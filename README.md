@@ -122,6 +122,11 @@ lake env lean Hstar/Reduction.lean
 - [`Hstar/ClosureCounterexample.lean`](Hstar/ClosureCounterexample.lean):
   a Scott-continuous powerset counterexample showing that reversing the
   closure recursion changes its meaning.
+- [`Hstar/Algebra.lean`](Hstar/Algebra.lean): explicit algebraic hypotheses,
+  interpretation of SKJ syntax, and soundness of reduction and abstraction.
+- [`Hstar/CandidatePairs.lean`](Hstar/CandidatePairs.lean): conditional
+  soundness of the candidate's elementary pair operations and a proof that
+  its copy/join base pair must be oriented `(copy, joinArgs)`.
 - [`Hstar.lean`](Hstar.lean): library entry point; import new modules here so
   `lake build` checks them.
 - [`lakefile.toml`](lakefile.toml): library configuration, with implicit free

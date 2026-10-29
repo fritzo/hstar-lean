@@ -215,6 +215,15 @@ in advance of the mathematics.
 - Proved a Scott-continuous powerset counterexample to reversing the
   function-space recursion. This protects the general order-theoretic proof
   from the tempting false identity; it is not a constructed SKJ model.
+- Added an algebraic interface with explicit S/K, order, join, and
+  extensionality hypotheses; proved interpretation soundness for reduction
+  and bracket abstraction at arbitrary semantic arguments.
+- Proved admissibility of the identity, exchange, and copy/join pairs and
+  preservation under composition and pre/postcomposition.
+- Found and proved a separate bug in the Z3 candidate: its `(join, copy)`
+  base pair has the wrong orientation. The correct pair is `(copy, joinArgs)`.
+  The wrong pair violates `r ∘ s ≤ I` in every nontrivial bounded ordered
+  algebra satisfying the stated hypotheses. See [candidate notes](candidate.md).
 
 The syntactic results concern S/K computation only. The order-theoretic results
 are about arbitrary complete lattices and do not establish an SKJ interpretation

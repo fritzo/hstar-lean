@@ -7,3 +7,5 @@ public import Hstar.Combinators
 public import Hstar.FixedPoint
 public import Hstar.Closure
 public import Hstar.ClosureCounterexample
+public import Hstar.Algebra
+public import Hstar.CandidatePairs
