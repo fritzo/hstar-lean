@@ -208,6 +208,14 @@ lake env lean Hstar/Reduction.lean
   the source that retain every demand at their source index.
 - [`Hstar/BohmCover.lean`](Hstar/BohmCover.lean): observational Böhm
   approximation in every context and order density of finite normal trees.
+- [`Hstar/PairApproximation.lean`](Hstar/PairApproximation.lean): the checked
+  equivalence between completeness for arbitrary pairs and finite normal pairs.
+- [`Hstar/PairJoinObstruction.lean`](Hstar/PairJoinObstruction.lean):
+  counterexamples to distributing Church pairs over joins and to greatest
+  admissible sections for all retractions.
+- [`Hstar/ContinuationPairs.lean`](Hstar/ContinuationPairs.lean): sound
+  continuation moves, stronger exact sections using the SEMI candidate, and
+  a greatest-partner theorem conditional on SEMI raise.
 - [`Hstar.lean`](Hstar.lean): library entry point; import new modules here so
   `lake build` checks them.
 - [`lakefile.toml`](lakefile.toml): library configuration, with implicit free
@@ -236,6 +244,9 @@ research questions, and decisions from review. Independent definability
 proofs for `DIV` and `SEMI` are planned waypoints toward `A`.
 The [review checkpoint](doc/review-checkpoint.md) distinguishes completed
 theorems from the remaining completeness and separation obligations.
+The [pair decomposition argument](doc/pair-decomposition.md) records the
+current bottom, join, and head cases, including checked obstructions to
+naive join and greatest-partner arguments.
 
 ## References and related work
 

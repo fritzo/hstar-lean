@@ -42,3 +42,6 @@ public import Hstar.FiniteDemand
 public import Hstar.BoundedHead
 public import Hstar.NormalReadback
 public import Hstar.BohmCover
+public import Hstar.PairApproximation
+public import Hstar.PairJoinObstruction
+public import Hstar.ContinuationPairs

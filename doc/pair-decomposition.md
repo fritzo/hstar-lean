@@ -1,0 +1,160 @@
+# Finite-pair decomposition: cases and obstructions
+
+This is the working mathematical argument after the review at `8252292`.
+A completeness is still open. Statements below are marked by their actual
+status; the new Lean results isolate several cases and failed proof routes.
+
+## Reduction to finite normal pairs — proved
+
+`PairApproximation.lean::pair_context_bohm_approx` successively approximates
+both components of an admissible pair in the actual observation context.
+It preserves admissibility by downward closure. Consequently, for any
+candidate upper bound z,
+
+```text
+all admissible Church pairs ≤ z
+  iff
+all admissible pairs of finite normal Böhm trees ≤ z.
+```
+
+This equivalence is checked as `admissible_pair_bound_iff_bohm`. It does not
+assume compactness or demand one finite generated stage for an entire pair.
+
+## Induction on the retraction
+
+### Bottom — proved
+
+`⟨BOT,s⟩ ≤ ⟨BOT,TOP⟩`, and the latter is a seed. This covers the whole pair.
+
+### Join — admissibility proved, coverage open
+
+```text
+Admissible (r₁ ⊔ r₂) s
+  iff Admissible r₁ s and Admissible r₂ s.
+```
+
+`Algebra.admissible_sup_left` proves this. Covering the two component pairs
+separately does not yet cover their join in the retraction slot. In fact,
+
+```text
+⟨r₁ ⊔ r₂,s⟩ ≤ ⟨r₁,s⟩ ⊔ ⟨r₂,s⟩
+```
+
+is false even within the admissible family. A checked example is
+
+```text
+u q = q K BOT
+v q = q (K I) BOT
+s   = BOT.
+```
+
+Both u and v are strict, so all three retractions u, v, and `u ⊔ v` are
+admissible with section BOT. But
+
+```text
+u u = BOT,   v v = BOT,   u v = I.
+```
+
+The callback `λr s.r r` therefore rejects both separate Church pairs and
+accepts the pair with joined retraction. See
+`PairJoinObstruction.lean::admissible_pair_sup_counterexample`.
+
+This is an obstruction to distributing Church pairing, not a counterexample
+to the generated supremum: the whole joined pair in this example is below
+the existing `(DIV,BOT)` seed. A successful join induction must account for
+such joint coverage. No general amalgamation theorem is currently proved.
+
+A possible computable rule is to join retractions of two certified pairs
+whose section is syntactically identical. This is sound. Whether certificates
+with that sharing can cover every needed finite observation is open; semantic
+agreement cannot simply be treated as a decidable side condition.
+
+### Nonzero head form — partial analysis
+
+Every admissible retraction is strict and hence below DIV (proved previously).
+For a finite normal nonzero head branch, strictness forces the head variable
+to be the first input, giving the shape
+
+```text
+λq y₁ ... yₙ. q M₁ ... Mₖ.
+```
+
+A branch headed by another bound variable would remain observable at q=BOT
+by supplying TOP for that other variable. This syntactic shape argument has
+not yet been exported as a Lean classification theorem.
+
+The residual arguments Mᵢ may depend on q. That nonlinear interaction is
+not eliminated by knowing the head shape. The evaluation case, where M is
+independent of q, already exposes the need for additional partner structure.
+
+## Evaluation and continuation — proved local moves
+
+Write `E_m q = q m`, `C x f = f x`, and
+
+```text
+J_r x f = r (f x).
+```
+
+The continuation pair `(E_I,C)` is exact. For every admissible pair `(r,s)`,
+
+```text
+(E_s, J_r)
+  = compose((E_I,C), pre(post((r,s)))).
+```
+
+`ContinuationPairs.lean::continuation_lift` checks this identity and the
+resulting admissibility. Applied to `(push,pull)`, the result dominates the
+projection/injection stress pair `(E_K, λx f.f x BOT)`, since `K ≤ pull`.
+Thus one continuation seed and the existing operations suffice for this
+particular coverage statement. No seed has yet been added to the old family.
+
+The review's stronger continuation section is also exact:
+
+```text
+C_S x f = semiCandidate f x,
+E_I (C_S x) = x.
+```
+
+It dominates C and is strictly larger: `C_S BOT K = TOP`, whereas
+`C BOT K = BOT`. This uses only the already proved SEMI equations and arity
+checks; full SEMI raise is not assumed.
+
+The still larger exact section
+
+```text
+T x f = x ⊔ semiCandidate f x
+```
+
+also dominates K. Conditional on SEMI raise, T is the greatest admissible
+section for E_I. Indeed, if `f ≤ I`, admissibility bounds `s x f` by `s x I ≤ x`;
+otherwise raise makes `T x f = TOP`. The checked theorem
+`evalAt_identity_greatest_section_of_raise` makes that missing hypothesis
+explicit. This connects evaluation inverses to the SEMI question without
+claiming to solve it.
+
+## Greatest partners are not a general solution — proved obstruction
+
+The suggestion to pair every finite retraction with its greatest section
+cannot apply to all retractions. Let `d q = q q` and use u,v above. Both
+constant sections `K u` and `K v` are admissible for d, because `u u = v v = BOT`.
+But no admissible section can dominate both: its value at BOT would be above
+`u ⊔ v`, whose self-application is nonbottom since `u v = I`.
+
+`PairJoinObstruction.lean::selfApply_sections_no_upper` checks the stronger
+statement that these sections have no common admissible upper bound.
+Thus a decomposition using greatest partners needs a restricted class of
+retractions, such as the adjoint ones, or a family of compatible partners.
+This does not refute definability of their Church-pair aggregate.
+
+## Current next question
+
+The bottom case and the elementary greatest-partner cases are solved. The
+continuation move handles one previously unexplained stress pair. The join
+case and nonlinear head interactions remain the central obligations.
+
+The next experiments should test the stronger continuation sections and
+callbacks that use a retraction multiple times. New generators must have a
+checked admissibility proof; bounded lack of a witness is not a refutation.
+In parallel, a game-based reconstruction of a finite successful interaction
+may supply the compatible partners needed for the join case, without
+assuming a globally greatest partner or literal generation.

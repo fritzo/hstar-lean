@@ -379,3 +379,14 @@ This invalidates a literal-generation completeness route, not the current
 supremum conjecture. All tested continuation observations had generated
 witnesses. The author is considering additional generators or other
 definition strategies; see [the counterexample](generator-counterexample.md).
+
+Following the review at `8252292`, `PairApproximation.lean` proves the exact
+reduction of completeness to admissible finite normal pairs. The working
+[case analysis](pair-decomposition.md) distinguishes the solved bottom case,
+the open join-amalgamation case, and nonlinear head interactions.
+`PairJoinObstruction.lean` proves that Church pairing fails to distribute
+even for admissible pairs sharing a section, and that self-application has
+two admissible sections with no common admissible upper bound.
+`ContinuationPairs.lean` verifies the proposed continuation lift, its coverage
+of projection/injection, and the stronger exact SEMI-based sections from the
+review. Their greatest-partner property remains conditional on SEMI raise.
