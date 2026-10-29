@@ -125,3 +125,42 @@ It also raises `λf. Kⁿ⁺¹ (f BOTⁿ TOP)` to TOP, allowing a detected error
 to be bubbled outward. The proofs use n+1 raise/lower checks and one
 pull/push check in the appropriate order. Higher-type conjugation and the
 full SEMI fixed-point classification remain open.
+
+## Recursive generated pairs: soundness proved
+
+`PairEnumeration.lean` and `GeneratedPairs.lean` now construct a finite term
+`Term.generatedPairs`. Its bases, in retraction-first order, are
+
+```text
+(I,I), (BOT,TOP), (DIV,BOT), (W,joinArgs), (C,C),
+(lower,K), (push,pull).
+```
+
+The recursion closes these under precomposition, postcomposition, and pair
+composition. Pre/postcomposition also generates the dissertation's
+higher-type conjugation. Finite unfoldings equal explicit finite joins of
+Church pairs. Operational approximation proves that the recursive term is
+their supremum, also when applied to an arbitrary callback. This last fact
+is proved from finite observations; it does not presume that arbitrary
+callbacks distribute over joins in their arguments.
+
+Every generated pair satisfies `r ∘ s ≤ I`. The resulting theorem
+`generatedPairs_le_admissible_bound` is the soundness half of A's exact
+supremum specification. Its missing completeness half is
+
+```text
+r ∘ s ≤ I  →  ⟨r,s⟩ ≤ generatedPairs.
+```
+
+`SemiCandidate.lean` uses this aggregate to define
+
+```text
+semiStep f = generatedPairs (λr s. r ∘ f ∘ s)
+semiCandidate = V semiStep.
+```
+
+The finite candidate is extensive and idempotent and fixes BOT, I, and TOP.
+It dominates H and hence inherits all the verified arity and bubbling
+theorems. This uses only the generated family's soundness, independently of
+A's missing completeness theorem. The remaining SEMI obligation is to
+exclude any other fixed points by canonical Böhm-tree separation.

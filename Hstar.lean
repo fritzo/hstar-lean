@@ -25,3 +25,6 @@ public import Hstar.LambdaSubstitution
 public import Hstar.Bohm
 public import Hstar.HeadCheck
 public import Hstar.HeadCheckArity
+public import Hstar.PairEnumeration
+public import Hstar.GeneratedPairs
+public import Hstar.SemiCandidate

@@ -161,6 +161,13 @@ lake env lean Hstar/Reduction.lean
   pull/push checks that preserve BOT and I.
 - [`Hstar/HeadCheckArity.lean`](Hstar/HeadCheckArity.lean): detection of too
   many or too few arguments at every finite depth, and outward error bubbling.
+- [`Hstar/PairEnumeration.lean`](Hstar/PairEnumeration.lean): a finite recursive
+  pair aggregate, with exact finite-list unfolding and supremum proofs.
+- [`Hstar/GeneratedPairs.lean`](Hstar/GeneratedPairs.lean): admissibility of
+  every generated pair and the soundness half of the candidate for A.
+- [`Hstar/SemiCandidate.lean`](Hstar/SemiCandidate.lean): an independent finite
+  SEMI candidate fixing BOT, I, and TOP. Its full fixed-point classification
+  remains open.
 - [`Hstar.lean`](Hstar.lean): library entry point; import new modules here so
   `lake build` checks them.
 - [`lakefile.toml`](lakefile.toml): library configuration, with implicit free

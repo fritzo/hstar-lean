@@ -1,6 +1,7 @@
 module
 
 public import Hstar.LeastFixedPoint
+public import Mathlib.Order.Bounds.Basic
 
 /-!
 # Finite observation approximation of operational fixed points
@@ -148,5 +149,68 @@ theorem fixed_context_iff (f : Code) (c : Context) :
       (Replace.list_refl _ _ _)⟩
   · rintro ⟨n, hn⟩
     exact (iterate_le_fixed f n).contextual c hn
+
+namespace Behavior
+
+/-- Bottom-based finite unfoldings, in the observational quotient. -/
+def unfold (f : Behavior) : Nat → Behavior
+  | 0 => ⊥
+  | n + 1 => app f (unfold f n)
+
+theorem unfold_ofCode (f : Code) (n : Nat) :
+    unfold (ofCode f) n = ofCode (.iterate f n) := by
+  induction n with
+  | zero => rfl
+  | succ n ih => exact congrArg (app (ofCode f)) ih
+
+theorem unfold_le_fixed (f : Behavior) (n : Nat) : unfold f n ≤ fixed f := by
+  induction f using Quotient.inductionOn with | h f
+  change unfold (ofCode f) n ≤ fixed (ofCode f)
+  rw [unfold_ofCode, fixed_ofCode]
+  exact (iterate_le_fixed f n).contextual
+
+/-- A fixed point is the supremum of its finite unfoldings in this quotient. -/
+theorem fixed_le_iff_unfold (f z : Behavior) :
+    fixed f ≤ z ↔ ∀ n, unfold f n ≤ z := by
+  constructor
+  · intro h n
+    exact (unfold_le_fixed f n).trans h
+  · induction f using Quotient.inductionOn with | h f
+    induction z using Quotient.inductionOn with | h z
+    change (∀ n, unfold (ofCode f) n ≤ ofCode z) → Less (.fixed f) z
+    intro h c hc
+    obtain ⟨n, hn⟩ := (fixed_context_iff f c).mp hc
+    have hnz : Less (.iterate f n) z := by
+      simpa only [unfold_ofCode, ofCode_le] using h n
+    exact hnz c hn
+
+/-- Application in function position preserves this particular supremum. -/
+theorem fixed_app_le_iff_unfold (f x z : Behavior) :
+    app (fixed f) x ≤ z ↔ ∀ n, app (unfold f n) x ≤ z := by
+  constructor
+  · intro h n
+    exact (app_mono (unfold_le_fixed f n) le_rfl).trans h
+  · induction f using Quotient.inductionOn with | h f
+    induction x using Quotient.inductionOn with | h x
+    induction z using Quotient.inductionOn with | h z
+    change (∀ n, app (unfold (ofCode f) n) (ofCode x) ≤ ofCode z) →
+      Less (.app (.fixed f) x) z
+    intro h c hc
+    have hc' : Converges ((c.compose (.appLeft .hole x)).fill (.fixed f)) := by
+      simpa only [Context.fill_compose, Context.fill] using hc
+    obtain ⟨n, hn⟩ := (fixed_context_iff f (c.compose (.appLeft .hole x))).mp hc'
+    have hnz : Less (.app (.iterate f n) x) z := by
+      simpa only [unfold_ofCode, app_ofCode, ofCode_le] using h n
+    apply hnz c
+    simpa only [Context.fill_compose, Context.fill] using hn
+
+theorem fixed_isLUB_unfold (f : Behavior) : IsLUB (Set.range (unfold f)) (fixed f) := by
+  constructor
+  · rintro _ ⟨n, rfl⟩
+    exact unfold_le_fixed f n
+  · intro z hz
+    exact (fixed_le_iff_unfold f z).mpr (fun n => hz ⟨n, rfl⟩)
+
+end Behavior
 
 end Hstar.Observation

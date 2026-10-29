@@ -279,9 +279,24 @@ in advance of the mathematics.
   positive finite arity mismatch and bubbles an error outward through any
   finite matching arity. These generalize dissertation lemmas 3.6.11–14
   and 3.6.16–17. The checker is a component of SEMI, not yet a SEMI witness.
+- Constructed a finite recursive aggregate of the corrected Z3 bases and
+  the dissertation's lower/raise and push/pull bases, closed under
+  precomposition, postcomposition, and pair composition. Proved exact
+  finite-list unfolding and that its interpretation is the supremum of
+  precisely the inductively generated pairs. Higher-type conjugation is
+  derived from pre/postcomposition and composition.
+- Proved every generated pair admissible. Consequently the finite candidate
+  lies below every upper bound of all admissible pairs: the soundness half
+  of A's supremum specification. `admissiblePairSet` states the exact target
+  family; the unresolved converse is that every member lies below the
+  candidate. See `GeneratedPairs.lean`.
+- Constructed `Term.semiCandidate` independently of that converse by closing
+  conjugation over the generated family. Proved it fixes BOT, I, and TOP,
+  is extensive/idempotent, and dominates all the arity/bubbling checks.
+  Proving that it has no other fixed points is the remaining SEMI theorem.
 
 The concrete observation model supplies the ordered SKJ interpretation used
 by the DIV and head-check theorems. The complete-lattice results are separate
 abstract results. Remaining proof obligations are finite Böhm approximation
 completeness, canonical separation using higher-type conjugation, and the
-soundness/completeness characterization of a finite A candidate.
+completeness characterization of the sound finite A candidate.
