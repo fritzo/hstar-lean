@@ -1,0 +1,10 @@
+name = "hstar"
+version = "0.1.0"
+defaultTargets = ["Hstar"]
+
+[leanOptions]
+autoImplicit = false
+warningAsError = true
+
+[[lean_lib]]
+name = "Hstar"
