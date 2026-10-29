@@ -7,8 +7,10 @@ public import Hstar.PairEnumeration
 
 The finite recursive term is exactly the supremum of the inductively
 generated pairs. Every such pair is admissible, so the candidate lies below
-every upper bound occurring in the specification of A. The converse, that
-it bounds every admissible pair, remains a separate completeness problem.
+every definable upper bound of the admissible pairs. Transport to completed
+upper bounds is proved separately in `ObservationCompletion.lean`; it does
+not follow just from this quotient-level statement. Bounding every
+admissible pair remains a separate completeness problem.
 -/
 
 @[expose] public section
@@ -166,7 +168,7 @@ theorem generatedPairs_apply_le_iff_generated (f z : Behavior) :
   · intro h n p hp
     exact h p (pairApproximants_generated n p hp)
 
-/-- The upper-bound half of the specification of A, for this finite candidate. -/
+/-- The quotient-level upper-bound statement; completion transport is separate. -/
 theorem generatedPairs_le_admissible_bound {z : Behavior}
     (hz : ∀ r t, Algebra.Admissible r t → Algebra.pair r t ≤ z) : generatedPairs ≤ z :=
   (generatedPairs_le_iff_generated z).mpr (fun p hp => hz p.1 p.2 hp.admissible)
@@ -181,11 +183,11 @@ theorem generatedPairs_isLUB : IsLUB generatedPairSet generatedPairs := by
   · intro z hz
     exact (generatedPairs_le_iff_generated z).mpr (fun p hp => hz ⟨p, hp, rfl⟩)
 
-/-- The exact family whose supremum the main theorem must define. -/
+/-- The definable family to embed before taking the specified supremum. -/
 def admissiblePairSet : Set Behavior :=
   {v | ∃ r t, Algebra.Admissible r t ∧ v = Algebra.pair r t}
 
-/-- The current candidate solves the main problem if its completeness is proved. -/
+/-- The quotient-level LUB under completeness; completion transport is separate. -/
 theorem generatedPairs_isLUB_of_complete
     (complete : ∀ r t, Algebra.Admissible r t → Algebra.pair r t ≤ generatedPairs) :
     IsLUB admissiblePairSet generatedPairs := by

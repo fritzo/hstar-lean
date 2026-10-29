@@ -31,3 +31,4 @@ public import Hstar.SemiCandidate
 public import Hstar.SemiJoin
 public import Hstar.HeadExposure
 public import Hstar.SemiRepair
+public import Hstar.ObservationCompletion

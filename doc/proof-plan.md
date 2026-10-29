@@ -321,6 +321,16 @@ theorems alone do not justify transport to an arbitrary completion. Prove the
 embedding and the required finite-unfolding supremum preservation explicitly;
 do not assume that a plain ideal completion has that preservation property.
 
+`ObservationCompletion.lean` now constructs the union completion of solvability
+profiles and proves the embedding's order reflection, binary-join preservation,
+join density, and fixed-point unfolding supremum preservation. Candidate
+soundness holds against arbitrary upper bounds there. `Completion.ADefinable`
+states the completed observation-order target, with an explicit equivalence
+between its missing upper-bound inequality and the original completeness
+lemma. Extension of application and comparison with a specified Scott model
+remain obligations; this construction alone is not yet a completed model
+of the whole calculus.
+
 The concrete observation model supplies the ordered SKJ interpretation used
 by the DIV and head-check theorems. The complete-lattice results are separate
 abstract results. Remaining proof obligations are finite Böhm approximation

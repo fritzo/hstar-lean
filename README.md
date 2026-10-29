@@ -12,7 +12,8 @@ A = ⨆ { λx. x r s | r ∘ s ⊑ I }
 
 is **SKJ-definable**: there exists a finite closed term built only from `S`, `K`,
 `J`, and application whose interpretation equals this infinitary join.
-This theorem is a goal of the project; it has not yet been formalized or proved here.
+This theorem remains unproved. Its completed observation-order specification
+is formalized in `Hstar/ObservationCompletion.lean`.
 
 ## The calculus
 
@@ -43,6 +44,13 @@ equality modulo **H\***, rather than equality of syntax or just β-convertibilit
 A concrete model based on finite solvability observations now supplies the
 observational order and these algebraic laws. Infinitary approximation and
 the definability theorem remain open.
+
+The observational quotient now embeds in a complete lattice of unions of
+solvability profiles. This embedding preserves order, binary joins, and
+operational fixed-point unfolding suprema. The finite generated-pair
+candidate is proved below A in that completion. Extension of application to
+arbitrary completed elements and identification with a specified Scott
+model remain separate obligations; see [completion notes](doc/completed-observations.md).
 
 ## Target theorem
 
@@ -174,6 +182,9 @@ lake env lean Hstar/Reduction.lean
   successful head computations and a uniform finite head-skeleton bound.
 - [`Hstar/SemiRepair.lean`](Hstar/SemiRepair.lean): every nonbottom input is
   raised above I; every nonbottom input below I is repaired exactly to I.
+- [`Hstar/ObservationCompletion.lean`](Hstar/ObservationCompletion.lean):
+  the complete observation order, its embedding, fixed-point supremum
+  preservation, and soundness against arbitrary completed upper bounds.
 - [`Hstar.lean`](Hstar.lean): library entry point; import new modules here so
   `lake build` checks them.
 - [`lakefile.toml`](lakefile.toml): library configuration, with implicit free
@@ -182,6 +193,11 @@ lake env lean Hstar/Reduction.lean
 The `Step` reduction relation includes S/K computation. The observation layer
 adds J's head-branch behavior and proves the ordered algebra laws for the
 contextual quotient. There are no placeholder proofs.
+
+The separate bounded search executable is built with `lake build pairSearch`
+and run with `lake exe pairSearch 3 3000` (generation depth, observation fuel).
+Each reported success has a checked observation proof. Failure within a bound
+does not prove nonconvergence or candidate incompleteness.
 
 Next steps are finite Böhm approximation, the SEMI definability waypoint,
 and the supremum specification of `A`. A candidate finite

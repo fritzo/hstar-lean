@@ -1,0 +1,66 @@
+# Completed observation order
+
+The advisor correctly identified a gap in the previous soundness statement:
+a least upper bound among definable elements need not remain a least upper
+bound in an arbitrary larger order. `ObservationCompletion.lean` proves the
+needed transport directly for a concrete completion.
+
+## Construction and proved properties
+
+A definable behavior has the solvability profile
+
+```text
+traces b = { args | b args is solvable }.
+```
+
+The context lemma shows that inclusion of profiles is exactly observational
+order. Binary join becomes union, and BOT has the empty profile. A completed
+element is a union of such profiles: every trace it contains is covered by
+some definable profile contained in that element.
+
+These elements form a complete lattice. Arbitrary suprema are unions;
+infima are the greatest unions of definable profiles contained in the
+intersection. The embedding sends b to its profile and preserves and
+reflects order. Definable elements are join-dense.
+
+The crucial further result is
+
+```text
+embed(fixed f) = ⨆ n, embed(f^n BOT).
+```
+
+It follows from the proved operational finite-unfolding theorem, at every
+solvability stack. In particular, this property is proved rather than
+inferred from order embedding or density.
+
+`Completion.A` is the supremum of the embedded admissible Church pairs.
+`A_eq_sSup_terms` verifies that this ranges over closed SKJ representatives.
+`generatedPairs_sound` proves the finite candidate lies below this A,
+against arbitrary completed upper bounds. The reverse inequality is
+equivalent to the quotient-level completeness lemma.
+
+`Completion.ADefinable` states existence of a finite closed SKJ witness for
+the completed observation supremum. It is a proposition, not an axiom or
+a proved theorem. A conditional assembly theorem records how generated-pair
+completeness would imply it.
+
+## Scope still to establish
+
+This is a completion of the observation **order**. Application on arbitrary
+completed elements and the combinatory algebra laws there have not been
+constructed. Nor is an isomorphism with a specified Scott/D∞ model claimed.
+The next semantic step is finite-observation continuity of program contexts
+with respect to directed profile covers; that will support extension of
+application. Model identification remains explicit until proved.
+
+## Why not use the plain ideal completion automatically?
+
+An ideal completion makes each principal ideal compact. It therefore need
+not preserve an existing infinite supremum of the original order. For
+example, in `Nat ∪ {∞}`, the finite integers have supremum ∞, but the union
+of their principal ideals omits ∞, while the principal ideal of ∞ contains
+it. An order embedding into this completion does not fix the discrepancy.
+
+Thus the advisor's proposed ideal-completion shortcut needs an additional
+argument or a completion that respects the specified observational covers.
+The union completion above has the relevant preservation theorem explicitly.
