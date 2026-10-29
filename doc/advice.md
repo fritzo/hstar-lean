@@ -208,3 +208,124 @@ The only true dependency is that formal A completeness needs tracks 2 and
 3. If the search refutes the current family, only track 2 and the
 generator definitions need revisiting. Tracks 3 to 5 do not depend on the
 choice of generators.
+
+## 2026-10-29, commit 8252292
+
+Reviewed at `8252292c8a26a91b8296c75560282bb722bcd5fb`
+("Prepare review checkpoint after Bohm approximation proof").
+
+These are observations and possible directions, not instructions. The
+author knows the development best and should weigh them against their own
+judgment and intuition.
+
+### Summary
+
+This is substantial progress, and the documentation remains admirably clear
+about what is proved. Observational Böhm approximation is the headline
+result. With it, A completeness now reduces to covering the observations of
+admissible pairs of finite normal terms. The union completion is a good
+correction of the previous advice, which suggested a plain ideal completion;
+the `Nat ∪ {∞}` example shows why that would not have preserved the needed
+suprema. SEMI repair and the greatest-partner theorems for every seed are
+also real advances.
+
+Neither main theorem is proved yet. The remaining A obligation is the
+decomposition of an arbitrary admissible finite normal pair, and SEMI raise
+is still open. Most generator-independent obstacles now appear to be
+cleared, so this may be a natural moment to shift more time toward the
+central question.
+
+### Things that may be worth considering
+
+1. **A written case analysis may now pay off.** With approximation proved,
+   one possible next step is a paper induction on the finite normal
+   retraction `r₀`, with the section s arbitrary. The natural cases seem to be
+   `r₀ = ⊥`, a join `r₁ ⊔ r₂`, and a head form `λq y⃗. q M⃗`. Even a partial
+   write-up, with each case marked as proved, checked by search, or
+   conjectural, could show either a proof outline or a missing generator.
+   Inducting on the section instead, or on the pair's interaction, may
+   turn out more natural; the author may see a better organization.
+
+2. **Join-preserving generators might not suffice.** The continuation pair
+   shows that literal generation fails; the docs rightly note that this does
+   not yet refute coverage by the supremum. A related pair may be worth
+   examining:
+
+   ```text
+   R  q   = q I
+   S' x k = semiCandidate k x
+   ```
+
+   It appears admissible from results already proved: `semiCandidate` fixes
+   I, so `R (S' x) = x`. Since `semiCandidate` is extensive, it also
+   dominates the continuation pair. Adding only the continuation seed does
+   not obviously cover it, since at `k = K` the section can reach TOP.
+
+   More generally, the greatest partner of an evaluation retraction
+   `λq. q M` seems to need a test of whether its argument is below M.
+   For M = I that test is SEMI. If this intuition is right, a complete
+   construction might define A together with such tests, rather than treat
+   SEMI only as a diagnostic. This is a conjecture: hand attempts at a
+   separating observation were defeated by `(push,pull)` compositions, so
+   the certified search may be a better judge.
+
+3. **Adding the continuation seed looks cheap and sound.** `(C I I, C I)` is
+   exact, and extra sound generators cannot hurt definability. A rough
+   sketch suggests that it, together with the existing pre- and
+   post-operations, also generates the projection/injection pair. One cost
+   to consider is that it breaks the join-preservation invariant used by
+   `SemiJoin.lean`. That might be avoided by keeping SEMI on the old family.
+
+4. **The join case may deserve particular attention.** A Church pair does
+   not distribute over joins in its components, because a test function can
+   use r twice and take different branches each time. A supremum of pairs,
+   by contrast, commits to one pair per observation. So covering
+   `⟨r₁ ⊔ r₂, s⟩` seems to need a generated retraction dominating both
+   branches. It is not clear that any current operation produces this. It
+   may be resolved by something not yet noticed here, but it seems a likely
+   place for the decomposition to succeed or to reveal a missing operation.
+
+5. **Some remaining obligations could perhaps wait.** Extending application
+   to the completion and identifying it with D∞ do not seem to be needed to
+   state or prove `Completion.ADefinable`. They could reasonably be deferred
+   if time is better spent on the core question.
+
+### Balancing exploration
+
+Searching for new generators is a natural direction, but it may be wise to
+reserve some time for other approaches, in case the generate-and-close
+design is not the right shape for the answer. Some possibilities:
+
+- **Direct proofs of A that bypass SEMI.** A might be defined directly by a
+  fixed-point equation on pairs, without first building SEMI. One example
+  is a recursion along the Böhm-tree structure of the retraction, pairing
+  each retraction with an approximation of its greatest partner. If A is
+  definable, SEMI might then be derived from it rather than the reverse.
+- **Alternative proof strategies for completeness.** Instead of decomposing
+  pairs syntactically, one could argue semantically. Possibilities include
+  a game or probe characterization of the observations of A, a
+  topological argument using DIV as a two-valued observation space, or a
+  logical relation on types. Any of these might avoid enumerating repair
+  moves.
+- **Possible disproofs.** It may be worth spending a little time asking
+  whether A could fail to be definable. Definability of A would make
+  `{C | C[A] converges}` recursively enumerable, while the obvious
+  description uses a Π⁰₂ admissibility condition. A reduction from a
+  non-r.e. problem to convergence of A in some context would settle the
+  question negatively. Even an unsuccessful attempt might show what a
+  positive proof must exploit.
+- **Studying A in a concrete model.** Computing finite parts of A's Böhm
+  tree in Scott's model, or by search over small admissible pairs, could
+  suggest its shape directly. That might make a candidate definition easier
+  to see than inferring one from generator closure.
+- **Restricted or weaker theorems.** Definability of A restricted to some
+  fragment, such as pairs of bounded Böhm depth or join-free retractions,
+  could be a useful stepping stone. It would show which ingredients the
+  full proof needs.
+- **Fritz's intuition.** The proof plan anticipated seeking Fritz's
+  intuition on completeness early. Now may be a good time, since the
+  foundational machinery is in place and the open questions are crisp.
+
+None of these needs to displace the current work. A modest share of time on
+one or two of them might reduce the risk of committing too long to a single
+strategy.
