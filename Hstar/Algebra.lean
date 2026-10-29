@@ -70,6 +70,13 @@ def eval {α : Type} (env : α → D) : Expr α → D
   | .const t => denote t
   | .app f x => eval env f ⬝ eval env x
 
+theorem eval_rename {α β : Type} (body : Expr α) (f : α → β) (env : β → D) :
+    eval env (body.rename f) = eval (fun a => env (f a)) body := by
+  induction body with
+  | var => rfl
+  | const => rfl
+  | app _ _ ihf ihx => exact congrArg₂ app ihf ihx
+
 def extend {α : Type} (env : α → D) (x : D) : Option α → D
   | none => x
   | some a => env a

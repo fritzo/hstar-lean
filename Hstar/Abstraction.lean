@@ -27,6 +27,12 @@ inductive Expr (α : Type) where
 
 namespace Expr
 
+/-- Rename free variables without changing application structure. -/
+def rename {α β : Type} (f : α → β) : Expr α → Expr β
+  | .var a => .var (f a)
+  | .const t => .const t
+  | .app g x => .app (rename f g) (rename f x)
+
 /-- Substitute closed SKJ terms for all free variables. -/
 def eval {α : Type} (env : α → Term) : Expr α → Term
   | .var a => env a

@@ -147,6 +147,12 @@ lake env lean Hstar/Reduction.lean
   implementation of the corrected closure V in the concrete observations.
 - [`Hstar/Div.lean`](Hstar/Div.lean): the independent DIV definability theorem,
   including the proof that its fixed points are exactly BOT and TOP.
+- [`Hstar/FixedPointApproximation.lean`](Hstar/FixedPointApproximation.lean):
+  finite unfolding approximation in every observation context.
+- [`Hstar/Separation.lean`](Hstar/Separation.lean): finite trace witnesses for
+  failed comparisons, including the comparison with I needed for SEMI.
+- [`Hstar/LambdaKappa.lean`](Hstar/LambdaKappa.lean): scoped lambda-kappa source
+  syntax, finite SKJ compilation, and a grammar of finite normal approximants.
 - [`Hstar.lean`](Hstar.lean): library entry point; import new modules here so
   `lake build` checks them.
 - [`lakefile.toml`](lakefile.toml): library configuration, with implicit free

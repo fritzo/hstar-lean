@@ -6,15 +6,15 @@ public import Mathlib.Data.List.Forall2
 /-!
 # Finite head observations
 
-The observation language adds explicit bottom and top as test instrumentation
-to SKJ syntax. Success is an inductively witnessed head computation, so every
+The observation language adds bottom/top instrumentation and I/B/W machine
+abbreviations to SKJ syntax. Success is an inductively witnessed head computation, so every
 successful observation is finite. Join chooses a branch when it reaches the
 head; it does not distribute through arbitrary argument positions.
 
 `Converges` tests a term with finitely many TOP arguments, following the
-solvability observations used in the earlier Coq development. The adequacy
-theorem relating this presentation to H*, and elimination of the instrumented
-constants by finite SKJ terms, remain separate obligations.
+solvability observations used in the earlier Coq development. Constant and
+abbreviation elimination is proved in `Hstar.Constants`; comparison with the
+earlier Coq presentation remains a separate obligation.
 -/
 
 @[expose] public section

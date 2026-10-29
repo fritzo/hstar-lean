@@ -79,6 +79,11 @@ The complete waypoint is exported as
 `Hstar.Observation.Behavior.div_definable`. A broader finite-Böhm-approximation
 theorem remains open and is still needed for the proposed SEMI proof.
 
+`Hstar/FixedPointApproximation.lean` additionally proves finite unfolding in
+every context: `Converges (C[fix f])` iff it holds for `C[f^n BOT]` for some
+finite n. The observation length bounds the necessary unfolding depth,
+including simultaneously replaced and duplicated occurrences.
+
 ## SEMI and Böhm approximants
 
 SEMI still needs an independent finite construction. The intended route is
@@ -86,3 +91,13 @@ to separate failures of `x ≤ I` by finite observations and aggregate the
 corresponding error-raising operations while preserving BOT, I, and TOP.
 The approximation development must allow a join at every Böhm-tree node;
 ordinary deterministic Böhm trees do not suffice.
+
+`Hstar/Separation.lean` supplies the exact observational starting point:
+if `t ≰ I`, there are a finite stack `args` and a first argument x such that
+`t x args` is solvable but `x args` is unobservable. This still permits arbitrary
+trace arguments; obtaining a canonically generated probe is the open part.
+
+`Hstar/LambdaKappa.lean` supplies scoped de Bruijn source syntax, compilation
+to finite SKJ, and the binder application laws. Its finite normal forms allow
+joins throughout. No completeness or normalization theorem is yet claimed
+for that syntax.

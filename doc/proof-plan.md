@@ -259,6 +259,15 @@ in advance of the mathematics.
   whose fixed points are exactly BOT and TOP. Proved that observable inputs
   go to TOP and unobservable inputs go to BOT. The exported theorem is
   `Hstar.Observation.Behavior.div_definable` in `Hstar/Div.lean`.
+- Proved fixed-point approximation in every concrete program context: every
+  successful observation already succeeds on a finite bottom-based unfolding.
+  This accounts for simultaneous replacement and S/W duplication.
+- Proved finite trace separation for failed comparisons, specialized to I.
+  The remaining SEMI separation problem is to replace arbitrary witnesses
+  by canonically generated probes.
+- Added finite, scoped de Bruijn lambda-kappa syntax, its finite SKJ compiler,
+  and semantic lambda/kappa application laws. Its normal-approximant grammar
+  permits joins at every node. A full Böhm approximation theorem is still open.
 
 The syntactic results concern S/K computation only. The order-theoretic results
 are about arbitrary complete lattices and do not establish an SKJ interpretation
