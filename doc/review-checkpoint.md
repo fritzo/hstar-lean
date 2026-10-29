@@ -1,51 +1,63 @@
 # Review checkpoint
 
-Historical checkpoint prepared on 2026-10-29 at commit `8027762`.
-Work subsequently resumed following [the advisor review](advice.md).
-Later progress is recorded in [the proof plan](proof-plan.md).
-The main A theorem and the complete SEMI theorem are **not proved**.
-There are no placeholder proofs or added calculus axioms.
+Prepared on 2026-10-29 after implementing the advice written at `8027762`.
+The current checkpoint includes the continuation counterexample requested by
+Fritz and the new observational Böhm approximation theorem.
+The mathematical/code review range is `8027762..6873a8e`; the following
+checkpoint commit only updates this review document.
 
-## Proved results and useful entry points
+**A definability and the complete SEMI theorem remain open.** There are no
+placeholder proofs or added calculus axioms. Work is paused for review after
+this checkpoint.
 
-1. **Concrete observation semantics.** `Observation.lean` defines finite head
-   success and solvability using TOP probes. `Contextual.lean`,
-   `Computation.lean`, `Behavior.lean`, and `Solvability.lean` prove the context
-   lemma, genericity, extensionality, and the nontrivial bounded ordered SKJ
-   algebra. `Constants.lean` eliminates the instrumented constants: every
-   behavior has a finite closed SKJ representative.
-2. **Least fixed points, corrected V, and DIV.** `LeastFixedPoint.lean` proves
-   operational leastness, and `FixedPointApproximation.lean` proves finite
-   unfolding in every context. `DefinableClosure.lean` implements
-   `V a x = μy. x ⊔ a y`. `Div.lean::div_definable` gives a finite SKJ closure
-   whose fixed points are exactly BOT and TOP, independently of A.
-3. **A sound finite A candidate.** `PairEnumeration.lean` compiles a recursive
-   aggregate of Church pairs. `GeneratedPairs.lean::generatedPairs_isLUB`
-   proves its exact supremum characterization for the generated family.
-   `generatedPairs_le_admissible_bound` proves it lies below every upper
-   bound of all admissible pairs. This is the soundness half of the target.
-4. **An independent SEMI candidate.** `SemiCandidate.lean` closes conjugation
-   over the generated family. It is extensive and idempotent and fixes BOT,
-   I, and TOP. `HeadCheckArity.lean` proves all finite arity and outward
-   bubbling checks, which this candidate dominates. `SemiJoin.lean` proves
-   that the candidate preserves binary joins.
-5. **Finite tree and head approximation.** `LambdaSubstitution.lean` verifies
-   scoped source substitution and beta computation. `Bohm.lean` normalizes
-   with fuel to finite normal approximants, allowing joins at every node,
-   and proves soundness. Full approximation completeness remains open.
-   `HeadExposure.lean::converges_head_bound` separately proves uniform finite
-   head information directly from successful computations.
+## Main changes since the advisor review
 
-## Exact candidate and missing main lemma
+| Topic | Current result | Entry point |
+| --- | --- | --- |
+| SEMI repair | Every nonbottom input is sent above I; a nonbottom input below I is sent exactly to I. | `Hstar/SemiRepair.lean::semiCandidate_repair` |
+| Completed observation order | An order-reflecting embedding into a complete lattice preserves joins and fixed-point unfolding suprema. The generated candidate lies below A there. | `Hstar/ObservationCompletion.lean` |
+| Context continuity | A successful context observation of a directed profile cover already succeeds on a family member, including duplicated occurrences. | `Hstar/ObservationContinuity.lean::context_profile_cover` |
+| Böhm approximation | Every successful context observation has a finite normal approximant below the source retaining that observation. | `Hstar/BohmCover.lean::context_bohm_approx` |
+| Local A completeness | Every seed has the greatest admissible partner when either component is fixed. Six use adjunctions; DIV/BOT uses continuity. | `Hstar/AdjointPairs.lean`, `Hstar/StrictPairCompleteness.lean` |
+| Continuation counterexample | An exact admissible pair is outside literal generation, because its section violates the generators' join invariant. | `Search/StressPairs.lean::typeRaising_not_generated` |
+| Certified bounded search | All 81,216 positive bounded observations among 118,098 callback templates had generated witnesses at depth three and fuel 3,000. | `Search/Main.lean`, `doc/completeness-search.md` |
 
-Pairs are always **retraction first**. The seeds are
+The independent DIV theorem and the concrete observational SKJ algebra from
+before the review remain the foundation. Corrected V is
+`V a x = μy. x ⊔ a y`; corrected copy/join orientation is `(W,joinArgs)`.
+
+## Suggested review order
+
+1. Read [the generator counterexample](generator-counterexample.md). It is a
+   counterexample to literal generation, **not** to coverage by the generated
+   supremum. The latter is still an open conjecture. Adding the continuation
+   pair is sound, but no theorem yet establishes that this addition is needed
+   or sufficient for A.
+2. Read [the Böhm approximation argument](bohm-approximation.md), then
+   `FiniteDemand.lean`, `BoundedHead.lean`, `NormalReadback.lean`, and the short
+   exported theorem in `BohmCover.lean`. The key induction measures only the
+   source computation and allows related replacements of all arguments. It
+   does not assume the newly compiled approximant takes fewer steps.
+3. Read [the local completeness cases](adjoint-pairs.md). These cover whole
+   Church pairs, not just sampled observations. The diagonal/K search pair
+   is now fully covered by `(lower,K)`. Arbitrary continuation and
+   projection/injection coverage remains unproved.
+4. Read [the completion scope](completed-observations.md). The constructed
+   completion is a completion of the observation **order**. Application has
+   not yet been extended to all completed elements, nor has the result been
+   identified with a specified Scott/D∞ model. A plain ideal completion
+   cannot simply be assumed to preserve existing infinite suprema.
+
+## Exact remaining A obligation
+
+Pairs are retraction first. The current seeds are
 
 ```text
 (I,I), (BOT,TOP), (DIV,BOT), (W,joinArgs), (C,C),
 (lower,K), (push,pull).
 ```
 
-The generators are
+The operations are
 
 ```text
 post(r,s)       = (B r, B s)
@@ -53,79 +65,70 @@ pre(r,s)        = (CB s, CB r)
 compose(p,q)    = (p.r ∘ q.r, q.s ∘ p.s).
 ```
 
-Higher-type conjugation is derived by `compose(post(q), pre(p))`.
-The recursive term includes the previous stage, the seeds, both unary
-generators, and all pairwise compositions. Its finite unfoldings equal
-explicit finite lists of generated pairs. The operational approximation
-proof also establishes this supremum when applied to an arbitrary callback;
-no distribution over joins in callback arguments is assumed.
+The finite recursive term `generatedPairs` is proved to be the supremum of
+its generated Church pairs, both in the quotient and after the specified
+completion embedding. Every generated pair is admissible, hence its
+interpretation lies below A in the completion.
 
-The remaining main lemma is
+The unresolved converse is
 
 ```text
 ∀ r s, r ∘ s ≤ I → ⟨r,s⟩ ≤ generatedPairs.
 ```
 
-`generatedPairs_isLUB_of_complete` shows precisely how that lemma would
-complete the supremum theorem. It is a conditional theorem, not a proof of
-the missing hypothesis. The candidate may need further sound generators.
+`Completion.ADefinable` states the target in the completed observation order;
+`ADefinable_of_generated_complete` is conditional on this converse. There is
+no proof, axiom, or placeholder asserting the missing hypothesis.
 
-## Immediate SEMI obligations
+Böhm approximation now supplies the proposed reduction of individual
+observations to admissible finite normal pairs. The open research problem
+is their observation-wise coverage by elementary repair moves. One finite
+normal pair need not be compact, so finiteness alone does not justify its
+being below a single finite generated join. A revised generator set or a
+different finite definition strategy is within scope.
 
-Write S for the finite SEMI candidate. A sufficient next pair of theorems is
+## Exact remaining SEMI obligation
 
-```text
-x ≠ BOT  →  I ≤ S x                         (repair)
-x ≰ I    →  S x = TOP                       (raise).
-```
-
-Together with the already proved closure and BOT/I/TOP equations, these
-give the full fixed-point classification. For example, a fixed point other
-than BOT is above I by repair; if it is also below I it equals I, and otherwise
-raise forces TOP. Neither implication above is yet proved in full.
-
-The new head-bound theorem offers a short route to repair. Any observable
-code t has some arity n+1 such that, uniformly for all input environments,
-its application bounds either TOP or an input i applied to k BOTs. Choose
-the first input to be `K^(n+k) x` and the others TOP. Then append k TOPs.
-For i=0 the resulting lower bound is
+The finite SEMI candidate is an extensive idempotent fixing BOT, I, and TOP.
+Repair is now proved. A sufficient remaining statement is
 
 ```text
-K^n x TOP^k ≤ L^(n+k) t x,
-where L f = lower ∘ f ∘ K.
+x ≰ I → semiCandidate x = TOP.
 ```
 
-The left side is the action of `lower^k ∘ K^n`. Cancelling matching
-lower/K pairs leaves I, a positive K power, or a positive lower power.
-The latter two cases are already raised to TOP by the arity checks (for
-lower, use `push ≤ lower`). A later input or genuine TOP gives TOP directly.
-Closing these steps should prove `I ≤ headCheck t ≤ S t`. This argument
-has **not** yet been formalized beyond the uniform head-bound theorem.
+This needs a canonical separation argument, and is not a consequence of
+Böhm approximation alone. It is a test of the generators' richness, not a
+solved shortcut around A completeness.
 
-The raise theorem still requires detecting internal deviations after
-higher-type specialization. Full finite Böhm approximation and canonical
-separation remain the proposed route. Infinite joins at each tree node
-must be handled through finite observations and explicit approximation;
-the existing finite syntax alone does not prove this passage.
+## Questions for mathematical review
 
-## Points deserving mathematical review
+- Does the concrete solvability/contextual preorder capture the intended H*
+  theory, and what completed calculus/Scott model should finish the semantic
+  comparison? No identification with the whole D∞ model is claimed.
+- Does the finite-demand proof give the desired approximation theorem for
+  nondeterministic Böhm trees? In particular, check the argument-stack
+  relation, S duplication, J branch exploration, and short-stack extensionality.
+- Which local move should handle continuation injection, and is there a
+  separating observation that refutes the current supremum conjecture?
+- Can an admissible finite normal interaction be decomposed into sound
+  generators without using admissibility as an executable negative guard?
 
-- Does the concrete head-solvability/contextual definition match the intended
-  H* observations? A formal comparison with the older Coq development has
-  not been proved. The current model contains finitely representable
-  behaviors; no theorem about all elements of a D∞ model is claimed.
-- Is the generated family sufficient for A completeness, or is a further
-  sound generator needed? The corrected copy/join orientation is `(W,joinArgs)`.
-- Can the dissertation's specialization/separation argument be made precise
-  for the raise theorem and then for arbitrary admissible pairs? In
-  particular, the existing proof does not assume the dissertation's informal
-  completeness or coherence claims.
+## Verification and reproduction
 
-## Verification
+```sh
+lake build
+lake build pairSearch
+lake exe pairSearch 3 3000 scan 118098
+```
 
-Run `lake build` from the repository root. The formal results are checked by
-Lean with warnings treated as errors. Key new modules have also been run
-through `lake env leanchecker`, and exported theorem dependencies have been
-inspected with `#print axioms`. They use only Lean's standard logical axioms
-(`propext`, `Quot.sound`, and where needed `Classical.choice`), with no
-`sorryAx` or added equational/semantic axioms.
+The first two commands pass. The full scan above was run before this
+checkpoint; only proofs and documentation changed afterward. Search failure
+within a bound is never treated as mathematical nonconvergence.
+
+`lake env leanchecker Hstar.BohmCover`,
+`lake env leanchecker Hstar.StrictPairCompleteness`, and
+`lake env leanchecker Search.StressPairs` pass. Exported theorem dependencies
+were inspected with `#print axioms`: only `propext`, `Quot.sound`, and where
+needed `Classical.choice` occur. No `sorryAx` or additional mathematical axioms
+occur. The normal-readback construction produces finite syntax, but no
+performance or small-term-size claim is made.
