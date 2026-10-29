@@ -50,3 +50,4 @@ public import Hstar.ContinuationClosure
 public import Hstar.QuotedPairs
 public import Hstar.ContinuationCoverage
 public import Hstar.ContinuationSaturation
+public import Hstar.SemiSeparation

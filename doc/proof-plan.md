@@ -422,3 +422,32 @@ extends the arity closure, but its stated coverage is a generated fragment;
 general reconstruction of admissible finite normal interactions remains
 the central missing argument. See the detailed equations and limits in
 [pair decomposition](pair-decomposition.md).
+
+The bounded SEMI pass produced `SemiSeparation.lean`. A `GeneratedClash f`
+is a concrete old generated pair whose conjugation sends f to TOP. Such a
+certificate implies SEMI raise. Certificates lift through both postcomposition
+`B f` and precomposition `CB f`, using only existing generated pairs.
+For precomposition, one further push/pull check bubbles the error out.
+
+This is exercised on a finite normal example rather than only on arity
+errors. For `d x = x x` and `f h x = h (x x)`, a generated clash for d lifts
+to one for f. Thus `semiCandidate f = TOP`, while `headCheck f ≠ TOP`.
+Indeed, both elementary actions send f to I, and `headCheck f ≤ f ⊔ I`,
+which is strict. This proves a concrete need for the higher-order moves.
+
+`semi_raise_of_bohm_clashes` states and proves the sufficient bridge from
+finite-tree certificates to full raise:
+
+```text
+(∀ b : Bohm 0, b ≰ I → GeneratedClash b)
+  implies (∀ f, f ≰ I → semiCandidate f = TOP).
+```
+
+The premise remains open. The next short cycle should test a structural
+clash-extraction argument on finite normal trees, using the checked lifting
+rules, rather than build a general annotation engine first. It must address
+independent variable identities, arbitrary head arguments, joins, and a
+decreasing measure. These certificate rules alone are not a completeness
+proof. General finite-pair reconstruction for A also remains open.
+The checked rules, the arity-checker counterexample, and the next mixed
+dependency test are recorded in [SEMI separation](semi-separation.md).

@@ -224,6 +224,10 @@ lake env lean Hstar/Reduction.lean
 - [`Hstar/ContinuationSaturation.lean`](Hstar/ContinuationSaturation.lean): one
   finite exact pair covering generated-pair queries, all tuple arities, nested
   extraction, and joins, with the continuation section shared throughout.
+- [`Hstar/SemiSeparation.lean`](Hstar/SemiSeparation.lean): generated clash
+  witnesses lift through function arguments and results. SEMI raises a finite
+  normal example missed by the outer arity checker; full raise is reduced to
+  a stated finite-tree clash completeness obligation.
 - [`Hstar/PairAggregate.lean`](Hstar/PairAggregate.lean): join preservation
   of the aggregate in its callback, while its outputs can be arbitrary functions.
 - [`Hstar/QuotedPairs.lean`](Hstar/QuotedPairs.lean): a computable certificate
