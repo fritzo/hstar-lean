@@ -8,8 +8,8 @@ public import Hstar.Algebra
 
 Contextual equivalence gives a nontrivial bounded join-semilattice satisfying
 S/K computation. Application is monotone, and join in function position
-distributes over application. Order extensionality is not yet proved, so no
-`OrderedAlgebra` instance is asserted.
+distributes over application. The context lemma in `Hstar.Solvability` adds
+order extensionality and supplies the `OrderedAlgebra` instance.
 -/
 
 @[expose] public section

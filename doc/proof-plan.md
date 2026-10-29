@@ -240,8 +240,13 @@ in advance of the mathematics.
   that inclusion of successful head-trace profiles implies contextual order.
 - Constructed the concrete observational quotient as a nontrivial bounded
   join-semilattice, with monotone application, S/K equations, and distribution
-  of joins in function position. Order extensionality is still open, so this
-  does not yet instantiate the complete `OrderedAlgebra` interface.
+  of joins in function position.
+- Proved the solvability-trace context lemma and order extensionality.
+  The concrete quotient now instantiates `OrderedAlgebra`; the candidate's
+  algebraic lemmas therefore apply to this concrete observation semantics.
+- Proved finite SKJ definitions of the instrumented constants: Ω represents
+  BOT and Θ J represents TOP. Eliminated BOT/TOP from every instrumented code,
+  proving that every concrete behavior has a finite SKJ representative.
 
 The syntactic results concern S/K computation only. The order-theoretic results
 are about arbitrary complete lattices and do not establish an SKJ interpretation

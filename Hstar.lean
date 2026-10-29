@@ -13,3 +13,5 @@ public import Hstar.Observation
 public import Hstar.Contextual
 public import Hstar.Computation
 public import Hstar.Behavior
+public import Hstar.Solvability
+public import Hstar.Constants

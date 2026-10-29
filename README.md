@@ -40,8 +40,9 @@ f x ⊔ f y ⊑ f (x ⊔ y)
 The second line is generally only an inequality; arbitrary functions need not
 preserve joins in their arguments. The intended equality is observational
 equality modulo **H\***, rather than equality of syntax or just β-convertibility.
-The semantic model, observational order, and connection to the algebraic axioms
-remain to be formalized.
+A concrete model based on finite solvability observations now supplies the
+observational order and these algebraic laws. Infinitary approximation and
+the definability theorem remain open.
 
 ## Target theorem
 
@@ -136,17 +137,21 @@ lake env lean Hstar/Reduction.lean
   and soundness of S/K computation in every context.
 - [`Hstar/Behavior.lean`](Hstar/Behavior.lean): the concrete observational
   quotient, with its nontrivial bounded join order and S/K interpretation.
+- [`Hstar/Solvability.lean`](Hstar/Solvability.lean): the solvability-trace
+  context lemma, order extensionality, and the concrete ordered algebra instance.
+- [`Hstar/Constants.lean`](Hstar/Constants.lean): finite SKJ definitions of BOT
+  and TOP, with proofs eliminating the observation constants from all codes.
 - [`Hstar.lean`](Hstar.lean): library entry point; import new modules here so
   `lake build` checks them.
 - [`lakefile.toml`](lakefile.toml): library configuration, with implicit free
   variables disabled and warnings treated as errors.
 
-The calculus development is an initial syntactic foundation. Reduction includes only
-S/K computation, with `J` left uninterpreted; it does not yet implement the
-observational theory of λ-join-calculus. There are no placeholder proofs.
+The `Step` reduction relation includes S/K computation. The observation layer
+adds J's head-branch behavior and proves the ordered algebra laws for the
+contextual quotient. There are no placeholder proofs.
 
-Next steps are to formalize the order and join axioms, choose and connect the
-semantics, and state the supremum specification of `A`. A candidate finite
+Next steps are fixed-point approximation, the DIV and SEMI definability
+waypoints, and the supremum specification of `A`. A candidate finite
 definition then needs both soundness (it lies below `A`) and completeness
 (it lies above every pair in the defining family). Any additional assumptions
 should remain explicit so we can distinguish conditional algebraic results
