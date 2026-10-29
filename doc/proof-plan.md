@@ -224,6 +224,12 @@ in advance of the mathematics.
   base pair has the wrong orientation. The correct pair is `(copy, joinArgs)`.
   The wrong pair violates `r ∘ s ≤ I` in every nontrivial bounded ordered
   algebra satisfying the stated hypotheses. See [candidate notes](candidate.md).
+- Defined concrete finite head observations on SKJ syntax instrumented with
+  explicit BOT/TOP. Proved monotonicity under syntactic information increase,
+  persistence under additional arguments, and sufficiency of TOP-only probes.
+- Proved that the intended DIV observation profile (insert any finite number
+  of TOP probes) has exactly two possible trace sets. A finite SKJ term
+  realizing this profile and the contextual adequacy theorem remain open.
 
 The syntactic results concern S/K computation only. The order-theoretic results
 are about arbitrary complete lattices and do not establish an SKJ interpretation

@@ -127,6 +127,9 @@ lake env lean Hstar/Reduction.lean
 - [`Hstar/CandidatePairs.lean`](Hstar/CandidatePairs.lean): conditional
   soundness of the candidate's elementary pair operations and a proof that
   its copy/join base pair must be oriented `(copy, joinArgs)`.
+- [`Hstar/Observation.lean`](Hstar/Observation.lean): finite head observations,
+  TOP-probe sufficiency, and the two possible trace profiles in the DIV
+  specification. A finite implementation and H* adequacy remain to be proved.
 - [`Hstar.lean`](Hstar.lean): library entry point; import new modules here so
   `lake build` checks them.
 - [`lakefile.toml`](lakefile.toml): library configuration, with implicit free
