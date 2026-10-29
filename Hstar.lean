@@ -53,3 +53,10 @@ public import Hstar.ContinuationSaturation
 public import Hstar.SemiSeparation
 public import Hstar.TypeClashes
 public import Hstar.EtaErrors
+public import Hstar.BohmRename
+public import Hstar.EtaCompare
+public import Hstar.ProbeTags
+public import Hstar.EtaScope
+public import Hstar.EtaDecoration
+public import Hstar.EtaExtraction
+public import Hstar.Semi
