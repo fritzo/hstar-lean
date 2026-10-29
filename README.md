@@ -188,6 +188,13 @@ lake env lean Hstar/Reduction.lean
 - [`Hstar/ObservationContinuity.lean`](Hstar/ObservationContinuity.lean):
   every successful context observation of a directed profile cover already
   succeeds on one family member, including duplicated occurrences.
+- [`Hstar/HeadReplay.lean`](Hstar/HeadReplay.lean): replay under arbitrary
+  arguments, retaining the successful residual computation and its fuel bound.
+- [`Hstar/HeadReadback.lean`](Hstar/HeadReadback.lean): finite closed head forms
+  below the source that preserve any specified solvability observation.
+- [`Hstar/BohmApproximation.lean`](Hstar/BohmApproximation.lean): directedness
+  of the finite normal approximants and the proved reduction from full
+  contextual approximation to the still-open head-cover proposition.
 - [`Hstar.lean`](Hstar.lean): library entry point; import new modules here so
   `lake build` checks them.
 - [`lakefile.toml`](lakefile.toml): library configuration, with implicit free

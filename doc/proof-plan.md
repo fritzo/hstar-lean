@@ -302,7 +302,7 @@ in advance of the mathematics.
   observable closed term has a finite head skeleton that bounds its action
   uniformly at arbitrary semantic arguments. This is enough head information
   to attempt the repair lemma without waiting for full Böhm approximation.
-  The repair lemma itself is not yet proved; see the review checkpoint.
+  This head information was subsequently used to prove repair, as recorded below.
 - Following the advisor's review, proved SEMI repair directly from the uniform
   head bound: every input other than BOT is sent above I. In particular, every
   nonbottom input below I is sent exactly to I. This uses only the elementary
@@ -338,6 +338,18 @@ head-computation induction handles duplicated occurrences and merges
 demands using directedness. This is a bridge for completion application
 and for lifting a head-approximation cover to arbitrary contexts; a cover
 by finite Böhm approximants still needs its own proof.
+
+`HeadReplay.lean` retains the particular residual success under arbitrary
+closed argument substitutions, with strictly decreasing fuel except for an
+already exposed variable or TOP. `HeadReadback.lean` compiles the result to
+a finite closed head form below the source while preserving the original
+solvability probe. Its residual arguments need not yet be normal.
+
+`BohmApproximation.lean` proves directedness of finite normal approximants
+and reduces full contextual approximation to the explicit `BohmHeadCover`
+proposition. That proposition remains unproved. The remaining task is
+simultaneous normal readback of the residual argument demands; see
+[Böhm approximation notes](bohm-approximation.md).
 
 The concrete observation model supplies the ordered SKJ interpretation used
 by the DIV and head-check theorems. The complete-lattice results are separate

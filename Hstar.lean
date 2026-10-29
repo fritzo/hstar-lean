@@ -33,3 +33,6 @@ public import Hstar.HeadExposure
 public import Hstar.SemiRepair
 public import Hstar.ObservationCompletion
 public import Hstar.ObservationContinuity
+public import Hstar.HeadReplay
+public import Hstar.BohmApproximation
+public import Hstar.HeadReadback
