@@ -54,8 +54,13 @@ f(X) = {b | a ∈ X} ∪ {c | a ∈ X and b ∈ X}.
 Starting from {a}, the separate powers give {a}, {b}, ∅, ∅, ... . Their
 union is {a,b}. Saturation instead reaches {a,b,c}: after accumulating b,
 the input to f contains both a and b. Since this lattice is finite, directed
-continuity does not remove the distinction. This example motivates a formal
-regression theorem for the reversed recursion.
+continuity does not remove the distinction.
+
+This counterexample is proved in `Hstar/ClosureCounterexample.lean`, including
+the map's Scott continuity, the exact reversed least fixed point, and the
+distinguishing observation c. It rules out the reversed formula as a general
+order-theoretic identity; it does not by itself realize this finite lattice
+as an SKJ model or exhibit an SKJ counterexample.
 
 ## Remaining connection to the calculus
 

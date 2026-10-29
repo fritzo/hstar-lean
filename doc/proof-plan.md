@@ -212,6 +212,9 @@ in advance of the mathematics.
   monotone maps, the correctly oriented function-space fixed-point formula,
   intersection laws, and finite unfolding approximation under Scott continuity.
   See [closure proof notes](closures.md) for the exact scope and remaining bridge.
+- Proved a Scott-continuous powerset counterexample to reversing the
+  function-space recursion. This protects the general order-theoretic proof
+  from the tempting false identity; it is not a constructed SKJ model.
 
 The syntactic results concern S/K computation only. The order-theoretic results
 are about arbitrary complete lattices and do not establish an SKJ interpretation

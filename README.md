@@ -119,6 +119,9 @@ lake env lean Hstar/Reduction.lean
   intersection constructions for monotone maps on a complete lattice, using
   Mathlib. Their connection to SKJ semantics remains to be proved; see the
   [closure proof notes](doc/closures.md).
+- [`Hstar/ClosureCounterexample.lean`](Hstar/ClosureCounterexample.lean):
+  a Scott-continuous powerset counterexample showing that reversing the
+  closure recursion changes its meaning.
 - [`Hstar.lean`](Hstar.lean): library entry point; import new modules here so
   `lake build` checks them.
 - [`lakefile.toml`](lakefile.toml): library configuration, with implicit free

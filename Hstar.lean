@@ -6,3 +6,4 @@ public import Hstar.Abstraction
 public import Hstar.Combinators
 public import Hstar.FixedPoint
 public import Hstar.Closure
+public import Hstar.ClosureCounterexample
