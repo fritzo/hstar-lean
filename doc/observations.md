@@ -164,3 +164,20 @@ It dominates H and hence inherits all the verified arity and bubbling
 theorems. This uses only the generated family's soundness, independently of
 A's missing completeness theorem. The remaining SEMI obligation is to
 exclude any other fixed points by canonical Böhm-tree separation.
+
+`SemiJoin.lean` proves that every generated retraction and section preserves
+binary joins. Conjugation inherits this property in its input, as does the
+aggregate action. The corrected closure construction V preserves it by
+leastness. Consequently the finite SEMI candidate preserves binary joins,
+as required for handling finite joins in the separation argument.
+
+## Uniform head information
+
+`HeadExposure.lean` replaces TOP probes by distinct symbolic variables and
+replays a successful head computation until it reaches a genuine TOP or one
+of those variables. The replay is sound at every semantic environment,
+including S/W duplication and J branch choices. Replacing the residual
+arguments by BOT then yields `converges_head_bound`: some positive finite
+arity uniformly exposes either TOP or a selected input applied to finitely
+many BOT arguments. This proves a head-approximation result, independently
+of the unfinished full Böhm-normalization completeness theorem.

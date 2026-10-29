@@ -294,6 +294,15 @@ in advance of the mathematics.
   conjugation over the generated family. Proved it fixes BOT, I, and TOP,
   is extensive/idempotent, and dominates all the arity/bubbling checks.
   Proving that it has no other fixed points is the remaining SEMI theorem.
+- Proved that both components of every generated pair preserve binary joins.
+  This passes to aggregate conjugation and to V, so the SEMI candidate
+  preserves binary joins. This handles finite joins in the planned
+  structural separation proof without assuming determinism of Böhm trees.
+- Proved symbolic replay of every successful finite head computation. An
+  observable closed term has a finite head skeleton that bounds its action
+  uniformly at arbitrary semantic arguments. This is enough head information
+  to attempt the repair lemma without waiting for full Böhm approximation.
+  The repair lemma itself is not yet proved; see the review checkpoint.
 
 The concrete observation model supplies the ordered SKJ interpretation used
 by the DIV and head-check theorems. The complete-lattice results are separate

@@ -168,6 +168,10 @@ lake env lean Hstar/Reduction.lean
 - [`Hstar/SemiCandidate.lean`](Hstar/SemiCandidate.lean): an independent finite
   SEMI candidate fixing BOT, I, and TOP. Its full fixed-point classification
   remains open.
+- [`Hstar/SemiJoin.lean`](Hstar/SemiJoin.lean): binary-join preservation of
+  the generated pairs and the SEMI candidate.
+- [`Hstar/HeadExposure.lean`](Hstar/HeadExposure.lean): symbolic replay of
+  successful head computations and a uniform finite head-skeleton bound.
 - [`Hstar.lean`](Hstar.lean): library entry point; import new modules here so
   `lake build` checks them.
 - [`lakefile.toml`](lakefile.toml): library configuration, with implicit free
@@ -187,6 +191,8 @@ from the final theorem in the intended H\* semantics.
 The evolving [proof development plan](doc/proof-plan.md) records milestones,
 research questions, and decisions from review. Independent definability
 proofs for `DIV` and `SEMI` are planned waypoints toward `A`.
+The [review checkpoint](doc/review-checkpoint.md) distinguishes completed
+theorems from the remaining completeness and separation obligations.
 
 ## References and related work
 

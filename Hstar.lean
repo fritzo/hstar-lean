@@ -28,3 +28,5 @@ public import Hstar.HeadCheckArity
 public import Hstar.PairEnumeration
 public import Hstar.GeneratedPairs
 public import Hstar.SemiCandidate
+public import Hstar.SemiJoin
+public import Hstar.HeadExposure

@@ -39,7 +39,26 @@ Write `Admissible r s` for `r ∘ s ≤ I`. Lean verifies:
 - From `(r,s)`, obtain `(B r, B s)` by postcomposition.
 - From `(r,s)`, obtain `(CB s, CB r)` by precomposition.
 
-The safety and strictness pairs require bottom/top and DIV properties that
-are not part of the elementary interface. Likewise, recursive unfolding and
-completeness need further arguments. No H* model instance is asserted by
-these conditional algebraic proofs.
+The safety and strictness pairs are now proved admissible in the concrete
+observation model, using its BOT/TOP and DIV theorems. The elementary
+algebraic lemmas above apply through the concrete `OrderedAlgebra` instance.
+
+## Current finite candidate
+
+`PairEnumeration.lean` defines the finite term `Term.generatedPairs`.
+It adds the dissertation's `(lower,K)` and `(push,pull)` bases to the corrected
+Z3 bases and closes under the three pair operations above. An identity
+summand retains earlier stages of the finite enumeration. This summand does
+not introduce new pairs.
+
+`GeneratedPairs.lean` proves that the term is exactly the supremum of the
+inductively generated family and that every generated pair is admissible.
+It therefore lies below every upper bound of all admissible pairs. The
+missing completeness statement is that every admissible pair lies below
+this candidate. The proof does not assume it, and further sound generators
+can be added if the current family proves insufficient.
+
+The SEMI candidate in `SemiCandidate.lean` closes conjugation over this
+generated family. Its proved BOT/I/TOP fixed points, closure properties,
+arity checks, and join preservation do not require A's missing completeness
+statement. Excluding other fixed points is still open.
