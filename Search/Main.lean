@@ -3,6 +3,7 @@ module
 public import Hstar.PairEnumeration
 public import Search.HeadEval
 public import Search.StressPairs
+public import Hstar.ContinuationPairs
 
 /-! Bounded evidence about the generated family, not a completeness decision. -/
 
@@ -97,7 +98,7 @@ def templateCallback (gate : Nat) (a b c d : Term) : Term :=
   let inner := .app (.app (.app (.app s (.const a)) supplied) (.const c)) (.app i (.const d))
   Expr.close (Expr.abstract (Expr.abstract (.app (.var (some none)) (Expr.abstract inner))))
 
-def scanTemplates (ps : Array PairExpr) (fuel limit : Nat) : IO Unit := do
+def scanTemplates (ps : Array PairExpr) (fuel limit : Nat) (guarded : Bool := false) : IO Unit := do
   let generated := ps.map (fun p => (p, p.codes))
   let mut witnesses := generated.extract 0 Term.pairSeeds.length
   let falseTerm := Term.app .k .identity
@@ -106,8 +107,19 @@ def scanTemplates (ps : Array PairExpr) (fuel limit : Nat) : IO Unit := do
     ("push", Term.push), ("BOT", Term.bottom), ("TOP", Term.top)]
   let stress := #[(Code.ofTerm atIdentity, Code.ofTerm (.app .c .identity)),
     (Code.ofTerm atK, Code.ofTerm inject), (Code.ofTerm diagonal, Code.k)]
+  let stress := if guarded then stress ++
+    #[(Code.ofTerm atIdentity, Code.ofTerm Term.semiContinuation),
+      (Code.ofTerm atIdentity, Code.ofTerm Term.wideSemiContinuation)] else stress
+  if guarded then
+    let calibration := Expr.close (Expr.abstract (Expr.abstract
+      (.app (.app (.var none) (.const .bottom)) (.const .k))))
+    for p in stress.extract 3 stress.size do
+      if !(passes fuel calibration 0 p) then
+        IO.println "Guarded calibration missed the proved s BOT K = TOP; increase fuel."
+    (← IO.getStdout).flush
   let mut tested := 0
   let mut positives := 0
+  let mut guardedExtra := 0
   let mut gaps := 0
   let total := 6 * basis.size ^ 4 * 3
   -- A fixed permutation spreads bounded runs across every template parameter.
@@ -126,8 +138,11 @@ def scanTemplates (ps : Array PairExpr) (fuel limit : Nat) : IO Unit := do
     let (dn, d) := (basis[code % basis.size]?).getD ("I", .identity)
     let callback := templateCallback gate a b c d
     tested := tested + 1
-    if stress.any (passes fuel callback bottoms) then
+    let baseline := (stress.extract 0 3).any (passes fuel callback bottoms)
+    let positive := baseline || (guarded && (stress.extract 3 stress.size).any (passes fuel callback bottoms))
+    if positive then
       positives := positives + 1
+      if !baseline then guardedExtra := guardedExtra + 1
       if !(witnesses.any (fun p => passes fuel callback bottoms p.2)) then
         match generated.find? (fun p => passes fuel callback bottoms p.2) with
         | some p =>
@@ -138,15 +153,18 @@ def scanTemplates (ps : Array PairExpr) (fuel limit : Nat) : IO Unit := do
           gaps := gaps + 1
           IO.println s!"UNCOVERED WITHIN BOUNDS: gate={gate}, a={an}, b={bn}, c={cn}, d={dn}, BOTs={bottoms}"
           IO.println "A positive stress observation was proved; bounded absence is not a refutation."
-    if tested % 1000 == 0 || gaps ≥ 10 then
+    if tested % (if guarded then 100 else 1000) == 0 || gaps ≥ 10 then
       IO.println s!"Scanned={tested}, positive={positives}, cover size={witnesses.size}, bounded gaps={gaps}"
+      (← IO.getStdout).flush
     if gaps ≥ 10 then return
   IO.println s!"Final: scanned={tested}, positive={positives}, cover size={witnesses.size}, bounded gaps={gaps}"
+  if guarded then IO.println s!"Additional positive templates from guarded targets: {guardedExtra}"
 
 def main (args : List String) : IO Unit := do
   let depth := ((args[0]?).bind String.toNat?).getD 2
   let fuel := ((args[1]?).bind String.toNat?).getD 3000
   IO.println s!"Bounded positive search: depth={depth}, head fuel={fuel}, TOP suffix=4."
+  (← IO.getStdout).flush
   let probes := ((List.range 5).map (fun n => (s!"advisor+{n}BOT", stressCallback, n))) ++
     ((List.range 5).map (fun n => (s!"gated+{n}BOT", gatedCallback, n))) ++
     [("roundtrip", roundtripCallback, 0)]
@@ -162,9 +180,9 @@ def main (args : List String) : IO Unit := do
   for _ in [:depth] do
     ps := nextPairs ps
   IO.println s!"Generated expressions (with duplicates): {ps.size}"
-  if args[2]? == some "scan" then
+  if args[2]? == some "scan" || args[2]? == some "guarded-scan" then
     let limit := ((args[3]?).bind String.toNat?).getD 5000
-    scanTemplates ps fuel limit
+    scanTemplates ps fuel limit (args[2]? == some "guarded-scan")
     return
   for (probeName, callback, bottoms) in probes do
     let mut count := 0

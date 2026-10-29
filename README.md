@@ -216,6 +216,13 @@ lake env lean Hstar/Reduction.lean
 - [`Hstar/ContinuationPairs.lean`](Hstar/ContinuationPairs.lean): sound
   continuation moves, stronger exact sections using the SEMI candidate, and
   a greatest-partner theorem conditional on SEMI raise.
+- [`Hstar/ContinuationClosure.lean`](Hstar/ContinuationClosure.lean): a finite
+  exact pair combining all n-ary continuation retractions with one shared section.
+- [`Hstar/PairAggregate.lean`](Hstar/PairAggregate.lean): join preservation
+  of the aggregate in its callback, while its outputs can be arbitrary functions.
+- [`Hstar/QuotedPairs.lean`](Hstar/QuotedPairs.lean): a computable certificate
+  language that joins retractions when their quoted sections match. A verified
+  SKJ interpreter for the entire quoted enumeration is still outstanding.
 - [`Hstar.lean`](Hstar.lean): library entry point; import new modules here so
   `lake build` checks them.
 - [`lakefile.toml`](lakefile.toml): library configuration, with implicit free

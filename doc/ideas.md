@@ -48,14 +48,21 @@ These show that the current route matches Fritz's long-standing intuition.
   current seeds and operations: `(I,I)`, `(BOT,TOP)`, `(DIV,BOT)`, `(C,C)`,
   copy/join, and the pre, post, and compose operations. It uses the
   correct copy/join orientation in (N1.Q1.N1), where `copy ∘ join = I`.
-- **A does not preserve joins.** 2025:11:11 (N1.Q1.A1) gives a correct
-  counterexample (**checked by hand**):
+- **A can return a function that does not preserve joins.** 2025:11:11
+  (N1.Q1.A1) gives the following example (**checked by hand**):
 
   ```text
   x = <I,BOT>,  y = <BOT,I>,  g z = (z K) (z F),  f = λr s. g
   A f = g,  g (x ⊔ y) = I,  g x = g y = BOT.
   ```
 
+  This concerns join preservation by the output `A f`, not by A in its
+  callback argument. Each Church pair preserves joins of callbacks. The
+  current aggregate does too, **proved** in
+  `PairAggregate.lean::generatedPairs_preservesJoin`. It returns every
+  definable g on the constant callback `λr s.g`, **proved** as
+  `generatedPairs_constant`; `generatedPairs_has_nonlinear_output` checks
+  that some outputs nevertheless fail to preserve joins.
   The cross-term mechanism is the same as in the continuation
   counterexample. (N1.Q2) suspects that the codes of simple types do give
   join-preserving types. For SEMI this is **proved** as
@@ -124,7 +131,8 @@ R₂ q = λx y. q ⟨x,y⟩  = curry q,   and uncurry = C
 Rₙ q = λx₁…xₙ. q (λk. k x₁ … xₙ)
 ```
 
-- **Checked by hand:** each `(Rₙ, C)` is exact, since
+- **Proved:** `ContinuationClosure.lean::continuationArity_apply` and
+  `continuationTuple_apply` give the n-ary formula. Each `(Rₙ, C)` is exact, since
   `Rₙ (C f) = λx⃗. (λk. k x⃗) f = f x⃗ = f` by eta.
 - **Follows from proved theorems:** no `(Rₙ, C)` is literally generated.
   Every generated section preserves joins
@@ -138,6 +146,17 @@ Rₙ q = λx₁…xₙ. q (λk. k x₁ … xₙ)
   may need its own move, or may be covered observation by observation. They
   are natural next stress pairs, especially against callbacks that use the
   retraction more than once.
+
+**New proved consequence:** `ContinuationClosure.lean` combines every Rₙ
+into a single finite retraction `R_all`, with `R_all ∘ C = I` and
+`Rₙ ≤ R_all` for all n. It uses the corrected closure V on an operator
+preserving this fixed section; it does not assume a greatest retraction.
+Thus one Church pair can support different arities at different uses of
+its retraction. This pair has not been added to the original generator set.
+`continuationArity_join_observation` also gives a finite example where the
+joined R₀/R₁ passes `r r BOT TOP` and both separate retractions fail it.
+The stored-section rule itself is implemented in `QuotedPairs.lean` with
+admissibility certificates, but not yet a verified SKJ enumeration interpreter.
 
 ## 4. Indexing by sections, and the r/s asymmetry
 

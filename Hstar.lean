@@ -45,3 +45,6 @@ public import Hstar.BohmCover
 public import Hstar.PairApproximation
 public import Hstar.PairJoinObstruction
 public import Hstar.ContinuationPairs
+public import Hstar.PairAggregate
+public import Hstar.ContinuationClosure
+public import Hstar.QuotedPairs

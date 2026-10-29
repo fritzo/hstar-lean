@@ -390,3 +390,21 @@ two admissible sections with no common admissible upper bound.
 `ContinuationPairs.lean` verifies the proposed continuation lift, its coverage
 of projection/injection, and the stronger exact SEMI-based sections from the
 review. Their greatest-partner property remains conditional on SEMI raise.
+
+The old-note summary in [ideas](ideas.md) suggests grouping constructions by
+their section, matching Fritz's proposed rule to join retractions when quoted
+sections agree. `ContinuationClosure.lean` now gives a finite exact pair that
+joins all the notes' n-ary continuation retractions while retaining their
+shared continuation section. This is one concrete common-section closure,
+not a proof of general amalgamation or of the original candidate's coverage.
+`PairAggregate.lean` also distinguishes the aggregate's proved callback-join
+law from the possible nonlinearity of its outputs; the misleading old-note
+heading has been corrected.
+
+`QuotedPairs.lean` implements finite certificates with stored section code.
+Its syntactic sharing check permits joining retractions and carries a proof
+of admissibility for every successful construction; instrumented output
+codes can be erased to finite SKJ. A finite SKJ interpreter for the whole
+quoted enumeration and its completeness remain separate obligations. The
+continuation arity-zero/arity-one example proves that the joined retraction
+can retain a mixed-use observation absent from both individual alternatives.

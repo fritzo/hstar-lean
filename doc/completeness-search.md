@@ -85,6 +85,26 @@ The diagonal/K case now has a proof for all observations:
 `(lower,K)`. See [adjoint pair notes](adjoint-pairs.md). The continuation and
 projection/injection cases remain bounded evidence.
 
+## Stronger continuation targets
+
+The review at `8252292` suggested the exact section
+`λx k. semiCandidate k x`. It and the still larger section
+`λx k. x ⊔ semiCandidate k x` are now checked in `ContinuationPairs.lean`.
+The optional scan mode adds these two admissible pairs while retaining the
+original generated bank:
+
+```sh
+lake exe pairSearch 3 3000 guarded-scan 1000
+```
+
+This tested 1,000 templates, of which 738 had positive bounded observations.
+The guarded targets added 43 positive templates beyond the original three
+stress pairs. Every positive template had a generated witness, with ten
+witnesses retained in the cover and no bounded gap. The calibration
+`s BOT K = TOP` passed. An earlier fuel-10,000 attempt was interrupted for
+cost without a conclusion. These are restricted observations, not a proof
+that either stronger Church pair lies below the generated aggregate.
+
 ## Invariants and next experiments
 
 Both components of every current generated pair preserve binary joins, as

@@ -3,6 +3,7 @@ module
 public import Hstar.GeneratedPairs
 public import Hstar.SemiJoin
 public import Hstar.AdjointPairs
+public import Hstar.ContinuationPairs
 
 /-! Checked stress pairs and observations for the completeness search. -/
 
@@ -67,6 +68,24 @@ theorem typeRaising_exact :
   apply ext
   intro x
   rw [Behavior.comp_apply, atIdentity_apply, continuation_apply, Behavior.identity_apply]
+
+theorem atIdentity_eq_evalAt :
+    (Algebra.denote atIdentity : Behavior) = Behavior.evalAt (Algebra.denote .identity) := by
+  apply ext
+  intro q
+  rw [atIdentity_apply, Behavior.evalAt_apply]
+
+theorem guardedTypeRaising_exact :
+    Algebra.comp (Algebra.denote atIdentity : Behavior) (Algebra.denote Term.semiContinuation) =
+      Algebra.denote .identity := by
+  rw [atIdentity_eq_evalAt]
+  exact Behavior.semiContinuation_exact
+
+theorem wideGuardedTypeRaising_exact :
+    Algebra.comp (Algebra.denote atIdentity : Behavior) (Algebra.denote Term.wideSemiContinuation) =
+      Algebra.denote .identity := by
+  rw [atIdentity_eq_evalAt]
+  exact Behavior.wideSemiContinuation_exact
 
 theorem projectionInjection_exact :
     Algebra.comp (Algebra.denote atK : Behavior) (Algebra.denote inject) = Algebra.denote .identity := by
