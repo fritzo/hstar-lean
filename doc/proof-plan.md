@@ -235,6 +235,13 @@ in advance of the mathematics.
   to BOT exactly for unobservable terms. Proved contextual equivalence to
   TOP for terms successful on every stack. These proofs account for S
   duplicating its arguments.
+- Proved S/K contraction and expansion sound for concrete contextual
+  observations, by induction on bounded successful computations. Proved
+  that inclusion of successful head-trace profiles implies contextual order.
+- Constructed the concrete observational quotient as a nontrivial bounded
+  join-semilattice, with monotone application, S/K equations, and distribution
+  of joins in function position. Order extensionality is still open, so this
+  does not yet instantiate the complete `OrderedAlgebra` interface.
 
 The syntactic results concern S/K computation only. The order-theoretic results
 are about arbitrary complete lattices and do not establish an SKJ interpretation

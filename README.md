@@ -132,6 +132,10 @@ lake env lean Hstar/Reduction.lean
   specification. A finite implementation and H* adequacy remain to be proved.
 - [`Hstar/Contextual.lean`](Hstar/Contextual.lean): contextual comparison,
   genericity, and characterizations of bottom and universally successful terms.
+- [`Hstar/Computation.lean`](Hstar/Computation.lean): bounded head observations
+  and soundness of S/K computation in every context.
+- [`Hstar/Behavior.lean`](Hstar/Behavior.lean): the concrete observational
+  quotient, with its nontrivial bounded join order and S/K interpretation.
 - [`Hstar.lean`](Hstar.lean): library entry point; import new modules here so
   `lake build` checks them.
 - [`lakefile.toml`](lakefile.toml): library configuration, with implicit free
