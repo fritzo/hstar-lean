@@ -95,6 +95,8 @@ this obstruction to literal generation. It does **not** by itself prove that its
 Church pair is outside the supremum of generated pairs: covering each finite
 observation may use different generated pairs. A separating positive context
 or a closed invariant on aggregates is still required.
+The [counterexample write-up](generator-counterexample.md) gives the complete
+calculation and explains the scope of this obstruction.
 
 The implemented template scan maintains a finite collection of generated
 witnesses that cover the tested observations. A new
@@ -121,7 +123,7 @@ statement that a finite normal pair lies below one finite join of generated
 pairs is stronger than merely finding a finite generated witness for each
 observation; do not infer it from finiteness of the syntax alone.
 
-In parallel, finite Böhm approximants must be shown to cover every head
-observation. The new directed-cover context-continuity theorem then lifts
-such a cover to arbitrary program contexts. This isolates the missing
-approximation work from generator completeness.
+Finite Böhm approximants are now proved to cover every head observation in
+`BohmCover.lean`, and context continuity lifts the cover to arbitrary contexts.
+This removes the approximation dependency. Decomposition or observation-wise
+coverage of admissible finite normal pairs remains the completeness problem.

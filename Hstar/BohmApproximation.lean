@@ -8,8 +8,8 @@ public import Hstar.ObservationContinuity
 
 Finite normal approximants form a directed family because their grammar
 allows joins throughout. Context continuity lifts a head-profile cover to
-approximation in every context. The head-cover property is defined here as
-an explicit outstanding proposition, not assumed as an axiom or proved.
+approximation in every context. The head-cover property is factored out
+here to keep dependencies acyclic; `BohmCover.lean` proves it.
 -/
 
 @[expose] public section
@@ -38,7 +38,7 @@ theorem code_compile_bohm (b : Bohm 0) :
     Behavior.ofCode (.ofTerm b.compile) = b.denote Fin.elim0 :=
   (Behavior.denote_eq b.compile).symm.trans b.denote_compile
 
-/-- The remaining head-approximation obligation. No witness is asserted here. -/
+/-- Head coverage by finite normal approximants, proved in `BohmCover.lean`. -/
 def BohmHeadCover : Prop := ∀ (t : Code) (args : List Code), Probe t args →
   ∃ b : Bohm 0, b.denote Fin.elim0 ≤ Behavior.ofCode t ∧ Probe (.ofTerm b.compile) args
 

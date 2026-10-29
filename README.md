@@ -42,8 +42,8 @@ The second line is generally only an inequality; arbitrary functions need not
 preserve joins in their arguments. The intended equality is observational
 equality modulo **H\***, rather than equality of syntax or just β-convertibility.
 A concrete model based on finite solvability observations now supplies the
-observational order and these algebraic laws. Infinitary approximation and
-the definability theorem remain open.
+observational order and these algebraic laws. Observational approximation by
+finite normal Böhm trees is proved; the definability theorem remains open.
 
 The observational quotient now embeds in a complete lattice of unions of
 solvability profiles. This embedding preserves order, binary joins, and
@@ -193,13 +193,21 @@ lake env lean Hstar/Reduction.lean
 - [`Hstar/HeadReadback.lean`](Hstar/HeadReadback.lean): finite closed head forms
   below the source that preserve any specified solvability observation.
 - [`Hstar/BohmApproximation.lean`](Hstar/BohmApproximation.lean): directedness
-  of the finite normal approximants and the proved reduction from full
-  contextual approximation to the still-open head-cover proposition.
+  of finite normal approximants and reduction of context approximation to
+  head coverage, supplied by `BohmCover.lean`.
 - [`Hstar/AdjointPairs.lean`](Hstar/AdjointPairs.lean): greatest admissible
   partners for the adjoint seeds, preserved by the pair operations.
 - [`Hstar/StrictPairCompleteness.lean`](Hstar/StrictPairCompleteness.lean):
   continuity proves that BOT is the only admissible section for DIV, completing
   the cases with either component fixed to an elementary seed.
+- [`Hstar/FiniteDemand.lean`](Hstar/FiniteDemand.lean): finite demands that
+  permit related argument replacements and measure the source computation.
+- [`Hstar/BoundedHead.lean`](Hstar/BoundedHead.lean): finite symbolic head
+  exploration, retaining successful computations and their unknown stack tail.
+- [`Hstar/NormalReadback.lean`](Hstar/NormalReadback.lean): normal trees below
+  the source that retain every demand at their source index.
+- [`Hstar/BohmCover.lean`](Hstar/BohmCover.lean): observational Böhm
+  approximation in every context and order density of finite normal trees.
 - [`Hstar.lean`](Hstar.lean): library entry point; import new modules here so
   `lake build` checks them.
 - [`lakefile.toml`](lakefile.toml): library configuration, with implicit free
@@ -214,8 +222,10 @@ and run with `lake exe pairSearch 3 3000` (generation depth, observation fuel).
 Each reported success has a checked observation proof. Failure within a bound
 does not prove nonconvergence or candidate incompleteness.
 
-Next steps are finite Böhm approximation, the SEMI definability waypoint,
-and the supremum specification of `A`. A candidate finite
+Next steps are canonical separation for SEMI raise and completeness of `A`.
+The current generators exclude an admissible continuation pair from literal
+generation; [the counterexample](doc/generator-counterexample.md) explains
+why coverage by their supremum is still open. A candidate finite
 definition then needs both soundness (it lies below `A`) and completeness
 (it lies above every pair in the defining family). Any additional assumptions
 should remain explicit so we can distinguish conditional algebraic results

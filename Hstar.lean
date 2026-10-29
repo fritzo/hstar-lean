@@ -38,3 +38,7 @@ public import Hstar.BohmApproximation
 public import Hstar.HeadReadback
 public import Hstar.AdjointPairs
 public import Hstar.StrictPairCompleteness
+public import Hstar.FiniteDemand
+public import Hstar.BoundedHead
+public import Hstar.NormalReadback
+public import Hstar.BohmCover

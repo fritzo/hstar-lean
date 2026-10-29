@@ -1,81 +1,102 @@
-# Observational Böhm approximation: exact remaining lemma
+# Observational Böhm approximation
 
-## Proved pieces
-
-`HeadExposure.lean` exposes a successful computation symbolically, with a
-head variable or TOP as result. Its soundness is uniform over environments.
-
-`HeadReplay.lean` strengthens this to a specified observation under arbitrary
-closed arguments. It retains a successful residual computation, with no
-greater fuel. Fuel strictly decreases unless the source was already a
-variable or the result is TOP. This keeps the demands on residual arguments;
-replacing them all by BOT would lose those demands.
-
-`HeadReadback.lean` abstracts the symbolic variables and compiles the result
-to finite closed SKJ. `head_readback_probe` proves that any solvability probe
-of t also succeeds on one such head form below t. This is a head-normal-form
-approximation: its arguments can still contain arbitrary computations.
-
-`ObservationContinuity.lean::context_profile_cover` lifts directed head-profile
-covers to arbitrary program contexts, including duplicated occurrences.
-
-`BohmApproximation.lean` proves that finite normal approximants below a term
-are nonempty and directed. Their finite joins remain normal, with joins
-allowed at every tree node. It proves full contextual approximation and
-order density **conditional on** the next head-cover property.
-
-## Remaining critical lemma
-
-The exact proposition `BohmHeadCover` is
-
-```text
-∀ t args, Probe t args →
-  ∃ b : Bohm 0,
-    denote b ≤ ofCode t ∧ Probe (ofTerm b.compile) args.
-```
-
-No proof, axiom, or placeholder supplies this proposition. Given it,
-`context_bohm_approx_of_head_cover` already proves
+The approximation theorem is now proved. Every successful observation of a
+closed code is retained by a finite normal Böhm tree below that code:
 
 ```text
 Converges C[t] →
   ∃ b : Bohm 0, denote b ≤ ofCode t ∧ Converges C[compile b].
 ```
 
-Thus the missing approximation step is normal readback of head arguments,
-not another context lemma or merely soundness of a fuel-bounded normalizer.
+`BohmCover.lean::context_bohm_approx` exports this theorem without an
+approximation hypothesis. `bohm_density` says these finite approximants
+determine the observational order. Finite joins are permitted at every
+tree node; the proof does not assume deterministic Böhm trees.
 
-## Next proof obligation: simultaneous finite demands
+## The proof's critical device
 
-The replayed head result has a variable applied to residual open expressions.
-The closed argument interpreting that variable can inspect and duplicate
-these expressions. Recursive readback must preserve all finitely many
-demands in the original successful computation, under their binders.
+The index in `FiniteDemand.lean::Demand` measures the **source computation**,
+never the compiled replacement's runtime. For source code t and replacement
+behavior u, `Demand n t u` is defined recursively:
 
-The intended argument is induction on that computation, using the residual
-fuel bound from replay. Repeated demands on the same argument must be
-combined by finite joins of normal approximants. Abstracting the binders is
-already verified by `Expr.abstractAll_apply` and `Expr.abstractAll_le`.
+```text
+Demand 0 t u = True
+Demand (n+1) t u =
+  Demand n t u, together with:
+  for all stacks xs, ys related pointwise by Demand n,
+    Within (n+1) t xs → applyList u ys = TOP.
+```
 
-The simultaneous-demand reconstruction has **not** been proved. In
-particular, semantic soundness alone does not show that trimming an argument
-retains its successful observation, and a new compiled computation need not
-have the same runtime fuel as the source. The induction must retain the
-source demand derivation and track substitution/duplication explicitly.
+Thus replacement arguments may themselves be approximants. The target
+conclusion is semantic TOP, which can require more head steps to compile
+and observe than the source. No induction is performed on that new runtime.
 
-## Consequence for A once approximation is available
+`Demand.app` proves compatibility with application at the same index.
+`Demand.refl` proves `Demand n t (ofCode t)` for every code t. Its S case
+duplicates the related argument; its J cases use the relevant join branch.
+These are the interaction lemmas needed to preserve simultaneous demands.
 
-For a successful observation of an admissible pair `(r,s)`, approximate r in
-that context while keeping s fixed, then approximate s while keeping the
-chosen normal r₀ fixed. Monotonicity of composition preserves admissibility:
+## Finite head exploration
+
+`BoundedHead.lean::headExplore` explores every symbolic head path to a
+variable or TOP within a finite budget. J contributes both branches. Every
+returned result has a checked `HeadExposure`, so the readback is below the
+original term uniformly over environments.
+
+The explorer uses a prefix of `3*n` fresh symbolic arguments for source fuel
+n. This deliberately loose bound suffices because no head rule consumes
+more than three arguments before spending a source step. `captures` proves
+that a successful computation can be replayed on this prefix without
+inspecting the unknown stack tail. At an exposed variable it retains the
+successful residual computation and its smaller source index, unless the
+source was already a variable. That variable case is handled directly by
+the environment's demand relation.
+
+## Normal readback
+
+`NormalReadback.lean::normalReadback` recursively replaces residual head
+arguments by normal readbacks at the preceding index. It joins all explored
+head results and abstracts the fresh prefix variables. It also joins the
+preceding readback, retaining the demands at smaller indices.
+
+The two checked properties are
+
+```text
+normalReadback_le:
+  denote (normalReadback n t) ≤ eval t
+
+normalReadback_demand:
+  related source/replacement environments at index n →
+  Demand n (instantiate t sourceEnv)
+    (denote (normalReadback n t) replacementEnv).
+```
+
+The second property is the substantive completeness step. After head
+exposure, the smaller index relates every residual argument to its normal
+readback, including duplicated demands. The related head variable then
+retains the residual successful computation. Short stacks are extended using
+arbitrary related arguments and discharged by order extensionality; longer
+stacks retain their tail. `Demand.top_of_full_prefix` isolates this argument.
+
+`BohmCover.lean::bohm_head_cover` applies this to a bounded successful trace
+of a closed code. The context-continuity theorem from
+`ObservationContinuity.lean` then lifts head coverage to arbitrary contexts.
+The older fuel-bounded normalizer in `Bohm.lean` remains sound-only; it is not
+used to assert completeness.
+
+## Consequence and remaining work
+
+For an observation of an admissible pair `(r,s)`, one can now approximate r
+in its context with s fixed, then approximate s with the chosen normal r₀
+fixed. Monotonicity preserves admissibility:
 
 ```text
 r₀ ≤ r, s₀ ≤ s, r ∘ s ≤ I  →  r₀ ∘ s₀ ≤ I.
 ```
 
-This reduces the observed behavior to an admissible finite normal pair.
-The remaining, independent completeness question is how to cover its finite
-observations by generated pairs. It is sufficient to find a generated
-witness for each observation; a single finite generated join dominating the
-entire finite normal pair is a stronger statement and is not inferred from
-finiteness of its syntax.
+This supplies the proposed reduction to finite normal pairs. The independent
+problem of covering their observations by generated pairs remains open.
+Likewise, SEMI raise still needs a canonical separation argument. Neither
+follows from approximation alone. A whole finite normal pair need not be
+compact: do not infer its domination by one finite generated join merely
+from finite syntax.

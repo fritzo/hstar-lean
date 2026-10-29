@@ -267,13 +267,15 @@ in advance of the mathematics.
   by canonically generated probes.
 - Added finite, scoped de Bruijn lambda-kappa syntax, its finite SKJ compiler,
   and semantic lambda/kappa application laws. Its normal-approximant grammar
-  permits joins at every node. A full Böhm approximation theorem is still open.
+  permits joins at every node. The full observational approximation theorem
+  was subsequently proved as recorded below.
 - Proved capture-avoiding source renaming/substitution and semantic beta
   correctness, with lambda and kappa handled separately.
 - Implemented a fuel-bounded normalizer to finite Böhm trees, permitting
   joins at every node. Proved that its output compiles to a finite normal
   lambda-kappa term and lies below its source in the concrete observations.
-  Normalization/approximation completeness is not yet proved.
+  This normalizer remains sound-only; the later normal-readback construction
+  supplies observational approximation completeness independently.
 - Proved exact section/retraction equations for lower/raise and push/pull.
   Their finite closure checker fixes BOT, I, and TOP. It detects every
   positive finite arity mismatch and bubbles an error outward through any
@@ -337,7 +339,7 @@ context observation already succeeds on a member of the family. A finite
 head-computation induction handles duplicated occurrences and merges
 demands using directedness. This is a bridge for completion application
 and for lifting a head-approximation cover to arbitrary contexts; a cover
-by finite Böhm approximants still needs its own proof.
+by finite Böhm approximants is now proved by the later finite-demand induction.
 
 `HeadReplay.lean` retains the particular residual success under arbitrary
 closed argument substitutions, with strictly decreasing fuel except for an
@@ -347,14 +349,19 @@ solvability probe. Its residual arguments need not yet be normal.
 
 `BohmApproximation.lean` proves directedness of finite normal approximants
 and reduces full contextual approximation to the explicit `BohmHeadCover`
-proposition. That proposition remains unproved. The remaining task is
-simultaneous normal readback of the residual argument demands; see
+proposition. `BohmCover.lean` now proves that proposition and exports
+unconditional context approximation and order density. The finite-demand
+relation in `FiniteDemand.lean` handles related replacements of argument
+stacks. `BoundedHead.lean` explores a finite set of symbolic head paths, and
+`NormalReadback.lean` proves normal readback preserves all demands at the
+source index. This resolves simultaneous residual demands without bounding
+the replacement's compiled runtime; see
 [Böhm approximation notes](bohm-approximation.md).
 
 The concrete observation model supplies the ordered SKJ interpretation used
 by the DIV and head-check theorems. The complete-lattice results are separate
-abstract results. Remaining proof obligations are finite Böhm approximation
-completeness, canonical separation using higher-type conjugation, and the
+abstract results. Remaining proof obligations are canonical separation
+using higher-type conjugation and the
 completeness characterization of the sound finite A candidate.
 
 Completeness now has proved local cases: six elementary seeds are adjoint
@@ -365,3 +372,10 @@ using context continuity and the proper unfoldings of `fixed J = TOP`.
 This proves whole-pair coverage for the diagonal/K stress case. It does not
 yet supply the required decomposition of arbitrary finite normal pairs;
 see [adjoint pair notes](adjoint-pairs.md).
+
+The continuation pair `(λq.q I, λx k.k x)` is proved admissible and outside
+literal generation, because its section does not preserve binary joins.
+This invalidates a literal-generation completeness route, not the current
+supremum conjecture. All tested continuation observations had generated
+witnesses. The author is considering additional generators or other
+definition strategies; see [the counterexample](generator-counterexample.md).
