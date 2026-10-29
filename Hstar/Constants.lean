@@ -104,6 +104,13 @@ theorem top_apply (x : Behavior) : app ⊤ x = ⊤ := by
   · intro _; exact .top _
   · intro _; exact .app (.top _)
 
+theorem bot_apply (x : Behavior) : app ⊥ x = ⊥ := by
+  induction x using Quotient.inductionOn with | h x
+  apply sound
+  apply equiv_of_head
+  intro args
+  simp only [succeeds_app, not_succeeds_bot]
+
 theorem top_unfold (x : Behavior) :
     app (Algebra.denote .top) x = Algebra.denote .top ⊔ x := by
   calc

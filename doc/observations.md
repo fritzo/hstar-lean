@@ -108,3 +108,20 @@ renaming, substitution, and source beta computation.
 Every resulting tree compiles to a finite normal source term, and its
 interpretation lies below the original source. Approximation completeness
 and the canonical-probe separation theorem remain open.
+
+`Hstar/HeadCheck.lean` and `Hstar/HeadCheckArity.lean` implement the first
+finite SEMI component. Put
+
+```text
+raise x = K x              lower x = x TOP
+pull x  = K x ⊔ DIV        push x  = x BOT
+L f = lower ∘ f ∘ raise    P f = push ∘ f ∘ pull
+H = V (L ⊔ P).
+```
+
+Both section/retraction equations hold exactly. H fixes BOT, I, and TOP.
+For every positive n, H raises `λf. Kⁿ f` and `λf. f BOTⁿ` to TOP.
+It also raises `λf. Kⁿ⁺¹ (f BOTⁿ TOP)` to TOP, allowing a detected error
+to be bubbled outward. The proofs use n+1 raise/lower checks and one
+pull/push check in the appropriate order. Higher-type conjugation and the
+full SEMI fixed-point classification remain open.

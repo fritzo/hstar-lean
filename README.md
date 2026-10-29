@@ -130,7 +130,7 @@ lake env lean Hstar/Reduction.lean
   its copy/join base pair must be oriented `(copy, joinArgs)`.
 - [`Hstar/Observation.lean`](Hstar/Observation.lean): finite head observations,
   TOP-probe sufficiency, and the two possible trace profiles in the DIV
-  specification. A finite implementation and H* adequacy remain to be proved.
+  specification. The finite DIV implementation is proved in `Div.lean`.
 - [`Hstar/Contextual.lean`](Hstar/Contextual.lean): contextual comparison,
   genericity, and characterizations of bottom and universally successful terms.
 - [`Hstar/Computation.lean`](Hstar/Computation.lean): bounded head observations
@@ -157,6 +157,10 @@ lake env lean Hstar/Reduction.lean
   renaming, substitution, and semantic correctness of beta computation.
 - [`Hstar/Bohm.lean`](Hstar/Bohm.lean): finite Böhm trees and sound finite
   normalization with joins throughout. Completeness remains open.
+- [`Hstar/HeadCheck.lean`](Hstar/HeadCheck.lean): finite raise/lower and
+  pull/push checks that preserve BOT and I.
+- [`Hstar/HeadCheckArity.lean`](Hstar/HeadCheckArity.lean): detection of too
+  many or too few arguments at every finite depth, and outward error bubbling.
 - [`Hstar.lean`](Hstar.lean): library entry point; import new modules here so
   `lake build` checks them.
 - [`lakefile.toml`](lakefile.toml): library configuration, with implicit free

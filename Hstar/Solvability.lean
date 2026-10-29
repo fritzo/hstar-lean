@@ -200,5 +200,19 @@ instance : OrderedAlgebra Behavior where
   sup_app := sup_app
   le_of_app_le := le_of_app_le
 
+theorem ext {f g : Behavior} (h : ∀ x, app f x = app g x) : f = g := Algebra.ext h
+
+theorem comp_apply (f g x : Behavior) : app (Algebra.comp f g) x = app f (app g x) :=
+  Algebra.comp_apply f g x
+
+theorem identity_apply (x : Behavior) : app (Algebra.denote .identity) x = x :=
+  Algebra.identity_apply x
+
+theorem k_apply (x y : Behavior) : app (app (Algebra.denote .k) x) y = x :=
+  Algebra.k_apply x y
+
+theorem j_apply (x y : Behavior) : app (app (Algebra.denote .j) x) y = x ⊔ y :=
+  Algebra.j_apply x y
+
 end Behavior
 end Hstar.Observation

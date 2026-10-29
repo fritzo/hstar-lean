@@ -1,7 +1,7 @@
 # Plan for proving SKJ-definability of A
 
-Status: development started after review, 2026-10-29. Verified syntax progress
-is recorded below; the semantic and definability theorems remain open.
+Status: development started after review, 2026-10-29. The concrete observation
+model and independent DIV theorem are proved. SEMI and A remain open.
 
 ## Objective and conventions
 
@@ -228,8 +228,8 @@ in advance of the mathematics.
   explicit BOT/TOP. Proved monotonicity under syntactic information increase,
   persistence under additional arguments, and sufficiency of TOP-only probes.
 - Proved that the intended DIV observation profile (insert any finite number
-  of TOP probes) has exactly two possible trace sets. A finite SKJ term
-  realizing this profile and the contextual adequacy theorem remain open.
+  of TOP probes) has exactly two possible trace sets. The subsequent DIV
+  milestone supplies its finite SKJ implementation.
 - Defined contextual comparison for the concrete observations. Proved
   genericity with simultaneous replacement, hence contextual equivalence
   to BOT exactly for unobservable terms. Proved contextual equivalence to
@@ -274,8 +274,14 @@ in advance of the mathematics.
   joins at every node. Proved that its output compiles to a finite normal
   lambda-kappa term and lies below its source in the concrete observations.
   Normalization/approximation completeness is not yet proved.
+- Proved exact section/retraction equations for lower/raise and push/pull.
+  Their finite closure checker fixes BOT, I, and TOP. It detects every
+  positive finite arity mismatch and bubbles an error outward through any
+  finite matching arity. These generalize dissertation lemmas 3.6.11–14
+  and 3.6.16–17. The checker is a component of SEMI, not yet a SEMI witness.
 
-The syntactic results concern S/K computation only. The order-theoretic results
-are about arbitrary complete lattices and do not establish an SKJ interpretation
-or H* adequacy. Semantic specifications and candidate completeness remain
-research tasks; later milestones depend on that analysis rather than a fixed schedule.
+The concrete observation model supplies the ordered SKJ interpretation used
+by the DIV and head-check theorems. The complete-lattice results are separate
+abstract results. Remaining proof obligations are finite Böhm approximation
+completeness, canonical separation using higher-type conjugation, and the
+soundness/completeness characterization of a finite A candidate.

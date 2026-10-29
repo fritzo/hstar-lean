@@ -23,3 +23,5 @@ public import Hstar.LambdaKappa
 public import Hstar.FixedPointApproximation
 public import Hstar.LambdaSubstitution
 public import Hstar.Bohm
+public import Hstar.HeadCheck
+public import Hstar.HeadCheckArity
