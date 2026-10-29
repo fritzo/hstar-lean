@@ -21,3 +21,5 @@ public import Hstar.Div
 public import Hstar.Separation
 public import Hstar.LambdaKappa
 public import Hstar.FixedPointApproximation
+public import Hstar.LambdaSubstitution
+public import Hstar.Bohm

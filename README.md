@@ -153,6 +153,10 @@ lake env lean Hstar/Reduction.lean
   failed comparisons, including the comparison with I needed for SEMI.
 - [`Hstar/LambdaKappa.lean`](Hstar/LambdaKappa.lean): scoped lambda-kappa source
   syntax, finite SKJ compilation, and a grammar of finite normal approximants.
+- [`Hstar/LambdaSubstitution.lean`](Hstar/LambdaSubstitution.lean): source
+  renaming, substitution, and semantic correctness of beta computation.
+- [`Hstar/Bohm.lean`](Hstar/Bohm.lean): finite Böhm trees and sound finite
+  normalization with joins throughout. Completeness remains open.
 - [`Hstar.lean`](Hstar.lean): library entry point; import new modules here so
   `lake build` checks them.
 - [`lakefile.toml`](lakefile.toml): library configuration, with implicit free

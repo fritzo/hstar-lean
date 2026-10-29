@@ -95,6 +95,15 @@ namespace Behavior
 @[simp] theorem denote_bottom : (Algebra.denote .bottom : Behavior) = ⊥ :=
   (denote_eq _).trans (sound bottom_equiv)
 
+theorem top_apply (x : Behavior) : app ⊤ x = ⊤ := by
+  induction x using Quotient.inductionOn with | h x
+  apply sound
+  apply equiv_of_head
+  intro args
+  constructor
+  · intro _; exact .top _
+  · intro _; exact .app (.top _)
+
 theorem top_unfold (x : Behavior) :
     app (Algebra.denote .top) x = Algebra.denote .top ⊔ x := by
   calc

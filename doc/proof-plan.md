@@ -268,6 +268,12 @@ in advance of the mathematics.
 - Added finite, scoped de Bruijn lambda-kappa syntax, its finite SKJ compiler,
   and semantic lambda/kappa application laws. Its normal-approximant grammar
   permits joins at every node. A full Böhm approximation theorem is still open.
+- Proved capture-avoiding source renaming/substitution and semantic beta
+  correctness, with lambda and kappa handled separately.
+- Implemented a fuel-bounded normalizer to finite Böhm trees, permitting
+  joins at every node. Proved that its output compiles to a finite normal
+  lambda-kappa term and lies below its source in the concrete observations.
+  Normalization/approximation completeness is not yet proved.
 
 The syntactic results concern S/K computation only. The order-theoretic results
 are about arbitrary complete lattices and do not establish an SKJ interpretation

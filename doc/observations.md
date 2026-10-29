@@ -101,3 +101,10 @@ trace arguments; obtaining a canonically generated probe is the open part.
 to finite SKJ, and the binder application laws. Its finite normal forms allow
 joins throughout. No completeness or normalization theorem is yet claimed
 for that syntax.
+
+`Hstar/LambdaSubstitution.lean` proves semantic correctness of capture-avoiding
+renaming, substitution, and source beta computation.
+`Hstar/Bohm.lean` implements finite Böhm trees and a fuel-bounded normalizer.
+Every resulting tree compiles to a finite normal source term, and its
+interpretation lies below the original source. Approximation completeness
+and the canonical-probe separation theorem remain open.
