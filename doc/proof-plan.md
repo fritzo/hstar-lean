@@ -458,3 +458,13 @@ The next continuation solved that test: for `g h x = h (x (h x))` and
 clash even though the residual argument depends on the same head variable.
 The remaining task is general open-term witness extraction, not this
 particular shared-variable example.
+
+`TypeClashes.lean` proves the three generic annotation clash rules, using
+exact generated atomic assignments even when the atom occurs inside the
+compared arrow. `typeClash_iff_fingerprint_ne` characterizes constant-TOP
+cross composites by right-spine arity and terminal atom.
+`EtaErrors.lean` proves generated clashes and finite SKJ compilation for
+all finite eta-shaped error contexts, with any number of ignored argument
+positions on either side. The remaining extraction theorem must connect a
+failed finite eta comparison to one of these patterns under a shared exact
+type assignment. See [SEMI separation](semi-separation.md) for its scope.

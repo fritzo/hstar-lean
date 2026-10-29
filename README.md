@@ -228,6 +228,12 @@ lake env lean Hstar/Reduction.lean
   witnesses lift through function arguments and results. SEMI raises a finite
   normal example missed by the outer arity checker; full raise is reduced to
   a stated finite-tree clash completeness obligation.
+- [`Hstar/TypeClashes.lean`](Hstar/TypeClashes.lean): uniform exact generated
+  witnesses for the annotation's atom/atom and atom/arrow clashes, including
+  repeated occurrences of the compared atom inside the arrow type.
+- [`Hstar/EtaErrors.lean`](Hstar/EtaErrors.lean): all finite eta-shaped error
+  patterns have finite SKJ definitions and generated SEMI clash witnesses,
+  at arbitrary finite argument positions.
 - [`Hstar/PairAggregate.lean`](Hstar/PairAggregate.lean): join preservation
   of the aggregate in its callback, while its outputs can be arbitrary functions.
 - [`Hstar/QuotedPairs.lean`](Hstar/QuotedPairs.lean): a computable certificate

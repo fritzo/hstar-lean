@@ -112,6 +112,11 @@ theorem GeneratedClash.mono {f g : Behavior} (h : GeneratedClash f) (hfg : f ≤
   rw [← he]
   exact Algebra.comp_mono le_rfl (Algebra.comp_mono hfg le_rfl)
 
+theorem GeneratedClash.of_conjugate {p : PairData} {f : Behavior}
+    (hp : GeneratedPair p) (h : GeneratedClash (pairConjugate p f)) : GeneratedClash f := by
+  obtain ⟨q, hq, he⟩ := h
+  exact ⟨composePair q p, hq.comp hp, by rw [pairConjugate_comp, he]⟩
+
 theorem pullAction_diagonal :
     app pullAction (app (Algebra.denote .w) (Algebra.denote .identity)) = ⊤ := by
   apply ext
