@@ -172,6 +172,8 @@ lake env lean Hstar/Reduction.lean
   the generated pairs and the SEMI candidate.
 - [`Hstar/HeadExposure.lean`](Hstar/HeadExposure.lean): symbolic replay of
   successful head computations and a uniform finite head-skeleton bound.
+- [`Hstar/SemiRepair.lean`](Hstar/SemiRepair.lean): every nonbottom input is
+  raised above I; every nonbottom input below I is repaired exactly to I.
 - [`Hstar.lean`](Hstar.lean): library entry point; import new modules here so
   `lake build` checks them.
 - [`lakefile.toml`](lakefile.toml): library configuration, with implicit free

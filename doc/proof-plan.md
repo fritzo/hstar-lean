@@ -303,6 +303,23 @@ in advance of the mathematics.
   uniformly at arbitrary semantic arguments. This is enough head information
   to attempt the repair lemma without waiting for full Böhm approximation.
   The repair lemma itself is not yet proved; see the review checkpoint.
+- Following the advisor's review, proved SEMI repair directly from the uniform
+  head bound: every input other than BOT is sent above I. In particular, every
+  nonbottom input below I is sent exactly to I. This uses only the elementary
+  arity checker; it is independent of the rest of the pair generators.
+
+## Priorities after the advisor review
+
+See [advice](advice.md) for the review. Prioritize falsifiable completeness
+evidence and an explicit paper argument, alongside generator-independent
+observational Böhm approximation. A bounded search must distinguish lack of
+a witness within its bounds from a proof of incompleteness. SEMI raise remains
+a test of generator completeness, rather than an easier substitute for it.
+
+The target must be stated in a completion. Quotient-level least-upper-bound
+theorems alone do not justify transport to an arbitrary completion. Prove the
+embedding and the required finite-unfolding supremum preservation explicitly;
+do not assume that a plain ideal completion has that preservation property.
 
 The concrete observation model supplies the ordered SKJ interpretation used
 by the DIV and head-check theorems. The complete-lattice results are separate

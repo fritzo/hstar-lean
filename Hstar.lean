@@ -30,3 +30,4 @@ public import Hstar.GeneratedPairs
 public import Hstar.SemiCandidate
 public import Hstar.SemiJoin
 public import Hstar.HeadExposure
+public import Hstar.SemiRepair

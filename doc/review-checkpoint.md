@@ -1,6 +1,8 @@
 # Review checkpoint
 
-Prepared on 2026-10-29. Work is paused for colleague review at Fritz's request.
+Historical checkpoint prepared on 2026-10-29 at commit `8027762`.
+Work subsequently resumed following [the advisor review](advice.md).
+Later progress is recorded in [the proof plan](proof-plan.md).
 The main A theorem and the complete SEMI theorem are **not proved**.
 There are no placeholder proofs or added calculus axioms.
 
