@@ -9,6 +9,14 @@ warningAsError = true
 [[lean_lib]]
 name = "Hstar"
 
+[[lean_lib]]
+name = "Search"
+globs = ["Search.**"]
+
+[[lean_exe]]
+name = "pairSearch"
+root = "Search.Main"
+
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
