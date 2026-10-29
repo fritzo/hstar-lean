@@ -218,6 +218,9 @@ lake env lean Hstar/Reduction.lean
   a greatest-partner theorem conditional on SEMI raise.
 - [`Hstar/ContinuationClosure.lean`](Hstar/ContinuationClosure.lean): a finite
   exact pair combining all n-ary continuation retractions with one shared section.
+- [`Hstar/ContinuationCoverage.lean`](Hstar/ContinuationCoverage.lean): an exact
+  continuation retraction outside the entire tuple-arity closure, and a sound
+  nesting operation that can fail to preserve joins of its inputs.
 - [`Hstar/PairAggregate.lean`](Hstar/PairAggregate.lean): join preservation
   of the aggregate in its callback, while its outputs can be arbitrary functions.
 - [`Hstar/QuotedPairs.lean`](Hstar/QuotedPairs.lean): a computable certificate

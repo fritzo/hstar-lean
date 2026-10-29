@@ -158,3 +158,46 @@ checked admissibility proof; bounded lack of a witness is not a refutation.
 In parallel, a game-based reconstruction of a finite successful interaction
 may supply the compatible partners needed for the join case, without
 assuming a globally greatest partner or literal generation.
+
+## A fixed continuation section: arities are insufficient — proved
+
+The first shortened research cycle tested whether `R_all` might be greatest
+for the continuation section C. It is not. The exact retraction
+
+```text
+D q = q K BOT
+D (C f) = f
+```
+
+is not below `R_all`. With `d x = x x`, the separating probe is
+
+```text
+D d I BOT = I,
+R_all d I BOT = BOT.
+```
+
+`ContinuationCoverage.lean::continuationDiscard_not_le_all` checks this for
+the entire closure, using its finite unfolding supremum, rather than just
+testing finitely many arities. This refutes a possible greatest-partner
+claim for `R_all`; it does not refute coverage by the old aggregate.
+
+The same file proves a sound nonlinear rule retaining the shared section:
+
+```text
+N R q = q (K (R q))
+R ∘ C ≤ I  implies  (N R) ∘ C ≤ I.
+```
+
+Indeed, `(N R) (C f) = R (C f)`. This is a genuine interaction rule rather
+than a join of linear queries: `N R_0` does not preserve binary joins. One
+checked witness uses
+
+```text
+p k = k (K push) I,
+q k = k (K lower) BOT.
+```
+
+Both separate inputs produce BOT under `N R_0`, while their join produces
+TOP. This suggests closing a common-section family under nested extraction,
+in addition to arity changes and retraction joins. Coverage of arbitrary
+admissible finite pairs remains open.
