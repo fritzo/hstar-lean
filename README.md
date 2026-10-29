@@ -130,6 +130,8 @@ lake env lean Hstar/Reduction.lean
 - [`Hstar/Observation.lean`](Hstar/Observation.lean): finite head observations,
   TOP-probe sufficiency, and the two possible trace profiles in the DIV
   specification. A finite implementation and H* adequacy remain to be proved.
+- [`Hstar/Contextual.lean`](Hstar/Contextual.lean): contextual comparison,
+  genericity, and characterizations of bottom and universally successful terms.
 - [`Hstar.lean`](Hstar.lean): library entry point; import new modules here so
   `lake build` checks them.
 - [`lakefile.toml`](lakefile.toml): library configuration, with implicit free

@@ -230,6 +230,11 @@ in advance of the mathematics.
 - Proved that the intended DIV observation profile (insert any finite number
   of TOP probes) has exactly two possible trace sets. A finite SKJ term
   realizing this profile and the contextual adequacy theorem remain open.
+- Defined contextual comparison for the concrete observations. Proved
+  genericity with simultaneous replacement, hence contextual equivalence
+  to BOT exactly for unobservable terms. Proved contextual equivalence to
+  TOP for terms successful on every stack. These proofs account for S
+  duplicating its arguments.
 
 The syntactic results concern S/K computation only. The order-theoretic results
 are about arbitrary complete lattices and do not establish an SKJ interpretation

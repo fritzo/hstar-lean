@@ -10,3 +10,4 @@ public import Hstar.ClosureCounterexample
 public import Hstar.Algebra
 public import Hstar.CandidatePairs
 public import Hstar.Observation
+public import Hstar.Contextual
