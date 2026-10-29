@@ -54,6 +54,19 @@ successful observation must be traced to finitely many unfoldings, ending in
 an observable part of the input rather than in an unwarranted recursive
 success. This is the next operational proof obligation.
 
+One concrete route is to use verified I/B/W primitives internally. With
+`U = W I`, the finite expression
+
+```text
+fix f = U (B f U)
+```
+
+has a literal head computation to `f (fix f)` in that basis. Tracking the
+strict decrease in observation length at each unfolding should permit a
+finite-unfolding theorem, then least-fixed-point induction. Each internal
+primitive must be proved equivalent to its SK definition and eliminated,
+as already done for BOT/TOP; the final witness remains SKJ.
+
 ## SEMI and Böhm approximants
 
 SEMI still needs an independent finite construction. The intended route is
