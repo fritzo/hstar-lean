@@ -221,6 +221,9 @@ lake env lean Hstar/Reduction.lean
 - [`Hstar/ContinuationCoverage.lean`](Hstar/ContinuationCoverage.lean): an exact
   continuation retraction outside the entire tuple-arity closure, and a sound
   nesting operation that can fail to preserve joins of its inputs.
+- [`Hstar/ContinuationSaturation.lean`](Hstar/ContinuationSaturation.lean): one
+  finite exact pair covering generated-pair queries, all tuple arities, nested
+  extraction, and joins, with the continuation section shared throughout.
 - [`Hstar/PairAggregate.lean`](Hstar/PairAggregate.lean): join preservation
   of the aggregate in its callback, while its outputs can be arbitrary functions.
 - [`Hstar/QuotedPairs.lean`](Hstar/QuotedPairs.lean): a computable certificate

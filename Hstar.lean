@@ -49,3 +49,4 @@ public import Hstar.PairAggregate
 public import Hstar.ContinuationClosure
 public import Hstar.QuotedPairs
 public import Hstar.ContinuationCoverage
+public import Hstar.ContinuationSaturation

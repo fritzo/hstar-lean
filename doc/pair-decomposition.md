@@ -201,3 +201,39 @@ Both separate inputs produce BOT under `N R_0`, while their join produces
 TOP. This suggests closing a common-section family under nested extraction,
 in addition to arity changes and retraction joins. Coverage of arbitrary
 admissible finite pairs remains open.
+
+## A finite saturation of these common-section moves — proved
+
+`ContinuationSaturation.lean` combines the local moves without a quotation
+interpreter or a new primitive. From every old generated pair `(a,b)`, form
+the continuation retraction `q ↦ a (q b)`. Its admissibility follows from
+`a (b f) ≤ f`. The old finite aggregate computes their aggregate:
+
+```text
+R_G q = generatedPairs (λa b. a (q b)).
+R_*   = V (continuationNext ⊔ continuationNest) R_G.
+```
+
+All three operations preserve the same continuation section. The checked
+theorem is `R_* ∘ C = I`. `ContinuationBuilt.le_saturated` proves coverage
+of every finite construction from generated-pair queries and tuple arities,
+using arity changes, nonlinear nesting, and shared retraction joins.
+
+This also absorbs D without adding a special seed: `K ≤ pull` implies
+
+```text
+D q = push (q K) ≤ push (q pull) ≤ R_G q.
+```
+
+Consequently `R_all ≤ R_*`, with the reverse inequality false. The witness
+is a finite closed SKJ term (`Term.continuationSaturated`). The original A
+candidate and original SEMI family are unchanged.
+
+This is a coverage theorem for an explicitly generated fragment, not a
+structural classification of all admissible finite normal retractions.
+The next mathematical obligation is to reconstruct a finite successful
+interaction with an arbitrary admissible normal pair using sound local
+moves. Even with section C fixed, such a reconstruction is still missing.
+There is no claim that R_* is greatest. Further enlargements should be
+driven by a failed reconstruction case, not by an assumption that enough
+sound operations eventually establish completeness.

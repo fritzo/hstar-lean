@@ -408,3 +408,17 @@ codes can be erased to finite SKJ. A finite SKJ interpreter for the whole
 quoted enumeration and its completeness remain separate obligations. The
 continuation arity-zero/arity-one example proves that the joined retraction
 can retain a mixed-use observation absent from both individual alternatives.
+
+## Short research cycle after the old-note review
+
+The user requested roughly tenfold shorter checkpoints. The first cycle
+tested fixed-section coverage rather than building a quotation interpreter.
+`ContinuationCoverage.lean` refutes greatestness of the entire tuple-arity
+closure by the exact discard retraction `q ↦ q K BOT`, and checks a genuinely
+nonlinear nesting move retaining the continuation section.
+`ContinuationSaturation.lean` gives a finite exact pair covering all old
+generated-pair queries, tuple arities, nesting, and shared joins. It strictly
+extends the arity closure, but its stated coverage is a generated fragment;
+general reconstruction of admissible finite normal interactions remains
+the central missing argument. See the detailed equations and limits in
+[pair decomposition](pair-decomposition.md).
