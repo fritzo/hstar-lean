@@ -103,7 +103,13 @@ lake env lean Hstar/Reduction.lean
 - [`Hstar/Syntax.lean`](Hstar/Syntax.lean): finite closed SKJ terms, with identity
   and binary join expressed using the generators.
 - [`Hstar/Reduction.lean`](Hstar/Reduction.lean): contextual S/K reduction,
-  its reflexive transitive closure, and a proof that `I x` reduces to `x`.
+  its reflexive transitive closure, application congruence, and a proof that
+  `I x` reduces to `x`.
+- [`Hstar/Abstraction.lean`](Hstar/Abstraction.lean): scoped open expressions
+  and bracket abstraction, with a proof that applying an abstraction computes
+  substitution.
+- [`Hstar/Combinators.lean`](Hstar/Combinators.lean): derived B, C, W,
+  composition, and Church pairs, with verified application laws.
 - [`Hstar.lean`](Hstar.lean): library entry point; import new modules here so
   `lake build` checks them.
 - [`lakefile.toml`](lakefile.toml): library configuration, with implicit free
@@ -119,6 +125,10 @@ definition then needs both soundness (it lies below `A`) and completeness
 (it lies above every pair in the defining family). Any additional assumptions
 should remain explicit so we can distinguish conditional algebraic results
 from the final theorem in the intended H\* semantics.
+
+The evolving [proof development plan](doc/proof-plan.md) records milestones,
+research questions, and decisions from review. Independent definability
+proofs for `DIV` and `SEMI` are planned waypoints toward `A`.
 
 ## References and related work
 

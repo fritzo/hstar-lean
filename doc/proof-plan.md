@@ -1,0 +1,209 @@
+# Plan for proving SKJ-definability of A
+
+Status: development started after review, 2026-10-29. Verified syntax progress
+is recorded below; the semantic and definability theorems remain open.
+
+## Objective and conventions
+
+Construct a finite closed SKJ term `candidate` and prove
+
+```text
+⟦candidate⟧ = ⨆ { ⟨r,s⟩ | r,s closed SKJ terms, r ∘ s ⊑ I }
+⟨r,s⟩ = λf. f r s
+```
+
+Equality and order must agree with the intended H* observational semantics.
+The condition is an inequality, with no extra requirement on `s ∘ r`.
+The final witness has no primitive A, infinitary join, or semantic oracle.
+
+Use `../pomagma-private/pomagma/theory/closures.theory` as the reference for
+the corrected V and P definitions. In lambda notation these give
+`V a = Y (λg. I ⊔ a ∘ g)` and `P a b = V (a ⊔ b)`.
+Their required properties still need Lean proofs in the chosen semantics.
+In particular, do not distribute left composition over binary joins.
+
+The dissertation's Simple construction applies V to an aggregate of
+section–retract instances. Its equivalence to this A is not established.
+The old Coq construction uses pairs in section-first order; translate that
+convention explicitly. The Z3 construction uses retraction-first order and
+is a candidate, not a proof. Audit borrowed statements against the corrected
+theory; for example, Z3 also asserts a reversed-composition recursion for V.
+
+## Working arrangement
+
+The assistant owns Lean implementation, proof organization, verification,
+Git hygiene, and maintenance of this plan. Fritz supplies mathematical
+intuition and reviews semantic choices and proposed arguments. Review
+summaries should state mathematical conclusions and remaining assumptions
+without requiring knowledge of Lean.
+
+Use the current checkout and focused `codex/` branches for implementation.
+Make small coherent commits at verified milestones, preserving unrelated
+changes. Keep publication and merging separate from local development.
+Update this document with completed results, exact unresolved lemmas, and
+changes to the proof strategy. Add focused mathematical notes when needed.
+
+## 1. Settle the mathematical route before building extensive machinery
+
+Write a short specification of the observation/convergence predicate,
+closing contexts, and observational preorder, checking the dissertation and
+Coq definitions carefully. Specify the treatment of join, bottom, top, and
+extensionality; ordinary nondeterministic evaluation is not a substitute
+for establishing the intended theory.
+
+Express the target first as a least-upper-bound property in the observational
+quotient if possible. This can state the exact existence problem without
+first constructing a completion of the entire language. If a completion is
+used, prove that its embedding preserves and reflects the relevant order
+and preserves any supremum already established. Do not assume the quotient
+has all suprema or that arbitrary completions preserve application.
+
+Transcribe the Z3 candidate into mathematical notation and check each base
+pair and each operation on pairs. Compare it with the older composition and
+conjugation construction. Seek a precise completeness lemma and a credible
+argument for it before selecting a large library of auxiliary theorems.
+
+Exit criterion: agreed semantic specification, a candidate or clearly stated
+candidate alternatives, and an explicit account of the unresolved
+completeness argument. A failed candidate should be revised at this stage.
+
+## 2. Build a small verified language interface
+
+Keep the existing finite SKJ syntax as the final output language. Add derived
+I, B, C, W, composition, and Church pairs with proved application equations.
+Use those equations in proofs instead of repeatedly unfolding SK expansions.
+
+Introduce open combinatory expressions and substitution as needed. Prove a
+simple bracket abstraction theorem: applying an abstracted expression is
+equal to substituting its argument. This supplies finite witnesses for
+lambda-written definitions. Choose binder representation to minimize
+substitution proof overhead; do not port the whole Coq syntax framework.
+
+Start with the standard I/K/S abstraction cases. The free-variable B/C cases
+are reasonable later additions; each needs a correctness theorem. Separate
+eta-based and join-based optimizations from purely computational rules,
+since they require additional semantic laws. The implementation in
+`../pomagma-private/pomagma/reducer/pidgin.cpp` is a source of such rules,
+not part of Lean's trusted computing base.
+
+Exit criterion: readable combinator definitions compile to finite SKJ terms
+with a proved substitution/application theorem.
+
+## 3. Establish the semantic foundation actually needed
+
+Define observational comparison from the agreed observation and contexts.
+Prove its preorder and congruence properties, and obtain a quotient order.
+Prove the required S/K equations, join least-upper-bound property,
+monotonicity, function-position distributivity, and extensionality results.
+Use explicit hypotheses for abstract algebraic lemmas while this connection
+is under construction; every such hypothesis remains a visible obligation.
+
+Define Y, bottom, and top by finite terms where used, and prove the needed
+properties. In particular, fixed-point unfolding alone does not establish
+leastness or justify induction over finite unfoldings. Prove the relevant
+approximation/continuity results rather than assuming them from notation.
+
+Prove DIV's range theorem and make SEMI definability an explicit waypoint:
+construct a finite SKJ closure whose fixed points are exactly BOT, I, and TOP.
+Seek a proof independent of A, so the waypoint can help construct A without
+circularity. Prove the corrected V and P results to the extent needed.
+
+Exit criterion: the algebraic and approximation lemmas used by the candidate
+hold in the intended observational semantics, with outstanding bridge
+lemmas explicitly recorded if some candidate work proceeds earlier.
+
+## 4. Prove candidate soundness
+
+Define the inductively generated family of pairs corresponding to the
+candidate, and show every generated pair satisfies `r ∘ s ⊑ I`.
+Prove that finite unfoldings of the candidate represent the intended finite
+joins of generated pairs, accounting for nested uses of the candidate.
+Do not assume arbitrary callbacks distribute over joins in their arguments.
+
+Use the appropriate approximation theorem to pass to the recursive term.
+Prefer the general statement that every upper bound of all admissible pairs
+also bounds the candidate. This supplies the leastness half of the target
+without presupposing the existence of A as a term or semantic supremum.
+
+Exit criterion: a finite candidate whose interpretation is below the
+specified supremum, or the equivalent upper-bound induction theorem.
+
+## 5. Prove candidate completeness
+
+The required statement is
+
+```text
+∀ r s, r ∘ s ⊑ I → ⟨r,s⟩ ⊑ candidate.
+```
+
+Investigate a finite-observation argument using Böhm approximants and
+separation: a successful observation of any admissible pair should also
+succeed on some finite unfolding of the candidate. State precisely which
+approximation or separation theorem yields this conclusion and prove it.
+This is a proposed route, not an established theorem about the candidate.
+
+Join-calculus Böhm trees may have infinite joins at every node. Do not import
+deterministic Böhm-tree arguments without proving the corresponding result
+for this setting. Explore a game or probe presentation of finite observations,
+using DIV as a two-valued observation space. Any passage from enumerable
+definable probes to a whole D∞ model requires a stated density/separation
+theorem and continuity proof; countability by itself establishes neither.
+Keep the definable H* fragment distinct from arbitrary model elements.
+
+It may suffice for a finite join of generated pairs to cover each finite
+observation. Do not demand that every admissible pair be literally generated,
+or that one generated pair dominate it, unless the proof needs that stronger
+claim. Likewise, a proof only for exact section–retract pairs is insufficient
+without an additional argument covering `r ∘ s ⊑ I`.
+
+This is the main research uncertainty. The dissertation's type correctness
+argument and the unfinished Coq Böhm-out lemmas are useful inputs, but neither
+is automatically a proof of this statement. Seek Fritz's intuition here
+early and revise the dependency plan around the resulting lemma.
+
+Exit criterion: every admissible pair lies below the finite candidate.
+
+## 6. Assemble and audit the final result
+
+Combine upper-bound and leastness theorems to obtain the target supremum
+characterization. Export the finite SKJ witness and, if needed, transport
+the result into the specified semantic completion.
+
+Run `lake build` for each implementation milestone. Inspect dependencies of
+the final theorem with `#print axioms`; exclude `sorryAx` and additional
+unproved mathematical axioms. Ordinary Lean logical foundations are distinct
+from unproved calculus assumptions. Record which statements are proved,
+conditional, or still conjectural throughout development.
+
+Keep computational experiments separate from proof evidence. Measure term
+size or elaboration time only if compilation becomes expensive; then add
+verified abstraction optimizations rather than expanding a compiler project
+in advance of the mathematics.
+
+## Decisions from review
+
+- Use the Z3 candidate as a starting point, with freedom to replace it.
+  Its V/P theory retains the known bug; corrected Pomagma definitions prevail.
+- Mathlib and CSLib are authorized when useful. Favor conventional definitions
+  and proof interfaces suitable for community review; neither dependency is
+  needed for the initial bracket abstraction theorem.
+- Investigate de Bruijn lambda-kappa syntax from
+  `../pomagma-private/doc/reducer_design.md`. The referenced `../pomagma`
+  checkout is absent here. Kappa is the explicit constant-function constructor
+  `KON t = K t` and does not extend the variable context.
+- Treat independent DIV and SEMI theorems as waypoints toward A.
+- Explore finite-observation games and topology as well as tree arguments.
+- Commit frequently at verified milestones.
+
+## Progress
+
+- Added reduction composition and application congruence lemmas.
+- Implemented scoped open expressions and I/K/S bracket abstraction.
+- Proved that applying a compiled abstraction reduces to substitution for
+  every body and every closed-term environment.
+- Defined B, C, W, composition, and Church pairs as finite SKJ terms and
+  proved their application laws using that abstraction theorem.
+
+These results concern S/K computation only. They assume no join laws or H*
+semantics. Semantic specifications and candidate completeness remain research
+tasks; later milestones depend on that analysis rather than a fixed schedule.
