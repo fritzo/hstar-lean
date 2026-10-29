@@ -250,6 +250,15 @@ in advance of the mathematics.
 - Added internal I/B/W head instructions, proved their equivalence to the
   existing finite SK definitions, and extended constant elimination to them.
   These support a literally recurring head program for the next leastness proof.
+- Proved operational least-prefixed-point induction for a finite SK
+  fixed-point implementation. Each recursive unfolding strictly decreases
+  the length of a successful head observation.
+- Implemented the corrected closure V in finite SKJ syntax in the concrete
+  observation quotient, with unfolding, leastness, and idempotence proofs.
+- Completed the independent DIV waypoint: the finite term V K is a closure
+  whose fixed points are exactly BOT and TOP. Proved that observable inputs
+  go to TOP and unobservable inputs go to BOT. The exported theorem is
+  `Hstar.Observation.Behavior.div_definable` in `Hstar/Div.lean`.
 
 The syntactic results concern S/K computation only. The order-theoretic results
 are about arbitrary complete lattices and do not establish an SKJ interpretation

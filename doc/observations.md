@@ -35,7 +35,7 @@ Coq development. The presentation uses head computations rather than Coq's
 separate probing and contextual approximation relations. An explicit
 comparison theorem with that implementation has not been proved.
 
-## DIV obligations
+## DIV: proved
 
 The specified DIV profile is
 
@@ -43,16 +43,12 @@ The specified DIV profile is
 DivTrace t args := ∃ n, Succeeds t (TOP^n ++ args).
 ```
 
-It is proved equivalent to `Converges t`, independently of args. This proves
-the two possible observation profiles, but does not yet supply a finite
-implementing term.
+It is proved equivalent to `Converges t`, independently of args.
 
-For a finite DIV implementation, the critical missing result is a fixed-point
-approximation theorem for the selected recursive program. The already proved
-unfolding equation does not establish that the fixed point is least. A
-successful observation must be traced to finitely many unfoldings, ending in
-an observable part of the input rather than in an unwarranted recursive
-success. This is the next operational proof obligation.
+`Hstar/LeastFixedPoint.lean` now proves leastness of a finite fixed-point
+implementation by induction on successful observations. This suffices for
+the finite DIV implementation, without assuming a domain-theoretic
+approximation theorem.
 
 The machine now has verified I/B/W abbreviations, each eliminated by its
 finite SK definition. With
@@ -62,11 +58,26 @@ finite SK definition. With
 fix f = U (B f U)
 ```
 
-has a literal head computation to `f (fix f)` in that basis. Tracking the
-strict decrease in observation length at each unfolding should permit a
-finite-unfolding theorem, then least-fixed-point induction. Each internal
-primitive must be proved equivalent to its SK definition and eliminated,
-as already done for BOT/TOP; the final witness remains SKJ.
+has a literal head computation to `f (fix f)` in that basis. The strict
+decrease in observation length proves least-prefixed-point induction.
+Every internal primitive is equivalent to its SK definition and is eliminated
+from the final witness.
+
+`Hstar/DefinableClosure.lean` implements the corrected closure
+
+```text
+V a x = fix (B (J x) a) = μy. x ⊔ a y.
+```
+
+`Hstar/Div.lean` proves that the finite term `DIV = V K` is a closure with
+fixed points exactly BOT and TOP, independently of A. Leastness gives
+`DIV BOT = BOT`. For observable x, the inequalities `x ≤ DIV x` and
+`K (DIV x) ≤ DIV x` imply that x lies below every finite application of
+DIV x, so DIV x has the universal solvability profile of TOP.
+
+The complete waypoint is exported as
+`Hstar.Observation.Behavior.div_definable`. A broader finite-Böhm-approximation
+theorem remains open and is still needed for the proposed SEMI proof.
 
 ## SEMI and Böhm approximants
 

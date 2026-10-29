@@ -15,3 +15,6 @@ public import Hstar.Computation
 public import Hstar.Behavior
 public import Hstar.Solvability
 public import Hstar.Constants
+public import Hstar.LeastFixedPoint
+public import Hstar.DefinableClosure
+public import Hstar.Div

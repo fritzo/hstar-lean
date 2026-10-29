@@ -100,6 +100,17 @@ theorem abstract_apply {α : Type} (body : Expr (Option α)) (env : α → D) (x
   | app f g ihf ihg =>
     exact (app_s _ _ _).trans (congrArg₂ app ihf ihg)
 
+theorem closed_abstract_apply (body : Expr (Option Empty)) (x : D) :
+    denote body.abstract.close ⬝ x = eval (extend Empty.elim x) body :=
+  (congrArg (fun f : D => f ⬝ x) (denote_close _)).trans
+    (abstract_apply body Empty.elim x)
+
+theorem closed_abstract_apply_two (body : Expr (Option (Option Empty))) (x y : D) :
+    denote body.abstract.abstract.close ⬝ x ⬝ y =
+      eval (extend (extend Empty.elim x) y) body :=
+  (congrArg (fun f : D => f ⬝ y) (closed_abstract_apply body.abstract x)).trans
+    (abstract_apply body (extend Empty.elim x) y)
+
 @[simp] theorem b_apply (f g x : D) : denote .b ⬝ f ⬝ g ⬝ x = f ⬝ (g ⬝ x) := by
   simp only [Term.b, denote_close, abstract_apply, eval, extend]
 

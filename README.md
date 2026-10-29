@@ -141,6 +141,12 @@ lake env lean Hstar/Reduction.lean
   context lemma, order extensionality, and the concrete ordered algebra instance.
 - [`Hstar/Constants.lean`](Hstar/Constants.lean): finite SKJ definitions of BOT
   and TOP, with proofs eliminating the observation constants from all codes.
+- [`Hstar/LeastFixedPoint.lean`](Hstar/LeastFixedPoint.lean): operational
+  leastness of a finite SK fixed-point implementation.
+- [`Hstar/DefinableClosure.lean`](Hstar/DefinableClosure.lean): a finite SKJ
+  implementation of the corrected closure V in the concrete observations.
+- [`Hstar/Div.lean`](Hstar/Div.lean): the independent DIV definability theorem,
+  including the proof that its fixed points are exactly BOT and TOP.
 - [`Hstar.lean`](Hstar.lean): library entry point; import new modules here so
   `lake build` checks them.
 - [`lakefile.toml`](lakefile.toml): library configuration, with implicit free
@@ -150,8 +156,8 @@ The `Step` reduction relation includes S/K computation. The observation layer
 adds J's head-branch behavior and proves the ordered algebra laws for the
 contextual quotient. There are no placeholder proofs.
 
-Next steps are fixed-point approximation, the DIV and SEMI definability
-waypoints, and the supremum specification of `A`. A candidate finite
+Next steps are finite Böhm approximation, the SEMI definability waypoint,
+and the supremum specification of `A`. A candidate finite
 definition then needs both soundness (it lies below `A`) and completeness
 (it lies above every pair in the defining family). Any additional assumptions
 should remain explicit so we can distinguish conditional algebraic results
