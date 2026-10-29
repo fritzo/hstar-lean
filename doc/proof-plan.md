@@ -331,6 +331,14 @@ lemma. Extension of application and comparison with a specified Scott model
 remain obligations; this construction alone is not yet a completed model
 of the whole calculus.
 
+`ObservationContinuity.lean` now proves the required context continuity:
+if a directed family covers a term's solvability profile, every successful
+context observation already succeeds on a member of the family. A finite
+head-computation induction handles duplicated occurrences and merges
+demands using directedness. This is a bridge for completion application
+and for lifting a head-approximation cover to arbitrary contexts; a cover
+by finite Böhm approximants still needs its own proof.
+
 The concrete observation model supplies the ordered SKJ interpretation used
 by the DIV and head-check theorems. The complete-lattice results are separate
 abstract results. Remaining proof obligations are finite Böhm approximation

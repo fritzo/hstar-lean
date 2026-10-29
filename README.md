@@ -185,6 +185,9 @@ lake env lean Hstar/Reduction.lean
 - [`Hstar/ObservationCompletion.lean`](Hstar/ObservationCompletion.lean):
   the complete observation order, its embedding, fixed-point supremum
   preservation, and soundness against arbitrary completed upper bounds.
+- [`Hstar/ObservationContinuity.lean`](Hstar/ObservationContinuity.lean):
+  every successful context observation of a directed profile cover already
+  succeeds on one family member, including duplicated occurrences.
 - [`Hstar.lean`](Hstar.lean): library entry point; import new modules here so
   `lake build` checks them.
 - [`lakefile.toml`](lakefile.toml): library configuration, with implicit free

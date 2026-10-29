@@ -49,9 +49,10 @@ completeness would imply it.
 This is a completion of the observation **order**. Application on arbitrary
 completed elements and the combinatory algebra laws there have not been
 constructed. Nor is an isomorphism with a specified Scott/D∞ model claimed.
-The next semantic step is finite-observation continuity of program contexts
-with respect to directed profile covers; that will support extension of
-application. Model identification remains explicit until proved.
+`ObservationContinuity.lean` now proves finite-observation continuity of
+program contexts with respect to directed profile covers. This supports
+extension of application without assuming preservation just from density.
+Model identification remains explicit until proved.
 
 ## Why not use the plain ideal completion automatically?
 
