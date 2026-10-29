@@ -1,4 +1,6 @@
-import Hstar.Reduction
+module
+
+public import Hstar.Reduction
 
 /-!
 # Verified bracket abstraction
@@ -11,6 +13,8 @@ de Bruijn variables without arithmetic on indices.
 Abstraction uses only I, K, and S. Its correctness is a reduction theorem,
 independent of observational equality, extensionality, and join laws.
 -/
+
+@[expose] public section
 
 namespace Hstar
 

@@ -206,7 +206,14 @@ in advance of the mathematics.
 - Defined Turing's fixed-point combinator as a finite SK term and proved
   its unfolding law and every finite iteration of that law. Leastness is
   a separate semantic obligation.
+- Added Mathlib pinned to v4.35.0 and adopted Lean's module declarations.
+- Proved the corrected saturation construction for monotone maps on any
+  complete lattice: leastness, closure properties, the universal closure on
+  monotone maps, the correctly oriented function-space fixed-point formula,
+  intersection laws, and finite unfolding approximation under Scott continuity.
+  See [closure proof notes](closures.md) for the exact scope and remaining bridge.
 
-These results concern S/K computation only. They assume no join laws or H*
-semantics. Semantic specifications and candidate completeness remain research
-tasks; later milestones depend on that analysis rather than a fixed schedule.
+The syntactic results concern S/K computation only. The order-theoretic results
+are about arbitrary complete lattices and do not establish an SKJ interpretation
+or H* adequacy. Semantic specifications and candidate completeness remain
+research tasks; later milestones depend on that analysis rather than a fixed schedule.

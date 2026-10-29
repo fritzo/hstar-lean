@@ -82,13 +82,15 @@ Then, from the repository root:
 
 ```sh
 lean --version
+lake exe cache get Mathlib.Order.Closure Mathlib.Order.FixedPoints
 lake build
 ```
 
 Elan installs the version pinned in [`lean-toolchain`](lean-toolchain) on first
-use. Lake is bundled with Lean. The initial library uses only Lean's bundled
-libraries; there are no external dependencies or Mathlib cache downloads.
-The same build runs on pushes and pull requests via GitHub Actions.
+use. Lake is bundled with Lean. Mathlib is pinned to the matching release;
+the cache command downloads the compiled order-theory dependencies used here.
+The syntax and reduction modules use only Lean's bundled libraries. The same
+build runs on pushes and pull requests via GitHub Actions.
 
 For interactive proofs, open this directory in VS Code with the
 [Lean 4 extension](https://marketplace.visualstudio.com/items?itemName=leanprover.lean4).
@@ -113,12 +115,16 @@ lake env lean Hstar/Reduction.lean
 - [`Hstar/FixedPoint.lean`](Hstar/FixedPoint.lean): a finite SK fixed-point
   combinator with proved unfolding and finite iteration laws. Semantic
   leastness remains to be proved.
+- [`Hstar/Closure.lean`](Hstar/Closure.lean): the corrected closure and
+  intersection constructions for monotone maps on a complete lattice, using
+  Mathlib. Their connection to SKJ semantics remains to be proved; see the
+  [closure proof notes](doc/closures.md).
 - [`Hstar.lean`](Hstar.lean): library entry point; import new modules here so
   `lake build` checks them.
 - [`lakefile.toml`](lakefile.toml): library configuration, with implicit free
   variables disabled and warnings treated as errors.
 
-This is an initial syntactic foundation. Reduction currently includes only
+The calculus development is an initial syntactic foundation. Reduction includes only
 S/K computation, with `J` left uninterpreted; it does not yet implement the
 observational theory of λ-join-calculus. There are no placeholder proofs.
 

@@ -1,9 +1,13 @@
+module
+
 /-!
 # Finite closed SKJ syntax
 
 Only S, K, J, and application are primitive. In particular, neither the target
 combinator A nor infinitary joins are constructors of `Term`.
 -/
+
+@[expose] public section
 
 namespace Hstar
 

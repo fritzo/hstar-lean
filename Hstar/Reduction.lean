@@ -1,4 +1,6 @@
-import Hstar.Syntax
+module
+
+public import Hstar.Syntax
 
 /-!
 # S/K reduction
@@ -6,6 +8,8 @@ import Hstar.Syntax
 These relations describe the S/K computational fragment under application.
 They do not yet include join laws or characterize H* observational equality.
 -/
+
+@[expose] public section
 
 namespace Hstar
 

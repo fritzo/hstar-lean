@@ -1,5 +1,8 @@
-import Hstar.Syntax
-import Hstar.Reduction
-import Hstar.Abstraction
-import Hstar.Combinators
-import Hstar.FixedPoint
+module
+
+public import Hstar.Syntax
+public import Hstar.Reduction
+public import Hstar.Abstraction
+public import Hstar.Combinators
+public import Hstar.FixedPoint
+public import Hstar.Closure

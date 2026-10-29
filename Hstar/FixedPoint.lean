@@ -1,4 +1,6 @@
-import Hstar.Abstraction
+module
+
+public import Hstar.Abstraction
 
 /-!
 # A finite fixed-point combinator
@@ -8,6 +10,8 @@ module proves unfolding and its finite iterations. It does not assert
 leastness, convergence, or approximation by bottom-based iterates; those
 require the intended observational semantics.
 -/
+
+@[expose] public section
 
 namespace Hstar
 namespace Term

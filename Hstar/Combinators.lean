@@ -1,4 +1,6 @@
-import Hstar.Abstraction
+module
+
+public import Hstar.Abstraction
 
 /-!
 # Derived combinators
@@ -7,11 +9,13 @@ All definitions compile lambda-written expressions to finite SKJ syntax.
 The application laws follow from bracket abstraction and S/K reduction.
 -/
 
+@[expose] public section
+
 namespace Hstar
 
-private def v0 {α : Type} : Expr (Option α) := .var none
-private def v1 {α : Type} : Expr (Option (Option α)) := .var (some none)
-private def v2 {α : Type} : Expr (Option (Option (Option α))) := .var (some (some none))
+local notation "v0" => Expr.var none
+local notation "v1" => Expr.var (some none)
+local notation "v2" => Expr.var (some (some none))
 
 namespace Term
 
