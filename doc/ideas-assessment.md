@@ -3,6 +3,11 @@
 Assessment after reading `ideas.md`, at the development following `d3d9822`.
 The notes suggest useful directions; they do not supply the missing A proof.
 
+Update at `b6733c1`: the proposed SEMI annotation/separation direction below
+has succeeded. [SEMI definability](semi-separation.md) and the greatest
+admissible section of evaluation at I are now proved. The assessment below
+records the earlier research choices; general A completeness remains open.
+
 ## Most useful: organize by sections
 
 This fits the asymmetry now proved in Lean: retractions sharing a section

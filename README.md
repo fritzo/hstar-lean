@@ -15,6 +15,11 @@ is **SKJ-definable**: there exists a finite closed term built only from `S`, `K`
 This theorem remains unproved. Its completed observation-order specification
 is formalized in `Hstar/ObservationCompletion.lean`.
 
+The independent waypoint **SEMI is proved**: a finite closed SKJ term is a
+closure whose fixed points are exactly BOT, I, and TOP in the concrete H*
+observation semantics. See [`Hstar/Semi.lean`](Hstar/Semi.lean) and the
+[proof notes](doc/semi-separation.md). This proof assumes no A completeness.
+
 ## The calculus
 
 Application associates to the left. The basic equations and notation are:
@@ -122,8 +127,8 @@ lake env lean Hstar/Reduction.lean
 - [`Hstar/Combinators.lean`](Hstar/Combinators.lean): derived B, C, W,
   composition, and Church pairs, with verified application laws.
 - [`Hstar/FixedPoint.lean`](Hstar/FixedPoint.lean): a finite SK fixed-point
-  combinator with proved unfolding and finite iteration laws. Semantic
-  leastness remains to be proved.
+  combinator with proved unfolding and finite iteration laws. Operational
+  leastness is proved in `LeastFixedPoint.lean`.
 - [`Hstar/Closure.lean`](Hstar/Closure.lean): the corrected closure and
   intersection constructions for monotone maps on a complete lattice, using
   Mathlib. Their connection to SKJ semantics remains to be proved; see the
@@ -164,7 +169,8 @@ lake env lean Hstar/Reduction.lean
 - [`Hstar/LambdaSubstitution.lean`](Hstar/LambdaSubstitution.lean): source
   renaming, substitution, and semantic correctness of beta computation.
 - [`Hstar/Bohm.lean`](Hstar/Bohm.lean): finite Böhm trees and sound finite
-  normalization with joins throughout. Completeness remains open.
+  normalization with joins throughout. Observational coverage is proved
+  separately in `BohmCover.lean`.
 - [`Hstar/HeadCheck.lean`](Hstar/HeadCheck.lean): finite raise/lower and
   pull/push checks that preserve BOT and I.
 - [`Hstar/HeadCheckArity.lean`](Hstar/HeadCheckArity.lean): detection of too
@@ -175,7 +181,7 @@ lake env lean Hstar/Reduction.lean
   every generated pair and the soundness half of the candidate for A.
 - [`Hstar/SemiCandidate.lean`](Hstar/SemiCandidate.lean): an independent finite
   SEMI candidate fixing BOT, I, and TOP. Its full fixed-point classification
-  remains open.
+  is proved in `Semi.lean`.
 - [`Hstar/SemiJoin.lean`](Hstar/SemiJoin.lean): binary-join preservation of
   the generated pairs and the SEMI candidate.
 - [`Hstar/HeadExposure.lean`](Hstar/HeadExposure.lean): symbolic replay of
@@ -215,7 +221,7 @@ lake env lean Hstar/Reduction.lean
   admissible sections for all retractions.
 - [`Hstar/ContinuationPairs.lean`](Hstar/ContinuationPairs.lean): sound
   continuation moves, stronger exact sections using the SEMI candidate, and
-  a greatest-partner theorem conditional on SEMI raise.
+  a conditional greatest-partner theorem, discharged in `Semi.lean`.
 - [`Hstar/ContinuationClosure.lean`](Hstar/ContinuationClosure.lean): a finite
   exact pair combining all n-ary continuation retractions with one shared section.
 - [`Hstar/ContinuationCoverage.lean`](Hstar/ContinuationCoverage.lean): an exact
@@ -225,15 +231,26 @@ lake env lean Hstar/Reduction.lean
   finite exact pair covering generated-pair queries, all tuple arities, nested
   extraction, and joins, with the continuation section shared throughout.
 - [`Hstar/SemiSeparation.lean`](Hstar/SemiSeparation.lean): generated clash
-  witnesses lift through function arguments and results. SEMI raises a finite
-  normal example missed by the outer arity checker; full raise is reduced to
-  a stated finite-tree clash completeness obligation.
+  witnesses lift through function arguments and results; finite-tree clashes
+  suffice for full SEMI raise.
 - [`Hstar/TypeClashes.lean`](Hstar/TypeClashes.lean): uniform exact generated
   witnesses for the annotation's atom/atom and atom/arrow clashes, including
   repeated occurrences of the compared atom inside the arrow type.
 - [`Hstar/EtaErrors.lean`](Hstar/EtaErrors.lean): all finite eta-shaped error
   patterns have finite SKJ definitions and generated SEMI clash witnesses,
   at arbitrary finite argument positions.
+- [`Hstar/BohmRename.lean`](Hstar/BohmRename.lean) and
+  [`Hstar/EtaCompare.lean`](Hstar/EtaCompare.lean): scoped renaming and a finite
+  eta comparison with proved soundness under every environment.
+- [`Hstar/ProbeTags.lean`](Hstar/ProbeTags.lean) and
+  [`Hstar/EtaScope.lean`](Hstar/EtaScope.lean): finite type probes and scope
+  invariants preserving the identity of shared variables.
+- [`Hstar/EtaDecoration.lean`](Hstar/EtaDecoration.lean) and
+  [`Hstar/EtaExtraction.lean`](Hstar/EtaExtraction.lean): every failed finite
+  comparison with I yields one exact generated clash assignment.
+- [`Hstar/Semi.lean`](Hstar/Semi.lean): independent SEMI definability, its full
+  range and fixed-point classification, and the greatest admissible section
+  of evaluation at I.
 - [`Hstar/PairAggregate.lean`](Hstar/PairAggregate.lean): join preservation
   of the aggregate in its callback, while its outputs can be arbitrary functions.
 - [`Hstar/QuotedPairs.lean`](Hstar/QuotedPairs.lean): a computable certificate
@@ -253,7 +270,7 @@ and run with `lake exe pairSearch 3 3000` (generation depth, observation fuel).
 Each reported success has a checked observation proof. Failure within a bound
 does not prove nonconvergence or candidate incompleteness.
 
-Next steps are canonical separation for SEMI raise and completeness of `A`.
+The remaining main objective is completeness of `A`.
 The current generators exclude an admissible continuation pair from literal
 generation; [the counterexample](doc/generator-counterexample.md) explains
 why coverage by their supremum is still open. A candidate finite
@@ -264,9 +281,9 @@ from the final theorem in the intended H\* semantics.
 
 The evolving [proof development plan](doc/proof-plan.md) records milestones,
 research questions, and decisions from review. Independent definability
-proofs for `DIV` and `SEMI` are planned waypoints toward `A`.
+proofs for `DIV` and `SEMI` are completed waypoints toward `A`.
 The [review checkpoint](doc/review-checkpoint.md) distinguishes completed
-theorems from the remaining completeness and separation obligations.
+theorems from the remaining A completeness obligations.
 The [pair decomposition argument](doc/pair-decomposition.md) records the
 current bottom, join, and head cases, including checked obstructions to
 naive join and greatest-partner arguments.

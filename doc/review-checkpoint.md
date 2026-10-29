@@ -1,134 +1,121 @@
-# Review checkpoint
+# SEMI proof review checkpoint
 
-Prepared on 2026-10-29 after implementing the advice written at `8027762`.
-The current checkpoint includes the continuation counterexample requested by
-Fritz and the new observational Böhm approximation theorem.
-The mathematical/code review range is `8027762..6873a8e`; the following
-checkpoint commit only updates this review document.
+Prepared on 2026-10-29. **SEMI definability is proved; A definability remains
+open.** The proof milestone is `b6733c1`. The mathematical/code review range
+for this continuation is `a21a443..b6733c1`; the following documentation
+commit updates the review entry points and current status.
 
-**A definability and the complete SEMI theorem remain open.** There are no
-placeholder proofs or added calculus axioms. Work is paused for review after
-this checkpoint.
+## Exact result
 
-## Main changes since the advisor review
+`Hstar.Observation.Behavior.semi_definable` proves the existence of a finite
+closed SKJ term t such that
 
-| Topic | Current result | Entry point |
-| --- | --- | --- |
-| SEMI repair | Every nonbottom input is sent above I; a nonbottom input below I is sent exactly to I. | `Hstar/SemiRepair.lean::semiCandidate_repair` |
-| Completed observation order | An order-reflecting embedding into a complete lattice preserves joins and fixed-point unfolding suprema. The generated candidate lies below A there. | `Hstar/ObservationCompletion.lean` |
-| Context continuity | A successful context observation of a directed profile cover already succeeds on a family member, including duplicated occurrences. | `Hstar/ObservationContinuity.lean::context_profile_cover` |
-| Böhm approximation | Every successful context observation has a finite normal approximant below the source retaining that observation. | `Hstar/BohmCover.lean::context_bohm_approx` |
-| Local A completeness | Every seed has the greatest admissible partner when either component is fixed. Six use adjunctions; DIV/BOT uses continuity. | `Hstar/AdjointPairs.lean`, `Hstar/StrictPairCompleteness.lean` |
-| Continuation counterexample | An exact admissible pair is outside literal generation, because its section violates the generators' join invariant. | `Search/StressPairs.lean::typeRaising_not_generated` |
-| Certified bounded search | All 81,216 positive bounded observations among 118,098 callback templates had generated witnesses at depth three and fuel 3,000. | `Search/Main.lean`, `doc/completeness-search.md` |
+```text
+I ≤ t,
+t ∘ t = t,
+t x = x  iff  x = BOT or x = I or x = TOP.
+```
 
-The independent DIV theorem and the concrete observational SKJ algebra from
-before the review remain the foundation. Corrected V is
-`V a x = μy. x ⊔ a y`; corrected copy/join orientation is `(W,joinArgs)`.
+Here terms are interpreted in `Observation.Behavior`, the concrete H*
+solvability quotient already developed in this project. The witness is the
+original `Term.semiCandidate`, using corrected V and the existing generated
+family. No additional seed or A completeness hypothesis is used.
+
+The stronger behavioral classification is
+
+| Input x | SEMI x |
+| --- | --- |
+| BOT | BOT |
+| x ≠ BOT and x ≤ I | I |
+| x ≰ I | TOP |
+
+The last line is the newly completed separation theorem. Independent
+repair supplies the middle line. The result also discharges the conditional
+local A theorem: `wideSemiContinuation` is the greatest admissible section
+of evaluation at I (`evalAt_identity_greatest_section`).
 
 ## Suggested review order
 
-1. Read [the generator counterexample](generator-counterexample.md). It is a
-   counterexample to literal generation, **not** to coverage by the generated
-   supremum. The latter is still an open conjecture. Adding the continuation
-   pair is sound, but no theorem yet establishes that this addition is needed
-   or sufficient for A.
-2. Read [the Böhm approximation argument](bohm-approximation.md), then
-   `FiniteDemand.lean`, `BoundedHead.lean`, `NormalReadback.lean`, and the short
-   exported theorem in `BohmCover.lean`. The key induction measures only the
-   source computation and allows related replacements of all arguments. It
-   does not assume the newly compiled approximant takes fewer steps.
-3. Read [the local completeness cases](adjoint-pairs.md). These cover whole
-   Church pairs, not just sampled observations. The diagonal/K search pair
-   is now fully covered by `(lower,K)`. Arbitrary continuation and
-   projection/injection coverage remains unproved.
-4. Read [the completion scope](completed-observations.md). The constructed
-   completion is a completion of the observation **order**. Application has
-   not yet been extended to all completed elements, nor has the result been
-   identified with a specified Scott/D∞ model. A plain ideal completion
-   cannot simply be assumed to preserve existing infinite suprema.
+1. Read `Hstar/Semi.lean` for the final statements, finite witness, and
+   dependencies. Read [the proof overview](semi-separation.md) and
+   [the extraction invariant](semi-extraction.md) alongside it.
+2. Read `EtaCompare.lean` and the scoped renaming/weight facts in
+   `BohmRename.lean`. Successful comparison is sound under every environment.
+   Lambdas extend the pending argument list, kappas introduce an unused
+   binder, and joins require both branches to succeed.
+3. Read `TypeClashes.lean` and `EtaErrors.lean`. Exact generated assignments
+   produce TOP for mismatching right-spine fingerprints; all finite error
+   patterns have finite SKJ definitions and generated clashes. Atom/arrow
+   clashes allow repeated occurrences of the compared atom inside the arrow.
+4. Read `ProbeTags.lean` and `EtaScope.lean`. Finite full binary types use
+   Boolean-path leaf names. The scope invariant retains variable identity
+   and permits both adding a binder and descending into an argument.
+5. Read `EtaDecoration.lean` and `EtaExtraction.lean`. The central theorem is
+   `eta_failure_extract`; its closed consequence is
+   `bohm_not_le_identity_clash`. The latter supplies the existing premise of
+   `SemiSeparation.lean::semi_raise_of_bohm_clashes`.
+6. For the foundations, read `SemiRepair.lean` for the independent repair
+   half, `BohmCover.lean` for observational finite-tree density, and
+   `GeneratedPairs.lean` / `SemiCandidate.lean` for the finite witness and
+   generated-pair soundness.
 
-## Exact remaining A obligation
-
-Pairs are retraction first. The current seeds are
-
-```text
-(I,I), (BOT,TOP), (DIV,BOT), (W,joinArgs), (C,C),
-(lower,K), (push,pull).
-```
-
-The operations are
+The main point to inspect in extraction is the quantifier order:
 
 ```text
-post(r,s)       = (B r, B s)
-pre(r,s)        = (CB s, CB r)
-compose(p,q)    = (p.r ∘ q.r, q.s ∘ p.s).
+∃ exact generated assignment ρ and finite error E, ∀ environment env, ...
 ```
 
-The finite recursive term `generatedPairs` is proved to be the supremum of
-its generated Church pairs, both in the quotient and after the specified
-completion embedding. Every generated pair is admissible, hence its
-interpretation lies below A in the completion.
+Different occurrences of one variable cannot choose their probes
+independently. The finite type-height budget `(N + 2) * fuel` is sufficient
+for every decomposition in the source-weight induction. At a matching
+head, exactness cancels wrappers; a failed child is retained and the other
+arguments are bounded below by BOT. Joins use monotonicity to retain a
+failed branch. There is no assumption of argument-wise distributivity,
+compactness of finite syntax, or deterministic Böhm trees.
 
-The unresolved converse is
+## Checks and reproduction
+
+`lake build` passes (741 jobs). Independent `leanchecker` runs pass for
+`Hstar.BohmRename`, `Hstar.EtaCompare`, `Hstar.TypeClashes`,
+`Hstar.ProbeTags`, `Hstar.EtaScope`, `Hstar.EtaErrors`,
+`Hstar.EtaDecoration`, `Hstar.EtaExtraction`, `Hstar.SemiSeparation`, and
+`Hstar.Semi`.
+
+The final theorem and the main intermediate theorems were inspected with
+`#print axioms`; their dependencies are exactly `propext`,
+`Classical.choice`, and `Quot.sound`. There are no placeholder proofs or
+added calculus axioms. Reproduce the main checks with:
+
+```sh
+lake build
+lake env leanchecker Hstar.Semi
+lake env lean --stdin <<'LEAN'
+import Hstar
+#check Hstar.Observation.Behavior.semi_definable
+#print axioms Hstar.Observation.Behavior.semi_definable
+LEAN
+```
+
+## Remaining A obligation and semantic scope
+
+The generated aggregate is proved below A in the completed observation
+order. The unresolved converse for the original candidate is
 
 ```text
 ∀ r s, r ∘ s ≤ I → ⟨r,s⟩ ≤ generatedPairs.
 ```
 
-`Completion.ADefinable` states the target in the completed observation order;
-`ADefinable_of_generated_complete` is conditional on this converse. There is
-no proof, axiom, or placeholder asserting the missing hypothesis.
+`Completion.ADefinable` states the completed-order target;
+`ADefinable_of_generated_complete` remains conditional on this converse.
+SEMI separation does not reconstruct arbitrary admissible finite pairs or
+solve their join-amalgamation case. See
+[the pair decomposition analysis](pair-decomposition.md) and
+[the generator counterexample](generator-counterexample.md). The latter
+refutes literal generation of an admissible continuation pair, not coverage
+by the generated supremum. A revised generator family or a different finite
+definition strategy remains within scope.
 
-Böhm approximation now supplies the proposed reduction of individual
-observations to admissible finite normal pairs. The open research problem
-is their observation-wise coverage by elementary repair moves. One finite
-normal pair need not be compact, so finiteness alone does not justify its
-being below a single finite generated join. A revised generator set or a
-different finite definition strategy is within scope.
-
-## Exact remaining SEMI obligation
-
-The finite SEMI candidate is an extensive idempotent fixing BOT, I, and TOP.
-Repair is now proved. A sufficient remaining statement is
-
-```text
-x ≰ I → semiCandidate x = TOP.
-```
-
-This needs a canonical separation argument, and is not a consequence of
-Böhm approximation alone. It is a test of the generators' richness, not a
-solved shortcut around A completeness.
-
-## Questions for mathematical review
-
-- Does the concrete solvability/contextual preorder capture the intended H*
-  theory, and what completed calculus/Scott model should finish the semantic
-  comparison? No identification with the whole D∞ model is claimed.
-- Does the finite-demand proof give the desired approximation theorem for
-  nondeterministic Böhm trees? In particular, check the argument-stack
-  relation, S duplication, J branch exploration, and short-stack extensionality.
-- Which local move should handle continuation injection, and is there a
-  separating observation that refutes the current supremum conjecture?
-- Can an admissible finite normal interaction be decomposed into sound
-  generators without using admissibility as an executable negative guard?
-
-## Verification and reproduction
-
-```sh
-lake build
-lake build pairSearch
-lake exe pairSearch 3 3000 scan 118098
-```
-
-The first two commands pass. The full scan above was run before this
-checkpoint; only proofs and documentation changed afterward. Search failure
-within a bound is never treated as mathematical nonconvergence.
-
-`lake env leanchecker Hstar.BohmCover`,
-`lake env leanchecker Hstar.StrictPairCompleteness`, and
-`lake env leanchecker Search.StressPairs` pass. Exported theorem dependencies
-were inspected with `#print axioms`: only `propext`, `Quot.sound`, and where
-needed `Classical.choice` occur. No `sorryAx` or additional mathematical axioms
-occur. The normal-readback construction produces finite syntax, but no
-performance or small-term-size claim is made.
+The SEMI result is in the concrete H* quotient. Application has not been
+extended to arbitrary elements of the observation completion, and no
+identification with a specified Scott/D∞ model is claimed. See
+[the completion scope](completed-observations.md).

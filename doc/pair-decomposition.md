@@ -125,12 +125,13 @@ The still larger exact section
 T x f = x ⊔ semiCandidate f x
 ```
 
-also dominates K. Conditional on SEMI raise, T is the greatest admissible
-section for E_I. Indeed, if `f ≤ I`, admissibility bounds `s x f` by `s x I ≤ x`;
-otherwise raise makes `T x f = TOP`. The checked theorem
-`evalAt_identity_greatest_section_of_raise` makes that missing hypothesis
-explicit. This connects evaluation inverses to the SEMI question without
-claiming to solve it.
+also dominates K. T is the greatest admissible section for E_I. Indeed, if
+`f ≤ I`, admissibility bounds `s x f` by `s x I ≤ x`; otherwise SEMI raise
+makes `T x f = TOP`. The earlier conditional theorem
+`evalAt_identity_greatest_section_of_raise` is now discharged by
+`Semi.lean::evalAt_identity_greatest_section`, using the independent SEMI
+proof at `b6733c1`. This completes the evaluation-at-I case; arbitrary A
+completeness remains open.
 
 ## Greatest partners are not a general solution — proved obstruction
 

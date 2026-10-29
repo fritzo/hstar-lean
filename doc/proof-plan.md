@@ -1,7 +1,10 @@
 # Plan for proving SKJ-definability of A
 
-Status: development started after review, 2026-10-29. The concrete observation
-model and independent DIV theorem are proved. SEMI and A remain open.
+Status, 2026-10-29: the concrete observation model and independent DIV and
+SEMI definability theorems are proved. A remains open. SEMI's code milestone
+is `b6733c1`; see [the proof](semi-separation.md) and
+[the review checkpoint](review-checkpoint.md). The progress entries below
+retain the historical status at each earlier stage.
 
 ## Objective and conventions
 
@@ -468,3 +471,42 @@ all finite eta-shaped error contexts, with any number of ignored argument
 positions on either side. The remaining extraction theorem must connect a
 failed finite eta comparison to one of these patterns under a shared exact
 type assignment. See [SEMI separation](semi-separation.md) for its scope.
+
+## SEMI proved at b6733c1
+
+`EtaExtraction.lean::eta_failure_extract` completes the shared-assignment
+induction. Finite full binary type trees carry distinct Boolean-path leaf
+names. `EtaScope.lean` preserves their variable and region invariants;
+`ProbeTags.lean` supplies the section application equations. The finite
+height budget `(N + 2) * fuel` permits every decomposition needed by the
+source-weight induction. One exact generated assignment is chosen before
+quantifying over environments, so repeated variables keep the same probes.
+
+Closing the extraction yields `bohm_not_le_identity_clash`. Observational
+Böhm density and the existing bridge prove full SEMI raise. Independent
+repair then gives
+
+```text
+semiCandidate f = BOT   if f = BOT,
+semiCandidate f = I     if f ≠ BOT and f ≤ I,
+semiCandidate f = TOP   if f ≰ I.
+```
+
+`Semi.lean::semi_definable` states the finite SKJ closure theorem with fixed
+points exactly BOT, I, and TOP. The witness is the original
+`Term.semiCandidate`, using the corrected V and the existing generated
+family; no A completeness premise or additional generator is needed.
+The finite comparison checker also decides comparison with I for normal
+trees at its source-weight bound.
+
+`evalAt_identity_greatest_section` now discharges the earlier conditional
+local A theorem: `wideSemiContinuation` is the greatest admissible section
+of evaluation at I. General A completeness remains open. In particular,
+SEMI's separation proof does not reconstruct arbitrary admissible finite
+pairs or solve the join-amalgamation case.
+
+The full build and independent kernel checks pass. The final theorem's
+axioms are exactly `propext`, `Classical.choice`, and `Quot.sound`, with no
+placeholder proof or added calculus axiom. The semantics remains the
+concrete H* observation quotient; transport to a specified Scott/D∞ model
+is a separate obligation.

@@ -9,7 +9,7 @@ public import Hstar.HeadCheckArity
 Aggregate conjugation over the sound generated family, then apply the
 corrected closure V. This construction does not presume A's completeness.
 It fixes BOT, I, and TOP and includes every verified arity/bubbling check.
-The assertion that it has no other fixed points remains open.
+`Hstar.Semi` proves that it has no other fixed points.
 -/
 
 @[expose] public section

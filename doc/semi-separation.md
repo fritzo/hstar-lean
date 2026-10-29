@@ -1,128 +1,84 @@
-# Finite clash certificates for SEMI
+# SEMI definability — proved
 
-This records the bounded SEMI pass after the continuation coverage work.
-Full SEMI raise and A completeness remain open.
+The original finite candidate is proved to be a closure with fixed points
+exactly BOT, I, and TOP in the project's concrete H* observation semantics.
+The proof is independent of A completeness. The witness is the existing
+`Term.semiCandidate`; no new seeds were added to its generated family.
 
-## Checked certificate rules
+The main exported theorem is
+`Hstar.Observation.Behavior.semi_definable` in `Hstar/Semi.lean`.
+The code milestone is commit `b6733c1`.
 
-Write `conj(p,f) = p.r ∘ f ∘ p.s`. A `GeneratedClash f` consists of an
-actual old generated pair p and a proof that `conj(p,f) = TOP`.
-`SemiSeparation.lean` proves:
+## Result
 
-- Such a certificate implies `semiCandidate f = TOP`.
-- A certificate for f lifts to one for `B f` using `postPair p`.
-- It lifts to one for `CB f` using
-  `composePair (push,pull) (prePair p)`.
-- Certificates are upward closed in f, so a clash in a join branch suffices.
+For every behavior f, the candidate satisfies:
 
-The equations behind the lifting rules are
+| Input | Output |
+| --- | --- |
+| f = BOT | BOT |
+| f ≠ BOT and f ≤ I | I |
+| f ≰ I | TOP |
 
-```text
-conj(post p, B f)  = B (conj(p,f)),
-conj(pre p, CB f)  = CB (conj(p,f)).
-```
-
-Postcomposition sends TOP to TOP directly. Precomposition sends it to
-`CB TOP`, whose push/pull check is TOP. Thus contravariant error bubbling
-requires a real additional check.
-
-## A higher-order case solved
-
-Let `d x = x x` and `f h x = h (x x) = CB d h x`. Push/pull gives a
-generated clash for d, and the precomposition rule gives one for f.
-Consequently `semiCandidate f = TOP`.
-
-The same file proves `headCheck f ≠ TOP`. Both elementary arity actions
-send f to I, and `headCheck f ≤ f ⊔ I`. The latter is strict and hence
-cannot be TOP. This supplies a finite normal example showing why outer
-arity checks alone cannot prove full SEMI raise.
-
-## The remaining theorem and next test
-
-`semi_raise_of_bohm_clashes` uses observational Böhm density to prove that
-the following certificate-completeness statement would imply full raise:
+It is extensive and idempotent. In particular,
 
 ```text
-For every closed finite normal Böhm tree b,
-if b is not below I, construct a GeneratedClash b.
+semiCandidate f = f  iff  f = BOT or f = I or f = TOP.
 ```
 
-This statement is an explicit hypothesis of the bridge theorem, not an
-axiom or an established result. The lifting rules cover errors embedded
-through function arguments and results; they do not classify arbitrary
-normal trees.
+`semiCandidate_raise` proves the previously missing third case.
+`semiCandidate_fixed_iff` and `semi_definable` complete the waypoint.
+`identityCompare_iff` also proves that the finite eta checker decides
+comparison with I for finite normal Böhm trees once its source-weight
+fuel bound is met.
 
-The shared-dependency test is now solved:
+## Proof
 
-```text
-g h x = h (x (h x)).
-```
+Observational Böhm density reduces a failed comparison with I to a failed
+comparison of a finite normal tree. Joins are permitted at every node.
+This reduction does not assume that finite syntax is compact.
 
-Here the residual argument depends on the same head variable h, so it is
-not simply `CB t` for a fixed closed t. Let P be `(push,pull)` and write
-`P[f]` for conjugation. Lean checks
+`EtaCompare.lean` compares a tree with a variable applied to a pending
+argument list. Lambda adds a fresh variable to that list; kappa does the
+same with an unused binder. Matching heads compare their arguments with
+the corresponding pending variables. BOT succeeds; TOP fails; a join
+succeeds only when both branches succeed. Success is proved to give the
+claimed observational inequality, under every environment.
 
-```text
-P[pre(P)[g]] = DIV,
-P[DIV] = TOP.
-```
+For failure, `eta_failure_extract` constructs one exact generated type
+assignment and one finite eta-error pattern. The transformed tree dominates
+that pattern under every environment. The existential assignment precedes
+the universal environment; shared variables are not given independently
+chosen probes at their different occurrences.
 
-Thus `composePair P (composePair P (prePair P))` is a concrete generated
-clash, and `semiCandidate g = TOP`. Contravariant specialization changes
-`g h x` to `h (push (pull x (h x)))`, retaining the two uses of h.
-`mixedFeedback_specialize` and `mixedFeedback_checked_eq_div` record the
-calculation, and `mixedFeedback_generatedClash` certifies the witness.
+The assignment uses finite full binary arrow types with distinct
+Boolean-path leaf names. A node's right-spine arity and terminal atom
+identify it uniquely. `TypeClashes.lean` supplies exact generated
+assignments making a cross composite TOP when those fingerprints disagree.
+These include atom/arrow clashes where the same atom occurs inside the
+arrow, so no unbounded recursive refinement is needed.
 
-The next obligation is an invariant and decreasing measure for extracting
-such witnesses from arbitrary open subterms. A promising refinement rule
-replaces an atom by an arrow with two fresh atoms. It must preserve their
-independence: identifying two separately introduced atoms is a clash, not
-an ordinary unification step. Termination of a suitable checker and the
-general clash-to-generated-witness theorem are still unproved.
+`EtaScope.lean` proves the scope invariant used by extraction: pending
+variables have the required domain types, different bound variables have
+different terminal leaves, and only the head and its pending variables
+occupy its type region. The invariant survives a new binder and descent
+into a selected argument. A conservative finite type-height bound,
+`(N + 2) * fuel`, ensures every required arrow decomposition exists.
 
-## Generic type clashes — proved
+At a matching head, exactness cancels the output wrappers. The proof keeps
+the failing child and bounds the other arguments below by BOT. At a wrong
+head or arity, a type-node clash produces TOP. Joins retain a failed branch
+by monotonicity; no distributivity in an argument is assumed.
 
-`TypeClashes.lean` now interprets finite arrow types by generated pairs.
-Exact atomic assignments yield exact pairs for every such type. All three
-primitive annotation clashes have uniform witnesses:
-
-- Different atoms: assign lower/raise to the expected atom, push/pull to
-  the other atom.
-- Arrow expected, atom supplied: assign push/pull to every atom. Every
-  section is nonbottom; the extra application trips the DIV guard.
-- Atom expected, arrow supplied: use k lower/raise moves followed by
-  push/pull at every atom, where k is the supplied type's right-spine
-  arity. The retraction reaches its terminal guard.
-
-There is no freshness assumption between the atom and the arrow in the
-last two rules: the arrow may contain that same atom repeatedly. These
-lemmas therefore handle the cyclic-looking case without recursive
-refinement.
-
-The theorem `typeClash_iff_fingerprint_ne` also gives an exact criterion
-for this particular kind of certificate. An exact generated assignment
-can make `r_A ∘ s_B = TOP` precisely when A and B differ in right-spine
-arity or terminal atom. Equal fingerprints make this cross composite
-strict for every exact assignment, even if the domain subtypes differ.
-This concerns a constant-TOP cross composite, not equality of interpreted
-types; domain mismatches still need to be exposed inside an argument.
-
-The general finite-tree extraction proof remains open. The next step is
-to combine type-node clashes with the eta-shaped context that surrounds
-the first syntactic mismatch.
-
-## Eta-shaped error bubbling — proved
-
-`EtaErrors.lean` defines finite patterns E by TOP and the constructor
+`EtaErrors.lean` bubbles the resulting finite pattern. Its constructors are
+TOP and
 
 ```text
 child(i,j,E) f x₁...xᵢ x y₁...yⱼ
   = f BOT...BOT (E x) BOT...BOT.
 ```
 
-Every such pattern has a finite SKJ definition and a generated clash. No
-permutation argument or simultaneous choice of unrelated witnesses is
-needed. The two insertion operators are
+Every pattern has a finite SKJ definition and a generated clash. The two
+insertion operations are
 
 ```text
 before(g) = K ∘ g ∘ push,
@@ -130,35 +86,43 @@ after(g)  = (B K) ∘ g ∘ (B push).
 ```
 
 Conjugation by lower/raise undoes `before`; its post lift undoes `after`.
-Start with the checked precomposition lifting rule on E, then insert the
-required positions. `etaError_child_apply` checks the displayed formula
-for arbitrary lists of actual arguments. `etaError_generatedClash` and
-`denote_etaError` supply the witness and its finite compilation.
+Together with the checked precomposition lifting rule, this handles every
+finite argument position without a separate permutation or coherence
+assumption.
 
-## Current route to full raise
+The closed-tree theorem `bohm_not_le_identity_clash` supplies the premise of
+`semi_raise_of_bohm_clashes`. The independently proved repair theorem then
+completes SEMI's range and fixed-point classification.
 
-The proposed extraction argument now has two checked endpoints:
+## Review entry points
 
-1. A type-node mismatch can be converted to TOP using exact generated
-   assignments (`TypeClashes.lean`).
-2. Every finite eta-shaped context around that error has a generated
-   clash (`EtaErrors.lean`).
+| File | Role |
+| --- | --- |
+| `Hstar/Semi.lean` | Final theorem, finite witness, and fixed-point classification |
+| `Hstar/EtaExtraction.lean` | Main shared-assignment induction and closing to finite trees |
+| `Hstar/EtaScope.lean` | Variable identity and scope invariants |
+| `Hstar/ProbeTags.lean` | Distinct finite type nodes and section application equations |
+| `Hstar/EtaCompare.lean` | Finite comparison and successful-comparison soundness |
+| `Hstar/TypeClashes.lean` | Exact generated assignments for mismatching type nodes |
+| `Hstar/EtaErrors.lean` | Finite error patterns, bubbling, and SKJ compilation |
+| `Hstar/SemiRepair.lean` | Independent repair half |
+| `Hstar/BohmCover.lean` | Observational finite-tree density |
 
-The remaining middle theorem should compare a finite normal tree with an
-eta-expanded variable, retaining a list of its pending arguments. A failed
-comparison must yield a generated exact assignment whose decorated tree
-dominates one of the checked eta-error patterns. At a matching head, keep
-the failing child and replace the others by BOT. At a mismatching head,
-its type and the expected type must have different right-spine fingerprints.
+See [the extraction invariant](semi-extraction.md) for more detail.
 
-A full finite binary arrow type with distinct leaves is a candidate for
-the variable assignment. It separates distinct nodes by their arity and
-terminal atom. The proof must track scope and enough remaining type depth;
-it cannot assume that independently bound variables have the same type.
-Neither this open-term extraction theorem nor the final SEMI raise theorem
-has yet been established.
+## Checks and scope
 
-The analogous difficulty in A is a retraction head whose residual
-arguments themselves depend on that retraction's input. The current
-continuation saturation supplies sound nested interactions, but neither
-development yet reconstructs arbitrary such dependencies.
+`lake build` passes. Independent `leanchecker` runs pass for the new proof
+modules. The main results' axiom dependencies are exactly `propext`,
+`Classical.choice`, and `Quot.sound`; there are no placeholder proofs or
+added calculus axioms.
+
+The semantics here is `Observation.Behavior`, the established concrete H*
+quotient. This result does not extend application to arbitrary elements of
+the observation completion or identify that completion with a specified
+Scott/D∞ model. A definability remains open.
+
+As an immediate consequence, `evalAt_identity_greatest_section` now proves
+unconditionally that `wideSemiContinuation` is the greatest admissible
+section of evaluation at I. The earlier theorem required SEMI raise as an
+explicit hypothesis.
