@@ -52,19 +52,33 @@ axiom or an established result. The lifting rules cover errors embedded
 through function arguments and results; they do not classify arbitrary
 normal trees.
 
-A useful next test is the normal form
+The shared-dependency test is now solved:
 
 ```text
 g h x = h (x (h x)).
 ```
 
-Here the residual argument depends on the same head variable h. It is not
-simply `CB t` for a fixed closed t. A successful structural argument must
-handle this shared dependency using a compatible assignment of probes.
-The immediate task is to produce and check a finite generated clash for
-this example, then identify an invariant and a decreasing measure that
-extend to open subterms. This is a better gate for an annotation engine
-than implementing all of its proposed syntax first.
+Here the residual argument depends on the same head variable h, so it is
+not simply `CB t` for a fixed closed t. Let P be `(push,pull)` and write
+`P[f]` for conjugation. Lean checks
+
+```text
+P[pre(P)[g]] = DIV,
+P[DIV] = TOP.
+```
+
+Thus `composePair P (composePair P (prePair P))` is a concrete generated
+clash, and `semiCandidate g = TOP`. Contravariant specialization changes
+`g h x` to `h (push (pull x (h x)))`, retaining the two uses of h.
+`mixedFeedback_specialize` and `mixedFeedback_checked_eq_div` record the
+calculation, and `mixedFeedback_generatedClash` certifies the witness.
+
+The next obligation is an invariant and decreasing measure for extracting
+such witnesses from arbitrary open subterms. A promising refinement rule
+replaces an atom by an arrow with two fresh atoms. It must preserve their
+independence: identifying two separately introduced atoms is a clash, not
+an ordinary unification step. Termination of a suitable checker and the
+general clash-to-generated-witness theorem are still unproved.
 
 The analogous difficulty in A is a retraction head whose residual
 arguments themselves depend on that retraction's input. The current

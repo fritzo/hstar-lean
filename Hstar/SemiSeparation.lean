@@ -15,6 +15,14 @@ canonical separation theorem for SEMI raise.
 
 @[expose] public section
 
+namespace Hstar.Term
+
+/-- λh x. h (x (h x)). -/
+def mixedFeedback : Term := Expr.close (Expr.abstract (Expr.abstract
+  (.app (.var (some none)) (.app (.var none) (.app (.var (some none)) (.var none))))))
+
+end Hstar.Term
+
 namespace Hstar.Observation.Behavior
 
 open scoped Algebra
@@ -131,6 +139,65 @@ theorem semiCandidate_pre_diagonal :
     app semiCandidate
       (app (Algebra.denote .cb) (app (Algebra.denote .w) (Algebra.denote .identity))) = ⊤ :=
   diagonal_generatedClash.pre.raise
+
+def mixedFeedback : Behavior := Algebra.denote .mixedFeedback
+
+theorem mixedFeedback_apply (h x : Behavior) :
+    app (app mixedFeedback h) x = app h (app x (app h x)) := by
+  change Algebra.denote .mixedFeedback ⬝ h ⬝ x = _
+  simp only [Term.mixedFeedback, Algebra.denote_close, Algebra.abstract_apply,
+    Algebra.eval, Algebra.extend]
+  rfl
+
+private theorem pre_at (f g x : Behavior) :
+    app (app (app (Algebra.denote .cb) f) g) x = app g (app f x) :=
+  Algebra.cb_apply f g x
+
+private theorem pull_at (x y : Behavior) : app (app pull x) y = x ⊔ app div y := by
+  rw [pull_apply, sup_app, k_apply]
+
+private theorem div_value_apply (x y : Behavior) : app (app div x) y = app div x := by
+  rcases div_range x with h | h
+  · rw [h, bot_apply]
+  · rw [h, top_apply]
+
+theorem mixedFeedback_specialize (h x : Behavior) :
+    app (app (pairConjugate (prePair (push, pull)) mixedFeedback) h) x =
+      app h (app push (app (app pull x) (app h x))) := by
+  rw [pairConjugate, comp_apply, comp_apply]
+  change app (app (app (Algebra.denote .cb) pull)
+    (app mixedFeedback (app (app (Algebra.denote .cb) push) h))) x = _
+  rw [pre_at, mixedFeedback_apply, pre_at, pre_at, push_pull]
+
+/-- A shared head variable is handled by contravariant specialization. -/
+theorem mixedFeedback_checked_eq_div :
+    pairConjugate (push, pull)
+      (pairConjugate (prePair (push, pull)) mixedFeedback) = div := by
+  apply ext
+  intro x
+  rw [pairConjugate, comp_apply, comp_apply, push_apply, mixedFeedback_specialize,
+    pull_bot, pull_at, pull_at, bot_sup_eq, push_apply, div_value_apply, div_idempotent]
+  exact sup_eq_right.mpr (le_div x)
+
+theorem pullAction_div : app pullAction div = ⊤ := by
+  apply ext
+  intro x
+  have hne : app pull x ≠ ⊥ := by
+    intro h
+    have ht := pull_top x
+    rw [h, bot_apply] at ht
+    exact _root_.bot_ne_top ht
+  rw [pullAction_at, div_eq_top_of_ne_bot hne, top_apply, top_apply]
+
+theorem mixedFeedback_generatedClash : GeneratedClash mixedFeedback := by
+  let p := composePair (push, pull) (composePair (push, pull) (prePair (push, pull)))
+  refine ⟨p, push_pull_generated.comp (push_pull_generated.comp push_pull_generated.pre), ?_⟩
+  dsimp only [p]
+  rw [pairConjugate_comp, pairConjugate_comp, mixedFeedback_checked_eq_div]
+  exact (pullAction_apply _).symm.trans pullAction_div
+
+theorem semiCandidate_mixedFeedback : app semiCandidate mixedFeedback = ⊤ :=
+  mixedFeedback_generatedClash.raise
 
 /-- Outer arity checks alone miss the finite normal term λh x. h (x x). -/
 theorem headCheck_pre_diagonal_ne_top :

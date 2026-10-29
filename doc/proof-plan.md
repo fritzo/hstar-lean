@@ -451,3 +451,10 @@ decreasing measure. These certificate rules alone are not a completeness
 proof. General finite-pair reconstruction for A also remains open.
 The checked rules, the arity-checker counterexample, and the next mixed
 dependency test are recorded in [SEMI separation](semi-separation.md).
+
+The next continuation solved that test: for `g h x = h (x (h x))` and
+`P = (push,pull)`, checked equations give `P[pre(P)[g]] = DIV` and
+`P[DIV] = TOP`. Thus three elementary pair operations give a generated
+clash even though the residual argument depends on the same head variable.
+The remaining task is general open-term witness extraction, not this
+particular shared-variable example.
