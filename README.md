@@ -110,6 +110,9 @@ lake env lean Hstar/Reduction.lean
   substitution.
 - [`Hstar/Combinators.lean`](Hstar/Combinators.lean): derived B, C, W,
   composition, and Church pairs, with verified application laws.
+- [`Hstar/FixedPoint.lean`](Hstar/FixedPoint.lean): a finite SK fixed-point
+  combinator with proved unfolding and finite iteration laws. Semantic
+  leastness remains to be proved.
 - [`Hstar.lean`](Hstar.lean): library entry point; import new modules here so
   `lake build` checks them.
 - [`lakefile.toml`](lakefile.toml): library configuration, with implicit free

@@ -37,7 +37,7 @@ intuition and reviews semantic choices and proposed arguments. Review
 summaries should state mathematical conclusions and remaining assumptions
 without requiring knowledge of Lean.
 
-Use the current checkout and focused `codex/` branches for implementation.
+Work directly on `main` in the current checkout, as requested by Fritz.
 Make small coherent commits at verified milestones, preserving unrelated
 changes. Keep publication and merging separate from local development.
 Update this document with completed results, exact unresolved lemmas, and
@@ -203,6 +203,9 @@ in advance of the mathematics.
   every body and every closed-term environment.
 - Defined B, C, W, composition, and Church pairs as finite SKJ terms and
   proved their application laws using that abstraction theorem.
+- Defined Turing's fixed-point combinator as a finite SK term and proved
+  its unfolding law and every finite iteration of that law. Leastness is
+  a separate semantic obligation.
 
 These results concern S/K computation only. They assume no join laws or H*
 semantics. Semantic specifications and candidate completeness remain research

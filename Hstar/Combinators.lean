@@ -36,31 +36,21 @@ def comp (f g : Term) : Term := .app (.app b f) g
 
 end Term
 
-/-- Correctness of three consecutive bracket abstractions. -/
-private theorem abstract_apply_three
-    (body : Expr (Option (Option (Option Empty)))) (x y z : Term) :
-    Reduces (.app (.app (.app (Expr.close body.abstract.abstract.abstract) x) y) z)
-      (body.eval (Expr.extend (Expr.extend (Expr.extend Empty.elim x) y) z)) :=
-  (((Expr.abstract_apply body.abstract.abstract Empty.elim x).app_left y).app_left z).trans
-    (((Expr.abstract_apply body.abstract (Expr.extend Empty.elim x) y).app_left z).trans
-      (Expr.abstract_apply body (Expr.extend (Expr.extend Empty.elim x) y) z))
-
 theorem b_apply (f g x : Term) :
     Reduces (.app (.app (.app .b f) g) x) (.app f (.app g x)) :=
-  abstract_apply_three _ f g x
+  Expr.abstract_apply_three _ f g x
 
 theorem c_apply (f x y : Term) :
     Reduces (.app (.app (.app .c f) x) y) (.app (.app f y) x) :=
-  abstract_apply_three _ f x y
+  Expr.abstract_apply_three _ f x y
 
 theorem w_apply (f x : Term) :
     Reduces (.app (.app .w f) x) (.app (.app f x) x) :=
-  ((Expr.abstract_apply _ Empty.elim f).app_left x).trans
-    (Expr.abstract_apply _ (Expr.extend Empty.elim f) x)
+  Expr.abstract_apply_two _ f x
 
 theorem pair_apply (r t f : Term) :
     Reduces (.app (.app (.app .pair r) t) f) (.app (.app f r) t) :=
-  abstract_apply_three _ r t f
+  Expr.abstract_apply_three _ r t f
 
 theorem comp_apply (f g x : Term) :
     Reduces (.app (.comp f g) x) (.app f (.app g x)) :=

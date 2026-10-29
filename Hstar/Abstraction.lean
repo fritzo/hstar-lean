@@ -57,5 +57,21 @@ theorem abstract_apply {α : Type} (body : Expr (Option α))
 /-- Compile a variable-free expression to the original finite SKJ syntax. -/
 def close (body : Expr Empty) : Term := eval Empty.elim body
 
+/-- Apply two nested abstractions to two closed arguments. -/
+theorem abstract_apply_two
+    (body : Expr (Option (Option Empty))) (x y : Term) :
+    Reduces (.app (.app (close body.abstract.abstract) x) y)
+      (body.eval (extend (extend Empty.elim x) y)) :=
+  ((abstract_apply body.abstract Empty.elim x).app_left y).trans
+    (abstract_apply body (extend Empty.elim x) y)
+
+/-- Apply three nested abstractions to three closed arguments. -/
+theorem abstract_apply_three
+    (body : Expr (Option (Option (Option Empty)))) (x y z : Term) :
+    Reduces (.app (.app (.app (close body.abstract.abstract.abstract) x) y) z)
+      (body.eval (extend (extend (extend Empty.elim x) y) z)) :=
+  ((abstract_apply_two body.abstract x y).app_left z).trans
+    (abstract_apply body (extend (extend Empty.elim x) y) z)
+
 end Expr
 end Hstar
