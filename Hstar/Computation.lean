@@ -25,6 +25,12 @@ inductive Within : Nat → Code → List Code → Prop where
       Within (n + 1) .s (f :: g :: x :: args)
   | k {n : Nat} {x y : Code} {args : List Code} :
       Within n x args → Within (n + 1) .k (x :: y :: args)
+  | i {n : Nat} {x : Code} {args : List Code} :
+      Within n x args → Within (n + 1) .ident (x :: args)
+  | b {n : Nat} {f g x : Code} {args : List Code} :
+      Within n (.app f (.app g x)) args → Within (n + 1) .compose (f :: g :: x :: args)
+  | w {n : Nat} {f x : Code} {args : List Code} :
+      Within n (.app (.app f x) x) args → Within (n + 1) .copy (f :: x :: args)
   | j_left {n : Nat} {x y : Code} {args : List Code} :
       Within n x args → Within (n + 1) .j (x :: y :: args)
   | j_right {n : Nat} {x y : Code} {args : List Code} :
@@ -37,6 +43,9 @@ theorem Within.succeeds {n : Nat} {t : Code} {args : List Code} (h : Within n t 
   | app _ ih => exact .app ih
   | s _ ih => exact .s ih
   | k _ ih => exact .k ih
+  | i _ ih => exact .i ih
+  | b _ ih => exact .b ih
+  | w _ ih => exact .w ih
   | j_left _ ih => exact .j_left ih
   | j_right _ ih => exact .j_right ih
 
@@ -47,6 +56,9 @@ theorem Succeeds.bounded {t : Code} {args : List Code} (h : Succeeds t args) :
   | app _ ih => obtain ⟨n, hn⟩ := ih; exact ⟨n + 1, .app hn⟩
   | s _ ih => obtain ⟨n, hn⟩ := ih; exact ⟨n + 1, .s hn⟩
   | k _ ih => obtain ⟨n, hn⟩ := ih; exact ⟨n + 1, .k hn⟩
+  | i _ ih => obtain ⟨n, hn⟩ := ih; exact ⟨n + 1, .i hn⟩
+  | b _ ih => obtain ⟨n, hn⟩ := ih; exact ⟨n + 1, .b hn⟩
+  | w _ ih => obtain ⟨n, hn⟩ := ih; exact ⟨n + 1, .w hn⟩
   | j_left _ ih => obtain ⟨n, hn⟩ := ih; exact ⟨n + 1, .j_left hn⟩
   | j_right _ ih => obtain ⟨n, hn⟩ := ih; exact ⟨n + 1, .j_right hn⟩
 
@@ -71,6 +83,21 @@ theorem Within.fixed_transfer {a b : Code} {n : Nat} {t : Code} {args : List Cod
     | cons hx hs =>
       cases hs with
       | cons _ hs => exact .k (ih (Nat.lt_succ_self _) h hx hs)
+  | i h =>
+    cases hs with
+    | cons hx hs => exact .i (ih (Nat.lt_succ_self _) h hx hs)
+  | b h =>
+    cases hs with
+    | cons hf hs =>
+      cases hs with
+      | cons hg hs =>
+        cases hs with
+        | cons hx hs => exact .b (ih (Nat.lt_succ_self _) h (.app hf (.app hg hx)) hs)
+  | w h =>
+    cases hs with
+    | cons hf hs =>
+      cases hs with
+      | cons hx hs => exact .w (ih (Nat.lt_succ_self _) h (.app (.app hf hx) hx) hs)
   | j_left h =>
     cases hs with
     | cons hx hs =>
@@ -102,6 +129,9 @@ theorem HeadLess.transfer {a b : Code} (hab : HeadLess a b) (n : Nat) :
     | s => exact h.fixed_transfer hrec hs
     | k => exact h.fixed_transfer hrec hs
     | j => exact h.fixed_transfer hrec hs
+    | i => exact h.fixed_transfer hrec hs
+    | b => exact h.fixed_transfer hrec hs
+    | w => exact h.fixed_transfer hrec hs
     | bot => exact h.fixed_transfer hrec hs
     | top => exact h.fixed_transfer hrec hs
 
@@ -169,6 +199,9 @@ theorem RootStep.forward {a b : Code} (hab : RootStep a b) (n : Nat) :
     | s => exact h.fixed_transfer hrec hs
     | k => exact h.fixed_transfer hrec hs
     | j => exact h.fixed_transfer hrec hs
+    | i => exact h.fixed_transfer hrec hs
+    | b => exact h.fixed_transfer hrec hs
+    | w => exact h.fixed_transfer hrec hs
     | bot => exact h.fixed_transfer hrec hs
     | top => exact h.fixed_transfer hrec hs
 

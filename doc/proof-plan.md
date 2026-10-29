@@ -247,6 +247,9 @@ in advance of the mathematics.
 - Proved finite SKJ definitions of the instrumented constants: Ω represents
   BOT and Θ J represents TOP. Eliminated BOT/TOP from every instrumented code,
   proving that every concrete behavior has a finite SKJ representative.
+- Added internal I/B/W head instructions, proved their equivalence to the
+  existing finite SK definitions, and extended constant elimination to them.
+  These support a literally recurring head program for the next leastness proof.
 
 The syntactic results concern S/K computation only. The order-theoretic results
 are about arbitrary complete lattices and do not establish an SKJ interpretation

@@ -55,6 +55,27 @@ theorem Within.fixed_probe_transfer {a b : Code} {n : Nat} {t : Code} {args : Li
       | cons _ hs =>
         obtain ⟨k, hk⟩ := ih (Nat.lt_succ_self _) h hx hs
         exact ⟨k, .k hk⟩
+  | i h =>
+    cases hs with
+    | cons hx hs =>
+      obtain ⟨k, hk⟩ := ih (Nat.lt_succ_self _) h hx hs
+      exact ⟨k, .i hk⟩
+  | b h =>
+    cases hs with
+    | cons hf hs =>
+      cases hs with
+      | cons hg hs =>
+        cases hs with
+        | cons hx hs =>
+          obtain ⟨k, hk⟩ := ih (Nat.lt_succ_self _) h (.app hf (.app hg hx)) hs
+          exact ⟨k, .b hk⟩
+  | w h =>
+    cases hs with
+    | cons hf hs =>
+      cases hs with
+      | cons hx hs =>
+        obtain ⟨k, hk⟩ := ih (Nat.lt_succ_self _) h (.app (.app hf hx) hx) hs
+        exact ⟨k, .w hk⟩
   | j_left h =>
     cases hs with
     | cons hx hs =>
@@ -91,6 +112,9 @@ theorem ProbeLess.transfer {a b : Code} (hab : ProbeLess a b) (n : Nat) :
     | s => exact h.fixed_probe_transfer hrec hs
     | k => exact h.fixed_probe_transfer hrec hs
     | j => exact h.fixed_probe_transfer hrec hs
+    | i => exact h.fixed_probe_transfer hrec hs
+    | b => exact h.fixed_probe_transfer hrec hs
+    | w => exact h.fixed_probe_transfer hrec hs
     | bot => exact h.fixed_probe_transfer hrec hs
     | top => exact h.fixed_probe_transfer hrec hs
 

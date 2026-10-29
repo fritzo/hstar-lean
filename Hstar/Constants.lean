@@ -141,6 +141,52 @@ namespace Behavior
 @[simp] theorem denote_top : (Algebra.denote .top : Behavior) = ⊤ :=
   (denote_eq _).trans (sound top_equiv)
 
+theorem primitive_i_apply (x : Behavior) : app (ofCode .ident) x = x := by
+  induction x using Quotient.inductionOn with | h x
+  apply sound
+  apply equiv_of_head
+  intro args
+  simp only [succeeds_app, succeeds_i]
+
+theorem primitive_b_apply (f g x : Behavior) :
+    app (app (app (ofCode .compose) f) g) x = app f (app g x) := by
+  induction f using Quotient.inductionOn with | h f
+  induction g using Quotient.inductionOn with | h g
+  induction x using Quotient.inductionOn with | h x
+  apply sound
+  apply equiv_of_head
+  intro args
+  simp only [succeeds_app, succeeds_b]
+
+theorem primitive_w_apply (f x : Behavior) : app (app (ofCode .copy) f) x = app (app f x) x := by
+  induction f using Quotient.inductionOn with | h f
+  induction x using Quotient.inductionOn with | h x
+  apply sound
+  apply equiv_of_head
+  intro args
+  simp only [succeeds_app, succeeds_w]
+
+theorem primitive_i_eq : ofCode .ident = (Algebra.denote .identity : Behavior) := by
+  apply Algebra.ext
+  intro x
+  exact (primitive_i_apply x).trans (Algebra.identity_apply x).symm
+
+theorem primitive_b_eq : ofCode .compose = (Algebra.denote .b : Behavior) := by
+  apply Algebra.ext
+  intro f
+  apply Algebra.ext
+  intro g
+  apply Algebra.ext
+  intro x
+  exact (primitive_b_apply f g x).trans (Algebra.b_apply f g x).symm
+
+theorem primitive_w_eq : ofCode .copy = (Algebra.denote .w : Behavior) := by
+  apply Algebra.ext
+  intro f
+  apply Algebra.ext
+  intro x
+  exact (primitive_w_apply f x).trans (Algebra.w_apply f x).symm
+
 end Behavior
 
 namespace Code
@@ -150,6 +196,9 @@ def erase : Code → Term
   | .s => .s
   | .k => .k
   | .j => .j
+  | .ident => .identity
+  | .compose => .b
+  | .copy => .w
   | .bot => .bottom
   | .top => .top
   | .app f x => .app (erase f) (erase x)
@@ -159,6 +208,9 @@ theorem erase_equiv (t : Code) : Equiv (.ofTerm t.erase) t := by
   | s => exact .refl _
   | k => exact .refl _
   | j => exact .refl _
+  | ident => exact Behavior.equiv_of_eq ((Behavior.denote_eq _).symm.trans Behavior.primitive_i_eq.symm)
+  | compose => exact Behavior.equiv_of_eq ((Behavior.denote_eq _).symm.trans Behavior.primitive_b_eq.symm)
+  | copy => exact Behavior.equiv_of_eq ((Behavior.denote_eq _).symm.trans Behavior.primitive_w_eq.symm)
   | bot => exact bottom_equiv
   | top => exact top_equiv
   | app _ _ ihf ihx => exact ihf.app ihx

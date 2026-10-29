@@ -23,7 +23,7 @@ namespace Hstar.Observation
 
 /-- Closed terms with explicit observation constants. -/
 inductive Code where
-  | s | k | j | bot | top
+  | s | k | j | ident | compose | copy | bot | top
   | app : Code → Code → Code
   deriving DecidableEq, Repr
 
@@ -50,6 +50,12 @@ inductive Succeeds : Code → List Code → Prop where
       Succeeds .s (f :: g :: x :: args)
   | k {x y : Code} {args : List Code} :
       Succeeds x args → Succeeds .k (x :: y :: args)
+  | i {x : Code} {args : List Code} :
+      Succeeds x args → Succeeds .ident (x :: args)
+  | b {f g x : Code} {args : List Code} :
+      Succeeds (.app f (.app g x)) args → Succeeds .compose (f :: g :: x :: args)
+  | w {f x : Code} {args : List Code} :
+      Succeeds (.app (.app f x) x) args → Succeeds .copy (f :: x :: args)
   | j_left {x y : Code} {args : List Code} :
       Succeeds x args → Succeeds .j (x :: y :: args)
   | j_right {x y : Code} {args : List Code} :
@@ -73,6 +79,24 @@ inductive Succeeds : Code → List Code → Prop where
   constructor
   · intro h; cases h with | k h => exact h
   · exact .k
+
+@[simp] theorem succeeds_i (x : Code) (args : List Code) :
+    Succeeds .ident (x :: args) ↔ Succeeds x args := by
+  constructor
+  · intro h; cases h with | i h => exact h
+  · exact .i
+
+@[simp] theorem succeeds_b (f g x : Code) (args : List Code) :
+    Succeeds .compose (f :: g :: x :: args) ↔ Succeeds (.app f (.app g x)) args := by
+  constructor
+  · intro h; cases h with | b h => exact h
+  · exact .b
+
+@[simp] theorem succeeds_w (f x : Code) (args : List Code) :
+    Succeeds .copy (f :: x :: args) ↔ Succeeds (.app (.app f x) x) args := by
+  constructor
+  · intro h; cases h with | w h => exact h
+  · exact .w
 
 @[simp] theorem succeeds_j (x y : Code) (args : List Code) :
     Succeeds .j (x :: y :: args) ↔ Succeeds x args ∨ Succeeds y args := by
@@ -139,6 +163,33 @@ theorem Succeeds.mono {t : Code} {args : List Code} (h : Succeeds t args) :
       | cons hx hs =>
         cases hs with
         | cons _ hs => exact .k (ih hx hs)
+  | i h ih =>
+    intro u rest ht hs
+    cases ht with
+    | top => exact .top _
+    | refl =>
+      cases hs with
+      | cons hx hs => exact .i (ih hx hs)
+  | b h ih =>
+    intro u rest ht hs
+    cases ht with
+    | top => exact .top _
+    | refl =>
+      cases hs with
+      | cons hf hs =>
+        cases hs with
+        | cons hg hs =>
+          cases hs with
+          | cons hx hs => exact .b (ih (.app hf (.app hg hx)) hs)
+  | w h ih =>
+    intro u rest ht hs
+    cases ht with
+    | top => exact .top _
+    | refl =>
+      cases hs with
+      | cons hf hs =>
+        cases hs with
+        | cons hx hs => exact .w (ih (.app (.app hf hx) hx) hs)
   | j_left h ih =>
     intro u rest ht hs
     cases ht with
@@ -166,6 +217,9 @@ theorem Succeeds.append {t : Code} {args : List Code} (h : Succeeds t args)
   | app _ ih => exact .app ih
   | s _ ih => exact .s ih
   | k _ ih => exact .k ih
+  | i _ ih => exact .i ih
+  | b _ ih => exact .b ih
+  | w _ ih => exact .w ih
   | j_left _ ih => exact .j_left ih
   | j_right _ ih => exact .j_right ih
 

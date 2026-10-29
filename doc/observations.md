@@ -54,7 +54,8 @@ successful observation must be traced to finitely many unfoldings, ending in
 an observable part of the input rather than in an unwarranted recursive
 success. This is the next operational proof obligation.
 
-One concrete route is to use verified I/B/W primitives internally. With
+The machine now has verified I/B/W abbreviations, each eliminated by its
+finite SK definition. With
 `U = W I`, the finite expression
 
 ```text

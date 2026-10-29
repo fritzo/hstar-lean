@@ -25,6 +25,9 @@ inductive Replace (t u : Code) : Code → Code → Prop where
   | s : Replace t u .s .s
   | k : Replace t u .k .k
   | j : Replace t u .j .j
+  | i : Replace t u .ident .ident
+  | b : Replace t u .compose .compose
+  | w : Replace t u .copy .copy
   | bot : Replace t u .bot .bot
   | top : Replace t u .top .top
   | app {f g x y : Code} : Replace t u f g → Replace t u x y →
@@ -35,6 +38,9 @@ theorem Replace.refl (t u x : Code) : Replace t u x x := by
   | s => exact .s
   | k => exact .k
   | j => exact .j
+  | ident => exact .i
+  | compose => exact .b
+  | copy => exact .w
   | bot => exact .bot
   | top => exact .top
   | app _ _ ihf ihx => exact .app ihf ihx
@@ -82,6 +88,33 @@ theorem Succeeds.transfer {t u : Code}
       | cons hx hs =>
         cases hs with
         | cons _ hs => exact .k (ih hx hs)
+  | i h ih =>
+    intro g rest ht hs
+    cases ht with
+    | hole => exact hHole hs (.i h)
+    | i =>
+      cases hs with
+      | cons hx hs => exact .i (ih hx hs)
+  | b h ih =>
+    intro g rest ht hs
+    cases ht with
+    | hole => exact hHole hs (.b h)
+    | b =>
+      cases hs with
+      | cons hf hs =>
+        cases hs with
+        | cons hg hs =>
+          cases hs with
+          | cons hx hs => exact .b (ih (.app hf (.app hg hx)) hs)
+  | w h ih =>
+    intro g rest ht hs
+    cases ht with
+    | hole => exact hHole hs (.w h)
+    | w =>
+      cases hs with
+      | cons hf hs =>
+        cases hs with
+        | cons hx hs => exact .w (ih (.app (.app hf hx) hx) hs)
   | j_left h ih =>
     intro g rest ht hs
     cases ht with
