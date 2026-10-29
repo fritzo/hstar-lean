@@ -80,6 +80,11 @@ callbacks, longer observations, streams, and deeper observations of the stress
 pairs remain untested. Increasing fuel can reveal additional successes on
 either side. The scan found no counterexample warranting a new generator.
 
+The diagonal/K case now has a proof for all observations:
+`diagonalK_le_generated` follows from the greatest-partner theorem for
+`(lower,K)`. See [adjoint pair notes](adjoint-pairs.md). The continuation and
+projection/injection cases remain bounded evidence.
+
 ## Invariants and next experiments
 
 Both components of every current generated pair preserve binary joins, as
@@ -104,6 +109,10 @@ The following are proved local moves: identity, weakening through the
 BOT/TOP safety pair, strictness through `(DIV,BOT)`, exchange, copy/join,
 the lower/raise and push/pull arity moves, composition, and higher-type
 pre/postconjugation. Finite arity errors and outward bubbling are proved.
+In addition, greatest admissible partners are proved with either component
+fixed to any elementary seed. Six seeds use adjunctions; the DIV/BOT case
+uses fixed-point context continuity. Composition and pre/post operations
+preserve adjunctions, extending the corresponding completeness cases.
 
 What is not yet established is a decomposition theorem taking an arbitrary
 admissible finite normal pair to those moves, even observation by observation.

@@ -2,6 +2,7 @@ module
 
 public import Hstar.GeneratedPairs
 public import Hstar.SemiJoin
+public import Hstar.AdjointPairs
 
 /-! Checked stress pairs and observations for the completeness search. -/
 
@@ -82,6 +83,11 @@ theorem diagonalK_exact :
   change (Algebra.denote .w : Behavior) ⬝ Algebra.denote .identity ⬝ (Algebra.denote .k ⬝ x) =
     Algebra.denote .identity ⬝ x
   simp only [Algebra.w_apply, Algebra.identity_apply, Algebra.k_apply]
+
+/-- This stress pair is fully covered, not merely on the sampled observations. -/
+theorem diagonalK_le_generated :
+    Algebra.pair (Algebra.denote diagonal : Behavior) (Algebra.denote .k) ≤ generatedPairs :=
+  admissible_raise_pair_le_generated diagonalK_exact.le
 
 theorem stressCallback_apply (r t : Behavior) :
     app (app (Algebra.denote stressCallback) r) t = app r (app (Algebra.denote stressInner) t) :=

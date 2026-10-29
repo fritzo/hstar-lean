@@ -36,3 +36,5 @@ public import Hstar.ObservationContinuity
 public import Hstar.HeadReplay
 public import Hstar.BohmApproximation
 public import Hstar.HeadReadback
+public import Hstar.AdjointPairs
+public import Hstar.StrictPairCompleteness

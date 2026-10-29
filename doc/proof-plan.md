@@ -356,3 +356,12 @@ by the DIV and head-check theorems. The complete-lattice results are separate
 abstract results. Remaining proof obligations are finite Böhm approximation
 completeness, canonical separation using higher-type conjugation, and the
 completeness characterization of the sound finite A candidate.
+
+Completeness now has proved local cases: six elementary seeds are adjoint
+pairs, hence have the greatest admissible partner with either component
+fixed. Composition and pre/post operations preserve this property. The
+remaining DIV/BOT seed has the same maximality in the definable fragment,
+using context continuity and the proper unfoldings of `fixed J = TOP`.
+This proves whole-pair coverage for the diagonal/K stress case. It does not
+yet supply the required decomposition of arbitrary finite normal pairs;
+see [adjoint pair notes](adjoint-pairs.md).

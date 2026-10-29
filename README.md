@@ -195,6 +195,11 @@ lake env lean Hstar/Reduction.lean
 - [`Hstar/BohmApproximation.lean`](Hstar/BohmApproximation.lean): directedness
   of the finite normal approximants and the proved reduction from full
   contextual approximation to the still-open head-cover proposition.
+- [`Hstar/AdjointPairs.lean`](Hstar/AdjointPairs.lean): greatest admissible
+  partners for the adjoint seeds, preserved by the pair operations.
+- [`Hstar/StrictPairCompleteness.lean`](Hstar/StrictPairCompleteness.lean):
+  continuity proves that BOT is the only admissible section for DIV, completing
+  the cases with either component fixed to an elementary seed.
 - [`Hstar.lean`](Hstar.lean): library entry point; import new modules here so
   `lake build` checks them.
 - [`lakefile.toml`](lakefile.toml): library configuration, with implicit free
