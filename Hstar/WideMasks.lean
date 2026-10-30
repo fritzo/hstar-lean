@@ -161,6 +161,42 @@ theorem EtaProjection.botMask_top (width : Nat) :
     rw [Observation.Behavior.projectionArrow_apply, Observation.Behavior.top_apply, ih,
       Observation.Behavior.top_apply]
 
+def EtaProjection.wideMask : Nat → Nat → EtaProjection
+  | 0, width => botMask width
+  | depth + 1, width => .arrow (wideMask depth width) (wideMask depth width)
+
+theorem EtaProjection.wideMask_rank (depth width : Nat) :
+    Observation.Behavior.MaskRank depth (wideMask depth width).denote := by
+  induction depth with
+  | zero => exact .zero (Observation.Behavior.EtaProjection_le_identity _) (botMask_top width)
+  | succ depth ih => exact .arrow ih ih
+
+theorem EtaProjection.wideMask_one (width : Nat) : wideMask 1 width = oneLayerMask width := rfl
+
+namespace Observation.Behavior
+
+/-- The retained depth is chosen before the width, so a normalization
+procedure may subsequently choose any width needed by the source syntax. -/
+theorem wideMask_pair_context {r sec : Behavior} (c : Context)
+    (hsource : c.act (Algebra.pair r sec) ≠ ⊥) :
+    ∃ N : Nat, ∀ depth, N ≤ depth → ∀ width,
+      c.act (Algebra.pair (app (EtaProjection.wideMask depth width).denote r)
+        (app (EtaProjection.wideMask depth width).denote sec)) ≠ ⊥ := by
+  obtain ⟨N, hN⟩ := rankedMask_pair_context c hsource
+  exact ⟨N, fun depth hd width => hN _ ((EtaProjection.wideMask_rank depth width).antitone hd)⟩
+
+theorem wideMask_pair_admissible {r sec : Behavior} (ha : Algebra.Admissible r sec)
+    (depth width : Nat) :
+    Algebra.Admissible (app (EtaProjection.wideMask depth width).denote r)
+      (app (EtaProjection.wideMask depth width).denote sec) := by
+  apply Algebra.admissible_mono ha
+  · simpa only [identity_apply] using app_mono
+      (EtaProjection_le_identity (EtaProjection.wideMask depth width)) (le_rfl : r ≤ r)
+  · simpa only [identity_apply] using app_mono
+      (EtaProjection_le_identity (EtaProjection.wideMask depth width)) (le_rfl : sec ≤ sec)
+
+end Observation.Behavior
+
 theorem EtaProjection.oneLayerMask_rank (width : Nat) :
     Observation.Behavior.MaskRank 1 (oneLayerMask width).denote :=
   .arrow (.zero (Observation.Behavior.EtaProjection_le_identity _) (botMask_top width))

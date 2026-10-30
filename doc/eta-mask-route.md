@@ -36,10 +36,17 @@ successful branch. The proof does not bound the replacement's running time.
   supremum of these masked admissible pairs is exactly A.
 - `denote_etaMask`: the displayed recursion has the explicit finite term
   implementation `Term.etaMask n`.
+- `rankedMask_pair_context` makes the choice uniform: its retained depth
+  works for every mask of that rank. In particular,
+  `wideMask_pair_context` retains a whole context at every sufficiently
+  large depth for **every base width**, chosen afterward from the source
+  syntax. Increasing the width needs no new observation bound.
 - `ProjectionNormalForms.lean` constructs a terminating normalizer for the
   action of every finite projection built from BOT, I, joins, and arrows on
   finite normal trees. Its substitution operation keeps one neutral head
   variable and recurses structurally in the projection and source syntax.
+  `EtaProjection.compile` also gives a direct finite SKJ implementation of
+  every projection in this syntax.
 - `MaskedNormalForms.lean::Bohm.etaMask` specializes this construction to
   the masks above. Both fields therefore have explicitly computed finite
   normal forms. `masked_normal_pair_context` retains an entire source

@@ -176,7 +176,9 @@ preserves admissibility, and proves that A is unchanged by imposing any
 minimum mask depth. `ProjectionNormalForms.lean` now gives a terminating
 procedure for masking finite normal trees, and `MaskedNormalForms.lean`
 provides explicit finite normal forms for both fields with the same
-observation-retention theorem.
+observation-retention theorem. The bound is now uniform over every mask
+of sufficient rank: `wideMask_pair_context` allows the base width to be
+chosen afterward, independently from the retained observation depth.
 
 The next test is whether finite normal source components admit finite
 symbolic normalization, or finite admissibility certificates, at arbitrarily

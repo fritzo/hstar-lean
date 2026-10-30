@@ -55,6 +55,29 @@ structure ProjectionNormalizer (p : EtaProjection) where
         (Observation.Behavior.app p.denote
           (Observation.Behavior.applyList (env v) (before.values env))) (after.values env)
 
+/-- Static compilation of the finite projection syntax into the original
+SKJ basis; this is independent of the normal-form procedure. -/
+def EtaProjection.compile : EtaProjection → Term
+  | .bot => .bottom
+  | .identity => .identity
+  | .join a b => .join a.compile b.compile
+  | .arrow a b => .comp (.app .b b.compile) (.app .cb a.compile)
+
+theorem EtaProjection.denote_compile (p : EtaProjection) :
+    (Algebra.denote p.compile : Behavior) = p.denote := by
+  induction p with
+  | bot => exact Observation.Behavior.denote_bottom
+  | identity => rfl
+  | join a b ha hb =>
+    change Algebra.app (Algebra.app (Algebra.denote .j) (Algebra.denote a.compile)) (Algebra.denote b.compile) = _
+    rw [Algebra.j_apply, ha, hb]
+    rfl
+  | arrow a b ha hb =>
+    change Algebra.comp (Observation.Behavior.app (Algebra.denote .b) (Algebra.denote b.compile))
+      (Observation.Behavior.app (Algebra.denote .cb) (Algebra.denote a.compile)) = _
+    rw [ha, hb]
+    rfl
+
 namespace ProjectionNormalizer
 
 mutual

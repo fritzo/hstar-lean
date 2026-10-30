@@ -48,16 +48,16 @@ theorem etaMask_pair_admissible (n : Nat) {r sec : Behavior} (h : Algebra.Admiss
 
 end Behavior
 
-theorem Within.etaMask_state {fuel : Nat} (t : HeadExpr (Fin 2)) (args : List (HeadExpr (Fin 2)))
+theorem Within.rankedMask_state {fuel : Nat} (t : HeadExpr (Fin 2)) (args : List (HeadExpr (Fin 2)))
     (r sec : Code)
     (hsource : Within fuel (t.instantiate (pairCodeEnv r sec))
       (args.map (HeadExpr.instantiate (pairCodeEnv r sec))))
-    (n : Nat) (hn : 3 * fuel ≤ n) :
-    t.evalStack (Behavior.pairEnv (Behavior.app (Behavior.etaMask n) (Behavior.ofCode r))
-      (Behavior.app (Behavior.etaMask n) (Behavior.ofCode sec))) args = ⊤ := by
-  let env : Fin 2 → Behavior := fun i => Behavior.app (Behavior.etaMask n) (Behavior.ofCode (pairCodeEnv r sec i))
+    (p : Behavior) (hp : Behavior.MaskRank (3 * fuel) p) :
+    t.evalStack (Behavior.pairEnv (Behavior.app p (Behavior.ofCode r))
+      (Behavior.app p (Behavior.ofCode sec))) args = ⊤ := by
+  let env : Fin 2 → Behavior := fun i => Behavior.app p (Behavior.ofCode (pairCodeEnv r sec i))
   have he (i : Fin 2) : MaskReplace (3 * fuel) (pairCodeEnv r sec i) (env i) :=
-    .mask ((Behavior.etaMask_rank n).antitone hn) (.refl _)
+    .mask hp (.refl _)
   have hs : List.Forall₂ (MaskReplace (3 * fuel))
       (args.map (HeadExpr.instantiate (pairCodeEnv r sec))) (args.map (HeadExpr.eval env)) := by
     clear hsource
@@ -65,20 +65,31 @@ theorem Within.etaMask_state {fuel : Nat} (t : HeadExpr (Fin 2)) (args : List (H
     | nil => exact .nil
     | cons a args ih => exact .cons (MaskReplace.eval he a) ih
   have hh := Within.mask_observe fuel hsource (MaskReplace.eval he t) hs
-  have henv : env = Behavior.pairEnv (Behavior.app (Behavior.etaMask n) (Behavior.ofCode r))
-      (Behavior.app (Behavior.etaMask n) (Behavior.ofCode sec)) := by
+  have henv : env = Behavior.pairEnv (Behavior.app p (Behavior.ofCode r))
+      (Behavior.app p (Behavior.ofCode sec)) := by
     funext i
     refine Fin.cases rfl (fun j => ?_) i
     exact Fin.cases rfl (fun k => Fin.elim0 k) j
   rwa [henv] at hh
 
+theorem Within.etaMask_state {fuel : Nat} (t : HeadExpr (Fin 2)) (args : List (HeadExpr (Fin 2)))
+    (r sec : Code)
+    (hsource : Within fuel (t.instantiate (pairCodeEnv r sec))
+      (args.map (HeadExpr.instantiate (pairCodeEnv r sec))))
+    (n : Nat) (hn : 3 * fuel ≤ n) :
+    t.evalStack (Behavior.pairEnv (Behavior.app (Behavior.etaMask n) (Behavior.ofCode r))
+      (Behavior.app (Behavior.etaMask n) (Behavior.ofCode sec))) args = ⊤ :=
+  Within.rankedMask_state t args r sec hsource (Behavior.etaMask n)
+    ((Behavior.etaMask_rank n).antitone hn)
+
 namespace Behavior
 
 /-- Every duplicated observation is retained at every sufficiently large
 depth, with the same mask used at every occurrence of both fields. -/
-theorem etaMask_pair_context {r sec : Behavior} (c : Context)
+theorem rankedMask_pair_context {r sec : Behavior} (c : Context)
     (hsource : c.act (Algebra.pair r sec) ≠ ⊥) :
-    ∃ N : Nat, ∀ n, N ≤ n → c.act (Algebra.pair (app (etaMask n) r) (app (etaMask n) sec)) ≠ ⊥ := by
+    ∃ N : Nat, ∀ p : Behavior, MaskRank N p →
+      c.act (Algebra.pair (app p r) (app p sec)) ≠ ⊥ := by
   obtain ⟨f, hf⟩ := c.pair_callback
   have hpos : app (app f r) sec ≠ ⊥ := by rwa [hf]
   induction f using Quotient.inductionOn with | h code
@@ -92,18 +103,24 @@ theorem etaMask_pair_context {r sec : Behavior} (c : Context)
   have hargs : args.map (HeadExpr.instantiate (pairCodeEnv r sec)) = List.replicate arity .top := by
     simp only [args, List.map_replicate, HeadExpr.instantiate]
   refine ⟨3 * fuel, ?_⟩
-  intro n hn
-  have he := Within.etaMask_state t args r sec (by simpa only [t, HeadExpr.instantiate,
-    pairCodeEnv_zero, pairCodeEnv_one, hargs] using hobs) n hn
-  have ht : t.eval (pairEnv (app (etaMask n) (ofCode r)) (app (etaMask n) (ofCode sec))) =
-      c.act (Algebra.pair (app (etaMask n) (ofCode r)) (app (etaMask n) (ofCode sec))) := by
+  intro p hp
+  have he := Within.rankedMask_state t args r sec (by simpa only [t, HeadExpr.instantiate,
+    pairCodeEnv_zero, pairCodeEnv_one, hargs] using hobs) p hp
+  have ht : t.eval (pairEnv (app p (ofCode r)) (app p (ofCode sec))) =
+      c.act (Algebra.pair (app p (ofCode r)) (app p (ofCode sec))) := by
     change app (app (ofCode code) _) _ = _
     exact hf _ _
   intro hz
-  change c.act (Algebra.pair (app (etaMask n) (ofCode r)) (app (etaMask n) (ofCode sec))) = ⊥ at hz
+  change c.act (Algebra.pair (app p (ofCode r)) (app p (ofCode sec))) = ⊥ at hz
   change applyList (t.eval _) _ = ⊤ at he
   rw [ht, hz, applyList_bot] at he
   exact bot_ne_top he
+
+theorem etaMask_pair_context {r sec : Behavior} (c : Context)
+    (hsource : c.act (Algebra.pair r sec) ≠ ⊥) :
+    ∃ N : Nat, ∀ n, N ≤ n → c.act (Algebra.pair (app (etaMask n) r) (app (etaMask n) sec)) ≠ ⊥ := by
+  obtain ⟨N, hN⟩ := rankedMask_pair_context c hsource
+  exact ⟨N, fun n hn => hN (etaMask n) ((etaMask_rank n).antitone hn)⟩
 
 theorem etaMask_pair_context_iff {r sec : Behavior} (c : Context) :
     c.act (Algebra.pair r sec) ≠ ⊥ ↔
