@@ -120,6 +120,8 @@ public import Hstar.RigidNormalForms
 public import Hstar.RigidDepth
 public import Hstar.RigidifyingHeads
 public import Hstar.HeadNormalForms
+public import Hstar.ProjectionComposition
+public import Hstar.EtaCuts
 public import Hstar.NormalComputation
 public import Hstar.LambdaErasure
 public import Hstar.NormalErasure

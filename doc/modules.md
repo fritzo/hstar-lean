@@ -4,6 +4,12 @@ This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
 
+- [`Hstar/ProjectionComposition.lean`](../Hstar/ProjectionComposition.lean) and
+  [`Hstar/EtaCuts.lean`](../Hstar/EtaCuts.lean): effective composition of finite
+  projections and projection decorations at arbitrary source nodes. The
+  decorations compile to finite SKJ and preserve capture-avoiding substitution
+  with one shared decorated argument.
+
 - [`Hstar/NormalComputation.lean`](../Hstar/NormalComputation.lean),
   [`Hstar/LambdaErasure.lean`](../Hstar/LambdaErasure.lean), and
   [`Hstar/NormalErasure.lean`](../Hstar/NormalErasure.lean): finite data
