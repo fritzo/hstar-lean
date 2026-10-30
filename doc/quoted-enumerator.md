@@ -121,3 +121,11 @@ witness by composing its program with the descriptor interpreter and applying
 the quoted-tree enumerator. This is an open implementation obligation, not an
 assumption of host-function computability. Runtime output generation now only
 requires assembling three already checked syntax fields.
+
+The normal-output layer now has `BohmTreeCode`, exact Scott weight
+computation, and executable index maps. `BohmRenamingTreeProgram` is uniform
+in both scopes and the represented renaming; lifting is a small map
+constructor, without an ambient-context-sized array.
+`BohmVariableApplicationProgram` uses it to perform exact variable-only beta
+steps on finite normal trees. Projection normalization and certificate
+execution are the next remaining stages.

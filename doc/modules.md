@@ -431,3 +431,10 @@ The library entry point `Hstar.lean` imports every proof module.
 - `QuotedPairDescriptor`: interpretation of compact masked pair descriptors,
   exact agreement with the host checker, and final A witness assembly from
   an actual realization of the remaining checked-descriptor algorithm.
+
+- `BohmTreeCode` and `BohmWeightTreeProgram`: finite normal-tree/list codes
+  and a verified Scott-numeral weight computation for comparison fuel.
+- `IndexRenamingCode`, `BohmRenamingTreeProgram`, and
+  `BohmVariableApplicationProgram`: executable finite index maps, renaming
+  under lambda/kappa, and exact normal application to a variable. These
+  supply the binding operations required by projection normalization.

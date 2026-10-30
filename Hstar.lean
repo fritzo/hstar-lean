@@ -1,5 +1,10 @@
 module
 
+public import Hstar.BohmWeightTreeProgram
+public import Hstar.BohmVariableApplicationProgram
+public import Hstar.BohmRenamingTreeProgram
+public import Hstar.BohmTreeCode
+public import Hstar.IndexRenamingCode
 public import Hstar.QuotedPairDescriptor
 public import Hstar.QuotedProgramEvaluation
 public import Hstar.QuotedProjectionEvaluation
