@@ -12,7 +12,7 @@ A = ⨆ { ⟨r,s⟩ | r ∘ s ⊑ I },       ⟨r,s⟩ = λf. f r s
 ```
 
 is **SKJ-definable**: one finite closed term realizes this supremum.
-**A, DIV, and SEMI are proved.**
+**A, DIV, SEMI, and raw BOOOL are proved.**
 [`ADefinable.lean`](Hstar/ADefinable.lean) supplies the explicit witness
 `Term.aConstructor` and the theorems `Completion.aConstructor_eq_A` and
 `Completion.a_definable`. The A proof was completed at `f88067c`.
@@ -31,6 +31,7 @@ and [checker implementation](doc/quoted-enumerator.md).
 | DIV | Range and fixed points exactly BOT and TOP: [`Div.lean`](Hstar/Div.lean) |
 | Finite Böhm approximation | Every successful context has a finite normal approximant retaining it: [`BohmCover.lean`](Hstar/BohmCover.lean) |
 | SEMI | Finite closure with fixed points exactly BOT, I, TOP: [`Semi.lean`](Hstar/Semi.lean), [proof](doc/semi-separation.md) |
+| BOOOL | Raw A cast is a closure, preserves joins, and has exactly BOT, K, F, J, TOP as fixed points: [`Boool.lean`](Hstar/Boool.lean), [proof and remaining types](doc/polymorphic-types.md) |
 | Candidates for A | Original and extended finite aggregates are below A: [`ObservationCompletion.lean`](Hstar/ObservationCompletion.lean), [`ExtendedPairs.lean`](Hstar/ExtendedPairs.lean) |
 | A definability | Explicit finite SKJ witness equal to the specified supremum: [`ADefinable.lean`](Hstar/ADefinable.lean) |
 | Effective density for A | Exact supremum of Boolean-certified finite SKJ pairs: [`AdaptiveDensity.lean`](Hstar/AdaptiveDensity.lean) |

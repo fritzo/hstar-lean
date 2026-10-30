@@ -169,3 +169,8 @@ public import Hstar.IgnoredMasks
 public import Hstar.WideMasks
 public import Hstar.SecondLayerMasks
 public import Hstar.ZeroCompositeDensity
+
+public import Hstar.AApplications
+public import Hstar.BinarySelectors
+public import Hstar.Boool
+public import Hstar.AlgebraicCasts

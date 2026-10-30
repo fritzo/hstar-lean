@@ -10,6 +10,15 @@ The library entry point `Hstar.lean` imports every proof module.
   composes the complete verified admission checker;
   [`CheckedPairTreeProgram.lean`](../Hstar/CheckedPairTreeProgram.lean) parses
   its arbitrary raw input. See [the review guide](a-review.md).
+- [`Hstar/Boool.lean`](../Hstar/Boool.lean): the raw A-defined Boolean cast
+  already equals its V closure, preserves joins, and has exactly five fixed
+  points. [`BinarySelectors.lean`](../Hstar/BinarySelectors.lean) proves the
+  selector-splitting lemma, and [`AApplications.lean`](../Hstar/AApplications.lean)
+  supplies exact head-context elimination for A and density of exact sections.
+  [`AlgebraicCasts.lean`](../Hstar/AlgebraicCasts.lean) proves rejection,
+  envelope bounds, and constructor-join fixed points for raw MAAYBE, SUUM,
+  and PROOD; their general idempotence remains open. See
+  [the proof notes](polymorphic-types.md).
 - [`NormalizationExecutionTreeProgram.lean`](../Hstar/NormalizationExecutionTreeProgram.lean)
   and [`EtaCompareTreeProgram.lean`](../Hstar/EtaCompareTreeProgram.lean): exact
   execution of normalization certificates and finite eta/identity comparison.
