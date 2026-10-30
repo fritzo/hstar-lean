@@ -96,4 +96,7 @@ public import Hstar.ClockedProjection
 public import Hstar.ClockedStrictness
 public import Hstar.DeflationJoin
 public import Hstar.PairHeadState
+public import Hstar.JoinedHeadSpine
+public import Hstar.ClockedSectionJoin
+public import Hstar.PairHeadJoin
 public import Hstar.PairHeadInduction

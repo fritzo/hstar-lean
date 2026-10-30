@@ -1,14 +1,15 @@
 module
 
 public import Hstar.PairHeadState
+public import Hstar.PairHeadJoin
 
 /-!
 # Reconstruction by successful source computation length
 
 Symbolic head capture discharges ordinary computation, and exact
-cancellation handles R (S x) with any pending arguments. The remaining
+cancellation handles R (S x) and R (S x ⊔ S y) with any pending arguments. The remaining
 premise is the correlated retraction step when the first argument vanishes
-at DIV/BOT and is not already a section application.
+at DIV/BOT and is neither of these forms.
 -/
 
 @[expose] public section
@@ -21,6 +22,7 @@ def ResidualRetractionStep : Prop := ∀ fuel : Nat,
     Algebra.Admissible (Behavior.ofCode r) (Behavior.ofCode sec) →
     a.eval (Behavior.pairEnv Behavior.div ⊥) = ⊥ →
     (∀ x, a ≠ .app (.var 0) x) →
+    (∀ x y, a ≠ HeadExpr.join (.app (.var 0) x) (.app (.var 0) y)) →
     Within fuel r (a.instantiate (pairCodeEnv r sec) :: args.map (HeadExpr.instantiate (pairCodeEnv r sec))) →
       ∃ p : Behavior.PairData, Behavior.GeneratedPair p ∧
         Algebra.comp p.1 p.2 = Algebra.denote .identity ∧
@@ -69,9 +71,14 @@ theorem states_of_retraction_step (hstep : ResidualRetractionStep) : ∀ fuel, E
               rw [Behavior.comp_apply, Behavior.identity_apply] at hcancel
               rw [hcancel]
               exact hpos
-            · apply hstep fuel ih a args r sec hadm ha ?_ hsource
-              intro x hx
-              exact hs ⟨x, hx⟩
+            · by_cases hj : ∃ x y, a = HeadExpr.join (.app (.var 0) x) (.app (.var 0) y)
+              · obtain ⟨x, y, rfl⟩ := hj
+                exact reconstruct_join_sections fuel ih x y args r sec hadm hsource
+              · apply hstep fuel ih a args r sec hadm ha ?_ ?_ hsource
+                · intro x hx
+                  exact hs ⟨x, hx⟩
+                · intro x y hxy
+                  exact hj ⟨x, y, hxy⟩
           · apply Behavior.strictness_generated.exact_state (.var 1) (a :: args)
             change Behavior.applyList (Behavior.app Behavior.div
               (a.eval (Behavior.pairEnv Behavior.div ⊥))) _ ≠ ⊥

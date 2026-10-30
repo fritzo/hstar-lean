@@ -157,8 +157,13 @@ increase normal-tree weight, but `ClockedProjection.lean` now proves that
 replacing `r (s x)` by x strictly shortens every successful head computation,
 with all pending arguments retained. `ClockedStrictness.lean` supplies a
 smaller computation exposing the input of a strict call. These provide a
-computational measure for the next reconstruction attempt; they do not yet
-construct the missing correlated witness for every residual head.
+computational measure for reconstruction. `PairHeadInduction.lean` carries
+out this induction for arbitrary symbolic machine states, including ordinary
+SKJ computation and cancellation. `ClockedSectionJoin.lean` and
+`PairHeadJoin.lean` also discharge `R (S x ⊔ S y)` with pending arguments:
+one branch has a smaller successful source computation, and its exact
+generated witness restores the whole join. The general residual retraction
+step remains open.
 
 For higher-order and nonlinear cases, use the failed reconstruction case
 to drive any new move. The computability stress family remains relevant:

@@ -111,11 +111,20 @@ there is no generated-pair or A completeness premise.
 for symbolic machine states. Head capture handles all ordinary SKJ head
 computation, including normalization that increases syntax size. A section
 head has an exact witness. At a retraction head, the DIV-visible case and
-the balanced `R (S x)` case are discharged, with all pending arguments
-kept in the same witness. The remaining premise `ResidualRetractionStep`
-concerns a first argument that becomes BOT at DIV/BOT and is not already
-a section application. `ADefinable_of_retraction_step` is conditional on
+the balanced `R (S x)` and joined `R (S x ⊔ S y)` cases are discharged,
+with all pending arguments kept in the same witness. The remaining premise
+`ResidualRetractionStep` concerns a first argument that becomes BOT at
+DIV/BOT and is neither of these forms. `ADefinable_of_retraction_step` is conditional on
 this premise; the remaining witness lifting is not proved.
+
+The joined case uses `JoinedHeadSpine.lean`: identify the two possible heads,
+invert the resulting identity spine, and recover the argument bounds by
+monotonicity. `ClockedSectionJoin.lean` then proves that a successful source
+computation of `r (s x ⊔ s y)` yields a strictly shorter successful computation
+of x or y with the same pending arguments. `PairHeadJoin.lean` applies the
+induction hypothesis to that branch and restores the entire joined callback
+at its one exact generated witness. There is no independent choice of pairs
+for the two branches.
 
 `DeflationJoin.lean` strengthens the source join rule: every definable map
 below I preserves binary joins. Thus for every admissible source pair,

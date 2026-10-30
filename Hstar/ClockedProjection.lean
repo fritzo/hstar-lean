@@ -18,7 +18,7 @@ spends a head step before exposing the original input.
 
 namespace Hstar.Observation
 
-private theorem uniform_args_cost (index : Nat)
+theorem uniform_args_cost (index : Nat)
     (hcost : ∀ (t : HeadExpr (Fin 1)), (∀ x : Behavior, t.eval (fun _ => x) ≤ x) →
       ∀ x : Code, CostDemand index (t.instantiate (fun _ => x)) x)
     {m : Nat} (args : List (HeadExpr (Fin m))) (xs : List (Fin m))

@@ -9,6 +9,11 @@ The library entry point `Hstar.lean` imports every proof module.
   symbolic states, exact witnesses for generated source states, and induction
   on computation length handling ordinary computation and cancellation with
   pending arguments. One residual retraction step remains conditional.
+- [`Hstar/JoinedHeadSpine.lean`](../Hstar/JoinedHeadSpine.lean),
+  [`Hstar/ClockedSectionJoin.lean`](../Hstar/ClockedSectionJoin.lean), and
+  [`Hstar/PairHeadJoin.lean`](../Hstar/PairHeadJoin.lean): invert a bound by
+  two joined head spines, pull back a successful joined-section computation
+  at smaller cost, and restore the entire join at one generated witness.
 - [`Hstar/DeflationJoin.lean`](../Hstar/DeflationJoin.lean): every definable
   map below I preserves joins; arbitrary admissible retractions preserve
   joins of section outputs, and section-tree source equalities follow.
