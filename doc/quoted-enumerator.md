@@ -74,6 +74,8 @@ dispatch, and option sequencing also have checked execution proofs.
 This establishes the first recursive parser through the complete compiler
 path. `ProgramTreeProgram` now also realizes scoped cut-program parsing exactly
 for every canonical scope and arbitrary input. The scope check rejects
-malformed and out-of-range de Bruijn indices. Decoration/certificate
+malformed and out-of-range de Bruijn indices. `SyntaxListTreeProgram`
+instantiates a proved parameterized list parser for projections and scoped
+programs, supplying the chain and argument-list decoders. Decoration/certificate
 validation, normalization, identity comparison, and output syntax generation
 still need realizers before the complete checker can be compiled.

@@ -393,3 +393,11 @@ The library entry point `Hstar.lean` imports every proof module.
 
 - `BoundedNatTreeProgram` and `ProgramTreeProgram`: compiled variable-bound
   checking and exact scoped cut-program parsing, including binders and cuts.
+
+- `TreeListProgram` and `SyntaxListTreeProgram`: an explicit parameterized
+  recursive list parser, instantiated for projection and scoped program lists.
+- `TreeParserBuilders`: checked tree views, tuple construction, and syntactic
+  guards used by certificate validation.
+
+- `TreeRelationListProgram`: an explicit checker for indexed lists of
+  certificates; validates all three list shapes and calls a declared element checker.

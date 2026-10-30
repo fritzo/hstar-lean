@@ -24,6 +24,10 @@ def mapOption (k : Nat) : QuotedTree → QuotedTree
   | .leaf => .leaf
   | .node _ x => .node .leaf (tag k x)
 
+def mergeOptionValues : QuotedTree → QuotedTree → QuotedTree
+  | .node _ a, .node _ b => .node .leaf (.node a b)
+  | _, _ => .leaf
+
 def mergeOptions (k : Nat) : QuotedTree → QuotedTree → QuotedTree
   | .node _ a, .node _ b => .node .leaf (tag k (.node a b))
   | _, _ => .leaf
@@ -35,6 +39,36 @@ theorem mergeOptions_optional (k : Nat) (a b : Option QuotedTree) :
 end TreeCode
 
 namespace TreeExpr
+
+def pairOptionValues {n : Nat} (a b : TreeExpr n) : TreeExpr n :=
+  bindOption a (bindOption (b.rename Fin.succ) (some (.node (.var 1) (.var 0))))
+
+theorem Eval.pairOptionValues_raw {program : TreeExpr 1} {n : Nat} {env : Fin n → QuotedTree}
+    {a b : TreeExpr n} {x y : QuotedTree} (ha : Eval program env a x) (hb : Eval program env b y) :
+    Eval program env (TreeExpr.pairOptionValues a b) (TreeCode.mergeOptionValues x y) := by
+  cases x with
+  | leaf => exact .bindOption_none ha
+  | node mark x =>
+    apply Eval.bindOption_some ha
+    have hb' := hb.rename Fin.succ (Fin.cases x env) (fun _ => rfl)
+    cases y with
+    | leaf => exact .bindOption_none hb'
+    | node mark' y => exact .bindOption_some hb' (.node (.leaf _) (.node (.var _ _) (.var _ _)))
+
+theorem Eval.consOption {α : Type} {program : TreeExpr 1} {n : Nat} {env : Fin n → QuotedTree}
+    {a b : TreeExpr n} (encode : α → QuotedTree) {x : Option α} {xs : Option (List α)}
+    (ha : Eval program env a (TreeCode.optional encode x))
+    (hb : Eval program env b (TreeCode.optional (TreeCode.list encode) xs)) :
+    Eval program env (pairOptionValues a b)
+      (TreeCode.optional (TreeCode.list encode) (do return (← x) :: (← xs))) := by
+  cases x with
+  | none => exact .bindOption_none ha
+  | some x =>
+    apply Eval.bindOption_some ha
+    have hb' := hb.rename Fin.succ (Fin.cases (encode x) env) (fun _ => rfl)
+    cases xs with
+    | none => exact .bindOption_none hb'
+    | some xs => exact .bindOption_some hb' (.node (.leaf _) (.node (.var _ _) (.var _ _)))
 
 def taggedOption {n : Nat} (k : Nat) (t : TreeExpr n) : TreeExpr n :=
   bindOption t (some (.node (.literal (TreeCode.nat k)) (.var 0)))
