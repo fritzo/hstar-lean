@@ -120,7 +120,8 @@ added calculus axioms.
 The semantics here is `Observation.Behavior`, the established concrete H*
 quotient. This result does not extend application to arbitrary elements of
 the observation completion or identify that completion with a specified
-Scott/D∞ model. A definability remains open.
+Scott/D∞ model. A definability was subsequently proved at `f88067c`;
+see the separate [A review guide](a-review.md).
 
 As an immediate consequence, `evalAt_identity_greatest_section` now proves
 unconditionally that `wideSemiContinuation` is the greatest admissible

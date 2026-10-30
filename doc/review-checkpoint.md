@@ -1,5 +1,9 @@
 # SEMI proof review checkpoint
 
+Historical checkpoint: A was subsequently proved at `f88067c`; see the
+[A review guide](a-review.md). The status statements below describe the
+SEMI milestone on 2026-10-29.
+
 Prepared on 2026-10-29. **SEMI definability is proved; A definability remains
 open.** The proof milestone is `b6733c1`. The mathematical/code review range
 for this continuation is `a21a443..b6733c1`; the following documentation

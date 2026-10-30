@@ -1,8 +1,9 @@
-# Archived development history through SEMI
+# Archived development history through A
 
 Archived on 2026-10-29 after `b6733c1`. Statements about open obligations
 below describe their status at the time. The [current proof plan](proof-plan.md)
-supersedes this running log.
+supersedes this running log. The final A milestone on 2026-10-30 is
+summarized at the end.
 
 # Plan for proving SKJ-definability of A
 
@@ -516,3 +517,36 @@ axioms are exactly `propext`, `Classical.choice`, and `Quot.sound`, with no
 placeholder proof or added calculus axiom. The semantics remains the
 concrete H* observation quotient; transport to a specified Scott/D∞ model
 is a separate obligation.
+
+## A proved at f88067c
+
+The adaptive route closed the arbitrary-rank normalization and density gap
+at `04c5f86`. A host checker accepted finite normalization certificates and
+was proved sound and covering. Subsequent development implemented the full
+algorithm in the finite tree-program language, with exact execution proofs
+on every raw input, then compiled it to finite SKJ syntax.
+
+The final compiler milestones were:
+
+- `93f5346`: complete single/list normalization execution, with arbitrary
+  projection refinements and all 13 rules.
+- `62bac44`: exact finite eta and identity comparison, including binders
+  and mismatched argument lists.
+- `f88067c`: total checked-pair parser, complete admission/descriptor program,
+  explicit `Term.aConstructor`, and `Completion.a_definable`.
+
+Verified K/B/C/S abstraction and direct Scott-quoted de Bruijn/kappa
+interpretation avoided expansion during compilation and runtime output.
+The final construction enumerates certificates and checks the resulting
+masked pair; it does not implement adaptive synthesis inside the calculus.
+Adaptive synthesis is used only to prove coverage of the accepted family.
+
+`Completion.aConstructor_eq_A` proves equality with the specified full
+supremum in the concrete H* observation completion. The full build passes
+880 jobs, and a separate Lean kernel replay passes. The theorem depends
+only on `propext`, `Classical.choice`, and `Quot.sound`. See the
+[A review guide](a-review.md).
+
+Original generated-family completeness, equality with the dissertation's
+`Simple`, and comparison with a specified Scott/D∞ model remain separate
+questions. None is assumed by the main definability theorem.

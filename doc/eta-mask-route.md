@@ -1,9 +1,11 @@
 # Eta masks and the effective family for A
 
-**The normalization/density step is proved for adaptive masks. A is still
-open because the accepted family has not yet been implemented by one finite
-SKJ enumerator.** The [adaptive proof](adaptive-masks.md) states the complete
-induction and its certificate invariant.
+**A is proved SKJ-definable.** Adaptive masks supply the density and
+normalization argument; the verified finite certificate checker and quoted
+interpreter complete the construction at `f88067c`. See the
+[A review guide](a-review.md) and [implementation](quoted-enumerator.md).
+The [adaptive proof](adaptive-masks.md) states the induction and its
+certificate invariant.
 
 ## Checked observation density
 
@@ -48,8 +50,8 @@ AdaptiveDensity.lean::A_eq_sSup_adaptivePairs
 Its indexing family consists only of finite syntax, a natural number, and
 Boolean acceptance. Each accepted member is the finite SKJ term
 `Term.adaptivePair d r s`. Semantic admissibility is absent from the family
-definition. The theorem does not yet provide a finite term for its infinite
-supremum.
+definition. The finite term realizing this supremum is supplied by
+`ADefinable.lean::aConstructor_eq_A`, using checked certificate enumeration.
 
 ## Certificate support
 
@@ -100,10 +102,12 @@ fixed-width normalization theorem, or a theorem for the original qₙ
 sequence at arbitrarily many n, has not been proved. Neither is required
 by the adaptive density theorem.
 
-## Next step
+## Finite SKJ assembly
 
-Implement and verify one finite SKJ program enumerating the Boolean-accepted
-adaptive family. This requires an actual quoting, evaluation, and filtering
-construction; a set-theoretic supremum or a claim that the family is
-computable is insufficient. The existing finite-seed `pairClosure` theorem
-cannot be applied to arbitrary quoted syntax without that implementation.
+`CheckedPair` replaces adaptive synthesis at runtime with finite certificate
+validation. Its accepted outputs are sound and cover the adaptive family.
+`CheckedDescriptorTreeProgram` implements this checker on every raw tree,
+including malformed inputs, and proves its exact finite executions.
+`QuotedPairDescriptor` interprets the compact result; `QuotedTreeEnumeration`
+joins its outputs over all finite input trees. `ADefinable.lean` proves that
+this single finite term has denotation exactly A. See [the implementation](quoted-enumerator.md).

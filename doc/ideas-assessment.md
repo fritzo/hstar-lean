@@ -6,7 +6,8 @@ The notes suggest useful directions; they do not supply the missing A proof.
 Update at `b6733c1`: the proposed SEMI annotation/separation direction below
 has succeeded. [SEMI definability](semi-separation.md) and the greatest
 admissible section of evaluation at I are now proved. The assessment below
-records the earlier research choices; general A completeness remains open.
+records the earlier research choices. A definability was subsequently
+proved at `f88067c`; see [the A review guide](a-review.md).
 
 ## Most useful: organize by sections
 

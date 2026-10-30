@@ -1,8 +1,10 @@
 # Finite-pair decomposition: cases and obstructions
 
 This is the working mathematical argument after the review at `8252292`.
-A completeness is still open. Statements below are marked by their actual
-status; the new Lean results isolate several cases and failed proof routes.
+Completeness of the original generated candidates is still open. A itself
+was proved definable by checked enumeration at `f88067c`; see the
+[A review guide](a-review.md). The results below isolate decomposition cases
+and failed routes for the earlier candidates.
 
 ## Reduction to finite normal pairs — proved
 

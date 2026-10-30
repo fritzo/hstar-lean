@@ -1,7 +1,9 @@
 # The finite callback reconstruction frontier
 
-A remains open. The current direct attempt normalizes the callback, rather
-than decomposing the source retraction and section independently.
+Completeness of the original generated candidate remains open. A itself
+was proved definable by checked enumeration at `f88067c`; see the
+[A review guide](a-review.md). This separate direct approach normalizes the
+callback rather than decomposing the source components independently.
 
 ## Equivalent successful-observation statement
 

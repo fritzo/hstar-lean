@@ -4,19 +4,29 @@ This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
 
+- [`Hstar/ADefinable.lean`](../Hstar/ADefinable.lean): the explicit finite SKJ
+  witness `Term.aConstructor`, its exact equality with A, and `a_definable`.
+  [`CheckedDescriptorTreeProgram.lean`](../Hstar/CheckedDescriptorTreeProgram.lean)
+  composes the complete verified admission checker;
+  [`CheckedPairTreeProgram.lean`](../Hstar/CheckedPairTreeProgram.lean) parses
+  its arbitrary raw input. See [the review guide](a-review.md).
+- [`NormalizationExecutionTreeProgram.lean`](../Hstar/NormalizationExecutionTreeProgram.lean)
+  and [`EtaCompareTreeProgram.lean`](../Hstar/EtaCompareTreeProgram.lean): exact
+  execution of normalization certificates and finite eta/identity comparison.
+
 - [`Hstar/TreeProgram.lean`](../Hstar/TreeProgram.lean) and
   [`Hstar/QuotedTermEvaluation.lean`](../Hstar/QuotedTermEvaluation.lean): a
   first-order recursive tree language with a verified finite SKJ compiler,
   including calls to separately compiled helpers, and a finite SKJ
   interpreter correct on every quoted SKJ term. The accepted-pair checker
-  has not yet been written in this language.
+  is implemented in this language with total finite executions.
 
 - [`Hstar/QuotedTree.lean`](../Hstar/QuotedTree.lean) and
   [`Hstar/QuotedTreeEnumeration.lean`](../Hstar/QuotedTreeEnumeration.lean): Scott
   quotation of finite binary trees and one finite SKJ callback enumerator.
   Its output is exactly the completed supremum of a callback's outputs on
-  all coherent finite quotes. The adaptive-family checker/interpreter is
-  still required.
+  all coherent finite quotes. The checked-descriptor program and direct interpreter
+  instantiate this enumerator in the A witness.
 
 - [`Hstar/AdaptiveSubstitution.lean`](../Hstar/AdaptiveSubstitution.lean),
   [`Hstar/AdaptiveMasks.lean`](../Hstar/AdaptiveMasks.lean), and
@@ -26,8 +36,8 @@ The library entry point `Hstar.lean` imports every proof module.
 - [`Hstar/AdaptivePairNormal.lean`](../Hstar/AdaptivePairNormal.lean) and
   [`Hstar/AdaptiveDensity.lean`](../Hstar/AdaptiveDensity.lean): computed normal
   composites and exact Boolean admission tests at every adaptive rank; A is
-  exactly the supremum of the accepted finite SKJ family. One finite SKJ
-  enumerator implementing that family is still required.
+  exactly the supremum of the accepted finite SKJ family. The finite SKJ
+  enumerator implementing that family is assembled in `ADefinable.lean`.
 
 - [`Hstar/MaskChain.lean`](../Hstar/MaskChain.lean),
   [`Hstar/CutSubstitutionLaws.lean`](../Hstar/CutSubstitutionLaws.lean),
@@ -83,30 +93,30 @@ The library entry point `Hstar.lean` imports every proof module.
   finite normal form for the whole two-layer masked composite, with width
   exceeding the retraction's source-tree weight. Recursive finite BOT
   probes keep one shared argument and strictly decrease that source tree.
-  A total Boolean admissibility test is proved correct; arbitrary depth
-  and A density remain open.
+  A total Boolean admissibility test is proved correct. Arbitrary depth
+  for this fixed-width family remains open; adaptive masks supply A density.
 - [`Hstar/RigidNormalForms.lean`](../Hstar/RigidNormalForms.lean) and
   [`Hstar/WideMasks.lean`](../Hstar/WideMasks.lean): structural normal
   substitution for fixed free heads and ignored binders; a variable-width
   one-layer mask gives a finite normal composite for every finite normal
   pair once the section's root binders fit the width. A total Boolean
-  admissibility test is proved correct for this fragment. Higher depth and
-  A density are open.
+  admissibility test is proved correct for this fragment. The adaptive
+  construction handles arbitrary rank and A density separately.
 - [`Hstar/ProjectionNormalForms.lean`](../Hstar/ProjectionNormalForms.lean)
   and [`Hstar/MaskedNormalForms.lean`](../Hstar/MaskedNormalForms.lean):
   terminating finite normalizers for projection action, projected neutral
   spines, and masked variable substitution. Both masked fields have
   explicitly computed finite normal forms, with admissibility and joint
-  context observations retained. Normalization of their composition remains
-  open.
+  context observations retained. Composition is normalized by the later
+  adaptive construction.
 - [`Hstar/MaskRank.lean`](../Hstar/MaskRank.lean),
   [`Hstar/MaskReplace.lean`](../Hstar/MaskReplace.lean),
   [`Hstar/MaskObservation.lean`](../Hstar/MaskObservation.lean), and
   [`Hstar/MaskDensity.lean`](../Hstar/MaskDensity.lean): finite hereditary
   eta masks retain whole correlated pair observations at all sufficient
   depths and preserve admissibility. A is unchanged by restricting to
-  arbitrarily deep masks. Normalization and effective enumeration remain
-  open; see [the route and its limits](eta-mask-route.md).
+  arbitrarily deep masks. Adaptive normalization and the checked finite
+  enumerator complete A; see [the route and its limits](eta-mask-route.md).
 - [`Hstar/TypedCallbacks.lean`](../Hstar/TypedCallbacks.lean): a logical
   relation proves that `(push,pull)` covers every successful simply typed
   callback with `S : β → α`, `R : α → β`, including higher-order results.
