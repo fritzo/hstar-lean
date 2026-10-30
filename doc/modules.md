@@ -413,3 +413,7 @@ The library entry point `Hstar.lean` imports every proof module.
 - `ProjectionCompositionTreeProgram` and `CertificateTreeOperations`: exact
   finite projection composition/folding, source application and cut-chain construction,
   ignored-argument masks, list shape/length operations, and syntactic zero guards.
+
+- `NormalizationTreeProgram`: concrete single/list normalization-certificate
+  protocol and all 13 rule clauses; exact execution proved for the first nine
+  rules. The metadata clauses and combined recursive execution remain open.

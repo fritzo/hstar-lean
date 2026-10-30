@@ -127,6 +127,7 @@ public import Hstar.LambdaErasure
 public import Hstar.EtaCutNormal
 public import Hstar.NormalErasure
 public import Hstar.CheckedPair
+public import Hstar.NormalizationTreeProgram
 public import Hstar.CertificateTreeOperations
 public import Hstar.ReplaceTreeProgram
 public import Hstar.DecorationListTreeProgram
