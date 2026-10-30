@@ -99,6 +99,12 @@ may duplicate the aggregate and use different witnesses for different copies.
   eta comparison through a closed projection built from BOT, I, joins,
   and arrows; Böhm density extends the result to all behaviors. Thus every
   admissible composite `r ∘ s` is idempotent.
+- **Source constraints:** each nonzero composite below I has one finite
+  lower/K conjugation equal to I (`DeflationCore.lean`). Every observation
+  of a zero-composite source has an admissible witness preserving joins in
+  both fields (`ZeroCompositeDensity.lean`). The first result does not
+  retain the source's observation; the second does not establish generated
+  or effective enumeration. Neither is claimed as A completeness.
 - **First-order single heads:** arbitrary reordering and duplication of
   bound variables, with BOT/TOP arguments, compile to generated adjunctions.
   The original family covers the case with every binder used

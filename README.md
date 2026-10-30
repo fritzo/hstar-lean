@@ -25,6 +25,7 @@ is **SKJ-definable**: one finite closed term realizes this supremum.
 | A completeness | Reduced to admissible finite normal pairs: [`PairApproximation.lean`](Hstar/PairApproximation.lean); join and nonlinear reconstruction remain open |
 | Reconstruction cases | All conjugation callbacks, first-order head maps, and stated evaluation classes: [`ConjugationCompleteness.lean`](Hstar/ConjugationCompleteness.lean), [`ExtendedFirstOrder.lean`](Hstar/ExtendedFirstOrder.lean) |
 | Joint reconstruction | I joined with any finite coordinate map, including duplication and omission: [`CoordinateJoins.lean`](Hstar/CoordinateJoins.lean) |
+| Callback reconstruction | Simply typed callbacks, cancellation and joined sections with pending arguments, and section arity clashes across binders: [current argument](doc/callback-reconstruction.md) |
 
 The supremum is specified in a complete observation order by
 `Completion.A`; `Completion.ADefinable` asks for a finite SKJ representative.
@@ -77,14 +78,15 @@ The current missing theorem is
 ∀ r s, r ∘ s ≤ I → ⟨r,s⟩ ≤ extendedPairs.
 ```
 
-The extension covers all first-order single-head retractions whose
-arguments are bound variables, BOT, or TOP, including unused binders.
-It also covers `I ⊔ rσ` for every finite coordinate map σ, including
-duplication and omission, using one shared generated witness. General
-joins, further closed functional arguments, and nonlinear uses of the
-distinguished input remain open. The next focus is nonlinear reconstruction;
-see [the coordinate theorem](Hstar/CoordinateJoins.lean) and
-[the self-application stress family](Hstar/NonlinearReconstruction.lean).
+The active attempt reconstructs a successful finite callback at one
+generated pair. Exact witnesses are dense in the original generated family.
+Induction on successful computation length handles ordinary computation,
+`R (S x)`, and `R (S x ⊔ S y)` with arbitrary pending arguments. Simply typed
+callbacks and section arity clashes across binders are also proved.
+General balanced payloads using both fields remain open; a checked example
+shows that post lifting alone cannot handle them. See the
+[callback reconstruction frontier](doc/callback-reconstruction.md) for the
+precise conditional theorem and the limits of the current rules.
 
 The [proof plan](doc/proof-plan.md) records the active argument and reassessment
 criteria. The [review checkpoint](doc/review-checkpoint.md) explains the SEMI

@@ -13,6 +13,13 @@ The library entry point `Hstar.lean` imports every proof module.
 - [`Hstar/BalancedCallback.lean`](../Hstar/BalancedCallback.lean): a successful
   balanced callback missed by every exact post lift, but covered by the old
   lower/K seed; a boundary on lifting witnesses through binders.
+- [`Hstar/DeflationCore.lean`](../Hstar/DeflationCore.lean): one finite lower/K
+  conjugation extracts I from every nonzero definable map below I; every
+  nonzero admissible composite consequently has an exact source core.
+- [`Hstar/ZeroCompositeDensity.lean`](../Hstar/ZeroCompositeDensity.lean):
+  every observation of a zero-composite pair has one admissible witness
+  preserving joins in both fields. Boolean stack tests and their finite
+  joins suffice; an effective or generated enumeration is not asserted.
 - [`Hstar/PairHeadState.lean`](../Hstar/PairHeadState.lean) and
   [`Hstar/PairHeadInduction.lean`](../Hstar/PairHeadInduction.lean): correlated
   symbolic states, exact witnesses for generated source states, and induction

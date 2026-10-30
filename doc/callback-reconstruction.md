@@ -153,6 +153,26 @@ r (s x ⊔ s y) = r (s x) ⊔ r (s y).
 No linearity hypothesis on r or s is needed. A section tree pulled back
 to c evaluates under r to `(r ∘ s) c`, even for a nonlinear source r.
 
+`DeflationCore.lean` gives one further source constraint. Every nonzero
+definable e ≤ I has some n with `lowerⁿ ∘ e ∘ Kⁿ = I`. A nonzero finite
+eta projection has an I leaf along its result spine, and that spine supplies
+n; Böhm approximation extends the result to arbitrary e. Thus a nonzero
+admissible composite has the exact source core
+`(lowerⁿ ∘ r, s ∘ Kⁿ)`. This does not say the new pair is generated or covers
+the original observation, and therefore does not finish reconstruction.
+
+For the complementary case `r ∘ s = BOT`, `ZeroCompositeDensity.lean`
+proves a whole-context density theorem. Set `P = s TOP`. Then `r P = BOT`
+and `s ≤ K P`. Every input q observed by r lies outside the ideal below P,
+so a separating stack yields a Boolean-valued, join-preserving retraction
+which kills P and returns TOP at q. Finite joins of these tests still kill
+P. Directed context continuity therefore supplies one such test retaining
+every duplicated use in the original Church-pair observation, with section
+K P. Both fields preserve joins. This rules out a join-preservation
+obstruction within the entire zero-composite class, including the nonlinear
+stress family. It does not prove original generation: the tests are
+selected by a bottom condition, and no effective enumeration is supplied.
+
 ## A boundary on balanced witness lifting
 
 `BalancedCallback.lean` checks the finite callback
