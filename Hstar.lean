@@ -126,6 +126,7 @@ public import Hstar.NormalComputation
 public import Hstar.LambdaErasure
 public import Hstar.EtaCutNormal
 public import Hstar.NormalErasure
+public import Hstar.IgnoredMasks
 public import Hstar.WideMasks
 public import Hstar.SecondLayerMasks
 public import Hstar.ZeroCompositeDensity

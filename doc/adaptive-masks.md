@@ -74,6 +74,11 @@ mₖ F = λz₁ … zₖ. F BOT … BOT.
 All k supplied arguments are discarded. The remaining computation is F
 applied to k BOTs, which normalizes because F is normal. This base does
 not require a width large enough to make the result rigid.
+`IgnoredMasks.lean::EtaProjection.drop_ignore` now proves the local rule
+needed to preserve it through refinement: projection cuts cannot recover
+these ignored arguments, and their residual codomain acts effectively on
+the remaining normal result. This does not yet supply the full certificate
+operations listed above.
 
 For `Head(d+1)` with no arguments, choose I. Otherwise first compute the
 normal form T of `F h`, with h a fresh neutral variable. Use `Sub(d)` on
