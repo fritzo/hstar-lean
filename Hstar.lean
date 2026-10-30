@@ -1,5 +1,12 @@
 module
 
+public import Hstar.DecorationListOperationsTreeProgram
+public import Hstar.DecorationSubstitutionTreeProgram
+public import Hstar.DecorationRootTreeProgram
+public import Hstar.DecorationRenamingTreeProgram
+public import Hstar.DecorationCompositionTreeProgram
+public import Hstar.ExecutableNormalizationCode
+public import Hstar.ExecutableDecorationCode
 public import Hstar.ProjectionNormalizerTreeProgram
 public import Hstar.BohmWeightTreeProgram
 public import Hstar.BohmVariableApplicationProgram

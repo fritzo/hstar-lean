@@ -47,12 +47,21 @@ end TreeCode
 
 namespace TreeExpr
 
+def liftedIndexMap {n : Nat} (mapping : TreeExpr n) : TreeExpr n :=
+  .node (.literal (TreeCode.nat 2)) (.node .leaf (.node (.literal (TreeCode.nat 1)) mapping))
+
 def indexRenamingProgram : TreeExpr 1 :=
   .branch (.var 0) .leaf (.branch (.var 1) .leaf (dispatch (.var 1)
     [(TreeCode.nat 0, .var 2),
      (TreeCode.nat 1, .node .leaf (.recur (.node (.var 0) (.var 2)))),
      (TreeCode.nat 2, .branch (.var 0) .leaf
        (.branch (.var 4) (.var 1) (.recur (.node (.var 2) (.var 0)))))]))
+
+theorem Eval.liftedIndexMap {program : TreeExpr 1} {m : Nat} {env : Fin m → QuotedTree}
+    {mapping : TreeExpr m} {r : IndexRenaming} (h : Eval program env mapping (TreeCode.indexRenaming r)) :
+    Eval program env (TreeExpr.liftedIndexMap mapping) (TreeCode.indexRenaming r.lift) :=
+  .node (.literal _ _) (.node (.leaf _) (.node (.literal _ _) h))
+
 
 theorem indexRenamingProgram_executes (r : IndexRenaming) (v : Nat) :
     Eval indexRenamingProgram (fun _ => .node (TreeCode.indexRenaming r) (TreeCode.nat v)) indexRenamingProgram

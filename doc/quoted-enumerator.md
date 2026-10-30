@@ -131,3 +131,26 @@ steps on finite normal trees. `ProjectionNormalizerTreeProgram` now realizes all
 exactly: cut, neutral spine, variable masking, and argument masking. Its
 induction constructs cut before spine, then derives masking by tree recursion.
 Certificate execution and identity comparison remain to be compiled.
+
+## Executable certificate output
+
+Validation retains all constructor operands required by execution.
+`ExecutableDecorationCode` stores variable indices and projection operands;
+`ExecutableNormalizationCode` stores variable indices and arrow codomains.
+The external proof format and its typed decoders remain unchanged. Both
+compiled validators now return these richer canonical codes exactly.
+A reflexive decoration has exactly its source program's code, with a proved
+equality, so initializing certificate execution requires no conversion pass.
+
+`DecorationRootTreeProgram` strips inserted root masks and composes their
+projections. `DecorationRenamingTreeProgram` implements arbitrary represented
+finite index maps under lambda/kappa. `DecorationCompositionTreeProgram`
+composes both decorations and their indexed lists. Each has exact execution
+proofs on checked data. `DecorationSubstitutionTreeProgram` now also realizes
+capture-avoiding substitution, including exact agreement with
+`CutDecoration.substZero`. The quoted substitution stores one replacement and
+binder lifts; variable lookup performs the needed verified renaming.
+`DecorationListOperationsTreeProgram` reuses the existing application and
+projection-chain programs on executable decoration data, and verifies length
+and prefix removal for the ignored-argument cases. Certificate execution and
+identity comparison remain on the critical path.

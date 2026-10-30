@@ -443,3 +443,18 @@ The library entry point `Hstar.lean` imports every proof module.
   exact executions for every finite projection cut, projected neutral spine,
   variable mask, and argument mask. This implements the normalizer used in
   the checked pair's composite, without a general normalization oracle.
+
+- `ExecutableDecorationCode` and `ExecutableNormalizationCode`: checked
+  certificate encodings retaining the constructor operands needed for
+  execution. Existing validator realizers now return these codes exactly.
+- `DecorationRootTreeProgram`, `DecorationRenamingTreeProgram`, and
+  `DecorationCompositionTreeProgram`: exact root-mask decomposition,
+  finite-map renaming, and composition of checked decorations/lists.
+
+- `DecorationSubstitutionTreeProgram`: typed finite substitution objects,
+  shared replacement data, binder lifts, and verified capture-avoiding
+  substitution on checked decorations, including the exact beta instance.
+
+- `DecorationListOperationsTreeProgram`: exact application/chain operations,
+  length, and prefix removal for checked decoration lists, supplying the
+  list manipulations used by ignored-prefix normalization.

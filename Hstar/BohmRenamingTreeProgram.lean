@@ -17,9 +17,6 @@ namespace Hstar.TreeExpr
 def bohmRenameCall {n : Nat} (listMode : Bool) (mapping source : TreeExpr n) : TreeExpr n :=
   .recur (.node (.literal (TreeFunction.boolean listMode)) (.node mapping source))
 
-def liftedIndexMap {n : Nat} (mapping : TreeExpr n) : TreeExpr n :=
-  .node (.literal (TreeCode.nat 2)) (.node .leaf (.node (.literal (TreeCode.nat 1)) mapping))
-
 def renameBohmBinary : TreeExpr 7 :=
   .branch (.var 0) .leaf (.node (.literal (TreeCode.nat 2)) (.node
     (bohmRenameCall false (.var 5) (.var 1)) (bohmRenameCall false (.var 5) (.var 0))))
@@ -46,10 +43,6 @@ theorem Eval.bohmRenameCall {program : TreeExpr 1} {m : Nat} {env : Fin m → Qu
     Eval program env (TreeExpr.bohmRenameCall listMode mapping source) value :=
   .recur (.node (.literal _ _) (.node hm ht)) hr
 
-theorem Eval.liftedIndexMap {program : TreeExpr 1} {m : Nat} {env : Fin m → QuotedTree}
-    {mapping : TreeExpr m} {r : IndexRenaming} (h : Eval program env mapping (TreeCode.indexRenaming r)) :
-    Eval program env (TreeExpr.liftedIndexMap mapping) (TreeCode.indexRenaming r.lift) :=
-  .node (.literal _ _) (.node (.leaf _) (.node (.literal _ _) h))
 
 mutual
 
