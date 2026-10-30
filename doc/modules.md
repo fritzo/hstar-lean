@@ -4,6 +4,14 @@ This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
 
+- [`Hstar/MaskRank.lean`](../Hstar/MaskRank.lean),
+  [`Hstar/MaskReplace.lean`](../Hstar/MaskReplace.lean),
+  [`Hstar/MaskObservation.lean`](../Hstar/MaskObservation.lean), and
+  [`Hstar/MaskDensity.lean`](../Hstar/MaskDensity.lean): finite hereditary
+  eta masks retain whole correlated pair observations at all sufficient
+  depths and preserve admissibility. A is unchanged by restricting to
+  arbitrarily deep masks. Normalization and effective enumeration remain
+  open; see [the route and its limits](eta-mask-route.md).
 - [`Hstar/TypedCallbacks.lean`](../Hstar/TypedCallbacks.lean): a logical
   relation proves that `(push,pull)` covers every successful simply typed
   callback with `S : β → α`, `R : α → β`, including higher-order results.

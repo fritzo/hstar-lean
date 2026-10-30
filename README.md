@@ -88,6 +88,11 @@ shows that post lifting alone cannot handle them. See the
 [callback reconstruction frontier](doc/callback-reconstruction.md) for the
 precise conditional theorem and the limits of the current rules.
 
+A second route uses finite hereditary eta masks. Masking both fields
+preserves admissibility and retains every whole-pair observation at all
+sufficient depths. Turning this density result into an effective enumeration
+remains open; see [the checked result and remaining obligations](doc/eta-mask-route.md).
+
 The [proof plan](doc/proof-plan.md) records the active argument and reassessment
 criteria. The [review checkpoint](doc/review-checkpoint.md) explains the SEMI
 proof and checks. [Pair decomposition](doc/pair-decomposition.md) records

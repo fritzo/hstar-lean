@@ -110,4 +110,8 @@ public import Hstar.AritySections
 public import Hstar.ProjectionArgumentErasure
 public import Hstar.SquaringJoin
 public import Hstar.IterationJoin
+public import Hstar.MaskRank
+public import Hstar.MaskReplace
+public import Hstar.MaskObservation
+public import Hstar.MaskDensity
 public import Hstar.ZeroCompositeDensity

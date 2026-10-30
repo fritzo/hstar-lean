@@ -149,69 +149,42 @@ may duplicate the aggregate and use different witnesses for different copies.
 
 ## Current frontier and next attempted case
 
-The first-order theorem is for a single head. Joins between head branches,
-closed functional arguments outside the covered evaluation classes, and
-arguments depending on the distinguished input remain open.
+Two routes are active. Neither proves A yet.
 
-The first concrete join case, `I ⊔ C`, is complete. Its common section bound is
+**Original generated witnesses.** The [callback reconstruction argument](callback-reconstruction.md)
+is equivalent to original completeness and retains one shared pair.
+`PairHeadInduction.lean` inducts on successful source computation length,
+handling ordinary computation, uniform cancellation contexts, and joined
+section outputs with all pending arguments. `ContextCancellation.lean`
+includes nested round trips and identity wrappers. Root binders, section
+heads, DIV-visible callbacks, simply typed callbacks, and unequal section
+arities across binders have independent exact witnesses.
 
-```text
-s ≤ λf x y. f BOT BOT.
-```
+The open premise is `ResidualRetractionStep`: a retraction argument becomes
+BOT at DIV/BOT and is neither a uniform cancellation context nor a covered
+joined section. `ADefinable_of_retraction_step` remains conditional.
+`BalancedCallback.lean` rules out post lifting alone: the callback
+`r (λx. s x x) K I BOT` succeeds at `(δ,K)`, fails at every exact post lift,
+and passes the old lower/K seed. A general extraction must allow those
+other witness shapes through binders.
 
-`BohmSpineMeet.lean` merges successful comparisons with two head spines:
-matching variables remain and different variables force BOT.
-`BohmEta.lean` normalizes application to variables and supplies finite eta
-expansion. The finite-tree bound passes to all behaviors by Böhm density.
+**Hereditary eta masks and effective certificates.** `MaskObservation.lean`
+proves that three mask layers per source head step retain any finite
+success, including masked arguments and duplication. `MaskDensity.lean`
+therefore retains every whole-pair context at all sufficiently large depths,
+preserves admissibility, and proves that A is unchanged by imposing any
+minimum mask depth.
 
-The arbitrary-arity coordinate case is now complete. `BohmNaryEta.lean`
-opens all binders; `BohmRenamedSpineMeet.lean` merges the two successful
-comparisons even when the renaming identifies coordinates. Projection
-factorization supplies BOT for a mismatching child. `ArgumentMasks.lean`
-supplies the resulting literal extended adjunction.
+The next test is whether finite normal source components admit finite
+symbolic normalization, or finite admissibility certificates, at arbitrarily
+large mask depths. This is unproved. A positive result would still require
+a verified finite SKJ interpreter and enumeration for those certificates;
+`pairClosure` alone does not provide it. See [the exact route and scope](eta-mask-route.md).
 
-This settles joins with I for variable-only maps of equal input/output
-arity, not arbitrary joins of first-order maps. The next focus is the
-remaining nonlinear reconstruction obligation, rather than adding more
-structural generators without a failed case.
-
-The [callback reconstruction argument](callback-reconstruction.md) gives an
-equivalent successful-observation frontier with one shared pair. Exact
-witnesses handle root binders, joins, section heads, and every finite
-callback accepted at DIV/BOT. Uniform arity clashes and joint pullback of
-section trees address further nonlinear cases. `ADefinable_of_residual_heads`
-reduces the remaining sufficient obligation to retraction heads whose first
-argument becomes BOT at DIV/BOT. It remains conditional. Cancellation can
-increase normal-tree weight, but `ClockedProjection.lean` now proves that
-replacing `r (s x)` by x strictly shortens every successful head computation,
-with all pending arguments retained. `ClockedStrictness.lean` supplies a
-smaller computation exposing the input of a strict call. These provide a
-computational measure for reconstruction. `PairHeadInduction.lean` carries
-out this induction for arbitrary symbolic machine states, including ordinary
-SKJ computation and cancellation. `ClockedSectionJoin.lean` and
-`PairHeadJoin.lean` also discharge `R (S x ⊔ S y)` with pending arguments:
-one branch has a smaller successful source computation, and its exact
-generated witness restores the whole join. The general residual retraction
-step remains open.
-
-Cancellation now uses `ContextCancellation.lean`: any finite context
-uniformly contracted by admissibility and restored by exactness has the
-same strict decrease. The main induction therefore also covers nested
-`Rⁿ (Sⁿ x)` and identity-wrapped section calls without separate recursion
-rules. The open `ResidualRetractionStep` excludes these uniform contexts.
-
-`WrappedArityClashes.lean` handles section calls beneath k binders with
-j further arguments whenever k ≠ j, with arbitrary correlated payloads.
-For balanced calls, `BalancedCallback.lean` rules out simply post-lifting
-the recursive witness: `r (λx. s x x) K I BOT` succeeds at the exact source
-`(δ,K)` and fails at every exact post lift. The old lower/K seed passes it.
-The next invariant must permit those other witness shapes through binders.
-
-For higher-order and nonlinear cases, use the failed reconstruction case
-to drive any new move. The computability stress family remains relevant:
-undecidability of admissibility alone does not refute definability, because
-an observation can permit lowering unneeded behavior to BOT. A disproof
-must exclude every finite definition of A, not merely one generator family.
+Further generators should be driven by a failed reconstruction case.
+Undecidability of individual admissibility does not refute A: one
+observation can permit lowering unneeded behavior to BOT. A disproof must
+exclude every finite definition, not merely the current candidate.
 
 ## Constraints already checked
 
@@ -236,4 +209,6 @@ Run the full build and independent kernel checks for proof changes, and
 inspect exported theorem axioms. No placeholder or added calculus axiom
 counts as a solution. The [module guide](modules.md) indexes proof files.
 Application on arbitrary completed elements, the Scott/D∞ comparison,
-seed minimization, and a quoted-enumeration interpreter remain deferred.
+and seed minimization remain deferred. A quoted-enumeration interpreter is
+needed only if the effective-certificate route passes its normalization or
+density test; do not build it ahead of that result.
