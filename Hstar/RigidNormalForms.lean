@@ -190,6 +190,16 @@ def Bohm.rootBinders {n : Nat} : Bohm n → Nat
   | .join a b => max a.rootBinders b.rootBinders
   | .lam b | .kon b => b.rootBinders + 1
 
+theorem Bohm.rootBinders_le_weight {n : Nat} (t : Bohm n) : t.rootBinders ≤ t.weight :=
+  match t with
+  | .bot | .top | .head _ _ => Nat.zero_le _
+  | .join a b => by
+    have ha := Bohm.rootBinders_le_weight a
+    have hb := Bohm.rootBinders_le_weight b
+    exact max_le (by change a.rootBinders ≤ a.weight + b.weight + 1; omega)
+      (by change b.rootBinders ≤ a.weight + b.weight + 1; omega)
+  | .lam b | .kon b => Nat.add_le_add_right (Bohm.rootBinders_le_weight b) 1
+
 /-- Consuming all original root binders leaves a rigid head. New ignored
 binders in the supplied values are retained as `Rigid.kon`. -/
 def Bohm.runRigidRoot {n m : Nat} (env : Fin n → Rigid m)

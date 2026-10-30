@@ -118,4 +118,5 @@ public import Hstar.ProjectionNormalForms
 public import Hstar.MaskedNormalForms
 public import Hstar.RigidNormalForms
 public import Hstar.WideMasks
+public import Hstar.SecondLayerMasks
 public import Hstar.ZeroCompositeDensity

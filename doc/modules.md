@@ -4,6 +4,12 @@ This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
 
+- [`Hstar/SecondLayerMasks.lean`](../Hstar/SecondLayerMasks.lean): an explicit
+  finite normal form for the whole two-layer masked composite, with width
+  exceeding the retraction's source-tree weight. Recursive finite BOT
+  probes keep one shared argument and strictly decrease that source tree.
+  A total Boolean admissibility test is proved correct; arbitrary depth
+  and A density remain open.
 - [`Hstar/RigidNormalForms.lean`](../Hstar/RigidNormalForms.lean) and
   [`Hstar/WideMasks.lean`](../Hstar/WideMasks.lean): structural normal
   substitution for fixed free heads and ignored binders; a variable-width

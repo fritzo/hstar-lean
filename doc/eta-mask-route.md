@@ -91,7 +91,7 @@ A weaker route could use finite admissibility derivations directly,
 including sound fixed-point induction, instead of requiring normalization.
 That also needs a checked certificate language and a density proof.
 
-## A proved composition case
+## Two proved composition cases
 
 `WideMasks.lean` proves the first nontrivial layer with a variable-width
 base. Write
@@ -140,3 +140,24 @@ whereas depth two reduces to masks applied to the δ δ loop. Depth three
 again normalizes in the experiment. These calculations show why a
 higher-depth bound must inspect the retraction's argument subtrees too;
 the nonnormalization assertion has not been formalized in Lean.
+
+`SecondLayerMasks.lean` now proves the next layer, with
+`p₂ = p_N → p_N`. If N exceeds the weight of the finite tree `r.openInput`
+(r applied to a fresh variable) and `s.rootBinders ≤ N + 2`,
+`secondLayerCompositeNormal` computes a finite normal form of
+`(p₂ r) ∘ (p₂ s)`. Such a width is computable for every finite normal pair.
+Normalization again needs no admissibility premise.
+
+The recursive rule follows subtrees of the original retraction. A head
+`p_N (s y)` depends on its next argument a only through `a BOT … BOT`.
+The width bound makes this probe rigid, and the source subtree strictly
+decreases when the probe is needed. Shared variables, joins, and binders
+are retained uniformly over all target environments. The checked
+`secondLayerAdmissible_iff` gives another total, exact Boolean test;
+`secondLayerAdmissible_of_admissible` proves acceptance for admissible
+sources. The earlier depth-two obstruction fails the new width bound.
+
+The remaining target is a uniform construction for every prescribed depth,
+with a sufficiently large computable width. Neither the depth-one nor
+depth-two family is claimed dense in A. The general normalization argument
+and a verified SKJ enumeration are still required.
