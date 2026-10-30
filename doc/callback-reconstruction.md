@@ -163,7 +163,8 @@ No linearity hypothesis on r or s is needed. A section tree pulled back
 to c evaluates under r to `(r ∘ s) c`, even for a nonlinear source r.
 
 `DeflationCore.lean` gives one further source constraint. Every nonzero
-definable e ≤ I has some n with `lowerⁿ ∘ e ∘ Kⁿ = I`. A nonzero finite
+definable e ≤ I fixes `Kⁿ x` for every x at some n and all larger arities;
+in particular `lowerⁿ ∘ e ∘ Kⁿ = I`. A nonzero finite
 eta projection has an I leaf along its result spine, and that spine supplies
 n; Böhm approximation extends the result to arbitrary e. Thus a nonzero
 admissible composite has the exact source core
@@ -181,6 +182,20 @@ K P. Both fields preserve joins. This rules out a join-preservation
 obstruction within the entire zero-composite class, including the nonlinear
 stress family. It does not prove original generation: the tests are
 selected by a bottom condition, and no effective enumeration is supplied.
+
+The stronger constant-spine statement resolves a nonlinear source join
+class in `ArityJoin.lean`. If r calls its first input with j arguments under
+n binders, n ≠ j, every section simultaneously admissible for I and r is
+BOT. Substituting a long constant spine makes all j arguments irrelevant;
+admissibility would compare two unequal constant arities. Thus every
+admissible `(I ⊔ r,s)` is bounded by DIV/BOT, even when r's arguments depend
+on its input. This includes `I ⊔ δ`.
+
+An elementary boundary follows: I and K have only BOT as a common definable
+lower bound. Consequently `I ⊔ lower` has no definable right adjoint,
+although I and lower individually do. A proposed rule taking arbitrary
+joins of generated adjunctions must address this failure of definable
+right-adjoint closure; the existing DIV/BOT seed covers this example.
 
 ## A boundary on balanced witness lifting
 

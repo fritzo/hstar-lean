@@ -124,6 +124,13 @@ may duplicate the aggregate and use different witnesses for different copies.
   coordinates. The section is bounded by the BOT mask retaining exactly
   the fixed coordinates of σ, paired with its generated TOP mask. This
   generalizes the exchange join proof without assuming injectivity.
+- **Unequal-arity joins with I:** a head which calls its input with j
+  arguments beneath n binders, n ≠ j, can only share the BOT section with I
+  (`ArityJoin.lean`). Its arguments may depend on the input and binders.
+  DIV/BOT covers the whole joined pair; `I ⊔ δ` is an explicit nonlinear
+  case. Every nonzero section below I fixes all sufficiently long constant
+  spines, so the unequal counts would otherwise force an impossible order
+  between two distinct constant arities.
 - **Nonlinear stress:** `(δ,K P)` is admissible exactly when `P P = BOT`.
   The checked finite normal example `(δ,K δ)` has an explicit old generated
   witness for a callback using both components (`NonlinearReconstruction.lean`).

@@ -29,8 +29,30 @@ theorem ConstantCore.mono {f g : Behavior} {n : Nat}
     exact hh
   · exact (hf x).symm.le.trans (applyList_mono (app_mono hfg le_rfl) _)
 
-theorem EtaProjection_constantCore (p : EtaProjection) (hp : p.denote ≠ ⊥) :
-    ∃ n, ConstantCore p.denote n := by
+def ConstantFix (f : Behavior) (n : Nat) : Prop :=
+  ∀ x : Behavior, app f ((app raise)^[n] x) = (app raise)^[n] x
+
+theorem ConstantFix.mono {f g : Behavior} {n : Nat}
+    (hf : ConstantFix f n) (hfg : f ≤ g) (hg : g ≤ Algebra.denote .identity) : ConstantFix g n := by
+  intro x
+  apply le_antisymm
+  · simpa only [identity_apply] using app_mono hg (le_rfl : (app raise)^[n] x ≤ _)
+  · exact (hf x).symm.le.trans (app_mono hfg le_rfl)
+
+theorem ConstantFix.at_larger {f : Behavior} {n : Nat} (h : ConstantFix f n)
+    (m : Nat) (hnm : n ≤ m) : ConstantFix f m := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hnm
+  intro x
+  rw [Function.iterate_add_apply]
+  exact h ((app raise)^[k] x)
+
+theorem ConstantFix.core {f : Behavior} {n : Nat} (h : ConstantFix f n) : ConstantCore f n := by
+  intro x
+  rw [h x]
+  exact raise_iterate_applyList n x _ (List.length_replicate)
+
+theorem EtaProjection_constantFix (p : EtaProjection) (hp : p.denote ≠ ⊥) :
+    ∃ n, ConstantFix p.denote n := by
   induction p with
   | bot => exact False.elim (hp rfl)
   | identity => exact ⟨0, fun x => identity_apply x⟩
@@ -54,22 +76,34 @@ theorem EtaProjection_constantCore (p : EtaProjection) (hp : p.denote ≠ ⊥) :
     obtain ⟨n, hn⟩ := hb hbz
     refine ⟨n + 1, ?_⟩
     intro x
-    change applyList (app (projectionArrow a.denote b.denote) ((app raise)^[n + 1] x))
-      (List.replicate (n + 1) ⊤) = x
-    rw [List.replicate_succ, applyList, projectionArrow_apply, Function.iterate_succ_apply']
-    have hk : app (app raise ((app raise)^[n] x)) (app a.denote ⊤) = (app raise)^[n] x := k_apply _ _
-    rw [hk]
+    apply ext
+    intro y
+    change app (app (projectionArrow a.denote b.denote) ((app raise)^[n + 1] x)) y =
+      app ((app raise)^[n + 1] x) y
+    rw [projectionArrow_apply, Function.iterate_succ_apply']
+    have hk (z : Behavior) : app (app raise ((app raise)^[n] x)) z = (app raise)^[n] x := k_apply _ _
+    rw [hk, hk]
     exact hn x
+
+theorem EtaProjection_constantCore (p : EtaProjection) (hp : p.denote ≠ ⊥) :
+    ∃ n, ConstantCore p.denote n := by
+  obtain ⟨n, hn⟩ := EtaProjection_constantFix p hp
+  exact ⟨n, hn.core⟩
+
+theorem constantFix_of_le_identity {f : Behavior} (hf : f ≤ Algebra.denote .identity) (hn : f ≠ ⊥) :
+    ∃ n, ConstantFix f n := by
+  obtain ⟨b, hb, hpos⟩ := Context.bohm_ne_bot .hole hn
+  obtain ⟨p, hp⟩ := bohm_le_identity_projection b (hb.trans hf)
+  have hpn : p.denote ≠ ⊥ := by rwa [hp] at hpos
+  obtain ⟨n, hc⟩ := EtaProjection_constantFix p hpn
+  exact ⟨n, hc.mono (hp ▸ hb) hf⟩
 
 /-- A single finite generated conjugation, rather than only the aggregate,
 repairs any nonzero map below identity exactly. -/
 theorem constantCore_of_le_identity {f : Behavior} (hf : f ≤ Algebra.denote .identity) (hn : f ≠ ⊥) :
     ∃ n, ConstantCore f n := by
-  obtain ⟨b, hb, hpos⟩ := Context.bohm_ne_bot .hole hn
-  obtain ⟨p, hp⟩ := bohm_le_identity_projection b (hb.trans hf)
-  have hpn : p.denote ≠ ⊥ := by rwa [hp] at hpos
-  obtain ⟨n, hc⟩ := EtaProjection_constantCore p hpn
-  exact ⟨n, hc.mono (hp ▸ hb) hf⟩
+  obtain ⟨n, hc⟩ := constantFix_of_le_identity hf hn
+  exact ⟨n, hc.core⟩
 
 theorem constantCore_conjugate {f : Behavior} {n : Nat} (h : ConstantCore f n) :
     pairConjugate (lowerRaiseIter n) f = Algebra.denote .identity := by
