@@ -380,3 +380,8 @@ The library entry point `Hstar.lean` imports every proof module.
 - [`lakefile.toml`](../lakefile.toml): library configuration, with implicit free
   variables disabled and warnings treated as errors.
 
+
+- `TreeCode`, `TreeDecorationCode`, and `TreeNormalizationCode`: scoped finite
+  syntax decoders and exact certificate round trips.
+- `CheckedPair`: total certificate admission checker with proved soundness,
+  coverage, and `A_eq_sSup_checkedTrees`; its tree-program realizer remains.

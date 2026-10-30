@@ -21,7 +21,7 @@ identity of all fields of a candidate even when the callback duplicates it.
 This supplies the enumeration layer; the family-specific checker remains
 unimplemented.
 
-## Chosen next interface
+## Checker and compiler interface
 
 `TreeProgram.lean` now supplies the small first-order tree language:
 variables, leaf/node construction, case analysis, recursive calls, and
@@ -35,18 +35,21 @@ with `quotedEval_correct` for every finite source term. Thus a tree program
 returning a checked syntax tree can be composed with that interpreter to
 produce the required pair behavior.
 
-The checker can consume quoted *certificates* rather than execute the entire
-adaptive rank synthesis. Its proposed input contains:
+The host checker in `CheckedPair.lean` consumes quoted *certificates*
+rather than execute the entire adaptive rank synthesis. Its input contains:
 
 1. Closed cut programs r,s and a finite projection chain.
 2. A finite normalization certificate for the interposed program
    `r (chain (s x))`, in the one-variable context.
 
-Decode and validate the finite certificate indices and syntactic zero tests.
-Compute its normal result, mask the free x and output, and run the checked
-identity comparison. On acceptance, return the finite SKJ code of the
-corresponding masked pair; otherwise return BOT. A final syntax interpreter
-turns the returned code into its denotation.
+`TreeCode`, `TreeDecorationCode`, and `TreeNormalizationCode` decode and
+validate the finite syntax, certificate indices, and syntactic zero tests.
+Every existing certificate has a proved encoding/decoding round trip.
+`TreeCode.checkedTerm` computes the normal result, masks the free x and
+output, and runs identity comparison. On acceptance it returns the finite
+SKJ code of the masked pair; otherwise it returns BOT.
+`A_eq_sSup_checkedTrees` proves that the outputs have supremum exactly A.
+A final syntax interpreter turns the returned code into its denotation.
 
 Soundness follows from `CutNormalization.normalize` and identity comparison.
 Coverage follows because the adaptive construction supplies one accepted
@@ -54,7 +57,8 @@ finite certificate for each term in `A_eq_sSup_adaptivePairs`. Rank metadata
 is needed for that coverage proof, but need not be checked at runtime:
 admission of each actual masked pair is checked directly.
 
-The remaining checker, its compilation, and both soundness and coverage
-proofs must actually be implemented before claiming `ADefinable`. A
-computable host function or the generic quoted-tree enumerator alone does
-not discharge that obligation.
+The remaining obligation is a concrete `TreeExpr` program realizing
+`TreeCode.checkedTree` on every finite tree, with finite execution proofs.
+The host checker's soundness and coverage are proved; arbitrary Lean
+functions are not assumed to have SKJ realizers. Constructing and verifying
+that concrete program is required before claiming `ADefinable`.
