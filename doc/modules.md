@@ -4,6 +4,13 @@ This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
 
+- [`Hstar/RigidNormalForms.lean`](../Hstar/RigidNormalForms.lean) and
+  [`Hstar/WideMasks.lean`](../Hstar/WideMasks.lean): structural normal
+  substitution for fixed free heads and ignored binders; a variable-width
+  one-layer mask gives a finite normal composite for every finite normal
+  pair once the section's root binders fit the width. A total Boolean
+  admissibility test is proved correct for this fragment. Higher depth and
+  A density are open.
 - [`Hstar/ProjectionNormalForms.lean`](../Hstar/ProjectionNormalForms.lean)
   and [`Hstar/MaskedNormalForms.lean`](../Hstar/MaskedNormalForms.lean):
   terminating finite normalizers for projection action, projected neutral

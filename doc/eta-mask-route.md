@@ -90,3 +90,53 @@ Two obligations would still need actual proofs:
 A weaker route could use finite admissibility derivations directly,
 including sound fixed-point induction, instead of requiring normalization.
 That also needs a checked certificate language and a density proof.
+
+## A proved composition case
+
+`WideMasks.lean` proves the first nontrivial layer with a variable-width
+base. Write
+
+```text
+m_N f x₁ … x_N = f BOT … BOT,
+p_N = m_N → m_N.
+```
+
+For any two closed finite normal trees r and s, if N + 1 is at least
+`s.rootBinders`, `oneLayerCompositeNormal N r s` computes a finite normal
+form of `(p_N r) ∘ (p_N s)`. `rootBinders` counts the maximum prefix of
+binders before a head, allowing joins in that prefix; it does not inspect
+arguments of the head. No source admissibility assumption is needed for
+normalization.
+
+The proof in `RigidNormalForms.lean` handles finite trees whose root has a
+fixed free head, possibly beneath ignored binders and joins. Normal
+substitution of such values is structural in the source. Applying the
+section to a masked free variable and enough BOTs produces such a value.
+Its N-argument constant wrapper remains rigid, so substitution into the
+retraction terminates too. The last output mask is handled by the checked
+projection normalizer.
+
+`oneLayerAdmissible` is a total Boolean test on the resulting syntax.
+`oneLayerAdmissible_iff` proves its exact agreement with admissibility of
+the masked pair, and `oneLayerAdmissible_of_admissible` proves acceptance
+for every admissible source. Each p_N has mask rank one. This family has
+not been proved dense in A, and this single layer cannot replace the
+arbitrary-depth observation theorem.
+
+The next attempted statement permits a base width depending on both
+source trees and the required depth: at each prescribed arrow depth,
+does some width give a finite normal form of the masked composite?
+The root-binder bound above is not already an induction proof. A bounded
+counterexample at depth two is
+
+```text
+δ z = z z,
+r q = q (K δ),
+s x y = y BOT δ δ.
+```
+
+The source composite is BOT. With width one, depth one normalizes to BOT,
+whereas depth two reduces to masks applied to the δ δ loop. Depth three
+again normalizes in the experiment. These calculations show why a
+higher-depth bound must inspect the retraction's argument subtrees too;
+the nonnormalization assertion has not been formalized in Lean.

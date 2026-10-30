@@ -180,7 +180,11 @@ observation-retention theorem.
 
 The next test is whether finite normal source components admit finite
 symbolic normalization, or finite admissibility certificates, at arbitrarily
-large mask depths. This is unproved. A positive result would still require
+large mask depths. `WideMasks.lean` proves one arrow layer with a wider
+argument-erasing base: a bound on the section's root binders gives an
+explicit finite normal composite and a total, correct Boolean
+admissibility test. Higher depth remains unproved; the bound must also
+account for argument subtrees of the retraction. A positive result would still require
 a verified finite SKJ interpreter and enumeration for those certificates;
 `pairClosure` alone does not provide it. See [the exact route and scope](eta-mask-route.md).
 
