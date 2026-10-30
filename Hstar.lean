@@ -64,3 +64,7 @@ public import Hstar.PairReconstruction
 public import Hstar.ConjugationCompleteness
 public import Hstar.ArityAdjoints
 public import Hstar.BohmStrictness
+public import Hstar.NonlinearReconstruction
+public import Hstar.PermutationReconstruction
+public import Hstar.StructuralReconstruction
+public import Hstar.FirstOrderReconstruction

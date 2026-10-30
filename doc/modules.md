@@ -14,6 +14,14 @@ The library entry point `Hstar.lean` imports every proof module.
   `K ⊣ push` and a counterexample to discarding lifted-witness constraints.
 - [`Hstar/BohmStrictness.lean`](../Hstar/BohmStrictness.lean): exact head
   classification of strict finite normal trees and its admissibility consequence.
+- [`Hstar/NonlinearReconstruction.lean`](../Hstar/NonlinearReconstruction.lean):
+  the self-application/constant-section stress family and an explicit generated
+  witness for a nonlinear source observation.
+- [`Hstar/PermutationReconstruction.lean`](../Hstar/PermutationReconstruction.lean),
+  [`Hstar/StructuralReconstruction.lean`](../Hstar/StructuralReconstruction.lean),
+  and [`Hstar/FirstOrderReconstruction.lean`](../Hstar/FirstOrderReconstruction.lean):
+  complete coverage of head maps passing variables, BOT, and TOP, with
+  arbitrary duplication and permutation and no unused binders.
 
 - [`Hstar/Syntax.lean`](../Hstar/Syntax.lean): finite closed SKJ terms, with identity
   and binary join expressed using the generators.

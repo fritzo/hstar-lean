@@ -23,6 +23,7 @@ is **SKJ-definable**: one finite closed term realizes this supremum.
 | SEMI | Finite closure with fixed points exactly BOT, I, TOP: [`Semi.lean`](Hstar/Semi.lean), [proof](doc/semi-separation.md) |
 | Candidate for A | Finite generated-pair aggregate is below A: [`ObservationCompletion.lean`](Hstar/ObservationCompletion.lean) |
 | A completeness | Reduced to admissible finite normal pairs: [`PairApproximation.lean`](Hstar/PairApproximation.lean); join and nonlinear reconstruction remain open |
+| Reconstruction cases | All conjugation callbacks and first-order head maps using every binder: [`ConjugationCompleteness.lean`](Hstar/ConjugationCompleteness.lean), [`FirstOrderReconstruction.lean`](Hstar/FirstOrderReconstruction.lean) |
 
 The supremum is specified in a complete observation order by
 `Completion.A`; `Completion.ADefinable` asks for a finite SKJ representative.

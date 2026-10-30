@@ -77,6 +77,11 @@ on both components, including duplicated and interleaved uses.
 - For finite normal retractions, `BohmStrictness.lean` decides the necessary
   head condition exactly: every surviving head is the first input. This
   holds branchwise through joins and binders, without inspecting arguments.
+- The first-order single-head case is covered when all arguments are
+  variables, BOT, or TOP and every binder is used. Variables can be
+  duplicated and permuted arbitrarily. `FirstOrderReconstruction.lean`
+  compiles the argument map to a generated adjunction, so every admissible
+  partner is covered as a whole Church pair.
 - Evaluation at I has greatest section
   `T x f = x ⊔ SEMI f x`, now unconditionally proved. The pair `(E_I,T)` is
   exact and dominates every admissible pair with that retraction.
@@ -103,7 +108,9 @@ The detailed examples and equations are in [pair decomposition](pair-decompositi
    and its adjunction are now checked. Seek a generated construction or operational
    separation, rather than equating invariant compatibility with coverage.
 2. State observation reconstruction precisely and attempt the evaluation
-   case and then a linear head case. Use the failed induction case to
+   case and extend the checked first-order head case. Unused binders expose
+   the `(K,push)` case; closed functional arguments expose evaluation at I.
+   Arguments depending on the first input require a nonlinear case. Use the failed induction case to
    identify needed simultaneous demands. Reuse finite replay/readback and
    SEMI's shared-assignment technique where applicable.
 3. Address joins and nonlinear heads. New sound moves must resolve a
@@ -154,6 +161,20 @@ admissible conjugation sends E below E, whereas unrestricted SEMI sends E
 to I. A reconstruction proof must retain the required shape of its lifted
 witness. Simply using an unrestricted conjugation witness is insufficient.
 Coverage of `(K,push)` by the old aggregate remains open; no seed is added.
+
+The permutation and variable-duplication compilers are checked in
+`PermutationReconstruction.lean` and `StructuralReconstruction.lean`.
+Constants are inserted using the arity seeds. The first-order result is
+unconditional and uses the original generator family. It excludes unused
+binders, joins between head branches, and functional or input-dependent
+arguments, rather than assuming those cases solved.
+
+`NonlinearReconstruction.lean` checks the stress pair `(δ,K δ)`, where
+`δ x = x x` and `δ δ = BOT`, and an explicit generated witness for a callback
+using both components. More generally, `(δ,K P)` is admissible exactly when
+`P P = BOT`; no decision procedure for that condition is assumed. The
+matched-conjugation theorem already covers that family's observations in
+the stated callback class, but not arbitrary uses of its two components.
 
 ## Verification and deferred work
 
