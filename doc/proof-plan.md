@@ -85,7 +85,8 @@ on both components, including duplicated and interleaved uses.
 - Generated components preserve binary joins. The continuation section C
   does not, so `(E_I,C)` is not literally generated. This does not refute
   supremum coverage. The larger T preserves joins, according to the new
-  review; checking and exploiting this is the immediate local test.
+  review, now checked in `PairReconstruction.lean` together with its full
+  adjunction. Coverage by the old aggregate remains the immediate test.
 - Shared-section continuation closure and saturation cover tuple arities,
   discard, nesting, and old generated queries. Their coverage is a fragment,
   not a reconstruction theorem. Quoted certificates support sound shared
@@ -95,8 +96,8 @@ The detailed examples and equations are in [pair decomposition](pair-decompositi
 
 ## Active research sequence
 
-1. Check join preservation of T and attempt coverage of `(E_I,T)` by the
-   old aggregate. Seek an actual generated construction or operational
+1. Attempt coverage of `(E_I,T)` by the old aggregate. Join preservation
+   and its adjunction are now checked. Seek a generated construction or operational
    separation, rather than equating invariant compatibility with coverage.
 2. State observation reconstruction precisely and attempt the evaluation
    case and then a linear head case. Use the failed induction case to
@@ -115,6 +116,20 @@ failed case, update the active argument and commit. Reassess after roughly
 one commit's worth of work without a new mathematical constraint. Do not
 interpret bounded search failure as a theorem. Continue until A is proved
 or refuted, with periodic checkpoints for review.
+
+`PairReconstruction.lean` now states `PairProbeReconstruction` and proves
+its equivalence to the old candidate's exact completeness obligation.
+A head probe needs one generated pair retaining both components together.
+Arbitrary contexts may duplicate the aggregate and use different witnesses
+for different copies, so a single-pair context statement would be stronger
+than the required head-probe statement.
+
+Coverage itself is proved closed under pre, post, and composition. These
+are semantic coverage results, not just the corresponding literal generation
+rules. Consequently, coverage of `(E_I,T)` would cover every admissible
+evaluation-at-s pair when s is a generated adjoint section. This includes
+an entire linear-head class while leaving the base evaluation case explicit.
+No new generator has been added.
 
 ## Verification and deferred work
 

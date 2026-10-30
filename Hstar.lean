@@ -60,3 +60,4 @@ public import Hstar.EtaScope
 public import Hstar.EtaDecoration
 public import Hstar.EtaExtraction
 public import Hstar.Semi
+public import Hstar.PairReconstruction
