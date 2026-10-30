@@ -1,5 +1,9 @@
 module
 
+public import Hstar.QuotedPairDescriptor
+public import Hstar.QuotedProgramEvaluation
+public import Hstar.QuotedProjectionEvaluation
+public import Hstar.ScopedExpr
 public import Hstar.OptimizedAbstraction
 
 public import Hstar.Syntax

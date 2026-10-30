@@ -422,3 +422,12 @@ The library entry point `Hstar.lean` imports every proof module.
 - `OptimizedAbstraction`: elimination of unused bound variables and K/B/C/S
   bracket abstraction, with correctness in every combinatory algebra. The
   finite tree-program compiler uses this implementation.
+
+- `ScopedExpr`: finite scoped lambda and Scott case-analysis builders for the
+  existing SKJ expressions, using compact verified abstraction.
+- `QuotedProjectionEvaluation` and `QuotedProgramEvaluation`: direct finite
+  interpreters for projection and de Bruijn/kappa quotations, with correctness
+  under arbitrary represented environments.
+- `QuotedPairDescriptor`: interpretation of compact masked pair descriptors,
+  exact agreement with the host checker, and final A witness assembly from
+  an actual realization of the remaining checked-descriptor algorithm.

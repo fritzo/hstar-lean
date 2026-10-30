@@ -15,8 +15,10 @@ is **SKJ-definable**: one finite closed term realizes this supremum.
 **A remains open. DIV and SEMI are proved independently.** A is now proved
 equal to the supremum of a family of finite SKJ pairs selected by a total
 Boolean test. The host certificate checker is proved sound and covering;
-the remaining step is its verified finite SKJ implementation. Generic
-quoted enumeration and SKJ interpretation are proved. See the
+the remaining step is its verified finite SKJ implementation. Syntax and
+normalization-certificate validation now have exact compiled realizers.
+Direct Scott-quoted de Bruijn/kappa interpretation and enumeration are proved;
+normal-output computation and the final admission test remain. See the
 [adaptive-mask proof](doc/adaptive-masks.md) and
 [checker implementation](doc/quoted-enumerator.md).
 The separate callback-candidate completeness premise remains open.

@@ -10,9 +10,12 @@ density (`A_eq_sSup_adaptivePairs`). A total host certificate checker now
 has proved soundness and coverage (`A_eq_sSup_checkedTrees`). The generic
 quoted-tree enumerator, finite SKJ syntax interpreter, and compiler for
 recursive tree programs are checked. **The remaining active obligation is
-one concrete tree program realizing `TreeCode.checkedTree`.** Projection
-and scoped program parsers are implemented and verified; certificate
-validation and the remaining computation stages are still to be compiled.
+one concrete tree program realizing `TreeCode.checkedDescriptor`.** All
+syntax, decoration, and normalization-certificate validators are now verified.
+A direct Scott-quoted de Bruijn/kappa interpreter realizes returned compact
+pair descriptors, and `ADefinable_of_checkedDescriptor_program` closes the
+enumeration argument from that one implementation obligation. Normal-output
+computation and identity comparison are still to be compiled.
 See [the implementation interface](quoted-enumerator.md).
 
 ## Objective and conventions

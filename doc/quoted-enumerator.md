@@ -18,8 +18,8 @@ Completion.embed_quotedTrees_callback
 The proof computes finite fixed-point stages as finite lists. A callback
 receives one complete quote. Joins are outside the quotes, retaining the
 identity of all fields of a candidate even when the callback duplicates it.
-This supplies the enumeration layer; the family-specific checker remains
-unimplemented.
+This supplies the enumeration layer; the family-specific admission
+implementation remains incomplete.
 
 ## Checker and compiler interface
 
@@ -49,7 +49,8 @@ Every existing certificate has a proved encoding/decoding round trip.
 output, and runs identity comparison. On acceptance it returns the finite
 SKJ code of the masked pair; otherwise it returns BOT.
 `A_eq_sSup_checkedTrees` proves that the outputs have supremum exactly A.
-A final syntax interpreter turns the returned code into its denotation.
+`QuotedTermEvaluation` can interpret the returned syntax tree. The current
+implementation target instead returns a compact descriptor, as described below.
 
 Soundness follows from `CutNormalization.normalize` and identity comparison.
 Coverage follows because the adaptive construction supplies one accepted
@@ -58,7 +59,7 @@ is needed for that coverage proof, but need not be checked at runtime:
 admission of each actual masked pair is checked directly.
 
 The remaining obligation is a concrete `TreeExpr` program realizing
-`TreeCode.checkedTree` on every finite tree, with finite execution proofs.
+`TreeCode.checkedDescriptor` on every finite tree, with finite execution proofs.
 The host checker's soundness and coverage are proved; arbitrary Lean
 functions are not assumed to have SKJ realizers. Constructing and verifying
 that concrete program is required before claiming `ADefinable`.
@@ -90,8 +91,7 @@ mutual certificate-list mode exactly, for every finite proof input and valid
 source/argument indices. A strong induction on certificate size allows the
 indexed source to grow under substitution. This includes rejection of invalid
 projection chains, decorations, zero tests, and length or prefix metadata.
-Normalization, identity comparison, and output syntax generation still need
-verified realizers
+Normalization and identity comparison still need verified realizers
 before the complete checker can be compiled.
 
 The tree-program compiler now uses verified free-variable-aware K/B/C/S
@@ -100,3 +100,24 @@ in every combinatory algebra; no observational or extensional hypothesis is
 required. As a simple size check, abstracting ten unused binders over one
 constant takes 21 open-expression nodes rather than 59,049 with plain S/K
 abstraction. This avoids the observed expansion in larger interpreter clauses.
+
+## Direct interpretation and final assembly
+
+`QuotedProjectionEvaluation` and `QuotedProgramEvaluation` supply finite SKJ
+interpreters for the quoted projection and de Bruijn/kappa syntax. Lambda
+extends a semantic environment indexed by Scott numerals; kappa retains it.
+Correctness holds for all scoped programs under every represented environment.
+No bracket abstraction executes on the quoted program.
+
+`QuotedPairDescriptor` interprets a descriptor containing r,s and their mask,
+with leaf denoting BOT. `TreeCode.checkedDescriptor` returns this compact
+triple exactly when the existing host checker accepts. The proved
+`quotedPairDescriptor_checked` identifies its interpretation with
+`TreeCode.checkedTerm`, so its outputs still have supremum exactly A.
+
+`ADefinable_of_checkedDescriptor_program` proves the final assembly theorem:
+an actual `TreeFunction TreeCode.checkedDescriptor` produces a finite A
+witness by composing its program with the descriptor interpreter and applying
+the quoted-tree enumerator. This is an open implementation obligation, not an
+assumption of host-function computability. Runtime output generation now only
+requires assembling three already checked syntax fields.
