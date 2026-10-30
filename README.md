@@ -12,7 +12,12 @@ A = ⨆ { ⟨r,s⟩ | r ∘ s ⊑ I },       ⟨r,s⟩ = λf. f r s
 ```
 
 is **SKJ-definable**: one finite closed term realizes this supremum.
-**A remains open. DIV and SEMI are proved independently.**
+**A remains open. DIV and SEMI are proved independently.** The direct route
+needs general callback witness extraction (`ResidualRetractionStep`). The
+eta-mask route needs finite normalization certificates at arbitrarily high
+mask rank, followed by a verified enumerator. An
+[adaptive rank induction](doc/adaptive-masks.md) is the current attempt at
+the normalization gap.
 
 | Result | Status and entry point |
 | --- | --- |

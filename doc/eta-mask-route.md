@@ -229,3 +229,10 @@ which may diverge. In particular, raising mask rank can replace a BOT
 cut by a larger value; that is not justified by this preservation theorem.
 The arbitrary-depth composition theorem and effective SKJ enumeration
 therefore remain open.
+
+The next alternative to the fixed-width statement is the
+[adaptive rank induction](adaptive-masks.md). It chooses different finite
+projections for successive source subtrees and composes them, keeping one
+shared replacement throughout. The proposed rank/subtree measure and the
+missing computational-certificate invariant are stated there, together with
+a bounded executable prototype. This is not yet a proved density theorem.

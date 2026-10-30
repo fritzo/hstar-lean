@@ -197,6 +197,15 @@ Arbitrary depth remains unproved. A positive result would still require
 a verified finite SKJ interpreter and enumeration for those certificates;
 `pairClosure` alone does not provide it. See [the exact route and scope](eta-mask-route.md).
 
+An [adaptive-mask paper argument](adaptive-masks.md) proposes rank induction
+instead of a single width bound. At a fixed rank it normalizes source
+subtrees successively, refining one shared head by composing projections;
+head applications call the lower-rank construction. Its critical missing
+step is retaining computational certificates through refinement and through
+plugging previously normalized subterms. The existing semantic eta-cut
+output is not a substitute for that stronger invariant. The cut-program
+drafts remain outside the proof build until this is settled.
+
 Further generators should be driven by a failed reconstruction case.
 Undecidability of individual admissibility does not refute A: one
 observation can permit lowering unneeded behavior to BOT. A disproof must
