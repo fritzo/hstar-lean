@@ -24,6 +24,7 @@ is **SKJ-definable**: one finite closed term realizes this supremum.
 | Candidates for A | Original and extended finite aggregates are below A: [`ObservationCompletion.lean`](Hstar/ObservationCompletion.lean), [`ExtendedPairs.lean`](Hstar/ExtendedPairs.lean) |
 | A completeness | Reduced to admissible finite normal pairs: [`PairApproximation.lean`](Hstar/PairApproximation.lean); join and nonlinear reconstruction remain open |
 | Reconstruction cases | All conjugation callbacks, first-order head maps, and stated evaluation classes: [`ConjugationCompleteness.lean`](Hstar/ConjugationCompleteness.lean), [`ExtendedFirstOrder.lean`](Hstar/ExtendedFirstOrder.lean) |
+| Joint reconstruction | I joined with any finite coordinate map, including duplication and omission: [`CoordinateJoins.lean`](Hstar/CoordinateJoins.lean) |
 
 The supremum is specified in a complete observation order by
 `Completion.A`; `Completion.ADefinable` asks for a finite SKJ representative.
@@ -78,10 +79,12 @@ The current missing theorem is
 
 The extension covers all first-order single-head retractions whose
 arguments are bound variables, BOT, or TOP, including unused binders.
-Joins between branches, further closed functional arguments, and nonlinear
-uses of the distinguished input remain open. The next attempted case
-extends the proved shared-section join case `I ⊔ C` to finite argument
-permutations at arbitrary arity; see [`ExchangeJoin.lean`](Hstar/ExchangeJoin.lean).
+It also covers `I ⊔ rσ` for every finite coordinate map σ, including
+duplication and omission, using one shared generated witness. General
+joins, further closed functional arguments, and nonlinear uses of the
+distinguished input remain open. The next focus is nonlinear reconstruction;
+see [the coordinate theorem](Hstar/CoordinateJoins.lean) and
+[the self-application stress family](Hstar/NonlinearReconstruction.lean).
 
 The [proof plan](doc/proof-plan.md) records the active argument and reassessment
 criteria. The [review checkpoint](doc/review-checkpoint.md) explains the SEMI

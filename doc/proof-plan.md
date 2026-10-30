@@ -107,6 +107,12 @@ may duplicate the aggregate and use different witnesses for different copies.
   pair whose retraction is `I ⊔ C` (`ExchangeJoin.lean`). Its section lies
   below `λf x y. f BOT BOT`, and one generated adjunction covers the two
   branches jointly. No distributivity of Church pairing is used.
+- **Arbitrary coordinate joins with I:** for every finite map σ from n
+  coordinates to n coordinates, the extension covers every admissible
+  `(I ⊔ rσ,s)` (`CoordinateJoins.lean`). The map may duplicate or omit
+  coordinates. The section is bounded by the BOT mask retaining exactly
+  the fixed coordinates of σ, paired with its generated TOP mask. This
+  generalizes the exchange join proof without assuming injectivity.
 - **Nonlinear stress:** `(δ,K P)` is admissible exactly when `P P = BOT`.
   The checked finite normal example `(δ,K δ)` has an explicit old generated
   witness for a callback using both components (`NonlinearReconstruction.lean`).
@@ -129,14 +135,16 @@ matching variables remain and different variables force BOT.
 `BohmEta.lean` normalizes application to variables and supplies finite eta
 expansion. The finite-tree bound passes to all behaviors by Böhm density.
 
-Arbitrary-arity eta expansion and its comparison rule are now checked in
-`BohmNaryEta.lean`. `ArgumentMasks.lean` constructs literal extended
-adjunctions that replace omitted coordinates with TOP in the retraction
-and BOT in the section. These provide the proposed common bound for
-joined argument maps. The remaining step is to derive that bound from
-both successful comparisons, allowing a variable renaming to identify
-coordinates. Reassess after this arbitrary-arity case before attempting
-more general joined head maps.
+The arbitrary-arity coordinate case is now complete. `BohmNaryEta.lean`
+opens all binders; `BohmRenamedSpineMeet.lean` merges the two successful
+comparisons even when the renaming identifies coordinates. Projection
+factorization supplies BOT for a mismatching child. `ArgumentMasks.lean`
+supplies the resulting literal extended adjunction.
+
+This settles joins with I for variable-only maps of equal input/output
+arity, not arbitrary joins of first-order maps. The next focus is the
+remaining nonlinear reconstruction obligation, rather than adding more
+structural generators without a failed case.
 
 For higher-order and nonlinear cases, use the failed reconstruction case
 to drive any new move. The computability stress family remains relevant:

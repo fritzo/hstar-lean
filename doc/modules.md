@@ -7,6 +7,11 @@ The library entry point `Hstar.lean` imports every proof module.
 - [`Hstar/EtaProjections.lean`](../Hstar/EtaProjections.lean): finite projection
   factorization, idempotence of all definable maps below I, and composition
   as their greatest common lower bound.
+- [`Hstar/CoordinateJoins.lean`](../Hstar/CoordinateJoins.lean) and
+  [`Hstar/BohmRenamedSpineMeet.lean`](../Hstar/BohmRenamedSpineMeet.lean): joint
+  reconstruction of I and an arbitrary finite coordinate map, including
+  duplicated and unused coordinates. Only fixed coordinates survive in a
+  shared section; a generated TOP/BOT mask covers the whole pair.
 - [`Hstar/BohmEta.lean`](../Hstar/BohmEta.lean) and
   [`Hstar/BohmSpineMeet.lean`](../Hstar/BohmSpineMeet.lean): variable application,
   eta expansion, and shared-environment merging of head-spine comparisons.
