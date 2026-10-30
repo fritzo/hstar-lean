@@ -1,6 +1,6 @@
 module
 
-public import Hstar.CutDecoration
+public import Hstar.MaskChain
 public import Hstar.EtaCutNormal
 public import Hstar.IgnoredMasks
 
@@ -40,9 +40,9 @@ inductive CutNormalization : {n : Nat} → CutProgram n → List (CutProgram n) 
       CutNormalization f args → CutNormalization g args → CutNormalization (.join f g) args
   | project {n : Nat} {t u : CutProgram n} {args rest : List (CutProgram n)} :
       CutNormalization t args → CutDecoration t u → CutDecorations args rest → CutNormalization u rest
-  | arrowApply {n : Nat} (a b : EtaProjection) {f x : CutProgram n} {args : List (CutProgram n)} :
-      CutNormalization (.cut b (.app f (.cut a x))) args →
-        CutNormalization (.cut (.arrow a b) f) (x :: args)
+  | arrowApply {n : Nat} (a : List EtaProjection) (b : EtaProjection) {f x : CutProgram n} {args : List (CutProgram n)} :
+      CutNormalization (.cut b (.app f (CutProgram.chain a x))) args →
+        CutNormalization (.cut (.arrow (MaskChain.projection a) b) f) (x :: args)
   | ignorePartial {n : Nat} (zs : List (CutProgram n))
       (hz : ∀ z ∈ zs, z.isZero = true) {f : CutProgram n} {args : List (CutProgram n)} :
       CutNormalization (f.apps zs) [] → args.length ≤ zs.length →
@@ -179,12 +179,12 @@ def CutNormalization.decorate {n : Nat} {t : CutProgram n} {args : List (CutProg
       cases ds with
       | @cons _ newArgument _ newArguments dx dr =>
         exact (NormalValue.projectedApplication p
-          (fun env => (CutProgram.cut (.arrow a b) newFunction).denote env)
+          (fun env => (CutProgram.cut (.arrow (MaskChain.projection a) b) newFunction).denote env)
           (fun env => newArgument.denote env)
           (fun env => newArguments.map (CutProgram.denote env))
           (fun c e => (CutNormalization.decorate hc _ _
-            (.mask e (.cut b (.app df (.cut a (.mask c dx))))) dr).cast (fun env => by
-              simp only [CutProgram.denote_cut, CutProgram.denote_app]
+            (.mask e (.cut b (.app df (CutDecoration.chain a (.mask c dx))))) dr).cast (fun env => by
+              simp only [CutProgram.denote_cut, CutProgram.denote_app, CutProgram.denote_chain]
               rw [EtaProjection.denote, Observation.Behavior.projectionArrow_apply]))).cast
                 (fun env => by rw [hp]; rfl)
   | .ignorePartial zs hz hc hargs => fun u rest d ds => by

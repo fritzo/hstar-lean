@@ -168,43 +168,30 @@ joined section. `ADefinable_of_retraction_step` remains conditional.
 and passes the old lower/K seed. A general extraction must allow those
 other witness shapes through binders.
 
-**Hereditary eta masks and effective certificates.** `MaskObservation.lean`
-proves that three mask layers per source head step retain any finite
-success, including masked arguments and duplication. `MaskDensity.lean`
-therefore retains every whole-pair context at all sufficiently large depths,
-preserves admissibility, and proves that A is unchanged by imposing any
-minimum mask depth. `ProjectionNormalForms.lean` now gives a terminating
-procedure for masking finite normal trees, and `MaskedNormalForms.lean`
-provides explicit finite normal forms for both fields with the same
-observation-retention theorem. The bound is now uniform over every mask
-of sufficient rank: `wideMask_pair_context` allows the base width to be
-chosen afterward, independently from the retained observation depth.
+**Adaptive masks and effective certificates.** This route has closed its
+normalization/density gap. `AdaptiveMasks.lean::adaptiveMaskSolvers` is a
+total construction at every rank: head applications call the previous rank,
+and shared substitution follows smaller computation certificates.
+`CutNormalization` retains target certificates through repeated refinement;
+fresh neutral application supplies the rank step. No generated-tree size
+bound or semantic choice of a normal representative is used.
 
-The next test is whether finite normal source components admit finite
-symbolic normalization, or finite admissibility certificates, at arbitrarily
-large mask depths. `WideMasks.lean` proves one arrow layer with a wider
-argument-erasing base: a bound on the section's root binders gives an
-explicit finite normal composite and a total, correct Boolean
-admissibility test. `SecondLayerMasks.lean` proves the next layer with a
-width exceeding the retraction's finite source-tree weight. Its recursion
-retains the shared argument through a finite BOT probe; it also gives an
-exact Boolean test. `NormalComputation.etaCut` now transports any completed
-source normalization through arbitrary finite projection decorations,
-including shared beta arguments. It computes a normal representative with
-uniform semantic equality. This does not normalize an initially diverging
-composite, and raising rank can enlarge previously erased arguments.
-Arbitrary depth remains unproved. A positive result would still require
-a verified finite SKJ interpreter and enumeration for those certificates;
-`pairClosure` alone does not provide it. See [the exact route and scope](eta-mask-route.md).
+`AdaptivePairNormal.lean` computes a finite mask of rank d+1 and a normal
+form for the whole composite of any finite normal r,s, without source
+admissibility. `adaptivePairAdmissible_iff` gives its exact total Boolean
+admission test. `AdaptiveDensity.lean::A_eq_sSup_adaptivePairs` proves that
+A is the supremum of the corresponding finite SKJ terms accepted by this
+test. Its indexing family contains no semantic admissibility predicate.
+See [the induction](adaptive-masks.md) and [route summary](eta-mask-route.md).
 
-An [adaptive-mask paper argument](adaptive-masks.md) proposes rank induction
-instead of a single width bound. At a fixed rank it normalizes source
-subtrees successively, refining one shared head by composing projections;
-head applications call the lower-rank construction. `CutNormalization` now retains finite target certificates through repeated
-refinement, with a checked interpreter producing normal syntax. The
-arbitrary-rank induction and the needed certificate operations, including
-fresh neutral application, remain to be proved. The earlier semantic
-eta-cut output alone did not supply this stronger invariant.
+The next necessary theorem is that **one finite SKJ term enumerates this
+Boolean-accepted family**. Quote the finite source syntax, implement the
+mask/certificate computation and admission test, and prove its enumeration
+supremum equals the checked family. `pairClosure` only implements finite
+seed closures and cannot supply the new enumeration without this work.
+The prior warning against building an interpreter before density is now
+satisfied. The original fixed-width arbitrary-depth conjecture remains
+open and is no longer on this route's critical path.
 
 Further generators should be driven by a failed reconstruction case.
 Undecidability of individual admissibility does not refute A: one
@@ -234,6 +221,5 @@ Run the full build and independent kernel checks for proof changes, and
 inspect exported theorem axioms. No placeholder or added calculus axiom
 counts as a solution. The [module guide](modules.md) indexes proof files.
 Application on arbitrary completed elements, the Scott/D∞ comparison,
-and seed minimization remain deferred. A quoted-enumeration interpreter is
-needed only if the effective-certificate route passes its normalization or
-density test; do not build it ahead of that result.
+and seed minimization remain deferred. The adaptive route has now passed its normalization and density test;
+its quoted-enumeration interpreter is the remaining implementation target.

@@ -4,13 +4,31 @@ This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
 
+- [`Hstar/AdaptiveSubstitution.lean`](../Hstar/AdaptiveSubstitution.lean),
+  [`Hstar/AdaptiveMasks.lean`](../Hstar/AdaptiveMasks.lean), and
+  [`Hstar/CutNormalTrees.lean`](../Hstar/CutNormalTrees.lean): total arbitrary-rank
+  head and shared-substitution solvers over finite certificates, instantiated
+  on every finite normal Böhm tree.
+- [`Hstar/AdaptivePairNormal.lean`](../Hstar/AdaptivePairNormal.lean) and
+  [`Hstar/AdaptiveDensity.lean`](../Hstar/AdaptiveDensity.lean): computed normal
+  composites and exact Boolean admission tests at every adaptive rank; A is
+  exactly the supremum of the accepted finite SKJ family. One finite SKJ
+  enumerator implementing that family is still required.
+
+- [`Hstar/MaskChain.lean`](../Hstar/MaskChain.lean),
+  [`Hstar/CutSubstitutionLaws.lean`](../Hstar/CutSubstitutionLaws.lean),
+  [`Hstar/CutNeutralApplication.lean`](../Hstar/CutNeutralApplication.lean), and
+  [`Hstar/AdaptiveHead.lean`](../Hstar/AdaptiveHead.lean): shared projection
+  chains retain rank through composition; finite certificates support scope
+  changes, a further neutral argument, and BOT-cut arguments. The adaptive
+  rank-zero head solver is checked for every certified source program.
+
 - [`Hstar/CutProgram.lean`](../Hstar/CutProgram.lean),
   [`Hstar/CutDecoration.lean`](../Hstar/CutDecoration.lean), and
   [`Hstar/CutNormalization.lean`](../Hstar/CutNormalization.lean): finite SKJ
   compilation and a sound certificate calculus closed under repeated
   projection refinements. Its interpreter computes normal syntax; arrow and
-  ignored-prefix rules support the proposed adaptive rank induction. The
-  induction itself remains open.
+  ignored-prefix rules support the checked adaptive rank induction.
 
 - [`Hstar/IgnoredMasks.lean`](../Hstar/IgnoredMasks.lean): a finite projection
   cannot recover ignored inputs. Its residual codomain computes the action

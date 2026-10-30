@@ -12,12 +12,11 @@ A = ⨆ { ⟨r,s⟩ | r ∘ s ⊑ I },       ⟨r,s⟩ = λf. f r s
 ```
 
 is **SKJ-definable**: one finite closed term realizes this supremum.
-**A remains open. DIV and SEMI are proved independently.** The direct route
-needs general callback witness extraction (`ResidualRetractionStep`). The
-eta-mask route needs finite normalization certificates at arbitrarily high
-mask rank, followed by a verified enumerator. An
-[adaptive rank induction](doc/adaptive-masks.md) is the current attempt at
-the normalization gap.
+**A remains open. DIV and SEMI are proved independently.** A is now proved
+equal to the supremum of a family of finite SKJ pairs selected by a total
+Boolean test. The remaining step on this route is a verified finite SKJ
+enumerator for that family; see the [adaptive-mask proof](doc/adaptive-masks.md).
+The separate callback-candidate completeness premise remains open.
 
 | Result | Status and entry point |
 | --- | --- |
@@ -27,7 +26,7 @@ the normalization gap.
 | Finite Böhm approximation | Every successful context has a finite normal approximant retaining it: [`BohmCover.lean`](Hstar/BohmCover.lean) |
 | SEMI | Finite closure with fixed points exactly BOT, I, TOP: [`Semi.lean`](Hstar/Semi.lean), [proof](doc/semi-separation.md) |
 | Candidates for A | Original and extended finite aggregates are below A: [`ObservationCompletion.lean`](Hstar/ObservationCompletion.lean), [`ExtendedPairs.lean`](Hstar/ExtendedPairs.lean) |
-| A completeness | Reduced to admissible finite normal pairs: [`PairApproximation.lean`](Hstar/PairApproximation.lean); join and nonlinear reconstruction remain open |
+| Effective density for A | Exact supremum of Boolean-certified finite SKJ pairs: [`AdaptiveDensity.lean`](Hstar/AdaptiveDensity.lean); finite enumerator remains open |
 | Reconstruction cases | All conjugation callbacks, first-order head maps, and stated evaluation classes: [`ConjugationCompleteness.lean`](Hstar/ConjugationCompleteness.lean), [`ExtendedFirstOrder.lean`](Hstar/ExtendedFirstOrder.lean) |
 | Joint reconstruction | I joined with coordinate maps, unequal-arity heads, or any finite nonlinear function iteration: [`CoordinateJoins.lean`](Hstar/CoordinateJoins.lean), [`ArityJoin.lean`](Hstar/ArityJoin.lean), [`IterationJoin.lean`](Hstar/IterationJoin.lean) |
 | Callback reconstruction | Simply typed callbacks, cancellation and joined sections with pending arguments, and section arity clashes across binders: [current argument](doc/callback-reconstruction.md) |
@@ -77,7 +76,7 @@ pair supplied by SEMI. Both candidates are finite SKJ terms and are proved
 below A in the completed observation order. No refutation of the original
 candidate is claimed.
 
-The current missing theorem is
+The missing theorem for this candidate is
 
 ```text
 ∀ r s, r ∘ s ≤ I → ⟨r,s⟩ ≤ extendedPairs.
@@ -93,10 +92,11 @@ shows that post lifting alone cannot handle them. See the
 [callback reconstruction frontier](doc/callback-reconstruction.md) for the
 precise conditional theorem and the limits of the current rules.
 
-A second route uses finite hereditary eta masks. Masking both fields
-preserves admissibility and retains every whole-pair observation at all
-sufficient depths. Turning this density result into an effective enumeration
-remains open; see [the checked result and remaining obligations](doc/eta-mask-route.md).
+The eta-mask route now proves arbitrary-rank adaptive normalization and an
+exact Boolean admission test. `A_eq_sSup_adaptivePairs` identifies A with
+the accepted finite family, without a semantic admissibility oracle. Its
+verified finite SKJ enumerator is the next target; see
+[the checked result and remaining obligation](doc/eta-mask-route.md).
 
 The [proof plan](doc/proof-plan.md) records the active argument and reassessment
 criteria. The [review checkpoint](doc/review-checkpoint.md) explains the SEMI

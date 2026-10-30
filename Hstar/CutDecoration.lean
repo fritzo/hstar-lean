@@ -187,4 +187,17 @@ def CutDecorations.split {n : Nat} (xs ys : List (CutProgram n)) {zs : List (Cut
     let r := CutDecorations.split xs ys ds
     ⟨z :: r.front, r.back, congrArg (List.cons z) r.append_eq, .cons dx r.left, r.right⟩
 
+def CutDecorations.rename {n m : Nat} {xs ys : List (CutProgram n)} (d : CutDecorations xs ys)
+    (ρ : Fin n → Fin m) :
+    CutDecorations (xs.map (CutProgram.rename ρ)) (ys.map (CutProgram.rename ρ)) :=
+  match d with
+  | .nil => .nil
+  | .cons x xs => .cons (x.rename ρ) (xs.rename ρ)
+
+def CutDecorations.append {n : Nat} {xs ys us vs : List (CutProgram n)}
+    (d : CutDecorations xs ys) (e : CutDecorations us vs) : CutDecorations (xs ++ us) (ys ++ vs) :=
+  match d with
+  | .nil => e
+  | .cons x xs => .cons x (xs.append e)
+
 end Hstar

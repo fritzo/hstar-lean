@@ -1,182 +1,154 @@
-# Adaptive masks: a candidate arbitrary-rank induction
+# Adaptive normalizing masks at every finite rank
 
-Status at `06334f8`: this is a paper argument to formalize, **not a proved
-normalization or A-definability theorem**. It responds to the
-[2026-10-30 advice](advice.md#2026-10-30-commit-06334f8). It replaces the
-fixed-width target with a potentially easier sufficient statement. The
-fixed-width depth-three question remains open.
-
-## Target
-
-For a finite normal program t with one distinguished free variable h, a
-finite normal value S, and any requested rank d, find a finite projection p
-of rank d such that
+The arbitrary-rank construction and its density consequence are now
+checked in Lean. `AdaptiveDensity.lean::A_eq_sSup_adaptivePairs` proves
 
 ```text
-t[h := p S]
+A = ⨆ { embed ⟦Term.adaptivePair d r s⟧ |
+          d : Nat, r s : Bohm 0,
+          adaptivePairAdmissible d r s = true }.
 ```
 
-has a finite full normalization certificate. All other variables remain
-neutral. The same p must serve every occurrence of h, including occurrences
-beneath binders and in different join branches. This statement is stronger
-than the interposed-composite case needed for A.
+Every indexed term is finite SKJ. Acceptance is a total Boolean test of an
+explicitly computed normal composite; no semantic admissibility oracle
+occurs in the indexing family. **A definability remains open:** one finite
+SKJ program implementing the accepted enumeration is still required.
 
-Only BOT, I, arrows, and composition are used to construct p. Joins in the
-source remain allowed. Identity has every rank; composition preserves a
-common rank. The construction need not produce a `wideMask d width`.
+The construction answers the normalization/density question by allowing
+adaptive finite projections. It does not prove normalization for every
+fixed-width family `wideMask d width`, or for the original qₙ sequence.
 
-Two mutually arranged assertions are proposed:
+## Certificate language
 
-- `Sub(d)`: the substitution statement above, structurally in t.
-- `Head(d)`: for a finite normal F and a finite list of normal arguments
-  a₁,…,aₖ, find p of rank d such that `(p F) a₁ … aₖ` fully normalizes.
+`CutProgram` retains finite projection nodes and compiles each of them to
+the original SKJ basis. `CutDecoration` inserts projection cuts at selected
+source nodes. It preserves capture-avoiding substitution and composes
+successive refinements.
 
-The order is `Head(0)`, `Sub(0)`, `Head(1)`, `Sub(1)`, … . At a fixed rank,
-`Sub` uses only proper source subtrees and the already available `Head`
-assertion. `Head(d+1)` uses `Sub(d)` and `Head(d)`, on possibly larger
-computed normal trees. Thus the proposed measure is rank first, then the
-source subtree for `Sub`; it never bounds generated syntax by source size.
+`CutNormalization` is finite proof data. Its ordinary rules cover BOT, TOP,
+neutral heads, application, beta reduction, lambda, kappa, and both join
+branches. Three additional rules support the induction:
 
-## The certificate facts required
+- `project` retains a certificate after a finite decoration of its source
+  and pending arguments. It can be used repeatedly.
+- `arrowApply` consumes a projected argument, using a shared finite chain
+  for the domain mask and a finite projection for the codomain.
+- `ignorePartial` and `ignoreFull` use an explicit finite BOT probe after an
+  ignored argument prefix. Probe arguments have a decidable syntactic zero
+  form; their bodies may be arbitrary programs.
 
-The induction needs full computational certificates, with these operations:
+`CutNormalization.decorate` interprets every certificate, including any
+later decorations, into a computed finite normal tree and equality uniform
+over all free-variable assignments. Its recursion follows smaller input
+certificates. It uses no semantic choice to select output syntax.
+`IgnoredMasks.lean` proves that a projection cannot recover an ignored
+argument: after k ignored inputs only its computable residual codomain
+acts on the remaining value.
 
-1. Normalize a normal tree applied to finitely many BOTs or fresh neutral
-   variables. This includes capture-avoiding rigid substitution.
-2. Plug completed normalizations of a function and its arguments into a
-   completed normalization of their application. Finite reductions can be
-   performed in subterms before the final computation. This must preserve
-   an appropriate full certificate, not just semantic equality.
-3. Insert arbitrary finite eta cuts at selected source nodes of a completed
-   computation, returning a new completed certificate. In particular, this
-   must support repeated insertion around the marked copies of `p S`.
+`CutNeutralApplication.lean` constructs a certificate after appending a
+neutral variable. Appending a BOT-cut variable then follows by `project`;
+its denotation is BOT under every environment and remains so after
+substitution. This supplies finite BOT probes without normalizing an
+untyped application by search.
 
-`NormalComputation.etaCut` currently proves a weaker version of item 3: it
-returns a computed finite normal tree with semantic equality, rather than
-a target computation certificate. Consequently the following induction
-cannot yet be instantiated with the existing theorem. Equality with a
-normal denotation alone must not be treated as such a certificate.
+## The well-founded rank induction
 
-The finite `CutProgram`/`CutDecoration` language now has a checked
-certificate calculus in `CutNormalization.lean`. Its `project` constructor
-retains a new certificate after inserting projection cuts, so this operation
-can be repeated. `CutNormalization.decorate` constructs a normal tree under
-arbitrary later decorations of the cut-program syntax. Soundness includes
-arrow application and partial or complete ignored prefixes. All programs
-compile to finite SKJ; primitive projection nodes only retain their syntax.
-
-This supplies repeated certificate refinement in this language. It does
-not yet prove the ordinary plugging operation in item 2, closure under fresh
-neutral application, or the adaptive substitution induction. The next
-implementation attempt generalizes the induction from normal trees to
-certificate data, to avoid replacing a program by its semantic normal
-representative during construction.
-
-## Head induction
-
-For `Head(0)`, let k be the number of arguments, and use
+The checked construction uses two interfaces:
 
 ```text
-mₖ F = λz₁ … zₖ. F BOT … BOT.
+Head(d): Given certificates for F and its argument programs,
+         synthesize p of rank d and a certificate for (p F) args.
+Sub(d):  Given a source certificate and a certified head H,
+         synthesize one rank-d chain for every designated occurrence
+         of H in the source program and its pending arguments.
 ```
 
-All k supplied arguments are discarded. The remaining computation is F
-applied to k BOTs, which normalizes because F is normal. This base does
-not require a width large enough to make the result rigid.
-`IgnoredMasks.lean::EtaProjection.drop_ignore` now proves the local rule
-needed to preserve it through refinement: projection cuts cannot recover
-these ignored arguments, and their residual codomain acts effectively on
-the remaining normal result. This does not yet supply the full certificate
-operations listed above.
+Other source variables remain neutral; several variables may designate the
+same head. Target contexts contain at least one variable, sufficient for
+the final open composite. A finite chain stores nested root cuts and has
+one computed finite projection as its semantic composite. Chains commute
+with renaming, so the same closed mask choice works outside a binder.
 
-For `Head(d+1)` with no arguments, choose I. Otherwise first compute the
-normal form T of `F h`, with h a fresh neutral variable. Use `Sub(d)` on
-T and a₁, obtaining an a of rank d and a normal form U of `F (a a₁)`.
-Use `Head(d)` on U and a₂,…,aₖ, obtaining b of rank d. Then
+The order is
 
 ```text
-p = a → b,
-(p F) a₁ … aₖ = (b (F (a a₁))) a₂ … aₖ
+Head(0), Sub(0), Head(1), Sub(1), … .
 ```
 
-normalizes. Its rank is d+1. Plugging the computations is item 2 above.
+`Head(0)` ignores as many inputs as the pending argument list contains and
+uses the certified finite BOT probe. No rigidity bound on a generated normal
+tree is needed.
 
-## Substitution induction and shared refinement
+To obtain `Head(d+1)`, append a fresh neutral h to F's certificate. Use
+`Sub(d)` to replace h by a masked first argument a a₁. Use `Head(d)` on the
+certified program `F (a a₁)` and the remaining arguments, obtaining b.
+The arrow a → b has rank d+1. Domain refinements remain as a chain in the
+certificate. The function is never replaced by its semantic normal
+representative.
 
-Maintain one current p and full certificates for every source subtree
-already processed. When a recursive call proposes q, refine the shared
-head from `p S` to `q (p S)`. At every previously processed source occurrence
-of h, this inserts a finite eta cut around the old replacement. Item 3
-preserves the previous certificates. All refinements have rank d, so their
-composition has rank d.
+`Sub(d)` recurses on the input certificate, mutually with its list of
+argument certificates. Process siblings and join branches successively.
+If one call refines H to q H, `project` retains every earlier certificate
+by inserting q at all marked copies of H. The same refinement is applied
+to pending arguments. All refinements have rank d, so their composition
+has rank d.
 
-For a neutral head other than h, normalize its arguments successively at
-the current shared head; the rebuilt head is normal. BOT and TOP need no
-refinement. Under a lambda, use the renamed S and the same closed projection
-syntax. Process both join branches successively, refining the first
-branch's certificate when processing the second.
+At a designated neutral head, first process all argument certificates with
+one shared chain. `Head(d)` gives a complete head-application certificate.
+Only then insert its new cut at the marked occurrences inside the argument
+programs. The head occurrence already has that cut. This ordering proves
+the entire application normal; separate normalization of the arguments
+would not suffice.
 
-For an occurrence `h t₁ … tₖ`, first normalize all argument subtrees with
-one shared p. Compute the normal form of `p S`. `Head(d)` now supplies q
-so that `q (p S)` applied to the **currently normalized** arguments
-normalizes. Use item 2 to obtain a certificate with the original argument
-programs in those positions.
+At a fixed rank every recursive call follows a proper source-certificate
+constructor. A head construction may create larger source syntax, but
+calls the previous rank. `AdaptiveMasks.lean::adaptiveMaskSolvers` implements
+this order as a total finite-data construction. The induction does not
+charge generated wrappers against a source-size bound.
 
-Finally insert q around every marked occurrence of `p S` **inside those
-argument programs**. Item 3 preserves this last complete computation.
-The head occurrence already has its q. The resulting program is exactly
+## From substitution to pairs
 
-```text
-(q (p S)) t₁[h := q (p S)] … tₖ[h := q (p S)].
-```
+For finite normal r,s, `CutNormalTrees.lean` supplies explicit source
+certificates. Normalize the state `r h` under the one shared replacement
+`h := p (s x)`, with x a neutral variable. The construction returns a rank-d
+projection p and a certificate for `r (p (s x))`.
 
-This ordering matters: merely proving each argument normal after refinement
-does not prove the head application normal. The entire head computation
-must exist before inserting the cuts in its argument programs. Occurrence
-marks come from substitution of h; no equality test on generated source
-code is needed.
-
-## Consequence if the certificate induction is completed
-
-For closed normal r,s, apply `Sub(d)` to the normal tree of `r h`, with
-`S = s x` normalized at a fresh neutral x. This gives a rank-d projection p
-and a full certificate for `r (p (s x))`. Set P = p → p. Idempotence of p
-then gives
+Set P = p → p. Idempotence of p gives
 
 ```text
 (P r) ((P s) x) = p (r (p (s (p x)))).
 ```
 
-The interposed certificate remains usable after replacing the neutral x
-by the finite eta expansion/cut `p x`; the final p is another finite cut.
-Both components also have computed finite normal forms. If the source
-pair is admissible, so is this masked pair; the already proved ranked-mask
-context theorem retains any required whole-pair observation once d is
-large enough. Identity comparison of the computed normal composite would
-then be an effective admission certificate.
+The interposed normal tree is correct under every environment, so the
+existing finite projection normalizer can mask its free x and its result.
+`AdaptivePairNormal.lean` thus computes the whole composite at rank d+1,
+without an admissibility assumption on the source. Identity comparison of
+that normal tree is the exact Boolean test `adaptivePairAdmissible`.
+An admissible source always passes because both fields were lowered.
 
-This would establish the normalization/density part of the eta-mask route,
-without proving fixed-width normalization. A verified finite SKJ enumerator
-for the sound certificates would still be needed to prove A definable.
+The previously proved ranked-mask context theorem retains every whole-pair
+observation once d is large enough. Combining it with finite normal
+component approximation proves `A_eq_sSup_adaptivePairs`. Shared occurrences,
+duplication, and both fields are retained jointly.
+
+## Remaining implementation obligation
+
+The checked theorem supplies the syntax-valued algorithm, its Boolean
+admission test, and density. It does not by itself compile that algorithm
+or the complete enumeration into one finite SKJ term. A verified quoted
+interpreter/enumerator is now on the critical path. The finite-seed
+`pairClosure` theorem does not automatically provide this implementation.
 
 ## Bounded prototype
 
-`Search/adaptive_masks.py` implements the proposed choices using a small,
-unverified normalizer. It replays the original interposed source after
-choosing the projection and checks the projection's rank. The replacement
-operation accounts for both the distinguished index and capture avoidance
-under binders. The script normalizes both branches before simplifying a
-join, and treats BOT and TOP as normal.
-
-Reproduction:
+`Search/adaptive_masks.py` is an unverified exploratory implementation:
 
 ```sh
 python3 Search/adaptive_masks.py --count 80 --depth 4 --size 14 --open-terms
 ```
 
-This run completed 830 cases with no unknown outcomes: six named stress
-pairs and 80 random normal pairs at ranks 0–4, plus 80 open substitution
-problems at each rank. A larger run reached rank five but hit several
-per-normalization budgets and the overall time limit; those are unknown
-outcomes. Neither experiment proves termination or density. A cycle would
-refute the particular synthesized-mask claim on that input, not A.
+This run completed 830 cases with no unknown outcomes, including earlier
+loop examples, joins, binders, and open substitutions. A larger run reached
+rank five but hit normalization budgets and its time limit; those outcomes
+are unknown. The Lean certificate construction above, rather than these
+experiments, proves the arbitrary-rank result.
