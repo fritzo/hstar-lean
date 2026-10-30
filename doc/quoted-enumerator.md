@@ -165,7 +165,8 @@ retains all operands, with no reconstruction of indexed source programs.
 
 `NormalizationExecutionTreeProgram` defines all 13 certificate clauses and
 four recursive modes. The resolution and projection-traversal modes have
-exact execution proofs assuming execution of the child certificate. The main
-mutual induction for single/list certificates remains to be closed; the
-module does not yet establish a complete normalizer realizer. Identity
-comparison and final checked-descriptor assembly also remain.
+exact execution proofs assuming execution of the child certificate. The mutual induction for single/list certificates is now complete, including
+ignored prefixes and all projected beta/drop/arrow cases. The exported
+`normalizationProgram_executes` computes exactly the host normal tree from
+a checked executable certificate and its source program. Identity comparison
+and final checked-descriptor assembly remain.

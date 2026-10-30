@@ -76,13 +76,14 @@ def CutNormalization.decorate {n : Nat} {t : CutProgram n} {args : List (CutProg
     obtain ⟨_, p, dn, hp⟩ := d.root
     cases dn with
     | top =>
-      cases ht : p.topFlag with
-      | false => exact NormalValue.bot.cast (fun env => by
-          rw [hp, CutProgram.denote_top, EtaProjection.top_value, ht]
-          exact (Observation.Behavior.applyList_bot _).symm)
-      | true => exact NormalValue.top.cast (fun env => by
+      by_cases ht : p.topFlag = true
+      · exact NormalValue.top.cast (fun env => by
           rw [hp, CutProgram.denote_top, EtaProjection.top_value, ht]
           exact (Observation.Behavior.applyList_top _).symm)
+      · have hf : p.topFlag = false := by cases h : p.topFlag <;> simp_all
+        exact NormalValue.bot.cast (fun env => by
+          rw [hp, CutProgram.denote_top, EtaProjection.top_value, hf]
+          exact (Observation.Behavior.applyList_bot _).symm)
   | .var v hs => fun u rest d ds => by
     obtain ⟨_, p, dn, hp⟩ := d.root
     cases dn with

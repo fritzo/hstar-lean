@@ -10,8 +10,8 @@ public import Hstar.NormalizationWork
 
 Four modes normalize a certificate, normalize a list, branch over an outer
 projection, and resume a projected work item. These concrete clauses are
-paired below with execution proofs; until those are complete, this module
-does not establish realizability of the final admission test.
+paired below with exact execution proofs for every typed certificate and
+all of its subsequent projection refinements.
 -/
 
 @[expose] public section
@@ -102,29 +102,30 @@ def normalizeIgnoreFull {n : Nat} (payload p native ds : TreeExpr n) : TreeExpr 
   normalizeCall h (decorateMask residual core)
     (.invoke listDropProgram (.node (.invoke listLengthProgram front) ds))
 
+def normalizationExecutionDispatch : TreeExpr 4 :=
+  let payload := right (left (.var 1))
+  let p := left (.var 0)
+  let native := right (.var 0)
+  let d := left (right (.var 1))
+  let ds := right (right (.var 1))
+  dispatch (left (left (.var 1)))
+    [(TreeCode.nat 0, .literal (TreeCode.bohm (.bot : Bohm 0))),
+     (TreeCode.nat 1, choose (.invoke projectionTopFlagProgram p)
+       (.literal (TreeCode.bohm (.top : Bohm 0))) (.literal (TreeCode.bohm (.bot : Bohm 0)))),
+     (TreeCode.nat 2, normalizeVar payload p ds),
+     (TreeCode.nat 3, normalizeApp payload p native ds),
+     (TreeCode.nat 4, normalizeBinder 3 payload p native),
+     (TreeCode.nat 5, normalizeBeta payload p native ds),
+     (TreeCode.nat 6, normalizeBinder 4 payload p native),
+     (TreeCode.nat 7, normalizeDrop payload p native ds),
+     (TreeCode.nat 8, normalizeJoin payload p native ds),
+     (TreeCode.nat 9, normalizeProject payload d ds),
+     (TreeCode.nat 10, normalizeArrow payload p native ds),
+     (TreeCode.nat 11, normalizeIgnorePartial payload p native ds),
+     (TreeCode.nat 12, normalizeIgnoreFull payload p native ds)]
+
 def normalizationExecutionMode : TreeExpr 3 :=
-  let h := left (.var 0)
-  let d := left (right (.var 0))
-  let ds := right (right (.var 0))
-  .letE (.invoke decorationRootProgram d)
-    (let payload := right h.weaken
-     let p := left (.var 0)
-     let native := right (.var 0)
-     dispatch (left h.weaken)
-       [(TreeCode.nat 0, .literal (TreeCode.bohm (.bot : Bohm 0))),
-        (TreeCode.nat 1, choose (.invoke projectionTopFlagProgram p)
-          (.literal (TreeCode.bohm (.top : Bohm 0))) (.literal (TreeCode.bohm (.bot : Bohm 0)))),
-        (TreeCode.nat 2, normalizeVar payload p ds.weaken),
-        (TreeCode.nat 3, normalizeApp payload p native ds.weaken),
-        (TreeCode.nat 4, normalizeBinder 3 payload p native),
-        (TreeCode.nat 5, normalizeBeta payload p native ds.weaken),
-        (TreeCode.nat 6, normalizeBinder 4 payload p native),
-        (TreeCode.nat 7, normalizeDrop payload p native ds.weaken),
-        (TreeCode.nat 8, normalizeJoin payload p native ds.weaken),
-        (TreeCode.nat 9, normalizeProject payload d.weaken ds.weaken),
-        (TreeCode.nat 10, normalizeArrow payload p native ds.weaken),
-        (TreeCode.nat 11, normalizeIgnorePartial payload p native ds.weaken),
-        (TreeCode.nat 12, normalizeIgnoreFull payload p native ds.weaken)])
+  .letE (.invoke decorationRootProgram (left (right (.var 0)))) normalizationExecutionDispatch
 
 def normalizationsExecutionMode : TreeExpr 3 :=
   .branch (left (.var 0)) .leaf (.branch (right (.var 2)) .leaf
@@ -224,6 +225,46 @@ theorem Eval.resolvedCall {program : TreeExpr 1} {m n : Nat} {env : Fin m → Qu
     Eval program env (TreeExpr.resolvedCall payload domain codomain) value :=
   .recur (.node (.literal _ _) (.node hw (.node ha hb))) he
 
+theorem Eval.decorationApp {program : TreeExpr 1} {m n : Nat} {env : Fin m → QuotedTree}
+    {head argument : TreeExpr m} {f g x y : CutProgram n} {df : CutDecoration f g} {dx : CutDecoration x y}
+    (hf : Eval program env head (TreeCode.executableDecoration df))
+    (hx : Eval program env argument (TreeCode.executableDecoration dx)) :
+    Eval program env (TreeExpr.syntaxTag 3 (.node head argument)) (TreeCode.executableDecoration (.app df dx)) :=
+  .syntaxTag (.node hf hx)
+
+theorem Eval.decorationCut {program : TreeExpr 1} {m n : Nat} {env : Fin m → QuotedTree}
+    {projection body : TreeExpr m} {p : EtaProjection} {t u : CutProgram n} {d : CutDecoration t u}
+    (hp : Eval program env projection (TreeCode.projection p))
+    (hd : Eval program env body (TreeCode.executableDecoration d)) :
+    Eval program env (TreeExpr.syntaxTag 7 (.node projection body)) (TreeCode.executableDecoration (.cut p d)) :=
+  .syntaxTag (.node hp hd)
+
+theorem Eval.decorationCons {program : TreeExpr 1} {m n : Nat} {env : Fin m → QuotedTree}
+    {head tail : TreeExpr m} {t u : CutProgram n} {args rest : List (CutProgram n)}
+    {d : CutDecoration t u} {ds : CutDecorations args rest}
+    (hd : Eval program env head (TreeCode.executableDecoration d))
+    (hs : Eval program env tail (TreeCode.executableDecorations ds)) :
+    Eval program env (.node head tail) (TreeCode.executableDecorations (.cons d ds)) := .node hd hs
+
+theorem Eval.bohmLam {program : TreeExpr 1} {m n : Nat} {env : Fin m → QuotedTree}
+    {body : TreeExpr m} {b : Bohm (n + 1)} (hb : Eval program env body (TreeCode.bohm b)) :
+    Eval program env (TreeExpr.syntaxTag 3 body) (TreeCode.bohm (.lam b)) := .syntaxTag hb
+
+theorem Eval.bohmKon {program : TreeExpr 1} {m n : Nat} {env : Fin m → QuotedTree}
+    {body : TreeExpr m} {b : Bohm n} (hb : Eval program env body (TreeCode.bohm b)) :
+    Eval program env (TreeExpr.syntaxTag 4 body) (TreeCode.bohm (.kon b)) := .syntaxTag hb
+
+theorem normalizationExecutionStep {n : Nat} {t u : CutProgram n} {args rest : List (CutProgram n)}
+    (h : CutNormalization t args) (d : CutDecoration t u) (ds : CutDecorations args rest) {root value : QuotedTree}
+    (hr : Eval decorationRootProgram (fun _ => TreeCode.executableDecoration d) decorationRootProgram root)
+    (hc : Eval normalizationExecutionProgram (Fin.cases root (TreeCode.projectionStateEnv 0
+      (.node (TreeCode.executableNormalization h) (.node (TreeCode.executableDecoration d) (TreeCode.executableDecorations ds)))))
+      normalizationExecutionDispatch value) :
+    Eval normalizationExecutionProgram (fun _ => TreeCode.normalizationExecutionInput h d ds) normalizationExecutionProgram value := by
+  apply Eval.branchNode (.var _ _)
+  apply Eval.dispatch_lookup (.var _ _) (by rfl)
+  exact .letE (.invoke (.first (.second (.var _ 0))) hr) hc
+
 def NormalizesCertificate {n : Nat} {t : CutProgram n} {args : List (CutProgram n)} (h : CutNormalization t args) : Prop :=
   ∀ {u : CutProgram n} {rest : List (CutProgram n)} (d : CutDecoration t u) (ds : CutDecorations args rest),
     Eval normalizationExecutionProgram (fun _ => TreeCode.normalizationExecutionInput h d ds) normalizationExecutionProgram
@@ -317,5 +358,365 @@ theorem normalizationProjectedProgram_executes {n : Nat} (work : NormalizationWo
     apply Eval.dispatch_lookup (.first (.first (.var _ 0))) (by rfl)
     exact .resolvedCall (.second (.var _ 0)) (.first (.second (.first (.var _ 0))))
       (.second (.second (.first (.var _ 0)))) (h a b)
+
+theorem normalizationBot_tree {n : Nat} {args : List (CutProgram n)} {u : CutProgram n} {rest : List (CutProgram n)}
+    (d : CutDecoration (.bot : CutProgram n) u) (ds : CutDecorations args rest) :
+    (CutNormalization.decorate (.bot args) u rest d ds).tree = .bot := by
+  cases hr : d.root with
+  | mk core p dn hp =>
+    cases dn
+    unfold CutNormalization.decorate
+    rw [hr]
+    rfl
+
+theorem normalizationBot_executes {n : Nat} (args : List (CutProgram n)) : NormalizesCertificate (.bot args) := by
+  intro u rest d ds
+  rw [normalizationBot_tree]
+  apply normalizationExecutionStep _ _ _ (decorationRootProgram_executes d)
+  exact Eval.dispatch_lookup (.first (.first (.var _ 1))) (by rfl) (.literal _ _)
+
+theorem normalizationTop_executes {n : Nat} (args : List (CutProgram n)) : NormalizesCertificate (.top args) := by
+  intro u rest d ds
+  cases hr : d.root with
+  | mk core p dn hp =>
+    cases dn
+    have hroot := decorationRootProgram_executes d
+    unfold TreeCode.executableDecorationRoot at hroot
+    rw [hr] at hroot
+    unfold CutNormalization.decorate
+    rw [hr]
+    dsimp only []
+    by_cases ht : p.topFlag = true
+    · simp only [ht, ↓reduceDIte]
+      apply normalizationExecutionStep _ _ _ hroot
+      apply Eval.dispatch_lookup (.first (.first (.var _ 1))) (by rfl)
+      have hf := projectionTopFlagProgram_executes p
+      rw [ht] at hf
+      exact .choose_true (.invoke (.first (.var _ 0)) hf) (.literal _ _)
+    · simp only [ht]
+      apply normalizationExecutionStep _ _ _ hroot
+      apply Eval.dispatch_lookup (.first (.first (.var _ 1))) (by rfl)
+      have hf := projectionTopFlagProgram_executes p
+      have ht' : p.topFlag = false := by cases h : p.topFlag <;> simp_all
+      rw [ht'] at hf
+      exact .choose_false (.invoke (.first (.var _ 0)) hf) (.literal _ _)
+
+theorem normalizationVar_executes {n : Nat} (v : Fin n) {args : List (CutProgram n)}
+    (hs : CutNormalizations args) (ih : NormalizesCertificates hs) : NormalizesCertificate (.var v hs) := by
+  intro u rest d ds
+  cases hr : d.root with
+  | mk core p dn hp =>
+    cases dn
+    have hroot := decorationRootProgram_executes d
+    unfold TreeCode.executableDecorationRoot at hroot
+    rw [hr] at hroot
+    unfold CutNormalization.decorate
+    rw [hr]
+    dsimp only []
+    apply normalizationExecutionStep _ _ _ hroot
+    apply Eval.dispatch_lookup (.first (.first (.var _ 1))) (by rfl)
+    exact .invoke (.node (.literal _ _) (.node (.first (.var _ 0))
+      (.node (.first (.second (.first (.var _ 1)))) (.node (.leaf _)
+        (.normalizeListCall (.second (.second (.first (.var _ 1)))) (.second (.second (.var _ 1))) (ih ds))))))
+      (projectionSpineProgram_executes p v .nil (hs.decorate rest ds).trees)
+
+theorem normalizationApp_executes {n : Nat} {f x : CutProgram n} {args : List (CutProgram n)}
+    (h : CutNormalization f (x :: args)) (ih : NormalizesCertificate h) : NormalizesCertificate (.app h) := by
+  intro u rest d ds
+  cases hr : d.root with
+  | mk core p dn hp =>
+    cases dn with
+    | app df dx =>
+      have hroot := decorationRootProgram_executes d
+      unfold TreeCode.executableDecorationRoot at hroot
+      rw [hr] at hroot
+      unfold CutNormalization.decorate
+      rw [hr]
+      dsimp only []
+      apply normalizationExecutionStep _ _ _ hroot
+      apply Eval.dispatch_lookup (.first (.first (.var _ 1))) (by rfl)
+      exact .normalizeCall (.second (.first (.var _ 1)))
+        (.decorateMask (p := .arrow .identity p) (.syntaxTag (.node (.literal _ _) (.first (.var _ 0))))
+          (.first (.second (.second (.var _ 0)))))
+        (.decorationCons (.second (.second (.second (.var _ 0)))) (.second (.second (.var _ 1))))
+        (ih (.mask (.arrow .identity p) df) (.cons dx ds))
+
+theorem normalizationLam_executes {n : Nat} {body : CutProgram (n + 1)}
+    (h : CutNormalization body []) (ih : NormalizesCertificate h) : NormalizesCertificate (.lam h) := by
+  intro u rest d ds
+  cases hr : d.root with
+  | mk core p dn hp =>
+    cases dn with
+    | lam db =>
+      cases ds with
+      | nil =>
+        have hroot := decorationRootProgram_executes d
+        unfold TreeCode.executableDecorationRoot at hroot
+        rw [hr] at hroot
+        unfold CutNormalization.decorate
+        rw [hr]
+        dsimp only []
+        apply normalizationExecutionStep _ _ _ hroot
+        apply Eval.dispatch_lookup (.first (.first (.var _ 1))) (by rfl)
+        exact .normalCut (.first (.var _ 0)) (.bohmLam
+          (.normalizeCall (.second (.first (.var _ 1))) (.second (.second (.var _ 0))) (.leaf _) (ih db .nil)))
+
+theorem normalizationKon_executes {n : Nat} {body : CutProgram n}
+    (h : CutNormalization body []) (ih : NormalizesCertificate h) : NormalizesCertificate (.kon h) := by
+  intro u rest d ds
+  cases hr : d.root with
+  | mk core p dn hp =>
+    cases dn with
+    | kon db =>
+      cases ds with
+      | nil =>
+        have hroot := decorationRootProgram_executes d
+        unfold TreeCode.executableDecorationRoot at hroot
+        rw [hr] at hroot
+        unfold CutNormalization.decorate
+        rw [hr]
+        dsimp only []
+        apply normalizationExecutionStep _ _ _ hroot
+        apply Eval.dispatch_lookup (.first (.first (.var _ 1))) (by rfl)
+        exact .normalCut (.first (.var _ 0)) (.bohmKon
+          (.normalizeCall (.second (.first (.var _ 1))) (.second (.second (.var _ 0))) (.leaf _) (ih db .nil)))
+
+theorem normalizationBeta_executes {n : Nat} {body : CutProgram (n + 1)} {x : CutProgram n} {args : List (CutProgram n)}
+    (h : CutNormalization (body.substZero x) args) (ih : NormalizesCertificate h) : NormalizesCertificate (.beta h) := by
+  intro u rest d ds
+  cases hr : d.root with
+  | mk core p dn hp =>
+    cases dn with
+    | lam db =>
+      cases ds with
+      | cons dx dr =>
+        have hroot := decorationRootProgram_executes d
+        unfold TreeCode.executableDecorationRoot at hroot
+        rw [hr] at hroot
+        unfold CutNormalization.decorate
+        rw [hr]
+        dsimp only [CutProgram.lam.noConfusion, CutProgram.noConfusion, List.cons.noConfusion, List.noConfusion, NormalValue.cast, id]
+        rw [NormalValue.projectedApplication_tree]
+        apply normalizationExecutionStep _ _ _ hroot
+        apply Eval.dispatch_lookup (.first (.first (.var _ 1))) (by rfl)
+        exact .projectedCall (work := .beta h db dx dr) (.first (.var _ 0))
+          (.syntaxTag (.node (.second (.first (.var _ 1))) (.node (.second (.second (.var _ 0)))
+            (.node (.first (.second (.second (.var _ 1)))) (.second (.second (.second (.var _ 1))))))))
+          (normalizationProjectedProgram_executes (.beta h db dx dr)
+            (normalizationResolvedProgram_executes _ ih) p)
+
+theorem normalizationDrop_executes {n : Nat} {body x : CutProgram n} {args : List (CutProgram n)}
+    (h : CutNormalization body args) (ih : NormalizesCertificate h) :
+    NormalizesCertificate (CutNormalization.drop (x := x) h) := by
+  intro u rest d ds
+  cases hr : d.root with
+  | mk core p dn hp =>
+    cases dn with
+    | kon db =>
+      cases ds with
+      | cons dx dr =>
+        have hroot := decorationRootProgram_executes d
+        unfold TreeCode.executableDecorationRoot at hroot
+        rw [hr] at hroot
+        unfold CutNormalization.decorate
+        rw [hr]
+        dsimp only [CutProgram.kon.noConfusion, CutProgram.noConfusion, List.cons.noConfusion, List.noConfusion, NormalValue.cast, id]
+        rw [NormalValue.projectedApplication_tree]
+        apply normalizationExecutionStep _ _ _ hroot
+        apply Eval.dispatch_lookup (.first (.first (.var _ 1))) (by rfl)
+        exact .projectedCall (work := .drop h db dr) (.first (.var _ 0))
+          (.syntaxTag (.node (.second (.first (.var _ 1))) (.node (.second (.second (.var _ 0)))
+            (.second (.second (.second (.var _ 1)))))))
+          (normalizationProjectedProgram_executes (.drop h db dr)
+            (normalizationResolvedProgram_executes _ ih) p)
+
+theorem normalizationJoin_executes {n : Nat} {f g : CutProgram n} {args : List (CutProgram n)}
+    (h : CutNormalization f args) (k : CutNormalization g args)
+    (ih : NormalizesCertificate h) (ik : NormalizesCertificate k) : NormalizesCertificate (.join h k) := by
+  intro u rest d ds
+  cases hr : d.root with
+  | mk core p dn hp =>
+    cases dn with
+    | join df dg =>
+      have hroot := decorationRootProgram_executes d
+      unfold TreeCode.executableDecorationRoot at hroot
+      rw [hr] at hroot
+      unfold CutNormalization.decorate
+      rw [hr]
+      dsimp only []
+      apply normalizationExecutionStep _ _ _ hroot
+      apply Eval.dispatch_lookup (.first (.first (.var _ 1))) (by rfl)
+      exact .syntaxTag (.node
+        (.normalizeCall (.first (.second (.first (.var _ 1))))
+          (.decorateMask (.first (.var _ 0)) (.first (.second (.second (.var _ 0)))))
+          (.second (.second (.var _ 1))) (ih (.mask p df) ds))
+        (.normalizeCall (.second (.second (.first (.var _ 1))))
+          (.decorateMask (.first (.var _ 0)) (.second (.second (.second (.var _ 0)))))
+          (.second (.second (.var _ 1))) (ik (.mask p dg) ds)))
+
+theorem normalizationProject_executes {n : Nat} {t u : CutProgram n} {args rest : List (CutProgram n)}
+    (h : CutNormalization t args) (d0 : CutDecoration t u) (ds0 : CutDecorations args rest)
+    (ih : NormalizesCertificate h) : NormalizesCertificate (.project h d0 ds0) := by
+  intro target pending d ds
+  unfold CutNormalization.decorate
+  apply normalizationExecutionStep _ _ _ (decorationRootProgram_executes d)
+  apply Eval.dispatch_lookup (.first (.first (.var _ 1))) (by rfl)
+  exact .normalizeCall (.first (.second (.second (.second (.first (.var _ 1))))))
+    (.invoke (.node (.first (.second (.second (.second (.second (.first (.var _ 1))))))) (.first (.second (.var _ 1))))
+      (decorationCompositionProgram_executes d d0))
+    (.invoke (.node (.second (.second (.second (.second (.second (.first (.var _ 1))))))) (.second (.second (.var _ 1))))
+      (decorationsCompositionProgram_executes ds ds0)) (ih (d0.trans d) (ds0.trans ds))
+
+theorem normalizationArrow_executes {n : Nat} (chain : List EtaProjection) (codomain : EtaProjection)
+    {f x : CutProgram n} {args : List (CutProgram n)}
+    (h : CutNormalization (.cut codomain (.app f (CutProgram.chain chain x))) args) (ih : NormalizesCertificate h) :
+    NormalizesCertificate (.arrowApply chain codomain h) := by
+  intro u rest d ds
+  cases hr : d.root with
+  | mk core p dn hp =>
+    cases dn with
+    | cut _ df =>
+      cases ds with
+      | cons dx dr =>
+        have hroot := decorationRootProgram_executes d
+        unfold TreeCode.executableDecorationRoot at hroot
+        rw [hr] at hroot
+        unfold CutNormalization.decorate
+        rw [hr]
+        dsimp only [CutProgram.cut.noConfusion, CutProgram.noConfusion, List.cons.noConfusion, List.noConfusion, NormalValue.cast, id]
+        rw [NormalValue.projectedApplication_tree]
+        apply normalizationExecutionStep _ _ _ hroot
+        apply Eval.dispatch_lookup (.first (.first (.var _ 1))) (by rfl)
+        refine Eval.projectedCall (work := .arrow chain codomain h df dx dr) (.first (.var _ 0)) ?_
+          (normalizationProjectedProgram_executes (.arrow chain codomain h df dx dr)
+            (normalizationResolvedProgram_executes _ ih) p)
+        apply Eval.syntaxTag
+        refine .node (.second (.second (.second (.first (.var _ 1))))) ?_
+        refine .node (.first (.second (.first (.var _ 1)))) ?_
+        refine .node (.first (.second (.second (.first (.var _ 1))))) ?_
+        exact .node (.second (.second (.second (.var _ 0))))
+          (.node (.first (.second (.second (.var _ 1)))) (.second (.second (.second (.var _ 1)))) )
+
+theorem normalizationIgnorePartial_executes {n : Nat} (zs : List (CutProgram n))
+    (hz : ∀ z ∈ zs, z.isZero = true) {f : CutProgram n} {args : List (CutProgram n)}
+    (h : CutNormalization (f.apps zs) []) (hargs : args.length ≤ zs.length) (ih : NormalizesCertificate h) :
+    NormalizesCertificate (.ignorePartial zs hz h hargs) := by
+  intro u rest d ds
+  cases hr : d.root with
+  | mk core p dn hp =>
+    cases dn with
+    | cut _ df =>
+      have hroot := decorationRootProgram_executes d
+      unfold TreeCode.executableDecorationRoot at hroot
+      rw [hr] at hroot
+      unfold CutNormalization.decorate
+      rw [hr]
+      dsimp only [CutProgram.cut.noConfusion, CutProgram.noConfusion, id]
+      apply normalizationExecutionStep _ _ _ hroot
+      apply Eval.dispatch_lookup (.first (.first (.var _ 1))) (by rfl)
+      have ha := decorationAppsProgram_executes (CutDecorations.refl zs) df
+      rw [TreeCode.executableDecorations_refl] at ha
+      apply Eval.invoke _ (ignoredPrefixProgram_executes p zs.length rest.length
+        (h.decorate _ [] (df.apps (CutDecorations.refl zs)) .nil).tree)
+      refine .node (.first (.var _ 0)) (.node ?_ (.node ?_ ?_))
+      · exact .invoke (.first (.second (.first (.var _ 1)))) (listLengthProgram_executes TreeCode.program zs)
+      · exact .invoke (.second (.second (.var _ 1))) (decorationsLengthProgram_executes ds)
+      · refine .normalizeCall (.second (.second (.first (.var _ 1)))) ?_ (.leaf _)
+          (ih (df.apps (CutDecorations.refl zs)) .nil)
+        apply Eval.invoke _ ha
+        exact .node (.second (.second (.second (.var _ 0)))) (.first (.second (.first (.var _ 1))))
+
+theorem normalizationIgnoreFull_executes {n : Nat} (zs front : List (CutProgram n))
+    (hz : ∀ z ∈ zs, z.isZero = true) (hlen : front.length = zs.length)
+    {f : CutProgram n} {args : List (CutProgram n)} (h : CutNormalization (f.apps zs) args)
+    (ih : NormalizesCertificate h) : NormalizesCertificate (.ignoreFull zs front hz hlen h) := by
+  intro u rest d ds
+  cases hr : d.root with
+  | mk core p dn hp =>
+    cases dn with
+    | cut _ df =>
+      have hroot := decorationRootProgram_executes d
+      unfold TreeCode.executableDecorationRoot at hroot
+      rw [hr] at hroot
+      have ha := decorationAppsProgram_executes (CutDecorations.refl zs) df
+      rw [TreeCode.executableDecorations_refl] at ha
+      have hd := decorationsDropProgram_executes front args ds
+      cases hsplit : ds.split front args with
+      | mk front' back' he dl dr =>
+        cases he
+        rw [hsplit] at hd
+        unfold CutNormalization.decorate
+        rw [hr]
+        dsimp only [CutProgram.cut.noConfusion, CutProgram.noConfusion, id]
+        rw [hsplit]
+        dsimp only []
+        apply normalizationExecutionStep _ _ _ hroot
+        apply Eval.dispatch_lookup (.first (.first (.var _ 1))) (by rfl)
+        refine .normalizeCall (.second (.second (.second (.second (.first (.var _ 1))))))
+          (.decorateMask ?_ ?_) ?_ (ih (.mask (p.drop zs.length) (df.apps (CutDecorations.refl zs))) dr)
+        · apply Eval.invoke _ (projectionDropProgram_executes p zs.length)
+          exact .node (.first (.var _ 0))
+            (.invoke (.first (.second (.first (.var _ 1)))) (listLengthProgram_executes TreeCode.program zs))
+        · apply Eval.invoke _ ha
+          exact .node (.second (.second (.second (.var _ 0)))) (.first (.second (.first (.var _ 1))))
+        · apply Eval.invoke _ hd
+          exact .node (.invoke (.first (.second (.second (.first (.var _ 1)))))
+            (listLengthProgram_executes TreeCode.program front)) (.second (.second (.var _ 1)))
+
+theorem normalizationsNil_executes {n : Nat} : NormalizesCertificates (CutNormalizations.nil (n := n)) := by
+  intro rest ds
+  cases ds with
+  | nil => exact .branchNode (.var _ _) (Eval.dispatch_lookup (.var _ _) (by rfl)
+      (.branchLeaf (.first (.var _ _)) (.leaf _)))
+
+theorem normalizationsCons_executes {n : Nat} {t : CutProgram n} {args : List (CutProgram n)}
+    (h : CutNormalization t []) (hs : CutNormalizations args)
+    (ih : NormalizesCertificate h) (ihs : NormalizesCertificates hs) : NormalizesCertificates (.cons h hs) := by
+  intro rest ds
+  cases ds with
+  | cons d ds =>
+    unfold CutNormalizations.decorate
+    dsimp only [List.cons.noConfusion, List.noConfusion, id]
+    apply Eval.branchNode (.var _ _)
+    apply Eval.dispatch_lookup (.var _ _) (by rfl)
+    apply Eval.branchNode (.first (.var _ 0))
+    apply Eval.branchNode (.second (.var _ 2))
+    exact .node (.normalizeCall (.var _ 3) (.var _ 1) (.leaf _) (ih d .nil))
+      (.normalizeListCall (.var _ 2) (.var _ 0) (ihs ds))
+
+mutual
+
+theorem normalizationExecutionProgram_executes {n : Nat} {t : CutProgram n} {args : List (CutProgram n)}
+    (h : CutNormalization t args) : NormalizesCertificate h :=
+  match h with
+  | .bot args => normalizationBot_executes args
+  | .top args => normalizationTop_executes args
+  | .var v hs => normalizationVar_executes v hs (normalizationsExecutionProgram_executes hs)
+  | .app h => normalizationApp_executes h (normalizationExecutionProgram_executes h)
+  | .lam h => normalizationLam_executes h (normalizationExecutionProgram_executes h)
+  | .beta h => normalizationBeta_executes h (normalizationExecutionProgram_executes h)
+  | .kon h => normalizationKon_executes h (normalizationExecutionProgram_executes h)
+  | .drop h => normalizationDrop_executes h (normalizationExecutionProgram_executes h)
+  | .join h k => normalizationJoin_executes h k (normalizationExecutionProgram_executes h) (normalizationExecutionProgram_executes k)
+  | .project h d ds => normalizationProject_executes h d ds (normalizationExecutionProgram_executes h)
+  | .arrowApply chain codomain h => normalizationArrow_executes chain codomain h (normalizationExecutionProgram_executes h)
+  | .ignorePartial zs hz h hargs => normalizationIgnorePartial_executes zs hz h hargs (normalizationExecutionProgram_executes h)
+  | .ignoreFull zs front hz hlen h => normalizationIgnoreFull_executes zs front hz hlen h (normalizationExecutionProgram_executes h)
+
+theorem normalizationsExecutionProgram_executes {n : Nat} {args : List (CutProgram n)}
+    (hs : CutNormalizations args) : NormalizesCertificates hs :=
+  match hs with
+  | .nil => normalizationsNil_executes
+  | .cons h hs => normalizationsCons_executes h hs (normalizationExecutionProgram_executes h) (normalizationsExecutionProgram_executes hs)
+
+end
+
+theorem normalizationProgram_executes {n : Nat} {t : CutProgram n} (h : CutNormalization t []) :
+    Eval normalizationExecutionProgram (fun _ => .node (TreeCode.nat 0)
+      (.node (TreeCode.executableNormalization h) (.node (TreeCode.program t) .leaf))) normalizationExecutionProgram
+      (TreeCode.bohm h.normalize.tree) := by
+  have he := normalizationExecutionProgram_executes h (CutDecoration.refl t) CutDecorations.nil
+  simpa only [TreeCode.normalizationExecutionInput, TreeCode.executableDecoration_refl,
+    TreeCode.executableDecorations, CutNormalization.normalize, CutDecorations.refl] using he
 
 end Hstar.TreeExpr

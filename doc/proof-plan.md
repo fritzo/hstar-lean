@@ -202,8 +202,8 @@ proved host checker `TreeCode.checkedTree`. `A_eq_sSup_checkedTrees` proves
 its outputs have supremum exactly A. The generic quoted-tree callback
 enumerator, SKJ syntax interpreter, and tree-program compiler are checked.
 Projection and scoped program parsers now have actual programs and exact
-execution proofs. Certificate validation, normalization, identity comparison,
-and output code generation remain; see the
+execution proofs. Certificate validation and normalization now have complete execution proofs.
+Identity comparison and output code generation remain; see the
 [implementation interface](quoted-enumerator.md). Generic seed enumeration
 in `PairClosure` does not implement this checker.
 The prior warning against building an interpreter before density is now
