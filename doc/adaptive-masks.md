@@ -57,11 +57,20 @@ a target computation certificate. Consequently the following induction
 cannot yet be instantiated with the existing theorem. Equality with a
 normal denotation alone must not be treated as such a certificate.
 
-The draft `CutProgram`/`CutDecoration` files are parked under ignored
-`tmp/adaptive-mask-draft/`, outside the proof build, pending this check.
-A certificate calculus retaining primitive projection nodes may help with
-repeated refinement, but syntax and substitution lemmas by themselves do
-not discharge any of the three operations above.
+The finite `CutProgram`/`CutDecoration` language now has a checked
+certificate calculus in `CutNormalization.lean`. Its `project` constructor
+retains a new certificate after inserting projection cuts, so this operation
+can be repeated. `CutNormalization.decorate` constructs a normal tree under
+arbitrary later decorations of the cut-program syntax. Soundness includes
+arrow application and partial or complete ignored prefixes. All programs
+compile to finite SKJ; primitive projection nodes only retain their syntax.
+
+This supplies repeated certificate refinement in this language. It does
+not yet prove the ordinary plugging operation in item 2, closure under fresh
+neutral application, or the adaptive substitution induction. The next
+implementation attempt generalizes the induction from normal trees to
+certificate data, to avoid replacing a program by its semantic normal
+representative during construction.
 
 ## Head induction
 

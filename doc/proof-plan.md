@@ -200,11 +200,11 @@ a verified finite SKJ interpreter and enumeration for those certificates;
 An [adaptive-mask paper argument](adaptive-masks.md) proposes rank induction
 instead of a single width bound. At a fixed rank it normalizes source
 subtrees successively, refining one shared head by composing projections;
-head applications call the lower-rank construction. Its critical missing
-step is retaining computational certificates through refinement and through
-plugging previously normalized subterms. The existing semantic eta-cut
-output is not a substitute for that stronger invariant. The cut-program
-drafts remain outside the proof build until this is settled.
+head applications call the lower-rank construction. `CutNormalization` now retains finite target certificates through repeated
+refinement, with a checked interpreter producing normal syntax. The
+arbitrary-rank induction and the needed certificate operations, including
+fresh neutral application, remain to be proved. The earlier semantic
+eta-cut output alone did not supply this stronger invariant.
 
 Further generators should be driven by a failed reconstruction case.
 Undecidability of individual admissibility does not refute A: one

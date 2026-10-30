@@ -97,6 +97,23 @@ theorem botMask_eq_ignore_normal {n : Nat} (k : Nat) (f : Behavior) (t : Bohm n)
     (List.length_ofFn), Bohm.denote_ignore_prefix k t _ (by simp)]
   simpa only [List.length_ofFn, Nat.sub_self, Bohm.ignore] using h.symm
 
+/-- After the full ignored prefix, the residual projection acts directly
+on the BOT probe, even when that probe has no known normal form. -/
+theorem EtaProjection.drop_botMask (p : EtaProjection) (f : Behavior) (xs : List Behavior) :
+    Observation.Behavior.applyList
+      (Observation.Behavior.app p.denote
+        (Observation.Behavior.app (EtaProjection.botMask xs.length).denote f)) xs =
+      Observation.Behavior.app (p.drop xs.length).denote
+        (Observation.Behavior.applyList f (List.replicate xs.length ⊥)) := by
+  let t : Bohm 1 := .head 0 .nil
+  let env : Fin 1 → Behavior := fun _ =>
+    Observation.Behavior.applyList f (List.replicate xs.length ⊥)
+  have ht : t.denote env = Observation.Behavior.applyList f (List.replicate xs.length ⊥) :=
+    Bohm.denote_head_values env 0 .nil
+  rw [botMask_eq_ignore_normal xs.length f t env ht, p.drop_ignore xs.length t xs le_rfl env]
+  simpa only [Nat.sub_self, Bohm.ignore] using congrArg (Observation.Behavior.app
+    (p.drop xs.length).denote) ht
+
 /-- No syntax or normalization is required for the discarded arguments. -/
 def ignoredPrefixNormal {n : Nat} (p : EtaProjection) (k count : Nat) (t : Bohm n) : Bohm n :=
   (p.drop count).normalizer.cut (Bohm.ignore (k - count) t)

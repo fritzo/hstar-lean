@@ -4,6 +4,14 @@ This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
 
+- [`Hstar/CutProgram.lean`](../Hstar/CutProgram.lean),
+  [`Hstar/CutDecoration.lean`](../Hstar/CutDecoration.lean), and
+  [`Hstar/CutNormalization.lean`](../Hstar/CutNormalization.lean): finite SKJ
+  compilation and a sound certificate calculus closed under repeated
+  projection refinements. Its interpreter computes normal syntax; arrow and
+  ignored-prefix rules support the proposed adaptive rank induction. The
+  induction itself remains open.
+
 - [`Hstar/IgnoredMasks.lean`](../Hstar/IgnoredMasks.lean): a finite projection
   cannot recover ignored inputs. Its residual codomain computes the action
   after an ignored prefix, with no normalization assumption on discarded
