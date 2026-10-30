@@ -4,6 +4,13 @@ This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
 
+- [`Hstar/ProjectionNormalForms.lean`](../Hstar/ProjectionNormalForms.lean)
+  and [`Hstar/MaskedNormalForms.lean`](../Hstar/MaskedNormalForms.lean):
+  terminating finite normalizers for projection action, projected neutral
+  spines, and masked variable substitution. Both masked fields have
+  explicitly computed finite normal forms, with admissibility and joint
+  context observations retained. Normalization of their composition remains
+  open.
 - [`Hstar/MaskRank.lean`](../Hstar/MaskRank.lean),
   [`Hstar/MaskReplace.lean`](../Hstar/MaskReplace.lean),
   [`Hstar/MaskObservation.lean`](../Hstar/MaskObservation.lean), and

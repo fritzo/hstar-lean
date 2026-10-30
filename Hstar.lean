@@ -114,4 +114,6 @@ public import Hstar.MaskRank
 public import Hstar.MaskReplace
 public import Hstar.MaskObservation
 public import Hstar.MaskDensity
+public import Hstar.ProjectionNormalForms
+public import Hstar.MaskedNormalForms
 public import Hstar.ZeroCompositeDensity

@@ -173,7 +173,10 @@ proves that three mask layers per source head step retain any finite
 success, including masked arguments and duplication. `MaskDensity.lean`
 therefore retains every whole-pair context at all sufficiently large depths,
 preserves admissibility, and proves that A is unchanged by imposing any
-minimum mask depth.
+minimum mask depth. `ProjectionNormalForms.lean` now gives a terminating
+procedure for masking finite normal trees, and `MaskedNormalForms.lean`
+provides explicit finite normal forms for both fields with the same
+observation-retention theorem.
 
 The next test is whether finite normal source components admit finite
 symbolic normalization, or finite admissibility certificates, at arbitrarily
