@@ -4,6 +4,12 @@ This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
 
+- [`Hstar/EtaCutNormal.lean`](../Hstar/EtaCutNormal.lean): a completed finite
+  source normalization yields a computed normal representative after
+  arbitrary finite projection decorations of source nodes and stack arguments.
+  Correctness is uniform in all environments; the procedure uses no choice
+  of semantic representatives.
+
 - [`Hstar/ProjectionComposition.lean`](../Hstar/ProjectionComposition.lean) and
   [`Hstar/EtaCuts.lean`](../Hstar/EtaCuts.lean): effective composition of finite
   projections and projection decorations at arbitrary source nodes. The

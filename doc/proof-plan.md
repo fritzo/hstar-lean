@@ -188,7 +188,12 @@ explicit finite normal composite and a total, correct Boolean
 admissibility test. `SecondLayerMasks.lean` proves the next layer with a
 width exceeding the retraction's finite source-tree weight. Its recursion
 retains the shared argument through a finite BOT probe; it also gives an
-exact Boolean test. Arbitrary depth remains unproved. A positive result would still require
+exact Boolean test. `NormalComputation.etaCut` now transports any completed
+source normalization through arbitrary finite projection decorations,
+including shared beta arguments. It computes a normal representative with
+uniform semantic equality. This does not normalize an initially diverging
+composite, and raising rank can enlarge previously erased arguments.
+Arbitrary depth remains unproved. A positive result would still require
 a verified finite SKJ interpreter and enumeration for those certificates;
 `pairClosure` alone does not provide it. See [the exact route and scope](eta-mask-route.md).
 

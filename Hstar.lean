@@ -124,6 +124,7 @@ public import Hstar.ProjectionComposition
 public import Hstar.EtaCuts
 public import Hstar.NormalComputation
 public import Hstar.LambdaErasure
+public import Hstar.EtaCutNormal
 public import Hstar.NormalErasure
 public import Hstar.WideMasks
 public import Hstar.SecondLayerMasks

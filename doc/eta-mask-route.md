@@ -191,8 +191,8 @@ and a verified SKJ enumeration are still required.
 ## Preserving completed normalizations
 
 A second part of the uniform attempt is to refine masks without losing
-normalizations already obtained. Full preservation under finite eta cuts
-is not yet proved.
+normalizations already obtained. This preservation is now checked for
+projection decorations at arbitrary nodes of a source computation.
 
 The BOT-erasure part is checked in `NormalErasure.lean`.
 `NormalComputation` and `NormalComputations` are finite data certificates
@@ -205,3 +205,27 @@ tree **and its computation certificate**. Capture-avoiding substitution
 preserves erasure, so the beta case retains the same erased argument at
 every use. This does not decide whether an arbitrary source has a
 certificate, establish eta-cut preservation, or prove A density.
+
+`EtaCutNormal.lean::NormalComputation.etaCut` follows a complete source
+certificate and computes a finite normal tree for any finite projection
+decorations on its source and pending arguments. The equality is uniform
+in all environments. The projection syntax includes BOT, I, joins, and
+arrows. At a beta step, the arrow's domain projection decorates the shared
+argument, and its codomain decorates the substituted body; both are passed
+to the strictly smaller source computation. At an application node, the
+result projection is moved to the function as `I → p`. No untyped
+normalization oracle or semantic choice selects the output syntax.
+
+`EtaCuts.lean` implements capture-avoiding substitution of these decorations
+and their finite SKJ compilation. `ProjectionComposition.lean` computes the
+composition of finite projections and their BOT/TOP behavior. The normal
+transport procedure returns computed syntax with a checked semantic equality;
+unlike the BOT-erasure procedure, it does not yet emit an operational
+`NormalComputation` certificate for the compiled decorated target.
+
+This result starts from a completed source normalization. It cannot be
+applied directly to an arbitrary composite of two normal components,
+which may diverge. In particular, raising mask rank can replace a BOT
+cut by a larger value; that is not justified by this preservation theorem.
+The arbitrary-depth composition theorem and effective SKJ enumeration
+therefore remain open.
