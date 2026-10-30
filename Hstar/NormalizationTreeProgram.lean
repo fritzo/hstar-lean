@@ -4,7 +4,7 @@ public import Hstar.CertificateTreeOperations
 public import Hstar.ReplaceTreeProgram
 public import Hstar.DecorationListTreeProgram
 public import Hstar.SyntaxListTreeProgram
-public import Hstar.TreeNormalizationCode
+public import Hstar.ExecutableNormalizationCode
 
 /-!
 # The concrete recursive normalization-certificate validator
@@ -50,10 +50,6 @@ theorem list_injective {α : Type} {encode : α → QuotedTree} (hi : Function.I
       have he := QuotedTree.node.inj h
       exact congrArg₂ List.cons (hi he.1) (ih he.2)
 
-def attachOption (k : Nat) (head : QuotedTree) : QuotedTree → QuotedTree
-  | .leaf => .leaf
-  | .node _ tail => .node .leaf (tag k (.node head tail))
-
 def attachTripleOption (k : Nat) (a b c : QuotedTree) : QuotedTree → QuotedTree
   | .leaf => .leaf
   | .node _ tail => .node .leaf (tag k (.node a (.node b (.node c tail))))
@@ -85,7 +81,7 @@ def normalTop {n : Nat} (source : TreeExpr n) : TreeExpr n :=
   guardTag 2 source (.literal (TreeCode.acceptTag 1))
 
 def normalVar {n : Nat} (scope source args proof : TreeExpr n) : TreeExpr n :=
-  guardTag 0 source (taggedOption 2 (normalizationsCall scope args proof))
+  guardTag 0 source (attachOption 2 (right source) (normalizationsCall scope args proof))
 
 def normalApp {n : Nat} (scope source args proof : TreeExpr n) : TreeExpr n :=
   guardTag 3 source (taggedOption 3 (normalizationCall scope (left (right source))
@@ -144,7 +140,7 @@ def normalArrow {n : Nat} (scope source args proof : TreeExpr n) : TreeExpr n :=
                (syntaxTag 7 (.node codomain (syntaxTag 3 (.node function
                  (.invoke programChainProgram (.node (.var 0) (.var 4)))))))
                (.var 3) (.var 1))
-             (some (syntaxTag 10 (.node (.var 1) (.var 0))))))))))
+             (some (syntaxTag 10 (.node (.var 1) (.node codomain.weaken (.var 0)))))))))))
 
 def normalIgnorePartial {n : Nat} (scope source args proof : TreeExpr n) : TreeExpr n :=
   guardTag 7 source (.branch proof .leaf
@@ -264,15 +260,6 @@ theorem Eval.guardEqual_reject {program : TreeExpr 1} {m : Nat} {env : Fin m →
   rw [beq_eq_false_iff_ne.mpr h] at he
   exact .choose_false he (.leaf _)
 
-theorem Eval.attachOption {program : TreeExpr 1} {m : Nat} {env : Fin m → QuotedTree}
-    {k : Nat} {a b : TreeExpr m} {x y : QuotedTree}
-    (ha : Eval program env a x) (hb : Eval program env b y) :
-    Eval program env (bindOption b (some (TreeExpr.syntaxTag k (.node a.weaken (.var 0)))))
-      (TreeCode.attachOption k x y) := by
-  cases y with
-  | leaf => exact .bindOption_none hb
-  | node mark y => exact .bindOption_some hb (.node (.leaf _) (.syntaxTag (.node (ha.rename Fin.succ (Fin.cases y env) (fun _ => rfl)) (.var _ 0))))
-
 theorem Eval.attachTripleOption {program : TreeExpr 1} {m : Nat} {env : Fin m → QuotedTree}
     {k : Nat} {a b c d : TreeExpr m} {w x y z : QuotedTree}
     (ha : Eval program env a w) (hb : Eval program env b x)
@@ -303,7 +290,7 @@ theorem Eval.parseDecoration {program : TreeExpr 1} {m n : Nat} {env : Fin m →
     (hs : Eval program env source (TreeCode.program s)) (ht : Eval program env target (TreeCode.program t))
     (hx : Eval program env raw input) :
     Eval program env (.invoke decorationParser (TreeExpr.triple source target raw))
-      (TreeCode.optional TreeCode.decoration (TreeCode.getDecoration s t input)) := by
+      (TreeCode.optional TreeCode.executableDecoration (TreeCode.getDecoration s t input)) := by
   apply Eval.invoke (.triple hs ht hx)
   rw [← TreeCode.parsedDecoration_correct]
   exact decorationParser_executes _ _ input
@@ -312,10 +299,10 @@ theorem Eval.parseDecoration {program : TreeExpr 1} {m n : Nat} {env : Fin m →
 structure NormalizationBelow (program : TreeExpr 1) (bound : Nat) : Prop where
   single : ∀ {n : Nat} (t : CutProgram n) (args : List (CutProgram n)) (input : QuotedTree),
     sizeOf input < bound → Eval program (fun _ => TreeCode.normalizationInput t args input) program
-      (TreeCode.optional TreeCode.normalization (TreeCode.getNormalization t args input))
+      (TreeCode.optional TreeCode.executableNormalization (TreeCode.getNormalization t args input))
   list : ∀ {n : Nat} (args : List (CutProgram n)) (input : QuotedTree),
     sizeOf input < bound → Eval program (fun _ => TreeCode.normalizationsInput args input) program
-      (TreeCode.optional TreeCode.normalizations (TreeCode.getNormalizations args input))
+      (TreeCode.optional TreeCode.executableNormalizations (TreeCode.getNormalizations args input))
 
 theorem Eval.weaken {program : TreeExpr 1} {m : Nat} {env : Fin m → QuotedTree}
     {e : TreeExpr m} {v : QuotedTree} (h : Eval program env e v) (x : QuotedTree) :
@@ -329,24 +316,24 @@ theorem normalBot_executes {program : TreeExpr 1} {m n : Nat} {env : Fin m → Q
     {source : TreeExpr m} (t : CutProgram n) (args : List (CutProgram n)) (input : QuotedTree)
     (ht : Eval program env source (TreeCode.program t)) :
     Eval program env (normalBot source)
-      (TreeCode.optional TreeCode.normalization (TreeCode.getNormalization t args (TreeCode.tag 0 input))) := by
+      (TreeCode.optional TreeCode.executableNormalization (TreeCode.getNormalization t args (TreeCode.tag 0 input))) := by
   rw [TreeCode.getNormalization.eq_def]
   simp only [TreeCode.tag, TreeCode.getNat_nat]
   cases t <;>
     simpa [normalBot, TreeCode.program, TreeCode.tag, QuotedTree.hasTag, QuotedTree.first,
-      TreeCode.optional, TreeCode.normalization, TreeCode.nat, TreeCode.acceptTag] using
+      TreeCode.optional, TreeCode.executableNormalization, TreeCode.nat, TreeCode.acceptTag] using
       (Eval.guardTag (k := 1) ht (Eval.literal env (TreeCode.acceptTag 0)))
 
 theorem normalTop_executes {program : TreeExpr 1} {m n : Nat} {env : Fin m → QuotedTree}
     {source : TreeExpr m} (t : CutProgram n) (args : List (CutProgram n)) (input : QuotedTree)
     (ht : Eval program env source (TreeCode.program t)) :
     Eval program env (normalTop source)
-      (TreeCode.optional TreeCode.normalization (TreeCode.getNormalization t args (TreeCode.tag 1 input))) := by
+      (TreeCode.optional TreeCode.executableNormalization (TreeCode.getNormalization t args (TreeCode.tag 1 input))) := by
   rw [TreeCode.getNormalization.eq_def]
   simp only [TreeCode.tag, TreeCode.getNat_nat]
   cases t <;>
     simpa [normalTop, TreeCode.program, TreeCode.tag, QuotedTree.hasTag, QuotedTree.first,
-      TreeCode.optional, TreeCode.normalization, TreeCode.nat, TreeCode.acceptTag] using
+      TreeCode.optional, TreeCode.executableNormalization, TreeCode.nat, TreeCode.acceptTag] using
       (Eval.guardTag (k := 2) ht (Eval.literal env (TreeCode.acceptTag 1)))
 
 theorem normalVar_executes {program : TreeExpr 1} {m n bound : Nat} {env : Fin m → QuotedTree}
@@ -355,16 +342,16 @@ theorem normalVar_executes {program : TreeExpr 1} {m n bound : Nat} {env : Fin m
     (ha : Eval program env pending (TreeCode.list TreeCode.program args)) (hp : Eval program env proof input)
     (ih : NormalizationBelow program bound) (hs : sizeOf input < bound) :
     Eval program env (normalVar scope source pending proof)
-      (TreeCode.optional TreeCode.normalization (TreeCode.getNormalization t args (TreeCode.tag 2 input))) := by
+      (TreeCode.optional TreeCode.executableNormalization (TreeCode.getNormalization t args (TreeCode.tag 2 input))) := by
   rw [TreeCode.getNormalization.eq_def]
   simp only [TreeCode.tag, TreeCode.getNat_nat]
   cases t <;> try (exact Eval.guardTag_reject (k := 0) ht (by rfl))
   case var v =>
     apply Eval.guardTag_accept ht (by rfl)
     have hrec := Eval.normalizationsCall hn ha hp (ih.list args input hs)
-    have hmap := Eval.taggedOption (k := 2) hrec
+    have hmap := Eval.attachOption (k := 2) (Eval.second ht) hrec
     cases h : TreeCode.getNormalizations args input <;>
-      simpa [h, TreeCode.mapOption, TreeCode.optional, TreeCode.normalization] using hmap
+      simpa [h, TreeCode.attachOption, TreeCode.optional, TreeCode.executableNormalization, TreeCode.program, TreeCode.tag, QuotedTree.second] using hmap
 
 theorem normalApp_executes {program : TreeExpr 1} {m n bound : Nat} {env : Fin m → QuotedTree}
     {scope source pending proof : TreeExpr m} (t : CutProgram n) (args : List (CutProgram n)) (input : QuotedTree)
@@ -372,7 +359,7 @@ theorem normalApp_executes {program : TreeExpr 1} {m n bound : Nat} {env : Fin m
     (ha : Eval program env pending (TreeCode.list TreeCode.program args)) (hp : Eval program env proof input)
     (ih : NormalizationBelow program bound) (hs : sizeOf input < bound) :
     Eval program env (normalApp scope source pending proof)
-      (TreeCode.optional TreeCode.normalization (TreeCode.getNormalization t args (TreeCode.tag 3 input))) := by
+      (TreeCode.optional TreeCode.executableNormalization (TreeCode.getNormalization t args (TreeCode.tag 3 input))) := by
   rw [TreeCode.getNormalization.eq_def]
   simp only [TreeCode.tag, TreeCode.getNat_nat]
   cases t <;> try (exact Eval.guardTag_reject (k := 3) ht (by rfl))
@@ -381,7 +368,7 @@ theorem normalApp_executes {program : TreeExpr 1} {m n bound : Nat} {env : Fin m
     have hrec := Eval.normalizationCall hn (Eval.first (Eval.second ht)) (Eval.node (Eval.second (Eval.second ht)) ha) hp (ih.single f (x :: args) input hs)
     have hmap := Eval.taggedOption (k := 3) hrec
     cases h : TreeCode.getNormalization f (x :: args) input <;>
-      simpa [h, TreeCode.mapOption, TreeCode.optional, TreeCode.normalization] using hmap
+      simpa [h, TreeCode.mapOption, TreeCode.optional, TreeCode.executableNormalization] using hmap
 
 theorem normalLam_executes {program : TreeExpr 1} {m n bound : Nat} {env : Fin m → QuotedTree}
     {scope source pending proof : TreeExpr m} (t : CutProgram n) (args : List (CutProgram n)) (input : QuotedTree)
@@ -389,7 +376,7 @@ theorem normalLam_executes {program : TreeExpr 1} {m n bound : Nat} {env : Fin m
     (ha : Eval program env pending (TreeCode.list TreeCode.program args)) (hp : Eval program env proof input)
     (ih : NormalizationBelow program bound) (hs : sizeOf input < bound) :
     Eval program env (normalLam scope source pending proof)
-      (TreeCode.optional TreeCode.normalization (TreeCode.getNormalization t args (TreeCode.tag 4 input))) := by
+      (TreeCode.optional TreeCode.executableNormalization (TreeCode.getNormalization t args (TreeCode.tag 4 input))) := by
   rw [TreeCode.getNormalization.eq_def]
   simp only [TreeCode.tag, TreeCode.getNat_nat]
   cases t <;> try (exact Eval.guardTag_reject (k := 5) ht (by rfl))
@@ -401,7 +388,7 @@ theorem normalLam_executes {program : TreeExpr 1} {m n bound : Nat} {env : Fin m
       have hrec := Eval.normalizationCall (Eval.node (Eval.leaf _) hn) (Eval.second ht) (Eval.leaf _) hp (ih.single body [] input hs)
       have hmap := Eval.taggedOption (k := 4) hrec
       cases h : TreeCode.getNormalization body [] input <;>
-        simpa [h, TreeCode.mapOption, TreeCode.optional, TreeCode.normalization] using hmap
+        simpa [h, TreeCode.mapOption, TreeCode.optional, TreeCode.executableNormalization] using hmap
     | cons x xs => exact .branchNode ha (.leaf _)
 
 theorem normalKon_executes {program : TreeExpr 1} {m n bound : Nat} {env : Fin m → QuotedTree}
@@ -410,7 +397,7 @@ theorem normalKon_executes {program : TreeExpr 1} {m n bound : Nat} {env : Fin m
     (ha : Eval program env pending (TreeCode.list TreeCode.program args)) (hp : Eval program env proof input)
     (ih : NormalizationBelow program bound) (hs : sizeOf input < bound) :
     Eval program env (normalKon scope source pending proof)
-      (TreeCode.optional TreeCode.normalization (TreeCode.getNormalization t args (TreeCode.tag 6 input))) := by
+      (TreeCode.optional TreeCode.executableNormalization (TreeCode.getNormalization t args (TreeCode.tag 6 input))) := by
   rw [TreeCode.getNormalization.eq_def]
   simp only [TreeCode.tag, TreeCode.getNat_nat]
   cases t <;> try (exact Eval.guardTag_reject (k := 6) ht (by rfl))
@@ -422,7 +409,7 @@ theorem normalKon_executes {program : TreeExpr 1} {m n bound : Nat} {env : Fin m
       have hrec := Eval.normalizationCall hn (Eval.second ht) (Eval.leaf _) hp (ih.single body [] input hs)
       have hmap := Eval.taggedOption (k := 6) hrec
       cases h : TreeCode.getNormalization body [] input <;>
-        simpa [h, TreeCode.mapOption, TreeCode.optional, TreeCode.normalization] using hmap
+        simpa [h, TreeCode.mapOption, TreeCode.optional, TreeCode.executableNormalization] using hmap
     | cons x xs => exact .branchNode ha (.leaf _)
 
 theorem normalBeta_executes {program : TreeExpr 1} {m n bound : Nat} {env : Fin m → QuotedTree}
@@ -431,7 +418,7 @@ theorem normalBeta_executes {program : TreeExpr 1} {m n bound : Nat} {env : Fin 
     (ha : Eval program env pending (TreeCode.list TreeCode.program args)) (hp : Eval program env proof input)
     (ih : NormalizationBelow program bound) (hs : sizeOf input < bound) :
     Eval program env (normalBeta scope source pending proof)
-      (TreeCode.optional TreeCode.normalization (TreeCode.getNormalization t args (TreeCode.tag 5 input))) := by
+      (TreeCode.optional TreeCode.executableNormalization (TreeCode.getNormalization t args (TreeCode.tag 5 input))) := by
   rw [TreeCode.getNormalization.eq_def]
   simp only [TreeCode.tag, TreeCode.getNat_nat]
   cases t <;> try (exact Eval.guardTag_reject (k := 5) ht (by rfl))
@@ -449,7 +436,7 @@ theorem normalBeta_executes {program : TreeExpr 1} {m n bound : Nat} {env : Fin 
       have hrec := Eval.normalizationCall hn' hb (Eval.var _ 0) hp' (ih.single (body.substZero x) xs input hs)
       have hmap := Eval.taggedOption (k := 5) hrec
       cases h : TreeCode.getNormalization (body.substZero x) xs input <;>
-        simpa [h, TreeCode.mapOption, TreeCode.optional, TreeCode.normalization] using hmap
+        simpa [h, TreeCode.mapOption, TreeCode.optional, TreeCode.executableNormalization] using hmap
 
 theorem normalDrop_executes {program : TreeExpr 1} {m n bound : Nat} {env : Fin m → QuotedTree}
     {scope source pending proof : TreeExpr m} (t : CutProgram n) (args : List (CutProgram n)) (input : QuotedTree)
@@ -457,7 +444,7 @@ theorem normalDrop_executes {program : TreeExpr 1} {m n bound : Nat} {env : Fin 
     (ha : Eval program env pending (TreeCode.list TreeCode.program args)) (hp : Eval program env proof input)
     (ih : NormalizationBelow program bound) (hs : sizeOf input < bound) :
     Eval program env (normalDrop scope source pending proof)
-      (TreeCode.optional TreeCode.normalization (TreeCode.getNormalization t args (TreeCode.tag 7 input))) := by
+      (TreeCode.optional TreeCode.executableNormalization (TreeCode.getNormalization t args (TreeCode.tag 7 input))) := by
   rw [TreeCode.getNormalization.eq_def]
   simp only [TreeCode.tag, TreeCode.getNat_nat]
   cases t <;> try (exact Eval.guardTag_reject (k := 6) ht (by rfl))
@@ -473,7 +460,7 @@ theorem normalDrop_executes {program : TreeExpr 1} {m n bound : Nat} {env : Fin 
       have hrec := Eval.normalizationCall hn' (Eval.second ht') (Eval.var _ 0) hp' (ih.single body xs input hs)
       have hmap := Eval.taggedOption (k := 7) hrec
       cases h : TreeCode.getNormalization body xs input <;>
-        simpa [h, TreeCode.mapOption, TreeCode.optional, TreeCode.normalization] using hmap
+        simpa [h, TreeCode.mapOption, TreeCode.optional, TreeCode.executableNormalization] using hmap
 
 theorem normalJoin_executes {program : TreeExpr 1} {m n bound : Nat} {env : Fin m → QuotedTree}
     {scope source pending proof : TreeExpr m} (t : CutProgram n) (args : List (CutProgram n)) (input : QuotedTree)
@@ -481,7 +468,7 @@ theorem normalJoin_executes {program : TreeExpr 1} {m n bound : Nat} {env : Fin 
     (ha : Eval program env pending (TreeCode.list TreeCode.program args)) (hp : Eval program env proof input)
     (ih : NormalizationBelow program bound) (hs : sizeOf input < bound) :
     Eval program env (normalJoin scope source pending proof)
-      (TreeCode.optional TreeCode.normalization (TreeCode.getNormalization t args (TreeCode.tag 8 input))) := by
+      (TreeCode.optional TreeCode.executableNormalization (TreeCode.getNormalization t args (TreeCode.tag 8 input))) := by
   rw [TreeCode.getNormalization.eq_def]
   simp only [TreeCode.tag, TreeCode.getNat_nat]
   cases t <;> try (exact Eval.guardTag_reject (k := 4) ht (by rfl))
@@ -501,7 +488,7 @@ theorem normalJoin_executes {program : TreeExpr 1} {m n bound : Nat} {env : Fin 
       have hpair := Eval.taggedPairOptions_raw (k := 8) hf hg
       cases hf' : TreeCode.getNormalization f args h <;>
         cases hg' : TreeCode.getNormalization g args k <;>
-        simpa [hf', hg', TreeCode.optional, TreeCode.mergeOptions, TreeCode.normalization] using hpair
+        simpa [hf', hg', TreeCode.optional, TreeCode.mergeOptions, TreeCode.executableNormalization] using hpair
 
 set_option linter.unusedSimpArgs false in
 theorem normalProject_executes {program : TreeExpr 1} {m n bound : Nat} {env : Fin m → QuotedTree}
@@ -510,7 +497,7 @@ theorem normalProject_executes {program : TreeExpr 1} {m n bound : Nat} {env : F
     (ha : Eval program env pending (TreeCode.list TreeCode.program args)) (hp : Eval program env proof input)
     (ih : NormalizationBelow program bound) (hs : sizeOf input < bound) :
     Eval program env (normalProject scope source pending proof)
-      (TreeCode.optional TreeCode.normalization (TreeCode.getNormalization t args (TreeCode.tag 9 input))) := by
+      (TreeCode.optional TreeCode.executableNormalization (TreeCode.getNormalization t args (TreeCode.tag 9 input))) := by
   rw [TreeCode.getNormalization.eq_def]
   simp only [TreeCode.tag, TreeCode.getNat_nat]
   cases input with
@@ -559,7 +546,7 @@ theorem normalProject_executes {program : TreeExpr 1} {m n bound : Nat} {env : F
               | some cert =>
                 simp only [hargs', Option.bind_some]
                 apply Eval.bindOption_some (by simpa [hc', TreeCode.optional] using hc)
-                let cCode := TreeCode.normalization cert
+                let cCode := TreeCode.executableNormalization cert
                 have hd := Eval.parseDecoration (Eval.var _ 2) (((ht.weaken sCode).weaken aCode).weaken cCode)
                   ((((Eval.first (Eval.second (Eval.second (Eval.second hp)))).weaken sCode).weaken aCode).weaken cCode)
                 simp only [QuotedTree.first, QuotedTree.second] at hd
@@ -570,7 +557,7 @@ theorem normalProject_executes {program : TreeExpr 1} {m n bound : Nat} {env : F
                 | some deco =>
                   simp only [hargs', Option.bind_some]
                   apply Eval.bindOption_some (by simpa [hd', TreeCode.optional] using hd)
-                  let dCode := TreeCode.decoration deco
+                  let dCode := TreeCode.executableDecoration deco
                   have hds := Eval.invoke (Eval.triple (Eval.var _ 2)
                     ((((ha.weaken sCode).weaken aCode).weaken cCode).weaken dCode)
                     (((((Eval.second (Eval.second (Eval.second (Eval.second hp)))).weaken sCode).weaken aCode).weaken cCode).weaken dCode))
@@ -580,7 +567,7 @@ theorem normalProject_executes {program : TreeExpr 1} {m n bound : Nat} {env : F
                     simp only [hds', Option.bind_none, TreeCode.optional]
                     exact .bindOption_none (by simpa [hds', TreeCode.optional] using hds)
                   | some decos =>
-                    simp only [hds', Option.bind_some, TreeCode.optional, TreeCode.normalization]
+                    simp only [hds', Option.bind_some, TreeCode.optional, TreeCode.executableNormalization]
                     apply Eval.bindOption_some (by simpa [hds', TreeCode.optional] using hds)
                     exact .node (.leaf _) (.syntaxTag (.node (.var _ 4)
                       (.node (.var _ 3) (.node (.var _ 2) (.node (.var _ 1) (.var _ 0))))))
@@ -591,7 +578,7 @@ theorem normalArrow_executes {program : TreeExpr 1} {m n bound : Nat} {env : Fin
     (ha : Eval program env pending (TreeCode.list TreeCode.program args)) (hp : Eval program env proof input)
     (ih : NormalizationBelow program bound) (hs : sizeOf input < bound) :
     Eval program env (normalArrow scope source pending proof)
-      (TreeCode.optional TreeCode.normalization (TreeCode.getNormalization t args (TreeCode.tag 10 input))) := by
+      (TreeCode.optional TreeCode.executableNormalization (TreeCode.getNormalization t args (TreeCode.tag 10 input))) := by
   rw [TreeCode.getNormalization.eq_def]
   simp only [TreeCode.tag, TreeCode.getNat_nat]
   cases t <;> try (exact Eval.guardTag_reject (k := 7) ht (by rfl))
@@ -645,7 +632,9 @@ theorem normalArrow_executes {program : TreeExpr 1} {m n bound : Nat} {env : Fin
               | some cert =>
                 simp only [TreeCode.optional]
                 apply Eval.bindOption_some (by simpa [hc', TreeCode.optional] using hc)
-                exact .node (.leaf _) (.syntaxTag (.node (.var _ 1) (.var _ 0)))
+                exact .node (.leaf _) (.syntaxTag (.node (.var _ 1) (.node
+                  ((Eval.second (Eval.second (Eval.first (Eval.second ht5)))).weaken (TreeCode.executableNormalization cert))
+                  (.var _ 0))))
             · simp only [he, ↓reduceDIte, TreeCode.optional]
               exact Eval.guardEqual_reject hfold hdomain (fun h => he (TreeCode.projection_injective h))
 
@@ -656,7 +645,7 @@ theorem normalIgnorePartial_executes {program : TreeExpr 1} {m n bound : Nat} {e
     (ha : Eval program env pending (TreeCode.list TreeCode.program args)) (hp : Eval program env proof input)
     (ih : NormalizationBelow program bound) (hs : sizeOf input < bound) :
     Eval program env (normalIgnorePartial scope source pending proof)
-      (TreeCode.optional TreeCode.normalization (TreeCode.getNormalization t args (TreeCode.tag 11 input))) := by
+      (TreeCode.optional TreeCode.executableNormalization (TreeCode.getNormalization t args (TreeCode.tag 11 input))) := by
   rw [TreeCode.getNormalization.eq_def]
   simp only [TreeCode.tag, TreeCode.getNat_nat]
   cases t <;> try (exact Eval.guardTag_reject (k := 7) ht (by rfl))
@@ -700,7 +689,7 @@ theorem normalIgnorePartial_executes {program : TreeExpr 1} {m n bound : Nat} {e
           by_cases hz0 : zeros.all CutProgram.isZero = true
           · by_cases hl : args.length ≤ zeros.length
             · cases hc' : TreeCode.getNormalization (f.apps zeros) [] child <;>
-                simp [hz0, hl, hc', TreeCode.optional, TreeCode.normalization, TreeCode.attachOption]
+                simp [hz0, hl, hc', TreeCode.optional, TreeCode.executableNormalization, TreeCode.attachOption]
             · simp [hz0, hl, TreeCode.optional]
           · simp [hz0, TreeCode.optional]
         · have heCode : TreeCode.projection p ≠ TreeCode.projection (.botMask zeros.length) :=
@@ -714,7 +703,7 @@ theorem normalIgnoreFull_executes {program : TreeExpr 1} {m n bound : Nat} {env 
     (ha : Eval program env pending (TreeCode.list TreeCode.program args)) (hp : Eval program env proof input)
     (ih : NormalizationBelow program bound) (hs : sizeOf input < bound) :
     Eval program env (normalIgnoreFull scope source pending proof)
-      (TreeCode.optional TreeCode.normalization (TreeCode.getNormalization t args (TreeCode.tag 12 input))) := by
+      (TreeCode.optional TreeCode.executableNormalization (TreeCode.getNormalization t args (TreeCode.tag 12 input))) := by
   rw [TreeCode.getNormalization.eq_def]
   simp only [TreeCode.tag, TreeCode.getNat_nat]
   cases t <;> try (exact Eval.guardTag_reject (k := 7) ht (by rfl))
@@ -791,7 +780,7 @@ theorem normalIgnoreFull_executes {program : TreeExpr 1} {m n bound : Nat} {env 
                     · by_cases haEq : front ++ rest = args
                       · subst args
                         cases hc' : TreeCode.getNormalization (f.apps zeros) rest child <;>
-                          simp [hz0, hl, hc', TreeCode.optional, TreeCode.normalization, TreeCode.attachTripleOption]; rfl
+                          simp [hz0, hl, hc', TreeCode.optional, TreeCode.executableNormalization, TreeCode.attachTripleOption]; rfl
                       · have haCode : TreeCode.list TreeCode.program (front ++ rest) ≠ TreeCode.list TreeCode.program args :=
                           fun h => haEq (TreeCode.list_injective TreeCode.program_injective h)
                         simp [hz0, hl, haEq, haCode, TreeCode.optional]
@@ -931,13 +920,13 @@ theorem normalizationParser_below (bound : Nat) : NormalizationBelow normalizati
           have hchild := below.single t [] child (by simp only [QuotedTree.node.sizeOf_spec]; omega)
           have hmore := below.list args more (by simp only [QuotedTree.node.sizeOf_spec]; omega)
           have he : TreeCode.mergeOptionValues
-              (TreeCode.optional TreeCode.normalization (TreeCode.getNormalization t [] child))
-              (TreeCode.optional TreeCode.normalizations (TreeCode.getNormalizations args more)) =
-              TreeCode.optional TreeCode.normalizations (TreeCode.getNormalizations (t :: args) (.node child more)) := by
+              (TreeCode.optional TreeCode.executableNormalization (TreeCode.getNormalization t [] child))
+              (TreeCode.optional TreeCode.executableNormalizations (TreeCode.getNormalizations args more)) =
+              TreeCode.optional TreeCode.executableNormalizations (TreeCode.getNormalizations (t :: args) (.node child more)) := by
             cases hc : TreeCode.getNormalization t [] child <;>
               cases hm : TreeCode.getNormalizations args more <;>
               simp [TreeCode.getNormalizations, hc, hm, TreeCode.optional,
-                TreeCode.mergeOptionValues, TreeCode.normalizations]
+                TreeCode.mergeOptionValues, TreeCode.executableNormalizations]
           rw [← he]
           exact .pairOptionValues_raw
             (.normalizationCall (.var _ 7) (.var _ 1) (.leaf _) (.var _ 3) hchild)
@@ -946,18 +935,18 @@ theorem normalizationParser_below (bound : Nat) : NormalizationBelow normalizati
 
 theorem normalizationParser_executes {n : Nat} (t : CutProgram n) (args : List (CutProgram n)) (input : QuotedTree) :
     Eval normalizationParser (fun _ => TreeCode.normalizationInput t args input) normalizationParser
-      (TreeCode.optional TreeCode.normalization (TreeCode.getNormalization t args input)) :=
+      (TreeCode.optional TreeCode.executableNormalization (TreeCode.getNormalization t args input)) :=
   (normalizationParser_below (sizeOf input + 1)).single t args input (Nat.lt_succ_self _)
 
 theorem normalizationsParser_executes {n : Nat} (args : List (CutProgram n)) (input : QuotedTree) :
     Eval normalizationParser (fun _ => TreeCode.normalizationsInput args input) normalizationParser
-      (TreeCode.optional TreeCode.normalizations (TreeCode.getNormalizations args input)) :=
+      (TreeCode.optional TreeCode.executableNormalizations (TreeCode.getNormalizations args input)) :=
   (normalizationParser_below (sizeOf input + 1)).list args input (Nat.lt_succ_self _)
 
 theorem normalizationParser_realizes {n : Nat} (t : CutProgram n) (args : List (CutProgram n)) (input : QuotedTree) :
     Observation.Behavior.app (Algebra.denote (Term.treeProgram normalizationParser))
       (Observation.Behavior.quoteTree (TreeCode.normalizationInput t args input)) =
-      Observation.Behavior.quoteTree (TreeCode.optional TreeCode.normalization (TreeCode.getNormalization t args input)) :=
+      Observation.Behavior.quoteTree (TreeCode.optional TreeCode.executableNormalization (TreeCode.getNormalization t args input)) :=
   realizes (normalizationParser_executes t args input)
 
 end Hstar.TreeExpr

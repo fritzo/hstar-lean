@@ -24,6 +24,10 @@ def mapOption (k : Nat) : QuotedTree → QuotedTree
   | .leaf => .leaf
   | .node _ x => .node .leaf (tag k x)
 
+def attachOption (k : Nat) (head : QuotedTree) : QuotedTree → QuotedTree
+  | .leaf => .leaf
+  | .node _ tail => .node .leaf (tag k (.node head tail))
+
 def mergeOptionValues : QuotedTree → QuotedTree → QuotedTree
   | .node _ a, .node _ b => .node .leaf (.node a b)
   | _, _ => .leaf
@@ -39,6 +43,18 @@ theorem mergeOptions_optional (k : Nat) (a b : Option QuotedTree) :
 end TreeCode
 
 namespace TreeExpr
+
+def attachOption {n : Nat} (k : Nat) (head body : TreeExpr n) : TreeExpr n :=
+  bindOption body (some (.node (.literal (TreeCode.nat k)) (.node (head.rename Fin.succ) (.var 0))))
+
+theorem Eval.attachOption {program : TreeExpr 1} {n : Nat} {env : Fin n → QuotedTree}
+    {k : Nat} {a b : TreeExpr n} {x y : QuotedTree}
+    (ha : Eval program env a x) (hb : Eval program env b y) :
+    Eval program env (TreeExpr.attachOption k a b) (TreeCode.attachOption k x y) := by
+  cases y with
+  | leaf => exact .bindOption_none hb
+  | node mark y => exact .bindOption_some hb (.node (.leaf _) (.node (.literal _ _)
+      (.node (ha.rename Fin.succ (Fin.cases y env) (fun _ => rfl)) (.var _ 0))))
 
 def pairOptionValues {n : Nat} (a b : TreeExpr n) : TreeExpr n :=
   bindOption a (bindOption (b.rename Fin.succ) (some (.node (.var 1) (.var 0))))

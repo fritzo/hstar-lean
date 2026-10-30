@@ -3,10 +3,10 @@ module
 public import Hstar.ProjectionTreeProgram
 public import Hstar.TreeParserBuilders
 public import Hstar.TreeDispatch
-public import Hstar.TreeDecorationCode
+public import Hstar.ExecutableDecorationCode
 
 /-!
-# Recursive checking of projection-decoration trees
+# Recursive checking of projection-executableDecoration trees
 
 Runtime source and target data are tree codes. The recursive measure is the
 certificate tree, independent of either declared program's size.
@@ -18,13 +18,13 @@ namespace Hstar
 
 namespace TreeCode
 
-def acceptTag (k : Nat) : QuotedTree := .node .leaf (tag k)
+def acceptTag (k : Nat) (payload : QuotedTree := .leaf) : QuotedTree := .node .leaf (tag k payload)
 
 def guardTags (k : Nat) (source target value : QuotedTree) : QuotedTree :=
   if source.hasTag k then if target.hasTag k then value else .leaf else .leaf
 
 def decorationTable (source target b3 b4 b5 b6 b7 b8 : QuotedTree) : List (QuotedTree × QuotedTree) :=
-  [(nat 0, guardTags 0 source target (if source == target then acceptTag 0 else .leaf)),
+  [(nat 0, guardTags 0 source target (if source == target then acceptTag 0 source.second else .leaf)),
    (nat 1, guardTags 1 source target (acceptTag 1)),
    (nat 2, guardTags 2 source target (acceptTag 2)),
    (nat 3, guardTags 3 source target b3),
@@ -47,8 +47,8 @@ def parsedDecoration (source target : QuotedTree) : QuotedTree → QuotedTree
     TreeExpr.dispatchValue key (decorationTable source target binary.1 binary.2
       (mapOption 5 (parsedDecoration source.second target.second payload))
       (mapOption 6 (parsedDecoration source.second target.second payload))
-      (mapOption 7 (parsedDecoration source.second.second target.second.second payload))
-      (mapOption 8 (parsedDecoration source target.second.second payload)))
+      (attachOption 7 source.second.first (parsedDecoration source.second.second target.second.second payload))
+      (attachOption 8 target.second.first (parsedDecoration source target.second.second payload)))
 
 private def programTag {n : Nat} : CutProgram n → Nat
   | .var _ => 0 | .bot => 1 | .top => 2 | .app _ _ => 3
@@ -89,6 +89,8 @@ private theorem projection_injective : Function.Injective projection := by
 
 private theorem mapOption_leaf (k : Nat) : mapOption k .leaf = .leaf := rfl
 
+private theorem attachOption_leaf (k : Nat) (head : QuotedTree) : attachOption k head .leaf = .leaf := rfl
+
 private theorem optional_none {α : Type} (encode : α → QuotedTree) :
     optional encode none = .leaf := rfl
 
@@ -106,16 +108,20 @@ private theorem mapOption_optional {α : Type} (k : Nat) (encode : α → Quoted
     mapOption k (optional encode o) = optional (fun x => tag k (encode x)) o := by
   cases o <;> rfl
 
+private theorem attachOption_optional {α : Type} (k : Nat) (head : QuotedTree) (encode : α → QuotedTree) (o : Option α) :
+    attachOption k head (optional encode o) = optional (fun x => tag k (.node head (encode x))) o := by
+  cases o <;> rfl
+
 private theorem mergeOptions_decoration_app {n : Nat} {f g x y : CutProgram n}
     (a : Option (CutDecoration f g)) (b : Option (CutDecoration x y)) :
-    mergeOptions 3 (optional decoration a) (optional decoration b) =
-      optional decoration (do return CutDecoration.app (← a) (← b)) := by
+    mergeOptions 3 (optional executableDecoration a) (optional executableDecoration b) =
+      optional executableDecoration (do return CutDecoration.app (← a) (← b)) := by
   cases a <;> cases b <;> rfl
 
 private theorem mergeOptions_decoration_join {n : Nat} {f g x y : CutProgram n}
     (a : Option (CutDecoration f g)) (b : Option (CutDecoration x y)) :
-    mergeOptions 4 (optional decoration a) (optional decoration b) =
-      optional decoration (do return CutDecoration.join (← a) (← b)) := by
+    mergeOptions 4 (optional executableDecoration a) (optional executableDecoration b) =
+      optional executableDecoration (do return CutDecoration.join (← a) (← b)) := by
   cases a <;> cases b <;> rfl
 
 set_option linter.unusedSimpArgs false in
@@ -123,7 +129,7 @@ set_option maxRecDepth 4000 in
 set_option maxHeartbeats 4000000 in
 theorem parsedDecoration_correct {n : Nat} (source target : CutProgram n) (input : QuotedTree) :
     parsedDecoration (program source) (program target) input =
-      optional decoration (getDecoration source target input) :=
+      optional executableDecoration (getDecoration source target input) :=
   match input with
   | .leaf => by rw [getDecoration]; rfl
   | .node key payload => by
@@ -145,11 +151,11 @@ theorem parsedDecoration_correct {n : Nat} (source target : CutProgram n) (input
           simp [getNat_nat, decorationTable, TreeExpr.dispatchValue, guardTags,
             getNat, QuotedTree.hasTag, first_program, second_program, programTag, programPayload,
             first_node, first_leaf, second_node, second_leaf, tag, nat, program_injective.eq_iff,
-            optional_none, optional_some, mapOption_leaf, acceptTag, nat_injective.eq_iff, projection_injective.eq_iff,
-            parsedDecoration_correct, mapOption_optional, optional_map, getDecoration_leaf, Fin.val_inj,
-            decoration, mergeOptions_decoration_app, mergeOptions_decoration_join]
+            optional_none, optional_some, mapOption_leaf, attachOption_leaf, acceptTag, nat_injective.eq_iff, projection_injective.eq_iff,
+            parsedDecoration_correct, attachOption_optional, mapOption_optional, optional_map, getDecoration_leaf, Fin.val_inj,
+            executableDecoration, mergeOptions_decoration_app, mergeOptions_decoration_join]
         all_goals
-          split <;> subst_vars <;> simp_all [optional_none, optional_some, decoration, mapOption_optional, optional_map, tag, nat]
+          split <;> subst_vars <;> simp_all [optional_none, optional_some, executableDecoration, attachOption_optional, mapOption_optional, optional_map, tag, nat]
       | j + 9 =>
         simp [getNat_nat, decorationTable, TreeExpr.dispatchValue, nat, optional]
 
@@ -179,7 +185,7 @@ def decorationParser : TreeExpr 1 :=
       (.branch (.var 0) .leaf
         (dispatch (.var 1)
           [(TreeCode.nat 0, guardTags 0 (.var 5) (.var 3)
-              (guardEqual (.var 5) (.var 3) (.literal (TreeCode.acceptTag 0)))),
+              (guardEqual (.var 5) (.var 3) (some (.node (.literal (TreeCode.nat 0)) (right (.var 5)))))),
            (TreeCode.nat 1, guardTags 1 (.var 5) (.var 3) (.literal (TreeCode.acceptTag 1))),
            (TreeCode.nat 2, guardTags 2 (.var 5) (.var 3) (.literal (TreeCode.acceptTag 2))),
            (TreeCode.nat 3, guardTags 3 (.var 5) (.var 3) (decorationBinary 3 (.var 5) (.var 3) (.var 0))),
@@ -190,9 +196,9 @@ def decorationParser : TreeExpr 1 :=
               (taggedOption 6 (.recur (triple (right (.var 5)) (right (.var 3)) (.var 0))))),
            (TreeCode.nat 7, guardTags 7 (.var 5) (.var 3)
               (guardEqual (left (right (.var 5))) (left (right (.var 3)))
-                (taggedOption 7 (.recur (triple (right (right (.var 5))) (right (right (.var 3))) (.var 0)))))),
+                (attachOption 7 (left (right (.var 5))) (.recur (triple (right (right (.var 5))) (right (right (.var 3))) (.var 0)))))),
            (TreeCode.nat 8, guardTag 7 (.var 3)
-              (taggedOption 8 (.recur (triple (.var 5) (right (right (.var 3))) (.var 0)))))])))
+              (attachOption 8 (left (right (.var 3))) (.recur (triple (.var 5) (right (right (.var 3))) (.var 0)))))])))
 
 theorem decorationParser_executes (source target input : QuotedTree) :
     Eval decorationParser (fun _ => .node source (.node target input)) decorationParser
@@ -208,7 +214,7 @@ theorem decorationParser_executes (source target input : QuotedTree) :
     apply Eval.dispatch (.var _ _) _ (.leaf _)
     refine .cons ⟨rfl, ?_⟩ (.cons ⟨rfl, ?_⟩ (.cons ⟨rfl, ?_⟩ (.cons ⟨rfl, ?_⟩
       (.cons ⟨rfl, ?_⟩ (.cons ⟨rfl, ?_⟩ (.cons ⟨rfl, ?_⟩ (.cons ⟨rfl, ?_⟩ (.cons ⟨rfl, ?_⟩ .nil))))))))
-    · exact .guardTags (.var _ _) (.var _ _) (.guardEqual (.var _ _) (.var _ _) (.literal _ _))
+    · exact .guardTags (.var _ _) (.var _ _) (.guardEqual (.var _ _) (.var _ _) (.node (.leaf _) (.node (.literal _ _) (.second (.var _ _)))))
     · exact .guardTags (.var _ _) (.var _ _) (.literal _ _)
     · exact .guardTags (.var _ _) (.var _ _) (.literal _ _)
     · apply Eval.guardTags (.var _ _) (.var _ _)
@@ -235,9 +241,9 @@ theorem decorationParser_executes (source target input : QuotedTree) :
           (decorationParser_executes _ _ payload)))
     · exact .guardTags (.var _ _) (.var _ _)
         (.guardEqual (.first (.second (.var _ _))) (.first (.second (.var _ _)))
-          (.taggedOption (.recur (.triple (.second (.second (.var _ _)))
+          (.attachOption (.first (.second (.var _ _))) (.recur (.triple (.second (.second (.var _ _)))
             (.second (.second (.var _ _))) (.var _ _)) (decorationParser_executes _ _ payload))))
-    · exact .guardTag (.var _ _) (.taggedOption
+    · exact .guardTag (.var _ _) (.attachOption (.first (.second (.var _ _)))
         (.recur (.triple (.var _ _) (.second (.second (.var _ _))) (.var _ _))
           (decorationParser_executes _ _ payload)))
 
