@@ -4,6 +4,9 @@ This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
 
+- [`Hstar/EtaProjections.lean`](../Hstar/EtaProjections.lean): finite projection
+  factorization, idempotence of all definable maps below I, and composition
+  as their greatest common lower bound.
 - [`Hstar/BohmEta.lean`](../Hstar/BohmEta.lean) and
   [`Hstar/BohmSpineMeet.lean`](../Hstar/BohmSpineMeet.lean): variable application,
   eta expansion, and shared-environment merging of head-spine comparisons.

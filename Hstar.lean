@@ -76,3 +76,4 @@ public import Hstar.BohmEta
 public import Hstar.ExchangeJoin
 public import Hstar.BohmNaryEta
 public import Hstar.ArgumentMasks
+public import Hstar.EtaProjections

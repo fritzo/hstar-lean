@@ -88,6 +88,12 @@ may duplicate the aggregate and use different witnesses for different copies.
 - **Retraction heads:** `BohmStrictness.lean` decides strictness of a finite
   normal tree by inspecting its heads. Every surviving head must be the
   first input, branchwise through joins and binders. Arguments are untouched.
+- **The interval below I:** every definable map below I is idempotent, and
+  composition computes the greatest common lower bound of any two such
+  maps (`EtaProjections.lean`). The finite proof factors every successful
+  eta comparison through a closed projection built from BOT, I, joins,
+  and arrows; Böhm density extends the result to all behaviors. Thus every
+  admissible composite `r ∘ s` is idempotent.
 - **First-order single heads:** arbitrary reordering and duplication of
   bound variables, with BOT/TOP arguments, compile to generated adjunctions.
   The original family covers the case with every binder used
