@@ -4,6 +4,12 @@ This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
 
+- [`Hstar/RigidifyingHeads.lean`](../Hstar/RigidifyingHeads.lean) and
+  [`Hstar/HeadNormalForms.lean`](../Hstar/HeadNormalForms.lean): reusable
+  finite BOT-controlled heads with open descriptors and captured rigid
+  values. Descriptor size is unrestricted; a source-bounded structural
+  normalizer uses the descriptor's active-prefix bound. The depth-two
+  mask theorem is an instance of this interface.
 - [`Hstar/RigidDepth.lean`](../Hstar/RigidDepth.lean): a refined bound on
   arguments needed to obtain a rigid head, excluding trailing ignored
   binders. The depth-two normalizer emits explicit ignored wrappers and

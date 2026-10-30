@@ -263,4 +263,9 @@ theorem Bohm.denote_runRigidRoot_closed {m : Nat} (t : Bohm 0)
   change (t.runRigidRoot Fin.elim0 xs h).toBohm.denote target = _
   rw [Bohm.toBohm_runRigidRoot, Bohm.denote_runRigid_closed]
 
+theorem Rigid.map_denote_toBohm {m : Nat} (xs : List (Rigid m)) (target : Fin m → Behavior) :
+    (xs.map Rigid.toBohm).map (Bohm.denote target) = xs.map (Rigid.denote target) := by
+  rw [List.map_map]
+  rfl
+
 end Hstar

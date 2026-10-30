@@ -173,6 +173,16 @@ size. This is a root bound; no general stability under arbitrary
 substitution is asserted. It is intended to keep later normalization
 stages from charging generated wrappers against the source budget.
 
+The local head rule is now abstracted in `RigidifyingHeads.lean` and
+`HeadNormalForms.lean`. A descriptor can be an arbitrarily large open
+normal tree with captured rigid values; only its active prefix must fit
+the probe. The normalizer's width bounds its separate source program,
+not the descriptor's size. The depth-two theorem now instantiates this
+generic checked normalizer instead of duplicating its recursion. This
+provides the interface needed to use a generated normal tree as the
+descriptor in a later stage; it does not yet construct arbitrary-depth
+normalization.
+
 The remaining target is a uniform construction for every prescribed depth,
 with a sufficiently large computable width. Neither the depth-one nor
 depth-two family is claimed dense in A. The general normalization argument
