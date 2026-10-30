@@ -344,11 +344,23 @@ Status and caveats:
   - `A B = I`, meaning the join of all `r ∘ s` equals I;
   - `r ∘ s ⊑ I → <r,s> ⊑ A`.
 
-  (Q1.A1) also proposes a rule making A greatest among such elements. The
-  notes say only "I believe" these characterize A. **Hunch**: it is
-  unchecked whether `a ⊑ <TOP,TOP>` forces a to be a join of Church pairs.
-  If true, these rules could give a short alternative statement of the
-  target.
+  These three rules are sound; hstar-z3's `simple_theory` uses them, with
+  the third as an equivalence. (Q1.A1) also proposes a greatest-element
+  rule, `a B = I, a ⊑ <TOP,TOP> ⊢ a ⊑ A`. **Incorrect** (checked by hand):
+  `a ⊑ <TOP,TOP>` does not force a to be a join of Church pairs. Take
+
+  ```text
+  a = <I,I> ⊔ λf. f (f BOT TOP) BOT
+  f = λr s. r BOT ⊔ K <s>          where <s> = λk. k s.
+  ```
+
+  Then `a ⊑ <TOP,TOP>`, and `a B = I ⊔ (BOT ∘ TOP) ∘ BOT = I`. Every
+  admissible retraction is strict (**proved**,
+  `SemiCandidate.lean::admissible_strict`), so `A f = K <TOP>` and
+  `A f I BOT = BOT`. But `a f ⊒ f (K <TOP>) BOT ⊒ <TOP>`, so
+  `a f I BOT = TOP`. Hence a is not below A. The inner call of f feeds a
+  nonstrict result back in as a retraction, which no admissible pair can
+  do.
 
 ## 9. Not carried over
 
