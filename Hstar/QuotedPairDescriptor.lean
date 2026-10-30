@@ -107,13 +107,12 @@ theorem A_eq_sSup_checkedDescriptors :
   simp_rw [Behavior.quotedPairDescriptor_checked]
   exact A_eq_sSup_checkedTrees
 
-/-- A concrete finite implementation of the admission algorithm completes A.
-No arbitrary host-function representability premise is used elsewhere. -/
-theorem ADefinable_of_checkedDescriptor (checker : Term)
+/-- Exact denotation of the finite enumeration/interpreter assembly. -/
+theorem quotedCheckedDescriptor_eq_A (checker : Term)
     (h : ∀ input : QuotedTree, Behavior.app (Algebra.denote checker) (Behavior.quoteTree input) =
-      Behavior.quoteTree (TreeCode.checkedDescriptor input)) : ADefinable := by
+      Behavior.quoteTree (TreeCode.checkedDescriptor input)) :
+    embed (Algebra.denote (.app .quotedTrees (.comp .quotedPairDescriptor checker))) = A := by
   let callback : Term := .comp .quotedPairDescriptor checker
-  refine ⟨.app .quotedTrees callback, ?_⟩
   change embed (Behavior.app (Algebra.denote .quotedTrees) (Algebra.denote callback)) = A
   rw [Behavior.denote_quotedTrees, embed_quotedTrees_callback, A_eq_sSup_checkedDescriptors]
   congr 1
@@ -123,6 +122,13 @@ theorem ADefinable_of_checkedDescriptor (checker : Term)
   intro input
   rw [show (Algebra.denote callback : Behavior) = Algebra.comp (Algebra.denote .quotedPairDescriptor) (Algebra.denote checker) from rfl,
     Behavior.comp_apply, h input]
+
+/-- A concrete finite implementation of the admission algorithm completes A.
+No arbitrary host-function representability premise is used elsewhere. -/
+theorem ADefinable_of_checkedDescriptor (checker : Term)
+    (h : ∀ input : QuotedTree, Behavior.app (Algebra.denote checker) (Behavior.quoteTree input) =
+      Behavior.quoteTree (TreeCode.checkedDescriptor input)) : ADefinable :=
+  ⟨_, quotedCheckedDescriptor_eq_A checker h⟩
 
 theorem ADefinable_of_checkedDescriptor_program (h : TreeFunction TreeCode.checkedDescriptor) : ADefinable :=
   ADefinable_of_checkedDescriptor _ h.realizes
