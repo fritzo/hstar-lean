@@ -90,3 +90,12 @@ normalization can increase tree weight. A weight induction that assumes
 this step decreases weight would be invalid. The general cancellation
 rule is sound, but a complete terminating reconstruction procedure or a
 different well-founded invariant remains to be proved.
+
+`HeadSpineInversion.lean` supplies part of the attempted computational
+invariant. A symbolic variable-headed expression uniformly below the
+canonical identity spine must have the same head and arity, and every
+argument is uniformly below its corresponding variable. The arguments
+need not be normal: finite readback followed by demand completeness
+extends the checked eta comparison to arbitrary head expressions. The
+further claim that cancellation strictly lowers a successful computation's
+cost is under investigation and is not assumed by any exported theorem.

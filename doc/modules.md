@@ -4,6 +4,9 @@ This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
 
+- [`Hstar/HeadSpineInversion.lean`](../Hstar/HeadSpineInversion.lean): inverts
+  a uniform bound by the canonical identity spine, including non-normal
+  symbolic arguments; a prerequisite for the attempted computational measure.
 - [`Hstar/ExactDensity.lean`](../Hstar/ExactDensity.lean): every observation
   of an original generated pair has an exact generated witness; exact
   callback reconstruction is equivalent to ordinary original completeness.
