@@ -29,6 +29,12 @@ The library entry point `Hstar.lean` imports every proof module.
 - [`Hstar/SquaringJoin.lean`](../Hstar/SquaringJoin.lean): the entire balanced
   nonlinear I/squaring join class has the one-argument BOT mask as greatest
   admissible section and is covered by one original generated mask pair.
+- [`Hstar/ProjectionArgumentErasure.lean`](../Hstar/ProjectionArgumentErasure.lean):
+  the shared finite-projection argument: excluding every arrow with nonzero
+  argument and result parts forces a section below the one-argument BOT mask.
+- [`Hstar/IterationJoin.lean`](../Hstar/IterationJoin.lean): the same greatest
+  section and original generated whole-pair coverage for I joined with
+  `f ↦ fᵐ`, for every finite m ≥ 2.
 - [`Hstar/ZeroCompositeDensity.lean`](../Hstar/ZeroCompositeDensity.lean):
   every observation of a zero-composite pair has one admissible witness
   preserving joins in both fields. Boolean stack tests and their finite

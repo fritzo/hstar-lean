@@ -24,7 +24,7 @@ is **SKJ-definable**: one finite closed term realizes this supremum.
 | Candidates for A | Original and extended finite aggregates are below A: [`ObservationCompletion.lean`](Hstar/ObservationCompletion.lean), [`ExtendedPairs.lean`](Hstar/ExtendedPairs.lean) |
 | A completeness | Reduced to admissible finite normal pairs: [`PairApproximation.lean`](Hstar/PairApproximation.lean); join and nonlinear reconstruction remain open |
 | Reconstruction cases | All conjugation callbacks, first-order head maps, and stated evaluation classes: [`ConjugationCompleteness.lean`](Hstar/ConjugationCompleteness.lean), [`ExtendedFirstOrder.lean`](Hstar/ExtendedFirstOrder.lean) |
-| Joint reconstruction | I joined with coordinate maps, unequal-arity heads, or function squaring: [`CoordinateJoins.lean`](Hstar/CoordinateJoins.lean), [`ArityJoin.lean`](Hstar/ArityJoin.lean), [`SquaringJoin.lean`](Hstar/SquaringJoin.lean) |
+| Joint reconstruction | I joined with coordinate maps, unequal-arity heads, or any finite nonlinear function iteration: [`CoordinateJoins.lean`](Hstar/CoordinateJoins.lean), [`ArityJoin.lean`](Hstar/ArityJoin.lean), [`IterationJoin.lean`](Hstar/IterationJoin.lean) |
 | Callback reconstruction | Simply typed callbacks, cancellation and joined sections with pending arguments, and section arity clashes across binders: [current argument](doc/callback-reconstruction.md) |
 
 The supremum is specified in a complete observation order by

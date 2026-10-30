@@ -212,6 +212,13 @@ argument projection is BOT. Finite projection factorization bounds every
 admissible s by the displayed mask. The matching TOP mask dominates both
 retraction branches, giving one original generated pair for the whole class.
 
+`IterationJoin.lean` extends this to every finite m ≥ 2, replacing squaring
+by `f ↦ fᵐ`. Iterating a constant spine forces `(m + 1)M = 2M` at positive
+M, hence m = 1, so every nonlinear iteration excludes nonzero argument
+projections. The shared argument-erasure criterion is factored into
+`ProjectionArgumentErasure.lean`. These are whole-class coverage theorems,
+with the same greatest section for every m ≥ 2.
+
 An elementary boundary follows: I and K have only BOT as a common definable
 lower bound. Consequently `I ⊔ lower` has no definable right adjoint,
 although I and lower individually do. A proposed rule taking arbitrary

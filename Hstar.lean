@@ -107,5 +107,7 @@ public import Hstar.BalancedCallback
 public import Hstar.DeflationCore
 public import Hstar.ArityJoin
 public import Hstar.AritySections
+public import Hstar.ProjectionArgumentErasure
 public import Hstar.SquaringJoin
+public import Hstar.IterationJoin
 public import Hstar.ZeroCompositeDensity
