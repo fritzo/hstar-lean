@@ -131,6 +131,19 @@ evaluation-at-s pair when s is a generated adjoint section. This includes
 an entire linear-head class while leaving the base evaluation case explicit.
 No new generator has been added.
 
+The first complete reconstruction class is now checked in
+`ConjugationCompleteness.lean`: for every closed F, the supremum of
+`r ∘ F ∘ s` over all admissible pairs equals SEMI F. Every head probe is
+retained by one old generated pair. The generated conjugation aggregate
+`semiStep` is idempotent already, so its outer V adds nothing. The proof
+passes finite unfolding suprema through contexts and uses join preservation
+of generated retractions to absorb conjugation by composition.
+
+This covers arbitrary nonlinear F but requires the pair components to occur
+in the matched conjugation pattern. Separate or interleaved uses of r and s
+remain the frontier. In particular, this does not prove `(E_I,T)` coverage
+or general A completeness.
+
 ## Verification and deferred work
 
 Use `lake build` and independent `leanchecker` runs on changed proof modules.

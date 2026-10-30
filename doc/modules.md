@@ -7,6 +7,9 @@ The library entry point `Hstar.lean` imports every proof module.
 - [`Hstar/PairReconstruction.lean`](../Hstar/PairReconstruction.lean): exact
   head-probe reconstruction obligation for A, closure of coverage under the
   pair operations, and conditional coverage of adjoint evaluation classes.
+- [`Hstar/ConjugationCompleteness.lean`](../Hstar/ConjugationCompleteness.lean):
+  all admissible conjugations are covered by the old generated family;
+  their completed supremum is SEMI applied to the middle function.
 
 - [`Hstar/Syntax.lean`](../Hstar/Syntax.lean): finite closed SKJ terms, with identity
   and binary join expressed using the generators.
