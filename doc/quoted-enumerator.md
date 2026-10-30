@@ -62,3 +62,16 @@ The remaining obligation is a concrete `TreeExpr` program realizing
 The host checker's soundness and coverage are proved; arbitrary Lean
 functions are not assumed to have SKJ realizers. Constructing and verifying
 that concrete program is required before claiming `ADefinable`.
+
+## Concrete program implementation
+
+`Hstar.projectionTreeFunction` is
+an actual finite recursive program with executions on **every** input. It
+returns the canonical optional result of `TreeCode.getProjection` exactly.
+Its supporting scope-safe builders, structural equality, finite constructor
+dispatch, and option sequencing also have checked execution proofs.
+
+This establishes the first recursive parser through the complete compiler
+path. Scoped cut-program parsing, decoration/certificate validation,
+normalization, identity comparison, and output syntax generation still need
+realizers before the complete checker can be compiled.

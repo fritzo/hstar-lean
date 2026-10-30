@@ -385,3 +385,8 @@ The library entry point `Hstar.lean` imports every proof module.
   syntax decoders and exact certificate round trips.
 - `CheckedPair`: total certificate admission checker with proved soundness,
   coverage, and `A_eq_sSup_checkedTrees`; its tree-program realizer remains.
+
+- `TreeSyntax`, `TreeFunctions`, `TreeDispatch`, and `TreeOptionProgram`: checked
+  scope operations, total program realizers, finite dispatch, and option sequencing.
+- `ProjectionTreeProgram`: actual finite recursive parser with a finite execution
+  and exact agreement with `getProjection` on every finite input.

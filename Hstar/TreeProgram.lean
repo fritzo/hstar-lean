@@ -19,6 +19,8 @@ namespace Hstar
 inductive TreeExpr : Nat → Type where
   | var {n : Nat} : Fin n → TreeExpr n
   | leaf {n : Nat} : TreeExpr n
+  | literal {n : Nat} : QuotedTree → TreeExpr n
+  | letE {n : Nat} : TreeExpr n → TreeExpr (n + 1) → TreeExpr n
   | node {n : Nat} : TreeExpr n → TreeExpr n → TreeExpr n
   | branch {n : Nat} : TreeExpr n → TreeExpr n → TreeExpr (n + 2) → TreeExpr n
   | recur {n : Nat} : TreeExpr n → TreeExpr n
@@ -41,6 +43,8 @@ def closeRecursive (body : Expr (Option (Fin 1))) : Term := Expr.close
 def compile {n : Nat} : TreeExpr n → Expr (Option (Fin n))
   | .var v => .var (some v)
   | .leaf => .const .k
+  | .literal t => .const (Term.quoteTree t)
+  | .letE a b => .app (abstractArg b.compile) a.compile
   | .node a b => .app (.app (.const .quotedNode) a.compile) b.compile
   | .branch t z b => .app (.app t.compile z.compile) (abstractArg (abstractArg b.compile))
   | .recur t => .app (.var none) t.compile
@@ -50,6 +54,11 @@ inductive Eval : (program : TreeExpr 1) → {n : Nat} → (Fin n → QuotedTree)
   | var {program : TreeExpr 1} {n : Nat} (env : Fin n → QuotedTree) (v : Fin n) :
       Eval program env (.var v) (env v)
   | leaf {program : TreeExpr 1} {n : Nat} (env : Fin n → QuotedTree) : Eval program env .leaf .leaf
+  | literal {program : TreeExpr 1} {n : Nat} (env : Fin n → QuotedTree) (t : QuotedTree) :
+      Eval program env (.literal t) t
+  | letE {program : TreeExpr 1} {n : Nat} {env : Fin n → QuotedTree}
+      {a : TreeExpr n} {b : TreeExpr (n + 1)} {x value : QuotedTree} :
+      Eval program env a x → Eval program (Fin.cases x env) b value → Eval program env (.letE a b) value
   | node {program : TreeExpr 1} {n : Nat} {env : Fin n → QuotedTree} {a b : TreeExpr n} {x y : QuotedTree} :
       Eval program env a x → Eval program env b y → Eval program env (.node a b) (.node x y)
   | branchLeaf {program : TreeExpr 1} {n : Nat} {env : Fin n → QuotedTree}
@@ -149,6 +158,17 @@ theorem eval_sound {program : TreeExpr 1} {n : Nat} {env : Fin n → QuotedTree}
   induction h with
   | var => rfl
   | leaf => rfl
+  | literal => rfl
+  | @letE program n env a b x value ha hb ia ib =>
+    change Observation.Behavior.app (Algebra.eval (valueEnv _ _) (abstractArg b.compile))
+      (a.denote _ _) = _
+    rw [ia, abstractArg_apply]
+    have he : (fun i => Observation.Behavior.quoteTree (Fin.cases x env i)) =
+        Fin.cases (Observation.Behavior.quoteTree x) (fun i => Observation.Behavior.quoteTree (env i)) := by
+      funext i
+      exact Fin.cases rfl (fun _ => rfl) i
+    rw [← he]
+    exact ib
   | node ha hb ia ib =>
     rw [denote_node, ia, ib, ← Observation.Behavior.quoteTree_node]
   | branchLeaf ht hz it iz =>

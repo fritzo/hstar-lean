@@ -1,0 +1,72 @@
+module
+
+public import Hstar.TreeFunctions
+public import Hstar.TreeCode
+
+/-! # Explicit option sequencing for tree parsers -/
+
+@[expose] public section
+
+namespace Hstar
+
+namespace TreeCode
+
+def optional {α : Type} (encode : α → QuotedTree) : Option α → QuotedTree
+  | none => .leaf
+  | some x => .node .leaf (encode x)
+
+def pairOptions (k : Nat) (a b : Option QuotedTree) : Option QuotedTree :=
+  match a, b with
+  | some a, some b => some (tag k (.node a b))
+  | _, _ => none
+
+def mergeOptions (k : Nat) : QuotedTree → QuotedTree → QuotedTree
+  | .node _ a, .node _ b => .node .leaf (tag k (.node a b))
+  | _, _ => .leaf
+
+theorem mergeOptions_optional (k : Nat) (a b : Option QuotedTree) :
+    mergeOptions k (optional id a) (optional id b) = optional id (pairOptions k a b) := by
+  cases a <;> cases b <;> rfl
+
+end TreeCode
+
+namespace TreeExpr
+
+def taggedPairOptions {n : Nat} (k : Nat) (a b : TreeExpr n) : TreeExpr n :=
+  bindOption a (bindOption (b.rename Fin.succ)
+    (some (.node (.literal (TreeCode.nat k)) (.node (.var 1) (.var 0)))))
+
+theorem Eval.taggedPairOptions {program : TreeExpr 1} {n : Nat} {env : Fin n → QuotedTree}
+    {k : Nat} {a b : TreeExpr n} {x y : Option QuotedTree}
+    (ha : Eval program env a (TreeCode.optional id x))
+    (hb : Eval program env b (TreeCode.optional id y)) :
+    Eval program env (TreeExpr.taggedPairOptions k a b)
+      (TreeCode.optional id (TreeCode.pairOptions k x y)) := by
+  cases x with
+  | none => exact .bindOption_none ha
+  | some x =>
+    apply Eval.bindOption_some ha
+    have hb' := hb.rename Fin.succ (Fin.cases x env) (fun _ => rfl)
+    cases y with
+    | none => exact .bindOption_none hb'
+    | some y =>
+      apply Eval.bindOption_some hb'
+      exact .node (.leaf _) (.node (.literal _ _) (.node (.var _ _) (.var _ _)))
+
+theorem Eval.taggedPairOptions_raw {program : TreeExpr 1} {n : Nat} {env : Fin n → QuotedTree}
+    {k : Nat} {a b : TreeExpr n} {x y : QuotedTree}
+    (ha : Eval program env a x) (hb : Eval program env b y) :
+    Eval program env (TreeExpr.taggedPairOptions k a b) (TreeCode.mergeOptions k x y) := by
+  cases x with
+  | leaf => exact .bindOption_none ha
+  | node mark x =>
+    apply Eval.bindOption_some ha
+    have hb' := hb.rename Fin.succ (Fin.cases x env) (fun _ => rfl)
+    cases y with
+    | leaf => exact .bindOption_none hb'
+    | node mark' y =>
+      apply Eval.bindOption_some hb'
+      exact .node (.leaf _) (.node (.literal _ _) (.node (.var _ _) (.var _ _)))
+
+end TreeExpr
+end Hstar
