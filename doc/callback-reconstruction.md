@@ -22,8 +22,13 @@ passes the same context. This proves the full order bound on Church pairs,
 including contexts that duplicate them.
 
 The stronger invariant `ExactMayCovered` also requires `p.r ∘ p.s = I`.
-Proving it for all finite callbacks suffices for `Completion.ADefinable`
-with the original finite term. It is not yet proved for all callbacks.
+`ExactDensity.lean` proves that every observation of an original generated
+pair has an exact generated witness. BOT/TOP is approximated by a finite
+callback induction; DIV/BOT uses the arity theorem below. Density then
+passes through post, pre, and composition. Consequently exact reconstruction
+for all callbacks is **equivalent** to ordinary original completeness
+(`exact_callbacks_iff_normal_may`). It suffices for `Completion.ADefinable`
+with the original finite term, but remains open for arbitrary callbacks.
 
 ## Checked reconstruction rules
 

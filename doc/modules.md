@@ -4,6 +4,9 @@ This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
 
+- [`Hstar/ExactDensity.lean`](../Hstar/ExactDensity.lean): every observation
+  of an original generated pair has an exact generated witness; exact
+  callback reconstruction is equivalent to ordinary original completeness.
 - [`Hstar/CallbackObservations.lean`](../Hstar/CallbackObservations.lean):
   successful finite callbacks are equivalent to full original completeness;
   exact successful witnesses suffice to define A.

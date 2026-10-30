@@ -87,3 +87,4 @@ public import Hstar.BohmTopSubstitution
 public import Hstar.ExactArityClashes
 public import Hstar.ExactCallbackInduction
 public import Hstar.SectionTrees
+public import Hstar.ExactDensity
