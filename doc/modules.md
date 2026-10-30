@@ -405,3 +405,7 @@ The library entry point `Hstar.lean` imports every proof module.
 - `DecorationTreeProgram` and `DecorationListTreeProgram`: finite recursive
   refinement checkers, exactly matching the typed decoration decoders on
   valid declared source/target syntax; executions are proved on arbitrary raw codes.
+
+- `ShiftTreeProgram` and `ReplaceTreeProgram`: actual compiled capture-avoiding
+  syntax operations, including exact agreement with `CutProgram.substZero` for
+  beta-certificate checking; lambda and kappa depth changes are distinguished.

@@ -79,6 +79,9 @@ instantiates a proved parameterized list parser for projections and scoped
 programs, supplying the chain and argument-list decoders.
 `DecorationTreeProgram` and `DecorationListTreeProgram` now realize both
 decoration validators exactly, checking source/target indices and retaining
-canonical certificate data. Normalization-rule validation, normalization,
+canonical certificate data. `ShiftTreeProgram` and `ReplaceTreeProgram`
+compute capture-avoiding shifts and replacement on valid scoped programs,
+with exact agreement with `CutProgram.substZero` for beta steps.
+Normalization-rule validation, normalization,
 identity comparison, and output syntax generation still need realizers
 before the complete checker can be compiled.
