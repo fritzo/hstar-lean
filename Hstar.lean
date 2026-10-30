@@ -100,3 +100,4 @@ public import Hstar.JoinedHeadSpine
 public import Hstar.ClockedSectionJoin
 public import Hstar.PairHeadJoin
 public import Hstar.PairHeadInduction
+public import Hstar.TypedCallbacks

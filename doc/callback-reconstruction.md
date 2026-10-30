@@ -32,6 +32,14 @@ with the original finite term, but remains open for arbitrary callbacks.
 
 ## Checked reconstruction rules
 
+- Every callback with a simple typing under `S : β → α`, `R : α → β`
+  has the fixed exact generated witness `(push,pull)`, at any result type.
+  `TypedCallbacks.lean` proves this for arbitrary finite lambda-kappa terms,
+  so nested binders, joins, and higher-order bound variables are included.
+  Its logical relation permits source BOT and target TOP at the abstract
+  atom; otherwise it relates a source below `s x` to a target above
+  `pull x`. Admissibility relates r to push, and the relation preserves
+  nonbottom observations. This does not supply a typing for every callback.
 - Constants and joins have exact successful witnesses. A successful join
   chooses a branch; both fields of its witness are retained together.
 - Root lambdas are eliminated by substituting TOP for the fresh variable.

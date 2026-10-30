@@ -4,6 +4,9 @@ This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
 
+- [`Hstar/TypedCallbacks.lean`](../Hstar/TypedCallbacks.lean): a logical
+  relation proves that `(push,pull)` covers every successful simply typed
+  callback with `S : β → α`, `R : α → β`, including higher-order results.
 - [`Hstar/PairHeadState.lean`](../Hstar/PairHeadState.lean) and
   [`Hstar/PairHeadInduction.lean`](../Hstar/PairHeadInduction.lean): correlated
   symbolic states, exact witnesses for generated source states, and induction

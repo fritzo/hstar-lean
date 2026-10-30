@@ -81,6 +81,11 @@ may duplicate the aggregate and use different witnesses for different copies.
 
 ## Reconstruction cases proved
 
+- **Simply typed callbacks:** `(push,pull)` witnesses every successful
+  finite lambda-kappa callback typable under `S : β → α`, `R : α → β`,
+  at any simple result type (`TypedCallbacks.lean`). The proof compares an
+  arbitrary admissible source with that one pair by a logical relation.
+  The unresolved callbacks need not have this typing.
 - **Conjugation callbacks:** for every closed F, the supremum of
   `r ∘ F ∘ s` over all admissible pairs is SEMI F, and each head observation
   has an original generated witness (`ConjugationCompleteness.lean`). The
