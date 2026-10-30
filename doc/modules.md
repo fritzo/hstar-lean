@@ -4,6 +4,14 @@ This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
 
+- [`Hstar/PairClosure.lean`](../Hstar/PairClosure.lean): finite SKJ pair
+  enumeration for a specified seed list, exact also against completed bounds.
+- [`Hstar/ExtendedPairs.lean`](../Hstar/ExtendedPairs.lean): the sound finite
+  extension adding K/push and the maximal evaluation-at-I pair; the old
+  candidate is below it, and both component join invariants are retained.
+- [`Hstar/ExtendedFirstOrder.lean`](../Hstar/ExtendedFirstOrder.lean): full
+  first-order single-head coverage, including unused binders.
+
 - [`Hstar/PairReconstruction.lean`](../Hstar/PairReconstruction.lean): exact
   head-probe reconstruction obligation for A, closure of coverage under the
   pair operations, and conditional coverage of adjoint evaluation classes.

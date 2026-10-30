@@ -21,9 +21,9 @@ is **SKJ-definable**: one finite closed term realizes this supremum.
 | DIV | Range and fixed points exactly BOT and TOP: [`Div.lean`](Hstar/Div.lean) |
 | Finite Böhm approximation | Every successful context has a finite normal approximant retaining it: [`BohmCover.lean`](Hstar/BohmCover.lean) |
 | SEMI | Finite closure with fixed points exactly BOT, I, TOP: [`Semi.lean`](Hstar/Semi.lean), [proof](doc/semi-separation.md) |
-| Candidate for A | Finite generated-pair aggregate is below A: [`ObservationCompletion.lean`](Hstar/ObservationCompletion.lean) |
+| Candidates for A | Original and extended finite aggregates are below A: [`ObservationCompletion.lean`](Hstar/ObservationCompletion.lean), [`ExtendedPairs.lean`](Hstar/ExtendedPairs.lean) |
 | A completeness | Reduced to admissible finite normal pairs: [`PairApproximation.lean`](Hstar/PairApproximation.lean); join and nonlinear reconstruction remain open |
-| Reconstruction cases | All conjugation callbacks and first-order head maps using every binder: [`ConjugationCompleteness.lean`](Hstar/ConjugationCompleteness.lean), [`FirstOrderReconstruction.lean`](Hstar/FirstOrderReconstruction.lean) |
+| Reconstruction cases | All conjugation callbacks, first-order head maps, and stated evaluation classes: [`ConjugationCompleteness.lean`](Hstar/ConjugationCompleteness.lean), [`ExtendedFirstOrder.lean`](Hstar/ExtendedFirstOrder.lean) |
 
 The supremum is specified in a complete observation order by
 `Completion.A`; `Completion.ADefinable` asks for a finite SKJ representative.
@@ -64,17 +64,23 @@ the copy/join seed has orientation `(W,joinArgs)`.
 
 ## Current frontier
 
-The original finite candidate is `Term.generatedPairs`. Its missing theorem is
+The original candidate is `Term.generatedPairs`. The new `Term.extendedPairs`
+also includes `(K,push)` for unused binders and the maximal evaluation-at-I
+pair supplied by SEMI. Both candidates are finite SKJ terms and are proved
+below A in the completed observation order. No refutation of the original
+candidate is claimed.
+
+The current missing theorem is
 
 ```text
-∀ r s, r ∘ s ≤ I → ⟨r,s⟩ ≤ generatedPairs.
+∀ r s, r ∘ s ≤ I → ⟨r,s⟩ ≤ extendedPairs.
 ```
 
-The next attempt is observation reconstruction: given a successful context
-of an admissible finite normal pair, construct a sound generated witness
-retaining that observation. SEMI supplies a greatest section for evaluation
-at I, making that class the first test. New generators or an alternative
-finite definition remain within scope.
+The extension covers all first-order single-head retractions whose
+arguments are bound variables, BOT, or TOP, including unused binders.
+Joins between branches, further closed functional arguments, and nonlinear
+uses of the distinguished input remain open. The next attempted case
+combines the retractions I and C while retaining one shared section.
 
 The [proof plan](doc/proof-plan.md) records the active argument and reassessment
 criteria. The [review checkpoint](doc/review-checkpoint.md) explains the SEMI

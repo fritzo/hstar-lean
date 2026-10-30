@@ -68,3 +68,6 @@ public import Hstar.NonlinearReconstruction
 public import Hstar.PermutationReconstruction
 public import Hstar.StructuralReconstruction
 public import Hstar.FirstOrderReconstruction
+public import Hstar.PairClosure
+public import Hstar.ExtendedPairs
+public import Hstar.ExtendedFirstOrder
