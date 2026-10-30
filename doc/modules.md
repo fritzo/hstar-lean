@@ -1,0 +1,151 @@
+# Module guide
+
+This index describes the checked library. For the main results and current
+research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
+The library entry point `Hstar.lean` imports every proof module.
+
+- [`Hstar/Syntax.lean`](../Hstar/Syntax.lean): finite closed SKJ terms, with identity
+  and binary join expressed using the generators.
+- [`Hstar/Reduction.lean`](../Hstar/Reduction.lean): contextual S/K reduction,
+  its reflexive transitive closure, application congruence, and a proof that
+  `I x` reduces to `x`.
+- [`Hstar/Abstraction.lean`](../Hstar/Abstraction.lean): scoped open expressions
+  and bracket abstraction, with a proof that applying an abstraction computes
+  substitution.
+- [`Hstar/Combinators.lean`](../Hstar/Combinators.lean): derived B, C, W,
+  composition, and Church pairs, with verified application laws.
+- [`Hstar/FixedPoint.lean`](../Hstar/FixedPoint.lean): a finite SK fixed-point
+  combinator with proved unfolding and finite iteration laws. Operational
+  leastness is proved in `LeastFixedPoint.lean`.
+- [`Hstar/Closure.lean`](../Hstar/Closure.lean): the corrected closure and
+  intersection constructions for monotone maps on a complete lattice, using
+  Mathlib. Their connection to SKJ semantics remains to be proved; see the
+  [closure proof notes](closures.md).
+- [`Hstar/ClosureCounterexample.lean`](../Hstar/ClosureCounterexample.lean):
+  a Scott-continuous powerset counterexample showing that reversing the
+  closure recursion changes its meaning.
+- [`Hstar/Algebra.lean`](../Hstar/Algebra.lean): explicit algebraic hypotheses,
+  interpretation of SKJ syntax, and soundness of reduction and abstraction.
+- [`Hstar/CandidatePairs.lean`](../Hstar/CandidatePairs.lean): conditional
+  soundness of the candidate's elementary pair operations and a proof that
+  its copy/join base pair must be oriented `(copy, joinArgs)`.
+- [`Hstar/Observation.lean`](../Hstar/Observation.lean): finite head observations,
+  TOP-probe sufficiency, and the two possible trace profiles in the DIV
+  specification. The finite DIV implementation is proved in `Div.lean`.
+- [`Hstar/Contextual.lean`](../Hstar/Contextual.lean): contextual comparison,
+  genericity, and characterizations of bottom and universally successful terms.
+- [`Hstar/Computation.lean`](../Hstar/Computation.lean): bounded head observations
+  and soundness of S/K computation in every context.
+- [`Hstar/Behavior.lean`](../Hstar/Behavior.lean): the concrete observational
+  quotient, with its nontrivial bounded join order and S/K interpretation.
+- [`Hstar/Solvability.lean`](../Hstar/Solvability.lean): the solvability-trace
+  context lemma, order extensionality, and the concrete ordered algebra instance.
+- [`Hstar/Constants.lean`](../Hstar/Constants.lean): finite SKJ definitions of BOT
+  and TOP, with proofs eliminating the observation constants from all codes.
+- [`Hstar/LeastFixedPoint.lean`](../Hstar/LeastFixedPoint.lean): operational
+  leastness of a finite SK fixed-point implementation.
+- [`Hstar/DefinableClosure.lean`](../Hstar/DefinableClosure.lean): a finite SKJ
+  implementation of the corrected closure V in the concrete observations.
+- [`Hstar/Div.lean`](../Hstar/Div.lean): the independent DIV definability theorem,
+  including the proof that its fixed points are exactly BOT and TOP.
+- [`Hstar/FixedPointApproximation.lean`](../Hstar/FixedPointApproximation.lean):
+  finite unfolding approximation in every observation context.
+- [`Hstar/Separation.lean`](../Hstar/Separation.lean): finite trace witnesses for
+  failed comparisons, including the comparison with I needed for SEMI.
+- [`Hstar/LambdaKappa.lean`](../Hstar/LambdaKappa.lean): scoped lambda-kappa source
+  syntax, finite SKJ compilation, and a grammar of finite normal approximants.
+- [`Hstar/LambdaSubstitution.lean`](../Hstar/LambdaSubstitution.lean): source
+  renaming, substitution, and semantic correctness of beta computation.
+- [`Hstar/Bohm.lean`](../Hstar/Bohm.lean): finite Böhm trees and sound finite
+  normalization with joins throughout. Observational coverage is proved
+  separately in `BohmCover.lean`.
+- [`Hstar/HeadCheck.lean`](../Hstar/HeadCheck.lean): finite raise/lower and
+  pull/push checks that preserve BOT and I.
+- [`Hstar/HeadCheckArity.lean`](../Hstar/HeadCheckArity.lean): detection of too
+  many or too few arguments at every finite depth, and outward error bubbling.
+- [`Hstar/PairEnumeration.lean`](../Hstar/PairEnumeration.lean): a finite recursive
+  pair aggregate, with exact finite-list unfolding and supremum proofs.
+- [`Hstar/GeneratedPairs.lean`](../Hstar/GeneratedPairs.lean): admissibility of
+  every generated pair and the soundness half of the candidate for A.
+- [`Hstar/SemiCandidate.lean`](../Hstar/SemiCandidate.lean): an independent finite
+  SEMI candidate fixing BOT, I, and TOP. Its full fixed-point classification
+  is proved in `Semi.lean`.
+- [`Hstar/SemiJoin.lean`](../Hstar/SemiJoin.lean): binary-join preservation of
+  the generated pairs and the SEMI candidate.
+- [`Hstar/HeadExposure.lean`](../Hstar/HeadExposure.lean): symbolic replay of
+  successful head computations and a uniform finite head-skeleton bound.
+- [`Hstar/SemiRepair.lean`](../Hstar/SemiRepair.lean): every nonbottom input is
+  raised above I; every nonbottom input below I is repaired exactly to I.
+- [`Hstar/ObservationCompletion.lean`](../Hstar/ObservationCompletion.lean):
+  the complete observation order, its embedding, fixed-point supremum
+  preservation, and soundness against arbitrary completed upper bounds.
+- [`Hstar/ObservationContinuity.lean`](../Hstar/ObservationContinuity.lean):
+  every successful context observation of a directed profile cover already
+  succeeds on one family member, including duplicated occurrences.
+- [`Hstar/HeadReplay.lean`](../Hstar/HeadReplay.lean): replay under arbitrary
+  arguments, retaining the successful residual computation and its fuel bound.
+- [`Hstar/HeadReadback.lean`](../Hstar/HeadReadback.lean): finite closed head forms
+  below the source that preserve any specified solvability observation.
+- [`Hstar/BohmApproximation.lean`](../Hstar/BohmApproximation.lean): directedness
+  of finite normal approximants and reduction of context approximation to
+  head coverage, supplied by `BohmCover.lean`.
+- [`Hstar/AdjointPairs.lean`](../Hstar/AdjointPairs.lean): greatest admissible
+  partners for the adjoint seeds, preserved by the pair operations.
+- [`Hstar/StrictPairCompleteness.lean`](../Hstar/StrictPairCompleteness.lean):
+  continuity proves that BOT is the only admissible section for DIV, completing
+  the cases with either component fixed to an elementary seed.
+- [`Hstar/FiniteDemand.lean`](../Hstar/FiniteDemand.lean): finite demands that
+  permit related argument replacements and measure the source computation.
+- [`Hstar/BoundedHead.lean`](../Hstar/BoundedHead.lean): finite symbolic head
+  exploration, retaining successful computations and their unknown stack tail.
+- [`Hstar/NormalReadback.lean`](../Hstar/NormalReadback.lean): normal trees below
+  the source that retain every demand at their source index.
+- [`Hstar/BohmCover.lean`](../Hstar/BohmCover.lean): observational Böhm
+  approximation in every context and order density of finite normal trees.
+- [`Hstar/PairApproximation.lean`](../Hstar/PairApproximation.lean): the checked
+  equivalence between completeness for arbitrary pairs and finite normal pairs.
+- [`Hstar/PairJoinObstruction.lean`](../Hstar/PairJoinObstruction.lean):
+  counterexamples to distributing Church pairs over joins and to greatest
+  admissible sections for all retractions.
+- [`Hstar/ContinuationPairs.lean`](../Hstar/ContinuationPairs.lean): sound
+  continuation moves, stronger exact sections using the SEMI candidate, and
+  a conditional greatest-partner theorem, discharged in `Semi.lean`.
+- [`Hstar/ContinuationClosure.lean`](../Hstar/ContinuationClosure.lean): a finite
+  exact pair combining all n-ary continuation retractions with one shared section.
+- [`Hstar/ContinuationCoverage.lean`](../Hstar/ContinuationCoverage.lean): an exact
+  continuation retraction outside the entire tuple-arity closure, and a sound
+  nesting operation that can fail to preserve joins of its inputs.
+- [`Hstar/ContinuationSaturation.lean`](../Hstar/ContinuationSaturation.lean): one
+  finite exact pair covering generated-pair queries, all tuple arities, nested
+  extraction, and joins, with the continuation section shared throughout.
+- [`Hstar/SemiSeparation.lean`](../Hstar/SemiSeparation.lean): generated clash
+  witnesses lift through function arguments and results; finite-tree clashes
+  suffice for full SEMI raise.
+- [`Hstar/TypeClashes.lean`](../Hstar/TypeClashes.lean): uniform exact generated
+  witnesses for the annotation's atom/atom and atom/arrow clashes, including
+  repeated occurrences of the compared atom inside the arrow type.
+- [`Hstar/EtaErrors.lean`](../Hstar/EtaErrors.lean): all finite eta-shaped error
+  patterns have finite SKJ definitions and generated SEMI clash witnesses,
+  at arbitrary finite argument positions.
+- [`Hstar/BohmRename.lean`](../Hstar/BohmRename.lean) and
+  [`Hstar/EtaCompare.lean`](../Hstar/EtaCompare.lean): scoped renaming and a finite
+  eta comparison with proved soundness under every environment.
+- [`Hstar/ProbeTags.lean`](../Hstar/ProbeTags.lean) and
+  [`Hstar/EtaScope.lean`](../Hstar/EtaScope.lean): finite type probes and scope
+  invariants preserving the identity of shared variables.
+- [`Hstar/EtaDecoration.lean`](../Hstar/EtaDecoration.lean) and
+  [`Hstar/EtaExtraction.lean`](../Hstar/EtaExtraction.lean): every failed finite
+  comparison with I yields one exact generated clash assignment.
+- [`Hstar/Semi.lean`](../Hstar/Semi.lean): independent SEMI definability, its full
+  range and fixed-point classification, and the greatest admissible section
+  of evaluation at I.
+- [`Hstar/PairAggregate.lean`](../Hstar/PairAggregate.lean): join preservation
+  of the aggregate in its callback, while its outputs can be arbitrary functions.
+- [`Hstar/QuotedPairs.lean`](../Hstar/QuotedPairs.lean): a computable certificate
+  language that joins retractions when their quoted sections match. A verified
+  SKJ interpreter for the entire quoted enumeration is still outstanding.
+- [`Hstar.lean`](../Hstar.lean): library entry point; import new modules here so
+  `lake build` checks them.
+- [`lakefile.toml`](../lakefile.toml): library configuration, with implicit free
+  variables disabled and warnings treated as errors.
+
