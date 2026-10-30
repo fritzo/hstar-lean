@@ -4,6 +4,13 @@ This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
 
+- [`Hstar/QuotedTree.lean`](../Hstar/QuotedTree.lean) and
+  [`Hstar/QuotedTreeEnumeration.lean`](../Hstar/QuotedTreeEnumeration.lean): Scott
+  quotation of finite binary trees and one finite SKJ callback enumerator.
+  Its output is exactly the completed supremum of a callback's outputs on
+  all coherent finite quotes. The adaptive-family checker/interpreter is
+  still required.
+
 - [`Hstar/AdaptiveSubstitution.lean`](../Hstar/AdaptiveSubstitution.lean),
   [`Hstar/AdaptiveMasks.lean`](../Hstar/AdaptiveMasks.lean), and
   [`Hstar/CutNormalTrees.lean`](../Hstar/CutNormalTrees.lean): total arbitrary-rank

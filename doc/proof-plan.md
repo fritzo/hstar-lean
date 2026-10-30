@@ -185,7 +185,10 @@ test. Its indexing family contains no semantic admissibility predicate.
 See [the induction](adaptive-masks.md) and [route summary](eta-mask-route.md).
 
 The next necessary theorem is that **one finite SKJ term enumerates this
-Boolean-accepted family**. Quote the finite source syntax, implement the
+Boolean-accepted family**. The generic Scott-quoted binary-tree callback
+enumerator is checked (`QuotedTreeEnumeration.lean`); the family-specific
+checker/interpreter remains. Its [implementation interface](quoted-enumerator.md)
+uses quoted finite certificates rather than running the adaptive synthesis. Quote the finite source syntax, implement the
 mask/certificate computation and admission test, and prove its enumeration
 supremum equals the checked family. `pairClosure` only implements finite
 seed closures and cannot supply the new enumeration without this work.
