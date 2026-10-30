@@ -74,6 +74,9 @@ on both components, including duplicated and interleaved uses.
 
 - Bottom retraction is covered by `(BOT,TOP)`; bottom section is covered by
   `(DIV,BOT)`. All elementary seed cases have greatest-partner proofs.
+- For finite normal retractions, `BohmStrictness.lean` decides the necessary
+  head condition exactly: every surviving head is the first input. This
+  holds branchwise through joins and binders, without inspecting arguments.
 - Evaluation at I has greatest section
   `T x f = x ⊔ SEMI f x`, now unconditionally proved. The pair `(E_I,T)` is
   exact and dominates every admissible pair with that retraction.
@@ -143,6 +146,14 @@ This covers arbitrary nonlinear F but requires the pair components to occur
 in the matched conjugation pattern. Separate or interleaved uses of r and s
 remain the frontier. In particular, this does not prove `(E_I,T)` coverage
 or general A completeness.
+
+`ArityAdjoints.lean` checks the opposite arity adjunction `K ⊣ push`.
+Its counit `E = K ∘ push` is a proper nonbottom deflation below I. This is
+a precise boundary for the conjugation reduction: every post-lifted
+admissible conjugation sends E below E, whereas unrestricted SEMI sends E
+to I. A reconstruction proof must retain the required shape of its lifted
+witness. Simply using an unrestricted conjugation witness is insufficient.
+Coverage of `(K,push)` by the old aggregate remains open; no seed is added.
 
 ## Verification and deferred work
 

@@ -80,8 +80,12 @@ to be the first input, giving the shape
 ```
 
 A branch headed by another bound variable would remain observable at q=BOT
-by supplying TOP for that other variable. This syntactic shape argument has
-not yet been exported as a Lean classification theorem.
+by supplying TOP for that other variable. This head condition is now checked
+in `BohmStrictness.lean`: `strictHeads_iff` decides strictness of a finite
+normal tree by inspecting only its outer heads, ignoring all head arguments.
+Every surviving head must be the distinguished first input; joins require
+this of every branch, and newly bound variables are not eligible heads.
+`admissible_strictHeads` derives the condition from admissibility.
 
 The residual arguments Mᵢ may depend on q. That nonlinear interaction is
 not eliminated by knowing the head shape. The evaluation case, where M is

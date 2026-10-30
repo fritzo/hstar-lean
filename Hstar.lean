@@ -62,3 +62,5 @@ public import Hstar.EtaExtraction
 public import Hstar.Semi
 public import Hstar.PairReconstruction
 public import Hstar.ConjugationCompleteness
+public import Hstar.ArityAdjoints
+public import Hstar.BohmStrictness

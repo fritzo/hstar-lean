@@ -10,6 +10,10 @@ The library entry point `Hstar.lean` imports every proof module.
 - [`Hstar/ConjugationCompleteness.lean`](../Hstar/ConjugationCompleteness.lean):
   all admissible conjugations are covered by the old generated family;
   their completed supremum is SEMI applied to the middle function.
+- [`Hstar/ArityAdjoints.lean`](../Hstar/ArityAdjoints.lean): the adjunction
+  `K ⊣ push` and a counterexample to discarding lifted-witness constraints.
+- [`Hstar/BohmStrictness.lean`](../Hstar/BohmStrictness.lean): exact head
+  classification of strict finite normal trees and its admissibility consequence.
 
 - [`Hstar/Syntax.lean`](../Hstar/Syntax.lean): finite closed SKJ terms, with identity
   and binary join expressed using the generators.
