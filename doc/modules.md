@@ -458,3 +458,11 @@ The library entry point `Hstar.lean` imports every proof module.
 - `DecorationListOperationsTreeProgram`: exact application/chain operations,
   length, and prefix removal for checked decoration lists, supplying the
   list manipulations used by ignored-prefix normalization.
+
+- `IgnoredNormalTreePrograms`: executable projection flags, residual
+  codomains, ignored normal prefixes, subtraction, and ignored-prefix cuts.
+- `NormalizationWork`: typed finite work items and a pure-tree equation for
+  projected application, used by certificate execution.
+- `NormalizationExecutionTreeProgram`: all certificate-execution clauses;
+  projected work resolution is verified from child-certificate execution.
+  The single/list certificate induction remains an explicit obligation.

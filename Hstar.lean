@@ -1,5 +1,8 @@
 module
 
+public import Hstar.NormalizationExecutionTreeProgram
+public import Hstar.NormalizationWork
+public import Hstar.IgnoredNormalTreePrograms
 public import Hstar.DecorationListOperationsTreeProgram
 public import Hstar.DecorationSubstitutionTreeProgram
 public import Hstar.DecorationRootTreeProgram

@@ -154,3 +154,18 @@ binder lifts; variable lookup performs the needed verified renaming.
 projection-chain programs on executable decoration data, and verifies length
 and prefix removal for the ignored-argument cases. Certificate execution and
 identity comparison remain on the critical path.
+
+## Normalization execution
+
+`IgnoredNormalTreePrograms` realizes projection top flags, residual codomains,
+ignored-prefix construction, Scott subtraction, and `ignoredPrefixNormal`.
+`NormalizationWork` factors projected beta/drop/arrow steps into finite work
+items whose leaves resume a smaller certificate. The work-item encoding
+retains all operands, with no reconstruction of indexed source programs.
+
+`NormalizationExecutionTreeProgram` defines all 13 certificate clauses and
+four recursive modes. The resolution and projection-traversal modes have
+exact execution proofs assuming execution of the child certificate. The main
+mutual induction for single/list certificates remains to be closed; the
+module does not yet establish a complete normalizer realizer. Identity
+comparison and final checked-descriptor assembly also remain.
