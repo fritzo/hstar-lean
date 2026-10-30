@@ -146,21 +146,16 @@ arity, not arbitrary joins of first-order maps. The next focus is the
 remaining nonlinear reconstruction obligation, rather than adding more
 structural generators without a failed case.
 
-`CallbackReconstruction.lean` gives an equivalent finite frontier by
-normalizing the callback, while retaining the same pair at every occurrence.
-BOT, TOP, joins, section heads, bare retraction heads, and retraction heads
-whose first argument survives DIV/BOT are covered. Root binders and the
-remaining retraction heads still require reconstruction.
-
-The current stronger witness invariant is `ExactMayCovered`: a successful
-observation has a literal original generated witness with `r ∘ s = I`.
-`ExactCallbacks.lean` proves cancellation of `r (s x)` under any monotone
-continuation, including one depending on the same r and s. All finite
-section heads have exact witnesses from post-lifted push/pull pairs.
-`ExactStrictness.lean` proves every finite callback accepted by DIV/BOT has
-an exact witness: use `n = callback.weight`, retraction `q ↦ q TOP…TOP`,
-and its matching stack of K's. The arity is shared by all occurrences.
-This handles the DIV/BOT base case without discarding correlation.
+The [callback reconstruction argument](callback-reconstruction.md) gives an
+equivalent successful-observation frontier with one shared pair. Exact
+witnesses handle root binders, joins, section heads, and every finite
+callback accepted at DIV/BOT. Uniform arity clashes and joint pullback of
+section trees address further nonlinear cases. `ADefinable_of_residual_heads`
+reduces the remaining sufficient obligation to retraction heads whose first
+argument becomes BOT at DIV/BOT. It remains conditional. Cancellation with
+pending arguments can expose beta reduction and increase tree weight; the
+next needed step is a sound well-founded reconstruction invariant for that
+case, rather than an unjustified structural induction.
 
 For higher-order and nonlinear cases, use the failed reconstruction case
 to drive any new move. The computability stress family remains relevant:

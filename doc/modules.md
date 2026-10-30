@@ -4,6 +4,17 @@ This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
 
+- [`Hstar/CallbackObservations.lean`](../Hstar/CallbackObservations.lean):
+  successful finite callbacks are equivalent to full original completeness;
+  exact successful witnesses suffice to define A.
+- [`Hstar/ExactCallbackInduction.lean`](../Hstar/ExactCallbackInduction.lean):
+  eliminates root binders and reduces exact reconstruction to the residual
+  retraction heads. [`Hstar/BohmTopSubstitution.lean`](../Hstar/BohmTopSubstitution.lean)
+  supplies the normal, weight-decreasing substitution.
+- [`Hstar/ExactArityClashes.lean`](../Hstar/ExactArityClashes.lean) and
+  [`Hstar/SectionTrees.lean`](../Hstar/SectionTrees.lean): exact arity witnesses
+  and joint pullback of finite joins of section results, under a continuation
+  sharing the same pair.
 - [`Hstar/CallbackReconstruction.lean`](../Hstar/CallbackReconstruction.lean):
   equivalent reconstruction frontier using finite normal callbacks, with
   one shared source pair; basic head cases and join closure.

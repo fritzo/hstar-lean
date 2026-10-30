@@ -57,6 +57,26 @@ theorem ExactMayCovered.cancel {f : Behavior → Behavior → Behavior}
   change c p.1 p.2 (app p.1 (app p.2 (f p.1 p.2))) ≠ ⊥
   rwa [hc]
 
+/-- Joining section results is bounded by the section of the joined inputs.
+Generated sections preserve joins, so the exact witness restores this bound. -/
+theorem ExactMayCovered.cancelJoin {f g : Behavior → Behavior → Behavior}
+    {c : Behavior → Behavior → Behavior → Behavior}
+    (hmono : ∀ r s, Monotone (c r s))
+    (h : ExactMayCovered (fun r s => c r s (f r s ⊔ g r s))) :
+    ExactMayCovered (fun r s => c r s (app r (app s (f r s) ⊔ app s (g r s)))) := by
+  intro r s hadm hobs
+  have hs : app s (f r s) ⊔ app s (g r s) ≤ app s (f r s ⊔ g r s) :=
+    sup_le (app_mono le_rfl le_sup_left) (app_mono le_rfl le_sup_right)
+  have hu : app r (app s (f r s) ⊔ app s (g r s)) ≤ f r s ⊔ g r s :=
+    (app_mono le_rfl hs).trans ((Algebra.admissible_iff r s).mp hadm _)
+  obtain ⟨p, hp, he, hh⟩ := h r s hadm (ne_bot_of_le (hmono r s hu) hobs)
+  refine ⟨p, hp, he, ?_⟩
+  have hc := congrArg (fun q : Behavior => app q (f p.1 p.2 ⊔ g p.1 p.2)) he
+  rw [comp_apply, identity_apply] at hc
+  change c p.1 p.2 (app p.1 (app p.2 (f p.1 p.2) ⊔ app p.2 (g p.1 p.2))) ≠ ⊥
+  rw [← hp.preservesJoin.2, hc]
+  exact hh
+
 def postIter : Nat → PairData → PairData
   | 0, p => p
   | n + 1, p => postPair (postIter n p)

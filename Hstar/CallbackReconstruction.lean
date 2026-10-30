@@ -44,6 +44,10 @@ namespace Behavior
 def pairEnv (r s : Behavior) : Fin 2 → Behavior :=
   Fin.cases s (Fin.cases r Fin.elim0)
 
+theorem pairEnv_zero (r s : Behavior) : pairEnv r s 0 = s := rfl
+
+theorem pairEnv_one (r s : Behavior) : pairEnv r s 1 = r := rfl
+
 def normalCallback (b : Bohm 2) : Behavior := b.bindAll.denote Fin.elim0
 
 theorem normalCallback_apply (b : Bohm 2) (r s : Behavior) :

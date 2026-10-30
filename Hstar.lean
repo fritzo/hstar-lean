@@ -82,3 +82,8 @@ public import Hstar.CoordinateJoins
 public import Hstar.CallbackReconstruction
 public import Hstar.ExactCallbacks
 public import Hstar.ExactStrictness
+public import Hstar.CallbackObservations
+public import Hstar.BohmTopSubstitution
+public import Hstar.ExactArityClashes
+public import Hstar.ExactCallbackInduction
+public import Hstar.SectionTrees

@@ -1,0 +1,87 @@
+# The finite callback reconstruction frontier
+
+A remains open. The current direct attempt normalizes the callback, rather
+than decomposing the source retraction and section independently.
+
+## Equivalent successful-observation statement
+
+For `b : Bohm 2`, let `b[r,s]` assign its variable 1 to r and variable 0 to s.
+The following is equivalent to completeness of the original finite candidate:
+
+```text
+for every finite b and admissible r,s,
+  b[r,s] ≠ BOT implies
+  there is one original generated pair p with b[p.r,p.s] ≠ BOT.
+```
+
+This is `normal_callback_may_iff` in `CallbackObservations.lean`. Only
+nonbottom observations are needed. Every context of a Church pair has a
+closed binary callback representative, and Böhm approximation of that
+callback retains its successful observation. The generated witness then
+passes the same context. This proves the full order bound on Church pairs,
+including contexts that duplicate them.
+
+The stronger invariant `ExactMayCovered` also requires `p.r ∘ p.s = I`.
+Proving it for all finite callbacks suffices for `Completion.ADefinable`
+with the original finite term. It is not yet proved for all callbacks.
+
+## Checked reconstruction rules
+
+- Constants and joins have exact successful witnesses. A successful join
+  chooses a branch; both fields of its witness are retained together.
+- Root lambdas are eliminated by substituting TOP for the fresh variable.
+  Nonbottom solvability is preserved by application to TOP. Normal TOP
+  substitution does not increase tree weight. Kappas drop their unused
+  binder in the same way.
+- A section head has an exact witness for any finite number of arguments,
+  even when those arguments use either field. Post-lift push/pull beyond
+  that arity; its section then returns a nonbottom pull result.
+- Every callback accepted at `(DIV,BOT)` has an exact witness. For a tree
+  of weight n use the n-fold composition of `(lower,K)`. Its retraction
+  applies its argument to n TOPs. A simultaneous induction on source
+  weight and output padding proves that one n works for all occurrences.
+  Increasing the section from BOT to the corresponding K stack preserves
+  success. See `strict_callback_approx` and `div_bot_exact_callback`.
+- Exact cancellation works under any monotone continuation, including one
+  with further uses of the same pair. Source admissibility bounds
+  `r (s x)` by x; the exact witness makes them equal. No independent choices
+  of witnesses are made for x, the continuation, or its pair occurrences.
+- The same rule handles joined section results. Monotonicity gives
+  `s x ⊔ s y ≤ s (x ⊔ y)`, so an arbitrary admissible source has
+  `r (s x ⊔ s y) ≤ x ⊔ y`. Generated exact witnesses restore equality.
+  `SectionTree` extends this to finite trees of joins, BOT, and `s x` leaves.
+  The pulled-back tree has no larger weight. Source join preservation is
+  never assumed.
+- A section used at the wrong arity has a uniform exact witness. `R S` has
+  the lower/K witness. For `R (S x y₁ … yⱼ)`, j > 0, compose push/pull with
+  j copies of lower/K. Then
+
+  ```text
+  R q = q TOP…TOP BOT,        S x = Kʲ (pull x),
+  R (S x y₁ … yⱼ) = TOP.
+  ```
+
+  The witness depends on j before any argument values are supplied.
+
+## Precise remaining head premise
+
+`ExactCallbackInduction.lean` proves that the remaining sufficient premise is
+
+```text
+for every b : Bohm 2 and bs : BohmArgs 2 with b[DIV,BOT] = BOT,
+  the callback R (b[R,S]) bs[R,S] has ExactMayCovered.
+```
+
+All other tree constructors and head cases are discharged by the rules
+above. `ADefinable_of_residual_heads` is conditional on this premise;
+it is not a proof of A.
+
+Several subcases of the premise are already covered by arity clashes and
+section-tree pullback. The unresolved work is to combine these rules for
+an arbitrary first argument while retaining the same pair through its
+internal lambdas, nested retraction calls, and joins. Replacing a balanced
+prefix `R (S x)` when it has pending arguments may expose beta reduction;
+normalization can increase tree weight. A weight induction that assumes
+this step decreases weight would be invalid. The general cancellation
+rule is sound, but a complete terminating reconstruction procedure or a
+different well-founded invariant remains to be proved.
