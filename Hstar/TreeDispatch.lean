@@ -34,4 +34,30 @@ theorem Eval.dispatch {program : TreeExpr 1} {n : Nat} {env : Fin n → QuotedTr
     simpa only [TreeExpr.dispatch, dispatchValue, List.foldr_cons] using
       Eval.choose_bool (Eval.equal hk (Eval.literal _ ck)) hc ih
 
+/-- The selected branch can be verified without executions of unused branches. -/
+def dispatchLookup {n : Nat} (key : QuotedTree) (cases : List (QuotedTree × TreeExpr n)) : Option (TreeExpr n) :=
+  cases.foldr (fun c rest => if key == c.1 then Option.some c.2 else rest) none
+
+theorem Eval.dispatch_lookup {program : TreeExpr 1} {n : Nat} {env : Fin n → QuotedTree}
+    {key selected fallback : TreeExpr n} {k value : QuotedTree}
+    {cases : List (QuotedTree × TreeExpr n)} (hk : Eval program env key k)
+    (hl : dispatchLookup k cases = Option.some selected) (hs : Eval program env selected value) :
+    Eval program env (TreeExpr.dispatch key cases fallback) value := by
+  induction cases with
+  | nil => simp only [dispatchLookup, List.foldr_nil] at hl; contradiction
+  | cons c cs ih =>
+    have ht := Eval.equal hk (Eval.literal _ c.1)
+    cases hb : k == c.1 with
+    | false =>
+      simp only [dispatchLookup, List.foldr_cons, hb, Bool.false_eq_true, ↓reduceIte] at hl
+      have ht' : Eval program env (TreeExpr.equal key (.literal c.1)) .leaf := by
+        simpa only [hb, TreeFunction.boolean] using ht
+      exact .choose_false ht' (ih hl)
+    | true =>
+      simp only [dispatchLookup, List.foldr_cons, hb, ↓reduceIte, Option.some.injEq] at hl
+      subst selected
+      have ht' : Eval program env (TreeExpr.equal key (.literal c.1)) (.node .leaf .leaf) := by
+        simpa only [hb, TreeFunction.boolean] using ht
+      exact .choose_true ht' hs
+
 end Hstar.TreeExpr

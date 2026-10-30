@@ -401,3 +401,7 @@ The library entry point `Hstar.lean` imports every proof module.
 
 - `TreeRelationListProgram`: an explicit checker for indexed lists of
   certificates; validates all three list shapes and calls a declared element checker.
+
+- `DecorationTreeProgram` and `DecorationListTreeProgram`: finite recursive
+  refinement checkers, exactly matching the typed decoration decoders on
+  valid declared source/target syntax; executions are proved on arbitrary raw codes.
