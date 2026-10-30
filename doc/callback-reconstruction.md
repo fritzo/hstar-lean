@@ -75,6 +75,15 @@ with the original finite term, but remains open for arbitrary callbacks.
   ```
 
   The witness depends on j before any argument values are supplied.
+- Arity clashes also cross arbitrary binders (`WrappedArityClashes.lean`).
+  If an argument to R has k leading binders and then calls S with a payload
+  and j further arguments, k ≠ j has an exact generated witness. The payload,
+  bound arguments, and pending arguments may all depend on the shared pair.
+  For j > k, post-lift the existing arity clash k times; for j < k, a
+  sufficiently deep post-lift of push/pull keeps its guard available beyond
+  the pending arguments. In the balanced case j = k, a payload with a
+  bound-variable head has the uniform lower/K witness. General balanced
+  payloads remain open.
 
 ## Precise remaining head premise
 
@@ -143,3 +152,20 @@ r (s x ⊔ s y) = r (s x) ⊔ r (s y).
 
 No linearity hypothesis on r or s is needed. A section tree pulled back
 to c evaluates under r to `(r ∘ s) c`, even for a nonlinear source r.
+
+## A boundary on balanced witness lifting
+
+`BalancedCallback.lean` checks the finite callback
+
+```text
+F(r,s) = r (λx. s x x) K I BOT.
+```
+
+The exact admissible source `(δ,K)`, δ x = x x, gives `F(δ,K) = I`.
+For every exact pair p, however, `F(post p) = BOT`: the part before the
+three pending arguments is exactly δ, and `δ K I BOT = BOT`. Thus lifting
+a witness through a binder by post alone is insufficient even for this
+balanced one-binder example. The original lower/K seed gives TOP, so this
+is not an obstruction to the full candidate. A reconstruction step must
+also allow the arity or composition moves that handle such recursive uses
+of the abstract input.

@@ -101,3 +101,5 @@ public import Hstar.ClockedSectionJoin
 public import Hstar.PairHeadJoin
 public import Hstar.PairHeadInduction
 public import Hstar.TypedCallbacks
+public import Hstar.WrappedArityClashes
+public import Hstar.BalancedCallback

@@ -7,6 +7,12 @@ The library entry point `Hstar.lean` imports every proof module.
 - [`Hstar/TypedCallbacks.lean`](../Hstar/TypedCallbacks.lean): a logical
   relation proves that `(push,pull)` covers every successful simply typed
   callback with `S : β → α`, `R : α → β`, including higher-order results.
+- [`Hstar/WrappedArityClashes.lean`](../Hstar/WrappedArityClashes.lean):
+  uniform exact witnesses for section arity clashes across any number of
+  binders, retaining arbitrary pair-dependent payloads and pending arguments.
+- [`Hstar/BalancedCallback.lean`](../Hstar/BalancedCallback.lean): a successful
+  balanced callback missed by every exact post lift, but covered by the old
+  lower/K seed; a boundary on lifting witnesses through binders.
 - [`Hstar/PairHeadState.lean`](../Hstar/PairHeadState.lean) and
   [`Hstar/PairHeadInduction.lean`](../Hstar/PairHeadInduction.lean): correlated
   symbolic states, exact witnesses for generated source states, and induction

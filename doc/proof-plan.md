@@ -170,6 +170,13 @@ one branch has a smaller successful source computation, and its exact
 generated witness restores the whole join. The general residual retraction
 step remains open.
 
+`WrappedArityClashes.lean` handles section calls beneath k binders with
+j further arguments whenever k ≠ j, with arbitrary correlated payloads.
+For balanced calls, `BalancedCallback.lean` rules out simply post-lifting
+the recursive witness: `r (λx. s x x) K I BOT` succeeds at the exact source
+`(δ,K)` and fails at every exact post lift. The old lower/K seed passes it.
+The next invariant must permit those other witness shapes through binders.
+
 For higher-order and nonlinear cases, use the failed reconstruction case
 to drive any new move. The computability stress family remains relevant:
 undecidability of admissibility alone does not refute definability, because
