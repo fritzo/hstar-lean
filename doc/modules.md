@@ -21,6 +21,11 @@ The library entry point `Hstar.lean` imports every proof module.
   whose binder and argument counts differ has only the BOT section and is
   covered by DIV/BOT, including nonlinear heads such as δ. It also proves
   that joining two adjoint retractions can leave no definable right adjoint.
+- [`Hstar/AritySections.lean`](../Hstar/AritySections.lean): the converse
+  existence theorem. Every balanced head has a common original generated
+  mask section with I. Existence of a nonbottom section for this join is
+  equivalent to matching binder and argument counts; arbitrary partner
+  coverage in the balanced case is not asserted.
 - [`Hstar/ZeroCompositeDensity.lean`](../Hstar/ZeroCompositeDensity.lean):
   every observation of a zero-composite pair has one admissible witness
   preserving joins in both fields. Boolean stack tests and their finite

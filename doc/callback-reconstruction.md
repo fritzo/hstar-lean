@@ -191,6 +191,13 @@ admissibility would compare two unequal constant arities. Thus every
 admissible `(I ⊔ r,s)` is bounded by DIV/BOT, even when r's arguments depend
 on its input. This includes `I ⊔ δ`.
 
+`AritySections.lean` proves the converse existence statement. A balanced
+head is bounded by the TOP mask at its arity, whose BOT mask section is
+nonbottom. The mask pair is in the original generated family, constructed
+by arrow lifting BOT/TOP. Thus a single head shares a nonbottom section
+with I exactly when its binder and argument counts agree. This is an
+existence classification, not coverage of every balanced admissible pair.
+
 An elementary boundary follows: I and K have only BOT as a common definable
 lower bound. Consequently `I ⊔ lower` has no definable right adjoint,
 although I and lower individually do. A proposed rule taking arbitrary

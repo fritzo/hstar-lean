@@ -131,6 +131,10 @@ may duplicate the aggregate and use different witnesses for different copies.
   case. Every nonzero section below I fixes all sufficiently long constant
   spines, so the unequal counts would otherwise force an impossible order
   between two distinct constant arities.
+  Conversely every balanced head has an explicit nonbottom common mask
+  section (`AritySections.lean`), supplied by one original generated pair.
+  This settles existence by arity; general balanced partner coverage remains
+  open.
 - **Nonlinear stress:** `(δ,K P)` is admissible exactly when `P P = BOT`.
   The checked finite normal example `(δ,K δ)` has an explicit old generated
   witness for a callback using both components (`NonlinearReconstruction.lean`).
