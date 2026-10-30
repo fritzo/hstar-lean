@@ -127,5 +127,7 @@ computation, and executable index maps. `BohmRenamingTreeProgram` is uniform
 in both scopes and the represented renaming; lifting is a small map
 constructor, without an ambient-context-sized array.
 `BohmVariableApplicationProgram` uses it to perform exact variable-only beta
-steps on finite normal trees. Projection normalization and certificate
-execution are the next remaining stages.
+steps on finite normal trees. `ProjectionNormalizerTreeProgram` now realizes all four projection operations
+exactly: cut, neutral spine, variable masking, and argument masking. Its
+induction constructs cut before spine, then derives masking by tree recursion.
+Certificate execution and identity comparison remain to be compiled.

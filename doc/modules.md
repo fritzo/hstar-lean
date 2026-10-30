@@ -438,3 +438,8 @@ The library entry point `Hstar.lean` imports every proof module.
   `BohmVariableApplicationProgram`: executable finite index maps, renaming
   under lambda/kappa, and exact normal application to a variable. These
   supply the binding operations required by projection normalization.
+
+- `ProjectionNormalizerTreeProgram`: one four-mode recursive program with
+  exact executions for every finite projection cut, projected neutral spine,
+  variable mask, and argument mask. This implements the normalizer used in
+  the checked pair's composite, without a general normalization oracle.

@@ -1,5 +1,6 @@
 module
 
+public import Hstar.ProjectionNormalizerTreeProgram
 public import Hstar.BohmWeightTreeProgram
 public import Hstar.BohmVariableApplicationProgram
 public import Hstar.BohmRenamingTreeProgram
