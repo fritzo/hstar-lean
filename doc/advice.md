@@ -440,3 +440,123 @@ spending some time on a single direct attempt at observation reconstruction
 for A. Whether it succeeds or fails, it would likely say more about the
 generator design than further local constructions. How to balance this
 against other directions is the author's call.
+
+## 2026-10-30, commit 06334f8
+
+Reviewed at `06334f837d71add18d2fe11aeee76ae50c85d0f7`
+("Compute normal representatives after arbitrary finite eta cuts"),
+with `CutProgram.lean` and `CutDecoration.lean` in progress.
+
+These are gentle suggestions, offered for the author to weigh against
+their own judgment. The author is closest to the mathematics, and any of
+them may reasonably be set aside.
+
+### Summary
+
+The pace and care here are impressive. Since SEMI, the direct
+reconstruction attempt suggested last time has been carried out: the
+callback induction reduces to one named premise, and a second, independent
+route via eta masks has appeared. The documentation remains scrupulous
+about what is proved. A is still open on both routes.
+
+My overall impression, offered tentatively, is that the eta-mask route may
+now be the more promising of the two, because it addresses the
+computability gap directly. The callback route's remaining premise may be
+closer to the whole problem than to a leftover case.
+
+### On the callback-reconstruction route
+
+`PairHeadInduction.lean` is a clean structure. Ordinary computation,
+section heads, DIV-visible cases, cancellation contexts, and joined section
+outputs are all discharged, leaving `ResidualRetractionStep`.
+
+A few observations about that premise:
+
+1. **It is defined by exclusion.** It covers a retraction applied to an
+   argument that is BOT at DIV/BOT and is neither a cancellation context
+   nor a joined section. That seems to be exactly the balanced,
+   self-referential use of the pair. It may also be where the Σ⁰₂ versus
+   Σ⁰₁ gap noted in the previous entry must be faced. Each discharged case
+   has a syntactic shape that supplies its witness; the residual has none.
+2. **The repository's own boundaries point the same way.**
+   `BalancedCallback.lean` shows that post lifting alone is insufficient,
+   and `ArityAdjoints.lean` shows that conjugation completeness alone does
+   not finish A. A general extraction procedure probably needs to be
+   designed, rather than assembled from the existing rules.
+3. **Some recent class theorems are not yet connected to the premise.**
+   As far as I can tell from imports, `IterationJoin`, `SquaringJoin`,
+   `CoordinateJoins`, `ExchangeJoin`, and `TypedCallbacks` are leaves:
+   no other module imports them, and `ArityJoin` reaches only
+   `AritySections`. None feeds `PairHeadInduction`. These results are
+   correct and carefully scoped, but they may not shrink
+   `ResidualRetractionStep`.
+
+If this route continues, one possibility is to pause class-by-class
+coverage and write a paper sketch of a general witness extraction for
+balanced payloads. The `BalancedCallback` example
+`r (λx. s x x) K I BOT` might be a good first test of any such sketch.
+
+### On the eta-mask route
+
+This route seems to reduce A to one crisp question. Density is proved:
+masked admissible pairs have supremum exactly A, uniformly over base width.
+If admissibility of masked finite normal pairs were decidable, or merely
+certifiable by finite normalization, A would be the join of an r.e. family
+of finite admissible pairs. That join is definable by a standard, if
+laborious, enumerator and self-interpreter. The generator set would then
+no longer matter.
+
+The depth-one and depth-two theorems are encouraging. Both give total,
+exact Boolean tests with no admissibility premise, and the width bound
+defeats the depth-two counterexample.
+
+One possible risk, offered as a hunch: the masks are not finite types. The
+base `q₀ f = K (f BOT)` passes an arbitrary untyped value through, which
+can then interact unmasked with the other component. That is what the
+depth-two example exploits, and the wider base repairs it by making the
+leaked value rigid. At deeper layers, rigid values from one layer become
+arguments to further source computation, and the docs already note that
+raising rank can enlarge previously erased arguments. A general induction
+may therefore need a termination measure that survives this enlargement.
+`EtaCutNormal` and the new cut programs transport a completed
+normalization through refinement, which is useful, but they do not yet
+address a composite that diverges before masking.
+
+Some possibilities that might help:
+
+- **A paper argument first.** It may pay to find an explicit termination
+  measure for arbitrary depth on paper before further Lean scaffolding.
+  The plan's own caution against building the interpreter early might
+  extend to the cut-program machinery as well.
+- **Computational tests of candidate measures.** The search executable
+  could test normalization at depths three and four on random small
+  finite normal pairs. The depth-two counterexample came from exactly
+  this kind of experiment.
+- **A deliberate disproof attempt.** Trying to encode halting into a masked
+  composite of two finite normal trees at fixed depth, with width allowed
+  to depend on the pair, seems informative either way. Success would
+  refute this route and might suggest a disproof of A. Failure might
+  reveal the measure a proof needs.
+
+### Process
+
+- The plan's rule to reassess after a commit's worth of work without a new
+  mathematical constraint seems wise. Some of the recent join-class
+  commits might fall under it for the callback route.
+- It might help to tie each new theorem explicitly to one of the two open
+  premises, so that side results are easy to tell apart from progress on
+  the critical path.
+- `README.md` and `proof-plan.md` are thorough but long. A one-paragraph
+  statement of each route's single open theorem near the top might make
+  reviews quicker. This is entirely optional.
+- The deferrals of the Scott/D∞ comparison and application on completed
+  elements still look reasonable.
+
+### Closing thought
+
+The project now has two clearly stated gaps, which is itself real
+progress. If one thing is worth considering, it is spending the next block
+of work on the arbitrary-depth mask normalization question, on paper and
+by experiment, since either outcome would say a great deal about whether A
+is definable. How to balance the two routes is, of course, the author's
+call.
