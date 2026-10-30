@@ -5,6 +5,16 @@ Current status, 2026-10-30: **A is open; DIV and SEMI are proved.** The
 file describes the current proof frontier, following
 [the advice at 3e100c1](advice.md#2026-10-29-commit-3e100c1).
 
+The active route has proved arbitrary-rank adaptive normalization and exact
+density (`A_eq_sSup_adaptivePairs`). A total host certificate checker now
+has proved soundness and coverage (`A_eq_sSup_checkedTrees`). The generic
+quoted-tree enumerator, finite SKJ syntax interpreter, and compiler for
+recursive tree programs are checked. **The remaining active obligation is
+one concrete tree program realizing `TreeCode.checkedTree`.** Projection
+and scoped program parsers are implemented and verified; certificate
+validation and the remaining computation stages are still to be compiled.
+See [the implementation interface](quoted-enumerator.md).
+
 ## Objective and conventions
 
 Find a finite closed SKJ term t such that
@@ -184,14 +194,15 @@ A is the supremum of the corresponding finite SKJ terms accepted by this
 test. Its indexing family contains no semantic admissibility predicate.
 See [the induction](adaptive-masks.md) and [route summary](eta-mask-route.md).
 
-The next necessary theorem is that **one finite SKJ term enumerates this
-Boolean-accepted family**. The generic Scott-quoted binary-tree callback
-enumerator is checked (`QuotedTreeEnumeration.lean`); the family-specific
-checker/interpreter remains. Its [implementation interface](quoted-enumerator.md)
-uses quoted finite certificates rather than running the adaptive synthesis. Quote the finite source syntax, implement the
-mask/certificate computation and admission test, and prove its enumeration
-supremum equals the checked family. `pairClosure` only implements finite
-seed closures and cannot supply the new enumeration without this work.
+The next necessary theorem is a concrete finite tree program realizing the
+proved host checker `TreeCode.checkedTree`. `A_eq_sSup_checkedTrees` proves
+its outputs have supremum exactly A. The generic quoted-tree callback
+enumerator, SKJ syntax interpreter, and tree-program compiler are checked.
+Projection and scoped program parsers now have actual programs and exact
+execution proofs. Certificate validation, normalization, identity comparison,
+and output code generation remain; see the
+[implementation interface](quoted-enumerator.md). Generic seed enumeration
+in `PairClosure` does not implement this checker.
 The prior warning against building an interpreter before density is now
 satisfied. The original fixed-width arbitrary-depth conjecture remains
 open and is no longer on this route's critical path.

@@ -390,3 +390,6 @@ The library entry point `Hstar.lean` imports every proof module.
   scope operations, total program realizers, finite dispatch, and option sequencing.
 - `ProjectionTreeProgram`: actual finite recursive parser with a finite execution
   and exact agreement with `getProjection` on every finite input.
+
+- `BoundedNatTreeProgram` and `ProgramTreeProgram`: compiled variable-bound
+  checking and exact scoped cut-program parsing, including binders and cuts.

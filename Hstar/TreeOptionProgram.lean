@@ -20,6 +20,10 @@ def pairOptions (k : Nat) (a b : Option QuotedTree) : Option QuotedTree :=
   | some a, some b => some (tag k (.node a b))
   | _, _ => none
 
+def mapOption (k : Nat) : QuotedTree → QuotedTree
+  | .leaf => .leaf
+  | .node _ x => .node .leaf (tag k x)
+
 def mergeOptions (k : Nat) : QuotedTree → QuotedTree → QuotedTree
   | .node _ a, .node _ b => .node .leaf (tag k (.node a b))
   | _, _ => .leaf
@@ -31,6 +35,16 @@ theorem mergeOptions_optional (k : Nat) (a b : Option QuotedTree) :
 end TreeCode
 
 namespace TreeExpr
+
+def taggedOption {n : Nat} (k : Nat) (t : TreeExpr n) : TreeExpr n :=
+  bindOption t (some (.node (.literal (TreeCode.nat k)) (.var 0)))
+
+theorem Eval.taggedOption {program : TreeExpr 1} {n : Nat} {env : Fin n → QuotedTree}
+    {k : Nat} {t : TreeExpr n} {x : QuotedTree} (ht : Eval program env t x) :
+    Eval program env (TreeExpr.taggedOption k t) (TreeCode.mapOption k x) := by
+  cases x with
+  | leaf => exact .bindOption_none ht
+  | node mark x => exact .bindOption_some ht (.node (.leaf _) (.node (.literal _ _) (.var _ _)))
 
 def taggedPairOptions {n : Nat} (k : Nat) (a b : TreeExpr n) : TreeExpr n :=
   bindOption a (bindOption (b.rename Fin.succ)

@@ -14,8 +14,11 @@ A = ⨆ { ⟨r,s⟩ | r ∘ s ⊑ I },       ⟨r,s⟩ = λf. f r s
 is **SKJ-definable**: one finite closed term realizes this supremum.
 **A remains open. DIV and SEMI are proved independently.** A is now proved
 equal to the supremum of a family of finite SKJ pairs selected by a total
-Boolean test. The remaining step on this route is a verified finite SKJ
-enumerator for that family; see the [adaptive-mask proof](doc/adaptive-masks.md).
+Boolean test. The host certificate checker is proved sound and covering;
+the remaining step is its verified finite SKJ implementation. Generic
+quoted enumeration and SKJ interpretation are proved. See the
+[adaptive-mask proof](doc/adaptive-masks.md) and
+[checker implementation](doc/quoted-enumerator.md).
 The separate callback-candidate completeness premise remains open.
 
 | Result | Status and entry point |
@@ -26,7 +29,7 @@ The separate callback-candidate completeness premise remains open.
 | Finite Böhm approximation | Every successful context has a finite normal approximant retaining it: [`BohmCover.lean`](Hstar/BohmCover.lean) |
 | SEMI | Finite closure with fixed points exactly BOT, I, TOP: [`Semi.lean`](Hstar/Semi.lean), [proof](doc/semi-separation.md) |
 | Candidates for A | Original and extended finite aggregates are below A: [`ObservationCompletion.lean`](Hstar/ObservationCompletion.lean), [`ExtendedPairs.lean`](Hstar/ExtendedPairs.lean) |
-| Effective density for A | Exact supremum of Boolean-certified finite SKJ pairs: [`AdaptiveDensity.lean`](Hstar/AdaptiveDensity.lean); finite enumerator remains open |
+| Effective density for A | Exact supremum of Boolean-certified finite SKJ pairs: [`AdaptiveDensity.lean`](Hstar/AdaptiveDensity.lean); checker compilation remains open |
 | Reconstruction cases | All conjugation callbacks, first-order head maps, and stated evaluation classes: [`ConjugationCompleteness.lean`](Hstar/ConjugationCompleteness.lean), [`ExtendedFirstOrder.lean`](Hstar/ExtendedFirstOrder.lean) |
 | Joint reconstruction | I joined with coordinate maps, unequal-arity heads, or any finite nonlinear function iteration: [`CoordinateJoins.lean`](Hstar/CoordinateJoins.lean), [`ArityJoin.lean`](Hstar/ArityJoin.lean), [`IterationJoin.lean`](Hstar/IterationJoin.lean) |
 | Callback reconstruction | Simply typed callbacks, cancellation and joined sections with pending arguments, and section arity clashes across binders: [current argument](doc/callback-reconstruction.md) |

@@ -72,6 +72,8 @@ Its supporting scope-safe builders, structural equality, finite constructor
 dispatch, and option sequencing also have checked execution proofs.
 
 This establishes the first recursive parser through the complete compiler
-path. Scoped cut-program parsing, decoration/certificate validation,
-normalization, identity comparison, and output syntax generation still need
-realizers before the complete checker can be compiled.
+path. `ProgramTreeProgram` now also realizes scoped cut-program parsing exactly
+for every canonical scope and arbitrary input. The scope check rejects
+malformed and out-of-range de Bruijn indices. Decoration/certificate
+validation, normalization, identity comparison, and output syntax generation
+still need realizers before the complete checker can be compiled.

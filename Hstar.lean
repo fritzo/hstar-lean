@@ -127,6 +127,7 @@ public import Hstar.LambdaErasure
 public import Hstar.EtaCutNormal
 public import Hstar.NormalErasure
 public import Hstar.CheckedPair
+public import Hstar.ProgramTreeProgram
 public import Hstar.ProjectionTreeProgram
 public import Hstar.TreeProgram
 public import Hstar.QuotedTermEvaluation
