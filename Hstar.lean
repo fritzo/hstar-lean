@@ -71,3 +71,6 @@ public import Hstar.FirstOrderReconstruction
 public import Hstar.PairClosure
 public import Hstar.ExtendedPairs
 public import Hstar.ExtendedFirstOrder
+public import Hstar.BohmSpineMeet
+public import Hstar.BohmEta
+public import Hstar.ExchangeJoin

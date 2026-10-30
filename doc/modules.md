@@ -4,6 +4,12 @@ This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
 
+- [`Hstar/BohmEta.lean`](../Hstar/BohmEta.lean) and
+  [`Hstar/BohmSpineMeet.lean`](../Hstar/BohmSpineMeet.lean): variable application,
+  eta expansion, and shared-environment merging of head-spine comparisons.
+- [`Hstar/ExchangeJoin.lean`](../Hstar/ExchangeJoin.lean): greatest common lower
+  bound of I and C and joint A coverage for every admissible `(I ⊔ C,s)`.
+
 - [`Hstar/PairClosure.lean`](../Hstar/PairClosure.lean): finite SKJ pair
   enumeration for a specified seed list, exact also against completed bounds.
 - [`Hstar/ExtendedPairs.lean`](../Hstar/ExtendedPairs.lean): the sound finite

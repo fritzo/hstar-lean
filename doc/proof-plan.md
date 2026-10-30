@@ -97,6 +97,10 @@ may duplicate the aggregate and use different witnesses for different copies.
 - **Evaluation:** the extension covers the entire evaluation-at-I class.
   More generally, evaluation at any extended adjoint section has every
   admissible partner covered (`ExtendedPair.evalAt_section_le_extended`).
+- **A joined retraction:** the original family covers every admissible
+  pair whose retraction is `I ⊔ C` (`ExchangeJoin.lean`). Its section lies
+  below `λf x y. f BOT BOT`, and one generated adjunction covers the two
+  branches jointly. No distributivity of Church pairing is used.
 - **Nonlinear stress:** `(δ,K P)` is admissible exactly when `P P = BOT`.
   The checked finite normal example `(δ,K δ)` has an explicit old generated
   witness for a callback using both components (`NonlinearReconstruction.lean`).
@@ -108,18 +112,22 @@ The first-order theorem is for a single head. Joins between head branches,
 closed functional arguments outside the covered evaluation classes, and
 arguments depending on the distinguished input remain open.
 
-The next concrete join case is `I ⊔ C`. The proposed argument is to compute
-the common admissible-section bound from `s ≤ I` and `s ≤ C`, namely
+The first concrete join case, `I ⊔ C`, is complete. Its common section bound is
 
 ```text
 s ≤ λf x y. f BOT BOT.
 ```
 
-A generated adjunction for this bound would cover both branches together.
-The proposed bound is not yet a theorem. The intended tools are finite
-Böhm density, comparison with I after finite variable substitution, and
-head support. If this case fails, retain the actual obstruction and change
-course before expanding the generator grammar further.
+`BohmSpineMeet.lean` merges successful comparisons with two head spines:
+matching variables remain and different variables force BOT.
+`BohmEta.lean` normalizes application to variables and supplies finite eta
+expansion. The finite-tree bound passes to all behaviors by Böhm density.
+
+The next attempted class is a join of finite argument permutations at
+arbitrary arity. Generalize the eta-expansion step and retain the same
+shared spine comparison. The resulting partial argument map should have a
+generated adjunction. Reassess after the first arbitrary-arity case before
+attempting more general joined head maps.
 
 For higher-order and nonlinear cases, use the failed reconstruction case
 to drive any new move. The computability stress family remains relevant:

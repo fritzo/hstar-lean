@@ -64,6 +64,15 @@ to the generated supremum: the whole joined pair in this example is below
 the existing `(DIV,BOT)` seed. A successful join induction must account for
 such joint coverage. No general amalgamation theorem is currently proved.
 
+The first nontrivial shared-section join case is now solved in
+`ExchangeJoin.lean`. If `Admissible (I ⊔ C) s`, then `s ≤ I` and `s ≤ C`,
+whose greatest definable common lower bound is `λf x y. f BOT BOT`.
+The generated pair `compose(pre(safety), post(pre(safety)))` has this
+section and a retraction above both I and C. It therefore covers the
+whole pair `(I ⊔ C,s)` jointly. The finite normal proof merges two spine
+comparisons under the same environment; Böhm density handles arbitrary s.
+This does not establish general join amalgamation.
+
 A possible computable rule is to join retractions of two certified pairs
 whose section is syntactically identical. This is sound. Whether certificates
 with that sharing can cover every needed finite observation is open; semantic

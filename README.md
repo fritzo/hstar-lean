@@ -80,7 +80,8 @@ The extension covers all first-order single-head retractions whose
 arguments are bound variables, BOT, or TOP, including unused binders.
 Joins between branches, further closed functional arguments, and nonlinear
 uses of the distinguished input remain open. The next attempted case
-combines the retractions I and C while retaining one shared section.
+extends the proved shared-section join case `I ⊔ C` to finite argument
+permutations at arbitrary arity; see [`ExchangeJoin.lean`](Hstar/ExchangeJoin.lean).
 
 The [proof plan](doc/proof-plan.md) records the active argument and reassessment
 criteria. The [review checkpoint](doc/review-checkpoint.md) explains the SEMI

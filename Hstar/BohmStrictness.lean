@@ -181,5 +181,61 @@ theorem admissible_strictHeads (rb : Bohm 0) {s : Behavior}
     (h : Algebra.Admissible (rb.denote Fin.elim0) s) : rb.strictHeads rb.weight = true :=
   (strictHeads_iff rb).mpr (admissible_strict h)
 
+private theorem headKilled_inter (fuel : Nat) {n : Nat} (b : Bohm n)
+    (k l : Fin n → Bool) : b.headKilled fuel (fun i => k i && l i) =
+      (b.headKilled fuel k && b.headKilled fuel l) := by
+  induction fuel generalizing n b with
+  | zero => rfl
+  | succ fuel ih =>
+    cases b with
+    | bot => rfl
+    | top => rfl
+    | head => rfl
+    | kon b => exact ih b k l
+    | join a b =>
+      simp only [Bohm.headKilled, ih]
+      cases a.headKilled fuel k <;> cases a.headKilled fuel l <;>
+        cases b.headKilled fuel k <;> cases b.headKilled fuel l <;> rfl
+    | lam b =>
+      have hh := ih b (Fin.cases false k) (Fin.cases false l)
+      have he : (fun i : Fin (n + 1) => Fin.cases false k i && Fin.cases false l i) =
+          Fin.cases false (fun i => k i && l i) := by
+        funext i
+        exact Fin.cases rfl (fun _ => rfl) i
+      rw [he] at hh
+      exact hh
+
+/-- A finite normal term uniformly below two distinct variables must be BOT.
+This is the shared-argument constraint used to merge incompatible head spines. -/
+theorem bohm_le_distinct_variables_bot {n : Nat} (b : Bohm n) (i j : Fin n)
+    (hne : i ≠ j)
+    (hi : ∀ env : Fin n → Behavior, b.denote env ≤ env i)
+    (hj : ∀ env : Fin n → Behavior, b.denote env ≤ env j)
+    (env : Fin n → Behavior) : b.denote env = ⊥ := by
+  let ki : Fin n → Bool := fun v => decide (v = i)
+  let kj : Fin n → Bool := fun v => decide (v = j)
+  have hbi : b.denote (boolEnv ki) = ⊥ := by
+    have he : boolEnv ki i = ⊥ := by simp only [boolEnv, ki, decide_true, ite_true]
+    exact ((hi _).trans_eq he).antisymm _root_.bot_le
+  have hbj : b.denote (boolEnv kj) = ⊥ := by
+    have he : boolEnv kj j = ⊥ := by simp only [boolEnv, kj, decide_true, ite_true]
+    exact ((hj _).trans_eq he).antisymm _root_.bot_le
+  have hki := headKilled_complete b.weight b ki le_rfl hbi
+  have hkj := headKilled_complete b.weight b kj le_rfl hbj
+  have he : (fun v => ki v && kj v) = (fun _ : Fin n => false) := by
+    funext v
+    cases hv : ki v && kj v with
+    | false => rfl
+    | true =>
+      obtain ⟨hvi, hvj⟩ := Bool.and_eq_true_iff.mp hv
+      have hei : v = i := of_decide_eq_true hvi
+      have hej : v = j := of_decide_eq_true hvj
+      exact False.elim (hne (hei.symm.trans hej))
+  have hh : b.headKilled b.weight (fun v => ki v && kj v) = true := by
+    rw [headKilled_inter, hki, hkj]
+    rfl
+  rw [he] at hh
+  exact headKilled_sound b.weight b (fun _ => false) hh env (by intro v hv; cases hv)
+
 end Observation.Behavior
 end Hstar
