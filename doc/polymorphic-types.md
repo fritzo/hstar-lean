@@ -1,147 +1,152 @@
 # Removing V from concrete polymorphic types
 
-The raw BOOOL cast is proved to be a closure in the concrete H* semantics.
-Its V wrapper can be removed. MAAYBE, SUUM, and PROOD have verified raw
-casts and rejection theorems, but their idempotence remains unproved.
-The sibling Pomagma theory file has not been edited.
+The raw BOOOL, MAAYBE, SUUM, and PROOD casts are closures in the concrete
+H* semantics. Their V wrappers are redundant. All four casts also preserve
+binary joins. The proofs use the verified finite `Term.aConstructor` and
+the corrected operational definition of V, without added calculus axioms.
 
-## BOOOL — proved
+## Exact targets
 
-`Term.rawBoool` is exactly the finite term
+The final wrapper equalities are:
+
+```text
+Hstar.Observation.Behavior.closure_rawBoool
+Hstar.Observation.Behavior.closure_rawMaaybe
+Hstar.Observation.Behavior.closure_rawSuum
+Hstar.Observation.Behavior.closure_rawProod
+```
+
+Each states `closure rawType = rawType`. `Boool.lean` contains the Boolean
+result, and `AlgebraicTypes.lean` contains the other three, together with
+`rawMaaybe_idempotent`, `rawSuum_idempotent`, `rawProod_idempotent`, and
+corresponding `preservesJoin` and `is_closure` theorems.
+
+The justified Pomagma equations are:
+
+```text
+EQUAL BOOOL ABIND r s FUN f FUN x FUN y APP r APP APP f APP s x APP s y
+EQUAL MAAYBE ABIND r s FUN f FUN x FUN y APP r APP APP f APP s x COMP s y
+EQUAL SUUM ABIND r s FUN e FUN f FUN g APP r APP APP e COMP s f COMP s g
+EQUAL PROOD ABIND r s FUN p FUN f APP r APP p FUN x FUN y APP s APP APP f x y
+```
+
+The sibling theory file has not been edited. These results concern these
+four raw ABIND casts; they do not remove the intersection operator P from
+the disambiguated types.
+
+`AApplications.lean::aConstructor_head_le_iff` derives exact elimination
+through head contexts from `Completion.aConstructor_eq_A`. The proof does
+not replace the specified supremum by a least upper bound restricted to
+definable upper bounds, and it does not assume that arbitrary functions
+preserve joins in their arguments.
+
+## BOOOL
+
+`Term.rawBoool` is exactly
 
 ```text
 A (λr s f x y. r (f (s x) (s y))).
 ```
 
-It uses the proved `Term.aConstructor`, rather than an assumed primitive
-with stronger laws. `AApplications.lean::aConstructor_head_le_iff` derives
-its supremum elimination rule from `Completion.aConstructor_eq_A`.
+`Boool.lean` proves that its range and fixed points are exactly BOT, K, F,
+J, and TOP. `falseSelector = K I` denotes F.
 
-`Boool.lean` proves:
-
-```text
-rawBoool_range
-rawBoool_fixed_iff
-rawBoool_idempotent
-rawBoool_preservesJoin
-rawBoool_is_closure
-closure_rawBoool
-```
-
-The range and fixed points are exactly BOT, K, F, J, and TOP. Here
-`falseSelector = K I` denotes F. The last theorem states
-
-```text
-closure rawBoool = rawBoool.
-```
-
-Thus the justified Pomagma definition is
-
-```text
-EQUAL BOOOL ABIND r s FUN f FUN x FUN y APP r APP APP f APP s x APP s y
-```
-
-The proof has three main parts.
-
-1. Diagonalization turns a Boolean transport into unary conjugation:
-   `B[r,s] f x x = r ((λz. f z z) (s x))`. The diagonal is below I exactly
-   when f is below J. SEMI therefore raises every f not below J to TOP in
-   the raw Boolean cast.
+1. Diagonalization turns Boolean transport into unary conjugation. Its
+   diagonal is below I exactly when the source is below J. SEMI raises
+   every source outside that bound to TOP.
 2. `BinarySelectors.lean::selector_split` proves that every f below J has
-   `f x y = f x BOT ⊔ f BOT y`. Both slices are deflations below I. The
-   finite proof reflects eta comparison through a variable map that merges
-   the two head variables while preserving singleton fibers at argument
-   slots. Böhm density extends it to arbitrary definable f.
-3. SEMI repairs each nonzero slice to I. The raw cast therefore contains K
-   for a nonzero left slice and F for a nonzero right slice. When one slice
-   is zero, the corresponding upper bound rules out that selector. This
-   determines the whole five-element range, and hence idempotence.
+   `f x y = f x BOT ⊔ f BOT y`. The finite proof reflects eta comparison
+   through a map merging the two head variables, with singleton fibers at
+   argument slots; Böhm density extends it to arbitrary definable f.
+3. SEMI repairs each nonzero slice to I. This determines whether K, F,
+   both, or neither occur in the raw output, giving its whole range and
+   idempotence.
 
-The proof does not distribute an arbitrary retraction over a join.
+## Shared polynomial argument
 
-## Payload-bearing casts — proved reductions
+The payload-bearing casts use a common constructor signature. A handler
+with arity n accepts n arbitrary payloads before returning the abstract
+answer. De Bruijn index zero names the last handler:
 
-`AlgebraicCasts.lean` defines the remaining three raw casts and their
-constructors. It proves their exact admissible-pair bounds, extensivity,
-and the following erasure reductions:
+| Type | Handler arities in application order | Proper envelope H | Erasure E(f) z |
+| --- | --- | --- | --- |
+| MAAYBE | 0, 1 | `K ⊔ INR TOP` | `f z (K z)` |
+| SUUM | 1, 1 | `INL TOP ⊔ INR TOP` | `f (K z) (K z)` |
+| PROOD | 2 | `PAIR TOP TOP` | `f (K (K z))` |
 
-| Raw cast T | Erasure E(f) z | Proper envelope H |
-| --- | --- | --- |
-| MAAYBE | `f z (K z)` | `K ⊔ INR TOP` |
-| SUUM | `f (K z) (K z)` | `INL TOP ⊔ INR TOP` |
-| PROOD | `f (K (K z))` | `PAIR TOP TOP` |
+`AlgebraicCasts.lean` proves `E(f) ≤ I` iff `f ≤ H`, and
+`E(T[r,s] f) = r ∘ E(f) ∘ s`. SEMI therefore sends every source outside H
+to TOP. The raw cast preserves H on the remaining inputs.
 
-For each row:
+The structural proof inside H has four parts:
 
-- `E(f) ≤ I` iff `f ≤ H`.
-- `E(T[r,s] f) = r ∘ E(f) ∘ s`.
-- If `f` is not below H, the raw cast sends f to TOP.
-- If `f ≤ H`, its raw cast is still below H.
+1. **Answer-spine inversion**, in `PolynomialShape.lean`. A surviving
+   finite branch names an original handler. Its number of head arguments
+   is the handler's payload arity plus the number of answer binders. After
+   its payload arguments, each argument is uniformly below the matching
+   answer variable. Rigid substitution erases payload slots, and existing
+   head-spine inversion recovers these bounds. Constant-spine arity
+   separation checks the argument count even for nonlinear payloads.
+2. **One exact transport**, in `PolynomialRounding.lean`. Compose one
+   exact generated pair with a stack of lower/raise pairs. Its retraction
+   removes the answer binders; its section absorbs the residual arguments.
+   Result cancellation leaves the constructor with all of its payloads
+   still using that same section.
+3. **Payload density and finite joins**. Exact generated sections
+   approximate TOP in every finite context, including all duplicated
+   occurrences. `le_of_exact_sections` rounds the whole payload observation
+   to its value in the all-TOP environment. Induction through joins and
+   binders gives a finite natural constructor join v with
+   `T[r,s] b ≤ v ≤ rawType b` for every admissible pair and finite valid b.
+   Joins are bounded before applying a retraction, using monotonicity of
+   the section; no nonlinear retraction is distributed over a join.
+4. **Arbitrary inputs**, in `PolynomialClosure.lean`. The head-context
+   supremum rule reduces output naturality to each source transport.
+   Contextual Böhm approximation supplies one finite source for the whole
+   observation. The finite rounding theorem bounds it by a natural v
+   below the raw output. This proves naturality of the raw output on every
+   valid source. Naturality implies that every further admissible transport
+   is bounded by that output, giving idempotence. The SEMI rejection
+   theorem handles invalid sources, and V leastness removes the wrapper.
 
-The rejection theorem uses SEMI and is unconditional. It does not assume
-a range classification for these types.
+The common interface `Polynomial.Cast` requires the head-context supremum
+law, not only a definable least-upper-bound property. Its three concrete
+instances in `AlgebraicTypes.lean` are proved from the actual finite A term.
 
-`MaaybeNatural`, `SuumNatural`, and `ProodNatural` express covariance in the
-answer type before applying the retraction. For example:
+The generic theorems are `Polynomial.round_closed`,
+`Polynomial.raw_natural`, `Polynomial.Cast.idempotent`,
+`Polynomial.Cast.closure_eq`, and `Polynomial.Cast.preservesJoin`.
+
+For example, the checked payload normalization
 
 ```text
-MaaybeNatural f := ∀ s x y,
-  f (s x) (s ∘ y) ≤ s (f x y).
+rawMaaybe (λx y. y x) = INR TOP
 ```
 
-The appropriate constructors and BOT satisfy these properties, which are
-closed under finite joins. Every value with the corresponding property is
-fixed by the raw cast. This proves that all intended finite constructor
-joins are already fixed, including joins with arbitrary definable payloads.
+is `AlgebraicCasts.lean::rawMaaybe_continuation`. The final generic proof
+extends this shared-section argument to arbitrary finite branches and then
+all definable sources.
 
-There is also a checked example of repairing a payload that depends on an
-abstract argument:
-
-```text
-rawMaaybe (λx y. y x) = INR TOP.
-```
-
-This is `rawMaaybe_continuation`. Its proof uses
-`AApplications.lean::le_of_exact_sections`: exact generated sections
-approximate TOP in every finite context, with one shared witness for all
-section occurrences. After result cancellation, that density replaces the
-abstract argument occurring inside the payload by TOP.
-
-## Remaining obligation
-
-The envelope bound alone does not show that a raw cast's output is a
-constructor join. The BOOOL slice argument has no direct payload analogue:
-payloads can contain uses of the abstract constructor arguments and must
-be normalized, as the continuation example demonstrates.
-
-A sufficient remaining theorem for each row is that its raw cast of every
-f below H satisfies the corresponding naturality property. Together with
-the rejection theorem, extensivity at TOP, and the existing fixed-point
-lemma, this would prove idempotence on all inputs and remove V.
-
-One route is to prove that finite Böhm approximants below H can be rounded
-to finite constructor joins inside one raw cast, then transfer their
-directed observation cover through the outer transport. The existing
-rigid substitution normalizer can erase payload slots; eta comparison can
-check the residual answer spine. Constant-spine exact pairs can remove
-finite eta cuts, and exact-section density can retain whole payload
-observations. This route has not yet been formalized into a range theorem.
-
-No wrapper removal is claimed for MAAYBE, SUUM, or PROOD.
-
-## Review commands
+## Review commands and scope
 
 ```sh
 lake build
-lake env leanchecker Hstar.AlgebraicCasts
-lake env leanchecker --fresh Hstar.AlgebraicCasts
-lake env lean tmp/ConcreteTypeAxioms.lean
+lake env leanchecker Hstar.AlgebraicTypes
+lake env leanchecker --fresh Hstar.AlgebraicTypes
+lake env lean --stdin <<'LEAN'
+import Hstar.AlgebraicTypes
+#print axioms Hstar.Observation.Behavior.closure_rawBoool
+#print axioms Hstar.Observation.Behavior.closure_rawMaaybe
+#print axioms Hstar.Observation.Behavior.closure_rawSuum
+#print axioms Hstar.Observation.Behavior.closure_rawProod
+#print axioms Hstar.Observation.Behavior.rawMaaybe_preservesJoin
+#print axioms Hstar.Observation.Behavior.rawSuum_preservesJoin
+#print axioms Hstar.Observation.Behavior.rawProod_preservesJoin
+LEAN
 ```
 
-The inspected final statements depend only on `propext`, `Classical.choice`,
-and `Quot.sound`. Kernel replay includes the raw Boolean closure and all
-payload-cast reductions. The axiom inspection scratch file can be recreated
-by importing `Hstar.AlgebraicCasts` and applying `#print axioms` to
-`Hstar.Observation.Behavior.closure_rawBoool`, the three
-`rawMaaybe_raise_of_not_le_envelope`/`rawSuum_raise_of_not_le_envelope`/
-`rawProod_raise_of_not_le_envelope` theorems, and `rawMaaybe_continuation`.
+The final statements depend only on `propext`, `Classical.choice`, and
+`Quot.sound`. Kernel replay uses Lean's kernel. Equality is contextual H*
+equality of definable behaviors; comparison with a specified Scott/D∞
+model and application on arbitrary completed elements remain the separate
+semantic questions described in the A review guide.

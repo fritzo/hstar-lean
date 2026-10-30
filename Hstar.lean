@@ -174,3 +174,9 @@ public import Hstar.AApplications
 public import Hstar.BinarySelectors
 public import Hstar.Boool
 public import Hstar.AlgebraicCasts
+
+public import Hstar.PolynomialShape
+public import Hstar.PolynomialCasts
+public import Hstar.PolynomialRounding
+public import Hstar.PolynomialClosure
+public import Hstar.AlgebraicTypes

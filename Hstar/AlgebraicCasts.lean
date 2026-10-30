@@ -7,7 +7,8 @@ public import Hstar.Boool
 
 The payload-bearing casts have verified finite definitions, an exact
 admissible-pair bound, and SEMI-based rejection of inputs outside their
-proper envelopes. Idempotence of these three casts is not asserted here.
+proper envelopes. `AlgebraicTypes.lean` completes their structural
+rounding argument and proves that all three raw casts are closures.
 -/
 
 @[expose] public section

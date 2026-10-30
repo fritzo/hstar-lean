@@ -15,9 +15,15 @@ The library entry point `Hstar.lean` imports every proof module.
   points. [`BinarySelectors.lean`](../Hstar/BinarySelectors.lean) proves the
   selector-splitting lemma, and [`AApplications.lean`](../Hstar/AApplications.lean)
   supplies exact head-context elimination for A and density of exact sections.
-  [`AlgebraicCasts.lean`](../Hstar/AlgebraicCasts.lean) proves rejection,
-  envelope bounds, and constructor-join fixed points for raw MAAYBE, SUUM,
-  and PROOD; their general idempotence remains open. See
+  [`AlgebraicCasts.lean`](../Hstar/AlgebraicCasts.lean) supplies raw MAAYBE,
+  SUUM, and PROOD and their SEMI rejection theorems;
+  [`AlgebraicTypes.lean`](../Hstar/AlgebraicTypes.lean) proves all three raw
+  casts are closures and preserve joins, so their V wrappers are redundant.
+  [`PolynomialShape.lean`](../Hstar/PolynomialShape.lean),
+  [`PolynomialCasts.lean`](../Hstar/PolynomialCasts.lean),
+  [`PolynomialRounding.lean`](../Hstar/PolynomialRounding.lean), and
+  [`PolynomialClosure.lean`](../Hstar/PolynomialClosure.lean) prove the shared
+  finite rounding and arbitrary-source naturality argument. See
   [the proof notes](polymorphic-types.md).
 - [`NormalizationExecutionTreeProgram.lean`](../Hstar/NormalizationExecutionTreeProgram.lean)
   and [`EtaCompareTreeProgram.lean`](../Hstar/EtaCompareTreeProgram.lean): exact

@@ -1,6 +1,6 @@
 # Proof of SKJ-definability of A
 
-Current status, 2026-10-30: **A, DIV, SEMI, and raw BOOOL are proved.** The main A
+Current status, 2026-10-30: **A, DIV, SEMI, and the four raw algebraic casts are proved.** The main A
 proof is commit `f88067c`. The explicit witness is `Term.aConstructor`;
 `Observation.Completion.aConstructor_eq_A` proves its equality with A, and
 `a_definable` closes the original target. See the [review guide](a-review.md)
@@ -62,14 +62,14 @@ See [SEMI separation](semi-separation.md) and its
 [review checkpoint](review-checkpoint.md). Earlier development is summarized
 in [the archived history](proof-history.md).
 
-## Current concrete type obligation
+## Completed concrete type closures
 
-Raw BOOOL is a closure, with exactly BOT, K, F, J, TOP as fixed points.
-For raw MAAYBE, SUUM, and PROOD, rejection outside the proper envelopes,
-envelope preservation, and fixed points for finite constructor joins are
-proved. The next obligation is a payload range/naturality theorem inside
-each envelope; this is sufficient for raw idempotence and removal of V.
-See [the concrete type proof notes](polymorphic-types.md).
+Raw BOOOL, MAAYBE, SUUM, and PROOD are extensive, idempotent, and preserve
+binary joins. Their outer V wrappers are redundant. `Boool.lean` gives the
+Boolean range proof; `AlgebraicTypes.lean` specializes the shared polynomial
+rounding/naturality theorem to the three payload-bearing casts. Exact
+statements, proof dependencies, and review commands are in
+[the concrete type proof notes](polymorphic-types.md).
 
 ## Separate future questions
 
