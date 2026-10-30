@@ -198,6 +198,20 @@ by arrow lifting BOT/TOP. Thus a single head shares a nonbottom section
 with I exactly when its binder and argument counts agree. This is an
 existence classification, not coverage of every balanced admissible pair.
 
+One balanced nonlinear class is fully covered in `SquaringJoin.lean`:
+
+```text
+Admissible (I ⊔ (λf. f ∘ f)) s  iff  s ≤ λf x. f BOT.
+```
+
+For a finite eta projection `a → b`, if both a and b are nonzero, a long
+constant spine is fixed by both. Substituting the corresponding constant
+function into squaring would compare a threefold constant arity with a
+twofold one, contradicting `constant_spine_arity_eq`. Thus every surviving
+argument projection is BOT. Finite projection factorization bounds every
+admissible s by the displayed mask. The matching TOP mask dominates both
+retraction branches, giving one original generated pair for the whole class.
+
 An elementary boundary follows: I and K have only BOT as a common definable
 lower bound. Consequently `I ⊔ lower` has no definable right adjoint,
 although I and lower individually do. A proposed rule taking arbitrary

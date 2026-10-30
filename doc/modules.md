@@ -26,6 +26,9 @@ The library entry point `Hstar.lean` imports every proof module.
   mask section with I. Existence of a nonbottom section for this join is
   equivalent to matching binder and argument counts; arbitrary partner
   coverage in the balanced case is not asserted.
+- [`Hstar/SquaringJoin.lean`](../Hstar/SquaringJoin.lean): the entire balanced
+  nonlinear I/squaring join class has the one-argument BOT mask as greatest
+  admissible section and is covered by one original generated mask pair.
 - [`Hstar/ZeroCompositeDensity.lean`](../Hstar/ZeroCompositeDensity.lean):
   every observation of a zero-composite pair has one admissible witness
   preserving joins in both fields. Boolean stack tests and their finite

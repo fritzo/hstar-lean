@@ -135,6 +135,12 @@ may duplicate the aggregate and use different witnesses for different copies.
   section (`AritySections.lean`), supplied by one original generated pair.
   This settles existence by arity; general balanced partner coverage remains
   open.
+- **A balanced nonlinear join:** every admissible partner of
+  `I ⊔ (λf. f ∘ f)` lies below `λf x. f BOT`, which is also admissible.
+  `SquaringJoin.lean` therefore covers the whole class by one original
+  generated pair. A finite eta projection with nonzero argument and result
+  parts would force unequal constant arities under squaring; finite
+  projection factorization extends that constraint to all sections below I.
 - **Nonlinear stress:** `(δ,K P)` is admissible exactly when `P P = BOT`.
   The checked finite normal example `(δ,K δ)` has an explicit old generated
   witness for a callback using both components (`NonlinearReconstruction.lean`).
