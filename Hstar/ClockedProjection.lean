@@ -120,6 +120,74 @@ theorem unary_projection_cost (fuel : Nat) (t : HeadExpr (Fin 1))
   obtain ⟨k, hk, hh, _⟩ := unary_projection_observe m t h x xs ys hs hw
   exact ⟨k, hk, hh⟩
 
+/-- The same cost transport for a symbolic machine state, with its stack explicit. -/
+theorem canonical_spine_cost (fuel m : Nat) (t : HeadExpr (Fin (m + 1)))
+    (stack : List (HeadExpr (Fin (m + 1))))
+    (hbound : ∀ env : Fin (m + 1) → Behavior,
+      t.evalStack env stack ≤ Behavior.applyList (env (Fin.last m)) ((etaPending m).map env))
+    (inputs : Fin m → Code) (x : Code) (ys : List Code)
+    (hargs : List.Forall₂ (CostDemand (fuel - 1)) (List.ofFn inputs).reverse ys)
+    (hsource : Within fuel (t.instantiate (Fin.snoc inputs x))
+      (stack.map (HeadExpr.instantiate (Fin.snoc inputs x)))) :
+    ∃ k, k ≤ fuel ∧ Within k x ys ∧ ((∀ i, t ≠ .var i) → k < fuel) := by
+  let codes : Fin (m + 1) → Code := Fin.snoc inputs x
+  obtain ⟨result, cost, hr, hc, hcost, halt⟩ := headExplore.captures_full codes fuel t stack hsource
+  have hsem (env : Fin (m + 1) → Behavior) :
+      result.eval env ≤ Behavior.applyList (env (Fin.last m)) ((etaPending m).map env) :=
+    ((headExplore.sound fuel t stack result hr).sound env).trans (hbound env)
+  cases result with
+  | top =>
+    have hb := hsem (fun _ => ⊥)
+    change ⊤ ≤ Behavior.applyList ⊥ _ at hb
+    rw [Behavior.applyList_bot] at hb
+    exact False.elim (not_le_of_gt bot_lt_top hb)
+  | var v args =>
+    obtain ⟨hv, hrel⟩ := Behavior.head_spine_inversion m v args hsem
+    subst v
+    simp only [HeadResult.head, HeadResult.stack, codes, Fin.snoc_last, List.append_nil] at hc
+    change Within cost x (args.map (HeadExpr.instantiate codes)) at hc
+    have hargCost := uniform_args_cost (cost - 1) (unary_projection_cost (cost - 1))
+      args (etaPending m) hrel codes
+    rw [show (etaPending m).map codes = (List.ofFn inputs).reverse from
+      Behavior.etaPending_values m inputs x] at hargCost
+    have hargs' := hargs.imp (fun _ _ hh => hh.antitone (Nat.sub_le_sub_right hcost 1))
+    obtain ⟨k, hk, hh⟩ := (CostDemand.refl cost x).observe (CostDemand.list_trans hargCost hargs') hc
+    refine ⟨k, hk.trans hcost, hh, ?_⟩
+    intro hnvar
+    have hstrict : cost < fuel := by
+      rcases halt with hlt | htop | ⟨i, hi⟩
+      · exact hlt
+      · cases htop
+      · exact False.elim (hnvar i hi)
+    exact hk.trans_lt hstrict
+
+/-- Machine-head cancellation spends a step even without an enclosing application node. -/
+theorem admissible_cancel_head_cost (r sec : Code)
+    (hadm : Algebra.Admissible (Behavior.ofCode r) (Behavior.ofCode sec))
+    {fuel : Nat} {x : Code} {args : List Code} (h : Within fuel r (.app sec x :: args)) :
+    ∃ k, k < fuel ∧ Within k x args := by
+  let m := args.length
+  obtain ⟨inputs, hinputs⟩ := ReadbackScope.exists_reverse_ofFn (k := m) args rfl
+  let t : HeadExpr (Fin (m + 1)) := .const r
+  let stack : List (HeadExpr (Fin (m + 1))) :=
+    .app (.const sec) (.var (Fin.last m)) :: (etaPending m).map HeadExpr.var
+  have hb (env : Fin (m + 1) → Behavior) :
+      t.evalStack env stack ≤ Behavior.applyList (env (Fin.last m)) ((etaPending m).map env) := by
+    have hh := (Algebra.admissible_iff _ _).mp hadm (env (Fin.last m))
+    change Behavior.app (Behavior.ofCode r) (Behavior.app (Behavior.ofCode sec) (env (Fin.last m))) ≤
+      env (Fin.last m) at hh
+    simpa only [t, stack, HeadExpr.evalStack, HeadExpr.eval, List.map_cons, List.map_map,
+      Function.comp_def, Behavior.applyList] using Behavior.applyList_mono hh ((etaPending m).map env)
+  have hs : stack.map (HeadExpr.instantiate (Fin.snoc inputs x)) = .app sec x :: args := by
+    simp only [stack, List.map_cons, List.map_map, Function.comp_def, HeadExpr.instantiate, Fin.snoc_last]
+    rw [Behavior.etaPending_values, hinputs]
+  obtain ⟨k, _, hk, hless⟩ := canonical_spine_cost fuel m t stack hb inputs x args
+    (by rw [hinputs]; exact CostDemand.list_refl _ _) (by rwa [hs])
+  refine ⟨k, hless ?_, hk⟩
+  intro i hi
+  change (HeadExpr.const r : HeadExpr (Fin (m + 1))) = .var i at hi
+  cases hi
+
 /-- Cancellation of an admissible retraction/section call strictly reduces
 the length of every successful head computation, including pending arguments. -/
 theorem admissible_cancel_cost (r sec : Code)

@@ -94,3 +94,6 @@ public import Hstar.BoundedHeadExact
 public import Hstar.HeadSpecialization
 public import Hstar.ClockedProjection
 public import Hstar.ClockedStrictness
+public import Hstar.DeflationJoin
+public import Hstar.PairHeadState
+public import Hstar.PairHeadInduction

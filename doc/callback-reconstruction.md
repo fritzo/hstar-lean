@@ -106,3 +106,23 @@ interactions. `ClockedStrictness.lean::admissible_argument_cost` also gives
 a smaller successful computation of the input of a retraction, under a
 finite TOP probe. These results hold for every admissible source pair;
 there is no generated-pair or A completeness premise.
+
+`PairHeadInduction.lean` now carries out the computation-length induction
+for symbolic machine states. Head capture handles all ordinary SKJ head
+computation, including normalization that increases syntax size. A section
+head has an exact witness. At a retraction head, the DIV-visible case and
+the balanced `R (S x)` case are discharged, with all pending arguments
+kept in the same witness. The remaining premise `ResidualRetractionStep`
+concerns a first argument that becomes BOT at DIV/BOT and is not already
+a section application. `ADefinable_of_retraction_step` is conditional on
+this premise; the remaining witness lifting is not proved.
+
+`DeflationJoin.lean` strengthens the source join rule: every definable map
+below I preserves binary joins. Thus for every admissible source pair,
+
+```text
+r (s x ⊔ s y) = r (s x) ⊔ r (s y).
+```
+
+No linearity hypothesis on r or s is needed. A section tree pulled back
+to c evaluates under r to `(r ∘ s) c`, even for a nonlinear source r.

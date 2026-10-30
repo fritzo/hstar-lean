@@ -4,6 +4,14 @@ This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
 
+- [`Hstar/PairHeadState.lean`](../Hstar/PairHeadState.lean) and
+  [`Hstar/PairHeadInduction.lean`](../Hstar/PairHeadInduction.lean): correlated
+  symbolic states, exact witnesses for generated source states, and induction
+  on computation length handling ordinary computation and cancellation with
+  pending arguments. One residual retraction step remains conditional.
+- [`Hstar/DeflationJoin.lean`](../Hstar/DeflationJoin.lean): every definable
+  map below I preserves joins; arbitrary admissible retractions preserve
+  joins of section outputs, and section-tree source equalities follow.
 - [`Hstar/ClockedProjection.lean`](../Hstar/ClockedProjection.lean) and
   [`Hstar/ClockedStrictness.lean`](../Hstar/ClockedStrictness.lean): cancellation
   of an admissible `r (s x)` strictly shortens successful computations;
