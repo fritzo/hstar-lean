@@ -15,6 +15,10 @@ The library entry point `Hstar.lean` imports every proof module.
 - [`Hstar/ExtendedPairs.lean`](../Hstar/ExtendedPairs.lean): the sound finite
   extension adding K/push and the maximal evaluation-at-I pair; the old
   candidate is below it, and both component join invariants are retained.
+- [`Hstar/BohmNaryEta.lean`](../Hstar/BohmNaryEta.lean): finite eta expansion
+  and comparison at arbitrary arity.
+- [`Hstar/ArgumentMasks.lean`](../Hstar/ArgumentMasks.lean): generated
+  adjunctions for partial coordinate masks, with TOP/BOT in omitted slots.
 - [`Hstar/ExtendedFirstOrder.lean`](../Hstar/ExtendedFirstOrder.lean): full
   first-order single-head coverage, including unused binders.
 

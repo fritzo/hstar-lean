@@ -46,12 +46,12 @@ theorem sublist_extended {α : Type} {xs ys : List α} (h : ys.Sublist xs) :
     rw [comp_apply]
     exact hact env (app f (env a))
 
-theorem firstOrder_retraction_le_extended (n : Nat) (ys : List (HeadArgument (Fin n)))
-    (r s : Behavior)
+theorem firstOrder_adjunction_extended (n : Nat) (ys : List (HeadArgument (Fin n)))
+    (r : Behavior)
     (hact : ∀ (f : Behavior) (env : Fin n → Behavior),
       applyList (app r f) (List.ofFn env) =
-        applyList f (ys.map (HeadArgument.value env)))
-    (hadm : Algebra.Admissible r s) : Algebra.pair r s ≤ extendedPairs := by
+        applyList f (ys.map (HeadArgument.value env))) :
+    ∃ p : PairData, ExtendedPair p ∧ GaloisConnection (app p.1) (app p.2) ∧ p.1 = r := by
   let all : List (Fin n) := List.ofFn (fun i => i)
   let used := all.filter (fun i => decide (HeadArgument.var i ∈ ys))
   have hnd : used.Nodup := List.Nodup.filter _
@@ -84,9 +84,18 @@ theorem firstOrder_retraction_le_extended (n : Nat) (ys : List (HeadArgument (Fi
     have hh := hpa env (app (Algebra.comp q.1 t.1) f)
     simp only [all, List.map_ofFn, Function.comp_def] at hh
     rw [hh, comp_apply, hqa env, hta env]
-  have hs' : Algebra.Admissible total.1 s := by rw [← hr]; exact hadm
+  exact ⟨total, htotal, htotalgal, hr.symm⟩
+
+theorem firstOrder_retraction_le_extended (n : Nat) (ys : List (HeadArgument (Fin n)))
+    (r s : Behavior)
+    (hact : ∀ (f : Behavior) (env : Fin n → Behavior),
+      applyList (app r f) (List.ofFn env) =
+        applyList f (ys.map (HeadArgument.value env)))
+    (hadm : Algebra.Admissible r s) : Algebra.pair r s ≤ extendedPairs := by
+  obtain ⟨total, htotal, htotalgal, hr⟩ := firstOrder_adjunction_extended n ys r hact
+  have hs' : Algebra.Admissible total.1 s := by rw [hr]; exact hadm
   have hb := (pair_mono le_rfl ((admissible_galois_right_iff htotalgal s).mp hs')).trans
     htotal.le_extendedPairs
-  rwa [← hr] at hb
+  rwa [hr] at hb
 
 end Hstar.Observation.Behavior

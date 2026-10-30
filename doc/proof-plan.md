@@ -123,11 +123,14 @@ matching variables remain and different variables force BOT.
 `BohmEta.lean` normalizes application to variables and supplies finite eta
 expansion. The finite-tree bound passes to all behaviors by Böhm density.
 
-The next attempted class is a join of finite argument permutations at
-arbitrary arity. Generalize the eta-expansion step and retain the same
-shared spine comparison. The resulting partial argument map should have a
-generated adjunction. Reassess after the first arbitrary-arity case before
-attempting more general joined head maps.
+Arbitrary-arity eta expansion and its comparison rule are now checked in
+`BohmNaryEta.lean`. `ArgumentMasks.lean` constructs literal extended
+adjunctions that replace omitted coordinates with TOP in the retraction
+and BOT in the section. These provide the proposed common bound for
+joined argument maps. The remaining step is to derive that bound from
+both successful comparisons, allowing a variable renaming to identify
+coordinates. Reassess after this arbitrary-arity case before attempting
+more general joined head maps.
 
 For higher-order and nonlinear cases, use the failed reconstruction case
 to drive any new move. The computability stress family remains relevant:
