@@ -4,6 +4,13 @@ This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
 
+- [`Hstar/CallbackReconstruction.lean`](../Hstar/CallbackReconstruction.lean):
+  equivalent reconstruction frontier using finite normal callbacks, with
+  one shared source pair; basic head cases and join closure.
+- [`Hstar/ExactCallbacks.lean`](../Hstar/ExactCallbacks.lean) and
+  [`Hstar/ExactStrictness.lean`](../Hstar/ExactStrictness.lean): exact generated
+  witnesses for section heads and every finite callback accepted at DIV/BOT;
+  correlated cancellation under arbitrary monotone continuations.
 - [`Hstar/EtaProjections.lean`](../Hstar/EtaProjections.lean): finite projection
   factorization, idempotence of all definable maps below I, and composition
   as their greatest common lower bound.

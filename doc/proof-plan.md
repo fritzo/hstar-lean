@@ -146,6 +146,22 @@ arity, not arbitrary joins of first-order maps. The next focus is the
 remaining nonlinear reconstruction obligation, rather than adding more
 structural generators without a failed case.
 
+`CallbackReconstruction.lean` gives an equivalent finite frontier by
+normalizing the callback, while retaining the same pair at every occurrence.
+BOT, TOP, joins, section heads, bare retraction heads, and retraction heads
+whose first argument survives DIV/BOT are covered. Root binders and the
+remaining retraction heads still require reconstruction.
+
+The current stronger witness invariant is `ExactMayCovered`: a successful
+observation has a literal original generated witness with `r ∘ s = I`.
+`ExactCallbacks.lean` proves cancellation of `r (s x)` under any monotone
+continuation, including one depending on the same r and s. All finite
+section heads have exact witnesses from post-lifted push/pull pairs.
+`ExactStrictness.lean` proves every finite callback accepted by DIV/BOT has
+an exact witness: use `n = callback.weight`, retraction `q ↦ q TOP…TOP`,
+and its matching stack of K's. The arity is shared by all occurrences.
+This handles the DIV/BOT base case without discarding correlation.
+
 For higher-order and nonlinear cases, use the failed reconstruction case
 to drive any new move. The computability stress family remains relevant:
 undecidability of admissibility alone does not refute definability, because

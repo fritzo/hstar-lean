@@ -79,3 +79,6 @@ public import Hstar.ArgumentMasks
 public import Hstar.EtaProjections
 public import Hstar.BohmRenamedSpineMeet
 public import Hstar.CoordinateJoins
+public import Hstar.CallbackReconstruction
+public import Hstar.ExactCallbacks
+public import Hstar.ExactStrictness
