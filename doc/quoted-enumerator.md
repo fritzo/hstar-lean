@@ -170,3 +170,8 @@ ignored prefixes and all projected beta/drop/arrow cases. The exported
 `normalizationProgram_executes` computes exactly the host normal tree from
 a checked executable certificate and its source program. Identity comparison
 and final checked-descriptor assembly remain.
+
+`EtaCompareTreeProgram` now implements both eta and identity comparison,
+with exact agreement at every fuel. Its list mode rejects unequal argument
+lengths. Lambda and kappa cases use the checked index-list extension and
+normal-tree renaming programs. Final checked-descriptor assembly remains.

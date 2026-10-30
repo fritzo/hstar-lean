@@ -1,5 +1,6 @@
 module
 
+public import Hstar.EtaCompareTreeProgram
 public import Hstar.NormalizationExecutionTreeProgram
 public import Hstar.NormalizationWork
 public import Hstar.IgnoredNormalTreePrograms
