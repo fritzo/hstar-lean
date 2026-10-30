@@ -82,6 +82,9 @@ decoration validators exactly, checking source/target indices and retaining
 canonical certificate data. `ShiftTreeProgram` and `ReplaceTreeProgram`
 compute capture-avoiding shifts and replacement on valid scoped programs,
 with exact agreement with `CutProgram.substZero` for beta steps.
+`ProjectionCompositionTreeProgram` and `CertificateTreeOperations` supply
+projection folding, cut/application source construction, ignored-argument
+masks, list length checks, and the exact syntactic zero predicate.
 Normalization-rule validation, normalization,
 identity comparison, and output syntax generation still need realizers
 before the complete checker can be compiled.

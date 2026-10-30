@@ -409,3 +409,7 @@ The library entry point `Hstar.lean` imports every proof module.
 - `ShiftTreeProgram` and `ReplaceTreeProgram`: actual compiled capture-avoiding
   syntax operations, including exact agreement with `CutProgram.substZero` for
   beta-certificate checking; lambda and kappa depth changes are distinguished.
+
+- `ProjectionCompositionTreeProgram` and `CertificateTreeOperations`: exact
+  finite projection composition/folding, source application and cut-chain construction,
+  ignored-argument masks, list shape/length operations, and syntactic zero guards.
