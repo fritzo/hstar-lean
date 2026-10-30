@@ -4,6 +4,13 @@ This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
 
+- [`Hstar/NormalComputation.lean`](../Hstar/NormalComputation.lean),
+  [`Hstar/LambdaErasure.lean`](../Hstar/LambdaErasure.lean), and
+  [`Hstar/NormalErasure.lean`](../Hstar/NormalErasure.lean): finite data
+  certificates for full normal-order computation, sound in every
+  environment. Syntactic BOT erasure commutes with capture-avoiding
+  substitution and transports any given normalization certificate to a
+  new certificate. Eta-cut preservation and density are not asserted.
 - [`Hstar/RigidifyingHeads.lean`](../Hstar/RigidifyingHeads.lean) and
   [`Hstar/HeadNormalForms.lean`](../Hstar/HeadNormalForms.lean): reusable
   finite BOT-controlled heads with open descriptors and captured rigid

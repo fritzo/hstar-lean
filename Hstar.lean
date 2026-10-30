@@ -120,6 +120,9 @@ public import Hstar.RigidNormalForms
 public import Hstar.RigidDepth
 public import Hstar.RigidifyingHeads
 public import Hstar.HeadNormalForms
+public import Hstar.NormalComputation
+public import Hstar.LambdaErasure
+public import Hstar.NormalErasure
 public import Hstar.WideMasks
 public import Hstar.SecondLayerMasks
 public import Hstar.ZeroCompositeDensity

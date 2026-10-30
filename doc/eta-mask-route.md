@@ -187,3 +187,21 @@ The remaining target is a uniform construction for every prescribed depth,
 with a sufficiently large computable width. Neither the depth-one nor
 depth-two family is claimed dense in A. The general normalization argument
 and a verified SKJ enumeration are still required.
+
+## Preserving completed normalizations
+
+A second part of the uniform attempt is to refine masks without losing
+normalizations already obtained. Full preservation under finite eta cuts
+is not yet proved.
+
+The BOT-erasure part is checked in `NormalErasure.lean`.
+`NormalComputation` and `NormalComputations` are finite data certificates
+for a complete normal-order computation, including every pending argument,
+both join branches, and bodies under binders. Their soundness is uniform
+over environments. Every finite normal tree has a certificate.
+`NormalComputation.erase` transports a given certificate through arbitrary
+syntactic BOT erasure of the source and its stack, returning a new normal
+tree **and its computation certificate**. Capture-avoiding substitution
+preserves erasure, so the beta case retains the same erased argument at
+every use. This does not decide whether an arbitrary source has a
+certificate, establish eta-cut preservation, or prove A density.
