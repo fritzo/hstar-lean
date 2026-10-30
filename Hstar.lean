@@ -89,3 +89,8 @@ public import Hstar.ExactCallbackInduction
 public import Hstar.SectionTrees
 public import Hstar.ExactDensity
 public import Hstar.HeadSpineInversion
+public import Hstar.CostDemand
+public import Hstar.BoundedHeadExact
+public import Hstar.HeadSpecialization
+public import Hstar.ClockedProjection
+public import Hstar.ClockedStrictness

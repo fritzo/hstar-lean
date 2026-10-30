@@ -16,7 +16,7 @@ readback and its demand completeness supply that extension.
 
 namespace Hstar.Observation.Behavior
 
-theorem etaPending_values (n : Nat) (env : Fin n → Behavior) (f : Behavior) :
+theorem etaPending_values {α : Type} (n : Nat) (env : Fin n → α) (f : α) :
     (etaPending n).map (Fin.snoc env f) = (List.ofFn env).reverse := by
   simp only [etaPending, List.map_reverse, List.map_ofFn, Function.comp_def, Fin.snoc_castSucc]
 

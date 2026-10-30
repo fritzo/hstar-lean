@@ -87,15 +87,22 @@ an arbitrary first argument while retaining the same pair through its
 internal lambdas, nested retraction calls, and joins. Replacing a balanced
 prefix `R (S x)` when it has pending arguments may expose beta reduction;
 normalization can increase tree weight. A weight induction that assumes
-this step decreases weight would be invalid. The general cancellation
-rule is sound, but a complete terminating reconstruction procedure or a
-different well-founded invariant remains to be proved.
+this step decreases weight would be invalid. A complete witness extraction
+procedure remains to be proved, but the computational measure below now
+justifies cancellation independently of tree size.
 
-`HeadSpineInversion.lean` supplies part of the attempted computational
+`HeadSpineInversion.lean` supplies the semantic part of the computational
 invariant. A symbolic variable-headed expression uniformly below the
 canonical identity spine must have the same head and arity, and every
 argument is uniformly below its corresponding variable. The arguments
 need not be normal: finite readback followed by demand completeness
-extends the checked eta comparison to arbitrary head expressions. The
-further claim that cancellation strictly lowers a successful computation's
-cost is under investigation and is not assumed by any exported theorem.
+extends the checked eta comparison to arbitrary head expressions.
+
+`ClockedProjection.lean::admissible_cancel_cost` proves that cancellation
+of `r (s x)` strictly shortens every successful head computation, with the
+same pending arguments. `CostDemand` relates supplied argument programs
+while bounding target computation length, retaining duplication and other
+interactions. `ClockedStrictness.lean::admissible_argument_cost` also gives
+a smaller successful computation of the input of a retraction, under a
+finite TOP probe. These results hold for every admissible source pair;
+there is no generated-pair or A completeness premise.

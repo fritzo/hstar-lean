@@ -4,9 +4,16 @@ This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
 
+- [`Hstar/ClockedProjection.lean`](../Hstar/ClockedProjection.lean) and
+  [`Hstar/ClockedStrictness.lean`](../Hstar/ClockedStrictness.lean): cancellation
+  of an admissible `r (s x)` strictly shortens successful computations;
+  strict calls expose their input in a smaller computation. The proof uses
+  [`Hstar/CostDemand.lean`](../Hstar/CostDemand.lean),
+  [`Hstar/BoundedHeadExact.lean`](../Hstar/BoundedHeadExact.lean), and
+  [`Hstar/HeadSpecialization.lean`](../Hstar/HeadSpecialization.lean).
 - [`Hstar/HeadSpineInversion.lean`](../Hstar/HeadSpineInversion.lean): inverts
   a uniform bound by the canonical identity spine, including non-normal
-  symbolic arguments; a prerequisite for the attempted computational measure.
+  symbolic arguments; the semantic step in the computational measure.
 - [`Hstar/ExactDensity.lean`](../Hstar/ExactDensity.lean): every observation
   of an original generated pair has an exact generated witness; exact
   callback reconstruction is equivalent to ordinary original completeness.

@@ -1,6 +1,6 @@
 # Proof plan for SKJ-definability of A
 
-Current status, 2026-10-29: **A is open; DIV and SEMI are proved.** The
+Current status, 2026-10-30: **A is open; DIV and SEMI are proved.** The
 [archived history](proof-history.md) records the work through SEMI. This
 file describes the current proof frontier, following
 [the advice at 3e100c1](advice.md#2026-10-29-commit-3e100c1).
@@ -152,10 +152,13 @@ witnesses handle root binders, joins, section heads, and every finite
 callback accepted at DIV/BOT. Uniform arity clashes and joint pullback of
 section trees address further nonlinear cases. `ADefinable_of_residual_heads`
 reduces the remaining sufficient obligation to retraction heads whose first
-argument becomes BOT at DIV/BOT. It remains conditional. Cancellation with
-pending arguments can expose beta reduction and increase tree weight; the
-next needed step is a sound well-founded reconstruction invariant for that
-case, rather than an unjustified structural induction.
+argument becomes BOT at DIV/BOT. It remains conditional. Cancellation can
+increase normal-tree weight, but `ClockedProjection.lean` now proves that
+replacing `r (s x)` by x strictly shortens every successful head computation,
+with all pending arguments retained. `ClockedStrictness.lean` supplies a
+smaller computation exposing the input of a strict call. These provide a
+computational measure for the next reconstruction attempt; they do not yet
+construct the missing correlated witness for every residual head.
 
 For higher-order and nonlinear cases, use the failed reconstruction case
 to drive any new move. The computability stress family remains relevant:
