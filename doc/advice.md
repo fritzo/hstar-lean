@@ -329,3 +329,114 @@ design is not the right shape for the answer. Some possibilities:
 None of these needs to displace the current work. A modest share of time on
 one or two of them might reduce the risk of committing too long to a single
 strategy.
+
+## 2026-10-29, commit 3e100c1
+
+Reviewed at `3e100c1591b3e1b31ad2e9233f644d9fe10489e5`
+("Correct note in ideas.md"), shortly after the SEMI milestone `b6733c1`.
+
+These are perspectives and ideas, offered for the author to weigh against
+their own judgment. The author is closest to the mathematics and should feel
+free to set any of them aside.
+
+### Summary
+
+Congratulations on SEMI. It is a genuinely hard separation argument, and
+it was carried through cleanly. `semi_definable`, `div_definable`, and
+`ADefinable_of_generated_complete` depend only on `propext`,
+`Classical.choice`, and `Quot.sound`, as the checkpoint states. The
+quantifier order in the extraction (one exact generated assignment chosen
+before quantifying over environments) looks like a reusable idea, not just
+a SEMI-specific trick.
+
+A completeness is where it was at the previous review: reduced cleanly to
+finite normal pairs, with the bottom case and several local cases solved,
+and the join and nonlinear head cases open. This is not a criticism; the
+foundational work had to come first. It does suggest that the project may
+now be at a good point to aim its strongest tools at the central question.
+
+### Some observations
+
+1. **The wide continuation section preserves joins.** This may change how
+   much weight the generator counterexample carries. Since
+   `semiCandidate_range` puts `semiCandidate f` in {BOT, I, TOP}, the map
+   `x ↦ semiCandidate f x` preserves binary joins for each f. Hence, by
+   extensionality,
+
+   ```text
+   T x f = x ⊔ semiCandidate f x        (wideSemiContinuation)
+   T (x ⊔ y) = T x ⊔ T y.
+   ```
+
+   `E_I` also preserves joins. So the pair `(E_I, T)`, which is admissible
+   and dominates every admissible pair with retraction `E_I` (including
+   the continuation pair), is not excluded by the join-preservation
+   invariant. This has been checked only by hand from existing theorems.
+
+   One question that seems informative and small is whether
+   `⟨E_I, T⟩ ≤ generatedPairs`. A positive answer would cover a whole
+   retraction class at once. A negative answer would suggest `(E_I, T)` as
+   a seed. Unlike `(E_I, C)`, it would keep the `SemiJoin.lean` invariant,
+   which removes the cost noted in the previous review. It would also be a
+   modest step toward defining A together with SEMI-like guards, if that
+   direction ever appeals.
+
+2. **SEMI's extraction might have a dual for A.** SEMI turns a *failed*
+   comparison into one generated witness. A completeness asks for the
+   dual: turning a *successful* observation `C[⟨r₀,s₀⟩]` of an admissible
+   finite normal pair into a generated pair (or finite join) that also
+   passes C. The dual is harder, since generated pairs must now act as
+   witnesses rather than probes. Still, the replay and readback machinery
+   (`FiniteDemand`, `BoundedHead`, `NormalReadback`, `ObservationContinuity`)
+   seems well suited to it.
+
+   One option, much like stating `BohmHeadCover` before proving it, would
+   be to state this reconstruction as a Lean proposition and attempt cases
+   in increasing difficulty: linear head forms, then joins, then nonlinear
+   heads. A failed case would point to exactly what a new generator would
+   need to do, as `pair-decomposition.md` already anticipates.
+
+3. **Local moves may be reaching diminishing returns.** The continuation
+   closure, saturation, and quoted-pair results are correct and carefully
+   scoped. Without a reconstruction attempt to drive them, though, it is
+   hard to know when enough sound moves have been added. The author's own
+   note that "further enlargements should be driven by a failed
+   reconstruction case" seems exactly right.
+
+4. **A computability lens may help both directions.** This is a hunch,
+   not a checked argument. By downward closure, C passes A iff some finite
+   demand pattern of C is admissible. Admissibility of finite normal pairs
+   seems only co-r.e., since compositions of finite normal terms are
+   Turing-complete. So A's observation set looks Σ⁰₂ a priori, whereas
+   definability needs Σ⁰₁. A proof would then have to show that the
+   Π⁰₁ content of admissibility can always be lowered to BOT within a
+   single observation. In the hand examples I tried, it could be.
+
+   - **A possible stress family.** The self-application retraction
+     `d q = q q` with sections `K P`, where `P P = BOT` is undecidable,
+     might be a natural place to look for either a positive pattern or the
+     start of a disproof. The repository already identifies d as
+     pathological (`selfApply_sections_no_upper`).
+   - **Why the naive Scott-model argument fails.** It goes: compact
+     admissible pairs are decidable, so A is r.e., so A is definable. It
+     breaks because compacts such as the "equals TOP" test are not
+     SKJ-definable. Writing this down might clarify what a proof must
+     exploit.
+
+5. **Deferrals still look reasonable.** Extending application to the
+   completion and identifying it with D∞ are not needed to state or prove
+   `Completion.ADefinable`.
+
+6. **A small documentation idea.** `README.md` and `proof-plan.md` are now
+   long running logs. A short "current frontier" note, such as the open
+   statement, the solved cases, and the next attempted case, might make
+   Fritz's reviews quicker. This is entirely optional.
+
+### Closing thought
+
+The infrastructure is strong, and the SEMI proof shows that hard structural
+arguments are within reach. If there is one thing worth considering, it is
+spending some time on a single direct attempt at observation reconstruction
+for A. Whether it succeeds or fails, it would likely say more about the
+generator design than further local constructions. How to balance this
+against other directions is the author's call.
