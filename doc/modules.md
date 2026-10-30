@@ -20,6 +20,10 @@ The library entry point `Hstar.lean` imports every proof module.
   every observation of a zero-composite pair has one admissible witness
   preserving joins in both fields. Boolean stack tests and their finite
   joins suffice; an effective or generated enumeration is not asserted.
+- [`Hstar/ContextCancellation.lean`](../Hstar/ContextCancellation.lean):
+  uniform retraction contexts decrease successful source computation length
+  and restore their payload at one exact witness. Nested round trips and
+  identity wrappers are closed cases of the rule used by the main induction.
 - [`Hstar/PairHeadState.lean`](../Hstar/PairHeadState.lean) and
   [`Hstar/PairHeadInduction.lean`](../Hstar/PairHeadInduction.lean): correlated
   symbolic states, exact witnesses for generated source states, and induction

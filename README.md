@@ -81,7 +81,7 @@ The current missing theorem is
 The active attempt reconstructs a successful finite callback at one
 generated pair. Exact witnesses are dense in the original generated family.
 Induction on successful computation length handles ordinary computation,
-`R (S x)`, and `R (S x ⊔ S y)` with arbitrary pending arguments. Simply typed
+uniform cancellation contexts and `R (S x ⊔ S y)` with arbitrary pending arguments. Simply typed
 callbacks and section arity clashes across binders are also proved.
 General balanced payloads using both fields remain open; a checked example
 shows that post lifting alone cannot handle them. See the

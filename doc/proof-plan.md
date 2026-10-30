@@ -176,6 +176,12 @@ one branch has a smaller successful source computation, and its exact
 generated witness restores the whole join. The general residual retraction
 step remains open.
 
+Cancellation now uses `ContextCancellation.lean`: any finite context
+uniformly contracted by admissibility and restored by exactness has the
+same strict decrease. The main induction therefore also covers nested
+`Rⁿ (Sⁿ x)` and identity-wrapped section calls without separate recursion
+rules. The open `ResidualRetractionStep` excludes these uniform contexts.
+
 `WrappedArityClashes.lean` handles section calls beneath k binders with
 j further arguments whenever k ≠ j, with arbitrary correlated payloads.
 For balanced calls, `BalancedCallback.lean` rules out simply post-lifting

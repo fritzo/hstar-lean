@@ -99,6 +99,7 @@ public import Hstar.PairHeadState
 public import Hstar.JoinedHeadSpine
 public import Hstar.ClockedSectionJoin
 public import Hstar.PairHeadJoin
+public import Hstar.ContextCancellation
 public import Hstar.PairHeadInduction
 public import Hstar.TypedCallbacks
 public import Hstar.WrappedArityClashes

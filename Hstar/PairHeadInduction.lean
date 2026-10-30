@@ -2,12 +2,13 @@ module
 
 public import Hstar.PairHeadState
 public import Hstar.PairHeadJoin
+public import Hstar.ContextCancellation
 
 /-!
 # Reconstruction by successful source computation length
 
 Symbolic head capture discharges ordinary computation, and exact
-cancellation handles R (S x) and R (S x ⊔ S y) with any pending arguments. The remaining
+cancellation handles uniform retraction contexts and R (S x ⊔ S y) with any pending arguments. The remaining
 premise is the correlated retraction step when the first argument vanishes
 at DIV/BOT and is neither of these forms.
 -/
@@ -21,7 +22,7 @@ def ResidualRetractionStep : Prop := ∀ fuel : Nat,
   ∀ (a : HeadExpr (Fin 2)) (args : List (HeadExpr (Fin 2))) (r sec : Code),
     Algebra.Admissible (Behavior.ofCode r) (Behavior.ofCode sec) →
     a.eval (Behavior.pairEnv Behavior.div ⊥) = ⊥ →
-    (∀ x, a ≠ .app (.var 0) x) →
+    (∀ ctx : HeadExpr (Fin 3), RetractionContext ctx → ∀ x, a ≠ ctx.fillPayload x) →
     (∀ x y, a ≠ HeadExpr.join (.app (.var 0) x) (.app (.var 0) y)) →
     Within fuel r (a.instantiate (pairCodeEnv r sec) :: args.map (HeadExpr.instantiate (pairCodeEnv r sec))) →
       ∃ p : Behavior.PairData, Behavior.GeneratedPair p ∧
@@ -56,27 +57,16 @@ theorem states_of_retraction_step (hstep : ResidualRetractionStep) : ∀ fuel, E
           exact Behavior.bot_ne_top hh.symm
         | cons a args =>
           by_cases ha : a.eval (Behavior.pairEnv Behavior.div ⊥) = ⊥
-          · by_cases hs : ∃ x, a = .app (.var 0) x
-            · obtain ⟨x, rfl⟩ := hs
-              change Within fuel r (.app sec (x.instantiate (pairCodeEnv r sec)) ::
-                args.map (HeadExpr.instantiate (pairCodeEnv r sec))) at hsource
-              obtain ⟨k, hk, hh⟩ := admissible_cancel_head_cost r sec hadm hsource
-              obtain ⟨p, hp, he, hpos⟩ := ih k hk x args r sec hadm hh
-              refine ⟨p, hp, he, ?_⟩
-              change Behavior.applyList (Behavior.app p.1
-                (Behavior.app p.2 (x.eval (Behavior.pairEnv p.1 p.2))))
-                  (args.map (HeadExpr.eval (Behavior.pairEnv p.1 p.2))) ≠ ⊥
-              have hcancel := congrArg (fun f : Behavior => Behavior.app f
-                (x.eval (Behavior.pairEnv p.1 p.2))) he
-              rw [Behavior.comp_apply, Behavior.identity_apply] at hcancel
-              rw [hcancel]
-              exact hpos
+          · by_cases hs : ∃ (ctx : HeadExpr (Fin 3)), RetractionContext ctx ∧
+                ∃ x, a = ctx.fillPayload x
+            · obtain ⟨ctx, hctx, x, rfl⟩ := hs
+              exact reconstruct_retraction_context fuel ih ctx hctx x args r sec hadm hsource
             · by_cases hj : ∃ x y, a = HeadExpr.join (.app (.var 0) x) (.app (.var 0) y)
               · obtain ⟨x, y, rfl⟩ := hj
                 exact reconstruct_join_sections fuel ih x y args r sec hadm hsource
               · apply hstep fuel ih a args r sec hadm ha ?_ ?_ hsource
-                · intro x hx
-                  exact hs ⟨x, hx⟩
+                · intro ctx hctx x hx
+                  exact hs ⟨ctx, hctx, x, hx⟩
                 · intro x y hxy
                   exact hj ⟨x, y, hxy⟩
           · apply Behavior.strictness_generated.exact_state (.var 1) (a :: args)

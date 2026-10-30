@@ -128,11 +128,20 @@ there is no generated-pair or A completeness premise.
 for symbolic machine states. Head capture handles all ordinary SKJ head
 computation, including normalization that increases syntax size. A section
 head has an exact witness. At a retraction head, the DIV-visible case and
-the balanced `R (S x)` and joined `R (S x ⊔ S y)` cases are discharged,
+uniform cancellation contexts and joined `R (S x ⊔ S y)` cases are discharged,
 with all pending arguments kept in the same witness. The remaining premise
 `ResidualRetractionStep` concerns a first argument that becomes BOT at
 DIV/BOT and is neither of these forms. `ADefinable_of_retraction_step` is conditional on
 this premise; the remaining witness lifting is not proved.
+
+`ContextCancellation.lean` packages the uniform rule. For a finite context
+P(R,S;x), suppose `r P(r,s;x) ≤ x` for every admissible source and equality
+holds for every exact pair. The source call then has a strictly smaller
+successful computation of x with the same pending arguments, and the exact
+induction witness restores the whole context. Direct cancellation, nested
+`Rⁿ (Sⁿ x)`, and closed identity wrappers have checked certificates. This
+uses a semantic context law, not an assumption that every balanced use has
+such a law; the example below shows why that distinction matters.
 
 The joined case uses `JoinedHeadSpine.lean`: identify the two possible heads,
 invert the resulting identity spine, and recover the argument bounds by
