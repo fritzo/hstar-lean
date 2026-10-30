@@ -60,4 +60,21 @@ theorem Eval.dispatch_lookup {program : TreeExpr 1} {n : Nat} {env : Fin n → Q
         simpa only [hb, TreeFunction.boolean] using ht
       exact .choose_true ht' hs
 
+theorem Eval.dispatch_none {program : TreeExpr 1} {n : Nat} {env : Fin n → QuotedTree}
+    {key fallback : TreeExpr n} {k value : QuotedTree}
+    {cases : List (QuotedTree × TreeExpr n)} (hk : Eval program env key k)
+    (hl : dispatchLookup k cases = none) (hf : Eval program env fallback value) :
+    Eval program env (TreeExpr.dispatch key cases fallback) value := by
+  induction cases with
+  | nil => exact hf
+  | cons c cs ih =>
+    have ht := Eval.equal hk (Eval.literal _ c.1)
+    cases hb : k == c.1 with
+    | false =>
+      simp only [dispatchLookup, List.foldr_cons, hb, Bool.false_eq_true, ↓reduceIte] at hl
+      have ht' : Eval program env (TreeExpr.equal key (.literal c.1)) .leaf := by
+        simpa only [hb, TreeFunction.boolean] using ht
+      exact .choose_false ht' (ih hl)
+    | true => simp only [dispatchLookup, List.foldr_cons, hb, ↓reduceIte, reduceCtorEq] at hl
+
 end Hstar.TreeExpr

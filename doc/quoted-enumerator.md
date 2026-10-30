@@ -85,9 +85,11 @@ with exact agreement with `CutProgram.substZero` for beta steps.
 `ProjectionCompositionTreeProgram` and `CertificateTreeOperations` supply
 projection folding, cut/application source construction, ignored-argument
 masks, list length checks, and the exact syntactic zero predicate.
-`NormalizationTreeProgram` defines the complete 13-clause validator and
-proves exact execution of its first nine rules, including beta substitution
-and joins. The four rules with projection/refinement metadata, the combined
-recursive execution proof, normalization, identity comparison, and output
-syntax generation still need verified realizers
+`NormalizationTreeProgram` now realizes all 13 normalization rules and the
+mutual certificate-list mode exactly, for every finite proof input and valid
+source/argument indices. A strong induction on certificate size allows the
+indexed source to grow under substitution. This includes rejection of invalid
+projection chains, decorations, zero tests, and length or prefix metadata.
+Normalization, identity comparison, and output syntax generation still need
+verified realizers
 before the complete checker can be compiled.

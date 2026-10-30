@@ -415,5 +415,6 @@ The library entry point `Hstar.lean` imports every proof module.
   ignored-argument masks, list shape/length operations, and syntactic zero guards.
 
 - `NormalizationTreeProgram`: concrete single/list normalization-certificate
-  protocol and all 13 rule clauses; exact execution proved for the first nine
-  rules. The metadata clauses and combined recursive execution remain open.
+  protocol and all 13 rule clauses, with exact total execution agreeing with
+  the typed decoders. Termination follows certificate size while source
+  syntax and binding scope may change.
