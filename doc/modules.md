@@ -4,6 +4,13 @@ This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
 
+- [`Hstar/TreeProgram.lean`](../Hstar/TreeProgram.lean) and
+  [`Hstar/QuotedTermEvaluation.lean`](../Hstar/QuotedTermEvaluation.lean): a
+  first-order recursive tree language with a verified finite SKJ compiler,
+  including calls to separately compiled helpers, and a finite SKJ
+  interpreter correct on every quoted SKJ term. The accepted-pair checker
+  has not yet been written in this language.
+
 - [`Hstar/QuotedTree.lean`](../Hstar/QuotedTree.lean) and
   [`Hstar/QuotedTreeEnumeration.lean`](../Hstar/QuotedTreeEnumeration.lean): Scott
   quotation of finite binary trees and one finite SKJ callback enumerator.

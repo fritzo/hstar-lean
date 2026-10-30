@@ -32,7 +32,7 @@ end Term
 
 namespace Observation.Behavior
 
-open scoped Algebra
+local infixl:70 " ⬝ " => Observation.Behavior.app
 
 def quotedNode (a b : Behavior) : Behavior := app (app (Algebra.denote .quotedNode) a) b
 
@@ -43,9 +43,11 @@ theorem quotedLeaf_apply (z node : Behavior) :
 
 theorem quotedNode_apply (a b z node : Behavior) :
     quotedNode a b ⬝ z ⬝ node = node ⬝ a ⬝ b := by
-  change Algebra.denote Term.quotedNode ⬝ a ⬝ b ⬝ z ⬝ node = _
+  change Algebra.app (Algebra.app (Algebra.app (Algebra.app
+    (Algebra.denote Term.quotedNode) a) b) z) node = _
   simp only [Term.quotedNode, Algebra.denote_close, Algebra.abstract_apply,
     Algebra.eval, Algebra.extend]
+  rfl
 
 theorem quoteTree_node (a b : QuotedTree) :
     quoteTree (.node a b) = quotedNode (quoteTree a) (quoteTree b) := rfl

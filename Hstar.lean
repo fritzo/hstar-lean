@@ -126,6 +126,8 @@ public import Hstar.NormalComputation
 public import Hstar.LambdaErasure
 public import Hstar.EtaCutNormal
 public import Hstar.NormalErasure
+public import Hstar.TreeProgram
+public import Hstar.QuotedTermEvaluation
 public import Hstar.QuotedTreeEnumeration
 public import Hstar.AdaptiveDensity
 public import Hstar.AdaptiveHead

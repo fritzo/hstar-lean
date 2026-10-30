@@ -23,13 +23,17 @@ unimplemented.
 
 ## Chosen next interface
 
-Use a small first-order tree language with variables, leaf/node construction,
-case analysis, and recursive calls. Compile a finite program to SKJ using
-Scott cases, the existing bracket abstraction, and the operational fixed
-point. Prove correctness for every finite evaluation derivation. This gives
-a checked implementation language for the remaining finite syntax algorithms,
-without assuming that an arbitrary Lean definition already has an SKJ
-realizer.
+`TreeProgram.lean` now supplies the small first-order tree language:
+variables, leaf/node construction, case analysis, recursive calls, and
+calls to separately compiled finite helpers. `TreeExpr.realizes` proves
+that every finite evaluation derivation is realized by the compiled SKJ
+program. An actual checker and its finite executions still need to be
+constructed; arbitrary Lean definitions are not assumed to have realizers.
+
+`QuotedTermEvaluation.lean` also supplies a finite SKJ syntax interpreter,
+with `quotedEval_correct` for every finite source term. Thus a tree program
+returning a checked syntax tree can be composed with that interpreter to
+produce the required pair behavior.
 
 The checker can consume quoted *certificates* rather than execute the entire
 adaptive rank synthesis. Its proposed input contains:
