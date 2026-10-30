@@ -1,5 +1,7 @@
 module
 
+public import Hstar.OptimizedAbstraction
+
 public import Hstar.Syntax
 public import Hstar.Reduction
 public import Hstar.Abstraction

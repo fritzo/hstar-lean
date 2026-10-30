@@ -2,6 +2,7 @@ module
 
 public import Hstar.QuotedTree
 public import Hstar.LeastFixedPoint
+public import Hstar.OptimizedAbstraction
 
 /-!
 # First-order recursive programs on quoted trees
@@ -33,12 +34,12 @@ variable. The input context is outside that recursive variable in syntax. -/
 def abstractArg {n : Nat} (body : Expr (Option (Fin (n + 1)))) : Expr (Option (Fin n)) :=
   (body.rename (fun v => match v with
     | none => some none
-    | some i => Fin.cases none (fun j => some (some j)) i)).abstract
+    | some i => Fin.cases none (fun j => some (some j)) i)).abstractOptimized
 
 def closeRecursive (body : Expr (Option (Fin 1))) : Term := Expr.close
   ((body.rename (fun v => match v with
     | none => some none
-    | some _ => none)).abstract.abstract)
+    | some _ => none)).abstractOptimized.abstractOptimized)
 
 def compile {n : Nat} : TreeExpr n → Expr (Option (Fin n))
   | .var v => .var (some v)
@@ -101,7 +102,7 @@ theorem abstractArg_apply {n : Nat} (body : Expr (Option (Fin (n + 1))))
     Observation.Behavior.app (Algebra.eval (valueEnv recursive env) (abstractArg body)) x =
       Algebra.eval (valueEnv recursive (Fin.cases x env)) body := by
   change Algebra.app (Algebra.eval (valueEnv recursive env) (abstractArg body)) x = _
-  rw [abstractArg, Algebra.abstract_apply, Algebra.eval_rename]
+  rw [abstractArg, Algebra.abstractOptimized_apply, Algebra.eval_rename]
   congr 1
   funext v
   cases v with
@@ -131,7 +132,7 @@ theorem treeProgramStep_apply (body : TreeExpr 1) (recursive x : Behavior) :
     app (app (Algebra.denote (Term.treeProgramStep body)) recursive) x =
       body.denote recursive (fun _ => x) := by
   change Algebra.app (Algebra.app (Algebra.denote (Term.treeProgramStep body)) recursive) x = _
-  rw [Term.treeProgramStep, TreeExpr.closeRecursive, Algebra.denote_close, Algebra.abstract_apply, Algebra.abstract_apply,
+  rw [Term.treeProgramStep, TreeExpr.closeRecursive, Algebra.denote_close, Algebra.abstractOptimized_apply, Algebra.abstractOptimized_apply,
     Algebra.eval_rename]
   congr 1
   funext v

@@ -418,3 +418,7 @@ The library entry point `Hstar.lean` imports every proof module.
   protocol and all 13 rule clauses, with exact total execution agreeing with
   the typed decoders. Termination follows certificate size while source
   syntax and binding scope may change.
+
+- `OptimizedAbstraction`: elimination of unused bound variables and K/B/C/S
+  bracket abstraction, with correctness in every combinatory algebra. The
+  finite tree-program compiler uses this implementation.

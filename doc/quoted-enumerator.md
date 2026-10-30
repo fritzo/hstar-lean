@@ -93,3 +93,10 @@ projection chains, decorations, zero tests, and length or prefix metadata.
 Normalization, identity comparison, and output syntax generation still need
 verified realizers
 before the complete checker can be compiled.
+
+The tree-program compiler now uses verified free-variable-aware K/B/C/S
+abstraction. B and C remain derived SKJ terms. The correctness theorem holds
+in every combinatory algebra; no observational or extensional hypothesis is
+required. As a simple size check, abstracting ten unused binders over one
+constant takes 21 open-expression nodes rather than 59,049 with plain S/K
+abstraction. This avoids the observed expansion in larger interpreter clauses.
