@@ -164,6 +164,15 @@ are retained uniformly over all target environments. The checked
 `secondLayerAdmissible_of_admissible` proves acceptance for admissible
 sources. The earlier depth-two obstruction fails the new width bound.
 
+`RigidDepth.lean` refines the prefix bound: ignored binders after the last
+active lambda need no arguments to produce a rigid result. The depth-two
+normalizer now emits its generated constant wrappers as ignored binders.
+`rigidDepth_secondLayerNormal` bounds the returned tree's active prefix by
+the original source prefix plus one, independently of width or output
+size. This is a root bound; no general stability under arbitrary
+substitution is asserted. It is intended to keep later normalization
+stages from charging generated wrappers against the source budget.
+
 The remaining target is a uniform construction for every prescribed depth,
 with a sufficiently large computable width. Neither the depth-one nor
 depth-two family is claimed dense in A. The general normalization argument

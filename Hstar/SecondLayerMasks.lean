@@ -1,6 +1,7 @@
 module
 
 public import Hstar.WideMasks
+public import Hstar.RigidDepth
 
 /-!
 # Finite normalization through two arrow layers
@@ -68,6 +69,36 @@ theorem secondLayerResult_apply {m : Nat} (width : Nat) (sec : Bohm 0)
   exact (botMask_eq_ignore width _ _ target
     (denote_secondLayerCore width sec hs y core target)).symm
 
+/-- Keep the generated constant wrappers as ignored binders. Only this
+outer lambda is active, independently of the base width. -/
+def secondLayerLambdaNormal {m : Nat} (width : Nat) (sec : Bohm 0)
+    (hs : sec.rootBinders ≤ width + 2) (y : Rigid m) : Bohm m :=
+  .lam ((secondLayerResult width sec hs (y.rename Fin.succ)
+    (.head 0 (List.replicate width .bot))).toBohm)
+
+theorem denote_secondLayerLambdaNormal {m : Nat} (width : Nat) (sec : Bohm 0)
+    (hs : sec.rootBinders ≤ width + 2) (y : Rigid m) (target : Fin m → Behavior) :
+    (secondLayerLambdaNormal width sec hs y).denote target =
+      (secondLayerValue width sec y).denote target := by
+  apply Observation.Behavior.ext
+  intro a
+  rw [secondLayerLambdaNormal, Bohm.denote_lam_apply]
+  have hc : (Rigid.head 0 (List.replicate width (Bohm.bot : Bohm (m + 1)))).denote (Fin.cases a target) =
+      Observation.Behavior.applyList a (List.replicate width ⊥) := by
+    rw [Rigid.denote_head]
+    simp only [Fin.cases_zero, List.map_replicate, Bohm.denote_bot]
+  change (secondLayerResult width sec hs (y.rename Fin.succ)
+      (.head 0 (List.replicate width .bot))).denote (Fin.cases a target) =
+    Observation.Behavior.app ((secondLayerValue width sec y).denote target) a
+  rw [secondLayerResult_apply width sec hs (y.rename Fin.succ) _ (Fin.cases a target) a hc,
+    denote_secondLayerValue, denote_secondLayerValue, Rigid.denote_rename y Fin.succ (Fin.cases a target)]
+  rfl
+
+theorem rigidDepth_secondLayerLambdaNormal {m : Nat} (width : Nat) (sec : Bohm 0)
+    (hs : sec.rootBinders ≤ width + 2) (y : Rigid m) :
+    (secondLayerLambdaNormal width sec hs y).rigidDepth = 1 := by
+  simp only [secondLayerLambdaNormal, Bohm.rigidDepth, Rigid.rigidDepth_toBohm]
+
 def secondLayerEnv {n m : Nat} (width : Nat) (sec : Bohm 0) (y : Rigid m)
     (env : Fin n → Option (Rigid m)) (target : Fin m → Behavior) : Fin n → Behavior :=
   fun i => match env i with
@@ -107,7 +138,7 @@ def Bohm.secondLayerNormal {n m : Nat} (t : Bohm n)
       (f.apply (args.secondLayerArgs width sec hs hc y env ++ xs.map Rigid.toBohm)).toBohm
     | none => match args with
       | .nil => match xs with
-          | [] => secondLayerValue width sec y
+          | [] => secondLayerLambdaNormal width sec hs y
           | x :: rest =>
             ((secondLayerResult width sec hs y (x.apply (List.replicate width .bot))).apply
               (rest.map Rigid.toBohm)).toBohm
@@ -312,6 +343,7 @@ theorem Bohm.denote_secondLayerNormal (width : Nat) (sec : Bohm 0)
         | nil =>
           simp only [Bohm.denote_head_values, BohmArgs.values,
             List.map_nil, Observation.Behavior.applyList, secondLayerEnv, hv]
+          exact denote_secondLayerLambdaNormal width sec hs y target
         | cons x xs =>
           have ha : (x.apply (List.replicate width .bot)).denote target =
               Observation.Behavior.applyList (x.denote target) (List.replicate width ⊥) := by
@@ -357,6 +389,57 @@ theorem BohmArgs.denote_secondLayerArgs (width : Nat) (sec : Bohm 0)
       (BohmArgs.denote_secondLayerArgs width sec hs bs ht y env target)
 
 end
+
+/-- Generated ignored binders do not increase the active prefix. This
+bound is independent of the size of the returned normal tree. -/
+theorem Bohm.rigidDepth_secondLayerNormal (width : Nat) (sec : Bohm 0)
+    (hs : sec.rootBinders ≤ width + 2) {n m : Nat} (t : Bohm n) (h : t.weight < width)
+    (y : Rigid m) (env : Fin n → Option (Rigid m)) (xs : List (Rigid m)) :
+    (t.secondLayerNormal width sec hs h y env xs).rigidDepth ≤ t.rootBinders + 1 := by
+  cases t with
+  | bot | top => simp only [Bohm.secondLayerNormal, Bohm.rigidDepth, Bohm.rootBinders]; omega
+  | join a b =>
+    exact max_le
+      ((Bohm.rigidDepth_secondLayerNormal width sec hs a
+        (by change a.weight + b.weight + 1 < width at h; omega) y env xs).trans
+        (Nat.add_le_add_right (Nat.le_max_left _ _) 1))
+      ((Bohm.rigidDepth_secondLayerNormal width sec hs b
+        (by change a.weight + b.weight + 1 < width at h; omega) y env xs).trans
+        (Nat.add_le_add_right (Nat.le_max_right _ _) 1))
+  | lam b =>
+    have hb : b.weight < width := by change b.weight + 1 < width at h; omega
+    cases xs with
+    | nil =>
+      have hi := Bohm.rigidDepth_secondLayerNormal width sec hs b hb (y.rename Fin.succ) (secondLayerLift env) []
+      change (b.secondLayerNormal width sec hs hb (y.rename Fin.succ) (secondLayerLift env) []).rigidDepth + 1 ≤ _
+      change _ ≤ b.rootBinders + 1 + 1
+      omega
+    | cons x xs =>
+      have hi := Bohm.rigidDepth_secondLayerNormal width sec hs b hb y (Fin.cases (some x) env) xs
+      exact hi.trans (Nat.le_succ _)
+  | kon b =>
+    have hb : b.weight < width := by change b.weight + 1 < width at h; omega
+    cases xs with
+    | nil =>
+      have hi := Bohm.rigidDepth_secondLayerNormal width sec hs b hb y env []
+      change (if (b.secondLayerNormal width sec hs hb y env []).rigidDepth = 0 then 0
+        else (b.secondLayerNormal width sec hs hb y env []).rigidDepth + 1) ≤ b.rootBinders + 1 + 1
+      split <;> omega
+    | cons x xs =>
+      have hi := Bohm.rigidDepth_secondLayerNormal width sec hs b hb y env xs
+      exact hi.trans (Nat.le_succ _)
+  | head v args =>
+    change _ ≤ 0 + 1
+    unfold Bohm.secondLayerNormal
+    cases hv : env v with
+    | some f => rw [Rigid.rigidDepth_toBohm]; omega
+    | none =>
+      cases args with
+      | cons b bs => rw [Rigid.rigidDepth_toBohm]; omega
+      | nil =>
+        cases xs with
+        | nil => rw [rigidDepth_secondLayerLambdaNormal]
+        | cons x xs => rw [Rigid.rigidDepth_toBohm]; omega
 
 def Bohm.openInput (r : Bohm 0) : Bohm 1 := (r.rename Fin.elim0).appVar 0
 

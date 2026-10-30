@@ -4,6 +4,11 @@ This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
 
+- [`Hstar/RigidDepth.lean`](../Hstar/RigidDepth.lean): a refined bound on
+  arguments needed to obtain a rigid head, excluding trailing ignored
+  binders. The depth-two normalizer emits explicit ignored wrappers and
+  bounds its output's active prefix by the source prefix plus one,
+  independently of width and generated tree size.
 - [`Hstar/SecondLayerMasks.lean`](../Hstar/SecondLayerMasks.lean): an explicit
   finite normal form for the whole two-layer masked composite, with width
   exceeding the retraction's source-tree weight. Recursive finite BOT
