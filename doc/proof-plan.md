@@ -1,84 +1,59 @@
-# Proof of SKJ-definability of A
+# Current proof plan: basic types
 
-Current status, 2026-10-30: **A, DIV, SEMI, and the four raw algebraic casts are proved.** The main A
-proof is commit `f88067c`. The explicit witness is `Term.aConstructor`;
-`Observation.Completion.aConstructor_eq_A` proves its equality with A, and
-`a_definable` closes the original target. See the [review guide](a-review.md)
-for exact statements, dependencies, checks, and semantic scope.
+A definability is complete (`f88067c`). The finite witness realizes exactly
+`Completion.A`, not only a definable upper bound. Its completed dependency
+plan is in [a-proof.md](a-proof.md), with reproduction commands and semantic
+scope in [a-review.md](a-review.md). Earlier research logs are historical;
+they do not describe outstanding premises of the A theorem.
 
-## Objective and conventions
+The active goal is to validate the rules in Pomagma's `types.theory` using
+finite SKJ definitions in concrete contextual H* semantics. The corrected
+`closures.theory` is authoritative for V and P. Sibling repositories supply
+specifications and mathematical context, not build dependencies.
 
-```text
-Completion.embed ⟦aConstructor⟧ = Completion.A,
-A = ⨆ { ⟨r,s⟩ | r ∘ s ≤ I }.
-```
+## Checked starting point
 
-Pairs are retraction first. No equality `r ∘ s = I` or condition on `s ∘ r`
-is imposed. The witness expands to finite syntax with only S, K, J, and
-application. Corrected V and P follow the private Pomagma theory.
+- DIV and SEMI: exact ranges and fixed points.
+- BOOOL: exactly BOT, K, F, J, TOP; a closure preserving binary joins.
+- MAAYBE, SUUM, PROOD: raw A casts are closures preserving binary joins;
+  constructor inhabitants and SEMI rejection outside proper envelopes.
 
-## Completed proof chain
+See [polymorphic-types.md](polymorphic-types.md) for the raw cast proofs.
+Closure and naturality alone do not establish an advertised constructor
+classification. Each new case split must be proved for every definable input.
 
-| Step | Result and main module |
-| --- | --- |
-| Concrete semantics | H* context lemma, extensionality, finite SKJ representatives: `Solvability`, `Constants` |
-| Operational suprema | Fixed-point unfolding and union completion: `LeastFixedPoint`, `ObservationCompletion` |
-| Independent waypoints | Corrected V, DIV, and SEMI: `DefinableClosure`, `Div`, `Semi` |
-| Finite approximation | Successful contexts have finite normal component witnesses: `BohmCover`, `PairApproximation` |
-| Mask density | Sufficient rank retains a whole pair observation with one shared mask: `MaskDensity` |
-| Computed masked composites | Arbitrary-rank normalization with certificates: `AdaptiveMasks`, `AdaptivePairNormal` |
-| Effective exact family | Boolean-accepted finite SKJ pairs have supremum A: `AdaptiveDensity` |
-| Sound, covering certificate checker | Finite input encodes closed r,s, a projection chain, and a normalization proof: `CheckedPair` |
-| Concrete finite implementation | All-input parser, normalizer, weight and comparison execution: `CheckedPairTreeProgram`, `NormalizationExecutionTreeProgram`, `EtaCompareTreeProgram`, `CheckedDescriptorTreeProgram` |
-| Finite interpretation and enumeration | Direct Scott-quoted de Bruijn/kappa interpreter and coherent quote enumeration: `QuotedProgramEvaluation`, `QuotedPairDescriptor`, `QuotedTreeEnumeration` |
-| Main theorem | Explicit finite term and exact completed denotation: `ADefinable` |
+## Dependency plan
 
-Runtime enumerates finite certificates instead of implementing the adaptive
-synthesis algorithm. Validation plus normalization and finite identity
-comparison ensure soundness. Adaptive synthesis supplies the certificates
-needed for coverage. Every raw input has a checked finite execution,
-including rejection of malformed data. No assumption that a host function
-has a finite SKJ realizer remains.
+1. Concrete P interface: `P a d = V (a ⊔ d)`, with fixed points exactly
+   `a x ≤ x ∧ d x ≤ x`; the disambiguator d need not be a closure.
+2. UNIT and BOOL: use the existing finite SEMI/BOOOL classifications;
+   establish inhabitants, exact case splits, and comparison rules.
+3. PROD: establish pair inhabitants, `PROD BOT = PAIR BOT BOT`, and pair-join
+   merging, then reconstruct every proper output from its two projections.
+4. MAYBE and SUM: establish same-tag payload merging and mixed-tag rejection,
+   then exact range and comparison rules. Extract payloads from cast outputs.
+5. NUUM, then NUM/SUCC/PRED: formalize recursive definitions, finite unfolding
+   contracts, partial values and infinity before claiming whole-range rules.
 
-The compiler uses verified K/B/C/S bracket abstraction, with B and C derived
-in SKJ. The interpreter consumes de Bruijn/kappa programs directly, indexes
-environments with Scott numerals, and returns compact pair descriptors.
-Executable normalization data retain projection operands; lazy substitution
-stores binder lifts and shifts replacements at variable lookup. See the
-[implementation guide](quoted-enumerator.md).
+**Next obligation:** prove the concrete P fixed-point interface, then define
+BOOL by the exact P/disambiguator expression from `types.theory` and prove
+`BOOL x = TOP ∨ BOOL x = K ∨ BOOL x = F ∨ x = BOT`.
 
-## Earlier approaches and independent results
+## Shared patterns to record
 
-The original `Term.generatedPairs` and `Term.extendedPairs` are finite
-sound candidates. Their equality with A is still open, and is not needed
-by the completed proof. Callback reconstruction was reduced to
-`ResidualRetractionStep`; separate reconstruction cases and join
-obstructions remain documented in [callback reconstruction](callback-reconstruction.md)
-and [pair decomposition](pair-decomposition.md).
+As one-off proofs land, record their exact reusable hypotheses and limits.
+Promising patterns include erasure to SEMI, constructor envelopes, finite
+rounding with one shared section, closure of a disambiguator, and deriving
+comparison rules from range theorems. A generic dispatch theorem for broader
+families `A f` is a future direction, not an assumption or immediate target.
+Avoid identifying all natural values with constructor joins without proof,
+and never distribute an arbitrary function over joins in its argument.
 
-SEMI was proved independently at `b6733c1`. It has range and fixed points
-exactly BOT, I, and TOP, and also gives the maximal evaluation-at-I section.
-See [SEMI separation](semi-separation.md) and its
-[review checkpoint](review-checkpoint.md). Earlier development is summarized
-in [the archived history](proof-history.md).
+## Verification and boundaries
 
-## Completed concrete type closures
-
-Raw BOOOL, MAAYBE, SUUM, and PROOD are extensive, idempotent, and preserve
-binary joins. Their outer V wrappers are redundant. `Boool.lean` gives the
-Boolean range proof; `AlgebraicTypes.lean` specializes the shared polynomial
-rounding/naturality theorem to the three payload-bearing casts. Exact
-statements, proof dependencies, and review commands are in
-[the concrete type proof notes](polymorphic-types.md).
-
-## Separate future questions
-
-- Identify the observation completion with a specified Scott/D∞ model,
-  and study application on arbitrary completed elements.
-- Compare `aConstructor` with the dissertation's `Simple` and the original
-  generated-family candidates.
-- Optimize or minimize the finite witness, and measure execution cost.
-
-These do not remain premises of `a_definable`. The proof is in the concrete
-H* observation quotient and its union completion, as specified by the
-repository's original `Completion.ADefinable` target.
+Each milestone should provide finite definitions, exact theorem names,
+`lake build`, fresh kernel replay, and axiom inspection. No added calculus
+axioms or unchecked shortcuts. Application on arbitrary completed elements,
+comparison with a specified Scott/D∞ model, and equality with the original
+Simple/generated candidates remain separate questions. See
+[completed-observations.md](completed-observations.md) and the A review guide.

@@ -62,25 +62,19 @@ distinguishing observation c. It rules out the reversed formula as a general
 order-theoretic identity; it does not by itself realize this finite lattice
 as an SKJ model or exhibit an SKJ counterexample.
 
-## Remaining connection to the calculus
+## Concrete calculus results
 
-These results do not yet define a model of the lambda-join calculus. In
-particular, the following are separate obligations:
+`Hstar/LeastFixedPoint.lean` proves operational leastness in the concrete H*
+observation quotient. `Hstar/DefinableClosure.lean` implements the corrected
+V as a finite SKJ term and proves unfolding, leastness, and idempotence.
+`Hstar/Div.lean` and `Hstar/Semi.lean` supply the exact DIV and SEMI
+classifications. SEMI was proved independently of A completeness.
 
-1. Choose the intended observational order and its semantic presentation.
-2. Relate term application and abstraction to semantic functions.
-3. Prove that the finite fixed-point combinator denotes the appropriate
-   least fixed point. Syntactic unfolding alone is insufficient.
-4. Prove the continuity needed for finite approximation.
-5. Establish the relevant adequacy or order-reflection theorem for H*.
+The abstract complete-lattice results above remain a separate presentation:
+the concrete quotient is not assumed to be a complete lattice. Concrete
+proofs use operational leastness and finite observations directly. A
+comparison with a specified Scott/D∞ model remains open; see
+[completed-observations.md](completed-observations.md).
 
-The argument here is compatible with investigating a D∞ presentation, but
-does not identify all elements of D∞ with definable behaviors. In particular,
-the proposed DIV probe approach needs a theorem saying which observations
-separate which elements. Enumerating closed probes alone cannot establish
-agreement on the whole model.
-
-For the next definability waypoint, seek an independent finite term SEMI
-and a proof that it is a closure with fixed points exactly BOT, I, and TOP.
-Using A to define SEMI and then SEMI to justify A would be circular. Infinite
-joins at every node of join-calculus Böhm trees must be handled explicitly.
+The next concrete interface is P and its prefixed-point characterization,
+for use in disambiguated algebraic types; see the [active plan](proof-plan.md).

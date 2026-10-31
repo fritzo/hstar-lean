@@ -33,12 +33,7 @@ and [checker implementation](doc/quoted-enumerator.md).
 | SEMI | Finite closure with fixed points exactly BOT, I, TOP: [`Semi.lean`](Hstar/Semi.lean), [proof](doc/semi-separation.md) |
 | BOOOL | Raw A cast is a closure, preserves joins, and has exactly BOT, K, F, J, TOP as fixed points: [`Boool.lean`](Hstar/Boool.lean), [concrete type proofs](doc/polymorphic-types.md) |
 | MAAYBE, SUUM, PROOD | Raw A casts are extensive, idempotent, and join preserving; their V wrappers are redundant: [`AlgebraicTypes.lean`](Hstar/AlgebraicTypes.lean), [shared proof](doc/polymorphic-types.md) |
-| Candidates for A | Original and extended finite aggregates are below A: [`ObservationCompletion.lean`](Hstar/ObservationCompletion.lean), [`ExtendedPairs.lean`](Hstar/ExtendedPairs.lean) |
 | A definability | Explicit finite SKJ witness equal to the specified supremum: [`ADefinable.lean`](Hstar/ADefinable.lean) |
-| Effective density for A | Exact supremum of Boolean-certified finite SKJ pairs: [`AdaptiveDensity.lean`](Hstar/AdaptiveDensity.lean) |
-| Reconstruction cases | All conjugation callbacks, first-order head maps, and stated evaluation classes: [`ConjugationCompleteness.lean`](Hstar/ConjugationCompleteness.lean), [`ExtendedFirstOrder.lean`](Hstar/ExtendedFirstOrder.lean) |
-| Joint reconstruction | I joined with coordinate maps, unequal-arity heads, or any finite nonlinear function iteration: [`CoordinateJoins.lean`](Hstar/CoordinateJoins.lean), [`ArityJoin.lean`](Hstar/ArityJoin.lean), [`IterationJoin.lean`](Hstar/IterationJoin.lean) |
-| Callback reconstruction | Simply typed callbacks, cancellation and joined sections with pending arguments, and section arity clashes across binders: [current argument](doc/callback-reconstruction.md) |
 
 The supremum is specified in a complete observation order by
 `Completion.A`; `Completion.ADefinable` asks for a finite SKJ representative.
@@ -79,7 +74,9 @@ the copy/join seed has orientation `(W,joinArgs)`.
 
 ## Proof and further questions
 
-The [proof plan](doc/proof-plan.md) summarizes the completed argument;
+The active [proof plan](doc/proof-plan.md) targets the remaining basic type
+rules: UNIT/BOOL, PROD, MAYBE/SUM, and then recursive numerals. The
+[completed A argument](doc/a-proof.md) records the earlier dependency plan;
 the [A review guide](doc/a-review.md) gives its main dependencies and
 reproduction commands. The earlier [SEMI review checkpoint](doc/review-checkpoint.md)
 and [archived development history](doc/proof-history.md) retain prior milestones.
@@ -112,7 +109,8 @@ GitHub Actions; warnings are errors. There are no placeholder proofs or added
 calculus axioms. The A and SEMI theorems' axiom dependencies are exactly Lean's
 standard `propext`, `Classical.choice`, and `Quot.sound`.
 
-For individual files use `lake env lean Hstar/Semi.lean`; interactive editing
+For proof development use `lake build Hstar.Semi` so imported modules are
+rebuilt. To inspect an already built file use `lake env lean Hstar/Semi.lean`; interactive editing
 works with the [Lean VS Code extension](https://marketplace.visualstudio.com/items?itemName=leanprover.lean4).
 
 The optional bounded search executable is built with `lake build pairSearch`

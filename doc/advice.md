@@ -3,6 +3,10 @@
 Independent assessments of the proof effort. Each section records the date
 and commit at which it was written; later sections supersede earlier ones.
 
+The entries below are historical reviews. A definability and the raw algebraic
+cast closure proofs are now complete; consult the [active plan](proof-plan.md)
+for current obligations.
+
 ## 2026-10-29, commit 8027762
 
 Reviewed at `8027762a0582fdd18b9aea55312a41264df56432`

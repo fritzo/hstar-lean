@@ -275,7 +275,7 @@ The library entry point `Hstar.lean` imports every proof module.
   leastness is proved in `LeastFixedPoint.lean`.
 - [`Hstar/Closure.lean`](../Hstar/Closure.lean): the corrected closure and
   intersection constructions for monotone maps on a complete lattice, using
-  Mathlib. Their connection to SKJ semantics remains to be proved; see the
+  Mathlib. Concrete operational counterparts are in `DefinableClosure.lean`; see the
   [closure proof notes](closures.md).
 - [`Hstar/ClosureCounterexample.lean`](../Hstar/ClosureCounterexample.lean):
   a Scott-continuous powerset counterexample showing that reversing the
