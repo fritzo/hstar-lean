@@ -5,6 +5,14 @@ research frontier, see [the README](../README.md) and [proof plan](proof-plan.md
 The library entry point `Hstar.lean` imports every proof module.
 For the basic type layers and planned additions, see [basic-types.md](basic-types.md).
 
+- [`Hstar/BasicTypes.lean`](../Hstar/BasicTypes.lean): basic type entry point,
+  exact A bridges for DIV/SEMI, TOP/I/V rules and finite comparison interfaces.
+  See [the rule review guide](types-review.md).
+- [`Hstar/TypeExamples.lean`](../Hstar/TypeExamples.lean): checked counterexamples
+  to join preservation for narrowed BOOL, MAYBE, SUM, PROD.
+- [`Hstar/Nuum.lean`](../Hstar/Nuum.lean) and [`Hstar/Num.lean`](../Hstar/Num.lean):
+  recursive closure definitions, NUM/SUCC mutual leastness, partial/infinite
+  inhabitants, exact NUM range and predecessor/successor rules.
 - [`Hstar/TypeIntersection.lean`](../Hstar/TypeIntersection.lean): finite corrected
   P, its exact prefixed-point rule, and comparison after an idempotent cast.
 - [`Hstar/Maybe.lean`](../Hstar/Maybe.lean) and [`Hstar/Sum.lean`](../Hstar/Sum.lean):

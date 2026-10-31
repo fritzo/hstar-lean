@@ -6,50 +6,42 @@ plan is in [a-proof.md](a-proof.md), with reproduction commands and semantic
 scope in [a-review.md](a-review.md). Earlier research logs are historical;
 they do not describe outstanding premises of the A theorem.
 
-The active goal is to validate the rules in Pomagma's `types.theory` using
-finite SKJ definitions in concrete contextual H* semantics. The corrected
+The basic type milestone validates the rules in Pomagma's `types.theory`
+using finite SKJ definitions in concrete contextual H* semantics. The corrected
 `closures.theory` is authoritative for V and P. Sibling repositories supply
 specifications and mathematical context, not build dependencies.
 
-## Checked starting point
+## Completed basic type dependency path
 
-- DIV and SEMI: exact ranges and fixed points.
-- BOOOL: exactly BOT, K, F, J, TOP; a closure preserving binary joins.
-- Concrete P: exact prefixed-point interface, with no closure assumption
-  on either operand. UNIT and BOOL: exact ranges, inhabitants, and comparison rules.
-- MAAYBE, SUUM, PROOD: raw A casts are closures preserving binary joins;
-  constructor inhabitants and SEMI rejection outside proper envelopes.
-- MAYBE and SUM: exact tag/payload ranges, constructor inhabitants, same-tag
-  merging, mixed-tag rejection, and comparison rules.
-- PROD: exact pair/TOP range, reconstruction, BOT raising, pair-field merging,
-  and comparison on inhabitants. Finite rounding retains constructor tags/payloads.
+1. Concrete P fixed-point interface and comparison on fixed points.
+2. UNIT/BOOL: exact inhabitants, ranges and comparison rules.
+3. PROD: constructor certificates, projection reconstruction and BOT raising.
+4. MAYBE/SUM: exact constructor covers through arbitrary contexts, tag
+   separation, payload merging and output reconstruction.
+5. NUUM: operational least fixed point, closure, join preservation and infinity.
+6. NUM/SUCC/PRED: finite mutual knot, original FIX leastness, exact range,
+   predecessor/successor identity and infinite successor inhabitant.
+7. Full source-rule correspondence, DIV/SEMI A bridges, TOP/I/V, and checked
+   counterexamples to join preservation for the narrowed casts.
 
-See [basic-types.md](basic-types.md) for module boundaries and proof contracts,
-and [polymorphic-types.md](polymorphic-types.md) for the raw cast proofs.
-Closure and naturality alone do not establish an advertised constructor
-classification. Each new case split must be proved for every definable input.
+The [type review guide](types-review.md) maps every source rule to checked
+statements and gives reproduction commands. [basic-types.md](basic-types.md)
+explains the file split and shared patterns; [polymorphic-types.md](polymorphic-types.md)
+retains the raw polynomial argument. No open premise remains for these
+particular type rules.
 
-## Dependency plan
+**Verification complete:** `lake build`, ordinary and fresh
+`lake env leanchecker Hstar.TypeExamples`, and the recorded axiom audit all
+passed. The focused UNIT, BOOL, PROD, MAYBE, SUM, NUUM, and NUM modules also
+passed fresh replay. The combined audit uses only standard Lean axioms.
 
-1. Concrete P interface: `P a d = V (a ⊔ d)`, with fixed points exactly
-   `a x ≤ x ∧ d x ≤ x`; the disambiguator d need not be a closure.
-2. UNIT and BOOL: use the existing finite SEMI/BOOOL classifications;
-   establish inhabitants, exact case splits, and comparison rules.
-3. PROD: establish pair inhabitants, `PROD BOT = PAIR BOT BOT`, and pair-join
-   merging, then reconstruct every proper output from its two projections.
-4. MAYBE and SUM: establish same-tag payload merging and mixed-tag rejection,
-   then exact range and comparison rules. Extract payloads from cast outputs.
-5. NUUM, then NUM/SUCC/PRED: formalize recursive definitions, finite unfolding
-   contracts, partial values and infinity before claiming whole-range rules.
+**Next mathematical question:** select a new type family or an explicit
+scope for generic dispatch. A theorem for arbitrary `A f` is not claimed;
+there is no remaining proof obligation for this milestone.
 
-**Next obligation:** define NUUM by its operational least fixed point and
-prove its closure, join preservation, finite constructors, and infinite INR
-chain. Then tie NUM/SUCC's recursive definitions explicitly and validate the
-PRED/SUCC and range rules, including partial numerals and infinity.
+## Shared patterns and future work
 
-## Shared patterns to record
-
-As one-off proofs land, record their exact reusable hypotheses and limits.
+The proof guide records the reusable hypotheses and limits of the one-off proofs.
 Promising patterns include erasure to SEMI, constructor envelopes, finite
 rounding with one shared section, closure of a disambiguator, and deriving
 comparison rules from range theorems. A generic dispatch theorem for broader

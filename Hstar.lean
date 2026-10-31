@@ -191,3 +191,7 @@ public import Hstar.PolynomialData
 public import Hstar.ConstructorMerging
 public import Hstar.Maybe
 public import Hstar.Sum
+public import Hstar.Nuum
+public import Hstar.Num
+public import Hstar.BasicTypes
+public import Hstar.TypeExamples

@@ -12,7 +12,9 @@ A = ⨆ { ⟨r,s⟩ | r ∘ s ⊑ I },       ⟨r,s⟩ = λf. f r s
 ```
 
 is **SKJ-definable**: one finite closed term realizes this supremum.
-**A, DIV, SEMI, UNIT, BOOL, MAYBE, SUM, PROD, and the raw BOOOL, MAAYBE, SUUM, and PROOD casts are proved.**
+**A is proved, and every rule in Pomagma’s current `types.theory` has a
+checked concrete counterpart**, including NUUM and NUM/SUCC/PRED. See the
+[basic type review guide](doc/types-review.md) for exact statements and scope.
 [`ADefinable.lean`](Hstar/ADefinable.lean) supplies the explicit witness
 `Term.aConstructor` and the theorems `Completion.aConstructor_eq_A` and
 `Completion.a_definable`. The A proof was completed at `f88067c`.
@@ -36,6 +38,7 @@ and [checker implementation](doc/quoted-enumerator.md).
 | MAYBE, SUM | Exact ranges, payload merging, mixed-tag rejection, and comparison rules: [`Maybe.lean`](Hstar/Maybe.lean), [`Sum.lean`](Hstar/Sum.lean) |
 | PROD | Exact range, projection reconstruction, BOT raising, and comparison on pairs: [`Prod.lean`](Hstar/Prod.lean) |
 | MAAYBE, SUUM, PROOD | Raw A casts are extensive, idempotent, and join preserving; their V wrappers are redundant: [`AlgebraicTypes.lean`](Hstar/AlgebraicTypes.lean), [shared proof](doc/polymorphic-types.md) |
+| NUUM, NUM/SUCC/PRED | Recursive closure, partial/infinite inhabitants, exact NUM range and predecessor/successor identity: [`Nuum.lean`](Hstar/Nuum.lean), [`Num.lean`](Hstar/Num.lean) |
 | A definability | Explicit finite SKJ witness equal to the specified supremum: [`ADefinable.lean`](Hstar/ADefinable.lean) |
 
 The supremum is specified in a complete observation order by
@@ -77,8 +80,9 @@ the copy/join seed has orientation `(W,joinArgs)`.
 
 ## Proof and further questions
 
-The active [proof plan](doc/proof-plan.md) targets the remaining basic type
-rules. UNIT/BOOL, PROD, and MAYBE/SUM are complete; recursive numerals are next. The
+The [proof plan](doc/proof-plan.md) records the completed basic type milestone
+and future questions. [Basic type organization](doc/basic-types.md) describes
+the shared proof interfaces and boundaries for generic dispatch. The
 [completed A argument](doc/a-proof.md) records the earlier dependency plan;
 the [A review guide](doc/a-review.md) gives its main dependencies and
 reproduction commands. The earlier [SEMI review checkpoint](doc/review-checkpoint.md)
@@ -94,7 +98,8 @@ open reconstruction questions.
 
 Application on arbitrary completed elements, comparison with a specified
 Scott/D∞ model, and equality with the dissertation's `Simple` remain
-separate questions. The theorem proved here is exactly `Completion.ADefinable`.
+separate questions. The A theorem is exactly `Completion.ADefinable`; the
+basic type results use concrete contextual H* equality.
 
 ## Build and check
 
@@ -105,12 +110,14 @@ lake exe cache get Mathlib.Order.Closure Mathlib.Order.FixedPoints
 lake build
 lake env leanchecker Hstar.ADefinable
 lake env leanchecker Hstar.Semi
+lake env leanchecker Hstar.TypeExamples
+lake env leanchecker --fresh Hstar.TypeExamples
 ```
 
 The Lean toolchain and Mathlib revision are pinned. The build also runs in
 GitHub Actions; warnings are errors. There are no placeholder proofs or added
-calculus axioms. The A and SEMI theorems' axiom dependencies are exactly Lean's
-standard `propext`, `Classical.choice`, and `Quot.sound`.
+calculus axioms. The A, SEMI, and basic type results use only Lean's standard `propext`,
+`Classical.choice`, and `Quot.sound`.
 
 For proof development use `lake build Hstar.Semi` so imported modules are
 rebuilt. To inspect an already built file use `lake env lean Hstar/Semi.lean`; interactive editing
@@ -142,9 +149,9 @@ bound proves no nonconvergence or incompleteness theorem.
   `../pomagma-private` supplies the source-of-truth axioms for this project.
   In the current checkout they live under `pomagma/theory/*.theory`:
   `order.theory`, `sk.theory`, `join.theory`, `closures.theory`, `a.theory`,
-  and `types.theory`. In particular, `a.theory` specifies `A` and leaves its
-  SKJ definition as a TODO. Consult the theory files themselves when porting
-  axioms. The private checkout is a development reference, not a build dependency.
+  and `types.theory`. `a.theory` specifies `A` and points to the checked
+  finite implementation in this repository. Consult the theory files themselves
+  when porting axioms. The private checkout is a development reference, not a build dependency.
 
 ## License
 
