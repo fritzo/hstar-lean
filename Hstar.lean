@@ -186,3 +186,5 @@ public import Hstar.AlgebraicTypes
 public import Hstar.TypeIntersection
 public import Hstar.Unit
 public import Hstar.Bool
+public import Hstar.Prod
+public import Hstar.PolynomialData

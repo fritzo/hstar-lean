@@ -66,6 +66,16 @@ theorem Natural.sup {m : Nat} {arity : Fin m → Nat} {f g : Behavior}
   exact sup_le ((hf s env).trans (app_mono le_rfl le_sup_left))
     ((hg s env).trans (app_mono le_rfl le_sup_right))
 
+/-- Finite joins of actual constructors. The evaluation equation retains the
+payloads and handler tag, beyond the weaker naturality property. -/
+inductive ConstructorJoin {m : Nat} (arity : Fin m → Nat) : Behavior → Prop
+  | bot : ConstructorJoin arity ⊥
+  | head {v : Behavior} (i : Fin m) (xs : List Behavior) (hlen : xs.length = arity i)
+      (heval : ∀ env : Fin m → Behavior,
+        applyList v (List.ofFn env).reverse = applyList (env i) xs) : ConstructorJoin arity v
+  | sup {v w : Behavior} : ConstructorJoin arity v → ConstructorJoin arity w →
+      ConstructorJoin arity (v ⊔ w)
+
 structure Cast {m : Nat} (arity : Fin m → Nat) where
   raw : Behavior
   transport : Behavior → Behavior → Behavior

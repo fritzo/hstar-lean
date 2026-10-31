@@ -103,6 +103,7 @@ theorem head_round_lower {m k : Nat} {arity : Fin m → Nat} (cast : Cast arity)
 structure Rounding {m k : Nat} {arity : Fin m → Nat} (cast : Cast arity) (b : Bohm (m + k)) where
   value : Behavior
   natural : Natural arity value
+  constructors : ConstructorJoin arity value
   upper : ∀ s env args,
     b.denote (ReadbackScope.extend (handlers arity s env) args) ≤
       applyList (app s (applyList value (List.ofFn env).reverse)) (List.ofFn args).reverse
@@ -141,7 +142,7 @@ theorem round_of_answerBound {m : Nat} {arity : Fin m → Nat} (cast : Cast arit
     intro k b hw hb
     cases b with
     | bot =>
-      refine ⟨⟨⊥, Natural.bot arity, ?_, _root_.bot_le⟩⟩
+      refine ⟨⟨⊥, Natural.bot arity, .bot, ?_, _root_.bot_le⟩⟩
       intro s env args
       rw [Bohm.denote_bot]
       exact _root_.bot_le
@@ -154,7 +155,7 @@ theorem round_of_answerBound {m : Nat} {arity : Fin m → Nat} (cast : Cast arit
       have hc : AnswerBound arity b := fun z args => le_sup_right.trans (hb z args)
       obtain ⟨ra⟩ := ih a (by change a.weight + b.weight + 1 ≤ fuel + 1 at hw; omega) ha
       obtain ⟨rb⟩ := ih b (by change a.weight + b.weight + 1 ≤ fuel + 1 at hw; omega) hc
-      refine ⟨⟨ra.value ⊔ rb.value, ra.natural.sup rb.natural, ?_, ?_⟩⟩
+      refine ⟨⟨ra.value ⊔ rb.value, ra.natural.sup rb.natural, .sup ra.constructors rb.constructors, ?_, ?_⟩⟩
       · intro s env args
         rw [Bohm.denote_join, applyList_sup]
         exact sup_le
@@ -166,7 +167,7 @@ theorem round_of_answerBound {m : Nat} {arity : Fin m → Nat} (cast : Cast arit
     | lam b =>
       obtain ⟨r⟩ := ih (k := k + 1) b (by change b.weight + 1 ≤ fuel + 1 at hw; omega)
         (answerBound_lam arity b hb)
-      refine ⟨⟨r.value, r.natural, ?_, r.lower⟩⟩
+      refine ⟨⟨r.value, r.natural, r.constructors, ?_, r.lower⟩⟩
       intro s env args
       apply Algebra.le_of_app_le
       intro x
@@ -183,7 +184,7 @@ theorem round_of_answerBound {m : Nat} {arity : Fin m → Nat} (cast : Cast arit
       obtain ⟨r⟩ := ih (k := k + 1) (b.rename Fin.succ)
         (by rw [Bohm.weight_rename]; change b.weight + 1 ≤ fuel + 1 at hw; omega)
         (answerBound_lam arity _ hl)
-      refine ⟨⟨r.value, r.natural, ?_, ?_⟩⟩
+      refine ⟨⟨r.value, r.natural, r.constructors, ?_, ?_⟩⟩
       · intro s env args
         apply Algebra.le_of_app_le
         intro x
@@ -203,6 +204,8 @@ theorem round_of_answerBound {m : Nat} {arity : Fin m → Nat} (cast : Cast arit
       have hlen := head_argument_count arity i bs hb
       refine ⟨⟨app (Algebra.denote (payloadTerm arity i (bs.elems.take (arity i)))) ⊤,
         payloadTerm_natural arity i _ (by rw [List.length_take]; omega),
+        .head i ((bs.elems.take (arity i)).map (Bohm.denote (fun _ => ⊤)))
+          (by rw [List.length_map, List.length_take]; omega) (payloadTerm_top arity i _),
         head_round_upper arity i bs hb, head_round_lower cast i bs hlen⟩⟩
 
 end Polynomial

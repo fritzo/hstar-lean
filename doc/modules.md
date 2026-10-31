@@ -7,6 +7,10 @@ For the basic type layers and planned additions, see [basic-types.md](basic-type
 
 - [`Hstar/TypeIntersection.lean`](../Hstar/TypeIntersection.lean): finite corrected
   P, its exact prefixed-point rule, and comparison after an idempotent cast.
+- [`Hstar/Prod.lean`](../Hstar/Prod.lean): exact product range and projection
+  reconstruction, BOT raising, pair-field merging, and comparison on pairs.
+- [`Hstar/PolynomialData.lean`](../Hstar/PolynomialData.lean): exact constructor
+  profile covers and directed coverage through arbitrary program contexts.
 - [`Hstar/Unit.lean`](../Hstar/Unit.lean) and [`Hstar/Bool.lean`](../Hstar/Bool.lean):
   exact finite UNIT/BOOL closures, inhabitants, case splits, and comparison rules.
 - [`Hstar/DataConstructors.lean`](../Hstar/DataConstructors.lean): shared finite

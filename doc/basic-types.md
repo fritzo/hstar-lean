@@ -13,8 +13,8 @@ behaviors; only A's specification uses the observation completion.
 | Operational closure | `DefinableClosure`, `TypeIntersection` | Finite V/P, operational leastness and comparison on fixed points |
 | Exact A elimination | `AApplications` | Head-context supremum rules and shared exact-section density |
 | Raw concrete casts | `Boool`, `AlgebraicCasts`, `AlgebraicTypes` | Finite transports, rejection, naturality and closure |
-| Shared polynomial proof | `PolynomialShape`, `PolynomialCasts`, `PolynomialRounding`, `PolynomialClosure` | Handler signatures, finite observations and shared-section rounding |
-| Narrowed concrete types | `Unit`, `Bool`; planned `Prod`, `Maybe`, `Sum` | Exact definitions, inhabitants, range and comparison rules |
+| Shared polynomial proof | `PolynomialShape`, `PolynomialCasts`, `PolynomialRounding`, `PolynomialClosure`, `PolynomialData` | Handler signatures, finite observations and shared-section rounding |
+| Narrowed concrete types | `Unit`, `Bool`, `Prod`; planned `Maybe`, `Sum` | Exact definitions, inhabitants, range and comparison rules |
 | Recursive types (planned) | Separate numeral modules | NUUM and mutually dependent NUM/SUCC/PRED contracts |
 
 Existing module and theorem names stay stable. Add focused modules as proofs
@@ -98,3 +98,47 @@ LEAN
 The P and generic comparison interfaces use `propext` and `Quot.sound`.
 The UNIT/BOOL range and comparison theorems additionally use `Classical.choice`.
 Kernel replay uses Lean's kernel.
+
+## PROD and constructor density checkpoint
+
+`Term.prodCast` is the exact P/PROOD/projection expression. In the Behavior
+namespace, `prodCast_range` reconstructs every proper output from its two
+projections; `prodCast_fixed_iff` gives exactly TOP or a pair. Constructor
+inhabitants, `prodCast_bot`, `prodCast_pair_join`, `closure_prodCast`, and
+`prodCast_comp_le_iff` cover the remaining theory rules. Pair-join merging
+is deliberately stronger than joining two pairs, since it can add cross-field
+observations. No claim that PROD preserves joins is made.
+
+The shared rounding certificate now retains `Polynomial.ConstructorJoin`:
+actual finite constructor joins with their tags, payload lists, and evaluation
+contracts. `round_closed_constructed` strengthens the original `round_closed`
+interface, which remains available. `Cast.le_of_constructor_joins` bounds
+valid raw outputs by bounding those finite constructor joins below them.
+This suffices for `rawProod_le_pair`; the narrowed P constraint supplies the
+opposite inequality. The raw output need not itself be a finite join.
+
+`PolynomialData` additionally requires `Cast.TraceCover`, supplied for each
+of the three actual A casts by the exact A trace theorem. Its
+`constructor_join_profile_cover`, `constructor_join_context_density`, and
+`context_le_of_constructor_joins` transfer coverage through arbitrary
+contexts using directed finite joins. This stronger contract preserves one
+witness across all duplicated uses. Definable least-upper-bound statements
+alone would not supply the trace-cover premise.
+
+Review commands:
+
+```sh
+lake build
+lake env leanchecker Hstar.Prod
+lake env leanchecker --fresh Hstar.Prod
+lake env lean --stdin <<'LEAN'
+import Hstar.Prod
+#print axioms Hstar.Observation.Behavior.prodCast_range
+#print axioms Hstar.Observation.Behavior.prodCast_bot
+#print axioms Hstar.Observation.Behavior.prodCast_pair_join
+#print axioms Hstar.Observation.Behavior.prodCast_comp_le_iff
+#print axioms Hstar.Polynomial.round_closed_constructed
+LEAN
+```
+
+These theorems use only `propext`, `Classical.choice`, and `Quot.sound`.

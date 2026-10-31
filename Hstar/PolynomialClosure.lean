@@ -18,9 +18,10 @@ def Valid {m : Nat} (arity : Fin m → Nat) (f : Behavior) : Prop :=
 
 /-- A finite valid source has a natural constructor join between every
 admissible transport of the source and its one-step raw cast. -/
-theorem round_closed {m : Nat} {arity : Fin m → Nat} (cast : Cast arity) (b : Bohm 0)
+theorem round_closed_constructed {m : Nat} {arity : Fin m → Nat} (cast : Cast arity) (b : Bohm 0)
     (h : Valid arity (b.denote Fin.elim0)) :
-    ∃ v : Behavior, Natural arity v ∧ v ≤ app cast.raw (b.denote Fin.elim0) ∧
+    ∃ v : Behavior, ConstructorJoin arity v ∧ Natural arity v ∧
+      v ≤ app cast.raw (b.denote Fin.elim0) ∧
       ∀ r s, Algebra.Admissible r s → app (cast.transport r s) (b.denote Fin.elim0) ≤ v := by
   let body := b.etaBody m
   have hb : AnswerBound (k := 0) arity body := by
@@ -31,7 +32,7 @@ theorem round_closed {m : Nat} {arity : Fin m → Nat} (cast : Cast arity) (b : 
     exact h z
   obtain ⟨v⟩ := round_of_answerBound cast body.weight (k := 0) body le_rfl hb
   have he : body.bindAll.denote Fin.elim0 = b.denote Fin.elim0 := Bohm.denote_etaNary b m
-  refine ⟨v.value, v.natural, he ▸ v.lower, ?_⟩
+  refine ⟨v.value, v.constructors, v.natural, he ▸ v.lower, ?_⟩
   intro r s hadm
   apply le_of_applyList_fin m
   intro env
@@ -43,6 +44,14 @@ theorem round_closed {m : Nat} {arity : Fin m → Nat} (cast : Cast arity) (b : 
     app s (applyList v.value (List.ofFn env).reverse) at hu
   exact (app_mono le_rfl hu).trans ((Algebra.admissible_iff r s).mp hadm _)
 
+/-- Compatibility interface retaining the original naturality contract. -/
+theorem round_closed {m : Nat} {arity : Fin m → Nat} (cast : Cast arity) (b : Bohm 0)
+    (h : Valid arity (b.denote Fin.elim0)) :
+    ∃ v : Behavior, Natural arity v ∧ v ≤ app cast.raw (b.denote Fin.elim0) ∧
+      ∀ r s, Algebra.Admissible r s → app (cast.transport r s) (b.denote Fin.elim0) ≤ v := by
+  obtain ⟨v, _, hn, hl, hu⟩ := round_closed_constructed cast b h
+  exact ⟨v, hn, hl, hu⟩
+
 private theorem exists_code (f : Behavior) : ∃ c : Observation.Code, ofCode c = f := by
   induction f using Quotient.inductionOn with | h c => exact ⟨c, rfl⟩
 
@@ -53,6 +62,27 @@ private theorem exists_codes (xs : List Behavior) : ∃ cs : List Observation.Co
     obtain ⟨cs, rfl⟩ := ih
     obtain ⟨c, hc⟩ := exists_code x
     exact ⟨c :: cs, by simp only [List.map_cons, hc]⟩
+
+/-- To bound a valid raw output it suffices to bound the finite constructor
+joins below it. This does not assert that the output itself is a finite join. -/
+theorem Cast.le_of_constructor_joins {m : Nat} {arity : Fin m → Nat} (cast : Cast arity)
+    {f z : Behavior} (hf : Valid arity f)
+    (h : ∀ v, ConstructorJoin arity v → v ≤ app cast.raw f → v ≤ z) :
+    app cast.raw f ≤ z := by
+  apply (cast.le_iff f z).mpr
+  intro r s hadm
+  obtain ⟨t, ht⟩ := exists_code (cast.transport r s)
+  let c : Observation.Context := .appRight t .hole
+  have hc (x : Behavior) : c.act x = app (cast.transport r s) x := by
+    change app (ofCode t) x = _
+    rw [ht]
+  rw [← hc f]
+  apply c.act_le_of_bohm
+  intro b hb
+  obtain ⟨v, hv, _, hl, hu⟩ := round_closed_constructed cast b
+    (fun z => (applyList_mono hb _).trans (hf z))
+  rw [hc]
+  exact (hu r s hadm).trans (h v hv (hl.trans (app_mono le_rfl hb)))
 
 /-- Finite Böhm approximation is applied to the original source in its whole
 observation context. No arbitrary retraction is distributed over a join. -/
