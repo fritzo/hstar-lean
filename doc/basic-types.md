@@ -10,11 +10,11 @@ behaviors; only A's specification uses the observation completion.
 | Layer | Modules | Responsibility |
 | --- | --- | --- |
 | Data | `DataConstructors`, `Combinators`, `Algebra` | F, INL, INR, PAIR and application laws, without casts |
-| Operational closure | `DefinableClosure` | Finite V and operational leastness; concrete P interface will build here |
+| Operational closure | `DefinableClosure`, `TypeIntersection` | Finite V/P, operational leastness and comparison on fixed points |
 | Exact A elimination | `AApplications` | Head-context supremum rules and shared exact-section density |
 | Raw concrete casts | `Boool`, `AlgebraicCasts`, `AlgebraicTypes` | Finite transports, rejection, naturality and closure |
 | Shared polynomial proof | `PolynomialShape`, `PolynomialCasts`, `PolynomialRounding`, `PolynomialClosure` | Handler signatures, finite observations and shared-section rounding |
-| Narrowed concrete types (planned) | `Unit`, `Bool`, `Prod`, `Maybe`, `Sum` | Exact definitions, inhabitants, range and comparison rules |
+| Narrowed concrete types | `Unit`, `Bool`; planned `Prod`, `Maybe`, `Sum` | Exact definitions, inhabitants, range and comparison rules |
 | Recursive types (planned) | Separate numeral modules | NUUM and mutually dependent NUM/SUCC/PRED contracts |
 
 Existing module and theorem names stay stable. Add focused modules as proofs
@@ -47,7 +47,8 @@ envelope, an erasure into SEMI, exact shared-section density, and finite
 rounding followed by contextual approximation. See
 [polymorphic-types.md](polymorphic-types.md) for checked theorem names.
 
-Next investigate P as a common interface: a disambiguator is only required
+`intersection_fixed_iff` (in the Behavior namespace) establishes
+P as a common interface: a disambiguator is only required
 to be prefixed at a proposed inhabitant, not to be a closure globally. A
 range theorem then turns pointwise comparisons on constructor families into
 a comparison after casting. Record any further reusable hypotheses as the
@@ -57,3 +58,43 @@ alone proves that arbitrary outputs are constructor joins.
 
 The [active plan](proof-plan.md) tracks the single next obligation. Historical
 advice and generator completeness questions are not premises of these proofs.
+
+## UNIT and BOOL checkpoint
+
+In `Hstar.Observation.Behavior`, `unitCast_range` and `boolCast_range` state
+the theory's exact case splits. `unitCast_fixed_iff` and `boolCast_fixed_iff`
+classify inhabitants; `closure_unitCast` and `closure_boolCast` prove the V
+rules. `join_identity_le_unitCast` supplies UNIT's lower bound. The exact
+finite definitions are `Term.unitCast` and `Term.boolCast`, using the P term
+`Term.intersection`. BOOL's disambiguator fixes four BOOOL values and raises
+J to TOP (`boolCast_join`); the input-side BOT clause follows from extensivity.
+
+`comp_le_iff_of_idempotent` reduces comparisons after a cast to comparisons
+on its fixed points. Specializations `unitCast_comp_le_iff` and
+`boolCast_comp_le_iff` give equivalences, hence the theory's inference rules.
+No join-preservation hypothesis is placed on f or g. This is the first shared
+dispatch pattern; it does not yet classify a broader family of A callbacks.
+
+Review commands:
+
+```sh
+lake build
+lake env leanchecker Hstar.Unit
+lake env leanchecker --fresh Hstar.Unit
+lake env leanchecker Hstar.Bool
+lake env leanchecker --fresh Hstar.Bool
+lake env lean --stdin <<'LEAN'
+import Hstar.Unit
+import Hstar.Bool
+#print axioms Hstar.Observation.Behavior.intersection_fixed_iff
+#print axioms Hstar.Observation.Behavior.comp_le_iff_of_idempotent
+#print axioms Hstar.Observation.Behavior.unitCast_range
+#print axioms Hstar.Observation.Behavior.unitCast_comp_le_iff
+#print axioms Hstar.Observation.Behavior.boolCast_range
+#print axioms Hstar.Observation.Behavior.boolCast_comp_le_iff
+LEAN
+```
+
+The P and generic comparison interfaces use `propext` and `Quot.sound`.
+The UNIT/BOOL range and comparison theorems additionally use `Classical.choice`.
+Kernel replay uses Lean's kernel.

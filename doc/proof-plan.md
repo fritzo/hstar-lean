@@ -15,6 +15,8 @@ specifications and mathematical context, not build dependencies.
 
 - DIV and SEMI: exact ranges and fixed points.
 - BOOOL: exactly BOT, K, F, J, TOP; a closure preserving binary joins.
+- Concrete P: exact prefixed-point interface, with no closure assumption
+  on either operand. UNIT and BOOL: exact ranges, inhabitants, and comparison rules.
 - MAAYBE, SUUM, PROOD: raw A casts are closures preserving binary joins;
   constructor inhabitants and SEMI rejection outside proper envelopes.
 
@@ -36,9 +38,9 @@ classification. Each new case split must be proved for every definable input.
 5. NUUM, then NUM/SUCC/PRED: formalize recursive definitions, finite unfolding
    contracts, partial values and infinity before claiming whole-range rules.
 
-**Next obligation:** prove the concrete P fixed-point interface, then define
-BOOL by the exact P/disambiguator expression from `types.theory` and prove
-`BOOL x = TOP ∨ BOOL x = K ∨ BOOL x = F ∨ x = BOT`.
+**Next obligation:** retain constructor-shape certificates in finite polynomial
+rounding and use them to prove that every proper PROD output equals the pair
+of its two projections. First check BOT raising and pair-join merging.
 
 ## Shared patterns to record
 

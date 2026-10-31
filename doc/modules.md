@@ -5,6 +5,10 @@ research frontier, see [the README](../README.md) and [proof plan](proof-plan.md
 The library entry point `Hstar.lean` imports every proof module.
 For the basic type layers and planned additions, see [basic-types.md](basic-types.md).
 
+- [`Hstar/TypeIntersection.lean`](../Hstar/TypeIntersection.lean): finite corrected
+  P, its exact prefixed-point rule, and comparison after an idempotent cast.
+- [`Hstar/Unit.lean`](../Hstar/Unit.lean) and [`Hstar/Bool.lean`](../Hstar/Bool.lean):
+  exact finite UNIT/BOOL closures, inhabitants, case splits, and comparison rules.
 - [`Hstar/DataConstructors.lean`](../Hstar/DataConstructors.lean): shared finite
   F, INL, INR definitions and evaluation laws, independent of their casts.
 
