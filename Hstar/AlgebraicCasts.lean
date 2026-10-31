@@ -43,11 +43,6 @@ def suumErase : Term := Expr.closeFin
 def proodErase : Term := Expr.closeFin
   ((.app (.var 1) (.app (.const .k) (.app (.const .k) (.var 0))) : Expr (Fin 2)).bindFin.bindFin)
 
-def inl : Term := Expr.closeFin
-  ((.app (.var 1) (.var 2) : Expr (Fin 3)).bindFin.bindFin.bindFin)
-
-def inr : Term := Expr.closeFin
-  ((.app (.var 0) (.var 2) : Expr (Fin 3)).bindFin.bindFin.bindFin)
 
 end Hstar.Term
 
@@ -65,8 +60,6 @@ def maaybeErase (f : Behavior) : Behavior := app (Algebra.denote .maaybeErase) f
 def suumErase (f : Behavior) : Behavior := app (Algebra.denote .suumErase) f
 def proodErase (f : Behavior) : Behavior := app (Algebra.denote .proodErase) f
 
-def inl (x : Behavior) : Behavior := app (Algebra.denote .inl) x
-def inr (x : Behavior) : Behavior := app (Algebra.denote .inr) x
 
 theorem maaybeTransport_apply (r s f x y : Behavior) :
     app (app (app (maaybeTransport r s) f) x) y =
@@ -107,13 +100,6 @@ theorem proodErase_apply (f z : Behavior) :
     Algebra.eval, Fin.cases_zero]
   rfl
 
-theorem inl_apply (a x y : Behavior) : app (app (inl a) x) y = app x a := by
-  simp only [inl, Term.inl, Expr.denote_closeFin, Expr.eval_bindFin_apply, Algebra.eval]
-  rfl
-
-theorem inr_apply (a x y : Behavior) : app (app (inr a) x) y = app y a := by
-  simp only [inr, Term.inr, Expr.denote_closeFin, Expr.eval_bindFin_apply, Algebra.eval, Fin.cases_zero]
-  rfl
 
 theorem rawMaaybe_le_iff (f z : Behavior) : app rawMaaybe f ≤ z ↔
     ∀ r s : Behavior, Algebra.Admissible r s → app (maaybeTransport r s) f ≤ z :=

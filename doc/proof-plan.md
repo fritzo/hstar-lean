@@ -18,7 +18,8 @@ specifications and mathematical context, not build dependencies.
 - MAAYBE, SUUM, PROOD: raw A casts are closures preserving binary joins;
   constructor inhabitants and SEMI rejection outside proper envelopes.
 
-See [polymorphic-types.md](polymorphic-types.md) for the raw cast proofs.
+See [basic-types.md](basic-types.md) for module boundaries and proof contracts,
+and [polymorphic-types.md](polymorphic-types.md) for the raw cast proofs.
 Closure and naturality alone do not establish an advertised constructor
 classification. Each new case split must be proved for every definable input.
 

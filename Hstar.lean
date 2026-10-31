@@ -170,6 +170,8 @@ public import Hstar.WideMasks
 public import Hstar.SecondLayerMasks
 public import Hstar.ZeroCompositeDensity
 
+-- Concrete types and their shared proof interfaces.
+public import Hstar.DataConstructors
 public import Hstar.AApplications
 public import Hstar.BinarySelectors
 public import Hstar.Boool

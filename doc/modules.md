@@ -3,6 +3,10 @@
 This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
+For the basic type layers and planned additions, see [basic-types.md](basic-types.md).
+
+- [`Hstar/DataConstructors.lean`](../Hstar/DataConstructors.lean): shared finite
+  F, INL, INR definitions and evaluation laws, independent of their casts.
 
 - [`Hstar/ADefinable.lean`](../Hstar/ADefinable.lean): the explicit finite SKJ
   witness `Term.aConstructor`, its exact equality with A, and `a_definable`.

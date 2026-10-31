@@ -2,6 +2,7 @@ module
 
 public import Hstar.AApplications
 public import Hstar.BinarySelectors
+public import Hstar.DataConstructors
 
 /-! The raw polymorphic Boolean cast is already a closure. -/
 
@@ -35,10 +36,6 @@ def leftSlice (f : Behavior) : Behavior := app (Algebra.denote .leftSlice) f
 
 def rightSlice (f : Behavior) : Behavior := app (Algebra.denote .rightSlice) f
 
-def falseSelector : Behavior := app (Algebra.denote .k) (Algebra.denote .identity)
-
-theorem falseSelector_apply (x y : Behavior) : app (app falseSelector x) y = y := by
-  rw [falseSelector, k_apply, identity_apply]
 
 theorem booolTransport_apply (r s f x y : Behavior) :
     app (app (app (booolTransport r s) f) x) y = app r (app (app f (app s x)) (app s y)) := by
