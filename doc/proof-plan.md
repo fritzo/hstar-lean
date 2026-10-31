@@ -19,6 +19,8 @@ specifications and mathematical context, not build dependencies.
   on either operand. UNIT and BOOL: exact ranges, inhabitants, and comparison rules.
 - MAAYBE, SUUM, PROOD: raw A casts are closures preserving binary joins;
   constructor inhabitants and SEMI rejection outside proper envelopes.
+- MAYBE and SUM: exact tag/payload ranges, constructor inhabitants, same-tag
+  merging, mixed-tag rejection, and comparison rules.
 - PROD: exact pair/TOP range, reconstruction, BOT raising, pair-field merging,
   and comparison on inhabitants. Finite rounding retains constructor tags/payloads.
 
@@ -40,9 +42,10 @@ classification. Each new case split must be proved for every definable input.
 5. NUUM, then NUM/SUCC/PRED: formalize recursive definitions, finite unfolding
    contracts, partial values and infinity before claiming whole-range rules.
 
-**Next obligation:** use directed finite constructor joins to reconstruct
-MAYBE/SUM payloads through arbitrary contexts, then prove the narrowed range
-rules. First establish their disambiguator merge/rejection equations.
+**Next obligation:** define NUUM by its operational least fixed point and
+prove its closure, join preservation, finite constructors, and infinite INR
+chain. Then tie NUM/SUCC's recursive definitions explicitly and validate the
+PRED/SUCC and range rules, including partial numerals and infinity.
 
 ## Shared patterns to record
 

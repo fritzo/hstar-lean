@@ -7,6 +7,10 @@ For the basic type layers and planned additions, see [basic-types.md](basic-type
 
 - [`Hstar/TypeIntersection.lean`](../Hstar/TypeIntersection.lean): finite corrected
   P, its exact prefixed-point rule, and comparison after an idempotent cast.
+- [`Hstar/Maybe.lean`](../Hstar/Maybe.lean) and [`Hstar/Sum.lean`](../Hstar/Sum.lean):
+  exact narrowed optional/sum ranges and payload reconstruction, merge/rejection
+  equations, and comparison rules. `ConstructorMerging.lean` shares the finite
+  payload-join callback.
 - [`Hstar/Prod.lean`](../Hstar/Prod.lean): exact product range and projection
   reconstruction, BOT raising, pair-field merging, and comparison on pairs.
 - [`Hstar/PolynomialData.lean`](../Hstar/PolynomialData.lean): exact constructor

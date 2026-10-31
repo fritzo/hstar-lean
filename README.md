@@ -12,7 +12,7 @@ A = ⨆ { ⟨r,s⟩ | r ∘ s ⊑ I },       ⟨r,s⟩ = λf. f r s
 ```
 
 is **SKJ-definable**: one finite closed term realizes this supremum.
-**A, DIV, SEMI, UNIT, BOOL, PROD, and the raw BOOOL, MAAYBE, SUUM, and PROOD casts are proved.**
+**A, DIV, SEMI, UNIT, BOOL, MAYBE, SUM, PROD, and the raw BOOOL, MAAYBE, SUUM, and PROOD casts are proved.**
 [`ADefinable.lean`](Hstar/ADefinable.lean) supplies the explicit witness
 `Term.aConstructor` and the theorems `Completion.aConstructor_eq_A` and
 `Completion.a_definable`. The A proof was completed at `f88067c`.
@@ -33,6 +33,7 @@ and [checker implementation](doc/quoted-enumerator.md).
 | SEMI | Finite closure with fixed points exactly BOT, I, TOP: [`Semi.lean`](Hstar/Semi.lean), [proof](doc/semi-separation.md) |
 | BOOOL | Raw A cast is a closure, preserves joins, and has exactly BOT, K, F, J, TOP as fixed points: [`Boool.lean`](Hstar/Boool.lean), [concrete type proofs](doc/polymorphic-types.md) |
 | UNIT, BOOL | Exact inhabitants, ranges, closure and comparison rules: [`Unit.lean`](Hstar/Unit.lean), [`Bool.lean`](Hstar/Bool.lean), [type proof guide](doc/basic-types.md) |
+| MAYBE, SUM | Exact ranges, payload merging, mixed-tag rejection, and comparison rules: [`Maybe.lean`](Hstar/Maybe.lean), [`Sum.lean`](Hstar/Sum.lean) |
 | PROD | Exact range, projection reconstruction, BOT raising, and comparison on pairs: [`Prod.lean`](Hstar/Prod.lean) |
 | MAAYBE, SUUM, PROOD | Raw A casts are extensive, idempotent, and join preserving; their V wrappers are redundant: [`AlgebraicTypes.lean`](Hstar/AlgebraicTypes.lean), [shared proof](doc/polymorphic-types.md) |
 | A definability | Explicit finite SKJ witness equal to the specified supremum: [`ADefinable.lean`](Hstar/ADefinable.lean) |
@@ -77,7 +78,7 @@ the copy/join seed has orientation `(W,joinArgs)`.
 ## Proof and further questions
 
 The active [proof plan](doc/proof-plan.md) targets the remaining basic type
-rules: UNIT/BOOL, PROD, MAYBE/SUM, and then recursive numerals. The
+rules. UNIT/BOOL, PROD, and MAYBE/SUM are complete; recursive numerals are next. The
 [completed A argument](doc/a-proof.md) records the earlier dependency plan;
 the [A review guide](doc/a-review.md) gives its main dependencies and
 reproduction commands. The earlier [SEMI review checkpoint](doc/review-checkpoint.md)

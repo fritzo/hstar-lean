@@ -188,3 +188,6 @@ public import Hstar.Unit
 public import Hstar.Bool
 public import Hstar.Prod
 public import Hstar.PolynomialData
+public import Hstar.ConstructorMerging
+public import Hstar.Maybe
+public import Hstar.Sum

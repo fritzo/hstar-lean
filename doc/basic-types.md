@@ -9,12 +9,12 @@ behaviors; only A's specification uses the observation completion.
 
 | Layer | Modules | Responsibility |
 | --- | --- | --- |
-| Data | `DataConstructors`, `Combinators`, `Algebra` | F, INL, INR, PAIR and application laws, without casts |
+| Data | `DataConstructors`, `ConstructorMerging`, `Combinators`, `Algebra` | F, INL, INR, PAIR and application laws, without casts |
 | Operational closure | `DefinableClosure`, `TypeIntersection` | Finite V/P, operational leastness and comparison on fixed points |
 | Exact A elimination | `AApplications` | Head-context supremum rules and shared exact-section density |
 | Raw concrete casts | `Boool`, `AlgebraicCasts`, `AlgebraicTypes` | Finite transports, rejection, naturality and closure |
 | Shared polynomial proof | `PolynomialShape`, `PolynomialCasts`, `PolynomialRounding`, `PolynomialClosure`, `PolynomialData` | Handler signatures, finite observations and shared-section rounding |
-| Narrowed concrete types | `Unit`, `Bool`, `Prod`; planned `Maybe`, `Sum` | Exact definitions, inhabitants, range and comparison rules |
+| Narrowed concrete types | `Unit`, `Bool`, `Prod`, `Maybe`, `Sum` | Exact definitions, inhabitants, range and comparison rules |
 | Recursive types (planned) | Separate numeral modules | NUUM and mutually dependent NUM/SUCC/PRED contracts |
 
 Existing module and theorem names stay stable. Add focused modules as proofs
@@ -142,3 +142,46 @@ LEAN
 ```
 
 These theorems use only `propext`, `Classical.choice`, and `Quot.sound`.
+
+## MAYBE and SUM checkpoint
+
+`Term.maybeCast` and `Term.sumCast` implement the exact theory expressions,
+using finite factored handler callbacks. In the Behavior namespace,
+`maybeCast_range` and `sumCast_range` extract payloads from the cast result;
+`maybeCast_fixed_iff` and `sumCast_fixed_iff` classify their inhabitants.
+`maybeCast_inr_join`, `sumCast_inl_join`, and `sumCast_inr_join` merge same-tag
+payloads; `maybeCast_mixed` and `sumCast_mixed` reject mixed tags.
+`closure_maybeCast`, `closure_sumCast`, `maybeCast_comp_le_iff`, and
+`sumCast_comp_le_iff` finish the closure and comparison rules.
+
+The common proof pattern is now concrete: a proper fixed raw output is
+covered by directed finite constructor joins. The disambiguator merges any
+two admitted payloads. Induction merges a finite join into one constructor;
+context density transports that statement through payload extraction and
+reconstruction, preserving every duplicated demand in one witness. The
+empty join uses a constructor-BOT baseline, after selecting an inhabited
+tag. This is stronger than naturality alone, and does not require arbitrary
+contexts to preserve binary joins. Both tagged proofs reuse the finite
+`mergePayload` callback in `ConstructorMerging`.
+
+Review commands:
+
+```sh
+lake build
+lake env leanchecker Hstar.Maybe
+lake env leanchecker --fresh Hstar.Maybe
+lake env leanchecker Hstar.Sum
+lake env leanchecker --fresh Hstar.Sum
+lake env lean --stdin <<'LEAN'
+import Hstar.Maybe
+import Hstar.Sum
+#print axioms Hstar.Observation.Behavior.maybeCast_range
+#print axioms Hstar.Observation.Behavior.maybeCast_comp_le_iff
+#print axioms Hstar.Observation.Behavior.sumCast_range
+#print axioms Hstar.Observation.Behavior.sumCast_comp_le_iff
+#print axioms Hstar.Polynomial.constructor_join_context_density
+#print axioms Hstar.Polynomial.context_le_of_constructor_joins
+LEAN
+```
+
+These final results use only `propext`, `Classical.choice`, and `Quot.sound`.
