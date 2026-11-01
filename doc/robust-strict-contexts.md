@@ -169,10 +169,14 @@ The planned dependency path is:
    assign arbitrary values to designated external variables.
 2. Construct the closed witness for each failed argument position, and
    prove exact BOT output in every branch with one shared bound.
+   **Checked:** `Bohm.killingWitness`, `Bohm.goodAt_false_bot`, and
+   `Bohm.robustArgs_counterexample`.
 3. Prove sufficiency using `Observation.converges_head_bound`, which already
    extracts a finite head-position certificate from every converging code.
    This permits a stronger theorem quantifying over all concrete inputs,
    including TOP, without requiring TOP-free approximant extraction.
+   **Checked:** `Observation.Behavior.exists_headPosition` and
+   `Bohm.robustArgs_sound`.
 4. Assemble a finite Boolean decision procedure, the equivalence theorem,
    the single-branch corollary, and the examples in this note.
 
@@ -182,8 +186,17 @@ TOP to the designated external heads makes every rigid argument denote TOP.
 the hole assignment inside hole-free arguments. The focused build
 `lake build Hstar.BohmRigidity` passes.
 
-**Next obligation:** construct the finite failed-position witness and prove
-exact BOT output across the context's branches. The head-position interface
-for sufficiency is being developed independently in `Hstar/RobustHead.lean`.
+`Bohm.robustArgs_iff` now proves the full decision equivalence under the
+syntactic hypothesis `C.callback 0 = true` and TOP exclusion. A callback
+context has only hole-headed surviving branches and has no hole occurrences
+inside those branches' arguments. The checker inspects zero-based positions
+from zero through the maximum branch arity, inclusive; the final position
+also detects whether any surviving branch exists. No execution-fuel bound
+is required.
+
+**Next obligation:** connect the callback grammar to semantic strictness and
+the original single-occurrence-per-path hypothesis, then check the
+single-branch corollary and examples. This bridge is being developed in
+`Hstar/BohmStrictCallbacks.lean`.
 Infinite contexts and several holes remain separate questions; necessity
 requires one uniform finite killing bound.
