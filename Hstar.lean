@@ -201,3 +201,4 @@ public import Hstar.BohmRigidity
 public import Hstar.BohmRobustness
 public import Hstar.BohmStrictCallbacks
 public import Hstar.RobustContextExamples
+public import Hstar.RuntimeAdditivity

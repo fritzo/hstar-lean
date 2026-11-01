@@ -281,6 +281,148 @@ lake env lean /tmp/hstar-robust-axioms.lean
 Kernel replay uses Lean's kernel; it is not an implementation-independent
 verification.
 
+## Remaining goals for the search runtime
+
+The search runtime needs more than the finite theorem, though in a different
+direction. It needs several holes and contexts that may not normalize. It
+needs only sufficiency, plus exact counterexamples where those are cheap.
+This section states the goals precisely. Each may be proved, or refuted with a
+counterexample that leads to a repaired definition.
+
+### How the runtime uses the result
+
+The runtime holds a frontier term `M = C[M₁, …, Mₙ]`. Here `C` is the
+*skeleton*: it contains no JOIN and no TOP, and each hole `vₖ` occurs at most
+once on every path. Each `Mₖ` is a search term in a strict position, called a
+*conjunct*. The skeleton is produced by fueled head reduction, so it is a
+term, not necessarily a finite Böhm tree. Its Böhm tree may be infinite,
+for example through recursion.
+
+Search finds head normal forms of each conjunct, one *leaf* at a time. Leaves
+are grouped by their *head shape*, defined below. The runtime then wants to
+know, for given shapes, whether convergence of every conjunct guarantees
+convergence of the parent. If so, it multiplies the conjuncts' success
+probabilities. If not, it conditions on a leaf group and continues reducing
+the parent.
+
+### A counterexample that sets the direction
+
+Holes inside the arguments of other holes break robustness over *all*
+witnesses, even for chains of boxes:
+
+```text
+C  = λf. v₁ (v₀ f)
+w₁ = λa. a BOT              (converges)
+w₀ = λb c. c                (converges)
+C[w₁, w₀] = λf. w₀ f BOT = λf. BOT = BOT
+```
+
+`w₁` puts its argument `v₀ f` in head position with an extra trailing
+argument, and `w₀` selects that trailing argument. With box witnesses
+`wₖ = λg. g xₖ`, the same context always converges. So robustness of
+multi-hole contexts must be stated relative to witness shapes. The runtime
+can supply shapes, because it conditions on leaf groups by head shape anyway.
+
+### Definitions
+
+**Shape.** A closed TOP-free head normal form
+`w = λa₁…a_j. a_i M₁ … M_r`, with `1 ≤ i ≤ j`, has shape `s = (j, i, r)`.
+An ignored (`kon`) binder counts toward `j`, but it cannot be the head.
+
+**Generic witness.** For a shape `s = (j, i, r)`, define
+
+```text
+G(s) = λa₁…a_j. a_i Y₁ … Y_r
+```
+
+where `Y₁ … Y_r` are fresh free variables, called *opaque*. They stand for
+the unknown arguments of a real witness.
+
+**Generic test.** Given a skeleton `C` and shapes `s₁ … sₙ`, head-reduce
+`C[G(s₁), …, G(sₙ)]`. The test *passes* if reduction reaches a head normal
+form whose head variable is not opaque. It *fails* if it reaches a head
+normal form whose head is opaque. If head reduction does not terminate, the
+test does not decide anything.
+
+### Goal R1: exactness of the generic test (needed)
+
+For every term `C` with linear holes, every shape vector `s̄`, and every
+vector `w̄` of closed TOP-free witnesses with `shape(wₖ) = sₖ`:
+
+1. **Sufficiency.** If the generic test passes, then `C[w̄]` converges.
+2. **Necessity.** If the generic test fails, with opaque head `Y`, then
+   there are witnesses of the same shapes with `C[w̄] = BOT`. Take
+   `Y := BOT` and the other opaque arguments arbitrary.
+3. **Divergence.** If `C[G(s̄)]` has no head normal form, then `C[w̄]` has
+   none for any witnesses of shapes `s̄`.
+
+Intuition: opaque variables never reach head position before the test
+decides, so head reduction of `C[w̄]` follows the same steps as head
+reduction of `C[G(s̄)]`. Part 1 is the soundness the runtime relies on.
+Parts 2 and 3 make the test exact, so the runtime never multiplies when it
+should condition. The statement is about terms, so it needs no finiteness
+assumption on `C`. A passing test is a finite reduction certificate.
+
+Variants that would also serve:
+- witnesses that are joins of several head normal forms with the same shape;
+- the statement in terms of `Observation.Behavior` with an environment that
+  assigns arbitrary behaviors to opaque variables.
+
+Check against the counterexample: with `s₁ = (1, 1, 1)` and
+`s₀ = (2, 2, 0)`, the test reduces `λf. (λb c. c) f Y₁` to `λf. Y₁`, whose
+head is opaque, so it fails. With box shapes `s₁ = s₀ = (1, 1, 1)`, it
+reduces to `λf. f Y₀ Y₁` and passes.
+
+### Goal R2: robustness over all shapes, with several holes (useful)
+
+This generalizes the finite theorem. Suppose `C` is strict in each hole.
+Then `C[w̄]` converges for all converging TOP-free `w̄` iff `C` satisfies the
+coverage condition of this note for each hole, where a *rigid* head must
+also differ from every hole. This R2 sense of rigid is stricter than the
+earlier one.
+
+The counterexample above shows that hole-headed arguments are never rigid in
+this sense: `w_r = λā. a_i BOT…BOT` and an outer `w_j` of large arity can
+always select a trailing BOT. The runtime uses R2 only as a fast path
+that needs no shape information. R1 is the general mechanism.
+
+### Goal R3: linear contexts are additive (needed)
+
+**Status: false as stated; a sufficient replacement is checked.**
+`LambdaKappa.selfAppSkeleton_counterexample` in
+[`RuntimeAdditivity.lean`](../Hstar/RuntimeAdditivity.lean) uses
+`C[v] = (λx. x x) v`. This skeleton has no join or TOP, contains exactly one
+hole occurrence in total, and is strict. After beta reduction the hole is
+duplicated. The closed witnesses `a = λf. f K BOT` and
+`b = λf. f (K I) BOT` satisfy `a a = BOT`, `b b = BOT`, and
+`a b = I`. Thus `C[a] | C[b] = BOT` while `C[a | b]` converges.
+
+The repaired condition `LambdaKappa.headAdditive` permits the hole through
+function positions, joins, and binders, but requires application arguments
+to be hole-free. `LambdaKappa.fill_sup_of_headAdditive` proves exact join
+preservation for every context satisfying this condition, without a
+normalization assumption. `LambdaKappa.denote_sup_of_headAdditive` gives the
+corresponding environment theorem. The original proposed statement follows,
+so its failure is explicit rather than silently replaced:
+
+If the hole `v` occurs at most once on every path of `C`, then
+
+```text
+C[a | b] = C[a] | C[b].
+```
+
+Conditioning relies on this. A conjunct equals the join of its leaves, and
+the runtime splits the parent into one child per leaf group. This should be
+a short induction, but it is not yet checked. A version that allows several
+linear holes, filled simultaneously, would serve too.
+
+### Not a theorem: probabilistic independence
+
+R1 makes the residual factor exactly 1 when the test passes. Multiplying the
+conjuncts' *estimated* success probabilities additionally assumes that those
+estimates are independent. That is a modeling assumption of the search
+design, and no proof is expected.
+
 ## Scope and further questions
 
 - **Infinite contexts:** not covered. Necessity requires a common finite
