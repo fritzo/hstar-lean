@@ -286,6 +286,23 @@ For the basic type layers and planned additions, see [basic-types.md](basic-type
   decidable robustness of finite TOP-free strict contexts with one hole
   occurrence per path, exact counterexamples, and the single-branch
   corollary. See [the characterization](robust-strict-contexts.md).
+- [`Hstar/GenericHeadTests.lean`](../Hstar/GenericHeadTests.lean),
+  [`Hstar/ShapeWitnesses.lean`](../Hstar/ShapeWitnesses.lean), and
+  [`Hstar/RuntimeShapes.lean`](../Hstar/RuntimeShapes.lean): exact generic
+  head tests for shape-relative multi-hole robustness, finite same-shape
+  counterexamples, and divergence under every shape assignment when the
+  symbolic program has no head. The original bare-opaque test is validated
+  using a separate template that retains binder dependence.
+- [`Hstar/RuntimeShapeSource.lean`](../Hstar/RuntimeShapeSource.lean),
+  [`Hstar/GenericHeadEvaluation.lean`](../Hstar/GenericHeadEvaluation.lean),
+  and [`Hstar/RuntimeShapeExamples.lean`](../Hstar/RuntimeShapeExamples.lean):
+  source-compiler bridges, a bounded symbolic evaluator with proved
+  certificates, and checked multi-hole chain examples.
+- [`Hstar/JointStrictness.lean`](../Hstar/JointStrictness.lean) and
+  [`Hstar/RuntimeAdditivity.lean`](../Hstar/RuntimeAdditivity.lean): uniform
+  strictness in every independent hole forces divergence with two or more
+  holes; source occurrence counting does not imply additivity, with a
+  checked strict counterexample and a sufficient function-position grammar.
 - [`Hstar/NonlinearReconstruction.lean`](../Hstar/NonlinearReconstruction.lean):
   the self-application/constant-section stress family and an explicit generated
   witness for a nonlinear source observation.

@@ -202,3 +202,10 @@ public import Hstar.BohmRobustness
 public import Hstar.BohmStrictCallbacks
 public import Hstar.RobustContextExamples
 public import Hstar.RuntimeAdditivity
+public import Hstar.GenericHeadTests
+public import Hstar.ShapeWitnesses
+public import Hstar.RuntimeShapes
+public import Hstar.JointStrictness
+public import Hstar.GenericHeadEvaluation
+public import Hstar.RuntimeShapeSource
+public import Hstar.RuntimeShapeExamples

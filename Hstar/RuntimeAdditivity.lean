@@ -2,6 +2,7 @@ module
 
 public import Hstar.LambdaSubstitution
 public import Hstar.PairJoinObstruction
+public import Hstar.BohmStrictCallbacks
 
 /-!
 # A sufficient syntactic condition for additive runtime contexts
@@ -157,5 +158,34 @@ theorem selfAppSkeleton_counterexample :
       Observation.Behavior.crossProbeLeft_self, Observation.Behavior.crossProbeRight_self, sup_idem]
     exact Observation.Behavior.selfApply_join_ne_bot ∘
       (fun h => (Observation.Behavior.selfApply_apply _).trans h)
+
+/-- A finite normal example also refutes path-linearity alone, without
+depending on a pending beta step. This example is not strict. -/
+def normalArgumentContext : Bohm 1 := .lam (.head 0 (.cons (.head 1 .nil) .nil))
+
+theorem normalArgumentContext_apply (x f : Behavior) :
+    Observation.Behavior.app (normalArgumentContext.fill x) f = Observation.Behavior.app f x := by
+  rw [Bohm.fill, normalArgumentContext, Bohm.denote_lam_apply, Bohm.denote_head_values]
+  rfl
+
+theorem normalArgumentContext_counterexample :
+    normalArgumentContext.topFree = true ∧ normalArgumentContext.holeLinear 0 = true ∧
+      normalArgumentContext.fill (Observation.Behavior.crossProbeLeft ⊔
+        Observation.Behavior.crossProbeRight) ≠
+      normalArgumentContext.fill Observation.Behavior.crossProbeLeft ⊔
+        normalArgumentContext.fill Observation.Behavior.crossProbeRight := by
+  refine ⟨by decide, by decide, ?_⟩
+  intro h
+  have hh := congrArg (fun f => Observation.Behavior.app f Observation.Behavior.selfApply) h
+  rw [normalArgumentContext_apply, Observation.Behavior.sup_app, normalArgumentContext_apply,
+    normalArgumentContext_apply] at hh
+  have hl : Observation.Behavior.app Observation.Behavior.selfApply
+      Observation.Behavior.crossProbeLeft = ⊥ := by
+    rw [Observation.Behavior.selfApply_apply, Observation.Behavior.crossProbeLeft_self]
+  have hr : Observation.Behavior.app Observation.Behavior.selfApply
+      Observation.Behavior.crossProbeRight = ⊥ := by
+    rw [Observation.Behavior.selfApply_apply, Observation.Behavior.crossProbeRight_self]
+  rw [hl, hr, sup_idem] at hh
+  exact Observation.Behavior.selfApply_join_ne_bot hh
 
 end Hstar.LambdaKappa

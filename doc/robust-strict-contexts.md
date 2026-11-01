@@ -281,13 +281,16 @@ lake env lean /tmp/hstar-robust-axioms.lean
 Kernel replay uses Lean's kernel; it is not an implementation-independent
 verification.
 
-## Remaining goals for the search runtime
+## Runtime goals and resolutions
 
 The search runtime needs more than the finite theorem, though in a different
 direction. It needs several holes and contexts that may not normalize. It
 needs only sufficiency, plus exact counterexamples where those are cheap.
-This section states the goals precisely. Each may be proved, or refuted with a
-counterexample that leads to a repaired definition.
+The goals below retain the teammate's original proposals and record their
+checked resolutions. R1, R2, and R3 name the three runtime goals below.
+R1 is proved for the original bare-opaque test, including witnesses whose
+payloads depend on bound variables. R2 needs shape-relative strictness, and
+R3 is false under source occurrence counting; both have checked replacements.
 
 ### How the runtime uses the result
 
@@ -346,6 +349,48 @@ test does not decide anything.
 
 ### Goal R1: exactness of the generic test (needed)
 
+**Status: proved for the original generic test.** The finite certificate
+and divergence results are in
+[`GenericHeadTests.lean`](../Hstar/GenericHeadTests.lean), with explicit shape
+templates in [`ShapeWitnesses.lean`](../Hstar/ShapeWitnesses.lean) and
+multi-hole composition in [`RuntimeShapes.lean`](../Hstar/RuntimeShapes.lean).
+The executable program uses `HeadShape.bareGeneric`, exactly the `G(s)`
+definition above.
+
+Real witness arguments may depend on the bound variables, so they cannot
+in general be obtained by substituting fixed behaviors for the bare `Yₗ`.
+The proof handles this using a second, lambda-lifted template:
+
+```text
+G⁺(j,i,r) = λa₁…a_j. a_i (Y₁ a₁…a_j) … (Y_r a₁…a_j).
+```
+
+Here each `Yₗ` is an opaque function of all witness inputs.
+`Expr.abstractInputs_apply` and `HeadShape.generic_witness` prove exact
+instantiation for arbitrary witness argument expressions. Both `G` and
+`G⁺` give the same all-bottom witness and the same all-top witness, by
+`bareGeneric_bottom`, `bareGeneric_top`, `generic_bottom`, and `generic_top`.
+Every actual witness lies between those two behaviors
+(`HeadShape.witness_within`). These common bounds validate the original
+bare-opaque test even for binder-dependent payloads; no change to the
+runtime's proposed test is needed.
+
+`RuntimeShapes.pass_sound_witnesses` proves part 1 for every vector of
+prescribed-shape witnesses. `RuntimeShapes.fail_counterexample` proves
+part 2 for a join-free skeleton, returning the explicit finite
+`HeadShape.bottomWitness` vector, all of whose members converge and have
+the required shapes. Their payload expressions are BOT, and the compiled
+witnesses contain no join primitive or explicit TOP constant.
+`RuntimeShapes.pass_iff_all_shapes` states exactness for every terminated
+join-free test as one equivalence: passing is
+equivalent to convergence for every vector of witnesses with those shapes.
+`RuntimeShapes.no_head_diverges` proves part 3 under genuine absence of a
+symbolic head, not exhaustion of fuel. These theorems require neither
+linearity nor normalization of the skeleton. Part 1 even permits joins in
+the skeleton; the exact failure theorem requires the stated exclusion of
+joins. The original goals follow as proposed, for comparison with the
+checked interface:
+
 For every term `C` with linear holes, every shape vector `s̄`, and every
 vector `w̄` of closed TOP-free witnesses with `shape(wₖ) = sₖ`:
 
@@ -360,7 +405,7 @@ Intuition: opaque variables never reach head position before the test
 decides, so head reduction of `C[w̄]` follows the same steps as head
 reduction of `C[G(s̄)]`. Part 1 is the soundness the runtime relies on.
 Parts 2 and 3 make the test exact, so the runtime never multiplies when it
-should condition. The statement is about terms, so it needs no finiteness
+should condition. The statement is about terms, so it needs no finite-Böhm-tree
 assumption on `C`. A passing test is a finite reduction certificate.
 
 Variants that would also serve:
@@ -374,6 +419,29 @@ head is opaque, so it fails. With box shapes `s₁ = s₀ = (1, 1, 1)`, it
 reduces to `λf. f Y₀ Y₁` and passes.
 
 ### Goal R2: robustness over all shapes, with several holes (useful)
+
+**Status: uniform strictness in every independent hole is degenerate for
+two or more holes.** Under the literal meaning of strictness used in the
+finite theorem, `C` is strict in hole `k` when replacing that hole by BOT
+gives BOT for *every* assignment to the other holes. In
+[`JointStrictness.lean`](../Hstar/JointStrictness.lean),
+`Observation.HeadExpr.bot_of_strict_each` proves that two or more such
+holes force BOT at every input vector. No finiteness of the Böhm tree,
+linearity, or exclusion of joins is assumed. In fact, testing the vectors
+with one BOT and every other input TOP already suffices
+(`bot_of_all_killed`). Therefore `not_jointRobust_of_strict_each` rules out
+an all-shapes robustness fast path under these uniform strictness
+hypotheses. The runtime must express strictness relative to the conditioned
+shape classes instead. `RuntimeShapes.StrictWithin` requires strictness only
+when every *other* hole lies within its conditioned shape envelope.
+`RuntimeShapes.strictWithin_iff_upperKilled` proves an exact criterion:
+set the tested hole to BOT and every other hole to its shape's upper
+envelope. The result is BOT if and only if this shape-relative strictness
+holds. `RuntimeShapeExamples.boxes_strictWithin` checks that both holes of
+the box chain satisfy it. R1 supplies the corresponding convergence route.
+
+The following original proposal is retained to make the scope correction
+explicit; its hypotheses do not yield a nontrivial multi-hole fast path:
 
 This generalizes the finite theorem. Suppose `C` is strict in each hole.
 Then `C[w̄]` converges for all converging TOP-free `w̄` iff `C` satisfies the
@@ -396,6 +464,10 @@ hole occurrence in total, and is strict. After beta reduction the hole is
 duplicated. The closed witnesses `a = λf. f K BOT` and
 `b = λf. f (K I) BOT` satisfy `a a = BOT`, `b b = BOT`, and
 `a b = I`. Thus `C[a] | C[b] = BOT` while `C[a | b]` converges.
+`LambdaKappa.normalArgumentContext_counterexample` also checks the finite
+normal context `λf. f v`: it has one hole occurrence per path and fails
+additivity without any pending beta reduction. This second example is not
+strict; the first one is strict in the source-level sense.
 
 The repaired condition `LambdaKappa.headAdditive` permits the hole through
 function positions, joins, and binders, but requires application arguments
@@ -411,10 +483,10 @@ If the hole `v` occurs at most once on every path of `C`, then
 C[a | b] = C[a] | C[b].
 ```
 
-Conditioning relies on this. A conjunct equals the join of its leaves, and
-the runtime splits the parent into one child per leaf group. This should be
-a short induction, but it is not yet checked. A version that allows several
-linear holes, filled simultaneously, would serve too.
+Conditioning by separate parent branches therefore requires a proved
+additivity condition, such as `headAdditive`. Source occurrence counting
+alone cannot justify that split. R1 remains a valid convergence test for
+more general contexts, but does not establish this partition identity.
 
 ### Not a theorem: probabilistic independence
 
@@ -423,16 +495,110 @@ conjuncts' *estimated* success probabilities additionally assumes that those
 estimates are independent. That is a modeling assumption of the search
 design, and no proof is expected.
 
+### Runtime theorem interfaces and verification
+
+In Lean, `HeadShape` records `(binders, selected, arity)`. `selected` is
+zero-based in application order: the note's `(j,i,r)` becomes `(j,i-1,r)`.
+`HeadShape.witness` compiles the head form with arbitrary argument
+expressions using the existing finite combinatory compiler. `HasShape`
+means that a behavior has such a representative; it does not assert that
+head shape is unique under observational equality. `HeadShape.Within` is
+the interval between the all-bottom and all-top shape witnesses. Every
+prescribed-shape witness is within this interval, and
+`HeadShape.within_sup` proves closure under joins without distributing
+arbitrary functions over their arguments.
+
+`RuntimeShapes.program C shapes` substitutes the original bare-opaque
+templates into an arbitrary open combinatory program `C`. Opaque variables
+are indexed by both the hole and its payload position, preserving one
+shared opaque value wherever that witness is used. The lambda-lifted
+template supplies the separate bound-variable-dependent witness contract.
+`HeadTest` is a finite symbolic head-reduction certificate with additional fresh binder
+probes. Its passing results have a probe head (or TOP), while failing
+results have an opaque head.
+
+The source-language bridges in
+[`RuntimeShapeSource.lean`](../Hstar/RuntimeShapeSource.lean) are
+`LambdaKappa.shape_test_pass`, `LambdaKappa.shape_test_fail`, and
+`LambdaKappa.shape_no_head_diverges`. These use the existing verified
+compilation and impose no normalization assumption. Failure assumes the
+source `skeleton` check, excluding JOIN and TOP. Here JOIN means a binary
+join node, not application of an arbitrary variable that might receive a
+nondeterministic behavior.
+
+[`GenericHeadEvaluation.lean`](../Hstar/GenericHeadEvaluation.lean) supplies
+the bounded evaluator `HeadExpr.checkHead fuel probes program`, returning
+`some true`, `some false`, or `none`. The first two results have proved
+certificate and semantic contracts; `none` is inconclusive. `fuel` bounds
+symbolic reduction steps, while `probes` supplies a fixed number of fresh
+arguments for exposing binders. In particular, `none` is never used to
+prove divergence. `HeadExpr.no_head_diverges` instead assumes absence of
+*every* finite symbolic head certificate.
+
+[`RuntimeShapeExamples.lean`](../Hstar/RuntimeShapeExamples.lean) checks the
+passing box-chain vector and failing mixed vector from R1 on the actual
+compiled source term. It also checks binder-dependent payloads, joins of
+same-shape witnesses, shape-relative strictness of both holes, and a genuine
+divergent self-application program. The strictness obstruction already has a
+finite TOP-free identity input vector
+(`HeadExpr.strict_each_identity_counterexample`).
+
+The focused and full builds pass. Ordinary kernel replay and the axiom audit
+pass. Fresh replay of the final runtime example module, importing every new
+proof module, is in progress. Reproduce the checks with:
+
+```sh
+lake build Hstar.RuntimeShapeExamples
+lake build
+lake env leanchecker Hstar.RuntimeShapeExamples
+lake env leanchecker --fresh Hstar.RuntimeShapeExamples
+```
+
+The audited runtime equivalence, counterexamples, divergence, strictness,
+additivity, evaluator contracts, and examples use only subsets of
+`propext`, `Classical.choice`, and `Quot.sound`, whose meanings are given in
+the finite-context verification section. There are no added calculus
+axioms, placeholder proofs, or unchecked evaluation shortcuts. Reproduce
+the main runtime audit with:
+
+```sh
+cat > /tmp/hstar-runtime-axioms.lean <<'EOF'
+import Hstar.RuntimeShapeExamples
+#print axioms Hstar.RuntimeShapes.pass_iff_all_shapes
+#print axioms Hstar.RuntimeShapes.fail_counterexample
+#print axioms Hstar.RuntimeShapes.no_head_diverges
+#print axioms Hstar.Observation.HeadExpr.bot_of_strict_each
+#print axioms Hstar.RuntimeShapes.strictWithin_iff_upperKilled
+#print axioms Hstar.LambdaKappa.fill_sup_of_headAdditive
+#print axioms Hstar.LambdaKappa.selfAppSkeleton_counterexample
+#print axioms Hstar.LambdaKappa.normalArgumentContext_counterexample
+#print axioms Hstar.Observation.HeadExpr.checkHead_true_sound
+#print axioms Hstar.Observation.HeadExpr.checkHead_false_bot
+#print axioms Hstar.RuntimeShapeExamples.boxes_pass
+#print axioms Hstar.RuntimeShapeExamples.mixed_fail
+#print axioms Hstar.RuntimeShapeExamples.boxes_strictWithin
+EOF
+lake env lean /tmp/hstar-runtime-axioms.lean
+```
+
+No mathematical proof obligation remains for R1 or the stated replacements
+for R2 and R3. The finite-context verification recorded earlier is unchanged.
+
 ## Scope and further questions
 
-- **Infinite contexts:** not covered. Necessity requires a common finite
-  killing bound; the finite proof does not establish one for infinite
-  branch or argument families.
-- **Several holes:** not covered. A statement needs precise joint strictness,
-  occurrence, and head-provenance hypotheses before extending this proof.
-- **TOP inputs:** covered, including inputs whose exposed head is TOP.
-- **TOP inside contexts:** excluded. The literal rigidity condition would
-  need to change: `v TOP` is robust but TOP is not rigid under this note's
+- **Infinite Böhm trees:** the unrestricted finite-context characterization
+  still requires a common finite killing bound. The runtime shape theorems
+  do cover finite source programs with infinite Böhm trees; no normalization
+  of those programs is assumed.
+- **Several holes:** covered by the runtime shape theorems. Uniform untyped
+  strictness in each of two or more independent holes is degenerate;
+  shape-relative strictness has the checked replacement described in R2.
+- **TOP inputs:** the finite-context theorem covers every concrete input,
+  including inputs whose exposed head is TOP. Runtime shapes quantify over
+  their specified witness classes.
+- **TOP inside contexts:** excluded from the finite rigidity
+  characterization, though runtime passing certificates permit it. The
+  literal finite rigidity condition would need to change: `v TOP` is robust but TOP is not rigid under this note's
   definition. The example module checks this boundary.
 - **Completed elements:** no application operation or robustness theorem
   for arbitrary completed observation-lattice elements is asserted.
