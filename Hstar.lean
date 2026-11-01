@@ -199,3 +199,5 @@ public import Hstar.TypeExamples
 -- Rigidity of finite callback arguments and convergence-preserving contexts.
 public import Hstar.BohmRigidity
 public import Hstar.BohmRobustness
+public import Hstar.BohmStrictCallbacks
+public import Hstar.RobustContextExamples

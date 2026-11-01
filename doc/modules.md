@@ -275,6 +275,17 @@ For the basic type layers and planned additions, see [basic-types.md](basic-type
   `K ⊣ push` and a counterexample to discarding lifted-witness constraints.
 - [`Hstar/BohmStrictness.lean`](../Hstar/BohmStrictness.lean): exact head
   classification of strict finite normal trees and its admissibility consequence.
+- [`Hstar/BohmRigidity.lean`](../Hstar/BohmRigidity.lean),
+  [`Hstar/BohmKillingWitness.lean`](../Hstar/BohmKillingWitness.lean), and
+  [`Hstar/RobustHead.lean`](../Hstar/RobustHead.lean): rigid-head detection,
+  uniform bottom probes, explicit converging killing witnesses, and one
+  shared head-position certificate for every nonbottom concrete behavior.
+- [`Hstar/BohmRobustness.lean`](../Hstar/BohmRobustness.lean),
+  [`Hstar/BohmStrictCallbacks.lean`](../Hstar/BohmStrictCallbacks.lean), and
+  [`Hstar/RobustContextExamples.lean`](../Hstar/RobustContextExamples.lean):
+  decidable robustness of finite TOP-free strict contexts with one hole
+  occurrence per path, exact counterexamples, and the single-branch
+  corollary. See [the characterization](robust-strict-contexts.md).
 - [`Hstar/NonlinearReconstruction.lean`](../Hstar/NonlinearReconstruction.lean):
   the self-application/constant-section stress family and an explicit generated
   witness for a nonlinear source observation.

@@ -1,13 +1,14 @@
 # Robust strict contexts are callback contexts
 
-This note states a conjecture motivated by neurally guided search over
+This note proves a finite-context characterization motivated by neurally guided search over
 lambda-join programs (`pomagma-private/doc/guided_search_design.md`). It asks
 which contexts let a search engine prove a parent by proving a subterm
 converges, without knowing *what* the subterm converges to.
 
-The conjecture is being formalized for finite contexts. The dependency plan
-and checked status are recorded below; the proof sketch is not itself a
-checked theorem.
+The finite-context conjecture is proved in Lean. The principal theorem is
+`Bohm.robustArgs_iff_of_strict` in `Hstar/BohmStrictCallbacks.lean`. It
+quantifies over all concrete observation behaviors as inputs, including TOP.
+The argument and exact semantic scope are recorded below.
 
 ## Motivation
 
@@ -23,8 +24,9 @@ C[N] = λf. (λx. x x)(λx. x x) f = BOT
 
 Search wants contexts where convergence of the subterm *guarantees*
 convergence of the whole, for every possible witness. Then the subterm can
-be searched independently, and success probabilities multiply. The
-conjecture characterizes these contexts. It says they are callback
+be searched independently. Multiplication of success probabilities also
+requires a probabilistic independence assumption. The theorem characterizes
+these contexts. It says they are callback
 contexts: the hole only ever calls back into terms whose heads it cannot
 control. Tuples, boxes, and their compositions are the motivating examples.
 The characterization limits how far independent decomposition can go beyond
@@ -32,12 +34,20 @@ tuples.
 
 ## Setting
 
-Work in H\* with joins, using Böhm trees (`Hstar/Bohm.lean`). Exclude TOP
-throughout: contexts and witnesses are TOP-free. A term *converges* iff its
-Böhm tree is not BOT, that is, iff it has a head normal form.
+Work in H\*, the contextual observation semantics of the nondeterministic
+lambda-join calculus, using finite Böhm trees (`Hstar/Bohm.lean`). BOT, also
+written `⊥`, is divergence; TOP, also written `⊤`, is the greatest observation
+behavior. The operators `|` and `⊔` denote binary join, and `⨆` denotes a
+supremum. Juxtaposition denotes application and `λx.` binds a variable.
+The identity is `I = λx. x`; `K = λx y. x` ignores its second argument.
+Contexts contain no TOP node. The motivating witness class also excludes
+TOP; the checked sufficiency theorem permits all concrete inputs. A term
+*converges* iff its behavior is not BOT, equivalently it has a head normal
+form (or exposes TOP in the extended syntax).
 
-Let `C` be a Böhm tree with one distinguished free variable `v`, occurring at
-most once on each branch. Write `C[w]` for substitution of a closed term `w`.
+Let `C` be a finite Böhm tree with one distinguished free variable `v`,
+occurring at most once on each root-to-leaf path, including paths through
+head arguments. Write `C[w]` for substitution of a closed term `w`.
 
 **Strict.** `C[BOT] = BOT`.
 
@@ -46,7 +56,7 @@ converges.
 
 **Rigid.** A head normal form `λz₁…zₘ. y P₁ … Pᵣ` is rigid iff its head
 variable `y` is not one of its own binders `z₁…zₘ`, and `y ≠ v`. A Böhm tree
-is rigid iff some summand of its top-level join is rigid. In de Bruijn terms,
+is rigid if and only if (iff) some summand of its top-level join is rigid. In de Bruijn terms,
 the head index is at least the number of leading ordinary lambda binders.
 An ignored (`kon`) binder consumes an argument but introduces no variable,
 so it contributes to application bounds, not to the head-index threshold.
@@ -66,7 +76,7 @@ C = ⊔_b  λx̄_b. v N^b_1 … N^b_{k_b}
 
 with finitely many branches `b`, each with `k_b` arguments.
 
-## Conjecture
+## Finite-context theorem
 
 A strict TOP-free context `C` as above is robust iff
 
@@ -121,82 +131,166 @@ which is a head normal form. In each branch, `w` puts `N^b_i` in head
 position and applies it to `n` BOTs. Each summand's head binder receives BOT,
 so the branch reduces to BOT. Hence `C[w] = BOT`.
 
-The sketch handles finitely many branches at the top level. Rigidity only
-inspects one head normal form per argument, so no infinite Böhm-tree
-reasoning should be needed beyond the top layer.
+The checked proof uses finite contexts and one uniform finite killing bound.
+For arbitrary converging inputs, the existing symbolic head-exposure theorem
+supplies the finite certificate used in sufficiency. No normalization or
+finiteness assumption on those inputs is needed.
 
-## Extensions
+## Checked Lean interface
 
-- **Several holes.** For `C[v₁,…,vₙ]` strict in each hole, conjecture that
-  joint robustness holds iff each hole satisfies the condition above, where a
-  rigid head must also differ from every hole. Otherwise one hole's witness
-  could steer another's.
-- **With TOP.** Allowing TOP adds witnesses that converge trivially, since
-  `TOP N̄ = TOP`. It should not change the characterization, but it is out of
-  scope for the search application.
+`Nat` denotes natural numbers. `Bohm n` is the type of finite trees with `n`
+free variables, indexed by `Fin n`, the natural numbers from zero through
+`n - 1`. `Bool` is the type of Boolean values, and `Prop` is the type of
+logical propositions. `Observation.Behavior` is the concrete quotient by
+contextual observation equality; it is not an arbitrary element of the
+completed observation lattice. A variable environment assigns a behavior
+to each free variable, and `Bohm.denote` evaluates a tree in that environment.
 
-## Intended Lean shape
+For `C : Bohm 1`, the definitions are:
 
-A finite, fuel-indexed statement over `Bohm`, in the style of
-`Bohm.strictHeads` and its `_sound`/`_complete` theorems:
+```lean
+def Bohm.fill (C : Bohm 1) (w : Observation.Behavior) :=
+  C.denote (Fin.cases w Fin.elim0)
 
-```text
-def Bohm.robustArgs : Nat → Bohm 1 → Bool        -- decidable condition
-theorem robustArgs_sound    : ... robustArgs = true →
-  ∀ w, converges w → converges (substTop C w)
-theorem robustArgs_complete : strict C → (∀ w, converges w →
-  converges (substTop C w)) → robustArgs = true
+def Bohm.Robust (C : Bohm 1) : Prop :=
+  ∀ w : Observation.Behavior, w ≠ ⊥ → C.fill w ≠ ⊥
+
+def Bohm.robustArgs (C : Bohm 1) : Bool :=
+  (List.range (C.maxArgs + 1)).all (fun i => C.goodAt 0 i)
 ```
 
-Necessity only needs the explicit witness `λā. a_i BOT…BOT`, which is a
-finite Böhm tree.
+`Fin.cases w Fin.elim0` is the one-variable environment assigning `w` to the
+hole. `C.maxArgs` is the largest argument count of a surviving root head.
+`List.range (C.maxArgs + 1)` lists zero through that maximum, inclusive.
+Lean uses zero-based positions: `C.goodAt 0 i` is exactly the branch
+condition at position `i + 1` in the mathematical statement. The final
+checked position also detects whether any surviving branch exists.
+The procedure is structurally recursive and needs no execution fuel.
 
-## Formalization plan and status
+The exact theorem, in namespace `Hstar`, is:
 
-The target context is a finite `C : Bohm 1`. Substitution is expressed by
-`C.denote (Fin.cases w Fin.elim0)` for a concrete observation behavior `w`.
-The existing `Bohm.substTop` replaces a variable by TOP and is not general
-substitution. Strictness can be checked using `strictHeads_iff` on `.lam C`.
-The single-occurrence hypothesis must ensure that arguments below a
-hole-headed node contain no further occurrence of the hole.
+```lean
+theorem Bohm.robustArgs_iff_of_strict (C : Bohm 1)
+    (ht : C.topFree = true)
+    (hl : C.holeLinear 0 = true)
+    (hs : C.fill ⊥ = ⊥) :
+    C.robustArgs = true ↔ C.Robust
+```
 
-The planned dependency path is:
+`topFree` excludes TOP nodes everywhere. `holeLinear` enforces at most one
+hole occurrence per root-to-leaf path. Strictness is semantic equality with
+BOT after filling the hole with BOT. `Bohm.callback_of_strict` derives the
+callback grammar from these hypotheses using `strictHeads_iff` on `.lam C`.
+A callback has only hole-headed surviving branches, with hole-free arguments.
+Here `Bohm.callback` names the head and occurrence grammar; the rigidity
+coverage test is the additional condition that establishes robustness.
+Consequently, the argument check may designate all its initially free
+variables as external without counting the hole as a rigid head.
 
-1. Define rigid-head detection, TOP exclusion, and hole exclusion. Prove
-   that non-rigid finite arguments are killed uniformly by a bounded list
-   of BOT arguments. **Checked:** `Bohm.hasRigid_false_bot_probe`, with
-   `Bohm.rootBinders` as a sufficient uniform bound. The environment may
-   assign arbitrary values to designated external variables.
-2. Construct the closed witness for each failed argument position, and
-   prove exact BOT output in every branch with one shared bound.
-   **Checked:** `Bohm.killingWitness`, `Bohm.goodAt_false_bot`, and
-   `Bohm.robustArgs_counterexample`.
-3. Prove sufficiency using `Observation.converges_head_bound`, which already
-   extracts a finite head-position certificate from every converging code.
-   This permits a stronger theorem quantifying over all concrete inputs,
-   including TOP, without requiring TOP-free approximant extraction.
-   **Checked:** `Observation.Behavior.exists_headPosition` and
-   `Bohm.robustArgs_sound`.
-4. Assemble a finite Boolean decision procedure, the equivalence theorem,
-   the single-branch corollary, and the examples in this note.
+`Bohm.robustArgs_iff_finite`, with the same hypotheses, proves equivalence
+with testing all converging finite TOP-free `w : Bohm 0`. This establishes
+the original restricted-input statement: necessity needs only these finite
+witnesses, while sufficiency holds for every concrete behavior. The finite
+witnesses compile through `Bohm.compile`, with exact denotation given by
+`Bohm.denote_compile`; no implementation of the checker in the object
+calculus is claimed or required.
 
-`Hstar/BohmRigidity.lean` also proves `Bohm.hasRigid_denote_top`: assigning
-TOP to the designated external heads makes every rigid argument denote TOP.
-`Bohm.denote_eq_of_avoids` and `BohmArgs.values_eq_of_avoids` justify changing
-the hole assignment inside hole-free arguments. The focused build
-`lake build Hstar.BohmRigidity` passes.
+`Bohm.singleBranch_robust_iff` proves the single-branch corollary. Its
+`Bohm.singleBranch` constructor binds all external variables except the hole
+around one head application. The hypotheses require TOP-free arguments
+without hole occurrences; its conclusion is robustness exactly when all
+arguments have rigid heads.
 
-`Bohm.robustArgs_iff` now proves the full decision equivalence under the
-syntactic hypothesis `C.callback 0 = true` and TOP exclusion. A callback
-context has only hole-headed surviving branches and has no hole occurrences
-inside those branches' arguments. The checker inspects zero-based positions
-from zero through the maximum branch arity, inclusive; the final position
-also detects whether any surviving branch exists. No execution-fuel bound
-is required.
+The existing `Bohm.substTop` substitutes TOP, not an arbitrary witness, and
+is not used as general hole substitution.
 
-**Next obligation:** connect the callback grammar to semantic strictness and
-the original single-occurrence-per-path hypothesis, then check the
-single-branch corollary and examples. This bridge is being developed in
-`Hstar/BohmStrictCallbacks.lean`.
-Infinite contexts and several holes remain separate questions; necessity
-requires one uniform finite killing bound.
+## Checked dependency path
+
+1. [`BohmRigidity.lean`](../Hstar/BohmRigidity.lean):
+   `Bohm.hasRigid_denote_top` makes rigid arguments denote TOP when their
+   external variables are assigned TOP. `Bohm.hasRigid_false_bot_probe`
+   kills non-rigid TOP-free arguments with a BOT list at least as long as
+   `Bohm.rootBinders`. The bound is uniform over external assignments.
+   `Bohm.denote_eq_of_avoids` justifies changing the hole assignment inside
+   hole-free arguments. Ordinary binders change variable scope; ignored
+   binders contribute only to argument consumption.
+2. [`BohmKillingWitness.lean`](../Hstar/BohmKillingWitness.lean):
+   `Bohm.killingWitness i width` is the finite closed witness selecting
+   zero-based position `i` and applying it to `width` BOTs.
+   `killingWitness_topFree`, `killingWitness_ne_bot`, and
+   `killingWitness_applyList` prove TOP exclusion, convergence, and its
+   exact action, including trailing arguments.
+3. [`RobustHead.lean`](../Hstar/RobustHead.lean):
+   `Observation.Behavior.exists_headPosition` derives from
+   `Observation.converges_head_bound` one shared position for every
+   nonbottom input. Lists stopping before that position, or supplying TOP
+   there, converge when applied to the input. This includes TOP-producing
+   inputs and does not distribute arbitrary functions over argument joins.
+4. [`BohmRobustness.lean`](../Hstar/BohmRobustness.lean):
+   `Bohm.goodAt_sound` handles sufficiency branch by branch.
+   `Bohm.goodAt_false_bot` proves exact BOT output at a failed position.
+   `Bohm.robustArgs_counterexample` returns a position and a finite TOP-free
+   converging witness with BOT output, using `C.weight` as one shared bound.
+   `Bohm.robustArgs_iff` combines soundness and completeness for the callback
+   grammar. `Bohm.robustArgs_iff_goodAt` proves that the finite Boolean check
+   is equivalent to the condition at every natural-number position.
+5. [`BohmStrictCallbacks.lean`](../Hstar/BohmStrictCallbacks.lean):
+   `Bohm.robustArgs_iff_of_strict` discharges the original context hypotheses;
+   `Bohm.robustArgs_iff_finite` and `Bohm.singleBranch_robust_iff` give the
+   restricted-input equivalence and single-branch corollary.
+6. [`RobustContextExamples.lean`](../Hstar/RobustContextExamples.lean):
+   the table's examples, BOT, joins inside arguments, ignored binders,
+   trailing arguments, and the boundary with TOP-containing contexts.
+
+No mathematical premise remains open for the stated finite-context theorem.
+
+## Verification
+
+The full build and ordinary kernel replay of the main theorem and example
+modules pass. Fresh replay of the example module, which imports all new
+proof modules, is in progress. Reproduce the checks with:
+
+```sh
+lake build Hstar.RobustContextExamples
+lake build
+lake env leanchecker Hstar.BohmStrictCallbacks
+lake env leanchecker Hstar.RobustContextExamples
+lake env leanchecker --fresh Hstar.RobustContextExamples
+```
+
+The axiom audit of `robustArgs_iff_of_strict`, `robustArgs_iff_finite`,
+`singleBranch_robust_iff`, `robustArgs_counterexample`, and the shared-join
+and TOP-boundary examples reports only `propext` (propositional
+extensionality), `Classical.choice` (choice), and `Quot.sound` (quotient
+soundness). There are no placeholder proofs, added calculus axioms, or
+unchecked evaluation shortcuts. Reproduce the audit with:
+
+```sh
+cat > /tmp/hstar-robust-axioms.lean <<'EOF'
+import Hstar.RobustContextExamples
+#print axioms Hstar.Bohm.robustArgs_iff_of_strict
+#print axioms Hstar.Bohm.robustArgs_iff_finite
+#print axioms Hstar.Bohm.singleBranch_robust_iff
+#print axioms Hstar.Bohm.robustArgs_counterexample
+#print axioms Hstar.RobustContextExamples.sharedJoin_robust
+#print axioms Hstar.RobustContextExamples.topArgument_robust
+EOF
+lake env lean /tmp/hstar-robust-axioms.lean
+```
+
+Kernel replay uses Lean's kernel; it is not an implementation-independent
+verification.
+
+## Scope and further questions
+
+- **Infinite contexts:** not covered. Necessity requires a common finite
+  killing bound; the finite proof does not establish one for infinite
+  branch or argument families.
+- **Several holes:** not covered. A statement needs precise joint strictness,
+  occurrence, and head-provenance hypotheses before extending this proof.
+- **TOP inputs:** covered, including inputs whose exposed head is TOP.
+- **TOP inside contexts:** excluded. The literal rigidity condition would
+  need to change: `v TOP` is robust but TOP is not rigid under this note's
+  definition. The example module checks this boundary.
+- **Completed elements:** no application operation or robustness theorem
+  for arbitrary completed observation-lattice elements is asserted.

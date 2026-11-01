@@ -253,4 +253,9 @@ theorem Bohm.robustArgs_iff (c : Bohm 1) (hc : c.callback 0 = true)
     (ht : c.topFree = true) : c.robustArgs = true ↔ c.Robust :=
   ⟨c.robustArgs_sound hc, c.robustArgs_complete hc ht⟩
 
+theorem Bohm.robustArgs_false_iff (c : Bohm 1) (hc : c.callback 0 = true)
+    (ht : c.topFree = true) : c.robustArgs = false ↔ ¬ c.Robust := by
+  rw [Bool.eq_false_iff]
+  exact not_congr (c.robustArgs_iff hc ht)
+
 end Hstar
