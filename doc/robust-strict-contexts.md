@@ -543,9 +543,9 @@ divergent self-application program. The strictness obstruction already has a
 finite TOP-free identity input vector
 (`HeadExpr.strict_each_identity_counterexample`).
 
-The focused and full builds pass. Ordinary kernel replay and the axiom audit
-pass. Fresh replay of the final runtime example module, importing every new
-proof module, is in progress. Reproduce the checks with:
+The focused and full builds, ordinary kernel replay, fresh replay, and the
+axiom audit all pass. The final runtime example module imports every new
+proof module. Reproduce the checks with:
 
 ```sh
 lake build Hstar.RuntimeShapeExamples
