@@ -195,3 +195,6 @@ public import Hstar.Nuum
 public import Hstar.Num
 public import Hstar.BasicTypes
 public import Hstar.TypeExamples
+
+-- Rigidity of finite callback arguments and convergence-preserving contexts.
+public import Hstar.BohmRigidity

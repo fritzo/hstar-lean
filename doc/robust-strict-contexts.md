@@ -5,7 +5,9 @@ lambda-join programs (`pomagma-private/doc/guided_search_design.md`). It asks
 which contexts let a search engine prove a parent by proving a subterm
 converges, without knowing *what* the subterm converges to.
 
-The conjecture is open. We give a proof sketch and the intended Lean shape.
+The conjecture is being formalized for finite contexts. The dependency plan
+and checked status are recorded below; the proof sketch is not itself a
+checked theorem.
 
 ## Motivation
 
@@ -45,8 +47,9 @@ converges.
 **Rigid.** A head normal form `λz₁…zₘ. y P₁ … Pᵣ` is rigid iff its head
 variable `y` is not one of its own binders `z₁…zₘ`, and `y ≠ v`. A Böhm tree
 is rigid iff some summand of its top-level join is rigid. In de Bruijn terms,
-the head index is at least the number of leading lambdas, counting `kon`
-binders.
+the head index is at least the number of leading ordinary lambda binders.
+An ignored (`kon`) binder consumes an argument but introduces no variable,
+so it contributes to application bounds, not to the head-index threshold.
 
 Examples of rigid arguments, where `x` is bound by `C` outside the argument:
 `x`, `K x`, `λz. x z z`, `x BOT`, and `x (λz. z) | λz. z`. Non-rigid examples:
@@ -71,8 +74,9 @@ A strict TOP-free context `C` as above is robust iff
 for every i ≥ 1, some branch b has k_b < i or N^b_i rigid.
 ```
 
-Equivalently, for each argument position `i ≤ min_b k_b`, some branch passes
-a rigid argument at position `i`.
+When there is at least one surviving branch, equivalently, for each argument
+position `i ≤ min_b k_b`, some branch passes a rigid argument at position `i`.
+With no surviving branch the context is BOT and is not robust.
 
 **Single-branch corollary.** `C = λx̄. v N₁ … N_k` is robust iff every `N_i`
 is rigid.
@@ -146,3 +150,40 @@ theorem robustArgs_complete : strict C → (∀ w, converges w →
 
 Necessity only needs the explicit witness `λā. a_i BOT…BOT`, which is a
 finite Böhm tree.
+
+## Formalization plan and status
+
+The target context is a finite `C : Bohm 1`. Substitution is expressed by
+`C.denote (Fin.cases w Fin.elim0)` for a concrete observation behavior `w`.
+The existing `Bohm.substTop` replaces a variable by TOP and is not general
+substitution. Strictness can be checked using `strictHeads_iff` on `.lam C`.
+The single-occurrence hypothesis must ensure that arguments below a
+hole-headed node contain no further occurrence of the hole.
+
+The planned dependency path is:
+
+1. Define rigid-head detection, TOP exclusion, and hole exclusion. Prove
+   that non-rigid finite arguments are killed uniformly by a bounded list
+   of BOT arguments. **Checked:** `Bohm.hasRigid_false_bot_probe`, with
+   `Bohm.rootBinders` as a sufficient uniform bound. The environment may
+   assign arbitrary values to designated external variables.
+2. Construct the closed witness for each failed argument position, and
+   prove exact BOT output in every branch with one shared bound.
+3. Prove sufficiency using `Observation.converges_head_bound`, which already
+   extracts a finite head-position certificate from every converging code.
+   This permits a stronger theorem quantifying over all concrete inputs,
+   including TOP, without requiring TOP-free approximant extraction.
+4. Assemble a finite Boolean decision procedure, the equivalence theorem,
+   the single-branch corollary, and the examples in this note.
+
+`Hstar/BohmRigidity.lean` also proves `Bohm.hasRigid_denote_top`: assigning
+TOP to the designated external heads makes every rigid argument denote TOP.
+`Bohm.denote_eq_of_avoids` and `BohmArgs.values_eq_of_avoids` justify changing
+the hole assignment inside hole-free arguments. The focused build
+`lake build Hstar.BohmRigidity` passes.
+
+**Next obligation:** construct the finite failed-position witness and prove
+exact BOT output across the context's branches. The head-position interface
+for sufficiency is being developed independently in `Hstar/RobustHead.lean`.
+Infinite contexts and several holes remain separate questions; necessity
+requires one uniform finite killing bound.
