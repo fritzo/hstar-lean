@@ -246,9 +246,9 @@ No mathematical premise remains open for the stated finite-context theorem.
 
 ## Verification
 
-The full build and ordinary kernel replay of the main theorem and example
-modules pass. Fresh replay of the example module, which imports all new
-proof modules, is in progress. Reproduce the checks with:
+The full build, ordinary kernel replay of the main theorem and example
+modules, and fresh replay of the example module all pass. The example
+module imports all new proof modules. Reproduce the checks with:
 
 ```sh
 lake build Hstar.RobustContextExamples
