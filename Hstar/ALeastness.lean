@@ -1,0 +1,154 @@
+module
+
+public import Hstar.AlgebraicTypes
+
+/-!
+# Semantic leastness from the current A theory
+
+Write `r ∘ s` for composition, `I` for identity, `B r s = r ∘ s`,
+and `PAIR r s f = f r s`. A pair is admissible when `r ∘ s ≤ I`.
+The symbols `⊥`, `⊤`, and `⊔` denote bottom, top, and binary join.
+`DIV` is the greatest strict function, meaning a function sending bottom
+to bottom. Here `aConstructor` is the verified finite implementation of A.
+
+For any concrete definable behavior a, three current source rules imply
+`a ≤ aConstructor`: the callback bound, `a B ≤ I`, and the argument-position
+inequality. The latter is precisely `ProodNatural a`, the product naturality
+condition. Admissible-pair inclusion then gives equality and leastness.
+
+This is a conditional theorem in concrete observational semantics, using
+finite constructor rounding. It is not a derivation in the abstract theory
+alone, nor a bound on the cost of Pomagma inference. No new source rule is
+assumed. In particular, the theorem rules out a strictly larger *definable*
+interpretation satisfying all current source rules in these semantics.
+-/
+
+@[expose] public section
+
+set_option maxRecDepth 4000
+
+namespace Hstar.Observation.Behavior
+
+private theorem proodConstructorJoin_le_aConstructor {v a : Behavior}
+    (hv : Polynomial.ConstructorJoin proodArity v)
+    (ha : app a (Algebra.denote .b) ≤ Algebra.denote .identity)
+    (hva : v ≤ a) : v ≤ aConstructor := by
+  induction hv with
+  | bot => exact _root_.bot_le
+  | @head v i xs hlen heval =>
+    have hn : xs.length = 2 := hlen
+    cases xs with
+    | nil => simp at hn
+    | cons r xs =>
+      cases xs with
+      | nil => simp at hn
+      | cons s xs =>
+        have hz : xs = [] := List.length_eq_zero_iff.mp
+          (by simp only [List.length_cons] at hn; omega)
+        subst xs
+        have he : v = Algebra.pair r s := by
+          apply ext
+          intro h
+          have hh := heval (fun _ => h)
+          simpa only [List.ofFn_succ, List.ofFn_zero, List.reverse_cons,
+            List.reverse_nil, List.nil_append, applyList, pair_apply] using hh
+        have hadm : Algebra.Admissible r s := by
+          have h := (app_mono hva (le_refl (Algebra.denote .b : Behavior))).trans ha
+          rw [he, pair_apply] at h
+          exact h
+        rw [he]
+        apply Algebra.le_of_app_le
+        intro f
+        change app (Algebra.pair r s) f ≤ app aConstructor f
+        rw [pair_apply]
+        exact (aConstructor_head_le_iff f [] (app aConstructor f)).mp
+          le_rfl r s hadm
+  | @sup v w hv hw ihv ihw =>
+    exact sup_le (ihv (le_sup_left.trans hva)) (ihw (le_sup_right.trans hva))
+
+/-- Proper natural products with admissible composition contain only A
+observations. The product envelope is the Church pair of two top values. -/
+theorem le_aConstructor_of_proodNatural {a : Behavior}
+    (henv : a ≤ proodEnvelope)
+    (hb : app a (Algebra.denote .b) ≤ Algebra.denote .identity)
+    (hnat : ProodNatural a) : a ≤ aConstructor := by
+  have hfix := hnat.fixed
+  have hvalid := (prood_valid_iff a).mpr ((proodErase_le_identity_iff a).mpr henv)
+  have h : app rawProod a ≤ aConstructor := by
+    apply Polynomial.Cast.le_of_constructor_joins proodCast hvalid
+    intro v hv hvle
+    exact proodConstructorJoin_le_aConstructor hv hb (hvle.trans_eq hfix)
+  rwa [hfix] at h
+
+/-- Three hypotheses taken directly from a.theory, with its ABIND notation
+expanded. The last callback is λr s. g (f r s). -/
+theorem le_aConstructor_of_aTheory {a : Behavior}
+    (hbound : ∀ f, app a f ≤ app (app f div) ⊤)
+    (hb : app a (Algebra.denote .b) ≤ Algebra.denote .identity)
+    (harg : ∀ g f, app a (app (app (Algebra.denote .b)
+      (app (Algebra.denote .b) g)) f) ≤ app g (app a f)) : a ≤ aConstructor := by
+  apply le_aConstructor_of_proodNatural _ hb harg
+  apply Algebra.le_of_app_le
+  intro f
+  change app a f ≤ app proodEnvelope f
+  rw [proodEnvelope_apply]
+  exact (hbound f).trans (app_mono (app_mono le_rfl _root_.le_top) le_rfl)
+
+/-- The semantic pair supremum is below every definable pair upper bound. -/
+theorem aConstructor_le_of_pair_upper {z : Behavior}
+    (hz : ∀ r s, Algebra.Admissible r s → Algebra.pair r s ≤ z) :
+    aConstructor ≤ z := by
+  apply Algebra.le_of_app_le
+  intro f
+  change app aConstructor f ≤ app z f
+  apply (aConstructor_head_le_iff f [] (app z f)).mpr
+  intro r s hadm
+  have h := app_mono (hz r s hadm) (le_refl f)
+  rwa [pair_apply] at h
+
+/-- Current source rules imply leastness among concrete definable bounds. -/
+theorem aTheory_least {a z : Behavior}
+    (hbound : ∀ f, app a f ≤ app (app f div) ⊤)
+    (hb : app a (Algebra.denote .b) ≤ Algebra.denote .identity)
+    (harg : ∀ g f, app a (app (app (Algebra.denote .b)
+      (app (Algebra.denote .b) g)) f) ≤ app g (app a f))
+    (hz : ∀ r s, Algebra.Admissible r s → Algebra.pair r s ≤ z) : a ≤ z :=
+  (le_aConstructor_of_aTheory hbound hb harg).trans (aConstructor_le_of_pair_upper hz)
+
+/-- Adding the existing admissible-pair inclusion rule gives exact equality. -/
+theorem eq_aConstructor_of_aTheory {a : Behavior}
+    (hbound : ∀ f, app a f ≤ app (app f div) ⊤)
+    (hb : app a (Algebra.denote .b) ≤ Algebra.denote .identity)
+    (harg : ∀ g f, app a (app (app (Algebra.denote .b)
+      (app (Algebra.denote .b) g)) f) ≤ app g (app a f))
+    (hpair : ∀ r s, Algebra.Admissible r s → Algebra.pair r s ≤ a) :
+    a = aConstructor :=
+  le_antisymm (le_aConstructor_of_aTheory hbound hb harg)
+    (aConstructor_le_of_pair_upper hpair)
+
+/-- The same source hypotheses identify the specified completed supremum,
+not only the least definable upper bound. Application is used only on
+concrete behaviors; no completed application operation is needed. -/
+theorem embed_eq_A_of_aTheory {a : Behavior}
+    (hbound : ∀ f, app a f ≤ app (app f div) ⊤)
+    (hb : app a (Algebra.denote .b) ≤ Algebra.denote .identity)
+    (harg : ∀ g f, app a (app (app (Algebra.denote .b)
+      (app (Algebra.denote .b) g)) f) ≤ app g (app a f))
+    (hpair : ∀ r s, Algebra.Admissible r s → Algebra.pair r s ≤ a) :
+    Completion.embed a = Completion.A := by
+  rw [eq_aConstructor_of_aTheory hbound hb harg hpair]
+  exact Completion.aConstructor_eq_A
+
+/-- The source trailing-argument rule, allowing an extensionally equal
+callback k, already entails the proposed equation a PAIR = a. -/
+theorem apply_pair_eq_of_head_rule {a : Behavior}
+    (hhead : ∀ f x k, (∀ r s, app (app k r) s = app (app (app f r) s) x) →
+      app (app a f) x = app a k) : app a (Algebra.denote .pair) = a := by
+  apply ext
+  intro x
+  apply hhead (Algebra.denote .pair) x x
+  intro r s
+  change app (app x r) s = app (Algebra.pair r s) x
+  rw [pair_apply]
+
+end Hstar.Observation.Behavior

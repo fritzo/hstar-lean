@@ -182,6 +182,8 @@ public import Hstar.PolynomialCasts
 public import Hstar.PolynomialRounding
 public import Hstar.PolynomialClosure
 public import Hstar.AlgebraicTypes
+public import Hstar.ALeastness
+public import Hstar.ALeastnessExamples
 
 public import Hstar.TypeIntersection
 public import Hstar.Unit

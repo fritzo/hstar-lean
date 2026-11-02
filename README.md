@@ -54,6 +54,12 @@ The motivation is Scott's **types as closures**: a type a satisfies
 `Simple` construction is background; its equality with the specified A has
 not been established.
 
+The current `a.theory` rules also determine A among concrete definable
+candidates: its callback bound, composition test, and argument-position
+inequality imply semantic leastness. This uses the checked product
+constructor-rounding results, rather than an abstract equational derivation.
+See [A leastness](doc/a-leastness.md) for the exact hypotheses and scope.
+
 ## Calculus and semantic scope
 
 ```text

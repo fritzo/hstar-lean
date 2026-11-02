@@ -34,6 +34,14 @@ For the basic type layers and planned additions, see [basic-types.md](basic-type
   composes the complete verified admission checker;
   [`CheckedPairTreeProgram.lean`](../Hstar/CheckedPairTreeProgram.lean) parses
   its arbitrary raw input. See [the review guide](a-review.md).
+- [`Hstar/ALeastness.lean`](../Hstar/ALeastness.lean): current A source rules
+  imply semantic leastness for concrete definable candidates. The callback
+  bound, composition test, and argument-position inequality force a candidate
+  below A; admissible-pair inclusion identifies the completed supremum.
+  See [the scope and argument](a-leastness.md).
+  [`ALeastnessExamples.lean`](../Hstar/ALeastnessExamples.lean) gives a strict
+  enlargement satisfying the core bound and composition test but failing
+  the argument-position inequality.
 - [`Hstar/Boool.lean`](../Hstar/Boool.lean): the raw A-defined Boolean cast
   already equals its V closure, preserves joins, and has exactly five fixed
   points. [`BinarySelectors.lean`](../Hstar/BinarySelectors.lean) proves the

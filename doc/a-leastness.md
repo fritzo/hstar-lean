@@ -1,0 +1,143 @@
+# Leastness from the current A rules
+
+The question is whether the current `a.theory` admits a finite term strictly
+above the intended A. In this repository's concrete observation semantics,
+it does not: `Hstar/ALeastness.lean` proves that a subset of the existing
+rules identifies A exactly. This does not establish completeness of Pomagma's
+inference procedure or give an abstract equational derivation of leastness.
+The sibling theory file has not been changed.
+
+## Exact hypotheses
+
+Write `x ⊑ y` for observational order, `x ⊔ y` for binary join, `⊥` for
+bottom, and `⊤` for top. Application associates left. Identity is `I x = x`,
+composition is `(r ∘ s) x = r (s x)`, and the composition combinator satisfies
+`B r s = r ∘ s`. The Church pair is `⟨r,s⟩ = λf. f r s`, with constructor
+`PAIR r s = ⟨r,s⟩`. A pair is **admissible** when `r ∘ s ⊑ I`.
+`DIV` is the greatest strict function: a function is strict when it sends
+bottom to bottom. A callback is a function supplied with the two pair fields.
+
+For an arbitrary concrete behavior `a`, assume:
+
+```text
+a f ⊑ f DIV ⊤                                  for every f
+a B ⊑ I
+a (λr s. g (f r s)) ⊑ g (a f)                  for every g and f
+```
+
+These are the callback bound, the weaker direction of the composition test,
+and the argument-position inequality already in `a.theory`. Its binder
+`ABIND r s. body` means `a (λr s. body)` when testing the candidate a.
+No head-context equation, join equation, composition closure, or projection
+equation is needed for this implication.
+
+`le_aConstructor_of_aTheory` proves `a ⊑ aConstructor`, where `aConstructor`
+is the verified finite implementation of the specified A. Adding the existing
+rule `r ∘ s ⊑ I → ⟨r,s⟩ ⊑ a` gives
+`eq_aConstructor_of_aTheory : a = aConstructor` and
+`embed_eq_A_of_aTheory : Completion.embed a = Completion.A`.
+Here `Completion.embed` embeds a concrete behavior into the completed
+observation order, and `Completion.A` is its specified pair supremum.
+Thus the conclusion is stronger than leastness among definable bounds alone.
+
+## Why the implication holds
+
+1. The callback bound puts a below `⟨⊤,⊤⟩`, the product envelope.
+2. The argument-position inequality is exactly `ProodNatural a`, the existing
+   naturality condition for Church products. It makes a a fixed point of
+   `rawProod`, the already verified raw product closure defined using the
+   intended A.
+3. `Polynomial.Cast.le_of_constructor_joins` reduces a bound on that fixed
+   point to bounds on finite joins of actual Church pairs below it. This is
+   the substantive observational ingredient, proved by finite normal
+   approximation and constructor rounding. It does not reconstruct a pair
+   from independently chosen projections.
+4. Each individual pair `⟨r,s⟩ ⊑ a` obeys
+   `r ∘ s = ⟨r,s⟩ B ⊑ a B ⊑ I`, so it is admissible and lies below A.
+   Their finite joins lie below A as well.
+
+The argument applies to the concrete `Behavior` domain, whose elements have
+finite closed representatives. It does not quantify over arbitrary functions
+or application on arbitrary completed elements. The proof uses the previously
+established semantics of the intended A; it is a uniqueness theorem for a
+separate candidate a, not a new independent proof of A definability.
+
+## An informative failed enlargement
+
+`ALeastnessExamples.lean` checks the finite terms
+
+```text
+K x y = x
+E x = x ⊥
+P f = f E (K ⊔ f ⊥ ⊤)
+U = A ⊔ P.
+```
+
+The explicit syntax for P is `pTerm`; the syntax
+`Term.join Term.aConstructor pTerm` represents U by the proved join law.
+
+They satisfy `U B = I`, `U f ⊑ f DIV ⊤` for every f, and `A < U`, where
+`<` means strict observational order. Thus the two core conditions alone
+do not imply leastness, even with the strengthened strict-retraction bound.
+
+For the distinguishing calculation, put `Z = K (K I)` and
+`c r s = Z ⊔ (r ∘ s)`. Then
+
+```text
+(A c) ⊥ ⊤ ⊥ = ⊥
+(P c) ⊥ ⊤ ⊥ = ⊤.
+```
+
+This callback is already of the form `g (r ∘ s)` with `g h = Z ⊔ h`, so
+the current composition-callback equation rejects U. The leastness theorem
+also proves `¬ ProodNatural U`. This is not an example satisfying the full
+current theory; the semantic uniqueness theorem rules such examples out.
+
+## The equation A PAIR = A
+
+The existing trailing-argument rule says
+
+```text
+(a f) x = a (λr s. (f r s) x).
+```
+
+Taking `f = PAIR` makes its right callback `λr s. x r s`, which equals x
+by extensionality. Therefore `(a PAIR) x = a x` for every x, hence
+`a PAIR = a`. `apply_pair_eq_of_head_rule` checks this short implication.
+The proposed equation is consequently redundant with the current head rule.
+Whether that equation together with the basic bound and composition test
+would suffice *without* the argument-position inequality is not proved here.
+
+A `Π⁰₂` condition means a formula `∀n ∃m. R(n,m)` with decidable R and natural
+number codes n and m. Equalities and inequalities between finite terms have
+this form through bounded observations. Their arithmetical form alone does
+not bound the cost of inference or establish an abstract axiomatization.
+
+## Review commands
+
+```sh
+lake build Hstar.ALeastness
+lake build Hstar.ALeastnessExamples
+lake build
+lake env leanchecker Hstar.ALeastness
+lake env leanchecker Hstar.ALeastnessExamples
+lake env leanchecker --fresh Hstar.ALeastness
+lake env leanchecker --fresh Hstar.ALeastnessExamples
+lake env lean --stdin <<'LEAN'
+import Hstar.ALeastness
+#print axioms Hstar.Observation.Behavior.le_aConstructor_of_aTheory
+#print axioms Hstar.Observation.Behavior.eq_aConstructor_of_aTheory
+#print axioms Hstar.Observation.Behavior.embed_eq_A_of_aTheory
+#print axioms Hstar.Observation.Behavior.apply_pair_eq_of_head_rule
+LEAN
+```
+
+The replay tool uses Lean's kernel; it is not an implementation-independent
+verifier. Axiom audits of the main leastness/equality theorems and the
+counterexample report only Lean's standard `propext`, `Classical.choice`,
+and `Quot.sound`. The pair-equation consequence uses only `propext` and
+`Quot.sound`.
+
+Verification: the full `lake build` (918 jobs), ordinary and fresh replay of
+both new modules, and the listed axiom audits passed. Warnings remain errors;
+there are no placeholder proofs or added calculus axioms.

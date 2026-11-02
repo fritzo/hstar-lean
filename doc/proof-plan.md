@@ -35,9 +35,29 @@ particular type rules.
 passed. The focused UNIT, BOOL, PROD, MAYBE, SUM, NUUM, and NUM modules also
 passed fresh replay. The combined audit uses only standard Lean axioms.
 
-**Next mathematical question:** select a new type family or an explicit
-scope for generic dispatch. A theorem for arbitrary `A f` is not claimed;
-there is no remaining proof obligation for this milestone.
+There is no remaining proof obligation for this basic-type milestone.
+A theorem for arbitrary `A f` is not claimed; broader type families and
+an explicit scope for generic dispatch remain separate questions.
+
+## A leastness question
+
+`ALeastness.lean` proves that the current A callback bound, composition test,
+and argument-position inequality force every concrete definable candidate
+below the intended A. Existing admissible-pair inclusion then gives equality
+with the specified completed supremum. The proposed `A PAIR = A` equation
+already follows from the current trailing-argument rule. See
+[a-leastness.md](a-leastness.md) for exact hypotheses and review commands.
+
+This uses the existing observational constructor-rounding theorem; an
+abstract equational derivation from the source rules alone is not claimed.
+The next distinct obligation would be to derive leastness abstractly, or to
+determine whether the single pair equation can replace the stronger
+argument-position inequality. Neither question is required for the semantic
+uniqueness theorem above.
+
+Verification passed: full build, ordinary and fresh replay of `Hstar.ALeastness`
+and `Hstar.ALeastnessExamples`, and axiom audits using only Lean's standard
+`propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Shared patterns and future work
 
