@@ -16,6 +16,7 @@ current status and the boundaries of future generalization.
 | Exact A elimination | `AApplications` | Head-context supremum rules and shared exact-section density |
 | Raw concrete casts | `Boool`, `AlgebraicCasts`, `AlgebraicTypes` | Finite transports, rejection, naturality and closure |
 | Shared polynomial proof | `PolynomialShape`, `PolynomialCasts`, `PolynomialRounding`, `PolynomialClosure`, `PolynomialData` | Handler signatures, constructor certificates and directed observation covers |
+| Generic closures | `PolynomialErasure`, `PolynomialTypes`, `TypeClosure`, `ClosureTypeCodes` | Every finite polynomial signature, hereditary arrows, certified atoms, and recursion within closures |
 | Narrowed concrete types | `Unit`, `Bool`, `Prod`, `Maybe`, `Sum` | Inhabitants, exact range, merging/rejection and comparison rules |
 | Recursive types | `Nuum`, `Num` | Least-fixed-point contracts, partial values, infinity and PRED/SUCC |
 | Review interface | `BasicTypes`, `TypeExamples` | Earlier DIV/SEMI bridges, TOP/I/V, and counterexamples to excessive generalization |
@@ -62,13 +63,19 @@ finite unfoldings. NUM/SUCC are tied with one finite diagonal fixed point;
 resulting SUCC is held fixed. SUCC always produces a NUM inhabitant, so its
 own infinite chain is an inhabitant by unfolding.
 
-## Boundaries for future generic dispatch
+## Generic closure results and boundaries for dispatch
 
-A generic theorem for larger families `A f` remains a future question. The
-current finite polynomial signatures and exact constructor covers are proved
-interfaces, not hypotheses assumed for arbitrary callbacks. A useful next
-abstraction would need explicit synthesis/coverage contracts and a treatment
-of payload merging; naturality and closure alone do not classify inhabitants.
+`PolynomialTypes` now supplies a finite A generator for every finite
+polynomial signature. `PolynomialErasure` proves rejection uniformly, so the
+generic closure theorem has no signature-specific rejection premise.
+`ClosureTypeCodes` closes this family under certified atoms, hereditary
+arrows, and recursion within closures. See [the generic proof guide](generic-type-closures.md)
+for the exact grammar and its finite compilation.
+
+General mixed-variance binding under a fresh A remains separate. The grammar
+does not yet encompass the bound atom inside a Church numeral handler's
+payload domain. Generic dispatch also still needs exact inhabitants and
+payload merging: naturality and closure alone do not classify inhabitants.
 
 `TypeExamples` proves that BOOL, MAYBE, SUM, and PROD do not preserve binary
 joins. The product witness distinguishes a correlated join of (K,K) and

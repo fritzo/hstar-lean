@@ -12,6 +12,19 @@ specification, see [A characterizations](a-characterizations.md).
   See [the rule review guide](types-review.md).
 - [`Hstar/TypeExamples.lean`](../Hstar/TypeExamples.lean): checked counterexamples
   to join preservation for narrowed BOOL, MAYBE, SUM, PROD.
+- [`Hstar/PolynomialErasure.lean`](../Hstar/PolynomialErasure.lean): finite
+  erasure and uniform SEMI rejection for every finite Church polynomial
+  signature, removing the old signature-specific rejection premise.
+  [`PolynomialTypes.lean`](../Hstar/PolynomialTypes.lean) constructs its finite
+  A generator and proves closure, join preservation, and uniqueness of the
+  cast interface.
+- [`Hstar/TypeClosure.lean`](../Hstar/TypeClosure.lean): hereditary arrows and
+  least prefixed points within closures, with finite implementations.
+  [`ClosureTypeCodes.lean`](../Hstar/ClosureTypeCodes.lean) compiles a grammar
+  with atoms, arrows, polynomial bindings, and closure-valued recursion.
+  [`TypeConstructionExamples.lean`](../Hstar/TypeConstructionExamples.lean)
+  identifies all six old A casts, checks new recursive examples, and refutes
+  unrestricted A application. See [generic type closures](generic-type-closures.md).
 - [`Hstar/Nuum.lean`](../Hstar/Nuum.lean) and [`Hstar/Num.lean`](../Hstar/Num.lean):
   recursive closure definitions, NUM/SUCC mutual leastness, partial/infinite
   inhabitants, exact NUM range and predecessor/successor rules.

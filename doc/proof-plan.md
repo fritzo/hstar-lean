@@ -1,5 +1,32 @@
 # Completed milestones: A characterization and concrete types
 
+## Generic closure milestone
+
+`PolynomialErasure` proves invalid-input rejection uniformly for every
+finite Church polynomial signature. `PolynomialTypes` supplies an explicit
+finite A generator for every such signature and proves closure and binary
+join preservation. Exact bridges recover all six old raw A closures.
+`TypeClosure` adds hereditary arrows and least prefixed points within
+closures; `ClosureTypeCodes` compiles the resulting finite grammar with
+certified atoms. Its recursive types satisfy ordinary unfolding.
+
+The recursive interpretation is `μ_V F = Y (V ∘ F)`, where V is closure
+and Y is the operational least fixed point. This avoids the raw recursive
+counterexample `Y I = BOT`; the grammar's `μx.x` instead denotes I.
+See [generic-type-closures.md](generic-type-closures.md) for exact statements.
+
+Next mathematical obligation for broader binding: formulate a
+variance-sensitive interpretation of arbitrary arrow codes under a fresh A
+binder and prove closure for that interpretation. The current polynomial
+family has arbitrary untyped payloads and does not include a bound atom in
+a Church numeral handler's payload domain. This is a separate extension,
+not an open premise of the polynomial or compiled-grammar theorem.
+
+Verification passed: full build (923 jobs), ordinary and fresh replay of
+`Hstar.ClosureTypeCodes` and `Hstar.TypeConstructionExamples`, and axiom
+audits using only Lean's standard `propext`, `Classical.choice`, and
+`Quot.sound`.
+
 A has three checked characterizations: the specified completed pair
 supremum, the unique solution of a finite algebraic specification, and an
 explicit finite closed term built from S, K, J, and application. For the
@@ -42,8 +69,9 @@ passed. The focused UNIT, BOOL, PROD, MAYBE, SUM, NUUM, and NUM modules also
 passed fresh replay. The combined audit uses only standard Lean axioms.
 
 There is no remaining proof obligation for this basic-type milestone.
-A theorem for arbitrary `A f` is not claimed; broader type families and
-an explicit scope for generic dispatch remain separate questions.
+A theorem for arbitrary `A f` is not claimed; the generic closure milestone
+above supplies a particular infinite family. General binding and generic
+dispatch remain separate questions.
 
 ## Completed algebraic characterization of A
 
@@ -69,8 +97,8 @@ and `Hstar.ALeastnessExamples`, and axiom audits using only Lean's standard
 The proof guide records the reusable hypotheses and limits of the one-off proofs.
 Promising patterns include erasure to SEMI, constructor envelopes, finite
 rounding with one shared section, closure of a disambiguator, and deriving
-comparison rules from range theorems. A generic dispatch theorem for broader
-families `A f` is a future direction, not an assumption or immediate target.
+comparison rules from range theorems. The new generic closure theorem does
+not itself classify inhabitants or prove generic dispatch.
 Avoid identifying all natural values with constructor joins without proof,
 and never distribute an arbitrary function over joins in its argument.
 

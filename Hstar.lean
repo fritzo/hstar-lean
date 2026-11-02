@@ -181,11 +181,14 @@ public import Hstar.PolynomialShape
 public import Hstar.PolynomialCasts
 public import Hstar.PolynomialRounding
 public import Hstar.PolynomialClosure
+public import Hstar.PolynomialErasure
+public import Hstar.PolynomialTypes
 public import Hstar.AlgebraicTypes
 public import Hstar.ALeastness
 public import Hstar.ALeastnessExamples
 
 public import Hstar.TypeIntersection
+public import Hstar.TypeClosure
 public import Hstar.Unit
 public import Hstar.Bool
 public import Hstar.Prod
@@ -197,6 +200,8 @@ public import Hstar.Nuum
 public import Hstar.Num
 public import Hstar.BasicTypes
 public import Hstar.TypeExamples
+public import Hstar.ClosureTypeCodes
+public import Hstar.TypeConstructionExamples
 
 -- Rigidity of finite callback arguments and convergence-preserving contexts.
 public import Hstar.BohmRigidity

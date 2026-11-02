@@ -1,0 +1,136 @@
+module
+
+public import Hstar.PolynomialClosure
+
+/-!
+# Uniform rejection for every finite Church polynomial signature
+
+A signature has m constructors; arity i counts the payload fields of
+constructor i. Erasure supplies every handler with the same constant answer.
+Its conjugation equation reduces invalid inputs to SEMI rejection. Here
+SEMI is the verified closure with fixed points bottom, identity, and top.
+No signature-specific rejection hypothesis is needed.
+-/
+
+@[expose] public section
+
+set_option maxRecDepth 4000
+
+namespace Hstar.Polynomial
+
+open Observation (Behavior)
+open Observation.Behavior
+
+/-- Finite syntax for λf z. f (K^(arity (m-1)) z) ... (K^(arity 0) z).
+K is the constant-function combinator; exponent means repeated wrapping. -/
+def eraseTerm {m : Nat} (arity : Fin m → Nat) : Term :=
+  let args := (List.ofFn (fun i =>
+    (.app (.const (constantTerm (arity i))) (.var 0) : Expr (Fin 2)))).reverse
+  Expr.closeFin (args.foldl Expr.app (.var 1)).bindFin.bindFin
+
+def erase {m : Nat} (arity : Fin m → Nat) (f : Behavior) : Behavior :=
+  app (Algebra.denote (eraseTerm arity)) f
+
+theorem erase_apply {m : Nat} (arity : Fin m → Nat) (f z : Behavior) :
+    app (erase arity f) z = applyList f (List.ofFn (fun i => constant (arity i) z)).reverse := by
+  simp only [erase, eraseTerm, Expr.denote_closeFin, Expr.eval_bindFin_apply,
+    Expr.eval_foldl_app, List.map_reverse, List.map_ofFn, Function.comp_def]
+  change applyList f (List.ofFn (fun i =>
+    app (Algebra.denote (constantTerm (arity i))) z)).reverse = _
+  simp only [constantTerm_apply]
+
+theorem post_constant (n : Nat) (s z : Behavior) :
+    app (post n s) (constant n z) = constant n (app s z) := by
+  apply eq_of_applyList_fin n
+  intro env
+  rw [post_apply n s _ _ (by simp)]
+  change app s (applyList ((app raise)^[n] z) _) =
+    applyList ((app raise)^[n] (app s z)) _
+  rw [raise_iterate_applyList n z _ (by simp),
+    raise_iterate_applyList n (app s z) _ (by simp)]
+
+theorem constant_bot (n : Nat) : constant n (⊥ : Behavior) = ⊥ := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [constant, Function.iterate_succ_apply']
+    change app raise (constant n ⊥) = ⊥
+    rw [ih]
+    exact k_bot
+
+theorem erase_transport {m : Nat} {arity : Fin m → Nat} (cast : Cast arity)
+    (r s f : Behavior) : erase arity (app (cast.transport r s) f) =
+      Algebra.comp r (Algebra.comp (erase arity f) s) := by
+  apply ext
+  intro z
+  rw [erase_apply, cast.transport_apply, Observation.Behavior.comp_apply,
+    Observation.Behavior.comp_apply, erase_apply]
+  have hh : handlers arity s (fun i => constant (arity i) z) =
+      fun i => constant (arity i) (app s z) := by
+    funext i
+    exact post_constant (arity i) s z
+  rw [hh]
+
+private theorem eq_top_of_app_bot {f : Behavior} (h : app f ⊥ = ⊤) : f = ⊤ := by
+  apply _root_.le_top.antisymm
+  apply Algebra.le_of_app_le
+  intro x
+  change app (⊤ : Behavior) x ≤ app f x
+  rw [top_apply, ← h]
+  exact app_mono le_rfl _root_.bot_le
+
+private theorem eq_top_of_applyList_bot (n : Nat) (f : Behavior)
+    (h : applyList f (List.replicate n ⊥) = ⊤) : f = ⊤ := by
+  induction n generalizing f with
+  | zero => exact h
+  | succ n ih =>
+    rw [List.replicate_succ, applyList] at h
+    exact eq_top_of_app_bot (ih (app f ⊥) h)
+
+theorem erase_reflect_top {m : Nat} (arity : Fin m → Nat) (f : Behavior)
+    (h : erase arity f = ⊤) : f = ⊤ := by
+  have hh := congrArg (fun g => app g ⊥) h
+  rw [erase_apply, top_apply] at hh
+  simp only [constant_bot, List.ofFn_const, List.reverse_replicate] at hh
+  exact eq_top_of_applyList_bot m f hh
+
+theorem valid_iff_erase_le_identity {m : Nat} (arity : Fin m → Nat) (f : Behavior) :
+    Valid arity f ↔ erase arity f ≤ Algebra.denote .identity := by
+  constructor
+  · intro h
+    apply Algebra.le_of_app_le
+    intro z
+    change app (erase arity f) z ≤ app (Algebra.denote .identity) z
+    rw [erase_apply, Observation.Behavior.identity_apply]
+    exact h z
+  · intro h z
+    have hh := app_mono h (le_refl z)
+    rwa [erase_apply, Observation.Behavior.identity_apply] at hh
+
+/-- All invalid sources are raised to top, uniformly in the signature. -/
+theorem Cast.rejects_invalid {m : Nat} {arity : Fin m → Nat} (cast : Cast arity)
+    (f : Behavior) (hf : ¬ Valid arity f) : app cast.raw f = ⊤ := by
+  have hn : ¬ erase arity f ≤ Algebra.denote .identity :=
+    fun h => hf ((valid_iff_erase_le_identity arity f).mpr h)
+  have h : app semiCandidate (erase arity f) ≤ erase arity (app cast.raw f) := by
+    rw [← semiStep_eq_semiCandidate]
+    apply (semiStep_le_iff _ _).mpr
+    intro p hp
+    rw [← erase_transport cast]
+    exact app_mono le_rfl (cast.transport_le hp.admissible f)
+  rw [semiCandidate_raise hn] at h
+  exact erase_reflect_top arity _ (_root_.le_top.antisymm h)
+
+/-- Every cast implementing a finite Church polynomial signature is a closure. -/
+theorem Cast.closure {m : Nat} {arity : Fin m → Nat} (cast : Cast arity) :
+    Observation.Behavior.closure cast.raw = cast.raw :=
+  cast.closure_eq cast.rejects_invalid
+
+theorem Cast.idempotent_all {m : Nat} {arity : Fin m → Nat} (cast : Cast arity)
+    (f : Behavior) : app cast.raw (app cast.raw f) = app cast.raw f :=
+  cast.idempotent cast.rejects_invalid f
+
+theorem Cast.preservesJoin_all {m : Nat} {arity : Fin m → Nat} (cast : Cast arity) :
+    PreservesJoin cast.raw := cast.preservesJoin cast.rejects_invalid
+
+end Hstar.Polynomial

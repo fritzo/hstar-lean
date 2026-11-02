@@ -42,6 +42,18 @@ algebraic casts BOOOL, MAAYBE, SUUM, and PROOD also preserve binary joins.
 See [the type characterizations](doc/a-characterizations.md#particular-a-generated-types-are-already-closures)
 for generator and theorem names.
 
+This now extends to **every finite Church polynomial signature**: an
+arbitrary finite list of constructor payload arities determines a finite
+generator g, and the uniform theorem proves `V (A g) = A g` and preservation
+of binary joins. The six named raw types above are checked exact instances.
+A finite type-code grammar also preserves closure under certified atomic
+closures, hereditary arrows `s → t = λf x. t (f (s x))`, and recursion within
+closures. The recursive interpretation is `μ_V F = Y (V ∘ F)`, where Y is
+the operational least-fixed-point combinator; it satisfies ordinary
+unfolding when F preserves closures. See
+[generic type closures](doc/generic-type-closures.md) for the grammar,
+finite implementations, and the remaining boundary for general binding.
+
 Every rule in Pomagma's reviewed `types.theory` has a checked concrete
 counterpart, including the recursive number types NUUM and NUM,
 and NUM's successor SUCC and predecessor PRED. The
@@ -66,6 +78,7 @@ and [checker implementation](doc/quoted-enumerator.md).
 | MAYBE, SUM | Exact ranges, payload merging, mixed-tag rejection, and comparison rules: [`Maybe.lean`](Hstar/Maybe.lean), [`Sum.lean`](Hstar/Sum.lean) |
 | PROD | Exact range, projection reconstruction, BOT raising, and comparison on pairs: [`Prod.lean`](Hstar/Prod.lean) |
 | MAAYBE, SUUM, PROOD | Raw A casts are extensive, idempotent, and join preserving; their V wrappers are redundant: [`AlgebraicTypes.lean`](Hstar/AlgebraicTypes.lean), [shared proof](doc/polymorphic-types.md) |
+| Generic type closures | Every finite Church polynomial signature has a finite A generator yielding a closure; compiled type codes add atoms, arrows, and closure-valued recursion: [`PolynomialTypes.lean`](Hstar/PolynomialTypes.lean), [`ClosureTypeCodes.lean`](Hstar/ClosureTypeCodes.lean) |
 | NUUM, NUM/SUCC/PRED | Recursive closure, partial/infinite inhabitants, exact NUM range and predecessor/successor identity: [`Nuum.lean`](Hstar/Nuum.lean), [`Num.lean`](Hstar/Num.lean) |
 | A definability | Explicit finite SKJ witness equal to the specified supremum: [`ADefinable.lean`](Hstar/ADefinable.lean) |
 

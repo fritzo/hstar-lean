@@ -229,5 +229,8 @@ raw A expressions themselves. The four algebraic casts BOOOL, MAAYBE, SUUM,
 and PROOD additionally preserve binary joins. See the
 [polymorphic type proofs](polymorphic-types.md) and
 [source-rule review](types-review.md) for exact definitions and further
-range, inhabitant, and comparison results. These establish the listed
-instances; a closure theorem for arbitrary `A G` remains a separate question.
+range, inhabitant, and comparison results. These six raw types are now
+checked exact instances of the [uniform finite polynomial theorem](generic-type-closures.md).
+A compiled grammar also adds certified atoms, hereditary arrows, and
+recursion within closures. General mixed-variance binding is separate;
+arbitrary callbacks `A G` need not yield closures.

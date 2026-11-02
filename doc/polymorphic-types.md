@@ -26,8 +26,10 @@ The raw BOOOL, MAAYBE, SUUM, and PROOD casts are closures in the concrete
 H* semantics. Their V wrappers are redundant. All four casts also preserve
 binary joins. The proofs use the verified finite `Term.aConstructor` and
 the corrected operational definition of V, without added calculus axioms.
-These are named proved instances; no assertion that arbitrary `A G` is a
-closure is needed.
+These are now exact instances of a uniform finite polynomial family, rather
+than the limit of the closure theorem: [generic type closures](generic-type-closures.md)
+proves the result for every finite constructor signature and describes the
+compiled type-code grammar. Arbitrary callbacks `A G` can still fail closure.
 
 ## Exact targets
 
