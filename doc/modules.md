@@ -25,6 +25,16 @@ specification, see [A characterizations](a-characterizations.md).
   [`TypeConstructionExamples.lean`](../Hstar/TypeConstructionExamples.lean)
   identifies all six old A casts, checks new recursive examples, and refutes
   unrestricted A application. See [generic type closures](generic-type-closures.md).
+- [`Hstar/HereditaryCasts.lean`](../Hstar/HereditaryCasts.lean): finite raw A
+  generators for hereditary arrow codes, fixing every finite simply typed
+  lambda-join term.
+  [`HereditaryCoverage.lean`](../Hstar/HereditaryCoverage.lean) extends fixedness
+  through typed observation covers and names the open output-density premise
+  sufficient for closure.
+  [`ChurchNumeralCast.lean`](../Hstar/ChurchNumeralCast.lean) gives the exact
+  Church code, fixes finite and infinite Church values, and checks an
+  ill-typed rejection. Raw closure is still conjectural; see
+  [hereditary cast notes](hereditary-casts.md).
 - [`Hstar/Nuum.lean`](../Hstar/Nuum.lean) and [`Hstar/Num.lean`](../Hstar/Num.lean):
   recursive closure definitions, NUM/SUCC mutual leastness, partial/infinite
   inhabitants, exact NUM range and predecessor/successor rules.

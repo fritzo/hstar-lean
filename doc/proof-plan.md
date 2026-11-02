@@ -1,5 +1,26 @@
 # Completed milestones: A characterization and concrete types
 
+## Active hereditary binding obligation
+
+Target: closure of the raw A interpretation of hereditary arrow codes,
+starting with `(a → a') → a' → a`, the Church numeral code. No outer V is
+inserted. `Hereditary.raw_fixes_typed` now proves every finite simply typed
+lambda-join term is fixed by its hereditary A cast. Exact generators,
+admissibility, identity, and composition are checked for all arrow codes
+over one bound atom. `ChurchNumeralCast` fixes every finite Church tree and
+a nonbottom infinite Church value, and rejects `λh x. x x` to top.
+
+The remaining raw closure conjecture is not assumed. Next obligation:
+`Hereditary.TypedOutputCover ChurchNumeral.typeCode`, typed observation
+coverage of arbitrary cast outputs with one shared finite witness for the
+whole context. `raw_closure_of_outputCover` is conditional on this named
+premise. See [hereditary-casts.md](hereditary-casts.md) for the exact boundary.
+
+Soundness checkpoint verified: full build (926 jobs), ordinary and fresh
+replay of `Hstar.ChurchNumeralCast`, and axiom audits using only standard
+`propext`, `Classical.choice`, and `Quot.sound`. The Church raw closure
+conjecture and its typed-output coverage obligation remain open.
+
 ## Generic closure milestone
 
 `PolynomialErasure` proves invalid-input rejection uniformly for every

@@ -190,6 +190,12 @@ paired negative/positive interpretation describes that broader target, but
 its original Simple constructor includes an outer V. Removing that V for
 the present A still requires a proof for the broader codes.
 
+There is now a checked hereditary-code soundness theorem: every finite
+simply typed lambda-join term is fixed by its raw A cast. The Church case
+also covers a nonbottom infinite value. [Hereditary cast notes](hereditary-casts.md)
+state these results and the still-open typed-output coverage premise needed
+for raw closure.
+
 No theorem can cover arbitrary callbacks g: the finite constant callback
 `g r s = K` gives `A g = K`, and K is not a closure. The checked example is
 `a_badGenerator_not_closure`. The next mathematical obligation for broader

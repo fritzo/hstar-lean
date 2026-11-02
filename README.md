@@ -54,6 +54,12 @@ unfolding when F preserves closures. See
 [generic type closures](doc/generic-type-closures.md) for the grammar,
 finite implementations, and the remaining boundary for general binding.
 
+For hereditary arrow binding, the raw A cast is now proved to fix every
+finite simply typed lambda-join term of its type. The exact Church numeral
+code also fixes a nonbottom infinite Church value. Closure on arbitrary
+inputs remains a conjecture, reduced to a named typed-output coverage
+premise; see [hereditary casts](doc/hereditary-casts.md).
+
 Every rule in Pomagma's reviewed `types.theory` has a checked concrete
 counterpart, including the recursive number types NUUM and NUM,
 and NUM's successor SUCC and predecessor PRED. The

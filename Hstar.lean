@@ -202,6 +202,9 @@ public import Hstar.BasicTypes
 public import Hstar.TypeExamples
 public import Hstar.ClosureTypeCodes
 public import Hstar.TypeConstructionExamples
+public import Hstar.HereditaryCasts
+public import Hstar.HereditaryCoverage
+public import Hstar.ChurchNumeralCast
 
 -- Rigidity of finite callback arguments and convergence-preserving contexts.
 public import Hstar.BohmRigidity
