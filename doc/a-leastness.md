@@ -1,11 +1,16 @@
-# Leastness from the current A rules
+# A uniquely characterized by the current algebraic rules
 
-The question is whether the current `a.theory` admits a finite term strictly
-above the intended A. In this repository's concrete observation semantics,
-it does not: `Hstar/ALeastness.lean` proves that a subset of the existing
-rules identifies A exactly. This does not establish completeness of Pomagma's
-inference procedure or give an abstract equational derivation of leastness.
-The sibling theory file has not been changed.
+**Pomagma's current A rules characterize leastness and uniquely determine
+the type constructor A in the concrete observational algebra.** A finite
+subset already suffices: `Hstar/ALeastness.lean` proves that every candidate
+satisfying those clauses equals the explicit finite implementation and
+represents the specified completed pair supremum. This is the algebraic
+member of [A's three equivalent characterizations](a-characterizations.md).
+
+The specification is finite and universal Horn: equations, inequalities,
+and universally quantified implications from atomic premises to an atomic
+conclusion. The characterization theorem concerns A itself; the behavior
+of a particular automated inference procedure is a separate matter.
 
 ## Exact hypotheses
 
@@ -108,10 +113,13 @@ The proposed equation is consequently redundant with the current head rule.
 Whether that equation together with the basic bound and composition test
 would suffice *without* the argument-position inequality is not proved here.
 
-A `Π⁰₂` condition means a formula `∀n ∃m. R(n,m)` with decidable R and natural
-number codes n and m. Equalities and inequalities between finite terms have
-this form through bounded observations. Their arithmetical form alone does
-not bound the cost of inference or establish an abstract axiomatization.
+In the ordered-algebra language the rules are first-order universal Horn
+clauses. Expanding their observational meaning on finite term codes gives
+`Π⁰₂` atomic comparisons and a general `Π⁰₃` upper bound for the universally
+closed Horn presentation. The characterized candidate property also has a
+`Π⁰₂` definition through equality with the explicit finite witness. See
+[the quantifier calculation](a-characterizations.md#arithmetical-complexity-of-the-presentation)
+for definitions and the distinction between a presentation and its meaning.
 
 ## Review commands
 

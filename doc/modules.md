@@ -4,6 +4,8 @@ This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
 For the basic type layers and planned additions, see [basic-types.md](basic-types.md).
+For the three equivalent descriptions of A and the logical form of its
+specification, see [A characterizations](a-characterizations.md).
 
 - [`Hstar/BasicTypes.lean`](../Hstar/BasicTypes.lean): basic type entry point,
   exact A bridges for DIV/SEMI, TOP/I/V rules and finite comparison interfaces.

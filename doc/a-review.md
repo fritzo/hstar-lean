@@ -4,6 +4,13 @@ The main theorem was completed on main at **`f88067c` (2026-10-30)**.
 `Hstar/ADefinable.lean` supplies an explicit finite SKJ witness and proves
 its equality with the specified completed supremum.
 
+This implementation is one of [three proved characterizations of A](a-characterizations.md):
+the completed pair supremum, the unique solution of a finite universal Horn
+specification, and the explicit finite term. `Hstar/ALeastness.lean` proves
+the algebraic uniqueness result; [its review notes](a-leastness.md) give the
+source clauses and checks. The present guide reviews the construction and
+exact denotation of the finite term.
+
 ## Exact statement and witness
 
 ```lean
@@ -85,8 +92,8 @@ import Hstar
 LEAN
 ```
 
-The full build passes **880 jobs**, with warnings treated as errors. The
-module replay and fresh replay checks both pass. `leanchecker` replays
+The full build, module replay, and fresh replay checks have passed, with
+warnings treated as errors. `leanchecker` replays
 declarations through Lean's
 kernel; `--fresh` also replays the imported dependencies from an empty
 environment. It is a separate checking run using the same Lean kernel,

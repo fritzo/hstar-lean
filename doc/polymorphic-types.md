@@ -1,9 +1,33 @@
-# Removing V from concrete polymorphic types
+# Particular A-generated types are already closures
+
+For each named type t below there is a finite generator `G_t` with
+`t = A G_t`, and the raw expression is already a closure: `V t = t`.
+Here A is the [uniquely characterized type constructor](a-characterizations.md),
+and V is the least-closure operator. Equivalently, `I ⊑ t` and
+`t ∘ t = t`, where I is identity, `⊑` is observational order, and `∘` is
+composition. Thus closure is a proved property of these A instances.
+
+| Type t | Finite generator `G_t` | Exact bridge and closure theorem |
+| --- | --- | --- |
+| DIV | `Term.k` | `aConstructor_k`, `closure_div` |
+| SEMI | `Term.semiTransport` | `rawSemi_eq_semiCandidate`, `closure_semiCandidate` |
+| BOOOL | `Term.booolTransport` | `closure_rawBoool` |
+| MAAYBE | `Term.maaybeTransport` | `closure_rawMaaybe` |
+| SUUM | `Term.suumTransport` | `closure_rawSuum` |
+| PROOD | `Term.proodTransport` | `closure_rawProod` |
+
+`Term` denotes `Hstar.Term`; theorem names are in
+`Hstar.Observation.Behavior`. In Lean, `closure` implements V. The type
+labels are the project's identifiers. The DIV and SEMI bridges are in
+`BasicTypes.lean`; their independent closure results are `closure_div`
+and `closure_semiCandidate`. The remaining four instances are reviewed below.
 
 The raw BOOOL, MAAYBE, SUUM, and PROOD casts are closures in the concrete
 H* semantics. Their V wrappers are redundant. All four casts also preserve
 binary joins. The proofs use the verified finite `Term.aConstructor` and
 the corrected operational definition of V, without added calculus axioms.
+These are named proved instances; no assertion that arbitrary `A G` is a
+closure is needed.
 
 ## Exact targets
 

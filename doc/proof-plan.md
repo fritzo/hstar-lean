@@ -1,4 +1,10 @@
-# Current proof plan: basic types
+# Completed milestones: A characterization and concrete types
+
+A has three checked characterizations: the specified completed pair
+supremum, the unique solution of a finite algebraic specification, and an
+explicit finite closed term built from S, K, J, and application. For the
+precise statements and terminology, see [A characterizations](a-characterizations.md).
+Several named A-generated types are also proved to be closures directly.
 
 A definability is complete (`f88067c`). The finite witness realizes exactly
 `Completion.A`, not only a definable upper bound. Its completed dependency
@@ -39,7 +45,7 @@ There is no remaining proof obligation for this basic-type milestone.
 A theorem for arbitrary `A f` is not claimed; broader type families and
 an explicit scope for generic dispatch remain separate questions.
 
-## A leastness question
+## Completed algebraic characterization of A
 
 `ALeastness.lean` proves that the current A callback bound, composition test,
 and argument-position inequality force every concrete definable candidate
@@ -48,12 +54,11 @@ with the specified completed supremum. The proposed `A PAIR = A` equation
 already follows from the current trailing-argument rule. See
 [a-leastness.md](a-leastness.md) for exact hypotheses and review commands.
 
-This uses the existing observational constructor-rounding theorem; an
-abstract equational derivation from the source rules alone is not claimed.
-The next distinct obligation would be to derive leastness abstractly, or to
-determine whether the single pair equation can replace the stronger
-argument-position inequality. Neither question is required for the semantic
-uniqueness theorem above.
+This completes the finite universal Horn characterization of A in the
+concrete observational algebra. The proof uses the existing constructor
+rounding theorem. Whether the single pair equation can replace the general
+argument-position inequality is a separate question about a smaller
+specification; it is not a missing premise of the completed characterization.
 
 Verification passed: full build, ordinary and fresh replay of `Hstar.ALeastness`
 and `Hstar.ALeastnessExamples`, and axiom audits using only Lean's standard
