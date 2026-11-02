@@ -58,6 +58,7 @@ def booolCast : Polynomial.Cast (fun _ : Fin 2 => 0) where
 theorem polynomial_div : Polynomial.raw (m := 0) Fin.elim0 = div := divCast.raw_eq.symm
 theorem polynomial_semi : Polynomial.raw (fun _ : Fin 1 => 0) = rawSemi := semiCast.raw_eq.symm
 theorem polynomial_boool : Polynomial.raw (fun _ : Fin 2 => 0) = rawBoool := booolCast.raw_eq.symm
+theorem polynomial_boox : Polynomial.raw (fun _ : Fin 1 => 1) = rawBoox := rfl
 theorem polynomial_maaybe : Polynomial.raw maaybeArity = rawMaaybe := maaybeCast.raw_eq.symm
 theorem polynomial_suum : Polynomial.raw suumArity = rawSuum := suumCast.raw_eq.symm
 theorem polynomial_prood : Polynomial.raw proodArity = rawProod := proodCast.raw_eq.symm

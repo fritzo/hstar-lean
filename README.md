@@ -35,17 +35,17 @@ statement, terminology, and arithmetical complexity, and
 
 **Several particular A-generated types are already closures.** For
 `t = A G_t`, where `G_t` is the named finite generator for DIV, SEMI, BOOOL,
-MAAYBE, SUUM, or PROOD, the checked results give `V t = t`. Here V is the
+BOOX, MAAYBE, SUUM, or PROOD, the checked results give `V t = t`. Here V is the
 least-closure operator; being a closure means `I ⊑ t` and `t ∘ t = t`.
-This proves closure for the raw A expressions themselves. The four raw
-algebraic casts BOOOL, MAAYBE, SUUM, and PROOD also preserve binary joins.
+This proves closure for the raw A expressions themselves. The five raw
+algebraic casts BOOOL, BOOX, MAAYBE, SUUM, and PROOD also preserve binary joins.
 See [the type characterizations](doc/a-characterizations.md#particular-a-generated-types-are-already-closures)
 for generator and theorem names.
 
 This now extends to **every finite Church polynomial signature**: an
 arbitrary finite list of constructor payload arities determines a finite
 generator g, and the uniform theorem proves `V (A g) = A g` and preservation
-of binary joins. The six named raw types above are checked exact instances.
+of binary joins. The seven named raw types above are checked exact instances.
 A finite type-code grammar also preserves closure under certified atomic
 closures, hereditary arrows `s → t = λf x. t (f (s x))`, and recursion within
 closures. The recursive interpretation is `μ_V F = Y (V ∘ F)`, where Y is
@@ -59,6 +59,12 @@ finite simply typed lambda-join term of its type. The exact Church numeral
 code also fixes a nonbottom infinite Church value. Closure on arbitrary
 inputs remains a conjecture, reduced to a named typed-output coverage
 premise; see [hereditary casts](doc/hereditary-casts.md).
+
+The tuple family makes the payload arity explicit: SEMI is the zero-field
+case, BOOX and BOX the one-field cases, and PROOD and PROD the two-field
+cases. BOX and PROD disambiguate joins by merging corresponding payloads;
+the raw types preserve alternatives. See [tuple types](doc/tuple-types.md)
+for the constructors, exact equations, and the zero-field UNIT counterpart.
 
 Every rule in Pomagma's reviewed `types.theory` has a checked concrete
 counterpart, including the recursive number types NUUM and NUM,
@@ -82,6 +88,7 @@ and [checker implementation](doc/quoted-enumerator.md).
 | BOOOL | Raw A cast is a closure, preserves joins, and has exactly BOT, K, F, J, TOP as fixed points: [`Boool.lean`](Hstar/Boool.lean), [concrete type proofs](doc/polymorphic-types.md) |
 | UNIT, BOOL | Exact inhabitants, ranges, closure and comparison rules: [`Unit.lean`](Hstar/Unit.lean), [`Bool.lean`](Hstar/Bool.lean), [type proof guide](doc/basic-types.md) |
 | MAYBE, SUM | Exact ranges, payload merging, mixed-tag rejection, and comparison rules: [`Maybe.lean`](Hstar/Maybe.lean), [`Sum.lean`](Hstar/Sum.lean) |
+| BOOX, BOX | One-field tuples: BOOX preserves choices of boxes; BOX disambiguates to one box or TOP: [`Boox.lean`](Hstar/Boox.lean), [`Box.lean`](Hstar/Box.lean), [tuple family](doc/tuple-types.md) |
 | PROD | Exact range, projection reconstruction, BOT raising, and comparison on pairs: [`Prod.lean`](Hstar/Prod.lean) |
 | MAAYBE, SUUM, PROOD | Raw A casts are extensive, idempotent, and join preserving; their V wrappers are redundant: [`AlgebraicTypes.lean`](Hstar/AlgebraicTypes.lean), [shared proof](doc/polymorphic-types.md) |
 | Generic type closures | Every finite Church polynomial signature has a finite A generator yielding a closure; compiled type codes add atoms, arrows, and closure-valued recursion: [`PolynomialTypes.lean`](Hstar/PolynomialTypes.lean), [`ClosureTypeCodes.lean`](Hstar/ClosureTypeCodes.lean) |

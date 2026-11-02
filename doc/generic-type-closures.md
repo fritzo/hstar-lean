@@ -65,7 +65,7 @@ family includes any finite number of constructors and any finite payload
 arity, including no constructors. For example, the signature `[0,2,3]`
 describes nullary, binary-payload, and ternary-payload constructors.
 
-### The original six types are exact instances
+### The named types are exact instances
 
 Signature lists below are in reverse handler-application order. These are
 equalities with the previous raw types, not merely new closures with similar
@@ -76,9 +76,14 @@ inhabitants. The bridge theorems are in `Hstar.TypeConstruction.Examples`.
 | DIV | `[]` | `polynomial_div` |
 | SEMI | `[0]` | `polynomial_semi` |
 | BOOOL | `[0,0]` | `polynomial_boool` |
+| BOOX | `[1]` | `polynomial_boox` |
 | MAAYBE | `[1,0]` | `polynomial_maaybe` |
 | SUUM | `[1,1]` | `polynomial_suum` |
 | PROOD | `[2]` | `polynomial_prood` |
+
+The one-constructor signatures `[0]`, `[1]`, and `[2]` are the zero-,
+one-, and two-field tuple types SEMI, BOOX, and PROOD. BOX and PROD add
+disambiguation; see [the tuple family](tuple-types.md).
 
 ### The uniform rejection argument
 

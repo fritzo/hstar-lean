@@ -218,6 +218,7 @@ The following named generators yield closures directly:
 | DIV | `Term.k` | `aConstructor_k`, `closure_div` |
 | SEMI | `Term.semiTransport` | `rawSemi_eq_semiCandidate`, `closure_semiCandidate` |
 | BOOOL | `Term.booolTransport` | `closure_rawBoool` |
+| BOOX | `Term.booxTransport` | `closure_rawBoox` |
 | MAAYBE | `Term.maaybeTransport` | `closure_rawMaaybe` |
 | SUUM | `Term.suumTransport` | `closure_rawSuum` |
 | PROOD | `Term.proodTransport` | `closure_rawProod` |
@@ -225,11 +226,11 @@ The following named generators yield closures directly:
 These type names are the project's identifiers. `Term` means `Hstar.Term`,
 and theorem names in this table belong to `Hstar.Observation.Behavior`.
 In Lean, `closure` implements V. In particular, closure is proved for the
-raw A expressions themselves. The four algebraic casts BOOOL, MAAYBE, SUUM,
+raw A expressions themselves. The five algebraic casts BOOOL, BOOX, MAAYBE, SUUM,
 and PROOD additionally preserve binary joins. See the
 [polymorphic type proofs](polymorphic-types.md) and
 [source-rule review](types-review.md) for exact definitions and further
-range, inhabitant, and comparison results. These six raw types are now
+range, inhabitant, and comparison results. These seven raw types are now
 checked exact instances of the [uniform finite polynomial theorem](generic-type-closures.md).
 A compiled grammar also adds certified atoms, hereditary arrows, and
 recursion within closures. General mixed-variance binding is separate;

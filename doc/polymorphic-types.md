@@ -12,6 +12,7 @@ composition. Thus closure is a proved property of these A instances.
 | DIV | `Term.k` | `aConstructor_k`, `closure_div` |
 | SEMI | `Term.semiTransport` | `rawSemi_eq_semiCandidate`, `closure_semiCandidate` |
 | BOOOL | `Term.booolTransport` | `closure_rawBoool` |
+| BOOX | `Term.booxTransport` | `closure_rawBoox` |
 | MAAYBE | `Term.maaybeTransport` | `closure_rawMaaybe` |
 | SUUM | `Term.suumTransport` | `closure_rawSuum` |
 | PROOD | `Term.proodTransport` | `closure_rawProod` |
@@ -20,7 +21,8 @@ composition. Thus closure is a proved property of these A instances.
 `Hstar.Observation.Behavior`. In Lean, `closure` implements V. The type
 labels are the project's identifiers. The DIV and SEMI bridges are in
 `BasicTypes.lean`; their independent closure results are `closure_div`
-and `closure_semiCandidate`. The remaining four instances are reviewed below.
+and `closure_semiCandidate`. BOOX is reviewed in [tuple types](tuple-types.md);
+the remaining four instances are reviewed below.
 
 The raw BOOOL, MAAYBE, SUUM, and PROOD casts are closures in the concrete
 H* semantics. Their V wrappers are redundant. All four casts also preserve

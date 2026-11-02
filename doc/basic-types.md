@@ -11,13 +11,13 @@ current status and the boundaries of future generalization.
 
 | Layer | Modules | Responsibility |
 | --- | --- | --- |
-| Data | `DataConstructors`, `ConstructorMerging`, `Combinators`, `Algebra` | F, INL, INR, PAIR and payload-join callbacks, without casts |
+| Data | `DataConstructors`, `ConstructorMerging`, `Combinators`, `Algebra` | F, CI, INL, INR, PAIR and payload-join callbacks, without casts |
 | Operational closure | `DefinableClosure`, `TypeIntersection` | Finite corrected V/P, leastness and comparison on fixed points |
 | Exact A elimination | `AApplications` | Head-context supremum rules and shared exact-section density |
-| Raw concrete casts | `Boool`, `AlgebraicCasts`, `AlgebraicTypes` | Finite transports, rejection, naturality and closure |
+| Raw concrete casts | `Boool`, `Boox`, `AlgebraicCasts`, `AlgebraicTypes` | Finite transports, rejection, naturality and closure |
 | Shared polynomial proof | `PolynomialShape`, `PolynomialCasts`, `PolynomialRounding`, `PolynomialClosure`, `PolynomialData` | Handler signatures, constructor certificates and directed observation covers |
 | Generic closures | `PolynomialErasure`, `PolynomialTypes`, `TypeClosure`, `ClosureTypeCodes` | Every finite polynomial signature, hereditary arrows, certified atoms, and recursion within closures |
-| Narrowed concrete types | `Unit`, `Bool`, `Prod`, `Maybe`, `Sum` | Inhabitants, exact range, merging/rejection and comparison rules |
+| Narrowed concrete types | `Unit`, `Bool`, `Box`, `Prod`, `Maybe`, `Sum` | Inhabitants, exact range, merging/rejection and comparison rules |
 | Recursive types | `Nuum`, `Num` | Least-fixed-point contracts, partial values, infinity and PRED/SUCC |
 | Review interface | `BasicTypes`, `TypeExamples` | Earlier DIV/SEMI bridges, TOP/I/V, and counterexamples to excessive generalization |
 
@@ -25,6 +25,10 @@ Keep concrete evaluation equations close to the corresponding finite terms.
 Extend shared interfaces when successive proofs expose a common contract.
 `Hstar.lean` still imports every proof module; the separate `BasicTypes` entry
 point avoids requiring unrelated reconstruction results directly.
+
+The zero-, one-, and two-field tuple family is described in
+[tuple-types.md](tuple-types.md), including the distinction between raw
+BOOX/PROOD choices and disambiguated BOX/PROD payloads.
 
 ## Reusable patterns observed
 
@@ -42,7 +46,7 @@ equations. `round_closed_constructed` retains that certificate; the earlier
 `round_closed` naturality interface remains available.
 
 **Exact coverage through contexts.** `Cast.le_of_constructor_joins` suffices
-for the upper half of PROD reconstruction. MAYBE/SUM additionally use
+for the upper half of BOX and PROD reconstruction. MAYBE/SUM additionally use
 `Cast.TraceCover`, supplied by the actual A trace theorem. Directed finite
 constructor joins cover arbitrary program contexts, preserving one witness
 across duplication. A least-upper-bound statement restricted to definable
@@ -52,8 +56,8 @@ bounds would not supply this stronger contract.
 admitted payloads. Induction merges a finite constructor join into one value;
 context density transports this result through payload extraction and
 reconstruction. The empty join needs a constructor-BOT baseline after
-selecting an inhabited tag. PROD instead gets the reconstruction lower bound
-directly from its P constraint. Extract payloads after casting: a cast can
+selecting an inhabited tag. BOX and PROD instead get the reconstruction lower bound
+directly from their P constraint. Extract payloads after casting: a cast can
 enlarge them.
 
 **Recursive closure and mutual leastness.** Unfolding an outer P immediately
@@ -77,7 +81,7 @@ does not yet encompass the bound atom inside a Church numeral handler's
 payload domain. Generic dispatch also still needs exact inhabitants and
 payload merging: naturality and closure alone do not classify inhabitants.
 
-`TypeExamples` proves that BOOL, MAYBE, SUM, and PROD do not preserve binary
+`TypeExamples` proves that BOOL, BOX, MAYBE, SUM, and PROD do not preserve binary
 joins. The product witness distinguishes a correlated join of (K,K) and
 (F,F) from the pair of its joined projections. Constructor TOP payloads remain
 valid data; PROD raises BOT to PAIR BOT BOT. Preserve those distinctions in

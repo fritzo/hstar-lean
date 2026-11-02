@@ -1,6 +1,8 @@
 module
 
 public import Hstar.ADefinable
+public import Hstar.Boox
+public import Hstar.Box
 public import Hstar.EtaCompareTreeProgram
 public import Hstar.NormalizationExecutionTreeProgram
 public import Hstar.NormalizationWork

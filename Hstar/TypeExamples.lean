@@ -6,8 +6,9 @@ public import Hstar.BasicTypes
 # Checked boundaries for basic type generalization
 
 The narrowed casts merge payloads or reject ambiguity. Unlike the raw
-polynomial casts, they do not preserve binary joins. The product example
-uses a nonlinear handler to distinguish a correlated pair join from the
+polynomial casts, they do not preserve binary joins. The box example
+distinguishes a choice of boxes from a box containing a choice. The product
+example uses a nonlinear handler to distinguish a correlated pair join from the
 pair of its joined projections.
 -/
 
@@ -22,9 +23,35 @@ def pairCorrelationProbe : Term := Expr.closeFin
   ((.app (.app (.var 1) (.app (.app (.var 0) (.const .bottom)) (.const .top)))
     (.const .bottom) : Expr (Fin 2)).bindFin.bindFin)
 
+/-- λx. x (x BOT TOP) BOT, a callback which does not preserve joins. -/
+def boxJoinProbe : Term := Expr.closeFin
+  ((.app (.app (.var 0) (.app (.app (.var 0) (.const .bottom)) (.const .top)))
+    (.const .bottom) : Expr (Fin 1)).bindFin)
+
 end Hstar.Term
 
 namespace Hstar.Observation.Behavior
+
+theorem boxJoinProbe_apply (x : Behavior) :
+    app (Algebra.denote .boxJoinProbe) x = app (app x (app (app x ⊥) ⊤)) ⊥ := by
+  simp only [Term.boxJoinProbe, Expr.denote_closeFin, Expr.eval_bindFin_apply,
+    Algebra.eval, Fin.cases_zero, denote_bottom, denote_top]
+  rfl
+
+/-- BOOX retains alternatives that an arbitrary callback can distinguish. -/
+theorem box_join_ne :
+    box (Algebra.denote .k) ⊔ box falseSelector ≠ box (Algebra.denote .j) := by
+  intro h
+  have hb := congrArg (fun e => app e (Algebra.denote .boxJoinProbe)) h
+  simp only [sup_app, box_apply, boxJoinProbe_apply, k_apply, falseSelector_apply,
+    j_apply, bot_sup_eq, top_sup_eq, sup_idem] at hb
+  exact _root_.bot_ne_top hb
+
+theorem boxCast_not_preservesJoin : ¬ PreservesJoin boxCast := by
+  intro h
+  have he := h (box (Algebra.denote .k)) (box falseSelector)
+  rw [boxCast_box_join, boxCast_box, boxCast_box, k_sup_false] at he
+  exact box_join_ne he.symm
 
 theorem boolCast_not_preservesJoin : ¬ PreservesJoin boolCast := by
   intro h

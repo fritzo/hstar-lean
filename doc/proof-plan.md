@@ -21,6 +21,30 @@ replay of `Hstar.ChurchNumeralCast`, and axiom audits using only standard
 `propext`, `Classical.choice`, and `Quot.sound`. The Church raw closure
 conjecture and its typed-output coverage obligation remain open.
 
+## One-field tuple milestone
+
+BOOX is the exact one-constructor, one-payload instance of `Polynomial.raw`.
+`closure_rawBoox` and `rawBoox_preservesJoin` specialize the generic proof;
+`booxTransport_apply` and `boox_valid_iff` match the source generator and
+constant-handler erasure test. BOX is the finite intersection of BOOX with
+`λe. CI (e I)`, where `CI x = λf. f x` and I is identity.
+`boxCast_fixed_iff` classifies its inhabitants exactly as TOP or a single
+box; `boxCast_range`, `boxCast_box_join`, and `boxCast_comp_le_iff` prove
+reconstruction, disambiguation, and comparison. No premise remains for
+these source rules. The active hereditary binding obligation above is unchanged.
+
+The [tuple guide](tuple-types.md) relates SEMI, BOOX/BOX, and PROOD/PROD to
+zero-, one-, and two-field tuples, including UNIT as the disambiguated
+zero-field counterpart. `Hstar.Observation.Behavior.box_join_ne` separates
+a choice of boxes from a box containing a choice. `boxCast_not_preservesJoin` records
+the resulting boundary for disambiguation.
+
+Verification passed: full build (928 jobs), ordinary kernel replay of
+`Hstar.Boox`, `Hstar.Box`, and `Hstar.TypeExamples`, fresh replay of
+`Hstar.TypeExamples` including all imported declarations, and axiom audits
+using only standard Lean axioms. The supplied sibling `BooxReview.lean`
+also checked unchanged against the rebuilt local imports.
+
 ## Generic closure milestone
 
 `PolynomialErasure` proves invalid-input rejection uniformly for every

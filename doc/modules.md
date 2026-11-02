@@ -11,7 +11,8 @@ specification, see [A characterizations](a-characterizations.md).
   exact A bridges for DIV/SEMI, TOP/I/V rules and finite comparison interfaces.
   See [the rule review guide](types-review.md).
 - [`Hstar/TypeExamples.lean`](../Hstar/TypeExamples.lean): checked counterexamples
-  to join preservation for narrowed BOOL, MAYBE, SUM, PROD.
+  to join preservation for narrowed BOOL, BOX, MAYBE, SUM, PROD; the box example distinguishes
+  a choice of boxes from a box containing a choice.
 - [`Hstar/PolynomialErasure.lean`](../Hstar/PolynomialErasure.lean): finite
   erasure and uniform SEMI rejection for every finite Church polynomial
   signature, removing the old signature-specific rejection premise.
@@ -44,6 +45,10 @@ specification, see [A characterizations](a-characterizations.md).
   exact narrowed optional/sum ranges and payload reconstruction, merge/rejection
   equations, and comparison rules. `ConstructorMerging.lean` shares the finite
   payload-join callback.
+- [`Hstar/Boox.lean`](../Hstar/Boox.lean) and [`Hstar/Box.lean`](../Hstar/Box.lean):
+  raw one-field polynomial closure and disambiguated boxes, finite source
+  definitions, rejection, exact BOX inhabitants, merging and comparison.
+  See [tuple types](tuple-types.md) for the SEMI/BOOX/PROOD arity family.
 - [`Hstar/Prod.lean`](../Hstar/Prod.lean): exact product range and projection
   reconstruction, BOT raising, pair-field merging, and comparison on pairs.
 - [`Hstar/PolynomialData.lean`](../Hstar/PolynomialData.lean): exact constructor
@@ -51,7 +56,7 @@ specification, see [A characterizations](a-characterizations.md).
 - [`Hstar/Unit.lean`](../Hstar/Unit.lean) and [`Hstar/Bool.lean`](../Hstar/Bool.lean):
   exact finite UNIT/BOOL closures, inhabitants, case splits, and comparison rules.
 - [`Hstar/DataConstructors.lean`](../Hstar/DataConstructors.lean): shared finite
-  F, INL, INR definitions and evaluation laws, independent of their casts.
+  F, CI (one-field tuple), INL, INR definitions and evaluation laws, independent of their casts.
 
 - [`Hstar/ADefinable.lean`](../Hstar/ADefinable.lean): the explicit finite SKJ
   witness `Term.aConstructor`, its exact equality with A, and `a_definable`.
