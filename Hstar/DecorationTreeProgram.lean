@@ -124,9 +124,25 @@ private theorem mergeOptions_decoration_join {n : Nat} {f g x y : CutProgram n}
       optional executableDecoration (do return CutDecoration.join (← a) (← b)) := by
   cases a <;> cases b <;> rfl
 
+private theorem nat_beq_nat (j k : Nat) : (nat j == nat k) = (j == k) := by
+  by_cases h : j = k
+  · subst h; simp
+  · simp [h, nat_injective.eq_iff]
+
+private theorem hasTag_program {n : Nat} (k : Nat) (t : CutProgram n) :
+    (program t).hasTag k = true ↔ programTag t = k := by
+  rw [QuotedTree.hasTag, first_program, beq_iff_eq, nat_injective.eq_iff]
+
+private theorem guardTags_program {n : Nat} (k : Nat) (s t : CutProgram n) (value : QuotedTree) :
+    guardTags k (program s) (program t) value =
+      if programTag s = k ∧ programTag t = k then value else .leaf := by
+  unfold guardTags
+  by_cases hs : programTag s = k <;> by_cases ht : programTag t = k <;>
+    simp [hasTag_program, hs, ht]
+
 set_option linter.unusedSimpArgs false in
 set_option maxRecDepth 4000 in
-set_option maxHeartbeats 4000000 in
+set_option maxHeartbeats 1000000 in
 theorem parsedDecoration_correct {n : Nat} (source target : CutProgram n) (input : QuotedTree) :
     parsedDecoration (program source) (program target) input =
       optional executableDecoration (getDecoration source target input) :=
@@ -147,7 +163,13 @@ theorem parsedDecoration_correct {n : Nat} (source target : CutProgram n) (input
       subst key
       match j with
       | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 =>
-        cases payload <;> cases source <;> cases target <;>
+        -- Select this tag's table entry once, before splitting constructors.
+        simp only [getNat_nat, decorationTable, TreeExpr.dispatchValue, nat_beq_nat, List.foldr,
+          Nat.reduceBEq, Bool.false_eq_true, ite_false, ite_true]
+        cases payload <;> cases source <;> cases target
+        -- Mismatched constructor tags reject on both sides; close them cheaply.
+        all_goals try (rw [guardTags_program, ite_eq_right_of_eq_false]; rfl; simp [programTag]; done)
+        all_goals try
           simp [getNat_nat, decorationTable, TreeExpr.dispatchValue, guardTags,
             getNat, QuotedTree.hasTag, first_program, second_program, programTag, programPayload,
             first_node, first_leaf, second_node, second_leaf, tag, nat, program_injective.eq_iff,
