@@ -56,8 +56,10 @@
 - Iterate with `lake build Hstar.ModuleName`; plain `lake env lean` does not
   rebuild imported modules. Keep warnings as errors; use no `sorry`, added
   calculus axioms, or unchecked shortcuts.
-- Before committing run `lake test` (build plus `lake shake` import check);
-  repair imports with `lake shake Hstar Search.Main --fix`. Import what a
+- Before committing run `lake test` (build, pinned headline statements and
+  axioms, `lake shake` import check, generated module index); repair imports
+  with `lake shake Hstar Search.Main --fix`. Add new headline theorems to
+  `scripts/headlines.py` and regenerate `Test/Headlines.lean`. Import what a
   module uses directly; prefer private `import` unless downstream statements
   need the dependency.
 - At milestones, run `lake build` and `lake env leanchecker Hstar.ModuleName`.

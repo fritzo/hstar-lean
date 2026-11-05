@@ -18,6 +18,10 @@ globs = ["Search.**"]
 name = "pairSearch"
 root = "Search.Main"
 
+[[lean_lib]]
+name = "Headlines"
+roots = ["Test.Headlines"]
+
 [[lean_exe]]
 name = "hstarTest"
 root = "Test.Main"

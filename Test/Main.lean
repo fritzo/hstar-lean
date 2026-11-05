@@ -4,12 +4,14 @@ Builds every target and checks that imports are minimal: `lake shake`
 reports any import that contributes nothing, and any constant used through
 a transitive import that should be imported directly. Fix reported imports
 with `lake shake Hstar Search.Main --fix`, then rebuild. Finally checks that
-the generated `doc/module-index.md` is current.
+the generated `doc/module-index.md` is current and that `Test/Headlines.lean`
+still pins every headline statement and axiom list.
 -/
 
 def steps : List (String × String × Array String) :=
   [("build library", "lake", #["build"]),
    ("build search executable", "lake", #["build", "pairSearch"]),
+   ("check headline statements and axioms", "lake", #["build", "Headlines"]),
    ("check imports (Hstar)", "lake", #["shake", "Hstar"]),
    ("check imports (Search)", "lake", #["shake", "Search.Main"]),
    ("check module index", "python3", #["scripts/module_index.py", "--check"])]
