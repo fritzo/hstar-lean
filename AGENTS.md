@@ -40,6 +40,12 @@
 - Keep modules focused; reuse Mathlib and project interfaces. Isolate
   dependent casts in typed helper lemmas. Prefer modular equations over
   unfolding large compiled terms.
+- Measure before optimizing: `scripts/build_times.sh` lists the slowest
+  rebuilt modules, `scripts/profile.sh -t 500 Hstar.Module` lists slow
+  declarations (elaboration and kernel), and `scripts/module_graph.py`
+  reports depth, critical path, and redundant imports.
+- Keep large compiled terms kernel-opaque behind equation lemmas (see
+  `Term.aConstructor_def`); the kernel unfolds the highest definition first.
 - Optimize when measured expansion obstructs progress. Existing tools include
   verified K/B/C/S abstraction, de Bruijn/kappa syntax, Scott encodings,
   compact descriptors, and lazy substitution. Preserve proved contracts.
