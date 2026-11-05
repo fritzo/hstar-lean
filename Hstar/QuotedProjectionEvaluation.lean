@@ -1,6 +1,7 @@
 module
 
 public import Hstar.ScopedExpr
+public import Hstar.LeastFixedPoint
 
 /-! # Direct interpretation of Scott-quoted finite projections
 

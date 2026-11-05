@@ -1,6 +1,8 @@
 module
 
 public import Hstar.Algebra
+import Batteries.Logic
+import Mathlib.Tactic.Finiteness.Attr
 
 /-! # Free-variable-aware bracket abstraction
 

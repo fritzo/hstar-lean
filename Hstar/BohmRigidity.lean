@@ -1,6 +1,9 @@
 module
 
 public import Hstar.RigidNormalForms
+import Hstar.BohmStrictness
+import Hstar.EtaProjections
+import Mathlib.Order.BoundedOrder.Lattice
 
 /-!
 # Rigid heads and uniform bottom probes

@@ -1,7 +1,7 @@
 module
 
-public import Hstar.NormalizationExecutionTreeProgram
-public import Hstar.QuotedPairDescriptor
+public import Hstar.CheckedPair
+public import Hstar.NormalizationTreeProgram
 
 /-! # Parsing the finite input to the A admission test -/
 

@@ -1,6 +1,7 @@
 module
 
 public import Hstar.BohmRename
+import Mathlib.Data.Nat.Basic
 
 /-! Normal substitution of variables or TOP, including erasure of a root binder. -/
 

@@ -5,6 +5,7 @@ public import Hstar.DecorationRootTreeProgram
 public import Hstar.DecorationListOperationsTreeProgram
 public import Hstar.IgnoredNormalTreePrograms
 public import Hstar.NormalizationWork
+public import Hstar.DecorationCompositionTreeProgram
 
 /-! # Executing checked normalization certificates
 

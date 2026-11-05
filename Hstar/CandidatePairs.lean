@@ -1,6 +1,8 @@
 module
 
 public import Hstar.Algebra
+public import Mathlib.Order.BoundedOrder.Basic
+import Mathlib.Order.BoundedOrder.Lattice
 
 /-!
 # Admissible pairs for the candidate constructor

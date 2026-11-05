@@ -1,9 +1,7 @@
 module
 
-public import Hstar.PairEnumeration
 public import Search.HeadEval
 public import Search.StressPairs
-public import Hstar.ContinuationPairs
 
 /-! Bounded evidence about the generated family, not a completeness decision. -/
 

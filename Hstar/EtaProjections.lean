@@ -1,7 +1,12 @@
 module
 
-public import Hstar.BohmStrictness
-public import Hstar.Semi
+public import Hstar.CandidatePairs
+public import Hstar.EtaCompare
+import Hstar.BohmCover
+import Hstar.BohmStrictness
+import Hstar.HeadReadback
+import Hstar.Semi
+import Mathlib.Order.Fin.Basic
 
 /-!
 # Idempotence below identity

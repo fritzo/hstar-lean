@@ -1,6 +1,10 @@
 module
 
 public import Hstar.GenericHeadTests
+public import Hstar.Constants
+import Hstar.BohmStrictness
+import Hstar.HeadReadback
+import Mathlib.Data.List.OfFn
 
 /-!
 # Finite witnesses and symbolic templates for head shapes
@@ -140,19 +144,6 @@ theorem joinFree_foldl_app {α : Type} (xs : List (Expr α)) (f : Expr α)
 end Expr
 
 namespace Observation.Behavior
-
-theorem eq_of_applyList_ofFn (n : Nat) (f g : Behavior)
-    (h : ∀ inputs : Fin n → Behavior, applyList f (List.ofFn inputs) =
-      applyList g (List.ofFn inputs)) : f = g := by
-  induction n generalizing f g with
-  | zero => exact h Fin.elim0
-  | succ n ih =>
-    apply ext
-    intro x
-    apply ih
-    intro inputs
-    simpa only [List.ofFn_succ, Fin.cases_zero, Fin.cases_succ, applyList] using
-      h (Fin.cases x inputs)
 
 end Observation.Behavior
 

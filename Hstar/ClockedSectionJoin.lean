@@ -1,8 +1,13 @@
 module
 
 public import Hstar.JoinedHeadSpine
-public import Hstar.ClockedProjection
-public import Hstar.EtaProjections
+public import Hstar.CostDemand
+import Hstar.BohmStrictness
+import Hstar.BoundedHeadExact
+import Hstar.ClockedProjection
+import Hstar.EtaProjections
+import Hstar.HeadSpineInversion
+import Mathlib.Data.List.Forall2
 
 /-!
 # A smaller source computation after pulling back joined section results

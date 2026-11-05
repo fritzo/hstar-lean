@@ -1,7 +1,8 @@
 module
 
 public import Hstar.EtaProjections
-public import Hstar.CallbackReconstruction
+public import Hstar.SemiJoin
+import Hstar.CallbackReconstruction
 
 /-!
 # Join preservation below identity

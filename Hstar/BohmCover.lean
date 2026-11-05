@@ -1,6 +1,8 @@
 module
 
 public import Hstar.NormalReadback
+public import Hstar.BohmApproximation
+import Hstar.HeadReadback
 
 /-!
 # Observational Böhm approximation

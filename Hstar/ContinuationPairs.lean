@@ -1,7 +1,9 @@
 module
 
-public import Hstar.PairApproximation
-public import Hstar.AdjointPairs
+public import Hstar.SemiCandidate
+import Hstar.AdjointPairs
+import Hstar.PairApproximation
+import Mathlib.Order.BoundedOrder.Lattice
 
 /-!
 # Continuation pairs and evaluation retractions

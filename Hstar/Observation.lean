@@ -1,7 +1,11 @@
 module
 
 public import Hstar.Syntax
-public import Mathlib.Data.List.Forall2
+public import Aesop.BuiltinRules
+public import Batteries.Data.List.Basic
+public import Mathlib.Tactic.Attr.Core
+public import Mathlib.Tactic.Basic
+public import Mathlib.Tactic.ToDual
 
 /-!
 # Finite head observations

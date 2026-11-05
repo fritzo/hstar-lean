@@ -1,6 +1,8 @@
 module
 
-public import Hstar.BohmStrictness
+public import Hstar.HeadExposure
+import Hstar.BohmStrictness
+import Mathlib.Data.Fin.Basic
 
 /-!
 # One head position suffices for convergence

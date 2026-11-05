@@ -1,9 +1,9 @@
 module
 
-public import Hstar.GeneratedPairs
 public import Hstar.SemiJoin
-public import Hstar.AdjointPairs
 public import Hstar.ContinuationPairs
+import Mathlib.Order.BoundedOrder.Lattice
+import Hstar.AdjointPairs
 
 /-! Checked stress pairs and observations for the completeness search. -/
 

@@ -2,7 +2,11 @@ module
 
 public import Hstar.BohmNaryEta
 public import Hstar.ExtendedPairs
-public import Hstar.PermutationReconstruction
+public import Hstar.ConjugationCompleteness
+import Hstar.AdjointPairs
+import Hstar.BohmCover
+import Hstar.PermutationReconstruction
+import Hstar.StrictPairCompleteness
 
 /-!
 # Reconstruction by finite normal callbacks

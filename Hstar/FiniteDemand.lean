@@ -1,6 +1,9 @@
 module
 
-public import Hstar.HeadReadback
+public import Hstar.HeadReplay
+import Hstar.HeadReadback
+import Mathlib.Data.List.Forall2
+import Mathlib.Data.Nat.Basic
 
 /-!
 # Finite computational demands

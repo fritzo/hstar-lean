@@ -1,6 +1,9 @@
 module
 
 public import Hstar.CutNormalTrees
+public import Hstar.AdaptiveMasks
+import Hstar.PairApproximation
+import Hstar.Semi
 
 /-!
 # Arbitrarily ranked normalizable masks for finite normal pairs

@@ -1,8 +1,9 @@
 module
 
-public import Hstar.CallbackObservations
 public import Hstar.BohmTopSubstitution
-public import Hstar.ExactArityClashes
+public import Hstar.ExactCallbacks
+import Hstar.CallbackObservations
+import Hstar.ExactStrictness
 
 /-!
 # A reduced exact reconstruction obligation

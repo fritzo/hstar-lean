@@ -1,6 +1,7 @@
 module
 
-public import Hstar.Separation
+public import Hstar.Constants
+import Mathlib.Tactic.Widget.Calc
 
 /-!
 # Finite lambda-kappa syntax for Böhm approximants

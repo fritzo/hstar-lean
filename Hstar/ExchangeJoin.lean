@@ -1,8 +1,14 @@
 module
 
 public import Hstar.BohmEta
-public import Hstar.BohmSpineMeet
-public import Hstar.PairReconstruction
+public import Hstar.GeneratedPairs
+public import Mathlib.Order.GaloisConnection.Defs
+import Hstar.AdjointPairs
+import Hstar.BohmCover
+import Hstar.BohmSpineMeet
+import Hstar.PairApproximation
+import Hstar.Semi
+import Mathlib.Data.Nat.Basic
 
 /-!
 # Joint reconstruction of identity and exchange

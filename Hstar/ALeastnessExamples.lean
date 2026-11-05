@@ -1,6 +1,9 @@
 module
 
-public import Hstar.ALeastness
+public import Hstar.AApplications
+public import Hstar.AlgebraicCasts
+import Hstar.ALeastness
+import Hstar.AdjointPairs
 
 /-!
 # A strict enlargement satisfying the core A bound and composition test

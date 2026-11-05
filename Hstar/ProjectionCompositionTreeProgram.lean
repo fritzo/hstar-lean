@@ -1,8 +1,9 @@
 module
 
-public import Hstar.ProjectionTreeProgram
-public import Hstar.TreeParserBuilders
 public import Hstar.ProjectionComposition
+public import Hstar.TreeCode
+public import Hstar.TreeDispatch
+import Hstar.TreeParserBuilders
 
 /-!
 # Computing finite projection composition on quoted syntax

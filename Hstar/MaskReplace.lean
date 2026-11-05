@@ -1,6 +1,8 @@
 module
 
 public import Hstar.MaskRank
+public import Hstar.HeadReplay
+import Mathlib.Data.List.Forall2
 
 /-! Inserting hereditary masks at arbitrary positions of a finite program. -/
 

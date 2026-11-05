@@ -1,6 +1,12 @@
 module
 
 public import Hstar.AlgebraicTypes
+public import Hstar.ConjugationCompleteness
+import Hstar.AApplications
+import Hstar.CallbackObservations
+import Hstar.MaskDensity
+import Hstar.ObservationContinuity
+import Hstar.ZeroCompositeDensity
 
 /-!
 # Constructor joins retain arbitrary observations of raw polynomial casts

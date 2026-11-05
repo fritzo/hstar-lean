@@ -2,7 +2,7 @@ module
 
 public import Hstar.TreeListProgram
 public import Hstar.ProgramTreeProgram
-public import Hstar.TreeParserBuilders
+import Hstar.TreeParserBuilders
 
 /-! # Compiled lists of projections and scoped programs -/
 

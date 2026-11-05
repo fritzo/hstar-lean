@@ -1,6 +1,8 @@
 module
 
 public import Hstar.HeadNormalForms
+import Hstar.PairApproximation
+import Hstar.Semi
 
 /-!
 # Finite normalization through two arrow layers

@@ -1,6 +1,10 @@
 module
 
-public import Hstar.ArgumentMasks
+public import Hstar.BohmNaryEta
+public import Hstar.NormalReadback
+public import Mathlib.Data.Fin.Tuple.Basic
+import Hstar.ArgumentMasks
+import Hstar.Semi
 
 /-!
 # Inverting uniform head-spine bounds

@@ -2,6 +2,8 @@ module
 
 public import Hstar.EtaCuts
 public import Hstar.NormalComputation
+import Hstar.BohmStrictness
+import Hstar.DeflationJoin
 
 /-!
 # Effective normal forms after finite eta cuts

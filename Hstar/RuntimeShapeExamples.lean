@@ -2,7 +2,6 @@ module
 
 public import Hstar.GenericHeadEvaluation
 public import Hstar.RuntimeShapeSource
-public import Hstar.JointStrictness
 
 /-! Checked runtime examples, including the two shape vectors from the
 design note, binder-dependent payloads, joins within a shape, and a genuine

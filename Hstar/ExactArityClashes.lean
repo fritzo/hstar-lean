@@ -1,6 +1,7 @@
 module
 
 public import Hstar.ExactStrictness
+import Hstar.TypeClashes
 
 /-!
 # Uniform exact witnesses for a misapplied section

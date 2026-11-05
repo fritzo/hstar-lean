@@ -1,6 +1,7 @@
 module
 
 public import Hstar.CallbackReconstruction
+import Hstar.PermutationReconstruction
 
 /-!
 # Exact witnesses for correlated callback reconstruction

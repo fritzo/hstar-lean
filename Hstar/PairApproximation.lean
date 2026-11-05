@@ -1,7 +1,7 @@
 module
 
-public import Hstar.BohmCover
-public import Hstar.GeneratedPairs
+public import Hstar.Bohm
+import Hstar.BohmCover
 
 /-!
 # Reducing A completeness to finite normal pairs

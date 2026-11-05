@@ -1,7 +1,11 @@
 module
 
-public import Hstar.PermutationReconstruction
-public import Mathlib.Data.List.FinRange
+public import Hstar.GeneratedPairs
+public import Hstar.HeadExposure
+public import Mathlib.Order.GaloisConnection.Defs
+import Hstar.AdjointPairs
+import Hstar.PermutationReconstruction
+import Mathlib.Data.List.FinRange
 
 /-!
 # Complete reconstruction of first-order head maps

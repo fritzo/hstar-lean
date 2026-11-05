@@ -1,6 +1,7 @@
 module
 
-public import Hstar.ExactStrictness
+public import Hstar.ExactCallbacks
+import Hstar.HeadReadback
 
 /-!
 # Successful finite callbacks suffice for A

@@ -1,6 +1,9 @@
 module
 
 public import Hstar.ADefinable
+public import Hstar.HeadExposure
+import Hstar.AdjointPairs
+import Hstar.ExactDensity
 
 /-! Exact head-context elimination for the finite implementation of A. -/
 

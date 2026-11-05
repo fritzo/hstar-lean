@@ -1,6 +1,7 @@
 module
 
 public import Hstar.ProjectionArgumentErasure
+import Hstar.DeflationCore
 
 /-!
 # A balanced nonlinear join: identity and function squaring

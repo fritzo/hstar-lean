@@ -1,7 +1,9 @@
 module
 
-public import Hstar.Constants
-public import Mathlib.Data.List.OfFn
+public import Hstar.Behavior
+public import Mathlib.Tactic.ToAdditive
+import Hstar.Constants
+import Mathlib.Data.List.OfFn
 
 /-!
 # Exposing a finite head observation with symbolic arguments
@@ -26,6 +28,20 @@ namespace Behavior
 def applyList (f : Behavior) : List Behavior → Behavior
   | [] => f
   | x :: xs => applyList (app f x) xs
+
+/-- Behaviors agreeing after every finite argument vector are equal. -/
+theorem eq_of_applyList_ofFn (n : Nat) (f g : Behavior)
+    (h : ∀ inputs : Fin n → Behavior, applyList f (List.ofFn inputs) =
+      applyList g (List.ofFn inputs)) : f = g := by
+  induction n generalizing f g with
+  | zero => exact h Fin.elim0
+  | succ n ih =>
+    apply ext
+    intro x
+    apply ih
+    intro inputs
+    simpa only [List.ofFn_succ, Fin.cases_zero, Fin.cases_succ, applyList] using
+      h (Fin.cases x inputs)
 
 theorem applyList_mono {f g : Behavior} (h : f ≤ g) (xs : List Behavior) :
     applyList f xs ≤ applyList g xs := by

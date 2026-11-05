@@ -1,6 +1,8 @@
 module
 
-public import Hstar.ProjectionNormalizerTreeProgram
+public import Hstar.BohmRenamingTreeProgram
+public import Hstar.CertificateTreeOperations
+import Hstar.ProjectionNormalizerTreeProgram
 
 /-! # Executable finite eta and identity comparison -/
 

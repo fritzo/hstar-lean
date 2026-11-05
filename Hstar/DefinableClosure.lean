@@ -1,6 +1,7 @@
 module
 
 public import Hstar.LeastFixedPoint
+import Mathlib.Tactic.Widget.Calc
 
 /-!
 # A finite SKJ implementation of the corrected closure operator

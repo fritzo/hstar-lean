@@ -1,6 +1,8 @@
 module
 
 public import Hstar.ProbeTags
+import Mathlib.Data.Nat.Basic
+import Mathlib.Order.RelClasses
 
 /-! Type regions and variable sharing during comparison with an eta-expanded head. -/
 

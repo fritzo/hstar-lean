@@ -1,6 +1,12 @@
 module
 
-public import Hstar.SectionTrees
+public import Hstar.CallbackObservations
+import Hstar.AdjointPairs
+import Hstar.BohmStrictness
+import Hstar.BohmTopSubstitution
+import Hstar.ExactStrictness
+import Hstar.PermutationReconstruction
+import Hstar.TypeClashes
 
 /-!
 # Exact pairs are dense in the original generated candidate

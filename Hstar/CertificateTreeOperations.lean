@@ -3,6 +3,7 @@ module
 public import Hstar.ProjectionCompositionTreeProgram
 public import Hstar.MaskChain
 public import Hstar.WideMasks
+public import Hstar.TreeParserBuilders
 
 /-! # Finite syntax operations used by normalization-rule validation -/
 

@@ -1,7 +1,12 @@
 module
 
 public import Hstar.PairClosure
-public import Hstar.ArityAdjoints
+public import Hstar.ContinuationPairs
+public import Hstar.SemiJoin
+import Hstar.AdjointPairs
+import Hstar.ArityAdjoints
+import Hstar.PairReconstruction
+import Hstar.Semi
 
 /-!
 # A finite candidate with the missing binder and evaluation constructors

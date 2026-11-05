@@ -1,6 +1,9 @@
 module
 
-public import Hstar.Div
+public import Hstar.Constants
+public import Hstar.DefinableClosure
+import Mathlib.Order.BoundedOrder.Lattice
+import Mathlib.Tactic.Widget.Calc
 
 /-!
 # Safe checks for head arity errors

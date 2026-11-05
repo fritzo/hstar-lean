@@ -1,8 +1,13 @@
 module
 
-public import Hstar.MaskObservation
 public import Hstar.PairHeadState
-public import Hstar.ZeroCompositeDensity
+public import Hstar.MaskRank
+import Hstar.AdjointPairs
+import Hstar.BohmStrictness
+import Hstar.CallbackObservations
+import Hstar.MaskObservation
+import Hstar.PairApproximation
+import Hstar.ZeroCompositeDensity
 
 /-!
 # Joint observation density of finite hereditary eta masks

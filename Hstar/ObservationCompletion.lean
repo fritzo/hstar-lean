@@ -1,7 +1,8 @@
 module
 
 public import Hstar.GeneratedPairs
-public import Mathlib.Order.CompleteLattice.Basic
+public import Mathlib.Order.CompleteLattice.Defs
+import Mathlib.Order.CompleteLattice.Basic
 
 /-!
 # Completion of the observational join order

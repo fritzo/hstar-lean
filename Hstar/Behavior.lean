@@ -2,6 +2,7 @@ module
 
 public import Hstar.Computation
 public import Hstar.Algebra
+public import Mathlib.Order.BoundedOrder.Basic
 
 /-!
 # The concrete observational quotient

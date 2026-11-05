@@ -1,6 +1,13 @@
 module
 
-public import Hstar.StructuralReconstruction
+public import Hstar.GeneratedPairs
+public import Hstar.HeadExposure
+public import Mathlib.Order.GaloisConnection.Defs
+import Hstar.AdjointPairs
+import Hstar.PermutationReconstruction
+import Hstar.SemiCandidate
+import Hstar.StructuralReconstruction
+import Mathlib.Data.List.FinRange
 
 /-!
 # Complete reconstruction of heads with vars and observation constants

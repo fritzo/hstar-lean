@@ -1,6 +1,7 @@
 module
 
 public import Hstar.BohmRobustness
+public import Hstar.BohmStrictness
 
 /-! The robust-argument decision theorem under semantic strictness and a
 single hole occurrence per path. Positions in Lean are numbered from zero. -/

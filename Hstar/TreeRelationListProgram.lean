@@ -1,6 +1,7 @@
 module
 
 public import Hstar.TreeParserBuilders
+public import Hstar.TreeOptionProgram
 
 /-! # Checking indexed lists of certificates with an explicit element checker -/
 

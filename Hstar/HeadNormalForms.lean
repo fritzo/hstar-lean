@@ -1,6 +1,7 @@
 module
 
 public import Hstar.RigidifyingHeads
+import Hstar.BohmStrictness
 
 /-!
 # Structural normalization with a BOT-controlled head

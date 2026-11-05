@@ -1,7 +1,11 @@
 module
 
 public import Hstar.Combinators
-public import Mathlib.Order.Hom.Basic
+public import Aesop.BuiltinRules
+public import Mathlib.Order.Defs.Lattice
+public import Mathlib.Tactic.Basic
+import Mathlib.Order.Basic
+import Mathlib.Tactic.Finiteness.Attr
 
 /-!
 # Algebraic proof interface

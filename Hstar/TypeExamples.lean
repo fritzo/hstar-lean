@@ -1,6 +1,10 @@
 module
 
-public import Hstar.BasicTypes
+public import Hstar.Bool
+public import Hstar.Box
+public import Hstar.Maybe
+public import Hstar.Prod
+public import Hstar.Sum
 
 /-!
 # Checked boundaries for basic type generalization

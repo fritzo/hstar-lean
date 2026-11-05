@@ -1,6 +1,9 @@
 module
 
 public import Hstar.PairHeadState
+public import Hstar.HeadSpecialization
+import Hstar.ClockedProjection
+import Hstar.HeadSpineInversion
 
 /-!
 # Uniform cancellation contexts in the reconstruction induction

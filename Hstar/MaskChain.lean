@@ -1,6 +1,7 @@
 module
 
 public import Hstar.CutDecoration
+public import Hstar.MaskRank
 
 /-!
 # Shared projection chains

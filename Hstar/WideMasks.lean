@@ -1,7 +1,12 @@
 module
 
-public import Hstar.MaskedNormalForms
 public import Hstar.RigidNormalForms
+public import Hstar.ConjugationCompleteness
+public import Hstar.MaskRank
+public import Hstar.ProjectionNormalForms
+import Hstar.MaskDensity
+import Hstar.PairApproximation
+import Hstar.Semi
 
 /-!
 # Increasing the arity of an eta mask's base

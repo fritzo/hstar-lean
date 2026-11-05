@@ -1,6 +1,10 @@
 module
 
 public import Hstar.AdaptivePairNormal
+import Hstar.BohmApproximation
+import Hstar.MaskDensity
+import Hstar.PairApproximation
+import Hstar.ZeroCompositeDensity
 
 /-!
 # A is the supremum of Boolean-certified adaptive pairs

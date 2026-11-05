@@ -1,6 +1,8 @@
 module
 
-public import Hstar.BohmCover
+public import Hstar.Bohm
+public import Hstar.HeadExposure
+import Hstar.NormalReadback
 
 /-! Scope-preserving renaming and a structural weight for finite normal trees. -/
 

@@ -1,6 +1,8 @@
 module
 
-public import Hstar.AlgebraicTypes
+public import Hstar.AApplications
+public import Hstar.AlgebraicCasts
+import Hstar.AlgebraicTypes
 
 /-!
 # Semantic leastness from the current A theory

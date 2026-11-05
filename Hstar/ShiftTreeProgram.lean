@@ -1,6 +1,8 @@
 module
 
-public import Hstar.ProgramTreeProgram
+public import Hstar.BoundedNatTreeProgram
+public import Hstar.TreeDispatch
+import Mathlib.Data.Fin.Basic
 
 /-!
 # Capture-avoiding shifts of quoted scoped programs

@@ -1,6 +1,8 @@
 module
 
-public import Hstar.HeadSpineInversion
+public import Hstar.BohmNaryEta
+public import Mathlib.Data.Fin.Tuple.Basic
+import Hstar.HeadSpineInversion
 
 /-!
 # Inversion below two joined variable heads

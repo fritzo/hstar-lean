@@ -1,6 +1,8 @@
 module
 
 public import Hstar.PolynomialClosure
+public import Hstar.AlgebraicCasts
+import Hstar.AApplications
 
 /-!
 # Raw MAAYBE, SUUM, and PROOD are closures

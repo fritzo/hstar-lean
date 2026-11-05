@@ -1,8 +1,11 @@
 module
 
-public import Hstar.ProjectionTreeProgram
 public import Hstar.TreeParserBuilders
 public import Hstar.ExecutableDecorationCode
+public import Hstar.TreeDecorationCode
+public import Hstar.TreeDispatch
+public import Hstar.TreeOptionProgram
+import Hstar.ProjectionTreeProgram
 
 /-!
 # Recursive checking of projection-executableDecoration trees

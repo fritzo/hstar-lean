@@ -1,8 +1,12 @@
 module
 
-public import Hstar.BohmCover
-public import Hstar.StrictPairCompleteness
-public import Hstar.SemiJoin
+public import Hstar.Bohm
+public import Hstar.SemiCandidate
+import Hstar.BohmCover
+import Hstar.Div
+import Hstar.SemiJoin
+import Hstar.StrictPairCompleteness
+import Mathlib.Order.BoundedOrder.Lattice
 
 /-!
 # Finite generated clash witnesses for SEMI

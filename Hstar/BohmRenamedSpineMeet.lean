@@ -1,7 +1,11 @@
 module
 
-public import Hstar.EtaProjections
-public import Hstar.BohmEta
+public import Hstar.EtaCompare
+import Hstar.BohmEta
+import Hstar.EtaProjections
+import Hstar.HeadReadback
+import Hstar.NormalReadback
+import Mathlib.Order.Fin.Basic
 
 /-!
 # Simultaneous spine bounds through arbitrary variable maps

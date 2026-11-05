@@ -2,6 +2,7 @@ module
 
 public import Hstar.ShiftTreeProgram
 public import Hstar.TreeParserBuilders
+import Mathlib.Order.Fin.Basic
 
 /-!
 # Capture-avoiding replacement for checking beta steps

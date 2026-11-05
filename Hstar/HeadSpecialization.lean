@@ -1,6 +1,6 @@
 module
 
-public import Hstar.HeadSpineInversion
+public import Hstar.NormalReadback
 
 /-! Holding all but one symbolic variable fixed at supplied closed programs. -/
 

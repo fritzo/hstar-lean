@@ -2,6 +2,7 @@ module
 
 public import Hstar.ContinuationClosure
 public import Hstar.SemiJoin
+import Hstar.AdjointPairs
 
 /-!
 # Continuation retractions beyond tuple arities

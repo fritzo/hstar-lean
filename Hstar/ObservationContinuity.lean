@@ -1,6 +1,7 @@
 module
 
 public import Hstar.HeadExposure
+public import Hstar.Solvability
 
 /-!
 # Finite-observation continuity of program contexts

@@ -1,6 +1,7 @@
 module
 
 public import Hstar.DefinableClosure
+import Mathlib.Tactic.Widget.Calc
 
 /-!
 # DIV is SKJ-definable and has exactly two inhabitants

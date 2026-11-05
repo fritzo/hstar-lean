@@ -1,6 +1,7 @@
 module
 
 public import Hstar.HereditaryCasts
+import Hstar.CallbackObservations
 
 /-!
 # Typed observation covers and the remaining hereditary closure premise

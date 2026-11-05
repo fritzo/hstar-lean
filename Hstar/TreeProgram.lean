@@ -2,6 +2,8 @@ module
 
 public import Hstar.QuotedTree
 public import Hstar.OptimizedAbstraction
+public import Hstar.LeastFixedPoint
+import Mathlib.Tactic.Widget.Calc
 
 /-!
 # First-order recursive programs on quoted trees

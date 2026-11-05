@@ -1,9 +1,13 @@
 module
 
 public import Hstar.CostDemand
-public import Hstar.BoundedHeadExact
-public import Hstar.HeadSpecialization
-public import Hstar.BohmStrictness
+public import Hstar.BohmNaryEta
+public import Mathlib.Data.Fin.Tuple.Basic
+import Hstar.BohmStrictness
+import Hstar.BoundedHeadExact
+import Hstar.HeadSpecialization
+import Hstar.HeadSpineInversion
+import Mathlib.Data.List.Forall2
 
 /-!
 # Cost of a uniformly decreasing unary context

@@ -1,6 +1,7 @@
 module
 
-public import Hstar.CheckedDescriptorTreeProgram
+public import Hstar.ObservationCompletion
+import Hstar.CheckedDescriptorTreeProgram
 
 /-! # Definability of the simple type constructor A
 

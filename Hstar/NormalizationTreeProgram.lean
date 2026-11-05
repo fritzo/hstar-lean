@@ -5,6 +5,7 @@ public import Hstar.ReplaceTreeProgram
 public import Hstar.DecorationListTreeProgram
 public import Hstar.SyntaxListTreeProgram
 public import Hstar.ExecutableNormalizationCode
+public import Hstar.TreeNormalizationCode
 
 /-!
 # The concrete recursive normalization-certificate validator

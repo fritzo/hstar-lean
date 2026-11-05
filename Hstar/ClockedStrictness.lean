@@ -1,6 +1,14 @@
 module
 
-public import Hstar.ClockedProjection
+public import Hstar.HeadReplay
+public import Hstar.Solvability
+public import Mathlib.Data.Fin.Tuple.Basic
+import Hstar.BohmStrictness
+import Hstar.BoundedHeadExact
+import Hstar.CostDemand
+import Hstar.HeadSpecialization
+import Hstar.HeadSpineInversion
+import Hstar.SemiCandidate
 
 /-!
 # Strict contexts expose their input at a smaller computational cost

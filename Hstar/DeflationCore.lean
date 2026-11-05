@@ -1,8 +1,9 @@
 module
 
 public import Hstar.EtaProjections
-public import Hstar.ExactArityClashes
-public import Hstar.CallbackObservations
+public import Hstar.ExactStrictness
+import Hstar.CallbackObservations
+import Hstar.ExactArityClashes
 
 /-!
 # One finite constant spine extracts identity from every nonzero deflation

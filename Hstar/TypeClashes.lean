@@ -1,7 +1,11 @@
 module
 
-public import Hstar.SemiSeparation
-public import Hstar.SemiRepair
+public import Hstar.GeneratedPairs
+public import Hstar.HeadExposure
+public import Mathlib.Logic.Function.Iterate
+import Hstar.SemiRepair
+import Hstar.StrictPairCompleteness
+import Mathlib.Order.BoundedOrder.Lattice
 
 /-!
 # Uniform witnesses for the three annotation clash cases

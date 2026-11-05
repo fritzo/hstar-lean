@@ -1,6 +1,8 @@
 module
 
-public import Hstar.FiniteDemand
+public import Hstar.HeadReplay
+import Mathlib.Data.List.Forall2
+import Mathlib.Data.Nat.Basic
 
 /-!
 # Computational demands with a target cost bound

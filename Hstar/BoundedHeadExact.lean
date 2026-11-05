@@ -1,6 +1,7 @@
 module
 
 public import Hstar.BoundedHead
+import Mathlib.Data.Nat.Basic
 
 /-! Symbolic capture when the full argument stack is available. -/
 

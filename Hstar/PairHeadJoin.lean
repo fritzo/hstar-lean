@@ -2,6 +2,7 @@ module
 
 public import Hstar.PairHeadState
 public import Hstar.ClockedSectionJoin
+import Hstar.EtaProjections
 
 /-! A correlated reconstruction step for joined section outputs. -/
 

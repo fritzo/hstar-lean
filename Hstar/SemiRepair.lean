@@ -2,6 +2,7 @@ module
 
 public import Hstar.HeadExposure
 public import Hstar.SemiCandidate
+import Mathlib.Data.List.OfFn
 
 /-!
 # SEMI repair from finite head information

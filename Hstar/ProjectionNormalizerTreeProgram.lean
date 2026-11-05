@@ -2,6 +2,7 @@ module
 
 public import Hstar.BohmVariableApplicationProgram
 public import Hstar.NormalizationTreeProgram
+import Mathlib.Order.Fin.Basic
 
 /-! # A finite program for projection normalization
 

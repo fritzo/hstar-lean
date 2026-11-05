@@ -1,7 +1,9 @@
 module
 
-public import Hstar.MaskRank
-public import Hstar.DeflationJoin
+public import Hstar.EtaProjections
+import Hstar.DeflationJoin
+import Hstar.MaskRank
+import Mathlib.Order.RelClasses
 
 /-! Effective composition and observation constants for finite eta projections. -/
 

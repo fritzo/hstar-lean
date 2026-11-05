@@ -3,6 +3,7 @@ module
 public import Hstar.HeadCheck
 public import Hstar.CandidatePairs
 public import Hstar.FixedPointApproximation
+import Mathlib.Order.BoundedOrder.Lattice
 
 /-!
 # A finite recursive enumeration of pairs

@@ -1,8 +1,9 @@
 module
 
-public import Hstar.AApplications
 public import Hstar.TypedCallbacks
 public import Hstar.TypeClosure
+public import Hstar.ADefinable
+import Hstar.AApplications
 
 /-!
 # Raw A casts for hereditary arrow codes

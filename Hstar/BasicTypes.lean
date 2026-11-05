@@ -1,12 +1,12 @@
 module
 
-public import Hstar.Unit
-public import Hstar.Bool
-public import Hstar.Box
-public import Hstar.Prod
-public import Hstar.Sum
-public import Hstar.Nuum
-public import Hstar.Num
+public import Hstar.AApplications
+public import Hstar.Boool
+import Hstar.AdjointPairs
+import Hstar.ConjugationCompleteness
+import Hstar.Div
+import Hstar.Semi
+import Hstar.TypeIntersection
 
 /-!
 # Basic type rule interface

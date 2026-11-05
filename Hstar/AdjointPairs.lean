@@ -1,7 +1,10 @@
 module
 
-public import Hstar.SemiCandidate
-public import Mathlib.Order.GaloisConnection.Basic
+public import Hstar.GeneratedPairs
+public import Mathlib.Order.GaloisConnection.Defs
+import Hstar.Div
+import Hstar.SemiCandidate
+import Mathlib.Order.BoundedOrder.Lattice
 
 /-!
 # Maximal admissible partners from adjunctions

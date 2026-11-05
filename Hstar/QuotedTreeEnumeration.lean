@@ -2,6 +2,7 @@ module
 
 public import Hstar.QuotedTree
 public import Hstar.ObservationCompletion
+public import Hstar.ContinuationPairs
 
 /-!
 # A finite SKJ enumerator for every finite quoted binary tree

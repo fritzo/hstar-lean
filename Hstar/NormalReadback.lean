@@ -1,7 +1,12 @@
 module
 
 public import Hstar.BoundedHead
-public import Hstar.BohmApproximation
+public import Hstar.Bohm
+public import Hstar.FiniteDemand
+import Hstar.HeadReadback
+import Mathlib.Data.List.Forall2
+import Mathlib.Data.Nat.Basic
+import Mathlib.Order.RelClasses
 
 /-!
 # Normal readback for finite demands

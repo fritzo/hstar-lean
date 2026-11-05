@@ -2,6 +2,7 @@ module
 
 public import Hstar.SemiJoin
 public import Hstar.PairJoinObstruction
+import Hstar.AdjointPairs
 
 /-!
 # Join preservation by a Church-pair aggregate

@@ -1,6 +1,7 @@
 module
 
-public import Hstar.TreeDecorationCode
+public import Hstar.CutDecoration
+public import Hstar.TreeCode
 
 /-! # Decoration codes retaining the operands needed for execution
 

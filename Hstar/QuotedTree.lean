@@ -1,6 +1,7 @@
 module
 
-public import Hstar.ContinuationPairs
+public import Hstar.Behavior
+public import Mathlib.Tactic.ToAdditive
 
 /-!
 # Quoted finite binary trees

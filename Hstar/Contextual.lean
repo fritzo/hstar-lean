@@ -1,6 +1,7 @@
 module
 
 public import Hstar.Observation
+import Mathlib.Data.List.Forall2
 
 /-!
 # Contextual observations and genericity

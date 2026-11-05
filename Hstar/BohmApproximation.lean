@@ -1,7 +1,7 @@
 module
 
 public import Hstar.Bohm
-public import Hstar.ObservationContinuity
+import Hstar.ObservationContinuity
 
 /-!
 # Reducing observational Böhm approximation to head observations

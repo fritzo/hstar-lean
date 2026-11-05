@@ -1,6 +1,12 @@
 module
 
-public import Hstar.PolynomialErasure
+public import Hstar.ADefinable
+public import Hstar.PolynomialCasts
+public import Hstar.SemiJoin
+import Hstar.AApplications
+import Hstar.ArgumentMasks
+import Hstar.PolynomialErasure
+import Hstar.PolynomialRounding
 
 /-!
 # Finite A generators for all finite Church polynomial signatures

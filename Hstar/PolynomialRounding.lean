@@ -1,6 +1,12 @@
 module
 
 public import Hstar.PolynomialCasts
+public import Hstar.ExactStrictness
+import Hstar.AApplications
+import Hstar.BohmStrictness
+import Hstar.EtaProjections
+import Hstar.ExactArityClashes
+import Mathlib.Data.List.OfFn
 
 /-! One raw cast rounds a finite valid polynomial program to constructor joins. -/
 

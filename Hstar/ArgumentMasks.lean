@@ -1,9 +1,15 @@
 module
 
-public import Hstar.BohmNaryEta
-public import Hstar.ExtendedFirstOrder
-public import Mathlib.Data.List.Forall2
-public import Mathlib.Data.List.FinRange
+public import Hstar.ExtendedPairs
+public import Hstar.FirstOrderReconstruction
+public import Hstar.HeadReadback
+public import Mathlib.Data.Fin.Tuple.Basic
+import Hstar.AdjointPairs
+import Hstar.ExtendedFirstOrder
+import Hstar.NormalReadback
+import Mathlib.Data.List.FinRange
+import Mathlib.Data.List.Forall2
+import Mathlib.Data.List.OfFn
 
 /-!
 # Finite partial argument maps and their adjunctions

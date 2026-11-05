@@ -1,8 +1,9 @@
 module
 
-public import Hstar.PolynomialData
 public import Hstar.TypeIntersection
 public import Hstar.ConstructorMerging
+public import Hstar.AlgebraicTypes
+import Hstar.PolynomialData
 
 /-! # Disambiguated optional values -/
 

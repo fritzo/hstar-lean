@@ -1,6 +1,7 @@
 module
 
-public import Hstar.DecorationCompositionTreeProgram
+public import Hstar.CertificateTreeOperations
+public import Hstar.ExecutableDecorationCode
 
 /-! # Reusing program-list operations on executable decoration codes -/
 

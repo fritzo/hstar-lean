@@ -2,6 +2,7 @@ module
 
 public import Hstar.CutNormalization
 public import Hstar.CutSubstitutionLaws
+public import Mathlib.Data.List.Basic
 
 /-!
 # Appending a fresh neutral argument to a finite certificate

@@ -1,7 +1,11 @@
 module
 
 public import Hstar.ExactCallbacks
-public import Hstar.BohmStrictness
+import Hstar.BohmStrictness
+import Hstar.HeadReadback
+import Hstar.PermutationReconstruction
+import Hstar.StrictPairCompleteness
+import Hstar.TypeClashes
 
 /-!
 # Exact approximation of DIV/BOT in finite callbacks

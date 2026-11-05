@@ -1,6 +1,6 @@
 module
 
-public import Hstar.RuntimeShapes
+public import Hstar.GenericHeadTests
 
 /-!
 # A bounded evaluator producing generic head certificates

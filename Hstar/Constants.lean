@@ -2,6 +2,8 @@ module
 
 public import Hstar.Solvability
 public import Hstar.FixedPoint
+import Mathlib.Data.Nat.Basic
+import Mathlib.Tactic.Widget.Calc
 
 /-!
 # Finite definitions of the observation constants

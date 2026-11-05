@@ -1,6 +1,7 @@
 module
 
 public import Hstar.WideMasks
+import Hstar.BohmStrictness
 
 /-!
 # Projection cuts of ignored argument prefixes

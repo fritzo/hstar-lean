@@ -1,6 +1,7 @@
 module
 
-public import Hstar.Constants
+public import Hstar.Solvability
+import Hstar.Constants
 
 /-!
 # Operational leastness of a finite fixed-point combinator

@@ -2,6 +2,9 @@ module
 
 public import Hstar.EtaProjections
 public import Hstar.BohmEta
+public import Hstar.HeadReadback
+import Hstar.BohmStrictness
+import Mathlib.Data.Fin.SuccPred
 
 /-!
 # Finite normal forms for hereditary eta cuts

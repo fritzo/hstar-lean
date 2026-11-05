@@ -1,6 +1,6 @@
 module
 
-public import Hstar.DataConstructors
+public import Hstar.ScopedExpr
 
 /-! # Shared payload merging for tagged constructors -/
 

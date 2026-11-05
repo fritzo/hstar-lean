@@ -1,8 +1,13 @@
 module
 
-public import Hstar.AApplications
-public import Hstar.BinarySelectors
 public import Hstar.DataConstructors
+public import Hstar.ADefinable
+public import Hstar.SemiJoin
+import Hstar.AApplications
+import Hstar.BinarySelectors
+import Hstar.ConjugationCompleteness
+import Hstar.Semi
+import Hstar.SemiRepair
 
 /-! The raw polymorphic Boolean cast is already a closure. -/
 

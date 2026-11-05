@@ -1,8 +1,9 @@
 module
 
-public import Hstar.EtaScope
-public import Hstar.EtaCompare
-public import Hstar.EtaErrors
+public import Hstar.BohmRename
+public import Hstar.ProbeTags
+import Hstar.HeadReadback
+import Hstar.NormalReadback
 
 /-! Semantic equations for the shared type assignment used in eta separation. -/
 

@@ -1,6 +1,10 @@
 module
 
-public import Hstar.DeflationJoin
+public import Hstar.EtaCompare
+import Hstar.CallbackReconstruction
+import Hstar.EtaProjections
+import Hstar.Semi
+import Mathlib.Order.Fin.Basic
 
 /-! Binary operations below J split into their two unary slices. -/
 

@@ -1,7 +1,7 @@
 module
 
-public import Hstar.ExactCallbackInduction
-public import Hstar.DeflationJoin
+public import Hstar.ExactCallbacks
+import Hstar.DeflationJoin
 
 /-!
 # Pulling joined section trees through a retraction

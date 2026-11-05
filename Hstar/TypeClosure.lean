@@ -1,7 +1,7 @@
 module
 
-public import Hstar.TypeIntersection
 public import Hstar.ScopedExpr
+public import Hstar.DefinableClosure
 
 /-!
 # Atomic closures, hereditary conjugation, and recursion within closures

@@ -1,7 +1,9 @@
 module
 
-public import Hstar.MaskDensity
 public import Hstar.ProjectionNormalForms
+public import Hstar.ConjugationCompleteness
+public import Hstar.MaskRank
+import Hstar.MaskDensity
 
 /-!
 # Effective finite normal forms for the masked components

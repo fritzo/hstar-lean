@@ -1,7 +1,12 @@
 module
 
-public import Hstar.PairHeadJoin
 public import Hstar.ContextCancellation
+public import Hstar.ClockedSectionJoin
+import Hstar.AdjointPairs
+import Hstar.BoundedHeadExact
+import Hstar.PairHeadJoin
+import Hstar.PermutationReconstruction
+import Hstar.StrictPairCompleteness
 
 /-!
 # Reconstruction by successful source computation length

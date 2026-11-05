@@ -1,7 +1,7 @@
 module
 
-public import Hstar.TreeNormalizationCode
 public import Hstar.ExecutableDecorationCode
+public import Hstar.CutNormalization
 
 /-! # Executable codes returned by normalization-certificate validation
 

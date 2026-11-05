@@ -1,7 +1,12 @@
 module
 
-public import Hstar.Semi
 public import Hstar.ObservationCompletion
+public import Hstar.Bohm
+public import Hstar.ContinuationPairs
+public import Hstar.SemiJoin
+import Hstar.AdjointPairs
+import Hstar.PairApproximation
+import Hstar.Semi
 
 /-!
 # Observation reconstruction for A

@@ -1,6 +1,6 @@
 module
 
-public import Hstar.Div
+public import Hstar.Solvability
 
 /-!
 # Finite trace witnesses for failed comparisons

@@ -1,7 +1,9 @@
 module
 
-public import Hstar.Semi
-public import Hstar.TypeIntersection
+public import Hstar.SemiCandidate
+import Hstar.Semi
+import Hstar.TypeIntersection
+import Mathlib.Order.BoundedOrder.Lattice
 
 /-! # UNIT: the finite closure with inhabitants I and TOP -/
 

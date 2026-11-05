@@ -1,6 +1,7 @@
 module
 
-public import Hstar.FiniteDemand
+public import Hstar.HeadReplay
+import Mathlib.Data.Nat.Basic
 
 /-!
 # Finite symbolic head exploration

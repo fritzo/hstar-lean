@@ -1,6 +1,7 @@
 module
 
-public import Hstar.ConjugationCompleteness
+public import Hstar.GeneratedPairs
+import Hstar.SemiSeparation
 
 /-!
 # The self-application / constant-section stress case

@@ -1,7 +1,7 @@
 module
 
-public import Hstar.TreeParserBuilders
 public import Hstar.TreeDispatch
+public import Hstar.TreeCode
 
 /-! # Finite executable maps of de Bruijn indices
 

@@ -1,7 +1,19 @@
 module
 
-public import Hstar.DeflationCore
-public import Hstar.PairJoinObstruction
+public import Hstar.ConjugationCompleteness
+public import Hstar.ContinuationPairs
+public import Hstar.HeadExposure
+public import Hstar.SemiJoin
+import Hstar.AdjointPairs
+import Hstar.BohmStrictness
+import Hstar.CallbackObservations
+import Hstar.Div
+import Hstar.EtaProjections
+import Hstar.ExactStrictness
+import Hstar.HeadReadback
+import Hstar.ObservationContinuity
+import Hstar.PairJoinObstruction
+import Hstar.StrictPairCompleteness
 
 /-!
 # Join-preserving pairs cover every zero-composite observation

@@ -1,6 +1,7 @@
 module
 
 public import Hstar.EtaCompare
+import Mathlib.Order.Fin.Basic
 
 /-!
 # Finite variable application and eta expansion of normal trees

@@ -1,6 +1,7 @@
 module
 
 public import Hstar.HeadExposure
+import Mathlib.Data.Nat.Basic
 
 /-!
 # Observation-preserving symbolic head replay

@@ -1,6 +1,11 @@
 module
 
 public import Hstar.PolynomialClosure
+public import Hstar.ScopedExpr
+import Hstar.ExactArityClashes
+import Hstar.PolynomialRounding
+import Hstar.Semi
+import Mathlib.Data.List.OfFn
 
 /-!
 # Uniform rejection for every finite Church polynomial signature

@@ -2,6 +2,8 @@ module
 
 public import Hstar.ClosureTypeCodes
 public import Hstar.BasicTypes
+public import Hstar.AlgebraicTypes
+public import Hstar.Boox
 
 /-!
 # Exact old-type bridges and new type-code examples

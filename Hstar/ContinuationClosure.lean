@@ -1,6 +1,9 @@
 module
 
 public import Hstar.ContinuationPairs
+public import Hstar.HeadExposure
+import Hstar.AdjointPairs
+import Hstar.PairApproximation
 
 /-!
 # Joining continuation retractions while keeping their section fixed

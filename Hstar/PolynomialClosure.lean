@@ -1,6 +1,9 @@
 module
 
-public import Hstar.PolynomialRounding
+public import Hstar.PolynomialCasts
+public import Hstar.SemiJoin
+import Hstar.MaskDensity
+import Hstar.PolynomialRounding
 
 /-! Raw A casts for polynomial signatures are closures without an outer V. -/
 

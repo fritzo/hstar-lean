@@ -172,6 +172,11 @@ GitHub Actions; warnings are errors. There are no placeholder proofs or added
 calculus axioms. The A, SEMI, and basic type results use only Lean's standard `propext`,
 `Classical.choice`, and `Quot.sound`.
 
+`lake test` builds every target and runs `lake shake`, which fails on any
+import that contributes nothing and on any constant used only through a
+transitive import; `lake shake Hstar Search.Main --fix` repairs imports.
+CI runs the same test.
+
 For proof development use `lake build Hstar.Semi` so imported modules are
 rebuilt. To inspect an already built file use `lake env lean Hstar/Semi.lean`; interactive editing
 works with the [Lean VS Code extension](https://marketplace.visualstudio.com/items?itemName=leanprover.lean4).

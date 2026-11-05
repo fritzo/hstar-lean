@@ -1,6 +1,8 @@
 module
 
 public import Hstar.ProjectionArgumentErasure
+public import Hstar.HeadCheckArity
+import Hstar.DeflationCore
 
 /-!
 # Identity joined with any finite nonlinear function iteration

@@ -3,6 +3,8 @@ module
 public import Hstar.CheckedPairTreeProgram
 public import Hstar.EtaCompareTreeProgram
 public import Hstar.BohmWeightTreeProgram
+public import Hstar.NormalizationExecutionTreeProgram
+public import Hstar.QuotedPairDescriptor
 
 /-! # The complete finite admission program for A -/
 

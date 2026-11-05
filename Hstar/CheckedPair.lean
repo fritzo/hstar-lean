@@ -3,6 +3,7 @@ module
 public import Hstar.TreeNormalizationCode
 public import Hstar.AdaptiveDensity
 public import Hstar.QuotedTermEvaluation
+import Hstar.Semi
 
 /-!
 # A sound and covering finite certificate checker

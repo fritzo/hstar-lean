@@ -1,6 +1,11 @@
 module
 
 public import Hstar.EtaDecoration
+public import Hstar.EtaCompare
+public import Hstar.EtaErrors
+public import Hstar.EtaScope
+import Hstar.HeadReadback
+import Mathlib.Order.Fin.Basic
 
 /-!
 # Extracting a shared exact assignment from a failed eta comparison

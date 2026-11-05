@@ -1,7 +1,11 @@
 module
 
 public import Hstar.LeastFixedPoint
-public import Mathlib.Order.Bounds.Basic
+public import Mathlib.Data.Set.Operations
+public import Mathlib.Order.Bounds.Defs
+public import Mathlib.Tactic.ToAdditive
+import Mathlib.Data.List.Forall2
+import Mathlib.Data.Nat.Basic
 
 /-!
 # Finite observation approximation of operational fixed points

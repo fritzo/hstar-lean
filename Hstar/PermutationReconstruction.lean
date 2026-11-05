@@ -1,6 +1,9 @@
 module
 
-public import Hstar.PairReconstruction
+public import Hstar.GeneratedPairs
+public import Hstar.HeadExposure
+public import Mathlib.Order.GaloisConnection.Defs
+import Hstar.AdjointPairs
 
 /-!
 # Complete reconstruction of permutation head forms
@@ -62,19 +65,6 @@ theorem permutation_generated {α : Type} {xs ys : List α} (h : xs.Perm ys) :
     intro env f
     change applyList (app (Algebra.comp p.1 q.1) f) _ = _
     rw [comp_apply, hactp, hactq]
-
-theorem eq_of_applyList_ofFn (n : Nat) (f g : Behavior)
-    (h : ∀ env : Fin n → Behavior,
-      applyList f (List.ofFn env) = applyList g (List.ofFn env)) : f = g := by
-  induction n generalizing f g with
-  | zero => simpa only [List.ofFn_zero, applyList] using h Fin.elim0
-  | succ n ih =>
-    apply ext
-    intro x
-    apply ih
-    intro env
-    have hh := h (Fin.cases x env)
-    simpa only [List.ofFn_succ, Fin.cases_zero, Fin.cases_succ, applyList] using hh
 
 /-- A complete linear head case of A, with arbitrary admissible partner.
 The input argument list contains each variable exactly once. -/

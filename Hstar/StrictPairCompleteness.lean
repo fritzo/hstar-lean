@@ -1,7 +1,11 @@
 module
 
-public import Hstar.AdjointPairs
-public import Hstar.HeadReadback
+public import Hstar.HeadExposure
+public import Hstar.PairEnumeration
+import Hstar.AdjointPairs
+import Hstar.Div
+import Hstar.HeadReadback
+import Mathlib.Order.BoundedOrder.Lattice
 
 /-!
 # Completeness with DIV as retraction

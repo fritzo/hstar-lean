@@ -2,7 +2,12 @@ module
 
 public import Hstar.ExtendedPairs
 public import Hstar.FirstOrderReconstruction
-public import Mathlib.Data.List.Nodup
+import Hstar.AdjointPairs
+import Hstar.ArityAdjoints
+import Hstar.PermutationReconstruction
+import Hstar.StructuralReconstruction
+import Mathlib.Data.List.FinRange
+import Mathlib.Data.List.Nodup
 
 /-!
 # Complete first-order reconstruction, including unused binders

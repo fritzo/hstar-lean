@@ -1,6 +1,8 @@
 module
 
 public import Hstar.HeadReplay
+public import Hstar.Constants
+import Mathlib.Data.List.OfFn
 
 /-!
 # Finite readback of symbolic head forms

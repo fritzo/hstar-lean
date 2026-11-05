@@ -1,6 +1,8 @@
 module
 
 public import Hstar.QuotedTree
+public import Hstar.LeastFixedPoint
+import Mathlib.Tactic.Widget.Calc
 
 /-!
 # A finite SKJ interpreter for quoted finite SKJ syntax

@@ -1,6 +1,8 @@
 module
 
 public import Hstar.AritySections
+public import Hstar.EtaProjections
+import Hstar.PairApproximation
 
 /-!
 # Depth of hereditary eta masks

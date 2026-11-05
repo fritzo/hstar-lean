@@ -1,7 +1,7 @@
 module
 
-public import Hstar.TreeFunctions
 public import Hstar.TreeCode
+public import Hstar.TreeSyntax
 
 /-! # Explicit option sequencing for tree parsers -/
 

@@ -1,7 +1,10 @@
 module
 
-public import Hstar.PairApproximation
-public import Hstar.AdjointPairs
+public import Hstar.Constants
+public import Hstar.LeastFixedPoint
+public import Mathlib.Tactic.ToAdditive
+import Hstar.PairApproximation
+import Hstar.PairEnumeration
 
 /-!
 # Two obstacles to naive pair decomposition

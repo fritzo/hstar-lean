@@ -1,6 +1,7 @@
 name = "hstar"
 version = "0.1.0"
 defaultTargets = ["Hstar"]
+testDriver = "hstarTest"
 
 [leanOptions]
 autoImplicit = false
@@ -16,6 +17,10 @@ globs = ["Search.**"]
 [[lean_exe]]
 name = "pairSearch"
 root = "Search.Main"
+
+[[lean_exe]]
+name = "hstarTest"
+root = "Test.Main"
 
 [[require]]
 name = "mathlib"

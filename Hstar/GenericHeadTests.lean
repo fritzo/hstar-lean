@@ -1,6 +1,9 @@
 module
 
-public import Hstar.BohmStrictness
+public import Hstar.HeadExposure
+import Hstar.BohmStrictness
+import Hstar.HeadReadback
+import Mathlib.Data.List.OfFn
 
 /-!
 # Generic head tests on arbitrary finite programs

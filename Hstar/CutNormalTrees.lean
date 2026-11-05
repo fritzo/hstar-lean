@@ -1,6 +1,6 @@
 module
 
-public import Hstar.AdaptiveMasks
+public import Hstar.CutNeutralApplication
 
 /-! Finite normal Böhm trees have explicit cut-program certificates. -/
 

@@ -1,7 +1,8 @@
 module
 
 public import Hstar.BohmRename
-public import Hstar.SemiCandidate
+import Hstar.SemiCandidate
+import Mathlib.Data.Nat.Basic
 
 /-!
 # The head-shape constraint on finite normal retractions

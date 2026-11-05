@@ -1,7 +1,14 @@
 module
 
 public import Hstar.ArgumentMasks
-public import Hstar.BohmRenamedSpineMeet
+public import Hstar.BohmNaryEta
+import Hstar.AdjointPairs
+import Hstar.BohmRenamedSpineMeet
+import Hstar.EtaProjections
+import Hstar.NormalReadback
+import Hstar.PairApproximation
+import Hstar.Semi
+import Mathlib.Data.List.Forall2
 
 /-!
 # Joint reconstruction of identity and finite coordinate maps

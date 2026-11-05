@@ -1,6 +1,7 @@
 module
 
 public import Hstar.HereditaryCoverage
+import Hstar.StrictPairCompleteness
 
 /-!
 # The raw Church numeral A cast

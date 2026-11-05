@@ -1,6 +1,7 @@
 module
 
 public import Hstar.TreeOptionProgram
+import Mathlib.Data.Option.Basic
 
 /-!
 # Checking unary natural indices against a scope bound

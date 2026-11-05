@@ -1,7 +1,9 @@
 module
 
-public import Hstar.ExactDensity
-public import Hstar.ClockedStrictness
+public import Hstar.ExactCallbacks
+public import Hstar.HeadReadback
+import Hstar.BohmStrictness
+import Hstar.ExactDensity
 
 /-! Correlated pair observations as symbolic machine states. -/
 

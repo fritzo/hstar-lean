@@ -1,6 +1,7 @@
 module
 
-public import Hstar.TreeOptionProgram
+public import Hstar.TreeCode
+public import Hstar.TreeFunctions
 
 /-! # Scope-safe tree views and guards used by certificate parsing -/
 
