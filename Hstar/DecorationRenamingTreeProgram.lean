@@ -1,6 +1,5 @@
 module
 
-public import Hstar.ExecutableDecorationCode
 public import Hstar.IndexRenamingCode
 public import Hstar.NormalizationTreeProgram
 

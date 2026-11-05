@@ -1,6 +1,5 @@
 module
 
-public import Hstar.BohmRigidity
 public import Hstar.RobustHead
 public import Hstar.BohmKillingWitness
 

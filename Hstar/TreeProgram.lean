@@ -1,7 +1,6 @@
 module
 
 public import Hstar.QuotedTree
-public import Hstar.LeastFixedPoint
 public import Hstar.OptimizedAbstraction
 
 /-!

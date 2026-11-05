@@ -1,7 +1,6 @@
 module
 
 public import Hstar.BohmEta
-public import Hstar.HeadReadback
 
 /-! Finite eta expansion and comparison at arbitrary arity. -/
 

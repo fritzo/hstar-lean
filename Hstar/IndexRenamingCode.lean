@@ -2,7 +2,6 @@ module
 
 public import Hstar.TreeParserBuilders
 public import Hstar.TreeDispatch
-public import Hstar.LambdaSubstitution
 
 /-! # Finite executable maps of de Bruijn indices
 

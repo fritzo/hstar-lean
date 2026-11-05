@@ -1,9 +1,6 @@
 module
 
 public import Hstar.AlgebraicCasts
-public import Hstar.RigidNormalForms
-public import Hstar.HeadSpineInversion
-public import Hstar.ArityJoin
 
 /-! Finite answer-spine inversion for Church-encoded polynomial data. -/
 

@@ -1,6 +1,5 @@
 module
 
-public import Hstar.HeadReadback
 public import Hstar.BohmStrictness
 
 /-!

@@ -1,7 +1,6 @@
 module
 
 public import Hstar.PolynomialTypes
-public import Hstar.DataConstructors
 
 /-!
 # BOOX: the raw one-field tuple closure

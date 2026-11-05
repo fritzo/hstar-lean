@@ -1,7 +1,6 @@
 module
 
 public import Hstar.RigidNormalForms
-public import Hstar.BohmStrictness
 
 /-!
 # Rigid heads and uniform bottom probes

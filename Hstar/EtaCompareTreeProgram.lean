@@ -1,7 +1,6 @@
 module
 
 public import Hstar.ProjectionNormalizerTreeProgram
-public import Hstar.EtaCompare
 
 /-! # Executable finite eta and identity comparison -/
 

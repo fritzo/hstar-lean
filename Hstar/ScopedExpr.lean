@@ -1,6 +1,5 @@
 module
 
-public import Hstar.LambdaKappa
 public import Hstar.TreeCode
 public import Hstar.OptimizedAbstraction
 

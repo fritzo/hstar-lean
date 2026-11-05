@@ -1,7 +1,6 @@
 module
 
 public import Hstar.ProjectionNormalForms
-public import Hstar.LambdaSubstitution
 
 /-!
 # Finite programs with explicit projection nodes

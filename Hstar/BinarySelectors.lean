@@ -1,7 +1,6 @@
 module
 
 public import Hstar.DeflationJoin
-public import Hstar.BohmNaryEta
 
 /-! Binary operations below J split into their two unary slices. -/
 

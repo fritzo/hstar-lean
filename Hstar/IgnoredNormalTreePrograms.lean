@@ -1,7 +1,6 @@
 module
 
 public import Hstar.ProjectionNormalizerTreeProgram
-public import Hstar.IgnoredMasks
 
 /-! # Projection flags, ignored prefixes, and residual normal forms -/
 

@@ -1,7 +1,6 @@
 module
 
 public import Hstar.EtaProjections
-public import Hstar.ConjugationCompleteness
 public import Hstar.CallbackReconstruction
 
 /-!

@@ -1,7 +1,6 @@
 module
 
 public import Hstar.ArgumentMasks
-public import Hstar.Semi
 
 /-!
 # Inverting uniform head-spine bounds

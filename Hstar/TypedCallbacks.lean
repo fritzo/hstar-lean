@@ -1,7 +1,6 @@
 module
 
 public import Hstar.ExactStrictness
-public import Hstar.TypeClashes
 
 /-!
 # Reconstruction of simply typed callbacks

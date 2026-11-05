@@ -1,7 +1,6 @@
 module
 
 public import Hstar.BohmRename
-public import Hstar.HeadExposure
 public import Hstar.SemiCandidate
 
 /-!

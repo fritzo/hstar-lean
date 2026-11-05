@@ -2,7 +2,6 @@ module
 
 public import Hstar.DeflationCore
 public import Hstar.PairJoinObstruction
-public import Hstar.ObservationContinuity
 
 /-!
 # Join-preserving pairs cover every zero-composite observation

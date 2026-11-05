@@ -2,7 +2,6 @@ module
 
 public import Hstar.ProjectionComposition
 public import Hstar.ProjectionNormalForms
-public import Hstar.LambdaSubstitution
 
 /-!
 # Finite projection decorations

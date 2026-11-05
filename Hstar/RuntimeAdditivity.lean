@@ -1,6 +1,5 @@
 module
 
-public import Hstar.LambdaSubstitution
 public import Hstar.PairJoinObstruction
 public import Hstar.BohmStrictCallbacks
 

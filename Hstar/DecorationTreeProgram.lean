@@ -2,7 +2,6 @@ module
 
 public import Hstar.ProjectionTreeProgram
 public import Hstar.TreeParserBuilders
-public import Hstar.TreeDispatch
 public import Hstar.ExecutableDecorationCode
 
 /-!

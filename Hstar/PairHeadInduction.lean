@@ -1,6 +1,5 @@
 module
 
-public import Hstar.PairHeadState
 public import Hstar.PairHeadJoin
 public import Hstar.ContextCancellation
 

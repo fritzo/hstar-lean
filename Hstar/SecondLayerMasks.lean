@@ -1,6 +1,5 @@
 module
 
-public import Hstar.WideMasks
 public import Hstar.HeadNormalForms
 
 /-!
