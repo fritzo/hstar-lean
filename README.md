@@ -140,7 +140,8 @@ the shared proof interfaces and boundaries for generic dispatch. The
 the [A review guide](doc/a-review.md) gives its main dependencies and
 reproduction commands. The earlier [SEMI review checkpoint](doc/review-checkpoint.md)
 and [archived development history](doc/proof-history.md) retain prior milestones.
-The [module guide](doc/modules.md) indexes the library.
+The [module guide](doc/modules.md) indexes the library, and the generated
+[module index](doc/module-index.md) lists every module in dependency order.
 
 The original `Term.generatedPairs` and extended `Term.extendedPairs` are
 finite SKJ terms proved below A. Equality of either candidate with A remains

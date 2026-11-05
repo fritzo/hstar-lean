@@ -3,6 +3,8 @@
 This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.
+[The generated module index](module-index.md) lists every module in
+dependency order with its one-line summary.
 For the basic type layers and planned additions, see [basic-types.md](basic-types.md).
 For the three equivalent descriptions of A and the logical form of its
 specification, see [A characterizations](a-characterizations.md).
