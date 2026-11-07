@@ -165,6 +165,24 @@ theorem Cast.rejects_invalid {m : Nat} {arity : Fin m → Nat} (cast : Cast arit
   rw [semiCandidate_raise hn] at h
   exact erase_reflect_top arity _ (_root_.le_top.antisymm h)
 
+/-- The erasure error obligation is already below the raw cast, including
+on invalid inputs and for the empty signature. -/
+theorem Cast.erasure_obligation_le {m : Nat} {arity : Fin m → Nat} (cast : Cast arity)
+    (f : Behavior) : app (app semiCandidate (erase arity f)) ⊥ ≤ app cast.raw f := by
+  by_cases hf : Valid arity f
+  · have h := app_mono (le_refl semiCandidate) ((valid_iff_erase_le_identity arity f).mp hf)
+    rw [semiCandidate_identity] at h
+    have hb := app_mono h (le_refl (⊥ : Behavior))
+    rw [Observation.Behavior.identity_apply] at hb
+    exact hb.trans _root_.bot_le
+  · rw [cast.rejects_invalid f hf]
+    exact _root_.le_top
+
+theorem Cast.sup_erasure_obligation {m : Nat} {arity : Fin m → Nat} (cast : Cast arity)
+    (f : Behavior) : app cast.raw f =
+      app cast.raw f ⊔ app (app semiCandidate (erase arity f)) ⊥ :=
+  (sup_eq_left.mpr (cast.erasure_obligation_le f)).symm
+
 /-- Every cast implementing a finite Church polynomial signature is a closure. -/
 theorem Cast.closure {m : Nat} {arity : Fin m → Nat} (cast : Cast arity) :
     Observation.Behavior.closure cast.raw = cast.raw :=

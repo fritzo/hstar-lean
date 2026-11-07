@@ -1,6 +1,11 @@
 module
 
 public import Hstar.PomagmaRules
+public import Hstar.ABinderAudit
+public import Hstar.AIndexedRewriting
+public import Hstar.JoinContexts
+public import Hstar.PolynomialPayloads
+public import Hstar.ScottNumeralClosure
 public import Hstar.AJoin
 public import Hstar.PartialPolynomialTypes
 public import Hstar.PolynomialCompositionCounterexample

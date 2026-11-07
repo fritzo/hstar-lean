@@ -12,6 +12,7 @@ import Hstar.GenericHeadTests
 import Hstar.CastComposition
 import Hstar.PolynomialComposition
 import Hstar.AJoin
+import Hstar.Semi
 
 /-!
 # Named counterparts of Pomagma's reflection and cast rules
@@ -382,5 +383,55 @@ theorem suum_meet_maaybe :
       Fin.cases (some 1) (Fin.cases none Fin.elim0) := by
   funext i
   exact Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k)) i
+
+-- F: unequal-handler-count shortcuts, proved separately from the false
+-- generic different-count rule.
+
+private theorem semi_comp_two {arity : Fin 2 → Nat} (cast : Polynomial.Cast arity)
+    (hfirst : arity 1 = 0) : Algebra.comp rawSemi cast.raw = div := by
+  rw [rawSemi_eq_semiCandidate]
+  apply cast.comp_eq_div_of_rejects_constructors semiCandidate
+    semiCandidate_bot semiCandidate_top
+  intro v i xs hlen heval
+  exact semiCandidate_raise
+    (Polynomial.two_handler_constructor_not_le_identity arity hfirst v i xs hlen heval)
+
+private theorem two_comp_one {a : Fin 2 → Nat} {b : Fin 1 → Nat}
+    (ca : Polynomial.Cast a) (cb : Polynomial.Cast b)
+    (hneq : ∀ i, a 1 ≠ b i + 1) : Algebra.comp ca.raw cb.raw = div := by
+  apply cb.comp_eq_div_of_rejects_constructors ca.raw ca.bot ca.top
+  intro v i xs hlen heval
+  apply ca.rejects_invalid
+  intro hv
+  apply hneq i
+  have he (h : Behavior) : app v h = applyList h xs := by
+    simpa only [List.ofFn_succ, List.ofFn_zero, List.reverse_cons,
+      List.reverse_nil, List.nil_append, List.append_nil, applyList] using
+      heval (fun _ => h)
+  exact (Polynomial.valid_one_handler_at_two_handlers a v xs he hv).trans
+    (congrArg (· + 1) hlen)
+
+theorem semi_comp_boool : Algebra.comp rawSemi rawBoool = div :=
+  semi_comp_two booolCast rfl
+
+theorem semi_comp_maaybe : Algebra.comp rawSemi rawMaaybe = div :=
+  semi_comp_two maaybeCast rfl
+
+theorem boool_comp_semi : Algebra.comp rawBoool rawSemi = div := by
+  rw [← TypeConstruction.Examples.polynomial_semi]
+  exact two_comp_one booolCast (Polynomial.cast (fun _ : Fin 1 => 0)) (fun _ => by decide)
+
+theorem maaybe_comp_semi : Algebra.comp rawMaaybe rawSemi = div := by
+  rw [← TypeConstruction.Examples.polynomial_semi]
+  exact two_comp_one maaybeCast (Polynomial.cast (fun _ : Fin 1 => 0)) (fun _ => by decide)
+
+theorem boool_comp_prood : Algebra.comp rawBoool rawProod = div :=
+  two_comp_one booolCast proodCast (fun _ => by simp [proodArity])
+
+theorem maaybe_comp_prood : Algebra.comp rawMaaybe rawProod = div :=
+  two_comp_one maaybeCast proodCast (fun _ => by change (0 : Nat) ≠ 3; decide)
+
+theorem suum_comp_prood : Algebra.comp rawSuum rawProod = div :=
+  two_comp_one suumCast proodCast (fun _ => by simp [suumArity, proodArity])
 
 end Hstar.PomagmaRules

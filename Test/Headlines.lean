@@ -10,6 +10,281 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## Operational A task audit -/
+
+/--
+info: Hstar.PomagmaRules.semi_comp_boool : Hstar.Algebra.comp Hstar.Observation.Behavior.rawSemi
+    Hstar.Observation.Behavior.rawBoool =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.semi_comp_boool
+/--
+info: 'Hstar.PomagmaRules.semi_comp_boool' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.semi_comp_boool
+/--
+info: Hstar.PomagmaRules.boool_comp_semi : Hstar.Algebra.comp Hstar.Observation.Behavior.rawBoool
+    Hstar.Observation.Behavior.rawSemi =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.boool_comp_semi
+/--
+info: 'Hstar.PomagmaRules.boool_comp_semi' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.boool_comp_semi
+/--
+info: Hstar.PomagmaRules.maaybe_comp_semi : Hstar.Algebra.comp Hstar.Observation.Behavior.rawMaaybe
+    Hstar.Observation.Behavior.rawSemi =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.maaybe_comp_semi
+/--
+info: 'Hstar.PomagmaRules.maaybe_comp_semi' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.maaybe_comp_semi
+/--
+info: Hstar.PomagmaRules.semi_comp_maaybe : Hstar.Algebra.comp Hstar.Observation.Behavior.rawSemi
+    Hstar.Observation.Behavior.rawMaaybe =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.semi_comp_maaybe
+/--
+info: 'Hstar.PomagmaRules.semi_comp_maaybe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.semi_comp_maaybe
+/--
+info: Hstar.PomagmaRules.boool_comp_prood : Hstar.Algebra.comp Hstar.Observation.Behavior.rawBoool
+    Hstar.Observation.Behavior.rawProod =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.boool_comp_prood
+/--
+info: 'Hstar.PomagmaRules.boool_comp_prood' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.boool_comp_prood
+/--
+info: Hstar.PomagmaRules.maaybe_comp_prood : Hstar.Algebra.comp Hstar.Observation.Behavior.rawMaaybe
+    Hstar.Observation.Behavior.rawProod =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.maaybe_comp_prood
+/--
+info: 'Hstar.PomagmaRules.maaybe_comp_prood' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.maaybe_comp_prood
+/--
+info: Hstar.PomagmaRules.suum_comp_prood : Hstar.Algebra.comp Hstar.Observation.Behavior.rawSuum
+    Hstar.Observation.Behavior.rawProod =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.suum_comp_prood
+/--
+info: 'Hstar.PomagmaRules.suum_comp_prood' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.suum_comp_prood
+/--
+info: @Hstar.Polynomial.Cast.erasure_obligation_le : ∀ {m : ℕ} {arity : Fin m → ℕ} (cast : Hstar.Polynomial.Cast arity)
+  (f : Hstar.Observation.Behavior),
+  (Hstar.Observation.Behavior.semiCandidate.app (Hstar.Polynomial.erase arity f)).app ⊥ ≤ cast.raw.app f
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.Cast.erasure_obligation_le
+/--
+info: 'Hstar.Polynomial.Cast.erasure_obligation_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.Cast.erasure_obligation_le
+/--
+info: @Hstar.Polynomial.Cast.sup_erasure_obligation : ∀ {m : ℕ} {arity : Fin m → ℕ} (cast : Hstar.Polynomial.Cast arity)
+  (f : Hstar.Observation.Behavior),
+  cast.raw.app f =
+    cast.raw.app f ⊔ (Hstar.Observation.Behavior.semiCandidate.app (Hstar.Polynomial.erase arity f)).app ⊥
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.Cast.sup_erasure_obligation
+/--
+info: 'Hstar.Polynomial.Cast.sup_erasure_obligation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.Cast.sup_erasure_obligation
+/--
+info: @Hstar.JoinContext.eval_sup : ∀ {α : Type} (c : Hstar.JoinContext α) (env : α → Hstar.Observation.Behavior)
+  (x y : Hstar.Observation.Behavior), c.eval env (x ⊔ y) = c.eval env x ⊔ c.eval env y
+-/
+#guard_msgs in
+#check @Hstar.JoinContext.eval_sup
+/--
+info: 'Hstar.JoinContext.eval_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JoinContext.eval_sup
+/--
+info: @Hstar.JoinContext.aBind_comm : ∀ {α : Type} (c : Hstar.JoinContext α) (env : α → Hstar.Observation.Behavior)
+  (f k : Hstar.Observation.Behavior),
+  (∀ (r s : Hstar.Observation.Behavior), (k.app r).app s = c.eval env ((f.app r).app s)) →
+    c.eval env (Hstar.Observation.Behavior.aConstructor.app f) = Hstar.Observation.Behavior.aConstructor.app k
+-/
+#guard_msgs in
+#check @Hstar.JoinContext.aBind_comm
+/--
+info: 'Hstar.JoinContext.aBind_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JoinContext.aBind_comm
+/--
+info: Hstar.Observation.Behavior.aBind_comm : ∀ (m n f g : Hstar.Observation.Behavior),
+  (∀ (r s : Hstar.Observation.Behavior),
+      (f.app r).app s = Hstar.Observation.Behavior.aConstructor.app ((m.app r).app s)) →
+    (∀ (t u : Hstar.Observation.Behavior),
+        (g.app t).app u = Hstar.Observation.Behavior.aConstructor.app ((n.app t).app u)) →
+      (∀ (r s t u : Hstar.Observation.Behavior), (((m.app r).app s).app t).app u = (((n.app t).app u).app r).app s) →
+        Hstar.Observation.Behavior.aConstructor.app f = Hstar.Observation.Behavior.aConstructor.app g
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aBind_comm
+/--
+info: 'Hstar.Observation.Behavior.aBind_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aBind_comm
+/--
+info: Hstar.Observation.Behavior.coherent_rejection_counterexample : (∃ r s, Hstar.Algebra.Admissible r s ∧ r.app ⊤ = ⊤) ∧
+  (∃ r s, Hstar.Algebra.Admissible r s ∧ s.app ⊥ = ⊤) ∧ ¬∃ r s, Hstar.Algebra.Admissible r s ∧ r.app ⊤ = ⊤ ∧ s.app ⊥ = ⊤
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.coherent_rejection_counterexample
+/--
+info: 'Hstar.Observation.Behavior.coherent_rejection_counterexample' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.coherent_rejection_counterexample
+/--
+info: Hstar.AIndexedRewriting.terminating : WellFounded fun b a => Hstar.AIndexedRewriting.Step a b
+-/
+#guard_msgs in
+#check @Hstar.AIndexedRewriting.terminating
+/--
+info: 'Hstar.AIndexedRewriting.terminating' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AIndexedRewriting.terminating
+/--
+info: @Hstar.AIndexedRewriting.confluent : ∀ {a b c : Hstar.AIndexedRewriting.Word},
+  Hstar.AIndexedRewriting.Steps a b →
+    Hstar.AIndexedRewriting.Steps a c → ∃ d, Hstar.AIndexedRewriting.Steps b d ∧ Hstar.AIndexedRewriting.Steps c d
+-/
+#guard_msgs in
+#check @Hstar.AIndexedRewriting.confluent
+/--
+info: 'Hstar.AIndexedRewriting.confluent' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.AIndexedRewriting.confluent
+/--
+info: Hstar.AIndexedRewriting.normalize_normal : ∀ (w : Hstar.AIndexedRewriting.Word),
+  Hstar.AIndexedRewriting.Normal (Hstar.AIndexedRewriting.normalize w)
+-/
+#guard_msgs in
+#check @Hstar.AIndexedRewriting.normalize_normal
+/--
+info: 'Hstar.AIndexedRewriting.normalize_normal' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.AIndexedRewriting.normalize_normal
+/--
+info: @Hstar.Polynomial.denote_payloadMapTerm : ∀ {m : ℕ} (cs : Fin m → List Hstar.Term),
+  Hstar.Algebra.denote (Hstar.Polynomial.payloadMapTerm cs) =
+    Hstar.Polynomial.payloadMap fun i => List.map Hstar.Algebra.denote (cs i)
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.denote_payloadMapTerm
+/--
+info: 'Hstar.Polynomial.denote_payloadMapTerm' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.denote_payloadMapTerm
+/--
+info: @Hstar.Polynomial.Cast.payloadMap_comm : ∀ {m : ℕ} {arity : Fin m → ℕ} (cast : Hstar.Polynomial.Cast arity)
+  (cs : Fin m → List Hstar.Observation.Behavior),
+  (∀ (i : Fin m), (cs i).length = arity i) →
+    Hstar.Algebra.comp cast.raw (Hstar.Polynomial.payloadMap cs) =
+      Hstar.Algebra.comp (Hstar.Polynomial.payloadMap cs) cast.raw
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.Cast.payloadMap_comm
+/--
+info: 'Hstar.Polynomial.Cast.payloadMap_comm' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.Cast.payloadMap_comm
+/--
+info: @Hstar.Polynomial.Cast.payloadMap_comp_isClosure : ∀ {m : ℕ} {arity : Fin m → ℕ} (cast : Hstar.Polynomial.Cast arity)
+  (cs : Fin m → List Hstar.Observation.Behavior),
+  (∀ (i : Fin m), (cs i).length = arity i) →
+    (∀ (i : Fin m), ∀ c ∈ cs i, Hstar.TypeConstruction.IsClosure c) →
+      Hstar.TypeConstruction.IsClosure (Hstar.Algebra.comp cast.raw (Hstar.Polynomial.payloadMap cs))
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.Cast.payloadMap_comp_isClosure
+/--
+info: 'Hstar.Polynomial.Cast.payloadMap_comp_isClosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.Cast.payloadMap_comp_isClosure
+/--
+info: Hstar.TypeConstruction.ScottNumeral.cast_unfold : Hstar.TypeConstruction.ScottNumeral.cast =
+  Hstar.Algebra.comp Hstar.Observation.Behavior.rawMaaybe
+    (Hstar.Polynomial.payloadMap (Hstar.TypeConstruction.ScottNumeral.fields Hstar.TypeConstruction.ScottNumeral.cast))
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.ScottNumeral.cast_unfold
+/--
+info: 'Hstar.TypeConstruction.ScottNumeral.cast_unfold' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.ScottNumeral.cast_unfold
+/--
+info: Hstar.TypeConstruction.ScottNumeral.cast_isClosure : Hstar.TypeConstruction.IsClosure
+  Hstar.TypeConstruction.ScottNumeral.cast
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.ScottNumeral.cast_isClosure
+/--
+info: 'Hstar.TypeConstruction.ScottNumeral.cast_isClosure' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.ScottNumeral.cast_isClosure
+/--
+info: Hstar.Observation.Behavior.raw_recursion_inside_closure_counterexample : (Hstar.Algebra.denote
+        Hstar.Term.identity).fixed =
+    ⊥ ∧
+  (Hstar.Algebra.denote Hstar.Term.identity).closure.app (Hstar.Algebra.denote Hstar.Term.identity) =
+      Hstar.Algebra.denote Hstar.Term.identity ∧
+    (Hstar.Algebra.denote Hstar.Term.identity).fixed ≠
+      (Hstar.Algebra.denote Hstar.Term.identity).closure.app (Hstar.Algebra.denote Hstar.Term.identity)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.raw_recursion_inside_closure_counterexample
+/--
+info: 'Hstar.Observation.Behavior.raw_recursion_inside_closure_counterexample' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.raw_recursion_inside_closure_counterexample
+
 /-! ## Pomagma reflection and cast rules -/
 
 /--

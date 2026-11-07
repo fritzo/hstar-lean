@@ -1,5 +1,26 @@
 # Completed milestones: A characterization and concrete types
 
+## Operational task checkpoint
+
+Nine of the fifteen new operational tasks are settled: the seven named
+DIV shortcuts, the erasure obligation, a sufficient join-context grammar,
+independent binder commutation, restricted indexed word confluence,
+typed-payload closure and commutation, and Scott unfolding are proved;
+unrestricted coherent rejection and the displayed recursion-placement law
+are refuted. See [the task audit](operational-task-audit.md) for exact
+theorem names, counterexamples, semantic scope, and remaining work.
+
+Verification passed: full build (949 jobs), `lake test`, ordinary kernel
+replay of `PomagmaRules`, `ABinderAudit`, `AIndexedRewriting`,
+`JoinContexts`, and `ScottNumeralClosure`. The latter includes
+`PolynomialPayloads`. Pinned headline axiom audits use only Lean's
+standard axioms. Fresh replay is being checked separately.
+
+Next obligation: extract a finite syntax repair from the existing
+polynomial rounding proof, with an all-input rejection contract. General
+hereditary output coverage, mixed composition, System F typing soundness,
+and universal-retraction nonexistence remain open.
+
 ## Pomagma rule audit
 
 All 49 reflection and cast rules from `todo.md` now have named checked

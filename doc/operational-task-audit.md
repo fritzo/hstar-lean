@@ -1,0 +1,227 @@
+# Operational A task audit
+
+This records the tasks supplied in `doc/todo.md` on 2026-11-07. All
+statements concern the concrete contextual H* quotient. Every behavior has
+a finite SKJ representative; application on arbitrary completed elements
+is not assumed. `ABIND r s. M` means `A (λr s. M)`, with one shared pair
+satisfying `r ∘ s ≤ I`. V uses the corrected recursion in Pomagma's
+`closures.theory`.
+
+## Reducer soundness
+
+**T1.1: all seven proposed shortcuts are proved.** In `Hstar.PomagmaRules`:
+
+| Equation | Theorem |
+| --- | --- |
+| SEMI ∘ BOOOL = DIV | `semi_comp_boool` |
+| BOOOL ∘ SEMI = DIV | `boool_comp_semi` |
+| MAAYBE ∘ SEMI = DIV | `maaybe_comp_semi` |
+| SEMI ∘ MAAYBE = DIV | `semi_comp_maaybe` |
+| BOOOL ∘ PROOD = DIV | `boool_comp_prood` |
+| MAAYBE ∘ PROOD = DIV | `maaybe_comp_prood` |
+| SUUM ∘ PROOD = DIV | `suum_comp_prood` |
+
+These are pointwise equalities on arbitrary inputs, not just tests on
+finite constructor examples. The reusable theorem
+`Polynomial.Cast.comp_eq_div_of_rejects_constructors` says that a strict,
+TOP-preserving function which rejects every constructor absorbs the raw
+cast to DIV. Constructor coverage reduces arbitrary valid sources to
+finite constructor joins; invalid sources already give TOP.
+
+For an inner one-handler constructor with n fields, validity at a
+*two*-handler signature forces its first handler's arity to be n + 1
+(`valid_one_handler_at_two_handlers`). This excludes the five relevant
+one-handler to two-handler compositions. In the opposite direction,
+`two_handler_constructor_not_le_identity` handles signatures whose first
+handler is nullary, with no restriction on the second handler's arity.
+
+The generic unequal-count rule remains false
+(`different_handler_counts_not_div`). These seven equations do not restore
+it. Installing checked rules in Pomagma's sibling reducer is separate
+work, outside this repository task.
+
+**T1.2: the generic erasure obligation is proved.** For every finite
+signature, every `cast : Polynomial.Cast arity`, and every input f,
+
+```text
+SEMI (erase arity f) BOT ≤ cast.raw f
+cast.raw f = cast.raw f ⊔ SEMI (erase arity f) BOT.
+```
+
+The exact names are `Cast.erasure_obligation_le` and
+`Cast.sup_erasure_obligation` in `PolynomialErasure.lean`. Valid inputs
+have erasure below I, so the error obligation is BOT; invalid inputs cast
+to TOP. The empty signature is included. These equations use
+`semiCandidate`, already proved equal to raw SEMI.
+
+**T1.3 remains open as a syntax algorithm.** The erasure inequality alone
+does not provide a repaired candidate. `round_closed_constructed` already
+supplies a finite constructor join between all transported instances and
+the raw output of a valid finite Böhm tree. Turning the rounding proof
+into an explicit syntax function, then handling every rejected source, is
+the next obligation. Taking the candidate to be the original raw cast
+would be a tautology and would not supply a reducer.
+
+## Moving and eliminating binders
+
+**T2.1: a sound sufficient syntax criterion is proved.**
+`JoinContexts.lean` defines `JoinContext α` with exactly one distinguished
+hole. Its constructors allow function-position application to a fixed
+expression, joins with a fixed expression on either side, lambda
+abstraction, and application of a certified `JoinOperator` to the hole
+context. Certified operators include I, BOT, TOP, K, W, and every finite
+polynomial signature. The fixed expressions contain no hole.
+
+`JoinContext.compile` is existing SKJ expression syntax, including verified
+bracket abstraction for lambda. `eval_sup` proves binary join preservation
+in every environment. `JoinContext.aBind_comm` proves
+`C[A f] = A (λr s. C[f r s])`, with the callback supplied by its exact
+application equations. This is a sufficient criterion, not a classification
+of all join-preserving contexts. It makes no claim that beta reduction
+preserves the literal one-hole syntax; the compiled semantic contract does
+hold after semantics-preserving reductions.
+
+**T2.2: independent binders commute.** `Behavior.aBind_comm` in
+`ABinderAudit.lean` takes a four-argument body m, its argument-swapped body
+n, and outer callbacks f and g. The hypotheses are exactly:
+
+```text
+f r s = A (m r s)
+g t u = A (n t u)
+m r s t u = n t u r s.
+```
+
+It proves `A f = A g` by interchanging the two universal upper-bound
+contracts. No join preservation in an argument position is assumed. Each
+pair remains shared throughout its own body.
+
+**T2.3: unrestricted coherent rejection is refuted.**
+`coherent_rejection_counterexample` gives the two errors `r TOP` and
+`s BOT`. The admissible pair `(DIV,BOT)` raises the first to TOP; the
+admissible pair `(BOT,TOP)` raises the second to TOP. If one admissible
+pair raised both, then
+
+```text
+BOT ≥ r (s BOT) = r TOP = TOP,
+```
+
+which is impossible. Closure of admissible pairs under composition does
+not preserve arbitrary rejection observations. The theorem refutes the
+stated unrestricted two-error claim, not any additional restricted class
+of errors from the dissertation's Simple construction.
+
+**T2.4: the restricted indexed word system is proved terminating and
+confluent.** `AIndexedRewriting.lean` specifies precisely:
+
+```text
+R_i (S_i w) → w
+R_i (S_j w) → TOP        when i ≠ j
+R_i TOP → TOP
+S_i TOP → TOP
+```
+
+Rules apply under R and S contexts. `terminating` uses strict word-length
+decrease. `normalize_reachable`, `Step.normalize_eq`, and `confluent`
+supply a common canonical reduct. `normalize_normal` and
+`normal_iff_irreducible` classify normal forms as TOP or sections followed
+by retractions of the input. `Step.sound` proves the upper-bound direction
+for every indexed family of admissible pairs. Mismatched weakening and
+TOP propagation are upper bounds, not equations for a fixed pair.
+
+The unrestricted rule `S_i w → TOP` is deliberately absent. Adding it
+recovers the old cancellation fork and destroys confluence, as proved in
+`AUpperRewriting.lean`. This restriction is essential.
+
+**T2.5 remains open.** A recognizable fusion criterion stable under
+copying beta steps needs a specified syntax or certificate invariant.
+The semantic fusion theorem `aBind_fusion` is already available. Neither
+the one-hole grammar nor a textual occurrence check supplies the required
+invariant for copying steps.
+
+## Closure leaves and recursion
+
+**T3.1: typed payload maps commute and give closures.**
+`PolynomialPayloads.lean` supplies the explicit finite implementations
+`payloadActionTerm` and `payloadMapTerm`. A payload action is an iterated
+hereditary arrow, ending at I:
+
+```text
+action [c₁,…,cₙ] f x₁ … xₙ = f (c₁ x₁) … (cₙ xₙ).
+```
+
+For each handler slot i, give a list `cs i` with length `arity i`. The
+outer payload map precomposes each handler with its payload action.
+`denote_payloadMapTerm` identifies the finite syntax exactly with this
+semantic construction. `Cast.payloadMap_comm` proves
+
+```text
+cast.raw ∘ payloadMap cs = payloadMap cs ∘ cast.raw.
+```
+
+This equation holds even for arbitrary payload functions. If every field
+function is a closure, `payloadMap_isClosure` and
+`Cast.payloadMap_comp_isClosure` prove that both the map and its composite
+with the raw cast are closures. The proof commutes answer
+postcomposition with field precomposition; it does not distribute an
+arbitrary retraction over a join. These results include signatures with
+zero handlers or zero payloads. By `IsClosure.comp_isClosure_iff`, the
+composite also equals `P cast.raw (payloadMap cs)`.
+
+**T3.2: the Scott recursive cast unfolds without V.**
+`ScottNumeralClosure.lean` defines the finite terms
+`Term.scottNumeralStep` and `Term.scottNumeralCast`. The step is exactly
+`λt. MAAYBE ∘ map(t)`, where only SOME's one payload is mapped. In namespace
+`TypeConstruction.ScottNumeral`, `step_preserves_closures` uses T3.1,
+`cast_isClosure` proves closure, and `cast_unfold` proves
+
+```text
+cast = MAAYBE ∘ map(cast).
+```
+
+The definition is `μ_V step = Y (V ∘ step)`; closure preservation removes
+V from unfolding. No identification with the separately defined `nuumCast`
+is claimed.
+
+**T3.3: the displayed unrestricted recursion-placement equation is
+refuted.** Take the body `M[a] = a`, independent of both bound pair fields.
+By `aBind_constant`, the proposed equation reduces to `Y I = V I I`.
+`raw_recursion_inside_closure_counterexample` proves that the left side is
+BOT and the right side is I, with a checked inequality between them. A
+restricted guarded equation would require a new statement and explicit
+hypotheses; it does not follow from the displayed identity.
+
+**T3.4 remains open.** The exact hereditary Church output-cover premise
+and its semantic scope remain in [hereditary-casts.md](hereditary-casts.md).
+
+## Remaining composition and typing tasks
+
+T4.1 asks for mixed arrow/polynomial and recursive composition criteria.
+T3.1 supplies a mixed subclass: payload maps are iterated arrows and
+commute with the matching polynomial cast. General arrows and μ codes
+are not decided by that result.
+
+T4.2 still needs a specified cast-inserting System F translation, its
+substitution and environment contracts, and induction over typing.
+Uncast erasure is already refuted by `IsClosure.arrow_identity_iff`.
+T4.3, nonexistence of a universal retraction, remains open in this quotient;
+model-specific nonexistence theorems have not been transferred here.
+
+## Review
+
+The principal statements and axiom lists are pinned in
+`Test/Headlines.lean` by `scripts/headlines.py`. Reproduction commands:
+
+```sh
+lake build
+lake test
+lake env leanchecker --fresh Hstar.PomagmaRules
+lake env leanchecker --fresh Hstar.ABinderAudit
+lake env leanchecker --fresh Hstar.AIndexedRewriting
+lake env leanchecker --fresh Hstar.JoinContexts
+lake env leanchecker --fresh Hstar.ScottNumeralClosure
+```
+
+Fresh replay of the last module includes the generic payload-map
+construction. Replay uses Lean's kernel, not an implementation-independent
+verifier. The executed checks and their outcomes are recorded with the
+validated milestone in [proof-plan.md](proof-plan.md).

@@ -1,5 +1,17 @@
 # Module guide
 
+- [`ABinderAudit.lean`](../Hstar/ABinderAudit.lean): independent A binders
+  commute; unrestricted coherent rejection and recursion placement fail.
+- [`JoinContexts.lean`](../Hstar/JoinContexts.lean): a compiled one-hole
+  context grammar with checked join preservation and binder movement.
+- [`AIndexedRewriting.lean`](../Hstar/AIndexedRewriting.lean): termination,
+  confluence, and normal forms for restricted indexed R/S word rules.
+- [`PolynomialPayloads.lean`](../Hstar/PolynomialPayloads.lean): finite
+  typed-payload maps commute with matching raw casts and yield closures.
+- [`ScottNumeralClosure.lean`](../Hstar/ScottNumeralClosure.lean): the
+  resulting recursive Scott cast is a closure and unfolds without V.
+
+
 This index describes the checked library. For the main results and current
 research frontier, see [the README](../README.md) and [proof plan](proof-plan.md).
 The library entry point `Hstar.lean` imports every proof module.

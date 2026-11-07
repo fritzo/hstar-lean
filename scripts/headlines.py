@@ -14,6 +14,30 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
+    ("Operational A task audit", [
+        "Hstar.PomagmaRules.semi_comp_boool",
+        "Hstar.PomagmaRules.boool_comp_semi",
+        "Hstar.PomagmaRules.maaybe_comp_semi",
+        "Hstar.PomagmaRules.semi_comp_maaybe",
+        "Hstar.PomagmaRules.boool_comp_prood",
+        "Hstar.PomagmaRules.maaybe_comp_prood",
+        "Hstar.PomagmaRules.suum_comp_prood",
+        "Hstar.Polynomial.Cast.erasure_obligation_le",
+        "Hstar.Polynomial.Cast.sup_erasure_obligation",
+        "Hstar.JoinContext.eval_sup",
+        "Hstar.JoinContext.aBind_comm",
+        "Hstar.Observation.Behavior.aBind_comm",
+        "Hstar.Observation.Behavior.coherent_rejection_counterexample",
+        "Hstar.AIndexedRewriting.terminating",
+        "Hstar.AIndexedRewriting.confluent",
+        "Hstar.AIndexedRewriting.normalize_normal",
+        "Hstar.Polynomial.denote_payloadMapTerm",
+        "Hstar.Polynomial.Cast.payloadMap_comm",
+        "Hstar.Polynomial.Cast.payloadMap_comp_isClosure",
+        "Hstar.TypeConstruction.ScottNumeral.cast_unfold",
+        "Hstar.TypeConstruction.ScottNumeral.cast_isClosure",
+        "Hstar.Observation.Behavior.raw_recursion_inside_closure_counterexample",
+    ]),
     ("Pomagma reflection and cast rules", [
         "Hstar.PomagmaRules.top_le_of_top_le_app_bot",
         "Hstar.PomagmaRules.le_bot_of_app_top_le_bot",
