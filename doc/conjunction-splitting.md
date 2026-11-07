@@ -1,14 +1,16 @@
 # Conjunction contexts exist exactly for uniformly killable classes
 
-This note states a conjecture motivated by conflict-driven search over
+This note records a theorem motivated by conflict-driven search over
 lambda-join programs (`pomagma-private/doc/nn_sat_design.md`, section
 "Certificates and splitting"). It asks when one term can compute the
 conjunction of two convergence tests, and whether type casts such as SEMI are
 needed to make that possible.
 
-**Status: conjectured, with a complete informal proof sketch.** Both
-directions reduce to existing checked lemmas, listed below. Nothing here is
-checked in Lean yet. The proposed module is `Hstar/ConjunctionSplitting.lean`.
+**Status: the binary characterization is proved in Lean**, as
+`Behavior.exists_splits_iff` in `Hstar/ConjunctionSplitting.lean`. The module
+includes an explicit finite splitting term and a no-split theorem for classes
+containing both BOT and TOP. The upper-bound characterization and several-hole
+extension below remain separate obligations at this checkpoint.
 
 ## Motivation
 
@@ -21,9 +23,8 @@ C[s₁, s₂] converges  iff  s₁ converges and s₂ converges.
 ```
 
 The engine's designers want to know whether such contexts exist on all untyped
-terms, or whether a cast such as SEMI is unavoidable. The answer proposed here
-is neither. No context works on all terms, and casts do not help, because every
-cast's range contains TOP. What makes splitting possible is a uniform bound on
+terms, or whether a cast such as SEMI is unavoidable. No context works on all terms. Cast ranges containing both BOT and TOP
+do not admit a conjunction context either. What makes splitting possible is a uniform bound on
 how many arguments a convergent input can absorb before reaching its head
 variable.
 
@@ -68,7 +69,7 @@ convergent member is a join of head normal forms `λa₁…aⱼ. aᵢ P̄` with 
 The head variable is reached within `n` arguments. TOP is never killed, since
 `⊤ ⊥ⁿ = ⊤`.
 
-## Conjecture
+## Binary characterization
 
 ```text
 If ⊥ ∈ X₁ and ⊥ ∈ X₂, then some c splits X₁, X₂
@@ -82,7 +83,9 @@ c = λs₁ s₂. s₂ (DIV s₁) … (DIV s₁)        (n copies of DIV s₁)
 ```
 
 and `X₁` is unrestricted; it may contain `⊤`. The case where `X₁` is killable
-is symmetric. A finite closed term suffices; no recursion is needed.
+is symmetric. The witness is `Term.conjunctionSplitter n`; `conjunctionSplitter_apply`
+proves its exact application equation. It uses no new fixed point beyond the
+existing finite implementation of DIV.
 
 **Corollary (no universal conjunction).** No behavior splits a class
 containing `⊥` together with `⊤` or with every last projection
@@ -90,7 +93,7 @@ containing `⊥` together with `⊤` or with every last projection
 splits all finite TOP-free closed terms. The design document states this
 corollary as a proposition and leaves the characterization as a conjecture.
 
-## Proposed Lean statement
+## Checked Lean statement
 
 ```lean
 namespace Hstar.Observation.Behavior
@@ -111,7 +114,7 @@ The hypotheses `⊥ ∈ Xₖ` are necessary. Without them, `X₁ = X₂ = {⊤}`
 by `c = ⊤` although neither class is killable. No convergent-member hypothesis
 is needed, because a class whose members all diverge is killable with `n = 0`.
 
-## Proof sketch
+## Proof structure
 
 ### Sufficiency
 
@@ -137,31 +140,25 @@ convergent member, it is killable with `n = 0`. Otherwise pick convergent
 c ⊥ ⊥ = ⊥,    c s ⊥ = ⊥ for s ∈ X₁,    c ⊥ s = ⊥ for s ∈ X₂.
 ```
 
-Apply `Observation.converges_head_bound` (`Hstar/HeadExposure.lean`) to a code
-representative of `c`, as in `Behavior.exists_headPosition`
-(`Hstar/RobustHead.lean`). It yields `n` and one of two uniform lower bounds
-over every environment `env : Fin (n + 1) → Behavior` of symbolic arguments.
+Represent the open expression `c v₁ v₂` as `HeadExpr (Fin 2)`, so both
+holes are supplied before exposing its head. Monotonicity and the successful
+input pair imply that this expression converges at the all-TOP environment.
+`HeadExpr.hasHead_iff_top_ne_bot` supplies one symbolic head certificate, and
+`HeadTest.bound` transports its lower bound to every environment.
 
-- **TOP case,** `⊤ ≤ applyList c (List.ofFn env)`. Take the first two entries
-  `⊥` and the rest `⊤`. The right side is `applyList (c ⊥ ⊥) rest = ⊥`,
-  which contradicts `⊤ ≤ ⊥`. If `n = 0`, use `app ⊤ ⊥ = ⊤ ≤ c ⊥ ⊥` instead.
-- **Head case,** `applyList (env i) (List.replicate k ⊥) ≤
-  applyList c (List.ofFn env)`.
-  - `i ≥ 2`, a probe: put `⊤` at `i`, `⊥` in both holes, and `⊤` elsewhere.
-    Then `⊤ ≤ ⊥`, a contradiction.
-  - `i = 0`, the first hole: put `s ∈ X₁` there, `⊥` in the second, and `⊤`
-    elsewhere. Then `s ⊥ᵏ ≤ applyList (c s ⊥) rest = ⊥`, so `X₁` is
-    killable at `k`. If `n = 0`, the bound is `s ⊥ᵏ ≤ c s`. Applying both
-    sides to `⊥` with `app_mono` gives `s ⊥ᵏ⁺¹ ≤ c s ⊥ = ⊥`, so `X₁` is
-    killable at `k + 1`.
-  - `i = 1`, the second hole: symmetric, so `X₂` is killable.
+- A TOP head or a fresh probe head retains TOP when both holes are BOT.
+  The bound would give `⊤ ≤ ⊥`, contradicting `c ⊥ ⊥ = ⊥`.
+- A first-hole head applied to `k` arguments yields
+  `s ⊥ᵏ ≤ applyList (c s ⊥) probes = ⊥` for every `s ∈ X₁`.
+  Thus `X₁` is killable at `k`.
+- A second-hole head gives the same conclusion for `X₂`.
 
-`converges_head_bound` already accounts for joins and for arbitrary
-head arguments, which are bounded below by `⊥ᵏ` through monotonicity. So the
-argument needs no normalization, linearity, or join-freeness assumption on `c`.
-It follows `HeadExpr.bot_of_all_killed` closely. That theorem tests the
-vectors `(⊥, ⊤)` and `(⊤, ⊥)`; this one tests `(s, ⊥)` and `(⊥, s)`
-for class members `s`, which is what turns a contradiction into a bound.
+`applyList_bot_le` bounds every residual argument below by BOT. This preserves
+one shared certificate and requires no normalization, linearity, or
+join-freeness assumption on `c`. Supplying both holes first avoids a separate
+short-arity case. The checked necessity theorem is
+`Splits.uniformlyKillable_or`; sufficiency is `conjunctionSplitter_splits`,
+and `Splits.swap` supplies the other orientation.
 
 ## Examples
 
@@ -179,10 +176,11 @@ for class members `s`, which is what turns a contradiction into a bound.
 Mixed classes split whenever one side is killable. For example, all behaviors
 together with `{⊥, I}` split by `s₂ (DIV s₁)`.
 
-Small cases worth checking first are in the table. The `n = 0` branch of
-necessity is the easiest place to make an off-by-one error.
+The formal characterization includes `n = 0` and classes containing only
+divergence. The table gives mathematical examples; individual example
+classifications are not all separate Lean declarations.
 
-## Killable classes are down-sets
+## Largest killable classes are principal ideals
 
 A class killable at `n` lies below one killable term:
 
@@ -205,8 +203,9 @@ for `n ≥ 1`.
   order at `n` arguments; `RobustHead.lean` and `AlgebraicCasts.lean` may
   already supply it.
 
-Consequently, killable classes are closed under lower bounds and under joins,
-including infinite ones, at a fixed `n`. They are not closed under
+Consequently, the largest class killable at a fixed `n` would be closed under
+lower bounds and under every supremum that exists in the concrete order.
+An arbitrary subset need not itself be downward closed or join closed. They are not closed under
 decorrelation, `C[a | b] ⊒ C[a] | C[b]`, which a search engine uses to relax a
 choice. A TOP-free example, not yet checked:
 
@@ -237,7 +236,11 @@ conjunct equals `⊤`, for example `⊥ ∘ ⊤ = ⊥`.
 ## Consequences for casts
 
 Every closure `t ⊒ I` fixes `⊤`, so the range of any cast contains `⊤` and is
-never killable. Casting a subterm therefore never makes it splittable. A
+never killable. If the range also contains BOT, `not_splits_of_bot_top_mem`
+rules out a conjunction context on that range. This qualification is needed:
+UNIT has range `{I, TOP}`, which admits a constant convergent splitter because
+all its members converge (`unitCast_range`). UNIT raises BOT to I and does
+not preserve the original convergence test. A
 restriction does, by promising that inputs exclude `⊤` and reach their head
 within a bounded number of arguments, as semi-booleans restricted to `{⊥, I}`
 do. For untyped search this means program-level conjunction is unavailable in
@@ -261,3 +264,23 @@ subterms, not inside the calculus.
   `Y J` is not killable.
 - **Completed elements.** The statement quantifies over concrete behaviors
   only. No claim is made for arbitrary completed observation-lattice elements.
+
+## Verification checkpoint
+
+The binary characterization is integrated into the library entry point and
+pinned in `Test/Headlines.lean`. Reproduce focused checks with:
+
+```sh
+lake build Hstar.ConjunctionSplitting
+lake env leanchecker Hstar.ConjunctionSplitting
+lake env leanchecker --fresh Hstar.ConjunctionSplitting
+lake test
+```
+
+Binary checkpoint: focused and full builds, `lake test`, ordinary kernel
+replay, and fresh kernel replay passed. The pinned axiom audit uses only
+Lean's standard `propext` (propositional extensionality), `Classical.choice`
+(choice), and `Quot.sound` (quotient soundness). Replay uses Lean's kernel;
+it is not an implementation-independent verifier. The semantic scope is
+concrete behaviors only; no operation on arbitrary completed elements is
+introduced.

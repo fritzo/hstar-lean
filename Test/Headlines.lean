@@ -10,6 +10,23 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## Convergence conjunction on classes containing divergence -/
+
+/--
+info: Hstar.Observation.Behavior.exists_splits_iff : ∀ (X₁ X₂ : Set Hstar.Observation.Behavior),
+  ⊥ ∈ X₁ →
+    ⊥ ∈ X₂ →
+      ((∃ c, c.Splits X₁ X₂) ↔
+        Hstar.Observation.Behavior.UniformlyKillable X₁ ∨ Hstar.Observation.Behavior.UniformlyKillable X₂)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.exists_splits_iff
+/--
+info: 'Hstar.Observation.Behavior.exists_splits_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.exists_splits_iff
+
 /-! ## The three characterizations of A -/
 
 /--

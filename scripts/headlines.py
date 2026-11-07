@@ -14,6 +14,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
+    ("Convergence conjunction on classes containing divergence", [
+        "Hstar.Observation.Behavior.exists_splits_iff",
+    ]),
     ("The three characterizations of A", [
         "Hstar.Observation.Completion.A_eq_sSup_terms",
         "Hstar.Observation.Behavior.eq_aConstructor_of_aTheory",

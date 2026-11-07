@@ -338,6 +338,10 @@ specification, see [A characterizations](a-characterizations.md).
   and [`Hstar/RuntimeShapeExamples.lean`](../Hstar/RuntimeShapeExamples.lean):
   source-compiler bridges, a bounded symbolic evaluator with proved
   certificates, and checked multi-hole chain examples.
+- [`Hstar/ConjunctionSplitting.lean`](../Hstar/ConjunctionSplitting.lean): exact
+  binary convergence-conjunction characterization for classes containing divergence,
+  with an explicit finite splitter whenever one class is uniformly killable.
+  See [conjunction splitting](conjunction-splitting.md).
 - [`Hstar/JointStrictness.lean`](../Hstar/JointStrictness.lean) and
   [`Hstar/RuntimeAdditivity.lean`](../Hstar/RuntimeAdditivity.lean): uniform
   strictness in every independent hole forces divergence with two or more
