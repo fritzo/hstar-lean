@@ -6,13 +6,15 @@ lambda-join programs (`pomagma-private/doc/nn_sat_design.md`, section
 conjunction of two convergence tests, and whether type casts such as SEMI are
 needed to make that possible.
 
-**Status: the binary characterization is proved in Lean**, as
+**Status: the binary and finite-family characterizations are proved in Lean.**
+The binary theorem is
 `Behavior.exists_splits_iff` in `Hstar/ConjunctionSplitting.lean`. The module
 includes an explicit finite splitting term and a no-split theorem for classes
 containing both BOT and TOP. `Hstar/ConjunctionBounds.lean` proves the
 upper-bound characterization and refutes the stronger identity-extraction
-condition. The several-hole extension remains a separate obligation at this
-checkpoint.
+condition. `Hstar/ConjunctionMany.lean` proves the several-hole extension,
+including zero holes. No premise remains open for these concrete-behavior
+characterizations.
 
 ## Motivation
 
@@ -25,8 +27,9 @@ C[s₁, s₂] converges  iff  s₁ converges and s₂ converges.
 ```
 
 The engine's designers want to know whether such contexts exist on all untyped
-terms, or whether a cast such as SEMI is unavoidable. No context works on all terms. Cast ranges containing both BOT and TOP
-do not admit a conjunction context either. What makes splitting possible is a uniform bound on
+terms, or whether a cast such as SEMI is unavoidable. No context works on all
+terms. Cast ranges containing both BOT and TOP do not admit a conjunction
+context either. What makes splitting possible is a uniform bound on
 how many arguments a convergent input can absorb before reaching its head
 variable.
 
@@ -43,8 +46,8 @@ Work in `Observation.Behavior`, the concrete quotient of finite SKJ code by
 contextual observation equality. SKJ means finite syntax built from the
 combinators S, K, J and application, with S f g x = f x (g x), K x y = x,
 and J x y = x ⊔ y; `⊔` is binary join. I is identity, and
-`f ∘ g = λx. f (g x)` is composition. BOT, written `⊥`, is divergence. TOP, written
-`⊤`, is the greatest behavior. Application is `app`, written by juxtaposition,
+`f ∘ g = λx. f (g x)` is composition. BOT, written `⊥`, is divergence.
+TOP, written `⊤`, is the greatest behavior. Application is `app`, written by juxtaposition,
 and `applyList f xs` applies `f` to the list `xs` from left to right. A
 behavior *converges* iff it is not `⊥`. A two-hole context is represented by
 the closed behavior `c = λv₁ v₂. C[v₁, v₂]`; holes are filled by closed
@@ -249,7 +252,9 @@ conjunct is `⊤`: `⊤ ∘ ⊥ = ⊤` but `⊥ ∘ ⊤ = ⊥`. The symmetric fo
 because the range of SEMI contains `⊤`. The simplification therefore depends
 on the conjuncts excluding `⊤`, which is a killability promise, and not on the
 whole program differing from `⊤`. A program can differ from `⊤` while a
-conjunct equals `⊤`, for example `⊥ ∘ ⊤ = ⊥`.
+conjunct equals `⊤`, for example `⊥ ∘ ⊤ = ⊥`. This is a statement about
+algebraic symmetry only: the symmetric expression is not a convergence
+splitter on the whole range of SEMI, since it converges at `(TOP, BOT)`.
 
 ## Consequences for casts
 
@@ -264,13 +269,49 @@ do. For untyped search this means program-level conjunction is unavailable in
 general. Splitting must happen in the search engine, by substituting certified
 subterms, not inside the calculus.
 
-## Further questions
+## Finite families of holes
 
-- **More holes.** If every `Xₖ` contains `⊥` and a convergent member, is a
-  `k`-hole conjunction definable iff all but at most one `Xₖ` are killable?
-  Sufficiency nests `DIV` through the chain. Necessity would fix one
-  convergent input in the hole that heads `c` and induct on the rest. A class
-  `{⊥}` makes `c = ⊥` split anything, hence the hypothesis.
+Let `classes : Fin count → Set Behavior` be a finite family, with every
+class containing BOT and a convergent member. `count` is the number of
+holes; `Fin count` indexes positions from zero through `count - 1`.
+A finite conjunction context exists exactly when **all but at most one class
+are uniformly killable** (`exists_splitsMany_iff`):
+
+```lean
+theorem exists_splitsMany_iff {count : Nat}
+    (classes : Fin count → Set Behavior)
+    (hbot : ∀ i, ⊥ ∈ classes i)
+    (hw : ∀ i, ∃ w ∈ classes i, w ≠ ⊥) :
+    (∃ c, SplitsMany c classes) ↔ AllButOneKillable classes
+```
+
+`SplitsMany c classes` requires, at every environment `env` selecting a
+member of each class, convergence of `applyList c (List.ofFn env).reverse`
+exactly when every selected input converges. The reversed list matches the
+compiler's binder order: index zero is the innermost binder. `List.ofFn`
+forms the finite list of environment entries in increasing index order.
+`AllButOneKillable classes` permits either no exempt index (`none`) or one
+exempt index (`some i`); every other class is uniformly killable.
+
+**Necessity.** Fix one convergent member in every position except an arbitrary
+pair. `SplitsMany.pair` compiles a binary context, preserving one shared
+choice at every occurrence. The binary theorem says that at least one class
+in this pair is killable. Therefore there cannot be two nonkillable classes.
+
+**Sufficiency.** Start with the exempt hole, if there is one, and fold the
+explicit binary splitter over the other holes, using each class's killing
+bound. With no exemption start from I, which is convergent. The finite
+expression is compiled by `Expr.abstractAll`, whose application equation
+proves the contract. `exists_splitsMany_of_allButOneKillable` needs neither
+class-membership hypothesis; those hypotheses are used only in necessity.
+The zero-hole case is included and has an always-convergent witness.
+
+The convergent-member hypothesis matters. A class containing only BOT makes
+the conjunction always false, so the constant divergent context splits any
+remaining classes (`bot_splitsMany_of_eq_bot`).
+
+## Resolved comparisons and semantic limits
+
 - **Identity extraction: refuted as a characterization.** The stronger
   condition asks for a fixed applicative context `D[s] = s A₁ … Aₖ` taking
   every convergent member to I. The class `{⊥, DIV}` is uniformly killable
@@ -288,19 +329,23 @@ subterms, not inside the calculus.
 
 ## Verification checkpoint
 
-The binary and upper-bound characterizations and identity-extraction
-counterexample are integrated into the library entry point and pinned in `Test/Headlines.lean`. Reproduce focused checks with:
+The binary, upper-bound, and finite-family characterizations and the
+identity-extraction counterexample are integrated into the library entry
+point and pinned in `Test/Headlines.lean`. Reproduce focused checks with:
 
 ```sh
-lake build Hstar.ConjunctionSplitting Hstar.ConjunctionBounds
+lake build Hstar.ConjunctionSplitting Hstar.ConjunctionBounds Hstar.ConjunctionMany
 lake env leanchecker Hstar.ConjunctionSplitting
 lake env leanchecker Hstar.ConjunctionBounds
+lake env leanchecker Hstar.ConjunctionMany
 lake env leanchecker --fresh Hstar.ConjunctionBounds
+lake env leanchecker --fresh Hstar.ConjunctionMany
 lake test
 ```
 
-Binary and upper-bound checkpoints: focused and full builds, `lake test`,
-ordinary kernel replay, and fresh kernel replay passed for both proof modules. The pinned axiom audit uses only
+Final checkpoint: focused and full builds, `lake test`, ordinary kernel
+replay, and fresh kernel replay passed for all three proof modules.
+The pinned axiom audit uses only
 Lean's standard `propext` (propositional extensionality), `Classical.choice`
 (choice), and `Quot.sound` (quotient soundness). Replay uses Lean's kernel;
 it is not an implementation-independent verifier. The semantic scope is

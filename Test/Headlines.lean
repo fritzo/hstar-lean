@@ -27,6 +27,20 @@ info: 'Hstar.Observation.Behavior.exists_splits_iff' depends on axioms: [propext
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.exists_splits_iff
 /--
+info: @Hstar.Observation.Behavior.exists_splitsMany_iff : ∀ {count : ℕ}
+  (classes : Fin count → Set Hstar.Observation.Behavior),
+  (∀ (i : Fin count), ⊥ ∈ classes i) →
+    (∀ (i : Fin count), ∃ w ∈ classes i, w ≠ ⊥) →
+      ((∃ c, c.SplitsMany classes) ↔ Hstar.Observation.Behavior.AllButOneKillable classes)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.exists_splitsMany_iff
+/--
+info: 'Hstar.Observation.Behavior.exists_splitsMany_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.exists_splitsMany_iff
+/--
 info: Hstar.Observation.Behavior.killed_iff_le_killableUpper : ∀ (n : ℕ) (s : Hstar.Observation.Behavior),
   s.applyList (List.replicate n ⊥) = ⊥ ↔ s ≤ Hstar.Observation.Behavior.killableUpper n
 -/

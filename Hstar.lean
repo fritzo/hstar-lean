@@ -223,3 +223,4 @@ public import Hstar.RuntimeShapeSource
 public import Hstar.RuntimeShapeExamples
 public import Hstar.ConjunctionSplitting
 public import Hstar.ConjunctionBounds
+public import Hstar.ConjunctionMany
