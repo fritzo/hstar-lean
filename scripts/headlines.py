@@ -14,6 +14,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
+    ("Sound A reduction and closure composition", [
+        "Hstar.Observation.Behavior.aBind_duplicate_strict",
+        "Hstar.AUpperRewriting.upper_rewriting_not_confluent",
+        "Hstar.TypeConstruction.IsClosure.range_eq_divergenceBiorthogonal_iff",
+        "Hstar.Observation.Behavior.aBind_accept",
+        "Hstar.TypeConstruction.IsClosure.range_subset_iff",
+        "Hstar.TypeConstruction.arrow_comp",
+        "Hstar.TypeConstruction.IsClosure.comp_isClosure_iff",
+    ]),
     ("Convergence conjunction on classes containing divergence", [
         "Hstar.Observation.Behavior.exists_splits_iff",
         "Hstar.Observation.Behavior.exists_splitsMany_iff",

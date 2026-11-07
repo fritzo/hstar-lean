@@ -10,6 +10,96 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## Sound A reduction and closure composition -/
+
+/--
+info: Hstar.Observation.Behavior.aBind_duplicate_strict : Hstar.Observation.Behavior.aConstructor.app
+    (Hstar.Algebra.denote Hstar.Term.duplicateBoundPair) <
+  Hstar.Algebra.pair Hstar.Observation.Behavior.aConstructor Hstar.Observation.Behavior.aConstructor
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aBind_duplicate_strict
+/--
+info: 'Hstar.Observation.Behavior.aBind_duplicate_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aBind_duplicate_strict
+/--
+info: Hstar.AUpperRewriting.upper_rewriting_not_confluent : ¬∀ (a b c : Hstar.AUpperRewriting.Word),
+    Hstar.AUpperRewriting.Steps a b →
+      Hstar.AUpperRewriting.Steps a c → ∃ d, Hstar.AUpperRewriting.Steps b d ∧ Hstar.AUpperRewriting.Steps c d
+-/
+#guard_msgs in
+#check @Hstar.AUpperRewriting.upper_rewriting_not_confluent
+/--
+info: 'Hstar.AUpperRewriting.upper_rewriting_not_confluent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AUpperRewriting.upper_rewriting_not_confluent
+/--
+info: @Hstar.TypeConstruction.IsClosure.range_eq_divergenceBiorthogonal_iff : ∀ {t : Hstar.Observation.Behavior},
+  Hstar.TypeConstruction.IsClosure t →
+    (Set.range t.app = Hstar.Observation.Behavior.divergenceBiorthogonal (Set.range t.app) ↔
+      t = Hstar.Algebra.denote Hstar.Term.identity)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.IsClosure.range_eq_divergenceBiorthogonal_iff
+/--
+info: 'Hstar.TypeConstruction.IsClosure.range_eq_divergenceBiorthogonal_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.IsClosure.range_eq_divergenceBiorthogonal_iff
+/--
+info: Hstar.Observation.Behavior.aBind_accept : ∀ (g x : Hstar.Observation.Behavior),
+  (g.app (Hstar.Algebra.denote Hstar.Term.identity)).app (Hstar.Algebra.denote Hstar.Term.identity) =
+      Hstar.Algebra.denote Hstar.Term.identity →
+    (∀ (r s : Hstar.Observation.Behavior), Hstar.Algebra.Admissible r s → ((g.app r).app s).app x ≤ x) →
+      (Hstar.Observation.Behavior.aConstructor.app g).app x = x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aBind_accept
+/--
+info: 'Hstar.Observation.Behavior.aBind_accept' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aBind_accept
+/--
+info: @Hstar.TypeConstruction.IsClosure.range_subset_iff : ∀ {a b : Hstar.Observation.Behavior},
+  Hstar.TypeConstruction.IsClosure a → Hstar.TypeConstruction.IsClosure b → (Set.range a.app ⊆ Set.range b.app ↔ b ≤ a)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.IsClosure.range_subset_iff
+/--
+info: 'Hstar.TypeConstruction.IsClosure.range_subset_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.IsClosure.range_subset_iff
+/--
+info: Hstar.TypeConstruction.arrow_comp : ∀ (a b c d : Hstar.Observation.Behavior),
+  Hstar.Algebra.comp (Hstar.TypeConstruction.arrow a b) (Hstar.TypeConstruction.arrow c d) =
+    Hstar.TypeConstruction.arrow (Hstar.Algebra.comp c a) (Hstar.Algebra.comp b d)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.arrow_comp
+/--
+info: 'Hstar.TypeConstruction.arrow_comp' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.arrow_comp
+/--
+info: @Hstar.TypeConstruction.IsClosure.comp_isClosure_iff : ∀ {a b : Hstar.Observation.Behavior},
+  Hstar.TypeConstruction.IsClosure a →
+    Hstar.TypeConstruction.IsClosure b →
+      (Hstar.TypeConstruction.IsClosure (Hstar.Algebra.comp a b) ↔ Hstar.Algebra.comp a b = a.intersection b)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.IsClosure.comp_isClosure_iff
+/--
+info: 'Hstar.TypeConstruction.IsClosure.comp_isClosure_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.IsClosure.comp_isClosure_iff
+
 /-! ## Convergence conjunction on classes containing divergence -/
 
 /--

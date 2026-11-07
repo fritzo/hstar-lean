@@ -9,6 +9,15 @@ For the basic type layers and planned additions, see [basic-types.md](basic-type
 For the three equivalent descriptions of A and the logical form of its
 specification, see [A characterizations](a-characterizations.md).
 
+- [`Hstar/AReduction.lean`](../Hstar/AReduction.lean): binder equations,
+  acceptance and rejection contracts, and strict failure of independent
+  duplication. [`CastComposition.lean`](../Hstar/CastComposition.lean)
+  proves closure range/composition and hereditary arrow laws.
+  [`AUpperRewriting.lean`](../Hstar/AUpperRewriting.lean) refutes confluence
+  when cancellation and upper-bound weakening are both allowed;
+  [`DivergenceBiorthogonal.lean`](../Hstar/DivergenceBiorthogonal.lean)
+  refutes divergence-biorthogonal characterization of closure ranges.
+  See [the reduction conjecture audit](a-reduction-conjectures.md).
 - [`Hstar/BasicTypes.lean`](../Hstar/BasicTypes.lean): basic type entry point,
   exact A bridges for DIV/SEMI, TOP/I/V rules and finite comparison interfaces.
   See [the rule review guide](types-review.md).

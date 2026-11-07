@@ -1,5 +1,9 @@
 module
 
+public import Hstar.AUpperRewriting
+public import Hstar.DivergenceBiorthogonal
+public import Hstar.AReduction
+public import Hstar.CastComposition
 public import Hstar.ADefinable
 public import Hstar.Boox
 public import Hstar.Box
