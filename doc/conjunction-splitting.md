@@ -9,8 +9,10 @@ needed to make that possible.
 **Status: the binary characterization is proved in Lean**, as
 `Behavior.exists_splits_iff` in `Hstar/ConjunctionSplitting.lean`. The module
 includes an explicit finite splitting term and a no-split theorem for classes
-containing both BOT and TOP. The upper-bound characterization and several-hole
-extension below remain separate obligations at this checkpoint.
+containing both BOT and TOP. `Hstar/ConjunctionBounds.lean` proves the
+upper-bound characterization and refutes the stronger identity-extraction
+condition. The several-hole extension remains a separate obligation at this
+checkpoint.
 
 ## Motivation
 
@@ -38,7 +40,10 @@ which input classes does a conjunction context exist?
 ## Setting
 
 Work in `Observation.Behavior`, the concrete quotient of finite SKJ code by
-contextual observation equality. BOT, written `⊥`, is divergence. TOP, written
+contextual observation equality. SKJ means finite syntax built from the
+combinators S, K, J and application, with S f g x = f x (g x), K x y = x,
+and J x y = x ⊔ y; `⊔` is binary join. I is identity, and
+`f ∘ g = λx. f (g x)` is composition. BOT, written `⊥`, is divergence. TOP, written
 `⊤`, is the greatest behavior. Application is `app`, written by juxtaposition,
 and `applyList f xs` applies `f` to the list `xs` from left to right. A
 behavior *converges* iff it is not `⊥`. A two-hole context is represented by
@@ -188,9 +193,11 @@ A class killable at `n` lies below one killable term:
 Uₙ = λa₁…aₙ. DIV a₁ | … | DIV aₙ        (U₀ = ⊥)
 ```
 
-**Lemma (conjectured).** `s ⊥ⁿ = ⊥` iff `s ⊑ Uₙ`. So the largest class
-killable at `n` is the principal ideal `↓Uₙ`, and `Uₙ ⊥ⁿ = ⊥` while `Uₙ ≠ ⊤`
-for `n ≥ 1`.
+**Checked lemma (`killed_iff_le_killableUpper`).** `s ⊥ⁿ = ⊥` iff `s ⊑ Uₙ`.
+Here `⊑` is observational order, written `≤` in Lean. The explicit term is
+`Term.killableUpper n`, and its behavior is `Behavior.killableUpper n`.
+So the largest class killable at `n` is the principal ideal `↓Uₙ`, and `Uₙ ⊥ⁿ = ⊥` while `Uₙ ≠ ⊤`
+for every `n`, including zero (`killableUpper_killed`, `killableUpper_ne_top`).
 
 - **Reverse direction.** It is monotonicity: `s ⊥ⁿ ⊑ Uₙ ⊥ⁿ = ⊥` by `div_bot`.
 - **Forward direction.** Compare `s a₁ … aₙ` with `Uₙ a₁ … aₙ` at closed
@@ -199,31 +206,42 @@ for `n ≥ 1`.
   - Otherwise some `DIV aᵢ = ⊤`, so the right side is `⊤`.
 
   Hence `s a⃗ ⊑ Uₙ a⃗` for all `a⃗`, and extensionality of H\* gives
-  `s ⊑ Uₙ`. The Lean proof needs the applicative form of the observation
-  order at `n` arguments; `RobustHead.lean` and `AlgebraicCasts.lean` may
-  already supply it.
+  `s ⊑ Uₙ`. The Lean proof uses `Behavior.le_of_applyList_fin` from
+  `HeadReadback.lean`; `killableUpper_apply` proves the finite term's exact
+  evaluation equation.
 
-Consequently, the largest class killable at a fixed `n` would be closed under
+Consequently, the largest class killable at a fixed `n` is closed under
 lower bounds and under every supremum that exists in the concrete order.
-An arbitrary subset need not itself be downward closed or join closed. They are not closed under
-decorrelation, `C[a | b] ⊒ C[a] | C[b]`, which a search engine uses to relax a
-choice. A TOP-free example, not yet checked:
+An arbitrary subset need not itself be downward closed or join closed.
+`killed_of_le`, `killed_sup_iff`, and `killed_of_isLUB` check these closure
+properties of the largest class; `IsLUB` means “is a least upper bound.”
+No existence of arbitrary suprema in the concrete order is assumed.
+
+A killability promise need not survive decorrelation, `C[a | b] ⊒ C[a] | C[b]`, which a search engine uses to relax a
+choice. A syntactically TOP-free illustration is:
 
 ```text
 x_b = Y (λx w. b x w):   x_K = Y K = ⊥,   x_F = Y (K I) = I,   x_J = Y J
 ```
 
-Every branch value lies in `{⊥, I}`, which is killable at 1. The relaxed value
-`x_{K|F} = Y J` unfolds to `λy. Y J | y`. It lies above every projection
-`λy₁…yₘ. yₘ`, so it is not killable. As a left conjunct it masks a refuted
+Here `Y` is the operational least-fixed-point combinator, `K = λx y. x`,
+`F = λx y. y`, and `|` denotes binary join. The branch equations above are
+an informal illustration rather than new checked declarations. Every branch
+value lies in `{⊥, I}`, which is killable at 1. The relaxed value is TOP:
+`fixed_join_eq_top` already proves `Y J = ⊤` in `StrictPairCompleteness.lean`.
+Thus the relaxed value is not killable. As a left conjunct it masks a refuted
 right conjunct: `(Y J) ∘ ⊥ = λz. Y J` converges.
 
 **Clipping.** Suppose every value that a hole can take lies in `↓Uₙ`. Then
 `C[x] ⊑ C[Uₙ]` for every such `x`. For conjuncts in `{⊥, I}`, the tighter
 bound `I` gives `C[x] ⊑ C[I]`. A refutation search may therefore replace a
 conjunct by its promised bound instead of relaxing it. In particular,
-`I ∘ ⊥ = ⊥` refutes in the example above. The promise of killability is
-exactly the promise of a non-TOP upper bound for every value.
+`I ∘ ⊥ = ⊥` refutes in the example above. The checked theorem
+`uniformlyKillable_iff_exists_upper` makes this exact:
+uniform killability is equivalent to **one common** non-TOP upper bound for
+every value. Its companion `ne_top_iff_killed` proves that each individual
+concrete behavior other than TOP has some finite all-BOT killing bound.
+Individual bounds need not be uniform across a class.
 
 **Sequential conjunction.** On `{⊥, I}`, `x ∘ y = y ∘ x`, so the symmetric
 semi-and `x ∘ y | y ∘ x` is redundant there. The two orders differ only when a
@@ -240,8 +258,7 @@ never killable. If the range also contains BOT, `not_splits_of_bot_top_mem`
 rules out a conjunction context on that range. This qualification is needed:
 UNIT has range `{I, TOP}`, which admits a constant convergent splitter because
 all its members converge (`unitCast_range`). UNIT raises BOT to I and does
-not preserve the original convergence test. A
-restriction does, by promising that inputs exclude `⊤` and reach their head
+not preserve the original convergence test. A restriction can enable splitting, by promising that inputs exclude `⊤` and reach their head
 within a bounded number of arguments, as semi-booleans restricted to `{⊥, I}`
 do. For untyped search this means program-level conjunction is unavailable in
 general. Splitting must happen in the search engine, by substituting certified
@@ -254,31 +271,36 @@ subterms, not inside the calculus.
   Sufficiency nests `DIV` through the chain. Necessity would fix one
   convergent input in the hole that heads `c` and induct on the rest. A class
   `{⊥}` makes `c = ⊥` split anything, hence the hypothesis.
-- **The design document's condition.** `pomagma-private/doc/nn_sat_design.md`
-  conjectures splitting iff some applicative `D = [ ] A₁ … Aₖ` has `D[s] = I`
-  for every convergent `s ∈ X`. That condition yields the split `D[s₁] D[s₂]`,
-  hence killability by necessity above. Is the converse true, or does
-  killability strictly include it?
-- **The `↓Uₙ` lemma.** Which existing interface gives the applicative order
-  at `n` closed arguments? Is `Y J = ⊤`? The masking example needs only that
-  `Y J` is not killable.
+- **Identity extraction: refuted as a characterization.** The stronger
+  condition asks for a fixed applicative context `D[s] = s A₁ … Aₖ` taking
+  every convergent member to I. The class `{⊥, DIV}` is uniformly killable
+  at one (`uniformlyKillable_bot_div`), but no argument list extracts I
+  even from DIV alone (`div_spine_ne_identity`). With no arguments DIV is
+  not I; after the first argument it is BOT or TOP, and remains so.
+  `killable_not_identity_extractable` packages the checked counterexample.
+  The sibling design document now states the killability conjecture itself;
+  the stronger extraction condition is retained here only as a comparison.
+- **Largest bounds and `Y J`: resolved.** The `↓Uₙ` characterization is
+  `killed_iff_le_killableUpper`; `↓Uₙ` denotes the set of behaviors below Uₙ.
+  `fixed_join_eq_top` proves `Y J = ⊤`.
 - **Completed elements.** The statement quantifies over concrete behaviors
   only. No claim is made for arbitrary completed observation-lattice elements.
 
 ## Verification checkpoint
 
-The binary characterization is integrated into the library entry point and
-pinned in `Test/Headlines.lean`. Reproduce focused checks with:
+The binary and upper-bound characterizations and identity-extraction
+counterexample are integrated into the library entry point and pinned in `Test/Headlines.lean`. Reproduce focused checks with:
 
 ```sh
-lake build Hstar.ConjunctionSplitting
+lake build Hstar.ConjunctionSplitting Hstar.ConjunctionBounds
 lake env leanchecker Hstar.ConjunctionSplitting
-lake env leanchecker --fresh Hstar.ConjunctionSplitting
+lake env leanchecker Hstar.ConjunctionBounds
+lake env leanchecker --fresh Hstar.ConjunctionBounds
 lake test
 ```
 
-Binary checkpoint: focused and full builds, `lake test`, ordinary kernel
-replay, and fresh kernel replay passed. The pinned axiom audit uses only
+Binary and upper-bound checkpoints: focused and full builds, `lake test`,
+ordinary kernel replay, and fresh kernel replay passed for both proof modules. The pinned axiom audit uses only
 Lean's standard `propext` (propositional extensionality), `Classical.choice`
 (choice), and `Quot.sound` (quotient soundness). Replay uses Lean's kernel;
 it is not an implementation-independent verifier. The semantic scope is

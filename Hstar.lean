@@ -222,3 +222,4 @@ public import Hstar.GenericHeadEvaluation
 public import Hstar.RuntimeShapeSource
 public import Hstar.RuntimeShapeExamples
 public import Hstar.ConjunctionSplitting
+public import Hstar.ConjunctionBounds

@@ -16,6 +16,9 @@ OUT = ROOT / "Test" / "Headlines.lean"
 SECTIONS = [
     ("Convergence conjunction on classes containing divergence", [
         "Hstar.Observation.Behavior.exists_splits_iff",
+        "Hstar.Observation.Behavior.killed_iff_le_killableUpper",
+        "Hstar.Observation.Behavior.uniformlyKillable_iff_exists_upper",
+        "Hstar.Observation.Behavior.killable_not_identity_extractable",
     ]),
     ("The three characterizations of A", [
         "Hstar.Observation.Completion.A_eq_sSup_terms",

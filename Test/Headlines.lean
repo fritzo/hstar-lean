@@ -26,6 +26,44 @@ info: 'Hstar.Observation.Behavior.exists_splits_iff' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.exists_splits_iff
+/--
+info: Hstar.Observation.Behavior.killed_iff_le_killableUpper : ∀ (n : ℕ) (s : Hstar.Observation.Behavior),
+  s.applyList (List.replicate n ⊥) = ⊥ ↔ s ≤ Hstar.Observation.Behavior.killableUpper n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.killed_iff_le_killableUpper
+/--
+info: 'Hstar.Observation.Behavior.killed_iff_le_killableUpper' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.killed_iff_le_killableUpper
+/--
+info: Hstar.Observation.Behavior.uniformlyKillable_iff_exists_upper : ∀ (X : Set Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.UniformlyKillable X ↔ ∃ u, u ≠ ⊤ ∧ ∀ s ∈ X, s ≤ u
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.uniformlyKillable_iff_exists_upper
+/--
+info: 'Hstar.Observation.Behavior.uniformlyKillable_iff_exists_upper' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.uniformlyKillable_iff_exists_upper
+/--
+info: Hstar.Observation.Behavior.killable_not_identity_extractable : ∃ X,
+  Hstar.Observation.Behavior.UniformlyKillable X ∧
+    ¬∃ xs, ∀ s ∈ X, s ≠ ⊥ → s.applyList xs = Hstar.Algebra.denote Hstar.Term.identity
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.killable_not_identity_extractable
+/--
+info: 'Hstar.Observation.Behavior.killable_not_identity_extractable' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.killable_not_identity_extractable
 
 /-! ## The three characterizations of A -/
 

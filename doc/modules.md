@@ -338,6 +338,9 @@ specification, see [A characterizations](a-characterizations.md).
   and [`Hstar/RuntimeShapeExamples.lean`](../Hstar/RuntimeShapeExamples.lean):
   source-compiler bridges, a bounded symbolic evaluator with proved
   certificates, and checked multi-hole chain examples.
+- [`Hstar/ConjunctionBounds.lean`](../Hstar/ConjunctionBounds.lean): finite greatest
+  killable bounds, common non-TOP upper-bound characterization, and a checked
+  counterexample to identity extraction by a fixed argument list.
 - [`Hstar/ConjunctionSplitting.lean`](../Hstar/ConjunctionSplitting.lean): exact
   binary convergence-conjunction characterization for classes containing divergence,
   with an explicit finite splitter whenever one class is uniformly killable.
