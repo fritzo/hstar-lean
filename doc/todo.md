@@ -1,7 +1,6 @@
 # Proof tasks
 
-No unresolved tasks remain in this file. The completed polynomial erasure
-equation, named cast instances, output trichotomy, and correction to the
-bottom-reflection caveat are recorded in
-[the reduction conjecture audit, C3.4](a-reduction-conjectures.md#3-rejection).
-The earlier join-preserving A binder law remains recorded under C1.4.
+No unresolved tasks remain in this file. All 49 Pomagma reflection and cast
+rules, their exact signature bridges, and review commands are recorded in
+[the Pomagma rule audit](pomagma-rules.md). Earlier completed obligations
+remain in [the reduction conjecture audit](a-reduction-conjectures.md).

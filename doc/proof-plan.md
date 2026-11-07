@@ -1,5 +1,16 @@
 # Completed milestones: A characterization and concrete types
 
+## Pomagma rule audit
+
+All 49 reflection and cast rules from `todo.md` now have named checked
+counterparts in `Hstar.PomagmaRules`. Exact partial-signature bridges prove
+all ten proposed composition equations. MAAYBE's internal slot order is
+`[1,0]`: it shares the nullary slot 1 with BOOOL and unary slot 0 with SUUM.
+No proposed rule was refuted and no obligation from that task remains.
+See [the full rule mapping and review commands](pomagma-rules.md).
+Verification: `lake test`, ordinary and fresh kernel replay of
+`Hstar.PomagmaRules`, and pinned headline axiom audits.
+
 ## Operational A reduction audit
 
 The polynomial erasure tasks from `todo.md` are complete:

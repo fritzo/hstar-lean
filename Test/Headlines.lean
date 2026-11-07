@@ -10,6 +10,613 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## Pomagma reflection and cast rules -/
+
+/--
+info: Hstar.PomagmaRules.top_le_of_top_le_app_bot : ∀ (f : Hstar.Observation.Behavior), ⊤ ≤ f.app ⊥ → ⊤ ≤ f
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.top_le_of_top_le_app_bot
+/--
+info: 'Hstar.PomagmaRules.top_le_of_top_le_app_bot' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.top_le_of_top_le_app_bot
+/--
+info: Hstar.PomagmaRules.le_bot_of_app_top_le_bot : ∀ (f : Hstar.Observation.Behavior), f.app ⊤ ≤ ⊥ → f ≤ ⊥
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.le_bot_of_app_top_le_bot
+/--
+info: 'Hstar.PomagmaRules.le_bot_of_app_top_le_bot' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.le_bot_of_app_top_le_bot
+/--
+info: Hstar.PomagmaRules.top_le_of_top_le_comp : ∀ (f g : Hstar.Observation.Behavior),
+  ⊤ ≤ Hstar.Algebra.comp f g → g.app ⊥ ≤ ⊥ → ⊤ ≤ f
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.top_le_of_top_le_comp
+/--
+info: 'Hstar.PomagmaRules.top_le_of_top_le_comp' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.top_le_of_top_le_comp
+/--
+info: Hstar.PomagmaRules.le_bot_of_comp_le_bot : ∀ (f g : Hstar.Observation.Behavior),
+  Hstar.Algebra.comp f g ≤ ⊥ → ⊤ ≤ g.app ⊤ → f ≤ ⊥
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.le_bot_of_comp_le_bot
+/--
+info: 'Hstar.PomagmaRules.le_bot_of_comp_le_bot' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.le_bot_of_comp_le_bot
+/--
+info: Hstar.PomagmaRules.top_le_of_top_le_subs : ∀ (f g : Hstar.Observation.Behavior),
+  ⊤ ≤ ((Hstar.Algebra.denote Hstar.Term.s).app f).app g → g.app ⊥ ≤ ⊥ → ⊤ ≤ f
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.top_le_of_top_le_subs
+/--
+info: 'Hstar.PomagmaRules.top_le_of_top_le_subs' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.top_le_of_top_le_subs
+/--
+info: Hstar.PomagmaRules.le_bot_of_subs_le_bot : ∀ (f g : Hstar.Observation.Behavior),
+  ((Hstar.Algebra.denote Hstar.Term.s).app f).app g ≤ ⊥ → ⊤ ≤ g.app ⊤ → f ≤ ⊥
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.le_bot_of_subs_le_bot
+/--
+info: 'Hstar.PomagmaRules.le_bot_of_subs_le_bot' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.le_bot_of_subs_le_bot
+/--
+info: Hstar.PomagmaRules.top_le_of_top_le_tran_bot : ∀ (f : Hstar.Observation.Behavior),
+  ⊤ ≤ ((Hstar.Algebra.denote Hstar.Term.c).app f).app ⊥ → ⊤ ≤ f
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.top_le_of_top_le_tran_bot
+/--
+info: 'Hstar.PomagmaRules.top_le_of_top_le_tran_bot' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.top_le_of_top_le_tran_bot
+/--
+info: Hstar.PomagmaRules.le_bot_of_tran_top_le_bot : ∀ (f : Hstar.Observation.Behavior),
+  ((Hstar.Algebra.denote Hstar.Term.c).app f).app ⊤ ≤ ⊥ → f ≤ ⊥
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.le_bot_of_tran_top_le_bot
+/--
+info: 'Hstar.PomagmaRules.le_bot_of_tran_top_le_bot' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.le_bot_of_tran_top_le_bot
+/--
+info: Hstar.PomagmaRules.top_le_of_top_le_w : ∀ (f : Hstar.Observation.Behavior),
+  ⊤ ≤ (Hstar.Algebra.denote Hstar.Term.w).app f → ⊤ ≤ f
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.top_le_of_top_le_w
+/--
+info: 'Hstar.PomagmaRules.top_le_of_top_le_w' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.top_le_of_top_le_w
+/--
+info: Hstar.PomagmaRules.le_bot_of_w_le_bot : ∀ (f : Hstar.Observation.Behavior),
+  (Hstar.Algebra.denote Hstar.Term.w).app f ≤ ⊥ → f ≤ ⊥
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.le_bot_of_w_le_bot
+/--
+info: 'Hstar.PomagmaRules.le_bot_of_w_le_bot' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.le_bot_of_w_le_bot
+/--
+info: Hstar.PomagmaRules.div_aBind : ∀ (f : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.div.app (Hstar.Observation.Behavior.aConstructor.app f) =
+    Hstar.Observation.Behavior.aConstructor.app
+      (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.b).app Hstar.Observation.Behavior.div) f)
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.div_aBind
+/--
+info: 'Hstar.PomagmaRules.div_aBind' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.div_aBind
+/--
+info: Hstar.PomagmaRules.semi_aBind : ∀ (f : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.rawSemi.app (Hstar.Observation.Behavior.aConstructor.app f) =
+    Hstar.Observation.Behavior.aConstructor.app
+      (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.b).app Hstar.Observation.Behavior.rawSemi) f)
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.semi_aBind
+/--
+info: 'Hstar.PomagmaRules.semi_aBind' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.semi_aBind
+/--
+info: Hstar.PomagmaRules.boool_aBind : ∀ (f : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.rawBoool.app (Hstar.Observation.Behavior.aConstructor.app f) =
+    Hstar.Observation.Behavior.aConstructor.app
+      (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.b).app Hstar.Observation.Behavior.rawBoool) f)
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.boool_aBind
+/--
+info: 'Hstar.PomagmaRules.boool_aBind' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.boool_aBind
+/--
+info: Hstar.PomagmaRules.boox_aBind : ∀ (f : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.rawBoox.app (Hstar.Observation.Behavior.aConstructor.app f) =
+    Hstar.Observation.Behavior.aConstructor.app
+      (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.b).app Hstar.Observation.Behavior.rawBoox) f)
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.boox_aBind
+/--
+info: 'Hstar.PomagmaRules.boox_aBind' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.boox_aBind
+/--
+info: Hstar.PomagmaRules.maaybe_aBind : ∀ (f : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.rawMaaybe.app (Hstar.Observation.Behavior.aConstructor.app f) =
+    Hstar.Observation.Behavior.aConstructor.app
+      (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.b).app Hstar.Observation.Behavior.rawMaaybe) f)
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.maaybe_aBind
+/--
+info: 'Hstar.PomagmaRules.maaybe_aBind' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.maaybe_aBind
+/--
+info: Hstar.PomagmaRules.suum_aBind : ∀ (f : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.rawSuum.app (Hstar.Observation.Behavior.aConstructor.app f) =
+    Hstar.Observation.Behavior.aConstructor.app
+      (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.b).app Hstar.Observation.Behavior.rawSuum) f)
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.suum_aBind
+/--
+info: 'Hstar.PomagmaRules.suum_aBind' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.suum_aBind
+/--
+info: Hstar.PomagmaRules.prood_aBind : ∀ (f : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.rawProod.app (Hstar.Observation.Behavior.aConstructor.app f) =
+    Hstar.Observation.Behavior.aConstructor.app
+      (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.b).app Hstar.Observation.Behavior.rawProod) f)
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.prood_aBind
+/--
+info: 'Hstar.PomagmaRules.prood_aBind' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.prood_aBind
+/--
+info: Hstar.PomagmaRules.boool_erasure : ∀ (x : Hstar.Observation.Behavior),
+  (Hstar.Algebra.denote Hstar.Term.w).app (Hstar.Observation.Behavior.rawBoool.app x) =
+    Hstar.Observation.Behavior.rawSemi.app ((Hstar.Algebra.denote Hstar.Term.w).app x)
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.boool_erasure
+/--
+info: 'Hstar.PomagmaRules.boool_erasure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.boool_erasure
+/--
+info: Hstar.PomagmaRules.boox_erasure : ∀ (x : Hstar.Observation.Behavior),
+  Hstar.Algebra.comp (Hstar.Observation.Behavior.rawBoox.app x) (Hstar.Algebra.denote Hstar.Term.k) =
+    Hstar.Observation.Behavior.rawSemi.app (Hstar.Algebra.comp x (Hstar.Algebra.denote Hstar.Term.k))
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.boox_erasure
+/--
+info: 'Hstar.PomagmaRules.boox_erasure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.boox_erasure
+/--
+info: Hstar.PomagmaRules.maaybe_erasure : ∀ (x : Hstar.Observation.Behavior),
+  ((Hstar.Algebra.denote Hstar.Term.s).app (Hstar.Observation.Behavior.rawMaaybe.app x)).app
+      (Hstar.Algebra.denote Hstar.Term.k) =
+    Hstar.Observation.Behavior.rawSemi.app
+      (((Hstar.Algebra.denote Hstar.Term.s).app x).app (Hstar.Algebra.denote Hstar.Term.k))
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.maaybe_erasure
+/--
+info: 'Hstar.PomagmaRules.maaybe_erasure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.maaybe_erasure
+/--
+info: Hstar.PomagmaRules.suum_erasure : ∀ (x : Hstar.Observation.Behavior),
+  Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.w).app (Hstar.Observation.Behavior.rawSuum.app x))
+      (Hstar.Algebra.denote Hstar.Term.k) =
+    Hstar.Observation.Behavior.rawSemi.app
+      (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.w).app x) (Hstar.Algebra.denote Hstar.Term.k))
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.suum_erasure
+/--
+info: 'Hstar.PomagmaRules.suum_erasure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.suum_erasure
+/--
+info: Hstar.PomagmaRules.prood_erasure : ∀ (x : Hstar.Observation.Behavior),
+  Hstar.Algebra.comp (Hstar.Observation.Behavior.rawProod.app x)
+      (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.k) (Hstar.Algebra.denote Hstar.Term.k)) =
+    Hstar.Observation.Behavior.rawSemi.app
+      (Hstar.Algebra.comp x
+        (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.k) (Hstar.Algebra.denote Hstar.Term.k)))
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.prood_erasure
+/--
+info: 'Hstar.PomagmaRules.prood_erasure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.prood_erasure
+/--
+info: Hstar.PomagmaRules.maaybe_envelope_or_top : ∀ (x : Hstar.Observation.Behavior),
+  x ≤ Hstar.Algebra.denote Hstar.Term.k ⊔ ⊤.inr ∨ Hstar.Observation.Behavior.rawMaaybe.app x = ⊤
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.maaybe_envelope_or_top
+/--
+info: 'Hstar.PomagmaRules.maaybe_envelope_or_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.maaybe_envelope_or_top
+/--
+info: Hstar.PomagmaRules.suum_envelope_or_top : ∀ (x : Hstar.Observation.Behavior),
+  x ≤ ⊤.inl ⊔ ⊤.inr ∨ Hstar.Observation.Behavior.rawSuum.app x = ⊤
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.suum_envelope_or_top
+/--
+info: 'Hstar.PomagmaRules.suum_envelope_or_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.suum_envelope_or_top
+/--
+info: Hstar.PomagmaRules.prood_envelope_or_top : ∀ (x : Hstar.Observation.Behavior),
+  x ≤ Hstar.Algebra.pair ⊤ ⊤ ∨ Hstar.Observation.Behavior.rawProod.app x = ⊤
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.prood_envelope_or_top
+/--
+info: 'Hstar.PomagmaRules.prood_envelope_or_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.prood_envelope_or_top
+/--
+info: Hstar.PomagmaRules.maaybe_bot : Hstar.Observation.Behavior.rawMaaybe.app ⊥ = ⊥
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.maaybe_bot
+/--
+info: 'Hstar.PomagmaRules.maaybe_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.maaybe_bot
+/--
+info: Hstar.PomagmaRules.maaybe_ci : Hstar.Observation.Behavior.rawMaaybe.app Hstar.Observation.Behavior.continuation = ⊤.inr
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.maaybe_ci
+/--
+info: 'Hstar.PomagmaRules.maaybe_ci' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.maaybe_ci
+/--
+info: Hstar.PomagmaRules.prood_a : Hstar.Observation.Behavior.rawProod.app Hstar.Observation.Behavior.aConstructor =
+  Hstar.Observation.Behavior.aConstructor
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.prood_a
+/--
+info: 'Hstar.PomagmaRules.prood_a' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.prood_a
+/--
+info: Hstar.PomagmaRules.div_comp_semi : Hstar.Algebra.comp Hstar.Observation.Behavior.div
+    Hstar.Observation.Behavior.rawSemi =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.div_comp_semi
+/--
+info: 'Hstar.PomagmaRules.div_comp_semi' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.div_comp_semi
+/--
+info: Hstar.PomagmaRules.div_comp_boool : Hstar.Algebra.comp Hstar.Observation.Behavior.div
+    Hstar.Observation.Behavior.rawBoool =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.div_comp_boool
+/--
+info: 'Hstar.PomagmaRules.div_comp_boool' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.div_comp_boool
+/--
+info: Hstar.PomagmaRules.div_comp_bool : Hstar.Algebra.comp Hstar.Observation.Behavior.div
+    Hstar.Observation.Behavior.boolCast =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.div_comp_bool
+/--
+info: 'Hstar.PomagmaRules.div_comp_bool' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.div_comp_bool
+/--
+info: Hstar.PomagmaRules.div_comp_boox : Hstar.Algebra.comp Hstar.Observation.Behavior.div
+    Hstar.Observation.Behavior.rawBoox =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.div_comp_boox
+/--
+info: 'Hstar.PomagmaRules.div_comp_boox' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.div_comp_boox
+/--
+info: Hstar.PomagmaRules.div_comp_maaybe : Hstar.Algebra.comp Hstar.Observation.Behavior.div
+    Hstar.Observation.Behavior.rawMaaybe =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.div_comp_maaybe
+/--
+info: 'Hstar.PomagmaRules.div_comp_maaybe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.div_comp_maaybe
+/--
+info: Hstar.PomagmaRules.div_comp_maybe : Hstar.Algebra.comp Hstar.Observation.Behavior.div
+    Hstar.Observation.Behavior.maybeCast =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.div_comp_maybe
+/--
+info: 'Hstar.PomagmaRules.div_comp_maybe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.div_comp_maybe
+/--
+info: Hstar.PomagmaRules.div_comp_suum : Hstar.Algebra.comp Hstar.Observation.Behavior.div
+    Hstar.Observation.Behavior.rawSuum =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.div_comp_suum
+/--
+info: 'Hstar.PomagmaRules.div_comp_suum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.div_comp_suum
+/--
+info: Hstar.PomagmaRules.div_comp_sum : Hstar.Algebra.comp Hstar.Observation.Behavior.div Hstar.Observation.Behavior.sumCast =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.div_comp_sum
+/--
+info: 'Hstar.PomagmaRules.div_comp_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.div_comp_sum
+/--
+info: Hstar.PomagmaRules.div_comp_prood : Hstar.Algebra.comp Hstar.Observation.Behavior.div
+    Hstar.Observation.Behavior.rawProod =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.div_comp_prood
+/--
+info: 'Hstar.PomagmaRules.div_comp_prood' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.div_comp_prood
+/--
+info: Hstar.PomagmaRules.div_comp_nuum : Hstar.Algebra.comp Hstar.Observation.Behavior.div
+    Hstar.Observation.Behavior.nuumCast =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.div_comp_nuum
+/--
+info: 'Hstar.PomagmaRules.div_comp_nuum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.div_comp_nuum
+/--
+info: Hstar.PomagmaRules.div_comp_num : Hstar.Algebra.comp Hstar.Observation.Behavior.div Hstar.Observation.Behavior.numCast =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.div_comp_num
+/--
+info: 'Hstar.PomagmaRules.div_comp_num' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.div_comp_num
+/--
+info: Hstar.PomagmaRules.semi_comp_boox : Hstar.Algebra.comp Hstar.Observation.Behavior.rawSemi
+    Hstar.Observation.Behavior.rawBoox =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.semi_comp_boox
+/--
+info: 'Hstar.PomagmaRules.semi_comp_boox' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.semi_comp_boox
+/--
+info: Hstar.PomagmaRules.boox_comp_semi : Hstar.Algebra.comp Hstar.Observation.Behavior.rawBoox
+    Hstar.Observation.Behavior.rawSemi =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.boox_comp_semi
+/--
+info: 'Hstar.PomagmaRules.boox_comp_semi' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.boox_comp_semi
+/--
+info: Hstar.PomagmaRules.semi_comp_prood : Hstar.Algebra.comp Hstar.Observation.Behavior.rawSemi
+    Hstar.Observation.Behavior.rawProod =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.semi_comp_prood
+/--
+info: 'Hstar.PomagmaRules.semi_comp_prood' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.semi_comp_prood
+/--
+info: Hstar.PomagmaRules.prood_comp_semi : Hstar.Algebra.comp Hstar.Observation.Behavior.rawProod
+    Hstar.Observation.Behavior.rawSemi =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.prood_comp_semi
+/--
+info: 'Hstar.PomagmaRules.prood_comp_semi' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.prood_comp_semi
+/--
+info: Hstar.PomagmaRules.boox_comp_prood : Hstar.Algebra.comp Hstar.Observation.Behavior.rawBoox
+    Hstar.Observation.Behavior.rawProod =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.boox_comp_prood
+/--
+info: 'Hstar.PomagmaRules.boox_comp_prood' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.boox_comp_prood
+/--
+info: Hstar.PomagmaRules.prood_comp_boox : Hstar.Algebra.comp Hstar.Observation.Behavior.rawProod
+    Hstar.Observation.Behavior.rawBoox =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.prood_comp_boox
+/--
+info: 'Hstar.PomagmaRules.prood_comp_boox' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.prood_comp_boox
+/--
+info: Hstar.PomagmaRules.boool_comp_suum : Hstar.Algebra.comp Hstar.Observation.Behavior.rawBoool
+    Hstar.Observation.Behavior.rawSuum =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.boool_comp_suum
+/--
+info: 'Hstar.PomagmaRules.boool_comp_suum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.boool_comp_suum
+/--
+info: Hstar.PomagmaRules.suum_comp_boool : Hstar.Algebra.comp Hstar.Observation.Behavior.rawSuum
+    Hstar.Observation.Behavior.rawBoool =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.suum_comp_boool
+/--
+info: 'Hstar.PomagmaRules.suum_comp_boool' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.suum_comp_boool
+/--
+info: Hstar.PomagmaRules.boool_comp_maaybe_comm : Hstar.Algebra.comp Hstar.Observation.Behavior.rawBoool
+    Hstar.Observation.Behavior.rawMaaybe =
+  Hstar.Algebra.comp Hstar.Observation.Behavior.rawMaaybe Hstar.Observation.Behavior.rawBoool
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.boool_comp_maaybe_comm
+/--
+info: 'Hstar.PomagmaRules.boool_comp_maaybe_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.boool_comp_maaybe_comm
+/--
+info: Hstar.PomagmaRules.suum_comp_maaybe_comm : Hstar.Algebra.comp Hstar.Observation.Behavior.rawSuum
+    Hstar.Observation.Behavior.rawMaaybe =
+  Hstar.Algebra.comp Hstar.Observation.Behavior.rawMaaybe Hstar.Observation.Behavior.rawSuum
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.suum_comp_maaybe_comm
+/--
+info: 'Hstar.PomagmaRules.suum_comp_maaybe_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.suum_comp_maaybe_comm
+/--
+info: Hstar.PomagmaRules.boool_meet_maaybe : Hstar.Polynomial.Partial.meet Hstar.PomagmaRules.booolSignature
+    Hstar.PomagmaRules.maaybeSignature =
+  fun i => Fin.cases none (fun i => Fin.cases (some 0) Fin.elim0 i) i
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.boool_meet_maaybe
+/--
+info: 'Hstar.PomagmaRules.boool_meet_maaybe' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.boool_meet_maaybe
+/--
+info: Hstar.PomagmaRules.suum_meet_maaybe : Hstar.Polynomial.Partial.meet Hstar.PomagmaRules.suumSignature
+    Hstar.PomagmaRules.maaybeSignature =
+  fun i => Fin.cases (some 1) (fun i => Fin.cases none Fin.elim0 i) i
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.suum_meet_maaybe
+/--
+info: 'Hstar.PomagmaRules.suum_meet_maaybe' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.suum_meet_maaybe
+
 /-! ## Sound A reduction and closure composition -/
 
 /--

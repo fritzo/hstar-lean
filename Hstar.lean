@@ -1,5 +1,6 @@
 module
 
+public import Hstar.PomagmaRules
 public import Hstar.AJoin
 public import Hstar.PartialPolynomialTypes
 public import Hstar.PolynomialCompositionCounterexample

@@ -1,0 +1,192 @@
+# Pomagma reflection and cast rule audit
+
+All 49 rules requested in `todo.md` are proved in
+[`Hstar/PomagmaRules.lean`](../Hstar/PomagmaRules.lean), under namespace
+`Hstar.PomagmaRules`. No rule was refuted and no premise remains open.
+The tables below give every named theorem; names omit that common namespace.
+The source specifications are the sibling checkout's
+`pomagma/theory/order.theory` and `pomagma/theory/types.theory`.
+They are mathematical references, not build dependencies.
+
+## Target and semantic scope
+
+The statements hold in the concrete contextual H* observation quotient
+`Hstar.Observation.Behavior`. `LESS` means its order, `EQUAL` means equality,
+and `FIXES T x` means `app T x = x`. These are unconditional theorems
+except for the explicitly displayed reflection hypotheses.
+No new calculus axioms or unproved premises are used. They do not extend
+application to arbitrary completed elements or identify a Scott/D∞ model.
+
+Below, `f x` means application, `f ∘ g = λx. f (g x)`,
+`SUBS f g = S f g = λx. f x (g x)`, `TRAN f x = C f x = λy. f y x`,
+`W f x = f x x`, and `CI = C I = λx f. f x`.
+`A f` is the admissible-pair binder: `ABIND r s. f r s`.
+Every bound occurrence uses the same pair `(r,s)` satisfying `r ∘ s ≤ I`.
+
+## Constant correspondence and signature bridges
+
+| Pomagma | Lean behavior | Partial signature bridge | Internal slots |
+| --- | --- | --- | --- |
+| DIV | `div` | not needed for these compositions | — |
+| SEMI | `rawSemi` | `semi_eq_partial` | `[0]` |
+| BOOX | `rawBoox` | `boox_eq_partial` | `[1]` |
+| PROOD | `rawProod` | `prood_eq_partial` | `[2]` |
+| BOOOL | `rawBoool` | `boool_eq_partial` | `[0,0]` |
+| MAAYBE | `rawMaaybe` | `maaybe_eq_partial` | `[1,0]` |
+| SUUM | `rawSuum` | `suum_eq_partial` | `[1,1]` |
+| BOOL | `boolCast` | — | — |
+| MAYBE | `maybeCast` | — | — |
+| SUM | `sumCast` | — | — |
+| NUUM | `nuumCast` | — | — |
+| NUM | `numCast` | — | — |
+
+Each bridge equates the named behavior with `Polynomial.Partial.raw` of
+its explicit `*Signature` definition. Entries are payload arities, wrapped
+in `some`; `none` means an absent constructor. Slots are indexed in reverse
+handler-application order: in a two-slot signature, slot 1 is applied first,
+then slot 0. Thus MAAYBE's slot 1 is nullary NONE/K and slot 0 is unary
+SOME/INR. SUUM's slot 1 is INL and slot 0 is INR. This corrects the task's
+suggested internal ordering `[0,1]` for MAAYBE; the source generator and
+all proposed rules are unchanged.
+
+The BOOX total-polynomial bridge was already present as
+`Observation.Behavior.rawBoox_eq_polynomial`, with
+`booxArity = fun _ : Fin 1 => 1`. The new partial bridge composes it with
+`Polynomial.Partial.raw_total`. The SEMI bridge reuses
+`TypeConstruction.Examples.polynomial_semi`; the other total bridges use
+`Polynomial.Cast.raw_eq`. Existing `booolCast`, `maaybeCast`, `suumCast`,
+and `proodCast` supply their interfaces. SEMI equals `semiCandidate` by
+`Observation.Behavior.rawSemi_eq_semiCandidate`.
+
+## A: reflection rules from order.theory
+
+| Hypotheses | Conclusion | Theorem |
+| --- | --- | --- |
+| `TOP ≤ f BOT` | `TOP ≤ f` | `top_le_of_top_le_app_bot` |
+| `f TOP ≤ BOT` | `f ≤ BOT` | `le_bot_of_app_top_le_bot` |
+| `TOP ≤ f ∘ g`, `g BOT ≤ BOT` | `TOP ≤ f` | `top_le_of_top_le_comp` |
+| `f ∘ g ≤ BOT`, `TOP ≤ g TOP` | `f ≤ BOT` | `le_bot_of_comp_le_bot` |
+| `TOP ≤ SUBS f g`, `g BOT ≤ BOT` | `TOP ≤ f` | `top_le_of_top_le_subs` |
+| `SUBS f g ≤ BOT`, `TOP ≤ g TOP` | `f ≤ BOT` | `le_bot_of_subs_le_bot` |
+| `TOP ≤ TRAN f BOT` | `TOP ≤ f` | `top_le_of_top_le_tran_bot` |
+| `TRAN f TOP ≤ BOT` | `f ≤ BOT` | `le_bot_of_tran_top_le_bot` |
+| `TOP ≤ W f` | `TOP ≤ f` | `top_le_of_top_le_w` |
+| `W f ≤ BOT` | `f ≤ BOT` | `le_bot_of_w_le_bot` |
+
+Apply the displayed bounds at BOT or TOP and use monotonicity and
+extensionality. Repeated application of the first two rules supplies the
+SUBS/TRAN/W cases; bottom reflection also reuses
+`Observation.Behavior.applyList_top_eq_bot_iff` at length one.
+The hypotheses on `g` in COMP and SUBS are retained exactly as in Pomagma.
+
+## B: A-commutation
+
+Each theorem states `T (A f) = ABIND r s. T (f r s)`.
+The explicit right-hand callback in Lean is `Algebra.comp (app (Algebra.denote .b) T) f`,
+whose execution equation is `doublePost_apply`. Binary join preservation
+suffices by `aBind_preservesJoin_comm`; no strictness premise is added.
+
+| T | Theorem | Join-preservation witness |
+| --- | --- | --- |
+| DIV | `div_aBind` | `div_preservesJoin` |
+| SEMI | `semi_aBind` | `semiCandidate_preservesJoin` and the SEMI bridge |
+| BOOOL | `boool_aBind` | `rawBoool_preservesJoin` |
+| BOOX | `boox_aBind` | `rawBoox_preservesJoin` |
+| MAAYBE | `maaybe_aBind` | `rawMaaybe_preservesJoin` |
+| SUUM | `suum_aBind` | `rawSuum_preservesJoin` |
+| PROOD | `prood_aBind` | `rawProod_preservesJoin` |
+
+## C: erasure and rejection
+
+| Equation | Theorem |
+| --- | --- |
+| `W (BOOOL x) = SEMI (W x)` | `boool_erasure` |
+| `(BOOX x) ∘ K = SEMI (x ∘ K)` | `boox_erasure` |
+| `SUBS (MAAYBE x) K = SEMI (SUBS x K)` | `maaybe_erasure` |
+| `W (SUUM x) ∘ K = SEMI (W x ∘ K)` | `suum_erasure` |
+| `(PROOD x) ∘ (K ∘ K) = SEMI (x ∘ (K ∘ K))` | `prood_erasure` |
+
+These specialize the existing `*Erase_raw*` theorems, with the source
+combinators written out and SEMI stated as `rawSemi`. Three private
+extensional equations translate MAAYBE, SUUM, and PROOD erasure into
+S, W, and composition. Their underlying generic theorem is
+`Polynomial.Cast.erase_raw`; see [the reduction audit, C3.4](a-reduction-conjectures.md#3-rejection).
+
+| Unconditional disjunction | Theorem |
+| --- | --- |
+| `x ≤ K ⊔ INR TOP ∨ MAAYBE x = TOP` | `maaybe_envelope_or_top` |
+| `x ≤ INL TOP ⊔ INR TOP ∨ SUUM x = TOP` | `suum_envelope_or_top` |
+| `x ≤ PAIR TOP TOP ∨ PROOD x = TOP` | `prood_envelope_or_top` |
+
+The disjunctions follow classically from `raw*_raise_of_not_le_envelope`.
+They preserve Pomagma's meaning of premise-free multiple conclusions.
+
+## D: ground facts and DIV absorption
+
+| Equation | Theorem |
+| --- | --- |
+| `MAAYBE BOT = BOT` | `maaybe_bot` |
+| `MAAYBE CI = INR TOP` | `maaybe_ci` |
+| `PROOD A = A` | `prood_a` |
+| `DIV ∘ SEMI = DIV` | `div_comp_semi` |
+| `DIV ∘ BOOOL = DIV` | `div_comp_boool` |
+| `DIV ∘ BOOL = DIV` | `div_comp_bool` |
+| `DIV ∘ BOOX = DIV` | `div_comp_boox` |
+| `DIV ∘ MAAYBE = DIV` | `div_comp_maaybe` |
+| `DIV ∘ MAYBE = DIV` | `div_comp_maybe` |
+| `DIV ∘ SUUM = DIV` | `div_comp_suum` |
+| `DIV ∘ SUM = DIV` | `div_comp_sum` |
+| `DIV ∘ PROOD = DIV` | `div_comp_prood` |
+| `DIV ∘ NUUM = DIV` | `div_comp_nuum` |
+| `DIV ∘ NUM = DIV` | `div_comp_num` |
+
+The first three reuse `maaybeCast.bot`, `rawMaaybe_continuation`, and
+`rawProod_aConstructor`. Each absorption is `TypeConstruction.IsClosure.div_comp`
+applied to the corresponding `closure_*` and `*_bot` theorems. Strictness
+for the three algebraic casts comes from `Polynomial.Cast.bot`.
+All required closure witnesses, including BOOL, MAYBE, SUM, NUM, and NUUM,
+already existed.
+
+## E: composition by signature meet
+
+| Equation | Theorem |
+| --- | --- |
+| `SEMI ∘ BOOX = DIV` | `semi_comp_boox` |
+| `BOOX ∘ SEMI = DIV` | `boox_comp_semi` |
+| `SEMI ∘ PROOD = DIV` | `semi_comp_prood` |
+| `PROOD ∘ SEMI = DIV` | `prood_comp_semi` |
+| `BOOX ∘ PROOD = DIV` | `boox_comp_prood` |
+| `PROOD ∘ BOOX = DIV` | `prood_comp_boox` |
+| `BOOOL ∘ SUUM = DIV` | `boool_comp_suum` |
+| `SUUM ∘ BOOOL = DIV` | `suum_comp_boool` |
+| `BOOOL ∘ MAAYBE = MAAYBE ∘ BOOOL` | `boool_comp_maaybe_comm` |
+| `SUUM ∘ MAAYBE = MAAYBE ∘ SUUM` | `suum_comp_maaybe_comm` |
+
+The first eight use `Polynomial.Partial.raw_comp_eq_meet` and
+`Polynomial.Partial.raw_absent_eq_div`. Each pair has the same handler count
+and no compatible slot, so its meet is all absent. The last two use
+`Polynomial.Partial.raw_comp_comm`.
+
+Two additional checked signature equations pin the surviving constructors:
+`boool_meet_maaybe` gives `[none, some 0]`, sharing only slot 1 (NONE/K);
+`suum_meet_maaybe` gives `[some 1, none]`, sharing only slot 0 (INR).
+The equal-handler-count hypothesis of the generic composition theorem is
+satisfied in every row. No unequal-count absorption claim is needed;
+[the existing counterexample](a-reduction-conjectures.md) still applies there.
+
+## Reproduction and dependencies
+
+```sh
+lake build Hstar.PomagmaRules
+lake test
+lake env leanchecker Hstar.PomagmaRules
+lake env leanchecker --fresh Hstar.PomagmaRules
+```
+
+`Test/Headlines.lean` pins all 49 rule statements and their axiom lists,
+plus the two shared-slot equations. Regenerate it with
+`python3 scripts/headlines.py` after an intentional statement change.
+The recorded checks passed with warnings as errors. The pinned axiom audit
+uses only Lean's standard `propext`, `Classical.choice`, and `Quot.sound`.
+Fresh replay checks the imported declarations too, using Lean's kernel;
+it is not an implementation-independent verifier.

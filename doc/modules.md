@@ -36,6 +36,10 @@ specification, see [A characterizations](a-characterizations.md).
   [`PolynomialCompositionCounterexample.lean`](../Hstar/PolynomialCompositionCounterexample.lean)
   refutes unconditional DIV absorption for unequal handler counts.
   See [the reduction conjecture audit](a-reduction-conjectures.md).
+- [`Hstar/PomagmaRules.lean`](../Hstar/PomagmaRules.lean): all 49 new
+  Pomagma reflection, A-commutation, erasure/rejection, ground, and composition
+  rules, with exact partial-signature bridges and shared-slot equations.
+  See [the complete rule-to-theorem table](pomagma-rules.md).
 - [`Hstar/BasicTypes.lean`](../Hstar/BasicTypes.lean): basic type entry point,
   exact A bridges for DIV/SEMI, TOP/I/V rules and finite comparison interfaces.
   See [the rule review guide](types-review.md).

@@ -1,0 +1,386 @@
+module
+
+public import Hstar.BasicTypes
+public import Hstar.Boox
+public import Hstar.Bool
+public import Hstar.Sum
+public import Hstar.Nuum
+public import Hstar.Num
+public import Hstar.PartialPolynomialTypes
+import Hstar.TypeConstructionExamples
+import Hstar.GenericHeadTests
+import Hstar.CastComposition
+import Hstar.PolynomialComposition
+import Hstar.AJoin
+
+/-!
+# Named counterparts of Pomagma's reflection and cast rules
+
+These statements use concrete contextual H* behaviors. SUBS is S, TRAN is
+C, COMP is composition, and CI is `continuation`. The callback
+`COMP (B T) f` is λr s. T (f r s), with one shared admissible pair.
+Signatures below list slots in reverse handler-application order:
+SEMI [0], BOOX [1], PROOD [2], BOOOL [0,0], MAAYBE [1,0], SUUM [1,1].
+-/
+
+@[expose] public section
+
+namespace Hstar.PomagmaRules
+
+open Observation (Behavior)
+open Observation.Behavior
+
+private theorem subs_apply (f g x : Behavior) :
+    app (app (app (Algebra.denote .s) f) g) x = app (app f x) (app g x) :=
+  Algebra.s_apply f g x
+
+private theorem tran_apply (f x y : Behavior) :
+    app (app (app (Algebra.denote .c) f) x) y = app (app f y) x :=
+  Algebra.c_apply f x y
+
+private theorem copy_apply (f x : Behavior) :
+    app (app (Algebra.denote .w) f) x = app (app f x) x := Algebra.w_apply f x
+
+-- A: order reflection, with precisely the source-rule hypotheses.
+
+theorem top_le_of_top_le_app_bot (f : Behavior) (h : ⊤ ≤ app f ⊥) : ⊤ ≤ f := by
+  apply Algebra.le_of_app_le
+  intro x
+  change app (⊤ : Behavior) x ≤ app f x
+  rw [top_apply]
+  exact h.trans (app_mono le_rfl _root_.bot_le)
+
+theorem le_bot_of_app_top_le_bot (f : Behavior) (h : app f ⊤ ≤ ⊥) : f ≤ ⊥ := by
+  have he : app f ⊤ = ⊥ := h.antisymm _root_.bot_le
+  have hb := (applyList_top_eq_bot_iff 1 f).mp he
+  exact hb.le
+
+theorem top_le_of_top_le_comp (f g : Behavior)
+    (h : ⊤ ≤ Algebra.comp f g) (hg : app g ⊥ ≤ ⊥) : ⊤ ≤ f := by
+  apply top_le_of_top_le_app_bot
+  have hh := app_mono h (le_refl (⊥ : Behavior))
+  rw [top_apply, Observation.Behavior.comp_apply] at hh
+  exact hh.trans (app_mono le_rfl hg)
+
+theorem le_bot_of_comp_le_bot (f g : Behavior)
+    (h : Algebra.comp f g ≤ ⊥) (hg : ⊤ ≤ app g ⊤) : f ≤ ⊥ := by
+  apply le_bot_of_app_top_le_bot
+  have hh := app_mono h (le_refl (⊤ : Behavior))
+  rw [bot_apply, Observation.Behavior.comp_apply] at hh
+  exact (app_mono le_rfl hg).trans hh
+
+theorem top_le_of_top_le_subs (f g : Behavior)
+    (h : ⊤ ≤ app (app (Algebra.denote .s) f) g) (hg : app g ⊥ ≤ ⊥) : ⊤ ≤ f := by
+  apply top_le_of_top_le_app_bot
+  apply top_le_of_top_le_app_bot
+  have hh := app_mono h (le_refl (⊥ : Behavior))
+  rw [top_apply, subs_apply] at hh
+  exact hh.trans (app_mono le_rfl hg)
+
+theorem le_bot_of_subs_le_bot (f g : Behavior)
+    (h : app (app (Algebra.denote .s) f) g ≤ ⊥) (hg : ⊤ ≤ app g ⊤) : f ≤ ⊥ := by
+  apply le_bot_of_app_top_le_bot
+  apply le_bot_of_app_top_le_bot
+  have hh := app_mono h (le_refl (⊤ : Behavior))
+  rw [bot_apply, subs_apply] at hh
+  exact (app_mono le_rfl hg).trans hh
+
+theorem top_le_of_top_le_tran_bot (f : Behavior)
+    (h : ⊤ ≤ app (app (Algebra.denote .c) f) ⊥) : ⊤ ≤ f := by
+  apply top_le_of_top_le_app_bot
+  apply top_le_of_top_le_app_bot
+  have hh := app_mono h (le_refl (⊥ : Behavior))
+  simpa only [top_apply, tran_apply] using hh
+
+theorem le_bot_of_tran_top_le_bot (f : Behavior)
+    (h : app (app (Algebra.denote .c) f) ⊤ ≤ ⊥) : f ≤ ⊥ := by
+  apply le_bot_of_app_top_le_bot
+  apply le_bot_of_app_top_le_bot
+  have hh := app_mono h (le_refl (⊤ : Behavior))
+  simpa only [bot_apply, tran_apply] using hh
+
+theorem top_le_of_top_le_w (f : Behavior)
+    (h : ⊤ ≤ app (Algebra.denote .w) f) : ⊤ ≤ f := by
+  apply top_le_of_top_le_app_bot
+  apply top_le_of_top_le_app_bot
+  have hh := app_mono h (le_refl (⊥ : Behavior))
+  simpa only [top_apply, copy_apply] using hh
+
+theorem le_bot_of_w_le_bot (f : Behavior)
+    (h : app (Algebra.denote .w) f ≤ ⊥) : f ≤ ⊥ := by
+  apply le_bot_of_app_top_le_bot
+  apply le_bot_of_app_top_le_bot
+  have hh := app_mono h (le_refl (⊤ : Behavior))
+  simpa only [bot_apply, copy_apply] using hh
+
+-- B: the explicit callback is λr s. T (f r s).
+
+private theorem join_aBind (t : Behavior) (ht : PreservesJoin t) (f : Behavior) :
+    app t (app aConstructor f) =
+      app aConstructor (Algebra.comp (app (Algebra.denote .b) t) f) :=
+  aBind_preservesJoin_comm f t _ ht (doublePost_apply t f)
+
+theorem div_aBind (f : Behavior) :
+    app div (app aConstructor f) =
+      app aConstructor (Algebra.comp (app (Algebra.denote .b) div) f) :=
+  join_aBind div div_preservesJoin f
+
+theorem semi_aBind (f : Behavior) :
+    app rawSemi (app aConstructor f) =
+      app aConstructor (Algebra.comp (app (Algebra.denote .b) rawSemi) f) := by
+  rw [rawSemi_eq_semiCandidate]
+  exact join_aBind semiCandidate semiCandidate_preservesJoin f
+
+theorem boool_aBind (f : Behavior) :
+    app rawBoool (app aConstructor f) =
+      app aConstructor (Algebra.comp (app (Algebra.denote .b) rawBoool) f) :=
+  join_aBind rawBoool rawBoool_preservesJoin f
+
+theorem boox_aBind (f : Behavior) :
+    app rawBoox (app aConstructor f) =
+      app aConstructor (Algebra.comp (app (Algebra.denote .b) rawBoox) f) :=
+  join_aBind rawBoox rawBoox_preservesJoin f
+
+theorem maaybe_aBind (f : Behavior) :
+    app rawMaaybe (app aConstructor f) =
+      app aConstructor (Algebra.comp (app (Algebra.denote .b) rawMaaybe) f) :=
+  join_aBind rawMaaybe rawMaaybe_preservesJoin f
+
+theorem suum_aBind (f : Behavior) :
+    app rawSuum (app aConstructor f) =
+      app aConstructor (Algebra.comp (app (Algebra.denote .b) rawSuum) f) :=
+  join_aBind rawSuum rawSuum_preservesJoin f
+
+theorem prood_aBind (f : Behavior) :
+    app rawProod (app aConstructor f) =
+      app aConstructor (Algebra.comp (app (Algebra.denote .b) rawProod) f) :=
+  join_aBind rawProod rawProod_preservesJoin f
+
+-- C: erasure expressed in the source combinators, and rejection disjunctions.
+
+private theorem maaybeErase_eq_subs (f : Behavior) :
+    maaybeErase f = app (app (Algebra.denote .s) f) (Algebra.denote .k) := by
+  apply ext
+  intro z
+  rw [maaybeErase_apply, subs_apply]
+
+private theorem suumErase_eq_comp (f : Behavior) :
+    suumErase f = Algebra.comp (app (Algebra.denote .w) f) (Algebra.denote .k) := by
+  apply ext
+  intro z
+  rw [suumErase_apply, Observation.Behavior.comp_apply, copy_apply]
+
+private theorem proodErase_eq_comp (f : Behavior) :
+    proodErase f = Algebra.comp f (Algebra.comp (Algebra.denote .k) (Algebra.denote .k)) := by
+  apply ext
+  intro z
+  rw [proodErase_apply, Observation.Behavior.comp_apply, Observation.Behavior.comp_apply]
+
+theorem boool_erasure (x : Behavior) :
+    app (Algebra.denote .w) (app rawBoool x) =
+      app rawSemi (app (Algebra.denote .w) x) := by
+  rw [rawSemi_eq_semiCandidate]
+  exact booolErase_rawBoool x
+
+theorem boox_erasure (x : Behavior) :
+    Algebra.comp (app rawBoox x) (Algebra.denote .k) =
+      app rawSemi (Algebra.comp x (Algebra.denote .k)) := by
+  rw [rawSemi_eq_semiCandidate]
+  exact booxErase_rawBoox x
+
+theorem maaybe_erasure (x : Behavior) :
+    app (app (Algebra.denote .s) (app rawMaaybe x)) (Algebra.denote .k) =
+      app rawSemi (app (app (Algebra.denote .s) x) (Algebra.denote .k)) := by
+  simpa only [maaybeErase_eq_subs, rawSemi_eq_semiCandidate] using maaybeErase_rawMaaybe x
+
+theorem suum_erasure (x : Behavior) :
+    Algebra.comp (app (Algebra.denote .w) (app rawSuum x)) (Algebra.denote .k) =
+      app rawSemi (Algebra.comp (app (Algebra.denote .w) x) (Algebra.denote .k)) := by
+  simpa only [suumErase_eq_comp, rawSemi_eq_semiCandidate] using suumErase_rawSuum x
+
+theorem prood_erasure (x : Behavior) :
+    Algebra.comp (app rawProod x) (Algebra.comp (Algebra.denote .k) (Algebra.denote .k)) =
+      app rawSemi (Algebra.comp x (Algebra.comp (Algebra.denote .k) (Algebra.denote .k))) := by
+  simpa only [proodErase_eq_comp, rawSemi_eq_semiCandidate] using proodErase_rawProod x
+
+theorem maaybe_envelope_or_top (x : Behavior) :
+    x ≤ Algebra.denote .k ⊔ inr ⊤ ∨ app rawMaaybe x = ⊤ := by
+  by_cases h : x ≤ maaybeEnvelope
+  · exact Or.inl h
+  · exact Or.inr (rawMaaybe_raise_of_not_le_envelope h)
+
+theorem suum_envelope_or_top (x : Behavior) :
+    x ≤ inl ⊤ ⊔ inr ⊤ ∨ app rawSuum x = ⊤ := by
+  by_cases h : x ≤ suumEnvelope
+  · exact Or.inl h
+  · exact Or.inr (rawSuum_raise_of_not_le_envelope h)
+
+theorem prood_envelope_or_top (x : Behavior) :
+    x ≤ Algebra.pair ⊤ ⊤ ∨ app rawProod x = ⊤ := by
+  by_cases h : x ≤ proodEnvelope
+  · exact Or.inl h
+  · exact Or.inr (rawProod_raise_of_not_le_envelope h)
+
+-- D: ground facts and DIV absorption.
+
+theorem maaybe_bot : app rawMaaybe ⊥ = ⊥ := maaybeCast.bot
+
+theorem maaybe_ci : app rawMaaybe continuation = inr ⊤ := rawMaaybe_continuation
+
+theorem prood_a : app rawProod aConstructor = aConstructor := rawProod_aConstructor
+
+theorem div_comp_semi : Algebra.comp div rawSemi = div := by
+  rw [rawSemi_eq_semiCandidate]
+  exact TypeConstruction.IsClosure.div_comp closure_semiCandidate semiCandidate_bot
+
+theorem div_comp_boool : Algebra.comp div rawBoool = div :=
+  TypeConstruction.IsClosure.div_comp closure_rawBoool rawBoool_bot
+
+theorem div_comp_bool : Algebra.comp div boolCast = div :=
+  TypeConstruction.IsClosure.div_comp closure_boolCast boolCast_bot
+
+theorem div_comp_boox : Algebra.comp div rawBoox = div :=
+  TypeConstruction.IsClosure.div_comp closure_rawBoox rawBoox_bot
+
+theorem div_comp_maaybe : Algebra.comp div rawMaaybe = div :=
+  TypeConstruction.IsClosure.div_comp closure_rawMaaybe maaybeCast.bot
+
+theorem div_comp_maybe : Algebra.comp div maybeCast = div :=
+  TypeConstruction.IsClosure.div_comp closure_maybeCast maybeCast_bot
+
+theorem div_comp_suum : Algebra.comp div rawSuum = div :=
+  TypeConstruction.IsClosure.div_comp closure_rawSuum suumCast.bot
+
+theorem div_comp_sum : Algebra.comp div sumCast = div :=
+  TypeConstruction.IsClosure.div_comp closure_sumCast sumCast_bot
+
+theorem div_comp_prood : Algebra.comp div rawProod = div :=
+  TypeConstruction.IsClosure.div_comp closure_rawProod proodCast.bot
+
+theorem div_comp_nuum : Algebra.comp div nuumCast = div :=
+  TypeConstruction.IsClosure.div_comp closure_nuumCast nuumCast_bot
+
+theorem div_comp_num : Algebra.comp div numCast = div :=
+  TypeConstruction.IsClosure.div_comp closure_numCast numCast_bot
+
+-- E: exact partial-signature bridges. Slot 0 is the last handler applied.
+
+/-- One nullary slot, [0]. -/
+def semiSignature : Polynomial.Partial.Signature 1 := fun _ => some 0
+
+/-- One unary slot, [1]. -/
+def booxSignature : Polynomial.Partial.Signature 1 := fun _ => some 1
+
+/-- One binary slot, [2]. -/
+def proodSignature : Polynomial.Partial.Signature 1 := fun i => some (proodArity i)
+
+/-- Two nullary slots, [0,0], applied in order 1 then 0. -/
+def booolSignature : Polynomial.Partial.Signature 2 := fun _ => some 0
+
+/-- Slots [1,0]: slot 1 is NONE (K), slot 0 is SOME (INR). -/
+def maaybeSignature : Polynomial.Partial.Signature 2 := fun i => some (maaybeArity i)
+
+/-- Slots [1,1]: slot 1 is INL, slot 0 is INR. -/
+def suumSignature : Polynomial.Partial.Signature 2 := fun i => some (suumArity i)
+
+theorem semi_eq_partial : rawSemi = Polynomial.Partial.raw semiSignature := by
+  symm
+  unfold semiSignature
+  rw [Polynomial.Partial.raw_total]
+  exact TypeConstruction.Examples.polynomial_semi
+
+theorem boox_eq_partial : rawBoox = Polynomial.Partial.raw booxSignature := by
+  symm
+  unfold booxSignature
+  rw [Polynomial.Partial.raw_total]
+  rfl
+
+theorem prood_eq_partial : rawProod = Polynomial.Partial.raw proodSignature := by
+  symm
+  unfold proodSignature
+  rw [Polynomial.Partial.raw_total]
+  exact proodCast.raw_eq.symm
+
+theorem boool_eq_partial : rawBoool = Polynomial.Partial.raw booolSignature := by
+  symm
+  unfold booolSignature
+  rw [Polynomial.Partial.raw_total]
+  exact booolCast.raw_eq.symm
+
+theorem maaybe_eq_partial : rawMaaybe = Polynomial.Partial.raw maaybeSignature := by
+  symm
+  unfold maaybeSignature
+  rw [Polynomial.Partial.raw_total]
+  exact maaybeCast.raw_eq.symm
+
+theorem suum_eq_partial : rawSuum = Polynomial.Partial.raw suumSignature := by
+  symm
+  unfold suumSignature
+  rw [Polynomial.Partial.raw_total]
+  exact suumCast.raw_eq.symm
+
+theorem semi_comp_boox : Algebra.comp rawSemi rawBoox = div := by
+  rw [semi_eq_partial, boox_eq_partial, Polynomial.Partial.raw_comp_eq_meet]
+  change Polynomial.Partial.raw (Polynomial.Partial.absent 1) = div
+  exact Polynomial.Partial.raw_absent_eq_div 1
+
+theorem boox_comp_semi : Algebra.comp rawBoox rawSemi = div := by
+  rw [boox_eq_partial, semi_eq_partial, Polynomial.Partial.raw_comp_eq_meet]
+  change Polynomial.Partial.raw (Polynomial.Partial.absent 1) = div
+  exact Polynomial.Partial.raw_absent_eq_div 1
+
+theorem semi_comp_prood : Algebra.comp rawSemi rawProod = div := by
+  rw [semi_eq_partial, prood_eq_partial, Polynomial.Partial.raw_comp_eq_meet]
+  change Polynomial.Partial.raw (Polynomial.Partial.absent 1) = div
+  exact Polynomial.Partial.raw_absent_eq_div 1
+
+theorem prood_comp_semi : Algebra.comp rawProod rawSemi = div := by
+  rw [prood_eq_partial, semi_eq_partial, Polynomial.Partial.raw_comp_eq_meet]
+  change Polynomial.Partial.raw (Polynomial.Partial.absent 1) = div
+  exact Polynomial.Partial.raw_absent_eq_div 1
+
+theorem boox_comp_prood : Algebra.comp rawBoox rawProod = div := by
+  rw [boox_eq_partial, prood_eq_partial, Polynomial.Partial.raw_comp_eq_meet]
+  change Polynomial.Partial.raw (Polynomial.Partial.absent 1) = div
+  exact Polynomial.Partial.raw_absent_eq_div 1
+
+theorem prood_comp_boox : Algebra.comp rawProod rawBoox = div := by
+  rw [prood_eq_partial, boox_eq_partial, Polynomial.Partial.raw_comp_eq_meet]
+  change Polynomial.Partial.raw (Polynomial.Partial.absent 1) = div
+  exact Polynomial.Partial.raw_absent_eq_div 1
+
+theorem boool_comp_suum : Algebra.comp rawBoool rawSuum = div := by
+  rw [boool_eq_partial, suum_eq_partial, Polynomial.Partial.raw_comp_eq_meet]
+  change Polynomial.Partial.raw (Polynomial.Partial.absent 2) = div
+  exact Polynomial.Partial.raw_absent_eq_div 2
+
+theorem suum_comp_boool : Algebra.comp rawSuum rawBoool = div := by
+  rw [suum_eq_partial, boool_eq_partial, Polynomial.Partial.raw_comp_eq_meet]
+  change Polynomial.Partial.raw (Polynomial.Partial.absent 2) = div
+  exact Polynomial.Partial.raw_absent_eq_div 2
+
+theorem boool_comp_maaybe_comm :
+    Algebra.comp rawBoool rawMaaybe = Algebra.comp rawMaaybe rawBoool := by
+  rw [boool_eq_partial, maaybe_eq_partial]
+  exact Polynomial.Partial.raw_comp_comm _ _
+
+theorem suum_comp_maaybe_comm :
+    Algebra.comp rawSuum rawMaaybe = Algebra.comp rawMaaybe rawSuum := by
+  rw [suum_eq_partial, maaybe_eq_partial]
+  exact Polynomial.Partial.raw_comp_comm _ _
+
+/-- BOOOL and MAAYBE share only slot 1, the nullary NONE/K constructor. -/
+theorem boool_meet_maaybe :
+    Polynomial.Partial.meet booolSignature maaybeSignature =
+      Fin.cases none (Fin.cases (some 0) Fin.elim0) := by
+  funext i
+  exact Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k)) i
+
+/-- SUUM and MAAYBE share only slot 0, the unary INR constructor. -/
+theorem suum_meet_maaybe :
+    Polynomial.Partial.meet suumSignature maaybeSignature =
+      Fin.cases (some 1) (Fin.cases none Fin.elim0) := by
+  funext i
+  exact Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k)) i
+
+end Hstar.PomagmaRules
