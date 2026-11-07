@@ -6,7 +6,8 @@ reducer. The design is in
 `../pomagma-private/doc/types_review.md`. The reducer needs rewrite rules
 with known soundness direction. Some rules are equations, some are upper
 bounds that hold for every admissible pair, and some are lower bounds that
-hold for one particular pair. Statuses below distinguish checked semantic contracts from proposed syntax algorithms.
+hold for one particular pair. Statuses below distinguish checked semantic
+contracts from proposed syntax algorithms.
 
 Status labels follow [ideas.md](ideas.md):
 
@@ -15,24 +16,33 @@ Status labels follow [ideas.md](ideas.md):
 - **Hunch**: plausible, but not checked.
 - **Incorrect**: refuted, with a counterexample.
 
-
 ## Checked scope and next obligations
 
-The theorems added so far are in `Hstar/AReduction.lean` and
-`Hstar/CastComposition.lean`. Unqualified `aBind_*` names below are in
-`Hstar.Observation.Behavior`; `IsClosure.*` and `arrow_comp` are in
+Unqualified behavior theorem names below are in
+`Hstar.Observation.Behavior`; closure interfaces are in
 `Hstar.TypeConstruction`. SKJ means finite terms built from S, K, J, and
-application. Every theorem here concerns the concrete contextual quotient,
+application. Every theorem concerns the concrete contextual quotient,
 not application on arbitrary elements of its order completion.
 
-Dependency plan: first establish binder equations and a concrete sharing
-witness; then closure composition; then test the remaining conjectures for
-counterexamples before adding syntax or typing infrastructure. The first two
-steps are checked. C2.3 and C6.1 are refuted below. Next obligation:
-construct the dependent-function closure interface needed by C5.2 and
-check the proposed failure of data correctness in C5.3. Partial polynomial signatures (C4.5),
-typing soundness (C5.2), and universal retractions (C5.4) remain separate
-obligations. The file keeps its conjecture name while these remain open.
+| Claims | Checked status |
+| --- | --- |
+| C1.1–C1.3 | Binder equations and a strict sharing witness (`AReduction`). |
+| C2.1, C2.2, C2.4 | Upper rules, semantic acceptance contract, fusion (`AReduction`). |
+| C2.3 | Full upper-bound confluence is refuted (`AUpperRewriting`). |
+| C3.1–C3.3 | Semantic rejection contracts and incomplete probes (`AReduction`, `AReductionExamples`). |
+| C4.1–C4.4, C4.6 | Closure range, arrow, and composition laws (`CastComposition`). |
+| C4.5 | Equal-count total casts compose to intersection and commute (`PolynomialComposition`); partial/unequal-count laws remain open. |
+| C5.1 | Existing V interface is complete (`BasicTypes`, `TypeClosure`). |
+| C5.2 | Dependent constructor is a closure (`DependentTypeClosure`); typing soundness and term translation remain open. |
+| C5.3 | Literal nonnumeral inhabitant is proved (`ClosureChurchType`); nondeterministic data correctness is a different question. |
+| C5.4 | Nonexistence of a universal retraction remains open. |
+| C6.1 | Divergence-biorthogonal range characterization is refuted (`DivergenceBiorthogonal`). |
+
+Dependency plan: binder laws and sharing, then closure composition, then
+counterexample audits, then polynomial constructor compatibility. These
+steps are checked. Next obligation: construct partial polynomial signatures
+and prove their exact meet law. The file keeps its conjecture name while
+C4.5, C5.2, and C5.4 remain unresolved.
 
 ## Conventions
 
@@ -151,7 +161,12 @@ to bottom. The upper bound uses `s ⊑ ⊤` from C2.1.
 
 **C3.3 (seed probes are incomplete).** For SEMI's generator
 `g r s x h = r (x (s h))` and x = K, each of the seed pairs below gives at
-most K, although `SEMI K = ⊤`. **Checked by hand.**
+most K, although `SEMI K = ⊤`. **Proved:** `reductionSeedProbes_incomplete` in
+`Hstar/AReductionExamples.lean`, with separate exact equations
+`semiKProbe_identity`, `semiKProbe_strictness`, `semiKProbe_safety`,
+`semiKProbe_single`, and `semiKProbe_double`. These equations check the
+following table. `rawSemi_k` checks full rejection, and K is separated from
+top by applying it to bottom.
 
 | Pair | `r (K (s h))` | As a function of h |
 |---|---|---|
@@ -197,7 +212,11 @@ signatures σ and τ with the same number of slots, define `σ ⊓ τ` by keepin
 the slots where both have the same arity, and making all other slots absent.
 Then `Polynomial.raw σ ∘ Polynomial.raw τ = Polynomial.raw (σ ⊓ τ)`, and a
 signature with every slot absent gives DIV. Signatures with different numbers
-of slots compose to DIV. **Hunch.** This would subsume the coercion rules
+of slots compose to DIV. **Partially proved:** `Polynomial.raw_comp_eq_intersection` in
+`Hstar/PolynomialComposition.lean` proves, for any two total signatures
+with the same handler count, that their composition is exactly their
+closure intersection. `raw_comp_isClosure` and `raw_comp_comm` prove
+closure and commutation. This would subsume the coercion rules
 `SEMI ∘ BOOOL = DIV`, `SEMI ∘ PROOD = DIV`, and `SUUM ∘ PROOD = DIV`, with
 `SUUM ∘ MAAYBE` sharing the INR slot. Thatte (1990) and Siek and Wadler
 (2010) give the same meet construction for casts.
@@ -214,6 +233,26 @@ closure whenever `c ∘ a` and `b ∘ d` are closures, by `IsClosure.arrow`
 (already checked in `TypeClosure.lean`). Which pairs of polynomial codes compose to a closure
 is the content of C4.5 (**Hunch**). Mixed pairs, such as an arrow code
 composed with a polynomial code, are open.
+
+For C4.5 itself the current Lean signature is `Fin m → Nat`, so every
+handler slot has a constructor. There is no `Polynomial.raw` for a partial
+signature yet. A precise extension would take `Fin m → Option Nat`, with
+`none` denoting an absent constructor. The meet keeps `some n` only where
+both signatures contain `some n`; the other slots become `none`.
+
+`Cast.constructor_dichotomy` checks the uniform constructor law for
+equal handler counts: a constructor in slot i with payload list xs is
+fixed when `xs.length = arity i`, and sent to top otherwise.
+`valid_constructor_iff` proves the exact validity test, with arbitrary
+concrete payloads. The proof tests erasure on constant functions with
+`xs.length` ignored arguments, recovering the payload arity without
+inspecting the payloads.
+
+`raw_fixes_cast` lifts this law from finite constructor joins to arbitrary
+cast outputs, using `Polynomial.context_le_of_constructor_joins` and one
+shared witness. It yields closure and the intersection equation above.
+No partial-signature implementation, exact signature-meet equation, or
+unequal-handler-count rejection theorem is claimed yet.
 
 ## 5. Type passing through V
 
@@ -234,23 +273,69 @@ together with the closure properties of V in
 
 and interpret type variables as closures. Then `Γ ⊢ a : A` implies
 `⟦A⟧ ⟦a⟧ = ⟦a⟧` for System F, and for the Calculus of Constructions with
-Type:Type. **Hunch.** Berardi (1991, Thm. 1.3.4) states this for λβp, where
-types are retractions. Berline (1992, Lemma 5.4d) shows that closures are
-closed under → and ∀ in extensional models.
+Type:Type. **Open as a typing soundness theorem.** The displayed type constructor
+is now a finite SKJ term `Term.dependentArrow`.
+`TypeConstruction.IsClosure.dependentArrow` proves that it is a closure
+when A is a closure and B is closure-valued on A's fixed points.
+`isClosure_forall_closures` specializes this to quantification over V.
+`dependentArrow_constant` recovers the hereditary arrow for constant B.
+
+The document has not specified a term translation, environment semantics,
+substitution lemma, conversion rule, or typing derivations. Ordinary
+uncast lambda erasure cannot satisfy the proposed fixed-point statement:
+`IsClosure.arrow_identity_iff` proves that identity is fixed by `a → a`
+only when the closure a is itself identity. In particular the usual typed
+identity at the DIV domain is an obstruction. A translation inserting
+casts at typed abstractions is a possible route; constructor closure alone
+does not prove that translation sound.
+
+Berardi (1991, Thm. 1.3.4) states soundness for λβp with retractions, and
+Berline (1992, Lemma 5.4d) states closure of the type constructors in
+extensional models. Neither substitutes for checking the chosen term
+translation here. System F means the polymorphic lambda calculus; the
+Calculus of Constructions is the dependent type calculus. Type:Type means
+that the universe itself has its own universe type.
 
 **C5.3 (no data correctness).** Under C5.2, the type
 `∀α. (α → α) → α → α` has inhabitants that are not Church numerals.
-**Hunch.** Berline (1992, §5) notes this for retraction models; it is the
-reason A, not V, is the route to exact Church types. It should be compared
-with the open `TypedOutputCover` premise in
-[hereditary casts](hereditary-casts.md).
+**Proved in the literal numeral-only sense, independently of C5.2:**
+`TypeConstruction.ClosureChurch.nonnumeral_inhabitant` in
+`Hstar/ClosureChurchType.lean`. The exact finite cast
+`Term.closureChurchType` is `dependentArrow V (λa. (a → a) → a → a)`.
+The finite term `Term.closureChurchChoice` casts `λa. zero ⊔ one` into
+that type. It is fixed, is neither bottom nor top, and differs from every
+ordinary type-passed numeral `λa. numeral n`. At the identity type argument
+it returns `x ⊔ h x` on iterator h and seed x (`choice_apply`). A bottom
+iterator and top seed separate it from every positive numeral; a top
+iterator and bottom seed separate it from zero.
+
+This does **not** distinguish this interpretation from the raw A Church
+cast: `ChurchNumeral.Tree.raw_fixes` also fixes joins of numerals, as well
+as bottom, top, and other finite Church trees. Thus the earlier suggestion
+that this literal counterexample alone explains a data-correctness
+advantage of A was too strong. Exact classification by the wider
+nondeterministic Church-tree notion remains a separate question, including
+the open `TypedOutputCover` premise in
+[hereditary casts](hereditary-casts.md). No general typing-soundness theorem
+or exact classification of the closure-based type is claimed.
 
 **C5.4 (no universal retraction).** No closed SKJ term p satisfies
 `p p = p`, `p x ∘ p x = p x` for all x, and `p x = x` for every idempotent x.
-**Hunch.** Ershov's non-extensive retractions rule this out in Pω. Join is
-parallel-or, which is not stable, so Berardi's stable construction does not
-apply. This would explain formally why A quantifies over pairs rather than
-retractions.
+**Open in the concrete observation semantics.** The exact target is
+nonexistence of a behavior p with
+`app p p = p`,
+`∀ x, Algebra.comp (app p x) (app p x) = app p x`, and
+`∀ x, Algebra.comp x x = x → app p x = x`.
+Every behavior has a finite SKJ representative (`Behavior.exists_term`),
+so this target has the same quantifier scope as the closed-term claim.
+
+Ershov's obstruction in the powerset model Pω does not transfer without a
+model-comparison theorem. The project has not identified its contextual
+quotient with Pω or another specified domain model. Likewise, failure of
+Berardi's stable construction to apply to nondeterministic join is not a
+nonexistence proof. A direct observational obstruction, or a suitable
+model-transfer theorem, is still needed. This conjecture is not used by
+any of the checked reduction laws above.
 
 ## 6. Orthogonality
 
@@ -313,8 +398,23 @@ lake env leanchecker Hstar.AUpperRewriting
 lake env leanchecker Hstar.DivergenceBiorthogonal
 ```
 
-The full test suite and ordinary replay passed at the first checkpoint.
+The full test suite, ordinary replay, and fresh replay (`leanchecker --fresh`)
+passed for the four first-checkpoint modules above.
 `Test/Headlines.lean` pins the principal statements and their axiom lists:
 only Lean's standard `propext`, `Classical.choice`, and `Quot.sound` occur
 in the semantic results; the syntactic nonconfluence proof is axiom-free.
 Kernel replay uses Lean's kernel, not an implementation-independent verifier.
+
+Second-checkpoint modules:
+
+```sh
+lake build Hstar.AReductionExamples Hstar.DependentTypeClosure Hstar.ClosureChurchType Hstar.PolynomialComposition
+lake env leanchecker Hstar.AReductionExamples
+lake env leanchecker Hstar.DependentTypeClosure
+lake env leanchecker Hstar.ClosureChurchType
+lake env leanchecker Hstar.PolynomialComposition
+```
+
+The full test suite and ordinary replay passed for these four modules.
+Their principal statements and standard-axiom dependencies are pinned in
+`Test/Headlines.lean` too.

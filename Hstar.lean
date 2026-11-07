@@ -1,5 +1,9 @@
 module
 
+public import Hstar.PolynomialComposition
+public import Hstar.AReductionExamples
+public import Hstar.ClosureChurchType
+public import Hstar.DependentTypeClosure
 public import Hstar.AUpperRewriting
 public import Hstar.DivergenceBiorthogonal
 public import Hstar.AReduction

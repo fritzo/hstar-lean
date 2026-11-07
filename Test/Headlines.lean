@@ -64,6 +64,72 @@ info: 'Hstar.Observation.Behavior.aBind_accept' depends on axioms: [propext, Cla
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.aBind_accept
 /--
+info: Hstar.Observation.Behavior.reductionSeedProbes_incomplete : (∀ p ∈ Hstar.Observation.Behavior.reductionSeedProbes,
+    p.1.semiKProbe p.2 ≤ Hstar.Algebra.denote Hstar.Term.k) ∧
+  Hstar.Observation.Behavior.rawSemi.app (Hstar.Algebra.denote Hstar.Term.k) = ⊤ ∧ Hstar.Algebra.denote Hstar.Term.k ≠ ⊤
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.reductionSeedProbes_incomplete
+/--
+info: 'Hstar.Observation.Behavior.reductionSeedProbes_incomplete' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.reductionSeedProbes_incomplete
+/--
+info: @Hstar.TypeConstruction.IsClosure.dependentArrow : ∀ {a b : Hstar.Observation.Behavior},
+  Hstar.TypeConstruction.IsClosure a →
+    (∀ (x : Hstar.Observation.Behavior), a.app x = x → Hstar.TypeConstruction.IsClosure (b.app x)) →
+      Hstar.TypeConstruction.IsClosure (Hstar.TypeConstruction.dependentArrow a b)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.IsClosure.dependentArrow
+/--
+info: 'Hstar.TypeConstruction.IsClosure.dependentArrow' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.IsClosure.dependentArrow
+/--
+info: Hstar.TypeConstruction.ClosureChurch.nonnumeral_inhabitant : Hstar.TypeConstruction.ClosureChurch.type.app
+      (Hstar.Algebra.denote Hstar.Term.closureChurchChoice) =
+    Hstar.Algebra.denote Hstar.Term.closureChurchChoice ∧
+  Hstar.Algebra.denote Hstar.Term.closureChurchChoice ≠ ⊥ ∧
+    Hstar.Algebra.denote Hstar.Term.closureChurchChoice ≠ ⊤ ∧
+      ∀ (n : ℕ),
+        Hstar.Algebra.denote Hstar.Term.closureChurchChoice ≠ Hstar.TypeConstruction.ClosureChurch.passedNumeral n
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.ClosureChurch.nonnumeral_inhabitant
+/--
+info: 'Hstar.TypeConstruction.ClosureChurch.nonnumeral_inhabitant' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.ClosureChurch.nonnumeral_inhabitant
+/--
+info: @Hstar.Polynomial.Cast.constructor_dichotomy : ∀ {m : ℕ} {arity : Fin m → ℕ} (cast : Hstar.Polynomial.Cast arity)
+  (v : Hstar.Observation.Behavior) (i : Fin m) (xs : List Hstar.Observation.Behavior),
+  (∀ (env : Fin m → Hstar.Observation.Behavior), v.applyList (List.ofFn env).reverse = (env i).applyList xs) →
+    cast.raw.app v = if xs.length = arity i then v else ⊤
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.Cast.constructor_dichotomy
+/--
+info: 'Hstar.Polynomial.Cast.constructor_dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.Cast.constructor_dichotomy
+/--
+info: @Hstar.Polynomial.raw_comp_eq_intersection : ∀ {m : ℕ} (a b : Fin m → ℕ),
+  Hstar.Algebra.comp (Hstar.Polynomial.raw a) (Hstar.Polynomial.raw b) =
+    (Hstar.Polynomial.raw a).intersection (Hstar.Polynomial.raw b)
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.raw_comp_eq_intersection
+/--
+info: 'Hstar.Polynomial.raw_comp_eq_intersection' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.raw_comp_eq_intersection
+/--
 info: @Hstar.TypeConstruction.IsClosure.range_subset_iff : ∀ {a b : Hstar.Observation.Behavior},
   Hstar.TypeConstruction.IsClosure a → Hstar.TypeConstruction.IsClosure b → (Set.range a.app ⊆ Set.range b.app ↔ b ≤ a)
 -/

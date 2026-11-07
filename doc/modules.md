@@ -17,6 +17,15 @@ specification, see [A characterizations](a-characterizations.md).
   when cancellation and upper-bound weakening are both allowed;
   [`DivergenceBiorthogonal.lean`](../Hstar/DivergenceBiorthogonal.lean)
   refutes divergence-biorthogonal characterization of closure ranges.
+  [`AReductionExamples.lean`](../Hstar/AReductionExamples.lean) checks the
+  incomplete five-seed SEMI rejection menu.
+  [`DependentTypeClosure.lean`](../Hstar/DependentTypeClosure.lean) proves
+  closure of dependent function types and quantification over V;
+  [`ClosureChurchType.lean`](../Hstar/ClosureChurchType.lean) constructs a
+  nonbottom, nontop nonnumeral inhabitant of the closure-based Church type.
+  [`PolynomialComposition.lean`](../Hstar/PolynomialComposition.lean)
+  checks constructor compatibility and proves that total polynomial casts
+  with the same handler count commute and compose to their intersection.
   See [the reduction conjecture audit](a-reduction-conjectures.md).
 - [`Hstar/BasicTypes.lean`](../Hstar/BasicTypes.lean): basic type entry point,
   exact A bridges for DIV/SEMI, TOP/I/V rules and finite comparison interfaces.
