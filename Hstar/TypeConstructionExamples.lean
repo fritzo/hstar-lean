@@ -45,17 +45,7 @@ def semiCast : Polynomial.Cast (fun _ : Fin 1 => 0) where
     intro f xs z
     exact aConstructor_head_le_iff (Algebra.denote .semiTransport) (f :: xs) z
 
-def booolCast : Polynomial.Cast (fun _ : Fin 2 => 0) where
-  raw := rawBoool
-  transport := booolTransport
-  transport_apply := by
-    intro r s f env
-    change app (app (app (booolTransport r s) f) (env 1)) (env 0) =
-      app r (app (app f (app s (env 1))) (app s (env 0)))
-    exact booolTransport_apply _ _ _ _ _
-  head_le_iff := by
-    intro f xs z
-    exact aConstructor_head_le_iff (Algebra.denote .booolTransport) (f :: xs) z
+def booolCast : Polynomial.Cast (fun _ : Fin 2 => 0) := Observation.Behavior.booolCast
 
 theorem polynomial_div : Polynomial.raw (m := 0) Fin.elim0 = div := divCast.raw_eq.symm
 theorem polynomial_semi : Polynomial.raw (fun _ : Fin 1 => 0) = rawSemi := semiCast.raw_eq.symm

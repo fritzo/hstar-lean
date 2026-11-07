@@ -2,7 +2,6 @@ module
 
 public import Hstar.Boox
 public import Hstar.TypeIntersection
-import Hstar.PolynomialErasure
 
 /-!
 # BOX: disambiguated one-field tuples

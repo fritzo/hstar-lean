@@ -3,18 +3,20 @@ module
 public import Hstar.PolynomialClosure
 public import Hstar.ScopedExpr
 import Hstar.ExactArityClashes
+import Hstar.GenericHeadTests
 import Hstar.PolynomialRounding
 import Hstar.Semi
 import Mathlib.Data.List.OfFn
 
 /-!
-# Uniform rejection for every finite Church polynomial signature
+# Exact erasure and rejection for every finite Church polynomial signature
 
 A signature has m constructors; arity i counts the payload fields of
 constructor i. Erasure supplies every handler with the same constant answer.
-Its conjugation equation reduces invalid inputs to SEMI rejection. Here
-SEMI is the verified closure with fixed points bottom, identity, and top.
-No signature-specific rejection hypothesis is needed.
+Erasure commutes exactly with the raw cast through SEMI. It reflects both
+top and bottom on arbitrary inputs, giving rejection and output trichotomy.
+Here SEMI is the verified closure with fixed points bottom, identity, and
+top. No signature-specific rejection hypothesis is needed.
 -/
 
 @[expose] public section
@@ -99,6 +101,15 @@ theorem erase_reflect_top {m : Nat} (arity : Fin m → Nat) (f : Behavior)
   simp only [constant_bot, List.ofFn_const, List.reverse_replicate] at hh
   exact eq_top_of_applyList_bot m f hh
 
+/-- Erasure reflects bottom even before casting: at TOP every constant
+handler is TOP, and applying any finite number of TOPs reflects bottom. -/
+theorem erase_reflect_bot {m : Nat} (arity : Fin m → Nat) (f : Behavior)
+    (h : erase arity f = ⊥) : f = ⊥ := by
+  have hh := congrArg (fun g => app g ⊤) h
+  rw [erase_apply, bot_apply] at hh
+  simp only [constant_top, List.ofFn_const, List.reverse_replicate] at hh
+  exact (applyList_top_eq_bot_iff m f).mp hh
+
 theorem valid_iff_erase_le_identity {m : Nat} (arity : Fin m → Nat) (f : Behavior) :
     Valid arity f ↔ erase arity f ≤ Algebra.denote .identity := by
   constructor
@@ -112,17 +123,45 @@ theorem valid_iff_erase_le_identity {m : Nat} (arity : Fin m → Nat) (f : Behav
     have hh := app_mono h (le_refl z)
     rwa [erase_apply, Observation.Behavior.identity_apply] at hh
 
+/-- Every generated SEMI conjugation is the erasure of a cast instance. -/
+theorem Cast.semi_erase_le_erase_raw {m : Nat} {arity : Fin m → Nat} (cast : Cast arity)
+    (f : Behavior) : app semiCandidate (erase arity f) ≤ erase arity (app cast.raw f) := by
+  rw [← semiStep_eq_semiCandidate]
+  apply (semiStep_le_iff _ _).mpr
+  intro p hp
+  rw [← erase_transport cast]
+  exact app_mono le_rfl (cast.transport_le hp.admissible f)
+
+/-- Erasing a cast output equals SEMI applied to the erased input. -/
+theorem Cast.erase_raw {m : Nat} {arity : Fin m → Nat} (cast : Cast arity)
+    (f : Behavior) : erase arity (app cast.raw f) = app semiCandidate (erase arity f) := by
+  apply le_antisymm ?_ (cast.semi_erase_le_erase_raw f)
+  apply Algebra.le_of_app_le
+  intro z
+  change app (erase arity (app cast.raw f)) z ≤ app (app semiCandidate (erase arity f)) z
+  rw [erase_apply]
+  apply (cast.head_le_iff f _ _).mpr
+  intro r s hadm
+  rw [← erase_apply, erase_transport cast]
+  have h := admissible_conjugation_le_semiStep hadm (erase arity f)
+  rw [semiStep_eq_semiCandidate] at h
+  exact app_mono h le_rfl
+
+/-- Every output is an error, bottom, or a value whose erased answer is I. -/
+theorem Cast.erase_trichotomy {m : Nat} {arity : Fin m → Nat} (cast : Cast arity)
+    (f : Behavior) : app cast.raw f = ⊤ ∨ app cast.raw f = ⊥ ∨
+      erase arity (app cast.raw f) = Algebra.denote .identity := by
+  rcases semiCandidate_range (erase arity f) with h | h | h
+  · exact Or.inr (Or.inl (erase_reflect_bot arity _ ((cast.erase_raw f).trans h)))
+  · exact Or.inr (Or.inr ((cast.erase_raw f).trans h))
+  · exact Or.inl (erase_reflect_top arity _ ((cast.erase_raw f).trans h))
+
 /-- All invalid sources are raised to top, uniformly in the signature. -/
 theorem Cast.rejects_invalid {m : Nat} {arity : Fin m → Nat} (cast : Cast arity)
     (f : Behavior) (hf : ¬ Valid arity f) : app cast.raw f = ⊤ := by
   have hn : ¬ erase arity f ≤ Algebra.denote .identity :=
     fun h => hf ((valid_iff_erase_le_identity arity f).mpr h)
-  have h : app semiCandidate (erase arity f) ≤ erase arity (app cast.raw f) := by
-    rw [← semiStep_eq_semiCandidate]
-    apply (semiStep_le_iff _ _).mpr
-    intro p hp
-    rw [← erase_transport cast]
-    exact app_mono le_rfl (cast.transport_le hp.admissible f)
+  have h := cast.semi_erase_le_erase_raw f
   rw [semiCandidate_raise hn] at h
   exact erase_reflect_top arity _ (_root_.le_top.antisymm h)
 

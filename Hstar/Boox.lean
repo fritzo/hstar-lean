@@ -2,8 +2,7 @@ module
 
 public import Hstar.PolynomialTypes
 public import Hstar.DataConstructors
-public import Hstar.PolynomialClosure
-import Hstar.PolynomialErasure
+public import Hstar.PolynomialErasure
 
 /-!
 # BOOX: the raw one-field tuple closure
@@ -71,6 +70,20 @@ theorem rawBoox_box (x : Behavior) : app rawBoox (box x) = box x := by
   simp [Polynomial.handlers, booxArity, Polynomial.post, applyList,
     List.ofFn_succ, box_apply]
   exact (Algebra.b_apply s (env 0) x).le
+
+theorem booxErase_eq_polynomial (e : Behavior) :
+    Algebra.comp e (Algebra.denote .k) = Polynomial.erase booxArity e := by
+  apply ext
+  intro z
+  rw [comp_apply, Polynomial.erase_apply]
+  rfl
+
+/-- The constant-handler erasure of BOOX is exactly SEMI of its source erasure. -/
+theorem booxErase_rawBoox (e : Behavior) :
+    Algebra.comp (app rawBoox e) (Algebra.denote .k) =
+      app semiCandidate (Algebra.comp e (Algebra.denote .k)) := by
+  simpa only [booxErase_eq_polynomial, Polynomial.cast, rawBoox_eq_polynomial] using
+    (Polynomial.cast booxArity).erase_raw e
 
 /-- Erasure supplies the constant handler K z; validity means e (K z) ≤ z. -/
 theorem boox_valid_iff (e : Behavior) :

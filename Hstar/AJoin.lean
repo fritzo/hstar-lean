@@ -1,7 +1,6 @@
 module
 
 public import Hstar.PolynomialTypes
-import Hstar.PolynomialErasure
 public import Hstar.AApplications
 public import Hstar.AlgebraicCasts
 import Hstar.AReduction

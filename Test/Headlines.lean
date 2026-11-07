@@ -561,6 +561,100 @@ info: 'Hstar.Polynomial.raw_preservesJoin' depends on axioms: [propext, Classica
 -/
 #guard_msgs in
 #print axioms Hstar.Polynomial.raw_preservesJoin
+/--
+info: @Hstar.Polynomial.Cast.erase_raw : ∀ {m : ℕ} {arity : Fin m → ℕ} (cast : Hstar.Polynomial.Cast arity)
+  (f : Hstar.Observation.Behavior),
+  Hstar.Polynomial.erase arity (cast.raw.app f) =
+    Hstar.Observation.Behavior.semiCandidate.app (Hstar.Polynomial.erase arity f)
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.Cast.erase_raw
+/--
+info: 'Hstar.Polynomial.Cast.erase_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.Cast.erase_raw
+/--
+info: @Hstar.Polynomial.erase_reflect_bot : ∀ {m : ℕ} (arity : Fin m → ℕ) (f : Hstar.Observation.Behavior),
+  Hstar.Polynomial.erase arity f = ⊥ → f = ⊥
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.erase_reflect_bot
+/--
+info: 'Hstar.Polynomial.erase_reflect_bot' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.erase_reflect_bot
+/--
+info: @Hstar.Polynomial.Cast.erase_trichotomy : ∀ {m : ℕ} {arity : Fin m → ℕ} (cast : Hstar.Polynomial.Cast arity)
+  (f : Hstar.Observation.Behavior),
+  cast.raw.app f = ⊤ ∨
+    cast.raw.app f = ⊥ ∨ Hstar.Polynomial.erase arity (cast.raw.app f) = Hstar.Algebra.denote Hstar.Term.identity
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.Cast.erase_trichotomy
+/--
+info: 'Hstar.Polynomial.Cast.erase_trichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.Cast.erase_trichotomy
+/--
+info: Hstar.Observation.Behavior.maaybeErase_rawMaaybe : ∀ (f : Hstar.Observation.Behavior),
+  (Hstar.Observation.Behavior.rawMaaybe.app f).maaybeErase = Hstar.Observation.Behavior.semiCandidate.app f.maaybeErase
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.maaybeErase_rawMaaybe
+/--
+info: 'Hstar.Observation.Behavior.maaybeErase_rawMaaybe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.maaybeErase_rawMaaybe
+/--
+info: Hstar.Observation.Behavior.suumErase_rawSuum : ∀ (f : Hstar.Observation.Behavior),
+  (Hstar.Observation.Behavior.rawSuum.app f).suumErase = Hstar.Observation.Behavior.semiCandidate.app f.suumErase
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.suumErase_rawSuum
+/--
+info: 'Hstar.Observation.Behavior.suumErase_rawSuum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.suumErase_rawSuum
+/--
+info: Hstar.Observation.Behavior.proodErase_rawProod : ∀ (f : Hstar.Observation.Behavior),
+  (Hstar.Observation.Behavior.rawProod.app f).proodErase = Hstar.Observation.Behavior.semiCandidate.app f.proodErase
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.proodErase_rawProod
+/--
+info: 'Hstar.Observation.Behavior.proodErase_rawProod' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.proodErase_rawProod
+/--
+info: Hstar.Observation.Behavior.booxErase_rawBoox : ∀ (e : Hstar.Observation.Behavior),
+  Hstar.Algebra.comp (Hstar.Observation.Behavior.rawBoox.app e) (Hstar.Algebra.denote Hstar.Term.k) =
+    Hstar.Observation.Behavior.semiCandidate.app (Hstar.Algebra.comp e (Hstar.Algebra.denote Hstar.Term.k))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.booxErase_rawBoox
+/--
+info: 'Hstar.Observation.Behavior.booxErase_rawBoox' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.booxErase_rawBoox
+/--
+info: Hstar.Observation.Behavior.booolErase_rawBoool : ∀ (f : Hstar.Observation.Behavior),
+  (Hstar.Algebra.denote Hstar.Term.w).app (Hstar.Observation.Behavior.rawBoool.app f) =
+    Hstar.Observation.Behavior.semiCandidate.app ((Hstar.Algebra.denote Hstar.Term.w).app f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.booolErase_rawBoool
+/--
+info: 'Hstar.Observation.Behavior.booolErase_rawBoool' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.booolErase_rawBoool
 
 /-! ## Hereditary casts (closure is conditional on a named premise) -/
 

@@ -67,6 +67,14 @@ SECTIONS = [
     ("Every finite Church polynomial signature", [
         "Hstar.Polynomial.raw_closure",
         "Hstar.Polynomial.raw_preservesJoin",
+        "Hstar.Polynomial.Cast.erase_raw",
+        "Hstar.Polynomial.erase_reflect_bot",
+        "Hstar.Polynomial.Cast.erase_trichotomy",
+        "Hstar.Observation.Behavior.maaybeErase_rawMaaybe",
+        "Hstar.Observation.Behavior.suumErase_rawSuum",
+        "Hstar.Observation.Behavior.proodErase_rawProod",
+        "Hstar.Observation.Behavior.booxErase_rawBoox",
+        "Hstar.Observation.Behavior.booolErase_rawBoool",
     ]),
     ("Hereditary casts (closure is conditional on a named premise)", [
         "Hstar.Hereditary.raw_fixes_typed",

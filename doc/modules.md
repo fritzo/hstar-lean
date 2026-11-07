@@ -43,8 +43,9 @@ specification, see [A characterizations](a-characterizations.md).
   to join preservation for narrowed BOOL, BOX, MAYBE, SUM, PROD; the box example distinguishes
   a choice of boxes from a box containing a choice.
 - [`Hstar/PolynomialErasure.lean`](../Hstar/PolynomialErasure.lean): finite
-  erasure and uniform SEMI rejection for every finite Church polynomial
-  signature, removing the old signature-specific rejection premise.
+  erasure commutes exactly with every finite Church polynomial cast through
+  SEMI; uniform rejection, bottom reflection on arbitrary inputs, and output
+  trichotomy, removing the old signature-specific rejection premise.
   [`PolynomialTypes.lean`](../Hstar/PolynomialTypes.lean) constructs its finite
   A generator and proves closure, join preservation, and uniqueness of the
   cast interface.

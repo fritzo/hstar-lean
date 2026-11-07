@@ -3,11 +3,13 @@ module
 public import Hstar.DataConstructors
 public import Hstar.ADefinable
 public import Hstar.SemiJoin
+public import Hstar.PolynomialCasts
 import Hstar.AApplications
 import Hstar.BinarySelectors
 import Hstar.ConjugationCompleteness
 import Hstar.Semi
 import Hstar.SemiRepair
+import Hstar.PolynomialErasure
 
 /-! The raw polymorphic Boolean cast is already a closure. -/
 
@@ -380,6 +382,31 @@ theorem rawBoool_preservesJoin : PreservesJoin rawBoool := by
     exact (app_mono le_rfl h).trans_eq
       (rawBoool_sup_fixed (rawBoool_idempotent f) (rawBoool_idempotent g))
   · exact sup_le (app_mono le_rfl le_sup_left) (app_mono le_rfl le_sup_right)
+
+/-- BOOOL implements the two-constructor signature with no payload fields. -/
+def booolCast : Polynomial.Cast (fun _ : Fin 2 => 0) where
+  raw := rawBoool
+  transport := booolTransport
+  transport_apply := by
+    intro r s f env
+    change app (app (app (booolTransport r s) f) (env 1)) (env 0) =
+      app r (app (app f (app s (env 1))) (app s (env 0)))
+    exact booolTransport_apply _ _ _ _ _
+  head_le_iff := by
+    intro f xs z
+    exact aConstructor_head_le_iff (Algebra.denote .booolTransport) (f :: xs) z
+
+/-- The diagonal erasure W of BOOOL is exactly SEMI of the source diagonal. -/
+theorem booolErase_rawBoool (f : Behavior) :
+    app (Algebra.denote .w) (app rawBoool f) =
+      app semiCandidate (app (Algebra.denote .w) f) := by
+  have he (g : Behavior) :
+      Polynomial.erase (fun _ : Fin 2 => 0) g = app (Algebra.denote .w) g := by
+    apply ext
+    intro z
+    rw [Polynomial.erase_apply, selectorDiagonal_apply]
+    rfl
+  simpa only [he, booolCast] using booolCast.erase_raw f
 
 theorem rawBoool_is_closure : (Algebra.denote .identity : Behavior) ≤ rawBoool ∧
     Algebra.comp rawBoool rawBoool = rawBoool := by

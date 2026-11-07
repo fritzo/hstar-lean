@@ -105,6 +105,21 @@ erasure to top, and monotonicity transfers this to the raw cast's erasure.
 Erasure reflects top: setting z to bottom makes all handlers bottom, so an
 erased top result forces the source itself to be top. This gives
 `Polynomial.Cast.rejects_invalid` uniformly, including the empty signature.
+The stronger exact equation `Polynomial.Cast.erase_raw` is
+`erase (cast.raw f) = SEMI (erase f)`, without a validity premise. Its
+lower bound is `Cast.semi_erase_le_erase_raw`; the reverse bound applies
+the head supremum law and bounds every erased admissible transport by SEMI.
+This gives an equational rejection rule for a macro compiler. The named
+MAAYBE, SUUM, PROOD, BOOX, and BOOOL equations are recorded in
+[the reduction audit, C3.4](a-reduction-conjectures.md#3-rejection).
+
+Erasure also reflects bottom on **all** concrete sources
+(`Polynomial.erase_reflect_bot`): at z = TOP all constant handlers are
+TOP, and a finite stack of TOP arguments reflects bottom. Combining both
+reflection laws with SEMI's range yields `Cast.erase_trichotomy`:
+the cast output is TOP, is BOT, or erases to I. This does not restrict its
+payloads to finite values.
+
 The rounding theorem then gives closure, idempotence, and join preservation.
 Its finite-observation argument does not assume that arbitrary retractions
 preserve joins in their arguments.

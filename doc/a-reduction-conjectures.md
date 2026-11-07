@@ -31,6 +31,7 @@ not application on arbitrary elements of its order completion.
 | C2.1, C2.2, C2.4 | Upper rules, semantic acceptance contract, fusion (`AReduction`). |
 | C2.3 | Full upper-bound confluence is refuted (`AUpperRewriting`). |
 | C3.1–C3.3 | Semantic rejection contracts and incomplete probes (`AReduction`, `AReductionExamples`). |
+| C3.4 | Exact polynomial erasure to SEMI, all five named instances, and output trichotomy (`PolynomialErasure`, `AlgebraicTypes`, `Boox`, `Boool`). |
 | C4.1–C4.4, C4.6 | Closure range, arrow, and composition laws (`CastComposition`). |
 | C4.5 | Equal-count partial-signature meet and all-absent DIV are proved (`PartialPolynomialTypes`); the unequal-count clause is refuted (`PolynomialCompositionCounterexample`). |
 | C5.1 | Existing V interface is complete (`BasicTypes`, `TypeClosure`). |
@@ -257,6 +258,77 @@ Rejection therefore needs either the erasure reduction of
 `PolynomialErasure.lean` or other witnesses, such as the `(push,pull)` used
 in `ChurchNumeralCast.lean::raw_diagonal_top`. A reducer cannot rely on a
 small fixed menu of probes.
+
+**C3.4 (exact equational erasure). Proved:** for every finite signature
+`arity : Fin m → Nat`, every `cast : Polynomial.Cast arity`, and every
+concrete behavior f, `Polynomial.Cast.erase_raw` states
+
+```lean
+Polynomial.erase arity (app cast.raw f) =
+  app semiCandidate (Polynomial.erase arity f)
+```
+
+Erasure E supplies each handler the same answer z, wrapped in as many
+constant-function binders as its payload arity. Thus `E (T f) = SEMI (E f)`.
+The theorem has no validity premise and includes the empty signature.
+`rawSemi_eq_semiCandidate` gives the equivalent equation with `rawSemi`.
+The lower inequality is `Cast.semi_erase_le_erase_raw`: each generated
+SEMI conjugation is the erasure of an admissible cast instance. For the
+upper inequality, apply the cast's exact head supremum law to the constant
+handlers. Each instance erases to `r ∘ E f ∘ s`, bounded by SEMI through
+`admissible_conjugation_le_semiStep`. No argument-position distribution
+over joins or continuity premise is used.
+
+The named equations are `maaybeErase_rawMaaybe`, `suumErase_rawSuum`,
+and `proodErase_rawProod` in `AlgebraicTypes.lean`, `booxErase_rawBoox`
+in `Boox.lean`, and `booolErase_rawBoool` in `Boool.lean`. They validate
+these equational macro shapes (signatures list handler application order):
+
+```text
+EQUAL COMP APP BOOX x K          APP SEMI COMP x K           # [1]
+EQUAL COMP APP PROOD x COMP K K  APP SEMI COMP x COMP K K    # [2]
+EQUAL SUBS APP MAAYBE x K        APP SEMI SUBS x K           # [0,1]: x z (K z)
+EQUAL COMP APP W APP SUUM x K    APP SEMI COMP APP W x K     # [1,1]: x (K z) (K z)
+EQUAL APP W APP BOOOL x          APP SEMI APP W x            # [0,0]: x z z
+```
+
+These are semantic equalities for the existing finite SKJ casts; installing
+them in Pomagma's source theory or macro compiler is separate work.
+Invalidity (`E f ≰ I`) gives `E (T f) = TOP` by SEMI rejection, then
+`erase_reflect_top` gives `T f = TOP`. This is the equation-only form of
+`Cast.rejects_invalid`, usable without an envelope disjunction.
+
+`Polynomial.Cast.erase_trichotomy` also proves
+
+```text
+T f = TOP ∨ T f = BOT ∨ E (T f) = I.
+```
+
+The proposed caveat that bottom reflection fails for arbitrary f is
+incorrect in this contextual quotient: `Polynomial.erase_reflect_bot`
+proves `E f = BOT → f = BOT` for every concrete f, before casting. Set z
+to TOP; every constant handler is TOP, and
+`applyList_top_eq_bot_iff` reflects bottom through any finite stack of TOP
+arguments. The trichotomy follows immediately from SEMI's three outputs
+and reflection of top and bottom. It classifies erased answers, not payloads
+or finite constructor representations of arbitrary outputs.
+
+These results resolve the erasure tasks formerly in `todo.md`. The
+statements and axiom lists are pinned in `Test/Headlines.lean`: the main
+equation, trichotomy, and named instances use only `propext`,
+`Classical.choice`, and `Quot.sound`; bottom reflection uses only `propext`
+and `Quot.sound`. Reproduce with:
+
+```sh
+lake build Hstar.PolynomialErasure Hstar.AlgebraicTypes Hstar.Boox Hstar.Boool
+lake test
+lake env leanchecker --fresh Hstar.AlgebraicTypes
+lake env leanchecker --fresh Hstar.Boox
+lake env leanchecker --fresh Hstar.Boool
+```
+
+Fresh replay includes the imported generic erasure theorems and uses Lean's
+kernel, rather than an implementation-independent verifier.
 
 ## 4. Composition of casts
 

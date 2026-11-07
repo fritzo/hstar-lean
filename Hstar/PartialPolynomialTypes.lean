@@ -1,7 +1,6 @@
 module
 
 import Hstar.PolynomialData
-import Hstar.PolynomialErasure
 import Hstar.AApplications
 import Hstar.CastComposition
 import Hstar.Div

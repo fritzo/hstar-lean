@@ -2,6 +2,18 @@
 
 ## Operational A reduction audit
 
+The polynomial erasure tasks from `todo.md` are complete:
+`Polynomial.Cast.erase_raw` proves `E (T f) = SEMI (E f)` for every finite
+signature, with named equations for MAAYBE, SUUM, PROOD, BOOX, and BOOOL.
+`Cast.erase_trichotomy` proves each output is TOP, BOT, or erases to I.
+Bottom reflection holds even before casting (`erase_reflect_bot`), correcting
+the task's contrary caveat. See [the reduction audit, C3.4](a-reduction-conjectures.md#3-rejection).
+
+Verification passed: `lake test`, ordinary kernel replay of
+`Hstar.PolynomialErasure`, `Hstar.AlgebraicTypes`, `Hstar.Boox`, and
+`Hstar.Boool`, and fresh replay of the latter three including the generic
+erasure dependency. The pinned axiom audit uses only standard Lean axioms.
+
 The [reduction conjecture audit](a-reduction-conjectures.md) now has checked
 binder laws, a strict sharing witness, semantic acceptance/rejection
 contracts, closure composition, dependent-function closure, and a finite

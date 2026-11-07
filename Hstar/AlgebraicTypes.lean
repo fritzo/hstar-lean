@@ -1,7 +1,7 @@
 module
 
-public import Hstar.PolynomialClosure
 public import Hstar.AlgebraicCasts
+public import Hstar.PolynomialErasure
 import Hstar.AApplications
 
 /-!
@@ -59,6 +59,39 @@ def proodCast : Polynomial.Cast proodArity where
   head_le_iff := by
     intro f xs z
     exact aConstructor_head_le_iff (Algebra.denote .proodTransport) (f :: xs) z
+
+theorem maaybeErase_eq_polynomial (f : Behavior) :
+    maaybeErase f = Polynomial.erase maaybeArity f := by
+  apply ext
+  intro z
+  rw [maaybeErase_apply, Polynomial.erase_apply]
+  rfl
+
+theorem suumErase_eq_polynomial (f : Behavior) :
+    suumErase f = Polynomial.erase suumArity f := by
+  apply ext
+  intro z
+  rw [suumErase_apply, Polynomial.erase_apply]
+  rfl
+
+theorem proodErase_eq_polynomial (f : Behavior) :
+    proodErase f = Polynomial.erase proodArity f := by
+  apply ext
+  intro z
+  rw [proodErase_apply, Polynomial.erase_apply]
+  rfl
+
+theorem maaybeErase_rawMaaybe (f : Behavior) :
+    maaybeErase (app rawMaaybe f) = app semiCandidate (maaybeErase f) := by
+  simpa only [maaybeErase_eq_polynomial, maaybeCast] using maaybeCast.erase_raw f
+
+theorem suumErase_rawSuum (f : Behavior) :
+    suumErase (app rawSuum f) = app semiCandidate (suumErase f) := by
+  simpa only [suumErase_eq_polynomial, suumCast] using suumCast.erase_raw f
+
+theorem proodErase_rawProod (f : Behavior) :
+    proodErase (app rawProod f) = app semiCandidate (proodErase f) := by
+  simpa only [proodErase_eq_polynomial, proodCast] using proodCast.erase_raw f
 
 theorem maaybe_valid_iff (f : Behavior) :
     Polynomial.Valid maaybeArity f ↔ maaybeErase f ≤ Algebra.denote .identity := by

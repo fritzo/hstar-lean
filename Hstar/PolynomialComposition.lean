@@ -4,7 +4,6 @@ public import Hstar.PolynomialTypes
 public import Hstar.PolynomialClosure
 import Hstar.ExactArityClashes
 import Hstar.ArityJoin
-import Hstar.PolynomialErasure
 import Hstar.PolynomialData
 import Hstar.AApplications
 public import Hstar.TypeClosure
