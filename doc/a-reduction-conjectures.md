@@ -31,7 +31,7 @@ not application on arbitrary elements of its order completion.
 | C2.3 | Full upper-bound confluence is refuted (`AUpperRewriting`). |
 | C3.1–C3.3 | Semantic rejection contracts and incomplete probes (`AReduction`, `AReductionExamples`). |
 | C4.1–C4.4, C4.6 | Closure range, arrow, and composition laws (`CastComposition`). |
-| C4.5 | Equal-count total casts compose to intersection and commute (`PolynomialComposition`); partial/unequal-count laws remain open. |
+| C4.5 | Equal-count partial-signature meet and all-absent DIV are proved (`PartialPolynomialTypes`); the unequal-count clause is refuted (`PolynomialCompositionCounterexample`). |
 | C5.1 | Existing V interface is complete (`BasicTypes`, `TypeClosure`). |
 | C5.2 | Dependent constructor is a closure (`DependentTypeClosure`); typing soundness and term translation remain open. |
 | C5.3 | Literal nonnumeral inhabitant is proved (`ClosureChurchType`); nondeterministic data correctness is a different question. |
@@ -40,11 +40,29 @@ not application on arbitrary elements of its order completion.
 
 Dependency plan: binder laws and sharing, then closure composition, then
 counterexample audits, then polynomial constructor compatibility. These
-steps are checked. Next obligation: construct partial polynomial signatures
-and prove their exact meet law. The file keeps its conjecture name while
-C4.5, C5.2, and C5.4 remain unresolved.
+steps are checked. Partial polynomial signatures and their equal-count meet law are now
+checked too; unequal-count absorption is refuted. The remaining open
+claims are typing soundness with a specified term translation (C5.2) and
+nonexistence of a universal retraction (C5.4). The file keeps its conjecture
+name while those remain unresolved.
 
 ## Conventions
+
+Application is juxtaposition, and `λx. M` abstracts the variable x in M.
+`I x = x`, `K x y = x`, `S f g x = f x (g x)`, and `J x y = x ⊔ y`
+define identity and the three combinators. `r ∘ s = λx. r (s x)` is
+composition; `⊔` is nondeterministic binary join. `range t` is
+`{t x | x is a behavior}`. Idempotence of t means `t ∘ t = t`; a closure
+is also extensive, meaning `x ⊑ t x` for every x. DIV is the greatest
+strict function (a function sending bottom to bottom). V is the
+least-closure operator, and `P a b = V (a ⊔ b)` is closure intersection.
+`⟨r,s⟩ = λf. f r s` is a Church pair. Indexed pairs are independent unless
+stated otherwise. A vector such as `z⃗` denotes finitely many arguments.
+`Γ ⊢ a : A` is a typing judgment under assumptions Γ; `⟦·⟧` denotes a
+chosen interpretation. `ν` is the fresh-type binder notation in the cited
+work; NUWRAP names moving that binder through a lambda. SEMI, BOOOL,
+PROOD, MAAYBE, and SUUM are the named polynomial casts defined in the
+[basic type guide](basic-types.md).
 
 `x ⊑ y` is observational order, `⊤` and `⊥` are TOP and BOT, and pairs are
 retraction-first. A pair `(r,s)` is admissible when `r ∘ s ⊑ I`. Following
@@ -212,14 +230,49 @@ signatures σ and τ with the same number of slots, define `σ ⊓ τ` by keepin
 the slots where both have the same arity, and making all other slots absent.
 Then `Polynomial.raw σ ∘ Polynomial.raw τ = Polynomial.raw (σ ⊓ τ)`, and a
 signature with every slot absent gives DIV. Signatures with different numbers
-of slots compose to DIV. **Partially proved:** `Polynomial.raw_comp_eq_intersection` in
-`Hstar/PolynomialComposition.lean` proves, for any two total signatures
-with the same handler count, that their composition is exactly their
-closure intersection. `raw_comp_isClosure` and `raw_comp_comm` prove
-closure and commutation. This would subsume the coercion rules
-`SEMI ∘ BOOOL = DIV`, `SEMI ∘ PROOD = DIV`, and `SUUM ∘ PROOD = DIV`, with
-`SUUM ∘ MAAYBE` sharing the INR slot. Thatte (1990) and Siek and Wadler
-(2010) give the same meet construction for casts.
+of slots compose to DIV. **Proved for equal handler counts; incorrect for unequal counts.**
+`Polynomial.Partial.raw_comp_eq_meet` in `Hstar/PartialPolynomialTypes.lean`
+checks the displayed equation for arbitrary finite partial signatures.
+`Signature m` is `Fin m → Option Nat`: `some n` denotes n payloads and
+`none` denotes an absent constructor. `meet` keeps equal present arities
+and marks every other slot absent.
+
+The finite implementation is explicit: `Partial.term σ` composes the
+total cast with absent slots filled by arity zero and the total cast with
+absent slots filled by arity one. `Partial.raw_total` identifies total
+signatures with the existing `Polynomial.raw` exactly, and
+`Partial.raw_absent_eq_div` proves that any all-absent signature gives DIV.
+`Partial.raw_isClosure` and `raw_comp_comm` give closure and commutation.
+The intermediate theorem `Polynomial.raw_comp_eq_intersection` in
+`Hstar/PolynomialComposition.lean` proves the total-signature intersection
+law. `Cast.constructor_dichotomy` fixes matching constructors and rejects
+mismatching payload arities, with arbitrary concrete payloads.
+`raw_fixed_of_compatible_constraints` lifts finite compatibility conditions
+to arbitrary fixed points through constructor observation density.
+
+**Counterexample to the unequal-count clause:**
+`Polynomial.different_handler_counts_not_div` in
+`Hstar/PolynomialCompositionCounterexample.lean` proves
+
+```text
+Polynomial.raw (fun _ : Fin 2 => 1) ∘
+Polynomial.raw (fun _ : Fin 1 => 0) ≠ DIV.
+```
+
+Here `Fin m` indexes m handler slots. The inner one-slot, zero-payload cast
+fixes I. For the outer two-slot, one-payload cast, erasure of I is
+`I (K z) (K z) = z` (`identity_valid_two_unary`). Valid inputs have natural
+outputs; naturality at a bottom section excludes top
+(`Cast.not_top_of_valid`). Thus the composite sends I to a value different
+from top, whereas `DIV I = ⊤`.
+
+This matters for a reducer: unequal handler counts alone do not justify
+replacement by DIV. The motivating particular equations
+`SEMI ∘ BOOOL = DIV`, `SEMI ∘ PROOD = DIV`, and `SUUM ∘ PROOD = DIV`
+are not proved or refuted by this counterexample. They require their own
+compatibility argument. The equal-count meet rule does cover absent or
+shared slots, including the proposed SUUM/MAAYBE overlap once their exact
+signature instances are supplied.
 
 **C4.6 (stacked closures and intersection).** For closures a and b, `a ∘ b`
 is a closure iff `a ∘ b = P a b = V (a ⊔ b)`. **Proved:** `IsClosure.comp_isClosure_iff`. Here `P a b` is defined as
@@ -230,31 +283,16 @@ exactly the common fixed points.
 
 For arrows, `(a → b) ∘ (c → d) = (c ∘ a) → (b ∘ d)` by C4.3. This is a
 closure whenever `c ∘ a` and `b ∘ d` are closures, by `IsClosure.arrow`
-(already checked in `TypeClosure.lean`). Which pairs of polynomial codes compose to a closure
-is the content of C4.5 (**Hunch**). Mixed pairs, such as an arrow code
+(already checked in `TypeClosure.lean`). Equal-count polynomial codes
+always compose to a closure by the checked C4.5 meet theorem; the proposed
+DIV rule for unequal counts is false. Mixed pairs, such as an arrow code
 composed with a polynomial code, are open.
 
-For C4.5 itself the current Lean signature is `Fin m → Nat`, so every
-handler slot has a constructor. There is no `Polynomial.raw` for a partial
-signature yet. A precise extension would take `Fin m → Option Nat`, with
-`none` denoting an absent constructor. The meet keeps `some n` only where
-both signatures contain `some n`; the other slots become `none`.
-
-`Cast.constructor_dichotomy` checks the uniform constructor law for
-equal handler counts: a constructor in slot i with payload list xs is
-fixed when `xs.length = arity i`, and sent to top otherwise.
-`valid_constructor_iff` proves the exact validity test, with arbitrary
-concrete payloads. The proof tests erasure on constant functions with
-`xs.length` ignored arguments, recovering the payload arity without
-inspecting the payloads.
-
-`raw_fixes_cast` lifts this law from finite constructor joins to arbitrary
-cast outputs, using `Polynomial.context_le_of_constructor_joins` and one
-shared witness. It yields closure and the intersection equation above.
-No partial-signature implementation, exact signature-meet equation, or
-unequal-handler-count rejection theorem is claimed yet.
-
 ## 5. Type passing through V
+
+Here λβp names the untyped lambda calculus with beta conversion and a
+universal-retraction constant p. Pω denotes the powerset domain on the
+natural numbers; comparison with that domain is not assumed.
 
 **C5.1 (closure version of λβp).** With p := V: `V V = V`, `V x` is a closure
 for every x, and `V x = x` for every closure x. **Proved:** `V V = V`
@@ -401,8 +439,8 @@ lake env leanchecker Hstar.DivergenceBiorthogonal
 The full test suite, ordinary replay, and fresh replay (`leanchecker --fresh`)
 passed for the four first-checkpoint modules above.
 `Test/Headlines.lean` pins the principal statements and their axiom lists:
-only Lean's standard `propext`, `Classical.choice`, and `Quot.sound` occur
-in the semantic results; the syntactic nonconfluence proof is axiom-free.
+only Lean's standard `propext`, `Classical.choice`, and `Quot.sound` occur.
+The nonconfluence theorem also has those standard dependencies.
 Kernel replay uses Lean's kernel, not an implementation-independent verifier.
 
 Second-checkpoint modules:
@@ -415,6 +453,25 @@ lake env leanchecker Hstar.ClosureChurchType
 lake env leanchecker Hstar.PolynomialComposition
 ```
 
-The full test suite and ordinary replay passed for these four modules.
+The full test suite, ordinary replay, and fresh replay passed for these
+four modules (fresh replay of `ClosureChurchType` also rechecks
+`DependentTypeClosure`).
 Their principal statements and standard-axiom dependencies are pinned in
 `Test/Headlines.lean` too.
+
+Third-checkpoint modules:
+
+```sh
+lake build Hstar.PartialPolynomialTypes Hstar.PolynomialCompositionCounterexample
+lake env leanchecker Hstar.PartialPolynomialTypes
+lake env leanchecker --fresh Hstar.PartialPolynomialTypes
+lake env leanchecker Hstar.PolynomialCompositionCounterexample
+lake env leanchecker --fresh Hstar.PolynomialCompositionCounterexample
+```
+
+The full build, `lake test`, ordinary replay, and fresh replay passed for
+this checkpoint. The meet, all-absent DIV, and unequal-count counterexample
+statements and their axiom lists are pinned in `Test/Headlines.lean`.
+No added calculus axioms or placeholder proofs are used. Fresh replay of
+the first and second checkpoint modules also passed; each ordinary replay
+command above can be rerun with `--fresh` to include all imported declarations.

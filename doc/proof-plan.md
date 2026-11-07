@@ -1,5 +1,27 @@
 # Completed milestones: A characterization and concrete types
 
+## Operational A reduction audit
+
+The [reduction conjecture audit](a-reduction-conjectures.md) now has checked
+binder laws, a strict sharing witness, semantic acceptance/rejection
+contracts, closure composition, dependent-function closure, and a finite
+nonnumeral inhabitant of the closure-based Church type. Finite partial
+polynomial signatures compose by their exact meet when handler counts
+agree, and an all-absent signature denotes DIV.
+
+Three proposed rules fail: confluence of the full upper-bound rewrite
+system, divergence-biorthogonal characterization of closure ranges, and
+unconditional DIV absorption for unequal polynomial handler counts. The
+last counterexample uses the two-slot one-payload cast after the one-slot
+zero-payload cast, tested on identity.
+
+The general typing soundness claim still needs a specified term
+translation; ordinary uncast erasure fails already for identity at a
+nonidentity domain closure. Nonexistence of a universal retraction in the
+concrete quotient is also open; the cited obstruction in a powerset model
+has not been transferred to these semantics. These questions are separate
+from the hereditary raw-cast obligation below.
+
 ## Active hereditary binding obligation
 
 Target: closure of the raw A interpretation of hereditary arrow codes,

@@ -1,5 +1,7 @@
 module
 
+public import Hstar.PartialPolynomialTypes
+public import Hstar.PolynomialCompositionCounterexample
 public import Hstar.PolynomialComposition
 public import Hstar.AReductionExamples
 public import Hstar.ClosureChurchType

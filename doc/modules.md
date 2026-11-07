@@ -26,6 +26,11 @@ specification, see [A characterizations](a-characterizations.md).
   [`PolynomialComposition.lean`](../Hstar/PolynomialComposition.lean)
   checks constructor compatibility and proves that total polynomial casts
   with the same handler count commute and compose to their intersection.
+  [`PartialPolynomialTypes.lean`](../Hstar/PartialPolynomialTypes.lean)
+  implements absent constructor slots and proves the exact equal-count
+  meet rule and all-absent DIV case.
+  [`PolynomialCompositionCounterexample.lean`](../Hstar/PolynomialCompositionCounterexample.lean)
+  refutes unconditional DIV absorption for unequal handler counts.
   See [the reduction conjecture audit](a-reduction-conjectures.md).
 - [`Hstar/BasicTypes.lean`](../Hstar/BasicTypes.lean): basic type entry point,
   exact A bridges for DIV/SEMI, TOP/I/V rules and finite comparison interfaces.

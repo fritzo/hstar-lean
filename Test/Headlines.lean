@@ -130,6 +130,41 @@ info: 'Hstar.Polynomial.raw_comp_eq_intersection' depends on axioms: [propext, C
 #guard_msgs in
 #print axioms Hstar.Polynomial.raw_comp_eq_intersection
 /--
+info: @Hstar.Polynomial.Partial.raw_comp_eq_meet : ∀ {m : ℕ} (s t : Hstar.Polynomial.Partial.Signature m),
+  Hstar.Algebra.comp (Hstar.Polynomial.Partial.raw s) (Hstar.Polynomial.Partial.raw t) =
+    Hstar.Polynomial.Partial.raw (Hstar.Polynomial.Partial.meet s t)
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.Partial.raw_comp_eq_meet
+/--
+info: 'Hstar.Polynomial.Partial.raw_comp_eq_meet' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.Partial.raw_comp_eq_meet
+/--
+info: Hstar.Polynomial.Partial.raw_absent_eq_div : ∀ (m : ℕ),
+  Hstar.Polynomial.Partial.raw (Hstar.Polynomial.Partial.absent m) = Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.Partial.raw_absent_eq_div
+/--
+info: 'Hstar.Polynomial.Partial.raw_absent_eq_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.Partial.raw_absent_eq_div
+/--
+info: Hstar.Polynomial.different_handler_counts_not_div : Hstar.Algebra.comp (Hstar.Polynomial.raw fun x => 1)
+    (Hstar.Polynomial.raw fun x => 0) ≠
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.different_handler_counts_not_div
+/--
+info: 'Hstar.Polynomial.different_handler_counts_not_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.different_handler_counts_not_div
+/--
 info: @Hstar.TypeConstruction.IsClosure.range_subset_iff : ∀ {a b : Hstar.Observation.Behavior},
   Hstar.TypeConstruction.IsClosure a → Hstar.TypeConstruction.IsClosure b → (Set.range a.app ⊆ Set.range b.app ↔ b ≤ a)
 -/
