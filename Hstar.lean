@@ -2,6 +2,7 @@ module
 
 public import Hstar.PomagmaRules
 public import Hstar.ABinderAudit
+public import Hstar.AFusionSyntax
 public import Hstar.AIndexedRewriting
 public import Hstar.JoinContexts
 public import Hstar.PolynomialPayloads

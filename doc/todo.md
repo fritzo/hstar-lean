@@ -7,20 +7,12 @@ are in [the operational task audit](operational-task-audit.md).
 with erasure `Eσ`.
 
 **T1.3 (generic repaired candidate).** Give an explicit finite syntactic
-repair on head normal forms with
+repair on head normal forms, including arbitrary nonnormal payload
+programs, with
 
 ```text
 Tσ x = candσ x ⊔ SEMI (Eσ x) BOT.
 ```
-
-The existing finite-tree rounding proof supplies semantic constructor
-witnesses. The remaining work is a syntax algorithm and an exact contract
-on every source, including rejection; see the audit's reducer section.
-
-**T2.5 (syntactic fusion).** Give a recognizable criterion, stable under
-copying beta steps, for bodies `f (r ∘ s)` with r and s not free in f.
-The target conclusion is the checked `aBind_fusion` law. Specify the
-syntax/certificate invariant before claiming beta stability.
 
 **T3.4 (Church closure).** Prove or refute
 `Hereditary.TypedOutputCover ChurchNumeral.typeCode`, and then the
@@ -30,13 +22,13 @@ finite witness through the whole observation context. See
 
 **T4.1 (mixed composition).** Decide when an arrow code composed with a
 polynomial code is a closure, and when μ codes compose to closures.
-The matching typed-payload-map subclass is settled; arbitrary mixed
-arrows and recursive codes remain.
+Seek a structural criterion for the general codes, using the fixed-point
+preservation obligation recorded in the task audit, or give counterexamples.
 
 **T4.2 (typing soundness).** Specify a cast-inserting term translation for
 System F through V, and prove
 `Γ ⊢ a : A ⇒ ⟦A⟧ ⟦a⟧ = ⟦a⟧`, including its environment and substitution
-contracts. Plain erasure fails by `IsClosure.arrow_identity_iff`.
+contracts.
 
 **T4.3 (no universal retraction).** Prove or refute nonexistence of a
 behavior p satisfying all three conditions:

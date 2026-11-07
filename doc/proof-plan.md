@@ -2,10 +2,10 @@
 
 ## Operational task checkpoint
 
-Nine of the fifteen new operational tasks are settled: the seven named
+Ten of the fifteen new operational tasks are settled: the seven named
 DIV shortcuts, the erasure obligation, a sufficient join-context grammar,
-independent binder commutation, restricted indexed word confluence,
-typed-payload closure and commutation, and Scott unfolding are proved;
+independent binder commutation, beta-stable syntactic fusion, restricted
+indexed word confluence, typed-payload closure and commutation, and Scott unfolding are proved;
 unrestricted coherent rejection and the displayed recursion-placement law
 are refuted. See [the task audit](operational-task-audit.md) for exact
 theorem names, counterexamples, semantic scope, and remaining work.
@@ -14,11 +14,29 @@ Verification passed: full build (949 jobs), `lake test`, ordinary kernel
 replay of `PomagmaRules`, `ABinderAudit`, `AIndexedRewriting`,
 `JoinContexts`, and `ScottNumeralClosure`. The latter includes
 `PolynomialPayloads`. Pinned headline axiom audits use only Lean's
-standard axioms. Fresh replay is being checked separately.
+standard axioms. Fresh replay of those five modules also passed.
 
-Next obligation: extract a finite syntax repair from the existing
-polynomial rounding proof, with an all-input rejection contract. General
-hereditary output coverage, mixed composition, System F typing soundness,
+A second cycle extracted the total finite syntax `Polynomial.repairTerm`
+from the rounding proof. `Cast.repairTerm_spec` proves its exact
+candidate-plus-erasure contract on every closed finite Böhm tree, including
+invalid inputs. T1.3 now remains only at the broader head-normal-form scope
+with arbitrary nonnormal payload programs. `AFusionSyntax` supplies a total
+recognizer with exact acceptance/rejection, copying-beta stability, and a
+finite compiled function satisfying fusion. The new exact mixed-composition
+criterion asks the outer closure to preserve the inner closure's fixed
+points.
+
+Second-checkpoint verification passed: full build (950 jobs), `lake test`,
+ordinary replay of `AFusionSyntax`, `PolynomialErasure`, `CastComposition`,
+and the final `PomagmaRules`, plus fresh replay of `AFusionSyntax`,
+`PomagmaRules`, and `ScottNumeralClosure`. The latter two include the
+updated rounding, repair, and composition dependencies. Pinned headline
+statements audit all new results, with only `propext`, `Classical.choice`,
+and `Quot.sound` (or subsets). Both ordinary and fresh replay use Lean's
+kernel, not an implementation-independent verifier.
+
+Next obligations: the broader payload approximation/substitution argument,
+general hereditary output coverage, mixed composition, System F typing soundness,
 and universal-retraction nonexistence remain open.
 
 ## Pomagma rule audit

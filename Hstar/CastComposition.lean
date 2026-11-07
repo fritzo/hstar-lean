@@ -152,4 +152,23 @@ theorem IsClosure.comp_isClosure_iff {a b : Behavior} (ha : IsClosure a)
     rw [h]
     exact closure_intersection a b
 
+/-- An exact remaining obligation for mixed or recursive composition:
+the outer cast must preserve fixed points of the inner cast. -/
+theorem IsClosure.comp_isClosure_iff_preserves_fixed {a b : Behavior} (ha : IsClosure a)
+    (hb : IsClosure b) : IsClosure (Algebra.comp a b) ↔
+      ∀ x, app b x = x → app b (app a x) = app a x := by
+  constructor
+  · intro h x hx
+    have hh := h.idempotent x
+    simp only [Observation.Behavior.comp_apply, hx] at hh
+    exact ((ha.extensive (app b (app a x))).trans_eq hh).antisymm (hb.extensive _)
+  · intro h
+    apply isClosure_of_extensive_idempotent
+    · intro x
+      rw [Observation.Behavior.comp_apply]
+      exact (hb.extensive x).trans (ha.extensive _)
+    · intro x
+      simp only [Observation.Behavior.comp_apply]
+      rw [h _ (hb.idempotent x), ha.idempotent]
+
 end Hstar.TypeConstruction

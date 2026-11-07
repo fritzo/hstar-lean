@@ -1,6 +1,7 @@
 # Pomagma reflection and cast rule audit
 
-All 49 rules requested in `todo.md` are proved in
+The original 49 rules and seven further unequal-count shortcuts requested
+in `todo.md` are proved in
 [`Hstar/PomagmaRules.lean`](../Hstar/PomagmaRules.lean), under namespace
 `Hstar.PomagmaRules`. No rule was refuted and no premise remains open.
 The tables below give every named theorem; names omit that common namespace.
@@ -174,6 +175,25 @@ The equal-handler-count hypothesis of the generic composition theorem is
 satisfied in every row. No unequal-count absorption claim is needed;
 [the existing counterexample](a-reduction-conjectures.md) still applies there.
 
+## F: separately proved unequal-handler-count shortcuts
+
+The generic unequal-count rule is false. The seven specific shortcuts are
+nevertheless all proved, using rejection of every constructor followed by
+constructor coverage on arbitrary inputs:
+
+| Equation | Theorem |
+| --- | --- |
+| `SEMI ∘ BOOOL = DIV` | `semi_comp_boool` |
+| `BOOOL ∘ SEMI = DIV` | `boool_comp_semi` |
+| `MAAYBE ∘ SEMI = DIV` | `maaybe_comp_semi` |
+| `SEMI ∘ MAAYBE = DIV` | `semi_comp_maaybe` |
+| `BOOOL ∘ PROOD = DIV` | `boool_comp_prood` |
+| `MAAYBE ∘ PROOD = DIV` | `maaybe_comp_prood` |
+| `SUUM ∘ PROOD = DIV` | `suum_comp_prood` |
+
+See [the operational task audit](operational-task-audit.md) for the generic
+constructor-rejection criterion and the distinct required arity equations.
+
 ## Reproduction and dependencies
 
 ```sh
@@ -183,7 +203,7 @@ lake env leanchecker Hstar.PomagmaRules
 lake env leanchecker --fresh Hstar.PomagmaRules
 ```
 
-`Test/Headlines.lean` pins all 49 rule statements and their axiom lists,
+`Test/Headlines.lean` pins all 56 rule statements and their axiom lists,
 plus the two shared-slot equations. Regenerate it with
 `python3 scripts/headlines.py` after an intentional statement change.
 The recorded checks passed with warnings as errors. The pinned axiom audit

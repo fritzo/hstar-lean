@@ -1,7 +1,6 @@
 module
 
 public import Hstar.AlgebraicTypes
-public import Hstar.ConjugationCompleteness
 import Hstar.AApplications
 import Hstar.CallbackObservations
 import Hstar.MaskDensity

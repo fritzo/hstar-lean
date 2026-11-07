@@ -54,13 +54,31 @@ have erasure below I, so the error obligation is BOT; invalid inputs cast
 to TOP. The empty signature is included. These equations use
 `semiCandidate`, already proved equal to raw SEMI.
 
-**T1.3 remains open as a syntax algorithm.** The erasure inequality alone
-does not provide a repaired candidate. `round_closed_constructed` already
-supplies a finite constructor join between all transported instances and
-the raw output of a valid finite Böhm tree. Turning the rounding proof
-into an explicit syntax function, then handling every rejected source, is
-the next obligation. Taking the candidate to be the original raw cast
-would be a tautology and would not supply a reducer.
+**T1.3 is proved on finite normal trees; general head-normal payloads
+remain open.** `Polynomial.repairBody` is a total syntax algorithm on finite
+Böhm bodies. It strips answer binders, preserves joins, and replaces
+handler and answer environments by TOP when extracting constructor
+payloads. Invalid shapes may return BOT, because the separate erasure
+obligation raises the result to TOP. Its definition uses no A call, semantic
+choice, or runtime validity oracle.
+
+`Rounding.syntax_eq` pins the original rounding proof to this computed
+term. `repairTerm arity b` first eta-expands the source to expose all
+handlers, then invokes the repair. For every cast and every closed finite
+Böhm tree b, with x = b.denote, `Cast.repairTerm_spec` proves
+
+```text
+cast.raw x = denote (repairTerm arity b) ⊔ SEMI (erase arity x) BOT.
+```
+
+There is no validity hypothesis. `Cast.repairTerm_of_valid` removes the
+error summand on valid trees. Both terms are explicit finite SKJ syntax,
+not a claim that a host-computable operation has a runtime interpreter.
+The remaining T1.3 scope is a head normal form whose payload expressions
+are arbitrary programs, possibly with infinite behavior. Such programs
+are not necessarily finite Böhm trees. Extending the current proof needs
+correlated approximation of those payloads, or a direct substitution and
+head-spine argument at that broader syntax.
 
 ## Moving and eliminating binders
 
@@ -132,11 +150,33 @@ The unrestricted rule `S_i w → TOP` is deliberately absent. Adding it
 recovers the old cancellation fork and destroys confluence, as proved in
 `AUpperRewriting.lean`. This restriction is essential.
 
-**T2.5 remains open.** A recognizable fusion criterion stable under
-copying beta steps needs a specified syntax or certificate invariant.
-The semantic fusion theorem `aBind_fusion` is already available. Neither
-the one-hole grammar nor a textual occurrence check supplies the required
-invariant for copying steps.
+**T2.5: a recognizable beta-stable sufficient fusion criterion is
+proved.** In `AFusionSyntax.lean`, `Fused r s t` certifies that the two
+specified free variables occur only as sandwiches `r (s body)`. Ordinary
+variables, applications, joins, lambda and kappa are otherwise unrestricted;
+a sandwich body may contain more sandwiches. `check` is a total computable
+recognizer, and `check_iff` proves its exact acceptance and rejection
+contract on every raw lambda-kappa term.
+
+`Fused.subst` permits copying certified arguments. `BetaStep` is ordinary
+capture-avoiding beta reduction closed under all syntax constructors;
+`BetaStep.denote_eq` connects it to the existing verified compiler.
+`BetaStep.preserves_fused` proves that every such step preserves the
+literal grammar, including steps that duplicate variables. This is
+stronger than merely preserving the denotation of an initially fused term.
+
+`Fused.factor` proves dependence on r and s only through `r ∘ s`.
+For a closed two-variable body t, `bodyTerm t` compiles its binder callback;
+`functionTerm t` replaces r by a fresh composite parameter and s by I,
+then abstracts that parameter. `Fused.aBind_fusion` proves exactly
+
+```text
+A (bodyTerm t) = functionTerm t I.
+```
+
+The compiled function has no free r or s. This settles the request for a
+sufficient stable syntax criterion; it is not a classification of semantic
+fusion, nor a proof that Danos–Regnier well-splitness is beta stable.
 
 ## Closure leaves and recursion
 
@@ -178,6 +218,9 @@ composite also equals `P cast.raw (payloadMap cs)`.
 cast = MAAYBE ∘ map(cast).
 ```
 
+The motivating typed-payload claim was compared with Obermeyer (2009,
+Lemma 3.6.25); the proof here uses the corrected V/P definitions.
+
 The definition is `μ_V step = Y (V ∘ step)`; closure preservation removes
 V from unfolding. No identification with the separately defined `nuumCast`
 is claimed.
@@ -196,6 +239,11 @@ and its semantic scope remain in [hereditary-casts.md](hereditary-casts.md).
 ## Remaining composition and typing tasks
 
 T4.1 asks for mixed arrow/polynomial and recursive composition criteria.
+`IsClosure.comp_isClosure_iff_preserves_fixed` now gives an exact semantic
+reduction for any closures a and b: `a ∘ b` is a closure precisely when a
+maps every fixed point of b to another fixed point of b. This supplies a
+specific obligation for mixed or recursive codes, not an executable
+decision procedure for them.
 T3.1 supplies a mixed subclass: payload maps are iterated arrows and
 commute with the matching polynomial cast. General arrows and μ codes
 are not decided by that result.
@@ -215,6 +263,7 @@ The principal statements and axiom lists are pinned in
 lake build
 lake test
 lake env leanchecker --fresh Hstar.PomagmaRules
+lake env leanchecker --fresh Hstar.AFusionSyntax
 lake env leanchecker --fresh Hstar.ABinderAudit
 lake env leanchecker --fresh Hstar.AIndexedRewriting
 lake env leanchecker --fresh Hstar.JoinContexts

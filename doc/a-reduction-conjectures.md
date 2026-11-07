@@ -204,7 +204,9 @@ Adding other word rules cannot join these constant endpoints without
 changing the claimed normal forms.
 
 A restricted system using only matching cancellation and mismatching-pair
-weakening, with explicit rules for top, is a separate conjecture. The
+weakening, with explicit rules for top, is proved terminating and confluent
+in `AIndexedRewriting.lean`; its exact rules are recorded in
+[the task audit](operational-task-audit.md). The
 polycyclic monoid of Nivat and Perrot (1970) and Girard's dynamic algebra
 concern algebraic word systems; they do not make arbitrary upper-bound
 weakening confluent. Henglein (1994, Prop. 25) proves a related
@@ -214,8 +216,11 @@ negative;neutral;positive factoring for coercions.
 M is the argument of exactly one occurrence of r, and every r has such an
 argument, so that `M = f (r∘s)` for some f with r, s not free. Then
 `ABIND r s. M = f I`. **Proved:** `aBind_fusion`, matching `a.theory`'s rule
-`A (λr s. f (r∘s)) = f I`. The open part is a syntactic criterion that
-detects this after copying β-steps. Danos and Regnier's well-splitness
+`A (λr s. f (r∘s)) = f I`. A sufficient beta-stable syntactic criterion
+is now checked by
+`AFusionSyntax.check_iff`, `BetaStep.preserves_fused`, and
+`Fused.aBind_fusion`; see [the task audit](operational-task-audit.md).
+Danos and Regnier's well-splitness
 (1993, Def. 4) is the analog. Henglein (1994, §3.3) shows that duplication and
 discarding break confluence of related coercion rewriting.
 
@@ -398,12 +403,13 @@ outputs; naturality at a bottom section excludes top
 from top, whereas `DIV I = ⊤`.
 
 This matters for a reducer: unequal handler counts alone do not justify
-replacement by DIV. The motivating particular equations
-`SEMI ∘ BOOOL = DIV`, `SEMI ∘ PROOD = DIV`, and `SUUM ∘ PROOD = DIV`
-are not proved or refuted by this counterexample. They require their own
-compatibility argument. The equal-count meet rule does cover absent or
-shared slots, including the proposed SUUM/MAAYBE overlap once their exact
-signature instances are supplied.
+replacement by DIV. The seven particular proposed shortcuts, including
+`SEMI ∘ BOOOL = DIV`, `BOOOL ∘ PROOD = DIV`, and `SUUM ∘ PROOD = DIV`, now
+have separate checked proofs in `PomagmaRules.lean`; see
+[the operational task audit](operational-task-audit.md). The counterexample
+continues to refute the generic unequal-count rule. The equal-count meet
+rule handles absent or shared slots, with exact signature bridges for
+SUUM/MAAYBE in `PomagmaRules.lean`.
 
 **C4.6 (stacked closures and intersection).** For closures a and b, `a ∘ b`
 is a closure iff `a ∘ b = P a b = V (a ⊔ b)`. **Proved:** `IsClosure.comp_isClosure_iff`. Here `P a b` is defined as
@@ -416,8 +422,11 @@ For arrows, `(a → b) ∘ (c → d) = (c ∘ a) → (b ∘ d)` by C4.3. This is
 closure whenever `c ∘ a` and `b ∘ d` are closures, by `IsClosure.arrow`
 (already checked in `TypeClosure.lean`). Equal-count polynomial codes
 always compose to a closure by the checked C4.5 meet theorem; the proposed
-DIV rule for unequal counts is false. Mixed pairs, such as an arrow code
-composed with a polynomial code, are open.
+DIV rule for unequal counts is false. Matching typed-payload maps, which are iterated arrows, now commute with
+polynomial casts (`Polynomial.Cast.payloadMap_comm`). The general mixed
+case remains open. `IsClosure.comp_isClosure_iff_preserves_fixed` gives its
+exact semantic criterion: the outer closure preserves the inner closure's
+fixed points.
 
 ## 5. Type passing through V
 

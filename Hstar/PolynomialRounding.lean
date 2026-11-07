@@ -105,7 +105,44 @@ theorem head_round_lower {m k : Nat} {arity : Fin m → Nat} (cast : Cast arity)
   rw [head_payload_transport cast i bs hlen p he]
   exact cast.transport_le (hp.comp (lowerRaiseIter_generated k)).admissible _
 
-/-- A finite constructor join covering one finite valid source. -/
+/-- Total syntactic repair of a finite normal answer body. Rejected shapes
+may return any term: the separate erasure obligation raises them to TOP.
+No A, semantic choice, or runtime comparison occurs in this algorithm. -/
+def repairBody {m : Nat} (arity : Fin m → Nat) (k : Nat) (b : Bohm (m + k)) : Term :=
+  match b with
+  | .bot | .top => .bottom
+  | .join a b => .app (.app .j (repairBody arity k a)) (repairBody arity k b)
+  | .lam b => repairBody arity (k + 1) b
+  | .kon b => repairBody arity (k + 1) (b.rename Fin.succ)
+  | .head v bs =>
+    if hv : k ≤ v.val then
+      let i : Fin m := ⟨v.val - k, by have h := v.isLt; omega⟩
+      .app (payloadTerm arity i (bs.elems.take (arity i))) .top
+    else .bottom
+termination_by b.weight
+decreasing_by all_goals simp only [Bohm.weight, Bohm.weight_rename]; omega
+
+theorem repairBody_head {m k : Nat} (arity : Fin m → Nat) (i : Fin m)
+    (bs : BohmArgs (m + k)) :
+    repairBody arity k (.head (ReadbackScope.old k i) bs) =
+      .app (payloadTerm arity i (bs.elems.take (arity i))) .top := by
+  have hv : (ReadbackScope.old k i).val = k + i.val := by
+    clear bs
+    induction k with
+    | zero => simp only [ReadbackScope.old, Nat.zero_add]
+    | succ k ih =>
+      change (ReadbackScope.old k i).val + 1 = k + 1 + i.val
+      rw [ih]
+      omega
+  have hk : k ≤ (ReadbackScope.old k i).val := by omega
+  simp only [repairBody, hk, ↓reduceDIte]
+  have hi : (⟨(ReadbackScope.old k i).val - k, by have h := i.isLt; omega⟩ : Fin m) = i := by
+    apply Fin.ext
+    simp only [hv, Nat.add_sub_cancel_left]
+  simp only [hi]
+
+/-- A finite constructor join covering one finite valid source, with an
+explicit syntactic implementation. -/
 structure Rounding {m k : Nat} {arity : Fin m → Nat} (cast : Cast arity) (b : Bohm (m + k)) where
   value : Behavior
   natural : Natural arity value
@@ -114,6 +151,7 @@ structure Rounding {m k : Nat} {arity : Fin m → Nat} (cast : Cast arity) (b : 
     b.denote (ReadbackScope.extend (handlers arity s env) args) ≤
       applyList (app s (applyList value (List.ofFn env).reverse)) (List.ofFn args).reverse
   lower : value ≤ app cast.raw (b.bindAll.denote Fin.elim0)
+  syntax_eq : value = Algebra.denote (repairBody arity k b)
 
 private theorem bindAll_mono {n : Nat} (b c : Bohm n)
     (h : ∀ env, b.denote env ≤ c.denote env) : b.bindAll.denote Fin.elim0 ≤ c.bindAll.denote Fin.elim0 := by
@@ -148,10 +186,11 @@ theorem round_of_answerBound {m : Nat} {arity : Fin m → Nat} (cast : Cast arit
     intro k b hw hb
     cases b with
     | bot =>
-      refine ⟨⟨⊥, Natural.bot arity, .bot, ?_, _root_.bot_le⟩⟩
-      intro s env args
-      rw [Bohm.denote_bot]
-      exact _root_.bot_le
+      refine ⟨⟨⊥, Natural.bot arity, .bot, ?_, _root_.bot_le, ?_⟩⟩
+      · intro s env args
+        rw [Bohm.denote_bot]
+        exact _root_.bot_le
+      · simp only [repairBody, denote_bottom]
     | top =>
       have hh := hb ⊥ (fun _ => ⊤)
       rw [Bohm.denote_top, applyList_bot] at hh
@@ -161,7 +200,7 @@ theorem round_of_answerBound {m : Nat} {arity : Fin m → Nat} (cast : Cast arit
       have hc : AnswerBound arity b := fun z args => le_sup_right.trans (hb z args)
       obtain ⟨ra⟩ := ih a (by change a.weight + b.weight + 1 ≤ fuel + 1 at hw; omega) ha
       obtain ⟨rb⟩ := ih b (by change a.weight + b.weight + 1 ≤ fuel + 1 at hw; omega) hc
-      refine ⟨⟨ra.value ⊔ rb.value, ra.natural.sup rb.natural, .sup ra.constructors rb.constructors, ?_, ?_⟩⟩
+      refine ⟨⟨ra.value ⊔ rb.value, ra.natural.sup rb.natural, .sup ra.constructors rb.constructors, ?_, ?_, ?_⟩⟩
       · intro s env args
         rw [Bohm.denote_join, applyList_sup]
         exact sup_le
@@ -170,10 +209,13 @@ theorem round_of_answerBound {m : Nat} {arity : Fin m → Nat} (cast : Cast arit
       · exact sup_le
           (ra.lower.trans (app_mono le_rfl (bindAll_mono a (.join a b) (fun _ => le_sup_left))))
           (rb.lower.trans (app_mono le_rfl (bindAll_mono b (.join a b) (fun _ => le_sup_right))))
+      · rw [repairBody]
+        change _ = Algebra.app (Algebra.app (Algebra.denote .j) _) _
+        rw [Algebra.j_apply, ra.syntax_eq, rb.syntax_eq]
     | lam b =>
       obtain ⟨r⟩ := ih (k := k + 1) b (by change b.weight + 1 ≤ fuel + 1 at hw; omega)
         (answerBound_lam arity b hb)
-      refine ⟨⟨r.value, r.natural, r.constructors, ?_, r.lower⟩⟩
+      refine ⟨⟨r.value, r.natural, r.constructors, ?_, r.lower, by simpa only [repairBody] using r.syntax_eq⟩⟩
       intro s env args
       apply Algebra.le_of_app_le
       intro x
@@ -190,7 +232,7 @@ theorem round_of_answerBound {m : Nat} {arity : Fin m → Nat} (cast : Cast arit
       obtain ⟨r⟩ := ih (k := k + 1) (b.rename Fin.succ)
         (by rw [Bohm.weight_rename]; change b.weight + 1 ≤ fuel + 1 at hw; omega)
         (answerBound_lam arity _ hl)
-      refine ⟨⟨r.value, r.natural, r.constructors, ?_, ?_⟩⟩
+      refine ⟨⟨r.value, r.natural, r.constructors, ?_, ?_, by simpa only [repairBody] using r.syntax_eq⟩⟩
       · intro s env args
         apply Algebra.le_of_app_le
         intro x
@@ -212,7 +254,11 @@ theorem round_of_answerBound {m : Nat} {arity : Fin m → Nat} (cast : Cast arit
         payloadTerm_natural arity i _ (by rw [List.length_take]; omega),
         .head i ((bs.elems.take (arity i)).map (Bohm.denote (fun _ => ⊤)))
           (by rw [List.length_map, List.length_take]; omega) (payloadTerm_top arity i _),
-        head_round_upper arity i bs hb, head_round_lower cast i bs hlen⟩⟩
+        head_round_upper arity i bs hb, head_round_lower cast i bs hlen, ?_⟩⟩
+      rw [repairBody_head]
+      change _ = app (Algebra.denote (payloadTerm arity i (bs.elems.take (arity i))))
+        (Algebra.denote .top)
+      rw [denote_top]
 
 end Polynomial
 end Hstar

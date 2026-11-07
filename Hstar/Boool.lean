@@ -6,7 +6,6 @@ public import Hstar.SemiJoin
 public import Hstar.PolynomialCasts
 import Hstar.AApplications
 import Hstar.BinarySelectors
-import Hstar.ConjugationCompleteness
 import Hstar.Semi
 import Hstar.SemiRepair
 import Hstar.PolynomialErasure

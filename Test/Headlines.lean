@@ -122,6 +122,48 @@ info: 'Hstar.Polynomial.Cast.sup_erasure_obligation' depends on axioms: [propext
 #guard_msgs in
 #print axioms Hstar.Polynomial.Cast.sup_erasure_obligation
 /--
+info: @Hstar.Polynomial.Cast.repairTerm_of_valid : ∀ {m : ℕ} {arity : Fin m → ℕ} (cast : Hstar.Polynomial.Cast arity)
+  (b : Hstar.Bohm 0),
+  Hstar.Polynomial.Valid arity (Hstar.Bohm.denote Fin.elim0 b) →
+    cast.raw.app (Hstar.Bohm.denote Fin.elim0 b) = Hstar.Algebra.denote (Hstar.Polynomial.repairTerm arity b)
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.Cast.repairTerm_of_valid
+/--
+info: 'Hstar.Polynomial.Cast.repairTerm_of_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.Cast.repairTerm_of_valid
+/--
+info: @Hstar.Polynomial.Cast.repairTerm_spec : ∀ {m : ℕ} {arity : Fin m → ℕ} (cast : Hstar.Polynomial.Cast arity)
+  (b : Hstar.Bohm 0),
+  cast.raw.app (Hstar.Bohm.denote Fin.elim0 b) =
+    Hstar.Algebra.denote (Hstar.Polynomial.repairTerm arity b) ⊔
+      (Hstar.Observation.Behavior.semiCandidate.app (Hstar.Polynomial.erase arity (Hstar.Bohm.denote Fin.elim0 b))).app
+        ⊥
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.Cast.repairTerm_spec
+/--
+info: 'Hstar.Polynomial.Cast.repairTerm_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.Cast.repairTerm_spec
+/--
+info: @Hstar.TypeConstruction.IsClosure.comp_isClosure_iff_preserves_fixed : ∀ {a b : Hstar.Observation.Behavior},
+  Hstar.TypeConstruction.IsClosure a →
+    Hstar.TypeConstruction.IsClosure b →
+      (Hstar.TypeConstruction.IsClosure (Hstar.Algebra.comp a b) ↔
+        ∀ (x : Hstar.Observation.Behavior), b.app x = x → b.app (a.app x) = a.app x)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.IsClosure.comp_isClosure_iff_preserves_fixed
+/--
+info: 'Hstar.TypeConstruction.IsClosure.comp_isClosure_iff_preserves_fixed' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.IsClosure.comp_isClosure_iff_preserves_fixed
+/--
 info: @Hstar.JoinContext.eval_sup : ∀ {α : Type} (c : Hstar.JoinContext α) (env : α → Hstar.Observation.Behavior)
   (x y : Hstar.Observation.Behavior), c.eval env (x ⊔ y) = c.eval env x ⊔ c.eval env y
 -/
@@ -145,6 +187,53 @@ info: 'Hstar.JoinContext.aBind_comm' depends on axioms: [propext, Classical.choi
 -/
 #guard_msgs in
 #print axioms Hstar.JoinContext.aBind_comm
+/--
+info: @Hstar.AFusionSyntax.check_iff : ∀ {n : ℕ} (r s : Fin n) (t : Hstar.LambdaKappa n),
+  Hstar.AFusionSyntax.check r s t = true ↔ Hstar.AFusionSyntax.Fused r s t
+-/
+#guard_msgs in
+#check @Hstar.AFusionSyntax.check_iff
+/--
+info: 'Hstar.AFusionSyntax.check_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AFusionSyntax.check_iff
+/--
+info: @Hstar.AFusionSyntax.BetaStep.preserves_fused : ∀ {n : ℕ} {a b : Hstar.LambdaKappa n},
+  Hstar.AFusionSyntax.BetaStep a b → ∀ (r s : Fin n), Hstar.AFusionSyntax.Fused r s a → Hstar.AFusionSyntax.Fused r s b
+-/
+#guard_msgs in
+#check @Hstar.AFusionSyntax.BetaStep.preserves_fused
+/--
+info: 'Hstar.AFusionSyntax.BetaStep.preserves_fused' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.AFusionSyntax.BetaStep.preserves_fused
+/--
+info: @Hstar.AFusionSyntax.BetaStep.denote_eq : ∀ {n : ℕ} {a b : Hstar.LambdaKappa n},
+  Hstar.AFusionSyntax.BetaStep a b →
+    ∀ (env : Fin n → Hstar.Observation.Behavior), Hstar.LambdaKappa.denote env a = Hstar.LambdaKappa.denote env b
+-/
+#guard_msgs in
+#check @Hstar.AFusionSyntax.BetaStep.denote_eq
+/--
+info: 'Hstar.AFusionSyntax.BetaStep.denote_eq' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AFusionSyntax.BetaStep.denote_eq
+/--
+info: @Hstar.AFusionSyntax.Fused.aBind_fusion : ∀ {t : Hstar.LambdaKappa 2},
+  Hstar.AFusionSyntax.Fused 1 0 t →
+    Hstar.Observation.Behavior.aConstructor.app (Hstar.Algebra.denote (Hstar.AFusionSyntax.bodyTerm t)) =
+      (Hstar.Algebra.denote (Hstar.AFusionSyntax.functionTerm t)).app (Hstar.Algebra.denote Hstar.Term.identity)
+-/
+#guard_msgs in
+#check @Hstar.AFusionSyntax.Fused.aBind_fusion
+/--
+info: 'Hstar.AFusionSyntax.Fused.aBind_fusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AFusionSyntax.Fused.aBind_fusion
 /--
 info: Hstar.Observation.Behavior.aBind_comm : ∀ (m n f g : Hstar.Observation.Behavior),
   (∀ (r s : Hstar.Observation.Behavior),

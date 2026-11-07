@@ -54,6 +54,13 @@ unfolding when F preserves closures. See
 [generic type closures](doc/generic-type-closures.md) for the grammar,
 finite implementations, and the remaining boundary for general binding.
 
+Typed payload closures also commute with their matching raw polynomial
+cast. Their composite is a closure, and the resulting finite recursive
+Scott numeral cast unfolds without an outer V. The
+[operational task audit](doc/operational-task-audit.md) also records checked
+DIV shortcuts, binder commutation, beta-stable fusion syntax, and two
+counterexamples to proposed rejection and recursion laws.
+
 For hereditary arrow binding, the raw A cast is now proved to fix every
 finite simply typed lambda-join term of its type. The exact Church numeral
 code also fixes a nonbottom infinite Church value. Closure on arbitrary

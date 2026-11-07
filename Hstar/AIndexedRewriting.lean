@@ -9,7 +9,7 @@ import Mathlib.Order.WellFounded
 Matching Rᵢ Sᵢ cancels, mismatching Rᵢ Sⱼ raises TOP, and Rᵢ TOP and
 Sᵢ TOP raise TOP. These are syntactic upper-bound rules, not pointwise
 equations for fixed admissible pairs. In particular no rule raises an
-arbitrary sect to TOP. That additional rule destroys confluence.
+arbitrary section to TOP. That additional rule destroys confluence.
 -/
 
 @[expose] public section
@@ -145,7 +145,7 @@ theorem confluent {a b c : Word} (hb : Steps a b) (hc : Steps a c) :
   · rw [hc.normalize_eq]
     exact normalize_reachable c
 
-/-- Normal forms are TOP or sects followed by retractions of the input. -/
+/-- Normal forms are TOP or sections followed by retractions of the input. -/
 inductive Retractions : Word → Prop
   | input : Retractions .input
   | retract (i) {w} : Retractions w → Retractions (.retract i w)

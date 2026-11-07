@@ -4,7 +4,7 @@ public import Hstar.PolynomialClosure
 public import Hstar.ScopedExpr
 import Hstar.ExactArityClashes
 import Hstar.GenericHeadTests
-import Hstar.PolynomialRounding
+public import Hstar.PolynomialRounding
 import Hstar.Semi
 import Mathlib.Data.List.OfFn
 
@@ -182,6 +182,47 @@ theorem Cast.sup_erasure_obligation {m : Nat} {arity : Fin m → Nat} (cast : Ca
     (f : Behavior) : app cast.raw f =
       app cast.raw f ⊔ app (app semiCandidate (erase arity f)) ⊥ :=
   (sup_eq_left.mpr (cast.erasure_obligation_le f)).symm
+
+/-- Explicit finite syntax for repair of a closed finite normal tree. -/
+def repairTerm {m : Nat} (arity : Fin m → Nat) (b : Bohm 0) : Term :=
+  repairBody arity 0 (b.etaBody m)
+
+theorem Cast.repairTerm_of_valid {m : Nat} {arity : Fin m → Nat} (cast : Cast arity)
+    (b : Bohm 0) (hb : Valid arity (b.denote Fin.elim0)) :
+    app cast.raw (b.denote Fin.elim0) = Algebra.denote (repairTerm arity b) := by
+  let body := b.etaBody m
+  have hv : AnswerBound (k := 0) arity body := by
+    intro z args
+    change (b.etaBody m).denote _ ≤ _
+    rw [Bohm.denote_etaBody]
+    exact hb z
+  obtain ⟨v⟩ := round_of_answerBound cast body.weight (k := 0) body le_rfl hv
+  have he : body.bindAll.denote Fin.elim0 = b.denote Fin.elim0 := Bohm.denote_etaNary b m
+  have hu : app cast.raw (b.denote Fin.elim0) ≤ v.value := by
+    apply (cast.le_iff _ _).mpr
+    intro r s hadm
+    apply le_of_applyList_fin m
+    intro env
+    rw [cast.transport_apply]
+    have h := v.upper s env Fin.elim0
+    change (b.etaBody m).denote _ ≤ _ at h
+    rw [Bohm.denote_etaBody] at h
+    exact (app_mono le_rfl h).trans ((Algebra.admissible_iff r s).mp hadm _)
+  exact (hu.antisymm (he ▸ v.lower)).trans v.syntax_eq
+
+/-- A uniform repaired-candidate equation for every finite normal tree,
+including all invalid inputs. The repair contains no A application. -/
+theorem Cast.repairTerm_spec {m : Nat} {arity : Fin m → Nat} (cast : Cast arity)
+    (b : Bohm 0) : app cast.raw (b.denote Fin.elim0) =
+      Algebra.denote (repairTerm arity b) ⊔
+        app (app semiCandidate (erase arity (b.denote Fin.elim0))) ⊥ := by
+  by_cases hb : Valid arity (b.denote Fin.elim0)
+  · rw [← cast.repairTerm_of_valid b hb]
+    exact cast.sup_erasure_obligation _
+  · rw [cast.rejects_invalid _ hb]
+    have hn : ¬ erase arity (b.denote Fin.elim0) ≤ Algebra.denote .identity :=
+      fun h => hb ((valid_iff_erase_le_identity _ _).mpr h)
+    rw [semiCandidate_raise hn, top_apply, sup_top_eq]
 
 /-- Every cast implementing a finite Church polynomial signature is a closure. -/
 theorem Cast.closure {m : Nat} {arity : Fin m → Nat} (cast : Cast arity) :
