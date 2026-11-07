@@ -13,6 +13,57 @@ checked index of the main results; see the README for their meaning.
 /-! ## Sound A reduction and closure composition -/
 
 /--
+info: Hstar.Observation.Behavior.aBind_preservesJoin_comm : ∀ (f g k : Hstar.Observation.Behavior),
+  g.PreservesJoin →
+    (∀ (r s : Hstar.Observation.Behavior), (k.app r).app s = g.app ((f.app r).app s)) →
+      g.app (Hstar.Observation.Behavior.aConstructor.app f) = Hstar.Observation.Behavior.aConstructor.app k
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aBind_preservesJoin_comm
+/--
+info: 'Hstar.Observation.Behavior.aBind_preservesJoin_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aBind_preservesJoin_comm
+/--
+info: @Hstar.Observation.Behavior.aBind_polynomial_comm : ∀ {m : ℕ} (arity : Fin m → ℕ) (f k : Hstar.Observation.Behavior),
+  (∀ (r s : Hstar.Observation.Behavior), (k.app r).app s = (Hstar.Polynomial.raw arity).app ((f.app r).app s)) →
+    (Hstar.Polynomial.raw arity).app (Hstar.Observation.Behavior.aConstructor.app f) =
+      Hstar.Observation.Behavior.aConstructor.app k
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aBind_polynomial_comm
+/--
+info: 'Hstar.Observation.Behavior.aBind_polynomial_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aBind_polynomial_comm
+/--
+info: @Hstar.Observation.Behavior.aBind_cast_comm : ∀ {m : ℕ} {arity : Fin m → ℕ} (cast : Hstar.Polynomial.Cast arity)
+  (f k : Hstar.Observation.Behavior),
+  (∀ (r s : Hstar.Observation.Behavior), (k.app r).app s = cast.raw.app ((f.app r).app s)) →
+    cast.raw.app (Hstar.Observation.Behavior.aConstructor.app f) = Hstar.Observation.Behavior.aConstructor.app k
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aBind_cast_comm
+/--
+info: 'Hstar.Observation.Behavior.aBind_cast_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aBind_cast_comm
+/--
+info: Hstar.Observation.Behavior.rawProod_aConstructor : Hstar.Observation.Behavior.rawProod.app
+    Hstar.Observation.Behavior.aConstructor =
+  Hstar.Observation.Behavior.aConstructor
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.rawProod_aConstructor
+/--
+info: 'Hstar.Observation.Behavior.rawProod_aConstructor' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.rawProod_aConstructor
+/--
 info: Hstar.Observation.Behavior.aBind_duplicate_strict : Hstar.Observation.Behavior.aConstructor.app
     (Hstar.Algebra.denote Hstar.Term.duplicateBoundPair) <
   Hstar.Algebra.pair Hstar.Observation.Behavior.aConstructor Hstar.Observation.Behavior.aConstructor

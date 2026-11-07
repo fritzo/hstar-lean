@@ -13,6 +13,10 @@ specification, see [A characterizations](a-characterizations.md).
   acceptance and rejection contracts, and strict failure of independent
   duplication. [`CastComposition.lean`](../Hstar/CastComposition.lean)
   proves closure range/composition and hereditary arrow laws.
+  [`AJoin.lean`](../Hstar/AJoin.lean) proves that join-preserving functions
+  commute with A, uniformly specializes this to polynomial casts, and proves
+  `PROOD A = A`. [`JoinContinuity.lean`](../Hstar/JoinContinuity.lean)
+  transports nonempty trace covers through join-preserving application.
   [`AUpperRewriting.lean`](../Hstar/AUpperRewriting.lean) refutes confluence
   when cancellation and upper-bound weakening are both allowed;
   [`DivergenceBiorthogonal.lean`](../Hstar/DivergenceBiorthogonal.lean)

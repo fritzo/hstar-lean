@@ -15,6 +15,10 @@ OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
     ("Sound A reduction and closure composition", [
+        "Hstar.Observation.Behavior.aBind_preservesJoin_comm",
+        "Hstar.Observation.Behavior.aBind_polynomial_comm",
+        "Hstar.Observation.Behavior.aBind_cast_comm",
+        "Hstar.Observation.Behavior.rawProod_aConstructor",
         "Hstar.Observation.Behavior.aBind_duplicate_strict",
         "Hstar.AUpperRewriting.upper_rewriting_not_confluent",
         "Hstar.TypeConstruction.IsClosure.range_eq_divergenceBiorthogonal_iff",

@@ -9,6 +9,12 @@ nonnumeral inhabitant of the closure-based Church type. Finite partial
 polynomial signatures compose by their exact meet when handler counts
 agree, and an all-absent signature denotes DIV.
 
+Join-preserving functions commute with A without a strictness assumption
+(`aBind_preservesJoin_comm`). This applies to every finite polynomial cast
+and proves `rawProod_aConstructor`, the equation `PROOD A = A`. The resolved
+task from `todo.md` is recorded under C1.4 in the
+[reduction conjecture audit](a-reduction-conjectures.md#1-binder-laws).
+
 Three proposed rules fail: confluence of the full upper-bound rewrite
 system, divergence-biorthogonal characterization of closure ranges, and
 unconditional DIV absorption for unequal polynomial handler counts. The

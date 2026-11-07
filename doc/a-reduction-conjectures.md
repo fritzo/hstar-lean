@@ -27,6 +27,7 @@ not application on arbitrary elements of its order completion.
 | Claims | Checked status |
 | --- | --- |
 | C1.1–C1.3 | Binder equations and a strict sharing witness (`AReduction`). |
+| C1.4 | Join-preserving functions and every polynomial cast commute with A; `PROOD A = A` (`AJoin`). |
 | C2.1, C2.2, C2.4 | Upper rules, semantic acceptance contract, fusion (`AReduction`). |
 | C2.3 | Full upper-bound confluence is refuted (`AUpperRewriting`). |
 | C3.1–C3.3 | Semantic rejection contracts and incomplete probes (`AReduction`, `AReductionExamples`). |
@@ -101,6 +102,64 @@ applied to T is bottom (`aBind_duplicate_test`). Independently choose
 `DIV ⊤ = ⊤`. Monotonicity proves the strict comparison.
 Non-directedness alone was not a sufficient proof of this particular claim.
 Neis, Dreyer and Rossberg (2011) describe a related sharing phenomenon.
+
+**C1.4 (join-preserving argument contexts).** If g preserves binary joins,
+then `g (A f) = ABIND r s. g (f r s)`. **Proved:**
+`aBind_preservesJoin_comm` in [`Hstar/AJoin.lean`](../Hstar/AJoin.lean).
+The exact statement, in namespace `Hstar.Observation.Behavior`, is:
+
+```lean
+theorem aBind_preservesJoin_comm (f g k : Behavior) (hg : PreservesJoin g)
+    (hk : ∀ r s, app (app k r) s = app g (app (app f r) s)) :
+    app g (app aConstructor f) = app aConstructor k
+```
+
+Here `PreservesJoin g` means `g (x ⊔ y) = g x ⊔ g y`. The callback k is
+supplied extensionally. No strictness of g is assumed: admissible pairs
+include `(I,I)`, so the family of instances is nonempty. All application
+is on concrete contextual behaviors; this does not define application on
+arbitrary completed elements.
+
+For the right-to-left inequality, each `f r s ≤ A f`, so monotonicity and
+the binder least-upper-bound law suffice. For the other inequality,
+`PreservesJoin.app_le_of_trace_cover` in
+[`Hstar/JoinContinuity.lean`](../Hstar/JoinContinuity.lean) transports the
+exact trace cover through g. Its proof uses the family
+`{y | g y ≤ A k}`. This family is nonempty, using `(I,I)`, and is closed
+under binary joins by `hg`. It covers every trace of `A f` by
+`aConstructor_callback_trace_iff` and the individual instance bounds.
+`context_profile_cover` then transfers every observation through g to
+one member of this directed family. The proof preserves a single common
+argument through all demands made by the context.
+
+The corollaries `aBind_polynomial_comm` and `aBind_cast_comm` give the law
+for every finite Church polynomial signature and every implementation of
+the polynomial cast interface, respectively. They use `raw_preservesJoin`
+and `Cast.preservesJoin_all`. Thus the law applies to DIV, SEMI, BOOOL,
+BOOX, MAAYBE, SUUM, and PROOD via their existing join-preservation results.
+
+`rawProod_aConstructor` proves `PROOD A = A`: `aBind_pair` gives
+`A PAIR = A`, each Church pair is fixed by PROOD
+(`ProodNatural.pair`, `ProodNatural.fixed`), and C1.4 moves PROOD through
+the binder. No equality of either older generated-pair candidate with A
+is used.
+
+C1.3 is the counterexample when join preservation is dropped. With
+`f r s = ⟨r,s⟩` and `g p = ⟨p,p⟩`, the claimed equation would identify
+`⟨A,A⟩` with `A duplicateBoundPair`; `aBind_duplicate_strict` proves a
+strict inequality instead.
+
+Reproduce the checks with:
+
+```sh
+lake build Hstar.AJoin
+lake test
+lake env leanchecker Hstar.AJoin
+lake env leanchecker --fresh Hstar.AJoin
+```
+
+The main equation, both uniform polynomial corollaries, and `PROOD A = A`
+are pinned with their axiom lists in `Test/Headlines.lean`.
 
 ## 2. Acceptance by upper-bound rewriting
 
@@ -475,3 +534,12 @@ statements and their axiom lists are pinned in `Test/Headlines.lean`.
 No added calculus axioms or placeholder proofs are used. Fresh replay of
 the first and second checkpoint modules also passed; each ordinary replay
 command above can be rerun with `--fresh` to include all imported declarations.
+
+Fourth checkpoint: `Hstar.AJoin` and its continuity helper
+`Hstar.JoinContinuity`. The full build, `lake test`, ordinary replay of
+`Hstar.AJoin`, and fresh replay of `Hstar.AJoin` all passed. Fresh replay
+includes the imported continuity helper and the A implementation.
+The four new headline statements and their axiom audits are pinned in
+`Test/Headlines.lean`; each uses only `propext`, `Classical.choice`, and
+`Quot.sound`. No added axioms or placeholder proofs are used. These checks
+use Lean's kernel, including fresh replay of imported declarations.

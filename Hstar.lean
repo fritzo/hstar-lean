@@ -1,5 +1,6 @@
 module
 
+public import Hstar.AJoin
 public import Hstar.PartialPolynomialTypes
 public import Hstar.PolynomialCompositionCounterexample
 public import Hstar.PolynomialComposition
