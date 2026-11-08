@@ -24,6 +24,16 @@ specification, see [A characterizations](a-characterizations.md).
   incomparable universally additive pair, an identity-payload
   counterexample, and an exact convergence-test characterization.
   See [the search soundness audit](search-soundness.md).
+- [`SearchOccurrences.lean`](../Hstar/SearchOccurrences.lean): path-based
+  finite pruning with payloads in the local scope under binders.
+- [`TypedSearchOccurrences.lean`](../Hstar/TypedSearchOccurrences.lean):
+  typed occurrence pruning, unrestricted lambdas versus checked bindings,
+  generated selector contracts, and typed argument feeding.
+- [`SearchSudokuPattern.lean`](../Hstar/SearchSudokuPattern.lean): an exact
+  finite nine-digit choice/cell encoding and its occurrence-pruning equation.
+- [`PairUniversalAdditivity.lean`](../Hstar/PairUniversalAdditivity.lean):
+  universal pair additivity exactly when the join collapses to the pair of
+  joined fields.
 - [`AIndexedRewriting.lean`](../Hstar/AIndexedRewriting.lean): termination,
   confluence, and normal forms for restricted indexed R/S word rules.
 - [`PolynomialPayloads.lean`](../Hstar/PolynomialPayloads.lean): finite

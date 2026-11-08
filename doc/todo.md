@@ -50,12 +50,19 @@ lifts, relaxations, probe bounds, witness substitution, and nogood
 subsumption need only context monotonicity and beta. Its conjunction claims
 are `exists_splits_iff`, `exists_splitsMany_iff`, and
 `killed_iff_le_killableUpper` (see [conjunction-splitting.md](conjunction-splitting.md)).
-S1's local additivity test and S2's sufficient annotated binding-site
-criterion are checked; their precise scope and theorem names are in
-[the search soundness audit](search-soundness.md).
-The items below are the remaining semantic premises. Each is stated for
-concrete `Behavior`; a theorem about a Lean model of AffineStore syntax is
-a correspondence argument for the C++ reducer, not a proof about it.
+The variable, scoped-occurrence, and annotated pruning contracts are checked;
+their exact scope and theorem names are in
+[the search soundness audit](search-soundness.md). Each remaining semantic
+premise below is for concrete `Behavior`; a theorem about a Lean model of
+AffineStore syntax is a correspondence argument for the C++ reducer, not
+a proof about it.
+
+**S2.2 (Pomagma annotation correspondence).** Emit or infer the binding
+and scoped-occurrence annotations for Pomagma's actual program encoding,
+and establish their erasure/path correspondence with reducer terms.
+The local encoding obligation and a checked nine-digit `choose`/`cell`
+pattern are in [the audit](search-soundness.md); coverage of all Sudoku
+occurrences or the reverted inference experiment is not established.
 
 **S3 (refutation by closed head regions).** The search graph refutes a set
 of explored non-HNF nodes whose head steps lead back into the set, where a
@@ -77,3 +84,7 @@ on which every behavior is additive by a structural condition on
 conjunctions of distinguishing observations across copies. Establish a
 necessary and sufficient condition relating these mixed-choice tests to
 uniform killability, beyond the proved convergence-test characterization.
+The proposed common-shape criterion is proved for Church pairs as
+`pair_universallyAdditive_iff`: the two pairs are universally additive
+exactly when their join equals the pair of joined fields. Extend the
+characterization beyond behaviors with a common Church-pair shape.

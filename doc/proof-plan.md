@@ -2,14 +2,16 @@
 
 ## Search soundness checkpoint
 
-The local lambda-join additivity test is sound, and a decidable checker
-certifies sufficient annotated binding contracts, including values passed
-through other functions. The incomparable TOP/BOT pair example is proved;
-replacing TOP by identity gives the specified counterexample. An exact
-convergence-test characterization of universal pair additivity is proved.
-Source head-reduction adequacy and the stronger structural conjunction
-characterization remain open. See [the search soundness audit](search-soundness.md)
-for theorem names, scope, and review commands.
+Scoped path tests now prove finite occurrence pruning under binders, with
+locally open payloads. The binding checker and context-aware variable
+additivity test recurse together, and checked actual bindings justify typed
+occurrence paths. An explicit nine-digit choice/cell encoding has its full
+pruning equation. Universal additivity of two Church pairs is equivalent
+to their join collapsing to the pair of joined fields. Pomagma annotation
+correspondence, source head-reduction adequacy, and a structural
+characterization beyond common pair shapes remain open. See
+[the search soundness audit](search-soundness.md) for exact theorem names,
+scope, and review commands.
 
 ## Operational task checkpoint
 

@@ -7,7 +7,11 @@ public import Hstar.AIndexedRewriting
 public import Hstar.JoinContexts
 public import Hstar.SearchAdditivity
 public import Hstar.SearchBindings
+public import Hstar.SearchOccurrences
+public import Hstar.TypedSearchOccurrences
+public import Hstar.SearchSudokuPattern
 public import Hstar.UniversalAdditivity
+public import Hstar.PairUniversalAdditivity
 public import Hstar.PolynomialPayloads
 public import Hstar.ScottNumeralClosure
 public import Hstar.AJoin

@@ -78,6 +78,39 @@ info: 'Hstar.BindingExpr.check_sound' depends on axioms: [propext, Quot.sound]
 #guard_msgs in
 #print axioms Hstar.BindingExpr.check_sound
 /--
+info: @Hstar.BindingExpr.denote_sup_of_additiveInΓ : ∀ {n : ℕ} (t : Hstar.BindingExpr n) (Γ : Fin n → Hstar.BindingType)
+  (hole : Fin n),
+  Hstar.BindingExpr.additiveInΓ Γ hole t = true →
+    ∀ (env env' : Fin n → Hstar.Observation.Behavior),
+      (∀ (v : Fin n), v ≠ hole → (Γ v).Holds (env v)) →
+        (∀ (v : Fin n), v ≠ hole → env v = env' v) →
+          Hstar.LambdaKappa.denote (fun v => env v ⊔ env' v) t.erase =
+            Hstar.LambdaKappa.denote env t.erase ⊔ Hstar.LambdaKappa.denote env' t.erase
+-/
+#guard_msgs in
+#check @Hstar.BindingExpr.denote_sup_of_additiveInΓ
+/--
+info: 'Hstar.BindingExpr.denote_sup_of_additiveInΓ' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.BindingExpr.denote_sup_of_additiveInΓ
+/--
+info: @Hstar.BindingExpr.typed_eta_checked : ∀ {n : ℕ} (Γ : Fin n → Hstar.BindingType) (v : Fin n)
+  (domain result : Hstar.BindingType),
+  Γ v = domain.hom result →
+    Hstar.BindingExpr.check Γ
+        (Hstar.BindingExpr.app domain result (Hstar.BindingExpr.var v.succ) (Hstar.BindingExpr.var 0)).lam
+        (domain.hom result) =
+      true
+-/
+#guard_msgs in
+#check @Hstar.BindingExpr.typed_eta_checked
+/--
+info: 'Hstar.BindingExpr.typed_eta_checked' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.BindingExpr.typed_eta_checked
+/--
 info: @Hstar.BindingExpr.checked_result_preservesJoin : ∀ {n : ℕ} (t : Hstar.BindingExpr n) (Γ : Fin n → Hstar.BindingType)
   (a b : Hstar.BindingType),
   Hstar.BindingExpr.check Γ t (a.hom b) = true →
@@ -110,8 +143,8 @@ info: @Hstar.BindingExpr.check_bind : ∀ {n : ℕ} (Γ : Fin n → Hstar.Bindin
   (body : Hstar.BindingExpr (n + 1)) (rhs : Hstar.BindingExpr n),
   Hstar.BindingExpr.check (fun i => Fin.cases domain Γ i) body result = true →
     Hstar.BindingExpr.check Γ rhs domain = true →
-      Hstar.LambdaKappa.additiveIn 0 body.erase = true →
-        Hstar.BindingExpr.check Γ (Hstar.BindingExpr.app domain body.lam rhs) result = true
+      Hstar.BindingExpr.additiveInΓ (fun i => Fin.cases domain Γ i) 0 body = true →
+        Hstar.BindingExpr.check Γ (Hstar.BindingExpr.app domain result body.lam rhs) result = true
 -/
 #guard_msgs in
 #check @Hstar.BindingExpr.check_bind
@@ -141,6 +174,151 @@ info: 'Hstar.additive_binding_needs_result_contract' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms Hstar.additive_binding_needs_result_contract
+/--
+info: @Hstar.LambdaKappa.Occurrence.prune_join : ∀ {n m : ℕ} (c : Hstar.LambdaKappa.Occurrence n m)
+  (env : Fin n → Hstar.Observation.Behavior),
+  c.AdditiveAt env →
+    ∀ (p q : Hstar.LambdaKappa m),
+      Hstar.LambdaKappa.denote env (c.fill (p.join q)) =
+        Hstar.LambdaKappa.denote env (c.fill p) ⊔ Hstar.LambdaKappa.denote env (c.fill q)
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.Occurrence.prune_join
+/--
+info: 'Hstar.LambdaKappa.Occurrence.prune_join' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.Occurrence.prune_join
+/--
+info: @Hstar.LambdaKappa.Occurrence.compile_prune_finite : ∀ {m : ℕ} (c : Hstar.LambdaKappa.Occurrence 0 m),
+  c.pathTest = true →
+    ∀ (p : Hstar.LambdaKappa m) (ps : List (Hstar.LambdaKappa m)),
+      Hstar.Algebra.denote (c.fill (List.foldl Hstar.LambdaKappa.join p ps)).compile =
+        List.foldl (fun acc q => acc ⊔ Hstar.Algebra.denote (c.fill q).compile)
+          (Hstar.Algebra.denote (c.fill p).compile) ps
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.Occurrence.compile_prune_finite
+/--
+info: 'Hstar.LambdaKappa.Occurrence.compile_prune_finite' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.Occurrence.compile_prune_finite
+/--
+info: Hstar.LambdaKappa.Occurrence.choose_pruning : ∀ (d e : Hstar.LambdaKappa 1),
+  Hstar.Algebra.denote (((Hstar.LambdaKappa.var 0).app d).join ((Hstar.LambdaKappa.var 0).app e)).lam.compile =
+    Hstar.Algebra.denote ((Hstar.LambdaKappa.var 0).app d).lam.compile ⊔
+      Hstar.Algebra.denote ((Hstar.LambdaKappa.var 0).app e).lam.compile
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.Occurrence.choose_pruning
+/--
+info: 'Hstar.LambdaKappa.Occurrence.choose_pruning' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.Occurrence.choose_pruning
+/--
+info: @Hstar.TypedOccurrence.pathTest_sound : ∀ {n m : ℕ} (c : Hstar.TypedOccurrence n m) (Γ : Fin n → Hstar.BindingType),
+  Hstar.TypedOccurrence.pathTest Γ c = true →
+    ∀ (env : Fin n → Hstar.Observation.Behavior), (∀ (v : Fin n), (Γ v).Holds (env v)) → c.erase.AdditiveAt env
+-/
+#guard_msgs in
+#check @Hstar.TypedOccurrence.pathTest_sound
+/--
+info: 'Hstar.TypedOccurrence.pathTest_sound' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypedOccurrence.pathTest_sound
+/--
+info: @Hstar.TypedOccurrence.compile_prune_finite : ∀ {m : ℕ} (c : Hstar.TypedOccurrence 0 m),
+  Hstar.TypedOccurrence.pathTest Fin.elim0 c = true →
+    ∀ (p : Hstar.LambdaKappa m) (ps : List (Hstar.LambdaKappa m)),
+      Hstar.Algebra.denote (c.erase.fill (List.foldl Hstar.LambdaKappa.join p ps)).compile =
+        List.foldl (fun acc q => acc ⊔ Hstar.Algebra.denote (c.erase.fill q).compile)
+          (Hstar.Algebra.denote (c.erase.fill p).compile) ps
+-/
+#guard_msgs in
+#check @Hstar.TypedOccurrence.compile_prune_finite
+/--
+info: 'Hstar.TypedOccurrence.compile_prune_finite' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypedOccurrence.compile_prune_finite
+/--
+info: @Hstar.BindingExpr.selector_checked : ∀ {n : ℕ} (Γ : Fin n → Hstar.BindingType) (k : ℕ) (i : Fin k),
+  Hstar.BindingExpr.check Γ (Hstar.BindingExpr.selector k i) (Hstar.BindingExpr.arrows k Hstar.BindingType.any) = true
+-/
+#guard_msgs in
+#check @Hstar.BindingExpr.selector_checked
+/--
+info: 'Hstar.BindingExpr.selector_checked' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.BindingExpr.selector_checked
+/--
+info: @Hstar.BindingExpr.selector_applyList : ∀ {n : ℕ} (env : Fin n → Hstar.Observation.Behavior) (k : ℕ) (i : Fin k)
+  (xs : Fin k → Hstar.Observation.Behavior),
+  (Hstar.LambdaKappa.denote env (Hstar.BindingExpr.selector k i).erase).applyList (List.ofFn xs) = xs i
+-/
+#guard_msgs in
+#check @Hstar.BindingExpr.selector_applyList
+/--
+info: 'Hstar.BindingExpr.selector_applyList' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.BindingExpr.selector_applyList
+/--
+info: Hstar.SearchSudoku.cell_path_checked : ∀ (peers : List (Hstar.BindingExpr 1)),
+  peers.length = 8 →
+    Hstar.TypedOccurrence.pathTest Hstar.SearchSudoku.cellEnvType (Hstar.SearchSudoku.cellContext peers) = true
+-/
+#guard_msgs in
+#check @Hstar.SearchSudoku.cell_path_checked
+/--
+info: 'Hstar.SearchSudoku.cell_path_checked' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.SearchSudoku.cell_path_checked
+/--
+info: Hstar.SearchSudoku.digitTerm_applyList : ∀ (d : Fin 9) (xs : Fin 9 → Hstar.Observation.Behavior),
+  (Hstar.Algebra.denote (Hstar.SearchSudoku.digitTerm d)).applyList (List.ofFn xs) = xs d
+-/
+#guard_msgs in
+#check @Hstar.SearchSudoku.digitTerm_applyList
+/--
+info: 'Hstar.SearchSudoku.digitTerm_applyList' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SearchSudoku.digitTerm_applyList
+/--
+info: Hstar.SearchSudoku.chooseTerm_apply : ∀ (d : Fin 9) (ds : List (Fin 9)) (u : Hstar.Observation.Behavior),
+  (Hstar.Algebra.denote (Hstar.SearchSudoku.chooseTerm d ds)).app u =
+    List.foldl (fun acc i => acc ⊔ u.app (Hstar.Algebra.denote (Hstar.SearchSudoku.digitTerm i)))
+      (u.app (Hstar.Algebra.denote (Hstar.SearchSudoku.digitTerm d))) ds
+-/
+#guard_msgs in
+#check @Hstar.SearchSudoku.chooseTerm_apply
+/--
+info: 'Hstar.SearchSudoku.chooseTerm_apply' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SearchSudoku.chooseTerm_apply
+/--
+info: Hstar.SearchSudoku.choose_cell_pruning : ∀ (peers : List (Hstar.BindingExpr 1)),
+  peers.length = 8 →
+    ∀ (d : Fin 9) (ds : List (Fin 9)) (p q : Hstar.LambdaKappa 1),
+      (Hstar.Algebra.denote (Hstar.SearchSudoku.chooseTerm d ds)).app
+          (Hstar.SearchSudoku.cellContinuation peers (p.join q)) =
+        (Hstar.Algebra.denote (Hstar.SearchSudoku.chooseTerm d ds)).app (Hstar.SearchSudoku.cellContinuation peers p) ⊔
+          (Hstar.Algebra.denote (Hstar.SearchSudoku.chooseTerm d ds)).app (Hstar.SearchSudoku.cellContinuation peers q)
+-/
+#guard_msgs in
+#check @Hstar.SearchSudoku.choose_cell_pruning
+/--
+info: 'Hstar.SearchSudoku.choose_cell_pruning' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SearchSudoku.choose_cell_pruning
 /--
 info: Hstar.Observation.HeadExpr.eval_top_eq_sup_killed : ∀ (c : Hstar.Observation.HeadExpr (Fin 2)),
   Hstar.Observation.HeadExpr.eval (fun x => ⊤) c =
@@ -226,6 +404,32 @@ info: 'Hstar.Observation.Behavior.identity_pair_additivity_counterexample' depen
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.identity_pair_additivity_counterexample
+/--
+info: Hstar.Observation.Behavior.pair_universallyAdditive_iff : ∀ (r s r' s' : Hstar.Observation.Behavior),
+  (Hstar.Algebra.pair r s).UniversallyAdditive (Hstar.Algebra.pair r' s') ↔
+    Hstar.Algebra.pair r s ⊔ Hstar.Algebra.pair r' s' = Hstar.Algebra.pair (r ⊔ r') (s ⊔ s')
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.pair_universallyAdditive_iff
+/--
+info: 'Hstar.Observation.Behavior.pair_universallyAdditive_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.pair_universallyAdditive_iff
+/--
+info: Hstar.Observation.Behavior.pair_no_collapse_iff_mixed_test : ∀ (r s r' s' : Hstar.Observation.Behavior),
+  Hstar.Algebra.pair r s ⊔ Hstar.Algebra.pair r' s' ≠ Hstar.Algebra.pair (r ⊔ r') (s ⊔ s') ↔
+    ∃ g,
+      g.app (Hstar.Algebra.pair r s ⊔ Hstar.Algebra.pair r' s') ≠ ⊥ ∧
+        g.app (Hstar.Algebra.pair r s) = ⊥ ∧ g.app (Hstar.Algebra.pair r' s') = ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.pair_no_collapse_iff_mixed_test
+/--
+info: 'Hstar.Observation.Behavior.pair_no_collapse_iff_mixed_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.pair_no_collapse_iff_mixed_test
 
 /-! ## Operational A task audit -/
 

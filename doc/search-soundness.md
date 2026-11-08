@@ -55,49 +55,125 @@ the compiled finite term.
 joins in every environment. The existing `JoinContext.eval_sup` and
 `JoinContext.aBind_comm` contracts extend to these cases.
 
-## S2: a conservative binding-site criterion
+## S1.1: scoped occurrences under binders
 
-`JoinContext.variable_map_sup` proves the environment-relative rule:
-mapping an additive context through a variable preserves joins whenever
-that variable's assigned value preserves joins. This premise concerns the
-value at that particular application site.
+`Hstar/SearchOccurrences.lean` supplies `LambdaKappa.Occurrence n m`:
+a path from a root in scope `n` to an occurrence in scope `m`. Filling the
+occurrence uses a source term with **all `m` local variables available**.
+In particular, branches need not be closed and may mention variables bound
+between the root and the occurrence. Fixed subterms contain no occurrence.
 
-`Hstar/SearchBindings.lean` supplies a decidable sufficient static criterion
-with explicit finite annotations. `BindingType.any` admits every behavior.
-`BindingType.hom domain result` requires both
+`Occurrence.pathTest` checks the path directly. Function positions, joins,
+and binders pass recursively; argument positions require their fixed
+function to pass `LambdaKappa.additive`. `Occurrence.AdditiveAt` is the
+corresponding semantic premise, and `additiveAt_of_pathTest` proves the
+syntactic test sufficient at every environment. Direct induction on the
+path proves `prune_join`. `compile_prune_finite` gives the actual compiled
+pruning equation for a nonempty finite family. An explicit first branch
+records nonemptiness: binary join preservation does not imply that a
+constant context sends the empty join to BOT.
 
-1. preservation of binary joins by the function itself; and
-2. satisfaction of the `result` contract after application to every value
-   satisfying the `domain` contract.
+`Occurrence.choose_pruning` checks the motivating `λu. (u d | u e)`
+equation with `d` and `e` in the local scope of `u`. Here `|` also means
+binary join. The proof uses scoped paths directly, rather than encoding a
+scoped occurrence as a free variable at the root.
 
-`BindingType.Holds` defines these contracts recursively. Their sets of
-values contain BOT and TOP and are closed under binary joins.
-`BindingExpr` adds a domain annotation to application; erasure forgets the
-annotations and produces ordinary `LambdaKappa` syntax. A raw source term
-can always be used with the unrestricted `any` contract. Functions with
-stronger contracts must be checked structurally; lambda additivity uses
-S1's conservative test.
+## S2 and S2.1: contracts used by additivity and occurrence tests
 
-`BindingExpr.check` is a total Boolean checker. Its main theorem,
-`BindingExpr.check_sound`, states that **every** environment satisfying
-the variable contracts gives the erased expression its checked result
-contract. Application uses both the function's domain/result contract and
-the argument's contract. Consequently copies and higher-order passing
-retain the guarantee; `checked_result_preservesJoin` and
-`checked_variable_argument_sup` give the search equations at such sites.
-`check_bind` records the direct lambda-binding rule. The finite checked
-example `copiedSelector_contract` passes a two-argument selector through
-identity, binds the result, and copies it into both parts of a join.
+`JoinContext.variable_map_sup` proves the environment-relative rule for a
+variable head. `Hstar/SearchBindings.lean` supplies a decidable criterion
+with finite annotations. `BindingType.any` admits every behavior.
+`BindingType.hom domain result` requires both preservation of binary joins
+by the function itself and satisfaction of the `result` contract after
+application to every value satisfying `domain`. `BindingType.Holds` defines
+these contracts. Their sets of values contain BOT and TOP and are closed
+under binary joins.
 
-The result contract matters: `additive_binding_needs_result_contract`
-proves that some join-preserving function has a partially applied value
-that does not preserve joins. Identity applied to self-application is an
-explicit witness. Thus a single Boolean label on a variable cannot by
-itself justify every later argument position.
+`BindingExpr` carries domain and result annotations on application.
+Erasure forgets the annotations and produces ordinary `LambdaKappa`
+syntax. `BindingExpr.check` and `BindingExpr.additiveInΓ` now recurse
+**mutually**. The symbol `Γ` denotes the contract assigned to each free
+variable. In an application, the variable test may pass through the
+argument when the function avoids the tested variable and `check` certifies
+its annotated function contract. The lambda rule of `check` uses this
+context-aware test, with the domain contract added to `Γ`.
 
-This is checking annotated syntax, not automatic inference of annotations
-for an arbitrary program. It does not certify the reverted Pomagma
-experiment or claim coverage of its Sudoku examples.
+The simultaneous proof establishes:
+
+- `check_sound`: checked values satisfy their contracts at every environment
+  satisfying `Γ`, including copied variables and higher-order passing.
+- `denote_sup_of_additiveInΓ`: accepted variable occurrences preserve joins
+  when the two environments agree away from the tested variable and satisfy
+  the other variables' contracts.
+
+The second theorem needs **no contract on the tested variable itself**.
+A function avoiding that variable has unchanged denotation when the
+variable is replaced by TOP, which satisfies every contract. This allows
+checking the function at that modified environment. Thus the lambda rule
+proves full `PreservesJoin`, even at arguments outside its declared domain;
+it does not silently weaken behavior equality to equality on typed inputs.
+`typed_eta_checked` certifies `λx. u x` whenever the free `u` has the
+appropriate `hom` contract.
+
+`Hstar/TypedSearchOccurrences.lean` combines these contracts with the scoped
+path proof. `TypedOccurrence.pathTest` checks each fixed argument head's
+contract. `pathTest_sound` supplies `Occurrence.AdditiveAt`, and
+`TypedOccurrence.compile_prune_finite` proves the compiled pruning equation.
+An unapplied lambda adds `any` to the environment, because equality of
+lambda behaviors quantifies over all arguments. An applied lambda's `bind`
+path checks its actual argument and adds that argument's certified contract.
+A typed variable label alone therefore cannot justify pruning under an
+arbitrary, unapplied lambda.
+
+The result contract still matters:
+`additive_binding_needs_result_contract` exhibits a join-preserving function
+whose partially applied value does not preserve joins. Identity applied to
+self-application is the witness.
+
+## A checked choose/cell encoding pattern and its boundary
+
+`Hstar/SearchSudokuPattern.lean` supplies the finite pattern requested by
+S2.1. `BindingExpr.selector_checked` generates and certifies every projection
+of every positive arity; the example uses all nine possible digit selectors.
+Each selector's contract covers every partially applied argument position.
+`selector_applyList` proves that selector `i` returns argument `i` after
+its full argument vector; `digitTerm_applyList` states this computation
+for the actual compiled nine-argument digit terms.
+`SearchSudoku.cell_path_checked` accepts the occurrence in
+
+```text
+cell peer₁ … peer₈ rest.
+```
+
+The eight peer programs are arbitrary fixed expressions, including ones
+that mention `cell`. `SearchSudoku.chooseTerm` is explicit finite S/K/J
+syntax for `λu. ⋁d∈D u d`, where `D` is a nonempty finite list of digit
+selectors and `⋁` is its iterated binary join. `chooseTerm_apply` proves
+this exact application equation. `choose_cell_pruning` proves
+
+```text
+choose (λcell. cell peer₁ … peer₈ (p | q))
+  = choose (λcell. cell peer₁ … peer₈ p)
+  | choose (λcell. cell peer₁ … peer₈ q).
+```
+
+Both `p` and `q` may refer to the selected cell. Every copy of that variable
+and both branch payloads retain the same selected value in each choice
+branch. The proof covers arbitrary nonempty finite digit domains, not only
+one fixed selector or a single pair of candidates.
+
+**Pomagma encoding obligation.** Either a program encoder must emit the
+`BindingType`, `BindingExpr`, and `TypedOccurrence` certificates for its
+chosen occurrence, or an inference procedure must produce them. Acceptance
+requires that expression erasure and the scoped occurrence filling match
+the actual reducer terms and path, and that the checker accepts the
+certificates under the declared environment. Every asserted bound-variable
+contract must come from a checked actual binding, a proved surrounding
+contract, or an unrestricted `any` binder. The projection and peer-feed
+annotations and the resulting choice equation are checked here. The exact
+`chooseTerm_apply` equation exposes the certified bindings in each choice
+branch. Correspondence with Pomagma's concrete encoding, all Sudoku occurrences, or the reverted
+inference experiment is not proved.
 
 ## S4: additivity beyond comparable pairs
 
@@ -140,16 +216,35 @@ An exact observation-based characterization is also checked:
 The theorem is `not_universallyAdditive_iff`; `universallyAdditive_iff`
 gives its positive form. The reverse implication from convergence tests to
 full equality uses finite solvability traces and a definable continuation
-for each trace. A structural characterization of those mixed-choice tests
-as conjunctions of distinguishing observations, with a necessary and
-sufficient uniform-killability criterion, remains open. Uniform killability
-means one finite number of BOT arguments kills every value in a class.
+for each trace.
+
+The new common-shape lead is settled for Church pairs in
+`Hstar/PairUniversalAdditivity.lean`:
+
+```text
+UniversallyAdditive ⟨r,s⟩ ⟨r',s'⟩
+  iff ⟨r,s⟩ | ⟨r',s'⟩ = ⟨r | r', s | s'⟩.
+```
+
+The theorem is `pair_universallyAdditive_iff`. Necessity tests universal
+additivity with the function rebuilding a pair from its two projections.
+For sufficiency, observe the collapse equation at the callback
+`λr s. g ⟨r,s⟩`, for arbitrary `g`. This retains arbitrary duplication of
+the pair by `g`; it is stronger than checking one use of the input.
+`pair_no_collapse_iff_mixed_test` connects failed collapse exactly to the
+mixed-choice convergence test above.
+
+A structural characterization for arbitrary behaviors beyond a common
+Church-pair shape, and its necessary and sufficient uniform-killability
+condition, remain open. Uniform killability means one finite number of
+BOT arguments kills every value in a class.
 
 ## Remaining obligation and review
 
-S3 remains open: source nondeterministic head reduction needs an adequacy
-theorem equating convergence of the compilation with a finite path to a
-head normal form. Closed-region refutation and backward propagation should
+Pomagma annotation/erasure correspondence remains an external encoding
+obligation. S3 remains open: source nondeterministic head reduction needs
+an adequacy theorem equating convergence of the compilation with a finite
+path to a head normal form. Closed-region refutation and backward propagation should
 then follow from that path theorem. The other remaining search question is
 S4's stronger structural conjunction characterization, as recorded in
 [todo.md](todo.md).
@@ -157,22 +252,22 @@ S4's stronger structural conjunction characterization, as recorded in
 Review commands:
 
 ```sh
-lake build Hstar.SearchAdditivity Hstar.SearchBindings Hstar.UniversalAdditivity Hstar.JoinContexts
-lake env leanchecker Hstar.SearchAdditivity
-lake env leanchecker Hstar.SearchBindings
-lake env leanchecker Hstar.UniversalAdditivity
-lake env leanchecker Hstar.JoinContexts
-lake env leanchecker --fresh Hstar.SearchAdditivity
-lake env leanchecker --fresh Hstar.SearchBindings
-lake env leanchecker --fresh Hstar.UniversalAdditivity
-lake env leanchecker --fresh Hstar.JoinContexts
+lake build
+lake env leanchecker Hstar.SearchBindings Hstar.SearchOccurrences Hstar.TypedSearchOccurrences Hstar.SearchSudokuPattern Hstar.PairUniversalAdditivity
+lake env leanchecker --fresh Hstar.SearchSudokuPattern
+lake env leanchecker --fresh Hstar.PairUniversalAdditivity
 lake test
 ```
 
-The headline statements and axiom dependencies are pinned in
-`Test/Headlines.lean`. The focused builds, full build, `lake test`, and
-ordinary and fresh kernel replay of all four modules passed. The pinned
-proofs use only Lean's standard `propext` (propositional extensionality),
-`Quot.sound` (quotient soundness), and, for the context and infinitary
-observation arguments, `Classical.choice` (choice). Kernel replay uses
-Lean's kernel, rather than an implementation-independent verifier.
+The two fresh replays also check all imported declarations, including the
+changed binding checker and both occurrence modules. The headline statements
+and axiom dependencies are pinned in `Test/Headlines.lean`. The proofs use
+only Lean's standard `propext`
+(propositional extensionality), `Quot.sound` (quotient soundness), and,
+where recorded by the pinned audit, `Classical.choice` (choice). Kernel
+replay uses Lean's kernel, rather than an implementation-independent verifier.
+
+This checkpoint passed the focused and full builds, `lake test`, ordinary
+kernel replay of all five changed proof modules, and fresh replay of both
+final modules in the commands above, including the exact compiled digit
+computation theorem.
