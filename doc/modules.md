@@ -16,6 +16,14 @@ specification, see [A characterizations](a-characterizations.md).
   finite compiled fusion function.
 - [`JoinContexts.lean`](../Hstar/JoinContexts.lean): a compiled one-hole
   context grammar with checked join preservation and binder movement.
+- [`SearchAdditivity.lean`](../Hstar/SearchAdditivity.lean): mutually
+  recursive local lambda-join additivity tests with semantic soundness.
+- [`SearchBindings.lean`](../Hstar/SearchBindings.lean): decidable checking
+  of annotated binding contracts, including additive returned values.
+- [`UniversalAdditivity.lean`](../Hstar/UniversalAdditivity.lean): an
+  incomparable universally additive pair, an identity-payload
+  counterexample, and an exact convergence-test characterization.
+  See [the search soundness audit](search-soundness.md).
 - [`AIndexedRewriting.lean`](../Hstar/AIndexedRewriting.lean): termination,
   confluence, and normal forms for restricted indexed R/S word rules.
 - [`PolynomialPayloads.lean`](../Hstar/PolynomialPayloads.lean): finite

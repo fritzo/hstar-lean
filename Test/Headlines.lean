@@ -10,6 +10,223 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## Search additivity premises -/
+
+/--
+info: @Hstar.LambdaKappa.preservesJoin_of_additive : ∀ {n : ℕ} (t : Hstar.LambdaKappa n),
+  t.additive = true → ∀ (env : Fin n → Hstar.Observation.Behavior), (Hstar.LambdaKappa.denote env t).PreservesJoin
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.preservesJoin_of_additive
+/--
+info: 'Hstar.LambdaKappa.preservesJoin_of_additive' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.preservesJoin_of_additive
+/--
+info: @Hstar.LambdaKappa.denote_sup_of_additiveIn : ∀ {n : ℕ} (t : Hstar.LambdaKappa n) (hole : Fin n),
+  Hstar.LambdaKappa.additiveIn hole t = true →
+    ∀ (env env' : Fin n → Hstar.Observation.Behavior),
+      (∀ (j : Fin n), j ≠ hole → env j = env' j) →
+        Hstar.LambdaKappa.denote (fun j => env j ⊔ env' j) t =
+          Hstar.LambdaKappa.denote env t ⊔ Hstar.LambdaKappa.denote env' t
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.denote_sup_of_additiveIn
+/--
+info: 'Hstar.LambdaKappa.denote_sup_of_additiveIn' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.denote_sup_of_additiveIn
+/--
+info: Hstar.LambdaKappa.fill_sup_of_additiveIn : ∀ (t : Hstar.LambdaKappa 1),
+  Hstar.LambdaKappa.additiveIn 0 t = true → ∀ (a b : Hstar.Observation.Behavior), t.fill (a ⊔ b) = t.fill a ⊔ t.fill b
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.fill_sup_of_additiveIn
+/--
+info: 'Hstar.LambdaKappa.fill_sup_of_additiveIn' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.fill_sup_of_additiveIn
+/--
+info: @Hstar.JoinContext.variable_map_sup : ∀ {α : Type} (v : α) (c : Hstar.JoinContext α)
+  (env : α → Hstar.Observation.Behavior),
+  (env v).PreservesJoin →
+    ∀ (x y : Hstar.Observation.Behavior),
+      (env v).app (c.eval env (x ⊔ y)) = (env v).app (c.eval env x) ⊔ (env v).app (c.eval env y)
+-/
+#guard_msgs in
+#check @Hstar.JoinContext.variable_map_sup
+/--
+info: 'Hstar.JoinContext.variable_map_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JoinContext.variable_map_sup
+/--
+info: @Hstar.BindingExpr.check_sound : ∀ {n : ℕ} (t : Hstar.BindingExpr n) (Γ : Fin n → Hstar.BindingType)
+  (a : Hstar.BindingType),
+  Hstar.BindingExpr.check Γ t a = true →
+    ∀ (env : Fin n → Hstar.Observation.Behavior),
+      (∀ (v : Fin n), (Γ v).Holds (env v)) → a.Holds (Hstar.LambdaKappa.denote env t.erase)
+-/
+#guard_msgs in
+#check @Hstar.BindingExpr.check_sound
+/--
+info: 'Hstar.BindingExpr.check_sound' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.BindingExpr.check_sound
+/--
+info: @Hstar.BindingExpr.checked_result_preservesJoin : ∀ {n : ℕ} (t : Hstar.BindingExpr n) (Γ : Fin n → Hstar.BindingType)
+  (a b : Hstar.BindingType),
+  Hstar.BindingExpr.check Γ t (a.hom b) = true →
+    ∀ (env : Fin n → Hstar.Observation.Behavior),
+      (∀ (v : Fin n), (Γ v).Holds (env v)) → (Hstar.LambdaKappa.denote env t.erase).PreservesJoin
+-/
+#guard_msgs in
+#check @Hstar.BindingExpr.checked_result_preservesJoin
+/--
+info: 'Hstar.BindingExpr.checked_result_preservesJoin' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.BindingExpr.checked_result_preservesJoin
+/--
+info: @Hstar.BindingExpr.checked_variable_argument_sup : ∀ {n : ℕ} (Γ : Fin n → Hstar.BindingType)
+  (env : Fin n → Hstar.Observation.Behavior),
+  (∀ (v : Fin n), (Γ v).Holds (env v)) →
+    ∀ (v : Fin n) (a b : Hstar.BindingType),
+      Γ v = a.hom b → ∀ (x y : Hstar.Observation.Behavior), (env v).app (x ⊔ y) = (env v).app x ⊔ (env v).app y
+-/
+#guard_msgs in
+#check @Hstar.BindingExpr.checked_variable_argument_sup
+/--
+info: 'Hstar.BindingExpr.checked_variable_argument_sup' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.BindingExpr.checked_variable_argument_sup
+/--
+info: @Hstar.BindingExpr.check_bind : ∀ {n : ℕ} (Γ : Fin n → Hstar.BindingType) (domain result : Hstar.BindingType)
+  (body : Hstar.BindingExpr (n + 1)) (rhs : Hstar.BindingExpr n),
+  Hstar.BindingExpr.check (fun i => Fin.cases domain Γ i) body result = true →
+    Hstar.BindingExpr.check Γ rhs domain = true →
+      Hstar.LambdaKappa.additiveIn 0 body.erase = true →
+        Hstar.BindingExpr.check Γ (Hstar.BindingExpr.app domain body.lam rhs) result = true
+-/
+#guard_msgs in
+#check @Hstar.BindingExpr.check_bind
+/--
+info: 'Hstar.BindingExpr.check_bind' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.BindingExpr.check_bind
+/--
+info: Hstar.BindingExpr.copiedSelector_contract : Hstar.BindingExpr.selectorType.Holds
+  (Hstar.LambdaKappa.denote Fin.elim0 Hstar.BindingExpr.copiedSelector.erase)
+-/
+#guard_msgs in
+#check @Hstar.BindingExpr.copiedSelector_contract
+/--
+info: 'Hstar.BindingExpr.copiedSelector_contract' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.BindingExpr.copiedSelector_contract
+/--
+info: Hstar.additive_binding_needs_result_contract : ∃ f x, f.PreservesJoin ∧ ¬(f.app x).PreservesJoin
+-/
+#guard_msgs in
+#check @Hstar.additive_binding_needs_result_contract
+/--
+info: 'Hstar.additive_binding_needs_result_contract' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.additive_binding_needs_result_contract
+/--
+info: Hstar.Observation.HeadExpr.eval_top_eq_sup_killed : ∀ (c : Hstar.Observation.HeadExpr (Fin 2)),
+  Hstar.Observation.HeadExpr.eval (fun x => ⊤) c =
+    Hstar.Observation.HeadExpr.eval (Hstar.Observation.HeadExpr.killedEnv 0) c ⊔
+      Hstar.Observation.HeadExpr.eval (Hstar.Observation.HeadExpr.killedEnv 1) c
+-/
+#guard_msgs in
+#check @Hstar.Observation.HeadExpr.eval_top_eq_sup_killed
+/--
+info: 'Hstar.Observation.HeadExpr.eval_top_eq_sup_killed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.HeadExpr.eval_top_eq_sup_killed
+/--
+info: @Hstar.Observation.Behavior.universallyAdditive_of_le : ∀ {a b : Hstar.Observation.Behavior},
+  a ≤ b → a.UniversallyAdditive b
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.universallyAdditive_of_le
+/--
+info: 'Hstar.Observation.Behavior.universallyAdditive_of_le' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.universallyAdditive_of_le
+/--
+info: Hstar.Observation.Behavior.universallyAdditive_iff : ∀ (a b : Hstar.Observation.Behavior),
+  a.UniversallyAdditive b ↔ ∀ (g : Hstar.Observation.Behavior), g.app (a ⊔ b) ≠ ⊥ → g.app a ≠ ⊥ ∨ g.app b ≠ ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.universallyAdditive_iff
+/--
+info: 'Hstar.Observation.Behavior.universallyAdditive_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.universallyAdditive_iff
+/--
+info: Hstar.Observation.Behavior.not_universallyAdditive_iff : ∀ (a b : Hstar.Observation.Behavior),
+  ¬a.UniversallyAdditive b ↔ ∃ g, g.app (a ⊔ b) ≠ ⊥ ∧ g.app a = ⊥ ∧ g.app b = ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.not_universallyAdditive_iff
+/--
+info: 'Hstar.Observation.Behavior.not_universallyAdditive_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.not_universallyAdditive_iff
+/--
+info: Hstar.Observation.Behavior.topBotPair_universallyAdditive : Hstar.Observation.Behavior.topBotPair.UniversallyAdditive
+  Hstar.Observation.Behavior.botTopPair
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.topBotPair_universallyAdditive
+/--
+info: 'Hstar.Observation.Behavior.topBotPair_universallyAdditive' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.topBotPair_universallyAdditive
+/--
+info: Hstar.Observation.Behavior.topBotPair_botTopPair_incomparable : ¬Hstar.Observation.Behavior.topBotPair ≤
+      Hstar.Observation.Behavior.botTopPair ∧
+  ¬Hstar.Observation.Behavior.botTopPair ≤ Hstar.Observation.Behavior.topBotPair
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.topBotPair_botTopPair_incomparable
+/--
+info: 'Hstar.Observation.Behavior.topBotPair_botTopPair_incomparable' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.topBotPair_botTopPair_incomparable
+/--
+info: Hstar.Observation.Behavior.identity_pair_additivity_counterexample : have a :=
+  Hstar.Algebra.pair (Hstar.Algebra.denote Hstar.Term.identity) ⊥;
+have b := Hstar.Algebra.pair ⊥ (Hstar.Algebra.denote Hstar.Term.identity);
+Hstar.Observation.Behavior.twoFieldTest.app a = ⊥ ∧
+  Hstar.Observation.Behavior.twoFieldTest.app b = ⊥ ∧
+    Hstar.Observation.Behavior.twoFieldTest.app (a ⊔ b) = Hstar.Algebra.denote Hstar.Term.identity ∧
+      ¬a.UniversallyAdditive b
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.identity_pair_additivity_counterexample
+/--
+info: 'Hstar.Observation.Behavior.identity_pair_additivity_counterexample' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.identity_pair_additivity_counterexample
+
 /-! ## Operational A task audit -/
 
 /--

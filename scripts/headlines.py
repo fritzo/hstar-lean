@@ -14,6 +14,25 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
+    ("Search additivity premises", [
+        "Hstar.LambdaKappa.preservesJoin_of_additive",
+        "Hstar.LambdaKappa.denote_sup_of_additiveIn",
+        "Hstar.LambdaKappa.fill_sup_of_additiveIn",
+        "Hstar.JoinContext.variable_map_sup",
+        "Hstar.BindingExpr.check_sound",
+        "Hstar.BindingExpr.checked_result_preservesJoin",
+        "Hstar.BindingExpr.checked_variable_argument_sup",
+        "Hstar.BindingExpr.check_bind",
+        "Hstar.BindingExpr.copiedSelector_contract",
+        "Hstar.additive_binding_needs_result_contract",
+        "Hstar.Observation.HeadExpr.eval_top_eq_sup_killed",
+        "Hstar.Observation.Behavior.universallyAdditive_of_le",
+        "Hstar.Observation.Behavior.universallyAdditive_iff",
+        "Hstar.Observation.Behavior.not_universallyAdditive_iff",
+        "Hstar.Observation.Behavior.topBotPair_universallyAdditive",
+        "Hstar.Observation.Behavior.topBotPair_botTopPair_incomparable",
+        "Hstar.Observation.Behavior.identity_pair_additivity_counterexample",
+    ]),
     ("Operational A task audit", [
         "Hstar.PomagmaRules.semi_comp_boool",
         "Hstar.PomagmaRules.boool_comp_semi",

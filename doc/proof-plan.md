@@ -1,5 +1,16 @@
 # Completed milestones: A characterization and concrete types
 
+## Search soundness checkpoint
+
+The local lambda-join additivity test is sound, and a decidable checker
+certifies sufficient annotated binding contracts, including values passed
+through other functions. The incomparable TOP/BOT pair example is proved;
+replacing TOP by identity gives the specified counterexample. An exact
+convergence-test characterization of universal pair additivity is proved.
+Source head-reduction adequacy and the stronger structural conjunction
+characterization remain open. See [the search soundness audit](search-soundness.md)
+for theorem names, scope, and review commands.
+
 ## Operational task checkpoint
 
 Ten of the fifteen new operational tasks are settled: the seven named

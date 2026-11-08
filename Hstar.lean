@@ -5,6 +5,9 @@ public import Hstar.ABinderAudit
 public import Hstar.AFusionSyntax
 public import Hstar.AIndexedRewriting
 public import Hstar.JoinContexts
+public import Hstar.SearchAdditivity
+public import Hstar.SearchBindings
+public import Hstar.UniversalAdditivity
 public import Hstar.PolynomialPayloads
 public import Hstar.ScottNumeralClosure
 public import Hstar.AJoin
