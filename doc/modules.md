@@ -27,10 +27,14 @@ specification, see [A characterizations](a-characterizations.md).
 - [`SearchOccurrences.lean`](../Hstar/SearchOccurrences.lean): path-based
   finite pruning with payloads in the local scope under binders.
 - [`TypedSearchOccurrences.lean`](../Hstar/TypedSearchOccurrences.lean):
-  typed occurrence pruning, unrestricted lambdas versus checked bindings,
-  generated selector contracts, and typed argument feeding.
+  typed occurrence pruning through checked bindings and continuation-domain
+  observers, homogeneous selector contracts, and typed argument feeding.
+- [`SearchObservers.lean`](../Hstar/SearchObservers.lean): semantic
+  continuation-domain contracts and a checked finite observer syntax for
+  nonempty choices, compiling to joins of continuation applications.
 - [`SearchSudokuPattern.lean`](../Hstar/SearchSudokuPattern.lean): an exact
-  finite nine-digit choice/cell encoding and its occurrence-pruning equation.
+  ten-argument peer check and arbitrary nested choice/check path certificates,
+  with exact digit execution and compiled finite pruning.
 - [`PairUniversalAdditivity.lean`](../Hstar/PairUniversalAdditivity.lean):
   universal pair additivity exactly when the join collapses to the pair of
   joined fields.

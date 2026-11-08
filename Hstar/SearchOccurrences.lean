@@ -13,11 +13,21 @@ is the environment-independent syntactic sufficient test.
 
 `bind` describes a path through the body of an applied lambda. Its local
 environment uses the actual argument, while an unapplied `lam` must work
-at every argument. Finite pruning requires a nonempty family: preservation
+at every argument. `observe` instead uses a certified continuation domain;
+`ObservesOn` records both join preservation and dependence only on that
+domain. Finite pruning requires a nonempty family: preservation
 of binary joins alone does not imply preservation of the empty join.
 -/
 
 @[expose] public section
+
+namespace Hstar.Observation.Behavior
+
+/-- Join preservation and dependence only on continuation values in `X`. -/
+def ObservesOn (X : Set Behavior) (f : Behavior) : Prop :=
+  PreservesJoin f ∧ ∀ g h, (∀ x ∈ X, app g x = app h x) → app f g = app f h
+
+end Hstar.Observation.Behavior
 
 namespace Hstar.LambdaKappa
 
@@ -33,6 +43,7 @@ inductive Occurrence : Nat → Nat → Type where
   | lam {n m : Nat} : Occurrence (n + 1) m → Occurrence n m
   | kon {n m : Nat} : Occurrence n m → Occurrence n m
   | bind {n m : Nat} : LambdaKappa n → Occurrence (n + 1) m → Occurrence n m
+  | observe {n m : Nat} : LambdaKappa n → Occurrence (n + 1) m → Occurrence n m
 
 namespace Occurrence
 
@@ -45,6 +56,7 @@ def fill {n m : Nat} : Occurrence n m → LambdaKappa m → LambdaKappa n
   | .lam c, p => .lam (c.fill p)
   | .kon c, p => .kon (c.fill p)
   | .bind x c, p => .app (.lam (c.fill p)) x
+  | .observe f c, p => .app f (.lam (c.fill p))
 
 def AdditiveAt {n m : Nat} : Occurrence n m → (Fin n → Behavior) → Prop
   | .hole, _ => True
@@ -55,12 +67,15 @@ def AdditiveAt {n m : Nat} : Occurrence n m → (Fin n → Behavior) → Prop
   | .lam c, env => ∀ x, c.AdditiveAt (Fin.cases x env)
   | .kon c, env => c.AdditiveAt env
   | .bind x c, env => c.AdditiveAt (Fin.cases (x.denote env) env)
+  | .observe f c, env => ∃ X : Set Behavior,
+      ObservesOn X (f.denote env) ∧ ∀ x ∈ X, c.AdditiveAt (Fin.cases x env)
 
 def pathTest {n m : Nat} : Occurrence n m → Bool
   | .hole => true
   | .appLeft c _ | .joinLeft c _ | .joinRight _ c | .kon c => c.pathTest
   | .appRight f c => f.additive && c.pathTest
   | .lam c | .bind _ c => c.pathTest
+  | .observe f c => f.additive && c.pathTest
 
 theorem additiveAt_of_pathTest {n m : Nat} (c : Occurrence n m)
     (h : c.pathTest = true) (env : Fin n → Behavior) : c.AdditiveAt env := by
@@ -72,6 +87,12 @@ theorem additiveAt_of_pathTest {n m : Nat} (c : Occurrence n m)
     exact ⟨f.preservesJoin_of_additive hf env, ih hc env⟩
   | lam c ih => exact fun x => ih h (Fin.cases x env)
   | bind x c ih => exact ih h (Fin.cases (x.denote env) env)
+  | observe f c ih =>
+    obtain ⟨hf, hc⟩ := Bool.and_eq_true_iff.mp h
+    refine ⟨Set.univ, ⟨f.preservesJoin_of_additive hf env, ?_⟩, ?_⟩
+    · intro g k hEq
+      exact congrArg (Observation.Behavior.app (f.denote env)) (ext (fun x => hEq x trivial))
+    · exact fun x _ => ih hc (Fin.cases x env)
 
 theorem prune_join {n m : Nat} (c : Occurrence n m) (env : Fin n → Behavior)
     (h : c.AdditiveAt env) (p q : LambdaKappa m) :
@@ -110,6 +131,17 @@ theorem prune_join {n m : Nat} (c : Occurrence n m) (env : Fin n → Behavior)
     simp only [denote_lam_apply]
     change c.AdditiveAt (Fin.cases (x.denote env) env) at h
     exact ih (Fin.cases (x.denote env) env) h p q
+  | observe f c ih =>
+    obtain ⟨X, hf, hc⟩ := h
+    change Observation.Behavior.app (f.denote env)
+      ((LambdaKappa.lam (c.fill (.join p q))).denote env) =
+      Observation.Behavior.app (f.denote env) ((LambdaKappa.lam (c.fill p)).denote env) ⊔
+      Observation.Behavior.app (f.denote env) ((LambdaKappa.lam (c.fill q)).denote env)
+    rw [← hf.1]
+    apply hf.2
+    intro x hx
+    rw [denote_lam_apply, sup_app, denote_lam_apply, denote_lam_apply]
+    exact ih (Fin.cases x env) (hc x hx) p q
 
 /-- Nonempty finite pruning, with the first part explicit. All parts use
 the same local binder scope and the same surrounding environment. -/

@@ -268,17 +268,117 @@ info: 'Hstar.BindingExpr.selector_applyList' depends on axioms: [propext, Quot.s
 #guard_msgs in
 #print axioms Hstar.BindingExpr.selector_applyList
 /--
-info: Hstar.SearchSudoku.cell_path_checked : ∀ (peers : List (Hstar.BindingExpr 1)),
-  peers.length = 8 →
-    Hstar.TypedOccurrence.pathTest Hstar.SearchSudoku.cellEnvType (Hstar.SearchSudoku.cellContext peers) = true
+info: @Hstar.BindingExpr.selector_checked_over : ∀ {n : ℕ} (Γ : Fin n → Hstar.BindingType) (k : ℕ) (i : Fin k)
+  (domain : Hstar.BindingType),
+  Hstar.BindingExpr.check Γ (Hstar.BindingExpr.selector k i) (Hstar.BindingExpr.arrowsOver k domain domain) = true
 -/
 #guard_msgs in
-#check @Hstar.SearchSudoku.cell_path_checked
+#check @Hstar.BindingExpr.selector_checked_over
 /--
-info: 'Hstar.SearchSudoku.cell_path_checked' depends on axioms: [propext]
+info: 'Hstar.BindingExpr.selector_checked_over' depends on axioms: [propext]
 -/
 #guard_msgs in
-#print axioms Hstar.SearchSudoku.cell_path_checked
+#print axioms Hstar.BindingExpr.selector_checked_over
+/--
+info: @Hstar.ObserverExpr.check_sound : ∀ {n : ℕ} (f : Hstar.ObserverExpr n) (Γ : Fin n → Hstar.BindingType)
+  (domain : Hstar.BindingType),
+  Hstar.ObserverExpr.check Γ domain f = true →
+    ∀ (env : Fin n → Hstar.Observation.Behavior),
+      (∀ (v : Fin n), (Γ v).Holds (env v)) →
+        ∀ (result : Hstar.BindingType),
+          Hstar.Observation.Behavior.Observes domain result (Hstar.LambdaKappa.denote env f.erase)
+-/
+#guard_msgs in
+#check @Hstar.ObserverExpr.check_sound
+/--
+info: 'Hstar.ObserverExpr.check_sound' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ObserverExpr.check_sound
+/--
+info: @Hstar.ObserverExpr.choose_observes : ∀ {n : ℕ} (Γ : Fin n → Hstar.BindingType) (domain result : Hstar.BindingType)
+  (first : Hstar.BindingExpr n) (more : List (Hstar.BindingExpr n)),
+  Hstar.BindingExpr.check Γ first domain = true →
+    (∀ x ∈ more, Hstar.BindingExpr.check Γ x domain = true) →
+      ∀ (env : Fin n → Hstar.Observation.Behavior),
+        (∀ (v : Fin n), (Γ v).Holds (env v)) →
+          Hstar.Observation.Behavior.Observes domain result
+            (Hstar.LambdaKappa.denote env (Hstar.ObserverExpr.choose first more).erase)
+-/
+#guard_msgs in
+#check @Hstar.ObserverExpr.choose_observes
+/--
+info: 'Hstar.ObserverExpr.choose_observes' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ObserverExpr.choose_observes
+/--
+info: @Hstar.SearchSudoku.peerCase_checked : ∀ {n : ℕ} (Γ : Fin n → Hstar.BindingType) (right : Hstar.BindingExpr n),
+  Hstar.BindingExpr.check Γ right Hstar.SearchSudoku.digitType = true →
+    ∀ (i : Fin 9), Hstar.BindingExpr.check Γ (Hstar.SearchSudoku.peerCase right i) Hstar.SearchSudoku.caseType = true
+-/
+#guard_msgs in
+#check @Hstar.SearchSudoku.peerCase_checked
+/--
+info: 'Hstar.SearchSudoku.peerCase_checked' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.SearchSudoku.peerCase_checked
+/--
+info: @Hstar.SearchSudoku.differentHead_checked : ∀ {n : ℕ} (Γ : Fin n → Hstar.BindingType)
+  (left right : Hstar.BindingExpr n),
+  Hstar.BindingExpr.check Γ left Hstar.SearchSudoku.digitType = true →
+    Hstar.BindingExpr.check Γ right Hstar.SearchSudoku.digitType = true →
+      Hstar.BindingExpr.check Γ (Hstar.SearchSudoku.differentHead left right) Hstar.SearchSudoku.caseType = true
+-/
+#guard_msgs in
+#check @Hstar.SearchSudoku.differentHead_checked
+/--
+info: 'Hstar.SearchSudoku.differentHead_checked' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.SearchSudoku.differentHead_checked
+/--
+info: @Hstar.SearchSudoku.different_digits : ∀ {n : ℕ} (env : Fin n → Hstar.Observation.Behavior) (i j : Fin 9)
+  (rest : Hstar.BindingExpr n),
+  Hstar.LambdaKappa.denote env
+      (Hstar.SearchSudoku.different (Hstar.BindingExpr.selector 9 i) (Hstar.BindingExpr.selector 9 j) rest).erase =
+    if i = j then ⊥ else Hstar.LambdaKappa.denote env rest.erase
+-/
+#guard_msgs in
+#check @Hstar.SearchSudoku.different_digits
+/--
+info: 'Hstar.SearchSudoku.different_digits' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SearchSudoku.different_digits
+/--
+info: @Hstar.SearchSudoku.chooser_observes : ∀ {n : ℕ} (Γ : Fin n → Hstar.BindingType) (result : Hstar.BindingType)
+  (d : Fin 9) (ds : List (Fin 9)) (env : Fin n → Hstar.Observation.Behavior),
+  (∀ (v : Fin n), (Γ v).Holds (env v)) →
+    Hstar.Observation.Behavior.Observes Hstar.SearchSudoku.digitType result
+      (Hstar.LambdaKappa.denote env (Hstar.SearchSudoku.chooser d ds).erase)
+-/
+#guard_msgs in
+#check @Hstar.SearchSudoku.chooser_observes
+/--
+info: 'Hstar.SearchSudoku.chooser_observes' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SearchSudoku.chooser_observes
+/--
+info: @Hstar.SearchSudoku.chooser_denote : ∀ {n : ℕ} (d : Fin 9) (ds : List (Fin 9))
+  (env : Fin n → Hstar.Observation.Behavior),
+  Hstar.LambdaKappa.denote env (Hstar.SearchSudoku.chooser d ds).erase =
+    Hstar.Algebra.denote (Hstar.SearchSudoku.chooseTerm d ds)
+-/
+#guard_msgs in
+#check @Hstar.SearchSudoku.chooser_denote
+/--
+info: 'Hstar.SearchSudoku.chooser_denote' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SearchSudoku.chooser_denote
 /--
 info: Hstar.SearchSudoku.digitTerm_applyList : ∀ (d : Fin 9) (xs : Fin 9 → Hstar.Observation.Behavior),
   (Hstar.Algebra.denote (Hstar.SearchSudoku.digitTerm d)).applyList (List.ofFn xs) = xs d
@@ -291,10 +391,10 @@ info: 'Hstar.SearchSudoku.digitTerm_applyList' depends on axioms: [propext, Quot
 #guard_msgs in
 #print axioms Hstar.SearchSudoku.digitTerm_applyList
 /--
-info: Hstar.SearchSudoku.chooseTerm_apply : ∀ (d : Fin 9) (ds : List (Fin 9)) (u : Hstar.Observation.Behavior),
-  (Hstar.Algebra.denote (Hstar.SearchSudoku.chooseTerm d ds)).app u =
-    List.foldl (fun acc i => acc ⊔ u.app (Hstar.Algebra.denote (Hstar.SearchSudoku.digitTerm i)))
-      (u.app (Hstar.Algebra.denote (Hstar.SearchSudoku.digitTerm d))) ds
+info: Hstar.SearchSudoku.chooseTerm_apply : ∀ (d : Fin 9) (ds : List (Fin 9)) (g : Hstar.Observation.Behavior),
+  (Hstar.Algebra.denote (Hstar.SearchSudoku.chooseTerm d ds)).app g =
+    List.foldl (fun acc i => acc ⊔ g.app (Hstar.Algebra.denote (Hstar.SearchSudoku.digitTerm i)))
+      (g.app (Hstar.Algebra.denote (Hstar.SearchSudoku.digitTerm d))) ds
 -/
 #guard_msgs in
 #check @Hstar.SearchSudoku.chooseTerm_apply
@@ -304,21 +404,41 @@ info: 'Hstar.SearchSudoku.chooseTerm_apply' depends on axioms: [propext, Quot.so
 #guard_msgs in
 #print axioms Hstar.SearchSudoku.chooseTerm_apply
 /--
-info: Hstar.SearchSudoku.choose_cell_pruning : ∀ (peers : List (Hstar.BindingExpr 1)),
-  peers.length = 8 →
-    ∀ (d : Fin 9) (ds : List (Fin 9)) (p q : Hstar.LambdaKappa 1),
-      (Hstar.Algebra.denote (Hstar.SearchSudoku.chooseTerm d ds)).app
-          (Hstar.SearchSudoku.cellContinuation peers (p.join q)) =
-        (Hstar.Algebra.denote (Hstar.SearchSudoku.chooseTerm d ds)).app (Hstar.SearchSudoku.cellContinuation peers p) ⊔
-          (Hstar.Algebra.denote (Hstar.SearchSudoku.chooseTerm d ds)).app (Hstar.SearchSudoku.cellContinuation peers q)
+info: @Hstar.SearchSudoku.Schedule.path_checked : ∀ {n m : ℕ} (s : Hstar.SearchSudoku.Schedule n m),
+  Hstar.TypedOccurrence.pathTest (Hstar.SearchSudoku.cellTypes n) s.path = true
 -/
 #guard_msgs in
-#check @Hstar.SearchSudoku.choose_cell_pruning
+#check @Hstar.SearchSudoku.Schedule.path_checked
 /--
-info: 'Hstar.SearchSudoku.choose_cell_pruning' depends on axioms: [propext, Quot.sound]
+info: 'Hstar.SearchSudoku.Schedule.path_checked' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.SearchSudoku.choose_cell_pruning
+#print axioms Hstar.SearchSudoku.Schedule.path_checked
+/--
+info: @Hstar.SearchSudoku.Schedule.compile_prune_finite : ∀ {m : ℕ} (s : Hstar.SearchSudoku.Schedule 0 m)
+  (p : Hstar.LambdaKappa m) (ps : List (Hstar.LambdaKappa m)),
+  Hstar.Algebra.denote (s.path.erase.fill (List.foldl Hstar.LambdaKappa.join p ps)).compile =
+    List.foldl (fun acc q => acc ⊔ Hstar.Algebra.denote (s.path.erase.fill q).compile)
+      (Hstar.Algebra.denote (s.path.erase.fill p).compile) ps
+-/
+#guard_msgs in
+#check @Hstar.SearchSudoku.Schedule.compile_prune_finite
+/--
+info: 'Hstar.SearchSudoku.Schedule.compile_prune_finite' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SearchSudoku.Schedule.compile_prune_finite
+/--
+info: Hstar.SearchSudoku.threeCells_path_checked : ∀ (continuation : Hstar.BindingExpr 3),
+  Hstar.TypedOccurrence.pathTest Fin.elim0 (Hstar.SearchSudoku.threeCells continuation).path = true
+-/
+#guard_msgs in
+#check @Hstar.SearchSudoku.threeCells_path_checked
+/--
+info: 'Hstar.SearchSudoku.threeCells_path_checked' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SearchSudoku.threeCells_path_checked
 /--
 info: Hstar.Observation.HeadExpr.eval_top_eq_sup_killed : ∀ (c : Hstar.Observation.HeadExpr (Fin 2)),
   Hstar.Observation.HeadExpr.eval (fun x => ⊤) c =

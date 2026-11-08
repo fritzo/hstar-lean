@@ -8,6 +8,7 @@ public import Hstar.JoinContexts
 public import Hstar.SearchAdditivity
 public import Hstar.SearchBindings
 public import Hstar.SearchOccurrences
+public import Hstar.SearchObservers
 public import Hstar.TypedSearchOccurrences
 public import Hstar.SearchSudokuPattern
 public import Hstar.UniversalAdditivity

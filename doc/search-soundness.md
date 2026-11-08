@@ -122,58 +122,102 @@ contract. `pathTest_sound` supplies `Occurrence.AdditiveAt`, and
 An unapplied lambda adds `any` to the environment, because equality of
 lambda behaviors quantifies over all arguments. An applied lambda's `bind`
 path checks its actual argument and adds that argument's certified contract.
-A typed variable label alone therefore cannot justify pruning under an
-arbitrary, unapplied lambda.
+The additional `observe` rule below supplies the compositional path through
+continuation arguments.
 
 The result contract still matters:
 `additive_binding_needs_result_contract` exhibits a join-preserving function
 whose partially applied value does not preserve joins. Identity applied to
 self-application is the witness.
 
-## A checked choose/cell encoding pattern and its boundary
+## S2.3: the actual peer-check shape
 
-`Hstar/SearchSudokuPattern.lean` supplies the finite pattern requested by
-S2.1. `BindingExpr.selector_checked` generates and certifies every projection
-of every positive arity; the example uses all nine possible digit selectors.
-Each selector's contract covers every partially applied argument position.
-`selector_applyList` proves that selector `i` returns argument `i` after
-its full argument vector; `digitTerm_applyList` states this computation
-for the actual compiled nine-argument digit terms.
-`SearchSudoku.cell_path_checked` accepts the occurrence in
+The earlier `cell peer₁ … peer₈ rest` example placed `rest` in the wrong
+argument position for Pomagma. It has been replaced. The reference is
+`pomagma-private/pomagma/examples/search.py`, `_digit_encoding`, lines
+39–59, together with `_encode`, lines 78–105. The checked local construction
+now follows
 
 ```text
-cell peer₁ … peer₈ rest.
+caseᵢ = right argᵢ₁ … argᵢ₉,
+argᵢⱼ = BOT if i = j, else I,
+different left right rest = left case₁ … case₉ rest.
 ```
 
-The eight peer programs are arbitrary fixed expressions, including ones
-that mention `cell`. `SearchSudoku.chooseTerm` is explicit finite S/K/J
-syntax for `λu. ⋁d∈D u d`, where `D` is a nonempty finite list of digit
-selectors and `⋁` is its iterated binary join. `chooseTerm_apply` proves
-this exact application equation. `choose_cell_pruning` proves
+Here `rest` is **argument ten**, applied to the selected case. Indices in
+Lean use `Fin 9`, with values zero through eight; the subscripts above
+label the nine positions. `SearchSudoku.different_digits` proves the exact
+execution equation on concrete digit selectors: equal digits return BOT,
+and unequal digits return `rest`, without a condition on `rest`.
 
-```text
-choose (λcell. cell peer₁ … peer₈ (p | q))
-  = choose (λcell. cell peer₁ … peer₈ p)
-  | choose (λcell. cell peer₁ … peer₈ q).
-```
+`caseType = hom any any` is the contract for a function preserving binary
+joins. `digitType = arrowsOver 9 caseType caseType` takes nine `caseType`
+arguments and returns a `caseType` result. This differs from the older
+`arrows 9 caseType`, whose arguments are unrestricted: a projection cannot
+promise an additive result when its selected argument is arbitrary.
+`selector_checked_over` certifies every projection for every homogeneous
+input/output contract. `peerCase_checked` checks each application of
+`right` to BOT/I, and `differentHead_checked` checks `left` applied to all
+nine such cases. Consequently `differentPath_checked` permits the path
+through the final `rest` argument, including a `rest` that is another
+peer check. The exact compiled digit computation remains pinned by
+`digitTerm_applyList`.
 
-Both `p` and `q` may refer to the selected cell. Every copy of that variable
-and both branch payloads retain the same selected value in each choice
-branch. The proof covers arbitrary nonempty finite digit domains, not only
-one fixed selector or a single pair of candidates.
+## S2.4: compositional continuation-domain observers
 
-**Pomagma encoding obligation.** Either a program encoder must emit the
-`BindingType`, `BindingExpr`, and `TypedOccurrence` certificates for its
-chosen occurrence, or an inference procedure must produce them. Acceptance
-requires that expression erasure and the scoped occurrence filling match
-the actual reducer terms and path, and that the checker accepts the
-certificates under the declared environment. Every asserted bound-variable
-contract must come from a checked actual binding, a proved surrounding
-contract, or an unrestricted `any` binder. The projection and peer-feed
-annotations and the resulting choice equation are checked here. The exact
-`chooseTerm_apply` equation exposes the certified bindings in each choice
-branch. Correspondence with Pomagma's concrete encoding, all Sudoku occurrences, or the reverted
-inference experiment is not proved.
+The earlier direct proof through `chooseTerm_apply` did not let
+`pathTest` compose through suspended continuation binders. The new
+`SearchObservers.lean` supplies this missing contract and rule.
+
+`ObservesOn X f` means that `f` preserves binary joins in its continuation
+argument and that `f g = f h` whenever `g x = h x` for every `x` in `X`.
+`Observes domain result f` uses the set of values satisfying `domain` for
+`X`, and additionally guarantees a `result` value whenever the
+continuation maps every `domain` value to a `result` value. These properties
+hold for **full behaviors** of the applied observer. They do not assert
+equality of the continuation functions outside the certified domain.
+
+`ObserverExpr` is finite syntax for a nonempty join of terms
+`λuse. use value`. Its total Boolean checker verifies each value's domain
+contract. `ObserverExpr.check_sound` proves the observer contract;
+`choose_observes` covers every nonempty finite list of checked values, for
+any result contract. Erasure uses the existing finite compiler.
+
+`TypedOccurrence.observe` represents the path into the lambda argument of
+such a certified observer. Its `pathTest` checks the body with the bound
+variable assigned the observer's domain contract. `pathTest_sound` proves
+this sufficient using `Occurrence.observe`: the continuation bodies agree
+on the certified domain, observer locality transports that equality, and
+observer join preservation distributes the application. Ordinary `lam`
+still adds `any`; the stronger rule applies only through a checked
+observer. No equality at arguments outside the domain is used.
+
+`SearchSudoku.chooser` certifies arbitrary nonempty finite digit domains;
+`chooser_observes` states the contract. `chooseTerm_apply` proves the exact
+finite-choice application equation, and `chooser_denote` identifies every
+scoped instance with the same closed compiled chooser.
+
+`SearchSudoku.Schedule` composes choices, peer checks, and function-position
+applications along a path. A peer may be a previously bound cell or a given
+concrete digit. Every schedule, of arbitrary finite depth, passes
+`Schedule.path_checked`. `Schedule.compile_prune_finite` obtains the pruning
+equation **only from the general `TypedOccurrence.pathTest` theorem**, with
+no root-specific unfolding of choices. Its payloads share all variables
+bound along the path. `threeCells_path_checked` is a concrete nine-digit,
+three-cell instance containing comparisons before and after a nested
+continuation binder. The target join is in function position applied to an
+arbitrary continuation, matching a chooser occurrence.
+
+## Remaining Pomagma encoding obligation
+
+S2.2 remains: the actual encoder must emit, or inference must produce,
+these binding, observer, and scoped-path certificates, and their erasures
+must match the reducer terms and the target occurrence. A certificate
+label alone supplies no contract. The local chooser/peer constructions and
+their arbitrary nested composition are checked here; mapping a complete
+Python-generated or C++-stored Sudoku program to those certificates is not
+proved. Eager reduction is not assumed to expose any continuation beta
+redex in the checked path.
 
 ## S4: additivity beyond comparable pairs
 
@@ -253,21 +297,19 @@ Review commands:
 
 ```sh
 lake build
-lake env leanchecker Hstar.SearchBindings Hstar.SearchOccurrences Hstar.TypedSearchOccurrences Hstar.SearchSudokuPattern Hstar.PairUniversalAdditivity
+lake env leanchecker Hstar.SearchObservers Hstar.SearchOccurrences Hstar.TypedSearchOccurrences Hstar.SearchSudokuPattern
 lake env leanchecker --fresh Hstar.SearchSudokuPattern
-lake env leanchecker --fresh Hstar.PairUniversalAdditivity
 lake test
 ```
 
-The two fresh replays also check all imported declarations, including the
-changed binding checker and both occurrence modules. The headline statements
+Fresh replay also checks all imported declarations. The headline statements
 and axiom dependencies are pinned in `Test/Headlines.lean`. The proofs use
-only Lean's standard `propext`
-(propositional extensionality), `Quot.sound` (quotient soundness), and,
-where recorded by the pinned audit, `Classical.choice` (choice). Kernel
-replay uses Lean's kernel, rather than an implementation-independent verifier.
+only Lean's standard `propext` (propositional extensionality), `Quot.sound`
+(quotient soundness), and, where recorded by the pinned audit,
+`Classical.choice` (choice). Kernel replay uses Lean's kernel, rather than
+an implementation-independent verifier.
 
-This checkpoint passed the focused and full builds, `lake test`, ordinary
-kernel replay of all five changed proof modules, and fresh replay of both
-final modules in the commands above, including the exact compiled digit
-computation theorem.
+The focused and full builds, `lake test`, ordinary kernel replay of all
+four changed proof modules, and fresh replay of `SearchSudokuPattern`
+(including its imported observer and occurrence proofs) passed at this
+checkpoint.

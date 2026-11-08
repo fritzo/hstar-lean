@@ -1,7 +1,6 @@
 module
 
-public import Hstar.SearchBindings
-public import Hstar.SearchOccurrences
+public import Hstar.SearchObservers
 import Mathlib.Data.Fin.SuccPred
 
 /-!
@@ -11,6 +10,8 @@ import Mathlib.Data.Fin.SuccPred
 domain and result annotations. An unapplied lambda extends the environment
 by `any`, since its argument is unrestricted in behavior equality. `bind`
 instead checks its actual argument and uses that argument's contract.
+`observe` enters a continuation lambda with the domain certified by its
+observer, without asserting equality of the lambda outside that domain.
 Erasure produces the scoped occurrence syntax and its ordinary compiler.
 -/
 
@@ -31,6 +32,8 @@ inductive TypedOccurrence : Nat → Nat → Type where
   | kon {n m : Nat} : TypedOccurrence n m → TypedOccurrence n m
   | bind {n m : Nat} : BindingType → BindingExpr n →
       TypedOccurrence (n + 1) m → TypedOccurrence n m
+  | observe {n m : Nat} : BindingType → ObserverExpr n →
+      TypedOccurrence (n + 1) m → TypedOccurrence n m
 
 namespace TypedOccurrence
 
@@ -43,6 +46,7 @@ def erase {n m : Nat} : TypedOccurrence n m → LambdaKappa.Occurrence n m
   | .lam c => .lam c.erase
   | .kon c => .kon c.erase
   | .bind _ x c => .bind x.erase c.erase
+  | .observe _ f c => .observe f.erase c.erase
 
 def pathTest {n m : Nat} (Γ : Fin n → BindingType) : TypedOccurrence n m → Bool
   | .hole => true
@@ -50,6 +54,7 @@ def pathTest {n m : Nat} (Γ : Fin n → BindingType) : TypedOccurrence n m → 
   | .appRight domain result f c => f.check Γ (.hom domain result) && c.pathTest Γ
   | .lam c => c.pathTest (Fin.cases .any Γ)
   | .bind domain x c => x.check Γ domain && c.pathTest (Fin.cases domain Γ)
+  | .observe domain f c => f.check Γ domain && c.pathTest (Fin.cases domain Γ)
 
 theorem pathTest_sound {n m : Nat} (c : TypedOccurrence n m)
     (Γ : Fin n → BindingType) (h : c.pathTest Γ = true) (env : Fin n → Behavior)
@@ -70,6 +75,12 @@ theorem pathTest_sound {n m : Nat} (c : TypedOccurrence n m)
     change c.erase.AdditiveAt (Fin.cases (x.erase.denote env) env)
     exact ih (Fin.cases domain Γ) hc (Fin.cases (x.erase.denote env) env)
       (fun v => Fin.cases (x.check_sound Γ domain hx env he) (fun i => he i) v)
+  | observe domain f c ih =>
+    obtain ⟨hf, hc⟩ := Bool.and_eq_true_iff.mp h
+    refine ⟨{x | domain.Holds x}, (f.check_sound Γ domain hf env he .any).1, ?_⟩
+    intro x hx
+    exact ih (Fin.cases domain Γ) hc (Fin.cases x env)
+      (fun v => Fin.cases hx (fun i => he i) v)
 
 theorem prune_join {n m : Nat} (c : TypedOccurrence n m)
     (Γ : Fin n → BindingType) (h : c.pathTest Γ = true) (env : Fin n → Behavior)
@@ -183,6 +194,14 @@ theorem selector_applyList {n : Nat} (env : Fin n → Behavior)
         Observation.Behavior.applyList, LambdaKappa.denote_kon_apply]
       exact ih i (fun j => xs j.succ)
 
+theorem selector_denote_eq {n m : Nat} (env : Fin n → Behavior) (env' : Fin m → Behavior)
+    (k : Nat) (i : Fin k) :
+    (selector k i : BindingExpr n).erase.denote env =
+      (selector k i : BindingExpr m).erase.denote env' := by
+  apply Observation.Behavior.eq_of_applyList_ofFn k
+  intro xs
+  rw [selector_applyList, selector_applyList]
+
 /-- Apply a fixed list of unrestricted peer probes, retaining the contract
 of the remaining result. Result annotations are generated, not assumed. -/
 def feed {n : Nat} (result : BindingType) (f : BindingExpr n) :
@@ -199,6 +218,60 @@ theorem feed_checked {n : Nat} (Γ : Fin n → BindingType) (result : BindingTyp
   | cons x xs ih =>
     apply ih
     exact check_app Γ .any (arrows xs.length result) f x hf (by simp only [check])
+
+/-- A homogeneous argument contract, unlike `arrows`' unrestricted arguments. -/
+def arrowsOver : Nat → BindingType → BindingType → BindingType
+  | 0, _, result => result
+  | k + 1, domain, result => .hom domain (arrowsOver k domain result)
+
+private theorem ignoreArgs_checkOver {n : Nat} (Γ : Fin n → BindingType)
+    (t : BindingExpr n) (domain result : BindingType) (k : Nat) :
+    (ignoreArgs k t).check Γ (arrowsOver k domain result) = t.check Γ result := by
+  induction k with
+  | zero => rfl
+  | succ k ih => exact ih
+
+theorem selector_checked_over {n : Nat} (Γ : Fin n → BindingType)
+    (k : Nat) (i : Fin k) (domain : BindingType) :
+    (selector k i : BindingExpr n).check Γ (arrowsOver k domain domain) = true := by
+  induction k with
+  | zero => exact i.elim0
+  | succ k ih =>
+    cases i using Fin.cases with
+    | zero =>
+      simp only [selector, Fin.cases_zero, arrowsOver, check, ignoreArgs_additiveInΓ,
+        additiveInΓ, ignoreArgs_checkOver, Bool.true_and]
+      cases domain <;> simp [check]
+    | succ i => exact ih i
+
+def feedOver {n : Nat} (domain result : BindingType) (f : BindingExpr n) :
+    List (BindingExpr n) → BindingExpr n
+  | [] => f
+  | x :: xs => feedOver domain result (.app domain (arrowsOver xs.length domain result) f x) xs
+
+theorem feedOver_checked {n : Nat} (Γ : Fin n → BindingType) (domain result : BindingType)
+    (f : BindingExpr n) (xs : List (BindingExpr n))
+    (hf : f.check Γ (arrowsOver xs.length domain result) = true)
+    (hx : ∀ x ∈ xs, x.check Γ domain = true) :
+    (feedOver domain result f xs).check Γ result = true := by
+  induction xs generalizing f with
+  | nil => exact hf
+  | cons x xs ih =>
+    apply ih
+    · exact check_app Γ domain (arrowsOver xs.length domain result) f x hf (hx x (by simp))
+    · exact fun x hm => hx x (by simp [hm])
+
+theorem var_checked {n : Nat} (Γ : Fin n → BindingType) (v : Fin n) :
+    (var v).check Γ (Γ v) = true := by
+  cases h : Γ v <;> simp [check, h]
+
+theorem feedOver_denote {n : Nat} (domain result : BindingType)
+    (f : BindingExpr n) (xs : List (BindingExpr n)) (env : Fin n → Behavior) :
+    (feedOver domain result f xs).erase.denote env =
+      Observation.Behavior.applyList (f.erase.denote env) (xs.map (fun x => x.erase.denote env)) := by
+  induction xs generalizing f with
+  | nil => rfl
+  | cons x xs ih => exact ih (.app domain (arrowsOver xs.length domain result) f x)
 
 end BindingExpr
 end Hstar

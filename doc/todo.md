@@ -61,12 +61,14 @@ premise below is for concrete `Behavior`; a theorem about a Lean model of
 AffineStore syntax is a correspondence argument for the C++ reducer, not
 a proof about it.
 
-**S2.2 (Pomagma annotation correspondence).** Emit or infer the binding
-and scoped-occurrence annotations for Pomagma's actual program encoding,
-and establish their erasure/path correspondence with reducer terms.
-The local encoding obligation and a checked nine-digit `choose`/`cell`
-pattern are in [the audit](search-soundness.md); coverage of all Sudoku
-occurrences or the reverted inference experiment is not established.
+**S2.2 (Pomagma annotation correspondence).** Emit or infer binding,
+observer, and scoped-occurrence certificates for Pomagma's actual program
+encoding, and establish their erasure/path correspondence with reducer
+terms. The actual ten-argument peer-check shape and arbitrary nested
+continuation choices now have checked local certificates; see
+[the audit](search-soundness.md). Mapping a whole Python-generated or
+C++-stored Sudoku program to those certificates, or validating the reverted
+inference experiment, is not established.
 
 **S3 (refutation by closed head regions).** The search graph refutes a set
 of explored non-HNF nodes whose head steps lead back into the set, where a

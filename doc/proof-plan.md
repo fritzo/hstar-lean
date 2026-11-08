@@ -5,8 +5,12 @@
 Scoped path tests now prove finite occurrence pruning under binders, with
 locally open payloads. The binding checker and context-aware variable
 additivity test recurse together, and checked actual bindings justify typed
-occurrence paths. An explicit nine-digit choice/cell encoding has its full
-pruning equation. Universal additivity of two Church pairs is equivalent
+occurrence paths. The actual peer check takes nine cases and then `rest`;
+its checked digit contract restricts all nine case arguments to additive
+values. Observer contracts now let the path checker compose through
+arbitrarily nested continuation choices and peer checks, including a
+target join applied to a continuation. Universal additivity of two Church
+pairs is equivalent
 to their join collapsing to the pair of joined fields. Pomagma annotation
 correspondence, source head-reduction adequacy, and a structural
 characterization beyond common pair shapes remain open. See
