@@ -1,10 +1,14 @@
 # Remaining proof tasks
 
-Unresolved tasks from Pomagma's operational A design. The proved and
-refuted tasks, exact theorem names, counterexamples, and review commands
-are in [the operational task audit](operational-task-audit.md).
-`ABIND r s. M` means `A (λr s. M)`, and `Tσ` is the raw polynomial cast
-with erasure `Eσ`.
+Please move proofs / refutations out of this file once complete.
+This file should contain only remaining tasks.
+
+## Operational semantics of A in Pomagma
+
+The proved and refuted tasks, exact theorem names, counterexamples, and review
+commands are in [the operational task audit](operational-task-audit.md).
+`ABIND r s. M` means `A (λr s. M)`, and `Tσ` is the raw polynomial cast with
+erasure `Eσ`.
 
 **T1.3 (generic repaired candidate).** Give an explicit finite syntactic
 repair on head normal forms, including arbitrary nonnormal payload
