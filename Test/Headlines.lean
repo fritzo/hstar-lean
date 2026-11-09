@@ -554,6 +554,127 @@ info: 'Hstar.Observation.Behavior.pair_no_collapse_iff_mixed_test' depends on ax
 /-! ## Operational A task audit -/
 
 /--
+info: Hstar.Polynomial.valid_two_handlers_at_one_handler : ∀ (arity : Fin 1 → ℕ) (v : Hstar.Observation.Behavior) (i : Fin 2)
+  (xs : List Hstar.Observation.Behavior),
+  (∀ (env : Fin 2 → Hstar.Observation.Behavior), v.applyList (List.ofFn env).reverse = (env i).applyList xs) →
+    Hstar.Polynomial.Valid arity v → xs.length = arity 0 + 1
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.valid_two_handlers_at_one_handler
+/--
+info: 'Hstar.Polynomial.valid_two_handlers_at_one_handler' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.valid_two_handlers_at_one_handler
+/--
+info: Hstar.PomagmaRules.boox_comp_boool : Hstar.Algebra.comp Hstar.Observation.Behavior.rawBoox
+    Hstar.Observation.Behavior.rawBoool =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.boox_comp_boool
+/--
+info: 'Hstar.PomagmaRules.boox_comp_boool' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.boox_comp_boool
+/--
+info: Hstar.PomagmaRules.boox_comp_suum : Hstar.Algebra.comp Hstar.Observation.Behavior.rawBoox
+    Hstar.Observation.Behavior.rawSuum =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.boox_comp_suum
+/--
+info: 'Hstar.PomagmaRules.boox_comp_suum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.boox_comp_suum
+/--
+info: Hstar.PomagmaRules.boox_comp_maaybe : Hstar.Algebra.comp Hstar.Observation.Behavior.rawBoox
+    Hstar.Observation.Behavior.rawMaaybe =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.boox_comp_maaybe
+/--
+info: 'Hstar.PomagmaRules.boox_comp_maaybe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.boox_comp_maaybe
+/--
+info: Hstar.PomagmaRules.boool_comp_boox : Hstar.Algebra.comp Hstar.Observation.Behavior.rawBoool
+    Hstar.Observation.Behavior.rawBoox =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.boool_comp_boox
+/--
+info: 'Hstar.PomagmaRules.boool_comp_boox' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.boool_comp_boox
+/--
+info: Hstar.PomagmaRules.suum_comp_boox : Hstar.Algebra.comp Hstar.Observation.Behavior.rawSuum
+    Hstar.Observation.Behavior.rawBoox =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.suum_comp_boox
+/--
+info: 'Hstar.PomagmaRules.suum_comp_boox' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.suum_comp_boox
+/--
+info: Hstar.PomagmaRules.maaybe_comp_boox : Hstar.Algebra.comp Hstar.Observation.Behavior.rawMaaybe
+    Hstar.Observation.Behavior.rawBoox =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.maaybe_comp_boox
+/--
+info: 'Hstar.PomagmaRules.maaybe_comp_boox' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.maaybe_comp_boox
+/--
+info: Hstar.PomagmaRules.prood_comp_boool : Hstar.Algebra.comp Hstar.Observation.Behavior.rawProod
+    Hstar.Observation.Behavior.rawBoool =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.prood_comp_boool
+/--
+info: 'Hstar.PomagmaRules.prood_comp_boool' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.prood_comp_boool
+/--
+info: Hstar.PomagmaRules.prood_comp_suum : Hstar.Algebra.comp Hstar.Observation.Behavior.rawProod
+    Hstar.Observation.Behavior.rawSuum =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.prood_comp_suum
+/--
+info: 'Hstar.PomagmaRules.prood_comp_suum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.prood_comp_suum
+/--
+info: Hstar.PomagmaRules.prood_comp_maaybe : Hstar.Algebra.comp Hstar.Observation.Behavior.rawProod
+    Hstar.Observation.Behavior.rawMaaybe =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.prood_comp_maaybe
+/--
+info: 'Hstar.PomagmaRules.prood_comp_maaybe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.prood_comp_maaybe
+/--
 info: Hstar.PomagmaRules.semi_comp_boool : Hstar.Algebra.comp Hstar.Observation.Behavior.rawSemi
     Hstar.Observation.Behavior.rawBoool =
   Hstar.Observation.Behavior.div

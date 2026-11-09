@@ -505,6 +505,16 @@ private theorem two_comp_one {a : Fin 2 → Nat} {b : Fin 1 → Nat}
   exact (Polynomial.valid_one_handler_at_two_handlers a v xs he hv).trans
     (congrArg (· + 1) hlen)
 
+private theorem one_comp_two {a : Fin 1 → Nat} {b : Fin 2 → Nat}
+    (ca : Polynomial.Cast a) (cb : Polynomial.Cast b)
+    (hneq : ∀ i, b i ≠ a 0 + 1) : Algebra.comp ca.raw cb.raw = div := by
+  apply cb.comp_eq_div_of_rejects_constructors ca.raw ca.bot ca.top
+  intro v i xs hlen heval
+  apply ca.rejects_invalid
+  intro hv
+  exact hneq i (hlen.symm.trans
+    (Polynomial.valid_two_handlers_at_one_handler a v i xs heval hv))
+
 theorem semi_comp_boool : Algebra.comp rawSemi rawBoool = div :=
   semi_comp_two booolCast rfl
 
@@ -527,5 +537,36 @@ theorem maaybe_comp_prood : Algebra.comp rawMaaybe rawProod = div :=
 
 theorem suum_comp_prood : Algebra.comp rawSuum rawProod = div :=
   two_comp_one suumCast proodCast (fun _ => by simp [suumArity, proodArity])
+
+theorem boox_comp_boool : Algebra.comp rawBoox rawBoool = div :=
+  one_comp_two (Polynomial.cast booxArity) booolCast (fun _ => by decide)
+
+theorem boox_comp_suum : Algebra.comp rawBoox rawSuum = div :=
+  one_comp_two (Polynomial.cast booxArity) suumCast (fun _ => by simp [suumArity, booxArity])
+
+theorem boox_comp_maaybe : Algebra.comp rawBoox rawMaaybe = div := by
+  apply one_comp_two (Polynomial.cast booxArity) maaybeCast
+  intro i
+  exact Fin.cases (by decide) (Fin.cases (by decide) (fun k => Fin.elim0 k)) i
+
+theorem boool_comp_boox : Algebra.comp rawBoool rawBoox = div :=
+  two_comp_one booolCast (Polynomial.cast booxArity) (fun _ => by simp [booxArity])
+
+theorem suum_comp_boox : Algebra.comp rawSuum rawBoox = div :=
+  two_comp_one suumCast (Polynomial.cast booxArity) (fun _ => by simp [suumArity, booxArity])
+
+theorem maaybe_comp_boox : Algebra.comp rawMaaybe rawBoox = div :=
+  two_comp_one maaybeCast (Polynomial.cast booxArity) (fun _ => by change (0 : Nat) ≠ 2; decide)
+
+theorem prood_comp_boool : Algebra.comp rawProod rawBoool = div :=
+  one_comp_two proodCast booolCast (fun _ => by decide)
+
+theorem prood_comp_suum : Algebra.comp rawProod rawSuum = div :=
+  one_comp_two proodCast suumCast (fun _ => by simp [suumArity, proodArity])
+
+theorem prood_comp_maaybe : Algebra.comp rawProod rawMaaybe = div := by
+  apply one_comp_two proodCast maaybeCast
+  intro i
+  exact Fin.cases (by decide) (Fin.cases (by decide) (fun k => Fin.elim0 k)) i
 
 end Hstar.PomagmaRules

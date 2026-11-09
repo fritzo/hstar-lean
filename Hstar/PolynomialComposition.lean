@@ -76,6 +76,47 @@ theorem valid_one_handler_at_two_handlers (arity : Fin 2 → Nat) (v : Behavior)
     exact h
   exact constant_spine_arity_eq _ _ hbound
 
+/-- A two-handler constructor can pass a one-handler erasure only if its
+payload count is one more than that erasure's arity. A constructor selecting
+the second handler is always rejected. This is a necessary condition only. -/
+theorem valid_two_handlers_at_one_handler (arity : Fin 1 → Nat) (v : Behavior)
+    (i : Fin 2) (xs : List Behavior)
+    (heval : ∀ env : Fin 2 → Behavior,
+      applyList v (List.ofFn env).reverse = applyList (env i) xs)
+    (hv : Valid arity v) : xs.length = arity 0 + 1 := by
+  have hvalid (z : Behavior) : app v (constant (arity 0) z) ≤ z := by
+    simpa only [List.ofFn_succ, List.ofFn_zero, List.reverse_cons,
+      List.reverse_nil, List.nil_append, applyList] using hv z
+  have he (f g : Behavior) : app (app v f) g =
+      applyList ((Fin.cases g (Fin.cases f Fin.elim0) : Fin 2 → Behavior) i) xs := by
+    simpa only [List.ofFn_succ, List.ofFn_zero, List.reverse_cons,
+      List.reverse_nil, List.nil_append, List.cons_append, applyList,
+      Fin.cases_zero, Fin.cases_succ] using
+      heval (Fin.cases g (Fin.cases f Fin.elim0))
+  cases i using Fin.cases with
+  | zero =>
+    have h := app_mono (hvalid ⊥) (le_refl (⊤ : Behavior))
+    simp only [constant_bot, he, Fin.cases_zero, applyList_top, bot_apply] at h
+    exact False.elim (_root_.top_ne_bot (h.antisymm _root_.bot_le))
+  | succ i =>
+    have hi : i = 0 := Fin.eq_zero i
+    subst i
+    symm
+    apply constant_spine_arity_eq
+    intro x
+    have hc : app v (constant (arity 0) (constant xs.length x)) =
+        constant 1 (constant (arity 0) x) := by
+      apply ext
+      intro y
+      simp only [he, Fin.cases_succ, Fin.cases_zero]
+      rw [constant_comm]
+      change applyList ((app raise)^[xs.length] (constant (arity 0) x)) xs = _
+      rw [raise_iterate_applyList _ _ xs rfl]
+      exact (k_apply _ _).symm
+    have h := hvalid (constant xs.length x)
+    rw [hc] at h
+    simpa only [constant, Function.iterate_succ_apply', Function.iterate_zero_apply] using h
+
 /-- Identity is incompatible with a two-handler constructor family whose
 first handler is nullary. The last handler's arity is unrestricted. -/
 theorem two_handler_constructor_not_le_identity (arity : Fin 2 → Nat)

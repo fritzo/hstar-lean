@@ -1,6 +1,6 @@
 # Pomagma reflection and cast rule audit
 
-The original 49 rules, seven further unequal-count shortcuts, and both
+The original 49 rules, sixteen further unequal-count shortcuts, and both
 SKJA gaps requested in `todo.md` are proved in
 [`Hstar/PomagmaRules.lean`](../Hstar/PomagmaRules.lean), under namespace
 `Hstar.PomagmaRules`. No premise remains open for these rules; the four
@@ -179,8 +179,8 @@ satisfied in every row. No unequal-count absorption claim is needed;
 
 ## F: separately proved unequal-handler-count shortcuts
 
-The generic unequal-count rule is false. The seven specific shortcuts are
-nevertheless all proved, using rejection of every constructor followed by
+The generic unequal-count rule is false. All sixteen specific shortcuts
+below are proved, using rejection of every constructor followed by
 constructor coverage on arbitrary inputs:
 
 | Equation | Theorem |
@@ -192,9 +192,43 @@ constructor coverage on arbitrary inputs:
 | `BOOOL ∘ PROOD = DIV` | `boool_comp_prood` |
 | `MAAYBE ∘ PROOD = DIV` | `maaybe_comp_prood` |
 | `SUUM ∘ PROOD = DIV` | `suum_comp_prood` |
+| `BOOX ∘ BOOOL = DIV` | `boox_comp_boool` |
+| `BOOX ∘ SUUM = DIV` | `boox_comp_suum` |
+| `BOOX ∘ MAAYBE = DIV` | `boox_comp_maaybe` |
+| `BOOOL ∘ BOOX = DIV` | `boool_comp_boox` |
+| `SUUM ∘ BOOX = DIV` | `suum_comp_boox` |
+| `MAAYBE ∘ BOOX = DIV` | `maaybe_comp_boox` |
+| `PROOD ∘ BOOOL = DIV` | `prood_comp_boool` |
+| `PROOD ∘ SUUM = DIV` | `prood_comp_suum` |
+| `PROOD ∘ MAAYBE = DIV` | `prood_comp_maaybe` |
 
 See [the operational task audit](operational-task-audit.md) for the generic
 constructor-rejection criterion and the distinct required arity equations.
+
+The last nine rows settle R1, the remaining BOOX/PROOD cross shortcuts in
+`pomagma/reducer/affine.cpp` (`app_boox`, `app_prood`, `app_boool`,
+`app_suum`, and `app_maaybe`). Each equation holds on all concrete inputs,
+including arbitrary constructor payloads. None needs removal.
+
+The three rows with BOOX as the inner cast use
+`Polynomial.valid_one_handler_at_two_handlers`: a one-handler constructor
+with n payloads could pass a two-handler erasure only if the first handler's
+arity were n + 1. Here n = 1, whereas the first handler's arity is 0 or 1.
+The other six use the new
+`Polynomial.valid_two_handlers_at_one_handler`: a two-handler constructor
+could pass a one-handler erasure of arity n only if its payload count were
+n + 1. BOOX and PROOD require 2 and 3 payloads respectively, whereas the
+inner constructors have 0 or 1. A constructor selecting the second handler
+is rejected already by the BOT test. These are necessary conditions only;
+they do not assert sufficiency for other signatures.
+
+The existing `Polynomial.cast booxArity` supplies BOOX's cast interface;
+its raw behavior is definitionally `rawBoox`, so no new implementation or
+bridge is needed. Both composition helpers invoke
+`Cast.comp_eq_div_of_rejects_constructors`, using strictness, preservation
+of TOP, and constructor density to cover arbitrary inputs. They do not
+distribute an arbitrary function over joins. The hand-computed erasures
+in R1 agree with the constant-handler evaluation contracts used here.
 
 ## G: SKJA gaps of 2026-11-09
 
@@ -248,9 +282,10 @@ lake env leanchecker Hstar.PomagmaRules
 lake env leanchecker --fresh Hstar.PomagmaRules
 ```
 
-`Test/Headlines.lean` pins all 56 original rule statements, the two
-shared-slot equations, the nine SKJA equations/refutations above, and the
-two supporting rounding and NUUM theorems, together with their axiom lists.
+`Test/Headlines.lean` pins all 56 earlier rule statements, the nine R1
+shortcuts and their new arity obstruction, the two shared-slot equations,
+the nine SKJA equations/refutations above, and the two supporting rounding
+and NUUM theorems, together with their axiom lists.
 Regenerate it with
 `python3 scripts/headlines.py` after an intentional statement change.
 The recorded checks passed with warnings as errors. The pinned axiom audit

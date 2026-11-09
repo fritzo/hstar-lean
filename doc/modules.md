@@ -75,6 +75,7 @@ specification, see [A characterizations](a-characterizations.md).
 - [`Hstar/PomagmaRules.lean`](../Hstar/PomagmaRules.lean): all 49 new
   Pomagma reflection, A-commutation, erasure/rejection, ground, and composition
   rules, with exact partial-signature bridges and shared-slot equations;
+  all sixteen specific unequal-handler-count DIV shortcuts are checked.
   SUUM I and unconditional NUUM successor unfolding settle the SKJA gaps
   and refute all four associated comparisons.
   See [the complete rule-to-theorem table](pomagma-rules.md).

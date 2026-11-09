@@ -58,6 +58,18 @@ and universal-retraction nonexistence remain open.
 
 ## Pomagma rule audit
 
+All nine remaining reducer cross shortcuts from R1 are proved in
+`PomagmaRules`: BOOX after BOOOL/SUUM/MAAYBE, the three reverse
+compositions, and PROOD after BOOOL/SUUM/MAAYBE. The new
+`Polynomial.valid_two_handlers_at_one_handler` supplies the missing arity
+obstruction; constructor density lifts rejection to arbitrary inputs.
+Together with the earlier seven, all sixteen specific unequal-handler-count
+shortcuts are checked. See [the shortcut audit](pomagma-rules.md#f-separately-proved-unequal-handler-count-shortcuts).
+
+R1 verification passed: full build (958 jobs), `lake test`, ordinary and
+fresh kernel replay of `Hstar.PomagmaRules` including `PolynomialComposition`,
+and pinned headline audits using only standard Lean axioms.
+
 The two SKJA gaps of 2026-11-09 are settled: `PomagmaRules.suum_i`
 proves `SUUM I = INL TOP`, and `PomagmaRules.nuum_inr` proves
 `NUUM (INR x) = INR (NUUM x)` for arbitrary x. The generic
