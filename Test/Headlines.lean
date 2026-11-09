@@ -918,6 +918,123 @@ info: 'Hstar.Observation.Behavior.raw_recursion_inside_closure_counterexample' d
 /-! ## Pomagma reflection and cast rules -/
 
 /--
+info: @Hstar.Polynomial.Cast.head_round_eq : ∀ {m : ℕ} {arity : Fin m → ℕ} (cast : Hstar.Polynomial.Cast arity) (i : Fin m)
+  (bs : Hstar.BohmArgs m),
+  bs.elems.length = arity i →
+    cast.raw.app (Hstar.Bohm.denote Fin.elim0 (Hstar.Bohm.head i bs).bindAll) =
+      (Hstar.Algebra.denote (Hstar.Polynomial.payloadTerm arity i bs.elems)).app ⊤
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.Cast.head_round_eq
+/--
+info: 'Hstar.Polynomial.Cast.head_round_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.Cast.head_round_eq
+/--
+info: Hstar.Observation.Behavior.nuumCast_inr_eq : ∀ (x : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.nuumCast.app x.inr = (Hstar.Observation.Behavior.nuumCast.app x).inr
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.nuumCast_inr_eq
+/--
+info: 'Hstar.Observation.Behavior.nuumCast_inr_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.nuumCast_inr_eq
+/--
+info: Hstar.PomagmaRules.suum_i : Hstar.Observation.Behavior.rawSuum.app (Hstar.Algebra.denote Hstar.Term.identity) = ⊤.inl
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.suum_i
+/--
+info: 'Hstar.PomagmaRules.suum_i' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.suum_i
+/--
+info: Hstar.PomagmaRules.nuum_inr : ∀ (x : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.nuumCast.app x.inr = (Hstar.Observation.Behavior.nuumCast.app x).inr
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.nuum_inr
+/--
+info: 'Hstar.PomagmaRules.nuum_inr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.nuum_inr
+/--
+info: Hstar.PomagmaRules.maaybe_i : Hstar.Observation.Behavior.rawMaaybe.app (Hstar.Algebra.denote Hstar.Term.identity) = ⊤
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.maaybe_i
+/--
+info: 'Hstar.PomagmaRules.maaybe_i' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.maaybe_i
+/--
+info: Hstar.PomagmaRules.nuum_i : Hstar.Observation.Behavior.nuumCast.app (Hstar.Algebra.denote Hstar.Term.identity) = ⊤
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.nuum_i
+/--
+info: 'Hstar.PomagmaRules.nuum_i' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.nuum_i
+/--
+info: Hstar.PomagmaRules.nuum_inr_i : Hstar.Observation.Behavior.nuumCast.app (Hstar.Algebra.denote Hstar.Term.identity).inr =
+  ⊤.inr
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.nuum_inr_i
+/--
+info: 'Hstar.PomagmaRules.nuum_inr_i' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.nuum_inr_i
+/--
+info: Hstar.PomagmaRules.suum_not_le_semi : ¬Hstar.Observation.Behavior.rawSuum ≤ Hstar.Observation.Behavior.rawSemi
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.suum_not_le_semi
+/--
+info: 'Hstar.PomagmaRules.suum_not_le_semi' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.suum_not_le_semi
+/--
+info: Hstar.PomagmaRules.suum_not_le_unit : ¬Hstar.Observation.Behavior.rawSuum ≤ Hstar.Observation.Behavior.unitCast
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.suum_not_le_unit
+/--
+info: 'Hstar.PomagmaRules.suum_not_le_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.suum_not_le_unit
+/--
+info: Hstar.PomagmaRules.nuum_not_le_maaybe : ¬Hstar.Observation.Behavior.nuumCast ≤ Hstar.Observation.Behavior.rawMaaybe
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.nuum_not_le_maaybe
+/--
+info: 'Hstar.PomagmaRules.nuum_not_le_maaybe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.nuum_not_le_maaybe
+/--
+info: Hstar.PomagmaRules.nuum_not_le_maybe : ¬Hstar.Observation.Behavior.nuumCast ≤ Hstar.Observation.Behavior.maybeCast
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.nuum_not_le_maybe
+/--
+info: 'Hstar.PomagmaRules.nuum_not_le_maybe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.nuum_not_le_maybe
+/--
 info: Hstar.PomagmaRules.top_le_of_top_le_app_bot : ∀ (f : Hstar.Observation.Behavior), ⊤ ≤ f.app ⊥ → ⊤ ≤ f
 -/
 #guard_msgs in

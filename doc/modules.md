@@ -74,7 +74,9 @@ specification, see [A characterizations](a-characterizations.md).
   See [the reduction conjecture audit](a-reduction-conjectures.md).
 - [`Hstar/PomagmaRules.lean`](../Hstar/PomagmaRules.lean): all 49 new
   Pomagma reflection, A-commutation, erasure/rejection, ground, and composition
-  rules, with exact partial-signature bridges and shared-slot equations.
+  rules, with exact partial-signature bridges and shared-slot equations;
+  SUUM I and unconditional NUUM successor unfolding settle the SKJA gaps
+  and refute all four associated comparisons.
   See [the complete rule-to-theorem table](pomagma-rules.md).
 - [`Hstar/BasicTypes.lean`](../Hstar/BasicTypes.lean): basic type entry point,
   exact A bridges for DIV/SEMI, TOP/I/V rules and finite comparison interfaces.

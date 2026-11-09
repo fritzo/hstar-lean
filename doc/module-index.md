@@ -107,7 +107,7 @@ guided tour see [the module guide](modules.md).
 | 22 | [`Hstar.EtaProjections`](../Hstar/EtaProjections.lean) | 152 | Idempotence below identity |
 | 22 | [`Hstar.ExchangeJoin`](../Hstar/ExchangeJoin.lean) | 0 | Joint reconstruction of identity and exchange |
 | 22 | [`Hstar.PairReconstruction`](../Hstar/PairReconstruction.lean) | 128 | Observation reconstruction for A |
-| 22 | [`Hstar.Unit`](../Hstar/Unit.lean) | 0 | UNIT: the finite closure with inhabitants I and TOP |
+| 22 | [`Hstar.Unit`](../Hstar/Unit.lean) | 1 | UNIT: the finite closure with inhabitants I and TOP |
 | 23 | [`Hstar.BohmRenamedSpineMeet`](../Hstar/BohmRenamedSpineMeet.lean) | 1 | Simultaneous spine bounds through arbitrary variable maps |
 | 23 | [`Hstar.ConjugationCompleteness`](../Hstar/ConjugationCompleteness.lean) | 118 | A reconstruction class: conjugation callbacks |
 | 23 | [`Hstar.ExtendedPairs`](../Hstar/ExtendedPairs.lean) | 125 | A finite candidate with the missing binder and evaluation constructors |

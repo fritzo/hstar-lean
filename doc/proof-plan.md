@@ -58,6 +58,19 @@ and universal-retraction nonexistence remain open.
 
 ## Pomagma rule audit
 
+The two SKJA gaps of 2026-11-09 are settled: `PomagmaRules.suum_i`
+proves `SUUM I = INL TOP`, and `PomagmaRules.nuum_inr` proves
+`NUUM (INR x) = INR (NUUM x)` for arbitrary x. The generic
+`Polynomial.Cast.head_round_eq` gives exact constructor repair for finite
+Böhm payloads depending on handlers. Explicit witnesses refute all four
+associated comparisons: SUUM against SEMI/UNIT, and NUUM against
+MAAYBE/MAYBE. See [the gap audit](pomagma-rules.md#g-skja-gaps-of-2026-11-09).
+
+SKJA verification passed: full build (958 jobs), `lake test`, ordinary and
+fresh kernel replay of `Hstar.PomagmaRules` (including its rounding and NUUM
+dependencies), and pinned headline axiom audits using only `propext`,
+`Classical.choice`, and `Quot.sound`.
+
 All 49 reflection and cast rules from `todo.md` now have named checked
 counterparts in `Hstar.PomagmaRules`. Exact partial-signature bridges prove
 all ten proposed composition equations. MAAYBE's internal slot order is

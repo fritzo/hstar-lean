@@ -105,6 +105,38 @@ theorem head_round_lower {m k : Nat} {arity : Fin m → Nat} (cast : Cast arity)
   rw [head_payload_transport cast i bs hlen p he]
   exact cast.transport_le (hp.comp (lowerRaiseIter_generated k)).admissible _
 
+/-- A constructor-headed finite program is repaired exactly by replacing all
+handler occurrences in its payloads by TOP. Payloads may depend on every
+handler; exact-section density retains their shared witness. -/
+theorem Cast.head_round_eq {m : Nat} {arity : Fin m → Nat} (cast : Cast arity)
+    (i : Fin m) (bs : BohmArgs m) (hlen : bs.elems.length = arity i) :
+    app cast.raw ((Bohm.head i bs).bindAll.denote Fin.elim0) =
+      app (Algebra.denote (payloadTerm (k := 0) arity i bs.elems)) ⊤ := by
+  have hb : AnswerBound (k := 0) arity (.head i bs) := by
+    intro z args
+    rw [Bohm.denote_head_values, BohmArgs.values_elems]
+    simpa only [List.ofFn_zero, List.reverse_nil, applyList, eraseEnv,
+      ReadbackScope.extend, constant] using
+      (raise_iterate_applyList (arity i) z
+        (bs.elems.map (Bohm.denote (eraseEnv arity 0 z args)))
+        (by rw [List.length_map, hlen])).le
+  have ht : bs.elems.take (arity i) = bs.elems := by
+    rw [← hlen, List.take_length]
+  apply le_antisymm
+  · apply (cast.le_iff _ _).mpr
+    intro r s hadm
+    apply le_of_applyList_fin m
+    intro env
+    rw [cast.transport_apply]
+    have hu := head_round_upper (k := 0) arity i bs hb s env Fin.elim0
+    have hd := denote_bindAll_split (k := 0) (Bohm.head i bs)
+      (handlers arity s env) Fin.elim0
+    simp only [List.ofFn_zero, List.reverse_nil, applyList, ht] at hu hd
+    rw [hd]
+    exact (app_mono le_rfl hu).trans ((Algebra.admissible_iff r s).mp hadm _)
+  · simpa only [ht, Nat.add_zero, ReadbackScope.old] using
+      head_round_lower (k := 0) cast i bs (by simpa using hlen)
+
 /-- Total syntactic repair of a finite normal answer body. Rejected shapes
 may return any term: the separate erasure obligation raises them to TOP.
 No A, semantic choice, or runtime comparison occurs in this algorithm. -/

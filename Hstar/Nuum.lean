@@ -81,6 +81,20 @@ theorem nuumCast_inr (x : Behavior) : app nuumCast (inr (app nuumCast x)) = inr 
       rw [pair_apply, inr_apply, comp_apply, nuumCast_idempotent]; exact le_rfl⟩
   rwa [← nuumCast_unfold] at h
 
+/-- NUUM recursively casts every successor payload, including noninhabitants. -/
+theorem nuumCast_inr_eq (x : Behavior) :
+    app nuumCast (inr x) = inr (app nuumCast x) := by
+  apply le_antisymm
+  · exact (app_mono le_rfl (app_mono le_rfl (nuumCast_extensive x))).trans_eq
+      (nuumCast_inr x)
+  · have h := intersection_right rawMaaybe
+      (Algebra.pair (Algebra.denote .k) (Algebra.comp (Algebra.denote .inr) nuumCast)) (inr x)
+    rw [← nuumCast_unfold] at h
+    have hh := (app_mono (le_refl
+      (Algebra.pair (Algebra.denote .k) (Algebra.comp (Algebra.denote .inr) nuumCast)))
+      (nuumCast_extensive (inr x))).trans h
+    rwa [pair_apply, inr_apply, comp_apply] at hh
+
 theorem nuumCast_preservesJoin : PreservesJoin nuumCast := by
   rw [nuumCast_unfold]
   apply closure_preservesJoin (a := rawMaaybe ⊔

@@ -3,6 +3,7 @@ module
 public import Hstar.BasicTypes
 public import Hstar.Boox
 public import Hstar.Bool
+public import Hstar.Unit
 public import Hstar.Sum
 public import Hstar.Nuum
 public import Hstar.Num
@@ -227,6 +228,99 @@ theorem prood_envelope_or_top (x : Behavior) :
 theorem maaybe_bot : app rawMaaybe ⊥ = ⊥ := maaybeCast.bot
 
 theorem maaybe_ci : app rawMaaybe continuation = inr ⊤ := rawMaaybe_continuation
+
+/-- I is a left sum whose payload is the other handler; SUUM repairs that
+handler-dependent payload to TOP. -/
+theorem suum_i : app rawSuum (Algebra.denote .identity) = inl ⊤ := by
+  let bs : BohmArgs 2 := .cons (.head 0 .nil) .nil
+  have hs : (Bohm.head 1 bs).bindAll.denote Fin.elim0 = Algebra.denote .identity := by
+    apply Polynomial.eq_of_applyList_fin 2
+    intro env
+    rw [Bohm.denote_bindAll, Bohm.denote_head_values]
+    simp only [bs, BohmArgs.values, Bohm.denote_head_values, applyList,
+      List.ofFn_succ, List.ofFn_zero, List.reverse_cons, List.reverse_nil,
+      List.cons_append, List.nil_append, Observation.Behavior.identity_apply]
+    rfl
+  have hp : app (Algebra.denote (Polynomial.payloadTerm (k := 0) suumArity 1 bs.elems)) ⊤ =
+      inl ⊤ := by
+    apply Polynomial.eq_of_applyList_fin 2
+    intro env
+    rw [Polynomial.payloadTerm_top]
+    simp only [bs, BohmArgs.elems, List.map_cons, List.map_nil,
+      Bohm.denote_head_values, BohmArgs.values, applyList,
+      List.ofFn_succ, List.ofFn_zero, List.reverse_cons, List.reverse_nil,
+      List.cons_append, List.nil_append, inl_apply]
+    rfl
+  have h := suumCast.head_round_eq 1 bs rfl
+  rwa [hs, hp] at h
+
+theorem nuum_inr (x : Behavior) : app nuumCast (inr x) = inr (app nuumCast x) :=
+  nuumCast_inr_eq x
+
+theorem maaybe_i : app rawMaaybe (Algebra.denote .identity) = ⊤ := by
+  apply rawMaaybe_raise
+  intro h
+  have hh := app_mono h (le_refl (Algebra.denote .identity : Behavior))
+  rw [maaybeErase_apply, Observation.Behavior.identity_apply,
+    Observation.Behavior.identity_apply] at hh
+  have ht := app_mono (app_mono hh (le_refl (⊥ : Behavior))) (le_refl (⊤ : Behavior))
+  rw [k_apply, Observation.Behavior.identity_apply,
+    Observation.Behavior.identity_apply, bot_apply] at ht
+  exact _root_.top_ne_bot (ht.antisymm _root_.bot_le)
+
+theorem nuum_i : app nuumCast (Algebra.denote .identity) = ⊤ := by
+  have h := intersection_left rawMaaybe
+    (Algebra.pair (Algebra.denote .k) (Algebra.comp (Algebra.denote .inr) nuumCast))
+    (Algebra.denote .identity)
+  rw [← nuumCast_unfold] at h
+  have hh := (app_mono (le_refl rawMaaybe)
+    (nuumCast_extensive (Algebra.denote .identity))).trans h
+  rw [maaybe_i] at hh
+  exact _root_.le_top.antisymm hh
+
+theorem nuum_inr_i : app nuumCast (inr (Algebra.denote .identity)) = inr ⊤ := by
+  rw [nuum_inr, nuum_i]
+
+private theorem inl_top_not_le_identity : ¬ inl ⊤ ≤ Algebra.denote .identity := by
+  intro h
+  have ht := app_mono (app_mono h (le_refl (Algebra.denote .identity : Behavior)))
+    (le_refl (⊥ : Behavior))
+  rw [inl_apply, Observation.Behavior.identity_apply,
+    Observation.Behavior.identity_apply, Observation.Behavior.identity_apply] at ht
+  exact _root_.top_ne_bot (ht.antisymm _root_.bot_le)
+
+private theorem inr_top_not_le_inr_identity : ¬ inr ⊤ ≤ inr (Algebra.denote .identity) := by
+  intro h
+  have ht := app_mono
+    (app_mono (app_mono h (le_refl (⊥ : Behavior)))
+      (le_refl (Algebra.denote .identity : Behavior))) (le_refl (⊥ : Behavior))
+  rw [inr_apply, inr_apply, Observation.Behavior.identity_apply,
+    Observation.Behavior.identity_apply, top_apply, Observation.Behavior.identity_apply] at ht
+  exact _root_.top_ne_bot (ht.antisymm _root_.bot_le)
+
+theorem suum_not_le_semi : ¬ rawSuum ≤ rawSemi := by
+  intro h
+  have hh := app_mono h (le_refl (Algebra.denote .identity : Behavior))
+  rw [suum_i, rawSemi_eq_semiCandidate, semiCandidate_identity] at hh
+  exact inl_top_not_le_identity hh
+
+theorem suum_not_le_unit : ¬ rawSuum ≤ unitCast := by
+  intro h
+  have hh := app_mono h (le_refl (Algebra.denote .identity : Behavior))
+  rw [suum_i, unitCast_identity] at hh
+  exact inl_top_not_le_identity hh
+
+theorem nuum_not_le_maaybe : ¬ nuumCast ≤ rawMaaybe := by
+  intro h
+  have hh := app_mono h (le_refl (inr (Algebra.denote .identity)))
+  rw [nuum_inr_i, (MaaybeNatural.some _).fixed] at hh
+  exact inr_top_not_le_inr_identity hh
+
+theorem nuum_not_le_maybe : ¬ nuumCast ≤ maybeCast := by
+  intro h
+  have hh := app_mono h (le_refl (inr (Algebra.denote .identity)))
+  rw [nuum_inr_i, maybeCast_inr] at hh
+  exact inr_top_not_le_inr_identity hh
 
 theorem prood_a : app rawProod aConstructor = aConstructor := rawProod_aConstructor
 

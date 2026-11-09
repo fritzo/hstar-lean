@@ -1,9 +1,10 @@
 # Pomagma reflection and cast rule audit
 
-The original 49 rules and seven further unequal-count shortcuts requested
-in `todo.md` are proved in
+The original 49 rules, seven further unequal-count shortcuts, and both
+SKJA gaps requested in `todo.md` are proved in
 [`Hstar/PomagmaRules.lean`](../Hstar/PomagmaRules.lean), under namespace
-`Hstar.PomagmaRules`. No rule was refuted and no premise remains open.
+`Hstar.PomagmaRules`. No premise remains open for these rules; the four
+comparisons associated with the SKJA gaps are refuted below.
 The tables below give every named theorem; names omit that common namespace.
 The source specifications are the sibling checkout's
 `pomagma/theory/order.theory` and `pomagma/theory/types.theory`.
@@ -30,6 +31,7 @@ Every bound occurrence uses the same pair `(r,s)` satisfying `r ∘ s ≤ I`.
 | --- | --- | --- | --- |
 | DIV | `div` | not needed for these compositions | — |
 | SEMI | `rawSemi` | `semi_eq_partial` | `[0]` |
+| UNIT | `unitCast` | — | — |
 | BOOX | `rawBoox` | `boox_eq_partial` | `[1]` |
 | PROOD | `rawProod` | `prood_eq_partial` | `[2]` |
 | BOOOL | `rawBoool` | `boool_eq_partial` | `[0,0]` |
@@ -194,6 +196,49 @@ constructor coverage on arbitrary inputs:
 See [the operational task audit](operational-task-audit.md) for the generic
 constructor-rejection criterion and the distinct required arity equations.
 
+## G: SKJA gaps of 2026-11-09
+
+Both requested equations hold unconditionally:
+
+| Equation | Theorem |
+| --- | --- |
+| `SUUM I = INL TOP` | `suum_i` |
+| `NUUM (INR x) = INR (NUUM x)` | `nuum_inr` |
+| `MAAYBE I = TOP` | `maaybe_i` |
+| `NUUM I = TOP` | `nuum_i` |
+| `NUUM (INR I) = INR TOP` | `nuum_inr_i` |
+
+P1 is an instance of the new `Polynomial.Cast.head_round_eq`: for any
+finite signature, a finite Böhm head with exactly the selected constructor's
+payload arity is cast to that constructor with every handler occurrence in
+the payloads replaced by TOP. No handler-independence hypothesis is needed.
+The theorem combines `head_round_upper` with `head_round_lower`; the latter
+uses one exact section throughout the payloads and the observation context.
+For I, the two-handler body is `h₁ h₀`, so the repaired result is `INL TOP`.
+This is a theorem about finite Böhm payloads; repair of arbitrary nonnormal
+payload programs in T1.3 remains a separate task.
+
+P2 reuses `Observation.Behavior.nuumCast_inr_eq`. Monotonicity and the
+existing fixed-point theorem `nuumCast_inr` give the upper bound.
+The successor disambiguator in `nuumCast_unfold` gives the lower bound,
+since the intersection dominates its disambiguator on every input.
+There is no fixed-point premise on x. MAAYBE rejects I by its erasure test;
+NUUM dominates MAAYBE and therefore rejects I too.
+
+All four proposed comparisons are false, with explicit finite witnesses:
+
+| Refuted comparison | Witness input | Theorem |
+| --- | --- | --- |
+| `SUUM ≤ SEMI` | `I` | `suum_not_le_semi` |
+| `SUUM ≤ UNIT` | `I` | `suum_not_le_unit` |
+| `NUUM ≤ MAAYBE` | `INR I` | `nuum_not_le_maaybe` |
+| `NUUM ≤ MAYBE` | `INR I` | `nuum_not_le_maybe` |
+
+For the first two, applying the outputs to I and BOT separates `INL TOP`
+from I: the results are TOP and BOT. For the last two, applying the outputs
+to BOT, I, and BOT separates `INR TOP` from `INR I` in the same way.
+These are checked contextual-order refutations, not bounded-search failures.
+
 ## Reproduction and dependencies
 
 ```sh
@@ -203,8 +248,10 @@ lake env leanchecker Hstar.PomagmaRules
 lake env leanchecker --fresh Hstar.PomagmaRules
 ```
 
-`Test/Headlines.lean` pins all 56 rule statements and their axiom lists,
-plus the two shared-slot equations. Regenerate it with
+`Test/Headlines.lean` pins all 56 original rule statements, the two
+shared-slot equations, the nine SKJA equations/refutations above, and the
+two supporting rounding and NUUM theorems, together with their axiom lists.
+Regenerate it with
 `python3 scripts/headlines.py` after an intentional statement change.
 The recorded checks passed with warnings as errors. The pinned axiom audit
 uses only Lean's standard `propext`, `Classical.choice`, and `Quot.sound`.
