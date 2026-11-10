@@ -201,11 +201,16 @@ $\I\obsle a$ and $a\circ a = a$, equivalently $\V\,a = a$, and $x$
 \emph{inhabits} $a$ when $a\,x = x$. The inhabitants of a closure form a
 lattice in the observational order, containing $\top$.
 
-Two closures play the role of truth values. $\Div$ is the greatest strict
-function: $\Div\,x=\bot$ if $x=\bot$ and $\Div\,x=\top$ otherwise; its
-inhabitants are $\{\bot,\top\}$. $\ty{Semi}$ has inhabitants exactly
-$\{\bot,\I,\top\}$, sending $\bot\mapsto\bot$, every $\bot\neq f\obsle\I$ to
-$\I$, and every other $f$ to $\top$. Both are values of $\A$:
+Two closures play the role of truth values. The first is defined by
+$\V$ alone, independently of $\A$:
+\[
+  \Div \;=\; \V\,\K, \qquad \Div\,x \;=\; \textstyle\bigsqcup_n \K^n\,x,
+\]
+so $\Div\,x=\bot$ if $x=\bot$ and $\Div\,x=\top$ otherwise. Thus $\Div$ is
+the greatest strict function, and its inhabitants are exactly
+$\{\bot,\top\}$. The second, $\ty{Semi}$, has inhabitants exactly
+$\{\bot,\I,\top\}$, sending $\bot\mapsto\bot$, every $\bot\neq f\obsle\I$
+to $\I$, and every other $f$ to $\top$. Both are values of $\A$:
 \[
   \A\,(\lambda r\,s.\,r) = \Div,\qquad
   \A\,(\lambda r\,s\,f.\, r\circ f\circ s) = \ty{Semi}.
@@ -236,6 +241,8 @@ for all $f,g,r,s\in\D$:
   a\,(\lambda r\,s.\ g\,(f\,r\,s)) &\obsle g\,(a\,f) \tag{H3}\label{H3}\\
   r\circ s\obsle \I &\;\Longrightarrow\; \pair{r}{s}\obsle a. \tag{H4}\label{H4}
 \end{align}
+Here $\Div=\V\,\K$ and $\B$ are fixed terms defined without reference to
+$\A$, so the clauses constrain the single unknown $a$.
 These are universal Horn clauses in the first-order language of ordered
 combinatory algebras: application is a binary operation, $\lambda$ is
 shorthand for a combinator, and the quantifiers range over elements of
@@ -387,31 +394,45 @@ preserves binary joins:
 \end{theorem}
 
 \begin{table}[t]
-\centering
-\begin{tabular}{@{}lll@{}}
+\centering\small
+\begin{tabular}{@{}llll@{}}
 \toprule
-Type & Signature & Inhabitants (examples) \\
+\multicolumn{4}{@{}l}{\emph{Polynomial types} $\A\,g_\sigma$: preserve joins} \\
+Type & $\sigma$ & Inhabitants & \\
 \midrule
-$\Div$ & $()$ & $\bot,\ \top$ \\
-$\ty{Semi}$ & $(0)$ & $\bot,\ \I,\ \top$ \\
-$\ty{Bool}$ & $(0,0)$ & exactly $\bot,\ \K,\ \K\,\I,\ \K\sqcup\K\,\I,\ \top$ \\
-$P\,\ty{Bool}\,d$ & --- & exactly $\bot,\ \K,\ \K\,\I,\ \top$ \\
-$\ty{Box}$ & $(1)$ & $\lambda h.\,h\,x$ and their joins \\
-$\ty{Option}$ & $(0,1)$ & none, $\mathrm{some}\,x$, and their joins \\
-$\ty{Sum}$ & $(1,1)$ & $\mathrm{inl}\,x$, $\mathrm{inr}\,y$, and their joins \\
-$\ty{Prod}$ & $(2)$ & $\pair{x}{y}$ and their joins \\
+$\Div$ & $()$ & $\bot,\ \top$ & exactly \\
+$\ty{Semi}$ & $(0)$ & $\bot,\ \I,\ \top$ & exactly \\
+$\ty{Boool}$ & $(0,0)$ & $\bot,\ \K,\ \Fc,\ \J,\ \top$ & exactly \\
+$\ty{Boox}$ & $(1)$ & $\bot,\ \top,\ \bx{x}$, and their joins, e.g.\ $\bx{\K}\sqcup\bx{\Fc}\obslt\bx{\J}$ & \\
+$\ty{Maaybe}$ & $(0,1)$ & $\bot,\ \top,\ \mathrm{none},\ \mathrm{some}\,x$, and their joins & \\
+$\ty{Suum}$ & $(1,1)$ & $\bot,\ \top,\ \mathrm{inl}\,x,\ \mathrm{inr}\,y$, and their joins & \\
+$\ty{Prood}$ & $(2)$ & $\bot,\ \top,\ \pair{x}{y}$, and their joins & \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Disambiguated types} $P\,a\,d$: one constructor per value} \\
+Type & Definition & Inhabitants & \\
+\midrule
+$\ty{Unit}$ & $\lambda x.\,\I\sqcup\ty{Semi}\,x$ & $\I,\ \top$ & exactly \\
+$\ty{Bool}$ & $P\,\ty{Boool}\,d$ & $\bot,\ \K,\ \Fc,\ \top$ & exactly \\
+$\ty{Box}$ & $P\,\ty{Boox}\,d$ & $\bx{x},\ \top$ \quad (least element $\bx{\bot}$) & exactly \\
+$\ty{Maybe}$ & $P\,\ty{Maaybe}\,d$ & $\bot,\ \mathrm{none},\ \mathrm{some}\,x,\ \top$ & exactly \\
+$\ty{Sum}$ & $P\,\ty{Suum}\,d$ & $\bot,\ \mathrm{inl}\,x,\ \mathrm{inr}\,y,\ \top$ & exactly \\
+$\ty{Prod}$ & $P\,\ty{Prood}\,d$ & $\pair{x}{y},\ \top$ \quad (least element $\pair{\bot}{\bot}$) & exactly \\
 \bottomrule
 \end{tabular}
-\caption{Instances of Theorem~\ref{thm:poly}. The generators of the named
-types coincide with $g_\sigma$, and each named type is proved equal to
-$\A\,g_\sigma$. Since the casts preserve joins, a join of values is a value,
-e.g.\ $\K\sqcup\K\,\I$ is a nondeterministic boolean, distinct from $\top$.
-The row $P\,\ty{Bool}\,d$ is the deterministic intersection of
-Section~\ref{sec:types}.}
+\caption{Atomic types. Here $\Fc=\K\,\I$, $\J=\K\sqcup\Fc$, $\bx{x} =
+\lambda h.\,h\,x$, $\mathrm{none}=\K$, and $x,y$ range over all of $\D$; each
+$d$ is a finite disambiguator specific to its type. The doubled vowel marks
+a polynomial type, which contains every join of its values; following
+Scott, $\ty{Boool}$ is the five-element lattice of nondeterministic
+booleans. Each disambiguated type is the intersection of its polynomial
+type with a finite test sending joins of distinct constructor terms to
+$\top$; its inhabitants are listed exhaustively.}
 \label{tab:types}
 \end{table}
 
-Table~\ref{tab:types} lists instances. The proof has two parts.
+The polynomial rows of Table~\ref{tab:types} are instances: each named
+type is proved equal to $\A\,g_\sigma$ for its signature. The proof of
+Theorem~\ref{thm:poly} has two parts.
 \emph{Rejection.} Erasing a value by giving every handler the same
 constant answer, $E_\sigma\,f = \lambda z.\, f\,(\K^{n_1} z)\dots(\K^{n_m} z)$,
 conjugates through the generator, and yields the exact equation
@@ -444,12 +465,17 @@ in particular every recursive code unfolds without an outer $\V$.
 
 Intersections come from $\V$ directly: for arbitrary $a$ and $d$, the
 closure $P\,a\,d = \V\,(a\sqcup d)$ has as inhabitants exactly the $x$ with
-$a\,x\obsle x$ and $d\,x\obsle x$. Taking $a$ to be a type and $d$ a finite
-\emph{disambiguator} that sends joins of distinct constructors to $\top$
-recovers deterministic data. For example,
-$\ty{Bool}_1 = P\,\ty{Bool}\,d$ has exactly the four inhabitants
-$\bot,\K,\K\,\I,\top$. Disambiguated options, sums, and products, whose
-values carry a single constructor, are definable in the same way. Dependent products can in principle be
+$a\,x\obsle x$ and $d\,x\obsle x$. Intersection is how deterministic data is recovered from
+polynomial types. A polynomial type contains $\bot$ and every join of its
+values: $\ty{Boox}$ contains $\bx{\K}\sqcup\bx{\Fc}$, a choice of two
+boxes, which lies strictly below $\bx{\J}$, a box containing a choice.
+Taking $a$ polynomial and $d$ a finite \emph{disambiguator} that raises
+joins of distinct constructor terms to $\top$, the intersection
+$P\,a\,d$ has exactly one constructor term per value
+(Table~\ref{tab:types}). In $\ty{Box}$ and $\ty{Prod}$ even $\bot$ is
+replaced, by $\bx{\bot}$ and $\pair{\bot}{\bot}$, and no join of two
+distinct boxes survives. The price is join preservation: $\ty{Box}$, for
+example, does not preserve binary joins. Dependent products can in principle be
 interpreted by type passing, as in Berardi's and Berline's
 models~\cite{berardi1991retractions,berline1992retractions}; we have not
 yet checked this construction in our setting.
@@ -511,8 +537,8 @@ $\A\,g_\times\,\A = \A$.
 To show that $x$ inhabits $\A\,g$ it suffices, by \eqref{eq:head}, to prove
 $g\,\I\,\I = \I$ and the Horn premise
 $r\circ s\obsle\I\Rightarrow g\,r\,s\,x\obsle x$. For example
-$\K$ inhabits $\ty{Bool}$, since
-$g_{\ty{Bool}}\,r\,s\,\K = \lambda x\,y.\ r\,(s\,x)\obsle\lambda x\,y.\,x$.
+$\K$ inhabits $\ty{Boool}$, since
+$g_{\ty{Boool}}\,r\,s\,\K = \lambda x\,y.\ r\,(s\,x)\obsle\lambda x\,y.\,x$.
 Rules of this shape, together with the closure laws for $\V$, make up an
 equational theory of types that an automated reasoner can saturate
 \cite{pomagma}; every such rule for the types of
@@ -749,6 +775,9 @@ Proposition~\ref{prop:hereditary} & \lean{Hstar.Hereditary.raw_fixes_typed} \\
 $\A\,(\lambda r\,s.\,\K)=\K$ & \lean{Hstar.TypeConstruction.Examples.a_badGenerator_not_closure} \\
 Binder laws & \lean{Behavior.aBind_head}, \lean{aBind_fusion}, \lean{aConstructor_app_sup} \\
 Strict sharing & \lean{Behavior.aBind_duplicate_strict} \\
+$\Div=\V\,\K$ & \lean{Behavior.div}, \lean{div_fixed_iff} \\
+Table~\ref{tab:types}, exact rows & \lean{rawBoool_fixed_iff}, \lean{boolCast_fixed_iff}, \lean{boxCast_fixed_iff}, \dots \\
+$\bx{\K}\sqcup\bx{\Fc}\ne\bx{\J}$ & \lean{Behavior.box_join_ne}, \lean{boxCast_not_preservesJoin} \\
 \bottomrule
 \end{tabular}
 \end{center}
