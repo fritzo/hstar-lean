@@ -1,72 +1,569 @@
 \documentclass[11pt]{article}
 
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
 \input{macros}
 
-\title{Types from Nondeterminism\\[0.3em]
-  \large Definability in the Untyped Lambda Calculus with Join}
-\author{}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Definable Data Types as Lattices\\[0.3em]
+  \large A Type Constructor from Nondeterminism}
+\author{Fritz H. Obermeyer}
 \date{}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Outline. A single finite term in the untyped lambda calculus with join
-realizes a supremum of admissible pairs in the completed contextual
-observation order. Applying this term to generators for finite Church
-polynomial signatures gives type casts that are closures and preserve
-binary joins. The construction and these properties are checked in Lean.
+Fifty years ago Scott proposed that data types be understood as lattices,
+and that a type be represented inside a universal domain by a closure:
+an idempotent map above the identity whose fixed points are the type's
+values. We revisit this program in the untyped $\lambda$-calculus extended
+with a binary join, interpreted modulo the maximal sensible observational
+theory. We study the element
+\[
+  \A \;=\; \bigsqcup\,\{\pair{r}{s} \mid r\circ s \obsle \I\},
+\]
+the supremum of all Church pairs whose composite lies below the identity,
+and prove that three descriptions of it coincide: (a) this infinitary
+supremum, taken in a completion of the observational order; (b) an explicit
+closed $\lambda$-term; and (c) the unique solution of four universal Horn
+clauses, which may be used as inference rules. Applied to a uniform
+generator, $\A$ yields a closure preserving binary joins for every finite
+polynomial signature, so that booleans, options, sums, and products are
+definable as types without any outer closure operation; these closures are
+in turn closed under function spaces and recursion. All results are
+mechanically checked in Lean~4.
 \end{abstract}
 
+%% ---------------------------------------------------------------------
 \section{Introduction}
-Introduce Scott's interpretation of types as closures \cite{scott1976data}.
-Use a small Church-encoded datatype to motivate the role of join and the
-question of which semantic type constructors can be expressed by finite terms.
 
-\section{Calculus and observations}
-Define closed \SKJ{} terms, solvability observations, and the induced
-contextual order. Explain how the observation completion is formed and
-where finite B\"ohm approximations enter the argument.
-
-\section{A finite term for the admissible-pair supremum}
-Write $\pair{r}{s} = \lambda f.\, f\,r\,s$ for a Church pair. In the
-completed observation order, the target is
+In \emph{Data Types as Lattices}~\cite{scott1976data}, Scott showed that a
+single domain, the powerset $P\omega$, contains every countably based
+continuous lattice as a \emph{retract}. A particularly convenient class
+of retracts are the \emph{closures}: maps $a$ with $\I \obsle a = a\circ a$.
+A closure is determined by its image, its image is a lattice, and the
+values of the type are exactly the fixed points $a\,x = x$. Scott further
+observed that the least closure above an arbitrary map is itself definable,
 \[
-  A = \bigsqcup \{\pair{r}{s} \mid r \circ s \obsle I\}.
+  \V\,a \;=\; \Y\bigl(\lambda b.\ \I \sqcup a\circ b\bigr),
 \]
-State the exact denotation theorem for the finite witness. Explain how
-adaptive masks retain an observation of the whole pair, then outline the
-enumeration of finite certificates and the checker compiled into \SKJ.
+so that ``the type of types'' is again a type. Types become terms, type
+constructors become functions on terms, and type checking becomes equation
+solving within one untyped world.
 
-\section{Algebraic characterization}
-State the finite universal Horn specification drawn from Pomagma's
-rules \cite{pomagma}. Explain why it uniquely determines the same
-constructor among concrete behaviors.
+This paper asks how far Scott's program can be carried out \emph{by
+definable means} in a purely syntactic setting: the untyped
+$\lambda$-calculus with a binary join $\sqcup$ (a may-nondeterministic
+choice), modulo the observational theory $\mathcal{H}^*$ in which two terms
+are equal when no context distinguishes their convergence. Join is
+essential. It allows one term to aggregate infinitely many alternatives,
+and it gives the observational order a lattice structure in which types
+can be taken as suprema.
 
-\section{Polynomial types as closures}
-Use the Church encoding of an option type as a running example. State the
-uniform closure and binary join preservation theorems for every finite
-signature, and illustrate what the cast does to a join of alternatives.
+Our central object is a single combinator that aggregates
+\emph{all} ways of transporting a value through an admissible pair. Write
+$\pair{r}{s} = \lambda f.\, f\,r\,s$ for a Church pair, and call $(r,s)$
+\emph{admissible} when $r\circ s\obsle \I$; nothing is assumed about
+$s\circ r$. Define
+\begin{equation}\label{eq:A}
+  \A \;=\; \bigsqcup\,\{\pair{r}{s} \mid r\circ s \obsle \I\}.
+\end{equation}
+Then $\A\,g = \bigsqcup_{r\circ s\obsle\I} g\,r\,s$ joins a generator $g$ over
+all admissible pairs. For instance, if $g\,r\,s\,f = r\circ f\circ s$ then
+$\A\,g$ sends every $f$ to the join of all its admissible conjugates.
 
-\section{Related work and scope}
-Compare $A$ with \emph{Simple} \cite[\S3.6]{obermeyer2009automated}.
-Their equality remains open. Place the observational argument alongside classical B\"ohm tree
-semantics \cite{barendregt1984lambda} and work on interaction equivalence
-\cite{accattoli2025interaction}. Identify the open questions about
-application on the completion and general hereditary casts.
+\paragraph{Contributions.}
+\begin{enumerate}
+\item \textbf{Three characterizations of $\A$}
+  (Theorem~\ref{thm:main}). For an element $a$ of the observational
+  quotient, the following are equivalent: $a$ is the supremum
+  \eqref{eq:A} computed in a complete lattice of observations; $a$ is the
+  denotation of an explicit closed term $\Atm$; and $a$ satisfies four
+  universal Horn clauses. In particular the supremum is
+  \emph{definable}, and it is characterized by finitely many algebraic laws
+  without reference to its large implementation.
+\item \textbf{Data types from one constructor}
+  (Theorem~\ref{thm:poly}). For every finite polynomial signature $\sigma$
+  there is a uniform generator $g_\sigma$ such that $\A\,g_\sigma$ is a
+  closure preserving binary joins. Booleans, options, sums, products, and
+  their nondeterministic values arise this way, with no outer $\V$. These
+  closures are closed under hereditary function spaces and recursion
+  (Theorem~\ref{thm:grammar}).
+\item \textbf{A mechanized development.} Every theorem stated here is
+  checked in Lean~4~\cite{demoura2021lean} against a concrete
+  observational semantics, using no axioms beyond Lean's standard three
+  (Appendix~\ref{app:lean}).
+\end{enumerate}
 
+The construction of $\Atm$ is not an encoding of a known domain-theoretic
+operation; it is an enumeration of finite certificates whose correctness
+depends on a density argument specific to $\mathcal{H}^*$
+(Section~\ref{sec:construction}). The Horn clauses, by contrast, are short
+enough to serve as inference rules in an equational reasoner, and were
+in fact first used that way~\cite{pomagma,obermeyer2009automated}.
+
+%% ---------------------------------------------------------------------
+\section{The $\lambda$-calculus with join}\label{sec:calculus}
+
+\paragraph{Terms and observations.}
+Terms are $M,N ::= x \mid \lambda x.M \mid M\,N \mid M\sqcup N$, with
+$\beta$-reduction, join associative, commutative and idempotent, and
+$(M\sqcup N)\,P = M\,P\sqcup N\,P$. A closed term \emph{converges} when
+some choice of branches has a head normal form. Equivalently, every closed
+term is generated by application from the combinators
+\[
+  \Sc\,f\,g\,x = f\,x\,(g\,x),\qquad \K\,x\,y = x,\qquad \J\,x\,y = x\sqcup y,
+\]
+and the mechanization works with this combinatory presentation.
+The \emph{observational preorder} is $M\obsle N$ iff for every context $C$,
+convergence of $C[M]$ implies convergence of $C[N]$. Let $\D$ be the
+quotient of closed terms by the induced equivalence; this is the
+nondeterministic extension of the maximal sensible theory
+$\mathcal{H}^*$~\cite{hyland1976syntactic,wadsworth1976relation,barendregt1984lambda,deliguoro1995nondeterministic}.
+
+We use the following facts, all mechanized. $\D$ is a partial order with
+least element $\bot$ (any unsolvable term), greatest element $\top = \Y\,\K$,
+and binary joins given by $\J$. It is extensional, and a context lemma
+holds: applicative contexts suffice. Application is monotone in both
+arguments, so
+\[
+  f\,x \sqcup f\,y \;\obsle\; f\,(x\sqcup y),
+\]
+but this inequality is in general strict: definable functions need not
+preserve joins of their arguments. This failure of additivity is the main
+technical difficulty below; it is why a single observation of
+$\A\,g$ must be attributed to a single admissible pair rather than to a
+mixture of components drawn from several pairs.
+Finally, every successful context has a \emph{finite} Böhm-tree
+approximant that still succeeds.
+
+\paragraph{The completed observation order.}
+$\D$ is not complete, so \eqref{eq:A} must be interpreted somewhere.
+For $b\in\D$ let $\mathrm{tr}(b)$ be the set of argument lists (of closed
+terms) under which $b$ converges. By the context lemma,
+$b\obsle c$ iff $\mathrm{tr}(b)\subseteq \mathrm{tr}(c)$. Let $\Dhat$ be the
+family of sets $U$ equal to the union of the profiles $\mathrm{tr}(b)$
+contained in $U$. Ordered by inclusion, $\Dhat$ is a complete lattice with
+suprema given by unions, and $\emb(b)=\mathrm{tr}(b)$ is an order embedding
+$\D\hookrightarrow\Dhat$ that preserves binary joins and whose image is
+join-dense. Crucially, $\emb$ also preserves the suprema of fixed-point
+unfoldings:
+\begin{equation}\label{eq:fix}
+  \emb(\Y f) \;=\; \textstyle\bigsqcup_n \emb(f^n\,\bot).
+\end{equation}
+(The ideal completion would not do: it adds new elements above existing
+infinite suprema and so does not preserve them.) We define
+$\A\in\Dhat$ by \eqref{eq:A}, the supremum ranging over admissible pairs of
+$\D$. Application is \emph{not} extended to $\Dhat$, and we make no claim
+that $\Dhat$ is a model of the $\lambda$-calculus; it serves only to state
+the supremum and to compare it with arbitrary upper bounds, definable or
+not.
+
+%% ---------------------------------------------------------------------
+\section{Types as closures}\label{sec:closures}
+
+Following Scott, a \emph{type} is a closure $a\in\D$, i.e.\
+$\I\obsle a$ and $a\circ a = a$, equivalently $\V\,a = a$, and $x$
+\emph{inhabits} $a$ when $a\,x = x$. The inhabitants of a closure form a
+lattice in the observational order, containing $\top$.
+
+Two closures play the role of truth values. $\Div$ is the greatest strict
+function: $\Div\,x=\bot$ if $x=\bot$ and $\Div\,x=\top$ otherwise; its
+inhabitants are $\{\bot,\top\}$. $\ty{Semi}$ has inhabitants exactly
+$\{\bot,\I,\top\}$, sending $\bot\mapsto\bot$, every $\bot\neq f\obsle\I$ to
+$\I$, and every other $f$ to $\top$. Both are values of $\A$:
+\[
+  \A\,(\lambda r\,s.\,r) = \Div,\qquad
+  \A\,(\lambda r\,s\,f.\, r\circ f\circ s) = \ty{Semi}.
+\]
+The first says the greatest admissible retraction is $\Div$; admissible
+retractions are strict since $r\,\bot\obsle r\,(s\,\bot)\obsle\bot$.
+
+\paragraph{Why $\A$ should produce closures.}
+Consider a generator $g$ that \emph{transports} a value along $(r,s)$, as in
+the $\ty{Semi}$ example. Extensivity $f\obsle \A\,g\,f$ comes from the
+admissible pair $\pair{\I}{\I}$. Admissible pairs compose,
+$(r\circ r')\circ(s'\circ s)\obsle\I$, which suggests
+$\A\,g\circ\A\,g\obsle \A\,g$. But this naive argument is not valid: it
+would need $r\,(\bigsqcup_i y_i) = \bigsqcup_i r\,y_i$, and $r$ need not
+preserve joins. Idempotence therefore requires an argument about finite
+observations, which we give for polynomial generators in
+Section~\ref{sec:types}. Some restriction on generators is unavoidable:
+$\A\,(\lambda r\,s.\,\K) = \K$ is not a closure.
+
+%% ---------------------------------------------------------------------
+\section{Three characterizations of $\A$}\label{sec:main}
+
+Write $\B\,f\,g = f\circ g$, and consider the following clauses on $a\in\D$,
+for all $f,g,r,s\in\D$:
+\begin{align}
+  a\,f &\obsle f\,\Div\,\top \tag{H1}\label{H1}\\
+  a\,\B &\obsle \I \tag{H2}\label{H2}\\
+  a\,(\lambda r\,s.\ g\,(f\,r\,s)) &\obsle g\,(a\,f) \tag{H3}\label{H3}\\
+  r\circ s\obsle \I &\;\Longrightarrow\; \pair{r}{s}\obsle a. \tag{H4}\label{H4}
+\end{align}
+These are universal Horn clauses in the first-order language of ordered
+combinatory algebras: application is a binary operation, $\lambda$ is
+shorthand for a combinator, and the quantifiers range over elements of
+$\D$, not over arbitrary set-theoretic functions.
+
+\begin{theorem}[Three characterizations]\label{thm:main}
+There is an explicit closed term $\Atm$ such that for every $a\in\D$ the
+following are equivalent:
+\begin{enumerate}
+\item[(a)] $\emb(a) = \bigsqcup\{\emb\pair{r}{s} \mid r\circ s\obsle\I\}$ in
+  $\Dhat$;
+\item[(b)] $a = \den{\Atm}$;
+\item[(c)] $a$ satisfies \eqref{H1}--\eqref{H4}.
+\end{enumerate}
+In particular, the supremum \eqref{eq:A} is definable, and
+\eqref{H1}--\eqref{H4} have exactly one solution in $\D$.
+\end{theorem}
+
+The equivalence (a)$\Leftrightarrow$(b) is the definability theorem,
+proved in Section~\ref{sec:construction}; given it, (b) implies (a) and
+the converse holds because $\emb$ reflects order. That $\den{\Atm}$
+satisfies (c) follows from the \emph{head rule} for $\A$: for every
+callback $f$ and arguments $\vec x$,
+\begin{equation}\label{eq:head}
+  \A\,f\,\vec x \obsle z \iff
+  \forall r\,s.\ r\circ s\obsle\I \Rightarrow f\,r\,s\,\vec x\obsle z,
+\end{equation}
+which expresses that every successful observation of $\A\,f\,\vec x$ is an
+observation of a single admissible instance. For instance,
+\eqref{H1} holds since admissible $r$ are strict, hence $r\obsle\Div$, and
+$s\obsle\top$; \eqref{H3} holds since $g\,(f\,r\,s)\obsle g\,(\A\,f)$ by
+monotonicity.
+
+\paragraph{The Horn clauses force leastness.}
+The substantive direction is (c)$\Rightarrow$(b): an \emph{arbitrary}
+$a$ satisfying the clauses is no larger than $\A$. Clause \eqref{H4} gives
+$\A\obsle a$. For the converse:
+\begin{enumerate}
+\item By \eqref{H1}, $a\obsle\pair{\top}{\top}$, so every observation of $a$
+  is an observation of a pair-shaped value.
+\item Clause \eqref{H3} says that $a$ is \emph{natural} for the product
+  signature: it is a fixed point of $\A\,g_{\times}$, the product cast of
+  Section~\ref{sec:types}, which is already known to be a closure.
+\item A rounding lemma for that closure reduces any bound on its fixed
+  points to bounds on finite joins of genuine Church pairs
+  $\pair{r}{s}\obsle a$. This is the observational core of the argument,
+  proved by finite Böhm approximation; it does not reconstruct a pair from
+  separately chosen projections.
+\item For each such pair, \eqref{H2} gives
+  $r\circ s = \pair{r}{s}\,\B\obsle a\,\B\obsle\I$; so the pair is
+  admissible and lies below $\A$.
+\end{enumerate}
+
+\begin{remark}[The clauses are not redundant]
+\eqref{H3} cannot be dropped. Let $E\,x = x\,\bot$ and
+$P\,f = f\,E\,(\K\sqcup f\,\bot\,\top)$. Then $U = \A\sqcup P$ satisfies
+\eqref{H1}, \eqref{H2}, and \eqref{H4}, yet $\A\obslt U$: with
+$c\,r\,s = \K\,(\K\,\I)\sqcup r\circ s$ one computes
+$\A\,c\,\bot\,\top\,\bot = \bot$ while $P\,c\,\bot\,\top\,\bot = \top$.
+\end{remark}
+
+\begin{remark}[Complexity]
+Observational comparison on closed terms is $\Pi^0_2$, so the literal
+Horn presentation has a $\Pi^0_3$ upper bound. Since it is equivalent to
+equality with a fixed term, the property it defines is in fact $\Pi^0_2$.
+\end{remark}
+
+%% ---------------------------------------------------------------------
+\section{The explicit term}\label{sec:construction}
+
+We now outline how a single closed term realizes \eqref{eq:A}. Since
+every closed term is a finite object, the natural plan is to enumerate
+candidate pairs and join them,
+\[
+  \Atm \;=\; \lambda f.\ \textstyle\bigsqcup_{n} D_n\,f,
+\]
+where $D_n$ is the $n$-th accepted pair or $\bot$, and the infinite join is
+an unfolding of $\Y$, hence a supremum in $\Dhat$ by \eqref{eq:fix}. The
+obstacle is that admissibility $r\circ s\obsle\I$ is not decidable. We
+replace the family of all admissible pairs by a dense subfamily whose
+admissibility \emph{is} decidable.
+
+\paragraph{Density of masked pairs.}
+Given finite Böhm approximants of $r$ and $s$ and a finite rank $d$, we
+insert finite projections (\emph{masks}, each below $\I$) into the pair,
+using one shared mask for both components so that the correlation
+between $r$ and $s$ is preserved. Masking preserves admissibility. The key
+lemma is that every successful observation of $\pair{r}{s}$ survives
+masking at sufficient rank, and that masks can be chosen \emph{adaptively}
+so that the masked composite $r'\circ s'$ has a normal form computed from a
+finite certificate. Masks are synthesized by a well-founded induction that
+alternates rank with the size of normalization certificates, so that
+the generated syntax may grow under substitution while the induction
+measure still decreases. Admissibility of a masked pair then reduces to a
+decidable comparison of a finite Böhm tree with $\I$ (up to $\eta$). Hence
+\[
+  \A = \textstyle\bigsqcup\{\emb\pair{r'}{s'} \mid (r',s') \text{ accepted}\}.
+\]
+
+\paragraph{A checker inside the calculus.}
+Rather than running mask synthesis inside the calculus, $\Atm$ enumerates
+finite \emph{certificates}: the syntax of $r$ and $s$, a mask chain, and a
+normalization derivation for the masked composite. A checker validates the
+certificate, computes the normal composite, and compares it with $\I$;
+accepted inputs yield the masked pair, and all other inputs, including
+malformed ones, yield $\bot$. Soundness follows from the normalization
+theorem; coverage holds because the synthesis of the previous paragraph
+produces an accepted certificate for every member of the dense family.
+
+The checker is written as a first-order program over binary trees and
+compiled to combinators by verified bracket abstraction. Each phase
+(parsing, certificate validation, normalization, comparison) is proved to
+terminate with the specified result on \emph{every} raw input, so no
+assumption that a computable function is $\lambda$-definable is used: the
+term $\Atm$ is constructed, not postulated. The outer enumerator applies the
+callback $f$ to the two components of a \emph{single} decoded pair, with the
+join taken outside all quotations. Enumerating the two components
+independently would lose their correlation; compare the strict inequality
+of Section~\ref{sec:reasoning}.
+
+%% ---------------------------------------------------------------------
+\section{Data types}\label{sec:types}
+
+\paragraph{Polynomial signatures.}
+A finite \emph{signature} $\sigma = (n_1,\dots,n_m)$ lists the payload
+arities of $m$ constructors. A Church-encoded value of $\sigma$ takes one
+handler per constructor. Write
+$\mathrm{post}_n\,s\,h = \lambda x_1\dots x_n.\ s\,(h\,x_1\dots x_n)$ and
+define the generator
+\[
+  g_\sigma\,r\,s\,f\,h_1\dots h_m \;=\;
+    r\,\bigl(f\,(\mathrm{post}_{n_1}\,s\,h_1)\dots(\mathrm{post}_{n_m}\,s\,h_m)\bigr).
+\]
+Thus $\A\,g_\sigma\,f$ transports each handler's answers through every
+admissible section and retracts the result. Payloads are untyped.
+
+\begin{theorem}[Polynomial types]\label{thm:poly}
+For every finite signature $\sigma$, $\A\,g_\sigma$ is a closure and
+preserves binary joins:
+\[
+  \V(\A\,g_\sigma) = \A\,g_\sigma,\qquad
+  \A\,g_\sigma\,(f\sqcup h) = \A\,g_\sigma\,f\sqcup\A\,g_\sigma\,h.
+\]
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Type & Signature & Inhabitants (examples) \\
+\midrule
+$\Div$ & $()$ & $\bot,\ \top$ \\
+$\ty{Semi}$ & $(0)$ & $\bot,\ \I,\ \top$ \\
+$\ty{Bool}$ & $(0,0)$ & exactly $\bot,\ \K,\ \K\,\I,\ \K\sqcup\K\,\I,\ \top$ \\
+$\ty{Box}$ & $(1)$ & $\lambda h.\,h\,x$ and their joins \\
+$\ty{Option}$ & $(0,1)$ & none, $\mathrm{some}\,x$, and their joins \\
+$\ty{Sum}$ & $(1,1)$ & $\mathrm{inl}\,x$, $\mathrm{inr}\,y$, and their joins \\
+$\ty{Prod}$ & $(2)$ & $\pair{x}{y}$ and their joins \\
+\bottomrule
+\end{tabular}
+\caption{Instances of Theorem~\ref{thm:poly}. The generators of the named
+types coincide with $g_\sigma$, and each named type is proved equal to
+$\A\,g_\sigma$. Since the casts preserve joins, a join of values is a value,
+e.g.\ $\K\sqcup\K\,\I$ is a nondeterministic boolean, distinct from $\top$.}
+\label{tab:types}
+\end{table}
+
+Table~\ref{tab:types} lists instances. The proof has two parts.
+\emph{Rejection.} Erasing a value by giving every handler the same
+constant answer, $E_\sigma\,f = \lambda z.\, f\,(\K^{n_1} z)\dots(\K^{n_m} z)$,
+conjugates through the generator, and yields the exact equation
+\[
+  E_\sigma\,(\A\,g_\sigma\,f) \;=\; \ty{Semi}\,(E_\sigma\,f).
+\]
+Hence the output of the cast is $\top$, is $\bot$, or erases to $\I$; inputs
+with $E_\sigma\,f\not\obsle\I$ are raised to $\top$.
+\emph{Rounding.} On valid inputs, every finite observation of the cast is an
+observation of a finite join of constructor terms below it, obtained by
+rounding a finite Böhm approximant to constructor form; on such joins the
+cast is the identity by naturality. Together these give idempotence and
+join preservation without assuming that any retraction preserves joins.
+
+\paragraph{Function spaces and recursion.}
+Closures are closed under the hereditary arrow
+$s\to t = \lambda f\,x.\ t\,(f\,(s\,x))$, and recursion is interpreted
+within closures by $\mu_\V F = \Y\,(\V\circ F)$, the least closure $c$ with
+$F\,c\obsle c$. Raw recursion would fail: $\Y\,\I=\bot$ is not a closure,
+whereas $\mu_\V X.X = \I$.
+
+\begin{theorem}[Type codes]\label{thm:grammar}
+Every closed code of the grammar
+$T ::= X \mid T\to T \mid \A\,g_\sigma \mid \mu_\V X.\,T$
+(optionally with further atomic closures) compiles to a closed term that is a
+closure. If $F$ maps closures to closures then $\mu_\V F = F(\mu_\V F)$;
+in particular every recursive code unfolds without an outer $\V$.
+\end{theorem}
+
+\paragraph{Hereditary binding.}
+Theorem~\ref{thm:poly} binds the admissible pair only in covariant
+position. For a simple type $\tau$ over one atom $\alpha$, define the
+positive and negative actions of a pair by $(\tau^+,\tau^-) = (r,s)$ at
+$\alpha$ and $(\tau_1\to\tau_2)^{\pm} = \tau_1^{\mp}\to\tau_2^{\pm}$, and let
+$h_\tau\,r\,s = \tau^+$. For Church numerals
+$\tau=(\alpha\to\alpha)\to\alpha\to\alpha$,
+\[
+  \A\,h_\tau\,f = \textstyle\bigsqcup_{r\circ s\obsle\I}
+    \lambda h\,x.\ r\,\bigl(f\,(s\circ h\circ r)\,(s\,x)\bigr).
+\]
+
+\begin{proposition}\label{prop:hereditary}
+$\A\,h_\tau$ is extensive, and $\A\,h_\tau\,M = M$ for every closed simply
+typed $\lambda$-term $M:\tau$, where typed terms may also use $\bot$,
+$\top$ and joins at every type. For Church numerals, $\A\,h_\tau$ also fixes
+a nonbottom infinite numeral.
+\end{proposition}
+
+\begin{conjecture}\label{conj:hereditary}
+$\A\,h_\tau$ is a closure for every simple type $\tau$.
+\end{conjecture}
+
+The proposition is proved by a logical relation that relates
+$x$ to $y$ at $\alpha$ when $x\obsle s\,y$ or $y=\top$; monotonicity of the
+single shared section $s$ lets the relation absorb joins. The conjecture
+has been reduced to a coverage property of typed observations.
+
+%% ---------------------------------------------------------------------
+\section{Reasoning with $\A$}\label{sec:reasoning}
+
+By Theorem~\ref{thm:main}, any law valid for $\den{\Atm}$ is a semantic
+consequence of \eqref{H1}--\eqref{H4}. In practice a small set of derived
+binder laws suffices for equational reasoning about types without
+unfolding $\Atm$. Writing $\A\,r\,s.\,M$ for $\A\,(\lambda r\,s.\,M)$, the
+following are all checked:
+\begin{align*}
+  \A\,\B &= \I, &
+  \A\,\PAIR &= \A, \\
+  \A\,r\,s.\,f\,(r\circ s) &= f\,\I, &
+  \A\,r\,s.\,m &= m \quad (r,s\notin m), \\
+  (\A\,f)\,x &= \A\,r\,s.\,f\,r\,s\,x, &
+  \A\,(f\sqcup g) &= \A\,f\sqcup\A\,g, \\
+  g\,(\A\,f) &= \A\,r\,s.\,g\,(f\,r\,s) \quad (g \text{ preserves joins}). &&
+\end{align*}
+In argument position only the inequality \eqref{H3} holds in general, and
+sharing is strict:
+\[
+  \A\,r\,s.\,\pair{\pair{r}{s}}{\pair{r}{s}} \;\obslt\; \pair{\A}{\A}.
+\]
+Composing with Theorem~\ref{thm:poly}, the product cast fixes $\A$ itself,
+$\A\,g_\times\,\A = \A$.
+
+\paragraph{Type checking.}
+To show that $x$ inhabits $\A\,g$ it suffices, by \eqref{eq:head}, to prove
+$g\,\I\,\I = \I$ and the Horn premise
+$r\circ s\obsle\I\Rightarrow g\,r\,s\,x\obsle x$. For example
+$\K$ inhabits $\ty{Bool}$, since
+$g_{\ty{Bool}}\,r\,s\,\K = \lambda x\,y.\ r\,(s\,x)\obsle\lambda x\,y.\,x$.
+Rules of this shape, together with the closure laws for $\V$, make up an
+equational theory of types that an automated reasoner can saturate
+\cite{pomagma}; every such rule for the types of
+Section~\ref{sec:types} has a checked counterpart.
+
+%% ---------------------------------------------------------------------
+\section{Toward an operational semantics}\label{sec:operational}
+
+The semantics above is observational: terms are compared by their
+convergence in all contexts, and $\A$ is accessed through its
+characterizations rather than reduced. A natural next step, and our
+near-term goal, is an operational account of $\A$ as a primitive: a
+reduction relation on the calculus extended with a constant $\A$, sound
+for $\mathcal{H}^*$ and adequate for convergence, in which the binder laws
+of Section~\ref{sec:reasoning} are oriented as rewrite rules and acceptance
+of an inhabitant is decided by the premise of \eqref{eq:head}. Since $\Atm$
+is definable, any such extension is conservative. Partial evidence is
+encouraging: a restricted indexed system of binder rewrites is terminating
+and confluent, while the unrestricted system of upper-bound rewrites is
+provably not confluent, so some restriction is necessary. We expect such
+an operational semantics to give a cast-inserting translation of typed
+languages, beginning with System~F, whose soundness theorem would read
+$\Gamma\vdash M:T\Rightarrow\den{T}\,\den{M} = \den{M}$.
+
+%% ---------------------------------------------------------------------
+\section{Related work and open problems}\label{sec:related}
+
+Scott~\cite{scott1976data} introduced closures and the combinator $\V$ in
+$P\omega$, and later studied the theories of the $\lambda$-calculus that such
+constructions relate~\cite{scott1980relating}. McCracken~\cite{mccracken1979}
+interpreted polymorphic types as retracts of a universal domain; Amadio and
+Curien~\cite{amadio1998domains} survey these techniques. Our setting differs
+in that the domain is the term model of an observational theory, and every
+type is required to be the denotation of a closed term. The observational
+theory $\mathcal{H}^*$ is due to Hyland and Wadsworth
+\cite{hyland1976syntactic,wadsworth1976relation}; nondeterministic and
+concurrent extensions were studied by de'Liguoro and Piperno
+\cite{deliguoro1995nondeterministic} and by Dezani-Ciancaglini, de'Liguoro
+and Piperno \cite{dezani1998filter}. The
+constructor $\A$ was proposed, under the name \emph{Simple}, in the
+author's dissertation~\cite[\S3.6]{obermeyer2009automated}, whose
+definition includes an outer $\V$; whether it coincides with $\A$ is open.
+Other observational equivalences, such as interaction
+equivalence~\cite{accattoli2025interaction}, may support analogous
+constructions.
+
+\paragraph{Open problems.}
+(1) Conjecture~\ref{conj:hereditary}, and more generally which generators
+yield closures. (2) Extending application to $\Dhat$ and relating it to
+Scott's $D_\infty$ or $P\omega$. (3) Whether there is a universal
+retraction $p$ in $\D$, i.e.\ with $p\,p = p$, $p\,x\circ p\,x = p\,x$, and
+$p\,x = x$ for every idempotent $x$. (4) The operational semantics of
+Section~\ref{sec:operational}. (5) A small or efficient term $\Atm$: ours is
+explicit but large, and simpler candidate enumerations are known to lie
+below $\A$ without being known to reach it.
+
+%% ---------------------------------------------------------------------
 \appendix
-\section{Lean artifact}
-Record the artifact revision and replay commands. Map the paper's statements
-to the Lean~4 \cite{demoura2021lean} declarations.
-\begin{itemize}
-  \item Definability: \texttt{aConstructor\_eq\_A}
-  \item Algebraic uniqueness: \texttt{eq\_aConstructor\_of\_aTheory}
-  \item Polynomial casts: \texttt{raw\_closure} and \texttt{raw\_preservesJoin}
-\end{itemize}
+\section{Lean artifact}\label{app:lean}
+
+The development is a Lean~4 library with pinned Lean and Mathlib versions.
+Terms have exactly four constructors ($\Sc$, $\K$, $\J$, application);
+there are no added axioms or placeholder proofs, and every theorem below
+depends only on \texttt{propext}, \texttt{Classical.choice}, and
+\texttt{Quot.sound}. Declarations were replayed with
+\texttt{lake env leanchecker}, which uses Lean's kernel. The namespace
+\lean{Hstar.Observation} is omitted.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Statement & Lean declaration \\
+\midrule
+Theorem~\ref{thm:main} & \lean{Behavior.a_tfae} \\
+\quad (a)$\Leftrightarrow$(b) & \lean{Completion.aConstructor_eq_A} \\
+\quad (c)$\Rightarrow$(b) & \lean{Behavior.eq_aConstructor_of_aTheory} \\
+\quad (b)$\Rightarrow$(c) & \lean{Behavior.aSpec_aConstructor} \\
+Head rule \eqref{eq:head} & \lean{Behavior.aConstructor_head_le_iff} \\
+Completion, \eqref{eq:fix} & \lean{Completion.embed_le_iff}, \lean{Completion.embed_fixed} \\
+Remark on \eqref{H3} & \lean{Behavior.ALeastnessExample.a_lt_u}, \lean{not_proodNatural} \\
+Theorem~\ref{thm:poly} & \lean{Hstar.Polynomial.raw_closure}, \lean{raw_preservesJoin} \\
+Rejection equation & \lean{Hstar.Polynomial.Cast.erase_raw} \\
+Theorem~\ref{thm:grammar} & \lean{Hstar.TypeConstruction.Code.closedTerm_isClosure}, \lean{denote_mu_unfold} \\
+Proposition~\ref{prop:hereditary} & \lean{Hstar.Hereditary.raw_fixes_typed} \\
+$\A\,(\lambda r\,s.\,\K)=\K$ & \lean{Hstar.TypeConstruction.Examples.a_badGenerator_not_closure} \\
+Binder laws & \lean{Behavior.aBind_head}, \lean{aBind_fusion}, \lean{aConstructor_app_sup} \\
+Strict sharing & \lean{Behavior.aBind_duplicate_strict} \\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \bibliographystyle{plain}
 \bibliography{references}

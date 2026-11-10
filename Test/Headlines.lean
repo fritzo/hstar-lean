@@ -2123,6 +2123,40 @@ info: 'Hstar.Observation.Behavior.embed_eq_A_of_aTheory' depends on axioms: [pro
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.embed_eq_A_of_aTheory
 /--
+info: Hstar.Observation.Behavior.aSpec_aConstructor : Hstar.Observation.Behavior.aConstructor.ASpec
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aSpec_aConstructor
+/--
+info: 'Hstar.Observation.Behavior.aSpec_aConstructor' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aSpec_aConstructor
+/--
+info: Hstar.Observation.Behavior.a_tfae : ∀ (a : Hstar.Observation.Behavior),
+  [Hstar.Observation.Completion.embed a = Hstar.Observation.Completion.A, a = Hstar.Observation.Behavior.aConstructor,
+      a.ASpec].TFAE
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.a_tfae
+/--
+info: 'Hstar.Observation.Behavior.a_tfae' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.a_tfae
+/--
+info: Hstar.Observation.Behavior.aConstructor_app_sup : ∀ (f g : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.aConstructor.app (f ⊔ g) =
+    Hstar.Observation.Behavior.aConstructor.app f ⊔ Hstar.Observation.Behavior.aConstructor.app g
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aConstructor_app_sup
+/--
+info: 'Hstar.Observation.Behavior.aConstructor_app_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aConstructor_app_sup
+/--
 info: Hstar.Term.aConstructor_def : Hstar.Term.aConstructor = Hstar.Term.aConstructorBody
 -/
 #guard_msgs in

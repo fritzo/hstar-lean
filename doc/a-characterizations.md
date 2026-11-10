@@ -56,6 +56,7 @@ The exact interfaces are:
 
 | Characterization | Definitions and checked theorems |
 | --- | --- |
+| All three, as one TFAE | `Behavior.a_tfae`, `Behavior.ASpec`, `Behavior.aSpec_aConstructor` |
 | Specified supremum | `Completion.A`, `Completion.A_eq_sSup_terms` |
 | Unique algebraic solution | `Behavior.eq_aConstructor_of_aTheory`, `Behavior.embed_eq_A_of_aTheory` |
 | Explicit finite implementation | `Term.aConstructor`, `Term.aConstructor_def`, `Completion.aConstructor_eq_A`, `Completion.a_definable` |
