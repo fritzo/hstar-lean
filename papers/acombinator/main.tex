@@ -1,0 +1,74 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\input{macros}
+
+\title{Types from Nondeterminism\\[0.3em]
+  \large Definability in the Untyped Lambda Calculus with Join}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Outline. A single finite term in the untyped lambda calculus with join
+realizes a supremum of admissible pairs in the completed contextual
+observation order. Applying this term to generators for finite Church
+polynomial signatures gives type casts that are closures and preserve
+binary joins. The construction and these properties are checked in Lean.
+\end{abstract}
+
+\section{Introduction}
+Introduce Scott's interpretation of types as closures \cite{scott1976data}.
+Use a small Church-encoded datatype to motivate the role of join and the
+question of which semantic type constructors can be expressed by finite terms.
+
+\section{Calculus and observations}
+Define closed \SKJ{} terms, solvability observations, and the induced
+contextual order. Explain how the observation completion is formed and
+where finite B\"ohm approximations enter the argument.
+
+\section{A finite term for the admissible-pair supremum}
+Write $\pair{r}{s} = \lambda f.\, f\,r\,s$ for a Church pair. In the
+completed observation order, the target is
+\[
+  A = \bigsqcup \{\pair{r}{s} \mid r \circ s \obsle I\}.
+\]
+State the exact denotation theorem for the finite witness. Explain how
+adaptive masks retain an observation of the whole pair, then outline the
+enumeration of finite certificates and the checker compiled into \SKJ.
+
+\section{Algebraic characterization}
+State the finite universal Horn specification drawn from Pomagma's
+rules \cite{pomagma}. Explain why it uniquely determines the same
+constructor among concrete behaviors.
+
+\section{Polynomial types as closures}
+Use the Church encoding of an option type as a running example. State the
+uniform closure and binary join preservation theorems for every finite
+signature, and illustrate what the cast does to a join of alternatives.
+
+\section{Related work and scope}
+Compare $A$ with \emph{Simple} \cite[\S3.6]{obermeyer2009automated}.
+Their equality remains open. Place the observational argument alongside classical B\"ohm tree
+semantics \cite{barendregt1984lambda} and work on interaction equivalence
+\cite{accattoli2025interaction}. Identify the open questions about
+application on the completion and general hereditary casts.
+
+\appendix
+\section{Lean artifact}
+Record the artifact revision and replay commands. Map the paper's statements
+to the Lean~4 \cite{demoura2021lean} declarations.
+\begin{itemize}
+  \item Definability: \texttt{aConstructor\_eq\_A}
+  \item Algebraic uniqueness: \texttt{eq\_aConstructor\_of\_aTheory}
+  \item Polynomial casts: \texttt{raw\_closure} and \texttt{raw\_preservesJoin}
+\end{itemize}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
