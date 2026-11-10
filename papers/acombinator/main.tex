@@ -64,9 +64,12 @@ A closure is determined by its image, its image is a lattice, and the
 values of the type are exactly the fixed points $a\,x = x$. Scott further
 observed that the least closure above an arbitrary map is itself definable,
 \[
-  \V\,a \;=\; \Y\bigl(\lambda b.\ \I \sqcup a\circ b\bigr),
+  \V \;=\; \lambda a\,x.\ \Y\bigl(\lambda y.\ x \sqcup a\,y\bigr),
 \]
-so that ``the type of types'' is again a type. Types become terms, type
+and that $\V$ is itself a closure whose fixed points are exactly the
+closures~\cite[Thm.~5.5]{scott1976data}, crediting the idea of closures as a
+``universe'' to Martin-L\"of and Hancock. The type of types is again a
+type. Types become terms, type
 constructors become functions on terms, and type checking becomes equation
 solving within one untyped world.
 
@@ -86,7 +89,9 @@ modulo $\beta$-conversion is either a single point or infinite.%
 outputs to a finite set of values: every program is either constant, or
 can be driven to infinitely many distinct behaviors by a suitable choice of
 input. In particular no term has
-exactly the booleans as its range. Adding a single join operator changes this. The
+exactly the booleans as its range. Adding a single join operator changes this, just as Scott's
+multiple-valued language LAMBDA admits the finite type
+$\mathbf{bool}$ in $P\omega$ (Section~\ref{sec:related}). The
 calculus with join has closures with exactly two, three, four, and five
 fixed points (Table~\ref{tab:types}), and they are not ad hoc: all arise
 \emph{uniformly} by applying one combinator to a generator determined by a
@@ -208,7 +213,8 @@ $\V$ alone, independently of $\A$:
 \]
 so $\Div\,x=\bot$ if $x=\bot$ and $\Div\,x=\top$ otherwise. Thus $\Div$ is
 the greatest strict function, and its inhabitants are exactly
-$\{\bot,\top\}$. The second, $\ty{Semi}$, has inhabitants exactly
+$\{\bot,\top\}$, which as in $P\omega$ are exactly the fixed points of
+$\K$~\cite[(2.18)]{scott1976data}. The second, $\ty{Semi}$, has inhabitants exactly
 $\{\bot,\I,\top\}$, sending $\bot\mapsto\bot$, every $\bot\neq f\obsle\I$
 to $\I$, and every other $f$ to $\top$. Both are values of $\A$:
 \[
@@ -422,9 +428,12 @@ $\ty{Prod}$ & $P\,\ty{Prood}\,d$ & $\pair{x}{y},\ \top$ \quad (least element $\p
 \caption{Atomic types. Here $\Fc=\K\,\I$, $\J=\K\sqcup\Fc$, $\bx{x} =
 \lambda h.\,h\,x$, $\mathrm{none}=\K$, and $x,y$ range over all of $\D$; each
 $d$ is a finite disambiguator specific to its type. The doubled vowel marks
-a polynomial type, which contains every join of its values; following
-Scott, $\ty{Boool}$ is the five-element lattice of nondeterministic
-booleans. Each disambiguated type is the intersection of its polynomial
+a polynomial type, which contains every join of its values. The name
+echoes Scott's $\mathbf{boool}$~\cite[(5.3)]{scott1976data}, the closure
+modification of his retract $\mathbf{bool}$; but Scott's $\mathbf{boool}$
+has the four fixed points $\bot,0,\top+1,\top$, in which the join of true
+and false is $\top$, and so corresponds to our $\ty{Bool}$. Our
+$\ty{Boool}$ keeps $\J$ strictly below $\top$. Each disambiguated type is the intersection of its polynomial
 type with a finite test sending joins of distinct constructor terms to
 $\top$; its inhabitants are listed exhaustively.}
 \label{tab:types}
@@ -449,10 +458,16 @@ join preservation without assuming that any retraction preserves joins.
 
 \paragraph{A type system from $\V$.}
 Closures are closed under the hereditary arrow
-$s\to t = \lambda f\,x.\ t\,(f\,(s\,x))$, the function space of Scott,
-Berline, and of call-by-name gradual typing~\cite{berline1992retractions,newlicata2020cbn}.
-Recursion is interpreted within closures by $\mu_\V F = \Y\,(\V\circ F)$,
-the least closure $c$ with $F\,c\obsle c$. Raw recursion would fail:
+$s\to t = \lambda f\,x.\ t\,(f\,(s\,x))$, which is Scott's
+$s\rightsquigarrow t = \lambda u.\,t\circ u\circ s$~\cite[(4.8), Thm.~5.3]{scott1976data},
+and also the function cast of call-by-name gradual
+typing~\cite{newlicata2020cbn}.
+Scott builds recursive types such as $\mathbf{tree} =
+\mathbf{nil}\oplus(\mathbf{tree}\otimes\mathbf{tree})$ with $\Y$, and shows that
+$\Y\,f$ is a closure whenever $f$ maps closures to
+closures~\cite[Thm.~5.6]{scott1976data}. We interpret recursion within
+closures by $\mu_\V F = \Y\,(\V\circ F)$, which needs no such hypothesis on
+$F$: it is the least closure $c$ with $F\,c\obsle c$. Raw recursion would fail:
 $\Y\,\I=\bot$ is not a closure, whereas $\mu_\V X.X = \I$.
 
 \begin{theorem}[Type codes]\label{thm:grammar}
@@ -570,7 +585,24 @@ $\Gamma\vdash M:T\Rightarrow\den{T}\,\den{M} = \den{M}$.
 
 \paragraph{Types as retractions and closures.}
 Scott~\cite{scott1976data} introduced closures and the combinator $\V$ in
-$P\omega$, and later related the theories of the $\lambda$-calculus arising
+$P\omega$, together with a calculus of retracts closed under
+$\rightsquigarrow$, $\otimes$, $\oplus$, and recursion. His language
+LAMBDA is already multiple-valued: $x\cup y$ is definable~\cite[(2.15)]{scott1976data},
+and his finite types use a doubly strict conditional whose value on an
+argument that is both zero and positive is $\top$. His $\mathbf{bool}$ has
+range $\{\bot,0,1,\top\}$, and the range of his sum $a\oplus b$ is $\bot$,
+$\top$, and the tagged values $\pair{0}{u}$ and $\pair{1}{v}$
+\cite[Thm.~4.5]{scott1976data}, exactly the shape of our disambiguated
+types. In this sense $P\omega$ evades the range property for the same reason
+the calculus with join does. Scott also notes that the retracts of
+$P\omega$ do not form a continuous lattice, by an argument of
+Ershov~\cite[App.~A]{scott1976data}, while the closures do, with
+universe $\V$. His \S7 turns to partial equivalence relations for total
+functions, and reports Plotkin's theorem that the Church iterators are
+exactly the elements with functionality $(A\to A)\to(A\to A)$ for all
+such relations~\cite[Thm.~7.4]{scott1976data}; this data-correctness property
+is the natural sequel to Conjecture~\ref{conj:hereditary}.
+Scott later related the theories of the $\lambda$-calculus arising
 from such models~\cite{scott1980relating}. Berline's survey of universal
 retractions~\cite{berline1992retractions} is the closest prior work. In it,
 every complete lattice has a universal closure, given as the least fixed
