@@ -33,7 +33,11 @@ and that a type be represented inside a universal domain by a closure:
 an idempotent map above the identity whose fixed points are the type's
 values. We revisit this program in the untyped $\lambda$-calculus extended
 with a binary join, interpreted modulo the maximal sensible observational
-theory. We study the element
+theory. The pure $\lambda$-calculus resists the program at its base: by the
+range theorem, the range of a closed term modulo $\beta$-conversion is
+either a single point or infinite, so no finite type is the range of a
+term. Adding join removes this
+obstruction, and does so uniformly. We study the element
 \[
   \A \;=\; \bigsqcup\,\{\pair{r}{s} \mid r\circ s \obsle \I\},
 \]
@@ -41,12 +45,12 @@ the supremum of all Church pairs whose composite lies below the identity,
 and prove that three descriptions of it coincide: (a) this infinitary
 supremum, taken in a completion of the observational order; (b) an explicit
 closed $\lambda$-term; and (c) the unique solution of four universal Horn
-clauses, which may be used as inference rules. Applied to a uniform
+clauses, which may serve as inference rules. Applied to a uniform
 generator, $\A$ yields a closure preserving binary joins for every finite
-polynomial signature, so that booleans, options, sums, and products are
-definable as types without any outer closure operation; these closures are
-in turn closed under function spaces and recursion. All results are
-mechanically checked in Lean~4.
+polynomial signature. These are the atomic types: truth values, booleans,
+options, sums, and products, several with finitely many inhabitants.
+Scott's closure combinator $\V$ then builds a rich type system on top,
+with function spaces, recursive types, and intersections.
 \end{abstract}
 
 %% ---------------------------------------------------------------------
@@ -70,16 +74,29 @@ This paper asks how far Scott's program can be carried out \emph{by
 definable means} in a purely syntactic setting: the untyped
 $\lambda$-calculus with a binary join $\sqcup$ (a may-nondeterministic
 choice), modulo the observational theory $\mathcal{H}^*$ in which two terms
-are equal when no context distinguishes their convergence. Join is
-essential. It allows one term to aggregate infinitely many alternatives,
-and it gives the observational order a lattice structure in which types
-can be taken as suprema.
+are equal when no context distinguishes their convergence.
 
-Our central object is a single combinator that aggregates
-\emph{all} ways of transporting a value through an admissible pair. Write
-$\pair{r}{s} = \lambda f.\, f\,r\,s$ for a Church pair, and call $(r,s)$
-\emph{admissible} when $r\circ s\obsle \I$; nothing is assumed about
-$s\circ r$. Define
+\paragraph{Finite types and the range property.}
+The pure $\lambda$-calculus offers little to start from. By the range
+theorem~\cite[\S20.2]{barendregt1984lambda}, the range of a closed term
+modulo $\beta$-conversion is either a single point or infinite.%
+% TODO(fritzo): state which observational theories inherit the range
+% property; Polonsky (JSL 2012) reports that it fails for H.  Check H*.
+ A term therefore cannot restrict its
+outputs to a finite set of values: every program is either constant, or
+can be driven to infinitely many distinct behaviors by a suitable choice of
+input. In particular no term has
+exactly the booleans as its range. Adding a single join operator changes this. The
+calculus with join has closures with exactly two, three, four, and five
+fixed points (Table~\ref{tab:types}), and they are not ad hoc: all arise
+\emph{uniformly} by applying one combinator to a generator determined by a
+polynomial signature.
+
+\paragraph{The combinator $\A$.}
+Our central object aggregates \emph{all} ways of transporting a value
+through an admissible pair. Write $\pair{r}{s} = \lambda f.\, f\,r\,s$ for a
+Church pair, and call $(r,s)$ \emph{admissible} when $r\circ s\obsle \I$;
+nothing is assumed about $s\circ r$. Define
 \begin{equation}\label{eq:A}
   \A \;=\; \bigsqcup\,\{\pair{r}{s} \mid r\circ s \obsle \I\}.
 \end{equation}
@@ -97,25 +114,27 @@ $\A\,g$ sends every $f$ to the join of all its admissible conjugates.
   universal Horn clauses. In particular the supremum is
   \emph{definable}, and it is characterized by finitely many algebraic laws
   without reference to its large implementation.
-\item \textbf{Data types from one constructor}
-  (Theorem~\ref{thm:poly}). For every finite polynomial signature $\sigma$
-  there is a uniform generator $g_\sigma$ such that $\A\,g_\sigma$ is a
-  closure preserving binary joins. Booleans, options, sums, products, and
-  their nondeterministic values arise this way, with no outer $\V$. These
-  closures are closed under hereditary function spaces and recursion
-  (Theorem~\ref{thm:grammar}).
-\item \textbf{A mechanized development.} Every theorem stated here is
-  checked in Lean~4~\cite{demoura2021lean} against a concrete
-  observational semantics, using no axioms beyond Lean's standard three
-  (Appendix~\ref{app:lean}).
+\item \textbf{Atomic types from $\A$} (Theorem~\ref{thm:poly}). For every
+  finite polynomial signature $\sigma$ there is a uniform generator
+  $g_\sigma$ such that $\A\,g_\sigma$ is a closure preserving binary joins.
+  Truth values, booleans, options, sums, and products arise this way,
+  with no outer $\V$.
+\item \textbf{A type system from $\V$} (Theorem~\ref{thm:grammar}).
+  Scott's $\V$ builds function spaces, recursive types, and intersections
+  on top of these atoms, each again a closure. Intersection with a finite
+  disambiguator recovers deterministic types, such as booleans with exactly
+  four inhabitants.
 \end{enumerate}
-
+Every theorem stated here has been checked in
+Lean~4~\cite{demoura2021lean}.\footnote{The development, with a map from
+statements to declarations, is at \url{https://github.com/fritzo/hstar-lean};
+see Appendix~\ref{app:lean}.}
 The construction of $\Atm$ is not an encoding of a known domain-theoretic
 operation; it is an enumeration of finite certificates whose correctness
 depends on a density argument specific to $\mathcal{H}^*$
 (Section~\ref{sec:construction}). The Horn clauses, by contrast, are short
 enough to serve as inference rules in an equational reasoner, and were
-in fact first used that way~\cite{pomagma,obermeyer2009automated}.
+in fact first used that way~\cite{pomagma}.
 
 %% ---------------------------------------------------------------------
 \section{The $\lambda$-calculus with join}\label{sec:calculus}
@@ -338,7 +357,12 @@ independently would lose their correlation; compare the strict inequality
 of Section~\ref{sec:reasoning}.
 
 %% ---------------------------------------------------------------------
-\section{Data types}\label{sec:types}
+\section{Atomic types from $\A$, a type system from $\V$}\label{sec:types}
+
+The division of labor is simple. $\A$ supplies the \emph{atomic} types,
+whose inhabitants are data built from finitely many constructors; this is
+the part that the pure $\lambda$-calculus cannot do. Scott's $\V$, itself a short
+term, then builds a type system on top of any closures at all.
 
 \paragraph{Polynomial signatures.}
 A finite \emph{signature} $\sigma = (n_1,\dots,n_m)$ lists the payload
@@ -371,6 +395,7 @@ Type & Signature & Inhabitants (examples) \\
 $\Div$ & $()$ & $\bot,\ \top$ \\
 $\ty{Semi}$ & $(0)$ & $\bot,\ \I,\ \top$ \\
 $\ty{Bool}$ & $(0,0)$ & exactly $\bot,\ \K,\ \K\,\I,\ \K\sqcup\K\,\I,\ \top$ \\
+$P\,\ty{Bool}\,d$ & --- & exactly $\bot,\ \K,\ \K\,\I,\ \top$ \\
 $\ty{Box}$ & $(1)$ & $\lambda h.\,h\,x$ and their joins \\
 $\ty{Option}$ & $(0,1)$ & none, $\mathrm{some}\,x$, and their joins \\
 $\ty{Sum}$ & $(1,1)$ & $\mathrm{inl}\,x$, $\mathrm{inr}\,y$, and their joins \\
@@ -380,7 +405,9 @@ $\ty{Prod}$ & $(2)$ & $\pair{x}{y}$ and their joins \\
 \caption{Instances of Theorem~\ref{thm:poly}. The generators of the named
 types coincide with $g_\sigma$, and each named type is proved equal to
 $\A\,g_\sigma$. Since the casts preserve joins, a join of values is a value,
-e.g.\ $\K\sqcup\K\,\I$ is a nondeterministic boolean, distinct from $\top$.}
+e.g.\ $\K\sqcup\K\,\I$ is a nondeterministic boolean, distinct from $\top$.
+The row $P\,\ty{Bool}\,d$ is the deterministic intersection of
+Section~\ref{sec:types}.}
 \label{tab:types}
 \end{table}
 
@@ -399,12 +426,13 @@ rounding a finite Böhm approximant to constructor form; on such joins the
 cast is the identity by naturality. Together these give idempotence and
 join preservation without assuming that any retraction preserves joins.
 
-\paragraph{Function spaces and recursion.}
+\paragraph{A type system from $\V$.}
 Closures are closed under the hereditary arrow
-$s\to t = \lambda f\,x.\ t\,(f\,(s\,x))$, and recursion is interpreted
-within closures by $\mu_\V F = \Y\,(\V\circ F)$, the least closure $c$ with
-$F\,c\obsle c$. Raw recursion would fail: $\Y\,\I=\bot$ is not a closure,
-whereas $\mu_\V X.X = \I$.
+$s\to t = \lambda f\,x.\ t\,(f\,(s\,x))$, the function space of Scott,
+Berline, and of call-by-name gradual typing~\cite{berline1992retractions,newlicata2020cbn}.
+Recursion is interpreted within closures by $\mu_\V F = \Y\,(\V\circ F)$,
+the least closure $c$ with $F\,c\obsle c$. Raw recursion would fail:
+$\Y\,\I=\bot$ is not a closure, whereas $\mu_\V X.X = \I$.
 
 \begin{theorem}[Type codes]\label{thm:grammar}
 Every closed code of the grammar
@@ -413,6 +441,18 @@ $T ::= X \mid T\to T \mid \A\,g_\sigma \mid \mu_\V X.\,T$
 closure. If $F$ maps closures to closures then $\mu_\V F = F(\mu_\V F)$;
 in particular every recursive code unfolds without an outer $\V$.
 \end{theorem}
+
+Intersections come from $\V$ directly: for arbitrary $a$ and $d$, the
+closure $P\,a\,d = \V\,(a\sqcup d)$ has as inhabitants exactly the $x$ with
+$a\,x\obsle x$ and $d\,x\obsle x$. Taking $a$ to be a type and $d$ a finite
+\emph{disambiguator} that sends joins of distinct constructors to $\top$
+recovers deterministic data. For example,
+$\ty{Bool}_1 = P\,\ty{Bool}\,d$ has exactly the four inhabitants
+$\bot,\K,\K\,\I,\top$. Disambiguated options, sums, and products, whose
+values carry a single constructor, are definable in the same way. Dependent products can in principle be
+interpreted by type passing, as in Berardi's and Berline's
+models~\cite{berardi1991retractions,berline1992retractions}; we have not
+yet checked this construction in our setting.
 
 \paragraph{Hereditary binding.}
 Theorem~\ref{thm:poly} binds the admissible pair only in covariant
@@ -498,28 +538,171 @@ languages, beginning with System~F, whose soundness theorem would read
 $\Gamma\vdash M:T\Rightarrow\den{T}\,\den{M} = \den{M}$.
 
 %% ---------------------------------------------------------------------
-\section{Related work and open problems}\label{sec:related}
+\section{Related work}\label{sec:related}
 
+% Verbose first draft; to be winnowed.
+
+\paragraph{Types as retractions and closures.}
 Scott~\cite{scott1976data} introduced closures and the combinator $\V$ in
-$P\omega$, and later studied the theories of the $\lambda$-calculus that such
-constructions relate~\cite{scott1980relating}. McCracken~\cite{mccracken1979}
-interpreted polymorphic types as retracts of a universal domain; Amadio and
-Curien~\cite{amadio1998domains} survey these techniques. Our setting differs
-in that the domain is the term model of an observational theory, and every
-type is required to be the denotation of a closed term. The observational
-theory $\mathcal{H}^*$ is due to Hyland and Wadsworth
+$P\omega$, and later related the theories of the $\lambda$-calculus arising
+from such models~\cite{scott1980relating}. Berline's survey of universal
+retractions~\cite{berline1992retractions} is the closest prior work. In it,
+every complete lattice has a universal closure, given as the least fixed
+point of $z = x\sqcup u\,z$, which is our $\V$; universal projections
+exist but are not continuous; and universal \emph{finitary} projections
+and retractions are suprema of compact (pre)retractions. Ershov showed that
+$P\omega$ has no universal retraction. Berline also interprets System~F by
+type passing in retraction models, and observes that such models give
+covariant arrows and lack \emph{data correctness}: the inhabitants of
+$\forall\alpha.(\alpha\to\alpha)\to\alpha\to\alpha$ include more than the
+numerals, and partial equivalence relations are needed to exclude them.
+This is the phenomenon behind Conjecture~\ref{conj:hereditary}.
+Berardi~\cite{berardi1991retractions} gave the first model of Amadio and
+Longo's $\lambda\beta p$, which adds a universal retraction $p$ with
+$p\,p=p$, $p\,x\circ p\,x = p\,x$, and $x\circ x = x\Rightarrow p\,x = x$,
+and into which the Calculus of Constructions with $\mathsf{Type}{:}\mathsf{Type}$
+embeds. Existence of such a $p$ needs \emph{stable} functions on
+dI-domains, with parallel-or as the standard non-stable example. Since
+join behaves like a parallel operation, we do not expect a stable model of
+our calculus, and the existence of a universal retraction in $\D$ is open
+(Section~\ref{sec:open}). Closures, by contrast, have the universal object
+$\V$, which satisfies the closure analogue of the $\lambda\beta p$ axioms:
+$\V\circ\V=\V$, and $\V\,x=x$ for every closure $x$.
+
+The finitary retraction and projection models of polymorphism, due to
+McCracken~\cite{mccracken1979}, Amadio, Bruce and
+Longo~\cite{amadio1986finitary}, and Amadio and
+Longo~\cite{amadio1986typefree}, build a universal object as a supremum of
+compact retractions or projections below its argument. $\A$, a supremum
+over admissible pairs, belongs to this family, but it sidesteps the absence
+of a universal retraction by quantifying over pairs. Coquand, Gunter and
+Winskel~\cite{coquand1989domain} interpret universal types as sections of a
+fibration over domains with embedding-projection pairs, and Poll, Hemerik
+and ten Eikelder~\cite{poll1993cpo} add recursive types and subtyping;
+these are denotational frameworks without definability requirements.
+Amadio and Curien~\cite{amadio1998domains} survey the area. Our setting
+differs from all of these in that the domain is the term model of an
+observational theory and every type must be the denotation of a closed
+term.
+
+\paragraph{Coercions, contracts, and gradual typing.}
+Pairs of a retraction and a section are the currency of coercion calculi
+and gradual typing, but nearly always with stronger laws and with error at
+the bottom of the order. Table~\ref{tab:conventions} translates the main
+conventions into ours, where error is $\top$ and divergence is $\bot$.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Source & Law in source & Law in our order \\
+\midrule
+ep-pairs~\cite{newahmed2018graduality} & $p\circ e = \mathrm{id}$, $e\circ p\sqsubseteq\mathrm{id}$ & $r\circ s = \I$, $s\circ r\sqsupseteq\I$ \\
+Henglein $\phi$~\cite{henglein1994dynamic} & $tc!;tc? = \iota$ & $r\circ s = \I$ \\
+Henglein $\psi$~\cite{henglein1994dynamic} & $tc?;tc! >_\psi \iota$ & $s\circ r\sqsupseteq\I$ \\
+Galois connection~\cite{newlicata2020cbn} & unit and counit & $r\circ s\obsle\I$, $s\circ r\sqsupseteq\I$ \\
+GoI annihilation~\cite{danos1993local} & $x^\ast y = \delta_{xy}$ & $r_i\circ s_j = \delta_{ij}$ \\
+admissible pairs & --- & $r\circ s\obsle\I$ only \\
+\bottomrule
+\end{tabular}
+\caption{Conventions for retraction/section pairs, with $r$ the retraction
+(projection, check) and $s$ the section (embedding, tag).}
+\label{tab:conventions}
+\end{table}
+
+Admissible pairs keep only the unit half of a Galois connection, and so
+include pairs such as $\pair{\Div}{\bot}$ and $\pair{\bot}{\top}$ that are
+not ep-pairs. Consequently Henglein's $\psi$ law fails for $\A$:
+$\A\,r\,s.\,f\,(s\circ r) = f\,\top$, witnessed by $\pair{\bot}{\top}$.
+Henglein's coercion calculus~\cite{henglein1994dynamic} has canonical
+coercions, a polarity in which the domain of an arrow flips sign, and a
+factorization of every coercion as negative, neutral, positive; his
+minimization strategy, moving positive coercions outward and negative ones
+inward, is a strategy for exposing redexes $r\,(s\,y)$. Thatte's
+plausibility checking~\cite{thatte1990quasi} composes a tag and a check
+through a greatest lower bound, and to an error when there is none; this
+is a precedent for composing casts by meet with $\Div$ in the role of
+error. Herman, Tomb and Flanagan~\cite{herman2010space} add a failure
+coercion to obtain space-efficient casts; eager lifting of failure through
+arrows is unsound in $\mathcal{H}^*$, where $\top\to b$ maps $f$ to
+$\lambda x.\,b\,(f\,\top)$, not to $\top$. Siek and
+Wadler's threesomes~\cite{siek2010threesomes} collapse chains of casts by
+meeting intermediate types; the analogue for closures is the intersection
+$P$ of Section~\ref{sec:types}, though the composite of two closures need
+not be idempotent. Siek, Thiemann and Wadler~\cite{siek2015blame} give
+space-efficient normal forms with a structural composition, and
+Garcia~\cite{garcia2013calculating} derives such compositions by
+calculation; both are templates for composing type codes.
+
+Findler and Blume~\cite{findler2006contracts} model contracts as pairs of
+projections, with the server and client projections playing the roles of
+our $r$ and $s$; the single-projection order is covariant, as is
+image inclusion of closures, which is the naive subtyping of Wadler and
+Findler~\cite{wadler2009welltyped}. New and Ahmed~\cite{newahmed2018graduality}
+interpret type precision by ep-pairs, with the functorial action of the
+arrow swapping embedding and projection on the domain; this is the
+positive/negative action of Section~\ref{sec:types}. New and
+Licata~\cite{newlicata2020cbn} work call-by-name with $\eta$, as we do, and
+show that function casts must be the wrapping $\lambda x.\,B\,(t\,(A\,x))$,
+our arrow; casts there form Galois connections, of which our pairs keep
+one half. Their specification of casts by universal properties parallels
+our Horn characterization. New, Licata and Ahmed~\cite{newlicata2019gradual}
+treat call-by-push-value.
+
+\paragraph{Polymorphism, sealing, and parametricity.}
+Relational parametricity~\cite{reynolds1983types,wadler1989theorems}
+underlies Proposition~\ref{prop:hereditary}, whose logical relation treats
+$(r,s)$ as the positive and negative actions of a type variable;
+Pitts's $\top\top$-closed relations~\cite{pitts2000parametric} are a
+candidate technique for its conjectured converse. The law
+$\A\,r\,s.\,f\,(r\circ s) = f\,\I$ is a fusion law in the sense of
+foldr/build deforestation~\cite{gill1993short}. In the polymorphic blame
+calculus~\cite{ahmed2011blame}, type application introduces a binder
+$\nu X$ that moves only through $\lambda$ and constants and raises blame
+when a sealed value is inspected; these rules resemble our binder laws,
+and as there the binder does not commute into arguments. Run-time sealing
+\cite{matthews2008parametric} instantiates polymorphic values at an opaque
+type, much as the pair $\pair{\I}{\I}$ gives the lower bound
+$\A\,g\,x\sqsupseteq g\,\I\,\I\,x$. Neis, Dreyer and
+Rossberg~\cite{neis2011nonparametric} observe that generating fresh names
+breaks equivalences under sharing, the same phenomenon as the strict
+inequality
+$\A\,r\,s.\,\pair{\pair{r}{s}}{\pair{r}{s}}\obslt\pair{\A}{\A}$ of
+Section~\ref{sec:reasoning}. PolyG$\nu$~\cite{new2020graduality} makes
+sealing explicit terms chosen by the instantiating party, as a generator
+places $r$ and $s$ explicitly, in contrast with type-directed sealing
+\cite{toro2019gradual,igarashi2017polymorphic}. Sumii and
+Pierce~\cite{sumii2007bisimulation} characterize equivalence under sealing
+by bisimulation.
+
+\paragraph{Geometry of interaction.}
+In Girard's dynamic algebra~\cite{girard1995goi} and in Danos and
+Regnier's local reduction~\cite{danos1993local}, pairs of partial
+injections satisfy annihilation $x^\ast y = \delta_{xy}$, the shape of
+$r_i\circ s_j$; the underlying polycyclic monoid is due to Nivat and
+Perrot~\cite{nivat1970}. Optimal reduction~\cite{lamping1990algorithm,gonthier1992geometry}
+implements such annihilation by interacting agents, and its context
+semantics coincides with Böhm-tree semantics. Abramsky, Haghverdi and
+Scott~\cite{abramsky2002goi,haghverdi2006categorical} pair objects as
+$(A^+,A^-)$, lift retractions with a polarity flip, and note that
+structural retractions can be natural only pointwise, a counterpart of
+the fact that $\A\,g$ need not be a closure for arbitrary $g$.
+
+\paragraph{Nondeterministic $\lambda$-calculi.}
+The observational theory $\mathcal{H}^*$ is due to Hyland and Wadsworth
 \cite{hyland1976syntactic,wadsworth1976relation}; nondeterministic and
 concurrent extensions were studied by de'Liguoro and Piperno
 \cite{deliguoro1995nondeterministic} and by Dezani-Ciancaglini, de'Liguoro
-and Piperno \cite{dezani1998filter}. The
-constructor $\A$ was proposed, under the name \emph{Simple}, in the
-author's dissertation~\cite[\S3.6]{obermeyer2009automated}, whose
-definition includes an outer $\V$; whether it coincides with $\A$ is open.
-Other observational equivalences, such as interaction
-equivalence~\cite{accattoli2025interaction}, may support analogous
-constructions.
+and Piperno \cite{dezani1998filter}. Other observational equivalences,
+such as interaction equivalence~\cite{accattoli2025interaction}, may
+support analogous constructions. The author's
+dissertation~\cite[\S3.6]{obermeyer2009automated} proposed a clumsier
+construction of a polynomial type constructor, without either the
+supremum characterization or the Horn rules; whether it agrees with $\A$
+is open.
 
-\paragraph{Open problems.}
+\section{Open problems}\label{sec:open}
+
 (1) Conjecture~\ref{conj:hereditary}, and more generally which generators
 yield closures. (2) Extending application to $\Dhat$ and relating it to
 Scott's $D_\infty$ or $P\omega$. (3) Whether there is a universal
@@ -527,7 +710,12 @@ retraction $p$ in $\D$, i.e.\ with $p\,p = p$, $p\,x\circ p\,x = p\,x$, and
 $p\,x = x$ for every idempotent $x$. (4) The operational semantics of
 Section~\ref{sec:operational}. (5) A small or efficient term $\Atm$: ours is
 explicit but large, and simpler candidate enumerations are known to lie
-below $\A$ without being known to reach it.
+below $\A$ without being known to reach it. (6) Dependent products by type
+passing~\cite{berardi1991retractions,berline1992retractions}, and their
+relation to $\V$ as a type of types. (7) A uniform description of the
+range of $\A\,g_\sigma$, in particular finiteness for every signature
+whose constructors have no payloads, which we have checked only for the
+named examples.
 
 %% ---------------------------------------------------------------------
 \appendix
