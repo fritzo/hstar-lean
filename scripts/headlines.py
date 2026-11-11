@@ -258,9 +258,18 @@ SECTIONS = [
         "Hstar.TypeConstruction.IsClosure.dependentArrow",
         "Hstar.TypeConstruction.isClosure_forall_closures",
     ]),
-    ("Hereditary casts (closure is conditional on a named premise)", [
+    ("Hereditary closure and Church data correctness", [
         "Hstar.Hereditary.raw_fixes_typed",
         "Hstar.Hereditary.raw_closure_of_outputCover",
+        "Hstar.Hereditary.Forwarding.cancel",
+        "Hstar.Hereditary.Forwarding.observe_failed_eta",
+        "Hstar.Hereditary.raw_finite_eq_probe",
+        "Hstar.Hereditary.raw_finite_idempotent",
+        "Hstar.Hereditary.closure_raw",
+        "Hstar.ChurchNumeral.raw_finiteTree",
+        "Hstar.ChurchNumeral.treeOutputCover",
+        "Hstar.ChurchNumeral.typedOutputCover",
+        "Hstar.ChurchNumeral.raw_fixed_iff_top_or_finite_joins",
     ]),
 ]
 

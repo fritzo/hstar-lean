@@ -56,51 +56,64 @@ Write `Tσ = Polynomial.raw arity` for `arity : Fin m → Nat`.
 
 ## P3 and P4 · Hereditary closure and Church data correctness
 
-The general target remains `V (Hereditary.raw τ) = Hereditary.raw τ`
-for every one-atom simple arrow code τ. The atom and endomorphism cases
-are DIV and SEMI by `ChurchNumeral.atom_raw_eq_div` and
-`ChurchNumeral.endo_raw_eq_semi`. In particular both are closures.
+P3 is proved by `Hstar.Hereditary.closure_raw` with no output-coverage
+hypothesis. For every `τ : Hereditary.TypeCode`,
 
-For the Church code, `ChurchNumeral.raw_eq_top_iff` decides exactly when
-the output is top in terms of the semantic condition
-`∀ z, f (K z) z ⊑ z`. Failure supplies a context c successful on
-`f (K z) z` and unsuccessful on z. The shared pair
-`(DIV ∘ c, K z)` is admissible and its transport of f is top at every
-argument. The diagonal condition is preserved by the raw cast.
-`ChurchNumeral.raw_botIterator_cases` shows that applying any raw output
-to the bottom iterator gives bottom, identity, or top. For a proper
-output, any nonbottom transport at that iterator can be repaired to
-identity by SEMI. Composition of the two admissible pairs keeps the
-SEMI repair below the same raw output.
+```text
+V (Hereditary.raw τ) = Hereditary.raw τ.
+```
 
-`ChurchNumeral.raw_fixes_of_top_or_treeCover` proves the sufficient
-direction of P4 without P3. A finite join of partial Church trees can be
-represented by one `Tree`, by joining the bodies under the same binders.
-`ChurchNumeral.church_closure_and_data_iff_outputCover` proves that the
-Church case of P3 and the remaining direction of P4 together are equivalent
-to `ChurchNumeral.TreeOutputCover`. The theorem
-`treeOutputCover_iff_finite` reduces that premise to the raw outputs of
-closed finite Böhm trees. It obtains a finite source below the original
-input by approximating through the entire observation of the cast.
+Here `TypeCode = ProbeType Unit` contains exactly the finite simple arrow
+codes over one bound atom. `Hereditary.raw_isClosure` gives extensivity and
+idempotence on all concrete behaviors. The finite generator and its exact
+denotation as the completed admissible-pair supremum are unchanged.
 
-`ChurchNumeral.ApplicativeRound.raw_eq` proves exact finite repair for
-the bodies covered by `ApplicativeRound`. A body consists of base and
-iterator heads, joins, bottom, or top. An iterator with one argument
-recursively repairs that argument. A base head with extra arguments or an
-iterator with missing or extra arguments rounds to top, with arbitrary
-Böhm arguments allowed at an arity error. One finite exact pair realizes
-the repair through every nested join. The retraction applies its input
-to a stack `⊤^n, ⊥, ⊤`. The section adds a DIV guard to the padded
-payload. The guard sees bottom at the nominal arity and top at each
-nonzero shift used by the certificate.
+The construction uses exact pairs satisfying `r (s x) = x`. Their finite
+probe stacks have distinct markers for bound variables, a clock detecting
+arity shifts, and selectors for a marker environment and result tag.
+Ranked guards compare forwarded arguments against the expected markers.
+`Hereditary.Forwarding.cancel` proves exact cancellation by induction on
+the sum of the marker and test ranks. `observe_failed_eta` detects any
+failed finite eta comparison within the specified size bounds. Fresh
+marker environments preserve distinct variables when entering recursive
+payload binders. The pair is shared across all joined branches.
 
-The next case is a finite body with lambdas in a recursive payload, or
-with balanced arity but invalid forwarding of answer binders. The arity
-pair alone maps `λh x y. x ⊤` to zero, although the raw cast sends it to
-top. This is checked by `ChurchNumeral.arity_only_misses_nonForwarding`.
-Full Church output coverage and general hereditary closure remain open.
-The existing `Hereditary.raw_closure_of_outputCover` continues to apply
-to any type with its stated typed-output coverage premise.
+`Hereditary.raw_finite_eq_probe` proves that one such pair attains the raw
+cast on each closed finite Böhm source, for every type code. The comparison
+inducts on source size with pending typed arguments recorded separately.
+At a typed head, argument comparisons decrease the type size. Composing any
+further admissible transport with the attaining pair gives one admissible
+transport of the original source, proving `raw_finite_idempotent`.
+Approximating a successful observation through both casts by one finite
+source then proves idempotence on arbitrary behaviors. This uses the whole
+context, including all duplicated occurrences of its input.
+
+P4 is proved by `Hstar.ChurchNumeral.raw_fixed_iff_top_or_finite_joins`.
+For every behavior f,
+
+```text
+raw f = f ↔ f = TOP or
+  every successful context on f succeeds on a finite join of
+  partial Church trees below f.
+```
+
+The `Tree` grammar permits joins under successors as well as outside them.
+`raw_fixed_iff_treeCover` gives the equivalent single-tree formulation,
+since joining bodies under their common binders represents any finite
+join. `raw_finiteTree` supplies an explicit `finiteTree b` with
+`raw (b.denote Fin.elim0) = (finiteTree b).term.denote Fin.elim0` for every
+closed finite Böhm tree b. The repair recursively handles payload binders
+and tests answer-variable forwarding by finite eta comparison. Invalid
+arity or forwarding raises the result to top. The logical relation bounds
+every admissible transport above by this repair, and one exact ranked pair
+witnesses the reverse inequality for the entire tree.
+
+`treeOutputCover_iff_finite` lifts the finite result to arbitrary
+observations, giving `ChurchNumeral.treeOutputCover` and
+`ChurchNumeral.typedOutputCover`. The stronger general
+`Hereditary.TypedOutputCover τ` remains task T3.4. P3 has an unconditional
+proof through finite attainment, so this stronger premise is unnecessary
+for either paper claim.
 
 `ChurchNumeral.internalJoin_counterexample` refutes the narrower reading
 of P4 that permits finite joins only outside join-free trees. Its proper
@@ -171,13 +184,17 @@ lake test
 lake env leanchecker Hstar.BohmOut Hstar.PureRange Hstar.PolynomialInhabitants \
   Hstar.PolynomialDisambiguation Hstar.ChurchNumeralData Hstar.ChurchNumeralRounding \
   Hstar.ChurchNumeralJoins Hstar.PaperExamples
+lake env leanchecker Hstar.HereditaryProbes Hstar.HereditaryProbeStacks \
+  Hstar.HereditaryProbeFrames Hstar.HereditaryForwarding \
+  Hstar.HereditaryTypedSpines Hstar.HereditaryHeadComparison \
+  Hstar.HereditaryClosure Hstar.ChurchTreeRepair
 lake env leanchecker --fresh Hstar
 lake env lean --run scripts/paper_stats.lean
 make -C papers/acombinator
 ```
 
 The full build and `lake test` passed, including the headline and import
-checks. Ordinary replay passed for all eight changed proof modules and
+checks. Ordinary replay passed for the eight new P3/P4 proof modules and
 fresh replay passed for `Hstar`. The audited declarations use only
 `propext`, `Classical.choice`, and `Quot.sound`, or subsets of these.
 The paper build passed and the source outside the seven review boxes

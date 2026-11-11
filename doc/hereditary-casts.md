@@ -1,4 +1,4 @@
-# Hereditary A casts and the Church closure conjecture
+# Hereditary A closure and Church data correctness
 
 The raw Church numeral expression
 
@@ -6,15 +6,12 @@ The raw Church numeral expression
 C = A (λr s. (r → s) → s → r)
 ```
 
-is implemented exactly and has checked fixed-point soundness for every
-finite Church tree and a nonbottom infinite Church value. More generally,
-the raw A interpretation of every hereditary arrow code over one bound atom
-fixes every finite simply typed lambda-join term of that type.
-
-**Closure of C on arbitrary inputs remains a conjecture.** No outer V is
-inserted. A named typed-output coverage premise is sufficient for closure;
-that premise has not been proved for the Church code or general hereditary
-codes. Soundness alone is not the missing coverage theorem.
+is implemented exactly and is a closure on arbitrary concrete behaviors.
+`Hereditary.closure_raw` proves the same for every simple arrow code over
+one bound atom. `ChurchNumeral.raw_fixed_iff_top_or_finite_joins`
+classifies its fixed points by observation coverage with finite joins of
+partial Church trees, allowing joins inside successors. A nonbottom
+infinite Church value is also fixed.
 
 ## Exact interpretation
 
@@ -115,59 +112,79 @@ The ill-typed input `d = λh x. x x` is sent to top:
 `(push,pull)`, whose transported input is already top. This is one checked
 rejection case, not completeness of rejection.
 
-## The remaining output-density obligation
+## Exact finite probes and raw closure
+
+`Hereditary.raw_finite_eq_probe` gives one exact admissible pair attaining
+the raw cast on each closed finite Böhm source, for any one-atom arrow
+code. Its ranked probes check arity and forwarding through recursive
+payload binders. Distinct markers identify variables and fresh marker
+environments preserve their identity under nested abstractions.
+`Hereditary.Forwarding.cancel` proves `r (s x) = x` for every behavior x.
+The same pair handles all branches of a finite source.
+
+Composing any additional transport with this attaining pair proves
+`raw_finite_idempotent`. Finite observation approximation through both
+casts gives `raw_isClosure` and `closure_raw` on arbitrary behaviors.
+See [the paper proof audit](paper-progress.md#p3-and-p4--hereditary-closure-and-church-data-correctness)
+for the dependency argument and exact scope.
+
+## Church output density and fixed points
+
+`ChurchNumeral.raw_finiteTree` constructs `finiteTree b` for every closed
+finite Böhm tree b and proves its denotation equals the raw cast of b.
+Finite eta comparison checks the forwarding of answer binders. Invalid
+heads round to top, and valid iterator heads recursively repair their
+payloads. A logical relation proves the upper bound, while one exact pair
+attains the whole repair.
+
+`ChurchNumeral.treeOutputCover` lifts this to arbitrary outputs. Every
+successful observation has one finite partial Church tree below the output
+retaining the same observation. Contexts may duplicate their input during
+computation, and the witness serves all copies. `raw_fixed_iff_treeCover`
+proves the converse too. `raw_fixed_iff_top_or_finite_joins` states P4 in
+its finite-join form. Joins are also permitted inside successors, as
+required by `internalJoin_counterexample`.
+
+## Stronger general typed-output coverage
 
 `TypedCover a f` means every successful observation of f in a finite program
 context persists on one finite typed term t of type a with `t ⊑ f`.
-A context is a program with a hole; it may duplicate its input during
-computation. One t must retain the whole observation and all duplicated uses.
-
-`raw_fixes_of_typedCover` fixes every value with this cover. The theorem
+`raw_fixes_of_typedCover` fixes every value with this cover, and
 `typedCover_fixed` preserves covers at operational limits with covered
-finite unfoldings. The named, currently open premise is
+finite unfoldings. Define
 
 ```text
 TypedOutputCover a := ∀f. TypedCover a (Hereditary.raw a f).
 ```
 
-`raw_closure_of_outputCover` proves `V (Hereditary.raw a) = Hereditary.raw a`
-under this explicit hypothesis. The Church-specific target now reduces to `ChurchNumeral.TreeOutputCover`
-on closed finite Böhm sources. Exact diagonal rejection and repair of
-finite applicative bodies are checked. The remaining case includes
-locally bound variables and balanced heads with incorrect forwarding.
-See [the paper proof audit](paper-progress.md#p3-and-p4--hereditary-closure-and-church-data-correctness)
-for the reduction and the checked arity-pair counterexample.
-
-The composition law alone does not close this gap: a retraction applied to
-a raw output can inspect joined branches together. Arbitrary retractions
-need not preserve binary joins. The polynomial theorem resolves this by
-finite constructor rounding; the hereditary case still needs a corresponding
-typed observation argument. The dissertation's original Simple definition
-contains V explicitly and does not prove this raw closure conjecture.
+`ChurchNumeral.typedOutputCover` proves the Church instance.
+`Hereditary.raw_closure_of_outputCover` remains a useful sufficient-condition
+theorem. The general typed-output coverage claim is still open as task
+T3.4, while `Hereditary.closure_raw` proves closure independently.
 
 ## Reproduction
 
 ```sh
-lake build Hstar.ChurchNumeralCast
+lake build Hstar.HereditaryClosure Hstar.ChurchTreeRepair
 lake build
-lake env leanchecker Hstar.ChurchNumeralCast
-lake env leanchecker --fresh Hstar.ChurchNumeralCast
+lake test
+lake env leanchecker Hstar.HereditaryProbes Hstar.HereditaryProbeStacks \
+  Hstar.HereditaryProbeFrames Hstar.HereditaryForwarding \
+  Hstar.HereditaryTypedSpines Hstar.HereditaryHeadComparison \
+  Hstar.HereditaryClosure Hstar.ChurchTreeRepair
+lake env leanchecker --fresh Hstar
 lake env lean --stdin <<'LEAN'
-import Hstar.ChurchNumeralCast
-#print axioms Hstar.Hereditary.raw_fixes_typed
-#print axioms Hstar.Hereditary.raw_closure_of_outputCover
-#print axioms Hstar.ChurchNumeral.Tree.raw_fixes_compiled
-#print axioms Hstar.ChurchNumeral.raw_fixes_omega
-#print axioms Hstar.ChurchNumeral.raw_diagonal_top
+import Hstar
+#print axioms Hstar.Hereditary.Forwarding.cancel
+#print axioms Hstar.Hereditary.raw_finite_eq_probe
+#print axioms Hstar.Hereditary.closure_raw
+#print axioms Hstar.ChurchNumeral.raw_finiteTree
+#print axioms Hstar.ChurchNumeral.raw_fixed_iff_top_or_finite_joins
 LEAN
 ```
 
-Replay uses Lean's kernel, not an implementation-independent verifier.
-The axiom audits use only Lean's standard `propext`, `Classical.choice`,
-and `Quot.sound`. The output-cover premise is an explicit theorem hypothesis.
-
-Verification at this checkpoint: the full build passed (926 jobs), as did
-ordinary and fresh replay of `Hstar.ChurchNumeralCast`, including all three
-new modules. The listed axiom audits and local documentation-link checks
-passed. Warnings remain errors, and no placeholder proofs or calculus axioms
-were introduced.
+The full build, `lake test`, ordinary replay of all eight new modules,
+and fresh replay of `Hstar` passed. The axiom audits use only Lean's
+standard `propext`, `Classical.choice`, and `Quot.sound`, or subsets of
+these. Replay uses Lean's kernel. The headline tests pin the unconditional
+P3 and P4 statements and their axiom dependencies.

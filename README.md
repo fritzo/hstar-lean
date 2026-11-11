@@ -63,9 +63,11 @@ counterexamples to proposed rejection and recursion laws.
 
 For hereditary arrow binding, the raw A cast is now proved to fix every
 finite simply typed lambda-join term of its type. The exact Church numeral
-code also fixes a nonbottom infinite Church value. Closure on arbitrary
-inputs remains a conjecture, reduced to a named typed-output coverage
-premise; see [hereditary casts](doc/hereditary-casts.md).
+code also fixes a nonbottom infinite Church value. Every one-atom simple
+arrow code's raw cast is a closure on arbitrary inputs. The Church fixed
+points are exactly the values observationally covered by finite partial
+Church trees, including joins inside successors. See
+[hereditary casts](doc/hereditary-casts.md).
 
 The tuple family makes the payload arity explicit: SEMI is the zero-field
 case, BOOX and BOX the one-field cases, and PROOD and PROD the two-field

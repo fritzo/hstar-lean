@@ -491,11 +491,12 @@ This does **not** distinguish this interpretation from the raw A Church
 cast: `ChurchNumeral.Tree.raw_fixes` also fixes joins of numerals, as well
 as bottom, top, and other finite Church trees. Thus the earlier suggestion
 that this literal counterexample alone explains a data-correctness
-advantage of A was too strong. Exact classification by the wider
-nondeterministic Church-tree notion remains a separate question, including
-the open `TypedOutputCover` premise in
-[hereditary casts](hereditary-casts.md). No general typing-soundness theorem
-or exact classification of the closure-based type is claimed.
+advantage of A was too strong. For the raw A cast, exact classification by
+observation coverage with partial nondeterministic Church trees is now proved by
+`ChurchNumeral.raw_fixed_iff_top_or_finite_joins`, and
+`ChurchNumeral.typedOutputCover` proves the Church output-coverage premise.
+See [hereditary casts](hereditary-casts.md). General typing soundness and
+exact classification of the closure-based type remain separate questions.
 
 **C5.4 (no universal retraction).** No closed SKJ term p satisfies
 `p p = p`, `p x ∘ p x = p x` for all x, and `p x = x` for every idempotent x.

@@ -743,18 +743,18 @@ an output of $\forall\alpha.\,\tau$ persists on one finite typed term below
 it. For polynomial types this is the rounding lemma. For arrows it is
 open.
 
-\review{P3 is checked for the atom and its endomorphism type, giving
-$\Div$ and $\ty{Semi}$. For the Church code,
-\lean{ChurchNumeral.raw_eq_top_iff} gives exact diagonal rejection,
-and \lean{ApplicativeRound.raw_eq} gives exact repair of finite
-applicative bodies with one shared pair. P4's sufficient direction is
-\lean{ChurchNumeral.raw_fixes_of_top_or_treeCover}.
-Church closure and the remaining direction of P4 reduce to finite
-output coverage by \lean{ChurchNumeral.treeOutputCover_iff_finite}.
-The open cases include bound variables in recursive payloads and
-incorrect forwarding on balanced spines.
-\lean{internalJoin_counterexample} refutes coverage by joins of
-join-free trees using the fixed point $\lambda h\,x.\,h\,(x\sqcup h\,\bot)$.
+\review{P3 is proved by \lean{Hereditary.closure_raw} for every
+one-atom simple arrow code, with arbitrary concrete behavior inputs.
+\lean{Hereditary.raw_finite_eq_probe} gives one exact admissible transport
+attaining the raw cast on each finite B\"ohm source. Ranked probes check
+arity and answer-variable forwarding under nested binders. Composition
+and finite observation approximation give idempotence.
+P4 is proved by \lean{ChurchNumeral.raw_fixed_iff_top_or_finite_joins}.
+\lean{ChurchNumeral.raw_finiteTree} constructs the exact finite repair,
+and \lean{ChurchNumeral.treeOutputCover} lifts it to arbitrary outputs.
+The tree grammar permits joins beneath successors.
+\lean{internalJoin_counterexample} refutes the narrower join-free-tree
+reading using $\lambda h\,x.\,h\,(x\sqcup h\,\bot)$.
 See \texttt{doc/paper-progress.md}.}
 
 %% ---------------------------------------------------------------------

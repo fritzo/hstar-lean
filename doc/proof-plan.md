@@ -9,11 +9,13 @@ dependent function types, and the A size audit are indexed in
 [the paper proof audit](paper-progress.md). Only review boxes in the paper
 source were edited.
 
-For the raw Church cast, exact diagonal rejection and finite applicative
-rounding are checked. General closure plus data correctness for the Church
-code reduces to coverage of outputs on closed finite Böhm trees. The
-next obligation is repair through locally bound variables and balanced
-answer spines, including incorrect forwarding.
+The remaining paper claims P3 and P4 are now proved.
+`Hereditary.closure_raw` proves raw closure for every one-atom simple arrow
+code. `ChurchNumeral.raw_fixed_iff_top_or_finite_joins` classifies all Church
+fixed points by observation coverage with finite partial Church trees,
+including joins inside successors. Ranked exact probes check forwarding
+through recursive payload binders. Finite attainment and composition give
+general idempotence, and finite Church repair gives data correctness.
 
 ## Search soundness checkpoint
 
@@ -147,26 +149,26 @@ concrete quotient is also open; the cited obstruction in a powerset model
 has not been transferred to these semantics. These questions are separate
 from the hereditary raw-cast obligation below.
 
-## Active hereditary binding obligation
+## Hereditary binding milestone
 
-Target: closure of the raw A interpretation of hereditary arrow codes,
-starting with `(a → a') → a' → a`, the Church numeral code. No outer V is
-inserted. `Hereditary.raw_fixes_typed` now proves every finite simply typed
-lambda-join term is fixed by its hereditary A cast. Exact generators,
-admissibility, identity, and composition are checked for all arrow codes
-over one bound atom. `ChurchNumeralCast` fixes every finite Church tree and
-a nonbottom infinite Church value, and rejects `λh x. x x` to top.
+`Hereditary.closure_raw` proves `V (Hereditary.raw τ) = Hereditary.raw τ`
+for every `τ : ProbeType Unit` on arbitrary concrete behaviors. The exact
+finite generator and its completed supremum denotation are preserved.
+`raw_finite_eq_probe` constructs one exact pair attaining the raw output
+on each closed finite Böhm source. Composition gives finite idempotence,
+and approximation through the whole context lifts it to all inputs.
 
-The remaining raw closure conjecture is not assumed. Next obligation:
-`Hereditary.TypedOutputCover ChurchNumeral.typeCode`, typed observation
-coverage of arbitrary cast outputs with one shared finite witness for the
-whole context. `raw_closure_of_outputCover` is conditional on this named
-premise. See [hereditary-casts.md](hereditary-casts.md) for the exact boundary.
+`ChurchNumeral.raw_finiteTree` constructs an exact finite partial Church
+tree for every finite source. This proves `treeOutputCover`,
+`typedOutputCover`, and the P4 theorem
+`raw_fixed_iff_top_or_finite_joins`. The general stronger
+`Hereditary.TypedOutputCover τ` remains T3.4. The closure proof has no
+such premise. See [hereditary-casts.md](hereditary-casts.md).
 
-Soundness checkpoint verified: full build (926 jobs), ordinary and fresh
-replay of `Hstar.ChurchNumeralCast`, and axiom audits using only standard
-`propext`, `Classical.choice`, and `Quot.sound`. The Church raw closure
-conjecture and its typed-output coverage obligation remain open.
+Verification includes the full build, `lake test`, ordinary replay of all
+eight new modules and fresh replay of `Hstar`. The audited declarations
+use only `propext`, `Classical.choice`, and `Quot.sound`, or subsets of
+these.
 
 ## One-field tuple milestone
 
@@ -178,7 +180,7 @@ constant-handler erasure test. BOX is the finite intersection of BOOX with
 `boxCast_fixed_iff` classifies its inhabitants exactly as TOP or a single
 box; `boxCast_range`, `boxCast_box_join`, and `boxCast_comp_le_iff` prove
 reconstruction, disambiguation, and comparison. No premise remains for
-these source rules. The active hereditary binding obligation above is unchanged.
+these source rules. Hereditary binding is covered by the milestone above.
 
 The [tuple guide](tuple-types.md) relates SEMI, BOOX/BOX, and PROOD/PROD to
 zero-, one-, and two-field tuples, including UNIT as the disambiguated

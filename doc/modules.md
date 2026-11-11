@@ -50,6 +50,9 @@ specification, see [A characterizations](a-characterizations.md).
   diagonal rejection and reduces Church closure plus data correctness to
   finite output coverage. [`ChurchNumeralRounding.lean`](../Hstar/ChurchNumeralRounding.lean)
   checks exact repair for finite applicative bodies.
+  [`ChurchTreeRepair.lean`](../Hstar/ChurchTreeRepair.lean) extends exact
+  repair to every closed finite Böhm source, proves output coverage,
+  and classifies all raw Church fixed points by finite partial trees.
   [`ChurchNumeralJoins.lean`](../Hstar/ChurchNumeralJoins.lean) refutes
   the coverage claim restricted to top-level joins of join-free trees.
 - [`PaperExamples.lean`](../Hstar/PaperExamples.lean) checks the SEMI case
@@ -117,11 +120,21 @@ specification, see [A characterizations](a-characterizations.md).
   generators for hereditary arrow codes, fixing every finite simply typed
   lambda-join term.
   [`HereditaryCoverage.lean`](../Hstar/HereditaryCoverage.lean) extends fixedness
-  through typed observation covers and names the open output-density premise
+  through typed observation covers and names a general output-density premise
   sufficient for closure.
   [`ChurchNumeralCast.lean`](../Hstar/ChurchNumeralCast.lean) gives the exact
   Church code, fixes finite and infinite Church values, and checks an
-  ill-typed rejection. Raw closure is still conjectural; see
+  ill-typed rejection.
+  [`HereditaryProbes.lean`](../Hstar/HereditaryProbes.lean),
+  [`HereditaryProbeStacks.lean`](../Hstar/HereditaryProbeStacks.lean),
+  [`HereditaryProbeFrames.lean`](../Hstar/HereditaryProbeFrames.lean), and
+  [`HereditaryForwarding.lean`](../Hstar/HereditaryForwarding.lean) construct
+  exact ranked pairs detecting arity and forwarding errors under binders.
+  [`HereditaryTypedSpines.lean`](../Hstar/HereditaryTypedSpines.lean) and
+  [`HereditaryHeadComparison.lean`](../Hstar/HereditaryHeadComparison.lean)
+  compare arbitrary transports against these pairs.
+  [`HereditaryClosure.lean`](../Hstar/HereditaryClosure.lean) proves finite
+  attainment and raw closure for every one-atom simple arrow code. See
   [hereditary cast notes](hereditary-casts.md).
 - [`Hstar/Nuum.lean`](../Hstar/Nuum.lean) and [`Hstar/Num.lean`](../Hstar/Num.lean):
   recursive closure definitions, NUM/SUCC mutual leastness, partial/infinite

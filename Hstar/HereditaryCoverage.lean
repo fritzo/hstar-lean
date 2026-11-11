@@ -4,7 +4,7 @@ public import Hstar.HereditaryCasts
 import Hstar.CallbackObservations
 
 /-!
-# Typed observation covers and the remaining hereditary closure premise
+# Typed observation covers and a sufficient hereditary closure premise
 
 TypedCover a f means every finite program-context observation of f is
 retained by one finite simply typed term of type a below f. It includes
@@ -69,7 +69,8 @@ theorem typedCover_fixed {a : TypeCode} (F : Behavior)
   obtain ⟨t, ht, hl, ho⟩ := h n c hn
   exact ⟨t, ht, hl.trans (unfold_le_fixed F n), ho⟩
 
-/-- This is the unproved output-density obligation for a hereditary code. -/
+/-- Output density for a hereditary code. The Church instance is proved in
+`ChurchTreeRepair`, and the general case remains open. -/
 def TypedOutputCover (a : TypeCode) : Prop := ∀ f, TypedCover a (app (raw a) f)
 
 theorem raw_idempotent_of_outputCover {a : TypeCode} (h : TypedOutputCover a) (f : Behavior) :

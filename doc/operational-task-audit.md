@@ -233,8 +233,11 @@ BOT and the right side is I, with a checked inequality between them. A
 restricted guarded equation would require a new statement and explicit
 hypotheses; it does not follow from the displayed identity.
 
-**T3.4 remains open.** The exact hereditary Church output-cover premise
-and its semantic scope remain in [hereditary-casts.md](hereditary-casts.md).
+**T3.4 is proved for Church numerals.**
+`ChurchNumeral.typedOutputCover` gives the typed output-cover premise.
+`Hereditary.closure_raw` proves raw closure for every one-atom simple arrow
+code independently of coverage. General typed-output coverage remains open.
+See [hereditary-casts.md](hereditary-casts.md) for the exact scope.
 
 ## Remaining composition and typing tasks
 

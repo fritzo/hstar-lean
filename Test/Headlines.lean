@@ -2804,7 +2804,7 @@ info: 'Hstar.TypeConstruction.isClosure_forall_closures' depends on axioms: [pro
 #guard_msgs in
 #print axioms Hstar.TypeConstruction.isClosure_forall_closures
 
-/-! ## Hereditary casts (closure is conditional on a named premise) -/
+/-! ## Hereditary closure and Church data correctness -/
 
 /--
 info: @Hstar.Hereditary.raw_fixes_typed : ∀ {t : Hstar.LambdaKappa 0} {a : Hstar.Hereditary.TypeCode},
@@ -2829,3 +2829,120 @@ info: 'Hstar.Hereditary.raw_closure_of_outputCover' depends on axioms: [propext,
 -/
 #guard_msgs in
 #print axioms Hstar.Hereditary.raw_closure_of_outputCover
+/--
+info: @Hstar.Hereditary.Forwarding.cancel : ∀ {p : Hstar.Hereditary.Forwarding.Layout},
+  0 < p.worlds →
+    ∀ (rank : ℕ) (x : Hstar.Observation.Behavior),
+      (Hstar.Hereditary.Forwarding.retract rank).app ((Hstar.Hereditary.Forwarding.sectionMap rank).app x) = x
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.Forwarding.cancel
+/--
+info: 'Hstar.Hereditary.Forwarding.cancel' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.Forwarding.cancel
+/--
+info: @Hstar.Hereditary.Forwarding.observe_failed_eta : ∀ {p : Hstar.Hereditary.Forwarding.Layout} (fuel : ℕ) {m : ℕ}
+  (b : Hstar.Bohm m) (v : Fin m) (env : Fin m → Hstar.Hereditary.Forwarding.Encoded p) (limit rank : ℕ),
+  fuel + limit ≤ p.width →
+    m + fuel ≤ p.worlds →
+      fuel ≤ rank →
+        (∀ (i : Fin m), fuel ≤ (env i).rank) →
+          (∀ (i : Fin m), (env i).arity ≤ limit) →
+            Hstar.Hereditary.Forwarding.DistinctMarkers env →
+              (env v).tag ≠ none →
+                b.weight ≤ fuel →
+                  Hstar.etaCompare fuel b v [] = false →
+                    Hstar.Hereditary.Forwarding.observe rank (env v).tag
+                        (Hstar.Bohm.denote (fun i => (env i).value) b) =
+                      ⊤
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.Forwarding.observe_failed_eta
+/--
+info: 'Hstar.Hereditary.Forwarding.observe_failed_eta' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.Forwarding.observe_failed_eta
+/--
+info: Hstar.Hereditary.raw_finite_eq_probe : ∀ (t : Hstar.Hereditary.TypeCode) (b : Hstar.Bohm 0),
+  (Hstar.Hereditary.raw t).app (Hstar.Bohm.denote Fin.elim0 b) =
+    Hstar.Hereditary.Forwarding.rProbe b.weight t (Hstar.Bohm.denote Fin.elim0 b)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.raw_finite_eq_probe
+/--
+info: 'Hstar.Hereditary.raw_finite_eq_probe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.raw_finite_eq_probe
+/--
+info: Hstar.Hereditary.raw_finite_idempotent : ∀ (t : Hstar.Hereditary.TypeCode) (b : Hstar.Bohm 0),
+  (Hstar.Hereditary.raw t).app ((Hstar.Hereditary.raw t).app (Hstar.Bohm.denote Fin.elim0 b)) =
+    (Hstar.Hereditary.raw t).app (Hstar.Bohm.denote Fin.elim0 b)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.raw_finite_idempotent
+/--
+info: 'Hstar.Hereditary.raw_finite_idempotent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.raw_finite_idempotent
+/--
+info: Hstar.Hereditary.closure_raw : ∀ (t : Hstar.Hereditary.TypeCode),
+  (Hstar.Hereditary.raw t).closure = Hstar.Hereditary.raw t
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.closure_raw
+/--
+info: 'Hstar.Hereditary.closure_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.closure_raw
+/--
+info: Hstar.ChurchNumeral.raw_finiteTree : ∀ (b : Hstar.Bohm 0),
+  Hstar.ChurchNumeral.raw.app (Hstar.Bohm.denote Fin.elim0 b) =
+    Hstar.LambdaKappa.denote Fin.elim0 (Hstar.ChurchNumeral.finiteTree b).term
+-/
+#guard_msgs in
+#check @Hstar.ChurchNumeral.raw_finiteTree
+/--
+info: 'Hstar.ChurchNumeral.raw_finiteTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ChurchNumeral.raw_finiteTree
+/--
+info: Hstar.ChurchNumeral.treeOutputCover : Hstar.ChurchNumeral.TreeOutputCover
+-/
+#guard_msgs in
+#check @Hstar.ChurchNumeral.treeOutputCover
+/--
+info: 'Hstar.ChurchNumeral.treeOutputCover' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ChurchNumeral.treeOutputCover
+/--
+info: Hstar.ChurchNumeral.typedOutputCover : Hstar.Hereditary.TypedOutputCover Hstar.ChurchNumeral.typeCode
+-/
+#guard_msgs in
+#check @Hstar.ChurchNumeral.typedOutputCover
+/--
+info: 'Hstar.ChurchNumeral.typedOutputCover' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ChurchNumeral.typedOutputCover
+/--
+info: Hstar.ChurchNumeral.raw_fixed_iff_top_or_finite_joins : ∀ (f : Hstar.Observation.Behavior),
+  Hstar.ChurchNumeral.raw.app f = f ↔
+    f = ⊤ ∨
+      ∀ (c : Hstar.Observation.Context),
+        c.act f ≠ ⊥ → ∃ ts, Hstar.ChurchNumeral.treeJoin ts ≤ f ∧ c.act (Hstar.ChurchNumeral.treeJoin ts) ≠ ⊥
+-/
+#guard_msgs in
+#check @Hstar.ChurchNumeral.raw_fixed_iff_top_or_finite_joins
+/--
+info: 'Hstar.ChurchNumeral.raw_fixed_iff_top_or_finite_joins' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ChurchNumeral.raw_fixed_iff_top_or_finite_joins

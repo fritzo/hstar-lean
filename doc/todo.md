@@ -18,10 +18,12 @@ programs, with
 Tσ x = candσ x ⊔ SEMI (Eσ x) BOT.
 ```
 
-**T3.4 (Church closure).** Prove or refute
-`Hereditary.TypedOutputCover ChurchNumeral.typeCode`, and then the
-corresponding premise for general hereditary codes. Preserve a shared
-finite witness through the whole observation context. See
+**T3.4 (general typed output coverage).** Prove or refute
+`Hereditary.TypedOutputCover τ` for general hereditary codes. The Church
+instance is proved by `ChurchNumeral.typedOutputCover`, and raw closure
+for every code is proved independently by `Hereditary.closure_raw`.
+Preserve a shared finite typed witness through the whole observation
+context. See
 [hereditary-casts.md](hereditary-casts.md).
 
 **T4.1 (mixed composition).** Decide when an arrow code composed with a
@@ -97,24 +99,9 @@ characterization beyond behaviors with a common Church-pair shape.
 
 ## Paper: Definable Data Types as Lattices
 
-The checked results for P1, P2, P5, P6, and P7 and the Church
-milestones are in [the paper proof audit](paper-progress.md).
-The remaining statements use the paper's concrete `Behavior` semantics.
-
-**P3 (hereditary closure).** Prove or refute
-`V (Hereditary.raw τ) = Hereditary.raw τ` for every simple type code τ.
-The atom and endomorphism cases are DIV and SEMI. For the Church code
-use the finite reduction in `ChurchNumeral.treeOutputCover_iff_finite`.
-`ChurchNumeral.ApplicativeRound.raw_eq` covers finite applicative
-bodies, with one pair handling all their arity errors. The next obligation
-is recursive payloads with binders and balanced spines whose arguments
-may fail to forward the answer variables.
-
-**P4 (data correctness for numerals).** Prove or refute that every
-nontop fixed point of `ChurchNumeral.raw` has
-`ChurchNumeral.TreeCover`. The converse is proved without a closure
-hypothesis. `ChurchNumeral.church_closure_and_data_iff_outputCover`
-identifies Church closure plus this remaining direction with the single
-output-coverage premise above. A refutation should exhibit the extra
-fixed point. The variant restricting each tree to be join-free is
-refuted by `ChurchNumeral.internalJoin_counterexample`.
+All seven tasks are resolved in the concrete `Behavior` semantics.
+P3 is `Hereditary.closure_raw`, and P4 is
+`ChurchNumeral.raw_fixed_iff_top_or_finite_joins`, with joins permitted
+inside Church trees. Exact statements, proofs, the narrower join-free
+refutation, and verification commands are in
+[the paper proof audit](paper-progress.md).
