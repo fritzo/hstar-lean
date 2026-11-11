@@ -113,7 +113,7 @@ These specialize the existing `*Erase_raw*` theorems, with the source
 combinators written out and SEMI stated as `rawSemi`. Three private
 extensional equations translate MAAYBE, SUUM, and PROOD erasure into
 S, W, and composition. Their underlying generic theorem is
-`Polynomial.Cast.erase_raw`; see [the reduction audit, C3.4](a-reduction-conjectures.md#3-rejection).
+`Polynomial.Cast.erase_raw`; see [the reduction audit, C3.4](a-reduction-audit.md#3-rejection).
 
 | Unconditional disjunction | Theorem |
 | --- | --- |
@@ -175,7 +175,7 @@ Two additional checked signature equations pin the surviving constructors:
 `suum_meet_maaybe` gives `[some 1, none]`, sharing only slot 0 (INR).
 The equal-handler-count hypothesis of the generic composition theorem is
 satisfied in every row. No unequal-count absorption claim is needed;
-[the existing counterexample](a-reduction-conjectures.md) still applies there.
+[the existing counterexample](a-reduction-audit.md) still applies there.
 
 ## F: separately proved unequal-handler-count shortcuts
 

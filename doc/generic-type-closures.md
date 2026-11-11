@@ -111,7 +111,7 @@ lower bound is `Cast.semi_erase_le_erase_raw`; the reverse bound applies
 the head supremum law and bounds every erased admissible transport by SEMI.
 This gives an equational rejection rule for a macro compiler. The named
 MAAYBE, SUUM, PROOD, BOOX, and BOOOL equations are recorded in
-[the reduction audit, C3.4](a-reduction-conjectures.md#3-rejection).
+[the reduction audit, C3.4](a-reduction-audit.md#3-rejection).
 
 Erasure also reflects bottom on **all** concrete sources
 (`Polynomial.erase_reflect_bot`): at z = TOP all constant handlers are

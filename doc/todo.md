@@ -3,6 +3,29 @@
 Please move proofs / refutations out of this file once complete.
 This file should contain only remaining tasks.
 
+## A as fresh-name generation
+
+Proposal: [a-reduction.md](a-reduction.md). Conjectures, with statements,
+dependencies, and suggested proofs: [a-reduction-conjectures.md](a-reduction-conjectures.md).
+Target G5: `A = λf. νσ. f ρ_σ σ` in every name-free context. Work in this
+order:
+
+1. **E1.** Prototype Λν head reduction and search for counterexamples to G4,
+   especially bodies that forge or measure the section. Bounded search
+   failure proves nothing.
+2. **Checked-by-hand target.** `A (λr s. ⟨r ⊤, s ⊥⟩) = ⟨⊤, ⊤⟩`, using box
+   pairs. This needs no Λν and is a short Lean warm-up.
+3. **G0.1–G0.4.** Λν syntax, head reduction, context lemma, precongruence,
+   and the characterisation of ρ_σ as the greatest left inverse of σ.
+4. **G5 as a conditional theorem** with G3 and G4 as named hypotheses.
+5. **G2** (name garbage collection), then **G3** (dominance, `A ⊑ G`).
+6. **G4** (approximation, `G ⊑ A`). This is the main obstacle; generalise
+   the marker construction of `Hereditary.closure_raw`.
+7. **G1** (conservativity) and **G7** (reducer laws), for Pomagma.
+
+G6 (the Horn-clause route) and G8 (small families) are alternatives and
+side tracks; see the conjectures file.
+
 ## Operational semantics of A in Pomagma
 
 The proved and refuted tasks, exact theorem names, counterexamples, and review

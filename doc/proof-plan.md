@@ -116,14 +116,14 @@ The polynomial erasure tasks from `todo.md` are complete:
 signature, with named equations for MAAYBE, SUUM, PROOD, BOOX, and BOOOL.
 `Cast.erase_trichotomy` proves each output is TOP, BOT, or erases to I.
 Bottom reflection holds even before casting (`erase_reflect_bot`), correcting
-the task's contrary caveat. See [the reduction audit, C3.4](a-reduction-conjectures.md#3-rejection).
+the task's contrary caveat. See [the reduction audit, C3.4](a-reduction-audit.md#3-rejection).
 
 Verification passed: `lake test`, ordinary kernel replay of
 `Hstar.PolynomialErasure`, `Hstar.AlgebraicTypes`, `Hstar.Boox`, and
 `Hstar.Boool`, and fresh replay of the latter three including the generic
 erasure dependency. The pinned axiom audit uses only standard Lean axioms.
 
-The [reduction conjecture audit](a-reduction-conjectures.md) now has checked
+The [reduction conjecture audit](a-reduction-audit.md) now has checked
 binder laws, a strict sharing witness, semantic acceptance/rejection
 contracts, closure composition, dependent-function closure, and a finite
 nonnumeral inhabitant of the closure-based Church type. Finite partial
@@ -134,7 +134,7 @@ Join-preserving functions commute with A without a strictness assumption
 (`aBind_preservesJoin_comm`). This applies to every finite polynomial cast
 and proves `rawProod_aConstructor`, the equation `PROOD A = A`. The resolved
 task from `todo.md` is recorded under C1.4 in the
-[reduction conjecture audit](a-reduction-conjectures.md#1-binder-laws).
+[reduction conjecture audit](a-reduction-audit.md#1-binder-laws).
 
 Three proposed rules fail: confluence of the full upper-bound rewrite
 system, divergence-biorthogonal characterization of closure ranges, and

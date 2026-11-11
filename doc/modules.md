@@ -88,7 +88,7 @@ specification, see [A characterizations](a-characterizations.md).
   meet rule and all-absent DIV case.
   [`PolynomialCompositionCounterexample.lean`](../Hstar/PolynomialCompositionCounterexample.lean)
   refutes unconditional DIV absorption for unequal handler counts.
-  See [the reduction conjecture audit](a-reduction-conjectures.md).
+  See [the reduction conjecture audit](a-reduction-audit.md).
 - [`Hstar/PomagmaRules.lean`](../Hstar/PomagmaRules.lean): all 49 new
   Pomagma reflection, A-commutation, erasure/rejection, ground, and composition
   rules, with exact partial-signature bridges and shared-slot equations;
