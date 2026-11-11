@@ -61,6 +61,10 @@ results use the H* observation quotient and its union completion.
 binder with pure SKJ callback and arguments from named G3 and G4 premises.
 `GenericABind.approximation` discharges the G4 premise for the structural
 machine. The reverse implication still needs G3.
+`GenericABind.closed_adequacy_sound` proves the generic-to-concrete half
+for every closed SKJA program, including nested and higher-order uses of A.
+`GenericABind.observes_concrete` gives the more general soundness theorem
+for atom-free extended terms compiled with the concrete binder.
 `closed_adequacy_of_extended_comparisons` proves the full closed SKJA
 implication with a context lemma for atom-free terms and both mixed
 applicative comparisons as premises. One-binder comparisons on pure
@@ -68,7 +72,7 @@ arguments alone do not discharge the mixed premises.
 
 ## Exact approximation (G4)
 `GenericABind.callback_exact_approximation` gives a single concrete SKJ
-pair with `r ∘ s = I` for every successful flat derivation of a pure SKJ
+pair with `r ∘ s = I` for every successful derivation of a pure SKJ
 callback and pending SKJ arguments. It uses the section
 `λx a₁…aₙ k. k x a₁…aₙ` from
 `ABindFieldBoxes.pack`. A decoder selects x after feeding the first n
@@ -84,16 +88,25 @@ one name go into the same retraction. The exactness proof is uniform in
 the payload, including programs that use both pair fields.
 
 The G4 result uses the checked structural forwarding relation. Agreement
-with contextual SEMI remains G0.4. Nested source ABINDs are outside this
-flat callback theorem.
+with contextual SEMI remains G0.4. The generalized replay handles nested
+binders by applying `aBind_instance_le` to the exact pair selected for the
+fresh name.
 
 `code_order_reflects` checks the direction from the extended order to
 H* in G1. For G3, `retraction_balanced_upper` checks the concrete upper
 bound with the actual SEMI test and arbitrary payload and forwarding
 programs. `retraction_join_trace_bound` handles a finite join of bounded
-section images with one shared admissible pair. The next obligation is
+section images with one shared admissible pair. `retraction_trace_separation`
+extracts one input trace whose presence in `s x` entails the desired
+output trace of x. The next obligation is
 to extract a covering family of head cases from a successful concrete
 computation while retaining a decreasing measure.
+
+For G0.4, `retract_strict_head`, `retract_section_head`,
+`retract_other_section_head`, and `retract_join_head` check strictness,
+cancellation, cross-name rejection, and distribution with arbitrary
+pending stacks. These are head-state laws. The contextual infimum
+characterization remains open.
 
 ## Review commands
 
@@ -101,6 +114,7 @@ computation while retaining a decreasing measure.
 lake test
 lake env leanchecker --fresh Hstar.GenericABindAdequacy
 lake env leanchecker --fresh Hstar.GenericABindApproximation
+lake env leanchecker --fresh Hstar.GenericABindSoundness
 lake env leanchecker --fresh Hstar.GenericABindCounterexamples
 lake env leanchecker --fresh Hstar.ABindBoxes
 lake env leanchecker --fresh Hstar.ABindFieldBoxes

@@ -178,7 +178,7 @@ theorem assignBinders_round_inert (v : Nat → Bool) (zs : List Nat) (a : Nat) :
   have hn : name ≠ a := by simpa using hne
   simp [assignBinders, hz, Ne.symm hn]
 
-theorem assignBinders_agree {next last : Nat} {h : Head} (hs : h.Scoped next last)
+theorem assignBinders_agree {next last : Nat} {h : Head} (hs : h.Live next last)
     (v : Nat → Bool) (focus : Option Nat) :
     ∀ a, a < next → assignBinders v h.binders focus a = v a := by
   intro a ha

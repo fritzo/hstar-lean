@@ -6,7 +6,8 @@ public import Hstar.ABindLocalBounds
 public import Hstar.GenericABindAdequacy
 public import Hstar.GenericABindApproximation
 public import Hstar.GenericABindCounterexamples
-public import Hstar.GenericABindFlat
+public import Hstar.GenericABindHeadLaws
+public import Hstar.GenericABindSoundness
 public import Hstar.GenericABindPure
 public import Hstar.PomagmaRules
 public import Hstar.ABinderAudit

@@ -184,7 +184,7 @@ info: 'Hstar.GenericABind.approximation' depends on axioms: [propext, Classical.
 /--
 info: @Hstar.GenericABind.BadForward.exact_discriminator : ∀ {next last a : ℕ} {t : Hstar.GenericABind.Expr 0},
   Hstar.GenericABind.BadForward next t a last →
-    Hstar.GenericABind.FlatAt next t →
+    Hstar.GenericABind.LiveAt next t →
       a < next →
         ∃ budget tests d,
           Hstar.GenericABind.Tests.Safe budget tests ∧
@@ -201,6 +201,46 @@ info: 'Hstar.GenericABind.BadForward.exact_discriminator' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms Hstar.GenericABind.BadForward.exact_discriminator
+/--
+info: Hstar.GenericABind.closed_adequacy_sound : ∀ (m : Hstar.GenericABind.SKJA),
+  Hstar.GenericABind.Observes (Hstar.GenericABind.SKJA.insert Hstar.GenericABind.genericA m) →
+    Hstar.Observation.Converges
+      (Hstar.GenericABind.SKJA.compile (Hstar.Observation.Code.ofTerm Hstar.Term.aConstructor) m)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.closed_adequacy_sound
+/--
+info: 'Hstar.GenericABind.closed_adequacy_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.closed_adequacy_sound
+/--
+info: Hstar.GenericABind.retract_section_head : ∀ (a next last : ℕ) (x : Hstar.GenericABind.Expr 0)
+  (xs : List (Hstar.GenericABind.Expr 0)) (h : Hstar.GenericABind.Head),
+  Hstar.GenericABind.Exposes next
+      (Hstar.GenericABind.retract a ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.sec a)).app x)) xs last h ↔
+    Hstar.GenericABind.Exposes next x xs last h
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.retract_section_head
+/--
+info: 'Hstar.GenericABind.retract_section_head' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.retract_section_head
+/--
+info: Hstar.GenericABind.retract_join_head : ∀ (a next last : ℕ) (x y : Hstar.GenericABind.Expr 0)
+  (xs : List (Hstar.GenericABind.Expr 0)) (h : Hstar.GenericABind.Head),
+  Hstar.GenericABind.Exposes next (Hstar.GenericABind.retract a (x.join y)) xs last h ↔
+    Hstar.GenericABind.Exposes next ((Hstar.GenericABind.retract a x).join (Hstar.GenericABind.retract a y)) xs last h
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.retract_join_head
+/--
+info: 'Hstar.GenericABind.retract_join_head' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.retract_join_head
 /--
 info: @Hstar.Observation.Behavior.retraction_balanced_upper : ∀ {n : ℕ} {r s m z : Hstar.Observation.Behavior},
   Hstar.Algebra.Admissible r s →

@@ -22,7 +22,9 @@ specification, see [A characterizations](a-characterizations.md).
   checks failures of applicative comparison inside live pairs and of
   contextual mismatch rewriting. See the [generic-pair audit](generic-abind-audit.md).
 - [`GenericABindApproximation.lean`](../Hstar/GenericABindApproximation.lean):
-  one exact SKJ pair for a complete successful flat head derivation.
+  one exact SKJ pair per name in a complete successful head derivation.
+  [`GenericABindSoundness.lean`](../Hstar/GenericABindSoundness.lean) checks
+  the generic-to-concrete direction of closed SKJA convergence.
   [`ABindLocalBounds.lean`](../Hstar/ABindLocalBounds.lean) gives concrete
   discharge, the balanced SEMI upper bound, and trace separation for
   arbitrary admissible retractions.

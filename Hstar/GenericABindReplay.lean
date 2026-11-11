@@ -16,7 +16,7 @@ open Observation.Behavior
 open ABindFieldBoxes
 
 def exprValue (budget : Nat) (r : Nat → Behavior) (v : Nat → Bool) (t : Expr 0) : Behavior :=
-  t.evalFlat (atomValue budget r v)
+  t.evalClosed (atomValue budget r v)
 
 def Replay (budget : Nat) (ts : Tests) (v : Nat → Bool)
     (t : Expr 0) (xs : List (Expr 0)) (h : Head) : Prop :=
@@ -36,12 +36,12 @@ theorem Replay.useProbe {budget : Nat} {ts : Tests} {v : Nat → Bool}
     run r hr (probe.drop h.binders.length)
 
 def RunPlan (next : Nat) (t : Expr 0) (xs : List (Expr 0)) (h : Head) : Prop :=
-  FlatAt next t → FlatStack next xs →
+  LiveAt next t → LiveStack next xs →
   ∃ minimum : Nat, ∀ budget : Nat, minimum ≤ budget → ∀ v : Nat → Bool,
     ∃ ts : Tests, ts.Safe budget ∧ Replay budget ts v t xs h
 
 def ForwardPlan (next : Nat) (t : Expr 0) (a : Nat) : Prop :=
-  FlatAt next t → a < next →
+  LiveAt next t → a < next →
   ∃ minimum : Nat, ∀ budget : Nat, minimum ≤ budget → ∀ v : Nat → Bool, v a = true →
     ∃ (ts : Tests) (d : Behavior), ts.Safe budget ∧
       app d (app (pack ((Label.rigid a).width budget)) ⊥) = ⊥ ∧
@@ -55,8 +55,8 @@ private theorem pack_payload (n : Nat) (x : Behavior) (fields : List Behavior) (
 theorem payloadProbe {budget next last a : Nat} {t x : Expr 0} {zs : List Nat}
     {fields : List (Expr 0)} {ts : Tests} {v : Nat → Bool}
     (hlen : fields.length = zs.length) (hb : zs.length ≤ budget)
-    (ht : FlatAt next t)
-    (hs : Head.Scoped next last ⟨zs, some (.sec a), x :: fields⟩)
+    (ht : LiveAt next t)
+    (hs : Head.Live next last ⟨zs, some (.sec a), x :: fields⟩)
     (hx : Replay budget ts (assignBinders v zs none) t [] ⟨zs, some (.sec a), x :: fields⟩)
     (r : Nat → Behavior) (hr : ts.Fits budget r) :
     exprValue budget r v (x.round zs) ≤ app (r a) (exprValue budget r v t) := by
@@ -85,7 +85,7 @@ theorem payloadProbe {budget next last a : Nat} {t x : Expr 0} {zs : List Nat}
 
 theorem mismatchProbe {budget next last : Nat} {t : Expr 0} {h : Head}
     {ts : Tests} {v : Nat → Bool} (target : Label)
-    (ht : FlatAt next t) (hs : h.Scoped next last)
+    (ht : LiveAt next t) (hs : h.Live next last)
     (hb : h.binders.length ≤ budget) (ha : h.args.length ≤ budget)
     (hne : ¬ h.aligned target)
     (run : Replay budget ts (assignBinders v h.binders none) t [] h) :

@@ -186,6 +186,8 @@ the SKJ comparison finite.
 from G3 and G4 as stated. Full G5 additionally needs mixed extended
 arguments or a compositionality argument. The explicit conditional
 theorem is `GenericABind.closed_adequacy_of_extended_comparisons`.
+`GenericABind.closed_adequacy_sound` proves the generic-to-concrete
+direction for the structural machine without these premises.
 
 ## G6. Horn-clause route (alternative to G4)
 

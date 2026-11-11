@@ -19,15 +19,15 @@ private theorem replay_top_of_retract {budget a : Nat} {tests : Tests} {v : Nat 
     Replay budget tests v (.atom (.retract a)) (t :: xs) .top := by
   intro r hr tail
   simp only [Head.top, List.map_nil, List.nil_append, headValue, Option.elim_none, applyList_top,
-    exprValue, Expr.evalFlat, atomValue, List.map_cons, List.cons_append, List.append_nil, applyList]
-  rw [show app (r a) (Expr.evalFlat (atomValue budget r v) t) = ⊤ from ht r hr, applyList_top]
+    exprValue, Expr.evalClosed, Expr.denote_atom, atomValue, List.map_cons, List.cons_append, List.append_nil, applyList]
+  rw [show app (r a) (Expr.denote (atomValue budget r v) Fin.elim0 t) = ⊤ from ht r hr, applyList_top]
 
 theorem plan_mismatch {next last a : Nat} {t : Expr 0} {xs : List (Expr 0)} {h : Head}
     (run : Exposes next t [] last h) (hmis : ¬ h.matches a)
     (ih : RunPlan next t [] h) : RunPlan next (.atom (.retract a)) (t :: xs) .top := by
   intro _ hx
   have ht := hx.head
-  have hs := run.scoped ht (.nil _)
+  have hs := run.live ht (.nil _)
   obtain ⟨minimum, hm⟩ := ih ht (.nil _)
   refine ⟨max minimum (max h.binders.length h.args.length), ?_⟩
   intro budget hb v
@@ -45,7 +45,7 @@ theorem plan_payload {next mid a : Nat} {t x : Expr 0} {xs fields : List (Expr 0
     (ihx : RunPlan mid (x.round zs) xs h) :
     RunPlan next (.atom (.retract a)) (t :: xs) h := by
   intro _ hstack
-  have hs := run.scoped hstack.head (.nil _)
+  have hs := run.live hstack.head (.nil _)
   obtain ⟨bt, hbt⟩ := iht hstack.head (.nil _)
   obtain ⟨bx, hbx⟩ := ihx (hs.args.head.round _) (hstack.tail.weaken hs.advance)
   refine ⟨max zs.length (max bt bx), ?_⟩
@@ -57,7 +57,7 @@ theorem plan_payload {next mid a : Nat} {t x : Expr 0} {xs fields : List (Expr 0
   have hl := payloadProbe hlen (by omega) hstack.head hs rt r hr.left
   apply (rx r hr.right tail).trans
   simp only [List.map_cons, List.cons_append, applyList]
-  simpa only [exprValue, Expr.evalFlat, atomValue] using
+  simpa only [exprValue, Expr.evalClosed, Expr.denote_atom, atomValue] using
     applyList_mono hl (xs.map (exprValue budget r v) ++ h.binders.map (rigidValue budget v) ++ tail)
 
 theorem plan_forwarding {next mid a i name : Nat} {t x arg : Expr 0}
@@ -70,7 +70,7 @@ theorem plan_forwarding {next mid a i name : Nat} {t x arg : Expr 0}
     RunPlan next (.atom (.retract a)) (t :: xs) .top := by
   intro _ hstack
   have ht := hstack.head
-  have hs := run.scoped ht (.nil _)
+  have hs := run.live ht (.nil _)
   have hname' := List.mem_of_getElem? hname
   have ha := hs.args.tail arg (List.mem_of_getElem? harg)
   obtain ⟨bt, hbt⟩ := iht ht (.nil _)
@@ -108,7 +108,7 @@ theorem plan_bad_mismatch {next last name : Nat} {t : Expr 0} {h : Head}
     (hne : h.atom ≠ some (.rigid name) ∨ h.args.length ≠ h.binders.length)
     (ih : RunPlan next t [] h) : ForwardPlan next t name := by
   intro ht _
-  have hs := run.scoped ht (.nil _)
+  have hs := run.live ht (.nil _)
   obtain ⟨b, hb⟩ := ih ht (.nil _)
   refine ⟨max b (max h.binders.length h.args.length), ?_⟩
   intro budget hb' v _
@@ -129,7 +129,7 @@ theorem plan_bad_field {next mid a i name : Nat} {t arg : Expr 0} {h : Head}
     (iharg : ForwardPlan mid (arg.round (h.binders.filter (· != name))) name) :
     ForwardPlan next t a := by
   intro ht ha
-  have hs := run.scoped ht (.nil _)
+  have hs := run.live ht (.nil _)
   have hname' := List.mem_of_getElem? hname
   have hx := hs.args arg (List.mem_of_getElem? harg)
   obtain ⟨bt, hbt⟩ := iht ht (.nil _)
