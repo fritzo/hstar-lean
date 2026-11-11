@@ -33,19 +33,16 @@ a-reduction.md §2.
 
 ```text
 G4 structural approximation (checked) ─> G5 generic-to-concrete (checked)
-Dynamic payload coverage (open) ──────> G5 concrete-to-generic
+Pointwise section coverage (checked) ───> G3 and G5 concrete-to-generic (checked)
 Assigned dominance (open) ─────────────> G0.2 closed, G0.4 forwarding
                            └───────────> G1 preservation, G2 contextual
 G0.2 live and G7 unrestricted mismatch rewriting (refuted)
-G3 single binder (open): finite payload coverage → balanced retraction → dominance
 G6 Horn-clause route (partial)       G8 boxes and adaptive family (checked)
 E1 bounded search (run)
 ```
 
-**Next obligation:** `GenericABind.DynamicPayloadCoverage` for G5 and G3.
-The checked induction handles ordinary SKJ steps and each fresh finite
-choice. The open premise synthesizes a symbolic cover at a balanced
-retraction. The single-pair version is `BalancedPayloadCoverage`.
+**Next obligation.** Extend concrete replay from SKJA with live atoms to
+explicit lambdas, joins, and binders to prove `AssignedDominance`.
 
 ## E1. Prototype and counterexample search
 
@@ -157,6 +154,11 @@ callback with pure pending arguments. The contextual equations remain open.
 
 ## G3. Dominance
 
+**Proved** by `GenericABind.dominance`. Bounded probes of a balanced input
+are covered pointwise by sections of rounded payloads. The retraction is
+replayed against their virtual union, and admissibility selects a payload
+with a strictly shorter successful computation on the original tail.
+
 For every admissible SKJ pair (r′, s′) and every SKJ f and x₁…xₙ: if
 `f r′ s′ x₁…xₙ` converges, then `ABIND r s. f r s x₁…xₙ` converges under the
 generic-pair rules. Equivalently, A is below the generic interpretation.
@@ -168,7 +170,7 @@ generic exposure matches that section, and no forwarding test fails.
 The literal cancellation case has already been discharged.
 `GenericABind.balanced_retraction_of_payload_coverage` discharges the
 cost descent when the input has a finite symbolic payload cover that
-retains its concrete demands. Coverage remains open.
+retains its concrete demands.
 
 Suggested proof: a simulation relating a generic term b to SKJ terms below
 `b[r′/r, s′/s]`, by induction on the SKJ convergence derivation. Each
@@ -210,6 +212,11 @@ arbitrary bodies. Masks from the definability proof may be needed to make
 the SKJ comparison finite.
 
 ## G5. Generic pair
+
+**Proved for the structural machine** by `GenericABind.closed_adequacy`
+for every closed SKJA term. `GenericABind.callback_adequacy` is the
+single-binder comparison on pure SKJ callbacks and arguments. The SEMI
+comparison in the full extended contextual order is part of G0.4.
 
 `GenericABind.single_binder_adequacy` gives the single-binder conclusion
 from G3 and G4 as stated. Full G5 additionally needs mixed extended

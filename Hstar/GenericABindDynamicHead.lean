@@ -93,7 +93,7 @@ theorem genericA_apply_head {next last : Nat} {t : Expr 0} {args : List (Expr 0)
   rw [he]
   exact .app (.app run)
 
-private theorem genericA_head (next : Nat) :
+theorem genericA_head (next : Nat) :
     Exposes next genericA [] (next + 2)
       (⟨[next], some (.rigid next), [.atom (.retract (next + 1)), .atom (.sec (next + 1))]⟩) := by
   unfold genericA

@@ -787,6 +787,70 @@ info: 'Hstar.GenericABind.retraction_free_section_cost' depends on axioms: [prop
 #guard_msgs in
 #print axioms Hstar.GenericABind.retraction_free_section_cost
 /--
+info: @Hstar.Observation.admissible_section_profile_cost : ∀ {fuel : ℕ} {r sec input : Hstar.Observation.Code}
+  {args : List Hstar.Observation.Code} {payloads : Set Hstar.Observation.Code},
+  Hstar.Algebra.Admissible (Hstar.Observation.Behavior.ofCode r) (Hstar.Observation.Behavior.ofCode sec) →
+    (∀ m < fuel,
+        ∀ (probes : List Hstar.Observation.Code),
+          Hstar.Observation.Within m input probes →
+            ∃ p ∈ payloads, ∃ k ≤ m, Hstar.Observation.Within k (sec.app p) probes) →
+      Hstar.Observation.Within fuel r (input :: args) → ∃ p ∈ payloads, ∃ k < fuel, Hstar.Observation.Within k p args
+-/
+#guard_msgs in
+#check @Hstar.Observation.admissible_section_profile_cost
+/--
+info: 'Hstar.Observation.admissible_section_profile_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.admissible_section_profile_cost
+/--
+info: Hstar.GenericABind.dynamic_balanced_retraction : Hstar.GenericABind.DynamicBalancedRetractionStep
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.dynamic_balanced_retraction
+/--
+info: 'Hstar.GenericABind.dynamic_balanced_retraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.dynamic_balanced_retraction
+/--
+info: Hstar.GenericABind.dominance : Hstar.GenericABind.Dominance
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.dominance
+/--
+info: 'Hstar.GenericABind.dominance' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.dominance
+/--
+info: Hstar.GenericABind.callback_adequacy : ∀ (f : Hstar.Term) (xs : List Hstar.Term),
+  Hstar.GenericABind.CallbackConverges f xs ↔
+    (Hstar.Observation.Behavior.aConstructor.app (Hstar.Algebra.denote f)).applyList
+        (List.map Hstar.Algebra.denote xs) ≠
+      ⊥
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.callback_adequacy
+/--
+info: 'Hstar.GenericABind.callback_adequacy' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.callback_adequacy
+/--
+info: Hstar.GenericABind.closed_adequacy : ∀ (m : Hstar.GenericABind.SKJA),
+  Hstar.GenericABind.Observes (Hstar.GenericABind.SKJA.insert Hstar.GenericABind.genericA m) ↔
+    Hstar.Observation.Converges
+      (Hstar.GenericABind.SKJA.compile (Hstar.Observation.Code.ofTerm Hstar.Term.aConstructor) m)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.closed_adequacy
+/--
+info: 'Hstar.GenericABind.closed_adequacy' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.closed_adequacy
+/--
 info: @Hstar.Observation.Behavior.retraction_balanced_upper : ∀ {n : ℕ} {r s m z : Hstar.Observation.Behavior},
   Hstar.Algebra.Admissible r s →
     ∀ (payload : (Fin n → Hstar.Observation.Behavior) → Hstar.Observation.Behavior)

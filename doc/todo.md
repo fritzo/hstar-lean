@@ -14,11 +14,8 @@ refutations are in [the generic-pair audit](generic-abind-audit.md).
 - **G0.2** for atom-free source terms and **G0.4** for the full contextual
   order. Prove the converse to the forwarding defect test and the infimum
   characterization.
-- **G1** (preservation of SKJ order), **G2** (contextual discharge), and
-  **G3** (`BalancedPayloadCoverage` is sufficient).
-- **G5** (closed SKJA adequacy) and **G6** (the Horn-clause route). The
-  concrete-to-generic implication follows from `DynamicPayloadCoverage`
-  for balanced retraction calls in the scoped SKJA machine.
+- **G1** (preservation of SKJ order) and **G2** (contextual discharge).
+- **G6** (the Horn-clause route).
 
 ## Operational semantics of A in Pomagma
 

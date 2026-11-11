@@ -1,10 +1,9 @@
 # The generic pair: a proposed semantics for ABIND
 
-**Status: proposal with a checked head machine.** See the
+**Status: checked closed SKJA adequacy.** See the
 [generic-pair audit](generic-abind-audit.md) for exact proof status.
-`GenericABind.closed_adequacy_sound` proves that generic convergence
-implies concrete convergence for every closed SKJA program. The converse
-remains open. The head mismatch rule is unsound as a contextual
+`GenericABind.closed_adequacy` proves both directions for the structural
+head machine on every closed SKJA program. The head mismatch rule is unsound as a contextual
 rewrite under lambda, and applicative observations cannot compare values
 inside a live pair. The original checked claims C1–C6 are in
 [a-reduction-audit.md](a-reduction-audit.md).

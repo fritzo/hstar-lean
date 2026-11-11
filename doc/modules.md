@@ -44,6 +44,11 @@ specification, see [A characterizations](a-characterizations.md).
 - [`GenericABindPureForwarding.lean`](../Hstar/GenericABindPureForwarding.lean):
   exact concrete forwarding comparison and per-probe payload coverage
   for retraction-free symbolic programs.
+- [`GenericABindComplete.lean`](../Hstar/GenericABindComplete.lean):
+  unconditional dominance and closed SKJA adequacy.
+  [`UnionDemand.lean`](../Hstar/UnionDemand.lean) replays bounded probes
+  through a virtual choice, and [`UnionProjection.lean`](../Hstar/UnionProjection.lean)
+  projects an admissible retraction call onto one strictly cheaper payload.
 - [`GenericABindApproximation.lean`](../Hstar/GenericABindApproximation.lean):
   one exact SKJ pair per name in a complete successful head derivation.
   [`GenericABindSoundness.lean`](../Hstar/GenericABindSoundness.lean) checks

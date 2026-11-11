@@ -26,8 +26,7 @@ results use the H* observation quotient and its union completion.
   `ABIND r s. (λz. r z) (s BOT)`. Inspecting the lambda gives a mismatch
   at rigid z, as checked by `lambda_mismatch_head`. Rewriting the body to
   TOP changes the observation. The prescribed beta-first machine diverges
-  on the source and converges on the rewrite. This test leaves closed
-  call-by-name adequacy (G5) open.
+  on the source and converges on the rewrite.
 
 ## E1 and G8
 
@@ -59,12 +58,19 @@ results use the H* observation quotient and its union completion.
   family. The existing SKJ enumerator for A uses certificates in its
   separate runtime implementation.
 
-## Remaining comparisons
+## Closed SKJA adequacy (G3 and G5)
 
-`GenericABind.single_binder_adequacy` proves the G5 comparison for one
-binder with pure SKJ callback and arguments from named G3 and G4 premises.
-`GenericABind.approximation` discharges the G4 premise for the structural
-machine. The reverse implication still needs G3.
+`GenericABind.closed_adequacy` proves both directions for every closed
+SKJA term. `GenericABind.dominance` proves G3, and
+`GenericABind.callback_adequacy` checks the single-binder comparison.
+`GenericABind.replay_and_forwarding` proves concrete-to-generic head replay,
+bounded forwarding, and pointwise section coverage by simultaneous
+induction on the concrete head cost. Each concrete probe of a balanced
+input is covered at no extra cost by a section of one rounded nominal
+payload. `admissible_section_profile_cost` replays the concrete retraction
+with a virtual union of these payloads, then uses admissibility to select
+one payload with a strictly shorter computation on the original tail.
+
 `GenericABind.closed_adequacy_sound` proves the generic-to-concrete half
 for every closed SKJA program, including nested and higher-order uses of A.
 `GenericABind.observes_concrete` gives the more general soundness theorem
@@ -202,6 +208,7 @@ lake env leanchecker --fresh Hstar.GenericABindChoiceClock
 lake env leanchecker --fresh Hstar.GenericABindPayloadCoverage
 lake env leanchecker --fresh Hstar.GenericABindPayloadComposition
 lake env leanchecker --fresh Hstar.GenericABindPureForwarding
+lake env leanchecker --fresh Hstar.GenericABindComplete
 lake env leanchecker --fresh Hstar.ABindBoxes
 lake env leanchecker --fresh Hstar.ABindFieldBoxes
 python3 scripts/generic_pair_search.py --samples 30000 --fuel 45
