@@ -17,8 +17,8 @@
 %% typing gets one table and one paragraph.
 %%
 %% Review notes.  \review{...} prints a framed TODO.  Set \reviewfalse
-%% below to hide them all.  Each note has a matching entry in
-%% doc/todo.md under "Paper: Definable Data Types as Lattices".
+%% below to hide them all.  P1-P7 are resolved and their notes removed;
+%% see doc/paper-progress.md.
 %% =====================================================================
 
 \usepackage[T1]{fontenc}
@@ -77,7 +77,11 @@ universal Horn clauses coincide. For every finite polynomial signature,
 $\A$ applied to a uniform generator is a closure that preserves binary
 joins; truth values, booleans, options, sums and products are instances,
 several with finitely many inhabitants. Scott's $\V$ then supplies
-function spaces, intersections and recursive types. Written as a binder,
+function spaces, intersections and recursive types. For a simple type over
+one type variable, $\A$ binds the variable in both positions and again
+yields a closure; for the type of the Church numerals, every successful
+observation of an inhabitant other than $\top$ is an observation of a
+finite partial numeral below it. Written as a binder,
 $\A$ quantifies over the admissible pairs and satisfies a small set of
 equational laws. The Horn clauses can serve as inference rules in an
 automated reasoner. The main results have been checked in Lean.
@@ -241,18 +245,16 @@ $\den{T}$, with a soundness theorem of the form
 Type variables would be bound by $\A$: a polymorphic type quantifies over
 the pairs $(r,s)$ through which a value is passed on input and on output,
 and these are what the binder \eqref{eq:binder} ranges over. The present
-paper provides the basic types, the universe $\V$, and the binder in
-covariant position.
+paper provides the basic types, the universe $\V$, and the binder for
+simple types over one variable, in both positions.
 
-\paragraph{Limitations.} The inhabitants of a polynomial type are
-characterized in general only up to the rounding lemma of
-Section~\ref{sec:proofs}; the exact lists in Table~\ref{tab:types} are
-proved separately for each type (Conjecture~\ref{conj:count}). Binding in
-contravariant position, which polymorphism over function types requires,
-fixes all typed terms but is not known to give a closure
-(Conjecture~\ref{conj:hereditary}). The term $\Atm$ is large; it was
-designed for verification and has not been optimized for size or for
-execution.
+\paragraph{Limitations.} Binding is treated for simple types over a single
+type variable. Types with several variables, and the soundness theorem
+\eqref{eq:program} for System~F, are not treated. Application is not
+extended to the completion $\Dhat$. The term $\Atm$ is large: fully
+expanded it has $3{,}286{,}975$ occurrences of $\Sc$, $3{,}611{,}262$ of
+$\K$ and $10$ of $\J$. It was designed for verification and has not been
+optimized for size or for execution.
 
 \paragraph{Plan.} Section~\ref{sec:calculus} describes the calculus and
 its order of behaviors, Section~\ref{sec:closures} recalls closures and
@@ -319,18 +321,18 @@ bounds.
 \begin{remark}[The range property]\label{rem:range}
 Join is needed for finite types. In the pure $\lambda$-calculus the range
 of a closed term, modulo $\beta$-conversion, is a single point or is
-infinite~\cite[\S20.2]{barendregt1984lambda}, so no pure term has a
-finite range of more than one point. With join the property fails: the
-range of $\Div$ has two elements. Scott's LAMBDA has finite types for the
+infinite~\cite[\S20.2]{barendregt1984lambda}. The same holds for pure
+terms in $\D$: if $F$ is built from $\Sc$ and $\K$ alone, then either
+$F\,x = F\,y$ for all behaviors $x$ and $y$, or $F$ takes infinitely many
+distinct values on closed pure arguments. The proof is a Böhm-out
+argument; Barendregt attributes the result for theories of Böhm-tree
+equality to Wadsworth~\cite{barendregt2008range}, and Polonsky showed that
+it fails for the smaller theory $\mathcal{H}$~\cite{polonsky2012range}.
+So no pure term has a finite range of more than one point. With join the
+property fails: the range of $\Div$ has two elements. Scott's LAMBDA has finite types for the
 same reason, since union is definable in
 it~\cite[(2.15)]{scott1976data}.
 \end{remark}
-
-\review{P1 is checked by \lean{Observation.pure_range_singleton_or_infinite}.
-A pure $F$ is constant on all closed SKJ inputs, or has infinitely many
-distinct outputs on closed pure inputs. The proof combines finite open
-readback with the checked B\"ohm-out theorem
-\lean{Observation.bohm_out_of_readback}.}
 
 %% ---------------------------------------------------------------------
 \section{Closures and the universe $\V$}\label{sec:closures}
@@ -587,11 +589,20 @@ his sum~\cite[Thm.~4.5]{scott1976data} are of the exact kind.}
 \end{table}
 
 \paragraph{Exact types.}
-Ambiguous values can be excluded by intersection \eqref{eq:P}. Let $d$ be
-a finite \emph{disambiguator}, a term that raises to $\top$ any join of
-distinct constructors. Then $P\,T_\sigma\,d$ has exactly one constructor
-to a value. These are the types of the lower half of
-Table~\ref{tab:types}, and Scott's types are of this kind. In $\ty{Box}$
+Ambiguous values can be excluded by intersection \eqref{eq:P}. A
+\emph{disambiguator} for $\sigma$ is a term that raises to $\top$ any join
+of distinct constructors.
+
+\begin{theorem}[Exact types]\label{thm:exact}
+For every finite signature $\sigma$ there is a finite disambiguator
+$d_\sigma$, defined uniformly in $\sigma$, such that the inhabitants of
+$P\,T_\sigma\,d_\sigma$ are exactly $\top$, the constructor terms
+$c_i\,x_1\dots x_{n_i}$ with arbitrary fields $x_j\in\D$, and $\bot$ if
+$\sigma$ has at least two constructors.
+\end{theorem}
+
+These are the types of the lower half of Table~\ref{tab:types}, and
+Scott's types are of this kind. In $\ty{Box}$
 and $\ty{Prod}$, which have a single constructor, even $\bot$ is replaced,
 by $\bx{\bot}$ and $\pair{\bot}{\bot}$. Exactness is incompatible with
 additivity. In $\amb{Box}$ the join $\bx{\K}\sqcup\bx{\Fc}$ of two boxes
@@ -619,11 +630,6 @@ $\mathrm{not}\,\J = \J$: the ambiguous boolean is negated branchwise,
 whereas the exact type sends it to $\top$.
 \end{example}
 
-\review{P5 is checked in \lean{PaperExamples}. The equations for
-$\mathrm{not}$ are \lean{boolNegation_k}, \lean{boolNegation_false},
-\lean{boolNegation_join}, and \lean{boolNegation_comp}. The ambiguous
-Boolean equation is \lean{booolNegation_join}.}
-
 \paragraph{Type checking.}
 To show $x : \A\,g$ it suffices, by the head rule \eqref{eq:head}, to
 check $g\,\I\,\I\,x = x$ and the Horn premise
@@ -639,32 +645,21 @@ section has a checked counterpart.
 
 \paragraph{Inhabitants.}
 The proof of Theorem~\ref{thm:poly} gives more information than the
-statement:
-every finite observation of an element of $T_\sigma$ other than $\top$ is
-an observation of a finite join of constructor terms below it
+statement. If $x : T_\sigma$ and $x\neq\top$, then every context that
+succeeds on $x$ succeeds on a single finite join of constructor terms
+below $x$, even when the context uses $x$ more than once
 (Section~\ref{sec:proofs}). So the elements of a polynomial type are
-$\top$ and the limits of joins of constructor terms, and for the named
-types this yields the exact lists of Table~\ref{tab:types}. For signatures
-without fields we expect a count.
+$\top$ and the limits of joins of constructor terms. For signatures
+without fields this gives a count.
 
-\begin{conjecture}\label{conj:count}
+\begin{theorem}[Finite types]\label{thm:count}
 If $\sigma = (0,\dots,0)$ has $m$ constructors, the inhabitants of
-$T_\sigma$ are exactly $\bot$, $\top$, and the joins of the nonempty sets
-of constructors: $2^m+1$ elements in all.
-\end{conjecture}
+$T_\sigma$ are exactly $\top$ and the joins of the $2^m$ sets of
+constructors, the empty join being $\bot$: $2^m+1$ elements in all.
+\end{theorem}
 
 The cases $m = 0, 1, 2$ are $\Div$, $\ty{Semi}$ and $\amb{Bool}$, with
 $2$, $3$ and $5$ elements.
-
-\review{P2(a) is checked by \lean{Polynomial.raw_fixed_context_density},
-with one finite constructor join for the whole context.
-Conjecture~\ref{conj:count} is proved by
-\lean{Polynomial.raw_nullary_fixed_iff} and
-\lean{Polynomial.nullaryInhabitants_card}.
-\lean{Polynomial.disambiguatorTerm} gives finite $d_\sigma$, and
-\lean{Polynomial.exact_fixed_iff} classifies $P\,T_\sigma\,d_\sigma$.
-It admits $\top$ and the individual constructors. It admits $\bot$
-exactly when there are at least two tags.}
 
 \paragraph{The type system.}
 The constructions of Section~\ref{sec:closures} apply to the polynomial
@@ -686,21 +681,19 @@ commutes with the polynomial cast, and the natural numbers are obtained in
 this way as a recursive option type. Dependent products can be interpreted by passing types as
 arguments, as in the models of Berardi and
 Berline~\cite{berardi1991retractions,berline1992retractions}, since a type
-here is an element like any other.
-
-\review{P6 is checked at the type-constructor level.
-\lean{TypeConstruction.IsClosure.dependentArrow} gives the dependent
-closure law, and \lean{TypeConstruction.isClosure_forall_closures}
-specializes it to type passing over $\V$. The typed-field theorem is
-\lean{Polynomial.Cast.payloadMap_comm}. The recursive Scott numeral
-closure and its equation are \lean{ScottNumeral.cast_isClosure} and
-\lean{ScottNumeral.cast_unfold}. System~F typing soundness remains open.}
+here is an element like any other. If $a$ is a closure and $b\,x$ is a
+closure for every $x : a$, then
+\begin{equation}\label{eq:pi}
+  \Pi\,a\,b \;=\; \lambda f\,x.\ b\,(a\,x)\,\bigl(f\,(a\,x)\bigr)
+\end{equation}
+is a closure. Taking $a = \V$ gives a closure $\Pi\,\V\,b$, the product of
+$b$ over all types, whenever $b$ maps closures to closures.
 
 %% ---------------------------------------------------------------------
 \section{Binding in both directions}\label{sec:binding}
 
-% OBJECTIVE.  A as the binder of type variables.  State what is proved
-% and state the conjecture.
+% OBJECTIVE.  A as the binder of type variables: closure, and data
+% correctness for the numerals.
 
 In a polynomial type the pair is used covariantly: answers are sealed,
 results unsealed. A type variable under an arrow is used both ways, and
@@ -730,32 +723,42 @@ numeral $\Y\,(\lambda n\,h\,x.\,h\,(n\,h\,x))\neq\bot$, and it raises the
 ill-typed $\lambda h\,x.\,x\,x$ to $\top$.
 \end{proposition}
 
-\begin{conjecture}\label{conj:hereditary}
-$\forall\alpha.\,\tau$ is a closure for every simple type $\tau$.
-\end{conjecture}
-
 The proposition is a parametricity result. Its proof uses a logical
 relation that relates $x$ to $y$ at $\alpha$ when $x\obsle s\,y$ or
 $y=\top$; because one section $s$ is shared throughout, monotonicity alone
-lets the relation absorb joins. The conjecture has been reduced to a
-single statement about observations: that every successful observation of
-an output of $\forall\alpha.\,\tau$ persists on one finite typed term below
-it. For polynomial types this is the rounding lemma. For arrows it is
-open.
+lets the relation absorb joins.
 
-\review{P3 is proved by \lean{Hereditary.closure_raw} for every
-one-atom simple arrow code, with arbitrary concrete behavior inputs.
-\lean{Hereditary.raw_finite_eq_probe} gives one exact admissible transport
-attaining the raw cast on each finite B\"ohm source. Ranked probes check
-arity and answer-variable forwarding under nested binders. Composition
-and finite observation approximation give idempotence.
-P4 is proved by \lean{ChurchNumeral.raw_fixed_iff_top_or_finite_joins}.
-\lean{ChurchNumeral.raw_finiteTree} constructs the exact finite repair,
-and \lean{ChurchNumeral.treeOutputCover} lifts it to arbitrary outputs.
-The tree grammar permits joins beneath successors.
-\lean{internalJoin_counterexample} refutes the narrower join-free-tree
-reading using $\lambda h\,x.\,h\,(x\sqcup h\,\bot)$.
-See \texttt{doc/paper-progress.md}.}
+\begin{theorem}[Binding]\label{thm:hereditary}
+$\forall\alpha.\,\tau$ is a closure for every simple type $\tau$ over one
+type variable $\alpha$.
+\end{theorem}
+
+Idempotence needs more than the proposition: an output of
+$\forall\alpha.\,\tau$ must be bounded by a single admissible transport of
+the input. The proof is sketched in Section~\ref{sec:proofs}.
+
+For the Church numerals the inhabitants can be described exactly. A
+\emph{partial numeral} is a term generated by
+\[
+  t \;::=\; \bot \;\mid\; \top \;\mid\; \lambda h\,x.\,x \;\mid\;
+    \lambda h\,x.\,h\,(t\,h\,x) \;\mid\; t\sqcup t .
+\]
+
+\begin{theorem}[Data correctness]\label{thm:church}
+Let $\tau=(\alpha\to\alpha)\to\alpha\to\alpha$. Then $f : \forall\alpha.\,\tau$
+if and only if every context that succeeds on $f$ succeeds on some partial
+numeral $t\obsle f$.
+\end{theorem}
+
+Joins beneath a successor are needed. The inhabitant
+$\lambda h\,x.\,h\,(x\sqcup h\,\bot)$ is not $\top$, and some context that
+succeeds on it succeeds on no finite join of partial numerals built
+without $\sqcup$. Theorem~\ref{thm:church} is the analogue in $\D$ of
+Plotkin's theorem that the iterators are exactly the elements of
+functionality $(A\to A)\to(A\to A)$ for all partial equivalence
+relations~\cite[Thm.~7.4]{scott1976data}. Here the type is a single
+closure, and its inhabitants include partial and ambiguous numerals and
+$\top$ as well as the numerals.
 
 %% ---------------------------------------------------------------------
 \section{Proofs}\label{sec:proofs}
@@ -846,12 +849,9 @@ explicit term. The outer enumerator applies $f$ to
 the two components of a \emph{single} decoded pair, with the join taken
 outside all quotation, as \eqref{eq:share} requires.
 
-\review{The expanded term contains $3{,}286{,}975$ S,
-$3{,}611{,}262$ K, and $10$ J occurrences, or $6{,}898{,}247$
-combinator leaves. The $6{,}898{,}246$ application nodes give
-$13{,}796{,}493$ nodes in all. The transitive declaration references
-of \lean{Behavior.a_tfae} reach $150$ project Lean files with
-$25{,}248$ source lines. Reproduce with \texttt{scripts/paper\_stats.lean}.}
+The expanded term has $6{,}898{,}247$ combinator leaves and
+$13{,}796{,}493$ nodes in all. The proof of Theorem~\ref{thm:main} draws on
+$150$ files of the Lean development, with $25{,}248$ lines.
 
 \subsection{Polynomial types}
 
@@ -878,6 +878,32 @@ such joins the cast is the identity, by naturality. Together these give
 idempotence and the preservation of joins, without assuming that any
 retraction preserves joins.
 
+\subsection{Binding in both directions}
+
+The proof of Theorem~\ref{thm:hereditary} shows that on each finite Böhm
+tree $b$ the join defining $(\forall\alpha.\,\tau)\,b$ is attained by a
+single admissible pair, which moreover satisfies $r\,(s\,x) = x$. The
+section $s$ wraps a value in a finite stack of probes: distinct markers for
+the bound variables, a clock that detects a change in the number of
+arguments, and selectors for an environment of markers and for a result
+tag. The retraction $r$ checks by finite $\eta$-comparison that arguments
+are forwarded to the expected markers, and raises the result to $\top$
+otherwise. The construction is by induction on the size of $b$, and at a
+typed head the comparison of arguments decreases the type. Composing any
+further admissible transport with the attaining pair gives one admissible
+transport of $b$, so $\forall\alpha.\,\tau$ is idempotent on finite trees.
+Idempotence on arbitrary behaviors follows by approximating a successful
+observation through both casts by one finite tree, which may occur several
+times in the context.
+
+For Theorem~\ref{thm:church} the same method gives, for each finite tree
+$b$, an explicit partial numeral equal to $(\forall\alpha.\,\tau)\,b$. It
+is obtained from $b$ by checking the arity of each successor and the
+forwarding of the answer variable, and raising violations to $\top$. The
+logical relation bounds every admissible transport of $b$ by this partial
+numeral, and one attaining pair reaches it. Finite approximation of
+observations extends the result from finite trees to all behaviors.
+
 %% ---------------------------------------------------------------------
 \section{Related work}\label{sec:related}
 
@@ -895,9 +921,8 @@ Scott's are exact types in our sense. Second, his \S7 uses partial
 equivalence relations to treat total functions, and reports Plotkin's
 theorem that the Church iterators are exactly the elements with
 functionality $(A\to A)\to(A\to A)$ for all such
-relations~\cite[Thm.~7.4]{scott1976data}. That theorem is the model for
-the data-correctness result that should follow
-Conjecture~\ref{conj:hereditary}.
+relations~\cite[Thm.~7.4]{scott1976data}. Theorem~\ref{thm:church} is its
+analogue for a single closure in $\D$.
 
 Berline's survey of universal retractions~\cite{berline1992retractions} is
 the closest later work. There every complete lattice has a universal
@@ -916,7 +941,8 @@ functions; these exclude parallel-or, and join is an operation of that
 kind. Whether $\D$ has a universal
 retraction is open. Berline also observes that retraction models lack
 \emph{data correctness}: the polymorphic type of the numerals has
-inhabitants that are not numerals. Coquand, Gunter and
+inhabitants that are not numerals. In $\D$ the inhabitants other than
+$\top$ are determined by partial numerals (Theorem~\ref{thm:church}). Coquand, Gunter and
 Winskel~\cite{coquand1989domain} and Poll, Hemerik and ten
 Eikelder~\cite{poll1993cpo} give domain-theoretic frameworks for
 polymorphism with recursion and subtyping; Amadio and
@@ -964,9 +990,9 @@ types; the analogue for closures is the intersection \eqref{eq:P}.
 
 \paragraph{Parametricity and sealing.}
 Relational parametricity~\cite{reynolds1983types,wadler1989theorems}
-underlies Proposition~\ref{prop:hereditary}, and Pitts's
-$\top\top$-closed relations~\cite{pitts2000parametric} are a candidate
-technique for its converse. In the polymorphic blame
+underlies Proposition~\ref{prop:hereditary}. Theorem~\ref{thm:hereditary}
+is proved instead by exhibiting a single admissible pair that attains the
+join on each finite input. In the polymorphic blame
 calculus~\cite{ahmed2011blame}, type application introduces a binder
 $\nu X$ that moves through $\lambda$ but not into arguments, and raises
 blame when a sealed value is inspected; the binder $\A$ behaves in the
@@ -1021,13 +1047,11 @@ is necessary. On such a semantics the cast-inserting translation
 
 \paragraph{Problems.}
 \begin{enumerate}
-\item Conjecture~\ref{conj:count}: the elements of $T_\sigma$, uniformly in
-  $\sigma$.
-\item Conjecture~\ref{conj:hereditary}: closure of $\forall\alpha.\,\tau$,
-  and then data correctness for the numerals.
+\item Binding of several type variables, nested quantifiers, and data
+  correctness for simple types other than the numerals.
 \item Which generators $g$ make $\A\,g$ a closure?
-\item The soundness theorem \eqref{eq:program} for System~F, and dependent
-  products by type passing with $\V$ as the type of types.
+\item The soundness theorem \eqref{eq:program} for System~F, by a
+  cast-inserting translation through $\V$, the binder, and \eqref{eq:pi}.
 \item Is there a universal retraction in $\D$: a $p$ with $p\,p = p$,
   $p\,x\circ p\,x = p\,x$, and $p\,x = x$ for every idempotent $x$?
 \item Can application be extended to $\Dhat$, and how is the result related
@@ -1066,7 +1090,8 @@ Theorem~\ref{thm:main} & \lean{Behavior.a_tfae} \\
 Head rule \eqref{eq:head} & \lean{Behavior.aConstructor_head_le_iff} \\
 Completion, \eqref{eq:fix} & \lean{Completion.embed_le_iff}, \lean{Completion.embed_fixed} \\
 Remark on \eqref{H3} & \lean{Behavior.ALeastnessExample.a_lt_u}, \lean{not_proodNatural} \\
-Binder laws \eqref{eq:const}--\eqref{eq:eta} & \lean{Behavior.aBind_head}, \lean{aBind_fusion}, \dots \\
+Binder laws \eqref{eq:const}--\eqref{eq:eta} & \lean{Behavior.aBind_constant}, \lean{aBind_comp}, \lean{aBind_fusion}, \\
+ & \quad \lean{aBind_head}, \lean{aBind_sup}, \lean{aBind_preservesJoin_comm}, \lean{aBind_pair} \\
 Strict sharing \eqref{eq:share} & \lean{Behavior.aBind_duplicate_strict} \\
 $\A\,r\,s.\,\K=\K$, not a closure & \lean{TypeConstruction.Examples.a_badGenerator_not_closure} \\
 $\Div=\V\,\K$, \eqref{eq:div} & \lean{Behavior.div}, \lean{div_fixed_iff} \\
@@ -1074,24 +1099,25 @@ Theorem~\ref{thm:poly} & \lean{Polynomial.raw_closure}, \lean{raw_preservesJoin}
 Rejection \eqref{eq:erase} & \lean{Polynomial.Cast.erase_raw} \\
 Table~\ref{tab:types}, exact rows & \lean{rawBoool_fixed_iff}, \lean{boolCast_fixed_iff}, \lean{boxCast_fixed_iff}, \dots \\
 $\bx{\K}\sqcup\bx{\Fc}\ne\bx{\J}$ & \lean{Behavior.box_join_ne}, \lean{boxCast_not_preservesJoin} \\
-Theorem~\ref{thm:grammar} & \lean{TypeConstruction.Code.closedTerm_isClosure}, \lean{denote_mu_unfold} \\
+Theorem~\ref{thm:grammar} & \lean{TypeConstruction.Code.closedTerm_isClosure}, \\
+ & \quad \lean{denote_mu_unfold} \\
+Remark~\ref{rem:range} & \lean{pure_range_singleton_or_infinite} \\
+Semi cases \eqref{eq:semicases} & \lean{Behavior.rawSemi_cases}, \lean{div_rejects_nonstrict} \\
+Example~\ref{ex:not} & \lean{Behavior.boolNegation_comp}, \lean{booolNegation_join}, \dots \\
+Inhabitants of $T_\sigma$ & \lean{Polynomial.raw_fixed_context_density} \\
+Theorem~\ref{thm:count} & \lean{Polynomial.raw_nullary_fixed_iff}, \lean{nullaryInhabitants_card} \\
+Theorem~\ref{thm:exact} & \lean{Polynomial.denote_exactTerm}, \lean{exact_fixed_iff} \\
+Dependent product \eqref{eq:pi} & \lean{TypeConstruction.IsClosure.dependentArrow}, \\
+ & \quad \lean{isClosure_forall_closures} \\
 Proposition~\ref{prop:hereditary} & \lean{Hereditary.raw_fixes_typed} \\
 \quad numerals & \lean{ChurchNumeral.raw_fixes_omega}, \lean{raw_diagonal_top} \\
+Theorem~\ref{thm:hereditary} & \lean{Hereditary.closure_raw}, \lean{raw_finite_eq_probe} \\
+Theorem~\ref{thm:church} & \lean{ChurchNumeral.raw_fixed_iff_treeCover}, \lean{raw_finiteTree} \\
+\quad inner joins needed & \lean{ChurchNumeral.internalJoin_counterexample} \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\review{P5 appendix references. In \lean{Observation.Behavior},
-\eqref{eq:const} is \lean{aBind_constant},
-\eqref{eq:AB} is \lean{aBind_comp},
-\eqref{eq:fusion} is \lean{aBind_fusion},
-\eqref{eq:app} is \lean{aBind_head},
-\eqref{eq:sup} is \lean{aBind_sup},
-\eqref{eq:out} is \lean{aBind_preservesJoin_comm}, and
-\eqref{eq:eta} is \lean{aBind_pair}.
-The case split \eqref{eq:semicases} is \lean{rawSemi_cases}.
-The nonstrict rejection and admissibility are
-\lean{div_rejects_nonstrict}. See \texttt{doc/paper-progress.md}.}
 
 \bibliographystyle{plain}
 \bibliography{references}
