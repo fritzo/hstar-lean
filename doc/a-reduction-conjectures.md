@@ -1,32 +1,37 @@
-# Conjectures for A as fresh-name generation
+# Conjectures for the generic-pair semantics of ABIND
 
 These are the open obligations for the semantics proposed in
-[a-reduction.md](a-reduction.md). Read §2 of that file for the calculus Λν,
-the binder `νσ`, and the retraction `ρ_σ`. The earlier claims C1–C6, now
-proved or refuted, are in [a-reduction-audit.md](a-reduction-audit.md).
-Their numbering is unchanged, and older links to anchors in this file
-refer to that audit.
+[a-reduction.md](a-reduction.md). Its §2 defines the extended syntax with
+`ABIND r s. M` as a binder, call-by-name head reduction, and the
+generic-pair rules for r and s. Pomagma's
+`../pomagma-private/doc/type_constructor_design.md` cites these IDs in its
+rule table, so do not renumber them. The checked claims C1–C6 are in
+[a-reduction-audit.md](a-reduction-audit.md), and older links to anchors in
+this file refer to that audit.
 
 Status labels follow [ideas.md](ideas.md). Every conjecture below is open
 unless stated otherwise.
 
 ## Target
 
-**G5 (generic pair).** For every closed name-free (SKJ) context C,
+**G5 (generic pair).** For every closed SKJA term M, i.e. SKJ with A as an
+atom,
 
 ```text
-C[G] converges in Λν   ⟺   C[A] converges in H*,      where G = λf. νσ. f ρ_σ σ.
+M with A := λf. ABIND r s. f r s converges under the generic-pair rules
+   ⟺   M with A := Atm converges in H*.
 ```
 
-Scope: the statement compares only closed name-free contexts. It does not
-claim that names have any meaning in H*. "Converges in Λν" is the
-may-convergence of head reduction defined in a-reduction.md §2.
+Scope: G5 compares closed terms in which r and s occur only bound by
+ABIND. It assigns no H* meaning to free r or s. "Converges under the
+generic-pair rules" is the may-convergence of head reduction in
+a-reduction.md §2.
 
 ## Dependency plan
 
 ```text
 G0 metatheory ──┬─> G1 conservativity ─┐
-                ├─> G2 name GC         │
+                ├─> G2 discharge       │
                 ├─> G3 dominance ──────┼─> G5 generic pair ─> G7 reducer laws
                 └─> G4 approximation ──┘
 G6 Horn-clause route (alternative to G4)          G8 small families (side track)
@@ -34,170 +39,183 @@ E1 counterexample search: run first, alongside G0
 ```
 
 **Next obligation:** E1 (prototype and adversarial search), then G0.1–G0.4.
-Prove waypoints as conditional theorems that name the open premises. For
+Prove waypoints as conditional theorems that name their open premises. For
 example, prove G5 from hypotheses `Dominance` and `Approximation` before
 proving either.
 
 ## E1. Prototype and counterexample search
 
-*Task, not a theorem.* Implement Λν head reduction with bounded fuel,
-including Mis, in a script. Compare `G f x⃗` with:
+*Task, not a theorem.* Implement generic-pair head reduction with bounded
+fuel, including the forwarding obligations, in a script. Compare
+`ABIND r s. f r s x⃗` with:
 
-- **lower bounds:** `f r s x⃗` for small admissible SKJ pairs, e.g. `(I,I)`, `(DIV,⊥)`, `(⊥,⊤)`, and box pairs `(r_k, s_k)`;
-- **upper bounds:** `f DIV ⊤ x⃗` (H1) and the laws pinned in `Test/Headlines.lean`.
+- **lower bounds:** `f r′ s′ x⃗` for small admissible SKJ pairs, e.g. `(I,I)`, `(DIV,BOT)`, `(BOT,TOP)`, and the box pairs `(r_k, s_k)`;
+- **upper bounds:** `f DIV TOP x⃗` (H1) and the laws pinned in `Test/Headlines.lean`.
 
 Search adversarial bodies:
 
 - bodies that measure the arity of `s x` and forge an image of s;
-- bodies that η-expand or reorder the arguments of σ-headed terms;
-- bodies that apply `r` or `s` to themselves or to each other;
-- bodies that place `r` and `s` in correlated argument positions (stuck forms).
+- bodies that η-expand or reorder the arguments of s-headed terms;
+- bodies that apply r or s to themselves or to each other;
+- bodies that place r and s in correlated argument positions (stuck forms).
 
-A body for which G converges but no admissible pair is found is a
-candidate counterexample to G4. Bounded search failure is not a proof. A
-convincing candidate needs an upper-bound argument for A, e.g. via H1–H3.
+A body for which the generic pair converges but no admissible pair is found
+is a candidate counterexample to G4. Bounded search failure is not a proof.
+A convincing candidate needs an upper-bound argument for A, e.g. through
+H1–H3.
 
-## G0. Metatheory of Λν
+## G0. Metatheory
 
-**G0.1 (head reduction).** Define Λν syntax, α-equivalence for names, and
-nondeterministic call-by-name head reduction, including ν-extrusion and the
-ρ_σ and Mis rules. Prove: on name-free closed terms, Λν convergence equals
-the existing SKJ convergence after compilation. *Hunch:* routine, because
-no name is ever created from a name-free term.
+**G0.1 (head reduction).** Define the extended syntax, α-equivalence for
+bound pairs, and nondeterministic call-by-name head reduction, including
+extrusion, the r table, and forwarding obligations. Prove that on closed
+SKJ terms this convergence equals the existing SKJ convergence after
+compilation. *Hunch:* routine, since no binder is ever created from an SKJ
+term.
 
 **G0.2 (context lemma).** Applicative contexts `[·] N₁ … N_k`, with closed
-Λν arguments, suffice for ⊑ν.
+arguments in the extended syntax, suffice for the extended observational
+order ⊑ₓ.
 
-**G0.3 (precongruence).** ⊑ν is preserved by λ, application in both
-positions, join, and ν. Application is monotone in its argument.
+**G0.3 (precongruence).** ⊑ₓ is preserved by λ, by application in both
+positions, by join, and by ABIND.
 
-**G0.4 (ρ_σ characterisation).** For every closed Λν term M,
-`ρ_σ M ≃ ⊓{x | M ⊑ σ x}`, and `⊤` if the set is empty. In particular:
+**G0.4 (characterisation of r).** For every closed M in the extended syntax,
+`r M ≃ ⊓{x | M ⊑ s x}`, and TOP if the set is empty. In particular:
 
-- `ρ_σ (σ x) ≃ x`;
-- ρ_σ is strict and monotone, and preserves binary joins;
-- `ρ_σ (τ x) ≃ ⊤` for τ ≠ σ.
+- `r (s x) ≃ x`;
+- r is strict and monotone, and preserves binary joins;
+- r applied to another pair's section gives TOP.
 
-Here ⊑ in `M ⊑ σ x` should be ⊑ν, where only ρ_σ can tell σ apart from a
-free variable. Part of the task is to fix this definition so that it
-agrees with the operational clauses, including Mis and the substitution
-`N₀[⊤/z⃗]`.
+Part of the task is to fix ⊑ in `M ⊑ s x` so that it agrees with the
+operational clauses. That means ⊑ₓ, in which only r can tell s apart from a
+free variable. The forwarding obligation `SEMI (λzᵢ. Nᵢ[TOP/zⱼ]) BOT` must
+decide `Nᵢ ⊑ zᵢ` correctly even when Nᵢ itself contains r and s.
 
 ## G1. Conservativity
 
-For closed SKJ terms M and N, `M ⊑ν N ⟺ M ⊑ N` in H* (`Behavior` order).
-The direction ⇐ is the hard one. Λν contexts may supply names and ρ
-primitives to M and N, and ρ_σ is not λ-definable. A natural approach
-treats σ as a free variable, so that H* is closed under substitution of
-open terms. The difficulty is that ρ_σ inspects whether a head is σ.
+For closed SKJ terms M and N, `M ⊑ₓ N ⟺ M ⊑ N` in H* (`Behavior` order).
+The direction ⇐ is the hard one. Contexts may supply r and s to M and N,
+and r is not λ-definable from s, because a λ-term cannot test whether a
+head is s. A natural approach treats s as a free variable, so that H* is
+closed under substitution of open terms. The difficulty is that r inspects
+whether a head is s.
 
-G1 is not needed for the statement of G5. It is needed to use name-free H*
-equations, such as the existing A laws, inside Λν reductions.
+G1 is not needed for the statement of G5. It is needed to use H* equations
+between SKJ subterms, such as the existing A laws, inside generic
+reductions.
 
-## G2. Name garbage collection
+## G2. Discharge
 
 ```text
-νσ. M ≃ M              if σ, ρ_σ ∉ M
-νσ. M ≃ M[⊤/σ]         if ρ_σ ∉ M
-νσ. M ≃ M[DIV/ρ_σ]     if σ ∉ M
+ABIND r s. M ≃ M              if r, s ∉ FV(M)
+ABIND r s. M ≃ M[TOP/s]       if r ∉ FV(M)
+ABIND r s. M ≃ M[DIV/r]       if s ∉ FV(M)
 ```
 
-*Checked by hand, informally.* Without ρ_σ, every σ-headed term converges
-under every applicative context and so behaves as ⊤. Without σ, ρ_σ only
-receives terms whose head is not σ, so it acts as DIV. The proof needs a
-logical relation, because other names τ and their ρ_τ may still occur.
-For example, `ρ_τ (σ x) = ⊤ = ρ_τ ⊤`.
+These are a.theory laws for A, so under G5 they follow from
+`aBind_constant` and its greatest-section and greatest-retraction
+relatives. G2 asks for them directly in ⊑ₓ, so that the reducer may
+discharge binders before G5 is proved. *Checked by hand, informally:*
+without r, every s-headed term converges in every applicative context and
+so behaves as TOP. Without s, r only receives terms with a different head,
+so it acts as DIV. Other pairs' r′ and s′ may still occur: for example
+`r′ (s x) = TOP = r′ TOP`.
 
-## G3. Dominance (H4 for G)
+## G3. Dominance
 
-For every admissible SKJ pair (r, s) and every SKJ f and x⃗:
-`f r s x⃗` converges ⇒ `G f x⃗` converges. Equivalently, `A ⊑ G`.
+For every admissible SKJ pair (r′, s′) and every SKJ f and x⃗: if
+`f r′ s′ x⃗` converges, then `ABIND r s. f r s x⃗` converges under the
+generic-pair rules. Equivalently, A is below the generic interpretation.
 
-Suggested proof: a simulation that relates a Λν term b to SKJ terms below
-`b[s/σ, r/ρ_σ]`, by induction on the SKJ convergence derivation. Each Λν
-step is an upper bound of the interpreted term:
+Suggested proof: a simulation relating a generic term b to SKJ terms below
+`b[r′/r, s′/s]`, by induction on the SKJ convergence derivation. Each
+generic step is an upper bound of the interpreted step:
 
-- `ρ_σ (σ x) → x` corresponds to `r (s x) ⊑ x`;
-- raising to ⊤ is trivially an upper bound;
+- cancellation corresponds to `r′ (s′ x) ⊑ x`;
+- a forwarding obligation that yields BOT corresponds to `Nᵢ ⊑ zᵢ`;
+- raising to TOP is trivially an upper bound;
 - η is respected on both sides.
 
 The key fact needed is that substitution preserves unsolvability, extended
-to Λν: if `b[s/σ, r/ρ_σ]` converges then b converges.
+to the generic rules: if `b[r′/r, s′/s]` converges, then b converges.
 
-## G4. Approximation (G ⊑ A)
+## G4. Approximation
 
-For every SKJ f and x⃗: if `G f x⃗` converges in Λν, then some admissible
-SKJ pair (r, s) makes `f r s x⃗` converge. With G0.2 and the head rule, this
-gives `G ⊑ A` on name-free contexts.
+For every SKJ f and x⃗: if `ABIND r s. f r s x⃗` converges under the
+generic-pair rules, then some admissible SKJ pair (r′, s′) makes
+`f r′ s′ x⃗` converge. With G0.2 and the head rule, this places the generic
+interpretation below A in SKJA contexts.
 
 This is expected to be the hard step. Suggested route:
 
-1. Take a finite successful reduction of `G f x⃗`.
-2. Replace σ by an SKJ marker that is fresh relative to f and the
-   observation. The marker should be large enough that f cannot forge it
-   within the observed depth.
-3. Replace ρ_σ by an SKJ retraction that recognises marker images up to
-   finite η, counts arguments with a clock, and raises to ⊤ otherwise.
-4. Prove `r ∘ s ⊑ I`, and that the SKJ run simulates the Λν run.
+1. Take a finite successful generic reduction.
+2. Replace s by an SKJ marker that is fresh relative to f and to the
+   observation, large enough that f cannot forge it within the observed
+   depth.
+3. Replace r by an SKJ retraction that recognises marker images up to finite
+   η, counts arguments with a clock, and raises to TOP otherwise.
+4. Prove `r′ ∘ s′ ⊑ I`, and that the SKJ run simulates the generic run.
 
-Generalise the construction of `Hereditary.closure_raw`
+Generalise the construction behind `Hereditary.closure_raw`
 (see [hereditary-casts.md](hereditary-casts.md)) from typed bodies to
 arbitrary bodies. Masks from the definability proof may be needed to make
 the SKJ comparison finite.
 
 ## G5. Generic pair
 
-G5 follows from G0.2, G3 and G4. It should be stated in Lean as a
-conditional theorem first, with G3 and G4 as named hypotheses.
+G5 follows from G0.2, G3 and G4. State it in Lean first as a conditional
+theorem, with G3 and G4 as named hypotheses.
 
 ## G6. Horn-clause route (alternative to G4)
 
-Show that G satisfies H1–H4, then apply Theorem 1 (c ⇒ b),
-`Behavior.a_tfae`.
+Show that the generic interpretation `λf. ABIND r s. f r s` satisfies the
+paper's four Horn clauses, then apply `Behavior.a_tfae`.
 
-- **H1** (`G f ⊑ f DIV ⊤`): substitute σ := ⊤, an upper bound, then G2.
-- **H2** (`G B = I`): `νσ. ρ_σ ∘ σ = I` by G0.4 and G2.
-- **H3** (`G (λr s. g (f r s)) ⊑ g (G f)`): identifying the names
-  generated by separate copies only lowers results, since
-  `x = ρ_σ (σ x) ⊑ ρ_σ (τ x) = ⊤`.
+- **H1** (`a f ⊑ f DIV TOP`): substitute TOP for s, an upper bound, then
+  apply G2.
+- **H2** (`a B = I`): `ABIND r s. r ∘ s = I`, by cancellation and G2.
+- **H3** (`a (λr s. g (f r s)) ⊑ g (a f)`): identifying the pairs of
+  separate copies only lowers results, since
+  `x = r (s x) ⊑ r (s′ x) = TOP`.
 - **H4**: this is G3.
 
-**Obstacle:** Theorem 1 quantifies over elements of D, so this route also
-needs G ∈ D: some SKJ term is observationally equal to G. That is a
-definability theorem comparable in size to the construction of `Atm`.
-Prefer G4 unless the leastness proof can be adapted to observations made
-in Λν.
+**Obstacle:** `Behavior.a_tfae` quantifies over elements of D. This route
+therefore also needs some SKJ term observationally equal to the generic
+interpretation, a definability theorem comparable to the construction of
+`Atm`. Prefer G4 unless the leastness proof can be adapted to observations
+in the extended syntax.
 
 ## G7. Reducer laws
 
-Given G5, prove in Λν that every rule in a-reduction.md §5 is an
-observational equation. In particular:
+Given G5, prove that every rule marked "equation under G5" in the design
+doc's rule table is an observational equation. In particular:
 
-- **Normal forms.** Every closed Λν term with a head normal form reduces
-  to one of the shape `λz⃗. h N⃗` or `λz⃗. νσ. y N⃗`, where both σ and ρ_σ
-  occur in N⃗.
-- **Old laws as instances.** Re-derive C1.1, C1.2, C1.3, C3.1, C3.2,
-  fusion, T2.4 and the laws of a.theory as consequences of the Λν rules.
-  The existing Lean theorems then act as regression tests.
+- **Normal forms.** Every closed term of the extended syntax with a head
+  normal form reduces to `λz⃗. h N⃗` or to `λz⃗. ABIND r s. y N⃗`, where y is a
+  variable and both r and s occur in N⃗.
+- **Old laws as instances.** Re-derive C1.1–C1.3, C3.1, C3.2, fusion, T2.4
+  and the a.theory laws from the rules. The existing Lean theorems then act
+  as regression tests.
 
 ## G8. Small families (side track; the paper's Problem 6)
 
-**G8.1.** The box pairs `s_k x = λz₁…z_k. z_k x` and `r_k b = b ⊤ … ⊤ I`,
-with k − 1 copies of ⊤, satisfy `r_k ∘ s_k = I`. Their join
-`B = ⊔_k ⟨r_k, s_k⟩` lies below A. *Checked by hand.*
+**G8.1.** The box pairs `s_k x = λz₁…z_k. z_k x` and `r_k b = b TOP … TOP I`,
+with k − 1 copies of TOP, satisfy `r_k ∘ s_k = I`. Their join
+`⊔_k ⟨r_k, s_k⟩` therefore lies below A. *Checked by hand.*
 
-**G8.2.** `B ⊏ A` strictly. *Hunch:* r_k ignores arity mismatches and fails
-to detect forged boxes. No separating body is known yet; E1 should look for
-one.
+**G8.2.** That join is strictly below A. *Hunch:* r_k ignores arity
+mismatches and cannot detect forged boxes. No separating body is known; E1
+should look for one.
 
-**G8.3.** Is there an explicit, decidable SKJ family, with arity clocks and
-finite η-checks, whose join equals A without certificates? A positive
-answer to G4 with a uniform construction would give one, and a small term
+**G8.3.** Is there an explicit, decidable SKJ family of pairs, with arity
+clocks and finite η-checks, whose join equals A without certificates? A
+uniform construction proving G4 would give one, and with it a small term
 for A.
 
 ## Checked by hand
 
-**`A (λr s. ⟨r ⊤, s ⊥⟩) = ⟨⊤, ⊤⟩`.** This complements T2.3. The proof by
-box pairs is in a-reduction.md §4. It is a short Lean target, independent of
-Λν, and a good first exercise. Its proof needs only box-pair admissibility,
-H1, and finite approximation of ⊤.
+**`ABIND r s. ⟨r TOP, s BOT⟩ = ⟨TOP, TOP⟩`.** This complements T2.3. The
+proof by box pairs is in a-reduction.md §4. It is a short Lean target,
+independent of the extended syntax, and needs only box-pair admissibility,
+H1, and finite approximation of TOP.

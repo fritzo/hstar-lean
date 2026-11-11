@@ -2,7 +2,7 @@
 
 This file was `a-reduction-conjectures.md` until 2026-11-11. It records the
 first round of claims about reducing A, nearly all now proved or refuted.
-The proposed semantics, A as fresh-name generation, is in
+The proposed generic-pair semantics of ABIND is in
 [a-reduction.md](a-reduction.md), and its open conjectures are in
 [a-reduction-conjectures.md](a-reduction-conjectures.md).
 

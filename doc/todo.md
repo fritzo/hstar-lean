@@ -3,28 +3,31 @@
 Please move proofs / refutations out of this file once complete.
 This file should contain only remaining tasks.
 
-## A as fresh-name generation
+## The generic pair for ABIND
 
 Proposal: [a-reduction.md](a-reduction.md). Conjectures, with statements,
-dependencies, and suggested proofs: [a-reduction-conjectures.md](a-reduction-conjectures.md).
-Target G5: `A = λf. νσ. f ρ_σ σ` in every name-free context. Work in this
-order:
+dependencies and suggested proofs, are in
+[a-reduction-conjectures.md](a-reduction-conjectures.md). Pomagma's
+`type_constructor_design.md` cites the same IDs. Target G5: the bound pair of
+`ABIND r s. M` reduces as one generic admissible pair, in which s is an atom
+and r is its greatest left inverse. Work in this order:
 
-1. **E1.** Prototype Λν head reduction and search for counterexamples to G4,
-   especially bodies that forge or measure the section. Bounded search
-   failure proves nothing.
-2. **Checked-by-hand target.** `A (λr s. ⟨r ⊤, s ⊥⟩) = ⟨⊤, ⊤⟩`, using box
-   pairs. This needs no Λν and is a short Lean warm-up.
-3. **G0.1–G0.4.** Λν syntax, head reduction, context lemma, precongruence,
-   and the characterisation of ρ_σ as the greatest left inverse of σ.
-4. **G5 as a conditional theorem** with G3 and G4 as named hypotheses.
-5. **G2** (name garbage collection), then **G3** (dominance, `A ⊑ G`).
-6. **G4** (approximation, `G ⊑ A`). This is the main obstacle; generalise
-   the marker construction of `Hereditary.closure_raw`.
+1. **E1.** Prototype generic-pair head reduction and search for
+   counterexamples to G4, especially bodies that forge the section or
+   measure its arity. Bounded search failure proves nothing.
+2. **Checked-by-hand target.** Prove `ABIND r s. ⟨r TOP, s BOT⟩ = ⟨TOP, TOP⟩`
+   using box pairs. It needs no extended syntax and is a short Lean warm-up.
+3. **G0.1–G0.4.** Extended syntax, head reduction, context lemma,
+   precongruence, and the characterisation of r as the greatest left
+   inverse of s.
+4. **G5** as a conditional theorem, with G3 and G4 as named hypotheses.
+5. **G2** (discharge), then **G3** (dominance).
+6. **G4** (approximation). This is the main obstacle: generalise the marker
+   construction of `Hereditary.closure_raw`.
 7. **G1** (conservativity) and **G7** (reducer laws), for Pomagma.
 
-G6 (the Horn-clause route) and G8 (small families) are alternatives and
-side tracks; see the conjectures file.
+G6 (the Horn-clause route) and G8 (small families) are an alternative and a
+side track; see the conjectures file.
 
 ## Operational semantics of A in Pomagma
 
