@@ -97,70 +97,24 @@ characterization beyond behaviors with a common Church-pair shape.
 
 ## Paper: Definable Data Types as Lattices
 
-Open statements behind the framed review notes in
-`papers/acombinator/main.tex`. Each would strengthen the paper; none is
-assumed by a checked theorem. Notation is that of the paper: `Tσ = A gσ` is
-the raw polynomial cast, `⊑` is observational order on `Behavior`, and a
-*pure* term is one built from S, K, and application only.
+The checked results for P1, P2, P5, P6, and P7 and the Church
+milestones are in [the paper proof audit](paper-progress.md).
+The remaining statements use the paper's concrete `Behavior` semantics.
 
-**P1 (range property for H\*).** Prove or refute: for every closed pure
-term F, the set `{ ⟦F M⟧ | M closed pure }` of behaviors is a singleton or
-infinite. Barendregt §20.2 proves this modulo β-conversion (and for r.e.
-theories); Polonsky (J. Symb. Logic 77(4), 2012) shows it fails for H, so
-the H\* case needs its own argument, presumably by continuity on Böhm
-trees. Also decide the variant where M ranges over all closed SKJ terms.
-The failure with join is already checked: `div_fixed_iff` gives a range of
-exactly two points. Until P1 is settled, the paper's Remark 1 cites the
-β-conversion theorem only.
+**P3 (hereditary closure).** Prove or refute
+`V (Hereditary.raw τ) = Hereditary.raw τ` for every simple type code τ.
+The atom and endomorphism cases are DIV and SEMI. For the Church code
+use the finite reduction in `ChurchNumeral.treeOutputCover_iff_finite`.
+`ChurchNumeral.ApplicativeRound.raw_eq` covers finite applicative
+bodies, with one pair handling all their arity errors. The next obligation
+is recursive payloads with binders and balanced spines whose arguments
+may fail to forward the answer variables.
 
-**P2 (elements of polynomial types, uniformly).** For every signature σ:
-
-```text
-(a) Tσ x = x  ⇒  x = ⊤, or every successful finite observation of x
-    persists on a finite join of constructor terms below x.
-(b) If σ = (0,…,0) with m constructors, the fixed points of Tσ are exactly
-    ⊥, ⊤, and the joins of nonempty sets of constructors (2^m + 1 values).
-(c) There is a finite disambiguator dσ, uniform in σ, such that the fixed
-    points of P Tσ dσ are exactly ⊤ and the single constructor terms
-    (with ⊥ as well when σ has more than one constructor).
-```
-
-(a) should be a restatement of the existing rounding lemma; (b) is
-Conjecture 7 of the paper, checked for m = 0, 1, 2 as DIV, SEMI, BOOOL;
-(c) generalizes the named BOOL, BOX, MAYBE, SUM, PROD theorems. Together
-they turn the polynomial theorem from a closure theorem into a data-type
-theorem.
-
-**P3 (hereditary closure).** This is T3.4 above, stated in the paper as
-Conjecture 10: `V (Hereditary.raw τ) = Hereditary.raw τ` for every simple
-type code τ, via `TypedOutputCover τ`. The Church code is the first case.
-
-**P4 (data correctness for numerals).** Assuming P3 for the Church code,
-characterize the fixed points of `ChurchNumeral.raw`: prove or refute that
-they are exactly ⊤ and the behaviors every finite observation of which
-persists on a finite join of partial Church trees below them. This is the
-analogue of Plotkin's iterator theorem (Scott 1976, Thm. 7.4), with joins
-and limits admitted. A refutation should exhibit the extra inhabitant.
-
-**P5 (small checked examples used in the exposition).**
-
-```text
-SEMI f = ⊥ if f = ⊥;  I if ⊥ ≠ f ⊑ I;  ⊤ otherwise     (one named theorem)
-f ⊥ ≠ ⊥  ⇒  DIV ∘ f ∘ ⊥ = ⊤, with (DIV, ⊥) admissible
-not := (BOOL → BOOL) (λb. b F K):
-  not K = F,  not F = K,  not J = ⊤,  not ∘ not = BOOL
-not' := (BOOOL → BOOOL) (λb. b F K):  not' J = J
-```
-
-Also give each binder law (4.2)–(4.8) of the paper its own named
-declaration in the appendix table.
-
-**P6 (claims stated from the literature).** Either check or cut:
-dependent products by type passing with V as the type of types (Berardi,
-Berline); and name in the paper the checked theorem by which typed payload
-closures commute with the polynomial cast and yield the recursive numeral
-type.
-
-**P7 (statistics).** Report the size of `Term.aConstructor` in S/K/J
-nodes and the number of files and lines on which `Behavior.a_tfae`
-depends.
+**P4 (data correctness for numerals).** Prove or refute that every
+nontop fixed point of `ChurchNumeral.raw` has
+`ChurchNumeral.TreeCover`. The converse is proved without a closure
+hypothesis. `ChurchNumeral.church_closure_and_data_iff_outputCover`
+identifies Church closure plus this remaining direction with the single
+output-coverage premise above. A refutation should exhibit the extra
+fixed point. The variant restricting each tree to be join-free is
+refuted by `ChurchNumeral.internalJoin_counterexample`.

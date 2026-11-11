@@ -211,6 +211,8 @@ public import Hstar.PolynomialRounding
 public import Hstar.PolynomialClosure
 public import Hstar.PolynomialErasure
 public import Hstar.PolynomialTypes
+public import Hstar.PolynomialInhabitants
+public import Hstar.PolynomialDisambiguation
 public import Hstar.AlgebraicTypes
 public import Hstar.ALeastness
 public import Hstar.ALeastnessExamples
@@ -233,6 +235,12 @@ public import Hstar.TypeConstructionExamples
 public import Hstar.HereditaryCasts
 public import Hstar.HereditaryCoverage
 public import Hstar.ChurchNumeralCast
+public import Hstar.ChurchNumeralData
+public import Hstar.ChurchNumeralRounding
+public import Hstar.ChurchNumeralJoins
+public import Hstar.BohmOut
+public import Hstar.PureRange
+public import Hstar.PaperExamples
 
 -- Rigidity of finite callback arguments and convergence-preserving contexts.
 public import Hstar.BohmRigidity

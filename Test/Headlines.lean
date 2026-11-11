@@ -2440,6 +2440,370 @@ info: 'Hstar.Observation.Behavior.booolErase_rawBoool' depends on axioms: [prope
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.booolErase_rawBoool
 
+/-! ## Definable Data Types as Lattices -/
+
+/--
+info: @Hstar.Observation.bohm_out_of_readback : ∀ {t : Hstar.Observation.HeadExpr (Fin 1)},
+  t.joinFree = true →
+    (∃ n, Hstar.Bohm.avoids 0 (Hstar.Observation.normalReadback n t) ≠ true) →
+      ∃ out arity,
+        ∀ (x : Hstar.Observation.Behavior),
+          ∃ args,
+            args.length = arity ∧ (Hstar.Observation.HeadExpr.eval (fun x_1 => x) t).applyList out = x.applyList args
+-/
+#guard_msgs in
+#check @Hstar.Observation.bohm_out_of_readback
+/--
+info: 'Hstar.Observation.bohm_out_of_readback' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.bohm_out_of_readback
+/--
+info: Hstar.Observation.pure_range_singleton_or_infinite : ∀ (f : Hstar.Term),
+  f.IsPure →
+    (∀ (x y : Hstar.Observation.Behavior), (Hstar.Algebra.denote f).app x = (Hstar.Algebra.denote f).app y) ∨
+      ∃ xs,
+        (∀ (n : ℕ), (xs n).IsPure) ∧
+          Function.Injective fun n => (Hstar.Algebra.denote f).app (Hstar.Algebra.denote (xs n))
+-/
+#guard_msgs in
+#check @Hstar.Observation.pure_range_singleton_or_infinite
+/--
+info: 'Hstar.Observation.pure_range_singleton_or_infinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.pure_range_singleton_or_infinite
+/--
+info: @Hstar.Polynomial.raw_fixed_context_density : ∀ {m : ℕ} {arity : Fin m → ℕ} {x : Hstar.Observation.Behavior},
+  (Hstar.Polynomial.raw arity).app x = x →
+    x ≠ ⊤ →
+      ∀ (c : Hstar.Observation.Context),
+        c.act x ≠ ⊥ → ∃ v, Hstar.Polynomial.ConstructorJoin arity v ∧ v ≤ x ∧ c.act v ≠ ⊥
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.raw_fixed_context_density
+/--
+info: 'Hstar.Polynomial.raw_fixed_context_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.raw_fixed_context_density
+/--
+info: @Hstar.Polynomial.raw_nullary_fixed_iff : ∀ {m : ℕ} (x : Hstar.Observation.Behavior),
+  (Hstar.Polynomial.raw fun x => 0).app x = x ↔ x = ⊤ ∨ ∃ tags, x = Hstar.Polynomial.nullaryJoin tags
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.raw_nullary_fixed_iff
+/--
+info: 'Hstar.Polynomial.raw_nullary_fixed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.raw_nullary_fixed_iff
+/--
+info: Hstar.Polynomial.nullaryInhabitants_card : ∀ (m : ℕ),
+  Fintype.card { x // (Hstar.Polynomial.raw fun x => 0).app x = x } = 2 ^ m + 1
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.nullaryInhabitants_card
+/--
+info: 'Hstar.Polynomial.nullaryInhabitants_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.nullaryInhabitants_card
+/--
+info: @Hstar.Polynomial.denote_exactTerm : ∀ {m : ℕ} (arity : Fin m → ℕ),
+  Hstar.Algebra.denote (Hstar.Polynomial.exactTerm arity) =
+    (Hstar.Polynomial.raw arity).intersection (Hstar.Polynomial.disambiguator arity)
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.denote_exactTerm
+/--
+info: 'Hstar.Polynomial.denote_exactTerm' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.denote_exactTerm
+/--
+info: @Hstar.Polynomial.exact_fixed_iff : ∀ {m : ℕ} (arity : Fin m → ℕ) (p : Hstar.Observation.Behavior),
+  (Hstar.Algebra.denote (Hstar.Polynomial.exactTerm arity)).app p = p ↔
+    p = ⊤ ∨ 1 < m ∧ p = ⊥ ∨ ∃ i xs, p = Hstar.Polynomial.constructorValue i (List.ofFn xs).reverse
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.exact_fixed_iff
+/--
+info: 'Hstar.Polynomial.exact_fixed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.exact_fixed_iff
+/--
+info: @Hstar.Polynomial.exact_fixed_bot_iff : ∀ {m : ℕ} (arity : Fin m → ℕ),
+  (Hstar.Algebra.denote (Hstar.Polynomial.exactTerm arity)).app ⊥ = ⊥ ↔ 1 < m
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.exact_fixed_bot_iff
+/--
+info: 'Hstar.Polynomial.exact_fixed_bot_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.exact_fixed_bot_iff
+/--
+info: Hstar.ChurchNumeral.atom_raw_eq_div : Hstar.Hereditary.raw Hstar.ChurchNumeral.atom = Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.ChurchNumeral.atom_raw_eq_div
+/--
+info: 'Hstar.ChurchNumeral.atom_raw_eq_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ChurchNumeral.atom_raw_eq_div
+/--
+info: Hstar.ChurchNumeral.endo_raw_eq_semi : Hstar.Hereditary.raw Hstar.ChurchNumeral.endo =
+  Hstar.Observation.Behavior.rawSemi
+-/
+#guard_msgs in
+#check @Hstar.ChurchNumeral.endo_raw_eq_semi
+/--
+info: 'Hstar.ChurchNumeral.endo_raw_eq_semi' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ChurchNumeral.endo_raw_eq_semi
+/--
+info: Hstar.ChurchNumeral.raw_eq_top_iff : ∀ (f : Hstar.Observation.Behavior),
+  Hstar.ChurchNumeral.raw.app f = ⊤ ↔ ¬Hstar.ChurchNumeral.Valid f
+-/
+#guard_msgs in
+#check @Hstar.ChurchNumeral.raw_eq_top_iff
+/--
+info: 'Hstar.ChurchNumeral.raw_eq_top_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ChurchNumeral.raw_eq_top_iff
+/--
+info: Hstar.ChurchNumeral.raw_botIterator_cases : ∀ (f : Hstar.Observation.Behavior),
+  (Hstar.ChurchNumeral.raw.app f).app ⊥ = ⊥ ∨
+    (Hstar.ChurchNumeral.raw.app f).app ⊥ = Hstar.Algebra.denote Hstar.Term.identity ∨
+      (Hstar.ChurchNumeral.raw.app f).app ⊥ = ⊤
+-/
+#guard_msgs in
+#check @Hstar.ChurchNumeral.raw_botIterator_cases
+/--
+info: 'Hstar.ChurchNumeral.raw_botIterator_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ChurchNumeral.raw_botIterator_cases
+/--
+info: @Hstar.ChurchNumeral.raw_fixes_of_top_or_treeCover : ∀ {f : Hstar.Observation.Behavior},
+  f = ⊤ ∨ Hstar.ChurchNumeral.TreeCover f → Hstar.ChurchNumeral.raw.app f = f
+-/
+#guard_msgs in
+#check @Hstar.ChurchNumeral.raw_fixes_of_top_or_treeCover
+/--
+info: 'Hstar.ChurchNumeral.raw_fixes_of_top_or_treeCover' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ChurchNumeral.raw_fixes_of_top_or_treeCover
+/--
+info: Hstar.ChurchNumeral.treeOutputCover_iff_finite : Hstar.ChurchNumeral.TreeOutputCover ↔
+  ∀ (b : Hstar.Bohm 0), Hstar.ChurchNumeral.TreeCover (Hstar.ChurchNumeral.raw.app (Hstar.Bohm.denote Fin.elim0 b))
+-/
+#guard_msgs in
+#check @Hstar.ChurchNumeral.treeOutputCover_iff_finite
+/--
+info: 'Hstar.ChurchNumeral.treeOutputCover_iff_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ChurchNumeral.treeOutputCover_iff_finite
+/--
+info: Hstar.ChurchNumeral.church_closure_and_data_iff_outputCover : (Hstar.TypeConstruction.IsClosure
+      Hstar.ChurchNumeral.raw ∧
+    ∀ (f : Hstar.Observation.Behavior), Hstar.ChurchNumeral.raw.app f = f → f = ⊤ ∨ Hstar.ChurchNumeral.TreeCover f) ↔
+  Hstar.ChurchNumeral.TreeOutputCover
+-/
+#guard_msgs in
+#check @Hstar.ChurchNumeral.church_closure_and_data_iff_outputCover
+/--
+info: 'Hstar.ChurchNumeral.church_closure_and_data_iff_outputCover' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ChurchNumeral.church_closure_and_data_iff_outputCover
+/--
+info: @Hstar.ChurchNumeral.ApplicativeRound.raw_eq : ∀ {n : ℕ} {b : Hstar.Bohm 2} {t : Hstar.ChurchNumeral.Tree},
+  Hstar.ChurchNumeral.ApplicativeRound n b t →
+    Hstar.ChurchNumeral.raw.app (Hstar.Bohm.denote Fin.elim0 b.bindAll) = Hstar.LambdaKappa.denote Fin.elim0 t.term
+-/
+#guard_msgs in
+#check @Hstar.ChurchNumeral.ApplicativeRound.raw_eq
+/--
+info: 'Hstar.ChurchNumeral.ApplicativeRound.raw_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ChurchNumeral.ApplicativeRound.raw_eq
+/--
+info: Hstar.ChurchNumeral.arity_only_misses_nonForwarding : ∀ (n : ℕ),
+  (Hstar.Hereditary.action Hstar.ChurchNumeral.typeCode (Hstar.ChurchNumeral.arityRetract (n + 1))
+              (Hstar.ChurchNumeral.aritySection (n + 1))).1.app
+        (Hstar.Bohm.denote Fin.elim0 Hstar.ChurchNumeral.nonForwardingBody.bindAll) =
+      Hstar.LambdaKappa.denote Fin.elim0 Hstar.ChurchNumeral.Tree.zero.term ∧
+    Hstar.ChurchNumeral.raw.app (Hstar.Bohm.denote Fin.elim0 Hstar.ChurchNumeral.nonForwardingBody.bindAll) = ⊤
+-/
+#guard_msgs in
+#check @Hstar.ChurchNumeral.arity_only_misses_nonForwarding
+/--
+info: 'Hstar.ChurchNumeral.arity_only_misses_nonForwarding' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ChurchNumeral.arity_only_misses_nonForwarding
+/--
+info: Hstar.ChurchNumeral.internalJoin_counterexample : Hstar.ChurchNumeral.raw.app
+      (Hstar.LambdaKappa.denote Fin.elim0 Hstar.ChurchNumeral.internalJoin.term) =
+    Hstar.LambdaKappa.denote Fin.elim0 Hstar.ChurchNumeral.internalJoin.term ∧
+  Hstar.LambdaKappa.denote Fin.elim0 Hstar.ChurchNumeral.internalJoin.term ≠ ⊤ ∧
+    ¬Hstar.ChurchNumeral.JoinFreeTreeCover (Hstar.LambdaKappa.denote Fin.elim0 Hstar.ChurchNumeral.internalJoin.term)
+-/
+#guard_msgs in
+#check @Hstar.ChurchNumeral.internalJoin_counterexample
+/--
+info: 'Hstar.ChurchNumeral.internalJoin_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ChurchNumeral.internalJoin_counterexample
+/--
+info: Hstar.Observation.Behavior.rawSemi_cases : ∀ (f : Hstar.Observation.Behavior) [inst : Decidable (f = ⊥)]
+  [inst_1 : Decidable (f ≤ Hstar.Algebra.denote Hstar.Term.identity)],
+  Hstar.Observation.Behavior.rawSemi.app f =
+    if f = ⊥ then ⊥
+    else if f ≤ Hstar.Algebra.denote Hstar.Term.identity then Hstar.Algebra.denote Hstar.Term.identity else ⊤
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.rawSemi_cases
+/--
+info: 'Hstar.Observation.Behavior.rawSemi_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.rawSemi_cases
+/--
+info: Hstar.Observation.Behavior.div_rejects_nonstrict : ∀ (f : Hstar.Observation.Behavior),
+  f.app ⊥ ≠ ⊥ →
+    Hstar.Algebra.Admissible Hstar.Observation.Behavior.div ⊥ ∧
+      Hstar.Algebra.comp Hstar.Observation.Behavior.div (Hstar.Algebra.comp f ⊥) = ⊤
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.div_rejects_nonstrict
+/--
+info: 'Hstar.Observation.Behavior.div_rejects_nonstrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.div_rejects_nonstrict
+/--
+info: Hstar.Observation.Behavior.aBind_comp : Hstar.Observation.Behavior.aConstructor.app
+    (Hstar.Algebra.denote Hstar.Term.b) =
+  Hstar.Algebra.denote Hstar.Term.identity
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aBind_comp
+/--
+info: 'Hstar.Observation.Behavior.aBind_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aBind_comp
+/--
+info: Hstar.Observation.Behavior.aBind_sup : ∀ (m n p : Hstar.Observation.Behavior),
+  (∀ (r s : Hstar.Observation.Behavior), (p.app r).app s = (m.app r).app s ⊔ (n.app r).app s) →
+    Hstar.Observation.Behavior.aConstructor.app p =
+      Hstar.Observation.Behavior.aConstructor.app m ⊔ Hstar.Observation.Behavior.aConstructor.app n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aBind_sup
+/--
+info: 'Hstar.Observation.Behavior.aBind_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aBind_sup
+/--
+info: Hstar.Observation.Behavior.boolNegation_k : Hstar.Observation.Behavior.boolCast.booleanNegation.app
+    (Hstar.Algebra.denote Hstar.Term.k) =
+  Hstar.Observation.Behavior.falseSelector
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.boolNegation_k
+/--
+info: 'Hstar.Observation.Behavior.boolNegation_k' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.boolNegation_k
+/--
+info: Hstar.Observation.Behavior.boolNegation_false : Hstar.Observation.Behavior.boolCast.booleanNegation.app
+    Hstar.Observation.Behavior.falseSelector =
+  Hstar.Algebra.denote Hstar.Term.k
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.boolNegation_false
+/--
+info: 'Hstar.Observation.Behavior.boolNegation_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.boolNegation_false
+/--
+info: Hstar.Observation.Behavior.boolNegation_join : Hstar.Observation.Behavior.boolCast.booleanNegation.app
+    (Hstar.Algebra.denote Hstar.Term.j) =
+  ⊤
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.boolNegation_join
+/--
+info: 'Hstar.Observation.Behavior.boolNegation_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.boolNegation_join
+/--
+info: Hstar.Observation.Behavior.boolNegation_comp : Hstar.Algebra.comp Hstar.Observation.Behavior.boolCast.booleanNegation
+    Hstar.Observation.Behavior.boolCast.booleanNegation =
+  Hstar.Observation.Behavior.boolCast
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.boolNegation_comp
+/--
+info: 'Hstar.Observation.Behavior.boolNegation_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.boolNegation_comp
+/--
+info: Hstar.Observation.Behavior.booolNegation_join : Hstar.Observation.Behavior.rawBoool.booleanNegation.app
+    (Hstar.Algebra.denote Hstar.Term.j) =
+  Hstar.Algebra.denote Hstar.Term.j
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.booolNegation_join
+/--
+info: 'Hstar.Observation.Behavior.booolNegation_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.booolNegation_join
+/--
+info: @Hstar.TypeConstruction.IsClosure.dependentArrow : ∀ {a b : Hstar.Observation.Behavior},
+  Hstar.TypeConstruction.IsClosure a →
+    (∀ (x : Hstar.Observation.Behavior), a.app x = x → Hstar.TypeConstruction.IsClosure (b.app x)) →
+      Hstar.TypeConstruction.IsClosure (Hstar.TypeConstruction.dependentArrow a b)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.IsClosure.dependentArrow
+/--
+info: 'Hstar.TypeConstruction.IsClosure.dependentArrow' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.IsClosure.dependentArrow
+/--
+info: Hstar.TypeConstruction.isClosure_forall_closures : ∀ (b : Hstar.Observation.Behavior),
+  (∀ (a : Hstar.Observation.Behavior),
+      Hstar.TypeConstruction.IsClosure a → Hstar.TypeConstruction.IsClosure (b.app a)) →
+    Hstar.TypeConstruction.IsClosure (Hstar.TypeConstruction.dependentArrow (Hstar.Algebra.denote Hstar.Term.closure) b)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.isClosure_forall_closures
+/--
+info: 'Hstar.TypeConstruction.isClosure_forall_closures' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.isClosure_forall_closures
+
 /-! ## Hereditary casts (closure is conditional on a named premise) -/
 
 /--

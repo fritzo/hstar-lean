@@ -40,6 +40,20 @@ specification, see [A characterizations](a-characterizations.md).
   joined fields.
 - [`AIndexedRewriting.lean`](../Hstar/AIndexedRewriting.lean): termination,
   confluence, and normal forms for restricted indexed R/S word rules.
+- [`PureRange.lean`](../Hstar/PureRange.lean) and
+  [`BohmOut.lean`](../Hstar/BohmOut.lean) prove the pure range property
+  with arbitrary SKJ observations and either pure or SKJ inputs.
+- [`PolynomialInhabitants.lean`](../Hstar/PolynomialInhabitants.lean) and
+  [`PolynomialDisambiguation.lean`](../Hstar/PolynomialDisambiguation.lean)
+  prove fixed-point density, the nullary count, and uniform exact casts.
+- [`ChurchNumeralData.lean`](../Hstar/ChurchNumeralData.lean) gives exact
+  diagonal rejection and reduces Church closure plus data correctness to
+  finite output coverage. [`ChurchNumeralRounding.lean`](../Hstar/ChurchNumeralRounding.lean)
+  checks exact repair for finite applicative bodies.
+  [`ChurchNumeralJoins.lean`](../Hstar/ChurchNumeralJoins.lean) refutes
+  the coverage claim restricted to top-level joins of join-free trees.
+- [`PaperExamples.lean`](../Hstar/PaperExamples.lean) checks the SEMI case
+  split, Boolean negation, nonstrict rejection, and binder computations.
 - [`PolynomialPayloads.lean`](../Hstar/PolynomialPayloads.lean): finite
   typed-payload maps commute with matching raw casts and yield closures.
 - [`ScottNumeralClosure.lean`](../Hstar/ScottNumeralClosure.lean): the

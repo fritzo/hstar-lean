@@ -1,5 +1,20 @@
 # Completed milestones: A characterization and concrete types
 
+## Paper proof checkpoint
+
+The pure range property is checked with either pure or SKJ inputs. The
+polynomial range results give observation density, the exact nullary count,
+and a uniform finite disambiguator. Exposition computations, binder laws,
+dependent function types, and the A size audit are indexed in
+[the paper proof audit](paper-progress.md). Only review boxes in the paper
+source were edited.
+
+For the raw Church cast, exact diagonal rejection and finite applicative
+rounding are checked. General closure plus data correctness for the Church
+code reduces to coverage of outputs on closed finite Böhm trees. The
+next obligation is repair through locally bound variables and balanced
+answer spines, including incorrect forwarding.
+
 ## Search soundness checkpoint
 
 Scoped path tests now prove finite occurrence pruning under binders, with

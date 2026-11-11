@@ -131,8 +131,12 @@ TypedOutputCover a := ∀f. TypedCover a (Hereditary.raw a f).
 ```
 
 `raw_closure_of_outputCover` proves `V (Hereditary.raw a) = Hereditary.raw a`
-under this explicit hypothesis. The next Church target is
-`TypedOutputCover ChurchNumeral.typeCode`. No output-density axiom is added.
+under this explicit hypothesis. The Church-specific target now reduces to `ChurchNumeral.TreeOutputCover`
+on closed finite Böhm sources. Exact diagonal rejection and repair of
+finite applicative bodies are checked. The remaining case includes
+locally bound variables and balanced heads with incorrect forwarding.
+See [the paper proof audit](paper-progress.md#p3-and-p4--hereditary-closure-and-church-data-correctness)
+for the reduction and the checked arity-pair counterexample.
 
 The composition law alone does not close this gap: a retraction applied to
 a raw output can inspect joined branches together. Arbitrary retractions

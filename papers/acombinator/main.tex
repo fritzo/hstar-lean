@@ -326,12 +326,11 @@ same reason, since union is definable in
 it~\cite[(2.15)]{scott1976data}.
 \end{remark}
 
-\review{The range theorem is cited for $\beta$-conversion. State and
-prove it for the pure fragment of $\D$, i.e.\ modulo $\mathcal{H}^*$.
-Polonsky (J.~Symb.\ Logic 2012) shows the range property \emph{fails} for
-$\mathcal{H}$, so this is not automatic; check whether the continuity
-argument of Barendregt \S20.2 covers $\mathcal{H}^*$. See
-\texttt{doc/todo.md}, P1.}
+\review{P1 is checked by \lean{Observation.pure_range_singleton_or_infinite}.
+A pure $F$ is constant on all closed SKJ inputs, or has infinitely many
+distinct outputs on closed pure inputs. The proof combines finite open
+readback with the checked B\"ohm-out theorem
+\lean{Observation.bohm_out_of_readback}.}
 
 %% ---------------------------------------------------------------------
 \section{Closures and the universe $\V$}\label{sec:closures}
@@ -620,10 +619,10 @@ $\mathrm{not}\,\J = \J$: the ambiguous boolean is negated branchwise,
 whereas the exact type sends it to $\top$.
 \end{example}
 
-\review{Example~\ref{ex:not} follows by hand from the checked fixed-point
-theorems for $\ty{Bool}$ and $\amb{Bool}$, but has no Lean counterpart
-yet. Add one and list it in Appendix~\ref{app:lean}. See
-\texttt{doc/todo.md}, P5.}
+\review{P5 is checked in \lean{PaperExamples}. The equations for
+$\mathrm{not}$ are \lean{boolNegation_k}, \lean{boolNegation_false},
+\lean{boolNegation_join}, and \lean{boolNegation_comp}. The ambiguous
+Boolean equation is \lean{booolNegation_join}.}
 
 \paragraph{Type checking.}
 To show $x : \A\,g$ it suffices, by the head rule \eqref{eq:head}, to
@@ -657,12 +656,15 @@ of constructors: $2^m+1$ elements in all.
 The cases $m = 0, 1, 2$ are $\Div$, $\ty{Semi}$ and $\amb{Bool}$, with
 $2$, $3$ and $5$ elements.
 
-\review{Conjecture~\ref{conj:count} would turn Theorem~\ref{thm:poly} from
-a closure theorem into a data-type theorem, and is probably the best
-single addition before submission. A uniform statement with fields
-(inhabitants are $\top$ and the suprema of finite joins of constructor
-terms, with a uniform disambiguator $d_\sigma$ giving the exact type)
-should follow from the same rounding lemma. See \texttt{doc/todo.md}, P2.}
+\review{P2(a) is checked by \lean{Polynomial.raw_fixed_context_density},
+with one finite constructor join for the whole context.
+Conjecture~\ref{conj:count} is proved by
+\lean{Polynomial.raw_nullary_fixed_iff} and
+\lean{Polynomial.nullaryInhabitants_card}.
+\lean{Polynomial.disambiguatorTerm} gives finite $d_\sigma$, and
+\lean{Polynomial.exact_fixed_iff} classifies $P\,T_\sigma\,d_\sigma$.
+It admits $\top$ and the individual constructors. It admits $\bot$
+exactly when there are at least two tags.}
 
 \paragraph{The type system.}
 The constructions of Section~\ref{sec:closures} apply to the polynomial
@@ -686,10 +688,13 @@ arguments, as in the models of Berardi and
 Berline~\cite{berardi1991retractions,berline1992retractions}, since a type
 here is an element like any other.
 
-\review{The dependent-product remark is stated from the literature and is
-not checked in our setting; nor is the typed-field form of the recursive
-numeral code cited here by name. Either add the Lean references or cut to
-what is checked. See \texttt{doc/todo.md}, P6.}
+\review{P6 is checked at the type-constructor level.
+\lean{TypeConstruction.IsClosure.dependentArrow} gives the dependent
+closure law, and \lean{TypeConstruction.isClosure_forall_closures}
+specializes it to type passing over $\V$. The typed-field theorem is
+\lean{Polynomial.Cast.payloadMap_comm}. The recursive Scott numeral
+closure and its equation are \lean{ScottNumeral.cast_isClosure} and
+\lean{ScottNumeral.cast_unfold}. System~F typing soundness remains open.}
 
 %% ---------------------------------------------------------------------
 \section{Binding in both directions}\label{sec:binding}
@@ -738,14 +743,19 @@ an output of $\forall\alpha.\,\tau$ persists on one finite typed term below
 it. For polynomial types this is the rounding lemma. For arrows it is
 open.
 
-\review{Conjecture~\ref{conj:hereditary} is required for polymorphism and
-to the program \eqref{eq:program}. The reduction is
-\lean{Hereditary.raw_closure_of_outputCover}; the open premise is
-\lean{TypedOutputCover}, first for the Church code. Beyond closure, the
-right theorem is \emph{data correctness}, the analogue of Plotkin's
-iterator theorem \cite[Thm.~7.4]{scott1976data}: the inhabitants of
-$\forall\alpha.(\alpha\to\alpha)\to\alpha\to\alpha$ are exactly $\top$ and
-the limits of joins of numerals. See \texttt{doc/todo.md}, T3.4, P3, P4.}
+\review{P3 is checked for the atom and its endomorphism type, giving
+$\Div$ and $\ty{Semi}$. For the Church code,
+\lean{ChurchNumeral.raw_eq_top_iff} gives exact diagonal rejection,
+and \lean{ApplicativeRound.raw_eq} gives exact repair of finite
+applicative bodies with one shared pair. P4's sufficient direction is
+\lean{ChurchNumeral.raw_fixes_of_top_or_treeCover}.
+Church closure and the remaining direction of P4 reduce to finite
+output coverage by \lean{ChurchNumeral.treeOutputCover_iff_finite}.
+The open cases include bound variables in recursive payloads and
+incorrect forwarding on balanced spines.
+\lean{internalJoin_counterexample} refutes coverage by joins of
+join-free trees using the fixed point $\lambda h\,x.\,h\,(x\sqcup h\,\bot)$.
+See \texttt{doc/paper-progress.md}.}
 
 %% ---------------------------------------------------------------------
 \section{Proofs}\label{sec:proofs}
@@ -836,11 +846,12 @@ explicit term. The outer enumerator applies $f$ to
 the two components of a \emph{single} decoded pair, with the join taken
 outside all quotation, as \eqref{eq:share} requires.
 
-\review{Give numbers here: the size of $\Atm$ in $\Sc$/$\K$/$\J$ nodes
-and the size of the development (currently about 280 Lean files and
-48{,}000 lines in the repository, of which the paper's theorems use a
-part). A pipeline figure would also help. See
-\texttt{doc/todo.md}, P7.}
+\review{The expanded term contains $3{,}286{,}975$ S,
+$3{,}611{,}262$ K, and $10$ J occurrences, or $6{,}898{,}247$
+combinator leaves. The $6{,}898{,}246$ application nodes give
+$13{,}796{,}493$ nodes in all. The transitive declaration references
+of \lean{Behavior.a_tfae} reach $150$ project Lean files with
+$25{,}248$ source lines. Reproduce with \texttt{scripts/paper\_stats.lean}.}
 
 \subsection{Polynomial types}
 
@@ -1070,11 +1081,17 @@ Proposition~\ref{prop:hereditary} & \lean{Hereditary.raw_fixes_typed} \\
 \end{tabular}
 \end{center}
 
-\review{Before submission, re-verify this table against the build: the
-case analysis \eqref{eq:semicases} and each binder law should be listed
-with its own declaration, and the non-strict rejection by
-$\pair{\Div}{\bot}$ in Section~\ref{sec:intro} needs a one-line lemma.
-See \texttt{doc/todo.md}, P5.}
+\review{P5 appendix references. In \lean{Observation.Behavior},
+\eqref{eq:const} is \lean{aBind_constant},
+\eqref{eq:AB} is \lean{aBind_comp},
+\eqref{eq:fusion} is \lean{aBind_fusion},
+\eqref{eq:app} is \lean{aBind_head},
+\eqref{eq:sup} is \lean{aBind_sup},
+\eqref{eq:out} is \lean{aBind_preservesJoin_comm}, and
+\eqref{eq:eta} is \lean{aBind_pair}.
+The case split \eqref{eq:semicases} is \lean{rawSemi_cases}.
+The nonstrict rejection and admissibility are
+\lean{div_rejects_nonstrict}. See \texttt{doc/paper-progress.md}.}
 
 \bibliographystyle{plain}
 \bibliography{references}
