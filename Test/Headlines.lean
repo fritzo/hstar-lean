@@ -10,6 +10,143 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## ABIND box pairs -/
+
+/--
+info: Hstar.Observation.Behavior.boxPair_exact : ∀ (n : ℕ),
+  Hstar.Algebra.comp (Hstar.Observation.Behavior.boxPair n).1 (Hstar.Observation.Behavior.boxPair n).2 =
+    Hstar.Algebra.denote Hstar.Term.identity
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.boxPair_exact
+/--
+info: 'Hstar.Observation.Behavior.boxPair_exact' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.boxPair_exact
+/--
+info: Hstar.Observation.Behavior.aBind_boxPairCallback : Hstar.Observation.Behavior.aConstructor.app
+    (Hstar.Algebra.denote Hstar.Term.boxPairCallback) =
+  Hstar.Algebra.pair ⊤ ⊤
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aBind_boxPairCallback
+/--
+info: 'Hstar.Observation.Behavior.aBind_boxPairCallback' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aBind_boxPairCallback
+/--
+info: Hstar.Observation.Completion.boxPairs_lt_A : Hstar.Observation.Completion.boxPairs < Hstar.Observation.Completion.A
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.boxPairs_lt_A
+/--
+info: 'Hstar.Observation.Completion.boxPairs_lt_A' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.boxPairs_lt_A
+
+/-! ## Generic ABIND head rules -/
+
+/--
+info: Hstar.GenericABind.code_converges_iff : ∀ (c : Hstar.Observation.Code) (next : ℕ),
+  Hstar.GenericABind.Converges next (Hstar.GenericABind.Expr.code c) ↔ Hstar.Observation.Converges c
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.code_converges_iff
+/--
+info: 'Hstar.GenericABind.code_converges_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.code_converges_iff
+/--
+info: Hstar.GenericABind.local_context_lemma_false : ∀ (a : ℕ),
+  Hstar.GenericABind.ApplicativeLess (Hstar.GenericABind.Expr.code Hstar.Observation.Code.top)
+      (Hstar.GenericABind.sectionBot a) ∧
+    ¬Hstar.GenericABind.Less (Hstar.GenericABind.Expr.code Hstar.Observation.Code.top) (Hstar.GenericABind.sectionBot a)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.local_context_lemma_false
+/--
+info: 'Hstar.GenericABind.local_context_lemma_false' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.local_context_lemma_false
+/--
+info: Hstar.GenericABind.lambda_mismatch_contextual_rewrite_unsound : ¬Hstar.GenericABind.Converges 0
+      Hstar.GenericABind.lambdaMismatchSource ∧
+  Hstar.GenericABind.Converges 0 Hstar.GenericABind.lambdaMismatchRewrite
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.lambda_mismatch_contextual_rewrite_unsound
+/--
+info: 'Hstar.GenericABind.lambda_mismatch_contextual_rewrite_unsound' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.lambda_mismatch_contextual_rewrite_unsound
+/--
+info: Hstar.GenericABind.single_binder_adequacy : Hstar.GenericABind.Dominance →
+  Hstar.GenericABind.Approximation →
+    ∀ (f : Hstar.Term) (xs : List Hstar.Term),
+      Hstar.GenericABind.CallbackConverges f xs ↔
+        (Hstar.Observation.Behavior.aConstructor.app (Hstar.Algebra.denote f)).applyList
+            (List.map Hstar.Algebra.denote xs) ≠
+          ⊥
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.single_binder_adequacy
+/--
+info: 'Hstar.GenericABind.single_binder_adequacy' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.single_binder_adequacy
+/--
+info: Hstar.GenericABind.closed_adequacy_of_extended_comparisons : (∀ (x y : Hstar.GenericABind.Expr 0),
+    x.nameBound = 0 → y.nameBound = 0 → Hstar.GenericABind.ClosedApplicativeLess x y → Hstar.GenericABind.Less x y) →
+  Hstar.GenericABind.ClosedApplicativeLess
+      (Hstar.GenericABind.Expr.code (Hstar.Observation.Code.ofTerm Hstar.Term.aConstructor))
+      Hstar.GenericABind.genericA →
+    Hstar.GenericABind.ClosedApplicativeLess Hstar.GenericABind.genericA
+        (Hstar.GenericABind.Expr.code (Hstar.Observation.Code.ofTerm Hstar.Term.aConstructor)) →
+      ∀ (m : Hstar.GenericABind.SKJA),
+        Hstar.GenericABind.Observes (Hstar.GenericABind.SKJA.insert Hstar.GenericABind.genericA m) ↔
+          Hstar.Observation.Converges
+            (Hstar.GenericABind.SKJA.compile (Hstar.Observation.Code.ofTerm Hstar.Term.aConstructor) m)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.closed_adequacy_of_extended_comparisons
+/--
+info: 'Hstar.GenericABind.closed_adequacy_of_extended_comparisons' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.closed_adequacy_of_extended_comparisons
+/--
+info: Hstar.ABindFieldBoxes.retraction_exact : ∀ (n : ℕ) (tests : List Hstar.Observation.Behavior),
+  (∀ test ∈ tests, Hstar.ABindFieldBoxes.SafeTest n test) →
+    Hstar.Algebra.comp (Hstar.ABindFieldBoxes.retraction n tests) (Hstar.ABindFieldBoxes.pack n) =
+      Hstar.Algebra.denote Hstar.Term.identity
+-/
+#guard_msgs in
+#check @Hstar.ABindFieldBoxes.retraction_exact
+/--
+info: 'Hstar.ABindFieldBoxes.retraction_exact' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ABindFieldBoxes.retraction_exact
+/--
+info: Hstar.ABindFieldBoxes.forgedFieldCallback_top : Hstar.Observation.Behavior.aConstructor.app
+    (Hstar.Algebra.denote Hstar.ABindFieldBoxes.forgedFieldCallback) =
+  ⊤
+-/
+#guard_msgs in
+#check @Hstar.ABindFieldBoxes.forgedFieldCallback_top
+/--
+info: 'Hstar.ABindFieldBoxes.forgedFieldCallback_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ABindFieldBoxes.forgedFieldCallback_top
+
 /-! ## Search additivity premises -/
 
 /--

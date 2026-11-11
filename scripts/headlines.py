@@ -14,6 +14,20 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
+    ("ABIND box pairs", [
+        "Hstar.Observation.Behavior.boxPair_exact",
+        "Hstar.Observation.Behavior.aBind_boxPairCallback",
+        "Hstar.Observation.Completion.boxPairs_lt_A",
+    ]),
+    ("Generic ABIND head rules", [
+        "Hstar.GenericABind.code_converges_iff",
+        "Hstar.GenericABind.local_context_lemma_false",
+        "Hstar.GenericABind.lambda_mismatch_contextual_rewrite_unsound",
+        "Hstar.GenericABind.single_binder_adequacy",
+        "Hstar.GenericABind.closed_adequacy_of_extended_comparisons",
+        "Hstar.ABindFieldBoxes.retraction_exact",
+        "Hstar.ABindFieldBoxes.forgedFieldCallback_top",
+    ]),
     ("Search additivity premises", [
         "Hstar.LambdaKappa.preservesJoin_of_additive",
         "Hstar.LambdaKappa.denote_sup_of_additiveIn",

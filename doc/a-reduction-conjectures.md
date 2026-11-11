@@ -9,8 +9,10 @@ rule table, so do not renumber them. The checked claims C1–C6 are in
 [a-reduction-audit.md](a-reduction-audit.md), and older links to anchors in
 this file refer to that audit.
 
-Status labels follow [ideas.md](ideas.md). Every conjecture below is open
-unless stated otherwise.
+Status labels follow [ideas.md](ideas.md). The
+[generic-pair audit](generic-abind-audit.md) lists checked statements,
+refutations, and remaining premises. The text below preserves the proposal
+and its IDs.
 
 ## Target
 
@@ -38,14 +40,15 @@ G6 Horn-clause route (alternative to G4)          G8 small families (side track)
 E1 counterexample search: run first, alongside G0
 ```
 
-**Next obligation:** E1 (prototype and adversarial search), then G0.1–G0.4.
-Prove waypoints as conditional theorems that name their open premises. For
-example, prove G5 from hypotheses `Dominance` and `Approximation` before
-proving either.
+**Next obligation:** G4 for finite structural head derivations using one
+field-storing section and a shared retraction assembled from safe tests.
+`single_binder_adequacy` names `Dominance` and `Approximation` as premises.
+Full closed SKJA adequacy also needs a mixed-context comparison.
 
 ## E1. Prototype and counterexample search
 
-*Task, not a theorem.* Implement generic-pair head reduction with bounded
+**Experiment run.** See [the audit](generic-abind-audit.md#e1-and-g8).
+The original task was to implement generic-pair head reduction with bounded
 fuel, including the forwarding obligations, in a script. Compare
 `ABIND r s. f r s x₁…xₙ` with:
 
@@ -73,12 +76,22 @@ SKJ terms this convergence equals the existing SKJ convergence after
 compilation. *Hunch:* routine, since no binder is ever created from an SKJ
 term.
 
+`GenericABind.code_converges_iff` checks the SKJ bridge for the head machine
+with finite structural forwarding defects. Agreement of that check with
+contextual SEMI belongs to G0.4.
+
 **G0.2 (context lemma).** Applicative contexts `[·] N₁ … N_k`, with closed
 arguments in the extended syntax, suffice for the extended observational
 order ⊑ₓ.
 
+`GenericABind.local_context_lemma_false` refutes this in a live pair's scope.
+The version restricted to atom-free source terms remains open.
+
 **G0.3 (precongruence).** ⊑ₓ is preserved by λ, by application in both
 positions, by join, and by ABIND.
+
+Proved for full closing contexts by `GenericABind.Less.lam`, `.app`, `.join`,
+and `.bind`.
 
 **G0.4 (characterisation of r).** For every closed M in the extended syntax,
 `r M ≃ ⊓{x | M ⊑ s x}`, and TOP if the set is empty. In particular:
@@ -164,8 +177,10 @@ the SKJ comparison finite.
 
 ## G5. Generic pair
 
-G5 follows from G0.2, G3 and G4. State it in Lean first as a conditional
-theorem, with G3 and G4 as named hypotheses.
+`GenericABind.single_binder_adequacy` gives the single-binder conclusion
+from G3 and G4 as stated. Full G5 additionally needs mixed extended
+arguments or a compositionality argument. The explicit conditional
+theorem is `GenericABind.closed_adequacy_of_extended_comparisons`.
 
 ## G6. Horn-clause route (alternative to G4)
 
@@ -188,6 +203,13 @@ in the extended syntax.
 
 ## G7. Reducer laws
 
+**Refuted as an unrestricted contextual rewrite system.** In a lambda
+inspection `r z` sees a rigid variable and gives TOP. Under beta that
+variable can be `s BOT`, which makes the original expression BOT. See
+`GenericABind.lambda_mismatch_contextual_rewrite_unsound`. An operational
+head rule can respect this distinction by taking beta with the pending
+argument first.
+
 Given G5, prove that every rule marked "equation under G5" in the design
 doc's rule table is an observational equation. In particular:
 
@@ -202,20 +224,22 @@ doc's rule table is an observational equation. In particular:
 
 **G8.1.** The box pairs `s_k x = λz₁…z_k. z_k x` and `r_k b = b TOP … TOP I`,
 with k − 1 copies of TOP, satisfy `r_k ∘ s_k = I`. Their join
-`⊔_k ⟨r_k, s_k⟩` therefore lies below A. *Checked by hand.*
+`⊔_k ⟨r_k, s_k⟩` therefore lies below A. **Proved** by `boxPair_exact` and
+`boxPairs_le_A`.
 
-**G8.2.** That join is strictly below A. *Hunch:* r_k ignores arity
-mismatches and cannot detect forged boxes. No separating body is known; E1
-should look for one.
+**G8.2. Proved** by `boxPairs_lt_A`. The callback `r (K (s TOP)) BOT`
+diverges on every box and succeeds at the lower/K pair.
 
 **G8.3.** Is there an explicit, decidable SKJ family of pairs, with arity
 clocks and finite η-checks, whose join equals A without certificates? A
-uniform construction proving G4 would give one, and with it a small term
-for A.
+uniform construction proving G4 could give a simpler family. Decidable
+indexing without certificate input is already supplied by
+`adaptivePairAdmissible` and `A_eq_sSup_adaptivePairs`. Their synthesis
+constructs the masks and checks the computed composite by finite η
+comparison. The separate finite SKJ enumerator uses certificates at runtime.
 
-## Checked by hand
+## Two-field box example
 
-**`ABIND r s. ⟨r TOP, s BOT⟩ = ⟨TOP, TOP⟩`.** This complements T2.3. The
-proof by box pairs is in a-reduction.md §4. It is a short Lean target,
-independent of the extended syntax, and needs only box-pair admissibility,
-H1, and finite approximation of TOP.
+**`ABIND r s. ⟨r TOP, s BOT⟩ = ⟨TOP, TOP⟩`. Proved** by
+`aBind_boxPairCallback`. Symbolic head replay supplies one box width for
+each successful observation of the pair.

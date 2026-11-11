@@ -11,6 +11,16 @@ specification, see [A characterizations](a-characterizations.md).
 
 - [`ABinderAudit.lean`](../Hstar/ABinderAudit.lean): independent A binders
   commute; unrestricted coherent rejection and recursion placement fail.
+- [`ABindBoxes.lean`](../Hstar/ABindBoxes.lean): exact box pairs, a shared
+  box approximation of `⟨r TOP, s BOT⟩`, and strict incompleteness of boxes
+  for A. [`ABindFieldBoxes.lean`](../Hstar/ABindFieldBoxes.lean) retains
+  section arguments for safe forwarding tests.
+- [`GenericABind.lean`](../Hstar/GenericABind.lean): locally nameless head
+  machine with finite structural forwarding defects.
+  [`GenericABindPure.lean`](../Hstar/GenericABindPure.lean) checks the SKJ
+  fragment. [`GenericABindCounterexamples.lean`](../Hstar/GenericABindCounterexamples.lean)
+  checks failures of applicative comparison inside live pairs and of
+  contextual mismatch rewriting. See the [generic-pair audit](generic-abind-audit.md).
 - [`AFusionSyntax.lean`](../Hstar/AFusionSyntax.lean): a total recognizer
   for a sandwich grammar, preservation under copying beta steps, and a
   finite compiled fusion function.

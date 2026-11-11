@@ -1,9 +1,11 @@
 # The generic pair: a proposed semantics for ABIND
 
-**Status: proposal.** Nothing in this file is checked in Lean. Claims carry
-the labels of [ideas.md](ideas.md). The open obligations are G0–G8 and E1 in
-[a-reduction-conjectures.md](a-reduction-conjectures.md). The checked
-claims C1–C6 are in [a-reduction-audit.md](a-reduction-audit.md).
+**Status: proposal with a checked head machine.** See the
+[generic-pair audit](generic-abind-audit.md) for exact proof status.
+G5 remains open. The head mismatch rule is unsound as a contextual
+rewrite under lambda, and applicative observations cannot compare values
+inside a live pair. The original checked claims C1–C6 are in
+[a-reduction-audit.md](a-reduction-audit.md).
 
 Notation follows Pomagma's design doc
 `../pomagma-private/doc/type_constructor_design.md` and
@@ -144,17 +146,18 @@ both `r TOP = TOP` and `s BOT = TOP`. Under the rules,
 ABIND r s. ⟨r TOP, s BOT⟩  =  ⟨TOP, TOP⟩
 ```
 
-as observed by any context without r: `s BOT` is not TOP, but code without
-r cannot tell it from TOP. *Checked by hand:* A agrees. H1 gives the upper
-bound. For the lower bound, use the box pairs
+in concrete H*. Lean proves the equality as `aBind_boxPairCallback`.
+H1 gives the upper bound. For the lower bound, use the box pairs
 
 ```text
 s_k x = λz₁…z_k. z_k x        r_k b = b TOP … TOP I     (k − 1 copies of TOP)
 ```
 
-These satisfy `r_k ∘ s_k = I` and `r_k TOP = TOP`. Moreover
-`s_k BOT ⊒ λz₁…z_k. BOT`, which is the depth-k Böhm approximant of TOP. Every
-successful observation uses a finite approximant, so some k reproduces it.
+These satisfy `r_k ∘ s_k = I` and `r_k TOP = TOP`. Replay a successful
+callback with its second field represented by a symbolic variable. If the
+replay reaches the variable with a pending stack of length j, choose k > j.
+The box ignores that entire stack and converges when TOP is supplied as
+its final selector.
 
 ## 5. Stuck forms
 

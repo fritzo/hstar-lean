@@ -1,0 +1,89 @@
+# Generic-pair audit
+
+The [proposal](a-reduction.md) and
+[conjectures](a-reduction-conjectures.md) concern a nominal head machine for
+ABIND and its agreement with the finite SKJ implementation of A. The concrete
+results use the H* observation quotient and its union completion.
+
+## Head rules and contexts
+
+- **G0.1.** `GenericABind.Expr` uses de Bruijn indices for lambda and ABIND.
+  `Exposes` introduces fresh names and takes beta before going under a
+  lambda with a pending argument. `code_converges_iff` checks both
+  directions of SKJ convergence. `BadForward` records a finite structural
+  defect. G0.4 still needs to identify these defects with contextual
+  noncomparison and the proposed SEMI program.
+- **G0.2.** `GenericABind.local_context_lemma_false` refutes the applicative
+  characterization in a live pair. TOP and `s BOT` pass every applicative
+  test, even with arbitrary extended arguments. The argument-position test
+  `r [·]` converges on TOP and diverges on `s BOT`. An applicative
+  characterization for atom-free source terms remains open.
+- **G0.3.** `GenericABind.Less.lam`, `.app`, `.join`, and `.bind`
+  prove precongruence for the order defined by all closing contexts.
+- **G7.** `GenericABind.lambda_mismatch_contextual_rewrite_unsound`
+  refutes the proposed head-mismatch equation under unrestricted
+  contextual rewriting. The source is
+  `ABIND r s. (λz. r z) (s BOT)`. Inspecting the lambda gives a mismatch
+  at rigid z, as checked by `lambda_mismatch_head`. Rewriting the body to
+  TOP changes the observation. The prescribed beta-first machine diverges
+  on the source and converges on the rewrite. This test leaves closed
+  call-by-name adequacy (G5) open.
+
+## E1 and G8
+
+- `python3 scripts/generic_pair_search.py --samples 30000 --fuel 45`
+  compares the finite structural rules with ten concrete pairs and the
+  DIV/TOP upper bound. The sample yielded one missing approximation
+  witness, `r (λz. s BOT (s s))`. The field-storing pair in
+  `Hstar.ABindFieldBoxes.forgedFieldCallback_top` supplies an exact witness
+  and proves the callback is TOP at A. Bounded sampling establishes no
+  universal comparison.
+- **G8.1–G8.2.** `Behavior.boxPair_exact`, `Completion.boxPairs_le_A`, and
+  `Completion.boxPairs_lt_A` resolve the box family. The callback
+  `r (K (s TOP)) BOT` is BOT at every box pair and TOP at the admissible
+  lower/K pair. Its trace is absent from the union of box traces.
+- **Two-field example.** `Behavior.aBind_boxPairCallback` proves
+  `ABIND r s. ⟨r TOP, s BOT⟩ = ⟨TOP, TOP⟩` using literal box pairs. A
+  successful callback has a symbolic head replay. When it reaches the
+  second field, the pending argument count selects a box wide enough to
+  ignore them. The retraction of the same box sends TOP to TOP.
+- **G8.3.** `Hstar.adaptivePairAdmissible` is a total Boolean test on
+  a depth and two closed finite Böhm trees. It computes a normalizing mask
+  and checks the resulting composite by finite η comparison.
+  `Hstar.Observation.Completion.A_eq_sSup_adaptivePairs` gives its exact
+  completed supremum. There is no external certificate input to that
+  family. The existing SKJ enumerator for A uses certificates in its
+  separate runtime implementation.
+
+## Remaining comparisons
+
+`GenericABind.single_binder_adequacy` proves the G5 comparison for one
+binder with pure SKJ callback and arguments from named G3 and G4 premises.
+`closed_adequacy_of_extended_comparisons` proves the full closed SKJA
+implication with a context lemma for atom-free terms and both mixed
+applicative comparisons as premises. One-binder comparisons on pure
+arguments alone do not discharge the mixed premises.
+
+For G4, use the section `λx a₁…aₙ k. k x a₁…aₙ` from
+`ABindFieldBoxes.pack`. A decoder selects x after feeding the first n
+slots TOP. An arity test kills an unmodified section by placing BOT in
+its selector slot. A forwarding test selects one field and applies a
+discriminator that kills the original value of that field.
+`retraction_exact` permits a finite join of all these tests with the
+decoder. The next obligation is a simulation that assembles the tests
+for an arbitrary head derivation and uses one retraction throughout.
+`GenericABind.Exposes.scoped` bounds the fresh names of pure callbacks
+and their pending arguments.
+
+## Review commands
+
+```sh
+lake test
+lake env leanchecker --fresh Hstar.GenericABindAdequacy
+lake env leanchecker --fresh Hstar.GenericABindCounterexamples
+lake env leanchecker --fresh Hstar.ABindBoxes
+lake env leanchecker --fresh Hstar.ABindFieldBoxes
+python3 scripts/generic_pair_search.py --samples 30000 --fuel 45
+```
+
+`Test/Headlines.lean` pins the statements and axiom dependencies.

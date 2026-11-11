@@ -1,5 +1,11 @@
 module
 
+public import Hstar.ABindBoxes
+public import Hstar.ABindFieldBoxes
+public import Hstar.GenericABindAdequacy
+public import Hstar.GenericABindCounterexamples
+public import Hstar.GenericABindFlat
+public import Hstar.GenericABindPure
 public import Hstar.PomagmaRules
 public import Hstar.ABinderAudit
 public import Hstar.AFusionSyntax
