@@ -9,24 +9,25 @@ guided tour see [the module guide](modules.md).
 | Depth | Module | Dependents | Summary |
 | ---: | --- | ---: | --- |
 | 1 | [`Hstar.Closure`](../Hstar/Closure.lean) | 1 | The corrected closure construction on a complete lattice |
-| 1 | [`Hstar.Syntax`](../Hstar/Syntax.lean) | 302 | Finite closed SKJ syntax |
+| 1 | [`Hstar.Syntax`](../Hstar/Syntax.lean) | 303 | Finite closed SKJ syntax |
 | 2 | [`Hstar.ClosureCounterexample`](../Hstar/ClosureCounterexample.lean) | 0 | Reversing the closure recursion changes its meaning |
-| 2 | [`Hstar.Observation`](../Hstar/Observation.lean) | 294 | Finite head observations |
+| 2 | [`Hstar.Observation`](../Hstar/Observation.lean) | 295 | Finite head observations |
 | 2 | [`Hstar.Reduction`](../Hstar/Reduction.lean) | 294 | S/K reduction |
 | 3 | [`Hstar.Abstraction`](../Hstar/Abstraction.lean) | 292 | Verified bracket abstraction |
 | 3 | [`Hstar.Contextual`](../Hstar/Contextual.lean) | 288 | Contextual observations and genericity |
-| 3 | [`Hstar.GenericABind`](../Hstar/GenericABind.lean) | 13 | Locally nameless syntax and finite head derivations for ABIND. |
+| 3 | [`Hstar.GenericABind`](../Hstar/GenericABind.lean) | 14 | Locally nameless syntax and finite head derivations for ABIND. |
 | 4 | [`Hstar.Combinators`](../Hstar/Combinators.lean) | 290 | Derived combinators |
 | 4 | [`Hstar.Computation`](../Hstar/Computation.lean) | 287 | Computational soundness for contextual observations |
 | 4 | [`Hstar.FixedPoint`](../Hstar/FixedPoint.lean) | 281 | A finite fixed-point combinator |
-| 4 | [`Hstar.GenericABindContexts`](../Hstar/GenericABindContexts.lean) | 10 | Contextual comparison in the extended head machine. |
+| 4 | [`Hstar.GenericABindContexts`](../Hstar/GenericABindContexts.lean) | 11 | Contextual comparison in the extended head machine. |
 | 5 | [`Hstar.Algebra`](../Hstar/Algebra.lean) | 289 | Algebraic proof interface |
-| 5 | [`Hstar.GenericABindCounterexamples`](../Hstar/GenericABindCounterexamples.lean) | 1 | An applicative test cannot recognize a section at the head. |
-| 5 | [`Hstar.GenericABindScoped`](../Hstar/GenericABindScoped.lean) | 6 | Well-scoped head exposures. |
+| 5 | [`Hstar.GenericABindCounterexamples`](../Hstar/GenericABindCounterexamples.lean) | 2 | An applicative test cannot recognize a section at the head. |
+| 5 | [`Hstar.GenericABindScoped`](../Hstar/GenericABindScoped.lean) | 7 | Well-scoped head exposures. |
 | 6 | [`Hstar.Behavior`](../Hstar/Behavior.lean) | 286 | The concrete observational quotient |
 | 6 | [`Hstar.CandidatePairs`](../Hstar/CandidatePairs.lean) | 246 | Admissible pairs for the candidate constructor |
-| 6 | [`Hstar.GenericABindHeadLaws`](../Hstar/GenericABindHeadLaws.lean) | 0 | Exact laws for a generic retraction in a head state. |
+| 6 | [`Hstar.GenericABindHeadLaws`](../Hstar/GenericABindHeadLaws.lean) | 1 | Exact laws for a generic retraction in a head state. |
 | 6 | [`Hstar.OptimizedAbstraction`](../Hstar/OptimizedAbstraction.lean) | 111 | Free-variable-aware bracket abstraction |
+| 7 | [`Hstar.GenericABindFreshSection`](../Hstar/GenericABindFreshSection.lean) | 0 | A rigid forwarding target can be tested with the section of BOT from a fresh pair. |
 | 7 | [`Hstar.QuotedTree`](../Hstar/QuotedTree.lean) | 121 | Quoted finite binary trees |
 | 7 | [`Hstar.Solvability`](../Hstar/Solvability.lean) | 284 | Solvability traces and the context lemma |
 | 8 | [`Hstar.AIndexedRewriting`](../Hstar/AIndexedRewriting.lean) | 0 | The restricted indexed cancellation system terminates and is confluent |

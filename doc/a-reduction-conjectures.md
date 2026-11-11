@@ -105,6 +105,13 @@ operational clauses. That means ⊑ₓ, in which only r can tell s apart from a
 free variable. The forwarding obligation `SEMI (λzᵢ. Nᵢ[TOP/zⱼ]) BOT` must
 decide `Nᵢ ⊑ zᵢ` correctly even when Nᵢ itself contains r and s.
 
+`GenericABind.fresh_section_test_iff` proves that the nominal program
+using a fresh pair and its section of BOT converges exactly when there
+is a finite structural defect. `GenericABind.BadForward.not_less_var`
+shows that every such defect gives a contextual counterexample to
+comparison with the free variable. The converse and agreement with the
+concrete SKJ SEMI program remain open.
+
 ## G1. Conservativity
 
 For closed SKJ terms M and N, `M ⊑ₓ N ⟺ M ⊑ N` in H* (`Behavior` order).

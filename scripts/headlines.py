@@ -34,6 +34,8 @@ SECTIONS = [
         "Hstar.GenericABind.closed_adequacy_sound",
         "Hstar.GenericABind.retract_section_head",
         "Hstar.GenericABind.retract_join_head",
+        "Hstar.GenericABind.fresh_section_test_iff",
+        "Hstar.GenericABind.BadForward.not_less_var",
         "Hstar.Observation.Behavior.retraction_balanced_upper",
         "Hstar.Observation.Behavior.retraction_join_trace_bound",
         "Hstar.Observation.Behavior.retraction_trace_separation",

@@ -242,6 +242,37 @@ info: 'Hstar.GenericABind.retract_join_head' depends on axioms: [propext, Quot.s
 #guard_msgs in
 #print axioms Hstar.GenericABind.retract_join_head
 /--
+info: @Hstar.GenericABind.fresh_section_test_iff : ∀ {next a : ℕ} {t : Hstar.GenericABind.Expr 0},
+  Hstar.GenericABind.LiveAt next t →
+    a < next →
+      Hstar.GenericABind.Expr.avoidsPair a t →
+        (Hstar.GenericABind.Converges next
+            ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract a)).app
+              (Hstar.GenericABind.Expr.injectRigid a t)) ↔
+          ∃ last, Hstar.GenericABind.BadForward next t a last)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.fresh_section_test_iff
+/--
+info: 'Hstar.GenericABind.fresh_section_test_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.fresh_section_test_iff
+/--
+info: @Hstar.GenericABind.BadForward.not_less_var : ∀ {t : Hstar.GenericABind.Expr 1} {a last : ℕ},
+  t.nameBound ≤ a →
+    Hstar.GenericABind.BadForward (a + 1) (t.beta (Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.rigid a))) a
+        last →
+      ¬Hstar.GenericABind.Less t (Hstar.GenericABind.Expr.var 0)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.BadForward.not_less_var
+/--
+info: 'Hstar.GenericABind.BadForward.not_less_var' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.BadForward.not_less_var
+/--
 info: @Hstar.Observation.Behavior.retraction_balanced_upper : ∀ {n : ℕ} {r s m z : Hstar.Observation.Behavior},
   Hstar.Algebra.Admissible r s →
     ∀ (payload : (Fin n → Hstar.Observation.Behavior) → Hstar.Observation.Behavior)

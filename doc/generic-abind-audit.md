@@ -105,8 +105,15 @@ computation while retaining a decreasing measure.
 For G0.4, `retract_strict_head`, `retract_section_head`,
 `retract_other_section_head`, and `retract_join_head` check strictness,
 cancellation, cross-name rejection, and distribution with arbitrary
-pending stacks. These are head-state laws. The contextual infimum
-characterization remains open.
+pending stacks. `fresh_section_test_iff` proves that replacing a rigid
+target throughout a well-scoped term by the section of BOT of a fresh
+pair and applying that pair's retraction converges exactly when there is
+a finite structural defect. Other pair names may be live in the term,
+and the proof permits nested binders. `BadForward.not_less_var` uses
+the test as a closing context to refute comparison with a free
+variable whenever there is a finite structural defect. The converse,
+the contextual infimum, and agreement with concrete SKJ SEMI on
+extended inputs remain open.
 
 ## Review commands
 
@@ -116,6 +123,7 @@ lake env leanchecker --fresh Hstar.GenericABindAdequacy
 lake env leanchecker --fresh Hstar.GenericABindApproximation
 lake env leanchecker --fresh Hstar.GenericABindSoundness
 lake env leanchecker --fresh Hstar.GenericABindCounterexamples
+lake env leanchecker --fresh Hstar.GenericABindFreshSection
 lake env leanchecker --fresh Hstar.ABindBoxes
 lake env leanchecker --fresh Hstar.ABindFieldBoxes
 python3 scripts/generic_pair_search.py --samples 30000 --fuel 45

@@ -7,6 +7,7 @@ public import Hstar.GenericABindAdequacy
 public import Hstar.GenericABindApproximation
 public import Hstar.GenericABindCounterexamples
 public import Hstar.GenericABindHeadLaws
+public import Hstar.GenericABindFreshSection
 public import Hstar.GenericABindSoundness
 public import Hstar.GenericABindPure
 public import Hstar.PomagmaRules

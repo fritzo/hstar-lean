@@ -21,6 +21,8 @@ specification, see [A characterizations](a-characterizations.md).
   fragment. [`GenericABindCounterexamples.lean`](../Hstar/GenericABindCounterexamples.lean)
   checks failures of applicative comparison inside live pairs and of
   contextual mismatch rewriting. See the [generic-pair audit](generic-abind-audit.md).
+  [`GenericABindFreshSection.lean`](../Hstar/GenericABindFreshSection.lean)
+  checks the exact nominal test for a forwarding defect.
 - [`GenericABindApproximation.lean`](../Hstar/GenericABindApproximation.lean):
   one exact SKJ pair per name in a complete successful head derivation.
   [`GenericABindSoundness.lean`](../Hstar/GenericABindSoundness.lean) checks

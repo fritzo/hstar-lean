@@ -46,6 +46,12 @@ theorem retract_strict_head {a next last : Nat} {t : Expr 0}
   obtain ⟨mid, input, he, _⟩ := retract_exposes_iff.mp run
   exact ⟨mid, input, he⟩
 
+theorem retract_congr_input_head {a next last : Nat} {t u : Expr 0}
+    {xs : List (Expr 0)} {h : Head}
+    (eq : ∀ mid input, Exposes next t [] mid input ↔ Exposes next u [] mid input) :
+    Exposes next (retract a t) xs last h ↔ Exposes next (retract a u) xs last h := by
+  simp only [retract_exposes_iff, eq]
+
 private theorem exposes_section {a next last : Nat} {x : Expr 0} {h : Head} :
     Exposes next (.app (.atom (.sec a)) x) [] last h ↔
       last = next ∧ h = ⟨[], some (.sec a), [x]⟩ := by
