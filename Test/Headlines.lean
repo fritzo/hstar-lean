@@ -709,6 +709,84 @@ info: 'Hstar.GenericABind.DynamicPayloadCover.retraction' depends on axioms: [pr
 #guard_msgs in
 #print axioms Hstar.GenericABind.DynamicPayloadCover.retraction
 /--
+info: @Hstar.GenericABind.HeadExposure.eta_replay : ∀ {t : Hstar.Observation.HeadExpr Hstar.GenericABind.Atom}
+  {full : List (Hstar.Observation.HeadExpr Hstar.GenericABind.Atom)}
+  {result : Hstar.Observation.HeadResult Hstar.GenericABind.Atom},
+  Hstar.Observation.HeadExposure t full result →
+    Hstar.GenericABind.HeadResult.canExpose result →
+      ∀ (next : ℕ) (args : List (Hstar.Observation.HeadExpr Hstar.GenericABind.Atom)) (pad : ℕ),
+        full = args ++ Hstar.GenericABind.etaArgs next pad → Hstar.GenericABind.EtaReplay next t args pad result
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.HeadExposure.eta_replay
+/--
+info: 'Hstar.GenericABind.HeadExposure.eta_replay' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.HeadExposure.eta_replay
+/--
+info: @Hstar.GenericABind.retraction_free_forwarding_cost : ∀ {next a : ℕ}
+  {t : Hstar.Observation.HeadExpr Hstar.GenericABind.Atom},
+  Hstar.GenericABind.HeadExpr.retractionFree t →
+    Hstar.GenericABind.LiveAt next (Hstar.GenericABind.HeadExpr.toNominal t) →
+      a < next →
+        (¬∃ last, Hstar.GenericABind.BadForward next (Hstar.GenericABind.HeadExpr.toNominal t) a last) →
+          ∀ (fuel : ℕ) (env : Hstar.GenericABind.Atom → Hstar.Observation.Code),
+            Hstar.Observation.CostDemand fuel (Hstar.Observation.HeadExpr.instantiate env t)
+              (env (Hstar.GenericABind.Atom.rigid a))
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.retraction_free_forwarding_cost
+/--
+info: 'Hstar.GenericABind.retraction_free_forwarding_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.retraction_free_forwarding_cost
+/--
+info: @Hstar.GenericABind.retraction_free_forwarding_iff : ∀ {next a : ℕ}
+  {t : Hstar.Observation.HeadExpr Hstar.GenericABind.Atom},
+  Hstar.GenericABind.HeadExpr.retractionFree t →
+    Hstar.GenericABind.LiveAt next (Hstar.GenericABind.HeadExpr.toNominal t) →
+      a < next →
+        ((∀ (env : Hstar.GenericABind.Atom → Hstar.Observation.Behavior),
+            Hstar.Observation.HeadExpr.eval env t ≤ env (Hstar.GenericABind.Atom.rigid a)) ↔
+          ¬∃ last, Hstar.GenericABind.BadForward next (Hstar.GenericABind.HeadExpr.toNominal t) a last)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.retraction_free_forwarding_iff
+/--
+info: 'Hstar.GenericABind.retraction_free_forwarding_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.retraction_free_forwarding_iff
+/--
+info: @Hstar.GenericABind.retraction_free_section_cost : ∀ {next a fuel : ℕ}
+  {t : Hstar.Observation.HeadExpr Hstar.GenericABind.Atom},
+  Hstar.GenericABind.HeadExpr.retractionFree t →
+    Hstar.GenericABind.LiveAt next (Hstar.GenericABind.HeadExpr.toNominal t) →
+      Hstar.GenericABind.BalancedInputAt a next (Hstar.GenericABind.HeadExpr.toNominal t) →
+        ∀ (env : Hstar.GenericABind.Atom → Hstar.Observation.Code) (args : List Hstar.Observation.Code),
+          Hstar.Observation.Within fuel (Hstar.Observation.HeadExpr.instantiate env t) args →
+            ∃ mid bs p fs cost,
+              Hstar.GenericABind.Exposes next (Hstar.GenericABind.HeadExpr.toNominal t) [] mid
+                  { binders := bs, atom := some (Hstar.GenericABind.Atom.sec a),
+                    args := Hstar.GenericABind.HeadExpr.toNominal p :: fs } ∧
+                fs.length = bs.length ∧
+                  Hstar.GenericABind.HeadExpr.retractionFree p ∧
+                    cost ≤ fuel ∧
+                      Hstar.Observation.Within cost
+                        ((env (Hstar.GenericABind.Atom.sec a)).app
+                          (Hstar.Observation.HeadExpr.instantiate env (Hstar.GenericABind.HeadExpr.roundAtoms bs p)))
+                        args
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.retraction_free_section_cost
+/--
+info: 'Hstar.GenericABind.retraction_free_section_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.retraction_free_section_cost
+/--
 info: @Hstar.Observation.Behavior.retraction_balanced_upper : ∀ {n : ℕ} {r s m z : Hstar.Observation.Behavior},
   Hstar.Algebra.Admissible r s →
     ∀ (payload : (Fin n → Hstar.Observation.Behavior) → Hstar.Observation.Behavior)

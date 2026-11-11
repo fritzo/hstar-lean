@@ -166,6 +166,17 @@ the original symbolic retraction call, preserving its cost. Synthesis
 for arbitrary inputs, including η and nested calls with pending
 arguments, remains open.
 
+`HeadExposure.eta_replay` relates a pure symbolic head trace with fresh
+arguments to a nominal exposure. It accounts for exactly the suffix
+consumed by η expansion. For retraction-free symbolic inputs,
+`retraction_free_forwarding_iff` identifies absence of finite defects
+with concrete comparison under every assignment.
+`retraction_free_section_cost` retains each concrete probe of a balanced
+input with the section of one rounded payload at no greater head cost.
+A nonlinear retraction may use several such probes in one computation.
+The next step is to combine their payloads while retaining the cost
+needed for the smaller-payload induction.
+
 `discharge_unused_both_head`, `discharge_unused_retraction_head`, and
 `discharge_unused_section_head` prove G2 head comparisons for pure
 callbacks with pure pending arguments. `callback_div_top_bound` and
@@ -190,6 +201,7 @@ lake env leanchecker --fresh Hstar.GenericABindAssignedLaws
 lake env leanchecker --fresh Hstar.GenericABindChoiceClock
 lake env leanchecker --fresh Hstar.GenericABindPayloadCoverage
 lake env leanchecker --fresh Hstar.GenericABindPayloadComposition
+lake env leanchecker --fresh Hstar.GenericABindPureForwarding
 lake env leanchecker --fresh Hstar.ABindBoxes
 lake env leanchecker --fresh Hstar.ABindFieldBoxes
 python3 scripts/generic_pair_search.py --samples 30000 --fuel 45

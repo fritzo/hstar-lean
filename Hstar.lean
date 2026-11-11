@@ -18,6 +18,7 @@ public import Hstar.GenericABindAssignedOrder
 public import Hstar.GenericABindChoiceClock
 public import Hstar.GenericABindPayloadCoverage
 public import Hstar.GenericABindPayloadComposition
+public import Hstar.GenericABindPureForwarding
 public import Hstar.GenericABindSoundness
 public import Hstar.GenericABindPure
 public import Hstar.PomagmaRules

@@ -41,6 +41,9 @@ specification, see [A characterizations](a-characterizations.md).
   all dynamic SKJA head cases up to balanced retraction.
   [`GenericABindPayloadComposition.lean`](../Hstar/GenericABindPayloadComposition.lean)
   composes covers through finite constructor choices and nested retractions.
+- [`GenericABindPureForwarding.lean`](../Hstar/GenericABindPureForwarding.lean):
+  exact concrete forwarding comparison and per-probe payload coverage
+  for retraction-free symbolic programs.
 - [`GenericABindApproximation.lean`](../Hstar/GenericABindApproximation.lean):
   one exact SKJ pair per name in a complete successful head derivation.
   [`GenericABindSoundness.lean`](../Hstar/GenericABindSoundness.lean) checks

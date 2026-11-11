@@ -116,7 +116,9 @@ comparison with the free variable. `GenericABind.semiTest_converges_iff`
 checks the test expressed using ABIND itself.
 `GenericABind.BadForward.concrete_semi_top` gives a concrete SKJ SEMI
 rejection under one exact assignment to the live pairs. The converse
-and the contextual infimum remain open.
+for retraction-free symbolic programs is
+`GenericABind.retraction_free_forwarding_iff`. The general converse and
+the contextual infimum remain open.
 
 ## G1. Conservativity
 
