@@ -120,11 +120,15 @@ for retraction-free symbolic programs is
 `GenericABind.retraction_free_forwarding_iff`.
 `GenericABind.forwarding_context_iff` proves the comparison for arbitrary
 extended terms, including nested retractions.
-`GenericABind.contextual_cancellation` proves cancellation and
-`GenericABind.contextual_retraction_bottom` proves strictness. Contextual
-monotonicity follows from precongruence.
+`GenericABind.contextual_cancellation` proves cancellation,
+`GenericABind.contextual_retraction_bottom` proves strictness,
+`GenericABind.contextual_retraction_join` proves binary join preservation,
+and `GenericABind.contextual_cross_section` proves cross-name mismatch.
+Contextual monotonicity follows from precongruence.
 `GenericABind.contextual_retraction_lower_bound` proves one direction of
-the infimum characterization. The greatest-lower-bound direction remains open.
+the infimum characterization. The full characterization holds when the
+input diverges or the retraction exposes TOP. A convergent, balanced
+input with valid forwarding fields remains.
 
 ## G1. Conservativity
 

@@ -53,13 +53,18 @@ private theorem atom_replay {ps : List PairChoice} {env : CodeAssignment} (hadm 
     (hbare : ∀ i, a = .retract i → args = [])
     (hs : List.Forall₂ (AssignedCode ps env) args cs)
     (run : Within fuel (env a) (cs ++ pad)) :
-    ∃ last h, Exposes next (.atom a) args last h ∧ ReplayResult ps env next fuel pad h := by
+    ∃ last h, Exposes next (.atom a) args last h ∧
+      ReplayResult ps env next (replayLimit args h fuel) pad h := by
   refine ⟨next, ⟨[], some a, args⟩, .atom hbare, Or.inr ?_⟩
-  exact ⟨⟨a, rfl, env, hadm, fun _ _ => rfl, [], pad, rfl, .nil, cs, hs, fuel, le_rfl, run⟩⟩
+  exact ⟨⟨a, rfl, env, hadm, fun _ _ => rfl, [], pad, rfl, .nil, cs, hs, fuel, by cases args <;> simp [replayLimit], run⟩⟩
 
 private theorem head_replay_step (fuel : Nat) (smaller : ∀ k < fuel, ReplayAt k)
     (sections : ∀ k < fuel, SectionReplayAt k) : ReplayAt fuel := by
   intro ps env hadm next t c args cs pad ht hargs hp hs hw
+  have lift_pad (hr : ∃ last h, Exposes next t args last h ∧ ReplayResult ps env next (fuel - 1) pad h) :
+      ∃ last h, Exposes next t args last h ∧ ReplayResult ps env next (replayLimit args h fuel) pad h := by
+    obtain ⟨last, h, he, hr⟩ := hr
+    exact ⟨last, h, he, hr.weaken (sub_le_replayLimit _ _ _)⟩
   have hp' := hp.head
   clear hp
   cases hp' with
@@ -104,7 +109,7 @@ private theorem head_replay_step (fuel : Nat) (smaller : ∀ k < fuel, ReplayAt 
           pCode xs cs pad (hscope.args.head.round _) (hargs.tail.weaken hscope.advance) hp'
           (AssignedCode.change_stack hxs hargs.tail agree) hrun
         have hh := (hr'.lower hscope.advance agree).weaken
-          (Nat.le_trans (replayLimit_le _ _) (Nat.le_of_lt hcost))
+          (Nat.le_trans (replayLimit_le _ _ _) (le_replayLimit_of_lt hcost (x :: xs) head))
         exact ⟨last, head, .payload he hl hr, hh⟩
   | constructorCode =>
     cases hs with
@@ -128,10 +133,8 @@ private theorem head_replay_step (fuel : Nat) (smaller : ∀ k < fuel, ReplayAt 
         (env.choose_admissible hadm next choice) (next + 1) x c _ _ pad
         (hargs.head.weaken (Nat.le_succ _)) hscope (hx.change hargs.head hworld)
         (.cons hretract (.cons hsec (AssignedCode.change_stack hxs hargs.tail hworld))) hr
-      have hh := (he'.lower (Nat.le_succ next) hworld).weaken (by
-        have hb := replayLimit_le x cost
-        change replayLimit x cost ≤ fuel - 1
-        omega)
+      have hh := (he'.lower (Nat.le_succ next) hworld).weaken
+        (Nat.le_trans (replayLimit_le _ _ _) (le_replayLimit_of_lt hcost (x :: xs) head))
       exact ⟨last, head, genericA_apply_head he, hh⟩
   | app hf hx =>
     cases ht with
@@ -140,7 +143,7 @@ private theorem head_replay_step (fuel : Nat) (smaller : ∀ k < fuel, ReplayAt 
       | app h =>
         obtain ⟨last, head, hr, hr'⟩ := smaller _ (Nat.lt_succ_self _) ps env hadm next _ _ _ _ pad
           htf (.cons htx hargs) hf (.cons hx hs) h
-        exact ⟨last, head, .app hr, hr'.weaken (replayLimit_le _ _)⟩
+        exact ⟨last, head, .app hr, hr'.weaken (Nat.le_trans (replayLimit_le _ _ _) (le_replayLimit_of_lt (Nat.lt_succ_self _) _ _))⟩
   | join hf hx =>
     cases ht with
     | join htf htx =>
@@ -152,11 +155,11 @@ private theorem head_replay_step (fuel : Nat) (smaller : ∀ k < fuel, ReplayAt 
           | j_left hw =>
             obtain ⟨last, head, hr, hr'⟩ := smaller _ (by omega) ps env hadm next _ _ _ _ pad
               htf hargs hf hs hw
-            exact ⟨last, head, .joinLeft hr, hr'.weaken (Nat.le_trans (replayLimit_le _ _) (by simp only [replayLimit]; omega))⟩
+            exact ⟨last, head, .joinLeft hr, hr'.weaken (Nat.le_trans (replayLimit_le _ _ _) (le_replayLimit_of_lt (by omega) _ _))⟩
           | j_right hw =>
             obtain ⟨last, head, hr, hr'⟩ := smaller _ (by omega) ps env hadm next _ _ _ _ pad
               htx hargs hx hs hw
-            exact ⟨last, head, .joinRight hr, hr'.weaken (Nat.le_trans (replayLimit_le _ _) (by simp only [replayLimit]; omega))⟩
+            exact ⟨last, head, .joinRight hr, hr'.weaken (Nat.le_trans (replayLimit_le _ _ _) (le_replayLimit_of_lt (by omega) _ _))⟩
   | @lam body p hp =>
     cases ht with
     | lam hb =>
@@ -175,12 +178,12 @@ private theorem head_replay_step (fuel : Nat) (smaller : ∀ k < fuel, ReplayAt 
             (next + 1) _ _ [] [] pad ((hb.weaken (Nat.le_succ _)).beta (.atom _ (Nat.lt_succ_self _)))
             (.nil _) ((hp.change hb agree).beta hpx) .nil hr
           exact ⟨last, head.withBinder next, .lambda he,
-            hres.withBinder.weaken (Nat.le_trans (replayLimit_le _ _) (by simp only [replayLimit]; omega))⟩
+            hres.withBinder.weaken (Nat.le_trans (replayLimit_le _ _ _) (le_replayLimit_of_lt (by omega) _ _))⟩
       | @cons x c xs cs hx hxs =>
         obtain ⟨k, hk, hr⟩ := p.abstract_head_cost Fin.elim0 c hw
         obtain ⟨last, head, he, hres⟩ := smaller k hk ps env hadm next _ _ _ _ pad
           (hb.beta hargs.head) hargs.tail (hp.beta hx) hxs hr
-        exact ⟨last, head, .beta he, hres.weaken (Nat.le_trans (replayLimit_le _ _) (by simp only [replayLimit]; omega))⟩
+        exact ⟨last, head, .beta he, hres.weaken (Nat.le_trans (replayLimit_le _ _ _) (le_replayLimit_of_lt (by omega) _ _))⟩
   | @bind body p hp =>
     cases ht with
     | bind hb =>
@@ -198,7 +201,7 @@ private theorem head_replay_step (fuel : Nat) (smaller : ∀ k < fuel, ReplayAt 
           (next + 1) _ _ _ _ pad hb.openPair (hargs.weaken (Nat.le_succ _)) hb'
           (AssignedCode.change_stack hs hargs agree) hr
         exact ⟨last, head, .bind he, (hres.lower (Nat.le_succ _) agree).weaken
-          (Nat.le_trans (replayLimit_le _ _) (by simp only [replayLimit]; omega))⟩
+          (Nat.le_trans (replayLimit_le _ _ _) (le_replayLimit_of_lt (by omega) _ _))⟩
   | code c =>
     generalize hfull : cs ++ pad = full at hw
     have he := hfull.symm
@@ -209,9 +212,9 @@ private theorem head_replay_step (fuel : Nat) (smaller : ∀ k < fuel, ReplayAt 
       obtain ⟨last, head, hr, hr'⟩ := smaller _ (Nat.lt_succ_self _) ps env hadm next _ _ _ _ pad
         (.code _) (.cons (.code _) hargs) (.code _) (.cons (.code _) hs)
         (by simpa only [he, List.cons_append] using h)
-      exact ⟨last, head, .codeApp hr, hr'.weaken (replayLimit_le _ _)⟩
+      exact ⟨last, head, .codeApp hr, hr'.weaken (Nat.le_trans (replayLimit_le _ _ _) (le_replayLimit_of_lt (Nat.lt_succ_self _) _ _))⟩
     | s h =>
-      refine pad_replay _ .s _ (by simp [arity]) ?_ env hadm next args cs pad hargs hs he
+      refine lift_pad (pad_replay _ .s _ (by simp [arity]) ?_ env hadm next args cs pad hargs hs he)
       intro env next args cs pad hadm hargs hs hlen he
       rcases hs with ⟨⟩ | ⟨hf, ⟨⟩ | ⟨hg, ⟨⟩ | ⟨hx, hs⟩⟩⟩ <;> try (simp [arity] at hlen)
       simp only [List.cons_append, List.cons.injEq] at he
@@ -219,9 +222,9 @@ private theorem head_replay_step (fuel : Nat) (smaller : ∀ k < fuel, ReplayAt 
       obtain ⟨last, h, hrun, hr⟩ := smaller _ (Nat.lt_succ_self _) ps env hadm next _ _ _ _ pad
         (.app (.app hargs.head hargs.tail.tail.head) (.app hargs.tail.head hargs.tail.tail.head)) hargs.tail.tail.tail
          (.app (.app hf hx) (.app hg hx)) hs (by simpa only [he] using h)
-      exact ⟨last, h, .s hrun, hr.weaken (replayLimit_le _ _)⟩
+      exact ⟨last, h, .s hrun, hr.weaken (replayLimit_le _ _ _)⟩
     | k h =>
-      refine pad_replay _ .k _ (by simp [arity]) ?_ env hadm next args cs pad hargs hs he
+      refine lift_pad (pad_replay _ .k _ (by simp [arity]) ?_ env hadm next args cs pad hargs hs he)
       intro env next args cs pad hadm hargs hs hlen he
       rcases hs with ⟨⟩ | ⟨hx, ⟨⟩ | ⟨_, hs⟩⟩ <;> try (simp [arity] at hlen)
       simp only [List.cons_append, List.cons.injEq] at he
@@ -229,9 +232,9 @@ private theorem head_replay_step (fuel : Nat) (smaller : ∀ k < fuel, ReplayAt 
       obtain ⟨last, h, hrun, hr⟩ := smaller _ (Nat.lt_succ_self _) ps env hadm next _ _ _ _ pad
         hargs.head hargs.tail.tail
          hx hs (by simpa only [he] using h)
-      exact ⟨last, h, .k hrun, hr.weaken (replayLimit_le _ _)⟩
+      exact ⟨last, h, .k hrun, hr.weaken (replayLimit_le _ _ _)⟩
     | i h =>
-      refine pad_replay _ .ident _ (by simp [arity]) ?_ env hadm next args cs pad hargs hs he
+      refine lift_pad (pad_replay _ .ident _ (by simp [arity]) ?_ env hadm next args cs pad hargs hs he)
       intro env next args cs pad hadm hargs hs hlen he
       rcases hs with ⟨⟩ | ⟨hx, hs⟩ <;> try (simp [arity] at hlen)
       simp only [List.cons_append, List.cons.injEq] at he
@@ -239,9 +242,9 @@ private theorem head_replay_step (fuel : Nat) (smaller : ∀ k < fuel, ReplayAt 
       obtain ⟨last, h, hrun, hr⟩ := smaller _ (Nat.lt_succ_self _) ps env hadm next _ _ _ _ pad
         hargs.head hargs.tail
          hx hs (by simpa only [he] using h)
-      exact ⟨last, h, .i hrun, hr.weaken (replayLimit_le _ _)⟩
+      exact ⟨last, h, .i hrun, hr.weaken (replayLimit_le _ _ _)⟩
     | b h =>
-      refine pad_replay _ .compose _ (by simp [arity]) ?_ env hadm next args cs pad hargs hs he
+      refine lift_pad (pad_replay _ .compose _ (by simp [arity]) ?_ env hadm next args cs pad hargs hs he)
       intro env next args cs pad hadm hargs hs hlen he
       rcases hs with ⟨⟩ | ⟨hf, ⟨⟩ | ⟨hg, ⟨⟩ | ⟨hx, hs⟩⟩⟩ <;> try (simp [arity] at hlen)
       simp only [List.cons_append, List.cons.injEq] at he
@@ -249,9 +252,9 @@ private theorem head_replay_step (fuel : Nat) (smaller : ∀ k < fuel, ReplayAt 
       obtain ⟨last, h, hrun, hr⟩ := smaller _ (Nat.lt_succ_self _) ps env hadm next _ _ _ _ pad
         (.app hargs.head (.app hargs.tail.head hargs.tail.tail.head)) hargs.tail.tail.tail
          (.app hf (.app hg hx)) hs (by simpa only [he] using h)
-      exact ⟨last, h, .b hrun, hr.weaken (replayLimit_le _ _)⟩
+      exact ⟨last, h, .b hrun, hr.weaken (replayLimit_le _ _ _)⟩
     | w h =>
-      refine pad_replay _ .copy _ (by simp [arity]) ?_ env hadm next args cs pad hargs hs he
+      refine lift_pad (pad_replay _ .copy _ (by simp [arity]) ?_ env hadm next args cs pad hargs hs he)
       intro env next args cs pad hadm hargs hs hlen he
       rcases hs with ⟨⟩ | ⟨hf, ⟨⟩ | ⟨hx, hs⟩⟩ <;> try (simp [arity] at hlen)
       simp only [List.cons_append, List.cons.injEq] at he
@@ -259,9 +262,9 @@ private theorem head_replay_step (fuel : Nat) (smaller : ∀ k < fuel, ReplayAt 
       obtain ⟨last, h, hrun, hr⟩ := smaller _ (Nat.lt_succ_self _) ps env hadm next _ _ _ _ pad
         (.app (.app hargs.head hargs.tail.head) hargs.tail.head) hargs.tail.tail
          (.app (.app hf hx) hx) hs (by simpa only [he] using h)
-      exact ⟨last, h, .w hrun, hr.weaken (replayLimit_le _ _)⟩
+      exact ⟨last, h, .w hrun, hr.weaken (replayLimit_le _ _ _)⟩
     | j_left h =>
-      refine pad_replay _ .j _ (by simp [arity]) ?_ env hadm next args cs pad hargs hs he
+      refine lift_pad (pad_replay _ .j _ (by simp [arity]) ?_ env hadm next args cs pad hargs hs he)
       intro env next args cs pad hadm hargs hs hlen he
       rcases hs with ⟨⟩ | ⟨hx, ⟨⟩ | ⟨_, hs⟩⟩ <;> try (simp [arity] at hlen)
       simp only [List.cons_append, List.cons.injEq] at he
@@ -269,9 +272,9 @@ private theorem head_replay_step (fuel : Nat) (smaller : ∀ k < fuel, ReplayAt 
       obtain ⟨last, h, hrun, hr⟩ := smaller _ (Nat.lt_succ_self _) ps env hadm next _ _ _ _ pad
         hargs.head hargs.tail.tail
          hx hs (by simpa only [he] using h)
-      exact ⟨last, h, .jLeft hrun, hr.weaken (replayLimit_le _ _)⟩
+      exact ⟨last, h, .jLeft hrun, hr.weaken (replayLimit_le _ _ _)⟩
     | j_right h =>
-      refine pad_replay _ .j _ (by simp [arity]) ?_ env hadm next args cs pad hargs hs he
+      refine lift_pad (pad_replay _ .j _ (by simp [arity]) ?_ env hadm next args cs pad hargs hs he)
       intro env next args cs pad hadm hargs hs hlen he
       rcases hs with ⟨⟩ | ⟨_, ⟨⟩ | ⟨hy, hs⟩⟩ <;> try (simp [arity] at hlen)
       simp only [List.cons_append, List.cons.injEq] at he
@@ -279,7 +282,7 @@ private theorem head_replay_step (fuel : Nat) (smaller : ∀ k < fuel, ReplayAt 
       obtain ⟨last, h, hrun, hr⟩ := smaller _ (Nat.lt_succ_self _) ps env hadm next _ _ _ _ pad
         hargs.tail.head hargs.tail.tail
          hy hs (by simpa only [he] using h)
-      exact ⟨last, h, .jRight hrun, hr.weaken (replayLimit_le _ _)⟩
+      exact ⟨last, h, .jRight hrun, hr.weaken (replayLimit_le _ _ _)⟩
 
 theorem replay_and_forwarding (fuel : Nat) :
     ReplayAt fuel ∧ ForwardReplayAt fuel ∧ SectionReplayAt fuel := by

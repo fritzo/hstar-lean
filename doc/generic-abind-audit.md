@@ -114,6 +114,11 @@ theorems prove G2. `forwarding_context_iff` proves G0.4's forwarding
 comparison with arbitrary extended terms. `contextual_cancellation`
 and `contextual_retraction_lower_bound` give the lower-bound direction
 of the proposed contextual infimum.
+`contextual_retraction_join` uses the fact that every test in the exact
+finite realization preserves binary joins. `top_le_of_exposes` combines
+the tests of a TOP exposure with the tests of a successful closing
+context. It gives `contextual_cross_section` and handles the TOP case of
+the proposed infimum. `retractionInfimum_of_diverges` handles divergence.
 
 `genericA_contextual_eq` gives the finite representative used for G6.
 The four `genericA_horn_*` theorems give the contextual Horn laws and
@@ -231,6 +236,7 @@ lake env leanchecker --fresh Hstar.GenericABindPayloadComposition
 lake env leanchecker --fresh Hstar.GenericABindPureForwarding
 lake env leanchecker --fresh Hstar.GenericABindComplete
 lake env leanchecker --fresh Hstar.GenericABindContextualLaws
+lake env leanchecker --fresh Hstar.GenericABindRetractionOrder
 lake env leanchecker --fresh Hstar.ABindBoxes
 lake env leanchecker --fresh Hstar.ABindFieldBoxes
 python3 scripts/generic_pair_search.py --samples 30000 --fuel 45

@@ -250,13 +250,24 @@ theorem ReplayResult.withBinder {ps : List PairChoice} {env : CodeAssignment}
     have h := r.agrees (.rigid next) (Nat.lt_succ_self _)
     simpa only [CodeAssignment.rigid, ite_true] using h
 
-def replayLimit (t : Expr 0) (fuel : Nat) : Nat :=
-  match t with
-  | .atom _ => fuel
-  | _ => fuel - 1
+/-- When an empty nominal stack exposes a nonempty spine, replay
+reserves the application step used to reconstruct a section call. -/
+def replayLimit (args : List (Expr 0)) (h : Head) (fuel : Nat) : Nat :=
+  if args.isEmpty && !h.args.isEmpty then fuel - 1 else fuel
 
-theorem replayLimit_le (t : Expr 0) (fuel : Nat) : replayLimit t fuel ≤ fuel := by
-  cases t <;> simp only [replayLimit, Nat.sub_le, Nat.le_refl]
+theorem replayLimit_le (args : List (Expr 0)) (h : Head) (fuel : Nat) :
+    replayLimit args h fuel ≤ fuel := by
+  unfold replayLimit
+  split <;> omega
+
+theorem sub_le_replayLimit (args : List (Expr 0)) (h : Head) (fuel : Nat) :
+    fuel - 1 ≤ replayLimit args h fuel := by
+  unfold replayLimit
+  split <;> omega
+
+theorem le_replayLimit_of_lt {k fuel : Nat} (hk : k < fuel) (args : List (Expr 0)) (h : Head) :
+    k ≤ replayLimit args h fuel :=
+  (show k ≤ fuel - 1 by omega).trans (sub_le_replayLimit args h fuel)
 
 def ReplayAt (fuel : Nat) : Prop :=
   ∀ (ps : List PairChoice) (env : CodeAssignment), env.Admissible →
@@ -264,6 +275,6 @@ def ReplayAt (fuel : Nat) : Prop :=
       LiveAt next t → LiveStack next args → AssignedCode ps env t c →
       List.Forall₂ (AssignedCode ps env) args cs →
       Within fuel c (cs ++ pad) →
-      ∃ last h, Exposes next t args last h ∧ ReplayResult ps env next (replayLimit t fuel) pad h
+      ∃ last h, Exposes next t args last h ∧ ReplayResult ps env next (replayLimit args h fuel) pad h
 
 end Hstar.GenericABind

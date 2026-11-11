@@ -53,6 +53,9 @@ specification, see [A characterizations](a-characterizations.md).
   dynamic dominance for all extended syntax and atom-free adequacy.
   [`GenericABindContextualLaws.lean`](../Hstar/GenericABindContextualLaws.lean)
   checks order preservation, discharge, forwarding, and the Horn laws.
+  [`GenericABindRetractionOrder.lean`](../Hstar/GenericABindRetractionOrder.lean)
+  checks the retraction's join law, cross-name mismatch, and the extreme
+  cases of its contextual infimum.
 - [`GenericABindApproximation.lean`](../Hstar/GenericABindApproximation.lean):
   one exact SKJ pair per name in a complete successful head derivation.
   [`GenericABindSoundness.lean`](../Hstar/GenericABindSoundness.lean) checks

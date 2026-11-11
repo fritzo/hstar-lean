@@ -56,10 +56,11 @@ theorem Context.denote_fill_mono {n m : Nat} (c : Context n m) {t u : Expr n}
     rw [Expr.denote_lam_apply, Expr.denote_lam_apply, Expr.denote_lam_apply, Expr.denote_lam_apply]
     exact ih _
 
-theorem less_of_exact_assignment (dom : AssignedDominance) {n : Nat} {t u : Expr n}
-    (h : ∀ (atoms : Atom → Behavior),
-      (∀ a, Algebra.comp (atoms (.retract a)) (atoms (.sec a)) = Algebra.denote .identity) →
-      ∀ env : Fin n → Behavior, t.denote atoms env ≤ u.denote atoms env) : Less t u := by
+theorem less_of_realized_assignments (dom : AssignedDominance) {n : Nat} {t u : Expr n}
+    (h : ∀ budget (ts : Tests), ts.Safe budget →
+      ∀ env : Fin n → Behavior,
+        t.denote (atomValue budget (ts.realize budget) (fun _ => false)) env ≤
+          u.denote (atomValue budget (ts.realize budget) (fun _ => false)) env) : Less t u := by
   rintro c ⟨last, head, run⟩
   obtain ⟨budget, ts, hs, hpos⟩ := run.realized (LiveAt.of_bound le_rfl) (.nil _)
   let atoms := atomValue budget (ts.realize budget) (fun _ => false)
@@ -69,10 +70,17 @@ theorem less_of_exact_assignment (dom : AssignedDominance) {n : Nat} {t u : Expr
     intro hz
     apply hpos
     change (c.fill t).evalClosed atoms = ⊥
-    have hle := c.denote_fill_mono atoms (h atoms hexact) Fin.elim0
+    have hle := c.denote_fill_mono atoms (h budget ts hs) Fin.elim0
     exact (hle.trans_eq hz).antisymm _root_.bot_le
   exact concrete_to_generic_of_assigned_dominance dom (LiveAt.of_bound le_rfl) atoms
     (fun a _ => (hexact a).le) hnonzero
+
+theorem less_of_exact_assignment (dom : AssignedDominance) {n : Nat} {t u : Expr n}
+    (h : ∀ (atoms : Atom → Behavior),
+      (∀ a, Algebra.comp (atoms (.retract a)) (atoms (.sec a)) = Algebra.denote .identity) →
+      ∀ env : Fin n → Behavior, t.denote atoms env ≤ u.denote atoms env) : Less t u :=
+  less_of_realized_assignments dom (fun budget ts hs =>
+    h (atomValue budget (ts.realize budget) (fun _ => false)) (ts.realize_exact hs))
 
 theorem SemanticLess.less_of_assigned_dominance (dom : AssignedDominance)
     {n : Nat} {t u : Expr n} (h : SemanticLess t u) : Less t u :=

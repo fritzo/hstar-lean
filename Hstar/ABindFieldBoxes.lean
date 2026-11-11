@@ -67,6 +67,18 @@ theorem decode_apply (n : Nat) (x : Behavior) :
 def retraction (n : Nat) (tests : List Behavior) : Behavior :=
   tests.foldr (· ⊔ ·) (decode n)
 
+theorem retraction_preservesJoin (n : Nat) (tests : List Behavior)
+    (h : ∀ t ∈ tests, PreservesJoin t) : PreservesJoin (retraction n tests) := by
+  induction tests with
+  | nil => exact stackMap_preservesJoin _
+  | cons t ts ih =>
+    have ht := h t List.mem_cons_self
+    have htail := ih (fun d hd => h d (List.mem_cons_of_mem _ hd))
+    intro x y
+    change app (t ⊔ retraction n ts) (x ⊔ y) = app (t ⊔ retraction n ts) x ⊔ app (t ⊔ retraction n ts) y
+    simp only [sup_app, ht x y, htail x y]
+    ac_rfl
+
 theorem decode_le_retraction (n : Nat) (tests : List Behavior) :
     decode n ≤ retraction n tests := by
   induction tests with

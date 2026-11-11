@@ -18,7 +18,7 @@ open ABindFieldBoxes
 abbrev Tests := List (Nat × Behavior)
 
 def Tests.Safe (budget : Nat) (ts : Tests) : Prop :=
-  ∀ t ∈ ts, SafeTest ((Label.sec t.1).width budget) t.2
+  ∀ t ∈ ts, SafeTest ((Label.sec t.1).width budget) t.2 ∧ PreservesJoin t.2
 
 def Tests.Fits (budget : Nat) (ts : Tests) (r : Nat → Behavior) : Prop :=
   (∀ a, decode ((Label.sec a).width budget) ≤ r a) ∧
@@ -34,11 +34,11 @@ theorem Tests.safe_append {budget : Nat} {xs ys : Tests} (hx : xs.Safe budget) (
   · exact hy t h
 
 theorem Tests.safe_cons {budget a : Nat} {d : Behavior} {ts : Tests}
-    (hd : SafeTest ((Label.sec a).width budget) d) (ht : ts.Safe budget) :
+    (hd : SafeTest ((Label.sec a).width budget) d) (hjoin : PreservesJoin d) (ht : ts.Safe budget) :
     Tests.Safe budget ((a, d) :: ts) := by
   intro t h
   rcases List.mem_cons.mp h with rfl | h
-  · exact hd
+  · exact ⟨hd, hjoin⟩
   · exact ht t h
 
 theorem Tests.Fits.left {budget : Nat} {xs ys : Tests} {r : Nat → Behavior}
@@ -72,7 +72,14 @@ theorem Tests.realize_exact {budget : Nat} {ts : Tests} (hs : ts.Safe budget) (a
   obtain ⟨hb, he⟩ := List.mem_filter.mp hmem
   have eq : b = a := by simpa only [beq_iff_eq] using he
   subst b
-  exact hs (a, s) hb
+  exact (hs (a, s) hb).1
+
+theorem Tests.realize_preservesJoin {budget : Nat} {ts : Tests} (hs : ts.Safe budget) (a : Nat) :
+    PreservesJoin (ts.realize budget a) := by
+  apply retraction_preservesJoin
+  intro t ht
+  obtain ⟨⟨b, s⟩, hb, rfl⟩ := List.mem_map.mp ht
+  exact (hs (b, s) (List.mem_filter.mp hb).1).2
 
 theorem Tests.realize_fits {budget : Nat} {ts : Tests} (hs : ts.Safe budget) :
     ts.Fits budget (ts.realize budget) := by

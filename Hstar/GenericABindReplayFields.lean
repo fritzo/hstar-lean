@@ -88,7 +88,7 @@ theorem forward_replay_of_head_replay (fuel : Nat) (replay : ∀ k ≤ fuel, Rep
   · obtain ⟨r⟩ := hr
     have hlabel : r.atom = .rigid target := Option.some.inj (r.atom_eq.symm.trans hatom)
     have hscope := he.live ht (.nil _)
-    have hbound := Nat.le_trans r.cost_le (replayLimit_le t m)
+    have hbound := Nat.le_trans r.cost_le (replayLimit_le [] h m)
     have hpositive := r.run.cost_pos
     have hfields := retained_fields_cost (r.cost - 1) (small _ (by omega)) r.admissible
       hscope.args (fun a ha => (hscope.fresh a ha).2) hlen r.projected r.binders
@@ -120,15 +120,15 @@ theorem section_replay_of_head_replay (fuel : Nat) (replay : ReplayAt fuel)
     cases hz
   · obtain ⟨r⟩ := hr
     have hlabel : r.atom = .sec a := Option.some.inj (r.atom_eq.symm.trans hm.1)
-    have hnonatomic : replayLimit t fuel = fuel - 1 := by
-      cases t with
-      | atom atom =>
-        cases he with
-        | atom =>
-          exact (Nat.noConfusion hm.2)
-      | var i => exact Fin.elim0 i
-      | code | app | join | lam | bind => rfl
-    have hcost := Nat.le_trans r.cost_le (Nat.le_of_eq hnonatomic)
+    have hnonempty : h.args.isEmpty = false := by
+      cases hh : h.args with
+      | nil =>
+        have hl := hm.2
+        rw [hh] at hl
+        exact Nat.noConfusion hl
+      | cons => rfl
+    have hclock : replayLimit [] h fuel = fuel - 1 := by simp [replayLimit, hnonempty]
+    have hcost := Nat.le_trans r.cost_le (Nat.le_of_eq hclock)
     have hpositive := r.run.cost_pos
     have hargs := r.projected
     cases hshape : h.args with

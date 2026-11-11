@@ -89,13 +89,13 @@ theorem mismatchProbe {budget next last : Nat} {t : Expr 0} {h : Head}
     (hb : h.binders.length ≤ budget) (ha : h.args.length ≤ budget)
     (hne : ¬ h.aligned target)
     (run : Replay budget ts (assignBinders v h.binders none) t [] h) :
-    ∃ d : Behavior, SafeTest (target.width budget) d ∧
+    ∃ d : Behavior, SafeTest (target.width budget) d ∧ PreservesJoin d ∧
       ∀ r : Nat → Behavior, ts.Fits budget r → app d (exprValue budget r v t) = ⊤ := by
   let u := assignBinders v h.binders none
   let initial := h.binders.map (rigidValue budget u)
   have hlen : initial.length = h.binders.length := List.length_map _
   obtain ⟨probe, hp, hk, htop⟩ := mismatch_probe budget target h initial hlen hb ha hne hs.bareRetract
-  refine ⟨stackMap probe, ?_, ?_⟩
+  refine ⟨stackMap probe, ?_, stackMap_preservesJoin _, ?_⟩
   · intro x
     rw [stackMap_apply, pack_stack_bot _ _ hk]
   · intro r hr

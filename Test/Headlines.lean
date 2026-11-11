@@ -1022,6 +1022,73 @@ info: 'Hstar.GenericABind.genericA_representative_spec' depends on axioms: [prop
 #guard_msgs in
 #print axioms Hstar.GenericABind.genericA_representative_spec
 /--
+info: @Hstar.GenericABind.top_le_of_exposes : ∀ {next last : ℕ} {t : Hstar.GenericABind.Expr 0},
+  Hstar.GenericABind.LiveAt next t →
+    Hstar.GenericABind.Exposes next t [] last Hstar.GenericABind.Head.top →
+      Hstar.GenericABind.Less (Hstar.GenericABind.Expr.code Hstar.Observation.Code.top) t
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.top_le_of_exposes
+/--
+info: 'Hstar.GenericABind.top_le_of_exposes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.top_le_of_exposes
+/--
+info: @Hstar.GenericABind.contextual_cross_section : ∀ {a b : ℕ},
+  a ≠ b →
+    ∀ (x : Hstar.GenericABind.Expr 0),
+      have t :=
+        (Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract a)).app
+          ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.sec b)).app x);
+      Hstar.GenericABind.Less t (Hstar.GenericABind.Expr.code Hstar.Observation.Code.top) ∧
+        Hstar.GenericABind.Less (Hstar.GenericABind.Expr.code Hstar.Observation.Code.top) t
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_cross_section
+/--
+info: 'Hstar.GenericABind.contextual_cross_section' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_cross_section
+/--
+info: @Hstar.GenericABind.contextual_retraction_join : ∀ {n : ℕ} (a : ℕ) (x y : Hstar.GenericABind.Expr n),
+  have r := Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract a);
+  Hstar.GenericABind.Less (r.app (x.join y)) ((r.app x).join (r.app y)) ∧
+    Hstar.GenericABind.Less ((r.app x).join (r.app y)) (r.app (x.join y))
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_retraction_join
+/--
+info: 'Hstar.GenericABind.contextual_retraction_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_retraction_join
+/--
+info: @Hstar.GenericABind.retractionInfimum_of_top : ∀ {a : ℕ} {m : Hstar.GenericABind.Expr 0},
+  Hstar.GenericABind.Less (Hstar.GenericABind.Expr.code Hstar.Observation.Code.top)
+      ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract a)).app m) →
+    Hstar.GenericABind.RetractionInfimum a m
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.retractionInfimum_of_top
+/--
+info: 'Hstar.GenericABind.retractionInfimum_of_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.retractionInfimum_of_top
+/--
+info: @Hstar.GenericABind.retractionInfimum_of_diverges : ∀ {a : ℕ} {m : Hstar.GenericABind.Expr 0},
+  ¬Hstar.GenericABind.Observes m → Hstar.GenericABind.RetractionInfimum a m
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.retractionInfimum_of_diverges
+/--
+info: 'Hstar.GenericABind.retractionInfimum_of_diverges' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.retractionInfimum_of_diverges
+/--
 info: @Hstar.Observation.Behavior.retraction_balanced_upper : ∀ {n : ℕ} {r s m z : Hstar.Observation.Behavior},
   Hstar.Algebra.Admissible r s →
     ∀ (payload : (Fin n → Hstar.Observation.Behavior) → Hstar.Observation.Behavior)
