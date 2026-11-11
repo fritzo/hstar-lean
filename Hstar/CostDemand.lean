@@ -147,6 +147,26 @@ theorem list_refl (n : Nat) (xs : List Code) : List.Forall₂ (CostDemand n) xs 
   | nil => exact .nil
   | cons x xs ih => exact .cons (refl n x) ih
 
+theorem of_head_transfer (n : Nat) (t u : Code)
+    (h : ∀ m ≤ n, ∀ args, Within m t args → ∃ k, k ≤ m ∧ Within k u args) :
+    CostDemand n t u := by
+  apply of_observe
+  intro m hm args ys hargs hw
+  obtain ⟨k, hk, hr⟩ := h m hm args hw
+  obtain ⟨l, hl, hs⟩ := (refl k u).observe
+    (hargs.imp (fun _ _ ht => ht.antitone (Nat.sub_le_sub_right hk 1))) hr
+  exact ⟨l, hl.trans hk, hs⟩
+
+theorem app_arg {n : Nat} {f g x y : Code} (hf : CostDemand n f g)
+    (hx : CostDemand (n - 1) x y) : CostDemand n (.app f x) (.app g y) := by
+  apply of_observe
+  intro m hm args ys hargs hw
+  cases hw with
+  | app hr =>
+    obtain ⟨k, hk, hs⟩ := (hf.antitone (Nat.le_trans (Nat.le_succ _) hm)).observe
+      (.cons (hx.antitone (by omega)) (hargs.imp (fun _ _ h => h.antitone (by omega)))) hr
+    exact ⟨k + 1, by omega, .app hs⟩
+
 theorem trans {n : Nat} {t u v : Code} (htu : CostDemand n t u) (huv : CostDemand n u v) :
     CostDemand n t v := by
   induction n with

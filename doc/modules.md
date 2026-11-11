@@ -37,6 +37,10 @@ specification, see [A characterizations](a-characterizations.md).
   finite dynamic choices preserve concrete observations of extended terms.
   [`GenericABindAssignedLaws.lean`](../Hstar/GenericABindAssignedLaws.lean)
   derives contextual discharge and forwarding from assigned dominance.
+- [`GenericABindDynamicHead.lean`](../Hstar/GenericABindDynamicHead.lean):
+  all dynamic SKJA head cases up to balanced retraction.
+  [`GenericABindPayloadComposition.lean`](../Hstar/GenericABindPayloadComposition.lean)
+  composes covers through finite constructor choices and nested retractions.
 - [`GenericABindApproximation.lean`](../Hstar/GenericABindApproximation.lean):
   one exact SKJ pair per name in a complete successful head derivation.
   [`GenericABindSoundness.lean`](../Hstar/GenericABindSoundness.lean) checks

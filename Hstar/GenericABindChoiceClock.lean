@@ -1,6 +1,7 @@
 module
 
 public import Hstar.GenericABindFiniteChoice
+public import Hstar.CostDemand
 import Hstar.ClockedProjection
 import Hstar.HeadSpineInversion
 
@@ -81,5 +82,44 @@ theorem pair_choice_head_cost (ps : List PairChoice) {fuel : Nat} {f : Code} {ar
             | app h =>
               obtain ⟨cost, hlt, hr⟩ := pair_callback_cost _ _ f args h
               exact ⟨p, List.mem_cons_self, cost, by omega, hr⟩
+
+def PairChoice.applyJoin (ps : List PairChoice) (f : Code) : Code :=
+  ps.foldr (fun p rest => Code.join (.app (.app f (.ofTerm p.retractionTerm)) (.ofTerm p.sectionTerm)) rest) .bot
+
+private theorem choice_application_within (ps : List PairChoice) (f : Code) (args : List Code)
+    {fuel : Nat} (h : Within fuel (.app (.ofTerm (PairChoice.joinTerm ps)) f) args) :
+    ∃ k, k ≤ fuel ∧ Within k (PairChoice.applyJoin ps f) args := by
+  induction ps generalizing fuel with
+  | nil =>
+    cases h with
+    | app h =>
+      obtain ⟨p, hp, _, _, _⟩ := pair_choice_head_cost [] h
+      cases hp
+  | cons p ps ih =>
+    change Within fuel
+      (.app (.app (.app .j (.ofTerm p.term)) (.ofTerm (PairChoice.joinTerm ps))) f) args at h
+    cases h with
+    | app h =>
+      cases h with
+      | app h =>
+        cases h with
+        | app h =>
+          cases h with
+          | j_right h =>
+            obtain ⟨k, hk, hr⟩ := ih (.app h)
+            exact ⟨k + 3, by omega, .app (.app (.j_right hr))⟩
+          | j_left h =>
+            have hc : Within _ (.app (.app (.ofTerm .pair) (.ofTerm p.retractionTerm))
+                (.ofTerm p.sectionTerm)) (f :: args) := h
+            cases hc with
+            | app hc =>
+              cases hc with
+              | app hc =>
+                obtain ⟨k, hk, hr⟩ := pair_callback_cost _ _ f args hc
+                exact ⟨k + 5, by omega, .app (.app (.j_left (.app (.app hr))))⟩
+
+theorem pair_choice_application_demand (ps : List PairChoice) (f : Code) (fuel : Nat) :
+    CostDemand fuel (.app (.ofTerm (PairChoice.joinTerm ps)) f) (PairChoice.applyJoin ps f) :=
+  CostDemand.of_head_transfer _ _ _ (fun _ _ args h => choice_application_within ps f args h)
 
 end Hstar.GenericABind

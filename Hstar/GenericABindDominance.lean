@@ -26,13 +26,15 @@ inductive PairAtoms (r sec : Code) : Atom → Code → Prop where
 /-- The residual retraction case has at least one balanced section
 exposure. A mismatched exposure or a finite forwarding defect would
 already suffice for success with the entire pending stack. -/
-def BalancedInput (next : Nat) (x : Expr 0) : Prop :=
+def BalancedInputAt (pair next : Nat) (x : Expr 0) : Prop :=
   (∃ last h, Exposes next x [] last h) ∧
-  (∀ last h, Exposes next x [] last h → h.matches 0) ∧
+  (∀ last h, Exposes next x [] last h → h.matches pair) ∧
   (∀ mid z payload fields (i : Nat) (arg : Expr 0) name,
-    Exposes next x [] mid ⟨z, some (.sec 0), payload :: fields⟩ →
+    Exposes next x [] mid ⟨z, some (.sec pair), payload :: fields⟩ →
     fields.length = z.length → fields[i]? = some arg → z[i]? = some name →
     ¬ ∃ last, BadForward mid (arg.round (z.filter (· != name))) name last)
+
+abbrev BalancedInput := BalancedInputAt 0
 
 /-- The remaining cost induction obligation for G3. The case of an
 explicit application of the section is already covered by cancellation. -/

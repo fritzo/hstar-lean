@@ -87,6 +87,11 @@ and the original pending arguments.
 from dynamic dominance, independently of G0.2. The same premise gives
 the closed context lemma, G1 preservation, G2 contextual discharge, and
 the converse of the finite forwarding defect test.
+`closed_adequacy_of_dynamic_retraction` proves the reverse implication
+from just the balanced case in a scoped SKJA machine. Its proof uses
+`pair_choice_head_cost` for a constructor call and extends the shared
+live assignment only at the fresh name. `dominance_of_dynamic_retraction`
+specializes that machine to the pure single-binder G3 comparison.
 
 ## Exact approximation (G4)
 `GenericABind.callback_exact_approximation` gives a single concrete SKJ
@@ -151,6 +156,16 @@ theorem retains the original continuation and allows nonlinear
 retractions. `dominance_of_payload_coverage` reduces G3 to synthesizing
 a finite template that retains the original input's bounded demands.
 
+`closed_adequacy_of_dynamic_payload_coverage` gives the corresponding
+reduction for full G5. Each projected payload can extend the live
+assignment along the path that exposes it. The checked cover
+constructions handle literal sections, inputs with no head, joins,
+finite constructor choices, and nested retractions with an empty
+pending stack. The nested construction substitutes child templates into
+the original symbolic retraction call, preserving its cost. Synthesis
+for arbitrary inputs, including η and nested calls with pending
+arguments, remains open.
+
 `discharge_unused_both_head`, `discharge_unused_retraction_head`, and
 `discharge_unused_section_head` prove G2 head comparisons for pure
 callbacks with pure pending arguments. `callback_div_top_bound` and
@@ -174,6 +189,7 @@ lake env leanchecker --fresh Hstar.GenericABindRelabel
 lake env leanchecker --fresh Hstar.GenericABindAssignedLaws
 lake env leanchecker --fresh Hstar.GenericABindChoiceClock
 lake env leanchecker --fresh Hstar.GenericABindPayloadCoverage
+lake env leanchecker --fresh Hstar.GenericABindPayloadComposition
 lake env leanchecker --fresh Hstar.ABindBoxes
 lake env leanchecker --fresh Hstar.ABindFieldBoxes
 python3 scripts/generic_pair_search.py --samples 30000 --fuel 45

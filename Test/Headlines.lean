@@ -613,6 +613,102 @@ info: 'Hstar.GenericABind.dominance_of_payload_coverage' depends on axioms: [pro
 #guard_msgs in
 #print axioms Hstar.GenericABind.dominance_of_payload_coverage
 /--
+info: Hstar.GenericABind.closed_adequacy_of_dynamic_retraction : Hstar.GenericABind.DynamicBalancedRetractionStep →
+  ∀ (m : Hstar.GenericABind.SKJA),
+    Hstar.GenericABind.Observes (Hstar.GenericABind.SKJA.insert Hstar.GenericABind.genericA m) ↔
+      Hstar.Observation.Converges
+        (Hstar.GenericABind.SKJA.compile (Hstar.Observation.Code.ofTerm Hstar.Term.aConstructor) m)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.closed_adequacy_of_dynamic_retraction
+/--
+info: 'Hstar.GenericABind.closed_adequacy_of_dynamic_retraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.closed_adequacy_of_dynamic_retraction
+/--
+info: Hstar.GenericABind.closed_adequacy_of_dynamic_payload_coverage : Hstar.GenericABind.DynamicPayloadCoverage →
+  ∀ (m : Hstar.GenericABind.SKJA),
+    Hstar.GenericABind.Observes (Hstar.GenericABind.SKJA.insert Hstar.GenericABind.genericA m) ↔
+      Hstar.Observation.Converges
+        (Hstar.GenericABind.SKJA.compile (Hstar.Observation.Code.ofTerm Hstar.Term.aConstructor) m)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.closed_adequacy_of_dynamic_payload_coverage
+/--
+info: 'Hstar.GenericABind.closed_adequacy_of_dynamic_payload_coverage' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.closed_adequacy_of_dynamic_payload_coverage
+/--
+info: @Hstar.GenericABind.DynamicPayloadCover.empty_of_no_head : ∀ {ps : List Hstar.GenericABind.PairChoice}
+  {world : Hstar.GenericABind.PairCodes} {a fuel next : ℕ} {x : Hstar.GenericABind.Expr 0} {c : Hstar.Observation.Code},
+  (∀ k < fuel, Hstar.GenericABind.ChoiceLiftAt ps k) →
+    world.Admissible →
+      Hstar.GenericABind.LiveAt next x →
+        Hstar.GenericABind.ChoiceCode ps world x c →
+          ¬Hstar.GenericABind.Converges next x →
+            Nonempty (Hstar.GenericABind.DynamicPayloadCover ps world a fuel next x c)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.DynamicPayloadCover.empty_of_no_head
+/--
+info: 'Hstar.GenericABind.DynamicPayloadCover.empty_of_no_head' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.DynamicPayloadCover.empty_of_no_head
+/--
+info: @Hstar.GenericABind.DynamicPayloadCover.constructor_call : ∀ {ps : List Hstar.GenericABind.PairChoice}
+  {world : Hstar.GenericABind.PairCodes} {a fuel next : ℕ} {t : Hstar.GenericABind.Expr 0} {f : Hstar.Observation.Code},
+  a < next →
+    (∀ p ∈ ps,
+        Nonempty
+          (Hstar.GenericABind.DynamicPayloadCover ps (world.choose next p) a fuel (next + 1)
+            ((t.app (Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract next))).app
+              (Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.sec next)))
+            ((f.app p.codes.1).app p.codes.2))) →
+      Nonempty
+        (Hstar.GenericABind.DynamicPayloadCover ps world a fuel next (Hstar.GenericABind.genericA.app t)
+          ((Hstar.Observation.Code.ofTerm (Hstar.GenericABind.PairChoice.joinTerm ps)).app f))
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.DynamicPayloadCover.constructor_call
+/--
+info: 'Hstar.GenericABind.DynamicPayloadCover.constructor_call' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.DynamicPayloadCover.constructor_call
+/--
+info: @Hstar.GenericABind.DynamicPayloadCover.retraction : ∀ {ps : List Hstar.GenericABind.PairChoice}
+  {world : Hstar.GenericABind.PairCodes} {a b fuel next : ℕ} {x : Hstar.GenericABind.Expr 0}
+  {c : Hstar.Observation.Code},
+  a < next →
+    Hstar.GenericABind.LiveAt next x →
+      world.Admissible →
+        ∀ (u : Hstar.GenericABind.DynamicPayloadCover ps world b (fuel - 1) next x c),
+          (∀ (i : Fin u.count),
+              ∃ mid z p fields world',
+                Hstar.GenericABind.Exposes next x [] mid
+                    { binders := z, atom := some (Hstar.GenericABind.Atom.sec b), args := p :: fields } ∧
+                  fields.length = z.length ∧
+                    (∀ label < next, world' label = world label) ∧
+                      Nonempty
+                        (Hstar.GenericABind.DynamicPayloadCover ps world' a (fuel - 1) mid
+                          (Hstar.GenericABind.Expr.round z p) (u.payloads i))) →
+            Nonempty
+              (Hstar.GenericABind.DynamicPayloadCover ps world a fuel next
+                ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract b)).app x) ((world b).1.app c))
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.DynamicPayloadCover.retraction
+/--
+info: 'Hstar.GenericABind.DynamicPayloadCover.retraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.DynamicPayloadCover.retraction
+/--
 info: @Hstar.Observation.Behavior.retraction_balanced_upper : ∀ {n : ℕ} {r s m z : Hstar.Observation.Behavior},
   Hstar.Algebra.Admissible r s →
     ∀ (payload : (Fin n → Hstar.Observation.Behavior) → Hstar.Observation.Behavior)

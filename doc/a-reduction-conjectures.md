@@ -33,19 +33,19 @@ a-reduction.md §2.
 
 ```text
 G4 structural approximation (checked) ─> G5 generic-to-concrete (checked)
-Dynamic dominance (open) ──────────────> G5 concrete-to-generic
-                          ├────────────> G0.2 closed, G0.4 forwarding
-                          └────────────> G1 preservation, G2 contextual
+Dynamic payload coverage (open) ──────> G5 concrete-to-generic
+Assigned dominance (open) ─────────────> G0.2 closed, G0.4 forwarding
+                           └───────────> G1 preservation, G2 contextual
 G0.2 live and G7 unrestricted mismatch rewriting (refuted)
 G3 single binder (open): finite payload coverage → balanced retraction → dominance
 G6 Horn-clause route (partial)       G8 boxes and adaptive family (checked)
 E1 bounded search (run)
 ```
 
-**Next obligation:** `GenericABind.BalancedPayloadCoverage` for G3.
-`GenericABind.dominance_of_payload_coverage` checks the reduction to this
-premise. For full G5, `GenericABind.AssignedDominance` asks for dynamic
-dominance with a finite choice of pairs at every binder opening.
+**Next obligation:** `GenericABind.DynamicPayloadCoverage` for G5 and G3.
+The checked induction handles ordinary SKJ steps and each fresh finite
+choice. The open premise synthesizes a symbolic cover at a balanced
+retraction. The single-pair version is `BalancedPayloadCoverage`.
 
 ## E1. Prototype and counterexample search
 
@@ -218,6 +218,8 @@ direction for the structural machine without these premises.
 `GenericABind.closed_adequacy_of_assigned_dominance` reduces the reverse
 direction to dynamic dominance under finite choices and avoids an
 applicative context lemma.
+`GenericABind.closed_adequacy_of_dynamic_payload_coverage` sharpens the
+reverse implication to one local premise on balanced retraction states.
 
 ## G6. Horn-clause route (alternative to G4)
 

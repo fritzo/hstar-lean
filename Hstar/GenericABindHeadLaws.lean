@@ -64,7 +64,7 @@ private theorem exposes_section {a next last : Nat} {x : Expr 0} {h : Head} :
   · rintro ⟨rfl, rfl⟩
     exact .app (.atom (by intro i hi; cases hi))
 
-private theorem round_nil {n : Nat} (x : Expr n) : x.round [] = x := by
+theorem Expr.round_nil {n : Nat} (x : Expr n) : x.round [] = x := by
   induction x with
   | var | code => rfl
   | atom a => cases a <;> simp [Expr.round]
@@ -79,10 +79,10 @@ theorem retract_section_head (a next last : Nat) (x : Expr 0) (xs : List (Expr 0
     obtain ⟨rfl, rfl⟩ := exposes_section.mp he
     cases hr with
     | mismatch hn => exact (hn ⟨rfl, rfl⟩).elim
-    | payload _ hp => simpa only [round_nil] using hp
+    | payload _ hp => simpa only [Expr.round_nil] using hp
     | forwarding _ harg _ _ => simp at harg
   · intro he
-    exact ⟨next, _, exposes_section.mpr ⟨rfl, rfl⟩, .payload rfl (by simpa only [round_nil])⟩
+    exact ⟨next, _, exposes_section.mpr ⟨rfl, rfl⟩, .payload rfl (by simpa only [Expr.round_nil])⟩
 
 theorem retract_other_section_head {a b : Nat} (hne : a ≠ b)
     (next last : Nat) (x : Expr 0) (xs : List (Expr 0)) (h : Head) :

@@ -10,6 +10,32 @@ ordinary de Bruijn depth, including under lambda and ABIND. -/
 
 namespace Hstar.GenericABind
 
+theorem Expr.subst_after_rename {n m k : Nat} (t : Expr n)
+    (ρ : Fin n → Fin m) (σ : Fin m → Expr k) :
+    (t.rename ρ).subst σ = t.subst (fun i => σ (ρ i)) := by
+  induction t generalizing m k with
+  | var | code | atom => rfl
+  | app _ _ hf hx | join _ _ hf hx => simp only [Expr.rename, Expr.subst, hf, hx]
+  | lam _ h =>
+    simp only [Expr.rename, Expr.subst, h]
+    congr 2
+    funext i
+    exact Fin.cases rfl (fun _ => rfl) i
+  | bind _ h =>
+    simp only [Expr.rename, Expr.subst, h]
+    congr 2
+    funext i
+    exact Fin.cases rfl (fun j => Fin.cases rfl (fun _ => rfl) j) i
+
+theorem Expr.subst_identity {n : Nat} (t : Expr n) : t.subst Expr.var = t := by
+  have hlift (m : Nat) : Expr.liftSub (Expr.var (n := m)) = Expr.var := by
+    funext i
+    exact Fin.cases rfl (fun _ => rfl) i
+  induction t with
+  | var | code | atom => rfl
+  | app _ _ hf hx | join _ _ hf hx => simp only [Expr.subst, hf, hx]
+  | lam _ h | bind _ h => simp only [Expr.subst, hlift, h]
+
 def Atom.index : Atom → Nat
   | .rigid a | .retract a | .sec a => a
 

@@ -17,8 +17,8 @@ refutations are in [the generic-pair audit](generic-abind-audit.md).
 - **G1** (preservation of SKJ order), **G2** (contextual discharge), and
   **G3** (`BalancedPayloadCoverage` is sufficient).
 - **G5** (closed SKJA adequacy) and **G6** (the Horn-clause route). The
-  concrete-to-generic implication follows from `AssignedDominance`,
-  which allows nested and higher-order use of a finite pair choice.
+  concrete-to-generic implication follows from `DynamicPayloadCoverage`
+  for balanced retraction calls in the scoped SKJA machine.
 
 ## Operational semantics of A in Pomagma
 

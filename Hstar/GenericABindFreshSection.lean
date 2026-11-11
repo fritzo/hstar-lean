@@ -929,32 +929,6 @@ theorem BadForward.not_less_var {t : Expr 1} {a last : Nat} (ha : t.nameBound �
     (hle (forwardingContext a) hobs)
   exact retract_sectionBot_not_converges a _ hvar
 
-private theorem Expr.subst_after_rename {n m k : Nat} (t : Expr n)
-    (ρ : Fin n → Fin m) (σ : Fin m → Expr k) :
-    (t.rename ρ).subst σ = t.subst (fun i => σ (ρ i)) := by
-  induction t generalizing m k with
-  | var | code | atom => rfl
-  | app _ _ hf hx | join _ _ hf hx => simp only [Expr.rename, Expr.subst, hf, hx]
-  | lam _ h =>
-    simp only [Expr.rename, Expr.subst, h]
-    congr 2
-    funext i
-    exact Fin.cases rfl (fun _ => rfl) i
-  | bind _ h =>
-    simp only [Expr.rename, Expr.subst, h]
-    congr 2
-    funext i
-    exact Fin.cases rfl (fun j => Fin.cases rfl (fun _ => rfl) j) i
-
-private theorem Expr.subst_identity {n : Nat} (t : Expr n) : t.subst Expr.var = t := by
-  have hlift (m : Nat) : Expr.liftSub (Expr.var (n := m)) = Expr.var := by
-    funext i
-    exact Fin.cases rfl (fun _ => rfl) i
-  induction t with
-  | var | code | atom => rfl
-  | app _ _ hf hx | join _ _ hf hx => simp only [Expr.subst, hf, hx]
-  | lam _ h | bind _ h => simp only [Expr.subst, hlift, h]
-
 /-- The nominal form of `SEMI (λz. t) BOT` introduces a fresh pair. -/
 def semiTest (t : Expr 1) : Expr 0 :=
   .bind (.app (.var 1) (.app ((.lam t : Expr 0).rename Fin.elim0)
