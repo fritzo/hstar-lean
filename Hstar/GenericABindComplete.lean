@@ -60,7 +60,9 @@ private theorem atom_replay {ps : List PairChoice} {env : CodeAssignment} (hadm 
 private theorem head_replay_step (fuel : Nat) (smaller : ∀ k < fuel, ReplayAt k)
     (sections : ∀ k < fuel, SectionReplayAt k) : ReplayAt fuel := by
   intro ps env hadm next t c args cs pad ht hargs hp hs hw
-  cases hp with
+  have hp' := hp.head
+  clear hp
+  cases hp' with
   | atom a =>
     cases a with
     | rigid a => exact atom_replay hadm (by intro i he; cases he) hs hw
@@ -139,6 +141,64 @@ private theorem head_replay_step (fuel : Nat) (smaller : ∀ k < fuel, ReplayAt 
         obtain ⟨last, head, hr, hr'⟩ := smaller _ (Nat.lt_succ_self _) ps env hadm next _ _ _ _ pad
           htf (.cons htx hargs) hf (.cons hx hs) h
         exact ⟨last, head, .app hr, hr'.weaken (replayLimit_le _ _)⟩
+  | join hf hx =>
+    cases ht with
+    | join htf htx =>
+      cases hw with
+      | app hw =>
+        cases hw with
+        | app hw =>
+          cases hw with
+          | j_left hw =>
+            obtain ⟨last, head, hr, hr'⟩ := smaller _ (by omega) ps env hadm next _ _ _ _ pad
+              htf hargs hf hs hw
+            exact ⟨last, head, .joinLeft hr, hr'.weaken (Nat.le_trans (replayLimit_le _ _) (by simp only [replayLimit]; omega))⟩
+          | j_right hw =>
+            obtain ⟨last, head, hr, hr'⟩ := smaller _ (by omega) ps env hadm next _ _ _ _ pad
+              htx hargs hx hs hw
+            exact ⟨last, head, .joinRight hr, hr'.weaken (Nat.le_trans (replayLimit_le _ _) (by simp only [replayLimit]; omega))⟩
+  | @lam body p hp =>
+    cases ht with
+    | lam hb =>
+      cases hs with
+      | nil =>
+        cases pad with
+        | nil => exact (p.abstract_no_head Fin.elim0 hw).elim
+        | cons x pad =>
+          obtain ⟨k, hk, hr⟩ := p.abstract_head_cost Fin.elim0 x hw
+          let env' := env.rigid next x
+          have agree := env.rigid_agree next x
+          have hpx : AssignedCode ps env' (.atom (.rigid next)) x := by
+            simpa only [env', CodeAssignment.rigid, ite_true] using
+              AssignedCode.atom (ps := ps) (env := env') (.rigid next)
+          obtain ⟨last, head, he, hres⟩ := smaller k hk ps env' (env.rigid_admissible hadm next x)
+            (next + 1) _ _ [] [] pad ((hb.weaken (Nat.le_succ _)).beta (.atom _ (Nat.lt_succ_self _)))
+            (.nil _) ((hp.change hb agree).beta hpx) .nil hr
+          exact ⟨last, head.withBinder next, .lambda he,
+            hres.withBinder.weaken (Nat.le_trans (replayLimit_le _ _) (by simp only [replayLimit]; omega))⟩
+      | @cons x c xs cs hx hxs =>
+        obtain ⟨k, hk, hr⟩ := p.abstract_head_cost Fin.elim0 c hw
+        obtain ⟨last, head, he, hres⟩ := smaller k hk ps env hadm next _ _ _ _ pad
+          (hb.beta hargs.head) hargs.tail (hp.beta hx) hxs hr
+        exact ⟨last, head, .beta he, hres.weaken (Nat.le_trans (replayLimit_le _ _) (by simp only [replayLimit]; omega))⟩
+  | @bind body p hp =>
+    cases ht with
+    | bind hb =>
+      cases hw with
+      | app hw =>
+        obtain ⟨choice, _, cost, hcost, hr⟩ := pair_choice_head_cost ps hw
+        obtain ⟨k, hk, hr⟩ := p.abstract.abstract_head_cost Fin.elim0 (.ofTerm choice.retractionTerm) hr
+        obtain ⟨l, hl, hr⟩ := p.abstract_head_cost (Fin.cases (.ofTerm choice.retractionTerm) Fin.elim0)
+          (.ofTerm choice.sectionTerm) hr
+        let env' := env.choose next choice
+        have agree := env.choose_agree next choice
+        have hb' := (hp.change hb agree).openPair next
+        simp only [CodeAssignment.choose, ite_true, PairChoice.codes] at hb'
+        obtain ⟨last, head, he, hres⟩ := smaller l (by omega) ps env' (env.choose_admissible hadm next choice)
+          (next + 1) _ _ _ _ pad hb.openPair (hargs.weaken (Nat.le_succ _)) hb'
+          (AssignedCode.change_stack hs hargs agree) hr
+        exact ⟨last, head, .bind he, (hres.lower (Nat.le_succ _) agree).weaken
+          (Nat.le_trans (replayLimit_le _ _) (by simp only [replayLimit]; omega))⟩
   | code c =>
     generalize hfull : cs ++ pad = full at hw
     have he := hfull.symm

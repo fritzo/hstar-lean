@@ -11,13 +11,14 @@ results use the H* observation quotient and its union completion.
   `Exposes` introduces fresh names and takes beta before going under a
   lambda with a pending argument. `code_converges_iff` checks both
   directions of SKJ convergence. `BadForward` records a finite structural
-  defect. G0.4 still needs to identify these defects with contextual
-  noncomparison and the proposed SEMI program.
+  defect. `forwarding_context_iff` identifies these defects with contextual
+  noncomparison, and `semiTest_converges_iff` checks the SEMI observation.
 - **G0.2.** `GenericABind.local_context_lemma_false` refutes the applicative
   characterization in a live pair. TOP and `s BOT` pass every applicative
   test, even with arbitrary extended arguments. The argument-position test
   `r [·]` converges on TOP and diverges on `s BOT`. An applicative
-  characterization for atom-free source terms remains open.
+  characterization for atom-free source terms is
+  `GenericABind.closed_context_lemma`.
 - **G0.3.** `GenericABind.Less.lam`, `.app`, `.join`, and `.bind`
   prove precongruence for the order defined by all closing contexts.
 - **G7.** `GenericABind.lambda_mismatch_contextual_rewrite_unsound`
@@ -98,6 +99,26 @@ from just the balanced case in a scoped SKJA machine. Its proof uses
 `pair_choice_head_cost` for a constructor call and extends the shared
 live assignment only at the fresh name. `dominance_of_dynamic_retraction`
 specializes that machine to the pure single-binder G3 comparison.
+
+## Full contextual consequences
+
+`GenericABind.assigned_dominance` extends replay to explicit lambdas,
+joins, and pair binders. The compiler uses raw code templates, with a
+closed argument retained as one code leaf when substituted under lambda.
+Each concrete bracket abstraction call leaves a strictly cheaper
+computation of its body. `GenericABind.extended_adequacy` gives both
+directions for atom-free extended terms.
+
+`code_order_iff` proves G1 and the three `contextual_discharge_*`
+theorems prove G2. `forwarding_context_iff` proves G0.4's forwarding
+comparison with arbitrary extended terms. `contextual_cancellation`
+and `contextual_retraction_lower_bound` give the lower-bound direction
+of the proposed contextual infimum.
+
+`genericA_contextual_eq` gives the finite representative used for G6.
+The four `genericA_horn_*` theorems give the contextual Horn laws and
+`genericA_representative_spec` characterizes the concrete representatives
+by `ASpec`, using `Behavior.a_tfae`.
 
 ## Exact approximation (G4)
 `GenericABind.callback_exact_approximation` gives a single concrete SKJ
@@ -209,6 +230,7 @@ lake env leanchecker --fresh Hstar.GenericABindPayloadCoverage
 lake env leanchecker --fresh Hstar.GenericABindPayloadComposition
 lake env leanchecker --fresh Hstar.GenericABindPureForwarding
 lake env leanchecker --fresh Hstar.GenericABindComplete
+lake env leanchecker --fresh Hstar.GenericABindContextualLaws
 lake env leanchecker --fresh Hstar.ABindBoxes
 lake env leanchecker --fresh Hstar.ABindFieldBoxes
 python3 scripts/generic_pair_search.py --samples 30000 --fuel 45

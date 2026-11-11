@@ -1,7 +1,7 @@
 module
 
+public import Hstar.GenericABindProjection
 public import Hstar.GenericABindDynamicHead
-public import Hstar.CostDemand
 
 /-! A replay retains the concrete arguments consumed by nominal η
 expansion and the exact code of each exposed field. -/
@@ -12,8 +12,6 @@ namespace Hstar.GenericABind
 
 open Observation
 open Observation.Behavior
-
-abbrev CodeAssignment := Atom → Code
 
 def CodeAssignment.Admissible (env : CodeAssignment) : Prop :=
   ∀ a, Algebra.Admissible (ofCode (env (.retract a))) (ofCode (env (.sec a)))
@@ -54,28 +52,42 @@ theorem CodeAssignment.choose_admissible {env : CodeAssignment} (h : env.Admissi
   · simpa only [CodeAssignment.choose, he, ite_true] using p.codes_admissible
   · simpa only [CodeAssignment.choose, he, ite_false] using h a
 
-inductive AssignedCode (ps : List PairChoice) (env : CodeAssignment) : Expr 0 → Code → Prop where
-  | code (c : Code) : AssignedCode ps env (.code c) c
-  | atom (a : Atom) : AssignedCode ps env (.atom a) (env a)
-  | constructorCode : AssignedCode ps env genericA (.ofTerm (PairChoice.joinTerm ps))
-  | app {f x c d} : AssignedCode ps env f c → AssignedCode ps env x d →
-      AssignedCode ps env (.app f x) (.app c d)
+def AssignedCode (ps : List PairChoice) (env : CodeAssignment) (t : Expr 0) (c : Code) : Prop :=
+  ∃ p, CodeProjection ps env t p ∧ p.instantiate Fin.elim0 = c
 
-theorem AssignedCode.change {ps : List PairChoice} {env env' : CodeAssignment}
+namespace AssignedCode
+
+theorem ofProjection {ps : List PairChoice} {env : CodeAssignment} {t : Expr 0}
+    {p : HeadExpr (Fin 0)} (h : CodeProjection ps env t p) : AssignedCode ps env t (p.instantiate Fin.elim0) :=
+  ⟨p, h, rfl⟩
+
+theorem code {ps : List PairChoice} {env : CodeAssignment} (c : Code) :
+    AssignedCode ps env (.code c) c := ofProjection (.code c)
+
+theorem atom {ps : List PairChoice} {env : CodeAssignment} (a : Atom) :
+    AssignedCode ps env (.atom a) (env a) := ofProjection (.atom a)
+
+theorem constructorCode {ps : List PairChoice} {env : CodeAssignment} :
+    AssignedCode ps env genericA (pairChoiceCode ps) := by
+  have h := CodeProjection.constructorCode (ps := ps) (env := env) 0
+  rw [Expr.rename_closed_zero] at h
+  exact ofProjection h
+
+theorem app {ps : List PairChoice} {env : CodeAssignment} {f x : Expr 0} {c d : Code}
+    (hf : AssignedCode ps env f c) (hx : AssignedCode ps env x d) :
+    AssignedCode ps env (.app f x) (.app c d) := by
+  obtain ⟨p, hp, rfl⟩ := hf
+  obtain ⟨q, hq, rfl⟩ := hx
+  exact ofProjection (.app hp hq)
+
+theorem change {ps : List PairChoice} {env env' : CodeAssignment}
     {t : Expr 0} {c : Code} (h : AssignedCode ps env t c) {next : Nat}
     (ht : LiveAt next t) (agree : ∀ a, a.index < next → env' a = env a) :
     AssignedCode ps env' t c := by
-  induction h with
-  | code c => exact .code c
-  | atom a =>
-    cases ht with
-    | atom _ ha => rw [← agree a ha]; exact .atom a
-  | constructorCode => exact .constructorCode
-  | app _ _ hf hx =>
-    cases ht with
-    | app htf htx => exact .app (hf htf) (hx htx)
+  obtain ⟨p, hp, rfl⟩ := h
+  exact ofProjection (hp.change ht agree)
 
-theorem AssignedCode.change_stack {ps : List PairChoice} {env env' : CodeAssignment}
+theorem change_stack {ps : List PairChoice} {env env' : CodeAssignment}
     {args : List (Expr 0)} {cs : List Code} (h : List.Forall₂ (AssignedCode ps env) args cs) {next : Nat}
     (ht : LiveStack next args) (agree : ∀ a, a.index < next → env' a = env a) :
     List.Forall₂ (AssignedCode ps env') args cs := by
@@ -83,23 +95,96 @@ theorem AssignedCode.change_stack {ps : List PairChoice} {env env' : CodeAssignm
   | nil => exact .nil
   | cons hx hs ih => exact .cons (hx.change ht.head agree) (ih ht.tail)
 
-theorem AssignedCode.round {ps : List PairChoice} {env : CodeAssignment}
+theorem round {ps : List PairChoice} {env : CodeAssignment}
     {t : Expr 0} {c : Code} (h : AssignedCode ps env t c) (ns : List Nat) (fuel : Nat) :
     ∃ d : Code, AssignedCode ps env (t.round ns) d ∧ CostDemand fuel c d := by
+  obtain ⟨p, hp, rfl⟩ := h
+  obtain ⟨q, hq, hd⟩ := hp.round ns fuel
+  exact ⟨_, ofProjection hq, hd.instantiate Fin.elim0⟩
+
+end AssignedCode
+
+inductive HeadProjection (ps : List PairChoice) (env : CodeAssignment) : Expr 0 → Code → Prop where
+  | code (c : Code) : HeadProjection ps env (.code c) c
+  | atom (a : Atom) : HeadProjection ps env (.atom a) (env a)
+  | constructorCode : HeadProjection ps env genericA (pairChoiceCode ps)
+  | app {f x c d} : AssignedCode ps env f c → AssignedCode ps env x d →
+      HeadProjection ps env (.app f x) (.app c d)
+  | join {f x c d} : AssignedCode ps env f c → AssignedCode ps env x d →
+      HeadProjection ps env (.join f x) (.app (.app .j c) d)
+  | lam {t : Expr 1} {p} : CodeProjection ps env t p →
+      HeadProjection ps env t.lam (p.abstract.instantiate Fin.elim0)
+  | bind {t : Expr 2} {p} : CodeProjection ps env t p →
+      HeadProjection ps env t.bind (.app (pairChoiceCode ps) (p.abstract.abstract.instantiate Fin.elim0))
+
+private theorem CodeProjection.head {ps : List PairChoice} {env : CodeAssignment} {n : Nat}
+    {t : Expr n} {p : HeadExpr (Fin n)} (h : CodeProjection ps env t p) :
+    ∀ e : n = 0, ∀ inst : Fin n → Code, HeadProjection ps env (e ▸ t) (p.instantiate inst) := by
   induction h with
-  | code c => exact ⟨c, .code _, CostDemand.refl _ _⟩
-  | atom a =>
-    cases a with
-    | rigid a =>
-      by_cases ha : a ∈ ns
-      · exact ⟨.top, by simp only [Expr.round, ha, ite_true]; exact .code _, CostDemand.top _ _⟩
-      · exact ⟨_, by simp only [Expr.round, ha, ite_false]; exact .atom _, CostDemand.refl _ _⟩
-    | retract | sec => exact ⟨_, .atom _, CostDemand.refl _ _⟩
-  | constructorCode => exact ⟨_, .constructorCode, CostDemand.refl _ _⟩
-  | app _ _ hf hx =>
-    obtain ⟨f, hpf, hcf⟩ := hf
-    obtain ⟨x, hpx, hcx⟩ := hx
-    exact ⟨.app f x, .app hpf hpx, hcf.app hcx⟩
+  | var i => rintro rfl; exact Fin.elim0 i
+  | code c => rintro rfl _; exact .code c
+  | atom a => rintro rfl _; exact .atom a
+  | constructorCode n =>
+    rintro rfl _
+    rw [Expr.rename_closed_zero]
+    exact .constructorCode
+  | app hf hx _ _ =>
+    rintro rfl inst
+    have he : inst = Fin.elim0 := funext (fun i => Fin.elim0 i)
+    subst inst
+    exact .app (.ofProjection hf) (.ofProjection hx)
+  | join hf hx _ _ =>
+    rintro rfl inst
+    have he : inst = Fin.elim0 := funext (fun i => Fin.elim0 i)
+    subst inst
+    exact .join (.ofProjection hf) (.ofProjection hx)
+  | lam ht _ =>
+    rintro rfl inst
+    have he : inst = Fin.elim0 := funext (fun i => Fin.elim0 i)
+    subst inst
+    exact .lam ht
+  | bind ht _ =>
+    rintro rfl inst
+    have he : inst = Fin.elim0 := funext (fun i => Fin.elim0 i)
+    subst inst
+    exact .bind ht
+  | frozen _ ih =>
+    rintro rfl _
+    rw [Expr.rename_closed_zero]
+    exact ih rfl Fin.elim0
+
+theorem AssignedCode.head {ps : List PairChoice} {env : CodeAssignment} {t : Expr 0} {c : Code}
+    (h : AssignedCode ps env t c) : HeadProjection ps env t c := by
+  obtain ⟨p, hp, rfl⟩ := h
+  exact hp.head rfl Fin.elim0
+
+theorem CodeProjection.beta {ps : List PairChoice} {env : CodeAssignment}
+    {t : Expr 1} {p : HeadExpr (Fin 1)} {x : Expr 0} {c : Code}
+    (h : CodeProjection ps env t p) (hx : AssignedCode ps env x c) :
+    AssignedCode ps env (t.beta x) (p.instantiate (Fin.cases c Fin.elim0)) := by
+  obtain ⟨q, hq, rfl⟩ := hx
+  have harg : ∀ i : Fin 1, CodeProjection ps env x
+      (.const (q.instantiate Fin.elim0)) := by
+    intro i
+    simpa only [Expr.rename_closed_zero] using
+      (CodeProjection.frozen (n := 0) hq)
+  have hb := AssignedCode.ofProjection (h.subst (fun _ => x) (fun _ => .inr _) harg)
+  rw [HeadExpr.instantiate_subst] at hb
+  have he : (fun _ : Fin 1 => q.instantiate Fin.elim0) = Fin.cases (q.instantiate Fin.elim0) Fin.elim0 :=
+    funext (fun i => Fin.cases rfl (fun j => Fin.elim0 j) i)
+  simpa only [Expr.beta, HeadExpr.Leaf.expr, Sum.elim_inr, HeadExpr.instantiate, he] using hb
+
+theorem CodeProjection.openPair {ps : List PairChoice} {env : CodeAssignment}
+    {t : Expr 2} {p : HeadExpr (Fin 2)} (h : CodeProjection ps env t p) (a : Nat) :
+    AssignedCode ps env (t.openPair a)
+      (p.instantiate (Fin.cases (env (.sec a)) (Fin.cases (env (.retract a)) Fin.elim0))) := by
+  let σ : Fin 2 → Expr 0 := Fin.cases (.atom (.sec a)) (fun _ => .atom (.retract a))
+  let cs : Fin 2 → Code := Fin.cases (env (.sec a)) (Fin.cases (env (.retract a)) Fin.elim0)
+  have harg : ∀ i : Fin 2, CodeProjection ps env (σ i) (.const (cs i)) := by
+    intro i
+    exact Fin.cases (.atom _) (fun j => Fin.cases (.atom _) (fun k => Fin.elim0 k) j) i
+  have hb := AssignedCode.ofProjection (h.subst σ (fun i => .inr (cs i)) harg)
+  rwa [HeadExpr.instantiate_subst] at hb
 
 structure AtomReplay (ps : List PairChoice) (env : CodeAssignment) (next budget : Nat)
     (pad : List Code) (h : Head) where

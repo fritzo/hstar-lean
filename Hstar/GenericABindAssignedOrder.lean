@@ -20,7 +20,7 @@ def SemanticLess {n : Nat} (t u : Expr n) : Prop :=
     (∀ a, Algebra.Admissible (atoms (.retract a)) (atoms (.sec a))) →
     ∀ env : Fin n → Behavior, t.denote atoms env ≤ u.denote atoms env
 
-private theorem Context.denote_fill_mono {n m : Nat} (c : Context n m) {t u : Expr n}
+theorem Context.denote_fill_mono {n m : Nat} (c : Context n m) {t u : Expr n}
     (atoms : Atom → Behavior) (h : ∀ env, t.denote atoms env ≤ u.denote atoms env)
     (env : Fin m → Behavior) : (c.fill t).denote atoms env ≤ (c.fill u).denote atoms env := by
   induction c with
@@ -56,21 +56,27 @@ private theorem Context.denote_fill_mono {n m : Nat} (c : Context n m) {t u : Ex
     rw [Expr.denote_lam_apply, Expr.denote_lam_apply, Expr.denote_lam_apply, Expr.denote_lam_apply]
     exact ih _
 
-theorem SemanticLess.less_of_assigned_dominance (dom : AssignedDominance)
-    {n : Nat} {t u : Expr n} (h : SemanticLess t u) : Less t u := by
+theorem less_of_exact_assignment (dom : AssignedDominance) {n : Nat} {t u : Expr n}
+    (h : ∀ (atoms : Atom → Behavior),
+      (∀ a, Algebra.comp (atoms (.retract a)) (atoms (.sec a)) = Algebra.denote .identity) →
+      ∀ env : Fin n → Behavior, t.denote atoms env ≤ u.denote atoms env) : Less t u := by
   rintro c ⟨last, head, run⟩
   obtain ⟨budget, ts, hs, hpos⟩ := run.realized (LiveAt.of_bound le_rfl) (.nil _)
   let atoms := atomValue budget (ts.realize budget) (fun _ => false)
-  have hadm : ∀ a, Algebra.Admissible (atoms (.retract a)) (atoms (.sec a)) :=
-    fun a => (ts.realize_exact hs a).le
+  have hexact (a : Nat) : Algebra.comp (atoms (.retract a)) (atoms (.sec a)) =
+      Algebra.denote .identity := ts.realize_exact hs a
   have hnonzero : (c.fill u).evalClosed atoms ≠ ⊥ := by
     intro hz
     apply hpos
     change (c.fill t).evalClosed atoms = ⊥
-    have hle := c.denote_fill_mono atoms (h atoms hadm) Fin.elim0
+    have hle := c.denote_fill_mono atoms (h atoms hexact) Fin.elim0
     exact (hle.trans_eq hz).antisymm _root_.bot_le
   exact concrete_to_generic_of_assigned_dominance dom (LiveAt.of_bound le_rfl) atoms
-    (fun a _ => hadm a) hnonzero
+    (fun a _ => (hexact a).le) hnonzero
+
+theorem SemanticLess.less_of_assigned_dominance (dom : AssignedDominance)
+    {n : Nat} {t u : Expr n} (h : SemanticLess t u) : Less t u :=
+  less_of_exact_assignment dom (fun atoms he => h atoms (fun a => (he a).le))
 
 theorem code_order_preserves_of_assigned_dominance (dom : AssignedDominance) {m n : Code}
     (h : Observation.Less m n) : Less (n := 0) (.code m) (.code n) := by

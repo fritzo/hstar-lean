@@ -11,11 +11,7 @@ dependencies and suggested proofs, are in
 `type_constructor_design.md` cites the same IDs. Checked results and
 refutations are in [the generic-pair audit](generic-abind-audit.md).
 
-- **G0.2** for atom-free source terms and **G0.4** for the full contextual
-  order. Prove the converse to the forwarding defect test and the infimum
-  characterization.
-- **G1** (preservation of SKJ order) and **G2** (contextual discharge).
-- **G6** (the Horn-clause route).
+- **G0.4** contextual infimum characterization of the live retraction.
 
 ## Operational semantics of A in Pomagma
 

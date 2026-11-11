@@ -49,6 +49,10 @@ specification, see [A characterizations](a-characterizations.md).
   [`UnionDemand.lean`](../Hstar/UnionDemand.lean) replays bounded probes
   through a virtual choice, and [`UnionProjection.lean`](../Hstar/UnionProjection.lean)
   projects an admissible retraction call onto one strictly cheaper payload.
+- [`GenericABindFullAdequacy.lean`](../Hstar/GenericABindFullAdequacy.lean):
+  dynamic dominance for all extended syntax and atom-free adequacy.
+  [`GenericABindContextualLaws.lean`](../Hstar/GenericABindContextualLaws.lean)
+  checks order preservation, discharge, forwarding, and the Horn laws.
 - [`GenericABindApproximation.lean`](../Hstar/GenericABindApproximation.lean):
   one exact SKJ pair per name in a complete successful head derivation.
   [`GenericABindSoundness.lean`](../Hstar/GenericABindSoundness.lean) checks

@@ -17,6 +17,8 @@ public import Hstar.GenericABindAssignedLaws
 public import Hstar.GenericABindAssignedOrder
 public import Hstar.GenericABindChoiceClock
 public import Hstar.GenericABindComplete
+public import Hstar.GenericABindContextualLaws
+public import Hstar.GenericABindFullAdequacy
 public import Hstar.UnionProjection
 public import Hstar.GenericABindPayloadCoverage
 public import Hstar.GenericABindPayloadComposition

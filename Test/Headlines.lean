@@ -851,6 +851,177 @@ info: 'Hstar.GenericABind.closed_adequacy' depends on axioms: [propext, Classica
 #guard_msgs in
 #print axioms Hstar.GenericABind.closed_adequacy
 /--
+info: Hstar.GenericABind.assigned_dominance : Hstar.GenericABind.AssignedDominance
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.assigned_dominance
+/--
+info: 'Hstar.GenericABind.assigned_dominance' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.assigned_dominance
+/--
+info: @Hstar.GenericABind.extended_adequacy : ∀ {t : Hstar.GenericABind.Expr 0},
+  t.nameBound = 0 →
+    ∀ (atoms : Hstar.GenericABind.Atom → Hstar.Observation.Behavior),
+      Hstar.GenericABind.Observes t ↔ Hstar.GenericABind.Expr.evalClosed atoms t ≠ ⊥
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.extended_adequacy
+/--
+info: 'Hstar.GenericABind.extended_adequacy' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.extended_adequacy
+/--
+info: @Hstar.GenericABind.closed_context_lemma : ∀ {x y : Hstar.GenericABind.Expr 0},
+  y.nameBound = 0 → (Hstar.GenericABind.ClosedApplicativeLess x y ↔ Hstar.GenericABind.Less x y)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.closed_context_lemma
+/--
+info: 'Hstar.GenericABind.closed_context_lemma' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.closed_context_lemma
+/--
+info: @Hstar.GenericABind.code_order_iff : ∀ {m n : Hstar.Observation.Code},
+  Hstar.GenericABind.Less (Hstar.GenericABind.Expr.code m) (Hstar.GenericABind.Expr.code n) ↔ Hstar.Observation.Less m n
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.code_order_iff
+/--
+info: 'Hstar.GenericABind.code_order_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.code_order_iff
+/--
+info: @Hstar.GenericABind.forwarding_context_iff : ∀ {t : Hstar.GenericABind.Expr 1} {a : ℕ},
+  t.nameBound ≤ a →
+    (Hstar.GenericABind.Less t (Hstar.GenericABind.Expr.var 0) ↔
+      ¬∃ last,
+          Hstar.GenericABind.BadForward (a + 1)
+            (t.beta (Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.rigid a))) a last)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.forwarding_context_iff
+/--
+info: 'Hstar.GenericABind.forwarding_context_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.forwarding_context_iff
+/--
+info: @Hstar.GenericABind.contextual_discharge_both : ∀ {n : ℕ} (t : Hstar.GenericABind.Expr n),
+  have body := Hstar.GenericABind.Expr.rename (fun i => i.succ.succ) t;
+  Hstar.GenericABind.Less body.bind t ∧ Hstar.GenericABind.Less t body.bind
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_discharge_both
+/--
+info: 'Hstar.GenericABind.contextual_discharge_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_discharge_both
+/--
+info: @Hstar.GenericABind.contextual_discharge_retraction : ∀ {n : ℕ} (t : Hstar.GenericABind.Expr (n + 1)),
+  have body := Hstar.GenericABind.Expr.rename (Hstar.GenericABind.Expr.liftRen Fin.succ) t;
+  have result :=
+    Hstar.GenericABind.Expr.subst
+      (fun i => Fin.cases (Hstar.GenericABind.Expr.code Hstar.Observation.Code.top) Hstar.GenericABind.Expr.var i) t;
+  Hstar.GenericABind.Less body.bind result ∧ Hstar.GenericABind.Less result body.bind
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_discharge_retraction
+/--
+info: 'Hstar.GenericABind.contextual_discharge_retraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_discharge_retraction
+/--
+info: @Hstar.GenericABind.contextual_discharge_section : ∀ {n : ℕ} (t : Hstar.GenericABind.Expr (n + 1)),
+  have body := Hstar.GenericABind.Expr.rename Fin.succ t;
+  have result :=
+    Hstar.GenericABind.Expr.subst
+      (fun i =>
+        Fin.cases (Hstar.GenericABind.Expr.code (Hstar.Observation.Code.ofTerm Hstar.Term.div))
+          Hstar.GenericABind.Expr.var i)
+      t;
+  Hstar.GenericABind.Less body.bind result ∧ Hstar.GenericABind.Less result body.bind
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_discharge_section
+/--
+info: 'Hstar.GenericABind.contextual_discharge_section' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_discharge_section
+/--
+info: @Hstar.GenericABind.contextual_cancellation : ∀ {n : ℕ} (a : ℕ) (x : Hstar.GenericABind.Expr n),
+  have t :=
+    (Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract a)).app
+      ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.sec a)).app x);
+  Hstar.GenericABind.Less t x ∧ Hstar.GenericABind.Less x t
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_cancellation
+/--
+info: 'Hstar.GenericABind.contextual_cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_cancellation
+/--
+info: @Hstar.GenericABind.contextual_retraction_bottom : ∀ {n : ℕ} (a : ℕ),
+  have bot := Hstar.GenericABind.Expr.code (Hstar.Observation.Code.ofTerm Hstar.Term.bottom);
+  have t := (Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract a)).app bot;
+  Hstar.GenericABind.Less t bot ∧ Hstar.GenericABind.Less bot t
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_retraction_bottom
+/--
+info: 'Hstar.GenericABind.contextual_retraction_bottom' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_retraction_bottom
+/--
+info: Hstar.GenericABind.genericA_contextual_eq : Hstar.GenericABind.Less Hstar.GenericABind.genericA
+    (Hstar.GenericABind.Expr.code (Hstar.Observation.Code.ofTerm Hstar.Term.aConstructor)) ∧
+  Hstar.GenericABind.Less (Hstar.GenericABind.Expr.code (Hstar.Observation.Code.ofTerm Hstar.Term.aConstructor))
+    Hstar.GenericABind.genericA
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.genericA_contextual_eq
+/--
+info: 'Hstar.GenericABind.genericA_contextual_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.genericA_contextual_eq
+/--
+info: Hstar.GenericABind.genericA_horn_argument : ∀ (g f : Hstar.GenericABind.Expr 0),
+  have b := Hstar.GenericABind.Expr.code (Hstar.Observation.Code.ofTerm Hstar.Term.b);
+  Hstar.GenericABind.Less (Hstar.GenericABind.genericA.app ((b.app (b.app g)).app f))
+    (g.app (Hstar.GenericABind.genericA.app f))
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.genericA_horn_argument
+/--
+info: 'Hstar.GenericABind.genericA_horn_argument' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.genericA_horn_argument
+/--
+info: @Hstar.GenericABind.genericA_representative_spec : ∀ {c : Hstar.Observation.Code},
+  Hstar.GenericABind.Less Hstar.GenericABind.genericA (Hstar.GenericABind.Expr.code c) ∧
+      Hstar.GenericABind.Less (Hstar.GenericABind.Expr.code c) Hstar.GenericABind.genericA ↔
+    (Hstar.Observation.Behavior.ofCode c).ASpec
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.genericA_representative_spec
+/--
+info: 'Hstar.GenericABind.genericA_representative_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.genericA_representative_spec
+/--
 info: @Hstar.Observation.Behavior.retraction_balanced_upper : ∀ {n : ℕ} {r s m z : Hstar.Observation.Behavior},
   Hstar.Algebra.Admissible r s →
     ∀ (payload : (Fin n → Hstar.Observation.Behavior) → Hstar.Observation.Behavior)

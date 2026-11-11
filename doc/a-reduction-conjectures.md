@@ -34,15 +34,16 @@ a-reduction.md §2.
 ```text
 G4 structural approximation (checked) ─> G5 generic-to-concrete (checked)
 Pointwise section coverage (checked) ───> G3 and G5 concrete-to-generic (checked)
-Assigned dominance (open) ─────────────> G0.2 closed, G0.4 forwarding
+Assigned dominance (checked) ──────────> G0.2 closed, G0.4 forwarding
                            └───────────> G1 preservation, G2 contextual
 G0.2 live and G7 unrestricted mismatch rewriting (refuted)
-G6 Horn-clause route (partial)       G8 boxes and adaptive family (checked)
+G6 Horn clauses and representative (checked)   G8 boxes and adaptive family (checked)
 E1 bounded search (run)
 ```
 
-**Next obligation.** Extend concrete replay from SKJA with live atoms to
-explicit lambdas, joins, and binders to prove `AssignedDominance`.
+**Next obligation.** Prove the greatest-lower-bound direction of the
+contextual infimum characterization in G0.4. Cancellation and
+precongruence already give the lower-bound direction.
 
 ## E1. Prototype and counterexample search
 
@@ -85,7 +86,9 @@ arguments in the extended syntax, suffice for the extended observational
 order ⊑ₓ.
 
 `GenericABind.local_context_lemma_false` refutes this in a live pair's scope.
-The version restricted to atom-free source terms remains open.
+`GenericABind.closed_context_lemma` proves it for atom-free source terms.
+The checked implication from applicative to contextual order requires
+only that the right-hand term be atom-free.
 
 **G0.3 (precongruence).** ⊑ₓ is preserved by λ, by application in both
 positions, by join, and by ABIND.
@@ -114,10 +117,18 @@ checks the test expressed using ABIND itself.
 `GenericABind.BadForward.concrete_semi_top` gives a concrete SKJ SEMI
 rejection under one exact assignment to the live pairs. The converse
 for retraction-free symbolic programs is
-`GenericABind.retraction_free_forwarding_iff`. The general converse and
-the contextual infimum remain open.
+`GenericABind.retraction_free_forwarding_iff`.
+`GenericABind.forwarding_context_iff` proves the comparison for arbitrary
+extended terms, including nested retractions.
+`GenericABind.contextual_cancellation` proves cancellation and
+`GenericABind.contextual_retraction_bottom` proves strictness. Contextual
+monotonicity follows from precongruence.
+`GenericABind.contextual_retraction_lower_bound` proves one direction of
+the infimum characterization. The greatest-lower-bound direction remains open.
 
 ## G1. Conservativity
+
+**Proved** by `GenericABind.code_order_iff`.
 
 For closed SKJ terms M and N, `M ⊑ₓ N ⟺ M ⊑ N` in H* (`Behavior` order).
 The direction ⇐ is the hard one. Contexts may supply r and s to M and N,
@@ -131,6 +142,10 @@ between SKJ subterms, such as the existing A laws, inside generic
 reductions.
 
 ## G2. Discharge
+
+**Proved** by `GenericABind.contextual_discharge_both`,
+`GenericABind.contextual_discharge_retraction`, and
+`GenericABind.contextual_discharge_section`.
 
 ```text
 ABIND r s. M ≃ M              if r, s ∉ FV(M)
@@ -150,7 +165,7 @@ so it acts as DIV. Other pairs' r′ and s′ may still occur: for example
 `GenericABind.discharge_unused_both_head`,
 `discharge_unused_retraction_head`, and `discharge_unused_section_head`
 check all three head comparisons for a pure body or one-field pure
-callback with pure pending arguments. The contextual equations remain open.
+callback with pure pending arguments.
 
 ## G3. Dominance
 
@@ -232,6 +247,14 @@ reverse implication to one local premise on balanced retraction states.
 
 ## G6. Horn-clause route (alternative to G4)
 
+**The clauses and representability are proved.**
+`GenericABind.genericA_contextual_eq` gives a finite SKJ representative.
+`genericA_horn_callback`, `genericA_horn_composition`,
+`genericA_horn_argument`, and `genericA_horn_admissible` prove the four
+contextual laws. `genericA_representative_spec` applies `Behavior.a_tfae`
+to characterize the representatives. These proofs use exact finite
+realization and assigned dominance.
+
 Show that the generic interpretation `λf. ABIND r s. f r s` satisfies the
 paper's four Horn clauses, then apply `Behavior.a_tfae`.
 
@@ -247,11 +270,6 @@ paper's four Horn clauses, then apply `Behavior.a_tfae`.
 pending arguments. `GenericABind.compose_binder_probe_iff` checks H2 at
 pure pending arguments.
 
-**Obstacle:** `Behavior.a_tfae` quantifies over elements of D. This route
-therefore also needs some SKJ term observationally equal to the generic
-interpretation, a definability theorem comparable to the construction of
-`Atm`. Prefer G4 unless the leastness proof can be adapted to observations
-in the extended syntax.
 
 ## G7. Reducer laws
 
