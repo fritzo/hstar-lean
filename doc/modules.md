@@ -21,6 +21,11 @@ specification, see [A characterizations](a-characterizations.md).
   fragment. [`GenericABindCounterexamples.lean`](../Hstar/GenericABindCounterexamples.lean)
   checks failures of applicative comparison inside live pairs and of
   contextual mismatch rewriting. See the [generic-pair audit](generic-abind-audit.md).
+- [`GenericABindApproximation.lean`](../Hstar/GenericABindApproximation.lean):
+  one exact SKJ pair for a complete successful flat head derivation.
+  [`ABindLocalBounds.lean`](../Hstar/ABindLocalBounds.lean) gives concrete
+  discharge, the balanced SEMI upper bound, and trace separation for
+  arbitrary admissible retractions.
 - [`AFusionSyntax.lean`](../Hstar/AFusionSyntax.lean): a total recognizer
   for a sandwich grammar, preservation under copying beta steps, and a
   finite compiled fusion function.

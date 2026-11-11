@@ -2,7 +2,9 @@ module
 
 public import Hstar.ABindBoxes
 public import Hstar.ABindFieldBoxes
+public import Hstar.ABindLocalBounds
 public import Hstar.GenericABindAdequacy
+public import Hstar.GenericABindApproximation
 public import Hstar.GenericABindCounterexamples
 public import Hstar.GenericABindFlat
 public import Hstar.GenericABindPure

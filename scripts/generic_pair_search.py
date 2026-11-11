@@ -136,6 +136,9 @@ class Machine:
 I = lam("i", var("i"))
 K = lam("k", lam("unused", var("k")))
 LOWER = lam("b", app(var("b"), TOP))
+DIAGONAL = lam("b", app(var("b"), var("b")))
+LEFT_PROBE = lam("b", app(var("b"), K, BOT))
+RIGHT_PROBE = lam("b", app(var("b"), app(K, I), BOT))
 R, S = var("r"), var("s")
 Z = var("z")
 
@@ -172,6 +175,8 @@ def main():
     parser.add_argument("--fuel", type=int, default=80)
     parser.add_argument("--samples", type=int, default=300)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--depth", type=int, default=4)
+    parser.add_argument("--nonlinear", action="store_true", help="also sample two nonlinear retractions")
     args = parser.parse_args()
     named_cases = {
         "shared cancellation": app(R, app(S, BOT)),
@@ -188,9 +193,12 @@ def main():
         "argument-headed": lam("z", app(Z, R, S)),
     }
     pairs = [(I, I), (DIV, BOT), (BOT, TOP), (LOWER, K), *(box_pair(k) for k in range(1, 7))]
+    if args.nonlinear:
+        # Each constant section is killed by self-application.
+        pairs += [(DIAGONAL, app(K, LEFT_PROBE)), (DIAGONAL, app(K, RIGHT_PROBE))]
     rng = Random(args.seed)
     dominance = approximation = upper = unknown = 0
-    random_cases = ((None, random_body(rng, 4, (R, S))) for _ in range(args.samples))
+    random_cases = ((None, random_body(rng, args.depth, (R, S))) for _ in range(args.samples))
     for name, body in (*named_cases.items(), *random_cases):
         result = Machine().observe(bind("r", "s", body), args.fuel)
         instances = [Machine().observe(substitute(body, {R: r, S: s}), args.fuel) for r, s in pairs]

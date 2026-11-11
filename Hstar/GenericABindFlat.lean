@@ -80,13 +80,14 @@ structure Head.Scoped (next last : Nat) (h : Head) : Prop where
   args : FlatStack last h.args
   atom : ∀ a, h.atom = some a → a.index < last
   fresh : ∀ z ∈ h.binders, next ≤ z ∧ z < last
+  bareRetract : ∀ a, h.atom = some (.retract a) → h.args = []
 
 private theorem Head.scoped_top {next last : Nat} (h : next ≤ last) : Head.Scoped next last .top := by
-  refine ⟨h, .nil _, ?_, ?_⟩ <;> simp [Head.top]
+  refine ⟨h, .nil _, ?_, ?_, ?_⟩ <;> simp [Head.top]
 
 private theorem Head.Scoped.prepend {next last : Nat} {h : Head} (hs : h.Scoped (next + 1) last) :
     (h.withBinder next).Scoped next last := by
-  refine ⟨Nat.le_trans (Nat.le_succ next) hs.advance, hs.args, hs.atom, ?_⟩
+  refine ⟨Nat.le_trans (Nat.le_succ next) hs.advance, hs.args, hs.atom, ?_, hs.bareRetract⟩
   intro z hz
   rcases List.mem_cons.mp hz with rfl | hz
   · exact ⟨le_rfl, hs.advance⟩
@@ -95,7 +96,8 @@ private theorem Head.Scoped.prepend {next last : Nat} {h : Head} (hs : h.Scoped 
 
 private theorem Head.Scoped.lower {next mid last : Nat} {h : Head}
     (hs : h.Scoped mid last) (he : next ≤ mid) : h.Scoped next last :=
-  ⟨Nat.le_trans he hs.advance, hs.args, hs.atom, fun z hz => ⟨Nat.le_trans he (hs.fresh z hz).1, (hs.fresh z hz).2⟩⟩
+  ⟨Nat.le_trans he hs.advance, hs.args, hs.atom,
+    fun z hz => ⟨Nat.le_trans he (hs.fresh z hz).1, (hs.fresh z hz).2⟩, hs.bareRetract⟩
 
 /-- Arguments and head atoms read back by the machine refer only to names
 already introduced. Its leading lambdas own fresh names. -/
@@ -109,9 +111,10 @@ theorem Exposes.scoped {next last : Nat} {t : Expr 0} {xs : List (Expr 0)} {h : 
     ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ run
   · intro _ _ _ _
     exact Head.scoped_top le_rfl
-  · intro _ _ _ _ ht hx
+  · intro _ _ _ hbare ht hx
     cases ht with
-    | atom a ha => exact ⟨le_rfl, hx, by rintro _ ⟨⟩; exact ha, by simp⟩
+    | atom a ha => exact ⟨le_rfl, hx, by rintro _ ⟨⟩; exact ha, by simp,
+        fun i he => hbare i (Option.some.inj he)⟩
   · intro _ _ _ _ _ _ _ ih ht hx
     cases ht with | app hf hx' => exact ih hf (.cons hx' hx)
   · intro _ _ _ _ _ _ _ ih _ hx

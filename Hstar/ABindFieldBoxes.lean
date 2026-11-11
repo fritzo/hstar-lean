@@ -6,6 +6,7 @@ import Hstar.AReduction
 import Hstar.ArgumentMasks
 import Hstar.BohmStrictness
 import Hstar.StrictPairCompleteness
+import Mathlib.Data.List.OfFn
 
 /-! Field-storing sections and exact retractions with several independent tests. -/
 
@@ -53,8 +54,13 @@ def decode (n : Nat) : Behavior :=
 theorem decode_section (n : Nat) (x : Behavior) : app (decode n) (app (pack n) x) = x := by
   rw [decode, stackMap_apply, section_apply, payloadSelector_apply]
 
+theorem decode_apply (n : Nat) (x : Behavior) :
+    app (decode n) x = applyList x (List.replicate n ⊤ ++ [payloadSelector n]) := by
+  rw [decode, stackMap_apply]
+  simp only [List.ofFn_const, List.reverse_replicate]
+
 /-- Each test is a concrete SKJ function that kills every unmodified section value. -/
-def SafeTest (n : Nat) (test : Behavior) : Prop :=
+@[expose] def SafeTest (n : Nat) (test : Behavior) : Prop :=
   ∀ x, app test (app (pack n) x) = ⊥
 
 /-- A shared retraction with any finite number of safe tests. -/

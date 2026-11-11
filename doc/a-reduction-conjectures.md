@@ -40,10 +40,10 @@ G6 Horn-clause route (alternative to G4)          G8 small families (side track)
 E1 counterexample search: run first, alongside G0
 ```
 
-**Next obligation:** G4 for finite structural head derivations using one
-field-storing section and a shared retraction assembled from safe tests.
+**Next obligation:** G3 from successful concrete head computations.
 `single_binder_adequacy` names `Dominance` and `Approximation` as premises.
-Full closed SKJA adequacy also needs a mixed-context comparison.
+`GenericABind.approximation` discharges the latter for the structural
+machine. Full closed SKJA adequacy also needs a mixed-context comparison.
 
 ## E1. Prototype and counterexample search
 
@@ -154,6 +154,11 @@ The key fact needed is that substitution preserves unsolvability, extended
 to the generic rules: if `b[r′/r, s′/s]` converges, then b converges.
 
 ## G4. Approximation
+
+**Proved for the structural machine** by
+`GenericABind.callback_exact_approximation`. The witness is one exact pair.
+The forwarding characterization connecting this machine to the SEMI
+obligation is part of G0.4.
 
 For every SKJ f and x₁…xₙ: if `ABIND r s. f r s x₁…xₙ` converges under the
 generic-pair rules, then some admissible SKJ pair (r′, s′) makes

@@ -1,0 +1,129 @@
+module
+
+public import Hstar.ABindFieldBoxes
+import Hstar.BohmStrictness
+import Hstar.ArgumentMasks
+import Hstar.PolynomialCasts
+
+/-! Alignment and separation of field-storing sections and rigid markers. -/
+
+public section
+
+namespace Hstar.GenericABind
+
+open Observation (Behavior)
+open Observation.Behavior
+open ABindFieldBoxes
+
+/-- A label's width reserves room for the observed arity shifts. -/
+inductive Label where
+  | sec (a : Nat)
+  | rigid (a : Nat)
+  deriving DecidableEq
+
+def Label.index : Label → Nat
+  | .sec a => 2 * a
+  | .rigid a => 2 * a + 1
+
+theorem Label.index_injective : Function.Injective Label.index := by
+  intro a b h
+  cases a <;> cases b <;> simp [Label.index] at h ⊢ <;> omega
+
+def Label.width (budget : Nat) (a : Label) : Nat := (2 * budget + 3) * (a.index + 1)
+
+theorem Label.width_gt (budget : Nat) (a : Label) : 2 * budget + 2 < a.width budget := by
+  have h : (2 * budget + 3) * 1 ≤ (2 * budget + 3) * (a.index + 1) :=
+    Nat.mul_le_mul_left _ (Nat.succ_le_succ (Nat.zero_le _))
+  simp only [Nat.mul_one] at h
+  change 2 * budget + 3 ≤ a.width budget at h
+  omega
+
+theorem Label.width_separated {budget : Nat} {a b : Label} (hne : a ≠ b)
+    {l r : Nat} (hl : l ≤ 2 * budget + 2) (hr : r ≤ 2 * budget + 2) :
+    a.width budget + l ≠ b.width budget + r := by
+  have ordered (a b : Label) (hi : a.index < b.index) (l r : Nat)
+      (hl : l ≤ 2 * budget + 2) :
+      a.width budget + l < b.width budget + r := by
+    have hb := Nat.mul_le_mul_left (2 * budget + 3) (show a.index + 1 + 1 ≤ b.index + 1 by omega)
+    rw [Nat.mul_add, Nat.mul_one] at hb
+    change a.width budget + (2 * budget + 3) ≤ b.width budget at hb
+    omega
+  have hi : a.index ≠ b.index := fun h => hne (Label.index_injective h)
+  rcases Nat.lt_or_gt_of_ne hi with h | h
+  · exact Nat.ne_of_lt (ordered a b h l r hl)
+  · exact Nat.ne_of_gt (ordered b a h r l hr)
+
+@[expose] def rigidValue (budget : Nat) (v : Nat → Bool) (a : Nat) : Behavior :=
+  if v a then app (pack ((Label.rigid a).width budget)) ⊥ else ⊤
+
+/-- A uniform decoder followed by any safe tests sends TOP to TOP. -/
+theorem decode_top (n : Nat) : app (decode n) ⊤ = ⊤ := by
+  rw [decode_apply, applyList_top]
+
+theorem pack_stack (n : Nat) (x k : Behavior) (fields tail : List Behavior)
+    (hlen : fields.length = n) :
+    applyList (app (pack n) x) (fields ++ k :: tail) =
+      applyList (applyList (app k x) fields) tail := by
+  obtain ⟨env, rfl⟩ := ReadbackScope.exists_reverse_ofFn fields hlen
+  rw [← List.singleton_append, ← List.append_assoc, applyList_append, section_apply]
+
+theorem pack_stack_top {n : Nat} (x : Behavior) (xs : List Behavior)
+    (h : xs[n]? = some ⊤) : applyList (app (pack n) x) xs = ⊤ := by
+  obtain ⟨hlt, he⟩ := List.getElem?_eq_some_iff.mp h
+  have ht := pack_stack n x ⊤ (xs.take n) (xs.drop (n + 1))
+    (by simp [Nat.min_eq_left hlt.le])
+  rw [← he, ← List.drop_eq_getElem_cons hlt, List.take_append_drop, he,
+    top_apply, applyList_top, applyList_top] at ht
+  exact ht
+
+theorem pack_stack_bot {n : Nat} (x : Behavior) (xs : List Behavior)
+    (h : xs[n]? = some ⊥) : applyList (app (pack n) x) xs = ⊥ := by
+  obtain ⟨hlt, he⟩ := List.getElem?_eq_some_iff.mp h
+  have ht := pack_stack n x ⊥ (xs.take n) (xs.drop (n + 1))
+    (by simp [Nat.min_eq_left hlt.le])
+  rw [← he, ← List.drop_eq_getElem_cons hlt, List.take_append_drop, he,
+    bot_apply, applyList_bot, applyList_bot] at ht
+  exact ht
+
+def clock (initial : List Behavior) (kill live : Nat) : List Behavior :=
+  initial ++ List.ofFn (fun i : Fin (max kill live + 1) =>
+    if initial.length + i.val = kill then (⊥ : Behavior) else ⊤)
+
+theorem clock_prefix (initial : List Behavior) (kill live : Nat) :
+    (clock initial kill live).take initial.length = initial := by
+  simp [clock]
+
+theorem clock_kill (initial : List Behavior) (kill live : Nat) (hk : initial.length ≤ kill) :
+    (clock initial kill live)[kill]? = some ⊥ := by
+  have hi : kill - initial.length < max kill live + 1 := by omega
+  rw [clock, List.getElem?_append_right hk, List.getElem?_ofFn, dite_eq_left hi]
+  simp [Nat.add_sub_of_le hk]
+
+theorem clock_live (initial : List Behavior) (kill live : Nat) (hl : initial.length ≤ live)
+    (hne : live ≠ kill) : (clock initial kill live)[live]? = some ⊤ := by
+  have hi : live - initial.length < max kill live + 1 := by omega
+  rw [clock, List.getElem?_append_right hl, List.getElem?_ofFn, dite_eq_left hi]
+  simp [Nat.add_sub_of_le hl, hne]
+
+/-- Chronological field projection with an arbitrary finite discriminator. -/
+def fieldSelectorAt (n : Nat) (i : Fin n) (d : Behavior) : Behavior :=
+  app (Polynomial.post (n + 1) d)
+    (Algebra.denote ((Hstar.Expr.var i.rev.castSucc : Hstar.Expr (Fin (n + 1))).abstractAll))
+
+theorem fieldSelectorAt_apply (n : Nat) (i : Fin n) (d x : Behavior) (fields : List Behavior)
+    (hlen : fields.length = n) (xi : Behavior) (hi : fields[i.val]? = some xi) :
+    applyList (app (fieldSelectorAt n i d) x) fields = app d xi := by
+  rw [fieldSelectorAt]
+  change applyList (app (Polynomial.post (n + 1) d) _) (x :: fields) = _
+  rw [Polynomial.post_apply _ _ _ _ (by simp [hlen])]
+  obtain ⟨env, rfl⟩ := ReadbackScope.exists_reverse_ofFn fields hlen
+  have he := Hstar.Expr.abstractAll_apply (.var i.rev.castSucc) (Fin.snoc env x)
+  rw [reverse_ofFn_snoc] at he
+  simp only [Algebra.eval, Fin.snoc_castSucc] at he
+  rw [he]
+  have hslot : ((List.ofFn env).reverse)[i.val]? = some (env i.rev) := by
+    simp [reverse_ofFn_eq, i.isLt]
+  rw [hi] at hslot
+  rw [Option.some.inj hslot]
+
+end Hstar.GenericABind

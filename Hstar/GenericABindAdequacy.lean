@@ -19,6 +19,24 @@ open Observation.Behavior
 def genericA : Expr 0 :=
   .lam (.bind (.app (.app (.var 2) (.var 1)) (.var 0)))
 
+private def embedContext : Observation.Context → Context 0 0
+  | .hole => .hole
+  | .appLeft c x => .appLeft (embedContext c) (.code x)
+  | .appRight f c => .appRight (.code f) (embedContext c)
+
+private theorem embedContext_projects (c : Observation.Context) (t : Code) :
+    Projects ((embedContext c).fill (.code t)) (c.fill t) := by
+  induction c with
+  | hole => exact .code _
+  | appLeft _ _ ih => exact .app ih (.code _)
+  | appRight _ _ ih => exact .app (.code _) ih
+
+theorem code_order_reflects {m n : Code} (h : Less (n := 0) (.code m) (.code n)) : Observation.Less m n := by
+  intro c hc
+  have hm := (embedContext_projects c m).converges_iff ((embedContext c).fill (.code m)).nameBound
+  have hn := (embedContext_projects c n).converges_iff ((embedContext c).fill (.code n)).nameBound
+  exact hn.mp (h (embedContext c) (hm.mpr hc))
+
 def CallbackConverges (f : Term) (xs : List Term) : Prop :=
   ∃ last h, Exposes 1
     (.app (.app (.code (.ofTerm f)) (.atom (.retract 0))) (.atom (.sec 0)))

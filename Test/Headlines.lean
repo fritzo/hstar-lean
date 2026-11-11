@@ -61,6 +61,17 @@ info: 'Hstar.GenericABind.code_converges_iff' depends on axioms: [propext, Quot.
 #guard_msgs in
 #print axioms Hstar.GenericABind.code_converges_iff
 /--
+info: @Hstar.GenericABind.code_order_reflects : ∀ {m n : Hstar.Observation.Code},
+  Hstar.GenericABind.Less (Hstar.GenericABind.Expr.code m) (Hstar.GenericABind.Expr.code n) → Hstar.Observation.Less m n
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.code_order_reflects
+/--
+info: 'Hstar.GenericABind.code_order_reflects' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.code_order_reflects
+/--
 info: Hstar.GenericABind.local_context_lemma_false : ∀ (a : ℕ),
   Hstar.GenericABind.ApplicativeLess (Hstar.GenericABind.Expr.code Hstar.Observation.Code.top)
       (Hstar.GenericABind.sectionBot a) ∧
@@ -146,6 +157,98 @@ info: 'Hstar.ABindFieldBoxes.forgedFieldCallback_top' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms Hstar.ABindFieldBoxes.forgedFieldCallback_top
+/--
+info: Hstar.GenericABind.callback_exact_approximation : ∀ (f : Hstar.Term) (xs : List Hstar.Term),
+  Hstar.GenericABind.CallbackConverges f xs →
+    ∃ r s,
+      Hstar.Algebra.comp r s = Hstar.Algebra.denote Hstar.Term.identity ∧
+        (((Hstar.Algebra.denote f).app r).app s).applyList (List.map Hstar.Algebra.denote xs) ≠ ⊥
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.callback_exact_approximation
+/--
+info: 'Hstar.GenericABind.callback_exact_approximation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.callback_exact_approximation
+/--
+info: Hstar.GenericABind.approximation : Hstar.GenericABind.Approximation
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.approximation
+/--
+info: 'Hstar.GenericABind.approximation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.approximation
+/--
+info: @Hstar.GenericABind.BadForward.exact_discriminator : ∀ {next last a : ℕ} {t : Hstar.GenericABind.Expr 0},
+  Hstar.GenericABind.BadForward next t a last →
+    Hstar.GenericABind.FlatAt next t →
+      a < next →
+        ∃ budget tests d,
+          Hstar.GenericABind.Tests.Safe budget tests ∧
+            d.app (Hstar.GenericABind.rigidValue budget (fun i => i == a) a) = ⊥ ∧
+              d.app
+                  (Hstar.GenericABind.exprValue budget (Hstar.GenericABind.Tests.realize budget tests) (fun i => i == a)
+                    t) =
+                ⊤
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.BadForward.exact_discriminator
+/--
+info: 'Hstar.GenericABind.BadForward.exact_discriminator' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.BadForward.exact_discriminator
+/--
+info: @Hstar.Observation.Behavior.retraction_balanced_upper : ∀ {n : ℕ} {r s m z : Hstar.Observation.Behavior},
+  Hstar.Algebra.Admissible r s →
+    ∀ (payload : (Fin n → Hstar.Observation.Behavior) → Hstar.Observation.Behavior)
+      (fields : (Fin n → Hstar.Observation.Behavior) → Fin n → Hstar.Observation.Behavior)
+      (tests : Fin n → Hstar.Observation.Behavior),
+      (∀ (env : Fin n → Hstar.Observation.Behavior),
+          m.applyList (List.ofFn env).reverse = (s.app (payload env)).applyList (List.ofFn (fields env)).reverse) →
+        (∀ (env : Fin n → Hstar.Observation.Behavior), payload env ≤ payload fun x => ⊤) →
+          (∀ (env : Fin n → Hstar.Observation.Behavior) (i : Fin n), fields env i ≤ (tests i).app (env i)) →
+            (payload fun x => ⊤) ≤ z →
+              (∀ (i : Fin n), (Hstar.Observation.Behavior.rawSemi.app (tests i)).app ⊥ ≤ z) → r.app m ≤ z
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.retraction_balanced_upper
+/--
+info: 'Hstar.Observation.Behavior.retraction_balanced_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.retraction_balanced_upper
+/--
+info: @Hstar.Observation.Behavior.retraction_join_trace_bound : ∀ {r s : Hstar.Observation.Behavior},
+  Hstar.Algebra.Admissible r s →
+    ∀ (terms : List (Hstar.Observation.Behavior × Hstar.Observation.Behavior)) (args : List Hstar.Observation.Code),
+      (∀ p ∈ terms, p.1 ≤ s.app p.2 ∧ args ∉ p.2.traces) →
+        args ∉ (r.app (List.foldr (fun x1 x2 => x1 ⊔ x2) ⊥ (List.map Prod.fst terms))).traces
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.retraction_join_trace_bound
+/--
+info: 'Hstar.Observation.Behavior.retraction_join_trace_bound' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.retraction_join_trace_bound
+/--
+info: @Hstar.Observation.Behavior.retraction_trace_separation : ∀ {r s input : Hstar.Observation.Behavior}
+  {args : List Hstar.Observation.Code},
+  Hstar.Algebra.Admissible r s →
+    args ∈ (r.app input).traces →
+      ∃ probe ∈ input.traces, ∀ (x : Hstar.Observation.Behavior), probe ∈ (s.app x).traces → args ∈ x.traces
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.retraction_trace_separation
+/--
+info: 'Hstar.Observation.Behavior.retraction_trace_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.retraction_trace_separation
 
 /-! ## Search additivity premises -/
 
