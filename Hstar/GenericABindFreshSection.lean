@@ -891,6 +891,14 @@ private theorem fresh_of_live {a n : Nat} {t : Expr n} (ht : LiveAt a t) :
 private def forwardingContext (a : Nat) : Context 1 0 :=
   .appRight (.atom (.retract a)) (.appLeft (.lam .hole) (.testSection a))
 
+private theorem retract_beta_head (a next last : Nat) (t : Expr 1) (x : Expr 0) (h : Head) :
+    Exposes next (retract a (.app (.lam t) x)) [] last h ↔
+      Exposes next (retract a (t.beta x)) [] last h := by
+  apply retract_congr_input_head
+  intro mid input
+  exact ⟨fun he => by cases he with | app he => cases he with | beta he => exact he,
+    fun he => .app (.beta he)⟩
+
 private theorem forwardingContext_observes (t : Expr 1) {a : Nat} (ha : t.nameBound ≤ a) :
     Observes ((forwardingContext a).fill t) ↔
       Converges (a + 1) (retract a (t.beta (.testSection a))) := by
@@ -898,14 +906,7 @@ private theorem forwardingContext_observes (t : Expr 1) {a : Nat} (ha : t.nameBo
     (retract a (.app (.lam t) (.testSection a))) ↔ _
   have hbound : (retract a (.app (.lam t) (.testSection a))).nameBound = a + 1 := by
     simp [retract, Expr.testSection, Expr.nameBound, Nat.max_eq_right (Nat.le_succ_of_le ha)]
-  rw [hbound]
-  have hstep (mid : Nat) (input : Head) :
-      Exposes (a + 1) (.app (.lam t) (.testSection a)) [] mid input ↔
-        Exposes (a + 1) (t.beta (.testSection a)) [] mid input :=
-    ⟨fun he => by cases he with | app he => cases he with | beta he => exact he,
-      fun he => .app (.beta he)⟩
-  exact ⟨fun ⟨last, h, he⟩ => ⟨last, h, (retract_congr_input_head hstep).mp he⟩,
-    fun ⟨last, h, he⟩ => ⟨last, h, (retract_congr_input_head hstep).mpr he⟩⟩
+  simp only [hbound, Converges, retract_beta_head]
 
 /-- A finite forwarding defect refutes contextual comparison with the
 ordinary variable. The closing context binds that variable to a fresh
@@ -927,5 +928,70 @@ theorem BadForward.not_less_var {t : Expr 1} {a last : Nat} (ha : t.nameBound �
   have hvar := (forwardingContext_observes (.var 0) (Nat.zero_le a)).mp
     (hle (forwardingContext a) hobs)
   exact retract_sectionBot_not_converges a _ hvar
+
+private theorem Expr.subst_after_rename {n m k : Nat} (t : Expr n)
+    (ρ : Fin n → Fin m) (σ : Fin m → Expr k) :
+    (t.rename ρ).subst σ = t.subst (fun i => σ (ρ i)) := by
+  induction t generalizing m k with
+  | var | code | atom => rfl
+  | app _ _ hf hx | join _ _ hf hx => simp only [Expr.rename, Expr.subst, hf, hx]
+  | lam _ h =>
+    simp only [Expr.rename, Expr.subst, h]
+    congr 2
+    funext i
+    exact Fin.cases rfl (fun _ => rfl) i
+  | bind _ h =>
+    simp only [Expr.rename, Expr.subst, h]
+    congr 2
+    funext i
+    exact Fin.cases rfl (fun j => Fin.cases rfl (fun _ => rfl) j) i
+
+private theorem Expr.subst_identity {n : Nat} (t : Expr n) : t.subst Expr.var = t := by
+  have hlift (m : Nat) : Expr.liftSub (Expr.var (n := m)) = Expr.var := by
+    funext i
+    exact Fin.cases rfl (fun _ => rfl) i
+  induction t with
+  | var | code | atom => rfl
+  | app _ _ hf hx | join _ _ hf hx => simp only [Expr.subst, hf, hx]
+  | lam _ h | bind _ h => simp only [Expr.subst, hlift, h]
+
+/-- The nominal form of `SEMI (λz. t) BOT` introduces a fresh pair. -/
+def semiTest (t : Expr 1) : Expr 0 :=
+  .bind (.app (.var 1) (.app ((.lam t : Expr 0).rename Fin.elim0)
+    (.app (.var 0) (.code .bot))))
+
+theorem semiTest_converges_iff (t : Expr 1) {a : Nat} (ha : t.nameBound ≤ a) :
+    Converges a (semiTest t) ↔
+      ∃ last, BadForward (a + 1) (t.beta (.atom (.rigid a))) a last := by
+  have ht := LiveAt.of_bound ha
+  obtain ⟨hfresh, hinj⟩ := fresh_of_live ht
+  have hb := (ht.weaken (Nat.le_succ a)).beta (.atom (.rigid a) (Nat.lt_succ_self _))
+  have hav := avoidBeta hfresh
+    (show (Expr.atom (.rigid a) : Expr 0).avoidsPair a from trivial)
+  have hr := fresh_section_test_iff hb (Nat.lt_succ_self a) hav
+  rw [Expr.injectRigid_beta, hinj] at hr
+  simp only [Expr.injectRigid, ite_true] at hr
+  have hclose :
+      (((.lam t : Expr 0).rename (Fin.elim0 : Fin 0 → Fin 2)).openPair a) = .lam t := by
+    rw [Expr.openPair, Expr.subst_after_rename]
+    have hid : (fun i : Fin 0 => Fin.cases (.atom (.sec a)) (fun _ => .atom (.retract a))
+        (Fin.elim0 (α := Fin 2) i)) = Expr.var := funext (fun i => Fin.elim0 i)
+    rw [hid, Expr.subst_identity]
+  have he : Converges a (semiTest t) ↔
+      Converges (a + 1) (retract a (.app (.lam t) (.testSection a))) := by
+    have hopen : (Expr.app (.var 1) (.app ((.lam t : Expr 0).rename Fin.elim0)
+        (.app (.var 0) (.code .bot)))).openPair a =
+        retract a (.app (.lam t) (.testSection a)) := by
+      change retract a (.app (((.lam t : Expr 0).rename Fin.elim0).openPair a) (.testSection a)) = _
+      rw [hclose]
+    constructor
+    · rintro ⟨last, h, he⟩
+      cases he with
+      | bind he => exact ⟨last, h, hopen ▸ he⟩
+    · rintro ⟨last, h, he⟩
+      exact ⟨last, h, .bind (hopen.symm ▸ he)⟩
+  rw [he]
+  change Converges (a + 1) (retract a (t.beta (.testSection a))) ↔ _ at hr
+  simpa only [Converges, retract_beta_head] using hr
 
 end Hstar.GenericABind

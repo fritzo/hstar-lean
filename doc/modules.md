@@ -23,6 +23,14 @@ specification, see [A characterizations](a-characterizations.md).
   contextual mismatch rewriting. See the [generic-pair audit](generic-abind-audit.md).
   [`GenericABindFreshSection.lean`](../Hstar/GenericABindFreshSection.lean)
   checks the exact nominal test for a forwarding defect.
+  [`GenericABindForwarding.lean`](../Hstar/GenericABindForwarding.lean)
+  realizes a defect with the concrete SEMI program and one exact assignment.
+- [`GenericABindDominance.lean`](../Hstar/GenericABindDominance.lean):
+  reduces single-binder dominance to the balanced retraction step.
+  [`GenericABindDischarge.lean`](../Hstar/GenericABindDischarge.lean)
+  checks head discharge for pure callbacks and pending arguments.
+  [`GenericABindHorn.lean`](../Hstar/GenericABindHorn.lean) checks the
+  upper bound and composition law with pure pending arguments.
 - [`GenericABindApproximation.lean`](../Hstar/GenericABindApproximation.lean):
   one exact SKJ pair per name in a complete successful head derivation.
   [`GenericABindSoundness.lean`](../Hstar/GenericABindSoundness.lean) checks

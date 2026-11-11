@@ -111,9 +111,25 @@ pair and applying that pair's retraction converges exactly when there is
 a finite structural defect. Other pair names may be live in the term,
 and the proof permits nested binders. `BadForward.not_less_var` uses
 the test as a closing context to refute comparison with a free
-variable whenever there is a finite structural defect. The converse,
-the contextual infimum, and agreement with concrete SKJ SEMI on
-extended inputs remain open.
+variable whenever there is a finite structural defect.
+`semiTest_converges_iff` checks the same test with a fresh ABIND.
+`BadForward.concrete_semi_top` gives one exact assignment to all live
+pairs under which the concrete SKJ SEMI applied to the abstraction and
+BOT returns TOP. The converse and the contextual infimum remain open.
+
+`dominance_of_balanced_retraction` reduces G3 to
+`BalancedRetractionStep`. The reduction preserves the pending concrete
+argument stack and uses strictness to obtain a smaller successful
+computation of the retraction argument. That supplies a generic exposure
+of the bare argument. The remaining exposures are all balanced and have
+no finite forwarding defect. The open step must extract a payload
+that succeeds with the original continuation.
+
+`discharge_unused_both_head`, `discharge_unused_retraction_head`, and
+`discharge_unused_section_head` prove G2 head comparisons for pure
+callbacks with pure pending arguments. `callback_div_top_bound` and
+`compose_binder_probe_iff` prove the corresponding pure head instances
+of H1 and H2 in G6.
 
 ## Review commands
 
@@ -124,6 +140,10 @@ lake env leanchecker --fresh Hstar.GenericABindApproximation
 lake env leanchecker --fresh Hstar.GenericABindSoundness
 lake env leanchecker --fresh Hstar.GenericABindCounterexamples
 lake env leanchecker --fresh Hstar.GenericABindFreshSection
+lake env leanchecker --fresh Hstar.GenericABindForwarding
+lake env leanchecker --fresh Hstar.GenericABindDominance
+lake env leanchecker --fresh Hstar.GenericABindDischarge
+lake env leanchecker --fresh Hstar.GenericABindHorn
 lake env leanchecker --fresh Hstar.ABindBoxes
 lake env leanchecker --fresh Hstar.ABindFieldBoxes
 python3 scripts/generic_pair_search.py --samples 30000 --fuel 45

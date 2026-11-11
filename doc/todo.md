@@ -12,10 +12,10 @@ dependencies and suggested proofs, are in
 refutations are in [the generic-pair audit](generic-abind-audit.md).
 
 - **G0.2** for atom-free source terms and **G0.4** for the full contextual
-  order. Relate finite forwarding defects to the SEMI obligation. The
-  applicative context lemma fails in a live pair's scope.
-- **G1** (preservation of SKJ order), **G2** (operational discharge), and
-  **G3** (dominance).
+  order. Prove the converse to the forwarding defect test and the infimum
+  characterization.
+- **G1** (preservation of SKJ order), **G2** (contextual discharge), and
+  **G3** (`BalancedRetractionStep`).
 - **G5** (closed SKJA adequacy) and **G6** (the Horn-clause route). The
   single-binder implication is checked. Closed SKJA adequacy also needs
   composition through mixed extended arguments.

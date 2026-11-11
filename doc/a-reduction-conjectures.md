@@ -40,10 +40,11 @@ G6 Horn-clause route (alternative to G4)          G8 small families (side track)
 E1 counterexample search: run first, alongside G0
 ```
 
-**Next obligation:** G3 from successful concrete head computations.
-`single_binder_adequacy` names `Dominance` and `Approximation` as premises.
-`GenericABind.approximation` discharges the latter for the structural
-machine. Full closed SKJA adequacy also needs a mixed-context comparison.
+**Next obligation:** `GenericABind.BalancedRetractionStep` for G3.
+`GenericABind.dominance_of_balanced_retraction` reduces the single-binder
+dominance direction to this premise. `GenericABind.approximation` discharges
+G4 for the structural machine. Full closed SKJA adequacy also needs a
+mixed-context comparison.
 
 ## E1. Prototype and counterexample search
 
@@ -109,8 +110,11 @@ decide `Nᵢ ⊑ zᵢ` correctly even when Nᵢ itself contains r and s.
 using a fresh pair and its section of BOT converges exactly when there
 is a finite structural defect. `GenericABind.BadForward.not_less_var`
 shows that every such defect gives a contextual counterexample to
-comparison with the free variable. The converse and agreement with the
-concrete SKJ SEMI program remain open.
+comparison with the free variable. `GenericABind.semiTest_converges_iff`
+checks the test expressed using ABIND itself.
+`GenericABind.BadForward.concrete_semi_top` gives a concrete SKJ SEMI
+rejection under one exact assignment to the live pairs. The converse
+and the contextual infimum remain open.
 
 ## G1. Conservativity
 
@@ -142,11 +146,22 @@ so behaves as TOP. Without s, r only receives terms with a different head,
 so it acts as DIV. Other pairs' r′ and s′ may still occur: for example
 `r′ (s x) = TOP = r′ TOP`.
 
+`GenericABind.discharge_unused_both_head`,
+`discharge_unused_retraction_head`, and `discharge_unused_section_head`
+check all three head comparisons for a pure body or one-field pure
+callback with pure pending arguments. The contextual equations remain open.
+
 ## G3. Dominance
 
 For every admissible SKJ pair (r′, s′) and every SKJ f and x₁…xₙ: if
 `f r′ s′ x₁…xₙ` converges, then `ABIND r s. f r s x₁…xₙ` converges under the
 generic-pair rules. Equivalently, A is below the generic interpretation.
+
+`GenericABind.dominance_of_balanced_retraction` checks the reduction to
+`BalancedRetractionStep`. Every remaining state is a successful concrete
+retraction call. Its generic input exposes a balanced section, every
+generic exposure matches that section, and no forwarding test fails.
+The literal cancellation case has already been discharged.
 
 Suggested proof: a simulation relating a generic term b to SKJ terms below
 `b[r′/r, s′/s]`, by induction on the SKJ convergence derivation. Each
@@ -208,6 +223,10 @@ paper's four Horn clauses, then apply `Behavior.a_tfae`.
   separate copies only lowers results, since
   `x = r (s x) ⊑ r (s′ x) = TOP`.
 - **H4**: this is G3.
+
+`GenericABind.callback_div_top_bound` checks H1 at pure callbacks and
+pending arguments. `GenericABind.compose_binder_probe_iff` checks H2 at
+pure pending arguments.
 
 **Obstacle:** `Behavior.a_tfae` quantifies over elements of D. This route
 therefore also needs some SKJ term observationally equal to the generic

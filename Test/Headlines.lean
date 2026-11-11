@@ -273,6 +273,123 @@ info: 'Hstar.GenericABind.BadForward.not_less_var' depends on axioms: [propext, 
 #guard_msgs in
 #print axioms Hstar.GenericABind.BadForward.not_less_var
 /--
+info: Hstar.GenericABind.semiTest_converges_iff : ∀ (t : Hstar.GenericABind.Expr 1) {a : ℕ},
+  t.nameBound ≤ a →
+    (Hstar.GenericABind.Converges a (Hstar.GenericABind.semiTest t) ↔
+      ∃ last,
+        Hstar.GenericABind.BadForward (a + 1) (t.beta (Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.rigid a)))
+          a last)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.semiTest_converges_iff
+/--
+info: 'Hstar.GenericABind.semiTest_converges_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.semiTest_converges_iff
+/--
+info: @Hstar.GenericABind.BadForward.concrete_semi_top : ∀ {a last : ℕ} {t : Hstar.GenericABind.Expr 1},
+  Hstar.GenericABind.LiveAt a t →
+    Hstar.GenericABind.BadForward (a + 1) (t.beta (Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.rigid a))) a
+        last →
+      ∃ atoms,
+        (∀ (i : ℕ),
+            Hstar.Algebra.comp (atoms (Hstar.GenericABind.Atom.retract i)) (atoms (Hstar.GenericABind.Atom.sec i)) =
+              Hstar.Algebra.denote Hstar.Term.identity) ∧
+          (Hstar.Observation.Behavior.rawSemi.app (Hstar.GenericABind.Expr.evalClosed atoms t.lam)).app ⊥ = ⊤
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.BadForward.concrete_semi_top
+/--
+info: 'Hstar.GenericABind.BadForward.concrete_semi_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.BadForward.concrete_semi_top
+/--
+info: Hstar.GenericABind.dominance_of_balanced_retraction : Hstar.GenericABind.BalancedRetractionStep →
+  Hstar.GenericABind.Dominance
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.dominance_of_balanced_retraction
+/--
+info: 'Hstar.GenericABind.dominance_of_balanced_retraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.dominance_of_balanced_retraction
+/--
+info: Hstar.GenericABind.discharge_unused_retraction_head : ∀ (f : Hstar.Observation.Code) (xs : List Hstar.Observation.Code),
+  (∃ last h,
+      Hstar.GenericABind.Exposes 0 ((Hstar.GenericABind.Expr.code f).app (Hstar.GenericABind.Expr.var 0)).bind
+        (List.map Hstar.GenericABind.Expr.code xs) last h) ↔
+    Hstar.Observation.Probe (f.app Hstar.Observation.Code.top) xs
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.discharge_unused_retraction_head
+/--
+info: 'Hstar.GenericABind.discharge_unused_retraction_head' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.discharge_unused_retraction_head
+/--
+info: Hstar.GenericABind.discharge_unused_section_head : ∀ (f : Hstar.Observation.Code) (xs : List Hstar.Observation.Code),
+  (∃ last h,
+      Hstar.GenericABind.Exposes 0 ((Hstar.GenericABind.Expr.code f).app (Hstar.GenericABind.Expr.var 1)).bind
+        (List.map Hstar.GenericABind.Expr.code xs) last h) ↔
+    Hstar.Observation.Probe (f.app (Hstar.Observation.Code.ofTerm Hstar.Term.div)) xs
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.discharge_unused_section_head
+/--
+info: 'Hstar.GenericABind.discharge_unused_section_head' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.discharge_unused_section_head
+/--
+info: Hstar.GenericABind.discharge_unused_both_head : ∀ (c : Hstar.Observation.Code) (xs : List Hstar.Observation.Code),
+  (∃ last h,
+      Hstar.GenericABind.Exposes 0 (Hstar.GenericABind.Expr.code c).bind (List.map Hstar.GenericABind.Expr.code xs) last
+        h) ↔
+    Hstar.Observation.Probe c xs
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.discharge_unused_both_head
+/--
+info: 'Hstar.GenericABind.discharge_unused_both_head' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.discharge_unused_both_head
+/--
+info: Hstar.GenericABind.callback_div_top_bound : ∀ (f : Hstar.Term) (xs : List Hstar.Term),
+  Hstar.GenericABind.CallbackConverges f xs →
+    Hstar.Observation.Probe
+      (((Hstar.Observation.Code.ofTerm f).app (Hstar.Observation.Code.ofTerm Hstar.Term.div)).app
+        Hstar.Observation.Code.top)
+      (List.map Hstar.Observation.Code.ofTerm xs)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.callback_div_top_bound
+/--
+info: 'Hstar.GenericABind.callback_div_top_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.callback_div_top_bound
+/--
+info: Hstar.GenericABind.compose_binder_probe_iff : ∀ (xs : List Hstar.Observation.Code),
+  (∃ last h,
+      Hstar.GenericABind.Exposes 0
+        (((Hstar.GenericABind.Expr.code Hstar.Observation.Code.compose).app (Hstar.GenericABind.Expr.var 1)).app
+            (Hstar.GenericABind.Expr.var 0)).bind
+        (List.map Hstar.GenericABind.Expr.code xs) last h) ↔
+    Hstar.Observation.Probe Hstar.Observation.Code.ident xs
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.compose_binder_probe_iff
+/--
+info: 'Hstar.GenericABind.compose_binder_probe_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.compose_binder_probe_iff
+/--
 info: @Hstar.Observation.Behavior.retraction_balanced_upper : ∀ {n : ℕ} {r s m z : Hstar.Observation.Behavior},
   Hstar.Algebra.Admissible r s →
     ∀ (payload : (Fin n → Hstar.Observation.Behavior) → Hstar.Observation.Behavior)
