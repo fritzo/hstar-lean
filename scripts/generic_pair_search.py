@@ -102,11 +102,8 @@ class Machine:
                         continue
                     payload, *forward = h.args
                     yield from self.heads(substitute(payload, dict.fromkeys(h.lambdas, TOP)), stack[1:], rest)
-                    for i, t in enumerate(forward):
-                        other_args = dict.fromkeys(h.lambdas, TOP)
-                        del other_args[h.lambdas[i]]
-                        if self.bad_forward(substitute(t, other_args), h.lambdas[i], rest):
-                            yield Head((), TOP, ())
+                    if self.bad_fields(h.lambdas, forward, rest):
+                        yield Head((), TOP, ())
             case "div" if stack:
                 if next(self.heads(stack[0], (), rest), None) is not None:
                     yield Head((), TOP, ())
@@ -123,7 +120,14 @@ class Machine:
         for h in self.heads(term, (), fuel):
             if h.atom != target or len(h.args) != len(h.lambdas):
                 return True
-            if any(self.bad_forward(t, z, fuel - 1) for t, z in zip(h.args, h.lambdas)):
+            if self.bad_fields(h.lambdas, h.args, fuel - 1):
+                return True
+        return False
+
+    def bad_fields(self, binders, fields, fuel):
+        for field, target in zip(fields, binders):
+            others = {z: TOP for z in binders if z != target}
+            if self.bad_forward(substitute(field, others), target, fuel):
                 return True
         return False
 
@@ -150,6 +154,28 @@ def box_pair(width):
     return lam("box", app(var("box"), *([TOP] * (width - 1)), I)), lam("payload", body)
 
 
+def abstract(names, body):
+    for name in reversed(names):
+        body = lam(name, body)
+    return body
+
+
+def field_pair(width):
+    names = [f"field{i}" for i in range(width)]
+    box = var("box")
+    payload = var("payload")
+    sec = abstract(["payload", *names, "selector"], app(var("selector"), payload, *map(var, names)))
+    decode = abstract(["payload", *names], payload)
+    tops = [TOP] * width
+    retraction = join(app(box, *tops, decode), app(DIV, app(box, *tops, BOT)))
+    for i, name in enumerate(names):
+        probe_args = tops[:]
+        probe_args[i] = BOT
+        selector = abstract(["payload", *names], app(DIV, var(name)))
+        retraction = join(retraction, app(box, *probe_args, selector))
+    return lam("box", retraction), sec
+
+
 def random_body(rng, depth, variables):
     leaves = (*variables, TOP, BOT, I, K)
     if depth == 0:
@@ -170,12 +196,62 @@ def random_body(rng, depth, variables):
             return app(random_body(rng, depth - 1, variables), random_body(rng, depth - 1, variables))
 
 
+def balanced_input(rng, depth):
+    def arm():
+        names = [f"eta{i}" for i in range(rng.randrange(4))]
+        rigids = tuple(map(var, names))
+        payload = random_body(rng, depth, (R, S, *rigids))
+        fields = []
+        for rigid in rigids:
+            eta = lam("extra", app(rigid, var("extra")))
+            fields.append(rng.choice((rigid, BOT, join(rigid, BOT), app(R, app(S, rigid)),
+                                      eta, app(R, app(S, eta)))))
+        return abstract(names, app(S, payload, *fields))
+
+    term = arm()
+    for _ in range(rng.randrange(3)):
+        term = join(term, arm())
+    return rng.choice((term, app(I, term), app(K, term, BOT)))
+
+
+def check_balanced(rng, depth, fuel, samples, pairs):
+    counted = candidates = timeouts = 0
+    retract = Term("retract", (-1,))
+    section = Term("section", (-1,))
+    for _ in range(samples):
+        argument = balanced_input(rng, depth)
+        continuation = tuple(rng.choice((BOT, TOP, I, K, app(R, app(S, BOT))))
+                             for _ in range(rng.randrange(4)))
+        machine = Machine()
+        heads = list(machine.heads(substitute(argument, {R: retract, S: section}), (), fuel))
+        balanced = bool(heads) and all(
+            h.atom == section and len(h.args) == len(h.lambdas) + 1
+            and not machine.bad_fields(h.lambdas, h.args[1:], fuel) for h in heads)
+        if machine.exhausted:
+            timeouts += 1
+            continue
+        if not balanced:
+            continue
+        counted += 1
+        body = app(R, argument, *continuation)
+        generic = Machine().observe(bind("r", "s", body), fuel)
+        if generic == "unknown":
+            timeouts += 1
+        if generic == "no head" and any(
+                Machine().observe(substitute(body, {R: r, S: s}), fuel) == "success" for r, s in pairs):
+            candidates += 1
+            print(f"balanced dominance candidate: {body}")
+    print(f"Balanced inputs {counted}/{samples}, dominance candidates {candidates}, timeouts {timeouts}.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fuel", type=int, default=80)
     parser.add_argument("--samples", type=int, default=300)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--depth", type=int, default=4)
+    parser.add_argument("--balanced-samples", type=int, default=0)
+    parser.add_argument("--field-boxes", action="store_true", help="also sample field-storing pairs")
     parser.add_argument("--nonlinear", action="store_true", help="also sample two nonlinear retractions")
     args = parser.parse_args()
     named_cases = {
@@ -193,6 +269,8 @@ def main():
         "argument-headed": lam("z", app(Z, R, S)),
     }
     pairs = [(I, I), (DIV, BOT), (BOT, TOP), (LOWER, K), *(box_pair(k) for k in range(1, 7))]
+    if args.field_boxes:
+        pairs += [field_pair(k) for k in range(6)]
     if args.nonlinear:
         # Each constant section is killed by self-application.
         pairs += [(DIAGONAL, app(K, LEFT_PROBE)), (DIAGONAL, app(K, RIGHT_PROBE))]
@@ -212,6 +290,8 @@ def main():
         elif (result == "no head" and "success" in instances) or (result == "success" and "success" not in instances):
             print(f"candidate: {body}")
     print(f"Dominance candidates {dominance}, missing sample witnesses {approximation}, H1 candidates {upper}, generic timeouts {unknown}.")
+    if args.balanced_samples:
+        check_balanced(rng, args.depth, args.fuel, args.balanced_samples, pairs)
 
 
 if __name__ == "__main__":

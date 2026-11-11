@@ -25,9 +25,9 @@ namespace Hstar.Observation
 theorem uniform_args_cost (index : Nat)
     (hcost : ∀ (t : HeadExpr (Fin 1)), (∀ x : Behavior, t.eval (fun _ => x) ≤ x) →
       ∀ x : Code, CostDemand index (t.instantiate (fun _ => x)) x)
-    {m : Nat} (args : List (HeadExpr (Fin m))) (xs : List (Fin m))
-    (h : ∀ env : Fin m → Behavior,
-      List.Forall₂ (· ≤ ·) (args.map (HeadExpr.eval env)) (xs.map env)) (codes : Fin m → Code) :
+    {α : Type} [DecidableEq α] (args : List (HeadExpr α)) (xs : List α)
+    (h : ∀ env : α → Behavior,
+      List.Forall₂ (· ≤ ·) (args.map (HeadExpr.eval env)) (xs.map env)) (codes : α → Code) :
     List.Forall₂ (CostDemand index) (args.map (HeadExpr.instantiate codes)) (xs.map codes) := by
   induction args generalizing xs with
   | nil =>
@@ -38,7 +38,7 @@ theorem uniform_args_cost (index : Nat)
     cases xs with
     | nil => have hh := h (fun _ => ⊤); cases hh
     | cons i xs =>
-      have ha : ∀ env : Fin m → Behavior, a.eval env ≤ env i := by
+      have ha : ∀ env : α → Behavior, a.eval env ≤ env i := by
         intro env
         cases h env with | cons hh _ => exact hh
       apply List.Forall₂.cons

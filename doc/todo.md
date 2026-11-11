@@ -15,10 +15,10 @@ refutations are in [the generic-pair audit](generic-abind-audit.md).
   order. Prove the converse to the forwarding defect test and the infimum
   characterization.
 - **G1** (preservation of SKJ order), **G2** (contextual discharge), and
-  **G3** (`BalancedRetractionStep`).
+  **G3** (`BalancedPayloadCoverage` is sufficient).
 - **G5** (closed SKJA adequacy) and **G6** (the Horn-clause route). The
-  single-binder implication is checked. Closed SKJA adequacy also needs
-  composition through mixed extended arguments.
+  concrete-to-generic implication follows from `AssignedDominance`,
+  which allows nested and higher-order use of a finite pair choice.
 
 ## Operational semantics of A in Pomagma
 

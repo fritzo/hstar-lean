@@ -31,6 +31,12 @@ specification, see [A characterizations](a-characterizations.md).
   checks head discharge for pure callbacks and pending arguments.
   [`GenericABindHorn.lean`](../Hstar/GenericABindHorn.lean) checks the
   upper bound and composition law with pure pending arguments.
+  [`GenericABindPayloadCoverage.lean`](../Hstar/GenericABindPayloadCoverage.lean)
+  reduces the remaining balanced retraction case to finite symbolic coverage.
+- [`GenericABindAssigned.lean`](../Hstar/GenericABindAssigned.lean):
+  finite dynamic choices preserve concrete observations of extended terms.
+  [`GenericABindAssignedLaws.lean`](../Hstar/GenericABindAssignedLaws.lean)
+  derives contextual discharge and forwarding from assigned dominance.
 - [`GenericABindApproximation.lean`](../Hstar/GenericABindApproximation.lean):
   one exact SKJ pair per name in a complete successful head derivation.
   [`GenericABindSoundness.lean`](../Hstar/GenericABindSoundness.lean) checks

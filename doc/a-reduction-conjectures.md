@@ -32,19 +32,20 @@ a-reduction.md §2.
 ## Dependency plan
 
 ```text
-G0 metatheory ──┬─> G1 conservativity ─┐
-                ├─> G2 discharge       │
-                ├─> G3 dominance ──────┼─> G5 generic pair ─> G7 reducer laws
-                └─> G4 approximation ──┘
-G6 Horn-clause route (alternative to G4)          G8 small families (side track)
-E1 counterexample search: run first, alongside G0
+G4 structural approximation (checked) ─> G5 generic-to-concrete (checked)
+Dynamic dominance (open) ──────────────> G5 concrete-to-generic
+                          ├────────────> G0.2 closed, G0.4 forwarding
+                          └────────────> G1 preservation, G2 contextual
+G0.2 live and G7 unrestricted mismatch rewriting (refuted)
+G3 single binder (open): finite payload coverage → balanced retraction → dominance
+G6 Horn-clause route (partial)       G8 boxes and adaptive family (checked)
+E1 bounded search (run)
 ```
 
-**Next obligation:** `GenericABind.BalancedRetractionStep` for G3.
-`GenericABind.dominance_of_balanced_retraction` reduces the single-binder
-dominance direction to this premise. `GenericABind.approximation` discharges
-G4 for the structural machine. Full closed SKJA adequacy also needs a
-mixed-context comparison.
+**Next obligation:** `GenericABind.BalancedPayloadCoverage` for G3.
+`GenericABind.dominance_of_payload_coverage` checks the reduction to this
+premise. For full G5, `GenericABind.AssignedDominance` asks for dynamic
+dominance with a finite choice of pairs at every binder opening.
 
 ## E1. Prototype and counterexample search
 
@@ -80,6 +81,7 @@ term.
 `GenericABind.code_converges_iff` checks the SKJ bridge for the head machine
 with finite structural forwarding defects. Agreement of that check with
 contextual SEMI belongs to G0.4.
+`GenericABind.converges_rebase_iff` checks independence of the fresh supply.
 
 **G0.2 (context lemma).** Applicative contexts `[·] N₁ … N_k`, with closed
 arguments in the extended syntax, suffice for the extended observational
@@ -162,6 +164,9 @@ generic-pair rules. Equivalently, A is below the generic interpretation.
 retraction call. Its generic input exposes a balanced section, every
 generic exposure matches that section, and no forwarding test fails.
 The literal cancellation case has already been discharged.
+`GenericABind.balanced_retraction_of_payload_coverage` discharges the
+cost descent when the input has a finite symbolic payload cover that
+retains its concrete demands. Coverage remains open.
 
 Suggested proof: a simulation relating a generic term b to SKJ terms below
 `b[r′/r, s′/s]`, by induction on the SKJ convergence derivation. Each
@@ -210,6 +215,9 @@ arguments or a compositionality argument. The explicit conditional
 theorem is `GenericABind.closed_adequacy_of_extended_comparisons`.
 `GenericABind.closed_adequacy_sound` proves the generic-to-concrete
 direction for the structural machine without these premises.
+`GenericABind.closed_adequacy_of_assigned_dominance` reduces the reverse
+direction to dynamic dominance under finite choices and avoids an
+applicative context lemma.
 
 ## G6. Horn-clause route (alternative to G4)
 

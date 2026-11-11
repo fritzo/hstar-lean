@@ -15,23 +15,27 @@ namespace Hstar.GenericABind
 open Observation (Behavior)
 open Observation.Behavior
 
-def abstractCore {n : Nat} (b : Hstar.Expr (Atom ⊕ Fin (n + 1))) : Hstar.Expr (Atom ⊕ Fin n) :=
+def abstractCore {α : Type} {n : Nat} (b : Hstar.Expr (α ⊕ Fin (n + 1))) : Hstar.Expr (α ⊕ Fin n) :=
   (b.rename (Sum.elim (fun a => some (.inl a)) (Fin.cases none (fun i => some (.inr i))))).abstract
 
-def Expr.toCore {n : Nat} : Expr n → Hstar.Expr (Atom ⊕ Fin n)
+def Expr.toCoreBy {α : Type} (live : Atom → α) (ctor : Hstar.Expr α) {n : Nat} :
+    Expr n → Hstar.Expr (α ⊕ Fin n)
   | .var i => .var (.inr i)
   | .code c => .const c.erase
-  | .atom a => .var (.inl a)
-  | .app f x => .app f.toCore x.toCore
-  | .join f x => .app (.app (.const .j) f.toCore) x.toCore
-  | .lam b => abstractCore b.toCore
-  | .bind b => .app (.const .aConstructor) (abstractCore (abstractCore b.toCore))
+  | .atom a => .var (.inl (live a))
+  | .app f x => .app (f.toCoreBy live ctor) (x.toCoreBy live ctor)
+  | .join f x => .app (.app (.const .j) (f.toCoreBy live ctor)) (x.toCoreBy live ctor)
+  | .lam b => abstractCore (b.toCoreBy live ctor)
+  | .bind b => .app (ctor.rename Sum.inl) (abstractCore (abstractCore (b.toCoreBy live ctor)))
+
+def Expr.toCore {n : Nat} (t : Expr n) : Hstar.Expr (Atom ⊕ Fin n) :=
+  t.toCoreBy id (.const .aConstructor)
 
 def Expr.denote {n : Nat} (atoms : Atom → Behavior) (env : Fin n → Behavior) (t : Expr n) : Behavior :=
   Algebra.eval (Sum.elim atoms env) t.toCore
 
-theorem abstractCore_apply {n : Nat} (atoms : Atom → Behavior) (env : Fin n → Behavior)
-    (b : Hstar.Expr (Atom ⊕ Fin (n + 1))) (x : Behavior) :
+theorem abstractCore_apply {α : Type} {n : Nat} (atoms : α → Behavior) (env : Fin n → Behavior)
+    (b : Hstar.Expr (α ⊕ Fin (n + 1))) (x : Behavior) :
     app (Algebra.eval (Sum.elim atoms env) (abstractCore b)) x =
       Algebra.eval (Sum.elim atoms (Fin.cases x env)) b := by
   change Algebra.app (Algebra.eval _ _) x = _

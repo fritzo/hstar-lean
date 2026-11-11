@@ -12,6 +12,11 @@ public import Hstar.GenericABindForwarding
 public import Hstar.GenericABindDominance
 public import Hstar.GenericABindDischarge
 public import Hstar.GenericABindHorn
+public import Hstar.GenericABindRelabel
+public import Hstar.GenericABindAssignedLaws
+public import Hstar.GenericABindAssignedOrder
+public import Hstar.GenericABindChoiceClock
+public import Hstar.GenericABindPayloadCoverage
 public import Hstar.GenericABindSoundness
 public import Hstar.GenericABindPure
 public import Hstar.PomagmaRules

@@ -390,6 +390,229 @@ info: 'Hstar.GenericABind.compose_binder_probe_iff' depends on axioms: [propext,
 #guard_msgs in
 #print axioms Hstar.GenericABind.compose_binder_probe_iff
 /--
+info: @Hstar.GenericABind.converges_rebase_iff : ∀ {next start : ℕ} {t : Hstar.GenericABind.Expr 0},
+  Hstar.GenericABind.LiveAt next t →
+    Hstar.GenericABind.LiveAt start t → (Hstar.GenericABind.Converges next t ↔ Hstar.GenericABind.Converges start t)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.converges_rebase_iff
+/--
+info: 'Hstar.GenericABind.converges_rebase_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.converges_rebase_iff
+/--
+info: Hstar.GenericABind.SKJA.converges_finite_choice : ∀ (m : Hstar.GenericABind.SKJA),
+  Hstar.Observation.Converges
+      (Hstar.GenericABind.SKJA.compile (Hstar.Observation.Code.ofTerm Hstar.Term.aConstructor) m) →
+    ∃ ps,
+      Hstar.Observation.Converges
+        (Hstar.GenericABind.SKJA.compile (Hstar.Observation.Code.ofTerm (Hstar.GenericABind.PairChoice.joinTerm ps)) m)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.SKJA.converges_finite_choice
+/--
+info: 'Hstar.GenericABind.SKJA.converges_finite_choice' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.SKJA.converges_finite_choice
+/--
+info: Hstar.GenericABind.pair_choice_head_cost : ∀ (ps : List Hstar.GenericABind.PairChoice) {fuel : ℕ}
+  {f : Hstar.Observation.Code} {args : List Hstar.Observation.Code},
+  Hstar.Observation.Within fuel (Hstar.Observation.Code.ofTerm (Hstar.GenericABind.PairChoice.joinTerm ps))
+      (f :: args) →
+    ∃ p ∈ ps,
+      ∃ cost < fuel,
+        Hstar.Observation.Within cost f
+          (Hstar.Observation.Code.ofTerm p.retractionTerm :: Hstar.Observation.Code.ofTerm p.sectionTerm :: args)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.pair_choice_head_cost
+/--
+info: 'Hstar.GenericABind.pair_choice_head_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.pair_choice_head_cost
+/--
+info: @Hstar.GenericABind.Expr.denoteWith_bind_choices : ∀ {n : ℕ} (ps : List Hstar.GenericABind.PairChoice)
+  (atoms : Hstar.GenericABind.Atom → Hstar.Observation.Behavior) (env : Fin n → Hstar.Observation.Behavior)
+  (t : Hstar.GenericABind.Expr (n + 2)),
+  Hstar.GenericABind.Expr.denoteWith (Hstar.GenericABind.PairChoice.joinValue ps) atoms env t.bind =
+    List.foldr (fun x1 x2 => x1 ⊔ x2) ⊥
+      (List.map
+        (fun p =>
+          Hstar.GenericABind.Expr.denoteWith (Hstar.GenericABind.PairChoice.joinValue ps) atoms
+            (fun i =>
+              Fin.cases (Hstar.Algebra.denote p.sectionTerm)
+                (fun i => Fin.cases (Hstar.Algebra.denote p.retractionTerm) env i) i)
+            t)
+        ps)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.Expr.denoteWith_bind_choices
+/--
+info: 'Hstar.GenericABind.Expr.denoteWith_bind_choices' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.Expr.denoteWith_bind_choices
+/--
+info: @Hstar.GenericABind.Expr.denote_finite_choice : ∀ {n : ℕ} (t : Hstar.GenericABind.Expr n)
+  (atoms : Hstar.GenericABind.Atom → Hstar.Observation.Behavior) (env : Fin n → Hstar.Observation.Behavior),
+  Hstar.GenericABind.Expr.denote atoms env t ≠ ⊥ →
+    ∃ ps, Hstar.GenericABind.Expr.denoteWith (Hstar.GenericABind.PairChoice.joinValue ps) atoms env t ≠ ⊥
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.Expr.denote_finite_choice
+/--
+info: 'Hstar.GenericABind.Expr.denote_finite_choice' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.Expr.denote_finite_choice
+/--
+info: Hstar.GenericABind.closed_adequacy_of_assigned_dominance : Hstar.GenericABind.AssignedDominance →
+  ∀ (m : Hstar.GenericABind.SKJA),
+    Hstar.GenericABind.Observes (Hstar.GenericABind.SKJA.insert Hstar.GenericABind.genericA m) ↔
+      Hstar.Observation.Converges
+        (Hstar.GenericABind.SKJA.compile (Hstar.Observation.Code.ofTerm Hstar.Term.aConstructor) m)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.closed_adequacy_of_assigned_dominance
+/--
+info: 'Hstar.GenericABind.closed_adequacy_of_assigned_dominance' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.closed_adequacy_of_assigned_dominance
+/--
+info: Hstar.GenericABind.code_order_preserves_of_assigned_dominance : Hstar.GenericABind.AssignedDominance →
+  ∀ {m n : Hstar.Observation.Code},
+    Hstar.Observation.Less m n →
+      Hstar.GenericABind.Less (Hstar.GenericABind.Expr.code m) (Hstar.GenericABind.Expr.code n)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.code_order_preserves_of_assigned_dominance
+/--
+info: 'Hstar.GenericABind.code_order_preserves_of_assigned_dominance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.code_order_preserves_of_assigned_dominance
+/--
+info: Hstar.GenericABind.closed_context_lemma_of_assigned_dominance : Hstar.GenericABind.AssignedDominance →
+  ∀ {x y : Hstar.GenericABind.Expr 0},
+    y.nameBound = 0 → Hstar.GenericABind.ClosedApplicativeLess x y → Hstar.GenericABind.Less x y
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.closed_context_lemma_of_assigned_dominance
+/--
+info: 'Hstar.GenericABind.closed_context_lemma_of_assigned_dominance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.closed_context_lemma_of_assigned_dominance
+/--
+info: Hstar.GenericABind.forwarding_context_iff_of_assigned_dominance : Hstar.GenericABind.AssignedDominance →
+  ∀ {t : Hstar.GenericABind.Expr 1} {a : ℕ},
+    t.nameBound ≤ a →
+      (Hstar.GenericABind.Less t (Hstar.GenericABind.Expr.var 0) ↔
+        ¬∃ last,
+            Hstar.GenericABind.BadForward (a + 1)
+              (t.beta (Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.rigid a))) a last)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.forwarding_context_iff_of_assigned_dominance
+/--
+info: 'Hstar.GenericABind.forwarding_context_iff_of_assigned_dominance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.forwarding_context_iff_of_assigned_dominance
+/--
+info: Hstar.GenericABind.contextual_discharge_both_of_assigned_dominance : Hstar.GenericABind.AssignedDominance →
+  ∀ {n : ℕ} (t : Hstar.GenericABind.Expr n),
+    have body := Hstar.GenericABind.Expr.rename (fun i => i.succ.succ) t;
+    Hstar.GenericABind.Less body.bind t ∧ Hstar.GenericABind.Less t body.bind
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_discharge_both_of_assigned_dominance
+/--
+info: 'Hstar.GenericABind.contextual_discharge_both_of_assigned_dominance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_discharge_both_of_assigned_dominance
+/--
+info: Hstar.GenericABind.contextual_discharge_retraction_of_assigned_dominance : Hstar.GenericABind.AssignedDominance →
+  ∀ {n : ℕ} (t : Hstar.GenericABind.Expr (n + 1)),
+    have body := Hstar.GenericABind.Expr.rename (Hstar.GenericABind.Expr.liftRen Fin.succ) t;
+    have result :=
+      Hstar.GenericABind.Expr.subst
+        (fun i => Fin.cases (Hstar.GenericABind.Expr.code Hstar.Observation.Code.top) Hstar.GenericABind.Expr.var i) t;
+    Hstar.GenericABind.Less body.bind result ∧ Hstar.GenericABind.Less result body.bind
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_discharge_retraction_of_assigned_dominance
+/--
+info: 'Hstar.GenericABind.contextual_discharge_retraction_of_assigned_dominance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_discharge_retraction_of_assigned_dominance
+/--
+info: Hstar.GenericABind.contextual_discharge_section_of_assigned_dominance : Hstar.GenericABind.AssignedDominance →
+  ∀ {n : ℕ} (t : Hstar.GenericABind.Expr (n + 1)),
+    have body := Hstar.GenericABind.Expr.rename Fin.succ t;
+    have result :=
+      Hstar.GenericABind.Expr.subst
+        (fun i =>
+          Fin.cases (Hstar.GenericABind.Expr.code (Hstar.Observation.Code.ofTerm Hstar.Term.div))
+            Hstar.GenericABind.Expr.var i)
+        t;
+    Hstar.GenericABind.Less body.bind result ∧ Hstar.GenericABind.Less result body.bind
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_discharge_section_of_assigned_dominance
+/--
+info: 'Hstar.GenericABind.contextual_discharge_section_of_assigned_dominance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_discharge_section_of_assigned_dominance
+/--
+info: @Hstar.Observation.admissible_payload_cover_cost : ∀ {k : ℕ} (r sec : Hstar.Observation.Code),
+  Hstar.Algebra.Admissible (Hstar.Observation.Behavior.ofCode r) (Hstar.Observation.Behavior.ofCode sec) →
+    ∀ (template : Hstar.Observation.HeadExpr (Fin k)),
+      (∀ (env : Fin k → Hstar.Observation.Behavior),
+          Hstar.Observation.HeadExpr.eval env template ≤
+            (Hstar.Observation.Behavior.ofCode sec).app (Hstar.Observation.payloadJoin env)) →
+        ∀ (payloads : Fin k → Hstar.Observation.Code) {fuel : ℕ} {args : List Hstar.Observation.Code},
+          Hstar.Observation.Within fuel r (Hstar.Observation.HeadExpr.instantiate payloads template :: args) →
+            ∃ i, ∃ cost < fuel, Hstar.Observation.Within cost (payloads i) args
+-/
+#guard_msgs in
+#check @Hstar.Observation.admissible_payload_cover_cost
+/--
+info: 'Hstar.Observation.admissible_payload_cover_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.admissible_payload_cover_cost
+/--
+info: Hstar.GenericABind.dominance_of_payload_coverage : Hstar.GenericABind.BalancedPayloadCoverage →
+  Hstar.GenericABind.Dominance
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.dominance_of_payload_coverage
+/--
+info: 'Hstar.GenericABind.dominance_of_payload_coverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.dominance_of_payload_coverage
+/--
 info: @Hstar.Observation.Behavior.retraction_balanced_upper : ∀ {n : ℕ} {r s m z : Hstar.Observation.Behavior},
   Hstar.Algebra.Admissible r s →
     ∀ (payload : (Fin n → Hstar.Observation.Behavior) → Hstar.Observation.Behavior)

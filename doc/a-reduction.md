@@ -2,7 +2,9 @@
 
 **Status: proposal with a checked head machine.** See the
 [generic-pair audit](generic-abind-audit.md) for exact proof status.
-G5 remains open. The head mismatch rule is unsound as a contextual
+`GenericABind.closed_adequacy_sound` proves that generic convergence
+implies concrete convergence for every closed SKJA program. The converse
+remains open. The head mismatch rule is unsound as a contextual
 rewrite under lambda, and applicative observations cannot compare values
 inside a live pair. The original checked claims C1–C6 are in
 [a-reduction-audit.md](a-reduction-audit.md).

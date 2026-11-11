@@ -38,6 +38,10 @@ results use the H* observation quotient and its union completion.
   `Hstar.ABindFieldBoxes.forgedFieldCallback_top` supplies an exact witness
   and proves the callback is TOP at A. Bounded sampling establishes no
   universal comparison.
+- `python3 scripts/generic_pair_search.py --samples 0 --balanced-samples 30000 --depth 5 --fuel 65 --nonlinear --field-boxes`
+  classified 30,000 balanced inputs with joins, η-expanded fields, nested
+  forwarding calls, and pending arguments. It found zero dominance
+  candidates and zero timeouts against 18 sample pairs.
 - **G8.1–G8.2.** `Behavior.boxPair_exact`, `Completion.boxPairs_le_A`, and
   `Completion.boxPairs_lt_A` resolve the box family. The callback
   `r (K (s TOP)) BOT` is BOT at every box pair and TOP at the admissible
@@ -69,6 +73,20 @@ for atom-free extended terms compiled with the concrete binder.
 implication with a context lemma for atom-free terms and both mixed
 applicative comparisons as premises. One-binder comparisons on pure
 arguments alone do not discharge the mixed premises.
+
+`SKJA.converges_finite_choice` retains a successful observation with one
+finite join of Boolean-accepted adaptive pairs substituted throughout the
+program. `Expr.denote_finite_choice` extends this to arbitrary live
+worlds. `Expr.denoteWith_bind_choices` computes each binder as a join of
+instances in which both fields use the same pair.
+`pair_choice_head_cost` also checks the operational opening step for the
+compiled finite join. A successful call selects one pair and leaves a
+strictly shorter successful computation of the callback on both fields
+and the original pending arguments.
+`closed_adequacy_of_assigned_dominance` uses this reduction to derive G5
+from dynamic dominance, independently of G0.2. The same premise gives
+the closed context lemma, G1 preservation, G2 contextual discharge, and
+the converse of the finite forwarding defect test.
 
 ## Exact approximation (G4)
 `GenericABind.callback_exact_approximation` gives a single concrete SKJ
@@ -125,6 +143,14 @@ of the bare argument. The remaining exposures are all balanced and have
 no finite forwarding defect. The open step must extract a payload
 that succeeds with the original continuation.
 
+`admissible_payload_cover_cost` proves strict cost descent for any
+symbolic input uniformly bounded by the section of a finite join of
+payload variables. It identifies those variables in spine inversion and
+uses a common join to recover the original argument bounds. The cost
+theorem retains the original continuation and allows nonlinear
+retractions. `dominance_of_payload_coverage` reduces G3 to synthesizing
+a finite template that retains the original input's bounded demands.
+
 `discharge_unused_both_head`, `discharge_unused_retraction_head`, and
 `discharge_unused_section_head` prove G2 head comparisons for pure
 callbacks with pure pending arguments. `callback_div_top_bound` and
@@ -144,6 +170,10 @@ lake env leanchecker --fresh Hstar.GenericABindForwarding
 lake env leanchecker --fresh Hstar.GenericABindDominance
 lake env leanchecker --fresh Hstar.GenericABindDischarge
 lake env leanchecker --fresh Hstar.GenericABindHorn
+lake env leanchecker --fresh Hstar.GenericABindRelabel
+lake env leanchecker --fresh Hstar.GenericABindAssignedLaws
+lake env leanchecker --fresh Hstar.GenericABindChoiceClock
+lake env leanchecker --fresh Hstar.GenericABindPayloadCoverage
 lake env leanchecker --fresh Hstar.ABindBoxes
 lake env leanchecker --fresh Hstar.ABindFieldBoxes
 python3 scripts/generic_pair_search.py --samples 30000 --fuel 45

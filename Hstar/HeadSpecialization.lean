@@ -27,10 +27,10 @@ theorem eval_subst {α β : Type} (σ : α → HeadExpr β) (env : β → Behavi
   | const => rfl
   | app f x hf hx => exact congrArg₂ Behavior.app hf hx
 
-def specialize {m : Nat} (env : Fin m → Code) (v : Fin m) (t : HeadExpr (Fin m)) : HeadExpr (Fin 1) :=
+def specialize {α : Type} [DecidableEq α] (env : α → Code) (v : α) (t : HeadExpr α) : HeadExpr (Fin 1) :=
   t.subst (fun i => if i = v then .var 0 else .const (env i))
 
-theorem instantiate_specialize {m : Nat} (env : Fin m → Code) (v : Fin m) (t : HeadExpr (Fin m)) :
+theorem instantiate_specialize {α : Type} [DecidableEq α] (env : α → Code) (v : α) (t : HeadExpr α) :
     (t.specialize env v).instantiate (fun _ => env v) = t.instantiate env := by
   rw [specialize, instantiate_subst]
   congr 1
@@ -39,8 +39,8 @@ theorem instantiate_specialize {m : Nat} (env : Fin m → Code) (v : Fin m) (t :
   · subst i; simp only [ite_true, instantiate]
   · simp only [hi, ite_false, instantiate]
 
-theorem specialize_bound {m : Nat} (env : Fin m → Code) (v : Fin m) (t : HeadExpr (Fin m))
-    (h : ∀ target : Fin m → Behavior, t.eval target ≤ target v) :
+theorem specialize_bound {α : Type} [DecidableEq α] (env : α → Code) (v : α) (t : HeadExpr α)
+    (h : ∀ target : α → Behavior, t.eval target ≤ target v) :
     ∀ x : Behavior, (t.specialize env v).eval (fun _ => x) ≤ x := by
   intro x
   rw [specialize, eval_subst]
