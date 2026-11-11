@@ -65,7 +65,7 @@ is also extensive, meaning `x ⊑ t x` for every x. DIV is the greatest
 strict function (a function sending bottom to bottom). V is the
 least-closure operator, and `P a b = V (a ⊔ b)` is closure intersection.
 `⟨r,s⟩ = λf. f r s` is a Church pair. Indexed pairs are independent unless
-stated otherwise. A vector such as `z⃗` denotes finitely many arguments.
+stated otherwise. A list such as `z₁…zₙ` denotes finitely many arguments.
 `Γ ⊢ a : A` is a typing judgment under assumptions Γ; `⟦·⟧` denotes a
 chosen interpretation. `ν` is the fresh-type binder notation in the cited
 work; NUWRAP names moving that binder through a lambda. SEMI, BOOOL,
@@ -232,8 +232,8 @@ discarding break confluence of related coercion rewriting.
 
 ## 3. Rejection
 
-**C3.1 (tamper at head).** If `M = λz⃗. s N⃗`, then `ABIND r s. M = ⊤`. If
-`M = λz⃗. rⱼ (sᵢ N) N⃗` for independent bound pairs i ≠ j, then the nested
+**C3.1 (tamper at head).** If `M = λz₁…zₖ. s N₁…Nₙ`, then `ABIND r s. M = ⊤`. If
+`M = λz₁…zₖ. rⱼ (sᵢ N) N₁…Nₙ` for independent bound pairs i ≠ j, then the nested
 binder is ⊤. **Proved as semantic contracts:** `aBind_section_head` handles any finite
 head argument list, and `aBind_nested_top` composes the two independent
 witnesses. Lambda prefixes are handled by extensionality, applying the

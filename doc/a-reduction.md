@@ -33,8 +33,8 @@ bodies of §4.
   wild-term reducer requires.
 - **Soundness and adequacy.** For closed SKJ terms, convergence under the
   rules must agree with convergence in H*.
-- **Search is unavoidable.** By `aConstructor_head_le_iff`, `A f x⃗`
-  converges iff some admissible pair makes `f r s x⃗` converge. This is Σ⁰₁,
+- **Search is unavoidable.** By `aConstructor_head_le_iff`, `A f x₁…xₙ`
+  converges iff some admissible pair makes `f r s x₁…xₙ` converge. This is Σ⁰₁,
   and `Atm` is a semi-decision procedure for it. A terminating rewrite system
   must therefore leave stuck forms.
 - **Reference semantics.** Choosing `A → ⟨r,s⟩` among the certified masked
@@ -50,9 +50,9 @@ to head reduction, and it extrudes ABIND from function position:
 binder before entering it. So `(λx. x x) (ABIND r s. M)` yields two
 independent pairs, while `ABIND r s. (λx. x x) M` shares one pair (C1.3).
 
-A head normal form is `λz⃗. h N⃗`, where h is a variable or a section s. A
+A head normal form is `λz₁…zₙ. h N₁…N_k`, where h is a variable or a section s. A
 closed term converges when some choice of join branches reaches a head
-normal form. In particular `s N⃗` converges for every N⃗, so code without r
+normal form. In particular `s N₁…N_k` converges for all N₁…N_k, so code without r
 cannot distinguish s from TOP.
 
 The retraction r is strict and waits for a head normal form
@@ -62,7 +62,7 @@ The retraction r is strict and waits for a head normal form
 |---|---|
 | M diverges | BOT |
 | M is a join | `r` distributes |
-| `h = s`, `k = n` | `N₀[TOP/z⃗] ∣ O₁ ∣ … ∣ Oₙ` |
+| `h = s`, `k = n` | `N₀[TOP/z₁…zₙ] ∣ O₁ ∣ … ∣ Oₙ` |
 | `h = s`, `k ≠ n` | TOP |
 | `h ≠ s`: another pair's section, a bound `zᵢ`, a bare r | TOP |
 
@@ -72,10 +72,10 @@ Each Oᵢ is the *forwarding obligation*
 Oᵢ = SEMI (λzᵢ. Nᵢ[TOP/zⱼ for j ≠ i]) BOT
 ```
 
-It equals BOT if `Nᵢ ⊑ zᵢ` for all z⃗, and TOP otherwise, since
+It equals BOT if `Nᵢ ⊑ zᵢ` for all z₁…zₙ, and TOP otherwise, since
 `SEMI f BOT` is BOT when `f ⊑ I` and TOP otherwise (`rawSemi_cases`).
 Monotonicity justifies the substitution of TOP for the other zⱼ. The
-contents `N₀[TOP/z⃗]` is the least x with `N₀ ⊑ x` for every z⃗.
+contents `N₀[TOP/z₁…zₙ]` is the least x with `N₀ ⊑ x` for all z₁…zₙ.
 
 Name discharge, from a.theory (C1.2 and the greatest-section and
 greatest-retraction laws):
@@ -158,8 +158,8 @@ successful observation uses a finite approximant, so some k reproduces it.
 
 ## 5. Stuck forms
 
-Under G5 the only stuck binders are `ABIND r s. λz⃗. y N⃗`, with y an argument
-variable and both r and s free in N⃗. Every other case reduces: an r-headed
+Under G5 the only stuck binders are `ABIND r s. λz₁…zₙ. y N₁…N_k`, with y an argument
+variable and both r and s free in N₁…N_k. Every other case reduces: an r-headed
 body by the table, an s-headed body to TOP, and a body missing r or s by
 discharge. These stuck forms are Böhm trees with a binder at the node, like
 restrictions in π-calculus normal forms. Comparing them is Π⁰₂, like any H*

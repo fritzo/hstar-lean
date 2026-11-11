@@ -244,7 +244,7 @@ central question.
 1. **A written case analysis may now pay off.** With approximation proved,
    one possible next step is a paper induction on the finite normal
    retraction `r₀`, with the section s arbitrary. The natural cases seem to be
-   `r₀ = ⊥`, a join `r₁ ⊔ r₂`, and a head form `λq y⃗. q M⃗`. Even a partial
+   `r₀ = ⊥`, a join `r₁ ⊔ r₂`, and a head form `λq y₁…yₙ. q M₁…Mₘ`. Even a partial
    write-up, with each case marked as proved, checked by search, or
    conjectural, could show either a proof outline or a missing generator.
    Inducting on the section instead, or on the pair's interaction, may

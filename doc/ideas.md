@@ -133,7 +133,7 @@ Rₙ q = λx₁…xₙ. q (λk. k x₁ … xₙ)
 
 - **Proved:** `ContinuationClosure.lean::continuationArity_apply` and
   `continuationTuple_apply` give the n-ary formula. Each `(Rₙ, C)` is exact, since
-  `Rₙ (C f) = λx⃗. (λk. k x⃗) f = f x⃗ = f` by eta.
+  `Rₙ (C f) = λx₁…xₙ. (λk. k x₁…xₙ) f = f x₁…xₙ = f` by eta.
 - **Follows from proved theorems:** no `(Rₙ, C)` is literally generated.
   Every generated section preserves joins
   (`SemiJoin.lean::GeneratedPair.preservesJoin`), and C does not

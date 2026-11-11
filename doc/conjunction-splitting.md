@@ -208,7 +208,7 @@ for every `n`, including zero (`killableUpper_killed`, `killableUpper_ne_top`).
   - If every `aᵢ = ⊥`, the left side is `s ⊥ⁿ = ⊥`.
   - Otherwise some `DIV aᵢ = ⊤`, so the right side is `⊤`.
 
-  Hence `s a⃗ ⊑ Uₙ a⃗` for all `a⃗`, and extensionality of H\* gives
+  Hence `s a₁ … aₙ ⊑ Uₙ a₁ … aₙ` for all `a₁ … aₙ`, and extensionality of H\* gives
   `s ⊑ Uₙ`. The Lean proof uses `Behavior.le_of_applyList_fin` from
   `HeadReadback.lean`; `killableUpper_apply` proves the finite term's exact
   evaluation equation.

@@ -47,10 +47,10 @@ proving either.
 
 *Task, not a theorem.* Implement generic-pair head reduction with bounded
 fuel, including the forwarding obligations, in a script. Compare
-`ABIND r s. f r s x⃗` with:
+`ABIND r s. f r s x₁…xₙ` with:
 
-- **lower bounds:** `f r′ s′ x⃗` for small admissible SKJ pairs, e.g. `(I,I)`, `(DIV,BOT)`, `(BOT,TOP)`, and the box pairs `(r_k, s_k)`;
-- **upper bounds:** `f DIV TOP x⃗` (H1) and the laws pinned in `Test/Headlines.lean`.
+- **lower bounds:** `f r′ s′ x₁…xₙ` for small admissible SKJ pairs, e.g. `(I,I)`, `(DIV,BOT)`, `(BOT,TOP)`, and the box pairs `(r_k, s_k)`;
+- **upper bounds:** `f DIV TOP x₁…xₙ` (H1) and the laws pinned in `Test/Headlines.lean`.
 
 Search adversarial bodies:
 
@@ -124,8 +124,8 @@ so it acts as DIV. Other pairs' r′ and s′ may still occur: for example
 
 ## G3. Dominance
 
-For every admissible SKJ pair (r′, s′) and every SKJ f and x⃗: if
-`f r′ s′ x⃗` converges, then `ABIND r s. f r s x⃗` converges under the
+For every admissible SKJ pair (r′, s′) and every SKJ f and x₁…xₙ: if
+`f r′ s′ x₁…xₙ` converges, then `ABIND r s. f r s x₁…xₙ` converges under the
 generic-pair rules. Equivalently, A is below the generic interpretation.
 
 Suggested proof: a simulation relating a generic term b to SKJ terms below
@@ -142,9 +142,9 @@ to the generic rules: if `b[r′/r, s′/s]` converges, then b converges.
 
 ## G4. Approximation
 
-For every SKJ f and x⃗: if `ABIND r s. f r s x⃗` converges under the
+For every SKJ f and x₁…xₙ: if `ABIND r s. f r s x₁…xₙ` converges under the
 generic-pair rules, then some admissible SKJ pair (r′, s′) makes
-`f r′ s′ x⃗` converge. With G0.2 and the head rule, this places the generic
+`f r′ s′ x₁…xₙ` converge. With G0.2 and the head rule, this places the generic
 interpretation below A in SKJA contexts.
 
 This is expected to be the hard step. Suggested route:
@@ -192,8 +192,8 @@ Given G5, prove that every rule marked "equation under G5" in the design
 doc's rule table is an observational equation. In particular:
 
 - **Normal forms.** Every closed term of the extended syntax with a head
-  normal form reduces to `λz⃗. h N⃗` or to `λz⃗. ABIND r s. y N⃗`, where y is a
-  variable and both r and s occur in N⃗.
+  normal form reduces to `λz₁…zₙ. h N₁…N_k` or to `λz₁…zₙ. ABIND r s. y N₁…N_k`, where y is a
+  variable and both r and s occur in N₁…N_k.
 - **Old laws as instances.** Re-derive C1.1–C1.3, C3.1, C3.2, fusion, T2.4
   and the a.theory laws from the rules. The existing Lean theorems then act
   as regression tests.
