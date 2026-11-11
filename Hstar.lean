@@ -22,6 +22,8 @@ public import Hstar.GenericABindFullAdequacy
 public import Hstar.GenericABindRetractionOrder
 public import Hstar.GenericABindProjectionScope
 public import Hstar.GenericABindPayloadScope
+public import Hstar.GenericABindInfimum
+public import Hstar.GenericABindReducerLaws
 public import Hstar.UnionProjection
 public import Hstar.GenericABindPayloadCoverage
 public import Hstar.GenericABindPayloadComposition

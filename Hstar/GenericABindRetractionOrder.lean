@@ -2,9 +2,10 @@ module
 
 import Hstar.GenericABindApproximation
 import Hstar.BohmStrictness
-public import Hstar.GenericABindScoped
 import Hstar.GenericABindAssignedOrder
 import Hstar.GenericABindFullAdequacy
+public import Hstar.GenericABindFreshSection
+import Hstar.GenericABindRelabel
 public import Hstar.Constants
 import Hstar.GenericABindContextualLaws
 
@@ -129,5 +130,25 @@ theorem retractionInfimum_of_diverges {a : Nat} {m : Expr 0}
 theorem retractionInfimum_of_unit {a : Nat} {m : Expr 0}
     (h : Less m ((Expr.atom (.sec a)).app ((Expr.atom (.retract a)).app m))) : RetractionInfimum a m :=
   ⟨fun _ hx => contextual_retraction_lower_bound hx, fun _ hy => hy _ h⟩
+
+theorem semiTest_contextual_cases {t : Expr 1} {a : Nat} (ha : t.nameBound ≤ a) :
+    (Less t (.var 0) → Less (semiTest t) (.code (.ofTerm .bottom)) ∧
+      Less (.code (.ofTerm .bottom)) (semiTest t)) ∧
+    (¬ Less t (.var 0) → Less (semiTest t) (.code .top) ∧ Less (.code .top) (semiTest t)) := by
+  have hlive : LiveAt a (semiTest t) :=
+    .bind (.app (.var _) (.app ((LiveAt.lam (LiveAt.of_bound ha)).rename Fin.elim0)
+      (.app (.var _) (.code _))))
+  constructor
+  · intro h
+    refine ⟨contextual_le_bot_of_diverges ?_, contextual_bot_le _⟩
+    intro hr
+    exact (forwarding_context_iff ha).mp h
+      ((semiTest_converges_iff t ha).mp (converges_rebase (LiveAt.of_bound le_rfl) hlive hr))
+  · intro h
+    have hbad : ∃ last, BadForward (a + 1) (t.beta (.atom (.rigid a))) a last := by
+      by_contra hn
+      exact h ((forwarding_context_iff ha).mpr hn)
+    obtain ⟨last, hb⟩ := hbad
+    exact ⟨contextual_le_top _, top_le_of_exposes hlive (hb.semiTest_exposes_top ha)⟩
 
 end Hstar.GenericABind

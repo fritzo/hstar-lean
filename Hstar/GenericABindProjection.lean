@@ -61,40 +61,74 @@ private theorem round_rename {n m : Nat} (t : Expr n) (ρ : Fin n → Fin m) (ns
   | lam _ ih => simp only [Expr.rename, Expr.round, ih]
   | bind _ ih => simp only [Expr.rename, Expr.round, ih]
 
+theorem LiveAt.round_above {n base : Nat} {t : Expr n} (ht : LiveAt base t)
+    (ns : List Nat) (hn : ∀ name ∈ ns, base ≤ name) : t.round ns = t := by
+  induction ht with
+  | var | code => rfl
+  | atom a ha =>
+    cases a with
+    | rigid a =>
+      have h : a ∉ ns := fun hm => Nat.not_lt_of_ge (hn a hm) ha
+      simp [Expr.round, h]
+    | retract | sec => rfl
+  | app _ _ hf hx | join _ _ hf hx => simp only [Expr.round, hf, hx]
+  | lam _ ih | bind _ ih => simp only [Expr.round, ih]
+
 def pairChoiceCode (ps : List PairChoice) : Code := .ofTerm (PairChoice.joinTerm ps)
 
-inductive CodeProjection (ps : List PairChoice) (env : CodeAssignment) :
-    {n : Nat} → Expr n → HeadExpr (Fin n) → Prop where
-  | var {n} (i : Fin n) : CodeProjection ps env (.var i) (.var i)
-  | code {n} (c : Code) : CodeProjection ps env (.code (n := n) c) (.const c)
-  | atom {n} (a : Atom) : CodeProjection ps env (.atom (n := n) a) (.const (env a))
-  | constructorCode (n : Nat) : CodeProjection ps env
-      (genericA.rename (Fin.elim0 : Fin 0 → Fin n)) (.const (pairChoiceCode ps))
-  | app {n} {f x : Expr n} {c d} : CodeProjection ps env f c → CodeProjection ps env x d →
-      CodeProjection ps env (.app f x) (.app c d)
-  | join {n} {f x : Expr n} {c d} : CodeProjection ps env f c → CodeProjection ps env x d →
-      CodeProjection ps env (.join f x) (.app (.app (.const .j) c) d)
-  | lam {n} {t : Expr (n + 1)} {c} : CodeProjection ps env t c →
-      CodeProjection ps env t.lam c.abstract
-  | bind {n} {t : Expr (n + 2)} {c} : CodeProjection ps env t c →
-      CodeProjection ps env t.bind (.app (.const (pairChoiceCode ps)) c.abstract.abstract)
-  | frozen {n} {t : Expr 0} {c} : CodeProjection ps env t c →
-      CodeProjection ps env (t.rename (Fin.elim0 : Fin 0 → Fin n)) (.const (c.instantiate Fin.elim0))
+/-- Extra closed code leaves used by a scoped replay proof. Every such
+leaf is fixed below one initial supply, where its concrete projection
+can depend on the live assignment. -/
+structure ProjectionExtension where
+  base : Nat
+  project : List PairChoice → CodeAssignment → Expr 0 → Code → Prop
+  live : ∀ {ps env t c}, project ps env t c → LiveAt base t
+  change : ∀ {ps env env' t c}, project ps env t c →
+    (∀ atom, atom.index < base → env' atom = env atom) → project ps env' t c
 
-namespace CodeProjection
+def ProjectionExtension.empty : ProjectionExtension where
+  base := 0
+  project := fun _ _ _ _ => False
+  live := False.elim
+  change := fun h _ => h
+
+inductive ScopedCodeProjection (extra : ProjectionExtension) (ps : List PairChoice) (env : CodeAssignment) :
+    {n : Nat} → Expr n → HeadExpr (Fin n) → Prop where
+  | var {n} (i : Fin n) : ScopedCodeProjection extra ps env (.var i) (.var i)
+  | code {n} (c : Code) : ScopedCodeProjection extra ps env (.code (n := n) c) (.const c)
+  | atom {n} (a : Atom) : ScopedCodeProjection extra ps env (.atom (n := n) a) (.const (env a))
+  | constructorCode (n : Nat) : ScopedCodeProjection extra ps env
+      (genericA.rename (Fin.elim0 : Fin 0 → Fin n)) (.const (pairChoiceCode ps))
+  | app {n} {f x : Expr n} {c d} : ScopedCodeProjection extra ps env f c → ScopedCodeProjection extra ps env x d →
+      ScopedCodeProjection extra ps env (.app f x) (.app c d)
+  | join {n} {f x : Expr n} {c d} : ScopedCodeProjection extra ps env f c → ScopedCodeProjection extra ps env x d →
+      ScopedCodeProjection extra ps env (.join f x) (.app (.app (.const .j) c) d)
+  | lam {n} {t : Expr (n + 1)} {c} : ScopedCodeProjection extra ps env t c →
+      ScopedCodeProjection extra ps env t.lam c.abstract
+  | bind {n} {t : Expr (n + 2)} {c} : ScopedCodeProjection extra ps env t c →
+      ScopedCodeProjection extra ps env t.bind (.app (.const (pairChoiceCode ps)) c.abstract.abstract)
+  | frozen {n} {t : Expr 0} {c} : ScopedCodeProjection extra ps env t c →
+      ScopedCodeProjection extra ps env (t.rename (Fin.elim0 : Fin 0 → Fin n)) (.const (c.instantiate Fin.elim0))
+
+  | primitive {n} {t : Expr 0} {c} : extra.project ps env t c →
+      ScopedCodeProjection extra ps env (t.rename (Fin.elim0 : Fin 0 → Fin n)) (.const c)
+
+abbrev CodeProjection := ScopedCodeProjection ProjectionExtension.empty
+
+namespace ScopedCodeProjection
 
 private theorem liftRen_leaf {n m : Nat} (ρ : Fin n → Fin m) :
     Leaf.lift (fun i => .inl (ρ i)) = fun i => .inl (Expr.liftRen ρ i) :=
   funext (fun i => Fin.cases rfl (fun _ => rfl) i)
 
-theorem rename {ps : List PairChoice} {env : CodeAssignment} {n m : Nat}
-    {t : Expr n} {c : HeadExpr (Fin n)} (h : CodeProjection ps env t c) (ρ : Fin n → Fin m) :
-    CodeProjection ps env (t.rename ρ) (c.subst (fun i => .var (ρ i))) := by
+theorem rename {extra : ProjectionExtension} {ps : List PairChoice} {env : CodeAssignment} {n m : Nat}
+    {t : Expr n} {c : HeadExpr (Fin n)} (h : ScopedCodeProjection extra ps env t c) (ρ : Fin n → Fin m) :
+    ScopedCodeProjection extra ps env (t.rename ρ) (c.subst (fun i => .var (ρ i))) := by
   induction h generalizing m with
   | var i => exact .var _
   | code c => exact .code c
   | atom a => exact .atom a
-  | constructorCode n => simpa only [Expr.rename_closed, HeadExpr.subst] using constructorCode (ps := ps) (env := env) m
+  | constructorCode n => simpa only [Expr.rename_closed, HeadExpr.subst] using constructorCode (extra := extra) (ps := ps) (env := env) m
   | app _ _ hf hx => exact .app (hf ρ) (hx ρ)
   | join _ _ hf hx => exact .join (hf ρ) (hx ρ)
   | @lam n t c ht ih =>
@@ -106,51 +140,59 @@ theorem rename {ps : List PairChoice} {env : CodeAssignment} {n m : Nat}
     have he' := HeadExpr.abstract_subst c (fun i => .inl (Expr.liftRen ρ i))
     rw [liftRen_leaf] at he he'
     simp only [Leaf.expr, Sum.elim_inl] at he he'
-    change CodeProjection ps env _ (.app (.const _) (c.abstract.abstract.subst _))
+    change ScopedCodeProjection extra ps env _ (.app (.const _) (c.abstract.abstract.subst _))
     rw [← he, ← he']
     exact .bind (ih (Expr.liftRen (Expr.liftRen ρ)))
   | frozen ht _ =>
     rw [Expr.rename_closed]
     exact .frozen ht
 
-private theorem liftSub_project {ps : List PairChoice} {env : CodeAssignment} {n m : Nat}
+  | primitive h =>
+    rw [Expr.rename_closed]
+    exact .primitive h
+
+private theorem liftSub_project {extra : ProjectionExtension} {ps : List PairChoice} {env : CodeAssignment} {n m : Nat}
     {σ : Fin n → Expr m} {τ : Fin n → Leaf m}
-    (h : ∀ i, CodeProjection ps env (σ i) (τ i).expr) (i : Fin (n + 1)) :
-    CodeProjection ps env (Expr.liftSub σ i) (Leaf.lift τ i).expr := by
+    (h : ∀ i, ScopedCodeProjection extra ps env (σ i) (τ i).expr) (i : Fin (n + 1)) :
+    ScopedCodeProjection extra ps env (Expr.liftSub σ i) (Leaf.lift τ i).expr := by
   refine Fin.cases (.var 0) (fun j => ?_) i
   have hj := (h j).rename (Fin.succ : Fin m → Fin (m + 1))
   cases he : τ j <;>
     simpa only [Expr.liftSub, Leaf.lift, Fin.cases_succ, he, Sum.map, Leaf.expr, Sum.elim, Function.comp_apply, id_eq,
       HeadExpr.subst] using hj
 
-theorem subst {ps : List PairChoice} {env : CodeAssignment} {n m : Nat}
-    {t : Expr n} {c : HeadExpr (Fin n)} (h : CodeProjection ps env t c)
+theorem subst {extra : ProjectionExtension} {ps : List PairChoice} {env : CodeAssignment} {n m : Nat}
+    {t : Expr n} {c : HeadExpr (Fin n)} (h : ScopedCodeProjection extra ps env t c)
     (σ : Fin n → Expr m) (τ : Fin n → Leaf m)
-    (hs : ∀ i, CodeProjection ps env (σ i) (τ i).expr) :
-    CodeProjection ps env (t.subst σ) (c.subst (fun i => (τ i).expr)) := by
+    (hs : ∀ i, ScopedCodeProjection extra ps env (σ i) (τ i).expr) :
+    ScopedCodeProjection extra ps env (t.subst σ) (c.subst (fun i => (τ i).expr)) := by
   induction h generalizing m with
   | var i => exact hs i
   | code c => exact .code c
   | atom a => exact .atom a
   | constructorCode n =>
-    simpa only [Expr.subst_closed, HeadExpr.subst] using constructorCode (ps := ps) (env := env) m
+    simpa only [Expr.subst_closed, HeadExpr.subst] using constructorCode (extra := extra) (ps := ps) (env := env) m
   | app _ _ hf hx => exact .app (hf σ τ hs) (hx σ τ hs)
   | join _ _ hf hx => exact .join (hf σ τ hs) (hx σ τ hs)
   | lam ht ih =>
     rw [← HeadExpr.abstract_subst]
     exact .lam (ih (Expr.liftSub σ) (Leaf.lift τ) (liftSub_project hs))
   | @bind n t c ht ih =>
-    change CodeProjection ps env _ (.app (.const _) (c.abstract.abstract.subst _))
+    change ScopedCodeProjection extra ps env _ (.app (.const _) (c.abstract.abstract.subst _))
     rw [← HeadExpr.abstract_subst, ← HeadExpr.abstract_subst]
     exact .bind (ih _ _ (liftSub_project (liftSub_project hs)))
   | frozen ht _ =>
     rw [Expr.subst_closed]
     exact .frozen ht
 
-theorem change {ps : List PairChoice} {env env' : CodeAssignment}
-    {n : Nat} {t : Expr n} {c : HeadExpr (Fin n)} (h : CodeProjection ps env t c) {next : Nat}
-    (ht : LiveAt next t) (agree : ∀ a, a.index < next → env' a = env a) :
-    CodeProjection ps env' t c := by
+  | primitive h =>
+    rw [Expr.subst_closed]
+    exact .primitive h
+
+theorem change {extra : ProjectionExtension} {ps : List PairChoice} {env env' : CodeAssignment}
+    {n : Nat} {t : Expr n} {c : HeadExpr (Fin n)} (h : ScopedCodeProjection extra ps env t c) {next : Nat}
+    (hbase : extra.base ≤ next) (ht : LiveAt next t) (agree : ∀ a, a.index < next → env' a = env a) :
+    ScopedCodeProjection extra ps env' t c := by
   induction h with
   | var i => exact .var i
   | code c => exact .code c
@@ -177,10 +219,12 @@ theorem change {ps : List PairChoice} {env env' : CodeAssignment}
       rwa [Expr.rename_closed, Expr.subst_closed, Expr.rename_closed_zero] at hq'
     exact .frozen (ih hu)
 
-theorem round {ps : List PairChoice} {env : CodeAssignment}
-    {n : Nat} {t : Expr n} {c : HeadExpr (Fin n)} (h : CodeProjection ps env t c)
-    (ns : List Nat) (fuel : Nat) :
-    ∃ d, CodeProjection ps env (t.round ns) d ∧ TemplateDemand fuel c d := by
+  | primitive h => exact .primitive (extra.change h (fun a ha => agree a (Nat.lt_of_lt_of_le ha hbase)))
+
+theorem round {extra : ProjectionExtension} {ps : List PairChoice} {env : CodeAssignment}
+    {n : Nat} {t : Expr n} {c : HeadExpr (Fin n)} (h : ScopedCodeProjection extra ps env t c)
+    (ns : List Nat) (hns : ∀ a ∈ ns, extra.base ≤ a) (fuel : Nat) :
+    ∃ d, ScopedCodeProjection extra ps env (t.round ns) d ∧ TemplateDemand fuel c d := by
   induction h with
   | var i => exact ⟨_, .var i, .var i⟩
   | code c => exact ⟨_, .code c, .const (CostDemand.refl _ _)⟩
@@ -210,5 +254,25 @@ theorem round {ps : List PairChoice} {env : CodeAssignment}
     obtain ⟨b, hp, hc⟩ := ih
     exact ⟨_, by rw [round_rename]; exact .frozen hp, .const (hc.instantiate Fin.elim0)⟩
 
-end CodeProjection
+  | primitive h =>
+    refine ⟨_, ?_, .const (CostDemand.refl _ _)⟩
+    rw [round_rename, (extra.live h).round_above ns hns]
+    exact .primitive h
+
+theorem embed {extra : ProjectionExtension} {ps : List PairChoice} {env : CodeAssignment}
+    {n : Nat} {t : Expr n} {p : HeadExpr (Fin n)} (h : CodeProjection ps env t p) :
+    ScopedCodeProjection extra ps env t p := by
+  induction h with
+  | var i => exact .var i
+  | code c => exact .code c
+  | atom a => exact .atom a
+  | constructorCode n => exact .constructorCode n
+  | app _ _ hf hx => exact .app hf hx
+  | join _ _ hf hx => exact .join hf hx
+  | lam _ ih => exact .lam ih
+  | bind _ ih => exact .bind ih
+  | frozen _ ih => exact .frozen ih
+  | primitive h => exact h.elim
+
+end ScopedCodeProjection
 end Hstar.GenericABind

@@ -3,16 +3,6 @@
 Please move proofs / refutations out of this file once complete.
 This file should contain only remaining tasks.
 
-## The generic pair for ABIND
-
-Proposal: [a-reduction.md](a-reduction.md). Conjectures, with statements,
-dependencies and suggested proofs, are in
-[a-reduction-conjectures.md](a-reduction-conjectures.md). Pomagma's
-`type_constructor_design.md` cites the same IDs. Checked results and
-refutations are in [the generic-pair audit](generic-abind-audit.md).
-
-- **G0.4** contextual infimum characterization of the live retraction.
-
 ## Operational semantics of A in Pomagma
 
 The proved and refuted tasks, exact theorem names, counterexamples, and review

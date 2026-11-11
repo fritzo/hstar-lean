@@ -4,8 +4,9 @@ import Hstar.ABindLocalBounds
 import Hstar.AReduction
 import Hstar.Semi
 public import Hstar.GenericABindAssigned
+public import Hstar.BasicTypes
 import Hstar.GenericABindAssignedOrder
-import Hstar.GenericABindFreshSection
+public import Hstar.GenericABindFreshSection
 
 /-! The dynamic dominance premise transfers concrete discharge and
 SEMI comparisons to full contextual comparisons of extended terms. -/
@@ -74,11 +75,22 @@ theorem forwarding_context_iff_of_assigned_dominance (dom : AssignedDominance)
     rw [Expr.denote_lam_apply, Behavior.identity_apply, he] at hr
     exact hr
 
-private theorem contextual_eq_of_denote (dom : AssignedDominance) {n : Nat} {t u : Expr n}
+theorem contextual_eq_of_denote (dom : AssignedDominance) {n : Nat} {t u : Expr n}
     (h : ∀ atoms env, t.denote atoms env = u.denote atoms env) :
     Less t u ∧ Less u t :=
   ⟨SemanticLess.less_of_assigned_dominance dom (fun atoms _ env => (h atoms env).le),
     SemanticLess.less_of_assigned_dominance dom (fun atoms _ env => (h atoms env).ge)⟩
+
+theorem semiTest_eq_rawSemi_of_assigned_dominance (dom : AssignedDominance) (t : Expr 1) :
+    let u := ((Expr.code (.ofTerm .rawSemi)).app t.lam).app (.code (.ofTerm .bottom))
+    Less (semiTest t) u ∧ Less u (semiTest t) := by
+  dsimp only
+  apply contextual_eq_of_denote dom
+  intro atoms env
+  have he : env = Fin.elim0 := funext (fun i => Fin.elim0 i)
+  subst env
+  simp only [Expr.denote_app, Expr.denote_code, ← Behavior.denote_eq, denote_bottom]
+  exact denote_semiTest t atoms
 
 theorem contextual_discharge_both_of_assigned_dominance (dom : AssignedDominance)
     {n : Nat} (t : Expr n) :

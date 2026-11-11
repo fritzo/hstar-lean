@@ -46,7 +46,7 @@ theorem assigned_dominance : AssignedDominance := by
   obtain ⟨pad, hpad⟩ := hconv
   obtain ⟨fuel, hw⟩ := hpad.bounded
   obtain ⟨last, h, hr, _⟩ := (replay_and_forwarding fuel).1 ps env hadm' next t _
-    [] [] (List.replicate pad .top) ht (.nil _) (.ofProjection hp) .nil hw
+    [] [] (List.replicate pad .top) (Nat.zero_le _) ht (.nil _) (.ofProjection hp) .nil hw
   exact ⟨last, h, hr⟩
 
 theorem extended_adequacy {t : Expr 0} (ht : t.nameBound = 0) (atoms : Atom → Behavior) :

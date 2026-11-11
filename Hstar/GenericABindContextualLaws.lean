@@ -4,9 +4,11 @@ import Hstar.GenericABindSoundness
 public import Hstar.ALeastness
 import Hstar.PaperExamples
 public import Hstar.GenericABindAdequacy
-import Hstar.GenericABindAssignedLaws
 import Hstar.GenericABindAssignedOrder
 import Hstar.GenericABindFullAdequacy
+public import Hstar.BasicTypes
+public import Hstar.GenericABindFreshSection
+import Hstar.GenericABindAssignedLaws
 
 /-! Contextual consequences of dynamic dominance for the extended
 syntax, including the finite SKJ representative of the generic binder. -/
@@ -29,6 +31,11 @@ theorem code_order_iff {m n : Code} : Less (n := 0) (.code m) (.code n) ↔ Obse
 theorem forwarding_context_iff {t : Expr 1} {a : Nat} (ha : t.nameBound ≤ a) :
     Less t (.var 0) ↔ ¬ ∃ last, BadForward (a + 1) (t.beta (.atom (.rigid a))) a last :=
   forwarding_context_iff_of_assigned_dominance assigned_dominance ha
+
+theorem semiTest_eq_rawSemi (t : Expr 1) :
+    let u := ((Expr.code (.ofTerm .rawSemi)).app t.lam).app (.code (.ofTerm .bottom))
+    Less (semiTest t) u ∧ Less u (semiTest t) :=
+  semiTest_eq_rawSemi_of_assigned_dominance assigned_dominance t
 
 theorem contextual_discharge_both {n : Nat} (t : Expr n) :
     let body := t.rename (fun i => i.succ.succ)

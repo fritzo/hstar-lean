@@ -12,19 +12,6 @@ namespace Hstar.GenericABind
 
 open Observation (HeadExpr)
 
-theorem LiveAt.round_above {n base : Nat} {t : Expr n} (ht : LiveAt base t)
-    (ns : List Nat) (hn : ∀ name ∈ ns, base ≤ name) : t.round ns = t := by
-  induction ht with
-  | var | code => rfl
-  | atom a ha =>
-    cases a with
-    | rigid a =>
-      have h : a ∉ ns := fun hm => Nat.not_lt_of_ge (hn a hm) ha
-      simp [Expr.round, h]
-    | retract | sec => rfl
-  | app _ _ hf hx | join _ _ hf hx => simp only [Expr.round, hf, hx]
-  | lam _ ih | bind _ ih => simp only [Expr.round, ih]
-
 theorem CodeProjection.relabel {ps : List PairChoice} {env env' : CodeAssignment}
     {n : Nat} {t : Expr n} {p : HeadExpr (Fin n)} (h : CodeProjection ps env t p)
     (ρ : Nat → Nat) (agree : ∀ a, env' (a.relabel ρ) = env a) :
@@ -46,5 +33,6 @@ theorem CodeProjection.relabel {ps : List PairChoice} {env env' : CodeAssignment
   | frozen _ ih =>
     rw [Expr.relabel_rename]
     exact .frozen ih
+  | primitive h => exact h.elim
 
 end Hstar.GenericABind

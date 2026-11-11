@@ -1,13 +1,13 @@
 # The generic pair: a proposed semantics for ABIND
 
-**Status: checked closed adequacy.** See the
+**Checked adequacy and contextual retraction characterization.** See the
 [generic-pair audit](generic-abind-audit.md) for exact proof status.
 `GenericABind.closed_adequacy` proves both directions for the structural
 head machine on every closed SKJA program, and
 `GenericABind.extended_adequacy` covers atom-free extended terms.
-The head mismatch rule is unsound as a contextual
-rewrite under lambda, and applicative observations cannot compare values
-inside a live pair. The original checked claims C1–C6 are in
+`GenericABind.retractionInfimum` proves the contextual greatest-lower-bound
+characterization. Head mismatch under lambda and the literal single-pair
+head grammar have checked counterexamples. The original checked claims C1–C6 are in
 [a-reduction-audit.md](a-reduction-audit.md).
 
 Notation follows Pomagma's design doc
@@ -27,10 +27,9 @@ pair:
 - the retraction r is the greatest left inverse of s.
 
 **G5 (generic pair).** `ABIND r s. M` equals M reduced with the rules of §2,
-in every context in which r and s do not occur. If G5 holds, `A x` has an
-operational meaning for every x. The only search left is the join choice
-already present in SKJ, and the only stuck forms are the argument-headed
-bodies of §4.
+in every context in which r and s do not occur. The checked machine takes
+beta before inspecting the body of a lambda with a pending argument.
+Variable-headed spines may retain several pairs as in §5.
 
 ## 1. Requirements
 
@@ -90,7 +89,7 @@ ABIND r s. M  =  M[TOP/s]    if r ∉ FV(M)
 ABIND r s. M  =  M[DIV/r]    if s ∉ FV(M)
 ```
 
-**Intended characterisation (G0.4).** The table computes
+**Checked characterisation (G0.4).** The head machine computes
 `r M = ⊓{x | M ⊑ s x}`, and TOP if there is no such x. Here ⊑ compares
 Böhm trees up to η, with s treated as a free variable that only r can
 recognise. Consequently `r (s x) = x` exactly. Also r is strict and
@@ -119,8 +118,8 @@ preserves joins, and r applied to another pair's section is TOP.
 
 ## 4. Agreement with checked results
 
-All entries are *checked by hand* under the rules of §2, assuming G0.3 and
-G0.4.
+The [generic-pair audit](generic-abind-audit.md) gives the checked
+contextual and head versions of these comparisons.
 
 | Checked fact | Under the generic-pair rules |
 |---|---|
@@ -133,8 +132,8 @@ G0.4.
 | `ABIND r s. f (s∘r) = f TOP` | `λx. s (r x)` returns an s-headed term on every argument, so it is TOP-like to f |
 | T2.4, `AIndexedRewriting.confluent` | the word fragment of cancellation and mismatch |
 | C2.3, `upper_rewriting_not_confluent` | s is never weakened, so the fork does not arise |
-| C3.1, `aBind_section_head` | an s-headed body converges in every context |
-| C3.2, `ABIND r s. λy. y (s M) = λy. y TOP` | `s M` is TOP-like to y |
+| C3.1, `aBind_section_head` | the binder's section-headed body makes the whole binder TOP |
+| C3.2, `ABIND r s. λy. y (s M) = λy. y TOP` | choosing the safety pair gives `y TOP`, which also bounds every instance |
 | `A c BOT TOP BOT = BOT`, `c r s = K (K I) ∣ r∘s` (`ALeastnessExample.a_lt_u`) | `K (K I) BOT TOP BOT ∣ r (s BOT) TOP BOT = BOT` |
 | SEMI cases, `rawSemi_cases` | `SEMI K`: `r (λb. s h)` has `k = 0 ≠ n = 1`, giving TOP |
 | Church cast rejects `λh x. x x` | `r (s x (s x))` has `k = 1 ≠ n = 0`, giving TOP |
@@ -164,19 +163,17 @@ its final selector.
 
 ## 5. Stuck forms
 
-Under G5 the only stuck binders are `ABIND r s. λz₁…zₙ. y N₁…N_k`, with y an argument
-variable and both r and s free in N₁…N_k. Every other case reduces: an r-headed
-body by the table, an s-headed body to TOP, and a body missing r or s by
-discharge. These stuck forms are Böhm trees with a binder at the node, like
-restrictions in π-calculus normal forms. Comparing them is Π⁰₂, like any H*
-comparison. The design doc gives their rounding interval.
+A variable-headed spine can retain several pair binders. In
+`λy. ABIND r s. ABIND t u. y r s t u`, all four arguments survive in
+the unique head exposure. `GenericABind.single_pair_head_grammar_false`
+checks this counterexample to the literal single-pair grammar.
 
 ## 6. Risks
 
 - **Forgery (G4).** A body can measure the arity of `s x` and build a fake
   image of s. Approximating pairs must be chosen per observation, fresh
-  relative to the body. *Hunch:* no single uniform SKJ family of pairs
-  suffices (G8).
+  relative to the body. G8 gives an explicit decidable adaptive family
+  whose completed supremum equals A.
 - **Forwarding obligations.** G0.4 must show that the table's clauses,
   including the SEMI obligations and the TOP substitution in N₀, compute the
   infimum characterisation. This includes bodies with joins and other pairs.

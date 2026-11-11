@@ -32,7 +32,8 @@ specification, see [A characterizations](a-characterizations.md).
   [`GenericABindHorn.lean`](../Hstar/GenericABindHorn.lean) checks the
   upper bound and composition law with pure pending arguments.
   [`GenericABindPayloadCoverage.lean`](../Hstar/GenericABindPayloadCoverage.lean)
-  reduces the remaining balanced retraction case to finite symbolic coverage.
+  gives a sufficient condition for balanced retraction in terms of finite
+  symbolic coverage.
 - [`GenericABindAssigned.lean`](../Hstar/GenericABindAssigned.lean):
   finite dynamic choices preserve concrete observations of extended terms.
   [`GenericABindAssignedLaws.lean`](../Hstar/GenericABindAssignedLaws.lean)
@@ -56,6 +57,10 @@ specification, see [A characterizations](a-characterizations.md).
   [`GenericABindRetractionOrder.lean`](../Hstar/GenericABindRetractionOrder.lean)
   checks the retraction's join law, cross-name mismatch, and the extreme
   cases of its contextual infimum.
+  [`GenericABindInfimum.lean`](../Hstar/GenericABindInfimum.lean) proves
+  the full contextual infimum, and
+  [`GenericABindReducerLaws.lean`](../Hstar/GenericABindReducerLaws.lean)
+  checks binder equations and refutes the single-pair head grammar.
 - [`GenericABindApproximation.lean`](../Hstar/GenericABindApproximation.lean):
   one exact SKJ pair per name in a complete successful head derivation.
   [`GenericABindSoundness.lean`](../Hstar/GenericABindSoundness.lean) checks

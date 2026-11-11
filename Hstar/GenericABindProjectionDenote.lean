@@ -123,6 +123,8 @@ theorem CodeProjection.eval {ps : List PairChoice} {env : CodeAssignment} {n : N
     have hf : (fun i : Fin 0 => ofCode (Fin.elim0 i)) = Fin.elim0 := funext (fun i => Fin.elim0 i)
     simpa only [HeadExpr.eval, hf] using (HeadExpr.eval_instantiate Fin.elim0 c).symm
 
+  | primitive h => exact h.elim
+
 theorem CodeProjection.exists_template (ps : List PairChoice) (env : CodeAssignment)
     {n : Nat} (t : Expr n) : ∃ p, CodeProjection ps env t p := by
   induction t with

@@ -934,6 +934,29 @@ def semiTest (t : Expr 1) : Expr 0 :=
   .bind (.app (.var 1) (.app ((.lam t : Expr 0).rename Fin.elim0)
     (.app (.var 0) (.code .bot))))
 
+theorem BadForward.semiTest_exposes_top {t : Expr 1} {a last : Nat} (ha : t.nameBound ≤ a)
+    (h : BadForward (a + 1) (t.beta (.atom (.rigid a))) a last) :
+    Exposes a (semiTest t) [] last .top := by
+  have ht := LiveAt.of_bound ha
+  have hb := (ht.weaken (Nat.le_succ a)).beta (.atom (.rigid a) (Nat.lt_succ_self _))
+  obtain ⟨hfresh, hinj⟩ := fresh_of_live ht
+  have hi : (t.beta (.atom (.rigid a))).injectRigid a = t.beta (.testSection a) := by
+    rw [Expr.injectRigid_beta, hinj]
+    simp [Expr.injectRigid]
+  have hr := h.fresh_section_test hb (Nat.lt_succ_self _)
+    (avoidBeta hfresh (show (Expr.atom (.rigid a) : Expr 0).avoidsPair a from trivial))
+  rw [hi] at hr
+  have hclose : (((.lam t : Expr 0).rename (Fin.elim0 : Fin 0 → Fin 2)).openPair a) = .lam t := by
+    rw [Expr.openPair, Expr.subst_after_rename]
+    have hid : (fun i : Fin 0 => Fin.cases (.atom (.sec a)) (fun _ => .atom (.retract a))
+        (Fin.elim0 (α := Fin 2) i)) = Expr.var := funext (fun i => Fin.elim0 i)
+    rw [hid, Expr.subst_identity]
+  apply Exposes.bind
+  change Exposes (a + 1)
+    (retract a (.app (((.lam t : Expr 0).rename Fin.elim0).openPair a) (.testSection a))) [] last .top
+  rw [hclose, retract_beta_head]
+  exact hr
+
 theorem semiTest_converges_iff (t : Expr 1) {a : Nat} (ha : t.nameBound ≤ a) :
     Converges a (semiTest t) ↔
       ∃ last, BadForward (a + 1) (t.beta (.atom (.rigid a))) a last := by

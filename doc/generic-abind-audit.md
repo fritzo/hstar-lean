@@ -5,6 +5,10 @@ The [proposal](a-reduction.md) and
 ABIND and its agreement with the finite SKJ implementation of A. The concrete
 results use the H* observation quotient and its union completion.
 
+G0.1, G0.3, G0.4, G1–G6, and G8 are proved in the scopes given below.
+G0.2 holds for atom-free terms and fails in a live pair. G7's
+unrestricted rewrite system and single-pair head grammar are refuted.
+
 ## Head rules and contexts
 
 - **G0.1.** `GenericABind.Expr` uses de Bruijn indices for lambda and ABIND.
@@ -28,6 +32,15 @@ results use the H* observation quotient and its union completion.
   at rigid z, as checked by `lambda_mismatch_head`. Rewriting the body to
   TOP changes the observation. The prescribed beta-first machine diverges
   on the source and converges on the rewrite.
+- **G7 head grammar.** `GenericABind.single_pair_head_grammar_false`
+  checks that the unique head of
+  `λy. ABIND r s. ABIND t u. y r s t u` retains both pair names.
+  `contextual_bind_apply`, `strict_pair_sharing`,
+  `contextual_bind_section_head`, and `contextual_bind_argument_section`
+  check positive instances of C1.1, C1.3, C3.1, and C3.2. The contextual
+  discharge theorems cover C1.2 and the greatest-section and
+  greatest-retraction equations. Concrete SKJ equations transfer
+  through `SKJA.contextual_order_iff`.
 
 ## E1 and G8
 
@@ -113,12 +126,24 @@ directions for atom-free extended terms.
 theorems prove G2. `forwarding_context_iff` proves G0.4's forwarding
 comparison with arbitrary extended terms. `contextual_cancellation`
 and `contextual_retraction_lower_bound` give the lower-bound direction
-of the proposed contextual infimum.
+of the contextual infimum.
 `contextual_retraction_join` uses the fact that every test in the exact
 finite realization preserves binary joins. `top_le_of_exposes` combines
 the tests of a TOP exposure with the tests of a successful closing
 context. It gives `contextual_cross_section` and handles the TOP case of
-the proposed infimum. `retractionInfimum_of_diverges` handles divergence.
+the infimum. `retractionInfimum_of_diverges` handles divergence.
+
+`contextual_retraction_unit_of_balanced` preserves any successful closing
+context when a balanced input is replaced by the section of its
+retraction. The context has a common concrete code template before and
+after replacement. Each probe of the replaced input selects a rounded
+payload. If that payload is demanded later, the stored exposure is moved
+to the current fresh-name supply and replayed with the original
+continuation. `retractionInfimum` combines the balanced, TOP, and
+divergent cases for every de Bruijn-closed input, including inputs with
+live names. `retraction_top_of_no_section_upper_bound` checks the empty
+case, and `greatest_left_inverse_pointwise` gives pointwise maximality
+among contextual left inverses.
 
 `genericA_contextual_eq` gives the finite representative used for G6.
 The four `genericA_horn_*` theorems give the contextual Horn laws and
@@ -142,8 +167,9 @@ label widths separate the arity clocks, and all tests accumulated for
 one name go into the same retraction. The exactness proof is uniform in
 the payload, including programs that use both pair fields.
 
-The G4 result uses the checked structural forwarding relation. Agreement
-with contextual SEMI remains G0.4. The generalized replay handles nested
+The G4 result uses the checked structural forwarding relation.
+`semiTest_contextual_cases` identifies its outcome with the contextual
+SEMI result. The generalized replay handles nested
 binders by applying `aBind_instance_le` to the exact pair selected for the
 fresh name.
 
@@ -153,9 +179,8 @@ bound with the actual SEMI test and arbitrary payload and forwarding
 programs. `retraction_join_trace_bound` handles a finite join of bounded
 section images with one shared admissible pair. `retraction_trace_separation`
 extracts one input trace whose presence in `s x` entails the desired
-output trace of x. The next obligation is
-to extract a covering family of head cases from a successful concrete
-computation while retaining a decreasing measure.
+output trace of x. The costed virtual-union proof combines the head
+cases while retaining a decreasing measure.
 
 For G0.4, `retract_strict_head`, `retract_section_head`,
 `retract_other_section_head`, and `retract_join_head` check strictness,
@@ -170,23 +195,24 @@ variable whenever there is a finite structural defect.
 `semiTest_converges_iff` checks the same test with a fresh ABIND.
 `BadForward.concrete_semi_top` gives one exact assignment to all live
 pairs under which the concrete SKJ SEMI applied to the abstraction and
-BOT returns TOP. The converse and the contextual infimum remain open.
+BOT returns TOP. `forwarding_context_iff` proves the converse.
 
 `dominance_of_balanced_retraction` reduces G3 to
 `BalancedRetractionStep`. The reduction preserves the pending concrete
 argument stack and uses strictness to obtain a smaller successful
 computation of the retraction argument. That supplies a generic exposure
 of the bare argument. The remaining exposures are all balanced and have
-no finite forwarding defect. The open step must extract a payload
-that succeeds with the original continuation.
+no finite forwarding defect. The virtual-union proof extracts a
+payload that succeeds with the original continuation.
 
 `admissible_payload_cover_cost` proves strict cost descent for any
 symbolic input uniformly bounded by the section of a finite join of
 payload variables. It identifies those variables in spine inversion and
 uses a common join to recover the original argument bounds. The cost
 theorem retains the original continuation and allows nonlinear
-retractions. `dominance_of_payload_coverage` reduces G3 to synthesizing
-a finite template that retains the original input's bounded demands.
+retractions. `dominance_of_payload_coverage` gives an earlier sufficient
+premise in terms of a finite template retaining the original input's
+bounded demands.
 
 `closed_adequacy_of_dynamic_payload_coverage` gives the corresponding
 reduction for full G5. Each projected payload can extend the live
@@ -194,9 +220,8 @@ assignment along the path that exposes it. The checked cover
 constructions handle literal sections, inputs with no head, joins,
 finite constructor choices, and nested retractions with an empty
 pending stack. The nested construction substitutes child templates into
-the original symbolic retraction call, preserving its cost. Synthesis
-for arbitrary inputs, including η and nested calls with pending
-arguments, remains open.
+the original symbolic retraction call, preserving its cost. The full
+proof uses pointwise coverage.
 
 `HeadExposure.eta_replay` relates a pure symbolic head trace with fresh
 arguments to a nominal exposure. It accounts for exactly the suffix
@@ -206,7 +231,7 @@ with concrete comparison under every assignment.
 `retraction_free_section_cost` retains each concrete probe of a balanced
 input with the section of one rounded payload at no greater head cost.
 A nonlinear retraction may use several such probes in one computation.
-The next step is to combine their payloads while retaining the cost
+`admissible_section_profile_cost` combines their payloads at the cost
 needed for the smaller-payload induction.
 
 `discharge_unused_both_head`, `discharge_unused_retraction_head`, and
@@ -237,6 +262,8 @@ lake env leanchecker --fresh Hstar.GenericABindPureForwarding
 lake env leanchecker --fresh Hstar.GenericABindComplete
 lake env leanchecker --fresh Hstar.GenericABindContextualLaws
 lake env leanchecker --fresh Hstar.GenericABindRetractionOrder
+lake env leanchecker --fresh Hstar.GenericABindInfimum
+lake env leanchecker --fresh Hstar.GenericABindReducerLaws
 lake env leanchecker --fresh Hstar.ABindBoxes
 lake env leanchecker --fresh Hstar.ABindFieldBoxes
 python3 scripts/generic_pair_search.py --samples 30000 --fuel 45

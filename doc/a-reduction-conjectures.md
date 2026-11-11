@@ -1,6 +1,6 @@
 # Conjectures for the generic-pair semantics of ABIND
 
-These are the open obligations for the semantics proposed in
+These are the resolved conjectures for the semantics proposed in
 [a-reduction.md](a-reduction.md). Its §2 defines the extended syntax with
 `ABIND r s. M` as a binder, call-by-name head reduction, and the
 generic-pair rules for r and s. Pomagma's
@@ -10,8 +10,8 @@ rule table, so do not renumber them. The checked claims C1–C6 are in
 this file refer to that audit.
 
 Status labels follow [ideas.md](ideas.md). The
-[generic-pair audit](generic-abind-audit.md) lists checked statements,
-refutations, and remaining premises. The text below preserves the proposal
+[generic-pair audit](generic-abind-audit.md) lists checked statements
+and refutations. The text below preserves the proposal
 and its IDs.
 
 ## Target
@@ -34,16 +34,12 @@ a-reduction.md §2.
 ```text
 G4 structural approximation (checked) ─> G5 generic-to-concrete (checked)
 Pointwise section coverage (checked) ───> G3 and G5 concrete-to-generic (checked)
-Assigned dominance (checked) ──────────> G0.2 closed, G0.4 forwarding
+Assigned dominance (checked) ──────────> G0.2 closed, G0.4 forwarding and infimum
                            └───────────> G1 preservation, G2 contextual
-G0.2 live and G7 unrestricted mismatch rewriting (refuted)
+G0.2 live and G7 unrestricted rewriting and single-binder grammar (refuted)
 G6 Horn clauses and representative (checked)   G8 boxes and adaptive family (checked)
 E1 bounded search (run)
 ```
-
-**Next obligation.** Prove the greatest-lower-bound direction of the
-contextual infimum characterization in G0.4. Cancellation and
-precongruence already give the lower-bound direction.
 
 ## E1. Prototype and counterexample search
 
@@ -120,15 +116,20 @@ for retraction-free symbolic programs is
 `GenericABind.retraction_free_forwarding_iff`.
 `GenericABind.forwarding_context_iff` proves the comparison for arbitrary
 extended terms, including nested retractions.
+`GenericABind.semiTest_contextual_cases` gives contextual equality with
+BOT when the forwarding comparison holds and TOP when it fails.
+`GenericABind.semiTest_eq_rawSemi` relates this program to the
+concrete SKJ implementation of SEMI.
 `GenericABind.contextual_cancellation` proves cancellation,
 `GenericABind.contextual_retraction_bottom` proves strictness,
 `GenericABind.contextual_retraction_join` proves binary join preservation,
 and `GenericABind.contextual_cross_section` proves cross-name mismatch.
 Contextual monotonicity follows from precongruence.
-`GenericABind.contextual_retraction_lower_bound` proves one direction of
-the infimum characterization. The full characterization holds when the
-input diverges or the retraction exposes TOP. A convergent, balanced
-input with valid forwarding fields remains.
+`GenericABind.retractionInfimum` proves the full infimum characterization
+for all de Bruijn-closed inputs, including inputs with live names.
+`GenericABind.retraction_top_of_no_section_upper_bound` gives the empty
+case. The balanced case uses `contextual_retraction_unit_of_balanced` to
+replace the input by the section of its retraction in a closing context.
 
 ## G1. Conservativity
 
@@ -234,13 +235,13 @@ the SKJ comparison finite.
 
 **Proved for the structural machine** by `GenericABind.closed_adequacy`
 for every closed SKJA term. `GenericABind.callback_adequacy` is the
-single-binder comparison on pure SKJ callbacks and arguments. The SEMI
-comparison in the full extended contextual order is part of G0.4.
+single-binder comparison on pure SKJ callbacks and arguments.
+`GenericABind.semiTest_contextual_cases` identifies the structural
+forwarding obligations with the contextual SEMI results.
 
 `GenericABind.single_binder_adequacy` gives the single-binder conclusion
-from G3 and G4 as stated. Full G5 additionally needs mixed extended
-arguments or a compositionality argument. The explicit conditional
-theorem is `GenericABind.closed_adequacy_of_extended_comparisons`.
+from G3 and G4 as stated. The earlier compositional route used mixed
+extended comparisons in `GenericABind.closed_adequacy_of_extended_comparisons`.
 `GenericABind.closed_adequacy_sound` proves the generic-to-concrete
 direction for the structural machine without these premises.
 `GenericABind.closed_adequacy_of_assigned_dominance` reduces the reverse
@@ -289,10 +290,18 @@ doc's rule table is an observational equation. In particular:
 
 - **Normal forms.** Every closed term of the extended syntax with a head
   normal form reduces to `λz₁…zₙ. h N₁…N_k` or to `λz₁…zₙ. ABIND r s. y N₁…N_k`, where y is a
-  variable and both r and s occur in N₁…N_k.
+  variable and both r and s occur in N₁…N_k. The literal single-pair
+  grammar is **refuted** by `GenericABind.single_pair_head_grammar_false`.
+  The unique exposed spine of `λy. ABIND r s. ABIND t u. y r s t u`
+  retains both pair names.
 - **Old laws as instances.** Re-derive C1.1–C1.3, C3.1, C3.2, fusion, T2.4
-  and the a.theory laws from the rules. The existing Lean theorems then act
-  as regression tests.
+  and the a.theory laws from the rules. The checked contextual instances
+  include `contextual_bind_apply`, `strict_pair_sharing`,
+  `contextual_bind_section_head`, `contextual_bind_argument_section`,
+  the discharge equations, and `genericA_horn_composition`.
+  `SKJA.contextual_order_iff` transfers concrete SKJA equations for A
+  into the extended order in both directions. The checked T2.4 theorem
+  covers its indexed word fragment.
 
 ## G8. Small families (side track; the paper's Problem 6)
 
@@ -304,8 +313,9 @@ with k − 1 copies of TOP, satisfy `r_k ∘ s_k = I`. Their join
 **G8.2. Proved** by `boxPairs_lt_A`. The callback `r (K (s TOP)) BOT`
 diverges on every box and succeeds at the lower/K pair.
 
-**G8.3.** Is there an explicit, decidable SKJ family of pairs, with arity
-clocks and finite η-checks, whose join equals A without certificates? A
+**G8.3. Proved for decidable indexing.** Is there an explicit, decidable
+SKJ family of pairs, with arity clocks and finite η-checks, whose join
+equals A without certificates? A
 uniform construction proving G4 could give a simpler family. Decidable
 indexing without certificate input is already supplied by
 `adaptivePairAdmissible` and `A_eq_sSup_adaptivePairs`. Their synthesis

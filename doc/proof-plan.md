@@ -34,6 +34,16 @@ characterization beyond common pair shapes remain open. See
 [the search soundness audit](search-soundness.md) for exact theorem names,
 scope, and review commands.
 
+## Generic ABIND checkpoint
+
+`GenericABind.closed_adequacy` and `extended_adequacy` check the generic
+head machine against the concrete A constructor. `retractionInfimum`
+and `semiTest_contextual_cases` characterize the live retraction and its
+forwarding obligations. The full applicative context lemma fails in a
+live pair and holds for atom-free terms. The unrestricted mismatch
+rewrite and the single-pair head grammar have checked counterexamples.
+See the [generic-pair audit](generic-abind-audit.md).
+
 ## Operational task checkpoint
 
 Ten of the fifteen new operational tasks are settled: the seven named

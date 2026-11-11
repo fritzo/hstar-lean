@@ -12,34 +12,36 @@ namespace Hstar.GenericABind
 
 open Observation
 
-def ForwardReplayAt (fuel : Nat) : Prop :=
+def ForwardReplayAt (extra : ProjectionExtension) (fuel : Nat) : Prop :=
   ∀ (ps : List PairChoice) (env : CodeAssignment), env.Admissible →
     ∀ (next target : Nat) (t : Expr 0) (c : Code),
-      target < next → LiveAt next t → AssignedCode ps env t c →
+      extra.base ≤ next → target < next → LiveAt next t → ScopedAssignedCode extra ps env t c →
       (¬ ∃ last, BadForward next t target last) →
       CostDemand fuel c (env (.rigid target))
 
-def projectedPayloads (ps : List PairChoice) (env : CodeAssignment)
+def scopedProjectedPayloads (extra : ProjectionExtension) (ps : List PairChoice) (env : CodeAssignment)
     (next a : Nat) (t : Expr 0) : Set Code :=
   { c | ∃ (mid : Nat) (binders : List Nat) (p : Expr 0) (fs : List (Expr 0)) (world : CodeAssignment),
       Exposes next t [] mid ⟨binders, some (.sec a), p :: fs⟩ ∧ fs.length = binders.length ∧
       world.Admissible ∧ (∀ atom, atom.index < next → world atom = env atom) ∧
-      AssignedCode ps world (p.round binders) c }
+      ScopedAssignedCode extra ps world (p.round binders) c }
 
-def SectionReplayAt (fuel : Nat) : Prop :=
+abbrev projectedPayloads := scopedProjectedPayloads ProjectionExtension.empty
+
+def SectionReplayAt (extra : ProjectionExtension) (fuel : Nat) : Prop :=
   ∀ (ps : List PairChoice) (env : CodeAssignment), env.Admissible →
     ∀ (next a : Nat) (t : Expr 0) (c : Code) (probes : List Code),
-      a < next → LiveAt next t → AssignedCode ps env t c → BalancedInputAt a next t →
+      extra.base ≤ next → a < next → LiveAt next t → ScopedAssignedCode extra ps env t c → BalancedInputAt a next t →
       Within fuel c probes →
-      ∃ p ∈ projectedPayloads ps env next a t,
+      ∃ p ∈ scopedProjectedPayloads extra ps env next a t,
         ∃ cost, cost ≤ fuel ∧ Within cost (.app (env (.sec a)) p) probes
 
-private theorem retained_fields_cost (fuel : Nat) (small : ForwardReplayAt fuel)
+private theorem retained_fields_cost {extra : ProjectionExtension} (fuel : Nat) (small : ForwardReplayAt extra fuel)
     {ps : List PairChoice} {env : CodeAssignment} (hadm : env.Admissible)
     {next : Nat} {terms : List (Expr 0)} {codes values : List Code} {names : List Nat}
-    (hscope : LiveStack next terms) (hname : ∀ name ∈ names, name < next)
-    (hlen : terms.length = names.length)
-    (hcodes : List.Forall₂ (AssignedCode ps env) terms codes)
+    (hscope : LiveStack next terms) (hname : ∀ name ∈ names, extra.base ≤ name ∧ name < next)
+    (hbase : extra.base ≤ next) (hlen : terms.length = names.length)
+    (hcodes : List.Forall₂ (ScopedAssignedCode extra ps env) terms codes)
     (hvalues : List.Forall₂ (fun a c => env (.rigid a) = c) names values)
     (hno : ∀ (i : Nat) (field : Expr 0) (name : Nat),
       terms[i]? = some field → names[i]? = some name →
@@ -56,10 +58,11 @@ private theorem retained_fields_cost (fuel : Nat) (small : ForwardReplayAt fuel)
   have hg : names[i]? = some name := List.getElem?_eq_getElem hn
   have hcode := hcodes.get ht hc
   have hvalue := hvalues.get hn hv
-  change AssignedCode ps env field codes[i] at hcode
+  change ScopedAssignedCode extra ps env field codes[i] at hcode
   change env (.rigid name) = values[i] at hvalue
-  obtain ⟨d, hd, hcost⟩ := hcode.round (names.filter (· != name)) fuel
-  have hproj := small ps env hadm next name _ d (hname name (List.mem_of_getElem? hg))
+  obtain ⟨d, hd, hcost⟩ := hcode.round (names.filter (· != name))
+    (fun a ha => (hname a (List.mem_filter.mp ha).1).1) fuel
+  have hproj := small ps env hadm next name _ d hbase (hname name (List.mem_of_getElem? hg)).2
     ((hscope field (List.mem_of_getElem? hf)).round _) hd (hno i field name hf hg)
   rw [hvalue] at hproj
   exact hcost.trans hproj
@@ -71,13 +74,13 @@ private theorem match_rigid_of_no_defect {next last target : Nat} {t : Expr 0} {
   by_contra hn
   exact hno ⟨last, .mismatch hr (not_and_or.mp hn)⟩
 
-theorem forward_replay_of_head_replay (fuel : Nat) (replay : ∀ k ≤ fuel, ReplayAt k)
-    (small : ∀ k < fuel, ForwardReplayAt k) : ForwardReplayAt fuel := by
-  intro ps env hadm next target t c ha ht hc hno
+theorem forward_replay_of_head_replay {extra : ProjectionExtension} (fuel : Nat) (replay : ∀ k ≤ fuel, ReplayAt extra k)
+    (small : ∀ k < fuel, ForwardReplayAt extra k) : ForwardReplayAt extra fuel := by
+  intro ps env hadm next target t c hbase ha ht hc hno
   apply CostDemand.of_observe
   intro m hm xs ys hargs hw
   obtain ⟨last, h, he, hr⟩ := replay m hm ps env hadm next t c [] [] xs
-    ht (.nil _) hc .nil hw
+    hbase ht (.nil _) hc .nil hw
   obtain ⟨hatom, hlen⟩ := match_rigid_of_no_defect he hno
   unfold ReplayResult at hr
   rcases hr with (hz | ⟨a, ha', hz⟩) | hr
@@ -91,7 +94,8 @@ theorem forward_replay_of_head_replay (fuel : Nat) (replay : ∀ k ≤ fuel, Rep
     have hbound := Nat.le_trans r.cost_le (replayLimit_le [] h m)
     have hpositive := r.run.cost_pos
     have hfields := retained_fields_cost (r.cost - 1) (small _ (by omega)) r.admissible
-      hscope.args (fun a ha => (hscope.fresh a ha).2) hlen r.projected r.binders
+      hscope.args (fun a ha => ⟨hbase.trans (hscope.fresh a ha).1, (hscope.fresh a ha).2⟩)
+      (hbase.trans hscope.advance) hlen r.projected r.binders
       (fun i field name hi hn => by
         rintro ⟨k, hb⟩
         exact hno ⟨k, .field he hatom hlen hi hn hb⟩)
@@ -105,11 +109,11 @@ theorem forward_replay_of_head_replay (fuel : Nat) (replay : ∀ k ≤ fuel, Rep
     obtain ⟨k, hk, hh⟩ := (CostDemand.refl r.cost _).observe (CostDemand.list_trans hs hy) hrun
     exact ⟨k, Nat.le_trans hk hbound, hh⟩
 
-theorem section_replay_of_head_replay (fuel : Nat) (replay : ReplayAt fuel)
-    (small : ∀ k < fuel, ForwardReplayAt k) : SectionReplayAt fuel := by
-  intro ps env hadm next a t c probes ha ht hc hbal hw
+theorem section_replay_of_head_replay {extra : ProjectionExtension} (fuel : Nat) (replay : ReplayAt extra fuel)
+    (small : ∀ k < fuel, ForwardReplayAt extra k) : SectionReplayAt extra fuel := by
+  intro ps env hadm next a t c probes hbase ha ht hc hbal hw
   obtain ⟨last, h, he, hr⟩ := replay ps env hadm next t c [] [] probes
-    ht (.nil _) hc .nil hw
+    hbase ht (.nil _) hc .nil hw
   have hm := hbal.2.1 _ _ he
   have hscope := he.live ht (.nil _)
   unfold ReplayResult at hr
@@ -155,9 +159,10 @@ theorem section_replay_of_head_replay (fuel : Nat) (replay : ReplayAt fuel)
           have hh := hscope.args
           rwa [hshape] at hh
         have hfields := retained_fields_cost (r.cost - 1) (small _ (by omega)) r.admissible
-          hsc.tail (fun a ha => (hscope.fresh a ha).2) hlen hf r.binders
+          hsc.tail (fun a ha => ⟨hbase.trans (hscope.fresh a ha).1, (hscope.fresh a ha).2⟩)
+          (hbase.trans hscope.advance) hlen hf r.binders
           (fun i field name hi hn => hbal.2.2 _ _ _ _ _ _ _ he' hlen hi hn)
-        obtain ⟨p, hp', hpcost⟩ := hp.round h.binders (r.cost - 1)
+        obtain ⟨p, hp', hpcost⟩ := hp.round h.binders (fun a ha => hbase.trans (hscope.fresh a ha).1) (r.cost - 1)
         have hs : List.Forall₂ (CostDemand (r.cost - 1)) (pCode :: (fieldCodes ++ r.rest)) (p :: probes) := by
           have hb := List.rel_append hfields (CostDemand.list_refl (r.cost - 1) r.rest)
           exact .cons hpcost (Eq.mp (congrArg

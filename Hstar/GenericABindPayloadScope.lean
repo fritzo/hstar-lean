@@ -61,7 +61,7 @@ theorem projectedPayloads_weaken {ps : List PairChoice} {env : CodeAssignment} {
       cases atom <;> simp only [Atom.index] at hi hn <;>
         simp only [Atom.relabel, hshift _ hi, world', CodeAssignment.shift, hn, ite_false, Nat.add_sub_cancel]
   obtain ⟨t, ht, rfl⟩ := hp
-  have hr := ht.relabel ρ world_rel
+  have hr := CodeProjection.relabel ht ρ world_rel
   rw [Expr.relabel_round (shiftNames_injective base next)] at hr
   exact ⟨ρ mid, bs.map ρ, payload.relabel ρ, fields.map (Expr.relabel ρ), world', hrun',
     by simpa only [List.length_map] using hlen, world_adm, world_agree, .ofProjection hr⟩
