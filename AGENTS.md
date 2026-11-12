@@ -74,3 +74,7 @@
 - Ask focused questions when human intuition can change the route; continue
   independent work and give brief progress updates. Persist through
   milestones. Report conditional results and narrower semantic scope honestly.
+
+## Notation
+
+- Avoid these unicode characters: U+0304

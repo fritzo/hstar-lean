@@ -226,10 +226,12 @@ converges with $\Atm$ in place of $\A$. The extended calculus is
 conservative over $\D$.
 \end{quote}
 
-The supremum over all admissible pairs is therefore computed by a single
-run with one fresh pair, as a universal statement is proved from one
-derivation with an eigenvariable. Within the scope of its binder the
-generic pair satisfies $r\circ s=\I$ and $s\circ r\sqsupseteq\I$
+A program converges with $\A$ when some admissible pair makes it
+converge, and the machine decides this existential question by a single
+run with one fresh pair: the run succeeds whenever some admissible pair
+succeeds, and a successful run is reproduced by one pair with
+$r\circ s=\I$. Within the scope of its binder the generic pair satisfies
+$r\,(s\,x)=x$ and $M\obsle_\nu s\,(r\,M)$ for closed $x$ and $M$
 (Corollary~\ref{cor:galois}), although the pairs it stands for need
 satisfy only $r\circ s\obsle\I$.
 
@@ -843,10 +845,18 @@ the join branches of $M$. On a head normal form,
     \top & \text{otherwise,}
   \end{cases}
 \end{equation}
-where $O_j = \ty{Semi}\,(\lambda z_j.\ N_j[\top/z_l]_{l\neq j})\,\bot$ is
-the \emph{forwarding obligation} of the $j$-th field. By
-\eqref{eq:semicases}, $O_j$ is $\bot$ if $N_j\obsle z_j$ for all values of
-the $z_l$, and $\top$ otherwise. Thus $r_i$ accepts an $\eta$-expansion of
+where the \emph{forwarding obligation} of the $j$-th field is
+\[
+  O_j \;=\; \A\,r'\,s'.\ r'\,\bigl(N_j[s'\,\bot/z_j,\ \top/z_l]_{l\neq j}\bigr),
+\]
+which the machine reduces like any other binder, with a further fresh
+pair. The obligation converges exactly when a finite run exhibits a
+defect: the field, with its own variable replaced by the inert
+$s'\,\bot$, reaches a head that $r'$ rejects. Since
+$O_j = \ty{Semi}\,(\lambda z_j.\,N_j[\top/z_l]_{l\neq j})\,\bot$, by
+\eqref{eq:semicases} it is $\bot$ if $N_j\obsle z_j$ for all values of
+the $z_l$, and $\top$ otherwise; this order condition is a consequence of
+the rule, not a test performed by the machine. Thus $r_i$ accepts an $\eta$-expansion of
 a term $s_i\,N_0$ and returns the least value above $N_0$ for all
 $\vec z$. It raises to $\top$ a term whose head is a bound variable, the
 section of another pair, or a retraction, and a term headed by $s_i$ with
@@ -867,7 +877,7 @@ $r\,(\K\,(s\,x)) = r\,(\lambda b.\,s\,x)$, which has one abstraction and no
 field, and the result is $\top$, in agreement with \eqref{eq:semicases}.
 For the numerals of Section~\ref{sec:binding}, the input
 $\lambda h\,x.\,h\,x$ gives $r\,(s\,(h\,(r\,(s\,x))))$, which reduces to
-$h\,x$, and the ill-typed $\lambda h\,x.\,x\,x$ gives $r\,(s\,x\,(s\,x))$,
+the head normal form $h\,(r\,(s\,x))$, equal to $h\,x$, and the ill-typed $\lambda h\,x.\,x\,x$ gives $r\,(s\,x\,(s\,x))$,
 which has a field and no abstraction, and is $\top$. No pair is guessed
 in these computations.
 
@@ -910,8 +920,22 @@ $f$ and closed arguments $\vec x$ built from $\Sc$, $\K$ and $\J$.
 
 \begin{corollary}\label{cor:exact}
 The supremum \eqref{eq:A} is unchanged when the index set is restricted to
-the pairs with $r\circ s=\I$.
+the pairs with $r\circ s=\I$. Consequently \eqref{H1}--\eqref{H4} still
+have the unique solution $\A$ when the premise of \eqref{H4} is
+strengthened to $r\circ s=\I$.
 \end{corollary}
+
+For the first statement, every argument list in
+$\emb(\A)$ other than the empty list is $f,\vec x$ with
+$\A\,f\,\vec x\Downarrow$ by Theorem~\ref{thm:generic}(i), and lies
+in $\mathrm{tr}\pair{r'}{s'}$ for the exact pair of
+Proposition~\ref{prop:generic}(ii). For the second, the strengthened
+clause still gives $\A\obsle a$ by the first statement, and the proof that
+$a\obsle\A$ uses only \eqref{H1}--\eqref{H3}.
+
+\review{(d) and Corollary~\ref{cor:exact} follow from the cited Lean
+results, but are not yet single checked declarations (doc/todo.md, N1
+and N2).}
 
 Description (d) is not a term of the calculus: the machine is a
 semidecision procedure for convergence, and its fresh names are not
@@ -921,8 +945,10 @@ valid only under the strategy described above (Remark~\ref{rem:limits}).
 
 \subsection{The generic pair}
 
-The pair opened by the machine is determined by two properties: the
-section is a fresh atom, and the retraction is its greatest left inverse.
+The pair opened by the machine is characterized by two properties: the
+section is a fresh atom, inert under every context without its
+retraction, and the retraction is the greatest left inverse of the
+section.
 
 \begin{theorem}[The generic pair]\label{thm:pair}
 Let $(r,s)$ and $(r',s')$ be distinct opened pairs. The following hold in
@@ -941,26 +967,40 @@ may contain names.
 \end{enumerate}
 \end{theorem}
 
-\begin{corollary}[Galois insertion]\label{cor:galois}
-For closed $M$ and $x$, $\ r\,M\obsle_\nu x$ if and only if
-$M\obsle_\nu s\,x$. Hence $r\circ s=\I$ and $\I\obsle_\nu s\circ r$.
+\begin{corollary}[Galois insertion, pointwise]\label{cor:galois}
+For closed $M$ and $x$, which may contain names,
+$r\,M\obsle_\nu x$ if and only if $M\obsle_\nu s\,x$. In particular
+$r\,(s\,x)=x$ and $M\obsle_\nu s\,(r\,M)$.
 \end{corollary}
 
 \begin{proof}
-If $M\obsle_\nu s\,x$ then $r\,M\obsle_\nu x$ by (iv). For the converse it
-suffices that $M\obsle_\nu s\,(r\,M)$. If $M$ diverges this is trivial. If
-$r\,M=\top$ then $s\,(r\,M)=s\,\top=\top$ by (iii). In the remaining case
-every head normal form of $M$ is accepted by \eqref{eq:retract} with
-obligations equal to $\bot$, and replacing $M$ by $s\,(r\,M)$ preserves
-every successful closing context (Section~\ref{sec:proofs}).
+If $M\obsle_\nu s\,x$ then $r\,M\obsle_\nu x$ by (iv). For the converse,
+since $s$ is monotone, it suffices that $M\obsle_\nu s\,(r\,M)$. If $M$
+does not converge, it is the least element of $\obsle_\nu$. If some head
+normal form of $M$ is rejected, then $r\,M=\top$ and
+$s\,(r\,M)=s\,\top=\top$ by (iii). Otherwise every head normal form of $M$
+is accepted by \eqref{eq:retract} with obligations equal to $\bot$, and
+replacing $M$ by $s\,(r\,M)$ preserves every successful closing context
+(Section~\ref{sec:proofs}).
 \end{proof}
 
-The clauses \eqref{H1}--\eqref{H4} determine $\A$ as an element of $\D$.
-Theorem~\ref{thm:pair} determines the bound pair within the scope of its
-binder, and (v) corresponds to \eqref{H4}: the generic retraction is above
-every left inverse of the generic section. The generic pair satisfies
+\review{Corollary~\ref{cor:galois} combines checked cases but is not yet a
+single checked declaration (doc/todo.md, N3).}
+
+The corollary is stated for closed terms. The corresponding law between
+open terms, $\lambda x.\,x\obsle_\nu\lambda x.\,s\,(r\,x)$, that is
+$\I\obsle_\nu s\circ r$, would follow from a closed-instance lemma for
+$\obsle_\nu$: two open terms are related when all their closing instances
+are. We have not proved that lemma, and by Remark~\ref{rem:limits}(4) it
+cannot be obtained from applicative contexts alone.
+
+The clauses \eqref{H1}--\eqref{H4} characterize $\A$ as an element of
+$\D$, and Theorem~\ref{thm:pair} characterizes the bound pair within the
+scope of its binder. Parts (i) and (iv) play the parts of \eqref{H2} and
+\eqref{H4}: the composite is the identity, and the retraction is the
+greatest one compatible with the section. The generic pair satisfies
 stronger laws than the pairs over which the supremum \eqref{eq:A} is
-taken, which need not satisfy $\I\obsle s\circ r$. This is consistent with
+taken, which need not satisfy $M\obsle s\,(r\,M)$. This is consistent with
 $\A\,r\,s.\,f\,(s\circ r) = f\,\top$, because a term $f$ without the names
 cannot distinguish $s\circ r$ from $\top$.
 
@@ -971,10 +1011,14 @@ in no stronger sense.
 \item The machine need not terminate. Convergence of $\A\,f\,\vec x$ is
   $\Sigma^0_1$-complete, so a terminating system of rules would leave
   terms that it cannot reduce. A search of bounded depth and size finds
-  every finite reduction to head normal form when the bounds are large
-  enough, including when another join branch diverges.
-\item No recursively enumerable set of equations is complete, since the
-  order of $\D$ is $\Pi^0_2$.
+  every finite reduction to head normal form, and every finite forwarding
+  defect, once the bounds are large enough, so a divergent join branch
+  does not block a convergent one.
+\item No recursively enumerable set of equations is complete for
+  $\obsle_\nu$, since its restriction to terms without names is the order
+  of $\D$ by Theorem~\ref{thm:generic}(ii), and that order is not
+  recursively enumerable: already $M\obsle\bot$ holds exactly when $M$
+  diverges.
 \item The response \eqref{eq:retract} is not an equation between open
   terms. In $\A\,r\,s.\,(\lambda z.\,r\,z)\,(s\,\bot)$ a $\beta$-step gives
   $r\,(s\,\bot)=\bot$. Applying \eqref{eq:retract} to $r\,z$ under the
@@ -1245,7 +1289,7 @@ Henglein $\phi$~\cite{henglein1994dynamic} & $tc!;tc? = \iota$ & $r\circ s = \I$
 Henglein $\psi$~\cite{henglein1994dynamic} & $tc?;tc! >_\psi \iota$ & $s\circ r\sqsupseteq\I$ \\
 Galois connection~\cite{newlicata2020cbn} & unit and counit & $r\circ s\obsle\I$, $s\circ r\sqsupseteq\I$ \\
 admissible pairs & --- & $r\circ s\obsle\I$ only \\
-generic pair (Section~\ref{sec:generic}) & --- & $r\circ s = \I$, $s\circ r\sqsupseteq\I$ \\
+generic pair (Section~\ref{sec:generic}) & --- & $r\circ s = \I$; $M\obsle_\nu s\,(r\,M)$ for closed $M$ \\
 \bottomrule
 \end{tabular}
 \caption{Conventions for pairs, with $r$ the retraction (projection,
@@ -1256,8 +1300,10 @@ check) and $s$ the section (embedding, tag).}
 Admissible pairs satisfy only the unit law of a Galois connection.
 Consequently Henglein's $\psi$ law fails for the binder:
 $\A\,r\,s.\,f\,(s\circ r) = f\,\top$, witnessed by $\pair{\bot}{\top}$.
-The generic pair of a binder satisfies both laws of a Galois connection
-within the scope of the binder (Corollary~\ref{cor:galois}).
+Within the scope of its binder the generic pair satisfies the unit law
+exactly and the counit law at every closed argument
+(Corollary~\ref{cor:galois}); whether the counit law holds between open
+terms is open.
 Findler and Blume~\cite{findler2006contracts} model contracts as pairs of
 projections, the server and client projections playing the parts of $r$
 and $s$. New and Ahmed~\cite{newahmed2018graduality} interpret type
@@ -1302,7 +1348,7 @@ section $s$, retraction $r$ & seal and unseal & \cite{morris1973protection,sumii
 forwarding obligation & $\eta$-long form of the term read back & \cite{berger1991inverse} \\
 $r\,(s'\,x)=\top$ & tampering raises blame & \cite{ahmed2011blame} \\
 $M\obsle_\nu s\,x$, with $s$ inert & normal form simulation & \cite{lassen1999bisimulation,lassen2008typed} \\
-Remark~\ref{rem:limits}(4) & applicative tests fail for local names & \cite{pitts1993new} \\
+Remark~\ref{rem:limits}(4) & applicative equivalence incomplete with names & \cite{pitts1993new} \\
 Theorem~\ref{thm:generic} & sealing compared with parametricity & \cite{pierce2000relating,devriese2018parametricity} \\
 \bottomrule
 \end{tabular}
@@ -1312,8 +1358,10 @@ Theorem~\ref{thm:generic} & sealing compared with parametricity & \cite{pierce20
 
 The binder is a generator of local names in the sense of the
 $\nu$-calculus of Pitts and Stark~\cite{pitts1993new}, where a function
-may hold a name that no context can supply and applicative tests do not
-characterize equivalence; Remark~\ref{rem:limits}(4) is an instance. The
+may hold a name that no context can supply. There applicative
+equivalence implies contextual equivalence and coincides with it at first
+order types, but is incomplete at higher types;
+Remark~\ref{rem:limits}(4) is a failure of the same kind. The
 pair of names is a dynamic seal in the sense of
 Morris~\cite{morris1973protection}: a sealed value cannot be inspected
 without $r$ and cannot be forged without $s$. The positive and negative
@@ -1372,12 +1420,14 @@ Section~\ref{sec:generic} takes $\A$ as a primitive with reduction rules
 that are adequate for the convergence of closed programs. On these rules
 the cast-inserting translation \eqref{eq:program} would be built,
 beginning with System~F. By the result of Devriese, Patrignani and
-Piessens~\cite{devriese2018parametricity}, such a translation should not
-be expected to preserve the contextual equivalences of System~F, and
-\eqref{eq:program} is the statement to prove. The rules are a head
+Piessens~\cite{devriese2018parametricity}, an embedding of System~F into
+a language with a universal type is not fully abstract. Since every
+behavior of $\D$ is a value of the universal type $\I$, we do not expect
+such a translation to preserve the contextual equivalences of System~F,
+and \eqref{eq:program} is the statement to prove. The rules are a head
 machine and not a rewrite system: the binder laws of
 Section~\ref{sec:laws}, read as upper-bound rewrites, are provably not
-confluent, and only a restricted, indexed system of them is terminating
+confluent, while a restricted, indexed system of them is terminating
 and confluent.
 
 \paragraph{Problems.}
@@ -1455,7 +1505,8 @@ Theorem~\ref{thm:church} & \lean{ChurchNumeral.raw_fixed_iff_treeCover}, \lean{r
 \quad inner joins needed & \lean{ChurchNumeral.internalJoin_counterexample} \\
 Theorem~\ref{thm:generic}(i) & \lean{GenericABind.closed_adequacy}, \lean{extended_adequacy} \\
 \quad (ii) & \lean{GenericABind.code_order_iff} \\
-\quad (iii) & \lean{GenericABind.genericA_representative_spec}, \\
+\quad (iii)(d) & from \lean{GenericABind.closed_adequacy}, \lean{Completion.embed_le_iff} \\
+\quad (iii)(d$'$) & \lean{GenericABind.genericA_representative_spec}, \\
  & \quad \lean{genericA_contextual_eq} \\
 Proposition~\ref{prop:generic} & \lean{GenericABind.dominance}, \lean{callback_exact_approximation} \\
 Corollary~\ref{cor:exact} & from \lean{callback_adequacy}, \lean{callback_exact_approximation} \\
@@ -1465,8 +1516,10 @@ Theorem~\ref{thm:pair}(i), (ii) & \lean{GenericABind.contextual_cancellation}, \
 \quad (iv), (v) & \lean{GenericABind.retractionInfimum}, \lean{greatest_left_inverse_pointwise} \\
 \quad (vi) & \lean{GenericABind.contextual_discharge_retraction}, \\
  & \quad \lean{contextual_discharge_section} \\
-Corollary~\ref{cor:galois} & from (iii), (iv), \lean{contextual_retraction_unit_of_balanced} \\
-Remark~\ref{rem:limits}(1) & \lean{GenericABind.Exposes.search_complete}, \lean{search_diverging_sibling} \\
+Corollary~\ref{cor:galois} & from (iii), (iv), \lean{contextual_le_bot_of_diverges}, \\
+ & \quad \lean{top_le_of_exposes}, \lean{contextual_retraction_unit_of_balanced} \\
+Remark~\ref{rem:limits}(1) & \lean{GenericABind.Exposes.search_complete}, \lean{BadForward.search_complete} \\
+ & \quad (example: \lean{search_diverging_sibling}) \\
 \quad (3) & \lean{GenericABind.lambda_mismatch_contextual_rewrite_unsound}, \\
  & \quad \lean{contextual_retract_sectionSpine} \\
 \quad (4) & \lean{GenericABind.closed_context_lemma}, \lean{local_context_lemma_false} \\

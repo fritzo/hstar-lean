@@ -71,10 +71,10 @@ By `Bohm.strictHeads` (`Hstar/BohmStrictness.lean`), a strict `C` has every
 non-BOT top-level summand headed by `v`. After dropping BOT summands,
 
 ```text
-C = ⊔_b  λx̄_b. v N^b_1 … N^b_{k_b}
+C = ⊔_b  λx^b_1 … x^b_{m_b}. v N^b_1 … N^b_{k_b}
 ```
 
-with finitely many branches `b`, each with `k_b` arguments.
+with finitely many branches `b`, each with `m_b` binders and `k_b` arguments.
 
 ## Finite-context theorem
 
@@ -88,7 +88,7 @@ When there is at least one surviving branch, equivalently, for each argument
 position `i ≤ min_b k_b`, some branch passes a rigid argument at position `i`.
 With no surviving branch the context is BOT and is not robust.
 
-**Single-branch corollary.** `C = λx̄. v N₁ … N_k` is robust iff every `N_i`
+**Single-branch corollary.** `C = λx₁…xₘ. v N₁ … N_k` is robust iff every `N_i`
 is rigid.
 
 **Examples.**
@@ -108,20 +108,20 @@ head position.
 
 ## Proof sketch
 
-**Sufficiency.** Let `w = λa₁…a_j. h M̄` be a head normal form (for a join,
+**Sufficiency.** Let `w = λa₁…a_j. h M₁ … Mᵣ` be a head normal form (for a join,
 use a converging summand and monotonicity of `C`). Consider `C[w]` branch by
 branch.
 - If `h` is not among `a₁…a_j`, every branch is in head normal form.
 - If `h = a_i`, choose a branch `b` given by the hypothesis.
   - If `k_b < i`, then `a_i` remains a lambda-bound variable after `w`
     consumes the `k_b` arguments, so the result is a head normal form.
-  - If `N^b_i` has a rigid summand `λz̄. y P̄`, the head reduces to that
+  - If `N^b_i` has a rigid summand `λz₁…zₘ. y P₁ … Pᵣ`, the head reduces to that
     summand applied to some arguments. Its head `y` is untouched by those
     applications, so the result is a head normal form.
 
 **Necessity.** Suppose position `i` violates the condition: every branch has
 `k_b ≥ i` and `N^b_i` non-rigid. Every summand of every `N^b_i` is either BOT
-or `λz₁…zₘ. z_l P̄` with `l ≤ m`. Let `n` exceed every such `m`, and take
+or `λz₁…zₘ. z_l P₁ … Pᵣ` with `l ≤ m`. Let `n` exceed every such `m`, and take
 
 ```text
 w = λa₁…a_i. a_i BOT … BOT        (n copies of BOT)
@@ -391,19 +391,19 @@ the skeleton; the exact failure theorem requires the stated exclusion of
 joins. The original goals follow as proposed, for comparison with the
 checked interface:
 
-For every term `C` with linear holes, every shape vector `s̄`, and every
-vector `w̄` of closed TOP-free witnesses with `shape(wₖ) = sₖ`:
+For every term `C` with linear holes, every shape vector `(sₖ)`, and every
+vector `(wₖ)` of closed TOP-free witnesses with `shape(wₖ) = sₖ`:
 
-1. **Sufficiency.** If the generic test passes, then `C[w̄]` converges.
+1. **Sufficiency.** If the generic test passes, then `C[(wₖ)]` converges.
 2. **Necessity.** If the generic test fails, with opaque head `Y`, then
-   there are witnesses of the same shapes with `C[w̄] = BOT`. Take
+   there are witnesses of the same shapes with `C[(wₖ)] = BOT`. Take
    `Y := BOT` and the other opaque arguments arbitrary.
-3. **Divergence.** If `C[G(s̄)]` has no head normal form, then `C[w̄]` has
-   none for any witnesses of shapes `s̄`.
+3. **Divergence.** If `C[G((sₖ))]` has no head normal form, then `C[(wₖ)]` has
+   none for any witnesses of shapes `(sₖ)`.
 
 Intuition: opaque variables never reach head position before the test
-decides, so head reduction of `C[w̄]` follows the same steps as head
-reduction of `C[G(s̄)]`. Part 1 is the soundness the runtime relies on.
+decides, so head reduction of `C[(wₖ)]` follows the same steps as head
+reduction of `C[G((sₖ))]`. Part 1 is the soundness the runtime relies on.
 Parts 2 and 3 make the test exact, so the runtime never multiplies when it
 should condition. The statement is about terms, so it needs no finite-Böhm-tree
 assumption on `C`. A passing test is a finite reduction certificate.
@@ -444,13 +444,13 @@ The following original proposal is retained to make the scope correction
 explicit; its hypotheses do not yield a nontrivial multi-hole fast path:
 
 This generalizes the finite theorem. Suppose `C` is strict in each hole.
-Then `C[w̄]` converges for all converging TOP-free `w̄` iff `C` satisfies the
-coverage condition of this note for each hole, where a *rigid* head must
+Then `C[(wₖ)]` converges for all converging TOP-free witness vectors `(wₖ)` iff
+`C` satisfies the coverage condition of this note for each hole, where a *rigid* head must
 also differ from every hole. This R2 sense of rigid is stricter than the
 earlier one.
 
 The counterexample above shows that hole-headed arguments are never rigid in
-this sense: `w_r = λā. a_i BOT…BOT` and an outer `w_j` of large arity can
+this sense: `w_r = λa₁…aₘ. a_i BOT…BOT` and an outer `w_j` of large arity can
 always select a trailing BOT. The runtime uses R2 only as a fast path
 that needs no shape information. R1 is the general mechanism.
 

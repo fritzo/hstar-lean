@@ -73,7 +73,8 @@ there is n such that s ⊥ⁿ = ⊥ for every s ∈ X.
 
 Here `⊥ⁿ` is `n` BOT arguments. Divergent members satisfy this for every `n`,
 so the condition constrains only the convergent members. Informally, every
-convergent member is a join of head normal forms `λa₁…aⱼ. aᵢ P̄` with `i ≤ n`.
+convergent member is a join of head normal forms
+`λa₁…aⱼ. aᵢ P₁ … Pᵣ` with `i ≤ n`.
 The head variable is reached within `n` arguments. TOP is never killed, since
 `⊤ ⊥ⁿ = ⊤`.
 
