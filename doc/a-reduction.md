@@ -7,7 +7,10 @@ head machine on every closed SKJA program, and
 `GenericABind.extended_adequacy` covers atom-free extended terms.
 `GenericABind.retractionInfimum` proves the contextual greatest-lower-bound
 characterization. Head mismatch under lambda and the literal single-pair
-head grammar have checked counterexamples. The original checked claims C1–C6 are in
+head grammar have checked counterexamples. The
+[reducer contracts](a-reduction-conjectures.md) give executable readback,
+substitution-stable matching, bounded search, and the live section-of-TOP
+equation. The original checked claims C1–C6 are in
 [a-reduction-audit.md](a-reduction-audit.md).
 
 Notation follows Pomagma's design doc

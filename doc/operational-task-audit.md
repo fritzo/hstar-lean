@@ -54,31 +54,49 @@ have erasure below I, so the error obligation is BOT; invalid inputs cast
 to TOP. The empty signature is included. These equations use
 `semiCandidate`, already proved equal to raw SEMI.
 
-**T1.3 is proved on finite normal trees; general head-normal payloads
-remain open.** `Polynomial.repairBody` is a total syntax algorithm on finite
-Böhm bodies. It strips answer binders, preserves joins, and replaces
-handler and answer environments by TOP when extracting constructor
-payloads. Invalid shapes may return BOT, because the separate erasure
-obligation raises the result to TOP. Its definition uses no A call, semantic
-choice, or runtime validity oracle.
+**T1.3 is proved for arbitrary program payloads.** The finite-tree
+interface is `Cast.repairTerm_spec`. The more general
+`Cast.repairHead_spec` takes a closed variable-headed normal form
+`p : HeadProgram n` with arbitrary finite program syntax in every
+argument slot. Those programs may diverge or have infinite behavior.
+`HeadProgram.forSignature` adds enough eta arguments to expose all
+handlers, preserving the denotation. `repairProgramHead` reads the
+handler tag and substitutes TOP for the handler and answer variables
+in the payload programs. It produces a finite SKJ term.
 
-`Rounding.syntax_eq` pins the original rounding proof to this computed
-term. `repairTerm arity b` first eta-expands the source to expose all
-handlers, then invokes the repair. For every cast and every closed finite
-Böhm tree b, with x = b.denote, `Cast.repairTerm_spec` proves
+For every `cast : Polynomial.Cast arity` and x equal to the denotation
+of the source normal form, the result is
 
 ```text
-cast.raw x = denote (repairTerm arity b) ⊔ SEMI (erase arity x) BOT.
+cast.raw x = denote (repairProgramHead arity (p.forSignature m)) ⊔ SEMI (erase arity x) BOT.
 ```
 
-There is no validity hypothesis. `Cast.repairTerm_of_valid` removes the
-error summand on valid trees. Both terms are explicit finite SKJ syntax,
-not a claim that a host-computable operation has a runtime interpreter.
-The remaining T1.3 scope is a head normal form whose payload expressions
-are arbitrary programs, possibly with infinite behavior. Such programs
-are not necessarily finite Böhm trees. Extending the current proof needs
-correlated approximation of those payloads, or a direct substitution and
-head-spine argument at that broader syntax.
+The proof inverts the erased answer spine for arbitrary programs. The
+upper bound uses the forwarded fields and monotonicity. The lower bound
+keeps one exact section through all payloads. If the input is invalid,
+the erasure obligation raises the entire result to TOP. The statement
+includes empty signatures.
+
+**Raw closure criteria.** In `Hstar.TypeConstruction`,
+`isClosure_aBind_of_instance_absorption` applies when one admissible
+callback instance bounds I, every admissible instance preserves binary
+joins, and each mixed composite is below another admissible instance.
+`isClosure_aBind_of_mixed_absorption` also accepts a direct bound of the
+mixed composites by `A g`. The criterion
+`isClosure_aBind_of_directed_closures` uses a directed family of closure
+instances and needs no join-preservation premise. Its proof retains one
+instance through all demands in a duplicated context.
+`Examples.badGenerator_no_extensive_instance` identifies the failed
+extensivity premise for the existing constant-K counterexample.
+
+The repair and closure criteria can be replayed with
+
+```sh
+lake build
+lake env leanchecker --fresh Hstar.PolynomialHeadRepair
+lake env leanchecker --fresh Hstar.AClosureCriteria
+lake build Headlines
+```
 
 ## Moving and eliminating binders
 

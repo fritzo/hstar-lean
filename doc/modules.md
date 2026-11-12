@@ -61,6 +61,18 @@ specification, see [A characterizations](a-characterizations.md).
   the full contextual infimum, and
   [`GenericABindReducerLaws.lean`](../Hstar/GenericABindReducerLaws.lean)
   checks binder equations and refutes the single-pair head grammar.
+- [`GenericABindReducer.lean`](../Hstar/GenericABindReducer.lean): executable
+  reusable steps with contextual readback equality.
+  [`GenericABindFastPaths.lean`](../Hstar/GenericABindFastPaths.lean)
+  checks matching spines and substitution-stable mismatch.
+  [`GenericABindSearch.lean`](../Hstar/GenericABindSearch.lean)
+  checks bounded exposure and forwarding search.
+  [`GenericABindSectionTop.lean`](../Hstar/GenericABindSectionTop.lean)
+  proves the live section-of-TOP equation.
+- [`PolynomialHeadRepair.lean`](../Hstar/PolynomialHeadRepair.lean): finite
+  polynomial repair for closed head normal forms with program payloads.
+  [`AClosureCriteria.lean`](../Hstar/AClosureCriteria.lean) proves raw
+  closure from admissible instance absorption or directed closure instances.
 - [`GenericABindApproximation.lean`](../Hstar/GenericABindApproximation.lean):
   one exact SKJ pair per name in a complete successful head derivation.
   [`GenericABindSoundness.lean`](../Hstar/GenericABindSoundness.lean) checks

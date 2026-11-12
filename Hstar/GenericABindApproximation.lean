@@ -202,19 +202,23 @@ theorem BadForward.exact_discriminator {next last a : Nat} {t : Expr 0}
   exact ⟨budget, tests, d, hs, by simpa [rigidValue] using hkill,
     htop _ (Tests.realize_fits hs)⟩
 
-/-- A finite successful flat run retains one exact pair for each live name. -/
-theorem Exposes.realized {next last : Nat} {t : Expr 0} {xs : List (Expr 0)} {h : Head}
-    (run : Exposes next t xs last h) (ht : LiveAt next t) (hxs : LiveStack next xs) :
-    ∃ (budget : Nat) (ts : Tests), ts.Safe budget ∧
-      applyList (exprValue budget (ts.realize budget) (fun _ => false) t)
-        (xs.map (exprValue budget (ts.realize budget) (fun _ => false))) ≠ ⊥ := by
+/-- Additional safe tests can share the exact pair of a finite successful run.
+The run remains valid under the enlarged assignment. -/
+theorem Exposes.realized_with {next last : Nat} {t : Expr 0} {xs : List (Expr 0)} {h : Head}
+    (run : Exposes next t xs last h) (ht : LiveAt next t) (hxs : LiveStack next xs)
+    (lower : Nat) (extra : Nat → Tests) (safe : ∀ budget, lower ≤ budget → (extra budget).Safe budget) :
+    ∃ (budget : Nat) (ts : Tests), lower ≤ budget ∧ (ts ++ extra budget).Safe budget ∧
+      applyList (exprValue budget ((ts ++ extra budget).realize budget) (fun _ => false) t)
+        (xs.map (exprValue budget ((ts ++ extra budget).realize budget) (fun _ => false))) ≠ ⊥ := by
   have hs := run.live ht hxs
   obtain ⟨minimum, hmin⟩ := run.field_plan ht hxs
-  let budget := max minimum (max h.binders.length h.args.length)
+  let budget := max (max lower minimum) (max h.binders.length h.args.length)
   let v : Nat → Bool := fun _ => false
   obtain ⟨ts, hsafe, replay⟩ := hmin budget (by simp [budget]) v
-  let r := ts.realize budget
-  have hf : ts.Fits budget r := Tests.realize_fits hsafe
+  have hlo : lower ≤ budget := by simp [budget]
+  have hsafe' := Tests.safe_append hsafe (safe budget hlo)
+  let r := (ts ++ extra budget).realize budget
+  have hf : ts.Fits budget r := (Tests.realize_fits hsafe').left
   let initial := h.binders.map (rigidValue budget v)
   have hi : initial.length = h.binders.length := List.length_map _
   have hne : ¬ h.aligned (.sec last) := by
@@ -225,10 +229,21 @@ theorem Exposes.realized {next last : Nat} {t : Expr 0} {xs : List (Expr 0)} {h 
     (by simp [budget]) (by simp [budget]) hne hs.bareRetract
   have hh := replay r hf (probe.drop initial.length)
   rw [htop ts r v _ hf (List.length_map _)] at hh
-  refine ⟨budget, ts, hsafe, ?_⟩
+  refine ⟨budget, ts, hlo, hsafe', ?_⟩
   intro hz
   rw [List.append_assoc, applyList_append, hz, applyList_bot] at hh
   exact not_le_of_gt bot_lt_top hh
+
+/-- A finite successful flat run retains one exact pair for each live name. -/
+theorem Exposes.realized {next last : Nat} {t : Expr 0} {xs : List (Expr 0)} {h : Head}
+    (run : Exposes next t xs last h) (ht : LiveAt next t) (hxs : LiveStack next xs) :
+    ∃ (budget : Nat) (ts : Tests), ts.Safe budget ∧
+      applyList (exprValue budget (ts.realize budget) (fun _ => false) t)
+        (xs.map (exprValue budget (ts.realize budget) (fun _ => false))) ≠ ⊥ := by
+  obtain ⟨budget, ts, _, hs, hr⟩ := run.realized_with ht hxs 0 (fun _ => [])
+    (fun b _ => Tests.safe_nil b)
+  simp only [List.append_nil] at hs hr
+  exact ⟨budget, ts, hs, hr⟩
 
 theorem callback_exact_approximation (f : Term) (xs : List Term) (h : CallbackConverges f xs) :
     ∃ r s : Behavior, Algebra.comp r s = Algebra.denote .identity ∧

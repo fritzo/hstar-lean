@@ -56,24 +56,36 @@ theorem Context.denote_fill_mono {n m : Nat} (c : Context n m) {t u : Expr n}
     rw [Expr.denote_lam_apply, Expr.denote_lam_apply, Expr.denote_lam_apply, Expr.denote_lam_apply]
     exact ih _
 
+theorem less_of_enlarged_realizations (dom : AssignedDominance) {n : Nat} {t u : Expr n}
+    (lower : Nat) (extra : Nat → Tests) (safe : ∀ b, lower ≤ b → (extra b).Safe b)
+    (h : ∀ budget (ts : Tests), lower ≤ budget → (ts ++ extra budget).Safe budget →
+      ∀ env : Fin n → Behavior,
+        let atoms := atomValue budget ((ts ++ extra budget).realize budget) (fun _ => false)
+        t.denote atoms env ≤ u.denote atoms env) : Less t u := by
+  rintro c ⟨last, head, run⟩
+  obtain ⟨budget, ts, hb, hs, hpos⟩ := run.realized_with (LiveAt.of_bound le_rfl) (.nil _)
+    lower extra safe
+  let atoms := atomValue budget ((ts ++ extra budget).realize budget) (fun _ => false)
+  have hexact (a : Nat) : Algebra.comp (atoms (.retract a)) (atoms (.sec a)) =
+      Algebra.denote .identity := (ts ++ extra budget).realize_exact hs a
+  have hnonzero : (c.fill u).evalClosed atoms ≠ ⊥ := by
+    intro hz
+    apply hpos
+    change (c.fill t).evalClosed atoms = ⊥
+    have hle := c.denote_fill_mono atoms (h budget ts hb hs) Fin.elim0
+    exact (hle.trans_eq hz).antisymm _root_.bot_le
+  exact concrete_to_generic_of_assigned_dominance dom (LiveAt.of_bound le_rfl) atoms
+    (fun a _ => (hexact a).le) hnonzero
+
 theorem less_of_realized_assignments (dom : AssignedDominance) {n : Nat} {t u : Expr n}
     (h : ∀ budget (ts : Tests), ts.Safe budget →
       ∀ env : Fin n → Behavior,
         t.denote (atomValue budget (ts.realize budget) (fun _ => false)) env ≤
           u.denote (atomValue budget (ts.realize budget) (fun _ => false)) env) : Less t u := by
-  rintro c ⟨last, head, run⟩
-  obtain ⟨budget, ts, hs, hpos⟩ := run.realized (LiveAt.of_bound le_rfl) (.nil _)
-  let atoms := atomValue budget (ts.realize budget) (fun _ => false)
-  have hexact (a : Nat) : Algebra.comp (atoms (.retract a)) (atoms (.sec a)) =
-      Algebra.denote .identity := ts.realize_exact hs a
-  have hnonzero : (c.fill u).evalClosed atoms ≠ ⊥ := by
-    intro hz
-    apply hpos
-    change (c.fill t).evalClosed atoms = ⊥
-    have hle := c.denote_fill_mono atoms (h budget ts hs) Fin.elim0
-    exact (hle.trans_eq hz).antisymm _root_.bot_le
-  exact concrete_to_generic_of_assigned_dominance dom (LiveAt.of_bound le_rfl) atoms
-    (fun a _ => (hexact a).le) hnonzero
+  apply less_of_enlarged_realizations dom 0 (fun _ => []) (fun b _ => Tests.safe_nil b)
+  intro b ts _ hs env
+  simp only [List.append_nil] at hs ⊢
+  exact h b ts hs env
 
 theorem less_of_exact_assignment (dom : AssignedDominance) {n : Nat} {t u : Expr n}
     (h : ∀ (atoms : Atom → Behavior),

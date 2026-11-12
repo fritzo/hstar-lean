@@ -5,25 +5,11 @@ This file should contain only remaining tasks.
 
 ## Operational semantics of A in Pomagma
 
-Start with scoped step readback, substitution-stable retraction rules, and
-bounded scheduling. The [ABIND conjectures](a-reduction-conjectures.md)
-state these contracts and the live section-of-TOP question. The
-[operational task audit](operational-task-audit.md) tracks the type-specific
-results below.
-
-**T1.3 (generic repaired candidate).** Extend `Cast.repairTerm_spec`
-from finite Böhm trees to head normal forms with arbitrary program
-payloads. Give an explicit finite syntactic repair satisfying
-
-```text
-Tσ x = candσ x ⊔ SEMI (Eσ x) BOT.
-```
-
-Here `Tσ` is the raw polynomial cast and `Eσ` is its erasure.
-
-**Raw closure criteria.** Find sufficient conditions on a generator g
-for `IsClosure (A g)` beyond the checked polynomial and hereditary
-families. Use `a_badGenerator_not_closure` to test proposed conditions.
+The [checked ABIND reducer contracts](a-reduction-conjectures.md) cover
+scoped readback, stable retraction rules, bounded witness search, and the
+live section-of-TOP equation. The [operational task audit](operational-task-audit.md)
+records the polynomial head repair and raw closure criteria. The
+AffineStore implementation work is tracked in Pomagma's design document.
 
 **T3.4 (general typed output coverage).** Prove or refute
 `Hereditary.TypedOutputCover τ` beyond the Church instance. Preserve a

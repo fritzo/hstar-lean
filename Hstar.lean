@@ -24,6 +24,10 @@ public import Hstar.GenericABindProjectionScope
 public import Hstar.GenericABindPayloadScope
 public import Hstar.GenericABindInfimum
 public import Hstar.GenericABindReducerLaws
+public import Hstar.GenericABindSearch
+public import Hstar.GenericABindSectionTop
+public import Hstar.GenericABindFastPaths
+public import Hstar.GenericABindReducer
 public import Hstar.UnionProjection
 public import Hstar.GenericABindPayloadCoverage
 public import Hstar.GenericABindPayloadComposition
@@ -46,6 +50,7 @@ public import Hstar.PairUniversalAdditivity
 public import Hstar.PolynomialPayloads
 public import Hstar.ScottNumeralClosure
 public import Hstar.AJoin
+public import Hstar.AClosureCriteria
 public import Hstar.PartialPolynomialTypes
 public import Hstar.PolynomialCompositionCounterexample
 public import Hstar.PolynomialComposition
@@ -240,6 +245,7 @@ public import Hstar.PolynomialCasts
 public import Hstar.PolynomialRounding
 public import Hstar.PolynomialClosure
 public import Hstar.PolynomialErasure
+public import Hstar.PolynomialHeadRepair
 public import Hstar.PolynomialTypes
 public import Hstar.PolynomialInhabitants
 public import Hstar.PolynomialDisambiguation

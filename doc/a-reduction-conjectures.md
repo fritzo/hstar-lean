@@ -1,65 +1,101 @@
-# Conjectures for implementing ABIND
+# Checked reducer contracts for ABIND
 
-The [generic-pair head semantics](a-reduction.md) uses a beta-first
-machine with fresh pair names. Its adequacy and the checked retraction
-laws are recorded in the [generic-pair audit](generic-abind-audit.md).
-The targets below concern an executable model of Pomagma's reducer and
-the exact equations it can publish. See the
-[AffineStore design](../../pomagma-private/doc/type_constructor_design.md).
+These results answer the Lean proof obligations for scoped ABIND reduction
+in the [AffineStore design](../../pomagma-private/doc/type_constructor_design.md).
+They use the [generic-pair head semantics](a-reduction.md) and its
+[contextual adequacy](generic-abind-audit.md).
 
 ## Scoped steps and readback
 
-Define a small executable machine refining `GenericABind.Exposes` and
-`BadForward` with a pending argument stack, scoped pair names, and
-temporary rigid names for lambda inspection. For every step that returns
-a reusable term, prove `GenericABind.Less` in both directions between the
-source and capture-avoiding readback of the result with its continuation.
-This is the contract for an equality memo edge.
+`ReducerState.step` and `ReducerState.reduce` return a `ReducerStep` whose
+`forward` and `backward` fields prove `GenericABind.Less` between the
+source and result readbacks. The machine carries pending arguments and
+typed lambda and pair frames. It takes beta before entering a lambda with
+an argument. De Bruijn variables remain substitutable in reusable terms.
+Opening a pair frame shifts the pending stack before placing it inside
+the binder. `contextual_bind_stack` extends `contextual_bind_apply` to the
+full continuation.
 
-Readback must keep all surviving pair names in scope. Use
-`r (ABIND t u. s X)` with a payload X that mentions t and u, and
-`λy. ABIND r s. ABIND t u. y r s t u` with two surviving pairs.
-Check that repeated openings of a copied binder are independent and
-references to an already-open pair retain their identity. Reuse
-`contextual_bind_apply`, `strict_pair_sharing`, and
-`converges_rebase_iff`.
+`contextual_retract_bind` floats an operand binder through a live
+retraction. Its proof uses the join preservation of realized retractions.
+`scopedPayloadExample_cancels` checks that reducing
+`r (ABIND t u. s (t u))` returns `ABIND t u. t u`.
+`nestedPairHead_readback` checks the full readback of
+`λy. ABIND r s. ABIND t u. y r s t u`.
+`scopedReducer_pair_sharing` executes beta in two examples and checks
+that copying the unopened binder opens independent pairs, while copying
+references inside an already-open scope shares its pair.
+
+`ReducerState.inspect` starts nominal inspection from the whole readback.
+The reusable steps cover beta, application decomposition, opening scoped
+frames, and the checked literal retraction rules. Nominal inspection also
+handles primitive combinators, choices, and computations needed to
+discover a head. A single join branch or a mismatch obtained using a
+temporary rigid name is a head witness.
 
 ## Substitution-stable retraction fast paths
 
-Prove the contextual equality for a syntactically matching spine,
-uniformly in the ambient free variables and live pairs:
+`contextual_retract_sectionSpine` proves both contextual inequalities for
 
 ```text
 r (λz₁…zₙ. s X N₁…Nₙ) ≃ X[TOP/z₁…zₙ] ⊔ O₁ ⊔ … ⊔ Oₙ
 Oᵢ = SEMI (λzᵢ. Nᵢ[TOP/zⱼ for j ≠ i]) BOT
 ```
 
-Only the operand's lambda variables are rounded. Use
-`forwarding_context_iff` and `semiTest_eq_rawSemi` to connect the
-obligations to the structural defect test. Give a computable sufficient
-criterion for `r M ≃ TOP` that survives every closing substitution of
-the ambient variables. The rigid inspection of `r z` under λ fails that
-contract: applying `λz. r z` to `s BOT` yields BOT. For either fast
-path, state the hypotheses on the actual matcher input and prove
-contextual equality for the returned term.
+The syntax and theorem are indexed by arbitrary ambient de Bruijn depth.
+Only the operand's lambda variables are rounded. For a closed ambient
+instance, `forwardObligation_closed` connects the emitted SEMI expression
+to `semiTest`. `forwarding_context_iff` and `semiTest_contextual_cases`
+give its exact finite defect interpretation. The lower inequality uses
+safe field selectors that can all be added to the one exact retraction
+used throughout a closing observation.
+
+`matchRetraction` checks the actual input spine. Literal TOP yields TOP.
+A literal section with another live name or with a number of arguments
+different from the number of lambdas plus one also yields TOP. These
+criteria use `contextual_retract_topSpine` and
+`contextual_retract_literalMismatch`, uniformly in the ambient variables
+and the argument programs. `Rewrite.close` gives the returned equality
+after any closing substitution. Heads that are variables remain neutral in the
+matcher. `lambda_mismatch_contextual_rewrite_unsound` separates the
+unrestricted rewrite using the application of `λz. r z` to `s BOT`.
 
 ## Bounded scheduling
 
-For well-scoped configurations, prove soundness of reported head
-exposures and forwarding defects against `Exposes` and `BadForward`.
-Prove that a finite witness can be found with sufficient fuel and
-complexity allowance, including when a sibling join branch diverges.
-Exhaustion leaves a suspended configuration. When resuming or reusing a
-completed step, preserve scope and continuation and account for the
-recorded fuel.
+`searchExposures` and `searchDefects` return typed witnesses of
+`Exposes` and `BadForward`. `Exposes.search_complete` and
+`BadForward.search_complete` give bounds above which each finite witness
+is returned, including its final name supply. Each branch has a depth
+allowance and each configuration has a syntax-size allowance.
+`search_diverging_sibling` checks a join whose BOT branch diverges and
+whose TOP branch witnesses both a head exposure and a forwarding defect.
+
+`HeadSearch.resume` retains the original scoped term and pending
+continuation and increases the recorded allowances.
+`HeadSearch.resume_complete` and
+`HeadSearch.resume_forwarding_complete` give eventual discovery after a
+retry. The executable model restarts bounded search from the retained
+configuration. Its depth and size limits are distinct from a shared
+step-count limit across the entire search. `HeadSearch.attempt` records
+suspension or returns a witness. A `HeadSearch.Memo` retains
+the successful attempt's bounds and the witness for that exact
+configuration. `HeadSearch.Memo.reuse` charges those recorded bounds. An empty bounded result leaves the query available for
+a later attempt.
 
 ## Section of TOP
 
-Prove `sᵢ TOP ≃ TOP` in the full contextual order with a live pair i, or
-give a closing context that separates them. This is the remaining section
-shortcut from the indexed word rules. T2.4 proves the upper-bound reading
-of that system. Use `local_context_lemma_false` to check that any proposed
-proof handles argument-position observations.
+`contextual_section_top` proves `sᵢ TOP ≃ TOP` in arbitrary closing
+contexts with a live pair. Its simulation transfers successful
+derivations from TOP to its section. If a retraction recognizes that
+section as a matching head, the payload is TOP, so the run can continue.
+The simulation includes argument-position and forwarding observations.
+
+```sh
+lake build
+lake env leanchecker --fresh Hstar.GenericABindReducer
+lake env leanchecker --fresh Hstar.GenericABindSectionTop
+lake build Headlines
+```
 
 ## Resolved conjectures
 

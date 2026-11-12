@@ -63,8 +63,8 @@ standard axioms. Fresh replay of those five modules also passed.
 A second cycle extracted the total finite syntax `Polynomial.repairTerm`
 from the rounding proof. `Cast.repairTerm_spec` proves its exact
 candidate-plus-erasure contract on every closed finite Böhm tree, including
-invalid inputs. T1.3 now remains only at the broader head-normal-form scope
-with arbitrary nonnormal payload programs. `AFusionSyntax` supplies a total
+invalid inputs. At that checkpoint T1.3 still required the broader
+head-normal-form scope with arbitrary program payloads. `AFusionSyntax` supplies a total
 recognizer with exact acceptance/rejection, copying-beta stability, and a
 finite compiled function satisfying fusion. The new exact mixed-composition
 criterion asks the outer closure to preserve the inner closure's fixed
@@ -79,9 +79,24 @@ statements audit all new results, with only `propext`, `Classical.choice`,
 and `Quot.sound` (or subsets). Both ordinary and fresh replay use Lean's
 kernel, not an implementation-independent verifier.
 
-Next obligations: the broader payload approximation/substitution argument,
-general hereditary output coverage, mixed composition, System F typing soundness,
-and universal-retraction nonexistence remain open.
+## Scoped ABIND reducer milestone
+
+The [checked reducer contracts](a-reduction-conjectures.md) record
+scoped step readback, the executable retraction matcher, bounded
+exposure and forwarding search, and contextual equality of a live
+section of TOP. The matcher proof first establishes the upper bound for
+all admissible assignments, then uses enlarged exact assignments for the
+payload and forwarding lower bounds. Nominal inspection reports finite
+witnesses, and reusable reductions carry contextual equality of the full
+readback.
+
+`Cast.repairHead_spec` completes T1.3 for closed variable-headed normal
+forms with arbitrary program payloads. `AClosureCriteria` checks raw
+closure from admissible-instance absorption or directed closure instances.
+The [operational task audit](operational-task-audit.md) records the
+statements and hypotheses. General hereditary output coverage, mixed
+composition, System F typing soundness, and universal-retraction
+nonexistence remain in [todo.md](todo.md).
 
 ## Pomagma rule audit
 

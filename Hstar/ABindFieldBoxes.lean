@@ -116,8 +116,14 @@ theorem safe_arity_test (n : Nat) (fields : Fin n → Behavior) (tail : List Beh
   rw [Observation.Behavior.comp_apply, stackMap_apply, ← List.singleton_append, ← List.append_assoc,
     applyList_append, section_apply, bot_apply, applyList_bot, applyList_bot, div_bot]
 
-def fieldSelector (n : Nat) (i : Fin n) (f : Term) : Behavior :=
-  Algebra.denote ((Expr.app (.const f) (.var i.castSucc) : Expr (Fin (n + 1))).abstractAll)
+def fieldSelectorTerm (n : Nat) (i : Fin n) (f : Term) : Term :=
+  (Expr.app (.const f) (.var i.castSucc) : Expr (Fin (n + 1))).abstractAll
+
+@[expose] def fieldSelector (n : Nat) (i : Fin n) (f : Term) : Behavior :=
+  Algebra.denote (fieldSelectorTerm n i f)
+
+theorem fieldSelector_def (n : Nat) (i : Fin n) (f : Term) :
+    fieldSelector n i f = Algebra.denote (fieldSelectorTerm n i f) := rfl
 
 theorem fieldSelector_apply (n : Nat) (i : Fin n) (f : Term)
     (x : Behavior) (fields : Fin n → Behavior) :
@@ -126,7 +132,7 @@ theorem fieldSelector_apply (n : Nat) (i : Fin n) (f : Term)
   have h := Expr.abstractAll_apply (.app (.const f) (.var i.castSucc)) (Fin.snoc fields x)
   rw [reverse_ofFn_snoc, applyList] at h
   change _ = Algebra.app (Algebra.denote f) (fields i)
-  simpa only [fieldSelector, Algebra.eval, Fin.snoc_castSucc] using h
+  simpa only [fieldSelector, fieldSelectorTerm, Algebra.eval, Fin.snoc_castSucc] using h
 
 /-- A field test ignores the payload. Its value is exactly the unary
 discriminator applied to the selected field. -/
