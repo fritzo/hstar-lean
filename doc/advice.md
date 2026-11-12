@@ -564,3 +564,151 @@ of work on the arbitrary-depth mask normalization question, on paper and
 by experiment, since either outcome would say a great deal about whether A
 is definable. How to balance the two routes is, of course, the author's
 call.
+
+## 2026-11-11, commit 949690d
+
+Reviewed at `949690da3da93f54a144b8d7989d1dd3a4f8263e`
+("Characterize finite ABIND forwarding defects by a fresh pair test"),
+with `GenericABindDominance`, `GenericABindDischarge`,
+`GenericABindForwarding`, and `GenericABindHorn` in progress. The review
+covers `a-reduction.md`, `a-reduction-conjectures.md`, and
+`generic-abind-audit.md`. I read the Lean statements but did not build them.
+
+These are light suggestions for the author to weigh. Several are hunches,
+and any of them may reasonably be set aside.
+
+### Summary
+
+The generic-pair programme has moved quickly. G4 holds for the structural
+machine with one exact pair per derivation, and the generic-to-concrete
+half of G5 (`closed_adequacy_sound`) already covers every closed SKJA
+program, including nested and higher-order uses of A. As I read it, G5 now
+needs only the concrete-to-generic direction. The current Lean form of
+that direction is `extendedDominance` together with an atom-free context
+lemma in `closed_adequacy_of_extended_comparisons`. The single-binder core
+is `BalancedRetractionStep`.
+
+### On `BalancedRetractionStep`
+
+The case split in `lift_of_balanced_retraction` is clean. Literal
+cancellation, mismatch, and finite forwarding defects are all discharged.
+What remains is a retraction applied to an input whose every exposure is a
+matching section head with no finite defect. That includes η-expanded
+sections, sections reached after computation, and joins of these.
+
+Mathematically, this case looks like two separable pieces:
+
+1. **A semantic bound.** If no exposure has a defect, then concretely
+   `x′ ⊑ s′ y′` with `y′` the payload with TOP for the bound variables.
+   `retraction_balanced_upper` and `retraction_join_trace_bound` would then
+   give `r′ x′ ⊑ y′`. This piece is essentially the open converse of G0.4,
+   in concrete form under `PairAtoms`. For a rigid target it might follow
+   coinductively, since a missing finite defect at every depth is
+   Böhm-tree inclusion in an η-expansion of the variable.
+2. **A measure.** Passing from `r′ x′ xs′` to `y′ xs′` goes through an
+   inequality, not a reduction, so concrete fuel need not decrease. The
+   audit already names this as the next obligation.
+
+One possible snag in piece 1 is that forwarding fields may themselves
+contain `r`-headed subterms. A proof that fields lie below their variables
+might then need dominance for those subterms. So the two pieces may want
+one mutual induction, or a single relation proved by one argument, rather
+than two lemmas that call each other.
+
+Some ideas for the measure, offered tentatively:
+
+- **Labelled reduction.** The classical proofs that substitution preserves
+  unsolvability use Hyland–Wadsworth labelled λ-terms or the approximation
+  theorem. Labelled reduction is strongly normalizing, and the measure is
+  insensitive to monotone replacement of subterms. Join (nondeterministic)
+  variants exist in the de'Liguoro–Piperno setting already cited.
+- **Finite approximants of the pair.** Dominance seems to use only
+  `r′ ∘ s′ ⊑ I`, not exactness, so finite approximants of an admissible
+  pair should keep every inequality the simulation needs. By continuity,
+  a concrete success uses only finite approximants. This may combine
+  well with labels.
+- **Trace size.** `retraction_trace_separation` already turns one output
+  trace into one input trace. A measure on traces of the pair rather than
+  on fuel might decrease at the balanced step. I am least sure of this one.
+
+It might also be worth checking whether `Dominance` could be stated for
+completed elements. Then `r′` could be replaced by the greatest left
+inverse of `s′`, which matches the generic `r` by definition, and the
+balanced step would only need to reason about the section. This is only
+worth doing if completed elements are cheap to use here.
+
+### A possible route to full G5 without the context lemma
+
+G0.2 is refuted in a live pair, and the atom-free context lemma is still
+open. An alternative may avoid it. The argument would go as follows:
+
+1. If `M[A := Atm]` converges, compactness of convergence and
+   `A_eq_sSup_adaptivePairs` give a finite join `J` of pair callbacks
+   `λf. f rᵢ sᵢ` such that `M[A := J]` converges.
+2. Prove dominance for **extended terms with a dynamic pair assignment**.
+   Each fresh name the generic machine creates is assigned the admissible
+   pair chosen by the corresponding concrete join branch. If the concrete
+   image converges, the generic term converges.
+
+`BadForward.concrete_semi_top` already evaluates extended terms under an
+`atoms` assignment of all live pairs. A multi-name `PairAtoms` would
+therefore extend existing machinery rather than add new machinery. If this
+works, it subsumes `BalancedRetractionStep` and both mixed comparisons. The
+single-binder theorem would then be a waypoint rather than a prerequisite.
+
+The same theorem may also give the hard direction of **G1** for atom-free
+contexts. If `C[M]` converges generically, then `observes_concrete` gives
+convergence of the compiled program. H* precongruence then gives
+convergence with `N` in place of `M`, and extended dominance would bring
+that back to the generic `C[N]`.
+
+### On G0.2 and G0.4
+
+The G0.2 counterexample uses exactly the frame `r [·]`. Since `r` is strict
+and inspects the head of its argument, the call-by-name evaluation contexts
+here look like `E ::= [·] N | r E`. A CIU-style lemma (Mason–Talcott), with
+those frames and closed instantiations, might hold where the purely
+applicative lemma fails. Howe's method could then give precongruence for
+the corresponding simulation. This may not be needed if the route above
+works, but it could make the comparisons inside a live pair tractable.
+
+For the converse of `fresh_section_test_iff`, a small piece of E1 aimed at
+balanced inputs might be informative before any proof. Candidates include
+η-expanded sections, joins of sections with different payloads, and
+forwarding fields that contain `r` or another pair's section. These could
+be compared against box and field-box pairs. A concrete success with
+generic failure there would locate the problem precisely.
+
+### On the other conjectures
+
+- **G2.** Under G5 and G1, G2 is mostly a corollary. A direct contextual
+  proof seems worthwhile only if the reducer needs discharge before G5.
+  The pure-callback cases in `GenericABindDischarge` may already suffice.
+- **G6.** H4 is G3, and the definability obstacle remains. This route
+  seems reasonable to keep as background.
+- **G7.** The lambda-mismatch refutation suggests a change to Pomagma's rule
+  table. It could mark which rules are head-machine steps, valid only in
+  beta-first position, and which are claimed as contextual equations.
+  That would keep the reducer from applying head rules under lambda.
+- **G8.3.** This seems largely answered by `adaptivePairAdmissible`. The
+  remaining question, a family without synthesis, may be a nice side
+  problem but probably does not affect G5.
+
+### Documentation
+
+- The dependency diagram still shows G4 as open and G0.2 as a plain
+  prerequisite. A short status mark on each node (checked, structural,
+  refuted, open) might help readers. This is optional.
+- If the unconditional half of G5 is mentioned in the summary of
+  `a-reduction.md`, readers can see at once that only one direction is
+  open.
+
+### Closing thought
+
+The remaining gap for G5 looks smaller and more concrete than G4 did. If
+one direction is worth considering, it may be to settle on a measure that
+survives monotone replacement, perhaps labelled reduction, before
+extending the case analysis further. It might also help to state dominance
+for extended terms with dynamic assignments, so that one theorem serves
+G3, the mixed comparisons, and G1 together. How to proceed is, of course,
+the author's call.
