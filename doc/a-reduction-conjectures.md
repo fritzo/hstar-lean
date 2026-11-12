@@ -56,9 +56,57 @@ different from the number of lambdas plus one also yields TOP. These
 criteria use `contextual_retract_topSpine` and
 `contextual_retract_literalMismatch`, uniformly in the ambient variables
 and the argument programs. `Rewrite.close` gives the returned equality
-after any closing substitution. Heads that are variables remain neutral in the
-matcher. `lambda_mismatch_contextual_rewrite_unsound` separates the
+after any closing substitution. `contextual_retract_boundHead` proves N6.
+When the head variable has de Bruijn index below the number of operand
+lambdas, the matcher returns TOP. The proof supplies TOP for the operand's
+lambda variables and uses a safe arity probe that kills the target section.
+Ambient heads stay neutral. `matchRetraction_boundHead_scope` checks both
+cases. `lambda_mismatch_contextual_rewrite_unsound` separates the
 unrestricted rewrite using the application of `λz. r z` to `s BOT`.
+
+## Inspection of open operands (N7)
+
+For rejection, instantiate the ambient variables with BOT. This blocks
+evaluation at an ambient head, including an attempt to inspect it inside
+another retraction or forwarding test. Operand lambdas still open with rigid
+names. `contextual_retract_reject_open` takes a mismatching exposure in that
+instance, and `contextual_retract_top_of_bottom_instance` also handles TOP
+obtained through a forwarding defect. They prove `r M ≃ TOP` in open
+contexts, so the equation applies after every closing substitution. The proof
+adds the witness's probes to the closing observation's realization and uses
+monotonicity in the ambient variables.
+
+For matching, a bare join of the head responses can lose pair scopes.
+`open_inspection_unscoped_payload_false` uses the open operand
+`ABIND t u. s (u x)`. Inspection has one matching exposure and never
+demands the ambient x. At `x = BOT` the scoped result
+`ABIND t u. u BOT` is TOP. The bare payload `u BOT` fails the context
+`t [·]`, which observes TOP.
+
+`MatchingAlternatives.correct` proves exact readback for a finite operand
+tree of matching spines, BOT, joins, and pair binders. It applies at every
+ambient depth. In particular the pair binder from the example encloses the
+payload in the result. Constructing a complete scoped readback from general
+nominal inspection remains open. `retractionInfimum` supplies the
+greatest-lower-bound characterization of a closed operand.
+
+## Fresh sections and residual lambdas (N8)
+
+Take one leading lambda with variable z, and let
+
+```text
+B  = (λf. f) (λy. s BOT z y)
+B′ = (λf. f) (λy. s BOT (u BOT) y)
+```
+
+For fresh u, the reusable reducer reads back
+`λy. s BOT (u BOT) y`. The s head has three arguments, whereas the test
+using only the initial binder count expects two. The original operand
+`λz. B` is η-equivalent to `s BOT`, so its retraction diverges.
+`fresh_section_arity_without_lambdas_false` checks the readback and the
+failed TOP comparison. Any arity test on a readback that contains lambdas
+must count those binders as well. The unrestricted matching implication
+and a rule with the corrected total binder count remain open.
 
 ## Bounded scheduling
 
@@ -93,6 +141,7 @@ The simulation includes argument-position and forwarding observations.
 ```sh
 lake build
 lake env leanchecker --fresh Hstar.GenericABindReducer
+lake env leanchecker --fresh Hstar.GenericABindInspection
 lake env leanchecker --fresh Hstar.GenericABindSectionTop
 lake build Headlines
 ```
@@ -113,5 +162,8 @@ the full statements, scope, and review commands.
 | G6 | Contextual Horn clauses and a finite SKJ representative |
 | G7 | Unrestricted mismatch and the single-pair head grammar refuted |
 | G8 | Exact boxes, failure of box-family coverage, and decidable adaptive coverage |
+| N6 | Literal bound-head rejection, including arbitrary ambient variables |
+| N7 | Stable rejection and a counterexample to unscoped matching readback |
+| N8 | Counterexample to the arity test that counts only the initially sealed lambdas |
 
 The original C1–C6 claims are in the [A reduction audit](a-reduction-audit.md).

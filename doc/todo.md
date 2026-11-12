@@ -67,60 +67,27 @@ with names (Lassen; Lassen and Levy 2008) and environmental bisimulation
 
 ## Generic pair: reducer obligations from Pomagma
 
-These extend the stable retraction rules of the
-[reducer contracts](a-reduction-conjectures.md) for the AffineStore design
-in `../pomagma-private/doc/type_constructor_design.md`. Throughout, r is
-the retraction of a live pair (r, s), terms may contain other live names,
-and ≃ is `Less` in both directions after every closing substitution of
-the ambient de Bruijn variables, as in `Rewrite.close`.
+**N6 (bound head), proved.** `contextual_retract_boundHead` proves
+`r (λz₁…zₙ. zᵢ N₁…N_k) ≃ TOP` at arbitrary ambient depth.
+`matchRetraction` implements the test, and
+`matchRetraction_boundHead_scope` checks the operand-bound and ambient cases.
 
-**N6 (bound head).** Prove or refute `contextual_retract_boundHead`: for
-every ambient depth, every 1 ≤ i ≤ n, and all argument programs,
+**N7 (inspection of open operands).** `contextual_retract_reject_open`
+proves rejection from a witness in the all-BOT ambient instance. This
+blocks ambient heads while retaining rigid operand binders.
+The proposed join of bare matching responses is refuted by
+`open_inspection_unscoped_payload_false`. An exposure can carry a payload
+from a pair opened during inspection. `MatchingAlternatives.correct`
+checks a finite readback that retains those scopes. Extracting such a
+readback from general nominal inspection remains open.
 
-```text
-r (λz₁…zₙ. zᵢ N₁…N_k) ≃ TOP
-```
-
-Extend `matchRetraction` to return TOP on this literal spine. Heads bound
-outside the operand stay neutral. Pomagma's `app_semi` already uses this
-rejection for SEMI.
-
-**N7 (inspection of open operands).** Let M have free ambient variables.
-Run nominal inspection of M with an empty stack and the lambda variables
-of M rigid, suspending at every spine headed by an ambient variable.
-Prove or refute that its results are stable under closing substitution:
-
-```text
-some alternative is rejected            ⇒  r M ≃ TOP
-every alternative exposes λz₁…zₙ. s Xⱼ Nⱼ₁…Nⱼₙ, and none suspends
-                                        ⇒  r M ≃ ⊔ⱼ (Xⱼ[TOP/z₁…zₙ] ⊔ Oⱼ₁ ⊔ … ⊔ Oⱼₙ)
-```
-
-For M without ambient variables this is `retractionInfimum`. Expected
-route: a run that never inspects an ambient head commutes with
-substitution for the ambient variables, which gives every closed
-instance; then N4, or a direct argument if N4 fails.
-
-**N8 (rigid variables as fresh sections).** Generalize
-`fresh_section_test_iff` from the forwarding test to the whole
-inspection. Let (t₁, u₁), …, (tₙ, uₙ) be fresh pairs and
-`B′ = B[uᵢ BOT/zᵢ]`. Write `B′ ⇒ P` when the reusable steps of
-`ReducerState.reduce` rewrite B′ to P. Prove or refute:
-
-```text
-B′ ⇒ s X N₁…Nₙ    ⇒  r (λz₁…zₙ. B) ≃ ABIND t₁ u₁ … tₙ uₙ. (X ⊔ t₁ N₁ ⊔ … ⊔ tₙ Nₙ)
-B′ ⇒ TOP, or a spine headed by some uᵢ, by another live section,
-     or by s with other than n + 1 arguments
-                  ⇒  r (λz₁…zₙ. B) ≃ TOP
-```
-
-In the first line the binder distributes over the join, and the
-greatest-section discharge sends each `uⱼ BOT` whose tⱼ is unused to
-TOP. This should give `X[TOP/z₁…zₙ]` and the obligations Oᵢ. If N8
-holds, inspection needs no rigid mode, and its intermediate steps are
-contextual equations on terms with the fresh names. A refutation should
-give a body B whose behavior at `uᵢ BOT` differs from its behavior at a
-rigid zᵢ.
+**N8 (rigid variables as fresh sections), refuted for the stated arity
+test.** `fresh_section_arity_without_lambdas_false` checks a reduction of
+the fresh-section instance that exposes an additional lambda. Counting
+only the lambdas replaced at the start wrongly rejects an η-expansion of
+`s BOT`. The matching implication and the version with all residual
+lambdas accounted for remain open. See the exact statements and examples
+in the [reducer contracts](a-reduction-conjectures.md#inspection-of-open-operands-n7).
 
 ## Types and polymorphism
 

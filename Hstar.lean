@@ -28,6 +28,7 @@ public import Hstar.GenericABindSearch
 public import Hstar.GenericABindSectionTop
 public import Hstar.GenericABindFastPaths
 public import Hstar.GenericABindReducer
+public import Hstar.GenericABindInspection
 public import Hstar.UnionProjection
 public import Hstar.GenericABindPayloadCoverage
 public import Hstar.GenericABindPayloadComposition

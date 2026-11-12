@@ -360,6 +360,54 @@ theorem contextual_retract_topSpine {n k : Nat} (a : Nat) (args : List (Expr (n 
   rw [Expr.denote_app, Expr.denote_atom, Expr.denote_code, htop]
   exact ((Tests.realize_fits hs).top a).ge
 
+/-- Only indices introduced by the operand's own lambdas are rigid here. -/
+theorem contextual_retract_boundHead {n k : Nat} (a : Nat) (i : Fin (n + k))
+    (hi : i.val < k) (args : List (Expr (n + k))) :
+    let source := Expr.app (.atom (.retract a))
+      ((args.foldl Expr.app (.var i)).lamMany k)
+    Less source (.code .top) ∧ Less (.code .top) source := by
+  dsimp only
+  refine ⟨contextual_le_top _, ?_⟩
+  let initial := List.replicate k (⊤ : Behavior)
+  let probe := fun budget => clock initial ((Label.sec a).width budget) initial.length
+  let tests : Nat → Tests := fun budget => [(a, stackMap (probe budget))]
+  have hwidth (budget : Nat) (hb : k ≤ budget) :
+      initial.length < (Label.sec a).width budget := by
+    have h := (Label.sec a).width_gt budget
+    simp only [initial, List.length_replicate]
+    omega
+  have hsafe (budget : Nat) (hb : k ≤ budget) : (tests budget).Safe budget := by
+    apply Tests.safe_cons _ (stackMap_preservesJoin _) (Tests.safe_nil _)
+    intro x
+    rw [stackMap_apply, pack_stack_bot _ _ (clock_kill _ _ _ (hwidth budget hb).le)]
+  apply less_of_enlarged_realizations assigned_dominance k tests hsafe
+  intro budget ts hb hs env
+  let all := ts ++ tests budget
+  let r := all.realize budget
+  let atoms := atomValue budget r (fun _ => false)
+  let x := ((args.foldl Expr.app (.var i)).lamMany k).denote atoms env
+  have hfit := Tests.realize_fits hs
+  have hm : (a, stackMap (probe budget)) ∈ all :=
+    List.mem_append_right _ (by simp [tests])
+  dsimp only
+  rw [Expr.denote_code]
+  change (⊤ : Behavior) ≤ app (r a) x
+  refine le_trans ?_ (app_mono (hfit.2.1 _ hm) le_rfl)
+  have hhead {n k : Nat} (env : Fin n → Behavior) (j : Fin (n + k)) (hj : j.val < k) :
+      extend env (fun _ : Fin k => (⊤ : Behavior)) j = ⊤ := by
+    induction k with
+    | zero => omega
+    | succ k ih =>
+      refine Fin.cases (fun _ => rfl) (fun l hl => ?_) j hj
+      exact ih l (by simpa using hl)
+  have hx : applyList x initial = ⊤ := by
+    rw [show initial = (List.ofFn (fun _ : Fin k => (⊤ : Behavior))).reverse by simp [initial]]
+    dsimp only [x]
+    rw [Expr.denote_lamMany, Expr.denote_foldl_app, Expr.denote_var, hhead env i hi, applyList_top]
+  rw [stackMap_apply, ← List.take_append_drop initial.length (probe budget),
+    show (probe budget).take initial.length = initial from clock_prefix _ _ _,
+    applyList_append, hx, applyList_top]
+
 private theorem literalMismatch_test (a b k len budget : Nat) (hk : k ≤ budget) (hl : len ≤ budget)
     (hm : b ≠ a ∨ len ≠ k + 1) :
     ∃ test : Behavior, SafeTest ((Label.sec a).width budget) test ∧ PreservesJoin test ∧

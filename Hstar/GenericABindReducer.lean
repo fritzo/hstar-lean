@@ -55,12 +55,20 @@ def Rewrite.retractOperandEq {n : Nat} (a : Nat) {x y : Expr n} (h : x = y)
     (r : Rewrite ((Expr.atom (.retract a)).app x)) :
     Rewrite ((Expr.atom (.retract a)).app y) := h ▸ r
 
-/-- Try only literal, substitution-stable cases of the live retraction.
-A de Bruijn variable at the head is left for a later beta step. -/
+/-- Try literal, substitution-stable cases of the live retraction.
+Only variables bound outside the operand are left for a later beta step. -/
 def matchRetraction {n : Nat} (a : Nat) (operand : Expr n) :
     Option (Rewrite ((Expr.atom (.retract a)).app operand)) :=
   let p := splitSpine (exprSize operand) 0 operand
   match he : p.head with
+  | .var i =>
+    if hi : i.val < p.binders then
+      have eq : (p.args.foldl Expr.app (.var i)).lamMany p.binders = operand := by
+        rw [← he]
+        exact p.readback
+      have law := contextual_retract_boundHead a i hi p.args
+      some (Rewrite.retractOperandEq a eq ⟨.code .top, law.1, law.2⟩)
+    else none
   | .code .top =>
     have eq : (p.args.foldl Expr.app (.code .top)).lamMany p.binders = operand := by
       rw [← he]
@@ -95,6 +103,13 @@ def matchRetraction {n : Nat} (a : Nat) (operand : Expr n) :
       have law := contextual_retract_literalMismatch a b p.args (.inl hab)
       some (Rewrite.retractOperandEq a eq ⟨.code .top, law.1, law.2⟩)
   | _ => none
+
+theorem matchRetraction_boundHead_scope :
+    (matchRetraction 0 (.lam (.app (.var 0) (.var 1)) : Expr 1)).map Rewrite.result =
+      some (.code .top) ∧
+    (matchRetraction 0 (.lam (.app (.var 1) (.var 0)) : Expr 1)).map Rewrite.result =
+      none := by
+  exact ⟨rfl, rfl⟩
 
 theorem contextual_beta {n : Nat} (body : Expr (n + 1)) (x : Expr n) :
     let t := body.lam.app x

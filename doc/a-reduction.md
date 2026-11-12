@@ -10,7 +10,9 @@ characterization. Head mismatch under lambda and the literal single-pair
 head grammar have checked counterexamples. The
 [reducer contracts](a-reduction-conjectures.md) give executable readback,
 substitution-stable matching, bounded search, and the live section-of-TOP
-equation. The original checked claims C1–C6 are in
+equation. They also give the bound-head fast path and show why open
+inspection must retain pair scopes and count residual lambdas.
+The original checked claims C1–C6 are in
 [a-reduction-audit.md](a-reduction-audit.md).
 
 Notation follows Pomagma's design doc
@@ -83,6 +85,15 @@ It equals BOT if `Nᵢ ⊑ zᵢ` for all z₁…zₙ, and TOP otherwise, since
 `SEMI f BOT` is BOT when `f ⊑ I` and TOP otherwise (`rawSemi_cases`).
 Monotonicity justifies the substitution of TOP for the other zⱼ. The
 contents `N₀[TOP/z₁…zₙ]` is the least x with `N₀ ⊑ x` for all z₁…zₙ.
+
+An operand-bound head is rejected even in an open term. The literal matcher
+identifies it by comparing the head's de Bruijn index to the length of the
+operand's lambda prefix. For computed heads, a rejecting exposure in the
+all-BOT ambient instance also justifies a reusable TOP equation. Matching
+responses retain every pair scope used by their payload and fields. If
+inspection uses fresh section probes, any lambda exposed during reduction
+also contributes to the arity. The two readback counterexamples and their
+Lean statements are in the [reducer contracts](a-reduction-conjectures.md).
 
 Name discharge, from a.theory (C1.2 and the greatest-section and
 greatest-retraction laws):
