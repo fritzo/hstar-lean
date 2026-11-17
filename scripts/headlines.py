@@ -102,6 +102,8 @@ SECTIONS = [
         "Hstar.GenericABind.contextual_retraction_unit_closed",
         "Hstar.GenericABind.contextual_retraction_adjunction",
         "Hstar.GenericABind.contextual_retract_wrap_spine",
+        "Hstar.GenericABind.contextual_section_closed_field_top",
+        "Hstar.GenericABind.closed_instance_lemma_false",
         "Hstar.GenericABind.retractionInfimum",
         "Hstar.GenericABind.retraction_top_of_no_section_upper_bound",
         "Hstar.GenericABind.greatest_left_inverse_pointwise",

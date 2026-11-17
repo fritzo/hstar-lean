@@ -27,6 +27,7 @@ public import Hstar.GenericABindInfimum
 public import Hstar.GenericABindReducerLaws
 public import Hstar.GenericABindSearch
 public import Hstar.GenericABindSectionTop
+public import Hstar.GenericABindClosedInstances
 public import Hstar.GenericABindFastPaths
 public import Hstar.GenericABindReducer
 public import Hstar.GenericABindInspection

@@ -1276,6 +1276,43 @@ info: 'Hstar.GenericABind.contextual_retract_wrap_spine' depends on axioms: [pro
 #guard_msgs in
 #print axioms Hstar.GenericABind.contextual_retract_wrap_spine
 /--
+info: Hstar.GenericABind.contextual_section_closed_field_top : ∀ (a : ℕ) {x : Hstar.GenericABind.Expr 0},
+  Hstar.GenericABind.Observes x →
+    Hstar.GenericABind.Less (Hstar.GenericABind.Expr.code Hstar.Observation.Code.top)
+      (((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.sec a)).app
+            (Hstar.GenericABind.Expr.code Hstar.Observation.Code.bot)).app
+        x)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_section_closed_field_top
+/--
+info: 'Hstar.GenericABind.contextual_section_closed_field_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_section_closed_field_top
+/--
+info: Hstar.GenericABind.closed_instance_lemma_false : ∀ (a : ℕ),
+  have t :=
+    (Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract a)).app
+      (((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.sec a)).app
+              (Hstar.GenericABind.Expr.code Hstar.Observation.Code.bot)).app
+          (Hstar.GenericABind.Expr.var 1)).lam;
+  have u :=
+    ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.sec a)).app
+          (Hstar.GenericABind.Expr.code Hstar.Observation.Code.bot)).app
+      (Hstar.GenericABind.Expr.var 0);
+  (∀ (σ : Fin 1 → Hstar.GenericABind.Expr 0),
+      Hstar.GenericABind.Less (Hstar.GenericABind.Expr.subst σ t) (Hstar.GenericABind.Expr.subst σ u)) ∧
+    ¬Hstar.GenericABind.Less t u
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.closed_instance_lemma_false
+/--
+info: 'Hstar.GenericABind.closed_instance_lemma_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.closed_instance_lemma_false
+/--
 info: Hstar.GenericABind.retractionInfimum : ∀ (a : ℕ) (m : Hstar.GenericABind.Expr 0),
   Hstar.GenericABind.RetractionInfimum a m
 -/

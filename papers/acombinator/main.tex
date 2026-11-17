@@ -1001,12 +1001,15 @@ replacing $M$ by $s\,(r\,M)$ preserves every successful closing context
 (Section~\ref{sec:proofs}).
 \end{proof}
 
-The corollary is stated for closed terms. The corresponding law between
-open terms, $\lambda x.\,x\obsle_\nu\lambda x.\,s\,(r\,x)$, that is
-$\I\obsle_\nu s\circ r$, would follow from a closed-instance lemma for
-$\obsle_\nu$: two open terms are related when all their closing instances
-are. We have not proved that lemma, and by Remark~\ref{rem:limits}(4) it
-cannot be obtained from applicative contexts alone.
+The corresponding open unit $x\obsle_\nu s\,(r\,x)$ remains open.
+A general closed-instance principle fails. Let
+$M(z)=r\,(\lambda y.\,s\,\bot\,z)$ and $N(z)=s\,\bot\,z$.
+For a divergent closing argument, $M$ diverges. For a converging closing
+argument, $N$ is contextually $\top$, since that field cannot forward any
+fresh binder. Thus $M\obsle_\nu N$ under every closing substitution.
+The context $r\,(\lambda z.\,[\cdot])$ converges on $M$ and diverges on $N$.
+In $M$, the inner inspection checks $z$ against the distinct binder $y$.
+In $N$, the same field forwards the binder introduced by the context.
 
 The clauses \eqref{horn:comp}, \eqref{horn:nat}, and \eqref{horn:pair}
 characterize $\A$ as an element of $\D$, and Theorem~\ref{thm:pair} characterizes the bound pair within the
@@ -1539,6 +1542,7 @@ Theorem~\ref{thm:pair}(i), (ii) & \lean{GenericABind.contextual_cancellation}, \
  & \quad \lean{contextual_discharge_section} \\
 Corollary~\ref{cor:galois} & \lean{GenericABind.contextual_retraction_adjunction}, \\
  & \quad \lean{contextual_retraction_unit_closed} \\
+Closing substitutions & \lean{GenericABind.closed_instance_lemma_false} \\
 Remark~\ref{rem:limits}(1) & \lean{GenericABind.Exposes.search_complete}, \lean{BadForward.search_complete} \\
  & \quad (example: \lean{search_diverging_sibling}) \\
 \quad (3) & \lean{GenericABind.lambda_mismatch_contextual_rewrite_unsound}, \\

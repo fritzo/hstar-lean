@@ -11,25 +11,19 @@ and the [reducer contracts](a-reduction-conjectures.md). Statements use
 `GenericABind.Less` (written ⊑ν), which quantifies over all closing
 contexts, including contexts that mention live names.
 
-**N4 (closed-instance lemma, and the open unit law).** `Less.closing_subst`
-gives `Less t u → Less (t.subst σ) (u.subst σ)`. Prove or refute the
-converse for the nominal calculus: if `Less (t.subst σ) (u.subst σ)` for
-every closing σ : Fin n → Expr 0 (names allowed), then `Less t u`. The
-target instance is the open unit law
+**N4 (open unit law).** Prove or refute the open contextual comparison
 
 ```text
 Less (n := 1) (.var 0) (s_a (r_a (.var 0)))       -- I ⊑ν s ∘ r
 ```
 
-The closed unit is `contextual_retraction_unit_closed`. The open local
-comparison `contextual_retract_wrap_spine` covers a literal head under an
-inspecting retraction, with open fields and arbitrary arity. Transfer
-that comparison through a finite closing run, including heads returned
-by a nested retraction whose payload still refers to an enclosing rigid
-binder. A proof of the open unit instance is enough for the paper.
-The applicative context lemma fails with live names
-(`local_context_lemma_false`). If the law fails, give the separating
-context.
+The closed unit is `contextual_retraction_unit_closed`.
+`closed_instance_lemma_false` refutes lifting arbitrary pointwise
+comparisons to open terms. The open local theorem
+`contextual_retract_wrap_spine` compares literal spines under inspection.
+Transfer that comparison through a finite closing run, including
+nested retractions returning payloads that refer to enclosing binders.
+If the law fails, give the separating context.
 
 **N5 (characterizing ⊑ν with names).** Long term. Give a bisimulation or
 a nominal trace characterization of `Less` on terms with live names that

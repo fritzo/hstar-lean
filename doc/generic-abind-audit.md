@@ -191,6 +191,31 @@ and its fields through nested inspections and payload responses. A
 raw mismatch on an ambient rigid cannot be used as an open rewrite
 during this traversal (`lambda_mismatch_contextual_rewrite_unsound`).
 
+## Closed-instance principle refuted
+
+`closed_instance_lemma_false` gives explicit expressions at depth one.
+For any live pair `(r,s)`, take
+
+```text
+t(z) = r (λy. s BOT z)
+u(z) = s BOT z
+C[·] = r (λz. [·]).
+```
+
+When a closed substitution for `z` diverges, `t` is contextually bottom.
+When it converges, `u` is contextually TOP by
+`contextual_section_closed_field_top`. A retraction matching the latter
+spine must check its first extra field against a fresh binder. The
+closed field has a successful exposure with a head other than that
+binder. Only terminal TOP and forwarding defects can consume extra
+fresh names in this replay.
+
+In `C[t]`, the inner inspection checks the outer rigid variable against
+a different fresh binder and raises TOP. In `C[u]`, that field forwards
+the binder captured by C, and cancellation reads back BOT. Thus every
+closing substitution compares at the hole, and C separates the open
+expressions. The unit `z ⊑ν s (r z)` still needs its own proof.
+
 ## Exact approximation (G4)
 `GenericABind.callback_exact_approximation` gives a single concrete SKJ
 pair with `r ∘ s = I` for every successful derivation of a pure SKJ
@@ -305,6 +330,7 @@ lake env leanchecker --fresh Hstar.GenericABindCharacterization
 lake env leanchecker --fresh Hstar.GenericABindContextualLaws
 lake env leanchecker --fresh Hstar.GenericABindRetractionOrder
 lake env leanchecker --fresh Hstar.GenericABindInfimum
+lake env leanchecker --fresh Hstar.GenericABindClosedInstances
 lake env leanchecker --fresh Hstar.GenericABindFastPaths
 lake env leanchecker --fresh Hstar.GenericABindReducerLaws
 lake env leanchecker --fresh Hstar.ABindBoxes
