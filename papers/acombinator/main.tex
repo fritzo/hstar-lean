@@ -19,9 +19,7 @@
 %% Audience.  Lambda-calculus semanticists (FSCD / LICS / LMCS).  Gradual
 %% typing gets one table and one paragraph.
 %%
-%% Review notes.  \review{...} prints a framed TODO.  Set \reviewfalse
-%% below to hide them all.  P1-P7 are resolved and their notes removed;
-%% see doc/paper-progress.md.
+%% For the mechanization and review history, see doc/paper-progress.md.
 %% =====================================================================
 
 \usepackage[T1]{fontenc}
@@ -31,12 +29,6 @@
 \usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
 \input{macros}
-
-\newif\ifreview
-\reviewtrue   % \reviewfalse hides the framed review notes
-\newcommand{\review}[1]{\ifreview\par\medskip\noindent
-  \fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small
-  \textbf{Review note.} #1}}\par\medskip\fi}
 
 \numberwithin{equation}{section}   % as in Scott 1976: (2.15), (5.14), ...
 
@@ -73,25 +65,20 @@ term. The basic types are obtained from the element
 \[
   \A \;=\; \bigsqcup\,\{\pair{r}{s} \mid r\circ s \obsle \I\},
 \]
-the join of all pairs whose composite lies below the identity. Membership
-in the index set is undecidable, but $\A$ is definable: we prove that
-this supremum, an explicit closed term, and the unique solution of three
-independent universal Horn clauses coincide. A fourth description uses a
-head machine that opens the binder with one fresh pair. The pair's section
-is an inert atom and its retraction is the greatest left inverse of the
-section. The machine converges on a closed program exactly when the program
-converges with $\A$. For every finite polynomial signature,
+the join of all pairs whose composite lies below the identity. We give an
+explicit recursive term $\Atm$ that denotes this supremum. Its sections
+store a payload and a finite list of fields, and its retractions decode
+the payload and test the forwarding of fields. Three independent universal
+Horn clauses characterize the same behavior. A head machine opens the
+binder with one fresh pair and characterizes the convergence of closed
+programs using $\Atm$. For every finite polynomial signature,
 $\A$ applied to a uniform generator is a closure that preserves binary
-joins; truth values, booleans, options, sums and products are instances,
-several with finitely many inhabitants. Scott's $\V$ then supplies
-function spaces, intersections and recursive types. For a simple type over
-one type variable, $\A$ binds the variable in both positions and again
-yields a closure; for the type of the Church numerals, every successful
-observation of an inhabitant other than $\top$ is an observation of a
-finite partial numeral below it. Written as a binder,
-$\A$ quantifies over the admissible pairs and satisfies a small set of
-equational laws. The Horn clauses can serve as inference rules in an
-automated reasoner. The main results have been checked in Lean.
+joins. Truth values, booleans, options, sums and products are instances.
+Scott's $\V$ supplies function spaces, intersections and recursive types.
+Binding one variable in a simple arrow type also yields a closure, and
+the inhabitants of the Church numeral type are characterized by
+observations on finite partial numerals. The main results have been
+checked in Lean.
 \end{abstract}
 
 %% ---------------------------------------------------------------------
@@ -196,24 +183,19 @@ $a$ is the denotation of $\Atm$; $a$ satisfies three universal Horn
 clauses in the language of application and order.
 \end{quote}
 
-The term shows that $\A$ is definable. The clauses characterize $\A$
-without reference to the term: they are short, and they have exactly one
-solution. They were used as inference rules in an automated equational
-reasoner~\cite{pomagma} before they were known to be complete, and the
-binder laws of Section~\ref{sec:A} are derived from them. As for a proof
-theory in the sense of LCF, the theorems of this paper have been checked
+The term $\Atm$ is a least fixed point. Its operator generates sections
+of increasing width and uses the recursive argument to test whether
+fields forward their variables (Section~\ref{sec:small-a}). The clauses
+characterize $\A$ independently of this construction. They were used
+as inference rules in an automated equational reasoner~\cite{pomagma}
+before they were known to be complete, and the binder laws of
+Section~\ref{sec:A} are derived from them. The theorems have been checked
 by the kernel of Lean~4~\cite{demoura2021lean}.\footnote{The development,
 with a map from statements to declarations, is at
-\url{https://github.com/fritzo/hstar-lean}; see Appendix~\ref{app:lean}.}
-The certificate construction of $\Atm$ uses a checker compiled to
-combinators. The generic-pair proof also yields a compact recursive
-term $\A_{\mathrm{rec}}$ with the same denotation
-(Section~\ref{sec:small-a}).
+\url{https://github.com/fritzo/hstar-lean}. See Appendix~\ref{app:lean}.}
 
-\paragraph{Reduction.} The term $\Atm$ searches through certificates
-without regard to its argument, and the clauses are not oriented as
-rules of computation. Section~\ref{sec:generic} gives a fourth
-description, by reduction. The binder \eqref{eq:binder} is taken as
+\paragraph{Reduction.} Section~\ref{sec:generic} gives a fourth
+description by reducing the binder directly. The binder \eqref{eq:binder} is taken as
 primitive syntax, and is opened with one fresh \emph{generic pair}. Its
 section $s$ is an atom, so that a term with $s$ at its head is a head
 normal form. Its retraction $r$ inspects the head normal form of its
@@ -227,11 +209,10 @@ converges with $\Atm$ in place of $\A$. The extended calculus is
 conservative over $\D$.
 \end{quote}
 
-A program converges with $\A$ when some admissible pair makes it
-converge, and the machine decides this existential question by a single
-run with one fresh pair: the run succeeds whenever some admissible pair
-succeeds, and a successful run is reproduced by one pair with
-$r\circ s=\I$. Within the scope of its binder the generic pair satisfies
+For a binder with a closed SKJ callback and arguments, the machine
+semidecides whether an admissible instance converges. It opens the binder
+with one fresh pair, and a successful computation can be reproduced by a
+concrete pair with $r\circ s=\I$. Within the scope of its binder the generic pair satisfies
 $r\,(s\,x)=x$ and $M\obsle_\nu s\,(r\,M)$ for closed $x$ and $M$
 (Corollary~\ref{cor:galois}), although the pairs it stands for need
 satisfy only $r\circ s\obsle\I$.
@@ -286,9 +267,9 @@ two independently bound variables, and reduction rules for the binder.
 \paragraph{Limitations.} The hereditary closure and data coverage theorems
 concern single-variable types. The soundness theorem
 \eqref{eq:program} for System~F and application on the completion $\Dhat$
-remain open. The adequate reduction strategy for closed programs is a
-head machine that may diverge. The compact recursive term enumerates
-section widths, so its execution still differs from direct head reduction.
+remain open. The head machine gives adequacy for closed programs and semidecides
+their convergence. The generic pair's unit inequality has been proved
+at closed arguments.
 
 \paragraph{Plan.} Section~\ref{sec:calculus} describes the calculus and
 its order of behaviors, Section~\ref{sec:closures} recalls closures and
@@ -450,8 +431,8 @@ identity, $a$ may be moved out of an argument, and $a$ lies above every
 admissible pair.
 
 \begin{theorem}[Three descriptions]\label{thm:main}
-There is an explicit closed term $\Atm$ such that for every $a\in\D$ the
-following are equivalent:
+Let $\Atm = \Y\,\Phi$, with the closed SKJ operator $\Phi$ constructed in
+Section~\ref{sec:small-a}. For every $a\in\D$ the following are equivalent:
 \begin{enumerate}
 \item[(a)] $\emb(a) = \bigsqcup\{\emb\pair{r}{s} \mid r\circ s\obsle\I\}$ in
   $\Dhat$;
@@ -462,14 +443,12 @@ In particular the supremum \eqref{eq:A} is definable, and
 \eqref{horn:comp}, \eqref{horn:nat}, and \eqref{horn:pair} have exactly one solution in $\D$.
 \end{theorem}
 
-The theorem has two parts. The equivalence of (a) and (b) is a
-\emph{definability} result. It is not immediate, because the index set of
-the supremum is $\Pi^0_2$ and cannot be enumerated. The proof replaces the
-admissible pairs by a dense family whose admissibility can be checked
-from a finite certificate, and $\Atm$ enumerates those certificates. That
-(c) implies (b) is a \emph{leastness} result: an arbitrary solution of the
-clauses is no larger than $\A$. Henceforth we write $\A$ for the common
-value, an element of $\D$.
+The definability proof uses exact pairs with field-storing sections.
+The generic head machine supplies these pairs for individual traces, and
+the fixed-point operator covers all the resulting witnesses. For the
+Horn characterization, \eqref{horn:pair} gives the lower bound on any
+solution, and \eqref{horn:comp} and \eqref{horn:nat} give the upper bound.
+Henceforth we write $\A$ for the common value, an element of $\D$.
 
 In applications the theorem is used through the following rule. For every
 $f$, every
@@ -547,10 +526,9 @@ arbitrary $g$ only the inequality \eqref{horn:nat} holds, because of
 \begin{equation}\label{eq:share}
   \A\,r\,s.\,\pair{\pair{r}{s}}{\pair{r}{s}} \;\obslt\; \pair{\A}{\A}.
 \end{equation}
-On the left one pair is used twice; on the right two pairs are chosen
-independently. This inequality is the source of the difficulty in the
-definability theorem: a term that enumerated retractions and sections
-separately would compute the right-hand side.
+The left side uses one pair twice, and the right side chooses the two
+pairs independently. The recursive construction preserves the sharing
+on the left by passing each generated pair to the callback as a unit.
 
 Not every generator yields a closure; for example
 $\A\,r\,s.\,\K = \K$ by \eqref{eq:const}, and $\K$ is not a closure. The
@@ -561,6 +539,20 @@ that admissible pairs compose, but that argument would require
 $r\,(\bigsqcup_i y_i) = \bigsqcup_i r\,y_i$, and a retraction need not
 preserve joins. The proof instead proceeds through finite observations,
 and depends on the signature.
+
+Two sufficient conditions apply to a general generator $g$. Write
+$C_{r,s}=g\,r\,s$ for its admissible instances.
+\begin{itemize}
+\item If every $C_{r,s}$ is a closure and these instances are directed in
+  the observational order, then $\A\,g$ is a closure.
+\item Suppose every $C_{r,s}$ preserves binary joins and some instance
+  lies above $\I$. If each composite $C_{r,s}\circ C_{t,u}$ lies below
+  another admissible instance, then $\A\,g$ is a closure.
+\end{itemize}
+In the first case, directedness supplies a single instance for the finite
+demands of an observation, even when a context copies its argument.
+In the second, join preservation lets the bound on mixed composites
+lift to the join of instances.
 
 %% ---------------------------------------------------------------------
 \section{Data types}\label{sec:types}
@@ -784,9 +776,9 @@ $\forall\alpha.\,\tau$ is a closure for every simple type $\tau$ over one
 type variable $\alpha$.
 \end{theorem}
 
-Idempotence needs more than the proposition: an output of
-$\forall\alpha.\,\tau$ must be bounded by a single admissible transport of
-the input. The proof is sketched in Section~\ref{sec:proofs}.
+On each finite B\"ohm tree, a single admissible transport attains the
+cast. Composing transports gives idempotence there, and finite
+observations extend it to arbitrary inputs (Section~\ref{sec:proofs}).
 
 For the Church numerals the inhabitants can be described exactly. A
 \emph{partial numeral} is a term generated by
@@ -817,6 +809,16 @@ witness below that output. The first cast is $\ty{Semi}$. For the
 second, apply the Church result to the input $\lambda h\,x.\,f\,h$
 and supply $\bot$ for the base argument in the resulting witness.
 
+\paragraph{Two type variables.}
+For a simple type over $\alpha$ and $\beta$, the polarity recursion
+assigns a separate pair to each atom. Two nested $\A$ binders quantify over
+the pairs independently. The resulting cast fixes every closed simply
+typed term of that type, with $\bot$, $\top$ and joins allowed. The
+logical relation uses the corresponding section at each atom.
+At $\alpha\to\beta\to\alpha$, the cast sends $\lambda x\,y.\,y$ to
+$\top$. An exact assignment makes the $\alpha$ retraction reject the
+$\beta$ section.
+
 %% ---------------------------------------------------------------------
 \section{Reduction with a generic pair}\label{sec:generic}
 
@@ -825,10 +827,9 @@ and supply $\bot$ for the base argument in the resulting witness.
 % property of the bound pair, then the limits.  The Pomagma reducer is out
 % of scope; one sentence only.
 
-The three descriptions of Theorem~\ref{thm:main} do not give a practical
-way to compute $\A\,f\,\vec x$. The term $\Atm$ enumerates certificates,
-and the head rule \eqref{eq:head} quantifies over all admissible pairs.
-This section reduces the binder directly.
+The term $\Atm$ generates concrete pairs of successive widths. The head
+machine below reduces the binder directly, using one fresh pair of names
+for each binder it opens.
 
 \paragraph{The extended calculus.}
 Add to the terms of Section~\ref{sec:calculus} the binder $\A\,r\,s.\,M$
@@ -923,45 +924,48 @@ over all admissible pairs. In (d), membership of a trace is tested by
 the head machine. Closed SKJ stacks suffice because every behavior has
 a closed SKJ representative.
 
+Write $\top^n$ for a list of $n$ arguments equal to $\top$. The
+field-storing section and its decoder are
+\[
+  P_n = \lambda x\,a_1\ldots a_n\,k.\, k\,x\,a_1\ldots a_n,
+  \qquad
+  D_n = \lambda u.\, u\,\top^n\,(\lambda x\,a_1\ldots a_n.\,x).
+\]
+A test $d$ is safe for width $n$ when $d\,(P_n\,x)=\bot$ for every $x$.
+The decoder satisfies $D_n\,(P_n\,x)=x$, so joining it with any finite
+list of safe tests gives an exact retraction for $P_n$.
+
 \begin{proposition}\label{prop:generic}
+Let $f$ and the arguments $\vec x$ be closed SKJ terms.
 \begin{enumerate}
 \item[(i)] \emph{Dominance.} If $f\,r'\,s'\,\vec x$ converges for some
   admissible pair $(r',s')$ of $\D$, then $\A\,f\,\vec x\Downarrow$.
 \item[(ii)] \emph{Approximation.} If $\A\,f\,\vec x\Downarrow$, then
-  $f\,r'\,s'\,\vec x$ converges for some pair $(r',s')$ of $\D$ with
-  $r'\circ s' = \I$.
+  $f\,r'\,s'\,\vec x$ converges with $s'=P_n$ and
+  $r'=D_n\sqcup d_1\sqcup\cdots\sqcup d_k$ for some width $n$ and
+  finitely many safe tests $d_i$.
 \end{enumerate}
 \end{proposition}
 
 \begin{corollary}\label{cor:exact}
-The supremum \eqref{eq:A} is unchanged when restricted to exact pairs
-$r\circ s=\I$. It is already the supremum of the pairs
-$\pair{D_n\sqcup d_1\sqcup\cdots\sqcup d_k}{P_n}$, where
-\[
-  P_n = \lambda x\,a_1\ldots a_n\,k.\, k\,x\,a_1\ldots a_n,
-  \qquad
-  D_n = \lambda u.\, u\,\underbrace{\top\cdots\top}_{n}\,
-    (\lambda x\,a_1\ldots a_n.\,x)
-\]
-and each safe test $d_i$ satisfies $d_i(P_n x)=\bot$ for every $x$.
-Consequently \eqref{horn:comp}, \eqref{horn:nat}, and \eqref{horn:pair}
-still have the unique solution $\A$ when the premise of
-\eqref{horn:pair} is strengthened to $r\circ s=\I$.
+The completed supremum \eqref{eq:A} is already the supremum of the
+packed pairs in Proposition~\ref{prop:generic}(ii) over all widths and
+finite lists of safe tests. It is therefore also the supremum of all
+exact pairs $r\circ s=\I$. The Horn clauses still have the unique solution
+$\A$ when the premise of \eqref{horn:pair} is strengthened to $r\circ s=\I$.
 \end{corollary}
 
-The decoder reads the payload, and each test contributes $\bot$ on
-that section, so every displayed pair is exact. Each nonempty trace of
-$\A$ has a callback and a finite argument list. The witness in
-Proposition~\ref{prop:generic}(ii) has the displayed form and retains
-that trace. The width-zero pair with no tests has the empty trace.
-The strengthened inclusion clause therefore gives $\A\obsle a$.
-The proof that $a\obsle\A$ uses \eqref{horn:comp} and \eqref{horn:nat}.
+Each nonempty trace of the admissible-pair supremum consists of a
+callback and a finite argument list. Some admissible instance succeeds
+on that trace, so dominance gives a generic run and approximation gives
+a packed pair that retains it. The width-zero pair with no tests covers
+the empty trace. The strengthened inclusion clause therefore gives
+$\A\obsle a$, and the proof that $a\obsle\A$ uses \eqref{horn:comp}
+and \eqref{horn:nat}.
 
-Description (d) is not a term of the calculus: the machine is a
-semidecision procedure for convergence, and its fresh names are not
-elements of $\D$. It is also not a set of equations: a retraction
-responds to the head normal form of its operand, and that response is
-valid only under the strategy described above (Remark~\ref{rem:limits}).
+Description (d) uses fresh names and a head strategy. The retraction
+rules apply to the head normal form of the operand during inspection
+(Remark~\ref{rem:limits}).
 
 \subsection{The generic pair}
 
@@ -1061,14 +1065,122 @@ in no stronger sense.
 %% ---------------------------------------------------------------------
 \section{Proofs}\label{sec:proofs}
 
-% OBJECTIVE.  Enough to see why each theorem is true and where the
-% difficulty lies; the complete proofs are the Lean development.
-% A figure of the pipeline (certificate -> parse -> validate -> normalize
-% -> compare with I -> masked pair) would help here.
+Appendix~\ref{app:lean} identifies the Lean declarations for the
+arguments below.
 
-We sketch the arguments. The complete proofs are in the Lean development,
-and for Theorems~\ref{thm:main} and~\ref{thm:generic} the proofs exist
-only in that form.
+\subsection{Exact witnesses and the recursive term}\label{sec:small-a}
+
+\paragraph{From head runs to packed pairs.}
+Approximation proceeds by mutual induction on head exposures and finite
+forwarding defects in a successful run. Widths leave enough room for all
+observed head shifts and distinguish the names that occur in the run.
+A rejection probe puts $\bot$ in the target section's selector slot
+and takes the mismatching head to $\top$. For a mismatching section,
+the width and arity place $\top$ in its selector slot. The probe
+applies $\Div$ to the result. To expose a forwarding defect in one
+field, it supplies a fresh packed value
+$P_m\,\bot$ to the corresponding binder and selects that field with a
+recursive discriminator for $P_m\,\bot$. Every probe is safe for its
+target section. All probes for one name contribute to a single
+retraction, so each occurrence of either component uses the same pair.
+
+Dominance starts with a concrete successful head reduction and proceeds
+by induction on its computation length. The induction also bounds the
+forwarding obligations. An admissible retraction may inspect multiple
+branches of its operand. The replay therefore bounds such an inspection
+using the section applied to a join of matching payloads. Admissibility
+then selects a successful continuation on one payload with a strictly
+shorter reduction. Together, the two directions give the trace coverage
+of Corollary~\ref{cor:exact}.
+
+\paragraph{Box pairs.}
+Consider the exact box pairs
+\[
+  \pair{\lambda u.\,u\,\top^n\,\I}{\lambda x\,a_1\ldots a_n\,k.\,k\,x}.
+\]
+The callback $\lambda r\,s.\, r\,(\K\,(s\,\top))\,\bot$
+returns $\bot$ on each of these pairs. The $\K$ consumes the first
+decoder argument, leaving $\bot$ in the selector slot.
+At width one, the same callback succeeds with $P_1$ and an arity test.
+Thus the completed supremum of the box pairs is strictly below $\A$.
+
+\paragraph{The recursive operator.}
+For any fixed width $n$, the largest arity test is
+$E_n = \lambda u.\,\Div\,(u\,\top^n\,\bot)$.
+Monotonicity lets us raise every other probe argument to $\top$.
+Applying finitely many $\top$ arguments preserves convergence, so
+arguments after the selector slot can be omitted under $\Div$.
+
+For $1\le i\le n$, use the recursive argument $a$ to supply one pair
+to the field test
+\[
+  F_{n,i}[a]\,u = a\,(\lambda r'\,s'.\,
+    u\,\top^{i-1}\,(s'\,\bot)\,\top^{n-i}\,
+       (\lambda x\,b_1\ldots b_n.\,r'\,b_i)).
+\]
+On $P_n\,x$, the callback returns $r'\,(s'\,\bot)$, which is $\bot$
+for every admissible pair. Put
+\[
+  R_{n,a}=D_n\sqcup E_n\sqcup\bigsqcup_{i=1}^n F_{n,i}[a],
+  \qquad
+  \Phi(a)=\bigsqcup_{n\ge 0}\pair{R_{n,a}}{P_n}.
+\]
+The inner join has a finite implementation. Its loop carries the
+section, the stack of $\top$ arguments, the payload selector, the
+iterated postcomposition operator, and the join of the forwarding
+tests. The successor step extends the section by one field, shifts
+the existing tests by one field, and adds the first-field test.
+Writing $w_n$ for these five arguments at width $n$, the loop is the
+least solution of
+\[
+  L_a\,w_n = \pair{R_{n,a}}{P_n}\sqcup L_a\,w_{n+1},
+  \qquad \Phi(a)=L_a\,w_0 .
+\]
+Every successful observation of this loop already succeeds at a finite
+unfolding. The resulting behavior has the displayed supremum, and
+bracket abstraction compiles the loop to SKJ.
+
+\paragraph{Equality with the supremum.}
+At $a=\A$, the head rule makes each forwarding test safe. All width
+instances are exact, so $\Phi(\A)\obsle\A$. Suppose
+$\Phi(a)\obsle a$. Induct on the probes built by approximation. The
+arity case is bounded by $E_n$. In the forwarding case the selected
+field receives $P_m\,\bot$. By induction its discriminator is bounded
+by $R_{m,a}$. Because $\pair{R_{m,a}}{P_m}\obsle a$, the callback in
+$F_{n,i}[a]$ can apply $R_{m,a}$ as the discriminator and use $P_m$
+to supply the field value. The remaining fields are bounded by
+$\top$. Thus $R_{n,a}$ bounds the decoder and every test in the
+witness at width $n$. Each witness pair lies below
+$\pair{R_{n,a}}{P_n}\obsle a$, and trace coverage gives $\A\obsle a$.
+
+The operational least fixed point therefore denotes $\A$. This is the
+term $\Atm=\Y\,\Phi$ of Theorem~\ref{thm:main}, with $18{,}924$
+combinator leaves after expanding to $\Sc$, $\K$ and $\J$.
+
+\subsection{Closed programs and contextual comparison}
+
+For a single binder with a closed SKJ callback and arguments,
+Theorem~\ref{thm:generic}(i) follows from
+Proposition~\ref{prop:generic} and the head rule \eqref{eq:head}.
+For nested and higher-order uses of $\A$, the concrete-to-generic
+argument first covers the observation by finitely many pair choices and
+then carries their assignment through the head computation. Each
+opened name keeps its own shared pair. In the other direction, the
+finite witnesses from the run are admissible instances of the binder.
+Equality with $\den{\Atm}$ transfers both directions to the displayed
+SKJ term.
+
+\emph{The order $\obsle_\nu$.} Both arguments extend to terms with
+abstraction, join and binders, and give $M\obsle_\nu N$ whenever $M$
+denotes a behavior below that of $N$ under every assignment of pairs
+with $r\circ s=\I$ to the names. Conservativity, the cancellation and
+discharge laws, and (d$'$) follow. For
+Theorem~\ref{thm:pair}(iv) there are three cases: $M$ diverges; some
+head normal form of $M$ is rejected, and then $r\,M=\top$; or every head
+normal form is accepted, and then $M\obsle_\nu s\,(r\,M)$. Part (iii) is
+proved by a simulation that transfers each successful run on $\top$ to a
+run on $s\,\top$: if a retraction recognizes the section, its contents
+are $\top$, and the run continues.
 
 \subsection{The clauses hold, and force leastness}
 
@@ -1099,102 +1211,6 @@ The converse is the harder direction. Let $a$ satisfy the clauses.
 \end{enumerate}
 Note that the leastness of $\A$ is proved using a type defined from $\A$,
 and that $T_{(2)}\,\A = \A$.
-
-\subsection{The term}
-
-Every closed term is a finite object, so the natural plan is to enumerate
-candidate pairs and join them,
-\begin{equation}\label{eq:enum}
-  \Atm \;=\; \lambda f.\ \textstyle\bigsqcup_{n} D_n\,f,
-\end{equation}
-where $D_n$ is the $n$-th accepted pair or $\bot$. The infinite join is an
-unfolding of $\Y$, hence a supremum in $\Dhat$ by \eqref{eq:fix}. The
-obstacle is that admissibility is not decidable. We replace the admissible
-pairs by a dense subfamily whose admissibility is.
-
-\paragraph{Density of masked pairs.}
-Given finite Böhm approximants of $r$ and $s$ and a finite rank $d$, we
-insert finite projections, or \emph{masks}, each below $\I$, into the
-pair. One mask is shared between the two components, so that the
-correlation between $r$ and $s$ is preserved. Masking preserves
-admissibility. The key lemma is that every successful observation of
-$\pair{r}{s}$ survives masking at sufficient rank, and that the masks can
-be chosen \emph{adaptively}, so that the masked composite $r'\circ s'$ has
-a normal form computed from a finite certificate. Masks are synthesized by
-a well-founded induction that alternates rank with the size of
-normalization certificates; the generated syntax may grow under
-substitution while the measure still decreases. Admissibility of a masked
-pair is then a decidable comparison of a finite Böhm tree with $\I$, up to
-$\eta$. Hence
-\[
-  \A = \textstyle\bigsqcup\{\emb\pair{r'}{s'} \mid (r',s') \text{ accepted}\}.
-\]
-
-\paragraph{A checker inside the calculus.}
-$\Atm$ does not synthesize masks. It enumerates finite
-\emph{certificates}: the syntax of $r$ and $s$, a chain of masks, and a
-normalization derivation for the masked composite. A checker validates the
-certificate, computes the normal composite, and compares it with $\I$.
-Accepted inputs yield the masked pair, and all other inputs, the malformed
-included, yield $\bot$. Soundness follows from the normalization theorem.
-Coverage holds because the synthesis of the previous paragraph produces an
-accepted certificate for every member of the dense family.
-
-The checker is written as a first-order program over binary trees and
-compiled to combinators by a verified bracket abstraction. Each phase,
-parsing, validation, normalization and comparison, is proved to terminate
-with the specified result on \emph{every} raw input. The proof does not
-appeal to the $\lambda$-definability of computable functions; $\Atm$ is an
-explicit term. The outer enumerator applies $f$ to
-the two components of a \emph{single} decoded pair, with the join taken
-outside all quotation, as \eqref{eq:share} requires.
-
-The expanded term has $6{,}898{,}247$ combinator leaves and
-$13{,}796{,}493$ nodes in all. The proof of Theorem~\ref{thm:main} draws on
-$150$ files of the Lean development, with $25{,}295$ lines.
-
-\subsection{A recursive term from the generic-pair proof}\label{sec:small-a}
-
-Write $\top^n$ for a list of $n$ arguments equal to $\top$. At width $n$,
-the arity tests from the witness proof put $\bot$ in the selector slot.
-Their largest instance is
-$E_n = \lambda u.\,\Div\,(u\,\top^n\,\bot)$.
-Monotonicity lets us raise all other fields and all trailing arguments
-to $\top$. Applying finitely many $\top$ arguments preserves
-convergence, so the trailing arguments can be dropped under $\Div$.
-
-For $1\le i\le n$, define the forwarding test on $u$ by
-\[
-  F_{n,i}[a]\,u = a\,(\lambda r'\,s'.\,
-    u\,\top^{i-1}\,(s'\,\bot)\,\top^{n-i}\,
-       (\lambda x\,b_1\ldots b_n.\,r'\,b_i)).
-\]
-The callback uses both components of one pair. On $P_n x$, it returns
-$r'(s'\,\bot)$, which is $\bot$ for an admissible pair. Define
-\[
-  R_{n,a}=D_n\sqcup E_n\sqcup\bigsqcup_{i=1}^n F_{n,i}[a],
-  \qquad
-  \Phi(a)=\bigsqcup_{n\ge 0}\pair{R_{n,a}}{P_n}.
-\]
-All widths at $a=\A$ give exact pairs, hence $\Phi(\A)\obsle\A$.
-Conversely, suppose $\Phi(a)\obsle a$. Each test in the finite
-generic-pair witness is bounded by its corresponding $R_{n,a}$, by
-induction on the test. An arity probe is bounded by $E_n$. A forwarding
-probe chooses a fresh width $m$ and has a recursive discriminator for
-$P_m\,\bot$. Replace that discriminator by $R_{m,a}$ using the
-induction hypothesis. The pair $\pair{R_{m,a}}{P_m}\obsle a$ then
-supplies the selected field and its discriminator together. The
-resulting width instances bound every witness from
-Corollary~\ref{cor:exact}'s trace proof. Therefore $\A\obsle a$.
-
-The implementation of $\Phi$ walks through successive telescopes using
-a recursive join. The state carries the section, the stack of $\top$
-arguments, the payload selector, the iterated postcomposition operator,
-and the join of the forwarding tests. Extending a telescope adds a
-first-field test and shifts the existing tests by one field. The
-operational least fixed point of this finite $\Phi$ is
-$\A_{\mathrm{rec}}$. Its fully expanded term has $18{,}924$
-combinator leaves.
 
 \subsection{Polynomial types}
 
@@ -1246,51 +1262,6 @@ forwarding of the answer variable, and raising violations to $\top$. The
 logical relation bounds every admissible transport of $b$ by this partial
 numeral, and one attaining pair reaches it. Finite approximation of
 observations extends the result from finite trees to all behaviors.
-
-\subsection{Reduction with a generic pair}
-
-Theorem~\ref{thm:generic}(i) for a program $\A\,f\,\vec x$ with $f$ and
-$\vec x$ free of $\A$ is Proposition~\ref{prop:generic} together with the
-head rule \eqref{eq:head}. The general case, with nested and higher-order
-uses of $\A$, carries an assignment of concrete pairs to all opened names
-through the same two arguments.
-
-\emph{Approximation.} Given a successful run of the machine, we construct
-one pair of $\D$ with $r'\circ s'=\I$ under which the same program
-converges. The section stores its argument together with the next $n$
-arguments that it receives, and passes them all to a selector. The
-retraction is a finite join of a decoder, which supplies $\top$ for the
-$n$ arguments and selects the stored value, with tests that return
-$\top$ when the number of arguments is wrong or when a field fails to
-forward its variable. The tests are constructed by mutual induction on
-the reductions to head normal form and the finite forwarding defects that
-occur in the run. Tests for different occurrences use different widths
-$n$, and all tests for one name are joined into one retraction, so that
-the two components of the pair remain correlated. These are the
-ingredients of the attaining pairs of Theorem~\ref{thm:hereditary}, now
-chosen from the run and not from a type.
-
-\emph{Dominance.} Given an admissible pair $(r',s')$ and a head reduction
-of $f\,r'\,s'\,\vec x$, we construct a run of the machine by induction on
-the length of the reduction. The induction also bounds the forwarding
-obligations, and shows that each inspection by $r'$ of its operand is
-matched, at no greater length, by $s'$ applied to one value returned by
-\eqref{eq:retract}. A retraction may inspect its operand several times,
-so a single reduction is first compared with $s'$ applied to a join of
-such values; admissibility, $r'\circ s'\obsle\I$, then selects one of
-them with a strictly shorter reduction.
-
-\emph{The order $\obsle_\nu$.} Both arguments extend to terms with
-abstraction, join and binders, and give $M\obsle_\nu N$ whenever $M$
-denotes a behavior below that of $N$ under every assignment of pairs
-with $r\circ s=\I$ to the names. Conservativity, the cancellation and
-discharge laws, and (d$'$) follow. For
-Theorem~\ref{thm:pair}(iv) there are three cases: $M$ diverges; some
-head normal form of $M$ is rejected, and then $r\,M=\top$; or every head
-normal form is accepted, and then $M\obsle_\nu s\,(r\,M)$. Part (iii) is
-proved by a simulation that transfers each successful run on $\top$ to a
-run on $s\,\top$: if a retraction recognizes the section, its contents
-are $\top$, and the run continues.
 
 %% ---------------------------------------------------------------------
 \section{Related work}\label{sec:related}
@@ -1367,7 +1338,6 @@ The pair $\pair{\bot}{\top}$ gives
 $\A\,r\,s.\,f\,(s\circ r) = f\,\top$, so Henglein's $\psi$ law fails
 for the binder. The generic pair has $r\circ s=\I$ and satisfies the
 unit inequality at every closed argument (Corollary~\ref{cor:galois}).
-The unit law between open terms remains open.
 Findler and Blume~\cite{findler2006contracts} model contracts as pairs of
 projections, the server and client projections playing the parts of $r$
 and $s$. New and Ahmed~\cite{newahmed2018graduality} interpret type
@@ -1455,8 +1425,9 @@ Theorem~\ref{thm:main} is a definability theorem in the tradition of
 Plotkin's study of LCF as a programming
 language~\cite{plotkin1977lcf}, where a parallel conditional is what must
 be added for every finite element of the model to be definable. Join is a
-parallel operation of the same kind, and the definition of $\Atm$ depends
-on it: the term joins the results of an unbounded search. Types as sets
+parallel operation of the same kind. The recursive construction of
+$\Atm$ uses it to combine exact pairs of successive widths and to combine
+the independent tests at a given width. Types as sets
 of terms closed under joins and meets appear in the filter models of
 Barendregt, Coppo and Dezani-Ciancaglini~\cite{barendregt1983filter} and
 in semantic subtyping~\cite{frisch2008semantic}. There types are assigned
@@ -1496,14 +1467,11 @@ and confluent.
 
 \paragraph{Problems.}
 \begin{enumerate}
-\item Closure and data correctness with several type variables, nested
-  quantifiers, and further simple types. The raw cast for two independently
-  bound atoms fixes every finite typed term, including under nested binders.
-  It sends $\lambda x\,y.\,y$ at $\alpha\to\beta\to\alpha$ to $\top$.
-\item Which generators $g$ make $\A\,g$ a closure? Two sufficient
-  criteria use directed closure instances or admissible instances that
-  preserve joins and absorb mixed composites, with one instance above
-  identity. The checked statements are listed in Appendix~\ref{app:lean}.
+\item Closure with several type variables and nested quantifiers.
+  Data correctness at further simple types, including
+  $((\alpha\to\alpha)\to\alpha)\to\alpha$.
+\item A characterization of the generators $g$ for which $\A\,g$ is a
+  closure.
 \item The soundness theorem \eqref{eq:program} for System~F, by a
   cast-inserting translation through $\V$, the binder, and \eqref{eq:pi}.
 \item Is there a universal retraction in $\D$: a $p$ with $p\,p = p$,
@@ -1512,13 +1480,9 @@ and confluent.
   to $D_\infty$ and to $P\omega$? Which lattices are the ranges of closures
   in $\D$? Scott's answer for $P\omega$, every countably based algebraic
   lattice, does not carry over.
-\item Further reduction in the size and execution cost of the recursive
-  term for $\A$. The completed supremum of plain boxes is strictly
-  below $\A$, as witnessed by $\A\,r\,s.\,r\,(\K\,(s\,\top))\,\bot$.
-\item A characterization of the order $\obsle_\nu$ on terms with names,
-  where applicative contexts do not suffice
-  (Remark~\ref{rem:limits}), for example by a bisimulation or a trace
-  semantics with names.
+\item A characterization of $\obsle_\nu$ for terms with names, for example
+  by a bisimulation or a trace semantics. The unit inequality
+  $x\obsle_\nu s\,(r\,x)$ at an open variable is a specific case.
 \end{enumerate}
 
 %% ---------------------------------------------------------------------
@@ -1536,6 +1500,10 @@ types $\amb{Bool}$, $\amb{Box}$, $\amb{Maybe}$, $\amb{Sum}$, $\amb{Prod}$
 are named \lean{Boool}, \lean{Boox}, \lean{Maaybe}, \lean{Suum},
 \lean{Prood}, after Scott's $\mathbf{boool}$.
 
+The checked adequacy proof uses \lean{Completion.aConstructor_eq_A} for
+a reference term, and \lean{ABindSmall.term_eq_aConstructor} transfers
+its conclusions to $\Atm$.
+
 \begingroup
 \small
 \begin{longtable}{@{}ll@{}}
@@ -1543,10 +1511,9 @@ are named \lean{Boool}, \lean{Boox}, \lean{Maaybe}, \lean{Suum},
 Statement & Lean declaration \\
 \midrule
 \endhead
-Theorem~\ref{thm:main} & \lean{Behavior.a_tfae} \\
-\quad (a)$\Leftrightarrow$(b) & \lean{Completion.aConstructor_eq_A} \\
-\quad (c)$\Rightarrow$(b) & \lean{Behavior.eq_aConstructor_of_aSpec} \\
-\quad (b)$\Rightarrow$(c) & \lean{Behavior.aSpec_aConstructor} \\
+Theorem~\ref{thm:main} & \lean{Behavior.a_tfae}, \lean{ABindSmall.term_eq_aConstructor} \\
+\quad (a)$\Leftrightarrow$(b) & \lean{ABindSmall.term_eq_A} \\
+\quad (b)$\Leftrightarrow$(c) & \lean{Behavior.eq_aConstructor_of_aSpec}, \lean{aSpec_aConstructor} \\
 Head rule \eqref{eq:head} & \lean{Behavior.aConstructor_head_le_iff} \\
 Completion, \eqref{eq:fix} & \lean{Completion.embed_le_iff}, \lean{Completion.embed_fixed} \\
 Corollary~\ref{cor:callback-bound} & \lean{Behavior.aTheory_bound_of_comp_natural} \\
@@ -1578,16 +1545,18 @@ Theorem~\ref{thm:church} & \lean{ChurchNumeral.raw_fixed_iff_treeCover}, \lean{r
 \quad inner joins needed & \lean{ChurchNumeral.internalJoin_counterexample} \\
 Coverage at $\alpha\to\alpha$ & \lean{ChurchNumeral.endo_typedOutputCover} \\
 Coverage at $(\alpha\to\alpha)\to\alpha$ & \lean{ChurchNumeral.iterator_to_atom_typedOutputCover} \\
-Theorem~\ref{thm:generic}(i) & \lean{GenericABind.closed_adequacy}, \lean{extended_adequacy} \\
+Theorem~\ref{thm:generic}(i) & \lean{GenericABind.closed_adequacy}, \lean{extended_adequacy}, \\
+ & \quad \lean{ABindSmall.term_eq_aConstructor} \\
 \quad (ii) & \lean{GenericABind.code_order_iff} \\
 \quad (iii)(d) & \lean{GenericABind.a_tfae_operational} \\
 \quad (iii)(d$'$) & \lean{GenericABind.genericA_representative_spec}, \\
  & \quad \lean{genericA_contextual_eq} \\
-Proposition~\ref{prop:generic} & \lean{GenericABind.dominance}, \lean{callback_exact_approximation} \\
+Proposition~\ref{prop:generic} & \lean{GenericABind.dominance}, \lean{callback_planned_approximation} \\
 Corollary~\ref{cor:exact} & \lean{Completion.A_eq_sSup_safePairs}, \\
  & \quad \lean{A_eq_sSup_exactPairs}, \\
  & \quad \lean{Behavior.eq_aConstructor_iff_aTheory_exact} \\
-Recursive term for $\A$ & \lean{ABindSmall.term_eq_A}, \lean{ABindSmall.widths_le_iff} \\
+Recursive operator & \lean{ABindSmall.operatorTerm_apply}, \lean{widths_le_iff}, \\
+ & \quad \lean{aConstructor_le_of_widths} \\
 Strict box separation & \lean{Completion.boxPairs_lt_A} \\
 Closure criteria & \lean{TypeConstruction.isClosure_aBind_of_directed_closures}, \\
  & \quad \lean{isClosure_aBind_of_instance_absorption} \\
