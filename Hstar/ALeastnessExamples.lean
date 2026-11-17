@@ -146,4 +146,38 @@ theorem not_proodNatural : ¬ ProodNatural u := by
   have h := le_aConstructor_of_aTheory u_upper u_b.le hn
   exact (not_le_of_gt a_lt_u) h
 
+/-- The callback bound itself satisfies product naturality and contains
+every admissible pair. Its composition test fails. -/
+theorem composition_clause_independent :
+    ∃ a : Behavior, (∀ f, app a f ≤ app (app f div) ⊤) ∧ ProodNatural a ∧
+      (∀ r s, Algebra.Admissible r s → Algebra.pair r s ≤ a) ∧
+      ¬ app a (Algebra.denote .b) ≤ Algebra.denote .identity := by
+  refine ⟨Algebra.pair div ⊤, fun f => (Behavior.pair_apply div ⊤ f).le,
+    ProodNatural.pair _ _, ?_, ?_⟩
+  · intro r s h
+    apply Algebra.le_of_app_le
+    intro f
+    change app (Algebra.pair r s) f ≤ app (Algebra.pair div ⊤) f
+    rw [Behavior.pair_apply, Behavior.pair_apply]
+    exact app_mono (app_mono le_rfl ((le_div_iff_strict r).mpr (admissible_strict h))) _root_.le_top
+  · intro h
+    rw [Behavior.pair_apply] at h
+    have ht := app_mono h (le_refl (⊥ : Behavior))
+    change app (Algebra.comp div ⊤) ⊥ ≤ app (Algebra.denote .identity) ⊥ at ht
+    rw [Behavior.comp_apply, top_apply, div_top, Behavior.identity_apply] at ht
+    exact (not_le_of_gt bot_lt_top) ht
+
+/-- Bottom satisfies the three upper conditions and omits the identity pair. -/
+theorem inclusion_clause_independent :
+    ∃ a : Behavior, (∀ f, app a f ≤ app (app f div) ⊤) ∧
+      app a (Algebra.denote .b) ≤ Algebra.denote .identity ∧ ProodNatural a ∧
+      ¬ (∀ r s, Algebra.Admissible r s → Algebra.pair r s ≤ a) := by
+  refine ⟨⊥, fun f => (bot_apply f).le.trans _root_.bot_le,
+    (bot_apply _).le.trans _root_.bot_le, ProodNatural.bot, ?_⟩
+  intro h
+  let i : Behavior := Algebra.denote .identity
+  have ht := app_mono (h i i Algebra.admissible_identity) (le_refl (⊤ : Behavior))
+  rw [Behavior.pair_apply, bot_apply, top_apply, top_apply] at ht
+  exact (not_le_of_gt bot_lt_top) ht
+
 end Hstar.Observation.Behavior.ALeastnessExample

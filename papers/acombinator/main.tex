@@ -27,7 +27,7 @@
 \usepackage[T1]{fontenc}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage{booktabs}
+\usepackage{booktabs,longtable}
 \usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
 \input{macros}
@@ -489,7 +489,18 @@ its instances, in $\D$ itself, at every arity. Consequently every
 successful observation of $\A\,f\,\vec x$ is an observation of a single
 admissible instance.
 
-\begin{remark}[The clauses are not redundant]
+\begin{remark}[Dependence of the Horn clauses]
+Clauses \eqref{H2} and \eqref{H3} imply \eqref{H1}. Product
+naturality \eqref{H3} makes $a$ a fixed point of the raw product cast.
+That cast raises values outside $\pair{\top}{\top}$ to $\top$, which
+\eqref{H2} excludes. The product rounding argument then gives
+$a\obsle\A$ and hence \eqref{H1}.
+
+The pair $\pair{\Div}{\top}$ satisfies \eqref{H1}, \eqref{H3}, and
+\eqref{H4}, since every admissible retraction is strict. Its composite
+is $\top$, so \eqref{H2} fails. The value $\bot$ satisfies
+\eqref{H1}--\eqref{H3} and fails \eqref{H4} for $\pair{\I}{\I}$.
+
 \eqref{H3} cannot be dropped. Let $E\,x = x\,\bot$ and
 $P'\,f = f\,E\,(\K\sqcup f\,\bot\,\top)$. Then $U = \A\sqcup P'$ satisfies
 \eqref{H1}, \eqref{H2}, and \eqref{H4}, yet $\A\obslt U$: with
@@ -802,6 +813,12 @@ relations~\cite[Thm.~7.4]{scott1976data}. Here the type is a single
 closure, and its inhabitants include partial and ambiguous numerals and
 $\top$ as well as the numerals.
 
+At $\alpha\to\alpha$ and $(\alpha\to\alpha)\to\alpha$, every
+successful observation of a cast output also has a finite simply typed
+witness below that output. The first cast is $\ty{Semi}$. For the
+second, apply the Church result to the input $\lambda h\,x.\,f\,h$
+and supply $\bot$ for the base argument in the resulting witness.
+
 %% ---------------------------------------------------------------------
 \section{Reduction with a generic pair}\label{sec:generic}
 
@@ -894,19 +911,19 @@ in these computations.
 \item[(iii)] For every $a\in\D$, each of the following is equivalent to
   (a)--(c) of Theorem~\ref{thm:main}:
   \begin{enumerate}
-  \item[(d)] $\emb(a) = \{\vec x \mid \A\,\vec x\Downarrow\}$, where $\vec x$
-    ranges over lists of closed terms built from $\Sc$, $\K$ and $\J$;
+  \item[(d)] For every list $\vec x$ of closed terms built from
+    $\Sc$, $\K$ and $\J$, the behavior $a\,\vec x$ converges if and only
+    if $\A\,\vec x\Downarrow$. The list may be empty.
   \item[(d$'$)] a closed term denoting $a$ is equivalent to
     $\lambda f.\,\A\,r\,s.\,f\,r\,s$ in the order $\obsle_\nu$.
   \end{enumerate}
 \end{enumerate}
 \end{theorem}
 
-Statement (d) has the form of (a). In (a) the set $\emb(a)$ is the union
-of the sets $\mathrm{tr}\pair{r}{s}$ over all admissible pairs. In (d) it
-is the set of argument lists on which one run with a fresh pair
-converges. The two inclusions are separate results, for a closed term
-$f$ and closed arguments $\vec x$ built from $\Sc$, $\K$ and $\J$.
+In (a), $\emb(a)$ is the union of the sets $\mathrm{tr}\pair{r}{s}$
+over all admissible pairs. In (d), membership of a trace is tested by
+the head machine. Closed SKJ stacks suffice because every behavior has
+a closed SKJ representative.
 
 \begin{proposition}\label{prop:generic}
 \begin{enumerate}
@@ -929,13 +946,10 @@ For the first statement, every argument list in
 $\emb(\A)$ other than the empty list is $f,\vec x$ with
 $\A\,f\,\vec x\Downarrow$ by Theorem~\ref{thm:generic}(i), and lies
 in $\mathrm{tr}\pair{r'}{s'}$ for the exact pair of
-Proposition~\ref{prop:generic}(ii). For the second, the strengthened
+Proposition~\ref{prop:generic}(ii). The empty list belongs to
+$\mathrm{tr}\pair{\I}{\I}$. For the second statement, the strengthened
 clause still gives $\A\obsle a$ by the first statement, and the proof that
 $a\obsle\A$ uses only \eqref{H1}--\eqref{H3}.
-
-\review{(d) and Corollary~\ref{cor:exact} follow from the cited Lean
-results, but are not yet single checked declarations (doc/todo.md, N1
-and N2).}
 
 Description (d) is not a term of the calculus: the machine is a
 semidecision procedure for convergence, and its fresh names are not
@@ -952,8 +966,9 @@ section.
 
 \begin{theorem}[The generic pair]\label{thm:pair}
 Let $(r,s)$ and $(r',s')$ be distinct opened pairs. The following hold in
-the order $\obsle_\nu$ for all closed terms $x$, $y$, $M$ and $f$, which
-may contain names.
+the order $\obsle_\nu$. The terms may contain live names. Parts (iv) and
+(v) quantify over closed terms. The other laws hold at arbitrary
+ambient variable depth.
 \begin{enumerate}
 \item[(i)] $r\,(s\,x) = x$ and $r\,(s'\,x) = \top$.
 \item[(ii)] $r\,\bot=\bot$ and $r\,(x\sqcup y) = r\,x\sqcup r\,y$.
@@ -983,9 +998,6 @@ is accepted by \eqref{eq:retract} with obligations equal to $\bot$, and
 replacing $M$ by $s\,(r\,M)$ preserves every successful closing context
 (Section~\ref{sec:proofs}).
 \end{proof}
-
-\review{Corollary~\ref{cor:galois} combines checked cases but is not yet a
-single checked declaration (doc/todo.md, N3).}
 
 The corollary is stated for closed terms. The corresponding law between
 open terms, $\lambda x.\,x\obsle_\nu\lambda x.\,s\,(r\,x)$, that is
@@ -1297,13 +1309,12 @@ check) and $s$ the section (embedding, tag).}
 \label{tab:conventions}
 \end{table}
 
-Admissible pairs satisfy only the unit law of a Galois connection.
-Consequently Henglein's $\psi$ law fails for the binder:
-$\A\,r\,s.\,f\,(s\circ r) = f\,\top$, witnessed by $\pair{\bot}{\top}$.
-Within the scope of its binder the generic pair satisfies the unit law
-exactly and the counit law at every closed argument
-(Corollary~\ref{cor:galois}); whether the counit law holds between open
-terms is open.
+Admissibility requires the counit inequality $r\circ s\obsle\I$.
+The pair $\pair{\bot}{\top}$ gives
+$\A\,r\,s.\,f\,(s\circ r) = f\,\top$, so Henglein's $\psi$ law fails
+for the binder. The generic pair has $r\circ s=\I$ and satisfies the
+unit inequality at every closed argument (Corollary~\ref{cor:galois}).
+The unit law between open terms remains open.
 Findler and Blume~\cite{findler2006contracts} model contracts as pairs of
 projections, the server and client projections playing the parts of $r$
 and $s$. New and Ahmed~\cite{newahmed2018graduality} interpret type
@@ -1433,7 +1444,7 @@ and confluent.
 \paragraph{Problems.}
 \begin{enumerate}
 \item Binding of several type variables, nested quantifiers, and data
-  correctness for simple types other than the numerals.
+  correctness at further simple types.
 \item Which generators $g$ make $\A\,g$ a closure?
 \item The soundness theorem \eqref{eq:program} for System~F, by a
   cast-inserting translation through $\V$, the binder, and \eqref{eq:pi}.
@@ -1466,19 +1477,22 @@ types $\amb{Bool}$, $\amb{Box}$, $\amb{Maybe}$, $\amb{Sum}$, $\amb{Prod}$
 are named \lean{Boool}, \lean{Boox}, \lean{Maaybe}, \lean{Suum},
 \lean{Prood}, after Scott's $\mathbf{boool}$.
 
-\begin{center}
+\begingroup
 \small
-\begin{tabular}{@{}ll@{}}
+\begin{longtable}{@{}ll@{}}
 \toprule
 Statement & Lean declaration \\
 \midrule
+\endhead
 Theorem~\ref{thm:main} & \lean{Behavior.a_tfae} \\
 \quad (a)$\Leftrightarrow$(b) & \lean{Completion.aConstructor_eq_A} \\
 \quad (c)$\Rightarrow$(b) & \lean{Behavior.eq_aConstructor_of_aTheory} \\
 \quad (b)$\Rightarrow$(c) & \lean{Behavior.aSpec_aConstructor} \\
 Head rule \eqref{eq:head} & \lean{Behavior.aConstructor_head_le_iff} \\
 Completion, \eqref{eq:fix} & \lean{Completion.embed_le_iff}, \lean{Completion.embed_fixed} \\
-Remark on \eqref{H3} & \lean{Behavior.ALeastnessExample.a_lt_u}, \lean{not_proodNatural} \\
+Horn clause dependence & \lean{Behavior.aTheory_bound_of_comp_natural}, \\
+ & \quad \lean{Behavior.ALeastnessExample.composition_clause_independent}, \\
+ & \quad \lean{inclusion_clause_independent}, \lean{a_lt_u}, \lean{not_proodNatural} \\
 Binder laws \eqref{eq:const}--\eqref{eq:eta} & \lean{Behavior.aBind_constant}, \lean{aBind_comp}, \lean{aBind_fusion}, \\
  & \quad \lean{aBind_head}, \lean{aBind_sup}, \lean{aBind_preservesJoin_comm}, \lean{aBind_pair} \\
 Strict sharing \eqref{eq:share} & \lean{Behavior.aBind_duplicate_strict} \\
@@ -1503,21 +1517,25 @@ Proposition~\ref{prop:hereditary} & \lean{Hereditary.raw_fixes_typed} \\
 Theorem~\ref{thm:hereditary} & \lean{Hereditary.closure_raw}, \lean{raw_finite_eq_probe} \\
 Theorem~\ref{thm:church} & \lean{ChurchNumeral.raw_fixed_iff_treeCover}, \lean{raw_finiteTree} \\
 \quad inner joins needed & \lean{ChurchNumeral.internalJoin_counterexample} \\
+Coverage at $\alpha\to\alpha$ & \lean{ChurchNumeral.endo_typedOutputCover} \\
+Coverage at $(\alpha\to\alpha)\to\alpha$ & \lean{ChurchNumeral.iterator_to_atom_typedOutputCover} \\
 Theorem~\ref{thm:generic}(i) & \lean{GenericABind.closed_adequacy}, \lean{extended_adequacy} \\
 \quad (ii) & \lean{GenericABind.code_order_iff} \\
-\quad (iii)(d) & from \lean{GenericABind.closed_adequacy}, \lean{Completion.embed_le_iff} \\
+\quad (iii)(d) & \lean{GenericABind.a_tfae_operational} \\
 \quad (iii)(d$'$) & \lean{GenericABind.genericA_representative_spec}, \\
  & \quad \lean{genericA_contextual_eq} \\
 Proposition~\ref{prop:generic} & \lean{GenericABind.dominance}, \lean{callback_exact_approximation} \\
-Corollary~\ref{cor:exact} & from \lean{callback_adequacy}, \lean{callback_exact_approximation} \\
+Corollary~\ref{cor:exact} & \lean{Completion.A_eq_sSup_exactPairs}, \\
+ & \quad \lean{Behavior.eq_aConstructor_iff_aTheory_exact} \\
 Theorem~\ref{thm:pair}(i), (ii) & \lean{GenericABind.contextual_cancellation}, \lean{contextual_cross_section}, \\
+ & \quad \lean{contextual_retract_literalMismatch}, \\
  & \quad \lean{contextual_retraction_bottom}, \lean{contextual_retraction_join} \\
 \quad (iii) & \lean{GenericABind.contextual_section_top} \\
 \quad (iv), (v) & \lean{GenericABind.retractionInfimum}, \lean{greatest_left_inverse_pointwise} \\
 \quad (vi) & \lean{GenericABind.contextual_discharge_retraction}, \\
  & \quad \lean{contextual_discharge_section} \\
-Corollary~\ref{cor:galois} & from (iii), (iv), \lean{contextual_le_bot_of_diverges}, \\
- & \quad \lean{top_le_of_exposes}, \lean{contextual_retraction_unit_of_balanced} \\
+Corollary~\ref{cor:galois} & \lean{GenericABind.contextual_retraction_adjunction}, \\
+ & \quad \lean{contextual_retraction_unit_closed} \\
 Remark~\ref{rem:limits}(1) & \lean{GenericABind.Exposes.search_complete}, \lean{BadForward.search_complete} \\
  & \quad (example: \lean{search_diverging_sibling}) \\
 \quad (3) & \lean{GenericABind.lambda_mismatch_contextual_rewrite_unsound}, \\
@@ -1525,8 +1543,8 @@ Remark~\ref{rem:limits}(1) & \lean{GenericABind.Exposes.search_complete}, \lean{
 \quad (4) & \lean{GenericABind.closed_context_lemma}, \lean{local_context_lemma_false} \\
 \quad (5) & \lean{GenericABind.single_pair_head_grammar_false} \\
 \bottomrule
-\end{tabular}
-\end{center}
+\end{longtable}
+\endgroup
 
 
 \bibliographystyle{plain}

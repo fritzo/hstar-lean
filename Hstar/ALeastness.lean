@@ -99,6 +99,23 @@ theorem le_aConstructor_of_aTheory {a : Behavior}
   rw [proodEnvelope_apply]
   exact (hbound f).trans (app_mono (app_mono le_rfl _root_.le_top) le_rfl)
 
+/-- The composition test and product naturality already imply the
+callback bound in the concrete observational algebra. -/
+theorem aTheory_bound_of_comp_natural {a : Behavior}
+    (hb : app a (Algebra.denote .b) ≤ Algebra.denote .identity)
+    (hnat : ProodNatural a) : ∀ f, app a f ≤ app (app f div) ⊤ := by
+  have henv : a ≤ proodEnvelope := by
+    by_contra h
+    have ha := hnat.fixed.symm.trans (rawProod_raise_of_not_le_envelope h)
+    rw [ha, top_apply] at hb
+    have hbot := app_mono hb (le_refl (⊥ : Behavior))
+    rw [top_apply, Behavior.identity_apply] at hbot
+    exact (not_le_of_gt bot_lt_top) hbot
+  intro f
+  exact (app_mono (le_aConstructor_of_proodNatural henv hb hnat) le_rfl).trans
+    ((aConstructor_head_le_iff f [] _).mpr fun r s h =>
+      app_mono (app_mono le_rfl ((le_div_iff_strict r).mpr (admissible_strict h))) _root_.le_top)
+
 /-- The semantic pair supremum is below every definable pair upper bound. -/
 theorem aConstructor_le_of_pair_upper {z : Behavior}
     (hz : ∀ r s, Algebra.Admissible r s → Algebra.pair r s ≤ z) :

@@ -42,6 +42,10 @@ and `semiTest_contextual_cases` characterize the live retraction and its
 forwarding obligations. The full applicative context lemma fails in a
 live pair and holds for atom-free terms. The unrestricted mismatch
 rewrite and the single-pair head grammar have checked counterexamples.
+The operational characterization, exact-pair supremum, and pointwise
+adjunction are checked. The open unit has a literal-spine comparison.
+The next obligation is to transfer it through a finite successful
+closing run with scopes retained at each nested payload response.
 See the [generic-pair audit](generic-abind-audit.md).
 
 ## Operational task checkpoint

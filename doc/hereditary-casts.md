@@ -158,6 +158,11 @@ TypedOutputCover a := ∀f. TypedCover a (Hereditary.raw a f).
 ```
 
 `ChurchNumeral.typedOutputCover` proves the Church instance.
+`ChurchNumeral.endo_typedOutputCover` uses the three outputs of SEMI at
+`α → α`. For `(α → α) → α`, `ChurchNumeral.iterator_to_atom_typedOutputCover`
+uses the Church cover of the cast of `λh x. f h`. Applying the resulting
+typed witness to BOT at its base argument gives a single finite witness
+below the smaller cast's output and preserves the successful context.
 `Hereditary.raw_closure_of_outputCover` remains a useful sufficient-condition
 theorem. The general typed-output coverage claim is still open as task
 T3.4, while `Hereditary.closure_raw` proves closure independently.
@@ -165,7 +170,7 @@ T3.4, while `Hereditary.closure_raw` proves closure independently.
 ## Reproduction
 
 ```sh
-lake build Hstar.HereditaryClosure Hstar.ChurchTreeRepair
+lake build Hstar.HereditaryClosure Hstar.ChurchTreeRepair Hstar.ChurchTypeCoverage
 lake build
 lake test
 lake env leanchecker Hstar.HereditaryProbes Hstar.HereditaryProbeStacks \

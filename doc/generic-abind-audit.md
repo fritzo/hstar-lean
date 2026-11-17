@@ -139,9 +139,11 @@ retraction. The context has a common concrete code template before and
 after replacement. Each probe of the replaced input selects a rounded
 payload. If that payload is demanded later, the stored exposure is moved
 to the current fresh-name supply and replayed with the original
-continuation. `retractionInfimum` combines the balanced, TOP, and
-divergent cases for every de Bruijn-closed input, including inputs with
-live names. `retraction_top_of_no_section_upper_bound` checks the empty
+continuation. `contextual_retraction_unit_closed` combines the balanced,
+TOP, and divergent cases for every de Bruijn-closed input, including
+inputs with live names. `contextual_retraction_adjunction` combines this
+unit with cancellation to give the pointwise Galois insertion.
+`retractionInfimum` follows from the unit. `retraction_top_of_no_section_upper_bound` checks the empty
 case, and `greatest_left_inverse_pointwise` gives pointwise maximality
 among contextual left inverses.
 
@@ -149,6 +151,44 @@ among contextual left inverses.
 The four `genericA_horn_*` theorems give the contextual Horn laws and
 `genericA_representative_spec` characterizes the concrete representatives
 by `ASpec`, using `Behavior.a_tfae`.
+
+## Operational characterization and the open unit
+
+`a_tfae_operational` adds the head machine's convergence on all finite
+SKJ stacks to the three characterizations of A. The empty stack is
+included. `Completion.A_eq_sSup_exactPairs` gives the specified completed
+supremum over exact pairs using `callback_exact_approximation`. The empty
+trace uses the identity pair. `Behavior.eq_aConstructor_iff_aTheory_exact`
+restricts the Horn inclusion premise to exact cancellation using the
+same completed supremum.
+
+`contextual_retract_wrap_spine` proves the local open comparison
+
+```text
+r_b (λz₁…zₖ. M F₁…Fₗ) ⊑ν r_b (λz₁…zₖ. s_a (r_a M) F₁…Fₗ).
+```
+
+The head and fields may use the displayed binders and additional ambient
+variables. Name or arity mismatch on the right raises the result to TOP.
+In the matching case, a faulty field raises TOP. When all fields pass
+the forwarding test in a concrete assignment, they are bounded by the
+corresponding variables. Monotonicity bounds the left operand by the
+head with all spine variables set to TOP. The literal-spine equation
+puts the retraction of this rounded head below the right result.
+For the rigid operand `M = z` with field `z`, the bound-head fast path
+makes both sides TOP. An inner cancellation inside a nested retraction
+holds by `contextual_cancellation` and application congruence.
+
+Concrete assigned dominance cannot be applied directly to the open
+unit. Under the exact assignment `r = decode 0`, `s = pack 0`, with
+`x = TOP`, the application `s (r x) BOT` is BOT and `x BOT` is TOP.
+
+The local comparison applies once the inspected operand has this
+literal form. An open-unit proof still needs a simulation from an
+arbitrary closing context that retains the binding scope of the head
+and its fields through nested inspections and payload responses. A
+raw mismatch on an ambient rigid cannot be used as an open rewrite
+during this traversal (`lambda_mismatch_contextual_rewrite_unsound`).
 
 ## Exact approximation (G4)
 `GenericABind.callback_exact_approximation` gives a single concrete SKJ
@@ -260,9 +300,11 @@ lake env leanchecker --fresh Hstar.GenericABindPayloadCoverage
 lake env leanchecker --fresh Hstar.GenericABindPayloadComposition
 lake env leanchecker --fresh Hstar.GenericABindPureForwarding
 lake env leanchecker --fresh Hstar.GenericABindComplete
+lake env leanchecker --fresh Hstar.GenericABindCharacterization
 lake env leanchecker --fresh Hstar.GenericABindContextualLaws
 lake env leanchecker --fresh Hstar.GenericABindRetractionOrder
 lake env leanchecker --fresh Hstar.GenericABindInfimum
+lake env leanchecker --fresh Hstar.GenericABindFastPaths
 lake env leanchecker --fresh Hstar.GenericABindReducerLaws
 lake env leanchecker --fresh Hstar.ABindBoxes
 lake env leanchecker --fresh Hstar.ABindFieldBoxes

@@ -879,6 +879,74 @@ info: 'Hstar.GenericABind.closed_adequacy' depends on axioms: [propext, Classica
 #guard_msgs in
 #print axioms Hstar.GenericABind.closed_adequacy
 /--
+info: Hstar.GenericABind.eq_aConstructor_iff_generic : ∀ (a : Hstar.Observation.Behavior),
+  a = Hstar.Observation.Behavior.aConstructor ↔
+    ∀ (xs : List Hstar.Term),
+      a.applyList (List.map Hstar.Algebra.denote xs) ≠ ⊥ ↔
+        Hstar.GenericABind.Observes
+          (List.foldl (fun t x => t.app (Hstar.GenericABind.Expr.code (Hstar.Observation.Code.ofTerm x)))
+            Hstar.GenericABind.genericA xs)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.eq_aConstructor_iff_generic
+/--
+info: 'Hstar.GenericABind.eq_aConstructor_iff_generic' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.eq_aConstructor_iff_generic
+/--
+info: Hstar.GenericABind.a_tfae_operational : ∀ (a : Hstar.Observation.Behavior),
+  [Hstar.Observation.Completion.embed a = Hstar.Observation.Completion.A, a = Hstar.Observation.Behavior.aConstructor,
+      a.ASpec,
+      ∀ (xs : List Hstar.Term),
+        a.applyList (List.map Hstar.Algebra.denote xs) ≠ ⊥ ↔
+          Hstar.GenericABind.Observes
+            (List.foldl (fun t x => t.app (Hstar.GenericABind.Expr.code (Hstar.Observation.Code.ofTerm x)))
+              Hstar.GenericABind.genericA xs)].TFAE
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.a_tfae_operational
+/--
+info: 'Hstar.GenericABind.a_tfae_operational' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.a_tfae_operational
+/--
+info: Hstar.Observation.Completion.A_eq_sSup_exactPairs : Hstar.Observation.Completion.A =
+  sSup
+    {c |
+      ∃ r s,
+        Hstar.Algebra.comp r s = Hstar.Algebra.denote Hstar.Term.identity ∧
+          c = Hstar.Observation.Completion.embed (Hstar.Algebra.pair r s)}
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.A_eq_sSup_exactPairs
+/--
+info: 'Hstar.Observation.Completion.A_eq_sSup_exactPairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.A_eq_sSup_exactPairs
+/--
+info: @Hstar.Observation.Behavior.eq_aConstructor_iff_aTheory_exact : ∀ {a : Hstar.Observation.Behavior},
+  a = Hstar.Observation.Behavior.aConstructor ↔
+    (∀ (f : Hstar.Observation.Behavior), a.app f ≤ (f.app Hstar.Observation.Behavior.div).app ⊤) ∧
+      a.app (Hstar.Algebra.denote Hstar.Term.b) ≤ Hstar.Algebra.denote Hstar.Term.identity ∧
+        (∀ (g f : Hstar.Observation.Behavior),
+            a.app (((Hstar.Algebra.denote Hstar.Term.b).app ((Hstar.Algebra.denote Hstar.Term.b).app g)).app f) ≤
+              g.app (a.app f)) ∧
+          ∀ (r s : Hstar.Observation.Behavior),
+            Hstar.Algebra.comp r s = Hstar.Algebra.denote Hstar.Term.identity → Hstar.Algebra.pair r s ≤ a
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.eq_aConstructor_iff_aTheory_exact
+/--
+info: 'Hstar.Observation.Behavior.eq_aConstructor_iff_aTheory_exact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.eq_aConstructor_iff_aTheory_exact
+/--
 info: Hstar.GenericABind.assigned_dominance : Hstar.GenericABind.AssignedDominance
 -/
 #guard_msgs in
@@ -1167,6 +1235,47 @@ info: 'Hstar.GenericABind.contextual_retraction_unit_of_balanced' depends on axi
 -/
 #guard_msgs in
 #print axioms Hstar.GenericABind.contextual_retraction_unit_of_balanced
+/--
+info: Hstar.GenericABind.contextual_retraction_unit_closed : ∀ (a : ℕ) (m : Hstar.GenericABind.Expr 0),
+  Hstar.GenericABind.Less m
+    ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.sec a)).app
+      ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract a)).app m))
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_retraction_unit_closed
+/--
+info: 'Hstar.GenericABind.contextual_retraction_unit_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_retraction_unit_closed
+/--
+info: Hstar.GenericABind.contextual_retraction_adjunction : ∀ (a : ℕ) (m x : Hstar.GenericABind.Expr 0),
+  Hstar.GenericABind.Less ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract a)).app m) x ↔
+    Hstar.GenericABind.Less m ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.sec a)).app x)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_retraction_adjunction
+/--
+info: 'Hstar.GenericABind.contextual_retraction_adjunction' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_retraction_adjunction
+/--
+info: @Hstar.GenericABind.contextual_retract_wrap_spine : ∀ {n k : ℕ} (a b : ℕ) (m : Hstar.GenericABind.Expr (n + k))
+  (fields : List (Hstar.GenericABind.Expr (n + k))),
+  have r := Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract a);
+  have s := Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.sec a);
+  have q := Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract b);
+  Hstar.GenericABind.Less (q.app (Hstar.GenericABind.Expr.lamMany k (List.foldl Hstar.GenericABind.Expr.app m fields)))
+    (q.app (Hstar.GenericABind.Expr.lamMany k (List.foldl Hstar.GenericABind.Expr.app (s.app (r.app m)) fields)))
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_retract_wrap_spine
+/--
+info: 'Hstar.GenericABind.contextual_retract_wrap_spine' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_retract_wrap_spine
 /--
 info: Hstar.GenericABind.retractionInfimum : ∀ (a : ℕ) (m : Hstar.GenericABind.Expr 0),
   Hstar.GenericABind.RetractionInfimum a m
@@ -3901,6 +4010,47 @@ info: 'Hstar.Observation.Behavior.eq_aConstructor_of_aTheory' depends on axioms:
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.eq_aConstructor_of_aTheory
 /--
+info: @Hstar.Observation.Behavior.aTheory_bound_of_comp_natural : ∀ {a : Hstar.Observation.Behavior},
+  a.app (Hstar.Algebra.denote Hstar.Term.b) ≤ Hstar.Algebra.denote Hstar.Term.identity →
+    a.ProodNatural → ∀ (f : Hstar.Observation.Behavior), a.app f ≤ (f.app Hstar.Observation.Behavior.div).app ⊤
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aTheory_bound_of_comp_natural
+/--
+info: 'Hstar.Observation.Behavior.aTheory_bound_of_comp_natural' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aTheory_bound_of_comp_natural
+/--
+info: Hstar.Observation.Behavior.ALeastnessExample.composition_clause_independent : ∃ a,
+  (∀ (f : Hstar.Observation.Behavior), a.app f ≤ (f.app Hstar.Observation.Behavior.div).app ⊤) ∧
+    a.ProodNatural ∧
+      (∀ (r s : Hstar.Observation.Behavior), Hstar.Algebra.Admissible r s → Hstar.Algebra.pair r s ≤ a) ∧
+        ¬a.app (Hstar.Algebra.denote Hstar.Term.b) ≤ Hstar.Algebra.denote Hstar.Term.identity
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.ALeastnessExample.composition_clause_independent
+/--
+info: 'Hstar.Observation.Behavior.ALeastnessExample.composition_clause_independent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.ALeastnessExample.composition_clause_independent
+/--
+info: Hstar.Observation.Behavior.ALeastnessExample.inclusion_clause_independent : ∃ a,
+  (∀ (f : Hstar.Observation.Behavior), a.app f ≤ (f.app Hstar.Observation.Behavior.div).app ⊤) ∧
+    a.app (Hstar.Algebra.denote Hstar.Term.b) ≤ Hstar.Algebra.denote Hstar.Term.identity ∧
+      a.ProodNatural ∧ ¬∀ (r s : Hstar.Observation.Behavior), Hstar.Algebra.Admissible r s → Hstar.Algebra.pair r s ≤ a
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.ALeastnessExample.inclusion_clause_independent
+/--
+info: 'Hstar.Observation.Behavior.ALeastnessExample.inclusion_clause_independent' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.ALeastnessExample.inclusion_clause_independent
+/--
 info: @Hstar.Observation.Behavior.embed_eq_A_of_aTheory : ∀ {a : Hstar.Observation.Behavior},
   (∀ (f : Hstar.Observation.Behavior), a.app f ≤ (f.app Hstar.Observation.Behavior.div).app ⊤) →
     a.app (Hstar.Algebra.denote Hstar.Term.b) ≤ Hstar.Algebra.denote Hstar.Term.identity →
@@ -4727,6 +4877,27 @@ info: 'Hstar.ChurchNumeral.typedOutputCover' depends on axioms: [propext, Classi
 -/
 #guard_msgs in
 #print axioms Hstar.ChurchNumeral.typedOutputCover
+/--
+info: Hstar.ChurchNumeral.endo_typedOutputCover : Hstar.Hereditary.TypedOutputCover Hstar.ChurchNumeral.endo
+-/
+#guard_msgs in
+#check @Hstar.ChurchNumeral.endo_typedOutputCover
+/--
+info: 'Hstar.ChurchNumeral.endo_typedOutputCover' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ChurchNumeral.endo_typedOutputCover
+/--
+info: Hstar.ChurchNumeral.iterator_to_atom_typedOutputCover : Hstar.Hereditary.TypedOutputCover
+  (Hstar.ProbeType.arrow Hstar.ChurchNumeral.endo Hstar.ChurchNumeral.atom)
+-/
+#guard_msgs in
+#check @Hstar.ChurchNumeral.iterator_to_atom_typedOutputCover
+/--
+info: 'Hstar.ChurchNumeral.iterator_to_atom_typedOutputCover' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ChurchNumeral.iterator_to_atom_typedOutputCover
 /--
 info: Hstar.ChurchNumeral.raw_fixed_iff_top_or_finite_joins : ∀ (f : Hstar.Observation.Behavior),
   Hstar.ChurchNumeral.raw.app f = f ↔

@@ -17,6 +17,7 @@ public import Hstar.GenericABindAssignedLaws
 public import Hstar.GenericABindAssignedOrder
 public import Hstar.GenericABindChoiceClock
 public import Hstar.GenericABindComplete
+public import Hstar.GenericABindCharacterization
 public import Hstar.GenericABindContextualLaws
 public import Hstar.GenericABindFullAdequacy
 public import Hstar.GenericABindRetractionOrder
@@ -283,6 +284,7 @@ public import Hstar.ChurchNumeralData
 public import Hstar.ChurchNumeralRounding
 public import Hstar.ChurchNumeralJoins
 public import Hstar.ChurchTreeRepair
+public import Hstar.ChurchTypeCoverage
 public import Hstar.BohmOut
 public import Hstar.PureRange
 public import Hstar.PaperExamples

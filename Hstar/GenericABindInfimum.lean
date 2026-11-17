@@ -7,6 +7,8 @@ import Hstar.GenericABindProjectionDenote
 import Hstar.GenericABindApproximation
 public import Hstar.GenericABindDominance
 import Hstar.GenericABindRelabel
+import Hstar.GenericABindSectionTop
+import Hstar.GenericABindContextualLaws
 
 /-! Contextual greatest-lower-bound characterization of the live
 retraction. A balanced input can be replaced by the section of its
@@ -157,17 +159,21 @@ theorem contextual_retraction_unit_of_balanced {base a : Nat} {m : Expr 0}
     (.ofProjection hp') .nil hw
   exact converges_rebase ht (LiveAt.of_bound le_rfl) ⟨last, head, hr⟩
 
-theorem retractionInfimum (a : Nat) (m : Expr 0) : RetractionInfimum a m := by
+/-- The section of the live retraction dominates every closed input,
+including inputs that use live names. -/
+theorem contextual_retraction_unit_closed (a : Nat) (m : Expr 0) :
+    Less m ((Expr.atom (.sec a)).app ((Expr.atom (.retract a)).app m)) := by
   classical
   by_cases hz : ¬ Observes m
-  · exact retractionInfimum_of_diverges hz
+  · exact (contextual_le_bot_of_diverges hz).trans (contextual_bot_le _)
   let next := max (a + 1) m.nameBound
   have ha : a < next := Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (Nat.le_max_left _ _)
   have hm : LiveAt next m := LiveAt.of_bound (Nat.le_max_right _ _)
   have ht : LiveAt next (retractInput a m) := .app (.atom _ ha) hm
   by_cases htop : ∃ last, Exposes next (retractInput a m) [] last .top
   · obtain ⟨last, hr⟩ := htop
-    exact retractionInfimum_of_top (top_le_of_exposes ht hr)
+    exact (contextual_le_top m).trans ((contextual_section_top a).2.trans
+      ((Less.refl _).app (top_le_of_exposes ht hr)))
   have hbal : BalancedInputAt a next m := by
     refine ⟨converges_rebase (LiveAt.of_bound le_rfl) hm (not_not.mp hz), ?_, ?_⟩
     · intro last h hr
@@ -175,7 +181,15 @@ theorem retractionInfimum (a : Nat) (m : Expr 0) : RetractionInfimum a m := by
       exact htop ⟨last, .app (.mismatch hr hmis)⟩
     · rintro mid bs payload fields i arg name hr hl hf hn ⟨last, hb⟩
       exact htop ⟨last, .app (.forwarding hr hl hf hn hb)⟩
-  exact retractionInfimum_of_unit (contextual_retraction_unit_of_balanced hm ha hbal)
+  exact contextual_retraction_unit_of_balanced hm ha hbal
+
+theorem contextual_retraction_adjunction (a : Nat) (m x : Expr 0) :
+    Less ((Expr.atom (.retract a)).app m) x ↔ Less m ((Expr.atom (.sec a)).app x) :=
+  ⟨fun h => (contextual_retraction_unit_closed a m).trans ((Less.refl _).app h),
+    contextual_retraction_lower_bound⟩
+
+theorem retractionInfimum (a : Nat) (m : Expr 0) : RetractionInfimum a m :=
+  retractionInfimum_of_unit (contextual_retraction_unit_closed a m)
 
 theorem retraction_top_of_no_section_upper_bound {a : Nat} {m : Expr 0}
     (h : ¬ ∃ x : Expr 0, Less m ((Expr.atom (.sec a)).app x)) :

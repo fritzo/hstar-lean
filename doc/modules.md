@@ -47,6 +47,8 @@ specification, see [A characterizations](a-characterizations.md).
   for retraction-free symbolic programs.
 - [`GenericABindComplete.lean`](../Hstar/GenericABindComplete.lean):
   unconditional dominance and closed SKJA adequacy.
+  [`GenericABindCharacterization.lean`](../Hstar/GenericABindCharacterization.lean)
+  adds the operational characterization and exact-pair supremum.
   [`UnionDemand.lean`](../Hstar/UnionDemand.lean) replays bounded probes
   through a virtual choice, and [`UnionProjection.lean`](../Hstar/UnionProjection.lean)
   projects an admissible retraction call onto one strictly cheaper payload.
@@ -58,7 +60,7 @@ specification, see [A characterizations](a-characterizations.md).
   checks the retraction's join law, cross-name mismatch, and the extreme
   cases of its contextual infimum.
   [`GenericABindInfimum.lean`](../Hstar/GenericABindInfimum.lean) proves
-  the full contextual infimum, and
+  the closed unit, pointwise adjunction, and contextual infimum, and
   [`GenericABindReducerLaws.lean`](../Hstar/GenericABindReducerLaws.lean)
   checks binder equations and refutes the single-pair head grammar.
 - [`GenericABindReducer.lean`](../Hstar/GenericABindReducer.lean): executable
@@ -203,7 +205,9 @@ specification, see [A characterizations](a-characterizations.md).
   [`HereditaryHeadComparison.lean`](../Hstar/HereditaryHeadComparison.lean)
   compare arbitrary transports against these pairs.
   [`HereditaryClosure.lean`](../Hstar/HereditaryClosure.lean) proves finite
-  attainment and raw closure for every one-atom simple arrow code. See
+  attainment and raw closure for every one-atom simple arrow code.
+  [`ChurchTypeCoverage.lean`](../Hstar/ChurchTypeCoverage.lean) checks
+  typed output coverage at `α → α` and `(α → α) → α`. See
   [hereditary cast notes](hereditary-casts.md).
 - [`Hstar/Nuum.lean`](../Hstar/Nuum.lean) and [`Hstar/Num.lean`](../Hstar/Num.lean):
   recursive closure definitions, NUM/SUCC mutual leastness, partial/infinite

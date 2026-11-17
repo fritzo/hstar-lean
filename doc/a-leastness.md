@@ -45,6 +45,18 @@ Here `Completion.embed` embeds a concrete behavior into the completed
 observation order, and `Completion.A` is its specified pair supremum.
 Thus the conclusion is stronger than leastness among definable bounds alone.
 
+## Dependence of the Horn clauses
+
+`aTheory_bound_of_comp_natural` proves that the composition test (H2)
+and product naturality (H3) imply the callback bound (H1). Naturality
+makes the candidate a fixed point of the raw product cast. Outside the
+product envelope that cast returns TOP, which fails the composition
+test. The product rounding theorem now applies.
+
+`ALeastnessExample.composition_clause_independent` uses the pair
+`⟨DIV, TOP⟩` for H2, and `inclusion_clause_independent` uses BOT for H4.
+The strict enlargement below witnesses independence of H3.
+
 ## Why the implication holds
 
 1. The callback bound puts a below `⟨⊤,⊤⟩`, the product envelope.

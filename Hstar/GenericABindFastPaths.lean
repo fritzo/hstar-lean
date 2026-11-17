@@ -156,6 +156,20 @@ private theorem denote_joinFold_le {n : Nat} (xs : List (Expr n)) (t : Expr n)
     · rintro ⟨ht, hxs⟩
       exact ⟨hxs x (.inl rfl), ht, fun y hy => hxs y (.inr hy)⟩
 
+private theorem field_le_of_forwarding {n k : Nat} (i : Fin k) (field : Expr (n + k))
+    (atoms : Atom → Behavior) (env : Fin n → Behavior) (zs : Fin k → Behavior)
+    (h : (forwardField i field).lam.denote atoms env ≤ Algebra.denote .identity) :
+    field.denote atoms (extend env zs) ≤ zs i := by
+  have henv (j : Fin k) : zs j ≤ (if j = i then zs i else (⊤ : Behavior)) := by
+    split
+    · rename_i hj
+      subst j
+      exact le_rfl
+    · exact _root_.le_top
+  have happ := app_mono h (le_refl (zs i))
+  rw [forwardField_apply, Behavior.identity_apply] at happ
+  exact (field.denote_mono_env _ (ReadbackScope.extend_rel _ (fun _ => le_rfl) henv)).trans happ
+
 private theorem retractSpine_upper {n k : Nat} (a : Nat) (payload : Expr (n + k))
     (fields : Fin k → Expr (n + k)) (atoms : Atom → Behavior) (env : Fin n → Behavior)
     (hadm : Algebra.Admissible (atoms (.retract a)) (atoms (.sec a))) :
@@ -182,16 +196,7 @@ private theorem retractSpine_upper {n k : Nat} (a : Nat) (payload : Expr (n + k)
     · exact app_mono le_rfl (payload.denote_mono_env _ (ReadbackScope.extend_rel _ (fun _ => le_rfl) (fun _ => _root_.le_top)))
     · apply (ReadbackScope.forall₂_reverse_ofFn _ _ _).mpr
       intro i
-      have henv : ∀ j, zs j ≤ (if j = i then zs i else (⊤ : Behavior)) := by
-        intro j
-        split
-        · rename_i hj
-          subst j
-          exact le_rfl
-        · exact _root_.le_top
-      have hb := app_mono (hall i) (le_refl (zs i))
-      rw [forwardField_apply, Behavior.identity_apply] at hb
-      exact ((fields i).denote_mono_env _ (ReadbackScope.extend_rel _ (fun _ => le_rfl) henv)).trans hb
+      exact field_le_of_forwarding i (fields i) atoms env zs (hall i)
   · obtain ⟨i, hi⟩ := not_forall.mp hall
     have ht : (forwardObligation i (fields i)).denote atoms env ≤
         (spineResult payload fields).denote atoms env :=
@@ -333,6 +338,42 @@ theorem contextual_retract_sectionSpine {n k : Nat} (a : Nat)
         List.mem_append_right _ (List.mem_ofFn.mpr ⟨i, rfl⟩)
       exact app_mono (hfit.2.1 _ hm) le_rfl
 
+/-- Inserting the section of its retraction at the head of an inspected
+spine increases the response. The head may use all the spine's binders.
+A failed forwarding test raises the result to TOP. Otherwise the fields
+are bounded by their corresponding variables and the head can be rounded
+at all of those variables before applying the retraction. -/
+private theorem contextual_retract_wrap_aligned {n k : Nat} (a : Nat) (m : Expr (n + k))
+    (fields : Fin k → Expr (n + k)) :
+    let r : Expr (n + k) := .atom (.retract a)
+    let source := .app (.atom (.retract a)) (((List.ofFn fields).reverse.foldl Expr.app m).lamMany k)
+    Less source (.app (.atom (.retract a)) (sectionSpine a (r.app m) fields)) := by
+  dsimp only
+  refine Less.trans ?_ (contextual_retract_sectionSpine a _ fields).2
+  apply SemanticLess.less_of_assigned_dominance assigned_dominance
+  intro atoms _ env
+  rw [Expr.denote_app, Expr.denote_atom]
+  classical
+  by_cases hall : ∀ i, (forwardField i (fields i)).lam.denote atoms env ≤ Algebra.denote .identity
+  · refine le_trans (app_mono le_rfl ?_) ((denote_joinFold_le ..).mp le_rfl).1
+    change _ ≤ (roundPayload m).denote atoms env
+    rw [roundPayload_denote]
+    apply le_of_applyList_fin k
+    intro zs
+    rw [Expr.denote_lamMany, Expr.denote_foldl_app]
+    simp only [List.map_reverse, List.map_ofFn, Function.comp_def]
+    apply applyList_mono₂
+    · exact m.denote_mono_env _ (ReadbackScope.extend_rel _ (fun _ => le_rfl) (fun _ => _root_.le_top))
+    · apply (ReadbackScope.forall₂_reverse_ofFn _ _ _).mpr
+      intro i
+      exact field_le_of_forwarding i (fields i) atoms env zs (hall i)
+  · obtain ⟨i, hi⟩ := not_forall.mp hall
+    have htop : (forwardObligation i (fields i)).denote atoms env ≤
+        (spineResult ((Expr.atom (.retract a)).app m) fields).denote atoms env :=
+      ((denote_joinFold_le _ _ atoms env _).mp le_rfl).2 _ (List.mem_ofFn.mpr ⟨i, rfl⟩)
+    rw [forwardObligation_denote, semiError_eq_top hi] at htop
+    exact _root_.le_top.trans htop
+
 /-- On a closed ambient instance, the computed obligation is precisely
 the fresh-pair forwarding test. -/
 theorem forwardObligation_closed {k : Nat} (i : Fin k) (field : Expr (0 + k)) :
@@ -472,5 +513,38 @@ theorem contextual_retract_literalMismatch {n k : Nat} (a b : Nat) (args : List 
   · exact ht.ge
   · rw [← List.reverse_replicate, ← List.ofFn_const]
     simp only [x, Expr.denote_lamMany, Expr.denote_foldl_app, Expr.denote_atom, atoms, atomValue]
+
+/-- An inspected literal spine can wrap its head in a section of its
+retraction. This holds for open heads and fields, at any arity and with
+either a matching or a different inspecting name. -/
+theorem contextual_retract_wrap_spine {n k : Nat} (a b : Nat) (m : Expr (n + k))
+    (fields : List (Expr (n + k))) :
+    let r : Expr (n + k) := .atom (.retract a)
+    let s : Expr (n + k) := .atom (.sec a)
+    let q : Expr n := .atom (.retract b)
+    Less (q.app ((fields.foldl Expr.app m).lamMany k))
+      (q.app ((fields.foldl Expr.app (s.app (r.app m))).lamMany k)) := by
+  dsimp only
+  by_cases h : b = a ∧ fields.length = k
+  · obtain ⟨he, hk⟩ := h
+    subst b
+    let fs (i : Fin k) : Expr (n + k) := fields.reverse[i.val]'(by simp [hk])
+    have hf : (List.ofFn fs).reverse = fields := by
+      rw [← List.reverse_reverse fields]
+      apply congrArg List.reverse
+      apply List.ext_getElem
+      · simp [hk]
+      · intro i hi hj
+        simp [fs]
+    rw [← hf]
+    exact contextual_retract_wrap_aligned a m fs
+  · refine (contextual_le_top _).trans ?_
+    exact (contextual_retract_literalMismatch (k := k) b a
+      (((Expr.atom (.retract a)).app m) :: fields) (by
+        by_cases he : a = b
+        · right
+          intro hl
+          exact h ⟨he.symm, by simpa using hl⟩
+        · exact Or.inl he)).2
 
 end Hstar.GenericABind
