@@ -249,6 +249,7 @@ public import Hstar.ClosureTypeCodes
 public import Hstar.TypeConstructionExamples
 public import Hstar.HereditaryCasts
 public import Hstar.HereditaryTwoAtoms
+public import Hstar.HereditaryPrenex
 public import Hstar.HereditaryCoverage
 public import Hstar.HereditaryProbes
 public import Hstar.HereditaryProbeStacks
@@ -257,6 +258,8 @@ public import Hstar.HereditaryForwarding
 public import Hstar.HereditaryTypedSpines
 public import Hstar.HereditaryHeadComparison
 public import Hstar.HereditaryClosure
+public import Hstar.HereditaryVariableRepair
+public import Hstar.HereditaryRepair
 public import Hstar.ChurchNumeralCast
 public import Hstar.ChurchNumeralData
 public import Hstar.ChurchNumeralRounding

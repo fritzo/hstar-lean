@@ -1,13 +1,18 @@
 # Completed milestones: A characterization and concrete types
 
-## Recursive A and two-atom typed fixedness
+## Typed readback and prenex typed fixedness
+
+`Hereditary.raw_finite_eq_repair` completes T3.4 for every one-atom
+simple arrow code. `repair_longForm` checks the typed eta-long grammar
+and `raw_fixed_iff_typedCover` classifies the fixed points by finite
+observations. `prenexRaw_fixes_typed` checks fixedness of finite closed
+simply typed terms for any finite number of independently bound atoms.
+The next multi-atom obligation is one finite attaining pair assignment
+with cross-seal rejection. See [hereditary casts](hereditary-casts.md).
 
 The planned-pair supremum and the certified SKJ fixed-point construction
 are complete. See [the recursive A audit](generic-abind-audit.md#the-recursive-a-term).
-The two-atom raw cast fixes finite typed terms and rejects the wrong-atom
-projection. Multi-atom closure needs a finite attaining pair assignment
-with cross-seal rejection. The bounded-stack result leaves N4 open.
-Coverage at `((α → α) → α) → α` remains T3.4.
+The bounded-stack result leaves N4 open.
 
 
 ## Paper proof checkpoint
@@ -202,9 +207,9 @@ and approximation through the whole context lifts it to all inputs.
 `ChurchNumeral.raw_finiteTree` constructs an exact finite partial Church
 tree for every finite source. This proves `treeOutputCover`,
 `typedOutputCover`, and the P4 theorem
-`raw_fixed_iff_top_or_finite_joins`. The general stronger
-`Hereditary.TypedOutputCover τ` remains T3.4. The closure proof has no
-such premise. See [hereditary-casts.md](hereditary-casts.md).
+`raw_fixed_iff_top_or_finite_joins`. The uniform readback theorem now
+proves `Hereditary.TypedOutputCover τ` for every one-atom code.
+See [hereditary-casts.md](hereditary-casts.md).
 
 Verification includes the full build, `lake test`, ordinary replay of all
 eight new modules and fresh replay of `Hstar`. The audited declarations

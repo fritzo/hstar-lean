@@ -152,8 +152,51 @@ info: 'Hstar.AConstructor.forgedFieldCallback_stage_two' depends on axioms: [pro
 #guard_msgs in
 #print axioms Hstar.AConstructor.forgedFieldCallback_stage_two
 
-/-! ## Two independently bound atoms and a higher-type test -/
+/-! ## Prenex binding and a higher-type test -/
 
+/--
+info: @Hstar.Hereditary.prenexRaw_head_le_iff : ∀ {n : ℕ} (t : Hstar.ProbeType (Fin n)) (f z : Hstar.Observation.Behavior)
+  (xs : List Hstar.Observation.Behavior),
+  ((Hstar.Hereditary.prenexRaw t).app f).applyList xs ≤ z ↔
+    ∀ (ρ : Fin n → Hstar.Observation.Behavior.PairData),
+      (∀ (i : Fin n), Hstar.Algebra.Admissible (ρ i).1 (ρ i).2) →
+        ((Hstar.Observation.Behavior.probePair ρ t).1.app f).applyList xs ≤ z
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.prenexRaw_head_le_iff
+/--
+info: 'Hstar.Hereditary.prenexRaw_head_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.prenexRaw_head_le_iff
+/--
+info: @Hstar.Hereditary.prenexRaw_fixes_typed : ∀ {n : ℕ} {t : Hstar.LambdaKappa 0} {a : Hstar.ProbeType (Fin n)},
+  Hstar.LambdaKappa.HasType Fin.elim0 t a →
+    (Hstar.Hereditary.prenexRaw a).app (Hstar.LambdaKappa.denote Fin.elim0 t) = Hstar.LambdaKappa.denote Fin.elim0 t
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.prenexRaw_fixes_typed
+/--
+info: 'Hstar.Hereditary.prenexRaw_fixes_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.prenexRaw_fixes_typed
+/--
+info: @Hstar.Hereditary.prenexRaw_isClosure_of_attains : ∀ {n : ℕ} (t : Hstar.ProbeType (Fin n)),
+  (∀ (b : Hstar.Bohm 0),
+      ∃ ρ,
+        (∀ (i : Fin n), Hstar.Algebra.Admissible (ρ i).1 (ρ i).2) ∧
+          (Hstar.Hereditary.prenexRaw t).app (Hstar.Bohm.denote Fin.elim0 b) =
+            (Hstar.Observation.Behavior.probePair ρ t).1.app (Hstar.Bohm.denote Fin.elim0 b)) →
+    Hstar.TypeConstruction.IsClosure (Hstar.Hereditary.prenexRaw t)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.prenexRaw_isClosure_of_attains
+/--
+info: 'Hstar.Hereditary.prenexRaw_isClosure_of_attains' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.prenexRaw_isClosure_of_attains
 /--
 info: @Hstar.Hereditary.twoRaw_fixes_typed : ∀ {t : Hstar.LambdaKappa 0} {a : Hstar.ProbeType Bool},
   Hstar.LambdaKappa.HasType Fin.elim0 t a →
@@ -2189,6 +2232,27 @@ info: 'Hstar.TypeConstruction.isClosure_aBind_of_directed_closures' depends on a
 -/
 #guard_msgs in
 #print axioms Hstar.TypeConstruction.isClosure_aBind_of_directed_closures
+/--
+info: Hstar.TypeConstruction.isClosure_aBind_of_finite_attainment : ∀ (g : Hstar.Observation.Behavior),
+  (∃ r s, Hstar.Algebra.Admissible r s ∧ Hstar.Algebra.denote Hstar.Term.identity ≤ (g.app r).app s) →
+    (∀ (b : Hstar.Bohm 0),
+        ∃ r s,
+          Hstar.Algebra.Admissible r s ∧
+            (Hstar.Observation.Behavior.aConstructor.app g).app (Hstar.Bohm.denote Fin.elim0 b) =
+              ((g.app r).app s).app (Hstar.Bohm.denote Fin.elim0 b)) →
+      (∀ (r s t u : Hstar.Observation.Behavior),
+          Hstar.Algebra.Admissible r s →
+            Hstar.Algebra.Admissible t u →
+              Hstar.Algebra.comp ((g.app r).app s) ((g.app t).app u) ≤ Hstar.Observation.Behavior.aConstructor.app g) →
+        Hstar.TypeConstruction.IsClosure (Hstar.Observation.Behavior.aConstructor.app g)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.isClosure_aBind_of_finite_attainment
+/--
+info: 'Hstar.TypeConstruction.isClosure_aBind_of_finite_attainment' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.isClosure_aBind_of_finite_attainment
 /--
 info: Hstar.TypeConstruction.Examples.badGenerator_no_extensive_instance : ¬∃ r s,
     Hstar.Algebra.Admissible r s ∧
@@ -5088,8 +5152,67 @@ info: 'Hstar.TypeConstruction.isClosure_forall_closures' depends on axioms: [pro
 #guard_msgs in
 #print axioms Hstar.TypeConstruction.isClosure_forall_closures
 
-/-! ## Hereditary closure and Church data correctness -/
+/-! ## Hereditary closure and typed data correctness -/
 
+/--
+info: Hstar.Hereditary.repair_longForm : ∀ (t : Hstar.Hereditary.TypeCode) (b : Hstar.Bohm 0),
+  Hstar.Hereditary.LongForm Fin.elim0 (Hstar.Hereditary.repair t b) t
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.repair_longForm
+/--
+info: 'Hstar.Hereditary.repair_longForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.repair_longForm
+/--
+info: Hstar.Hereditary.raw_finite_eq_repair : ∀ (t : Hstar.Hereditary.TypeCode) (b : Hstar.Bohm 0),
+  (Hstar.Hereditary.raw t).app (Hstar.Bohm.denote Fin.elim0 b) =
+    Hstar.LambdaKappa.denote Fin.elim0 (Hstar.Hereditary.repair t b)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.raw_finite_eq_repair
+/--
+info: 'Hstar.Hereditary.raw_finite_eq_repair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.raw_finite_eq_repair
+/--
+info: Hstar.Hereditary.typedOutputCover : ∀ (t : Hstar.Hereditary.TypeCode), Hstar.Hereditary.TypedOutputCover t
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.typedOutputCover
+/--
+info: 'Hstar.Hereditary.typedOutputCover' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.typedOutputCover
+/--
+info: Hstar.Hereditary.raw_fixed_iff_typedCover : ∀ (t : Hstar.Hereditary.TypeCode) (f : Hstar.Observation.Behavior),
+  (Hstar.Hereditary.raw t).app f = f ↔ Hstar.Hereditary.TypedCover t f
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.raw_fixed_iff_typedCover
+/--
+info: 'Hstar.Hereditary.raw_fixed_iff_typedCover' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.raw_fixed_iff_typedCover
+/--
+info: Hstar.Hereditary.higher_repair_rejects_argument : have a := Hstar.ProbeType.atom ();
+have t := ((Hstar.ProbeType.arrow a a).arrow a).arrow a;
+have b :=
+  (Hstar.Bohm.head 0 (Hstar.BohmArgs.cons (Hstar.Bohm.head 1 Hstar.BohmArgs.nil).lam.lam Hstar.BohmArgs.nil)).lam;
+have u := ((Hstar.LambdaKappa.var 0).app Hstar.LambdaKappa.top).lam;
+(Hstar.Hereditary.raw t).app (Hstar.Bohm.denote Fin.elim0 b) = Hstar.LambdaKappa.denote Fin.elim0 u
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.higher_repair_rejects_argument
+/--
+info: 'Hstar.Hereditary.higher_repair_rejects_argument' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.higher_repair_rejects_argument
 /--
 info: @Hstar.Hereditary.raw_fixes_typed : ∀ {t : Hstar.LambdaKappa 0} {a : Hstar.Hereditary.TypeCode},
   Hstar.LambdaKappa.HasType Fin.elim0 t a →

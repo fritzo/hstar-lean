@@ -110,10 +110,11 @@ witnesses the reverse inequality for the entire tree.
 
 `treeOutputCover_iff_finite` lifts the finite result to arbitrary
 observations, giving `ChurchNumeral.treeOutputCover` and
-`ChurchNumeral.typedOutputCover`. The stronger general
-`Hereditary.TypedOutputCover τ` remains task T3.4. P3 has an unconditional
-proof through finite attainment, so this stronger premise is unnecessary
-for either paper claim.
+`ChurchNumeral.typedOutputCover`. The paper's typed readback theorem
+uses `Hereditary.repair_longForm`, `Hereditary.raw_finite_eq_repair`
+and `Hereditary.raw_fixed_iff_typedCover` at every one-atom code. The
+prenex paragraph uses `Hereditary.prenexRaw_fixes_typed` for arbitrary
+finite atom counts.
 
 `ChurchNumeral.internalJoin_counterexample` refutes the narrower reading
 of P4 that permits finite joins only outside join-free trees. Its proper

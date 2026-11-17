@@ -65,11 +65,13 @@ in the [reducer contracts](a-reduction-conjectures.md#inspection-of-open-operand
 
 ## Types and polymorphism
 
-**T3.4 (general typed output coverage).** Prove or refute
-`Hereditary.TypedOutputCover τ` at further types. Coverage is checked
-for Church numerals, `α → α`, and `(α → α) → α`. Preserve a shared
-finite typed witness through the whole observation context.
-See [hereditary casts](hereditary-casts.md).
+**T3.4 (general typed output coverage).** Complete for one atom.
+`Hereditary.raw_finite_eq_repair` gives an explicit typed eta-long repair
+at every one-atom arrow code, and `Hereditary.typedOutputCover` uses one
+finite witness through the entire observation context. For prenex casts
+with multiple atoms, fixedness of finite typed terms is checked. The next
+obligation is one finite attaining assignment whose retractions reject
+the other atoms' sections. See [hereditary casts](hereditary-casts.md).
 
 **T4.1 (mixed composition).** Give structural criteria or counterexamples
 for composing arrow and polynomial codes and for composing recursive μ

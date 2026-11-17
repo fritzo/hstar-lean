@@ -1,6 +1,7 @@
 module
 
 import Hstar.AReduction
+import Hstar.CallbackObservations
 import Hstar.ObservationContinuity
 public import Hstar.TypeConstructionExamples
 import Hstar.JoinContinuity
@@ -145,6 +146,75 @@ theorem isClosure_aBind_of_directed_closures (g : Behavior)
   obtain ⟨v, w, hr, hrv, htv⟩ := hdir r s t u hp hq
   exact (app_mono hrv (app_mono htv le_rfl)).trans
     (((hclosure v w hr).idempotent x).le.trans (aBind_instance_le g [x] hr))
+
+/-- Extensivity and idempotence on finite Böhm sources imply
+closure in the concrete contextual order. -/
+theorem isClosure_of_finite_idempotent (cast : Behavior)
+    (he : ∀ x, x ≤ app cast x)
+    (hf : ∀ b : Bohm 0, app cast (app cast (b.denote Fin.elim0)) ≤ app cast (b.denote Fin.elim0)) :
+    IsClosure cast := by
+  apply isClosure_of_extensive_idempotent he
+  intro x
+  apply le_antisymm ?_ (he _)
+  apply le_of_context_ne_bot
+  intro c h
+  obtain ⟨g, hg⟩ := c.represent
+  obtain ⟨t, ht⟩ := exists_term g
+  obtain ⟨u, hu⟩ := exists_term cast
+  let d : Observation.Context :=
+    .appRight (.ofTerm t) (.appRight (.ofTerm u) (.appRight (.ofTerm u) .hole))
+  have hd (y : Behavior) : d.act y = c.act (app cast (app cast y)) := by
+    change app (ofCode (.ofTerm t)) (app (ofCode (.ofTerm u)) (app (ofCode (.ofTerm u)) y)) = _
+    rw [← denote_eq, ← denote_eq, ht, hu, hg]
+  obtain ⟨b, hb, hobs⟩ := d.bohm_ne_bot (show d.act x ≠ ⊥ by rwa [hd])
+  rw [hd] at hobs
+  intro hz
+  have hle := c.act_mono ((hf b).trans (app_mono le_rfl hb))
+  exact hobs ((hle.trans_eq hz).antisymm _root_.bot_le)
+
+/-- If the cast is the pointwise supremum of its instances, a single
+attaining instance on each finite source suffices for mixed absorption.
+Instances may inspect joins in their arguments. -/
+theorem isClosure_of_finite_attainment {ι : Type} (cast : Behavior) (instanceMap : ι → Behavior)
+    (he : ∀ x, x ≤ app cast x)
+    (hsup : ∀ x z, app cast x ≤ z ↔ ∀ i, app (instanceMap i) x ≤ z)
+    (hattain : ∀ b : Bohm 0, ∃ i, app cast (b.denote Fin.elim0) =
+      app (instanceMap i) (b.denote Fin.elim0))
+    (hmix : ∀ i j, Algebra.comp (instanceMap i) (instanceMap j) ≤ cast) : IsClosure cast := by
+  apply isClosure_of_finite_idempotent cast he
+  intro b
+  obtain ⟨j, hj⟩ := hattain b
+  apply (hsup _ _).mpr
+  intro i
+  conv_lhs => rw [hj, ← Behavior.comp_apply]
+  exact app_mono (hmix i j) le_rfl
+
+/-- An A generator gives a closure when its admissible instances include
+an extensive one, attain the cast on finite sources and absorb mixed
+composites into the cast. -/
+theorem isClosure_aBind_of_finite_attainment (g : Behavior)
+    (he : ∃ r s, Algebra.Admissible r s ∧ Algebra.denote .identity ≤ app (app g r) s)
+    (hattain : ∀ b : Bohm 0, ∃ r s, Algebra.Admissible r s ∧
+      app (app aConstructor g) (b.denote Fin.elim0) = app (app (app g r) s) (b.denote Fin.elim0))
+    (hmix : ∀ r s t u, Algebra.Admissible r s → Algebra.Admissible t u →
+      Algebra.comp (app (app g r) s) (app (app g t) u) ≤ app aConstructor g) :
+    IsClosure (app aConstructor g) := by
+  let P := {rs : Behavior × Behavior // Algebra.Admissible rs.1 rs.2}
+  apply isClosure_of_finite_attainment _ (fun rs : P => app (app g rs.val.1) rs.val.2)
+  · intro x
+    obtain ⟨r, s, hrs, hi⟩ := he
+    have h := app_mono hi (le_refl x)
+    rw [Behavior.identity_apply] at h
+    exact h.trans (aBind_instance_le g [x] hrs)
+  · intro x z
+    have h := aConstructor_head_le_iff g [x] z
+    refine ⟨fun hl i => h.mp hl i.val.1 i.val.2 i.property, fun hi => h.mpr ?_⟩
+    exact fun r s hrs => hi ⟨(r, s), hrs⟩
+  · intro b
+    obtain ⟨r, s, hrs, h⟩ := hattain b
+    exact ⟨⟨(r, s), hrs⟩, h⟩
+  · intro i j
+    exact hmix _ _ _ _ i.property j.property
 
 /-- The extensive-instance premise excludes the known nonclosure
 generator, independently of the join and absorption premises. -/

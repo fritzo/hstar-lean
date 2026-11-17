@@ -249,6 +249,11 @@ specification, see [A characterizations](a-characterizations.md).
   exact finite UNIT/BOOL closures, inhabitants, case splits, and comparison rules.
 - [`Hstar/DataConstructors.lean`](../Hstar/DataConstructors.lean): shared finite
   F, CI (one-field tuple), INL, INR definitions and evaluation laws, independent of their casts.
+  [`HereditaryRepair.lean`](../Hstar/HereditaryRepair.lean) constructs exact
+  finite typed eta-long readbacks with the variable-spine repair in
+  [`HereditaryVariableRepair.lean`](../Hstar/HereditaryVariableRepair.lean).
+  [`HereditaryPrenex.lean`](../Hstar/HereditaryPrenex.lean) proves finite
+  typed fixedness for any finite number of independently bound atoms.
 
 - [`Hstar/ADefinable.lean`](../Hstar/ADefinable.lean): the explicit finite SKJ
   witness `Term.aConstructor`, its exact equality with A, and `a_definable`.

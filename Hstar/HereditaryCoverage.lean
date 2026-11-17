@@ -70,8 +70,38 @@ theorem typedCover_fixed {a : TypeCode} (F : Behavior)
   exact ⟨t, ht, hl.trans (unfold_le_fixed F n), ho⟩
 
 /-- Output density for a hereditary code. The Church instance is proved in
-`ChurchTreeRepair`, and the general case remains open. -/
+`ChurchTreeRepair`. -/
 def TypedOutputCover (a : TypeCode) : Prop := ∀ f, TypedCover a (app (raw a) f)
+
+/-- A finite approximant retains the observation through the whole cast,
+including any duplication by the observing context. -/
+theorem typedOutputCover_iff_finite (a : TypeCode) :
+    TypedOutputCover a ↔ ∀ b : Bohm 0, TypedCover a (app (raw a) (b.denote Fin.elim0)) := by
+  refine ⟨fun h b => h _, ?_⟩
+  intro h f c hc
+  let d : Observation.Context := c.compose (.appRight (.ofTerm (rawTerm a)) .hole)
+  have hd (x : Behavior) : d.act x = c.act (app (raw a) x) := by
+    rw [act_compose]
+    change c.act (app (ofCode (.ofTerm (rawTerm a))) x) = _
+    rw [← denote_eq]
+    rfl
+  obtain ⟨b, hb, ho⟩ := d.bohm_ne_bot (show d.act f ≠ ⊥ by rwa [hd])
+  rw [hd] at ho
+  obtain ⟨t, ht, hle, hobs⟩ := h b c ho
+  exact ⟨t, ht, hle.trans (app_mono le_rfl hb), hobs⟩
+
+theorem typedOutputCover_of_finite_readback {a : TypeCode}
+    (h : ∀ b : Bohm 0, ∃ t : LambdaKappa 0, t.HasType Fin.elim0 a ∧
+      app (raw a) (b.denote Fin.elim0) = t.denote Fin.elim0) : TypedOutputCover a := by
+  apply (typedOutputCover_iff_finite a).mpr
+  intro b
+  obtain ⟨t, ht, he⟩ := h b
+  rw [he]
+  exact typedCover_typed ht
+
+theorem raw_fixed_iff_typedCover_of_outputCover {a : TypeCode}
+    (h : TypedOutputCover a) (f : Behavior) : app (raw a) f = f ↔ TypedCover a f :=
+  ⟨fun hf => hf ▸ h f, raw_fixes_of_typedCover⟩
 
 theorem raw_idempotent_of_outputCover {a : TypeCode} (h : TypedOutputCover a) (f : Behavior) :
     app (raw a) (app (raw a) f) = app (raw a) f := raw_fixes_of_typedCover (h f)

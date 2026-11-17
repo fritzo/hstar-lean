@@ -209,7 +209,8 @@ proved by ranked forwarding probes and finite Church repair. Every finite
 simply typed lambda-join term is fixed, as is a nonbottom infinite Church
 value. See [hereditary cast notes](hereditary-casts.md).
 
-The stronger general `Hereditary.TypedOutputCover` claim remains task T3.4.
+`Hereditary.typedOutputCover` proves general typed output coverage for
+one-atom codes using `Hereditary.raw_finite_eq_repair`.
 The Church instance is proved, and the general closure theorem follows
 independently by finite attainment and transport composition.
 

@@ -1,4 +1,4 @@
-# Hereditary A closure and Church data correctness
+# Hereditary A closure and typed readback
 
 The raw Church numeral expression
 
@@ -145,64 +145,46 @@ proves the converse too. `raw_fixed_iff_top_or_finite_joins` states P4 in
 its finite-join form. Joins are also permitted inside successors, as
 required by `internalJoin_counterexample`.
 
-## Two independently bound atoms
+## Prenex binding
 
-`Hereditary.twoRawTerm` compiles two nested A callbacks for
-`ProbeType Bool`. `twoRaw_le_iff` quantifies over independent admissible
-pairs at the two atoms. `twoRaw_fixes_typed` covers all finite typed
-lambda-join terms at those codes, including nested lambdas.
-`twoRaw_rejects_secondArgument` checks that the raw cast at
-`α → β → α` sends `λx y. y` to TOP. The closure problem calls for
-one attaining assignment with mutually rejecting cross sections.
+`Hereditary.prenexRawTerm` compiles one A callback per atom for
+`ProbeType (Fin n)`. `prenexRaw_head_le_iff` quantifies over an
+independent admissible assignment to all atoms.
+`prenexRaw_fixes_typed` proves fixedness for every finite closed simply
+typed term at those codes. `twoRaw_rejects_secondArgument` checks that
+the two-atom cast at `α → β → α` sends `λx y. y` to TOP. Multi-atom
+closure calls for one attaining assignment with mutually rejecting sections.
+`prenexRaw_isClosure_of_attains` checks that finite attainment suffices,
+using pointwise composition of assignments and
+`TypeConstruction.isClosure_of_finite_attainment`.
 
-## Stronger general typed-output coverage
+## General typed readback
 
-`TypedCover a f` means every successful observation of f in a finite program
-context persists on one finite typed term t of type a with `t ⊑ f`.
-`raw_fixes_of_typedCover` fixes every value with this cover, and
-`typedCover_fixed` preserves covers at operational limits with covered
-finite unfoldings. Define
+For `t : Hereditary.TypeCode` and `b : Bohm 0`,
+`Hereditary.repair_longForm` checks that `repair t b` is a typed
+eta-long form. Its grammar allows bottom, top and joins at every type.
+`Hereditary.raw_finite_eq_repair` identifies its denotation with
+`app (raw t) (b.denote Fin.elim0)` in the concrete contextual quotient.
 
-```text
-TypedOutputCover a := ∀f. TypedCover a (Hereditary.raw a f).
-```
+At a typed head the repair checks each actual argument at the head's
+domain type. It eta-expands the residual head spine at the expected
+type, using the reversed domain comparison for newly bound variables.
+Extra binders at an atomic result must be forwarded in order. A failure
+in an argument can produce TOP there while leaving the surrounding
+application intact. At `((α → α) → α) → α`, `λh. h (λx z. x)`
+casts to `λh. h TOP` by `Hereditary.higher_repair_rejects_argument`.
 
-`ChurchNumeral.typedOutputCover` proves the Church instance.
-`ChurchNumeral.endo_typedOutputCover` uses the three outputs of SEMI at
-`α → α`. For `(α → α) → α`, `ChurchNumeral.iterator_to_atom_typedOutputCover`
-uses the Church cover of the cast of `λh x. f h`. Applying the resulting
-typed witness to BOT at its base argument gives a single finite witness
-below the smaller cast's output and preserves the successful context.
-`Hereditary.raw_closure_of_outputCover` remains a useful sufficient-condition
-theorem. The general typed-output coverage claim is still open as task
-T3.4, while `Hereditary.closure_raw` proves closure independently.
-At the next type `((α → α) → α) → α`, the identity candidate rounds
-to TOP by `ChurchNumeral.higher_iterator_raw_identity_top`.
-General coverage at that type remains open.
+The source is below its repair, which is fixed by the cast. That gives
+the upper bound. The same ranked pair used in `raw_finite_eq_probe`
+gives the reverse bound for the whole tree. For arbitrary inputs,
+`typedOutputCover_iff_finite` approximates the source through the whole
+observation of the cast. `raw_fixed_iff_typedCover` then classifies
+each fixed point by coverage with finite typed terms below it.
 
-## Reproduction
+Review with:
 
 ```sh
-lake build Hstar.HereditaryClosure Hstar.ChurchTreeRepair Hstar.ChurchTypeCoverage
-lake build
-lake test
-lake env leanchecker Hstar.HereditaryProbes Hstar.HereditaryProbeStacks \
-  Hstar.HereditaryProbeFrames Hstar.HereditaryForwarding \
-  Hstar.HereditaryTypedSpines Hstar.HereditaryHeadComparison \
-  Hstar.HereditaryClosure Hstar.ChurchTreeRepair
-lake env leanchecker --fresh Hstar
-lake env lean --stdin <<'LEAN'
-import Hstar
-#print axioms Hstar.Hereditary.Forwarding.cancel
-#print axioms Hstar.Hereditary.raw_finite_eq_probe
-#print axioms Hstar.Hereditary.closure_raw
-#print axioms Hstar.ChurchNumeral.raw_finiteTree
-#print axioms Hstar.ChurchNumeral.raw_fixed_iff_top_or_finite_joins
-LEAN
+lake build Hstar.HereditaryRepair Hstar.HereditaryPrenex
+lake env leanchecker --fresh Hstar.HereditaryRepair
+lake env leanchecker --fresh Hstar.HereditaryPrenex
 ```
-
-The full build, `lake test`, ordinary replay of all eight new modules,
-and fresh replay of `Hstar` passed. The axiom audits use only Lean's
-standard `propext`, `Classical.choice`, and `Quot.sound`, or subsets of
-these. Replay uses Lean's kernel. The headline tests pin the unconditional
-P3 and P4 statements and their axiom dependencies.

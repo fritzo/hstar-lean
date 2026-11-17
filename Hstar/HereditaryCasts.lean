@@ -127,9 +127,11 @@ theorem transport_le_raw (t : TypeCode) {r s : Behavior} (h : Algebra.Admissible
     (f : Behavior) : app (action t r s).1 f ≤ app (raw t) f :=
   (raw_head_le_iff t f (app (raw t) f) []).mp le_rfl r s h
 
-theorem action_comp (t : TypeCode) (r s u v : Behavior) :
-    action t (Algebra.comp r u) (Algebra.comp v s) =
-      composePair (action t r s) (action t u v) := by
+theorem probePair_comp {α : Type} (t : ProbeType α) (ρ σ : α → PairData) :
+    probePair (fun i => composePair (ρ i) (σ i)) t =
+      composePair (probePair ρ t) (probePair σ t) := by
+  let η := fun i => composePair (ρ i) (σ i)
+  change probePair η t = _
   induction t with
   | atom _ => rfl
   | arrow a b ha hb =>
@@ -138,20 +140,23 @@ theorem action_comp (t : TypeCode) (r s u v : Behavior) :
       intro f
       apply ext
       intro x
-      change app (app (action (.arrow a b) _ _).1 f) x =
-        app (app (Algebra.comp (action (.arrow a b) r s).1 (action (.arrow a b) u v).1) f) x
-      rw [Observation.Behavior.comp_apply, action_retract_apply,
-        action_retract_apply, action_retract_apply, ha, hb]
-      simp only [composePair, Observation.Behavior.comp_apply]
+      change app (app (probePair η (.arrow a b)).1 f) x =
+        app (app (Algebra.comp (probePair ρ (.arrow a b)).1 (probePair σ (.arrow a b)).1) f) x
+      rw [Behavior.comp_apply, probe_retract_at, probe_retract_at, probe_retract_at, ha, hb]
+      simp only [composePair, Behavior.comp_apply]
     · apply ext
       intro f
       apply ext
       intro x
-      change app (app (action (.arrow a b) _ _).2 f) x =
-        app (app (Algebra.comp (action (.arrow a b) u v).2 (action (.arrow a b) r s).2) f) x
-      rw [Observation.Behavior.comp_apply, action_section_apply,
-        action_section_apply, action_section_apply, ha, hb]
-      simp only [composePair, Observation.Behavior.comp_apply]
+      change app (app (probePair η (.arrow a b)).2 f) x =
+        app (app (Algebra.comp (probePair σ (.arrow a b)).2 (probePair ρ (.arrow a b)).2) f) x
+      rw [Behavior.comp_apply, probe_section_at, probe_section_at, probe_section_at, ha, hb]
+      simp only [composePair, Behavior.comp_apply]
+
+theorem action_comp (t : TypeCode) (r s u v : Behavior) :
+    action t (Algebra.comp r u) (Algebra.comp v s) =
+      composePair (action t r s) (action t u v) :=
+  probePair_comp t (fun _ => (r, s)) (fun _ => (u, v))
 
 /-- At the atom, left values lie below the section's image, with top as an
 explicit error alternative. This relation is closed under finite joins. -/

@@ -1,7 +1,7 @@
 module
 
+import Hstar.AClosureCriteria
 import Hstar.BohmStrictness
-import Hstar.CallbackObservations
 public import Hstar.HereditaryTypedSpines
 import Hstar.HereditaryHeadComparison
 import Mathlib.Algebra.Group.Nat.Defs
@@ -22,7 +22,7 @@ lifts idempotence to all concrete behaviors.
 
 namespace Hstar.Hereditary
 
-open Observation (Behavior Context)
+open Observation (Behavior)
 open Observation.Behavior
 open Forwarding
 
@@ -176,25 +176,9 @@ theorem raw_finite_idempotent (t : TypeCode) (b : Bohm 0) :
   exact transport_le_raw t (Algebra.admissible_comp huv hadm) f
 
 /-- P3, for every one-atom simple hereditary arrow code. -/
-theorem raw_isClosure (t : TypeCode) : TypeConstruction.IsClosure (raw t) := by
-  apply TypeConstruction.isClosure_of_extensive_idempotent (raw_extensive t)
-  intro f
-  apply le_antisymm ?_ (raw_extensive t _)
-  apply le_of_context_ne_bot
-  intro c hc
-  obtain ⟨g, hg⟩ := c.represent
-  obtain ⟨u, hu⟩ := exists_term g
-  let d : Context := .appRight (.ofTerm u)
-    (.appRight (.ofTerm (rawTerm t)) (.appRight (.ofTerm (rawTerm t)) .hole))
-  have hd (x : Behavior) : d.act x = c.act (app (raw t) (app (raw t) x)) := by
-    change app (ofCode (.ofTerm u))
-      (app (ofCode (.ofTerm (rawTerm t))) (app (ofCode (.ofTerm (rawTerm t))) x)) = _
-    rw [← denote_eq, ← denote_eq, hu, hg]
-    rfl
-  obtain ⟨b, hb, hobs⟩ := d.bohm_ne_bot (show d.act f ≠ ⊥ by rwa [hd])
-  rw [hd, raw_finite_idempotent] at hobs
-  intro hz
-  exact hobs (((c.act_mono (app_mono le_rfl hb)).trans_eq hz).antisymm _root_.bot_le)
+theorem raw_isClosure (t : TypeCode) : TypeConstruction.IsClosure (raw t) :=
+  TypeConstruction.isClosure_of_finite_idempotent (raw t) (raw_extensive t)
+    (fun b => (raw_finite_idempotent t b).le)
 
 theorem closure_raw (t : TypeCode) : closure (raw t) = raw t := raw_isClosure t
 

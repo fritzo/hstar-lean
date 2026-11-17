@@ -26,7 +26,10 @@ SECTIONS = [
         "Hstar.AConstructor.boxFamilyTest_stage_one",
         "Hstar.AConstructor.forgedFieldCallback_stage_two",
     ]),
-    ("Two independently bound atoms and a higher-type test", [
+    ("Prenex binding and a higher-type test", [
+        "Hstar.Hereditary.prenexRaw_head_le_iff",
+        "Hstar.Hereditary.prenexRaw_fixes_typed",
+        "Hstar.Hereditary.prenexRaw_isClosure_of_attains",
         "Hstar.Hereditary.twoRaw_fixes_typed",
         "Hstar.Hereditary.twoRaw_rejects_secondArgument",
         "Hstar.ChurchNumeral.higher_iterator_raw_identity_top",
@@ -171,6 +174,7 @@ SECTIONS = [
         "Hstar.Polynomial.Cast.repairHead_spec",
         "Hstar.TypeConstruction.isClosure_aBind_of_instance_absorption",
         "Hstar.TypeConstruction.isClosure_aBind_of_directed_closures",
+        "Hstar.TypeConstruction.isClosure_aBind_of_finite_attainment",
         "Hstar.TypeConstruction.Examples.badGenerator_no_extensive_instance",
     ]),
     ("Search additivity premises", [
@@ -424,7 +428,12 @@ SECTIONS = [
         "Hstar.TypeConstruction.IsClosure.dependentArrow",
         "Hstar.TypeConstruction.isClosure_forall_closures",
     ]),
-    ("Hereditary closure and Church data correctness", [
+    ("Hereditary closure and typed data correctness", [
+        "Hstar.Hereditary.repair_longForm",
+        "Hstar.Hereditary.raw_finite_eq_repair",
+        "Hstar.Hereditary.typedOutputCover",
+        "Hstar.Hereditary.raw_fixed_iff_typedCover",
+        "Hstar.Hereditary.higher_repair_rejects_argument",
         "Hstar.Hereditary.raw_fixes_typed",
         "Hstar.Hereditary.raw_closure_of_outputCover",
         "Hstar.Hereditary.Forwarding.cancel",
