@@ -1,6 +1,5 @@
 module
 
-import Hstar.HeadReadback
 public import Hstar.GenericABindAdequacy
 public import Hstar.GenericABindFieldModel
 import Hstar.GenericABindApproximation

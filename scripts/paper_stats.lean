@@ -1,6 +1,7 @@
 /- Run from the repository root with `lake env lean --run scripts/paper_stats.lean`. -/
 import Lean
 import Hstar.ALeastness
+import Hstar.ABindSmallProgram
 
 open Lean
 
@@ -50,6 +51,9 @@ def main : IO Unit := do
     let contents ← IO.FS.readFile path
     lines := lines + (contents.splitOn "\n").length - 1
   IO.println s!"a_tfae references declarations in {modules.toArray.size} Hstar files ({lines} source lines)"
-  let (s, k, j) := atomCounts Hstar.Term.aConstructorBody
-  let leaves := s + k + j
-  IO.println s!"S={s}, K={k}, J={j}, atoms={leaves}, applications={leaves - 1}, total={2 * leaves - 1}"
+  let terms := [("certificate witness", Hstar.Term.aConstructorBody),
+    ("recursive witness", Hstar.ABindSmall.term)]
+  for (label, term) in terms do
+    let (s, k, j) := atomCounts term
+    let leaves := s + k + j
+    IO.println s!"{label}: S={s}, K={k}, J={j}, atoms={leaves}, applications={leaves - 1}, total={2 * leaves - 1}"

@@ -51,6 +51,29 @@ theorem denote_closeFin (body : Expr (Fin 0)) :
   funext i
   exact Fin.elim0 i
 
+/-- Compile a finite telescope using optimized bracket abstraction at each binder. -/
+def bindAll : {n : Nat} → Expr (Fin n) → Term
+  | 0, body => body.closeFin
+  | _ + 1, body => bindAll body.bindFin
+
+theorem bindAll_apply {n : Nat} (body : Expr (Fin n)) (env : Fin n → Behavior) :
+    Observation.Behavior.applyList (Algebra.denote body.bindAll) (List.ofFn env).reverse =
+      Algebra.eval env body := by
+  open Observation.Behavior in
+  induction n with
+  | zero =>
+    have he : env = Fin.elim0 := funext (fun i => Fin.elim0 i)
+    subst env
+    exact denote_closeFin body
+  | succ n ih =>
+    rw [List.ofFn_succ, List.reverse_cons, applyList_append]
+    change Observation.Behavior.app (applyList (Algebra.denote body.bindFin.bindAll)
+      (List.ofFn (fun i => env i.succ)).reverse) (env 0) = _
+    rw [ih, eval_bindFin_apply]
+    congr 1
+    funext i
+    exact Fin.cases rfl (fun _ => rfl) i
+
 theorem eval_treeCase_leaf {n : Nat} (test zero : Expr (Fin n)) (node : Expr (Fin (n + 2)))
     (env : Fin n → Behavior) (ht : Algebra.eval env test = Observation.Behavior.quoteTree .leaf) :
     Algebra.eval env (treeCase test zero node) = Algebra.eval env zero := by

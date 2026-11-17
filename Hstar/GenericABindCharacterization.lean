@@ -1,6 +1,7 @@
 module
 
 public import Hstar.ALeastness
+public import Hstar.GenericABindProbePlan
 import Hstar.GenericABindApproximation
 import Mathlib.Tactic.TFAE
 public import Hstar.GenericABindAdequacy
@@ -74,30 +75,26 @@ theorem a_tfae_operational (a : Behavior) :
   tfae_have 2 ↔ 4 := eq_aConstructor_iff_generic a
   tfae_finish
 
-private theorem exact_pair_covers_trace {args : List Code} (h : args ∈ aConstructor.traces) :
-    ∃ r s : Behavior, Algebra.comp r s = Algebra.denote .identity ∧
-      args ∈ (Algebra.pair r s).traces := by
+private theorem planned_pair_covers_trace {args : List Code} (h : args ∈ aConstructor.traces) :
+    ∃ (n : Nat) (tests : List Behavior), (∀ d ∈ tests, PlannedTest n d) ∧
+      args ∈ (Algebra.pair (ABindFieldBoxes.retraction n tests) (ABindFieldBoxes.pack n)).traces := by
   cases args with
   | nil =>
-    let i : Behavior := Algebra.denote .identity
-    refine ⟨i, i, ?_, (trace_iff_applyList_ne_bot _ []).mpr ?_⟩
-    · apply Behavior.ext
-      intro x
-      simp only [i, Behavior.comp_apply, Behavior.identity_apply]
-    · change Algebra.pair i i ≠ ⊥
-      intro hz
-      have ht := Behavior.pair_apply i i (⊤ : Behavior)
-      rw [hz, bot_apply, top_apply, top_apply] at ht
-      exact _root_.bot_ne_top ht
+    refine ⟨0, [], by simp, (trace_iff_applyList_ne_bot _ []).mpr ?_⟩
+    intro hz
+    have ht := Behavior.pair_apply (ABindFieldBoxes.retraction 0 []) (ABindFieldBoxes.pack 0) (⊤ : Behavior)
+    change Algebra.pair _ _ = (⊥ : Behavior) at hz
+    rw [hz, bot_apply, top_apply, top_apply] at ht
+    exact _root_.bot_ne_top ht
   | cons f args =>
     obtain ⟨t, ht⟩ := exists_term (ofCode f)
     obtain ⟨xs, hxs⟩ := term_arguments args
     have ha : applyList (app aConstructor (Algebra.denote t)) (xs.map Algebra.denote) ≠ ⊥ := by
       rw [ht, hxs]
       exact (trace_iff_applyList_ne_bot _ (f :: args)).mp h
-    obtain ⟨r, s, he, hc⟩ :=
-      callback_exact_approximation t xs ((callback_adequacy t xs).mpr ha)
-    refine ⟨r, s, he, (trace_iff_applyList_ne_bot _ _).mpr ?_⟩
+    obtain ⟨n, tests, hs, hc⟩ :=
+      callback_planned_approximation t xs ((callback_adequacy t xs).mpr ha)
+    refine ⟨n, tests, hs, (trace_iff_applyList_ne_bot _ _).mpr ?_⟩
     simpa only [List.map_cons, applyList, Behavior.pair_apply, ht, hxs] using hc
 
 end Hstar.GenericABind
@@ -106,18 +103,52 @@ namespace Hstar.Observation.Completion
 
 open Behavior
 
+open ABindFieldBoxes
+
+/-- The arity and recursive forwarding tests suffice for all observations. -/
+theorem A_eq_sSup_plannedPairs : A = sSup
+    {c | ∃ (n : Nat) (tests : List Behavior), (∀ d ∈ tests, GenericABind.PlannedTest n d) ∧
+      c = embed (Algebra.pair (retraction n tests) (pack n))} := by
+  apply le_antisymm
+  · rw [← aConstructor_eq_A]
+    intro args ha
+    obtain ⟨n, tests, hs, hr⟩ := GenericABind.planned_pair_covers_trace ha
+    have hle : embed (Algebra.pair (retraction n tests) (pack n)) ≤ sSup
+        {c | ∃ (m : Nat) (ds : List Behavior), (∀ d ∈ ds, GenericABind.PlannedTest m d) ∧
+          c = embed (Algebra.pair (retraction m ds) (pack m))} :=
+      le_sSup ⟨n, tests, hs, rfl⟩
+    exact hle hr
+  · apply sSup_le
+    rintro c ⟨n, tests, hs, rfl⟩
+    exact le_sSup (show embed (Algebra.pair (retraction n tests) (pack n)) ∈
+      {c | ∃ r s : Behavior, Algebra.Admissible r s ∧ c = embed (Algebra.pair r s)} from
+      ⟨_, _, (retraction_exact n tests (fun d hd => (hs d hd).safe)).le, rfl⟩)
+
+/-- The specified completed supremum uses only field-storing sections
+and exact retractions made from a decoder and finitely many safe tests. -/
+theorem A_eq_sSup_safePairs : A = sSup
+    {c | ∃ (n : Nat) (tests : List Behavior), (∀ d ∈ tests, SafeTest n d) ∧
+      c = embed (Algebra.pair (retraction n tests) (pack n))} := by
+  apply le_antisymm
+  · rw [A_eq_sSup_plannedPairs]
+    apply sSup_le
+    rintro c ⟨n, tests, hs, rfl⟩
+    exact le_sSup ⟨n, tests, fun d hd => (hs d hd).safe, rfl⟩
+  · apply sSup_le
+    rintro c ⟨n, tests, hs, rfl⟩
+    exact le_sSup (show embed (Algebra.pair (retraction n tests) (pack n)) ∈
+      {c | ∃ r s : Behavior, Algebra.Admissible r s ∧ c = embed (Algebra.pair r s)} from
+      ⟨_, _, (retraction_exact n tests hs).le, rfl⟩)
+
 /-- Exact cancellation pairs suffice for the specified completed supremum. -/
 theorem A_eq_sSup_exactPairs : A = sSup
     {c | ∃ r s : Behavior, Algebra.comp r s = Algebra.denote .identity ∧
       c = embed (Algebra.pair r s)} := by
   apply le_antisymm
-  · rw [← aConstructor_eq_A]
-    intro args ha
-    obtain ⟨r, s, he, hr⟩ := GenericABind.exact_pair_covers_trace ha
-    have hle : embed (Algebra.pair r s) ≤ sSup
-        {c | ∃ r s : Behavior, Algebra.comp r s = Algebra.denote .identity ∧
-          c = embed (Algebra.pair r s)} := le_sSup ⟨r, s, he, rfl⟩
-    exact hle hr
+  · rw [A_eq_sSup_safePairs]
+    apply sSup_le
+    rintro c ⟨n, tests, hs, rfl⟩
+    exact le_sSup ⟨_, _, retraction_exact n tests hs, rfl⟩
   · apply sSup_le
     rintro c ⟨r, s, he, rfl⟩
     exact le_sSup (show embed (Algebra.pair r s) ∈

@@ -1,5 +1,15 @@
 # Completed milestones: A characterization and concrete types
 
+## Recursive A and two-atom typed fixedness
+
+The planned-pair supremum and the certified SKJ fixed-point construction
+are complete. See [the recursive A audit](generic-abind-audit.md#the-recursive-a-term).
+The two-atom raw cast fixes finite typed terms and rejects the wrong-atom
+projection. Multi-atom closure needs a finite attaining pair assignment
+with cross-seal rejection. The bounded-stack result leaves N4 open.
+Coverage at `((α → α) → α) → α` remains T3.4.
+
+
 ## Paper proof checkpoint
 
 The pure range property is checked with either pure or SKJ inputs. The

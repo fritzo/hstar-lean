@@ -14,6 +14,21 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
+    ("The recursive A term and its packed witnesses", [
+        "Hstar.GenericABind.callback_safe_approximation",
+        "Hstar.Observation.Completion.A_eq_sSup_safePairs",
+        "Hstar.Observation.Completion.A_eq_sSup_plannedPairs",
+        "Hstar.ABindFieldBoxes.arity_test_le",
+        "Hstar.ABindSmall.widths_le_iff",
+        "Hstar.ABindSmall.term_eq_A",
+        "Hstar.ABindSmall.boxFamilyTest_stage_one",
+        "Hstar.ABindSmall.forgedFieldCallback_stage_two",
+    ]),
+    ("Two independently bound atoms and a higher-type test", [
+        "Hstar.Hereditary.twoRaw_fixes_typed",
+        "Hstar.Hereditary.twoRaw_rejects_secondArgument",
+        "Hstar.ChurchNumeral.higher_iterator_raw_identity_top",
+    ]),
     ("ABIND box pairs", [
         "Hstar.Observation.Behavior.boxPair_exact",
         "Hstar.Observation.Behavior.aBind_boxPairCallback",
@@ -107,6 +122,8 @@ SECTIONS = [
         "Hstar.GenericABind.Exposes.readback_le",
         "Hstar.GenericABind.contextual_retract_cut_unit",
         "Hstar.GenericABind.contextual_open_unit_iff",
+        "Hstar.GenericABind.packed_stack_ne_bot",
+        "Hstar.GenericABind.decode_packed_stack_eq_top",
         "Hstar.GenericABind.retractionInfimum",
         "Hstar.GenericABind.retraction_top_of_no_section_upper_bound",
         "Hstar.GenericABind.greatest_left_inverse_pointwise",

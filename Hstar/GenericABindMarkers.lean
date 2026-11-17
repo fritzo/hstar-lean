@@ -3,7 +3,7 @@ module
 public import Hstar.ABindFieldBoxes
 import Hstar.BohmStrictness
 import Hstar.ArgumentMasks
-import Hstar.PolynomialCasts
+public import Hstar.PolynomialCasts
 
 /-! Alignment and separation of field-storing sections and rigid markers. -/
 
@@ -109,6 +109,11 @@ theorem clock_live (initial : List Behavior) (kill live : Nat) (hl : initial.len
 def fieldSelectorAt (n : Nat) (i : Fin n) (d : Behavior) : Behavior :=
   app (Polynomial.post (n + 1) d)
     (Algebra.denote ((Hstar.Expr.var i.rev.castSucc : Hstar.Expr (Fin (n + 1))).abstractAll))
+
+theorem fieldSelectorAt_def (n : Nat) (i : Fin n) (d : Behavior) :
+    fieldSelectorAt n i d = app (Polynomial.post (n + 1) d)
+      (Algebra.denote ((Hstar.Expr.var i.rev.castSucc : Hstar.Expr (Fin (n + 1))).abstractAll)) := by
+  rw [fieldSelectorAt]
 
 theorem fieldSelectorAt_apply (n : Nat) (i : Fin n) (d x : Behavior) (fields : List Behavior)
     (hlen : fields.length = n) (xi : Behavior) (hi : fields[i.val]? = some xi) :

@@ -42,7 +42,7 @@ theorem top_le_of_exposes {next last : Nat} {t : Expr 0}
   obtain ⟨ts, hs, rt⟩ := plan₁ b (Nat.le_max_left _ _) v
   obtain ⟨us, hu, ru⟩ := plan₂ b ((Nat.le_max_left _ _).trans (Nat.le_max_right _ _)) v
   let r := (ts ++ us).realize b
-  have hfit := Tests.realize_fits (Tests.safe_append hs hu)
+  have hfit := Tests.realize_fits ((hs.append hu).safe)
   have ht' : exprValue b r v t = ⊤ := by
     have he := rt r hfit.left []
     change (⊤ : Behavior) ≤ exprValue b r v t at he
@@ -69,7 +69,7 @@ theorem top_le_of_exposes {next last : Nat} {t : Expr 0}
     rw [Expr.denote_code]
     exact ht'.ge
   apply concrete_to_generic_of_assigned_dominance assigned_dominance (LiveAt.of_bound le_rfl) atoms
-    (fun a _ => (Tests.realize_exact (Tests.safe_append hs hu) a).le)
+    (fun a _ => (Tests.realize_exact ((hs.append hu).safe) a).le)
   intro hz
   exact hnonzero ((hc.trans_eq hz).antisymm _root_.bot_le)
 

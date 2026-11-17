@@ -2,7 +2,6 @@ module
 
 public import Hstar.GenericABindAdequacy
 import Hstar.BohmStrictness
-import Hstar.HeadReadback
 public import Hstar.GenericABindReplay
 import Hstar.GenericABindRetractionPlan
 
@@ -48,11 +47,11 @@ theorem Exposes.field_plan {next last : Nat} {t : Expr 0} {xs : List (Expr 0)} {
     (motive_2 := fun n t a _ _ => ForwardPlan n t a)
     ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ run
   · intro _ _ _ _
-    refine ⟨0, fun budget _ v => ⟨[], Tests.safe_nil budget, ?_⟩⟩
+    refine ⟨0, fun budget _ v => ⟨[], by simp [Tests.Planned], ?_⟩⟩
     intro r _ tail
     simp [Head.top, headValue, exprValue, Expr.evalClosed, Expr.denote_code, eval_top, applyList_top]
   · intro _ a xs _ _ _
-    refine ⟨0, fun budget _ v => ⟨[], Tests.safe_nil budget, ?_⟩⟩
+    refine ⟨0, fun budget _ v => ⟨[], by simp [Tests.Planned], ?_⟩⟩
     intro r _ tail
     simp [headValue, exprValue, Expr.evalClosed, Expr.denote_atom]
   · intro _ _ _ _ _ _ _ ih ht hx
@@ -199,15 +198,15 @@ theorem BadForward.exact_discriminator {next last a : Nat} {t : Expr 0}
   let v : Nat → Bool := fun i => i == a
   have hv : v a = true := by simp [v]
   obtain ⟨tests, d, hs, hkill, htop⟩ := hb budget le_rfl v hv
-  exact ⟨budget, tests, d, hs, by simpa [rigidValue] using hkill,
-    htop _ (Tests.realize_fits hs)⟩
+  exact ⟨budget, tests, d, hs.safe, by simpa [rigidValue] using hkill.safe ⊥,
+    htop _ (Tests.realize_fits hs.safe)⟩
 
 /-- Additional safe tests can share the exact pair of a finite successful run.
 The run remains valid under the enlarged assignment. -/
-theorem Exposes.realized_with {next last : Nat} {t : Expr 0} {xs : List (Expr 0)} {h : Head}
+theorem Exposes.realized_with_plan {next last : Nat} {t : Expr 0} {xs : List (Expr 0)} {h : Head}
     (run : Exposes next t xs last h) (ht : LiveAt next t) (hxs : LiveStack next xs)
     (lower : Nat) (extra : Nat → Tests) (safe : ∀ budget, lower ≤ budget → (extra budget).Safe budget) :
-    ∃ (budget : Nat) (ts : Tests), lower ≤ budget ∧ (ts ++ extra budget).Safe budget ∧
+    ∃ (budget : Nat) (ts : Tests), lower ≤ budget ∧ ts.Planned budget ∧ (ts ++ extra budget).Safe budget ∧
       applyList (exprValue budget ((ts ++ extra budget).realize budget) (fun _ => false) t)
         (xs.map (exprValue budget ((ts ++ extra budget).realize budget) (fun _ => false))) ≠ ⊥ := by
   have hs := run.live ht hxs
@@ -216,7 +215,7 @@ theorem Exposes.realized_with {next last : Nat} {t : Expr 0} {xs : List (Expr 0)
   let v : Nat → Bool := fun _ => false
   obtain ⟨ts, hsafe, replay⟩ := hmin budget (by simp [budget]) v
   have hlo : lower ≤ budget := by simp [budget]
-  have hsafe' := Tests.safe_append hsafe (safe budget hlo)
+  have hsafe' := Tests.safe_append hsafe.safe (safe budget hlo)
   let r := (ts ++ extra budget).realize budget
   have hf : ts.Fits budget r := (Tests.realize_fits hsafe').left
   let initial := h.binders.map (rigidValue budget v)
@@ -229,10 +228,19 @@ theorem Exposes.realized_with {next last : Nat} {t : Expr 0} {xs : List (Expr 0)
     (by simp [budget]) (by simp [budget]) hne hs.bareRetract
   have hh := replay r hf (probe.drop initial.length)
   rw [htop ts r v _ hf (List.length_map _)] at hh
-  refine ⟨budget, ts, hlo, hsafe', ?_⟩
+  refine ⟨budget, ts, hlo, hsafe, hsafe', ?_⟩
   intro hz
   rw [List.append_assoc, applyList_append, hz, applyList_bot] at hh
   exact not_le_of_gt bot_lt_top hh
+
+theorem Exposes.realized_with {next last : Nat} {t : Expr 0} {xs : List (Expr 0)} {h : Head}
+    (run : Exposes next t xs last h) (ht : LiveAt next t) (hxs : LiveStack next xs)
+    (lower : Nat) (extra : Nat → Tests) (safe : ∀ budget, lower ≤ budget → (extra budget).Safe budget) :
+    ∃ (budget : Nat) (ts : Tests), lower ≤ budget ∧ (ts ++ extra budget).Safe budget ∧
+      applyList (exprValue budget ((ts ++ extra budget).realize budget) (fun _ => false) t)
+        (xs.map (exprValue budget ((ts ++ extra budget).realize budget) (fun _ => false))) ≠ ⊥ := by
+  obtain ⟨budget, ts, hl, _, hs, hr⟩ := run.realized_with_plan ht hxs lower extra safe
+  exact ⟨budget, ts, hl, hs, hr⟩
 
 /-- A finite successful flat run retains one exact pair for each live name. -/
 theorem Exposes.realized {next last : Nat} {t : Expr 0} {xs : List (Expr 0)} {h : Head}
@@ -245,9 +253,9 @@ theorem Exposes.realized {next last : Nat} {t : Expr 0} {xs : List (Expr 0)} {h 
   simp only [List.append_nil] at hs hr
   exact ⟨budget, ts, hs, hr⟩
 
-theorem callback_exact_approximation (f : Term) (xs : List Term) (h : CallbackConverges f xs) :
-    ∃ r s : Behavior, Algebra.comp r s = Algebra.denote .identity ∧
-      applyList (app (app (Algebra.denote f) r) s) (xs.map Algebra.denote) ≠ ⊥ := by
+theorem callback_planned_approximation (f : Term) (xs : List Term) (h : CallbackConverges f xs) :
+    ∃ (n : Nat) (tests : List Behavior), (∀ d ∈ tests, PlannedTest n d) ∧
+      applyList (app (app (Algebra.denote f) (retraction n tests)) (pack n)) (xs.map Algebra.denote) ≠ ⊥ := by
   obtain ⟨_, _, run⟩ := h
   have hflat : LiveStack 1 (xs.map (fun x => .code (.ofTerm x))) := by
     intro a ha
@@ -255,14 +263,35 @@ theorem callback_exact_approximation (f : Term) (xs : List Term) (h : CallbackCo
     exact .code _
   have ht : LiveAt 1 (n := 0) (.app (.app (.code (.ofTerm f)) (.atom (.retract 0))) (.atom (.sec 0))) :=
     .app (.app (.code _) (.atom _ (by decide))) (.atom _ (by decide))
-  obtain ⟨budget, ts, hsafe, hpos⟩ := run.realized ht hflat
-  refine ⟨ts.realize budget 0, pack ((Label.sec 0).width budget), ts.realize_exact hsafe 0, ?_⟩
-  have hmap : xs.map (fun x => ofCode (.ofTerm x)) = xs.map (Algebra.denote : Term → Behavior) := by
-    apply List.map_congr_left
-    intro x _
-    exact (Behavior.denote_eq x).symm
-  simpa only [exprValue, Expr.evalClosed, Expr.denote_app, Expr.denote_code, Expr.denote_atom, atomValue, List.map_map, Function.comp_def, hmap,
-    Behavior.denote_eq] using hpos
+  obtain ⟨budget, ts, _, hplan, _, hpos⟩ := run.realized_with_plan ht hflat 0
+    (fun _ => []) (fun b _ => Tests.safe_nil b)
+  simp only [List.append_nil] at hpos
+  refine ⟨(Label.sec 0).width budget, ts.forName 0, ?_, ?_⟩
+  · intro d hd
+    obtain ⟨⟨a, test⟩, hmem, rfl⟩ := List.mem_map.mp hd
+    obtain ⟨hm, he⟩ := List.mem_filter.mp hmem
+    have : a = 0 := by simpa only [beq_iff_eq] using he
+    subst a
+    exact hplan (0, test) hm
+  · have hmap : xs.map (fun x => ofCode (.ofTerm x)) = xs.map (Algebra.denote : Term → Behavior) := by
+      apply List.map_congr_left
+      intro x _
+      exact (Behavior.denote_eq x).symm
+    simpa only [exprValue, Expr.evalClosed, Expr.denote_app, Expr.denote_code, Expr.denote_atom, atomValue, List.map_map, Function.comp_def, hmap,
+      Behavior.denote_eq, Tests.realize] using hpos
+
+theorem callback_safe_approximation (f : Term) (xs : List Term) (h : CallbackConverges f xs) :
+    ∃ (n : Nat) (tests : List Behavior), (∀ d ∈ tests, SafeTest n d) ∧
+      applyList (app (app (Algebra.denote f) (retraction n tests)) (pack n))
+        (xs.map Algebra.denote) ≠ ⊥ := by
+  obtain ⟨n, tests, hp, hr⟩ := callback_planned_approximation f xs h
+  exact ⟨n, tests, fun d hd => (hp d hd).safe, hr⟩
+
+theorem callback_exact_approximation (f : Term) (xs : List Term) (h : CallbackConverges f xs) :
+    ∃ r s : Behavior, Algebra.comp r s = Algebra.denote .identity ∧
+      applyList (app (app (Algebra.denote f) r) s) (xs.map Algebra.denote) ≠ ⊥ := by
+  obtain ⟨n, tests, hs, hr⟩ := callback_safe_approximation f xs h
+  exact ⟨retraction n tests, pack n, retraction_exact n tests hs, hr⟩
 
 theorem approximation : Approximation := by
   intro f xs h

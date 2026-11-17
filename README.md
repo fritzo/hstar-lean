@@ -80,7 +80,13 @@ counterpart, including the recursive number types NUUM and NUM,
 and NUM's successor SUCC and predecessor PRED. The
 [basic type review guide](doc/types-review.md) records the exact statements.
 
-The witness enumerates finite certificates, checks normalization and
+The recursive witness `ABindSmall.term` has 18,924 expanded SKJ leaves.
+`ABindSmall.term_eq_A` proves equality with the specified completed
+supremum. It generates exact sections of increasing width and builds
+their arity and forwarding tests by recursion. See the
+[compact construction](doc/generic-abind-audit.md#the-recursive-a-term).
+
+The certificate witness enumerates finite certificates, checks normalization and
 admissibility, and interprets the accepted masked pairs. Adaptive-mask
 density proves that these outputs have supremum exactly A. Both the checker
 and its finite SKJ compilation have proved execution semantics; no host

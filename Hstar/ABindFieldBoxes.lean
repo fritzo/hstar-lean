@@ -5,6 +5,8 @@ public import Hstar.AApplications
 import Hstar.AReduction
 import Hstar.ArgumentMasks
 import Hstar.BohmStrictness
+import Hstar.GenericHeadTests
+import Hstar.NormalReadback
 import Hstar.StrictPairCompleteness
 import Mathlib.Data.List.OfFn
 
@@ -64,7 +66,7 @@ theorem decode_apply (n : Nat) (x : Behavior) :
   ∀ x, app test (app (pack n) x) = ⊥
 
 /-- A shared retraction with any finite number of safe tests. -/
-def retraction (n : Nat) (tests : List Behavior) : Behavior :=
+@[expose] def retraction (n : Nat) (tests : List Behavior) : Behavior :=
   tests.foldr (· ⊔ ·) (decode n)
 
 theorem retraction_preservesJoin (n : Nat) (tests : List Behavior)
@@ -116,6 +118,52 @@ theorem safe_arity_test (n : Nat) (fields : Fin n → Behavior) (tail : List Beh
   rw [Observation.Behavior.comp_apply, stackMap_apply, ← List.singleton_append, ← List.append_assoc,
     applyList_append, section_apply, bot_apply, applyList_bot, applyList_bot, div_bot]
 
+theorem SafeTest.sup {n : Nat} {d e : Behavior} (hd : SafeTest n d) (he : SafeTest n e) :
+    SafeTest n (d ⊔ e) := by
+  intro x
+  rw [sup_app, hd x, he x, sup_idem]
+
+/-- The largest arity test is obtained by using TOP in all fields and
+stopping after the BOT selector. -/
+def arityTest (n : Nat) : Behavior :=
+  Algebra.comp div (stackMap (List.replicate n ⊤ ++ [⊥]))
+
+theorem arityTest_apply (n : Nat) (x : Behavior) :
+    app (arityTest n) x = app div (app (applyList x (List.replicate n ⊤)) ⊥) := by
+  rw [arityTest, Observation.Behavior.comp_apply, stackMap_apply, applyList_append, applyList]
+  rfl
+
+theorem arityTest_safe (n : Nat) : SafeTest n (arityTest n) := by
+  simpa only [arityTest, List.ofFn_const, List.reverse_replicate] using
+    safe_arity_test n (fun _ => ⊤) []
+
+theorem div_applyList_top (x : Behavior) (n : Nat) :
+    app div (applyList x (List.replicate n ⊤)) = app div x := by
+  by_cases h : x = ⊥
+  · rw [h, applyList_bot]
+  · rw [div_eq_top_of_ne_bot h,
+      div_eq_top_of_ne_bot (mt (applyList_top_eq_bot_iff n x).mp h)]
+
+theorem arity_test_le (n : Nat) (fields : Fin n → Behavior) (tail : List Behavior) :
+    Algebra.comp div (stackMap ((List.ofFn fields).reverse ++ ⊥ :: tail)) ≤ arityTest n := by
+  apply Algebra.le_of_app_le
+  intro x
+  change app (Algebra.comp div (stackMap ((List.ofFn fields).reverse ++ ⊥ :: tail))) x ≤
+    app (arityTest n) x
+  rw [Observation.Behavior.comp_apply, stackMap_apply, applyList_append, applyList, arityTest_apply]
+  have ht : ∀ (xs : List Behavior), List.Forall₂ (· ≤ ·) xs (List.replicate xs.length ⊤) := by
+    intro xs
+    induction xs with
+    | nil => exact .nil
+    | cons a as ih => exact .cons _root_.le_top ih
+  have hfields := ht (List.ofFn fields).reverse
+  rw [List.length_reverse, List.length_ofFn] at hfields
+  calc
+    _ ≤ app div (applyList (app (applyList x (List.replicate n ⊤)) ⊥)
+        (List.replicate tail.length ⊤)) :=
+      app_mono le_rfl (applyList_mono₂ (app_mono (applyList_mono₂ le_rfl hfields) le_rfl) (ht tail))
+    _ = _ := div_applyList_top _ _
+
 def fieldSelectorTerm (n : Nat) (i : Fin n) (f : Term) : Term :=
   (Expr.app (.const f) (.var i.castSucc) : Expr (Fin (n + 1))).abstractAll
 
@@ -154,7 +202,7 @@ def forgedFieldCallback : Term := Expr.closeFin
   ((.app (.var 1) (.app (.const .k) (.app (.app (.var 0) (.const .bottom))
     (.app (.var 0) (.var 0)))) : Expr (Fin 2)).bindFin.bindFin)
 
-private theorem forgedFieldCallback_apply (r s : Behavior) :
+theorem forgedFieldCallback_apply (r s : Behavior) :
     app (app (Algebra.denote forgedFieldCallback) r) s =
       app r (app (Algebra.denote .k) (app (app s ⊥) (app s s))) := by
   simp only [forgedFieldCallback, Expr.denote_closeFin, Expr.eval_bindFin_apply,

@@ -37,7 +37,7 @@ theorem contextual_retract_top_of_bottom_instance {n next last : Nat}
   let tests : Nat → Tests := fun budget =>
     if h : lower ≤ budget then (plan budget h (fun _ => false)).choose else []
   have safe (budget : Nat) (h : lower ≤ budget) : (tests budget).Safe budget := by
-    simpa only [tests, dite_eq_left h] using (plan budget h (fun _ => false)).choose_spec.1
+    simpa only [tests, dite_eq_left h] using (plan budget h (fun _ => false)).choose_spec.1.safe
   apply less_of_enlarged_realizations assigned_dominance lower tests safe
   intro budget ts h hs env
   let r := (ts ++ tests budget).realize budget

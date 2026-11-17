@@ -100,4 +100,31 @@ theorem iterator_to_atom_typedOutputCover : Hereditary.TypedOutputCover (.arrow 
     exact app_mono le_rfl hl
   · rwa [ht', ← hd]
 
+/-- The identity input at `((α → α) → α) → α` is a cross-type
+projection. One exact pair rejects it with TOP. -/
+theorem higher_iterator_raw_identity_top :
+    app (Hereditary.raw (.arrow (.arrow endo atom) atom)) (Algebra.denote .identity) = ⊤ := by
+  obtain ⟨ρ, _, he, hc⟩ := typeClash_atom_arrow (α := Unit) () endo atom
+  let r := (ρ ()).1
+  let s := (ρ ()).2
+  let ty : Hereditary.TypeCode := .arrow (.arrow endo atom) atom
+  have h := Hereditary.transport_le_raw ty (r := r) (s := s) (he ()).le (Algebra.denote .identity)
+  apply _root_.le_top.antisymm
+  refine le_trans ?_ h
+  apply le_of_app_le
+  intro x
+  change app ⊤ x ≤ app (app (Hereditary.action (.arrow (.arrow endo atom) atom) r s).1
+    (Algebra.denote .identity)) x
+  rw [top_apply, Hereditary.action_retract_apply, Behavior.identity_apply]
+  have ha : (fun _ : Unit => (r, s)) = ρ := by
+    funext i
+    cases i
+    exact Prod.eta _
+  change ⊤ ≤ app (probePair (fun _ : Unit => (r, s)) atom).1
+    (app (probePair (fun _ : Unit => (r, s)) (.arrow endo atom)).2 x)
+  rw [ha]
+  have hx := congrArg (fun v : Behavior => app v x) hc
+  rw [Behavior.comp_apply, top_apply] at hx
+  exact hx.ge
+
 end Hstar.ChurchNumeral

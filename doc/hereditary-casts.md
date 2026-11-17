@@ -145,6 +145,16 @@ proves the converse too. `raw_fixed_iff_top_or_finite_joins` states P4 in
 its finite-join form. Joins are also permitted inside successors, as
 required by `internalJoin_counterexample`.
 
+## Two independently bound atoms
+
+`Hereditary.twoRawTerm` compiles two nested A callbacks for
+`ProbeType Bool`. `twoRaw_le_iff` quantifies over independent admissible
+pairs at the two atoms. `twoRaw_fixes_typed` covers all finite typed
+lambda-join terms at those codes, including nested lambdas.
+`twoRaw_rejects_secondArgument` checks that the raw cast at
+`α → β → α` sends `λx y. y` to TOP. The closure problem calls for
+one attaining assignment with mutually rejecting cross sections.
+
 ## Stronger general typed-output coverage
 
 `TypedCover a f` means every successful observation of f in a finite program
@@ -166,6 +176,9 @@ below the smaller cast's output and preserves the successful context.
 `Hereditary.raw_closure_of_outputCover` remains a useful sufficient-condition
 theorem. The general typed-output coverage claim is still open as task
 T3.4, while `Hereditary.closure_raw` proves closure independently.
+At the next type `((α → α) → α) → α`, the identity candidate rounds
+to TOP by `ChurchNumeral.higher_iterator_raw_identity_top`.
+General coverage at that type remains open.
 
 ## Reproduction
 

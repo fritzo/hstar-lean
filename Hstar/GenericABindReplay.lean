@@ -1,7 +1,6 @@
 module
 
 public import Hstar.GenericABindProbePlan
-import Hstar.NormalReadback
 
 /-! Local replay contracts for the field-box approximation. A plan preserves
 one head branch under any further arguments and any retractions containing
@@ -38,13 +37,13 @@ theorem Replay.useProbe {budget : Nat} {ts : Tests} {v : Nat → Bool}
 def RunPlan (next : Nat) (t : Expr 0) (xs : List (Expr 0)) (h : Head) : Prop :=
   LiveAt next t → LiveStack next xs →
   ∃ minimum : Nat, ∀ budget : Nat, minimum ≤ budget → ∀ v : Nat → Bool,
-    ∃ ts : Tests, ts.Safe budget ∧ Replay budget ts v t xs h
+    ∃ ts : Tests, ts.Planned budget ∧ Replay budget ts v t xs h
 
 def ForwardPlan (next : Nat) (t : Expr 0) (a : Nat) : Prop :=
   LiveAt next t → a < next →
   ∃ minimum : Nat, ∀ budget : Nat, minimum ≤ budget → ∀ v : Nat → Bool, v a = true →
-    ∃ (ts : Tests) (d : Behavior), ts.Safe budget ∧
-      app d (app (pack ((Label.rigid a).width budget)) ⊥) = ⊥ ∧
+    ∃ (ts : Tests) (d : Behavior), ts.Planned budget ∧
+      PlannedTest ((Label.rigid a).width budget) d ∧
       ∀ r : Nat → Behavior, ts.Fits budget r → app d (exprValue budget r v t) = ⊤
 
 private theorem pack_payload (n : Nat) (x : Behavior) (fields : List Behavior) (hlen : fields.length = n) :
@@ -89,23 +88,24 @@ theorem mismatchProbe {budget next last : Nat} {t : Expr 0} {h : Head}
     (hb : h.binders.length ≤ budget) (ha : h.args.length ≤ budget)
     (hne : ¬ h.aligned target)
     (run : Replay budget ts (assignBinders v h.binders none) t [] h) :
-    ∃ d : Behavior, SafeTest (target.width budget) d ∧ PreservesJoin d ∧
+    ∃ d : Behavior, PlannedTest (target.width budget) d ∧
       ∀ r : Nat → Behavior, ts.Fits budget r → app d (exprValue budget r v t) = ⊤ := by
   let u := assignBinders v h.binders none
   let initial := h.binders.map (rigidValue budget u)
   have hlen : initial.length = h.binders.length := List.length_map _
   obtain ⟨probe, hp, hk, htop⟩ := mismatch_probe budget target h initial hlen hb ha hne hs.bareRetract
-  refine ⟨stackMap probe, ?_, stackMap_preservesJoin _, ?_⟩
-  · intro x
-    rw [stackMap_apply, pack_stack_bot _ _ hk]
-  · intro r hr
-    have hv : exprValue budget r u t = exprValue budget r v t :=
-      ht.eval_agree (assignBinders_agree hs v none)
-    rw [stackMap_apply, ← hv]
-    have hh := run.useProbe hr probe (hlen ▸ hp)
-    have he := htop ts r u (h.args.map (exprValue budget r u)) hr (List.length_map _)
-    rw [hlen] at he
-    exact _root_.le_top.antisymm (he ▸ hh)
+  refine ⟨Algebra.comp div (stackMap probe), .arity hk, ?_⟩
+  intro r hr
+  have hv : exprValue budget r u t = exprValue budget r v t :=
+    ht.eval_agree (assignBinders_agree hs v none)
+  rw [Behavior.comp_apply, stackMap_apply, ← hv]
+  have hh := run.useProbe hr probe (hlen ▸ hp)
+  have he := htop ts r u (h.args.map (exprValue budget r u)) hr (List.length_map _)
+  rw [hlen] at he
+  have hle : (⊤ : Behavior) ≤ applyList (exprValue budget r u t) probe := by
+    rw [he] at hh
+    exact hh
+  rw [_root_.le_top.antisymm hle, div_top]
 
 theorem fieldProbe_take (n : Nat) (i : Fin n) (d : Behavior) (initial : List Behavior) :
     (fieldProbe n i d initial).take initial.length = initial := by

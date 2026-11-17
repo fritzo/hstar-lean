@@ -15,6 +15,10 @@ specification, see [A characterizations](a-characterizations.md).
   box approximation of `⟨r TOP, s BOT⟩`, and strict incompleteness of boxes
   for A. [`ABindFieldBoxes.lean`](../Hstar/ABindFieldBoxes.lean) retains
   section arguments for safe forwarding tests.
+- [`ABindSmall.lean`](../Hstar/ABindSmall.lean) proves the width-indexed
+  forwarding construction sound and complete at its least fixed point.
+  [`ABindSmallProgram.lean`](../Hstar/ABindSmallProgram.lean) compiles the
+  telescope loop to finite SKJ and proves equality with the specified A.
 - [`GenericABind.lean`](../Hstar/GenericABind.lean): locally nameless head
   machine with finite structural forwarding defects.
   [`GenericABindPure.lean`](../Hstar/GenericABindPure.lean) checks the SKJ

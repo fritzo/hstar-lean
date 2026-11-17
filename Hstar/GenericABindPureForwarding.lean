@@ -4,7 +4,6 @@ public import Hstar.GenericABindEtaEnvironment
 public import Hstar.GenericABindFieldModel
 public import Hstar.GenericABindDominance
 import Hstar.GenericABindApproximation
-import Hstar.HeadReadback
 import Mathlib.Data.List.Forall2
 
 /-! Retraction-free forwarding terms that have no finite defect

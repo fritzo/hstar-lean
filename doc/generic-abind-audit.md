@@ -158,10 +158,13 @@ the concrete representatives by the three-clause `ASpec`, using
 `a_tfae_operational` adds the head machine's convergence on all finite
 SKJ stacks to the three characterizations of A. The empty stack is
 included. `Completion.A_eq_sSup_exactPairs` gives the specified completed
-supremum over exact pairs using `callback_exact_approximation`. The empty
-trace uses the identity pair. `Behavior.eq_aConstructor_iff_aTheory_exact`
-restricts the Horn inclusion premise to exact cancellation using the
-same completed supremum.
+supremum over exact pairs. `Completion.A_eq_sSup_safePairs` restricts it to
+`(retraction n tests, pack n)`, where each test kills every section
+image. `Completion.A_eq_sSup_plannedPairs` restricts the tests further to
+arity probes and recursive forwarding probes from
+`callback_planned_approximation`. The empty trace uses the width-zero pair
+with no tests. `Behavior.eq_aConstructor_iff_aTheory_exact` restricts the
+Horn inclusion premise to exact cancellation.
 
 `contextual_retract_wrap_spine` proves the local open comparison
 
@@ -183,6 +186,52 @@ holds by `contextual_cancellation` and application congruence.
 Concrete assigned dominance cannot be applied directly to the open
 unit. Under the exact assignment `r = decode 0`, `s = pack 0`, with
 `x = TOP`, the application `s (r x) BOT` is BOT and `x BOT` is TOP.
+
+For `xs.length ≤ n`, `packed_stack_ne_bot` proves that applying
+`pack n x` to the pending stack still converges. If the stack is nonempty,
+`decode_packed_stack_eq_top` proves that the same-width decoder returns
+TOP. The global open unit still requires replay of a closing observation
+through its enclosing inspection and continuation with a shared assignment.
+
+## The recursive A term
+
+`ABindSmall.term` is finite SKJ with 18,924 expanded leaves.
+`ABindSmall.term_eq_aConstructor` identifies its concrete behavior and
+`ABindSmall.term_eq_A` identifies its embedded behavior with the specified
+completed supremum. The term uses the operational least fixed point of
+`operatorTerm`. The contract `widths_le_iff` says its upper bounds are
+exactly the upper bounds of all width instances.
+
+At width n, the retraction joins the decoder, the arity test
+`λu. DIV (u TOP … TOP BOT)`, and one forwarding test per field.
+`ABindFieldBoxes.arity_test_le` bounds all padded arity tests by that
+single test. A forwarding test applies the recursive argument to a
+callback receiving one pair `(r',s')`. The callback supplies `s' BOT`
+in the selected field and uses `r'` to inspect it. Admissibility of
+`(r',s')` gives `r' (s' BOT) = BOT` on an unmodified section.
+`ABindSmall.retract_exact` therefore proves exactness at every width when
+the recursive argument lies below A.
+
+For the reverse comparison, a behavior containing all its own width
+instances bounds A by `aConstructor_le_of_widths`. The induction
+`plannedTest_le` replaces a forwarding discriminator for `pack m BOT`
+by the width-m retraction. The same inner pair supplies the field and
+its discriminator. The arity case uses `arity_test_le`.
+The telescope program generates widths using an inner least fixed point.
+The outer least fixed point implements forwarding recursion. The two
+hard callbacks reach TOP at unfoldings one and two, respectively, by
+`boxFamilyTest_stage_one` and `forgedFieldCallback_stage_two`.
+
+```sh
+lake build Hstar.ABindSmallExamples
+lake env leanchecker --fresh Hstar.ABindSmallExamples
+lake env lean --run scripts/paper_stats.lean
+```
+
+The library build, `lake test`, ordinary replay of
+`Hstar.ABindSmallExamples`, and fresh replay of `Hstar` passed.
+The headline axiom audit lists `propext`, `Classical.choice`, and
+`Quot.sound` for `ABindSmall.term_eq_A`.
 
 ## Scoped readback of a marked call
 

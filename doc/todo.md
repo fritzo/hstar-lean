@@ -27,8 +27,10 @@ The next obligation is a first-use decomposition of a successful run
 with the marker interpreted as identity. Locate an inspecting operand
 with a nonempty marker stack, and replay the enclosing continuation
 after removing that one marked call. Preserve the source observation
-with strictly fewer forced marked calls. If the law fails, give the
-separating context.
+with strictly fewer forced marked calls. `packed_stack_ne_bot` and
+`decode_packed_stack_eq_top` give the bounded-stack comparisons for wide
+packs. A replay must preserve the shared assignment through the
+enclosing inspected operand. If the law fails, give the separating context.
 
 **N5 (characterizing ⊑ν with names).** Long term. Give a bisimulation or
 a nominal trace characterization of `Less` on terms with live names that

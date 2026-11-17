@@ -3,7 +3,6 @@ module
 public import Hstar.DefinableClosure
 import Hstar.ClockedStrictness
 import Hstar.GenericABindApproximation
-import Hstar.HeadReadback
 import Hstar.AdjointPairs
 import Mathlib.Data.List.Forall2
 public import Hstar.GenericABind

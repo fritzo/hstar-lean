@@ -164,6 +164,51 @@ theorem fieldProbe_kills (n : Nat) (i : Fin n) (d : Behavior) (initial : List Be
   intro x
   rw [stackMap_apply, fieldProbe_apply n i d x initial hlen y hy, hz]
 
+/-- Finite syntax of the tests used in head replay. The recursive case
+uses the same inner pair for the selected field and its discriminator. -/
+inductive PlannedTest : Nat → Behavior → Prop where
+  | arity {n : Nat} {probe : List Behavior} (hk : probe[n]? = some ⊥) :
+      PlannedTest n (Algebra.comp div (stackMap probe))
+  | field {n m : Nat} (i : Fin n) {d : Behavior} {initial : List Behavior}
+      (hlen : initial.length ≤ n)
+      (hs : initial[i.val]? = some (app (pack m) ⊥)) (hd : PlannedTest m d) :
+      PlannedTest n (stackMap (fieldProbe n i d initial))
+
+theorem PlannedTest.safe {n : Nat} {d : Behavior} (h : PlannedTest n d) : SafeTest n d := by
+  induction h with
+  | arity hk =>
+    intro x
+    rw [Behavior.comp_apply, stackMap_apply, pack_stack_bot _ _ hk, div_bot]
+  | field i hlen hs hd ih =>
+    exact fieldProbe_kills _ i _ _ hlen _ hs (ih ⊥)
+
+theorem PlannedTest.preservesJoin {n : Nat} {d : Behavior} (h : PlannedTest n d) :
+    PreservesJoin d := by
+  cases h with
+  | arity => exact comp_preservesJoin div_preservesJoin (stackMap_preservesJoin _)
+  | field => exact stackMap_preservesJoin _
+
+def Tests.Planned (budget : Nat) (ts : Tests) : Prop :=
+  ∀ t ∈ ts, PlannedTest ((Label.sec t.1).width budget) t.2
+
+theorem Tests.Planned.safe {budget : Nat} {ts : Tests} (hs : ts.Planned budget) : ts.Safe budget :=
+  fun t ht => ⟨(hs t ht).safe, (hs t ht).preservesJoin⟩
+
+theorem Tests.Planned.append {budget : Nat} {ts us : Tests}
+    (ht : ts.Planned budget) (hu : us.Planned budget) : (ts ++ us).Planned budget := by
+  intro t h
+  rcases List.mem_append.mp h with h | h
+  · exact ht t h
+  · exact hu t h
+
+theorem Tests.Planned.cons {budget a : Nat} {d : Behavior} {ts : Tests}
+    (hd : PlannedTest ((Label.sec a).width budget) d) (ht : ts.Planned budget) :
+    Tests.Planned budget ((a, d) :: ts) := by
+  intro t h
+  rcases List.mem_cons.mp h with rfl | h
+  · exact hd
+  · exact ht _ h
+
 theorem assignBinders_slot (budget : Nat) (v : Nat → Bool) (zs : List Nat) (i a : Nat)
     (ha : zs[i]? = some a) :
     (zs.map (rigidValue budget (assignBinders v zs (some a))))[i]? =

@@ -155,12 +155,12 @@ theorem action_comp (t : TypeCode) (r s u v : Behavior) :
 
 /-- At the atom, left values lie below the section's image, with top as an
 explicit error alternative. This relation is closed under finite joins. -/
-def Rel (sec : Behavior) : TypeCode → Behavior → Behavior → Prop
-  | .atom _, x, y => x ≤ app sec y ∨ y = ⊤
-  | .arrow a b, f, g => ∀ x y, Rel sec a x y → Rel sec b (app f x) (app g y)
+def RelWith {α : Type} (sec : α → Behavior) : ProbeType α → Behavior → Behavior → Prop
+  | .atom i, x, y => x ≤ app (sec i) y ∨ y = ⊤
+  | .arrow a b, f, g => ∀ x y, RelWith sec a x y → RelWith sec b (app f x) (app g y)
 
-theorem Rel.mono {sec : Behavior} {t : TypeCode} {x y x' y' : Behavior}
-    (h : Rel sec t x y) (hx : x' ≤ x) (hy : y ≤ y') : Rel sec t x' y' := by
+theorem RelWith.mono {α : Type} {sec : α → Behavior} {t : ProbeType α} {x y x' y' : Behavior}
+    (h : RelWith sec t x y) (hx : x' ≤ x) (hy : y ≤ y') : RelWith sec t x' y' := by
   induction t generalizing x y x' y' with
   | atom _ =>
     rcases h with h | h
@@ -170,7 +170,7 @@ theorem Rel.mono {sec : Behavior} {t : TypeCode} {x y x' y' : Behavior}
     intro u v huv
     exact hb (h u v huv) (app_mono hx le_rfl) (app_mono hy le_rfl)
 
-theorem Rel.bot (sec : Behavior) (t : TypeCode) (y : Behavior) : Rel sec t ⊥ y := by
+theorem RelWith.bot {α : Type} (sec : α → Behavior) (t : ProbeType α) (y : Behavior) : RelWith sec t ⊥ y := by
   induction t generalizing y with
   | atom _ => exact Or.inl _root_.bot_le
   | arrow a b _ hb =>
@@ -178,7 +178,7 @@ theorem Rel.bot (sec : Behavior) (t : TypeCode) (y : Behavior) : Rel sec t ⊥ y
     rw [bot_apply]
     exact hb _
 
-theorem Rel.top (sec : Behavior) (t : TypeCode) (x : Behavior) : Rel sec t x ⊤ := by
+theorem RelWith.top {α : Type} (sec : α → Behavior) (t : ProbeType α) (x : Behavior) : RelWith sec t x ⊤ := by
   induction t generalizing x with
   | atom _ => exact Or.inr rfl
   | arrow a b _ hb =>
@@ -186,8 +186,8 @@ theorem Rel.top (sec : Behavior) (t : TypeCode) (x : Behavior) : Rel sec t x ⊤
     rw [top_apply]
     exact hb _
 
-theorem Rel.join {sec : Behavior} {t : TypeCode} {x y u v : Behavior}
-    (h : Rel sec t x u) (h' : Rel sec t y v) : Rel sec t (x ⊔ y) (u ⊔ v) := by
+theorem RelWith.join {α : Type} {sec : α → Behavior} {t : ProbeType α} {x y u v : Behavior}
+    (h : RelWith sec t x u) (h' : RelWith sec t y v) : RelWith sec t (x ⊔ y) (u ⊔ v) := by
   induction t generalizing x y u v with
   | atom _ =>
     rcases h with h | h
@@ -201,15 +201,16 @@ theorem Rel.join {sec : Behavior} {t : TypeCode} {x y u v : Behavior}
     rw [sup_app, sup_app]
     exact hb (h z w hzw) (h' z w hzw)
 
-theorem rel_action (t : TypeCode) {r s : Behavior} (hadm : Algebra.Admissible r s) :
-    (∀ x y, Rel s t x y → app (action t r s).1 x ≤ y) ∧
-      (∀ y, Rel s t (app (action t r s).2 y) y) := by
+theorem rel_probePair {α : Type} (t : ProbeType α) (ρ : α → PairData)
+    (hadm : ∀ i, Algebra.Admissible (ρ i).1 (ρ i).2) :
+    (∀ x y, RelWith (fun i => (ρ i).2) t x y → app (probePair ρ t).1 x ≤ y) ∧
+      (∀ y, RelWith (fun i => (ρ i).2) t (app (probePair ρ t).2 y) y) := by
   induction t with
-  | atom _ =>
+  | atom i =>
     constructor
     · intro x y h
       rcases h with h | h
-      · exact (app_mono le_rfl h).trans ((Algebra.admissible_iff r s).mp hadm y)
+      · exact (app_mono le_rfl h).trans ((Algebra.admissible_iff _ _).mp (hadm i) y)
       · rw [h]; exact _root_.le_top
     · intro y; exact Or.inl le_rfl
   | arrow a b ha hb =>
@@ -217,27 +218,27 @@ theorem rel_action (t : TypeCode) {r s : Behavior} (hadm : Algebra.Admissible r 
     · intro f g h
       apply Algebra.le_of_app_le
       intro x
-      change app (app (action (.arrow a b) r s).1 f) x ≤ app g x
-      rw [action_retract_apply]
+      change app (app (probePair ρ (.arrow a b)).1 f) x ≤ app g x
+      rw [probe_retract_at]
       exact hb.1 _ _ (h _ _ (ha.2 x))
     · intro f x y hxy
-      rw [action_section_apply]
-      exact (hb.2 (app f (app (action a r s).1 x))).mono le_rfl
+      rw [probe_section_at]
+      exact (hb.2 (app f (app (probePair ρ a).1 x))).mono le_rfl
         (app_mono le_rfl (ha.1 x y hxy))
 
-theorem fundamental {n : Nat} {Γ : Fin n → TypeCode} {t : LambdaKappa n} {a : TypeCode}
-    (ht : t.HasType Γ a) (sec : Behavior) (env env' : Fin n → Behavior)
-    (he : ∀ i, Rel sec (Γ i) (env i) (env' i)) : Rel sec a (t.denote env) (t.denote env') := by
+theorem fundamentalWith {α : Type} {n : Nat} {Γ : Fin n → ProbeType α}
+    {t : LambdaKappa n} {a : ProbeType α} (ht : t.HasType Γ a) (sec : α → Behavior) (env env' : Fin n → Behavior)
+    (he : ∀ i, RelWith sec (Γ i) (env i) (env' i)) : RelWith sec a (t.denote env) (t.denote env') := by
   induction ht with
   | var Γ v => exact he v
   | bot Γ a =>
-    change Rel sec a (Algebra.denote .bottom) _
+    change RelWith sec a (Algebra.denote .bottom) _
     rw [denote_bottom]
-    exact Rel.bot sec a _
+    exact RelWith.bot sec a _
   | top Γ a =>
-    change Rel sec a _ (Algebra.denote .top)
+    change RelWith sec a _ (Algebra.denote .top)
     rw [denote_top]
-    exact Rel.top sec a _
+    exact RelWith.top sec a _
   | app hf hx ihf ihx => exact (ihf env env' he) _ _ (ihx env env' he)
   | join hx hy ihx ihy =>
     rw [LambdaKappa.denote_join, LambdaKappa.denote_join]
@@ -250,6 +251,33 @@ theorem fundamental {n : Nat} {Γ : Fin n → TypeCode} {t : LambdaKappa n} {a :
     intro x y _
     rw [LambdaKappa.denote_kon_apply, LambdaKappa.denote_kon_apply]
     exact ih env env' he
+
+abbrev Rel (sec : Behavior) : TypeCode → Behavior → Behavior → Prop :=
+  RelWith (fun _ => sec)
+
+theorem Rel.mono {sec : Behavior} {t : TypeCode} {x y x' y' : Behavior}
+    (h : Rel sec t x y) (hx : x' ≤ x) (hy : y ≤ y') : Rel sec t x' y' :=
+  RelWith.mono h hx hy
+
+theorem Rel.bot (sec : Behavior) (t : TypeCode) (y : Behavior) : Rel sec t ⊥ y :=
+  RelWith.bot _ t y
+
+theorem Rel.top (sec : Behavior) (t : TypeCode) (x : Behavior) : Rel sec t x ⊤ :=
+  RelWith.top _ t x
+
+theorem Rel.join {sec : Behavior} {t : TypeCode} {x y u v : Behavior}
+    (h : Rel sec t x u) (h' : Rel sec t y v) : Rel sec t (x ⊔ y) (u ⊔ v) :=
+  RelWith.join h h'
+
+theorem rel_action (t : TypeCode) {r s : Behavior} (hadm : Algebra.Admissible r s) :
+    (∀ x y, Rel s t x y → app (action t r s).1 x ≤ y) ∧
+      (∀ y, Rel s t (app (action t r s).2 y) y) :=
+  rel_probePair t (fun _ => (r, s)) (fun _ => hadm)
+
+theorem fundamental {n : Nat} {Γ : Fin n → TypeCode} {t : LambdaKappa n} {a : TypeCode}
+    (ht : t.HasType Γ a) (sec : Behavior) (env env' : Fin n → Behavior)
+    (he : ∀ i, Rel sec (Γ i) (env i) (env' i)) : Rel sec a (t.denote env) (t.denote env') :=
+  fundamentalWith ht (fun _ => sec) env env' he
 
 /-- Soundness for all hereditary arrow types and all finite typed terms,
 including nondeterministic joins at arbitrary depths. -/

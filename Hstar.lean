@@ -2,6 +2,9 @@ module
 
 public import Hstar.ABindBoxes
 public import Hstar.ABindFieldBoxes
+public import Hstar.ABindSmall
+public import Hstar.ABindSmallProgram
+public import Hstar.ABindSmallExamples
 public import Hstar.ABindLocalBounds
 public import Hstar.GenericABindAdequacy
 public import Hstar.GenericABindApproximation
@@ -274,6 +277,7 @@ public import Hstar.TypeExamples
 public import Hstar.ClosureTypeCodes
 public import Hstar.TypeConstructionExamples
 public import Hstar.HereditaryCasts
+public import Hstar.HereditaryTwoAtoms
 public import Hstar.HereditaryCoverage
 public import Hstar.HereditaryProbes
 public import Hstar.HereditaryProbeStacks

@@ -10,6 +10,162 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## The recursive A term and its packed witnesses -/
+
+/--
+info: Hstar.GenericABind.callback_safe_approximation : ∀ (f : Hstar.Term) (xs : List Hstar.Term),
+  Hstar.GenericABind.CallbackConverges f xs →
+    ∃ n tests,
+      (∀ d ∈ tests, Hstar.ABindFieldBoxes.SafeTest n d) ∧
+        (((Hstar.Algebra.denote f).app (Hstar.ABindFieldBoxes.retraction n tests)).app
+                (Hstar.ABindFieldBoxes.pack n)).applyList
+            (List.map Hstar.Algebra.denote xs) ≠
+          ⊥
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.callback_safe_approximation
+/--
+info: 'Hstar.GenericABind.callback_safe_approximation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.callback_safe_approximation
+/--
+info: Hstar.Observation.Completion.A_eq_sSup_safePairs : Hstar.Observation.Completion.A =
+  sSup
+    {c |
+      ∃ n tests,
+        (∀ d ∈ tests, Hstar.ABindFieldBoxes.SafeTest n d) ∧
+          c =
+            Hstar.Observation.Completion.embed
+              (Hstar.Algebra.pair (Hstar.ABindFieldBoxes.retraction n tests) (Hstar.ABindFieldBoxes.pack n))}
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.A_eq_sSup_safePairs
+/--
+info: 'Hstar.Observation.Completion.A_eq_sSup_safePairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.A_eq_sSup_safePairs
+/--
+info: Hstar.Observation.Completion.A_eq_sSup_plannedPairs : Hstar.Observation.Completion.A =
+  sSup
+    {c |
+      ∃ n tests,
+        (∀ d ∈ tests, Hstar.GenericABind.PlannedTest n d) ∧
+          c =
+            Hstar.Observation.Completion.embed
+              (Hstar.Algebra.pair (Hstar.ABindFieldBoxes.retraction n tests) (Hstar.ABindFieldBoxes.pack n))}
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.A_eq_sSup_plannedPairs
+/--
+info: 'Hstar.Observation.Completion.A_eq_sSup_plannedPairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.A_eq_sSup_plannedPairs
+/--
+info: Hstar.ABindFieldBoxes.arity_test_le : ∀ (n : ℕ) (fields : Fin n → Hstar.Observation.Behavior)
+  (tail : List Hstar.Observation.Behavior),
+  Hstar.Algebra.comp Hstar.Observation.Behavior.div
+      (Hstar.Observation.Behavior.stackMap ((List.ofFn fields).reverse ++ ⊥ :: tail)) ≤
+    Hstar.ABindFieldBoxes.arityTest n
+-/
+#guard_msgs in
+#check @Hstar.ABindFieldBoxes.arity_test_le
+/--
+info: 'Hstar.ABindFieldBoxes.arity_test_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ABindFieldBoxes.arity_test_le
+/--
+info: Hstar.ABindSmall.widths_le_iff : ∀ (a z : Hstar.Observation.Behavior),
+  Hstar.ABindSmall.widths a ≤ z ↔
+    ∀ (n : ℕ), Hstar.Algebra.pair (Hstar.ABindSmall.retract a n) (Hstar.ABindFieldBoxes.pack n) ≤ z
+-/
+#guard_msgs in
+#check @Hstar.ABindSmall.widths_le_iff
+/--
+info: 'Hstar.ABindSmall.widths_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ABindSmall.widths_le_iff
+/--
+info: Hstar.ABindSmall.term_eq_A : Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.ABindSmall.term) =
+  Hstar.Observation.Completion.A
+-/
+#guard_msgs in
+#check @Hstar.ABindSmall.term_eq_A
+/--
+info: 'Hstar.ABindSmall.term_eq_A' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ABindSmall.term_eq_A
+/--
+info: Hstar.ABindSmall.boxFamilyTest_stage_one : (Hstar.ABindSmall.stage 1).app
+    (Hstar.Algebra.denote Hstar.Term.boxFamilyTest) =
+  ⊤
+-/
+#guard_msgs in
+#check @Hstar.ABindSmall.boxFamilyTest_stage_one
+/--
+info: 'Hstar.ABindSmall.boxFamilyTest_stage_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ABindSmall.boxFamilyTest_stage_one
+/--
+info: Hstar.ABindSmall.forgedFieldCallback_stage_two : (Hstar.ABindSmall.stage 2).app
+    (Hstar.Algebra.denote Hstar.ABindFieldBoxes.forgedFieldCallback) =
+  ⊤
+-/
+#guard_msgs in
+#check @Hstar.ABindSmall.forgedFieldCallback_stage_two
+/--
+info: 'Hstar.ABindSmall.forgedFieldCallback_stage_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ABindSmall.forgedFieldCallback_stage_two
+
+/-! ## Two independently bound atoms and a higher-type test -/
+
+/--
+info: @Hstar.Hereditary.twoRaw_fixes_typed : ∀ {t : Hstar.LambdaKappa 0} {a : Hstar.ProbeType Bool},
+  Hstar.LambdaKappa.HasType Fin.elim0 t a →
+    (Hstar.Hereditary.twoRaw a).app (Hstar.LambdaKappa.denote Fin.elim0 t) = Hstar.LambdaKappa.denote Fin.elim0 t
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.twoRaw_fixes_typed
+/--
+info: 'Hstar.Hereditary.twoRaw_fixes_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.twoRaw_fixes_typed
+/--
+info: Hstar.Hereditary.twoRaw_rejects_secondArgument : (Hstar.Hereditary.twoRaw
+        ((Hstar.ProbeType.atom false).arrow ((Hstar.ProbeType.atom true).arrow (Hstar.ProbeType.atom false)))).app
+    (Hstar.LambdaKappa.denote Fin.elim0 Hstar.Hereditary.secondArgument) =
+  ⊤
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.twoRaw_rejects_secondArgument
+/--
+info: 'Hstar.Hereditary.twoRaw_rejects_secondArgument' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.twoRaw_rejects_secondArgument
+/--
+info: Hstar.ChurchNumeral.higher_iterator_raw_identity_top : (Hstar.Hereditary.raw
+        ((Hstar.ProbeType.arrow Hstar.ChurchNumeral.endo Hstar.ChurchNumeral.atom).arrow Hstar.ChurchNumeral.atom)).app
+    (Hstar.Algebra.denote Hstar.Term.identity) =
+  ⊤
+-/
+#guard_msgs in
+#check @Hstar.ChurchNumeral.higher_iterator_raw_identity_top
+/--
+info: 'Hstar.ChurchNumeral.higher_iterator_raw_identity_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ChurchNumeral.higher_iterator_raw_identity_top
+
 /-! ## ABIND box pairs -/
 
 /--
@@ -1358,6 +1514,30 @@ info: 'Hstar.GenericABind.contextual_open_unit_iff' depends on axioms: [propext,
 -/
 #guard_msgs in
 #print axioms Hstar.GenericABind.contextual_open_unit_iff
+/--
+info: Hstar.GenericABind.packed_stack_ne_bot : ∀ (n : ℕ) (x : Hstar.Observation.Behavior)
+  (xs : List Hstar.Observation.Behavior), xs.length ≤ n → ((Hstar.ABindFieldBoxes.pack n).app x).applyList xs ≠ ⊥
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.packed_stack_ne_bot
+/--
+info: 'Hstar.GenericABind.packed_stack_ne_bot' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.packed_stack_ne_bot
+/--
+info: Hstar.GenericABind.decode_packed_stack_eq_top : ∀ (n : ℕ) (x : Hstar.Observation.Behavior)
+  (xs : List Hstar.Observation.Behavior),
+  0 < xs.length →
+    xs.length ≤ n → (Hstar.ABindFieldBoxes.decode n).app (((Hstar.ABindFieldBoxes.pack n).app x).applyList xs) = ⊤
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.decode_packed_stack_eq_top
+/--
+info: 'Hstar.GenericABind.decode_packed_stack_eq_top' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.decode_packed_stack_eq_top
 /--
 info: Hstar.GenericABind.retractionInfimum : ∀ (a : ℕ) (m : Hstar.GenericABind.Expr 0),
   Hstar.GenericABind.RetractionInfimum a m

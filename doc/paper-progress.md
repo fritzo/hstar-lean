@@ -165,6 +165,12 @@ Scott numeral cast is checked by
 
 ## P7 · Statistics
 
+The recursive `ABindSmall.term` has 8,966 S, 9,951 K, and 7 J occurrences.
+There are 18,924 combinator leaves and 18,923 applications, giving 37,847
+total nodes. `ABindSmall.term_eq_A` proves equality with the completed
+pair supremum. The term and both size counts are reproduced by
+`lake env lean --run scripts/paper_stats.lean`.
+
 The fully expanded `Term.aConstructorBody`, equal to
 `Term.aConstructor` by `Term.aConstructor_def`, has 3,286,975 S,
 3,611,262 K, and 10 J occurrences. There are 6,898,247 combinator leaves
@@ -172,7 +178,7 @@ and 6,898,246 application nodes, giving 13,796,493 total nodes.
 
 The transitive declaration references of
 `Hstar.Observation.Behavior.a_tfae` touch 150 project Lean files
-containing 25,272 source lines. This counts whole files owning a referenced
+containing 25,295 source lines. This counts whole files owning a referenced
 declaration, including types and proof bodies, and excludes Lean and
 third-party libraries.
 

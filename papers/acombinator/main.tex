@@ -205,9 +205,10 @@ theory in the sense of LCF, the theorems of this paper have been checked
 by the kernel of Lean~4~\cite{demoura2021lean}.\footnote{The development,
 with a map from statements to declarations, is at
 \url{https://github.com/fritzo/hstar-lean}; see Appendix~\ref{app:lean}.}
-For the construction of $\Atm$ the mechanization is essential: the term
-contains a certificate checker compiled to combinators, and its
-correctness proof is too large to verify by hand.
+The certificate construction of $\Atm$ uses a checker compiled to
+combinators. The generic-pair proof also yields a compact recursive
+term $\A_{\mathrm{rec}}$ with the same denotation
+(Section~\ref{sec:small-a}).
 
 \paragraph{Reduction.} The term $\Atm$ searches through certificates
 without regard to its argument, and the clauses are not oriented as
@@ -279,19 +280,15 @@ Type variables would be bound by $\A$: a polymorphic type quantifies over
 the pairs $(r,s)$ through which a value is passed on input and on output,
 and these are what the binder \eqref{eq:binder} ranges over. The present
 paper provides the basic types, the universe $\V$, the binder for
-simple types over one variable, in both positions, and reduction rules
-for the binder.
+simple types over one variable in both positions, typed fixedness for
+two independently bound variables, and reduction rules for the binder.
 
-\paragraph{Limitations.} Binding is treated for simple types over a single
-type variable. Types with several variables, and the soundness theorem
-\eqref{eq:program} for System~F, are not treated. Application is not
-extended to the completion $\Dhat$. The reduction rules are adequate for
-the convergence of closed programs; they form a head machine with a fixed
-strategy, not a confluent rewrite system, and the machine need not
-terminate. The term $\Atm$ is large: fully
-expanded it has $3{,}286{,}975$ occurrences of $\Sc$, $3{,}611{,}262$ of
-$\K$ and $10$ of $\J$. It was designed for verification and has not been
-optimized for size or for execution.
+\paragraph{Limitations.} The hereditary closure and data coverage theorems
+concern single-variable types. The soundness theorem
+\eqref{eq:program} for System~F and application on the completion $\Dhat$
+remain open. The adequate reduction strategy for closed programs is a
+head machine that may diverge. The compact recursive term enumerates
+section widths, so its execution still differs from direct head reduction.
 
 \paragraph{Plan.} Section~\ref{sec:calculus} describes the calculus and
 its order of behaviors, Section~\ref{sec:closures} recalls closures and
@@ -937,21 +934,28 @@ a closed SKJ representative.
 \end{proposition}
 
 \begin{corollary}\label{cor:exact}
-The supremum \eqref{eq:A} is unchanged when the index set is restricted to
-the pairs with $r\circ s=\I$. Consequently \eqref{horn:comp},
-\eqref{horn:nat}, and \eqref{horn:pair} still have the unique solution
-$\A$ when the premise of \eqref{horn:pair} is
-strengthened to $r\circ s=\I$.
+The supremum \eqref{eq:A} is unchanged when restricted to exact pairs
+$r\circ s=\I$. It is already the supremum of the pairs
+$\pair{D_n\sqcup d_1\sqcup\cdots\sqcup d_k}{P_n}$, where
+\[
+  P_n = \lambda x\,a_1\ldots a_n\,k.\, k\,x\,a_1\ldots a_n,
+  \qquad
+  D_n = \lambda u.\, u\,\underbrace{\top\cdots\top}_{n}\,
+    (\lambda x\,a_1\ldots a_n.\,x)
+\]
+and each safe test $d_i$ satisfies $d_i(P_n x)=\bot$ for every $x$.
+Consequently \eqref{horn:comp}, \eqref{horn:nat}, and \eqref{horn:pair}
+still have the unique solution $\A$ when the premise of
+\eqref{horn:pair} is strengthened to $r\circ s=\I$.
 \end{corollary}
 
-For the first statement, every argument list in
-$\emb(\A)$ other than the empty list is $f,\vec x$ with
-$\A\,f\,\vec x\Downarrow$ by Theorem~\ref{thm:generic}(i), and lies
-in $\mathrm{tr}\pair{r'}{s'}$ for the exact pair of
-Proposition~\ref{prop:generic}(ii). The empty list belongs to
-$\mathrm{tr}\pair{\I}{\I}$. For the second statement, the strengthened
-clause still gives $\A\obsle a$ by the first statement, and the proof that
-$a\obsle\A$ uses \eqref{horn:comp} and \eqref{horn:nat}.
+The decoder reads the payload, and each test contributes $\bot$ on
+that section, so every displayed pair is exact. Each nonempty trace of
+$\A$ has a callback and a finite argument list. The witness in
+Proposition~\ref{prop:generic}(ii) has the displayed form and retains
+that trace. The width-zero pair with no tests has the empty trace.
+The strengthened inclusion clause therefore gives $\A\obsle a$.
+The proof that $a\obsle\A$ uses \eqref{horn:comp} and \eqref{horn:nat}.
 
 Description (d) is not a term of the calculus: the machine is a
 semidecision procedure for convergence, and its fresh names are not
@@ -1147,7 +1151,50 @@ outside all quotation, as \eqref{eq:share} requires.
 
 The expanded term has $6{,}898{,}247$ combinator leaves and
 $13{,}796{,}493$ nodes in all. The proof of Theorem~\ref{thm:main} draws on
-$150$ files of the Lean development, with $25{,}272$ lines.
+$150$ files of the Lean development, with $25{,}295$ lines.
+
+\subsection{A recursive term from the generic-pair proof}\label{sec:small-a}
+
+Write $\top^n$ for a list of $n$ arguments equal to $\top$. At width $n$,
+the arity tests from the witness proof put $\bot$ in the selector slot.
+Their largest instance is
+$E_n = \lambda u.\,\Div\,(u\,\top^n\,\bot)$.
+Monotonicity lets us raise all other fields and all trailing arguments
+to $\top$. Applying finitely many $\top$ arguments preserves
+convergence, so the trailing arguments can be dropped under $\Div$.
+
+For $1\le i\le n$, define the forwarding test on $u$ by
+\[
+  F_{n,i}[a]\,u = a\,(\lambda r'\,s'.\,
+    u\,\top^{i-1}\,(s'\,\bot)\,\top^{n-i}\,
+       (\lambda x\,b_1\ldots b_n.\,r'\,b_i)).
+\]
+The callback uses both components of one pair. On $P_n x$, it returns
+$r'(s'\,\bot)$, which is $\bot$ for an admissible pair. Define
+\[
+  R_{n,a}=D_n\sqcup E_n\sqcup\bigsqcup_{i=1}^n F_{n,i}[a],
+  \qquad
+  \Phi(a)=\bigsqcup_{n\ge 0}\pair{R_{n,a}}{P_n}.
+\]
+All widths at $a=\A$ give exact pairs, hence $\Phi(\A)\obsle\A$.
+Conversely, suppose $\Phi(a)\obsle a$. Each test in the finite
+generic-pair witness is bounded by its corresponding $R_{n,a}$, by
+induction on the test. An arity probe is bounded by $E_n$. A forwarding
+probe chooses a fresh width $m$ and has a recursive discriminator for
+$P_m\,\bot$. Replace that discriminator by $R_{m,a}$ using the
+induction hypothesis. The pair $\pair{R_{m,a}}{P_m}\obsle a$ then
+supplies the selected field and its discriminator together. The
+resulting width instances bound every witness from
+Corollary~\ref{cor:exact}'s trace proof. Therefore $\A\obsle a$.
+
+The implementation of $\Phi$ walks through successive telescopes using
+a recursive join. The state carries the section, the stack of $\top$
+arguments, the payload selector, the iterated postcomposition operator,
+and the join of the forwarding tests. Extending a telescope adds a
+first-field test and shifts the existing tests by one field. The
+operational least fixed point of this finite $\Phi$ is
+$\A_{\mathrm{rec}}$. Its fully expanded term has $18{,}924$
+combinator leaves.
 
 \subsection{Polynomial types}
 
@@ -1449,9 +1496,14 @@ and confluent.
 
 \paragraph{Problems.}
 \begin{enumerate}
-\item Binding of several type variables, nested quantifiers, and data
-  correctness at further simple types.
-\item Which generators $g$ make $\A\,g$ a closure?
+\item Closure and data correctness with several type variables, nested
+  quantifiers, and further simple types. The raw cast for two independently
+  bound atoms fixes every finite typed term, including under nested binders.
+  It sends $\lambda x\,y.\,y$ at $\alpha\to\beta\to\alpha$ to $\top$.
+\item Which generators $g$ make $\A\,g$ a closure? Two sufficient
+  criteria use directed closure instances or admissible instances that
+  preserve joins and absorb mixed composites, with one instance above
+  identity. The checked statements are listed in Appendix~\ref{app:lean}.
 \item The soundness theorem \eqref{eq:program} for System~F, by a
   cast-inserting translation through $\V$, the binder, and \eqref{eq:pi}.
 \item Is there a universal retraction in $\D$: a $p$ with $p\,p = p$,
@@ -1460,8 +1512,9 @@ and confluent.
   to $D_\infty$ and to $P\omega$? Which lattices are the ranges of closures
   in $\D$? Scott's answer for $P\omega$, every countably based algebraic
   lattice, does not carry over.
-\item A small term for $\A$. Simpler enumerations than ours are known to
-  lie below $\A$ and are not known to reach it.
+\item Further reduction in the size and execution cost of the recursive
+  term for $\A$. The completed supremum of plain boxes is strictly
+  below $\A$, as witnessed by $\A\,r\,s.\,r\,(\K\,(s\,\top))\,\bot$.
 \item A characterization of the order $\obsle_\nu$ on terms with names,
   where applicative contexts do not suffice
   (Remark~\ref{rem:limits}), for example by a bisimulation or a trace
@@ -1531,8 +1584,15 @@ Theorem~\ref{thm:generic}(i) & \lean{GenericABind.closed_adequacy}, \lean{extend
 \quad (iii)(d$'$) & \lean{GenericABind.genericA_representative_spec}, \\
  & \quad \lean{genericA_contextual_eq} \\
 Proposition~\ref{prop:generic} & \lean{GenericABind.dominance}, \lean{callback_exact_approximation} \\
-Corollary~\ref{cor:exact} & \lean{Completion.A_eq_sSup_exactPairs}, \\
+Corollary~\ref{cor:exact} & \lean{Completion.A_eq_sSup_safePairs}, \\
+ & \quad \lean{A_eq_sSup_exactPairs}, \\
  & \quad \lean{Behavior.eq_aConstructor_iff_aTheory_exact} \\
+Recursive term for $\A$ & \lean{ABindSmall.term_eq_A}, \lean{ABindSmall.widths_le_iff} \\
+Strict box separation & \lean{Completion.boxPairs_lt_A} \\
+Closure criteria & \lean{TypeConstruction.isClosure_aBind_of_directed_closures}, \\
+ & \quad \lean{isClosure_aBind_of_instance_absorption} \\
+Two-atom binding & \lean{Hereditary.twoRaw_fixes_typed}, \\
+ & \quad \lean{twoRaw_rejects_secondArgument} \\
 Theorem~\ref{thm:pair}(i), (ii) & \lean{GenericABind.contextual_cancellation}, \lean{contextual_cross_section}, \\
  & \quad \lean{contextual_retract_literalMismatch}, \\
  & \quad \lean{contextual_retraction_bottom}, \lean{contextual_retraction_join} \\
