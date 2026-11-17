@@ -929,13 +929,12 @@ info: 'Hstar.Observation.Completion.A_eq_sSup_exactPairs' depends on axioms: [pr
 /--
 info: @Hstar.Observation.Behavior.eq_aConstructor_iff_aTheory_exact : ∀ {a : Hstar.Observation.Behavior},
   a = Hstar.Observation.Behavior.aConstructor ↔
-    (∀ (f : Hstar.Observation.Behavior), a.app f ≤ (f.app Hstar.Observation.Behavior.div).app ⊤) ∧
-      a.app (Hstar.Algebra.denote Hstar.Term.b) ≤ Hstar.Algebra.denote Hstar.Term.identity ∧
-        (∀ (g f : Hstar.Observation.Behavior),
-            a.app (((Hstar.Algebra.denote Hstar.Term.b).app ((Hstar.Algebra.denote Hstar.Term.b).app g)).app f) ≤
-              g.app (a.app f)) ∧
-          ∀ (r s : Hstar.Observation.Behavior),
-            Hstar.Algebra.comp r s = Hstar.Algebra.denote Hstar.Term.identity → Hstar.Algebra.pair r s ≤ a
+    a.app (Hstar.Algebra.denote Hstar.Term.b) ≤ Hstar.Algebra.denote Hstar.Term.identity ∧
+      (∀ (g f : Hstar.Observation.Behavior),
+          a.app (((Hstar.Algebra.denote Hstar.Term.b).app ((Hstar.Algebra.denote Hstar.Term.b).app g)).app f) ≤
+            g.app (a.app f)) ∧
+        ∀ (r s : Hstar.Observation.Behavior),
+          Hstar.Algebra.comp r s = Hstar.Algebra.denote Hstar.Term.identity → Hstar.Algebra.pair r s ≤ a
 -/
 #guard_msgs in
 #check @Hstar.Observation.Behavior.eq_aConstructor_iff_aTheory_exact
@@ -4010,6 +4009,40 @@ info: 'Hstar.Observation.Behavior.eq_aConstructor_of_aTheory' depends on axioms:
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.eq_aConstructor_of_aTheory
 /--
+info: @Hstar.Observation.Behavior.le_aConstructor_of_comp_natural : ∀ {a : Hstar.Observation.Behavior},
+  a.app (Hstar.Algebra.denote Hstar.Term.b) ≤ Hstar.Algebra.denote Hstar.Term.identity →
+    a.ProodNatural → a ≤ Hstar.Observation.Behavior.aConstructor
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.le_aConstructor_of_comp_natural
+/--
+info: 'Hstar.Observation.Behavior.le_aConstructor_of_comp_natural' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.le_aConstructor_of_comp_natural
+/--
+info: @Hstar.Observation.Behavior.eq_aConstructor_of_aSpec : ∀ {a : Hstar.Observation.Behavior},
+  a.ASpec → a = Hstar.Observation.Behavior.aConstructor
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.eq_aConstructor_of_aSpec
+/--
+info: 'Hstar.Observation.Behavior.eq_aConstructor_of_aSpec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.eq_aConstructor_of_aSpec
+/--
+info: Hstar.Observation.Behavior.aConstructor_callback_bound : ∀ (f : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.aConstructor.app f ≤ (f.app Hstar.Observation.Behavior.div).app ⊤
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aConstructor_callback_bound
+/--
+info: 'Hstar.Observation.Behavior.aConstructor_callback_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aConstructor_callback_bound
+/--
 info: @Hstar.Observation.Behavior.aTheory_bound_of_comp_natural : ∀ {a : Hstar.Observation.Behavior},
   a.app (Hstar.Algebra.denote Hstar.Term.b) ≤ Hstar.Algebra.denote Hstar.Term.identity →
     a.ProodNatural → ∀ (f : Hstar.Observation.Behavior), a.app f ≤ (f.app Hstar.Observation.Behavior.div).app ⊤
@@ -4037,6 +4070,20 @@ info: 'Hstar.Observation.Behavior.ALeastnessExample.composition_clause_independe
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.ALeastnessExample.composition_clause_independent
+/--
+info: Hstar.Observation.Behavior.ALeastnessExample.naturality_clause_independent : ∃ a,
+  a.app (Hstar.Algebra.denote Hstar.Term.b) ≤ Hstar.Algebra.denote Hstar.Term.identity ∧
+    (∀ (r s : Hstar.Observation.Behavior), Hstar.Algebra.Admissible r s → Hstar.Algebra.pair r s ≤ a) ∧ ¬a.ProodNatural
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.ALeastnessExample.naturality_clause_independent
+/--
+info: 'Hstar.Observation.Behavior.ALeastnessExample.naturality_clause_independent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.ALeastnessExample.naturality_clause_independent
 /--
 info: Hstar.Observation.Behavior.ALeastnessExample.inclusion_clause_independent : ∃ a,
   (∀ (f : Hstar.Observation.Behavior), a.app f ≤ (f.app Hstar.Observation.Behavior.div).app ⊤) ∧

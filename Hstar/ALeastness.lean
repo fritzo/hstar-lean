@@ -16,10 +16,11 @@ The symbols `⊥`, `⊤`, and `⊔` denote bottom, top, and binary join.
 `DIV` is the greatest strict function, meaning a function sending bottom
 to bottom. Here `aConstructor` is the verified finite implementation of A.
 
-For any concrete definable behavior a, three current source rules imply
-`a ≤ aConstructor`: the callback bound, `a B ≤ I`, and the argument-position
-inequality. The latter is precisely `ProodNatural a`, the product naturality
-condition. Admissible-pair inclusion then gives equality and leastness.
+For any concrete definable behavior a, the composition test `a B ≤ I`
+and the argument-position inequality imply `a ≤ aConstructor`. The latter
+inequality is `ProodNatural a`, the product naturality condition.
+Admissible-pair inclusion gives equality. The callback bound follows
+from the two upper conditions.
 
 This is a conditional theorem in concrete observational semantics, using
 finite constructor rounding. It is not a derivation in the abstract theory
@@ -99,22 +100,29 @@ theorem le_aConstructor_of_aTheory {a : Behavior}
   rw [proodEnvelope_apply]
   exact (hbound f).trans (app_mono (app_mono le_rfl _root_.le_top) le_rfl)
 
-/-- The composition test and product naturality already imply the
-callback bound in the concrete observational algebra. -/
+/-- Two Horn clauses force a concrete candidate below A. -/
+theorem le_aConstructor_of_comp_natural {a : Behavior}
+    (hb : app a (Algebra.denote .b) ≤ Algebra.denote .identity)
+    (hnat : ProodNatural a) : a ≤ aConstructor := by
+  refine le_aConstructor_of_proodNatural ?_ hb hnat
+  by_contra h
+  have ha := hnat.fixed.symm.trans (rawProod_raise_of_not_le_envelope h)
+  have hbot := app_mono hb (le_refl (⊥ : Behavior))
+  rw [ha, top_apply, top_apply, Behavior.identity_apply] at hbot
+  exact (not_le_of_gt bot_lt_top) hbot
+
+/-- The callback bound follows from strictness of every admissible retraction. -/
+theorem aConstructor_callback_bound (f : Behavior) : app aConstructor f ≤ app (app f div) ⊤ := by
+  apply (aConstructor_head_le_iff f [] _).mpr
+  intro r s h
+  exact app_mono (app_mono le_rfl ((le_div_iff_strict r).mpr (admissible_strict h))) _root_.le_top
+
+/-- The callback bound follows from the composition test and product naturality. -/
 theorem aTheory_bound_of_comp_natural {a : Behavior}
     (hb : app a (Algebra.denote .b) ≤ Algebra.denote .identity)
-    (hnat : ProodNatural a) : ∀ f, app a f ≤ app (app f div) ⊤ := by
-  have henv : a ≤ proodEnvelope := by
-    by_contra h
-    have ha := hnat.fixed.symm.trans (rawProod_raise_of_not_le_envelope h)
-    rw [ha, top_apply] at hb
-    have hbot := app_mono hb (le_refl (⊥ : Behavior))
-    rw [top_apply, Behavior.identity_apply] at hbot
-    exact (not_le_of_gt bot_lt_top) hbot
-  intro f
-  exact (app_mono (le_aConstructor_of_proodNatural henv hb hnat) le_rfl).trans
-    ((aConstructor_head_le_iff f [] _).mpr fun r s h =>
-      app_mono (app_mono le_rfl ((le_div_iff_strict r).mpr (admissible_strict h))) _root_.le_top)
+    (hnat : ProodNatural a) : ∀ f, app a f ≤ app (app f div) ⊤ :=
+  fun f => (app_mono (le_aConstructor_of_comp_natural hb hnat) le_rfl).trans
+    (aConstructor_callback_bound f)
 
 /-- The semantic pair supremum is below every definable pair upper bound. -/
 theorem aConstructor_le_of_pair_upper {z : Behavior}
@@ -173,11 +181,9 @@ theorem apply_pair_eq_of_head_rule {a : Behavior}
   change app (app x r) s = app (Algebra.pair r s) x
   rw [pair_apply]
 
-/-- The finite Horn specification of A from a.theory: the callback bound,
-the composition test `a B ⊑ I`, the argument-position inequality, and
-inclusion of every admissible pair. -/
+/-- Three Horn clauses from a.theory characterize A: the composition test
+`a B ⊑ I`, product naturality, and inclusion of every admissible pair. -/
 def ASpec (a : Behavior) : Prop :=
-  (∀ f, app a f ≤ app (app f div) ⊤) ∧
   app a (Algebra.denote .b) ≤ Algebra.denote .identity ∧
   (∀ g f, app a (app (app (Algebra.denote .b)
       (app (Algebra.denote .b) g)) f) ≤ app g (app a f)) ∧
@@ -189,11 +195,7 @@ private theorem callback_le_aConstructor (f r s : Behavior) (h : Algebra.Admissi
 
 /-- The verified implementation satisfies its own Horn specification. -/
 theorem aSpec_aConstructor : ASpec aConstructor := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · intro f
-    apply (aConstructor_head_le_iff f [] _).mpr
-    intro r s h
-    exact app_mono (app_mono le_rfl ((le_div_iff_strict r).mpr (admissible_strict h))) _root_.le_top
+  refine ⟨?_, ?_, ?_⟩
   · apply (aConstructor_head_le_iff _ [] _).mpr
     intro r s h
     exact h
@@ -211,6 +213,11 @@ theorem aSpec_aConstructor : ASpec aConstructor := by
     change app (Algebra.pair r s) f ≤ app aConstructor f
     rw [pair_apply]
     exact callback_le_aConstructor f r s h
+
+/-- The three clauses uniquely specify A in the concrete observational algebra. -/
+theorem eq_aConstructor_of_aSpec {a : Behavior} (h : ASpec a) : a = aConstructor :=
+  le_antisymm (le_aConstructor_of_comp_natural h.1 h.2.1)
+    (aConstructor_le_of_pair_upper h.2.2)
 
 /-- A commutes with joins of callbacks. -/
 theorem aConstructor_app_sup (f g : Behavior) :
@@ -237,7 +244,7 @@ theorem a_tfae (a : Behavior) :
       · apply (Completion.embed_le_iff _ _).mp
         rw [h]; exact Completion.aConstructor_eq_A.le
     · rintro rfl; exact Completion.aConstructor_eq_A
-  tfae_have 3 → 2 := fun ⟨h1, h2, h3, h4⟩ => eq_aConstructor_of_aTheory h1 h2 h3 h4
+  tfae_have 3 → 2 := eq_aConstructor_of_aSpec
   tfae_have 2 → 3 := by rintro rfl; exact aSpec_aConstructor
   tfae_finish
 

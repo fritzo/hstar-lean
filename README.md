@@ -22,7 +22,7 @@ and `r ∘ s = λx. r (s x)` is composition. A pair `(r,s)` is admissible when
 | Characterization | Exact result |
 | --- | --- |
 | Order-theoretic | `Completion.A` is the specified pair supremum in the complete observation order. |
-| Algebraic | A finite subset of Pomagma's existing equations and sequent rules uniquely determines A: `eq_aConstructor_of_aTheory`, `embed_eq_A_of_aTheory`. |
+| Algebraic | Three of Pomagma's existing Horn clauses uniquely determine A: `eq_aConstructor_of_aSpec`, `a_tfae`. |
 | Constructive | The concrete term `Term.aConstructor` (explicitly `Term.aConstructorBody` by `Term.aConstructor_def`) realizes exactly that supremum: `Completion.aConstructor_eq_A`, `Completion.a_definable`. |
 
 The algebraic characterization is a **finite universal Horn specification**:

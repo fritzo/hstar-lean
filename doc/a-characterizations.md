@@ -58,7 +58,7 @@ The exact interfaces are:
 | --- | --- |
 | All three, as one TFAE | `Behavior.a_tfae`, `Behavior.ASpec`, `Behavior.aSpec_aConstructor` |
 | Specified supremum | `Completion.A`, `Completion.A_eq_sSup_terms` |
-| Unique algebraic solution | `Behavior.eq_aConstructor_of_aTheory`, `Behavior.embed_eq_A_of_aTheory` |
+| Unique algebraic solution | `Behavior.eq_aConstructor_of_aSpec` |
 | Explicit finite implementation | `Term.aConstructor`, `Term.aConstructor_def`, `Completion.aConstructor_eq_A`, `Completion.a_definable` |
 
 `Behavior` and `Completion` above abbreviate the namespaces
@@ -71,23 +71,20 @@ algebra up to isomorphism.
 
 ## A finite algebraic specification
 
-For a candidate a in D, let `Spec(a)` mean the following four clauses:
+For a candidate a in D, let `Spec(a)` mean the following three clauses:
 
 ```text
-a f ⊑ f DIV ⊤                              for every f
 a B ⊑ I
 a (λr s. g (f r s)) ⊑ g (a f)              for every f,g
 r ∘ s ⊑ I  ⇒  ⟨r,s⟩ ⊑ a                  for every r,s.
 ```
 
-`⊤` is the greatest behavior. `DIV` is the greatest strict function, where
-strict means sending the least behavior `⊥` to `⊥`. A callback f is a
-function supplied with the two pair fields. `Spec` abbreviates specification.
-
-The first three clauses imply `a ⊑ A`; the fourth gives `A ⊑ a`. Conversely,
-the intended A satisfies these clauses by its exact pair-observation
-semantics. Consequently they characterize precisely the denotation of
-`Term.aConstructor`. Writing `⟦T⟧` for the interpretation of a finite term T
+The composition test and product naturality imply `a ⊑ A`. Pair inclusion
+gives `A ⊑ a`. The intended A satisfies these clauses by its exact
+pair-observation semantics. They therefore characterize the denotation of
+`Term.aConstructor`. The first two clauses also imply the callback bound
+`a f ⊑ f DIV ⊤`, where DIV is the greatest strict function.
+Writing `⟦T⟧` for the interpretation of a finite term T
 in D, the combined result is
 
 ```text
@@ -95,8 +92,8 @@ Spec(a)  ↔  a = ⟦Term.aConstructor⟧
 Completion.embed ⟦Term.aConstructor⟧ = Completion.A.
 ```
 
-Thus a solution exists and is unique. In Lean, the equality with the
-completed supremum is `embed_eq_A_of_aTheory`.
+Thus a solution exists and is unique. The three-way equivalence is
+`Behavior.a_tfae`.
 The Horn clauses give an implicit algebraic specification of that element;
 the finite term gives an explicit definition of the same element.
 

@@ -148,9 +148,10 @@ case, and `greatest_left_inverse_pointwise` gives pointwise maximality
 among contextual left inverses.
 
 `genericA_contextual_eq` gives the finite representative used for G6.
-The four `genericA_horn_*` theorems give the contextual Horn laws and
-`genericA_representative_spec` characterizes the concrete representatives
-by `ASpec`, using `Behavior.a_tfae`.
+The `genericA_horn_*` theorems give the three contextual Horn laws and
+the derived callback bound. `genericA_representative_spec` characterizes
+the concrete representatives by the three-clause `ASpec`, using
+`Behavior.a_tfae`.
 
 ## Operational characterization and the open unit
 

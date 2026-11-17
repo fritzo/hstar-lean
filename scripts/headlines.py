@@ -328,8 +328,12 @@ SECTIONS = [
     ("The three characterizations of A", [
         "Hstar.Observation.Completion.A_eq_sSup_terms",
         "Hstar.Observation.Behavior.eq_aConstructor_of_aTheory",
+        "Hstar.Observation.Behavior.le_aConstructor_of_comp_natural",
+        "Hstar.Observation.Behavior.eq_aConstructor_of_aSpec",
+        "Hstar.Observation.Behavior.aConstructor_callback_bound",
         "Hstar.Observation.Behavior.aTheory_bound_of_comp_natural",
         "Hstar.Observation.Behavior.ALeastnessExample.composition_clause_independent",
+        "Hstar.Observation.Behavior.ALeastnessExample.naturality_clause_independent",
         "Hstar.Observation.Behavior.ALeastnessExample.inclusion_clause_independent",
         "Hstar.Observation.Behavior.embed_eq_A_of_aTheory",
         "Hstar.Observation.Behavior.aSpec_aConstructor",

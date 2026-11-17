@@ -121,7 +121,7 @@ theorem genericA_horn_callback (f : Expr 0) :
   subst env
   simp only [Expr.denote_app, Expr.denote_code, show genericA.denote atoms Fin.elim0 = aConstructor from
     denote_genericA atoms, ← Behavior.denote_eq]
-  exact aSpec_aConstructor.1 _
+  exact aConstructor_callback_bound _
 
 theorem genericA_horn_composition :
     let t := genericA.app (.code (.ofTerm .b))
@@ -147,7 +147,7 @@ theorem genericA_horn_argument (g f : Expr 0) :
   subst env
   simp only [Expr.denote_app, Expr.denote_code, show genericA.denote atoms Fin.elim0 = aConstructor from
     denote_genericA atoms, ← Behavior.denote_eq]
-  exact aSpec_aConstructor.2.2.1 _ _
+  exact aSpec_aConstructor.2.1 _ _
 
 theorem genericA_horn_admissible (r sec : Code) (h : Algebra.Admissible (ofCode r) (ofCode sec)) :
     Less (((Expr.code (.ofTerm .pair)).app (.code r)).app (.code sec)) genericA := by
@@ -157,6 +157,6 @@ theorem genericA_horn_admissible (r sec : Code) (h : Algebra.Admissible (ofCode 
   subst env
   simp only [Expr.denote_app, Expr.denote_code, show genericA.denote atoms Fin.elim0 = aConstructor from
     denote_genericA atoms, ← Behavior.denote_eq]
-  exact aSpec_aConstructor.2.2.2 _ _ h
+  exact aSpec_aConstructor.2.2 _ _ h
 
 end Hstar.GenericABind

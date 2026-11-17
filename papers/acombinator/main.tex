@@ -9,7 +9,7 @@
 %%   1. Basic types from S, K, J alone; A supplies what Scott built from
 %%      integers.
 %%   2. The supremum A has an undecidable index set but is definable, and
-%%      is axiomatized by four Horn clauses.
+%%      is axiomatized by three Horn clauses.
 %%   3. A as a binder over admissible pairs.
 %%   4. The binder reduces with one fresh generic pair; this is a fourth
 %%      description of A, stated apart from the first three because it
@@ -75,11 +75,11 @@ term. The basic types are obtained from the element
 \]
 the join of all pairs whose composite lies below the identity. Membership
 in the index set is undecidable, but $\A$ is definable: we prove that
-this supremum, an explicit closed term, and the unique solution of four
-universal Horn clauses coincide. A fourth description is operational: a
-head machine opens the binder with one fresh pair, whose section is an
-inert atom and whose retraction is the greatest left inverse of the
-section, and it converges on a closed program exactly when the program
+this supremum, an explicit closed term, and the unique solution of three
+independent universal Horn clauses coincide. A fourth description uses a
+head machine that opens the binder with one fresh pair. The pair's section
+is an inert atom and its retraction is the greatest left inverse of the
+section. The machine converges on a closed program exactly when the program
 converges with $\A$. For every finite polynomial signature,
 $\A$ applied to a uniform generator is a closure that preserves binary
 joins; truth values, booleans, options, sums and products are instances,
@@ -192,7 +192,7 @@ axiomatic characterization.
 \textbf{Theorem~\ref{thm:main}.} There is an explicit closed term
 $\Atm$, built from $\Sc$, $\K$ and $\J$, such that the following are
 equivalent for every behavior $a$: $a$ is the supremum \eqref{eq:A};
-$a$ is the denotation of $\Atm$; $a$ satisfies four universal Horn
+$a$ is the denotation of $\Atm$; $a$ satisfies three universal Horn
 clauses in the language of application and order.
 \end{quote}
 
@@ -261,7 +261,7 @@ Type of types & $\V$ & $\V$ \\
 Basic types & from integer tags, case by case & $\A\,g_\sigma$, uniformly in $\sigma$ \\
 Join of two values & raised to $\top$ & kept (polynomial) or raised to $\top$ (exact) \\
 Recursive types & $\Y\,F$, if $F$ preserves closures & $\Y\,(\V\circ F)$, always \\
-Reasoning & a proof theory proposed, after LCF & four Horn clauses; Lean \\
+Reasoning & a proof theory proposed, after LCF & three Horn clauses; Lean \\
 \bottomrule
 \end{tabular}
 \caption{Comparison with Scott~\cite{scott1976data}.}
@@ -425,7 +425,7 @@ are built from the integers; in $\D$ we obtain them from $\A$.
 \section{The element $\A$}\label{sec:A}
 
 % OBJECTIVE.  Definition, the definability theorem (an undecidable index
-% set, yet a term), the four clauses, then the binder laws.  Proofs are
+% set, yet a term), the three clauses, then the binder laws.  Proofs are
 % in Section 7.
 
 Recall that $(r,s)$ is admissible when $r\circ s\obsle\I$; nothing is
@@ -441,18 +441,15 @@ pairs, taken in $\Dhat$.
 Write $\B\,f\,g = f\circ g$, and consider the following clauses on an
 unknown $a\in\D$, for all $f,g,r,s\in\D$:
 \begin{align}
-  a\,f &\obsle f\,\Div\,\top \tag{H1}\label{H1}\\
-  a\,\B &\obsle \I \tag{H2}\label{H2}\\
-  a\,(\lambda r\,s.\ g\,(f\,r\,s)) &\obsle g\,(a\,f) \tag{H3}\label{H3}\\
-  r\circ s\obsle \I &\;\Longrightarrow\; \pair{r}{s}\obsle a. \tag{H4}\label{H4}
+  a\,\B &\obsle \I \tag{Comp}\label{horn:comp}\\
+  a\,(\lambda r\,s.\ g\,(f\,r\,s)) &\obsle g\,(a\,f) \tag{Nat}\label{horn:nat}\\
+  r\circ s\obsle \I &\;\Longrightarrow\; \pair{r}{s}\obsle a. \tag{Pair}\label{horn:pair}
 \end{align}
-Here $\Div=\V\,\K$ and $\B$ are fixed terms defined without reference to
-$\A$. These are universal Horn clauses in the first-order language of
-ordered combinatory algebras: application is a binary operation, $\lambda$
+These are universal Horn clauses in the first-order language of
+ordered combinatory algebras. Application is a binary operation, $\lambda$
 is shorthand for combinators, and the quantifiers range over elements of
-$\D$, not over arbitrary functions. In words: $a$ lies below the greatest
-conceivable pair; composing the two components of $a$ gives nothing above
-the identity; $a$ may be moved out of an argument; and $a$ lies above every
+$\D$. Composing the two components of $a$ gives nothing above the
+identity, $a$ may be moved out of an argument, and $a$ lies above every
 admissible pair.
 
 \begin{theorem}[Three descriptions]\label{thm:main}
@@ -462,10 +459,10 @@ following are equivalent:
 \item[(a)] $\emb(a) = \bigsqcup\{\emb\pair{r}{s} \mid r\circ s\obsle\I\}$ in
   $\Dhat$;
 \item[(b)] $a = \den{\Atm}$;
-\item[(c)] $a$ satisfies \eqref{H1}--\eqref{H4}.
+\item[(c)] $a$ satisfies \eqref{horn:comp}, \eqref{horn:nat}, and \eqref{horn:pair}.
 \end{enumerate}
 In particular the supremum \eqref{eq:A} is definable, and
-\eqref{H1}--\eqref{H4} have exactly one solution in $\D$.
+\eqref{horn:comp}, \eqref{horn:nat}, and \eqref{horn:pair} have exactly one solution in $\D$.
 \end{theorem}
 
 The theorem has two parts. The equivalence of (a) and (b) is a
@@ -489,23 +486,27 @@ its instances, in $\D$ itself, at every arity. Consequently every
 successful observation of $\A\,f\,\vec x$ is an observation of a single
 admissible instance.
 
-\begin{remark}[Dependence of the Horn clauses]
-Clauses \eqref{H2} and \eqref{H3} imply \eqref{H1}. Product
-naturality \eqref{H3} makes $a$ a fixed point of the raw product cast.
-That cast raises values outside $\pair{\top}{\top}$ to $\top$, which
-\eqref{H2} excludes. The product rounding argument then gives
-$a\obsle\A$ and hence \eqref{H1}.
+\begin{corollary}[Callback bound]\label{cor:callback-bound}
+If $a$ satisfies \eqref{horn:comp} and \eqref{horn:nat}, then
+$a\,f\obsle f\,\Div\,\top$ for every $f$.
+\end{corollary}
 
-The pair $\pair{\Div}{\top}$ satisfies \eqref{H1}, \eqref{H3}, and
-\eqref{H4}, since every admissible retraction is strict. Its composite
-is $\top$, so \eqref{H2} fails. The value $\bot$ satisfies
-\eqref{H1}--\eqref{H3} and fails \eqref{H4} for $\pair{\I}{\I}$.
+The proof of Theorem~\ref{thm:main} derives $a\obsle\A$ from these two
+clauses. The head rule gives $\A\,f\obsle f\,\Div\,\top$ since every
+admissible retraction is strict.
 
-\eqref{H3} cannot be dropped. Let $E\,x = x\,\bot$ and
-$P'\,f = f\,E\,(\K\sqcup f\,\bot\,\top)$. Then $U = \A\sqcup P'$ satisfies
-\eqref{H1}, \eqref{H2}, and \eqref{H4}, yet $\A\obslt U$: with
-$c\,r\,s = \K\,(\K\,\I)\sqcup r\circ s$ one computes
-$\A\,c\,\bot\,\top\,\bot = \bot$ while $P'\,c\,\bot\,\top\,\bot = \top$.
+\begin{remark}[Independence of the Horn clauses]
+The pair $\pair{\Div}{\top}$ satisfies \eqref{horn:nat} and
+\eqref{horn:pair}, since every admissible retraction is strict. Its composite
+is $\top$, so it fails \eqref{horn:comp}. The value $\bot$ satisfies
+\eqref{horn:comp} and \eqref{horn:nat} and fails \eqref{horn:pair} for
+$\pair{\I}{\I}$.
+
+Let $E\,x = x\,\bot$ and $P'\,f = f\,E\,(\K\sqcup f\,\bot\,\top)$.
+Then $U = \A\sqcup P'$ satisfies \eqref{horn:comp} and \eqref{horn:pair}.
+With $c\,r\,s = \K\,(\K\,\I)\sqcup r\circ s$ one computes
+$\A\,c\,\bot\,\top\,\bot = \bot$ and $P'\,c\,\bot\,\top\,\bot =
+\top$. Thus $\A\obslt U$ and $U$ fails \eqref{horn:nat}.
 \end{remark}
 
 \begin{remark}[Complexity]
@@ -544,7 +545,7 @@ deforestation~\cite{gill1993short}, and it is the main tool for computing
 with types built from $\A$.
 
 Two further laws fail. The binder does not move into an argument: for
-arbitrary $g$ only the inequality \eqref{H3} holds, because of
+arbitrary $g$ only the inequality \eqref{horn:nat} holds, because of
 \eqref{eq:subadd}. And the binder cannot be duplicated:
 \begin{equation}\label{eq:share}
   \A\,r\,s.\,\pair{\pair{r}{s}}{\pair{r}{s}} \;\obslt\; \pair{\A}{\A}.
@@ -937,8 +938,9 @@ a closed SKJ representative.
 
 \begin{corollary}\label{cor:exact}
 The supremum \eqref{eq:A} is unchanged when the index set is restricted to
-the pairs with $r\circ s=\I$. Consequently \eqref{H1}--\eqref{H4} still
-have the unique solution $\A$ when the premise of \eqref{H4} is
+the pairs with $r\circ s=\I$. Consequently \eqref{horn:comp},
+\eqref{horn:nat}, and \eqref{horn:pair} still have the unique solution
+$\A$ when the premise of \eqref{horn:pair} is
 strengthened to $r\circ s=\I$.
 \end{corollary}
 
@@ -949,7 +951,7 @@ in $\mathrm{tr}\pair{r'}{s'}$ for the exact pair of
 Proposition~\ref{prop:generic}(ii). The empty list belongs to
 $\mathrm{tr}\pair{\I}{\I}$. For the second statement, the strengthened
 clause still gives $\A\obsle a$ by the first statement, and the proof that
-$a\obsle\A$ uses only \eqref{H1}--\eqref{H3}.
+$a\obsle\A$ uses \eqref{horn:comp} and \eqref{horn:nat}.
 
 Description (d) is not a term of the calculus: the machine is a
 semidecision procedure for convergence, and its fresh names are not
@@ -1006,10 +1008,10 @@ $\obsle_\nu$: two open terms are related when all their closing instances
 are. We have not proved that lemma, and by Remark~\ref{rem:limits}(4) it
 cannot be obtained from applicative contexts alone.
 
-The clauses \eqref{H1}--\eqref{H4} characterize $\A$ as an element of
-$\D$, and Theorem~\ref{thm:pair} characterizes the bound pair within the
-scope of its binder. Parts (i) and (iv) play the parts of \eqref{H2} and
-\eqref{H4}: the composite is the identity, and the retraction is the
+The clauses \eqref{horn:comp}, \eqref{horn:nat}, and \eqref{horn:pair}
+characterize $\A$ as an element of $\D$, and Theorem~\ref{thm:pair} characterizes the bound pair within the
+scope of its binder. Parts (i) and (iv) play the parts of \eqref{horn:comp} and
+\eqref{horn:pair}: the composite is the identity, and the retraction is the
 greatest one compatible with the section. The generic pair satisfies
 stronger laws than the pairs over which the supremum \eqref{eq:A} is
 taken, which need not satisfy $M\obsle s\,(r\,M)$. This is consistent with
@@ -1064,26 +1066,27 @@ only in that form.
 \subsection{The clauses hold, and force leastness}
 
 That $\den{\Atm}$ satisfies the clauses follows from the head rule
-\eqref{eq:head}. For \eqref{H1}, admissible retractions are strict, so
-$r\obsle\Div$, and $s\obsle\top$. For \eqref{H3},
-$g\,(f\,r\,s)\obsle g\,(\A\,f)$ by monotonicity. \eqref{H2} is
-\eqref{eq:AB}.
+\eqref{eq:head}. For \eqref{horn:nat},
+$g\,(f\,r\,s)\obsle g\,(\A\,f)$ by monotonicity. Clause
+\eqref{horn:comp} follows from \eqref{eq:AB}, and \eqref{horn:pair}
+follows from the definition of the supremum.
 
 The converse is the harder direction. Let $a$ satisfy the clauses.
-\eqref{H4} gives $\A\obsle a$. For $a\obsle\A$:
+\eqref{horn:pair} gives $\A\obsle a$. For $a\obsle\A$:
 \begin{enumerate}
-\item By \eqref{H1}, $a\obsle\pair{\Div}{\top}$, so every observation of $a$
-  is an observation of something of the shape of a pair.
-\item \eqref{H3} says that $a$ is \emph{natural} for the product
-  signature: $a : T_{(2)}$, and $T_{(2)}$ is known to be a closure by
-  Theorem~\ref{thm:poly}.
+\item By \eqref{horn:nat}, $a$ is natural for the product signature and
+  is fixed by the raw product cast $T_{(2)}$.
+\item The product cast sends any value outside the envelope
+  $\pair{\top}{\top}$ to $\top$. Since $a$ is fixed, such a value would
+  give $a\,\B=\top$, contradicting \eqref{horn:comp}. Thus
+  $a\obsle\pair{\top}{\top}$.
 \item The rounding lemma for that closure reduces any bound on its
   inhabitants to bounds on finite joins of genuine pairs
   $\pair{r}{s}\obsle a$. This is the main observational step. It
   proceeds by finite Böhm approximation, and it does \emph{not}
   reconstruct a pair from separately chosen components, which would be
   unsound by \eqref{eq:share}.
-\item For each such pair, \eqref{H2} gives
+\item For each such pair, \eqref{horn:comp} gives
   $r\circ s = \pair{r}{s}\,\B\obsle a\,\B\obsle\I$. So the pair is
   admissible and lies below $\A$.
 \end{enumerate}
@@ -1141,7 +1144,7 @@ outside all quotation, as \eqref{eq:share} requires.
 
 The expanded term has $6{,}898{,}247$ combinator leaves and
 $13{,}796{,}493$ nodes in all. The proof of Theorem~\ref{thm:main} draws on
-$150$ files of the Lean development, with $25{,}248$ lines.
+$150$ files of the Lean development, with $25{,}272$ lines.
 
 \subsection{Polynomial types}
 
@@ -1486,13 +1489,13 @@ Statement & Lean declaration \\
 \endhead
 Theorem~\ref{thm:main} & \lean{Behavior.a_tfae} \\
 \quad (a)$\Leftrightarrow$(b) & \lean{Completion.aConstructor_eq_A} \\
-\quad (c)$\Rightarrow$(b) & \lean{Behavior.eq_aConstructor_of_aTheory} \\
+\quad (c)$\Rightarrow$(b) & \lean{Behavior.eq_aConstructor_of_aSpec} \\
 \quad (b)$\Rightarrow$(c) & \lean{Behavior.aSpec_aConstructor} \\
 Head rule \eqref{eq:head} & \lean{Behavior.aConstructor_head_le_iff} \\
 Completion, \eqref{eq:fix} & \lean{Completion.embed_le_iff}, \lean{Completion.embed_fixed} \\
-Horn clause dependence & \lean{Behavior.aTheory_bound_of_comp_natural}, \\
- & \quad \lean{Behavior.ALeastnessExample.composition_clause_independent}, \\
- & \quad \lean{inclusion_clause_independent}, \lean{a_lt_u}, \lean{not_proodNatural} \\
+Corollary~\ref{cor:callback-bound} & \lean{Behavior.aTheory_bound_of_comp_natural} \\
+Horn clause independence & \lean{Behavior.ALeastnessExample.composition_clause_independent}, \\
+ & \quad \lean{naturality_clause_independent}, \lean{inclusion_clause_independent} \\
 Binder laws \eqref{eq:const}--\eqref{eq:eta} & \lean{Behavior.aBind_constant}, \lean{aBind_comp}, \lean{aBind_fusion}, \\
  & \quad \lean{aBind_head}, \lean{aBind_sup}, \lean{aBind_preservesJoin_comm}, \lean{aBind_pair} \\
 Strict sharing \eqref{eq:share} & \lean{Behavior.aBind_duplicate_strict} \\

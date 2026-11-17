@@ -172,7 +172,7 @@ and 6,898,246 application nodes, giving 13,796,493 total nodes.
 
 The transitive declaration references of
 `Hstar.Observation.Behavior.a_tfae` touch 150 project Lean files
-containing 25,248 source lines. This counts whole files owning a referenced
+containing 25,272 source lines. This counts whole files owning a referenced
 declaration, including types and proof bodies, and excludes Lean and
 third-party libraries.
 

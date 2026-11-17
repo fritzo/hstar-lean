@@ -298,10 +298,10 @@ dispatch remain separate questions.
 
 ## Completed algebraic characterization of A
 
-`ALeastness.lean` proves that the current A callback bound, composition test,
-and argument-position inequality force every concrete definable candidate
-below the intended A. Existing admissible-pair inclusion then gives equality
-with the specified completed supremum. The proposed `A PAIR = A` equation
+`ALeastness.lean` proves that the composition test and product naturality
+force every concrete candidate below the intended A and imply the callback
+bound. Admissible-pair inclusion gives equality with the specified
+completed supremum. These three clauses are independent. The proposed `A PAIR = A` equation
 already follows from the current trailing-argument rule. See
 [a-leastness.md](a-leastness.md) for exact hypotheses and review commands.
 

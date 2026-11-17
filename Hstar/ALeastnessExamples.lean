@@ -143,8 +143,15 @@ theorem a_lt_u : aConstructor < u := by
 
 theorem not_proodNatural : ¬ ProodNatural u := by
   intro hn
-  have h := le_aConstructor_of_aTheory u_upper u_b.le hn
+  have h := le_aConstructor_of_comp_natural u_b.le hn
   exact (not_le_of_gt a_lt_u) h
+
+/-- The strict enlargement satisfies composition and pair inclusion,
+and fails product naturality. -/
+theorem naturality_clause_independent :
+    ∃ a : Behavior, app a (Algebra.denote .b) ≤ Algebra.denote .identity ∧
+      (∀ r s, Algebra.Admissible r s → Algebra.pair r s ≤ a) ∧ ¬ ProodNatural a :=
+  ⟨u, u_b.le, fun r s h => (aSpec_aConstructor.2.2 r s h).trans le_sup_left, not_proodNatural⟩
 
 /-- The callback bound itself satisfies product naturality and contains
 every admissible pair. Its composition test fails. -/

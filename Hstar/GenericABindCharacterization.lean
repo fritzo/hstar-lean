@@ -131,21 +131,20 @@ namespace Hstar.Observation.Behavior
 /-- The Horn specification still characterizes A with inclusion restricted to exact pairs. -/
 theorem eq_aConstructor_iff_aTheory_exact {a : Behavior} :
     a = aConstructor ↔
-      (∀ f, app a f ≤ app (app f div) ⊤) ∧
       app a (Algebra.denote .b) ≤ Algebra.denote .identity ∧
       (∀ g f, app a (app (app (Algebra.denote .b)
         (app (Algebra.denote .b) g)) f) ≤ app g (app a f)) ∧
       (∀ r s, Algebra.comp r s = Algebra.denote .identity → Algebra.pair r s ≤ a) := by
   constructor
   · rintro rfl
-    obtain ⟨h1, h2, h3, h4⟩ := aSpec_aConstructor
-    exact ⟨h1, h2, h3, fun r s he => h4 r s he.le⟩
-  · rintro ⟨h1, h2, h3, h4⟩
-    refine le_antisymm (le_aConstructor_of_aTheory h1 h2 h3) ((Completion.embed_le_iff _ _).mp ?_)
+    obtain ⟨hb, hnat, hpair⟩ := aSpec_aConstructor
+    exact ⟨hb, hnat, fun r s he => hpair r s he.le⟩
+  · rintro ⟨hb, hnat, hpair⟩
+    refine le_antisymm (le_aConstructor_of_comp_natural hb hnat) ((Completion.embed_le_iff _ _).mp ?_)
     change Completion.embed (Algebra.denote .aConstructor) ≤ _
     rw [Completion.aConstructor_eq_A, Completion.A_eq_sSup_exactPairs]
     apply sSup_le
     rintro c ⟨r, s, he, rfl⟩
-    exact (Completion.embed_le_iff _ _).mpr (h4 r s he)
+    exact (Completion.embed_le_iff _ _).mpr (hpair r s he)
 
 end Hstar.Observation.Behavior

@@ -22,48 +22,40 @@ composition is `(r ∘ s) x = r (s x)`, and the composition combinator satisfies
 `DIV` is the greatest strict function: a function is strict when it sends
 bottom to bottom. A callback is a function supplied with the two pair fields.
 
-For an arbitrary concrete behavior `a`, assume:
+The three clauses in `Behavior.ASpec` all appear in `a.theory`. Its
+binder `ABIND r s. body` means `a (λr s. body)` for candidate a.
 
 ```text
-a f ⊑ f DIV ⊤                                  for every f
-a B ⊑ I
-a (λr s. g (f r s)) ⊑ g (a f)                  for every g and f
+a B ⊑ I                                        (Comp)
+a (λr s. g (f r s)) ⊑ g (a f)                  (Nat), for every g and f
+r ∘ s ⊑ I  ⇒  ⟨r,s⟩ ⊑ a                       (Pair), for every r and s
 ```
 
-These are the callback bound, the weaker direction of the composition test,
-and the argument-position inequality already in `a.theory`. Its binder
-`ABIND r s. body` means `a (λr s. body)` when testing the candidate a.
-No head-context equation, join equation, composition closure, or projection
-equation is needed for this implication.
+`le_aConstructor_of_comp_natural` proves `a ⊑ aConstructor` from
+(Comp) and (Nat). Pair inclusion gives the reverse bound, so
+`eq_aConstructor_of_aSpec` identifies a with the finite implementation.
+`Behavior.a_tfae` also identifies `Completion.embed a` with
+`Completion.A`, the specified pair supremum in the completed order.
 
-`le_aConstructor_of_aTheory` proves `a ⊑ aConstructor`, where `aConstructor`
-is the verified finite implementation of the specified A. Adding the existing
-rule `r ∘ s ⊑ I → ⟨r,s⟩ ⊑ a` gives
-`eq_aConstructor_of_aTheory : a = aConstructor` and
-`embed_eq_A_of_aTheory : Completion.embed a = Completion.A`.
-Here `Completion.embed` embeds a concrete behavior into the completed
-observation order, and `Completion.A` is its specified pair supremum.
-Thus the conclusion is stronger than leastness among definable bounds alone.
+## Derived callback bound and independence
 
-## Dependence of the Horn clauses
+`aTheory_bound_of_comp_natural` proves `a f ⊑ f DIV ⊤` from (Comp) and
+(Nat). The head rule bounds `A f` by `f DIV ⊤` because every admissible
+retraction is strict.
 
-`aTheory_bound_of_comp_natural` proves that the composition test (H2)
-and product naturality (H3) imply the callback bound (H1). Naturality
-makes the candidate a fixed point of the raw product cast. Outside the
-product envelope that cast returns TOP, which fails the composition
-test. The product rounding theorem now applies.
-
-`ALeastnessExample.composition_clause_independent` uses the pair
-`⟨DIV, TOP⟩` for H2, and `inclusion_clause_independent` uses BOT for H4.
-The strict enlargement below witnesses independence of H3.
+`ALeastnessExample.composition_clause_independent` uses `⟨DIV, TOP⟩` for
+(Comp), and `inclusion_clause_independent` uses BOT for (Pair). The strict
+enlargement below witnesses independence of (Nat) in
+`naturality_clause_independent`.
 
 ## Why the implication holds
 
-1. The callback bound puts a below `⟨⊤,⊤⟩`, the product envelope.
-2. The argument-position inequality is exactly `ProodNatural a`, the existing
-   naturality condition for Church products. It makes a a fixed point of
-   `rawProod`, the already verified raw product closure defined using the
+1. The argument-position inequality is `ProodNatural a`. It makes a a
+   fixed point of `rawProod`, the raw product closure defined using the
    intended A.
+2. The raw product closure sends anything outside the product envelope
+   `⟨⊤,⊤⟩` to TOP. The composition test excludes TOP, so a lies below the
+   product envelope.
 3. `Polynomial.Cast.le_of_constructor_joins` reduces a bound on that fixed
    point to bounds on finite joins of actual Church pairs below it. This is
    the substantive observational ingredient, proved by finite normal
@@ -94,8 +86,7 @@ The explicit syntax for P is `pTerm`; the syntax
 `Term.join Term.aConstructor pTerm` represents U by the proved join law.
 
 They satisfy `U B = I`, `U f ⊑ f DIV ⊤` for every f, and `A < U`, where
-`<` means strict observational order. Thus the two core conditions alone
-do not imply leastness, even with the strengthened strict-retraction bound.
+`<` means strict observational order. Thus the composition test and callback bound alone do not imply leastness.
 
 For the distinguishing calculation, put `Z = K (K I)` and
 `c r s = Z ⊔ (r ∘ s)`. Then
@@ -145,9 +136,9 @@ lake env leanchecker --fresh Hstar.ALeastness
 lake env leanchecker --fresh Hstar.ALeastnessExamples
 lake env lean --stdin <<'LEAN'
 import Hstar.ALeastness
-#print axioms Hstar.Observation.Behavior.le_aConstructor_of_aTheory
-#print axioms Hstar.Observation.Behavior.eq_aConstructor_of_aTheory
-#print axioms Hstar.Observation.Behavior.embed_eq_A_of_aTheory
+#print axioms Hstar.Observation.Behavior.le_aConstructor_of_comp_natural
+#print axioms Hstar.Observation.Behavior.eq_aConstructor_of_aSpec
+#print axioms Hstar.Observation.Behavior.a_tfae
 #print axioms Hstar.Observation.Behavior.apply_pair_eq_of_head_rule
 LEAN
 ```
