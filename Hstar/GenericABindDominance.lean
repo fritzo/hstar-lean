@@ -1,7 +1,6 @@
 module
 
 public import Hstar.GenericABindAdequacy
-public import Hstar.GenericABindPure
 import Hstar.ClockedProjection
 import Hstar.ClockedStrictness
 import Hstar.HeadReadback

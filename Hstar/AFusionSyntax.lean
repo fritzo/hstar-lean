@@ -2,8 +2,6 @@ module
 
 public import Hstar.AApplications
 import Hstar.AReduction
-public import Hstar.ScopedExpr
-public import Hstar.PolynomialCasts
 
 /-!
 # A fusion grammar stable under copying beta steps

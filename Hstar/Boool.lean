@@ -2,8 +2,6 @@ module
 
 public import Hstar.DataConstructors
 public import Hstar.ADefinable
-public import Hstar.SemiJoin
-public import Hstar.PolynomialCasts
 import Hstar.AApplications
 import Hstar.BinarySelectors
 import Hstar.Semi

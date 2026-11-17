@@ -1,10 +1,10 @@
 module
 
+public import Hstar.DefinableClosure
 public import Hstar.GenericABindAdequacy
 import Hstar.GenericABindApproximation
 import Hstar.GenericABindHeadLaws
 import Hstar.AdjointPairs
-import Hstar.GenericABindPure
 
 /-! The callback upper bound and the composition test at pure pending
 arguments. The full Horn clauses also quantify over mixed contexts. -/

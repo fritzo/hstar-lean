@@ -4,6 +4,8 @@ public import Hstar.GenericABindFiniteChoice
 public import Hstar.CostDemand
 import Hstar.ClockedProjection
 import Hstar.HeadSpineInversion
+import Hstar.PairEnumeration
+import Hstar.HeadReadback
 
 /-! Exposing a finite pair choice consumes concrete head steps and
 retains the callback's successful computation with both fields. -/

@@ -4,8 +4,8 @@ public import Hstar.GenericABindDominance
 public import Hstar.GenericABindScoped
 import Hstar.ClockedProjection
 import Hstar.ClockedStrictness
+import Hstar.HeadReadback
 import Hstar.GenericABindHeadLaws
-import Hstar.GenericABindSoundness
 import Mathlib.Data.List.Forall2
 public import Hstar.GenericABindFiniteChoice
 import Hstar.GenericABindChoiceClock
@@ -333,10 +333,6 @@ theorem finite_choice_dominance_of_dynamic_retraction (step : DynamicBalancedRet
   rw [SKJA.insert_generic_closed]
   exact choiceLift_of_dynamic_retraction step ps fuel world hadm 0 _ _ [] [] pad
     (LiveAt.of_bound m.insert_generic_closed.le) (.nil _) hproj .nil hw
-
-theorem closed_adequacy_of_dynamic_retraction (step : DynamicBalancedRetractionStep) (m : SKJA) :
-    Observes (m.insert genericA) ↔ Observation.Converges (m.compile (.ofTerm .aConstructor)) :=
-  closed_adequacy_of_finite_choice (finite_choice_dominance_of_dynamic_retraction step) m
 
 theorem dominance_of_dynamic_retraction (step : DynamicBalancedRetractionStep) : Dominance := by
   intro f xs r sec hadm hpos

@@ -2,6 +2,7 @@ module
 
 public import Hstar.GenericABindHeadReplay
 import Mathlib.Data.List.Forall2
+import Mathlib.Data.Nat.Basic
 
 /-! Forwarding and balanced section replay reduce to comparisons of
 smaller computations on the retained fields. -/

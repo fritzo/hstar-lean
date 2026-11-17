@@ -1,7 +1,6 @@
 module
 
 public import Hstar.BasicTypes
-public import Hstar.ContinuationPairs
 import Hstar.Semi
 
 /-!

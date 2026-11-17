@@ -1,11 +1,9 @@
 # Eta masks and the effective family for A
 
-**A is proved SKJ-definable.** Adaptive masks supply the density and
-normalization argument; the verified finite certificate checker and quoted
-interpreter complete the construction at `f88067c`. See the
-[A review guide](a-review.md) and [implementation](quoted-enumerator.md).
-The [adaptive proof](adaptive-masks.md) states the induction and its
-certificate invariant.
+Adaptive masks give a family of finite pairs with decidable admission
+and supremum A. The [adaptive proof](adaptive-masks.md) states the induction
+and its certificate invariant. The [A review guide](a-review.md) covers
+the current packed-pair construction.
 
 ## Checked observation density
 
@@ -50,8 +48,7 @@ AdaptiveDensity.lean::A_eq_sSup_adaptivePairs
 Its indexing family consists only of finite syntax, a natural number, and
 Boolean acceptance. Each accepted member is the finite SKJ term
 `Term.adaptivePair d r s`. Semantic admissibility is absent from the family
-definition. The finite term realizing this supremum is supplied by
-`ADefinable.lean::aConstructor_eq_A`, using checked certificate enumeration.
+definition.
 
 ## Certificate support
 
@@ -102,11 +99,12 @@ fixed-width normalization theorem, or a theorem for the original qₙ
 sequence at arbitrarily many n, has not been proved. Neither is required
 by the adaptive density theorem.
 
-## Finite SKJ assembly
+## Historical finite SKJ assembly
 
 `CheckedPair` replaces adaptive synthesis at runtime with finite certificate
 validation. Its accepted outputs are sound and cover the adaptive family.
-`CheckedDescriptorTreeProgram` implements this checker on every raw tree,
+At revision `a96feb6`, `CheckedDescriptorTreeProgram` implements this
+checker on every raw tree,
 including malformed inputs, and proves its exact finite executions.
 `QuotedPairDescriptor` interprets the compact result; `QuotedTreeEnumeration`
 joins its outputs over all finite input trees. `ADefinable.lean` proves that

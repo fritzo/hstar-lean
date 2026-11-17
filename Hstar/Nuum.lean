@@ -2,7 +2,6 @@ module
 
 public import Hstar.TypeIntersection
 public import Hstar.AlgebraicCasts
-public import Hstar.SemiJoin
 import Hstar.AlgebraicTypes
 
 /-! # The raw recursive numeral closure NUUM -/

@@ -1,114 +1,58 @@
 # A definability review guide
 
-The main theorem was completed on main at **`f88067c` (2026-10-30)**.
-`Hstar/ADefinable.lean` supplies an explicit finite SKJ witness and proves
-its equality with the specified completed supremum.
-
-This implementation is one of [three proved characterizations of A](a-characterizations.md):
-the completed pair supremum, the unique solution of a finite universal Horn
-specification, and the explicit finite term. `Hstar/ALeastness.lean` proves
-the algebraic uniqueness result; [its review notes](a-leastness.md) give the
-source clauses and checks. The present guide reviews the construction and
-exact denotation of the finite term.
-
-## Exact statement and witness
+`Completion.aConstructor_eq_A` identifies the denotation of the finite
+SKJ term `Term.aConstructor` with the specified supremum of admissible
+pairs in the complete observation order.
 
 ```lean
 Hstar.Observation.Completion.aConstructor_eq_A :
   Completion.embed (Algebra.denote Term.aConstructor) = Completion.A
-
-Hstar.Observation.Completion.a_definable : Completion.ADefinable
 ```
 
-Here
+## Review order
 
-```text
-A = ⨆ { ⟨r,s⟩ | r ∘ s ≤ I },
-aConstructor = quotedTrees (quotedPairDescriptor ∘ treeProgram checkedDescriptorProgram).
-```
+1. `ObservationCompletion.lean` defines `Completion.A` and gives
+   `mem_A`, the admissible-pair trace characterization.
+2. `GenericABindComplete.lean` gives `dominance` from concrete
+   admissible runs to generic runs. `GenericABindApproximation.lean`
+   gives `callback_planned_approximation` by replaying a run with one
+   exact packed pair. The shared replay proof is parameterized by the
+   binder and the inclusion of its available pairs. The flat callback
+   proof can interpret the binder as TOP.
+3. `GenericABindBasis.lean` combines the two directions trace by trace
+   in `A_eq_sSup_plannedPairs`. This proof works directly in the
+   completion before A has a concrete representative.
+4. `AConstructorProbes.lean` proves exactness of width instances whenever the
+   embedded recursive argument lies below A. It also shows that every
+   behavior containing its own width instances bounds A.
+5. `AConstructorProgram.lean` compiles the width loop and uses the
+   operational least fixed point for forwarding. `embed_widths_le_iff`
+   identifies the upper bounds of the width loop in the completion.
+   Induction on finite unfoldings proves soundness of the outer fixed
+   point, and coverage of the planned pairs proves completeness.
+6. `ADefinable.lean` provides the canonical SKJ term behind an opaque
+   wrapper. `AApplications.lean` derives the callback head rule and
+   `GenericABindConcreteAdequacy.lean` proves closed-program adequacy,
+   including nested and higher-order uses of A.
 
-`Term` has only S, K, J, and binary application as constructors.
-`aConstructor` is an explicit definition, without a semantic choice of a
-representative. Every helper expands to finite SKJ syntax. Its admission
-program takes finite quoted syntax, checks a normalization certificate,
-computes a normal tree, and performs a Boolean test. Rejected and malformed
-inputs produce BOT.
-
-The theorem's axiom dependencies are exactly Lean's standard `propext`,
-`Classical.choice`, and `Quot.sound`. The witness definition itself depends
-only on `propext`. There are no placeholders, added calculus axioms, or
-assumed realizers for arbitrary host algorithms.
-
-## Suggested review order
-
-1. Read `ADefinable.lean`, `ObservationCompletion.lean::A`, and the four
-   constructors of `Syntax.lean::Term`. The target is exact equality in the
-   complete observation order.
-2. Read `AdaptiveDensity.lean::A_eq_sSup_adaptivePairs`. Finite normal
-   component approximation and sufficiently deep masks retain each whole
-   Church-pair observation. A shared mask preserves admissibility and the
-   correlation between the two fields.
-3. Read `AdaptivePairNormal.lean` and `AdaptiveMasks.lean::adaptiveMaskSolvers`.
-   Alternating rank and computation-certificate induction computes normal
-   masked composites at arbitrary rank. Shared projection chains retain
-   earlier sibling certificates through refinement. This needs no source
-   admissibility assumption and no fixed-width termination conjecture.
-4. Read `CheckedPair.lean`. The host checker is sound, and adaptive synthesis
-   gives accepted finite certificates covering the dense family. The exact
-   output-supremum theorem is `A_eq_sSup_checkedTrees`. The input need not
-   contain rank evidence; certificate soundness and actual comparison of
-   the resulting masked pair suffice.
-5. Read `CheckedPairTreeProgram.lean` and `CheckedDescriptorTreeProgram.lean`.
-   `checkedDescriptorProgram_executes` establishes a finite execution on
-   **every raw input tree**, agreeing exactly with `TreeCode.checkedDescriptor`.
-   The implementation dependencies are indexed in [the checker guide](quoted-enumerator.md).
-6. Read `TreeProgram.lean::realizes`, `QuotedPairDescriptor.lean`, and
-   `QuotedTreeEnumeration.lean::embed_quotedTrees_callback`. The actual
-   compiler, direct syntax interpreter, and coherent-quote enumerator turn
-   that checked algorithm into the explicit finite witness. Joins lie
-   outside quotations, so duplicating one callback argument retains a
-   single candidate's identity.
-
-The finite identity comparator is the existing eta/Böhm comparison, now
-compiled in `EtaCompareTreeProgram.lean`. Its host soundness and completeness
-were proved with the SEMI development. The independent SEMI theorem remains
-in `Semi.lean`; see [the earlier review checkpoint](review-checkpoint.md).
+The historical [certificate implementation](quoted-enumerator.md) can
+be reviewed at revision `a96feb6`. `A_eq_sSup_adaptivePairs` remains
+an independent density theorem.
 
 ## Reproduction
 
-The Lean and Mathlib revisions are pinned. From the repository root:
-
 ```sh
-lake build
-lake env leanchecker Hstar.ADefinable
-lake env leanchecker --fresh Hstar.ADefinable
+lake test
+lake env leanchecker --fresh Hstar
+lake env lean --run scripts/paper_stats.lean
+python3 scripts/module_graph.py
 lake env lean --stdin <<'LEAN'
 import Hstar
-#check Hstar.Term.aConstructor
-#check Hstar.Observation.Completion.aConstructor_eq_A
-#check Hstar.Observation.Completion.a_definable
-#print axioms Hstar.Term.aConstructor
-#print axioms Hstar.Observation.Completion.a_definable
+#print axioms Hstar.Observation.Completion.aConstructor_eq_A
+#print axioms Hstar.GenericABind.closed_adequacy
 LEAN
 ```
 
-The full build, module replay, and fresh replay checks have passed, with
-warnings treated as errors. `leanchecker` replays
-declarations through Lean's
-kernel; `--fresh` also replays the imported dependencies from an empty
-environment. It is a separate checking run using the same Lean kernel,
-not an implementation-independent proof verifier.
-
-## Scope and separate open questions
-
-The theorem is in the concrete H* solvability quotient embedded in the
-complete lattice of unions of observation profiles. It realizes the full
-specified supremum there; it is stronger than a least-upper-bound claim
-among definable behaviors alone. No application operation on arbitrary
-completed elements is needed.
-
-Identification with a specified Scott/D∞ model, extension of application
-to all completed elements, and equality with the dissertation's `Simple`
-remain separate questions. Completeness of the original `generatedPairs`
-or `extendedPairs` is also open; this theorem uses the checked enumerator.
-The fixed-width qₙ normalization conjecture is not assumed.
+Replay uses Lean's kernel. The scope is the concrete contextual
+observation quotient and its union completion. Application is used only
+on concrete behaviors.

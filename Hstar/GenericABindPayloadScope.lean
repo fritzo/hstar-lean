@@ -39,7 +39,7 @@ theorem projectedPayloads_weaken {ps : List PairChoice} {env : CodeAssignment} {
     rw [hshift _ (by omega), hshift _ hi]
     omega
   have hrun := run.relabel ρ (shiftNames_injective base next) (fun i hi _ => hseq i hi)
-  rw [hshift base le_rfl, Nat.add_sub_of_le hb, hm.relabel_eq hfixed] at hrun
+  rw [hshift base (Nat.le_refl _), Nat.add_sub_of_le hb, hm.relabel_eq hfixed] at hrun
   have hrun' : Exposes next m [] (ρ mid)
       ⟨bs.map ρ, some (.sec a), payload.relabel ρ :: fields.map (Expr.relabel ρ)⟩ := by
     simpa only [Head.relabel, Option.map_some, Atom.relabel, List.map_nil, List.map_cons,

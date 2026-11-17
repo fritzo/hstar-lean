@@ -17,6 +17,10 @@ open Observation (Behavior Code)
 open Observation.Behavior
 open ABindFieldBoxes
 
+variable {ctor : Behavior}
+
+variable (includePair : ∀ r s, Algebra.Admissible r s → Algebra.pair r s ≤ ctor)
+
 private theorem eval_s (f g x : Behavior) :
     app (app (app (ofCode .s) f) g) x = app (app f x) (app g x) := Algebra.s_apply _ _ _
 
@@ -41,77 +45,78 @@ private theorem eval_top : ofCode .top = (⊤ : Behavior) := rfl
 
 private theorem eval_code_app (f x : Code) : ofCode (.app f x) = app (ofCode f) (ofCode x) := rfl
 
+include includePair in
 theorem Exposes.field_plan {next last : Nat} {t : Expr 0} {xs : List (Expr 0)} {h : Head}
-    (run : Exposes next t xs last h) : RunPlan next t xs h := by
-  refine Exposes.rec (motive_1 := fun n t xs _ h _ => RunPlan n t xs h)
-    (motive_2 := fun n t a _ _ => ForwardPlan n t a)
+    (run : Exposes next t xs last h) : RunPlan ctor next t xs h := by
+  refine Exposes.rec (motive_1 := fun n t xs _ h _ => RunPlan ctor n t xs h)
+    (motive_2 := fun n t a _ _ => ForwardPlan ctor n t a)
     ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ run
   · intro _ _ _ _
     refine ⟨0, fun budget _ v => ⟨[], by simp [Tests.Planned], ?_⟩⟩
     intro r _ tail
-    simp [Head.top, headValue, exprValue, Expr.evalClosed, Expr.denote_code, eval_top, applyList_top]
+    simp [Head.top, headValue, exprValue, Expr.evalClosedWith, Expr.denoteWith_code, eval_top, applyList_top]
   · intro _ a xs _ _ _
     refine ⟨0, fun budget _ v => ⟨[], by simp [Tests.Planned], ?_⟩⟩
     intro r _ tail
-    simp [headValue, exprValue, Expr.evalClosed, Expr.denote_atom]
+    simp [headValue, exprValue, Expr.evalClosedWith, Expr.denoteWith_atom]
   · intro _ _ _ _ _ _ _ ih ht hx
     cases ht with
     | app hf ha =>
       obtain ⟨b, hb⟩ := ih hf (.cons ha hx)
       refine ⟨b, fun budget hbudget v => ?_⟩
       obtain ⟨ts, hs, hr⟩ := hb budget hbudget v
-      exact ⟨ts, hs, by simpa only [Replay, exprValue, Expr.evalClosed, Expr.denote_app, Expr.denote_code, List.map_cons,
+      exact ⟨ts, hs, by simpa only [Replay, exprValue, Expr.evalClosedWith, Expr.denoteWith_app, Expr.denoteWith_code, List.map_cons,
         List.cons_append, applyList] using hr⟩
   · intro _ f x _ _ _ _ ih _ hx
     obtain ⟨b, hb⟩ := ih (.code f) (.cons (.code x) hx)
     refine ⟨b, fun budget hbudget v => ?_⟩
     obtain ⟨ts, hs, hr⟩ := hb budget hbudget v
-    exact ⟨ts, hs, by simpa only [Replay, exprValue, Expr.evalClosed, Expr.denote_app, Expr.denote_code, List.map_cons,
+    exact ⟨ts, hs, by simpa only [Replay, exprValue, Expr.evalClosedWith, Expr.denoteWith_app, Expr.denoteWith_code, List.map_cons,
       List.cons_append, applyList, eval_code_app] using hr⟩
   · intro _ _ _ _ _ _ _ _ ih _ hx
     obtain ⟨b, hb⟩ := ih (.app (.app hx.head hx.tail.tail.head) (.app hx.tail.head hx.tail.tail.head))
       hx.tail.tail.tail
     refine ⟨b, fun budget hbudget v => ?_⟩
     obtain ⟨ts, hs, hr⟩ := hb budget hbudget v
-    exact ⟨ts, hs, by simpa only [Replay, exprValue, Expr.evalClosed, Expr.denote_app, Expr.denote_code, List.map_cons,
+    exact ⟨ts, hs, by simpa only [Replay, exprValue, Expr.evalClosedWith, Expr.denoteWith_app, Expr.denoteWith_code, List.map_cons,
       List.cons_append, applyList, eval_s] using hr⟩
   · intro _ _ _ _ _ _ _ ih _ hx
     obtain ⟨b, hb⟩ := ih hx.head hx.tail.tail
     refine ⟨b, fun budget hbudget v => ?_⟩
     obtain ⟨ts, hs, hr⟩ := hb budget hbudget v
-    exact ⟨ts, hs, by simpa only [Replay, exprValue, Expr.evalClosed, Expr.denote_app, Expr.denote_code, List.map_cons,
+    exact ⟨ts, hs, by simpa only [Replay, exprValue, Expr.evalClosedWith, Expr.denoteWith_app, Expr.denoteWith_code, List.map_cons,
       List.cons_append, applyList, eval_k] using hr⟩
   · intro _ _ _ _ _ _ ih _ hx
     obtain ⟨b, hb⟩ := ih hx.head hx.tail
     refine ⟨b, fun budget hbudget v => ?_⟩
     obtain ⟨ts, hs, hr⟩ := hb budget hbudget v
-    exact ⟨ts, hs, by simpa only [Replay, exprValue, Expr.evalClosed, Expr.denote_app, Expr.denote_code, List.map_cons,
+    exact ⟨ts, hs, by simpa only [Replay, exprValue, Expr.evalClosedWith, Expr.denoteWith_app, Expr.denoteWith_code, List.map_cons,
       List.cons_append, applyList, eval_i] using hr⟩
   · intro _ _ _ _ _ _ _ _ ih _ hx
     obtain ⟨b, hb⟩ := ih (.app hx.head (.app hx.tail.head hx.tail.tail.head)) hx.tail.tail.tail
     refine ⟨b, fun budget hbudget v => ?_⟩
     obtain ⟨ts, hs, hr⟩ := hb budget hbudget v
-    exact ⟨ts, hs, by simpa only [Replay, exprValue, Expr.evalClosed, Expr.denote_app, Expr.denote_code, List.map_cons,
+    exact ⟨ts, hs, by simpa only [Replay, exprValue, Expr.evalClosedWith, Expr.denoteWith_app, Expr.denoteWith_code, List.map_cons,
       List.cons_append, applyList, eval_b] using hr⟩
   · intro _ _ _ _ _ _ _ ih _ hx
     obtain ⟨b, hb⟩ := ih (.app (.app hx.head hx.tail.head) hx.tail.head) hx.tail.tail
     refine ⟨b, fun budget hbudget v => ?_⟩
     obtain ⟨ts, hs, hr⟩ := hb budget hbudget v
-    exact ⟨ts, hs, by simpa only [Replay, exprValue, Expr.evalClosed, Expr.denote_app, Expr.denote_code, List.map_cons,
+    exact ⟨ts, hs, by simpa only [Replay, exprValue, Expr.evalClosedWith, Expr.denoteWith_app, Expr.denoteWith_code, List.map_cons,
       List.cons_append, applyList, eval_w] using hr⟩
   · intro _ _ _ _ _ _ _ ih _ hx
     obtain ⟨b, hb⟩ := ih hx.head hx.tail.tail
     refine ⟨b, fun budget hbudget v => ?_⟩
     obtain ⟨ts, hs, hr⟩ := hb budget hbudget v
     refine ⟨ts, hs, fun r hr' tail => (hr r hr' tail).trans ?_⟩
-    simp only [exprValue, Expr.evalClosed, Expr.denote_code, List.map_cons, List.cons_append, applyList, eval_j]
+    simp only [exprValue, Expr.evalClosedWith, Expr.denoteWith_code, List.map_cons, List.cons_append, applyList, eval_j]
     exact applyList_mono le_sup_left _
   · intro _ _ _ _ _ _ _ ih _ hx
     obtain ⟨b, hb⟩ := ih hx.tail.head hx.tail.tail
     refine ⟨b, fun budget hbudget v => ?_⟩
     obtain ⟨ts, hs, hr⟩ := hb budget hbudget v
     refine ⟨ts, hs, fun r hr' tail => (hr r hr' tail).trans ?_⟩
-    simp only [exprValue, Expr.evalClosed, Expr.denote_code, List.map_cons, List.cons_append, applyList, eval_j]
+    simp only [exprValue, Expr.evalClosedWith, Expr.denoteWith_code, List.map_cons, List.cons_append, applyList, eval_j]
     exact applyList_mono le_sup_right _
   · intro _ _ _ _ _ _ _ ih ht hx
     cases ht with
@@ -120,7 +125,7 @@ theorem Exposes.field_plan {next last : Nat} {t : Expr 0} {xs : List (Expr 0)} {
       refine ⟨b, fun budget hbudget v => ?_⟩
       obtain ⟨ts, hs, hr⟩ := hb budget hbudget v
       refine ⟨ts, hs, fun r hr' tail => (hr r hr' tail).trans ?_⟩
-      simp only [exprValue, Expr.evalClosed, Expr.denote_join]
+      simp only [exprValue, Expr.evalClosedWith, Expr.denoteWith_join]
       exact applyList_mono le_sup_left _
   · intro _ _ _ _ _ _ _ ih ht hx
     cases ht with
@@ -129,7 +134,7 @@ theorem Exposes.field_plan {next last : Nat} {t : Expr 0} {xs : List (Expr 0)} {
       refine ⟨b, fun budget hbudget v => ?_⟩
       obtain ⟨ts, hs, hr⟩ := hb budget hbudget v
       refine ⟨ts, hs, fun r hr' tail => (hr r hr' tail).trans ?_⟩
-      simp only [exprValue, Expr.evalClosed, Expr.denote_join]
+      simp only [exprValue, Expr.evalClosedWith, Expr.denoteWith_join]
       exact applyList_mono le_sup_right _
   · intro next c xs _ h _ _ ih _ hx
     have hr : LiveAt (next + 1) (.atom (n := 0) (.rigid next)) := .atom _ (Nat.lt_succ_self _)
@@ -137,7 +142,7 @@ theorem Exposes.field_plan {next last : Nat} {t : Expr 0} {xs : List (Expr 0)} {
     refine ⟨b, fun budget hbudget v => ?_⟩
     obtain ⟨ts, hs, hreplay⟩ := hb budget hbudget v
     exact ⟨ts, hs, by simpa only [Replay, Head.withBinder, List.map_append, List.map_cons,
-      List.map_nil, List.append_assoc, List.singleton_append, exprValue, Expr.evalClosed, Expr.denote_atom,
+      List.map_nil, List.append_assoc, List.singleton_append, exprValue, Expr.evalClosedWith, Expr.denoteWith_atom,
       atomValue] using hreplay⟩
   · intro _ _ _ _ _ _ _ ih ht hx
     cases ht with
@@ -145,7 +150,7 @@ theorem Exposes.field_plan {next last : Nat} {t : Expr 0} {xs : List (Expr 0)} {
       obtain ⟨b, hb⟩ := ih (hb.beta hx.head) hx.tail
       refine ⟨b, fun budget hbudget v => ?_⟩
       obtain ⟨ts, hs, hr⟩ := hb budget hbudget v
-      exact ⟨ts, hs, by simpa only [Replay, exprValue, Expr.evalClosed, Expr.denote_beta,
+      exact ⟨ts, hs, by simpa only [Replay, exprValue, Expr.evalClosedWith, Expr.denoteWith_beta,
         List.map_cons, List.cons_append, applyList] using hr⟩
   · intro next _ _ _ _ ih ht _
     cases ht with
@@ -154,8 +159,8 @@ theorem Exposes.field_plan {next last : Nat} {t : Expr 0} {xs : List (Expr 0)} {
       obtain ⟨b, hb⟩ := ih ((hb.weaken (Nat.le_succ next)).beta hv) (.nil _)
       refine ⟨b, fun budget hbudget v => ?_⟩
       obtain ⟨ts, hs, hr⟩ := hb budget hbudget v
-      exact ⟨ts, hs, by simpa only [Replay, Head.withBinder, exprValue, Expr.evalClosed,
-        Expr.denote_beta, Expr.denote_atom, atomValue, List.map_nil, List.nil_append,
+      exact ⟨ts, hs, by simpa only [Replay, Head.withBinder, exprValue, Expr.evalClosedWith,
+        Expr.denoteWith_beta, Expr.denoteWith_atom, atomValue, List.map_nil, List.nil_append,
         List.map_cons, List.cons_append, applyList] using hr⟩
   · intro next _ _ _ _ _ ih ht hx
     cases ht with
@@ -164,7 +169,7 @@ theorem Exposes.field_plan {next last : Nat} {t : Expr 0} {xs : List (Expr 0)} {
       refine ⟨b, fun budget hbudget v => ?_⟩
       obtain ⟨ts, hs, hr⟩ := hb budget hbudget v
       refine ⟨ts, hs, fun r hr' tail => (hr r hr' tail).trans ?_⟩
-      exact applyList_mono (Expr.denote_openPair_le _ next _ (hr'.2.2 next)) _
+      exact applyList_mono (Expr.denoteWith_openPair_le _ next _ (includePair _ _ (hr'.2.2 next))) _
   · intro _ _ _ _ _ _ run hmis ih
     exact plan_mismatch run hmis ih
   · intro _ _ _ _ _ _ _ _ _ _ run hlen _ iht ihx
@@ -176,41 +181,44 @@ theorem Exposes.field_plan {next last : Nat} {t : Expr 0} {xs : List (Expr 0)} {
   · intro _ _ _ _ _ _ _ _ _ run hhead hlen harg hname _ iht iharg
     exact plan_bad_field run hhead hlen harg hname iht iharg
 
+include includePair in
 theorem BadForward.field_plan {next last a : Nat} {t : Expr 0}
-    (run : BadForward next t a last) : ForwardPlan next t a := by
+    (run : BadForward next t a last) : ForwardPlan ctor next t a := by
   refine BadForward.rec (motive_1 := fun _ _ _ _ _ _ => True)
-    (motive_2 := fun n t a _ _ => ForwardPlan n t a)
+    (motive_2 := fun n t a _ _ => ForwardPlan ctor n t a)
     ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ run
   all_goals try solve | intros; exact True.intro
   · intro _ _ _ _ _ exposure hne _
-    exact plan_bad_mismatch exposure hne exposure.field_plan
+    exact plan_bad_mismatch exposure hne (exposure.field_plan includePair)
   · intro _ _ _ _ _ _ _ _ _ exposure hhead hlen harg hname _ _ iharg
-    exact plan_bad_field exposure hhead hlen harg hname exposure.field_plan iharg
+    exact plan_bad_field exposure hhead hlen harg hname (exposure.field_plan includePair) iharg
 
+include includePair in
 /-- A structural defect has a concrete discriminator with a shared exact
 assignment. The rigid target is interpreted as a field box of BOT. -/
 theorem BadForward.exact_discriminator {next last a : Nat} {t : Expr 0}
     (run : BadForward next t a last) (ht : LiveAt next t) (ha : a < next) :
     ∃ (budget : Nat) (tests : Tests) (d : Behavior), tests.Safe budget ∧
       app d (rigidValue budget (fun i => i == a) a) = ⊥ ∧
-      app d (exprValue budget (tests.realize budget) (fun i => i == a) t) = ⊤ := by
-  obtain ⟨budget, hb⟩ := run.field_plan ht ha
+      app d (exprValue ctor budget (tests.realize budget) (fun i => i == a) t) = ⊤ := by
+  obtain ⟨budget, hb⟩ := run.field_plan includePair ht ha
   let v : Nat → Bool := fun i => i == a
   have hv : v a = true := by simp [v]
   obtain ⟨tests, d, hs, hkill, htop⟩ := hb budget le_rfl v hv
   exact ⟨budget, tests, d, hs.safe, by simpa [rigidValue] using hkill.safe ⊥,
     htop _ (Tests.realize_fits hs.safe)⟩
 
+include includePair in
 /-- Additional safe tests can share the exact pair of a finite successful run.
 The run remains valid under the enlarged assignment. -/
 theorem Exposes.realized_with_plan {next last : Nat} {t : Expr 0} {xs : List (Expr 0)} {h : Head}
     (run : Exposes next t xs last h) (ht : LiveAt next t) (hxs : LiveStack next xs)
     (lower : Nat) (extra : Nat → Tests) (safe : ∀ budget, lower ≤ budget → (extra budget).Safe budget) :
     ∃ (budget : Nat) (ts : Tests), lower ≤ budget ∧ ts.Planned budget ∧ (ts ++ extra budget).Safe budget ∧
-      applyList (exprValue budget ((ts ++ extra budget).realize budget) (fun _ => false) t)
-        (xs.map (exprValue budget ((ts ++ extra budget).realize budget) (fun _ => false))) ≠ ⊥ := by
+      applyList (exprValue ctor budget ((ts ++ extra budget).realize budget) (fun _ => false) t)
+        (xs.map (exprValue ctor budget ((ts ++ extra budget).realize budget) (fun _ => false))) ≠ ⊥ := by
   have hs := run.live ht hxs
-  obtain ⟨minimum, hmin⟩ := run.field_plan ht hxs
+  obtain ⟨minimum, hmin⟩ := run.field_plan includePair ht hxs
   let budget := max (max lower minimum) (max h.binders.length h.args.length)
   let v : Nat → Bool := fun _ => false
   obtain ⟨ts, hsafe, replay⟩ := hmin budget (by simp [budget]) v
@@ -233,22 +241,24 @@ theorem Exposes.realized_with_plan {next last : Nat} {t : Expr 0} {xs : List (Ex
   rw [List.append_assoc, applyList_append, hz, applyList_bot] at hh
   exact not_le_of_gt bot_lt_top hh
 
+include includePair in
 theorem Exposes.realized_with {next last : Nat} {t : Expr 0} {xs : List (Expr 0)} {h : Head}
     (run : Exposes next t xs last h) (ht : LiveAt next t) (hxs : LiveStack next xs)
     (lower : Nat) (extra : Nat → Tests) (safe : ∀ budget, lower ≤ budget → (extra budget).Safe budget) :
     ∃ (budget : Nat) (ts : Tests), lower ≤ budget ∧ (ts ++ extra budget).Safe budget ∧
-      applyList (exprValue budget ((ts ++ extra budget).realize budget) (fun _ => false) t)
-        (xs.map (exprValue budget ((ts ++ extra budget).realize budget) (fun _ => false))) ≠ ⊥ := by
-  obtain ⟨budget, ts, hl, _, hs, hr⟩ := run.realized_with_plan ht hxs lower extra safe
+      applyList (exprValue ctor budget ((ts ++ extra budget).realize budget) (fun _ => false) t)
+        (xs.map (exprValue ctor budget ((ts ++ extra budget).realize budget) (fun _ => false))) ≠ ⊥ := by
+  obtain ⟨budget, ts, hl, _, hs, hr⟩ := run.realized_with_plan includePair ht hxs lower extra safe
   exact ⟨budget, ts, hl, hs, hr⟩
 
+include includePair in
 /-- A finite successful flat run retains one exact pair for each live name. -/
 theorem Exposes.realized {next last : Nat} {t : Expr 0} {xs : List (Expr 0)} {h : Head}
     (run : Exposes next t xs last h) (ht : LiveAt next t) (hxs : LiveStack next xs) :
     ∃ (budget : Nat) (ts : Tests), ts.Safe budget ∧
-      applyList (exprValue budget (ts.realize budget) (fun _ => false) t)
-        (xs.map (exprValue budget (ts.realize budget) (fun _ => false))) ≠ ⊥ := by
-  obtain ⟨budget, ts, _, hs, hr⟩ := run.realized_with ht hxs 0 (fun _ => [])
+      applyList (exprValue ctor budget (ts.realize budget) (fun _ => false) t)
+        (xs.map (exprValue ctor budget (ts.realize budget) (fun _ => false))) ≠ ⊥ := by
+  obtain ⟨budget, ts, _, hs, hr⟩ := run.realized_with includePair ht hxs 0 (fun _ => [])
     (fun b _ => Tests.safe_nil b)
   simp only [List.append_nil] at hs hr
   exact ⟨budget, ts, hs, hr⟩
@@ -263,7 +273,7 @@ theorem callback_planned_approximation (f : Term) (xs : List Term) (h : Callback
     exact .code _
   have ht : LiveAt 1 (n := 0) (.app (.app (.code (.ofTerm f)) (.atom (.retract 0))) (.atom (.sec 0))) :=
     .app (.app (.code _) (.atom _ (by decide))) (.atom _ (by decide))
-  obtain ⟨budget, ts, _, hplan, _, hpos⟩ := run.realized_with_plan ht hflat 0
+  obtain ⟨budget, ts, _, hplan, _, hpos⟩ := run.realized_with_plan (ctor := ⊤) (fun _ _ _ => _root_.le_top) ht hflat 0
     (fun _ => []) (fun b _ => Tests.safe_nil b)
   simp only [List.append_nil] at hpos
   refine ⟨(Label.sec 0).width budget, ts.forName 0, ?_, ?_⟩
@@ -277,7 +287,7 @@ theorem callback_planned_approximation (f : Term) (xs : List Term) (h : Callback
       apply List.map_congr_left
       intro x _
       exact (Behavior.denote_eq x).symm
-    simpa only [exprValue, Expr.evalClosed, Expr.denote_app, Expr.denote_code, Expr.denote_atom, atomValue, List.map_map, Function.comp_def, hmap,
+    simpa only [exprValue, Expr.evalClosedWith, Expr.denoteWith_app, Expr.denoteWith_code, Expr.denoteWith_atom, atomValue, List.map_map, Function.comp_def, hmap,
       Behavior.denote_eq, Tests.realize] using hpos
 
 theorem callback_safe_approximation (f : Term) (xs : List Term) (h : CallbackConverges f xs) :

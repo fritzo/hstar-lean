@@ -2,7 +2,7 @@ module
 
 public import Hstar.GenericABindMarkers
 public import Hstar.GenericABindScoped
-public import Hstar.GenericABindDenote
+public import Hstar.GenericABindSemantics
 
 /-! A finite test list describes one shared exact retraction per section
 name. Rigid names are interpreted by TOP or by a distinct field box. -/
@@ -14,6 +14,8 @@ namespace Hstar.GenericABind
 open Observation (Behavior)
 open Observation.Behavior
 open ABindFieldBoxes
+
+variable {ctor : Behavior}
 
 abbrev Tests := List (Nat × Behavior)
 
@@ -97,8 +99,8 @@ def atomValue (budget : Nat) (r : Nat → Behavior) (v : Nat → Bool) : Atom �
   | .rigid a => rigidValue budget v a
 
 /-- Concrete interpretation after all de Bruijn variables have been bound. -/
-def Expr.evalClosed (env : Atom → Behavior) (t : Expr 0) : Behavior :=
-  t.denote env Fin.elim0
+def Expr.evalClosedWith (ctor : Behavior) (env : Atom → Behavior) (t : Expr 0) : Behavior :=
+  t.denoteWith ctor env Fin.elim0
 
 def assignBinders (v : Nat → Bool) (ns : List Nat) (focus : Option Nat) : Nat → Bool :=
   fun a => if a ∈ ns then focus == some a else v a
@@ -120,32 +122,32 @@ theorem assignBinders_none (budget : Nat) (v : Nat → Bool) (ns : List Nat) :
 
 theorem LiveAt.denote_congr_atoms {next n : Nat} {t : Expr n} (ht : LiveAt next t)
     {u v : Atom → Behavior} (hv : ∀ a, a.index < next → u a = v a)
-    (env : Fin n → Behavior) : t.denote u env = t.denote v env := by
+    (env : Fin n → Behavior) : t.denoteWith ctor u env = t.denoteWith ctor v env := by
   induction ht with
-  | var => simp only [Expr.denote_var]
-  | code => simp only [Expr.denote_code]
-  | atom a ha => simpa only [Expr.denote_atom] using hv a ha
-  | app _ _ hf hx => rw [Expr.denote_app, Expr.denote_app, hf, hx]
-  | join _ _ hf hx => rw [Expr.denote_join, Expr.denote_join, hf, hx]
+  | var => simp only [Expr.denoteWith_var]
+  | code => simp only [Expr.denoteWith_code]
+  | atom a ha => simpa only [Expr.denoteWith_atom] using hv a ha
+  | app _ _ hf hx => rw [Expr.denoteWith_app, Expr.denoteWith_app, hf, hx]
+  | join _ _ hf hx => rw [Expr.denoteWith_join, Expr.denoteWith_join, hf, hx]
   | lam _ hb =>
     apply Observation.Behavior.ext
     intro x
-    rw [Expr.denote_lam_apply, Expr.denote_lam_apply]
+    rw [Expr.denoteWith_lam_apply, Expr.denoteWith_lam_apply]
     exact hb _
   | bind _ hb =>
-    rw [Expr.denote_bind, Expr.denote_bind]
+    rw [Expr.denoteWith_bind, Expr.denoteWith_bind]
     congr 1
     apply Observation.Behavior.ext
     intro retraction
     apply Observation.Behavior.ext
     intro sec
-    rw [Expr.denote_lam_apply, Expr.denote_lam_apply, Expr.denote_lam_apply, Expr.denote_lam_apply]
+    rw [Expr.denoteWith_lam_apply, Expr.denoteWith_lam_apply, Expr.denoteWith_lam_apply, Expr.denoteWith_lam_apply]
     exact hb _
 
 theorem LiveAt.denote_agree {next n : Nat} {t : Expr n} (ht : LiveAt next t)
     {w : Nat} {r : Nat → Behavior} {u v : Nat → Bool}
     (hv : ∀ a, a < next → u a = v a) (env : Fin n → Behavior) :
-    t.denote (atomValue w r u) env = t.denote (atomValue w r v) env := by
+    t.denoteWith ctor (atomValue w r u) env = t.denoteWith ctor (atomValue w r v) env := by
   apply ht.denote_congr_atoms _ env
   intro a ha
   cases a with
@@ -155,51 +157,51 @@ theorem LiveAt.denote_agree {next n : Nat} {t : Expr n} (ht : LiveAt next t)
 theorem LiveAt.eval_agree {next : Nat} {t : Expr 0} (ht : LiveAt next t)
     {w : Nat} {r : Nat → Behavior} {u v : Nat → Bool}
     (hv : ∀ a, a < next → u a = v a) :
-    t.evalClosed (atomValue w r u) = t.evalClosed (atomValue w r v) :=
+    t.evalClosedWith ctor (atomValue w r u) = t.evalClosedWith ctor (atomValue w r v) :=
   ht.denote_agree hv Fin.elim0
 
 theorem LiveAt.denote_round {next n : Nat} {t : Expr n} (ht : LiveAt next t)
     (w : Nat) (r : Nat → Behavior) (v : Nat → Bool) (ns : List Nat) (env : Fin n → Behavior) :
-    (t.round ns).denote (atomValue w r v) env =
-      t.denote (atomValue w r (assignBinders v ns none)) env := by
+    (t.round ns).denoteWith ctor (atomValue w r v) env =
+      t.denoteWith ctor (atomValue w r (assignBinders v ns none)) env := by
   induction ht with
-  | var => simp only [Expr.round, Expr.denote_var]
-  | code => simp only [Expr.round, Expr.denote_code]
+  | var => simp only [Expr.round, Expr.denoteWith_var]
+  | code => simp only [Expr.round, Expr.denoteWith_code]
   | atom a _ =>
     cases a with
     | rigid a =>
       by_cases ha : a ∈ ns
-      · simp [Expr.round, Expr.denote_code, Expr.denote_atom, atomValue, rigidValue, assignBinders, ha]
+      · simp [Expr.round, Expr.denoteWith_code, Expr.denoteWith_atom, atomValue, rigidValue, assignBinders, ha]
         rfl
-      · simp [Expr.round, Expr.denote_atom, atomValue, rigidValue, assignBinders, ha]
-    | retract | sec => simp only [Expr.round, Expr.denote_atom, atomValue]
-  | app _ _ hf hx => rw [Expr.round, Expr.denote_app, Expr.denote_app, hf, hx]
-  | join _ _ hf hx => rw [Expr.round, Expr.denote_join, Expr.denote_join, hf, hx]
+      · simp [Expr.round, Expr.denoteWith_atom, atomValue, rigidValue, assignBinders, ha]
+    | retract | sec => simp only [Expr.round, Expr.denoteWith_atom, atomValue]
+  | app _ _ hf hx => rw [Expr.round, Expr.denoteWith_app, Expr.denoteWith_app, hf, hx]
+  | join _ _ hf hx => rw [Expr.round, Expr.denoteWith_join, Expr.denoteWith_join, hf, hx]
   | lam _ hb =>
     apply Observation.Behavior.ext
     intro x
-    rw [Expr.round, Expr.denote_lam_apply, Expr.denote_lam_apply]
+    rw [Expr.round, Expr.denoteWith_lam_apply, Expr.denoteWith_lam_apply]
     exact hb _
   | bind _ hb =>
-    rw [Expr.round, Expr.denote_bind, Expr.denote_bind]
+    rw [Expr.round, Expr.denoteWith_bind, Expr.denoteWith_bind]
     congr 1
     apply Observation.Behavior.ext
     intro retraction
     apply Observation.Behavior.ext
     intro sec
-    rw [Expr.denote_lam_apply, Expr.denote_lam_apply, Expr.denote_lam_apply, Expr.denote_lam_apply]
+    rw [Expr.denoteWith_lam_apply, Expr.denoteWith_lam_apply, Expr.denoteWith_lam_apply, Expr.denoteWith_lam_apply]
     exact hb _
 
 theorem LiveAt.eval_round {next : Nat} {t : Expr 0} (ht : LiveAt next t)
     (w : Nat) (r : Nat → Behavior) (v : Nat → Bool) (ns : List Nat) :
-    (t.round ns).evalClosed (atomValue w r v) =
-      t.evalClosed (atomValue w r (assignBinders v ns none)) :=
+    (t.round ns).evalClosedWith ctor (atomValue w r v) =
+      t.evalClosedWith ctor (atomValue w r (assignBinders v ns none)) :=
   ht.denote_round w r v ns Fin.elim0
 
 theorem LiveAt.eval_round_inert {next : Nat} {t : Expr 0} (ht : LiveAt next t)
     {w : Nat} {r : Nat → Behavior} {v : Nat → Bool} {ns : List Nat}
     (hv : ∀ a ∈ ns, v a = false) :
-    (t.round ns).evalClosed (atomValue w r v) = t.evalClosed (atomValue w r v) := by
+    (t.round ns).evalClosedWith ctor (atomValue w r v) = t.evalClosedWith ctor (atomValue w r v) := by
   rw [ht.eval_round]
   apply ht.eval_agree
   intro a _

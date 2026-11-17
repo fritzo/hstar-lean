@@ -33,7 +33,7 @@ theorem contextual_retract_top_of_bottom_instance {n next last : Nat}
   dsimp only
   classical
   refine ⟨contextual_le_top _, ?_⟩
-  obtain ⟨lower, plan⟩ := run.field_plan live (.nil _)
+  obtain ⟨lower, plan⟩ := run.field_plan (fun _ _ h => pair_le_aConstructor h) live (.nil _)
   let tests : Nat → Tests := fun budget =>
     if h : lower ≤ budget then (plan budget h (fun _ => false)).choose else []
   have safe (budget : Nat) (h : lower ≤ budget) : (tests budget).Safe budget := by
@@ -43,7 +43,7 @@ theorem contextual_retract_top_of_bottom_instance {n next last : Nat}
   let r := (ts ++ tests budget).realize budget
   let atoms := atomValue budget r (fun _ => false)
   have hfit := (Tests.realize_fits hs).right
-  have replay : Replay budget (tests budget) (fun _ => false)
+  have replay : Replay aConstructor budget (tests budget) (fun _ => false)
       ((Expr.atom (.retract a)).app (m.subst (fun _ => .code .bot))) [] .top := by
     simpa only [tests, dite_eq_left h] using (plan budget h (fun _ => false)).choose_spec.2
   have htop := replay r hfit []

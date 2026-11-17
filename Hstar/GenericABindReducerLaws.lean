@@ -1,5 +1,6 @@
 module
 
+public import Hstar.ADefinable
 import Hstar.GenericABindAssignedOrder
 import Hstar.GenericABindAssignedLaws
 import Hstar.GenericABindContextualLaws

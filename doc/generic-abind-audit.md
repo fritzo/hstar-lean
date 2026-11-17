@@ -69,7 +69,7 @@ unrestricted rewrite system and single-pair head grammar are refuted.
   and checks the resulting composite by finite η comparison.
   `Hstar.Observation.Completion.A_eq_sSup_adaptivePairs` gives its exact
   completed supremum. There is no external certificate input to that
-  family. The existing SKJ enumerator for A uses certificates in its
+  family. The historical SKJ enumerator at `a96feb6` uses certificates in its
   separate runtime implementation.
 
 ## Closed SKJA adequacy (G3 and G5)
@@ -195,12 +195,11 @@ through its enclosing inspection and continuation with a shared assignment.
 
 ## The recursive A term
 
-`ABindSmall.term` is finite SKJ with 18,924 expanded leaves.
-`ABindSmall.term_eq_aConstructor` identifies its concrete behavior and
-`ABindSmall.term_eq_A` identifies its embedded behavior with the specified
-completed supremum. The term uses the operational least fixed point of
-`operatorTerm`. The contract `widths_le_iff` says its upper bounds are
-exactly the upper bounds of all width instances.
+`Term.aConstructor` uses the recursive term with 18,924 expanded SKJ
+leaves. `AConstructor.term_eq_A` identifies the embedded denotation with the
+specified completed supremum. The term uses the operational least fixed
+point of `operatorTerm`. The contract `embed_widths_le_iff` works against
+arbitrary completed upper bounds of the width instances.
 
 At width n, the retraction joins the decoder, the arity test
 `λu. DIV (u TOP … TOP BOT)`, and one forwarding test per field.
@@ -209,11 +208,11 @@ single test. A forwarding test applies the recursive argument to a
 callback receiving one pair `(r',s')`. The callback supplies `s' BOT`
 in the selected field and uses `r'` to inspect it. Admissibility of
 `(r',s')` gives `r' (s' BOT) = BOT` on an unmodified section.
-`ABindSmall.retract_exact` therefore proves exactness at every width when
+`AConstructor.retract_exact` therefore proves exactness at every width when
 the recursive argument lies below A.
 
 For the reverse comparison, a behavior containing all its own width
-instances bounds A by `aConstructor_le_of_widths`. The induction
+instances bounds A by `A_le_embed_of_widths`. The induction
 `plannedTest_le` replaces a forwarding discriminator for `pack m BOT`
 by the width-m retraction. The same inner pair supplies the field and
 its discriminator. The arity case uses `arity_test_le`.
@@ -223,15 +222,15 @@ hard callbacks reach TOP at unfoldings one and two, respectively, by
 `boxFamilyTest_stage_one` and `forgedFieldCallback_stage_two`.
 
 ```sh
-lake build Hstar.ABindSmallExamples
-lake env leanchecker --fresh Hstar.ABindSmallExamples
+lake build Hstar.AConstructorExamples
+lake env leanchecker --fresh Hstar.AConstructorExamples
 lake env lean --run scripts/paper_stats.lean
 ```
 
 The library build, `lake test`, ordinary replay of
-`Hstar.ABindSmallExamples`, and fresh replay of `Hstar` passed.
+`Hstar.AConstructorExamples`, and fresh replay of `Hstar` passed.
 The headline axiom audit lists `propext`, `Classical.choice`, and
-`Quot.sound` for `ABindSmall.term_eq_A`.
+`Quot.sound` for `AConstructor.term_eq_A`.
 
 ## Scoped readback of a marked call
 

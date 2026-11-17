@@ -1,5 +1,6 @@
 module
 
+import Mathlib.Data.List.Basic
 public import Hstar.GenericABindScoped
 import Hstar.GenericABindProjection
 import Hstar.GenericABindAssignedOrder
@@ -262,8 +263,9 @@ private theorem readRigids_eta {n next : Nat} (σ : Nat → Expr n) {f : Expr 0}
   apply ext
   intro x
   rw [Expr.denote_lam_apply, Expr.denote_readRigids, Expr.denote_app,
-    Expr.denote_atom, Expr.denote_readRigids, pushRigid_at,
-    hf.denote_congr_atoms (pushRigid_agree σ next atoms env x)]
+    Expr.denote_atom, Expr.denote_readRigids, pushRigid_at]
+  exact congrArg (fun value : Behavior => app value x)
+    (hf.denote_congr_atoms (ctor := aConstructor) (pushRigid_agree σ next atoms env x) _)
 
 def ReadbackBound (next : Nat) (t : Expr 0) (xs : List (Expr 0)) (h : Head) : Prop :=
   ∀ {n : Nat} (σ : Nat → Expr n), LiveAt next t → LiveStack next xs → h.atom.isSome →

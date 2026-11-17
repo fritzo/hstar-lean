@@ -35,19 +35,19 @@ theorem contextual_bot_le {n : Nat} (t : Expr n) : Less (.code (.ofTerm .bottom)
 theorem top_le_of_exposes {next last : Nat} {t : Expr 0}
     (ht : LiveAt next t) (run : Exposes next t [] last .top) : Less (.code .top) t := by
   rintro c ⟨l, h, obs⟩
-  obtain ⟨b₁, plan₁⟩ := run.field_plan ht (.nil _)
-  obtain ⟨b₂, plan₂⟩ := obs.field_plan (LiveAt.of_bound le_rfl) (.nil _)
+  obtain ⟨b₁, plan₁⟩ := run.field_plan (fun _ _ h => pair_le_aConstructor h) ht (.nil _)
+  obtain ⟨b₂, plan₂⟩ := obs.field_plan (fun _ _ h => pair_le_aConstructor h) (LiveAt.of_bound le_rfl) (.nil _)
   let b := max b₁ (max b₂ (max h.binders.length h.args.length))
   let v : Nat → Bool := fun _ => false
   obtain ⟨ts, hs, rt⟩ := plan₁ b (Nat.le_max_left _ _) v
   obtain ⟨us, hu, ru⟩ := plan₂ b ((Nat.le_max_left _ _).trans (Nat.le_max_right _ _)) v
   let r := (ts ++ us).realize b
   have hfit := Tests.realize_fits ((hs.append hu).safe)
-  have ht' : exprValue b r v t = ⊤ := by
+  have ht' : exprValue aConstructor b r v t = ⊤ := by
     have he := rt r hfit.left []
-    change (⊤ : Behavior) ≤ exprValue b r v t at he
+    change (⊤ : Behavior) ≤ exprValue aConstructor b r v t at he
     exact _root_.le_top.antisymm he
-  have hnonzero : exprValue b r v (c.fill (.code .top)) ≠ ⊥ := by
+  have hnonzero : exprValue aConstructor b r v (c.fill (.code .top)) ≠ ⊥ := by
     have hscope := obs.live (LiveAt.of_bound le_rfl) (.nil _)
     let initial := h.binders.map (rigidValue b v)
     have hne : ¬ h.aligned (.sec l) := by

@@ -11,9 +11,9 @@ A = ⨆ { embed ⟦Term.adaptivePair d r s⟧ |
 
 Every indexed term is finite SKJ. Acceptance is a total Boolean test of an
 explicitly computed normal composite; no semantic admissibility oracle
-occurs in the indexing family. **A definability is now proved** at `f88067c`:
-the verified finite enumerator in `ADefinable.lean` implements this family.
-See [the A review guide](a-review.md).
+occurs in the indexing family. The [historical certificate implementation](quoted-enumerator.md)
+enumerates this family. The current finite term uses the packed-pair
+construction described in the [A review guide](a-review.md).
 
 The construction answers the normalization/density question by allowing
 adaptive finite projections. It does not prove normalization for every

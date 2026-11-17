@@ -1,8 +1,6 @@
 module
 
-public import Hstar.ABindSmallProgram
 public import Hstar.ABindBoxes
-import Hstar.GenericABindUnitContext
 import Hstar.StrictPairCompleteness
 
 /-! The two callbacks that require tests are visible at finite unfoldings. -/
@@ -11,7 +9,7 @@ import Hstar.StrictPairCompleteness
 
 set_option maxRecDepth 5000
 
-namespace Hstar.ABindSmall
+namespace Hstar.AConstructor
 
 open Observation (Behavior)
 open Observation.Behavior
@@ -80,4 +78,21 @@ theorem forgedFieldCallback_stage_two :
   apply div_eq_top_of_ne_bot
   exact packed_stack_ne_bot 1 s [⊥] (by simp)
 
-end Hstar.ABindSmall
+end Hstar.AConstructor
+
+namespace Hstar.ABindFieldBoxes
+
+open Observation (Behavior)
+open Observation.Behavior
+
+/-- The finite forwarding observation is also an observation of A. -/
+theorem forgedFieldCallback_top : app aConstructor (Algebra.denote forgedFieldCallback) = ⊤ := by
+  have h : AConstructor.stage 2 ≤ aConstructor := by
+    rw [AConstructor.stage, aConstructor, Term.aConstructor_def]
+    change unfold (Algebra.denote AConstructor.operatorTerm) 2 ≤
+      app (Algebra.denote .leastFixedPoint) (Algebra.denote AConstructor.operatorTerm)
+    rw [leastFixedPoint_apply]
+    exact unfold_le_fixed _ _
+  exact _root_.le_top.antisymm (AConstructor.forgedFieldCallback_stage_two ▸ app_mono h le_rfl)
+
+end Hstar.ABindFieldBoxes

@@ -63,7 +63,7 @@ theorem less_of_enlarged_realizations (dom : AssignedDominance) {n : Nat} {t u :
         let atoms := atomValue budget ((ts ++ extra budget).realize budget) (fun _ => false)
         t.denote atoms env ≤ u.denote atoms env) : Less t u := by
   rintro c ⟨last, head, run⟩
-  obtain ⟨budget, ts, hb, hs, hpos⟩ := run.realized_with (LiveAt.of_bound le_rfl) (.nil _)
+  obtain ⟨budget, ts, hb, hs, hpos⟩ := run.realized_with (fun _ _ h => pair_le_aConstructor h) (LiveAt.of_bound le_rfl) (.nil _)
     lower extra safe
   let atoms := atomValue budget ((ts ++ extra budget).realize budget) (fun _ => false)
   have hexact (a : Nat) : Algebra.comp (atoms (.retract a)) (atoms (.sec a)) =

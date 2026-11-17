@@ -1,7 +1,7 @@
 module
 
+public import Hstar.GenericABindDenote
 public import Hstar.GenericABindEtaEnvironment
-public import Hstar.GenericABindFieldModel
 public import Hstar.GenericABindDominance
 import Hstar.GenericABindApproximation
 import Mathlib.Data.List.Forall2
@@ -160,11 +160,11 @@ theorem retraction_free_forwarding_iff {next a : Nat} {t : HeadExpr Atom}
       ¬ ∃ last, BadForward next (HeadExpr.toNominal t) a last := by
   constructor
   · rintro h ⟨last, hb⟩
-    obtain ⟨budget, tests, d, hs, hbot, htop⟩ := hb.exact_discriminator ht ha
+    obtain ⟨budget, tests, d, hs, hbot, htop⟩ := hb.exact_discriminator (fun _ _ h => Behavior.pair_le_aConstructor h) ht ha
     let env := atomValue budget (tests.realize budget) (fun i => i == a)
     have hle := Behavior.app_mono (le_rfl : d ≤ d) (h env)
     rw [← HeadExpr.nominal_evalClosed] at hle
-    change Behavior.app d (exprValue budget (tests.realize budget) (fun i => i == a)
+    change Behavior.app d (exprValue Behavior.aConstructor budget (tests.realize budget) (fun i => i == a)
       (HeadExpr.toNominal t)) ≤ Behavior.app d (rigidValue budget (fun i => i == a) a) at hle
     rw [htop, hbot] at hle
     exact not_le_of_gt bot_lt_top hle

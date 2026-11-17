@@ -1,12 +1,10 @@
 module
 
-public import Hstar.DefinableClosure
+public import Hstar.GenericABindDenote
 import Hstar.ClockedStrictness
 import Hstar.GenericABindApproximation
 import Hstar.AdjointPairs
 import Mathlib.Data.List.Forall2
-public import Hstar.GenericABind
-import Hstar.GenericABindPure
 
 /-! Operational discharge for a pure callback and any pure pending
 arguments. The retraction-only proof uses strictness at each call. -/
@@ -125,7 +123,7 @@ private theorem one_field_iff (i : Fin 2) (f : Code) (xs : List Code) :
         obtain ⟨_, _, rfl⟩ := List.mem_map.mp hx
         exact .code _
       have ht : LiveAt 0 (n := 2) (.app (.code f) (.var i)) := .app (.code _) (.var _)
-      obtain ⟨budget, tests, safe, hpos⟩ := he.realized ht.openPair ha
+      obtain ⟨budget, tests, safe, hpos⟩ := he.realized (fun _ _ h => pair_le_aConstructor h) ht.openPair ha
       let atoms := atomValue budget (tests.realize budget) (fun _ => false)
       have hle : atoms (Fin.cases (.sec 0) (fun _ => .retract 0) i) ≤ ofCode (oneFieldCode i) := by
         refine Fin.cases ?_ (fun j => ?_) i
@@ -134,9 +132,9 @@ private theorem one_field_iff (i : Fin 2) (f : Code) (xs : List Code) :
           rw [← Behavior.denote_eq]
           apply (le_div_iff_strict _).mpr
           exact admissible_strict (tests.realize_exact safe 0).le
-      have hdenote : (xs.map Expr.code).map (exprValue budget (tests.realize budget) (fun _ => false)) =
+      have hdenote : (xs.map Expr.code).map (exprValue aConstructor budget (tests.realize budget) (fun _ => false)) =
           xs.map ofCode := by
-        simp only [List.map_map, Function.comp_def, exprValue, Expr.evalClosed, Expr.denote_code]
+        simp only [List.map_map, Function.comp_def, exprValue, Expr.evalClosedWith, Expr.denoteWith_code]
       rw [hdenote] at hpos
       have hx : ((Expr.var i : Expr 2).openPair 0).evalClosed atoms =
           atoms (Fin.cases (.sec 0) (fun _ => .retract 0) i) := by

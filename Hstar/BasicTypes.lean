@@ -3,7 +3,6 @@ module
 public import Hstar.AApplications
 public import Hstar.Boool
 import Hstar.AdjointPairs
-import Hstar.ConjugationCompleteness
 import Hstar.Div
 import Hstar.Semi
 import Hstar.TypeIntersection

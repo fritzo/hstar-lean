@@ -301,7 +301,7 @@ theorem sub_le_replayLimit (args : List (Expr 0)) (h : Head) (fuel : Nat) :
 
 theorem le_replayLimit_of_lt {k fuel : Nat} (hk : k < fuel) (args : List (Expr 0)) (h : Head) :
     k ≤ replayLimit args h fuel :=
-  (show k ≤ fuel - 1 by omega).trans (sub_le_replayLimit args h fuel)
+  Nat.le_trans (show k ≤ fuel - 1 by omega) (sub_le_replayLimit args h fuel)
 
 def ReplayOn (extra : ProjectionExtension) (fuel : Nat)
     (accepts : List PairChoice → CodeAssignment → Expr 0 → Code → Prop) : Prop :=

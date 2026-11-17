@@ -1,8 +1,6 @@
 module
 
 public import Hstar.ADefinable
-public import Hstar.PolynomialCasts
-public import Hstar.SemiJoin
 import Hstar.AApplications
 import Hstar.ArgumentMasks
 import Hstar.PolynomialErasure

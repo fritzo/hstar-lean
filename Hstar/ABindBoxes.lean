@@ -1,15 +1,11 @@
 module
 
 public import Hstar.AApplications
-public import Hstar.ContinuationPairs
-public import Hstar.PolynomialShape
 import Hstar.AReduction
 import Hstar.AdjointPairs
 import Hstar.BohmStrictness
 import Hstar.CallbackObservations
 import Hstar.ExactStrictness
-import Hstar.PolynomialCasts
-import Hstar.ZeroCompositeDensity
 import Mathlib.Order.CompleteLattice.Basic
 
 /-! Box pairs are exact and approximate a specific two-field binder, but

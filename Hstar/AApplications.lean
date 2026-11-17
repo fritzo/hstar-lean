@@ -1,7 +1,6 @@
 module
 
 public import Hstar.ADefinable
-public import Hstar.HeadExposure
 import Hstar.AdjointPairs
 import Hstar.ExactDensity
 
@@ -22,6 +21,12 @@ theorem aConstructor_trace_iff (args : List Code) :
   change args ∈ (Completion.embed (Algebra.denote .aConstructor)).carrier ↔ _
   rw [Completion.aConstructor_eq_A]
   exact Completion.mem_A args
+
+theorem pair_le_aConstructor {r s : Behavior} (h : Algebra.Admissible r s) :
+    Algebra.pair r s ≤ aConstructor := by
+  apply (traces_le_iff _ _).mp
+  intro args hargs
+  exact (aConstructor_trace_iff args).mpr ⟨r, s, h, hargs⟩
 
 private theorem traces_app_code_iff (f : Behavior) (x : Code) (args : List Code) :
     args ∈ (app f (ofCode x)).traces ↔ x :: args ∈ f.traces := by

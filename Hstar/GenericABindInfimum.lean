@@ -131,7 +131,7 @@ theorem contextual_retraction_unit_of_balanced {base a : Nat} {m : Expr 0}
     (hm : LiveAt base m) (ha : a < base) (hbal : BalancedInputAt a base m) :
     Less m ((Expr.atom (.sec a)).app ((Expr.atom (.retract a)).app m)) := by
   rintro c ⟨last, head, run⟩
-  obtain ⟨b, ts, hs, hpos⟩ := run.realized (LiveAt.of_bound le_rfl) (.nil _)
+  obtain ⟨b, ts, hs, hpos⟩ := run.realized (fun _ _ h => pair_le_aConstructor h) (LiveAt.of_bound le_rfl) (.nil _)
   let atoms := atomValue b (ts.realize b) (fun _ => false)
   obtain ⟨ps, hchoice⟩ := (c.fill m).denote_finite_choice atoms Fin.elim0 hpos
   classical

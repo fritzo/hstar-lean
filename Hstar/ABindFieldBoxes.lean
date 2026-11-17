@@ -1,14 +1,13 @@
 module
 
 public import Hstar.ZeroCompositeDensity
-public import Hstar.AApplications
-import Hstar.AReduction
 import Hstar.ArgumentMasks
 import Hstar.BohmStrictness
 import Hstar.GenericHeadTests
 import Hstar.NormalReadback
 import Hstar.StrictPairCompleteness
 import Mathlib.Data.List.OfFn
+import Hstar.ScopedExpr
 
 /-! Field-storing sections and exact retractions with several independent tests. -/
 
@@ -208,31 +207,5 @@ theorem forgedFieldCallback_apply (r s : Behavior) :
   simp only [forgedFieldCallback, Expr.denote_closeFin, Expr.eval_bindFin_apply,
     Algebra.eval, Fin.cases_zero, denote_bottom]
   rfl
-
-/-- A single exact pair passes the observation missed by the small sample. -/
-theorem forgedFieldCallback_top : app aConstructor (Algebra.denote forgedFieldCallback) = ⊤ := by
-  let sec := pack 1
-  let test := fieldTest 1 0 .div (fun _ => ⊥)
-  let r := retraction 1 [test]
-  have ht : SafeTest 1 test := safe_field_test 1 0 .div _ (by rw [denote_div, div_bot])
-  have hr : Algebra.Admissible r sec :=
-    (retraction_exact 1 [test] (by simpa only [List.mem_singleton, forall_eq])).le
-  apply aBind_top_of_instance (Algebra.denote forgedFieldCallback) [] hr
-  rw [applyList, forgedFieldCallback_apply]
-  have hsec : app sec sec ≠ ⊥ := by
-    intro hb
-    have he := section_apply 1 sec (⊤ : Behavior) (fun _ => ⊥)
-    change applyList (app sec sec) _ = _ at he
-    rw [hb, applyList_bot, top_apply, applyList_top] at he
-    exact _root_.bot_ne_top he
-  have htest : app test (app (Algebra.denote .k) (app (app sec ⊥) (app sec sec))) = ⊤ := by
-    change app (fieldTest 1 0 .div (fun _ => ⊥)) _ = _
-    rw [fieldTest, stackMap_apply, List.ofFn_succ, List.ofFn_zero, List.reverse_singleton]
-    simp only [List.singleton_append, applyList, k_apply]
-    have he := section_apply 1 (⊥ : Behavior) (fieldSelector 1 0 .div) (fun _ => app sec sec)
-    rw [fieldSelector_apply, denote_div, div_eq_top_of_ne_bot hsec] at he
-    simpa only [List.ofFn_succ, List.ofFn_zero, List.reverse_singleton, List.singleton_append,
-      applyList] using he
-  exact _root_.le_top.antisymm (htest ▸ app_mono (test_le_retraction (by simp)) le_rfl)
 
 end Hstar.ABindFieldBoxes

@@ -1,5 +1,9 @@
 # The verified accepted-pair enumerator
 
+This guide records the certificate-based implementation present at
+`a96feb6`. Use that revision for its file paths and reproduction commands.
+The current witness is described in the [A review guide](a-review.md).
+
 The finite SKJ implementation is complete. `ADefinable.lean` assembles its
 explicit witness and proves equality with A at commit `f88067c`.
 See [the A review guide](a-review.md) for the mathematical argument and checks.

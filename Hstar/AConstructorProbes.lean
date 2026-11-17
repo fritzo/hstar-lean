@@ -3,17 +3,16 @@ module
 public import Hstar.GenericABindProbePlan
 import Mathlib.Data.List.Forall2
 import Mathlib.Data.List.OfFn
-import Hstar.AReduction
 import Hstar.AdjointPairs
 public import Hstar.ScopedExpr
-import Hstar.GenericABindCharacterization
+import Hstar.GenericABindBasis
 
 /-! Forwarding through one fresh pair suffices for each field in the
 finite head-replay plans. -/
 
 @[expose] public section
 
-namespace Hstar.ABindSmall
+namespace Hstar.AConstructor
 
 open Observation (Behavior Completion)
 open Observation.Behavior
@@ -103,14 +102,25 @@ theorem forward_apply (a u v x : Behavior) : app (forward a u v) x = app a (call
 def forwardTest (a : Behavior) (n : Nat) (i : Fin n) : Behavior :=
   forward a (feed n i) (project n i)
 
-theorem forwardTest_safe {a : Behavior} (ha : a ≤ aConstructor) (n : Nat) (i : Fin n) :
+private theorem app_eq_bot_of_embed_le_A {a : Behavior}
+    (ha : Completion.embed a ≤ Completion.A) (f : Behavior)
+    (hf : ∀ r s, Algebra.Admissible r s → app (app f r) s = ⊥) : app a f = ⊥ := by
+  obtain ⟨t, ht⟩ := exists_term f
+  rw [Behavior.denote_eq] at ht
+  by_contra hn
+  have htrace : [Observation.Code.ofTerm t] ∈ a.traces :=
+    (trace_iff_applyList_ne_bot _ _).mpr (by simpa only [ht, List.map_cons, List.map_nil, applyList] using hn)
+  obtain ⟨r, s, hs, hpos⟩ := (Completion.mem_A _).mp (ha htrace)
+  have hne := (trace_iff_applyList_ne_bot _ _).mp hpos
+  simp only [List.map_cons, List.map_nil, applyList, Behavior.pair_apply, ht, hf r s hs, ne_self_iff_false] at hne
+
+theorem forwardTest_safe {a : Behavior} (ha : Completion.embed a ≤ Completion.A) (n : Nat) (i : Fin n) :
     SafeTest n (forwardTest a n i) := by
   intro x
   rw [forwardTest, forward_apply]
-  apply le_antisymm ?_ _root_.bot_le
-  refine (app_mono ha le_rfl).trans ((aConstructor_head_le_iff _ [] _).mpr ?_)
+  apply app_eq_bot_of_embed_le_A ha
   intro r s hs
-  rw [applyList, callback_apply, feed_apply, project_apply]
+  rw [callback_apply, feed_apply, project_apply]
   let fs := fields i (app s ⊥)
   let k := fieldSelectorAt n i r
   have h := GenericABind.pack_stack n x k fs [] (by simp [fs, fields])
@@ -118,13 +128,13 @@ theorem forwardTest_safe {a : Behavior} (ha : a ≤ aConstructor) (n : Nat) (i :
   rw [applyList_append] at h
   change app (applyList (app (pack n) x) fs) k = _ at h
   rw [h, fieldSelectorAt_apply _ _ _ _ _ (by simp [fs, fields]) (app s ⊥) ?_]
-  · exact (Algebra.admissible_iff r s).mp hs ⊥
+  · exact ((Algebra.admissible_iff r s).mp hs ⊥).antisymm _root_.bot_le
   · simp [fs, fields, i.isLt]
 
 def retract (a : Behavior) (n : Nat) : Behavior :=
   retraction n (arityTest n :: List.ofFn (forwardTest a n))
 
-theorem retract_exact {a : Behavior} (ha : a ≤ aConstructor) (n : Nat) :
+theorem retract_exact {a : Behavior} (ha : Completion.embed a ≤ Completion.A) (n : Nat) :
     Algebra.comp (retract a n) (pack n) = (Algebra.denote .identity : Behavior) := by
   apply retraction_exact
   intro d hd
@@ -181,12 +191,10 @@ theorem plannedTest_le {a : Behavior}
     exact (app_mono (applyList_mono₂ le_rfl (completeFields_le i hlen hs)) hsel).trans hp
 
 /-- A is the least behavior containing all its own width instances.
-This uses the completed supremum supplied by generic head adequacy. -/
-theorem aConstructor_le_of_widths {a : Behavior}
-    (ha : ∀ n, Algebra.pair (retract a n) (pack n) ≤ a) : aConstructor ≤ a := by
-  apply (Completion.embed_le_iff _ _).mp
-  change Completion.embed (Algebra.denote .aConstructor : Behavior) ≤ _
-  rw [Completion.aConstructor_eq_A, Completion.A_eq_sSup_plannedPairs]
+The packed-pair basis reduces the comparison to finite replay tests. -/
+theorem A_le_embed_of_widths {a : Behavior}
+    (ha : ∀ n, Algebra.pair (retract a n) (pack n) ≤ a) : Completion.A ≤ Completion.embed a := by
+  rw [Completion.A_eq_sSup_plannedPairs]
   apply sSup_le
   rintro _ ⟨n, tests, hs, rfl⟩
   apply (Completion.embed_le_iff _ _).mpr
@@ -198,12 +206,9 @@ theorem aConstructor_le_of_widths {a : Behavior}
     exact sup_le (plannedTest_le ha (hs d List.mem_cons_self))
       (ih (fun e he => hs e (List.mem_cons_of_mem _ he)))
 
-theorem pair_retract_le_aConstructor {a : Behavior} (ha : a ≤ aConstructor) (n : Nat) :
-    Algebra.pair (retract a n) (pack n) ≤ aConstructor :=
-  by
-    apply le_of_app_le
-    intro f
-    rw [Behavior.pair_apply]
-    exact aBind_instance_le f [] (retract_exact ha n).le
+theorem embed_pair_retract_le_A {a : Behavior} (ha : Completion.embed a ≤ Completion.A)
+    (n : Nat) : Completion.embed (Algebra.pair (retract a n) (pack n)) ≤ Completion.A := by
+  intro args h
+  exact (Completion.mem_A args).mpr ⟨_, _, (retract_exact ha n).le, h⟩
 
-end Hstar.ABindSmall
+end Hstar.AConstructor

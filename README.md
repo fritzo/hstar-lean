@@ -80,18 +80,10 @@ counterpart, including the recursive number types NUUM and NUM,
 and NUM's successor SUCC and predecessor PRED. The
 [basic type review guide](doc/types-review.md) records the exact statements.
 
-The recursive witness `ABindSmall.term` has 18,924 expanded SKJ leaves.
-`ABindSmall.term_eq_A` proves equality with the specified completed
-supremum. It generates exact sections of increasing width and builds
-their arity and forwarding tests by recursion. See the
-[compact construction](doc/generic-abind-audit.md#the-recursive-a-term).
-
-The certificate witness enumerates finite certificates, checks normalization and
-admissibility, and interprets the accepted masked pairs. Adaptive-mask
-density proves that these outputs have supremum exactly A. Both the checker
-and its finite SKJ compilation have proved execution semantics; no host
-computability assumption is used. See the [proof review guide](doc/a-review.md)
-and [checker implementation](doc/quoted-enumerator.md).
+The canonical `Term.aConstructor` uses 18,924 expanded SKJ leaves. It
+generates exact sections of increasing width and builds their arity and
+forwarding tests by recursion. The [proof review guide](doc/a-review.md)
+traces the equality with the completed supremum.
 
 | Result | Status and entry point |
 | --- | --- |
@@ -151,9 +143,9 @@ the copy/join seed has orientation `(W,joinArgs)`.
 The [proof plan](doc/proof-plan.md) records the completed basic type milestone
 and future questions. [Basic type organization](doc/basic-types.md) describes
 the shared proof interfaces and boundaries for generic dispatch. The
-[completed A argument](doc/a-proof.md) records the earlier dependency plan;
-the [A review guide](doc/a-review.md) gives its main dependencies and
-reproduction commands. The earlier [SEMI review checkpoint](doc/review-checkpoint.md)
+[A review guide](doc/a-review.md) gives the current proof dependencies and
+reproduction commands. The [historical A argument](doc/a-proof.md)
+records the earlier dependency plan. The [SEMI review checkpoint](doc/review-checkpoint.md)
 and [archived development history](doc/proof-history.md) retain prior milestones.
 The [module guide](doc/modules.md) indexes the library, and the generated
 [module index](doc/module-index.md) lists every module in dependency order.

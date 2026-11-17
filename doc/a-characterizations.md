@@ -44,10 +44,9 @@ required. The names retraction and section retain this inequality convention.
 
 3. **Constructive: an explicit finite closed SKJ term.**
    `Term.aConstructor` is a concrete term whose denotation, embedded into the
-   completion, equals the specified supremum. Its finite program enumerates
-   certificates, checks them, and interprets the accepted pairs. The parser,
-   checker, compiler, soundness, and observation coverage are all proved;
-   the result supplies the implementation itself, beyond host computability.
+   completion, equals the specified supremum. Its finite program generates
+   packed sections by width and uses recursive forwarding tests. Generic
+   head replay proves coverage, and the width loop is compiled to SKJ.
    `Term.aConstructor_def` equates the name with the explicit term
    `Term.aConstructorBody`; the name is kernel-opaque so that downstream
    proofs never unfold the compiled program.
@@ -124,7 +123,7 @@ finitely many algebraic laws force the full least-upper-bound property.
 Compared with the supremum specification, they characterize leastness
 without an explicit quantifier over all upper bounds. For example, the
 equation `A B = I` is immediately available to a client of the specification;
-for the certificate-enumerating implementation it is a global correctness
+for the recursive implementation it is a global correctness
 property, not just one finite computation to reduce.
 
 This is the role of **algebraic specification** and **representation

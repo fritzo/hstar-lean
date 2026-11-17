@@ -1,6 +1,6 @@
 module
 
-public import Hstar.GenericABindFieldModel
+public import Hstar.GenericABindDenote
 public import Hstar.BasicTypes
 import Hstar.GenericABindApproximation
 import Hstar.Semi
@@ -22,7 +22,7 @@ theorem BadForward.concrete_semi_top {a last : Nat} {t : Expr 1} (ht : LiveAt a 
       app (app rawSemi ((.lam t : Expr 0).evalClosed atoms)) ⊥ = ⊤ := by
   have hlive := (ht.weaken (Nat.le_succ a)).beta (.atom (.rigid a) (Nat.lt_succ_self _))
   obtain ⟨budget, tests, d, hs, hbot, htop⟩ :=
-    h.exact_discriminator hlive (Nat.lt_succ_self _)
+    h.exact_discriminator (fun _ _ h => pair_le_aConstructor h) hlive (Nat.lt_succ_self _)
   let v := fun i => i == a
   let atoms := atomValue budget (tests.realize budget) v
   let f := (.lam t : Expr 0).evalClosed atoms
@@ -32,8 +32,8 @@ theorem BadForward.concrete_semi_top {a last : Nat} {t : Expr 1} (ht : LiveAt a 
     have hbound := app_mono hle (le_rfl : marker ≤ marker)
     rw [Observation.Behavior.identity_apply] at hbound
     have he : app f marker =
-        exprValue budget (tests.realize budget) v (t.beta (.atom (.rigid a))) := by
-      simp only [f, Expr.evalClosed, exprValue, Expr.denote_beta, Expr.denote_lam_apply,
+        exprValue aConstructor budget (tests.realize budget) v (t.beta (.atom (.rigid a))) := by
+      simp only [f, exprValue, Expr.evalClosed, Expr.evalClosedWith, Expr.denoteWith_aConstructor, Expr.denote_beta, Expr.denote_lam_apply,
         Expr.denote_atom]
       rfl
     have hd := app_mono (le_rfl : d ≤ d) hbound

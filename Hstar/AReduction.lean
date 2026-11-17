@@ -1,9 +1,7 @@
 module
 
 public import Hstar.AApplications
-public import Hstar.ScopedExpr
 import Hstar.AdjointPairs
-import Hstar.SemiCandidate
 
 /-!
 # Sound equations, bounds, and a sharing obstruction for A reduction
@@ -168,13 +166,6 @@ theorem crossBoundPairTest_apply (p q : Behavior) :
   simp only [Term.crossBoundPairTest, Expr.denote_closeFin, Expr.eval_bindFin_apply,
     Algebra.eval, Fin.cases_zero, denote_bottom]
   rfl
-
-private theorem pair_le_aConstructor {r s : Behavior} (h : Algebra.Admissible r s) :
-    Algebra.pair r s ≤ aConstructor := by
-  apply le_of_app_le
-  intro f
-  rw [pair_apply]
-  exact aBind_instance_le f [] h
 
 theorem aBind_duplicate_le :
     app aConstructor (Algebra.denote .duplicateBoundPair) ≤

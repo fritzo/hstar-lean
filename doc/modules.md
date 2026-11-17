@@ -15,9 +15,10 @@ specification, see [A characterizations](a-characterizations.md).
   box approximation of `⟨r TOP, s BOT⟩`, and strict incompleteness of boxes
   for A. [`ABindFieldBoxes.lean`](../Hstar/ABindFieldBoxes.lean) retains
   section arguments for safe forwarding tests.
-- [`ABindSmall.lean`](../Hstar/ABindSmall.lean) proves the width-indexed
-  forwarding construction sound and complete at its least fixed point.
-  [`ABindSmallProgram.lean`](../Hstar/ABindSmallProgram.lean) compiles the
+- [`AConstructorProbes.lean`](../Hstar/AConstructorProbes.lean) proves the width-indexed
+  forwarding tests safe for any recursive argument below A, and proves
+  that the width instances of a behavior suffice to majorize A.
+  [`AConstructorProgram.lean`](../Hstar/AConstructorProgram.lean) compiles the
   telescope loop to finite SKJ and proves equality with the specified A.
 - [`GenericABind.lean`](../Hstar/GenericABind.lean): locally nameless head
   machine with finite structural forwarding defects.
@@ -50,9 +51,14 @@ specification, see [A characterizations](a-characterizations.md).
   exact concrete forwarding comparison and per-probe payload coverage
   for retraction-free symbolic programs.
 - [`GenericABindComplete.lean`](../Hstar/GenericABindComplete.lean):
-  unconditional dominance and closed SKJA adequacy.
+  unconditional dominance for flat callbacks.
+  [`GenericABindBasis.lean`](../Hstar/GenericABindBasis.lean) uses the
+  corresponding finite replay to prove density of the packed, safe, and
+  exact families directly in the completion.
+  [`GenericABindConcreteAdequacy.lean`](../Hstar/GenericABindConcreteAdequacy.lean)
+  proves closed SKJA adequacy for the canonical term.
   [`GenericABindCharacterization.lean`](../Hstar/GenericABindCharacterization.lean)
-  adds the operational characterization and exact-pair supremum.
+  gives the operational characterization.
   [`UnionDemand.lean`](../Hstar/UnionDemand.lean) replays bounded probes
   through a virtual choice, and [`UnionProjection.lean`](../Hstar/UnionProjection.lean)
   projects an admissible retraction call onto one strictly cheaper payload.
@@ -88,6 +94,8 @@ specification, see [A characterizations](a-characterizations.md).
   closure from admissible instance absorption or directed closure instances.
 - [`GenericABindApproximation.lean`](../Hstar/GenericABindApproximation.lean):
   one exact SKJ pair per name in a complete successful head derivation.
+  [`GenericABindSemantics.lean`](../Hstar/GenericABindSemantics.lean)
+  parameterizes the denotation by its binder for use in replay.
   [`GenericABindSoundness.lean`](../Hstar/GenericABindSoundness.lean) checks
   the generic-to-concrete direction of closed SKJA convergence.
   [`ABindLocalBounds.lean`](../Hstar/ABindLocalBounds.lean) gives concrete
@@ -244,10 +252,7 @@ specification, see [A characterizations](a-characterizations.md).
 
 - [`Hstar/ADefinable.lean`](../Hstar/ADefinable.lean): the explicit finite SKJ
   witness `Term.aConstructor`, its exact equality with A, and `a_definable`.
-  [`CheckedDescriptorTreeProgram.lean`](../Hstar/CheckedDescriptorTreeProgram.lean)
-  composes the complete verified admission checker;
-  [`CheckedPairTreeProgram.lean`](../Hstar/CheckedPairTreeProgram.lean) parses
-  its arbitrary raw input. See [the review guide](a-review.md).
+  See [the review guide](a-review.md).
 - [`Hstar/ALeastness.lean`](../Hstar/ALeastness.lean): current A source rules
   imply semantic leastness for concrete definable candidates. The callback
   bound, composition test, and argument-position inequality force a candidate
@@ -271,23 +276,10 @@ specification, see [A characterizations](a-characterizations.md).
   [`PolynomialClosure.lean`](../Hstar/PolynomialClosure.lean) prove the shared
   finite rounding and arbitrary-source naturality argument. See
   [the proof notes](polymorphic-types.md).
-- [`NormalizationExecutionTreeProgram.lean`](../Hstar/NormalizationExecutionTreeProgram.lean)
-  and [`EtaCompareTreeProgram.lean`](../Hstar/EtaCompareTreeProgram.lean): exact
-  execution of normalization certificates and finite eta/identity comparison.
-
-- [`Hstar/TreeProgram.lean`](../Hstar/TreeProgram.lean) and
-  [`Hstar/QuotedTermEvaluation.lean`](../Hstar/QuotedTermEvaluation.lean): a
-  first-order recursive tree language with a verified finite SKJ compiler,
-  including calls to separately compiled helpers, and a finite SKJ
-  interpreter correct on every quoted SKJ term. The accepted-pair checker
-  is implemented in this language with total finite executions.
-
-- [`Hstar/QuotedTree.lean`](../Hstar/QuotedTree.lean) and
-  [`Hstar/QuotedTreeEnumeration.lean`](../Hstar/QuotedTreeEnumeration.lean): Scott
-  quotation of finite binary trees and one finite SKJ callback enumerator.
+- [`Hstar/QuotedTree.lean`](../Hstar/QuotedTree.lean): Scott quotation of
+  finite binary trees.
   Its output is exactly the completed supremum of a callback's outputs on
-  all coherent finite quotes. The checked-descriptor program and direct interpreter
-  instantiate this enumerator in the A witness.
+  all coherent finite quotes.
 
 - [`Hstar/AdaptiveSubstitution.lean`](../Hstar/AdaptiveSubstitution.lean),
   [`Hstar/AdaptiveMasks.lean`](../Hstar/AdaptiveMasks.lean), and
@@ -297,8 +289,7 @@ specification, see [A characterizations](a-characterizations.md).
 - [`Hstar/AdaptivePairNormal.lean`](../Hstar/AdaptivePairNormal.lean) and
   [`Hstar/AdaptiveDensity.lean`](../Hstar/AdaptiveDensity.lean): computed normal
   composites and exact Boolean admission tests at every adaptive rank; A is
-  exactly the supremum of the accepted finite SKJ family. The finite SKJ
-  enumerator implementing that family is assembled in `ADefinable.lean`.
+  exactly the supremum of the accepted finite SKJ family.
 
 - [`Hstar/MaskChain.lean`](../Hstar/MaskChain.lean),
   [`Hstar/CutSubstitutionLaws.lean`](../Hstar/CutSubstitutionLaws.lean),
@@ -376,8 +367,7 @@ specification, see [A characterizations](a-characterizations.md).
   [`Hstar/MaskDensity.lean`](../Hstar/MaskDensity.lean): finite hereditary
   eta masks retain whole correlated pair observations at all sufficient
   depths and preserve admissibility. A is unchanged by restricting to
-  arbitrarily deep masks. Adaptive normalization and the checked finite
-  enumerator complete A; see [the route and its limits](eta-mask-route.md).
+  arbitrarily deep masks. See [the adaptive construction](eta-mask-route.md).
 - [`Hstar/TypedCallbacks.lean`](../Hstar/TypedCallbacks.lean): a logical
   relation proves that `(push,pull)` covers every successful simply typed
   callback with `S : β → α`, `R : α → β`, including higher-order results.
@@ -689,89 +679,6 @@ specification, see [A characterizations](a-characterizations.md).
 - [`lakefile.toml`](../lakefile.toml): library configuration, with implicit free
   variables disabled and warnings treated as errors.
 
-
-- `TreeCode`, `TreeDecorationCode`, and `TreeNormalizationCode`: scoped finite
-  syntax decoders and exact certificate round trips.
-- `CheckedPair`: total certificate admission checker with proved soundness,
-  coverage, and `A_eq_sSup_checkedTrees`; its tree-program realizer remains.
-
-- `TreeSyntax`, `TreeFunctions`, `TreeDispatch`, and `TreeOptionProgram`: checked
-  scope operations, total program realizers, finite dispatch, and option sequencing.
-- `ProjectionTreeProgram`: actual finite recursive parser with a finite execution
-  and exact agreement with `getProjection` on every finite input.
-
-- `BoundedNatTreeProgram` and `ProgramTreeProgram`: compiled variable-bound
-  checking and exact scoped cut-program parsing, including binders and cuts.
-
-- `TreeListProgram` and `SyntaxListTreeProgram`: an explicit parameterized
-  recursive list parser, instantiated for projection and scoped program lists.
-- `TreeParserBuilders`: checked tree views, tuple construction, and syntactic
-  guards used by certificate validation.
-
-- `TreeRelationListProgram`: an explicit checker for indexed lists of
-  certificates; validates all three list shapes and calls a declared element checker.
-
-- `DecorationTreeProgram` and `DecorationListTreeProgram`: finite recursive
-  refinement checkers, exactly matching the typed decoration decoders on
-  valid declared source/target syntax; executions are proved on arbitrary raw codes.
-
-- `ShiftTreeProgram` and `ReplaceTreeProgram`: actual compiled capture-avoiding
-  syntax operations, including exact agreement with `CutProgram.substZero` for
-  beta-certificate checking; lambda and kappa depth changes are distinguished.
-
-- `ProjectionCompositionTreeProgram` and `CertificateTreeOperations`: exact
-  finite projection composition/folding, source application and cut-chain construction,
-  ignored-argument masks, list shape/length operations, and syntactic zero guards.
-
-- `NormalizationTreeProgram`: concrete single/list normalization-certificate
-  protocol and all 13 rule clauses, with exact total execution agreeing with
-  the typed decoders. Termination follows certificate size while source
-  syntax and binding scope may change.
-
-- `OptimizedAbstraction`: elimination of unused bound variables and K/B/C/S
-  bracket abstraction, with correctness in every combinatory algebra. The
-  finite tree-program compiler uses this implementation.
-
-- `ScopedExpr`: finite scoped lambda and Scott case-analysis builders for the
-  existing SKJ expressions, using compact verified abstraction.
-- `QuotedProjectionEvaluation` and `QuotedProgramEvaluation`: direct finite
-  interpreters for projection and de Bruijn/kappa quotations, with correctness
-  under arbitrary represented environments.
-- `QuotedPairDescriptor`: interpretation of compact masked pair descriptors,
-  exact agreement with the host checker, and final A witness assembly from
-  an actual realization of the remaining checked-descriptor algorithm.
-
-- `BohmTreeCode` and `BohmWeightTreeProgram`: finite normal-tree/list codes
-  and a verified Scott-numeral weight computation for comparison fuel.
-- `IndexRenamingCode`, `BohmRenamingTreeProgram`, and
-  `BohmVariableApplicationProgram`: executable finite index maps, renaming
-  under lambda/kappa, and exact normal application to a variable. These
-  supply the binding operations required by projection normalization.
-
-- `ProjectionNormalizerTreeProgram`: one four-mode recursive program with
-  exact executions for every finite projection cut, projected neutral spine,
-  variable mask, and argument mask. This implements the normalizer used in
-  the checked pair's composite, without a general normalization oracle.
-
-- `ExecutableDecorationCode` and `ExecutableNormalizationCode`: checked
-  certificate encodings retaining the constructor operands needed for
-  execution. Existing validator realizers now return these codes exactly.
-- `DecorationRootTreeProgram`, `DecorationRenamingTreeProgram`, and
-  `DecorationCompositionTreeProgram`: exact root-mask decomposition,
-  finite-map renaming, and composition of checked decorations/lists.
-
-- `DecorationSubstitutionTreeProgram`: typed finite substitution objects,
-  shared replacement data, binder lifts, and verified capture-avoiding
-  substitution on checked decorations, including the exact beta instance.
-
-- `DecorationListOperationsTreeProgram`: exact application/chain operations,
-  length, and prefix removal for checked decoration lists, supplying the
-  list manipulations used by ignored-prefix normalization.
-
-- `IgnoredNormalTreePrograms`: executable projection flags, residual
-  codomains, ignored normal prefixes, subtraction, and ignored-prefix cuts.
-- `NormalizationWork`: typed finite work items and a pure-tree equation for
-  projected application, used by certificate execution.
-- `NormalizationExecutionTreeProgram`: all certificate-execution clauses;
-  projected work resolution is verified from child-certificate execution.
-  The single/list certificate induction remains an explicit obligation.
+- `OptimizedAbstraction` proves correctness of K/B/C/S bracket abstraction
+  in every combinatory algebra. `ScopedExpr` supplies finite scoped lambda
+  and Scott case-analysis builders using this abstraction.

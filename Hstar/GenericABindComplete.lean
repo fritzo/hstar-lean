@@ -1,7 +1,6 @@
 module
 
 public import Hstar.GenericABindReplayFields
-import Hstar.GenericABindApproximation
 import Hstar.UnionProjection
 import Hstar.GenericABindChoiceClock
 import Hstar.ClockedStrictness
@@ -331,14 +330,5 @@ theorem dynamic_balanced_retraction : DynamicBalancedRetractionStep := by
   exact ⟨last, h, hr⟩
 
 theorem dominance : Dominance := dominance_of_dynamic_retraction dynamic_balanced_retraction
-
-theorem callback_adequacy (f : Term) (xs : List Term) :
-    CallbackConverges f xs ↔
-      applyList (app aConstructor (Algebra.denote f)) (xs.map Algebra.denote) ≠ ⊥ :=
-  single_binder_adequacy dominance approximation f xs
-
-theorem closed_adequacy (m : SKJA) :
-    Observes (m.insert genericA) ↔ Observation.Converges (m.compile (.ofTerm .aConstructor)) :=
-  closed_adequacy_of_dynamic_retraction dynamic_balanced_retraction m
 
 end Hstar.GenericABind

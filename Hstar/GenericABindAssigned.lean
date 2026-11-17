@@ -1,8 +1,9 @@
 module
 
-public import Hstar.GenericABindFiniteChoice
-public import Hstar.GenericABindFieldModel
 import Hstar.GenericABindSoundness
+public import Hstar.GenericABindDenote
+public import Hstar.GenericABindFiniteChoice
+import Hstar.GenericABindConcreteAdequacy
 
 /-! Dynamic concrete choice semantics for the extended syntax, with one
 admissible assignment to all live names and a fresh choice per binder. -/
@@ -13,49 +14,6 @@ namespace Hstar.GenericABind
 
 open Observation (Behavior Code HeadExpr)
 open Observation.Behavior
-
-def Expr.choiceCore {n : Nat} (t : Expr n) :
-    Hstar.Expr ((Atom ⊕ Unit) ⊕ Fin n) :=
-  t.toCoreBy Sum.inl (.var (.inr ()))
-
-def Expr.denoteWith {n : Nat} (ctor : Behavior) (atoms : Atom → Behavior)
-    (env : Fin n → Behavior) (t : Expr n) : Behavior :=
-  Algebra.eval (Sum.elim (Sum.elim atoms (fun _ => ctor)) env) t.choiceCore
-
-theorem Expr.denoteWith_lam_apply {n : Nat} (ctor : Behavior) (atoms : Atom → Behavior)
-    (env : Fin n → Behavior) (t : Expr (n + 1)) (x : Behavior) :
-    Behavior.app (t.lam.denoteWith ctor atoms env) x = t.denoteWith ctor atoms (Fin.cases x env) :=
-  abstractCore_apply _ _ t.choiceCore x
-
-theorem Expr.denoteWith_bind {n : Nat} (ctor : Behavior) (atoms : Atom → Behavior)
-    (env : Fin n → Behavior) (t : Expr (n + 2)) :
-    t.bind.denoteWith ctor atoms env = Behavior.app ctor (t.lam.lam.denoteWith ctor atoms env) := rfl
-
-theorem Expr.denoteWith_aConstructor {n : Nat} (t : Expr n) (atoms : Atom → Behavior)
-    (env : Fin n → Behavior) :
-    t.denoteWith aConstructor atoms env = t.denote atoms env := by
-  induction t with
-  | var | atom | code => rfl
-  | app f x hf hx =>
-    change Behavior.app (f.denoteWith _ _ _) (x.denoteWith _ _ _) =
-      Behavior.app (f.denote _ _) (x.denote _ _)
-    rw [hf, hx]
-  | join f x hf hx =>
-    change Behavior.app (Behavior.app (Algebra.denote .j) (f.denoteWith _ _ _)) (x.denoteWith _ _ _) =
-      Behavior.app (Behavior.app (Algebra.denote .j) (f.denote _ _)) (x.denote _ _)
-    rw [hf, hx]
-  | lam t ht =>
-    apply Observation.Behavior.ext
-    intro x
-    rw [denoteWith_lam_apply, denote_lam_apply, ht]
-  | bind t ht =>
-    rw [denoteWith_bind, denote_bind]
-    congr 1
-    apply Observation.Behavior.ext
-    intro r
-    apply Observation.Behavior.ext
-    intro s
-    rw [denoteWith_lam_apply, denoteWith_lam_apply, denote_lam_apply, denote_lam_apply, ht]
 
 def PairChoice.joinValue (ps : List PairChoice) : Behavior := Algebra.denote (PairChoice.joinTerm ps)
 

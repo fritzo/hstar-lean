@@ -1,8 +1,8 @@
 module
 
 public import Hstar.GenericABindContexts
-public import Hstar.AApplications
-import Hstar.GenericABindPure
+public import Hstar.HeadExposure
+public import Hstar.GenericABindPure
 
 /-! The two directions for a single binder give a single-binder
 convergence theorem. Substitution throughout SKJA requires a comparison
@@ -52,23 +52,6 @@ def Approximation : Prop := ∀ (f : Term) (xs : List Term),
   ∃ r s : Behavior, Algebra.Admissible r s ∧
     applyList (app (app (Algebra.denote f) r) s) (xs.map Algebra.denote) ≠ ⊥
 
-theorem single_binder_adequacy (dom : Dominance) (approx : Approximation)
-    (f : Term) (xs : List Term) :
-    CallbackConverges f xs ↔
-      applyList (app aConstructor (Algebra.denote f)) (xs.map Algebra.denote) ≠ ⊥ := by
-  constructor
-  · intro h hz
-    obtain ⟨r, s, hadm, hpos⟩ := approx f xs h
-    exact hpos (((aConstructor_head_le_iff _ _ _).mp hz.le r s hadm).antisymm _root_.bot_le)
-  · intro h
-    by_contra hn
-    apply h
-    apply le_antisymm ?_ _root_.bot_le
-    apply (aConstructor_head_le_iff _ _ _).mpr
-    intro r s hadm
-    by_contra hneg
-    exact hn (dom f xs r s hadm (fun hz => hneg hz.le))
-
 /-- The free occurrence of A in an SKJA program is an atom. Code leaves
 also admit the repository's finite instrumentation and SKJ abbreviations. -/
 inductive SKJA where
@@ -86,7 +69,7 @@ def SKJA.compile (a : Code) : SKJA → Code
   | .a => a
   | .app f x => .app (f.compile a) (x.compile a)
 
-private theorem SKJA.projects (a : Code) (m : SKJA) : Projects (m.insert (.code a)) (m.compile a) := by
+theorem SKJA.projects (a : Code) (m : SKJA) : Projects (m.insert (.code a)) (m.compile a) := by
   induction m with
   | code | a => exact .code _
   | app _ _ hf hx => exact .app hf hx
@@ -98,18 +81,10 @@ theorem SKJA.insert_mono {x y : Expr 0} (h : Less x y) (m : SKJA) :
   | a => exact h
   | app _ _ hf hx => exact hf.app hx
 
-/-- A version of the G5 implication with the mixed-context premises made
-explicit. Only closed programs with bound nominal names are compared. -/
-theorem closed_adequacy_of_extended_comparisons
-    (contextLemma : ∀ x y : Expr 0, x.nameBound = 0 → y.nameBound = 0 →
-      ClosedApplicativeLess x y → Less x y)
-    (extendedDominance : ClosedApplicativeLess (.code (.ofTerm .aConstructor)) genericA)
-    (extendedApproximation : ClosedApplicativeLess genericA (.code (.ofTerm .aConstructor)))
-    (m : SKJA) :
-    Observes (m.insert genericA) ↔ Observation.Converges (m.compile (.ofTerm .aConstructor)) := by
-  rw [← (m.projects (.ofTerm .aConstructor)).converges_iff
-    (m.insert (.code (.ofTerm .aConstructor))).nameBound]
-  exact ⟨(m.insert_mono (contextLemma _ _ rfl rfl extendedApproximation)).observes,
-    (m.insert_mono (contextLemma _ _ rfl rfl extendedDominance)).observes⟩
+theorem SKJA.insert_generic_closed (m : SKJA) : (m.insert genericA).nameBound = 0 := by
+  induction m with
+  | code => rfl
+  | a => rfl
+  | app _ _ hf hx => simp only [SKJA.insert, Expr.nameBound, hf, hx, Nat.max_self]
 
 end Hstar.GenericABind

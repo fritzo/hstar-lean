@@ -78,52 +78,79 @@ info: 'Hstar.ABindFieldBoxes.arity_test_le' depends on axioms: [propext, Classic
 #guard_msgs in
 #print axioms Hstar.ABindFieldBoxes.arity_test_le
 /--
-info: Hstar.ABindSmall.widths_le_iff : ∀ (a z : Hstar.Observation.Behavior),
-  Hstar.ABindSmall.widths a ≤ z ↔
-    ∀ (n : ℕ), Hstar.Algebra.pair (Hstar.ABindSmall.retract a n) (Hstar.ABindFieldBoxes.pack n) ≤ z
+info: Hstar.AConstructor.widths_le_iff : ∀ (a z : Hstar.Observation.Behavior),
+  Hstar.AConstructor.widths a ≤ z ↔
+    ∀ (n : ℕ), Hstar.Algebra.pair (Hstar.AConstructor.retract a n) (Hstar.ABindFieldBoxes.pack n) ≤ z
 -/
 #guard_msgs in
-#check @Hstar.ABindSmall.widths_le_iff
+#check @Hstar.AConstructor.widths_le_iff
 /--
-info: 'Hstar.ABindSmall.widths_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.AConstructor.widths_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.ABindSmall.widths_le_iff
+#print axioms Hstar.AConstructor.widths_le_iff
 /--
-info: Hstar.ABindSmall.term_eq_A : Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.ABindSmall.term) =
+info: Hstar.AConstructor.embed_widths_le_iff : ∀ (a : Hstar.Observation.Behavior) (z : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.embed (Hstar.AConstructor.widths a) ≤ z ↔
+    ∀ (n : ℕ),
+      Hstar.Observation.Completion.embed
+          (Hstar.Algebra.pair (Hstar.AConstructor.retract a n) (Hstar.ABindFieldBoxes.pack n)) ≤
+        z
+-/
+#guard_msgs in
+#check @Hstar.AConstructor.embed_widths_le_iff
+/--
+info: 'Hstar.AConstructor.embed_widths_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AConstructor.embed_widths_le_iff
+/--
+info: @Hstar.AConstructor.A_le_embed_of_widths : ∀ {a : Hstar.Observation.Behavior},
+  (∀ (n : ℕ), Hstar.Algebra.pair (Hstar.AConstructor.retract a n) (Hstar.ABindFieldBoxes.pack n) ≤ a) →
+    Hstar.Observation.Completion.A ≤ Hstar.Observation.Completion.embed a
+-/
+#guard_msgs in
+#check @Hstar.AConstructor.A_le_embed_of_widths
+/--
+info: 'Hstar.AConstructor.A_le_embed_of_widths' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AConstructor.A_le_embed_of_widths
+/--
+info: Hstar.AConstructor.term_eq_A : Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.AConstructor.term) =
   Hstar.Observation.Completion.A
 -/
 #guard_msgs in
-#check @Hstar.ABindSmall.term_eq_A
+#check @Hstar.AConstructor.term_eq_A
 /--
-info: 'Hstar.ABindSmall.term_eq_A' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.AConstructor.term_eq_A' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.ABindSmall.term_eq_A
+#print axioms Hstar.AConstructor.term_eq_A
 /--
-info: Hstar.ABindSmall.boxFamilyTest_stage_one : (Hstar.ABindSmall.stage 1).app
+info: Hstar.AConstructor.boxFamilyTest_stage_one : (Hstar.AConstructor.stage 1).app
     (Hstar.Algebra.denote Hstar.Term.boxFamilyTest) =
   ⊤
 -/
 #guard_msgs in
-#check @Hstar.ABindSmall.boxFamilyTest_stage_one
+#check @Hstar.AConstructor.boxFamilyTest_stage_one
 /--
-info: 'Hstar.ABindSmall.boxFamilyTest_stage_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.AConstructor.boxFamilyTest_stage_one' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.ABindSmall.boxFamilyTest_stage_one
+#print axioms Hstar.AConstructor.boxFamilyTest_stage_one
 /--
-info: Hstar.ABindSmall.forgedFieldCallback_stage_two : (Hstar.ABindSmall.stage 2).app
+info: Hstar.AConstructor.forgedFieldCallback_stage_two : (Hstar.AConstructor.stage 2).app
     (Hstar.Algebra.denote Hstar.ABindFieldBoxes.forgedFieldCallback) =
   ⊤
 -/
 #guard_msgs in
-#check @Hstar.ABindSmall.forgedFieldCallback_stage_two
+#check @Hstar.AConstructor.forgedFieldCallback_stage_two
 /--
-info: 'Hstar.ABindSmall.forgedFieldCallback_stage_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.AConstructor.forgedFieldCallback_stage_two' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.ABindSmall.forgedFieldCallback_stage_two
+#print axioms Hstar.AConstructor.forgedFieldCallback_stage_two
 
 /-! ## Two independently bound atoms and a higher-type test -/
 
@@ -366,17 +393,19 @@ info: 'Hstar.GenericABind.approximation' depends on axioms: [propext, Classical.
 #guard_msgs in
 #print axioms Hstar.GenericABind.approximation
 /--
-info: @Hstar.GenericABind.BadForward.exact_discriminator : ∀ {next last a : ℕ} {t : Hstar.GenericABind.Expr 0},
-  Hstar.GenericABind.BadForward next t a last →
-    Hstar.GenericABind.LiveAt next t →
-      a < next →
-        ∃ budget tests d,
-          Hstar.GenericABind.Tests.Safe budget tests ∧
-            d.app (Hstar.GenericABind.rigidValue budget (fun i => i == a) a) = ⊥ ∧
-              d.app
-                  (Hstar.GenericABind.exprValue budget (Hstar.GenericABind.Tests.realize budget tests) (fun i => i == a)
-                    t) =
-                ⊤
+info: @Hstar.GenericABind.BadForward.exact_discriminator : ∀ {ctor : Hstar.Observation.Behavior},
+  (∀ (r s : Hstar.Observation.Behavior), Hstar.Algebra.Admissible r s → Hstar.Algebra.pair r s ≤ ctor) →
+    ∀ {next last a : ℕ} {t : Hstar.GenericABind.Expr 0},
+      Hstar.GenericABind.BadForward next t a last →
+        Hstar.GenericABind.LiveAt next t →
+          a < next →
+            ∃ budget tests d,
+              Hstar.GenericABind.Tests.Safe budget tests ∧
+                d.app (Hstar.GenericABind.rigidValue budget (fun i => i == a) a) = ⊥ ∧
+                  d.app
+                      (Hstar.GenericABind.exprValue ctor budget (Hstar.GenericABind.Tests.realize budget tests)
+                        (fun i => i == a) t) =
+                    ⊤
 -/
 #guard_msgs in
 #check @Hstar.GenericABind.BadForward.exact_discriminator
@@ -635,7 +664,7 @@ info: @Hstar.GenericABind.Expr.denoteWith_bind_choices : ∀ {n : ℕ} (ps : Lis
 #guard_msgs in
 #check @Hstar.GenericABind.Expr.denoteWith_bind_choices
 /--
-info: 'Hstar.GenericABind.Expr.denoteWith_bind_choices' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.GenericABind.Expr.denoteWith_bind_choices' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Hstar.GenericABind.Expr.denoteWith_bind_choices
@@ -839,7 +868,7 @@ info: @Hstar.GenericABind.DynamicPayloadCover.empty_of_no_head : ∀ {ps : List 
 #guard_msgs in
 #check @Hstar.GenericABind.DynamicPayloadCover.empty_of_no_head
 /--
-info: 'Hstar.GenericABind.DynamicPayloadCover.empty_of_no_head' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.GenericABind.DynamicPayloadCover.empty_of_no_head' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Hstar.GenericABind.DynamicPayloadCover.empty_of_no_head

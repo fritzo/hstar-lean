@@ -3,7 +3,6 @@ module
 public import Hstar.ChurchNumeralCast
 import Hstar.ChurchNumeralData
 import Hstar.BohmStrictness
-public import Hstar.PolynomialCasts
 import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Algebra.NeZero
 import Mathlib.Data.Finset.Attr

@@ -1,5 +1,6 @@
 module
 
+import Mathlib.Data.List.Basic
 public import Hstar.GenericABindDenote
 public import Hstar.BasicTypes
 import Hstar.Semi
@@ -8,7 +9,6 @@ import Hstar.GenericABindAssignedOrder
 import Hstar.GenericABindContextualLaws
 import Hstar.GenericABindFullAdequacy
 public import Hstar.GenericABindFreshSection
-import Hstar.GenericABindProbePlan
 import Hstar.GenericABindRetractionOrder
 
 /-! Substitution-stable retraction rules for literal spines. The payload

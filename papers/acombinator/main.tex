@@ -1167,8 +1167,6 @@ argument first covers the observation by finitely many pair choices and
 then carries their assignment through the head computation. Each
 opened name keeps its own shared pair. In the other direction, the
 finite witnesses from the run are admissible instances of the binder.
-Equality with $\den{\Atm}$ transfers both directions to the displayed
-SKJ term.
 
 \emph{The order $\obsle_\nu$.} Both arguments extend to terms with
 abstraction, join and binders, and give $M\obsle_\nu N$ whenever $M$
@@ -1500,10 +1498,6 @@ types $\amb{Bool}$, $\amb{Box}$, $\amb{Maybe}$, $\amb{Sum}$, $\amb{Prod}$
 are named \lean{Boool}, \lean{Boox}, \lean{Maaybe}, \lean{Suum},
 \lean{Prood}, after Scott's $\mathbf{boool}$.
 
-The checked adequacy proof uses \lean{Completion.aConstructor_eq_A} for
-a reference term, and \lean{ABindSmall.term_eq_aConstructor} transfers
-its conclusions to $\Atm$.
-
 \begingroup
 \small
 \begin{longtable}{@{}ll@{}}
@@ -1511,8 +1505,8 @@ its conclusions to $\Atm$.
 Statement & Lean declaration \\
 \midrule
 \endhead
-Theorem~\ref{thm:main} & \lean{Behavior.a_tfae}, \lean{ABindSmall.term_eq_aConstructor} \\
-\quad (a)$\Leftrightarrow$(b) & \lean{ABindSmall.term_eq_A} \\
+Theorem~\ref{thm:main} & \lean{Behavior.a_tfae} \\
+\quad (a)$\Leftrightarrow$(b) & \lean{Completion.aConstructor_eq_A} \\
 \quad (b)$\Leftrightarrow$(c) & \lean{Behavior.eq_aConstructor_of_aSpec}, \lean{aSpec_aConstructor} \\
 Head rule \eqref{eq:head} & \lean{Behavior.aConstructor_head_le_iff} \\
 Completion, \eqref{eq:fix} & \lean{Completion.embed_le_iff}, \lean{Completion.embed_fixed} \\
@@ -1545,8 +1539,7 @@ Theorem~\ref{thm:church} & \lean{ChurchNumeral.raw_fixed_iff_treeCover}, \lean{r
 \quad inner joins needed & \lean{ChurchNumeral.internalJoin_counterexample} \\
 Coverage at $\alpha\to\alpha$ & \lean{ChurchNumeral.endo_typedOutputCover} \\
 Coverage at $(\alpha\to\alpha)\to\alpha$ & \lean{ChurchNumeral.iterator_to_atom_typedOutputCover} \\
-Theorem~\ref{thm:generic}(i) & \lean{GenericABind.closed_adequacy}, \lean{extended_adequacy}, \\
- & \quad \lean{ABindSmall.term_eq_aConstructor} \\
+Theorem~\ref{thm:generic}(i) & \lean{GenericABind.closed_adequacy}, \lean{extended_adequacy} \\
 \quad (ii) & \lean{GenericABind.code_order_iff} \\
 \quad (iii)(d) & \lean{GenericABind.a_tfae_operational} \\
 \quad (iii)(d$'$) & \lean{GenericABind.genericA_representative_spec}, \\
@@ -1555,8 +1548,8 @@ Proposition~\ref{prop:generic} & \lean{GenericABind.dominance}, \lean{callback_p
 Corollary~\ref{cor:exact} & \lean{Completion.A_eq_sSup_safePairs}, \\
  & \quad \lean{A_eq_sSup_exactPairs}, \\
  & \quad \lean{Behavior.eq_aConstructor_iff_aTheory_exact} \\
-Recursive operator & \lean{ABindSmall.operatorTerm_apply}, \lean{widths_le_iff}, \\
- & \quad \lean{aConstructor_le_of_widths} \\
+Recursive operator & \lean{AConstructor.operatorTerm_apply}, \lean{widths_le_iff}, \\
+ & \quad \lean{A_le_embed_of_widths} \\
 Strict box separation & \lean{Completion.boxPairs_lt_A} \\
 Closure criteria & \lean{TypeConstruction.isClosure_aBind_of_directed_closures}, \\
  & \quad \lean{isClosure_aBind_of_instance_absorption} \\

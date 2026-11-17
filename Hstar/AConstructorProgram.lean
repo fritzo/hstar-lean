@@ -1,16 +1,16 @@
 module
 
-public import Hstar.ABindSmall
+public import Hstar.AConstructorProbes
 import Hstar.BohmStrictness
 import Mathlib.Data.List.OfFn
 
-/-! A finite telescope loop for the width-indexed candidate. -/
+/-! The finite recursive program for the completed admissible-pair supremum. -/
 
 @[expose] public section
 
 set_option maxRecDepth 5000
 
-namespace Hstar.ABindSmall
+namespace Hstar.AConstructor
 
 open Observation (Behavior Completion)
 open Observation.Behavior
@@ -357,11 +357,11 @@ private theorem codeList (xs : List Behavior) :
     induction x using Quotient.inductionOn with | h c
     exact ⟨c :: cs, rfl⟩
 
-private theorem fixed_stack_le (f z : Behavior) (xs : List Behavior)
-    (h : ∀ k, applyList (unfold f k) xs ≤ z) : applyList (fixed f) xs ≤ z := by
+private theorem embed_fixed_stack_le (f : Behavior) (z : Completion) (xs : List Behavior)
+    (h : ∀ k, Completion.embed (applyList (unfold f k) xs) ≤ z) :
+    Completion.embed (applyList (fixed f) xs) ≤ z := by
   obtain ⟨cs, rfl⟩ := codeList xs
   induction f using Quotient.inductionOn with | h f
-  apply (traces_le_iff _ _).mp
   intro args htrace
   have hobs := (trace_iff_applyList_ne_bot _ _).mp htrace
   change applyList (applyList (fixed (ofCode f)) (cs.map ofCode)) (args.map ofCode) ≠ ⊥ at hobs
@@ -370,11 +370,11 @@ private theorem fixed_stack_le (f z : Behavior) (xs : List Behavior)
   obtain ⟨k, hk⟩ := (Observation.fixed_succeeds_iff _ _).mp hm
   have hpos := (converges_iff_ne_bot _).mp ((Observation.converges_applyArgs _ _).mpr ⟨m, hk⟩)
   rw [ofCode_applyArgs, ← unfold_ofCode, List.map_append, applyList_append] at hpos
-  exact (traces_le_iff _ _).mpr (h k) ((trace_iff_applyList_ne_bot _ _).mpr hpos)
+  exact h k ((trace_iff_applyList_ne_bot _ _).mpr hpos)
 
 set_option maxHeartbeats 1500000 in
-theorem widths_le_iff (a z : Behavior) : widths a ≤ z ↔
-    ∀ n, Algebra.pair (retract a n) (pack n) ≤ z := by
+theorem embed_widths_le_iff (a : Behavior) (z : Completion) : Completion.embed (widths a) ≤ z ↔
+    ∀ n, Completion.embed (Algebra.pair (retract a n) (pack n)) ≤ z := by
   rw [widths]
   set f := app (Algebra.denote widthStep) a
   constructor
@@ -383,7 +383,7 @@ theorem widths_le_iff (a z : Behavior) : widths a ≤ z ↔
         applyList (fixed f) (widthState a m) by
       have hk := h 0 n
       rw [Nat.zero_add] at hk
-      exact hk.trans hz
+      exact ((Completion.embed_le_iff _ _).mpr hk).trans hz
     intro m k
     induction k generalizing m with
     | zero => rw [Nat.add_zero, fixed_unfold f, widthStep_apply]; exact le_sup_left
@@ -392,34 +392,38 @@ theorem widths_le_iff (a z : Behavior) : widths a ≤ z ↔
       refine le_trans ?_ le_sup_right
       simpa only [Nat.succ_add, Nat.add_succ] using ih (m + 1)
   · intro hz
-    apply fixed_stack_le
-    suffices h : ∀ k m, applyList (unfold f k) (widthState a m) ≤ z by
+    apply embed_fixed_stack_le
+    suffices h : ∀ k m, Completion.embed (applyList (unfold f k) (widthState a m)) ≤ z by
       exact fun k => h k 0
     intro k
     induction k with
-    | zero => intro m; exact (applyList_bot _).le.trans _root_.bot_le
+    | zero => intro m; simp only [unfold, applyList_bot]; exact Completion.embed_bot_le _
     | succ k ih =>
       intro m
-      rw [unfold, widthStep_apply]
+      rw [unfold, widthStep_apply, Completion.embed_sup]
       exact sup_le (hz m) (ih (m + 1))
+
+theorem widths_le_iff (a z : Behavior) : widths a ≤ z ↔
+    ∀ n, Algebra.pair (retract a n) (pack n) ≤ z := by
+  simpa only [Completion.embed_le_iff] using embed_widths_le_iff a (Completion.embed z)
 
 /-- The compact program is the operational least fixed point of the
 width-indexed decoder, arity and forwarding operator. -/
 def term : Term := .app .leastFixedPoint operatorTerm
 
-theorem term_eq_aConstructor : (Algebra.denote term : Behavior) = aConstructor := by
-  change app (Algebra.denote .leastFixedPoint) (Algebra.denote operatorTerm) = _
+theorem term_eq_A : Completion.embed (Algebra.denote term) = Completion.A := by
+  change Completion.embed (app (Algebra.denote .leastFixedPoint) (Algebra.denote operatorTerm)) = _
   rw [leastFixedPoint_apply]
   apply le_antisymm
-  · apply fixed_le
-    rw [operatorTerm_apply, widths_le_iff]
-    exact pair_retract_le_aConstructor le_rfl
-  · apply aConstructor_le_of_widths
+  · apply (Completion.embed_fixed_le_iff _ _).mpr
+    intro k
+    induction k with
+    | zero => exact Completion.embed_bot_le _
+    | succ k ih =>
+      rw [unfold, operatorTerm_apply, embed_widths_le_iff]
+      exact embed_pair_retract_le_A ih
+  · apply A_le_embed_of_widths
     apply (widths_le_iff _ _).mp
     rw [← operatorTerm_apply, ← fixed_unfold]
 
-theorem term_eq_A : Completion.embed (Algebra.denote term) = Completion.A := by
-  rw [term_eq_aConstructor]
-  exact Completion.aConstructor_eq_A
-
-end Hstar.ABindSmall
+end Hstar.AConstructor

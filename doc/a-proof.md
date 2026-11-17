@@ -1,5 +1,9 @@
 # Completed proof of SKJ-definability of A
 
+This guide records the certificate-based implementation present at
+`a96feb6`. Use that revision for its file paths and reproduction commands.
+The current witness is described in the [A review guide](a-review.md).
+
 Current status, 2026-10-30: **A, DIV, SEMI, and the four raw algebraic casts are proved.** The main A
 proof is commit `f88067c`. The explicit witness is `Term.aConstructor`;
 `Observation.Completion.aConstructor_eq_A` proves its equality with A, and

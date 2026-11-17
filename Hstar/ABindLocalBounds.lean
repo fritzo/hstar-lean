@@ -4,7 +4,6 @@ public import Hstar.BasicTypes
 import Hstar.AdjointPairs
 import Hstar.MaskDensity
 import Hstar.ObservationContinuity
-import Hstar.ZeroCompositeDensity
 import Hstar.Semi
 import Hstar.AReduction
 

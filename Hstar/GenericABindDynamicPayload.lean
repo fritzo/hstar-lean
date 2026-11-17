@@ -1,9 +1,11 @@
 module
 
-public import Hstar.GenericABindDynamicHead
 public import Hstar.FinitePayloadCost
 public import Hstar.ClockedSectionJoin
 import Hstar.GenericABindHeadLaws
+public import Hstar.ADefinable
+public import Hstar.GenericABindDynamicHead
+import Hstar.GenericABindConcreteAdequacy
 
 /-! Dynamic payload coverage has a common input cover. Each payload
 may extend the live world according to the binders opened on its path. -/

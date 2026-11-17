@@ -1,26 +1,15 @@
 module
 
-public import Hstar.ObservationCompletion
-import Hstar.CheckedDescriptorTreeProgram
+public import Hstar.AConstructorProgram
 
-/-! # Definability of the simple type constructor A
-
-A single finite SKJ term enumerates all finite tree inputs, validates their
-normalization certificates, admits exactly the checked masked pairs, and
-interprets their compact descriptors. Effective adaptive density identifies
-its denotation with the specified supremum of all admissible pairs.
--/
+/-! The canonical finite A term, with its exact completed denotation. -/
 
 namespace Hstar.Term
 
 /-- The explicit finite SKJ witness for the simple type constructor. -/
-public def aConstructorBody : Term :=
-  .app .quotedTrees (.comp .quotedPairDescriptor (.treeProgram TreeExpr.checkedDescriptorProgram))
+@[expose] public def aConstructorBody : Term := AConstructor.term
 
-/-- Kernel-opaque wrapper for `aConstructorBody`. Without it, the kernel's
-lazy delta reduction unfolds the compiled program (the highest definition in
-the library) before cheaper definitions in every nearby defeq check, costing
-seconds per downstream declaration both when building and when replaying. -/
+/-- Keep downstream proofs independent of the expanded SKJ syntax. -/
 opaque aConstructorWrapped : {t : Term // t = aConstructorBody} := ⟨_, rfl⟩
 
 /-- The finite SKJ witness for the simple type constructor, equal to the
@@ -39,7 +28,7 @@ namespace Hstar.Observation.Completion
 or a least-upper-bound property restricted to definable upper bounds. -/
 theorem aConstructor_eq_A : embed (Algebra.denote .aConstructor) = A := by
   rw [Term.aConstructor_def]
-  exact quotedCheckedDescriptor_eq_A _ TreeFunction.checkedDescriptor.realizes
+  exact AConstructor.term_eq_A
 
 /-- The simple type constructor A has a finite closed SKJ definition. -/
 theorem a_definable : ADefinable := ⟨.aConstructor, aConstructor_eq_A⟩

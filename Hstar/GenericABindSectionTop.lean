@@ -1,5 +1,6 @@
 module
 
+import Mathlib.Data.Nat.Basic
 import Hstar.GenericABindRelabel
 import Mathlib.Data.List.Forall2
 public import Hstar.GenericABindContexts

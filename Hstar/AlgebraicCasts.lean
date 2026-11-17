@@ -1,10 +1,8 @@
 module
 
 public import Hstar.ADefinable
-public import Hstar.ContinuationPairs
 public import Hstar.DataConstructors
 import Hstar.AApplications
-import Hstar.ConjugationCompleteness
 import Hstar.DeflationJoin
 import Hstar.Semi
 

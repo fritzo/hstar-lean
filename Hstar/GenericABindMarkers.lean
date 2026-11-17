@@ -85,6 +85,30 @@ theorem pack_stack_bot {n : Nat} (x : Behavior) (xs : List Behavior)
     bot_apply, applyList_bot, applyList_bot] at ht
   exact ht
 
+/-- A packed value remains observable until its selector slot is reached,
+even if all pending arguments are BOT. -/
+theorem packed_stack_ne_bot (n : Nat) (x : Behavior) (xs : List Behavior)
+    (hlen : xs.length ≤ n) : applyList (app (pack n) x) xs ≠ ⊥ := by
+  let fields := xs ++ List.replicate (n - xs.length) (⊤ : Behavior)
+  have hfields : fields.length = n := by simp [fields, Nat.add_sub_of_le hlen]
+  have h := pack_stack n x ⊤ fields [] hfields
+  rw [top_apply, applyList_top, applyList_top] at h
+  dsimp only [fields] at h
+  rw [List.append_assoc, applyList_append] at h
+  intro hz
+  rw [hz, applyList_bot] at h
+  exact _root_.bot_ne_top h
+
+/-- With a nonempty stack still within width, the decoder of the same
+width reaches a TOP selector before its payload selector. -/
+theorem decode_packed_stack_eq_top (n : Nat) (x : Behavior) (xs : List Behavior)
+    (hpos : 0 < xs.length) (hlen : xs.length ≤ n) :
+    app (decode n) (applyList (app (pack n) x) xs) = ⊤ := by
+  rw [decode_apply, ← applyList_append]
+  apply pack_stack_top
+  rw [List.getElem?_append_right hlen, List.getElem?_append_left (by simp; omega)]
+  simp [show n - xs.length < n by omega]
+
 def clock (initial : List Behavior) (kill live : Nat) : List Behavior :=
   initial ++ List.ofFn (fun i : Fin (max kill live + 1) =>
     if initial.length + i.val = kill then (⊥ : Behavior) else ⊤)
