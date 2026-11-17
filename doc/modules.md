@@ -71,6 +71,13 @@ specification, see [A characterizations](a-characterizations.md).
   checks bounded exposure and forwarding search.
   [`GenericABindSectionTop.lean`](../Hstar/GenericABindSectionTop.lean)
   proves the live section-of-TOP equation.
+  [`GenericABindClosedInstances.lean`](../Hstar/GenericABindClosedInstances.lean)
+  refutes the closed-instance principle.
+  [`GenericABindScopedReadback.lean`](../Hstar/GenericABindScopedReadback.lean)
+  checks the lower readback of a selected head branch and the local
+  comparison for a marked unit call reached during inspection.
+  [`GenericABindUnitContext.lean`](../Hstar/GenericABindUnitContext.lean)
+  equates the open unit with a closed comparison of the two functions.
 - [`PolynomialHeadRepair.lean`](../Hstar/PolynomialHeadRepair.lean): finite
   polynomial repair for closed head normal forms with program payloads.
   [`AClosureCriteria.lean`](../Hstar/AClosureCriteria.lean) proves raw

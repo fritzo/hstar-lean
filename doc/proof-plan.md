@@ -44,9 +44,10 @@ live pair and holds for atom-free terms. The unrestricted mismatch
 rewrite and the single-pair head grammar have checked counterexamples.
 The operational characterization, exact-pair supremum, and pointwise
 adjunction are checked. The closed-instance principle fails by capture
-of a forwarding field. The open unit has a literal-spine comparison.
-The next obligation is to transfer it through a finite successful
-closing run with scopes retained at each nested payload response.
+of a forwarding field. The open unit has a checked comparison for a
+marked call exposed by an inspecting operand. The next obligation is to
+decompose a successful identity run at its first forced marked call and
+replay its enclosing continuation with fewer forced calls.
 See the [generic-pair audit](generic-abind-audit.md).
 
 ## Operational task checkpoint

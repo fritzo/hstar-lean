@@ -1313,6 +1313,52 @@ info: 'Hstar.GenericABind.closed_instance_lemma_false' depends on axioms: [prope
 #guard_msgs in
 #print axioms Hstar.GenericABind.closed_instance_lemma_false
 /--
+info: @Hstar.GenericABind.Exposes.readback_le : ∀ {next last : ℕ} {t : Hstar.GenericABind.Expr 0}
+  {xs : List (Hstar.GenericABind.Expr 0)} {h : Hstar.GenericABind.Head},
+  Hstar.GenericABind.Exposes next t xs last h → Hstar.GenericABind.ReadbackBound next t xs h
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.Exposes.readback_le
+/--
+info: 'Hstar.GenericABind.Exposes.readback_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.Exposes.readback_le
+/--
+info: @Hstar.GenericABind.contextual_retract_cut_unit : ∀ {n next last d : ℕ} {t m : Hstar.GenericABind.Expr 0} (a b : ℕ)
+  (σ : ℕ → Hstar.GenericABind.Expr n) (zs : List ℕ) (fields : List (Hstar.GenericABind.Expr 0)),
+  Hstar.GenericABind.Exposes next t [] last
+      { binders := zs, atom := some (Hstar.GenericABind.Atom.rigid d), args := m :: fields } →
+    Hstar.GenericABind.LiveAt next t →
+      d ∉ zs →
+        σ d = Hstar.GenericABind.Expr.rename Fin.elim0 (Hstar.GenericABind.unitFunction a) →
+          Hstar.GenericABind.Less
+            ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract b)).app
+              (Hstar.GenericABind.readLambdas σ (List.foldl Hstar.GenericABind.Expr.app m fields) zs))
+            ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract b)).app (t.readRigids σ))
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_retract_cut_unit
+/--
+info: 'Hstar.GenericABind.contextual_retract_cut_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_retract_cut_unit
+/--
+info: Hstar.GenericABind.contextual_open_unit_iff : ∀ (a : ℕ),
+  Hstar.GenericABind.Less (Hstar.GenericABind.Expr.var 0)
+      ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.sec a)).app
+        ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract a)).app (Hstar.GenericABind.Expr.var 0))) ↔
+    Hstar.GenericABind.Less (Hstar.GenericABind.Expr.var 0).lam (Hstar.GenericABind.unitFunction a)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_open_unit_iff
+/--
+info: 'Hstar.GenericABind.contextual_open_unit_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_open_unit_iff
+/--
 info: Hstar.GenericABind.retractionInfimum : ∀ (a : ℕ) (m : Hstar.GenericABind.Expr 0),
   Hstar.GenericABind.RetractionInfimum a m
 -/

@@ -184,12 +184,37 @@ Concrete assigned dominance cannot be applied directly to the open
 unit. Under the exact assignment `r = decode 0`, `s = pack 0`, with
 `x = TOP`, the application `s (r x) BOT` is BOT and `x BOT` is TOP.
 
-The local comparison applies once the inspected operand has this
-literal form. An open-unit proof still needs a simulation from an
-arbitrary closing context that retains the binding scope of the head
-and its fields through nested inspections and payload responses. A
-raw mismatch on an ambient rigid cannot be used as an open rewrite
-during this traversal (`lambda_mismatch_contextual_rewrite_unsound`).
+## Scoped readback of a marked call
+
+`Exposes.readback_le` reads back any atom-headed exposure below the
+original program in an arbitrary ambient rigid environment. The leading
+lambdas capture their own fresh names. A pair opened along that branch is
+retained by one shared live assignment. A nested retraction's selected
+payload is rounded just at the binders of its inspected operand.
+
+In `contextual_retract_cut_unit`, an operand exposes an opaque rigid
+marker with a pending operand and fields. Interpret the marker as
+`λx. s_a (r_a x)`, with its name distinct from the binders of the
+exposure. Inside the inspecting retraction, a contextual lower
+approximation removes that occurrence of the wrapper. It reconstructs
+the lambdas of the exposed spine and keeps the ambient rigid environment
+unchanged. The prefix leading to the exposure may include nested
+retractions and pair openings. A sample prefix
+`λz. A r' s'. r' (λy. s' (d z z) y)` opens a local pair, returns its
+payload, and exposes the opaque marker `d` with two occurrences of
+the enclosing rigid `z`.
+
+`contextual_open_unit_iff` reduces the open unit to comparing the closed
+identity and unit functions in arbitrary closing contexts. It gives the
+observer one shared function argument, including under its binders.
+
+For the global unit, decompose a successful run with the marker
+interpreted as identity at its first forced marked call. Replay the
+enclosing observation after taking the local comparison, with fewer
+forced marked calls. The continuation must account for ordinary head
+convergence and forwarding defects as well as retraction inspection.
+A raw mismatch on an ambient rigid cannot be used as an open rewrite
+(`lambda_mismatch_contextual_rewrite_unsound`).
 
 ## Closed-instance principle refuted
 
@@ -331,6 +356,8 @@ lake env leanchecker --fresh Hstar.GenericABindContextualLaws
 lake env leanchecker --fresh Hstar.GenericABindRetractionOrder
 lake env leanchecker --fresh Hstar.GenericABindInfimum
 lake env leanchecker --fresh Hstar.GenericABindClosedInstances
+lake env leanchecker --fresh Hstar.GenericABindScopedReadback
+lake env leanchecker --fresh Hstar.GenericABindUnitContext
 lake env leanchecker --fresh Hstar.GenericABindFastPaths
 lake env leanchecker --fresh Hstar.GenericABindReducerLaws
 lake env leanchecker --fresh Hstar.ABindBoxes

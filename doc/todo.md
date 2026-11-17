@@ -21,9 +21,14 @@ The closed unit is `contextual_retraction_unit_closed`.
 `closed_instance_lemma_false` refutes lifting arbitrary pointwise
 comparisons to open terms. The open local theorem
 `contextual_retract_wrap_spine` compares literal spines under inspection.
-Transfer that comparison through a finite closing run, including
-nested retractions returning payloads that refer to enclosing binders.
-If the law fails, give the separating context.
+`contextual_retract_cut_unit` also covers an operand that reaches the
+marker through prior head computation and nested payload selection.
+The next obligation is a first-use decomposition of a successful run
+with the marker interpreted as identity. Locate an inspecting operand
+with a nonempty marker stack, and replay the enclosing continuation
+after removing that one marked call. Preserve the source observation
+with strictly fewer forced marked calls. If the law fails, give the
+separating context.
 
 **N5 (characterizing ⊑ν with names).** Long term. Give a bisimulation or
 a nominal trace characterization of `Less` on terms with live names that
