@@ -65,6 +65,14 @@ decompose a successful identity run at its first forced marked call and
 replay its enclosing continuation with fewer forced calls.
 See the [generic-pair audit](generic-abind-audit.md).
 
+The finite nominal trace characterization settles N5 and gives an
+equivalent shared-pair witness problem for N4. A recursive operand with
+only matching heads refutes the finite response cover in N7. The
+fresh-section matching and total-arity rejection contracts settle N8
+for a bare section returned by the reusable reducer and a finite
+nominal rejection witness, respectively. See
+[reducer contracts](a-reduction-conjectures.md).
+
 ## Operational task checkpoint
 
 Ten of the fifteen new operational tasks are settled: the seven named

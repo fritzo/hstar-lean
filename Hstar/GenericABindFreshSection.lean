@@ -888,6 +888,22 @@ private theorem fresh_of_live {a n : Nat} {t : Expr n} (ht : LiveAt a t) :
     exact ⟨⟨hf.1, hx.1⟩, by simp only [Expr.injectRigid, hf.2, hx.2]⟩
   | lam _ h | bind _ h => exact ⟨h.1, by simp only [Expr.injectRigid, h.2]⟩
 
+/-- Exposing the body with a fresh section has the same head derivation
+as opening it with a rigid variable, up to injection of that variable. -/
+theorem Exposes.unseal {next last : Nat} {b : Expr 1} {h : Head}
+    (run : Exposes (next + 1) (b.beta (.testSection next)) [] last h)
+    (hb : LiveAt next b) :
+    ∃ original, Exposes (next + 1) (b.beta (.atom (.rigid next))) [] last original ∧
+      original.injectRigid next = h := by
+  let source := b.beta (.atom (.rigid next))
+  have ht : LiveAt (next + 1) source := (hb.weaken (Nat.le_succ _)).beta (.atom _ (Nat.lt_succ_self _))
+  have hav : source.avoidsPair next := avoidBeta (fresh_of_live hb).1 trivial
+  have he : source.injectRigid next = b.beta (.testSection next) := by
+    rw [Expr.injectRigid_beta, (fresh_of_live hb).2]
+    simp [Expr.injectRigid]
+  exact inverse_exposes run next source [] (Injection.ofEq he) .nil (Nat.lt_succ_self _)
+    ht (.nil _) hav (avoidNil _)
+
 private def forwardingContext (a : Nat) : Context 1 0 :=
   .appRight (.atom (.retract a)) (.appLeft (.lam .hole) (.testSection a))
 

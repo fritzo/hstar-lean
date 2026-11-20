@@ -88,6 +88,17 @@ specification, see [A characterizations](a-characterizations.md).
   comparison for a marked unit call reached during inspection.
   [`GenericABindUnitContext.lean`](../Hstar/GenericABindUnitContext.lean)
   equates the open unit with a closed comparison of the two functions.
+  [`GenericABindTraces.lean`](../Hstar/GenericABindTraces.lean) gives exact
+  nominal trace inclusion and the shared-pair restatement of the open unit.
+- [`GenericABindInspection.lean`](../Hstar/GenericABindInspection.lean)
+  checks stable rejection and counts both peeled and residual lambdas
+  after sealing.
+  [`GenericABindInspectionLimit.lean`](../Hstar/GenericABindInspectionLimit.lean)
+  refutes finite matching readback by a recursive operand with unboundedly
+  many matching responses.
+  [`GenericABindSealedReadback.lean`](../Hstar/GenericABindSealedReadback.lean)
+  derives an unsealed matching spine from a bare section returned by the
+  reusable reducer.
 - [`PolynomialHeadRepair.lean`](../Hstar/PolynomialHeadRepair.lean): finite
   polynomial repair for closed head normal forms with program payloads.
   [`AClosureCriteria.lean`](../Hstar/AClosureCriteria.lean) proves raw

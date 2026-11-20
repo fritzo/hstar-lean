@@ -1,6 +1,7 @@
 module
 
 public import Hstar.GenericABindScopedReadback
+public import Hstar.GenericABindDenote
 import Hstar.GenericABindAssignedLaws
 import Hstar.GenericABindFullAdequacy
 
@@ -15,7 +16,7 @@ namespace Hstar.GenericABind
 open Observation (Behavior)
 open Observation.Behavior
 
-private def Context.withArgument {n m : Nat} (c : Context n m) (t : Expr (n + 1)) : Expr (m + 1) :=
+def Context.withArgument {n m : Nat} (c : Context n m) (t : Expr (n + 1)) : Expr (m + 1) :=
   match c with
   | .hole => t
   | .appLeft c x => (c.withArgument t).app (x.rename Fin.castSucc)
@@ -39,7 +40,7 @@ private theorem snoc_cases {α : Type} {n : Nat} (env : Fin n → α) (f x : α)
     · have hk : k.succ.castSucc = k.castSucc.succ := rfl
       simp only [hk, Fin.cases_succ, Fin.snoc_castSucc]
 
-private theorem Context.denote_withArgument {n m : Nat} (c : Context n m)
+theorem Context.denote_withArgument {n m : Nat} (c : Context n m)
     {t : Expr (n + 1)} {u : Expr n} (atoms : Atom → Behavior) (f : Behavior)
     (h : ∀ env, t.denote atoms (Fin.snoc env f) = u.denote atoms env)
     (env : Fin m → Behavior) :

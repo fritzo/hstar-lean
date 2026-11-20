@@ -6,6 +6,7 @@ public import Hstar.BasicTypes
 import Hstar.Semi
 import Mathlib.Data.List.OfFn
 import Hstar.GenericABindAssignedOrder
+import Hstar.GenericABindAssignedLaws
 import Hstar.GenericABindContextualLaws
 import Hstar.GenericABindFullAdequacy
 public import Hstar.GenericABindFreshSection
@@ -546,5 +547,179 @@ theorem contextual_retract_wrap_spine {n k : Nat} (a b : Nat) (m : Expr (n + k))
           intro hl
           exact h ⟨he.symm, by simpa using hl⟩
         · exact Or.inl he)).2
+
+/-- Bind the fresh pairs in reverse de Bruijn order, with section first
+at each binder depth. -/
+def Expr.bindPairs {n : Nat} : (k : Nat) → Expr (n + 2 * k) → Expr n
+  | 0, t => t
+  | k + 1, t => t.bind.bindPairs k
+
+private def pairEnv {α : Type} {n : Nat} (env : Fin n → α) :
+    {k : Nat} → (Fin k → α × α) → Fin (n + 2 * k) → α
+  | 0, _ => env
+  | _ + 1, pairs =>
+    Fin.cases (pairs 0).2 (Fin.cases (pairs 0).1 (pairEnv env (fun i => pairs i.succ)))
+
+private def pairIndices (n : Nat) : (k : Nat) →
+    (Fin n → Fin (n + 2 * k)) × (Fin k → Fin (n + 2 * k) × Fin (n + 2 * k))
+  | 0 => (id, Fin.elim0)
+  | k + 1 =>
+    let previous := pairIndices n k
+    (fun i => (previous.1 i).succ.succ,
+      Fin.cases (1, 0) (fun i => ((previous.2 i).1.succ.succ, (previous.2 i).2.succ.succ)))
+
+private theorem pairEnv_ambient {α : Type} {n k : Nat} (env : Fin n → α)
+    (pairs : Fin k → α × α) (i : Fin n) :
+    pairEnv env pairs ((pairIndices n k).1 i) = env i := by
+  induction k with
+  | zero => rfl
+  | succ k ih => exact ih (fun j => pairs j.succ)
+
+private theorem pairEnv_fields {α : Type} {n k : Nat} (env : Fin n → α)
+    (pairs : Fin k → α × α) (i : Fin k) :
+    (pairEnv env pairs ((pairIndices n k).2 i).1,
+      pairEnv env pairs ((pairIndices n k).2 i).2) = pairs i := by
+  induction k with
+  | zero => exact Fin.elim0 i
+  | succ k ih =>
+    refine Fin.cases ?_ (fun j => ?_) i
+    · rfl
+    · exact ih (fun j => pairs j.succ) j
+
+private theorem bindPairs_le_iff {n k : Nat} (t : Expr (n + 2 * k)) (atoms : Atom → Behavior)
+    (env : Fin n → Behavior) (z : Behavior) :
+    (t.bindPairs k).denote atoms env ≤ z ↔
+      ∀ pairs : Fin k → Behavior × Behavior,
+        (∀ i, Algebra.Admissible (pairs i).1 (pairs i).2) →
+        t.denote atoms (pairEnv env pairs) ≤ z := by
+  induction k with
+  | zero =>
+    exact ⟨fun h _ _ => h, fun h => h Fin.elim0 (fun i => Fin.elim0 i)⟩
+  | succ k ih =>
+    rw [Expr.bindPairs, ih]
+    have bind_le (rest : Fin k → Behavior × Behavior) :
+        t.bind.denote atoms (pairEnv env rest) ≤ z ↔
+          ∀ r s : Behavior, Algebra.Admissible r s →
+            t.denote atoms (Fin.cases s (Fin.cases r (pairEnv env rest))) ≤ z := by
+      rw [Expr.denote_bind]
+      change applyList (app aConstructor _) [] ≤ z ↔ _
+      rw [aConstructor_head_le_iff]
+      simp only [applyList, Expr.denote_lam_apply]
+      rfl
+    constructor
+    · intro h chosen hadm
+      exact (bind_le (fun i => chosen i.succ)).mp (h _ (fun i => hadm i.succ))
+        (chosen 0).1 (chosen 0).2 (hadm 0)
+    · intro h rest hr
+      apply (bind_le rest).mpr
+      intro r s hadm
+      exact h (Fin.cases (r, s) rest) (Fin.cases hadm hr)
+
+private def sealSub {n : Nat} (k : Nat) : Fin (n + k) → Expr (n + 2 * k) :=
+  let ids := pairIndices n k
+  extend (fun i => .var (ids.1 i))
+    (fun i => (.var (ids.2 i).2 : Expr (n + 2 * k)).app (.code .bot))
+
+/-- Rebind all the seals around a matching response. Pair i supplies the
+section used for variable i and the retraction that checks field i. -/
+@[no_expose] def sealedSpineResult {n k : Nat} (payload : Expr (n + k))
+    (fields : Fin k → Expr (n + k)) : Expr n :=
+  let response := (List.ofFn (fun i =>
+    (.var ((pairIndices n k).2 i).1 : Expr (n + 2 * k)).app ((fields i).subst (sealSub k)))).foldr
+      Expr.join (payload.subst (sealSub k))
+  response.bindPairs k
+
+private theorem sealSub_denote {n k : Nat} (t : Expr (n + k)) (atoms : Atom → Behavior)
+    (env : Fin n → Behavior) (pairs : Fin k → Behavior × Behavior) :
+    (t.subst (sealSub k)).denote atoms (pairEnv env pairs) =
+      t.denote atoms (extend env (fun i => app (pairs i).2 ⊥)) := by
+  rw [Expr.denote_subst, sealSub, ReadbackScope.extend_map]
+  congr 1
+  funext i
+  apply ReadbackScope.extend_rel Eq _ _ i
+  · intro j
+    exact pairEnv_ambient env pairs j
+  · intro j
+    simp only [Expr.denote_app, Expr.denote_var, Expr.denote_code, (Prod.mk.inj (pairEnv_fields env pairs j)).2]
+    rfl
+
+private theorem semiError_le_iff (f z : Behavior) :
+    semiError f ≤ z ↔
+      ∀ r s : Behavior, Algebra.Admissible r s → app r (app f (app s ⊥)) ≤ z := by
+  change applyList (app aConstructor (Algebra.denote .semiTransport)) [f, ⊥] ≤ z ↔ _
+  rw [aConstructor_head_le_iff]
+  simp only [applyList, semiTransport_apply, Behavior.comp_apply]
+
+private theorem sealedSpineResult_denote {n k : Nat} (payload : Expr (n + k))
+    (fields : Fin k → Expr (n + k)) (atoms : Atom → Behavior) (env : Fin n → Behavior) :
+    (sealedSpineResult payload fields).denote atoms env = (spineResult payload fields).denote atoms env := by
+  classical
+  have char (z : Behavior) :
+      (sealedSpineResult payload fields).denote atoms env ≤ z ↔
+        (∀ pairs : Fin k → Behavior × Behavior,
+          (∀ i, Algebra.Admissible (pairs i).1 (pairs i).2) →
+            let seals := fun i => app (pairs i).2 ⊥
+            payload.denote atoms (extend env seals) ≤ z ∧
+              ∀ i, app (pairs i).1 ((fields i).denote atoms (extend env seals)) ≤ z) := by
+    rw [sealedSpineResult, bindPairs_le_iff]
+    simp only [denote_joinFold_le, List.mem_ofFn, forall_exists_index, forall_apply_eq_imp_iff,
+      Expr.denote_app, Expr.denote_var, sealSub_denote]
+    have retracts (ps : Fin k → Behavior × Behavior) (i : Fin k) :=
+      (Prod.mk.inj (pairEnv_fields env ps i)).1
+    simp only [retracts]
+  have spineChar (z : Behavior) :
+      (spineResult payload fields).denote atoms env ≤ z ↔
+        payload.denote atoms (extend env (fun _ : Fin k => ⊤)) ≤ z ∧
+          ∀ i, semiError ((forwardField i (fields i)).lam.denote atoms env) ≤ z := by
+    simp only [spineResult, denote_joinFold_le, roundPayload_denote, List.mem_ofFn,
+      forall_exists_index, forall_apply_eq_imp_iff, forwardObligation_denote]
+  let topPair : Behavior × Behavior := (⊥, ⊤)
+  have topAdm : Algebra.Admissible topPair.1 topPair.2 := by
+    apply (Algebra.admissible_iff _ _).mpr
+    intro x
+    change app ⊥ (app topPair.2 x) ≤ x
+    rw [bot_apply]
+    exact _root_.bot_le
+  have eqBound (z : Behavior) :
+      (sealedSpineResult payload fields).denote atoms env ≤ z ↔
+        (spineResult payload fields).denote atoms env ≤ z := by
+    rw [char, spineChar]
+    constructor
+    · intro h
+      refine ⟨?_, fun i => (semiError_le_iff _ _).mpr ?_⟩
+      · simpa only [topPair, top_apply] using (h (fun _ => topPair) (fun _ => topAdm)).1
+      · intro r s hadm
+        let pairs := fun j : Fin k => if j = i then (r, s) else topPair
+        have hs (j : Fin k) : Algebra.Admissible (pairs j).1 (pairs j).2 := by
+          by_cases h : j = i <;> simp only [pairs, h, ite_true, ite_false] <;> assumption
+        have hd := (h pairs hs).2 i
+        rw [forwardField_apply]
+        have eq : (fun j : Fin k => app (pairs j).2 ⊥) =
+            (fun j => if j = i then app s ⊥ else ⊤) := by
+          funext j
+          by_cases h : j = i <;> simp only [pairs, topPair, h, ite_true, ite_false, top_apply]
+        simpa only [pairs, ite_eq_left rfl, eq] using hd
+    · rintro ⟨hx, hf⟩ pairs hadm
+      refine ⟨(payload.denote_mono_env atoms (ReadbackScope.extend_rel _ (fun _ => le_rfl)
+        (fun _ => _root_.le_top))).trans hx, fun i => ?_⟩
+      have hb := (semiError_le_iff _ _).mp (hf i) (pairs i).1 (pairs i).2 (hadm i)
+      rw [forwardField_apply] at hb
+      refine (app_mono le_rfl ((fields i).denote_mono_env atoms
+        (ReadbackScope.extend_rel _ (fun _ => le_rfl) (fun j => ?_)))).trans hb
+      by_cases h : j = i
+      · simp [h]
+      · simpa only [h, ite_false] using (_root_.le_top : app (pairs j).2 ⊥ ≤ ⊤)
+  exact ((eqBound _).mpr le_rfl).antisymm ((eqBound _).mp le_rfl)
+
+/-- The fresh-pair readback of a matching spine has the same contextual
+behavior as its retraction, with one shared choice per sealed field. -/
+theorem contextual_retract_sealedSpine {n k : Nat} (a : Nat) (payload : Expr (n + k))
+    (fields : Fin k → Expr (n + k)) :
+    let source := Expr.app (.atom (.retract a)) (sectionSpine a payload fields)
+    let result := sealedSpineResult payload fields
+    Less source result ∧ Less result source := by
+  have he := contextual_eq_of_denote assigned_dominance (sealedSpineResult_denote payload fields)
+  have hs := contextual_retract_sectionSpine a payload fields
+  exact ⟨hs.1.trans he.2, he.1.trans hs.2⟩
 
 end Hstar.GenericABind

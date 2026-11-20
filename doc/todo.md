@@ -1,5 +1,9 @@
 # Remaining proof tasks
 
+Please move proofs / refutations out of this file once resolved.
+This file should contain only remaining tasks.
+Never change these directions.
+
 ## Generic pair obligations from the paper
 
 These support Section `sec:generic` of `papers/acombinator/main.tex`.
@@ -22,27 +26,18 @@ with strictly fewer forced marked calls and retain the shared assignment
 through the enclosing inspected operand. If the law fails, give the
 separating context. See the [marked-call lemmas](generic-abind-audit.md#scoped-readback-of-a-marked-call).
 
-**N5 (characterizing ⊑ν with names).** Long term. Give a bisimulation or
-a nominal trace characterization of `Less` on terms with live names that
-agrees with the contextual order. Candidates include normal-form
-bisimulation with names (Lassen, Lassen and Levy 2008) and environmental
-bisimulation (Sumii and Pierce).
+An equivalent target, `contextual_open_unit_iff_finite_observers`, asks
+for a new admissible pair for every finite Böhm observer that succeeds
+on `r, s, I`. The observer must succeed on `r', s', s' ∘ r'`, with both
+fields and the composition using the same new pair.
 
 ## Generic pair reducer obligations from Pomagma
 
-**N7 (scoped matching readback).** Extract a complete scoped readback
-from general nominal inspection of open operands whose alternatives match
-the section and never suspend at an ambient head. Preserve the pair scopes
-introduced during inspection, and prove contextual equality of the
-readback and the retraction. See the [open inspection contracts](a-reduction-conjectures.md#inspection-of-open-operands-n7).
-
-**N8 (rigid variables as fresh sections).** Substitute `uᵢ BOT` for `zᵢ`
-in `B`, with fresh pairs `(tᵢ, uᵢ)`. If the reducer returns
-`s X N₁…Nₙ`, prove or refute that `r (λz₁…zₙ. B)` equals
-`ABIND t₁ u₁ … tₙ uₙ. (X ⊔ t₁ N₁ ⊔ … ⊔ tₙ Nₙ)` contextually.
-For arity rejection, formulate and prove or refute a test that counts the
-lambdas exposed during reduction as well as the initially replaced
-binders. See the [fresh-section contracts](a-reduction-conjectures.md#fresh-sections-and-residual-lambdas-n8).
+**N7 (recursive scoped matching readback).** A finite join of inspected
+responses is insufficient in general, even with no ambient head or local
+pair openings. An exact recursive readback would need to retain the
+unbounded alternatives and their scopes. See
+[open inspection](a-reduction-conjectures.md#inspection-of-open-operands-n7).
 
 ## Types and polymorphism
 

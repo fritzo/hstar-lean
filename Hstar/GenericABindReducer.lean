@@ -111,6 +111,65 @@ theorem matchRetraction_boundHead_scope :
       none := by
   exact ⟨rfl, rfl⟩
 
+private theorem Rewrite.retractOperandEq_result {n : Nat} (a : Nat) {x y : Expr n}
+    (h : x = y) (r : Rewrite ((Expr.atom (.retract a)).app x)) :
+    (Rewrite.retractOperandEq a h r).result = r.result := by
+  subst y
+  rfl
+
+private theorem spineResult_head_cases {n k : Nat} (a : Nat) (x : Expr (n + k))
+    (fields : Fin k → Expr (n + k)) :
+    (∃ u v, spineResult x fields = .join u v) ∨
+      sectionSpine a x fields = (Expr.atom (.sec a)).app (spineResult x fields) := by
+  cases k with
+  | zero =>
+    right
+    simp [sectionSpine, spineResult, roundPayload, Expr.lamMany, ReadbackScope.extend, Expr.subst_identity]
+  | succ k =>
+    left
+    unfold spineResult
+    rw [List.ofFn_succ]
+    exact ⟨_, _, rfl⟩
+
+/-- The only literal retraction step that can continue at an ordinary
+head is cancellation with no leading lambdas. -/
+theorem matchRetraction_result_cases {n : Nat} (a : Nat) (operand : Expr n)
+    {r : Rewrite ((Expr.atom (.retract a)).app operand)} (h : matchRetraction a operand = some r) :
+    r.result = .code .top ∨ (∃ x y, r.result = .join x y) ∨
+      operand = (Expr.atom (.sec a)).app r.result := by
+  unfold matchRetraction at h
+  dsimp only at h
+  split at h
+  · split at h
+    · cases h
+      exact Or.inl (Rewrite.retractOperandEq_result _ _ _)
+    · cases h
+  · cases h
+    exact Or.inl (Rewrite.retractOperandEq_result _ _ _)
+  · rename_i b he
+    let p := splitSpine (exprSize operand) 0 operand
+    split at h
+    · rename_i hab
+      split at h
+      · cases h
+        exact Or.inl (Rewrite.retractOperandEq_result _ _ _)
+      · rename_i x xs hargs
+        split at h
+        · rename_i hlen
+          cases h
+          rw [Rewrite.retractOperandEq_result]
+          let fields : Fin p.binders → Expr (n + p.binders) :=
+            fun i => xs.reverse[i.val]'(by simpa only [List.length_reverse, hlen] using i.isLt)
+          have heq : sectionSpine a x fields = operand := by
+            rw [sectionSpine, reverse_tuple xs hlen, ← hab, ← List.foldl_cons, ← hargs, ← he]
+            exact p.readback
+          exact Or.inr ((spineResult_head_cases a x fields).imp_right (heq.symm.trans ·))
+        · cases h
+          exact Or.inl (Rewrite.retractOperandEq_result _ _ _)
+    · cases h
+      exact Or.inl (Rewrite.retractOperandEq_result _ _ _)
+  · cases h
+
 theorem contextual_beta {n : Nat} (body : Expr (n + 1)) (x : Expr n) :
     let t := body.lam.app x
     let u := body.subst (Fin.cases x Expr.var)

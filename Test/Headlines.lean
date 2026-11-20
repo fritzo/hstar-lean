@@ -1573,6 +1573,24 @@ info: 'Hstar.GenericABind.contextual_retract_cut_unit' depends on axioms: [prope
 #guard_msgs in
 #print axioms Hstar.GenericABind.contextual_retract_cut_unit
 /--
+info: @Hstar.GenericABind.contextual_retract_bare_unit : ∀ {n next last d : ℕ} {t : Hstar.GenericABind.Expr 0} (a b : ℕ)
+  (σ : ℕ → Hstar.GenericABind.Expr n) (zs : List ℕ),
+  Hstar.GenericABind.Exposes next t [] last
+      { binders := zs, atom := some (Hstar.GenericABind.Atom.rigid d), args := [] } →
+    Hstar.GenericABind.LiveAt next t →
+      d ∉ zs →
+        σ d = Hstar.GenericABind.Expr.rename Fin.elim0 (Hstar.GenericABind.unitFunction a) →
+          Hstar.GenericABind.Less (Hstar.GenericABind.Expr.code Hstar.Observation.Code.top)
+            ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract b)).app (t.readRigids σ))
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_retract_bare_unit
+/--
+info: 'Hstar.GenericABind.contextual_retract_bare_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_retract_bare_unit
+/--
 info: Hstar.GenericABind.contextual_open_unit_iff : ∀ (a : ℕ),
   Hstar.GenericABind.Less (Hstar.GenericABind.Expr.var 0)
       ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.sec a)).app
@@ -1586,6 +1604,54 @@ info: 'Hstar.GenericABind.contextual_open_unit_iff' depends on axioms: [propext,
 -/
 #guard_msgs in
 #print axioms Hstar.GenericABind.contextual_open_unit_iff
+/--
+info: @Hstar.GenericABind.less_iff_nominalTraceLess : ∀ {n : ℕ} {t u : Hstar.GenericABind.Expr n},
+  Hstar.GenericABind.Less t u ↔ Hstar.GenericABind.NominalTraceLess t u
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.less_iff_nominalTraceLess
+/--
+info: 'Hstar.GenericABind.less_iff_nominalTraceLess' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.less_iff_nominalTraceLess
+/--
+info: Hstar.GenericABind.contextual_open_unit_iff_pair_observations : ∀ (a : ℕ),
+  Hstar.GenericABind.Less (Hstar.GenericABind.Expr.var 0)
+      ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.sec a)).app
+        ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract a)).app (Hstar.GenericABind.Expr.var 0))) ↔
+    ∀ (f : Hstar.Observation.Behavior),
+      (∃ r s, Hstar.Algebra.Admissible r s ∧ ((f.app r).app s).app (Hstar.Algebra.denote Hstar.Term.identity) ≠ ⊥) →
+        ∃ r s, Hstar.Algebra.Admissible r s ∧ ((f.app r).app s).app (Hstar.Algebra.comp s r) ≠ ⊥
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_open_unit_iff_pair_observations
+/--
+info: 'Hstar.GenericABind.contextual_open_unit_iff_pair_observations' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_open_unit_iff_pair_observations
+/--
+info: Hstar.GenericABind.contextual_open_unit_iff_finite_observers : ∀ (a : ℕ),
+  Hstar.GenericABind.Less (Hstar.GenericABind.Expr.var 0)
+      ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.sec a)).app
+        ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract a)).app (Hstar.GenericABind.Expr.var 0))) ↔
+    ∀ (test : Hstar.Bohm 0),
+      have f := Hstar.Bohm.denote Fin.elim0 test;
+      (∃ r s, Hstar.Algebra.Admissible r s ∧ ((f.app r).app s).app (Hstar.Algebra.denote Hstar.Term.identity) ≠ ⊥) →
+        ∃ r s, Hstar.Algebra.Admissible r s ∧ ((f.app r).app s).app (Hstar.Algebra.comp s r) ≠ ⊥
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_open_unit_iff_finite_observers
+/--
+info: 'Hstar.GenericABind.contextual_open_unit_iff_finite_observers' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_open_unit_iff_finite_observers
 /--
 info: Hstar.GenericABind.packed_stack_ne_bot : ∀ (n : ℕ) (x : Hstar.Observation.Behavior)
   (xs : List Hstar.Observation.Behavior), xs.length ≤ n → ((Hstar.ABindFieldBoxes.pack n).app x).applyList xs ≠ ⊥
@@ -2064,6 +2130,149 @@ info: 'Hstar.GenericABind.fresh_section_arity_without_lambdas_false' depends on 
 -/
 #guard_msgs in
 #print axioms Hstar.GenericABind.fresh_section_arity_without_lambdas_false
+/--
+info: @Hstar.GenericABind.SealedLambdas.unseal : ∀ {next count supply last : ℕ} {t sealed : Hstar.GenericABind.Expr 0}
+  {h : Hstar.GenericABind.Head},
+  Hstar.GenericABind.SealedLambdas next t count supply sealed →
+    Hstar.GenericABind.LiveAt next t →
+      Hstar.GenericABind.Exposes supply sealed [] last h →
+        ∀ a < next,
+          ∃ original,
+            Hstar.GenericABind.Exposes next t [] last original ∧
+              original.binders.length = count + h.binders.length ∧
+                (original.matches a ↔
+                  h.atom = some (Hstar.GenericABind.Atom.sec a) ∧ h.args.length = count + h.binders.length + 1)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.SealedLambdas.unseal
+/--
+info: 'Hstar.GenericABind.SealedLambdas.unseal' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.SealedLambdas.unseal
+/--
+info: @Hstar.GenericABind.contextual_retract_reject_sealed : ∀ {n next count supply last : ℕ}
+  {sealed : Hstar.GenericABind.Expr 0} (a : ℕ) (m : Hstar.GenericABind.Expr n),
+  a < next →
+    Hstar.GenericABind.LiveAt next m →
+      ∀ {h : Hstar.GenericABind.Head},
+        Hstar.GenericABind.SealedLambdas next
+            (Hstar.GenericABind.Expr.subst (fun x => Hstar.GenericABind.Expr.code Hstar.Observation.Code.bot) m) count
+            supply sealed →
+          Hstar.GenericABind.Exposes supply sealed [] last h →
+            h.atom ≠ some (Hstar.GenericABind.Atom.sec a) ∨ h.args.length ≠ count + h.binders.length + 1 →
+              have t := (Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract a)).app m;
+              Hstar.GenericABind.Less t (Hstar.GenericABind.Expr.code Hstar.Observation.Code.top) ∧
+                Hstar.GenericABind.Less (Hstar.GenericABind.Expr.code Hstar.Observation.Code.top) t
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_retract_reject_sealed
+/--
+info: 'Hstar.GenericABind.contextual_retract_reject_sealed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_retract_reject_sealed
+/--
+info: Hstar.GenericABind.matching_readback_no_finite_cover : ∀ (a : ℕ),
+  (∀ (last : ℕ) (h : Hstar.GenericABind.Head),
+      Hstar.GenericABind.Exposes (a + 1) (Hstar.GenericABind.matchingEnumeration a) [] last h →
+        h.matches a ∧ h.binders = []) ∧
+    ∀ (responses : List (Hstar.GenericABind.Expr 0)),
+      (∀ p ∈ responses,
+          ∃ last,
+            Hstar.GenericABind.Exposes (a + 1) (Hstar.GenericABind.matchingEnumeration a) [] last
+              { binders := [], atom := some (Hstar.GenericABind.Atom.sec a), args := [p] }) →
+        ¬Hstar.GenericABind.Less (Hstar.GenericABind.retract a (Hstar.GenericABind.matchingEnumeration a))
+            (List.foldr Hstar.GenericABind.Expr.join (Hstar.GenericABind.Expr.code Hstar.Observation.Code.bot)
+              responses)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.matching_readback_no_finite_cover
+/--
+info: 'Hstar.GenericABind.matching_readback_no_finite_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.matching_readback_no_finite_cover
+/--
+info: Hstar.GenericABind.matchingEnumeration_retract_top : ∀ (a : ℕ),
+  Hstar.GenericABind.Less (Hstar.GenericABind.retract a (Hstar.GenericABind.matchingEnumeration a))
+      (Hstar.GenericABind.Expr.code Hstar.Observation.Code.top) ∧
+    Hstar.GenericABind.Less (Hstar.GenericABind.Expr.code Hstar.Observation.Code.top)
+      (Hstar.GenericABind.retract a (Hstar.GenericABind.matchingEnumeration a))
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.matchingEnumeration_retract_top
+/--
+info: 'Hstar.GenericABind.matchingEnumeration_retract_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.matchingEnumeration_retract_top
+/--
+info: @Hstar.GenericABind.contextual_retract_of_sealed_reduction : ∀ {n k : ℕ} (a next fuel : ℕ),
+  a < next →
+    ∀ (body : Hstar.GenericABind.Expr (n + k)),
+      Hstar.GenericABind.LiveAt next body →
+        ∀ (names : Fin k ↪ ℕ),
+          (∀ (i : Fin k), next ≤ names i) →
+            ∀ (payload : Hstar.GenericABind.Expr n) (fields : Fin k → Hstar.GenericABind.Expr n),
+              (Hstar.GenericABind.ReducerState.reduce fuel
+                        (Hstar.GenericABind.ReducerState.start
+                          (Hstar.GenericABind.Expr.subst
+                            (Hstar.ReadbackScope.extend Hstar.GenericABind.Expr.var fun i =>
+                              Hstar.GenericABind.Expr.testSection (names i))
+                            body))).state.depth =
+                  n →
+                (Hstar.GenericABind.ReducerState.reduce fuel
+                          (Hstar.GenericABind.ReducerState.start
+                            (Hstar.GenericABind.Expr.subst
+                              (Hstar.ReadbackScope.extend Hstar.GenericABind.Expr.var fun i =>
+                                Hstar.GenericABind.Expr.testSection (names i))
+                              body))).state.focus =
+                    Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.sec a) →
+                  (Hstar.GenericABind.ReducerState.reduce fuel
+                            (Hstar.GenericABind.ReducerState.start
+                              (Hstar.GenericABind.Expr.subst
+                                (Hstar.ReadbackScope.extend Hstar.GenericABind.Expr.var fun i =>
+                                  Hstar.GenericABind.Expr.testSection (names i))
+                                body))).state.readback =
+                      List.foldl Hstar.GenericABind.Expr.app
+                        ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.sec a)).app payload)
+                        (List.ofFn fields).reverse →
+                    ∃ original originalFields,
+                      have σ :=
+                        Hstar.ReadbackScope.extend Hstar.GenericABind.Expr.var fun i =>
+                          Hstar.GenericABind.Expr.testSection (names i);
+                      have source :=
+                        (Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract a)).app
+                          (Hstar.GenericABind.Expr.lamMany k body);
+                      have result := Hstar.GenericABind.sealedSpineResult original originalFields;
+                      Hstar.GenericABind.Expr.subst σ original = payload ∧
+                        (∀ (i : Fin k), Hstar.GenericABind.Expr.subst σ (originalFields i) = fields i) ∧
+                          Hstar.GenericABind.Less source result ∧ Hstar.GenericABind.Less result source
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_retract_of_sealed_reduction
+/--
+info: 'Hstar.GenericABind.contextual_retract_of_sealed_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_retract_of_sealed_reduction
+/--
+info: @Hstar.GenericABind.contextual_retract_sealedSpine : ∀ {n k : ℕ} (a : ℕ) (payload : Hstar.GenericABind.Expr (n + k))
+  (fields : Fin k → Hstar.GenericABind.Expr (n + k)),
+  have source :=
+    (Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract a)).app
+      (Hstar.GenericABind.sectionSpine a payload fields);
+  have result := Hstar.GenericABind.sealedSpineResult payload fields;
+  Hstar.GenericABind.Less source result ∧ Hstar.GenericABind.Less result source
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_retract_sealedSpine
+/--
+info: 'Hstar.GenericABind.contextual_retract_sealedSpine' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_retract_sealedSpine
 /--
 info: @Hstar.GenericABind.forwardObligation_closed : ∀ {k : ℕ} (i : Fin k) (field : Hstar.GenericABind.Expr (0 + k)),
   Hstar.GenericABind.Less (Hstar.GenericABind.forwardObligation i field)

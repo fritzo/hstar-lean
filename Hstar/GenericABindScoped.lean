@@ -36,6 +36,57 @@ theorem Expr.subst_identity {n : Nat} (t : Expr n) : t.subst Expr.var = t := by
   | app _ _ hf hx | join _ _ hf hx => simp only [Expr.subst, hf, hx]
   | lam _ h | bind _ h => simp only [Expr.subst, hlift, h]
 
+private theorem Expr.rename_after_rename {n m k : Nat} (t : Expr n)
+    (ρ : Fin n → Fin m) (τ : Fin m → Fin k) :
+    (t.rename ρ).rename τ = t.rename (fun i => τ (ρ i)) := by
+  induction t generalizing m k with
+  | var | code | atom => rfl
+  | app _ _ hf hx | join _ _ hf hx => simp only [Expr.rename, hf, hx]
+  | lam _ h =>
+    simp only [Expr.rename, h]
+    congr 2
+    funext i
+    exact Fin.cases rfl (fun _ => rfl) i
+  | bind _ h =>
+    simp only [Expr.rename, h]
+    congr 2
+    funext i
+    exact Fin.cases rfl (fun j => Fin.cases rfl (fun _ => rfl) j) i
+
+private theorem liftSub_rename {n m k : Nat} (σ : Fin n → Expr m) (ρ : Fin m → Fin k) :
+    (fun i => (Expr.liftSub σ i).rename (Expr.liftRen ρ)) =
+      Expr.liftSub (fun i => (σ i).rename ρ) := by
+  funext i
+  refine Fin.cases rfl (fun j => ?_) i
+  change ((σ j).rename Fin.succ).rename (Expr.liftRen ρ) = ((σ j).rename ρ).rename Fin.succ
+  rw [Expr.rename_after_rename, Expr.rename_after_rename]
+  rfl
+
+private theorem Expr.rename_after_subst {n m k : Nat} (t : Expr n)
+    (σ : Fin n → Expr m) (ρ : Fin m → Fin k) :
+    (t.subst σ).rename ρ = t.subst (fun i => (σ i).rename ρ) := by
+  induction t generalizing m k with
+  | var | code | atom => rfl
+  | app _ _ hf hx | join _ _ hf hx => simp only [Expr.rename, Expr.subst, hf, hx]
+  | lam _ h | bind _ h => simp only [Expr.rename, Expr.subst, h, liftSub_rename]
+
+private theorem liftSub_subst {n m k : Nat} (σ : Fin n → Expr m) (τ : Fin m → Expr k) :
+    (fun i => (Expr.liftSub σ i).subst (Expr.liftSub τ)) =
+      Expr.liftSub (fun i => (σ i).subst τ) := by
+  funext i
+  refine Fin.cases rfl (fun j => ?_) i
+  change ((σ j).rename Fin.succ).subst (Expr.liftSub τ) = ((σ j).subst τ).rename Fin.succ
+  rw [Expr.subst_after_rename, Expr.rename_after_subst]
+  rfl
+
+theorem Expr.subst_after_subst {n m k : Nat} (t : Expr n)
+    (σ : Fin n → Expr m) (τ : Fin m → Expr k) :
+    (t.subst σ).subst τ = t.subst (fun i => (σ i).subst τ) := by
+  induction t generalizing m k with
+  | var | code | atom => rfl
+  | app _ _ hf hx | join _ _ hf hx => simp only [Expr.subst, hf, hx]
+  | lam _ h | bind _ h => simp only [Expr.subst, h, liftSub_subst]
+
 def Atom.index : Atom → Nat
   | .rigid a | .retract a | .sec a => a
 

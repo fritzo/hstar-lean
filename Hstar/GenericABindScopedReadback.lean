@@ -474,4 +474,25 @@ theorem contextual_retract_cut_unit {n next last d : Nat} {t m : Expr 0}
   have hb := contextual_beta (Expr.app (.atom (.sec a)) (.app (.atom (.retract a)) (.var 0))) (m.readRigids τ)
   exact hb.2
 
+/-- If inspection demands the marked function itself, its lambda adds
+one binder and its section supplies only the payload. The inspecting
+retraction can therefore reject by arity, even for the same pair. -/
+theorem contextual_retract_bare_unit {n next last d : Nat} {t : Expr 0}
+    (a b : Nat) (σ : Nat → Expr n) (zs : List Nat)
+    (run : Exposes next t [] last ⟨zs, some (.rigid d), []⟩)
+    (ht : LiveAt next t) (hd : d ∉ zs) (hσ : σ d = (unitFunction a).rename Fin.elim0) :
+    Less (.code .top) ((Expr.atom (.retract b)).app (t.readRigids σ)) := by
+  obtain ⟨τ, hτ, hclosed⟩ := readLambdas_literal σ zs
+  have htag : (Expr.atom (.rigid d) : Expr 0).readRigids τ = (unitFunction a).rename Fin.elim0 :=
+    hclosed d hd _ hσ
+  have hr := run.readback_le σ ht (.nil _) rfl
+  change Less (readLambdas σ (.atom (.rigid d)) zs) (t.readRigids σ) at hr
+  rw [hτ, htag] at hr
+  have hne : ([((Expr.atom (.retract a)).app (.var 0))] : List (Expr (n + (zs.length + 1)))).length ≠
+      (zs.length + 1) + 1 := by simp
+  have htop := (contextual_retract_literalMismatch b a _ (.inr hne)).2
+  change Less (.code .top) ((Expr.atom (.retract b)).app (((unitFunction a).rename Fin.elim0).lamMany zs.length))
+    at htop
+  exact htop.trans ((Less.refl _).app hr)
+
 end Hstar.GenericABind

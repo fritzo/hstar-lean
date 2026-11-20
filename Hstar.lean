@@ -36,9 +36,12 @@ public import Hstar.GenericABindSectionTop
 public import Hstar.GenericABindClosedInstances
 public import Hstar.GenericABindScopedReadback
 public import Hstar.GenericABindUnitContext
+public import Hstar.GenericABindTraces
 public import Hstar.GenericABindFastPaths
 public import Hstar.GenericABindReducer
 public import Hstar.GenericABindInspection
+public import Hstar.GenericABindInspectionLimit
+public import Hstar.GenericABindSealedReadback
 public import Hstar.UnionProjection
 public import Hstar.GenericABindPayloadCoverage
 public import Hstar.GenericABindPayloadComposition

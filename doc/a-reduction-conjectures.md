@@ -86,9 +86,18 @@ demands the ambient x. At `x = BOT` the scoped result
 `MatchingAlternatives.correct` proves exact readback for a finite operand
 tree of matching spines, BOT, joins, and pair binders. It applies at every
 ambient depth. In particular the pair binder from the example encloses the
-payload in the result. Constructing a complete scoped readback from general
-nominal inspection remains open. `retractionInfimum` supplies the
-greatest-lower-bound characterization of a closed operand.
+payload in the result.
+
+`matching_readback_no_finite_cover` refutes a complete finite join of
+responses from general inspection. A recursive operand exposes exactly
+the spines with payload `K^j I` for arbitrary `j`, without demanding any
+ambient variable or opening any local pair. A stack of `m` copies of BOT
+followed by TOP kills a finite collection whose indices are all below
+`m`. The full retraction can select index `m` and succeeds on that stack.
+`matchingEnumeration_retract_top` identifies the full result in this
+example with TOP. A general construction allowing recursive readbacks
+remains open. `retractionInfimum` supplies the greatest-lower-bound
+characterization of a closed operand.
 
 ## Fresh sections and residual lambdas (N8)
 
@@ -104,9 +113,26 @@ For fresh u, the reusable reducer reads back
 using only the initial binder count expects two. The original operand
 `λz. B` is η-equivalent to `s BOT`, so its retraction diverges.
 `fresh_section_arity_without_lambdas_false` checks the readback and the
-failed TOP comparison. Any arity test on a readback that contains lambdas
-must count those binders as well. The unrestricted matching implication
-and a rule with the corrected total binder count remain open.
+failed TOP comparison.
+
+`SealedLambdas.unseal` reconstructs a head exposure before sealing. It
+adds the number of peeled lambdas to the residual nominal binder count.
+`contextual_retract_reject_sealed` checks the resulting rejection rule.
+For an open operand, the sealed exposure is taken with BOT supplied to
+the ambient variables. A head name or total-arity mismatch then proves
+the open contextual equation to TOP.
+
+`contextual_retract_of_sealed_reduction` proves the matching implication
+when the reusable reducer finishes at the intended section, at its
+starting scope depth. The input supplies distinct fresh pair names for
+the replaced binders. `ReducerState.reduce_bareSection` certifies that
+only application decomposition, code decomposition, beta and literal
+cancellation can lead to that result. The returned payload and fields
+are exactly sealed instances of one unsealed spine.
+`contextual_retract_sealedSpine` checks the contextual equation to the
+readback `ABIND t₁ u₁ … tₙ uₙ. (X ⊔ t₁ N₁ ⊔ … ⊔ tₙ Nₙ)`.
+The same fresh pair supplies a seal and checks its field, and all uses
+of a seal in a branch share that pair.
 
 ## Bounded scheduling
 
@@ -142,6 +168,8 @@ The simulation includes argument-position and forwarding observations.
 lake build
 lake env leanchecker --fresh Hstar.GenericABindReducer
 lake env leanchecker --fresh Hstar.GenericABindInspection
+lake env leanchecker --fresh Hstar.GenericABindInspectionLimit
+lake env leanchecker --fresh Hstar.GenericABindSealedReadback
 lake env leanchecker --fresh Hstar.GenericABindSectionTop
 lake build Headlines
 ```
@@ -163,7 +191,7 @@ the full statements, scope, and review commands.
 | G7 | Unrestricted mismatch and the single-pair head grammar refuted |
 | G8 | Exact boxes, failure of box-family coverage, and decidable adaptive coverage |
 | N6 | Literal bound-head rejection, including arbitrary ambient variables |
-| N7 | Stable rejection and a counterexample to unscoped matching readback |
-| N8 | Counterexample to the arity test that counts only the initially sealed lambdas |
+| N7 | Stable rejection, refuted unscoped matching, and refuted complete finite response joins |
+| N8 | Scoped matching equation and total-arity rejection. Initial arity alone is refuted |
 
 The original C1–C6 claims are in the [A reduction audit](a-reduction-audit.md).

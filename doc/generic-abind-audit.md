@@ -252,6 +252,11 @@ retractions and pair openings. A sample prefix
 payload, and exposes the opaque marker `d` with two occurrences of
 the enclosing rigid `z`.
 
+`contextual_retract_bare_unit` covers an inspecting operand that exposes
+the opaque marker with an empty stack. Reading the unit function back
+adds one lambda and supplies no corresponding forwarding argument.
+The inspecting retraction therefore yields TOP.
+
 `contextual_open_unit_iff` reduces the open unit to comparing the closed
 identity and unit functions in arbitrary closing contexts. It gives the
 observer one shared function argument, including under its binders.
@@ -263,6 +268,25 @@ forced marked calls. The continuation must account for ordinary head
 convergence and forwarding defects as well as retraction inspection.
 A raw mismatch on an ambient rigid cannot be used as an open rewrite
 (`lambda_mismatch_contextual_rewrite_unsound`).
+
+## Nominal traces and the shared-pair unit test
+
+`less_iff_nominalTraceLess` characterizes `Less` at every de Bruijn
+depth by finite traces. A trace is a closed SKJ test applied to a finite
+list of named atoms and the lambda-closed subject. The compiler turns
+each closing context into such a trace with the same concrete denotation
+under every assignment. The subject is passed once and can be copied by
+the test. Both fields of every live pair retain one assignment.
+
+`contextual_open_unit_iff_pair_observations` restates N4 using one
+three-argument concrete observer. For every closed SKJ behavior `f`,
+if `f r s I` converges for an admissible pair, some admissible pair
+`(r', s')` must make `f r' s' (s' ∘ r')` converge. The proof fixes
+every other named atom while replacing the distinguished pair.
+`contextual_open_unit_iff_finite_observers` further restricts `f` to
+finite Böhm trees. One finite approximant retains the source observation
+on the shared pair, and its lower bound applies to every replacement.
+This finite-observer witness problem remains open.
 
 ## Closed-instance principle refuted
 
@@ -383,6 +407,7 @@ of H1 and H2 in G6.
 
 ```sh
 lake test
+lake env leanchecker --fresh Hstar.GenericABindTraces
 lake env leanchecker --fresh Hstar.GenericABindAdequacy
 lake env leanchecker --fresh Hstar.GenericABindApproximation
 lake env leanchecker --fresh Hstar.GenericABindSoundness

@@ -196,4 +196,68 @@ theorem fresh_section_arity_without_lambdas_false :
     retract_sectionBot_not_converges 0 _ (((Less.refl (.atom (.retract 0))).app heta.1).observes h)
   exact ⟨hbot, fun h => hbot (h.observes ⟨0, .top, .top⟩)⟩
 
+/-- The explicitly peeled lambdas receive consecutive, fresh sections of
+BOT. Any lambdas exposed later are still present in the head witness. -/
+inductive SealedLambdas : Nat → Expr 0 → Nat → Nat → Expr 0 → Prop where
+  | nil (next : Nat) (t : Expr 0) : SealedLambdas next t 0 next t
+  | cons {next count supply : Nat} {b : Expr 1} {sealed : Expr 0} :
+      SealedLambdas (next + 1) (b.beta (.testSection next)) count supply sealed →
+      SealedLambdas next b.lam (count + 1) supply sealed
+
+private def Head.matchesWith (h : Head) (extra a : Nat) : Prop :=
+  h.atom = some (.sec a) ∧ h.args.length = extra + h.binders.length + 1
+
+theorem SealedLambdas.unseal {next count supply last : Nat} {t sealed : Expr 0} {h : Head}
+    (steps : SealedLambdas next t count supply sealed) (live : LiveAt next t)
+    (run : Exposes supply sealed [] last h) (a : Nat) (ha : a < next) :
+    ∃ original, Exposes next t [] last original ∧
+      original.binders.length = count + h.binders.length ∧
+      (original.matches a ↔ h.atom = some (.sec a) ∧ h.args.length = count + h.binders.length + 1) := by
+  suffices result : ∀ extra,
+      ∃ original, Exposes next t [] last original ∧
+        original.binders.length = count + h.binders.length ∧
+        (original.matchesWith extra a ↔ h.matchesWith (extra + count) a) by
+    simpa only [Head.matchesWith, Head.matches, Nat.zero_add] using result 0
+  induction steps with
+  | nil => exact fun _ => ⟨h, run, by simp, by simp⟩
+  | @cons next count supply b sealed _ ih =>
+    cases live with
+    | lam hb =>
+      have hsection : LiveAt (next + 1) (Expr.testSection next : Expr 0) :=
+        .app (.atom _ (Nat.lt_succ_self _)) (.code _)
+      intro extra
+      obtain ⟨inner, hi, hbcount, halign⟩ :=
+        ih ((hb.weaken (Nat.le_succ _)).beta hsection) run (ha.trans (Nat.lt_succ_self _)) (extra + 1)
+      obtain ⟨original, ho, hinj⟩ := hi.unseal hb
+      have hlen : original.binders.length = inner.binders.length := by
+        rw [← hinj, Head.injectRigid_binders]
+      refine ⟨original.withBinder next, .lambda ho, ?_, ?_⟩
+      · simp only [Head.withBinder, List.length_cons, hlen, hbcount]
+        omega
+      · have hagree : original.matchesWith (extra + 1) a ↔ inner.matchesWith (extra + 1) a := by
+          rw [← hinj]
+          unfold Head.matchesWith Head.injectRigid
+          split
+          · rename_i hr
+            simp [hr, Nat.ne_of_gt ha]
+          · simp
+        have hi' : (original.withBinder next).matchesWith extra a ↔
+            original.matchesWith (extra + 1) a := by
+          simp only [Head.matchesWith, Head.withBinder, List.length_cons]
+          rw [show extra + (original.binders.length + 1) = extra + 1 + original.binders.length by omega]
+        rw [hi', hagree, halign, show extra + 1 + count = extra + (count + 1) by omega]
+
+/-- A mismatch after sealing is a reusable rejection. The arity check
+counts the sealed lambdas and the residual nominal binders. -/
+theorem contextual_retract_reject_sealed {n next count supply last : Nat} {sealed : Expr 0}
+    (a : Nat) (m : Expr n) (ha : a < next) (hm : LiveAt next m) {h : Head}
+    (steps : SealedLambdas next (m.subst (fun _ => .code .bot)) count supply sealed)
+    (run : Exposes supply sealed [] last h)
+    (reject : h.atom ≠ some (.sec a) ∨ h.args.length ≠ count + h.binders.length + 1) :
+    let t := Expr.app (.atom (.retract a)) m
+    Less t (.code .top) ∧ Less (.code .top) t := by
+  obtain ⟨original, hr, _, he⟩ := steps.unseal (hm.subst _ (fun _ => .code _)) run a ha
+  exact contextual_retract_reject_open a m ha hm hr (fun hs =>
+    reject.elim (fun hn => hn (he.mp hs).1) (fun hn => hn (he.mp hs).2))
+
 end Hstar.GenericABind
