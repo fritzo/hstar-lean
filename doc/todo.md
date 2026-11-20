@@ -1,9 +1,6 @@
 # Remaining proof tasks
 
-Please move proofs / refutations out of this file once resolved.
-This file should contain only remaining tasks.
-
-## Generic pair: obligations from the paper
+## Generic pair obligations from the paper
 
 These support Section `sec:generic` of `papers/acombinator/main.tex`.
 Checked results are in the [generic-pair audit](generic-abind-audit.md)
@@ -17,61 +14,44 @@ contexts, including contexts that mention live names.
 Less (n := 1) (.var 0) (s_a (r_a (.var 0)))       -- I ⊑ν s ∘ r
 ```
 
-The closed unit is `contextual_retraction_unit_closed`.
-`closed_instance_lemma_false` refutes lifting arbitrary pointwise
-comparisons to open terms. The open local theorem
-`contextual_retract_wrap_spine` compares literal spines under inspection.
-`contextual_retract_cut_unit` also covers an operand that reaches the
-marker through prior head computation and nested payload selection.
 The next obligation is a first-use decomposition of a successful run
 with the marker interpreted as identity. Locate an inspecting operand
 with a nonempty marker stack, and replay the enclosing continuation
 after removing that one marked call. Preserve the source observation
-with strictly fewer forced marked calls. `packed_stack_ne_bot` and
-`decode_packed_stack_eq_top` give the bounded-stack comparisons for wide
-packs. A replay must preserve the shared assignment through the
-enclosing inspected operand. If the law fails, give the separating context.
+with strictly fewer forced marked calls and retain the shared assignment
+through the enclosing inspected operand. If the law fails, give the
+separating context. See the [marked-call lemmas](generic-abind-audit.md#scoped-readback-of-a-marked-call).
 
 **N5 (characterizing ⊑ν with names).** Long term. Give a bisimulation or
 a nominal trace characterization of `Less` on terms with live names that
-agrees with the contextual order. Candidates are normal-form bisimulation
-with names (Lassen; Lassen and Levy 2008) and environmental bisimulation
-(Sumii and Pierce). The statement for atom-free terms is
-`closed_context_lemma`.
+agrees with the contextual order. Candidates include normal-form
+bisimulation with names (Lassen, Lassen and Levy 2008) and environmental
+bisimulation (Sumii and Pierce).
 
-## Generic pair: reducer obligations from Pomagma
+## Generic pair reducer obligations from Pomagma
 
-**N6 (bound head), proved.** `contextual_retract_boundHead` proves
-`r (λz₁…zₙ. zᵢ N₁…N_k) ≃ TOP` at arbitrary ambient depth.
-`matchRetraction` implements the test, and
-`matchRetraction_boundHead_scope` checks the operand-bound and ambient cases.
+**N7 (scoped matching readback).** Extract a complete scoped readback
+from general nominal inspection of open operands whose alternatives match
+the section and never suspend at an ambient head. Preserve the pair scopes
+introduced during inspection, and prove contextual equality of the
+readback and the retraction. See the [open inspection contracts](a-reduction-conjectures.md#inspection-of-open-operands-n7).
 
-**N7 (inspection of open operands).** `contextual_retract_reject_open`
-proves rejection from a witness in the all-BOT ambient instance. This
-blocks ambient heads while retaining rigid operand binders.
-The proposed join of bare matching responses is refuted by
-`open_inspection_unscoped_payload_false`. An exposure can carry a payload
-from a pair opened during inspection. `MatchingAlternatives.correct`
-checks a finite readback that retains those scopes. Extracting such a
-readback from general nominal inspection remains open.
-
-**N8 (rigid variables as fresh sections), refuted for the stated arity
-test.** `fresh_section_arity_without_lambdas_false` checks a reduction of
-the fresh-section instance that exposes an additional lambda. Counting
-only the lambdas replaced at the start wrongly rejects an η-expansion of
-`s BOT`. The matching implication and the version with all residual
-lambdas accounted for remain open. See the exact statements and examples
-in the [reducer contracts](a-reduction-conjectures.md#inspection-of-open-operands-n7).
+**N8 (rigid variables as fresh sections).** Substitute `uᵢ BOT` for `zᵢ`
+in `B`, with fresh pairs `(tᵢ, uᵢ)`. If the reducer returns
+`s X N₁…Nₙ`, prove or refute that `r (λz₁…zₙ. B)` equals
+`ABIND t₁ u₁ … tₙ uₙ. (X ⊔ t₁ N₁ ⊔ … ⊔ tₙ Nₙ)` contextually.
+For arity rejection, formulate and prove or refute a test that counts the
+lambdas exposed during reduction as well as the initially replaced
+binders. See the [fresh-section contracts](a-reduction-conjectures.md#fresh-sections-and-residual-lambdas-n8).
 
 ## Types and polymorphism
 
-**T3.4 (general typed output coverage).** Complete for one atom.
-`Hereditary.raw_finite_eq_repair` gives an explicit typed eta-long repair
-at every one-atom arrow code, and `Hereditary.typedOutputCover` uses one
-finite witness through the entire observation context. For prenex casts
-with multiple atoms, fixedness of finite typed terms is checked. The next
-obligation is one finite attaining assignment whose retractions reject
-the other atoms' sections. See [hereditary casts](hereditary-casts.md).
+**T3.4 (multi-atom prenex closure and typed output coverage).** Prove
+closure and typed output coverage for prenex casts with multiple atoms.
+For each finite Böhm source, seek one admissible assignment that attains
+the cast and whose retractions reject the other atoms' sections. For
+coverage, obtain one finite typed witness for the whole observation
+context. See [prenex binding](hereditary-casts.md#prenex-binding).
 
 **T4.1 (mixed composition).** Give structural criteria or counterexamples
 for composing arrow and polynomial codes and for composing recursive μ
