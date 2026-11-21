@@ -77,4 +77,11 @@
 
 ## Notation
 
-- Avoid these unicode characters: U+0304
+- **NEVER write these unicode characters, in any output: chat, docs, code,
+  comments, or commit messages. The maintainer cannot read them.**
+  - U+22A4 (down tack, the top symbol): write `TOP`.
+  - U+20D7 (combining right arrow above, for vectors): write `zs` or
+    `z1 ... zn`.
+  - U+0304 (combining macron): write `xbar`.
+- Never use combining marks to decorate a symbol. Check drafts for these
+  characters before sending them.
