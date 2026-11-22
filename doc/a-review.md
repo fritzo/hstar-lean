@@ -24,14 +24,18 @@ Hstar.Observation.Completion.aConstructor_eq_A :
    completion before A has a concrete representative.
 4. `AConstructorProbes.lean` proves exactness of width instances whenever the
    embedded recursive argument lies below A. It also shows that every
-   behavior containing its own width instances bounds A.
+   behavior containing its own width instances bounds A, for any section
+   packing (`A_le_embed_of_packed`, with the `Packing` interface of
+   `ABindPacking.lean`).
 5. `AConstructorProgram.lean` compiles the width loop and uses the
    operational least fixed point for forwarding. `embed_widths_le_iff`
    identifies the upper bounds of the width loop in the completion.
    Induction on finite unfoldings proves soundness of the outer fixed
    point, and coverage of the planned pairs proves completeness.
-6. `ADefinable.lean` provides the canonical SKJ term behind an opaque
-   wrapper. `AApplications.lean` derives the callback head rule and
+6. `ASimple.lean` proves `term_eq_A` for the short recursive term of
+   [a-simple.md](a-simple.md), using the nested sections of
+   `ASimplePacking.lean`. `ADefinable.lean` provides this canonical SKJ
+   term behind an opaque wrapper. `AApplications.lean` derives the callback head rule and
    `GenericABindConcreteAdequacy.lean` proves closed-program adequacy,
    including nested and higher-order uses of A.
 

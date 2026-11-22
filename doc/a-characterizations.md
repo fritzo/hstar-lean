@@ -44,12 +44,14 @@ required. The names retraction and section retain this inequality convention.
 
 3. **Constructive: an explicit finite closed SKJ term.**
    `Term.aConstructor` is a concrete term whose denotation, embedded into the
-   completion, equals the specified supremum. Its finite program generates
-   packed sections by width and uses recursive forwarding tests. Generic
-   head replay proves coverage, and the width loop is compiled to SKJ.
-   `Term.aConstructor_def` equates the name with the explicit term
-   `Term.aConstructorBody`; the name is kernel-opaque so that downstream
-   proofs never unfold the compiled program.
+   completion, equals the specified supremum. It is the least fixed point
+   of one seed pair and one widening operation, whose retraction tests
+   with a fresh pair that each new field forwards its marker; see
+   [the simple definition](a-simple.md). Generic head replay proves
+   coverage. `Term.aConstructor_def` equates the name with the explicit
+   term `Term.aConstructorBody`, which is `ASimple.term`; the name is
+   kernel-opaque so that downstream proofs never unfold the compiled
+   program. The earlier width-loop term `AConstructor.term` also denotes A.
 
 The exact interfaces are:
 

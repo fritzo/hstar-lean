@@ -432,8 +432,15 @@ identity, $a$ may be moved out of an argument, and $a$ lies above every
 admissible pair.
 
 \begin{theorem}[Three descriptions]\label{thm:main}
-Let $\Atm = \Y\,\Phi$, with the closed SKJ operator $\Phi$ constructed in
-Section~\ref{sec:small-a}. For every $a\in\D$ the following are equivalent:
+Let $\Atm$ be the least fixed point
+\begin{equation}\label{eq:Atm}
+\begin{aligned}
+  \Atm = \Y\,\lambda a.\ & \pair{\lambda u.\,u\,\I\sqcup\Div\,(u\,\bot)}{\lambda x\,k.\,k\,x}\\
+  {}\sqcup{} & a\,\bigl(\lambda r\,s.\ \pair{\lambda u.\ r\,(u\,\top)\,\K
+      \sqcup a\,(\lambda r'\,s'.\ r\,(u\,(s'\,\bot))\,(\K\,r'))}{\lambda x\,y.\ s\,\pair{x}{y}}\bigr),
+\end{aligned}
+\end{equation}
+explained in Section~\ref{sec:small-a}. For every $a\in\D$ the following are equivalent:
 \begin{enumerate}
 \item[(a)] $\emb(a) = \bigsqcup\{\emb\pair{r}{s} \mid r\circ s\obsle\I\}$ in
   $\Dhat$;
@@ -1121,58 +1128,61 @@ decoder argument, leaving $\bot$ in the selector slot.
 At width one, the same callback succeeds with $P_1$ and an arity test.
 Thus the completed supremum of the box pairs is strictly below $\A$.
 
-\paragraph{The recursive operator.}
-For any fixed width $n$, the largest arity test is
-$E_n = \lambda u.\,\Div\,(u\,\top^n\,\bot)$.
-Monotonicity lets us raise every other probe argument to $\top$.
-Applying finitely many $\top$ arguments preserves convergence, so
-arguments after the selector slot can be omitted under $\Div$.
-
-For $1\le i\le n$, use the recursive argument $a$ to supply one pair
-to the field test
+\paragraph{The recursive term.}
+The term \eqref{eq:Atm} is built from one seed pair and one operation on
+pairs. The seed is the type-raising pair $s_0=\lambda x\,k.\,k\,x$ with
+the retraction $r_0=\lambda u.\,u\,\I\sqcup\Div\,(u\,\bot)$, whose second
+part is an arity test. Widening a pair $(r,s)$ makes the section store one
+more argument in its payload. After $n$ widenings,
 \[
-  F_{n,i}[a]\,u = a\,(\lambda r'\,s'.\,
-    u\,\top^{i-1}\,(s'\,\bot)\,\top^{n-i}\,
-       (\lambda x\,b_1\ldots b_n.\,r'\,b_i)).
+  s_n\,x\,y_1\ldots y_n\,k = k\,\pair{\ldots\pair{\pair{x}{y_1}}{y_2}\ldots}{y_n}.
 \]
-On $P_n\,x$, the callback returns $r'\,(s'\,\bot)$, which is $\bot$
-for every admissible pair. Put
+Since $\pair{p}{y}\,\K=p$ and $\pair{p}{y}\,(\K\,d)=d\,y$, the widened
+retraction has two parts. The first puts $\top$ in the new field, decodes
+with $r$, and removes that field with $\K$. The second takes a fresh pair
+$(r',s')$ from $a$, puts $s'\,\bot$ in the new field, and applies $r'$ to
+that field. On a section value it returns $r'\,(s'\,\bot)$. Inner
+widenings test the other fields. The width-$n$ retraction $r_n$ therefore
+contains the decoder $\lambda u.\,u\,\top^n\,\I\,\K^n$, the arity test
+$\lambda u.\,\Div\,(u\,\top^n\,\bot)$, and for each field $i$ and each
+pair $\pair{r'}{s'}\obsle a$ the forwarding test
 \[
-  R_{n,a}=D_n\sqcup E_n\sqcup\bigsqcup_{i=1}^n F_{n,i}[a],
-  \qquad
-  \Phi(a)=\bigsqcup_{n\ge 0}\pair{R_{n,a}}{P_n}.
+  \lambda u.\ u\,\top^{i-1}\,(s'\,\bot)\,\top^{n-i}\,\I\,\K^{n-i}\,(\K\,r')\,\K^{i-1}.
 \]
-The inner join has a finite implementation. Its loop carries the
-section, the stack of $\top$ arguments, the payload selector, the
-iterated postcomposition operator, and the join of the forwarding
-tests. The successor step extends the section by one field, shifts
-the existing tests by one field, and adds the first-field test.
-Writing $w_n$ for these five arguments at width $n$, the loop is the
-least solution of
-\[
-  L_a\,w_n = \pair{R_{n,a}}{P_n}\sqcup L_a\,w_{n+1},
-  \qquad \Phi(a)=L_a\,w_0 .
-\]
-Every successful observation of this loop already succeeds at a finite
-unfolding. The resulting behavior has the displayed supremum, and
-bracket abstraction compiles the loop to SKJ.
+The term has $4{,}837$ combinator leaves after expanding to $\Sc$, $\K$
+and $\J$.
 
 \paragraph{Equality with the supremum.}
-At $a=\A$, the head rule makes each forwarding test safe. All width
-instances are exact, so $\Phi(\A)\obsle\A$. Suppose
-$\Phi(a)\obsle a$. Induct on the probes built by approximation. The
-arity case is bounded by $E_n$. In the forwarding case the selected
-field receives $P_m\,\bot$. By induction its discriminator is bounded
-by $R_{m,a}$. Because $\pair{R_{m,a}}{P_m}\obsle a$, the callback in
-$F_{n,i}[a]$ can apply $R_{m,a}$ as the discriminator and use $P_m$
-to supply the field value. The remaining fields are bounded by
-$\top$. Thus $R_{n,a}$ bounds the decoder and every test in the
-witness at width $n$. Each witness pair lies below
-$\pair{R_{n,a}}{P_n}\obsle a$, and trace coverage gives $\A\obsle a$.
+For soundness, suppose $\emb(a)\obsle\A$ and $(r,s)$ is admissible. The
+widened pair is admissible, since
+\[
+  r^+\,(s^+\,x) \obsle \pair{x}{\top}\,\K \sqcup
+    a\,(\lambda r'\,s'.\ \pair{x}{s'\,\bot}\,(\K\,r'))
+  = x \sqcup a\,(\lambda r'\,s'.\ r'\,(s'\,\bot)) = x,
+\]
+where the last step uses the head rule for $a$. The seed pair is
+admissible, so induction on finite unfoldings gives $\emb\den{\Atm}\obsle\A$.
 
-The operational least fixed point therefore denotes $\A$. This is the
-term $\Atm=\Y\,\Phi$ of Theorem~\ref{thm:main}, with $18{,}924$
-combinator leaves after expanding to $\Sc$, $\K$ and $\J$.
+For completeness, the approximation above uses a section only through
+three properties: $\bot$ and $\top$ in its selector slot are absorbing,
+a fixed stack after the fields reads the payload, and a fixed stack
+applies a discriminator to one field. The sections $s_n$ have these
+properties, with the stacks $\I\,\K^n$ and
+$\I\,\K^{n-i}\,(\K\,d)\,\K^{i-1}$. With them, Corollary~\ref{cor:exact}
+holds with $s_n$ in place of $P_n$. The witness tests at width $n$ are
+arity tests and field probes, and a field probe uses a witness test at a
+width $m$ as the discriminator of the field holding $s_m\,\bot$. Let
+$a=\den{\Atm}$. Each width instance $\pair{r_n}{s_n}$ lies below $a$ by
+the fixed point equation. Induct on the probes. The arity case is
+bounded by the arity test of $r_n$. In the forwarding case the pair
+$\pair{r_m}{s_m}\obsle a$ supplies both the marker and the
+discriminator, and the remaining fields are bounded by $\top$. Thus $r_n$
+bounds the decoder and every test in the witness at width $n$, and trace
+coverage gives $\A\obsle\emb\den{\Atm}$.
+
+The original proof of Theorem~\ref{thm:main} used the flat sections $P_n$
+and a loop over widths with five arguments. That term, with $18{,}924$
+leaves, also denotes $\A$.
 
 \subsection{Closed programs and contextual comparison}
 
@@ -1574,8 +1584,11 @@ Proposition~\ref{prop:generic} & \lean{GenericABind.dominance}, \lean{callback_p
 Corollary~\ref{cor:exact} & \lean{Completion.A_eq_sSup_safePairs}, \\
  & \quad \lean{A_eq_sSup_exactPairs}, \\
  & \quad \lean{Behavior.eq_aConstructor_iff_aTheory_exact} \\
-Recursive operator & \lean{AConstructor.operatorTerm_apply}, \lean{widths_le_iff}, \\
- & \quad \lean{A_le_embed_of_widths} \\
+Recursive term \eqref{eq:Atm} & \lean{ASimple.term_eq_A}, \lean{Term.aConstructor_def} \\
+\quad width bounds & \lean{ASimple.decode_le}, \lean{arity_le}, \lean{field_le} \\
+\quad other sections & \lean{GenericABind.Packing}, \lean{ASimple.packing}, \\
+ & \quad \lean{AConstructor.A_le_embed_of_packed} \\
+Flat width loop & \lean{AConstructor.term_eq_A}, \lean{A_le_embed_of_widths} \\
 Strict box separation & \lean{Completion.boxPairs_lt_A} \\
 Closure criteria & \lean{TypeConstruction.isClosure_aBind_of_directed_closures}, \\
  & \quad \lean{isClosure_aBind_of_instance_absorption} \\

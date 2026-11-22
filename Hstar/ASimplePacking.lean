@@ -18,6 +18,8 @@ namespace Hstar.ASimple
 
 open Observation (Behavior)
 open Observation.Behavior
+
+local notation "TOP" => (Top.top : Behavior)
 open GenericABind
 
 local infixl:75 " @@ " => Expr.app
@@ -121,10 +123,10 @@ theorem sec_field (n : Nat) (i : Fin n) (d x : Behavior) (fields : List Behavior
   rw [ht, List.take_add_one, hy, Option.toList_some, nest_concat, applyList, pair_kk_app]
   rfl
 
-theorem sec_top (n : Nat) (x : Behavior) (xs : List Behavior) (h : xs[n]? = some ⊤) :
-    applyList (app (sec n) x) xs = ⊤ := by
+theorem sec_top (n : Nat) (x : Behavior) (xs : List Behavior) (h : xs[n]? = some TOP) :
+    applyList (app (sec n) x) xs = TOP := by
   obtain ⟨hlt, he⟩ := List.getElem?_eq_some_iff.mp h
-  have hs := sec_stack n x ⊤ (xs.take n) (xs.drop (n + 1)) (by simp [Nat.min_eq_left hlt.le])
+  have hs := sec_stack n x TOP (xs.take n) (xs.drop (n + 1)) (by simp [Nat.min_eq_left hlt.le])
   rw [← he, ← List.drop_eq_getElem_cons hlt, List.take_append_drop, he, top_apply,
     applyList_top] at hs
   exact hs

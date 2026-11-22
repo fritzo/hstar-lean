@@ -1,6 +1,7 @@
 module
 
 public import Hstar.ABindBoxes
+public import Hstar.AConstructorProgram
 import Hstar.StrictPairCompleteness
 
 /-! The two callbacks that require tests are visible at finite unfoldings. -/
@@ -87,12 +88,17 @@ open Observation.Behavior
 
 /-- The finite forwarding observation is also an observation of A. -/
 theorem forgedFieldCallback_top : app aConstructor (Algebra.denote forgedFieldCallback) = ⊤ := by
-  have h : AConstructor.stage 2 ≤ aConstructor := by
-    rw [AConstructor.stage, aConstructor, Term.aConstructor_def]
+  have hflat : AConstructor.stage 2 ≤ Algebra.denote AConstructor.term := by
+    rw [AConstructor.stage]
     change unfold (Algebra.denote AConstructor.operatorTerm) 2 ≤
       app (Algebra.denote .leastFixedPoint) (Algebra.denote AConstructor.operatorTerm)
     rw [leastFixedPoint_apply]
     exact unfold_le_fixed _ _
+  have heq : (Algebra.denote AConstructor.term : Behavior) = aConstructor := by
+    rw [aConstructor]
+    apply le_antisymm <;> apply (Observation.Completion.embed_le_iff _ _).mp <;>
+      rw [AConstructor.term_eq_A, Observation.Completion.aConstructor_eq_A]
+  have h : AConstructor.stage 2 ≤ aConstructor := heq ▸ hflat
   exact _root_.le_top.antisymm (AConstructor.forgedFieldCallback_stage_two ▸ app_mono h le_rfl)
 
 end Hstar.ABindFieldBoxes

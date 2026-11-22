@@ -31,7 +31,7 @@ private theorem planned_pair_covers_trace [Packing] {args : List Code} (h : args
   | nil =>
     refine ⟨0, [], by simp, (trace_iff_applyList_ne_bot _ []).mpr ?_⟩
     intro hz
-    have ht := Behavior.pair_apply (Packing.retraction 0 []) (Packing.sec 0) (⊤ : Behavior)
+    have ht := Behavior.pair_apply (Packing.retraction 0 []) (Packing.sec 0) (Top.top : Behavior)
     change Algebra.pair _ _ = (⊥ : Behavior) at hz
     rw [hz, bot_apply, top_apply, top_apply] at ht
     exact _root_.bot_ne_top ht

@@ -211,7 +211,7 @@ guided tour see [the module guide](modules.md).
 | 33 | [`Hstar.HereditaryProbeStacks`](../Hstar/HereditaryProbeStacks.lean) | 9 | Stack alignment, clock rejection, and exposed packet heads. |
 | 33 | [`Hstar.MaskObservation`](../Hstar/MaskObservation.lean) | 81 | Deep hereditary masks retain every finite successful computation |
 | 33 | [`Hstar.SearchSudokuPattern`](../Hstar/SearchSudokuPattern.lean) | 0 | Compositional pruning for the actual Sudoku peer-check encoding |
-| 34 | [`Hstar.ASimplePacking`](../Hstar/ASimplePacking.lean) | 1 | Nested sections for the simple recursive definition of A. |
+| 34 | [`Hstar.ASimplePacking`](../Hstar/ASimplePacking.lean) | 97 | Nested sections for the simple recursive definition of A. |
 | 34 | [`Hstar.EtaCutNormal`](../Hstar/EtaCutNormal.lean) | 8 | Effective normal forms after finite eta cuts |
 | 34 | [`Hstar.GenericABindFieldModel`](../Hstar/GenericABindFieldModel.lean) | 105 | A finite test list describes one shared exact retraction per section name. |
 | 34 | [`Hstar.HereditaryProbeFrames`](../Hstar/HereditaryProbeFrames.lean) | 6 | Keep the original binder names distinct while probing under abstractions. |
@@ -236,8 +236,8 @@ guided tour see [the module guide](modules.md).
 | 39 | [`Hstar.GenericABindHorn`](../Hstar/GenericABindHorn.lean) | 0 | The callback upper bound and the composition test at pure pending arguments. |
 | 40 | [`Hstar.AConstructorProbes`](../Hstar/AConstructorProbes.lean) | 98 | Forwarding through one fresh pair suffices for each field in the finite head-replay plans. |
 | 40 | [`Hstar.AdaptiveSubstitution`](../Hstar/AdaptiveSubstitution.lean) | 3 | One shared adaptive mask for all substituted head occurrences |
-| 41 | [`Hstar.AConstructorProgram`](../Hstar/AConstructorProgram.lean) | 96 | The finite recursive program for the completed admissible-pair supremum. |
-| 41 | [`Hstar.ASimple`](../Hstar/ASimple.lean) | 0 | A simple recursive definition of A. |
+| 41 | [`Hstar.AConstructorProgram`](../Hstar/AConstructorProgram.lean) | 1 | The finite recursive program for the completed admissible-pair supremum. |
+| 41 | [`Hstar.ASimple`](../Hstar/ASimple.lean) | 96 | A simple recursive definition of A. |
 | 41 | [`Hstar.AdaptiveMasks`](../Hstar/AdaptiveMasks.lean) | 2 | Constructing normalizing masks at every finite rank |
 | 42 | [`Hstar.ADefinable`](../Hstar/ADefinable.lean) | 95 | The canonical finite A term, with its exact completed denotation. |
 | 42 | [`Hstar.AdaptivePairNormal`](../Hstar/AdaptivePairNormal.lean) | 1 | Arbitrarily ranked normalizable masks for finite normal pairs |

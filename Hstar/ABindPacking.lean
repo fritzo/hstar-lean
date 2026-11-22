@@ -15,6 +15,8 @@ namespace Hstar.GenericABind
 
 open Observation (Behavior)
 open Observation.Behavior
+
+local notation "TOP" => (Top.top : Behavior)
 open ABindFieldBoxes
 
 /-- A width-indexed family of field-storing sections. `sec n x` accepts
@@ -27,8 +29,8 @@ class Packing where
   fieldTail : (n : Nat) → Fin n → Behavior → List Behavior
   /-- Arguments that remain applied to the discriminator's result. -/
   fieldPost : (n : Nat) → Fin n → List Behavior
-  sec_top {n : Nat} (x : Behavior) {xs : List Behavior} (h : xs[n]? = some ⊤) :
-    applyList (app (sec n) x) xs = ⊤
+  sec_top {n : Nat} (x : Behavior) {xs : List Behavior} (h : xs[n]? = some TOP) :
+    applyList (app (sec n) x) xs = TOP
   sec_bot {n : Nat} (x : Behavior) {xs : List Behavior} (h : xs[n]? = some ⊥) :
     applyList (app (sec n) x) xs = ⊥
   sec_payload {n : Nat} (x : Behavior) {fields : List Behavior} (h : fields.length = n) :
@@ -45,7 +47,7 @@ variable [Packing]
 
 /-- The basic retraction reads the payload after putting TOP in all fields. -/
 def decode (n : Nat) : Behavior :=
-  stackMap ((List.ofFn (fun _ : Fin n => (⊤ : Behavior))).reverse ++ payload n)
+  stackMap ((List.ofFn (fun _ : Fin n => (TOP : Behavior))).reverse ++ payload n)
 
 /-- Each test kills every unmodified section value. -/
 def SafeTest (n : Nat) (test : Behavior) : Prop :=
@@ -56,14 +58,14 @@ def retraction (n : Nat) (tests : List Behavior) : Behavior :=
   tests.foldr (· ⊔ ·) (decode n)
 
 theorem decode_apply (n : Nat) (x : Behavior) :
-    app (decode n) x = applyList x (List.replicate n ⊤ ++ payload n) := by
+    app (decode n) x = applyList x (List.replicate n TOP ++ payload n) := by
   rw [decode, stackMap_apply]
   simp only [List.ofFn_const, List.reverse_replicate]
 
 theorem decode_section (n : Nat) (x : Behavior) : app (decode n) (app (sec n) x) = x := by
   rw [decode_apply, sec_payload x (List.length_replicate)]
 
-theorem decode_top (n : Nat) : app (decode n) ⊤ = ⊤ := by
+theorem decode_top (n : Nat) : app (decode n) TOP = TOP := by
   rw [decode_apply, applyList_top]
 
 theorem decode_le_retraction (n : Nat) (tests : List Behavior) :
@@ -110,18 +112,18 @@ theorem retraction_exact (n : Nat) (tests : List Behavior)
 
 theorem arityTest_safe (n : Nat) : SafeTest n (arityTest n) := by
   intro x
-  have h := sec_bot (n := n) x (xs := List.replicate n ⊤ ++ [⊥])
+  have h := sec_bot (n := n) x (xs := List.replicate n TOP ++ [⊥])
     (by rw [List.getElem?_append_right (by simp)]; simp)
   rw [applyList_append] at h
   rw [arityTest_apply]
-  change app div (applyList (applyList (app (sec n) x) (List.replicate n ⊤)) [⊥]) = ⊥
+  change app div (applyList (applyList (app (sec n) x) (List.replicate n TOP)) [⊥]) = ⊥
   rw [h, div_bot]
 
 end Packing
 
 /-- Binders are TOP, except a focused binder, which is a section of BOT. -/
 def rigidValue [Packing] (budget : Nat) (v : Nat → Bool) (a : Nat) : Behavior :=
-  if v a then app (Packing.sec ((Label.rigid a).width budget)) ⊥ else ⊤
+  if v a then app (Packing.sec ((Label.rigid a).width budget)) ⊥ else TOP
 
 theorem post_mono (n : Nat) {d e : Behavior} (h : d ≤ e) : Polynomial.post n d ≤ Polynomial.post n e := by
   induction n with

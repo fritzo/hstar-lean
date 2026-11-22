@@ -33,6 +33,14 @@ specification, see [A characterizations](a-characterizations.md).
   that the width instances of a behavior suffice to majorize A.
   [`AConstructorProgram.lean`](../Hstar/AConstructorProgram.lean) compiles the
   telescope loop to finite SKJ and proves equality with the specified A.
+  `A_le_embed_of_packed` is the same bound for any section packing.
+- [`ABindPacking.lean`](../Hstar/ABindPacking.lean): the `Packing` interface
+  of width-indexed sections used by the head replay; the flat field boxes
+  are the default instance.
+- [`ASimplePacking.lean`](../Hstar/ASimplePacking.lean): nested sections
+  `sec (n + 1) x y = sec n ⟨x, y⟩` as a packing.
+  [`ASimple.lean`](../Hstar/ASimple.lean): the one-seed recursive term,
+  its width bounds, soundness, completeness, and `term_eq_A`.
 - [`GenericABind.lean`](../Hstar/GenericABind.lean): locally nameless head
   machine with finite structural forwarding defects.
   [`GenericABindPure.lean`](../Hstar/GenericABindPure.lean) checks the SKJ
@@ -280,7 +288,8 @@ specification, see [A characterizations](a-characterizations.md).
   typed fixedness for any finite number of independently bound atoms.
 
 - [`Hstar/ADefinable.lean`](../Hstar/ADefinable.lean): the explicit finite SKJ
-  witness `Term.aConstructor`, its exact equality with A, and `a_definable`.
+  witness `Term.aConstructor`, which is `ASimple.term`, its exact equality
+  with A, and `a_definable`.
   See [the review guide](a-review.md).
 - [`Hstar/ALeastness.lean`](../Hstar/ALeastness.lean): current A source rules
   imply semantic leastness for concrete definable candidates. The callback

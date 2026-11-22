@@ -33,11 +33,12 @@ fields and the composition using the same new pair.
 
 ## A simpler recursive definition of A
 
-**AS1 (simple A completeness).** Prove `A ⊑ Asimple` for the one-seed,
-one-operation definition in [a-simple.md](a-simple.md), and with it
-`Asimple = A`. The obligations are nested approximation, rejection by
-forwarding checks without an arity test, and the probe induction. The
-goal is a short code listing for `papers/acombinator/main.tex`.
+**AS2 (identity seed).** `ASimple.term_eq_A` proves the definition in
+[a-simple.md](a-simple.md) with the type-raising seed and its arity test.
+Prove or refute equality with A for the seed `⟨I, I⟩`, which has no arity
+test. Experiments agree with the generic machine. A proof must show that
+forwarding checks reject arity mismatches in head replay; the pointwise
+bound used for the arity test fails.
 
 ## Generic pair reducer obligations from Pomagma
 

@@ -9,7 +9,7 @@ import Mathlib.Data.List.OfFn
 
 ```text
 A = Y λa. ⟨λu. u I ⊔ DIV (u ⊥), λx k. k x⟩
-        ⊔ a (λr s. ⟨λu. r (u ⊤) K ⊔ a (λr' s'. r (u (s' ⊥)) (K r')), λx y. s ⟨x, y⟩⟩)
+        ⊔ a (λr s. ⟨λu. r (u TOP) K ⊔ a (λr' s'. r (u (s' ⊥)) (K r')), λx y. s ⟨x, y⟩⟩)
 ```
 
 The seed is the type-raising pair with an arity test. Widening a pair
@@ -23,6 +23,8 @@ namespace Hstar.ASimple
 
 open Observation (Behavior Completion Code)
 open Observation.Behavior
+
+local notation "TOP" => (Top.top : Behavior)
 open GenericABind
 open ABindFieldBoxes (arityTest arityTest_apply)
 open AConstructor (fields app_eq_bot_of_embed_le_A A_le_embed_of_packed)
@@ -65,7 +67,7 @@ theorem check_apply (r u r' s' : Behavior) :
     app (app r (app u (app s' (Algebra.denote .bottom)))) (app kk r') at h
   rw [h, denote_bottom]
 
-/-- `λa r u. r (u ⊤) K ⊔ a (check r u)`. -/
+/-- `λa r u. r (u TOP) K ⊔ a (check r u)`. -/
 def retractStepBody : Expr (Fin 3) :=
   tm[.j] @@ (v1 @@ (v0 @@ tm[.top]) @@ tm[.k]) @@ (v2 @@ (tm[checkTerm] @@ v1 @@ v0))
 
@@ -73,7 +75,7 @@ def retractStepTerm : Term := retractStepBody.bindAll
 
 theorem retractStep_apply (a r u : Behavior) :
     app (app (app (Algebra.denote retractStepTerm) a) r) u =
-      app (app r (app u ⊤)) kk ⊔ app a (app (app (Algebra.denote checkTerm) r) u) := by
+      app (app r (app u TOP)) kk ⊔ app a (app (app (Algebra.denote checkTerm) r) u) := by
   have h := Expr.bindAll_apply retractStepBody (Fin.cases u (Fin.cases r (Fin.cases a Fin.elim0)))
   change app (app (app (Algebra.denote retractStepTerm) a) r) u =
     app (app (Algebra.denote .j) (app (app r (app u (Algebra.denote .top))) kk))
@@ -125,7 +127,7 @@ def retract (a : Behavior) : Nat → Behavior
   | n + 1 => app (app (Algebra.denote retractStepTerm) a) (retract a n)
 
 theorem retract_succ_apply (a : Behavior) (n : Nat) (u : Behavior) :
-    app (retract a (n + 1)) u = app (app (retract a n) (app u ⊤)) kk ⊔
+    app (retract a (n + 1)) u = app (app (retract a n) (app u TOP)) kk ⊔
       app a (app (app (Algebra.denote checkTerm) (retract a n)) u) :=
   retractStep_apply _ _ _
 
@@ -140,11 +142,11 @@ private theorem div_app (y z : Behavior) : app (app div y) z = app div y := by
   · rw [div_eq_top_of_ne_bot hy, top_apply]
 
 theorem fields_zero {n : Nat} (v : Behavior) :
-    fields (0 : Fin (n + 1)) v = v :: List.replicate n ⊤ := by
+    fields (0 : Fin (n + 1)) v = v :: List.replicate n TOP := by
   simp [fields, List.ofFn_succ, Fin.succ_ne_zero]
 
 theorem fields_succ {n : Nat} (j : Fin n) (v : Behavior) :
-    fields j.succ v = ⊤ :: fields j v := by
+    fields j.succ v = TOP :: fields j v := by
   simp [fields, List.ofFn_succ, (Fin.succ_ne_zero j).symm]
 
 theorem fieldTail_zero (n : Nat) (d : Behavior) :
@@ -165,7 +167,7 @@ variable {a : Behavior}
 
 /-- The decoder reads the payload with TOP in every field. -/
 theorem decode_le (n : Nat) (u : Behavior) :
-    applyList u (List.replicate n ⊤ ++ payloadTail n) ≤ app (retract a n) u := by
+    applyList u (List.replicate n TOP ++ payloadTail n) ≤ app (retract a n) u := by
   induction n generalizing u with
   | zero =>
     change app u ii ≤ app baseRetract u
@@ -173,14 +175,14 @@ theorem decode_le (n : Nat) (u : Behavior) :
     exact le_sup_left
   | succ n ih =>
     rw [retract_succ_apply]
-    refine le_trans (le_of_eq ?_) (le_sup_of_le_left (app_mono (ih (app u ⊤)) le_rfl))
+    refine le_trans (le_of_eq ?_) (le_sup_of_le_left (app_mono (ih (app u TOP)) le_rfl))
     rw [payloadTail, payloadTail, List.replicate_succ, List.replicate_succ', List.cons_append,
       applyList, ← applyList_snoc]
     simp only [List.append_assoc, List.cons_append]
 
 /-- A BOT selector after TOP fields is the arity test. -/
 theorem arity_le (n : Nat) (u : Behavior) :
-    app div (app (applyList u (List.replicate n ⊤)) ⊥) ≤ app (retract a n) u := by
+    app div (app (applyList u (List.replicate n TOP)) ⊥) ≤ app (retract a n) u := by
   induction n generalizing u with
   | zero =>
     change app div (app u ⊥) ≤ app baseRetract u
@@ -188,7 +190,7 @@ theorem arity_le (n : Nat) (u : Behavior) :
     exact le_sup_right
   | succ n ih =>
     rw [retract_succ_apply]
-    refine le_trans (le_of_eq ?_) (le_sup_of_le_left (app_mono (ih (app u ⊤)) le_rfl))
+    refine le_trans (le_of_eq ?_) (le_sup_of_le_left (app_mono (ih (app u TOP)) le_rfl))
     rw [div_app, List.replicate_succ, applyList]
 
 /-- Each field is checked by every pair of `a` from this family. -/
@@ -215,7 +217,7 @@ theorem field_le (hpair : ∀ n, Algebra.pair (retract a n) (sec n) ≤ a) (m : 
       simp only [List.append_assoc, List.cons_append]
     | succ j =>
       refine le_sup_of_le_left ?_
-      refine le_trans (le_of_eq ?_) (app_mono (ih j (app u ⊤)) le_rfl)
+      refine le_trans (le_of_eq ?_) (app_mono (ih j (app u TOP)) le_rfl)
       rw [fields_succ, fieldTail_succ, List.cons_append, applyList, ← applyList_snoc,
         List.append_assoc]
 
@@ -243,7 +245,7 @@ theorem widen_admissible {b r s : Behavior} (hb : Completion.embed b ≤ Complet
   apply sup_le
   · rw [sectionStep_apply]
     refine le_trans (app_mono (hr _) le_rfl) (le_of_eq ?_)
-    exact pair_kk x ⊤
+    exact pair_kk x TOP
   · rw [app_eq_bot_of_embed_le_A hb]
     · exact bot_le
     intro r' s' hrs'

@@ -58,7 +58,7 @@ theorem payloadProbe {budget next last a : Nat} {t x : Expr 0} {zs : List Nat}
     exprValue ctor budget r v (x.round zs) ≤ app (r a) (exprValue ctor budget r v t) := by
   let n := (Label.sec a).width budget
   let u := assignBinders v zs none
-  let probe := List.replicate n (⊤ : Behavior) ++ Packing.payload n
+  let probe := List.replicate n (Top.top : Behavior) ++ Packing.payload n
   have hw := (Label.sec a).width_gt budget
   have hzn : zs.length ≤ n := by dsimp [n]; omega
   have hp : probe.take zs.length = zs.map (rigidValue budget u) := by
@@ -69,7 +69,7 @@ theorem payloadProbe {budget next last a : Nat} {t x : Expr 0} {zs : List Nat}
   change applyList (Packing.sec n) (exprValue ctor budget r u x :: fields.map (exprValue ctor budget r u) ++
     probe.drop zs.length) ≤ applyList (exprValue ctor budget r u t) probe at hh
   rw [List.cons_append, applyList, show probe.drop zs.length =
-      List.replicate (n - zs.length) (⊤ : Behavior) ++ Packing.payload n by
+      List.replicate (n - zs.length) (Top.top : Behavior) ++ Packing.payload n by
         simp [probe, List.drop_append_of_le_length (show zs.length ≤ (List.replicate n (⊤ : Behavior)).length by simpa)],
     ← List.append_assoc,
     Packing.sec_payload _ (by simp [hlen, Nat.add_sub_of_le hzn])] at hh
