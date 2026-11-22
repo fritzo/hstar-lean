@@ -15,6 +15,8 @@ specification, see [A characterizations](a-characterizations.md).
   reachability and the convergence bridge for compiled lambda terms.
   [`ClosedHeadLoops.lean`](../Hstar/ClosedHeadLoops.lean) checks deterministic
   growing loops.
+- [`GenericABindRecursion.lean`](../Hstar/GenericABindRecursion.lean) lifts
+  recursion laws to contextual equations of extended terms.
 - [`GenericABindSqueeze.lean`](../Hstar/GenericABindSqueeze.lean) checks the
   three-pair and copy squeezes. [`GenericABindScopedRetraction.lean`](../Hstar/GenericABindScopedRetraction.lean)
   extends the [closed-operand equation](../Hstar/GenericABindClosedRetraction.lean)

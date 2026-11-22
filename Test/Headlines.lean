@@ -258,6 +258,103 @@ info: 'Hstar.Observation.Behavior.aConstructor_eq_of_section_calls' depends on a
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.aConstructor_eq_of_section_calls
 /--
+info: @Hstar.GenericABind.contextual_fix_unfold : ∀ {n : ℕ} (g : Hstar.GenericABind.Expr n),
+  Hstar.GenericABind.Less g.fix (g.app g.fix) ∧ Hstar.GenericABind.Less (g.app g.fix) g.fix
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_fix_unfold
+/--
+info: 'Hstar.GenericABind.contextual_fix_unfold' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_fix_unfold
+/--
+info: @Hstar.GenericABind.contextual_closure_unfold : ∀ {n : ℕ} (a x : Hstar.GenericABind.Expr n),
+  Hstar.GenericABind.Less (a.closureAt x) (x.join (a.app (a.closureAt x))) ∧
+    Hstar.GenericABind.Less (x.join (a.app (a.closureAt x))) (a.closureAt x)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_closure_unfold
+/--
+info: 'Hstar.GenericABind.contextual_closure_unfold' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_closure_unfold
+/--
+info: @Hstar.GenericABind.contextual_closure_expose_seed : ∀ {n : ℕ} (a x : Hstar.GenericABind.Expr n),
+  Hstar.GenericABind.Less (a.closureAt x) (x.join (a.closureAt (x.join (a.app x)))) ∧
+    Hstar.GenericABind.Less (x.join (a.closureAt (x.join (a.app x)))) (a.closureAt x)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_closure_expose_seed
+/--
+info: 'Hstar.GenericABind.contextual_closure_expose_seed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_closure_expose_seed
+/--
+info: @Hstar.GenericABind.contextual_closure_of_stable : ∀ {n : ℕ} (a x : Hstar.GenericABind.Expr n),
+  (∀ (atoms : Hstar.GenericABind.Atom → Hstar.Observation.Behavior) (env : Fin n → Hstar.Observation.Behavior),
+      Hstar.GenericABind.Expr.denote atoms env (x.join (a.app x)) = Hstar.GenericABind.Expr.denote atoms env x) →
+    Hstar.GenericABind.Less (a.closureAt x) x ∧ Hstar.GenericABind.Less x (a.closureAt x)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_closure_of_stable
+/--
+info: 'Hstar.GenericABind.contextual_closure_of_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_closure_of_stable
+/--
+info: @Hstar.GenericABind.contextual_fix_of_stable : ∀ {n : ℕ} (g s : Hstar.GenericABind.Expr n),
+  (∀ (atoms : Hstar.GenericABind.Atom → Hstar.Observation.Behavior) (env : Fin n → Hstar.Observation.Behavior)
+      (z : Hstar.Observation.Behavior),
+      Hstar.GenericABind.Expr.denote atoms env s ≤ (Hstar.GenericABind.Expr.denote atoms env g).app z) →
+    (∀ (atoms : Hstar.GenericABind.Atom → Hstar.Observation.Behavior) (env : Fin n → Hstar.Observation.Behavior),
+        (Hstar.GenericABind.Expr.denote atoms env g).app (Hstar.GenericABind.Expr.denote atoms env s) ≤
+          Hstar.GenericABind.Expr.denote atoms env s) →
+      Hstar.GenericABind.Less g.fix s ∧ Hstar.GenericABind.Less s g.fix
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_fix_of_stable
+/--
+info: 'Hstar.GenericABind.contextual_fix_of_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_fix_of_stable
+/--
+info: @Hstar.GenericABind.contextual_fix_accumulate : ∀ {n : ℕ} (g g' s : Hstar.GenericABind.Expr n),
+  (∀ (atoms : Hstar.GenericABind.Atom → Hstar.Observation.Behavior) (env : Fin n → Hstar.Observation.Behavior)
+      (z : Hstar.Observation.Behavior),
+      Hstar.GenericABind.Expr.denote atoms env s ≤ (Hstar.GenericABind.Expr.denote atoms env g).app z) →
+    (∀ (atoms : Hstar.GenericABind.Atom → Hstar.Observation.Behavior) (env : Fin n → Hstar.Observation.Behavior)
+        (z : Hstar.Observation.Behavior),
+        (Hstar.GenericABind.Expr.denote atoms env g').app z =
+          Hstar.GenericABind.Expr.denote atoms env s ⊔
+              (Hstar.GenericABind.Expr.denote atoms env g).app (Hstar.GenericABind.Expr.denote atoms env s) ⊔
+            (Hstar.GenericABind.Expr.denote atoms env g).app z) →
+      Hstar.GenericABind.Less g.fix (s.join g'.fix) ∧ Hstar.GenericABind.Less (s.join g'.fix) g.fix
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_fix_accumulate
+/--
+info: 'Hstar.GenericABind.contextual_fix_accumulate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_fix_accumulate
+/--
+info: @Hstar.GenericABind.contextual_fix_static : ∀ {n : ℕ} (c x : Hstar.GenericABind.Expr n),
+  Hstar.GenericABind.Less (((Hstar.GenericABind.Expr.code Hstar.Observation.Code.s).app c).fix.app x) (c.app x).fix ∧
+    Hstar.GenericABind.Less (c.app x).fix (((Hstar.GenericABind.Expr.code Hstar.Observation.Code.s).app c).fix.app x)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_fix_static
+/--
+info: 'Hstar.GenericABind.contextual_fix_static' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_fix_static
+/--
 info: @Hstar.GenericABind.contextual_discharge_three_pairs : ∀ {n : ℕ} (body : Hstar.GenericABind.Expr (n + 2)),
   Hstar.GenericABind.Less (body.pairInstance (Hstar.Observation.Code.ofTerm Hstar.Term.div) Hstar.Observation.Code.top)
       (((body.pairInstance Hstar.Observation.Code.ident Hstar.Observation.Code.ident).join

@@ -34,6 +34,7 @@ public import Hstar.GenericABindReducerLaws
 public import Hstar.GenericABindSearch
 public import Hstar.GenericABindSectionTop
 public import Hstar.GenericABindClosedInstances
+public import Hstar.GenericABindRecursion
 public import Hstar.GenericABindSqueeze
 public import Hstar.GenericABindClosedRetraction
 public import Hstar.GenericABindScopedRetraction

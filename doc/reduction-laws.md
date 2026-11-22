@@ -51,6 +51,19 @@ in the concrete observation order. The bottom-based versions are
 Pomagma's scheduler fairness and recognition of the recursion shape are
 implementation obligations.
 
+[`GenericABindRecursion.lean`](../Hstar/GenericABindRecursion.lean) lifts
+these laws to contextual equations of extended terms, under every context
+including `ABIND`. Unfolding (`contextual_fix_unfold`,
+`contextual_closure_unfold`), seed accumulation
+(`contextual_closure_expose_seed`, `contextual_fix_accumulate`), and static
+arguments (`contextual_fix_static`) are unconditional, so they hold with live
+rs names. Stabilization (`contextual_closure_of_stable`,
+`contextual_fix_of_stable`) needs its premise at every atom assignment. A
+name-free premise proved by beta and join laws has this form, even when its
+variables are later instantiated with name-bearing terms. A premise proved
+using laws of a generic pair need not hold at arbitrary atoms, so Pomagma
+must not stabilize a term with free names.
+
 ## RL2: closed convergence
 
 `GenericABind.ClosedHead.Step` carries a closed head and a stack of closed
@@ -178,6 +191,7 @@ The Pomagma sample comprised 3,000 closed lambda-join terms.
 ```sh
 lake test
 lake env leanchecker --fresh Hstar.SeededFixedPoint
+lake env leanchecker --fresh Hstar.GenericABindRecursion
 lake env leanchecker --fresh Hstar.ClosedHeadLoops
 lake env leanchecker --fresh Hstar.GenericABindSqueeze
 lake env leanchecker --fresh Hstar.GenericABindScopedRetraction
