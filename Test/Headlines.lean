@@ -496,10 +496,12 @@ info: @Hstar.Observation.Completion.A_eq_sSup_plannedPairs : ∀ [inst : Hstar.G
     sSup
       {c |
         ∃ n tests,
-          (∀ d ∈ tests, Hstar.GenericABind.PlannedTest n d) ∧
-            c =
-              Hstar.Observation.Completion.embed
-                (Hstar.Algebra.pair (Hstar.GenericABind.Packing.retraction n tests) (Hstar.GenericABind.Packing.sec n))}
+          0 < n ∧
+            (∀ d ∈ tests, Hstar.GenericABind.PlannedTest n d) ∧
+              c =
+                Hstar.Observation.Completion.embed
+                  (Hstar.Algebra.pair (Hstar.GenericABind.Packing.retraction n tests)
+                    (Hstar.GenericABind.Packing.sec n))}
 -/
 #guard_msgs in
 #check @Hstar.Observation.Completion.A_eq_sSup_plannedPairs
@@ -552,9 +554,9 @@ info: 'Hstar.AConstructor.embed_widths_le_iff' depends on axioms: [propext, Clas
 /--
 info: @Hstar.AConstructor.A_le_embed_of_packed : ∀ [inst : Hstar.GenericABind.Packing] {a : Hstar.Observation.Behavior}
   (R : ℕ → Hstar.Observation.Behavior),
-  (∀ (n : ℕ), Hstar.Algebra.pair (R n) (Hstar.GenericABind.Packing.sec n) ≤ a) →
+  (∀ (n : ℕ), 0 < n → Hstar.Algebra.pair (R n) (Hstar.GenericABind.Packing.sec n) ≤ a) →
     (∀ (n : ℕ), Hstar.GenericABind.Packing.decode n ≤ R n) →
-      (∀ (n : ℕ), Hstar.ABindFieldBoxes.arityTest n ≤ R n) →
+      (∀ (n : ℕ) (d : Hstar.Observation.Behavior), Hstar.GenericABind.Packing.RejectTest n d → d ≤ R n) →
         (∀ (n m : ℕ) (i : Fin n),
             Hstar.Observation.Behavior.stackMap
                 (Hstar.AConstructor.fields i ((Hstar.GenericABind.Packing.sec m).app ⊥) ++

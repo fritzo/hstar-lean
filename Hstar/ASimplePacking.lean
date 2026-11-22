@@ -156,5 +156,9 @@ theorem fieldTail_mono (n : Nat) (i : Fin n) {d e : Behavior} (h : d ≤ e) :
   sec_payload x fields h := sec_payload _ x fields h
   sec_field i d x fields y hlen hy := sec_field _ i d x fields y hlen hy
   fieldTail_mono i _ _ h := fieldTail_mono _ i h
+  RejectTest := ArityTest
+  rejectTest_safe h x := ArityTest.safe (fun x _ h => sec_bot _ x _ h) h x
+  rejectTest_preservesJoin h := h.preservesJoin
+  reject hk hn _ := ArityTest.reject (fun x _ h => sec_top _ x _ h) hk hn
 
 end Hstar.ASimple

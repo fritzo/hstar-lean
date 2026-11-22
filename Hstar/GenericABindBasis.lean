@@ -25,13 +25,13 @@ theorem term_arguments (args : List Code) :
     exact ⟨t :: ts, by simp only [List.map_cons, ht, hts]⟩
 
 private theorem planned_pair_covers_trace [Packing] {args : List Code} (h : args ∈ Completion.A.carrier) :
-    ∃ (n : Nat) (tests : List Behavior), (∀ d ∈ tests, PlannedTest n d) ∧
+    ∃ (n : Nat) (tests : List Behavior), 0 < n ∧ (∀ d ∈ tests, PlannedTest n d) ∧
       args ∈ (Algebra.pair (Packing.retraction n tests) (Packing.sec n)).traces := by
   cases args with
   | nil =>
-    refine ⟨0, [], by simp, (trace_iff_applyList_ne_bot _ []).mpr ?_⟩
+    refine ⟨1, [], Nat.one_pos, by simp, (trace_iff_applyList_ne_bot _ []).mpr ?_⟩
     intro hz
-    have ht := Behavior.pair_apply (Packing.retraction 0 []) (Packing.sec 0) (Top.top : Behavior)
+    have ht := Behavior.pair_apply (Packing.retraction 1 []) (Packing.sec 1) (Top.top : Behavior)
     change Algebra.pair _ _ = (⊥ : Behavior) at hz
     rw [hz, bot_apply, top_apply, top_apply] at ht
     exact _root_.bot_ne_top ht
@@ -41,9 +41,9 @@ private theorem planned_pair_covers_trace [Packing] {args : List Code} (h : args
     obtain ⟨r, s, hadm, hpair⟩ := (Completion.mem_A _).mp h
     have ha := (trace_iff_applyList_ne_bot _ _).mp hpair
     rw [List.map_cons, applyList, Behavior.pair_apply, ← ht, ← hxs] at ha
-    obtain ⟨n, tests, hs, hc⟩ :=
+    obtain ⟨n, tests, hn, hs, hc⟩ :=
       callback_planned_approximation t xs (dominance t xs r s hadm ha)
-    refine ⟨n, tests, hs, (trace_iff_applyList_ne_bot _ _).mpr ?_⟩
+    refine ⟨n, tests, hn, hs, (trace_iff_applyList_ne_bot _ _).mpr ?_⟩
     simpa only [List.map_cons, applyList, Behavior.pair_apply, ht, hxs] using hc
 
 end Hstar.GenericABind
@@ -56,18 +56,18 @@ open ABindFieldBoxes
 
 /-- The arity and recursive forwarding tests suffice for all observations. -/
 theorem A_eq_sSup_plannedPairs [GenericABind.Packing] : A = sSup
-    {c | ∃ (n : Nat) (tests : List Behavior), (∀ d ∈ tests, GenericABind.PlannedTest n d) ∧
+    {c | ∃ (n : Nat) (tests : List Behavior), 0 < n ∧ (∀ d ∈ tests, GenericABind.PlannedTest n d) ∧
       c = embed (Algebra.pair (GenericABind.Packing.retraction n tests) (GenericABind.Packing.sec n))} := by
   apply le_antisymm
   · intro args ha
-    obtain ⟨n, tests, hs, hr⟩ := GenericABind.planned_pair_covers_trace ha
+    obtain ⟨n, tests, hn, hs, hr⟩ := GenericABind.planned_pair_covers_trace ha
     have hle : embed (Algebra.pair (GenericABind.Packing.retraction n tests) (GenericABind.Packing.sec n)) ≤ sSup
-        {c | ∃ (m : Nat) (ds : List Behavior), (∀ d ∈ ds, GenericABind.PlannedTest m d) ∧
+        {c | ∃ (m : Nat) (ds : List Behavior), 0 < m ∧ (∀ d ∈ ds, GenericABind.PlannedTest m d) ∧
           c = embed (Algebra.pair (GenericABind.Packing.retraction m ds) (GenericABind.Packing.sec m))} :=
-      le_sSup ⟨n, tests, hs, rfl⟩
+      le_sSup ⟨n, tests, hn, hs, rfl⟩
     exact hle hr
   · apply sSup_le
-    rintro c ⟨n, tests, hs, rfl⟩
+    rintro c ⟨n, tests, _, hs, rfl⟩
     exact le_sSup (show embed (Algebra.pair (GenericABind.Packing.retraction n tests) (GenericABind.Packing.sec n)) ∈
       {c | ∃ r s : Behavior, Algebra.Admissible r s ∧ c = embed (Algebra.pair r s)} from
       ⟨_, _, (GenericABind.Packing.retraction_exact n tests (fun d hd => (hs d hd).safe)).le, rfl⟩)
@@ -80,7 +80,7 @@ theorem A_eq_sSup_safePairs [GenericABind.Packing] : A = sSup
   apply le_antisymm
   · rw [A_eq_sSup_plannedPairs]
     apply sSup_le
-    rintro c ⟨n, tests, hs, rfl⟩
+    rintro c ⟨n, tests, _, hs, rfl⟩
     exact le_sSup ⟨n, tests, fun d hd => (hs d hd).safe, rfl⟩
   · apply sSup_le
     rintro c ⟨n, tests, hs, rfl⟩

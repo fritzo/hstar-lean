@@ -19,6 +19,48 @@ open Observation.Behavior
 local notation "TOP" => (Top.top : Behavior)
 open ABindFieldBoxes
 
+/-- An arity test: a stack with BOT in the selector slot of width `n`,
+followed by the convergence test. -/
+def ArityTest (n : Nat) (d : Behavior) : Prop :=
+  ∃ probe : List Behavior, probe[n]? = some ⊥ ∧ d = Algebra.comp div (stackMap probe)
+
+theorem ArityTest.preservesJoin {n : Nat} {d : Behavior} (h : ArityTest n d) : PreservesJoin d := by
+  obtain ⟨_, _, rfl⟩ := h
+  exact comp_preservesJoin div_preservesJoin (stackMap_preservesJoin _)
+
+theorem ArityTest.safe {sec : Nat → Behavior}
+    (sec_bot : ∀ {n : Nat} (x : Behavior) {xs : List Behavior}, xs[n]? = some ⊥ →
+      applyList (app (sec n) x) xs = ⊥)
+    {n : Nat} {d : Behavior} (h : ArityTest n d) (x : Behavior) : app d (app (sec n) x) = ⊥ := by
+  obtain ⟨probe, hk, rfl⟩ := h
+  rw [Behavior.comp_apply, stackMap_apply, sec_bot x hk, div_bot]
+
+/-- Arity tests reject any section whose selector slot is not `n`, using a
+TOP selector at that slot. -/
+theorem ArityTest.reject {sec : Nat → Behavior}
+    (sec_top : ∀ {n : Nat} (x : Behavior) {xs : List Behavior}, xs[n]? = some TOP →
+      applyList (app (sec n) x) xs = TOP)
+    {n k live : Nat} (hk : k < n) (hn : n < live) :
+    ∃ (d : Behavior) (stack : List Behavior), ArityTest n d ∧ live < stack.length ∧
+      stack.take k = List.replicate k TOP ∧ (∀ x, applyList x stack = TOP → app d x = TOP) ∧
+      ∀ (w : Nat) (x : Behavior) (front : List Behavior) (j : Nat), j < live →
+        front.length + (live - j) = w → applyList (app (sec w) x) (front ++ stack.drop j) = TOP := by
+  let stack := clock (List.replicate k TOP) n live
+  refine ⟨_, stack, ⟨stack, clock_kill _ _ _ (by simp; omega), rfl⟩, ?_, ?_, ?_, ?_⟩
+  · have hl : (List.replicate k TOP).length ≤ live := by simp; omega
+    exact (List.getElem?_eq_some_iff.mp (clock_live (List.replicate k TOP) n live hl (by omega))).1
+  · simpa using clock_prefix (List.replicate k TOP) n live
+  · intro x hx
+    rw [Behavior.comp_apply, stackMap_apply, hx, div_top]
+  · intro w x front j hj hw
+    apply sec_top
+    have hl : (List.replicate k TOP).length ≤ live := by simp; omega
+    have hlive := clock_live (List.replicate k TOP) n live hl (by omega)
+    have hlt := (List.getElem?_eq_some_iff.mp hlive).1
+    rw [List.getElem?_append_right (by omega), List.getElem?_drop, ← hlive]
+    congr 1
+    omega
+
 /-- A width-indexed family of field-storing sections. `sec n x` accepts
 `n` fields and then a selector; BOT and TOP selectors are absorbing. -/
 class Packing where
@@ -40,6 +82,19 @@ class Packing where
     applyList (app (sec n) x) (fields ++ fieldTail n i d) = applyList (app d y) (fieldPost n i)
   fieldTail_mono {n : Nat} (i : Fin n) {d e : Behavior} (h : d ≤ e) :
     List.Forall₂ (· ≤ ·) (fieldTail n i d) (fieldTail n i e)
+  /-- Tests that reject sections whose selector lies beyond slot `n`. -/
+  RejectTest : Nat → Behavior → Prop
+  rejectTest_safe {n : Nat} {d : Behavior} (h : RejectTest n d) (x : Behavior) :
+    app d (app (sec n) x) = ⊥
+  rejectTest_preservesJoin {n : Nat} {d : Behavior} (h : RejectTest n d) : PreservesJoin d
+  /-- A rejection stack, after `k` TOP binders, sends every section whose
+  selector reaches stack slot `live` to TOP. The slot is beyond `n` but
+  within a factor-two band. -/
+  reject {n k live : Nat} (hk : k < n) (hn : n < live) (hb : live + k + 1 < 2 * n) :
+    ∃ (d : Behavior) (stack : List Behavior), RejectTest n d ∧ live < stack.length ∧
+      stack.take k = List.replicate k TOP ∧ (∀ x, applyList x stack = TOP → app d x = TOP) ∧
+      ∀ (w : Nat) (x : Behavior) (front : List Behavior) (j : Nat), j < live →
+        front.length + (live - j) = w → applyList (app (sec w) x) (front ++ stack.drop j) = TOP
 
 namespace Packing
 
@@ -148,6 +203,10 @@ instance flatPacking : Packing where
   fieldTail_mono i _ _ h := .cons (by
     rw [fieldSelectorAt_def, fieldSelectorAt_def]
     exact app_mono (post_mono _ h) le_rfl) .nil
+  RejectTest := ArityTest
+  rejectTest_safe h x := ArityTest.safe (fun x _ h => pack_stack_bot x _ h) h x
+  rejectTest_preservesJoin h := h.preservesJoin
+  reject hk hn _ := ArityTest.reject (fun x _ h => pack_stack_top x _ h) hk hn
 
 @[simp] theorem flat_sec (n : Nat) : (Packing.sec n : Behavior) = pack n := rfl
 

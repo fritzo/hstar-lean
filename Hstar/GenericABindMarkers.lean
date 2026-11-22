@@ -15,7 +15,8 @@ open Observation (Behavior)
 open Observation.Behavior
 open ABindFieldBoxes
 
-/-- A label's width reserves room for the observed arity shifts. -/
+/-- A label's width reserves room for the observed arity shifts. Widths of
+labels with index at most the budget lie within a factor of two. -/
 inductive Label where
   | sec (a : Nat)
   | rigid (a : Nat)
@@ -25,17 +26,33 @@ def Label.index : Label → Nat
   | .sec a => 2 * a
   | .rigid a => 2 * a + 1
 
+@[simp] theorem Label.index_sec (a : Nat) : (Label.sec a).index = 2 * a := by simp only [Label.index]
+
+@[simp] theorem Label.index_rigid (a : Nat) : (Label.rigid a).index = 2 * a + 1 := by simp only [Label.index]
+
 theorem Label.index_injective : Function.Injective Label.index := by
   intro a b h
   cases a <;> cases b <;> simp [Label.index] at h ⊢ <;> omega
 
-def Label.width (budget : Nat) (a : Label) : Nat := (2 * budget + 3) * (a.index + 1)
+def Label.width (budget : Nat) (a : Label) : Nat := (2 * budget + 3) * (budget + a.index + 1)
 
 theorem Label.width_gt (budget : Nat) (a : Label) : 2 * budget + 2 < a.width budget := by
-  have h : (2 * budget + 3) * 1 ≤ (2 * budget + 3) * (a.index + 1) :=
-    Nat.mul_le_mul_left _ (Nat.succ_le_succ (Nat.zero_le _))
+  have h : (2 * budget + 3) * 1 ≤ (2 * budget + 3) * (budget + a.index + 1) :=
+    Nat.mul_le_mul_left _ (by omega)
   simp only [Nat.mul_one] at h
   change 2 * budget + 3 ≤ a.width budget at h
+  omega
+
+/-- Widths of labels with index at most the budget lie in a factor-two band,
+with room for the observed arity shifts. -/
+theorem Label.width_band {budget : Nat} (a b : Label) (ha : a.index ≤ budget) :
+    a.width budget + 2 * budget + 2 < 2 * b.width budget := by
+  have h1 : a.width budget ≤ (2 * budget + 3) * (2 * budget + 1) :=
+    Nat.mul_le_mul_left _ (by omega)
+  have h2 : (2 * budget + 3) * (budget + 1) ≤ b.width budget :=
+    Nat.mul_le_mul_left _ (by omega)
+  have h3 : (2 * budget + 3) * (2 * budget + 1) + (2 * budget + 3) = 2 * ((2 * budget + 3) * (budget + 1)) := by
+    rw [← Nat.mul_succ, show (2 * budget + 1).succ = 2 * (budget + 1) by omega, Nat.mul_left_comm]
   omega
 
 theorem Label.width_separated {budget : Nat} {a b : Label} (hne : a ≠ b)
@@ -44,8 +61,9 @@ theorem Label.width_separated {budget : Nat} {a b : Label} (hne : a ≠ b)
   have ordered (a b : Label) (hi : a.index < b.index) (l r : Nat)
       (hl : l ≤ 2 * budget + 2) :
       a.width budget + l < b.width budget + r := by
-    have hb := Nat.mul_le_mul_left (2 * budget + 3) (show a.index + 1 + 1 ≤ b.index + 1 by omega)
-    rw [Nat.mul_add, Nat.mul_one] at hb
+    have hb := Nat.mul_le_mul_left (2 * budget + 3)
+      (show budget + a.index + 1 + 1 ≤ budget + b.index + 1 by omega)
+    rw [Nat.mul_add (2 * budget + 3) (budget + a.index + 1) 1, Nat.mul_one] at hb
     change a.width budget + (2 * budget + 3) ≤ b.width budget at hb
     omega
   have hi : a.index ≠ b.index := fun h => hne (Label.index_injective h)

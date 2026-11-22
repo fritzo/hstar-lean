@@ -31,13 +31,17 @@ theorem plan_mismatch {next last a : Nat} {t : Expr 0} {xs : List (Expr 0)} {h :
   have ht := hx.head
   have hs := run.live ht (.nil _)
   obtain ⟨minimum, hm⟩ := ih ht (.nil _)
-  refine ⟨max minimum (max h.binders.length h.args.length), ?_⟩
+  refine ⟨max minimum (max (2 * last) (max h.binders.length h.args.length)), ?_⟩
   intro budget hb v
   obtain ⟨tests, hsafe, hreplay⟩ := hm budget (by omega) (assignBinders v h.binders none)
-  obtain ⟨d, hd, htop⟩ := mismatchProbe (.sec a) ht hs (by omega) (by omega) hmis hreplay
-  refine ⟨(a, d) :: tests, hsafe.cons hd, replay_top_of_retract ?_⟩
-  intro r hr
-  exact _root_.le_top.antisymm ((htop r hr.tail).symm.le.trans (app_mono hr.head le_rfl))
+  obtain ⟨d, hd, htop⟩ := mismatchProbe (.sec a) ht hs (by omega) (by omega) (by omega) hmis hreplay
+  rcases hd with rfl | hd
+  · refine ⟨tests, hsafe, replay_top_of_retract ?_⟩
+    intro r hr
+    exact _root_.le_top.antisymm ((htop r hr).symm.le.trans (app_mono (hr.1 a) le_rfl))
+  · refine ⟨(a, d) :: tests, hsafe.cons hd, replay_top_of_retract ?_⟩
+    intro r hr
+    exact _root_.le_top.antisymm ((htop r hr.tail).symm.le.trans (app_mono hr.head le_rfl))
 
 theorem plan_payload {next mid a : Nat} {t x : Expr 0} {xs fields : List (Expr 0)}
     {zs : List Nat} {h : Head}
@@ -89,7 +93,7 @@ theorem plan_forwarding {next mid a i name : Nat} {t x arg : Expr 0}
   obtain ⟨tf, d, hsafeF, hd, htop⟩ := hbf budget (by omega) u (assignBinders_focus hname')
   let test := stackMap (fieldProbe n j d initial)
   have htest : PlannedTest n test :=
-    .field j (by simp [initial, n]; omega) (assignBinders_slot budget v zs i name hname) hd
+    .ofDiscriminator j (by simp [initial, n]; omega) (assignBinders_slot budget v zs i name hname) hd
   refine ⟨(a, test) :: (tt ++ tf), (hsafeT.append hsafeF).cons htest,
     replay_top_of_retract ?_⟩
   intro r hr
@@ -111,7 +115,7 @@ theorem plan_bad_mismatch {next last name : Nat} {t : Expr 0} {h : Head}
   intro ht _
   have hs := run.live ht (.nil _)
   obtain ⟨b, hb⟩ := ih ht (.nil _)
-  refine ⟨max b (max h.binders.length h.args.length), ?_⟩
+  refine ⟨max b (max (2 * last) (max h.binders.length h.args.length)), ?_⟩
   intro budget hb' v _
   obtain ⟨ts, hsafe, hreplay⟩ := hb budget (by omega) (assignBinders v h.binders none)
   have hn : ¬ h.aligned (.rigid name) := by
@@ -119,7 +123,7 @@ theorem plan_bad_mismatch {next last name : Nat} {t : Expr 0} {h : Head}
     rcases hne with hm | hm
     · exact hm ha.1
     · exact hm (by simpa [Label.payloadArity] using ha.2)
-  obtain ⟨d, hd, htop⟩ := mismatchProbe (.rigid name) ht hs (by omega) (by omega) hn hreplay
+  obtain ⟨d, hd, htop⟩ := mismatchProbe (.rigid name) ht hs (by omega) (by omega) (by omega) hn hreplay
   exact ⟨ts, d, hsafe, hd, htop⟩
 
 theorem plan_bad_field {next mid a i name : Nat} {t arg : Expr 0} {h : Head}
@@ -147,8 +151,8 @@ theorem plan_bad_field {next mid a i name : Nat} {t arg : Expr 0} {h : Head}
   obtain ⟨tf, d, hsafeF, hd, htop⟩ := hbf budget (by omega) u (assignBinders_focus hname')
   let test := stackMap (fieldProbe n j d initial)
   have htest : PlannedTest n test :=
-    .field j (by simp [initial, n]; omega) (assignBinders_slot budget v h.binders i name hname) hd
-  refine ⟨tt ++ tf, test, hsafeT.append hsafeF, htest, ?_⟩
+    .ofDiscriminator j (by simp [initial, n]; omega) (assignBinders_slot budget v h.binders i name hname) hd
+  refine ⟨tt ++ tf, test, hsafeT.append hsafeF, Or.inr htest, ?_⟩
   intro r hr
   have hv := ht.eval_agree (ctor := ctor) (w := budget) (r := r) (assignBinders_agree hs v (some name))
   have hgood : u a = true := (assignBinders_agree hs v (some name) a ha).trans hva

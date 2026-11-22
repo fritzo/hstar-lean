@@ -45,7 +45,7 @@ def ForwardPlan (ctor : Behavior) (next : Nat) (t : Expr 0) (a : Nat) : Prop :=
   LiveAt next t → a < next →
   ∃ minimum : Nat, ∀ budget : Nat, minimum ≤ budget → ∀ v : Nat → Bool, v a = true →
     ∃ (ts : Tests) (d : Behavior), ts.Planned budget ∧
-      PlannedTest ((Label.rigid a).width budget) d ∧
+      Discriminator ((Label.rigid a).width budget) d ∧
       ∀ r : Nat → Behavior, ts.Fits budget r → app d (exprValue ctor budget r v t) = ⊤
 
 theorem payloadProbe {budget next last a : Nat} {t x : Expr 0} {zs : List Nat}
@@ -79,30 +79,37 @@ theorem payloadProbe {budget next last a : Nat} {t x : Expr 0} {zs : List Nat}
   exact hh.trans (by rw [← Packing.decode_apply]; exact app_mono (hr.1 a) le_rfl)
 
 
+omit [Packing] in
+theorem Label.index_le_atom (l : Label) : l.index ≤ 2 * l.atom.index + 1 := by
+  cases l <;> simp [Label.atom, Atom.index]
+
 theorem mismatchProbe {budget next last : Nat} {t : Expr 0} {h : Head}
     {ts : Tests} {v : Nat → Bool} (target : Label)
     (ht : LiveAt next t) (hs : h.Live next last)
-    (hb : h.binders.length ≤ budget) (ha : h.args.length ≤ budget)
+    (hb : h.binders.length ≤ budget) (ha : h.args.length ≤ budget) (hlast : 2 * last ≤ budget)
     (hne : ¬ h.aligned target)
     (run : Replay ctor budget ts (assignBinders v h.binders none) t [] h) :
-    ∃ d : Behavior, PlannedTest (target.width budget) d ∧
+    ∃ d : Behavior, Discriminator (target.width budget) d ∧
       ∀ r : Nat → Behavior, ts.Fits budget r → app d (exprValue ctor budget r v t) = ⊤ := by
   let u := assignBinders v h.binders none
-  let initial := h.binders.map (rigidValue budget u)
-  have hlen : initial.length = h.binders.length := List.length_map _
-  obtain ⟨probe, hp, hk, htop⟩ := mismatch_probe budget target h initial hlen hb ha hne hs.bareRetract
-  refine ⟨Algebra.comp div (stackMap probe), .arity hk, ?_⟩
+  have hidx : ∀ l : Label, h.atom = some l.atom → l.index ≤ budget := by
+    intro l hl
+    have := hs.atom l.atom hl
+    have := l.index_le_atom
+    omega
+  obtain ⟨d, probe, hd, hp, hdt, htop⟩ := mismatch_reject budget target h hb ha hne hs.bareRetract hidx
+  refine ⟨d, hd, ?_⟩
   intro r hr
   have hv : exprValue ctor budget r u t = exprValue ctor budget r v t :=
     ht.eval_agree (assignBinders_agree hs v none)
-  rw [Behavior.comp_apply, stackMap_apply, ← hv]
-  have hh := run.useProbe hr probe (hlen ▸ hp)
+  rw [← hv]
+  apply hdt
+  have hp' : probe.take h.binders.length = h.binders.map (rigidValue budget u) := by
+    rw [hp, assignBinders_none]
+  have hh := run.useProbe hr probe hp'
   have he := htop ts r u (h.args.map (exprValue ctor budget r u)) hr (List.length_map _)
-  rw [hlen] at he
-  have hle : (⊤ : Behavior) ≤ applyList (exprValue ctor budget r u t) probe := by
-    rw [he] at hh
-    exact hh
-  rw [_root_.le_top.antisymm hle, div_top]
+  rw [he] at hh
+  exact _root_.le_top.antisymm hh
 
 theorem fieldProbe_take (n : Nat) (i : Fin n) (d : Behavior) (initial : List Behavior) :
     (fieldProbe n i d initial).take initial.length = initial := by

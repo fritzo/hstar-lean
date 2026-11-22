@@ -213,7 +213,7 @@ theorem BadForward.exact_discriminator {next last a : Nat} {t : Expr 0}
   let v : Nat → Bool := fun i => i == a
   have hv : v a = true := by simp [v]
   obtain ⟨tests, d, hs, hkill, htop⟩ := hb budget le_rfl v hv
-  exact ⟨budget, tests, d, hs.safe, by simpa [rigidValue] using hkill.safe ⊥,
+  exact ⟨budget, tests, d, hs.safe, by simpa [rigidValue] using hkill.kills,
     htop _ (Tests.realize_fits hs.safe)⟩
 
 include includePair in
@@ -272,7 +272,7 @@ theorem Exposes.realized {next last : Nat} {t : Expr 0} {xs : List (Expr 0)} {h 
   exact ⟨budget, ts, hs, hr⟩
 
 theorem callback_planned_approximation (f : Term) (xs : List Term) (h : CallbackConverges f xs) :
-    ∃ (n : Nat) (tests : List Behavior), (∀ d ∈ tests, PlannedTest n d) ∧
+    ∃ (n : Nat) (tests : List Behavior), 0 < n ∧ (∀ d ∈ tests, PlannedTest n d) ∧
       applyList (app (app (Algebra.denote f) (Packing.retraction n tests)) (Packing.sec n))
         (xs.map Algebra.denote) ≠ ⊥ := by
   obtain ⟨_, _, run⟩ := h
@@ -285,7 +285,7 @@ theorem callback_planned_approximation (f : Term) (xs : List Term) (h : Callback
   obtain ⟨budget, ts, _, hplan, _, hpos⟩ := run.realized_with_plan (ctor := ⊤) (fun _ _ _ => _root_.le_top) ht hflat 0
     (fun _ => []) (fun b _ => Tests.safe_nil b)
   simp only [List.append_nil] at hpos
-  refine ⟨(Label.sec 0).width budget, ts.forName 0, ?_, ?_⟩
+  refine ⟨(Label.sec 0).width budget, ts.forName 0, by have := (Label.sec 0).width_gt budget; omega, ?_, ?_⟩
   · intro d hd
     obtain ⟨⟨a, test⟩, hmem, rfl⟩ := List.mem_map.mp hd
     obtain ⟨hm, he⟩ := List.mem_filter.mp hmem
@@ -303,7 +303,7 @@ theorem callback_safe_approximation (f : Term) (xs : List Term) (h : CallbackCon
     ∃ (n : Nat) (tests : List Behavior), (∀ d ∈ tests, Packing.SafeTest n d) ∧
       applyList (app (app (Algebra.denote f) (Packing.retraction n tests)) (Packing.sec n))
         (xs.map Algebra.denote) ≠ ⊥ := by
-  obtain ⟨n, tests, hp, hr⟩ := callback_planned_approximation f xs h
+  obtain ⟨n, tests, _, hp, hr⟩ := callback_planned_approximation f xs h
   exact ⟨n, tests, fun d hd => (hp d hd).safe, hr⟩
 
 theorem callback_exact_approximation (f : Term) (xs : List Term) (h : CallbackConverges f xs) :
