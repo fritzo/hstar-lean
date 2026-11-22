@@ -31,6 +31,14 @@ for a new admissible pair for every finite Böhm observer that succeeds
 on `r, s, I`. The observer must succeed on `r', s', s' ∘ r'`, with both
 fields and the composition using the same new pair.
 
+## A simpler recursive definition of A
+
+**AS1 (simple A completeness).** Prove `A ⊑ Asimple` for the one-seed,
+one-operation definition in [a-simple.md](a-simple.md), and with it
+`Asimple = A`. The obligations are nested approximation, rejection by
+forwarding checks without an arity test, and the probe induction. The
+goal is a short code listing for `papers/acombinator/main.tex`.
+
 ## Generic pair reducer obligations from Pomagma
 
 **N7 (recursive scoped matching readback).** A finite join of inspected
