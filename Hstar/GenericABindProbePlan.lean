@@ -15,6 +15,8 @@ open ABindFieldBoxes
 
 variable [Packing]
 
+local notation "TOP" => (Top.top : Behavior)
+
 def Label.atom : Label → Atom
   | .sec a => .sec a
   | .rigid a => .rigid a
@@ -173,29 +175,29 @@ theorem fieldProbe_kills (n : Nat) (i : Fin n) (d : Behavior) (initial : List Be
 /-- Finite syntax of the tests used in head replay. The recursive case
 uses the same inner pair for the selected field and its discriminator. -/
 inductive PlannedTest : Nat → Behavior → Prop where
-  | reject {n : Nat} {d : Behavior} (h : Packing.RejectTest n d) : PlannedTest n d
+  | reject {n : Nat} {d : Behavior} (hn : 0 < n) (h : Packing.RejectTest n d) : PlannedTest n d
   | field {n m : Nat} (i : Fin n) {d : Behavior} {initial : List Behavior}
-      (hlen : initial.length ≤ n)
+      (hlen : initial.length ≤ n) (hm : 0 < m)
       (hs : initial[i.val]? = some (app (Packing.sec m) ⊥)) (hd : PlannedTest m d) :
       PlannedTest n (stackMap (fieldProbe n i d initial))
   /-- A field test whose discriminator is the inner decoder. -/
   | fieldDecode {n m : Nat} (i : Fin n) {initial : List Behavior}
-      (hlen : initial.length ≤ n)
+      (hlen : initial.length ≤ n) (hm : 0 < m)
       (hs : initial[i.val]? = some (app (Packing.sec m) ⊥)) :
       PlannedTest n (stackMap (fieldProbe n i (Packing.decode m) initial))
 
 theorem PlannedTest.safe {n : Nat} {d : Behavior} (h : PlannedTest n d) : Packing.SafeTest n d := by
   induction h with
-  | reject h => exact Packing.rejectTest_safe h
-  | field i hlen hs hd ih =>
+  | reject _ h => exact Packing.rejectTest_safe h
+  | field i hlen _ hs hd ih =>
     exact fieldProbe_kills _ i _ _ hlen _ hs (ih ⊥)
-  | fieldDecode i hlen hs =>
+  | fieldDecode i hlen _ hs =>
     exact fieldProbe_kills _ i _ _ hlen _ hs (Packing.decode_section _ ⊥)
 
 theorem PlannedTest.preservesJoin {n : Nat} {d : Behavior} (h : PlannedTest n d) :
     PreservesJoin d := by
   cases h with
-  | reject h => exact Packing.rejectTest_preservesJoin h
+  | reject _ h => exact Packing.rejectTest_preservesJoin h
   | field => exact stackMap_preservesJoin _
   | fieldDecode => exact stackMap_preservesJoin _
 
@@ -210,31 +212,31 @@ theorem Discriminator.kills {n : Nat} {d : Behavior} (h : Discriminator n d) :
   · exact h.safe ⊥
 
 theorem PlannedTest.ofDiscriminator {n m : Nat} (i : Fin n) {d : Behavior} {initial : List Behavior}
-    (hlen : initial.length ≤ n) (hs : initial[i.val]? = some (app (Packing.sec m) ⊥))
+    (hlen : initial.length ≤ n) (hm : 0 < m) (hs : initial[i.val]? = some (app (Packing.sec m) ⊥))
     (hd : Discriminator m d) : PlannedTest n (stackMap (fieldProbe n i d initial)) := by
   rcases hd with rfl | hd
-  · exact .fieldDecode i hlen hs
-  · exact .field i hlen hs hd
+  · exact .fieldDecode i hlen hm hs
+  · exact .field i hlen hm hs hd
 
 private theorem marker_reject (budget : Nat) (r : Nat → Behavior) (v : Nat → Bool)
     (tag : Label) {k live : Nat} {stack : List Behavior}
     (hlen : live < stack.length) (hkl : k < live)
     (hsec : ∀ (w : Nat) (x : Behavior) (front : List Behavior) (j : Nat), j < live →
-      front.length + (live - j) = w → applyList (app (Packing.sec w) x) (front ++ stack.drop j) = ⊤)
+      front.length + (live - j) = w → applyList (app (Packing.sec w) x) (front ++ stack.drop j) = TOP)
     (front : List Behavior) (hf : front.length + (live - k) = tag.width budget + tag.payloadArity) :
-    applyList (atomValue budget r v tag.atom) (front ++ stack.drop k) = ⊤ := by
+    applyList (atomValue budget r v tag.atom) (front ++ stack.drop k) = TOP := by
   cases tag with
   | sec a =>
     cases front with
     | cons x fr =>
-      change applyList (app (Packing.sec ((Label.sec a).width budget)) x) (fr ++ stack.drop k) = ⊤
+      change applyList (app (Packing.sec ((Label.sec a).width budget)) x) (fr ++ stack.drop k) = TOP
       exact hsec _ x fr k hkl (by simp [Label.payloadArity] at hf; omega)
     | nil =>
       have hw := (Label.sec a).width_gt budget
       have hf' : live - k = (Label.sec a).width budget + 1 := by simpa [Label.payloadArity] using hf
       have hk : k < stack.length := by omega
       rw [List.nil_append, List.drop_eq_getElem_cons hk]
-      change applyList (app (Packing.sec ((Label.sec a).width budget)) stack[k]) (stack.drop (k + 1)) = ⊤
+      change applyList (app (Packing.sec ((Label.sec a).width budget)) stack[k]) (stack.drop (k + 1)) = TOP
       simpa using hsec _ stack[k] [] (k + 1) (by omega) (by simp; omega)
   | rigid a =>
     by_cases hv : v a = true
@@ -247,10 +249,10 @@ private theorem label_mismatch (budget : Nat) (target tag : Label) (h : Head)
     (hb : h.binders.length ≤ budget) (ha : h.args.length ≤ budget) (hmis : ¬ h.aligned target)
     (hidx : tag.index ≤ budget) :
     ∃ (d : Behavior) (probe : List Behavior), Discriminator (target.width budget) d ∧
-      probe.take h.binders.length = List.replicate h.binders.length ⊤ ∧
-      (∀ x, applyList x probe = ⊤ → app d x = ⊤) ∧
+      probe.take h.binders.length = List.replicate h.binders.length TOP ∧
+      (∀ x, applyList x probe = TOP → app d x = TOP) ∧
       ∀ (r : Nat → Behavior) (v : Nat → Bool) (front : List Behavior), front.length = h.args.length →
-        applyList (atomValue budget r v tag.atom) (front ++ probe.drop h.binders.length) = ⊤ := by
+        applyList (atomValue budget r v tag.atom) (front ++ probe.drop h.binders.length) = TOP := by
   let n := target.width budget
   let k := h.binders.length
   let m := h.args.length
@@ -275,7 +277,7 @@ private theorem label_mismatch (budget : Nat) (target tag : Label) (h : Head)
       · exact hh (by omega)
     · exact Label.width_separated ht (by omega) (by omega) hshift
   by_cases hlt : live < n
-  · let dec := List.replicate n (⊤ : Behavior) ++ Packing.payload n
+  · let dec := List.replicate n TOP ++ Packing.payload n
     refine ⟨Packing.decode n, dec, Or.inl rfl, ?_, ?_, ?_⟩
     · rw [List.take_append_of_le_length (by simp [n]; omega)]
       simp
@@ -293,7 +295,7 @@ private theorem label_mismatch (budget : Nat) (target tag : Label) (h : Head)
     obtain ⟨d, stack, hrej, hlen, htake, hdtop, hsec⟩ :=
       Packing.reject (n := n) (k := k) (live := live) (by dsimp [n, k]; omega) (by omega)
         (by dsimp [live, n, k, m]; omega)
-    refine ⟨d, stack, Or.inr (.reject hrej), htake, hdtop, ?_⟩
+    refine ⟨d, stack, Or.inr (.reject (by omega) hrej), htake, hdtop, ?_⟩
     intro r v front hf
     exact marker_reject budget r v tag hlen (by dsimp [live, k, m]; omega) hsec front
       (by dsimp [live, k, m]; omega)
@@ -307,20 +309,20 @@ theorem mismatch_reject (budget : Nat) (target : Label) (h : Head)
     (hbare : ∀ a, h.atom = some (.retract a) → h.args = [])
     (hidx : ∀ l : Label, h.atom = some l.atom → l.index ≤ budget) :
     ∃ (d : Behavior) (probe : List Behavior), Discriminator (target.width budget) d ∧
-      probe.take h.binders.length = List.replicate h.binders.length ⊤ ∧
-      (∀ x, applyList x probe = ⊤ → app d x = ⊤) ∧
+      probe.take h.binders.length = List.replicate h.binders.length TOP ∧
+      (∀ x, applyList x probe = TOP → app d x = TOP) ∧
       ∀ (ts : Tests) (r : Nat → Behavior) (v : Nat → Bool) (front : List Behavior),
         ts.Fits budget r → front.length = h.args.length →
-        applyList (headValue budget r v h.atom) (front ++ probe.drop h.binders.length) = ⊤ := by
+        applyList (headValue budget r v h.atom) (front ++ probe.drop h.binders.length) = TOP := by
   let n := target.width budget
   let k := h.binders.length
   have hw := target.width_gt budget
-  let dec := List.replicate n (⊤ : Behavior) ++ Packing.payload n
-  have hdecTake : dec.take k = List.replicate k ⊤ := by
+  let dec := List.replicate n TOP ++ Packing.payload n
+  have hdecTake : dec.take k = List.replicate k TOP := by
     rw [List.take_append_of_le_length (by simp [n, k]; omega)]
     simp
     omega
-  have hdecTop : ∀ x, applyList x dec = ⊤ → app (Packing.decode n) x = ⊤ := by
+  have hdecTop : ∀ x, applyList x dec = TOP → app (Packing.decode n) x = TOP := by
     intro x hx
     rw [Packing.decode_apply]
     exact hx
@@ -336,7 +338,7 @@ theorem mismatch_reject (budget : Nat) (target : Label) (h : Head)
       intro ts r v front hfit hf
       have hz : front = [] := List.length_eq_zero_iff.mp (by simp [hf, hnil])
       have hk : k < dec.length := by simp [dec, n, k]; omega
-      have he' : dec[k] = ⊤ := by
+      have he' : dec[k] = TOP := by
         rw [List.getElem_append_left (by simp [n, k]; omega)]
         simp
       rw [hz, List.nil_append, List.drop_eq_getElem_cons hk]

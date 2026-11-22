@@ -55,6 +55,9 @@ def main : IO Unit := do
   let (s, k, j) := atomCounts Hstar.Term.aConstructorBody
   let leaves := s + k + j
   IO.println s!"A: S={s}, K={k}, J={j}, atoms={leaves}, applications={leaves - 1}, total={2 * leaves - 1}"
+  let (s, k, j) := atomCounts Hstar.ASimple.term
+  let leaves := s + k + j
+  IO.println s!"type-raising seed A: S={s}, K={k}, J={j}, atoms={leaves}, applications={leaves - 1}, total={2 * leaves - 1}"
   let (s, k, j) := atomCounts Hstar.AConstructor.term
   let leaves := s + k + j
   IO.println s!"flat width-loop A: S={s}, K={k}, J={j}, atoms={leaves}, applications={leaves - 1}, total={2 * leaves - 1}"

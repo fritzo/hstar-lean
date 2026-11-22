@@ -33,14 +33,11 @@ fields and the composition using the same new pair.
 
 ## A simpler recursive definition of A
 
-**AS2 (identity seed).** `ASimple.term_eq_A` proves the definition in
-[a-simple.md](a-simple.md) with the type-raising seed and its arity test.
-Prove or refute equality with A for the seed `⟨I, I⟩` (the `inside`
-variant), which has no arity test. Experiments agree with the generic
-machine, including nested binders. The pointwise bound used for the arity
-test fails. Route: compress label widths into a factor-2 band, reject
-narrower sections by the decoder's TOP prefix, and reject wider ones by a
-field test whose discriminator is a decoder, since `decode m K = TOP`.
+**AS3 (field test by projection).** `ASimpleIdentity.term_eq_A` proves the
+identity-seeded definition in [a-simple.md](a-simple.md). Prove or refute
+the `simple` variant, which checks a field by `r' (snd (r (u (s' BOT))))`
+instead of passing `K r'` as the selector. One nested case is missing
+within fuel 300,000.
 
 ## Generic pair reducer obligations from Pomagma
 

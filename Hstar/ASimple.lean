@@ -304,19 +304,19 @@ theorem pair_le_fixed (n : Nat) :
 attribute [local instance] packing in
 theorem A_le_embed_fixed : Completion.A ≤ Completion.embed (fixed operator) := by
   apply A_le_embed_of_packed (retract (fixed operator)) (fun n _ => pair_le_fixed n)
-  · intro n
+  · intro n _
     apply Algebra.le_of_app_le
     intro u
     change app (Packing.decode n) u ≤ app (retract _ n) u
     rw [Packing.decode_apply]
     exact decode_le n u
-  · refine AConstructor.arityReject_le (fun n => ?_)
+  · refine fun n d _ => AConstructor.arityReject_le (fun n => ?_) n d
     apply Algebra.le_of_app_le
     intro u
     change app (arityTest n) u ≤ app (retract _ n) u
     rw [arityTest_apply]
     exact arity_le n u
-  · intro n m i
+  · intro n m i _
     apply Algebra.le_of_app_le
     intro u
     change app (stackMap _) u ≤ app (retract _ n) u

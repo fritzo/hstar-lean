@@ -35,12 +35,16 @@ specification, see [A characterizations](a-characterizations.md).
   telescope loop to finite SKJ and proves equality with the specified A.
   `A_le_embed_of_packed` is the same bound for any section packing.
 - [`ABindPacking.lean`](../Hstar/ABindPacking.lean): the `Packing` interface
-  of width-indexed sections used by the head replay; the flat field boxes
-  are the default instance.
+  of width-indexed sections and rejection tests used by the head replay;
+  the flat field boxes are the default instance, rejecting by arity tests.
 - [`ASimplePacking.lean`](../Hstar/ASimplePacking.lean): nested sections
   `sec (n + 1) x y = sec n ⟨x, y⟩` as a packing.
-  [`ASimple.lean`](../Hstar/ASimple.lean): the one-seed recursive term,
-  its width bounds, soundness, completeness, and `term_eq_A`.
+  [`ASimple.lean`](../Hstar/ASimple.lean): the one-seed recursive term
+  with the type-raising seed, its width bounds, soundness, completeness,
+  and `term_eq_A`.
+- [`ASimpleIdentity.lean`](../Hstar/ASimpleIdentity.lean): the canonical
+  identity-seeded recursive term, its packing with a decoding rejection
+  test, and `term_eq_A`.
 - [`GenericABind.lean`](../Hstar/GenericABind.lean): locally nameless head
   machine with finite structural forwarding defects.
   [`GenericABindPure.lean`](../Hstar/GenericABindPure.lean) checks the SKJ
@@ -288,7 +292,7 @@ specification, see [A characterizations](a-characterizations.md).
   typed fixedness for any finite number of independently bound atoms.
 
 - [`Hstar/ADefinable.lean`](../Hstar/ADefinable.lean): the explicit finite SKJ
-  witness `Term.aConstructor`, which is `ASimple.term`, its exact equality
+  witness `Term.aConstructor`, which is `ASimpleIdentity.term`, its exact equality
   with A, and `a_definable`.
   See [the review guide](a-review.md).
 - [`Hstar/ALeastness.lean`](../Hstar/ALeastness.lean): current A source rules

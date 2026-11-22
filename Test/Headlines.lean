@@ -555,13 +555,14 @@ info: 'Hstar.AConstructor.embed_widths_le_iff' depends on axioms: [propext, Clas
 info: @Hstar.AConstructor.A_le_embed_of_packed : ∀ [inst : Hstar.GenericABind.Packing] {a : Hstar.Observation.Behavior}
   (R : ℕ → Hstar.Observation.Behavior),
   (∀ (n : ℕ), 0 < n → Hstar.Algebra.pair (R n) (Hstar.GenericABind.Packing.sec n) ≤ a) →
-    (∀ (n : ℕ), Hstar.GenericABind.Packing.decode n ≤ R n) →
-      (∀ (n : ℕ) (d : Hstar.Observation.Behavior), Hstar.GenericABind.Packing.RejectTest n d → d ≤ R n) →
+    (∀ (n : ℕ), 0 < n → Hstar.GenericABind.Packing.decode n ≤ R n) →
+      (∀ (n : ℕ) (d : Hstar.Observation.Behavior), 0 < n → Hstar.GenericABind.Packing.RejectTest n d → d ≤ R n) →
         (∀ (n m : ℕ) (i : Fin n),
-            Hstar.Observation.Behavior.stackMap
-                (Hstar.AConstructor.fields i ((Hstar.GenericABind.Packing.sec m).app ⊥) ++
-                  Hstar.GenericABind.Packing.fieldTail n i (R m)) ≤
-              R n) →
+            0 < m →
+              Hstar.Observation.Behavior.stackMap
+                  (Hstar.AConstructor.fields i ((Hstar.GenericABind.Packing.sec m).app ⊥) ++
+                    Hstar.GenericABind.Packing.fieldTail n i (R m)) ≤
+                R n) →
           Hstar.Observation.Completion.A ≤ Hstar.Observation.Completion.embed a
 -/
 #guard_msgs in
@@ -605,6 +606,17 @@ info: 'Hstar.ASimple.term_eq_A' depends on axioms: [propext, Classical.choice, Q
 -/
 #guard_msgs in
 #print axioms Hstar.ASimple.term_eq_A
+/--
+info: Hstar.ASimpleIdentity.term_eq_A : Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.ASimpleIdentity.term) =
+  Hstar.Observation.Completion.A
+-/
+#guard_msgs in
+#check @Hstar.ASimpleIdentity.term_eq_A
+/--
+info: 'Hstar.ASimpleIdentity.term_eq_A' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ASimpleIdentity.term_eq_A
 /--
 info: Hstar.AConstructor.boxFamilyTest_stage_one : (Hstar.AConstructor.stage 1).app
     (Hstar.Algebra.denote Hstar.Term.boxFamilyTest) =

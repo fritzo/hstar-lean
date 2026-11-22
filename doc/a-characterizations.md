@@ -49,7 +49,7 @@ required. The names retraction and section retain this inequality convention.
    with a fresh pair that each new field forwards its marker; see
    [the simple definition](a-simple.md). Generic head replay proves
    coverage. `Term.aConstructor_def` equates the name with the explicit
-   term `Term.aConstructorBody`, which is `ASimple.term`; the name is
+   term `Term.aConstructorBody`, which is `ASimpleIdentity.term`; the name is
    kernel-opaque so that downstream proofs never unfold the compiled
    program. The earlier width-loop term `AConstructor.term` also denotes A.
 

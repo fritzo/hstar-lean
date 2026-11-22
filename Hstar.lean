@@ -85,6 +85,7 @@ public import Hstar.AReduction
 public import Hstar.CastComposition
 public import Hstar.ADefinable
 public import Hstar.ASimple
+public import Hstar.ASimpleIdentity
 public import Hstar.ASimplePacking
 public import Hstar.Boox
 public import Hstar.Box

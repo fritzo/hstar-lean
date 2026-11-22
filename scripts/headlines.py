@@ -59,6 +59,7 @@ SECTIONS = [
         "Hstar.AConstructor.A_le_embed_of_widths",
         "Hstar.AConstructor.term_eq_A",
         "Hstar.ASimple.term_eq_A",
+        "Hstar.ASimpleIdentity.term_eq_A",
         "Hstar.AConstructor.boxFamilyTest_stage_one",
         "Hstar.AConstructor.forgedFieldCallback_stage_two",
     ]),

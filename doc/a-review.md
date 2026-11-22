@@ -32,10 +32,13 @@ Hstar.Observation.Completion.aConstructor_eq_A :
    identifies the upper bounds of the width loop in the completion.
    Induction on finite unfoldings proves soundness of the outer fixed
    point, and coverage of the planned pairs proves completeness.
-6. `ASimple.lean` proves `term_eq_A` for the short recursive term of
-   [a-simple.md](a-simple.md), using the nested sections of
-   `ASimplePacking.lean`. `ADefinable.lean` provides this canonical SKJ
-   term behind an opaque wrapper. `AApplications.lean` derives the callback head rule and
+6. `ASimpleIdentity.lean` proves `term_eq_A` for the identity-seeded
+   recursive term of [a-simple.md](a-simple.md). Its packing rejects wider
+   sections by a decoding field check instead of an arity test.
+   `ASimple.lean` proves the same for the type-raising seed, using the
+   nested sections of `ASimplePacking.lean`. `ADefinable.lean` provides
+   the identity-seeded term as the canonical SKJ term behind an opaque
+   wrapper. `AApplications.lean` derives the callback head rule and
    `GenericABindConcreteAdequacy.lean` proves closed-program adequacy,
    including nested and higher-order uses of A.
 

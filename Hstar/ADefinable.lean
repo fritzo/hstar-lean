@@ -1,13 +1,13 @@
 module
 
-public import Hstar.ASimple
+public import Hstar.ASimpleIdentity
 
 /-! The canonical finite A term, with its exact completed denotation. -/
 
 namespace Hstar.Term
 
 /-- The explicit finite SKJ witness for the simple type constructor. -/
-@[expose] public def aConstructorBody : Term := ASimple.term
+@[expose] public def aConstructorBody : Term := ASimpleIdentity.term
 
 /-- Keep downstream proofs independent of the expanded SKJ syntax. -/
 opaque aConstructorWrapped : {t : Term // t = aConstructorBody} := ⟨_, rfl⟩
@@ -28,7 +28,7 @@ namespace Hstar.Observation.Completion
 or a least-upper-bound property restricted to definable upper bounds. -/
 theorem aConstructor_eq_A : embed (Algebra.denote .aConstructor) = A := by
   rw [Term.aConstructor_def]
-  exact ASimple.term_eq_A
+  exact ASimpleIdentity.term_eq_A
 
 /-- The simple type constructor A has a finite closed SKJ definition. -/
 theorem a_definable : ADefinable := ⟨.aConstructor, aConstructor_eq_A⟩

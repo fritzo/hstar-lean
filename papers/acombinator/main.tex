@@ -435,7 +435,7 @@ admissible pair.
 Let $\Atm$ be the least fixed point
 \begin{equation}\label{eq:Atm}
 \begin{aligned}
-  \Atm = \Y\,\lambda a.\ & \pair{\lambda u.\,u\,\I\sqcup\Div\,(u\,\bot)}{\lambda x\,k.\,k\,x}\\
+  \Atm = \Y\,\lambda a.\ & \pair{\I}{\I}\\
   {}\sqcup{} & a\,\bigl(\lambda r\,s.\ \pair{\lambda u.\ r\,(u\,\top)\,\K
       \sqcup a\,(\lambda r'\,s'.\ r\,(u\,(s'\,\bot))\,(\K\,r'))}{\lambda x\,y.\ s\,\pair{x}{y}}\bigr),
 \end{aligned}
@@ -1130,27 +1130,29 @@ Thus the completed supremum of the box pairs is strictly below $\A$.
 
 \paragraph{The recursive term.}
 The term \eqref{eq:Atm} is built from one seed pair and one operation on
-pairs. The seed is the type-raising pair $s_0=\lambda x\,k.\,k\,x$ with
-the retraction $r_0=\lambda u.\,u\,\I\sqcup\Div\,(u\,\bot)$, whose second
-part is an arity test. Widening a pair $(r,s)$ makes the section store one
-more argument in its payload. After $n$ widenings,
+pairs. The seed is the identity pair $\pair{\I}{\I}$. Widening a pair
+$(r,s)$ makes the section store one more argument in its payload. After
+$n$ widenings,
 \[
-  s_n\,x\,y_1\ldots y_n\,k = k\,\pair{\ldots\pair{\pair{x}{y_1}}{y_2}\ldots}{y_n}.
+  s_n\,x\,y_1\ldots y_n = \pair{\ldots\pair{\pair{x}{y_1}}{y_2}\ldots}{y_n},
 \]
+so a selector receives the inner pair and the last field.
 Since $\pair{p}{y}\,\K=p$ and $\pair{p}{y}\,(\K\,d)=d\,y$, the widened
 retraction has two parts. The first puts $\top$ in the new field, decodes
 with $r$, and removes that field with $\K$. The second takes a fresh pair
 $(r',s')$ from $a$, puts $s'\,\bot$ in the new field, and applies $r'$ to
 that field. On a section value it returns $r'\,(s'\,\bot)$. Inner
 widenings test the other fields. The width-$n$ retraction $r_n$ therefore
-contains the decoder $\lambda u.\,u\,\top^n\,\I\,\K^n$, the arity test
-$\lambda u.\,\Div\,(u\,\top^n\,\bot)$, and for each field $i$ and each
-pair $\pair{r'}{s'}\obsle a$ the forwarding test
+contains the decoder $\lambda u.\,u\,\top^n\,\K^n$ and, for each field $i$
+and each pair $\pair{r'}{s'}\obsle a$, the forwarding test
 \[
-  \lambda u.\ u\,\top^{i-1}\,(s'\,\bot)\,\top^{n-i}\,\I\,\K^{n-i}\,(\K\,r')\,\K^{i-1}.
+  \lambda u.\ u\,\top^{i-1}\,(s'\,\bot)\,\top^{n-i}\,\K^{n-i}\,(\K\,r')\,\K^{i-1}.
 \]
-The term has $4{,}837$ combinator leaves after expanding to $\Sc$, $\K$
-and $\J$.
+The term has $4{,}289$ combinator leaves after expanding to $\Sc$, $\K$
+and $\J$. Replacing the seed by the type-raising pair
+$\pair{\lambda u.\,u\,\I\sqcup\Div\,(u\,\bot)}{\lambda x\,k.\,k\,x}$, whose
+retraction contains an arity test, gives a term with $4{,}837$ leaves that
+also denotes $\A$.
 
 \paragraph{Equality with the supremum.}
 For soundness, suppose $\emb(a)\obsle\A$ and $(r,s)$ is admissible. The
@@ -1164,21 +1166,27 @@ where the last step uses the head rule for $a$. The seed pair is
 admissible, so induction on finite unfoldings gives $\emb\den{\Atm}\obsle\A$.
 
 For completeness, the approximation above uses a section only through
-three properties: $\bot$ and $\top$ in its selector slot are absorbing,
-a fixed stack after the fields reads the payload, and a fixed stack
-applies a discriminator to one field. The sections $s_n$ have these
-properties, with the stacks $\I\,\K^n$ and
-$\I\,\K^{n-i}\,(\K\,d)\,\K^{i-1}$. With them, Corollary~\ref{cor:exact}
-holds with $s_n$ in place of $P_n$. The witness tests at width $n$ are
-arity tests and field probes, and a field probe uses a witness test at a
-width $m$ as the discriminator of the field holding $s_m\,\bot$. Let
+four properties: $\bot$ and $\top$ in its selector slot are absorbing,
+a fixed stack after the fields reads the payload, a fixed stack applies a
+discriminator to one field, and some safe test rejects a head whose
+selector lies beyond the width. The sections $s_n$ have these
+properties for $n\ge 1$, with the stacks $\K^n$ and
+$\K^{n-i}\,(\K\,d)\,\K^{i-1}$. The replay uses only positive widths, and
+all of them lie within a factor of two. A rejection probe at width $n$
+needs no arity test. If the mismatching head has a narrower selector,
+the decoder puts $\top$ in that slot. If it has a wider one, a field
+probe whose discriminator is the decoder $d$ of a positive width puts
+$\K\,d$ in the selector slot and $\K$ just before it, so the head returns
+$d\,\K=\top$. This probe is safe, since $d\,(s_m\,\bot)=\bot$. The same
+decoder may discriminate a forwarding defect. With these probes,
+Corollary~\ref{cor:exact} holds with $s_n$ in place of $P_n$. Let
 $a=\den{\Atm}$. Each width instance $\pair{r_n}{s_n}$ lies below $a$ by
-the fixed point equation. Induct on the probes. The arity case is
-bounded by the arity test of $r_n$. In the forwarding case the pair
-$\pair{r_m}{s_m}\obsle a$ supplies both the marker and the
-discriminator, and the remaining fields are bounded by $\top$. Thus $r_n$
-bounds the decoder and every test in the witness at width $n$, and trace
-coverage gives $\A\obsle\emb\den{\Atm}$.
+the fixed point equation. Induct on the probes. In a field probe the
+pair $\pair{r_m}{s_m}\obsle a$ supplies the marker, its retraction bounds
+the discriminator, and the remaining fields are bounded by $\top$. Thus
+$r_n$ bounds the decoder and every test in the witness at width $n$, and
+trace coverage gives $\A\obsle\emb\den{\Atm}$. For the type-raising seed,
+the arity test of its retraction bounds the arity probes instead.
 
 The original proof of Theorem~\ref{thm:main} used the flat sections $P_n$
 and a loop over widths with five arguments. That term, with $18{,}924$
@@ -1584,10 +1592,13 @@ Proposition~\ref{prop:generic} & \lean{GenericABind.dominance}, \lean{callback_p
 Corollary~\ref{cor:exact} & \lean{Completion.A_eq_sSup_safePairs}, \\
  & \quad \lean{A_eq_sSup_exactPairs}, \\
  & \quad \lean{Behavior.eq_aConstructor_iff_aTheory_exact} \\
-Recursive term \eqref{eq:Atm} & \lean{ASimple.term_eq_A}, \lean{Term.aConstructor_def} \\
-\quad width bounds & \lean{ASimple.decode_le}, \lean{arity_le}, \lean{field_le} \\
-\quad other sections & \lean{GenericABind.Packing}, \lean{ASimple.packing}, \\
+Recursive term \eqref{eq:Atm} & \lean{ASimpleIdentity.term_eq_A}, \lean{Term.aConstructor_def} \\
+\quad width bounds & \lean{ASimpleIdentity.decode_le}, \lean{field_le}, \lean{decStack_le} \\
+\quad rejection & \lean{GenericABind.mismatch_reject}, \lean{Label.width_band}, \\
+ & \quad \lean{ASimpleIdentity.pSec_reject} \\
+\quad other sections & \lean{GenericABind.Packing}, \lean{ASimpleIdentity.packing}, \\
  & \quad \lean{AConstructor.A_le_embed_of_packed} \\
+Type-raising seed & \lean{ASimple.term_eq_A}, \lean{ASimple.arity_le} \\
 Flat width loop & \lean{AConstructor.term_eq_A}, \lean{A_le_embed_of_widths} \\
 Strict box separation & \lean{Completion.boxPairs_lt_A} \\
 Closure criteria & \lean{TypeConstruction.isClosure_aBind_of_directed_closures}, \\

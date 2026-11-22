@@ -93,7 +93,8 @@ theorem plan_forwarding {next mid a i name : Nat} {t x arg : Expr 0}
   obtain ⟨tf, d, hsafeF, hd, htop⟩ := hbf budget (by omega) u (assignBinders_focus hname')
   let test := stackMap (fieldProbe n j d initial)
   have htest : PlannedTest n test :=
-    .ofDiscriminator j (by simp [initial, n]; omega) (assignBinders_slot budget v zs i name hname) hd
+    .ofDiscriminator j (by simp [initial, n]; omega) (by have := (Label.rigid name).width_gt budget; omega)
+      (assignBinders_slot budget v zs i name hname) hd
   refine ⟨(a, test) :: (tt ++ tf), (hsafeT.append hsafeF).cons htest,
     replay_top_of_retract ?_⟩
   intro r hr
@@ -151,7 +152,8 @@ theorem plan_bad_field {next mid a i name : Nat} {t arg : Expr 0} {h : Head}
   obtain ⟨tf, d, hsafeF, hd, htop⟩ := hbf budget (by omega) u (assignBinders_focus hname')
   let test := stackMap (fieldProbe n j d initial)
   have htest : PlannedTest n test :=
-    .ofDiscriminator j (by simp [initial, n]; omega) (assignBinders_slot budget v h.binders i name hname) hd
+    .ofDiscriminator j (by simp [initial, n]; omega) (by have := (Label.rigid name).width_gt budget; omega)
+      (assignBinders_slot budget v h.binders i name hname) hd
   refine ⟨tt ++ tf, test, hsafeT.append hsafeF, Or.inr htest, ?_⟩
   intro r hr
   have hv := ht.eval_agree (ctor := ctor) (w := budget) (r := r) (assignBinders_agree hs v (some name))
