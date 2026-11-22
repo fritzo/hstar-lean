@@ -59,3 +59,17 @@ def test_forwarding_test_is_needed():
     assert a.candidate_converges(a.CANDIDATES["simple"](), body, FUEL, MAX_COMPLEXITY)
     # Bounded evidence only: the ablated candidate does not converge within fuel.
     assert not a.candidate_converges(a.CANDIDATES["no-forwarding"](), body, 300, 1e5)
+
+
+def test_nested_binders_agree():
+    """Retractions applied to another binder's section, in both orders."""
+    q, t = gps.var("q"), gps.var("t")
+    bodies = [
+        (None, gps.bind("q", "t", gps.app(gps.R, gps.app(t, gps.BOT), gps.BOT))),
+        (None, gps.bind("q", "t", gps.app(q, gps.app(gps.S, gps.BOT), gps.BOT))),
+        *a.nested_bodies(Random(1), depth=2, samples=30),
+    ]
+    for name in ["inside", "raise-inside"]:
+        counts = a.compare(a.CANDIDATES[name](), bodies, FUEL, 80, MAX_COMPLEXITY)
+        assert counts["unsound"] == 0
+        assert counts["missing"] == 0

@@ -35,10 +35,12 @@ fields and the composition using the same new pair.
 
 **AS2 (identity seed).** `ASimple.term_eq_A` proves the definition in
 [a-simple.md](a-simple.md) with the type-raising seed and its arity test.
-Prove or refute equality with A for the seed `⟨I, I⟩`, which has no arity
-test. Experiments agree with the generic machine. A proof must show that
-forwarding checks reject arity mismatches in head replay; the pointwise
-bound used for the arity test fails.
+Prove or refute equality with A for the seed `⟨I, I⟩` (the `inside`
+variant), which has no arity test. Experiments agree with the generic
+machine, including nested binders. The pointwise bound used for the arity
+test fails. Route: compress label widths into a factor-2 band, reject
+narrower sections by the decoder's TOP prefix, and reject wider ones by a
+field test whose discriminator is a decoder, since `decode m K = TOP`.
 
 ## Generic pair reducer obligations from Pomagma
 

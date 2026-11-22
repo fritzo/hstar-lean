@@ -105,6 +105,8 @@ $P $H/scripts/a_simple.py --candidate raise-inside --samples 300 \
 | semi-test | 10 | 2,511 | 122 | 0 | 0 |
 | raise-inside (proved), inside | 21 | 1,611 each | 88 | 0 | 0 |
 | flat, raise, raise-no-arity | 1 | 1,111 each | 9 | 0 | 0 |
+| inside, nested binders (`--nested-samples`) | 31, 32, 33 | 1,633 | 41 | 0 | 0 |
+| simple, nested binders | 31 | 411 | 12 | 0 | 1 (fuel 300,000) |
 
 A success is *hard* when the following pairs do not witness it:
 
@@ -112,8 +114,13 @@ A success is *hard* when the following pairs do not witness it:
 - box pairs of widths 1 to 6;
 - field pairs of widths 0 to 5 with non-recursive tests.
 
+Nested binders `bind q t. M` run the candidate itself on the inner
+callback. A retraction applied to another binder's section must then give
+TOP. The identity seed handles both orders by choosing the outer or the
+inner pair wider, so its widths must adapt to the observation.
+
 The identity seed `⟨I, I⟩` without an arity test agrees with the generic
-machine on every tested case. An arity-mismatched operand leaves K or K I
+machine on every tested case of the `inside` variant. An arity-mismatched operand leaves K or K I
 in a field slot, and the forwarding check rejects it. Its proof is open
 as task AS2 in [todo.md](todo.md). The pointwise bound used above fails
 for it. With the forwarding check removed, the nested defect

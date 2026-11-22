@@ -95,8 +95,11 @@ def compile_term(term, env=()):
     raise ValueError(f"unknown tag: {term.tag}")
 
 
-def from_generic(term, env=None):
-    """Translate generic_pair_search syntax (without bind) to Lam syntax."""
+def from_generic(term, env=None, ctor=None):
+    """Translate generic_pair_search syntax to Lam syntax.
+
+    A nested binder `bind r s M` becomes `ctor (lambda r s. M)`.
+    """
     env = env or {}
     match term.tag:
         case "bot":
@@ -109,13 +112,16 @@ def from_generic(term, env=None):
             return env[term.fields[0]]
         case "lam":
             name, body = term.fields
-            return lam(lambda x: from_generic(body, {**env, name: x}))
+            return lam(lambda x: from_generic(body, {**env, name: x}, ctor))
         case "app":
             fun, arg = term.fields
-            return from_generic(fun, env)(from_generic(arg, env))
+            return from_generic(fun, env, ctor)(from_generic(arg, env, ctor))
         case "join":
             lhs, rhs = term.fields
-            return from_generic(lhs, env) | from_generic(rhs, env)
+            return from_generic(lhs, env, ctor) | from_generic(rhs, env, ctor)
+        case "bind" if ctor is not None:
+            r, s, body = term.fields
+            return ctor(lam(lambda x, y: from_generic(body, {**env, r: x, s: y}, ctor)))
     raise ValueError(f"unsupported tag: {term.tag}")
 
 
@@ -260,7 +266,7 @@ def generic_verdict(body, fuel):
 
 
 def candidate_converges(a, body, fuel, max_complexity):
-    callback = from_generic(gps.abstract(["r", "s"], body))
+    callback = from_generic(gps.abstract(["r", "s"], body), ctor=a)
     term = compile_term(a(callback))
     return term.converges(fuel, max_complexity)
 
@@ -402,6 +408,35 @@ NAMED_CASES = {
 }
 
 
+def nested_bodies(rng, depth, samples, max_width=2):
+    """Bodies with an inner binder `bind q t`, mixing both pairs.
+
+    Each sample is r' (lambda z1 ... zn. s' P F1 ... Fm) BOT BOT inside or
+    outside the inner binder, where r' and s' are drawn independently from
+    the outer and inner pairs. A retraction applied to another binder's
+    section must give TOP, which needs a width order between the pairs.
+    """
+    q, t = gps.var("q"), gps.var("t")
+    for _ in range(samples):
+        retract = rng.choice((gps.R, q))
+        section = rng.choice((gps.S, t))
+        n = rng.randrange(max_width + 1)
+        m = n if rng.random() < 0.8 else rng.randrange(max_width + 1)
+        zs = [gps.var(f"z{i}") for i in range(n)]
+        fields = []
+        for i in range(m):
+            z = zs[i] if i < n else gps.TOP
+            fields.append(near_forwarder(rng, z, tuple(zs[:i] + zs[i + 1 :]), depth))
+        payload = rng.choice((gps.BOT, gps.BOT, gps.I, *zs))
+        operand = gps.abstract([z.fields[0] for z in zs], gps.app(section, payload, *fields))
+        body = gps.app(retract, operand, gps.BOT, gps.BOT)
+        if rng.random() < 0.5:
+            # A second, independent use of the other pair before the observation.
+            other = rng.choice((gps.app(q, gps.app(t, gps.I)), gps.app(gps.R, gps.app(gps.S, gps.I))))
+            body = gps.app(other, body)
+        yield None, gps.bind("q", "t", body)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--candidate", choices=sorted(CANDIDATES), default="simple")
@@ -412,6 +447,7 @@ def main():
     parser.add_argument("--depth", type=int, default=4)
     parser.add_argument("--balanced-samples", type=int, default=0)
     parser.add_argument("--forwarding-samples", type=int, default=0)
+    parser.add_argument("--nested-samples", type=int, default=0)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
 
@@ -423,6 +459,7 @@ def main():
     ]
     bodies += balanced_bodies(rng, args.depth, args.balanced_samples)
     bodies += forwarding_bodies(rng, args.depth, args.forwarding_samples)
+    bodies += nested_bodies(rng, args.depth, args.nested_samples)
     counts = compare(
         a_term, bodies, args.fuel, args.generic_fuel, args.max_complexity, verbose=True
     )
