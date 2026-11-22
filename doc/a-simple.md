@@ -136,6 +136,10 @@ $P $H/scripts/a_simple.py --candidate raise-inside --samples 300 \
 | flat, raise, raise-no-arity | 1 | 1,111 each | 9 | 0 | 0 |
 | inside, nested binders (`--nested-samples`) | 31, 32, 33 | 1,633 | 41 | 0 | 0 |
 | simple, nested binders | 31 | 411 | 12 | 0 | 1 (fuel 300,000) |
+| self (all sample kinds, nested included) | 10, 11, 12, 21 | 6,944 | 354 | 0 | 0 |
+| merged (all sample kinds, nested included) | 10, 11, 12, 21 | 6,944 | 354 | 0 | 5 (one checked: converges at fuel 300,000) |
+| bot-decoder (all sample kinds) | 21 | 911 | 41 | 0 | 33, all easy (two checked: still missing at fuel 300,000) |
+| self-merged, self-merged-raise, shared-merged | 21 | 911 | 41 | 0 | 17, 13 and 2 |
 
 A success is *hard* when the following pairs do not witness it:
 
@@ -156,3 +160,48 @@ fuel 300,000. Its equality with A is open.
 With the forwarding check removed, the nested defect
 `r (λz. s BOT (λe. z (s e))) BOT BOT` no longer converges within the
 tested fuel.
+
+### Simpler candidates (AS7)
+
+Two smaller variants agree with the generic machine on every sample.
+
+- **Self marker** (`self`). The pair being widened is its own marker,
+  so the operator calls `a` once:
+
+  ```text
+  A = Y λa. ⟨I, I⟩ | a (λr s. ⟨λu. r (u TOP) K | r (u (s BOT)) (K r),
+                               λx y. s ⟨x, y⟩⟩)
+  ```
+
+  The widening step `W` is a closed term, and A would be the join of the
+  single chain `W^n ⟨I, I⟩`. That chain defines the basis
+  `(r_n, s_n)` without referring to A. Soundness needs only the
+  admissibility of `(r, s)`, because
+  `r+ (s+ x) ⊑ x | r (s BOT) ⊑ x`. Completeness does not follow from
+  `A_le_embed_of_packed`, whose `hfield` asks for markers `sec m BOT` of
+  every width m. Here the last field of each width is checked with marker
+  `s_0 BOT = BOT` and discriminator `I`, so a strict non-forwarding last
+  field such as `z BOT` passes. In the cases traced by hand, a wider pair
+  moves that field to a position whose marker `s_j BOT` (j > 0) is
+  rejected by a width mismatch.
+- **Merged decoder** (`merged`). The fresh marker replaces TOP, and the
+  decoder and the check become one call:
+
+  ```text
+  r+ u = a (λr' s'. r (u (s' BOT)) (λp y. p | r' y))
+  ```
+
+  This term has no TOP, which bears on AS4. It is slower: one of its
+  missing cases converges only at fuel 300,000.
+
+Ablations: with BOT in place of TOP in the decoder (`bot-decoder`), 33
+easy cases fail to converge within fuel 30,000, and
+`r (λz. s z z) BOT BOT` still fails at fuel 300,000. Dropping the decoder from
+the self-marked chain (`self-merged`) fails on `r (s BOT TOP) BOT BOT`,
+because at width one the marker `s_0 BOT` is BOT. A marker drawn once
+per widening rather than once per check (`shared-merged`) misses two
+cases. All of these are bounded results.
+
+SKJ leaves with the current `Expr.bindAll`: 4,289 (proved), 4,040 (`merged`),
+3,241 (`self`). Most of the size comes from the abstraction algorithm:
+the retraction step of `self` alone has 1,689 leaves.

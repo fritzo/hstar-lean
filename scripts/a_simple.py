@@ -187,6 +187,47 @@ def phi_nested(a, base="identity", test="pair"):
     return bases[base] | a(lam(widen))
 
 
+def phi_marked(a, marker="self", decoder=True, base="identity"):
+    """Widen with a marker pair instead of a fresh draw for every check.
+
+    marker "self" uses the pair being widened as its own marker, so the
+    operator calls a only once and A is the join of one chain of pairs:
+
+        r+ u = r (u TOP) K | r (u (s BOT)) (K r)
+
+    marker "fresh" draws the marker from a. With decoder=False the decoder
+    and the check merge into one call with the marker in the new field:
+
+        r+ u = a (lambda r' s'. r (u (s' BOT)) (lambda p y. p | r' y))
+
+    With decoder="bot", the decoder puts BOT in the new field instead of TOP.
+    """
+    bases = {
+        "identity": pair(I, I),
+        "raise-no-arity": pair(lam(lambda u: u(I)), lam(lambda x, k: k(x))),
+    }
+
+    def widen(r, s):
+        def checked(u, r1, s1):
+            if decoder:
+                return r(u(s1(BOT)), K(r1))
+            return r(u(s1(BOT)), lam(lambda p, y: p | r1(y)))
+
+        def check(u):
+            if marker == "self":
+                return checked(u, r, s)
+            return a(lam(lambda r1, s1: checked(u, r1, s1)))
+
+        def retract(u):
+            if not decoder:
+                return check(u)
+            return r(u(BOT if decoder == "bot" else TOP), K) | check(u)
+
+        return pair(lam(retract), lam(lambda x, y: s(pair(x, y))))
+
+    return bases[base] | a(lam(widen))
+
+
 def phi_flat(a, max_width=4):
     """The paper's operator, truncated to widths 0 ... max_width.
 
@@ -235,6 +276,13 @@ CANDIDATES = {
     "inside": lambda: Y(lam(lambda a: phi_nested(a, test="inside"))),
     "semi-test": lambda: Y(lam(lambda a: phi_nested(a, test="semi"))),
     "no-forwarding": lambda: Y(lam(lambda a: phi_nested(a, test="none"))),
+    "self": lambda: Y(lam(lambda a: phi_marked(a))),
+    "self-merged": lambda: Y(lam(lambda a: phi_marked(a, decoder=False))),
+    "self-merged-raise": lambda: Y(
+        lam(lambda a: phi_marked(a, decoder=False, base="raise-no-arity"))
+    ),
+    "merged": lambda: Y(lam(lambda a: phi_marked(a, marker="fresh", decoder=False))),
+    "bot-decoder": lambda: Y(lam(lambda a: phi_marked(a, marker="fresh", decoder="bot"))),
 }
 
 ################################################################################

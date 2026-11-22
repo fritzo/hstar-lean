@@ -35,7 +35,7 @@ def test_from_generic_round_trip():
     assert converges(a.from_generic(body))
 
 
-@pytest.mark.parametrize("name", ["simple", "flat"])
+@pytest.mark.parametrize("name", ["simple", "flat", "self", "merged"])
 def test_named_cases_agree(name):
     counts = a.compare(a.CANDIDATES[name](), list(a.NAMED_CASES.items()), FUEL, 80, MAX_COMPLEXITY)
     assert counts["unsound"] == 0
@@ -69,7 +69,16 @@ def test_nested_binders_agree():
         (None, gps.bind("q", "t", gps.app(q, gps.app(gps.S, gps.BOT), gps.BOT))),
         *a.nested_bodies(Random(1), depth=2, samples=30),
     ]
-    for name in ["inside", "raise-inside"]:
+    for name in ["inside", "raise-inside", "self", "merged"]:
         counts = a.compare(a.CANDIDATES[name](), bodies, FUEL, 80, MAX_COMPLEXITY)
         assert counts["unsound"] == 0
         assert counts["missing"] == 0
+
+
+def test_self_marker_needs_the_decoder():
+    """Without TOP in the decoder, the self-marked chain misses an easy case."""
+    body = gps.app(gps.R, gps.app(gps.S, gps.BOT, gps.TOP), gps.BOT, gps.BOT)
+    assert a.generic_verdict(body, 80) == "success"
+    assert a.candidate_converges(a.CANDIDATES["self"](), body, FUEL, MAX_COMPLEXITY)
+    # Bounded evidence only: the merged self-marked chain gives BOT at width one.
+    assert not a.candidate_converges(a.CANDIDATES["self-merged"](), body, FUEL, MAX_COMPLEXITY)
