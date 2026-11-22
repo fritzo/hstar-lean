@@ -39,6 +39,26 @@ pair openings. An exact recursive readback would need to retain the
 unbounded alternatives and their scopes. See
 [open inspection](a-reduction-conjectures.md#inspection-of-open-operands-n7).
 
+## Reduction laws for Pomagma
+
+Exact statements, proof routes, and scope boundaries are in
+[reduction laws](reduction-laws.md).
+
+**RL1 (recursion).** Prove seeded Kleene stabilization, the static-argument
+equation for `fixed`, the V instance, and finite-observation completeness of
+unfolding.
+
+**RL2 (closed convergence).** Prove that closed head search, with `TOP`
+substituted for exposed binders, decides convergence of closed terms.
+
+**RL3 (three-pair squeeze).** Prove `A f = f DIV TOP` when the instances at
+`(I,I)`, `(DIV,BOT)`, and `(BOT,TOP)` attain that bound, including the scoped
+form with ambient variables and live names.
+
+**RL4 (closed retraction operands).** Prove `r M = DIV M` for closed
+name-free `M`, and its scoped extension to operands whose variables are bound
+outside the pair's binder.
+
 ## Types and polymorphism
 
 **T3.4 (multi-atom prenex closure and typed output coverage).** Prove
