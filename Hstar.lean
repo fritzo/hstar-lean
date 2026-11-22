@@ -34,6 +34,12 @@ public import Hstar.GenericABindReducerLaws
 public import Hstar.GenericABindSearch
 public import Hstar.GenericABindSectionTop
 public import Hstar.GenericABindClosedInstances
+public import Hstar.GenericABindSqueeze
+public import Hstar.GenericABindClosedRetraction
+public import Hstar.GenericABindScopedRetraction
+public import Hstar.ClosedHeadSearch
+public import Hstar.ClosedHeadLoops
+public import Hstar.SeededFixedPoint
 public import Hstar.GenericABindScopedReadback
 public import Hstar.GenericABindUnitContext
 public import Hstar.GenericABindTraces

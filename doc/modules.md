@@ -9,6 +9,17 @@ For the basic type layers and planned additions, see [basic-types.md](basic-type
 For the three equivalent descriptions of A and the logical form of its
 specification, see [A characterizations](a-characterizations.md).
 
+- [`SeededFixedPoint.lean`](../Hstar/SeededFixedPoint.lean) proves seeded
+  stabilization, finite observation from seeds, and static-argument recursion.
+  [`ClosedHeadSearch.lean`](../Hstar/ClosedHeadSearch.lean) proves closed head
+  reachability and the convergence bridge for compiled lambda terms.
+  [`ClosedHeadLoops.lean`](../Hstar/ClosedHeadLoops.lean) checks deterministic
+  growing loops.
+- [`GenericABindSqueeze.lean`](../Hstar/GenericABindSqueeze.lean) checks the
+  three-pair and copy squeezes. [`GenericABindScopedRetraction.lean`](../Hstar/GenericABindScopedRetraction.lean)
+  extends the [closed-operand equation](../Hstar/GenericABindClosedRetraction.lean)
+  to operands whose variables are bound outside the rewritten pair binder.
+  See the [reduction laws](reduction-laws.md).
 - [`ABinderAudit.lean`](../Hstar/ABinderAudit.lean): independent A binders
   commute; unrestricted coherent rejection and recursion placement fail.
 - [`ABindBoxes.lean`](../Hstar/ABindBoxes.lean): exact box pairs, a shared

@@ -14,6 +14,30 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
+    ("Pomagma reduction laws", [
+        "Hstar.Observation.Behavior.fixed_eq_of_iterate_stable",
+        "Hstar.Observation.Behavior.le_fixed_of_forall_le",
+        "Hstar.Observation.Behavior.fixed_static_argument",
+        "Hstar.Observation.Behavior.closure_eq_fixed_static",
+        "Hstar.Observation.Behavior.closure_eq_of_step_stable",
+        "Hstar.Observation.Behavior.fixed_isLUB_iterate_seed",
+        "Hstar.Observation.fixed_context_iff_iterate_seed",
+        "Hstar.GenericABind.ClosedHead.converges_iff_reachesTop",
+        "Hstar.LambdaKappa.compile_converges_iff_reachesTop",
+        "Hstar.GenericABind.ClosedHead.not_reachesTop_of_region",
+        "Hstar.GenericABind.ClosedHead.not_reachesTop_of_successors",
+        "Hstar.Observation.Behavior.aConstructor_eq_of_three_pairs",
+        "Hstar.Observation.Behavior.aConstructor_eq_of_attaining_pair",
+        "Hstar.Observation.Behavior.aConstructor_eq_of_retraction_spine",
+        "Hstar.Observation.Behavior.aConstructor_eq_of_section_spine",
+        "Hstar.Observation.Behavior.aConstructor_eq_of_section_calls",
+        "Hstar.GenericABind.contextual_discharge_three_pairs",
+        "Hstar.GenericABind.contextual_retract_closed",
+        "Hstar.GenericABind.contextual_retract_outside_pair",
+        "Hstar.GenericABind.lambda_div_contextual_rewrite_unsound",
+        "Hstar.GenericABind.contextual_copy_squeeze",
+        "Hstar.GenericABind.ClosedHead.not_reachesTop_of_deterministic_loop",
+    ]),
     ("The recursive A term and its packed witnesses", [
         "Hstar.GenericABind.callback_safe_approximation",
         "Hstar.Observation.Completion.A_eq_sSup_safePairs",

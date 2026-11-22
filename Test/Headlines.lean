@@ -10,6 +10,318 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## Pomagma reduction laws -/
+
+/--
+info: Hstar.Observation.Behavior.fixed_eq_of_iterate_stable : ∀ (g s : Hstar.Observation.Behavior) (n : ℕ),
+  s ≤ g.fixed → g.app^[n + 1] s = g.app^[n] s → g.fixed = g.app^[n] s
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.fixed_eq_of_iterate_stable
+/--
+info: 'Hstar.Observation.Behavior.fixed_eq_of_iterate_stable' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.fixed_eq_of_iterate_stable
+/--
+info: Hstar.Observation.Behavior.le_fixed_of_forall_le : ∀ (g b : Hstar.Observation.Behavior),
+  (∀ (z : Hstar.Observation.Behavior), b ≤ g.app z) → b ≤ g.fixed
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.le_fixed_of_forall_le
+/--
+info: 'Hstar.Observation.Behavior.le_fixed_of_forall_le' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.le_fixed_of_forall_le
+/--
+info: Hstar.Observation.Behavior.fixed_static_argument : ∀ (C x : Hstar.Observation.Behavior),
+  ((Hstar.Algebra.denote Hstar.Term.s).app C).fixed.app x = (C.app x).fixed
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.fixed_static_argument
+/--
+info: 'Hstar.Observation.Behavior.fixed_static_argument' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.fixed_static_argument
+/--
+info: Hstar.Observation.Behavior.closure_eq_fixed_static : ∀ (a : Hstar.Observation.Behavior),
+  a.closure = ((Hstar.Algebra.denote Hstar.Term.s).app a.closureStaticStep).fixed
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.closure_eq_fixed_static
+/--
+info: 'Hstar.Observation.Behavior.closure_eq_fixed_static' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.closure_eq_fixed_static
+/--
+info: Hstar.Observation.Behavior.closure_eq_of_step_stable : ∀ (a x : Hstar.Observation.Behavior),
+  x ⊔ a.app x = x → a.closure.app x = x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.closure_eq_of_step_stable
+/--
+info: 'Hstar.Observation.Behavior.closure_eq_of_step_stable' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.closure_eq_of_step_stable
+/--
+info: Hstar.Observation.Behavior.fixed_isLUB_iterate_seed : ∀ (g s : Hstar.Observation.Behavior),
+  s ≤ g.fixed → IsLUB (Set.range fun n => g.app^[n] s) g.fixed
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.fixed_isLUB_iterate_seed
+/--
+info: 'Hstar.Observation.Behavior.fixed_isLUB_iterate_seed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.fixed_isLUB_iterate_seed
+/--
+info: Hstar.Observation.fixed_context_iff_iterate_seed : ∀ (g seed : Hstar.Observation.Code),
+  Hstar.Observation.Less seed g.fixed →
+    ∀ (c : Hstar.Observation.Context),
+      Hstar.Observation.Converges (Hstar.Observation.Context.fill g.fixed c) ↔
+        ∃ n, Hstar.Observation.Converges (Hstar.Observation.Context.fill (g.app^[n] seed) c)
+-/
+#guard_msgs in
+#check @Hstar.Observation.fixed_context_iff_iterate_seed
+/--
+info: 'Hstar.Observation.fixed_context_iff_iterate_seed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.fixed_context_iff_iterate_seed
+/--
+info: @Hstar.GenericABind.ClosedHead.converges_iff_reachesTop : ∀ {t : Hstar.GenericABind.Expr 0},
+  Hstar.GenericABind.ClosedHead.Rounds t t →
+    (Hstar.GenericABind.Observes t ↔ Hstar.GenericABind.ClosedHead.ReachesTop (t, []))
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.ClosedHead.converges_iff_reachesTop
+/--
+info: 'Hstar.GenericABind.ClosedHead.converges_iff_reachesTop' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.ClosedHead.converges_iff_reachesTop
+/--
+info: Hstar.LambdaKappa.compile_converges_iff_reachesTop : ∀ (t : Hstar.LambdaKappa 0),
+  Hstar.Observation.Converges (Hstar.Observation.Code.ofTerm t.compile) ↔
+    Hstar.GenericABind.ClosedHead.ReachesTop (t.toClosedHead, [])
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.compile_converges_iff_reachesTop
+/--
+info: 'Hstar.LambdaKappa.compile_converges_iff_reachesTop' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.compile_converges_iff_reachesTop
+/--
+info: @Hstar.GenericABind.ClosedHead.not_reachesTop_of_region : ∀ {region : Hstar.GenericABind.ClosedHead.State → Prop}
+  {q : Hstar.GenericABind.ClosedHead.State},
+  ¬region (Hstar.GenericABind.Expr.code Hstar.Observation.Code.top, []) →
+    (∀ {a b : Hstar.GenericABind.ClosedHead.State}, region a → Hstar.GenericABind.ClosedHead.Step a b → region b) →
+      region q → ¬Hstar.GenericABind.ClosedHead.ReachesTop q
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.ClosedHead.not_reachesTop_of_region
+/--
+info: 'Hstar.GenericABind.ClosedHead.not_reachesTop_of_region' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.ClosedHead.not_reachesTop_of_region
+/--
+info: @Hstar.GenericABind.ClosedHead.not_reachesTop_of_successors : ∀ {q : Hstar.GenericABind.ClosedHead.State},
+  q ≠ (Hstar.GenericABind.Expr.code Hstar.Observation.Code.top, []) →
+    (∀ (q' : Hstar.GenericABind.ClosedHead.State),
+        Hstar.GenericABind.ClosedHead.Step q q' → ¬Hstar.GenericABind.ClosedHead.ReachesTop q') →
+      ¬Hstar.GenericABind.ClosedHead.ReachesTop q
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.ClosedHead.not_reachesTop_of_successors
+/--
+info: 'Hstar.GenericABind.ClosedHead.not_reachesTop_of_successors' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.ClosedHead.not_reachesTop_of_successors
+/--
+info: Hstar.Observation.Behavior.aConstructor_eq_of_three_pairs : ∀ (f : Hstar.Observation.Behavior),
+  (f.app Hstar.Observation.Behavior.div).app (Hstar.Observation.Behavior.ofCode Hstar.Observation.Code.top) ≤
+      (f.app (Hstar.Algebra.denote Hstar.Term.identity)).app (Hstar.Algebra.denote Hstar.Term.identity) ⊔
+          (f.app Hstar.Observation.Behavior.div).app ⊥ ⊔
+        (f.app ⊥).app (Hstar.Observation.Behavior.ofCode Hstar.Observation.Code.top) →
+    Hstar.Observation.Behavior.aConstructor.app f =
+      (f.app Hstar.Observation.Behavior.div).app (Hstar.Observation.Behavior.ofCode Hstar.Observation.Code.top)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aConstructor_eq_of_three_pairs
+/--
+info: 'Hstar.Observation.Behavior.aConstructor_eq_of_three_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aConstructor_eq_of_three_pairs
+/--
+info: Hstar.Observation.Behavior.aConstructor_eq_of_attaining_pair : ∀ (f r sectionValue : Hstar.Observation.Behavior),
+  Hstar.Algebra.Admissible r sectionValue →
+    (f.app Hstar.Observation.Behavior.div).app (Hstar.Observation.Behavior.ofCode Hstar.Observation.Code.top) ≤
+        (f.app r).app sectionValue →
+      Hstar.Observation.Behavior.aConstructor.app f =
+        (f.app Hstar.Observation.Behavior.div).app (Hstar.Observation.Behavior.ofCode Hstar.Observation.Code.top)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aConstructor_eq_of_attaining_pair
+/--
+info: 'Hstar.Observation.Behavior.aConstructor_eq_of_attaining_pair' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aConstructor_eq_of_attaining_pair
+/--
+info: Hstar.Observation.Behavior.aConstructor_eq_of_retraction_spine : ∀ (f operand : Hstar.Observation.Behavior),
+  (∀ (r s : Hstar.Observation.Behavior), ∃ xs, (f.app r).app s = (r.app operand).applyList xs) →
+    Hstar.Observation.Behavior.aConstructor.app f =
+      (f.app Hstar.Observation.Behavior.div).app (Hstar.Observation.Behavior.ofCode Hstar.Observation.Code.top)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aConstructor_eq_of_retraction_spine
+/--
+info: 'Hstar.Observation.Behavior.aConstructor_eq_of_retraction_spine' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aConstructor_eq_of_retraction_spine
+/--
+info: Hstar.Observation.Behavior.aConstructor_eq_of_section_spine : ∀ (f : Hstar.Observation.Behavior) (n : ℕ),
+  (∀ (r s : Hstar.Observation.Behavior) (inputs : Fin n → Hstar.Observation.Behavior),
+      ∃ xs, ((f.app r).app s).applyList (List.ofFn inputs) = s.applyList xs) →
+    Hstar.Observation.Behavior.aConstructor.app f =
+      (f.app Hstar.Observation.Behavior.div).app (Hstar.Observation.Behavior.ofCode Hstar.Observation.Code.top)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aConstructor_eq_of_section_spine
+/--
+info: 'Hstar.Observation.Behavior.aConstructor_eq_of_section_spine' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aConstructor_eq_of_section_spine
+/--
+info: Hstar.Observation.Behavior.aConstructor_eq_of_section_calls : ∀ (f : Hstar.Observation.Behavior) (n k : ℕ),
+  (∀ (inputs : Fin n → Hstar.Observation.Behavior),
+      ∃ context,
+        ∀ (r s : Hstar.Observation.Behavior),
+          ∃ payloads,
+            ((f.app r).app s).applyList (List.ofFn inputs) =
+              context.applyList (List.ofFn fun i => s.app (payloads i))) →
+    Hstar.Observation.Behavior.aConstructor.app f =
+      (f.app Hstar.Observation.Behavior.div).app (Hstar.Observation.Behavior.ofCode Hstar.Observation.Code.top)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aConstructor_eq_of_section_calls
+/--
+info: 'Hstar.Observation.Behavior.aConstructor_eq_of_section_calls' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aConstructor_eq_of_section_calls
+/--
+info: @Hstar.GenericABind.contextual_discharge_three_pairs : ∀ {n : ℕ} (body : Hstar.GenericABind.Expr (n + 2)),
+  Hstar.GenericABind.Less (body.pairInstance (Hstar.Observation.Code.ofTerm Hstar.Term.div) Hstar.Observation.Code.top)
+      (((body.pairInstance Hstar.Observation.Code.ident Hstar.Observation.Code.ident).join
+            (body.pairInstance (Hstar.Observation.Code.ofTerm Hstar.Term.div) Hstar.Observation.Code.bot)).join
+        (body.pairInstance Hstar.Observation.Code.bot Hstar.Observation.Code.top)) →
+    Hstar.GenericABind.Less body.bind
+        (body.pairInstance (Hstar.Observation.Code.ofTerm Hstar.Term.div) Hstar.Observation.Code.top) ∧
+      Hstar.GenericABind.Less
+        (body.pairInstance (Hstar.Observation.Code.ofTerm Hstar.Term.div) Hstar.Observation.Code.top) body.bind
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_discharge_three_pairs
+/--
+info: 'Hstar.GenericABind.contextual_discharge_three_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_discharge_three_pairs
+/--
+info: Hstar.GenericABind.contextual_retract_closed : ∀ (a : ℕ) (m : Hstar.GenericABind.Expr 0),
+  m.nameBound = 0 →
+    Hstar.GenericABind.Less ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract a)).app m) m.divApply ∧
+      Hstar.GenericABind.Less m.divApply ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract a)).app m)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_retract_closed
+/--
+info: 'Hstar.GenericABind.contextual_retract_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_retract_closed
+/--
+info: @Hstar.GenericABind.contextual_retract_outside_pair : ∀ {n k : ℕ} (c : Hstar.GenericABind.Context k (n + 2))
+  (m : Hstar.GenericABind.Expr n),
+  have x := Hstar.GenericABind.Expr.rename (fun i => c.outerRen i.succ.succ) m;
+  have r := Hstar.GenericABind.Expr.var (c.outerRen 1);
+  Hstar.GenericABind.Less (c.fill (r.app x)).bind (c.fill x.divApply).bind ∧
+    Hstar.GenericABind.Less (c.fill x.divApply).bind (c.fill (r.app x)).bind
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_retract_outside_pair
+/--
+info: 'Hstar.GenericABind.contextual_retract_outside_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_retract_outside_pair
+/--
+info: Hstar.GenericABind.lambda_div_contextual_rewrite_unsound : ¬Hstar.GenericABind.Less Hstar.GenericABind.lambdaDivRewrite
+    Hstar.GenericABind.lambdaMismatchSource
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.lambda_div_contextual_rewrite_unsound
+/--
+info: 'Hstar.GenericABind.lambda_div_contextual_rewrite_unsound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.lambda_div_contextual_rewrite_unsound
+/--
+info: @Hstar.GenericABind.contextual_copy_squeeze : ∀ {n : ℕ} (body : Hstar.GenericABind.Expr (n + 1))
+  (x : Hstar.GenericABind.Expr n),
+  Hstar.GenericABind.Less
+      (Hstar.GenericABind.Expr.subst
+        (fun i => Fin.cases (Hstar.GenericABind.Expr.code Hstar.Observation.Code.top) Hstar.GenericABind.Expr.var i)
+        body)
+      (Hstar.GenericABind.Expr.subst
+        (fun i => Fin.cases (Hstar.GenericABind.Expr.code Hstar.Observation.Code.bot) Hstar.GenericABind.Expr.var i)
+        body) →
+    Hstar.GenericABind.Less (body.lam.app x)
+        (Hstar.GenericABind.Expr.subst
+          (fun i => Fin.cases (Hstar.GenericABind.Expr.code Hstar.Observation.Code.bot) Hstar.GenericABind.Expr.var i)
+          body) ∧
+      Hstar.GenericABind.Less
+        (Hstar.GenericABind.Expr.subst
+          (fun i => Fin.cases (Hstar.GenericABind.Expr.code Hstar.Observation.Code.bot) Hstar.GenericABind.Expr.var i)
+          body)
+        (body.lam.app x)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_copy_squeeze
+/--
+info: 'Hstar.GenericABind.contextual_copy_squeeze' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_copy_squeeze
+/--
+info: @Hstar.GenericABind.ClosedHead.not_reachesTop_of_deterministic_loop : ∀ {t : Hstar.GenericABind.Expr 0},
+  Hstar.GenericABind.ClosedHead.ReturnsTo t (t, []) → ¬Hstar.GenericABind.ClosedHead.ReachesTop (t, [])
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.ClosedHead.not_reachesTop_of_deterministic_loop
+/--
+info: 'Hstar.GenericABind.ClosedHead.not_reachesTop_of_deterministic_loop' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.ClosedHead.not_reachesTop_of_deterministic_loop
+
 /-! ## The recursive A term and its packed witnesses -/
 
 /--

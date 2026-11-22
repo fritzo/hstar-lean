@@ -888,6 +888,13 @@ private theorem fresh_of_live {a n : Nat} {t : Expr n} (ht : LiveAt a t) :
     exact ⟨⟨hf.1, hx.1⟩, by simp only [Expr.injectRigid, hf.2, hx.2]⟩
   | lam _ h | bind _ h => exact ⟨h.1, by simp only [Expr.injectRigid, h.2]⟩
 
+/-- A name absent before the run and reserved below its fresh supply
+cannot become a matching section head. -/
+theorem Exposes.not_matches_of_fresh_pair {next last a : Nat} {t : Expr 0} {h : Head}
+    (run : Exposes next t [] last h) (ht : LiveAt a t) (ha : a < next) : ¬ h.matches a :=
+  fun hm => (inject_exposes run a ha (ht.weaken (Nat.le_of_lt ha)) (.nil _) (fresh_of_live ht).1
+    (avoidNil a)).1.section_avoided hm.1
+
 /-- Exposing the body with a fresh section has the same head derivation
 as opening it with a rigid variable, up to injection of that variable. -/
 theorem Exposes.unseal {next last : Nat} {b : Expr 1} {h : Head}

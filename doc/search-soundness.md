@@ -283,15 +283,19 @@ Church-pair shape, and its necessary and sufficient uniform-killability
 condition, remain open. Uniform killability means one finite number of
 BOT arguments kills every value in a class.
 
-## Remaining obligation and review
+## Closed head regions and remaining obligations
 
-Pomagma annotation/erasure correspondence remains an external encoding
-obligation. S3 remains open: source nondeterministic head reduction needs
-an adequacy theorem equating convergence of the compilation with a finite
-path to a head normal form. Closed-region refutation and backward propagation should
-then follow from that path theorem. The other remaining search question is
-S4's stronger structural conjunction characterization, as recorded in
-[todo.md](todo.md).
+`LambdaKappa.compile_converges_iff_reachesTop` equates convergence of a
+compiled closed term with a finite path in the closed head machine. Its
+projection of ordinary head exposures replaces rigid names with TOP.
+`ClosedHead.not_reachesTop_of_region` checks region certificates, and
+`ClosedHead.not_reachesTop_of_successors` checks backward propagation over
+all alternatives. This resolves the closed head region task (S3). See
+[the closed convergence proof](reduction-laws.md#rl2-closed-convergence).
+
+Pomagma annotation and erasure correspondence remains an external encoding
+obligation. The other open search question is the structural conjunction
+characterization (S4). See [the remaining tasks](todo.md).
 
 Review commands:
 

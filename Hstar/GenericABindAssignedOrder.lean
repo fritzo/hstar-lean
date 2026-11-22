@@ -104,7 +104,7 @@ theorem code_order_preserves_of_assigned_dominance (dom : AssignedDominance) {m 
   intro atoms _ env
   simpa only [Expr.denote_code] using (show ofCode m ≤ ofCode n from h)
 
-private theorem fold_apps_denote (t : Expr 0) (args : List Code) (atoms : Atom → Behavior) :
+theorem fold_apps_denote (t : Expr 0) (args : List Code) (atoms : Atom → Behavior) :
     ((args.map Expr.code).foldl Expr.app t).evalClosed atoms =
       applyList (t.evalClosed atoms) (args.map ofCode) := by
   induction args generalizing t with
@@ -113,7 +113,7 @@ private theorem fold_apps_denote (t : Expr 0) (args : List Code) (atoms : Atom �
     simp only [List.map_cons, List.foldl_cons, ih, applyList]
     simp only [Expr.evalClosed, Expr.denote_app, Expr.denote_code]
 
-private theorem fold_apps_nameBound (t : Expr 0) (args : List Code) :
+theorem fold_apps_nameBound (t : Expr 0) (args : List Code) :
     ((args.map Expr.code).foldl Expr.app t).nameBound = t.nameBound := by
   induction args generalizing t with
   | nil => rfl

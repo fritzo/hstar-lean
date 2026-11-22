@@ -39,26 +39,6 @@ pair openings. An exact recursive readback would need to retain the
 unbounded alternatives and their scopes. See
 [open inspection](a-reduction-conjectures.md#inspection-of-open-operands-n7).
 
-## Reduction laws for Pomagma
-
-Exact statements, proof routes, and scope boundaries are in
-[reduction laws](reduction-laws.md).
-
-**RL1 (recursion).** Prove seeded Kleene stabilization, the static-argument
-equation for `fixed`, the V instance, and finite-observation completeness of
-unfolding.
-
-**RL2 (closed convergence).** Prove that closed head search, with `TOP`
-substituted for exposed binders, decides convergence of closed terms.
-
-**RL3 (three-pair squeeze).** Prove `A f = f DIV TOP` when the instances at
-`(I,I)`, `(DIV,BOT)`, and `(BOT,TOP)` attain that bound, including the scoped
-form with ambient variables and live names.
-
-**RL4 (closed retraction operands).** Prove `r M = DIV M` for closed
-name-free `M`, and its scoped extension to operands whose variables are bound
-outside the pair's binder.
-
 ## Types and polymorphism
 
 **T3.4 (multi-atom prenex closure and typed output coverage).** Prove
@@ -97,14 +77,6 @@ observer, and scoped-occurrence certificates for the actual Sudoku
 program encoding. Prove that erasure and certified paths correspond to
 the reducer terms. Reuse the checked ten-argument peer shape and
 nested continuation certificates.
-
-**S3 (refutation by closed head regions).** Relate head transitions on
-closed `LambdaKappa` search terms to the atom-free fragment of
-`GenericABind.Exposes`, using `extended_adequacy` and
-`LambdaKappa.denote_compile` for the convergence bridge. Prove that a
-region closed under all head successors, including all join alternatives,
-certifies divergence if it contains no successful head. Prove backward
-propagation when all alternatives are refuted.
 
 **S4 (structural characterization beyond Church pairs).** Characterize
 `UniversallyAdditive` pairs structurally through conjunctions of
