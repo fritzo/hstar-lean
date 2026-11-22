@@ -117,6 +117,7 @@ The defaults are fuel 30,000 and complexity 1e7. Results:
 | Candidate | Seeds | Cases | Hard | Unsound | Missing within fuel |
 | --- | --- | --- | --- | --- | --- |
 | simple | 10, 11, 12, 13 | 10,044 | 533 | 0 | 2 (both converge at fuel 300,000) |
+| semi-test | 10 | 2,511 | 122 | 0 | 0 |
 | flat, raise, raise-no-arity | 1 | 1,111 each | 9 | 0 | 0 |
 
 The forwarding bodies are `r (λz1 ... zn. s P F1 ... Fm) BOT BOT`, with
