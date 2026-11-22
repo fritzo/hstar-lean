@@ -44,7 +44,7 @@ Variable-headed spines may retain several pairs as in §5.
   rules must agree with convergence in H*.
 - **Search is unavoidable.** By `aConstructor_head_le_iff`, `A f x₁…xₙ`
   converges iff some admissible pair makes `f r s x₁…xₙ` converge. This is Σ⁰₁,
-  and `Atm` is a semi-decision procedure for it. A terminating rewrite system
+  and `Afp` is a semi-decision procedure for it. A terminating rewrite system
   must therefore leave stuck forms.
 - **Reference semantics.** Choosing `A → ⟨r,s⟩` among the certified masked
   pairs is sound and adequate by Theorem 1 and density, but it guesses

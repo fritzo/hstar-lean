@@ -54,10 +54,10 @@ behavior fails only the fixed-point clause. Check whether `⟨DIV, TOP⟩` and
 `A ⊔ P'` satisfy the fixed-point clause.
 
 **AS6 (Pomagma derives soundness of its definition).** The soundness half
-`Atm ⊑ A` uses only the pair projections, the head rule, strictness, and
+`Afp ⊑ A` uses only the pair projections, the head rule, strictness, and
 fixed-point induction. Check that Pomagma's `a.theory` rules derive it,
 for example from the widening law and the `⟨I, I⟩` instance of the
-admissible-pair rule. Completeness, `A ⊑ Atm`, is not expected to follow
+admissible-pair rule. Completeness, `A ⊑ Afp`, is not expected to follow
 from the rules.
 
 ## Generic pair reducer obligations from Pomagma

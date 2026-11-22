@@ -109,7 +109,7 @@ lake env lean --run scripts/paper_stats.lean
 ```
 
 Logs are in `tmp/a-simple-*.log`. The paper presents the definition as
-equation `eq:Atm` and the proof in Section `sec:small-a`.
+equation `eq:Afp` and the proof in Section `sec:small-a`.
 
 ## Variants and evidence
 

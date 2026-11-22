@@ -642,7 +642,7 @@ worth doing if completed elements are cheap to use here.
 G0.2 is refuted in a live pair, and the atom-free context lemma is still
 open. An alternative may avoid it. The argument would go as follows:
 
-1. If `M[A := Atm]` converges, compactness of convergence and
+1. If `M[A := Afp]` converges, compactness of convergence and
    `A_eq_sSup_adaptivePairs` give a finite join `J` of pair callbacks
    `λf. f rᵢ sᵢ` such that `M[A := J]` converges.
 2. Prove dominance for **extended terms with a dynamic pair assignment**.

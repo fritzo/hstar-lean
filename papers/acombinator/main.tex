@@ -66,12 +66,12 @@ term. The basic types are obtained from the element
   \A \;=\; \bigsqcup\,\{\pair{r}{s} \mid r\circ s \obsle \I\},
 \]
 the join of all pairs whose composite lies below the identity. We give an
-explicit recursive term $\Atm$ that denotes this supremum. Its sections
+explicit recursive term $\Afp$ that denotes this supremum. Its sections
 store a payload and a finite list of fields, and its retractions decode
 the payload and test the forwarding of fields. Three independent universal
 Horn clauses characterize the same behavior. A head machine opens the
 binder with one fresh pair and characterizes the convergence of closed
-programs using $\Atm$. For every finite polynomial signature,
+programs using $\Afp$. For every finite polynomial signature,
 $\A$ applied to a uniform generator is a closure that preserves binary
 joins. Truth values, booleans, options, sums and products are instances.
 Scott's $\V$ supplies function spaces, intersections and recursive types.
@@ -177,13 +177,13 @@ axiomatic characterization.
 
 \begin{quote}
 \textbf{Theorem~\ref{thm:main}.} There is an explicit closed term
-$\Atm$, built from $\Sc$, $\K$ and $\J$, such that the following are
+$\Afp$, built from $\Sc$, $\K$ and $\J$, such that the following are
 equivalent for every behavior $a$: $a$ is the supremum \eqref{eq:A};
-$a$ is the denotation of $\Atm$; $a$ satisfies three universal Horn
+$a$ is the denotation of $\Afp$; $a$ satisfies three universal Horn
 clauses in the language of application and order.
 \end{quote}
 
-The term $\Atm$ is a least fixed point that starts from the identity
+The term $\Afp$ is a least fixed point that starts from the identity
 pair $\pair{\I}{\I}$ and repeatedly widens it
 (Section~\ref{sec:small-a}). It uses only pairing, recursion, the join
 $\J$, and the constants $\top$ and $\bot$. It has no integers, tags,
@@ -215,7 +215,7 @@ raises every other head to $\top$.
 \begin{quote}
 \textbf{Theorem~\ref{thm:generic}.} A closed program built from $\Sc$,
 $\K$, $\J$ and $\A$ converges under these rules if and only if it
-converges with $\Atm$ in place of $\A$. The extended calculus is
+converges with $\Afp$ in place of $\A$. The extended calculus is
 conservative over $\D$.
 \end{quote}
 
@@ -442,10 +442,10 @@ identity, $a$ may be moved out of an argument, and $a$ lies above every
 admissible pair.
 
 \begin{theorem}[Three descriptions]\label{thm:main}
-Let $\Atm$ be the least fixed point
-\begin{equation}\label{eq:Atm}
+Let $\Afp$ be the least fixed point
+\begin{equation}\label{eq:Afp}
 \begin{aligned}
-  \Atm = \Y\,\lambda a.\ & \pair{\I}{\I}\\
+  \Afp = \Y\,\lambda a.\ & \pair{\I}{\I}\\
   {}\sqcup{} & a\,\bigl(\lambda r\,s.\ \pair{\lambda u.\ r\,(u\,\top)\,\K
       \sqcup a\,(\lambda r'\,s'.\ r\,(u\,(s'\,\bot))\,(\K\,r'))}{\lambda x\,y.\ s\,\pair{x}{y}}\bigr),
 \end{aligned}
@@ -454,7 +454,7 @@ explained in Section~\ref{sec:small-a}. For every $a\in\D$ the following are equ
 \begin{enumerate}
 \item[(a)] $\emb(a) = \bigsqcup\{\emb\pair{r}{s} \mid r\circ s\obsle\I\}$ in
   $\Dhat$;
-\item[(b)] $a = \den{\Atm}$;
+\item[(b)] $a = \den{\Afp}$;
 \item[(c)] $a$ satisfies \eqref{horn:comp}, \eqref{horn:nat}, and \eqref{horn:pair}.
 \end{enumerate}
 In particular the supremum \eqref{eq:A} is definable, and
@@ -505,12 +505,12 @@ $\A\,c\,\bot\,\top\,\bot = \bot$ and $P'\,c\,\bot\,\top\,\bot =
 
 \begin{remark}[A fixed-point clause]\label{rem:fix}
 Write $F$ for the operator $\lambda a.\,\pair{\I}{\I}\sqcup\cdots$ of
-\eqref{eq:Atm}, so that $\Atm=\Y\,F$. In (c),
+\eqref{eq:Afp}, so that $\Afp=\Y\,F$. In (c),
 clause \eqref{horn:pair} may be replaced by the clause
 \[
   F\,a\obsle a, \tag{Fix}\label{horn:fix}
 \]
-which has no hypothesis. Clause \eqref{horn:fix} gives $\Atm\obsle a$ by
+which has no hypothesis. Clause \eqref{horn:fix} gives $\Afp\obsle a$ by
 fixed-point induction, and \eqref{horn:comp} and \eqref{horn:nat} give
 $a\obsle\A$ as before. Thus (c) is equivalent to: $a$ satisfies
 \eqref{horn:comp}, \eqref{horn:nat} and \eqref{horn:fix}. For
@@ -526,7 +526,7 @@ Horn presentation has a $\Pi^0_3$ upper bound, because the premise of
 Remark~\ref{rem:fix} has no premise and is $\Pi^0_2$ as written.
 \end{remark}
 
-The term \eqref{eq:Atm} also gives a countable basis for the head rule.
+The term \eqref{eq:Afp} also gives a countable basis for the head rule.
 Let $r_0=s_0=\I$, and widen with $a=\A$:
 \[
   r_{n+1} = \lambda u.\ r_n\,(u\,\top)\,\K \sqcup
@@ -579,7 +579,7 @@ deforestation~\cite{gill1993short}, and it is the main tool for computing
 with types built from $\A$.
 
 Admissible pairs are also closed under the widening step of
-\eqref{eq:Atm}, taken with $a=\A$. Writing
+\eqref{eq:Afp}, taken with $a=\A$. Writing
 $r^+=\lambda u.\,r\,(u\,\top)\,\K\sqcup\A\,r'\,s'.\,r\,(u\,(s'\,\bot))\,(\K\,r')$
 and $s^+=\lambda x\,y.\,s\,\pair{x}{y}$,
 \begin{equation}\label{eq:widen}
@@ -912,7 +912,7 @@ $\alpha$ retraction reject the $\beta$ section.
 % property of the bound pair, then the limits.  The Pomagma reducer is out
 % of scope; one sentence only.
 
-The term $\Atm$ generates concrete pairs of successive widths. The head
+The term $\Afp$ generates concrete pairs of successive widths. The head
 machine below reduces the binder directly, using one fresh pair of names
 for each binder it opens.
 
@@ -988,7 +988,7 @@ in these computations.
 \begin{enumerate}
 \item[(i)] Let $P$ be a closed term built from $\Sc$, $\K$, $\J$ and the
   constant $\A$. Then $P\Downarrow$ if and only if the term obtained from
-  $P$ by replacing $\A$ with $\Atm$ converges.
+  $P$ by replacing $\A$ with $\Afp$ converges.
 \item[(ii)] The extension is conservative: for closed terms $M$ and $N$
   built from $\Sc$, $\K$ and $\J$, $M\obsle_\nu N$ if and only if
   $M\obsle N$ in $\D$.
@@ -1190,7 +1190,7 @@ At width one, the same callback succeeds with $P_1$ and an arity test.
 Thus the completed supremum of the box pairs is strictly below $\A$.
 
 \paragraph{The recursive term.}
-The term \eqref{eq:Atm} is built from one seed pair and one operation on
+The term \eqref{eq:Afp} is built from one seed pair and one operation on
 pairs. The seed is the identity pair $\pair{\I}{\I}$. Widening a pair
 $(r,s)$ makes the section store one more argument in its payload. After
 $n$ widenings,
@@ -1221,7 +1221,7 @@ widened pair is admissible, since
   = x \sqcup a\,(\lambda r'\,s'.\ r'\,(s'\,\bot)) = x,
 \]
 where the last step uses the head rule for $a$. The seed pair is
-admissible, so induction on finite unfoldings gives $\emb\den{\Atm}\obsle\A$.
+admissible, so induction on finite unfoldings gives $\emb\den{\Afp}\obsle\A$.
 
 For completeness, the approximation above uses a section only through
 four properties: $\bot$ and $\top$ in its selector slot are absorbing,
@@ -1238,13 +1238,13 @@ $\K\,d$ in the selector slot and $\K$ just before it, so the head returns
 $d\,\K=\top$. This probe is safe, since $d\,(s_m\,\bot)=\bot$. The same
 decoder may discriminate a forwarding defect. With these probes,
 Corollary~\ref{cor:exact} holds with $s_n$ in place of $P_n$. Let
-$a=\den{\Atm}$. Each width instance $\pair{r_n}{s_n}$ lies below $a$ by
+$a=\den{\Afp}$. Each width instance $\pair{r_n}{s_n}$ lies below $a$ by
 the fixed point equation. Induct on the probes. In a field probe the
 pair $\pair{r_m}{s_m}\obsle a$ supplies the marker, its retraction bounds
 the discriminator, and the remaining fields are bounded by $\top$. Thus
 $r_n$ bounds the decoder and every test in the witness at width $n$.
 Trace coverage then places $\A$ below the join of the width instances,
-which proves Corollary~\ref{cor:basis} and $\A\obsle\emb\den{\Atm}$.
+which proves Corollary~\ref{cor:basis} and $\A\obsle\emb\den{\Afp}$.
 
 Two earlier terms also denote $\A$, and both use $\Div$: one seeded by
 the type-raising pair
@@ -1276,7 +1276,7 @@ are $\top$, and the run continues.
 
 \subsection{The clauses hold, and force leastness}
 
-That $\den{\Atm}$ satisfies the clauses follows from the head rule
+That $\den{\Afp}$ satisfies the clauses follows from the head rule
 \eqref{eq:head}. For \eqref{horn:nat},
 $g\,(f\,r\,s)\obsle g\,(\A\,f)$ by monotonicity. Clause
 \eqref{horn:comp} follows from \eqref{eq:AB}, and \eqref{horn:pair}
@@ -1525,7 +1525,7 @@ Plotkin's study of LCF as a programming
 language~\cite{plotkin1977lcf}, where a parallel conditional is what must
 be added for every finite element of the model to be definable. Join is a
 parallel operation of the same kind. The recursive construction of
-$\Atm$ uses it to combine exact pairs of successive widths and to combine
+$\Afp$ uses it to combine exact pairs of successive widths and to combine
 the independent tests at a given width. Types as sets
 of terms closed under joins and meets appear in the filter models of
 Barendregt, Coppo and Dezani-Ciancaglini~\cite{barendregt1983filter} and
@@ -1657,7 +1657,7 @@ Proposition~\ref{prop:generic} & \lean{GenericABind.dominance}, \lean{callback_p
 Corollary~\ref{cor:exact} & \lean{Completion.A_eq_sSup_safePairs}, \\
  & \quad \lean{A_eq_sSup_exactPairs}, \\
  & \quad \lean{Behavior.eq_aConstructor_iff_aTheory_exact} \\
-Recursive term \eqref{eq:Atm} & \lean{ASimpleIdentity.term_eq_A}, \lean{Term.aConstructor_def} \\
+Recursive term \eqref{eq:Afp} & \lean{ASimpleIdentity.term_eq_A}, \lean{Term.aConstructor_def} \\
 \quad width bounds & \lean{ASimpleIdentity.decode_le}, \lean{field_le}, \lean{decStack_le} \\
 \quad rejection & \lean{GenericABind.mismatch_reject}, \lean{Label.width_band}, \\
  & \quad \lean{ASimpleIdentity.pSec_reject} \\
