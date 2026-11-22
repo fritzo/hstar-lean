@@ -28,6 +28,13 @@ computed by the finite combinator `Y`.
 | `fixed (λf x. C x (f x)) x = fixed (C x)` for all behaviors `C` and `x` | `Behavior.fixed_static_argument` |
 | `V a x = fixed (λu. x | a u)` for all behaviors `a` and `x` | `Behavior.closure_apply` and `Behavior.closureBody_apply` |
 | `x | a x = x` implies `V a x = x` | `Behavior.closure_eq_of_step_stable` |
+| `V a (x | a x) = V a x` for all behaviors `a` and `x` | `Behavior.closure_accumulate_seed` |
+| `V a x = x | V a (x | a x)` for all behaviors `a` and `x` | `Behavior.closure_expose_seed` |
+| `s <= fixed g` and `g' z = s | g z` for all `z` imply `fixed g' = fixed g` | `Behavior.fixed_eq_of_seeded_step` |
+
+The accumulated seed matters because `a` need not preserve joins. The orbit
+`x | V a (a x)` can lie strictly below `V a x` when `a (x | a x)` has a cross
+term that neither `a x` nor `a (a x)` contains, as for `a = λw. w w`.
 
 Here `V` is the corrected closure operator. `closure_eq_fixed_static`
 also writes the whole behavior `V a` as one fixed point with the input

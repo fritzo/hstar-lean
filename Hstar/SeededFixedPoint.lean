@@ -86,6 +86,33 @@ theorem closure_eq_of_step_stable (a x : Behavior) (h : x ⊔ app a x = x) :
     app (closure a) x = x :=
   (closure_eq_iff a x).mpr (le_sup_right.trans_eq h)
 
+/-- One accumulated orbit step preserves the closure, even when a is not additive. -/
+theorem closure_accumulate_seed (a x : Behavior) :
+    app (closure a) (x ⊔ app a x) = app (closure a) x := by
+  apply le_antisymm
+  · exact closure_le a
+      (sup_le (le_closure a x) ((app_mono le_rfl (le_closure a x)).trans (map_closure_le a x)))
+      (map_closure_le a x)
+  · exact app_mono le_rfl le_sup_left
+
+/-- The orbit step used by a reducer: expose x and keep accumulating. -/
+theorem closure_expose_seed (a x : Behavior) :
+    app (closure a) x = x ⊔ app (closure a) (x ⊔ app a x) := by
+  rw [closure_accumulate_seed]
+  exact (sup_eq_right.mpr (le_closure a x)).symm
+
+/-- A seed below a fixed point may be added to its step function. -/
+theorem fixed_eq_of_seeded_step (g g' s : Behavior) (hs : s ≤ fixed g)
+    (hg : ∀ z, app g' z = s ⊔ app g z) : fixed g' = fixed g := by
+  apply le_antisymm
+  · apply fixed_le
+    rw [hg]
+    exact sup_le hs (fixed_unfold g).symm.le
+  · apply fixed_le
+    have hle : app g (fixed g') ≤ s ⊔ app g (fixed g') := le_sup_right
+    rw [← hg] at hle
+    exact hle.trans (fixed_unfold g').symm.le
+
 end Hstar.Observation.Behavior
 
 namespace Hstar.Observation

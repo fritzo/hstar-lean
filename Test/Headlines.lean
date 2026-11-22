@@ -68,6 +68,39 @@ info: 'Hstar.Observation.Behavior.closure_eq_of_step_stable' depends on axioms: 
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.closure_eq_of_step_stable
 /--
+info: Hstar.Observation.Behavior.closure_accumulate_seed : ∀ (a x : Hstar.Observation.Behavior),
+  a.closure.app (x ⊔ a.app x) = a.closure.app x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.closure_accumulate_seed
+/--
+info: 'Hstar.Observation.Behavior.closure_accumulate_seed' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.closure_accumulate_seed
+/--
+info: Hstar.Observation.Behavior.closure_expose_seed : ∀ (a x : Hstar.Observation.Behavior),
+  a.closure.app x = x ⊔ a.closure.app (x ⊔ a.app x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.closure_expose_seed
+/--
+info: 'Hstar.Observation.Behavior.closure_expose_seed' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.closure_expose_seed
+/--
+info: Hstar.Observation.Behavior.fixed_eq_of_seeded_step : ∀ (g g' s : Hstar.Observation.Behavior),
+  s ≤ g.fixed → (∀ (z : Hstar.Observation.Behavior), g'.app z = s ⊔ g.app z) → g'.fixed = g.fixed
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.fixed_eq_of_seeded_step
+/--
+info: 'Hstar.Observation.Behavior.fixed_eq_of_seeded_step' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.fixed_eq_of_seeded_step
+/--
 info: Hstar.Observation.Behavior.fixed_isLUB_iterate_seed : ∀ (g s : Hstar.Observation.Behavior),
   s ≤ g.fixed → IsLUB (Set.range fun n => g.app^[n] s) g.fixed
 -/
