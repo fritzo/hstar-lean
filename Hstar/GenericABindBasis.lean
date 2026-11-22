@@ -24,14 +24,14 @@ theorem term_arguments (args : List Code) :
     obtain ⟨ts, hts⟩ := ih
     exact ⟨t :: ts, by simp only [List.map_cons, ht, hts]⟩
 
-private theorem planned_pair_covers_trace {args : List Code} (h : args ∈ Completion.A.carrier) :
+private theorem planned_pair_covers_trace [Packing] {args : List Code} (h : args ∈ Completion.A.carrier) :
     ∃ (n : Nat) (tests : List Behavior), (∀ d ∈ tests, PlannedTest n d) ∧
-      args ∈ (Algebra.pair (ABindFieldBoxes.retraction n tests) (ABindFieldBoxes.pack n)).traces := by
+      args ∈ (Algebra.pair (Packing.retraction n tests) (Packing.sec n)).traces := by
   cases args with
   | nil =>
     refine ⟨0, [], by simp, (trace_iff_applyList_ne_bot _ []).mpr ?_⟩
     intro hz
-    have ht := Behavior.pair_apply (ABindFieldBoxes.retraction 0 []) (ABindFieldBoxes.pack 0) (⊤ : Behavior)
+    have ht := Behavior.pair_apply (Packing.retraction 0 []) (Packing.sec 0) (⊤ : Behavior)
     change Algebra.pair _ _ = (⊥ : Behavior) at hz
     rw [hz, bot_apply, top_apply, top_apply] at ht
     exact _root_.bot_ne_top ht
@@ -55,28 +55,28 @@ open Behavior
 open ABindFieldBoxes
 
 /-- The arity and recursive forwarding tests suffice for all observations. -/
-theorem A_eq_sSup_plannedPairs : A = sSup
+theorem A_eq_sSup_plannedPairs [GenericABind.Packing] : A = sSup
     {c | ∃ (n : Nat) (tests : List Behavior), (∀ d ∈ tests, GenericABind.PlannedTest n d) ∧
-      c = embed (Algebra.pair (retraction n tests) (pack n))} := by
+      c = embed (Algebra.pair (GenericABind.Packing.retraction n tests) (GenericABind.Packing.sec n))} := by
   apply le_antisymm
   · intro args ha
     obtain ⟨n, tests, hs, hr⟩ := GenericABind.planned_pair_covers_trace ha
-    have hle : embed (Algebra.pair (retraction n tests) (pack n)) ≤ sSup
+    have hle : embed (Algebra.pair (GenericABind.Packing.retraction n tests) (GenericABind.Packing.sec n)) ≤ sSup
         {c | ∃ (m : Nat) (ds : List Behavior), (∀ d ∈ ds, GenericABind.PlannedTest m d) ∧
-          c = embed (Algebra.pair (retraction m ds) (pack m))} :=
+          c = embed (Algebra.pair (GenericABind.Packing.retraction m ds) (GenericABind.Packing.sec m))} :=
       le_sSup ⟨n, tests, hs, rfl⟩
     exact hle hr
   · apply sSup_le
     rintro c ⟨n, tests, hs, rfl⟩
-    exact le_sSup (show embed (Algebra.pair (retraction n tests) (pack n)) ∈
+    exact le_sSup (show embed (Algebra.pair (GenericABind.Packing.retraction n tests) (GenericABind.Packing.sec n)) ∈
       {c | ∃ r s : Behavior, Algebra.Admissible r s ∧ c = embed (Algebra.pair r s)} from
-      ⟨_, _, (retraction_exact n tests (fun d hd => (hs d hd).safe)).le, rfl⟩)
+      ⟨_, _, (GenericABind.Packing.retraction_exact n tests (fun d hd => (hs d hd).safe)).le, rfl⟩)
 
 /-- The specified completed supremum uses only field-storing sections
 and exact retractions made from a decoder and finitely many safe tests. -/
-theorem A_eq_sSup_safePairs : A = sSup
-    {c | ∃ (n : Nat) (tests : List Behavior), (∀ d ∈ tests, SafeTest n d) ∧
-      c = embed (Algebra.pair (retraction n tests) (pack n))} := by
+theorem A_eq_sSup_safePairs [GenericABind.Packing] : A = sSup
+    {c | ∃ (n : Nat) (tests : List Behavior), (∀ d ∈ tests, GenericABind.Packing.SafeTest n d) ∧
+      c = embed (Algebra.pair (GenericABind.Packing.retraction n tests) (GenericABind.Packing.sec n))} := by
   apply le_antisymm
   · rw [A_eq_sSup_plannedPairs]
     apply sSup_le
@@ -84,9 +84,9 @@ theorem A_eq_sSup_safePairs : A = sSup
     exact le_sSup ⟨n, tests, fun d hd => (hs d hd).safe, rfl⟩
   · apply sSup_le
     rintro c ⟨n, tests, hs, rfl⟩
-    exact le_sSup (show embed (Algebra.pair (retraction n tests) (pack n)) ∈
+    exact le_sSup (show embed (Algebra.pair (GenericABind.Packing.retraction n tests) (GenericABind.Packing.sec n)) ∈
       {c | ∃ r s : Behavior, Algebra.Admissible r s ∧ c = embed (Algebra.pair r s)} from
-      ⟨_, _, (retraction_exact n tests hs).le, rfl⟩)
+      ⟨_, _, (GenericABind.Packing.retraction_exact n tests hs).le, rfl⟩)
 
 /-- Exact cancellation pairs suffice for the specified completed supremum. -/
 theorem A_eq_sSup_exactPairs : A = sSup
@@ -96,7 +96,7 @@ theorem A_eq_sSup_exactPairs : A = sSup
   · rw [A_eq_sSup_safePairs]
     apply sSup_le
     rintro c ⟨n, tests, hs, rfl⟩
-    exact le_sSup ⟨_, _, retraction_exact n tests hs, rfl⟩
+    exact le_sSup ⟨_, _, GenericABind.Packing.retraction_exact n tests hs, rfl⟩
   · apply sSup_le
     rintro c ⟨r, s, he, rfl⟩
     exact le_sSup (show embed (Algebra.pair r s) ∈

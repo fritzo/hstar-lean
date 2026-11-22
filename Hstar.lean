@@ -2,6 +2,7 @@ module
 
 public import Hstar.ABindBoxes
 public import Hstar.ABindFieldBoxes
+public import Hstar.ABindPacking
 public import Hstar.AConstructorProbes
 public import Hstar.AConstructorProgram
 public import Hstar.AConstructorExamples
@@ -83,6 +84,8 @@ public import Hstar.DivergenceBiorthogonal
 public import Hstar.AReduction
 public import Hstar.CastComposition
 public import Hstar.ADefinable
+public import Hstar.ASimple
+public import Hstar.ASimplePacking
 public import Hstar.Boox
 public import Hstar.Box
 public import Hstar.ScopedExpr

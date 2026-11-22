@@ -155,7 +155,8 @@ def phi_nested(a, base="identity", test="pair"):
 
     Ablations: base is "identity" for <I, I>, "raise" for the type-raising
     pair with an arity test, or "raise-no-arity". test is "pair" as above,
-    "semi" to use Pomagma's SEMI atom, or "none".
+    "semi" to use Pomagma's SEMI atom, "inside" to apply r' inside the
+    selector, r (u (s' BOT)) (K r'), or "none".
     """
     bases = {
         "identity": pair(I, I),
@@ -170,6 +171,7 @@ def phi_nested(a, base="identity", test="pair"):
         tests = {
             "pair": lambda u: a(lam(lambda r1, s1: r1(field(u)(s1(BOT))))),
             "semi": lambda u: SEMI(field(u), BOT),
+            "inside": lambda u: a(lam(lambda r1, s1: r(u(s1(BOT)), K(r1)))),
             "none": lambda u: BOT,
         }
         retract = lam(lambda u: fst(r(u(TOP))) | tests[test](u))
@@ -223,6 +225,8 @@ CANDIDATES = {
     "flat": lambda: Y(lam(lambda a: phi_flat(a))),
     "raise": lambda: Y(lam(lambda a: phi_nested(a, base="raise"))),
     "raise-no-arity": lambda: Y(lam(lambda a: phi_nested(a, base="raise-no-arity"))),
+    "raise-inside": lambda: Y(lam(lambda a: phi_nested(a, base="raise", test="inside"))),
+    "inside": lambda: Y(lam(lambda a: phi_nested(a, test="inside"))),
     "semi-test": lambda: Y(lam(lambda a: phi_nested(a, test="semi"))),
     "no-forwarding": lambda: Y(lam(lambda a: phi_nested(a, test="none"))),
 }

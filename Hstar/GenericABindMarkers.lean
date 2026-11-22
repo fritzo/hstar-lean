@@ -53,9 +53,6 @@ theorem Label.width_separated {budget : Nat} {a b : Label} (hne : a ≠ b)
   · exact Nat.ne_of_lt (ordered a b h l r hl)
   · exact Nat.ne_of_gt (ordered b a h r l hr)
 
-@[expose] def rigidValue (budget : Nat) (v : Nat → Bool) (a : Nat) : Behavior :=
-  if v a then app (pack ((Label.rigid a).width budget)) ⊥ else ⊤
-
 /-- A uniform decoder followed by any safe tests sends TOP to TOP. -/
 theorem decode_top (n : Nat) : app (decode n) ⊤ = ⊤ := by
   rw [decode_apply, applyList_top]

@@ -102,7 +102,7 @@ theorem forward_apply (a u v x : Behavior) : app (forward a u v) x = app a (call
 def forwardTest (a : Behavior) (n : Nat) (i : Fin n) : Behavior :=
   forward a (feed n i) (project n i)
 
-private theorem app_eq_bot_of_embed_le_A {a : Behavior}
+theorem app_eq_bot_of_embed_le_A {a : Behavior}
     (ha : Completion.embed a ≤ Completion.A) (f : Behavior)
     (hf : ∀ r s, Algebra.Admissible r s → app (app f r) s = ⊥) : app a f = ⊥ := by
   obtain ⟨t, ht⟩ := exists_term f
@@ -169,42 +169,67 @@ private theorem completeFields_le {n : Nat} (i : Fin n) {initial : List Behavior
     rw [ite_eq_right (fun h => hj (congrArg Fin.val h))]
     exact _root_.le_top
 
-/-- Any collection containing its own width instances covers the
-finite recursive tests. The same inner pair supplies both test fields. -/
-theorem plannedTest_le {a : Behavior}
-    (ha : ∀ n, Algebra.pair (retract a n) (pack n) ≤ a)
-    {n : Nat} {d : Behavior} (hd : PlannedTest n d) : d ≤ retract a n := by
+/-- Any retraction family containing the arity test, and one forwarding
+test for each field and each inner width, covers the finite recursive
+tests. The inner retraction is used as the field discriminator. -/
+theorem plannedTest_le_packed [GenericABind.Packing] {R : Nat → Behavior}
+    (harity : ∀ n, arityTest n ≤ R n)
+    (hfield : ∀ n m (i : Fin n), stackMap (fields i (app (GenericABind.Packing.sec m) ⊥) ++
+      GenericABind.Packing.fieldTail n i (R m)) ≤ R n)
+    {n : Nat} {d : Behavior} (hd : PlannedTest n d) : d ≤ R n := by
   induction hd with
-  | arity hk =>
-    exact (plannedArity_le hk).trans (test_le_retraction List.mem_cons_self)
+  | arity hk => exact (plannedArity_le hk).trans (harity _)
   | @field n m i d initial hlen hs hd ih =>
-    refine le_trans ?_ (test_le_retraction (List.mem_cons_of_mem _ (List.mem_ofFn.mpr ⟨i, rfl⟩)))
+    refine le_trans ?_ (hfield n m i)
     apply Algebra.le_of_app_le
     intro x
-    change app (stackMap (fieldProbe n i d initial)) x ≤ app (forwardTest a n i) x
-    rw [forwardTest, forward_apply, stackMap_apply, fieldProbe, applyList_append, applyList]
-    have hp := app_mono (ha m) (le_rfl : callback (feed n i) (project n i) x ≤ _)
-    rw [Behavior.pair_apply, callback_apply, feed_apply, project_apply] at hp
-    have hsel : fieldSelectorAt n i d ≤ fieldSelectorAt n i (retract a m) := by
-      rw [← project_apply, ← project_apply]
-      exact app_mono le_rfl ih
-    exact (app_mono (applyList_mono₂ le_rfl (completeFields_le i hlen hs)) hsel).trans hp
+    change app (stackMap _) x ≤ app (stackMap _) x
+    rw [stackMap_apply, stackMap_apply, GenericABind.fieldProbe]
+    exact applyList_mono₂ le_rfl
+      (List.rel_append (completeFields_le i hlen hs) (GenericABind.Packing.fieldTail_mono i ih))
+
+/-- A is below every behavior containing, for each width, one pair whose
+retraction has the decoder, the arity test, and forwarding tests whose
+discriminators are the family's own retractions. -/
+theorem A_le_embed_of_packed [GenericABind.Packing] {a : Behavior} (R : Nat → Behavior)
+    (hpair : ∀ n, Algebra.pair (R n) (GenericABind.Packing.sec n) ≤ a)
+    (hdecode : ∀ n, GenericABind.Packing.decode n ≤ R n)
+    (harity : ∀ n, arityTest n ≤ R n)
+    (hfield : ∀ n m (i : Fin n), stackMap (fields i (app (GenericABind.Packing.sec m) ⊥) ++
+      GenericABind.Packing.fieldTail n i (R m)) ≤ R n) :
+    Completion.A ≤ Completion.embed a := by
+  rw [Completion.A_eq_sSup_plannedPairs]
+  apply sSup_le
+  rintro _ ⟨n, tests, hs, rfl⟩
+  apply (Completion.embed_le_iff _ _).mpr
+  refine (pair_mono ?_ le_rfl).trans (hpair n)
+  induction tests with
+  | nil => exact hdecode n
+  | cons d ds ih =>
+    change d ⊔ GenericABind.Packing.retraction n ds ≤ R n
+    exact sup_le (plannedTest_le_packed harity hfield (hs d List.mem_cons_self))
+      (ih (fun e he => hs e (List.mem_cons_of_mem _ he)))
 
 /-- A is the least behavior containing all its own width instances.
 The packed-pair basis reduces the comparison to finite replay tests. -/
 theorem A_le_embed_of_widths {a : Behavior}
     (ha : ∀ n, Algebra.pair (retract a n) (pack n) ≤ a) : Completion.A ≤ Completion.embed a := by
-  rw [Completion.A_eq_sSup_plannedPairs]
-  apply sSup_le
-  rintro _ ⟨n, tests, hs, rfl⟩
-  apply (Completion.embed_le_iff _ _).mpr
-  refine (pair_mono ?_ le_rfl).trans (ha n)
-  induction tests with
-  | nil => exact decode_le_retraction _ _
-  | cons d ds ih =>
-    change d ⊔ retraction n ds ≤ retract a n
-    exact sup_le (plannedTest_le ha (hs d List.mem_cons_self))
-      (ih (fun e he => hs e (List.mem_cons_of_mem _ he)))
+  apply A_le_embed_of_packed (retract a) ha
+  · intro n
+    rw [GenericABind.flat_decode]
+    exact decode_le_retraction _ _
+  · intro n
+    exact test_le_retraction List.mem_cons_self
+  · intro n m i
+    refine le_trans ?_ (test_le_retraction (List.mem_cons_of_mem _ (List.mem_ofFn.mpr ⟨i, rfl⟩)))
+    apply Algebra.le_of_app_le
+    intro x
+    change app (stackMap (fields i (app (pack m) ⊥) ++ [fieldSelectorAt n i (retract a m)])) x ≤
+      app (forwardTest a n i) x
+    rw [stackMap_apply, forwardTest, forward_apply, applyList_append]
+    have hp := app_mono (ha m) (le_rfl : callback (feed n i) (project n i) x ≤ _)
+    rw [Behavior.pair_apply, callback_apply, feed_apply, project_apply] at hp
+    exact hp
 
 theorem embed_pair_retract_le_A {a : Behavior} (ha : Completion.embed a ≤ Completion.A)
     (n : Nat) : Completion.embed (Algebra.pair (retract a n) (pack n)) ≤ Completion.A := by

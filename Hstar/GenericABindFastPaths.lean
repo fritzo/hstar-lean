@@ -331,7 +331,7 @@ theorem contextual_retract_sectionSpine {n k : Nat} (a : Nat)
     apply (denote_joinFold_le ..).mpr
     constructor
     · rw [← decode_spine d a payload fields atoms env hsec, hw]
-      exact app_mono (hfit.1 a) le_rfl
+      exact app_mono ((flat_decode _).symm.le.trans (hfit.1 a)) le_rfl
     · intro x hx
       obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hx
       rw [← forwardProbe_spine d a i payload fields atoms env hsec]
@@ -421,7 +421,7 @@ theorem contextual_retract_boundHead {n k : Nat} (a : Nat) (i : Fin (n + k))
   have hsafe (budget : Nat) (hb : k ≤ budget) : (tests budget).Safe budget := by
     apply Tests.safe_cons _ (stackMap_preservesJoin _) (Tests.safe_nil _)
     intro x
-    rw [stackMap_apply, pack_stack_bot _ _ (clock_kill _ _ _ (hwidth budget hb).le)]
+    rw [stackMap_apply, Packing.sec_bot _ (clock_kill _ _ _ (hwidth budget hb).le)]
   apply less_of_enlarged_realizations assigned_dominance k tests hsafe
   intro budget ts hb hs env
   let all := ts ++ tests budget
@@ -452,12 +452,12 @@ theorem contextual_retract_boundHead {n k : Nat} (a : Nat) (i : Fin (n + k))
 
 private theorem literalMismatch_test (a b k len budget : Nat) (hk : k ≤ budget) (hl : len ≤ budget)
     (hm : b ≠ a ∨ len ≠ k + 1) :
-    ∃ test : Behavior, SafeTest ((Label.sec a).width budget) test ∧ PreservesJoin test ∧
+    ∃ test : Behavior, Packing.SafeTest ((Label.sec a).width budget) test ∧ PreservesJoin test ∧
       ∀ (ts : Tests) (r : Nat → Behavior),
         ts.Fits budget r → ∀ (x : Behavior) (front : List Behavior),
           front.length = len →
           (applyList x (List.replicate k ⊤) =
-            applyList (pack ((Label.sec b).width budget)) front) →
+            applyList (Packing.sec ((Label.sec b).width budget)) front) →
           app test x = ⊤ := by
   let head : Head := ⟨List.range k, some (.sec b), List.replicate len (.code .top)⟩
   let initial := List.replicate k (⊤ : Behavior)
@@ -470,7 +470,7 @@ private theorem literalMismatch_test (a b k len budget : Nat) (hk : k ≤ budget
     (by intro i he; cases he)
   refine ⟨stackMap probe, ?_, stackMap_preservesJoin _, ?_⟩
   · intro x
-    rw [stackMap_apply, pack_stack_bot _ _ hkill]
+    rw [stackMap_apply, Packing.sec_bot _ hkill]
   · intro ts r hfit x front hf hx
     rw [stackMap_apply, ← List.take_append_drop initial.length probe, hp, applyList_append]
     change applyList (applyList x (List.replicate k ⊤)) (probe.drop initial.length) = ⊤

@@ -455,12 +455,13 @@ info: 'Hstar.GenericABind.ClosedHead.not_reachesTop_of_deterministic_loop' depen
 /-! ## The recursive A term and its packed witnesses -/
 
 /--
-info: Hstar.GenericABind.callback_safe_approximation : ∀ (f : Hstar.Term) (xs : List Hstar.Term),
+info: @Hstar.GenericABind.callback_safe_approximation : ∀ [inst : Hstar.GenericABind.Packing] (f : Hstar.Term)
+  (xs : List Hstar.Term),
   Hstar.GenericABind.CallbackConverges f xs →
     ∃ n tests,
-      (∀ d ∈ tests, Hstar.ABindFieldBoxes.SafeTest n d) ∧
-        (((Hstar.Algebra.denote f).app (Hstar.ABindFieldBoxes.retraction n tests)).app
-                (Hstar.ABindFieldBoxes.pack n)).applyList
+      (∀ d ∈ tests, Hstar.GenericABind.Packing.SafeTest n d) ∧
+        (((Hstar.Algebra.denote f).app (Hstar.GenericABind.Packing.retraction n tests)).app
+                (Hstar.GenericABind.Packing.sec n)).applyList
             (List.map Hstar.Algebra.denote xs) ≠
           ⊥
 -/
@@ -472,14 +473,15 @@ info: 'Hstar.GenericABind.callback_safe_approximation' depends on axioms: [prope
 #guard_msgs in
 #print axioms Hstar.GenericABind.callback_safe_approximation
 /--
-info: Hstar.Observation.Completion.A_eq_sSup_safePairs : Hstar.Observation.Completion.A =
-  sSup
-    {c |
-      ∃ n tests,
-        (∀ d ∈ tests, Hstar.ABindFieldBoxes.SafeTest n d) ∧
-          c =
-            Hstar.Observation.Completion.embed
-              (Hstar.Algebra.pair (Hstar.ABindFieldBoxes.retraction n tests) (Hstar.ABindFieldBoxes.pack n))}
+info: @Hstar.Observation.Completion.A_eq_sSup_safePairs : ∀ [inst : Hstar.GenericABind.Packing],
+  Hstar.Observation.Completion.A =
+    sSup
+      {c |
+        ∃ n tests,
+          (∀ d ∈ tests, Hstar.GenericABind.Packing.SafeTest n d) ∧
+            c =
+              Hstar.Observation.Completion.embed
+                (Hstar.Algebra.pair (Hstar.GenericABind.Packing.retraction n tests) (Hstar.GenericABind.Packing.sec n))}
 -/
 #guard_msgs in
 #check @Hstar.Observation.Completion.A_eq_sSup_safePairs
@@ -489,14 +491,15 @@ info: 'Hstar.Observation.Completion.A_eq_sSup_safePairs' depends on axioms: [pro
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.A_eq_sSup_safePairs
 /--
-info: Hstar.Observation.Completion.A_eq_sSup_plannedPairs : Hstar.Observation.Completion.A =
-  sSup
-    {c |
-      ∃ n tests,
-        (∀ d ∈ tests, Hstar.GenericABind.PlannedTest n d) ∧
-          c =
-            Hstar.Observation.Completion.embed
-              (Hstar.Algebra.pair (Hstar.ABindFieldBoxes.retraction n tests) (Hstar.ABindFieldBoxes.pack n))}
+info: @Hstar.Observation.Completion.A_eq_sSup_plannedPairs : ∀ [inst : Hstar.GenericABind.Packing],
+  Hstar.Observation.Completion.A =
+    sSup
+      {c |
+        ∃ n tests,
+          (∀ d ∈ tests, Hstar.GenericABind.PlannedTest n d) ∧
+            c =
+              Hstar.Observation.Completion.embed
+                (Hstar.Algebra.pair (Hstar.GenericABind.Packing.retraction n tests) (Hstar.GenericABind.Packing.sec n))}
 -/
 #guard_msgs in
 #check @Hstar.Observation.Completion.A_eq_sSup_plannedPairs
@@ -547,6 +550,26 @@ info: 'Hstar.AConstructor.embed_widths_le_iff' depends on axioms: [propext, Clas
 #guard_msgs in
 #print axioms Hstar.AConstructor.embed_widths_le_iff
 /--
+info: @Hstar.AConstructor.A_le_embed_of_packed : ∀ [inst : Hstar.GenericABind.Packing] {a : Hstar.Observation.Behavior}
+  (R : ℕ → Hstar.Observation.Behavior),
+  (∀ (n : ℕ), Hstar.Algebra.pair (R n) (Hstar.GenericABind.Packing.sec n) ≤ a) →
+    (∀ (n : ℕ), Hstar.GenericABind.Packing.decode n ≤ R n) →
+      (∀ (n : ℕ), Hstar.ABindFieldBoxes.arityTest n ≤ R n) →
+        (∀ (n m : ℕ) (i : Fin n),
+            Hstar.Observation.Behavior.stackMap
+                (Hstar.AConstructor.fields i ((Hstar.GenericABind.Packing.sec m).app ⊥) ++
+                  Hstar.GenericABind.Packing.fieldTail n i (R m)) ≤
+              R n) →
+          Hstar.Observation.Completion.A ≤ Hstar.Observation.Completion.embed a
+-/
+#guard_msgs in
+#check @Hstar.AConstructor.A_le_embed_of_packed
+/--
+info: 'Hstar.AConstructor.A_le_embed_of_packed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AConstructor.A_le_embed_of_packed
+/--
 info: @Hstar.AConstructor.A_le_embed_of_widths : ∀ {a : Hstar.Observation.Behavior},
   (∀ (n : ℕ), Hstar.Algebra.pair (Hstar.AConstructor.retract a n) (Hstar.ABindFieldBoxes.pack n) ≤ a) →
     Hstar.Observation.Completion.A ≤ Hstar.Observation.Completion.embed a
@@ -569,6 +592,17 @@ info: 'Hstar.AConstructor.term_eq_A' depends on axioms: [propext, Classical.choi
 -/
 #guard_msgs in
 #print axioms Hstar.AConstructor.term_eq_A
+/--
+info: Hstar.ASimple.term_eq_A : Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.ASimple.term) =
+  Hstar.Observation.Completion.A
+-/
+#guard_msgs in
+#check @Hstar.ASimple.term_eq_A
+/--
+info: 'Hstar.ASimple.term_eq_A' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ASimple.term_eq_A
 /--
 info: Hstar.AConstructor.boxFamilyTest_stage_one : (Hstar.AConstructor.stage 1).app
     (Hstar.Algebra.denote Hstar.Term.boxFamilyTest) =
@@ -854,7 +888,8 @@ info: 'Hstar.ABindFieldBoxes.forgedFieldCallback_top' depends on axioms: [propex
 #guard_msgs in
 #print axioms Hstar.ABindFieldBoxes.forgedFieldCallback_top
 /--
-info: Hstar.GenericABind.callback_exact_approximation : ∀ (f : Hstar.Term) (xs : List Hstar.Term),
+info: @Hstar.GenericABind.callback_exact_approximation : ∀ [Hstar.GenericABind.Packing] (f : Hstar.Term)
+  (xs : List Hstar.Term),
   Hstar.GenericABind.CallbackConverges f xs →
     ∃ r s,
       Hstar.Algebra.comp r s = Hstar.Algebra.denote Hstar.Term.identity ∧
@@ -868,7 +903,7 @@ info: 'Hstar.GenericABind.callback_exact_approximation' depends on axioms: [prop
 #guard_msgs in
 #print axioms Hstar.GenericABind.callback_exact_approximation
 /--
-info: Hstar.GenericABind.approximation : Hstar.GenericABind.Approximation
+info: @Hstar.GenericABind.approximation : ∀ [Hstar.GenericABind.Packing], Hstar.GenericABind.Approximation
 -/
 #guard_msgs in
 #check @Hstar.GenericABind.approximation
@@ -878,7 +913,8 @@ info: 'Hstar.GenericABind.approximation' depends on axioms: [propext, Classical.
 #guard_msgs in
 #print axioms Hstar.GenericABind.approximation
 /--
-info: @Hstar.GenericABind.BadForward.exact_discriminator : ∀ {ctor : Hstar.Observation.Behavior},
+info: @Hstar.GenericABind.BadForward.exact_discriminator : ∀ {ctor : Hstar.Observation.Behavior}
+  [inst : Hstar.GenericABind.Packing],
   (∀ (r s : Hstar.Observation.Behavior), Hstar.Algebra.Admissible r s → Hstar.Algebra.pair r s ≤ ctor) →
     ∀ {next last a : ℕ} {t : Hstar.GenericABind.Expr 0},
       Hstar.GenericABind.BadForward next t a last →

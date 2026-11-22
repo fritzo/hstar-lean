@@ -13,7 +13,7 @@ open Observation (Behavior)
 open Observation.Behavior
 open ABindFieldBoxes
 
-variable {ctor : Behavior}
+variable {ctor : Behavior} [Packing]
 
 private theorem replay_top_of_retract {budget a : Nat} {tests : Tests} {v : Nat → Bool}
     {t : Expr 0} {xs : List (Expr 0)}
@@ -101,7 +101,7 @@ theorem plan_forwarding {next mid a i name : Nat} {t x arg : Expr 0}
   have hh := rt.readField hr.tail.left n j d (exprValue ctor budget r u x) fields arg
     hlen (by dsimp [n]; omega) harg (fun _ => rfl)
   apply _root_.le_top.antisymm
-  rw [hd, show exprValue ctor budget r u t = exprValue ctor budget r v t from hv] at hh
+  rw [hd, applyList_top, show exprValue ctor budget r u t = exprValue ctor budget r v t from hv] at hh
   exact hh.trans (app_mono hr.head le_rfl)
 
 theorem plan_bad_mismatch {next last name : Nat} {t : Expr 0} {h : Head}
@@ -158,7 +158,7 @@ theorem plan_bad_field {next mid a i name : Nat} {t arg : Expr 0} {h : Head}
     rwa [exprValue, hinert] at hh
   have hh := rt.readField hr.left n j d ⊥ h.args arg hlen (by dsimp [n]; omega) harg (fun _ => by
     simp [hhead, headValue, atomValue, rigidValue, hgood, n])
-  rw [hd, show exprValue ctor budget r u t = exprValue ctor budget r v t from hv] at hh
+  rw [hd, applyList_top, show exprValue ctor budget r u t = exprValue ctor budget r v t from hv] at hh
   exact _root_.le_top.antisymm hh
 
 end Hstar.GenericABind

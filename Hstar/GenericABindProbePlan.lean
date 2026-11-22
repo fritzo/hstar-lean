@@ -1,6 +1,7 @@
 module
 
 public import Hstar.GenericABindFieldModel
+import Hstar.BohmStrictness
 
 /-! Select an arity clock or one forwarding field from a head observation. -/
 
@@ -12,6 +13,8 @@ open Observation (Behavior)
 open Observation.Behavior
 open ABindFieldBoxes
 
+variable [Packing]
+
 def Label.atom : Label → Atom
   | .sec a => .sec a
   | .rigid a => .rigid a
@@ -20,6 +23,7 @@ def Label.payloadArity : Label → Nat
   | .sec _ => 1
   | .rigid _ => 0
 
+omit [Packing] in
 theorem Label.payloadArity_le (a : Label) : a.payloadArity ≤ 1 := by cases a <;> simp [Label.payloadArity]
 
 def Head.aligned (h : Head) (target : Label) : Prop :=
@@ -37,12 +41,12 @@ private theorem marker_top (budget : Nat) (r : Nat → Behavior) (v : Nat → Bo
     cases xs with
     | nil => cases hx
     | cons x xs =>
-      apply pack_stack_top
+      apply Packing.sec_top
       simpa only [Label.payloadArity, List.getElem?_cons_succ] using hx
   | rigid a =>
     by_cases ha : v a = true
     · simp only [Label.atom, atomValue, rigidValue, ha, ite_true]
-      exact pack_stack_top _ _ (by simpa only [Label.payloadArity, Nat.add_zero] using hx)
+      exact Packing.sec_top _ (by simpa only [Label.payloadArity, Nat.add_zero] using hx)
     · simp [Label.atom, atomValue, rigidValue, ha, applyList_top]
 
 private theorem marker_mismatch (budget : Nat) (target actual : Label)
@@ -134,16 +138,18 @@ theorem mismatch_probe (budget : Nat) (target : Label) (h : Head) (initial : Lis
 def completeFields (n : Nat) (front : List Behavior) : List Behavior :=
   front ++ List.replicate (n - front.length) ⊤
 
+omit [Packing] in
 theorem completeFields_length {n : Nat} {front : List Behavior} (h : front.length ≤ n) :
     (completeFields n front).length = n := by
   simp [completeFields, Nat.add_sub_of_le h]
 
+omit [Packing] in
 theorem completeFields_slot (n : Nat) (front : List Behavior) {i : Nat} {x : Behavior}
     (h : front[i]? = some x) : (completeFields n front)[i]? = some x := by
   rw [completeFields, List.getElem?_append_left (List.getElem?_eq_some_iff.mp h).choose, h]
 
 def fieldProbe (n : Nat) (i : Fin n) (d : Behavior) (initial : List Behavior) : List Behavior :=
-  completeFields n initial ++ [fieldSelectorAt n i d]
+  completeFields n initial ++ Packing.fieldTail n i d
 
 theorem fieldProbe_append_drop (n : Nat) (i : Fin n) (d : Behavior)
     (initial front : List Behavior) (hlen : front.length = initial.length) :
@@ -152,17 +158,17 @@ theorem fieldProbe_append_drop (n : Nat) (i : Fin n) (d : Behavior)
 
 theorem fieldProbe_apply (n : Nat) (i : Fin n) (d x : Behavior) (front : List Behavior)
     (hlen : front.length ≤ n) (y : Behavior) (hy : front[i.val]? = some y) :
-    applyList (app (pack n) x) (fieldProbe n i d front) = app d y := by
-  rw [fieldProbe, pack_stack _ _ _ _ [] (completeFields_length hlen)]
-  change applyList (app (fieldSelectorAt n i d) x) (completeFields n front) = _
-  exact fieldSelectorAt_apply n i d x _ (completeFields_length hlen) y
+    applyList (app (Packing.sec n) x) (fieldProbe n i d front) =
+      applyList (app d y) (Packing.fieldPost n i) := by
+  rw [fieldProbe]
+  exact Packing.sec_field i d x (completeFields_length hlen)
     (completeFields_slot n front hy)
 
 theorem fieldProbe_kills (n : Nat) (i : Fin n) (d : Behavior) (initial : List Behavior)
     (hlen : initial.length ≤ n) (y : Behavior) (hy : initial[i.val]? = some y)
-    (hz : app d y = ⊥) : SafeTest n (stackMap (fieldProbe n i d initial)) := by
+    (hz : app d y = ⊥) : Packing.SafeTest n (stackMap (fieldProbe n i d initial)) := by
   intro x
-  rw [stackMap_apply, fieldProbe_apply n i d x initial hlen y hy, hz]
+  rw [stackMap_apply, fieldProbe_apply n i d x initial hlen y hy, hz, applyList_bot]
 
 /-- Finite syntax of the tests used in head replay. The recursive case
 uses the same inner pair for the selected field and its discriminator. -/
@@ -171,14 +177,14 @@ inductive PlannedTest : Nat → Behavior → Prop where
       PlannedTest n (Algebra.comp div (stackMap probe))
   | field {n m : Nat} (i : Fin n) {d : Behavior} {initial : List Behavior}
       (hlen : initial.length ≤ n)
-      (hs : initial[i.val]? = some (app (pack m) ⊥)) (hd : PlannedTest m d) :
+      (hs : initial[i.val]? = some (app (Packing.sec m) ⊥)) (hd : PlannedTest m d) :
       PlannedTest n (stackMap (fieldProbe n i d initial))
 
-theorem PlannedTest.safe {n : Nat} {d : Behavior} (h : PlannedTest n d) : SafeTest n d := by
+theorem PlannedTest.safe {n : Nat} {d : Behavior} (h : PlannedTest n d) : Packing.SafeTest n d := by
   induction h with
   | arity hk =>
     intro x
-    rw [Behavior.comp_apply, stackMap_apply, pack_stack_bot _ _ hk, div_bot]
+    rw [Behavior.comp_apply, stackMap_apply, Packing.sec_bot _ hk, div_bot]
   | field i hlen hs hd ih =>
     exact fieldProbe_kills _ i _ _ hlen _ hs (ih ⊥)
 
@@ -212,10 +218,11 @@ theorem Tests.Planned.cons {budget a : Nat} {d : Behavior} {ts : Tests}
 theorem assignBinders_slot (budget : Nat) (v : Nat → Bool) (zs : List Nat) (i a : Nat)
     (ha : zs[i]? = some a) :
     (zs.map (rigidValue budget (assignBinders v zs (some a))))[i]? =
-      some (app (pack ((Label.rigid a).width budget)) ⊥) := by
+      some (app (Packing.sec ((Label.rigid a).width budget)) ⊥) := by
   rw [List.getElem?_map, ha]
   simp [rigidValue, assignBinders_focus (List.mem_of_getElem? ha)]
 
+omit [Packing] in
 theorem assignBinders_round_inert (v : Nat → Bool) (zs : List Nat) (a : Nat) :
     ∀ name ∈ zs.filter (· != a), assignBinders v zs (some a) name = false := by
   intro name h
@@ -223,6 +230,7 @@ theorem assignBinders_round_inert (v : Nat → Bool) (zs : List Nat) (a : Nat) :
   have hn : name ≠ a := by simpa using hne
   simp [assignBinders, hz, Ne.symm hn]
 
+omit [Packing] in
 theorem assignBinders_agree {next last : Nat} {h : Head} (hs : h.Live next last)
     (v : Nat → Bool) (focus : Option Nat) :
     ∀ a, a < next → assignBinders v h.binders focus a = v a := by

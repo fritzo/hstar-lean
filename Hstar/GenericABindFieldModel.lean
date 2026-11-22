@@ -1,6 +1,6 @@
 module
 
-public import Hstar.GenericABindMarkers
+public import Hstar.ABindPacking
 public import Hstar.GenericABindScoped
 public import Hstar.GenericABindSemantics
 
@@ -15,16 +15,16 @@ open Observation (Behavior)
 open Observation.Behavior
 open ABindFieldBoxes
 
-variable {ctor : Behavior}
+variable {ctor : Behavior} [Packing]
 
 abbrev Tests := List (Nat × Behavior)
 
 def Tests.Safe (budget : Nat) (ts : Tests) : Prop :=
-  ∀ t ∈ ts, SafeTest ((Label.sec t.1).width budget) t.2 ∧ PreservesJoin t.2
+  ∀ t ∈ ts, Packing.SafeTest ((Label.sec t.1).width budget) t.2 ∧ PreservesJoin t.2
 
 def Tests.Fits (budget : Nat) (ts : Tests) (r : Nat → Behavior) : Prop :=
-  (∀ a, decode ((Label.sec a).width budget) ≤ r a) ∧
-    (∀ t ∈ ts, t.2 ≤ r t.1) ∧ ∀ a, Algebra.Admissible (r a) (pack ((Label.sec a).width budget))
+  (∀ a, Packing.decode ((Label.sec a).width budget) ≤ r a) ∧
+    (∀ t ∈ ts, t.2 ≤ r t.1) ∧ ∀ a, Algebra.Admissible (r a) (Packing.sec ((Label.sec a).width budget))
 
 theorem Tests.safe_nil (budget : Nat) : Tests.Safe budget [] := by simp [Tests.Safe]
 
@@ -36,7 +36,7 @@ theorem Tests.safe_append {budget : Nat} {xs ys : Tests} (hx : xs.Safe budget) (
   · exact hy t h
 
 theorem Tests.safe_cons {budget a : Nat} {d : Behavior} {ts : Tests}
-    (hd : SafeTest ((Label.sec a).width budget) d) (hjoin : PreservesJoin d) (ht : ts.Safe budget) :
+    (hd : Packing.SafeTest ((Label.sec a).width budget) d) (hjoin : PreservesJoin d) (ht : ts.Safe budget) :
     Tests.Safe budget ((a, d) :: ts) := by
   intro t h
   rcases List.mem_cons.mp h with rfl | h
@@ -63,12 +63,12 @@ def Tests.forName (ts : Tests) (a : Nat) : List Behavior :=
   (ts.filter (fun t => t.1 == a)).map Prod.snd
 
 def Tests.realize (budget : Nat) (ts : Tests) (a : Nat) : Behavior :=
-  retraction ((Label.sec a).width budget) (ts.forName a)
+  Packing.retraction ((Label.sec a).width budget) (ts.forName a)
 
 theorem Tests.realize_exact {budget : Nat} {ts : Tests} (hs : ts.Safe budget) (a : Nat) :
-    Algebra.comp (ts.realize budget a) (pack ((Label.sec a).width budget)) =
+    Algebra.comp (ts.realize budget a) (Packing.sec ((Label.sec a).width budget)) =
       (Algebra.denote .identity : Behavior) := by
-  apply retraction_exact
+  apply Packing.retraction_exact
   intro t ht
   obtain ⟨⟨b, s⟩, hmem, rfl⟩ := List.mem_map.mp ht
   obtain ⟨hb, he⟩ := List.mem_filter.mp hmem
@@ -78,24 +78,24 @@ theorem Tests.realize_exact {budget : Nat} {ts : Tests} (hs : ts.Safe budget) (a
 
 theorem Tests.realize_preservesJoin {budget : Nat} {ts : Tests} (hs : ts.Safe budget) (a : Nat) :
     PreservesJoin (ts.realize budget a) := by
-  apply retraction_preservesJoin
+  apply Packing.retraction_preservesJoin
   intro t ht
   obtain ⟨⟨b, s⟩, hb, rfl⟩ := List.mem_map.mp ht
   exact (hs (b, s) (List.mem_filter.mp hb).1).2
 
 theorem Tests.realize_fits {budget : Nat} {ts : Tests} (hs : ts.Safe budget) :
     ts.Fits budget (ts.realize budget) := by
-  refine ⟨fun _ => decode_le_retraction _ _, ?_, fun a => (ts.realize_exact hs a).le⟩
+  refine ⟨fun _ => Packing.decode_le_retraction _ _, ?_, fun a => (ts.realize_exact hs a).le⟩
   intro t ht
-  exact test_le_retraction (List.mem_map.mpr ⟨t, List.mem_filter.mpr ⟨ht, by simp⟩, rfl⟩)
+  exact Packing.test_le_retraction (List.mem_map.mpr ⟨t, List.mem_filter.mpr ⟨ht, by simp⟩, rfl⟩)
 
 theorem Tests.Fits.top {budget : Nat} {ts : Tests} {r : Nat → Behavior} (hf : ts.Fits budget r)
     (a : Nat) : app (r a) ⊤ = ⊤ :=
-  _root_.le_top.antisymm ((decode_top _).symm.le.trans (app_mono (hf.1 a) le_rfl))
+  _root_.le_top.antisymm ((Packing.decode_top _).symm.le.trans (app_mono (hf.1 a) le_rfl))
 
 def atomValue (budget : Nat) (r : Nat → Behavior) (v : Nat → Bool) : Atom → Behavior
   | .retract a => r a
-  | .sec a => pack ((Label.sec a).width budget)
+  | .sec a => Packing.sec ((Label.sec a).width budget)
   | .rigid a => rigidValue budget v a
 
 /-- Concrete interpretation after all de Bruijn variables have been bound. -/
@@ -105,10 +105,12 @@ def Expr.evalClosedWith (ctor : Behavior) (env : Atom → Behavior) (t : Expr 0)
 def assignBinders (v : Nat → Bool) (ns : List Nat) (focus : Option Nat) : Nat → Bool :=
   fun a => if a ∈ ns then focus == some a else v a
 
+omit [Packing] in
 theorem assignBinders_outside {v : Nat → Bool} {ns : List Nat} {focus : Option Nat} {a : Nat}
     (h : a ∉ ns) : assignBinders v ns focus a = v a := by
   simp [assignBinders, h]
 
+omit [Packing] in
 theorem assignBinders_focus {v : Nat → Bool} {ns : List Nat} {a : Nat}
     (h : a ∈ ns) : assignBinders v ns (some a) a = true := by
   simp [assignBinders, h]
@@ -120,6 +122,7 @@ theorem assignBinders_none (budget : Nat) (v : Nat → Bool) (ns : List Nat) :
   intro a ha
   simp [rigidValue, assignBinders, ha]
 
+omit [Packing] in
 theorem LiveAt.denote_congr_atoms {next n : Nat} {t : Expr n} (ht : LiveAt next t)
     {u v : Atom → Behavior} (hv : ∀ a, a.index < next → u a = v a)
     (env : Fin n → Behavior) : t.denoteWith ctor u env = t.denoteWith ctor v env := by

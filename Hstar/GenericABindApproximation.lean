@@ -17,32 +17,40 @@ open Observation (Behavior Code)
 open Observation.Behavior
 open ABindFieldBoxes
 
-variable {ctor : Behavior}
+variable {ctor : Behavior} [Packing]
 
 variable (includePair : ∀ r s, Algebra.Admissible r s → Algebra.pair r s ≤ ctor)
 
+omit [Packing] in
 private theorem eval_s (f g x : Behavior) :
     app (app (app (ofCode .s) f) g) x = app (app f x) (app g x) := Algebra.s_apply _ _ _
 
+omit [Packing] in
 private theorem eval_k (x y : Behavior) : app (app (ofCode .k) x) y = x := k_apply _ _
 
+omit [Packing] in
 private theorem eval_i (x : Behavior) : app (ofCode .ident) x = x := by
   rw [primitive_i_eq, Observation.Behavior.identity_apply]
 
+omit [Packing] in
 private theorem eval_b (f g x : Behavior) :
     app (app (app (ofCode .compose) f) g) x = app f (app g x) := by
   rw [primitive_b_eq]
   exact Algebra.b_apply _ _ _
 
+omit [Packing] in
 private theorem eval_w (f x : Behavior) :
     app (app (ofCode .copy) f) x = app (app f x) x := by
   rw [primitive_w_eq]
   exact Algebra.w_apply _ _
 
+omit [Packing] in
 private theorem eval_j (x y : Behavior) : app (app (ofCode .j) x) y = x ⊔ y := j_apply _ _
 
+omit [Packing] in
 private theorem eval_top : ofCode .top = (⊤ : Behavior) := rfl
 
+omit [Packing] in
 private theorem eval_code_app (f x : Code) : ofCode (.app f x) = app (ofCode f) (ofCode x) := rfl
 
 include includePair in
@@ -265,7 +273,8 @@ theorem Exposes.realized {next last : Nat} {t : Expr 0} {xs : List (Expr 0)} {h 
 
 theorem callback_planned_approximation (f : Term) (xs : List Term) (h : CallbackConverges f xs) :
     ∃ (n : Nat) (tests : List Behavior), (∀ d ∈ tests, PlannedTest n d) ∧
-      applyList (app (app (Algebra.denote f) (retraction n tests)) (pack n)) (xs.map Algebra.denote) ≠ ⊥ := by
+      applyList (app (app (Algebra.denote f) (Packing.retraction n tests)) (Packing.sec n))
+        (xs.map Algebra.denote) ≠ ⊥ := by
   obtain ⟨_, _, run⟩ := h
   have hflat : LiveStack 1 (xs.map (fun x => .code (.ofTerm x))) := by
     intro a ha
@@ -291,8 +300,8 @@ theorem callback_planned_approximation (f : Term) (xs : List Term) (h : Callback
       Behavior.denote_eq, Tests.realize] using hpos
 
 theorem callback_safe_approximation (f : Term) (xs : List Term) (h : CallbackConverges f xs) :
-    ∃ (n : Nat) (tests : List Behavior), (∀ d ∈ tests, SafeTest n d) ∧
-      applyList (app (app (Algebra.denote f) (retraction n tests)) (pack n))
+    ∃ (n : Nat) (tests : List Behavior), (∀ d ∈ tests, Packing.SafeTest n d) ∧
+      applyList (app (app (Algebra.denote f) (Packing.retraction n tests)) (Packing.sec n))
         (xs.map Algebra.denote) ≠ ⊥ := by
   obtain ⟨n, tests, hp, hr⟩ := callback_planned_approximation f xs h
   exact ⟨n, tests, fun d hd => (hp d hd).safe, hr⟩
@@ -301,7 +310,7 @@ theorem callback_exact_approximation (f : Term) (xs : List Term) (h : CallbackCo
     ∃ r s : Behavior, Algebra.comp r s = Algebra.denote .identity ∧
       applyList (app (app (Algebra.denote f) r) s) (xs.map Algebra.denote) ≠ ⊥ := by
   obtain ⟨n, tests, hs, hr⟩ := callback_safe_approximation f xs h
-  exact ⟨retraction n tests, pack n, retraction_exact n tests hs, hr⟩
+  exact ⟨Packing.retraction n tests, Packing.sec n, Packing.retraction_exact n tests hs, hr⟩
 
 theorem approximation : Approximation := by
   intro f xs h

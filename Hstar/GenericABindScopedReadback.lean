@@ -189,7 +189,8 @@ private theorem retract_readback_payload {n : Nat} (a : Nat) (σ : Nat → Expr 
     simp only [inputs, tail, List.length_append, List.length_map, List.length_replicate, hlen]
     exact Nat.add_sub_of_le hw
   obtain ⟨values, hvalues⟩ := ReadbackScope.exists_reverse_ofFn inputs hi
-  rw [decode_apply, hrep, List.append_assoc, applyList_append, Head.readback, readLambdas_round]
+  rw [flat_decode, decode_apply, hrep, List.append_assoc, applyList_append, Head.readback,
+    readLambdas_round]
   change _ ≤ applyList (((payload :: fields).foldl Expr.app (.atom (.sec a))).round zs |>.readRigids σ
     |>.denote atoms env) (tail ++ [payloadSelector w])
   have hterm (f : Expr 0) (xs : List (Expr 0)) :
