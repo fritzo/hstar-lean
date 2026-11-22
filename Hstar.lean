@@ -1,5 +1,6 @@
 module
 
+public import Hstar.ABasis
 public import Hstar.ABindBoxes
 public import Hstar.ABindFieldBoxes
 public import Hstar.ABindPacking

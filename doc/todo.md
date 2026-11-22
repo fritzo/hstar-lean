@@ -39,6 +39,27 @@ the `simple` variant, which checks a field by `r' (snd (r (u (s' BOT))))`
 instead of passing `K r'` as the selector. One nested case is missing
 within fuel 300,000.
 
+**AS4 (TOP in the decoder).** The decoder `r (u TOP) K` rejects a head
+with a narrower selector by placing TOP in its selector slot. Prove that
+this TOP is necessary, for example by refuting the variant with `BOT` (or
+with a fresh marker) in its place, or find a smaller term without it.
+Either answer sharpens the claim that the type checker needs only
+pairing, recursion and join.
+
+**AS5 (independence of the fixed-point clauses).** `Behavior.aSpecFix_iff`
+shows that `ASpec` is equivalent to Comp, Nat and the hypothesis-free
+clause `F a ⊑ a`, where `A = Y F`. Prove each of these three clauses
+independent, as `ALeastnessExamples` does for `ASpec`. The bottom
+behavior fails only the fixed-point clause. Check whether `⟨DIV, TOP⟩` and
+`A ⊔ P'` satisfy the fixed-point clause.
+
+**AS6 (Pomagma derives soundness of its definition).** The soundness half
+`Atm ⊑ A` uses only the pair projections, the head rule, strictness, and
+fixed-point induction. Check that Pomagma's `a.theory` rules derive it,
+for example from the widening law and the `⟨I, I⟩` instance of the
+admissible-pair rule. Completeness, `A ⊑ Atm`, is not expected to follow
+from the rules.
+
 ## Generic pair reducer obligations from Pomagma
 
 **N7 (recursive scoped matching readback).** A finite join of inspected

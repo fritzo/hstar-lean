@@ -618,6 +618,77 @@ info: 'Hstar.ASimpleIdentity.term_eq_A' depends on axioms: [propext, Classical.c
 #guard_msgs in
 #print axioms Hstar.ASimpleIdentity.term_eq_A
 /--
+info: Hstar.ASimpleIdentity.A_eq_iSup_widths : Hstar.Observation.Completion.A =
+  ⨆ n,
+    Hstar.Observation.Completion.embed
+      (Hstar.Algebra.pair (Hstar.ASimpleIdentity.retract Hstar.ASimpleIdentity.operator.fixed n)
+        (Hstar.ASimpleIdentity.idSec n))
+-/
+#guard_msgs in
+#check @Hstar.ASimpleIdentity.A_eq_iSup_widths
+/--
+info: 'Hstar.ASimpleIdentity.A_eq_iSup_widths' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ASimpleIdentity.A_eq_iSup_widths
+/--
+info: Hstar.Observation.Behavior.A_eq_iSup_widthPair : Hstar.Observation.Completion.A =
+  ⨆ n, Hstar.Observation.Completion.embed (Hstar.Observation.Behavior.widthPair n)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.A_eq_iSup_widthPair
+/--
+info: 'Hstar.Observation.Behavior.A_eq_iSup_widthPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.A_eq_iSup_widthPair
+/--
+info: Hstar.Observation.Behavior.aConstructor_head_le_iff_widthPair : ∀ (f : Hstar.Observation.Behavior)
+  (xs : List Hstar.Observation.Behavior) (z : Hstar.Observation.Behavior),
+  (Hstar.Observation.Behavior.aConstructor.app f).applyList xs ≤ z ↔
+    ∀ (n : ℕ),
+      ((f.app (Hstar.ASimpleIdentity.retract Hstar.Observation.Behavior.aConstructor n)).app
+              (Hstar.ASimpleIdentity.idSec n)).applyList
+          xs ≤
+        z
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aConstructor_head_le_iff_widthPair
+/--
+info: 'Hstar.Observation.Behavior.aConstructor_head_le_iff_widthPair' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aConstructor_head_le_iff_widthPair
+/--
+info: Hstar.Observation.Behavior.aSpecFix_iff : ∀ (a : Hstar.Observation.Behavior), a.ASpecFix ↔ a.ASpec
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aSpecFix_iff
+/--
+info: 'Hstar.Observation.Behavior.aSpecFix_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aSpecFix_iff
+/--
+info: Hstar.Observation.Behavior.aConstructor_widen_le : ∀ (f g : Hstar.Observation.Behavior),
+  (∀ (r s : Hstar.Observation.Behavior),
+      (g.app r).app s =
+        (f.app
+              (((Hstar.Algebra.denote Hstar.ASimple.retractStepTerm).app Hstar.Observation.Behavior.aConstructor).app
+                r)).app
+          ((Hstar.Algebra.denote Hstar.ASimple.sectionStep).app s)) →
+    Hstar.Observation.Behavior.aConstructor.app g ≤ Hstar.Observation.Behavior.aConstructor.app f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aConstructor_widen_le
+/--
+info: 'Hstar.Observation.Behavior.aConstructor_widen_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aConstructor_widen_le
+/--
 info: Hstar.AConstructor.boxFamilyTest_stage_one : (Hstar.AConstructor.stage 1).app
     (Hstar.Algebra.denote Hstar.Term.boxFamilyTest) =
   ⊤
@@ -5252,6 +5323,23 @@ info: 'Hstar.Observation.Behavior.aConstructor_k' depends on axioms: [propext, C
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.aConstructor_k
+/--
+info: Hstar.Observation.Behavior.aConstructor_widen_le : ∀ (f g : Hstar.Observation.Behavior),
+  (∀ (r s : Hstar.Observation.Behavior),
+      (g.app r).app s =
+        (f.app
+              (((Hstar.Algebra.denote Hstar.ASimple.retractStepTerm).app Hstar.Observation.Behavior.aConstructor).app
+                r)).app
+          ((Hstar.Algebra.denote Hstar.ASimple.sectionStep).app s)) →
+    Hstar.Observation.Behavior.aConstructor.app g ≤ Hstar.Observation.Behavior.aConstructor.app f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aConstructor_widen_le
+/--
+info: 'Hstar.Observation.Behavior.aConstructor_widen_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aConstructor_widen_le
 /--
 info: Hstar.Observation.Behavior.closure_div : Hstar.Observation.Behavior.div.closure = Hstar.Observation.Behavior.div
 -/

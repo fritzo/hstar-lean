@@ -86,10 +86,24 @@ for the identity seed. `ASimple.decode_le`, `arity_le`, and `field_le`
 prove them for the type-raising seed. Both proofs induct on the width, and
 `pair_le_fixed` places each width instance below the fixed point.
 
+## Consequences
+
+`Hstar/ABasis.lean` records what the definition says about A itself.
+
+- **Basis.** `A_eq_iSup_widthPair`: A is the join of the pairs
+  `(r_n, s_n)` obtained by widening `⟨I, I⟩` n times with `a := A`, and
+  `aConstructor_head_le_iff_widthPair` restricts the head rule to them.
+- **Widening law.** `aConstructor_widen_le`: `A r s. f r+ s+ ⊑ A f`. It is
+  in Pomagma's `a.theory`.
+- **DIV is derived.** `aConstructor_k` (`BasicTypes.lean`): `A K = DIV`, though
+  the term does not use DIV.
+- **Fixed-point clause.** `aSpecFix_iff`: in the Horn specification, the
+  admissible-pair clause may be replaced by `F a ⊑ a`, where `A = Y F`.
+
 ## Review
 
 ```sh
-lake build Hstar.ASimpleIdentity Hstar.ASimple
+lake build Hstar.ASimpleIdentity Hstar.ASimple Hstar.ABasis
 lake env leanchecker --fresh Hstar.ADefinable
 lake env lean --run scripts/paper_stats.lean
 ```

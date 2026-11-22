@@ -70,6 +70,29 @@ theorem aConstructor_head_trace_iff (f : Behavior) (xs : List Behavior) (args : 
   rw [traces_applyList_codes, aConstructor_callback_trace_iff]
   simp_rw [traces_applyList_codes]
 
+/-- Head contexts preserve a covering of traces by a family of behaviors. -/
+theorem head_trace_of_cover {ι : Sort*} {b : Behavior} {B : ι → Behavior}
+    (h : ∀ args ∈ b.traces, ∃ i, args ∈ (B i).traces) (f : Behavior) (xs : List Behavior)
+    {args : List Code} (ha : args ∈ (applyList (app b f) xs).traces) :
+    ∃ i, args ∈ (applyList (app (B i) f) xs).traces := by
+  have hrep : ∀ ys : List Behavior, ∃ cs : List Code, cs.map ofCode = ys := by
+    intro ys
+    induction ys with
+    | nil => exact ⟨[], rfl⟩
+    | cons x xs ih =>
+      obtain ⟨cs, rfl⟩ := ih
+      induction x using Quotient.inductionOn with | h x
+      exact ⟨x :: cs, rfl⟩
+  obtain ⟨cs, rfl⟩ := hrep xs
+  induction f using Quotient.inductionOn with | h f
+  change args ∈ (applyList (app b (ofCode f)) (cs.map ofCode)).traces at ha
+  rw [traces_applyList_codes, traces_app_code_iff] at ha
+  obtain ⟨i, hi⟩ := h _ ha
+  refine ⟨i, ?_⟩
+  change args ∈ (applyList (app (B i) (ofCode f)) (cs.map ofCode)).traces
+  rw [traces_applyList_codes, traces_app_code_iff]
+  exact hi
+
 /-- A callback followed by any fixed arguments is bounded exactly when
 all admissible pair instances are bounded. -/
 theorem aConstructor_head_le_iff (f : Behavior) (xs : List Behavior) (z : Behavior) :

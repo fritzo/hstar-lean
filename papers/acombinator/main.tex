@@ -183,10 +183,20 @@ $a$ is the denotation of $\Atm$; $a$ satisfies three universal Horn
 clauses in the language of application and order.
 \end{quote}
 
-The term $\Atm$ is a least fixed point. Its operator generates sections
-of increasing width and uses the recursive argument to test whether
-fields forward their variables (Section~\ref{sec:small-a}). The clauses
-characterize $\A$ independently of this construction. They were used
+The term $\Atm$ is a least fixed point that starts from the identity
+pair $\pair{\I}{\I}$ and repeatedly widens it
+(Section~\ref{sec:small-a}). It uses only pairing, recursion, the join
+$\J$, and the constants $\top$ and $\bot$. It has no integers, tags,
+arity tests or other primitives for type checking. Sections store their
+arguments in nested pairs. A retraction decodes a section by supplying
+$\top$ and discarding it with $\K$, and it checks each field with a pair
+taken from $\A$ itself. An operand of the wrong shape meets $\top$ in
+the decoder and is rejected. The term does not use $\Div$; conversely
+$\A\,\K=\A\,r\,s.\,r=\Div$, the greatest admissible retraction. The
+construction also explains why the $\Pi^0_2$ index set causes no
+difficulty: $\A$ is already the supremum of one explicit pair of each
+width, widened from $\pair{\I}{\I}$ (Corollary~\ref{cor:basis}). The
+clauses characterize $\A$ independently of this construction. They were used
 as inference rules in an automated equational reasoner~\cite{pomagma}
 before they were known to be complete, and the binder laws of
 Section~\ref{sec:A} are derived from them. The theorems have been checked
@@ -493,11 +503,51 @@ $\A\,c\,\bot\,\top\,\bot = \bot$ and $P'\,c\,\bot\,\top\,\bot =
 \top$. Thus $\A\obslt U$ and $U$ fails \eqref{horn:nat}.
 \end{remark}
 
+\begin{remark}[A fixed-point clause]\label{rem:fix}
+Write $F$ for the operator $\lambda a.\,\pair{\I}{\I}\sqcup\cdots$ of
+\eqref{eq:Atm}, so that $\Atm=\Y\,F$. In (c),
+clause \eqref{horn:pair} may be replaced by the clause
+\[
+  F\,a\obsle a, \tag{Fix}\label{horn:fix}
+\]
+which has no hypothesis. Clause \eqref{horn:fix} gives $\Atm\obsle a$ by
+fixed-point induction, and \eqref{horn:comp} and \eqref{horn:nat} give
+$a\obsle\A$ as before. Thus (c) is equivalent to: $a$ satisfies
+\eqref{horn:comp}, \eqref{horn:nat} and \eqref{horn:fix}. For
+reasoning, (c) is the stronger tool, since \eqref{horn:pair} places a
+given admissible pair below $\A$ in one step, while \eqref{horn:fix} only
+asserts closure under the seed and widening.
+\end{remark}
+
 \begin{remark}[Complexity]
 Observational comparison on closed terms is $\Pi^0_2$, so the literal
-Horn presentation has a $\Pi^0_3$ upper bound. Since it is equivalent to
-equality with a fixed term, the property it defines is in fact $\Pi^0_2$.
+Horn presentation has a $\Pi^0_3$ upper bound, because the premise of
+\eqref{horn:pair} is $\Pi^0_2$. The presentation of
+Remark~\ref{rem:fix} has no premise and is $\Pi^0_2$ as written.
 \end{remark}
+
+The term \eqref{eq:Atm} also gives a countable basis for the head rule.
+Let $r_0=s_0=\I$, and widen with $a=\A$:
+\[
+  r_{n+1} = \lambda u.\ r_n\,(u\,\top)\,\K \sqcup
+    \A\,r'\,s'.\ r_n\,(u\,(s'\,\bot))\,(\K\,r'),
+  \qquad
+  s_{n+1} = \lambda x\,y.\ s_n\,\pair{x}{y}.
+\]
+Thus $s_n\,x\,y_1\ldots y_n = \pair{\ldots\pair{\pair{x}{y_1}}{y_2}\ldots}{y_n}$.
+
+\begin{corollary}[Basis]\label{cor:basis}
+Each pair $(r_n,s_n)$ is admissible, and
+$\emb(\A) = \bigsqcup_n \emb\pair{r_n}{s_n}$ in $\Dhat$. Hence
+$\A\,f\,\vec x\obsle z$ if and only if $f\,r_n\,s_n\,\vec x\obsle z$ for
+every $n$.
+\end{corollary}
+
+The supremum \eqref{eq:A} ranges over a set that is not even
+semidecidable. The corollary replaces it by an effectively generated
+family. Each observation of $\A$ is an observation of a single
+$\pair{r_n}{s_n}$, so one sealing discipline of each width serves every
+admissible pair.
 
 A fourth description, by reduction, is Theorem~\ref{thm:generic}. It is
 stated separately because it refers to an extension of the calculus,
@@ -527,6 +577,17 @@ followed immediately by unsealing has no effect under the binder, and the
 binder can then be removed. It is a fusion law in the sense of
 deforestation~\cite{gill1993short}, and it is the main tool for computing
 with types built from $\A$.
+
+Admissible pairs are also closed under the widening step of
+\eqref{eq:Atm}, taken with $a=\A$. Writing
+$r^+=\lambda u.\,r\,(u\,\top)\,\K\sqcup\A\,r'\,s'.\,r\,(u\,(s'\,\bot))\,(\K\,r')$
+and $s^+=\lambda x\,y.\,s\,\pair{x}{y}$,
+\begin{equation}\label{eq:widen}
+  \A\,r\,s.\,M[r^+/r,\,s^+/s] \;\obsle\; \A\,r\,s.\,M .
+\end{equation}
+Like the closure of admissible pairs under composition, this law
+produces new admissible pairs from old ones. Together with $\pair{\I}{\I}$
+it generates the basis of Corollary~\ref{cor:basis}.
 
 Two further laws fail. The binder does not move into an argument: for
 arbitrary $g$ only the inequality \eqref{horn:nat} holds, because of
@@ -1098,11 +1159,11 @@ arguments below.
 Approximation proceeds by mutual induction on head exposures and finite
 forwarding defects in a successful run. Widths leave enough room for all
 observed head shifts and distinguish the names that occur in the run.
-A rejection probe puts $\bot$ in the target section's selector slot
-and takes the mismatching head to $\top$. For a mismatching section,
-the width and arity place $\top$ in its selector slot. The probe
-applies $\Div$ to the result. To expose a forwarding defect in one
-field, it supplies a fresh packed value
+A rejection probe sends the target section to $\bot$ and takes a
+mismatching head to $\top$. For the flat sections $P_n$ it places $\top$
+in the mismatching selector slot and applies the arity test $\Div$; the
+identity sections below need no arity test. To expose a forwarding
+defect in one field, a probe supplies a fresh packed value
 $P_m\,\bot$ to the corresponding binder and selects that field with a
 recursive discriminator for $P_m\,\bot$. Every probe is safe for its
 target section. All probes for one name contribute to a single
@@ -1149,10 +1210,7 @@ and each pair $\pair{r'}{s'}\obsle a$, the forwarding test
   \lambda u.\ u\,\top^{i-1}\,(s'\,\bot)\,\top^{n-i}\,\K^{n-i}\,(\K\,r')\,\K^{i-1}.
 \]
 The term has $4{,}289$ combinator leaves after expanding to $\Sc$, $\K$
-and $\J$. Replacing the seed by the type-raising pair
-$\pair{\lambda u.\,u\,\I\sqcup\Div\,(u\,\bot)}{\lambda x\,k.\,k\,x}$, whose
-retraction contains an arity test, gives a term with $4{,}837$ leaves that
-also denotes $\A$.
+and $\J$.
 
 \paragraph{Equality with the supremum.}
 For soundness, suppose $\emb(a)\obsle\A$ and $(r,s)$ is admissible. The
@@ -1184,13 +1242,14 @@ $a=\den{\Atm}$. Each width instance $\pair{r_n}{s_n}$ lies below $a$ by
 the fixed point equation. Induct on the probes. In a field probe the
 pair $\pair{r_m}{s_m}\obsle a$ supplies the marker, its retraction bounds
 the discriminator, and the remaining fields are bounded by $\top$. Thus
-$r_n$ bounds the decoder and every test in the witness at width $n$, and
-trace coverage gives $\A\obsle\emb\den{\Atm}$. For the type-raising seed,
-the arity test of its retraction bounds the arity probes instead.
+$r_n$ bounds the decoder and every test in the witness at width $n$.
+Trace coverage then places $\A$ below the join of the width instances,
+which proves Corollary~\ref{cor:basis} and $\A\obsle\emb\den{\Atm}$.
 
-The original proof of Theorem~\ref{thm:main} used the flat sections $P_n$
-and a loop over widths with five arguments. That term, with $18{,}924$
-leaves, also denotes $\A$.
+Two earlier terms also denote $\A$, and both use $\Div$: one seeded by
+the type-raising pair
+$\pair{\lambda u.\,u\,\I\sqcup\Div\,(u\,\bot)}{\lambda x\,k.\,k\,x}$
+($4{,}837$ leaves), and a loop over flat widths ($18{,}924$ leaves).
 
 \subsection{Closed programs and contextual comparison}
 
@@ -1224,7 +1283,8 @@ $g\,(f\,r\,s)\obsle g\,(\A\,f)$ by monotonicity. Clause
 follows from the definition of the supremum.
 
 The converse is the harder direction. Let $a$ satisfy the clauses.
-\eqref{horn:pair} gives $\A\obsle a$. For $a\obsle\A$:
+\eqref{horn:pair} gives $\A\obsle a$, and so does \eqref{horn:fix} of
+Remark~\ref{rem:fix}, by fixed-point induction. For $a\obsle\A$:
 \begin{enumerate}
 \item By \eqref{horn:nat}, $a$ is natural for the product signature and
   is fixed by the raw product cast $T_{(2)}$.
@@ -1549,12 +1609,17 @@ Theorem~\ref{thm:main} & \lean{Behavior.a_tfae} \\
 \quad (a)$\Leftrightarrow$(b) & \lean{Completion.aConstructor_eq_A} \\
 \quad (b)$\Leftrightarrow$(c) & \lean{Behavior.eq_aConstructor_of_aSpec}, \lean{aSpec_aConstructor} \\
 Head rule \eqref{eq:head} & \lean{Behavior.aConstructor_head_le_iff} \\
+Corollary~\ref{cor:basis} & \lean{Behavior.widthPair_admissible}, \lean{A_eq_iSup_widthPair}, \\
+ & \quad \lean{aConstructor_head_le_iff_widthPair} \\
+Remark~\ref{rem:fix} & \lean{Behavior.aSpecFix_iff}, \lean{eq_aConstructor_of_aSpecFix} \\
+$\A\,\K=\Div$ & \lean{Behavior.aConstructor_k} \\
 Completion, \eqref{eq:fix} & \lean{Completion.embed_le_iff}, \lean{Completion.embed_fixed} \\
 Corollary~\ref{cor:callback-bound} & \lean{Behavior.aTheory_bound_of_comp_natural} \\
 Horn clause independence & \lean{Behavior.ALeastnessExample.composition_clause_independent}, \\
  & \quad \lean{naturality_clause_independent}, \lean{inclusion_clause_independent} \\
 Binder laws \eqref{eq:const}--\eqref{eq:eta} & \lean{Behavior.aBind_constant}, \lean{aBind_comp}, \lean{aBind_fusion}, \\
  & \quad \lean{aBind_head}, \lean{aBind_sup}, \lean{aBind_preservesJoin_comm}, \lean{aBind_pair} \\
+Widening \eqref{eq:widen} & \lean{Behavior.aConstructor_widen_le} \\
 Strict sharing \eqref{eq:share} & \lean{Behavior.aBind_duplicate_strict} \\
 $\A\,r\,s.\,\K=\K$, not a closure & \lean{TypeConstruction.Examples.a_badGenerator_not_closure} \\
 $\Div=\V\,\K$, \eqref{eq:div} & \lean{Behavior.div}, \lean{div_fixed_iff} \\
@@ -1597,7 +1662,7 @@ Recursive term \eqref{eq:Atm} & \lean{ASimpleIdentity.term_eq_A}, \lean{Term.aCo
 \quad rejection & \lean{GenericABind.mismatch_reject}, \lean{Label.width_band}, \\
  & \quad \lean{ASimpleIdentity.pSec_reject} \\
 \quad other sections & \lean{GenericABind.Packing}, \lean{ASimpleIdentity.packing}, \\
- & \quad \lean{AConstructor.A_le_embed_of_packed} \\
+ & \quad \lean{AConstructor.A_le_iSup_packed}, \lean{ASimpleIdentity.A_le_iSup_widths} \\
 Type-raising seed & \lean{ASimple.term_eq_A}, \lean{ASimple.arity_le} \\
 Flat width loop & \lean{AConstructor.term_eq_A}, \lean{A_le_embed_of_widths} \\
 Strict box separation & \lean{Completion.boxPairs_lt_A} \\

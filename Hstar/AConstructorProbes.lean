@@ -6,6 +6,7 @@ import Mathlib.Data.List.OfFn
 import Hstar.AdjointPairs
 public import Hstar.ScopedExpr
 import Hstar.GenericABindBasis
+import Mathlib.Order.CompleteLattice.Basic
 
 /-! Forwarding through one fresh pair suffices for each field in the
 finite head-replay plans. -/
@@ -203,6 +204,30 @@ theorem plannedTest_le_packed [GenericABind.Packing] {R : Nat → Behavior}
   | field i hlen hm hs _ ih => exact fieldProbe_le_packed hfield i hlen hm hs ih
   | fieldDecode i hlen hm hs => exact fieldProbe_le_packed hfield i hlen hm hs (hdecode _ hm)
 
+/-- A is below the join of one packed pair per positive width, provided
+each retraction has the decoder, the packing's rejection tests, and
+forwarding tests whose discriminators are the family's own retractions. -/
+theorem A_le_iSup_packed [GenericABind.Packing] (R : Nat → Behavior)
+    (hdecode : ∀ n, 0 < n → GenericABind.Packing.decode n ≤ R n)
+    (hreject : ∀ n d, 0 < n → GenericABind.Packing.RejectTest n d → d ≤ R n)
+    (hfield : ∀ n m (i : Fin n), 0 < m → stackMap (fields i (app (GenericABind.Packing.sec m) ⊥) ++
+      GenericABind.Packing.fieldTail n i (R m)) ≤ R n) :
+    Completion.A ≤ ⨆ n : {n : Nat // 0 < n},
+      Completion.embed (Algebra.pair (R n.1) (GenericABind.Packing.sec n.1)) := by
+  rw [Completion.A_eq_sSup_plannedPairs]
+  apply sSup_le
+  rintro _ ⟨n, tests, hn, hs, rfl⟩
+  refine le_trans ?_ (le_iSup (fun n : {n : Nat // 0 < n} =>
+    Completion.embed (Algebra.pair (R n.1) (GenericABind.Packing.sec n.1))) ⟨n, hn⟩)
+  apply (Completion.embed_le_iff _ _).mpr
+  refine pair_mono ?_ le_rfl
+  induction tests with
+  | nil => exact hdecode n hn
+  | cons d ds ih =>
+    change d ⊔ GenericABind.Packing.retraction n ds ≤ R n
+    exact sup_le (plannedTest_le_packed hreject hdecode hfield (hs d List.mem_cons_self))
+      (ih (fun e he => hs e (List.mem_cons_of_mem _ he)))
+
 /-- A is below every behavior containing, for each positive width, one
 pair whose retraction has the decoder, the packing's rejection tests, and
 forwarding tests whose discriminators are the family's own retractions. -/
@@ -212,18 +237,9 @@ theorem A_le_embed_of_packed [GenericABind.Packing] {a : Behavior} (R : Nat → 
     (hreject : ∀ n d, 0 < n → GenericABind.Packing.RejectTest n d → d ≤ R n)
     (hfield : ∀ n m (i : Fin n), 0 < m → stackMap (fields i (app (GenericABind.Packing.sec m) ⊥) ++
       GenericABind.Packing.fieldTail n i (R m)) ≤ R n) :
-    Completion.A ≤ Completion.embed a := by
-  rw [Completion.A_eq_sSup_plannedPairs]
-  apply sSup_le
-  rintro _ ⟨n, tests, hn, hs, rfl⟩
-  apply (Completion.embed_le_iff _ _).mpr
-  refine (pair_mono ?_ le_rfl).trans (hpair n hn)
-  induction tests with
-  | nil => exact hdecode n hn
-  | cons d ds ih =>
-    change d ⊔ GenericABind.Packing.retraction n ds ≤ R n
-    exact sup_le (plannedTest_le_packed hreject hdecode hfield (hs d List.mem_cons_self))
-      (ih (fun e he => hs e (List.mem_cons_of_mem _ he)))
+    Completion.A ≤ Completion.embed a :=
+  (A_le_iSup_packed R hdecode hreject hfield).trans
+    (iSup_le fun n => (Completion.embed_le_iff _ _).mpr (hpair n.1 n.2))
 
 /-- A is the least behavior containing all its own width instances.
 The packed-pair basis reduces the comparison to finite replay tests. -/

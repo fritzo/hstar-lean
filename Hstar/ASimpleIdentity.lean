@@ -3,6 +3,7 @@ module
 public import Hstar.ASimple
 import Hstar.BohmStrictness
 import Mathlib.Data.List.Forall2
+import Mathlib.Order.CompleteLattice.Basic
 
 /-! A simpler recursive definition of A, seeded by the identity pair.
 
@@ -29,7 +30,7 @@ open GenericABind
 open ASimple (sectionStep sectionStep_apply nest nest_concat nest_peel kk ii pair_kk_app
   retractStepTerm retractStep_apply checkTerm check_apply widenTerm widen_apply widen_admissible
   fields_zero fields_succ)
-open AConstructor (fields A_le_embed_of_packed app_eq_bot_of_embed_le_A)
+open AConstructor (fields A_le_iSup_packed app_eq_bot_of_embed_le_A)
 
 local infixl:75 " @@ " => Expr.app
 local notation "tm[" t "]" => Expr.const t
@@ -408,8 +409,12 @@ theorem pSec_pair_le_fixed (n : Nat) (hn : 0 < n) :
   exact pair_le_fixed (n + 1)
 
 attribute [local instance] packing in
-theorem A_le_embed_fixed : Completion.A ≤ Completion.embed (fixed operator) := by
-  apply A_le_embed_of_packed (retract (fixed operator)) pSec_pair_le_fixed
+/-- Completeness in basis form: A lies below the join of the width
+instances of any `a` containing its own positive-width pairs. -/
+theorem A_le_iSup_widths {a : Behavior}
+    (hpair : ∀ m, 0 < m → Algebra.pair (retract a m) (pSec m) ≤ a) :
+    Completion.A ≤ ⨆ n, Completion.embed (Algebra.pair (retract a n) (idSec n)) := by
+  refine le_trans (A_le_iSup_packed (retract a) ?_ ?_ ?_) ?_
   · intro n hn
     obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
     apply Algebra.le_of_app_le
@@ -424,18 +429,34 @@ theorem A_le_embed_fixed : Completion.A ≤ Completion.embed (fixed operator) :=
     rw [stackMap_apply]
     refine le_trans (applyList_mono₂ le_rfl
       (List.rel_append (List.forall₂_same.mpr (fun _ _ => le_rfl)) (fieldTail_mono n i (decStack_le hm))))
-      (field_le pSec_pair_le_fixed hm n i u)
+      (field_le hpair hm n i u)
   · intro n m i hm
     apply Algebra.le_of_app_le
     intro u
     change app (stackMap _) u ≤ app (retract _ n) u
     rw [stackMap_apply]
-    exact field_le pSec_pair_le_fixed hm n i u
+    exact field_le hpair hm n i u
+  · refine iSup_le fun ⟨n, hn⟩ => ?_
+    obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
+    exact le_iSup (fun n => Completion.embed (Algebra.pair (retract a n) (idSec n))) (n + 1)
+
+theorem A_le_embed_fixed : Completion.A ≤ Completion.embed (fixed operator) :=
+  (A_le_iSup_widths pSec_pair_le_fixed).trans
+    (iSup_le fun n => (Completion.embed_le_iff _ _).mpr (pair_le_fixed n))
 
 /-- The identity-seeded recursive term denotes the specified completed
 supremum. -/
 theorem term_eq_A : Completion.embed (Algebra.denote term) = Completion.A := by
   rw [denote_term]
   exact le_antisymm embed_fixed_le_A A_le_embed_fixed
+
+/-- Basis: A is the join of one explicit admissible pair per width,
+widened `n` times from the identity pair with `a := A`. -/
+theorem A_eq_iSup_widths : Completion.A =
+    ⨆ n, Completion.embed (Algebra.pair (retract (fixed operator) n) (idSec n)) := by
+  apply le_antisymm (A_le_iSup_widths pSec_pair_le_fixed)
+  refine iSup_le fun n => ?_
+  rw [← embed_fixed_le_A.antisymm A_le_embed_fixed]
+  exact (Completion.embed_le_iff _ _).mpr (pair_le_fixed n)
 
 end Hstar.ASimpleIdentity

@@ -44,7 +44,11 @@ specification, see [A characterizations](a-characterizations.md).
   and `term_eq_A`.
 - [`ASimpleIdentity.lean`](../Hstar/ASimpleIdentity.lean): the canonical
   identity-seeded recursive term, its packing with a decoding rejection
-  test, and `term_eq_A`.
+  test, `term_eq_A`, and the basis `A_eq_iSup_widths`.
+- [`ABasis.lean`](../Hstar/ABasis.lean): consequences of the identity-seeded
+  term: the width basis and head rule over it, closure of admissible pairs
+  under widening, and the hypothesis-free fixed-point form
+  `ASpecFix` of the Horn specification.
 - [`GenericABind.lean`](../Hstar/GenericABind.lean): locally nameless head
   machine with finite structural forwarding defects.
   [`GenericABindPure.lean`](../Hstar/GenericABindPure.lean) checks the SKJ
