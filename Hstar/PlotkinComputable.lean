@@ -22,6 +22,10 @@ open Hstar.Plotkin (idB id_app)
 open Hstar.ClosedLambda
 open scoped Hstar.ClosedLambda
 
+/-- Closes the case of a malformed tree, which every check rejects. -/
+local macro "malformed " u:ident f:ident : tactic => `(tactic|
+  (rw [$u:ident]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_; simp [$f:ident, boolB]))
+
 /-! ## Boolean programs -/
 
 /-- `P` computes the binary boolean function `f` on codes. -/
@@ -125,22 +129,14 @@ theorem sv_spec {ca cb : Behavior} {fa fb : Term → Term → Bool} (ha : IsB2 c
       refine (shape_join f g _ _ _).trans ?_
       rw [svJn_apply, sv_spec ha hb p q f, sv_spec ha hb p q g, and_boolB]
       simp only [stepVs]
-  | .s => by
-      rw [sv_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_; simp [stepVs, boolB]
-  | .k => by
-      rw [sv_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_; simp [stepVs, boolB]
-  | .j => by
-      rw [sv_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_; simp [stepVs, boolB]
-  | .app .s _ => by
-      rw [sv_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_; simp [stepVs, boolB]
-  | .app .k _ => by
-      rw [sv_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_; simp [stepVs, boolB]
-  | .app .j _ => by
-      rw [sv_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_; simp [stepVs, boolB]
-  | .app (.app .s _) _ => by
-      rw [sv_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_; simp [stepVs, boolB]
-  | .app (.app (.app _ _) _) _ => by
-      rw [sv_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_; simp [stepVs, boolB]
+  | .s => by malformed sv_unfold stepVs
+  | .k => by malformed sv_unfold stepVs
+  | .j => by malformed sv_unfold stepVs
+  | .app .s _ => by malformed sv_unfold stepVs
+  | .app .k _ => by malformed sv_unfold stepVs
+  | .app .j _ => by malformed sv_unfold stepVs
+  | .app (.app .s _) _ => by malformed sv_unfold stepVs
+  | .app (.app (.app _ _) _) _ => by malformed sv_unfold stepVs
 
 /-- `\ca cb h p q. svC ca cb p q h`. -/
 def consSt : Behavior := lam5 (cst svC ⋆ v4 ⋆ v3 ⋆ v1 ⋆ v0 ⋆ v2)
@@ -179,30 +175,14 @@ theorem consF_spec {ca cb : Behavior} {fa fb : Term → Term → Bool} (ha : IsB
         unfold consJn; beta
       rw [hs, consF_spec ha hb y f, consF_spec ha hb y g, and_boolB]
       simp only [consArr]
-  | .s => by
-      rw [cons_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
-      simp [consArr, boolB]
-  | .k => by
-      rw [cons_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
-      simp [consArr, boolB]
-  | .j => by
-      rw [cons_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
-      simp [consArr, boolB]
-  | .app .s _ => by
-      rw [cons_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
-      simp [consArr, boolB]
-  | .app .k _ => by
-      rw [cons_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
-      simp [consArr, boolB]
-  | .app .j _ => by
-      rw [cons_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
-      simp [consArr, boolB]
-  | .app (.app .s _) _ => by
-      rw [cons_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
-      simp [consArr, boolB]
-  | .app (.app (.app _ _) _) _ => by
-      rw [cons_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
-      simp [consArr, boolB]
+  | .s => by malformed cons_unfold consArr
+  | .k => by malformed cons_unfold consArr
+  | .j => by malformed cons_unfold consArr
+  | .app .s _ => by malformed cons_unfold consArr
+  | .app .k _ => by malformed cons_unfold consArr
+  | .app .j _ => by malformed cons_unfold consArr
+  | .app (.app .s _) _ => by malformed cons_unfold consArr
+  | .app (.app (.app _ _) _) _ => by malformed cons_unfold consArr
 
 /-- The consistency check at each type. -/
 def consP : Ty → Behavior
@@ -254,30 +234,14 @@ theorem vF_spec {va vb c : Behavior} {fa fb : Term → Bool} {fc : Term → Term
         unfold vJn; beta
       rw [hs, vF_spec ha hb hc f, vF_spec ha hb hc g, hc, and_boolB, and_boolB]
       simp only [validArr, Bool.and_assoc]
-  | .s => by
-      rw [v_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
-      simp [validArr, boolB]
-  | .k => by
-      rw [v_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
-      simp [validArr, boolB]
-  | .j => by
-      rw [v_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
-      simp [validArr, boolB]
-  | .app .s _ => by
-      rw [v_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
-      simp [validArr, boolB]
-  | .app .k _ => by
-      rw [v_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
-      simp [validArr, boolB]
-  | .app .j _ => by
-      rw [v_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
-      simp [validArr, boolB]
-  | .app (.app .s _) _ => by
-      rw [v_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
-      simp [validArr, boolB]
-  | .app (.app (.app _ _) _) _ => by
-      rw [v_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
-      simp [validArr, boolB]
+  | .s => by malformed v_unfold validArr
+  | .k => by malformed v_unfold validArr
+  | .j => by malformed v_unfold validArr
+  | .app .s _ => by malformed v_unfold validArr
+  | .app .k _ => by malformed v_unfold validArr
+  | .app .j _ => by malformed v_unfold validArr
+  | .app (.app .s _) _ => by malformed v_unfold validArr
+  | .app (.app (.app _ _) _) _ => by malformed v_unfold validArr
 
 /-- The validity check at each type. -/
 def validP : Ty → Behavior

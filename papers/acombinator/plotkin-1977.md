@@ -162,7 +162,8 @@ is his existential constant, and `d => e` is his step function.
   target.** Adding TOP to the booleans gives `tt | ff` a value and so creates
   elements such as `h` that have no counterpart in Plotkin's flat model. Lemma
   4.5 cannot be assumed to carry over to types containing TOP.
-- Plotkin needs two additions, `:>` and `EXISTS`. Whether `J` with `Y` does the
-  work of both is open here. On semibooleans `EXISTS` looks like a join over an
-  enumeration, but its `ff` clause is not a plain join.
+- Plotkin needs two additions, `:>` and `EXISTS`. `J` with `Y` does the work of
+  both: `PlotkinFlat.definable_iff_re` proves that closed SKJ terms realize exactly
+  his computable elements, over a flat domain of codes in place of his naturals.
+  The `ff` clause of `EXISTS` is one extra join branch.
 - Lemma 4.5 is the proof template for finite definability over flat booleans.

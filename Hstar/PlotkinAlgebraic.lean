@@ -267,20 +267,23 @@ theorem part_bounded_lub {α : Type} {f g k : Part α} (hf : f ≤ k) (hg : g �
     · exact fun v hv => absurd (Part.dom_iff_mem.mpr ⟨v, hv⟩) hd
     · exact le_rfl
 
+/-- Pointwise least upper bounds of two functions form a continuous function. -/
+theorem plub_of_pointwise {a b : Ty} {f g : (arr a b).dom}
+    (hex : ∀ x, ∃ h, PLub b (ap f x) (ap g x) h) : ∃ h, PLub (arr a b) f g h := by
+  choose H hH using hex
+  have hle (x : a.dom) : ap f x ≤ H x ∧ ap g x ≤ H x := (plub_le b (hH x)).mp le_rfl
+  have hm : Monotone H := fun x y hxy => (plub_le b (hH x)).mpr
+    ⟨(ap_mono f hxy).trans (hle y).1, (ap_mono g hxy).trans (hle y).2⟩
+  exact ⟨mkC H hm fun c z hz => (plub_le b (hH _)).mpr
+    ⟨ap_ωSup_le f c z fun i => (hle _).1.trans (hz i),
+      ap_ωSup_le g c z fun i => (hle _).2.trans (hz i)⟩, fun x => hH x⟩
+
 /-- Bounded pairs have pointwise least upper bounds. -/
 theorem exists_plub : ∀ (σ : Ty) {f g k : σ.dom}, f ≤ k → g ≤ k → ∃ h, PLub σ f g h
   | .o, _, _, _, hf, hg => part_bounded_lub (α := Bool) hf hg
   | .iota, _, _, _, hf, hg => part_bounded_lub (α := Term) hf hg
-  | .arr a b, f, g, k, hf, hg => by
-      have hex (x : a.dom) : ∃ h, PLub b (ap f x) (ap g x) h :=
-        exists_plub b (le_arr.mp hf x) (le_arr.mp hg x)
-      choose H hH using hex
-      have hle (x : a.dom) : ap f x ≤ H x ∧ ap g x ≤ H x := (plub_le b (hH x)).mp le_rfl
-      have hm : Monotone H := fun x y hxy => (plub_le b (hH x)).mpr
-        ⟨(ap_mono f hxy).trans (hle y).1, (ap_mono g hxy).trans (hle y).2⟩
-      refine ⟨mkC H hm fun c z hz => (plub_le b (hH _)).mpr
-        ⟨ap_ωSup_le f c z fun i => (hle _).1.trans (hz i),
-          ap_ωSup_le g c z fun i => (hle _).2.trans (hz i)⟩, fun x => hH x⟩
+  | .arr _ b, _, _, _, hf, hg => plub_of_pointwise fun x =>
+      exists_plub b (le_arr.mp hf x) (le_arr.mp hg x)
 
 /-! ## Compact elements are finite -/
 

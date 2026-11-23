@@ -437,27 +437,15 @@ theorem part_lub_mem {α : Type} {f g j : Part α} (hl : IsLUB ({f, g} : Set (Pa
   have hle : j ≤ Part.none := hl.2 (by rintro x (rfl | rfl) <;> simp [hf, hg])
   exact Part.notMem_none v (hle v hv)
 
-/-- Pointwise compatible functions have a pointwise least upper bound. -/
-theorem exists_plub_arr {a b : Ty} {f g : (arr a b).dom}
-    (h : ∀ x, Compat (ap f x) (ap g x)) : ∃ j, PLub (arr a b) f g j := by
-  have hex (x : a.dom) : ∃ j, PLub b (ap f x) (ap g x) j := by
-    obtain ⟨k, h1, h2⟩ := h x
-    exact exists_plub b h1 h2
-  choose H hH using hex
-  have hle (x : a.dom) : ap f x ≤ H x ∧ ap g x ≤ H x := (plub_le b (hH x)).mp le_rfl
-  have hm : Monotone H := fun x y hxy => (plub_le b (hH x)).mpr
-    ⟨(ap_mono f hxy).trans (hle y).1, (ap_mono g hxy).trans (hle y).2⟩
-  exact ⟨mkC H hm fun c z hz => (plub_le b (hH _)).mpr
-    ⟨ap_ωSup_le f c z fun i => (hle _).1.trans (hz i),
-      ap_ωSup_le g c z fun i => (hle _).2.trans (hz i)⟩, fun x => hH x⟩
-
 theorem compat_arr {a b : Ty} {f g : (arr a b).dom} :
     Compat f g ↔ ∀ x, Compat (ap f x) (ap g x) := by
   constructor
   · rintro ⟨k, h1, h2⟩ x
     exact ⟨ap k x, le_arr.mp h1 x, le_arr.mp h2 x⟩
   · intro h
-    obtain ⟨j, hj⟩ := exists_plub_arr h
+    obtain ⟨j, hj⟩ := plub_of_pointwise fun x =>
+      let ⟨_, h1, h2⟩ := h x
+      exists_plub b h1 h2
     obtain ⟨h1, h2⟩ := (plub_le (arr a b) hj).mp le_rfl
     exact ⟨j, h1, h2⟩
 
