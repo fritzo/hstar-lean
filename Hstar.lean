@@ -8,6 +8,7 @@ public import Hstar.AConstructorProbes
 public import Hstar.AConstructorProgram
 public import Hstar.AConstructorExamples
 public import Hstar.ABindLocalBounds
+public import Hstar.ConvergenceUndecidable
 public import Hstar.GenericABindAdequacy
 public import Hstar.GenericABindBasis
 public import Hstar.GenericABindSemantics
@@ -42,8 +43,10 @@ public import Hstar.GenericABindClosedRetraction
 public import Hstar.GenericABindScopedRetraction
 public import Hstar.ClosedHeadSearch
 public import Hstar.ClosedHeadLoops
+public import Hstar.PartrecCompiler
 public import Hstar.Plotkin
 public import Hstar.PlotkinAlgebraic
+public import Hstar.PlotkinComputable
 public import Hstar.PlotkinModel
 public import Hstar.PlotkinNat
 public import Hstar.SeededFixedPoint

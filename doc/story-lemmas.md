@@ -48,7 +48,7 @@ A finite model of joins of decision trees gives 4019 tables on all of
 `BOOL -> BOOL -> BOOL`, equal to the monotone sequential tables. That count
 was computed by script and is not a Lean theorem.
 
-## ST2: the SEMI wall (reduction proved)
+## ST2: the SEMI wall (proved)
 
 `SemiWall` proves, for closed terms:
 
@@ -59,10 +59,10 @@ t converges     iff  not (DIV t <= I)
 ```
 
 So comparison with I and divergence are many-one equivalent, and `f <= I`
-is co-semidecidable. Undecidability then follows from the classical
-undecidability of solvability (Scott-Curry), which is not formalized here
-and remains in [todo.md](todo.md). Given it, the admissible pairs are not
-recursively enumerable.
+is co-semidecidable. `PartrecCompiler.convergence_undecidable` proves
+convergence undecidable by compiling a universal function into SKJ.
+`le_identity_not_re` and `admissible_not_re` conclude that neither `t <= I`
+nor the admissible pairs are recursively enumerable.
 
 ## ST3: `DIV = V K` (already proved)
 

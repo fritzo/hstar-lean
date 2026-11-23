@@ -5835,6 +5835,69 @@ info: 'Hstar.PlotkinNat.model_embedding' depends on axioms: [propext, Classical.
 #guard_msgs in
 #print axioms Hstar.PlotkinNat.model_embedding
 /--
+info: @Hstar.PlotkinNat.enumerable_definable : ∀ {σ : Hstar.PlotkinNat.Ty} {d : σ.dom.carrier},
+  Hstar.PlotkinNat.IsEnumerable σ d → ∃ t, Hstar.PlotkinNat.Realizes σ d (Hstar.Algebra.denote t)
+-/
+#guard_msgs in
+#check @Hstar.PlotkinNat.enumerable_definable
+/--
+info: 'Hstar.PlotkinNat.enumerable_definable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PlotkinNat.enumerable_definable
+/--
+info: @Hstar.PlotkinNat.computable_definable : ∀ {σ : Hstar.PlotkinNat.Ty} {d : σ.dom.carrier},
+  Hstar.PlotkinNat.IsComputable σ d → ∃ t, Hstar.PlotkinNat.Realizes σ d (Hstar.Algebra.denote t)
+-/
+#guard_msgs in
+#check @Hstar.PlotkinNat.computable_definable
+/--
+info: 'Hstar.PlotkinNat.computable_definable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PlotkinNat.computable_definable
+/--
+info: Hstar.PartrecCompiler.compile_spec : ∀ (c : Nat.Partrec.Code) (n : ℕ),
+  (Hstar.PartrecCompiler.compile c).app (Hstar.Plotkin.num n) = Hstar.PlotkinNat.natCode.val (c.eval n)
+-/
+#guard_msgs in
+#check @Hstar.PartrecCompiler.compile_spec
+/--
+info: 'Hstar.PartrecCompiler.compile_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PartrecCompiler.compile_spec
+/--
+info: Hstar.PartrecCompiler.convergence_undecidable : ¬ComputablePred Hstar.PartrecCompiler.ConvergesCode
+-/
+#guard_msgs in
+#check @Hstar.PartrecCompiler.convergence_undecidable
+/--
+info: 'Hstar.PartrecCompiler.convergence_undecidable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PartrecCompiler.convergence_undecidable
+/--
+info: Hstar.PartrecCompiler.le_identity_not_re : ¬REPred Hstar.PartrecCompiler.LeIdentityCode
+-/
+#guard_msgs in
+#check @Hstar.PartrecCompiler.le_identity_not_re
+/--
+info: 'Hstar.PartrecCompiler.le_identity_not_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PartrecCompiler.le_identity_not_re
+/--
+info: Hstar.PartrecCompiler.admissible_not_re : ¬REPred Hstar.PartrecCompiler.AdmissibleCode
+-/
+#guard_msgs in
+#check @Hstar.PartrecCompiler.admissible_not_re
+/--
+info: 'Hstar.PartrecCompiler.admissible_not_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PartrecCompiler.admissible_not_re
+/--
 info: Hstar.Observation.le_identity_iff_not_converges : ∀ (t : Hstar.Term),
   Hstar.Algebra.denote t ≤ Hstar.Algebra.denote Hstar.Term.identity ↔
     ¬Hstar.Observation.Converges

@@ -115,24 +115,30 @@ at `k`. Lifted through arrows, the unfoldings realize finite projections of `D`.
 A convergent observation of `flatNat` uses a finite unfolding, which shows that
 every typed program acts continuously.
 
-**PL6 (computable elements).** Every computable element of `D sigma`, in
-Plotkin's sense that the finite elements below it form an r.e. set, is realized
-by a closed SKJ term. This is the analogue of his Theorem 5.1, with `J` and `Y`
-alone in place of his `:>` and `EXISTS`. It needs a compiler from a standard
-model of computation to SKJ, which also resolves ST2.
+**PL6 (computable elements). Proved: `PlotkinNat.computable_definable`.** Every
+computable element of `D sigma`, in Plotkin's sense that the finite elements below
+it form an r.e. set, is realized by a closed SKJ term. This is the analogue of his
+Theorem 5.1, with `J` and `Y` alone in place of his `:>` and `EXISTS`.
 
-The statement splits into these steps.
-
-- **PL6a (compiler).** For each `c : Nat.Partrec.Code` there is a closed SKJ term
-  `T` with `T n = c.eval n` on Scott numerals, and `T n = BOT` where `c.eval n`
-  is undefined.
-- **PL6b (undecidability, ST2).** Convergence of closed SKJ terms, under a
-  concrete numbering of terms, is not a computable predicate.
-- **PL6c (uniform decoding).** Number the finite elements by trees of steps and
-  joins. One closed SKJ program per type decodes a number into the element's
-  realizer, and another into its test.
-- **PL6d (computable implies definable).** If the codes of finite elements below
-  `d` form an r.e. set, then `d` has a closed SKJ realizer.
-- **PL6e (converse).** Every element with a closed SKJ realizer is computable.
-  With PL6d this says the image of `model_embedding` is exactly the computable
-  elements.
+- **PL6a (compiler). Proved: `PartrecCompiler.compile_spec`.** Each
+  `c : Nat.Partrec.Code` compiles to a behavior `T` with `T n = c.eval n` on Scott
+  numerals, and `T n = BOT` where `c.eval n` is undefined.
+- **PL6b (undecidability, ST2). Proved:
+  `PartrecCompiler.convergence_undecidable`, `le_identity_not_re`,
+  `admissible_not_re`.** Under a concrete numbering of closed terms, convergence
+  is undecidable, and neither `t <= I` nor the admissible pairs are r.e.
+- **PL6c (uniform decoding). Proved: `PlotkinNat.decode_spec`.** `Coded sigma n d`
+  numbers finite elements by trees of steps and joins. One closed program per type
+  decodes `n` into a realizer of `d`, and another into its test.
+- **PL6d (r.e. limits are definable). Proved:
+  `PlotkinNat.enumerable_definable`.** If an r.e. set of codes of elements below
+  `d` reaches every compact element below `d`, then
+  `(Y \r n. w n (R n) BOT | r (n+1)) 0` realizes `d`, where `w` semidecides the
+  set and `R` is the decoder. This hypothesis follows from Plotkin's definition
+  (`IsComputable.isEnumerable`) and holds for every compact element
+  (`isEnumerable_of_compact`).
+- **PL6e (converse). Open.** Every element with a closed SKJ realizer is
+  computable, so the image of `model_embedding` is exactly the computable
+  elements. Two facts remain. Convergence of numbered terms must be r.e., and the
+  valid codes must be r.e., which needs a decision procedure for consistency of
+  finite elements.

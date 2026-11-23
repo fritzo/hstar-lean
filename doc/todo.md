@@ -74,21 +74,12 @@ field's marker has a fixed width, not a fresh one. It agrees with the
 generic machine on 6,944 sampled cases, including 1,200 with nested
 binders.
 
-## Story lemmas for the paper
-
-Resolved lemmas are in [story-lemmas.md](story-lemmas.md).
-
-**ST2 (undecidability of convergence).** `SemiWall` proves that `t <= I`
-and divergence of closed SKJ terms reduce to each other. Formalize that
-convergence of closed SKJ terms is undecidable, for example by compiling
-`Nat.Partrec.Code` into SKJ and using `ComputablePred.halting_problem`.
-Then conclude that `f <= I` is undecidable and that the admissible pairs
-are not recursively enumerable.
-
 ## Plotkin's full abstraction
 
-**PL6.** Prove that every computable element of his model is SKJ-definable.
-PL1-PL5 are resolved in [plotkin.md](plotkin.md).
+**PL6e (converse of computable definability).** Prove that every element of
+his model with a closed SKJ realizer is computable. This needs convergence of
+numbered terms to be r.e. and the valid codes of finite elements to be r.e.
+PL1-PL6d are resolved in [plotkin.md](plotkin.md).
 
 ## Generic pair reducer obligations from Pomagma
 
