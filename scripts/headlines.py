@@ -457,6 +457,7 @@ SECTIONS = [
         "Hstar.BoolTables.inhabitant_ext",
         "Hstar.BoolTables.table_sequential",
         "Hstar.BoolTables.and_classification",
+        "Hstar.BoolTables.and_greatest",
         "Hstar.Observation.le_identity_iff_not_converges",
         "Hstar.Observation.converges_iff_not_div_le_identity",
         "Hstar.Observation.admissible_identity_iff_not_converges",

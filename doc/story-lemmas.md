@@ -9,6 +9,11 @@ BOT, K, F, TOP extend the classical truth table of AND within
 `BOOL -> BOOL -> BOOL`. Each table has an explicit closed SKJ witness, and
 `inhabitant_ext` shows that an inhabitant is determined by its table.
 
+`BoolTables.and_greatest` proves that the table `BBFX BKFX FFFX XXXX` is
+greatest among all programs, typed or untyped, that agree with AND on K and
+F. It returns TOP if either argument is TOP, otherwise F if either is F,
+otherwise BOT if either is BOT, and otherwise K. There is no least AND.
+
 Rows are `x = BOT, K, F, TOP` and columns are `y = BOT, K, F, TOP`, with
 `X` for TOP.
 

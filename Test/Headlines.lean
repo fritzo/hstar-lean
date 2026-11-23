@@ -5675,6 +5675,20 @@ info: 'Hstar.BoolTables.and_classification' depends on axioms: [propext, Classic
 #guard_msgs in
 #print axioms Hstar.BoolTables.and_classification
 /--
+info: Hstar.BoolTables.and_greatest : ∃ m,
+  Hstar.BoolTables.binCast.app (Hstar.Algebra.denote m) = Hstar.Algebra.denote m ∧
+    Hstar.BoolTables.HasTable (Hstar.Algebra.denote m) (Hstar.BoolTables.tableOf Hstar.BoolTables.greatestAndParams) ∧
+      Hstar.BoolTables.ComputesAnd (Hstar.Algebra.denote m) ∧
+        ∀ (f : Hstar.Observation.Behavior), Hstar.BoolTables.ComputesAnd f → f ≤ Hstar.Algebra.denote m
+-/
+#guard_msgs in
+#check @Hstar.BoolTables.and_greatest
+/--
+info: 'Hstar.BoolTables.and_greatest' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.BoolTables.and_greatest
+/--
 info: Hstar.Observation.le_identity_iff_not_converges : ∀ (t : Hstar.Term),
   Hstar.Algebra.denote t ≤ Hstar.Algebra.denote Hstar.Term.identity ↔
     ¬Hstar.Observation.Converges

@@ -11,7 +11,8 @@ import Hstar.TopSequential
 An inhabitant of `BOOL -> BOOL -> BOOL` is determined by a table on the four
 elements BOT, K, F, TOP. Every such table is monotone and sequential with
 TOP as the error value. Exactly ten tables extend the classical truth table
-of AND, and each of the ten has an explicit closed SKJ witness.
+of AND, and each of the ten has an explicit closed SKJ witness. One of them
+is the greatest program, typed or untyped, that computes AND on K and F.
 -/
 
 @[expose] public section
@@ -444,5 +445,82 @@ theorem and_classification :
         HasTable (Algebra.denote t) (tableOf p)) := by
   refine ⟨andParams_length, andParams_nodup, fun f _ g h hand => and_table_mem h hand,
     fun p hp => ⟨⟨rfl, rfl, rfl, rfl⟩, and_table_definable hp⟩⟩
+
+/-! ## The greatest AND -/
+
+/-- An untyped program that computes AND on the two classical booleans. -/
+def ComputesAnd (f : Behavior) : Prop :=
+  app (app f tt.toB) tt.toB = tt.toB ∧ app (app f tt.toB) ff.toB = ff.toB ∧
+    app (app f ff.toB) tt.toB = ff.toB ∧ app (app f ff.toB) ff.toB = ff.toB
+
+/-- The table returning TOP if either argument is TOP, otherwise F if either
+is F, otherwise BOT if either is BOT, and otherwise K. -/
+def greatestAndParams : Params := (.ff, .top, .ff, .top, .top, .top)
+
+theorem eq_bot_of_le_tt_ff {w : Behavior} (ht : w ≤ tt.toB) (hf : w ≤ ff.toB) : w = ⊥ := by
+  obtain ⟨a, ha⟩ := exists_boolCast_eq w
+  have hat : le a .tt = true := le_of_toB_le (by
+    rw [← ha, ← boolCast_toB tt]
+    exact app_mono le_rfl ht)
+  have haf : le a .ff = true := le_of_toB_le (by
+    rw [← ha, ← boolCast_toB ff]
+    exact app_mono le_rfl hf)
+  have hbot : a = .bot := bot_of_le a hat haf
+  apply le_bot_iff.mp
+  have hw := isClosure_boolCast.extensive w
+  rw [ha, hbot] at hw
+  exact hw
+
+private theorem computesAnd_le_table {f : Behavior} (hf : ComputesAnd f) (u v : BoolVal) :
+    app (app f u.toB) v.toB ≤ (tableOf greatestAndParams u v).toB := by
+  obtain ⟨h11, h12, h21, h22⟩ := hf
+  have mono (u v u' v' : BoolVal) (hu : le u u' = true) (hv : le v v' = true) :
+      app (app f u.toB) v.toB ≤ app (app f u'.toB) v'.toB :=
+    app_mono (app_mono le_rfl (toB_le_of_le hu)) (toB_le_of_le hv)
+  have below (u v a b c d : BoolVal) (hua : le u a = true) (hvb : le v b = true)
+      (huc : le u c = true) (hvd : le v d = true)
+      (hab : app (app f a.toB) b.toB = tt.toB) (hcd : app (app f c.toB) d.toB = ff.toB) :
+      app (app f u.toB) v.toB = ⊥ :=
+    eq_bot_of_le_tt_ff (hab ▸ mono u v a b hua hvb) (hcd ▸ mono u v c d huc hvd)
+  cases u <;> cases v
+  · exact (below .bot .bot .tt .tt .ff .ff rfl rfl rfl rfl h11 h22).le
+  · exact (below .bot .tt .tt .tt .ff .tt rfl rfl rfl rfl h11 h21).le
+  · exact (mono .bot .ff .ff .ff rfl rfl).trans h22.le
+  · exact le_top
+  · exact (below .tt .bot .tt .tt .tt .ff rfl rfl rfl rfl h11 h12).le
+  · exact h11.le
+  · exact h12.le
+  · exact le_top
+  · exact (mono .ff .bot .ff .ff rfl rfl).trans h22.le
+  · exact h21.le
+  · exact h22.le
+  · exact le_top
+  · exact le_top
+  · exact le_top
+  · exact le_top
+  · exact le_top
+
+/-- There is a greatest program computing AND on the classical booleans. It
+is a closed SKJ inhabitant of `BOOL -> BOOL -> BOOL`, and it lies above every
+untyped program that agrees with AND on K and F. -/
+theorem and_greatest :
+    ∃ m : Term, app binCast (Algebra.denote m) = Algebra.denote m ∧
+      HasTable (Algebra.denote m) (tableOf greatestAndParams) ∧
+      ComputesAnd (Algebra.denote m) ∧
+      ∀ f, ComputesAnd f → f ≤ Algebra.denote m := by
+  obtain ⟨m, hfix, hm⟩ := and_table_definable (p := greatestAndParams) (by decide)
+  refine ⟨m, hfix, hm, ⟨hm .tt .tt, hm .tt .ff, hm .ff .tt, hm .ff .ff⟩, fun f hf => ?_⟩
+  apply le_of_app_le
+  intro x
+  apply le_of_app_le
+  intro y
+  obtain ⟨u, hu⟩ := exists_boolCast_eq x
+  obtain ⟨v, hv⟩ := exists_boolCast_eq y
+  have hx : x ≤ u.toB := hu ▸ isClosure_boolCast.extensive x
+  have hy : y ≤ v.toB := hv ▸ isClosure_boolCast.extensive y
+  have hmxy : app (app (Algebra.denote m) x) y = (tableOf greatestAndParams u v).toB := by
+    rw [← hfix, binCast_apply, hu, hv, hm u v, boolCast_toB]
+  rw [hmxy]
+  exact (app_mono (app_mono le_rfl hx) hy).trans (computesAnd_le_table hf u v)
 
 end Hstar.BoolTables
