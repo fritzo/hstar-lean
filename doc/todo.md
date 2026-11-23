@@ -85,6 +85,13 @@ convergence of closed SKJ terms is undecidable, for example by compiling
 Then conclude that `f <= I` is undecidable and that the admissible pairs
 are not recursively enumerable.
 
+## Plotkin's full abstraction
+
+**PL1-PL6.** Prove that typed SKJ realizes Plotkin's standard PCF model:
+finite definability, full abstraction, his existential as a one-line join
+term, and definability of computable elements. Statements and status are in
+[plotkin.md](plotkin.md).
+
 ## Generic pair reducer obligations from Pomagma
 
 **N7 (recursive scoped matching readback).** A finite join of inspected
