@@ -129,7 +129,7 @@ M. Escardó, *Synthetic topology of data types and classical spaces*, ENTCS
 Treats PCF+ (parallel-or) and PCF++ (the existential). A subspace is *overt*
 when it has an existential quantifier `(a -> S) -> S` into the Sierpinski type.
 Our `each` is exactly this structure for the flat codes, and `SEMI` is close to
-his Sierpinski type with `TOP` added. This may be a useful vocabulary for the
+that Sierpinski type with `TOP` added. This may be a useful vocabulary for the
 semiboolean part of the paper.
 
 ### Not cited

@@ -80,7 +80,7 @@ Lean.
 \section{Introduction}\label{sec:intro}
 
 Coding agents must be trained on data, and recently it has been proposed
-to synthesize that data~\cite{graumoya2024universal,cowsik2026selfplay}. An optimal programming
+to synthesize that data~\cite{graumoya2024universal,bloem2025universal,cowsik2026selfplay}. An optimal programming
 language for synthetic training data should be simple, should have a simple
 grammar, should achieve many coincidences that allow generalization, and
 should allow full abstraction. One tension is that untyped languages have
@@ -89,14 +89,15 @@ tension by demonstrating a language with all these properties: an untyped
 grammar ($T ::= \Sc \mid \K \mid \J \mid (T\,T)$) yet an extremely powerful
 type system.
 
-We start with Schönfinkel's century old combinatory algebra
+We start with Schönfinkel's century old combinatory
+algebra~\cite{schonfinkel1924bausteine}
 ($T ::= \Sc \mid \K \mid (T\,T)$) but show that it exhibits the pathological
 {\it range property}, and that there is no single definition of even a simple
 function like OR. Following Plotkin~\cite{plotkin1977lcf}, we add a parallel
 operator, here an untyped join $\J$, to gain full abstraction for functions
 like OR. Join does the work of both of Plotkin's extensions of PCF, the
 parallel conditional and the existential: at simple types, closed terms
-define exactly the computable elements of his model. We then discover that join also cures the range property, witnessed
+define exactly the computable elements of Plotkin's model. We then discover that join also cures the range property, witnessed
 by a term $\Div$ with range exactly $\{\bot,\top\}$. In search of more useful
 safe terms we work hard to discover a term $\ty{Semi}$ with range
 $\{\bot,\I,\top\}$. Using $\ty{Semi}$ and its ideas, we then discover a
@@ -194,7 +195,8 @@ Such a term would diverge at $(\bot,\bot)$ and converge at $(\bot,\K)$ and
 $(\K,\bot)$. A pure term that diverges at $(\bot,\bot)$ is strict in one fixed
 argument, because its head reduction is deterministic.
 
-Plotkin found the same gap in PCF, and parallel-or is his witness. Two PCF
+Plotkin, and independently Sazonov~\cite{sazonov1976expressibility}, found the
+same gap in PCF, and parallel-or is Plotkin's witness. Two PCF
 terms are operationally equivalent, yet the standard model separates them by
 applying them to parallel-or~\cite[\S4, Table~1]{plotkin1977lcf}. He extends
 PCF with parallel conditionals, which define parallel-or, and the model becomes
@@ -1014,7 +1016,7 @@ For every simple type $\sigma$:
 \end{theorem}
 
 Parts (ii), (iii) and (iv) are the analogues of Plotkin's Theorem~4.3,
-Lemma~4.5 and Theorem~5.1~\cite{plotkin1977lcf}. He adds parallel conditionals
+Lemma~4.5 and Theorem~5.1~\cite{plotkin1977lcf}. Plotkin adds parallel conditionals
 for the first two and a further constant $\exists$ for the third. Here join is
 the only addition. The join over all codes is the recursive term
 \[
@@ -1031,7 +1033,7 @@ and Plotkin's $\exists$ is realized by
 which returns $\Fc$ if $g\,\bot=\Fc$, returns $\K$ if $g\,c=\K$ for some code
 $c$, and is $\bot$ otherwise. Plotkin's ground type is the flat natural
 numbers. We use the flat closed terms, so that the enumeration needs no
-numerals, and we have not formalized the transfer to his exact model. The
+numerals, and we have not formalized the transfer to Plotkin's exact model. The
 theorem concerns the $\top$-free elements. It does not apply to the closures
 of this section, whose inhabitants stay sequential at $\top$.
 
@@ -1224,13 +1226,35 @@ typed source language. It compares two readings of one binder in one
 untyped calculus, the join over all admissible instances and the run with
 a fresh seal, and these agree exactly.
 
+\paragraph{Full abstraction after Plotkin.}
+Milner constructed the unique fully abstract model of
+PCF~\cite{milner1977fully}. Game semantics later gave a syntax-independent
+description of it~\cite{abramsky2000full,hyland2000full}, and Loader showed
+that observational equivalence is undecidable even for finitary
+PCF~\cite{loader2001finitary}. That line of work keeps the sequential language
+and changes the model. Theorem~\ref{thm:plotkin} keeps Plotkin's standard model
+and changes the language. Longley and Normann~\cite{longley2015higher} are the
+standard reference for these models, and Escard\'o~\cite{escardo2004synthetic}
+treats the existential as the overtness of a subspace, which is the role of
+$\mathrm{each}$ for the flat codes.
+
+The closest prior result is due to
+Goubault-Larrecq~\cite{goubault2015angelic}, who proves that PCF with angelic
+choice is fully abstract for a Hoare powerdomain semantics with no parallel
+primitive, and defines parallel-or by the pattern of \eqref{eq:por}. The
+language there is typed and uses a call-by-value $\mathsf{let}$, and its values are
+sets. Theorem~\ref{thm:plotkin} instead relates an untyped calculus to
+Plotkin's deterministic model and characterizes its computable elements,
+including $\exists$. Müller~\cite{muller2008parallel} extends Plotkin's
+definability argument to recursive types with a primitive parallel conditional.
+
 \paragraph{Definability.}
 Theorem~\ref{thm:main} is a definability theorem in the tradition of
 Plotkin's study of LCF as a programming
 language~\cite{plotkin1977lcf}, where a parallel conditional is what must
 be added for every finite element of the model to be definable. Join is a
 parallel operation of the same kind, and Theorem~\ref{thm:plotkin} shows
-that it also replaces his existential. The recursive construction of
+that it also replaces Plotkin's existential. The recursive construction of
 $\Afp$ uses it to combine exact pairs of successive widths and to combine
 the independent tests at a given width. Types as sets
 of terms closed under joins and meets appear in the filter models of
@@ -1243,7 +1267,9 @@ The theory $\mathcal{H}^*$ is due to Hyland and
 Wadsworth~\cite{hyland1976syntactic,wadsworth1976relation}.
 Nondeterministic and concurrent extensions were studied by de'Liguoro and
 Piperno~\cite{deliguoro1995nondeterministic} and by Dezani-Ciancaglini,
-de'Liguoro and Piperno~\cite{dezani1998filter}. The author's
+de'Liguoro and Piperno~\cite{dezani1998filter}. Boudol represents parallelism
+by join in lattice models of the lazy
+$\lambda$-calculus~\cite{boudol1994parallel}. The author's
 dissertation~\cite[\S3.6]{obermeyer2009automated} proposed a more complicated
 constructor of polynomial types, without the supremum \eqref{eq:A} and
 without the Horn clauses; whether it agrees with $\A$ is open. The clauses
