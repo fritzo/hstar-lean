@@ -41,14 +41,18 @@ The logical order on behaviors is:
 
 ```text
 Rel ground x y    iff  x, y are codes of ground values d <= e
-Rel (a -> b) f g  iff  for all u, v, Rel a u v implies Rel b (f u) (g v)
+Rel (a -> b) f g  iff  for all elements u, v of a,
+                      Rel a u v implies Rel b (f u) (g v)
 ```
 
-The *elements* of `sigma` are the behaviors `x` with `Rel sigma x x`.
+The *elements* of `sigma` are the behaviors `x` with `Rel sigma x x`. The
+arrow clause quantifies over elements because a non-monotone `f` can otherwise
+sit below a monotone `g`.
 
 ## Conjectures
 
-**PL1 (finite definability over booleans).** For every type built from `o`,
+**PL1 (finite definability over booleans). Proved:
+`Plotkin.finite_definability`.** For every type built from `o`,
 every element of `D sigma` is realized by a closed SKJ term. This is the
 analogue of Plotkin's Lemma 4.5, with `J` in place of his parallel conditional.
 
@@ -58,7 +62,8 @@ realizes something else. A function is the finite join of its step functions,
 and the step `a => b` is realized by `\x. c a x (t b)`. Joins of consistent
 elements are realized by `J`.
 
-**PL2 (full abstraction over booleans).** For types built from `o`, the elements
+**PL2 (full abstraction over booleans). Proved: `Plotkin.model_iso` and
+`Plotkin.full_abstraction`.** For types built from `o`, the elements
 of `sigma` modulo `Rel` are isomorphic to `D sigma` as posets, and for elements
 `x, y`:
 
@@ -66,7 +71,7 @@ of `sigma` modulo `Rel` are isomorphic to `D sigma` as posets, and for elements
 Rel sigma x y  iff  for all elements c of sigma -> o, c x <= c y
 ```
 
-**PL3 (J gives Plotkin's EXISTS).** The closed term
+**PL3 (J gives Plotkin's EXISTS). Proved: `Plotkin.exists_realizes`.** The closed term
 
 ```text
 EXISTS = \g. (Y \r n. g n K BOT | r (n+1)) 0 | g BOT BOT F

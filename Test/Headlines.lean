@@ -5730,6 +5730,60 @@ info: 'Hstar.BoolTables.no_pure_or_above_both' depends on axioms: [propext, Clas
 #guard_msgs in
 #print axioms Hstar.BoolTables.no_pure_or_above_both
 /--
+info: Hstar.Plotkin.finite_definability : ∀ (σ : Hstar.Plotkin.Ty) (d : σ.dom.carrier),
+  ∃ t, Hstar.Plotkin.Realizes σ d (Hstar.Algebra.denote t)
+-/
+#guard_msgs in
+#check @Hstar.Plotkin.finite_definability
+/--
+info: 'Hstar.Plotkin.finite_definability' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Plotkin.finite_definability
+/--
+info: Hstar.Plotkin.model_iso : ∀ (σ : Hstar.Plotkin.Ty),
+  (∀ (d : σ.dom.carrier), ∃ t, Hstar.Plotkin.Realizes σ d (Hstar.Algebra.denote t)) ∧
+    (∀ (x : Hstar.Observation.Behavior), Hstar.Plotkin.Rel σ x x ↔ ∃ d, Hstar.Plotkin.Realizes σ d x) ∧
+      ∀ {d e : σ.dom.carrier} {x y : Hstar.Observation.Behavior},
+        Hstar.Plotkin.Realizes σ d x → Hstar.Plotkin.Realizes σ e y → (Hstar.Plotkin.Rel σ x y ↔ d ≤ e)
+-/
+#guard_msgs in
+#check @Hstar.Plotkin.model_iso
+/--
+info: 'Hstar.Plotkin.model_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Plotkin.model_iso
+/--
+info: @Hstar.Plotkin.full_abstraction : ∀ {σ : Hstar.Plotkin.Ty} {x y : Hstar.Observation.Behavior},
+  Hstar.Plotkin.Rel σ x x →
+    Hstar.Plotkin.Rel σ y y →
+      (Hstar.Plotkin.Rel σ x y ↔
+        ∀ (c : Hstar.Observation.Behavior), Hstar.Plotkin.Rel (σ.arr Hstar.Plotkin.Ty.o) c c → c.app x ≤ c.app y)
+-/
+#guard_msgs in
+#check @Hstar.Plotkin.full_abstraction
+/--
+info: 'Hstar.Plotkin.full_abstraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Plotkin.full_abstraction
+/--
+info: Hstar.Plotkin.exists_realizes : ∀ (f : Option ℕ → Hstar.Plotkin.Flat),
+  (∀ (n : ℕ), f none ≤ f (some n)) →
+    ∀ (g : Hstar.Observation.Behavior),
+      g.app ⊥ = (f none).toB →
+        (∀ (n : ℕ), g.app (Hstar.Plotkin.num n) = (f (some n)).toB) →
+          (Hstar.Algebra.denote Hstar.Plotkin.existsTerm).app g = (Hstar.Plotkin.existsVal f).toB
+-/
+#guard_msgs in
+#check @Hstar.Plotkin.exists_realizes
+/--
+info: 'Hstar.Plotkin.exists_realizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Plotkin.exists_realizes
+/--
 info: Hstar.Observation.le_identity_iff_not_converges : ∀ (t : Hstar.Term),
   Hstar.Algebra.denote t ≤ Hstar.Algebra.denote Hstar.Term.identity ↔
     ¬Hstar.Observation.Converges

@@ -87,10 +87,9 @@ are not recursively enumerable.
 
 ## Plotkin's full abstraction
 
-**PL1-PL6.** Prove that typed SKJ realizes Plotkin's standard PCF model:
-finite definability, full abstraction, his existential as a one-line join
-term, and definability of computable elements. Statements and status are in
-[plotkin.md](plotkin.md).
+**PL4-PL6.** Extend the proved boolean case to types over the natural numbers:
+finite definability, full abstraction, and definability of computable
+elements. Statements and the resolved PL1-PL3 are in [plotkin.md](plotkin.md).
 
 ## Generic pair reducer obligations from Pomagma
 

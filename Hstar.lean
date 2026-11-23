@@ -42,6 +42,7 @@ public import Hstar.GenericABindClosedRetraction
 public import Hstar.GenericABindScopedRetraction
 public import Hstar.ClosedHeadSearch
 public import Hstar.ClosedHeadLoops
+public import Hstar.Plotkin
 public import Hstar.SeededFixedPoint
 public import Hstar.GenericABindScopedReadback
 public import Hstar.GenericABindUnitContext
