@@ -17,7 +17,7 @@ My broader line of thought is roughly this:
 * At this point we've kind of lost the plot. We wanted to automatically learn all of mathematics, and we descended into the weeds and found *the absolute best* possible programming language to do so, namely SKJ/H*, elaborated as a huge E-graph. Zooming back out, we've spent these decades on a tiny performance issue and are now ready to return to the larger programme.
 * But what this paper should focus on is a sort of survival story of a logician dropped in a notational desert with only three combinators in his pocket, and who nevertheless builds an entire type system, indeed an extremely powerful type system, and emerges from the desert a king. This is a story of retrospection and renovation, finding 50- and 100-year old parts lying around, polishing them off, and using them with mastery that shames all other programming language research in its resource efficiency, its minimalism. This is a story of asceticism and minimalism, the On Walden Pond of programming languages, a return to the basics.
 
-## A logician in the dessert
+## Human rambling
 
 So the logician in the desert blinks and takes stock of the three combinators in his pocket: S, K, and J (and of course application APP(-,-)). He knows S and K are Turing complete, but they obey the pesky range theorem. He wonders whether using J he might be able to add some sort of type safety.
 
