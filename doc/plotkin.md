@@ -84,8 +84,9 @@ realizes Plotkin's `EXISTS : (iota -> o) -> o`. It returns `ff` if `f BOT = ff`,
 `PlotkinNat.finite_definability`.** For all types over `o` and `iota`, every
 finite element of `D sigma` is realized by a closed SKJ term. Here `D` uses
 continuous function spaces, and `FiniteEl` is the closure of ground values under
-step functions and pointwise consistent joins. We have not proved that this
-closure contains every compact element of `D`, which is Plotkin's Lemma 4.4.
+step functions and pointwise consistent joins.
+`PlotkinNat.finiteEl_iff_compact` proves that this closure is exactly the compact
+elements of `D` (Plotkin's Lemma 4.4), so every compact element is definable.
 
 **PL5a (contextual order with numbers). Proved:
 `PlotkinNat.full_abstraction`.** For elements `x, y` of any type over `o` and
@@ -93,11 +94,26 @@ closure contains every compact element of `D`, which is Plotkin's Lemma 4.4.
 This says the logical order is the typed contextual order. It does not by itself
 mention `D`.
 
-**PL5b (identification with `D`).** If `d, e` in `D sigma` are realized by `x, y`,
-then `Rel sigma x y` iff `d <= e`, and every element of `sigma` realizes a unique
-element of `D sigma`. The boolean proof picks a realizer for every argument, which
-fails here because `D iota -> o` has uncountably many elements. The route is
-Plotkin's Lemma 4.4: every element is the directed join of finite elements.
+**PL5b (identification with `D`). Proved: `PlotkinNat.model_embedding`.** At
+every type over `o` and `iota`, each element of `sigma` realizes a unique element
+of `D sigma`. If `x, y` realize `d, e`, then `Rel sigma x y` iff `d <= e`. So
+elements modulo `Rel` embed in `D sigma` as a poset, and the image contains every
+compact element. The image is countable, so it is a proper subset of `D sigma`
+at types such as `iota -> o`. PL6 asks whether it is exactly the computable
+elements.
+
+The proof needs a recursive retract on numbers. Pomagma's `NUM` is lazy, since it
+contains `SUCC BOT` and `Y SUCC`, while Plotkin's `iota` is flat. We use
+
+```text
+strictSucc = \m. m (m+1) (K (m+1))
+flatNat    = Y \r n. n 0 (strictSucc o r)
+```
+
+`flatNat` fixes BOT and every numeral, and its `k`th unfolding truncates numbers
+at `k`. Lifted through arrows, the unfoldings realize finite projections of `D`.
+A convergent observation of `flatNat` uses a finite unfolding, which shows that
+every typed program acts continuously.
 
 **PL6 (computable elements).** Every computable element of `D sigma`, in
 Plotkin's sense that the finite elements below it form an r.e. set, is realized

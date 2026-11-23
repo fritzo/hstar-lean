@@ -5809,6 +5809,32 @@ info: 'Hstar.PlotkinNat.full_abstraction' depends on axioms: [propext, Classical
 #guard_msgs in
 #print axioms Hstar.PlotkinNat.full_abstraction
 /--
+info: @Hstar.PlotkinNat.finiteEl_iff_compact : ∀ {σ : Hstar.PlotkinNat.Ty} {d : σ.dom.carrier},
+  Hstar.PlotkinNat.FiniteEl σ d ↔ Hstar.PlotkinNat.Compact d
+-/
+#guard_msgs in
+#check @Hstar.PlotkinNat.finiteEl_iff_compact
+/--
+info: 'Hstar.PlotkinNat.finiteEl_iff_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PlotkinNat.finiteEl_iff_compact
+/--
+info: Hstar.PlotkinNat.model_embedding : ∀ (σ : Hstar.PlotkinNat.Ty),
+  (∀ (d : σ.dom.carrier), Hstar.PlotkinNat.Compact d → ∃ t, Hstar.PlotkinNat.Realizes σ d (Hstar.Algebra.denote t)) ∧
+    (∀ (x : Hstar.Observation.Behavior), Hstar.PlotkinNat.Rel σ x x ↔ ∃ d, Hstar.PlotkinNat.Realizes σ d x) ∧
+      (∀ (x : Hstar.Observation.Behavior), Hstar.PlotkinNat.Rel σ x x → ∃! d, Hstar.PlotkinNat.Realizes σ d x) ∧
+        ∀ {d e : σ.dom.carrier} {x y : Hstar.Observation.Behavior},
+          Hstar.PlotkinNat.Realizes σ d x → Hstar.PlotkinNat.Realizes σ e y → (Hstar.PlotkinNat.Rel σ x y ↔ d ≤ e)
+-/
+#guard_msgs in
+#check @Hstar.PlotkinNat.model_embedding
+/--
+info: 'Hstar.PlotkinNat.model_embedding' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PlotkinNat.model_embedding
+/--
 info: Hstar.Observation.le_identity_iff_not_converges : ∀ (t : Hstar.Term),
   Hstar.Algebra.denote t ≤ Hstar.Algebra.denote Hstar.Term.identity ↔
     ¬Hstar.Observation.Converges

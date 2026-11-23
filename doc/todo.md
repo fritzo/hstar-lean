@@ -87,14 +87,8 @@ are not recursively enumerable.
 
 ## Plotkin's full abstraction
 
-**PL4b.** Prove that `PlotkinNat.FiniteEl` contains every compact element of
-Plotkin's continuous model (his Lemma 4.4).
-
-**PL5b.** Identify typed SKJ elements modulo the logical order with Plotkin's
-model at types over the natural numbers.
-
 **PL6.** Prove that every computable element of his model is SKJ-definable.
-Statements and the resolved cases are in [plotkin.md](plotkin.md).
+PL1-PL5 are resolved in [plotkin.md](plotkin.md).
 
 ## Generic pair reducer obligations from Pomagma
 

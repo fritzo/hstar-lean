@@ -467,6 +467,8 @@ SECTIONS = [
         "Hstar.Plotkin.exists_realizes",
         "Hstar.PlotkinNat.finite_definability",
         "Hstar.PlotkinNat.full_abstraction",
+        "Hstar.PlotkinNat.finiteEl_iff_compact",
+        "Hstar.PlotkinNat.model_embedding",
         "Hstar.Observation.le_identity_iff_not_converges",
         "Hstar.Observation.converges_iff_not_div_le_identity",
         "Hstar.Observation.admissible_identity_iff_not_converges",
