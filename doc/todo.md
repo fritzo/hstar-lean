@@ -74,14 +74,6 @@ field's marker has a fixed width, not a fresh one. It agrees with the
 generic machine on 6,944 sampled cases, including 1,200 with nested
 binders.
 
-## Plotkin's full abstraction
-
-**PL6d (SKJ-semidecidable implies r.e.).** Prove that convergence of numbered
-closed SKJ terms is r.e. Together with `PlotkinFlat.definable_iff_computable` and
-`semidecides_of_re`, this identifies the definable elements of his model with his
-computable elements in Mathlib's sense. Resolved items are in
-[plotkin.md](plotkin.md).
-
 ## Generic pair reducer obligations from Pomagma
 
 **N7 (recursive scoped matching readback).** A finite join of inspected

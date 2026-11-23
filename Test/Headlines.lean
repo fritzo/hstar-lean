@@ -5879,17 +5879,38 @@ info: 'Hstar.PlotkinFlat.definable_iff_computable' depends on axioms: [propext, 
 #guard_msgs in
 #print axioms Hstar.PlotkinFlat.definable_iff_computable
 /--
-info: @Hstar.PlotkinFlat.re_definable : ∀ {σ : Hstar.PlotkinFlat.Ty} {d : σ.dom.carrier},
-  (REPred fun n => ∃ t, Hstar.PartrecCompiler.encodeTerm t = n ∧ Hstar.PlotkinFlat.CodesBelow σ d t) →
-    ∃ t, Hstar.PlotkinFlat.Realizes σ d (Hstar.Algebra.denote t)
+info: @Hstar.PlotkinFlat.semidecidable_iff_re : ∀ {W : Hstar.Term → Prop},
+  (∃ w, Hstar.PlotkinFlat.Semidecides w W) ↔ REPred fun n => ∃ t, Hstar.PartrecCompiler.encodeTerm t = n ∧ W t
 -/
 #guard_msgs in
-#check @Hstar.PlotkinFlat.re_definable
+#check @Hstar.PlotkinFlat.semidecidable_iff_re
 /--
-info: 'Hstar.PlotkinFlat.re_definable' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.PlotkinFlat.semidecidable_iff_re' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.PlotkinFlat.re_definable
+#print axioms Hstar.PlotkinFlat.semidecidable_iff_re
+/--
+info: @Hstar.PlotkinFlat.definable_iff_re : ∀ {σ : Hstar.PlotkinFlat.Ty} {d : σ.dom.carrier},
+  (∃ t, Hstar.PlotkinFlat.Realizes σ d (Hstar.Algebra.denote t)) ↔
+    REPred fun n => ∃ t, Hstar.PartrecCompiler.encodeTerm t = n ∧ Hstar.PlotkinFlat.CodesBelow σ d t
+-/
+#guard_msgs in
+#check @Hstar.PlotkinFlat.definable_iff_re
+/--
+info: 'Hstar.PlotkinFlat.definable_iff_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PlotkinFlat.definable_iff_re
+/--
+info: Hstar.PartrecCompiler.convergence_re : REPred Hstar.PartrecCompiler.ConvergesCode
+-/
+#guard_msgs in
+#check @Hstar.PartrecCompiler.convergence_re
+/--
+info: 'Hstar.PartrecCompiler.convergence_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PartrecCompiler.convergence_re
 /--
 info: Hstar.PartrecCompiler.compile_spec : ∀ (c : Nat.Partrec.Code) (n : ℕ),
   (Hstar.PartrecCompiler.compile c).app (Hstar.PartrecCompiler.num n) = Hstar.PartrecCompiler.natCode.val (c.eval n)

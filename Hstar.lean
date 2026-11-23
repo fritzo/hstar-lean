@@ -9,6 +9,7 @@ public import Hstar.AConstructorProgram
 public import Hstar.AConstructorExamples
 public import Hstar.ABindLocalBounds
 public import Hstar.ClosedLambda
+public import Hstar.ConvergenceRE
 public import Hstar.ConvergenceUndecidable
 public import Hstar.FlatCode
 public import Hstar.GenericABindAdequacy

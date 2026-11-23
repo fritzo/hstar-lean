@@ -149,11 +149,13 @@ with `J` and `Y` alone in place of his `:>` and `EXISTS`.
 `admissible_not_re`.** Under a concrete numbering of closed terms, convergence is
 undecidable, and neither `t <= I` nor the admissible pairs are r.e.
 
-**PL6c (r.e. implies SKJ-semidecidable). Proved:
-`PlotkinFlat.semidecides_of_re`, `re_definable`.** Every r.e. set of codes is
-semidecided by a closed SKJ program, so an element whose codes are r.e. in
-Mathlib's sense has a closed realizer.
+**PL6c (SKJ semidecides exactly the r.e. sets). Proved:
+`PlotkinFlat.semidecidable_iff_re`, using `PartrecCompiler.convergence_re`.** A
+head-reduction machine on numbered configurations shows that convergence of closed
+terms is r.e. With the compiler, a set of codes is semidecided in SKJ iff it is r.e.
+in Mathlib's sense.
 
-**PL6d (SKJ-semidecidable implies r.e.). Open.** Prove that convergence of numbered
-closed terms is r.e. With PL6 and PL6c, this identifies the definable elements with
-Plotkin's computable elements in the standard sense.
+**PL6, standard form. Proved: `PlotkinFlat.definable_iff_re`.** An element of
+Plotkin's model has a closed SKJ realizer iff the codes of the finite elements
+below it form an r.e. set. So the image of `model_embedding` is exactly his
+computable elements.
