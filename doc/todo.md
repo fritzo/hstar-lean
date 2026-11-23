@@ -126,6 +126,27 @@ p p = p
 ∀ x, x ∘ x = x → p x = x.
 ```
 
+## SKJA cast and fixed-point rules
+
+Prove the following in `Hstar.Observation.Behavior` as named counterparts
+of the proposed [Pomagma clauses](pomagma-rules.md#h-skja-rule-candidates-of-2026-11-23).
+Free variables range over arbitrary closed behaviors.
+
+- **Constructor payload rounding.** Prove the four schematic BOOX and
+  SUUM equations and the BOOX lower-bound sequent. Start with the BOOX
+  equation for arbitrary `g`, using `Polynomial.Cast.repairProgramHead_spec`
+  with signature `[1]`. Show the erasure is valid for the displayed head
+  shapes, including BOOX with one forwarded answer argument. Check the
+  W, CI, WB, and Y instances as corollaries.
+- **Least fixed points of compositions.** Prove rolling,
+  `Y (f ∘ g) = f (Y (g ∘ f))`, and its square consequence
+  `Y (f ∘ f) = Y f`, using `fixed_unfold` and `fixed_le`.
+- **Invariants of least fixed points.** Prove that `Y f = Y g` when
+  `P BOT`, `∀ x, P x → P (f x)`, and `∀ x, P x → f x = g x`. Instantiate this
+  with INR and SUCC and `P n := NUM n = n ∧ n BOT BOT = BOT`.
+  State the two local Horn consequences explicitly and prove
+  `NUM (Y INR) = Y INR` as the invariant fact needed by Pomagma's leastness rule.
+
 ## Search soundness premises
 
 See the [search soundness audit](search-soundness.md) for the checked

@@ -1,7 +1,7 @@
 # Pomagma reflection and cast rule audit
 
-The original 49 rules, sixteen further unequal-count shortcuts, and both
-SKJA gaps requested in `todo.md` are proved in
+The original 49 rules, sixteen further unequal-count shortcuts, and the
+2026-11-09 SKJA equations and refutations are proved in
 [`Hstar/PomagmaRules.lean`](../Hstar/PomagmaRules.lean), under namespace
 `Hstar.PomagmaRules`. No premise remains open for these rules; the four
 comparisons associated with the SKJA gaps are refuted below.
@@ -249,8 +249,9 @@ the payloads replaced by TOP. No handler-independence hypothesis is needed.
 The theorem combines `head_round_upper` with `head_round_lower`; the latter
 uses one exact section throughout the payloads and the observation context.
 For I, the two-handler body is `h₁ h₀`, so the repaired result is `INL TOP`.
-This is a theorem about finite Böhm payloads; repair of arbitrary nonnormal
-payload programs in T1.3 remains a separate task.
+This theorem uses finite Böhm payloads. The later
+[`Cast.repairHead_spec`](../Hstar/PolynomialHeadRepair.lean) covers arbitrary
+payload programs in closed variable-headed normal forms.
 
 P2 reuses `Observation.Behavior.nuumCast_inr_eq`. Monotonicity and the
 existing fixed-point theorem `nuumCast_inr` give the upper bound.
@@ -272,6 +273,84 @@ For the first two, applying the outputs to I and BOT separates `INL TOP`
 from I: the results are TOP and BOT. For the last two, applying the outputs
 to BOT, I, and BOT separates `INR TOP` from `INR I` in the same way.
 These are checked contextual-order refutations, not bounded-search failures.
+
+## H: SKJA rule candidates of 2026-11-23
+
+These are open proof tasks for the exact clause statements below.
+The [atlas inspection](../../pomagma-private/doc/debugging_incompleteness.md)
+found stored instances with one proved direction and one unknown direction.
+See [the proof queue](todo.md#skja-cast-and-fixed-point-rules).
+
+### Constructor payload rounding
+
+```text
+EQUAL APP BOOX SUBS I g APP CI APP g TOP
+EQUAL APP BOOX FUN f FUN x APP APP f APP APP p f x x APP CI APP APP p TOP TOP
+EQUAL APP SUUM FUN f FUN g APP f APP APP p f g APP INL APP APP p TOP TOP
+EQUAL APP SUUM FUN f FUN g APP g APP APP p f g APP INR APP APP p TOP TOP
+
+LESS SUBS I g x
+--------------------------------------------------
+LESS APP CI APP g TOP APP BOOX x
+```
+
+Use `Polynomial.Cast.repairProgramHead_spec` on the selected handler
+with `p` an arbitrary program. Replace bound handler occurrences in
+the fields by TOP. In the second equation the last `x` is a forwarded
+answer argument and the occurrence inside `p f x` is rounded to TOP.
+Constant handlers erase each displayed head to the common answer, eta
+expanded in the forwarded case. This supplies the validity premise
+that makes the erasure contribution BOT.
+[PolynomialHeadRepair.lean](../Hstar/PolynomialHeadRepair.lean)
+
+Use `p = F` in the second equation for `BOOX W`, `p = I` in the third
+for `SUUM WB`, and `p = K` in the fourth for `SUUM CI`. The sequent is
+rounding followed by monotonicity. For `g = TRAN I BOT` and `x = Y`,
+the premise is `λf. f (f BOT) ≤ Y` and the conclusion is
+`CI TOP ≤ BOOX Y`. Unfolding also gives `Y ≤ CI TOP`, which is fixed
+by BOOX and supplies the upper bound.
+
+### Least fixed points of compositions
+
+```text
+EQUAL APP Y COMP f f APP Y f
+EQUAL APP Y COMP f g APP f APP Y COMP g f
+```
+
+Write `a = Y (f ∘ g)` and `b = Y (g ∘ f)`. Then `g a` is fixed
+by `g ∘ f` and `f b` is fixed by `f ∘ g`. Leastness gives
+`b ≤ g a` and `a ≤ f b`, and monotonicity gives `f b ≤ a`.
+The case `g = f` makes `Y (f ∘ f)` a fixed point of `f`. Conversely,
+`Y f` is fixed by `f ∘ f`. Leastness in both directions gives the
+square equation. [LeastFixedPoint.lean](../Hstar/LeastFixedPoint.lean)
+
+### Numeral steps and their invariant
+
+```text
+FIXES NUM n   EQUAL APP APP n BOT BOT BOT
+--------------------------------------------------
+EQUAL APP SUCC n APP INR n
+
+FIXES NUM n   EQUAL APP APP n BOT BOT BOT
+--------------------------------------------------
+FIXES NUM APP INR n
+```
+
+The first clause follows from the definition of SUCC and the second
+from `numCast_inr_of_fixed`. With `P n := NUM n = n ∧ n BOT BOT = BOT`,
+BOT satisfies `P`, INR preserves it, and SUCC agrees with INR there.
+For arbitrary `P` and steps `f`, `g`, these three premises imply
+equality of their bottom-based iterates. Use `fixed_isLUB_unfold` to
+conclude `Y SUCC = Y INR` via that generic lemma.
+[Num.lean](../Hstar/Num.lean),
+[FixedPointApproximation.lean](../Hstar/FixedPointApproximation.lean)
+
+To certify `NUM (Y INR) = Y INR`, use contextual preservation of the
+unfolding supremum through `NUM` and the NUM-fixedness of each INR
+iterate. This gives the invariant fact for the existing leastness
+sequent in `order.theory`. The local Horn clauses check individual
+stored iterates. The induction and its limit step are Lean obligations.
+[ConjugationCompleteness.lean](../Hstar/ConjugationCompleteness.lean)
 
 ## Reproduction and dependencies
 
