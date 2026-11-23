@@ -5784,6 +5784,31 @@ info: 'Hstar.Plotkin.exists_realizes' depends on axioms: [propext, Classical.cho
 #guard_msgs in
 #print axioms Hstar.Plotkin.exists_realizes
 /--
+info: @Hstar.PlotkinNat.finite_definability : ∀ {σ : Hstar.PlotkinNat.Ty} {d : σ.dom.carrier},
+  Hstar.PlotkinNat.FiniteEl σ d → ∃ t, Hstar.PlotkinNat.Realizes σ d (Hstar.Algebra.denote t)
+-/
+#guard_msgs in
+#check @Hstar.PlotkinNat.finite_definability
+/--
+info: 'Hstar.PlotkinNat.finite_definability' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PlotkinNat.finite_definability
+/--
+info: @Hstar.PlotkinNat.full_abstraction : ∀ {σ : Hstar.PlotkinNat.Ty} {x y : Hstar.Observation.Behavior},
+  Hstar.PlotkinNat.Rel σ x x →
+    Hstar.PlotkinNat.Rel σ y y →
+      (Hstar.PlotkinNat.Rel σ x y ↔
+        ∀ (c : Hstar.Observation.Behavior), Hstar.PlotkinNat.Rel (σ.arr Hstar.PlotkinNat.Ty.o) c c → c.app x ≤ c.app y)
+-/
+#guard_msgs in
+#check @Hstar.PlotkinNat.full_abstraction
+/--
+info: 'Hstar.PlotkinNat.full_abstraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PlotkinNat.full_abstraction
+/--
 info: Hstar.Observation.le_identity_iff_not_converges : ∀ (t : Hstar.Term),
   Hstar.Algebra.denote t ≤ Hstar.Algebra.denote Hstar.Term.identity ↔
     ¬Hstar.Observation.Converges

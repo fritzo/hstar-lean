@@ -80,11 +80,24 @@ EXISTS = \g. (Y \r n. g n K BOT | r (n+1)) 0 | g BOT BOT F
 realizes Plotkin's `EXISTS : (iota -> o) -> o`. It returns `ff` if `f BOT = ff`,
 `tt` if `f n = tt` for some `n`, and `BOT` otherwise.
 
-**PL4 (finite definability with numbers).** PL1 holds for all types over `o` and
-`iota`, for the finite elements of `D sigma`.
+**PL4 (finite definability with numbers). Proved:
+`PlotkinNat.finite_definability`.** For all types over `o` and `iota`, every
+finite element of `D sigma` is realized by a closed SKJ term. Here `D` uses
+continuous function spaces, and `FiniteEl` is the closure of ground values under
+step functions and pointwise consistent joins. We have not proved that this
+closure contains every compact element of `D`, which is Plotkin's Lemma 4.4.
 
-**PL5 (full abstraction with numbers).** PL2 holds for all types over `o` and
-`iota`, with `D sigma` replaced by its elements realized by closed terms.
+**PL5a (contextual order with numbers). Proved:
+`PlotkinNat.full_abstraction`.** For elements `x, y` of any type over `o` and
+`iota`, `Rel sigma x y` iff `c x <= c y` for all elements `c` of `sigma -> o`.
+This says the logical order is the typed contextual order. It does not by itself
+mention `D`.
+
+**PL5b (identification with `D`).** If `d, e` in `D sigma` are realized by `x, y`,
+then `Rel sigma x y` iff `d <= e`, and every element of `sigma` realizes a unique
+element of `D sigma`. The boolean proof picks a realizer for every argument, which
+fails here because `D iota -> o` has uncountably many elements. The route is
+Plotkin's Lemma 4.4: every element is the directed join of finite elements.
 
 **PL6 (computable elements).** Every computable element of `D sigma`, in
 Plotkin's sense that the finite elements below it form an r.e. set, is realized
