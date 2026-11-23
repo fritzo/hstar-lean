@@ -8,7 +8,9 @@ public import Hstar.AConstructorProbes
 public import Hstar.AConstructorProgram
 public import Hstar.AConstructorExamples
 public import Hstar.ABindLocalBounds
+public import Hstar.ClosedLambda
 public import Hstar.ConvergenceUndecidable
+public import Hstar.FlatCode
 public import Hstar.GenericABindAdequacy
 public import Hstar.GenericABindBasis
 public import Hstar.GenericABindSemantics
