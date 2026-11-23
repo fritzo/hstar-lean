@@ -22,12 +22,14 @@ compare through a logical relation whose ground values exclude TOP.
 
 Simple types are `sigma ::= o | iota | sigma -> sigma`.
 
-`D o` is the flat domain `{BOT, tt, ff}`, `D iota` is the flat natural numbers,
-and `D (a -> b)` is the continuous functions from `D a` to `D b`, ordered
+`D o` is the flat domain `{BOT, tt, ff}`, `D iota` is the flat domain of closed
+SKJ terms, the datatype `mu t. 1 + 1 + 1 + t * t`, and `D (a -> b)` is the continuous functions from `D a` to `D b`, ordered
 pointwise.
 
-Ground values are realized by `BOT`, `tt = K`, `ff = F = K I`, and Scott
-numerals `0 = \z s. z`, `n+1 = \z s. s n`.
+Plotkin's `iota` is the flat naturals. Any countably infinite flat domain plays
+the same role, and SKJ's own syntax needs no numbering. Ground values are realized
+by `BOT`, `tt = K`, `ff = F = K I`, and Scott-encoded terms: `S = \s k j a. s`,
+`K = \s k j a. k`, `J = \s k j a. j`, `x y = \s k j a. a x y`.
 
 `d` is *realized* by a closed SKJ behavior `x`, written `R sigma d x`, when:
 
@@ -71,30 +73,30 @@ of `sigma` modulo `Rel` are isomorphic to `D sigma` as posets, and for elements
 Rel sigma x y  iff  for all elements c of sigma -> o, c x <= c y
 ```
 
-**PL3 (J gives Plotkin's EXISTS). Proved: `Plotkin.exists_realizes`.** The closed term
+**PL3 (J gives Plotkin's EXISTS). Proved: `PlotkinFlat.exists_realizes`.** The closed term
 
 ```text
-EXISTS = \g. (Y \r n. g n K BOT | r (n+1)) 0 | g BOT BOT F
+EXISTS = \g. each (\c. g c K BOT) | g BOT BOT F
 ```
 
 realizes Plotkin's `EXISTS : (iota -> o) -> o`. It returns `ff` if `f BOT = ff`,
-`tt` if `f n = tt` for some `n`, and `BOT` otherwise.
+`tt` if `f c = tt` for some code `c`, and `BOT` otherwise.
 
-**PL4 (finite definability with numbers). Proved:
-`PlotkinNat.finite_definability`.** For all types over `o` and `iota`, every
+**PL4 (finite definability with codes). Proved:
+`PlotkinFlat.finite_definability`.** For all types over `o` and `iota`, every
 finite element of `D sigma` is realized by a closed SKJ term. Here `D` uses
 continuous function spaces, and `FiniteEl` is the closure of ground values under
 step functions and pointwise consistent joins.
-`PlotkinNat.finiteEl_iff_compact` proves that this closure is exactly the compact
+`PlotkinFlat.finiteEl_iff_compact` proves that this closure is exactly the compact
 elements of `D` (Plotkin's Lemma 4.4), so every compact element is definable.
 
-**PL5a (contextual order with numbers). Proved:
-`PlotkinNat.full_abstraction`.** For elements `x, y` of any type over `o` and
+**PL5a (contextual order with codes). Proved:
+`PlotkinFlat.full_abstraction`.** For elements `x, y` of any type over `o` and
 `iota`, `Rel sigma x y` iff `c x <= c y` for all elements `c` of `sigma -> o`.
 This says the logical order is the typed contextual order. It does not by itself
 mention `D`.
 
-**PL5b (identification with `D`). Proved: `PlotkinNat.model_embedding`.** At
+**PL5b (identification with `D`). Proved: `PlotkinFlat.model_embedding`.** At
 every type over `o` and `iota`, each element of `sigma` realizes a unique element
 of `D sigma`. If `x, y` realize `d, e`, then `Rel sigma x y` iff `d <= e`. So
 elements modulo `Rel` embed in `D sigma` as a poset, and the image contains every
@@ -102,43 +104,56 @@ compact element. The image is countable, so it is a proper subset of `D sigma`
 at types such as `iota -> o`. PL6 asks whether it is exactly the computable
 elements.
 
-The proof needs a recursive retract on numbers. Pomagma's `NUM` is lazy, since it
-contains `SUCC BOT` and `Y SUCC`, while Plotkin's `iota` is flat. We use
+The proof needs a recursive retract. Pomagma's lazy types contain partial data,
+while `iota` is flat, so we use
 
 ```text
-strictSucc = \m. m (m+1) (K (m+1))
-flatNat    = Y \r n. n 0 (strictSucc o r)
+flatCode = Y \r c. c S K J (\x y. strictApp (r x) (r y))
 ```
 
-`flatNat` fixes BOT and every numeral, and its `k`th unfolding truncates numbers
-at `k`. Lifted through arrows, the unfoldings realize finite projections of `D`.
-A convergent observation of `flatNat` uses a finite unfolding, which shows that
-every typed program acts continuously.
+`flatCode` fixes BOT and every code, and its `k`th unfolding truncates codes at
+depth `k`. Lifted through arrows, the unfoldings realize finite projections of
+`D`. A convergent observation of `flatCode` uses a finite unfolding, which shows
+that every typed program acts continuously.
 
-**PL6 (computable elements). Proved: `PlotkinNat.computable_definable`.** Every
-computable element of `D sigma`, in Plotkin's sense that the finite elements below
-it form an r.e. set, is realized by a closed SKJ term. This is the analogue of his
-Theorem 5.1, with `J` and `Y` alone in place of his `:>` and `EXISTS`.
+**PL6 (computable elements). Proved: `PlotkinFlat.definable_iff_computable`.**
+An element `d` of `D sigma` has a closed SKJ realizer iff SKJ semidecides the codes
+of the finite elements below `d`. This is the analogue of Plotkin's Theorem 5.1,
+with `J` and `Y` alone in place of his `:>` and `EXISTS`.
 
-- **PL6a (compiler). Proved: `PartrecCompiler.compile_spec`.** Each
-  `c : Nat.Partrec.Code` compiles to a behavior `T` with `T n = c.eval n` on Scott
-  numerals, and `T n = BOT` where `c.eval n` is undefined.
-- **PL6b (undecidability, ST2). Proved:
-  `PartrecCompiler.convergence_undecidable`, `le_identity_not_re`,
-  `admissible_not_re`.** Under a concrete numbering of closed terms, convergence
-  is undecidable, and neither `t <= I` nor the admissible pairs are r.e.
-- **PL6c (uniform decoding). Proved: `PlotkinNat.decode_spec`.** `Coded sigma n d`
-  numbers finite elements by trees of steps and joins. One closed program per type
-  decodes `n` into a realizer of `d`, and another into its test.
-- **PL6d (r.e. limits are definable). Proved:
-  `PlotkinNat.enumerable_definable`.** If an r.e. set of codes of elements below
-  `d` reaches every compact element below `d`, then
-  `(Y \r n. w n (R n) BOT | r (n+1)) 0` realizes `d`, where `w` semidecides the
-  set and `R` is the decoder. This hypothesis follows from Plotkin's definition
-  (`IsComputable.isEnumerable`) and holds for every compact element
-  (`isEnumerable_of_compact`).
-- **PL6e (converse). Open.** Every element with a closed SKJ realizer is
-  computable, so the image of `model_embedding` is exactly the computable
-  elements. Two facts remain. Convergence of numbered terms must be r.e., and the
-  valid codes must be r.e., which needs a decision procedure for consistency of
-  finite elements.
+- **Codes.** A finite element is a closed term read as a tree, with `K p q` for
+  the step `p => q` and `J f g` for a join (`Coded`).
+- **Decoding.** One closed program per type decodes a code into a realizer, and
+  another into a test (`decode_spec`).
+- **Validity.** Every `D sigma` is coherent (`compat_plub`), so two steps are
+  consistent iff their arguments conflict or their outputs agree. This gives a
+  total boolean program deciding whether a tree denotes an element (`cons_iff`,
+  `valid_iff`, `validP_spec`).
+- **Computable implies definable.** With `w` the semidecider and `R` the decoder,
+  `each (\c. w c (R c))` realizes `d`, where
+
+  ```text
+  each f = f S | f K | f J | each (\x. each (\y. f (x y)))
+  ```
+
+- **Definable implies computable.** A realizer `x` gives the semidecider
+  `\c. valid c (test c x) BOT` (`semidecides_below`). The validity guard keeps
+  invalid codes away from the tests.
+
+**PL6a (compiler). Proved: `PartrecCompiler.compile_spec`.** Each
+`c : Nat.Partrec.Code` compiles to a program on Scott numerals that computes
+`c.eval` and is `BOT` where it is undefined.
+
+**PL6b (undecidability, ST2). Proved:
+`PartrecCompiler.convergence_undecidable`, `le_identity_not_re`,
+`admissible_not_re`.** Under a concrete numbering of closed terms, convergence is
+undecidable, and neither `t <= I` nor the admissible pairs are r.e.
+
+**PL6c (r.e. implies SKJ-semidecidable). Proved:
+`PlotkinFlat.semidecides_of_re`, `re_definable`.** Every r.e. set of codes is
+semidecided by a closed SKJ program, so an element whose codes are r.e. in
+Mathlib's sense has a closed realizer.
+
+**PL6d (SKJ-semidecidable implies r.e.). Open.** Prove that convergence of numbered
+closed terms is r.e. With PL6 and PL6c, this identifies the definable elements with
+Plotkin's computable elements in the standard sense.

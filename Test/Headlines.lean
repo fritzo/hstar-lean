@@ -5821,6 +5821,17 @@ info: 'Hstar.PlotkinFlat.model_embedding' depends on axioms: [propext, Classical
 #guard_msgs in
 #print axioms Hstar.PlotkinFlat.model_embedding
 /--
+info: Hstar.PlotkinFlat.exists_realizes : Hstar.PlotkinFlat.Realizes (Hstar.PlotkinFlat.predTy.arr Hstar.PlotkinFlat.Ty.o)
+  Hstar.PlotkinFlat.existsEl Hstar.PlotkinFlat.existsB
+-/
+#guard_msgs in
+#check @Hstar.PlotkinFlat.exists_realizes
+/--
+info: 'Hstar.PlotkinFlat.exists_realizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PlotkinFlat.exists_realizes
+/--
 info: @Hstar.PlotkinFlat.decode_spec : ∀ {σ : Hstar.PlotkinFlat.Ty} {c : Hstar.Term} {d : σ.dom.carrier},
   Hstar.PlotkinFlat.Coded σ c d →
     Hstar.PlotkinFlat.Realizes σ d ((Hstar.PlotkinFlat.decode σ).1.app (Hstar.PlotkinFlat.quote c)) ∧
@@ -5867,6 +5878,18 @@ info: 'Hstar.PlotkinFlat.definable_iff_computable' depends on axioms: [propext, 
 -/
 #guard_msgs in
 #print axioms Hstar.PlotkinFlat.definable_iff_computable
+/--
+info: @Hstar.PlotkinFlat.re_definable : ∀ {σ : Hstar.PlotkinFlat.Ty} {d : σ.dom.carrier},
+  (REPred fun n => ∃ t, Hstar.PartrecCompiler.encodeTerm t = n ∧ Hstar.PlotkinFlat.CodesBelow σ d t) →
+    ∃ t, Hstar.PlotkinFlat.Realizes σ d (Hstar.Algebra.denote t)
+-/
+#guard_msgs in
+#check @Hstar.PlotkinFlat.re_definable
+/--
+info: 'Hstar.PlotkinFlat.re_definable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PlotkinFlat.re_definable
 /--
 info: Hstar.PartrecCompiler.compile_spec : ∀ (c : Nat.Partrec.Code) (n : ℕ),
   (Hstar.PartrecCompiler.compile c).app (Hstar.PartrecCompiler.num n) = Hstar.PartrecCompiler.natCode.val (c.eval n)

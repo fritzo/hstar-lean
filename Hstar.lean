@@ -50,8 +50,10 @@ public import Hstar.Plotkin
 public import Hstar.PlotkinAlgebraic
 public import Hstar.PlotkinCoded
 public import Hstar.PlotkinComputable
+public import Hstar.PlotkinExists
 public import Hstar.PlotkinFlat
 public import Hstar.PlotkinModel
+public import Hstar.PlotkinRE
 public import Hstar.SeededFixedPoint
 public import Hstar.GenericABindScopedReadback
 public import Hstar.GenericABindUnitContext

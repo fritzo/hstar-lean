@@ -547,4 +547,23 @@ theorem unfold_each (n : ℕ) (f : Behavior) :
       rw [joinOver_node _ f _ ih]
       simp [joinOver, quote, sup_assoc]
 
+theorem joinOver_le {l : List Term} {f z : Behavior} :
+    joinOver l f ≤ z ↔ ∀ c ∈ l, app f (quote c) ≤ z := by
+  induction l with
+  | nil => simp [joinOver]
+  | cons c l ih =>
+      simp only [joinOver, List.foldr_cons, sup_le_iff, List.mem_cons, forall_eq_or_imp] at ih ⊢
+      rw [ih]
+
+/-- `each f` is the least upper bound of `f c` over all codes. -/
+theorem each_le {f z : Behavior} : app each f ≤ z ↔ ∀ c, app f (quote c) ≤ z := by
+  have hbox (r : Behavior) : app (box f) r = app r f := box_apply _ _
+  have h := app_fixed_le_iff (box f) eachStep z
+  simp only [hbox, unfold_each, joinOver_le] at h
+  refine h.trans ⟨fun hall c => hall (depth c + 1) c (mem_termsBelow.mpr (Nat.lt_succ_self _)),
+    fun hall _ c _ => hall c⟩
+
+theorem le_each (f : Behavior) (c : Term) : app f (quote c) ≤ app each f :=
+  each_le.mp le_rfl c
+
 end Hstar.PlotkinFlat

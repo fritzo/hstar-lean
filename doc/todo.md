@@ -76,10 +76,11 @@ binders.
 
 ## Plotkin's full abstraction
 
-**PL6e (converse of computable definability).** Prove that every element of
-his model with a closed SKJ realizer is computable. This needs convergence of
-numbered terms to be r.e. and the valid codes of finite elements to be r.e.
-PL1-PL6d are resolved in [plotkin.md](plotkin.md).
+**PL6d (SKJ-semidecidable implies r.e.).** Prove that convergence of numbered
+closed SKJ terms is r.e. Together with `PlotkinFlat.definable_iff_computable` and
+`semidecides_of_re`, this identifies the definable elements of his model with his
+computable elements in Mathlib's sense. Resolved items are in
+[plotkin.md](plotkin.md).
 
 ## Generic pair reducer obligations from Pomagma
 
