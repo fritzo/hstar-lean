@@ -3,178 +3,61 @@ module
 public import Hstar.PlotkinAlgebraic
 
 /-!
-# SKJ elements with numbers are elements of Plotkin's model
+# Typed SKJ elements are elements of Plotkin's model
 
-Pomagma's NUM is lazy: it contains `SUCC BOT` and an infinite numeral. Plotkin's
-naturals are flat, so we use a recursive retract built on a strict successor.
-Its finite unfoldings realize the truncations of the flat naturals, and lifting
-them to higher types realizes the finite projections of the model. Because a
+The recursive retract onto flat codes has finite unfoldings that truncate by
+depth, and lifting them to higher types realizes the finite projections of the
+model. Because a
 convergent observation of the fixed point uses a finite unfolding, every typed
 TOP-free SKJ program denotes a continuous function.
 -/
 
 @[expose] public noncomputable section
 
-namespace Hstar.PlotkinNat
+namespace Hstar.PlotkinFlat
 
 open Observation Observation.Behavior OmegaCompletePartialOrder Ty
-open Hstar.Plotkin (idB id_app idB_ne_bot stepB stepB_apply num)
+open Hstar.Plotkin (idB id_app idB_ne_bot stepB stepB_apply)
 open scoped Algebra
 
-/-! ## Observing a fixed point in argument position -/
+/-! ## The flat retract acts by truncation -/
 
-theorem app_fixed_le_iff (G f z : Behavior) :
-    app G (fixed f) ≤ z ↔ ∀ n, app G (unfold f n) ≤ z := by
-  constructor
-  · intro h n
-    exact (app_mono le_rfl (unfold_le_fixed f n)).trans h
-  · induction G using Quotient.inductionOn with | h G
-    induction f using Quotient.inductionOn with | h f
-    induction z using Quotient.inductionOn with | h z
-    change (∀ n, app (ofCode G) (unfold (ofCode f) n) ≤ ofCode z) →
-      Less (.app G (.fixed f)) z
-    intro h c hc
-    have hc' : Converges ((c.compose (.appRight G .hole)).fill (.fixed f)) := by
-      simpa only [Context.fill_compose, Context.fill] using hc
-    obtain ⟨n, hn⟩ := (fixed_context_iff f (c.compose (.appRight G .hole))).mp hc'
-    have hnz : Less (.app G (.iterate f n)) z := by
-      simpa only [unfold_ofCode, app_ofCode, ofCode_le] using h n
-    apply hnz c
-    simpa only [Context.fill_compose, Context.fill] using hn
-
-/-! ## The flat retract of the numerals -/
-
-/-- `\m. m (m+1) (K (m+1))`, the strict successor. -/
-def strictSuccTerm : Term := Expr.close (Expr.abstract
-  (.app (.app (.var none) (.app (.const .inr) (.var none)))
-    (.app (.const .k) (.app (.const .inr) (.var none)))))
-
-/-- `\r n. n 0 (strictSucc o r)`. -/
-def flatStepTerm : Term := Expr.close (Expr.abstract (Expr.abstract
-  (.app (.app (.var none) (.const .k))
-    (.app (.app (.const .b) (.const strictSuccTerm)) (.var (some none))))))
-
-def strictSucc : Behavior := Algebra.denote strictSuccTerm
-def flatStep : Behavior := Algebra.denote flatStepTerm
-
-/-- The recursive retract onto the flat numerals. -/
-def flatNat : Behavior := fixed flatStep
-
-theorem strictSucc_apply (m : Behavior) :
-    app strictSucc m = app (app m (inr m)) (app (Algebra.denote .k) (inr m)) := by
-  change (Algebra.denote strictSuccTerm : Behavior) ⬝ m = _
-  simp only [strictSuccTerm, Algebra.denote_close, Algebra.abstract_apply, Algebra.eval,
-    Algebra.extend]
-  rfl
-
-theorem flatStep_apply (r n : Behavior) :
-    app (app flatStep r) n =
-      app (app n (Algebra.denote .k)) (Algebra.comp strictSucc r) := by
-  change (Algebra.denote flatStepTerm : Behavior) ⬝ r ⬝ n = _
-  simp only [flatStepTerm, Algebra.denote_close, Algebra.abstract_apply, Algebra.eval,
-    Algebra.extend]
-  rfl
-
-theorem strictSucc_bot : app strictSucc ⊥ = ⊥ := by
-  rw [strictSucc_apply, bot_apply, bot_apply]
-
-theorem strictSucc_num (m : Nat) : app strictSucc (num m) = num (m + 1) := by
-  rw [strictSucc_apply]
-  cases m with
-  | zero => exact k_apply _ _
-  | succ m =>
-      change app (app (inr (num m)) _) _ = _
-      rw [inr_apply, k_apply]
-      rfl
-
-theorem flatStep_bot (r : Behavior) : app (app flatStep r) ⊥ = ⊥ := by
-  rw [flatStep_apply, bot_apply, bot_apply]
-
-theorem flatStep_zero (r : Behavior) : app (app flatStep r) (num 0) = num 0 := by
-  rw [flatStep_apply]
-  exact k_apply _ _
-
-theorem flatStep_succ (r : Behavior) (m : Nat) :
-    app (app flatStep r) (num (m + 1)) = app strictSucc (app r (num m)) := by
-  rw [flatStep_apply]
-  change app (app (inr (num m)) _) _ = _
-  rw [inr_apply, Observation.Behavior.comp_apply]
-
-/-- `r` acts on codes of flat naturals as `g`. -/
-def ActsAs (r : Behavior) (g : Part ℕ →𝒄 Part ℕ) : Prop :=
-  ∀ d : Part ℕ, app r (natCode.val d) = natCode.val (g d)
-
-theorem natCode_val_none : natCode.val Part.none = ⊥ :=
-  natCode.val_of_not_dom (by simp)
-
-theorem natCode_val_some (m : ℕ) : natCode.val (Part.some m) = num m :=
-  natCode.val_of_mem (Part.mem_some m)
-
-theorem trunc_some_lt {k m : ℕ} (h : m < k) : trunc k (Part.some m) = Part.some m := by
-  apply Part.eq_some_iff.mpr
-  exact mem_truncFun.mpr ⟨Part.mem_some m, h⟩
-
-theorem trunc_some_ge {k m : ℕ} (h : ¬ m < k) : trunc k (Part.some m) = Part.none := by
-  apply Part.eq_none_iff.mpr
-  intro v hv
-  obtain ⟨hm, hlt⟩ := mem_truncFun.mp hv
-  rw [Part.mem_some_iff.mp hm] at hlt
-  exact h hlt
+/-- `r` acts on codes of flat terms as `g`. -/
+def ActsAs (r : Behavior) (g : Part Term →𝒄 Part Term) : Prop :=
+  ∀ d : Part Term, app r (termCode.val d) = termCode.val (g d)
 
 theorem trunc_none (k : ℕ) : trunc k Part.none = Part.none := by
   apply Part.eq_none_iff.mpr
   intro v hv
   exact Part.notMem_none v (mem_truncFun.mp hv).1
 
-/-- Reduces a statement about partial naturals to BOT and numerals. -/
-theorem part_cases (d : Part ℕ) : d = Part.none ∨ ∃ m, d = Part.some m := by
-  by_cases hd : d.Dom
-  · exact Or.inr ⟨d.get hd, Part.eq_some_iff.mpr (Part.get_mem hd)⟩
-  · exact Or.inl (Part.eq_none_iff'.mpr hd)
+theorem trunc_some (k : ℕ) (t : Term) :
+    termCode.val (trunc k (Part.some t)) = if depth t < k then quote t else ⊥ := by
+  by_cases h : depth t < k
+  · have : trunc k (Part.some t) = Part.some t :=
+      Part.eq_some_iff.mpr (mem_truncFun.mpr ⟨Part.mem_some t, h⟩)
+    rw [this, termCode_some, ite_eq_left h]
+  · have : trunc k (Part.some t) = Part.none := by
+      apply Part.eq_none_iff.mpr
+      intro v hv
+      obtain ⟨hm, hlt⟩ := mem_truncFun.mp hv
+      rw [Part.mem_some_iff.mp hm] at hlt
+      exact h hlt
+    rw [this, termCode_none, ite_eq_right h]
 
 theorem unfold_actsAs (k : ℕ) : ActsAs (unfold flatStep k) (trunc k) := by
-  induction k with
-  | zero =>
-      intro d
-      change app ⊥ _ = _
-      rw [bot_apply]
-      rcases part_cases d with rfl | ⟨m, rfl⟩
-      · rw [trunc_none, natCode_val_none]
-      · rw [trunc_some_ge (by omega), natCode_val_none]
-  | succ k ih =>
-      intro d
-      change app (app flatStep (unfold flatStep k)) _ = _
-      rcases part_cases d with rfl | ⟨m, rfl⟩
-      · rw [trunc_none, natCode_val_none, flatStep_bot]
-      · rw [natCode_val_some]
-        cases m with
-        | zero =>
-            rw [flatStep_zero, trunc_some_lt (by omega), natCode_val_some]
-        | succ m =>
-            rw [flatStep_succ]
-            have := ih (Part.some m)
-            rw [natCode_val_some] at this
-            rw [this]
-            by_cases hm : m < k
-            · rw [trunc_some_lt hm, natCode_val_some, strictSucc_num,
-                trunc_some_lt (by omega), natCode_val_some]
-            · rw [trunc_some_ge hm, natCode_val_none, strictSucc_bot,
-                trunc_some_ge (by omega), natCode_val_none]
-
-theorem flatNat_num (m : ℕ) : app flatNat (num m) = num m := by
-  induction m with
-  | zero =>
-      rw [flatNat, fixed_unfold, flatStep_zero]
-  | succ m ih =>
-      rw [flatNat, fixed_unfold, flatStep_succ, ← flatNat, ih, strictSucc_num]
-
-theorem flatNat_actsAs : ActsAs flatNat ContinuousHom.id := by
   intro d
-  rcases part_cases d with rfl | ⟨m, rfl⟩
-  · change app flatNat (natCode.val Part.none) = natCode.val Part.none
-    rw [natCode_val_none, flatNat, fixed_unfold, flatStep_bot]
-  · change app flatNat (natCode.val (Part.some m)) = natCode.val (Part.some m)
-    rw [natCode_val_some, flatNat_num]
+  rcases part_cases d with rfl | ⟨t, rfl⟩
+  · rw [trunc_none, termCode_none, unfold_flat_bot]
+  · rw [termCode_some, unfold_flat, trunc_some]
+
+theorem flatCode_actsAs : ActsAs flatCode ContinuousHom.id := by
+  intro d
+  rcases part_cases d with rfl | ⟨t, rfl⟩
+  · change app flatCode (termCode.val Part.none) = termCode.val Part.none
+    rw [termCode_none, flatCode_bot]
+  · change app flatCode (termCode.val (Part.some t)) = termCode.val (Part.some t)
+    rw [termCode_some, flatCode_quote]
 
 /-! ## Lifting to higher types -/
 
@@ -200,7 +83,7 @@ theorem lift_arr_apply (a b : Ty) (r f y : Behavior) :
     Algebra.extend]
   rfl
 
-theorem realizes_lift {r : Behavior} {g : Part ℕ →𝒄 Part ℕ} (hr : ActsAs r g) :
+theorem realizes_lift {r : Behavior} {g : Part Term →𝒄 Part Term} (hr : ActsAs r g) :
     ∀ (σ : Ty) {d : σ.dom} {u : Behavior}, Realizes σ d u →
       Realizes σ (pmap g σ d) (app (app (lift σ) r) u)
   | .o, d, u, hu => by
@@ -208,8 +91,8 @@ theorem realizes_lift {r : Behavior} {g : Part ℕ →𝒄 Part ℕ} (hr : ActsA
       rw [k_apply, id_app]
       exact hu
   | .iota, d, u, hu => by
-      change app (app idB r) u = natCode.val (g d)
-      rw [id_app, show u = natCode.val d from hu]
+      change app (app idB r) u = termCode.val (g d)
+      rw [id_app, show u = termCode.val d from hu]
       exact hr d
   | .arr a b, f, u, hu => fun p v hv => by
       rw [lift_arr_apply]
@@ -241,11 +124,11 @@ theorem rel_realizes : ∀ σ : Ty,
       · rintro x ⟨d, _, hd, _, _⟩
         exact ⟨d, hd⟩
       · rintro d e x y hx hy ⟨d', e', hd, he, h⟩
-        change x = natCode.val d at hx
-        change y = natCode.val e at hy
-        apply natCode.val_le_iff.mp
+        change x = termCode.val d at hx
+        change y = termCode.val e at hy
+        apply termCode.val_le_iff.mp
         rw [← hx, ← hy, hd, he]
-        exact natCode.val_mono h
+        exact termCode.val_mono h
   | .arr a b => by
       obtain ⟨ia, ea, oa⟩ := rel_realizes a
       obtain ⟨ib, eb, ob⟩ := rel_realizes b
@@ -289,14 +172,14 @@ theorem rel_realizes : ∀ σ : Ty,
           obtain ⟨_, cq, _, hcq⟩ := hasRealizer (finiteEl_proj j b r)
           have hqr : proj j b r ≤ r := proj_le j b r
           -- the retract of `u` realizes the same element
-          have hu' : Realizes a d (app (app (lift a) flatNat) u) := by
-            have := realizes_lift flatNat_actsAs a hu
+          have hu' : Realizes a d (app (app (lift a) flatCode) u) := by
+            have := realizes_lift flatCode_actsAs a hu
             rwa [pmap_id] at this
-          have hu'u : Rel a (app (app (lift a) flatNat) u) (app (app (lift a) flatNat) u) :=
+          have hu'u : Rel a (app (app (lift a) flatCode) u) (app (app (lift a) flatCode) u) :=
             ia hu' hu' le_rfl
           obtain ⟨r', hr'⟩ := eb (hx _ _ hu'u hu'u hu'u)
           have hrr' : r ≤ r' := ob hr hr' (hx _ _ huu hu'u (ia hu hu' le_rfl))
-          have hval : app cq (app x (app (app (lift a) flatNat) u)) = idB :=
+          have hval : app cq (app x (app (app (lift a) flatCode) u)) = idB :=
             (hcq r' _ hr').1 (hqr.trans hrr')
           let G : Behavior := Algebra.comp cq (Algebra.comp x (stepB (lift a) u))
           have hG (w : Behavior) : app G w = app cq (app x (app (app (lift a) w) u)) := by
@@ -304,7 +187,7 @@ theorem rel_realizes : ∀ σ : Ty,
           -- a convergent observation of the retract uses a finite unfolding
           obtain ⟨k, hk⟩ : ∃ k, app G (unfold flatStep k) ≠ ⊥ := by
             by_contra hall
-            have hle : app G flatNat ≤ ⊥ := (app_fixed_le_iff G flatStep ⊥).mpr fun n =>
+            have hle : app G flatCode ≤ ⊥ := (app_fixed_le_iff G flatStep ⊥).mpr fun n =>
               (not_not.mp fun hne => hall ⟨n, hne⟩).le
             rw [hG, hval] at hle
             exact idB_ne_bot (le_bot_iff.mp hle)
@@ -343,4 +226,4 @@ theorem model_embedding (σ : Ty) :
   obtain ⟨d, hd⟩ := e hx
   exact ⟨d, hd, fun d' hd' => le_antisymm (o hd' hd hx) (o hd hd' hx)⟩
 
-end Hstar.PlotkinNat
+end Hstar.PlotkinFlat

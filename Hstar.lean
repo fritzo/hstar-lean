@@ -48,9 +48,10 @@ public import Hstar.ClosedHeadLoops
 public import Hstar.PartrecCompiler
 public import Hstar.Plotkin
 public import Hstar.PlotkinAlgebraic
+public import Hstar.PlotkinCoded
 public import Hstar.PlotkinComputable
+public import Hstar.PlotkinFlat
 public import Hstar.PlotkinModel
-public import Hstar.PlotkinNat
 public import Hstar.SeededFixedPoint
 public import Hstar.GenericABindScopedReadback
 public import Hstar.GenericABindUnitContext

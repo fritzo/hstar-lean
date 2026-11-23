@@ -1,8 +1,7 @@
 module
 
-public import Hstar.PlotkinNat
+public import Hstar.PartrecCompiler
 public import Mathlib.Computability.RE
-import Hstar.PartrecCompiler
 import Hstar.SemiWall
 import Mathlib.Computability.Halting
 import Mathlib.Computability.Reduce
@@ -20,8 +19,6 @@ admissible pairs.
 namespace Hstar.PartrecCompiler
 
 open Observation Observation.Behavior
-open Hstar.Plotkin (num)
-open Hstar.PlotkinNat (natCode natCode_val_some)
 
 /-- A concrete numbering of closed SKJ terms. -/
 def encodeTerm : Term → ℕ

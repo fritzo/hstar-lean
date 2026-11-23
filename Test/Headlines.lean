@@ -5769,96 +5769,107 @@ info: 'Hstar.Plotkin.full_abstraction' depends on axioms: [propext, Classical.ch
 #guard_msgs in
 #print axioms Hstar.Plotkin.full_abstraction
 /--
-info: Hstar.Plotkin.exists_realizes : ∀ (f : Option ℕ → Hstar.Plotkin.Flat),
-  (∀ (n : ℕ), f none ≤ f (some n)) →
-    ∀ (g : Hstar.Observation.Behavior),
-      g.app ⊥ = (f none).toB →
-        (∀ (n : ℕ), g.app (Hstar.Plotkin.num n) = (f (some n)).toB) →
-          (Hstar.Algebra.denote Hstar.Plotkin.existsTerm).app g = (Hstar.Plotkin.existsVal f).toB
+info: @Hstar.PlotkinFlat.finite_definability : ∀ {σ : Hstar.PlotkinFlat.Ty} {d : σ.dom.carrier},
+  Hstar.PlotkinFlat.FiniteEl σ d → ∃ t, Hstar.PlotkinFlat.Realizes σ d (Hstar.Algebra.denote t)
 -/
 #guard_msgs in
-#check @Hstar.Plotkin.exists_realizes
+#check @Hstar.PlotkinFlat.finite_definability
 /--
-info: 'Hstar.Plotkin.exists_realizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.PlotkinFlat.finite_definability' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Plotkin.exists_realizes
+#print axioms Hstar.PlotkinFlat.finite_definability
 /--
-info: @Hstar.PlotkinNat.finite_definability : ∀ {σ : Hstar.PlotkinNat.Ty} {d : σ.dom.carrier},
-  Hstar.PlotkinNat.FiniteEl σ d → ∃ t, Hstar.PlotkinNat.Realizes σ d (Hstar.Algebra.denote t)
+info: @Hstar.PlotkinFlat.full_abstraction : ∀ {σ : Hstar.PlotkinFlat.Ty} {x y : Hstar.Observation.Behavior},
+  Hstar.PlotkinFlat.Rel σ x x →
+    Hstar.PlotkinFlat.Rel σ y y →
+      (Hstar.PlotkinFlat.Rel σ x y ↔
+        ∀ (c : Hstar.Observation.Behavior),
+          Hstar.PlotkinFlat.Rel (σ.arr Hstar.PlotkinFlat.Ty.o) c c → c.app x ≤ c.app y)
 -/
 #guard_msgs in
-#check @Hstar.PlotkinNat.finite_definability
+#check @Hstar.PlotkinFlat.full_abstraction
 /--
-info: 'Hstar.PlotkinNat.finite_definability' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.PlotkinFlat.full_abstraction' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.PlotkinNat.finite_definability
+#print axioms Hstar.PlotkinFlat.full_abstraction
 /--
-info: @Hstar.PlotkinNat.full_abstraction : ∀ {σ : Hstar.PlotkinNat.Ty} {x y : Hstar.Observation.Behavior},
-  Hstar.PlotkinNat.Rel σ x x →
-    Hstar.PlotkinNat.Rel σ y y →
-      (Hstar.PlotkinNat.Rel σ x y ↔
-        ∀ (c : Hstar.Observation.Behavior), Hstar.PlotkinNat.Rel (σ.arr Hstar.PlotkinNat.Ty.o) c c → c.app x ≤ c.app y)
+info: @Hstar.PlotkinFlat.finiteEl_iff_compact : ∀ {σ : Hstar.PlotkinFlat.Ty} {d : σ.dom.carrier},
+  Hstar.PlotkinFlat.FiniteEl σ d ↔ Hstar.PlotkinFlat.Compact d
 -/
 #guard_msgs in
-#check @Hstar.PlotkinNat.full_abstraction
+#check @Hstar.PlotkinFlat.finiteEl_iff_compact
 /--
-info: 'Hstar.PlotkinNat.full_abstraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.PlotkinFlat.finiteEl_iff_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.PlotkinNat.full_abstraction
+#print axioms Hstar.PlotkinFlat.finiteEl_iff_compact
 /--
-info: @Hstar.PlotkinNat.finiteEl_iff_compact : ∀ {σ : Hstar.PlotkinNat.Ty} {d : σ.dom.carrier},
-  Hstar.PlotkinNat.FiniteEl σ d ↔ Hstar.PlotkinNat.Compact d
--/
-#guard_msgs in
-#check @Hstar.PlotkinNat.finiteEl_iff_compact
-/--
-info: 'Hstar.PlotkinNat.finiteEl_iff_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Hstar.PlotkinNat.finiteEl_iff_compact
-/--
-info: Hstar.PlotkinNat.model_embedding : ∀ (σ : Hstar.PlotkinNat.Ty),
-  (∀ (d : σ.dom.carrier), Hstar.PlotkinNat.Compact d → ∃ t, Hstar.PlotkinNat.Realizes σ d (Hstar.Algebra.denote t)) ∧
-    (∀ (x : Hstar.Observation.Behavior), Hstar.PlotkinNat.Rel σ x x ↔ ∃ d, Hstar.PlotkinNat.Realizes σ d x) ∧
-      (∀ (x : Hstar.Observation.Behavior), Hstar.PlotkinNat.Rel σ x x → ∃! d, Hstar.PlotkinNat.Realizes σ d x) ∧
+info: Hstar.PlotkinFlat.model_embedding : ∀ (σ : Hstar.PlotkinFlat.Ty),
+  (∀ (d : σ.dom.carrier), Hstar.PlotkinFlat.Compact d → ∃ t, Hstar.PlotkinFlat.Realizes σ d (Hstar.Algebra.denote t)) ∧
+    (∀ (x : Hstar.Observation.Behavior), Hstar.PlotkinFlat.Rel σ x x ↔ ∃ d, Hstar.PlotkinFlat.Realizes σ d x) ∧
+      (∀ (x : Hstar.Observation.Behavior), Hstar.PlotkinFlat.Rel σ x x → ∃! d, Hstar.PlotkinFlat.Realizes σ d x) ∧
         ∀ {d e : σ.dom.carrier} {x y : Hstar.Observation.Behavior},
-          Hstar.PlotkinNat.Realizes σ d x → Hstar.PlotkinNat.Realizes σ e y → (Hstar.PlotkinNat.Rel σ x y ↔ d ≤ e)
+          Hstar.PlotkinFlat.Realizes σ d x → Hstar.PlotkinFlat.Realizes σ e y → (Hstar.PlotkinFlat.Rel σ x y ↔ d ≤ e)
 -/
 #guard_msgs in
-#check @Hstar.PlotkinNat.model_embedding
+#check @Hstar.PlotkinFlat.model_embedding
 /--
-info: 'Hstar.PlotkinNat.model_embedding' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.PlotkinFlat.model_embedding' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.PlotkinNat.model_embedding
+#print axioms Hstar.PlotkinFlat.model_embedding
 /--
-info: @Hstar.PlotkinNat.enumerable_definable : ∀ {σ : Hstar.PlotkinNat.Ty} {d : σ.dom.carrier},
-  Hstar.PlotkinNat.IsEnumerable σ d → ∃ t, Hstar.PlotkinNat.Realizes σ d (Hstar.Algebra.denote t)
+info: @Hstar.PlotkinFlat.decode_spec : ∀ {σ : Hstar.PlotkinFlat.Ty} {c : Hstar.Term} {d : σ.dom.carrier},
+  Hstar.PlotkinFlat.Coded σ c d →
+    Hstar.PlotkinFlat.Realizes σ d ((Hstar.PlotkinFlat.decode σ).1.app (Hstar.PlotkinFlat.quote c)) ∧
+      Hstar.PlotkinFlat.TestsAbove σ d ((Hstar.PlotkinFlat.decode σ).2.app (Hstar.PlotkinFlat.quote c))
 -/
 #guard_msgs in
-#check @Hstar.PlotkinNat.enumerable_definable
+#check @Hstar.PlotkinFlat.decode_spec
 /--
-info: 'Hstar.PlotkinNat.enumerable_definable' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.PlotkinFlat.decode_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.PlotkinNat.enumerable_definable
+#print axioms Hstar.PlotkinFlat.decode_spec
 /--
-info: @Hstar.PlotkinNat.computable_definable : ∀ {σ : Hstar.PlotkinNat.Ty} {d : σ.dom.carrier},
-  Hstar.PlotkinNat.IsComputable σ d → ∃ t, Hstar.PlotkinNat.Realizes σ d (Hstar.Algebra.denote t)
+info: Hstar.PlotkinFlat.cons_iff : ∀ (σ : Hstar.PlotkinFlat.Ty) {c c' : Hstar.Term} {d e : σ.dom.carrier},
+  Hstar.PlotkinFlat.Coded σ c d →
+    Hstar.PlotkinFlat.Coded σ c' e → (Hstar.PlotkinFlat.cons σ c c' = true ↔ Hstar.PlotkinFlat.Compat d e)
 -/
 #guard_msgs in
-#check @Hstar.PlotkinNat.computable_definable
+#check @Hstar.PlotkinFlat.cons_iff
 /--
-info: 'Hstar.PlotkinNat.computable_definable' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.PlotkinFlat.cons_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.PlotkinNat.computable_definable
+#print axioms Hstar.PlotkinFlat.cons_iff
+/--
+info: Hstar.PlotkinFlat.valid_iff : ∀ (σ : Hstar.PlotkinFlat.Ty) (c : Hstar.Term),
+  Hstar.PlotkinFlat.valid σ c = true ↔ ∃ d, Hstar.PlotkinFlat.Coded σ c d
+-/
+#guard_msgs in
+#check @Hstar.PlotkinFlat.valid_iff
+/--
+info: 'Hstar.PlotkinFlat.valid_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PlotkinFlat.valid_iff
+/--
+info: @Hstar.PlotkinFlat.definable_iff_computable : ∀ {σ : Hstar.PlotkinFlat.Ty} {d : σ.dom.carrier},
+  (∃ t, Hstar.PlotkinFlat.Realizes σ d (Hstar.Algebra.denote t)) ↔ Hstar.PlotkinFlat.IsComputable σ d
+-/
+#guard_msgs in
+#check @Hstar.PlotkinFlat.definable_iff_computable
+/--
+info: 'Hstar.PlotkinFlat.definable_iff_computable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PlotkinFlat.definable_iff_computable
 /--
 info: Hstar.PartrecCompiler.compile_spec : ∀ (c : Nat.Partrec.Code) (n : ℕ),
-  (Hstar.PartrecCompiler.compile c).app (Hstar.Plotkin.num n) = Hstar.PlotkinNat.natCode.val (c.eval n)
+  (Hstar.PartrecCompiler.compile c).app (Hstar.PartrecCompiler.num n) = Hstar.PartrecCompiler.natCode.val (c.eval n)
 -/
 #guard_msgs in
 #check @Hstar.PartrecCompiler.compile_spec

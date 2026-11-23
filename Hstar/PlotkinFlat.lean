@@ -1,12 +1,13 @@
 module
 
-public import Hstar.Plotkin
+public import Hstar.FlatCode
 public import Mathlib.Order.OmegaCompletePartialOrder
 
 /-!
-# Plotkin's model with numbers
+# Plotkin's model over flat codes
 
-Plotkin's continuous function spaces over flat booleans and flat naturals.
+Plotkin's continuous function spaces over flat booleans and flat SKJ codes. His
+flat naturals are replaced by another countable flat domain, the closed terms.
 Finite elements are built from ground values, step functions and pointwise
 least upper bounds, as in his Lemma 4.4. Every finite element has a closed SKJ
 realizer, and the logical order on TOP-free behaviors is the contextual order
@@ -15,165 +16,11 @@ under typed SKJ observers.
 
 @[expose] public noncomputable section
 
-namespace Hstar.PlotkinNat
+namespace Hstar.PlotkinFlat
 
 open Observation Observation.Behavior OmegaCompletePartialOrder
 open Hstar.Plotkin (idB id_app idB_ne_bot stepB stepB_apply atArg atArg_apply allTests
-  allTests_id allTests_bot num finset_sup_app)
-
-/-! ## Ground codes -/
-
-/-- Codes and equality tests for the values of a flat ground type. -/
-structure GroundCode (α : Type) where
-  code : α → Behavior
-  test : α → Behavior
-  test_code : ∀ v w, v = w → app (test v) (code w) = idB
-  test_ne : ∀ v w, v ≠ w → app (test v) (code w) = ⊥
-  test_bot : ∀ v, app (test v) ⊥ = ⊥
-
-namespace GroundCode
-
-variable {α : Type} (C : GroundCode α)
-
-open Classical in
-/-- The code of a partial value. -/
-def val (a : Part α) : Behavior :=
-  if h : a.Dom then C.code (a.get h) else ⊥
-
-theorem val_of_mem {a : Part α} {v : α} (h : v ∈ a) : C.val a = C.code v := by
-  have hd : a.Dom := Part.dom_iff_mem.mpr ⟨v, h⟩
-  rw [val, dite_eq_left hd, Part.get_eq_of_mem h hd]
-
-theorem val_of_not_dom {a : Part α} (h : ¬ a.Dom) : C.val a = ⊥ := by
-  rw [val, dite_eq_right h]
-
-theorem val_mono {a b : Part α} (h : a ≤ b) : C.val a ≤ C.val b := by
-  by_cases ha : a.Dom
-  · have hm := Part.get_mem ha
-    rw [C.val_of_mem hm, C.val_of_mem (h _ hm)]
-  · rw [C.val_of_not_dom ha]
-    exact _root_.bot_le
-
-theorem val_lub {a b h : Part α} (hl : IsLUB {a, b} h) : C.val h = C.val a ⊔ C.val b := by
-  have ha : a ≤ h := hl.1 (by simp)
-  have hb : b ≤ h := hl.1 (by simp)
-  by_cases hd : h.Dom
-  · have hm := Part.get_mem hd
-    by_cases had : a.Dom
-    · have hma := Part.get_mem had
-      have hv := Part.mem_unique (ha _ hma) hm
-      rw [hv] at hma
-      rw [C.val_of_mem hm, C.val_of_mem hma]
-      have := C.val_mono hb
-      rw [C.val_of_mem hm] at this
-      exact (sup_eq_left.mpr this).symm
-    · by_cases hbd : b.Dom
-      · have hmb := Part.get_mem hbd
-        have hv := Part.mem_unique (hb _ hmb) hm
-        rw [hv] at hmb
-        rw [C.val_of_mem hm, C.val_of_mem hmb, C.val_of_not_dom had, bot_sup_eq]
-      · exfalso
-        have hup : Part.none ∈ upperBounds ({a, b} : Set (Part α)) := by
-          rintro x (rfl | rfl)
-          · exact fun v hv => absurd (Part.dom_iff_mem.mpr ⟨v, hv⟩) had
-          · exact fun v hv => absurd (Part.dom_iff_mem.mpr ⟨v, hv⟩) hbd
-        exact Part.notMem_none _ (hl.2 hup _ hm)
-  · have hna : ¬ a.Dom := fun hx => hd (Part.dom_iff_mem.mpr ⟨_, ha _ (Part.get_mem hx)⟩)
-    have hnb : ¬ b.Dom := fun hx => hd (Part.dom_iff_mem.mpr ⟨_, hb _ (Part.get_mem hx)⟩)
-    rw [C.val_of_not_dom hd, C.val_of_not_dom hna, C.val_of_not_dom hnb, bot_sup_eq]
-
-theorem val_le_iff {a b : Part α} : C.val a ≤ C.val b ↔ a ≤ b := by
-  refine ⟨fun h => ?_, C.val_mono⟩
-  intro v hv
-  have hle : app (C.test v) (C.val a) ≤ app (C.test v) (C.val b) := app_mono le_rfl h
-  rw [C.val_of_mem hv, C.test_code v v rfl] at hle
-  by_cases hb : b.Dom
-  · have hm := Part.get_mem hb
-    by_cases hvw : v = b.get hb
-    · exact hvw ▸ hm
-    · rw [C.val_of_mem hm, C.test_ne _ _ hvw] at hle
-      exact absurd (le_bot_iff.mp hle) idB_ne_bot
-  · rw [C.val_of_not_dom hb, C.test_bot] at hle
-    exact absurd (le_bot_iff.mp hle) idB_ne_bot
-
-open Classical in
-/-- The semiboolean test for lying above a partial value. -/
-def partTest (d : Part α) : Behavior :=
-  if h : d.Dom then C.test (d.get h) else app (Algebra.denote .k) idB
-
-theorem partTest_spec (d e : Part α) :
-    (d ≤ e → app (C.partTest d) (C.val e) = idB) ∧
-      (¬ d ≤ e → app (C.partTest d) (C.val e) = ⊥) := by
-  by_cases hd : d.Dom
-  · have hm := Part.get_mem hd
-    rw [partTest, dite_eq_left hd]
-    constructor
-    · intro h
-      rw [C.val_of_mem (h _ hm)]
-      exact C.test_code _ _ rfl
-    · intro h
-      by_cases he : e.Dom
-      · have hme := Part.get_mem he
-        rw [C.val_of_mem hme]
-        apply C.test_ne
-        intro hv
-        apply h
-        intro w hw
-        rw [Part.mem_unique hw hm, hv]
-        exact hme
-      · rw [C.val_of_not_dom he, C.test_bot]
-  · have hle : d ≤ e := fun v hv => absurd (Part.dom_iff_mem.mpr ⟨v, hv⟩) hd
-    rw [partTest, dite_eq_right hd]
-    exact ⟨fun _ => k_apply _ _, fun h => absurd hle h⟩
-
-end GroundCode
-
-/-- Booleans, coded by K and F. -/
-def boolCode : GroundCode Bool where
-  code v := if v then Algebra.denote .k else falseSelector
-  test v := if v then stepB (stepB idB idB) ⊥ else stepB (stepB idB ⊥) idB
-  test_code := by
-    rintro v w rfl
-    cases v <;> simp [stepB_apply, id_app, k_apply, falseSelector_apply]
-  test_ne := by
-    intro v w h
-    cases v <;> cases w <;>
-      simp_all [stepB_apply, id_app, k_apply, falseSelector_apply]
-  test_bot := by
-    intro v
-    cases v <;> simp [stepB_apply, id_app, bot_apply]
-
-/-- The equality test for a Scott numeral. -/
-def natTest : Nat → Behavior
-  | 0 => stepB (stepB idB idB) (app (Algebra.denote .k) ⊥)
-  | n + 1 => stepB (stepB idB ⊥) (natTest n)
-
-theorem natTest_num (n m : Nat) : app (natTest n) (num m) = if n = m then idB else ⊥ := by
-  induction n generalizing m with
-  | zero =>
-      cases m with
-      | zero => simp [natTest, num, stepB_apply, id_app, k_apply]
-      | succ m => simp [natTest, num, stepB_apply, id_app, inr_apply, k_apply]
-  | succ n ih =>
-      cases m with
-      | zero => simp [natTest, num, stepB_apply, id_app, k_apply]
-      | succ m => simp [natTest, num, stepB_apply, id_app, inr_apply, ih]
-
-/-- Naturals, coded by Scott numerals. -/
-def natCode : GroundCode Nat where
-  code := num
-  test := natTest
-  test_code := by
-    rintro v w rfl
-    simp [natTest_num]
-  test_ne := by
-    intro v w h
-    simp [natTest_num, h]
-  test_bot := by
-    intro v
-    induction v with
-    | zero => simp [natTest, stepB_apply, id_app, bot_apply]
-    | succ n _ => simp [natTest, stepB_apply, id_app, bot_apply]
+  allTests_id allTests_bot)
 
 /-! ## Continuous domains -/
 
@@ -197,7 +44,7 @@ namespace Ty
 
 def dom : Ty → Dom
   | o => ⟨Part Bool⟩
-  | iota => ⟨Part Nat⟩
+  | iota => ⟨Part Term⟩
   | arr a b => a.dom.arrow b.dom
 
 def ap {a b : Ty} (f : (arr a b).dom) (d : a.dom) : b.dom :=
@@ -222,13 +69,13 @@ open Ty
 
 def Realizes : (σ : Ty) → σ.dom → Behavior → Prop
   | .o, d, x => x = boolCode.val d
-  | .iota, d, x => x = natCode.val d
+  | .iota, d, x => x = termCode.val d
   | .arr a b, f, x => ∀ d u, Realizes a d u → Realizes b (ap f d) (app x u)
 
 /-- `h` is the pointwise least upper bound of `f` and `g`. -/
 def PLub : (σ : Ty) → σ.dom → σ.dom → σ.dom → Prop
   | .o, f, g, h => IsLUB ({f, g} : Set (Part Bool)) h
-  | .iota, f, g, h => IsLUB ({f, g} : Set (Part Nat)) h
+  | .iota, f, g, h => IsLUB ({f, g} : Set (Part Term)) h
   | .arr _ b, f, g, h => ∀ x, PLub b (ap f x) (ap g x) (ap h x)
 
 theorem isLUB_pair_le {α : Type} [PartialOrder α] {f g h e : α} (hl : IsLUB ({f, g} : Set α) h) :
@@ -239,7 +86,7 @@ theorem isLUB_pair_le {α : Type} [PartialOrder α] {f g h e : α} (hl : IsLUB (
 
 theorem plub_le : ∀ (σ : Ty) {f g h e : σ.dom}, PLub σ f g h → (h ≤ e ↔ f ≤ e ∧ g ≤ e)
   | .o, _, _, _, _, hl => isLUB_pair_le (α := Part Bool) hl
-  | .iota, _, _, _, _, hl => isLUB_pair_le (α := Part Nat) hl
+  | .iota, _, _, _, _, hl => isLUB_pair_le (α := Part Term) hl
   | .arr _ b, _, _, _, _, hl => by
       constructor
       · intro he
@@ -257,7 +104,7 @@ theorem realizes_plub : ∀ (σ : Ty) {f g h : σ.dom} {x y : Behavior}, PLub σ
   | .iota, _, _, _, _, _, hl, hx, hy => by
       change _ = _ at hx hy ⊢
       rw [hx, hy]
-      exact (natCode.val_lub hl).symm
+      exact (termCode.val_lub hl).symm
   | .arr _ b, _, _, _, _, _, hl, hx, hy => fun d u hu => by
       rw [sup_app]
       exact realizes_plub b (hl d) (hx d u hu) (hy d u hu)
@@ -269,10 +116,10 @@ theorem realizes_bot : ∀ (σ : Ty) {d : σ.dom}, (∀ y : σ.dom, d ≤ y) →
         Part.notMem_none _ (hd (show Part Bool from Part.none) _ (Part.get_mem hx))
       exact (boolCode.val_of_not_dom hn).symm
   | .iota, d, hd => by
-      change ⊥ = natCode.val d
-      have hn : ¬ (show Part Nat from d).Dom := fun hx =>
-        Part.notMem_none _ (hd (show Part Nat from Part.none) _ (Part.get_mem hx))
-      exact (natCode.val_of_not_dom hn).symm
+      change ⊥ = termCode.val d
+      have hn : ¬ (show Part Term from d).Dom := fun hx =>
+        Part.notMem_none _ (hd (show Part Term from Part.none) _ (Part.get_mem hx))
+      exact (termCode.val_of_not_dom hn).symm
   | .arr a b, f, hf => fun d u _ => by
       rw [bot_apply]
       exact realizes_bot b fun y => le_arr.mp (hf (const a y)) d
@@ -282,7 +129,7 @@ theorem realizes_bot : ∀ (σ : Ty) {d : σ.dom}, (∀ y : σ.dom, d ≤ y) →
 /-- Plotkin's finite elements: ground values, steps, and consistent joins. -/
 inductive FiniteEl : (σ : Ty) → σ.dom → Prop
   | bool (d : Part Bool) : FiniteEl .o d
-  | nat (d : Part Nat) : FiniteEl .iota d
+  | code (d : Part Term) : FiniteEl .iota d
   | step {a b : Ty} {p : a.dom} {q : b.dom} {h : (Ty.arr a b).dom} :
       FiniteEl a p → FiniteEl b q → (∀ x, p ≤ x → ap h x = q) →
       (∀ x, ¬ p ≤ x → ∀ y, ap h x ≤ y) → FiniteEl (.arr a b) h
@@ -302,11 +149,11 @@ theorem hasRealizer {σ : Ty} {d : σ.dom} (hd : FiniteEl σ d) : HasRealizer σ
       change x = _ at hx
       subst hx
       exact boolCode.partTest_spec d e
-  | nat d =>
-      refine ⟨natCode.val d, natCode.partTest d, rfl, fun e x hx => ?_⟩
+  | code d =>
+      refine ⟨termCode.val d, termCode.partTest d, rfl, fun e x hx => ?_⟩
       change x = _ at hx
       subst hx
-      exact natCode.partTest_spec d e
+      exact termCode.partTest_spec d e
   | @step a b p q h _ _ hup hlow ihp ihq =>
       obtain ⟨tp, cp, htp, hcp⟩ := ihp
       obtain ⟨tq, cq, htq, hcq⟩ := ihq
@@ -378,7 +225,7 @@ theorem finite_definability {σ : Ty} {d : σ.dom} (hd : FiniteEl σ d) :
 /-- The logical order on hereditarily TOP-free behaviors. -/
 def Rel : Ty → Behavior → Behavior → Prop
   | .o, x, y => ∃ d e : Part Bool, x = boolCode.val d ∧ y = boolCode.val e ∧ d ≤ e
-  | .iota, x, y => ∃ d e : Part Nat, x = natCode.val d ∧ y = natCode.val e ∧ d ≤ e
+  | .iota, x, y => ∃ d e : Part Term, x = termCode.val d ∧ y = termCode.val e ∧ d ≤ e
   | .arr a b, f, g => ∀ u v, Rel a u u → Rel a v v → Rel a u v → Rel b (app f u) (app g v)
 
 theorem rel_trans : ∀ (σ : Ty) {x y z : Behavior}, Rel σ y y → Rel σ x y → Rel σ y z → Rel σ x z
@@ -386,7 +233,7 @@ theorem rel_trans : ∀ (σ : Ty) {x y z : Behavior}, Rel σ y y → Rel σ x y 
       have : e ≤ e' := boolCode.val_le_iff.mp (by rw [← hy, hy'])
       exact ⟨d, k, hx, hz, h.trans (this.trans h')⟩
   | .iota, _, _, _, _, ⟨d, e, hx, hy, h⟩, ⟨e', k, hy', hz, h'⟩ => by
-      have : e ≤ e' := natCode.val_le_iff.mp (by rw [← hy, hy'])
+      have : e ≤ e' := termCode.val_le_iff.mp (by rw [← hy, hy'])
       exact ⟨d, k, hx, hz, h.trans (this.trans h')⟩
   | .arr _ b, _, _, _, hy, hxy, hyz => fun u v huu hvv huv =>
       rel_trans b (hy v v hvv hvv hvv) (hxy u v huu hvv huv) (hyz v v hvv hvv hvv)
@@ -448,7 +295,7 @@ theorem exists_observer : ∀ (σ : Ty) {x y : Behavior}, Rel σ x x → Rel σ 
   | .o, x, y, ⟨d, _, hd, _, _⟩, ⟨e, _, he, _, _⟩, hne => by
       exact ground_observer boolCode .o (fun _ _ => Iff.rfl) d e hd he hne
   | .iota, x, y, ⟨d, _, hd, _, _⟩, ⟨e, _, he, _, _⟩, hne => by
-      exact ground_observer natCode .iota (fun _ _ => Iff.rfl) d e hd he hne
+      exact ground_observer termCode .iota (fun _ _ => Iff.rfl) d e hd he hne
   | .arr a b, f, g, hf, hg, hne => by
       have : ∃ v, Rel a v v ∧ ¬ Rel b (app f v) (app g v) := by
         by_contra hall
@@ -466,7 +313,7 @@ theorem exists_observer : ∀ (σ : Ty) {x y : Behavior}, Rel σ x x → Rel σ 
       · rwa [atArg_apply, atArg_apply]
 
 /-- The logical order is contextual order under typed SKJ observers, at all
-types over booleans and numbers. -/
+types over booleans and codes. -/
 theorem full_abstraction {σ : Ty} {x y : Behavior} (hx : Rel σ x x) (hy : Rel σ y y) :
     Rel σ x y ↔ ∀ c, Rel (.arr σ .o) c c → app c x ≤ app c y := by
   constructor
@@ -477,4 +324,4 @@ theorem full_abstraction {σ : Ty} {x y : Behavior} (hx : Rel σ x x) (hy : Rel 
     obtain ⟨c, hrel, hsep⟩ := exists_observer σ hx hy hne
     exact hsep (hc c hrel)
 
-end Hstar.PlotkinNat
+end Hstar.PlotkinFlat

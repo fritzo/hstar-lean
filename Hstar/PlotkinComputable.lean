@@ -1,388 +1,313 @@
 module
 
-public import Hstar.PartrecCompiler
-public import Mathlib.Computability.RE
+public import Hstar.PlotkinCoded
+public import Hstar.PlotkinAlgebraic
 
 /-!
-# Plotkin's computable elements are SKJ-definable
+# SKJ defines exactly the computable elements
 
-Finite elements are numbered by trees of steps and joins. At each type one closed
-program decodes a number into the element's realizer, and another into its test.
-If the codes below `d` are recursively enumerable, joining the decoded realizers
-with `Y` realizes `d`. This is the analogue of Plotkin's Theorem 5.1, with `J` and
-`Y` in place of his parallel conditional and existential.
+An element of Plotkin's model is computable when SKJ semidecides the codes of the
+finite elements below it. Joining the decoded realizers with `each` realizes any
+such element. Conversely, a realizer `x` yields the semidecider
+`\c. valid c (test c x) BOT`. This is the analogue of Plotkin's Theorem 5.1, with
+`J` and `Y` in place of his parallel conditional and existential.
 -/
 
 @[expose] public noncomputable section
 
-namespace Hstar.PlotkinNat
+namespace Hstar.PlotkinFlat
 
 open Observation Observation.Behavior OmegaCompletePartialOrder Ty
-open Hstar.Plotkin (idB id_app idB_ne_bot num)
-open Hstar.PartrecCompiler
+open Hstar.Plotkin (idB id_app)
+open Hstar.ClosedLambda
+open scoped Hstar.ClosedLambda
 
-local infixl:75 " ⋆ " => Expr.app
-local notation "v0" => Expr.var 0
-local notation "v1" => Expr.var 1
-local notation "v2" => Expr.var 2
-local notation "v3" => Expr.var 3
+/-! ## Boolean programs -/
 
-/-! ## Numbering the finite elements -/
+/-- `P` computes the binary boolean function `f` on codes. -/
+def IsB2 (P : Behavior) (f : Term → Term → Bool) : Prop :=
+  ∀ x y, app (app P (quote x)) (quote y) = boolB (f x y)
 
-def boolOf : ℕ → Part Bool
-  | 0 => Part.none
-  | 1 => Part.some true
-  | _ + 2 => Part.some false
+theorem and_boolB (u v : Bool) :
+    app (app (boolB u) (boolB v)) falseSelector = boolB (u && v) := by
+  cases u
+  · rw [boolB_false]; rfl
+  · rw [boolB_true]; rfl
 
-def natOf : ℕ → Part ℕ
-  | 0 => Part.none
-  | m + 1 => Part.some m
+theorem imp_boolB (u v : Bool) : app (app (boolB u) (boolB v)) kB = boolB (!u || v) := by
+  cases u
+  · rw [boolB_false]; rfl
+  · rw [boolB_true]; rfl
 
-/-- `Coded σ n d`: the number `n` is a tree of steps and joins denoting `d`. -/
-inductive Coded : (σ : Ty) → ℕ → σ.dom → Prop
-  | bool (n : ℕ) : Coded .o n (boolOf n)
-  | nat (n : ℕ) : Coded .iota n (natOf n)
-  | step {a b : Ty} {x y : ℕ} {p : a.dom} {q : b.dom} {h : (Ty.arr a b).dom} :
-      Coded a x p → Coded b y q → (∀ z, p ≤ z → ap h z = q) →
-      (∀ z, ¬ p ≤ z → ∀ w, ap h z ≤ w) → Coded (.arr a b) (Nat.pair 0 (Nat.pair x y)) h
-  | join {a b : Ty} {x y : ℕ} {f g h : (Ty.arr a b).dom} :
-      Coded (.arr a b) x f → Coded (.arr a b) y g → PLub (.arr a b) f g h →
-      Coded (.arr a b) (Nat.pair 1 (Nat.pair x y)) h
+def consOC : Behavior := lam2 (v1 ⋆ cst kB
+  ⋆ (cst isJ ⋆ v0 ⋆ cst falseSelector ⋆ cst kB)
+  ⋆ (cst isK ⋆ v0 ⋆ cst falseSelector ⋆ cst kB)
+  ⋆ (cst kB ⋆ (cst kB ⋆ cst kB)))
 
-/-- Plotkin's computable elements: the codes of finite elements below `d` are r.e. -/
-def IsComputable (σ : Ty) (d : σ.dom) : Prop :=
-  REPred fun n => ∃ e, Coded σ n e ∧ e ≤ d
+theorem consOC_spec : IsB2 consOC consBool := by
+  intro c c'
+  have h : app (app consOC (quote c)) (quote c') = caseOf (quote c) kB
+      (app (app (app isJ (quote c')) falseSelector) kB)
+      (app (app (app isK (quote c')) falseSelector) kB) (app kB (app kB kB)) := by
+    unfold consOC caseOf; beta
+  rw [h, isJ_apply, isK_apply]
+  cases c <;> cases c' <;>
+    simp [consBool, boolB, kB_apply, falseSelector_apply]
 
-/-- `W` is a set of codes of finite elements below `d` whose elements reach every
-compact element below `d`. -/
-def Generates (σ : Ty) (d : σ.dom) (W : ℕ → Prop) : Prop :=
-  (∀ n, W n → ∃ e, Coded σ n e ∧ e ≤ d) ∧
-    ∀ q : σ.dom, Compact q → q ≤ d → ∃ n, W n ∧ ∃ e, Coded σ n e ∧ q ≤ e
+def consIK : Behavior := lam2 (cst matchK ⋆ v1 ⋆ (cst beqC ⋆ v0) ⋆ cst kB)
+def consIC : Behavior := lam2 (cst matchK ⋆ v1 ⋆ (cst consIK ⋆ v0) ⋆ cst kB)
 
-/-- `d` is the limit of a recursively enumerable set of finite elements. -/
-def IsEnumerable (σ : Ty) (d : σ.dom) : Prop :=
-  ∃ W : ℕ → Prop, REPred W ∧ Generates σ d W
+theorem consIC_spec : IsB2 consIC consCode := by
+  intro c c'
+  have h : app (app consIC (quote c)) (quote c') =
+      app (app (app matchK (quote c)) (app consIK (quote c'))) kB := by
+    unfold consIC; beta
+  have hk (t : Term) : app (app consIK (quote c')) (quote t) =
+      app (app (app matchK (quote c')) (app beqC (quote t))) kB := by
+    unfold consIK; beta
+  rw [h, matchK_quote, consCode]
+  cases hc : someOf c with
+  | none => rfl
+  | some t =>
+      change app (app consIK (quote c')) (quote t) = _
+      rw [hk, matchK_quote]
+      cases hc' : someOf c' with
+      | none => rfl
+      | some t' => exact beq_quote t t'
 
-theorem exists_boolOf (d : Part Bool) : ∃ n, boolOf n = d := by
-  by_cases hd : d.Dom
-  · have hs : d = Part.some (d.get hd) := Part.eq_some_iff.mpr (Part.get_mem hd)
-    cases hv : d.get hd with
-    | true => exact ⟨1, by rw [hs, hv]; rfl⟩
-    | false => exact ⟨2, by rw [hs, hv]; rfl⟩
-  · exact ⟨0, (Part.eq_none_iff'.mpr hd).symm⟩
+/-- `\ca cb p q p' q'. ca p p' (cb q q') K`. -/
+def svSt : Behavior := lam6 (v5 ⋆ v3 ⋆ v1 ⋆ (v4 ⋆ v2 ⋆ v0) ⋆ cst kB)
+/-- `\r x y. r x (r y) F`. -/
+def svJn : Behavior := lam3 (v2 ⋆ v1 ⋆ (v2 ⋆ v0) ⋆ cst falseSelector)
+def svStep : Behavior := lam6
+  (cst shape ⋆ v0 ⋆ (cst svSt ⋆ v5 ⋆ v4 ⋆ v3 ⋆ v2) ⋆ (cst svJn ⋆ v1) ⋆ cst falseSelector)
 
-theorem exists_natOf (d : Part ℕ) : ∃ n, natOf n = d := by
-  rcases part_cases d with rfl | ⟨m, rfl⟩
-  · exact ⟨0, rfl⟩
-  · exact ⟨m + 1, rfl⟩
+/-- The check of a step against a tree. -/
+def svF (ca cb p q : Behavior) : Behavior := fixed (app (app (app (app svStep ca) cb) p) q)
 
-/-- Every finite element has a code. -/
-theorem exists_coded {σ : Ty} {d : σ.dom} (hd : FiniteEl σ d) : ∃ n, Coded σ n d := by
-  induction hd with
-  | bool d =>
-      obtain ⟨n, rfl⟩ := exists_boolOf d
-      exact ⟨n, .bool n⟩
-  | nat d =>
-      obtain ⟨n, rfl⟩ := exists_natOf d
-      exact ⟨n, .nat n⟩
-  | step _ _ hup hlow ihp ihq =>
-      obtain ⟨x, hx⟩ := ihp
-      obtain ⟨y, hy⟩ := ihq
-      exact ⟨_, .step hx hy hup hlow⟩
-  | join _ _ hl ihf ihg =>
-      obtain ⟨x, hx⟩ := ihf
-      obtain ⟨y, hy⟩ := ihg
-      exact ⟨_, .join hx hy hl⟩
+/-- `\ca cb p q. Y (svStep ca cb p q)`. -/
+def svC : Behavior := lam4
+  (cst (Algebra.denote .leastFixedPoint) ⋆ (cst svStep ⋆ v3 ⋆ v2 ⋆ v1 ⋆ v0))
 
-/-! ## Ground decoders -/
-
-theorem partTest_none {α : Type} (C : GroundCode α) :
-    C.partTest Part.none = app (Algebra.denote .k) idB := by
-  rw [GroundCode.partTest, dite_eq_right (by simp)]
-
-theorem partTest_some {α : Type} (C : GroundCode α) (v : α) :
-    C.partTest (Part.some v) = C.test v := by
-  rw [GroundCode.partTest, dite_eq_left (by simp)]
-  rfl
-
-def boolRS : Behavior := lam1 (v0 ⋆ cst kB ⋆ (cst kB ⋆ cst falseSelector))
-def boolR : Behavior := lam1 (v0 ⋆ cst ⊥ ⋆ cst boolRS)
-def boolTS : Behavior :=
-  lam1 (v0 ⋆ cst (boolCode.test true) ⋆ (cst kB ⋆ cst (boolCode.test false)))
-def boolT : Behavior := lam1 (v0 ⋆ (cst kB ⋆ cst idB) ⋆ cst boolTS)
-
-theorem boolRS_apply (m : Behavior) :
-    app boolRS m = app (app m kB) (app kB falseSelector) := by
-  unfold boolRS; beta
-
-theorem boolTS_apply (m : Behavior) :
-    app boolTS m = app (app m (boolCode.test true)) (app kB (boolCode.test false)) := by
-  unfold boolTS; beta
-
-theorem boolCode_some (v : Bool) : boolCode.val (Part.some v) = boolCode.code v :=
-  boolCode.val_of_mem (Part.mem_some v)
-
-theorem boolR_num (n : ℕ) : app boolR (num n) = boolCode.val (boolOf n) := by
-  have h : app boolR (num n) = app (app (num n) ⊥) boolRS := by unfold boolR; beta
-  rw [h]
-  match n with
-  | 0 =>
-      rw [num_zero, kB_apply]
-      exact (boolCode.val_of_not_dom (by simp [boolOf])).symm
-  | 1 =>
-      rw [num_succ_apply, boolRS_apply, num_zero, kB_apply]
-      change _ = boolCode.val (Part.some true)
-      rw [boolCode_some]
-      simp [boolCode, kB]
-  | m + 2 =>
-      rw [num_succ_apply, boolRS_apply, num_succ_apply, kB_apply]
-      change _ = boolCode.val (Part.some false)
-      rw [boolCode_some]
-      simp [boolCode]
-
-theorem boolT_num (n : ℕ) : app boolT (num n) = boolCode.partTest (boolOf n) := by
-  have h : app boolT (num n) = app (app (num n) (app kB idB)) boolTS := by unfold boolT; beta
-  rw [h]
-  match n with
-  | 0 =>
-      rw [num_zero, kB_apply]
-      exact (partTest_none boolCode).symm
-  | 1 =>
-      rw [num_succ_apply, boolTS_apply, num_zero, kB_apply]
-      exact (partTest_some boolCode true).symm
-  | m + 2 =>
-      rw [num_succ_apply, boolTS_apply, num_succ_apply, kB_apply]
-      exact (partTest_some boolCode false).symm
-
-def natR : Behavior := lam1 (v0 ⋆ cst ⊥ ⋆ cst idB)
-def natTS : Behavior := lam2 (cst force ⋆ v0 ⋆ (cst eqC ⋆ v1))
-def natT : Behavior := lam1 (v0 ⋆ (cst kB ⋆ cst idB) ⋆ cst natTS)
-
-theorem natR_num (n : ℕ) : app natR (num n) = natCode.val (natOf n) := by
-  have h : app natR (num n) = app (app (num n) ⊥) idB := by unfold natR; beta
-  rw [h]
-  cases n with
-  | zero =>
-      rw [num_zero, kB_apply]
-      exact natCode_val_none.symm
-  | succ m =>
-      rw [num_succ_apply, id_app]
-      exact (natCode_val_some m).symm
-
-theorem natT_spec (n : ℕ) (e : Part ℕ) :
-    (natOf n ≤ e → app (app natT (num n)) (natCode.val e) = idB) ∧
-      (¬ natOf n ≤ e → app (app natT (num n)) (natCode.val e) = ⊥) := by
-  have h : app natT (num n) = app (app (num n) (app kB idB)) natTS := by unfold natT; beta
-  rw [h]
-  cases n with
-  | zero =>
-      rw [num_zero, kB_apply, kB_apply]
-      exact ⟨fun _ => rfl, fun hn => absurd (fun v hv => absurd hv (Part.notMem_none v)) hn⟩
-  | succ m =>
-      rw [num_succ_apply]
-      have hs : app (app natTS (num m)) (natCode.val e) =
-          app (app force (natCode.val e)) (app eqC (num m)) := by unfold natTS; beta
-      rw [hs]
-      change (Part.some m ≤ e → _) ∧ (¬ Part.some m ≤ e → _)
-      rcases part_cases e with rfl | ⟨v, rfl⟩
-      · rw [natCode_val_none, force_bot]
-        exact ⟨fun hle => absurd (hle m (Part.mem_some m)) (Part.notMem_none m), fun _ => rfl⟩
-      · rw [natCode_val_some, force_num, eq_num]
-        by_cases hmv : m = v
-        · subst hmv
-          simp
-        · have hn : ¬ Part.some m ≤ Part.some v := fun hle =>
-            hmv (Part.mem_some_iff.mp (hle m (Part.mem_some m)))
-          simp [hmv, hn]
-
-/-! ## Arrow decoders -/
-
-/-- `\c t x. c x t`. -/
-def stepC : Behavior := lam3 (v2 ⋆ v0 ⋆ v1)
-/-- `\u c h. c (h u)`. -/
-def atC : Behavior := lam3 (v1 ⋆ (v0 ⋆ v2))
-/-- `\c d h. c h (d h)`. -/
-def andC : Behavior := lam3 (v2 ⋆ v0 ⋆ (v1 ⋆ v0))
-
-theorem stepC_apply (c t x : Behavior) : app (app (app stepC c) t) x = app (app c x) t := by
-  unfold stepC; beta
-
-theorem atC_apply (u c h : Behavior) : app (app (app atC u) c) h = app c (app h u) := by
-  unfold atC; beta
-
-theorem andC_apply (c d h : Behavior) :
-    app (app (app andC c) d) h = app (app c h) (app d h) := by
-  unfold andC; beta
-
-/-- `\ca rb r n. tag n (step (ca x) (rb y)) (K (r x | r y))`. -/
-def arrRStep : Behavior := lam4
-  (cst leftC ⋆ v0
-    ⋆ (cst stepC ⋆ (v3 ⋆ (cst leftC ⋆ (cst rightC ⋆ v0))) ⋆ (v2 ⋆ (cst rightC ⋆ (cst rightC ⋆ v0))))
-    ⋆ (cst kB ⋆ (.const .j ⋆ (v1 ⋆ (cst leftC ⋆ (cst rightC ⋆ v0)))
-        ⋆ (v1 ⋆ (cst rightC ⋆ (cst rightC ⋆ v0))))))
-
-/-- `\ra cb c n. tag n (at (ra x) (cb y)) (K (and (c x) (c y)))`. -/
-def arrTStep : Behavior := lam4
-  (cst leftC ⋆ v0
-    ⋆ (cst atC ⋆ (v3 ⋆ (cst leftC ⋆ (cst rightC ⋆ v0))) ⋆ (v2 ⋆ (cst rightC ⋆ (cst rightC ⋆ v0))))
-    ⋆ (cst kB ⋆ (cst andC ⋆ (v1 ⋆ (cst leftC ⋆ (cst rightC ⋆ v0)))
-        ⋆ (v1 ⋆ (cst rightC ⋆ (cst rightC ⋆ v0))))))
-
-/-- The realizer and test decoders at each type. -/
-def decode : Ty → Behavior × Behavior
-  | .o => (boolR, boolT)
-  | .iota => (natR, natT)
-  | .arr a b =>
-      (fixed (app (app arrRStep (decode a).2) (decode b).1),
-        fixed (app (app arrTStep (decode a).1) (decode b).2))
-
-theorem arrRStep_apply (ca rb r n : Behavior) :
-    app (app (app (app arrRStep ca) rb) r) n =
-      app (app (app leftC n)
-        (app (app stepC (app ca (app leftC (app rightC n))))
-          (app rb (app rightC (app rightC n)))))
-        (app kB (app r (app leftC (app rightC n)) ⊔ app r (app rightC (app rightC n)))) := by
-  unfold arrRStep
+theorem svC_apply (ca cb p q : Behavior) :
+    app (app (app (app svC ca) cb) p) q = svF ca cb p q := by
+  unfold svC
   simp only [lam4_apply, Algebra.eval, eval_cst]
-  change app (app (app leftC n) _) (app kB (app (app (Algebra.denote .j) _) _)) = _
-  rw [j_apply]
+  change app (Algebra.denote .leastFixedPoint) (app (app (app (app svStep ca) cb) p) q) = _
+  rw [leastFixedPoint_apply]
   rfl
 
-theorem arrTStep_apply (ra cb c n : Behavior) :
-    app (app (app (app arrTStep ra) cb) c) n =
-      app (app (app leftC n)
-        (app (app atC (app ra (app leftC (app rightC n))))
-          (app cb (app rightC (app rightC n)))))
-        (app kB (app (app andC (app c (app leftC (app rightC n))))
-          (app c (app rightC (app rightC n))))) := by
-  unfold arrTStep; beta
+theorem sv_unfold (ca cb p q h : Behavior) :
+    app (svF ca cb p q) h =
+      app (app (app (app shape h) (app (app (app (app svSt ca) cb) p) q))
+        (app svJn (svF ca cb p q))) falseSelector := by
+  rw [svF, fixed_app]
+  unfold svStep; beta
 
-theorem left_right_pair (t x y : ℕ) :
-    app leftC (num (Nat.pair t (Nat.pair x y))) = num t ∧
-    app leftC (app rightC (num (Nat.pair t (Nat.pair x y)))) = num x ∧
-    app rightC (app rightC (num (Nat.pair t (Nat.pair x y)))) = num y := by
-  simp only [left_num, right_num, Nat.unpair_pair]
-  exact ⟨trivial, trivial, trivial⟩
+theorem svJn_apply (r x y : Behavior) :
+    app (app (app svJn r) x) y = app (app (app r x) (app r y)) falseSelector := by
+  unfold svJn; beta
 
-section Unfold
+theorem sv_spec {ca cb : Behavior} {fa fb : Term → Term → Bool} (ha : IsB2 ca fa)
+    (hb : IsB2 cb fb) (p q : Term) : ∀ h,
+    app (svF ca cb (quote p) (quote q)) (quote h) = boolB (stepVs fa fb p q h)
+  | .app (.app .k p') q' => by
+      rw [sv_unfold]
+      refine (shape_step p' q' _ _ _).trans ?_
+      have hs : app (app (app (app (app (app svSt ca) cb) (quote p)) (quote q)) (quote p'))
+          (quote q') = app (app (app (app ca (quote p)) (quote p'))
+            (app (app cb (quote q)) (quote q'))) kB := by
+        unfold svSt; beta
+      rw [hs, ha, hb, imp_boolB]
+      simp only [stepVs]
+  | .app (.app .j f) g => by
+      rw [sv_unfold]
+      refine (shape_join f g _ _ _).trans ?_
+      rw [svJn_apply, sv_spec ha hb p q f, sv_spec ha hb p q g, and_boolB]
+      simp only [stepVs]
+  | .s => by
+      rw [sv_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_; simp [stepVs, boolB]
+  | .k => by
+      rw [sv_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_; simp [stepVs, boolB]
+  | .j => by
+      rw [sv_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_; simp [stepVs, boolB]
+  | .app .s _ => by
+      rw [sv_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_; simp [stepVs, boolB]
+  | .app .k _ => by
+      rw [sv_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_; simp [stepVs, boolB]
+  | .app .j _ => by
+      rw [sv_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_; simp [stepVs, boolB]
+  | .app (.app .s _) _ => by
+      rw [sv_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_; simp [stepVs, boolB]
+  | .app (.app (.app _ _) _) _ => by
+      rw [sv_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_; simp [stepVs, boolB]
 
-variable (a b : Ty) (x y : ℕ)
+/-- `\ca cb h p q. svC ca cb p q h`. -/
+def consSt : Behavior := lam5 (cst svC ⋆ v4 ⋆ v3 ⋆ v1 ⋆ v0 ⋆ v2)
+/-- `\r h x y. r x h (r y h) F`. -/
+def consJn : Behavior := lam4 (v3 ⋆ v1 ⋆ v2 ⋆ (v3 ⋆ v0 ⋆ v2) ⋆ cst falseSelector)
+def consStep : Behavior := lam5
+  (cst shape ⋆ v1 ⋆ (cst consSt ⋆ v4 ⋆ v3 ⋆ v0) ⋆ (cst consJn ⋆ v2 ⋆ v0) ⋆ cst falseSelector)
 
-theorem decodeR_step :
-    app (decode (.arr a b)).1 (num (Nat.pair 0 (Nat.pair x y))) =
-      app (app stepC (app (decode a).2 (num x))) (app (decode b).1 (num y)) := by
-  obtain ⟨h1, h2, h3⟩ := left_right_pair 0 x y
-  have hu := fixed_unfold (app (app arrRStep (decode a).2) (decode b).1)
-  change app (fixed _) _ = _
-  rw [hu, arrRStep_apply, h1, h2, h3, num_zero, kB_apply]
+/-- Consistency of two trees at an arrow type. -/
+def consF (ca cb : Behavior) : Behavior := fixed (app (app consStep ca) cb)
 
-theorem decodeR_join :
-    app (decode (.arr a b)).1 (num (Nat.pair 1 (Nat.pair x y))) =
-      app (decode (.arr a b)).1 (num x) ⊔ app (decode (.arr a b)).1 (num y) := by
-  obtain ⟨h1, h2, h3⟩ := left_right_pair 1 x y
-  have hu := fixed_unfold (app (app arrRStep (decode a).2) (decode b).1)
-  change app (fixed _) _ = app (fixed _) _ ⊔ app (fixed _) _
-  conv_lhs => rw [hu]
-  rw [arrRStep_apply, h1, h2, h3, show (1 : ℕ) = 0 + 1 from rfl, num_succ_apply, kB_apply]
+theorem cons_unfold (ca cb f h : Behavior) :
+    app (app (consF ca cb) f) h =
+      app (app (app (app shape f) (app (app (app consSt ca) cb) h))
+        (app (app consJn (consF ca cb)) h)) falseSelector := by
+  rw [consF, fixed_app]
+  unfold consStep; beta
 
-theorem decodeT_step :
-    app (decode (.arr a b)).2 (num (Nat.pair 0 (Nat.pair x y))) =
-      app (app atC (app (decode a).1 (num x))) (app (decode b).2 (num y)) := by
-  obtain ⟨h1, h2, h3⟩ := left_right_pair 0 x y
-  have hu := fixed_unfold (app (app arrTStep (decode a).1) (decode b).2)
-  change app (fixed _) _ = _
-  rw [hu, arrTStep_apply, h1, h2, h3, num_zero, kB_apply]
+theorem consF_spec {ca cb : Behavior} {fa fb : Term → Term → Bool} (ha : IsB2 ca fa)
+    (hb : IsB2 cb fb) (y : Term) : ∀ x,
+    app (app (consF ca cb) (quote x)) (quote y) = boolB (consArr fa fb x y)
+  | .app (.app .k p) q => by
+      rw [cons_unfold]
+      refine (shape_step p q _ _ _).trans ?_
+      have hs : app (app (app (app (app consSt ca) cb) (quote y)) (quote p)) (quote q) =
+          app (app (app (app (app svC ca) cb) (quote p)) (quote q)) (quote y) := by
+        unfold consSt; beta
+      rw [hs, svC_apply, sv_spec ha hb]
+      simp only [consArr]
+  | .app (.app .j f) g => by
+      rw [cons_unfold]
+      refine (shape_join f g _ _ _).trans ?_
+      have hs : app (app (app (app consJn (consF ca cb)) (quote y)) (quote f)) (quote g) =
+          app (app (app (app (consF ca cb) (quote f)) (quote y))
+            (app (app (consF ca cb) (quote g)) (quote y))) falseSelector := by
+        unfold consJn; beta
+      rw [hs, consF_spec ha hb y f, consF_spec ha hb y g, and_boolB]
+      simp only [consArr]
+  | .s => by
+      rw [cons_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
+      simp [consArr, boolB]
+  | .k => by
+      rw [cons_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
+      simp [consArr, boolB]
+  | .j => by
+      rw [cons_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
+      simp [consArr, boolB]
+  | .app .s _ => by
+      rw [cons_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
+      simp [consArr, boolB]
+  | .app .k _ => by
+      rw [cons_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
+      simp [consArr, boolB]
+  | .app .j _ => by
+      rw [cons_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
+      simp [consArr, boolB]
+  | .app (.app .s _) _ => by
+      rw [cons_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
+      simp [consArr, boolB]
+  | .app (.app (.app _ _) _) _ => by
+      rw [cons_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
+      simp [consArr, boolB]
 
-theorem decodeT_join :
-    app (decode (.arr a b)).2 (num (Nat.pair 1 (Nat.pair x y))) =
-      app (app andC (app (decode (.arr a b)).2 (num x))) (app (decode (.arr a b)).2 (num y)) := by
-  obtain ⟨h1, h2, h3⟩ := left_right_pair 1 x y
-  have hu := fixed_unfold (app (app arrTStep (decode a).1) (decode b).2)
-  change app (fixed _) _ = app (app andC (app (fixed _) _)) (app (fixed _) _)
-  conv_lhs => rw [hu]
-  rw [arrTStep_apply, h1, h2, h3, show (1 : ℕ) = 0 + 1 from rfl, num_succ_apply, kB_apply]
+/-- The consistency check at each type. -/
+def consP : Ty → Behavior
+  | .o => consOC
+  | .iota => consIC
+  | .arr a b => consF (consP a) (consP b)
 
-end Unfold
+theorem consP_spec : ∀ σ, IsB2 (consP σ) (cons σ)
+  | .o => consOC_spec
+  | .iota => consIC_spec
+  | .arr a b => fun x y => consF_spec (consP_spec a) (consP_spec b) y x
 
-/-- `c` tests whether a realized element lies above `d`. -/
-def TestsAbove (σ : Ty) (d : σ.dom) (c : Behavior) : Prop :=
-  ∀ (e : σ.dom) (x : Behavior), Realizes σ e x →
-    (d ≤ e → app c x = idB) ∧ (¬ d ≤ e → app c x = ⊥)
+/-- `\va vb p q. va p (vb q) F`. -/
+def vSt : Behavior := lam4 (v3 ⋆ v1 ⋆ (v2 ⋆ v0) ⋆ cst falseSelector)
+/-- `\c r f g. r f (r g (c f g) F) F`. -/
+def vJn : Behavior := lam4
+  (v2 ⋆ v1 ⋆ (v2 ⋆ v0 ⋆ (v3 ⋆ v1 ⋆ v0) ⋆ cst falseSelector) ⋆ cst falseSelector)
+def vStep : Behavior := lam5
+  (cst shape ⋆ v0 ⋆ (cst vSt ⋆ v4 ⋆ v3) ⋆ (cst vJn ⋆ v2 ⋆ v1) ⋆ cst falseSelector)
 
-/-- PL6c: one program per type decodes each code into a realizer and a test. -/
-theorem decode_spec {σ : Ty} {n : ℕ} {d : σ.dom} (hd : Coded σ n d) :
-    Realizes σ d (app (decode σ).1 (num n)) ∧ TestsAbove σ d (app (decode σ).2 (num n)) := by
-  induction hd with
-  | bool n =>
-      refine ⟨boolR_num n, fun e x hx => ?_⟩
-      change x = _ at hx
-      subst hx
-      change (_ → app (app boolT (num n)) _ = _) ∧ (_ → app (app boolT (num n)) _ = _)
-      rw [boolT_num]
-      exact boolCode.partTest_spec _ e
-  | nat n =>
-      refine ⟨natR_num n, fun e x hx => ?_⟩
-      change x = _ at hx
-      subst hx
-      exact natT_spec n e
-  | @step a b x y p q h _ _ hup hlow ihp ihq =>
-      obtain ⟨htp, hcp⟩ := ihp
-      obtain ⟨htq, hcq⟩ := ihq
-      rw [decodeR_step, decodeT_step]
-      refine ⟨?_, ?_⟩
-      · intro e u hu
-        rw [stepC_apply]
-        by_cases hpe : p ≤ e
-        · rw [(hcp e u hu).1 hpe, id_app, hup e hpe]
-          exact htq
-        · rw [(hcp e u hu).2 hpe, bot_apply]
-          exact realizes_bot b (hlow e hpe)
-      · intro g k hk
-        have hiff : h ≤ g ↔ q ≤ ap g p := by
-          constructor
-          · intro hle
-            have := le_arr.mp hle p
-            rwa [hup p le_rfl] at this
-          · intro hle
-            refine le_arr.mpr fun z => ?_
-            by_cases hpz : p ≤ z
-            · rw [hup z hpz]
-              exact hle.trans (ap_mono g hpz)
-            · exact hlow z hpz _
-        have hv := hcq (ap g p) (app k _) (hk p _ htp)
-        rw [atC_apply]
-        exact ⟨fun hle => hv.1 (hiff.mp hle), fun hle => hv.2 fun hq => hle (hiff.mpr hq)⟩
-  | @join a b x y f g h _ _ hl ihf ihg =>
-      obtain ⟨htf, hcf⟩ := ihf
-      obtain ⟨htg, hcg⟩ := ihg
-      rw [decodeR_join, decodeT_join]
-      refine ⟨realizes_plub (.arr a b) hl htf htg, fun e z hz => ?_⟩
-      have hiff := plub_le (.arr a b) (e := e) hl
-      rw [andC_apply]
-      constructor
-      · intro hle
-        obtain ⟨h1, h2⟩ := hiff.mp hle
-        rw [(hcf e z hz).1 h1, (hcg e z hz).1 h2, id_app]
-      · intro hle
-        by_cases h1 : f ≤ e
-        · have h2 : ¬ g ≤ e := fun h2 => hle (hiff.mpr ⟨h1, h2⟩)
-          rw [(hcf e z hz).1 h1, (hcg e z hz).2 h2, id_app]
-        · rw [(hcf e z hz).2 h1, bot_apply]
+/-- Validity of a tree at an arrow type. -/
+def vF (va vb c : Behavior) : Behavior := fixed (app (app (app vStep va) vb) c)
 
-/-- A number codes at most one element. -/
-theorem Coded.unique {σ : Ty} {n : ℕ} {d e : σ.dom} (hd : Coded σ n d) (he : Coded σ n e) :
-    d = e := by
-  obtain ⟨rd, td⟩ := decode_spec hd
-  obtain ⟨re, te⟩ := decode_spec he
-  have hself := (td d _ rd).1 le_rfl
-  have hselfe := (te e _ re).1 le_rfl
-  apply le_antisymm
-  · by_contra hne
-    rw [(td e _ re).2 hne] at hself
-    exact idB_ne_bot hself.symm
-  · by_contra hne
-    rw [(te d _ rd).2 hne] at hselfe
-    exact idB_ne_bot hselfe.symm
+theorem v_unfold (va vb c x : Behavior) :
+    app (vF va vb c) x =
+      app (app (app (app shape x) (app (app vSt va) vb))
+        (app (app vJn c) (vF va vb c))) falseSelector := by
+  rw [vF, fixed_app]
+  unfold vStep; beta
+
+theorem vF_spec {va vb c : Behavior} {fa fb : Term → Bool} {fc : Term → Term → Bool}
+    (ha : ∀ x, app va (quote x) = boolB (fa x)) (hb : ∀ x, app vb (quote x) = boolB (fb x))
+    (hc : IsB2 c fc) : ∀ x, app (vF va vb c) (quote x) = boolB (validArr fa fb fc x)
+  | .app (.app .k p) q => by
+      rw [v_unfold]
+      refine (shape_step p q _ _ _).trans ?_
+      have hs : app (app (app (app vSt va) vb) (quote p)) (quote q) =
+          app (app (app va (quote p)) (app vb (quote q))) falseSelector := by
+        unfold vSt; beta
+      rw [hs, ha, hb, and_boolB]
+      simp only [validArr]
+  | .app (.app .j f) g => by
+      rw [v_unfold]
+      refine (shape_join f g _ _ _).trans ?_
+      have hs : app (app (app (app vJn c) (vF va vb c)) (quote f)) (quote g) =
+          app (app (app (vF va vb c) (quote f))
+            (app (app (app (vF va vb c) (quote g)) (app (app c (quote f)) (quote g)))
+              falseSelector)) falseSelector := by
+        unfold vJn; beta
+      rw [hs, vF_spec ha hb hc f, vF_spec ha hb hc g, hc, and_boolB, and_boolB]
+      simp only [validArr, Bool.and_assoc]
+  | .s => by
+      rw [v_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
+      simp [validArr, boolB]
+  | .k => by
+      rw [v_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
+      simp [validArr, boolB]
+  | .j => by
+      rw [v_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
+      simp [validArr, boolB]
+  | .app .s _ => by
+      rw [v_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
+      simp [validArr, boolB]
+  | .app .k _ => by
+      rw [v_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
+      simp [validArr, boolB]
+  | .app .j _ => by
+      rw [v_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
+      simp [validArr, boolB]
+  | .app (.app .s _) _ => by
+      rw [v_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
+      simp [validArr, boolB]
+  | .app (.app (.app _ _) _) _ => by
+      rw [v_unfold]; refine (shape_other (by simp) (by simp) _ _ _).trans ?_
+      simp [validArr, boolB]
+
+/-- The validity check at each type. -/
+def validP : Ty → Behavior
+  | .o => app kB kB
+  | .iota => app kB kB
+  | .arr a b => vF (validP a) (validP b) (consF (consP a) (consP b))
+
+theorem validP_spec : ∀ (σ : Ty) (c : Term), app (validP σ) (quote c) = boolB (valid σ c)
+  | .o, _ => kB_apply _ _
+  | .iota, _ => kB_apply _ _
+  | .arr a b, c =>
+      vF_spec (validP_spec a) (validP_spec b)
+        (fun x y => consF_spec (consP_spec a) (consP_spec b) y x) c
+
+/-! ## Computable elements -/
+
+/-- `w` semidecides the set `W` of codes. -/
+def Semidecides (w : Behavior) (W : Term → Prop) : Prop :=
+  ∀ c, (W c → app w (quote c) = idB) ∧ (¬ W c → app w (quote c) = ⊥)
+
+/-- The codes of finite elements below `d`. -/
+def CodesBelow (σ : Ty) (d : σ.dom) (c : Term) : Prop := ∃ e, Coded σ c e ∧ e ≤ d
+
+/-- Plotkin's computable elements, with semidecidability taken inside SKJ. -/
+def IsComputable (σ : Ty) (d : σ.dom) : Prop := ∃ w, Semidecides w (CodesBelow σ d)
+
+/-- `W` is a set of codes below `d` that reaches every compact element below `d`. -/
+def Generates (σ : Ty) (d : σ.dom) (W : Term → Prop) : Prop :=
+  (∀ c, W c → CodesBelow σ d c) ∧
+    ∀ q : σ.dom, Compact q → q ≤ d → ∃ c, W c ∧ ∃ e, Coded σ c e ∧ q ≤ e
 
 /-! ## Realizing a limit -/
 
@@ -410,11 +335,9 @@ theorem realizes_limit : ∀ (σ : Ty) {d : σ.dom} {T : Behavior} {J : ℕ → 
     (∀ q : σ.dom, Compact q → q ≤ d → ∃ t c, q ≤ c ∧ Realizes σ c (J t)) →
     (∀ G z, app G T ≤ z ↔ ∀ t, app G (J t) ≤ z) → Realizes σ d T
   | .o, d, T, J, hfam, hdense, hT =>
-      ground_limit boolCode (d := d) hfam
-        (fun q hq => hdense q (compact_part q) hq) hT
+      ground_limit boolCode (d := d) hfam (fun q hq => hdense q (compact_part q) hq) hT
   | .iota, d, T, J, hfam, hdense, hT =>
-      ground_limit natCode (d := d) hfam
-        (fun q hq => hdense q (compact_part q) hq) hT
+      ground_limit termCode (d := d) hfam (fun q hq => hdense q (compact_part q) hq) hT
   | .arr a b, d, T, J, hfam, hdense, hT => by
       intro x u hu
       refine realizes_limit b (J := fun t => app (J t) u) ?_ ?_ ?_
@@ -450,126 +373,98 @@ theorem realizes_limit : ∀ (σ : Ty) {d : σ.dom} {T : Behavior} {J : ℕ → 
         have := hT (Algebra.comp G (box u)) z
         simpa only [hbox] using this
 
-/-! ## Enumerating below a computable element -/
+/-! ## Definability -/
 
-/-- `\g R r n. g n (R n) BOT | r (n+1)`. -/
-def scanC : Behavior := lam4
-  (.const .j ⋆ (v3 ⋆ v0 ⋆ (v2 ⋆ v0) ⋆ cst ⊥) ⋆ (v1 ⋆ (cst strictSucc ⋆ v0)))
+/-- `\w R c. w c (R c)`. -/
+def guardC : Behavior := lam3 (v2 ⋆ v0 ⋆ (v1 ⋆ v0))
 
-theorem scanC_apply (g R r n : Behavior) :
-    app (app (app (app scanC g) R) r) n =
-      app (app (app g n) (app R n)) ⊥ ⊔ app r (app strictSucc n) := by
-  unfold scanC
-  simp only [lam4_apply, Algebra.eval, eval_cst]
-  change app (app (Algebra.denote .j) _) _ = _
-  rw [j_apply]
-  rfl
+theorem guardC_apply (w R c : Behavior) :
+    app (app (app guardC w) R) c = app (app w c) (app R c) := by
+  unfold guardC; beta
 
-/-- PL6d: every limit of an r.e. set of finite elements has a closed SKJ realizer. -/
-theorem enumerable_definable {σ : Ty} {d : σ.dom} (hd : IsEnumerable σ d) :
-    ∃ t : Term, Realizes σ d (Algebra.denote t) := by
-  classical
-  obtain ⟨P, hre, hsound, hgen⟩ := hd
-  have hpart : Nat.Partrec fun n => (Part.assert (P n) fun _ => Part.some ()).map fun _ => 0 :=
-    Partrec.nat_iff.mp (Partrec.map hre (Computable.const 0).to₂)
-  obtain ⟨c, hc⟩ := Nat.Partrec.Code.exists_code.mp hpart
-  let g : Behavior := compile c
-  let R : Behavior := (decode σ).1
-  let F : Behavior := app (app scanC g) R
-  let s : ℕ → Behavior := fun n => app (app (app g (num n)) (app R (num n))) ⊥
-  have hs_pos {n : ℕ} (h : P n) : s n = app R (num n) := by
-    have hm : (0 : ℕ) ∈ c.eval n := by
-      rw [hc]
-      exact (Part.mem_map_iff _).mpr ⟨(), (Part.mem_assert_iff).mpr ⟨h, Part.mem_some ()⟩, rfl⟩
-    change app (app (app (compile c) (num n)) _) _ = _
-    rw [compile_spec, natCode.val_of_mem hm]
-    exact kB_apply _ _
-  have hs_neg {n : ℕ} (h : ¬ P n) : s n = ⊥ := by
-    have hnd : ¬ (c.eval n).Dom := by
-      rw [hc]
-      intro hdom
-      obtain ⟨v, hv⟩ := Part.dom_iff_mem.mp hdom
-      obtain ⟨u, hu, _⟩ := (Part.mem_map_iff _).mp hv
-      exact h (Part.mem_assert_iff.mp hu).1
-    change app (app (app (compile c) (num n)) _) _ = _
-    rw [compile_spec, natCode.val_of_not_dom hnd, bot_apply, bot_apply]
-  have hF (r : Behavior) (n : ℕ) : app (app F r) (num n) = s n ⊔ app r (num (n + 1)) := by
-    change app (app (app (app scanC g) R) r) (num n) = _
-    rw [scanC_apply, strictSucc_num]
-  -- every partial sum realizes a finite element below `d`
-  have hsum : ∀ (t k : ℕ), ∃ e : σ.dom, e ≤ d ∧ Realizes σ e (app (unfold F t) (num k)) ∧
-      ∀ i q, k ≤ i → i < k + t → P i → Coded σ i q → q ≤ e := by
-    intro t
-    induction t with
-    | zero =>
-        intro k
-        refine ⟨dbot σ, dbot_le σ d, ?_, fun i q h1 h2 => by omega⟩
-        change Realizes σ _ (app ⊥ _)
-        rw [bot_apply]
-        exact realizes_bot σ (dbot_le σ)
-    | succ t ih =>
-        intro k
-        obtain ⟨e', he', hr', hup'⟩ := ih (k + 1)
-        change ∃ e : σ.dom, e ≤ d ∧ Realizes σ e (app (app F (unfold F t)) (num k)) ∧ _
-        rw [hF]
-        by_cases hk : P k
-        · obtain ⟨e0, hc0, hle0⟩ := hsound k hk
-          obtain ⟨h, hl⟩ := exists_plub σ hle0 he'
+/-- A semidecided generating set of codes is realized by one recursive join. -/
+theorem generated_definable {σ : Ty} {d : σ.dom} {w : Behavior} {W : Term → Prop}
+    (hw : Semidecides w W) (hgen : Generates σ d W) :
+    Realizes σ d (app each (app (app guardC w) (decode σ).1)) := by
+  set f := app (app guardC w) (decode σ).1 with hf
+  have hval_pos {c : Term} (h : W c) : app f (quote c) = app (decode σ).1 (quote c) := by
+    rw [hf, guardC_apply, (hw c).1 h, id_app]
+  have hval_neg {c : Term} (h : ¬ W c) : app f (quote c) = ⊥ := by
+    rw [hf, guardC_apply, (hw c).2 h, bot_apply]
+  have hsum (l : List Term) : ∃ e : σ.dom, e ≤ d ∧ Realizes σ e (joinOver l f) ∧
+      ∀ c q, c ∈ l → W c → Coded σ c q → q ≤ e := by
+    induction l with
+    | nil => exact ⟨dbot σ, dbot_le σ d, realizes_bot σ (dbot_le σ), by simp⟩
+    | cons c l ih =>
+        obtain ⟨e', he', hr', hup'⟩ := ih
+        change ∃ e : σ.dom, e ≤ d ∧ Realizes σ e (app f (quote c) ⊔ joinOver l f) ∧ _
+        by_cases hc : W c
+        · obtain ⟨e0, hc0, hle0⟩ := hgen.1 c hc
+          obtain ⟨j, hl⟩ := exists_plub σ hle0 he'
           have hle := (plub_le σ (e := d) hl).mpr ⟨hle0, he'⟩
-          have hup := (plub_le σ (e := h) hl).mp le_rfl
-          refine ⟨h, hle, ?_, fun i q h1 h2 hPi hq => ?_⟩
-          · rw [hs_pos hk]
+          have hup := (plub_le σ (e := j) hl).mp le_rfl
+          refine ⟨j, hle, ?_, fun i q hi hWi hq => ?_⟩
+          · rw [hval_pos hc]
             exact realizes_plub σ hl (decode_spec hc0).1 hr'
-          · by_cases hik : i = k
-            · subst hik
-              rw [hq.unique hc0]
+          · rcases List.mem_cons.mp hi with rfl | hi
+            · rw [hq.unique hc0]
               exact hup.1
-            · exact (hup' i q (by omega) (by omega) hPi hq).trans hup.2
-        · refine ⟨e', he', ?_, fun i q h1 h2 hPi hq => ?_⟩
-          · rw [hs_neg hk, bot_sup_eq]
+            · exact (hup' i q hi hWi hq).trans hup.2
+        · refine ⟨e', he', ?_, fun i q hi hWi hq => ?_⟩
+          · rw [hval_neg hc, bot_sup_eq]
             exact hr'
-          · by_cases hik : i = k
-            · subst hik
-              exact absurd hPi hk
-            · exact hup' i q (by omega) (by omega) hPi hq
-  refine ⟨termOf (app (fixed F) (num 0)), ?_⟩
-  rw [denote_termOf]
-  refine realizes_limit σ (J := fun t => app (unfold F t) (num 0)) ?_ ?_ ?_
+          · rcases List.mem_cons.mp hi with rfl | hi
+            · exact absurd hWi hc
+            · exact hup' i q hi hWi hq
+  refine realizes_limit σ (J := fun t => joinOver (termsBelow t) f) ?_ ?_ ?_
   · intro t
-    obtain ⟨e, he, hr, _⟩ := hsum t 0
+    obtain ⟨e, he, hr, _⟩ := hsum (termsBelow t)
     exact ⟨e, he, hr⟩
   · intro q hq hqd
-    obtain ⟨n, hPn, e0, hn, hqe⟩ := hgen q hq hqd
-    obtain ⟨e, _, hr, hup⟩ := hsum (n + 1) 0
-    exact ⟨n + 1, e, hqe.trans (hup n e0 (by omega) (by omega) hPn hn), hr⟩
+    obtain ⟨c, hWc, e0, hc0, hqe⟩ := hgen.2 q hq hqd
+    obtain ⟨e, _, hr, hup⟩ := hsum (termsBelow (depth c + 1))
+    exact ⟨depth c + 1, e,
+      hqe.trans (hup c e0 (mem_termsBelow.mpr (Nat.lt_succ_self _)) hWc hc0), hr⟩
   · intro G z
-    have hbox (w : Behavior) :
-        app (Algebra.comp G (box (num 0))) w = app G (app w (num 0)) := by
+    have hbox (r : Behavior) : app (Algebra.comp G (box f)) r = app G (app r f) := by
       rw [Observation.Behavior.comp_apply, box_apply]
-    have := app_fixed_le_iff (Algebra.comp G (box (num 0))) F z
-    simpa only [hbox] using this
+    have := app_fixed_le_iff (Algebra.comp G (box f)) eachStep z
+    simpa only [hbox, unfold_each, each] using this
 
-/-- Plotkin's definition implies enumerability. -/
-theorem IsComputable.isEnumerable {σ : Ty} {d : σ.dom} (hd : IsComputable σ d) :
-    IsEnumerable σ d := by
-  refine ⟨_, hd, fun n hn => hn, fun q hq hqd => ?_⟩
-  obtain ⟨n, hn⟩ := exists_coded (finiteEl_iff_compact.mpr hq)
-  exact ⟨n, ⟨q, hn, hqd⟩, q, hn, le_rfl⟩
+/-- `\v T x c. v c (T c x) BOT`. -/
+def checkC : Behavior := lam4 (v3 ⋆ v0 ⋆ (v2 ⋆ v0 ⋆ v1) ⋆ cst ⊥)
 
-/-- PL6: every computable element of Plotkin's model has a closed SKJ realizer. -/
-theorem computable_definable {σ : Ty} {d : σ.dom} (hd : IsComputable σ d) :
-    ∃ t : Term, Realizes σ d (Algebra.denote t) :=
-  enumerable_definable hd.isEnumerable
+/-- A realizer semidecides the valid codes below it. -/
+theorem semidecides_below {σ : Ty} {d : σ.dom} {x : Behavior} (hx : Realizes σ d x) :
+    Semidecides (app (app (app checkC (validP σ)) (decode σ).2) x) (CodesBelow σ d) := by
+  intro c
+  have h : app (app (app (app checkC (validP σ)) (decode σ).2) x) (quote c) =
+      app (app (app (validP σ) (quote c)) (app (app (decode σ).2 (quote c)) x)) ⊥ := by
+    unfold checkC; beta
+  rw [h, validP_spec]
+  by_cases hv : valid σ c = true
+  · obtain ⟨e, he⟩ := (valid_iff σ c).mp hv
+    rw [hv, boolB_true]
+    have ht := (decode_spec he).2 d x hx
+    refine ⟨fun ⟨e', he', hle⟩ => ht.1 (he.unique he' ▸ hle),
+      fun hn => ht.2 fun hle => hn ⟨e, he, hle⟩⟩
+  · have hf : valid σ c = false := by simpa using hv
+    rw [hf, boolB_false]
+    refine ⟨fun ⟨e, he, _⟩ => absurd ((valid_iff σ c).mpr ⟨e, he⟩) hv, fun _ => rfl⟩
 
-/-- Finite elements are enumerable, by the singleton of any code. -/
-theorem isEnumerable_of_compact {σ : Ty} {d : σ.dom} (hd : Compact d) : IsEnumerable σ d := by
-  obtain ⟨n, hn⟩ := exists_coded (finiteEl_iff_compact.mpr hd)
-  refine ⟨(· = n), ?_, ?_, fun q _ hqd => ⟨n, rfl, d, hn, hqd⟩⟩
-  · exact ComputablePred.to_re
-      ((ComputablePred.computable_iff.mpr ⟨fun m => decide (m = n),
-        (Primrec.eq.comp Primrec.id (Primrec.const n)).decide.to_comp, by
-          funext m; simp⟩))
-  · rintro m rfl
-    exact ⟨d, hn, le_rfl⟩
+/-- PL6: an element of Plotkin's model has a closed SKJ realizer exactly when SKJ
+semidecides the finite elements below it. -/
+theorem definable_iff_computable {σ : Ty} {d : σ.dom} :
+    (∃ t : Term, Realizes σ d (Algebra.denote t)) ↔ IsComputable σ d := by
+  constructor
+  · rintro ⟨t, ht⟩
+    exact ⟨_, semidecides_below ht⟩
+  · rintro ⟨w, hw⟩
+    have hgen : Generates σ d (CodesBelow σ d) := by
+      refine ⟨fun _ h => h, fun q hq hqd => ?_⟩
+      obtain ⟨c, hc⟩ := exists_coded (finiteEl_iff_compact.mpr hq)
+      exact ⟨c, ⟨q, hc, hqd⟩, q, hc, le_rfl⟩
+    obtain ⟨t, ht⟩ := exists_term (app each (app (app guardC w) (decode σ).1))
+    exact ⟨t, ht ▸ generated_definable hw hgen⟩
 
-end Hstar.PlotkinNat
+end Hstar.PlotkinFlat

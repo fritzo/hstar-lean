@@ -1,20 +1,20 @@
 module
 
-public import Hstar.PlotkinNat
+public import Hstar.PlotkinFlat
 import Mathlib.Basic.Finite.Prod
 import Mathlib.Data.Fintype.Option
 
 /-!
 # Plotkin's model is algebraic
 
-Truncating the flat naturals at `k` induces a finite projection at every type.
+Truncating flat codes at depth `k` induces a finite projection at every type.
 Every element is the supremum of its projections, and the compact elements are
-exactly the finite elements of `PlotkinNat.FiniteEl` (Plotkin's Lemma 4.4).
+exactly the finite elements of `PlotkinFlat.FiniteEl` (Plotkin's Lemma 4.4).
 -/
 
 @[expose] public noncomputable section
 
-namespace Hstar.PlotkinNat
+namespace Hstar.PlotkinFlat
 
 open OmegaCompletePartialOrder Ty
 
@@ -61,11 +61,12 @@ theorem ext_arr {a b : Ty} {f g : (arr a b).dom} (h : ∀ x, ap f x = ap g x) : 
 
 /-! ## Projections -/
 
-/-- Truncation of the flat naturals at `k`. -/
-def truncFun (k : ℕ) (d : Part ℕ) : Part ℕ :=
-  d.bind fun n => if n < k then Part.some n else Part.none
+/-- Truncation of flat codes at depth `k`. -/
+def truncFun (k : ℕ) (d : Part Term) : Part Term :=
+  d.bind fun t => if depth t < k then Part.some t else Part.none
 
-theorem mem_truncFun {k v : ℕ} {d : Part ℕ} : v ∈ truncFun k d ↔ v ∈ d ∧ v < k := by
+theorem mem_truncFun {k : ℕ} {v : Term} {d : Part Term} :
+    v ∈ truncFun k d ↔ v ∈ d ∧ depth v < k := by
   simp only [truncFun, Part.mem_bind_iff]
   constructor
   · rintro ⟨n, hn, hv⟩
@@ -77,7 +78,7 @@ theorem mem_truncFun {k v : ℕ} {d : Part ℕ} : v ∈ truncFun k d ↔ v ∈ d
     exact ⟨v, hv, by simp [hlt]⟩
 
 /-- Truncation, as a continuous map. -/
-def trunc (k : ℕ) : Part ℕ →𝒄 Part ℕ where
+def trunc (k : ℕ) : Part Term →𝒄 Part Term where
   toFun := truncFun k
   monotone' := fun _ _ h v hv =>
     mem_truncFun.mpr ⟨h _ (mem_truncFun.mp hv).1, (mem_truncFun.mp hv).2⟩
@@ -112,8 +113,8 @@ def arrMap {a b : Ty} (A : a.dom →𝒄 a.dom) (B : b.dom →𝒄 b.dom) :
 theorem ap_arrMap {a b : Ty} (A : a.dom →𝒄 a.dom) (B : b.dom →𝒄 b.dom)
     (f : (arr a b).dom) (x : a.dom) : ap (arrMap A B f) x = B (ap f (A x)) := rfl
 
-/-- The map induced at each type by a map on the flat naturals. -/
-def pmap (g : Part ℕ →𝒄 Part ℕ) : (σ : Ty) → (σ.dom →𝒄 σ.dom)
+/-- The map induced at each type by a map on the flat codes. -/
+def pmap (g : Part Term →𝒄 Part Term) : (σ : Ty) → (σ.dom →𝒄 σ.dom)
   | .o => ContinuousHom.id
   | .iota => g
   | .arr a b => arrMap (pmap g a) (pmap g b)
@@ -163,7 +164,7 @@ def approx (σ : Ty) (d : σ.dom) : Chain σ.dom :=
 /-- An element lies below any upper bound of its projections. -/
 theorem le_of_proj_le : ∀ (σ : Ty) {d e : σ.dom}, (∀ k, proj k σ d ≤ e) → d ≤ e
   | .o, _, _, h => h 0
-  | .iota, d, e, h => fun v hv => h (v + 1) v (mem_truncFun.mpr ⟨hv, Nat.lt_succ_self v⟩)
+  | .iota, d, e, h => fun v hv => h (depth v + 1) v (mem_truncFun.mpr ⟨hv, Nat.lt_succ_self _⟩)
   | .arr a b, f, e, h => le_arr.mpr fun x => by
       have hx : x ≤ ωSup (approx a x) :=
         le_of_proj_le a fun k => le_ωSup (approx a x) k
@@ -184,12 +185,13 @@ theorem finite_range_proj (k : ℕ) : ∀ σ : Ty, (Set.range (proj k σ)).Finit
       have : Finite (Part Bool) := Finite.of_equiv _ Part.equivOption.symm
       exact Set.toFinite (Set.range (proj k .o) : Set (Part Bool))
   | .iota => by
-      refine (((Finset.range k).finite_toSet.image (Part.some : ℕ → Part ℕ)).insert Part.none).subset ?_
+      refine (((List.finite_toSet (termsBelow k)).image
+        (Part.some : Term → Part Term)).insert Part.none).subset ?_
       rintro _ ⟨d, rfl⟩
       change truncFun k d ∈ _
       by_cases hd : (truncFun k d).Dom
       · refine Or.inr ⟨(truncFun k d).get hd, ?_, (Part.eq_some_iff.mpr (Part.get_mem hd)).symm⟩
-        exact Finset.mem_coe.mpr (Finset.mem_range.mpr (mem_truncFun.mp (Part.get_mem hd)).2)
+        exact mem_termsBelow.mpr (mem_truncFun.mp (Part.get_mem hd)).2
       · exact Or.inl (Part.eq_none_iff'.mpr hd)
   | .arr a b => by
       have hA := (finite_range_proj k a).to_subtype
@@ -243,7 +245,7 @@ theorem compact_proj (k : ℕ) (σ : Ty) (d : σ.dom) : Compact (proj k σ d) :=
 
 def dbot : (σ : Ty) → σ.dom
   | .o => (Part.none : Part Bool)
-  | .iota => (Part.none : Part ℕ)
+  | .iota => (Part.none : Part Term)
   | .arr a b => Ty.const a (dbot b)
 
 theorem dbot_le : ∀ (σ : Ty) (d : σ.dom), dbot σ ≤ d
@@ -268,7 +270,7 @@ theorem part_bounded_lub {α : Type} {f g k : Part α} (hf : f ≤ k) (hg : g �
 /-- Bounded pairs have pointwise least upper bounds. -/
 theorem exists_plub : ∀ (σ : Ty) {f g k : σ.dom}, f ≤ k → g ≤ k → ∃ h, PLub σ f g h
   | .o, _, _, _, hf, hg => part_bounded_lub (α := Bool) hf hg
-  | .iota, _, _, _, hf, hg => part_bounded_lub (α := ℕ) hf hg
+  | .iota, _, _, _, hf, hg => part_bounded_lub (α := Term) hf hg
   | .arr a b, f, g, k, hf, hg => by
       have hex (x : a.dom) : ∃ h, PLub b (ap f x) (ap g x) h :=
         exists_plub b (le_arr.mp hf x) (le_arr.mp hg x)
@@ -323,14 +325,14 @@ theorem compact_dbot (σ : Ty) : Compact (dbot σ) := fun _ _ => ⟨0, dbot_le �
 
 theorem finiteEl_dbot : ∀ σ : Ty, FiniteEl σ (dbot σ)
   | .o => .bool _
-  | .iota => .nat _
+  | .iota => .code _
   | .arr a b => .step (finiteEl_dbot a) (finiteEl_dbot b) (fun _ _ => rfl)
       (fun _ _ y => dbot_le b y)
 
 /-- Every projection is a finite element. -/
 theorem finiteEl_proj (k : ℕ) : ∀ (σ : Ty) (d : σ.dom), FiniteEl σ (proj k σ d)
   | .o, d => .bool d
-  | .iota, d => .nat _
+  | .iota, d => .code _
   | .arr a b, d => by
       classical
       set f := proj k (arr a b) d with hf
@@ -386,7 +388,7 @@ theorem compact_part {α : Type} (d : Part α) (c : Chain (Part α)) (h : d ≤ 
 theorem FiniteEl.compact {σ : Ty} {d : σ.dom} (hd : FiniteEl σ d) : Compact d := by
   induction hd with
   | bool d => exact compact_part d
-  | nat d => exact compact_part d
+  | code d => exact compact_part d
   | @step a b p q h _ _ hup hlow _ ihq =>
       intro c hc
       have hq : q ≤ ap (ωSup c) p := by
@@ -414,4 +416,4 @@ theorem finiteEl_iff_compact {σ : Ty} {d : σ.dom} : FiniteEl σ d ↔ Compact 
   have heq : proj k σ d = d := le_antisymm (proj_le k σ d) hk
   exact heq ▸ finiteEl_proj k σ d
 
-end Hstar.PlotkinNat
+end Hstar.PlotkinFlat

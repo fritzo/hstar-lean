@@ -1,6 +1,6 @@
 module
 
-public import Hstar.PlotkinModel
+public import Hstar.FlatCode
 public import Mathlib.Computability.PartrecCode
 import Mathlib.Algebra.Order.Sub.Basic
 import Mathlib.Tactic.Ring.RingNF
@@ -19,72 +19,78 @@ arguments.
 namespace Hstar.PartrecCompiler
 
 open Observation Observation.Behavior Nat.Partrec
-open Hstar.Plotkin (idB id_app num)
-open Hstar.PlotkinNat (natCode strictSucc strictSucc_num strictSucc_bot natCode_val_none
-  natCode_val_some part_cases app_fixed_le_iff)
+open Hstar.Plotkin (idB id_app stepB stepB_apply)
+open Hstar.ClosedLambda
+open scoped Hstar.ClosedLambda
+open Hstar.PlotkinFlat (GroundCode kB kB_apply part_cases app_fixed_le_iff)
 
-/-! ## Closed lambdas over behaviors -/
+/-! ## Scott numerals -/
 
-/-- A closed term denoting `b`. -/
-def termOf (b : Behavior) : Term := Classical.choose (exists_term b)
-
-theorem denote_termOf (b : Behavior) : Algebra.denote (termOf b) = b :=
-  Classical.choose_spec (exists_term b)
-
-/-- A behavior used as a constant inside a lambda. -/
-def cst {α : Type} (b : Behavior) : Expr α := .const (termOf b)
-
-@[simp] theorem eval_cst {α : Type} (env : α → Behavior) (b : Behavior) :
-    Algebra.eval env (cst b) = b :=
-  denote_termOf b
-
-def lam1 (e : Expr (Fin 1)) : Behavior := Algebra.denote (Expr.closeFin e.bindFin)
-def lam2 (e : Expr (Fin 2)) : Behavior := Algebra.denote (Expr.closeFin e.bindFin.bindFin)
-def lam3 (e : Expr (Fin 3)) : Behavior :=
-  Algebra.denote (Expr.closeFin e.bindFin.bindFin.bindFin)
-def lam4 (e : Expr (Fin 4)) : Behavior :=
-  Algebra.denote (Expr.closeFin e.bindFin.bindFin.bindFin.bindFin)
-
-theorem lam1_apply (e : Expr (Fin 1)) (x : Behavior) :
-    app (lam1 e) x = Algebra.eval (Fin.cases x Fin.elim0) e := by
-  rw [lam1, Expr.denote_closeFin, Expr.eval_bindFin_apply]
-
-theorem lam2_apply (e : Expr (Fin 2)) (x y : Behavior) :
-    app (app (lam2 e) x) y = Algebra.eval (Fin.cases y (Fin.cases x Fin.elim0)) e := by
-  rw [lam2, Expr.denote_closeFin, Expr.eval_bindFin_apply, Expr.eval_bindFin_apply]
-
-theorem lam3_apply (e : Expr (Fin 3)) (x y z : Behavior) :
-    app (app (app (lam3 e) x) y) z =
-      Algebra.eval (Fin.cases z (Fin.cases y (Fin.cases x Fin.elim0))) e := by
-  rw [lam3, Expr.denote_closeFin, Expr.eval_bindFin_apply, Expr.eval_bindFin_apply,
-    Expr.eval_bindFin_apply]
-
-theorem lam4_apply (e : Expr (Fin 4)) (x y z w : Behavior) :
-    app (app (app (app (lam4 e) x) y) z) w =
-      Algebra.eval (Fin.cases w (Fin.cases z (Fin.cases y (Fin.cases x Fin.elim0)))) e := by
-  rw [lam4, Expr.denote_closeFin, Expr.eval_bindFin_apply, Expr.eval_bindFin_apply,
-    Expr.eval_bindFin_apply, Expr.eval_bindFin_apply]
-
-local infixl:75 " ⋆ " => Expr.app
-local notation "v0" => Expr.var 0
-local notation "v1" => Expr.var 1
-local notation "v2" => Expr.var 2
-local notation "v3" => Expr.var 3
-
-/-- Beta-reduces a closed lambda. -/
-macro "beta" : tactic => `(tactic|
-  (simp only [lam1_apply, lam2_apply, lam3_apply, lam4_apply, Algebra.eval, eval_cst]
-   <;> try rfl))
-
-def kB : Behavior := Algebra.denote .k
-
-theorem kB_apply (x y : Behavior) : app (app kB x) y = x := k_apply x y
+/-- Scott numerals. -/
+def num : ℕ → Behavior
+  | 0 => Algebra.denote .k
+  | n + 1 => inr (num n)
 
 theorem num_zero : num 0 = kB := rfl
 
 theorem num_succ_apply (m : ℕ) (x y : Behavior) :
     app (app (num (m + 1)) x) y = app y (num m) :=
   inr_apply _ _ _
+
+/-- The equality test for a Scott numeral. -/
+def natTest : ℕ → Behavior
+  | 0 => stepB (stepB idB idB) (app (Algebra.denote .k) ⊥)
+  | n + 1 => stepB (stepB idB ⊥) (natTest n)
+
+theorem natTest_num (n m : ℕ) : app (natTest n) (num m) = if n = m then idB else ⊥ := by
+  induction n generalizing m with
+  | zero =>
+      cases m with
+      | zero => simp [natTest, num, stepB_apply, id_app, k_apply]
+      | succ m => simp [natTest, num, stepB_apply, id_app, inr_apply, k_apply]
+  | succ n ih =>
+      cases m with
+      | zero => simp [natTest, num, stepB_apply, id_app, k_apply]
+      | succ m => simp [natTest, num, stepB_apply, id_app, inr_apply, ih]
+
+/-- Naturals, coded by Scott numerals. -/
+def natCode : GroundCode ℕ where
+  code := num
+  test := natTest
+  test_code := by
+    rintro v w rfl
+    simp [natTest_num]
+  test_ne := by
+    intro v w h
+    simp [natTest_num, h]
+  test_bot := by
+    intro v
+    induction v with
+    | zero => simp [natTest, stepB_apply, id_app, bot_apply]
+    | succ n _ => simp [natTest, stepB_apply, id_app, bot_apply]
+
+theorem natCode_val_none : natCode.val Part.none = ⊥ :=
+  natCode.val_of_not_dom (by simp)
+
+theorem natCode_val_some (m : ℕ) : natCode.val (Part.some m) = num m :=
+  natCode.val_of_mem (Part.mem_some m)
+
+/-- `\m. m (m+1) (K (m+1))`, the strict successor. -/
+def strictSucc : Behavior := lam1
+  (v0 ⋆ (cst (Algebra.denote .inr) ⋆ v0) ⋆ (cst kB ⋆ (cst (Algebra.denote .inr) ⋆ v0)))
+
+theorem strictSucc_apply (m : Behavior) :
+    app strictSucc m = app (app m (inr m)) (app kB (inr m)) := by
+  unfold strictSucc; beta
+
+theorem strictSucc_bot : app strictSucc ⊥ = ⊥ := by
+  rw [strictSucc_apply, bot_apply, bot_apply]
+
+theorem strictSucc_num (m : ℕ) : app strictSucc (num m) = num (m + 1) := by
+  rw [strictSucc_apply]
+  cases m with
+  | zero => exact kB_apply _ _
+  | succ m => rw [num_succ_apply, kB_apply]; rfl
 
 /-! ## Strict evaluation -/
 

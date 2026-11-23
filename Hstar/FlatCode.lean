@@ -17,6 +17,7 @@ flat, `eqC` tests equality, and `each` enumerates every code by a recursive join
 namespace Hstar.PlotkinFlat
 
 open Observation Observation.Behavior
+open scoped Algebra
 open Hstar.Plotkin (idB id_app idB_ne_bot stepB stepB_apply)
 open Hstar.ClosedLambda
 open scoped Hstar.ClosedLambda
@@ -266,73 +267,106 @@ theorem strictApp_bot_right (x : Term) : app (app strictApp (quote x)) ⊥ = ⊥
 
 /-! ## Equality -/
 
-/-- `\b. b I BOT BOT (K (K BOT))` and its siblings test for a leaf. -/
-def isS : Behavior := lam1 (v0 ⋆ cst idB ⋆ cst ⊥ ⋆ cst ⊥ ⋆ (cst kB ⋆ (cst kB ⋆ cst ⊥)))
-def isK : Behavior := lam1 (v0 ⋆ cst ⊥ ⋆ cst idB ⋆ cst ⊥ ⋆ (cst kB ⋆ (cst kB ⋆ cst ⊥)))
-def isJ : Behavior := lam1 (v0 ⋆ cst ⊥ ⋆ cst ⊥ ⋆ cst idB ⋆ (cst kB ⋆ (cst kB ⋆ cst ⊥)))
+/-- A boolean, as K or F. -/
+def boolB (b : Bool) : Behavior := if b then kB else falseSelector
 
-theorem isS_apply (b : Behavior) :
-    app isS b = caseOf b idB ⊥ ⊥ (app kB (app kB ⊥)) := by unfold isS caseOf; beta
+@[simp] theorem boolB_true (x y : Behavior) : app (app (boolB true) x) y = x := kB_apply x y
 
-theorem isK_apply (b : Behavior) :
-    app isK b = caseOf b ⊥ idB ⊥ (app kB (app kB ⊥)) := by unfold isK caseOf; beta
+@[simp] theorem boolB_false (x y : Behavior) : app (app (boolB false) x) y = y :=
+  falseSelector_apply x y
 
-theorem isJ_apply (b : Behavior) :
-    app isJ b = caseOf b ⊥ ⊥ idB (app kB (app kB ⊥)) := by unfold isJ caseOf; beta
+def isS : Behavior := lam1 (v0 ⋆ cst kB ⋆ cst falseSelector ⋆ cst falseSelector
+  ⋆ (cst kB ⋆ (cst kB ⋆ cst falseSelector)))
+def isK : Behavior := lam1 (v0 ⋆ cst falseSelector ⋆ cst kB ⋆ cst falseSelector
+  ⋆ (cst kB ⋆ (cst kB ⋆ cst falseSelector)))
+def isJ : Behavior := lam1 (v0 ⋆ cst falseSelector ⋆ cst falseSelector ⋆ cst kB
+  ⋆ (cst kB ⋆ (cst kB ⋆ cst falseSelector)))
 
-/-- `\e x y x' y'. e x x' (e y y')`. -/
-def eqNode : Behavior := lam5 (v4 ⋆ v3 ⋆ v1 ⋆ (v4 ⋆ v2 ⋆ v0))
+theorem isS_apply (b : Behavior) : app isS b =
+    caseOf b kB falseSelector falseSelector (app kB (app kB falseSelector)) := by
+  unfold isS caseOf; beta
 
-/-- `\e b x y. b BOT BOT BOT (eqNode e x y)`. -/
-def eqApp : Behavior := lam4 (v2 ⋆ cst ⊥ ⋆ cst ⊥ ⋆ cst ⊥ ⋆ (cst eqNode ⋆ v3 ⋆ v1 ⋆ v0))
+theorem isK_apply (b : Behavior) : app isK b =
+    caseOf b falseSelector kB falseSelector (app kB (app kB falseSelector)) := by
+  unfold isK caseOf; beta
+
+theorem isJ_apply (b : Behavior) : app isJ b =
+    caseOf b falseSelector falseSelector kB (app kB (app kB falseSelector)) := by
+  unfold isJ caseOf; beta
+
+/-- `\e x y x' y'. e x x' (e y y') F`. -/
+def eqNode : Behavior := lam5 (v4 ⋆ v3 ⋆ v1 ⋆ (v4 ⋆ v2 ⋆ v0) ⋆ cst falseSelector)
+
+/-- `\e b x y. b F F F (eqNode e x y)`. -/
+def eqApp : Behavior := lam4 (v2 ⋆ cst falseSelector ⋆ cst falseSelector ⋆ cst falseSelector
+  ⋆ (cst eqNode ⋆ v3 ⋆ v1 ⋆ v0))
 
 /-- `\e a b. a (isS b) (isK b) (isJ b) (eqApp e b)`. -/
 def eqStep : Behavior := lam3
   (v1 ⋆ (cst isS ⋆ v0) ⋆ (cst isK ⋆ v0) ⋆ (cst isJ ⋆ v0) ⋆ (cst eqApp ⋆ v2 ⋆ v0))
 
-/-- Equality of codes, as a semiboolean. -/
-def eqC : Behavior := fixed eqStep
+/-- Boolean equality of codes. -/
+def beqC : Behavior := fixed eqStep
 
-theorem eqC_unfold (a b : Behavior) :
-    app (app eqC a) b = caseOf a (app isS b) (app isK b) (app isJ b) (app (app eqApp eqC) b) := by
-  have h : eqC = app eqStep eqC := fixed_unfold _
+theorem beqC_unfold (a b : Behavior) :
+    app (app beqC a) b =
+      caseOf a (app isS b) (app isK b) (app isJ b) (app (app eqApp beqC) b) := by
+  have h : beqC = app eqStep beqC := fixed_unfold _
   conv_lhs => rw [h]
   unfold eqStep caseOf; beta
 
 theorem eqApp_apply (e b x y : Behavior) :
-    app (app (app (app eqApp e) b) x) y = caseOf b ⊥ ⊥ ⊥ (app (app (app eqNode e) x) y) := by
+    app (app (app (app eqApp e) b) x) y =
+      caseOf b falseSelector falseSelector falseSelector (app (app (app eqNode e) x) y) := by
   unfold eqApp caseOf; beta
 
 theorem eqNode_apply (e x y x' y' : Behavior) :
     app (app (app (app (app eqNode e) x) y) x') y' =
-      app (app (app e x) x') (app (app e y) y') := by
+      app (app (app (app e x) x') (app (app e y) y')) falseSelector := by
   unfold eqNode; beta
 
-theorem eq_quote (a b : Term) :
-    app (app eqC (quote a)) (quote b) = if a = b then idB else ⊥ := by
+theorem beq_quote (a b : Term) :
+    app (app beqC (quote a)) (quote b) = boolB (decide (a = b)) := by
   induction a generalizing b with
-  | s => rw [eqC_unfold, case_s, isS_apply]; cases b <;> simp [kkB_apply]
-  | k => rw [eqC_unfold, case_k, isK_apply]; cases b <;> simp [kkB_apply]
-  | j => rw [eqC_unfold, case_j, isJ_apply]; cases b <;> simp [kkB_apply]
+  | s => rw [beqC_unfold, case_s, isS_apply]; cases b <;> simp [kkB_apply, boolB]
+  | k => rw [beqC_unfold, case_k, isK_apply]; cases b <;> simp [kkB_apply, boolB]
+  | j => rw [beqC_unfold, case_j, isJ_apply]; cases b <;> simp [kkB_apply, boolB]
   | app x y ihx ihy =>
-      rw [eqC_unfold, case_app, eqApp_apply]
+      rw [beqC_unfold, case_app, eqApp_apply]
       cases b with
-      | s => simp
-      | k => simp
-      | j => simp
+      | s => simp [boolB]
+      | k => simp [boolB]
+      | j => simp [boolB]
       | app x' y' =>
           rw [case_app, eqNode_apply, ihx, ihy]
           by_cases hx : x = x'
-          · by_cases hy : y = y' <;> simp [hx, hy, id_app]
-          · simp [hx, bot_apply]
+          · by_cases hy : y = y'
+            · simp [hx, hy, boolB, kB_apply]
+            · simp [hx, hy, boolB, kB_apply]
+          · simp [hx, boolB, falseSelector_apply]
 
-theorem eq_bot (a : Term) : app (app eqC (quote a)) ⊥ = ⊥ := by
-  rw [eqC_unfold]
+theorem beq_bot (a : Term) : app (app beqC (quote a)) ⊥ = ⊥ := by
+  rw [beqC_unfold]
   cases a with
   | s => rw [case_s, isS_apply, case_bot]
   | k => rw [case_k, isK_apply, case_bot]
   | j => rw [case_j, isJ_apply, case_bot]
   | app x y => rw [case_app, eqApp_apply, case_bot]
+
+/-- Equality of codes, as a semiboolean. -/
+def eqC : Behavior := lam2 (cst beqC ⋆ v1 ⋆ v0 ⋆ cst idB ⋆ cst ⊥)
+
+theorem eqC_apply (a b : Behavior) :
+    app (app eqC a) b = app (app (app (app beqC a) b) idB) ⊥ := by
+  unfold eqC; beta
+
+theorem eq_quote (a b : Term) :
+    app (app eqC (quote a)) (quote b) = if a = b then idB else ⊥ := by
+  rw [eqC_apply, beq_quote]
+  by_cases h : a = b <;> simp [h]
+
+theorem eq_bot (a : Term) : app (app eqC (quote a)) ⊥ = ⊥ := by
+  rw [eqC_apply, beq_bot, bot_apply, bot_apply]
 
 /-- Closed terms as a flat ground type. -/
 def termCode : GroundCode Term where
@@ -416,6 +450,27 @@ theorem flatCode_quote (t : Term) : app flatCode (quote t) = quote t := by
 
 theorem flatCode_bot : app flatCode ⊥ = ⊥ := by
   rw [flatCode, fixed_unfold, flatStep_apply, case_bot]
+
+/-! ## Observing a fixed point in argument position -/
+
+theorem app_fixed_le_iff (G f z : Behavior) :
+    app G (fixed f) ≤ z ↔ ∀ n, app G (unfold f n) ≤ z := by
+  constructor
+  · intro h n
+    exact (app_mono le_rfl (unfold_le_fixed f n)).trans h
+  · induction G using Quotient.inductionOn with | h G
+    induction f using Quotient.inductionOn with | h f
+    induction z using Quotient.inductionOn with | h z
+    change (∀ n, app (ofCode G) (unfold (ofCode f) n) ≤ ofCode z) →
+      Less (.app G (.fixed f)) z
+    intro h c hc
+    have hc' : Converges ((c.compose (.appRight G .hole)).fill (.fixed f)) := by
+      simpa only [Context.fill_compose, Context.fill] using hc
+    obtain ⟨n, hn⟩ := (fixed_context_iff f (c.compose (.appRight G .hole))).mp hc'
+    have hnz : Less (.app G (.iterate f n)) z := by
+      simpa only [unfold_ofCode, app_ofCode, ofCode_le] using h n
+    apply hnz c
+    simpa only [Context.fill_compose, Context.fill] using hn
 
 /-! ## Enumerating every code -/
 
