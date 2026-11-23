@@ -2,37 +2,47 @@
 
 Results supporting the arc in `papers/acombinator/story.md`.
 
-## ST1: the AND table (proved)
+## ST1: the OR table (proved)
 
-`BoolTables.and_classification` proves that exactly ten tables on
-BOT, K, F, TOP extend the classical truth table of AND within
+`BoolTables.or_classification` proves that exactly ten tables on
+BOT, K, F, TOP extend the classical truth table of OR within
 `BOOL -> BOOL -> BOOL`. Each table has an explicit closed SKJ witness, and
 `inhabitant_ext` shows that an inhabitant is determined by its table.
 
-`BoolTables.and_greatest` proves that the table `BBFX BKFX FFFX XXXX` is
-greatest among all programs, typed or untyped, that agree with AND on K and
-F. It returns TOP if either argument is TOP, otherwise F if either is F,
-otherwise BOT if either is BOT, and otherwise K. There is no least AND.
+`BoolTables.or_greatest` proves that the BOOL cast of Plotkin's parallel-or,
+`\x y. x K y | y K x`, is greatest among all programs, typed or untyped, that
+agree with OR on K and F. Its table is `BKBX KKKX BKFX XXXX`. It returns TOP
+if either argument is TOP, otherwise K if either is K, otherwise BOT if either
+is BOT, and otherwise F. There is no least OR.
+
+`BoolTables.no_pure_or_above_both` proves that no pure program computing OR
+lies above both the left-first OR `\x y. x K y` and the right-first OR
+`\x y. y K x`, so pure OR has no greatest implementation. The proof uses
+`pure_sequential`: a pure binary function that diverges at `(BOT, BOT)` is
+strict in one fixed coordinate.
 
 Rows are `x = BOT, K, F, TOP` and columns are `y = BOT, K, F, TOP`, with
 `X` for TOP.
 
 ```text
-BBBB BKFX BFFX XXXX    BBBX BKFX FFFX XXXX
-BBBB BKFX FFFF XXXX    BBFX BKFX BFFX BXFX
-BBBB BKFX FFFX XXXX    BBFX BKFX BFFX BXXX
-BBBX BKFX BFFX BXXX    BBFX BKFX BFFX XXXX
-BBBX BKFX BFFX XXXX    BBFX BKFX FFFX XXXX
+BBBB BKKX BKFX XXXX    BBBX KKKX BKFX XXXX
+BBBB KKKK BKFX XXXX    BKBX BKKX BKFX BKXX
+BBBB KKKX BKFX XXXX    BKBX BKKX BKFX BXXX
+BBBX BKKX BKFX BXXX    BKBX BKKX BKFX XXXX
+BBBX BKKX BKFX XXXX    BKBX KKKX BKFX XXXX
 ```
 
-Of the 81 monotone tables extending AND, the other 71 are excluded by
+Of the 81 monotone tables extending OR, the other 71 are excluded by
 `table_sequential`. If a table entry at `(x, y)` is not below the entry at
 `(x', y')`, then a coordinate where the pairs differ is demanded first, and
 setting that coordinate of `(x', y')` to TOP gives TOP. The general form is
 `top_sequential`.
 
-For example, the strict AND with BOT at both `(TOP, BOT)` and `(BOT, TOP)`
+For example, the strict OR with BOT at both `(TOP, BOT)` and `(BOT, TOP)`
 is excluded, because a program must inspect one argument first.
+
+On BOT, K, F the ten tables restrict to the four monotone extensions of OR:
+strict, left-first, right-first and parallel.
 
 A finite model of joins of decision trees gives 4019 tables on all of
 `BOOL -> BOOL -> BOOL`, equal to the monotone sequential tables. That count

@@ -283,6 +283,7 @@ public import Hstar.ChurchTreeRepair
 public import Hstar.ChurchTypeCoverage
 public import Hstar.BohmOut
 public import Hstar.PureRange
+public import Hstar.PureSequential
 public import Hstar.TopSequential
 public import Hstar.BoolTables
 public import Hstar.SemiWall

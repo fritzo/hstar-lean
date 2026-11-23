@@ -289,7 +289,10 @@ specification, see [A characterizations](a-characterizations.md).
   exact finite UNIT/BOOL closures, inhabitants, case splits, and comparison rules.
 - [`Hstar/TopSequential.lean`](../Hstar/TopSequential.lean) and
   [`Hstar/BoolTables.lean`](../Hstar/BoolTables.lean): sequentiality with TOP as
-  error, and the exact ten AND tables on BOOL. See [story lemmas](story-lemmas.md).
+  error, the exact ten OR tables on BOOL, and parallel-or as the greatest OR.
+  See [story lemmas](story-lemmas.md).
+- [`Hstar/PureSequential.lean`](../Hstar/PureSequential.lean): a pure binary
+  function that diverges at `(BOT, BOT)` is strict in one fixed coordinate.
 - [`Hstar/SemiWall.lean`](../Hstar/SemiWall.lean): comparison with I is
   equivalent to divergence through SEMI and DIV.
 - [`Hstar/DataConstructors.lean`](../Hstar/DataConstructors.lean): shared finite

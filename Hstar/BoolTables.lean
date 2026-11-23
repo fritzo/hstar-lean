@@ -1,18 +1,21 @@
 module
 
 public import Hstar.Bool
+public import Hstar.PureRange
 public import Hstar.TypeClosure
 public import Mathlib.Data.Fin.VecNotation
 import Hstar.TopSequential
+import Hstar.PureSequential
 
 /-!
-# The AND table on BOOL
+# The OR table on BOOL
 
 An inhabitant of `BOOL -> BOOL -> BOOL` is determined by a table on the four
 elements BOT, K, F, TOP. Every such table is monotone and sequential with
 TOP as the error value. Exactly ten tables extend the classical truth table
-of AND, and each of the ten has an explicit closed SKJ witness. One of them
-is the greatest program, typed or untyped, that computes AND on K and F.
+of OR, and each of the ten has an explicit closed SKJ witness. The greatest is
+the BOOL cast of Plotkin's parallel-or, `\x y. x K y | y K x`, and it lies
+above every program, typed or untyped, that computes OR on K and F.
 -/
 
 @[expose] public section
@@ -208,24 +211,24 @@ theorem table_sequential {f : Behavior} {g : BoolVal → BoolVal → BoolVal} (h
 
 abbrev Params := BoolVal × BoolVal × BoolVal × BoolVal × BoolVal × BoolVal
 
-/-- The parameters are the entries at `(BOT,F)`, `(BOT,TOP)`, `(F,BOT)`,
-`(F,TOP)`, `(TOP,BOT)` and `(TOP,F)`; monotonicity forces the others. -/
+/-- The parameters are the entries at `(BOT,K)`, `(BOT,TOP)`, `(K,BOT)`,
+`(K,TOP)`, `(TOP,BOT)` and `(TOP,K)`; monotonicity forces the others. -/
 def tableOf (p : Params) : BoolVal → BoolVal → BoolVal
   | .bot, .bot => .bot
-  | .bot, .tt => .bot
-  | .bot, .ff => p.1
+  | .bot, .ff => .bot
+  | .bot, .tt => p.1
   | .bot, .top => p.2.1
-  | .tt, .bot => .bot
-  | .tt, .tt => .tt
-  | .tt, .ff => .ff
-  | .tt, .top => .top
-  | .ff, .bot => p.2.2.1
-  | .ff, .tt => .ff
+  | .ff, .bot => .bot
   | .ff, .ff => .ff
-  | .ff, .top => p.2.2.2.1
+  | .ff, .tt => .tt
+  | .ff, .top => .top
+  | .tt, .bot => p.2.2.1
+  | .tt, .ff => .tt
+  | .tt, .tt => .tt
+  | .tt, .top => p.2.2.2.1
   | .top, .bot => p.2.2.2.2.1
-  | .top, .tt => .top
-  | .top, .ff => p.2.2.2.2.2
+  | .top, .ff => .top
+  | .top, .tt => p.2.2.2.2.2
   | .top, .top => .top
 
 inductive Tree
@@ -252,34 +255,34 @@ def Tree.expr : Tree → Expr (Fin 2)
   | .qy a b => .app (.app (.var 0) a.expr) b.expr
 
 open Tree in
-/-- Each AND table with a join of two decision trees realizing it. -/
+/-- Each OR table with a join of two decision trees realizing it. -/
 def witnesses : List (Params × Tree × Tree) :=
   [ ((.bot, .bot, .bot, .top, .top, .top),
-      qx (qy (leaf .tt) (leaf .ff)) (qy (leaf .ff) (leaf .ff)), leaf .bot),
-    ((.bot, .bot, .ff, .ff, .top, .top),
-      qx (qy (leaf .tt) (leaf .ff)) (leaf .ff), leaf .bot),
-    ((.bot, .bot, .ff, .top, .top, .top),
-      qx (leaf .bot) (leaf .ff), qx (qy (leaf .tt) (leaf .ff)) (qy (leaf .bot) (leaf .bot))),
+      qx (qy (leaf .tt) (leaf .tt)) (qy (leaf .tt) (leaf .ff)), leaf .bot),
+    ((.bot, .bot, .tt, .tt, .top, .top),
+      qx (leaf .tt) (qy (leaf .tt) (leaf .ff)), leaf .bot),
+    ((.bot, .bot, .tt, .top, .top, .top),
+      qx (leaf .tt) (leaf .bot), qx (qy (leaf .bot) (leaf .bot)) (qy (leaf .tt) (leaf .ff))),
     ((.bot, .top, .bot, .top, .bot, .top),
-      qy (qx (leaf .tt) (leaf .ff)) (qx (leaf .ff) (leaf .ff)), leaf .bot),
+      qy (qx (leaf .tt) (leaf .tt)) (qx (leaf .tt) (leaf .ff)), leaf .bot),
     ((.bot, .top, .bot, .top, .top, .top),
-      qx (leaf .bot) (leaf .bot), qy (qx (leaf .tt) (leaf .ff)) (qx (leaf .ff) (leaf .ff))),
-    ((.bot, .top, .ff, .top, .top, .top),
-      qy (leaf .bot) (leaf .bot), qx (qy (leaf .tt) (leaf .ff)) (leaf .ff)),
-    ((.ff, .top, .bot, .top, .bot, .ff),
-      qy (qx (leaf .tt) (leaf .ff)) (leaf .ff), leaf .bot),
-    ((.ff, .top, .bot, .top, .bot, .top),
-      qy (leaf .bot) (leaf .ff), qy (qx (leaf .tt) (leaf .ff)) (qx (leaf .bot) (leaf .bot))),
-    ((.ff, .top, .bot, .top, .top, .top),
-      qx (leaf .bot) (leaf .bot), qy (qx (leaf .tt) (leaf .ff)) (leaf .ff)),
-    ((.ff, .top, .ff, .top, .top, .top),
-      qx (leaf .bot) (leaf .ff), qy (qx (leaf .tt) (leaf .bot)) (leaf .ff)) ]
+      qx (leaf .bot) (leaf .bot), qy (qx (leaf .tt) (leaf .tt)) (qx (leaf .tt) (leaf .ff))),
+    ((.bot, .top, .tt, .top, .top, .top),
+      qy (leaf .bot) (leaf .bot), qx (leaf .tt) (qy (leaf .tt) (leaf .ff))),
+    ((.tt, .top, .bot, .top, .bot, .tt),
+      qy (leaf .tt) (qx (leaf .tt) (leaf .ff)), leaf .bot),
+    ((.tt, .top, .bot, .top, .bot, .top),
+      qy (leaf .tt) (leaf .bot), qy (qx (leaf .bot) (leaf .bot)) (qx (leaf .tt) (leaf .ff))),
+    ((.tt, .top, .bot, .top, .top, .top),
+      qx (leaf .bot) (leaf .bot), qy (leaf .tt) (qx (leaf .tt) (leaf .ff))),
+    ((.tt, .top, .tt, .top, .top, .top),
+      qx (leaf .tt) (qy (leaf .tt) (leaf .ff)), qy (leaf .tt) (qx (leaf .tt) (leaf .ff))) ]
 
-def andParams : List Params := witnesses.map Prod.fst
+def orParams : List Params := witnesses.map Prod.fst
 
-theorem andParams_length : andParams.length = 10 := rfl
+theorem orParams_length : orParams.length = 10 := rfl
 
-theorem andParams_nodup : andParams.Nodup := by decide
+theorem orParams_nodup : orParams.Nodup := by decide
 
 def vals : List BoolVal := [.bot, .tt, .ff, .top]
 
@@ -297,7 +300,7 @@ theorem params_check :
     (vals.all fun a => vals.all fun b => vals.all fun c => vals.all fun d =>
       vals.all fun e => vals.all fun h =>
         !(monoOK (tableOf (a, b, c, d, e, h)) && seqOK (tableOf (a, b, c, d, e, h))) ||
-          decide ((a, b, c, d, e, h) ∈ andParams)) = true := by
+          decide ((a, b, c, d, e, h) ∈ orParams)) = true := by
   decide +kernel
 
 theorem witnesses_check :
@@ -305,24 +308,24 @@ theorem witnesses_check :
       join (w.2.1.run u v) (w.2.2.run u v) == tableOf w.1 u v) = true := by
   decide +kernel
 
-/-- `f` is an AND: it extends the classical truth table. -/
-def ExtendsAnd (g : BoolVal → BoolVal → BoolVal) : Prop :=
-  g .tt .tt = .tt ∧ g .tt .ff = .ff ∧ g .ff .tt = .ff ∧ g .ff .ff = .ff
+/-- `f` is an OR: it extends the classical truth table. -/
+def ExtendsOr (g : BoolVal → BoolVal → BoolVal) : Prop :=
+  g .tt .tt = .tt ∧ g .tt .ff = .tt ∧ g .ff .tt = .tt ∧ g .ff .ff = .ff
 
-private theorem bot_of_le : ∀ w : BoolVal, le w .tt = true → le w .ff = true → w = .bot := by
+private theorem bot_of_le : ∀ w : BoolVal, le w .ff = true → le w .tt = true → w = .bot := by
   intro w; cases w <;> decide
 
-private theorem top_of_le : ∀ w : BoolVal, le .tt w = true → le .ff w = true → w = .top := by
+private theorem top_of_le : ∀ w : BoolVal, le .ff w = true → le .tt w = true → w = .top := by
   intro w; cases w <;> decide
 
 private theorem top_of_top_le : ∀ w : BoolVal, le .top w = true → w = .top := by
   intro w; cases w <;> decide
 
 /-- Every inhabitant extending the truth table has one of the ten tables. -/
-theorem and_table_mem {f : Behavior} {g : BoolVal → BoolVal → BoolVal}
-    (h : HasTable f g) (hand : ExtendsAnd g) :
-    ∃ p ∈ andParams, g = tableOf p := by
-  obtain ⟨tt_tt, tt_ff, ff_tt, ff_ff⟩ := hand
+theorem or_table_mem {f : Behavior} {g : BoolVal → BoolVal → BoolVal}
+    (h : HasTable f g) (hor : ExtendsOr g) :
+    ∃ p ∈ orParams, g = tableOf p := by
+  obtain ⟨tt_tt, tt_ff, ff_tt, ff_ff⟩ := hor
   have m := table_mono h
   have up (x y x' y' : BoolVal) (w : BoolVal) (hw : g x' y' = w)
       (hx : le x x' = true) (hy : le y y' = true) : le (g x y) w = true :=
@@ -331,18 +334,18 @@ theorem and_table_mem {f : Behavior} {g : BoolVal → BoolVal → BoolVal}
       (hx : le x x' = true) (hy : le y y' = true) : le w (g x' y') = true :=
     hw ▸ m x y x' y' hx hy
   have bb : g .bot .bot = .bot := bot_of_le _
-    (up _ _ .tt .tt _ tt_tt rfl rfl) (up _ _ .ff .ff _ ff_ff rfl rfl)
-  have bt : g .bot .tt = .bot := bot_of_le _
-    (up _ _ .tt .tt _ tt_tt rfl rfl) (up _ _ .ff .tt _ ff_tt rfl rfl)
-  have tb : g .tt .bot = .bot := bot_of_le _
-    (up _ _ .tt .tt _ tt_tt rfl rfl) (up _ _ .tt .ff _ tt_ff rfl rfl)
-  have tx : g .tt .top = .top := top_of_le _
-    (dn .tt .tt _ _ _ tt_tt rfl rfl) (dn .tt .ff _ _ _ tt_ff rfl rfl)
-  have xt : g .top .tt = .top := top_of_le _
-    (dn .tt .tt _ _ _ tt_tt rfl rfl) (dn .ff .tt _ _ _ ff_tt rfl rfl)
+    (up _ _ .ff .ff _ ff_ff rfl rfl) (up _ _ .tt .tt _ tt_tt rfl rfl)
+  have bt : g .bot .ff = .bot := bot_of_le _
+    (up _ _ .ff .ff _ ff_ff rfl rfl) (up _ _ .tt .ff _ tt_ff rfl rfl)
+  have tb : g .ff .bot = .bot := bot_of_le _
+    (up _ _ .ff .ff _ ff_ff rfl rfl) (up _ _ .ff .tt _ ff_tt rfl rfl)
+  have tx : g .ff .top = .top := top_of_le _
+    (dn .ff .ff _ _ _ ff_ff rfl rfl) (dn .ff .tt _ _ _ ff_tt rfl rfl)
+  have xt : g .top .ff = .top := top_of_le _
+    (dn .ff .ff _ _ _ ff_ff rfl rfl) (dn .tt .ff _ _ _ tt_ff rfl rfl)
   have xx : g .top .top = .top := top_of_top_le _
-    (dn .tt .top _ _ _ tx rfl rfl)
-  let p : Params := (g .bot .ff, g .bot .top, g .ff .bot, g .ff .top, g .top .bot, g .top .ff)
+    (dn .ff .top _ _ _ tx rfl rfl)
+  let p : Params := (g .bot .tt, g .bot .top, g .tt .bot, g .tt .top, g .top .bot, g .top .tt)
   have hg : g = tableOf p := by
     funext u v
     cases u <;> cases v <;> simp [tableOf, p, *]
@@ -422,7 +425,7 @@ theorem witnessTerm_table (a b : Tree) :
   rw [binCast_apply, boolCast_toB, boolCast_toB, rawTerm_apply, boolCast_sup]
 
 /-- Each of the ten tables is realized by a closed SKJ inhabitant. -/
-theorem and_table_definable {p : Params} (hp : p ∈ andParams) :
+theorem or_table_definable {p : Params} (hp : p ∈ orParams) :
     ∃ t : Term, app binCast (Algebra.denote t) = Algebra.denote t ∧
       HasTable (Algebra.denote t) (tableOf p) := by
   obtain ⟨⟨q, a, b⟩, hw, rfl⟩ := List.mem_map.mp hp
@@ -433,29 +436,62 @@ theorem and_table_definable {p : Params} (hp : p ∈ andParams) :
   rw [witnessTerm_table a b u v]
   exact congrArg toB (hc _ hw u (mem_vals u) v (mem_vals v))
 
-/-- The AND table: the inhabitants of `BOOL -> BOOL -> BOOL` that extend the
+/-- The OR table: the inhabitants of `BOOL -> BOOL -> BOOL` that extend the
 classical truth table have exactly the ten listed tables, and an inhabitant
 is determined by its table. -/
-theorem and_classification :
-    andParams.length = 10 ∧ andParams.Nodup ∧
-    (∀ f, app binCast f = f → ∀ g, HasTable f g → ExtendsAnd g →
-      ∃ p ∈ andParams, g = tableOf p) ∧
-    (∀ p ∈ andParams, ExtendsAnd (tableOf p) ∧
+theorem or_classification :
+    orParams.length = 10 ∧ orParams.Nodup ∧
+    (∀ f, app binCast f = f → ∀ g, HasTable f g → ExtendsOr g →
+      ∃ p ∈ orParams, g = tableOf p) ∧
+    (∀ p ∈ orParams, ExtendsOr (tableOf p) ∧
       ∃ t : Term, app binCast (Algebra.denote t) = Algebra.denote t ∧
         HasTable (Algebra.denote t) (tableOf p)) := by
-  refine ⟨andParams_length, andParams_nodup, fun f _ g h hand => and_table_mem h hand,
-    fun p hp => ⟨⟨rfl, rfl, rfl, rfl⟩, and_table_definable hp⟩⟩
+  refine ⟨orParams_length, orParams_nodup, fun f _ g h hor => or_table_mem h hor,
+    fun p hp => ⟨⟨rfl, rfl, rfl, rfl⟩, or_table_definable hp⟩⟩
 
-/-! ## The greatest AND -/
+/-! ## The greatest OR -/
 
-/-- An untyped program that computes AND on the two classical booleans. -/
-def ComputesAnd (f : Behavior) : Prop :=
-  app (app f tt.toB) tt.toB = tt.toB ∧ app (app f tt.toB) ff.toB = ff.toB ∧
-    app (app f ff.toB) tt.toB = ff.toB ∧ app (app f ff.toB) ff.toB = ff.toB
+/-- An untyped program that computes OR on the two classical booleans. -/
+def ComputesOr (f : Behavior) : Prop :=
+  app (app f tt.toB) tt.toB = tt.toB ∧ app (app f tt.toB) ff.toB = tt.toB ∧
+    app (app f ff.toB) tt.toB = tt.toB ∧ app (app f ff.toB) ff.toB = ff.toB
 
-/-- The table returning TOP if either argument is TOP, otherwise F if either
-is F, otherwise BOT if either is BOT, and otherwise K. -/
-def greatestAndParams : Params := (.ff, .top, .ff, .top, .top, .top)
+/-- The table of parallel-or, returning TOP if either argument is TOP,
+otherwise K if either is K, otherwise BOT if either is BOT, and otherwise F. -/
+def greatestOrParams : Params := (.tt, .top, .tt, .top, .top, .top)
+
+/-- Plotkin's parallel-or as an untyped join: `\x y. x K y | y K x`. -/
+def parallelOrExpr : Expr (Fin 2) :=
+  .app (.app (.const .j) (.app (.app (.var 1) (.const .k)) (.var 0)))
+    (.app (.app (.var 0) (.const .k)) (.var 1))
+
+def parallelOr : Term := Expr.abstractAll (n := 2) parallelOrExpr
+
+theorem parallelOr_table : HasTable (Algebra.denote parallelOr) (tableOf greatestOrParams) := by
+  intro u v
+  have h := Expr.abstractAll_apply (n := 2) parallelOrExpr (![v.toB, u.toB] : Fin 2 → Behavior)
+  have hl : (List.ofFn (![v.toB, u.toB] : Fin 2 → Behavior)).reverse = [u.toB, v.toB] := by
+    simp [List.ofFn_succ]
+  rw [hl] at h
+  change app (app (Algebra.denote parallelOr) u.toB) v.toB =
+    app (app (Algebra.denote .j) (app (app u.toB (Algebra.denote .k)) v.toB))
+      (app (app v.toB (Algebra.denote .k)) u.toB) at h
+  rw [h, j_apply]
+  cases u <;> cases v <;>
+    simp [tableOf, greatestOrParams, toB, bot_apply, top_apply, k_apply, falseSelector_apply]
+
+/-- The BOOL cast of parallel-or. -/
+def greatestOr : Term := .app binCastTerm parallelOr
+
+theorem greatestOr_fixed :
+    app binCast (Algebra.denote greatestOr) = Algebra.denote greatestOr := by
+  change app binCast (app binCast _) = app binCast _
+  exact isClosure_binCast.idempotent _
+
+theorem greatestOr_table : HasTable (Algebra.denote greatestOr) (tableOf greatestOrParams) := by
+  intro u v
+  change app (app (app binCast (Algebra.denote parallelOr)) u.toB) v.toB = _
+  rw [binCast_apply, boolCast_toB, boolCast_toB, parallelOr_table, boolCast_toB]
 
 theorem eq_bot_of_le_tt_ff {w : Behavior} (ht : w ≤ tt.toB) (hf : w ≤ ff.toB) : w = ⊥ := by
   obtain ⟨a, ha⟩ := exists_boolCast_eq w
@@ -465,14 +501,16 @@ theorem eq_bot_of_le_tt_ff {w : Behavior} (ht : w ≤ tt.toB) (hf : w ≤ ff.toB
   have haf : le a .ff = true := le_of_toB_le (by
     rw [← ha, ← boolCast_toB ff]
     exact app_mono le_rfl hf)
-  have hbot : a = .bot := bot_of_le a hat haf
+  have hbot : a = .bot := by
+    revert hat haf
+    cases a <;> decide
   apply le_bot_iff.mp
   have hw := isClosure_boolCast.extensive w
   rw [ha, hbot] at hw
   exact hw
 
-private theorem computesAnd_le_table {f : Behavior} (hf : ComputesAnd f) (u v : BoolVal) :
-    app (app f u.toB) v.toB ≤ (tableOf greatestAndParams u v).toB := by
+private theorem computesOr_le_table {f : Behavior} (hf : ComputesOr f) (u v : BoolVal) :
+    app (app f u.toB) v.toB ≤ (tableOf greatestOrParams u v).toB := by
   obtain ⟨h11, h12, h21, h22⟩ := hf
   have mono (u v u' v' : BoolVal) (hu : le u u' = true) (hv : le v v' = true) :
       app (app f u.toB) v.toB ≤ app (app f u'.toB) v'.toB :=
@@ -481,17 +519,17 @@ private theorem computesAnd_le_table {f : Behavior} (hf : ComputesAnd f) (u v : 
       (huc : le u c = true) (hvd : le v d = true)
       (hab : app (app f a.toB) b.toB = tt.toB) (hcd : app (app f c.toB) d.toB = ff.toB) :
       app (app f u.toB) v.toB = ⊥ :=
-    eq_bot_of_le_tt_ff (hab ▸ mono u v a b hua hvb) (hcd ▸ mono u v c d huc hvd)
+    eq_bot_of_le_tt_ff ((mono u v a b hua hvb).trans hab.le) ((mono u v c d huc hvd).trans hcd.le)
   cases u <;> cases v
   · exact (below .bot .bot .tt .tt .ff .ff rfl rfl rfl rfl h11 h22).le
-  · exact (below .bot .tt .tt .tt .ff .tt rfl rfl rfl rfl h11 h21).le
-  · exact (mono .bot .ff .ff .ff rfl rfl).trans h22.le
+  · exact (mono .bot .tt .tt .tt rfl rfl).trans h11.le
+  · exact (below .bot .ff .tt .ff .ff .ff rfl rfl rfl rfl h12 h22).le
   · exact le_top
-  · exact (below .tt .bot .tt .tt .tt .ff rfl rfl rfl rfl h11 h12).le
+  · exact (mono .tt .bot .tt .tt rfl rfl).trans h11.le
   · exact h11.le
   · exact h12.le
   · exact le_top
-  · exact (mono .ff .bot .ff .ff rfl rfl).trans h22.le
+  · exact (below .ff .bot .ff .tt .ff .ff rfl rfl rfl rfl h21 h22).le
   · exact h21.le
   · exact h22.le
   · exact le_top
@@ -500,16 +538,16 @@ private theorem computesAnd_le_table {f : Behavior} (hf : ComputesAnd f) (u v : 
   · exact le_top
   · exact le_top
 
-/-- There is a greatest program computing AND on the classical booleans. It
-is a closed SKJ inhabitant of `BOOL -> BOOL -> BOOL`, and it lies above every
-untyped program that agrees with AND on K and F. -/
-theorem and_greatest :
-    ∃ m : Term, app binCast (Algebra.denote m) = Algebra.denote m ∧
-      HasTable (Algebra.denote m) (tableOf greatestAndParams) ∧
-      ComputesAnd (Algebra.denote m) ∧
-      ∀ f, ComputesAnd f → f ≤ Algebra.denote m := by
-  obtain ⟨m, hfix, hm⟩ := and_table_definable (p := greatestAndParams) (by decide)
-  refine ⟨m, hfix, hm, ⟨hm .tt .tt, hm .tt .ff, hm .ff .tt, hm .ff .ff⟩, fun f hf => ?_⟩
+/-- The BOOL cast of parallel-or is the greatest program computing OR on the
+classical booleans. It lies above every untyped program that agrees with OR
+on K and F. -/
+theorem or_greatest :
+    app binCast (Algebra.denote greatestOr) = Algebra.denote greatestOr ∧
+      HasTable (Algebra.denote greatestOr) (tableOf greatestOrParams) ∧
+      ComputesOr (Algebra.denote greatestOr) ∧
+      ∀ f, ComputesOr f → f ≤ Algebra.denote greatestOr := by
+  have hm := greatestOr_table
+  refine ⟨greatestOr_fixed, hm, ⟨hm .tt .tt, hm .tt .ff, hm .ff .tt, hm .ff .ff⟩, fun f hf => ?_⟩
   apply le_of_app_le
   intro x
   apply le_of_app_le
@@ -518,9 +556,72 @@ theorem and_greatest :
   obtain ⟨v, hv⟩ := exists_boolCast_eq y
   have hx : x ≤ u.toB := hu ▸ isClosure_boolCast.extensive x
   have hy : y ≤ v.toB := hv ▸ isClosure_boolCast.extensive y
-  have hmxy : app (app (Algebra.denote m) x) y = (tableOf greatestAndParams u v).toB := by
-    rw [← hfix, binCast_apply, hu, hv, hm u v, boolCast_toB]
+  have hmxy : app (app (Algebra.denote greatestOr) x) y = (tableOf greatestOrParams u v).toB := by
+    rw [← greatestOr_fixed, binCast_apply, hu, hv, hm u v, boolCast_toB]
   rw [hmxy]
-  exact (app_mono (app_mono le_rfl hx) hy).trans (computesAnd_le_table hf u v)
+  exact (app_mono (app_mono le_rfl hx) hy).trans (computesOr_le_table hf u v)
+
+/-! ## No greatest pure OR -/
+
+/-- The left-first OR, `\x y. x K y`, as the pure term `S I (K K)`. -/
+def leftOr : Term := .app (.app .s .identity) (.app .k .k)
+
+/-- The right-first OR, `\x y. y K x`. -/
+def rightOr : Term := .app (.app .s (.app .k (.app .s leftOr))) .k
+
+theorem leftOr_apply (x y : Behavior) :
+    app (app (Algebra.denote leftOr) x) y = app (app x (Algebra.denote .k)) y := by
+  change app (app (app (app (Algebra.denote .s) (Algebra.denote .identity))
+    (app (Algebra.denote .k) (Algebra.denote .k))) x) y = _
+  have hs (f g x : Behavior) : app (app (app (Algebra.denote .s) f) g) x =
+      app (app f x) (app g x) := Algebra.s_apply f g x
+  rw [hs, Observation.Behavior.identity_apply, k_apply]
+
+theorem rightOr_apply (x y : Behavior) :
+    app (app (Algebra.denote rightOr) x) y = app (app y (Algebra.denote .k)) x := by
+  change app (app (app (app (Algebra.denote .s) (app (Algebra.denote .k)
+    (app (Algebra.denote .s) (Algebra.denote leftOr)))) (Algebra.denote .k)) x) y = _
+  have hs (f g x : Behavior) : app (app (app (Algebra.denote .s) f) g) x =
+      app (app f x) (app g x) := Algebra.s_apply f g x
+  rw [hs, k_apply, hs, k_apply, leftOr_apply]
+
+theorem leftOr_isPure : leftOr.IsPure :=
+  ⟨⟨trivial, ⟨⟨trivial, trivial⟩, trivial⟩⟩, trivial, trivial⟩
+
+theorem rightOr_isPure : rightOr.IsPure :=
+  ⟨⟨trivial, trivial, trivial, leftOr_isPure⟩, trivial⟩
+
+theorem leftOr_computesOr : ComputesOr (Algebra.denote leftOr) := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    simp [leftOr_apply, toB, k_apply, falseSelector_apply]
+
+theorem rightOr_computesOr : ComputesOr (Algebra.denote rightOr) := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    simp [rightOr_apply, toB, k_apply, falseSelector_apply]
+
+/-- No pure program computing OR lies above both classical ORs, so pure OR
+has no greatest implementation. Join supplies one, by `or_greatest`. -/
+theorem no_pure_or_above_both (t : Term) (ht : t.IsPure)
+    (hc : ComputesOr (Algebra.denote t))
+    (hl : Algebra.denote leftOr ≤ (Algebra.denote t : Behavior))
+    (hr : Algebra.denote rightOr ≤ (Algebra.denote t : Behavior)) : False := by
+  obtain ⟨h11, -, -, h22⟩ := hc
+  have hbot : app (app (Algebra.denote t) ⊥) ⊥ = ⊥ := by
+    apply eq_bot_of_le_tt_ff
+    · rw [← h11]
+      exact app_mono (app_mono le_rfl (toB_le_of_le (a := bot) rfl)) (toB_le_of_le (a := bot) rfl)
+    · rw [← h22]
+      exact app_mono (app_mono le_rfl (toB_le_of_le (a := bot) rfl)) (toB_le_of_le (a := bot) rfl)
+  have hk : (Algebra.denote .k : Behavior) ≠ ⊥ := by
+    intro h
+    have := le_of_toB_le (a := tt) (b := bot) h.le
+    simp [le] at this
+  rcases pure_sequential t ht hbot with h | h
+  · have hle := app_mono (app_mono hr (le_refl (⊥ : Behavior))) (le_refl (Algebra.denote .k : Behavior))
+    rw [rightOr_apply, k_apply, h] at hle
+    exact hk (le_bot_iff.mp hle)
+  · have hle := app_mono (app_mono hl (le_refl (Algebra.denote .k : Behavior))) (le_refl (⊥ : Behavior))
+    rw [leftOr_apply, k_apply, h] at hle
+    exact hk (le_bot_iff.mp hle)
 
 end Hstar.BoolTables

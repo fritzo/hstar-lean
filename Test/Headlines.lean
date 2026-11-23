@@ -5654,40 +5654,81 @@ info: 'Hstar.BoolTables.table_sequential' depends on axioms: [propext, Classical
 #guard_msgs in
 #print axioms Hstar.BoolTables.table_sequential
 /--
-info: Hstar.BoolTables.and_classification : Hstar.BoolTables.andParams.length = 10 ∧
-  Hstar.BoolTables.andParams.Nodup ∧
+info: Hstar.BoolTables.or_classification : Hstar.BoolTables.orParams.length = 10 ∧
+  Hstar.BoolTables.orParams.Nodup ∧
     (∀ (f : Hstar.Observation.Behavior),
         Hstar.BoolTables.binCast.app f = f →
           ∀ (g : Hstar.BoolTables.BoolVal → Hstar.BoolTables.BoolVal → Hstar.BoolTables.BoolVal),
             Hstar.BoolTables.HasTable f g →
-              Hstar.BoolTables.ExtendsAnd g → ∃ p ∈ Hstar.BoolTables.andParams, g = Hstar.BoolTables.tableOf p) ∧
-      ∀ p ∈ Hstar.BoolTables.andParams,
-        Hstar.BoolTables.ExtendsAnd (Hstar.BoolTables.tableOf p) ∧
+              Hstar.BoolTables.ExtendsOr g → ∃ p ∈ Hstar.BoolTables.orParams, g = Hstar.BoolTables.tableOf p) ∧
+      ∀ p ∈ Hstar.BoolTables.orParams,
+        Hstar.BoolTables.ExtendsOr (Hstar.BoolTables.tableOf p) ∧
           ∃ t,
             Hstar.BoolTables.binCast.app (Hstar.Algebra.denote t) = Hstar.Algebra.denote t ∧
               Hstar.BoolTables.HasTable (Hstar.Algebra.denote t) (Hstar.BoolTables.tableOf p)
 -/
 #guard_msgs in
-#check @Hstar.BoolTables.and_classification
+#check @Hstar.BoolTables.or_classification
 /--
-info: 'Hstar.BoolTables.and_classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.BoolTables.or_classification' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.BoolTables.and_classification
+#print axioms Hstar.BoolTables.or_classification
 /--
-info: Hstar.BoolTables.and_greatest : ∃ m,
-  Hstar.BoolTables.binCast.app (Hstar.Algebra.denote m) = Hstar.Algebra.denote m ∧
-    Hstar.BoolTables.HasTable (Hstar.Algebra.denote m) (Hstar.BoolTables.tableOf Hstar.BoolTables.greatestAndParams) ∧
-      Hstar.BoolTables.ComputesAnd (Hstar.Algebra.denote m) ∧
-        ∀ (f : Hstar.Observation.Behavior), Hstar.BoolTables.ComputesAnd f → f ≤ Hstar.Algebra.denote m
+info: Hstar.BoolTables.or_greatest : Hstar.BoolTables.binCast.app (Hstar.Algebra.denote Hstar.BoolTables.greatestOr) =
+    Hstar.Algebra.denote Hstar.BoolTables.greatestOr ∧
+  Hstar.BoolTables.HasTable (Hstar.Algebra.denote Hstar.BoolTables.greatestOr)
+      (Hstar.BoolTables.tableOf Hstar.BoolTables.greatestOrParams) ∧
+    Hstar.BoolTables.ComputesOr (Hstar.Algebra.denote Hstar.BoolTables.greatestOr) ∧
+      ∀ (f : Hstar.Observation.Behavior),
+        Hstar.BoolTables.ComputesOr f → f ≤ Hstar.Algebra.denote Hstar.BoolTables.greatestOr
 -/
 #guard_msgs in
-#check @Hstar.BoolTables.and_greatest
+#check @Hstar.BoolTables.or_greatest
 /--
-info: 'Hstar.BoolTables.and_greatest' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.BoolTables.or_greatest' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.BoolTables.and_greatest
+#print axioms Hstar.BoolTables.or_greatest
+/--
+info: Hstar.BoolTables.parallelOr_table : Hstar.BoolTables.HasTable (Hstar.Algebra.denote Hstar.BoolTables.parallelOr)
+  (Hstar.BoolTables.tableOf Hstar.BoolTables.greatestOrParams)
+-/
+#guard_msgs in
+#check @Hstar.BoolTables.parallelOr_table
+/--
+info: 'Hstar.BoolTables.parallelOr_table' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.BoolTables.parallelOr_table
+/--
+info: Hstar.Observation.pure_sequential : ∀ (f : Hstar.Term),
+  f.IsPure →
+    ((Hstar.Algebra.denote f).app ⊥).app ⊥ = ⊥ →
+      (∀ (y : Hstar.Observation.Behavior), ((Hstar.Algebra.denote f).app ⊥).app y = ⊥) ∨
+        ∀ (x : Hstar.Observation.Behavior), ((Hstar.Algebra.denote f).app x).app ⊥ = ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.pure_sequential
+/--
+info: 'Hstar.Observation.pure_sequential' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.pure_sequential
+/--
+info: Hstar.BoolTables.no_pure_or_above_both : ∀ (t : Hstar.Term),
+  t.IsPure →
+    Hstar.BoolTables.ComputesOr (Hstar.Algebra.denote t) →
+      Hstar.Algebra.denote Hstar.BoolTables.leftOr ≤ Hstar.Algebra.denote t →
+        Hstar.Algebra.denote Hstar.BoolTables.rightOr ≤ Hstar.Algebra.denote t → False
+-/
+#guard_msgs in
+#check @Hstar.BoolTables.no_pure_or_above_both
+/--
+info: 'Hstar.BoolTables.no_pure_or_above_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.BoolTables.no_pure_or_above_both
 /--
 info: Hstar.Observation.le_identity_iff_not_converges : ∀ (t : Hstar.Term),
   Hstar.Algebra.denote t ≤ Hstar.Algebra.denote Hstar.Term.identity ↔
