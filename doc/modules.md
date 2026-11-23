@@ -287,6 +287,11 @@ specification, see [A characterizations](a-characterizations.md).
   profile covers and directed coverage through arbitrary program contexts.
 - [`Hstar/Unit.lean`](../Hstar/Unit.lean) and [`Hstar/Bool.lean`](../Hstar/Bool.lean):
   exact finite UNIT/BOOL closures, inhabitants, case splits, and comparison rules.
+- [`Hstar/TopSequential.lean`](../Hstar/TopSequential.lean) and
+  [`Hstar/BoolTables.lean`](../Hstar/BoolTables.lean): sequentiality with TOP as
+  error, and the exact ten AND tables on BOOL. See [story lemmas](story-lemmas.md).
+- [`Hstar/SemiWall.lean`](../Hstar/SemiWall.lean): comparison with I is
+  equivalent to divergence through SEMI and DIV.
 - [`Hstar/DataConstructors.lean`](../Hstar/DataConstructors.lean): shared finite
   F, CI (one-field tuple), INL, INR definitions and evaluation laws, independent of their casts.
   [`HereditaryRepair.lean`](../Hstar/HereditaryRepair.lean) constructs exact

@@ -283,6 +283,9 @@ public import Hstar.ChurchTreeRepair
 public import Hstar.ChurchTypeCoverage
 public import Hstar.BohmOut
 public import Hstar.PureRange
+public import Hstar.TopSequential
+public import Hstar.BoolTables
+public import Hstar.SemiWall
 public import Hstar.PaperExamples
 
 -- Rigidity of finite callback arguments and convergence-preserving contexts.

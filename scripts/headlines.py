@@ -453,6 +453,13 @@ SECTIONS = [
     ("Definable Data Types as Lattices", [
         "Hstar.Observation.bohm_out_of_readback",
         "Hstar.Observation.pure_range_singleton_or_infinite",
+        "Hstar.top_sequential",
+        "Hstar.BoolTables.inhabitant_ext",
+        "Hstar.BoolTables.table_sequential",
+        "Hstar.BoolTables.and_classification",
+        "Hstar.Observation.le_identity_iff_not_converges",
+        "Hstar.Observation.converges_iff_not_div_le_identity",
+        "Hstar.Observation.admissible_identity_iff_not_converges",
         "Hstar.Polynomial.raw_fixed_context_density",
         "Hstar.Polynomial.raw_nullary_fixed_iff",
         "Hstar.Polynomial.nullaryInhabitants_card",

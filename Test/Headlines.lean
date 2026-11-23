@@ -5611,6 +5611,108 @@ info: 'Hstar.Observation.pure_range_singleton_or_infinite' depends on axioms: [p
 #guard_msgs in
 #print axioms Hstar.Observation.pure_range_singleton_or_infinite
 /--
+info: Hstar.top_sequential : ∀ (f x y x' y' a b : Hstar.Observation.Behavior),
+  a = ⊥ ∨ a = ⊤ →
+    b = ⊥ ∨ b = ⊤ →
+      f.applyList [x, y, a, b] ≠ ⊥ →
+        f.applyList [x', y', a, b] ≠ ⊥ ∨ x ≠ x' ∧ f.applyList [⊤, y', ⊥, ⊥] = ⊤ ∨ y ≠ y' ∧ f.applyList [x', ⊤, ⊥, ⊥] = ⊤
+-/
+#guard_msgs in
+#check @Hstar.top_sequential
+/--
+info: 'Hstar.top_sequential' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.top_sequential
+/--
+info: @Hstar.BoolTables.inhabitant_ext : ∀ {f f' : Hstar.Observation.Behavior}
+  {g : Hstar.BoolTables.BoolVal → Hstar.BoolTables.BoolVal → Hstar.BoolTables.BoolVal},
+  Hstar.BoolTables.binCast.app f = f →
+    Hstar.BoolTables.binCast.app f' = f' → Hstar.BoolTables.HasTable f g → Hstar.BoolTables.HasTable f' g → f = f'
+-/
+#guard_msgs in
+#check @Hstar.BoolTables.inhabitant_ext
+/--
+info: 'Hstar.BoolTables.inhabitant_ext' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.BoolTables.inhabitant_ext
+/--
+info: @Hstar.BoolTables.table_sequential : ∀ {f : Hstar.Observation.Behavior}
+  {g : Hstar.BoolTables.BoolVal → Hstar.BoolTables.BoolVal → Hstar.BoolTables.BoolVal},
+  Hstar.BoolTables.HasTable f g →
+    ∀ (x y x' y' : Hstar.BoolTables.BoolVal),
+      (g x y).le (g x' y') = true ∨
+        x ≠ x' ∧ g Hstar.BoolTables.BoolVal.top y' = Hstar.BoolTables.BoolVal.top ∨
+          y ≠ y' ∧ g x' Hstar.BoolTables.BoolVal.top = Hstar.BoolTables.BoolVal.top
+-/
+#guard_msgs in
+#check @Hstar.BoolTables.table_sequential
+/--
+info: 'Hstar.BoolTables.table_sequential' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.BoolTables.table_sequential
+/--
+info: Hstar.BoolTables.and_classification : Hstar.BoolTables.andParams.length = 10 ∧
+  Hstar.BoolTables.andParams.Nodup ∧
+    (∀ (f : Hstar.Observation.Behavior),
+        Hstar.BoolTables.binCast.app f = f →
+          ∀ (g : Hstar.BoolTables.BoolVal → Hstar.BoolTables.BoolVal → Hstar.BoolTables.BoolVal),
+            Hstar.BoolTables.HasTable f g →
+              Hstar.BoolTables.ExtendsAnd g → ∃ p ∈ Hstar.BoolTables.andParams, g = Hstar.BoolTables.tableOf p) ∧
+      ∀ p ∈ Hstar.BoolTables.andParams,
+        Hstar.BoolTables.ExtendsAnd (Hstar.BoolTables.tableOf p) ∧
+          ∃ t,
+            Hstar.BoolTables.binCast.app (Hstar.Algebra.denote t) = Hstar.Algebra.denote t ∧
+              Hstar.BoolTables.HasTable (Hstar.Algebra.denote t) (Hstar.BoolTables.tableOf p)
+-/
+#guard_msgs in
+#check @Hstar.BoolTables.and_classification
+/--
+info: 'Hstar.BoolTables.and_classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.BoolTables.and_classification
+/--
+info: Hstar.Observation.le_identity_iff_not_converges : ∀ (t : Hstar.Term),
+  Hstar.Algebra.denote t ≤ Hstar.Algebra.denote Hstar.Term.identity ↔
+    ¬Hstar.Observation.Converges
+        (Hstar.Observation.Code.ofTerm ((Hstar.Term.semiCandidate.app t).app Hstar.Term.bottom))
+-/
+#guard_msgs in
+#check @Hstar.Observation.le_identity_iff_not_converges
+/--
+info: 'Hstar.Observation.le_identity_iff_not_converges' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.le_identity_iff_not_converges
+/--
+info: Hstar.Observation.converges_iff_not_div_le_identity : ∀ (t : Hstar.Term),
+  Hstar.Observation.Converges (Hstar.Observation.Code.ofTerm t) ↔
+    ¬Hstar.Algebra.denote (Hstar.Term.div.app t) ≤ Hstar.Algebra.denote Hstar.Term.identity
+-/
+#guard_msgs in
+#check @Hstar.Observation.converges_iff_not_div_le_identity
+/--
+info: 'Hstar.Observation.converges_iff_not_div_le_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.converges_iff_not_div_le_identity
+/--
+info: Hstar.Observation.admissible_identity_iff_not_converges : ∀ (t : Hstar.Term),
+  Hstar.Algebra.Admissible (Hstar.Algebra.denote t) (Hstar.Algebra.denote Hstar.Term.identity) ↔
+    ¬Hstar.Observation.Converges
+        (Hstar.Observation.Code.ofTerm ((Hstar.Term.semiCandidate.app t).app Hstar.Term.bottom))
+-/
+#guard_msgs in
+#check @Hstar.Observation.admissible_identity_iff_not_converges
+/--
+info: 'Hstar.Observation.admissible_identity_iff_not_converges' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.admissible_identity_iff_not_converges
+/--
 info: @Hstar.Polynomial.raw_fixed_context_density : ∀ {m : ℕ} {arity : Fin m → ℕ} {x : Hstar.Observation.Behavior},
   (Hstar.Polynomial.raw arity).app x = x →
     x ≠ ⊤ →

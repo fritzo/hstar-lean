@@ -76,26 +76,14 @@ binders.
 
 ## Story lemmas for the paper
 
-These support the arc in `papers/acombinator/story.md`.
+Resolved lemmas are in [story-lemmas.md](story-lemmas.md).
 
-**ST1 (the AND table).** Let BOOL be the disambiguated type with
-inhabitants BOT, K, F, TOP. Classify the inhabitants of
-`BOOL -> BOOL -> BOOL` by their finite tables, and list those that extend
-the classical truth table of AND. Prove the list exact, including
-definability of each table or a refutation for each excluded table.
-
-**ST2 (the SEMI wall).** Prove that `f <= I` is undecidable on closed SKJ
-terms, and that the admissible pairs `(r, s)` with `r . s <= I` are not
-recursively enumerable.
-
-**ST3 (`DIV = V K`).** Prove that `V K` sends BOT to BOT and every other
-element to TOP. `K BOT = BOT`, and for any other `x`, `V K x` stays
-solvable however many BOTs it is applied to.
-
-**ST4 (A without V).** Check whether polynomial types and the Church
-numeral type can be defined and characterized using A and composition
-only, with no use of V. This is not blocking: the paper can mention V
-early if it fails.
+**ST2 (undecidability of convergence).** `SemiWall` proves that `t <= I`
+and divergence of closed SKJ terms reduce to each other. Formalize that
+convergence of closed SKJ terms is undecidable, for example by compiling
+`Nat.Partrec.Code` into SKJ and using `ComputablePred.halting_problem`.
+Then conclude that `f <= I` is undecidable and that the admissible pairs
+are not recursively enumerable.
 
 ## Generic pair reducer obligations from Pomagma
 
