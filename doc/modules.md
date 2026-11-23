@@ -219,12 +219,15 @@ specification, see [A characterizations](a-characterizations.md).
   [`PolynomialCompositionCounterexample.lean`](../Hstar/PolynomialCompositionCounterexample.lean)
   refutes unconditional DIV absorption for unequal handler counts.
   See [the reduction conjecture audit](a-reduction-audit.md).
-- [`Hstar/PomagmaRules.lean`](../Hstar/PomagmaRules.lean): all 49 new
+- [`Hstar/PomagmaRules.lean`](../Hstar/PomagmaRules.lean): the original 49
   Pomagma reflection, A-commutation, erasure/rejection, ground, and composition
   rules, with exact partial-signature bridges and shared-slot equations;
   all sixteen specific unequal-handler-count DIV shortcuts are checked.
   SUUM I and unconditional NUUM successor unfolding settle the SKJA gaps
-  and refute all four associated comparisons.
+  and refute all four associated comparisons. The 2026-11-23 results
+  cover constructor payload rounding for BOOX and SUUM, the BOOX lower
+  bound and Y instance, and the NUM invariant for the least fixed point
+  of INR.
   See [the complete rule-to-theorem table](pomagma-rules.md).
 - [`Hstar/BasicTypes.lean`](../Hstar/BasicTypes.lean): basic type entry point,
   exact A bridges for DIV/SEMI, TOP/I/V rules and finite comparison interfaces.

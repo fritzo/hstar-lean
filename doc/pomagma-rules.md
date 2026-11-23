@@ -274,12 +274,15 @@ from I: the results are TOP and BOT. For the last two, applying the outputs
 to BOT, I, and BOT separates `INR TOP` from `INR I` in the same way.
 These are checked contextual-order refutations, not bounded-search failures.
 
-## H: SKJA rule candidates of 2026-11-23
+## H: SKJA constructor and fixed-point rules of 2026-11-23
 
-These are open proof tasks for the exact clause statements below.
-The [atlas inspection](../../pomagma-private/doc/debugging_incompleteness.md)
-found stored instances with one proved direction and one unknown direction.
-See [the proof queue](todo.md#skja-cast-and-fixed-point-rules).
+All clauses below hold in concrete contextual H*. Free variables range
+over arbitrary closed behaviors. The Lean counterparts are in
+`Hstar.Observation.Behavior`, where `box a` is CI applied to `a`,
+`rawBoox` and `rawSuum` are the casts, and `leastFixedPoint_apply`
+identifies application of Y with `fixed`. The atlas inspection found
+stored instances with one proved direction and one unknown direction.
+[Atlas inspection](../../pomagma-private/doc/debugging_incompleteness.md)
 
 ### Constructor payload rounding
 
@@ -294,21 +297,30 @@ LESS SUBS I g x
 LESS APP CI APP g TOP APP BOOX x
 ```
 
-Use `Polynomial.Cast.repairProgramHead_spec` on the selected handler
-with `p` an arbitrary program. Replace bound handler occurrences in
-the fields by TOP. In the second equation the last `x` is a forwarded
-answer argument and the occurrence inside `p f x` is rounded to TOP.
-Constant handlers erase each displayed head to the common answer, eta
-expanded in the forwarded case. This supplies the validity premise
-that makes the erasure contribution BOT.
+| Clause in order above | Lean theorem |
+| --- | --- |
+| BOOX of SUBS I g | `rawBoox_subs_identity` |
+| BOOX with a forwarded answer argument | `rawBoox_forwarded` |
+| SUUM with the left handler | `rawSuum_left_head` |
+| SUUM with the right handler | `rawSuum_right_head` |
+| BOOX lower-bound sequent | `box_app_top_le_rawBoox` |
+
+`Polynomial.Cast.round_unaryProgramHead` uses
+`Polynomial.Cast.repairProgramHead_spec` on the selected handler.
+Supplying each handler with a constant answer gives identity by
+extensionality, even with forwarded answer arguments. Hence the erasure
+contribution is BOT. In the forwarded equation, the final application to
+`x` forwards the answer argument, and the occurrence inside `p f x` is
+rounded to TOP. Both SUUM statements use the same constructor-head proof.
 [PolynomialHeadRepair.lean](../Hstar/PolynomialHeadRepair.lean)
 
-Use `p = F` in the second equation for `BOOX W`, `p = I` in the third
-for `SUUM WB`, and `p = K` in the fourth for `SUUM CI`. The sequent is
-rounding followed by monotonicity. For `g = TRAN I BOT` and `x = Y`,
-the premise is `λf. f (f BOT) ≤ Y` and the conclusion is
-`CI TOP ≤ BOOX Y`. Unfolding also gives `Y ≤ CI TOP`, which is fixed
-by BOOX and supplies the upper bound.
+`rawBoox_w`, `rawSuum_wb`, and `rawSuum_ci` use `p = F`, `p = I`,
+and `p = K` in the corresponding equations. The lower-bound sequent is
+rounding followed by monotonicity. In `rawBoox_y`, set
+`g = TRAN I BOT` and `x = Y`. The sequent's premise follows from the
+second bottom-based unfolding of `Y f`. The upper bound follows from
+unfolding `Y f`, monotonicity, and BOOX fixing `CI TOP`.
+[PomagmaRules.lean](../Hstar/PomagmaRules.lean)
 
 ### Least fixed points of compositions
 
@@ -317,12 +329,13 @@ EQUAL APP Y COMP f f APP Y f
 EQUAL APP Y COMP f g APP f APP Y COMP g f
 ```
 
-Write `a = Y (f ∘ g)` and `b = Y (g ∘ f)`. Then `g a` is fixed
-by `g ∘ f` and `f b` is fixed by `f ∘ g`. Leastness gives
-`b ≤ g a` and `a ≤ f b`, and monotonicity gives `f b ≤ a`.
-The case `g = f` makes `Y (f ∘ f)` a fixed point of `f`. Conversely,
-`Y f` is fixed by `f ∘ f`. Leastness in both directions gives the
-square equation. [LeastFixedPoint.lean](../Hstar/LeastFixedPoint.lean)
+`fixed_comp_self` and `fixed_comp` prove the two equations. For rolling,
+write `a = Y (f ∘ g)` and `b = Y (g ∘ f)`. Then `g a` is fixed by
+`g ∘ f` and `f b` is fixed by `f ∘ g`. Leastness gives `b ≤ g a` and
+`a ≤ f b`, and monotonicity gives `f b ≤ a`. Setting `g = f` makes
+`Y (f ∘ f)` a fixed point of `f`, and `Y f` is fixed by `f ∘ f`.
+Leastness in both directions gives the square equation.
+[LeastFixedPoint.lean](../Hstar/LeastFixedPoint.lean)
 
 ### Numeral steps and their invariant
 
@@ -336,20 +349,21 @@ FIXES NUM n   EQUAL APP APP n BOT BOT BOT
 FIXES NUM APP INR n
 ```
 
-The first clause follows from the definition of SUCC and the second
-from `numCast_inr_of_fixed`. With `P n := NUM n = n ∧ n BOT BOT = BOT`,
-BOT satisfies `P`, INR preserves it, and SUCC agrees with INR there.
-For arbitrary `P` and steps `f`, `g`, these three premises imply
-equality of their bottom-based iterates. Use `fixed_isLUB_unfold` to
-conclude `Y SUCC = Y INR` via that generic lemma.
+`numSucc_eq_inr_of_fixed` and `numCast_inr_of_fixed` are the local Horn
+clauses. The generic `fixed_eq_of_invariant` proves `Y f = Y g`
+from `P BOT`, preservation of `P` by `f`, and agreement of the steps on
+`P`. Induction equates the bottom-based unfoldings, and
+`fixed_isLUB_unfold` identifies their least upper bounds.
 [Num.lean](../Hstar/Num.lean),
 [FixedPointApproximation.lean](../Hstar/FixedPointApproximation.lean)
 
-To certify `NUM (Y INR) = Y INR`, use contextual preservation of the
-unfolding supremum through `NUM` and the NUM-fixedness of each INR
-iterate. This gives the invariant fact for the existing leastness
-sequent in `order.theory`. The local Horn clauses check individual
-stored iterates. The induction and its limit step are Lean obligations.
+`fixed_numSucc_eq_fixed_inr` instantiates the generic theorem with
+`P n := NUM n = n ∧ n BOT BOT = BOT`. BOT satisfies `P`, INR preserves it,
+and SUCC agrees with INR there. In `numCast_fixed_inr`,
+`fixed_context_le_iff_unfold` passes the unfolding supremum through NUM,
+and each INR iterate is NUM-fixed. This proves `NUM (Y INR) = Y INR`
+for the existing leastness sequent in `order.theory`.
+[PomagmaRules.lean](../Hstar/PomagmaRules.lean),
 [ConjugationCompleteness.lean](../Hstar/ConjugationCompleteness.lean)
 
 ## Reproduction and dependencies
@@ -367,7 +381,9 @@ the nine SKJA equations/refutations above, and the two supporting rounding
 and NUUM theorems, together with their axiom lists.
 Regenerate it with
 `python3 scripts/headlines.py` after an intentional statement change.
-The recorded checks passed with warnings as errors. The pinned axiom audit
-uses only Lean's standard `propext`, `Classical.choice`, and `Quot.sound`.
+The SKJA constructor and fixed-point statements and their axiom lists are
+pinned in the same file. The recorded checks passed with warnings as
+errors. The pinned axiom audit uses only Lean's standard `propext`,
+`Classical.choice`, and `Quot.sound`.
 Fresh replay checks the imported declarations too, using Lean's kernel;
 it is not an implementation-independent verifier.

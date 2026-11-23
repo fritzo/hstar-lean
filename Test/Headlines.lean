@@ -6425,3 +6425,229 @@ info: 'Hstar.ChurchNumeral.raw_fixed_iff_top_or_finite_joins' depends on axioms:
 -/
 #guard_msgs in
 #print axioms Hstar.ChurchNumeral.raw_fixed_iff_top_or_finite_joins
+
+/-! ## SKJA cast and fixed-point rules -/
+
+section
+local notation "TOP" => Top.top
+
+/--
+info: @Hstar.Polynomial.Cast.round_unaryProgramHead : ∀ {m k : ℕ} {arity : Fin m → ℕ} (cast : Hstar.Polynomial.Cast arity)
+  (i : Fin m),
+  arity i = 1 →
+    ∀ (payload : Hstar.Observation.HeadExpr (Fin (m + k))) (env : Fin m → Hstar.Observation.Behavior),
+      (cast.raw.app
+              (Hstar.Algebra.denote
+                (Hstar.Polynomial.HeadProgram.term (Hstar.Polynomial.ProgramHead.unary i payload)))).applyList
+          (List.ofFn env).reverse =
+        (env i).app (Hstar.Observation.HeadExpr.eval (fun x => TOP) payload)
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.Cast.round_unaryProgramHead
+/--
+info: 'Hstar.Polynomial.Cast.round_unaryProgramHead' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.Cast.round_unaryProgramHead
+/--
+info: Hstar.Observation.Behavior.rawBoox_subs_identity : ∀ (g : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.rawBoox.app
+      (((Hstar.Algebra.denote Hstar.Term.s).app (Hstar.Algebra.denote Hstar.Term.identity)).app g) =
+    (g.app TOP).box
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.rawBoox_subs_identity
+/--
+info: 'Hstar.Observation.Behavior.rawBoox_subs_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.rawBoox_subs_identity
+/--
+info: Hstar.Observation.Behavior.forwardedBoxHead_apply : ∀ (p f x : Hstar.Observation.Behavior),
+  (p.forwardedBoxHead.app f).app x = (f.app ((p.app f).app x)).app x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.forwardedBoxHead_apply
+/--
+info: 'Hstar.Observation.Behavior.forwardedBoxHead_apply' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.forwardedBoxHead_apply
+/--
+info: Hstar.Observation.Behavior.rawBoox_forwarded : ∀ (p : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.rawBoox.app p.forwardedBoxHead = ((p.app TOP).app TOP).box
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.rawBoox_forwarded
+/--
+info: 'Hstar.Observation.Behavior.rawBoox_forwarded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.rawBoox_forwarded
+/--
+info: Hstar.Observation.Behavior.rawSuum_left_head : ∀ (p : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.rawSuum.app
+      (((Hstar.Algebra.denote Hstar.Term.s).app (Hstar.Algebra.denote Hstar.Term.b)).app p) =
+    ((p.app TOP).app TOP).inl
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.rawSuum_left_head
+/--
+info: 'Hstar.Observation.Behavior.rawSuum_left_head' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.rawSuum_left_head
+/--
+info: Hstar.Observation.Behavior.rawSuum_right_head : ∀ (p : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.rawSuum.app
+      (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.s).app (Hstar.Algebra.denote Hstar.Term.identity)) p) =
+    ((p.app TOP).app TOP).inr
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.rawSuum_right_head
+/--
+info: 'Hstar.Observation.Behavior.rawSuum_right_head' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.rawSuum_right_head
+/--
+info: @Hstar.Observation.Behavior.box_app_top_le_rawBoox : ∀ {g x : Hstar.Observation.Behavior},
+  ((Hstar.Algebra.denote Hstar.Term.s).app (Hstar.Algebra.denote Hstar.Term.identity)).app g ≤ x →
+    (g.app TOP).box ≤ Hstar.Observation.Behavior.rawBoox.app x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.box_app_top_le_rawBoox
+/--
+info: 'Hstar.Observation.Behavior.box_app_top_le_rawBoox' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.box_app_top_le_rawBoox
+/--
+info: Hstar.Observation.Behavior.rawBoox_w : Hstar.Observation.Behavior.rawBoox.app (Hstar.Algebra.denote Hstar.Term.w) =
+  TOP.box
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.rawBoox_w
+/--
+info: 'Hstar.Observation.Behavior.rawBoox_w' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.rawBoox_w
+/--
+info: Hstar.Observation.Behavior.rawSuum_wb : Hstar.Observation.Behavior.rawSuum.app
+    ((Hstar.Algebra.denote Hstar.Term.w).app (Hstar.Algebra.denote Hstar.Term.b)) =
+  TOP.inl
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.rawSuum_wb
+/--
+info: 'Hstar.Observation.Behavior.rawSuum_wb' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.rawSuum_wb
+/--
+info: Hstar.Observation.Behavior.rawSuum_ci : Hstar.Observation.Behavior.rawSuum.app Hstar.Observation.Behavior.continuation =
+  TOP.inr
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.rawSuum_ci
+/--
+info: 'Hstar.Observation.Behavior.rawSuum_ci' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.rawSuum_ci
+/--
+info: Hstar.Observation.Behavior.rawBoox_y : Hstar.Observation.Behavior.rawBoox.app
+    (Hstar.Algebra.denote Hstar.Term.leastFixedPoint) =
+  TOP.box
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.rawBoox_y
+/--
+info: 'Hstar.Observation.Behavior.rawBoox_y' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.rawBoox_y
+/--
+info: Hstar.Observation.Behavior.fixed_comp : ∀ (f g : Hstar.Observation.Behavior),
+  (Hstar.Algebra.comp f g).fixed = f.app (Hstar.Algebra.comp g f).fixed
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.fixed_comp
+/--
+info: 'Hstar.Observation.Behavior.fixed_comp' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.fixed_comp
+/--
+info: Hstar.Observation.Behavior.fixed_comp_self : ∀ (f : Hstar.Observation.Behavior),
+  (Hstar.Algebra.comp f f).fixed = f.fixed
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.fixed_comp_self
+/--
+info: 'Hstar.Observation.Behavior.fixed_comp_self' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.fixed_comp_self
+/--
+info: Hstar.Observation.Behavior.fixed_eq_of_invariant : ∀ (f g : Hstar.Observation.Behavior)
+  (P : Hstar.Observation.Behavior → Prop),
+  P ⊥ →
+    (∀ (x : Hstar.Observation.Behavior), P x → P (f.app x)) →
+      (∀ (x : Hstar.Observation.Behavior), P x → f.app x = g.app x) → f.fixed = g.fixed
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.fixed_eq_of_invariant
+/--
+info: 'Hstar.Observation.Behavior.fixed_eq_of_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.fixed_eq_of_invariant
+/--
+info: @Hstar.Observation.Behavior.numSucc_eq_inr_of_fixed : ∀ {n : Hstar.Observation.Behavior},
+  Hstar.Observation.Behavior.numCast.app n = n → (n.app ⊥).app ⊥ = ⊥ → Hstar.Observation.Behavior.numSucc.app n = n.inr
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.numSucc_eq_inr_of_fixed
+/--
+info: 'Hstar.Observation.Behavior.numSucc_eq_inr_of_fixed' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.numSucc_eq_inr_of_fixed
+/--
+info: @Hstar.Observation.Behavior.numCast_inr_of_fixed : ∀ {n : Hstar.Observation.Behavior},
+  Hstar.Observation.Behavior.numCast.app n = n →
+    (n.app ⊥).app ⊥ = ⊥ → Hstar.Observation.Behavior.numCast.app n.inr = n.inr
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.numCast_inr_of_fixed
+/--
+info: 'Hstar.Observation.Behavior.numCast_inr_of_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.numCast_inr_of_fixed
+/--
+info: Hstar.Observation.Behavior.fixed_numSucc_eq_fixed_inr : Hstar.Observation.Behavior.numSucc.fixed =
+  (Hstar.Algebra.denote Hstar.Term.inr).fixed
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.fixed_numSucc_eq_fixed_inr
+/--
+info: 'Hstar.Observation.Behavior.fixed_numSucc_eq_fixed_inr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.fixed_numSucc_eq_fixed_inr
+/--
+info: Hstar.Observation.Behavior.numCast_fixed_inr : Hstar.Observation.Behavior.numCast.app
+    (Hstar.Algebra.denote Hstar.Term.inr).fixed =
+  (Hstar.Algebra.denote Hstar.Term.inr).fixed
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.numCast_fixed_inr
+/--
+info: 'Hstar.Observation.Behavior.numCast_fixed_inr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.numCast_fixed_inr
+end

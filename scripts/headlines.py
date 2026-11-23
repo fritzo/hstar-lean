@@ -520,6 +520,26 @@ SECTIONS = [
         "Hstar.ChurchNumeral.iterator_to_atom_typedOutputCover",
         "Hstar.ChurchNumeral.raw_fixed_iff_top_or_finite_joins",
     ]),
+    ("SKJA cast and fixed-point rules", [
+        "Hstar.Polynomial.Cast.round_unaryProgramHead",
+        "Hstar.Observation.Behavior.rawBoox_subs_identity",
+        "Hstar.Observation.Behavior.forwardedBoxHead_apply",
+        "Hstar.Observation.Behavior.rawBoox_forwarded",
+        "Hstar.Observation.Behavior.rawSuum_left_head",
+        "Hstar.Observation.Behavior.rawSuum_right_head",
+        "Hstar.Observation.Behavior.box_app_top_le_rawBoox",
+        "Hstar.Observation.Behavior.rawBoox_w",
+        "Hstar.Observation.Behavior.rawSuum_wb",
+        "Hstar.Observation.Behavior.rawSuum_ci",
+        "Hstar.Observation.Behavior.rawBoox_y",
+        "Hstar.Observation.Behavior.fixed_comp",
+        "Hstar.Observation.Behavior.fixed_comp_self",
+        "Hstar.Observation.Behavior.fixed_eq_of_invariant",
+        "Hstar.Observation.Behavior.numSucc_eq_inr_of_fixed",
+        "Hstar.Observation.Behavior.numCast_inr_of_fixed",
+        "Hstar.Observation.Behavior.fixed_numSucc_eq_fixed_inr",
+        "Hstar.Observation.Behavior.numCast_fixed_inr",
+    ]),
 ]
 
 HEADER = """module
@@ -539,9 +559,14 @@ checked index of the main results; see the README for their meaning.
 def commands():
     for title, names in SECTIONS:
         yield f"\n/-! ## {title} -/\n"
+        ascii_top = title == "SKJA cast and fixed-point rules"
+        if ascii_top:
+            yield 'section\nlocal notation "TOP" => Top.top\n'
         for name in names:
             yield f"#check @{name}"
             yield f"#print axioms {name}"
+        if ascii_top:
+            yield "end"
 
 
 def main():

@@ -302,7 +302,7 @@ guided tour see [the module guide](modules.md).
 | 50 | [`Hstar.Maybe`](../Hstar/Maybe.lean) | 6 | Disambiguated optional values |
 | 50 | [`Hstar.PaperExamples`](../Hstar/PaperExamples.lean) | 17 | Checked computations used in the exposition of definable data types. |
 | 50 | [`Hstar.PolynomialComposition`](../Hstar/PolynomialComposition.lean) | 3 | Constructor compatibility for composition of polynomial casts |
-| 50 | [`Hstar.PolynomialHeadRepair`](../Hstar/PolynomialHeadRepair.lean) | 0 | Polynomial repair on variable-headed normal forms with arbitrary programs in the argument slots. |
+| 50 | [`Hstar.PolynomialHeadRepair`](../Hstar/PolynomialHeadRepair.lean) | 1 | Polynomial repair on variable-headed normal forms with arbitrary programs in the argument slots. |
 | 50 | [`Hstar.PolynomialInhabitants`](../Hstar/PolynomialInhabitants.lean) | 1 | Observation density and the exact nullary range of a uniform polynomial cast. |
 | 50 | [`Hstar.Sum`](../Hstar/Sum.lean) | 5 | Disambiguated tagged sums |
 | 50 | [`Hstar.TypeConstructionExamples`](../Hstar/TypeConstructionExamples.lean) | 9 | Exact old-type bridges and new type-code examples |

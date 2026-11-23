@@ -215,6 +215,22 @@ theorem fixed_isLUB_unfold (f : Behavior) : IsLUB (Set.range (unfold f)) (fixed 
   · intro z hz
     exact (fixed_le_iff_unfold f z).mpr (fun n => hz ⟨n, rfl⟩)
 
+/-- Agreement on a bottom-containing invariant suffices for equal least fixed points. -/
+theorem fixed_eq_of_invariant (f g : Behavior) (P : Behavior → Prop) (hbot : P ⊥)
+    (hstep : ∀ x, P x → P (app f x)) (hagree : ∀ x, P x → app f x = app g x) :
+    fixed f = fixed g := by
+  have h (n : Nat) : P (unfold f n) ∧ unfold f n = unfold g n := by
+    induction n with
+    | zero => exact ⟨hbot, rfl⟩
+    | succ n ih =>
+      exact ⟨hstep _ ih.1, (hagree _ ih.1).trans (congrArg (app g) ih.2)⟩
+  have hr : Set.range (unfold f) = Set.range (unfold g) :=
+    congrArg Set.range (funext fun n => (h n).2)
+  have hf := fixed_isLUB_unfold f
+  have hg := fixed_isLUB_unfold g
+  rw [← hr] at hg
+  exact (hf.2 hg.1).antisymm (hg.2 hf.1)
+
 end Behavior
 
 end Hstar.Observation

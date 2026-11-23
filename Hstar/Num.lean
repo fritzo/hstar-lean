@@ -190,6 +190,10 @@ theorem numCast_inr_of_fixed {n : Behavior} (hn : app numCast n = n)
         numGuard_apply, hs, sup_bot_eq]⟩
   rwa [← numBody, ← numCast_unfold] at h
 
+theorem numSucc_eq_inr_of_fixed {n : Behavior} (hn : app numCast n = n)
+    (hs : app (app n ⊥) ⊥ = ⊥) : app numSucc n = inr n := by
+  rw [numSucc_apply, hn, numGuard_apply, hs, sup_bot_eq]
+
 /-- SUCC always returns a NUM inhabitant, including partial and error inputs. -/
 theorem numCast_succ (x : Behavior) : app numCast (app numSucc x) = app numSucc x := by
   rcases numCast_error_or_strict x with ht | hs

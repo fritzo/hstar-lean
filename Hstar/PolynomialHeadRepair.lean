@@ -305,6 +305,52 @@ theorem Cast.repairProgramHead_spec {m k : Nat} {arity : Fin m → Nat} (cast : 
   · rw [cast.rejects_invalid _ hv, semiCandidate_raise
       (fun h => hv ((valid_iff_erase_le_identity arity _).mpr h)), top_apply, sup_top_eq]
 
+section
+
+local notation "TOP" => Top.top
+
+/-- A unary handler applied to a payload and the unchanged answer arguments. -/
+def ProgramHead.unary {m k : Nat} (i : Fin m)
+    (payload : HeadExpr (Fin (m + k))) : ProgramHead m k :=
+  ⟨old k i, payload :: (List.ofFn fun j => .var (bound m k j)).reverse⟩
+
+theorem ProgramHead.unary_apply {m k : Nat} (i : Fin m)
+    (payload : HeadExpr (Fin (m + k))) (env : Fin m → Behavior) (zs : Fin k → Behavior) :
+    applyList (applyList (Algebra.denote (ProgramHead.unary i payload).term)
+      (List.ofFn env).reverse) (List.ofFn zs).reverse =
+      applyList (app (env i) (payload.eval (extend env zs))) (List.ofFn zs).reverse := by
+  rw [ProgramHead.apply]
+  simp only [ProgramHead.unary, ReadbackScope.extend_old, List.map_cons, List.map_reverse,
+    List.map_ofFn, Function.comp_def, HeadExpr.eval, ReadbackScope.extend_bound, applyList]
+
+/-- A unary constructor head with unchanged forwarding erases to identity.
+The cast substitutes TOP inside the payload and keeps the selected tag. -/
+theorem Cast.round_unaryProgramHead {m k : Nat} {arity : Fin m → Nat} (cast : Cast arity)
+    (i : Fin m) (hi : arity i = 1) (payload : HeadExpr (Fin (m + k)))
+    (env : Fin m → Behavior) :
+    applyList (app cast.raw (Algebra.denote (ProgramHead.unary i payload).term))
+      (List.ofFn env).reverse = app (env i) (payload.eval (fun _ => TOP)) := by
+  let p := ProgramHead.unary i payload
+  have he : erase arity (Algebra.denote p.term) = Algebra.denote .identity := by
+    apply Behavior.ext
+    intro z
+    rw [erase_apply, Behavior.identity_apply]
+    apply eq_of_applyList_fin k
+    intro zs
+    rw [ProgramHead.unary_apply, hi]
+    rw [show constant 1 z = app (Algebra.denote .k) z from rfl, k_apply]
+  have h := cast.repairProgramHead_spec p
+  rw [he, semiCandidate_identity, Behavior.identity_apply, sup_bot_eq] at h
+  rw [h, repairProgramHead_handler arity p i rfl, Algebra.denote.eq_4, denote_top]
+  change applyList (app (Algebra.denote (programPayloadTerm arity i (p.args.take (arity i)))) TOP)
+    (List.ofFn env).reverse = _
+  rw [programPayloadTerm_top]
+  change applyList (env i) (((payload :: _).take (arity i)).map _) = _
+  rw [hi]
+  rfl
+
+end
+
 /-- Add eta arguments to a head normal form without evaluating its
 existing payload programs. -/
 def HeadProgram.eta {n : Nat} (p : HeadProgram n) (k : Nat) : ProgramHead n k :=

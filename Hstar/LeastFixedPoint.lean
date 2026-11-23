@@ -101,6 +101,29 @@ theorem fixed_le {f x : Behavior} (hfx : app f x ≤ x) : fixed f ≤ x := by
   induction x using Quotient.inductionOn with | h x
   exact fixed_le_prefixed hfx
 
+/-- Rolling the factors of a composition rolls its least fixed point. -/
+theorem fixed_comp (f g : Behavior) :
+    fixed (Algebra.comp f g) = app f (fixed (Algebra.comp g f)) := by
+  let a := fixed (Algebra.comp f g)
+  let b := fixed (Algebra.comp g f)
+  have ha : a = app f (app g a) := (fixed_unfold _).trans (comp_apply _ _ _)
+  have hb : b = app g (app f b) := (fixed_unfold _).trans (comp_apply _ _ _)
+  change a = app f b
+  apply le_antisymm
+  · apply fixed_le
+    rw [comp_apply, ← hb]
+  · have h : b ≤ app g a := by
+      apply fixed_le
+      rw [comp_apply, ← ha]
+    exact (app_mono le_rfl h).trans_eq ha.symm
+
+theorem fixed_comp_self (f : Behavior) : fixed (Algebra.comp f f) = fixed f := by
+  apply le_antisymm
+  · apply fixed_le
+    rw [comp_apply, ← fixed_unfold f]
+    exact (fixed_unfold f).symm.le
+  · exact fixed_le (fixed_comp f f).symm.le
+
 end Behavior
 end Observation
 

@@ -9,11 +9,11 @@ public import Hstar.Nuum
 public import Hstar.Num
 public import Hstar.PartialPolynomialTypes
 import Hstar.TypeConstructionExamples
-import Hstar.GenericHeadTests
 import Hstar.CastComposition
 import Hstar.PolynomialComposition
 import Hstar.AJoin
 import Hstar.Semi
+import Hstar.PolynomialHeadRepair
 
 /-!
 # Named counterparts of Pomagma's reflection and cast rules
@@ -570,3 +570,190 @@ theorem prood_comp_maaybe : Algebra.comp rawProod rawMaaybe = div := by
   exact Fin.cases (by decide) (Fin.cases (by decide) (fun k => Fin.elim0 k)) i
 
 end Hstar.PomagmaRules
+
+namespace Hstar.Observation.Behavior
+
+open Polynomial (ProgramHead HeadProgram)
+
+local notation "TOP" => Top.top
+
+/-! ## Constructor rounding and numeral fixed points -/
+
+theorem rawBoox_subs_identity (g : Behavior) :
+    app rawBoox (app (app (Algebra.denote .s) (Algebra.denote .identity)) g) =
+      box (app g TOP) := by
+  induction g using Quotient.inductionOn with | h g
+  let payload : HeadExpr (Fin 1) := .app (.const g) (.var 0)
+  let source : ProgramHead 1 0 := .unary 0 payload
+  have he : (Algebra.denote source.term : Behavior) =
+      app (app (Algebra.denote .s) (Algebra.denote .identity)) (ofCode g) := by
+    apply Polynomial.eq_of_applyList_fin 1
+    intro env
+    rw [HeadProgram.apply]
+    change app (env 0) (app (ofCode g) (env 0)) = _
+    rw [show applyList _ (List.ofFn env).reverse = app _ (env 0) from rfl,
+      PomagmaRules.subs_apply, identity_apply]
+  apply ext
+  intro f
+  change app (app rawBoox (app (app (Algebra.denote .s) (Algebra.denote .identity)) (ofCode g))) f =
+    app (box (app (ofCode g) TOP)) f
+  rw [box_apply, ← he]
+  exact (Polynomial.cast booxArity).round_unaryProgramHead (k := 0) 0 rfl payload (fun _ => f)
+
+/-- The closed behavior of the forwarded BOOX source, λf x. f (p f x) x. -/
+def forwardedBoxHead (p : Behavior) : Behavior :=
+  let source : Expr (Fin 3) :=
+    .app (.app (.var 1) (.app (.app (.var 2) (.var 1)) (.var 0))) (.var 0)
+  app (Algebra.denote (Expr.closeFin source.bindFin.bindFin.bindFin)) p
+
+theorem forwardedBoxHead_apply (p f x : Behavior) :
+    app (app (forwardedBoxHead p) f) x = app (app f (app (app p f) x)) x := by
+  simp only [forwardedBoxHead, Expr.denote_closeFin, Expr.eval_bindFin_apply, Algebra.eval]
+  rfl
+
+theorem rawBoox_forwarded (p : Behavior) :
+    app rawBoox (forwardedBoxHead p) = box (app (app p TOP) TOP) := by
+  induction p using Quotient.inductionOn with | h p
+  let payload : HeadExpr (Fin 2) := .app (.app (.const p) (.var 1)) (.var 0)
+  let source : ProgramHead 1 1 := .unary 0 payload
+  have he : (Algebra.denote source.term : Behavior) = forwardedBoxHead (ofCode p) := by
+    apply Polynomial.eq_of_applyList_fin 2
+    intro env
+    rw [HeadProgram.apply]
+    change app (app (env 1) (app (app (ofCode p) (env 1)) (env 0))) (env 0) =
+      app (app (forwardedBoxHead (ofCode p)) (env 1)) (env 0)
+    rw [forwardedBoxHead_apply]
+  apply ext
+  intro f
+  change app (app rawBoox (forwardedBoxHead (ofCode p))) f =
+    app (box (app (app (ofCode p) TOP) TOP)) f
+  rw [box_apply, ← he]
+  exact (Polynomial.cast booxArity).round_unaryProgramHead (k := 1) 0 rfl payload (fun _ => f)
+
+private theorem rawSuum_head (p e : Behavior) (i : Fin 2)
+    (he : ∀ env : Fin 2 → Behavior,
+      app (app e (env 1)) (env 0) = app (env i) (app (app p (env 1)) (env 0))) :
+    ∀ env : Fin 2 → Behavior,
+      app (app (app rawSuum e) (env 1)) (env 0) = app (env i) (app (app p TOP) TOP) := by
+  induction p using Quotient.inductionOn with | h p
+  let payload : HeadExpr (Fin 2) := .app (.app (.const p) (.var 1)) (.var 0)
+  let source : ProgramHead 2 0 := .unary i payload
+  have hs : (Algebra.denote source.term : Behavior) = e := by
+    apply Polynomial.eq_of_applyList_fin 2
+    intro env
+    rw [HeadProgram.apply]
+    exact (he env).symm
+  intro env
+  have h := suumCast.round_unaryProgramHead (k := 0) i rfl payload env
+  change app (app (app rawSuum (Algebra.denote source.term)) (env 1)) (env 0) =
+    app (env i) (app (app (ofCode p) TOP) TOP) at h
+  rwa [hs] at h
+
+/-- S B p is λf g. f (p f g). -/
+theorem rawSuum_left_head (p : Behavior) :
+    app rawSuum (app (app (Algebra.denote .s) (Algebra.denote .b)) p) =
+      inl (app (app p TOP) TOP) := by
+  apply Polynomial.eq_of_applyList_fin 2
+  intro env
+  change app (app _ (env 1)) (env 0) = app (app _ (env 1)) (env 0)
+  rw [inl_apply]
+  apply rawSuum_head p _ 1 ?_ env
+  intro e
+  rw [PomagmaRules.subs_apply]
+  exact Algebra.b_apply _ _ _
+
+/-- (S I) ∘ p is λf g. g (p f g). -/
+theorem rawSuum_right_head (p : Behavior) :
+    app rawSuum (Algebra.comp (app (Algebra.denote .s) (Algebra.denote .identity)) p) =
+      inr (app (app p TOP) TOP) := by
+  apply Polynomial.eq_of_applyList_fin 2
+  intro env
+  change app (app _ (env 1)) (env 0) = app (app _ (env 1)) (env 0)
+  rw [inr_apply]
+  apply rawSuum_head p _ 0 ?_ env
+  intro e
+  rw [comp_apply, PomagmaRules.subs_apply, identity_apply]
+
+theorem box_app_top_le_rawBoox {g x : Behavior}
+    (h : app (app (Algebra.denote .s) (Algebra.denote .identity)) g ≤ x) :
+    box (app g TOP) ≤ app rawBoox x :=
+  (rawBoox_subs_identity g).symm.le.trans (app_mono le_rfl h)
+
+theorem rawBoox_w : app rawBoox (Algebra.denote .w) = box TOP := by
+  have h : forwardedBoxHead falseSelector = Algebra.denote .w := by
+    apply ext
+    intro f
+    apply ext
+    intro x
+    rw [forwardedBoxHead_apply, falseSelector_apply, PomagmaRules.copy_apply]
+  rw [← h, rawBoox_forwarded, falseSelector_apply]
+
+theorem rawSuum_wb : app rawSuum (app (Algebra.denote .w) (Algebra.denote .b)) = inl TOP := by
+  have h : app (app (Algebra.denote .s) (Algebra.denote .b)) (Algebra.denote .identity) =
+      app (Algebra.denote .w) (Algebra.denote .b) := by
+    apply ext
+    intro f
+    rw [PomagmaRules.subs_apply, identity_apply, PomagmaRules.copy_apply]
+  rw [← h, rawSuum_left_head, identity_apply, top_apply]
+
+theorem rawSuum_ci : app rawSuum continuation = inr TOP := by
+  have h : Algebra.comp (app (Algebra.denote .s) (Algebra.denote .identity)) (Algebra.denote .k) =
+      continuation := by
+    apply ext
+    intro f
+    apply ext
+    intro g
+    rw [comp_apply, PomagmaRules.subs_apply, identity_apply, k_apply, continuation_apply]
+  rw [← h, rawSuum_right_head, k_apply]
+
+theorem rawBoox_y : app rawBoox (Algebra.denote .leastFixedPoint) = box TOP := by
+  let g : Behavior := box ⊥
+  have hg : app g TOP = TOP := (box_apply _ _).trans (top_apply _)
+  apply le_antisymm
+  · rw [← rawBoox_box (TOP : Behavior)]
+    apply app_mono le_rfl
+    apply le_of_app_le
+    intro f
+    rw [leastFixedPoint_apply, box_apply, fixed_unfold f]
+    exact app_mono le_rfl _root_.le_top
+  · rw [← hg]
+    apply box_app_top_le_rawBoox
+    apply le_of_app_le
+    intro f
+    rw [PomagmaRules.subs_apply, identity_apply, box_apply, leastFixedPoint_apply]
+    exact unfold_le_fixed f 2
+
+private theorem num_inr_invariant_step (x : Behavior)
+    (h : app numCast x = x ∧ app (app x ⊥) ⊥ = ⊥) :
+    app numCast (inr x) = inr x ∧ app (app (inr x) ⊥) ⊥ = ⊥ :=
+  ⟨numCast_inr_of_fixed h.1 h.2, (inr_apply _ _ _).trans (bot_apply _)⟩
+
+private theorem num_inr_unfold_invariant (n : Nat) :
+    let x := unfold (Algebra.denote .inr) n
+    app numCast x = x ∧ app (app x ⊥) ⊥ = ⊥ := by
+  induction n with
+  | zero => exact ⟨numCast_bot, by simp only [unfold, bot_apply]⟩
+  | succ n ih => exact num_inr_invariant_step _ ih
+
+theorem fixed_numSucc_eq_fixed_inr : fixed numSucc = fixed (Algebra.denote .inr) := by
+  symm
+  apply fixed_eq_of_invariant _ _ (fun n => app numCast n = n ∧ app (app n ⊥) ⊥ = ⊥)
+  · exact num_inr_unfold_invariant 0
+  · exact num_inr_invariant_step
+  · intro x hx
+    exact (numSucc_eq_inr_of_fixed hx.1 hx.2).symm
+
+theorem numCast_fixed_inr : app numCast (fixed (Algebra.denote .inr)) =
+    fixed (Algebra.denote .inr) := by
+  let f : Behavior := Algebra.denote .inr
+  apply le_antisymm _ (numCast_extensive (fixed f))
+  have hc : numCast = ofCode (.ofTerm .numCast) := denote_eq _
+  rw [hc]
+  change (Context.appRight (.ofTerm .numCast) .hole).act (fixed f) ≤ fixed f
+  apply (fixed_context_le_iff_unfold f _ _).mpr
+  intro n
+  change app (ofCode (.ofTerm .numCast)) (unfold f n) ≤ fixed f
+  rw [← hc, (num_inr_unfold_invariant n).1]
+  exact unfold_le_fixed f n
+
+end Hstar.Observation.Behavior

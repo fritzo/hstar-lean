@@ -154,6 +154,14 @@ fresh kernel replay of `Hstar.PomagmaRules` (including its rounding and NUUM
 dependencies), and pinned headline axiom audits using only `propext`,
 `Classical.choice`, and `Quot.sound`.
 
+The 2026-11-23 SKJA clauses are checked. Unary polynomial repair covers
+arbitrary closed payload programs and forwarded answer arguments. The
+BOOX and SUUM equations include the W, WB, CI, and Y instances.
+Leastness proves the composition laws. The NUM invariant holds along
+the INR unfoldings and at their least upper bound, yielding
+`Y SUCC = Y INR` and `NUM (Y INR) = Y INR`.
+[The 2026-11-23 rule audit](pomagma-rules.md#h-skja-constructor-and-fixed-point-rules-of-2026-11-23)
+
 All 49 reflection and cast rules from `todo.md` now have named checked
 counterparts in `Hstar.PomagmaRules`. Exact partial-signature bridges prove
 all ten proposed composition equations. MAAYBE's internal slot order is
