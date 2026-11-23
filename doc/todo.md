@@ -74,6 +74,29 @@ field's marker has a fixed width, not a fresh one. It agrees with the
 generic machine on 6,944 sampled cases, including 1,200 with nested
 binders.
 
+## Story lemmas for the paper
+
+These support the arc in `papers/acombinator/story.md`.
+
+**ST1 (the AND table).** Let BOOL be the disambiguated type with
+inhabitants BOT, K, F, TOP. Classify the inhabitants of
+`BOOL -> BOOL -> BOOL` by their finite tables, and list those that extend
+the classical truth table of AND. Prove the list exact, including
+definability of each table or a refutation for each excluded table.
+
+**ST2 (the SEMI wall).** Prove that `f <= I` is undecidable on closed SKJ
+terms, and that the admissible pairs `(r, s)` with `r . s <= I` are not
+recursively enumerable.
+
+**ST3 (`DIV = V K`).** Prove that `V K` sends BOT to BOT and every other
+element to TOP. `K BOT = BOT`, and for any other `x`, `V K x` stays
+solvable however many BOTs it is applied to.
+
+**ST4 (A without V).** Check whether polynomial types and the Church
+numeral type can be defined and characterized using A and composition
+only, with no use of V. This is not blocking: the paper can mention V
+early if it fails.
+
 ## Generic pair reducer obligations from Pomagma
 
 **N7 (recursive scoped matching readback).** A finite join of inspected
