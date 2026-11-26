@@ -187,6 +187,12 @@ specification, see [A characterizations](a-characterizations.md).
   the coverage claim restricted to top-level joins of join-free trees.
 - [`PaperExamples.lean`](../Hstar/PaperExamples.lean) checks the SEMI case
   split, Boolean negation, nonstrict rejection, and binder computations.
+- [`TestingLogic.lean`](../Hstar/TestingLogic.lean): propositions as
+  SEMI-valued tests. `TEST = I -> SEMI` is a closure, the connectives `or`,
+  `and` and guards have exact truth tables, the lattice laws hold, and there
+  is no negation. [`TestingLogicComplexity.lean`](../Hstar/TestingLogicComplexity.lean)
+  shows that passing a test is neither r.e. nor co-r.e. See
+  [testing-logic.md](testing-logic.md).
 - [`PolynomialPayloads.lean`](../Hstar/PolynomialPayloads.lean): finite
   typed-payload maps commute with matching raw casts and yield closures.
 - [`ScottNumeralClosure.lean`](../Hstar/ScottNumeralClosure.lean): the

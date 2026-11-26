@@ -6321,6 +6321,297 @@ info: 'Hstar.TypeConstruction.isClosure_forall_closures' depends on axioms: [pro
 #guard_msgs in
 #print axioms Hstar.TypeConstruction.isClosure_forall_closures
 
+/-! ## Testing logic -/
+
+/--
+info: Hstar.TestingLogic.isClosure_testType : Hstar.TypeConstruction.IsClosure Hstar.TestingLogic.testType
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.isClosure_testType
+/--
+info: 'Hstar.TestingLogic.isClosure_testType' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.isClosure_testType
+/--
+info: Hstar.TestingLogic.testType_apply : ∀ (f x : Hstar.Observation.Behavior),
+  (Hstar.TestingLogic.testType.app f).app x = Hstar.Observation.Behavior.rawSemi.app (f.app x)
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.testType_apply
+/--
+info: 'Hstar.TestingLogic.testType_apply' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.testType_apply
+/--
+info: Hstar.TestingLogic.isTest_iff : ∀ (p : Hstar.Observation.Behavior),
+  Hstar.TestingLogic.IsTest p ↔ ∀ (x : Hstar.Observation.Behavior), Hstar.TestingLogic.IsSemi (p.app x)
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.isTest_iff
+/--
+info: 'Hstar.TestingLogic.isTest_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.isTest_iff
+/--
+info: @Hstar.TestingLogic.semi_app_eq_comp : ∀ {v : Hstar.Observation.Behavior},
+  Hstar.TestingLogic.IsSemi v → ∀ (w : Hstar.Observation.Behavior), v.app w = Hstar.Algebra.comp v w
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.semi_app_eq_comp
+/--
+info: 'Hstar.TestingLogic.semi_app_eq_comp' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.semi_app_eq_comp
+/--
+info: @Hstar.TestingLogic.isSemi_app : ∀ {v w : Hstar.Observation.Behavior},
+  Hstar.TestingLogic.IsSemi v → Hstar.TestingLogic.IsSemi w → Hstar.TestingLogic.IsSemi (v.app w)
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.isSemi_app
+/--
+info: 'Hstar.TestingLogic.isSemi_app' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.isSemi_app
+/--
+info: @Hstar.TestingLogic.testOr_apply_val : ∀ {p q x : Hstar.Observation.Behavior} {a b : Hstar.TestingLogic.Verdict},
+  p.app x = a.val → q.app x = b.val → (Hstar.TestingLogic.testOr p q).app x = (a.or b).val
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.testOr_apply_val
+/--
+info: 'Hstar.TestingLogic.testOr_apply_val' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.testOr_apply_val
+/--
+info: @Hstar.TestingLogic.testAnd_apply_val : ∀ {p q x : Hstar.Observation.Behavior} {a b : Hstar.TestingLogic.Verdict},
+  p.app x = a.val → q.app x = b.val → (Hstar.TestingLogic.testAnd p q).app x = (a.and b).val
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.testAnd_apply_val
+/--
+info: 'Hstar.TestingLogic.testAnd_apply_val' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.testAnd_apply_val
+/--
+info: @Hstar.TestingLogic.IsTest.or : ∀ {p q : Hstar.Observation.Behavior},
+  Hstar.TestingLogic.IsTest p → Hstar.TestingLogic.IsTest q → Hstar.TestingLogic.IsTest (Hstar.TestingLogic.testOr p q)
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.IsTest.or
+/--
+info: 'Hstar.TestingLogic.IsTest.or' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.IsTest.or
+/--
+info: @Hstar.TestingLogic.IsTest.and : ∀ {p q : Hstar.Observation.Behavior},
+  Hstar.TestingLogic.IsTest p → Hstar.TestingLogic.IsTest q → Hstar.TestingLogic.IsTest (Hstar.TestingLogic.testAnd p q)
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.IsTest.and
+/--
+info: 'Hstar.TestingLogic.IsTest.and' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.IsTest.and
+/--
+info: @Hstar.TestingLogic.testAnd_assoc : ∀ {p q r : Hstar.Observation.Behavior},
+  Hstar.TestingLogic.IsTest p →
+    Hstar.TestingLogic.IsTest q →
+      Hstar.TestingLogic.IsTest r →
+        Hstar.TestingLogic.testAnd (Hstar.TestingLogic.testAnd p q) r =
+          Hstar.TestingLogic.testAnd p (Hstar.TestingLogic.testAnd q r)
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.testAnd_assoc
+/--
+info: 'Hstar.TestingLogic.testAnd_assoc' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.testAnd_assoc
+/--
+info: @Hstar.TestingLogic.testAnd_idem : ∀ {p : Hstar.Observation.Behavior},
+  Hstar.TestingLogic.IsTest p → Hstar.TestingLogic.testAnd p p = p
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.testAnd_idem
+/--
+info: 'Hstar.TestingLogic.testAnd_idem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.testAnd_idem
+/--
+info: @Hstar.TestingLogic.testAnd_identity : ∀ {p : Hstar.Observation.Behavior},
+  Hstar.TestingLogic.IsTest p →
+    Hstar.TestingLogic.testAnd (Hstar.TestingLogic.constant (Hstar.Algebra.denote Hstar.Term.identity)) p = p
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.testAnd_identity
+/--
+info: 'Hstar.TestingLogic.testAnd_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.testAnd_identity
+/--
+info: @Hstar.TestingLogic.testAnd_testOr : ∀ {p q r : Hstar.Observation.Behavior},
+  Hstar.TestingLogic.IsTest p →
+    Hstar.TestingLogic.IsTest q →
+      Hstar.TestingLogic.IsTest r →
+        Hstar.TestingLogic.testAnd p (Hstar.TestingLogic.testOr q r) =
+          Hstar.TestingLogic.testOr (Hstar.TestingLogic.testAnd p q) (Hstar.TestingLogic.testAnd p r)
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.testAnd_testOr
+/--
+info: 'Hstar.TestingLogic.testAnd_testOr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.testAnd_testOr
+/--
+info: @Hstar.TestingLogic.testOr_testAnd : ∀ {p q r : Hstar.Observation.Behavior},
+  Hstar.TestingLogic.IsTest p →
+    Hstar.TestingLogic.IsTest q →
+      Hstar.TestingLogic.IsTest r →
+        Hstar.TestingLogic.testOr p (Hstar.TestingLogic.testAnd q r) =
+          Hstar.TestingLogic.testAnd (Hstar.TestingLogic.testOr p q) (Hstar.TestingLogic.testOr p r)
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.testOr_testAnd
+/--
+info: 'Hstar.TestingLogic.testOr_testAnd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.testOr_testAnd
+/--
+info: Hstar.TestingLogic.no_negation : ∀ (n : Hstar.Observation.Behavior),
+  ¬(n.app ⊥ = Hstar.Algebra.denote Hstar.Term.identity ∧ n.app (Hstar.Algebra.denote Hstar.Term.identity) = ⊥)
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.no_negation
+/--
+info: 'Hstar.TestingLogic.no_negation' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.no_negation
+/--
+info: Hstar.TestingLogic.no_test_negation : ∀ (n : Hstar.Observation.Behavior),
+  ¬∀ (p : Hstar.Observation.Behavior),
+      Hstar.TestingLogic.IsTest p →
+        ∀ (x : Hstar.Observation.Behavior),
+          (p.app x = ⊥ → (n.app p).app x = Hstar.Algebra.denote Hstar.Term.identity) ∧
+            (p.app x = Hstar.Algebra.denote Hstar.Term.identity → (n.app p).app x = ⊥)
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.no_test_negation
+/--
+info: 'Hstar.TestingLogic.no_test_negation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.no_test_negation
+/--
+info: @Hstar.TestingLogic.guard_cases : ∀ {t : Hstar.Observation.Behavior},
+  Hstar.TestingLogic.IsTest t →
+    ∀ (m x : Hstar.Observation.Behavior),
+      t.app x = ⊥ ∧ (Hstar.TestingLogic.guard t m).app x = ⊥ ∨
+        t.app x = Hstar.Algebra.denote Hstar.Term.identity ∧ (Hstar.TestingLogic.guard t m).app x = m ∨
+          t.app x = ⊤ ∧ (Hstar.TestingLogic.guard t m).app x = ⊤
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.guard_cases
+/--
+info: 'Hstar.TestingLogic.guard_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.guard_cases
+/--
+info: @Hstar.TestingLogic.test_identity_le_iff_converges : ∀ {t : Hstar.Term},
+  Hstar.TestingLogic.IsTest (Hstar.Algebra.denote t) →
+    ∀ (x : Hstar.Term),
+      Hstar.Algebra.denote Hstar.Term.identity ≤ (Hstar.Algebra.denote t).app (Hstar.Algebra.denote x) ↔
+        Hstar.Observation.Converges (Hstar.Observation.Code.ofTerm (t.app x))
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.test_identity_le_iff_converges
+/--
+info: 'Hstar.TestingLogic.test_identity_le_iff_converges' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.test_identity_le_iff_converges
+/--
+info: @Hstar.TestingLogic.test_le_identity_iff_not_converges : ∀ {t : Hstar.Term},
+  Hstar.TestingLogic.IsTest (Hstar.Algebra.denote t) →
+    ∀ (x : Hstar.Term),
+      (Hstar.Algebra.denote t).app (Hstar.Algebra.denote x) ≤ Hstar.Algebra.denote Hstar.Term.identity ↔
+        ¬Hstar.Observation.Converges (Hstar.Observation.Code.ofTerm ((t.app x).app Hstar.Term.bottom))
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.test_le_identity_iff_not_converges
+/--
+info: 'Hstar.TestingLogic.test_le_identity_iff_not_converges' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.test_le_identity_iff_not_converges
+/--
+info: Hstar.TestingLogic.applyConvergesCode_re : REPred Hstar.TestingLogic.ApplyConvergesCode
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.applyConvergesCode_re
+/--
+info: 'Hstar.TestingLogic.applyConvergesCode_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.applyConvergesCode_re
+/--
+info: Hstar.TestingLogic.applyBotConvergesCode_re : REPred Hstar.TestingLogic.ApplyBotConvergesCode
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.applyBotConvergesCode_re
+/--
+info: 'Hstar.TestingLogic.applyBotConvergesCode_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.applyBotConvergesCode_re
+/--
+info: Hstar.TestingLogic.passesCode_iff : ∀ (n : ℕ),
+  Hstar.TestingLogic.PassesCode n ↔
+    Hstar.TestingLogic.TestCode n ∧
+      Hstar.TestingLogic.ApplyConvergesCode n ∧ ¬Hstar.TestingLogic.ApplyBotConvergesCode n
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.passesCode_iff
+/--
+info: 'Hstar.TestingLogic.passesCode_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.passesCode_iff
+/--
+info: Hstar.TestingLogic.passes_not_re : ¬REPred Hstar.TestingLogic.PassesCode
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.passes_not_re
+/--
+info: 'Hstar.TestingLogic.passes_not_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.passes_not_re
+/--
+info: Hstar.TestingLogic.passes_not_co_re : ¬REPred fun n => ¬Hstar.TestingLogic.PassesCode n
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.passes_not_co_re
+/--
+info: 'Hstar.TestingLogic.passes_not_co_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.passes_not_co_re
+
 /-! ## Hereditary closure and typed data correctness -/
 
 /--

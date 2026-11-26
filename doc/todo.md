@@ -134,8 +134,3 @@ distinguishing observations across copies. Seek a necessary and
 sufficient condition relating mixed-choice tests to uniform killability.
 The checked starting points are `not_universallyAdditive_iff` and
 `pair_universallyAdditive_iff`.
-
-## Testing logic
-
-Prove TL1-TL7 in [testing-logic.md](testing-logic.md), which support Section
-`sec:inhabited` of `papers/acombinator/main.tex`.

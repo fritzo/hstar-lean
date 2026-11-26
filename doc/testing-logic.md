@@ -39,14 +39,21 @@ guard t M    = \x. t x M
 
 ## Conjectures
 
-**TL1 (tests).** `TEST` is a closure, and `TEST p = p` iff `p x` is one of
+**TL1 (tests). Proved: `TestingLogic.isClosure_testType`,
+`TestingLogic.isTest_iff`, `TestingLogic.testType_apply`.** `TEST` is a closure, and `TEST p = p` iff `p x` is one of
 `BOT`, `I`, `TOP` for every behavior `x`. Also `TEST f = \x. SEMI (f x)`.
 
-**TL2 (application on semibooleans).** For `v` in `{BOT, I, TOP}` and any `y`,
+**TL2 (application on semibooleans). Proved: `TestingLogic.bot_app`,
+`TestingLogic.identity_app`, `TestingLogic.top_app`,
+`TestingLogic.semi_app_eq_comp`, `TestingLogic.isSemi_app`.** For `v` in `{BOT, I, TOP}` and any `y`,
 `v y` is `BOT`, `y`, `TOP` respectively. For `v, w` in `{BOT, I, TOP}`,
 `v w = v o w`, and `v w` is again in `{BOT, I, TOP}`.
 
-**TL3 (connectives are tests).** If `p` and `q` are tests then `or p q` and
+**TL3 (connectives are tests). Proved: `TestingLogic.IsTest.or`,
+`TestingLogic.IsTest.and`, `TestingLogic.testOr_apply_val`,
+`TestingLogic.testAnd_apply_val`.** The tables are `Verdict.or` and
+`Verdict.and` on `Verdict = fail | pass | error`, whose `val` is `BOT`, `I`,
+`TOP`. If `p` and `q` are tests then `or p q` and
 `and p q` are tests, with these pointwise values. Order the truth values
 `BOT < I < TOP`.
 
@@ -55,22 +62,35 @@ or:   the maximum of p x and q x.
 and:  TOP if either is TOP; else I if both are I; else BOT.
 ```
 
-**TL4 (laws).** On tests, prove or refute each of the following, and give a
-pointwise counterexample for each refutation:
+**TL4 (laws). Proved, all laws hold; none is refuted.** On tests, prove or
+refute each of the following, and give a pointwise counterexample for each
+refutation:
 
 - `or` and `and` are commutative, associative and idempotent.
 - `\x. BOT` is a unit for `or`, and `\x. I` is a unit for `and`.
 - `\x. TOP` absorbs both connectives.
 - `and` distributes over `or`, and `or` distributes over `and`.
 
-**TL5 (no negation).** No behavior `n` satisfies `n BOT = I` and `n I = BOT`.
+Lean: `testOr_comm`, `testOr_assoc`, `testOr_idem`, `testAnd_comm`,
+`testAnd_assoc`, `testAnd_idem`, `testOr_bot`, `testAnd_identity`,
+`testOr_top`, `testAnd_top`, `testAnd_testOr`, `testOr_testAnd`, all in
+`TestingLogic`. Only `and` associativity, idempotence, unit and the two
+distributive laws need the test hypotheses; the rest hold for all behaviors.
+Pointwise, `or` is the maximum for `BOT < I < TOP` and `and` is the maximum
+for `I < BOT < TOP`. Both are linear orders, so each distributes over the
+other.
+
+**TL5 (no negation). Proved: `TestingLogic.no_negation`,
+`TestingLogic.no_test_negation`.** No behavior `n` satisfies `n BOT = I` and `n I = BOT`.
 More strongly, no `n` sends `BOT` to `I` and `I` to `BOT`, even only on tests,
 because application is monotone.
 
-**TL6 (guards).** For a test `t`, `guard t M x` is `M` where `x` passes, `BOT`
+**TL6 (guards). Proved: `TestingLogic.guard_pass`, `TestingLogic.guard_fail`,
+`TestingLogic.guard_error`, `TestingLogic.guard_cases`.** For a test `t`, `guard t M x` is `M` where `x` passes, `BOT`
 where it fails, and `TOP` where it errors.
 
-**TL7 (complexity, stretch).** Use the numbering of closed terms in
+**TL7 (complexity, stretch). Proved: neither r.e. nor co-r.e.
+(`TestingLogic.passes_not_re`, `TestingLogic.passes_not_co_re`).** Use the numbering of closed terms in
 `PartrecCompiler` (`encodeTerm`, `ConvergesCode`, `convergence_re`,
 `convergence_undecidable`, `le_identity_not_re`). For closed terms `t` and `x`
 with `t` a test:
@@ -83,3 +103,13 @@ with `t` a test:
 Prove whether "x passes t", over all closed tests `t` and terms `x`, is r.e.,
 co-r.e., or neither. The dissertation claims it is complete for differences of
 r.e. sets, and that is not needed here.
+
+Lean (`Hstar/TestingLogicComplexity.lean`): `test_identity_le_iff_converges`
+and `test_le_identity_iff_not_converges` give the two comparisons for closed
+tests. `applyConvergesCode_re` and `applyBotConvergesCode_re` show the pairs
+with `t x`, respectively `t x BOT`, convergent are r.e., and `passesCode_iff`
+writes `PassesCode` as `TestCode` and the first set minus the second. The
+test `SEMI` alone gives both lower bounds: `x = J I (DIV h)` passes iff `h`
+diverges, and `x = h I (K I)` passes iff the compiled halting numeral `h`
+converges. Hence `passes_not_re`, `passes_not_co_re` and `passes_undecidable`.
+Completeness for differences of r.e. sets is not formalized.

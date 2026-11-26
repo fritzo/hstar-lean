@@ -301,6 +301,8 @@ public import Hstar.TopSequential
 public import Hstar.BoolTables
 public import Hstar.SemiWall
 public import Hstar.PaperExamples
+public import Hstar.TestingLogic
+public import Hstar.TestingLogicComplexity
 
 -- Rigidity of finite callback arguments and convergence-preserving contexts.
 public import Hstar.BohmRigidity
