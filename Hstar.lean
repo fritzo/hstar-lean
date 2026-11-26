@@ -303,6 +303,8 @@ public import Hstar.SemiWall
 public import Hstar.PaperExamples
 public import Hstar.TestingLogic
 public import Hstar.TestingLogicComplexity
+public import Hstar.Quoting
+public import Hstar.QLess
 
 -- Rigidity of finite callback arguments and convergence-preserving contexts.
 public import Hstar.BohmRigidity

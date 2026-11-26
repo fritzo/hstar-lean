@@ -6612,6 +6612,196 @@ info: 'Hstar.TestingLogic.passes_not_co_re' depends on axioms: [propext, Classic
 #guard_msgs in
 #print axioms Hstar.TestingLogic.passes_not_co_re
 
+/-! ## Quoting and the oracle QLESS -/
+
+/--
+info: Hstar.Quoting.EVAL_quote : ∀ (t : Hstar.Term),
+  Hstar.Quoting.EVAL.app (Hstar.PlotkinFlat.quote t) = Hstar.Algebra.denote t
+-/
+#guard_msgs in
+#check @Hstar.Quoting.EVAL_quote
+/--
+info: 'Hstar.Quoting.EVAL_quote' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Quoting.EVAL_quote
+/--
+info: Hstar.Quoting.QAPP_quote : ∀ (f x : Hstar.Term),
+  (Hstar.Quoting.QAPP.app (Hstar.PlotkinFlat.quote f)).app (Hstar.PlotkinFlat.quote x) =
+    Hstar.PlotkinFlat.quote (f.app x)
+-/
+#guard_msgs in
+#check @Hstar.Quoting.QAPP_quote
+/--
+info: 'Hstar.Quoting.QAPP_quote' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Quoting.QAPP_quote
+/--
+info: Hstar.Quoting.QUOTE_quote : ∀ (t : Hstar.Term),
+  Hstar.Quoting.QUOTE.app (Hstar.PlotkinFlat.quote t) = Hstar.PlotkinFlat.quote (Hstar.Quoting.quoteTerm t)
+-/
+#guard_msgs in
+#check @Hstar.Quoting.QUOTE_quote
+/--
+info: 'Hstar.Quoting.QUOTE_quote' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Quoting.QUOTE_quote
+/--
+info: Hstar.Quoting.EVAL_QUOTE : ∀ (t : Hstar.Term),
+  Hstar.Quoting.EVAL.app (Hstar.Quoting.QUOTE.app (Hstar.PlotkinFlat.quote t)) = Hstar.PlotkinFlat.quote t
+-/
+#guard_msgs in
+#check @Hstar.Quoting.EVAL_QUOTE
+/--
+info: 'Hstar.Quoting.EVAL_QUOTE' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Quoting.EVAL_QUOTE
+/--
+info: Hstar.Quoting.QUOTE_QAPP : ∀ (f x : Hstar.Term),
+  Hstar.Quoting.QUOTE.app ((Hstar.Quoting.QAPP.app (Hstar.PlotkinFlat.quote f)).app (Hstar.PlotkinFlat.quote x)) =
+    (Hstar.Quoting.QAPP.app
+          ((Hstar.Quoting.QAPP.app (Hstar.PlotkinFlat.quote (Hstar.ClosedLambda.termOf Hstar.PlotkinFlat.qApp))).app
+            (Hstar.Quoting.QUOTE.app (Hstar.PlotkinFlat.quote f)))).app
+      (Hstar.Quoting.QUOTE.app (Hstar.PlotkinFlat.quote x))
+-/
+#guard_msgs in
+#check @Hstar.Quoting.QUOTE_QAPP
+/--
+info: 'Hstar.Quoting.QUOTE_QAPP' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Quoting.QUOTE_QAPP
+/--
+info: Hstar.Quoting.denote_fixTerm : ∀ (g : Hstar.Observation.Behavior),
+  Hstar.Algebra.denote (Hstar.Quoting.fixTerm g) = g.app (Hstar.PlotkinFlat.quote (Hstar.Quoting.fixTerm g))
+-/
+#guard_msgs in
+#check @Hstar.Quoting.denote_fixTerm
+/--
+info: 'Hstar.Quoting.denote_fixTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Quoting.denote_fixTerm
+/--
+info: Hstar.Quoting.not_exists_quote_behavior : ¬∃ q,
+    ∀ (t : Hstar.Term), q.app (Hstar.Algebra.denote t) = Hstar.PlotkinFlat.quote t
+-/
+#guard_msgs in
+#check @Hstar.Quoting.not_exists_quote_behavior
+/--
+info: 'Hstar.Quoting.not_exists_quote_behavior' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Quoting.not_exists_quote_behavior
+/--
+info: Hstar.Quoting.QAPP_EVAL_QUOTE_ne : ∀ (t : Hstar.Term),
+  (Hstar.Quoting.QAPP.app (Hstar.PlotkinFlat.quote (Hstar.ClosedLambda.termOf Hstar.Quoting.EVAL))).app
+      (Hstar.Quoting.QUOTE.app (Hstar.PlotkinFlat.quote t)) ≠
+    Hstar.PlotkinFlat.quote t
+-/
+#guard_msgs in
+#check @Hstar.Quoting.QAPP_EVAL_QUOTE_ne
+/--
+info: 'Hstar.Quoting.QAPP_EVAL_QUOTE_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Quoting.QAPP_EVAL_QUOTE_ne
+/--
+info: Hstar.QLess.mem_qlessTable : ∀ (a m : Hstar.Term),
+  (a, m) ∈ Hstar.QLess.qlessTable ↔
+    Hstar.Observation.Completion.embed (Hstar.Algebra.denote a) ≤ Hstar.QLess.sem Hstar.QLess.qlessTable m
+-/
+#guard_msgs in
+#check @Hstar.QLess.mem_qlessTable
+/--
+info: 'Hstar.QLess.mem_qlessTable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.mem_qlessTable
+/--
+info: Hstar.QLess.QLESS_eq : ∀ (a m : Hstar.Term),
+  Hstar.QLess.QLESS a m =
+    Hstar.QLess.verdict
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote a) ≤ Hstar.QLess.sem Hstar.QLess.qlessTable m)
+-/
+#guard_msgs in
+#check @Hstar.QLess.QLESS_eq
+/--
+info: 'Hstar.QLess.QLESS_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.QLESS_eq
+/--
+info: Hstar.QLess.QLESS_const : ∀ (a b : Hstar.Term),
+  Hstar.QLess.QLESS a (Hstar.Term.k.app b) = Hstar.QLess.verdict (Hstar.Algebra.denote a ≤ Hstar.Algebra.denote b)
+-/
+#guard_msgs in
+#check @Hstar.QLess.QLESS_const
+/--
+info: 'Hstar.QLess.QLESS_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.QLESS_const
+/--
+info: @Hstar.QLess.QLESS_congr : ∀ {a a' m m' : Hstar.Term},
+  Hstar.Algebra.denote a = Hstar.Algebra.denote a' →
+    Hstar.Algebra.denote m = Hstar.Algebra.denote m' → Hstar.QLess.QLESS a m = Hstar.QLess.QLESS a' m'
+-/
+#guard_msgs in
+#check @Hstar.QLess.QLESS_congr
+/--
+info: 'Hstar.QLess.QLESS_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.QLESS_congr
+/--
+info: Hstar.QLess.QLESS_query : ∀ (a b m : Hstar.Term),
+  Hstar.QLess.QLESS a (Hstar.QLess.query b m) =
+    Hstar.QLess.verdict (Hstar.Observation.Completion.embed (Hstar.Algebra.denote a) ≤ Hstar.QLess.QLESS b m)
+-/
+#guard_msgs in
+#check @Hstar.QLess.QLESS_query
+/--
+info: 'Hstar.QLess.QLESS_query' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.QLESS_query
+/--
+info: Hstar.QLess.eq_iff_qless : ∀ (a b : Hstar.Term),
+  Hstar.Algebra.denote a = Hstar.Algebra.denote b ↔
+    (a, Hstar.Term.k.app b) ∈ Hstar.QLess.qlessTable ∧ (b, Hstar.Term.k.app a) ∈ Hstar.QLess.qlessTable
+-/
+#guard_msgs in
+#check @Hstar.QLess.eq_iff_qless
+/--
+info: 'Hstar.QLess.eq_iff_qless' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.eq_iff_qless
+/--
+info: Hstar.QLess.unstratifiedStep_ne : ∀ (R : Hstar.QLess.Table), Hstar.QLess.unstratifiedStep R ≠ R
+-/
+#guard_msgs in
+#check @Hstar.QLess.unstratifiedStep_ne
+/--
+info: 'Hstar.QLess.unstratifiedStep_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.unstratifiedStep_ne
+/--
+info: Hstar.QLess.not_monotone_unstratifiedStep : ¬Monotone Hstar.QLess.unstratifiedStep
+-/
+#guard_msgs in
+#check @Hstar.QLess.not_monotone_unstratifiedStep
+/--
+info: 'Hstar.QLess.not_monotone_unstratifiedStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.not_monotone_unstratifiedStep
+
 /-! ## Hereditary closure and typed data correctness -/
 
 /--

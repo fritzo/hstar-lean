@@ -193,6 +193,14 @@ specification, see [A characterizations](a-characterizations.md).
   is no negation. [`TestingLogicComplexity.lean`](../Hstar/TestingLogicComplexity.lean)
   shows that passing a test is neither r.e. nor co-r.e. See
   [testing-logic.md](testing-logic.md).
+- [`Quoting.lean`](../Hstar/Quoting.lean): definable `EVAL`, `QAPP` and
+  `QUOTE` on free Scott codes, the comonad computation equations, and
+  Kleene's recursion theorem. Quoting is intensional: it does not factor
+  through behaviors, and `QAPP {EVAL} (QUOTE c) = c` fails.
+  [`QLess.lean`](../Hstar/QLess.lean): the oracle `QLESS` as the least
+  fixed point of a stratified table step, its reflection law, and the
+  diagonal showing that no unstratified table exists. See
+  [quoting-oracle.md](quoting-oracle.md).
 - [`PolynomialPayloads.lean`](../Hstar/PolynomialPayloads.lean): finite
   typed-payload maps commute with matching raw casts and yield closures.
 - [`ScottNumeralClosure.lean`](../Hstar/ScottNumeralClosure.lean): the
