@@ -94,10 +94,12 @@ algebra~\cite{schonfinkel1924bausteine}
 ($T ::= \Sc \mid \K \mid (T\,T)$) but show that it exhibits the pathological
 {\it range property}, and that there is no single definition of even a simple
 function like OR. Following Plotkin~\cite{plotkin1977lcf}, we add a parallel
-operator, here an untyped join $\J$, to gain full abstraction for functions
-like OR. Join does the work of both of Plotkin's extensions of PCF, the
-parallel conditional and the existential: at simple types, closed terms
-define exactly the computable elements of Plotkin's model. We then discover that join also cures the range property, witnessed
+operator, here an untyped join $\J$. That a choice operator restores full
+abstraction is known for typed PCF~\cite{goubault2015angelic}. In the
+untyped calculus join does the work of both of Plotkin's extensions of PCF,
+the parallel conditional and the existential: at simple types, closed terms
+define exactly the computable elements of Plotkin's model. Join gives more
+than we sought. It also cures the range property, witnessed
 by a term $\Div$ with range exactly $\{\bot,\top\}$. In search of more useful
 safe terms we work hard to discover a term $\ty{Semi}$ with range
 $\{\bot,\I,\top\}$. Using $\ty{Semi}$ and its ideas, we then discover a
@@ -106,17 +108,19 @@ this the $\A$ combinator. Two facts about $\ty{Semi}$ and $\A$ are equally
 surprising: that they exist at all in the model, and that they are definable
 in about one line of $\lambda$-notation. Building on Scott's types as
 closures~\cite{scott1976data}, we show how to build a rich type system. Every
-type is inhabited, at least by $\top$, and Section~\ref{sec:inhabited}
-defends this choice. The main results have been checked in
+type is inhabited, at least by $\top$, so propositions are not types but
+tests valued in $\ty{Semi}$, as Section~\ref{sec:inhabited} explains. The
+main results have been checked in
 Lean~4~\cite{demoura2021lean}.
 
 \paragraph{Plan.} Section~\ref{sec:calculus} describes the calculus and
-its order of behaviors, and Section~\ref{sec:range} shows how join breaks
-the range property. Section~\ref{sec:A} defines $\A$, states the main
-theorem and the laws of $\A$, and constructs the polynomial types and the
-binder. Section~\ref{sec:closures} recalls $\V$, derives the remaining
-types and compares definability with Plotkin's model, and
-Section~\ref{sec:inhabited} discusses inhabited types. The
+its order of behaviors. Section~\ref{sec:por} defines parallel-or and
+compares definability with Plotkin's model, and Section~\ref{sec:range}
+shows how join breaks the range property. Section~\ref{sec:A} defines $\A$,
+states the main theorem and the laws of $\A$, and constructs the polynomial
+types and the binder. Section~\ref{sec:closures} recalls $\V$ and derives
+the remaining types, and Section~\ref{sec:inhabited} treats inhabited types
+and propositions. The
 reduction rules are in Appendix~\ref{sec:generic} and the proofs are
 sketched in Appendix~\ref{sec:proofs}.
 
@@ -179,7 +183,7 @@ its argument, and the types constructed below send an argument that they
 do not accept to $\top$.
 
 %% ---------------------------------------------------------------------
-\section{Breaking the range theorem}\label{sec:range}
+\section{Parallel-or and Plotkin's model}\label{sec:por}
 
 The booleans are $\K$ and $\Fc=\K\,\I$. The pure terms $\lambda x\,y.\,x\,\K\,y$
 and $\lambda x\,y.\,y\,\K\,x$ both compute OR on these two values. The first
@@ -208,6 +212,74 @@ Parallel-or is then the term
 whose values on $\bot,\K,\Fc$ are exactly those of Plotkin's Table~1.
 Plotkin's parallelism excludes inconsistent results in parallel computations.
 Join admits them, as in $\K\sqcup\Fc$.
+
+\subsection{Plotkin's model}\label{sec:plotkin}
+Join closes Plotkin's gap at every simple type. The closures of
+Section~\ref{sec:closures} contain $\top$ and Plotkin's standard model does
+not, so we compare the two through typed elements that exclude $\top$. Simple types are
+$\sigma ::= o \mid \iota \mid \sigma\to\sigma$. Let $\mathcal{P}_o$ be the
+flat domain on $\K$ and $\Fc$, let $\mathcal{P}_\iota$ be the flat domain of
+closed terms, and let $\mathcal{P}_{a\to b}$ be the continuous functions from
+$\mathcal{P}_a$ to $\mathcal{P}_b$. A closed term is represented by its Scott
+code,
+\[
+  \ulcorner\Sc\urcorner = \lambda s\,k\,j\,a.\,s,\quad
+  \ulcorner\K\urcorner = \lambda s\,k\,j\,a.\,k,\quad
+  \ulcorner\J\urcorner = \lambda s\,k\,j\,a.\,j,\quad
+  \ulcorner x\,y\urcorner = \lambda s\,k\,j\,a.\,a\,\ulcorner x\urcorner\,\ulcorner y\urcorner .
+\]
+A behavior \emph{realizes} a ground value when it is that boolean or code, or
+is $\bot$ for the undefined value. It realizes $\varphi\in\mathcal{P}_{a\to b}$
+when it sends every realizer of $d$ to a realizer of $\varphi\,d$. The
+\emph{logical order} $\preceq_\sigma$ holds at ground type between realizers
+of $d\le e$, and $f\preceq_{a\to b} g$ holds when $f\,u\preceq_b g\,v$ for all
+$u\preceq_a v$ with $u\preceq_a u$ and $v\preceq_a v$. The \emph{elements} of
+$\sigma$ are the behaviors $x$ with $x\preceq_\sigma x$. A finite element of
+$\mathcal{P}_\sigma$ is coded by a closed term read as a tree, with
+$\K\,p\,q$ for the step function $p\Rightarrow q$ and $\J\,f\,g$ for a
+pointwise join.
+
+\begin{theorem}[Plotkin's model in $\D$]\label{thm:plotkin}
+For every simple type $\sigma$:
+\begin{enumerate}
+\item[(i)] The elements of $\sigma$ are exactly the behaviors that realize a
+  point of $\mathcal{P}_\sigma$. Each realizes exactly one point, and if
+  $x$ and $y$ realize $d$ and $e$ then $x\preceq_\sigma y$ iff $d\le e$.
+\item[(ii)] For elements $x,y$ of $\sigma$, $x\preceq_\sigma y$ iff
+  $c\,x\obsle c\,y$ for every element $c$ of $\sigma\to o$.
+\item[(iii)] Every compact element of $\mathcal{P}_\sigma$ is realized by a
+  closed term.
+\item[(iv)] An element $d$ of $\mathcal{P}_\sigma$ is realized by a closed
+  term iff the codes of the finite elements below $d$ form a recursively
+  enumerable set.
+\end{enumerate}
+\end{theorem}
+
+Parts (ii), (iii) and (iv) are the analogues of Plotkin's Theorem~4.3,
+Lemma~4.5 and Theorem~5.1~\cite{plotkin1977lcf}. Plotkin adds parallel conditionals
+for the first two and a further constant $\exists$ for the third. Here join is
+the only addition. The join over all codes is the recursive term
+\[
+  \mathrm{each}\,f \;=\; f\,\ulcorner\Sc\urcorner \sqcup f\,\ulcorner\K\urcorner
+  \sqcup f\,\ulcorner\J\urcorner \sqcup
+  \mathrm{each}\,\bigl(\lambda x.\,\mathrm{each}\,(\lambda y.\,
+  f\,(\lambda s\,k\,j\,a.\,a\,x\,y))\bigr),
+\]
+and Plotkin's $\exists$ is realized by
+\begin{equation}\label{eq:exists}
+  \exists \;=\; \lambda g.\ \mathrm{each}\,(\lambda c.\,g\,c\,\K\,\bot)
+  \,\sqcup\, g\,\bot\,\bot\,\Fc ,
+\end{equation}
+which returns $\Fc$ if $g\,\bot=\Fc$, returns $\K$ if $g\,c=\K$ for some code
+$c$, and is $\bot$ otherwise. Plotkin's ground type is the flat natural
+numbers. We use the flat closed terms, so that the enumeration needs no
+numerals, and we have not formalized the transfer to Plotkin's exact model. The
+theorem concerns the $\top$-free elements. It does not apply to the closures
+of Section~\ref{sec:closures}, whose inhabitants stay sequential at $\top$
+(Theorem~\ref{thm:or}).
+
+%% ---------------------------------------------------------------------
+\section{Breaking the range theorem}\label{sec:range}
 
 Join also breaks the range property. Let $\Div$ be the function that sends
 $\bot$ to $\bot$ and every other argument to $\top$.
@@ -954,7 +1026,7 @@ is a closure. Taking $a = \V$ gives a closure $\Pi\,\V\,b$, the product of
 $b$ over all types, whenever $b$ maps closures to closures.
 
 \paragraph{Parallel-or.}
-The exact booleans answer the question of Section~\ref{sec:range}. Write
+The exact booleans answer the question of Section~\ref{sec:por}. Write
 $\mathrm{B}_2=\ty{Bool}\to\ty{Bool}\to\ty{Bool}$.
 
 \begin{theorem}[The OR table]\label{thm:or}
@@ -972,70 +1044,6 @@ gives $\top$. For example, no OR returns $\bot$ at both $(\top,\bot)$ and
 $(\bot,\top)$. On $\bot,\K,\Fc$ the ten tables restrict to all four monotone
 extensions of OR, namely the strict, left-first, right-first and parallel
 ones, so join closes Plotkin's gap at this type.
-
-\paragraph{Plotkin's model.}
-Join closes the gap at every simple type. The closure $\ty{Bool}$ contains
-$\top$ and Plotkin's standard model does not, so we compare the two through
-typed elements that exclude $\top$. Simple types are
-$\sigma ::= o \mid \iota \mid \sigma\to\sigma$. Let $\mathcal{P}_o$ be the
-flat domain on $\K$ and $\Fc$, let $\mathcal{P}_\iota$ be the flat domain of
-closed terms, and let $\mathcal{P}_{a\to b}$ be the continuous functions from
-$\mathcal{P}_a$ to $\mathcal{P}_b$. A closed term is represented by its Scott
-code,
-\[
-  \ulcorner\Sc\urcorner = \lambda s\,k\,j\,a.\,s,\quad
-  \ulcorner\K\urcorner = \lambda s\,k\,j\,a.\,k,\quad
-  \ulcorner\J\urcorner = \lambda s\,k\,j\,a.\,j,\quad
-  \ulcorner x\,y\urcorner = \lambda s\,k\,j\,a.\,a\,\ulcorner x\urcorner\,\ulcorner y\urcorner .
-\]
-A behavior \emph{realizes} a ground value when it is that boolean or code, or
-is $\bot$ for the undefined value. It realizes $\varphi\in\mathcal{P}_{a\to b}$
-when it sends every realizer of $d$ to a realizer of $\varphi\,d$. The
-\emph{logical order} $\preceq_\sigma$ holds at ground type between realizers
-of $d\le e$, and $f\preceq_{a\to b} g$ holds when $f\,u\preceq_b g\,v$ for all
-$u\preceq_a v$ with $u\preceq_a u$ and $v\preceq_a v$. The \emph{elements} of
-$\sigma$ are the behaviors $x$ with $x\preceq_\sigma x$. A finite element of
-$\mathcal{P}_\sigma$ is coded by a closed term read as a tree, with
-$\K\,p\,q$ for the step function $p\Rightarrow q$ and $\J\,f\,g$ for a
-pointwise join.
-
-\begin{theorem}[Plotkin's model in $\D$]\label{thm:plotkin}
-For every simple type $\sigma$:
-\begin{enumerate}
-\item[(i)] The elements of $\sigma$ are exactly the behaviors that realize a
-  point of $\mathcal{P}_\sigma$. Each realizes exactly one point, and if
-  $x$ and $y$ realize $d$ and $e$ then $x\preceq_\sigma y$ iff $d\le e$.
-\item[(ii)] For elements $x,y$ of $\sigma$, $x\preceq_\sigma y$ iff
-  $c\,x\obsle c\,y$ for every element $c$ of $\sigma\to o$.
-\item[(iii)] Every compact element of $\mathcal{P}_\sigma$ is realized by a
-  closed term.
-\item[(iv)] An element $d$ of $\mathcal{P}_\sigma$ is realized by a closed
-  term iff the codes of the finite elements below $d$ form a recursively
-  enumerable set.
-\end{enumerate}
-\end{theorem}
-
-Parts (ii), (iii) and (iv) are the analogues of Plotkin's Theorem~4.3,
-Lemma~4.5 and Theorem~5.1~\cite{plotkin1977lcf}. Plotkin adds parallel conditionals
-for the first two and a further constant $\exists$ for the third. Here join is
-the only addition. The join over all codes is the recursive term
-\[
-  \mathrm{each}\,f \;=\; f\,\ulcorner\Sc\urcorner \sqcup f\,\ulcorner\K\urcorner
-  \sqcup f\,\ulcorner\J\urcorner \sqcup
-  \mathrm{each}\,\bigl(\lambda x.\,\mathrm{each}\,(\lambda y.\,
-  f\,(\lambda s\,k\,j\,a.\,a\,x\,y))\bigr),
-\]
-and Plotkin's $\exists$ is realized by
-\begin{equation}\label{eq:exists}
-  \exists \;=\; \lambda g.\ \mathrm{each}\,(\lambda c.\,g\,c\,\K\,\bot)
-  \,\sqcup\, g\,\bot\,\bot\,\Fc ,
-\end{equation}
-which returns $\Fc$ if $g\,\bot=\Fc$, returns $\K$ if $g\,c=\K$ for some code
-$c$, and is $\bot$ otherwise. Plotkin's ground type is the flat natural
-numbers. We use the flat closed terms, so that the enumeration needs no
-numerals, and we have not formalized the transfer to Plotkin's exact model. The
-theorem concerns the $\top$-free elements. It does not apply to the closures
-of this section, whose inhabitants stay sequential at $\top$.
 
 %% ---------------------------------------------------------------------
 \section{Inhabited types}\label{sec:inhabited}
