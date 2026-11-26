@@ -98,8 +98,8 @@ operator, here an untyped join $\J$. That a choice operator restores full
 abstraction is known for typed PCF~\cite{goubault2015angelic}. In the
 untyped calculus join does the work of both of Plotkin's extensions of PCF,
 the parallel conditional and the existential: at simple types, closed terms
-define exactly the computable elements of Plotkin's model. Join gives more
-than we sought. It also cures the range property, witnessed
+define exactly the computable elements of Plotkin's model. Join also cures
+the range property, witnessed
 by a term $\Div$ with range exactly $\{\bot,\top\}$. In search of more useful
 safe terms we work hard to discover a term $\ty{Semi}$ with range
 $\{\bot,\I,\top\}$. Using $\ty{Semi}$ and its ideas, we then discover a
@@ -362,6 +362,16 @@ over all admissible pairs. We also write it as a binder,
 \end{equation}
 In this notation $\ty{Semi} = \lambda f.\,\A\,r\,s.\,r\circ f\circ s$.
 
+Two facts about $\A$ are equally surprising. The first is that the
+supremum is not $\top$. The admissible pairs include $\pair{\Div}{\bot}$
+and $\pair{\bot}{\top}$, whose components are far from inverse, and a join
+of pairs is not a pair of joins. Yet composing the two components of $\A$
+gives exactly the identity, $\A\,r\,s.\,r\circ s = \I$ \eqref{eq:AB}. The
+second is that the supremum is definable, by the least fixed point
+\eqref{eq:Afp}, a two-line term built from pairing, recursion, join, $\top$
+and $\bot$. Theorem~\ref{thm:main} states both, and characterizes $\A$ by
+three Horn clauses.
+
 \paragraph{The completed order.}
 $\D$ is not complete, so \eqref{eq:A} must be interpreted somewhere.
 For $b\in\D$ let $\mathrm{tr}(b)$ be the set of argument lists of closed
@@ -382,28 +392,14 @@ pairs of $\D$. Application is not extended to $\Dhat$; the completion is
 used only to state the supremum and to compare it with arbitrary upper
 bounds.
 
-Recall that $(r,s)$ is admissible when $r\circ s\obsle\I$; nothing is
-assumed about $s\circ r$. We call $r$ the \emph{retraction} and $s$ the
-\emph{section}. Admissible pairs include $\pair{\I}{\I}$; they compose,
-since $(r\circ r')\circ(s'\circ s)\obsle\I$; and every admissible
-retraction is strict, since $r\,\bot\obsle r\,(s\,\bot)\obsle\bot$, so that
-$r\obsle\Div$. The element $\A$ is the supremum \eqref{eq:A} of all such
-pairs, taken in $\Dhat$.
+In an admissible pair we call $r$ the \emph{retraction} and $s$ the
+\emph{section}. Admissible pairs compose, since
+$(r\circ r')\circ(s'\circ s)\obsle\I$, and every admissible retraction is
+strict, since $r\,\bot\obsle r\,(s\,\bot)\obsle\bot$, so that $r\obsle\Div$.
 
-\paragraph{Definability and axioms.} The index set of \eqref{eq:A} is
-neither decidable nor semidecidable: $r\circ s\obsle\I$ is a $\Pi^0_2$
-condition. It is therefore not evident that the supremum is the
-denotation of a term. Our main theorem states that it is, and gives an
-axiomatic characterization.
-
-\begin{quote}
-\textbf{Theorem~\ref{thm:main}.} There is an explicit closed term
-$\Afp$, built from $\Sc$, $\K$ and $\J$, such that the following are
-equivalent for every behavior $a$: $a$ is the supremum \eqref{eq:A};
-$a$ is the denotation of $\Afp$; $a$ satisfies three universal Horn
-clauses in the language of application and order.
-\end{quote}
-
+\paragraph{Definability.} The index set of \eqref{eq:A} is neither
+decidable nor semidecidable: $r\circ s\obsle\I$ is a $\Pi^0_2$ condition.
+It is therefore not evident that the supremum is the denotation of a term.
 The term $\Afp$ is a least fixed point that starts from the identity
 pair $\pair{\I}{\I}$ and repeatedly widens it
 (Appendix~\ref{sec:small-a}). It uses only pairing, recursion, the join
