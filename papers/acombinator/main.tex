@@ -362,8 +362,8 @@ over all admissible pairs. We also write it as a binder,
 \end{equation}
 In this notation $\ty{Semi} = \lambda f.\,\A\,r\,s.\,r\circ f\circ s$.
 
-Two facts about $\A$ are equally surprising. The first is that the
-supremum is not $\top$. The admissible pairs include $\pair{\Div}{\bot}$
+The two surprises named in the introduction are these. The first is that
+the supremum is not $\top$. The admissible pairs include $\pair{\Div}{\bot}$
 and $\pair{\bot}{\top}$, whose components are far from inverse, and a join
 of pairs is not a pair of joins. Yet composing the two components of $\A$
 gives exactly the identity, $\A\,r\,s.\,r\circ s = \I$ \eqref{eq:AB}. The
@@ -1042,13 +1042,40 @@ extensions of OR, namely the strict, left-first, right-first and parallel
 ones, so join closes Plotkin's gap at this type.
 
 %% ---------------------------------------------------------------------
-\section{Inhabited types}\label{sec:inhabited}
+\section{Inhabited types and propositions}\label{sec:inhabited}
 
 Every closure is inhabited by $\top$, so the types of this paper do not
 serve as propositions in the sense of proof theory. We read $\top$ as an
 error, which may occur inside a value. Inhabitation also makes every cast
 total: applying a type to any program yields an inhabitant of that type, so a
 generator of random terms needs no typing rules and no rejection step.
+
+An encoding of data in an untyped calculus usually leaves junk, terms that
+encode no value. A closure acts on every term, and a polynomial type sends an
+input of the wrong shape to $\top$ by way of $\ty{Semi}$ \eqref{eq:erase}.
+The junk is identified with the error, and adds no inhabitant other than
+$\top$.
+
+\paragraph{Propositions as tests.}
+Propositions are represented by tests, following the testing logic
+of~\cite[\S\S3.9--3.10]{obermeyer2009automated}. A \emph{test} is an
+inhabitant of $\ty{Test} = \I\to\ty{Semi}$, that is, a function whose
+every value is one of $\bot$, $\I$ and $\top$ \eqref{eq:semicases}. These
+are the truth values: $x$ \emph{passes} $t$ when $t\,x=\I$, \emph{fails} it
+when $t\,x=\bot$, and $t$ raises an \emph{error} at $x$ when $t\,x=\top$.
+Unlike a type, a test may be passed by nothing, as $\lambda x.\,\bot$ is.
+On $\ty{Semi}$ application is composition, with $\bot\,y=\bot$,
+$\I\,y=y$ and $\top\,y=\top$, and the connectives are
+\[
+  p\vee q = \lambda x.\ p\,x\sqcup q\,x, \qquad
+  p\wedge q = \lambda x.\ p\,x\,(q\,x)\sqcup q\,x\,(p\,x).
+\]
+A conjunction passes when both conjuncts pass, fails when one fails and
+neither raises an error, and raises an error when either does. There is no
+negation, since a test is monotone and failure is $\bot$. A test guards a
+term by $\lambda x.\,t\,x\,M$, which is $M$ where $x$ passes, $\bot$ where
+it fails, and $\top$ on error. The testing logic is not part of the Lean
+development beyond the cases \eqref{eq:semicases} of $\ty{Semi}$.
 
 \paragraph{The larger program.} We regard these results as the first step
 of a larger program. A typed language would be compiled into the untyped
@@ -1321,6 +1348,8 @@ and confluent.
 
 %% ---------------------------------------------------------------------
 \appendix
+% Roman numerals, so that appendix labels do not collide with the element A.
+\renewcommand{\thesection}{\Roman{section}}
 %% ---------------------------------------------------------------------
 \section{Reduction with a generic pair}\label{sec:generic}
 
