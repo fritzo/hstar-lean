@@ -1070,12 +1070,29 @@ $\I\,y=y$ and $\top\,y=\top$, and the connectives are
   p\vee q = \lambda x.\ p\,x\sqcup q\,x, \qquad
   p\wedge q = \lambda x.\ p\,x\,(q\,x)\sqcup q\,x\,(p\,x).
 \]
-A conjunction passes when both conjuncts pass, fails when one fails and
+
+\begin{theorem}[Testing logic]\label{thm:tests}
+$\ty{Test}$ is a closure, and $p:\ty{Test}$ iff every value $p\,x$ is one of
+$\bot$, $\I$, $\top$. If $p$ and $q$ are tests then so are $p\vee q$ and
+$p\wedge q$. Pointwise, $\vee$ is the maximum for the order
+$\bot<\I<\top$, and $\wedge$ is the maximum for the order $\I<\bot<\top$.
+On tests both connectives are commutative, associative and idempotent,
+with units $\lambda x.\,\bot$ and $\lambda x.\,\I$, and each distributes
+over the other. The test $\lambda x.\,\top$ absorbs both.
+\end{theorem}
+
+So a conjunction passes when both conjuncts pass, fails when one fails and
 neither raises an error, and raises an error when either does. There is no
-negation, since a test is monotone and failure is $\bot$. A test guards a
-term by $\lambda x.\,t\,x\,M$, which is $M$ where $x$ passes, $\bot$ where
-it fails, and $\top$ on error. The testing logic is not part of the Lean
-development beyond the cases \eqref{eq:semicases} of $\ty{Semi}$.
+negation: no behavior sends $\bot$ to $\I$ and $\I$ to $\bot$, since
+application is monotone. A test guards a term by $\lambda x.\,t\,x\,M$,
+which is $M$ where $x$ passes, $\bot$ where it fails, and $\top$ on error.
+
+For a closed test $t$, $t\,x\obsle\I$ holds iff $t\,x\,\bot$ diverges, and $\I\obsle t\,x$
+holds iff $t\,x$ converges. So the terms that pass a fixed test form the
+intersection of a recursively enumerable and a co-recursively enumerable set.
+Over all pairs of a closed test and a closed term, passing is neither
+recursively enumerable nor co-recursively enumerable, and the single test
+$\ty{Semi}$ already shows both.
 
 \paragraph{The larger program.} We regard these results as the first step
 of a larger program. A typed language would be compiled into the untyped
@@ -1877,6 +1894,12 @@ Theorem~\ref{thm:plotkin}(i) & \lean{PlotkinFlat.model_embedding} \\
 Existential \eqref{eq:exists} & \lean{PlotkinFlat.exists_realizes} \\
 $f\obsle\I$ and divergence & \lean{le_identity_iff_not_converges}, \\
  & \quad \lean{converges_iff_not_div_le_identity} \\
+Theorem~\ref{thm:tests} & \lean{TestingLogic.isClosure_testType}, \lean{isTest_iff}, \\
+ & \quad \lean{IsTest.or}, \lean{IsTest.and}, \lean{testOr_apply_val}, \lean{testAnd_apply_val}, \\
+ & \quad \lean{testAnd_assoc}, \lean{testAnd_testOr}, \lean{testOr_testAnd}, \dots \\
+No negation, guards & \lean{TestingLogic.no_negation}, \lean{guard_cases} \\
+Passing a test & \lean{TestingLogic.test_passes_iff}, \lean{passes_not_re}, \\
+ & \quad \lean{passes_not_co_re} \\
 Undecidability &\lean{PartrecCompiler.convergence_undecidable}, \\
  & \quad \lean{le_identity_not_re}, \lean{admissible_not_re} \\
 Semi cases \eqref{eq:semicases} & \lean{Behavior.rawSemi_cases}, \lean{div_rejects_nonstrict} \\
