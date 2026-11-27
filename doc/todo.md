@@ -141,41 +141,24 @@ These tasks support the rule sets proposed in pomagma-private's
 `doc/oracle_design.md`. Exact Lean targets, routes and dependencies are in
 [quoting-oracle.md](quoting-oracle.md#remaining-proofs).
 
-**Q0 (notation cleanup).** Replace the Unicode top symbol in `Quoting.lean`
-and `QLess.lean` with the `TOP` local notation.
+**Done:** Q0 (notation), Q1 (extensional codes `QT`), Q2 (QLESS on `QT`
+codes), Q3 (SEMI answers), Q4 (`CODE1` is not idempotent, so `CODE` is its
+closure; `QLESS_CODE`), Q5 for oracle.theory (`PomagmaOracle.lean`), Q7
+for NORM alone (`Norm.lean`).
 
-**Q1 (extensional codes).** Define `QT x = quote (termOf x)` and prove
-`EVAL_QT`, injectivity, flatness, properness, non-monotonicity, `CODE_QT`,
-`CODE_QT_pair` and `eqC_QT`, plus the TOP strictness laws of EVAL, QUOTE
-and QAPP.
+**Q6 (transfer of the existing theories).** Done: instance-wise identities,
+monotonicity, Y and V induction, BOT and TOP reflection, SEMI case splits,
+`CLOSED APP`. TOP is not compact (`not_compact_top`), but the TOP rule holds
+by pointwise extensionality. Remaining: BOOL and other finite-type case
+splits, the COMP/SUBS/TRAN/W reflection rules of order.theory, NLESS
+contrapositives, and a per-rule table.
 
-**Q2 (QLESS on extensional codes).** Restate reflection, the bound by `I`,
-definability of answers, and the BOT, TOP and pair laws for `QLESS (QT a)
-(QT m)`.
+**Q7b (joint model).** Complete QLESS and NORM together, as a pair of
+approximant families.
 
-**Q3 (SEMI-typed answers).** Wrap each atom in `rawSemi` and prove that
-SEMI fixes `QLESS x y` for all `x` and `y`.
-
-**Q4 (CODE as a closure).** Prove or refute `CODE_idem`. If needed, use
-`closure CODE`, then prove `QLESS x y = QLESS (CODE x) (CODE y)`.
-
-**Q5 (SKJO model and rule mirror).** Interpret LESS, NLESS, EQUAL, FIXES,
-CLOSED and QT on `OTerm`s over the completed oracle. Prove one named
-theorem per proposed quoting and oracle rule.
-
-**Q6 (transfer of the existing theories).** Prove that the order, sk,
-join, closures, types and a rules hold over SKJO classes, family by family.
-The open question is compactness of TOP in the completion, which the
-extensionality rules reflecting TOP need. Prove it or give a directed
-family below TOP whose supremum is TOP.
-
-**Q7 (NORM).** Generalize completed constants to an indexed family. Define
-NORM by finite lookup tables, and prove `QAPP_H {f} {x} = {f x}` and
-`QUOTE_H {x} = {{x}}` on extensional codes.
-
-**Q8 (subtest oracle).** Prove pointwise extensionality of the completed
-order. Then define the dissertation's `O {s} {t}` from QLESS and `each`, and
-prove its pass, fail, error and typing rules.
+**Q8 (subtest oracle).** Pointwise extensionality is done
+(`embed_le_osem_iff`). Define the dissertation's `O {s} {t}` from QLESS and
+`each`, and prove its pass, fail, error and typing rules.
 
 **Q9 (strength).** Reduce well-foundedness of computable trees to
 `qlessTable`, which gives Pi-1-1 hardness. The Pi-1-1 upper bound and the

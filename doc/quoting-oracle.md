@@ -107,8 +107,10 @@ Q5 -> Q6              Q8 and Q9 need only the current QLess.lean
 Status: Q0 to Q4 are done. Q5 is done for the oracle.theory rules
 (`Hstar/PomagmaOracle.lean`). In Q6, the compactness question is settled
 negatively and the reflection and fixed-point families are transferred
-(`Hstar/OracleTransfer.lean`). In Q8, pointwise extensionality is done
-(`embed_le_osem_iff`). Q7, the rest of Q8, and Q9 remain open. The intended model codes H* classes, not terms: `{x}` is the Scott code
+(`Hstar/OracleTransfer.lean`). Q7 is done with NORM as its own completed
+constant (`Hstar/Norm.lean`). In Q8, pointwise extensionality is done
+(`embed_le_osem_iff`). The definition of O in Q8, a joint QLESS and NORM
+model, the per-rule table of Q6, and Q9 remain open. The intended model codes H* classes, not terms: `{x}` is the Scott code
 of a fixed representative of the class of `x`. That covers every E-graph and
 AffineStore equation, so codes modulo a smaller admissible theory T are no
 longer needed by pomagma.
@@ -275,7 +277,8 @@ lands.
 **Partly done** in `Hstar/OracleTransfer.lean`.
 - Family 1: `osem_le_of_forall_interp`.
 - Family 2: `osem_app_le` and the order on `Completion`.
-- Family 3: `osem_Y_le`, least-fixed-point induction over SKJO classes.
+- Family 3: `osem_Y_le`, least-fixed-point induction over SKJO classes,
+  and `osem_V_le`, the closure induction rule of closures.theory.
 - Family 5: `osem_le_embed_bot_of_app_top`.
 - Family 6: TOP is **not** compact (`not_compact_top`). The family
   `e | K e | ... | K^n e` with `e = \x. x BOT` is directed, no member is
@@ -283,7 +286,15 @@ lands.
   because probes pad with TOP. The TOP rule still holds without a CLOSED
   premise: `embed_top_le_osem_of_app_bot` follows from pointwise
   extensionality, `osem_le_iff_app`.
-- Families 4 and 7, and the per-rule table for pomagma's theories, remain.
+- Family 4 for SEMI: `rule_semi_cases` in `PomagmaOracle.lean`, from
+  `iSup_embed_semi`: a supremum of SEMI values is attained, with no
+  directedness needed. BOOL and the other finite types of types.theory
+  follow the same pattern but are not done.
+- `rule_closed_app` proves the sk and join rule
+  `CLOSED x  CLOSED y / CLOSED APP x y` over SKJO classes.
+- Family 7 and the per-rule table for pomagma's theories remain. The
+  remaining order.theory rules reflect TOP and BOT through COMP, SUBS, TRAN
+  and W, and should reduce to `osem_le_iff_app`.
 
 Every rule in pomagma's `order`, `sk`, `join`, `closures`, `types` and `a`
 theories must hold in the Q5 model, because variables range over classes
@@ -316,7 +327,11 @@ does for the SKJA rules.
 
 ### Q7. NORM and extensional QAPP and QUOTE
 
-**Open.**
+**Done for NORM alone** in `Hstar/Norm.lean`: `meaning_NORM_quote`,
+`NORM_QT`, `NORM_congr`, `QAPP_H_QT` and `QUOTE_H_QT`. NORM is its own
+completed constant, so no generalization of `OTerm` was needed. A joint
+model with QLESS can complete the pair of both approximant families with
+`tup`; that is not done.
 
 1. **Several completed constants.** Generalize `OTerm` to constants indexed
    by a type `κ`, with approximants `X : ι → κ → Behavior` directed
@@ -373,6 +388,11 @@ theorem embed_le_meaning_iff (b : Behavior) (u : OTerm) :
   empty trace reduces to the argument `TOP`, because probes pad with `TOP`.
 - Then check the dissertation's pass, fail and error rules and its typing
   rules for this definition, using the `testing-logic.md` verdict tables.
+- Correction to the error part above: `each (\c. s x (t x))` with
+  `x = EVAL c` also joins passes, so it is `I` whenever `s` and `t` both
+  pass somewhere, even if `s` is not a subtest of `t`. Filter it to errors
+  by applying the verdict to BOT, which sends `BOT` and `I` to `BOT` and
+  keeps `TOP`: use `each (\c. s x (t x) BOT)`.
 
 ### Q9. Strength
 

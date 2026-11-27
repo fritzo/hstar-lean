@@ -66,6 +66,15 @@ theorem M_app_congr_left {f g t : OTerm} (h : M f = M g) : M (APP f t) = M (APP 
   le_antisymm (OTerm.osem_app_le (directed_approx _) h.le le_rfl)
     (OTerm.osem_app_le (directed_approx _) h.ge le_rfl)
 
+/-- `CLOSED x  CLOSED y / CLOSED APP x y` over SKJO classes. -/
+theorem rule_closed_app {t u : OTerm} (ht : CLOSED t) (hu : CLOSED u) : CLOSED (APP t u) := by
+  obtain ⟨b, hb⟩ := ht
+  obtain ⟨c, hc⟩ := hu
+  obtain ⟨d, hd⟩ := closed_app_const b c
+  refine ⟨d, ?_⟩
+  rw [M_app_congr_left (t := u) (hb.trans (M_K b).symm),
+    M_app_congr_right (f := K b) (hc.trans (M_K c).symm), hd]
+
 /-! ## oracle.theory -/
 
 theorem M_ask (x y : Behavior) : M (APP (APP qless (K x)) (K y)) = QLESS x y := rfl
@@ -149,6 +158,44 @@ theorem nless_I_bot : NLESS (K idB) (K ⊥) := by
   unfold NLESS LESS
   rw [M_K, M_K, Completion.embed_le_iff, le_bot_iff]
   exact Hstar.Plotkin.idB_ne_bot
+
+/-! ## Finite-type case splits -/
+
+open Hstar.TestingLogic (IsSemi isSemi_rawSemi)
+
+/-- A supremum of semiboolean values is attained. -/
+theorem iSup_embed_semi {ι : Sort*} (v : ι → Behavior) (hv : ∀ i, IsSemi (v i)) :
+    ⨆ i, Completion.embed (v i) = Completion.embed ⊥ ∨
+      ⨆ i, Completion.embed (v i) = Completion.embed idB ∨
+      ⨆ i, Completion.embed (v i) = Completion.embed TOP := by
+  by_cases hT : ∃ i, v i = TOP
+  · obtain ⟨i, hi⟩ := hT
+    refine Or.inr (Or.inr (le_antisymm
+      (iSup_le fun j => (Completion.embed_le_iff _ _).mpr _root_.le_top) ?_))
+    rw [← hi]
+    exact le_iSup (fun j => Completion.embed (v j)) i
+  · by_cases hI : ∃ i, v i = idB
+    · obtain ⟨i, hi⟩ := hI
+      refine Or.inr (Or.inl (le_antisymm (iSup_le fun j => ?_) ?_))
+      · rcases hv j with h | h | h
+        · rw [h, Completion.embed_le_iff]
+          exact _root_.bot_le
+        · rw [h]
+        · exact absurd ⟨j, h⟩ hT
+      · rw [← hi]
+        exact le_iSup (fun j => Completion.embed (v j)) i
+    · refine Or.inl (le_antisymm (iSup_le fun j => ?_) (Completion.embed_bot_le _))
+      rcases hv j with h | h | h
+      · rw [h]
+      · exact absurd ⟨j, h⟩ hI
+      · exact absurd ⟨j, h⟩ hT
+
+/-- `FIXES SEMI t / t = BOT or t = I or t = TOP`, over SKJO classes. -/
+theorem rule_semi_cases {t : OTerm} (h : EQUAL (APP (K rawSemi) t) t) :
+    EQUAL t (K ⊥) ∨ EQUAL t (K idB) ∨ EQUAL t (K TOP) := by
+  unfold EQUAL at *
+  rw [← h, M_K, M_K, M_K]
+  exact iSup_embed_semi _ fun _ => isSemi_rawSemi _
 
 /-! ## Transferred reflection rules -/
 

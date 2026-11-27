@@ -16,7 +16,7 @@ general transfer principles for the semantics `OTerm.osem`:
   splitting a trace into its first argument and the rest;
 * `osem_le_embed_bot_of_app_top` and `embed_top_le_osem_of_app_bot`: the
   rules reflecting BOT and TOP through application;
-* `osem_Y_le`: least-fixed-point induction.
+* `osem_Y_le` and `osem_V_le`: least-fixed-point and closure induction.
 
 TOP is not compact in the completion (`not_compact_top`): the directed
 family `e | K e | ... | K^n e` with `e = \x. x BOT` has no member equal to
@@ -139,6 +139,38 @@ theorem osem_Y_le [Nonempty ι] (hX : Directed (· ≤ ·) X) {f x : OTerm}
         refine (embed_le_osem X (app f (const (unfold (interp (X i) f) n))) i).trans ?_
         refine (osem_app_le hX le_rfl ?_).trans h
         rwa [osem_const]
+  intro args ha
+  rw [Completion.mem_embed, traces_fixed, Set.mem_iUnion] at ha
+  obtain ⟨n, hn⟩ := ha
+  exact hu n hn
+
+/-- The least-closure operator `V`. -/
+abbrev V : Behavior := Algebra.denote .closure
+
+/-- `LESS APP f x x / LESS APP APP V f x x` over terms calling a completed
+constant. -/
+theorem osem_V_le [Nonempty ι] (hX : Directed (· ≤ ·) X) {f x : OTerm}
+    (h : osem X (app f x) ≤ osem X x) : osem X (app (app (const V) f) x) ≤ osem X x := by
+  refine iSup_le fun i => ?_
+  change Completion.embed (Behavior.app (closure (interp (X i) f)) (interp (X i) x)) ≤ _
+  rw [closure_apply]
+  have hx : Completion.embed (interp (X i) x) ≤ osem X x := embed_le_osem X x i
+  have hu : ∀ n, Completion.embed (unfold (closureBody (interp (X i) f) (interp (X i) x)) n) ≤
+      osem X x := by
+    intro n
+    induction n with
+    | zero => exact Completion.embed_bot_le _
+    | succ n ih =>
+        change Completion.embed (Behavior.app (closureBody _ _) _) ≤ _
+        rw [closureBody_apply]
+        intro args ha
+        change args ∈ (_ ⊔ _ : Behavior).traces at ha
+        rw [traces_sup] at ha
+        rcases ha with ha | ha
+        · exact hx ha
+        · refine ((embed_le_osem X (app f (const (unfold _ n))) i).trans
+            ((osem_app_le hX le_rfl ?_).trans h)) ha
+          rwa [osem_const]
   intro args ha
   rw [Completion.mem_embed, traces_fixed, Set.mem_iUnion] at ha
   obtain ⟨n, hn⟩ := ha

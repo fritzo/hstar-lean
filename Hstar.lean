@@ -308,6 +308,7 @@ public import Hstar.Quoting
 public import Hstar.QLess
 public import Hstar.OracleTransfer
 public import Hstar.PomagmaOracle
+public import Hstar.Norm
 
 -- Rigidity of finite callback arguments and convergence-preserving contexts.
 public import Hstar.BohmRigidity

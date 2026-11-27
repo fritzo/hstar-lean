@@ -213,10 +213,12 @@ specification, see [A characterizations](a-characterizations.md).
   showing that no unstratified table exists.
   [`OracleTransfer.lean`](../Hstar/OracleTransfer.lean): transfer of H*
   rules to completed constants: instance-wise identities, pointwise
-  extensionality, BOT and TOP reflection, least-fixed-point induction, and
+  extensionality, BOT and TOP reflection, Y and V induction, and
   the non-compactness of TOP.
   [`PomagmaOracle.lean`](../Hstar/PomagmaOracle.lean): the SKJO model of
-  the proposed `oracle.theory` rules, one theorem per rule. See
+  the proposed `oracle.theory` rules, one theorem per rule.
+  [`Norm.lean`](../Hstar/Norm.lean): NORM as a completed constant, and
+  the extensional `QAPP_H` and `QUOTE_H` on `QT` codes. See
   [quoting-oracle.md](quoting-oracle.md).
 - [`PolynomialPayloads.lean`](../Hstar/PolynomialPayloads.lean): finite
   typed-payload maps commute with matching raw casts and yield closures.
