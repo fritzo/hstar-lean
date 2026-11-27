@@ -134,3 +134,49 @@ distinguishing observations across copies. Seek a necessary and
 sufficient condition relating mixed-choice tests to uniform killability.
 The checked starting points are `not_universallyAdditive_iff` and
 `pair_universallyAdditive_iff`.
+
+## Quoting and the oracle
+
+These tasks support the rule sets proposed in pomagma-private's
+`doc/oracle_design.md`. Exact Lean targets, routes and dependencies are in
+[quoting-oracle.md](quoting-oracle.md#remaining-proofs).
+
+**Q0 (notation cleanup).** Replace the Unicode top symbol in `Quoting.lean`
+and `QLess.lean` with the `TOP` local notation.
+
+**Q1 (extensional codes).** Define `QT x = quote (termOf x)` and prove
+`EVAL_QT`, injectivity, flatness, properness, non-monotonicity, `CODE_QT`,
+`CODE_QT_pair` and `eqC_QT`, plus the TOP strictness laws of EVAL, QUOTE
+and QAPP.
+
+**Q2 (QLESS on extensional codes).** Restate reflection, the bound by `I`,
+definability of answers, and the BOT, TOP and pair laws for `QLESS (QT a)
+(QT m)`.
+
+**Q3 (SEMI-typed answers).** Wrap each atom in `rawSemi` and prove that
+SEMI fixes `QLESS x y` for all `x` and `y`.
+
+**Q4 (CODE as a closure).** Prove or refute `CODE_idem`. If needed, use
+`closure CODE`, then prove `QLESS x y = QLESS (CODE x) (CODE y)`.
+
+**Q5 (SKJO model and rule mirror).** Interpret LESS, NLESS, EQUAL, FIXES,
+CLOSED and QT on `OTerm`s over the completed oracle. Prove one named
+theorem per proposed quoting and oracle rule.
+
+**Q6 (transfer of the existing theories).** Prove that the order, sk,
+join, closures, types and a rules hold over SKJO classes, family by family.
+The open question is compactness of TOP in the completion, which the
+extensionality rules reflecting TOP need. Prove it or give a directed
+family below TOP whose supremum is TOP.
+
+**Q7 (NORM).** Generalize completed constants to an indexed family. Define
+NORM by finite lookup tables, and prove `QAPP_H {f} {x} = {f x}` and
+`QUOTE_H {x} = {{x}}` on extensional codes.
+
+**Q8 (subtest oracle).** Prove pointwise extensionality of the completed
+order. Then define the dissertation's `O {s} {t}` from QLESS and `each`, and
+prove its pass, fail, error and typing rules.
+
+**Q9 (strength).** Reduce well-foundedness of computable trees to
+`qlessTable`, which gives Pi-1-1 hardness. The Pi-1-1 upper bound and the
+Delta-1-1 characterization wait for a formal analytical hierarchy.

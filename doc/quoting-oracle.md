@@ -9,7 +9,7 @@ the uniform Q-lifting `QF {x1} ... {xn} = {F x1 ... xn}`:
 | `EVAL`  | `code -> any`           | `EVAL {x} = x`         |
 | `QAPP`  | `code -> code -> code`  | `QAPP {f} {x} = {f x}` |
 | `QUOTE` | `code -> code`          | `QUOTE {x} = {{x}}`    |
-| `QLESS` | `skj -> code -> SEMI`   | `QLESS {a} {m} = [LESS a m]` |
+| `QLESS` | `skj -> code -> SEMI`   | `QLESS {a} {m} = [LESS a (m QLESS)]` |
 
 `QLESS` is the one relation in the table, so it returns a SEMI verdict
 (`I` pass, `BOT` fail) rather than a code. `[LESS a m]` is that verdict.
@@ -29,20 +29,9 @@ Codes are the Scott encodings `quote x` of `Hstar/FlatCode.lean`. `EVAL`,
 - `QAPP_EVAL_QUOTE_ne`: the co-Kleisli law `QAPP {EVAL} (QUOTE c) = c`
   fails on every free code.
 
-So the comonad holds on free codes only up to a quotient. Extensional codes
-need codes modulo an admissible theory T. That quotient is not an SKJ
-behavior, and its model is still open (see below).
-
-## The oracle: `Hstar/QLess.lean`
-
-The left argument of `QLESS` is a pure SKJ term `a`. The right argument is
-an oracle program, represented by an SKJ term `m` that abstracts the oracle
-and is read as `m QLESS`. Both arguments are therefore free codes, and no
-four-atom code type is needed.
-
-A table `R` is a set of pairs `(a, m)`. Its finite subtables `F` are
-definable: `oracle F` is a join of equality tests on codes, guarded by the
-flat check `CODE`, and `oracle_quote` gives its exact answers.
+The comonad therefore holds on free codes only up to a quotient. `CODE x =
+x | clash x` is the flat check on codes: `CODE_quote`, `CODE_bot`,
+`CODE_top`, `CODE_pair` and `le_CODE`. Extensional codes are task Q1 below.
 
 ## Completed constants: `Hstar/CompletedConstants.lean`
 
@@ -65,7 +54,12 @@ in the completed observation order of `Hstar/ObservationCompletion.lean`.
 
 ## The oracle: `Hstar/QLess.lean`
 
-The approximants `oracle F`, for finite `F <= R`, form a directed family.
+The left argument of `QLESS` is a pure SKJ term `a`. The right argument is
+an oracle program, an SKJ term `m` that abstracts the oracle and is read as
+`m QLESS`, so both arguments are free codes. A table `R` is a set of pairs
+`(a, m)`. Its finite subtables `F` are definable: `oracle F` is a join of
+equality tests on codes guarded by `CODE`, and `oracle_quote` gives its
+exact answers. The approximants `oracle F`, for finite `F <= R`, form a directed family.
 So `meaning R t` is the completed semantics of SKJO terms, and
 `le_iff_contextual` is its context lemma. A program `m` means
 `sem R m = meaning R (m oracle)`. `OTerm.abs` compiles an SKJO term `t` to a
@@ -97,17 +91,257 @@ Results:
   is the diagonal program `d = \o. o {d} {BOT}`, built from the recursion
   theorem.
 
-## Scope and open obligations
 
-1. The completed semantics interprets terms over the oracle through their
-   approximants. Application of two arbitrary completed elements is still
-   not defined on the completion.
-2. `CODE` is extensive (`le_CODE`), and fixes codes and BOT. It is not
-   proved idempotent, so it is not yet shown to be a closure.
-3. Extensional codes, meaning codes modulo a free admissible theory T with
-   quote congruence for E-graph and AffineStore equalities, still lack a
-   model. `QLESS_congr` is the first piece: the oracle's answers already
-   respect H* on both arguments.
-4. The dissertation's subtest oracle O is not yet derived from QLESS.
-5. Neither the Pi-1-1 upper bound nor Delta-1-1 hardness of `qlessTable` is
-   stated. Mathlib lacks the hyperarithmetical hierarchy.
+## Remaining proofs
+
+These tasks prepare the rule sets proposed in
+[oracle_design.md](../../pomagma-private/doc/oracle_design.md) in
+pomagma-private. They are tracked as Q0 to Q9 in [todo.md](todo.md).
+Dependencies:
+
+```
+Q1 -> Q2 -> Q5        Q3, Q4 -> Q5        Q7 -> Q5 (NORM rules)
+Q5 -> Q6              Q8 and Q9 need only the current QLess.lean
+```
+
+Q0 to Q4 are short. Q6 contains the main open question, the compactness of
+TOP. The intended model codes H* classes, not terms: `{x}` is the Scott code
+of a fixed representative of the class of `x`. That covers every E-graph and
+AffineStore equation, so codes modulo a smaller admissible theory T are no
+longer needed by pomagma.
+
+### Q0. Notation cleanup
+
+`Quoting.lean` and `QLess.lean` write the top element with the Unicode down
+tack (U+22A4), which AGENTS.md forbids. Replace it with the project
+convention `local notation "TOP" => (Top.top : Behavior)`. Do the same for
+the completion, writing `(Top.top : Completion)` where needed. The new
+modules below use `TOP` from the start.
+
+### Q1. Extensional codes
+
+New module `Hstar/ExtensionalCodes.lean`, importing `Quoting`:
+
+```lean
+def QT (x : Behavior) : Behavior := quote (termOf x)
+
+theorem EVAL_QT (x : Behavior) : app EVAL (QT x) = x
+theorem QT_injective : Function.Injective QT
+theorem QT_le_QT_iff (x y : Behavior) : QT x ≤ QT y ↔ x = y
+theorem not_QT_le_bot (x : Behavior) : ¬ QT x ≤ ⊥
+theorem not_top_le_QT (x : Behavior) : ¬ TOP ≤ QT x
+theorem not_monotone_QT : ¬ Monotone QT
+theorem CODE_QT (x : Behavior) : app CODE (QT x) = QT x
+theorem CODE_QT_pair {x y : Behavior} (h : x ≠ y) : app CODE (QT x ⊔ QT y) = TOP
+theorem eqC_QT (x y : Behavior) :
+    app (app eqC (QT x)) (QT y) = open Classical in if x = y then idB else ⊥
+```
+
+These need the following lemmas:
+- `EVAL_quote` and `denote_termOf`.
+- Injectivity of `termOf`, which follows from `denote_termOf`.
+- Flatness, from `termCode.val_le_iff` at `Part.some`.
+- For `not_top_le_QT`, apply `eqC (QT x)`. Then `eq_top` and `eq_quote`
+  give `TOP <= I`, which contradicts `Verdict.identity_ne_top`.
+- `not_monotone_QT` compares `QT BOT` with `QT TOP`.
+- `CODE_QT_pair` is `CODE_pair` composed with injectivity.
+
+Q1 also adds the TOP strictness laws of free codes:
+
+```lean
+theorem EVAL_top : app EVAL TOP = TOP
+theorem QUOTE_top : app QUOTE TOP = TOP
+theorem QAPP_top_left (b : Behavior) : app (app QAPP TOP) b = TOP
+```
+
+They follow from `caseOf_top`.
+
+### Q2. QLESS on extensional codes
+
+These go in `QLess.lean`, with `prog m = .app (.const m) .oracle`:
+
+```lean
+theorem QLESS_QT (a m : Behavior) :
+    QLESS (QT a) (QT m) =
+      verdict (Completion.embed a ≤ meaning qlessTable (prog m))
+theorem QLESS_QT_le (a m : Behavior) : QLESS (QT a) (QT m) ≤ Completion.embed idB
+theorem QLESS_QT_closed (a m : Behavior) : ∃ b, QLESS (QT a) (QT m) = Completion.embed b
+theorem QLESS_QT_bot_right (a : Behavior) : QLESS (QT a) ⊥ = ⊥
+theorem QLESS_QT_error_right (a : Behavior) {y : Behavior} (hy : app CODE y = TOP) :
+    QLESS (QT a) y = Completion.embed TOP
+theorem QLESS_QT_pair_left {a b : Behavior} (h : a ≠ b) (y : Behavior) :
+    QLESS (QT a ⊔ QT b) y = Completion.embed TOP
+```
+
+- Instantiate `QLESS_eq` and the existing BOT and TOP lemmas at `termOf a`
+  and `termOf m`.
+- Rewrite `sem` with `denote_termOf`.
+- The pair law also uses `QT_injective`.
+
+### Q3. SEMI-typed answers
+
+Wrap each atom's output in `rawSemi`, the SEMI closure from
+`BasicTypes.lean`. The target is
+
+```lean
+theorem QLESS_semi (x y : Behavior) :
+    meaning qlessTable (.app (.const rawSemi) (ask x y)) = QLESS x y
+```
+
+so that `FIXES SEMI APP APP QLESS x y` holds for all arguments.
+- `atom_quote` survives, because `rawSemi_fixed_iff` fixes `I` and `BOT`.
+- Each instance `oracle F x y` is a finite join of SEMI values.
+- `IsSemi` is closed under binary joins, since `BOT <= I <= TOP` is a
+  chain. So `rawSemi` fixes every instance, and the two meanings agree
+  instance by instance.
+
+### Q4. CODE as a closure
+
+The first step is to prove or refute idempotence:
+
+```lean
+theorem CODE_idem (x : Behavior) : app CODE (app CODE x) = app CODE x
+```
+
+- `clash` is monotone, and `clash x` is `TOP` once `x` passes two distinct
+  code tests.
+- A garbage `x` (an `x` that is not a code, BOT or TOP) may give an
+  unexpected `clash x`. That case is the risk.
+
+If the proof fails, replace `CODE` by its closure `closure CODE`. Then prove
+`IsClosure` and transfer `CODE_quote`, `CODE_bot`, `CODE_top` and
+`CODE_pair`, because fixed points of an extensive map are fixed by its
+closure. Either way the oracle law follows from atoms applying `CODE`:
+
+```lean
+theorem QLESS_CODE (x y : Behavior) :
+    QLESS x y = meaning qlessTable (ask (app CODE x) (app CODE y))
+```
+
+### Q5. The SKJO model and a rule mirror
+
+New module `Hstar/PomagmaOracle.lean`. Classes are `OTerm`s over the
+completed constant, and relations are read through `meaning qlessTable`:
+
+```
+LESS t u    meaning t <= meaning u
+NLESS t u   not LESS t u
+EQUAL t u   meaning t = meaning u
+FIXES f x   EQUAL (APP f x) x
+CLOSED t    exists b, meaning t = embed b
+QT t        const (QT b), for CLOSED t with witness b
+```
+
+`QT` is well defined by injectivity of `embed`. State one named theorem per
+rule of quoting.theory and oracle.theory in oracle_design.md, plus the fact
+`NLESS I BOT`. Each rule reduces to Q1 to Q4 and `Completion.embed_le_iff`.
+The NORM rules wait for Q7, which changes the constant. Q5 therefore states
+the other rules first, over the QLESS-only model, and is restated once Q7
+lands.
+
+### Q6. Transfer of the existing theories to SKJO
+
+Every rule in pomagma's `order`, `sk`, `join`, `closures`, `types` and `a`
+theories must hold in the Q5 model, because variables range over classes
+that call the oracle. Rule families and their routes:
+
+1. **Identities without antecedents.** These follow instance by instance
+   from their H* counterparts, through a lemma
+   `meaning_le_of_forall_interp : (∀ o, interp o t ≤ interp o u) -> meaning t ≤ meaning u`.
+2. **Monotonicity, transitivity and antisymmetry.** These are
+   `osem_app_le` and order facts.
+3. **Least-fixed-point induction**, `LESS APP f x x / LESS APP Y f x`.
+   - Prove that `meaning (Y f)` is the supremum of the meanings of
+     `f^n BOT`, swapping two suprema with `embed_fixed`.
+   - Then induct with `osem_app_le`.
+4. **Inhabitant case splits of finite types** such as SEMI and BOOL. A
+   directed supremum of embedded values from a finite chain or lattice is
+   attained, so the case split survives.
+5. **Extensionality reflecting BOT**, `LESS APP f TOP BOT / LESS f BOT`.
+   Every instance of `f TOP` is `BOT`, so every instance of `f` is `BOT`.
+6. **Extensionality reflecting TOP**, `LESS TOP APP f BOT / LESS TOP f`.
+   This needs compactness of TOP in the completion:
+   `embed TOP <= sup of a directed family -> some member is TOP`.
+   Prove it or find a directed family below TOP whose supremum is TOP. If
+   compactness fails, the TOP rules must carry a CLOSED premise.
+7. **Rules with NLESS antecedents** are contrapositives of the families
+   above.
+
+Record theorem names per family, as [pomagma-rules.md](pomagma-rules.md)
+does for the SKJA rules.
+
+### Q7. NORM and extensional QAPP and QUOTE
+
+1. **Several completed constants.** Generalize `OTerm` to constants indexed
+   by a type `κ`, with approximants `X : ι → κ → Behavior` directed
+   pointwise. The current results are the case `κ = Unit`. The continuity
+   proofs are unchanged, because `interp` stays monotone in the family.
+2. **NORM.** Its approximant for a finite set `F` of terms joins the tests
+   `λc. eqC {t} (CODE c) (QT (denote t))` over `t ∈ F`. So
+   `meaning (NORM {t}) = embed (QT (denote t))`.
+3. **Targets:**
+
+```lean
+theorem QAPP_H_QT (f x : Behavior) :
+    meaning (QAPP_H (QT f) (QT x)) = Completion.embed (QT (app f x))
+theorem QUOTE_H_QT (x : Behavior) :
+    meaning (QUOTE_H (QT x)) = Completion.embed (QT (QT x))
+```
+
+   Here `QAPP_H = NORM ∘ QAPP` and `QUOTE_H = NORM ∘ QUOTE`.
+   - For `QAPP_H`: `QAPP (QT f) (QT x)` is the free code of
+     `app (termOf f) (termOf x)`, so NORM sends it to `QT (app f x)`.
+   - For `QUOTE_H`: `QUOTE (QT x)` is the free code of
+     `quoteTerm (termOf x)`, whose denotation is `QT x` by
+     `denote_quoteTerm`.
+
+Two optional follow-ups:
+- show that no behavior computes `QAPP_H` on codes, because it would decide
+  H* equality;
+- define NORM from QLESS by searching for the least equal code.
+
+### Q8. The subtest oracle O
+
+Derive the dissertation's `O {s} {t}` for a test `s` and an oracle test
+program `t`:
+
+```
+pass part:   QLESS {\x. s x} {\o x. s x (t o x)}
+error part:  each (\c. s (EVAL c) (t (EVAL c)))
+```
+
+- First prove the pointwise extensionality of the completed order on
+  `OTerm`s:
+
+```lean
+theorem embed_le_meaning_iff (b : Behavior) (u : OTerm) :
+    Completion.embed b ≤ meaning R u ↔
+      ∀ c : Code, Completion.embed (app b (ofCode c)) ≤ meaning R (.app u (.const (ofCode c)))
+```
+
+  This works by splitting a trace into its first argument and the rest. The
+  empty trace reduces to the argument `TOP`, because probes pad with `TOP`.
+- Then check the dissertation's pass, fail and error rules and its typing
+  rules for this definition, using the `testing-logic.md` verdict tables.
+
+### Q9. Strength
+
+- **Q9a (lower bound).**
+  - Reduce well-foundedness of computable trees to `qlessTable`. For a tree
+    code `e`, build a program with
+    `m_node = \o c. [c is a child] o {I} {m_child}`, where `a = \c. [c is a
+    child] I`.
+  - Then `(a, m_node) ∈ qlessTable` holds iff the subtree is well-founded:
+    the least fixed point answers `I` exactly on well-founded nodes.
+  - This uses `PartrecCompiler` and Mathlib's computability. It needs no
+    formal analytical hierarchy, and it gives Pi-1-1 hardness.
+- **Q9b (upper bound).** `qlessTable` is Pi-1-1, and its total Boolean
+  predicates are exactly Delta-1-1. Both need a formal analytical hierarchy,
+  which Mathlib lacks, so this is deferred.
+
+### Boundaries
+
+These are not planned.
+- Application of two arbitrary completed elements. Q5 only needs terms over
+  constants with directed approximants.
+- Codes modulo a theory T smaller than H*.

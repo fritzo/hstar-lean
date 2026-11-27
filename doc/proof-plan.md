@@ -358,6 +358,10 @@ not itself classify inhabitants or prove generic dispatch.
 Avoid identifying all natural values with constructor joins without proof,
 and never distribute an arbitrary function over joins in its argument.
 
+The quoting and oracle plan, tasks Q0 to Q9 in [todo.md](todo.md), builds a
+model of the proposed pomagma rules for extensional codes and QLESS. See
+[quoting-oracle.md](quoting-oracle.md#remaining-proofs).
+
 ## Verification and boundaries
 
 Each milestone should provide finite definitions, exact theorem names,
