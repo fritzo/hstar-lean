@@ -41,17 +41,40 @@ and is read as `m QLESS`. Both arguments are therefore free codes, and no
 four-atom code type is needed.
 
 A table `R` is a set of pairs `(a, m)`. Its finite subtables `F` are
-definable: `oracle F` is a join of equality tests on codes, and
-`oracle_quote` gives its exact answers. An oracle program means
+definable: `oracle F` is a join of equality tests on codes, guarded by the
+flat check `CODE`, and `oracle_quote` gives its exact answers.
+
+## Completed constants: `Hstar/CompletedConstants.lean`
+
+An `OTerm` is built from behaviors, one constant `oracle`, and application.
+Given a directed family `X` of definable approximants, a term means
 
 ```
-sem R m = sup over finite F <= R of embed (m (oracle F))
+osem X t = sup over i of embed (t with oracle := X i)
 ```
 
 in the completed observation order of `Hstar/ObservationCompletion.lean`.
+
+- `embed_app_le_iSup`: application preserves directed suprema in its
+  argument. This is `context_profile_cover` from
+  `Hstar/ObservationContinuity.lean`, lifted to the completion.
+- `osem_app_le`, `osem_fill_le`: the semantics is a precongruence.
+- `osem_le_iff_contextual`: the context lemma. The completed order equals
+  the contextual preorder over all `OTerm` contexts, where a term converges
+  when one of its instances converges.
+
+## The oracle: `Hstar/QLess.lean`
+
+The approximants `oracle F`, for finite `F <= R`, form a directed family.
+So `meaning R t` is the completed semantics of SKJO terms, and
+`le_iff_contextual` is its context lemma. A program `m` means
+`sem R m = meaning R (m oracle)`. `OTerm.abs` compiles an SKJO term `t` to a
+program with `sem_abs : sem R t.abs = meaning R t`.
+
 The table step `R |-> {(a, m) | embed a <= sem R m}` is monotone because
 `a` is oracle-free. `qlessTable` is its least fixed point (Mathlib's
-`OrderHom.lfp`).
+`OrderHom.lfp`). `QLESS x y` is the meaning of the SKJO term `oracle x y`
+over this table, for arbitrary behaviors `x` and `y`.
 
 Results:
 
@@ -61,7 +84,14 @@ Results:
   decides the H* order, and two questions decide H* equality.
 - `QLESS_congr`: QLESS respects H* equality of both arguments. This holds
   even though each finite oracle tests syntax.
+- `mem_qlessTable_fill`: QLESS is monotone in the meaning of its right
+  argument under every SKJO context.
 - `QLESS_query`: a right side may ask QLESS its own question, covariantly.
+- Partial and ill-formed arguments behave as in arithmetic on partial
+  numerals. `QLESS_bot_left` and `QLESS_bot_right` give `BOT`.
+  `QLESS_error_left`, `QLESS_error_right`, `QLESS_top_left` and
+  `QLESS_pair_left` give `TOP` whenever `CODE` raises the argument to TOP,
+  for example `TOP` or `{a} | {b}` with `a != b`.
 - `unstratifiedStep_ne`, `not_monotone_unstratifiedStep`: if the left
   argument may also call the oracle, no table is a fixed point. The witness
   is the diagonal program `d = \o. o {d} {BOT}`, built from the recursion
@@ -69,14 +99,15 @@ Results:
 
 ## Scope and open obligations
 
-1. `sem` substitutes finite oracles before evaluation, so it does not need
-   application on the completion. A context lemma relating `sem` to an
-   application on the completion is still open. Without it, no theorem
-   says that `sem` is a precongruence on oracle programs.
-2. Ill-typed arguments fail (`BOT`) instead of erroring (`TOP`).
+1. The completed semantics interprets terms over the oracle through their
+   approximants. Application of two arbitrary completed elements is still
+   not defined on the completion.
+2. `CODE` is extensive (`le_CODE`), and fixes codes and BOT. It is not
+   proved idempotent, so it is not yet shown to be a closure.
 3. Extensional codes, meaning codes modulo a free admissible theory T with
    quote congruence for E-graph and AffineStore equalities, still lack a
    model. `QLESS_congr` is the first piece: the oracle's answers already
    respect H* on both arguments.
-4. Neither the Pi-1-1 upper bound nor Delta-1-1 hardness of `qlessTable` is
+4. The dissertation's subtest oracle O is not yet derived from QLESS.
+5. Neither the Pi-1-1 upper bound nor Delta-1-1 hardness of `qlessTable` is
    stated. Mathlib lacks the hyperarithmetical hierarchy.

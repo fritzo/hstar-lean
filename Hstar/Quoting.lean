@@ -108,6 +108,94 @@ theorem EVAL_QAPP (f x : Term) :
       app (app EVAL (quote f)) (app EVAL (quote x)) := by
   rw [QAPP_quote, EVAL_quote, EVAL_quote, EVAL_quote]; rfl
 
+/-! ## The flat code check -/
+
+theorem caseOf_top (s k j a : Behavior) : caseOf ⊤ s k j a = ⊤ := by
+  simp only [caseOf, top_apply]
+
+theorem beq_top (a : Term) : app (app beqC (quote a)) ⊤ = ⊤ := by
+  rw [beqC_unfold]
+  cases a with
+  | s => rw [case_s, isS_apply, caseOf_top]
+  | k => rw [case_k, isK_apply, caseOf_top]
+  | j => rw [case_j, isJ_apply, caseOf_top]
+  | app x y => rw [case_app, eqApp_apply, caseOf_top]
+
+theorem eq_top (a : Term) : app (app eqC (quote a)) ⊤ = ⊤ := by
+  rw [eqC_apply, beq_top, top_apply, top_apply]
+
+/-- `\x c d. beqC c d BOT I (eqC c x (eqC d x TOP))`. -/
+def clashBody : Behavior :=
+  lam3 (cst beqC ⋆ v1 ⋆ v0 ⋆ cst ⊥ ⋆ cst idB ⋆ (cst eqC ⋆ v1 ⋆ v2 ⋆ (cst eqC ⋆ v0 ⋆ v2 ⋆ cst ⊤)))
+
+/-- `\x c. each (clashBody x c)`. -/
+def clashRow : Behavior := lam2 (cst each ⋆ (cst clashBody ⋆ v1 ⋆ v0))
+
+/-- `\x. each (clashRow x)` errors when `x` passes the tests of two distinct codes. -/
+def clash : Behavior := lam1 (cst each ⋆ (cst clashRow ⋆ v0))
+
+/-- `CODE x = x | clash x` raises ill-formed codes to TOP. -/
+def CODE : Behavior := lam1 (.const .j ⋆ v0 ⋆ (cst clash ⋆ v0))
+
+theorem clashBody_apply (x c d : Behavior) :
+    app (app (app clashBody x) c) d =
+      app (app (app (app (app beqC c) d) ⊥) idB)
+        (app (app (app eqC c) x) (app (app (app eqC d) x) ⊤)) := by
+  unfold clashBody; beta
+
+theorem clash_le_iff (x z : Behavior) :
+    app clash x ≤ z ↔ ∀ c d, app (app (app clashBody x) (quote c)) (quote d) ≤ z := by
+  have hrow (c : Behavior) : app (app clashRow x) c = app each (app (app clashBody x) c) := by
+    unfold clashRow; beta
+  have h : app clash x = app each (app clashRow x) := by unfold clash; beta
+  simp only [h, each_le, hrow]
+
+theorem CODE_apply (x : Behavior) : app CODE x = x ⊔ app clash x := by
+  unfold CODE; beta
+
+theorem clash_quote (a : Term) : app clash (quote a) = ⊥ := by
+  refine le_bot_iff.mp ((clash_le_iff _ _).mpr fun c d => le_of_eq ?_)
+  rw [clashBody_apply, beq_quote, eq_quote, eq_quote]
+  by_cases hcd : c = d
+  · simp [hcd, boolB, kB_apply, bot_apply]
+  · simp only [hcd, decide_false, boolB_false, id_app]
+    by_cases hca : c = a
+    · subst hca
+      simp [Ne.symm hcd, id_app, bot_apply]
+    · simp [hca, bot_apply]
+
+theorem clash_bot : app clash ⊥ = ⊥ := by
+  refine le_bot_iff.mp ((clash_le_iff _ _).mpr fun c d => le_of_eq ?_)
+  rw [clashBody_apply, beq_quote, eq_bot, bot_apply]
+  by_cases hcd : c = d
+  · simp [hcd, boolB, kB_apply, bot_apply]
+  · simp [hcd, id_app]
+
+theorem clash_pair {a b : Term} (h : a ≠ b) : app clash (quote a ⊔ quote b) = ⊤ := by
+  refine top_le_iff.mp ?_
+  have hle := (clash_le_iff (quote a ⊔ quote b) _).mp le_rfl a b
+  refine le_trans ?_ hle
+  rw [clashBody_apply, beq_quote]
+  simp only [h, decide_false, boolB_false, id_app]
+  have hb := app_mono (app_mono (le_refl (app eqC (quote b))) (le_sup_right : quote b ≤ quote a ⊔ quote b))
+    (le_refl ⊤)
+  have ha := app_mono (app_mono (le_refl (app eqC (quote a))) (le_sup_left : quote a ≤ quote a ⊔ quote b)) hb
+  refine le_trans ?_ ha
+  simp [eq_quote, id_app]
+
+theorem CODE_quote (a : Term) : app CODE (quote a) = quote a := by
+  rw [CODE_apply, clash_quote, sup_bot_eq]
+
+theorem CODE_bot : app CODE ⊥ = ⊥ := by rw [CODE_apply, clash_bot, sup_bot_eq]
+
+theorem CODE_top : app CODE ⊤ = ⊤ := by rw [CODE_apply, top_sup_eq]
+
+/-- A join of two distinct codes is ill-formed. -/
+theorem CODE_pair {a b : Term} (h : a ≠ b) : app CODE (quote a ⊔ quote b) = ⊤ := by
+  rw [CODE_apply, clash_pair h, sup_top_eq]
+
+theorem le_CODE (x : Behavior) : x ≤ app CODE x := by rw [CODE_apply]; exact le_sup_left
+
 /-! ## Quoting codes -/
 
 /-- `\r x y. qApp (qApp {qApp} (r x)) (r y)`. -/

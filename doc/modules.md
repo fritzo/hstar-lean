@@ -193,10 +193,16 @@ specification, see [A characterizations](a-characterizations.md).
   is no negation. [`TestingLogicComplexity.lean`](../Hstar/TestingLogicComplexity.lean)
   shows that passing a test is neither r.e. nor co-r.e. See
   [testing-logic.md](testing-logic.md).
+- [`CompletedConstants.lean`](../Hstar/CompletedConstants.lean): terms over
+  a constant given by a directed family of definable approximants. Their
+  completed semantics is a precongruence, and its order is the contextual
+  preorder (`osem_le_iff_contextual`), by finite-observation continuity.
 - [`Quoting.lean`](../Hstar/Quoting.lean): definable `EVAL`, `QAPP` and
   `QUOTE` on free Scott codes, the comonad computation equations, and
   Kleene's recursion theorem. Quoting is intensional: it does not factor
-  through behaviors, and `QAPP {EVAL} (QUOTE c) = c` fails.
+  through behaviors, and `QAPP {EVAL} (QUOTE c) = c` fails. The flat check
+  `CODE` fixes codes and BOT and raises TOP and joins of distinct codes
+  to TOP.
   [`QLess.lean`](../Hstar/QLess.lean): the oracle `QLESS` as the least
   fixed point of a stratified table step, its reflection law, and the
   diagonal showing that no unstratified table exists. See
