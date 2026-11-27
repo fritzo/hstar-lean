@@ -201,11 +201,22 @@ specification, see [A characterizations](a-characterizations.md).
   `QUOTE` on free Scott codes, the comonad computation equations, and
   Kleene's recursion theorem. Quoting is intensional: it does not factor
   through behaviors, and `QAPP {EVAL} (QUOTE c) = c` fails. The flat check
-  `CODE` fixes codes and BOT and raises TOP and joins of distinct codes
-  to TOP.
+  `CODE`, the closure of one check round `CODE1`, fixes codes and BOT and
+  raises TOP and joins of distinct codes to TOP.
+  [`ExtensionalCodes.lean`](../Hstar/ExtensionalCodes.lean): codes modulo
+  H*, `QT x = quote (termOf x)`, which are flat, proper, decoded by `EVAL`
+  and not monotone; TOP strictness of the code operations; and uniform
+  garbage showing that `CODE1` is not idempotent.
   [`QLess.lean`](../Hstar/QLess.lean): the oracle `QLESS` as the least
-  fixed point of a stratified table step, its reflection law, and the
-  diagonal showing that no unstratified table exists. See
+  fixed point of a stratified table step, its reflection law (also on `QT`
+  codes), SEMI-valued answers, invariance under `CODE`, and the diagonal
+  showing that no unstratified table exists.
+  [`OracleTransfer.lean`](../Hstar/OracleTransfer.lean): transfer of H*
+  rules to completed constants: instance-wise identities, pointwise
+  extensionality, BOT and TOP reflection, least-fixed-point induction, and
+  the non-compactness of TOP.
+  [`PomagmaOracle.lean`](../Hstar/PomagmaOracle.lean): the SKJO model of
+  the proposed `oracle.theory` rules, one theorem per rule. See
   [quoting-oracle.md](quoting-oracle.md).
 - [`PolynomialPayloads.lean`](../Hstar/PolynomialPayloads.lean): finite
   typed-payload maps commute with matching raw casts and yield closures.

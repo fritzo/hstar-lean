@@ -1,6 +1,7 @@
 module
 
-public import Hstar.Quoting
+public import Hstar.ExtensionalCodes
+public import Hstar.TestingLogic
 public import Hstar.CompletedConstants
 public import Mathlib.Order.FixedPoints
 
@@ -38,9 +39,12 @@ namespace Hstar.QLess
 open Observation Observation.Behavior
 open Hstar.Plotkin (idB id_app idB_ne_bot)
 open Hstar.PlotkinFlat (quote eqC eq_quote eq_bot)
-open Hstar.Quoting (CODE CODE_quote CODE_bot eq_top)
+open Hstar.Quoting (CODE CODE_quote CODE_bot CODE_idem eq_top)
+open Hstar.TestingLogic (IsSemi rawSemi_fixed_iff isSemi_rawSemi)
 open Hstar.ClosedLambda
 open scoped Hstar.ClosedLambda
+
+local notation "TOP" => (Top.top : Behavior)
 
 /-- A table of oracle answers: an SKJ term and an SKJ function of the oracle. -/
 abbrev Table := Set (Term × Term)
@@ -49,40 +53,67 @@ abbrev Table := Set (Term × Term)
 
 /-- `\x y. eqC {a} (CODE x) (eqC {m} (CODE y) I)` passes exactly on the codes
 `{a}` and `{m}`. -/
-def atom (p : Term × Term) : Behavior :=
+def preAtom (p : Term × Term) : Behavior :=
   lam2 (cst eqC ⋆ cst (quote p.1) ⋆ (cst CODE ⋆ v1)
     ⋆ (cst eqC ⋆ cst (quote p.2) ⋆ (cst CODE ⋆ v0) ⋆ cst idB))
 
-theorem atom_apply (p : Term × Term) (x y : Behavior) :
-    app (app (atom p) x) y =
+theorem preAtom_apply (p : Term × Term) (x y : Behavior) :
+    app (app (preAtom p) x) y =
       app (app (app eqC (quote p.1)) (app CODE x))
         (app (app (app eqC (quote p.2)) (app CODE y)) idB) := by
+  unfold preAtom; beta
+
+/-- `\x y. SEMI (preAtom p x y)`, whose answers are semibooleans. -/
+def atom (p : Term × Term) : Behavior := lam2 (cst rawSemi ⋆ (cst (preAtom p) ⋆ v1 ⋆ v0))
+
+theorem atom_apply' (p : Term × Term) (x y : Behavior) :
+    app (app (atom p) x) y = app rawSemi (app (app (preAtom p) x) y) := by
   unfold atom; beta
+
+theorem rawSemi_bot : app rawSemi ⊥ = ⊥ := (rawSemi_fixed_iff _).mpr (Or.inl rfl)
+
+theorem rawSemi_idB : app rawSemi idB = idB := (rawSemi_fixed_iff _).mpr (Or.inr (Or.inl rfl))
+
+theorem rawSemi_top : app rawSemi TOP = TOP := (rawSemi_fixed_iff _).mpr (Or.inr (Or.inr rfl))
+
+theorem atom_apply (p : Term × Term) (x y : Behavior) :
+    app (app (atom p) x) y =
+      app rawSemi (app (app (app eqC (quote p.1)) (app CODE x))
+        (app (app (app eqC (quote p.2)) (app CODE y)) idB)) := by
+  rw [atom_apply', preAtom_apply]
+
+theorem isSemi_atom (p : Term × Term) (x y : Behavior) : IsSemi (app (app (atom p) x) y) := by
+  rw [atom_apply']
+  exact isSemi_rawSemi _
+
+theorem atom_CODE (p : Term × Term) (x y : Behavior) :
+    app (app (atom p) (app CODE x)) (app CODE y) = app (app (atom p) x) y := by
+  rw [atom_apply, atom_apply, CODE_idem, CODE_idem]
 
 theorem atom_quote (p : Term × Term) (a m : Term) :
     app (app (atom p) (quote a)) (quote m) = if (a, m) = p then idB else ⊥ := by
   rw [atom_apply, CODE_quote, CODE_quote, eq_quote, eq_quote]
   obtain ⟨b, n⟩ := p
   simp only [Prod.mk.injEq]
-  split_ifs <;> subst_vars <;> simp_all [id_app, bot_apply]
+  split_ifs <;> subst_vars <;> simp_all [id_app, bot_apply, rawSemi_idB, rawSemi_bot]
 
 theorem atom_bot_left (p : Term × Term) (y : Behavior) : app (app (atom p) ⊥) y = ⊥ := by
-  rw [atom_apply, CODE_bot, eq_bot, bot_apply]
+  rw [atom_apply, CODE_bot, eq_bot, bot_apply, rawSemi_bot]
 
-theorem atom_error_left (p : Term × Term) {x : Behavior} (hx : app CODE x = ⊤) (y : Behavior) :
-    app (app (atom p) x) y = ⊤ := by
-  rw [atom_apply, hx, eq_top, top_apply]
+theorem atom_error_left (p : Term × Term) {x : Behavior} (hx : app CODE x = TOP) (y : Behavior) :
+    app (app (atom p) x) y = TOP := by
+  rw [atom_apply, hx, eq_top, top_apply, rawSemi_top]
 
 theorem atom_bot_right (p : Term × Term) (a : Term) : app (app (atom p) (quote a)) ⊥ = ⊥ := by
   rw [atom_apply, CODE_quote, CODE_bot, eq_bot, bot_apply, eq_quote]
-  split_ifs <;> simp [id_app, bot_apply]
+  split_ifs <;> simp [id_app, bot_apply, rawSemi_bot]
 
-theorem atom_error_right (p : Term × Term) (a : Term) {y : Behavior} (hy : app CODE y = ⊤) :
-    app (app (atom p) (quote a)) y = if a = p.1 then ⊤ else ⊥ := by
+theorem atom_error_right (p : Term × Term) (a : Term) {y : Behavior} (hy : app CODE y = TOP) :
+    app (app (atom p) (quote a)) y = if a = p.1 then TOP else ⊥ := by
   rw [atom_apply, CODE_quote, hy, eq_top, top_apply, eq_quote]
   by_cases h : p.1 = a
-  · simp [h, id_app]
-  · simp [h, Ne.symm h, bot_apply]
+  · simp [h, id_app, rawSemi_top]
+  · simp [h, Ne.symm h, bot_apply, rawSemi_bot]
 
 /-- The finite oracle: the join of the atoms of `F`. -/
 def oracle (F : Finset (Term × Term)) : Behavior := F.sup atom
@@ -311,26 +342,95 @@ theorem self_mem_qlessTable (a : Term) : (a, .app .k a) ∈ qlessTable :=
   (mem_qlessTable_const a a).mpr le_rfl
 
 theorem meaning_eq_top_of {R : Table} {x y : Behavior} (p : Term × Term) (hp : p ∈ R)
-    (h : app (app (atom p) x) y = ⊤) : meaning R (ask x y) = Completion.embed ⊤ := by
+    (h : app (app (atom p) x) y = TOP) : meaning R (ask x y) = Completion.embed TOP := by
   rw [meaning_ask]
   refine le_antisymm (iSup_le fun F => (Completion.embed_le_iff _ _).mpr le_top) ?_
   refine le_iSup_of_le (⟨{p}, by simpa using hp⟩ : Sub R) ?_
   simp [oracle_apply, h]
 
-theorem QLESS_error_left {x : Behavior} (hx : app CODE x = ⊤) (y : Behavior) :
-    QLESS x y = Completion.embed ⊤ :=
+theorem QLESS_error_left {x : Behavior} (hx : app CODE x = TOP) (y : Behavior) :
+    QLESS x y = Completion.embed TOP :=
   meaning_eq_top_of _ (self_mem_qlessTable .k) (atom_error_left _ hx y)
 
-theorem QLESS_error_right (a : Term) {y : Behavior} (hy : app CODE y = ⊤) :
-    QLESS (quote a) y = Completion.embed ⊤ :=
+theorem QLESS_error_right (a : Term) {y : Behavior} (hy : app CODE y = TOP) :
+    QLESS (quote a) y = Completion.embed TOP :=
   meaning_eq_top_of _ (self_mem_qlessTable a) (by rw [atom_error_right _ a hy]; simp)
 
-theorem QLESS_top_left (y : Behavior) : QLESS ⊤ y = Completion.embed ⊤ :=
+theorem QLESS_top_left (y : Behavior) : QLESS TOP y = Completion.embed TOP :=
   QLESS_error_left Quoting.CODE_top y
 
 theorem QLESS_pair_left {a b : Term} (h : a ≠ b) (y : Behavior) :
-    QLESS (quote a ⊔ quote b) y = Completion.embed ⊤ :=
+    QLESS (quote a ⊔ quote b) y = Completion.embed TOP :=
   QLESS_error_left (Quoting.CODE_pair h) y
+
+/-! ## Semiboolean answers and the code check -/
+
+theorem isSemi_sup {u v : Behavior} (hu : IsSemi u) (hv : IsSemi v) : IsSemi (u ⊔ v) := by
+  rcases hu with rfl | rfl | rfl
+  · simpa using hv
+  · rcases hv with rfl | rfl | rfl
+    · simp [IsSemi]
+    · simp [IsSemi]
+    · simp [IsSemi]
+  · simp [IsSemi]
+
+theorem isSemi_oracle (F : Finset (Term × Term)) (x y : Behavior) :
+    IsSemi (app (app (oracle F) x) y) := by
+  rw [oracle_apply]
+  induction F using Finset.induction_on with
+  | empty => exact Or.inl rfl
+  | insert p F _ ih => rw [Finset.sup_insert]; exact isSemi_sup (isSemi_atom p x y) ih
+
+/-- QLESS answers are semibooleans: `FIXES SEMI (QLESS x y)`. -/
+theorem QLESS_semi (x y : Behavior) :
+    meaning qlessTable (.app (.const rawSemi) (ask x y)) = QLESS x y := by
+  simp only [QLESS, meaning, OTerm.osem, OTerm.interp, ask]
+  congr 1
+  funext F
+  rw [approx, (rawSemi_fixed_iff _).mpr (isSemi_oracle F.1 x y)]
+
+/-- QLESS sees its arguments only through the code check. -/
+theorem QLESS_CODE (x y : Behavior) :
+    QLESS x y = meaning qlessTable (ask (app CODE x) (app CODE y)) := by
+  simp only [QLESS, meaning_ask, oracle_apply, atom_CODE]
+
+/-! ## QLESS on extensional codes -/
+
+/-- The oracle program `m`, applied to the oracle. -/
+def prog (m : Behavior) : OTerm := .app (.const m) .oracle
+
+open Quoting (QT QT_injective)
+
+/-- Reflection on extensional codes: `QLESS (QT a) (QT m) = [LESS a (m QLESS)]`. -/
+theorem QLESS_QT (a m : Behavior) :
+    QLESS (QT a) (QT m) = verdict (Completion.embed a ≤ meaning qlessTable (prog m)) := by
+  rw [QT, QT, QLESS_eq, denote_termOf]
+  simp only [sem, prog, denote_termOf]
+
+theorem verdict_le_embed_idB (P : Prop) : verdict P ≤ Completion.embed idB := by
+  classical
+  unfold verdict
+  rw [Completion.embed_le_iff]
+  split_ifs
+  · exact le_rfl
+  · exact _root_.bot_le
+
+theorem QLESS_QT_le (a m : Behavior) : QLESS (QT a) (QT m) ≤ Completion.embed idB := by
+  rw [QLESS_QT]
+  exact verdict_le_embed_idB _
+
+theorem QLESS_QT_closed (a m : Behavior) : ∃ b, QLESS (QT a) (QT m) = Completion.embed b := by
+  rw [QLESS_QT]
+  exact ⟨_, rfl⟩
+
+theorem QLESS_QT_bot_right (a : Behavior) : QLESS (QT a) ⊥ = ⊥ := QLESS_bot_right _
+
+theorem QLESS_QT_error_right (a : Behavior) {y : Behavior} (hy : app CODE y = TOP) :
+    QLESS (QT a) y = Completion.embed TOP := QLESS_error_right _ hy
+
+theorem QLESS_QT_pair_left {a b : Behavior} (h : a ≠ b) (y : Behavior) :
+    QLESS (QT a ⊔ QT b) y = Completion.embed TOP :=
+  QLESS_pair_left (fun he => h (QT_injective (congrArg quote he))) y
 
 /-! ## Without stratification there is no consistent table -/
 

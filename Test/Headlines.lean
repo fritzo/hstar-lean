@@ -6752,6 +6752,161 @@ info: 'Hstar.Quoting.CODE_pair' depends on axioms: [propext, Classical.choice, Q
 #guard_msgs in
 #print axioms Hstar.Quoting.CODE_pair
 /--
+info: Hstar.Quoting.CODE_idem : ∀ (x : Hstar.Observation.Behavior),
+  Hstar.Quoting.CODE.app (Hstar.Quoting.CODE.app x) = Hstar.Quoting.CODE.app x
+-/
+#guard_msgs in
+#check @Hstar.Quoting.CODE_idem
+/--
+info: 'Hstar.Quoting.CODE_idem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Quoting.CODE_idem
+/--
+info: Hstar.Quoting.not_CODE1_idem : ¬∀ (x : Hstar.Observation.Behavior),
+    Hstar.Quoting.CODE1.app (Hstar.Quoting.CODE1.app x) = Hstar.Quoting.CODE1.app x
+-/
+#guard_msgs in
+#check @Hstar.Quoting.not_CODE1_idem
+/--
+info: 'Hstar.Quoting.not_CODE1_idem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Quoting.not_CODE1_idem
+/--
+info: Hstar.Quoting.EVAL_top : Hstar.Quoting.EVAL.app ⊤ = ⊤
+-/
+#guard_msgs in
+#check @Hstar.Quoting.EVAL_top
+/--
+info: 'Hstar.Quoting.EVAL_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Quoting.EVAL_top
+/--
+info: Hstar.Quoting.QUOTE_top : Hstar.Quoting.QUOTE.app ⊤ = ⊤
+-/
+#guard_msgs in
+#check @Hstar.Quoting.QUOTE_top
+/--
+info: 'Hstar.Quoting.QUOTE_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Quoting.QUOTE_top
+/--
+info: Hstar.Quoting.QAPP_top_left : ∀ (b : Hstar.Observation.Behavior), (Hstar.Quoting.QAPP.app ⊤).app b = ⊤
+-/
+#guard_msgs in
+#check @Hstar.Quoting.QAPP_top_left
+/--
+info: 'Hstar.Quoting.QAPP_top_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Quoting.QAPP_top_left
+/--
+info: Hstar.Quoting.quote_le_quote_iff : ∀ (a b : Hstar.Term), Hstar.PlotkinFlat.quote a ≤ Hstar.PlotkinFlat.quote b ↔ a = b
+-/
+#guard_msgs in
+#check @Hstar.Quoting.quote_le_quote_iff
+/--
+info: 'Hstar.Quoting.quote_le_quote_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Quoting.quote_le_quote_iff
+/--
+info: Hstar.Quoting.EVAL_QT : ∀ (x : Hstar.Observation.Behavior), Hstar.Quoting.EVAL.app (Hstar.Quoting.QT x) = x
+-/
+#guard_msgs in
+#check @Hstar.Quoting.EVAL_QT
+/--
+info: 'Hstar.Quoting.EVAL_QT' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Quoting.EVAL_QT
+/--
+info: Hstar.Quoting.QT_le_QT_iff : ∀ (x y : Hstar.Observation.Behavior), Hstar.Quoting.QT x ≤ Hstar.Quoting.QT y ↔ x = y
+-/
+#guard_msgs in
+#check @Hstar.Quoting.QT_le_QT_iff
+/--
+info: 'Hstar.Quoting.QT_le_QT_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Quoting.QT_le_QT_iff
+/--
+info: Hstar.Quoting.QT_injective : Function.Injective Hstar.Quoting.QT
+-/
+#guard_msgs in
+#check @Hstar.Quoting.QT_injective
+/--
+info: 'Hstar.Quoting.QT_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Quoting.QT_injective
+/--
+info: Hstar.Quoting.not_QT_le_bot : ∀ (x : Hstar.Observation.Behavior), ¬Hstar.Quoting.QT x ≤ ⊥
+-/
+#guard_msgs in
+#check @Hstar.Quoting.not_QT_le_bot
+/--
+info: 'Hstar.Quoting.not_QT_le_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Quoting.not_QT_le_bot
+/--
+info: Hstar.Quoting.not_top_le_QT : ∀ (x : Hstar.Observation.Behavior), ¬⊤ ≤ Hstar.Quoting.QT x
+-/
+#guard_msgs in
+#check @Hstar.Quoting.not_top_le_QT
+/--
+info: 'Hstar.Quoting.not_top_le_QT' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Quoting.not_top_le_QT
+/--
+info: Hstar.Quoting.not_monotone_QT : ¬Monotone Hstar.Quoting.QT
+-/
+#guard_msgs in
+#check @Hstar.Quoting.not_monotone_QT
+/--
+info: 'Hstar.Quoting.not_monotone_QT' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Quoting.not_monotone_QT
+/--
+info: Hstar.Quoting.CODE_QT : ∀ (x : Hstar.Observation.Behavior),
+  Hstar.Quoting.CODE.app (Hstar.Quoting.QT x) = Hstar.Quoting.QT x
+-/
+#guard_msgs in
+#check @Hstar.Quoting.CODE_QT
+/--
+info: 'Hstar.Quoting.CODE_QT' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Quoting.CODE_QT
+/--
+info: @Hstar.Quoting.CODE_QT_pair : ∀ {x y : Hstar.Observation.Behavior},
+  x ≠ y → Hstar.Quoting.CODE.app (Hstar.Quoting.QT x ⊔ Hstar.Quoting.QT y) = ⊤
+-/
+#guard_msgs in
+#check @Hstar.Quoting.CODE_QT_pair
+/--
+info: 'Hstar.Quoting.CODE_QT_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Quoting.CODE_QT_pair
+/--
+info: Hstar.Quoting.eqC_QT : ∀ (x y : Hstar.Observation.Behavior),
+  (Hstar.PlotkinFlat.eqC.app (Hstar.Quoting.QT x)).app (Hstar.Quoting.QT y) = if x = y then Hstar.Plotkin.idB else ⊥
+-/
+#guard_msgs in
+#check @Hstar.Quoting.eqC_QT
+/--
+info: 'Hstar.Quoting.eqC_QT' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Quoting.eqC_QT
+/--
 info: @Hstar.Observation.Completion.embed_app_le_iSup : ∀ {ι : Sort u_1} [Nonempty ι] {X : ι → Hstar.Observation.Behavior},
   Directed (fun x1 x2 => x1 ≤ x2) X →
     ∀ (g : Hstar.Observation.Behavior) {y : Hstar.Observation.Behavior},
@@ -6970,6 +7125,367 @@ info: 'Hstar.QLess.QLESS_pair_left' depends on axioms: [propext, Classical.choic
 -/
 #guard_msgs in
 #print axioms Hstar.QLess.QLESS_pair_left
+/--
+info: Hstar.QLess.QLESS_semi : ∀ (x y : Hstar.Observation.Behavior),
+  Hstar.QLess.meaning Hstar.QLess.qlessTable
+      ((Hstar.Observation.OTerm.const Hstar.Observation.Behavior.rawSemi).app (Hstar.QLess.ask x y)) =
+    Hstar.QLess.QLESS x y
+-/
+#guard_msgs in
+#check @Hstar.QLess.QLESS_semi
+/--
+info: 'Hstar.QLess.QLESS_semi' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.QLESS_semi
+/--
+info: Hstar.QLess.QLESS_CODE : ∀ (x y : Hstar.Observation.Behavior),
+  Hstar.QLess.QLESS x y =
+    Hstar.QLess.meaning Hstar.QLess.qlessTable (Hstar.QLess.ask (Hstar.Quoting.CODE.app x) (Hstar.Quoting.CODE.app y))
+-/
+#guard_msgs in
+#check @Hstar.QLess.QLESS_CODE
+/--
+info: 'Hstar.QLess.QLESS_CODE' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.QLESS_CODE
+/--
+info: Hstar.QLess.QLESS_QT : ∀ (a m : Hstar.Observation.Behavior),
+  Hstar.QLess.QLESS (Hstar.Quoting.QT a) (Hstar.Quoting.QT m) =
+    Hstar.QLess.verdict
+      (Hstar.Observation.Completion.embed a ≤ Hstar.QLess.meaning Hstar.QLess.qlessTable (Hstar.QLess.prog m))
+-/
+#guard_msgs in
+#check @Hstar.QLess.QLESS_QT
+/--
+info: 'Hstar.QLess.QLESS_QT' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.QLESS_QT
+/--
+info: Hstar.QLess.QLESS_QT_le : ∀ (a m : Hstar.Observation.Behavior),
+  Hstar.QLess.QLESS (Hstar.Quoting.QT a) (Hstar.Quoting.QT m) ≤ Hstar.Observation.Completion.embed Hstar.Plotkin.idB
+-/
+#guard_msgs in
+#check @Hstar.QLess.QLESS_QT_le
+/--
+info: 'Hstar.QLess.QLESS_QT_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.QLESS_QT_le
+/--
+info: Hstar.QLess.QLESS_QT_closed : ∀ (a m : Hstar.Observation.Behavior),
+  ∃ b, Hstar.QLess.QLESS (Hstar.Quoting.QT a) (Hstar.Quoting.QT m) = Hstar.Observation.Completion.embed b
+-/
+#guard_msgs in
+#check @Hstar.QLess.QLESS_QT_closed
+/--
+info: 'Hstar.QLess.QLESS_QT_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.QLESS_QT_closed
+/--
+info: Hstar.QLess.QLESS_QT_bot_right : ∀ (a : Hstar.Observation.Behavior), Hstar.QLess.QLESS (Hstar.Quoting.QT a) ⊥ = ⊥
+-/
+#guard_msgs in
+#check @Hstar.QLess.QLESS_QT_bot_right
+/--
+info: 'Hstar.QLess.QLESS_QT_bot_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.QLESS_QT_bot_right
+/--
+info: Hstar.QLess.QLESS_QT_error_right : ∀ (a : Hstar.Observation.Behavior) {y : Hstar.Observation.Behavior},
+  Hstar.Quoting.CODE.app y = ⊤ → Hstar.QLess.QLESS (Hstar.Quoting.QT a) y = Hstar.Observation.Completion.embed ⊤
+-/
+#guard_msgs in
+#check @Hstar.QLess.QLESS_QT_error_right
+/--
+info: 'Hstar.QLess.QLESS_QT_error_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.QLESS_QT_error_right
+/--
+info: @Hstar.QLess.QLESS_QT_pair_left : ∀ {a b : Hstar.Observation.Behavior},
+  a ≠ b →
+    ∀ (y : Hstar.Observation.Behavior),
+      Hstar.QLess.QLESS (Hstar.Quoting.QT a ⊔ Hstar.Quoting.QT b) y = Hstar.Observation.Completion.embed ⊤
+-/
+#guard_msgs in
+#check @Hstar.QLess.QLESS_QT_pair_left
+/--
+info: 'Hstar.QLess.QLESS_QT_pair_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.QLESS_QT_pair_left
+/--
+info: @Hstar.Observation.OTerm.osem_le_of_forall_interp : ∀ {ι : Sort u_1} {X : ι → Hstar.Observation.Behavior}
+  {t u : Hstar.Observation.OTerm},
+  (∀ (o : Hstar.Observation.Behavior), Hstar.Observation.OTerm.interp o t ≤ Hstar.Observation.OTerm.interp o u) →
+    Hstar.Observation.OTerm.osem X t ≤ Hstar.Observation.OTerm.osem X u
+-/
+#guard_msgs in
+#check @Hstar.Observation.OTerm.osem_le_of_forall_interp
+/--
+info: 'Hstar.Observation.OTerm.osem_le_of_forall_interp' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.OTerm.osem_le_of_forall_interp
+/--
+info: @Hstar.Observation.OTerm.osem_le_iff_app : ∀ {ι : Sort u_1} {X : ι → Hstar.Observation.Behavior} [Nonempty ι],
+  Directed (fun x1 x2 => x1 ≤ x2) X →
+    ∀ (t u : Hstar.Observation.OTerm),
+      Hstar.Observation.OTerm.osem X t ≤ Hstar.Observation.OTerm.osem X u ↔
+        ∀ (c : Hstar.Observation.Code),
+          Hstar.Observation.OTerm.osem X (t.app (Hstar.Observation.OTerm.const (Hstar.Observation.Behavior.ofCode c))) ≤
+            Hstar.Observation.OTerm.osem X (u.app (Hstar.Observation.OTerm.const (Hstar.Observation.Behavior.ofCode c)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.OTerm.osem_le_iff_app
+/--
+info: 'Hstar.Observation.OTerm.osem_le_iff_app' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.OTerm.osem_le_iff_app
+/--
+info: @Hstar.Observation.OTerm.embed_le_osem_iff : ∀ {ι : Sort u_1} {X : ι → Hstar.Observation.Behavior} [Nonempty ι],
+  Directed (fun x1 x2 => x1 ≤ x2) X →
+    ∀ (b : Hstar.Observation.Behavior) (u : Hstar.Observation.OTerm),
+      Hstar.Observation.Completion.embed b ≤ Hstar.Observation.OTerm.osem X u ↔
+        ∀ (c : Hstar.Observation.Code),
+          Hstar.Observation.Completion.embed (b.app (Hstar.Observation.Behavior.ofCode c)) ≤
+            Hstar.Observation.OTerm.osem X (u.app (Hstar.Observation.OTerm.const (Hstar.Observation.Behavior.ofCode c)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.OTerm.embed_le_osem_iff
+/--
+info: 'Hstar.Observation.OTerm.embed_le_osem_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.OTerm.embed_le_osem_iff
+/--
+info: @Hstar.Observation.OTerm.osem_le_embed_bot_of_app_top : ∀ {ι : Sort u_1} {X : ι → Hstar.Observation.Behavior}
+  [Nonempty ι],
+  Directed (fun x1 x2 => x1 ≤ x2) X →
+    ∀ {t : Hstar.Observation.OTerm},
+      Hstar.Observation.OTerm.osem X (t.app (Hstar.Observation.OTerm.const ⊤)) ≤ Hstar.Observation.Completion.embed ⊥ →
+        Hstar.Observation.OTerm.osem X t ≤ Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.OTerm.osem_le_embed_bot_of_app_top
+/--
+info: 'Hstar.Observation.OTerm.osem_le_embed_bot_of_app_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.OTerm.osem_le_embed_bot_of_app_top
+/--
+info: @Hstar.Observation.OTerm.embed_top_le_osem_of_app_bot : ∀ {ι : Sort u_1} {X : ι → Hstar.Observation.Behavior}
+  [Nonempty ι],
+  Directed (fun x1 x2 => x1 ≤ x2) X →
+    ∀ {t : Hstar.Observation.OTerm},
+      Hstar.Observation.Completion.embed ⊤ ≤ Hstar.Observation.OTerm.osem X (t.app (Hstar.Observation.OTerm.const ⊥)) →
+        Hstar.Observation.Completion.embed ⊤ ≤ Hstar.Observation.OTerm.osem X t
+-/
+#guard_msgs in
+#check @Hstar.Observation.OTerm.embed_top_le_osem_of_app_bot
+/--
+info: 'Hstar.Observation.OTerm.embed_top_le_osem_of_app_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.OTerm.embed_top_le_osem_of_app_bot
+/--
+info: Hstar.Observation.not_compact_top : ∃ X,
+  Monotone X ∧
+    (∀ (n : ℕ), X n ≠ ⊤) ∧ ⨆ n, Hstar.Observation.Completion.embed (X n) = Hstar.Observation.Completion.embed ⊤
+-/
+#guard_msgs in
+#check @Hstar.Observation.not_compact_top
+/--
+info: 'Hstar.Observation.not_compact_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.not_compact_top
+/--
+info: @Hstar.Observation.OTerm.osem_Y_le : ∀ {ι : Sort u_1} {X : ι → Hstar.Observation.Behavior} [Nonempty ι],
+  Directed (fun x1 x2 => x1 ≤ x2) X →
+    ∀ {f x : Hstar.Observation.OTerm},
+      Hstar.Observation.OTerm.osem X (f.app x) ≤ Hstar.Observation.OTerm.osem X x →
+        Hstar.Observation.OTerm.osem X ((Hstar.Observation.OTerm.const Hstar.Observation.OTerm.Y).app f) ≤
+          Hstar.Observation.OTerm.osem X x
+-/
+#guard_msgs in
+#check @Hstar.Observation.OTerm.osem_Y_le
+/--
+info: 'Hstar.Observation.OTerm.osem_Y_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.OTerm.osem_Y_le
+/--
+info: Hstar.PomagmaOracle.rule_qless_pass : ∀ (a m : Hstar.Observation.Behavior),
+  Hstar.PomagmaOracle.LESS (Hstar.PomagmaOracle.K a)
+      (Hstar.PomagmaOracle.APP (Hstar.PomagmaOracle.K m) Hstar.PomagmaOracle.qless) →
+    Hstar.PomagmaOracle.EQUAL
+      (Hstar.PomagmaOracle.APP
+        (Hstar.PomagmaOracle.APP Hstar.PomagmaOracle.qless (Hstar.PomagmaOracle.K (Hstar.Quoting.QT a)))
+        (Hstar.PomagmaOracle.K (Hstar.Quoting.QT m)))
+      (Hstar.PomagmaOracle.K Hstar.Plotkin.idB)
+-/
+#guard_msgs in
+#check @Hstar.PomagmaOracle.rule_qless_pass
+/--
+info: 'Hstar.PomagmaOracle.rule_qless_pass' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaOracle.rule_qless_pass
+/--
+info: Hstar.PomagmaOracle.rule_qless_fail : ∀ (a m : Hstar.Observation.Behavior),
+  Hstar.PomagmaOracle.NLESS (Hstar.PomagmaOracle.K a)
+      (Hstar.PomagmaOracle.APP (Hstar.PomagmaOracle.K m) Hstar.PomagmaOracle.qless) →
+    Hstar.PomagmaOracle.EQUAL
+      (Hstar.PomagmaOracle.APP
+        (Hstar.PomagmaOracle.APP Hstar.PomagmaOracle.qless (Hstar.PomagmaOracle.K (Hstar.Quoting.QT a)))
+        (Hstar.PomagmaOracle.K (Hstar.Quoting.QT m)))
+      (Hstar.PomagmaOracle.K ⊥)
+-/
+#guard_msgs in
+#check @Hstar.PomagmaOracle.rule_qless_fail
+/--
+info: 'Hstar.PomagmaOracle.rule_qless_fail' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaOracle.rule_qless_fail
+/--
+info: Hstar.PomagmaOracle.rule_qless_le_I : ∀ (a m : Hstar.Observation.Behavior),
+  Hstar.PomagmaOracle.LESS
+    (Hstar.PomagmaOracle.APP
+      (Hstar.PomagmaOracle.APP Hstar.PomagmaOracle.qless (Hstar.PomagmaOracle.K (Hstar.Quoting.QT a)))
+      (Hstar.PomagmaOracle.K (Hstar.Quoting.QT m)))
+    (Hstar.PomagmaOracle.K Hstar.Plotkin.idB)
+-/
+#guard_msgs in
+#check @Hstar.PomagmaOracle.rule_qless_le_I
+/--
+info: 'Hstar.PomagmaOracle.rule_qless_le_I' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaOracle.rule_qless_le_I
+/--
+info: Hstar.PomagmaOracle.rule_qless_closed : ∀ (a m : Hstar.Observation.Behavior),
+  Hstar.PomagmaOracle.CLOSED
+    (Hstar.PomagmaOracle.APP
+      (Hstar.PomagmaOracle.APP Hstar.PomagmaOracle.qless (Hstar.PomagmaOracle.K (Hstar.Quoting.QT a)))
+      (Hstar.PomagmaOracle.K (Hstar.Quoting.QT m)))
+-/
+#guard_msgs in
+#check @Hstar.PomagmaOracle.rule_qless_closed
+/--
+info: 'Hstar.PomagmaOracle.rule_qless_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaOracle.rule_qless_closed
+/--
+info: Hstar.PomagmaOracle.rule_qless_bot : Hstar.PomagmaOracle.EQUAL
+  (Hstar.PomagmaOracle.APP Hstar.PomagmaOracle.qless (Hstar.PomagmaOracle.K ⊥)) (Hstar.PomagmaOracle.K ⊥)
+-/
+#guard_msgs in
+#check @Hstar.PomagmaOracle.rule_qless_bot
+/--
+info: 'Hstar.PomagmaOracle.rule_qless_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaOracle.rule_qless_bot
+/--
+info: Hstar.PomagmaOracle.rule_qless_top : Hstar.PomagmaOracle.EQUAL
+  (Hstar.PomagmaOracle.APP Hstar.PomagmaOracle.qless (Hstar.PomagmaOracle.K ⊤)) (Hstar.PomagmaOracle.K ⊤)
+-/
+#guard_msgs in
+#check @Hstar.PomagmaOracle.rule_qless_top
+/--
+info: 'Hstar.PomagmaOracle.rule_qless_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaOracle.rule_qless_top
+/--
+info: Hstar.PomagmaOracle.rule_qless_QT_bot : ∀ (a : Hstar.Observation.Behavior),
+  Hstar.PomagmaOracle.EQUAL
+    (Hstar.PomagmaOracle.APP
+      (Hstar.PomagmaOracle.APP Hstar.PomagmaOracle.qless (Hstar.PomagmaOracle.K (Hstar.Quoting.QT a)))
+      (Hstar.PomagmaOracle.K ⊥))
+    (Hstar.PomagmaOracle.K ⊥)
+-/
+#guard_msgs in
+#check @Hstar.PomagmaOracle.rule_qless_QT_bot
+/--
+info: 'Hstar.PomagmaOracle.rule_qless_QT_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaOracle.rule_qless_QT_bot
+/--
+info: Hstar.PomagmaOracle.rule_qless_QT_top : ∀ (a : Hstar.Observation.Behavior),
+  Hstar.PomagmaOracle.EQUAL
+    (Hstar.PomagmaOracle.APP
+      (Hstar.PomagmaOracle.APP Hstar.PomagmaOracle.qless (Hstar.PomagmaOracle.K (Hstar.Quoting.QT a)))
+      (Hstar.PomagmaOracle.K ⊤))
+    (Hstar.PomagmaOracle.K ⊤)
+-/
+#guard_msgs in
+#check @Hstar.PomagmaOracle.rule_qless_QT_top
+/--
+info: 'Hstar.PomagmaOracle.rule_qless_QT_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaOracle.rule_qless_QT_top
+/--
+info: Hstar.PomagmaOracle.rule_qless_pair : ∀ (a b : Hstar.Observation.Behavior),
+  Hstar.PomagmaOracle.NLESS (Hstar.PomagmaOracle.K a) (Hstar.PomagmaOracle.K b) →
+    Hstar.PomagmaOracle.EQUAL
+      (Hstar.PomagmaOracle.APP Hstar.PomagmaOracle.qless
+        (Hstar.PomagmaOracle.K (Hstar.Quoting.QT a ⊔ Hstar.Quoting.QT b)))
+      (Hstar.PomagmaOracle.K ⊤)
+-/
+#guard_msgs in
+#check @Hstar.PomagmaOracle.rule_qless_pair
+/--
+info: 'Hstar.PomagmaOracle.rule_qless_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaOracle.rule_qless_pair
+/--
+info: Hstar.PomagmaOracle.nless_I_bot : Hstar.PomagmaOracle.NLESS (Hstar.PomagmaOracle.K Hstar.Plotkin.idB)
+  (Hstar.PomagmaOracle.K ⊥)
+-/
+#guard_msgs in
+#check @Hstar.PomagmaOracle.nless_I_bot
+/--
+info: 'Hstar.PomagmaOracle.nless_I_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaOracle.nless_I_bot
+/--
+info: @Hstar.PomagmaOracle.rule_bot_reflect : ∀ {f : Hstar.Observation.OTerm},
+  Hstar.PomagmaOracle.LESS (Hstar.PomagmaOracle.APP f (Hstar.PomagmaOracle.K ⊤)) (Hstar.PomagmaOracle.K ⊥) →
+    Hstar.PomagmaOracle.LESS f (Hstar.PomagmaOracle.K ⊥)
+-/
+#guard_msgs in
+#check @Hstar.PomagmaOracle.rule_bot_reflect
+/--
+info: 'Hstar.PomagmaOracle.rule_bot_reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaOracle.rule_bot_reflect
+/--
+info: @Hstar.PomagmaOracle.rule_top_reflect : ∀ {f : Hstar.Observation.OTerm},
+  Hstar.PomagmaOracle.LESS (Hstar.PomagmaOracle.K ⊤) (Hstar.PomagmaOracle.APP f (Hstar.PomagmaOracle.K ⊥)) →
+    Hstar.PomagmaOracle.LESS (Hstar.PomagmaOracle.K ⊤) f
+-/
+#guard_msgs in
+#check @Hstar.PomagmaOracle.rule_top_reflect
+/--
+info: 'Hstar.PomagmaOracle.rule_top_reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaOracle.rule_top_reflect
 /--
 info: Hstar.QLess.unstratifiedStep_ne : ∀ (R : Hstar.QLess.Table), Hstar.QLess.unstratifiedStep R ≠ R
 -/

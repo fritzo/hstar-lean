@@ -104,13 +104,18 @@ Q1 -> Q2 -> Q5        Q3, Q4 -> Q5        Q7 -> Q5 (NORM rules)
 Q5 -> Q6              Q8 and Q9 need only the current QLess.lean
 ```
 
-Q0 to Q4 are short. Q6 contains the main open question, the compactness of
-TOP. The intended model codes H* classes, not terms: `{x}` is the Scott code
+Status: Q0 to Q4 are done. Q5 is done for the oracle.theory rules
+(`Hstar/PomagmaOracle.lean`). In Q6, the compactness question is settled
+negatively and the reflection and fixed-point families are transferred
+(`Hstar/OracleTransfer.lean`). In Q8, pointwise extensionality is done
+(`embed_le_osem_iff`). Q7, the rest of Q8, and Q9 remain open. The intended model codes H* classes, not terms: `{x}` is the Scott code
 of a fixed representative of the class of `x`. That covers every E-graph and
 AffineStore equation, so codes modulo a smaller admissible theory T are no
 longer needed by pomagma.
 
 ### Q0. Notation cleanup
+
+**Done.** Both files use the `TOP` local notation.
 
 `Quoting.lean` and `QLess.lean` write the top element with the Unicode down
 tack (U+22A4), which AGENTS.md forbids. Replace it with the project
@@ -119,6 +124,9 @@ the completion, writing `(Top.top : Completion)` where needed. The new
 modules below use `TOP` from the start.
 
 ### Q1. Extensional codes
+
+**Done** in `Hstar/ExtensionalCodes.lean`, with every target below, plus
+`quote_le_quote_iff` and `termOf_injective`.
 
 New module `Hstar/ExtensionalCodes.lean`, importing `Quoting`:
 
@@ -158,6 +166,8 @@ They follow from `caseOf_top`.
 
 ### Q2. QLESS on extensional codes
 
+**Done** in `QLess.lean`, with every target below.
+
 These go in `QLess.lean`, with `prog m = .app (.const m) .oracle`:
 
 ```lean
@@ -180,6 +190,8 @@ theorem QLESS_QT_pair_left {a b : Behavior} (h : a ≠ b) (y : Behavior) :
 
 ### Q3. SEMI-typed answers
 
+**Done.** `atom p = \x y. SEMI (preAtom p x y)`, and `QLESS_semi` holds.
+
 Wrap each atom's output in `rawSemi`, the SEMI closure from
 `BasicTypes.lean`. The target is
 
@@ -196,6 +208,16 @@ so that `FIXES SEMI APP APP QLESS x y` holds for all arguments.
   instance by instance.
 
 ### Q4. CODE as a closure
+
+**Refuted, then repaired.** One check round, now called `CODE1`, is not
+idempotent (`not_CODE1_idem`). The witness is uniform garbage: a behavior
+that ignores the four case arguments of a code gives every code test the
+same value `W`, so its clash is `W (W TOP)`. With `P = K^7 I` and
+`x = K^7 P`, `CODE1 x = x | P` but `CODE1 (CODE1 x)` lies above `I`, and `I`
+is not below `x | P` (apply TOP, then 14 BOTs). `CODE` is now
+`closure CODE1`, so `CODE_idem` holds, the old laws `CODE_quote`,
+`CODE_bot`, `CODE_top` and `CODE_pair` keep their names, and `QLESS_CODE`
+holds.
 
 The first step is to prove or refute idempotence:
 
@@ -220,6 +242,15 @@ theorem QLESS_CODE (x y : Behavior) :
 
 ### Q5. The SKJO model and a rule mirror
 
+**Done for oracle.theory** in `Hstar/PomagmaOracle.lean`: the rules
+`rule_qless_pass`, `rule_qless_fail`, `rule_qless_le_I`, `rule_qless_closed`,
+`rule_qless_bot`, `rule_qless_top`, `rule_qless_QT_bot`, `rule_qless_QT_top`,
+`rule_qless_pair`, and `nless_I_bot`. Classes in these rules are behavior
+constants, which is what CLOSED provides; `M_app_congr_left` and
+`M_app_congr_right` replace a CLOSED class by its witness. The quoting.theory
+rules except NORM are the behavior-level laws of Q1. The NORM rules wait for
+Q7.
+
 New module `Hstar/PomagmaOracle.lean`. Classes are `OTerm`s over the
 completed constant, and relations are read through `meaning qlessTable`:
 
@@ -240,6 +271,19 @@ the other rules first, over the QLESS-only model, and is restated once Q7
 lands.
 
 ### Q6. Transfer of the existing theories to SKJO
+
+**Partly done** in `Hstar/OracleTransfer.lean`.
+- Family 1: `osem_le_of_forall_interp`.
+- Family 2: `osem_app_le` and the order on `Completion`.
+- Family 3: `osem_Y_le`, least-fixed-point induction over SKJO classes.
+- Family 5: `osem_le_embed_bot_of_app_top`.
+- Family 6: TOP is **not** compact (`not_compact_top`). The family
+  `e | K e | ... | K^n e` with `e = \x. x BOT` is directed, no member is
+  TOP (apply `n+1` BOTs), and `K^k e` passes every trace of length `k`
+  because probes pad with TOP. The TOP rule still holds without a CLOSED
+  premise: `embed_top_le_osem_of_app_bot` follows from pointwise
+  extensionality, `osem_le_iff_app`.
+- Families 4 and 7, and the per-rule table for pomagma's theories, remain.
 
 Every rule in pomagma's `order`, `sk`, `join`, `closures`, `types` and `a`
 theories must hold in the Q5 model, because variables range over classes
@@ -272,6 +316,8 @@ does for the SKJA rules.
 
 ### Q7. NORM and extensional QAPP and QUOTE
 
+**Open.**
+
 1. **Several completed constants.** Generalize `OTerm` to constants indexed
    by a type `κ`, with approximants `X : ι → κ → Behavior` directed
    pointwise. The current results are the case `κ = Unit`. The continuity
@@ -302,6 +348,10 @@ Two optional follow-ups:
 
 ### Q8. The subtest oracle O
 
+**Partly done.** Pointwise extensionality is `OTerm.embed_le_osem_iff`
+and, for two SKJO terms, `OTerm.osem_le_iff_app`. Defining O and its rules
+remains.
+
 Derive the dissertation's `O {s} {t}` for a test `s` and an oracle test
 program `t`:
 
@@ -325,6 +375,8 @@ theorem embed_le_meaning_iff (b : Behavior) (u : OTerm) :
   rules for this definition, using the `testing-logic.md` verdict tables.
 
 ### Q9. Strength
+
+**Open.**
 
 - **Q9a (lower bound).**
   - Reduce well-foundedness of computable trees to `qlessTable`. For a tree

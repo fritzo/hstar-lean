@@ -1,0 +1,167 @@
+module
+
+public import Hstar.QLess
+import Hstar.OracleTransfer
+
+/-!
+# The SKJO model of pomagma's proposed oracle rules
+
+Classes are `OTerm`s over the completed oracle, read through
+`meaning qlessTable`. This module interprets the relations of pomagma's
+theory language and proves one theorem per rule of the proposed
+`oracle.theory` (pomagma-private `doc/oracle_design.md`):
+
+```
+LESS t u    meaning t <= meaning u
+EQUAL t u   meaning t = meaning u
+CLOSED t    meaning t = embed b for some behavior b
+```
+
+`QT` is applied only to CLOSED classes, whose meaning is a behavior, so the
+quoting rules reduce to the behavior-level laws in `ExtensionalCodes`.
+-/
+
+@[expose] public noncomputable section
+
+namespace Hstar.PomagmaOracle
+
+open Observation Observation.Behavior
+open Hstar.Plotkin (idB)
+open Hstar.Quoting (QT CODE CODE_top CODE_QT_pair QT_injective)
+open Hstar.QLess
+
+local notation "TOP" => (Top.top : Behavior)
+
+/-- The meaning of an SKJO class. -/
+abbrev M (t : OTerm) : Completion := meaning qlessTable t
+
+def LESS (t u : OTerm) : Prop := M t ≤ M u
+def NLESS (t u : OTerm) : Prop := ¬ LESS t u
+def EQUAL (t u : OTerm) : Prop := M t = M u
+def CLOSED (t : OTerm) : Prop := ∃ b, M t = Completion.embed b
+
+/-- `QLESS` as a class. -/
+abbrev qless : OTerm := .oracle
+
+/-- `APP x y`. -/
+abbrev APP (x y : OTerm) : OTerm := .app x y
+
+/-- A behavior as a class. -/
+abbrev K (b : Behavior) : OTerm := .const b
+
+@[simp] theorem M_K (b : Behavior) : M (K b) = Completion.embed b := OTerm.osem_const b
+
+theorem closed_const (b : Behavior) : CLOSED (K b) := ⟨b, M_K b⟩
+
+/-- `CLOSED x  CLOSED y / CLOSED APP x y`, for behavior constants. -/
+theorem closed_app_const (f x : Behavior) : CLOSED (APP (K f) (K x)) :=
+  ⟨app f x, by simp [M, OTerm.osem, OTerm.interp, iSup_const]⟩
+
+/-- A CLOSED class can be replaced by its witness inside any term. -/
+theorem M_app_congr_right {f t u : OTerm} (h : M t = M u) : M (APP f t) = M (APP f u) :=
+  le_antisymm (OTerm.osem_app_le (directed_approx _) le_rfl h.le)
+    (OTerm.osem_app_le (directed_approx _) le_rfl h.ge)
+
+theorem M_app_congr_left {f g t : OTerm} (h : M f = M g) : M (APP f t) = M (APP g t) :=
+  le_antisymm (OTerm.osem_app_le (directed_approx _) h.le le_rfl)
+    (OTerm.osem_app_le (directed_approx _) h.ge le_rfl)
+
+/-! ## oracle.theory -/
+
+theorem M_ask (x y : Behavior) : M (APP (APP qless (K x)) (K y)) = QLESS x y := rfl
+
+/-- `CLOSED a  CLOSED m  LESS a APP m QLESS / EQUAL APP APP QLESS QT a QT m I`. -/
+theorem rule_qless_pass (a m : Behavior)
+    (h : LESS (K a) (APP (K m) qless)) :
+    EQUAL (APP (APP qless (K (QT a))) (K (QT m))) (K idB) := by
+  classical
+  unfold EQUAL LESS at *
+  rw [M_ask, QLESS_QT, M_K]
+  rw [M_K] at h
+  unfold verdict
+  exact congrArg Completion.embed (ite_eq_left_iff.mpr fun hn => absurd h hn)
+
+/-- `CLOSED a  CLOSED m  NLESS a APP m QLESS / EQUAL APP APP QLESS QT a QT m BOT`. -/
+theorem rule_qless_fail (a m : Behavior)
+    (h : NLESS (K a) (APP (K m) qless)) :
+    EQUAL (APP (APP qless (K (QT a))) (K (QT m))) (K ⊥) := by
+  classical
+  unfold EQUAL NLESS LESS at *
+  rw [M_ask, QLESS_QT, M_K]
+  rw [M_K] at h
+  unfold verdict
+  exact congrArg Completion.embed (ite_eq_right_iff.mpr fun hp => absurd hp h)
+
+/-- `CLOSED a  CLOSED m / LESS APP APP QLESS QT a QT m I`. -/
+theorem rule_qless_le_I (a m : Behavior) :
+    LESS (APP (APP qless (K (QT a))) (K (QT m))) (K idB) := by
+  unfold LESS
+  rw [M_ask, M_K]
+  exact QLESS_QT_le a m
+
+/-- `CLOSED a  CLOSED m / CLOSED APP APP QLESS QT a QT m`. -/
+theorem rule_qless_closed (a m : Behavior) :
+    CLOSED (APP (APP qless (K (QT a))) (K (QT m))) :=
+  QLESS_QT_closed a m
+
+/-- A class whose every application to a code means `embed b` is `K b`
+applied, when `b` absorbs arguments. -/
+theorem M_eq_of_apps {t : OTerm} {b : Behavior} (hb : ∀ c, app b c = b)
+    (h : ∀ c : Code, M (APP t (K (ofCode c))) = Completion.embed b) : EQUAL t (K b) := by
+  have hX := directed_approx qlessTable
+  unfold EQUAL
+  apply le_antisymm
+  · refine (OTerm.osem_le_iff_app hX _ _).mpr fun c => (h c).le.trans ?_
+    simp [OTerm.osem, OTerm.interp, hb, iSup_const]
+  · rw [M_K]
+    refine (OTerm.embed_le_osem_iff hX b t).mpr fun c => ?_
+    rw [hb]
+    exact (h c).ge
+
+/-- `EQUAL APP QLESS BOT BOT`. -/
+theorem rule_qless_bot : EQUAL (APP qless (K ⊥)) (K ⊥) :=
+  M_eq_of_apps bot_apply fun c => by rw [M_ask, QLESS_bot_left, embed_bot]
+
+/-- `EQUAL APP QLESS TOP TOP`. -/
+theorem rule_qless_top : EQUAL (APP qless (K TOP)) (K TOP) :=
+  M_eq_of_apps top_apply fun _ => QLESS_top_left _
+
+/-- `CLOSED a / EQUAL APP APP QLESS QT a BOT BOT`. -/
+theorem rule_qless_QT_bot (a : Behavior) : EQUAL (APP (APP qless (K (QT a))) (K ⊥)) (K ⊥) := by
+  unfold EQUAL
+  rw [M_ask, QLESS_QT_bot_right, M_K, embed_bot]
+
+/-- `CLOSED a / EQUAL APP APP QLESS QT a TOP TOP`. -/
+theorem rule_qless_QT_top (a : Behavior) : EQUAL (APP (APP qless (K (QT a))) (K TOP)) (K TOP) := by
+  unfold EQUAL
+  rw [M_ask, QLESS_QT_error_right a CODE_top, M_K]
+
+/-- `CLOSED a  CLOSED b  NLESS a b / EQUAL APP QLESS JOIN QT a QT b TOP`. -/
+theorem rule_qless_pair (a b : Behavior) (h : NLESS (K a) (K b)) :
+    EQUAL (APP qless (K (QT a ⊔ QT b))) (K TOP) := by
+  have hab : a ≠ b := by
+    rintro rfl
+    exact h le_rfl
+  exact M_eq_of_apps top_apply fun c => QLESS_QT_pair_left hab _
+
+/-- `NLESS I BOT` holds in the model. -/
+theorem nless_I_bot : NLESS (K idB) (K ⊥) := by
+  unfold NLESS LESS
+  rw [M_K, M_K, Completion.embed_le_iff, le_bot_iff]
+  exact Hstar.Plotkin.idB_ne_bot
+
+/-! ## Transferred reflection rules -/
+
+/-- `LESS APP f TOP BOT / LESS f BOT` over SKJO classes. -/
+theorem rule_bot_reflect {f : OTerm} (h : LESS (APP f (K TOP)) (K ⊥)) : LESS f (K ⊥) := by
+  unfold LESS at *
+  rw [M_K] at *
+  exact OTerm.osem_le_embed_bot_of_app_top (directed_approx _) h
+
+/-- `LESS TOP APP f BOT / LESS TOP f` over SKJO classes. -/
+theorem rule_top_reflect {f : OTerm} (h : LESS (K TOP) (APP f (K ⊥))) : LESS (K TOP) f := by
+  unfold LESS at *
+  rw [M_K] at *
+  exact OTerm.embed_top_le_osem_of_app_bot (directed_approx _) h
+
+end Hstar.PomagmaOracle
