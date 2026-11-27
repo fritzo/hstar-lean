@@ -1,6 +1,7 @@
 module
 
 public import Hstar.QLess
+import Mathlib.Data.Fintype.Order
 import Hstar.OracleTransfer
 
 /-!
@@ -55,7 +56,7 @@ theorem closed_const (b : Behavior) : CLOSED (K b) := ⟨b, M_K b⟩
 
 /-- `CLOSED x  CLOSED y / CLOSED APP x y`, for behavior constants. -/
 theorem closed_app_const (f x : Behavior) : CLOSED (APP (K f) (K x)) :=
-  ⟨app f x, by simp [M, OTerm.osem, OTerm.interp, iSup_const]⟩
+  ⟨app f x, by simp [M, OTerm.osem, OTerm.interp]⟩
 
 /-- A CLOSED class can be replaced by its witness inside any term. -/
 theorem M_app_congr_right {f t u : OTerm} (h : M t = M u) : M (APP f t) = M (APP f u) :=
@@ -121,7 +122,7 @@ theorem M_eq_of_apps {t : OTerm} {b : Behavior} (hb : ∀ c, app b c = b)
   unfold EQUAL
   apply le_antisymm
   · refine (OTerm.osem_le_iff_app hX _ _).mpr fun c => (h c).le.trans ?_
-    simp [OTerm.osem, OTerm.interp, hb, iSup_const]
+    simp [OTerm.osem, OTerm.interp, hb]
   · rw [M_K]
     refine (OTerm.embed_le_osem_iff hX b t).mpr fun c => ?_
     rw [hb]
@@ -196,6 +197,54 @@ theorem rule_semi_cases {t : OTerm} (h : EQUAL (APP (K rawSemi) t) t) :
   unfold EQUAL at *
   rw [← h, M_K, M_K, M_K]
   exact iSup_embed_semi _ fun _ => isSemi_rawSemi _
+
+/-- A directed family with finitely many values has an attained supremum. -/
+theorem exists_iSup_embed_eq {ι : Sort*} [Nonempty ι] {v : ι → Behavior}
+    (hv : Directed (· ≤ ·) v) (hfin : (Set.range v).Finite) :
+    ∃ i, ⨆ j, Completion.embed (v j) = Completion.embed (v i) := by
+  have : Finite (Set.range v) := hfin.to_subtype
+  obtain ⟨z, hz⟩ := hv.finite_le (fun b : Set.range v => b.2.choose)
+  refine ⟨z, le_antisymm (iSup_le fun j => ?_) (le_iSup (fun j => Completion.embed (v j)) z)⟩
+  rw [Completion.embed_le_iff]
+  have h := hz ⟨v j, j, rfl⟩
+  rwa [(⟨v j, j, rfl⟩ : Set.range v).2.choose_spec] at h
+
+/-- Case splits over a finite type: if a closure `T` has finitely many fixed
+points, then every SKJO class fixed by `T` is CLOSED, with one of those
+fixed points as its value. This covers SEMI, BOOL and the other finite types
+of types.theory. -/
+theorem rule_finite_type {T : Behavior} (hT : TypeConstruction.IsClosure T)
+    (hfin : {b | app T b = b}.Finite) {t : OTerm} (h : EQUAL (APP (K T) t) t) :
+    ∃ b, app T b = b ∧ EQUAL t (K b) := by
+  unfold EQUAL at *
+  rw [← h]
+  have hv : Directed (· ≤ ·) fun F => app T (OTerm.interp (approx qlessTable F) t) :=
+    Directed.mono_comp (· ≤ ·) (fun _ _ hxy => app_mono le_rfl hxy)
+      (OTerm.directed_interp (directed_approx _) t)
+  have hrange : Set.range (fun F => app T (OTerm.interp (approx qlessTable F) t)) ⊆
+      {b | app T b = b} := by
+    rintro _ ⟨F, rfl⟩
+    exact hT.idempotent _
+  obtain ⟨i, hi⟩ := exists_iSup_embed_eq hv (hfin.subset hrange)
+  exact ⟨_, hT.idempotent _, by rw [M_K]; exact hi⟩
+
+theorem finite_bool_fixed : {b | app boolCast b = b}.Finite := by
+  refine (Set.toFinite ({⊥, Algebra.denote .k, falseSelector, TOP} : Set Behavior)).subset ?_
+  intro b hb
+  rcases (boolCast_fixed_iff b).mp hb with rfl | rfl | rfl | rfl <;> simp
+
+/-- `FIXES BOOL t / t = BOT or t = K or t = F or t = TOP`, over SKJO classes. -/
+theorem rule_bool_cases {t : OTerm} (h : EQUAL (APP (K boolCast) t) t) :
+    EQUAL t (K ⊥) ∨ EQUAL t (K (Algebra.denote .k)) ∨ EQUAL t (K falseSelector) ∨
+      EQUAL t (K TOP) := by
+  obtain ⟨b, hb, ht⟩ := rule_finite_type
+    (TypeConstruction.isClosure_of_extensive_idempotent boolCast_extensive boolCast_idempotent)
+    finite_bool_fixed h
+  rcases (boolCast_fixed_iff b).mp hb with rfl | rfl | rfl | rfl
+  · exact Or.inl ht
+  · exact Or.inr (Or.inl ht)
+  · exact Or.inr (Or.inr (Or.inl ht))
+  · exact Or.inr (Or.inr (Or.inr ht))
 
 /-! ## Transferred reflection rules -/
 

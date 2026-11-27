@@ -286,10 +286,11 @@ lands.
   because probes pad with TOP. The TOP rule still holds without a CLOSED
   premise: `embed_top_le_osem_of_app_bot` follows from pointwise
   extensionality, `osem_le_iff_app`.
-- Family 4 for SEMI: `rule_semi_cases` in `PomagmaOracle.lean`, from
-  `iSup_embed_semi`: a supremum of SEMI values is attained, with no
-  directedness needed. BOOL and the other finite types of types.theory
-  follow the same pattern but are not done.
+- Family 4: `rule_finite_type` in `PomagmaOracle.lean`. If a closure `T`
+  has finitely many fixed points, every SKJO class fixed by `T` is CLOSED
+  with one of them as value, because a directed family with finitely many
+  values attains its supremum. Instances: `rule_semi_cases` and
+  `rule_bool_cases`.
 - `rule_closed_app` proves the sk and join rule
   `CLOSED x  CLOSED y / CLOSED APP x y` over SKJO classes.
 - Family 7 and the per-rule table for pomagma's theories remain. The

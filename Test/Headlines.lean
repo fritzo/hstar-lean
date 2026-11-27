@@ -7516,6 +7516,36 @@ info: 'Hstar.PomagmaOracle.rule_semi_cases' depends on axioms: [propext, Classic
 #guard_msgs in
 #print axioms Hstar.PomagmaOracle.rule_semi_cases
 /--
+info: @Hstar.PomagmaOracle.rule_finite_type : ∀ {T : Hstar.Observation.Behavior},
+  Hstar.TypeConstruction.IsClosure T →
+    {b | T.app b = b}.Finite →
+      ∀ {t : Hstar.Observation.OTerm},
+        Hstar.PomagmaOracle.EQUAL (Hstar.PomagmaOracle.APP (Hstar.PomagmaOracle.K T) t) t →
+          ∃ b, T.app b = b ∧ Hstar.PomagmaOracle.EQUAL t (Hstar.PomagmaOracle.K b)
+-/
+#guard_msgs in
+#check @Hstar.PomagmaOracle.rule_finite_type
+/--
+info: 'Hstar.PomagmaOracle.rule_finite_type' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaOracle.rule_finite_type
+/--
+info: @Hstar.PomagmaOracle.rule_bool_cases : ∀ {t : Hstar.Observation.OTerm},
+  Hstar.PomagmaOracle.EQUAL (Hstar.PomagmaOracle.APP (Hstar.PomagmaOracle.K Hstar.Observation.Behavior.boolCast) t) t →
+    Hstar.PomagmaOracle.EQUAL t (Hstar.PomagmaOracle.K ⊥) ∨
+      Hstar.PomagmaOracle.EQUAL t (Hstar.PomagmaOracle.K (Hstar.Algebra.denote Hstar.Term.k)) ∨
+        Hstar.PomagmaOracle.EQUAL t (Hstar.PomagmaOracle.K Hstar.Observation.Behavior.falseSelector) ∨
+          Hstar.PomagmaOracle.EQUAL t (Hstar.PomagmaOracle.K ⊤)
+-/
+#guard_msgs in
+#check @Hstar.PomagmaOracle.rule_bool_cases
+/--
+info: 'Hstar.PomagmaOracle.rule_bool_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaOracle.rule_bool_cases
+/--
 info: @Hstar.PomagmaOracle.rule_closed_app : ∀ {t u : Hstar.Observation.OTerm},
   Hstar.PomagmaOracle.CLOSED t → Hstar.PomagmaOracle.CLOSED u → Hstar.PomagmaOracle.CLOSED (Hstar.PomagmaOracle.APP t u)
 -/
