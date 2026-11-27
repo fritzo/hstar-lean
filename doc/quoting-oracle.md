@@ -250,8 +250,9 @@ theorem QLESS_CODE (x y : Behavior) :
 `rule_qless_pair`, and `nless_I_bot`. Classes in these rules are behavior
 constants, which is what CLOSED provides; `M_app_congr_left` and
 `M_app_congr_right` replace a CLOSED class by its witness. The quoting.theory
-rules except NORM are the behavior-level laws of Q1. The NORM rules wait for
-Q7.
+`[E]` rules are `rule_eval_QT`, `rule_code_QT`, `rule_QT_nless_bot`,
+`rule_top_nless_QT`, `rule_QT_flat` and `rule_code_pair`. The NORM rules are
+`QAPP_H_QT` and `QUOTE_H_QT` in `Norm.lean`, over NORM alone.
 
 New module `Hstar/PomagmaOracle.lean`. Classes are `OTerm`s over the
 completed constant, and relations are read through `meaning qlessTable`:

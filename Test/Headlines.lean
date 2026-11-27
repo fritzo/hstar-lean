@@ -7624,6 +7624,81 @@ info: 'Hstar.PomagmaOracle.rule_bool_ext' depends on axioms: [propext, Classical
 #guard_msgs in
 #print axioms Hstar.PomagmaOracle.rule_bool_ext
 /--
+info: Hstar.PomagmaOracle.rule_eval_QT : ∀ (x : Hstar.Observation.Behavior),
+  Hstar.PomagmaOracle.EQUAL
+    (Hstar.PomagmaOracle.APP (Hstar.PomagmaOracle.K Hstar.Quoting.EVAL) (Hstar.PomagmaOracle.K (Hstar.Quoting.QT x)))
+    (Hstar.PomagmaOracle.K x)
+-/
+#guard_msgs in
+#check @Hstar.PomagmaOracle.rule_eval_QT
+/--
+info: 'Hstar.PomagmaOracle.rule_eval_QT' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaOracle.rule_eval_QT
+/--
+info: Hstar.PomagmaOracle.rule_code_QT : ∀ (x : Hstar.Observation.Behavior),
+  Hstar.PomagmaOracle.EQUAL
+    (Hstar.PomagmaOracle.APP (Hstar.PomagmaOracle.K Hstar.Quoting.CODE) (Hstar.PomagmaOracle.K (Hstar.Quoting.QT x)))
+    (Hstar.PomagmaOracle.K (Hstar.Quoting.QT x))
+-/
+#guard_msgs in
+#check @Hstar.PomagmaOracle.rule_code_QT
+/--
+info: 'Hstar.PomagmaOracle.rule_code_QT' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaOracle.rule_code_QT
+/--
+info: Hstar.PomagmaOracle.rule_QT_nless_bot : ∀ (x : Hstar.Observation.Behavior),
+  Hstar.PomagmaOracle.NLESS (Hstar.PomagmaOracle.K (Hstar.Quoting.QT x)) (Hstar.PomagmaOracle.K ⊥)
+-/
+#guard_msgs in
+#check @Hstar.PomagmaOracle.rule_QT_nless_bot
+/--
+info: 'Hstar.PomagmaOracle.rule_QT_nless_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaOracle.rule_QT_nless_bot
+/--
+info: Hstar.PomagmaOracle.rule_top_nless_QT : ∀ (x : Hstar.Observation.Behavior),
+  Hstar.PomagmaOracle.NLESS (Hstar.PomagmaOracle.K ⊤) (Hstar.PomagmaOracle.K (Hstar.Quoting.QT x))
+-/
+#guard_msgs in
+#check @Hstar.PomagmaOracle.rule_top_nless_QT
+/--
+info: 'Hstar.PomagmaOracle.rule_top_nless_QT' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaOracle.rule_top_nless_QT
+/--
+info: @Hstar.PomagmaOracle.rule_QT_flat : ∀ {x y : Hstar.Observation.Behavior},
+  Hstar.PomagmaOracle.LESS (Hstar.PomagmaOracle.K (Hstar.Quoting.QT x)) (Hstar.PomagmaOracle.K (Hstar.Quoting.QT y)) →
+    Hstar.PomagmaOracle.EQUAL (Hstar.PomagmaOracle.K x) (Hstar.PomagmaOracle.K y)
+-/
+#guard_msgs in
+#check @Hstar.PomagmaOracle.rule_QT_flat
+/--
+info: 'Hstar.PomagmaOracle.rule_QT_flat' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaOracle.rule_QT_flat
+/--
+info: @Hstar.PomagmaOracle.rule_code_pair : ∀ {x y : Hstar.Observation.Behavior},
+  Hstar.PomagmaOracle.NLESS (Hstar.PomagmaOracle.K x) (Hstar.PomagmaOracle.K y) →
+    Hstar.PomagmaOracle.EQUAL
+      (Hstar.PomagmaOracle.APP (Hstar.PomagmaOracle.K Hstar.Quoting.CODE)
+        (Hstar.PomagmaOracle.K (Hstar.Quoting.QT x ⊔ Hstar.Quoting.QT y)))
+      (Hstar.PomagmaOracle.K ⊤)
+-/
+#guard_msgs in
+#check @Hstar.PomagmaOracle.rule_code_pair
+/--
+info: 'Hstar.PomagmaOracle.rule_code_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaOracle.rule_code_pair
+/--
 info: @Hstar.PomagmaOracle.rule_type_ext : ∀ {T : Hstar.Observation.Behavior},
   Hstar.TypeConstruction.IsClosure T →
     ∀ {f g : Hstar.Observation.OTerm},

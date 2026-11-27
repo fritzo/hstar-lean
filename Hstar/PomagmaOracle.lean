@@ -76,6 +76,48 @@ theorem rule_closed_app {t u : OTerm} (ht : CLOSED t) (hu : CLOSED u) : CLOSED (
   rw [M_app_congr_left (t := u) (hb.trans (M_K b).symm),
     M_app_congr_right (f := K b) (hc.trans (M_K c).symm), hd]
 
+/-! ## quoting.theory -/
+
+theorem M_K_app (f x : Behavior) : M (APP (K f) (K x)) = Completion.embed (app f x) := by
+  simp [M, OTerm.osem, OTerm.interp]
+
+/-- `CLOSED x / EQUAL APP EVAL QT x x`. -/
+theorem rule_eval_QT (x : Behavior) : EQUAL (APP (K Quoting.EVAL) (K (QT x))) (K x) := by
+  unfold EQUAL
+  rw [M_K_app, Quoting.EVAL_QT, M_K]
+
+/-- `CLOSED x / FIXES CODE QT x`. -/
+theorem rule_code_QT (x : Behavior) : EQUAL (APP (K CODE) (K (QT x))) (K (QT x)) := by
+  unfold EQUAL
+  rw [M_K_app, Quoting.CODE_QT, M_K]
+
+/-- `CLOSED x / NLESS QT x BOT`. -/
+theorem rule_QT_nless_bot (x : Behavior) : NLESS (K (QT x)) (K ⊥) := by
+  unfold NLESS LESS
+  rw [M_K, M_K, Completion.embed_le_iff]
+  exact Quoting.not_QT_le_bot x
+
+/-- `CLOSED x / NLESS TOP QT x`. -/
+theorem rule_top_nless_QT (x : Behavior) : NLESS (K TOP) (K (QT x)) := by
+  unfold NLESS LESS
+  rw [M_K, M_K, Completion.embed_le_iff]
+  exact Quoting.not_top_le_QT x
+
+/-- `CLOSED x  CLOSED y  LESS QT x QT y / EQUAL x y`. -/
+theorem rule_QT_flat {x y : Behavior} (h : LESS (K (QT x)) (K (QT y))) : EQUAL (K x) (K y) := by
+  unfold LESS EQUAL at *
+  rw [M_K, M_K, Completion.embed_le_iff, Quoting.QT_le_QT_iff] at h
+  rw [h]
+
+/-- `CLOSED x  CLOSED y  NLESS x y / EQUAL APP CODE JOIN QT x QT y TOP`. -/
+theorem rule_code_pair {x y : Behavior} (h : NLESS (K x) (K y)) :
+    EQUAL (APP (K CODE) (K (QT x ⊔ QT y))) (K TOP) := by
+  have hxy : x ≠ y := by
+    rintro rfl
+    exact h le_rfl
+  unfold EQUAL
+  rw [M_K_app, CODE_QT_pair hxy, M_K]
+
 /-! ## oracle.theory -/
 
 theorem M_ask (x y : Behavior) : M (APP (APP qless (K x)) (K y)) = QLESS x y := rfl
