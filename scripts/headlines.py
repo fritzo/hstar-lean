@@ -272,6 +272,13 @@ SECTIONS = [
         "Hstar.Observation.Behavior.pair_universallyAdditive_iff",
         "Hstar.Observation.Behavior.pair_no_collapse_iff_mixed_test",
     ]),
+    ("Pomagma combinator verification lemmas", [
+        "Hstar.PomagmaRules.b_app_sup",
+        "Hstar.PomagmaRules.c_app_sup",
+        "Hstar.PomagmaRules.s_app_sup",
+        "Hstar.PomagmaRules.w_app_sup",
+        "Hstar.PomagmaRules.app_bot_le_fixed",
+    ]),
     ("Operational A task audit", [
         "Hstar.Polynomial.valid_two_handlers_at_one_handler",
         "Hstar.PomagmaRules.boox_comp_boool",

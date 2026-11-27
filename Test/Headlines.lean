@@ -3582,6 +3582,67 @@ info: 'Hstar.Observation.Behavior.pair_no_collapse_iff_mixed_test' depends on ax
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.pair_no_collapse_iff_mixed_test
 
+/-! ## Pomagma combinator verification lemmas -/
+
+/--
+info: Hstar.PomagmaRules.b_app_sup : ∀ (f g : Hstar.Observation.Behavior),
+  (Hstar.Algebra.denote Hstar.Term.b).app (f ⊔ g) =
+    (Hstar.Algebra.denote Hstar.Term.b).app f ⊔ (Hstar.Algebra.denote Hstar.Term.b).app g
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.b_app_sup
+/--
+info: 'Hstar.PomagmaRules.b_app_sup' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.b_app_sup
+/--
+info: Hstar.PomagmaRules.c_app_sup : ∀ (f g : Hstar.Observation.Behavior),
+  (Hstar.Algebra.denote Hstar.Term.c).app (f ⊔ g) =
+    (Hstar.Algebra.denote Hstar.Term.c).app f ⊔ (Hstar.Algebra.denote Hstar.Term.c).app g
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.c_app_sup
+/--
+info: 'Hstar.PomagmaRules.c_app_sup' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.c_app_sup
+/--
+info: Hstar.PomagmaRules.s_app_sup : ∀ (f g : Hstar.Observation.Behavior),
+  (Hstar.Algebra.denote Hstar.Term.s).app (f ⊔ g) =
+    (Hstar.Algebra.denote Hstar.Term.s).app f ⊔ (Hstar.Algebra.denote Hstar.Term.s).app g
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.s_app_sup
+/--
+info: 'Hstar.PomagmaRules.s_app_sup' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.s_app_sup
+/--
+info: Hstar.PomagmaRules.w_app_sup : ∀ (f g : Hstar.Observation.Behavior),
+  (Hstar.Algebra.denote Hstar.Term.w).app (f ⊔ g) =
+    (Hstar.Algebra.denote Hstar.Term.w).app f ⊔ (Hstar.Algebra.denote Hstar.Term.w).app g
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.w_app_sup
+/--
+info: 'Hstar.PomagmaRules.w_app_sup' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.w_app_sup
+/--
+info: Hstar.PomagmaRules.app_bot_le_fixed : ∀ (f : Hstar.Observation.Behavior), f.app ⊥ ≤ f.fixed
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.app_bot_le_fixed
+/--
+info: 'Hstar.PomagmaRules.app_bot_le_fixed' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.app_bot_le_fixed
+
 /-! ## Operational A task audit -/
 
 /--

@@ -61,6 +61,15 @@ The BOOX total-polynomial bridge was already present as
 and `proodCast` supply their interfaces. SEMI equals `semiCandidate` by
 `Observation.Behavior.rawSemi_eq_semiCandidate`.
 
+## Shared combinator verification lemmas
+
+The theorems `b_app_sup`, `c_app_sup`, `s_app_sup`, and `w_app_sup`
+prove that applying the respective combinators to a join distributes over
+the two alternatives. The proof uses extensionality and preservation of
+joins in the function position of application. The theorem
+`app_bot_le_fixed` bounds the first application to bottom by the least
+fixed point. These lemmas are in `Hstar.PomagmaRules`.
+
 ## A: reflection rules from order.theory
 
 | Hypotheses | Conclusion | Theorem |

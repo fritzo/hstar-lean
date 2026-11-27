@@ -43,6 +43,51 @@ private theorem tran_apply (f x y : Behavior) :
 private theorem copy_apply (f x : Behavior) :
     app (app (Algebra.denote .w) f) x = app (app f x) x := Algebra.w_apply f x
 
+-- Join preservation in the first argument of the basic combinators.
+
+theorem b_app_sup (f g : Behavior) :
+    app (Algebra.denote .b) (f ⊔ g) =
+      app (Algebra.denote .b) f ⊔ app (Algebra.denote .b) g := by
+  apply ext
+  intro x
+  apply ext
+  intro y
+  rw [sup_app, sup_app]
+  change app (Algebra.comp (f ⊔ g) x) y =
+    app (Algebra.comp f x) y ⊔ app (Algebra.comp g x) y
+  simp only [Observation.Behavior.comp_apply, sup_app]
+
+theorem c_app_sup (f g : Behavior) :
+    app (Algebra.denote .c) (f ⊔ g) =
+      app (Algebra.denote .c) f ⊔ app (Algebra.denote .c) g := by
+  apply ext
+  intro x
+  apply ext
+  intro y
+  simp only [sup_app, tran_apply]
+
+theorem s_app_sup (f g : Behavior) :
+    app (Algebra.denote .s) (f ⊔ g) =
+      app (Algebra.denote .s) f ⊔ app (Algebra.denote .s) g := by
+  apply ext
+  intro x
+  apply ext
+  intro y
+  simp only [sup_app, subs_apply]
+
+theorem w_app_sup (f g : Behavior) :
+    app (Algebra.denote .w) (f ⊔ g) =
+      app (Algebra.denote .w) f ⊔ app (Algebra.denote .w) g := by
+  apply ext
+  intro x
+  simp only [sup_app, copy_apply]
+
+theorem app_bot_le_fixed (f : Behavior) :
+    app f Bot.bot ≤ fixed f := by
+  calc
+    app f Bot.bot ≤ app f (fixed f) := app_mono le_rfl bot_le
+    _ = fixed f := (fixed_unfold f).symm
+
 -- A: order reflection, with precisely the source-rule hypotheses.
 
 theorem top_le_of_top_le_app_bot (f : Behavior) (h : ⊤ ≤ app f ⊥) : ⊤ ≤ f := by
