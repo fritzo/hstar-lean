@@ -25,6 +25,43 @@ Below, `f x` means application, `f ∘ g = λx. f (g x)`,
 `A f` is the admissible-pair binder: `ABIND r s. f r s`.
 Every bound occurrence uses the same pair `(r,s)` satisfying `r ∘ s ≤ I`.
 
+## Increasing automated coverage
+
+The goal is for every fact and rule in Pomagma's shipped theories to pass
+`make lean-test` with an audited proof. For the lambda calculus, the checker
+generates propositions over `Behavior` from the source rules. The generic
+group rules use a separate interpretation. New source rules should pass
+automatically when the shared tactic can use existing results. Put
+reusable mathematics in the relevant Hstar modules and add small
+statement bridges in [Hstar.PomagmaRules](../Hstar/PomagmaRules.lean).
+Pomagma owns the interpretation of its syntax and the proof-search tactic.
+
+Start with a failing sequent from `make lean-test` in the Pomagma checkout
+and inspect its proposition in `lean/PomagmaVerify/Generated.lean`.
+Check the exact hypotheses and conclusion against the existing library.
+A failed search can be a missing import, a difference in statement shape,
+or an open proof. For example, `FIXES SEMI I` says the cast `SEMI` fixes the
+identity combinator `I`. Its proof already follows from
+`rawSemi_eq_semiCandidate` and `semiCandidate_identity`. Import and
+normalize such families together.
+
+- For type casts and closures, start with the [type rule review](types-review.md),
+  `closure_closure`, and `intersection_fixed_iff`. Use the defining equations
+  to align the generated statement with the existing cast or closure theorem.
+- For the admissible-pair binder `A`, start with `pair_le_aConstructor` and
+  `aConstructor_callback_trace_iff`. Check how the compiled abstraction
+  denotes the callback before proving a stronger algebraic law.
+- For the remaining combinator, join, and order rules, use generic
+  application and extensionality lemmas first. Treat divergence claims as
+  separate proof obligations about contextual behavior.
+- In Pomagma's tactic, apply `fixed_comp` in a directed step. This theorem
+  rotates the two factors of a least fixed point, so repeated simplification
+  can keep rotating the factors instead of terminating.
+
+Validate a new Hstar lemma with the audit below, then rerun `make lean-test`
+from the Pomagma checkout. Compare the passing sequents and proof time at
+the same search budget.
+
 ## Constant correspondence and signature bridges
 
 | Pomagma | Lean behavior | Partial signature bridge | Internal slots |

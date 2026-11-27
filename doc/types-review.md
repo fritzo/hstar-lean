@@ -1,6 +1,6 @@
 # Basic type rule review
 
-Every rule in the current private Pomagma `types.theory` has a checked
+Every rule in the reviewed revision of Pomagma's `types.theory` has a checked
 counterpart in the concrete H* observation semantics. All casts have explicit
 finite SKJ definitions. This validates these particular types; it does not
 prove the general conjectured definable types theorem or a generic dispatch

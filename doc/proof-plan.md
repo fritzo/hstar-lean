@@ -129,6 +129,10 @@ nonexistence remain in [todo.md](todo.md).
 
 ## Pomagma rule audit
 
+The [automated coverage plan](pomagma-rules.md#increasing-automated-coverage)
+describes how to connect these proofs to the generated Pomagma obligations
+and where to address the remaining gaps.
+
 All nine remaining reducer cross shortcuts from R1 are proved in
 `PomagmaRules`: BOOX after BOOOL/SUUM/MAAYBE, the three reverse
 compositions, and PROOD after BOOOL/SUUM/MAAYBE. The new
