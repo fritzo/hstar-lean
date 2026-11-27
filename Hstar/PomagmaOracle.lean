@@ -260,4 +260,67 @@ theorem rule_top_reflect {f : OTerm} (h : LESS (K TOP) (APP f (K ⊥))) : LESS (
   rw [M_K] at *
   exact OTerm.embed_top_le_osem_of_app_bot (directed_approx _) h
 
+/-- `COMP f g = B f g`. -/
+abbrev COMP (f g : OTerm) : OTerm := APP (APP (K (Algebra.denote .b)) f) g
+
+theorem M_comp_apply (f g x : OTerm) : M (APP (COMP f g) x) = M (APP f (APP g x)) := by
+  apply le_antisymm <;> refine OTerm.osem_le_of_forall_interp fun o => le_of_eq ?_
+  · exact Algebra.b_apply (D := Behavior) _ _ _
+  · exact (Algebra.b_apply (D := Behavior) _ _ _).symm
+
+/-- `LESS TOP COMP f g  LESS APP g BOT BOT / LESS TOP f`. -/
+theorem rule_comp_top {f g : OTerm} (h1 : LESS (K TOP) (COMP f g))
+    (h2 : LESS (APP g (K ⊥)) (K ⊥)) : LESS (K TOP) f := by
+  have hX := directed_approx qlessTable
+  apply rule_top_reflect
+  unfold LESS at *
+  calc M (K TOP) = M (APP (K TOP) (K ⊥)) := by simp [M, OTerm.osem, OTerm.interp, top_apply]
+    _ ≤ M (APP (COMP f g) (K ⊥)) := OTerm.osem_app_le hX h1 le_rfl
+    _ = M (APP f (APP g (K ⊥))) := M_comp_apply _ _ _
+    _ ≤ M (APP f (K ⊥)) := OTerm.osem_app_le hX le_rfl h2
+
+/-- `LESS COMP f g BOT  LESS TOP APP g TOP / LESS f BOT`. -/
+theorem rule_comp_bot {f g : OTerm} (h1 : LESS (COMP f g) (K ⊥))
+    (h2 : LESS (K TOP) (APP g (K TOP))) : LESS f (K ⊥) := by
+  have hX := directed_approx qlessTable
+  apply rule_bot_reflect
+  unfold LESS at *
+  calc M (APP f (K TOP)) ≤ M (APP f (APP g (K TOP))) := OTerm.osem_app_le hX le_rfl h2
+    _ = M (APP (COMP f g) (K TOP)) := (M_comp_apply _ _ _).symm
+    _ ≤ M (APP (K ⊥) (K TOP)) := OTerm.osem_app_le hX h1 le_rfl
+    _ = M (K ⊥) := by simp [M, OTerm.osem, OTerm.interp, bot_apply]
+
+/-- `SUBS f g = S f g`. -/
+abbrev SUBS (f g : OTerm) : OTerm := APP (APP (K (Algebra.denote .s)) f) g
+
+theorem M_subs_apply (f g x : OTerm) : M (APP (SUBS f g) x) = M (APP (APP f x) (APP g x)) := by
+  apply le_antisymm <;> refine OTerm.osem_le_of_forall_interp fun o => le_of_eq ?_
+  · exact Algebra.s_apply (D := Behavior) _ _ _
+  · exact (Algebra.s_apply (D := Behavior) _ _ _).symm
+
+/-- `LESS TOP SUBS f g  LESS APP g BOT BOT / LESS TOP f`. -/
+theorem rule_subs_top {f g : OTerm} (h1 : LESS (K TOP) (SUBS f g))
+    (h2 : LESS (APP g (K ⊥)) (K ⊥)) : LESS (K TOP) f := by
+  have hX := directed_approx qlessTable
+  apply rule_top_reflect
+  apply rule_top_reflect
+  unfold LESS at *
+  calc M (K TOP) = M (APP (K TOP) (K ⊥)) := by simp [M, OTerm.osem, OTerm.interp, top_apply]
+    _ ≤ M (APP (SUBS f g) (K ⊥)) := OTerm.osem_app_le hX h1 le_rfl
+    _ = M (APP (APP f (K ⊥)) (APP g (K ⊥))) := M_subs_apply _ _ _
+    _ ≤ M (APP (APP f (K ⊥)) (K ⊥)) := OTerm.osem_app_le hX le_rfl h2
+
+/-- `LESS SUBS f g BOT  LESS TOP APP g TOP / LESS f BOT`. -/
+theorem rule_subs_bot {f g : OTerm} (h1 : LESS (SUBS f g) (K ⊥))
+    (h2 : LESS (K TOP) (APP g (K TOP))) : LESS f (K ⊥) := by
+  have hX := directed_approx qlessTable
+  apply rule_bot_reflect
+  apply rule_bot_reflect
+  unfold LESS at *
+  calc M (APP (APP f (K TOP)) (K TOP)) ≤ M (APP (APP f (K TOP)) (APP g (K TOP))) :=
+        OTerm.osem_app_le hX le_rfl h2
+    _ = M (APP (SUBS f g) (K TOP)) := (M_subs_apply _ _ _).symm
+    _ ≤ M (APP (K ⊥) (K TOP)) := OTerm.osem_app_le hX h1 le_rfl
+    _ = M (K ⊥) := by simp [M, OTerm.osem, OTerm.interp, bot_apply]
+
 end Hstar.PomagmaOracle

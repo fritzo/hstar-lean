@@ -151,7 +151,7 @@ monotonicity, Y and V induction, BOT and TOP reflection, SEMI case splits,
 `CLOSED APP`. TOP is not compact (`not_compact_top`), but the TOP rule holds
 by pointwise extensionality. Finite-type case splits hold for every closure
 with finitely many fixed points (`rule_finite_type`). Remaining: the
-COMP/SUBS/TRAN/W reflection rules of order.theory, NLESS
+TRAN and W reflection rules of order.theory, NLESS
 contrapositives, and a per-rule table.
 
 **Q7b (joint model).** Complete QLESS and NORM together, as a pair of

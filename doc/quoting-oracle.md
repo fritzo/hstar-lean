@@ -293,9 +293,11 @@ lands.
   `rule_bool_cases`.
 - `rule_closed_app` proves the sk and join rule
   `CLOSED x  CLOSED y / CLOSED APP x y` over SKJO classes.
-- Family 7 and the per-rule table for pomagma's theories remain. The
-  remaining order.theory rules reflect TOP and BOT through COMP, SUBS, TRAN
-  and W, and should reduce to `osem_le_iff_app`.
+- `rule_comp_top`, `rule_comp_bot`, `rule_subs_top` and `rule_subs_bot`
+  prove the COMP and SUBS reflection rules of order.theory from the APP
+  ones and instance-wise `B` and `S` equations.
+- Family 7, the TRAN and W reflection rules, and a per-rule table for
+  pomagma's theories remain.
 
 Every rule in pomagma's `order`, `sk`, `join`, `closures`, `types` and `a`
 theories must hold in the Q5 model, because variables range over classes
