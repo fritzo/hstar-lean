@@ -301,9 +301,13 @@ lands.
   order.theory.
 - Family 7 needs no proof in this model: `NLESS` is `not LESS`, so each
   contrapositive of a proved rule holds classically.
-- A per-rule table for all of pomagma's theories remains, in particular the
-  types.theory extensionality rules over finite types, which should follow
-  from `rule_finite_type` and `osem_le_iff_app`.
+- `rule_type_ext` proves type extensionality for every closure `T`: if
+  `f` and `g` agree in order on the fixed points of `T`, then
+  `LESS COMP f T COMP g T`. `rule_bool_ext` is the BOOL rule of
+  types.theory in its four-case form.
+- A per-rule table for all of pomagma's theories remains. The other
+  types.theory extensionality rules (BOOOL, MAYBE, SUM, NUM, PROD) need the
+  fixed-point characterizations of those types, or an induction for NUM.
 
 Every rule in pomagma's `order`, `sk`, `join`, `closures`, `types` and `a`
 theories must hold in the Q5 model, because variables range over classes

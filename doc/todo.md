@@ -152,7 +152,9 @@ monotonicity, Y and V induction, BOT and TOP reflection, SEMI case splits,
 by pointwise extensionality. Finite-type case splits hold for every closure
 with finitely many fixed points (`rule_finite_type`), and every reflection
 rule of order.theory holds. NLESS contrapositives hold classically.
-Remaining: the types.theory extensionality rules and a per-rule table.
+Type extensionality holds for every closure
+(`rule_type_ext`), with BOOL as `rule_bool_ext`. Remaining: the other
+types.theory instances and a per-rule table.
 
 **Q7b (joint model).** Complete QLESS and NORM together, as a pair of
 approximant families.

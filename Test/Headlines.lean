@@ -7602,6 +7602,46 @@ info: 'Hstar.PomagmaOracle.rule_w_bot' depends on axioms: [propext, Classical.ch
 #guard_msgs in
 #print axioms Hstar.PomagmaOracle.rule_w_bot
 /--
+info: @Hstar.PomagmaOracle.rule_bool_ext : ∀ {f g : Hstar.Observation.OTerm},
+  Hstar.PomagmaOracle.LESS (Hstar.PomagmaOracle.APP f (Hstar.PomagmaOracle.K ⊤))
+      (Hstar.PomagmaOracle.APP g (Hstar.PomagmaOracle.K ⊤)) →
+    Hstar.PomagmaOracle.LESS (Hstar.PomagmaOracle.APP f (Hstar.PomagmaOracle.K (Hstar.Algebra.denote Hstar.Term.k)))
+        (Hstar.PomagmaOracle.APP g (Hstar.PomagmaOracle.K (Hstar.Algebra.denote Hstar.Term.k))) →
+      Hstar.PomagmaOracle.LESS
+          (Hstar.PomagmaOracle.APP f (Hstar.PomagmaOracle.K Hstar.Observation.Behavior.falseSelector))
+          (Hstar.PomagmaOracle.APP g (Hstar.PomagmaOracle.K Hstar.Observation.Behavior.falseSelector)) →
+        Hstar.PomagmaOracle.LESS (Hstar.PomagmaOracle.APP f (Hstar.PomagmaOracle.K ⊥))
+            (Hstar.PomagmaOracle.APP g (Hstar.PomagmaOracle.K ⊥)) →
+          Hstar.PomagmaOracle.LESS
+            (Hstar.PomagmaOracle.COMP f (Hstar.PomagmaOracle.K Hstar.Observation.Behavior.boolCast))
+            (Hstar.PomagmaOracle.COMP g (Hstar.PomagmaOracle.K Hstar.Observation.Behavior.boolCast))
+-/
+#guard_msgs in
+#check @Hstar.PomagmaOracle.rule_bool_ext
+/--
+info: 'Hstar.PomagmaOracle.rule_bool_ext' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaOracle.rule_bool_ext
+/--
+info: @Hstar.PomagmaOracle.rule_type_ext : ∀ {T : Hstar.Observation.Behavior},
+  Hstar.TypeConstruction.IsClosure T →
+    ∀ {f g : Hstar.Observation.OTerm},
+      (∀ (b : Hstar.Observation.Behavior),
+          T.app b = b →
+            Hstar.PomagmaOracle.LESS (Hstar.PomagmaOracle.APP f (Hstar.PomagmaOracle.K b))
+              (Hstar.PomagmaOracle.APP g (Hstar.PomagmaOracle.K b))) →
+        Hstar.PomagmaOracle.LESS (Hstar.PomagmaOracle.COMP f (Hstar.PomagmaOracle.K T))
+          (Hstar.PomagmaOracle.COMP g (Hstar.PomagmaOracle.K T))
+-/
+#guard_msgs in
+#check @Hstar.PomagmaOracle.rule_type_ext
+/--
+info: 'Hstar.PomagmaOracle.rule_type_ext' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaOracle.rule_type_ext
+/--
 info: @Hstar.PomagmaOracle.rule_semi_cases : ∀ {t : Hstar.Observation.OTerm},
   Hstar.PomagmaOracle.EQUAL (Hstar.PomagmaOracle.APP (Hstar.PomagmaOracle.K Hstar.Observation.Behavior.rawSemi) t) t →
     Hstar.PomagmaOracle.EQUAL t (Hstar.PomagmaOracle.K ⊥) ∨

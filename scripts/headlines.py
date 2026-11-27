@@ -618,6 +618,8 @@ SECTIONS = [
         "Hstar.PomagmaOracle.rule_tran_bot",
         "Hstar.PomagmaOracle.rule_w_top",
         "Hstar.PomagmaOracle.rule_w_bot",
+        "Hstar.PomagmaOracle.rule_bool_ext",
+        "Hstar.PomagmaOracle.rule_type_ext",
         "Hstar.PomagmaOracle.rule_semi_cases",
         "Hstar.PomagmaOracle.rule_finite_type",
         "Hstar.PomagmaOracle.rule_bool_cases",

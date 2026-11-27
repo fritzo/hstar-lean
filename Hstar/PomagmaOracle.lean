@@ -377,4 +377,36 @@ theorem rule_w_bot {f : OTerm} (h : LESS (WW f) (K ⊥)) : LESS f (K ⊥) := by
   rw [← M_w_apply, ← M_bot_apply (K TOP)]
   exact OTerm.osem_app_le (directed_approx _) h le_rfl
 
+/-- The types.theory extensionality rule for BOOL over SKJO classes:
+`LESS APP f a APP g a` for `a` in `TOP, K, F, BOT` gives
+`LESS COMP f BOOL COMP g BOOL`. -/
+theorem rule_bool_ext {f g : OTerm}
+    (htop : LESS (APP f (K TOP)) (APP g (K TOP)))
+    (hk : LESS (APP f (K (Algebra.denote .k))) (APP g (K (Algebra.denote .k))))
+    (hf : LESS (APP f (K falseSelector)) (APP g (K falseSelector)))
+    (hbot : LESS (APP f (K ⊥)) (APP g (K ⊥))) :
+    LESS (COMP f (K boolCast)) (COMP g (K boolCast)) := by
+  unfold LESS at *
+  refine (OTerm.osem_le_iff_app (directed_approx _) _ _).mpr fun c => ?_
+  change M (APP (COMP f (K boolCast)) (K (ofCode c))) ≤ M (APP (COMP g (K boolCast)) (K (ofCode c)))
+  rw [M_comp_apply, M_comp_apply]
+  have hb : M (APP (K boolCast) (K (ofCode c))) = M (K (app boolCast (ofCode c))) := by
+    simp [M, OTerm.osem, OTerm.interp]
+  rw [M_app_congr_right hb, M_app_congr_right hb]
+  rcases (boolCast_fixed_iff _).mp (boolCast_idempotent (ofCode c)) with h | h | h | h <;>
+    rw [h] <;> assumption
+
+/-- Extensionality over a closure type: if `f` and `g` agree in order on
+every fixed point of `T`, then `LESS COMP f T COMP g T` over SKJO classes. -/
+theorem rule_type_ext {T : Behavior} (hT : TypeConstruction.IsClosure T) {f g : OTerm}
+    (h : ∀ b, app T b = b → LESS (APP f (K b)) (APP g (K b))) :
+    LESS (COMP f (K T)) (COMP g (K T)) := by
+  refine (OTerm.osem_le_iff_app (directed_approx _) _ _).mpr fun c => ?_
+  change M (APP (COMP f (K T)) (K (ofCode c))) ≤ M (APP (COMP g (K T)) (K (ofCode c)))
+  rw [M_comp_apply, M_comp_apply]
+  have hb : M (APP (K T) (K (ofCode c))) = M (K (app T (ofCode c))) := by
+    simp [M, OTerm.osem, OTerm.interp]
+  rw [M_app_congr_right hb, M_app_congr_right hb]
+  exact h _ (hT.idempotent _)
+
 end Hstar.PomagmaOracle
