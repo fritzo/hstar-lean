@@ -323,4 +323,58 @@ theorem rule_subs_bot {f g : OTerm} (h1 : LESS (SUBS f g) (K ⊥))
     _ ≤ M (APP (K ⊥) (K TOP)) := OTerm.osem_app_le hX h1 le_rfl
     _ = M (K ⊥) := by simp [M, OTerm.osem, OTerm.interp, bot_apply]
 
+/-- `TRAN f x = C f x`. -/
+abbrev TRAN (f x : OTerm) : OTerm := APP (APP (K (Algebra.denote .c)) f) x
+
+/-- `W f`. -/
+abbrev WW (f : OTerm) : OTerm := APP (K (Algebra.denote .w)) f
+
+theorem M_tran_apply (f x y : OTerm) : M (APP (TRAN f x) y) = M (APP (APP f y) x) := by
+  apply le_antisymm <;> refine OTerm.osem_le_of_forall_interp fun o => le_of_eq ?_
+  · exact Algebra.c_apply (D := Behavior) _ _ _
+  · exact (Algebra.c_apply (D := Behavior) _ _ _).symm
+
+theorem M_w_apply (f x : OTerm) : M (APP (WW f) x) = M (APP (APP f x) x) := by
+  apply le_antisymm <;> refine OTerm.osem_le_of_forall_interp fun o => le_of_eq ?_
+  · exact Algebra.w_apply (D := Behavior) _ _
+  · exact (Algebra.w_apply (D := Behavior) _ _).symm
+
+theorem M_top_apply (x : OTerm) : M (APP (K TOP) x) = M (K TOP) := by
+  simp [M, OTerm.osem, OTerm.interp, top_apply]
+
+theorem M_bot_apply (x : OTerm) : M (APP (K ⊥) x) = M (K ⊥) := by
+  simp [M, OTerm.osem, OTerm.interp, bot_apply]
+
+/-- `LESS TOP TRAN f BOT / LESS TOP f`. -/
+theorem rule_tran_top {f : OTerm} (h : LESS (K TOP) (TRAN f (K ⊥))) : LESS (K TOP) f := by
+  apply rule_top_reflect
+  apply rule_top_reflect
+  unfold LESS at *
+  rw [← M_tran_apply, ← M_top_apply (K ⊥)]
+  exact OTerm.osem_app_le (directed_approx _) h le_rfl
+
+/-- `LESS TRAN f TOP BOT / LESS f BOT`. -/
+theorem rule_tran_bot {f : OTerm} (h : LESS (TRAN f (K TOP)) (K ⊥)) : LESS f (K ⊥) := by
+  apply rule_bot_reflect
+  apply rule_bot_reflect
+  unfold LESS at *
+  rw [← M_tran_apply, ← M_bot_apply (K TOP)]
+  exact OTerm.osem_app_le (directed_approx _) h le_rfl
+
+/-- `LESS TOP APP W f / LESS TOP f`. -/
+theorem rule_w_top {f : OTerm} (h : LESS (K TOP) (WW f)) : LESS (K TOP) f := by
+  apply rule_top_reflect
+  apply rule_top_reflect
+  unfold LESS at *
+  rw [← M_w_apply, ← M_top_apply (K ⊥)]
+  exact OTerm.osem_app_le (directed_approx _) h le_rfl
+
+/-- `LESS APP W f BOT / LESS f BOT`. -/
+theorem rule_w_bot {f : OTerm} (h : LESS (WW f) (K ⊥)) : LESS f (K ⊥) := by
+  apply rule_bot_reflect
+  apply rule_bot_reflect
+  unfold LESS at *
+  rw [← M_w_apply, ← M_bot_apply (K TOP)]
+  exact OTerm.osem_app_le (directed_approx _) h le_rfl
+
 end Hstar.PomagmaOracle

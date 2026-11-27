@@ -7554,6 +7554,54 @@ info: 'Hstar.PomagmaOracle.rule_subs_bot' depends on axioms: [propext, Classical
 #guard_msgs in
 #print axioms Hstar.PomagmaOracle.rule_subs_bot
 /--
+info: @Hstar.PomagmaOracle.rule_tran_top : ∀ {f : Hstar.Observation.OTerm},
+  Hstar.PomagmaOracle.LESS (Hstar.PomagmaOracle.K ⊤) (Hstar.PomagmaOracle.TRAN f (Hstar.PomagmaOracle.K ⊥)) →
+    Hstar.PomagmaOracle.LESS (Hstar.PomagmaOracle.K ⊤) f
+-/
+#guard_msgs in
+#check @Hstar.PomagmaOracle.rule_tran_top
+/--
+info: 'Hstar.PomagmaOracle.rule_tran_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaOracle.rule_tran_top
+/--
+info: @Hstar.PomagmaOracle.rule_tran_bot : ∀ {f : Hstar.Observation.OTerm},
+  Hstar.PomagmaOracle.LESS (Hstar.PomagmaOracle.TRAN f (Hstar.PomagmaOracle.K ⊤)) (Hstar.PomagmaOracle.K ⊥) →
+    Hstar.PomagmaOracle.LESS f (Hstar.PomagmaOracle.K ⊥)
+-/
+#guard_msgs in
+#check @Hstar.PomagmaOracle.rule_tran_bot
+/--
+info: 'Hstar.PomagmaOracle.rule_tran_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaOracle.rule_tran_bot
+/--
+info: @Hstar.PomagmaOracle.rule_w_top : ∀ {f : Hstar.Observation.OTerm},
+  Hstar.PomagmaOracle.LESS (Hstar.PomagmaOracle.K ⊤) (Hstar.PomagmaOracle.WW f) →
+    Hstar.PomagmaOracle.LESS (Hstar.PomagmaOracle.K ⊤) f
+-/
+#guard_msgs in
+#check @Hstar.PomagmaOracle.rule_w_top
+/--
+info: 'Hstar.PomagmaOracle.rule_w_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaOracle.rule_w_top
+/--
+info: @Hstar.PomagmaOracle.rule_w_bot : ∀ {f : Hstar.Observation.OTerm},
+  Hstar.PomagmaOracle.LESS (Hstar.PomagmaOracle.WW f) (Hstar.PomagmaOracle.K ⊥) →
+    Hstar.PomagmaOracle.LESS f (Hstar.PomagmaOracle.K ⊥)
+-/
+#guard_msgs in
+#check @Hstar.PomagmaOracle.rule_w_bot
+/--
+info: 'Hstar.PomagmaOracle.rule_w_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaOracle.rule_w_bot
+/--
 info: @Hstar.PomagmaOracle.rule_semi_cases : ∀ {t : Hstar.Observation.OTerm},
   Hstar.PomagmaOracle.EQUAL (Hstar.PomagmaOracle.APP (Hstar.PomagmaOracle.K Hstar.Observation.Behavior.rawSemi) t) t →
     Hstar.PomagmaOracle.EQUAL t (Hstar.PomagmaOracle.K ⊥) ∨

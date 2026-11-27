@@ -296,8 +296,14 @@ lands.
 - `rule_comp_top`, `rule_comp_bot`, `rule_subs_top` and `rule_subs_bot`
   prove the COMP and SUBS reflection rules of order.theory from the APP
   ones and instance-wise `B` and `S` equations.
-- Family 7, the TRAN and W reflection rules, and a per-rule table for
-  pomagma's theories remain.
+- `rule_tran_top`, `rule_tran_bot`, `rule_w_top` and `rule_w_bot` prove the
+  TRAN and W reflection rules. This covers every reflection rule of
+  order.theory.
+- Family 7 needs no proof in this model: `NLESS` is `not LESS`, so each
+  contrapositive of a proved rule holds classically.
+- A per-rule table for all of pomagma's theories remains, in particular the
+  types.theory extensionality rules over finite types, which should follow
+  from `rule_finite_type` and `osem_le_iff_app`.
 
 Every rule in pomagma's `order`, `sk`, `join`, `closures`, `types` and `a`
 theories must hold in the Q5 model, because variables range over classes
