@@ -17,6 +17,7 @@ import Hstar.Semi
 import Hstar.PolynomialHeadRepair
 import Hstar.AdjointPairs
 import Hstar.Div
+import Hstar.ConjunctionBounds
 
 /-!
 # Named counterparts of Pomagma's reflection and cast rules
@@ -115,6 +116,23 @@ theorem top_le_of_top_le_app_bot (f : Behavior) (h : ⊤ ≤ app f ⊥) : ⊤ �
   change app (⊤ : Behavior) x ≤ app f x
   rw [top_apply]
   exact h.trans (app_mono le_rfl _root_.bot_le)
+
+/-- A behavior below its double BOT application is TOP or BOT. -/
+theorem eq_top_or_le_bot_of_le_double_bot (x : Behavior)
+    (hx : x ≤ app (app x Bot.bot) Bot.bot) : x = Top.top ∨ x ≤ Bot.bot := by
+  by_cases htop : x = Top.top
+  · exact Or.inl htop
+  · right
+    obtain ⟨n, hk⟩ := (ne_top_iff_killed x).mp htop
+    induction n using Nat.twoStepInduction with
+    | zero => exact hk.le
+    | one =>
+      change app x Bot.bot = Bot.bot at hk
+      exact hx.trans_eq (by rw [hk, bot_apply])
+    | more n ih _ =>
+      change applyList (app (app x Bot.bot) Bot.bot) (List.replicate n Bot.bot) =
+        Bot.bot at hk
+      exact ih (((applyList_mono hx _).trans_eq hk).antisymm _root_.bot_le)
 
 theorem le_bot_of_app_top_le_bot (f : Behavior) (h : app f ⊤ ≤ ⊥) : f ≤ ⊥ := by
   have he : app f ⊤ = ⊥ := h.antisymm _root_.bot_le

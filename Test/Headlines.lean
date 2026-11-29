@@ -8394,6 +8394,16 @@ section
 local notation "TOP" => Top.top
 
 /--
+info: Hstar.PomagmaRules.eq_top_or_le_bot_of_le_double_bot : ∀ x ≤ (x.app ⊥).app ⊥, x = TOP ∨ x ≤ ⊥
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.eq_top_or_le_bot_of_le_double_bot
+/--
+info: 'Hstar.PomagmaRules.eq_top_or_le_bot_of_le_double_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.eq_top_or_le_bot_of_le_double_bot
+/--
 info: Hstar.Observation.Behavior.universe_eq_fixed_join : Hstar.Algebra.denote Hstar.Term.closure =
   Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)
     ((Hstar.Algebra.denote Hstar.Term.k).app Hstar.Observation.Behavior.falseSelector ⊔

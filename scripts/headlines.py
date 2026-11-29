@@ -688,6 +688,7 @@ SECTIONS = [
         "Hstar.Observation.Behavior.tran_intersection_ge_b_eq_top_or_le_bot",
     ]),
     ("Pomagma source rule coverage", [
+        "Hstar.PomagmaRules.eq_top_or_le_bot_of_le_double_bot",
         "Hstar.Observation.Behavior.universe_eq_fixed_join",
         "Hstar.Observation.Behavior.div_eq_closure_box_top",
         "Hstar.Observation.Behavior.subs_b_closure_eq_wb_comp",
