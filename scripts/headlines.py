@@ -684,6 +684,8 @@ SECTIONS = [
         "Hstar.Observation.Behavior.numCast_inr_of_fixed",
         "Hstar.Observation.Behavior.fixed_numSucc_eq_fixed_inr",
         "Hstar.Observation.Behavior.numCast_fixed_inr",
+        "Hstar.Observation.Behavior.closure_ge_b_eq_top_or_le_bot",
+        "Hstar.Observation.Behavior.tran_intersection_ge_b_eq_top_or_le_bot",
     ]),
 ]
 

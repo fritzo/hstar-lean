@@ -8360,4 +8360,30 @@ info: 'Hstar.Observation.Behavior.numCast_fixed_inr' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.numCast_fixed_inr
+/--
+info: Hstar.Observation.Behavior.closure_ge_b_eq_top_or_le_bot : ∀ (f x : Hstar.Observation.Behavior),
+  Hstar.Algebra.denote Hstar.Term.b ≤ f → f.closure.app x = TOP ∨ x.app ⊥ ≤ ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.closure_ge_b_eq_top_or_le_bot
+/--
+info: 'Hstar.Observation.Behavior.closure_ge_b_eq_top_or_le_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.closure_ge_b_eq_top_or_le_bot
+/--
+info: Hstar.Observation.Behavior.tran_intersection_ge_b_eq_top_or_le_bot : ∀ (f x : Hstar.Observation.Behavior),
+  Hstar.Algebra.denote Hstar.Term.b ≤ f →
+    ((Hstar.Algebra.denote Hstar.Term.c).app ((Hstar.Algebra.denote Hstar.Term.intersection).app f)).app x = TOP ∨
+      x.app ⊥ ≤ ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.tran_intersection_ge_b_eq_top_or_le_bot
+/--
+info: 'Hstar.Observation.Behavior.tran_intersection_ge_b_eq_top_or_le_bot' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.tran_intersection_ge_b_eq_top_or_le_bot
 end

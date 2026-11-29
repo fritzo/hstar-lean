@@ -14,6 +14,8 @@ import Hstar.PolynomialComposition
 import Hstar.AJoin
 import Hstar.Semi
 import Hstar.PolynomialHeadRepair
+import Hstar.AdjointPairs
+import Hstar.Div
 
 /-!
 # Named counterparts of Pomagma's reflection and cast rules
@@ -800,5 +802,73 @@ theorem numCast_fixed_inr : app numCast (fixed (Algebra.denote .inr)) =
   change app (ofCode (.ofTerm .numCast)) (unfold f n) ≤ fixed f
   rw [← hc, (num_inr_unfold_invariant n).1]
   exact unfold_le_fixed f n
+
+local notation "BOT" => (Bot.bot : Behavior)
+local notation "B" => (Algebra.denote Term.b : Behavior)
+local notation "K" => (Algebra.denote Term.k : Behavior)
+
+private theorem b_probe (u : Behavior) :
+    app (app B u) BOT = app K (app u BOT) := by
+  apply Algebra.ext
+  intro z
+  change Algebra.app (Algebra.app (Algebra.app B u) BOT) z =
+    Algebra.app (Algebra.app K (Algebra.app u BOT)) z
+  rw [Algebra.b_apply, Algebra.k_apply]
+  change app u (app BOT z) = app u BOT
+  rw [bot_apply]
+
+/-- Evaluating a closure under composition at BOT reduces to DIV. -/
+theorem closure_b_probe (x : Behavior) :
+    app (app (closure B) x) BOT = app div (app x BOT) := by
+  apply le_antisymm
+  · rcases div_range (app x BOT) with h | h
+    · have hx : app x BOT = BOT :=
+        (_root_.bot_le : BOT ≤ app x BOT).antisymm' ((le_div _).trans_eq h)
+      have hB : app B div ≤ div := (le_div_iff_strict _).mpr (by
+        rw [b_probe, div_bot, k_bot])
+      have hu := closure_le B ((le_div_iff_strict _).mpr hx) hB
+      exact ((app_mono hu le_rfl).trans_eq div_bot).trans_eq h.symm
+    · exact _root_.le_top.trans_eq h.symm
+  · exact closure_le K (app_mono (le_closure B x) le_rfl)
+      ((b_probe _).symm.le.trans (app_mono (map_closure_le B x) le_rfl))
+
+/-- Closure under any step above B raises a nonstrict input to TOP. -/
+theorem closure_ge_b_eq_top (f x : Behavior) (hf : B ≤ f) (hx : ¬ app x BOT ≤ BOT) :
+    app (closure f) x = TOP := by
+  have hd : app div (app x BOT) = TOP := by
+    rcases div_range (app x BOT) with h | h
+    · exact (hx ((le_div _).trans_eq h)).elim
+    · exact h
+  have hb : TOP ≤ app (app (closure B) x) BOT := by rw [closure_b_probe, hd]
+  have htop := PomagmaRules.top_le_of_top_le_app_bot _ hb
+  have hclosure : app (closure B) x ≤ app (closure f) x :=
+    closure_le B (le_closure f x)
+      ((app_mono hf le_rfl).trans (map_closure_le f x))
+  exact _root_.le_top.antisymm (htop.trans hclosure)
+
+/-- The same input raises every intersection with a step above B to TOP. -/
+theorem tran_intersection_ge_b_eq_top (f x : Behavior) (hf : B ≤ f) (hx : ¬ app x BOT ≤ BOT) :
+    app (app (Algebra.denote .c) (app (Algebra.denote .intersection) f)) x = TOP := by
+  apply Algebra.ext
+  intro z
+  change Algebra.app (Algebra.app (Algebra.app (Algebra.denote .c)
+    (Algebra.app (Algebra.denote .intersection) f)) x) z = Algebra.app TOP z
+  rw [Algebra.c_apply]
+  change app (app (app (Algebra.denote .intersection) f) z) x = app TOP z
+  rw [intersection_apply, intersection, top_apply]
+  exact closure_ge_b_eq_top _ _ (hf.trans le_sup_left) hx
+
+theorem closure_ge_b_eq_top_or_le_bot (f x : Behavior) (hf : B ≤ f) :
+    app (closure f) x = TOP ∨ app x BOT ≤ BOT := by
+  by_cases hx : app x BOT ≤ BOT
+  · exact Or.inr hx
+  · exact Or.inl (closure_ge_b_eq_top f x hf hx)
+
+theorem tran_intersection_ge_b_eq_top_or_le_bot (f x : Behavior) (hf : B ≤ f) :
+    app (app (Algebra.denote .c) (app (Algebra.denote .intersection) f)) x = TOP ∨
+      app x BOT ≤ BOT := by
+  by_cases hx : app x BOT ≤ BOT
+  · exact Or.inr hx
+  · exact Or.inl (tran_intersection_ge_b_eq_top f x hf hx)
 
 end Hstar.Observation.Behavior
