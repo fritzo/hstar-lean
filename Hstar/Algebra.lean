@@ -57,7 +57,7 @@ theorem reduces_sound {t u : Term} (h : Reduces t u) :
     (denote t : D) = denote u := by
   induction h with
   | refl => rfl
-  | tail h _ ih => exact (step_sound h).trans ih
+  | tail _ h ih => exact ih.trans (step_sound h)
 
 @[simp] theorem s_apply (f g x : D) :
     denote .s ⬝ f ⬝ g ⬝ x = f ⬝ x ⬝ (g ⬝ x) := app_s f g x

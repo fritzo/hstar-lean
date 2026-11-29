@@ -62,7 +62,7 @@ theorem abstract_apply {α : Type} (body : Expr (Option α))
     | some a => exact .single (.k (env a) x)
   | const t => exact .single (.k t x)
   | app f g ihf ihg =>
-    exact .tail (.s (eval env f.abstract) (eval env g.abstract) x) (ihf.app ihg)
+    exact .head (.s (eval env f.abstract) (eval env g.abstract) x) (ihf.app ihg)
 
 /-- Compile a variable-free expression to the original finite SKJ syntax. -/
 def close (body : Expr Empty) : Term := eval Empty.elim body

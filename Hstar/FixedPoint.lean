@@ -43,7 +43,7 @@ theorem fixedPoint_unfold (f : Term) :
 theorem fixedPoint_unfold_iterate (f : Term) (n : Nat) :
     Reduces (.app .fixedPoint f) (.iterate f n (.app .fixedPoint f)) := by
   induction n with
-  | zero => exact .refl _
+  | zero => exact .refl
   | succ n ih => exact (fixedPoint_unfold f).trans (ih.app_right f)
 
 end Hstar

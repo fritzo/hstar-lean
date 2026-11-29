@@ -238,6 +238,6 @@ theorem step_equiv {t u : Term} (h : Step t u) : Equiv (.ofTerm t) (.ofTerm u) :
 theorem reduces_equiv {t u : Term} (h : Reduces t u) : Equiv (.ofTerm t) (.ofTerm u) := by
   induction h with
   | refl => exact .refl _
-  | tail h _ ih => exact (step_equiv h).trans ih
+  | tail _ h ih => exact ih.trans (step_equiv h)
 
 end Hstar.Observation
