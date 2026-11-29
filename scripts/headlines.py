@@ -710,6 +710,12 @@ SECTIONS = [
         "Hstar.Observation.Behavior.subs_ci_w_self_eq_bot",
         "Hstar.Observation.Behavior.bot_eq_subs_w_y_ci",
         "Hstar.Observation.Behavior.bot_eq_subs_w_y_inl",
+        "Hstar.Observation.Behavior.copy_subs_identity_b_k_eq_bot",
+        "Hstar.Observation.guarded_le_prefixed",
+        "Hstar.Observation.Behavior.leastFixedPoint_eq_turing",
+        "Hstar.Observation.tupleProbe_spine_le",
+        "Hstar.Observation.HeadExpr.eval_top_le_of_tupleProbe",
+        "Hstar.Observation.Behavior.eq_leastFixedPoint_of_eq_subs_identity",
     ]),
 ]
 

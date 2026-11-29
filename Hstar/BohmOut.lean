@@ -2,7 +2,7 @@ module
 
 public import Hstar.GenericHeadTests
 public import Hstar.BohmRigidity
-import Hstar.HeadReadback
+import Hstar.TupleProbe
 import Mathlib.Data.List.OfFn
 
 /-!
@@ -19,36 +19,6 @@ fixed length independent of its value.
 namespace Hstar.Observation
 
 open Behavior
-
-private def tupleProbe (n : Nat) : Behavior :=
-  Algebra.denote (((List.ofFn (fun j : Fin n => Expr.var j.succ)).reverse.foldl
-    Expr.app (.var 0)).abstractAll)
-
-private theorem tupleProbe_apply {n : Nat} (fields : List Behavior) (hn : fields.length = n)
-    (select : Behavior) :
-    applyList (tupleProbe n) (fields ++ [select]) = applyList select fields := by
-  obtain ⟨args, ha⟩ := ReadbackScope.exists_reverse_ofFn fields hn
-  have he := Expr.abstractAll_apply
-    ((List.ofFn (fun j : Fin n => Expr.var j.succ)).reverse.foldl Expr.app (.var 0))
-    (Fin.cases select args)
-  rw [List.ofFn_succ, List.reverse_cons] at he
-  simp only [Fin.cases_zero, Fin.cases_succ, ha] at he
-  rw [Expr.eval_foldl_app] at he
-  simpa only [tupleProbe, Algebra.eval, Fin.cases_zero, Fin.cases_succ, List.map_reverse,
-    List.map_ofFn, Function.comp_def, ha] using he
-
-private def selector {n : Nat} (i : Fin n) : Behavior :=
-  Algebra.denote ((Expr.var i.rev : Expr (Fin n)).abstractAll)
-
-private theorem selector_apply {n : Nat} (i : Fin n) (fields : List Behavior)
-    (hn : fields.length = n) :
-    applyList (selector i) fields = fields[i.val]'(by omega) := by
-  obtain ⟨args, rfl⟩ := ReadbackScope.exists_reverse_ofFn fields hn
-  rw [selector, Expr.abstractAll_apply, Algebra.eval, List.getElem_reverse, List.getElem_ofFn]
-  congr 1
-  apply Fin.ext
-  simp [Fin.val_rev]
-  omega
 
 private theorem readback_bind_avoids {m : Nat} (k : Nat) (t : Bohm (m + k)) (v : Fin m) :
     (Bohm.bindMany k t).avoids v = t.avoids (ReadbackScope.old k v) := by

@@ -74,6 +74,9 @@ public import Hstar.PomagmaRules
 public import Hstar.PomagmaBinder
 public import Hstar.PomagmaCombinators
 public import Hstar.PomagmaDivergence
+public import Hstar.PomagmaFixedPoint
+public import Hstar.TupleProbe
+public import Hstar.FixedPointUniqueness
 public import Hstar.PomagmaTypes
 public import Hstar.ABinderAudit
 public import Hstar.AFusionSyntax

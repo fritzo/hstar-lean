@@ -100,13 +100,49 @@ rule-to-theorem mapping is in [the Pomagma rule audit](pomagma-rules.md).
 With Pomagma at `320ff20e` and Hstar initially at `c4cb9b6`, the test
 reported 254 passed and 130 failed. The Hstar proofs alone give 377
 passed and 7 failed. The directed `fixed_comp` step in Pomagma's
-`Rules.lean` brings that to 381 passed and 3 failed at the same budget.
-It removes the looping simplifier diagnostic for the rolling law and
-the A, NUM, and NUUM recursive definitions. Every remaining sequent is
-in `sk.theory`.
+`Rules.lean` brought that to 381 passed and 3 failed at the same budget.
+It removed the looping simplifier diagnostic for the rolling law and
+the A, NUM, and NUUM recursive definitions.
 
-| Remaining source sequent | Proof obligation |
+The three remaining `sk.theory` sequents have checked counterparts over
+concrete `Behavior`, with no additional premises. The full audit reports
+384 passed and 0 failed.
+
+| Source sequent | Lean theorem in `Hstar.Observation.Behavior` |
 | --- | --- |
-| `EQUAL y SUBS I y \|- EQUAL y Y` | Operational leastness gives `Y ≤ y`. Uniqueness needs the reverse comparison from the single source hypothesis, or a counterexample. |
-| `EQUAL APP APP W I SUBS I APP B K BOT` | Establish divergence of the self-application of `λu. u (B K u)`. The argument grows during reduction. A finite-observation invariant can account for the steps. |
-| `EQUAL Y APP COMP APP S I APP W I COMP APP S I APP W I` | Prove the operational leastness of the Turing combinator. A contraction lemma for bounded successful observations can follow the pattern of `Within.fixed_contract`. |
+| `EQUAL y SUBS I y \|- EQUAL y Y` | `eq_leastFixedPoint_of_eq_subs_identity` |
+| `EQUAL APP APP W I SUBS I APP B K BOT` | `copy_subs_identity_b_k_eq_bot` |
+| `EQUAL Y APP COMP APP S I APP W I COMP APP S I APP W I` | `leastFixedPoint_eq_turing` |
+
+For uniqueness, the equation gives both the lower bound by operational
+leastness and an upper bound by every finite unfolding from TOP. A
+finite Böhm readback inherits the upper bounds. Substituting a wide
+Church tuple for the step function exposes the head arity and separates
+each field. The first field is below a shorter unfolding. Every other
+field is below the corresponding pending variable. To transfer a bound
+on a forwarded argument from wide tuples to arbitrary behaviors, first
+transfer it to TOP using one finite symbolic head exposure. A tuple as
+wide as the exposed stack retains that observation. Monotonicity then
+gives the bound at every step function. Induction on the finite readback
+gives the reverse comparison with Y, consuming one unfolding at each
+recursive field.
+[FixedPointUniqueness.lean](../Hstar/FixedPointUniqueness.lean),
+[TupleProbe.lean](../Hstar/TupleProbe.lean)
+
+Obermeyer's dissertation, Section 2.2 and Theorem 5.3.6, points to
+Barendregt's Lemma 6.5.3. The lemma identifies fixed-point combinators
+with fixed points of `S I` in the classical calculus. The proof above
+uses the observational order and finite readbacks of the nondeterministic
+calculus formalized here.
+[Barendregt, Section 6.5](https://pages.jh.edu/rrynasi1/FoundationsOFMath/Literature/LambdaCalculus/Barendregt1984TheLambdaCalculus.ItsSyntax%2BSemantics.RevisedEdition.pdf)
+
+For divergence, keep both operands in the family obtained by iterating
+`B K` from `S I (B K)`. Either the left operand discards a stack
+argument, or it applies the right operand to one further delayed copy.
+In both cases any hypothetical successful observation would have a
+shorter one inside the family. For Turing's combinator, exposing the
+recursive call in a successful observation also takes head steps. The
+shared `guarded_le_prefixed` replay transfers those observations to
+any prefixed point and proves leastness.
+[PomagmaDivergence.lean](../Hstar/PomagmaDivergence.lean),
+[PomagmaFixedPoint.lean](../Hstar/PomagmaFixedPoint.lean)

@@ -51,18 +51,20 @@ theorem Within.fixed_contract {n : Nat} {f : Code} {args : List Code}
                   cases h with
                   | b h => exact ⟨_, by omega, h⟩
 
-theorem fixed_transfer {f x : Code} (hfx : Less (.app f x) x) (n : Nat) :
-    ∀ {t u args rest}, Within n t args → Replace (.fixed f) x t u →
-      List.Forall₂ (Replace (.fixed f) x) args rest → Probe u rest := by
+private theorem guarded_fixed_transfer {p f x : Code}
+    (contract : ∀ {n args}, Within n p args → ∃ m, m < n ∧ Within m (.app f p) args)
+    (hfx : Less (.app f x) x) (n : Nat) :
+    ∀ {t u args rest}, Within n t args → Replace p x t u →
+      List.Forall₂ (Replace p x) args rest → Probe u rest := by
   induction n using Nat.strongRecOn with
   | ind n ih =>
     intro t u args rest h ht hs
-    have hrec : ∀ {m t u xs ys}, m < n → Within m t xs → Replace (.fixed f) x t u →
-        List.Forall₂ (Replace (.fixed f) x) xs ys → Probe u ys :=
+    have hrec : ∀ {m t u xs ys}, m < n → Within m t xs → Replace p x t u →
+        List.Forall₂ (Replace p x) xs ys → Probe u ys :=
       fun hm hh hr hss => ih _ hm hh hr hss
     cases ht with
     | hole =>
-      obtain ⟨m, hm, hh⟩ := h.fixed_contract
+      obtain ⟨m, hm, hh⟩ := contract h
       exact hfx.probes rest (hrec hm hh (.app (.refl _ _ f) .hole) hs)
     | app hf hx =>
       cases h with
@@ -77,12 +79,24 @@ theorem fixed_transfer {f x : Code} (hfx : Less (.app f x) x) (n : Nat) :
     | bot => exact h.fixed_probe_transfer hrec hs
     | top => exact h.fixed_probe_transfer hrec hs
 
-/-- Least-prefixed-point induction for the concrete observations. -/
-theorem fixed_le_prefixed {f x : Code} (hfx : Less (.app f x) x) : Less (.fixed f) x := by
+/-- A program is below every prefixed point of its step if exposing the
+recursive call consumes part of every successful head observation. -/
+theorem guarded_le_prefixed {p f x : Code}
+    (contract : ∀ {n args}, Within n p args → ∃ m, m < n ∧ Within m (.app f p) args)
+    (hfx : Less (.app f x) x) : Less p x := by
   intro c hc
   obtain ⟨k, hk⟩ := hc
   obtain ⟨n, hn⟩ := hk.bounded
-  exact (fixed_transfer hfx n hn (c.replace _ _) (Replace.list_refl _ _ _)).converges
+  exact (guarded_fixed_transfer contract hfx n hn (c.replace _ _) (Replace.list_refl _ _ _)).converges
+
+theorem fixed_transfer {f x : Code} (hfx : Less (.app f x) x) (n : Nat) :
+    ∀ {t u args rest}, Within n t args → Replace (.fixed f) x t u →
+      List.Forall₂ (Replace (.fixed f) x) args rest → Probe u rest :=
+  guarded_fixed_transfer Within.fixed_contract hfx n
+
+/-- Least-prefixed-point induction for the concrete observations. -/
+theorem fixed_le_prefixed {f x : Code} (hfx : Less (.app f x) x) : Less (.fixed f) x :=
+  guarded_le_prefixed Within.fixed_contract hfx
 
 namespace Behavior
 

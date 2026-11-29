@@ -8778,4 +8778,87 @@ info: 'Hstar.Observation.Behavior.bot_eq_subs_w_y_inl' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.bot_eq_subs_w_y_inl
+/--
+info: Hstar.Observation.Behavior.copy_subs_identity_b_k_eq_bot : ((Hstar.Algebra.denote Hstar.Term.w).app
+        (Hstar.Algebra.denote Hstar.Term.identity)).app
+    (((Hstar.Algebra.denote Hstar.Term.s).app (Hstar.Algebra.denote Hstar.Term.identity)).app
+      ((Hstar.Algebra.denote Hstar.Term.b).app (Hstar.Algebra.denote Hstar.Term.k))) =
+  ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.copy_subs_identity_b_k_eq_bot
+/--
+info: 'Hstar.Observation.Behavior.copy_subs_identity_b_k_eq_bot' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.copy_subs_identity_b_k_eq_bot
+/--
+info: @Hstar.Observation.guarded_le_prefixed : ∀ {p f x : Hstar.Observation.Code},
+  (∀ {n : ℕ} {args : List Hstar.Observation.Code},
+      Hstar.Observation.Within n p args → ∃ m < n, Hstar.Observation.Within m (f.app p) args) →
+    Hstar.Observation.Less (f.app x) x → Hstar.Observation.Less p x
+-/
+#guard_msgs in
+#check @Hstar.Observation.guarded_le_prefixed
+/--
+info: 'Hstar.Observation.guarded_le_prefixed' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.guarded_le_prefixed
+/--
+info: Hstar.Observation.Behavior.leastFixedPoint_eq_turing : Hstar.Algebra.denote Hstar.Term.leastFixedPoint =
+  (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.s).app (Hstar.Algebra.denote Hstar.Term.identity))
+        ((Hstar.Algebra.denote Hstar.Term.w).app (Hstar.Algebra.denote Hstar.Term.identity))).app
+    (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.s).app (Hstar.Algebra.denote Hstar.Term.identity))
+      ((Hstar.Algebra.denote Hstar.Term.w).app (Hstar.Algebra.denote Hstar.Term.identity)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.leastFixedPoint_eq_turing
+/--
+info: 'Hstar.Observation.Behavior.leastFixedPoint_eq_turing' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.leastFixedPoint_eq_turing
+/--
+info: @Hstar.Observation.tupleProbe_spine_le : ∀ {width : ℕ} {xs ys : List Hstar.Observation.Behavior},
+  xs.length ≤ width →
+    ys.length ≤ width →
+      (Hstar.Observation.tupleProbe width).applyList xs ≤ (Hstar.Observation.tupleProbe width).applyList ys →
+        List.Forall₂ (fun x1 x2 => x1 ≤ x2) xs ys
+-/
+#guard_msgs in
+#check @Hstar.Observation.tupleProbe_spine_le
+/--
+info: 'Hstar.Observation.tupleProbe_spine_le' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.tupleProbe_spine_le
+/--
+info: Hstar.Observation.HeadExpr.eval_top_le_of_tupleProbe : ∀ (t : Hstar.Observation.HeadExpr Unit)
+  (z : Hstar.Observation.Behavior) (cutoff : ℕ),
+  (∀ (width : ℕ),
+      cutoff ≤ width → Hstar.Observation.HeadExpr.eval (fun x => Hstar.Observation.tupleProbe width) t ≤ z) →
+    Hstar.Observation.HeadExpr.eval (fun x => TOP) t ≤ z
+-/
+#guard_msgs in
+#check @Hstar.Observation.HeadExpr.eval_top_le_of_tupleProbe
+/--
+info: 'Hstar.Observation.HeadExpr.eval_top_le_of_tupleProbe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.HeadExpr.eval_top_le_of_tupleProbe
+/--
+info: Hstar.Observation.Behavior.eq_leastFixedPoint_of_eq_subs_identity : ∀ (y : Hstar.Observation.Behavior),
+  y = ((Hstar.Algebra.denote Hstar.Term.s).app (Hstar.Algebra.denote Hstar.Term.identity)).app y →
+    y = Hstar.Algebra.denote Hstar.Term.leastFixedPoint
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.eq_leastFixedPoint_of_eq_subs_identity
+/--
+info: 'Hstar.Observation.Behavior.eq_leastFixedPoint_of_eq_subs_identity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.eq_leastFixedPoint_of_eq_subs_identity
 end

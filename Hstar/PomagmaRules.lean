@@ -6,6 +6,8 @@ public import Hstar.ClosureLaws -- shake: keep
 public import Hstar.PomagmaBinder -- shake: keep
 public import Hstar.PomagmaCombinators -- shake: keep
 public import Hstar.PomagmaDivergence -- shake: keep
+public import Hstar.PomagmaFixedPoint -- shake: keep
+public import Hstar.FixedPointUniqueness -- shake: keep
 public import Hstar.PomagmaTypes -- shake: keep
 import Hstar.TypeConstructionExamples
 import Hstar.CastComposition

@@ -22,6 +22,8 @@ open GenericABind.ClosedHead
 local notation "W" => (Algebra.denote Term.w : Behavior)
 local notation "S" => (Algebra.denote Term.s : Behavior)
 local notation "C" => (Algebra.denote Term.c : Behavior)
+local notation "B" => (Algebra.denote Term.b : Behavior)
+local notation "I" => (Algebra.denote Term.identity : Behavior)
 local notation "K" => (Algebra.denote Term.k : Behavior)
 local notation "CI" => (Algebra.denote Term.box : Behavior)
 local notation "Y" => (Algebra.denote Term.leastFixedPoint : Behavior)
@@ -96,6 +98,65 @@ theorem subs_ci_w_self_eq_bot :
     (.step (.app _ _ _) (.step (.beta _ _ _) (.restart (.app _ _ _))))
   change app (d.evalClosed (fun _ => BOT)) (d.evalClosed (fun _ => BOT)) = BOT at h
   rwa [hd] at h
+
+section
+
+open Observation (Code Within)
+
+private def delayedDiagonal : Code := .app (.app .s .ident) (.app .compose .k)
+
+/-- Each delay inserts a discarded argument after the first argument. -/
+private def delayDiagonal : Nat → Code
+  | 0 => delayedDiagonal
+  | n + 1 => .app (.app .compose .k) (delayDiagonal n)
+
+private theorem delayDiagonal_not_within (fuel : Nat) :
+    ∀ n m args, ¬ Within fuel (.app (delayDiagonal n) (delayDiagonal m)) args := by
+  induction fuel using Nat.strongRecOn with
+  | ind fuel ih =>
+    intro n m args h
+    cases n with
+    | zero =>
+      change Within fuel (.app (.app (.app .s .ident) (.app .compose .k))
+        (delayDiagonal m)) args at h
+      cases h with | app h =>
+      cases h with | app h =>
+      cases h with | app h =>
+      cases h with | s h =>
+      cases h with | app h =>
+      cases h with | app h =>
+      cases h with | i h =>
+      have hh : Within _ (.app (delayDiagonal m) (delayDiagonal (m + 1))) args := .app h
+      exact ih _ (by omega) m (m + 1) args hh
+    | succ n =>
+      change Within fuel (.app (.app (.app .compose .k) (delayDiagonal n))
+        (delayDiagonal m)) args at h
+      cases h with | app h =>
+      cases h with | app h =>
+      cases h with | app h =>
+      cases h with | b h =>
+      cases h with | app h =>
+      cases args with
+      | nil => cases h
+      | cons _ args =>
+        cases h with | k h =>
+        exact ih _ (by omega) n m args h
+
+theorem copy_subs_identity_b_k_eq_bot :
+    app (app W I) (app (app S I) (app B K)) = BOT := by
+  have hd : ofCode delayedDiagonal = app (app S I) (app B K) := by
+    change app (app (ofCode .s) (ofCode .ident)) (app (ofCode .compose) (ofCode .k)) = _
+    rw [primitive_i_eq, primitive_b_eq]
+    rfl
+  rw [copy_apply, identity_apply, ← hd]
+  change ofCode (.app delayedDiagonal delayedDiagonal) = BOT
+  apply sound
+  refine (Observation.equiv_bot_iff _).mpr ?_
+  rintro ⟨_, h⟩
+  obtain ⟨fuel, hfuel⟩ := h.bounded
+  exact delayDiagonal_not_within fuel 0 0 _ hfuel
+
+end
 
 private theorem fixed_box_self_eq_bot : app (fixed CI) (fixed CI) = BOT := by
   apply le_antisymm _ _root_.bot_le
