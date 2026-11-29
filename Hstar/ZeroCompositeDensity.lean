@@ -117,9 +117,6 @@ theorem booleanKernel_profile_cover {r p : Behavior} (hkill : app r p = ⊥)
     rw [he, applyList_top]
     exact _root_.top_ne_bot
 
-private theorem exists_code (f : Behavior) : ∃ code : Code, ofCode code = f := by
-  induction f using Quotient.inductionOn with | h code => exact ⟨code, rfl⟩
-
 /-- Finite joins combine every demand from a context into one Boolean
 retraction. The source retraction itself may be nonlinear. -/
 theorem booleanKernel_context_density {r p : Behavior} (hkill : app r p = ⊥)
@@ -138,7 +135,7 @@ theorem booleanKernel_context_density {r p : Behavior} (hkill : app r p = ⊥)
   have hcover : ∀ args, Probe r args → ∃ f ∈ family, Probe f args := by
     intro args ha
     obtain ⟨f, hf, hh⟩ := booleanKernel_profile_cover hkill args ha
-    obtain ⟨code, hc⟩ := exists_code f
+    obtain ⟨code, hc⟩ := Observation.Behavior.ofCode_surjective f
     refine ⟨code, ?_, ?_⟩
     · change BooleanKernel p (ofCode code)
       rwa [hc]

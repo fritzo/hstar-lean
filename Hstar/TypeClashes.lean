@@ -37,9 +37,6 @@ namespace Observation.Behavior
 
 variable {α : Type}
 
-private theorem pull_at (x y : Behavior) : app (app pull x) y = x ⊔ app div y := by
-  rw [pull_apply, sup_app, k_apply]
-
 def probePair (ρ : α → PairData) : ProbeType α → PairData
   | .atom i => ρ i
   | .arrow a b => arrowPair (probePair ρ a) (probePair ρ b)
@@ -61,6 +58,18 @@ theorem probe_section_at (ρ : α → PairData) (a b : ProbeType α) (f x : Beha
       app (probePair ρ b).2 (app f (app (probePair ρ a).1 x)) := by
   change app (app (arrowPair (probePair ρ a) (probePair ρ b)).2 f) x = _
   rw [arrowPair_section, comp_apply, comp_apply]
+
+theorem probePair_identity {α : Type} (t : ProbeType α) :
+    probePair (fun _ => ((Algebra.denote .identity : Behavior), Algebra.denote .identity)) t =
+      (Algebra.denote .identity, Algebra.denote .identity) := by
+  induction t with
+  | atom _ => rfl
+  | arrow a b ha hb =>
+    apply Prod.ext <;> apply ext <;> intro f <;> apply ext <;> intro x
+    · rw [probe_retract_at, ha, hb]
+      simp only [Behavior.identity_apply]
+    · rw [probe_section_at, ha, hb]
+      simp only [Behavior.identity_apply]
 
 private theorem exact_at (p : PairData) (hp : Algebra.comp p.1 p.2 = Algebra.denote .identity)
     (x : Behavior) : app p.1 (app p.2 x) = x := by
@@ -206,7 +215,7 @@ theorem typeClash_arrow_atom (a b : ProbeType α) (i : α) : TypeClash (.arrow a
   intro y
   rw [comp_apply, probe_retract_at]
   change app (probePair ρ b).1 (app (app pull x) (app (probePair ρ a).2 y)) = app (app ⊤ x) y
-  rw [pull_at, div_eq_top_of_ne_bot (probe_section_ne_bot ρ hsec a y), sup_top_eq,
+  rw [pull_apply_apply, div_eq_top_of_ne_bot (probe_section_ne_bot ρ hsec a y), sup_top_eq,
     probe_retraction_top ρ hret b, top_apply, top_apply]
 
 /-- The opposite clash uses a finite padding determined by the arrow spine. -/

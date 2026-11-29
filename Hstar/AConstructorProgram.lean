@@ -2,6 +2,7 @@ module
 
 public import Hstar.AConstructorProbes
 import Mathlib.Data.List.OfFn
+import Mathlib.Data.List.Basic
 
 /-! The finite recursive program for the completed admissible-pair supremum. -/
 
@@ -347,19 +348,10 @@ theorem operatorTerm_apply (a : Behavior) : app (Algebra.denote operatorTerm) a 
   rw [h, denote_bottom, leastFixedPoint_apply, widths, widthState, pack_zero, forwardTests_zero]
   rfl
 
-private theorem codeList (xs : List Behavior) :
-    ∃ cs : List Observation.Code, cs.map ofCode = xs := by
-  induction xs with
-  | nil => exact ⟨[], rfl⟩
-  | cons x xs ih =>
-    obtain ⟨cs, rfl⟩ := ih
-    induction x using Quotient.inductionOn with | h c
-    exact ⟨c :: cs, rfl⟩
-
 private theorem embed_fixed_stack_le (f : Behavior) (z : Completion) (xs : List Behavior)
     (h : ∀ k, Completion.embed (applyList (unfold f k) xs) ≤ z) :
     Completion.embed (applyList (fixed f) xs) ≤ z := by
-  obtain ⟨cs, rfl⟩ := codeList xs
+  obtain ⟨cs, rfl⟩ := (Observation.Behavior.ofCode_surjective).list_map xs
   induction f using Quotient.inductionOn with | h f
   intro args htrace
   have hobs := (trace_iff_applyList_ne_bot _ _).mp htrace

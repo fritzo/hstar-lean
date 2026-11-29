@@ -95,18 +95,6 @@ theorem twoRaw_le_iff (t : ProbeType Bool) (f z : Behavior) :
     · exact hrs
     · exact huv
 
-private theorem probePair_identity {α : Type} (t : ProbeType α) :
-    probePair (fun _ => ((Algebra.denote .identity : Behavior), Algebra.denote .identity)) t =
-      (Algebra.denote .identity, Algebra.denote .identity) := by
-  induction t with
-  | atom _ => rfl
-  | arrow a b ha hb =>
-    apply Prod.ext <;> apply ext <;> intro f <;> apply ext <;> intro x
-    · rw [probe_retract_at, ha, hb]
-      simp only [Behavior.identity_apply]
-    · rw [probe_section_at, ha, hb]
-      simp only [Behavior.identity_apply]
-
 /-- Both quantified atoms can be instantiated independently, including under
 nested binders and joins in the typed term. -/
 theorem twoRaw_fixes_typed {t : LambdaKappa 0} {a : ProbeType Bool}

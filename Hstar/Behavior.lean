@@ -48,6 +48,9 @@ namespace Behavior
 
 def ofCode (t : Code) : Behavior := Quotient.mk codeSetoid t
 
+/-- Every behavior is the class of some code. -/
+theorem ofCode_surjective : Function.Surjective ofCode := Quotient.exists_rep
+
 theorem sound {t u : Code} (h : Equiv t u) : ofCode t = ofCode u := Quotient.sound h
 
 theorem equiv_of_eq {t u : Code} (h : ofCode t = ofCode u) : Equiv t u := Quotient.exact h

@@ -36,6 +36,14 @@ theorem act_ofCode (c : Context) (t : Code) :
   | appLeft c t ih => exact congrArg (fun f => Behavior.app f (Behavior.ofCode t)) ih
   | appRight t c ih => exact congrArg (Behavior.app (Behavior.ofCode t)) ih
 
+/-- Acting by a composite context is acting by its parts in turn. -/
+theorem act_compose (c d : Context) (x : Behavior) :
+    (c.compose d).act x = c.act (d.act x) := by
+  induction c with
+  | hole => rfl
+  | appLeft c t ih => exact congrArg (fun f => Behavior.app f (Behavior.ofCode t)) ih
+  | appRight t c ih => exact congrArg (Behavior.app (Behavior.ofCode t)) ih
+
 theorem act_mono (c : Context) : Monotone c.act := by
   induction c with
   | hole => intro a b h; exact h

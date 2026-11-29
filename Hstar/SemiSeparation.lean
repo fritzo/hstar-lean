@@ -162,9 +162,6 @@ private theorem pre_at (f g x : Behavior) :
     app (app (app (Algebra.denote .cb) f) g) x = app g (app f x) :=
   Algebra.cb_apply f g x
 
-private theorem pull_at (x y : Behavior) : app (app pull x) y = x ⊔ app div y := by
-  rw [pull_apply, sup_app, k_apply]
-
 private theorem div_value_apply (x y : Behavior) : app (app div x) y = app div x := by
   rcases div_range x with h | h
   · rw [h, bot_apply]
@@ -185,7 +182,7 @@ theorem mixedFeedback_checked_eq_div :
   apply ext
   intro x
   rw [pairConjugate, comp_apply, comp_apply, push_apply, mixedFeedback_specialize,
-    pull_bot, pull_at, pull_at, bot_sup_eq, push_apply, div_value_apply, div_idempotent]
+    pull_bot, pull_apply_apply, pull_apply_apply, bot_sup_eq, push_apply, div_value_apply, div_idempotent]
   exact sup_eq_right.mpr (le_div x)
 
 theorem pullAction_div : app pullAction div = ⊤ := by

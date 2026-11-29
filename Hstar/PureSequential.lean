@@ -4,7 +4,7 @@ public import Hstar.PureRange
 import Hstar.HeadReadback
 import Hstar.TopSequential
 import Mathlib.Data.Fin.VecNotation
-import Hstar.GenericHeadTests
+import Hstar.BohmOut
 
 /-!
 # Sequentiality of pure terms
@@ -54,19 +54,6 @@ private theorem hasRigid_joinMany {m : Nat} (ts : List (Bohm m)) (e : Fin m → 
     · obtain ⟨b, hb, hr⟩ := ih h
       exact ⟨b, List.mem_cons_of_mem _ hb, hr⟩
 
-private theorem joinFree_rename' {α β : Type} (t : HeadExpr α) (f : α → β) :
-    (t.rename f).joinFree = t.joinFree := by
-  induction t with
-  | var | const => rfl
-  | app f x ihf ihx => exact congrArg₂ (· && ·) ihf ihx
-
-private theorem readbackVars_joinFree' (m q : Nat) :
-    ∀ x ∈ readbackVars m q, x.joinFree = true := by
-  intro x hx
-  rw [readbackVars, List.mem_reverse, List.mem_ofFn] at hx
-  obtain ⟨i, rfl⟩ := hx
-  rfl
-
 /-- In a join-free term, a root head in the mask makes the term strict in
 that variable. -/
 private theorem strict_of_hasRigid (fuel : Nat) {m : Nat} (t : HeadExpr (Fin m))
@@ -89,8 +76,8 @@ private theorem strict_of_hasRigid (fuel : Nat) {m : Nat} (t : HeadExpr (Fin m))
         apply (le_of_applyList_fin (3 * (fuel + 1)) _ _ ?_)
         intro zs
         have he := headExplore.sound (fuel + 1) _ _ (.var _ args) hr
-        have hx := he.exact_of_joinFree ((joinFree_rename' t _).trans ht)
-          (readbackVars_joinFree' m _) (ReadbackScope.extend env zs)
+        have hx := he.exact_of_joinFree ((t.joinFree_rename _).trans ht)
+          (readbackVars_joinFree m _) (ReadbackScope.extend env zs)
         rw [HeadExpr.evalStack, readbackVars_eval, HeadExpr.eval_rename] at hx
         have hl : HeadResult.eval (ReadbackScope.extend env zs)
             (.var (ReadbackScope.old _ v) args) = ⊥ := by
@@ -113,12 +100,6 @@ private theorem strict_of_hasRigid (fuel : Nat) {m : Nat} (t : HeadExpr (Fin m))
       · exact ih _ ht e h
       · exact layer h
 
-private theorem pure_joinFree' {f : Term} (hf : f.IsPure) : (Code.ofTerm f).joinFree = true := by
-  induction f with
-  | s | k => rfl
-  | j => cases hf
-  | app f x ihf ihx => exact Bool.and_eq_true_iff.mpr ⟨ihf hf.1, ihx hf.2⟩
-
 /-- A pure binary function that diverges at `(BOT, BOT)` is strict in one
 fixed coordinate. -/
 theorem pure_sequential (f : Term) (hf : f.IsPure)
@@ -131,7 +112,7 @@ theorem pure_sequential (f : Term) (hf : f.IsPure)
       t.eval env = app (app (Algebra.denote f) (env 0)) (env 1) := by
     simp only [t, HeadExpr.eval, denote_eq]
   have ht : t.joinFree = true := by
-    simp [t, HeadExpr.joinFree, pure_joinFree' hf]
+    simp [t, HeadExpr.joinFree, hf.joinFree_ofTerm]
   let e₀ : Fin 2 → Bool := fun i => decide (i = 0)
   let e₁ : Fin 2 → Bool := fun i => decide (i = 1)
   by_cases r₀ : ∃ n, (normalReadback n t).hasRigid e₀ = true

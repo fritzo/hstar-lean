@@ -30,15 +30,12 @@ def Cast.TraceCover {m : Nat} {arity : Fin m → Nat} (cast : Cast arity) (f : B
   ∀ args, args ∈ (app cast.raw f).traces ↔ ∃ r s, Algebra.Admissible r s ∧
     args ∈ (app (cast.transport r s) f).traces
 
-private theorem exists_code (f : Behavior) : ∃ code : Code, ofCode code = f := by
-  induction f using Quotient.inductionOn with | h code => exact ⟨code, rfl⟩
-
 theorem constructor_join_profile_cover {m : Nat} {arity : Fin m → Nat} (cast : Cast arity)
     {f : Behavior} (ht : cast.TraceCover f) (hf : Valid arity f)
     (args : List Code) (ha : args ∈ (app cast.raw f).traces) :
     ∃ v, ConstructorJoin arity v ∧ v ≤ app cast.raw f ∧ args ∈ v.traces := by
   obtain ⟨r, s, hadm, ha⟩ := (ht args).mp ha
-  obtain ⟨t, ht⟩ := exists_code (cast.transport r s)
+  obtain ⟨t, ht⟩ := Observation.Behavior.ofCode_surjective (cast.transport r s)
   let c : Context := args.foldl Context.appLeft (.appRight t .hole)
   have hc (x : Behavior) : c.act x = applyList (app (cast.transport r s) x) (args.map ofCode) := by
     rw [Context.fold_appLeft_act]
@@ -62,7 +59,7 @@ theorem constructor_join_context_density {m : Nat} {arity : Fin m → Nat} (cast
     {f : Behavior} (ht : cast.TraceCover f) (hf : Valid arity f)
     (c : Context) (hsource : c.act (app cast.raw f) ≠ ⊥) :
     ∃ v, ConstructorJoin arity v ∧ v ≤ app cast.raw f ∧ c.act v ≠ ⊥ := by
-  obtain ⟨source, hs⟩ := exists_code (app cast.raw f)
+  obtain ⟨source, hs⟩ := Observation.Behavior.ofCode_surjective (app cast.raw f)
   let family : Set Code := {code | ConstructorJoin arity (ofCode code) ∧ ofCode code ≤ app cast.raw f}
   have hne : family.Nonempty := ⟨.bot, .bot, _root_.bot_le⟩
   have hdir : ∀ b ∈ family, ∀ d ∈ family, ∃ e ∈ family, Less b e ∧ Less d e := by
@@ -78,7 +75,7 @@ theorem constructor_join_context_density {m : Nat} {arity : Fin m → Nat} (cast
       rw [← hs]
       exact ha
     obtain ⟨v, hv, hl, ha⟩ := constructor_join_profile_cover cast ht hf args htrace
-    obtain ⟨code, hc⟩ := exists_code v
+    obtain ⟨code, hc⟩ := Observation.Behavior.ofCode_surjective v
     refine ⟨code, ?_, ?_⟩
     · change ConstructorJoin arity (ofCode code) ∧ ofCode code ≤ app cast.raw f
       rw [hc]
@@ -93,13 +90,6 @@ theorem constructor_join_context_density {m : Nat} {arity : Fin m → Nat} (cast
   rw [Context.act_ofCode]
   exact (converges_iff_ne_bot _).mp hh
 
-private theorem act_compose (c d : Context) (x : Behavior) :
-    (c.compose d).act x = c.act (d.act x) := by
-  induction c with
-  | hole => rfl
-  | appLeft c t ih => exact congrArg (fun f => app f (ofCode t)) ih
-  | appRight t c ih => exact congrArg (app (ofCode t)) ih
-
 /-- A constructor-join bound can be transported through arbitrary contexts,
 without assuming that the context preserves binary joins. -/
 theorem context_le_of_constructor_joins {m : Nat} {arity : Fin m → Nat} (cast : Cast arity)
@@ -109,9 +99,9 @@ theorem context_le_of_constructor_joins {m : Nat} {arity : Fin m → Nat} (cast 
   apply le_of_context_ne_bot
   intro d hd
   have hn : (d.compose c).act (app cast.raw f) ≠ ⊥ := by
-    rwa [act_compose]
+    rwa [Context.act_compose]
   obtain ⟨v, hv, hl, hn⟩ := constructor_join_context_density cast ht hf (d.compose c) hn
-  rw [act_compose] at hn
+  rw [Context.act_compose] at hn
   intro hz
   exact hn (((d.act_mono (h v hv hl)).trans_eq hz).antisymm _root_.bot_le)
 

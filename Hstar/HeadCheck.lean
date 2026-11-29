@@ -59,6 +59,9 @@ theorem pull_apply (x : Behavior) : app pull x = app (Algebra.denote .k) x ⊔ d
     _ = app (Algebra.denote .k) x ⊔ app (app (Algebra.denote .k) div) x := sup_app _ _ _
     _ = app (Algebra.denote .k) x ⊔ div := congrArg (fun y => _ ⊔ y) (k_apply div x)
 
+theorem pull_apply_apply (x y : Behavior) : app (app pull x) y = x ⊔ app div y := by
+  rw [pull_apply, sup_app, k_apply]
+
 theorem pull_bot (x : Behavior) : app (app pull x) ⊥ = x := by
   rw [pull_apply, sup_app]
   exact (congrArg₂ (fun a b : Behavior => a ⊔ b) (Algebra.k_apply x ⊥) div_bot).trans (sup_bot_eq x)

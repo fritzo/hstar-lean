@@ -4,6 +4,7 @@ public import Hstar.PolynomialCasts
 public import Hstar.SemiJoin
 import Hstar.MaskDensity
 import Hstar.PolynomialRounding
+import Mathlib.Data.List.Basic
 
 /-! Raw A casts for polynomial signatures are closures without an outer V. -/
 
@@ -55,17 +56,6 @@ theorem round_closed {m : Nat} {arity : Fin m → Nat} (cast : Cast arity) (b : 
   obtain ⟨v, _, hn, hl, hu⟩ := round_closed_constructed cast b h
   exact ⟨v, hn, hl, hu⟩
 
-private theorem exists_code (f : Behavior) : ∃ c : Observation.Code, ofCode c = f := by
-  induction f using Quotient.inductionOn with | h c => exact ⟨c, rfl⟩
-
-private theorem exists_codes (xs : List Behavior) : ∃ cs : List Observation.Code, cs.map ofCode = xs := by
-  induction xs with
-  | nil => exact ⟨[], rfl⟩
-  | cons x xs ih =>
-    obtain ⟨cs, rfl⟩ := ih
-    obtain ⟨c, hc⟩ := exists_code x
-    exact ⟨c :: cs, by simp only [List.map_cons, hc]⟩
-
 /-- To bound a valid raw output it suffices to bound the finite constructor
 joins below it. This does not assert that the output itself is a finite join. -/
 theorem Cast.le_of_constructor_joins {m : Nat} {arity : Fin m → Nat} (cast : Cast arity)
@@ -74,7 +64,7 @@ theorem Cast.le_of_constructor_joins {m : Nat} {arity : Fin m → Nat} (cast : C
     app cast.raw f ≤ z := by
   apply (cast.le_iff f z).mpr
   intro r s hadm
-  obtain ⟨t, ht⟩ := exists_code (cast.transport r s)
+  obtain ⟨t, ht⟩ := Observation.Behavior.ofCode_surjective (cast.transport r s)
   let c : Observation.Context := .appRight t .hole
   have hc (x : Behavior) : c.act x = app (cast.transport r s) x := by
     change app (ofCode t) x = _
@@ -94,8 +84,8 @@ theorem raw_natural {m : Nat} {arity : Fin m → Nat} (cast : Cast arity)
   intro s env
   apply (cast.head_le_iff f (List.ofFn (handlers arity s env)).reverse _).mpr
   intro r sec hadm
-  obtain ⟨t, ht⟩ := exists_code (cast.transport r sec)
-  obtain ⟨cs, hcs⟩ := exists_codes (List.ofFn (handlers arity s env)).reverse
+  obtain ⟨t, ht⟩ := Observation.Behavior.ofCode_surjective (cast.transport r sec)
+  obtain ⟨cs, hcs⟩ := (Observation.Behavior.ofCode_surjective).list_map (List.ofFn (handlers arity s env)).reverse
   let c : Observation.Context := cs.foldl Observation.Context.appLeft (.appRight t .hole)
   have hc (x : Behavior) : c.act x =
       applyList (app (cast.transport r sec) x) (List.ofFn (handlers arity s env)).reverse := by

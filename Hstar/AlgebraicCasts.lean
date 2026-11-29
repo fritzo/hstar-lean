@@ -117,14 +117,6 @@ theorem rawProod_le_iff (f z : Behavior) : app rawProod f ≤ z ↔
     ∀ r s : Behavior, Algebra.Admissible r s → app (proodTransport r s) f ≤ z :=
   aConstructor_head_le_iff (Algebra.denote .proodTransport) [f] z
 
-private theorem app_bot_eq_top {f : Behavior} (h : app f ⊥ = ⊤) : f = ⊤ := by
-  apply _root_.le_top.antisymm
-  apply Algebra.le_of_app_le
-  intro x
-  change app ⊤ x ≤ app f x
-  rw [top_apply, ← h]
-  exact app_mono le_rfl _root_.bot_le
-
 private theorem comp_constant (s x : Behavior) :
     Algebra.comp s (app (Algebra.denote .k) x) = app (Algebra.denote .k) (app s x) := by
   apply ext
@@ -167,17 +159,17 @@ theorem proodErase_transport (r s f : Behavior) :
 private theorem maaybeErase_reflect_top (f : Behavior) (h : maaybeErase f = ⊤) : f = ⊤ := by
   have hb := congrArg (fun g => app g ⊥) h
   rw [maaybeErase_apply, k_bot, top_apply] at hb
-  exact app_bot_eq_top (app_bot_eq_top hb)
+  exact eq_top_of_app_bot (eq_top_of_app_bot hb)
 
 private theorem suumErase_reflect_top (f : Behavior) (h : suumErase f = ⊤) : f = ⊤ := by
   have hb := congrArg (fun g => app g ⊥) h
   rw [suumErase_apply, k_bot, top_apply] at hb
-  exact app_bot_eq_top (app_bot_eq_top hb)
+  exact eq_top_of_app_bot (eq_top_of_app_bot hb)
 
 private theorem proodErase_reflect_top (f : Behavior) (h : proodErase f = ⊤) : f = ⊤ := by
   have hb := congrArg (fun g => app g ⊥) h
   rw [proodErase_apply, k_bot, k_bot, top_apply] at hb
-  exact app_bot_eq_top hb
+  exact eq_top_of_app_bot hb
 
 private theorem rawCast_raise_of_erase (raw : Behavior) (cast : Behavior → Behavior → Behavior)
     (erase : Behavior → Behavior)

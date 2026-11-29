@@ -78,14 +78,6 @@ theorem erase_transport {m : Nat} {arity : Fin m → Nat} (cast : Cast arity)
     exact post_constant (arity i) s z
   rw [hh]
 
-private theorem eq_top_of_app_bot {f : Behavior} (h : app f ⊥ = ⊤) : f = ⊤ := by
-  apply _root_.le_top.antisymm
-  apply Algebra.le_of_app_le
-  intro x
-  change app (⊤ : Behavior) x ≤ app f x
-  rw [top_apply, ← h]
-  exact app_mono le_rfl _root_.bot_le
-
 private theorem eq_top_of_applyList_bot (n : Nat) (f : Behavior)
     (h : applyList f (List.replicate n ⊥) = ⊤) : f = ⊤ := by
   induction n generalizing f with

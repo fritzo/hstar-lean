@@ -32,13 +32,6 @@ theorem typedCover_typed {t : LambdaKappa 0} {a : TypeCode}
   intro c hc
   exact ⟨t, ht, le_rfl, hc⟩
 
-private theorem act_compose (c d : Observation.Context) (f : Behavior) :
-    (c.compose d).act f = c.act (d.act f) := by
-  induction c with
-  | hole => rfl
-  | appLeft c t ih => exact congrArg (fun x => app x (ofCode t)) ih
-  | appRight t c ih => exact congrArg (app (ofCode t)) ih
-
 theorem raw_fixes_of_typedCover {a : TypeCode} {f : Behavior} (hf : TypedCover a f) :
     app (raw a) f = f := by
   apply le_antisymm ?_ (raw_extensive a f)
@@ -46,7 +39,7 @@ theorem raw_fixes_of_typedCover {a : TypeCode} {f : Behavior} (hf : TypedCover a
   intro c hc
   let d : Observation.Context := c.compose (.appRight (.ofTerm (rawTerm a)) .hole)
   have hd (x : Behavior) : d.act x = c.act (app (raw a) x) := by
-    rw [act_compose]
+    rw [Observation.Context.act_compose]
     change c.act (app (ofCode (.ofTerm (rawTerm a))) x) = _
     rw [← denote_eq]
     rfl
@@ -81,7 +74,7 @@ theorem typedOutputCover_iff_finite (a : TypeCode) :
   intro h f c hc
   let d : Observation.Context := c.compose (.appRight (.ofTerm (rawTerm a)) .hole)
   have hd (x : Behavior) : d.act x = c.act (app (raw a) x) := by
-    rw [act_compose]
+    rw [Observation.Context.act_compose]
     change c.act (app (ofCode (.ofTerm (rawTerm a))) x) = _
     rw [← denote_eq]
     rfl

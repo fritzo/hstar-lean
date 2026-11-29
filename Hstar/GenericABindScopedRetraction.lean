@@ -77,9 +77,6 @@ private theorem callbackBody_value (d : Code) (value : Expr 2) (atoms : Atom →
   simp only [callbackBody, Expr.denote_app, Expr.denote_code, Expr.denote_var]
   rfl
 
-private theorem exists_code (x : Behavior) : ∃ c : Code, ofCode c = x :=
-  Quotient.inductionOn x (fun c => ⟨c, rfl⟩)
-
 /-- Factor a callback through its pair and the value of the occurrence being
 rewritten. The operand value is fixed before the callback chooses the pair. -/
 theorem aConstructor_eq_of_closed_retraction (f g context m : Behavior)
@@ -88,8 +85,8 @@ theorem aConstructor_eq_of_closed_retraction (f g context m : Behavior)
     (hg : ∀ r s, applyList g [r, s] =
       applyList context [r, s, Behavior.app div m]) :
     Behavior.app aConstructor f = Behavior.app aConstructor g := by
-  obtain ⟨d, rfl⟩ := exists_code context
-  obtain ⟨x, rfl⟩ := exists_code m
+  obtain ⟨d, rfl⟩ := Observation.Behavior.ofCode_surjective context
+  obtain ⟨x, rfl⟩ := Observation.Behavior.ofCode_surjective m
   let source := callbackBody d (.app (.var 1) (.code x))
   let result := callbackBody d ((Expr.code x).divApply)
   have hsource : source.nameBound = 0 := rfl

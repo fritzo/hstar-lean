@@ -7,6 +7,7 @@ import Hstar.ArityJoin
 import Hstar.ExactArityClashes
 import Hstar.HeadReadback
 import Hstar.ZeroCompositeDensity
+public import Hstar.GenericHeadTests
 
 /-!
 # Two observation lemmas for the pure range theorem
@@ -145,7 +146,7 @@ theorem infinite_pure_range_of_bohm_out (f : Behavior) (out : List Behavior) (k 
   change app f (Algebra.denote (xs n)) = app f (Algebra.denote (xs m)) at hnm
   rw [← he n, ← he m, hnm]
 
-private theorem pure_joinFree {f : Term} (hf : f.IsPure) : (Code.ofTerm f).joinFree = true := by
+theorem _root_.Hstar.Term.IsPure.joinFree_ofTerm {f : Term} (hf : f.IsPure) : (Code.ofTerm f).joinFree = true := by
   induction f with
   | s | k => rfl
   | j => cases hf
@@ -166,7 +167,7 @@ theorem pure_range_singleton_or_infinite (f : Term) (hf : f.IsPure) :
     simpa only [he] using eval_eq_of_readbacks_avoid t ha x y
   · right
     obtain ⟨out, arity, hout⟩ := bohm_out_of_readback
-      (t := t) (Bool.and_eq_true_iff.mpr ⟨pure_joinFree hf, rfl⟩) (not_forall.mp ha)
+      (t := t) (Bool.and_eq_true_iff.mpr ⟨hf.joinFree_ofTerm, rfl⟩) (not_forall.mp ha)
     exact infinite_pure_range_of_bohm_out _ out arity (by simpa only [he] using hout)
 
 end Observation

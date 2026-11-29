@@ -203,6 +203,11 @@ theorem mem_A (args : List Code) : args ∈ A.carrier ↔
   · rintro ⟨r, t, hrt, ha⟩
     exact ⟨embed (Algebra.pair r t), ⟨r, t, hrt, rfl⟩, ha⟩
 
+/-- Each admissible pair lies below `A`. -/
+theorem embed_pair_le_A {r t : Behavior} (h : Algebra.Admissible r t) :
+    embed (Algebra.pair r t) ≤ A :=
+  le_sSup ⟨r, t, h, rfl⟩
+
 /-- The supremum ranges over closed SKJ representatives, as required. -/
 theorem A_eq_sSup_terms : A = sSup {c | ∃ r t : Term,
     Algebra.Admissible (Algebra.denote r : Behavior) (Algebra.denote t) ∧

@@ -42,7 +42,7 @@ private theorem readback_args_avoids {m : Nat} (ts : List (Bohm m)) (v : Fin m) 
     change ((t.avoids v && (BohmArgs.ofList ts).avoids v) = true) ↔ _
     rw [Bool.and_eq_true_iff, ih, List.forall_mem_cons]
 
-private theorem joinFree_rename {α β : Type} (t : HeadExpr α) (f : α → β) :
+theorem HeadExpr.joinFree_rename {α β : Type} (t : HeadExpr α) (f : α → β) :
     (t.rename f).joinFree = t.joinFree := by
   induction t with
   | var | const => rfl
@@ -83,7 +83,7 @@ private theorem HeadExposure.result_joinFree {α : Type} {t : HeadExpr α}
     exact ih ⟨⟨ha.1, ha.2.1⟩, ha.2.1⟩ ha.2.2
   | jLeft | jRight => cases ht
 
-private theorem readbackVars_joinFree (m q : Nat) :
+theorem readbackVars_joinFree (m q : Nat) :
     ∀ x ∈ readbackVars m q, x.joinFree = true := by
   intro x hx
   rw [readbackVars, List.mem_reverse, List.mem_ofFn] at hx
@@ -117,7 +117,7 @@ private theorem expose_layer {m : Nat} (t : HeadExpr (Fin m)) (v : Fin m) (q : N
         applyList (ReadbackScope.extend env (fun _ : Fin q => tupleProbe width) head)
           (args.map (HeadExpr.eval (ReadbackScope.extend env (fun _ : Fin q => tupleProbe width)))) := by
     let target := ReadbackScope.extend env (fun _ : Fin q => tupleProbe width)
-    have he := h.exact_of_joinFree ((joinFree_rename t _).trans ht) (readbackVars_joinFree m q) target
+    have he := h.exact_of_joinFree ((t.joinFree_rename _).trans ht) (readbackVars_joinFree m q) target
     rw [HeadExpr.evalStack, readbackVars_eval, HeadExpr.eval_rename] at he
     simpa only [target, ReadbackScope.extend_old, List.ofFn_const, List.reverse_replicate,
       HeadResult.eval, HeadExpr.evalStack, HeadExpr.eval] using he.symm
@@ -188,7 +188,7 @@ private theorem readback_exposable {m : Nat} (fuel : Nat) (t : HeadExpr (Fin m))
             exact h child hc
           push Not at hargs
           obtain ⟨child, hc, hchild⟩ := hargs
-          have hp := he.result_joinFree ((joinFree_rename t _).trans ht) (readbackVars_joinFree m q)
+          have hp := he.result_joinFree ((t.joinFree_rename _).trans ht) (readbackVars_joinFree m q)
           exact ⟨child, hc, ih child _ (hp child hc) hchild⟩
     cases t with
     | var i =>

@@ -351,15 +351,10 @@ theorem base_admissible : Algebra.Admissible ii ii := by
   change app ii (app ii x) ≤ x
   rw [Observation.Behavior.identity_apply, Observation.Behavior.identity_apply]
 
-private theorem embed_pair_le_A {r s : Behavior} (h : Algebra.Admissible r s) :
-    Completion.embed (Algebra.pair r s) ≤ Completion.A := by
-  intro args hargs
-  exact (Completion.mem_A args).mpr ⟨r, s, h, hargs⟩
-
 theorem embed_operator_le_A {b : Behavior} (hb : Completion.embed b ≤ Completion.A) :
     Completion.embed (app operator b) ≤ Completion.A := by
   rw [operator_apply, Completion.embed_sup]
-  refine sup_le (embed_pair_le_A base_admissible) ?_
+  refine sup_le (Completion.embed_pair_le_A base_admissible) ?_
   intro args hargs
   obtain ⟨c, hc⟩ : ∃ c : Code, ofCode c = app (Algebra.denote widenTerm) b := by
     obtain ⟨t, ht⟩ := exists_term (app (Algebra.denote widenTerm) b)

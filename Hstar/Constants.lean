@@ -106,6 +106,15 @@ theorem top_apply (x : Behavior) : app ⊤ x = ⊤ := by
   · intro _; exact .top _
   · intro _; exact .app (.top _)
 
+/-- A function that is TOP at bottom is TOP everywhere. -/
+theorem eq_top_of_app_bot {f : Behavior} (h : app f ⊥ = ⊤) : f = ⊤ := by
+  apply _root_.le_top.antisymm
+  apply Algebra.le_of_app_le
+  intro x
+  change app (⊤ : Behavior) x ≤ app f x
+  rw [top_apply, ← h]
+  exact app_mono le_rfl _root_.bot_le
+
 theorem bot_apply (x : Behavior) : app ⊥ x = ⊥ := by
   induction x using Quotient.inductionOn with | h x
   apply sound

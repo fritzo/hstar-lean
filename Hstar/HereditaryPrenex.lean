@@ -117,18 +117,6 @@ theorem prenexRaw_head_le_iff {n : Nat} (t : ProbeType (Fin n)) (f z : Behavior)
   rw [Expr.denote_closeFin, bindPairs_le_iff]
   simp only [(eval_prenexAction _ _).1, applyList]
 
-private theorem probePair_identity {α : Type} (t : ProbeType α) :
-    probePair (fun _ => ((Algebra.denote .identity : Behavior), Algebra.denote .identity)) t =
-      (Algebra.denote .identity, Algebra.denote .identity) := by
-  induction t with
-  | atom _ => rfl
-  | arrow a b ha hb =>
-    apply Prod.ext <;> apply ext <;> intro f <;> apply ext <;> intro x
-    · rw [probe_retract_at, ha, hb]
-      simp only [Behavior.identity_apply]
-    · rw [probe_section_at, ha, hb]
-      simp only [Behavior.identity_apply]
-
 theorem prenexRaw_extensive {n : Nat} (a : ProbeType (Fin n)) (f : Behavior) :
     f ≤ app (prenexRaw a) f := by
   have h := (prenexRaw_head_le_iff a f _ []).mp le_rfl
