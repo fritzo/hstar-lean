@@ -687,6 +687,30 @@ SECTIONS = [
         "Hstar.Observation.Behavior.closure_ge_b_eq_top_or_le_bot",
         "Hstar.Observation.Behavior.tran_intersection_ge_b_eq_top_or_le_bot",
     ]),
+    ("Pomagma source rule coverage", [
+        "Hstar.Observation.Behavior.universe_eq_fixed_join",
+        "Hstar.Observation.Behavior.div_eq_closure_box_top",
+        "Hstar.Observation.Behavior.subs_b_closure_eq_wb_comp",
+        "Hstar.Observation.Behavior.intersection_app_assoc",
+        "Hstar.Observation.Behavior.intersection_app_closure_left",
+        "Hstar.Observation.Behavior.leastFixedPoint_comp",
+        "Hstar.Observation.Behavior.leastFixedPoint_eq_subs_diagonal",
+        "Hstar.PomagmaRules.s_comp_sup_k",
+        "Hstar.Observation.Behavior.aBind_pair_composition",
+        "Hstar.Observation.Behavior.aBind_comp_left",
+        "Hstar.Observation.Behavior.aBind_argument_le",
+        "Hstar.Observation.Behavior.aConstructor_eq_source_fix",
+        "Hstar.Observation.Behavior.aConstructor_source_unfold",
+        "Hstar.Observation.Behavior.numCast_eq_y",
+        "Hstar.Observation.Behavior.rawSuum_eq_abind",
+        "Hstar.Observation.Behavior.sumCast_eq_p",
+        "Hstar.Observation.Behavior.rawBoox_forwarded_source",
+        "Hstar.Observation.Behavior.prodCast_cases",
+        "Hstar.Observation.Behavior.bot_eq_subs_w_c_w",
+        "Hstar.Observation.Behavior.subs_ci_w_self_eq_bot",
+        "Hstar.Observation.Behavior.bot_eq_subs_w_y_ci",
+        "Hstar.Observation.Behavior.bot_eq_subs_w_y_inl",
+    ]),
 ]
 
 HEADER = """module
@@ -706,7 +730,7 @@ checked index of the main results; see the README for their meaning.
 def commands():
     for title, names in SECTIONS:
         yield f"\n/-! ## {title} -/\n"
-        ascii_top = title == "SKJA cast and fixed-point rules"
+        ascii_top = title in {"SKJA cast and fixed-point rules", "Pomagma source rule coverage"}
         if ascii_top:
             yield 'section\nlocal notation "TOP" => Top.top\n'
         for name in names:

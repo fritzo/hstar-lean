@@ -8387,3 +8387,395 @@ info: 'Hstar.Observation.Behavior.tran_intersection_ge_b_eq_top_or_le_bot' depen
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.tran_intersection_ge_b_eq_top_or_le_bot
 end
+
+/-! ## Pomagma source rule coverage -/
+
+section
+local notation "TOP" => Top.top
+
+/--
+info: Hstar.Observation.Behavior.universe_eq_fixed_join : Hstar.Algebra.denote Hstar.Term.closure =
+  Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)
+    ((Hstar.Algebra.denote Hstar.Term.k).app Hstar.Observation.Behavior.falseSelector ⊔
+      Hstar.Algebra.denote Hstar.Term.b)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.universe_eq_fixed_join
+/--
+info: 'Hstar.Observation.Behavior.universe_eq_fixed_join' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.universe_eq_fixed_join
+/--
+info: Hstar.Observation.Behavior.div_eq_closure_box_top : Hstar.Observation.Behavior.div = TOP.box.closure
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.div_eq_closure_box_top
+/--
+info: 'Hstar.Observation.Behavior.div_eq_closure_box_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.div_eq_closure_box_top
+/--
+info: Hstar.Observation.Behavior.subs_b_closure_eq_wb_comp : ((Hstar.Algebra.denote Hstar.Term.s).app
+        (Hstar.Algebra.denote Hstar.Term.b)).app
+    (((Hstar.Algebra.denote Hstar.Term.s).app (Hstar.Algebra.denote Hstar.Term.b)).app
+      (Hstar.Algebra.denote Hstar.Term.closure)) =
+  Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.w).app (Hstar.Algebra.denote Hstar.Term.b))
+    (((Hstar.Algebra.denote Hstar.Term.s).app (Hstar.Algebra.denote Hstar.Term.b)).app
+      (Hstar.Algebra.denote Hstar.Term.closure))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.subs_b_closure_eq_wb_comp
+/--
+info: 'Hstar.Observation.Behavior.subs_b_closure_eq_wb_comp' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.subs_b_closure_eq_wb_comp
+/--
+info: Hstar.Observation.Behavior.intersection_app_assoc : ∀ (a d e : Hstar.Observation.Behavior),
+  ((Hstar.Algebra.denote Hstar.Term.intersection).app a).app
+      (((Hstar.Algebra.denote Hstar.Term.intersection).app d).app e) =
+    ((Hstar.Algebra.denote Hstar.Term.intersection).app
+          (((Hstar.Algebra.denote Hstar.Term.intersection).app a).app d)).app
+      e
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.intersection_app_assoc
+/--
+info: 'Hstar.Observation.Behavior.intersection_app_assoc' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.intersection_app_assoc
+/--
+info: Hstar.Observation.Behavior.intersection_app_closure_left : ∀ (a d : Hstar.Observation.Behavior),
+  ((Hstar.Algebra.denote Hstar.Term.intersection).app a).app d =
+    ((Hstar.Algebra.denote Hstar.Term.intersection).app a.closure).app d
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.intersection_app_closure_left
+/--
+info: 'Hstar.Observation.Behavior.intersection_app_closure_left' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.intersection_app_closure_left
+/--
+info: Hstar.Observation.Behavior.leastFixedPoint_comp : ∀ (f g : Hstar.Observation.Behavior),
+  (Hstar.Algebra.denote Hstar.Term.leastFixedPoint).app (Hstar.Algebra.comp f g) =
+    f.app ((Hstar.Algebra.denote Hstar.Term.leastFixedPoint).app (Hstar.Algebra.comp g f))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.leastFixedPoint_comp
+/--
+info: 'Hstar.Observation.Behavior.leastFixedPoint_comp' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.leastFixedPoint_comp
+/--
+info: Hstar.Observation.Behavior.leastFixedPoint_eq_subs_diagonal : Hstar.Algebra.denote Hstar.Term.leastFixedPoint =
+  ((Hstar.Algebra.denote Hstar.Term.s).app
+        (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)).app
+          ((Hstar.Algebra.denote Hstar.Term.w).app (Hstar.Algebra.denote Hstar.Term.identity)))).app
+    (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)).app
+      ((Hstar.Algebra.denote Hstar.Term.w).app (Hstar.Algebra.denote Hstar.Term.identity)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.leastFixedPoint_eq_subs_diagonal
+/--
+info: 'Hstar.Observation.Behavior.leastFixedPoint_eq_subs_diagonal' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.leastFixedPoint_eq_subs_diagonal
+/--
+info: Hstar.PomagmaRules.s_comp_sup_k : ∀ (f : Hstar.Observation.Behavior),
+  Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.s) (f ⊔ Hstar.Algebra.denote Hstar.Term.k) =
+    Hstar.Algebra.denote Hstar.Term.b ⊔ Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.s) f
+-/
+#guard_msgs in
+#check @Hstar.PomagmaRules.s_comp_sup_k
+/--
+info: 'Hstar.PomagmaRules.s_comp_sup_k' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PomagmaRules.s_comp_sup_k
+/--
+info: Hstar.Observation.Behavior.aBind_pair_composition : ∀ (f : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.aConstructor.app
+      (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.b).app Hstar.Observation.Behavior.aConstructor)
+        (Hstar.Algebra.comp
+          (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)).app
+            (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b))
+              ((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b))))
+          (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b))
+            (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.b).app f) (Hstar.Algebra.denote Hstar.Term.b))))) =
+    Hstar.Observation.Behavior.aConstructor.app f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aBind_pair_composition
+/--
+info: 'Hstar.Observation.Behavior.aBind_pair_composition' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aBind_pair_composition
+/--
+info: Hstar.Observation.Behavior.aBind_comp_left : ∀ (f g : Hstar.Observation.Behavior),
+  Hstar.Algebra.comp (Hstar.Observation.Behavior.aConstructor.app f) g =
+    Hstar.Observation.Behavior.aConstructor.app
+      (Hstar.Algebra.comp
+        ((Hstar.Algebra.denote Hstar.Term.b).app
+          (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)).app g))
+        f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aBind_comp_left
+/--
+info: 'Hstar.Observation.Behavior.aBind_comp_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aBind_comp_left
+/--
+info: Hstar.Observation.Behavior.aBind_argument_le : ∀ (f g : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.aConstructor.app (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.b).app g) f) ≤
+    g.app (Hstar.Observation.Behavior.aConstructor.app f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aBind_argument_le
+/--
+info: 'Hstar.Observation.Behavior.aBind_argument_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aBind_argument_le
+/--
+info: Hstar.Observation.Behavior.aConstructor_eq_source_fix : Hstar.Observation.Behavior.aConstructor =
+  (Hstar.Algebra.denote Hstar.Term.leastFixedPoint).app
+    (Hstar.Algebra.comp
+      ((Hstar.Algebra.denote Hstar.Term.j).app
+        (((Hstar.Algebra.denote Hstar.Term.pair).app (Hstar.Algebra.denote Hstar.Term.identity)).app
+          (Hstar.Algebra.denote Hstar.Term.identity)))
+      (((Hstar.Algebra.denote Hstar.Term.s).app (Hstar.Algebra.denote Hstar.Term.identity)).app
+        (Hstar.Algebra.comp
+          ((Hstar.Algebra.denote Hstar.Term.b).app
+            (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)).app
+              (Hstar.Algebra.comp
+                (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)).app
+                  (Hstar.Algebra.denote Hstar.Term.pair))
+                (Hstar.Algebra.denote Hstar.Term.b))))
+          (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.b).app (Hstar.Algebra.denote Hstar.Term.pair))
+            (Hstar.Algebra.comp
+              ((Hstar.Algebra.denote Hstar.Term.j).app
+                (((Hstar.Algebra.denote Hstar.Term.c).app
+                      (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.c)
+                        (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)).app
+                          (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.identity)).app
+                            TOP)))).app
+                  (Hstar.Algebra.denote Hstar.Term.k)))
+              (Hstar.Algebra.comp
+                (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)).app
+                  (Hstar.Algebra.comp
+                    ((Hstar.Algebra.denote Hstar.Term.b).app
+                      (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)).app
+                        (Hstar.Algebra.denote Hstar.Term.k)))
+                    (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.b).app (Hstar.Algebra.denote Hstar.Term.c))
+                      (Hstar.Algebra.comp
+                        (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)).app
+                          (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)).app
+                            (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.identity)).app
+                              ⊥)))
+                        (Hstar.Algebra.denote Hstar.Term.b)))))
+                (Hstar.Algebra.denote Hstar.Term.b)))))))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aConstructor_eq_source_fix
+/--
+info: 'Hstar.Observation.Behavior.aConstructor_eq_source_fix' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aConstructor_eq_source_fix
+/--
+info: Hstar.Observation.Behavior.aConstructor_source_unfold : ((Hstar.Algebra.denote Hstar.Term.pair).app
+          (Hstar.Algebra.denote Hstar.Term.identity)).app
+      (Hstar.Algebra.denote Hstar.Term.identity) ⊔
+    Hstar.Observation.Behavior.aConstructor.app
+      (Hstar.Algebra.comp
+        (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)).app
+          (Hstar.Algebra.comp
+            (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)).app
+              (Hstar.Algebra.denote Hstar.Term.pair))
+            (Hstar.Algebra.denote Hstar.Term.b)))
+        (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.pair)
+          (((Hstar.Algebra.denote Hstar.Term.c).app
+                  (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.c)
+                    (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)).app
+                      (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.identity)).app
+                        TOP)))).app
+              (Hstar.Algebra.denote Hstar.Term.k) ⊔
+            Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.b).app Hstar.Observation.Behavior.aConstructor)
+              (Hstar.Algebra.comp
+                ((Hstar.Algebra.denote Hstar.Term.b).app
+                  (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)).app
+                    (Hstar.Algebra.denote Hstar.Term.k)))
+                (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.b).app (Hstar.Algebra.denote Hstar.Term.c))
+                  (Hstar.Algebra.comp
+                    (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)).app
+                      (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)).app
+                        (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.identity)).app ⊥)))
+                    (Hstar.Algebra.denote Hstar.Term.b))))))) =
+  Hstar.Observation.Behavior.aConstructor
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aConstructor_source_unfold
+/--
+info: 'Hstar.Observation.Behavior.aConstructor_source_unfold' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aConstructor_source_unfold
+/--
+info: Hstar.Observation.Behavior.numCast_eq_y : Hstar.Observation.Behavior.numCast =
+  (Hstar.Algebra.denote Hstar.Term.leastFixedPoint).app
+    (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.intersection).app Hstar.Observation.Behavior.maybeCast)
+      (Hstar.Algebra.comp
+        ((Hstar.Algebra.denote Hstar.Term.c).app
+          (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.identity)).app
+            (Hstar.Algebra.denote Hstar.Term.k)))
+        ((Hstar.Algebra.denote Hstar.Term.b).app Hstar.Observation.Behavior.numSucc)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.numCast_eq_y
+/--
+info: 'Hstar.Observation.Behavior.numCast_eq_y' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.numCast_eq_y
+/--
+info: Hstar.Observation.Behavior.rawSuum_eq_abind : Hstar.Observation.Behavior.rawSuum =
+  Hstar.Observation.Behavior.aConstructor.app
+    (Hstar.Algebra.comp
+      (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)).app
+        (((Hstar.Algebra.denote Hstar.Term.s).app
+              (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.b)
+                (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.b)
+                  (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b))
+                    (Hstar.Algebra.denote Hstar.Term.b))))).app
+          (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b))
+            (Hstar.Algebra.denote Hstar.Term.b))))
+      (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.b)
+        (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.b) (Hstar.Algebra.denote Hstar.Term.b))))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.rawSuum_eq_abind
+/--
+info: 'Hstar.Observation.Behavior.rawSuum_eq_abind' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.rawSuum_eq_abind
+/--
+info: Hstar.Observation.Behavior.sumCast_eq_p : Hstar.Observation.Behavior.sumCast =
+  ((Hstar.Algebra.denote Hstar.Term.intersection).app Hstar.Observation.Behavior.rawSuum).app
+    (((Hstar.Algebra.denote Hstar.Term.s).app
+          (((Hstar.Algebra.denote Hstar.Term.s).app (Hstar.Algebra.denote Hstar.Term.identity)).app
+            (((Hstar.Algebra.denote Hstar.Term.c).app
+                  (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.c)
+                    (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)).app
+                      (Hstar.Algebra.comp
+                        ((Hstar.Algebra.denote Hstar.Term.b).app (Hstar.Algebra.denote Hstar.Term.inl))
+                        (Hstar.Algebra.denote Hstar.Term.j))))).app
+              TOP))).app
+      (Hstar.Algebra.comp
+        (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)).app
+          (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.b).app (Hstar.Algebra.denote Hstar.Term.inr))
+            (Hstar.Algebra.denote Hstar.Term.j)))
+        (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.identity)).app TOP)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.sumCast_eq_p
+/--
+info: 'Hstar.Observation.Behavior.sumCast_eq_p' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.sumCast_eq_p
+/--
+info: Hstar.Observation.Behavior.rawBoox_forwarded_source : ∀ (p : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.rawBoox.app
+      (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.w)
+        (((Hstar.Algebra.denote Hstar.Term.s).app
+              (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.b) (Hstar.Algebra.denote Hstar.Term.identity))).app
+          p)) =
+    ((p.app TOP).app TOP).box
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.rawBoox_forwarded_source
+/--
+info: 'Hstar.Observation.Behavior.rawBoox_forwarded_source' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.rawBoox_forwarded_source
+/--
+info: Hstar.Observation.Behavior.prodCast_cases : ∀ (x : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.prodCast.app x =
+      ((Hstar.Algebra.denote Hstar.Term.pair).app
+            ((Hstar.Observation.Behavior.prodCast.app x).app (Hstar.Algebra.denote Hstar.Term.k))).app
+        ((Hstar.Observation.Behavior.prodCast.app x).app Hstar.Observation.Behavior.falseSelector) ∨
+    Hstar.Observation.Behavior.prodCast.app x = TOP
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.prodCast_cases
+/--
+info: 'Hstar.Observation.Behavior.prodCast_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.prodCast_cases
+/--
+info: Hstar.Observation.Behavior.bot_eq_subs_w_c_w : ⊥ =
+  (((Hstar.Algebra.denote Hstar.Term.s).app (Hstar.Algebra.denote Hstar.Term.w)).app
+        (Hstar.Algebra.denote Hstar.Term.c)).app
+    (Hstar.Algebra.denote Hstar.Term.w)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.bot_eq_subs_w_c_w
+/--
+info: 'Hstar.Observation.Behavior.bot_eq_subs_w_c_w' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.bot_eq_subs_w_c_w
+/--
+info: Hstar.Observation.Behavior.subs_ci_w_self_eq_bot : (((Hstar.Algebra.denote Hstar.Term.s).app
+            (Hstar.Algebra.denote Hstar.Term.box)).app
+        (Hstar.Algebra.denote Hstar.Term.w)).app
+    (((Hstar.Algebra.denote Hstar.Term.s).app (Hstar.Algebra.denote Hstar.Term.box)).app
+      (Hstar.Algebra.denote Hstar.Term.w)) =
+  ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.subs_ci_w_self_eq_bot
+/--
+info: 'Hstar.Observation.Behavior.subs_ci_w_self_eq_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.subs_ci_w_self_eq_bot
+/--
+info: Hstar.Observation.Behavior.bot_eq_subs_w_y_ci : ⊥ =
+  (((Hstar.Algebra.denote Hstar.Term.s).app (Hstar.Algebra.denote Hstar.Term.w)).app
+        (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app
+    (Hstar.Algebra.denote Hstar.Term.box)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.bot_eq_subs_w_y_ci
+/--
+info: 'Hstar.Observation.Behavior.bot_eq_subs_w_y_ci' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.bot_eq_subs_w_y_ci
+/--
+info: Hstar.Observation.Behavior.bot_eq_subs_w_y_inl : ⊥ =
+  (((Hstar.Algebra.denote Hstar.Term.s).app (Hstar.Algebra.denote Hstar.Term.w)).app
+        (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app
+    (Hstar.Algebra.denote Hstar.Term.inl)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.bot_eq_subs_w_y_inl
+/--
+info: 'Hstar.Observation.Behavior.bot_eq_subs_w_y_inl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.bot_eq_subs_w_y_inl
+end

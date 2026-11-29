@@ -71,6 +71,10 @@ public import Hstar.GenericABindPureForwarding
 public import Hstar.GenericABindSoundness
 public import Hstar.GenericABindPure
 public import Hstar.PomagmaRules
+public import Hstar.PomagmaBinder
+public import Hstar.PomagmaCombinators
+public import Hstar.PomagmaDivergence
+public import Hstar.PomagmaTypes
 public import Hstar.ABinderAudit
 public import Hstar.AFusionSyntax
 public import Hstar.AIndexedRewriting
@@ -112,6 +116,7 @@ public import Hstar.Abstraction
 public import Hstar.Combinators
 public import Hstar.FixedPoint
 public import Hstar.Closure
+public import Hstar.ClosureLaws
 public import Hstar.ClosureCounterexample
 public import Hstar.Algebra
 public import Hstar.CandidatePairs

@@ -27,6 +27,9 @@ Every bound occurrence uses the same pair `(r,s)` satisfying `r ∘ s ≤ I`.
 
 ## Increasing automated coverage
 
+See [the coverage workflow](pomagma-lean-workflow.md) for commands, local
+proof cycles, and the interpretation of audit results.
+
 The goal is for every fact and rule in Pomagma's shipped theories to pass
 `make lean-test` with an audited proof. For the lambda calculus, the checker
 generates propositions over `Behavior` from the source rules. The generic

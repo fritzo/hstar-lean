@@ -1,13 +1,12 @@
 module
 
-public import Hstar.BasicTypes
-public import Hstar.Boox
-public import Hstar.Bool
-public import Hstar.Unit
-public import Hstar.Sum
-public import Hstar.Nuum
-public import Hstar.Num
 public import Hstar.PartialPolynomialTypes
+-- Pomagma's generated obligations discover these lemmas through proof search.
+public import Hstar.ClosureLaws -- shake: keep
+public import Hstar.PomagmaBinder -- shake: keep
+public import Hstar.PomagmaCombinators -- shake: keep
+public import Hstar.PomagmaDivergence -- shake: keep
+public import Hstar.PomagmaTypes -- shake: keep
 import Hstar.TypeConstructionExamples
 import Hstar.CastComposition
 import Hstar.PolynomialComposition
@@ -33,17 +32,6 @@ namespace Hstar.PomagmaRules
 
 open Observation (Behavior)
 open Observation.Behavior
-
-private theorem subs_apply (f g x : Behavior) :
-    app (app (app (Algebra.denote .s) f) g) x = app (app f x) (app g x) :=
-  Algebra.s_apply f g x
-
-private theorem tran_apply (f x y : Behavior) :
-    app (app (app (Algebra.denote .c) f) x) y = app (app f y) x :=
-  Algebra.c_apply f x y
-
-private theorem copy_apply (f x : Behavior) :
-    app (app (Algebra.denote .w) f) x = app (app f x) x := Algebra.w_apply f x
 
 -- Join preservation in the first argument of the basic combinators.
 
@@ -83,6 +71,33 @@ theorem w_app_sup (f g : Behavior) :
   apply ext
   intro x
   simp only [sup_app, copy_apply]
+
+section
+
+local notation "B" => (Algebra.denote Term.b : Behavior)
+local notation "S" => (Algebra.denote Term.s : Behavior)
+local notation "K" => (Algebra.denote Term.k : Behavior)
+
+theorem s_comp_k_sup (f : Behavior) :
+    Algebra.comp S (K ⊔ f) = B ⊔ Algebra.comp S f := by
+  apply ext
+  intro x
+  have hb : app S (app K x) = app B x := by
+    apply ext
+    intro g
+    exact subs_k_left x g
+  rw [Observation.Behavior.comp_apply, sup_app, s_app_sup, sup_app, Observation.Behavior.comp_apply]
+  rw [hb]
+
+theorem s_comp_sup_k (f : Behavior) :
+    Algebra.comp S (f ⊔ K) = B ⊔ Algebra.comp S f := by
+  rw [sup_comm f K, s_comp_k_sup]
+
+theorem s_comp_s_sup_k :
+    Algebra.comp S (S ⊔ K) = B ⊔ app (app (Algebra.denote .w) B) S := by
+  rw [wb_app, s_comp_sup_k]
+
+end
 
 theorem app_bot_le_fixed (f : Behavior) :
     app f Bot.bot ≤ fixed f := by
@@ -639,7 +654,7 @@ theorem rawBoox_subs_identity (g : Behavior) :
     rw [HeadProgram.apply]
     change app (env 0) (app (ofCode g) (env 0)) = _
     rw [show applyList _ (List.ofFn env).reverse = app _ (env 0) from rfl,
-      PomagmaRules.subs_apply, identity_apply]
+      subs_apply, identity_apply]
   apply ext
   intro f
   change app (app rawBoox (app (app (Algebra.denote .s) (Algebra.denote .identity)) (ofCode g))) f =
@@ -706,7 +721,7 @@ theorem rawSuum_left_head (p : Behavior) :
   rw [inl_apply]
   apply rawSuum_head p _ 1 ?_ env
   intro e
-  rw [PomagmaRules.subs_apply]
+  rw [subs_apply]
   exact Algebra.b_apply _ _ _
 
 /-- (S I) ∘ p is λf g. g (p f g). -/
@@ -719,7 +734,7 @@ theorem rawSuum_right_head (p : Behavior) :
   rw [inr_apply]
   apply rawSuum_head p _ 0 ?_ env
   intro e
-  rw [comp_apply, PomagmaRules.subs_apply, identity_apply]
+  rw [comp_apply, subs_apply, identity_apply]
 
 theorem box_app_top_le_rawBoox {g x : Behavior}
     (h : app (app (Algebra.denote .s) (Algebra.denote .identity)) g ≤ x) :
@@ -732,7 +747,7 @@ theorem rawBoox_w : app rawBoox (Algebra.denote .w) = box TOP := by
     intro f
     apply ext
     intro x
-    rw [forwardedBoxHead_apply, falseSelector_apply, PomagmaRules.copy_apply]
+    rw [forwardedBoxHead_apply, falseSelector_apply, copy_apply]
   rw [← h, rawBoox_forwarded, falseSelector_apply]
 
 theorem rawSuum_wb : app rawSuum (app (Algebra.denote .w) (Algebra.denote .b)) = inl TOP := by
@@ -740,7 +755,7 @@ theorem rawSuum_wb : app rawSuum (app (Algebra.denote .w) (Algebra.denote .b)) =
       app (Algebra.denote .w) (Algebra.denote .b) := by
     apply ext
     intro f
-    rw [PomagmaRules.subs_apply, identity_apply, PomagmaRules.copy_apply]
+    rw [subs_apply, identity_apply, copy_apply]
   rw [← h, rawSuum_left_head, identity_apply, top_apply]
 
 theorem rawSuum_ci : app rawSuum continuation = inr TOP := by
@@ -750,7 +765,7 @@ theorem rawSuum_ci : app rawSuum continuation = inr TOP := by
     intro f
     apply ext
     intro g
-    rw [comp_apply, PomagmaRules.subs_apply, identity_apply, k_apply, continuation_apply]
+    rw [comp_apply, subs_apply, identity_apply, k_apply, continuation_apply]
   rw [← h, rawSuum_right_head, k_apply]
 
 theorem rawBoox_y : app rawBoox (Algebra.denote .leastFixedPoint) = box TOP := by
@@ -767,7 +782,7 @@ theorem rawBoox_y : app rawBoox (Algebra.denote .leastFixedPoint) = box TOP := b
     apply box_app_top_le_rawBoox
     apply le_of_app_le
     intro f
-    rw [PomagmaRules.subs_apply, identity_apply, box_apply, leastFixedPoint_apply]
+    rw [subs_apply, identity_apply, box_apply, leastFixedPoint_apply]
     exact unfold_le_fixed f 2
 
 private theorem num_inr_invariant_step (x : Behavior)
@@ -802,6 +817,33 @@ theorem numCast_fixed_inr : app numCast (fixed (Algebra.denote .inr)) =
   change app (ofCode (.ofTerm .numCast)) (unfold f n) ≤ fixed f
   rw [← hc, (num_inr_unfold_invariant n).1]
   exact unfold_le_fixed f n
+
+theorem numCast_y_inr :
+    app numCast (app (Algebra.denote .leastFixedPoint) (Algebra.denote .inr)) =
+      app (Algebra.denote .leastFixedPoint) (Algebra.denote .inr) := by
+  simpa only [leastFixedPoint_apply] using numCast_fixed_inr
+
+theorem rawSuum_left_head_source (p : Behavior) :
+    app rawSuum (app (app (Algebra.denote .s)
+      (Algebra.comp (Algebra.denote .b) (Algebra.denote .identity))) p) =
+      inl (app (app p TOP) TOP) := by
+  rw [Algebra.comp_identity]
+  exact rawSuum_left_head p
+
+theorem rawBoox_forwarded_source (p : Behavior) :
+    app rawBoox (Algebra.comp (Algebra.denote .w)
+      (app (app (Algebra.denote .s) (Algebra.comp (Algebra.denote .b)
+        (Algebra.denote .identity))) p)) = box (app (app p TOP) TOP) := by
+  rw [Algebra.comp_identity]
+  have he : Algebra.comp (Algebra.denote .w) (app (app (Algebra.denote .s)
+      (Algebra.denote .b)) p) = forwardedBoxHead p := by
+    apply ext
+    intro f
+    apply ext
+    intro x
+    simp only [comp_apply, copy_apply, subs_apply, b_eval, forwardedBoxHead_apply]
+  rw [he]
+  exact rawBoox_forwarded p
 
 local notation "BOT" => (Bot.bot : Behavior)
 local notation "B" => (Algebra.denote Term.b : Behavior)
