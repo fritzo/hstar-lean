@@ -2,7 +2,6 @@ module
 
 public import Hstar.RobustHead
 public import Hstar.BohmKillingWitness
-import Hstar.BohmStrictness
 
 /-!
 # Finite strict callback contexts

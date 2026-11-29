@@ -2,7 +2,6 @@ module
 
 public import Hstar.PolynomialCasts
 import Hstar.ArgumentMasks
-import Hstar.BohmStrictness
 public import Mathlib.Logic.Equiv.Fin.Basic
 public import Hstar.ScopedExpr
 import Mathlib.Data.Finset.Attr

@@ -1,7 +1,6 @@
 module
 
 public import Hstar.ASimple
-import Hstar.BohmStrictness
 import Mathlib.Data.List.Forall2
 import Mathlib.Order.CompleteLattice.Basic
 
@@ -280,11 +279,6 @@ theorem retract_succ_apply (a : Behavior) (n : Nat) (u : Behavior) :
     app (retract a (n + 1)) u = app (app (retract a n) (app u TOP)) kk ⊔
       app a (app (app (Algebra.denote checkTerm) (retract a n)) u) :=
   retractStep_apply _ _ _
-
-private theorem applyList_snoc (f x : Behavior) (xs : List Behavior) :
-    applyList f (xs ++ [x]) = app (applyList f xs) x := by
-  rw [applyList_append]
-  rfl
 
 theorem fieldTail_succ (n : Nat) (j : Fin n) (d : Behavior) :
     fieldTail (n + 1) j.succ d = fieldTail n j d ++ [kk] := by

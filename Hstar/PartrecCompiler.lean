@@ -22,7 +22,7 @@ open Observation Observation.Behavior Nat.Partrec
 open Hstar.Plotkin (idB id_app stepB stepB_apply)
 open Hstar.ClosedLambda
 open scoped Hstar.ClosedLambda
-open Hstar.PlotkinFlat (GroundCode kB kB_apply part_cases app_fixed_le_iff)
+open Hstar.PlotkinFlat (GroundCode kB kB_apply app_fixed_le_iff)
 
 /-! ## Scott numerals -/
 
@@ -113,7 +113,7 @@ theorem force_num (n : ℕ) (k : Behavior) : app (app force (num n)) k = app k (
 theorem force_val (p : Part ℕ) (g : ℕ → Part ℕ) (k : Behavior)
     (hk : ∀ v, app k (num v) = natCode.val (g v)) :
     app (app force (natCode.val p)) k = natCode.val (p.bind g) := by
-  rcases part_cases p with rfl | ⟨m, rfl⟩
+  rcases Part.eq_none_or_eq_some p with rfl | ⟨m, rfl⟩
   · rw [natCode_val_none, force_bot, Part.bind_none, natCode_val_none]
   · rw [natCode_val_some, force_num, hk, Part.bind_some]
 
@@ -558,7 +558,7 @@ theorem search_unfold_bot (t : ℕ) : ∀ k, ¬ (Nat.Partrec.Code.eval (.rfind' 
       intro k hk
       change app (app (app (app searchStep f) (num a)) _) (num k) = ⊥
       rw [searchStep_apply, pair_num, hf]
-      rcases part_cases (Nat.Partrec.Code.eval cf (Nat.pair a k)) with hc | ⟨v, hc⟩
+      rcases Part.eq_none_or_eq_some (Nat.Partrec.Code.eval cf (Nat.pair a k)) with hc | ⟨v, hc⟩
       · rw [hc, natCode_val_none, force_bot]
       · rw [hc, natCode_val_some, force_num, searchK_num]
         rw [rfind_step, hc, Part.bind_some] at hk

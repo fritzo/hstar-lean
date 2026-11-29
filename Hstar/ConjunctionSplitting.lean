@@ -2,7 +2,6 @@ module
 
 public import Hstar.HeadExposure
 public import Hstar.DefinableClosure
-import Hstar.BohmStrictness
 import Hstar.GenericHeadTests
 import Hstar.HeadReadback
 import Hstar.StrictPairCompleteness

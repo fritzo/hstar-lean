@@ -4,7 +4,6 @@ public import Hstar.Solvability
 import Hstar.HeadSpineInversion
 import Hstar.HeadSpecialization
 import Hstar.JoinedHeadSpine
-import Hstar.BohmStrictness
 import Mathlib.Data.List.Forall2
 public import Hstar.UnionHead
 import Hstar.UnionDemand

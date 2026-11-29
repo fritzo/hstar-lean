@@ -4,7 +4,6 @@ public import Hstar.BohmRigidity
 import Hstar.BohmOut
 public import Hstar.PolynomialShape
 import Hstar.ArityJoin
-import Hstar.BohmStrictness
 import Hstar.ExactArityClashes
 import Hstar.HeadReadback
 import Hstar.ZeroCompositeDensity

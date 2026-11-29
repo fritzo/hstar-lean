@@ -131,11 +131,6 @@ theorem retract_succ_apply (a : Behavior) (n : Nat) (u : Behavior) :
       app a (app (app (Algebra.denote checkTerm) (retract a n)) u) :=
   retractStep_apply _ _ _
 
-private theorem applyList_snoc (f x : Behavior) (xs : List Behavior) :
-    applyList f (xs ++ [x]) = app (applyList f xs) x := by
-  rw [applyList_append]
-  rfl
-
 private theorem div_app (y z : Behavior) : app (app div y) z = app div y := by
   by_cases hy : y = ⊥
   · rw [hy, div_bot, bot_apply]

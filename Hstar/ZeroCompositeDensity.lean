@@ -5,7 +5,6 @@ public import Hstar.ContinuationPairs
 public import Hstar.HeadExposure
 public import Hstar.SemiJoin
 import Hstar.AdjointPairs
-import Hstar.BohmStrictness
 import Hstar.CallbackObservations
 import Hstar.Div
 import Hstar.EtaProjections

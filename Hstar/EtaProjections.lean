@@ -3,8 +3,6 @@ module
 public import Hstar.CandidatePairs
 public import Hstar.EtaCompare
 import Hstar.BohmCover
-import Hstar.BohmStrictness
-import Hstar.HeadReadback
 import Hstar.Semi
 import Mathlib.Order.Fin.Basic
 

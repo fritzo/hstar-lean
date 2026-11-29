@@ -1,7 +1,6 @@
 module
 
 public import Hstar.HeadReadback
-import Hstar.BohmStrictness
 import Hstar.NormalReadback
 import Mathlib.Data.List.Forall2
 import Mathlib.Data.Fin.Basic

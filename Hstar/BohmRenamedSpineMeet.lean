@@ -3,7 +3,6 @@ module
 public import Hstar.EtaCompare
 import Hstar.BohmEta
 import Hstar.EtaProjections
-import Hstar.HeadReadback
 import Hstar.NormalReadback
 import Mathlib.Order.Fin.Basic
 

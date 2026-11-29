@@ -1,7 +1,6 @@
 module
 
 public import Hstar.AConstructorProbes
-import Hstar.BohmStrictness
 import Mathlib.Data.List.OfFn
 
 /-! The finite recursive program for the completed admissible-pair supremum. -/

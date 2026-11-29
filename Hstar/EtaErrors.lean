@@ -2,7 +2,6 @@ module
 
 public import Hstar.HeadExposure
 public import Hstar.SemiSeparation
-import Hstar.HeadReadback
 
 /-!
 # Bubbling errors through finite eta patterns

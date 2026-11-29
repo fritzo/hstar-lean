@@ -3,9 +3,7 @@ module
 public import Hstar.BohmRename
 public import Hstar.NormalReadback
 public import Mathlib.Data.Nat.Basic
-import Hstar.BohmStrictness
 import Hstar.EtaProjections
-import Hstar.HeadReadback
 
 /-!
 # Normal substitution of arguments with a fixed free head

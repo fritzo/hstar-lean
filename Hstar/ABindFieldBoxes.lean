@@ -2,7 +2,6 @@ module
 
 public import Hstar.ZeroCompositeDensity
 import Hstar.ArgumentMasks
-import Hstar.BohmStrictness
 import Hstar.GenericHeadTests
 import Hstar.NormalReadback
 import Hstar.StrictPairCompleteness

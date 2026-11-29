@@ -6,7 +6,6 @@ public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Data.Fintype.Option
 import Hstar.AApplications
 import Hstar.CallbackObservations
-import Hstar.BohmStrictness
 
 /-! Observation density and the exact nullary range of a uniform polynomial cast. -/
 

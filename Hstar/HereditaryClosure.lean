@@ -1,7 +1,6 @@
 module
 
 import Hstar.AClosureCriteria
-import Hstar.BohmStrictness
 public import Hstar.HereditaryTypedSpines
 import Hstar.HereditaryHeadComparison
 import Mathlib.Algebra.Group.Nat.Defs

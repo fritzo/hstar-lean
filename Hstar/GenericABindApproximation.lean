@@ -1,7 +1,6 @@
 module
 
 public import Hstar.GenericABindAdequacy
-import Hstar.BohmStrictness
 public import Hstar.GenericABindReplay
 import Hstar.GenericABindRetractionPlan
 

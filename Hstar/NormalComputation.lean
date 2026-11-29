@@ -1,7 +1,6 @@
 module
 
 public import Hstar.BohmRename
-import Hstar.BohmStrictness
 import Hstar.EtaProjections
 
 /-!

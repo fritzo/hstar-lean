@@ -2,7 +2,6 @@ module
 
 public import Hstar.PolynomialInhabitants
 public import Hstar.TypeIntersection
-import Hstar.BohmStrictness
 import Hstar.CallbackObservations
 
 /-!

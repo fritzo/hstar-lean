@@ -1,7 +1,6 @@
 module
 
 public import Hstar.ABindPacking
-import Hstar.BohmStrictness
 import Mathlib.Data.List.Forall2
 public import Hstar.ScopedExpr
 

@@ -18,12 +18,6 @@ namespace Hstar
 
 namespace Observation.Behavior
 
-theorem applyList_append (f : Behavior) (xs ys : List Behavior) :
-    applyList f (xs ++ ys) = applyList (applyList f xs) ys := by
-  induction xs generalizing f with
-  | nil => rfl
-  | cons x xs ih => exact ih (app f x)
-
 theorem le_of_applyList_fin (n : Nat) (f g : Behavior)
     (h : ∀ env : Fin n → Behavior,
       applyList f (List.ofFn env).reverse ≤ applyList g (List.ofFn env).reverse) : f ≤ g := by

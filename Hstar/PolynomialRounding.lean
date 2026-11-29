@@ -3,7 +3,6 @@ module
 public import Hstar.PolynomialCasts
 public import Hstar.ExactStrictness
 import Hstar.AApplications
-import Hstar.BohmStrictness
 import Hstar.ExactArityClashes
 import Mathlib.Data.List.OfFn
 

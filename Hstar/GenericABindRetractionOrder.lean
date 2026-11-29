@@ -1,7 +1,6 @@
 module
 
 import Hstar.GenericABindApproximation
-import Hstar.BohmStrictness
 import Hstar.GenericABindAssignedOrder
 import Hstar.GenericABindFullAdequacy
 public import Hstar.GenericABindFreshSection

@@ -3,7 +3,6 @@ module
 public import Hstar.ConjunctionSplitting
 public import Hstar.HeadReadback
 public import Mathlib.Order.Bounds.Defs
-import Hstar.BohmStrictness
 import Hstar.Div
 import Hstar.PairJoinObstruction
 import Hstar.StrictPairCompleteness

@@ -3,7 +3,6 @@ module
 public import Hstar.MaskChain
 public import Hstar.EtaCutNormal
 public import Hstar.IgnoredMasks
-import Hstar.BohmStrictness
 import Hstar.DeflationJoin
 
 /-!

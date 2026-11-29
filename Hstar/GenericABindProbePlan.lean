@@ -1,7 +1,6 @@
 module
 
 public import Hstar.GenericABindFieldModel
-import Hstar.BohmStrictness
 
 /-! Select an arity clock or one forwarding field from a head observation. -/
 

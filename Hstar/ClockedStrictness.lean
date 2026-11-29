@@ -3,7 +3,6 @@ module
 public import Hstar.HeadReplay
 public import Hstar.Solvability
 public import Mathlib.Data.Fin.Tuple.Basic
-import Hstar.BohmStrictness
 import Hstar.BoundedHeadExact
 import Hstar.CostDemand
 import Hstar.HeadSpecialization

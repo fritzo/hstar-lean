@@ -1,7 +1,6 @@
 module
 
 public import Hstar.BohmRigidity
-import Hstar.BohmStrictness
 import Hstar.ExactStrictness
 import Hstar.HeadReadback
 import Mathlib.Data.Fin.VecNotation

@@ -6,7 +6,6 @@ public import Hstar.RigidNormalForms
 public import Mathlib.Logic.Function.Iterate
 import Hstar.ArityJoin
 import Hstar.ExactArityClashes
-import Hstar.HeadReadback
 import Hstar.HeadSpineInversion
 import Mathlib.Data.List.OfFn
 

@@ -2,7 +2,6 @@ module
 
 public import Hstar.CostDemand
 public import Hstar.Solvability
-import Hstar.BohmStrictness
 import Hstar.ClockedProjection
 import Hstar.HeadSpineInversion
 import Hstar.JoinedHeadSpine

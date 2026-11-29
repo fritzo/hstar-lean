@@ -7,7 +7,6 @@ import Hstar.GenericABindFullAdequacy
 import Hstar.AReduction
 import Hstar.AdjointPairs
 import Hstar.Div
-import Hstar.BohmStrictness
 import Hstar.ALeastness
 
 /-! Three admissible pairs suffice when their join reaches the callback bound. -/

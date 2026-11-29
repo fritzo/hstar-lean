@@ -131,14 +131,14 @@ theorem exists_realizes : Realizes (.arr predTy .o) existsEl existsB := by
     unfold existsProbe; beta
   have hb (d : Part Bool) : app (app (boolCode.val d) kB) ⊥ =
       if true ∈ d then kB else ⊥ := by
-    rcases part_cases d with rfl | ⟨v, rfl⟩
+    rcases Part.eq_none_or_eq_some d with rfl | ⟨v, rfl⟩
     · simp [boolCode_none, bot_apply]
     · cases v
       · simp [boolCode_false, falseSelector_apply]
       · simp [boolCode_true, kB_apply]
   have hf (d : Part Bool) : app (app (boolCode.val d) ⊥) falseSelector =
       if false ∈ d then falseSelector else ⊥ := by
-    rcases part_cases d with rfl | ⟨v, rfl⟩
+    rcases Part.eq_none_or_eq_some d with rfl | ⟨v, rfl⟩
     · simp [boolCode_none, bot_apply]
     · cases v
       · simp [boolCode_false, falseSelector_apply]

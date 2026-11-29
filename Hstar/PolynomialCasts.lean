@@ -4,7 +4,6 @@ public import Hstar.PolynomialShape
 public import Hstar.HeadReadback
 public import Mathlib.Data.Fin.Tuple.Basic
 import Hstar.ArgumentMasks
-import Hstar.BohmStrictness
 import Hstar.EtaProjections
 
 /-! A common cast interface for finite Church polynomial signatures. -/

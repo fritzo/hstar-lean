@@ -385,12 +385,6 @@ theorem termCode_none : termCode.val Part.none = ⊥ := termCode.val_of_not_dom 
 theorem termCode_some (t : Term) : termCode.val (Part.some t) = quote t :=
   termCode.val_of_mem (Part.mem_some t)
 
-/-- Reduces a statement about partial codes to BOT and codes. -/
-theorem part_cases {α : Type} (d : Part α) : d = Part.none ∨ ∃ m, d = Part.some m := by
-  by_cases hd : d.Dom
-  · exact Or.inr ⟨d.get hd, Part.eq_some_iff.mpr (Part.get_mem hd)⟩
-  · exact Or.inl (Part.eq_none_iff'.mpr hd)
-
 /-! ## The flat retract -/
 
 /-- `\r x y. strictApp (r x) (r y)`. -/

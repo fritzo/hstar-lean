@@ -103,13 +103,6 @@ theorem continuationAll_unfold (n : Nat) :
     rw [unfold, closureBody_apply, ih, continuationNext_aritySum]
     rfl
 
-private theorem applyList_bot (xs : List Behavior) : applyList ⊥ xs = ⊥ := by
-  induction xs with
-  | nil => rfl
-  | cons x xs ih =>
-    change applyList (app ⊥ x) xs = ⊥
-    rw [bot_apply]
-    exact ih
 
 private theorem eq_bot_of_applyList (n : Nat) (f : Behavior)
     (h : ∀ xs : List Behavior, xs.length = n → applyList f xs = ⊥) : f = ⊥ := by

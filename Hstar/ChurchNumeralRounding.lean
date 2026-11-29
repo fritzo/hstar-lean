@@ -2,7 +2,6 @@ module
 
 public import Hstar.ChurchNumeralCast
 import Hstar.ChurchNumeralData
-import Hstar.BohmStrictness
 import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Algebra.NeZero
 import Mathlib.Data.Finset.Attr

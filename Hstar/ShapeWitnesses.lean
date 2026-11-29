@@ -2,7 +2,6 @@ module
 
 public import Hstar.GenericHeadTests
 public import Hstar.Constants
-import Hstar.BohmStrictness
 import Hstar.HeadReadback
 import Mathlib.Data.List.OfFn
 

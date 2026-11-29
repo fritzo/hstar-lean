@@ -37,11 +37,6 @@ def Bohm.strictHeads : Nat → Bohm 0 → Bool
 
 namespace Observation.Behavior
 
-theorem applyList_bot (xs : List Behavior) : applyList ⊥ xs = ⊥ := by
-  induction xs with
-  | nil => rfl
-  | cons x xs ih => rw [applyList, bot_apply, ih]
-
 private def boolEnv {n : Nat} (kill : Fin n → Bool) (i : Fin n) : Behavior :=
   if kill i then ⊥ else ⊤
 

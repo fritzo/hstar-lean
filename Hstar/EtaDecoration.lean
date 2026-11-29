@@ -2,7 +2,6 @@ module
 
 public import Hstar.BohmRename
 public import Hstar.ProbeTags
-import Hstar.HeadReadback
 import Hstar.NormalReadback
 
 /-! Semantic equations for the shared type assignment used in eta separation. -/

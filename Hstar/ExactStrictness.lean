@@ -1,8 +1,6 @@
 module
 
 public import Hstar.ExactCallbacks
-import Hstar.BohmStrictness
-import Hstar.HeadReadback
 import Hstar.PermutationReconstruction
 import Hstar.StrictPairCompleteness
 import Hstar.TypeClashes

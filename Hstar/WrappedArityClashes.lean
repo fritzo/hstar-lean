@@ -1,9 +1,7 @@
 module
 
 public import Hstar.ExactCallbacks
-import Hstar.BohmStrictness
 import Hstar.ExactArityClashes
-import Hstar.HeadReadback
 
 /-!
 # Arity clashes across arbitrary binders

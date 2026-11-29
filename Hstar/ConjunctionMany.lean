@@ -1,7 +1,6 @@
 module
 
 public import Hstar.ConjunctionSplitting
-import Hstar.BohmStrictness
 import Hstar.HeadReadback
 import Hstar.PairJoinObstruction
 import Mathlib.Data.Set.Operations

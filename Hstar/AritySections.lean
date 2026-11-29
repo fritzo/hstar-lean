@@ -2,7 +2,6 @@ module
 
 public import Hstar.ArityJoin
 import Hstar.AdjointPairs
-import Hstar.BohmStrictness
 import Hstar.HeadReadback
 import Hstar.NormalReadback
 import Hstar.PairApproximation

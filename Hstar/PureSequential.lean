@@ -1,7 +1,6 @@
 module
 
 public import Hstar.PureRange
-import Hstar.BohmStrictness
 import Hstar.HeadReadback
 import Hstar.TopSequential
 import Mathlib.Data.Fin.VecNotation

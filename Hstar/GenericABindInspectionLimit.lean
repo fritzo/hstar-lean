@@ -3,7 +3,6 @@ module
 import Hstar.GenericABindProjection
 import Hstar.GenericABindRelabel
 import Hstar.GenericABindApproximation
-import Hstar.BohmStrictness
 import Hstar.GenericABindAssignedOrder
 import Hstar.GenericABindFullAdequacy
 import Hstar.GenericABindRetractionOrder

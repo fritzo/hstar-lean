@@ -4,7 +4,6 @@ public import Hstar.NonlinearReconstruction
 public import Hstar.HeadExposure
 public import Mathlib.Order.GaloisConnection.Defs
 import Hstar.AdjointPairs
-import Hstar.BohmStrictness
 import Hstar.DeflationCore
 import Hstar.ExactArityClashes
 import Hstar.PairApproximation

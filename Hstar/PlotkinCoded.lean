@@ -53,14 +53,14 @@ inductive Coded : (σ : Ty) → Term → σ.dom → Prop
       Coded (.arr a b) (joinCode x y) h
 
 theorem exists_boolOf (d : Part Bool) : ∃ c, boolOf c = d := by
-  rcases part_cases d with rfl | ⟨v, rfl⟩
+  rcases Part.eq_none_or_eq_some d with rfl | ⟨v, rfl⟩
   · exact ⟨.s, rfl⟩
   · cases v
     · exact ⟨.j, rfl⟩
     · exact ⟨.k, rfl⟩
 
 theorem exists_codeOf (d : Part Term) : ∃ c, codeOf c = d := by
-  rcases part_cases d with rfl | ⟨t, rfl⟩
+  rcases Part.eq_none_or_eq_some d with rfl | ⟨t, rfl⟩
   · exact ⟨.s, rfl⟩
   · exact ⟨.app .k t, rfl⟩
 

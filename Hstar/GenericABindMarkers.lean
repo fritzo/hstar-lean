@@ -1,7 +1,6 @@
 module
 
 public import Hstar.ABindFieldBoxes
-import Hstar.BohmStrictness
 import Hstar.ArgumentMasks
 public import Hstar.PolynomialCasts
 

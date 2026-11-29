@@ -2,7 +2,6 @@ module
 
 public import Hstar.EtaCompare
 import Hstar.BohmStrictness
-import Hstar.HeadReadback
 import Hstar.NormalReadback
 import Mathlib.Order.Fin.Basic
 

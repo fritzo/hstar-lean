@@ -29,6 +29,22 @@ def applyList (f : Behavior) : List Behavior → Behavior
   | [] => f
   | x :: xs => applyList (app f x) xs
 
+/-- `applyList` is a left fold of application, so Mathlib's `List.foldl`
+lemmas transfer to it. -/
+theorem applyList_eq_foldl (f : Behavior) (xs : List Behavior) :
+    applyList f xs = xs.foldl app f := by
+  induction xs generalizing f with
+  | nil => rfl
+  | cons x xs ih => exact ih (app f x)
+
+theorem applyList_append (f : Behavior) (xs ys : List Behavior) :
+    applyList f (xs ++ ys) = applyList (applyList f xs) ys := by
+  simp only [applyList_eq_foldl, List.foldl_append]
+
+theorem applyList_snoc (f x : Behavior) (xs : List Behavior) :
+    applyList f (xs ++ [x]) = app (applyList f xs) x := by
+  simp only [applyList_eq_foldl, List.foldl_append, List.foldl_cons, List.foldl_nil]
+
 /-- Behaviors agreeing after every finite argument vector are equal. -/
 theorem eq_of_applyList_ofFn (n : Nat) (f g : Behavior)
     (h : ∀ inputs : Fin n → Behavior, applyList f (List.ofFn inputs) =
@@ -54,6 +70,11 @@ theorem applyList_top (xs : List Behavior) : applyList ⊤ xs = ⊤ := by
   | nil => rfl
   | cons x xs ih =>
     rw [applyList, top_apply, ih]
+
+theorem applyList_bot (xs : List Behavior) : applyList ⊥ xs = ⊥ := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih => rw [applyList, bot_apply, ih]
 
 theorem applyList_bot_le (f : Behavior) (xs : List Behavior) :
     applyList f (List.replicate xs.length ⊥) ≤ applyList f xs := by

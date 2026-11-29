@@ -1,7 +1,6 @@
 module
 
 public import Hstar.RigidNormalForms
-import Hstar.BohmStrictness
 import Hstar.EtaProjections
 import Mathlib.Order.BoundedOrder.Lattice
 

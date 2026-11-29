@@ -2,7 +2,6 @@ module
 
 public import Hstar.EtaCuts
 public import Hstar.NormalComputation
-import Hstar.BohmStrictness
 import Hstar.DeflationJoin
 
 /-!

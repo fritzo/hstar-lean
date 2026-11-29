@@ -3,7 +3,6 @@ module
 public import Hstar.AApplications
 import Hstar.AReduction
 import Hstar.AdjointPairs
-import Hstar.BohmStrictness
 import Hstar.CallbackObservations
 import Hstar.ExactStrictness
 import Mathlib.Order.CompleteLattice.Basic

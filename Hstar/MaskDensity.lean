@@ -3,7 +3,6 @@ module
 public import Hstar.PairHeadState
 public import Hstar.MaskRank
 import Hstar.AdjointPairs
-import Hstar.BohmStrictness
 import Hstar.CallbackObservations
 import Hstar.MaskObservation
 import Hstar.PairApproximation

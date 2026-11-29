@@ -1,7 +1,6 @@
 module
 
 public import Hstar.HeadExposure
-import Hstar.BohmStrictness
 import Hstar.HeadReadback
 import Mathlib.Data.List.OfFn
 

@@ -2,7 +2,6 @@ module
 
 public import Hstar.JoinedHeadSpine
 public import Hstar.CostDemand
-import Hstar.BohmStrictness
 import Hstar.BoundedHeadExact
 import Hstar.ClockedProjection
 import Hstar.EtaProjections

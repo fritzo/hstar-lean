@@ -47,13 +47,13 @@ theorem trunc_some (k : ℕ) (t : Term) :
 
 theorem unfold_actsAs (k : ℕ) : ActsAs (unfold flatStep k) (trunc k) := by
   intro d
-  rcases part_cases d with rfl | ⟨t, rfl⟩
+  rcases Part.eq_none_or_eq_some d with rfl | ⟨t, rfl⟩
   · rw [trunc_none, termCode_none, unfold_flat_bot]
   · rw [termCode_some, unfold_flat, trunc_some]
 
 theorem flatCode_actsAs : ActsAs flatCode ContinuousHom.id := by
   intro d
-  rcases part_cases d with rfl | ⟨t, rfl⟩
+  rcases Part.eq_none_or_eq_some d with rfl | ⟨t, rfl⟩
   · change app flatCode (termCode.val Part.none) = termCode.val Part.none
     rw [termCode_none, flatCode_bot]
   · change app flatCode (termCode.val (Part.some t)) = termCode.val (Part.some t)

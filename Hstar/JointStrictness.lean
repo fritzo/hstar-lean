@@ -1,8 +1,8 @@
 module
 
 public import Hstar.HeadExposure
-import Hstar.BohmStrictness
 import Hstar.GenericHeadTests
+import Hstar.Constants
 
 /-!
 # Uniform strictness in two independent untyped holes is degenerate
