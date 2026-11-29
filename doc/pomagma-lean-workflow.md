@@ -146,3 +146,25 @@ shared `guarded_le_prefixed` replay transfers those observations to
 any prefixed point and proves leastness.
 [PomagmaDivergence.lean](../Hstar/PomagmaDivergence.lean),
 [PomagmaFixedPoint.lean](../Hstar/PomagmaFixedPoint.lean)
+
+## Profiling proof search
+
+Time `make lean-test` on the same checkouts and package cache before
+and after changing the tactic. Keep the 20,000-heartbeat limit and
+compare the audit counts as well as the wall and CPU times.
+The scratch `lake env lean` command above also accepts
+`-Dprofiler=true -Dprofiler.threshold=1000000000` for cumulative Lean
+timings. To compare individual tactic branches, wrap each branch in a
+temporary tactic that times `evalTactic` with `IO.monoNanosNow` and
+reports in a `finally` block. This also measures failed attempts.
+
+In the 384-entry audit, join preservation and MAAYBE fixedness searches
+cost more than indexed library search. Run them only on matching goal
+shapes. Direct tactics also handle assumptions, reflexivity, order
+antisymmetry, and closedness before broader proof search. Running
+`exact?` earlier can spend the heartbeat budget on order comparisons
+that the cast range rules solve directly.
+
+At Hstar `b7362e6` and Pomagma `ef5440c6`, sequential runs in the same
+Pomagma checkout took 28.97 seconds before the tactic edit and 18.74
+seconds after it. Both runs audited all 384 entries successfully.
