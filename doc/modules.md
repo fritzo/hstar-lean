@@ -19,7 +19,7 @@ specification, see [A characterizations](a-characterizations.md).
   recursion laws to contextual equations of extended terms.
 - [`Archive/GenericABindSqueeze.lean`](../Hstar/Archive/GenericABindSqueeze.lean) checks the
   three-pair and copy squeezes. [`Archive/GenericABindScopedRetraction.lean`](../Hstar/Archive/GenericABindScopedRetraction.lean)
-  extends the [closed-operand equation](../Hstar/GenericABindClosedRetraction.lean)
+  extends the [closed-operand equation](../Hstar/GenericABind/ClosedRetraction.lean)
   to operands whose variables are bound outside the rewritten pair binder.
   See the [reduction laws](reduction-laws.md).
 - [`Archive/ABinderAudit.lean`](../Hstar/Archive/ABinderAudit.lean): independent A binders
@@ -51,15 +51,15 @@ specification, see [A characterizations](a-characterizations.md).
   `ASpecFix` of the Horn specification.
 - [`GenericABind.lean`](../Hstar/GenericABind.lean): locally nameless head
   machine with finite structural forwarding defects.
-  [`GenericABindPure.lean`](../Hstar/GenericABindPure.lean) checks the SKJ
-  fragment. [`GenericABindCounterexamples.lean`](../Hstar/GenericABindCounterexamples.lean)
+  [`GenericABind/Pure.lean`](../Hstar/GenericABind/Pure.lean) checks the SKJ
+  fragment. [`GenericABind/Counterexamples.lean`](../Hstar/GenericABind/Counterexamples.lean)
   checks failures of applicative comparison inside live pairs and of
   contextual mismatch rewriting. See the [generic-pair audit](generic-abind-audit.md).
-  [`GenericABindFreshSection.lean`](../Hstar/GenericABindFreshSection.lean)
+  [`GenericABind/FreshSection.lean`](../Hstar/GenericABind/FreshSection.lean)
   checks the exact nominal test for a forwarding defect.
   [`Archive/GenericABindForwarding.lean`](../Hstar/Archive/GenericABindForwarding.lean)
   realizes a defect with the concrete SEMI program and one exact assignment.
-- [`GenericABindDominance.lean`](../Hstar/GenericABindDominance.lean):
+- [`GenericABind/Dominance.lean`](../Hstar/GenericABind/Dominance.lean):
   reduces single-binder dominance to the balanced retraction step.
   [`Archive/GenericABindDischarge.lean`](../Hstar/Archive/GenericABindDischarge.lean)
   checks head discharge for pure callbacks and pending arguments.
@@ -68,54 +68,54 @@ specification, see [A characterizations](a-characterizations.md).
   [`Archive/GenericABindPayloadCoverage.lean`](../Hstar/Archive/GenericABindPayloadCoverage.lean)
   gives a sufficient condition for balanced retraction in terms of finite
   symbolic coverage.
-- [`GenericABindAssigned.lean`](../Hstar/GenericABindAssigned.lean):
+- [`GenericABind/Assigned.lean`](../Hstar/GenericABind/Assigned.lean):
   finite dynamic choices preserve concrete observations of extended terms.
-  [`GenericABindAssignedLaws.lean`](../Hstar/GenericABindAssignedLaws.lean)
+  [`GenericABind/AssignedLaws.lean`](../Hstar/GenericABind/AssignedLaws.lean)
   derives contextual discharge and forwarding from assigned dominance.
-- [`GenericABindDynamicHead.lean`](../Hstar/GenericABindDynamicHead.lean):
+- [`GenericABind/DynamicHead.lean`](../Hstar/GenericABind/DynamicHead.lean):
   all dynamic SKJA head cases up to balanced retraction.
   [`Archive/GenericABindPayloadComposition.lean`](../Hstar/Archive/GenericABindPayloadComposition.lean)
   composes covers through finite constructor choices and nested retractions.
 - [`Archive/GenericABindPureForwarding.lean`](../Hstar/Archive/GenericABindPureForwarding.lean):
   exact concrete forwarding comparison and per-probe payload coverage
   for retraction-free symbolic programs.
-- [`GenericABindComplete.lean`](../Hstar/GenericABindComplete.lean):
+- [`GenericABind/Complete.lean`](../Hstar/GenericABind/Complete.lean):
   unconditional dominance for flat callbacks.
-  [`GenericABindBasis.lean`](../Hstar/GenericABindBasis.lean) uses the
+  [`GenericABind/Basis.lean`](../Hstar/GenericABind/Basis.lean) uses the
   corresponding finite replay to prove density of the packed, safe, and
   exact families directly in the completion.
-  [`GenericABindConcreteAdequacy.lean`](../Hstar/GenericABindConcreteAdequacy.lean)
+  [`GenericABind/ConcreteAdequacy.lean`](../Hstar/GenericABind/ConcreteAdequacy.lean)
   proves closed SKJA adequacy for the canonical term.
   [`Archive/GenericABindCharacterization.lean`](../Hstar/Archive/GenericABindCharacterization.lean)
   gives the operational characterization.
   [`UnionDemand.lean`](../Hstar/UnionDemand.lean) replays bounded probes
   through a virtual choice, and [`UnionProjection.lean`](../Hstar/UnionProjection.lean)
   projects an admissible retraction call onto one strictly cheaper payload.
-- [`GenericABindFullAdequacy.lean`](../Hstar/GenericABindFullAdequacy.lean):
+- [`GenericABind/FullAdequacy.lean`](../Hstar/GenericABind/FullAdequacy.lean):
   dynamic dominance for all extended syntax and atom-free adequacy.
-  [`GenericABindContextualLaws.lean`](../Hstar/GenericABindContextualLaws.lean)
+  [`GenericABind/ContextualLaws.lean`](../Hstar/GenericABind/ContextualLaws.lean)
   checks order preservation, discharge, forwarding, and the Horn laws.
-  [`GenericABindRetractionOrder.lean`](../Hstar/GenericABindRetractionOrder.lean)
+  [`GenericABind/RetractionOrder.lean`](../Hstar/GenericABind/RetractionOrder.lean)
   checks the retraction's join law, cross-name mismatch, and the extreme
   cases of its contextual infimum.
   [`Archive/GenericABindInfimum.lean`](../Hstar/Archive/GenericABindInfimum.lean) proves
   the closed unit, pointwise adjunction, and contextual infimum, and
-  [`GenericABindReducerLaws.lean`](../Hstar/GenericABindReducerLaws.lean)
+  [`GenericABind/ReducerLaws.lean`](../Hstar/GenericABind/ReducerLaws.lean)
   checks binder equations and refutes the single-pair head grammar.
-- [`GenericABindReducer.lean`](../Hstar/GenericABindReducer.lean): executable
+- [`GenericABind/Reducer.lean`](../Hstar/GenericABind/Reducer.lean): executable
   reusable steps with contextual readback equality.
-  [`GenericABindFastPaths.lean`](../Hstar/GenericABindFastPaths.lean)
+  [`GenericABind/FastPaths.lean`](../Hstar/GenericABind/FastPaths.lean)
   checks matching spines and substitution-stable mismatch.
-  [`GenericABindSearch.lean`](../Hstar/GenericABindSearch.lean)
+  [`GenericABind/Search.lean`](../Hstar/GenericABind/Search.lean)
   checks bounded exposure and forwarding search.
-  [`GenericABindSectionTop.lean`](../Hstar/GenericABindSectionTop.lean)
+  [`GenericABind/SectionTop.lean`](../Hstar/GenericABind/SectionTop.lean)
   proves the live section-of-TOP equation.
   [`Counterexamples/GenericABindClosedInstances.lean`](../Hstar/Counterexamples/GenericABindClosedInstances.lean)
   refutes the closed-instance principle.
-  [`GenericABindScopedReadback.lean`](../Hstar/GenericABindScopedReadback.lean)
+  [`GenericABind/ScopedReadback.lean`](../Hstar/GenericABind/ScopedReadback.lean)
   checks the lower readback of a selected head branch and the local
   comparison for a marked unit call reached during inspection.
-  [`GenericABindUnitContext.lean`](../Hstar/GenericABindUnitContext.lean)
+  [`GenericABind/UnitContext.lean`](../Hstar/GenericABind/UnitContext.lean)
   equates the open unit with a closed comparison of the two functions.
   [`Archive/GenericABindTraces.lean`](../Hstar/Archive/GenericABindTraces.lean) gives exact
   nominal trace inclusion and the shared-pair restatement of the open unit.
@@ -132,11 +132,11 @@ specification, see [A characterizations](a-characterizations.md).
   polynomial repair for closed head normal forms with program payloads.
   [`AClosureCriteria.lean`](../Hstar/AClosureCriteria.lean) proves raw
   closure from admissible instance absorption or directed closure instances.
-- [`GenericABindApproximation.lean`](../Hstar/GenericABindApproximation.lean):
+- [`GenericABind/Approximation.lean`](../Hstar/GenericABind/Approximation.lean):
   one exact SKJ pair per name in a complete successful head derivation.
-  [`GenericABindSemantics.lean`](../Hstar/GenericABindSemantics.lean)
+  [`GenericABind/Semantics.lean`](../Hstar/GenericABind/Semantics.lean)
   parameterizes the denotation by its binder for use in replay.
-  [`GenericABindSoundness.lean`](../Hstar/GenericABindSoundness.lean) checks
+  [`GenericABind/Soundness.lean`](../Hstar/GenericABind/Soundness.lean) checks
   the generic-to-concrete direction of closed SKJA convergence.
   [`ABindLocalBounds.lean`](../Hstar/ABindLocalBounds.lean) gives concrete
   discharge, the balanced SEMI upper bound, and trace separation for

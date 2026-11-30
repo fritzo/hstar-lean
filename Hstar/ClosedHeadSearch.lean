@@ -1,7 +1,7 @@
 module
 
-public import Hstar.GenericABindDenote
-import Hstar.GenericABindFullAdequacy
+public import Hstar.GenericABind.Denote
+import Hstar.GenericABind.FullAdequacy
 import Mathlib.Data.List.Forall2
 
 /-!

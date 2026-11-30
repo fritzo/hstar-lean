@@ -13,13 +13,13 @@ Hstar.Observation.Completion.aConstructor_eq_A :
 
 1. `ObservationCompletion.lean` defines `Completion.A` and gives
    `mem_A`, the admissible-pair trace characterization.
-2. `GenericABindComplete.lean` gives `dominance` from concrete
-   admissible runs to generic runs. `GenericABindApproximation.lean`
+2. `GenericABind/Complete.lean` gives `dominance` from concrete
+   admissible runs to generic runs. `GenericABind/Approximation.lean`
    gives `callback_planned_approximation` by replaying a run with one
    exact packed pair. The shared replay proof is parameterized by the
    binder and the inclusion of its available pairs. The flat callback
    proof can interpret the binder as TOP.
-3. `GenericABindBasis.lean` combines the two directions trace by trace
+3. `GenericABind/Basis.lean` combines the two directions trace by trace
    in `A_eq_sSup_plannedPairs`. This proof works directly in the
    completion before A has a concrete representative.
 4. `AConstructorProbes.lean` proves exactness of width instances whenever the
@@ -39,7 +39,7 @@ Hstar.Observation.Completion.aConstructor_eq_A :
    nested sections of `ASimplePacking.lean`. `ADefinable.lean` provides
    the identity-seeded term as the canonical SKJ term behind an opaque
    wrapper. `AApplications.lean` derives the callback head rule and
-   `GenericABindConcreteAdequacy.lean` proves closed-program adequacy,
+   `GenericABind/ConcreteAdequacy.lean` proves closed-program adequacy,
    including nested and higher-order uses of A.
 
 The historical [certificate implementation](quoted-enumerator.md) can

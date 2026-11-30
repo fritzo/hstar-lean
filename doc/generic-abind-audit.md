@@ -408,31 +408,31 @@ of H1 and H2 in G6.
 ```sh
 lake test
 lake env leanchecker --fresh Hstar.Archive.GenericABindTraces
-lake env leanchecker --fresh Hstar.GenericABindAdequacy
-lake env leanchecker --fresh Hstar.GenericABindApproximation
-lake env leanchecker --fresh Hstar.GenericABindSoundness
-lake env leanchecker --fresh Hstar.GenericABindCounterexamples
-lake env leanchecker --fresh Hstar.GenericABindFreshSection
+lake env leanchecker --fresh Hstar.GenericABind.Adequacy
+lake env leanchecker --fresh Hstar.GenericABind.Approximation
+lake env leanchecker --fresh Hstar.GenericABind.Soundness
+lake env leanchecker --fresh Hstar.GenericABind.Counterexamples
+lake env leanchecker --fresh Hstar.GenericABind.FreshSection
 lake env leanchecker --fresh Hstar.Archive.GenericABindForwarding
-lake env leanchecker --fresh Hstar.GenericABindDominance
+lake env leanchecker --fresh Hstar.GenericABind.Dominance
 lake env leanchecker --fresh Hstar.Archive.GenericABindDischarge
 lake env leanchecker --fresh Hstar.Archive.GenericABindHorn
-lake env leanchecker --fresh Hstar.GenericABindRelabel
-lake env leanchecker --fresh Hstar.GenericABindAssignedLaws
-lake env leanchecker --fresh Hstar.GenericABindChoiceClock
+lake env leanchecker --fresh Hstar.GenericABind.Relabel
+lake env leanchecker --fresh Hstar.GenericABind.AssignedLaws
+lake env leanchecker --fresh Hstar.GenericABind.ChoiceClock
 lake env leanchecker --fresh Hstar.Archive.GenericABindPayloadCoverage
 lake env leanchecker --fresh Hstar.Archive.GenericABindPayloadComposition
 lake env leanchecker --fresh Hstar.Archive.GenericABindPureForwarding
-lake env leanchecker --fresh Hstar.GenericABindComplete
+lake env leanchecker --fresh Hstar.GenericABind.Complete
 lake env leanchecker --fresh Hstar.Archive.GenericABindCharacterization
-lake env leanchecker --fresh Hstar.GenericABindContextualLaws
-lake env leanchecker --fresh Hstar.GenericABindRetractionOrder
+lake env leanchecker --fresh Hstar.GenericABind.ContextualLaws
+lake env leanchecker --fresh Hstar.GenericABind.RetractionOrder
 lake env leanchecker --fresh Hstar.Archive.GenericABindInfimum
 lake env leanchecker --fresh Hstar.Counterexamples.GenericABindClosedInstances
-lake env leanchecker --fresh Hstar.GenericABindScopedReadback
-lake env leanchecker --fresh Hstar.GenericABindUnitContext
-lake env leanchecker --fresh Hstar.GenericABindFastPaths
-lake env leanchecker --fresh Hstar.GenericABindReducerLaws
+lake env leanchecker --fresh Hstar.GenericABind.ScopedReadback
+lake env leanchecker --fresh Hstar.GenericABind.UnitContext
+lake env leanchecker --fresh Hstar.GenericABind.FastPaths
+lake env leanchecker --fresh Hstar.GenericABind.ReducerLaws
 lake env leanchecker --fresh Hstar.ABindBoxes
 lake env leanchecker --fresh Hstar.ABindFieldBoxes
 python3 scripts/generic_pair_search.py --samples 30000 --fuel 45

@@ -1,13 +1,13 @@
 module
 
-public import Hstar.GenericABindClosedRetraction
-public import Hstar.GenericABindCounterexamples
+public import Hstar.GenericABind.ClosedRetraction
+public import Hstar.GenericABind.Counterexamples
 import Hstar.AReduction
 import Hstar.AdjointPairs
-import Hstar.GenericABindAssignedLaws
-import Hstar.GenericABindAssignedOrder
-import Hstar.GenericABindFullAdequacy
-import Hstar.GenericABindRelabel
+import Hstar.GenericABind.AssignedLaws
+import Hstar.GenericABind.AssignedOrder
+import Hstar.GenericABind.FullAdequacy
+import Hstar.GenericABind.Relabel
 
 /-! Closing a pair preserves the closed-operand retraction equation even
 when the surrounding callback uses that same pair at other sites. -/

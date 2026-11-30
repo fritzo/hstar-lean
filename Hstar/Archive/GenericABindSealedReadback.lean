@@ -1,9 +1,9 @@
 module
 
-public import Hstar.GenericABindReducer
-import Hstar.GenericABindAssignedLaws
-import Hstar.GenericABindFullAdequacy
-import Hstar.GenericABindContextualLaws
+public import Hstar.GenericABind.Reducer
+import Hstar.GenericABind.AssignedLaws
+import Hstar.GenericABind.FullAdequacy
+import Hstar.GenericABind.ContextualLaws
 import Mathlib.Data.List.Induction
 
 /-! A reusable reducer that finishes at a bare section can only use

@@ -1,9 +1,9 @@
 module
 
 public import Hstar.DefinableClosure
-public import Hstar.GenericABindAdequacy
-import Hstar.GenericABindApproximation
-import Hstar.GenericABindHeadLaws
+public import Hstar.GenericABind.Adequacy
+import Hstar.GenericABind.Approximation
+import Hstar.GenericABind.HeadLaws
 import Hstar.AdjointPairs
 
 /-! The callback upper bound and the composition test at pure pending

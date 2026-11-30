@@ -1,15 +1,15 @@
 module
 
-import Hstar.GenericABindProjection
-import Hstar.GenericABindRelabel
-import Hstar.GenericABindApproximation
-import Hstar.GenericABindAssignedOrder
-import Hstar.GenericABindFullAdequacy
-import Hstar.GenericABindRetractionOrder
+import Hstar.GenericABind.Projection
+import Hstar.GenericABind.Relabel
+import Hstar.GenericABind.Approximation
+import Hstar.GenericABind.AssignedOrder
+import Hstar.GenericABind.FullAdequacy
+import Hstar.GenericABind.RetractionOrder
 import Hstar.PairJoinObstruction
-public import Hstar.GenericABindCounterexamples
+public import Hstar.GenericABind.Counterexamples
 public import Mathlib.Tactic.ToAdditive
-import Hstar.GenericABindFastPaths
+import Hstar.GenericABind.FastPaths
 
 /-! A recursive matching operand can require infinitely many head
 responses. The example has no ambient head and opens no local pair. -/

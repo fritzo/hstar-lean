@@ -2,9 +2,9 @@ module
 
 public import Hstar.ALeastness
 import Mathlib.Tactic.TFAE
-public import Hstar.GenericABindAdequacy
-import Hstar.GenericABindConcreteAdequacy
-import Hstar.GenericABindBasis
+public import Hstar.GenericABind.Adequacy
+import Hstar.GenericABind.ConcreteAdequacy
+import Hstar.GenericABind.Basis
 
 /-! The operational and exact-pair characterizations of the finite A constructor. -/
 

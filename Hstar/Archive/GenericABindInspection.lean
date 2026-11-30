@@ -1,13 +1,13 @@
 module
 
-public import Hstar.GenericABindReducer
-import Hstar.GenericABindApproximation
-import Hstar.GenericABindAssignedLaws
-import Hstar.GenericABindAssignedOrder
-import Hstar.GenericABindContextualLaws
-public import Hstar.GenericABindCounterexamples
-import Hstar.GenericABindFullAdequacy
-import Hstar.GenericABindRetractionOrder
+public import Hstar.GenericABind.Reducer
+import Hstar.GenericABind.Approximation
+import Hstar.GenericABind.AssignedLaws
+import Hstar.GenericABind.AssignedOrder
+import Hstar.GenericABind.ContextualLaws
+public import Hstar.GenericABind.Counterexamples
+import Hstar.GenericABind.FullAdequacy
+import Hstar.GenericABind.RetractionOrder
 
 /-! Publishing an open inspection's rejection, and the scope and arity
 needed when reading back a head exposure. -/

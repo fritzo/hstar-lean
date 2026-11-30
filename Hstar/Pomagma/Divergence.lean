@@ -3,7 +3,7 @@ module
 public import Hstar.DataConstructors
 public import Hstar.LeastFixedPoint
 import Hstar.ClosedHeadLoops
-import Hstar.GenericABindFullAdequacy
+import Hstar.GenericABind.FullAdequacy
 import Hstar.Pomagma.Combinators
 
 /-!

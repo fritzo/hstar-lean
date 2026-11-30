@@ -1,8 +1,8 @@
 module
 
-public import Hstar.GenericABindDenote
+public import Hstar.GenericABind.Denote
 public import Hstar.BasicTypes
-import Hstar.GenericABindApproximation
+import Hstar.GenericABind.Approximation
 import Hstar.Semi
 
 /-! A finite structural defect witnesses a concrete SEMI rejection under

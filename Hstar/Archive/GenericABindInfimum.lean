@@ -1,14 +1,14 @@
 module
 
-public import Hstar.GenericABindRetractionOrder
-import Hstar.GenericABindComplete
-import Hstar.GenericABindPayloadScope
-import Hstar.GenericABindProjectionDenote
-import Hstar.GenericABindApproximation
-public import Hstar.GenericABindDominance
-import Hstar.GenericABindRelabel
-import Hstar.GenericABindSectionTop
-import Hstar.GenericABindContextualLaws
+public import Hstar.GenericABind.RetractionOrder
+import Hstar.GenericABind.Complete
+import Hstar.GenericABind.PayloadScope
+import Hstar.GenericABind.ProjectionDenote
+import Hstar.GenericABind.Approximation
+public import Hstar.GenericABind.Dominance
+import Hstar.GenericABind.Relabel
+import Hstar.GenericABind.SectionTop
+import Hstar.GenericABind.ContextualLaws
 
 /-! Contextual greatest-lower-bound characterization of the live
 retraction. A balanced input can be replaced by the section of its

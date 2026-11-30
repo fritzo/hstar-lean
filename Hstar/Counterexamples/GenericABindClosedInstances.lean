@@ -1,12 +1,12 @@
 module
 
-public import Hstar.GenericABindContexts
-import Hstar.GenericABindReducer
-import Hstar.GenericABindSectionTop
-import Hstar.GenericABindCounterexamples
-import Hstar.GenericABindRetractionOrder
-import Hstar.GenericABindAssignedLaws
-import Hstar.GenericABindFullAdequacy
+public import Hstar.GenericABind.Contexts
+import Hstar.GenericABind.Reducer
+import Hstar.GenericABind.SectionTop
+import Hstar.GenericABind.Counterexamples
+import Hstar.GenericABind.RetractionOrder
+import Hstar.GenericABind.AssignedLaws
+import Hstar.GenericABind.FullAdequacy
 
 /-! Closing substitutions do not detect capture of a forwarding field
 by the lambda that will later be inspected by a live retraction. -/

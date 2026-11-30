@@ -1,9 +1,9 @@
 module
 
-public import Hstar.GenericABindDenote
-public import Hstar.GenericABindEtaEnvironment
-public import Hstar.GenericABindDominance
-import Hstar.GenericABindApproximation
+public import Hstar.GenericABind.Denote
+public import Hstar.GenericABind.EtaEnvironment
+public import Hstar.GenericABind.Dominance
+import Hstar.GenericABind.Approximation
 import Mathlib.Data.List.Forall2
 
 /-! Retraction-free forwarding terms that have no finite defect

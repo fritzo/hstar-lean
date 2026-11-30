@@ -1,11 +1,11 @@
 module
 
-public import Hstar.GenericABindProbePlan
+public import Hstar.GenericABind.ProbePlan
 import Mathlib.Data.List.Forall2
 import Mathlib.Data.List.OfFn
 import Hstar.AdjointPairs
 public import Hstar.ScopedExpr
-import Hstar.GenericABindBasis
+import Hstar.GenericABind.Basis
 import Mathlib.Order.CompleteLattice.Basic
 
 /-! Forwarding through one fresh pair suffices for each field in the

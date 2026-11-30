@@ -1,6 +1,6 @@
 module
 
-public import Hstar.GenericABindMarkers
+public import Hstar.GenericABind.Markers
 import Mathlib.Data.List.OfFn
 
 /-! Width-indexed section families for the generic head replay.

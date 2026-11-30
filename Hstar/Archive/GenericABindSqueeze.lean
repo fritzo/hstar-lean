@@ -1,9 +1,9 @@
 module
 
-import Hstar.GenericABindAssignedOrder
-import Hstar.GenericABindFastPaths
-public import Hstar.GenericABindDenote
-import Hstar.GenericABindFullAdequacy
+import Hstar.GenericABind.AssignedOrder
+import Hstar.GenericABind.FastPaths
+public import Hstar.GenericABind.Denote
+import Hstar.GenericABind.FullAdequacy
 import Hstar.AReduction
 import Hstar.AdjointPairs
 import Hstar.Div

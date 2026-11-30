@@ -1,10 +1,10 @@
 module
 
-public import Hstar.GenericABindReducer
-import Hstar.GenericABindAssignedLaws
-import Hstar.GenericABindFullAdequacy
-import Hstar.GenericABindUnitContext
-import Hstar.GenericABindApproximation
+public import Hstar.GenericABind.Reducer
+import Hstar.GenericABind.AssignedLaws
+import Hstar.GenericABind.FullAdequacy
+import Hstar.GenericABind.UnitContext
+import Hstar.GenericABind.Approximation
 import Hstar.BohmCover
 
 /-! A nominal trace is a closed SKJ test with a stack supplying the live

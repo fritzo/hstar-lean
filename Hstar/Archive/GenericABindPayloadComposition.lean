@@ -1,10 +1,10 @@
 module
 
-public import Hstar.GenericABindDynamicPayload
+public import Hstar.GenericABind.DynamicPayload
 import Hstar.HeadSpecialization
 import Mathlib.Data.Fintype.Sigma
 import Mathlib.Data.Fintype.EquivFin
-import Hstar.GenericABindChoiceClock
+import Hstar.GenericABind.ChoiceClock
 
 /-! A balanced retraction can be kept in the symbolic cover while
 its payload variables are replaced by their own covers. This keeps

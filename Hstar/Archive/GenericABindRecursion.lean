@@ -1,8 +1,8 @@
 module
 
-public import Hstar.GenericABindDenote
-import Hstar.GenericABindAssignedLaws
-import Hstar.GenericABindFullAdequacy
+public import Hstar.GenericABind.Denote
+import Hstar.GenericABind.AssignedLaws
+import Hstar.GenericABind.FullAdequacy
 import Hstar.SeededFixedPoint
 
 /-! Contextual recursion laws for extended terms. Unconditional equations hold

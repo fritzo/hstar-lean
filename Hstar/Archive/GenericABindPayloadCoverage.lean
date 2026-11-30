@@ -1,6 +1,6 @@
 module
 
-public import Hstar.GenericABindDominance
+public import Hstar.GenericABind.Dominance
 public import Hstar.FinitePayloadCost
 
 /-! The remaining balanced case is reduced to a finite symbolic
