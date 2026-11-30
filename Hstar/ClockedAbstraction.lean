@@ -2,6 +2,7 @@ module
 
 public import Hstar.HeadSpecialization
 public import Hstar.CostDemand
+import Hstar.Constants
 
 /-! Bracket abstraction for raw code templates, with a strictly cheaper
 body computation after a successful saturated call. -/

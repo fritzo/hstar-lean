@@ -100,6 +100,24 @@ def eval {α : Type} (env : α → Behavior) : HeadExpr α → Behavior
 def evalStack {α : Type} (env : α → Behavior) (f : HeadExpr α) (args : List (HeadExpr α)) :
     Behavior := Behavior.applyList (f.eval env) (args.map (eval env))
 
+/-- Rename the variables of a head expression. -/
+def rename {α β : Type} (f : α → β) : HeadExpr α → HeadExpr β
+  | .var v => .var (f v)
+  | .const t => .const t
+  | .app g x => .app (g.rename f) (x.rename f)
+
+theorem eval_rename {α β : Type} (f : α → β) (env : β → Behavior) (t : HeadExpr α) :
+    (t.rename f).eval env = t.eval (fun v => env (f v)) := by
+  induction t with
+  | var | const => rfl
+  | app f x ihf ihx => exact congrArg₂ Behavior.app ihf ihx
+
+theorem eraseTop_rename {α β : Type} (t : HeadExpr α) (f : α → β) :
+    (t.rename f).eraseTop = t.eraseTop := by
+  induction t with
+  | var | const => rfl
+  | app f x ihf ihx => exact congrArg₂ Code.app ihf ihx
+
 end HeadExpr
 
 inductive HeadResult (α : Type) where

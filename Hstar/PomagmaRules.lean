@@ -18,6 +18,7 @@ import Hstar.PolynomialHeadRepair
 import Hstar.AdjointPairs
 import Hstar.Div
 import Hstar.ConjunctionBounds
+import Hstar.GenericHeadTests
 
 /-!
 # Named counterparts of Pomagma's reflection and cast rules

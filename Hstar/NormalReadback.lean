@@ -115,18 +115,6 @@ end ReadbackScope
 
 namespace Observation.HeadExpr
 
-def rename {α β : Type} (f : α → β) : HeadExpr α → HeadExpr β
-  | .var v => .var (f v)
-  | .const t => .const t
-  | .app g x => .app (rename f g) (rename f x)
-
-theorem eval_rename {α β : Type} (f : α → β) (env : β → Behavior) (t : HeadExpr α) :
-    (t.rename f).eval env = t.eval (fun v => env (f v)) := by
-  induction t with
-  | var => rfl
-  | const => rfl
-  | app f x ihf ihx => exact congrArg₂ Behavior.app ihf ihx
-
 theorem instantiate_rename {α β : Type} (f : α → β) (env : β → Code) (t : HeadExpr α) :
     (t.rename f).instantiate env = t.instantiate (fun v => env (f v)) := by
   induction t with

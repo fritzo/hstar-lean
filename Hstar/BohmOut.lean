@@ -42,12 +42,6 @@ private theorem readback_args_avoids {m : Nat} (ts : List (Bohm m)) (v : Fin m) 
     change ((t.avoids v && (BohmArgs.ofList ts).avoids v) = true) ↔ _
     rw [Bool.and_eq_true_iff, ih, List.forall_mem_cons]
 
-theorem HeadExpr.joinFree_rename {α β : Type} (t : HeadExpr α) (f : α → β) :
-    (t.rename f).joinFree = t.joinFree := by
-  induction t with
-  | var | const => rfl
-  | app f x ihf ihx => exact congrArg₂ (· && ·) ihf ihx
-
 private def resultArgs {α : Type} : HeadResult α → List (HeadExpr α)
   | .top => []
   | .var _ args => args

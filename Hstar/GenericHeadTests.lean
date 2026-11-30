@@ -21,21 +21,10 @@ namespace Hstar.Observation
 
 namespace HeadExpr
 
-def mapVars {α β : Type} (ρ : α → β) : HeadExpr α → HeadExpr β
-  | .var a => .var (ρ a)
-  | .const t => .const t
-  | .app f x => .app (f.mapVars ρ) (x.mapVars ρ)
-
 def substVars {α β : Type} (σ : α → HeadExpr β) : HeadExpr α → HeadExpr β
   | .var a => σ a
   | .const t => .const t
   | .app f x => .app (f.substVars σ) (x.substVars σ)
-
-theorem eval_mapVars {α β : Type} (t : HeadExpr α) (ρ : α → β) (env : β → Behavior) :
-    (t.mapVars ρ).eval env = t.eval (fun a => env (ρ a)) := by
-  induction t with
-  | var | const => rfl
-  | app f x hf hx => exact congrArg₂ Behavior.app hf hx
 
 theorem eval_substVars {α β : Type} (t : HeadExpr α) (σ : α → HeadExpr β)
     (env : β → Behavior) :
@@ -50,12 +39,6 @@ theorem eval_mono {α : Type} (t : HeadExpr α) {env env' : α → Behavior}
   | var a => exact he a
   | const => exact le_rfl
   | app f x hf hx => exact Behavior.app_mono hf hx
-
-theorem eraseTop_mapVars {α β : Type} (t : HeadExpr α) (ρ : α → β) :
-    (t.mapVars ρ).eraseTop = t.eraseTop := by
-  induction t with
-  | var | const => rfl
-  | app f x hf hx => exact congrArg₂ Code.app hf hx
 
 theorem eval_top_eq_eraseTop {α : Type} (t : HeadExpr α) :
     t.eval (fun _ => ⊤) = Behavior.ofCode t.eraseTop := by
@@ -75,8 +58,8 @@ def HeadExpr.joinFree {α : Type} : HeadExpr α → Bool
   | .const t => t.joinFree
   | .app f x => f.joinFree && x.joinFree
 
-theorem HeadExpr.joinFree_mapVars {α β : Type} (t : HeadExpr α) (ρ : α → β) :
-    (t.mapVars ρ).joinFree = t.joinFree := by
+theorem HeadExpr.joinFree_rename {α β : Type} (t : HeadExpr α) (ρ : α → β) :
+    (t.rename ρ).joinFree = t.joinFree := by
   induction t with
   | var | const => rfl
   | app f x hf hx => exact congrArg₂ (· && ·) hf hx
@@ -182,7 +165,7 @@ end Behavior
 
 /-- Opaque variables are on the left; fresh binder probes are on the right. -/
 def HeadTest {α : Type} (t : HeadExpr α) (n : Nat) (result : HeadResult (α ⊕ Fin n)) : Prop :=
-  HeadExposure (t.mapVars Sum.inl)
+  HeadExposure (t.rename Sum.inl)
     (List.ofFn (fun i : Fin n => HeadExpr.var (Sum.inr i))) result
 
 def HeadResult.testPasses {α : Type} {n : Nat} : HeadResult (α ⊕ Fin n) → Bool
@@ -196,7 +179,7 @@ theorem HeadTest.bound {α : Type} {t : HeadExpr α} {n : Nat}
     {result : HeadResult (α ⊕ Fin n)} (h : HeadTest t n result) (env : α → Behavior) :
     result.eval (Sum.elim env (fun _ => ⊤)) ≤
       Behavior.applyList (t.eval env) (List.replicate n ⊤) := by
-  simpa only [HeadExpr.evalStack, HeadExpr.eval_mapVars, Sum.elim_inl, List.map_ofFn,
+  simpa only [HeadExpr.evalStack, HeadExpr.eval_rename, Sum.elim_inl, List.map_ofFn,
     Function.comp_def, HeadExpr.eval, Sum.elim_inr, List.ofFn_const] using
     h.sound (Sum.elim env (fun _ => ⊤))
 
@@ -220,8 +203,8 @@ theorem HeadTest.fail_bot {α : Type} {t : HeadExpr α} {n : Nat}
     {payload : α} {args : List (HeadExpr (α ⊕ Fin n))}
     (h : HeadTest t n (.var (.inl payload) args)) (ht : t.joinFree = true) :
     t.eval (fun _ => ⊥) = ⊥ := by
-  have ht' : (t.mapVars (Sum.inl : α → α ⊕ Fin n)).joinFree = true := by
-    rwa [HeadExpr.joinFree_mapVars]
+  have ht' : (t.rename (Sum.inl : α → α ⊕ Fin n)).joinFree = true := by
+    rwa [HeadExpr.joinFree_rename]
   have hp : ∀ a ∈ List.ofFn (fun i : Fin n => HeadExpr.var (Sum.inr i : α ⊕ Fin n)),
       a.joinFree = true := by
     intro a ha
@@ -231,7 +214,7 @@ theorem HeadTest.fail_bot {α : Type} {t : HeadExpr α} {n : Nat}
   have hh := h.exact_of_joinFree ht' hp
     (Sum.elim (fun _ => ⊥) (fun _ => ⊤))
   have hb : Behavior.applyList (t.eval (fun _ => ⊥)) (List.replicate n ⊤) = ⊥ := by
-    simpa only [HeadResult.eval, HeadExpr.evalStack, HeadExpr.eval_mapVars,
+    simpa only [HeadResult.eval, HeadExpr.evalStack, HeadExpr.eval_rename,
       HeadExpr.eval, Sum.elim_inl, Sum.elim_inr, Behavior.applyList_bot,
       List.map_ofFn, Function.comp_def, List.ofFn_const] using hh.symm
   exact (Behavior.applyList_top_eq_bot_iff n _).mp hb
@@ -254,10 +237,10 @@ theorem HeadExpr.hasHead_iff_top_ne_bot {α : Type} (t : HeadExpr α) :
       apply (Behavior.converges_iff_ne_bot _).mpr
       rwa [← t.eval_top_eq_eraseTop]
     obtain ⟨n, hn⟩ := hc
-    have hh : Succeeds (t.mapVars (Sum.inl : α → α ⊕ Fin n)).eraseTop
+    have hh : Succeeds (t.rename (Sum.inl : α → α ⊕ Fin n)).eraseTop
         ((List.ofFn (fun i : Fin n => HeadExpr.var (Sum.inr i : α ⊕ Fin n))).map
           HeadExpr.eraseTop) := by
-      simpa only [HeadExpr.eraseTop_mapVars, List.map_ofFn, Function.comp_def,
+      simpa only [HeadExpr.eraseTop_rename, List.map_ofFn, Function.comp_def,
         HeadExpr.eraseTop, List.ofFn_const] using hn
     obtain ⟨result, hr⟩ := HeadExposure.of_succeeds hh
     exact ⟨n, result, hr⟩

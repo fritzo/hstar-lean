@@ -1,6 +1,6 @@
 module
 
-public import Hstar.NormalReadback
+public import Hstar.HeadReplay
 
 /-! Holding all but one symbolic variable fixed at supplied closed programs. -/
 

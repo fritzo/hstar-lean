@@ -109,14 +109,14 @@ theorem reduceHead_sound {α : Type} (fuel : Nat) (t : HeadExpr α) (args : List
               exact .jLeft (ih x args hx)
 
 def checkHead {α : Type} (fuel probes : Nat) (t : HeadExpr α) : Option Bool :=
-  (reduceHead fuel (t.mapVars (Sum.inl : α → α ⊕ Fin probes))
+  (reduceHead fuel (t.rename (Sum.inl : α → α ⊕ Fin probes))
     (List.ofFn (fun i : Fin probes => HeadExpr.var (Sum.inr i)))).map HeadResult.testPasses
 
 theorem checkHead_certificate {α : Type} (fuel probes : Nat) (t : HeadExpr α) (passed : Bool)
     (h : checkHead fuel probes t = some passed) :
     ∃ result, HeadTest t probes result ∧ result.testPasses = passed := by
   unfold checkHead at h
-  cases hr : reduceHead fuel (t.mapVars (Sum.inl : α → α ⊕ Fin probes))
+  cases hr : reduceHead fuel (t.rename (Sum.inl : α → α ⊕ Fin probes))
       (List.ofFn (fun i : Fin probes => HeadExpr.var (Sum.inr i))) with
   | none => simp only [hr, Option.map_none] at h; cases h
   | some result =>

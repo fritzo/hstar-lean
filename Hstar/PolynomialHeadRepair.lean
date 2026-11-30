@@ -2,7 +2,6 @@ module
 
 public import Hstar.PolynomialErasure
 import Hstar.HeadSpineInversion
-public import Hstar.GenericHeadTests
 public import Hstar.BasicTypes
 import Hstar.ArgumentMasks
 import Hstar.ArityJoin
@@ -10,6 +9,7 @@ import Hstar.ExactArityClashes
 import Hstar.Semi
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.Forall2
+import Hstar.GenericHeadTests
 
 /-! Polynomial repair on variable-headed normal forms with arbitrary
 programs in the argument slots. The arguments can have infinite behavior.
@@ -355,7 +355,7 @@ end
 existing payload programs. -/
 def HeadProgram.eta {n : Nat} (p : HeadProgram n) (k : Nat) : ProgramHead n k :=
   ⟨old k p.head,
-    (p.args.map (fun t => t.mapVars (old k))) ++ (List.ofFn (fun j => .var (bound n k j))).reverse⟩
+    (p.args.map (fun t => t.rename (old k))) ++ (List.ofFn (fun j => .var (bound n k j))).reverse⟩
 
 theorem HeadProgram.eta_denote {n : Nat} (p : HeadProgram n) (k : Nat) :
     (Algebra.denote (p.eta k).term : Behavior) = Algebra.denote p.term := by
@@ -365,7 +365,7 @@ theorem HeadProgram.eta_denote {n : Nat} (p : HeadProgram n) (k : Nat) :
   intro zs
   rw [ProgramHead.apply, p.apply]
   simp only [HeadProgram.eta, ReadbackScope.extend_old, List.map_append, List.map_map,
-    Function.comp_def, HeadExpr.eval_mapVars, HeadExpr.eval, ReadbackScope.extend_bound,
+    Function.comp_def, HeadExpr.eval_rename, HeadExpr.eval, ReadbackScope.extend_bound,
     List.map_reverse, List.map_ofFn, applyList_append]
 
 /-- Prepare any closed head normal form for a signature with m handlers.

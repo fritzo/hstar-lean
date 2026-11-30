@@ -17,21 +17,21 @@ abbrev Payloads {count : Nat} (shapes : Fin count → HeadShape) :=
 
 def program {count : Nat} (c : HeadExpr (Fin count)) (shapes : Fin count → HeadShape) :
     HeadExpr (Payloads shapes) :=
-  c.substVars (fun k => (shapes k).bareGeneric.mapVars (fun a => ⟨k, a⟩))
+  c.substVars (fun k => (shapes k).bareGeneric.rename (fun a => ⟨k, a⟩))
 
 theorem program_joinFree {count : Nat} (c : HeadExpr (Fin count))
     (shapes : Fin count → HeadShape) (hc : c.joinFree = true) :
     (program c shapes).joinFree = true := by
   apply c.joinFree_substVars _ hc
   intro k
-  rw [HeadExpr.joinFree_mapVars]
+  rw [HeadExpr.joinFree_rename]
   exact (shapes k).bareGeneric_joinFree
 
 theorem program_eval {count : Nat} (c : HeadExpr (Fin count)) (shapes : Fin count → HeadShape)
     (env : Payloads shapes → Behavior) :
     (program c shapes).eval env =
       c.eval (fun k => (shapes k).bareGeneric.eval (fun a => env ⟨k, a⟩)) := by
-  simp only [program, HeadExpr.eval_substVars, HeadExpr.eval_mapVars]
+  simp only [program, HeadExpr.eval_substVars, HeadExpr.eval_rename]
 
 theorem program_bottom {count : Nat} (c : HeadExpr (Fin count))
     (shapes : Fin count → HeadShape) :
