@@ -1,8 +1,8 @@
 /- Run from the repository root with `lake env lean --run scripts/paper_stats.lean`. -/
 import Lean
-import Hstar.ALeastness
-import Hstar.ADefinable
-import Hstar.AConstructorProgram
+import Hstar.A.Leastness
+import Hstar.A.Definable
+import Hstar.A.ConstructorProgram
 
 open Lean
 

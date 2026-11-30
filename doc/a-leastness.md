@@ -2,7 +2,7 @@
 
 **Pomagma's current A rules characterize leastness and uniquely determine
 the type constructor A in the concrete observational algebra.** A finite
-subset already suffices: `Hstar/ALeastness.lean` proves that every candidate
+subset already suffices: `Hstar/A/Leastness.lean` proves that every candidate
 satisfying those clauses equals the explicit finite implementation and
 represents the specified completed pair supremum. This is the algebraic
 member of [A's three equivalent characterizations](a-characterizations.md).
@@ -127,15 +127,15 @@ for definitions and the distinction between a presentation and its meaning.
 ## Review commands
 
 ```sh
-lake build Hstar.ALeastness
+lake build Hstar.A.Leastness
 lake build Hstar.Counterexamples.ALeastnessEnlargement
 lake build
-lake env leanchecker Hstar.ALeastness
+lake env leanchecker Hstar.A.Leastness
 lake env leanchecker Hstar.Counterexamples.ALeastnessEnlargement
-lake env leanchecker --fresh Hstar.ALeastness
+lake env leanchecker --fresh Hstar.A.Leastness
 lake env leanchecker --fresh Hstar.Counterexamples.ALeastnessEnlargement
 lake env lean --stdin <<'LEAN'
-import Hstar.ALeastness
+import Hstar.A.Leastness
 #print axioms Hstar.Observation.Behavior.le_aConstructor_of_comp_natural
 #print axioms Hstar.Observation.Behavior.eq_aConstructor_of_aSpec
 #print axioms Hstar.Observation.Behavior.a_tfae

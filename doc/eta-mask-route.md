@@ -11,9 +11,9 @@ the current packed-pair construction.
 map is below I and preserves TOP; arrows raise rank, composition preserves a
 common rank, and deeper masks have every shallower rank.
 
-`MaskObservation.lean` proves that three layers per source head step retain
+`Mask/Observation.lean` proves that three layers per source head step retain
 a finite success, including masked pending arguments and duplication.
-`MaskDensity.lean::rankedMask_pair_context` therefore retains every entire
+`Mask/Density.lean::rankedMask_pair_context` therefore retains every entire
 Church-pair observation under every mask of sufficiently high rank. Both
 fields use the same mask. Masking preserves admissibility by lowering the
 source components.
@@ -26,13 +26,13 @@ argument.
 
 ## Arbitrary-rank composition and Boolean admission
 
-`AdaptiveMasks.lean` now supplies that argument for adaptively chosen
+`Adaptive/Masks.lean` now supplies that argument for adaptively chosen
 projections. It alternates rank induction for head applications with
 structural induction on finite computation certificates for substitution.
 Shared projection chains retain certificates already obtained for siblings
 and join branches. Larger generated syntax is handled only at lower rank.
 
-`AdaptivePairNormal.lean::normalPairMask d r s` computes a finite mask of
+`Adaptive/PairNormal.lean::normalPairMask d r s` computes a finite mask of
 rank d+1 and a finite normal tree for the whole masked composite of any
 closed finite normal r,s. The construction needs no source admissibility
 premise. `adaptivePairAdmissible` is a total Boolean test, with an exact
@@ -107,5 +107,5 @@ At revision `a96feb6`, `CheckedDescriptorTreeProgram` implements this
 checker on every raw tree,
 including malformed inputs, and proves its exact finite executions.
 `QuotedPairDescriptor` interprets the compact result; `QuotedTreeEnumeration`
-joins its outputs over all finite input trees. `ADefinable.lean` proves that
+joins its outputs over all finite input trees. `A/Definable.lean` proves that
 this single finite term has denotation exactly A. See [the implementation](quoted-enumerator.md).

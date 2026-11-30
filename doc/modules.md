@@ -24,28 +24,28 @@ specification, see [A characterizations](a-characterizations.md).
   See the [reduction laws](reduction-laws.md).
 - [`Archive/ABinderAudit.lean`](../Hstar/Archive/ABinderAudit.lean): independent A binders
   commute; unrestricted coherent rejection and recursion placement fail.
-- [`ABindBoxes.lean`](../Hstar/ABindBoxes.lean): exact box pairs, a shared
+- [`A/BindBoxes.lean`](../Hstar/A/BindBoxes.lean): exact box pairs, a shared
   box approximation of `⟨r TOP, s BOT⟩`, and strict incompleteness of boxes
-  for A. [`ABindFieldBoxes.lean`](../Hstar/ABindFieldBoxes.lean) retains
+  for A. [`A/BindFieldBoxes.lean`](../Hstar/A/BindFieldBoxes.lean) retains
   section arguments for safe forwarding tests.
-- [`AConstructorProbes.lean`](../Hstar/AConstructorProbes.lean) proves the width-indexed
+- [`A/ConstructorProbes.lean`](../Hstar/A/ConstructorProbes.lean) proves the width-indexed
   forwarding tests safe for any recursive argument below A, and proves
   that the width instances of a behavior suffice to majorize A.
-  [`AConstructorProgram.lean`](../Hstar/AConstructorProgram.lean) compiles the
+  [`A/ConstructorProgram.lean`](../Hstar/A/ConstructorProgram.lean) compiles the
   telescope loop to finite SKJ and proves equality with the specified A.
   `A_le_embed_of_packed` is the same bound for any section packing.
-- [`ABindPacking.lean`](../Hstar/ABindPacking.lean): the `Packing` interface
+- [`A/BindPacking.lean`](../Hstar/A/BindPacking.lean): the `Packing` interface
   of width-indexed sections and rejection tests used by the head replay;
   the flat field boxes are the default instance, rejecting by arity tests.
-- [`ASimplePacking.lean`](../Hstar/ASimplePacking.lean): nested sections
+- [`A/SimplePacking.lean`](../Hstar/A/SimplePacking.lean): nested sections
   `sec (n + 1) x y = sec n ⟨x, y⟩` as a packing.
-  [`ASimple.lean`](../Hstar/ASimple.lean): the one-seed recursive term
+  [`A/Simple.lean`](../Hstar/A/Simple.lean): the one-seed recursive term
   with the type-raising seed, its width bounds, soundness, completeness,
   and `term_eq_A`.
-- [`ASimpleIdentity.lean`](../Hstar/ASimpleIdentity.lean): the canonical
+- [`A/SimpleIdentity.lean`](../Hstar/A/SimpleIdentity.lean): the canonical
   identity-seeded recursive term, its packing with a decoding rejection
   test, `term_eq_A`, and the basis `A_eq_iSup_widths`.
-- [`ABasis.lean`](../Hstar/ABasis.lean): consequences of the identity-seeded
+- [`A/Basis.lean`](../Hstar/A/Basis.lean): consequences of the identity-seeded
   term: the width basis and head rule over it, closure of admissible pairs
   under widening, and the hypothesis-free fixed-point form
   `ASpecFix` of the Horn specification.
@@ -128,9 +128,9 @@ specification, see [A characterizations](a-characterizations.md).
   [`Archive/GenericABindSealedReadback.lean`](../Hstar/Archive/GenericABindSealedReadback.lean)
   derives an unsealed matching spine from a bare section returned by the
   reusable reducer.
-- [`PolynomialHeadRepair.lean`](../Hstar/PolynomialHeadRepair.lean): finite
+- [`Polynomial/HeadRepair.lean`](../Hstar/Polynomial/HeadRepair.lean): finite
   polynomial repair for closed head normal forms with program payloads.
-  [`AClosureCriteria.lean`](../Hstar/AClosureCriteria.lean) proves raw
+  [`A/ClosureCriteria.lean`](../Hstar/A/ClosureCriteria.lean) proves raw
   closure from admissible instance absorption or directed closure instances.
 - [`GenericABind/Approximation.lean`](../Hstar/GenericABind/Approximation.lean):
   one exact SKJ pair per name in a complete successful head derivation.
@@ -138,7 +138,7 @@ specification, see [A characterizations](a-characterizations.md).
   parameterizes the denotation by its binder for use in replay.
   [`GenericABind/Soundness.lean`](../Hstar/GenericABind/Soundness.lean) checks
   the generic-to-concrete direction of closed SKJA convergence.
-  [`ABindLocalBounds.lean`](../Hstar/ABindLocalBounds.lean) gives concrete
+  [`A/BindLocalBounds.lean`](../Hstar/A/BindLocalBounds.lean) gives concrete
   discharge, the balanced SEMI upper bound, and trace separation for
   arbitrary admissible retractions.
 - [`Archive/AFusionSyntax.lean`](../Hstar/Archive/AFusionSyntax.lean): a total recognizer
@@ -171,19 +171,19 @@ specification, see [A characterizations](a-characterizations.md).
 - [`Archive/AIndexedRewriting.lean`](../Hstar/Archive/AIndexedRewriting.lean): termination,
   confluence, and normal forms for restricted indexed R/S word rules.
 - [`PureRange.lean`](../Hstar/PureRange.lean) and
-  [`BohmOut.lean`](../Hstar/BohmOut.lean) prove the pure range property
+  [`Bohm/Out.lean`](../Hstar/Bohm/Out.lean) prove the pure range property
   with arbitrary SKJ observations and either pure or SKJ inputs.
-- [`PolynomialInhabitants.lean`](../Hstar/PolynomialInhabitants.lean) and
+- [`Polynomial/Inhabitants.lean`](../Hstar/Polynomial/Inhabitants.lean) and
   [`Archive/PolynomialDisambiguation.lean`](../Hstar/Archive/PolynomialDisambiguation.lean)
   prove fixed-point density, the nullary count, and uniform exact casts.
-- [`ChurchNumeralData.lean`](../Hstar/ChurchNumeralData.lean) gives exact
+- [`Church/NumeralData.lean`](../Hstar/Church/NumeralData.lean) gives exact
   diagonal rejection and reduces Church closure plus data correctness to
   finite output coverage. [`Archive/ChurchNumeralRounding.lean`](../Hstar/Archive/ChurchNumeralRounding.lean)
   checks exact repair for finite applicative bodies.
-  [`ChurchTreeRepair.lean`](../Hstar/ChurchTreeRepair.lean) extends exact
+  [`Church/TreeRepair.lean`](../Hstar/Church/TreeRepair.lean) extends exact
   repair to every closed finite Böhm source, proves output coverage,
   and classifies all raw Church fixed points by finite partial trees.
-  [`ChurchNumeralJoins.lean`](../Hstar/ChurchNumeralJoins.lean) refutes
+  [`Church/NumeralJoins.lean`](../Hstar/Church/NumeralJoins.lean) refutes
   the coverage claim restricted to top-level joins of join-free trees.
 - [`PaperExamples.lean`](../Hstar/PaperExamples.lean) checks the SEMI case
   split, Boolean negation, nonstrict rejection, and binder computations.
@@ -220,16 +220,16 @@ specification, see [A characterizations](a-characterizations.md).
   [`Archive/Norm.lean`](../Hstar/Archive/Norm.lean): NORM as a completed constant, and
   the extensional `QAPP_H` and `QUOTE_H` on `QT` codes. See
   [quoting-oracle.md](quoting-oracle.md).
-- [`PolynomialPayloads.lean`](../Hstar/PolynomialPayloads.lean): finite
+- [`Polynomial/Payloads.lean`](../Hstar/Polynomial/Payloads.lean): finite
   typed-payload maps commute with matching raw casts and yield closures.
 - [`Archive/ScottNumeralClosure.lean`](../Hstar/Archive/ScottNumeralClosure.lean): the
   resulting recursive Scott cast is a closure and unfolds without V.
 
-- [`Hstar/AReduction.lean`](../Hstar/AReduction.lean): binder equations,
+- [`Hstar/A/Reduction.lean`](../Hstar/A/Reduction.lean): binder equations,
   acceptance and rejection contracts, and strict failure of independent
   duplication. [`CastComposition.lean`](../Hstar/CastComposition.lean)
   proves closure range/composition and hereditary arrow laws.
-  [`AJoin.lean`](../Hstar/AJoin.lean) proves that join-preserving functions
+  [`A/Join.lean`](../Hstar/A/Join.lean) proves that join-preserving functions
   commute with A, uniformly specializes this to polynomial casts, and proves
   `PROOD A = A`. [`JoinContinuity.lean`](../Hstar/JoinContinuity.lean)
   transports nonempty trace covers through join-preserving application.
@@ -243,7 +243,7 @@ specification, see [A characterizations](a-characterizations.md).
   closure of dependent function types and quantification over V;
   [`Counterexamples/ClosureChurchType.lean`](../Hstar/Counterexamples/ClosureChurchType.lean) constructs a
   nonbottom, nontop nonnumeral inhabitant of the closure-based Church type.
-  [`PolynomialComposition.lean`](../Hstar/PolynomialComposition.lean)
+  [`Polynomial/Composition.lean`](../Hstar/Polynomial/Composition.lean)
   checks constructor compatibility and proves that total polynomial casts
   with the same handler count commute and compose to their intersection.
   [`PartialPolynomialTypes.lean`](../Hstar/PartialPolynomialTypes.lean)
@@ -268,11 +268,11 @@ specification, see [A characterizations](a-characterizations.md).
 - [`Hstar/TypeExamples.lean`](../Hstar/TypeExamples.lean): checked counterexamples
   to join preservation for narrowed BOOL, BOX, MAYBE, SUM, PROD; the box example distinguishes
   a choice of boxes from a box containing a choice.
-- [`Hstar/PolynomialErasure.lean`](../Hstar/PolynomialErasure.lean): finite
+- [`Hstar/Polynomial/Erasure.lean`](../Hstar/Polynomial/Erasure.lean): finite
   erasure commutes exactly with every finite Church polynomial cast through
   SEMI; uniform rejection, bottom reflection on arbitrary inputs, and output
   trichotomy, removing the old signature-specific rejection premise.
-  [`PolynomialTypes.lean`](../Hstar/PolynomialTypes.lean) constructs its finite
+  [`Polynomial/Types.lean`](../Hstar/Polynomial/Types.lean) constructs its finite
   A generator and proves closure, join preservation, and uniqueness of the
   cast interface.
 - [`Hstar/TypeClosure.lean`](../Hstar/TypeClosure.lean): hereditary arrows and
@@ -282,24 +282,24 @@ specification, see [A characterizations](a-characterizations.md).
   [`TypeConstructionExamples.lean`](../Hstar/TypeConstructionExamples.lean)
   identifies all six old A casts, checks new recursive examples, and refutes
   unrestricted A application. See [generic type closures](generic-type-closures.md).
-- [`Hstar/HereditaryCasts.lean`](../Hstar/HereditaryCasts.lean): finite raw A
+- [`Hstar/Hereditary/Casts.lean`](../Hstar/Hereditary/Casts.lean): finite raw A
   generators for hereditary arrow codes, fixing every finite simply typed
   lambda-join term.
-  [`HereditaryCoverage.lean`](../Hstar/HereditaryCoverage.lean) extends fixedness
+  [`Hereditary/Coverage.lean`](../Hstar/Hereditary/Coverage.lean) extends fixedness
   through typed observation covers and names a general output-density premise
   sufficient for closure.
-  [`ChurchNumeralCast.lean`](../Hstar/ChurchNumeralCast.lean) gives the exact
+  [`Church/NumeralCast.lean`](../Hstar/Church/NumeralCast.lean) gives the exact
   Church code, fixes finite and infinite Church values, and checks an
   ill-typed rejection.
-  [`HereditaryProbes.lean`](../Hstar/HereditaryProbes.lean),
-  [`HereditaryProbeStacks.lean`](../Hstar/HereditaryProbeStacks.lean),
-  [`HereditaryProbeFrames.lean`](../Hstar/HereditaryProbeFrames.lean), and
-  [`HereditaryForwarding.lean`](../Hstar/HereditaryForwarding.lean) construct
+  [`Hereditary/Probes.lean`](../Hstar/Hereditary/Probes.lean),
+  [`Hereditary/ProbeStacks.lean`](../Hstar/Hereditary/ProbeStacks.lean),
+  [`Hereditary/ProbeFrames.lean`](../Hstar/Hereditary/ProbeFrames.lean), and
+  [`Hereditary/Forwarding.lean`](../Hstar/Hereditary/Forwarding.lean) construct
   exact ranked pairs detecting arity and forwarding errors under binders.
-  [`HereditaryTypedSpines.lean`](../Hstar/HereditaryTypedSpines.lean) and
-  [`HereditaryHeadComparison.lean`](../Hstar/HereditaryHeadComparison.lean)
+  [`Hereditary/TypedSpines.lean`](../Hstar/Hereditary/TypedSpines.lean) and
+  [`Hereditary/HeadComparison.lean`](../Hstar/Hereditary/HeadComparison.lean)
   compare arbitrary transports against these pairs.
-  [`HereditaryClosure.lean`](../Hstar/HereditaryClosure.lean) proves finite
+  [`Hereditary/Closure.lean`](../Hstar/Hereditary/Closure.lean) proves finite
   attainment and raw closure for every one-atom simple arrow code.
   [`Archive/ChurchTypeCoverage.lean`](../Hstar/Archive/ChurchTypeCoverage.lean) checks
   typed output coverage at `α → α` and `(α → α) → α`. See
@@ -319,7 +319,7 @@ specification, see [A characterizations](a-characterizations.md).
   See [tuple types](tuple-types.md) for the SEMI/BOOX/PROOD arity family.
 - [`Hstar/Prod.lean`](../Hstar/Prod.lean): exact product range and projection
   reconstruction, BOT raising, pair-field merging, and comparison on pairs.
-- [`Hstar/PolynomialData.lean`](../Hstar/PolynomialData.lean): exact constructor
+- [`Hstar/Polynomial/Data.lean`](../Hstar/Polynomial/Data.lean): exact constructor
   profile covers and directed coverage through arbitrary program contexts.
 - [`Hstar/Unit.lean`](../Hstar/Unit.lean) and [`Hstar/Bool.lean`](../Hstar/Bool.lean):
   exact finite UNIT/BOOL closures, inhabitants, case splits, and comparison rules.
@@ -329,21 +329,21 @@ specification, see [A characterizations](a-characterizations.md).
   See [story lemmas](story-lemmas.md).
 - [`Hstar/PureSequential.lean`](../Hstar/PureSequential.lean): a pure binary
   function that diverges at `(BOT, BOT)` is strict in one fixed coordinate.
-- [`Hstar/SemiWall.lean`](../Hstar/SemiWall.lean): comparison with I is
+- [`Hstar/Semi/Wall.lean`](../Hstar/Semi/Wall.lean): comparison with I is
   equivalent to divergence through SEMI and DIV.
 - [`Hstar/DataConstructors.lean`](../Hstar/DataConstructors.lean): shared finite
   F, CI (one-field tuple), INL, INR definitions and evaluation laws, independent of their casts.
   [`Archive/HereditaryRepair.lean`](../Hstar/Archive/HereditaryRepair.lean) constructs exact
   finite typed eta-long readbacks with the variable-spine repair in
-  [`HereditaryVariableRepair.lean`](../Hstar/HereditaryVariableRepair.lean).
+  [`Hereditary/VariableRepair.lean`](../Hstar/Hereditary/VariableRepair.lean).
   [`Archive/HereditaryPrenex.lean`](../Hstar/Archive/HereditaryPrenex.lean) proves finite
   typed fixedness for any finite number of independently bound atoms.
 
-- [`Hstar/ADefinable.lean`](../Hstar/ADefinable.lean): the explicit finite SKJ
+- [`Hstar/A/Definable.lean`](../Hstar/A/Definable.lean): the explicit finite SKJ
   witness `Term.aConstructor`, which is `ASimpleIdentity.term`, its exact equality
   with A, and `a_definable`.
   See [the review guide](a-review.md).
-- [`Hstar/ALeastness.lean`](../Hstar/ALeastness.lean): current A source rules
+- [`Hstar/A/Leastness.lean`](../Hstar/A/Leastness.lean): current A source rules
   imply semantic leastness for concrete definable candidates. The callback
   bound, composition test, and argument-position inequality force a candidate
   below A; admissible-pair inclusion identifies the completed supremum.
@@ -354,16 +354,16 @@ specification, see [A characterizations](a-characterizations.md).
 - [`Hstar/Boool.lean`](../Hstar/Boool.lean): the raw A-defined Boolean cast
   already equals its V closure, preserves joins, and has exactly five fixed
   points. [`BinarySelectors.lean`](../Hstar/BinarySelectors.lean) proves the
-  selector-splitting lemma, and [`AApplications.lean`](../Hstar/AApplications.lean)
+  selector-splitting lemma, and [`A/Applications.lean`](../Hstar/A/Applications.lean)
   supplies exact head-context elimination for A and density of exact sections.
   [`AlgebraicCasts.lean`](../Hstar/AlgebraicCasts.lean) supplies raw MAAYBE,
   SUUM, and PROOD and their SEMI rejection theorems;
   [`AlgebraicTypes.lean`](../Hstar/AlgebraicTypes.lean) proves all three raw
   casts are closures and preserve joins, so their V wrappers are redundant.
-  [`PolynomialShape.lean`](../Hstar/PolynomialShape.lean),
-  [`PolynomialCasts.lean`](../Hstar/PolynomialCasts.lean),
-  [`PolynomialRounding.lean`](../Hstar/PolynomialRounding.lean), and
-  [`PolynomialClosure.lean`](../Hstar/PolynomialClosure.lean) prove the shared
+  [`Polynomial/Shape.lean`](../Hstar/Polynomial/Shape.lean),
+  [`Polynomial/Casts.lean`](../Hstar/Polynomial/Casts.lean),
+  [`Polynomial/Rounding.lean`](../Hstar/Polynomial/Rounding.lean), and
+  [`Polynomial/Closure.lean`](../Hstar/Polynomial/Closure.lean) prove the shared
   finite rounding and arbitrary-source naturality argument. See
   [the proof notes](polymorphic-types.md).
 - [`Hstar/QuotedTree.lean`](../Hstar/QuotedTree.lean): Scott quotation of
@@ -371,27 +371,27 @@ specification, see [A characterizations](a-characterizations.md).
   Its output is exactly the completed supremum of a callback's outputs on
   all coherent finite quotes.
 
-- [`Hstar/AdaptiveSubstitution.lean`](../Hstar/AdaptiveSubstitution.lean),
-  [`Hstar/AdaptiveMasks.lean`](../Hstar/AdaptiveMasks.lean), and
-  [`Hstar/CutNormalTrees.lean`](../Hstar/CutNormalTrees.lean): total arbitrary-rank
+- [`Hstar/Adaptive/Substitution.lean`](../Hstar/Adaptive/Substitution.lean),
+  [`Hstar/Adaptive/Masks.lean`](../Hstar/Adaptive/Masks.lean), and
+  [`Hstar/Cut/NormalTrees.lean`](../Hstar/Cut/NormalTrees.lean): total arbitrary-rank
   head and shared-substitution solvers over finite certificates, instantiated
   on every finite normal Böhm tree.
-- [`Hstar/AdaptivePairNormal.lean`](../Hstar/AdaptivePairNormal.lean) and
+- [`Hstar/Adaptive/PairNormal.lean`](../Hstar/Adaptive/PairNormal.lean) and
   [`Hstar/Archive/AdaptiveDensity.lean`](../Hstar/Archive/AdaptiveDensity.lean): computed normal
   composites and exact Boolean admission tests at every adaptive rank; A is
   exactly the supremum of the accepted finite SKJ family.
 
-- [`Hstar/MaskChain.lean`](../Hstar/MaskChain.lean),
-  [`Hstar/CutSubstitutionLaws.lean`](../Hstar/CutSubstitutionLaws.lean),
-  [`Hstar/CutNeutralApplication.lean`](../Hstar/CutNeutralApplication.lean), and
-  [`Hstar/AdaptiveHead.lean`](../Hstar/AdaptiveHead.lean): shared projection
+- [`Hstar/Mask/Chain.lean`](../Hstar/Mask/Chain.lean),
+  [`Hstar/Cut/SubstitutionLaws.lean`](../Hstar/Cut/SubstitutionLaws.lean),
+  [`Hstar/Cut/NeutralApplication.lean`](../Hstar/Cut/NeutralApplication.lean), and
+  [`Hstar/Adaptive/Head.lean`](../Hstar/Adaptive/Head.lean): shared projection
   chains retain rank through composition; finite certificates support scope
   changes, a further neutral argument, and BOT-cut arguments. The adaptive
   rank-zero head solver is checked for every certified source program.
 
-- [`Hstar/CutProgram.lean`](../Hstar/CutProgram.lean),
-  [`Hstar/CutDecoration.lean`](../Hstar/CutDecoration.lean), and
-  [`Hstar/CutNormalization.lean`](../Hstar/CutNormalization.lean): finite SKJ
+- [`Hstar/Cut/Program.lean`](../Hstar/Cut/Program.lean),
+  [`Hstar/Cut/Decoration.lean`](../Hstar/Cut/Decoration.lean), and
+  [`Hstar/Cut/Normalization.lean`](../Hstar/Cut/Normalization.lean): finite SKJ
   compilation and a sound certificate calculus closed under repeated
   projection refinements. Its interpreter computes normal syntax; arrow and
   ignored-prefix rules support the checked adaptive rank induction.
@@ -401,14 +401,14 @@ specification, see [A characterizations](a-characterizations.md).
   after an ignored prefix, with no normalization assumption on discarded
   argument programs; this supplies the adaptive rank-zero head rule.
 
-- [`Hstar/EtaCutNormal.lean`](../Hstar/EtaCutNormal.lean): a completed finite
+- [`Hstar/Eta/CutNormal.lean`](../Hstar/Eta/CutNormal.lean): a completed finite
   source normalization yields a computed normal representative after
   arbitrary finite projection decorations of source nodes and stack arguments.
   Correctness is uniform in all environments; the procedure uses no choice
   of semantic representatives.
 
 - [`Hstar/ProjectionComposition.lean`](../Hstar/ProjectionComposition.lean) and
-  [`Hstar/EtaCuts.lean`](../Hstar/EtaCuts.lean): effective composition of finite
+  [`Hstar/Eta/Cuts.lean`](../Hstar/Eta/Cuts.lean): effective composition of finite
   projections and projection decorations at arbitrary source nodes. The
   decorations compile to finite SKJ and preserve capture-avoiding substitution
   with one shared decorated argument.
@@ -421,7 +421,7 @@ specification, see [A characterizations](a-characterizations.md).
   substitution and transports any given normalization certificate to a
   new certificate. Eta-cut preservation and density are not asserted.
 - [`Hstar/RigidifyingHeads.lean`](../Hstar/RigidifyingHeads.lean) and
-  [`Hstar/HeadNormalForms.lean`](../Hstar/HeadNormalForms.lean): reusable
+  [`Hstar/Head/NormalForms.lean`](../Hstar/Head/NormalForms.lean): reusable
   finite BOT-controlled heads with open descriptors and captured rigid
   values. Descriptor size is unrestricted; a source-bounded structural
   normalizer uses the descriptor's active-prefix bound. The depth-two
@@ -451,10 +451,10 @@ specification, see [A characterizations](a-characterizations.md).
   explicitly computed finite normal forms, with admissibility and joint
   context observations retained. Composition is normalized by the later
   adaptive construction.
-- [`Hstar/MaskRank.lean`](../Hstar/MaskRank.lean),
-  [`Hstar/MaskReplace.lean`](../Hstar/MaskReplace.lean),
-  [`Hstar/MaskObservation.lean`](../Hstar/MaskObservation.lean), and
-  [`Hstar/MaskDensity.lean`](../Hstar/MaskDensity.lean): finite hereditary
+- [`Hstar/Mask/Rank.lean`](../Hstar/Mask/Rank.lean),
+  [`Hstar/Mask/Replace.lean`](../Hstar/Mask/Replace.lean),
+  [`Hstar/Mask/Observation.lean`](../Hstar/Mask/Observation.lean), and
+  [`Hstar/Mask/Density.lean`](../Hstar/Mask/Density.lean): finite hereditary
   eta masks retain whole correlated pair observations at all sufficient
   depths and preserve admissibility. A is unchanged by restricting to
   arbitrarily deep masks. See [the adaptive construction](eta-mask-route.md).
@@ -497,27 +497,27 @@ specification, see [A characterizations](a-characterizations.md).
   uniform retraction contexts decrease successful source computation length
   and restore their payload at one exact witness. Nested round trips and
   identity wrappers are closed cases of the rule used by the main induction.
-- [`Hstar/PairHeadState.lean`](../Hstar/PairHeadState.lean) and
+- [`Hstar/Pair/HeadState.lean`](../Hstar/Pair/HeadState.lean) and
   [`Hstar/Archive/PairHeadInduction.lean`](../Hstar/Archive/PairHeadInduction.lean): correlated
   symbolic states, exact witnesses for generated source states, and induction
   on computation length handling ordinary computation and cancellation with
   pending arguments. One residual retraction step remains conditional.
 - [`Hstar/JoinedHeadSpine.lean`](../Hstar/JoinedHeadSpine.lean),
-  [`Hstar/ClockedSectionJoin.lean`](../Hstar/ClockedSectionJoin.lean), and
-  [`Hstar/PairHeadJoin.lean`](../Hstar/PairHeadJoin.lean): invert a bound by
+  [`Hstar/Clocked/SectionJoin.lean`](../Hstar/Clocked/SectionJoin.lean), and
+  [`Hstar/Pair/HeadJoin.lean`](../Hstar/Pair/HeadJoin.lean): invert a bound by
   two joined head spines, pull back a successful joined-section computation
   at smaller cost, and restore the entire join at one generated witness.
 - [`Hstar/DeflationJoin.lean`](../Hstar/DeflationJoin.lean): every definable
   map below I preserves joins; arbitrary admissible retractions preserve
   joins of section outputs, and section-tree source equalities follow.
-- [`Hstar/ClockedProjection.lean`](../Hstar/ClockedProjection.lean) and
-  [`Hstar/ClockedStrictness.lean`](../Hstar/ClockedStrictness.lean): cancellation
+- [`Hstar/Clocked/Projection.lean`](../Hstar/Clocked/Projection.lean) and
+  [`Hstar/Clocked/Strictness.lean`](../Hstar/Clocked/Strictness.lean): cancellation
   of an admissible `r (s x)` strictly shortens successful computations;
   strict calls expose their input in a smaller computation. The proof uses
   [`Hstar/CostDemand.lean`](../Hstar/CostDemand.lean),
   [`Hstar/BoundedHeadExact.lean`](../Hstar/BoundedHeadExact.lean), and
-  [`Hstar/HeadSpecialization.lean`](../Hstar/HeadSpecialization.lean).
-- [`Hstar/HeadSpineInversion.lean`](../Hstar/HeadSpineInversion.lean): inverts
+  [`Hstar/Head/Specialization.lean`](../Hstar/Head/Specialization.lean).
+- [`Hstar/Head/SpineInversion.lean`](../Hstar/Head/SpineInversion.lean): inverts
   a uniform bound by the canonical identity spine, including non-normal
   symbolic arguments; the semantic step in the computational measure.
 - [`Hstar/ExactDensity.lean`](../Hstar/ExactDensity.lean): every observation
@@ -528,7 +528,7 @@ specification, see [A characterizations](a-characterizations.md).
   exact successful witnesses suffice to define A.
 - [`Hstar/Archive/ExactCallbackInduction.lean`](../Hstar/Archive/ExactCallbackInduction.lean):
   eliminates root binders and reduces exact reconstruction to the residual
-  retraction heads. [`Hstar/BohmTopSubstitution.lean`](../Hstar/BohmTopSubstitution.lean)
+  retraction heads. [`Hstar/Bohm/TopSubstitution.lean`](../Hstar/Bohm/TopSubstitution.lean)
   supplies the normal, weight-decreasing substitution.
 - [`Hstar/ExactArityClashes.lean`](../Hstar/ExactArityClashes.lean) and
   [`Hstar/Archive/SectionTrees.lean`](../Hstar/Archive/SectionTrees.lean): exact arity witnesses
@@ -541,33 +541,33 @@ specification, see [A characterizations](a-characterizations.md).
   [`Hstar/ExactStrictness.lean`](../Hstar/ExactStrictness.lean): exact generated
   witnesses for section heads and every finite callback accepted at DIV/BOT;
   correlated cancellation under arbitrary monotone continuations.
-- [`Hstar/EtaProjections.lean`](../Hstar/EtaProjections.lean): finite projection
+- [`Hstar/Eta/Projections.lean`](../Hstar/Eta/Projections.lean): finite projection
   factorization, idempotence of all definable maps below I, and composition
   as their greatest common lower bound.
 - [`Hstar/Archive/CoordinateJoins.lean`](../Hstar/Archive/CoordinateJoins.lean) and
-  [`Hstar/BohmRenamedSpineMeet.lean`](../Hstar/BohmRenamedSpineMeet.lean): joint
+  [`Hstar/Bohm/RenamedSpineMeet.lean`](../Hstar/Bohm/RenamedSpineMeet.lean): joint
   reconstruction of I and an arbitrary finite coordinate map, including
   duplicated and unused coordinates. Only fixed coordinates survive in a
   shared section; a generated TOP/BOT mask covers the whole pair.
-- [`Hstar/BohmEta.lean`](../Hstar/BohmEta.lean) and
-  [`Hstar/BohmSpineMeet.lean`](../Hstar/BohmSpineMeet.lean): variable application,
+- [`Hstar/Bohm/Eta.lean`](../Hstar/Bohm/Eta.lean) and
+  [`Hstar/Bohm/SpineMeet.lean`](../Hstar/Bohm/SpineMeet.lean): variable application,
   eta expansion, and shared-environment merging of head-spine comparisons.
 - [`Hstar/Archive/ExchangeJoin.lean`](../Hstar/Archive/ExchangeJoin.lean): greatest common lower
   bound of I and C and joint A coverage for every admissible `(I ⊔ C,s)`.
 
-- [`Hstar/PairClosure.lean`](../Hstar/PairClosure.lean): finite SKJ pair
+- [`Hstar/Pair/Closure.lean`](../Hstar/Pair/Closure.lean): finite SKJ pair
   enumeration for a specified seed list, exact also against completed bounds.
 - [`Hstar/ExtendedPairs.lean`](../Hstar/ExtendedPairs.lean): the sound finite
   extension adding K/push and the maximal evaluation-at-I pair; the old
   candidate is below it, and both component join invariants are retained.
-- [`Hstar/BohmNaryEta.lean`](../Hstar/BohmNaryEta.lean): finite eta expansion
+- [`Hstar/Bohm/NaryEta.lean`](../Hstar/Bohm/NaryEta.lean): finite eta expansion
   and comparison at arbitrary arity.
 - [`Hstar/ArgumentMasks.lean`](../Hstar/ArgumentMasks.lean): generated
   adjunctions for partial coordinate masks, with TOP/BOT in omitted slots.
 - [`Hstar/ExtendedFirstOrder.lean`](../Hstar/ExtendedFirstOrder.lean): full
   first-order single-head coverage, including unused binders.
 
-- [`Hstar/PairReconstruction.lean`](../Hstar/PairReconstruction.lean): exact
+- [`Hstar/Pair/Reconstruction.lean`](../Hstar/Pair/Reconstruction.lean): exact
   head-probe reconstruction obligation for A, closure of coverage under the
   pair operations, and conditional coverage of adjoint evaluation classes.
 - [`Hstar/ConjugationCompleteness.lean`](../Hstar/ConjugationCompleteness.lean):
@@ -575,15 +575,15 @@ specification, see [A characterizations](a-characterizations.md).
   their completed supremum is SEMI applied to the middle function.
 - [`Hstar/ArityAdjoints.lean`](../Hstar/ArityAdjoints.lean): the adjunction
   `K ⊣ push` and a counterexample to discarding lifted-witness constraints.
-- [`Hstar/BohmStrictness.lean`](../Hstar/BohmStrictness.lean): exact head
+- [`Hstar/Bohm/Strictness.lean`](../Hstar/Bohm/Strictness.lean): exact head
   classification of strict finite normal trees and its admissibility consequence.
-- [`Hstar/BohmRigidity.lean`](../Hstar/BohmRigidity.lean),
-  [`Hstar/BohmKillingWitness.lean`](../Hstar/BohmKillingWitness.lean), and
+- [`Hstar/Bohm/Rigidity.lean`](../Hstar/Bohm/Rigidity.lean),
+  [`Hstar/Bohm/KillingWitness.lean`](../Hstar/Bohm/KillingWitness.lean), and
   [`Hstar/RobustHead.lean`](../Hstar/RobustHead.lean): rigid-head detection,
   uniform bottom probes, explicit converging killing witnesses, and one
   shared head-position certificate for every nonbottom concrete behavior.
-- [`Hstar/BohmRobustness.lean`](../Hstar/BohmRobustness.lean),
-  [`Hstar/BohmStrictCallbacks.lean`](../Hstar/BohmStrictCallbacks.lean), and
+- [`Hstar/Bohm/Robustness.lean`](../Hstar/Bohm/Robustness.lean),
+  [`Hstar/Bohm/StrictCallbacks.lean`](../Hstar/Bohm/StrictCallbacks.lean), and
   [`Hstar/Tests/RobustContext.lean`](../Hstar/Tests/RobustContext.lean):
   decidable robustness of finite TOP-free strict contexts with one hole
   occurrence per path, exact counterexamples, and the single-branch
@@ -678,23 +678,23 @@ specification, see [A characterizations](a-characterizations.md).
   renaming, substitution, and semantic correctness of beta computation.
 - [`Hstar/Bohm.lean`](../Hstar/Bohm.lean): finite Böhm trees and sound finite
   normalization with joins throughout. Observational coverage is proved
-  separately in `BohmCover.lean`.
-- [`Hstar/HeadCheck.lean`](../Hstar/HeadCheck.lean): finite raise/lower and
+  separately in `Bohm/Cover.lean`.
+- [`Hstar/Head/Check.lean`](../Hstar/Head/Check.lean): finite raise/lower and
   pull/push checks that preserve BOT and I.
-- [`Hstar/HeadCheckArity.lean`](../Hstar/HeadCheckArity.lean): detection of too
+- [`Hstar/Head/CheckArity.lean`](../Hstar/Head/CheckArity.lean): detection of too
   many or too few arguments at every finite depth, and outward error bubbling.
-- [`Hstar/PairEnumeration.lean`](../Hstar/PairEnumeration.lean): a finite recursive
+- [`Hstar/Pair/Enumeration.lean`](../Hstar/Pair/Enumeration.lean): a finite recursive
   pair aggregate, with exact finite-list unfolding and supremum proofs.
 - [`Hstar/GeneratedPairs.lean`](../Hstar/GeneratedPairs.lean): admissibility of
   every generated pair and the soundness half of the candidate for A.
-- [`Hstar/SemiCandidate.lean`](../Hstar/SemiCandidate.lean): an independent finite
+- [`Hstar/Semi/Candidate.lean`](../Hstar/Semi/Candidate.lean): an independent finite
   SEMI candidate fixing BOT, I, and TOP. Its full fixed-point classification
   is proved in `Semi.lean`.
-- [`Hstar/SemiJoin.lean`](../Hstar/SemiJoin.lean): binary-join preservation of
+- [`Hstar/Semi/Join.lean`](../Hstar/Semi/Join.lean): binary-join preservation of
   the generated pairs and the SEMI candidate.
-- [`Hstar/HeadExposure.lean`](../Hstar/HeadExposure.lean): symbolic replay of
+- [`Hstar/Head/Exposure.lean`](../Hstar/Head/Exposure.lean): symbolic replay of
   successful head computations and a uniform finite head-skeleton bound.
-- [`Hstar/SemiRepair.lean`](../Hstar/SemiRepair.lean): every nonbottom input is
+- [`Hstar/Semi/Repair.lean`](../Hstar/Semi/Repair.lean): every nonbottom input is
   raised above I; every nonbottom input below I is repaired exactly to I.
 - [`Hstar/ObservationCompletion.lean`](../Hstar/ObservationCompletion.lean):
   the complete observation order, its embedding, fixed-point supremum
@@ -702,13 +702,13 @@ specification, see [A characterizations](a-characterizations.md).
 - [`Hstar/ObservationContinuity.lean`](../Hstar/ObservationContinuity.lean):
   every successful context observation of a directed profile cover already
   succeeds on one family member, including duplicated occurrences.
-- [`Hstar/HeadReplay.lean`](../Hstar/HeadReplay.lean): replay under arbitrary
+- [`Hstar/Head/Replay.lean`](../Hstar/Head/Replay.lean): replay under arbitrary
   arguments, retaining the successful residual computation and its fuel bound.
-- [`Hstar/HeadReadback.lean`](../Hstar/HeadReadback.lean): finite closed head forms
+- [`Hstar/Head/Readback.lean`](../Hstar/Head/Readback.lean): finite closed head forms
   below the source that preserve any specified solvability observation.
-- [`Hstar/BohmApproximation.lean`](../Hstar/BohmApproximation.lean): directedness
+- [`Hstar/Bohm/Approximation.lean`](../Hstar/Bohm/Approximation.lean): directedness
   of finite normal approximants and reduction of context approximation to
-  head coverage, supplied by `BohmCover.lean`.
+  head coverage, supplied by `Bohm/Cover.lean`.
 - [`Hstar/AdjointPairs.lean`](../Hstar/AdjointPairs.lean): greatest admissible
   partners for the adjoint seeds, preserved by the pair operations.
 - [`Hstar/StrictPairCompleteness.lean`](../Hstar/StrictPairCompleteness.lean):
@@ -720,11 +720,11 @@ specification, see [A characterizations](a-characterizations.md).
   exploration, retaining successful computations and their unknown stack tail.
 - [`Hstar/NormalReadback.lean`](../Hstar/NormalReadback.lean): normal trees below
   the source that retain every demand at their source index.
-- [`Hstar/BohmCover.lean`](../Hstar/BohmCover.lean): observational Böhm
+- [`Hstar/Bohm/Cover.lean`](../Hstar/Bohm/Cover.lean): observational Böhm
   approximation in every context and order density of finite normal trees.
-- [`Hstar/PairApproximation.lean`](../Hstar/PairApproximation.lean): the checked
+- [`Hstar/Pair/Approximation.lean`](../Hstar/Pair/Approximation.lean): the checked
   equivalence between completeness for arbitrary pairs and finite normal pairs.
-- [`Hstar/PairJoinObstruction.lean`](../Hstar/PairJoinObstruction.lean):
+- [`Hstar/Pair/JoinObstruction.lean`](../Hstar/Pair/JoinObstruction.lean):
   counterexamples to distributing Church pairs over joins and to greatest
   admissible sections for all retractions.
 - [`Hstar/ContinuationPairs.lean`](../Hstar/ContinuationPairs.lean): sound
@@ -738,28 +738,28 @@ specification, see [A characterizations](a-characterizations.md).
 - [`Hstar/Archive/ContinuationSaturation.lean`](../Hstar/Archive/ContinuationSaturation.lean): one
   finite exact pair covering generated-pair queries, all tuple arities, nested
   extraction, and joins, with the continuation section shared throughout.
-- [`Hstar/SemiSeparation.lean`](../Hstar/SemiSeparation.lean): generated clash
+- [`Hstar/Semi/Separation.lean`](../Hstar/Semi/Separation.lean): generated clash
   witnesses lift through function arguments and results; finite-tree clashes
   suffice for full SEMI raise.
 - [`Hstar/TypeClashes.lean`](../Hstar/TypeClashes.lean): uniform exact generated
   witnesses for the annotation's atom/atom and atom/arrow clashes, including
   repeated occurrences of the compared atom inside the arrow type.
-- [`Hstar/EtaErrors.lean`](../Hstar/EtaErrors.lean): all finite eta-shaped error
+- [`Hstar/Eta/Errors.lean`](../Hstar/Eta/Errors.lean): all finite eta-shaped error
   patterns have finite SKJ definitions and generated SEMI clash witnesses,
   at arbitrary finite argument positions.
-- [`Hstar/BohmRename.lean`](../Hstar/BohmRename.lean) and
-  [`Hstar/EtaCompare.lean`](../Hstar/EtaCompare.lean): scoped renaming and a finite
+- [`Hstar/Bohm/Rename.lean`](../Hstar/Bohm/Rename.lean) and
+  [`Hstar/Eta/Compare.lean`](../Hstar/Eta/Compare.lean): scoped renaming and a finite
   eta comparison with proved soundness under every environment.
 - [`Hstar/ProbeTags.lean`](../Hstar/ProbeTags.lean) and
-  [`Hstar/EtaScope.lean`](../Hstar/EtaScope.lean): finite type probes and scope
+  [`Hstar/Eta/Scope.lean`](../Hstar/Eta/Scope.lean): finite type probes and scope
   invariants preserving the identity of shared variables.
-- [`Hstar/EtaDecoration.lean`](../Hstar/EtaDecoration.lean) and
-  [`Hstar/EtaExtraction.lean`](../Hstar/EtaExtraction.lean): every failed finite
+- [`Hstar/Eta/Decoration.lean`](../Hstar/Eta/Decoration.lean) and
+  [`Hstar/Eta/Extraction.lean`](../Hstar/Eta/Extraction.lean): every failed finite
   comparison with I yields one exact generated clash assignment.
 - [`Hstar/Semi.lean`](../Hstar/Semi.lean): independent SEMI definability, its full
   range and fixed-point classification, and the greatest admissible section
   of evaluation at I.
-- [`Hstar/PairAggregate.lean`](../Hstar/PairAggregate.lean): join preservation
+- [`Hstar/Pair/Aggregate.lean`](../Hstar/Pair/Aggregate.lean): join preservation
   of the aggregate in its callback, while its outputs can be arbitrary functions.
 - [`Hstar/Archive/QuotedPairs.lean`](../Hstar/Archive/QuotedPairs.lean): a computable certificate
   language that joins retractions when their quoted sections match. A verified

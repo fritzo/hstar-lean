@@ -433,8 +433,8 @@ lake env leanchecker --fresh Hstar.GenericABind.ScopedReadback
 lake env leanchecker --fresh Hstar.GenericABind.UnitContext
 lake env leanchecker --fresh Hstar.GenericABind.FastPaths
 lake env leanchecker --fresh Hstar.GenericABind.ReducerLaws
-lake env leanchecker --fresh Hstar.ABindBoxes
-lake env leanchecker --fresh Hstar.ABindFieldBoxes
+lake env leanchecker --fresh Hstar.A.BindBoxes
+lake env leanchecker --fresh Hstar.A.BindFieldBoxes
 python3 scripts/generic_pair_search.py --samples 30000 --fuel 45
 ```
 

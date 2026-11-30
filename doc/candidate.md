@@ -45,7 +45,7 @@ algebraic lemmas above apply through the concrete `OrderedAlgebra` instance.
 
 ## Current finite candidate
 
-`PairEnumeration.lean` defines the finite term `Term.generatedPairs`.
+`Pair/Enumeration.lean` defines the finite term `Term.generatedPairs`.
 It adds the dissertation's `(lower,K)` and `(push,pull)` bases to the corrected
 Z3 bases and closes under the three pair operations above. An identity
 summand retains earlier stages of the finite enumeration. This summand does
@@ -58,7 +58,7 @@ missing completeness statement is that every admissible pair lies below
 this candidate. The proof does not assume it, and further sound generators
 can be added if the current family proves insufficient.
 
-The SEMI candidate in `SemiCandidate.lean` closes conjugation over this
+The SEMI candidate in `Semi/Candidate.lean` closes conjugation over this
 generated family. Its proved BOT/I/TOP fixed points, closure properties,
 arity checks, and join preservation do not require A's missing completeness
 statement. Excluding other fixed points is still open.

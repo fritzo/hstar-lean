@@ -1,6 +1,6 @@
 module
 
-public import Hstar.AApplications
+public import Hstar.A.Applications
 
 /-! Compile the extended syntax with A as the concrete binder.
 Live names are free variables in the compilation and receive an

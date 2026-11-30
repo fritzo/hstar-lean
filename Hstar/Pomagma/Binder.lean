@@ -1,10 +1,10 @@
 module
 
-public import Hstar.ALeastness -- shake: keep (callback bound and join rule in Pomagma's search)
+public import Hstar.A.Leastness -- shake: keep (callback bound and join rule in Pomagma's search)
 import Hstar.AdjointPairs
-import Hstar.ABasis
-import Hstar.AJoin
-import Hstar.AReduction
+import Hstar.A.Basis
+import Hstar.A.Join
+import Hstar.A.Reduction
 import Hstar.Pomagma.Combinators
 
 /-!

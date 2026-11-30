@@ -1,8 +1,8 @@
 module
 
 public import Hstar.LeastFixedPoint
-import Hstar.HeadSpineInversion
-import Hstar.HeadSpecialization
+import Hstar.Head.SpineInversion
+import Hstar.Head.Specialization
 import Hstar.Pomagma.Combinators
 import Hstar.RuntimeShapeSource
 import Hstar.TupleProbe

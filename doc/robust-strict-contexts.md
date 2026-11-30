@@ -6,7 +6,7 @@ which contexts let a search engine prove a parent by proving a subterm
 converges, without knowing *what* the subterm converges to.
 
 The finite-context conjecture is proved in Lean. The principal theorem is
-`Bohm.robustArgs_iff_of_strict` in `Hstar/BohmStrictCallbacks.lean`. It
+`Bohm.robustArgs_iff_of_strict` in `Hstar/Bohm/StrictCallbacks.lean`. It
 quantifies over all concrete observation behaviors as inputs, including TOP.
 The argument and exact semantic scope are recorded below.
 
@@ -67,7 +67,7 @@ Examples of rigid arguments, where `x` is bound by `C` outside the argument:
 
 ## Normal form of strict contexts
 
-By `Bohm.strictHeads` (`Hstar/BohmStrictness.lean`), a strict `C` has every
+By `Bohm.strictHeads` (`Hstar/Bohm/Strictness.lean`), a strict `C` has every
 non-BOT top-level summand headed by `v`. After dropping BOT summands,
 
 ```text
@@ -206,7 +206,7 @@ is not used as general hole substitution.
 
 ## Checked dependency path
 
-1. [`BohmRigidity.lean`](../Hstar/BohmRigidity.lean):
+1. [`Bohm/Rigidity.lean`](../Hstar/Bohm/Rigidity.lean):
    `Bohm.hasRigid_denote_top` makes rigid arguments denote TOP when their
    external variables are assigned TOP. `Bohm.hasRigid_false_bot_probe`
    kills non-rigid TOP-free arguments with a BOT list at least as long as
@@ -214,7 +214,7 @@ is not used as general hole substitution.
    `Bohm.denote_eq_of_avoids` justifies changing the hole assignment inside
    hole-free arguments. Ordinary binders change variable scope; ignored
    binders contribute only to argument consumption.
-2. [`BohmKillingWitness.lean`](../Hstar/BohmKillingWitness.lean):
+2. [`Bohm/KillingWitness.lean`](../Hstar/Bohm/KillingWitness.lean):
    `Bohm.killingWitness i width` is the finite closed witness selecting
    zero-based position `i` and applying it to `width` BOTs.
    `killingWitness_topFree`, `killingWitness_ne_bot`, and
@@ -226,7 +226,7 @@ is not used as general hole substitution.
    nonbottom input. Lists stopping before that position, or supplying TOP
    there, converge when applied to the input. This includes TOP-producing
    inputs and does not distribute arbitrary functions over argument joins.
-4. [`BohmRobustness.lean`](../Hstar/BohmRobustness.lean):
+4. [`Bohm/Robustness.lean`](../Hstar/Bohm/Robustness.lean):
    `Bohm.goodAt_sound` handles sufficiency branch by branch.
    `Bohm.goodAt_false_bot` proves exact BOT output at a failed position.
    `Bohm.robustArgs_counterexample` returns a position and a finite TOP-free
@@ -234,7 +234,7 @@ is not used as general hole substitution.
    `Bohm.robustArgs_iff` combines soundness and completeness for the callback
    grammar. `Bohm.robustArgs_iff_goodAt` proves that the finite Boolean check
    is equivalent to the condition at every natural-number position.
-5. [`BohmStrictCallbacks.lean`](../Hstar/BohmStrictCallbacks.lean):
+5. [`Bohm/StrictCallbacks.lean`](../Hstar/Bohm/StrictCallbacks.lean):
    `Bohm.robustArgs_iff_of_strict` discharges the original context hypotheses;
    `Bohm.robustArgs_iff_finite` and `Bohm.singleBranch_robust_iff` give the
    restricted-input equivalence and single-branch corollary.
@@ -253,7 +253,7 @@ module imports all new proof modules. Reproduce the checks with:
 ```sh
 lake build Hstar.Tests.RobustContext
 lake build
-lake env leanchecker Hstar.BohmStrictCallbacks
+lake env leanchecker Hstar.Bohm.StrictCallbacks
 lake env leanchecker Hstar.Tests.RobustContext
 lake env leanchecker --fresh Hstar.Tests.RobustContext
 ```

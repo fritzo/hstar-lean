@@ -1,6 +1,6 @@
 module
 
-public import Hstar.ALeastness
+public import Hstar.A.Leastness
 import Mathlib.Tactic.TFAE
 public import Hstar.GenericABind.Adequacy
 import Hstar.GenericABind.ConcreteAdequacy

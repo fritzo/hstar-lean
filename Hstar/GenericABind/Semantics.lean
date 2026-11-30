@@ -1,7 +1,7 @@
 module
 
 public import Hstar.GenericABind
-import Hstar.PairEnumeration
+import Hstar.Pair.Enumeration
 public import Hstar.Constants
 public import Mathlib.Tactic.ToAdditive
 

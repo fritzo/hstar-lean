@@ -1,7 +1,7 @@
 module
 
-public import Hstar.EtaProjections
-public import Hstar.BohmEta
+public import Hstar.Eta.Projections
+public import Hstar.Bohm.Eta
 import Mathlib.Data.Fin.SuccPred
 
 /-!

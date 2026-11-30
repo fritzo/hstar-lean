@@ -2,7 +2,7 @@ module
 
 public import Hstar.ExtendedPairs
 public import Hstar.FirstOrderReconstruction
-public import Hstar.HeadReadback
+public import Hstar.Head.Readback
 public import Mathlib.Data.Fin.Tuple.Basic
 import Hstar.AdjointPairs
 import Hstar.ExtendedFirstOrder

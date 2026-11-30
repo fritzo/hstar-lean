@@ -2,16 +2,16 @@ module
 
 public import Hstar.ConjugationCompleteness
 public import Hstar.ContinuationPairs
-public import Hstar.HeadExposure
-public import Hstar.SemiJoin
+public import Hstar.Head.Exposure
+public import Hstar.Semi.Join
 import Hstar.AdjointPairs
 import Hstar.CallbackObservations
 import Hstar.Div
-import Hstar.EtaProjections
+import Hstar.Eta.Projections
 import Hstar.ExactStrictness
-import Hstar.HeadReadback
+import Hstar.Head.Readback
 import Hstar.ObservationContinuity
-import Hstar.PairJoinObstruction
+import Hstar.Pair.JoinObstruction
 import Hstar.StrictPairCompleteness
 
 /-!

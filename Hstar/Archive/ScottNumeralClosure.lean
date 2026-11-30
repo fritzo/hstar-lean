@@ -1,6 +1,6 @@
 module
 
-public import Hstar.PolynomialPayloads
+public import Hstar.Polynomial.Payloads
 public import Hstar.AlgebraicCasts
 import Hstar.AlgebraicTypes
 

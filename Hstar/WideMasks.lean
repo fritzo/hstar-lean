@@ -2,10 +2,10 @@ module
 
 public import Hstar.RigidNormalForms
 public import Hstar.ConjugationCompleteness
-public import Hstar.MaskRank
+public import Hstar.Mask.Rank
 public import Hstar.ProjectionNormalForms
-import Hstar.MaskDensity
-import Hstar.PairApproximation
+import Hstar.Mask.Density
+import Hstar.Pair.Approximation
 import Hstar.Semi
 
 /-!

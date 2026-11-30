@@ -1,7 +1,7 @@
 module
 
 public import Hstar.DependentTypeClosure
-public import Hstar.ChurchNumeralCast
+public import Hstar.Church.NumeralCast
 import Hstar.BasicTypes
 
 /-!

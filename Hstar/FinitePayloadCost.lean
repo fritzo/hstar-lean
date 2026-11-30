@@ -2,8 +2,8 @@ module
 
 public import Hstar.CostDemand
 public import Hstar.Solvability
-import Hstar.ClockedProjection
-import Hstar.HeadSpineInversion
+import Hstar.Clocked.Projection
+import Hstar.Head.SpineInversion
 import Hstar.JoinedHeadSpine
 import Mathlib.Data.List.Forall2
 

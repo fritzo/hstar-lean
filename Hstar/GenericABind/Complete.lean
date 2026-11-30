@@ -3,7 +3,7 @@ module
 public import Hstar.GenericABind.ReplayFields
 import Hstar.UnionProjection
 import Hstar.GenericABind.ChoiceClock
-import Hstar.ClockedStrictness
+import Hstar.Clocked.Strictness
 import Mathlib.Data.List.Forall2
 
 /-! Concrete-to-generic replay. At a balanced retraction, smaller

@@ -2,9 +2,9 @@ module
 
 public import Hstar.GenericABind.Dominance
 public import Hstar.GenericABind.Scoped
-import Hstar.ClockedProjection
-import Hstar.ClockedStrictness
-import Hstar.HeadReadback
+import Hstar.Clocked.Projection
+import Hstar.Clocked.Strictness
+import Hstar.Head.Readback
 import Hstar.GenericABind.HeadLaws
 import Mathlib.Data.List.Forall2
 public import Hstar.GenericABind.FiniteChoice

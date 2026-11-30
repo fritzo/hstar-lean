@@ -1,12 +1,12 @@
 module
 
 public import Hstar.DataConstructors
-public import Hstar.ADefinable
-import Hstar.AApplications
+public import Hstar.A.Definable
+import Hstar.A.Applications
 import Hstar.BinarySelectors
 import Hstar.Semi
-import Hstar.SemiRepair
-import Hstar.PolynomialErasure
+import Hstar.Semi.Repair
+import Hstar.Polynomial.Erasure
 
 /-! The raw polymorphic Boolean cast is already a closure. -/
 

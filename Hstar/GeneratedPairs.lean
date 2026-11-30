@@ -1,6 +1,6 @@
 module
 
-public import Hstar.PairEnumeration
+public import Hstar.Pair.Enumeration
 
 /-!
 # Soundness of the generated-pair candidate

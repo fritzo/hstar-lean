@@ -1,7 +1,7 @@
 module
 
 import Mathlib.Data.Nat.Basic
-public import Hstar.HeadExposure
+public import Hstar.Head.Exposure
 
 /-! The head machine can choose a concrete payload from a set without
 charging a combinator step. Only the choice is free. Evaluation of the

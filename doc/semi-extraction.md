@@ -1,8 +1,8 @@
 # Open-term extraction argument for SEMI
 
-This argument is checked in `EtaExtraction.lean::eta_failure_extract`.
-Together with the endpoints in `TypeClashes.lean` and `EtaErrors.lean`, it
-completes SEMI definability at commit `b6733c1`. `EtaCompare.lean` proves
+This argument is checked in `Eta/Extraction.lean::eta_failure_extract`.
+Together with the endpoints in `TypeClashes.lean` and `Eta/Errors.lean`, it
+completes SEMI definability at commit `b6733c1`. `Eta/Compare.lean` proves
 soundness of successful finite eta comparisons; `Semi.lean` exports the
 final closure and fixed-point theorem.
 
@@ -95,6 +95,6 @@ The resulting finite-tree clash theorem supplies the premise of
 `semi_raise_of_bohm_clashes`. Together with repair, this proves the
 range and fixed-point classification of SEMI.
 
-The scope and type-region invariants are checked in `EtaScope.lean`; the
+The scope and type-region invariants are checked in `Eta/Scope.lean`; the
 type-height budget and extraction induction are checked in
-`EtaExtraction.lean`. No invariant or extraction step is assumed as an axiom.
+`Eta/Extraction.lean`. No invariant or extraction step is assumed as an axiom.

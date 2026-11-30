@@ -1,11 +1,11 @@
 module
 
-public import Hstar.PairClosure
+public import Hstar.Pair.Closure
 public import Hstar.ContinuationPairs
-public import Hstar.SemiJoin
+public import Hstar.Semi.Join
 import Hstar.AdjointPairs
 import Hstar.ArityAdjoints
-import Hstar.PairReconstruction
+import Hstar.Pair.Reconstruction
 import Hstar.Semi
 
 /-!

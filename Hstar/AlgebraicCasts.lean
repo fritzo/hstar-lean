@@ -1,8 +1,8 @@
 module
 
-public import Hstar.ADefinable
+public import Hstar.A.Definable
 public import Hstar.DataConstructors
-import Hstar.AApplications
+import Hstar.A.Applications
 import Hstar.DeflationJoin
 import Hstar.Semi
 

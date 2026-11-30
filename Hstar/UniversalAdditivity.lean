@@ -2,7 +2,7 @@ module
 
 public import Hstar.JointStrictness
 import Hstar.GenericHeadTests
-import Hstar.PairJoinObstruction
+import Hstar.Pair.JoinObstruction
 import Hstar.ZeroCompositeDensity
 
 /-!

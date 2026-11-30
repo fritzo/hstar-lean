@@ -1,8 +1,8 @@
 module
 
-public import Hstar.ABindFieldBoxes
+public import Hstar.A.BindFieldBoxes
 import Hstar.ArgumentMasks
-public import Hstar.PolynomialCasts
+public import Hstar.Polynomial.Casts
 
 /-! Alignment and separation of field-storing sections and rigid markers. -/
 

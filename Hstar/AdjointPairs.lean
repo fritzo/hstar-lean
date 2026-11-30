@@ -3,7 +3,7 @@ module
 public import Hstar.GeneratedPairs
 public import Mathlib.Order.GaloisConnection.Defs
 import Hstar.Div
-import Hstar.SemiCandidate
+import Hstar.Semi.Candidate
 import Mathlib.Order.BoundedOrder.Lattice
 
 /-!

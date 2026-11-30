@@ -2,7 +2,7 @@ module
 
 public import Hstar.BasicTypes
 public import Hstar.TypeClosure
-import Hstar.PairJoinObstruction
+import Hstar.Pair.JoinObstruction
 import Hstar.Semi
 
 /-!

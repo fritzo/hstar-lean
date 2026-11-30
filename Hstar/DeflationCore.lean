@@ -1,6 +1,6 @@
 module
 
-public import Hstar.EtaProjections
+public import Hstar.Eta.Projections
 public import Hstar.ExactStrictness
 import Hstar.CallbackObservations
 import Hstar.ExactArityClashes

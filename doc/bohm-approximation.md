@@ -8,7 +8,7 @@ Converges C[t] →
   ∃ b : Bohm 0, denote b ≤ ofCode t ∧ Converges C[compile b].
 ```
 
-`BohmCover.lean::context_bohm_approx` exports this theorem without an
+`Bohm/Cover.lean::context_bohm_approx` exports this theorem without an
 approximation hypothesis. `bohm_density` says these finite approximants
 determine the observational order. Finite joins are permitted at every
 tree node; the proof does not assume deterministic Böhm trees.
@@ -78,7 +78,7 @@ retains the residual successful computation. Short stacks are extended using
 arbitrary related arguments and discharged by order extensionality; longer
 stacks retain their tail. `Demand.top_of_full_prefix` isolates this argument.
 
-`BohmCover.lean::bohm_head_cover` applies this to a bounded successful trace
+`Bohm/Cover.lean::bohm_head_cover` applies this to a bounded successful trace
 of a closed code. The context-continuity theorem from
 `ObservationContinuity.lean` then lifts head coverage to arbitrary contexts.
 The older fuel-bounded normalizer in `Bohm.lean` remains sound-only; it is not

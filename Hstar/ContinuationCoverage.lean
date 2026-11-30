@@ -1,7 +1,7 @@
 module
 
 public import Hstar.ContinuationClosure
-public import Hstar.SemiJoin
+public import Hstar.Semi.Join
 import Hstar.AdjointPairs
 
 /-!

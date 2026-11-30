@@ -2,7 +2,7 @@ module
 
 public import Hstar.CallbackObservations
 import Hstar.AdjointPairs
-import Hstar.BohmTopSubstitution
+import Hstar.Bohm.TopSubstitution
 import Hstar.ExactStrictness
 import Hstar.PermutationReconstruction
 import Hstar.TypeClashes

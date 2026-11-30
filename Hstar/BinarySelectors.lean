@@ -1,8 +1,8 @@
 module
 
-public import Hstar.EtaCompare
+public import Hstar.Eta.Compare
 import Hstar.CallbackReconstruction
-import Hstar.EtaProjections
+import Hstar.Eta.Projections
 import Hstar.Semi
 import Mathlib.Order.Fin.Basic
 

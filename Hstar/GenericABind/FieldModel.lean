@@ -1,6 +1,6 @@
 module
 
-public import Hstar.ABindPacking
+public import Hstar.A.BindPacking
 public import Hstar.GenericABind.Scoped
 public import Hstar.GenericABind.Semantics
 

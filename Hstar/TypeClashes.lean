@@ -1,9 +1,9 @@
 module
 
 public import Hstar.GeneratedPairs
-public import Hstar.HeadExposure
+public import Hstar.Head.Exposure
 public import Mathlib.Logic.Function.Iterate
-import Hstar.SemiRepair
+import Hstar.Semi.Repair
 import Hstar.StrictPairCompleteness
 import Mathlib.Order.BoundedOrder.Lattice
 

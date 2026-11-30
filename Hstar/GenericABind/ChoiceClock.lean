@@ -2,10 +2,10 @@ module
 
 public import Hstar.GenericABind.FiniteChoice
 public import Hstar.CostDemand
-import Hstar.ClockedProjection
-import Hstar.HeadSpineInversion
-import Hstar.PairEnumeration
-import Hstar.HeadReadback
+import Hstar.Clocked.Projection
+import Hstar.Head.SpineInversion
+import Hstar.Pair.Enumeration
+import Hstar.Head.Readback
 
 /-! Exposing a finite pair choice consumes concrete head steps and
 retains the callback's successful computation with both fields. -/

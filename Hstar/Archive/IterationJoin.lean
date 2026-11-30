@@ -1,7 +1,7 @@
 module
 
 public import Hstar.ProjectionArgumentErasure
-public import Hstar.HeadCheckArity
+public import Hstar.Head.CheckArity
 import Hstar.DeflationCore
 
 /-!

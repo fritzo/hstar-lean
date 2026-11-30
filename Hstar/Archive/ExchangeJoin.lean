@@ -1,12 +1,12 @@
 module
 
-public import Hstar.BohmEta
+public import Hstar.Bohm.Eta
 public import Hstar.GeneratedPairs
 public import Mathlib.Order.GaloisConnection.Defs
 import Hstar.AdjointPairs
-import Hstar.BohmCover
-import Hstar.BohmSpineMeet
-import Hstar.PairApproximation
+import Hstar.Bohm.Cover
+import Hstar.Bohm.SpineMeet
+import Hstar.Pair.Approximation
 import Hstar.Semi
 import Mathlib.Data.Nat.Basic
 

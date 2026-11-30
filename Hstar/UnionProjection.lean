@@ -1,8 +1,8 @@
 module
 
 public import Hstar.Solvability
-import Hstar.HeadSpineInversion
-import Hstar.HeadSpecialization
+import Hstar.Head.SpineInversion
+import Hstar.Head.Specialization
 import Hstar.JoinedHeadSpine
 import Mathlib.Data.List.Forall2
 public import Hstar.UnionHead

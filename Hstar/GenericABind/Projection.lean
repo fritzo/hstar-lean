@@ -1,6 +1,6 @@
 module
 
-public import Hstar.ClockedAbstraction
+public import Hstar.Clocked.Abstraction
 public import Hstar.GenericABind.Scoped
 public import Hstar.GenericABind.FiniteChoice
 

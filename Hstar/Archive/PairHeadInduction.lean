@@ -1,10 +1,10 @@
 module
 
 public import Hstar.ContextCancellation
-public import Hstar.ClockedSectionJoin
+public import Hstar.Clocked.SectionJoin
 import Hstar.AdjointPairs
 import Hstar.BoundedHeadExact
-import Hstar.PairHeadJoin
+import Hstar.Pair.HeadJoin
 import Hstar.PermutationReconstruction
 import Hstar.StrictPairCompleteness
 

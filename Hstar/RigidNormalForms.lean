@@ -1,9 +1,9 @@
 module
 
-public import Hstar.BohmRename
+public import Hstar.Bohm.Rename
 public import Hstar.NormalReadback
 public import Mathlib.Data.Nat.Basic
-import Hstar.EtaProjections
+import Hstar.Eta.Projections
 
 /-!
 # Normal substitution of arguments with a fixed free head

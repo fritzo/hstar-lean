@@ -9,7 +9,7 @@ public import Hstar.Prod
 public import Hstar.Sum
 public import Hstar.Unit
 import Hstar.Pomagma.Combinators
-import Hstar.PolynomialComposition
+import Hstar.Polynomial.Composition
 
 /-!
 # Concrete cast theorems in the source theory's syntax

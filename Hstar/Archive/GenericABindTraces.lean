@@ -5,7 +5,7 @@ import Hstar.GenericABind.AssignedLaws
 import Hstar.GenericABind.FullAdequacy
 import Hstar.GenericABind.UnitContext
 import Hstar.GenericABind.Approximation
-import Hstar.BohmCover
+import Hstar.Bohm.Cover
 
 /-! A nominal trace is a closed SKJ test with a stack supplying the live
 names and the subject. The same live assignment is used on the entire stack.

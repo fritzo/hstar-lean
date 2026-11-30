@@ -114,7 +114,7 @@ Lean work; see "Work tracks".
    needs the same approximation result.
    - `Bohm.lean` is fuel-bounded and only proves that its output lies below
      the source, so it does not supply this lemma.
-   - `HeadExposure.lean` gives one level of head information and is the
+   - `Head/Exposure.lean` gives one level of head information and is the
      right kind of step. Iterate it into the full theorem in the style of
      `FixedPointApproximation.lean`, rather than extending the normalizer.
 
@@ -199,7 +199,7 @@ other, but neither blocks the other.
    or conjectural, so that it can be audited later without blocking
    progress now.
 3. **Böhm approximation.** Prove observational Böhm approximation, building
-   on `HeadExposure.lean`. This is needed for SEMI raise and for A
+   on `Head/Exposure.lean`. This is needed for SEMI raise and for A
    completeness, whatever the final generator set.
 4. **SEMI repair.** Formalize the repair argument now. Raise waits on
    tracks 2 and 3, and A completeness shares its separation argument.
@@ -278,7 +278,7 @@ central question.
    sketch suggests that it, together with the existing pre- and
    post-operations, also generates the projection/injection pair. One cost
    to consider is that it breaks the join-preservation invariant used by
-   `SemiJoin.lean`. That might be avoided by keeping SEMI on the old family.
+   `Semi/Join.lean`. That might be avoided by keeping SEMI on the old family.
 
 4. **The join case may deserve particular attention.** A Church pair does
    not distribute over joins in its components, because a test function can
@@ -380,7 +380,7 @@ now be at a good point to aim its strongest tools at the central question.
    One question that seems informative and small is whether
    `⟨E_I, T⟩ ≤ generatedPairs`. A positive answer would cover a whole
    retraction class at once. A negative answer would suggest `(E_I, T)` as
-   a seed. Unlike `(E_I, C)`, it would keep the `SemiJoin.lean` invariant,
+   a seed. Unlike `(E_I, C)`, it would keep the `Semi/Join.lean` invariant,
    which removes the cost noted in the previous review. It would also be a
    modest step toward defining A together with SEMI-like guards, if that
    direction ever appeals.
@@ -449,7 +449,7 @@ against other directions is the author's call.
 
 Reviewed at `06334f837d71add18d2fe11aeee76ae50c85d0f7`
 ("Compute normal representatives after arbitrary finite eta cuts"),
-with `CutProgram.lean` and `CutDecoration.lean` in progress.
+with `Cut/Program.lean` and `Cut/Decoration.lean` in progress.
 
 These are gentle suggestions, offered for the author to weigh against
 their own judgment. The author is closest to the mathematics, and any of

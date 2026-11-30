@@ -1,6 +1,6 @@
 module
 
-public import Hstar.HeadReplay
+public import Hstar.Head.Replay
 import Mathlib.Data.Nat.Basic
 
 /-!

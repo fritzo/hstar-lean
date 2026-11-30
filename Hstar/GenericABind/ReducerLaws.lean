@@ -1,6 +1,6 @@
 module
 
-public import Hstar.ADefinable
+public import Hstar.A.Definable
 import Hstar.GenericABind.AssignedOrder
 import Hstar.GenericABind.AssignedLaws
 import Hstar.GenericABind.ContextualLaws
@@ -10,7 +10,7 @@ import Hstar.GenericABind.Soundness
 public import Hstar.GenericABind.FreshSection
 import Hstar.GenericABind.Counterexamples
 import Hstar.GenericABind.RetractionOrder
-import Hstar.AReduction
+import Hstar.A.Reduction
 import Hstar.AdjointPairs
 
 /-! Contextual equations for the validated binder rules, and a

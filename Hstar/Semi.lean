@@ -1,9 +1,9 @@
 module
 
 public import Hstar.ContinuationPairs
-public import Hstar.EtaCompare
-import Hstar.EtaExtraction
-import Hstar.SemiRepair
+public import Hstar.Eta.Compare
+import Hstar.Eta.Extraction
+import Hstar.Semi.Repair
 
 /-!
 # SEMI is definable in the concrete H* observation semantics

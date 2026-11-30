@@ -1,12 +1,12 @@
 module
 
 public import Hstar.ConjunctionSplitting
-public import Hstar.HeadReadback
+public import Hstar.Head.Readback
 public import Mathlib.Order.Bounds.Defs
 import Hstar.Div
 import Hstar.GenericHeadTests
 import Hstar.JointStrictness
-import Hstar.PairJoinObstruction
+import Hstar.Pair.JoinObstruction
 import Hstar.StrictPairCompleteness
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.Set.Insert

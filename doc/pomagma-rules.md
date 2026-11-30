@@ -299,7 +299,7 @@ The theorem combines `head_round_upper` with `head_round_lower`; the latter
 uses one exact section throughout the payloads and the observation context.
 For I, the two-handler body is `h₁ h₀`, so the repaired result is `INL TOP`.
 This theorem uses finite Böhm payloads. The later
-[`Cast.repairHead_spec`](../Hstar/PolynomialHeadRepair.lean) covers arbitrary
+[`Cast.repairHead_spec`](../Hstar/Polynomial/HeadRepair.lean) covers arbitrary
 payload programs in closed variable-headed normal forms.
 
 P2 reuses `Observation.Behavior.nuumCast_inr_eq`. Monotonicity and the
@@ -361,7 +361,7 @@ extensionality, even with forwarded answer arguments. Hence the erasure
 contribution is BOT. In the forwarded equation, the final application to
 `x` forwards the answer argument, and the occurrence inside `p f x` is
 rounded to TOP. Both SUUM statements use the same constructor-head proof.
-[PolynomialHeadRepair.lean](../Hstar/PolynomialHeadRepair.lean)
+[Polynomial/HeadRepair.lean](../Hstar/Polynomial/HeadRepair.lean)
 
 `rawBoox_w`, `rawSuum_wb`, and `rawSuum_ci` use `p = F`, `p = I`,
 and `p = K` in the corresponding equations. The lower-bound sequent is

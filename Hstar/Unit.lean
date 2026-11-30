@@ -1,6 +1,6 @@
 module
 
-public import Hstar.SemiCandidate
+public import Hstar.Semi.Candidate
 import Hstar.Semi
 import Hstar.TypeIntersection
 import Mathlib.Order.BoundedOrder.Lattice

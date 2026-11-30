@@ -1,7 +1,7 @@
 module
 
-public import Hstar.BohmRename
-import Hstar.EtaProjections
+public import Hstar.Bohm.Rename
+import Hstar.Eta.Projections
 
 /-!
 # Finite certificates for normal-order computation

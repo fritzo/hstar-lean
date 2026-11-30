@@ -49,7 +49,7 @@ cast.raw f = cast.raw f ⊔ SEMI (erase arity f) BOT.
 ```
 
 The exact names are `Cast.erasure_obligation_le` and
-`Cast.sup_erasure_obligation` in `PolynomialErasure.lean`. Valid inputs
+`Cast.sup_erasure_obligation` in `Polynomial/Erasure.lean`. Valid inputs
 have erasure below I, so the error obligation is BOT; invalid inputs cast
 to TOP. The empty signature is included. These equations use
 `semiCandidate`, already proved equal to raw SEMI.
@@ -93,8 +93,8 @@ The repair and closure criteria can be replayed with
 
 ```sh
 lake build
-lake env leanchecker --fresh Hstar.PolynomialHeadRepair
-lake env leanchecker --fresh Hstar.AClosureCriteria
+lake env leanchecker --fresh Hstar.Polynomial.HeadRepair
+lake env leanchecker --fresh Hstar.A.ClosureCriteria
 lake build Headlines
 ```
 
@@ -199,7 +199,7 @@ fusion, nor a proof that Danos–Regnier well-splitness is beta stable.
 ## Closure leaves and recursion
 
 **T3.1: typed payload maps commute and give closures.**
-`PolynomialPayloads.lean` supplies the explicit finite implementations
+`Polynomial/Payloads.lean` supplies the explicit finite implementations
 `payloadActionTerm` and `payloadMapTerm`. A payload action is an iterated
 hereditary arrow, ending at I:
 

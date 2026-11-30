@@ -1,6 +1,6 @@
 module
 
-public import Hstar.SemiJoin
+public import Hstar.Semi.Join
 public import Hstar.ContinuationPairs
 import Mathlib.Order.BoundedOrder.Lattice
 import Hstar.AdjointPairs

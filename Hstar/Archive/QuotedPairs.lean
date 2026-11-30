@@ -1,7 +1,7 @@
 module
 
 public import Hstar.ContinuationClosure
-import Hstar.PairApproximation
+import Hstar.Pair.Approximation
 
 /-!
 # Certified constructions with quoted sections

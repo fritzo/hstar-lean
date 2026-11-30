@@ -1,6 +1,6 @@
 module
 
-public import Hstar.SemiJoin
+public import Hstar.Semi.Join
 public import Hstar.ObservationCompletion
 import Hstar.ObservationContinuity
 

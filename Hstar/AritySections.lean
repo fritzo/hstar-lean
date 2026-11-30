@@ -2,9 +2,9 @@ module
 
 public import Hstar.ArityJoin
 import Hstar.AdjointPairs
-import Hstar.HeadReadback
+import Hstar.Head.Readback
 import Hstar.NormalReadback
-import Hstar.PairApproximation
+import Hstar.Pair.Approximation
 import Hstar.PermutationReconstruction
 
 /-!

@@ -79,7 +79,7 @@ retraction-first. A pair `(r,s)` is admissible when `r ∘ s ⊑ I`. Following
 polynomial generators and the hereditary positive actions are transports.
 
 The basic tool is the head-context theorem
-`AApplications.lean::aConstructor_head_le_iff`:
+`A/Applications.lean::aConstructor_head_le_iff`:
 
 ```text
 A f x₁ … xₙ ⊑ z   ↔   ∀ admissible (r,s).  f r s x₁ … xₙ ⊑ z.
@@ -87,7 +87,7 @@ A f x₁ … xₙ ⊑ z   ↔   ∀ admissible (r,s).  f r s x₁ … xₙ ⊑ z
 
 ## 1. Binder laws
 
-**C1.1 (NUWRAP).** `ABIND r s. λy. M = λy. ABIND r s. M`. **Proved:** `aBind_head` in `Hstar/AReduction.lean`.
+**C1.1 (NUWRAP).** `ABIND r s. λy. M = λy. ABIND r s. M`. **Proved:** `aBind_head` in `Hstar/A/Reduction.lean`.
 The theorem accepts any extensionally equal callback after application.
 By η, the left side equals `λy. A (λr s. λy. M) y`. By the head-context law
 this is `λy. A (λr s. M)`. This is the rule
@@ -112,7 +112,7 @@ Neis, Dreyer and Rossberg (2011) describe a related sharing phenomenon.
 
 **C1.4 (join-preserving argument contexts).** If g preserves binary joins,
 then `g (A f) = ABIND r s. g (f r s)`. **Proved:**
-`aBind_preservesJoin_comm` in [`Hstar/AJoin.lean`](../Hstar/AJoin.lean).
+`aBind_preservesJoin_comm` in [`Hstar/A/Join.lean`](../Hstar/A/Join.lean).
 The exact statement, in namespace `Hstar.Observation.Behavior`, is:
 
 ```lean
@@ -159,10 +159,10 @@ strict inequality instead.
 Reproduce the checks with:
 
 ```sh
-lake build Hstar.AJoin
+lake build Hstar.A.Join
 lake test
-lake env leanchecker Hstar.AJoin
-lake env leanchecker --fresh Hstar.AJoin
+lake env leanchecker Hstar.A.Join
+lake env leanchecker --fresh Hstar.A.Join
 ```
 
 The main equation, both uniform polynomial corollaries, and `PROOD A = A`
@@ -266,8 +266,8 @@ top by applying it to bottom.
 | (λz. z ⊤ ⊤, K ∘ K) | `(λb. K (K h)) ⊤ ⊤ = K h` | K |
 
 Rejection therefore needs either the erasure reduction of
-`PolynomialErasure.lean` or other witnesses, such as the `(push,pull)` used
-in `ChurchNumeralCast.lean::raw_diagonal_top`. A reducer cannot rely on a
+`Polynomial/Erasure.lean` or other witnesses, such as the `(push,pull)` used
+in `Church/NumeralCast.lean::raw_diagonal_top`. A reducer cannot rely on a
 small fixed menu of probes.
 
 **C3.4 (exact equational erasure). Proved:** for every finite signature
@@ -331,7 +331,7 @@ equation, trichotomy, and named instances use only `propext`,
 and `Quot.sound`. Reproduce with:
 
 ```sh
-lake build Hstar.PolynomialErasure Hstar.AlgebraicTypes Hstar.Boox Hstar.Boool
+lake build Hstar.Polynomial.Erasure Hstar.AlgebraicTypes Hstar.Boox Hstar.Boool
 lake test
 lake env leanchecker --fresh Hstar.AlgebraicTypes
 lake env leanchecker --fresh Hstar.Boox
@@ -386,7 +386,7 @@ signatures with the existing `Polynomial.raw` exactly, and
 `Partial.raw_absent_eq_div` proves that any all-absent signature gives DIV.
 `Partial.raw_isClosure` and `raw_comp_comm` give closure and commutation.
 The intermediate theorem `Polynomial.raw_comp_eq_intersection` in
-`Hstar/PolynomialComposition.lean` proves the total-signature intersection
+`Hstar/Polynomial/Composition.lean` proves the total-signature intersection
 law. `Cast.constructor_dichotomy` fixes matching constructors and rejects
 mismatching payload arities, with arbitrary concrete payloads.
 `raw_fixed_of_compatible_constraints` lifts finite compatibility conditions
@@ -575,9 +575,9 @@ statements; the cited analogies do not establish this divergence claim.
 ## Review commands
 
 ```sh
-lake build Hstar.AReduction Hstar.CastComposition Hstar.Counterexamples.AUpperRewriting Hstar.Counterexamples.DivergenceBiorthogonal
+lake build Hstar.A.Reduction Hstar.CastComposition Hstar.Counterexamples.AUpperRewriting Hstar.Counterexamples.DivergenceBiorthogonal
 lake test
-lake env leanchecker Hstar.AReduction
+lake env leanchecker Hstar.A.Reduction
 lake env leanchecker Hstar.CastComposition
 lake env leanchecker Hstar.Counterexamples.AUpperRewriting
 lake env leanchecker Hstar.Counterexamples.DivergenceBiorthogonal
@@ -593,11 +593,11 @@ Kernel replay uses Lean's kernel, not an implementation-independent verifier.
 Second-checkpoint modules:
 
 ```sh
-lake build Hstar.Counterexamples.AReductionProbes Hstar.DependentTypeClosure Hstar.Counterexamples.ClosureChurchType Hstar.PolynomialComposition
+lake build Hstar.Counterexamples.AReductionProbes Hstar.DependentTypeClosure Hstar.Counterexamples.ClosureChurchType Hstar.Polynomial.Composition
 lake env leanchecker Hstar.Counterexamples.AReductionProbes
 lake env leanchecker Hstar.DependentTypeClosure
 lake env leanchecker Hstar.Counterexamples.ClosureChurchType
-lake env leanchecker Hstar.PolynomialComposition
+lake env leanchecker Hstar.Polynomial.Composition
 ```
 
 The full test suite, ordinary replay, and fresh replay passed for these
@@ -623,9 +623,9 @@ No added calculus axioms or placeholder proofs are used. Fresh replay of
 the first and second checkpoint modules also passed; each ordinary replay
 command above can be rerun with `--fresh` to include all imported declarations.
 
-Fourth checkpoint: `Hstar.AJoin` and its continuity helper
+Fourth checkpoint: `Hstar.A.Join` and its continuity helper
 `Hstar.JoinContinuity`. The full build, `lake test`, ordinary replay of
-`Hstar.AJoin`, and fresh replay of `Hstar.AJoin` all passed. Fresh replay
+`Hstar.A.Join`, and fresh replay of `Hstar.A.Join` all passed. Fresh replay
 includes the imported continuity helper and the A implementation.
 The four new headline statements and their axiom audits are pinned in
 `Test/Headlines.lean`; each uses only `propext`, `Classical.choice`, and

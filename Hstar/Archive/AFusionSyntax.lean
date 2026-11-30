@@ -1,7 +1,7 @@
 module
 
-public import Hstar.AApplications
-import Hstar.AReduction
+public import Hstar.A.Applications
+import Hstar.A.Reduction
 
 /-!
 # A fusion grammar stable under copying beta steps

@@ -1,8 +1,8 @@
 module
 
-public import Hstar.AApplications
+public import Hstar.A.Applications
 public import Hstar.AlgebraicCasts
-import Hstar.ALeastness
+import Hstar.A.Leastness
 import Hstar.AdjointPairs
 
 /-!

@@ -1,6 +1,6 @@
 module
 
-public import Hstar.PolynomialInhabitants
+public import Hstar.Polynomial.Inhabitants
 public import Hstar.TypeIntersection
 import Hstar.CallbackObservations
 

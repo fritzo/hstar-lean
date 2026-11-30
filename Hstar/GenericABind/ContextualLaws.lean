@@ -1,7 +1,7 @@
 module
 
 import Hstar.GenericABind.Soundness
-public import Hstar.ALeastness
+public import Hstar.A.Leastness
 import Hstar.PaperExamples
 public import Hstar.GenericABind.Adequacy
 import Hstar.GenericABind.AssignedOrder

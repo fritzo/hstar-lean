@@ -1,6 +1,6 @@
 module
 
-public import Hstar.AApplications
+public import Hstar.A.Applications
 public import Hstar.Boool
 import Hstar.AdjointPairs
 import Hstar.Div

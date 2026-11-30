@@ -1,8 +1,8 @@
 module
 
-import Hstar.PairJoinObstruction
-public import Hstar.AApplications
-import Hstar.AReduction
+import Hstar.Pair.JoinObstruction
+public import Hstar.A.Applications
+import Hstar.A.Reduction
 
 /-!
 # Independent binders commute; coherent rejection and raw recursion fail

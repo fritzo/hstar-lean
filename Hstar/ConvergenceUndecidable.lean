@@ -2,7 +2,7 @@ module
 
 public import Hstar.PartrecCompiler
 public import Mathlib.Computability.RE
-import Hstar.SemiWall
+import Hstar.Semi.Wall
 import Mathlib.Computability.Halting
 import Mathlib.Computability.Reduce
 

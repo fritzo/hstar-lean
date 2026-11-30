@@ -1,6 +1,6 @@
 module
 
-public import Hstar.BohmTopSubstitution
+public import Hstar.Bohm.TopSubstitution
 public import Hstar.ExactCallbacks
 import Hstar.CallbackObservations
 import Hstar.ExactStrictness

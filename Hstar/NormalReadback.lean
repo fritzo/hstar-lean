@@ -3,7 +3,7 @@ module
 public import Hstar.BoundedHead
 public import Hstar.Bohm
 public import Hstar.FiniteDemand
-import Hstar.HeadReadback
+import Hstar.Head.Readback
 import Mathlib.Data.List.Forall2
 import Mathlib.Data.Nat.Basic
 import Mathlib.Order.RelClasses

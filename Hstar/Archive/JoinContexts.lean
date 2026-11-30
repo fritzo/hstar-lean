@@ -1,8 +1,8 @@
 module
 
-public import Hstar.AApplications
-public import Hstar.PolynomialTypes
-import Hstar.AJoin
+public import Hstar.A.Applications
+public import Hstar.Polynomial.Types
+import Hstar.A.Join
 
 /-!
 # A syntactic sufficient condition for join preservation

@@ -1,8 +1,8 @@
 module
 
 public import Hstar.TestingLogic
-import Hstar.SemiWall
-import Hstar.PairJoinObstruction
+import Hstar.Semi.Wall
+import Hstar.Pair.JoinObstruction
 import Hstar.StrictPairCompleteness
 import Mathlib.Computability.Halting
 public import Hstar.ConvergenceUndecidable

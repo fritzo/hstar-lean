@@ -1,7 +1,7 @@
 module
 
-public import Hstar.HeadExposure
-import Hstar.HeadReadback
+public import Hstar.Head.Exposure
+import Hstar.Head.Readback
 import Mathlib.Data.List.OfFn
 
 /-!

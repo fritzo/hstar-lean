@@ -56,7 +56,7 @@ The last step uses the head rule. Induction on finite unfoldings gives
 
 Completeness (`A_le_embed_fixed`): the head replay of
 `callback_planned_approximation` uses sections only through the `Packing`
-interface (`ABindPacking.lean`). The interface consists of:
+interface (`A/BindPacking.lean`). The interface consists of:
 
 - absorbing BOT and TOP selectors;
 - a fixed stack after the fields that reads the payload;
@@ -88,7 +88,7 @@ prove them for the type-raising seed. Both proofs induct on the width, and
 
 ## Consequences
 
-`Hstar/ABasis.lean` records what the definition says about A itself.
+`Hstar/A/Basis.lean` records what the definition says about A itself.
 
 - **Basis.** `A_eq_iSup_widthPair`: A is the join of the pairs
   `(r_n, s_n)` obtained by widening `⟨I, I⟩` n times with `a := A`, and
@@ -103,8 +103,8 @@ prove them for the type-raising seed. Both proofs induct on the width, and
 ## Review
 
 ```sh
-lake build Hstar.ASimpleIdentity Hstar.ASimple Hstar.ABasis
-lake env leanchecker --fresh Hstar.ADefinable
+lake build Hstar.A.SimpleIdentity Hstar.A.Simple Hstar.A.Basis
+lake env leanchecker --fresh Hstar.A.Definable
 lake env lean --run scripts/paper_stats.lean
 ```
 

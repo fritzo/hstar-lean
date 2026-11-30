@@ -177,13 +177,13 @@ admissible-pair supremum. Reproduce the count with
 ```sh
 lake build
 lake test
-lake env leanchecker Hstar.BohmOut Hstar.PureRange Hstar.PolynomialInhabitants \
-  Hstar.Archive.PolynomialDisambiguation Hstar.ChurchNumeralData Hstar.Archive.ChurchNumeralRounding \
-  Hstar.ChurchNumeralJoins Hstar.PaperExamples
-lake env leanchecker Hstar.HereditaryProbes Hstar.HereditaryProbeStacks \
-  Hstar.HereditaryProbeFrames Hstar.HereditaryForwarding \
-  Hstar.HereditaryTypedSpines Hstar.HereditaryHeadComparison \
-  Hstar.HereditaryClosure Hstar.ChurchTreeRepair
+lake env leanchecker Hstar.Bohm.Out Hstar.PureRange Hstar.Polynomial.Inhabitants \
+  Hstar.Archive.PolynomialDisambiguation Hstar.Church.NumeralData Hstar.Archive.ChurchNumeralRounding \
+  Hstar.Church.NumeralJoins Hstar.PaperExamples
+lake env leanchecker Hstar.Hereditary.Probes Hstar.Hereditary.ProbeStacks \
+  Hstar.Hereditary.ProbeFrames Hstar.Hereditary.Forwarding \
+  Hstar.Hereditary.TypedSpines Hstar.Hereditary.HeadComparison \
+  Hstar.Hereditary.Closure Hstar.Church.TreeRepair
 lake env leanchecker --fresh Hstar
 lake env lean --run scripts/paper_stats.lean
 make -C papers/acombinator

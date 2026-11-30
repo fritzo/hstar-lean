@@ -2,7 +2,7 @@ module
 
 public import Hstar.DefinableClosure
 public import Mathlib.Tactic.ToAdditive
-import Hstar.AReduction
+import Hstar.A.Reduction
 
 /-!
 # Upper-bound word rewriting is sound but not confluent

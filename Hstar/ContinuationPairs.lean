@@ -1,8 +1,8 @@
 module
 
-public import Hstar.SemiCandidate
+public import Hstar.Semi.Candidate
 import Hstar.AdjointPairs
-import Hstar.PairApproximation
+import Hstar.Pair.Approximation
 import Mathlib.Order.BoundedOrder.Lattice
 
 /-!

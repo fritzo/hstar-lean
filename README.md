@@ -94,7 +94,7 @@ traces the equality with the completed supremum.
 | Concrete H* observation semantics | Ordered extensional quotient with finite SKJ representatives: [`Solvability.lean`](Hstar/Solvability.lean), [`Constants.lean`](Hstar/Constants.lean) |
 | Corrected closure V | Finite SKJ definition and operational leastness: [`DefinableClosure.lean`](Hstar/DefinableClosure.lean) |
 | DIV | Range and fixed points exactly BOT and TOP: [`Div.lean`](Hstar/Div.lean) |
-| Finite Böhm approximation | Every successful context has a finite normal approximant retaining it: [`BohmCover.lean`](Hstar/BohmCover.lean) |
+| Finite Böhm approximation | Every successful context has a finite normal approximant retaining it: [`Bohm/Cover.lean`](Hstar/Bohm/Cover.lean) |
 | SEMI | Finite closure with fixed points exactly BOT, I, TOP: [`Semi.lean`](Hstar/Semi.lean), [proof](doc/semi-separation.md) |
 | BOOOL | Raw A cast is a closure, preserves joins, and has exactly BOT, K, F, J, TOP as fixed points: [`Boool.lean`](Hstar/Boool.lean), [concrete type proofs](doc/polymorphic-types.md) |
 | UNIT, BOOL | Exact inhabitants, ranges, closure and comparison rules: [`Unit.lean`](Hstar/Unit.lean), [`Bool.lean`](Hstar/Bool.lean), [type proof guide](doc/basic-types.md) |
@@ -102,9 +102,9 @@ traces the equality with the completed supremum.
 | BOOX, BOX | One-field tuples: BOOX preserves choices of boxes; BOX disambiguates to one box or TOP: [`Boox.lean`](Hstar/Boox.lean), [`Box.lean`](Hstar/Box.lean), [tuple family](doc/tuple-types.md) |
 | PROD | Exact range, projection reconstruction, BOT raising, and comparison on pairs: [`Prod.lean`](Hstar/Prod.lean) |
 | MAAYBE, SUUM, PROOD | Raw A casts are extensive, idempotent, and join preserving; their V wrappers are redundant: [`AlgebraicTypes.lean`](Hstar/AlgebraicTypes.lean), [shared proof](doc/polymorphic-types.md) |
-| Generic type closures | Every finite Church polynomial signature has a finite A generator yielding a closure; compiled type codes add atoms, arrows, and closure-valued recursion: [`PolynomialTypes.lean`](Hstar/PolynomialTypes.lean), [`ClosureTypeCodes.lean`](Hstar/ClosureTypeCodes.lean) |
+| Generic type closures | Every finite Church polynomial signature has a finite A generator yielding a closure; compiled type codes add atoms, arrows, and closure-valued recursion: [`Polynomial/Types.lean`](Hstar/Polynomial/Types.lean), [`ClosureTypeCodes.lean`](Hstar/ClosureTypeCodes.lean) |
 | NUUM, NUM/SUCC/PRED | Recursive closure, partial/infinite inhabitants, exact NUM range and predecessor/successor identity: [`Nuum.lean`](Hstar/Nuum.lean), [`Num.lean`](Hstar/Num.lean) |
-| A definability | Explicit finite SKJ witness equal to the specified supremum: [`ADefinable.lean`](Hstar/ADefinable.lean) |
+| A definability | Explicit finite SKJ witness equal to the specified supremum: [`A/Definable.lean`](Hstar/A/Definable.lean) |
 
 The supremum is specified in a complete observation order by
 `Completion.A`; `Completion.ADefinable` asks for a finite SKJ representative.
@@ -173,7 +173,7 @@ Install [Elan](https://github.com/leanprover/elan), then run:
 ```sh
 lake exe cache get Mathlib.Order.Closure Mathlib.Order.FixedPoints
 lake build
-lake env leanchecker Hstar.ADefinable
+lake env leanchecker Hstar.A.Definable
 lake env leanchecker Hstar.Semi
 lake env leanchecker Hstar.TypeExamples
 lake env leanchecker --fresh Hstar.TypeExamples

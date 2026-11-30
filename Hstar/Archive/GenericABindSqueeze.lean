@@ -4,10 +4,10 @@ import Hstar.GenericABind.AssignedOrder
 import Hstar.GenericABind.FastPaths
 public import Hstar.GenericABind.Denote
 import Hstar.GenericABind.FullAdequacy
-import Hstar.AReduction
+import Hstar.A.Reduction
 import Hstar.AdjointPairs
 import Hstar.Div
-import Hstar.ALeastness
+import Hstar.A.Leastness
 
 /-! Three admissible pairs suffice when their join reaches the callback bound. -/
 

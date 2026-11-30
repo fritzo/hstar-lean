@@ -1,11 +1,11 @@
 module
 
-public import Hstar.BohmRigidity
-import Hstar.BohmOut
-public import Hstar.PolynomialShape
+public import Hstar.Bohm.Rigidity
+import Hstar.Bohm.Out
+public import Hstar.Polynomial.Shape
 import Hstar.ArityJoin
 import Hstar.ExactArityClashes
-import Hstar.HeadReadback
+import Hstar.Head.Readback
 import Hstar.ZeroCompositeDensity
 public import Hstar.GenericHeadTests
 

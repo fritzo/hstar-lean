@@ -4,7 +4,7 @@ This guide records the certificate-based implementation present at
 `a96feb6`. Use that revision for its file paths and reproduction commands.
 The current witness is described in the [A review guide](a-review.md).
 
-The finite SKJ implementation is complete. `ADefinable.lean` assembles its
+The finite SKJ implementation is complete. `A/Definable.lean` assembles its
 explicit witness and proves equality with A at commit `f88067c`.
 See [the A review guide](a-review.md) for the mathematical argument and checks.
 
@@ -122,5 +122,5 @@ all fields when a callback duplicates its argument.
 `TreeFunction.checkedDescriptor` supplies the actual checker program and
 its total execution proof. `QuotedPairDescriptor::quotedCheckedDescriptor_eq_A`
 then identifies the finite enumeration/interpreter assembly with A.
-`ADefinable.lean::aConstructor_eq_A` instantiates this result with that
+`A/Definable.lean::aConstructor_eq_A` instantiates this result with that
 concrete checker, and `a_definable` supplies the explicit finite witness.

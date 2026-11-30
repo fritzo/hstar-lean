@@ -30,7 +30,7 @@ These show that the current route matches Fritz's long-standing intuition.
   2015:09:12-13 (N3), Propositions 1 and 2, reduce completeness to this:
   every successful context of an admissible pair of finite Böhm trees is
   also successful on some enumerated pair. **Proved** as a reduction in
-  `PairApproximation.lean::admissible_pair_bound_iff_bohm`. The covering
+  `Pair/Approximation.lean::admissible_pair_bound_iff_bohm`. The covering
   statement itself remains open.
 - **Strong directedness.** 2013:09:02-05 (N1.N2) observes that "each improper
   use of an A-bound type variable requires a different pair to witness
@@ -38,7 +38,7 @@ These show that the current route matches Fritz's long-standing intuition.
   finite set of improper uses". 2014:09:17-20 (N1.N3.Q1.N1) separates this
   from the weaker directedness of the old `Simple` construction, where
   `p1|p2` suffices. This is the join problem in `pair-decomposition.md`.
-  `PairJoinObstruction.lean::admissible_pair_sup_counterexample` now
+  `Pair/JoinObstruction.lean::admissible_pair_sup_counterexample` now
   **proves** a concrete instance.
   - Admissible pairs are not directed. Any upper bound of `(I,I)` and
     `(BOT,TOP)` needs `r ≥ I` and `s ≥ TOP`, hence `r ∘ s ≥ TOP`
@@ -59,14 +59,14 @@ These show that the current route matches Fritz's long-standing intuition.
   This concerns join preservation by the output `A f`, not by A in its
   callback argument. Each Church pair preserves joins of callbacks. The
   current aggregate does too, **proved** in
-  `PairAggregate.lean::generatedPairs_preservesJoin`. It returns every
+  `Pair/Aggregate.lean::generatedPairs_preservesJoin`. It returns every
   definable g on the constant callback `λr s.g`, **proved** as
   `generatedPairs_constant`; `generatedPairs_has_nonlinear_output` checks
   that some outputs nevertheless fail to preserve joins.
   The cross-term mechanism is the same as in the continuation
   counterexample. (N1.Q2) suspects that the codes of simple types do give
   join-preserving types. For SEMI this is **proved** as
-  `SemiJoin.lean::semiCandidate_join`. A general characterization of which
+  `Semi/Join.lean::semiCandidate_join`. A general characterization of which
   codes f make `A f` join-preserving would be a small side result.
 
 ## 2. Possible simplifications of the seed set
@@ -84,7 +84,7 @@ compose((W, joinArgs), pre(BOT, TOP))
 The two steps use eta and `TOP y = TOP`. Removing `(lower,K)` from
 `pairSeeds` would shorten the seed case analyses. Alternatively, a Lean
 lemma could show it is generated. The arity checker in
-`HeadCheckArity.lean` could then cite the derived pair.
+`Head/CheckArity.lean` could then cite the derived pair.
 
 ### Only a weakened (push, pull) is derivable — checked by hand
 
@@ -136,7 +136,7 @@ Rₙ q = λx₁…xₙ. q (λk. k x₁ … xₙ)
   `Rₙ (C f) = λx₁…xₙ. (λk. k x₁…xₙ) f = f x₁…xₙ = f` by eta.
 - **Follows from proved theorems:** no `(Rₙ, C)` is literally generated.
   Every generated section preserves joins
-  (`SemiJoin.lean::GeneratedPair.preservesJoin`), and C does not
+  (`Semi/Join.lean::GeneratedPair.preservesJoin`), and C does not
   (`Search/StressPairs.lean::continuation_not_preservesJoin`).
 - **Checked by hand:** `R₁` already occurs in a derived pair. It is the
   retraction of `pre(E_I, C) = (CB C, λf x. f (x I))`. That pair has a
@@ -166,12 +166,12 @@ current results give a sharp answer:
 
 - **Retractions for a fixed section have a join.** For binary joins,
   `Admissible (r₁ ⊔ r₂) s` holds iff both are admissible. This is
-  **proved** as `PairApproximation.lean::admissible_sup_left`. For
+  **proved** as `Pair/Approximation.lean::admissible_sup_left`. For
   arbitrary joins, `p(s)` should be admissible in a completed model by
   distributivity in function position. That is a **hunch** until
   application is extended to the completion.
 - **Sections for a fixed retraction need not have one.**
-  `PairJoinObstruction.lean::selfApply_sections_no_upper` **proves** that
+  `Pair/JoinObstruction.lean::selfApply_sections_no_upper` **proves** that
   `d q = q q` has two admissible sections with no common admissible upper
   bound.
 - **Greatest retractions can be undefinable.** 2015:11:03-26 (N2.Q6.A1)
@@ -225,7 +225,7 @@ x, not `⟨r(x)⟩`. Treat the table as a sketch.
 admissible retractions, so the left side can be strictly larger. The
 statement actually needed is observation-wise continuity: an observation
 of `(r,s)` succeeds on some finite approximation of both components. That
-is now **proved** by `PairApproximation.lean::pair_context_bohm_approx`.
+is now **proved** by `Pair/Approximation.lean::pair_context_bohm_approx`.
 
 **Unverified: (N3.Q4.N4).** The meet algorithm on finite join Böhm trees
 distributes meets over joins. Whether the H* order on finite join Böhm
@@ -236,8 +236,8 @@ trees is distributive, and whether this computes the semantic meet, is a
 
 This is the most developed old idea relevant to an open obligation. The
 open obligation is `x ⋢ I → semiCandidate x = TOP`. Repair, arity checks,
-and outward bubbling are already **proved** (`SemiRepair.lean`,
-`SemiCandidate.lean::semiCandidate_bubble`). Raise is also now the
+and outward bubbling are already **proved** (`Semi/Repair.lean`,
+`Semi/Candidate.lean::semiCandidate_bubble`). Raise is also now the
 hypothesis of the **proved** conditional theorem
 `ContinuationPairs.lean::evalAt_identity_greatest_section_of_raise`, which
 increases its value.
@@ -269,7 +269,7 @@ Reading notes:
   is sound because the generated family is closed under pre- and
   post-conjugation and composition.
 - (N1.N3.Q1) notes that restricting to closed Böhm trees avoids a cut rule.
-  `BohmCover.lean` now supplies the finite trees this needs.
+  `Bohm/Cover.lean` now supplies the finite trees this needs.
 
 Status and caveats:
 
@@ -356,7 +356,7 @@ Status and caveats:
 
   Then `a ⊑ <TOP,TOP>`, and `a B = I ⊔ (BOT ∘ TOP) ∘ BOT = I`. Every
   admissible retraction is strict (**proved**,
-  `SemiCandidate.lean::admissible_strict`), so `A f = K <TOP>` and
+  `Semi/Candidate.lean::admissible_strict`), so `A f = K <TOP>` and
   `A f I BOT = BOT`. But `a f ⊒ f (K <TOP>) BOT ⊒ <TOP>`, so
   `a f I BOT = TOP`. Hence a is not below A. The inner call of f feeds a
   nonstrict result back in as a retraction, which no admissible pair can

@@ -1,7 +1,7 @@
 module
 
-public import Hstar.HeadReplay
-import Hstar.HeadReadback
+public import Hstar.Head.Replay
+import Hstar.Head.Readback
 import Mathlib.Data.List.Forall2
 import Mathlib.Data.Nat.Basic
 

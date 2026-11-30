@@ -6,7 +6,7 @@ import Hstar.GenericABind.Approximation
 import Hstar.GenericABind.AssignedOrder
 import Hstar.GenericABind.FullAdequacy
 import Hstar.GenericABind.RetractionOrder
-import Hstar.PairJoinObstruction
+import Hstar.Pair.JoinObstruction
 public import Hstar.GenericABind.Counterexamples
 public import Mathlib.Tactic.ToAdditive
 import Hstar.GenericABind.FastPaths

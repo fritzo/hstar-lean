@@ -1,7 +1,7 @@
 module
 
-import Hstar.ABindLocalBounds
-import Hstar.AReduction
+import Hstar.A.BindLocalBounds
+import Hstar.A.Reduction
 import Hstar.Semi
 public import Hstar.GenericABind.Assigned
 public import Hstar.BasicTypes

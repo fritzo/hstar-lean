@@ -46,7 +46,7 @@ certificates. It uses no semantic choice to select output syntax.
 argument: after k ignored inputs only its computable residual codomain
 acts on the remaining value.
 
-`CutNeutralApplication.lean` constructs a certificate after appending a
+`Cut/NeutralApplication.lean` constructs a certificate after appending a
 neutral variable. Appending a BOT-cut variable then follows by `project`;
 its denotation is BOT under every environment and remains so after
 substitution. This supplies finite BOT probes without normalizing an
@@ -103,13 +103,13 @@ would not suffice.
 
 At a fixed rank every recursive call follows a proper source-certificate
 constructor. A head construction may create larger source syntax, but
-calls the previous rank. `AdaptiveMasks.lean::adaptiveMaskSolvers` implements
+calls the previous rank. `Adaptive/Masks.lean::adaptiveMaskSolvers` implements
 this order as a total finite-data construction. The induction does not
 charge generated wrappers against a source-size bound.
 
 ## From substitution to pairs
 
-For finite normal r,s, `CutNormalTrees.lean` supplies explicit source
+For finite normal r,s, `Cut/NormalTrees.lean` supplies explicit source
 certificates. Normalize the state `r h` under the one shared replacement
 `h := p (s x)`, with x a neutral variable. The construction returns a rank-d
 projection p and a certificate for `r (p (s x))`.
@@ -122,7 +122,7 @@ Set P = p → p. Idempotence of p gives
 
 The interposed normal tree is correct under every environment, so the
 existing finite projection normalizer can mask its free x and its result.
-`AdaptivePairNormal.lean` thus computes the whole composite at rank d+1,
+`Adaptive/PairNormal.lean` thus computes the whole composite at rank d+1,
 without an admissibility assumption on the source. Identity comparison of
 that normal tree is the exact Boolean test `adaptivePairAdmissible`.
 An admissible source always passes because both fields were lowered.

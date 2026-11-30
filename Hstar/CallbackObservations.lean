@@ -1,7 +1,7 @@
 module
 
 public import Hstar.ExactCallbacks
-import Hstar.HeadReadback
+import Hstar.Head.Readback
 
 /-!
 # Successful finite callbacks suffice for A

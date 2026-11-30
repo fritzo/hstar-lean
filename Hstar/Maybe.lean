@@ -3,7 +3,7 @@ module
 public import Hstar.TypeIntersection
 public import Hstar.ConstructorMerging
 public import Hstar.AlgebraicTypes
-import Hstar.PolynomialData
+import Hstar.Polynomial.Data
 
 /-! # Disambiguated optional values -/
 

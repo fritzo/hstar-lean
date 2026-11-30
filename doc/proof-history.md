@@ -351,15 +351,15 @@ demands using directedness. This is a bridge for completion application
 and for lifting a head-approximation cover to arbitrary contexts; a cover
 by finite Böhm approximants is now proved by the later finite-demand induction.
 
-`HeadReplay.lean` retains the particular residual success under arbitrary
+`Head/Replay.lean` retains the particular residual success under arbitrary
 closed argument substitutions, with strictly decreasing fuel except for an
-already exposed variable or TOP. `HeadReadback.lean` compiles the result to
+already exposed variable or TOP. `Head/Readback.lean` compiles the result to
 a finite closed head form below the source while preserving the original
 solvability probe. Its residual arguments need not yet be normal.
 
-`BohmApproximation.lean` proves directedness of finite normal approximants
+`Bohm/Approximation.lean` proves directedness of finite normal approximants
 and reduces full contextual approximation to the explicit `BohmHeadCover`
-proposition. `BohmCover.lean` now proves that proposition and exports
+proposition. `Bohm/Cover.lean` now proves that proposition and exports
 unconditional context approximation and order density. The finite-demand
 relation in `FiniteDemand.lean` handles related replacements of argument
 stacks. `BoundedHead.lean` explores a finite set of symbolic head paths, and
@@ -390,11 +390,11 @@ supremum conjecture. All tested continuation observations had generated
 witnesses. The author is considering additional generators or other
 definition strategies; see [the counterexample](generator-counterexample.md).
 
-Following the review at `8252292`, `PairApproximation.lean` proves the exact
+Following the review at `8252292`, `Pair/Approximation.lean` proves the exact
 reduction of completeness to admissible finite normal pairs. The working
 [case analysis](pair-decomposition.md) distinguishes the solved bottom case,
 the open join-amalgamation case, and nonlinear head interactions.
-`PairJoinObstruction.lean` proves that Church pairing fails to distribute
+`Pair/JoinObstruction.lean` proves that Church pairing fails to distribute
 even for admissible pairs sharing a section, and that self-application has
 two admissible sections with no common admissible upper bound.
 `ContinuationPairs.lean` verifies the proposed continuation lift, its coverage
@@ -407,7 +407,7 @@ sections agree. `ContinuationClosure.lean` now gives a finite exact pair that
 joins all the notes' n-ary continuation retractions while retaining their
 shared continuation section. This is one concrete common-section closure,
 not a proof of general amalgamation or of the original candidate's coverage.
-`PairAggregate.lean` also distinguishes the aggregate's proved callback-join
+`Pair/Aggregate.lean` also distinguishes the aggregate's proved callback-join
 law from the possible nonlinearity of its outputs; the misleading old-note
 heading has been corrected.
 
@@ -433,7 +433,7 @@ general reconstruction of admissible finite normal interactions remains
 the central missing argument. See the detailed equations and limits in
 [pair decomposition](pair-decomposition.md).
 
-The bounded SEMI pass produced `SemiSeparation.lean`. A `GeneratedClash f`
+The bounded SEMI pass produced `Semi/Separation.lean`. A `GeneratedClash f`
 is a concrete old generated pair whose conjugation sends f to TOP. Such a
 certificate implies SEMI raise. Certificates lift through both postcomposition
 `B f` and precomposition `CB f`, using only existing generated pairs.
@@ -473,7 +473,7 @@ particular shared-variable example.
 exact generated atomic assignments even when the atom occurs inside the
 compared arrow. `typeClash_iff_fingerprint_ne` characterizes constant-TOP
 cross composites by right-spine arity and terminal atom.
-`EtaErrors.lean` proves generated clashes and finite SKJ compilation for
+`Eta/Errors.lean` proves generated clashes and finite SKJ compilation for
 all finite eta-shaped error contexts, with any number of ignored argument
 positions on either side. The remaining extraction theorem must connect a
 failed finite eta comparison to one of these patterns under a shared exact
@@ -481,9 +481,9 @@ type assignment. See [SEMI separation](semi-separation.md) for its scope.
 
 ## SEMI proved at b6733c1
 
-`EtaExtraction.lean::eta_failure_extract` completes the shared-assignment
+`Eta/Extraction.lean::eta_failure_extract` completes the shared-assignment
 induction. Finite full binary type trees carry distinct Boolean-path leaf
-names. `EtaScope.lean` preserves their variable and region invariants;
+names. `Eta/Scope.lean` preserves their variable and region invariants;
 `ProbeTags.lean` supplies the section application equations. The finite
 height budget `(N + 2) * fuel` permits every decomposition needed by the
 source-weight induction. One exact generated assignment is chosen before

@@ -1,7 +1,7 @@
 module
 
 public import Hstar.GenericABind
-public import Hstar.HeadExposure
+public import Hstar.Head.Exposure
 
 /-! Pure symbolic head replay with a suffix of fresh rigid arguments
 corresponds to nominal η expansion. Unused suffix arguments are

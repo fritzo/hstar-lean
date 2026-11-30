@@ -109,7 +109,7 @@ Every resulting tree compiles to a finite normal source term, and its
 interpretation lies below the original source. Approximation completeness
 and the canonical-probe separation theorem remain open.
 
-`Hstar/HeadCheck.lean` and `Hstar/HeadCheckArity.lean` implement the first
+`Hstar/Head/Check.lean` and `Hstar/Head/CheckArity.lean` implement the first
 finite SEMI component. Put
 
 ```text
@@ -128,7 +128,7 @@ full SEMI fixed-point classification remain open.
 
 ## Recursive generated pairs: soundness proved
 
-`PairEnumeration.lean` and `GeneratedPairs.lean` now construct a finite term
+`Pair/Enumeration.lean` and `GeneratedPairs.lean` now construct a finite term
 `Term.generatedPairs`. Its bases, in retraction-first order, are
 
 ```text
@@ -152,7 +152,7 @@ supremum specification. Its missing completeness half is
 r ∘ s ≤ I  →  ⟨r,s⟩ ≤ generatedPairs.
 ```
 
-`SemiCandidate.lean` uses this aggregate to define
+`Semi/Candidate.lean` uses this aggregate to define
 
 ```text
 semiStep f = generatedPairs (λr s. r ∘ f ∘ s)
@@ -165,7 +165,7 @@ theorems. This uses only the generated family's soundness, independently of
 A's missing completeness theorem. The remaining SEMI obligation is to
 exclude any other fixed points by canonical Böhm-tree separation.
 
-`SemiJoin.lean` proves that every generated retraction and section preserves
+`Semi/Join.lean` proves that every generated retraction and section preserves
 binary joins. Conjugation inherits this property in its input, as does the
 aggregate action. The corrected closure construction V preserves it by
 leastness. Consequently the finite SEMI candidate preserves binary joins,
@@ -173,7 +173,7 @@ as required for handling finite joins in the separation argument.
 
 ## Uniform head information
 
-`HeadExposure.lean` replaces TOP probes by distinct symbolic variables and
+`Head/Exposure.lean` replaces TOP probes by distinct symbolic variables and
 replays a successful head computation until it reaches a genuine TOP or one
 of those variables. The replay is sound at every semantic environment,
 including S/W duplication and J branch choices. Replacing the residual

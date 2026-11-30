@@ -1,9 +1,9 @@
 module
 
 public import Hstar.FinitePayloadCost
-public import Hstar.ClockedSectionJoin
+public import Hstar.Clocked.SectionJoin
 import Hstar.GenericABind.HeadLaws
-public import Hstar.ADefinable
+public import Hstar.A.Definable
 public import Hstar.GenericABind.DynamicHead
 import Hstar.GenericABind.ConcreteAdequacy
 

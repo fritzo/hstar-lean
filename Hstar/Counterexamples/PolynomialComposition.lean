@@ -1,10 +1,10 @@
 module
 
 import Hstar.StrictPairCompleteness
-import Hstar.PairJoinObstruction
-public import Hstar.PolynomialClosure
-public import Hstar.PolynomialTypes
-import Hstar.PolynomialComposition
+import Hstar.Pair.JoinObstruction
+public import Hstar.Polynomial.Closure
+public import Hstar.Polynomial.Types
+import Hstar.Polynomial.Composition
 
 /-!
 # Different handler counts need not compose to DIV

@@ -1,9 +1,9 @@
 module
 
-public import Hstar.HereditaryVariableRepair
-import Hstar.HereditaryHeadComparison
-import Hstar.HereditaryClosure
-public import Hstar.HereditaryCoverage
+public import Hstar.Hereditary.VariableRepair
+import Hstar.Hereditary.HeadComparison
+import Hstar.Hereditary.Closure
+public import Hstar.Hereditary.Coverage
 import Mathlib.Data.Finset.Attr
 import Mathlib.Tactic.SetLike
 

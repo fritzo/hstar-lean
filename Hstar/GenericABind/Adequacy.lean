@@ -1,7 +1,7 @@
 module
 
 public import Hstar.GenericABind.Contexts
-public import Hstar.HeadExposure
+public import Hstar.Head.Exposure
 public import Hstar.GenericABind.Pure
 
 /-! The two directions for a single binder give a single-binder

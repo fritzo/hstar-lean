@@ -2,7 +2,7 @@ module
 
 import Hstar.GenericABind.Approximation
 public import Hstar.ObservationContinuity
-public import Hstar.AApplications
+public import Hstar.A.Applications
 public import Hstar.GenericABind.DynamicHead
 import Hstar.GenericABind.Complete
 import Hstar.GenericABind.Soundness

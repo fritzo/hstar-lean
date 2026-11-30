@@ -1,10 +1,10 @@
 module
 
 public import Hstar.ObservationCompletion
-public import Hstar.SemiSeparation
-import Hstar.PairReconstruction
+public import Hstar.Semi.Separation
+import Hstar.Pair.Reconstruction
 import Hstar.Semi
-import Hstar.SemiRepair
+import Hstar.Semi.Repair
 
 /-!
 # A reconstruction class: conjugation callbacks

@@ -1,7 +1,7 @@
 module
 
 public import Hstar.QuotedTree
-public import Hstar.CutProgram
+public import Hstar.Cut.Program
 
 /-!
 # Finite tree codes for the pair checker's syntax

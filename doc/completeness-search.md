@@ -108,7 +108,7 @@ that either stronger Church pair lies below the generated aggregate.
 ## Invariants and next experiments
 
 Both components of every current generated pair preserve binary joins, as
-proved in `SemiJoin.lean`. A continuation section `λx k. k x` need not preserve
+proved in `Semi/Join.lean`. A continuation section `λx k. k x` need not preserve
 joins in x, since k may duplicate and interact with its argument.
 `continuation_not_preservesJoin` and `typeRaising_not_generated` now prove
 this obstruction to literal generation. It does **not** by itself prove that its
@@ -144,6 +144,6 @@ pairs is stronger than merely finding a finite generated witness for each
 observation; do not infer it from finiteness of the syntax alone.
 
 Finite Böhm approximants are now proved to cover every head observation in
-`BohmCover.lean`, and context continuity lifts the cover to arbitrary contexts.
+`Bohm/Cover.lean`, and context continuity lifts the cover to arbitrary contexts.
 This removes the approximation dependency. Decomposition or observation-wise
 coverage of admissible finite normal pairs remains the completeness problem.

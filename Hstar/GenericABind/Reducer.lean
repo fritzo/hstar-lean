@@ -6,7 +6,7 @@ import Hstar.GenericABind.AssignedLaws
 import Hstar.GenericABind.AssignedOrder
 import Hstar.GenericABind.FullAdequacy
 public import Hstar.GenericABind.ReducerLaws
-import Hstar.AJoin
+import Hstar.A.Join
 
 /-! The equation-producing part of scoped head reduction. Readback encloses
 the whole pending spine in every surrounding lambda and pair frame.

@@ -43,24 +43,24 @@ of evaluation at I (`evalAt_identity_greatest_section`).
 1. Read `Hstar/Semi.lean` for the final statements, finite witness, and
    dependencies. Read [the proof overview](semi-separation.md) and
    [the extraction invariant](semi-extraction.md) alongside it.
-2. Read `EtaCompare.lean` and the scoped renaming/weight facts in
-   `BohmRename.lean`. Successful comparison is sound under every environment.
+2. Read `Eta/Compare.lean` and the scoped renaming/weight facts in
+   `Bohm/Rename.lean`. Successful comparison is sound under every environment.
    Lambdas extend the pending argument list, kappas introduce an unused
    binder, and joins require both branches to succeed.
-3. Read `TypeClashes.lean` and `EtaErrors.lean`. Exact generated assignments
+3. Read `TypeClashes.lean` and `Eta/Errors.lean`. Exact generated assignments
    produce TOP for mismatching right-spine fingerprints; all finite error
    patterns have finite SKJ definitions and generated clashes. Atom/arrow
    clashes allow repeated occurrences of the compared atom inside the arrow.
-4. Read `ProbeTags.lean` and `EtaScope.lean`. Finite full binary types use
+4. Read `ProbeTags.lean` and `Eta/Scope.lean`. Finite full binary types use
    Boolean-path leaf names. The scope invariant retains variable identity
    and permits both adding a binder and descending into an argument.
-5. Read `EtaDecoration.lean` and `EtaExtraction.lean`. The central theorem is
+5. Read `Eta/Decoration.lean` and `Eta/Extraction.lean`. The central theorem is
    `eta_failure_extract`; its closed consequence is
    `bohm_not_le_identity_clash`. The latter supplies the existing premise of
-   `SemiSeparation.lean::semi_raise_of_bohm_clashes`.
-6. For the foundations, read `SemiRepair.lean` for the independent repair
-   half, `BohmCover.lean` for observational finite-tree density, and
-   `GeneratedPairs.lean` / `SemiCandidate.lean` for the finite witness and
+   `Semi/Separation.lean::semi_raise_of_bohm_clashes`.
+6. For the foundations, read `Semi/Repair.lean` for the independent repair
+   half, `Bohm/Cover.lean` for observational finite-tree density, and
+   `GeneratedPairs.lean` / `Semi/Candidate.lean` for the finite witness and
    generated-pair soundness.
 
 The main point to inspect in extraction is the quantifier order:
@@ -80,9 +80,9 @@ compactness of finite syntax, or deterministic Böhm trees.
 ## Checks and reproduction
 
 `lake build` passes (741 jobs). Independent `leanchecker` runs pass for
-`Hstar.BohmRename`, `Hstar.EtaCompare`, `Hstar.TypeClashes`,
-`Hstar.ProbeTags`, `Hstar.EtaScope`, `Hstar.EtaErrors`,
-`Hstar.EtaDecoration`, `Hstar.EtaExtraction`, `Hstar.SemiSeparation`, and
+`Hstar.Bohm.Rename`, `Hstar.Eta.Compare`, `Hstar.TypeClashes`,
+`Hstar.ProbeTags`, `Hstar.Eta.Scope`, `Hstar.Eta.Errors`,
+`Hstar.Eta.Decoration`, `Hstar.Eta.Extraction`, `Hstar.Semi.Separation`, and
 `Hstar.Semi`.
 
 The final theorem and the main intermediate theorems were inspected with

@@ -8,7 +8,7 @@ and failed routes for the earlier candidates.
 
 ## Reduction to finite normal pairs — proved
 
-`PairApproximation.lean::pair_context_bohm_approx` successively approximates
+`Pair/Approximation.lean::pair_context_bohm_approx` successively approximates
 both components of an admissible pair in the actual observation context.
 It preserves admissibility by downward closure. Consequently, for any
 candidate upper bound z,
@@ -59,7 +59,7 @@ u u = BOT,   v v = BOT,   u v = I.
 
 The callback `λr s.r r` therefore rejects both separate Church pairs and
 accepts the pair with joined retraction. See
-`PairJoinObstruction.lean::admissible_pair_sup_counterexample`.
+`Pair/JoinObstruction.lean::admissible_pair_sup_counterexample`.
 
 This is an obstruction to distributing Church pairing, not a counterexample
 to the generated supremum: the whole joined pair in this example is below
@@ -92,7 +92,7 @@ to be the first input, giving the shape
 
 A branch headed by another bound variable would remain observable at q=BOT
 by supplying TOP for that other variable. This head condition is now checked
-in `BohmStrictness.lean`: `strictHeads_iff` decides strictness of a finite
+in `Bohm/Strictness.lean`: `strictHeads_iff` decides strictness of a finite
 normal tree by inspecting only its outer heads, ignoring all head arguments.
 Every surviving head must be the distinguished first input; joins require
 this of every branch, and newly bound variables are not eligible heads.
@@ -156,7 +156,7 @@ constant sections `K u` and `K v` are admissible for d, because `u u = v v = BOT
 But no admissible section can dominate both: its value at BOT would be above
 `u ⊔ v`, whose self-application is nonbottom since `u v = I`.
 
-`PairJoinObstruction.lean::selfApply_sections_no_upper` checks the stronger
+`Pair/JoinObstruction.lean::selfApply_sections_no_upper` checks the stronger
 statement that these sections have no common admissible upper bound.
 Thus a decomposition using greatest partners needs a restricted class of
 retractions, such as the adjoint ones, or a family of compatible partners.

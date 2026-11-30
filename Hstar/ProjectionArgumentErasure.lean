@@ -1,9 +1,9 @@
 module
 
 public import Hstar.AritySections
-public import Hstar.EtaProjections
+public import Hstar.Eta.Projections
 import Hstar.AdjointPairs
-import Hstar.PairApproximation
+import Hstar.Pair.Approximation
 
 /-! A uniform argument-erasure criterion for sections below identity. -/
 

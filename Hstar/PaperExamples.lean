@@ -3,10 +3,10 @@ module
 public import Hstar.BasicTypes
 public import Hstar.Bool
 public import Hstar.TypeClosure
-import Hstar.ALeastness
-import Hstar.SemiRepair
+import Hstar.A.Leastness
+import Hstar.Semi.Repair
 import Hstar.StrictPairCompleteness
-import Hstar.AReduction
+import Hstar.A.Reduction
 import Hstar.Semi
 
 /-! Checked computations used in the exposition of definable data types. -/

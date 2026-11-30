@@ -1,7 +1,7 @@
 module
 
 public import Hstar.TypeClosure
-public import Hstar.PolynomialTypes
+public import Hstar.Polynomial.Types
 
 /-!
 # A finite syntax of closure-valued type constructions

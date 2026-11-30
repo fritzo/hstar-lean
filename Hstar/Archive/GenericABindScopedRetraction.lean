@@ -2,7 +2,7 @@ module
 
 public import Hstar.GenericABind.ClosedRetraction
 public import Hstar.GenericABind.Counterexamples
-import Hstar.AReduction
+import Hstar.A.Reduction
 import Hstar.AdjointPairs
 import Hstar.GenericABind.AssignedLaws
 import Hstar.GenericABind.AssignedOrder

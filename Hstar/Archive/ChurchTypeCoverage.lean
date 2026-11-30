@@ -1,7 +1,7 @@
 module
 
-import Hstar.ChurchTreeRepair
-public import Hstar.ChurchNumeralCast
+import Hstar.Church.TreeRepair
+public import Hstar.Church.NumeralCast
 import Hstar.Semi
 
 /-! Typed output coverage at two smaller types obtained from the Church type. -/

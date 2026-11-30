@@ -1,7 +1,7 @@
 module
 
-public import Hstar.ABindBoxes
-public import Hstar.AConstructorProgram
+public import Hstar.A.BindBoxes
+public import Hstar.A.ConstructorProgram
 import Hstar.StrictPairCompleteness
 
 /-! The two callbacks that require tests are visible at finite unfoldings. -/

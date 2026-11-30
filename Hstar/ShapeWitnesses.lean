@@ -2,7 +2,7 @@ module
 
 public import Hstar.GenericHeadTests
 public import Hstar.Constants
-import Hstar.HeadReadback
+import Hstar.Head.Readback
 import Mathlib.Data.List.OfFn
 
 /-!

@@ -1,6 +1,6 @@
 module
 
-public import Hstar.HeadReadback
+public import Hstar.Head.Readback
 import Hstar.NormalReadback
 import Mathlib.Data.List.Forall2
 import Mathlib.Data.Fin.Basic

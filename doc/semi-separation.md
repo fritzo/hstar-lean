@@ -37,7 +37,7 @@ Observational Böhm density reduces a failed comparison with I to a failed
 comparison of a finite normal tree. Joins are permitted at every node.
 This reduction does not assume that finite syntax is compact.
 
-`EtaCompare.lean` compares a tree with a variable applied to a pending
+`Eta/Compare.lean` compares a tree with a variable applied to a pending
 argument list. Lambda adds a fresh variable to that list; kappa does the
 same with an unused binder. Matching heads compare their arguments with
 the corresponding pending variables. BOT succeeds; TOP fails; a join
@@ -57,7 +57,7 @@ assignments making a cross composite TOP when those fingerprints disagree.
 These include atom/arrow clashes where the same atom occurs inside the
 arrow, so no unbounded recursive refinement is needed.
 
-`EtaScope.lean` proves the scope invariant used by extraction: pending
+`Eta/Scope.lean` proves the scope invariant used by extraction: pending
 variables have the required domain types, different bound variables have
 different terminal leaves, and only the head and its pending variables
 occupy its type region. The invariant survives a new binder and descent
@@ -69,7 +69,7 @@ the failing child and bounds the other arguments below by BOT. At a wrong
 head or arity, a type-node clash produces TOP. Joins retain a failed branch
 by monotonicity; no distributivity in an argument is assumed.
 
-`EtaErrors.lean` bubbles the resulting finite pattern. Its constructors are
+`Eta/Errors.lean` bubbles the resulting finite pattern. Its constructors are
 TOP and
 
 ```text
@@ -99,14 +99,14 @@ completes SEMI's range and fixed-point classification.
 | File | Role |
 | --- | --- |
 | `Hstar/Semi.lean` | Final theorem, finite witness, and fixed-point classification |
-| `Hstar/EtaExtraction.lean` | Main shared-assignment induction and closing to finite trees |
-| `Hstar/EtaScope.lean` | Variable identity and scope invariants |
+| `Hstar/Eta/Extraction.lean` | Main shared-assignment induction and closing to finite trees |
+| `Hstar/Eta/Scope.lean` | Variable identity and scope invariants |
 | `Hstar/ProbeTags.lean` | Distinct finite type nodes and section application equations |
-| `Hstar/EtaCompare.lean` | Finite comparison and successful-comparison soundness |
+| `Hstar/Eta/Compare.lean` | Finite comparison and successful-comparison soundness |
 | `Hstar/TypeClashes.lean` | Exact generated assignments for mismatching type nodes |
-| `Hstar/EtaErrors.lean` | Finite error patterns, bubbling, and SKJ compilation |
-| `Hstar/SemiRepair.lean` | Independent repair half |
-| `Hstar/BohmCover.lean` | Observational finite-tree density |
+| `Hstar/Eta/Errors.lean` | Finite error patterns, bubbling, and SKJ compilation |
+| `Hstar/Semi/Repair.lean` | Independent repair half |
+| `Hstar/Bohm/Cover.lean` | Observational finite-tree density |
 
 See [the extraction invariant](semi-extraction.md) for more detail.
 

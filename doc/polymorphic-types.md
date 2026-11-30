@@ -62,7 +62,7 @@ The sibling theory file has not been edited. These results concern these
 four raw ABIND casts; they do not remove the intersection operator P from
 the disambiguated types.
 
-`AApplications.lean::aConstructor_head_le_iff` derives exact elimination
+`A/Applications.lean::aConstructor_head_le_iff` derives exact elimination
 through head contexts from `Completion.aConstructor_eq_A`. The proof does
 not replace the specified supremum by a least upper bound restricted to
 definable upper bounds, and it does not assume that arbitrary functions
@@ -108,14 +108,14 @@ to TOP. The raw cast preserves H on the remaining inputs.
 
 The structural proof inside H has four parts:
 
-1. **Answer-spine inversion**, in `PolynomialShape.lean`. A surviving
+1. **Answer-spine inversion**, in `Polynomial/Shape.lean`. A surviving
    finite branch names an original handler. Its number of head arguments
    is the handler's payload arity plus the number of answer binders. After
    its payload arguments, each argument is uniformly below the matching
    answer variable. Rigid substitution erases payload slots, and existing
    head-spine inversion recovers these bounds. Constant-spine arity
    separation checks the argument count even for nonlinear payloads.
-2. **One exact transport**, in `PolynomialRounding.lean`. Compose one
+2. **One exact transport**, in `Polynomial/Rounding.lean`. Compose one
    exact generated pair with a stack of lower/raise pairs. Its retraction
    removes the answer binders; its section absorbs the residual arguments.
    Result cancellation leaves the constructor with all of its payloads
@@ -128,7 +128,7 @@ The structural proof inside H has four parts:
    `T[r,s] b ≤ v ≤ rawType b` for every admissible pair and finite valid b.
    Joins are bounded before applying a retraction, using monotonicity of
    the section; no nonlinear retraction is distributed over a join.
-4. **Arbitrary inputs**, in `PolynomialClosure.lean`. The head-context
+4. **Arbitrary inputs**, in `Polynomial/Closure.lean`. The head-context
    supremum rule reduces output naturality to each source transport.
    Contextual Böhm approximation supplies one finite source for the whole
    observation. The finite rounding theorem bounds it by a natural v

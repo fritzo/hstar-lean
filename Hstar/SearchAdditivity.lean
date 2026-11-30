@@ -1,7 +1,7 @@
 module
 
 public import Hstar.RuntimeAdditivity
-public import Hstar.SemiJoin
+public import Hstar.Semi.Join
 
 /-!
 # The local lambda-join additivity test

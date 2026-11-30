@@ -185,7 +185,7 @@ Bottom reflection holds even before casting (`erase_reflect_bot`), correcting
 the task's contrary caveat. See [the reduction audit, C3.4](a-reduction-audit.md#3-rejection).
 
 Verification passed: `lake test`, ordinary kernel replay of
-`Hstar.PolynomialErasure`, `Hstar.AlgebraicTypes`, `Hstar.Boox`, and
+`Hstar.Polynomial.Erasure`, `Hstar.AlgebraicTypes`, `Hstar.Boox`, and
 `Hstar.Boool`, and fresh replay of the latter three including the generic
 erasure dependency. The pinned axiom audit uses only standard Lean axioms.
 
@@ -335,7 +335,7 @@ dispatch remain separate questions.
 
 ## Completed algebraic characterization of A
 
-`ALeastness.lean` proves that the composition test and product naturality
+`A/Leastness.lean` proves that the composition test and product naturality
 force every concrete candidate below the intended A and imply the callback
 bound. Admissible-pair inclusion gives equality with the specified
 completed supremum. These three clauses are independent. The proposed `A PAIR = A` equation
@@ -348,7 +348,7 @@ rounding theorem. Whether the single pair equation can replace the general
 argument-position inequality is a separate question about a smaller
 specification; it is not a missing premise of the completed characterization.
 
-Verification passed: full build, ordinary and fresh replay of `Hstar.ALeastness`
+Verification passed: full build, ordinary and fresh replay of `Hstar.A.Leastness`
 and `Hstar.Counterexamples.ALeastnessEnlargement`, and axiom audits using only Lean's standard
 `propext`, `Classical.choice`, and `Quot.sound`.
 

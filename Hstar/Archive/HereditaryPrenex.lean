@@ -1,9 +1,9 @@
 module
 
 public import Hstar.TypedCallbacks
-import Hstar.HereditaryCasts
+import Hstar.Hereditary.Casts
 public import Hstar.TypeClosure
-import Hstar.AClosureCriteria
+import Hstar.A.ClosureCriteria
 
 /-! Prenex casts with any finite number of independently quantified atoms. -/
 

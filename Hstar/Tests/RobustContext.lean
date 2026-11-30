@@ -1,6 +1,6 @@
 module
 
-public import Hstar.BohmStrictCallbacks
+public import Hstar.Bohm.StrictCallbacks
 
 /-! Checked instances of the finite robust-context characterization. -/
 

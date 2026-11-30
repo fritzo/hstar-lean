@@ -1,10 +1,10 @@
 module
 
 public import Hstar.PureRange
-import Hstar.HeadReadback
+import Hstar.Head.Readback
 import Hstar.TopSequential
 import Mathlib.Data.Fin.VecNotation
-import Hstar.BohmOut
+import Hstar.Bohm.Out
 
 /-!
 # Sequentiality of pure terms

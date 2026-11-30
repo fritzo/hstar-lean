@@ -1,11 +1,11 @@
 module
 
 public import Hstar.GeneratedPairs
-public import Hstar.HeadExposure
+public import Hstar.Head.Exposure
 public import Mathlib.Order.GaloisConnection.Defs
 import Hstar.AdjointPairs
 import Hstar.PermutationReconstruction
-import Hstar.SemiCandidate
+import Hstar.Semi.Candidate
 import Hstar.StructuralReconstruction
 import Mathlib.Data.List.FinRange
 

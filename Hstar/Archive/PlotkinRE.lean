@@ -1,6 +1,6 @@
 module
 
-public import Hstar.PlotkinComputable
+public import Hstar.Plotkin.Computable
 public import Hstar.ConvergenceUndecidable
 import Hstar.ConvergenceRE
 

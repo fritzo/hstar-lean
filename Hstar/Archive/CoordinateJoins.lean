@@ -1,12 +1,12 @@
 module
 
 public import Hstar.ArgumentMasks
-public import Hstar.BohmNaryEta
+public import Hstar.Bohm.NaryEta
 import Hstar.AdjointPairs
-import Hstar.BohmRenamedSpineMeet
-import Hstar.EtaProjections
+import Hstar.Bohm.RenamedSpineMeet
+import Hstar.Eta.Projections
 import Hstar.NormalReadback
-import Hstar.PairApproximation
+import Hstar.Pair.Approximation
 import Hstar.Semi
 import Mathlib.Data.List.Forall2
 

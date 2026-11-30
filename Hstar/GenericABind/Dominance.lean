@@ -1,9 +1,9 @@
 module
 
 public import Hstar.GenericABind.Adequacy
-import Hstar.ClockedProjection
-import Hstar.ClockedStrictness
-import Hstar.HeadReadback
+import Hstar.Clocked.Projection
+import Hstar.Clocked.Strictness
+import Hstar.Head.Readback
 import Hstar.GenericABind.HeadLaws
 
 /-! Concrete head costs reduce single-binder dominance to successful

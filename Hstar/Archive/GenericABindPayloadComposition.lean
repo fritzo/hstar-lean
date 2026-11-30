@@ -1,7 +1,7 @@
 module
 
 public import Hstar.GenericABind.DynamicPayload
-import Hstar.HeadSpecialization
+import Hstar.Head.Specialization
 import Mathlib.Data.Fintype.Sigma
 import Mathlib.Data.Fintype.EquivFin
 import Hstar.GenericABind.ChoiceClock

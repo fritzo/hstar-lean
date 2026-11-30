@@ -1,7 +1,7 @@
 module
 
 public import Hstar.SearchAdditivity
-import Hstar.PairAggregate
+import Hstar.Pair.Aggregate
 
 /-!
 # A decidable sufficient criterion for additive binding sites

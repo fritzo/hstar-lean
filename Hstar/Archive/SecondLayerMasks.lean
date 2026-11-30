@@ -1,7 +1,7 @@
 module
 
-public import Hstar.HeadNormalForms
-import Hstar.PairApproximation
+public import Hstar.Head.NormalForms
+import Hstar.Pair.Approximation
 import Hstar.Semi
 
 /-!

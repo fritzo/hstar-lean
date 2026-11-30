@@ -1,6 +1,6 @@
 module
 
-public import Hstar.PlotkinAlgebraic
+public import Hstar.Plotkin.Algebraic
 
 /-!
 # Plotkin's existential

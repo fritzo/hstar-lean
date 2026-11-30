@@ -34,7 +34,7 @@ f (x ⊔ y) = f x ⊔ f y.
 
 This holds for all seven seeds and is preserved by the three generation
 operations: composition, B post-composition, and CB pre-composition.
-The checked theorem is `GeneratedPair.preservesJoin` in `Hstar/SemiJoin.lean`.
+The checked theorem is `GeneratedPair.preservesJoin` in `Hstar/Semi/Join.lean`.
 
 S does not preserve binary joins. Take
 

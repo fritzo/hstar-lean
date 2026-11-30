@@ -2,7 +2,7 @@ module
 
 public import Hstar.ContinuationCoverage
 import Hstar.AdjointPairs
-import Hstar.PairApproximation
+import Hstar.Pair.Approximation
 
 /-!
 # A finite common-section saturation with nested interactions

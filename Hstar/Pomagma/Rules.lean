@@ -11,10 +11,10 @@ public import Hstar.FixedPointUniqueness -- shake: keep
 public import Hstar.Pomagma.Types -- shake: keep
 import Hstar.TypeConstructionExamples
 import Hstar.CastComposition
-import Hstar.PolynomialComposition
-import Hstar.AJoin
+import Hstar.Polynomial.Composition
+import Hstar.A.Join
 import Hstar.Semi
-import Hstar.PolynomialHeadRepair
+import Hstar.Polynomial.HeadRepair
 import Hstar.AdjointPairs
 import Hstar.Div
 import Hstar.ConjunctionBounds

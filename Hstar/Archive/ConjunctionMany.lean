@@ -1,8 +1,8 @@
 module
 
 public import Hstar.ConjunctionSplitting
-import Hstar.HeadReadback
-import Hstar.PairJoinObstruction
+import Hstar.Head.Readback
+import Hstar.Pair.JoinObstruction
 import Mathlib.Data.Set.Operations
 import Mathlib.Tactic.Choose
 import Mathlib.Tactic.Tauto

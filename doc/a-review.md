@@ -22,23 +22,23 @@ Hstar.Observation.Completion.aConstructor_eq_A :
 3. `GenericABind/Basis.lean` combines the two directions trace by trace
    in `A_eq_sSup_plannedPairs`. This proof works directly in the
    completion before A has a concrete representative.
-4. `AConstructorProbes.lean` proves exactness of width instances whenever the
+4. `A/ConstructorProbes.lean` proves exactness of width instances whenever the
    embedded recursive argument lies below A. It also shows that every
    behavior containing its own width instances bounds A, for any section
    packing (`A_le_embed_of_packed`, with the `Packing` interface of
-   `ABindPacking.lean`).
-5. `AConstructorProgram.lean` compiles the width loop and uses the
+   `A/BindPacking.lean`).
+5. `A/ConstructorProgram.lean` compiles the width loop and uses the
    operational least fixed point for forwarding. `embed_widths_le_iff`
    identifies the upper bounds of the width loop in the completion.
    Induction on finite unfoldings proves soundness of the outer fixed
    point, and coverage of the planned pairs proves completeness.
-6. `ASimpleIdentity.lean` proves `term_eq_A` for the identity-seeded
+6. `A/SimpleIdentity.lean` proves `term_eq_A` for the identity-seeded
    recursive term of [a-simple.md](a-simple.md). Its packing rejects wider
    sections by a decoding field check instead of an arity test.
-   `ASimple.lean` proves the same for the type-raising seed, using the
-   nested sections of `ASimplePacking.lean`. `ADefinable.lean` provides
+   `A/Simple.lean` proves the same for the type-raising seed, using the
+   nested sections of `A/SimplePacking.lean`. `A/Definable.lean` provides
    the identity-seeded term as the canonical SKJ term behind an opaque
-   wrapper. `AApplications.lean` derives the callback head rule and
+   wrapper. `A/Applications.lean` derives the callback head rule and
    `GenericABind/ConcreteAdequacy.lean` proves closed-program adequacy,
    including nested and higher-order uses of A.
 

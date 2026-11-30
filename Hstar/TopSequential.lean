@@ -1,8 +1,8 @@
 module
 
-public import Hstar.BohmRigidity
+public import Hstar.Bohm.Rigidity
 import Hstar.ExactStrictness
-import Hstar.HeadReadback
+import Hstar.Head.Readback
 import Mathlib.Data.Fin.VecNotation
 
 /-!

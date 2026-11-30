@@ -1,6 +1,6 @@
 module
 
-public import Hstar.PlotkinAlgebraic
+public import Hstar.Plotkin.Algebraic
 
 /-!
 # Typed SKJ elements are elements of Plotkin's model

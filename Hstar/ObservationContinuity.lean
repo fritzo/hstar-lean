@@ -1,6 +1,6 @@
 module
 
-public import Hstar.HeadExposure
+public import Hstar.Head.Exposure
 public import Hstar.Solvability
 
 /-!

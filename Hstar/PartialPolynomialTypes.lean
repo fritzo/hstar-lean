@@ -1,12 +1,12 @@
 module
 
-import Hstar.PolynomialData
-import Hstar.AApplications
+import Hstar.Polynomial.Data
+import Hstar.A.Applications
 import Hstar.CastComposition
 import Hstar.Div
-public import Hstar.PolynomialTypes
+public import Hstar.Polynomial.Types
 public import Hstar.TypeClosure
-import Hstar.PolynomialComposition
+import Hstar.Polynomial.Composition
 
 /-!
 # Finite partial polynomial signatures

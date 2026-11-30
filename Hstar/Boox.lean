@@ -1,8 +1,8 @@
 module
 
-public import Hstar.PolynomialTypes
+public import Hstar.Polynomial.Types
 public import Hstar.DataConstructors
-public import Hstar.PolynomialErasure
+public import Hstar.Polynomial.Erasure
 
 /-!
 # BOOX: the raw one-field tuple closure

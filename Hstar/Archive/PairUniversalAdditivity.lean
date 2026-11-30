@@ -1,7 +1,7 @@
 module
 
 public import Hstar.UniversalAdditivity
-import Hstar.PairEnumeration
+import Hstar.Pair.Enumeration
 
 /-!
 # An exact common-shape criterion for Church pairs

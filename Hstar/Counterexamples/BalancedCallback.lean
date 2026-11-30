@@ -1,8 +1,8 @@
 module
 
 public import Hstar.NonlinearReconstruction
-public import Hstar.HeadExposure
-import Hstar.PairJoinObstruction
+public import Hstar.Head.Exposure
+import Hstar.Pair.JoinObstruction
 
 /-!
 # A balanced callback cannot always be reconstructed by post lifting

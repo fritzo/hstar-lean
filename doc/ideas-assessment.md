@@ -95,7 +95,7 @@ test, not coverage evidence for arbitrary contexts. An earlier attempt at fuel
 
 The example described as “A does not preserve joins” concerns the function
 returned by A, not A's action on callbacks. A Church pair always preserves
-joins of callbacks. `PairAggregate.lean::generatedPairs_preservesJoin`
+joins of callbacks. `Pair/Aggregate.lean::generatedPairs_preservesJoin`
 checks this for the existing aggregate without assuming linearity of the
 pair components. On the constant callback `λr s.g`, the aggregate returns
 any definable g; consequently its outputs need not preserve joins.

@@ -1,9 +1,9 @@
 module
 
-public import Hstar.SemiSeparation
+public import Hstar.Semi.Separation
 public import Mathlib.Order.GaloisConnection.Defs
 import Hstar.AdjointPairs
-import Hstar.SemiRepair
+import Hstar.Semi.Repair
 
 /-!
 # The opposite arity adjunction and a reconstruction boundary

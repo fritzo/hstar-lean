@@ -1,10 +1,10 @@
 module
 
-import Hstar.AApplications
-public import Hstar.ADefinable
+import Hstar.A.Applications
+public import Hstar.A.Definable
 public import Hstar.TypeClosure
 public import Hstar.TypedCallbacks
-import Hstar.HereditaryCasts
+import Hstar.Hereditary.Casts
 
 /-! Two independently bound atoms in a finite hereditary cast. -/
 

@@ -1,7 +1,7 @@
 module
 
 public import Hstar.GenericABind.Denote
-import Hstar.ClockedStrictness
+import Hstar.Clocked.Strictness
 import Hstar.GenericABind.Approximation
 import Hstar.AdjointPairs
 import Mathlib.Data.List.Forall2

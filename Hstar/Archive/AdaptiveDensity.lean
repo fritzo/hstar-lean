@@ -1,9 +1,9 @@
 module
 
-public import Hstar.AdaptivePairNormal
-import Hstar.BohmApproximation
-import Hstar.MaskDensity
-import Hstar.PairApproximation
+public import Hstar.Adaptive.PairNormal
+import Hstar.Bohm.Approximation
+import Hstar.Mask.Density
+import Hstar.Pair.Approximation
 import Hstar.ZeroCompositeDensity
 
 /-!

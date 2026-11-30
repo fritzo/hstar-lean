@@ -1,10 +1,10 @@
 module
 
-public import Hstar.HeadExposure
-public import Hstar.PairEnumeration
+public import Hstar.Head.Exposure
+public import Hstar.Pair.Enumeration
 import Hstar.AdjointPairs
 import Hstar.Div
-import Hstar.HeadReadback
+import Hstar.Head.Readback
 import Mathlib.Order.BoundedOrder.Lattice
 
 /-!

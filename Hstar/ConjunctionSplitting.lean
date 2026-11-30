@@ -1,9 +1,9 @@
 module
 
-public import Hstar.HeadExposure
+public import Hstar.Head.Exposure
 public import Hstar.DefinableClosure
 import Hstar.GenericHeadTests
-import Hstar.HeadReadback
+import Hstar.Head.Readback
 import Hstar.StrictPairCompleteness
 
 /-! # Conjunction contexts exist exactly for uniformly killable classes

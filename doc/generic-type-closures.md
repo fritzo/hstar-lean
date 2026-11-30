@@ -90,7 +90,7 @@ disambiguation; see [the tuple family](tuple-types.md).
 The previous `Polynomial.Cast` interface states the exact transport
 equation and the A supremum rule through head contexts. The existing finite
 rounding theorem proves closure provided invalid sources are raised to top.
-`PolynomialErasure.lean` discharges that premise for every signature.
+`Polynomial/Erasure.lean` discharges that premise for every signature.
 
 Erase a source f by giving each handler the same answer z, wrapped in as
 many constant-function binders as its payload arity. The finite erasure

@@ -1,7 +1,7 @@
 module
 
-public import Hstar.PairJoinObstruction
-public import Hstar.BohmStrictCallbacks
+public import Hstar.Pair.JoinObstruction
+public import Hstar.Bohm.StrictCallbacks
 
 /-!
 # A sufficient syntactic condition for additive runtime contexts

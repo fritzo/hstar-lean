@@ -1,12 +1,12 @@
 module
 
 public import Hstar.NonlinearReconstruction
-public import Hstar.HeadExposure
+public import Hstar.Head.Exposure
 public import Mathlib.Order.GaloisConnection.Defs
 import Hstar.AdjointPairs
 import Hstar.DeflationCore
 import Hstar.ExactArityClashes
-import Hstar.PairApproximation
+import Hstar.Pair.Approximation
 
 /-!
 # Joining identity with an unequal-arity head forces the bottom section

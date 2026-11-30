@@ -1,7 +1,7 @@
 module
 
 public import Hstar.GeneratedPairs
-import Hstar.SemiSeparation
+import Hstar.Semi.Separation
 
 /-!
 # The self-application / constant-section stress case

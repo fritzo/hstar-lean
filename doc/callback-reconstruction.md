@@ -110,18 +110,18 @@ this step decreases weight would be invalid. A complete witness extraction
 procedure remains to be proved, but the computational measure below now
 justifies cancellation independently of tree size.
 
-`HeadSpineInversion.lean` supplies the semantic part of the computational
+`Head/SpineInversion.lean` supplies the semantic part of the computational
 invariant. A symbolic variable-headed expression uniformly below the
 canonical identity spine must have the same head and arity, and every
 argument is uniformly below its corresponding variable. The arguments
 need not be normal: finite readback followed by demand completeness
 extends the checked eta comparison to arbitrary head expressions.
 
-`ClockedProjection.lean::admissible_cancel_cost` proves that cancellation
+`Clocked/Projection.lean::admissible_cancel_cost` proves that cancellation
 of `r (s x)` strictly shortens every successful head computation, with the
 same pending arguments. `CostDemand` relates supplied argument programs
 while bounding target computation length, retaining duplication and other
-interactions. `ClockedStrictness.lean::admissible_argument_cost` also gives
+interactions. `Clocked/Strictness.lean::admissible_argument_cost` also gives
 a smaller successful computation of the input of a retraction, under a
 finite TOP probe. These results hold for every admissible source pair;
 there is no generated-pair or A completeness premise.
@@ -147,9 +147,9 @@ such a law; the example below shows why that distinction matters.
 
 The joined case uses `JoinedHeadSpine.lean`: identify the two possible heads,
 invert the resulting identity spine, and recover the argument bounds by
-monotonicity. `ClockedSectionJoin.lean` then proves that a successful source
+monotonicity. `Clocked/SectionJoin.lean` then proves that a successful source
 computation of `r (s x ⊔ s y)` yields a strictly shorter successful computation
-of x or y with the same pending arguments. `PairHeadJoin.lean` applies the
+of x or y with the same pending arguments. `Pair/HeadJoin.lean` applies the
 induction hypothesis to that branch and restores the entire joined callback
 at its one exact generated witness. There is no independent choice of pairs
 for the two branches.
