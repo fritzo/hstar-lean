@@ -4,6 +4,8 @@ public import Hstar.TypeIntersection
 public import Hstar.DataConstructors
 import Hstar.BasicTypes
 import Hstar.AdjointPairs
+import Hstar.ConjunctionBounds
+import Hstar.Div
 import Hstar.StrictPairCompleteness
 import Hstar.TypeClosure
 
@@ -188,6 +190,58 @@ theorem div_eq_closure_box_top : div = closure (box TOP) := by
 theorem div_eq_closure_tran_identity_top :
     div = closure (app (app (Algebra.denote .c) I) TOP) :=
   div_eq_closure_box_top
+
+theorem comp_self_eq_bot_iff (f : Behavior) : Algebra.comp f f = BOT ↔ f = BOT := by
+  constructor
+  · intro hh
+    have hb : app f (app f TOP) = BOT := by
+      have h := congrArg (fun t => app t TOP) hh
+      rwa [comp_apply, bot_apply] at h
+    have hs := ((app_mono le_rfl (_root_.bot_le : BOT ≤ app f TOP)).trans_eq hb).antisymm
+      _root_.bot_le
+    by_contra hf
+    have ht := app_top_eq_top_of_strict_of_ne_bot f hs hf
+    rw [ht, ht] at hb
+    exact top_ne_bot hb
+  · rintro rfl
+    apply Algebra.ext
+    intro x
+    change app (Algebra.comp BOT BOT) x = app BOT x
+    simp only [comp_apply, bot_apply]
+
+theorem comp_div_wb : Algebra.comp div (app (Algebra.denote .w) B) = div := by
+  apply Algebra.ext
+  intro f
+  change app (Algebra.comp div (app (Algebra.denote .w) B)) f = app div f
+  have hw : app (app (Algebra.denote .w) B) f = Algebra.comp f f :=
+    Algebra.w_apply B f
+  rw [comp_apply, hw]
+  by_cases hf : f = BOT
+  · rw [hf, (comp_self_eq_bot_iff BOT).mpr rfl]
+  · rw [div_eq_top_of_ne_bot (mt (comp_self_eq_bot_iff f).mp hf), div_eq_top_of_ne_bot hf]
+
+/-- A strict function above a BOT reflector also reflects BOT. -/
+theorem comp_div_eq_of_le_of_comp_div_eq (t h : Behavior) (ht : Algebra.comp div t = div)
+    (hth : t ≤ h) (hh : h ≤ div) : Algebra.comp div h = div := by
+  apply le_antisymm
+  · exact (Algebra.comp_mono le_rfl hh).trans_eq div_is_closure.2
+  · exact ht.ge.trans (Algebra.comp_mono le_rfl hth)
+
+/-- A strict first operand makes substitution above DIV agree with substitution of TOP. -/
+theorem strict_subs_eq_tran_of_div_le (f g : Behavior) (hf : f ≤ div) (hg : div ≤ g) :
+    app (app (Algebra.denote .s) f) g = app (app (Algebra.denote .c) f) TOP := by
+  apply Algebra.ext
+  intro x
+  change Algebra.app (Algebra.app (Algebra.app (Algebra.denote .s) f) g) x =
+    Algebra.app (Algebra.app (Algebra.app (Algebra.denote .c) f) TOP) x
+  rw [Algebra.s_apply, Algebra.c_apply]
+  change app (app f x) (app g x) = app (app f x) TOP
+  by_cases hx : x = BOT
+  · subst x
+    simp only [(le_div_iff_strict _).mp hf, bot_apply]
+  · have htop : TOP ≤ app g x :=
+      (div_eq_top_of_ne_bot hx).ge.trans (app_mono hg le_rfl)
+    rw [_root_.le_top.antisymm htop]
 
 theorem div_section_le_bot (s : Behavior) (hs : Algebra.comp div s ≤ I) : s ≤ BOT :=
   ((admissible_div_iff_bot s).mp hs).le

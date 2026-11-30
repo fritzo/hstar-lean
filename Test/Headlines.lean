@@ -8427,6 +8427,45 @@ info: 'Hstar.Observation.Behavior.div_eq_closure_box_top' depends on axioms: [pr
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.div_eq_closure_box_top
 /--
+info: Hstar.Observation.Behavior.comp_div_wb : Hstar.Algebra.comp Hstar.Observation.Behavior.div
+    ((Hstar.Algebra.denote Hstar.Term.w).app (Hstar.Algebra.denote Hstar.Term.b)) =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.comp_div_wb
+/--
+info: 'Hstar.Observation.Behavior.comp_div_wb' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.comp_div_wb
+/--
+info: Hstar.Observation.Behavior.comp_div_eq_of_le_of_comp_div_eq : ∀ (t h : Hstar.Observation.Behavior),
+  Hstar.Algebra.comp Hstar.Observation.Behavior.div t = Hstar.Observation.Behavior.div →
+    t ≤ h →
+      h ≤ Hstar.Observation.Behavior.div →
+        Hstar.Algebra.comp Hstar.Observation.Behavior.div h = Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.comp_div_eq_of_le_of_comp_div_eq
+/--
+info: 'Hstar.Observation.Behavior.comp_div_eq_of_le_of_comp_div_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.comp_div_eq_of_le_of_comp_div_eq
+/--
+info: Hstar.Observation.Behavior.strict_subs_eq_tran_of_div_le : ∀ (f g : Hstar.Observation.Behavior),
+  f ≤ Hstar.Observation.Behavior.div →
+    Hstar.Observation.Behavior.div ≤ g →
+      ((Hstar.Algebra.denote Hstar.Term.s).app f).app g = ((Hstar.Algebra.denote Hstar.Term.c).app f).app TOP
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.strict_subs_eq_tran_of_div_le
+/--
+info: 'Hstar.Observation.Behavior.strict_subs_eq_tran_of_div_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.strict_subs_eq_tran_of_div_le
+/--
 info: Hstar.Observation.Behavior.subs_b_closure_eq_wb_comp : ((Hstar.Algebra.denote Hstar.Term.s).app
         (Hstar.Algebra.denote Hstar.Term.b)).app
     (((Hstar.Algebra.denote Hstar.Term.s).app (Hstar.Algebra.denote Hstar.Term.b)).app

@@ -4,6 +4,8 @@ public import Hstar.ConjunctionSplitting
 public import Hstar.HeadReadback
 public import Mathlib.Order.Bounds.Defs
 import Hstar.Div
+import Hstar.GenericHeadTests
+import Hstar.JointStrictness
 import Hstar.PairJoinObstruction
 import Hstar.StrictPairCompleteness
 import Mathlib.Data.List.OfFn
@@ -123,6 +125,48 @@ theorem ne_top_iff_killed (f : Behavior) :
   · rintro ⟨n, hn⟩ hf
     rw [hf, applyList_top] at hn
     exact top_ne_bot hn
+
+local notation "BOT" => (Bot.bot : Behavior)
+local notation "TOP" => (Top.top : Behavior)
+
+private def strictTopProbe (f : Code) : Nat → HeadExpr (Fin 2)
+  | 0 => .app (.const f) (.var 0)
+  | n + 1 => .app (strictTopProbe f n) (.var 1)
+
+private theorem strictTopProbe_eval (f : Code) (n : Nat) (env : Fin 2 → Behavior) :
+    (strictTopProbe f n).eval env =
+      applyList (app (ofCode f) (env 0)) (List.replicate n (env 1)) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [strictTopProbe, HeadExpr.eval, ih, ← applyList_snoc, List.replicate_succ']
+    rfl
+
+/-- A strict non-BOT behavior sends TOP to TOP. -/
+theorem app_top_eq_top_of_strict_of_ne_bot (f : Behavior)
+    (hs : app f BOT = BOT) (hf : f ≠ BOT) : app f TOP = TOP := by
+  by_contra ht
+  obtain ⟨n, hn⟩ := (ne_top_iff_killed _).mp ht
+  induction f using Quotient.inductionOn with
+  | h f =>
+    change app (ofCode f) BOT = BOT at hs
+    have hzero : (strictTopProbe f n).eval (HeadExpr.killedEnv 0) = BOT := by
+      rw [strictTopProbe_eval]
+      change applyList (app (ofCode f) BOT) (List.replicate n TOP) = BOT
+      rw [hs, applyList_bot]
+    have hone : (strictTopProbe f n).eval (HeadExpr.killedEnv 1) = BOT := by
+      rw [strictTopProbe_eval]
+      change applyList (app (ofCode f) TOP) (List.replicate n BOT) = BOT
+      exact hn
+    have hk (i : Fin 2) : (strictTopProbe f n).eval (HeadExpr.killedEnv i) = BOT := by
+      refine Fin.cases hzero ?_ i
+      intro j
+      have hj : j = 0 := Subsingleton.elim _ _
+      subst j
+      exact hone
+    have hb := (strictTopProbe f n).bot_of_all_killed (by decide) hk (fun _ => TOP)
+    rw [strictTopProbe_eval] at hb
+    exact hf ((applyList_top_eq_bot_iff 1 _).mp ((applyList_top_eq_bot_iff n _).mp hb))
 
 /-- Uniform killability means one common upper bound strictly below TOP. -/
 theorem uniformlyKillable_iff_exists_upper (X : Set Behavior) :
