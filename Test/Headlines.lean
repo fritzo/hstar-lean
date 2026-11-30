@@ -8548,6 +8548,65 @@ info: 'Hstar.PomagmaRules.s_comp_sup_k' depends on axioms: [propext, Quot.sound]
 #guard_msgs in
 #print axioms Hstar.PomagmaRules.s_comp_sup_k
 /--
+info: Hstar.Observation.Behavior.aBind_replace_comp_by_identity : ∀ (f : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.aConstructor.app
+      (((Hstar.Algebra.denote Hstar.Term.s).app (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.s) f)).app
+        (Hstar.Algebra.denote Hstar.Term.b)) =
+    Hstar.Observation.Behavior.aConstructor.app
+      (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.c) f)).app
+        (Hstar.Algebra.denote Hstar.Term.identity))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aBind_replace_comp_by_identity
+/--
+info: 'Hstar.Observation.Behavior.aBind_replace_comp_by_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aBind_replace_comp_by_identity
+/--
+info: Hstar.Observation.Behavior.aBind_exact_retraction_top : ∀ (f : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.aConstructor.app
+      (((Hstar.Algebra.denote Hstar.Term.s).app (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.c) f)).app
+        (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.identity)).app TOP)) =
+    Hstar.Observation.Behavior.aConstructor.app
+      (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.c) f)).app TOP)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aBind_exact_retraction_top
+/--
+info: 'Hstar.Observation.Behavior.aBind_exact_retraction_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aBind_exact_retraction_top
+/--
+info: Hstar.Observation.Behavior.aBind_exact_retraction_div : ∀ (f : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.aConstructor.app
+      (((Hstar.Algebra.denote Hstar.Term.s).app (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.c) f)).app
+        Hstar.Observation.Behavior.div) =
+    Hstar.Observation.Behavior.aConstructor.app
+      (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.c) f)).app TOP)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aBind_exact_retraction_div
+/--
+info: 'Hstar.Observation.Behavior.aBind_exact_retraction_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aBind_exact_retraction_div
+/--
+info: Hstar.Observation.Behavior.comp_b_eq_div_of_maaybe_le : ∀ (f : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.rawMaaybe ≤ f →
+    f ≤ Hstar.Observation.Behavior.div →
+      Hstar.Algebra.comp f (Hstar.Algebra.denote Hstar.Term.b) = Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.comp_b_eq_div_of_maaybe_le
+/--
+info: 'Hstar.Observation.Behavior.comp_b_eq_div_of_maaybe_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.comp_b_eq_div_of_maaybe_le
+/--
 info: Hstar.Observation.Behavior.aBind_pair_composition : ∀ (f : Hstar.Observation.Behavior),
   Hstar.Observation.Behavior.aConstructor.app
       (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.b).app Hstar.Observation.Behavior.aConstructor)

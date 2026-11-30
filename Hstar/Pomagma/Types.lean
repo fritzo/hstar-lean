@@ -10,6 +10,10 @@ public import Hstar.Sum
 public import Hstar.Unit
 import Hstar.Pomagma.Combinators
 import Hstar.Polynomial.Composition
+import Hstar.AdjointPairs
+import Hstar.ConjunctionBounds
+import Hstar.Div
+import Hstar.StrictPairCompleteness
 
 /-!
 # Concrete cast theorems in the source theory's syntax
@@ -279,6 +283,66 @@ theorem rawMaaybe_eq_abind :
   change app (app (app (maaybeTransport r s) f) x) y = _
   simp only [maaybeTransport_apply, comp_apply, cb_app, b_eval, subs_apply]
   rfl
+
+private theorem bot_of_b_app_le_maaybe_envelope (x : Behavior)
+    (hx : app B x ≤ maaybeEnvelope) : x = BOT := by
+  have hs : app x BOT = BOT := by
+    have h := app_mono (app_mono hx (le_refl BOT)) (le_refl BOT)
+    rw [b_eval, maaybeEnvelope_apply, bot_apply, bot_apply, sup_idem] at h
+    exact h.antisymm _root_.bot_le
+  by_contra hn
+  have ht := app_top_eq_top_of_strict_of_ne_bot x hs hn
+  -- These handlers make B x produce TOP and the envelope produce BOT at DIV.
+  let p := TRAN(I, BOT)
+  let u := COMP div p
+  let v := app K p
+  have hp (z : Behavior) : app p z = app z BOT := by
+    change app TRAN(I, BOT) z = _
+    rw [tran_apply, identity_apply]
+  have hv (z : Behavior) : app v z = p := k_apply p z
+  have hnb : p ≠ BOT := by
+    intro he
+    have h := congrArg (fun z => app z TOP) he
+    rw [hp, top_apply, bot_apply] at h
+    exact top_ne_bot h
+  have huv : app u v = TOP := by
+    change app (COMP div p) v = TOP
+    rw [comp_apply, hp, hv, div_eq_top_of_ne_bot hnb]
+  have hud : app u div = BOT := by
+    change app (COMP div p) div = BOT
+    rw [comp_apply, hp, div_bot, div_bot]
+  have hvd : app (app v TOP) div = BOT := by
+    rw [hv, hp, div_bot]
+  have h := app_mono (app_mono (app_mono hx (le_refl u)) (le_refl v)) (le_refl div)
+  rw [b_eval, huv, ht, top_apply, maaybeEnvelope_apply, sup_app, hud, hvd, sup_idem] at h
+  exact top_ne_bot (h.antisymm _root_.bot_le)
+
+private theorem b_app_bot_eq_bot : app B BOT = BOT := by
+  apply ext
+  intro y
+  apply ext
+  intro z
+  simp only [b_eval, bot_apply]
+
+/-- Composing the raw MAAYBE cast with B gives DIV. -/
+theorem comp_rawMaaybe_b_eq_div : COMP rawMaaybe B = div := by
+  apply ext
+  intro x
+  rw [comp_apply]
+  by_cases hx : x = BOT
+  · subst x
+    rw [b_app_bot_eq_bot]
+    exact maaybeCast.bot.trans div_bot.symm
+  · rw [rawMaaybe_raise_of_not_le_envelope (mt (bot_of_b_app_le_maaybe_envelope x) hx),
+      div_eq_top_of_ne_bot hx]
+
+/-- A strict function above the raw MAAYBE cast also composes with B to DIV. -/
+theorem comp_b_eq_div_of_maaybe_le (f : Behavior) (hm : rawMaaybe ≤ f) (hf : f ≤ div) :
+    COMP f B = div := by
+  apply le_antisymm
+  · have hb := (le_div_iff_strict _).mpr b_app_bot_eq_bot
+    exact (Algebra.comp_mono hf hb).trans_eq div_is_closure.2
+  · exact comp_rawMaaybe_b_eq_div.ge.trans (Algebra.comp_mono hm le_rfl)
 
 theorem rawProod_eq_abind :
     rawProod = app aConstructor (COMP (app CB (COMP CB (COMP B B))) (COMP B B)) := by

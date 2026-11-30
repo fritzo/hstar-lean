@@ -6,6 +6,8 @@ import Hstar.A.Basis
 import Hstar.A.Join
 import Hstar.A.Reduction
 import Hstar.Pomagma.Combinators
+import Hstar.ConjunctionBounds
+import Hstar.StrictPairCompleteness
 
 /-!
 # The source ABIND sequents over concrete behaviors
@@ -58,6 +60,39 @@ theorem aBind_comp_reverse (f : Behavior) :
       intro x
       simp only [comp_apply, top_apply]
     simpa only [applyList, he, hcomp] using h
+
+/-- A can substitute I for the composition of its bound retraction and section. -/
+theorem aBind_replace_comp_by_identity (f : Behavior) :
+    app A SUBS(COMP S f, B) = app A TRAN(COMP C f, I) := by
+  apply aConstructor_eq_of_eq_on_exact_pairs
+  intro r s h
+  rw [subs_apply, comp_apply, subs_apply, tran_apply, comp_apply, tran_apply]
+  change app (app (app f r) s) (COMP r s) = app (app (app f r) s) I
+  rw [h]
+
+private theorem exact_pair_retraction_ne_bot {r s : Behavior} (h : COMP r s = I) :
+    r ≠ BOT := by
+  intro hr
+  have ht := congrArg (fun z => app z TOP) h
+  rw [comp_apply, identity_apply, hr, bot_apply] at ht
+  exact top_ne_bot ht.symm
+
+/-- Under A, applying the retraction to TOP gives TOP in the callback. -/
+theorem aBind_exact_retraction_top (f : Behavior) :
+    app A SUBS(COMP C f, TRAN(I, TOP)) = app A TRAN(COMP C f, TOP) := by
+  apply aConstructor_eq_of_eq_on_exact_pairs
+  intro r s h
+  have hr := app_top_eq_top_of_strict_of_ne_bot r (admissible_strict h.le)
+    (exact_pair_retraction_ne_bot h)
+  simp only [subs_apply, comp_apply, tran_apply, identity_apply, hr]
+
+/-- Under A, applying DIV to the retraction gives TOP in the callback. -/
+theorem aBind_exact_retraction_div (f : Behavior) :
+    app A SUBS(COMP C f, div) = app A TRAN(COMP C f, TOP) := by
+  apply aConstructor_eq_of_eq_on_exact_pairs
+  intro r s h
+  simp only [subs_apply, comp_apply, tran_apply,
+    div_eq_top_of_ne_bot (exact_pair_retraction_ne_bot h)]
 
 theorem aBind_retraction (f : Behavior) :
     app A (Algebra.comp K f) = app f div := by

@@ -72,7 +72,7 @@ guided tour see [the module guide](modules.md).
 | 13 | [`Hstar.GenericABind.Projection`](../Hstar/GenericABind/Projection.lean) | 135 | Projections of scoped terms into raw code templates. |
 | 13 | [`Hstar.GenericABind.Semantics`](../Hstar/GenericABind/Semantics.lean) | 136 | Interpret the extended syntax with a supplied binder. |
 | 13 | [`Hstar.GenericHeadEvaluation`](../Hstar/GenericHeadEvaluation.lean) | 1 | A bounded evaluator producing generic head certificates |
-| 13 | [`Hstar.JointStrictness`](../Hstar/JointStrictness.lean) | 5 | Uniform strictness in two independent untyped holes is degenerate |
+| 13 | [`Hstar.JointStrictness`](../Hstar/JointStrictness.lean) | 7 | Uniform strictness in two independent untyped holes is degenerate |
 | 13 | [`Hstar.NormalReadback`](../Hstar/NormalReadback.lean) | 281 | Normal readback for finite demands |
 | 13 | [`Hstar.ShapeWitnesses`](../Hstar/ShapeWitnesses.lean) | 5 | Finite witnesses and symbolic templates for head shapes |
 | 14 | [`Hstar.Bohm.Cover`](../Hstar/Bohm/Cover.lean) | 271 | Observational Böhm approximation |
@@ -98,7 +98,7 @@ guided tour see [the module guide](modules.md).
 | 16 | [`Hstar.PermutationReconstruction`](../Hstar/PermutationReconstruction.lean) | 217 | Complete reconstruction of permutation head forms |
 | 16 | [`Hstar.StrictPairCompleteness`](../Hstar/StrictPairCompleteness.lean) | 268 | Completeness with DIV as retraction |
 | 17 | [`Hstar.Bohm.NaryEta`](../Hstar/Bohm/NaryEta.lean) | 213 | Finite eta expansion and comparison at arbitrary arity. |
-| 17 | [`Hstar.ConjunctionSplitting`](../Hstar/ConjunctionSplitting.lean) | 4 | Conjunction contexts exist exactly for uniformly killable classes |
+| 17 | [`Hstar.ConjunctionSplitting`](../Hstar/ConjunctionSplitting.lean) | 6 | Conjunction contexts exist exactly for uniformly killable classes |
 | 17 | [`Hstar.ContinuationClosure`](../Hstar/ContinuationClosure.lean) | 3 | Joining continuation retractions while keeping their section fixed |
 | 17 | [`Hstar.Pair.Aggregate`](../Hstar/Pair/Aggregate.lean) | 4 | Join preservation by a Church-pair aggregate |
 | 17 | [`Hstar.Semi.Separation`](../Hstar/Semi/Separation.lean) | 260 | Finite generated clash witnesses for SEMI |
@@ -107,7 +107,7 @@ guided tour see [the module guide](modules.md).
 | 18 | [`Hstar.Archive.ConjunctionMany`](../Hstar/Archive/ConjunctionMany.lean) | 0 | Finite convergence conjunction needs all but one class to be killable |
 | 18 | [`Hstar.Archive.QuotedPairs`](../Hstar/Archive/QuotedPairs.lean) | 0 | Certified constructions with quoted sections |
 | 18 | [`Hstar.ArityAdjoints`](../Hstar/ArityAdjoints.lean) | 216 | The opposite arity adjunction and a reconstruction boundary |
-| 18 | [`Hstar.ConjunctionBounds`](../Hstar/ConjunctionBounds.lean) | 2 | Finite greatest killable bounds and the limit of identity extraction |
+| 18 | [`Hstar.ConjunctionBounds`](../Hstar/ConjunctionBounds.lean) | 4 | Finite greatest killable bounds and the limit of identity extraction |
 | 18 | [`Hstar.ContinuationCoverage`](../Hstar/ContinuationCoverage.lean) | 1 | Continuation retractions beyond tuple arities |
 | 18 | [`Hstar.Eta.Errors`](../Hstar/Eta/Errors.lean) | 256 | Bubbling errors through finite eta patterns |
 | 18 | [`Hstar.FirstOrderReconstruction`](../Hstar/FirstOrderReconstruction.lean) | 169 | Complete reconstruction of heads with vars and observation constants |

@@ -75,6 +75,47 @@ theorem aConstructor_head_le_iff_widthPair (f : Behavior) (xs : List Behavior) (
     rw [widthPair, pair_apply] at hn
     exact (traces_le_iff _ _).mpr (h n) hn
 
+/-- Every basis pair is an exact retraction and section. -/
+theorem widthPair_exact (n : Nat) :
+    Algebra.comp (retract aConstructor n) (idSec n) =
+      (Algebra.denote Term.identity : Behavior) := by
+  induction n with
+  | zero =>
+    exact Algebra.identity_comp _
+  | succ n ih =>
+    apply Algebra.ext
+    intro x
+    change app (Algebra.comp (retract aConstructor (n + 1)) (idSec (n + 1))) x =
+      app (Algebra.denote Term.identity) x
+    rw [Behavior.comp_apply, Behavior.identity_apply]
+    apply le_antisymm
+    · exact (Algebra.admissible_iff _ _).mp (widthPair_admissible (n + 1)) x
+    · rw [ASimpleIdentity.retract_succ_apply]
+      apply le_sup_of_le_left
+      let top : Behavior := Top.top
+      have hs : app (app (idSec (n + 1)) x) top =
+          app (idSec n) (Algebra.pair x top) :=
+        ASimple.sectionStep_apply _ _ _
+      have hi := congrArg (fun f => app f (Algebra.pair x top)) ih
+      rw [Behavior.comp_apply, Behavior.identity_apply] at hi
+      rw [hs, hi, ASimple.pair_kk]
+
+/-- Callbacks that agree on exact pairs have the same value under A. -/
+theorem aConstructor_eq_of_eq_on_exact_pairs (f g : Behavior)
+    (h : ∀ r s, Algebra.comp r s = Algebra.denote Term.identity →
+      app (app f r) s = app (app g r) s) : app aConstructor f = app aConstructor g := by
+  apply le_antisymm
+  · apply (aConstructor_head_le_iff_widthPair f [] _).mpr
+    intro n
+    change app (app f (retract aConstructor n)) (idSec n) ≤ app aConstructor g
+    rw [h _ _ (widthPair_exact n)]
+    exact (aConstructor_head_le_iff_widthPair g [] _).mp le_rfl n
+  · apply (aConstructor_head_le_iff_widthPair g [] _).mpr
+    intro n
+    change app (app g (retract aConstructor n)) (idSec n) ≤ app aConstructor f
+    rw [← h _ _ (widthPair_exact n)]
+    exact (aConstructor_head_le_iff_widthPair f [] _).mp le_rfl n
+
 /-- Admissible pairs are closed under widening with `a := A`:
 `A r s. f r+ s+ ⊑ A f`, where `r+ = λu. r (u TOP) K ⊔ A r' s'. r (u (s' ⊥)) (K r')`
 and `s+ = λx y. s ⟨x, y⟩`. Stated for any `g` that computes the widened callback. -/
