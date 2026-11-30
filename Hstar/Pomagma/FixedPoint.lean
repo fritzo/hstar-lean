@@ -1,7 +1,7 @@
 module
 
 public import Hstar.LeastFixedPoint
-import Hstar.PomagmaCombinators
+import Hstar.Pomagma.Combinators
 
 /-!
 # Operational leastness of Pomagma's Turing combinator

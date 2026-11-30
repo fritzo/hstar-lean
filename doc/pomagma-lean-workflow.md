@@ -45,7 +45,7 @@ or an interrupted Lean run before comparing coverage.
    `box`. A theorem stated with `Algebra.app`, `Algebra.pair`, or
    a named cast helper can be mathematically identical while search
    misses it. Explicitly check the bridge and keep it in a module
-   imported publicly by `Hstar.PomagmaRules`. The verifier imports that
+   imported publicly by `Hstar.Pomagma.Rules`. The verifier imports that
    entry point and a few focused modules, so a theorem visible under
    `import Hstar` can still be out of the verifier's search scope.
    Keep intentional re-exports for downstream proof search with
@@ -84,7 +84,7 @@ across the inventory. For example, `fixed_comp` closes a rolling
 fixed-point goal in one application. Adding it to a simplifier can keep
 rotating the factors and prevent later proof search from running.
 
-In Hstar, build `Hstar.PomagmaRules`, replay the proof modules with
+In Hstar, build `Hstar.Pomagma.Rules`, replay the proof modules with
 `lake env leanchecker --fresh`, and pin important new statements and
 their axiom lists through `scripts/headlines.py`. Regenerate
 `doc/module-index.md` and run `lake test`. The checker accepts
@@ -144,8 +144,8 @@ shorter one inside the family. For Turing's combinator, exposing the
 recursive call in a successful observation also takes head steps. The
 shared `guarded_le_prefixed` replay transfers those observations to
 any prefixed point and proves leastness.
-[PomagmaDivergence.lean](../Hstar/PomagmaDivergence.lean),
-[PomagmaFixedPoint.lean](../Hstar/PomagmaFixedPoint.lean)
+[Pomagma/Divergence.lean](../Hstar/Pomagma/Divergence.lean),
+[Pomagma/FixedPoint.lean](../Hstar/Pomagma/FixedPoint.lean)
 
 ## Profiling proof search
 

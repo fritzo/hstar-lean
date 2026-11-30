@@ -3,12 +3,12 @@ module
 public import Hstar.PartialPolynomialTypes
 -- Pomagma's generated obligations discover these lemmas through proof search.
 public import Hstar.ClosureLaws -- shake: keep
-public import Hstar.PomagmaBinder -- shake: keep
-public import Hstar.PomagmaCombinators -- shake: keep
-public import Hstar.PomagmaDivergence -- shake: keep
-public import Hstar.PomagmaFixedPoint -- shake: keep
+public import Hstar.Pomagma.Binder -- shake: keep
+public import Hstar.Pomagma.Combinators -- shake: keep
+public import Hstar.Pomagma.Divergence -- shake: keep
+public import Hstar.Pomagma.FixedPoint -- shake: keep
 public import Hstar.FixedPointUniqueness -- shake: keep
-public import Hstar.PomagmaTypes -- shake: keep
+public import Hstar.Pomagma.Types -- shake: keep
 import Hstar.TypeConstructionExamples
 import Hstar.CastComposition
 import Hstar.PolynomialComposition

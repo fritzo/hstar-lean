@@ -263,7 +263,7 @@ full equality uses finite solvability traces and a definable continuation
 for each trace.
 
 The new common-shape lead is settled for Church pairs in
-`Hstar/PairUniversalAdditivity.lean`:
+`Hstar/Archive/PairUniversalAdditivity.lean`:
 
 ```text
 UniversallyAdditive ⟨r,s⟩ ⟨r',s'⟩
@@ -301,8 +301,8 @@ Review commands:
 
 ```sh
 lake build
-lake env leanchecker Hstar.SearchObservers Hstar.SearchOccurrences Hstar.TypedSearchOccurrences Hstar.SearchSudokuPattern
-lake env leanchecker --fresh Hstar.SearchSudokuPattern
+lake env leanchecker Hstar.SearchObservers Hstar.SearchOccurrences Hstar.TypedSearchOccurrences Hstar.Archive.SearchSudokuPattern
+lake env leanchecker --fresh Hstar.Archive.SearchSudokuPattern
 lake test
 ```
 

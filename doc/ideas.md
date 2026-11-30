@@ -155,7 +155,7 @@ Thus one Church pair can support different arities at different uses of
 its retraction. This pair has not been added to the original generator set.
 `continuationArity_join_observation` also gives a finite example where the
 joined R₀/R₁ passes `r r BOT TOP` and both separate retractions fail it.
-The stored-section rule itself is implemented in `QuotedPairs.lean` with
+The stored-section rule itself is implemented in `Archive/QuotedPairs.lean` with
 admissibility certificates, but not yet a verified SKJ enumeration interpreter.
 
 ## 4. Indexing by sections, and the r/s asymmetry

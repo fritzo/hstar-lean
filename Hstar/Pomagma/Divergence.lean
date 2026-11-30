@@ -4,7 +4,7 @@ public import Hstar.DataConstructors
 public import Hstar.LeastFixedPoint
 import Hstar.ClosedHeadLoops
 import Hstar.GenericABindFullAdequacy
-import Hstar.PomagmaCombinators
+import Hstar.Pomagma.Combinators
 
 /-!
 # Divergence equations from Pomagma's SK theory

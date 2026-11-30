@@ -411,7 +411,7 @@ not a proof of general amalgamation or of the original candidate's coverage.
 law from the possible nonlinearity of its outputs; the misleading old-note
 heading has been corrected.
 
-`QuotedPairs.lean` implements finite certificates with stored section code.
+`Archive/QuotedPairs.lean` implements finite certificates with stored section code.
 Its syntactic sharing check permits joining retractions and carries a proof
 of admissibility for every successful construction; instrumented output
 codes can be erased to finite SKJ. A finite SKJ interpreter for the whole
@@ -426,7 +426,7 @@ tested fixed-section coverage rather than building a quotation interpreter.
 `ContinuationCoverage.lean` refutes greatestness of the entire tuple-arity
 closure by the exact discard retraction `q ↦ q K BOT`, and checks a genuinely
 nonlinear nesting move retaining the continuation section.
-`ContinuationSaturation.lean` gives a finite exact pair covering all old
+`Archive/ContinuationSaturation.lean` gives a finite exact pair covering all old
 generated-pair queries, tuple arities, nesting, and shared joins. It strictly
 extends the arity closure, but its stated coverage is a generated fragment;
 general reconstruction of admissible finite normal interactions remains

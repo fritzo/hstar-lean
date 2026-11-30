@@ -238,7 +238,7 @@ is not used as general hole substitution.
    `Bohm.robustArgs_iff_of_strict` discharges the original context hypotheses;
    `Bohm.robustArgs_iff_finite` and `Bohm.singleBranch_robust_iff` give the
    restricted-input equivalence and single-branch corollary.
-6. [`RobustContextExamples.lean`](../Hstar/RobustContextExamples.lean):
+6. [`Tests/RobustContext.lean`](../Hstar/Tests/RobustContext.lean):
    the table's examples, BOT, joins inside arguments, ignored binders,
    trailing arguments, and the boundary with TOP-containing contexts.
 
@@ -251,11 +251,11 @@ modules, and fresh replay of the example module all pass. The example
 module imports all new proof modules. Reproduce the checks with:
 
 ```sh
-lake build Hstar.RobustContextExamples
+lake build Hstar.Tests.RobustContext
 lake build
 lake env leanchecker Hstar.BohmStrictCallbacks
-lake env leanchecker Hstar.RobustContextExamples
-lake env leanchecker --fresh Hstar.RobustContextExamples
+lake env leanchecker Hstar.Tests.RobustContext
+lake env leanchecker --fresh Hstar.Tests.RobustContext
 ```
 
 The axiom audit of `robustArgs_iff_of_strict`, `robustArgs_iff_finite`,
@@ -267,7 +267,7 @@ unchecked evaluation shortcuts. Reproduce the audit with:
 
 ```sh
 cat > /tmp/hstar-robust-axioms.lean <<'EOF'
-import Hstar.RobustContextExamples
+import Hstar.Tests.RobustContext
 #print axioms Hstar.Bohm.robustArgs_iff_of_strict
 #print axioms Hstar.Bohm.robustArgs_iff_finite
 #print axioms Hstar.Bohm.singleBranch_robust_iff
@@ -535,7 +535,7 @@ arguments for exposing binders. In particular, `none` is never used to
 prove divergence. `HeadExpr.no_head_diverges` instead assumes absence of
 *every* finite symbolic head certificate.
 
-[`RuntimeShapeExamples.lean`](../Hstar/RuntimeShapeExamples.lean) checks the
+[`Tests/RuntimeShapes.lean`](../Hstar/Tests/RuntimeShapes.lean) checks the
 passing box-chain vector and failing mixed vector from R1 on the actual
 compiled source term. It also checks binder-dependent payloads, joins of
 same-shape witnesses, shape-relative strictness of both holes, and a genuine
@@ -548,10 +548,10 @@ axiom audit all pass. The final runtime example module imports every new
 proof module. Reproduce the checks with:
 
 ```sh
-lake build Hstar.RuntimeShapeExamples
+lake build Hstar.Tests.RuntimeShapes
 lake build
-lake env leanchecker Hstar.RuntimeShapeExamples
-lake env leanchecker --fresh Hstar.RuntimeShapeExamples
+lake env leanchecker Hstar.Tests.RuntimeShapes
+lake env leanchecker --fresh Hstar.Tests.RuntimeShapes
 ```
 
 The audited runtime equivalence, counterexamples, divergence, strictness,
@@ -563,7 +563,7 @@ the main runtime audit with:
 
 ```sh
 cat > /tmp/hstar-runtime-axioms.lean <<'EOF'
-import Hstar.RuntimeShapeExamples
+import Hstar.Tests.RuntimeShapes
 #print axioms Hstar.RuntimeShapes.pass_iff_all_shapes
 #print axioms Hstar.RuntimeShapes.fail_counterexample
 #print axioms Hstar.RuntimeShapes.no_head_diverges

@@ -184,7 +184,7 @@ each fixed point by coverage with finite typed terms below it.
 Review with:
 
 ```sh
-lake build Hstar.HereditaryRepair Hstar.HereditaryPrenex
-lake env leanchecker --fresh Hstar.HereditaryRepair
-lake env leanchecker --fresh Hstar.HereditaryPrenex
+lake build Hstar.Archive.HereditaryRepair Hstar.Archive.HereditaryPrenex
+lake env leanchecker --fresh Hstar.Archive.HereditaryRepair
+lake env leanchecker --fresh Hstar.Archive.HereditaryPrenex
 ```

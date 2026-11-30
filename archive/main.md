@@ -278,7 +278,7 @@ After your review, I’d begin with the derived combinators and basic abstractio
 >
 > <details><summary>Explored 4 files, 2 searches</summary>
 >
-> - Searched for `def |theorem |structure ` in `Closure.lean`
+> - Searched for `def |theorem |structure ` in `ForMathlib/Closure.lean`
 > - Searched for `CACHE|cache|post_update` in `lakefile.lean`
 > - Read `./.lake/packages/mathlib/Mathlib/Order/FixedPoints.lean`
 > - Read `./.lake/packages/mathlib/Mathlib/Order/Closure.lean`
@@ -290,7 +290,7 @@ After your review, I’d begin with the derived combinators and basic abstractio
 > - Ran `lake exe cache get Mathlib/Order/Closure.lean Mathlib/Order/FixedPoints.lean`
 >
 > - Wrote `./Hstar.lean` (+1 -0)
-> - Wrote `./Hstar/Closure.lean` (+130 -0)
+> - Wrote `./Hstar/ForMathlib/Closure.lean` (+130 -0)
 >
 > - Ran `lake exe cache --help`
 >
@@ -317,7 +317,7 @@ After your review, I’d begin with the derived combinators and basic abstractio
 > </details>
 >
 > - Wrote `./Hstar.lean` (+8 -6)
-> - Wrote `./Hstar/Closure.lean` (+8 -4)
+> - Wrote `./Hstar/ForMathlib/Closure.lean` (+8 -4)
 >
 > - Ran `lake build`
 >
@@ -342,7 +342,7 @@ After your review, I’d begin with the derived combinators and basic abstractio
 >
 > - Ran `lake build`
 >
-> - Wrote `./Hstar/Closure.lean` (+6 -0)
+> - Wrote `./Hstar/ForMathlib/Closure.lean` (+6 -0)
 >
 > - Ran `lake build`
 >
@@ -366,7 +366,7 @@ After your review, I’d begin with the derived combinators and basic abstractio
 > EOF
 > lake env lean tmp/check.lean`
 >
-> - Wrote `./Hstar/Closure.lean` (+1 -1)
+> - Wrote `./Hstar/ForMathlib/Closure.lean` (+1 -1)
 >
 > - Ran `lake build`
 >
@@ -398,7 +398,7 @@ After your review, I’d begin with the derived combinators and basic abstractio
 >
 > - Ran `git diff --check; git diff --stat`
 >
-> - Ran `git add Hstar.lean Hstar/Syntax.lean Hstar/Reduction.lean Hstar/Abstraction.lean Hstar/Combinators.lean Hstar/FixedPoint.lean Hstar/Closure.lean lakefile.toml lake-manifest.json README.md doc/proof-plan.md doc/closures.md`
+> - Ran `git add Hstar.lean Hstar/Syntax.lean Hstar/Reduction.lean Hstar/Abstraction.lean Hstar/Combinators.lean Hstar/FixedPoint.lean Hstar/ForMathlib/Closure.lean lakefile.toml lake-manifest.json README.md doc/proof-plan.md doc/closures.md`
 >
 > - Ran `git commit -m 'Prove corrected closure and intersection laws with Mathlib'`
 >
@@ -412,11 +412,11 @@ After your review, I’d begin with the derived combinators and basic abstractio
 > - Ran `rg -n 'theorem.*(directed|Directed)|lemma.*(directed|Directed)|IsGreatest' .lake/packages/mathlib/Mathlib/Data/Set/Finite* .lake/packages/mathlib/Mathlib/Order/Directed* | head -90`
 >
 > - Wrote `./Hstar.lean` (+1 -0)
-> - Wrote `./Hstar/ClosureCounterexample.lean` (+98 -0)
+> - Wrote `./Hstar/Counterexamples/ReversedClosure.lean` (+98 -0)
 >
 > - Ran `lake build`
 >
-> - Wrote `./Hstar/ClosureCounterexample.lean` (+5 -2)
+> - Wrote `./Hstar/Counterexamples/ReversedClosure.lean` (+5 -2)
 >
 > - Ran `lake build`
 >
@@ -447,7 +447,7 @@ After your review, I’d begin with the derived combinators and basic abstractio
 > <details><summary>Ran 5 commands</summary>
 >
 > - Ran `git diff --check; git status --short`
-> - Ran `git add Hstar.lean Hstar/ClosureCounterexample.lean README.md doc/proof-plan.md doc/closures.md`
+> - Ran `git add Hstar.lean Hstar/Counterexamples/ReversedClosure.lean README.md doc/proof-plan.md doc/closures.md`
 > - Ran `git commit -m 'Disprove reversed closure recursion with a continuous counterexample'`
 > - Ran `git branch -d codex/verified-abstraction`
 > - Ran `git status --short --branch; git log -4 --oneline; git show --stat --oneline HEAD`
@@ -476,7 +476,7 @@ The [updated plan](./doc/proof-plan.md) records progress. **DIV, SEMI, and A def
 >
 > <details><summary>Explored 3 files, 2 searches, ran a command</summary>
 >
-> - Ran `git status --short --branch; cat doc/proof-plan.md; cat Hstar/Closure.lean; rg --files -g 'AGENTS.md'`
+> - Ran `git status --short --branch; cat doc/proof-plan.md; cat Hstar/ForMathlib/Closure.lean; rg --files -g 'AGENTS.md'`
 >
 > <details><summary>Explored 3 files, 2 searches</summary>
 >
@@ -1066,7 +1066,7 @@ The main goal remains active; I’m continuing toward those results.
 > - Wrote `./Hstar/Abstraction.lean` (+6 -0)
 > - Wrote `./Hstar/Algebra.lean` (+7 -0)
 > - Wrote `./Hstar/LambdaKappa.lean` (+103 -0)
-> - Wrote `./Hstar/Separation.lean` (+46 -0)
+> - Wrote `./Hstar/Archive/Separation.lean` (+46 -0)
 >
 > - Ran `lake build`
 >
@@ -1116,7 +1116,7 @@ The main goal remains active; I’m continuing toward those results.
 >
 > - Ran `git diff --check; git status --short`
 >
-> - Ran `git add Hstar.lean Hstar/Abstraction.lean Hstar/Algebra.lean Hstar/Observation.lean Hstar/FixedPointApproximation.lean Hstar/Separation.lean Hstar/LambdaKappa.lean README.md doc/proof-plan.md doc/observations.md`
+> - Ran `git add Hstar.lean Hstar/Abstraction.lean Hstar/Algebra.lean Hstar/Observation.lean Hstar/FixedPointApproximation.lean Hstar/Archive/Separation.lean Hstar/LambdaKappa.lean README.md doc/proof-plan.md doc/observations.md`
 >
 > - Ran `git commit -m 'Prove contextual finite unfolding and prepare Bohm separation syntax'`
 >
@@ -1148,7 +1148,7 @@ The main goal remains active. Next is the safe-probe completeness argument for `
 > <details><summary>Ran 2 commands</summary>
 >
 > - Ran `cat Hstar/FixedPointApproximation.lean; sed -n '1,170p' Hstar/DefinableClosure.lean; tail -80 doc/proof-plan.md`
-> - Ran `git status --short --branch; cat Hstar/LambdaKappa.lean Hstar/Separation.lean; cat doc/candidate.md`
+> - Ran `git status --short --branch; cat Hstar/LambdaKappa.lean Hstar/Archive/Separation.lean; cat doc/candidate.md`
 >
 > </details>
 >
@@ -2765,7 +2765,7 @@ Builds, kernel checks, and axiom audits pass. No placeholder proofs or added cal
 > <details><summary>Explored 5 files, a search</summary>
 >
 > - Read `./Hstar/SemiCandidate.lean`
-> - Read `./Hstar/Separation.lean`
+> - Read `./Hstar/Archive/Separation.lean`
 > - Read `./Hstar/PairEnumeration.lean`
 > - Read `./Hstar/GeneratedPairs.lean`
 > - Read `./Hstar/BohmCover.lean`
@@ -3308,22 +3308,22 @@ Builds, kernel checks, and axiom audits pass. No placeholder proofs or added cal
 > - Wrote `./Hstar/ContinuationClosure.lean` (+0 -2)
 > - Ran `lake build Hstar.ContinuationClosure`
 > - Wrote `./Hstar.lean` (+1 -0)
-> - Wrote `./Hstar/QuotedPairs.lean` (+130 -0)
-> - Ran `lake build Hstar.QuotedPairs`
+> - Wrote `./Hstar/Archive/QuotedPairs.lean` (+130 -0)
+> - Ran `lake build Hstar.Archive.QuotedPairs`
 > - Ran `lake exe pairSearch 3 3000 guarded-scan 1000 > tmp/guarded-scan-depth3-fuel3000-1000.txt`
 > - Ran `tail -7 tmp/guarded-scan-depth3-fuel3000-1000.txt`
 > - Ran `python3 - <<'PY'
 > from pathlib import Path
-> p = Path('Hstar/QuotedPairs.lean')
+> p = Path('Hstar/Archive/QuotedPairs.lean')
 > s = p.read_text().replace('  section : Code', '  sectionCode : Code').replace('  section :=', '  sectionCode :=').replace('.section', '.sectionCode')
 > s = s.replace('  simp only [joinRetractions, dif_pos h, Option.isSome_some]', '  simp only [joinRetractions, h, reduceDIte, Option.isSome_some]')
 > p.write_text(s)
 > PY`
-> - Ran `lake build Hstar.QuotedPairs`
+> - Ran `lake build Hstar.Archive.QuotedPairs`
 > - Ran `lake env lean tmp/audit_continuation_closure.lean`
 > - Ran `git diff --check`
-> - Wrote `./Hstar/QuotedPairs.lean` (+1 -1)
-> - Ran `lake build Hstar.QuotedPairs`
+> - Wrote `./Hstar/Archive/QuotedPairs.lean` (+1 -1)
+> - Ran `lake build Hstar.Archive.QuotedPairs`
 >
 > </details>
 >
@@ -3334,8 +3334,8 @@ Builds, kernel checks, and axiom audits pass. No placeholder proofs or added cal
 > - Ran `lake env leanchecker Hstar.ContinuationClosure`
 > - Ran `lake env leanchecker Hstar.PairAggregate`
 > - Ran `git status --short`
-> - Wrote `./Hstar/QuotedPairs.lean` (+3 -2)
-> - Ran `lake build Hstar.QuotedPairs`
+> - Wrote `./Hstar/Archive/QuotedPairs.lean` (+3 -2)
+> - Ran `lake build Hstar.Archive.QuotedPairs`
 > - Ran `lake build`
 > - Wrote `./Hstar/ContinuationClosure.lean` (+46 -0)
 > - Ran `lake build Hstar.ContinuationClosure`
@@ -3364,7 +3364,7 @@ Builds, kernel checks, and axiom audits pass. No placeholder proofs or added cal
 > </details>
 >
 > - Ran `cat > tmp/audit_notes_followup.lean <<'EOF'
-> import Hstar.QuotedPairs
+> import Hstar.Archive.QuotedPairs
 > import Hstar.PairAggregate
 > #print axioms Hstar.Observation.Behavior.continuationAll_exact
 > #print axioms Hstar.Observation.Behavior.continuationArity_join_observation
@@ -3377,7 +3377,7 @@ Builds, kernel checks, and axiom audits pass. No placeholder proofs or added cal
 > EOF
 > lake env lean tmp/audit_notes_followup.lean`
 >
-> - Ran `lake env leanchecker Hstar.QuotedPairs`
+> - Ran `lake env leanchecker Hstar.Archive.QuotedPairs`
 >
 > - Ran `lake env leanchecker Hstar.ContinuationClosure`
 >
@@ -3405,7 +3405,7 @@ Builds, kernel checks, and axiom audits pass. No placeholder proofs or added cal
 >
 > <details><summary>Ran 3 commands</summary>
 >
-> - Ran `git add Hstar.lean Hstar/ContinuationClosure.lean Hstar/PairAggregate.lean Hstar/QuotedPairs.lean README.md Search/Main.lean Search/StressPairs.lean doc/completeness-search.md doc/ideas.md doc/ideas-assessment.md doc/proof-plan.md`
+> - Ran `git add Hstar.lean Hstar/ContinuationClosure.lean Hstar/PairAggregate.lean Hstar/Archive/QuotedPairs.lean README.md Search/Main.lean Search/StressPairs.lean doc/completeness-search.md doc/ideas.md doc/ideas-assessment.md doc/proof-plan.md`
 > - Ran `git commit -m 'Combine continuation arities and certify joins of quoted constructions'`
 > - Ran `git status --short --branch`
 >
@@ -3494,12 +3494,12 @@ I would defer completion-model comparisons, seed minimization, and quotation imp
 >
 > <details><summary>Explored 2 files</summary>
 >
-> - Read `./Hstar/QuotedPairs.lean`
+> - Read `./Hstar/Archive/QuotedPairs.lean`
 > - Read `./doc/pair-decomposition.md`
 >
 > </details>
 >
-> - Ran `pwd && git status --short && rg --files -g 'AGENTS.md' -g 'README.md' -g 'doc/*.md' -g 'Hstar/*Pairs*.lean' -g 'Hstar/*Approx*.lean' -g 'Hstar/Continuation*.lean' -g 'Hstar/QuotedPairs.lean'`
+> - Ran `pwd && git status --short && rg --files -g 'AGENTS.md' -g 'README.md' -g 'doc/*.md' -g 'Hstar/*Pairs*.lean' -g 'Hstar/*Approx*.lean' -g 'Hstar/Continuation*.lean' -g 'Hstar/Archive/QuotedPairs.lean'`
 >
 > <details><summary>Explored 2 files</summary>
 >
@@ -3849,10 +3849,10 @@ I would defer completion-model comparisons, seed minimization, and quotation imp
 > - Ran `lake env leanchecker Hstar.ContinuationCoverage`
 > - Ran `git add Hstar.lean Hstar/ContinuationCoverage.lean README.md doc/pair-decomposition.md`
 > - Ran `git commit -m "Show continuation arities miss exact extraction and verify nonlinear nesting"`
-> - Wrote `./Hstar/ContinuationSaturation.lean` (+171 -0)
-> - Ran `lake env lean Hstar/ContinuationSaturation.lean`
+> - Wrote `./Hstar/Archive/ContinuationSaturation.lean` (+171 -0)
+> - Ran `lake env lean Hstar/Archive/ContinuationSaturation.lean`
 > - Ran `python3 - <<'PY'
-> p='Hstar/ContinuationSaturation.lean'
+> p='Hstar/Archive/ContinuationSaturation.lean'
 > s=open(p).read().replace('  intro p hp\n  rw [continuation_apply]','  intro p hp\n  change app p.1 (app (app continuation f) p.2) ≤ f\n  rw [continuation_apply]')
 > s=s.replace('    exact Or.inl rfl','    exact Or.inl trivial')
 > s=s.replace('    intro x\n    rw [pull_apply]','    intro x\n    change app (Algebra.denote .k) x ≤ app pull x\n    rw [pull_apply]')
@@ -3862,10 +3862,10 @@ I would defer completion-model comparisons, seed minimization, and quotation imp
 > s=s.replace('= continuationSaturated := by\n  rfl','= continuationSaturated := by\n  change app (app (Algebra.denote .closure) (Algebra.denote .continuationSaturationStep))\n    (Algebra.denote .continuationSeed) = _\n  rw [denote_continuationSaturationStep, denote_continuationSeed]\n  rfl')
 > open(p,'w').write(s)
 > PY`
-> - Ran `lake env lean Hstar/ContinuationSaturation.lean`
+> - Ran `lake env lean Hstar/Archive/ContinuationSaturation.lean`
 > - Ran `git status --short`
 > - Ran `python3 - <<'PY'
-> p='Hstar/ContinuationSaturation.lean'
+> p='Hstar/Archive/ContinuationSaturation.lean'
 > s=open(p).read().replace("  have h' := app_mono (le_rfl : push ≤ push) (app_mono le_rfl hk)","  have h' : app push (app q (Algebra.denote .k)) ≤ app push (app q pull) :=\n    app_mono le_rfl (app_mono le_rfl hk)")
 > a=s.index('theorem continuationSaturated_exact')
 > s=s[:a]+'''theorem continuationSaturated_not_le_all : ¬ continuationSaturated ≤ continuationAll := by
@@ -3921,9 +3921,9 @@ I would defer completion-model comparisons, seed minimization, and quotation imp
 >
 > - Ran `git diff --check`
 >
-> - Ran `lake env leanchecker Hstar.ContinuationSaturation`
+> - Ran `lake env leanchecker Hstar.Archive.ContinuationSaturation`
 >
-> - Ran `git add Hstar.lean Hstar/ContinuationSaturation.lean README.md doc/pair-decomposition.md doc/proof-plan.md`
+> - Ran `git add Hstar.lean Hstar/Archive/ContinuationSaturation.lean README.md doc/pair-decomposition.md doc/proof-plan.md`
 >
 > - Ran `git commit -m "Saturate shared continuation sections under generated queries and nesting"`
 >
@@ -5363,7 +5363,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > - Read `./Hstar/PairEnumeration.lean`
 > - Searched for `fixed.*unfold|unfold.*fixed|fixed_eq` in `LeastFixedPoint.lean`
 > - Read `./Hstar/LeastFixedPoint.lean`
-> - Read `./Hstar/ContinuationSaturation.lean`
+> - Read `./Hstar/Archive/ContinuationSaturation.lean`
 > - Read `./doc/generator-counterexample.md`
 >
 > </details>
@@ -6153,23 +6153,23 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > - Ran `lake build Hstar.BohmEta`
 >
 > - Wrote `./Hstar.lean` (+1 -0)
-> - Wrote `./Hstar/ExchangeJoin.lean` (+193 -0)
+> - Wrote `./Hstar/Archive/ExchangeJoin.lean` (+193 -0)
 >
-> - Ran `lake build Hstar.ExchangeJoin`
+> - Ran `lake build Hstar.Archive.ExchangeJoin`
 >
-> - Wrote `./Hstar/ExchangeJoin.lean` (+7 -3)
+> - Wrote `./Hstar/Archive/ExchangeJoin.lean` (+7 -3)
 >
-> - Ran `lake build Hstar.ExchangeJoin`
+> - Ran `lake build Hstar.Archive.ExchangeJoin`
 >
 > <details><summary>Explored a file</summary>
 >
-> - Read `./Hstar/ExchangeJoin.lean`
+> - Read `./Hstar/Archive/ExchangeJoin.lean`
 >
 > </details>
 >
-> - Wrote `./Hstar/ExchangeJoin.lean` (+0 -1)
+> - Wrote `./Hstar/Archive/ExchangeJoin.lean` (+0 -1)
 >
-> - Ran `lake build Hstar.ExchangeJoin`
+> - Ran `lake build Hstar.Archive.ExchangeJoin`
 >
 > </details>
 >
@@ -6189,10 +6189,10 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > - Ran `lake env leanchecker Hstar.BohmStrictness
 >  lake env leanchecker Hstar.BohmSpineMeet
 >  lake env leanchecker Hstar.BohmEta
->  lake env leanchecker Hstar.ExchangeJoin`
+>  lake env leanchecker Hstar.Archive.ExchangeJoin`
 >
 > - Ran `lake env lean --stdin <<'LEAN'
-> import Hstar.ExchangeJoin
+> import Hstar.Archive.ExchangeJoin
 > #print axioms Hstar.Observation.Behavior.bohm_le_distinct_variables_bot
 > #print axioms Hstar.Observation.Behavior.etaCompare_spine_meet
 > #print axioms Hstar.Observation.Behavior.le_trimTwo_iff
@@ -6213,7 +6213,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > - Ran `git diff --check
 >  git status --short`
 >
-> - Ran `git add Hstar/BohmStrictness.lean Hstar/BohmSpineMeet.lean Hstar/BohmEta.lean Hstar/ExchangeJoin.lean Hstar.lean README.md doc/proof-plan.md doc/pair-decomposition.md doc/modules.md`
+> - Ran `git add Hstar/BohmStrictness.lean Hstar/BohmSpineMeet.lean Hstar/BohmEta.lean Hstar/Archive/ExchangeJoin.lean Hstar.lean README.md doc/proof-plan.md doc/pair-decomposition.md doc/modules.md`
 >
 > - Ran `git commit -m "Prove joint A reconstruction for identity joined with exchange"`
 >
@@ -6310,7 +6310,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > </details>
 >
-> - Ran `cat Hstar/Deflation.lean Hstar/IdentityApproximation.lean 2>/dev/null; cat Hstar/ExchangeJoin.lean; cat doc/proof-plan.md`
+> - Ran `cat Hstar/Deflation.lean Hstar/IdentityApproximation.lean 2>/dev/null; cat Hstar/Archive/ExchangeJoin.lean; cat doc/proof-plan.md`
 >
 > <details><summary>Explored a search</summary>
 >
@@ -6414,9 +6414,9 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > </details>
 >
-> - Wrote `./Hstar/CoordinateJoins.lean` (+163 -0)
+> - Wrote `./Hstar/Archive/CoordinateJoins.lean` (+163 -0)
 >
-> - Ran `lake build Hstar.CoordinateJoins`
+> - Ran `lake build Hstar.Archive.CoordinateJoins`
 >
 > <details><summary>Explored 2 files</summary>
 >
@@ -6425,9 +6425,9 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > </details>
 >
-> - Wrote `./Hstar/CoordinateJoins.lean` (+7 -4)
+> - Wrote `./Hstar/Archive/CoordinateJoins.lean` (+7 -4)
 >
-> - Ran `lake build Hstar.CoordinateJoins`
+> - Ran `lake build Hstar.Archive.CoordinateJoins`
 >
 > </details>
 >
@@ -6450,9 +6450,9 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > #check Fin.castSucc_inj
 > LEAN`
 >
-> - Wrote `./Hstar/CoordinateJoins.lean` (+12 -2)
+> - Wrote `./Hstar/Archive/CoordinateJoins.lean` (+12 -2)
 >
-> - Ran `lake build Hstar.CoordinateJoins`
+> - Ran `lake build Hstar.Archive.CoordinateJoins`
 >
 > <details><summary>Explored 2 files</summary>
 >
@@ -6462,7 +6462,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > </details>
 >
 > - Wrote `./Hstar.lean` (+2 -0)
-> - Wrote `./Hstar/CoordinateJoins.lean` (+2 -8)
+> - Wrote `./Hstar/Archive/CoordinateJoins.lean` (+2 -8)
 > - Wrote `./README.md` (+1 -0)
 > - Wrote `./doc/modules.md` (+5 -0)
 > - Wrote `./doc/proof-plan.md` (+16 -8)
@@ -6471,8 +6471,8 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > - Ran `lake env leanchecker Hstar.BohmRenamedSpineMeet`
 >
-> - Ran `lake env leanchecker Hstar.CoordinateJoins && lake env lean --stdin <<'LEAN'
-> import Hstar.CoordinateJoins
+> - Ran `lake env leanchecker Hstar.Archive.CoordinateJoins && lake env lean --stdin <<'LEAN'
+> import Hstar.Archive.CoordinateJoins
 > #print axioms Hstar.Observation.Behavior.admissible_identity_coordinate_join_le_extended
 > #print axioms Hstar.Observation.Behavior.etaCompare_renamed_spine_meet
 > LEAN`
@@ -6491,7 +6491,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > - Wrote `./README.md` (+6 -4)
 >
-> - Ran `git add Hstar.lean Hstar/BohmRenamedSpineMeet.lean Hstar/CoordinateJoins.lean README.md doc/modules.md doc/proof-plan.md`
+> - Ran `git add Hstar.lean Hstar/BohmRenamedSpineMeet.lean Hstar/Archive/CoordinateJoins.lean README.md doc/modules.md doc/proof-plan.md`
 >
 > - Ran `git commit -m "Reconstruct identity joined with arbitrary finite coordinate maps"`
 >
@@ -6678,9 +6678,9 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > - Ran `lake build Hstar.BohmTopSubstitution`
 >
-> - Wrote `./Hstar/ExactCallbackInduction.lean` (+102 -0)
+> - Wrote `./Hstar/Archive/ExactCallbackInduction.lean` (+102 -0)
 >
-> - Ran `lake build Hstar.ExactCallbackInduction`
+> - Ran `lake build Hstar.Archive.ExactCallbackInduction`
 >
 > </details>
 >
@@ -6691,13 +6691,13 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > <details><summary>Edited 4 files, ran 4 commands</summary>
 >
 > - Wrote `./Hstar/BohmTopSubstitution.lean` (+6 -5)
-> - Ran `lake build Hstar.ExactCallbackInduction`
+> - Ran `lake build Hstar.Archive.ExactCallbackInduction`
 > - Ran `git status --short`
 > - Wrote `./Hstar/CallbackReconstruction.lean` (+4 -0)
-> - Wrote `./Hstar/ExactCallbackInduction.lean` (+3 -2)
-> - Ran `lake build Hstar.ExactCallbackInduction`
+> - Wrote `./Hstar/Archive/ExactCallbackInduction.lean` (+3 -2)
+> - Ran `lake build Hstar.Archive.ExactCallbackInduction`
 > - Wrote `./Hstar/ExactCallbacks.lean` (+20 -0)
-> - Ran `lake build Hstar.ExactCallbackInduction`
+> - Ran `lake build Hstar.Archive.ExactCallbackInduction`
 >
 > </details>
 >
@@ -6706,15 +6706,15 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > <details><summary>Created 2 files, edited 4 files, explored a file, ran 10 commands</summary>
 >
-> - Wrote `./Hstar/SectionTrees.lean` (+84 -0)
+> - Wrote `./Hstar/Archive/SectionTrees.lean` (+84 -0)
 >
-> - Ran `lake build Hstar.SectionTrees`
+> - Ran `lake build Hstar.Archive.SectionTrees`
 >
 > - Ran `git status --short; wc -l doc/proof-plan.md`
 >
-> - Wrote `./Hstar/SectionTrees.lean` (+16 -9)
+> - Wrote `./Hstar/Archive/SectionTrees.lean` (+16 -9)
 >
-> - Ran `lake build Hstar.SectionTrees`
+> - Ran `lake build Hstar.Archive.SectionTrees`
 >
 > <details><summary>Explored 2 files</summary>
 >
@@ -6724,36 +6724,36 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > </details>
 >
 > - Wrote `./Hstar.lean` (+5 -0)
-> - Wrote `./Hstar/SectionTrees.lean` (+1 -1)
+> - Wrote `./Hstar/Archive/SectionTrees.lean` (+1 -1)
 > - Wrote `./doc/modules.md` (+11 -0)
 >
 > - Ran `lake build`
 >
-> - Ran `lake env leanchecker Hstar.BohmTopSubstitution && lake env leanchecker Hstar.CallbackObservations && lake env leanchecker Hstar.ExactArityClashes && lake env leanchecker Hstar.ExactCallbackInduction`
+> - Ran `lake env leanchecker Hstar.BohmTopSubstitution && lake env leanchecker Hstar.CallbackObservations && lake env leanchecker Hstar.ExactArityClashes && lake env leanchecker Hstar.Archive.ExactCallbackInduction`
 >
 > - Wrote `./doc/callback-reconstruction.md` (+87 -0)
 > - Wrote `./doc/proof-plan.md` (+10 -15)
 >
-> - Wrote `./Hstar/SectionTrees.lean` (+1 -1)
+> - Wrote `./Hstar/Archive/SectionTrees.lean` (+1 -1)
 >
 > - Ran `lake build`
 >
 > - Ran `lake env lean --stdin <<'LEAN'
-> import Hstar.ExactCallbackInduction
+> import Hstar.Archive.ExactCallbackInduction
 > #print axioms Hstar.Observation.Completion.ADefinable_of_residual_heads
 > #print axioms Hstar.Observation.Behavior.normal_callback_may_iff
 > #print axioms Hstar.Observation.Behavior.sectionArityClash_apply
 > #print axioms Hstar.Bohm.denote_substTop
 > LEAN`
 >
-> - Ran `lake env leanchecker Hstar.SectionTrees && lake env leanchecker Hstar.CallbackReconstruction && lake env leanchecker Hstar.ExactCallbacks && lake env lean --stdin <<'LEAN'
-> import Hstar.SectionTrees
+> - Ran `lake env leanchecker Hstar.Archive.SectionTrees && lake env leanchecker Hstar.CallbackReconstruction && lake env leanchecker Hstar.ExactCallbacks && lake env lean --stdin <<'LEAN'
+> import Hstar.Archive.SectionTrees
 > #print axioms Hstar.SectionTree.generated_exact
 > #print axioms Hstar.Observation.Behavior.ExactMayCovered.sectionTree
 > #print axioms Hstar.Observation.Behavior.ExactMayCovered.cancelJoin
 > LEAN`
 >
-> - Ran `git add Hstar.lean Hstar/CallbackReconstruction.lean Hstar/ExactCallbacks.lean Hstar/BohmTopSubstitution.lean Hstar/CallbackObservations.lean Hstar/ExactArityClashes.lean Hstar/ExactCallbackInduction.lean Hstar/SectionTrees.lean doc/modules.md doc/proof-plan.md doc/callback-reconstruction.md`
+> - Ran `git add Hstar.lean Hstar/CallbackReconstruction.lean Hstar/ExactCallbacks.lean Hstar/BohmTopSubstitution.lean Hstar/CallbackObservations.lean Hstar/ExactArityClashes.lean Hstar/Archive/ExactCallbackInduction.lean Hstar/Archive/SectionTrees.lean doc/modules.md doc/proof-plan.md doc/callback-reconstruction.md`
 >
 > - Ran `git commit -m "Reduce A reconstruction to residual heads and pull joined sections back jointly"`
 >
@@ -7030,13 +7030,13 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > - Ran `lake build Hstar.PairHeadState`
 >
-> - Wrote `./Hstar/PairHeadInduction.lean` (+108 -0)
+> - Wrote `./Hstar/Archive/PairHeadInduction.lean` (+108 -0)
 >
-> - Ran `lake build Hstar.PairHeadInduction`
+> - Ran `lake build Hstar.Archive.PairHeadInduction`
 >
 > - Wrote `./Hstar/PairHeadState.lean` (+5 -1)
 >
-> - Ran `lake build Hstar.PairHeadInduction`
+> - Ran `lake build Hstar.Archive.PairHeadInduction`
 >
 > - Ran `head -125 Hstar/SemiJoin.lean; git status --short`
 >
@@ -7052,16 +7052,16 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > - Ran `lake build Hstar.DeflationJoin`
 > - Ran `git status --short`
 > - Wrote `./Hstar/DeflationJoin.lean` (+1 -0)
-> - Wrote `./Hstar/SectionTrees.lean` (+22 -0)
-> - Ran `lake build Hstar.PairHeadInduction`
+> - Wrote `./Hstar/Archive/SectionTrees.lean` (+22 -0)
+> - Ran `lake build Hstar.Archive.PairHeadInduction`
 > - Ran `git diff --stat; git status --short`
-> - Wrote `./Hstar/SectionTrees.lean` (+1 -2)
-> - Ran `lake build Hstar.PairHeadInduction`
+> - Wrote `./Hstar/Archive/SectionTrees.lean` (+1 -2)
+> - Ran `lake build Hstar.Archive.PairHeadInduction`
 > - Wrote `./Hstar.lean` (+3 -0)
 > - Wrote `./doc/callback-reconstruction.md` (+20 -0)
 > - Wrote `./doc/modules.md` (+8 -0)
 > - Ran `lake build`
-> - Ran `lake env leanchecker Hstar.ClockedProjection && lake env leanchecker Hstar.ClockedStrictness && lake env leanchecker Hstar.PairHeadState && lake env leanchecker Hstar.PairHeadInduction && lake env leanchecker Hstar.DeflationJoin && lake env leanchecker Hstar.SectionTrees`
+> - Ran `lake env leanchecker Hstar.ClockedProjection && lake env leanchecker Hstar.ClockedStrictness && lake env leanchecker Hstar.PairHeadState && lake env leanchecker Hstar.Archive.PairHeadInduction && lake env leanchecker Hstar.DeflationJoin && lake env leanchecker Hstar.Archive.SectionTrees`
 > - Wrote `./Hstar/JoinedHeadSpine.lean` (+107 -0)
 > - Ran `lake build Hstar.JoinedHeadSpine`
 >
@@ -7075,7 +7075,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > <details><summary>Created 2 files, edited 4 files, ran 7 commands</summary>
 >
 > - Ran `lake env lean --stdin <<'LEAN'
-> import Hstar.PairHeadInduction
+> import Hstar.Archive.PairHeadInduction
 > import Hstar.DeflationJoin
 > #print axioms Hstar.Observation.Completion.ADefinable_of_retraction_step
 > #print axioms Hstar.Observation.admissible_cancel_head_cost
@@ -7083,7 +7083,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > #print axioms Hstar.Observation.Behavior.preservesJoin_of_le_identity
 > #print axioms Hstar.SectionTree.admissible_equality
 > LEAN`
-> - Ran `git add Hstar.lean Hstar/ClockedProjection.lean Hstar/ClockedStrictness.lean Hstar/DeflationJoin.lean Hstar/SectionTrees.lean Hstar/PairHeadState.lean Hstar/PairHeadInduction.lean doc/modules.md doc/callback-reconstruction.md`
+> - Ran `git add Hstar.lean Hstar/ClockedProjection.lean Hstar/ClockedStrictness.lean Hstar/DeflationJoin.lean Hstar/Archive/SectionTrees.lean Hstar/PairHeadState.lean Hstar/Archive/PairHeadInduction.lean doc/modules.md doc/callback-reconstruction.md`
 > - Ran `git commit -m "Induct on paired head computations and prove join preservation below identity"`
 > - Wrote `./Hstar/ClockedProjection.lean` (+1 -1)
 > - Wrote `./Hstar/JoinedHeadSpine.lean` (+13 -8)
@@ -7092,9 +7092,9 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > - Ran `lake build Hstar.ClockedSectionJoin`
 > - Ran `git status --short`
 > - Wrote `./Hstar/ClockedSectionJoin.lean` (+1 -0)
-> - Wrote `./Hstar/PairHeadInduction.lean` (+10 -3)
+> - Wrote `./Hstar/Archive/PairHeadInduction.lean` (+10 -3)
 > - Wrote `./Hstar/PairHeadJoin.lean` (+57 -0)
-> - Ran `lake build Hstar.PairHeadInduction`
+> - Ran `lake build Hstar.Archive.PairHeadInduction`
 >
 > </details>
 >
@@ -7110,7 +7110,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > <details><summary>Explored 2 files</summary>
 >
 > - Read `./Hstar/PairHeadJoin.lean`
-> - Read `./Hstar/PairHeadInduction.lean`
+> - Read `./Hstar/Archive/PairHeadInduction.lean`
 >
 > </details>
 >
@@ -7122,7 +7122,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > </details>
 >
-> - Ran `lake build Hstar.PairHeadInduction`
+> - Ran `lake build Hstar.Archive.PairHeadInduction`
 >
 > </details>
 >
@@ -7158,7 +7158,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > - Ran `tail -8 Hstar.lean`
 >
 > - Wrote `./Hstar.lean` (+3 -0)
-> - Wrote `./Hstar/PairHeadInduction.lean` (+2 -2)
+> - Wrote `./Hstar/Archive/PairHeadInduction.lean` (+2 -2)
 > - Wrote `./doc/callback-reconstruction.md` (+13 -4)
 > - Wrote `./doc/modules.md` (+5 -0)
 > - Wrote `./doc/proof-plan.md` (+7 -2)
@@ -7181,14 +7181,14 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > - Ran `lake env leanchecker Hstar.PairHeadJoin`
 >
-> - Ran `lake env leanchecker Hstar.PairHeadInduction`
+> - Ran `lake env leanchecker Hstar.Archive.PairHeadInduction`
 >
 > - Ran `git diff --stat`
 >
 > - Ran `git diff --check`
 >
 > - Ran `lake env lean --stdin <<'EOF'
-> import Hstar.PairHeadInduction
+> import Hstar.Archive.PairHeadInduction
 > #print axioms Hstar.Observation.admissible_join_section_head_cost
 > #print axioms Hstar.Observation.reconstruct_join_sections
 > #print axioms Hstar.Observation.Completion.ADefinable_of_retraction_step
@@ -7212,7 +7212,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > </details>
 >
-> - Ran `git add Hstar.lean Hstar/ClockedProjection.lean Hstar/JoinedHeadSpine.lean Hstar/ClockedSectionJoin.lean Hstar/PairHeadJoin.lean Hstar/PairHeadInduction.lean doc/callback-reconstruction.md doc/modules.md doc/proof-plan.md`
+> - Ran `git add Hstar.lean Hstar/ClockedProjection.lean Hstar/JoinedHeadSpine.lean Hstar/ClockedSectionJoin.lean Hstar/PairHeadJoin.lean Hstar/Archive/PairHeadInduction.lean doc/callback-reconstruction.md doc/modules.md doc/proof-plan.md`
 >
 > - Ran `git commit -m 'Reconstruct joined section computations at one exact generated witness'`
 >
@@ -7289,9 +7289,9 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > </details>
 >
-> - Wrote `./Hstar/WrappedArityClashes.lean` (+115 -0)
+> - Wrote `./Hstar/Archive/WrappedArityClashes.lean` (+115 -0)
 >
-> - Ran `lake build Hstar.WrappedArityClashes`
+> - Ran `lake build Hstar.Archive.WrappedArityClashes`
 >
 > </details>
 >
@@ -7299,9 +7299,9 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > <details><summary>Edited 4 files, explored 5 files, a search, ran 4 commands, searched the web</summary>
 >
-> - Wrote `./Hstar/WrappedArityClashes.lean` (+6 -1)
+> - Wrote `./Hstar/Archive/WrappedArityClashes.lean` (+6 -1)
 >
-> - Ran `lake build Hstar.WrappedArityClashes`
+> - Ran `lake build Hstar.Archive.WrappedArityClashes`
 >
 > - Ran `git status --short`
 >
@@ -7311,9 +7311,9 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > </details>
 >
-> - Wrote `./Hstar/WrappedArityClashes.lean` (+1 -2)
+> - Wrote `./Hstar/Archive/WrappedArityClashes.lean` (+1 -2)
 >
-> - Ran `lake build Hstar.WrappedArityClashes`
+> - Ran `lake build Hstar.Archive.WrappedArityClashes`
 >
 > <details><summary>Explored a file</summary>
 >
@@ -7332,7 +7332,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > </details>
 >
 > - Wrote `./Hstar.lean` (+1 -0)
-> - Wrote `./Hstar/WrappedArityClashes.lean` (+14 -0)
+> - Wrote `./Hstar/Archive/WrappedArityClashes.lean` (+14 -0)
 > - Wrote `./doc/callback-reconstruction.md` (+9 -0)
 > - Wrote `./doc/modules.md` (+3 -0)
 >
@@ -7350,12 +7350,12 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > <details><summary>Created a file, edited 5 files, explored 3 files, a search, ran 6 commands</summary>
 >
-> - Wrote `./Hstar/BalancedCallback.lean` (+83 -0)
+> - Wrote `./Hstar/Counterexamples/BalancedCallback.lean` (+83 -0)
 >
-> - Ran `lake build Hstar.BalancedCallback`
+> - Ran `lake build Hstar.Counterexamples.BalancedCallback`
 >
 > - Wrote `./Hstar.lean` (+1 -0)
-> - Wrote `./Hstar/BalancedCallback.lean` (+1 -0)
+> - Wrote `./Hstar/Counterexamples/BalancedCallback.lean` (+1 -0)
 > - Wrote `./doc/callback-reconstruction.md` (+17 -0)
 > - Wrote `./doc/modules.md` (+3 -0)
 > - Wrote `./doc/proof-plan.md` (+7 -0)
@@ -7373,12 +7373,12 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > - Ran `git diff --check`
 >
-> - Ran `lake env leanchecker Hstar.WrappedArityClashes`
+> - Ran `lake env leanchecker Hstar.Archive.WrappedArityClashes`
 >
-> - Ran `lake env leanchecker Hstar.BalancedCallback`
+> - Ran `lake env leanchecker Hstar.Counterexamples.BalancedCallback`
 >
 > - Ran `lake env lean --stdin <<'EOF'
-> import Hstar.BalancedCallback
+> import Hstar.Counterexamples.BalancedCallback
 > #print axioms Hstar.Observation.Behavior.exactMayCovered_wrapped_section_clash
 > #print axioms Hstar.Observation.Behavior.wrapped_section_top_payload
 > #print axioms Hstar.Observation.Behavior.balanced_post_lifting_obstruction
@@ -7401,7 +7401,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > - Ran `git status --short`
 >
-> - Ran `git add Hstar.lean Hstar/WrappedArityClashes.lean Hstar/BalancedCallback.lean doc/callback-reconstruction.md doc/modules.md doc/proof-plan.md`
+> - Ran `git add Hstar.lean Hstar/Archive/WrappedArityClashes.lean Hstar/Counterexamples/BalancedCallback.lean doc/callback-reconstruction.md doc/modules.md doc/proof-plan.md`
 >
 > - Ran `git commit -m 'Handle section arity clashes through binders and delimit balanced lifting'`
 >
@@ -7410,7 +7410,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > - Read `./Hstar/ObservationCompletion.lean`
 > - Read `./Hstar/ObservationContinuity.lean`
 > - Read `./Hstar/JoinedHeadSpine.lean`
-> - Read `./Hstar/SectionTrees.lean`
+> - Read `./Hstar/Archive/SectionTrees.lean`
 >
 > </details>
 >
@@ -7594,13 +7594,13 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > - Ran `lake build Hstar.ContextCancellation`
 >
-> - Wrote `./Hstar/PairHeadInduction.lean` (+9 -19)
+> - Wrote `./Hstar/Archive/PairHeadInduction.lean` (+9 -19)
 >
-> - Ran `lake build Hstar.PairHeadInduction`
+> - Ran `lake build Hstar.Archive.PairHeadInduction`
 >
 > - Wrote `./Hstar/ContextCancellation.lean` (+14 -0)
 >
-> - Ran `lake build Hstar.PairHeadInduction`
+> - Ran `lake build Hstar.Archive.PairHeadInduction`
 >
 > </details>
 >
@@ -7610,7 +7610,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > - Wrote `./Hstar/ContextCancellation.lean` (+31 -0)
 >
-> - Ran `lake build Hstar.PairHeadInduction`
+> - Ran `lake build Hstar.Archive.PairHeadInduction`
 >
 > - Wrote `./Hstar.lean` (+1 -0)
 > - Wrote `./README.md` (+1 -1)
@@ -7622,10 +7622,10 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > - Ran `lake env leanchecker Hstar.ContextCancellation`
 >
-> - Ran `lake env leanchecker Hstar.PairHeadInduction`
+> - Ran `lake env leanchecker Hstar.Archive.PairHeadInduction`
 >
 > - Ran `lake env lean --stdin <<'EOF'
-> import Hstar.PairHeadInduction
+> import Hstar.Archive.PairHeadInduction
 > #print axioms Hstar.Observation.reconstruct_retraction_context
 > #print axioms Hstar.Observation.RetractionContext.nest
 > #print axioms Hstar.Observation.Completion.ADefinable_of_retraction_step
@@ -7640,7 +7640,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > - Ran `git diff --check`
 >
-> - Ran `git add Hstar.lean Hstar/ContextCancellation.lean Hstar/PairHeadInduction.lean README.md doc/callback-reconstruction.md doc/modules.md doc/proof-plan.md`
+> - Ran `git add Hstar.lean Hstar/ContextCancellation.lean Hstar/Archive/PairHeadInduction.lean README.md doc/callback-reconstruction.md doc/modules.md doc/proof-plan.md`
 >
 > - Ran `git commit -m 'Reconstruct uniform cancellation contexts in the head-computation induction'`
 >
@@ -7781,13 +7781,13 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > #print axioms Hstar.Observation.Behavior.HeadArity.balanced_generated_section
 > EOF`
 >
-> - Wrote `./Hstar/SquaringJoin.lean` (+141 -0)
+> - Wrote `./Hstar/Archive/SquaringJoin.lean` (+141 -0)
 >
-> - Ran `lake build Hstar.SquaringJoin`
+> - Ran `lake build Hstar.Archive.SquaringJoin`
 >
-> - Wrote `./Hstar/SquaringJoin.lean` (+9 -11)
+> - Wrote `./Hstar/Archive/SquaringJoin.lean` (+9 -11)
 >
-> - Ran `lake build Hstar.SquaringJoin`
+> - Ran `lake build Hstar.Archive.SquaringJoin`
 >
 > - Ran `git diff --check`
 >
@@ -7802,15 +7802,15 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > <details><summary>Edited 6 files, ran 4 commands</summary>
 >
 > - Wrote `./Hstar.lean` (+1 -0)
-> - Wrote `./Hstar/SquaringJoin.lean` (+13 -3)
+> - Wrote `./Hstar/Archive/SquaringJoin.lean` (+13 -3)
 > - Wrote `./README.md` (+1 -1)
 > - Wrote `./doc/callback-reconstruction.md` (+14 -0)
 > - Wrote `./doc/modules.md` (+3 -0)
 > - Wrote `./doc/proof-plan.md` (+6 -0)
 > - Ran `lake build`
-> - Ran `lake env leanchecker Hstar.SquaringJoin`
+> - Ran `lake env leanchecker Hstar.Archive.SquaringJoin`
 > - Ran `lake env lean --stdin <<'EOF'
-> import Hstar.SquaringJoin
+> import Hstar.Archive.SquaringJoin
 > #print axioms Hstar.Observation.Behavior.squaring_arrow_not_admissible
 > #print axioms Hstar.Observation.Behavior.admissible_identity_squaring_iff
 > #print axioms Hstar.Observation.Behavior.admissible_identity_squaring_le_generated
@@ -7825,7 +7825,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > - Ran `git diff --check`
 >
-> - Ran `git add Hstar.lean Hstar/SquaringJoin.lean README.md doc/callback-reconstruction.md doc/modules.md doc/proof-plan.md`
+> - Ran `git add Hstar.lean Hstar/Archive/SquaringJoin.lean README.md doc/callback-reconstruction.md doc/modules.md doc/proof-plan.md`
 >
 > - Ran `git commit -m 'Cover the entire nonlinear identity-squaring join class'`
 >
@@ -7835,13 +7835,13 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > <details><summary>Explored a file</summary>
 >
-> - Read `./Hstar/SquaringJoin.lean`
+> - Read `./Hstar/Archive/SquaringJoin.lean`
 >
 > </details>
 >
-> - Wrote `./Hstar/SquaringJoin.lean` (+11 -65)
+> - Wrote `./Hstar/Archive/SquaringJoin.lean` (+11 -65)
 >
-> - Ran `lake build Hstar.SquaringJoin`
+> - Ran `lake build Hstar.Archive.SquaringJoin`
 >
 > - Ran `lake env lean --stdin <<'EOF'
 > import Hstar.AritySections
@@ -7852,13 +7852,13 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > #check Nat.succ_mul
 > EOF`
 >
-> - Wrote `./Hstar/IterationJoin.lean` (+93 -0)
+> - Wrote `./Hstar/Archive/IterationJoin.lean` (+93 -0)
 >
-> - Ran `lake build Hstar.IterationJoin`
+> - Ran `lake build Hstar.Archive.IterationJoin`
 >
-> - Wrote `./Hstar/IterationJoin.lean` (+2 -1)
+> - Wrote `./Hstar/Archive/IterationJoin.lean` (+2 -1)
 >
-> - Ran `lake build Hstar.IterationJoin`
+> - Ran `lake build Hstar.Archive.IterationJoin`
 >
 > - Ran `git status --short`
 >
@@ -7872,12 +7872,12 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > - Ran `lake env leanchecker Hstar.ProjectionArgumentErasure`
 >
-> - Ran `lake env leanchecker Hstar.SquaringJoin`
+> - Ran `lake env leanchecker Hstar.Archive.SquaringJoin`
 >
-> - Ran `lake env leanchecker Hstar.IterationJoin`
+> - Ran `lake env leanchecker Hstar.Archive.IterationJoin`
 >
 > - Ran `lake env lean --stdin <<'EOF'
-> import Hstar.IterationJoin
+> import Hstar.Archive.IterationJoin
 > #print axioms Hstar.Observation.Behavior.admissible_identity_iterating_iff
 > #print axioms Hstar.Observation.Behavior.admissible_identity_iterating_le_generated
 > EOF`
@@ -8054,7 +8054,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >     q=arrow(q,q)
 > PY`
 > - Ran `git diff --check`
-> - Ran `git add Hstar.lean Hstar/ProjectionArgumentErasure.lean Hstar/SquaringJoin.lean Hstar/IterationJoin.lean README.md doc/callback-reconstruction.md doc/modules.md doc/proof-plan.md`
+> - Ran `git add Hstar.lean Hstar/ProjectionArgumentErasure.lean Hstar/Archive/SquaringJoin.lean Hstar/Archive/IterationJoin.lean README.md doc/callback-reconstruction.md doc/modules.md doc/proof-plan.md`
 > - Ran `git commit -m 'Cover every finite nonlinear iteration join with one generated mask'`
 >
 > </details>
@@ -8268,7 +8268,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > **Original generated witnesses.** The [callback reconstruction argument](callback-reconstruction.md)
 > is equivalent to original completeness and retains one shared pair.
-> `PairHeadInduction.lean` inducts on successful source computation length,
+> `Archive/PairHeadInduction.lean` inducts on successful source computation length,
 > handling ordinary computation, uniform cancellation contexts, and joined
 > section outputs with all pending arguments. `ContextCancellation.lean`
 > includes nested round trips and identity wrappers. Root binders, section
@@ -8278,7 +8278,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > The open premise is `ResidualRetractionStep`: a retraction argument becomes
 > BOT at DIV/BOT and is neither a uniform cancellation context nor a covered
 > joined section. `ADefinable_of_retraction_step` remains conditional.
-> `BalancedCallback.lean` rules out post lifting alone: the callback
+> `Counterexamples/BalancedCallback.lean` rules out post lifting alone: the callback
 > `r (λx. s x x) K I BOT` succeeds at `(δ,K)`, fails at every exact post lift,
 > and passes the old lower/K seed. A general extraction must allow those
 > other witness shapes through binders.
@@ -8632,7 +8632,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > <details><summary>Explored a file, a search, a list</summary>
 >
 > - Listed files in `Hstar`
-> - Searched for `quote|encode|Church|interpreter|enumerat` in `QuotedPairs.lean`
+> - Searched for `quote|encode|Church|interpreter|enumerat` in `Archive/QuotedPairs.lean`
 > - Read `./Hstar/ProjectionNormalForms.lean`
 >
 > </details>
@@ -8671,15 +8671,15 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > <details><summary>Created a file, edited 4 files, explored a file, a search, ran 11 commands, searched the web</summary>
 >
 > - Wrote `./Hstar.lean` (+2 -0)
-> - Wrote `./Hstar/MaskedNormalForms.lean` (+73 -0)
+> - Wrote `./Hstar/Archive/MaskedNormalForms.lean` (+73 -0)
 >
-> - Ran `lake build Hstar.MaskedNormalForms`
+> - Ran `lake build Hstar.Archive.MaskedNormalForms`
 >
 > - Ran `git diff --stat && git status --short`
 >
 > - Ran `lake build`
 >
-> - Ran `lake env leanchecker Hstar.ProjectionNormalForms && lake env leanchecker Hstar.MaskedNormalForms`
+> - Ran `lake env leanchecker Hstar.ProjectionNormalForms && lake env leanchecker Hstar.Archive.MaskedNormalForms`
 >
 > <details><summary>Explored a search</summary>
 >
@@ -8688,7 +8688,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > </details>
 >
 > - Ran `cat > tmp/check-projection-normal.lean <<'EOF'
-> import Hstar.MaskedNormalForms
+> import Hstar.Archive.MaskedNormalForms
 > #print axioms Hstar.EtaProjection.normalizer
 > #print axioms Hstar.Bohm.denote_etaMask
 > #print axioms Hstar.Observation.Behavior.masked_normal_pair_context
@@ -8707,7 +8707,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > - Wrote `./doc/modules.md` (+7 -0)
 >
-> - Ran `git diff --check && git add Hstar.lean Hstar/ProjectionNormalForms.lean Hstar/MaskedNormalForms.lean doc/eta-mask-route.md doc/proof-plan.md doc/modules.md`
+> - Ran `git diff --check && git add Hstar.lean Hstar/ProjectionNormalForms.lean Hstar/Archive/MaskedNormalForms.lean doc/eta-mask-route.md doc/proof-plan.md doc/modules.md`
 >
 > - Ran `git commit -m 'Normalize finite eta projection action and both masked pair components'`
 >
@@ -8910,16 +8910,16 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > - Ran `git commit -m 'Decide admissibility after a wide one-layer mask by finite normalization'`
 > - Wrote `./Hstar/RigidNormalForms.lean` (+10 -0)
 > - Ran `lake build Hstar.WideMasks`
-> - Wrote `./Hstar/SecondLayerMasks.lean` (+77 -0)
-> - Ran `lake build Hstar.WideMasks && lake env lean Hstar/SecondLayerMasks.lean`
-> - Wrote `./Hstar/SecondLayerMasks.lean` (+91 -0)
-> - Ran `lake build Hstar.WideMasks && lake env lean Hstar/SecondLayerMasks.lean`
+> - Wrote `./Hstar/Archive/SecondLayerMasks.lean` (+77 -0)
+> - Ran `lake build Hstar.WideMasks && lake env lean Hstar/Archive/SecondLayerMasks.lean`
+> - Wrote `./Hstar/Archive/SecondLayerMasks.lean` (+91 -0)
+> - Ran `lake build Hstar.WideMasks && lake env lean Hstar/Archive/SecondLayerMasks.lean`
 > - Wrote `./Hstar/RigidNormalForms.lean` (+3 -3)
-> - Ran `lake build Hstar.WideMasks && lake env lean Hstar/SecondLayerMasks.lean`
-> - Wrote `./Hstar/SecondLayerMasks.lean` (+61 -0)
-> - Ran `lake build Hstar.WideMasks && lake env lean Hstar/SecondLayerMasks.lean`
+> - Ran `lake build Hstar.WideMasks && lake env lean Hstar/Archive/SecondLayerMasks.lean`
+> - Wrote `./Hstar/Archive/SecondLayerMasks.lean` (+61 -0)
+> - Ran `lake build Hstar.WideMasks && lake env lean Hstar/Archive/SecondLayerMasks.lean`
 > - Wrote `./Hstar/RigidNormalForms.lean` (+2 -0)
-> - Ran `lake build Hstar.WideMasks && lake env lean Hstar/SecondLayerMasks.lean`
+> - Ran `lake build Hstar.WideMasks && lake env lean Hstar/Archive/SecondLayerMasks.lean`
 >
 > </details>
 >
@@ -8929,37 +8929,37 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > - Wrote `./Hstar/RigidNormalForms.lean` (+5 -7)
 >
-> - Ran `lake build Hstar.WideMasks && lake env lean Hstar/SecondLayerMasks.lean`
+> - Ran `lake build Hstar.WideMasks && lake env lean Hstar/Archive/SecondLayerMasks.lean`
 >
 > <details><summary>Explored a file</summary>
 >
-> - Read `./Hstar/SecondLayerMasks.lean`
+> - Read `./Hstar/Archive/SecondLayerMasks.lean`
 >
 > </details>
 >
-> - Wrote `./Hstar/SecondLayerMasks.lean` (+10 -5)
+> - Wrote `./Hstar/Archive/SecondLayerMasks.lean` (+10 -5)
 >
-> - Ran `lake env lean Hstar/SecondLayerMasks.lean`
+> - Ran `lake env lean Hstar/Archive/SecondLayerMasks.lean`
 >
-> - Wrote `./Hstar/SecondLayerMasks.lean` (+5 -2)
+> - Wrote `./Hstar/Archive/SecondLayerMasks.lean` (+5 -2)
 >
-> - Ran `lake env lean Hstar/SecondLayerMasks.lean`
+> - Ran `lake env lean Hstar/Archive/SecondLayerMasks.lean`
 >
-> - Wrote `./Hstar/SecondLayerMasks.lean` (+118 -0)
+> - Wrote `./Hstar/Archive/SecondLayerMasks.lean` (+118 -0)
 >
-> - Ran `lake env lean Hstar/SecondLayerMasks.lean`
+> - Ran `lake env lean Hstar/Archive/SecondLayerMasks.lean`
 >
-> - Wrote `./Hstar/SecondLayerMasks.lean` (+8 -4)
+> - Wrote `./Hstar/Archive/SecondLayerMasks.lean` (+8 -4)
 >
-> - Ran `lake env lean Hstar/SecondLayerMasks.lean`
+> - Ran `lake env lean Hstar/Archive/SecondLayerMasks.lean`
 >
-> - Wrote `./Hstar/SecondLayerMasks.lean` (+2 -4)
+> - Wrote `./Hstar/Archive/SecondLayerMasks.lean` (+2 -4)
 >
-> - Ran `lake env lean Hstar/SecondLayerMasks.lean`
+> - Ran `lake env lean Hstar/Archive/SecondLayerMasks.lean`
 >
-> - Wrote `./Hstar/SecondLayerMasks.lean` (+79 -0)
+> - Wrote `./Hstar/Archive/SecondLayerMasks.lean` (+79 -0)
 >
-> - Ran `lake env lean Hstar/SecondLayerMasks.lean`
+> - Ran `lake env lean Hstar/Archive/SecondLayerMasks.lean`
 >
 > </details>
 >
@@ -8968,21 +8968,21 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > <details><summary>Edited 8 files, explored 2 files, 2 searches, ran 13 commands</summary>
 >
 > - Wrote `./Hstar.lean` (+1 -0)
-> - Wrote `./Hstar/SecondLayerMasks.lean` (+13 -0)
+> - Wrote `./Hstar/Archive/SecondLayerMasks.lean` (+13 -0)
 >
 > - Ran `lake build`
 >
-> - Wrote `./Hstar/SecondLayerMasks.lean` (+6 -2)
+> - Wrote `./Hstar/Archive/SecondLayerMasks.lean` (+6 -2)
 > - Wrote `./doc/eta-mask-route.md` (+22 -1)
 > - Wrote `./doc/modules.md` (+6 -0)
 > - Wrote `./doc/proof-plan.md` (+4 -2)
 >
 > - Ran `git diff --check && git status --short`
 >
-> - Ran `lake env leanchecker Hstar.RigidNormalForms && lake env leanchecker Hstar.SecondLayerMasks`
+> - Ran `lake env leanchecker Hstar.RigidNormalForms && lake env leanchecker Hstar.Archive.SecondLayerMasks`
 >
 > - Ran `cat > tmp/check-second-layer.lean <<'EOF'
-> import Hstar.SecondLayerMasks
+> import Hstar.Archive.SecondLayerMasks
 > #print axioms Hstar.Bohm.denote_secondLayerNormal
 > #print axioms Hstar.denote_secondLayerCompositeNormal
 > #print axioms Hstar.secondLayerAdmissible_iff
@@ -8990,7 +8990,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > EOF
 > lake env lean tmp/check-second-layer.lean`
 >
-> - Ran `git add Hstar.lean Hstar/RigidNormalForms.lean Hstar/SecondLayerMasks.lean doc/eta-mask-route.md doc/proof-plan.md doc/modules.md`
+> - Ran `git add Hstar.lean Hstar/RigidNormalForms.lean Hstar/Archive/SecondLayerMasks.lean doc/eta-mask-route.md doc/proof-plan.md doc/modules.md`
 >
 > - Ran `git commit -m 'Normalize and decide two-layer masked composites by bounded source recursion'`
 >
@@ -9046,13 +9046,13 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > - Ran `git add Hstar/MaskDensity.lean Hstar/WideMasks.lean Hstar/ProjectionNormalForms.lean doc/eta-mask-route.md doc/proof-plan.md && git commit -m 'Retain pair observations uniformly over every sufficiently ranked mask'`
 > - Wrote `./Hstar/RigidDepth.lean` (+99 -0)
 > - Ran `lake env lean Hstar/RigidDepth.lean`
-> - Wrote `./Hstar/SecondLayerMasks.lean` (+30 -1)
-> - Ran `lake build Hstar.RigidDepth && lake env lean Hstar/SecondLayerMasks.lean`
+> - Wrote `./Hstar/Archive/SecondLayerMasks.lean` (+30 -1)
+> - Ran `lake build Hstar.RigidDepth && lake env lean Hstar/Archive/SecondLayerMasks.lean`
 > - Wrote `./Hstar/RigidDepth.lean` (+13 -5)
-> - Ran `lake build Hstar.RigidDepth && lake env lean Hstar/SecondLayerMasks.lean`
+> - Ran `lake build Hstar.RigidDepth && lake env lean Hstar/Archive/SecondLayerMasks.lean`
 > - Wrote `./Hstar.lean` (+1 -0)
-> - Wrote `./Hstar/SecondLayerMasks.lean` (+51 -0)
-> - Ran `lake build Hstar.SecondLayerMasks`
+> - Wrote `./Hstar/Archive/SecondLayerMasks.lean` (+51 -0)
+> - Ran `lake build Hstar.Archive.SecondLayerMasks`
 >
 > </details>
 >
@@ -9060,21 +9060,21 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > <details><summary>Created a file, edited 4 files, explored a file, ran 9 commands</summary>
 >
-> - Wrote `./Hstar/SecondLayerMasks.lean` (+3 -0)
+> - Wrote `./Hstar/Archive/SecondLayerMasks.lean` (+3 -0)
 >
-> - Ran `lake build Hstar.SecondLayerMasks`
+> - Ran `lake build Hstar.Archive.SecondLayerMasks`
 >
 > - Ran `git status --short`
 >
 > - Ran `lake build`
 >
-> - Ran `lake env leanchecker Hstar.RigidDepth && lake env leanchecker Hstar.SecondLayerMasks`
+> - Ran `lake env leanchecker Hstar.RigidDepth && lake env leanchecker Hstar.Archive.SecondLayerMasks`
 >
 > - Wrote `./doc/eta-mask-route.md` (+9 -0)
 > - Wrote `./doc/modules.md` (+5 -0)
 >
 > - Ran `cat > tmp/check-rigid-depth.lean <<'EOF'
-> import Hstar.SecondLayerMasks
+> import Hstar.Archive.SecondLayerMasks
 > #print axioms Hstar.Bohm.denote_runRigidDepth
 > #print axioms Hstar.rigidDepth_secondLayerLambdaNormal
 > #print axioms Hstar.Bohm.rigidDepth_secondLayerNormal
@@ -9082,7 +9082,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > EOF
 > lake env lean tmp/check-rigid-depth.lean`
 >
-> - Ran `git diff --check && git add Hstar.lean Hstar/RigidDepth.lean Hstar/SecondLayerMasks.lean doc/eta-mask-route.md doc/modules.md`
+> - Ran `git diff --check && git add Hstar.lean Hstar/RigidDepth.lean Hstar/Archive/SecondLayerMasks.lean doc/eta-mask-route.md doc/modules.md`
 >
 > - Ran `git commit -m 'Bound active prefixes independently of generated mask wrappers'`
 >
@@ -9108,7 +9108,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > - Ran `python3 - <<'PY'
 > from pathlib import Path
-> p=Path('Hstar/SecondLayerMasks.lean')
+> p=Path('Hstar/Archive/SecondLayerMasks.lean')
 > s=p.read_text()
 > a=s.index('theorem Rigid.map_denote_toBohm')
 > b=s.index('\nmutual\n\ntheorem Bohm.denote_secondLayerNormal',a)
@@ -9207,7 +9207,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > - Ran `python3 - <<'PY'
 > from pathlib import Path
-> p=Path('Hstar/SecondLayerMasks.lean')
+> p=Path('Hstar/Archive/SecondLayerMasks.lean')
 > s=p.read_text()
 > a=s.index('mutual\n\ndef Bohm.secondLayerNormal')
 > b=s.index('\ndef Bohm.openInput',a)
@@ -9275,14 +9275,14 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > s=s.replace('public import Hstar.RigidDepth','public import Hstar.HeadNormalForms')
 > p.write_text(s)
 > PY
-> lake build Hstar.HeadNormalForms && lake env lean Hstar/SecondLayerMasks.lean`
+> lake build Hstar.HeadNormalForms && lake env lean Hstar/Archive/SecondLayerMasks.lean`
 >
 > - Wrote `./Hstar.lean` (+2 -0)
 >
 > - Ran `lake build`
 >
 > - Ran `cat > tmp/check-head-eval.lean <<'EOF'
-> import Hstar.SecondLayerMasks
+> import Hstar.Archive.SecondLayerMasks
 > open Hstar
 > private def delta : Bohm 0 := .lam (.head 0 (.cons (.head 0 .nil) .nil))
 > private def ident : Bohm 0 := .lam (.head 0 .nil)
@@ -9295,14 +9295,14 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > EOF
 > lake env lean tmp/check-head-eval.lean`
 >
-> - Ran `lake env leanchecker Hstar.RigidifyingHeads && lake env leanchecker Hstar.HeadNormalForms && lake env leanchecker Hstar.SecondLayerMasks`
+> - Ran `lake env leanchecker Hstar.RigidifyingHeads && lake env leanchecker Hstar.HeadNormalForms && lake env leanchecker Hstar.Archive.SecondLayerMasks`
 >
 > - Wrote `./doc/eta-mask-route.md` (+10 -0)
 > - Wrote `./doc/modules.md` (+6 -0)
 >
 > - Ran `git diff --stat && git diff --check`
 >
-> - Ran `git add Hstar.lean Hstar/RigidNormalForms.lean Hstar/SecondLayerMasks.lean Hstar/RigidifyingHeads.lean Hstar/HeadNormalForms.lean doc/eta-mask-route.md doc/modules.md`
+> - Ran `git add Hstar.lean Hstar/RigidNormalForms.lean Hstar/Archive/SecondLayerMasks.lean Hstar/RigidifyingHeads.lean Hstar/HeadNormalForms.lean doc/eta-mask-route.md doc/modules.md`
 >
 > - Ran `git commit -m 'Normalize bounded source trees with arbitrary finite rigidifying head descriptors'`
 >
@@ -9429,14 +9429,14 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > <details><summary>Created a file, edited 2 files, ran 5 commands</summary>
 >
-> - Wrote `./Hstar/NormalErasure.lean` (+103 -0)
-> - Ran `lake build Hstar.NormalComputation Hstar.LambdaErasure && lake env lean Hstar/NormalErasure.lean`
+> - Wrote `./Hstar/Archive/NormalErasure.lean` (+103 -0)
+> - Ran `lake build Hstar.NormalComputation Hstar.LambdaErasure && lake env lean Hstar/Archive/NormalErasure.lean`
 > - Wrote `./Hstar/NormalComputation.lean` (+27 -0)
-> - Ran `lake build Hstar.NormalComputation Hstar.LambdaErasure && lake env lean Hstar/NormalErasure.lean`
+> - Ran `lake build Hstar.NormalComputation Hstar.LambdaErasure && lake env lean Hstar/Archive/NormalErasure.lean`
 > - Ran `python3 - <<'PY'
 > from pathlib import Path
 > import re
-> p=Path('Hstar/NormalErasure.lean')
+> p=Path('Hstar/Archive/NormalErasure.lean')
 > s=p.read_text().replace('{u : LambdaKappa n} → {rest : List (LambdaKappa n)} →','(u : LambdaKappa n) → (rest : List (LambdaKappa n)) →')
 > s=s.replace('fun {_} {rest}', 'fun _ rest').replace('fun {_} he', 'fun _ he')
 > s=s.replace(': {rest : List (LambdaKappa n)} →', ': (rest : List (LambdaKappa n)) →')
@@ -9444,10 +9444,10 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > s=re.sub(r'NormalComputations.erase ([a-z]+) ',r'NormalComputations.erase \1 _ ',s)
 > p.write_text(s)
 > PY
-> lake build Hstar.NormalComputation Hstar.LambdaErasure && lake env lean Hstar/NormalErasure.lean`
+> lake build Hstar.NormalComputation Hstar.LambdaErasure && lake env lean Hstar/Archive/NormalErasure.lean`
 > - Wrote `./Hstar.lean` (+3 -0)
 > - Ran `lake build`
-> - Ran `lake env leanchecker Hstar.NormalComputation && lake env leanchecker Hstar.LambdaErasure && lake env leanchecker Hstar.NormalErasure`
+> - Ran `lake env leanchecker Hstar.NormalComputation && lake env leanchecker Hstar.LambdaErasure && lake env leanchecker Hstar.Archive.NormalErasure`
 >
 > </details>
 >
@@ -9456,7 +9456,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > <details><summary>Created 4 files, edited 5 files, ran 12 commands</summary>
 >
 > - Ran `cat > tmp/check-normal-erasure.lean <<'EOF'
-> import Hstar.NormalErasure
+> import Hstar.Archive.NormalErasure
 > #print axioms Hstar.NormalComputation.sound
 > #print axioms Hstar.LambdaKappa.Erases.substZero
 > #print axioms Hstar.NormalComputation.erase
@@ -9467,7 +9467,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > - Ran `git diff --check && git status --short`
 > - Wrote `./doc/eta-mask-route.md` (+18 -0)
 > - Wrote `./doc/modules.md` (+7 -0)
-> - Ran `git add Hstar.lean Hstar/NormalComputation.lean Hstar/LambdaErasure.lean Hstar/NormalErasure.lean doc/eta-mask-route.md doc/modules.md`
+> - Ran `git add Hstar.lean Hstar/NormalComputation.lean Hstar/LambdaErasure.lean Hstar/Archive/NormalErasure.lean doc/eta-mask-route.md doc/modules.md`
 > - Ran `git commit -m 'Transport complete normalization certificates through syntactic BOT erasure'`
 > - Wrote `./Hstar/LambdaSubstitutionLaws.lean` (+112 -0)
 > - Ran `lake env lean Hstar/LambdaSubstitutionLaws.lean`
@@ -9559,7 +9559,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > <details><summary>Explored 3 files</summary>
 >
 > - Read `./Hstar/Abstraction.lean`
-> - Read `./Hstar/Separation.lean`
+> - Read `./Hstar/Archive/Separation.lean`
 > - Read `./lakefile.toml`
 >
 > </details>
@@ -9829,7 +9829,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > PY
 > lake env lean Hstar/EtaCuts.lean > tmp/eta-cuts.log 2>&1; head -100 tmp/eta-cuts.log`
 >
-> - Ran `tail -35 doc/modules.md && sed -n '1,65p' Hstar/NormalErasure.lean && git log -4 --oneline`
+> - Ran `tail -35 doc/modules.md && sed -n '1,65p' Hstar/Archive/NormalErasure.lean && git log -4 --oneline`
 >
 > - Ran `python3 - <<'PY'
 > p='Hstar/EtaCuts.lean';s=open(p).read().replace('simp only [rename, denote_bot]','simp only [LambdaKappa.rename, rename, denote_bot]').replace('simp only [rename, denote_top]','simp only [LambdaKappa.rename, rename, denote_top]').replace('rw [rename, denote_', 'dsimp only [LambdaKappa.rename, rename]\n    rw [denote_').replace('simp only [subst, denote_bot]','simp only [LambdaKappa.subst, subst, denote_bot]').replace('simp only [subst, denote_top]','simp only [LambdaKappa.subst, subst, denote_top]').replace('rw [subst, denote_', 'dsimp only [LambdaKappa.subst, subst]\n    rw [denote_');open(p,'w').write(s)
@@ -10131,7 +10131,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >     NormalValue d.denote := NormalComputation.etaCut b.normalComputation d .nil
 >
 > end Hstar''');open(p,'w').write(s)
-> p='Hstar.lean';s=open(p).read().replace('public import Hstar.NormalErasure','public import Hstar.EtaCutNormal\npublic import Hstar.NormalErasure');open(p,'w').write(s)
+> p='Hstar.lean';s=open(p).read().replace('public import Hstar.Archive.NormalErasure','public import Hstar.EtaCutNormal\npublic import Hstar.Archive.NormalErasure');open(p,'w').write(s)
 > p='doc/eta-mask-route.md';s=open(p).read().replace('A second part of the uniform attempt is to refine masks without losing\nnormalizations already obtained. Full preservation under finite eta cuts\nis not yet proved.','A second part of the uniform attempt is to refine masks without losing\nnormalizations already obtained. This preservation is now checked for\nprojection decorations at arbitrary nodes of a source computation.');s+='''
 > `EtaCutNormal.lean::NormalComputation.etaCut` follows a complete source
 > certificate and computes a finite normal tree for any finite projection
@@ -12474,7 +12474,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > EOF
 > lake build Hstar.AdaptiveMasks > tmp/adaptive-mask-build.log 2>&1 && lake env lean Hstar/CutNormalTrees.lean > tmp/cut-normal-trees.log 2>&1; head -100 tmp/cut-normal-trees.log`
 >
-> - Ran `tail -105 Hstar/SecondLayerMasks.lean; sed -n '1,75p' Hstar/MaskDensity.lean`
+> - Ran `tail -105 Hstar/Archive/SecondLayerMasks.lean; sed -n '1,75p' Hstar/MaskDensity.lean`
 >
 > - Ran `cat > Hstar/AdaptivePairNormal.lean <<'EOF'
 > module
@@ -12615,7 +12615,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > - Searched for `rankedMask_pair_context|A_eq_sSup_etaMasked` in `MaskDensity.lean`
 > - Read `./Hstar/ObservationCompletion.lean`
-> - Read `./Hstar/MaskedNormalForms.lean`
+> - Read `./Hstar/Archive/MaskedNormalForms.lean`
 >
 > </details>
 >
@@ -12631,7 +12631,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > </details>
 >
-> - Ran `cat > Hstar/AdaptiveDensity.lean <<'EOF'
+> - Ran `cat > Hstar/Archive/AdaptiveDensity.lean <<'EOF'
 > module
 >
 > public import Hstar.AdaptivePairNormal
@@ -12726,7 +12726,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > end Observation.Completion
 > end Hstar
 > EOF
-> lake build Hstar.AdaptivePairNormal > tmp/adaptive-density-deps.log 2>&1 && lake env lean Hstar/AdaptiveDensity.lean > tmp/adaptive-density.log 2>&1; tail -10 tmp/adaptive-density-deps.log; head -135 tmp/adaptive-density.log`
+> lake build Hstar.AdaptivePairNormal > tmp/adaptive-density-deps.log 2>&1 && lake env lean Hstar/Archive/AdaptiveDensity.lean > tmp/adaptive-density.log 2>&1; tail -10 tmp/adaptive-density-deps.log; head -135 tmp/adaptive-density.log`
 >
 > <details><summary>Explored 2 searches, a list</summary>
 >
@@ -12737,15 +12737,15 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > </details>
 >
 > - Ran `python3 - <<'PY'
-> p='Hstar/AdaptiveDensity.lean';s=open(p).read().replace('  induction r using Quotient.inductionOn with | h r\n  induction s using Quotient.inductionOn with | h s','  induction r using Quotient.inductionOn with | h rCode\n  induction s using Quotient.inductionOn with | h sCode').replace('c.fill (.pair r s)','c.fill (.pair rCode sCode)').replace('pair_context_bohm_approx r s c hadm hc','pair_context_bohm_approx rCode sCode c hadm hc');open(p,'w').write(s)
-> p='Hstar.lean';s=open(p).read().replace('public import Hstar.AdaptiveHead','public import Hstar.AdaptiveDensity\npublic import Hstar.AdaptiveHead');open(p,'w').write(s)
+> p='Hstar/Archive/AdaptiveDensity.lean';s=open(p).read().replace('  induction r using Quotient.inductionOn with | h r\n  induction s using Quotient.inductionOn with | h s','  induction r using Quotient.inductionOn with | h rCode\n  induction s using Quotient.inductionOn with | h sCode').replace('c.fill (.pair r s)','c.fill (.pair rCode sCode)').replace('pair_context_bohm_approx r s c hadm hc','pair_context_bohm_approx rCode sCode c hadm hc');open(p,'w').write(s)
+> p='Hstar.lean';s=open(p).read().replace('public import Hstar.AdaptiveHead','public import Hstar.Archive.AdaptiveDensity\npublic import Hstar.AdaptiveHead');open(p,'w').write(s)
 > PY
 > lake build > tmp/adaptive-density-full-build.log 2>&1; tail -14 tmp/adaptive-density-full-build.log`
 >
 > - Ran `git status --short; git diff --stat; sed -n '1,55p' doc/modules.md; sed -n '30,67p' doc/adaptive-masks.md`
 >
 > - Ran `cat > tmp/check-adaptive-density.lean <<'EOF'
-> import Hstar.AdaptiveDensity
+> import Hstar.Archive.AdaptiveDensity
 > open Hstar
 > #print axioms adaptiveMaskSolvers
 > #print axioms adaptivePairAdmissible_iff
@@ -12756,7 +12756,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > #eval adaptivePairAdmissible 0 (.lam (.head 0 .nil)) (.lam (.head 0 .nil))
 > #eval adaptivePairAdmissible 0 (.lam (.head 0 .nil)) .top
 > EOF
-> lake env lean tmp/check-adaptive-density.lean && lake env leanchecker Hstar.AdaptiveDensity`
+> lake env lean tmp/check-adaptive-density.lean && lake env leanchecker Hstar.Archive.AdaptiveDensity`
 >
 > </details>
 >
@@ -12770,7 +12770,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > # Adaptive normalizing masks at every finite rank
 >
 > The arbitrary-rank construction and its density consequence are now
-> checked in Lean. `AdaptiveDensity.lean::A_eq_sSup_adaptivePairs` proves
+> checked in Lean. `Archive/AdaptiveDensity.lean::A_eq_sSup_adaptivePairs` proves
 >
 > ```text
 > A = ⨆ { embed ⟦Term.adaptivePair d r s⟧ |
@@ -12967,7 +12967,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > ranked observation theorem gives
 >
 > ```text
-> AdaptiveDensity.lean::A_eq_sSup_adaptivePairs
+> Archive/AdaptiveDensity.lean::A_eq_sSup_adaptivePairs
 > ```
 >
 > Its indexing family consists only of finite syntax, a natural number, and
@@ -12994,7 +12994,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > ## Fixed-width results and their limits
 >
-> The earlier `WideMasks.lean` and `SecondLayerMasks.lean` results remain
+> The earlier `WideMasks.lean` and `Archive/SecondLayerMasks.lean` results remain
 > independent checks for
 >
 > ```text
@@ -13038,7 +13038,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > equal to the supremum of a family of finite SKJ pairs selected by a total
 > Boolean test. The remaining step on this route is a verified finite SKJ
 > enumerator for that family; see the [adaptive-mask proof](doc/adaptive-masks.md).
-> The separate callback-candidate completeness premise remains open.'''+s[end:];s=s.replace('| A completeness | Reduced to admissible finite normal pairs: [`PairApproximation.lean`](Hstar/PairApproximation.lean); join and nonlinear reconstruction remain open |','| Effective density for A | Exact supremum of Boolean-certified finite SKJ pairs: [`AdaptiveDensity.lean`](Hstar/AdaptiveDensity.lean); finite enumerator remains open |');s=s.replace('The current missing theorem is','The missing theorem for this candidate is');s=s.replace('A second route uses finite hereditary eta masks. Masking both fields\npreserves admissibility and retains every whole-pair observation at all\nsufficient depths. Turning this density result into an effective enumeration\nremains open; see [the checked result and remaining obligations](doc/eta-mask-route.md).','''The eta-mask route now proves arbitrary-rank adaptive normalization and an
+> The separate callback-candidate completeness premise remains open.'''+s[end:];s=s.replace('| A completeness | Reduced to admissible finite normal pairs: [`PairApproximation.lean`](Hstar/PairApproximation.lean); join and nonlinear reconstruction remain open |','| Effective density for A | Exact supremum of Boolean-certified finite SKJ pairs: [`Archive/AdaptiveDensity.lean`](Hstar/Archive/AdaptiveDensity.lean); finite enumerator remains open |');s=s.replace('The current missing theorem is','The missing theorem for this candidate is');s=s.replace('A second route uses finite hereditary eta masks. Masking both fields\npreserves admissibility and retains every whole-pair observation at all\nsufficient depths. Turning this density result into an effective enumeration\nremains open; see [the checked result and remaining obligations](doc/eta-mask-route.md).','''The eta-mask route now proves arbitrary-rank adaptive normalization and an
 > exact Boolean admission test. `A_eq_sSup_adaptivePairs` identifies A with
 > the accepted finite family, without a semantic admissibility oracle. Its
 > verified finite SKJ enumerator is the next target; see
@@ -13054,7 +13054,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > `AdaptivePairNormal.lean` computes a finite mask of rank d+1 and a normal
 > form for the whole composite of any finite normal r,s, without source
 > admissibility. `adaptivePairAdmissible_iff` gives its exact total Boolean
-> admission test. `AdaptiveDensity.lean::A_eq_sSup_adaptivePairs` proves that
+> admission test. `Archive/AdaptiveDensity.lean::A_eq_sSup_adaptivePairs` proves that
 > A is the supremum of the corresponding finite SKJ terms accepted by this
 > test. Its indexing family contains no semantic admissibility predicate.
 > See [the induction](adaptive-masks.md) and [route summary](eta-mask-route.md).
@@ -13076,7 +13076,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >   head and shared-substitution solvers over finite certificates, instantiated
 >   on every finite normal Böhm tree.
 > - [`Hstar/AdaptivePairNormal.lean`](../Hstar/AdaptivePairNormal.lean) and
->   [`Hstar/AdaptiveDensity.lean`](../Hstar/AdaptiveDensity.lean): computed normal
+>   [`Hstar/Archive/AdaptiveDensity.lean`](../Hstar/Archive/AdaptiveDensity.lean): computed normal
 >   composites and exact Boolean admission tests at every adaptive rank; A is
 >   exactly the supremum of the accepted finite SKJ family. One finite SKJ
 >   enumerator implementing that family is still required.
@@ -13093,7 +13093,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > <details><summary>Explored 6 files, 5 searches, a list, ran 6 commands</summary>
 >
-> - Ran `git add Hstar.lean Hstar/CutDecoration.lean Hstar/CutNormalization.lean Hstar/AdaptiveDensity.lean Hstar/AdaptiveHead.lean Hstar/AdaptiveMasks.lean Hstar/AdaptivePairNormal.lean Hstar/AdaptiveSubstitution.lean Hstar/CutNeutralApplication.lean Hstar/CutNormalTrees.lean Hstar/CutSubstitutionLaws.lean Hstar/MaskChain.lean README.md doc/adaptive-masks.md doc/eta-mask-route.md doc/modules.md doc/proof-plan.md`
+> - Ran `git add Hstar.lean Hstar/CutDecoration.lean Hstar/CutNormalization.lean Hstar/Archive/AdaptiveDensity.lean Hstar/AdaptiveHead.lean Hstar/AdaptiveMasks.lean Hstar/AdaptivePairNormal.lean Hstar/AdaptiveSubstitution.lean Hstar/CutNeutralApplication.lean Hstar/CutNormalTrees.lean Hstar/CutSubstitutionLaws.lean Hstar/MaskChain.lean README.md doc/adaptive-masks.md doc/eta-mask-route.md doc/modules.md doc/proof-plan.md`
 >
 > - Ran `git commit -m 'Prove arbitrary-rank adaptive normalization and Boolean-certified density for A'`
 >
@@ -13101,7 +13101,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > <details><summary>Explored 3 files, a search, a list</summary>
 >
-> - Read `./Hstar/QuotedPairs.lean`
+> - Read `./Hstar/Archive/QuotedPairs.lean`
 > - Listed files in `Hstar`
 > - Searched for `Quot|Church|Numer|Encod|Represent|Interpret|Stream|Comput|Enumer`
 > - Read `./Hstar/PairEnumeration.lean`
@@ -13468,7 +13468,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > - Ran ``python3 - <<'PY'
 > p='Hstar/QuotedTreeEnumeration.lean';s=open(p).read().replace('Algebra.eval, Algebra.extend] <;> rfl','Algebra.eval, Algebra.extend]\n  rfl');open(p,'w').write(s)
-> p='Hstar.lean';s=open(p).read().replace('public import Hstar.AdaptiveDensity','public import Hstar.QuotedTreeEnumeration\npublic import Hstar.AdaptiveDensity');open(p,'w').write(s)
+> p='Hstar.lean';s=open(p).read().replace('public import Hstar.Archive.AdaptiveDensity','public import Hstar.QuotedTreeEnumeration\npublic import Hstar.Archive.AdaptiveDensity');open(p,'w').write(s)
 > p='doc/modules.md';s=open(p).read();pos=s.index('\n- [');s=s[:pos]+'''
 > - [`Hstar/QuotedTree.lean`](../Hstar/QuotedTree.lean) and
 >   [`Hstar/QuotedTreeEnumeration.lean`](../Hstar/QuotedTreeEnumeration.lean): Scott
@@ -14532,9 +14532,9 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > PY
 > lake env lean Hstar/TreeNormalizationCode.lean > tmp/tree-normalization.log 2>&1`
 >
-> - Ran `head -60 tmp/tree-normalization.log && sed -n '1,85p' Hstar/AdaptiveDensity.lean && cat Hstar/CutProgram.lean | head -120 && rg 'A.*pair|pair.*A|le_A' Hstar/Closure*.lean Hstar/*Density.lean Hstar/Pair*.lean | head -40`
+> - Ran `head -60 tmp/tree-normalization.log && sed -n '1,85p' Hstar/Archive/AdaptiveDensity.lean && cat Hstar/CutProgram.lean | head -120 && rg 'A.*pair|pair.*A|le_A' Hstar/Closure*.lean Hstar/*Density.lean Hstar/Pair*.lean | head -40`
 >
-> - Ran `rg 'theorem.*(pair|admissible).*A|def ADefinable|def A :' Hstar -n | head -45 && sed -n '85,120p' Hstar/AdaptiveDensity.lean && rg 'identityCompare_iff' Hstar/Bohm* -n | head -10`
+> - Ran `rg 'theorem.*(pair|admissible).*A|def ADefinable|def A :' Hstar -n | head -45 && sed -n '85,120p' Hstar/Archive/AdaptiveDensity.lean && rg 'identityCompare_iff' Hstar/Bohm* -n | head -10`
 >
 > </details>
 >
@@ -14546,7 +14546,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > module
 >
 > public import Hstar.TreeNormalizationCode
-> public import Hstar.AdaptiveDensity
+> public import Hstar.Archive.AdaptiveDensity
 > public import Hstar.QuotedTermEvaluation
 >
 > /-!
@@ -23627,7 +23627,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > - Ran `git commit -m 'Compile eta and identity comparison on finite normal trees'`
 >
-> - Ran `cat tmp/checked-pair-parser.log; git status --short; head -n 60 Hstar/A.lean; rg -n 'ADefinable' Hstar/Closure.lean Hstar/*lean | head -n 15`
+> - Ran `cat tmp/checked-pair-parser.log; git status --short; head -n 60 Hstar/A.lean; rg -n 'ADefinable' Hstar/ForMathlib/Closure.lean Hstar/*lean | head -n 15`
 >
 > - Ran `python3 - <<'PY'
 > p='Hstar/CheckedPairTreeProgram.lean';s=open(p).read().replace('refine Eval.bindOption_some ?_ ?_', 'refine Eval.bindOption_some (mark := .leaf) (x := TreeCode.executableNormalization h) ?_ ?_');open(p,'w').write(s)
@@ -23914,7 +23914,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > computability assumption is used. See the [proof review guide](doc/a-review.md)
 > and [checker implementation](doc/quoted-enumerator.md).
 > ''' +s[b:]
-> s=s.replace('| Effective density for A | Exact supremum of Boolean-certified finite SKJ pairs: [`AdaptiveDensity.lean`](Hstar/AdaptiveDensity.lean); checker compilation remains open |', '| A definability | Explicit finite SKJ witness equal to the specified supremum: [`ADefinable.lean`](Hstar/ADefinable.lean) |\n| Effective density for A | Exact supremum of Boolean-certified finite SKJ pairs: [`AdaptiveDensity.lean`](Hstar/AdaptiveDensity.lean) |')
+> s=s.replace('| Effective density for A | Exact supremum of Boolean-certified finite SKJ pairs: [`Archive/AdaptiveDensity.lean`](Hstar/Archive/AdaptiveDensity.lean); checker compilation remains open |', '| A definability | Explicit finite SKJ witness equal to the specified supremum: [`ADefinable.lean`](Hstar/ADefinable.lean) |\n| Effective density for A | Exact supremum of Boolean-certified finite SKJ pairs: [`Archive/AdaptiveDensity.lean`](Hstar/Archive/AdaptiveDensity.lean) |')
 > a=s.index('## Current frontier');b=s.index('\n## Build and check',a)
 > s=s[:a]+'''## Proof and further questions
 >
@@ -24041,7 +24041,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > 1. Read `ADefinable.lean`, `ObservationCompletion.lean::A`, and the four
 >    constructors of `Syntax.lean::Term`. The target is exact equality in the
 >    complete observation order.
-> 2. Read `AdaptiveDensity.lean::A_eq_sSup_adaptivePairs`. Finite normal
+> 2. Read `Archive/AdaptiveDensity.lean::A_eq_sSup_adaptivePairs`. Finite normal
 >    component approximation and sufficiently deep masks retain each whole
 >    Church-pair observation. A shared mask preserves admissibility and the
 >    correlation between the two fields.
@@ -24347,7 +24347,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > questions. None is assumed by the main definability theorem.
 > EOF``
 >
-> - Ran `head -n 85 Hstar/AdaptiveDensity.lean; rg -n 'bohm|normal' Hstar/AdaptiveDensity.lean | head -n 30; git diff --stat; git diff --check; tail -n 5 tmp/a-kernel-fresh.log; rg -n 'A is (still )?open|A remains open|still.*compiled|implementation remains|remaining obligation|normal-output.*remain|Final.*remain|before claiming|two routes are active' README.md doc/proof-plan.md doc/quoted-enumerator.md doc/eta-mask-route.md doc/modules.md`
+> - Ran `head -n 85 Hstar/Archive/AdaptiveDensity.lean; rg -n 'bohm|normal' Hstar/Archive/AdaptiveDensity.lean | head -n 30; git diff --stat; git diff --check; tail -n 5 tmp/a-kernel-fresh.log; rg -n 'A is (still )?open|A remains open|still.*compiled|implementation remains|remaining obligation|normal-output.*remain|Final.*remain|before claiming|two routes are active' README.md doc/proof-plan.md doc/quoted-enumerator.md doc/eta-mask-route.md doc/modules.md`
 >
 > - Ran `rg -n '^theorem pair_context_bohm_approx' Hstar/*.lean; git status --short; wc -c tmp/a-kernel-fresh.log; git diff -- README.md | head -n 160`
 >

@@ -222,13 +222,13 @@ hard callbacks reach TOP at unfoldings one and two, respectively, by
 `boxFamilyTest_stage_one` and `forgedFieldCallback_stage_two`.
 
 ```sh
-lake build Hstar.AConstructorExamples
-lake env leanchecker --fresh Hstar.AConstructorExamples
+lake build Hstar.Archive.AConstructorExamples
+lake env leanchecker --fresh Hstar.Archive.AConstructorExamples
 lake env lean --run scripts/paper_stats.lean
 ```
 
 The library build, `lake test`, ordinary replay of
-`Hstar.AConstructorExamples`, and fresh replay of `Hstar` passed.
+`Hstar.Archive.AConstructorExamples`, and fresh replay of `Hstar` passed.
 The headline axiom audit lists `propext`, `Classical.choice`, and
 `Quot.sound` for `AConstructor.term_eq_A`.
 
@@ -407,28 +407,28 @@ of H1 and H2 in G6.
 
 ```sh
 lake test
-lake env leanchecker --fresh Hstar.GenericABindTraces
+lake env leanchecker --fresh Hstar.Archive.GenericABindTraces
 lake env leanchecker --fresh Hstar.GenericABindAdequacy
 lake env leanchecker --fresh Hstar.GenericABindApproximation
 lake env leanchecker --fresh Hstar.GenericABindSoundness
 lake env leanchecker --fresh Hstar.GenericABindCounterexamples
 lake env leanchecker --fresh Hstar.GenericABindFreshSection
-lake env leanchecker --fresh Hstar.GenericABindForwarding
+lake env leanchecker --fresh Hstar.Archive.GenericABindForwarding
 lake env leanchecker --fresh Hstar.GenericABindDominance
-lake env leanchecker --fresh Hstar.GenericABindDischarge
-lake env leanchecker --fresh Hstar.GenericABindHorn
+lake env leanchecker --fresh Hstar.Archive.GenericABindDischarge
+lake env leanchecker --fresh Hstar.Archive.GenericABindHorn
 lake env leanchecker --fresh Hstar.GenericABindRelabel
 lake env leanchecker --fresh Hstar.GenericABindAssignedLaws
 lake env leanchecker --fresh Hstar.GenericABindChoiceClock
-lake env leanchecker --fresh Hstar.GenericABindPayloadCoverage
-lake env leanchecker --fresh Hstar.GenericABindPayloadComposition
-lake env leanchecker --fresh Hstar.GenericABindPureForwarding
+lake env leanchecker --fresh Hstar.Archive.GenericABindPayloadCoverage
+lake env leanchecker --fresh Hstar.Archive.GenericABindPayloadComposition
+lake env leanchecker --fresh Hstar.Archive.GenericABindPureForwarding
 lake env leanchecker --fresh Hstar.GenericABindComplete
-lake env leanchecker --fresh Hstar.GenericABindCharacterization
+lake env leanchecker --fresh Hstar.Archive.GenericABindCharacterization
 lake env leanchecker --fresh Hstar.GenericABindContextualLaws
 lake env leanchecker --fresh Hstar.GenericABindRetractionOrder
-lake env leanchecker --fresh Hstar.GenericABindInfimum
-lake env leanchecker --fresh Hstar.GenericABindClosedInstances
+lake env leanchecker --fresh Hstar.Archive.GenericABindInfimum
+lake env leanchecker --fresh Hstar.Counterexamples.GenericABindClosedInstances
 lake env leanchecker --fresh Hstar.GenericABindScopedReadback
 lake env leanchecker --fresh Hstar.GenericABindUnitContext
 lake env leanchecker --fresh Hstar.GenericABindFastPaths

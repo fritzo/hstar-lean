@@ -142,7 +142,7 @@ Together with the earlier seven, all sixteen specific unequal-handler-count
 shortcuts are checked. See [the shortcut audit](pomagma-rules.md#f-separately-proved-unequal-handler-count-shortcuts).
 
 R1 verification passed: full build (958 jobs), `lake test`, ordinary and
-fresh kernel replay of `Hstar.PomagmaRules` including `PolynomialComposition`,
+fresh kernel replay of `Hstar.Pomagma.Rules` including `PolynomialComposition`,
 and pinned headline audits using only standard Lean axioms.
 
 The two SKJA gaps of 2026-11-09 are settled: `PomagmaRules.suum_i`
@@ -154,7 +154,7 @@ associated comparisons: SUUM against SEMI/UNIT, and NUUM against
 MAAYBE/MAYBE. See [the gap audit](pomagma-rules.md#g-skja-gaps-of-2026-11-09).
 
 SKJA verification passed: full build (958 jobs), `lake test`, ordinary and
-fresh kernel replay of `Hstar.PomagmaRules` (including its rounding and NUUM
+fresh kernel replay of `Hstar.Pomagma.Rules` (including its rounding and NUUM
 dependencies), and pinned headline axiom audits using only `propext`,
 `Classical.choice`, and `Quot.sound`.
 
@@ -167,13 +167,13 @@ the INR unfoldings and at their least upper bound, yielding
 [The 2026-11-23 rule audit](pomagma-rules.md#h-skja-constructor-and-fixed-point-rules-of-2026-11-23)
 
 All 49 reflection and cast rules from `todo.md` now have named checked
-counterparts in `Hstar.PomagmaRules`. Exact partial-signature bridges prove
+counterparts in `Hstar.Pomagma.Rules`. Exact partial-signature bridges prove
 all ten proposed composition equations. MAAYBE's internal slot order is
 `[1,0]`: it shares the nullary slot 1 with BOOOL and unary slot 0 with SUUM.
 No proposed rule was refuted and no obligation from that task remains.
 See [the full rule mapping and review commands](pomagma-rules.md).
 Verification: `lake test`, ordinary and fresh kernel replay of
-`Hstar.PomagmaRules`, and pinned headline axiom audits.
+`Hstar.Pomagma.Rules`, and pinned headline axiom audits.
 
 ## Operational A reduction audit
 
@@ -349,7 +349,7 @@ argument-position inequality is a separate question about a smaller
 specification; it is not a missing premise of the completed characterization.
 
 Verification passed: full build, ordinary and fresh replay of `Hstar.ALeastness`
-and `Hstar.ALeastnessExamples`, and axiom audits using only Lean's standard
+and `Hstar.Counterexamples.ALeastnessEnlargement`, and axiom audits using only Lean's standard
 `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Shared patterns and future work

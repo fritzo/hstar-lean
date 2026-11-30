@@ -1,6 +1,6 @@
 # Corrected closure construction
 
-The Lean proofs in `Hstar/Closure.lean` use Mathlib's `OrderHom`,
+The Lean proofs in `Hstar/ForMathlib/Closure.lean` use Mathlib's `OrderHom`,
 `ClosureOperator`, and least fixed points. They require a complete lattice D
 and a monotone map f : D → D, without binary-join preservation.
 
@@ -56,7 +56,7 @@ union is {a,b}. Saturation instead reaches {a,b,c}: after accumulating b,
 the input to f contains both a and b. Since this lattice is finite, directed
 continuity does not remove the distinction.
 
-This counterexample is proved in `Hstar/ClosureCounterexample.lean`, including
+This counterexample is proved in `Hstar/Counterexamples/ReversedClosure.lean`, including
 the map's Scott continuity, the exact reversed least fixed point, and the
 distinguishing observation c. It rules out the reversed formula as a general
 order-theoretic identity; it does not by itself realize this finite lattice

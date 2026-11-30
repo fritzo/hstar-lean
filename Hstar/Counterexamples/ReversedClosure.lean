@@ -1,6 +1,6 @@
 module
 
-public import Hstar.Closure
+public import Hstar.ForMathlib.Closure
 
 /-!
 # Reversing the closure recursion changes its meaning

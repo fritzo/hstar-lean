@@ -12,7 +12,7 @@ The binary theorem is
 includes an explicit finite splitting term and a no-split theorem for classes
 containing both BOT and TOP. `Hstar/ConjunctionBounds.lean` proves the
 upper-bound characterization and refutes the stronger identity-extraction
-condition. `Hstar/ConjunctionMany.lean` proves the several-hole extension,
+condition. `Hstar/Archive/ConjunctionMany.lean` proves the several-hole extension,
 including zero holes. No premise remains open for these concrete-behavior
 characterizations.
 
@@ -335,12 +335,12 @@ identity-extraction counterexample are integrated into the library entry
 point and pinned in `Test/Headlines.lean`. Reproduce focused checks with:
 
 ```sh
-lake build Hstar.ConjunctionSplitting Hstar.ConjunctionBounds Hstar.ConjunctionMany
+lake build Hstar.ConjunctionSplitting Hstar.ConjunctionBounds Hstar.Archive.ConjunctionMany
 lake env leanchecker Hstar.ConjunctionSplitting
 lake env leanchecker Hstar.ConjunctionBounds
-lake env leanchecker Hstar.ConjunctionMany
+lake env leanchecker Hstar.Archive.ConjunctionMany
 lake env leanchecker --fresh Hstar.ConjunctionBounds
-lake env leanchecker --fresh Hstar.ConjunctionMany
+lake env leanchecker --fresh Hstar.Archive.ConjunctionMany
 lake test
 ```
 

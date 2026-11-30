@@ -42,7 +42,7 @@ Combining this construction with normal component approximation and the
 ranked observation theorem gives
 
 ```text
-AdaptiveDensity.lean::A_eq_sSup_adaptivePairs
+Archive/AdaptiveDensity.lean::A_eq_sSup_adaptivePairs
 ```
 
 Its indexing family consists only of finite syntax, a natural number, and
@@ -68,7 +68,7 @@ fresh-variable and BOT-probe certificate operations needed by rank induction.
 
 ## Fixed-width results and their limits
 
-The earlier `WideMasks.lean` and `SecondLayerMasks.lean` results remain
+The earlier `WideMasks.lean` and `Archive/SecondLayerMasks.lean` results remain
 independent checks for
 
 ```text

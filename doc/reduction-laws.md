@@ -51,7 +51,7 @@ in the concrete observation order. The bottom-based versions are
 Pomagma's scheduler fairness and recognition of the recursion shape are
 implementation obligations.
 
-[`GenericABindRecursion.lean`](../Hstar/GenericABindRecursion.lean) lifts
+[`Archive/GenericABindRecursion.lean`](../Hstar/Archive/GenericABindRecursion.lean) lifts
 these laws to contextual equations of extended terms, under every context
 including `ABIND`. Unfolding (`contextual_fix_unfold`,
 `contextual_closure_unfold`), seed accumulation
@@ -191,10 +191,10 @@ The Pomagma sample comprised 3,000 closed lambda-join terms.
 ```sh
 lake test
 lake env leanchecker --fresh Hstar.SeededFixedPoint
-lake env leanchecker --fresh Hstar.GenericABindRecursion
+lake env leanchecker --fresh Hstar.Archive.GenericABindRecursion
 lake env leanchecker --fresh Hstar.ClosedHeadLoops
-lake env leanchecker --fresh Hstar.GenericABindSqueeze
-lake env leanchecker --fresh Hstar.GenericABindScopedRetraction
+lake env leanchecker --fresh Hstar.Archive.GenericABindSqueeze
+lake env leanchecker --fresh Hstar.Archive.GenericABindScopedRetraction
 ```
 
 Fresh replay uses Lean's kernel to recheck the modules and their imports.

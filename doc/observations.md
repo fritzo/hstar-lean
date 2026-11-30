@@ -92,7 +92,7 @@ corresponding error-raising operations while preserving BOT, I, and TOP.
 The approximation development must allow a join at every Böhm-tree node;
 ordinary deterministic Böhm trees do not suffice.
 
-`Hstar/Separation.lean` supplies the exact observational starting point:
+`Hstar/Archive/Separation.lean` supplies the exact observational starting point:
 if `t ≰ I`, there are a finite stack `args` and a first argument x such that
 `t x args` is solvable but `x args` is unobservable. This still permits arbitrary
 trace arguments; obtaining a canonically generated probe is the open part.

@@ -167,9 +167,9 @@ The simulation includes argument-position and forwarding observations.
 ```sh
 lake build
 lake env leanchecker --fresh Hstar.GenericABindReducer
-lake env leanchecker --fresh Hstar.GenericABindInspection
-lake env leanchecker --fresh Hstar.GenericABindInspectionLimit
-lake env leanchecker --fresh Hstar.GenericABindSealedReadback
+lake env leanchecker --fresh Hstar.Archive.GenericABindInspection
+lake env leanchecker --fresh Hstar.Counterexamples.GenericABindInspectionLimit
+lake env leanchecker --fresh Hstar.Archive.GenericABindSealedReadback
 lake env leanchecker --fresh Hstar.GenericABindSectionTop
 lake build Headlines
 ```

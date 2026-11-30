@@ -105,10 +105,10 @@ Q5 -> Q6              Q8 and Q9 need only the current QLess.lean
 ```
 
 Status: Q0 to Q4 are done. Q5 is done for the oracle.theory rules
-(`Hstar/PomagmaOracle.lean`). In Q6, the compactness question is settled
+(`Hstar/Pomagma/Oracle.lean`). In Q6, the compactness question is settled
 negatively and the reflection and fixed-point families are transferred
 (`Hstar/OracleTransfer.lean`). Q7 is done with NORM as its own completed
-constant (`Hstar/Norm.lean`). In Q8, pointwise extensionality is done
+constant (`Hstar/Archive/Norm.lean`). In Q8, pointwise extensionality is done
 (`embed_le_osem_iff`). The definition of O in Q8, a joint QLESS and NORM
 model, the per-rule table of Q6, and Q9 remain open. The intended model codes H* classes, not terms: `{x}` is the Scott code
 of a fixed representative of the class of `x`. That covers every E-graph and
@@ -244,7 +244,7 @@ theorem QLESS_CODE (x y : Behavior) :
 
 ### Q5. The SKJO model and a rule mirror
 
-**Done for oracle.theory** in `Hstar/PomagmaOracle.lean`: the rules
+**Done for oracle.theory** in `Hstar/Pomagma/Oracle.lean`: the rules
 `rule_qless_pass`, `rule_qless_fail`, `rule_qless_le_I`, `rule_qless_closed`,
 `rule_qless_bot`, `rule_qless_top`, `rule_qless_QT_bot`, `rule_qless_QT_top`,
 `rule_qless_pair`, and `nless_I_bot`. Classes in these rules are behavior
@@ -252,9 +252,9 @@ constants, which is what CLOSED provides; `M_app_congr_left` and
 `M_app_congr_right` replace a CLOSED class by its witness. The quoting.theory
 `[E]` rules are `rule_eval_QT`, `rule_code_QT`, `rule_QT_nless_bot`,
 `rule_top_nless_QT`, `rule_QT_flat` and `rule_code_pair`. The NORM rules are
-`QAPP_H_QT` and `QUOTE_H_QT` in `Norm.lean`, over NORM alone.
+`QAPP_H_QT` and `QUOTE_H_QT` in `Archive/Norm.lean`, over NORM alone.
 
-New module `Hstar/PomagmaOracle.lean`. Classes are `OTerm`s over the
+New module `Hstar/Pomagma/Oracle.lean`. Classes are `OTerm`s over the
 completed constant, and relations are read through `meaning qlessTable`:
 
 ```
@@ -287,7 +287,7 @@ lands.
   because probes pad with TOP. The TOP rule still holds without a CLOSED
   premise: `embed_top_le_osem_of_app_bot` follows from pointwise
   extensionality, `osem_le_iff_app`.
-- Family 4: `rule_finite_type` in `PomagmaOracle.lean`. If a closure `T`
+- Family 4: `rule_finite_type` in `Pomagma/Oracle.lean`. If a closure `T`
   has finitely many fixed points, every SKJO class fixed by `T` is CLOSED
   with one of them as value, because a directed family with finitely many
   values attains its supremum. Instances: `rule_semi_cases` and
@@ -341,7 +341,7 @@ does for the SKJA rules.
 
 ### Q7. NORM and extensional QAPP and QUOTE
 
-**Done for NORM alone** in `Hstar/Norm.lean`: `meaning_NORM_quote`,
+**Done for NORM alone** in `Hstar/Archive/Norm.lean`: `meaning_NORM_quote`,
 `NORM_QT`, `NORM_congr`, `QAPP_H_QT` and `QUOTE_H_QT`. NORM is its own
 completed constant, so no generalization of `OTerm` was needed. A joint
 model with QLESS can complete the pair of both approximant families with

@@ -143,8 +143,8 @@ These tasks support the rule sets proposed in pomagma-private's
 
 **Done:** Q0 (notation), Q1 (extensional codes `QT`), Q2 (QLESS on `QT`
 codes), Q3 (SEMI answers), Q4 (`CODE1` is not idempotent, so `CODE` is its
-closure; `QLESS_CODE`), Q5 for oracle.theory (`PomagmaOracle.lean`), Q7
-for NORM alone (`Norm.lean`).
+closure; `QLESS_CODE`), Q5 for oracle.theory (`Pomagma/Oracle.lean`), Q7
+for NORM alone (`Archive/Norm.lean`).
 
 **Q6 (transfer of the existing theories).** Done: instance-wise identities,
 monotonicity, Y and V induction, BOT and TOP reflection, SEMI case splits,

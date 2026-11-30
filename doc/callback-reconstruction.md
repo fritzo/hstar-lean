@@ -77,7 +77,7 @@ with the original finite term, but remains open for arbitrary callbacks.
   ```
 
   The witness depends on j before any argument values are supplied.
-- Arity clashes also cross arbitrary binders (`WrappedArityClashes.lean`).
+- Arity clashes also cross arbitrary binders (`Archive/WrappedArityClashes.lean`).
   If an argument to R has k leading binders and then calls S with a payload
   and j further arguments, k ≠ j has an exact generated witness. The payload,
   bound arguments, and pending arguments may all depend on the shared pair.
@@ -89,7 +89,7 @@ with the original finite term, but remains open for arbitrary callbacks.
 
 ## Precise remaining head premise
 
-`ExactCallbackInduction.lean` proves that the remaining sufficient premise is
+`Archive/ExactCallbackInduction.lean` proves that the remaining sufficient premise is
 
 ```text
 for every b : Bohm 2 and bs : BohmArgs 2 with b[DIV,BOT] = BOT,
@@ -126,7 +126,7 @@ a smaller successful computation of the input of a retraction, under a
 finite TOP probe. These results hold for every admissible source pair;
 there is no generated-pair or A completeness premise.
 
-`PairHeadInduction.lean` now carries out the computation-length induction
+`Archive/PairHeadInduction.lean` now carries out the computation-length induction
 for symbolic machine states. Head capture handles all ordinary SKJ head
 computation, including normalization that increases syntax size. A section
 head has an exact witness. At a retraction head, the DIV-visible case and
@@ -200,7 +200,7 @@ by arrow lifting BOT/TOP. Thus a single head shares a nonbottom section
 with I exactly when its binder and argument counts agree. This is an
 existence classification, not coverage of every balanced admissible pair.
 
-One balanced nonlinear class is fully covered in `SquaringJoin.lean`:
+One balanced nonlinear class is fully covered in `Archive/SquaringJoin.lean`:
 
 ```text
 Admissible (I ⊔ (λf. f ∘ f)) s  iff  s ≤ λf x. f BOT.
@@ -214,7 +214,7 @@ argument projection is BOT. Finite projection factorization bounds every
 admissible s by the displayed mask. The matching TOP mask dominates both
 retraction branches, giving one original generated pair for the whole class.
 
-`IterationJoin.lean` extends this to every finite m ≥ 2, replacing squaring
+`Archive/IterationJoin.lean` extends this to every finite m ≥ 2, replacing squaring
 by `f ↦ fᵐ`. Iterating a constant spine forces `(m + 1)M = 2M` at positive
 M, hence m = 1, so every nonlinear iteration excludes nonzero argument
 projections. The shared argument-erasure criterion is factored into
@@ -229,7 +229,7 @@ right-adjoint closure; the existing DIV/BOT seed covers this example.
 
 ## A boundary on balanced witness lifting
 
-`BalancedCallback.lean` checks the finite callback
+`Counterexamples/BalancedCallback.lean` checks the finite callback
 
 ```text
 F(r,s) = r (λx. s x x) K I BOT.

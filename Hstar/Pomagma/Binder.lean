@@ -5,7 +5,7 @@ import Hstar.AdjointPairs
 import Hstar.ABasis
 import Hstar.AJoin
 import Hstar.AReduction
-import Hstar.PomagmaCombinators
+import Hstar.Pomagma.Combinators
 
 /-!
 # The source ABIND sequents over concrete behaviors

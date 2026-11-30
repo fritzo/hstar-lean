@@ -9,7 +9,7 @@ satisfying `r ∘ s ≤ I`. V uses the corrected recursion in Pomagma's
 
 ## Reducer soundness
 
-**T1.1: all seven proposed shortcuts are proved.** In `Hstar.PomagmaRules`:
+**T1.1: all seven proposed shortcuts are proved.** In `Hstar.Pomagma.Rules`:
 
 | Equation | Theorem |
 | --- | --- |
@@ -101,7 +101,7 @@ lake build Headlines
 ## Moving and eliminating binders
 
 **T2.1: a sound sufficient syntax criterion is proved.**
-`JoinContexts.lean` defines `JoinContext α` with exactly one distinguished
+`Archive/JoinContexts.lean` defines `JoinContext α` with exactly one distinguished
 hole. Its constructors allow function-position application to a fixed
 expression, joins with a fixed expression on either side, lambda
 abstraction, and application of a certified `JoinOperator` to the hole
@@ -118,7 +118,7 @@ preserves the literal one-hole syntax; the compiled semantic contract does
 hold after semantics-preserving reductions.
 
 **T2.2: independent binders commute.** `Behavior.aBind_comm` in
-`ABinderAudit.lean` takes a four-argument body m, its argument-swapped body
+`Archive/ABinderAudit.lean` takes a four-argument body m, its argument-swapped body
 n, and outer callbacks f and g. The hypotheses are exactly:
 
 ```text
@@ -147,7 +147,7 @@ stated unrestricted two-error claim, not any additional restricted class
 of errors from the dissertation's Simple construction.
 
 **T2.4: the restricted indexed word system is proved terminating and
-confluent.** `AIndexedRewriting.lean` specifies precisely:
+confluent.** `Archive/AIndexedRewriting.lean` specifies precisely:
 
 ```text
 R_i (S_i w) → w
@@ -166,10 +166,10 @@ TOP propagation are upper bounds, not equations for a fixed pair.
 
 The unrestricted rule `S_i w → TOP` is deliberately absent. Adding it
 recovers the old cancellation fork and destroys confluence, as proved in
-`AUpperRewriting.lean`. This restriction is essential.
+`Counterexamples/AUpperRewriting.lean`. This restriction is essential.
 
 **T2.5: a recognizable beta-stable sufficient fusion criterion is
-proved.** In `AFusionSyntax.lean`, `Fused r s t` certifies that the two
+proved.** In `Archive/AFusionSyntax.lean`, `Fused r s t` certifies that the two
 specified free variables occur only as sandwiches `r (s body)`. Ordinary
 variables, applications, joins, lambda and kappa are otherwise unrestricted;
 a sandwich body may contain more sandwiches. `check` is a total computable
@@ -226,7 +226,7 @@ zero handlers or zero payloads. By `IsClosure.comp_isClosure_iff`, the
 composite also equals `P cast.raw (payloadMap cs)`.
 
 **T3.2: the Scott recursive cast unfolds without V.**
-`ScottNumeralClosure.lean` defines the finite terms
+`Archive/ScottNumeralClosure.lean` defines the finite terms
 `Term.scottNumeralStep` and `Term.scottNumeralCast`. The step is exactly
 `λt. MAAYBE ∘ map(t)`, where only SOME's one payload is mapped. In namespace
 `TypeConstruction.ScottNumeral`, `step_preserves_closures` uses T3.1,
@@ -283,12 +283,12 @@ The principal statements and axiom lists are pinned in
 ```sh
 lake build
 lake test
-lake env leanchecker --fresh Hstar.PomagmaRules
-lake env leanchecker --fresh Hstar.AFusionSyntax
-lake env leanchecker --fresh Hstar.ABinderAudit
-lake env leanchecker --fresh Hstar.AIndexedRewriting
-lake env leanchecker --fresh Hstar.JoinContexts
-lake env leanchecker --fresh Hstar.ScottNumeralClosure
+lake env leanchecker --fresh Hstar.Pomagma.Rules
+lake env leanchecker --fresh Hstar.Archive.AFusionSyntax
+lake env leanchecker --fresh Hstar.Archive.ABinderAudit
+lake env leanchecker --fresh Hstar.Archive.AIndexedRewriting
+lake env leanchecker --fresh Hstar.Archive.JoinContexts
+lake env leanchecker --fresh Hstar.Archive.ScottNumeralClosure
 ```
 
 Fresh replay of the last module includes the generic payload-map

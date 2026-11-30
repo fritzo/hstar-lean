@@ -2,8 +2,8 @@
 
 The original 49 rules, sixteen further unequal-count shortcuts, and the
 2026-11-09 SKJA equations and refutations are proved in
-[`Hstar/PomagmaRules.lean`](../Hstar/PomagmaRules.lean), under namespace
-`Hstar.PomagmaRules`. No premise remains open for these rules; the four
+[`Hstar/Pomagma/Rules.lean`](../Hstar/Pomagma/Rules.lean), under namespace
+`Hstar.Pomagma.Rules`. No premise remains open for these rules; the four
 comparisons associated with the SKJA gaps are refuted below.
 The tables below give every named theorem; names omit that common namespace.
 The source specifications are the sibling checkout's
@@ -36,7 +36,7 @@ generates propositions over `Behavior` from the source rules. The generic
 group rules use a separate interpretation. New source rules should pass
 automatically when the shared tactic can use existing results. Put
 reusable mathematics in the relevant Hstar modules and add small
-statement bridges in [Hstar.PomagmaRules](../Hstar/PomagmaRules.lean).
+statement bridges in [Hstar.Pomagma.Rules](../Hstar/Pomagma/Rules.lean).
 Pomagma owns the interpretation of its syntax and the proof-search tactic.
 
 Start with a failing sequent from `make lean-test` in the Pomagma checkout
@@ -108,7 +108,7 @@ prove that applying the respective combinators to a join distributes over
 the two alternatives. The proof uses extensionality and preservation of
 joins in the function position of application. The theorem
 `app_bot_le_fixed` bounds the first application to bottom by the least
-fixed point. These lemmas are in `Hstar.PomagmaRules`.
+fixed point. These lemmas are in `Hstar.Pomagma.Rules`.
 
 ## A: reflection rules from order.theory
 
@@ -369,7 +369,7 @@ rounding followed by monotonicity. In `rawBoox_y`, set
 `g = TRAN I BOT` and `x = Y`. The sequent's premise follows from the
 second bottom-based unfolding of `Y f`. The upper bound follows from
 unfolding `Y f`, monotonicity, and BOOX fixing `CI TOP`.
-[PomagmaRules.lean](../Hstar/PomagmaRules.lean)
+[Pomagma/Rules.lean](../Hstar/Pomagma/Rules.lean)
 
 ### Least fixed points of compositions
 
@@ -412,16 +412,16 @@ and SUCC agrees with INR there. In `numCast_fixed_inr`,
 `fixed_context_le_iff_unfold` passes the unfolding supremum through NUM,
 and each INR iterate is NUM-fixed. This proves `NUM (Y INR) = Y INR`
 for the existing leastness sequent in `order.theory`.
-[PomagmaRules.lean](../Hstar/PomagmaRules.lean),
+[Pomagma/Rules.lean](../Hstar/Pomagma/Rules.lean),
 [ConjugationCompleteness.lean](../Hstar/ConjugationCompleteness.lean)
 
 ## Reproduction and dependencies
 
 ```sh
-lake build Hstar.PomagmaRules
+lake build Hstar.Pomagma.Rules
 lake test
-lake env leanchecker Hstar.PomagmaRules
-lake env leanchecker --fresh Hstar.PomagmaRules
+lake env leanchecker Hstar.Pomagma.Rules
+lake env leanchecker --fresh Hstar.Pomagma.Rules
 ```
 
 `Test/Headlines.lean` pins all 56 earlier rule statements, the nine R1

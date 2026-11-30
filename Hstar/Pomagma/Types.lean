@@ -8,7 +8,7 @@ public import Hstar.Nuum
 public import Hstar.Prod
 public import Hstar.Sum
 public import Hstar.Unit
-import Hstar.PomagmaCombinators
+import Hstar.Pomagma.Combinators
 import Hstar.PolynomialComposition
 
 /-!

@@ -104,7 +104,7 @@ Prove whether "x passes t", over all closed tests `t` and terms `x`, is r.e.,
 co-r.e., or neither. The dissertation claims it is complete for differences of
 r.e. sets, and that is not needed here.
 
-Lean (`Hstar/TestingLogicComplexity.lean`): `test_identity_le_iff_converges`
+Lean (`Hstar/Archive/TestingLogicComplexity.lean`): `test_identity_le_iff_converges`
 and `test_le_identity_iff_not_converges` give the two comparisons for closed
 tests. `applyConvergesCode_re` and `applyBotConvergesCode_re` show the pairs
 with `t x`, respectively `t x BOT`, convergent are r.e., and `passesCode_iff`

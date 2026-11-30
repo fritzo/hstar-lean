@@ -3,7 +3,7 @@ module
 public import Hstar.LeastFixedPoint
 import Hstar.HeadSpineInversion
 import Hstar.HeadSpecialization
-import Hstar.PomagmaCombinators
+import Hstar.Pomagma.Combinators
 import Hstar.RuntimeShapeSource
 import Hstar.TupleProbe
 import Mathlib.Data.List.Forall2

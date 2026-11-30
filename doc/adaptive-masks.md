@@ -1,7 +1,7 @@
 # Adaptive normalizing masks at every finite rank
 
 The arbitrary-rank construction and its density consequence are now
-checked in Lean. `AdaptiveDensity.lean::A_eq_sSup_adaptivePairs` proves
+checked in Lean. `Archive/AdaptiveDensity.lean::A_eq_sSup_adaptivePairs` proves
 
 ```text
 A = ⨆ { embed ⟦Term.adaptivePair d r s⟧ |

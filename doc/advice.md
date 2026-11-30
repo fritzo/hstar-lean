@@ -470,7 +470,7 @@ closer to the whole problem than to a leftover case.
 
 ### On the callback-reconstruction route
 
-`PairHeadInduction.lean` is a clean structure. Ordinary computation,
+`Archive/PairHeadInduction.lean` is a clean structure. Ordinary computation,
 section heads, DIV-visible cases, cancellation contexts, and joined section
 outputs are all discharged, leaving `ResidualRetractionStep`.
 
@@ -483,7 +483,7 @@ A few observations about that premise:
    Σ⁰₁ gap noted in the previous entry must be faced. Each discharged case
    has a syntactic shape that supplies its witness; the residual has none.
 2. **The repository's own boundaries point the same way.**
-   `BalancedCallback.lean` shows that post lifting alone is insufficient,
+   `Counterexamples/BalancedCallback.lean` shows that post lifting alone is insufficient,
    and `ArityAdjoints.lean` shows that conjugation completeness alone does
    not finish A. A general extraction procedure probably needs to be
    designed, rather than assembled from the existing rules.

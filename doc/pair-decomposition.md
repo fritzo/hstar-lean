@@ -67,7 +67,7 @@ the existing `(DIV,BOT)` seed. A successful join induction must account for
 such joint coverage. No general amalgamation theorem is currently proved.
 
 The first nontrivial shared-section join case is now solved in
-`ExchangeJoin.lean`. If `Admissible (I ⊔ C) s`, then `s ≤ I` and `s ≤ C`,
+`Archive/ExchangeJoin.lean`. If `Admissible (I ⊔ C) s`, then `s ≤ I` and `s ≤ C`,
 whose greatest definable common lower bound is `λf x y. f BOT BOT`.
 The generated pair `compose(pre(safety), post(pre(safety)))` has this
 section and a retraction above both I and C. It therefore covers the
@@ -220,7 +220,7 @@ admissible finite pairs remains open.
 
 ## A finite saturation of these common-section moves — proved
 
-`ContinuationSaturation.lean` combines the local moves without a quotation
+`Archive/ContinuationSaturation.lean` combines the local moves without a quotation
 interpreter or a new primitive. From every old generated pair `(a,b)`, form
 the continuation retraction `q ↦ a (q b)`. Its admissibility follows from
 `a (b f) ≤ f`. The old finite aggregate computes their aggregate:

@@ -178,7 +178,7 @@ admissible-pair supremum. Reproduce the count with
 lake build
 lake test
 lake env leanchecker Hstar.BohmOut Hstar.PureRange Hstar.PolynomialInhabitants \
-  Hstar.PolynomialDisambiguation Hstar.ChurchNumeralData Hstar.ChurchNumeralRounding \
+  Hstar.Archive.PolynomialDisambiguation Hstar.ChurchNumeralData Hstar.Archive.ChurchNumeralRounding \
   Hstar.ChurchNumeralJoins Hstar.PaperExamples
 lake env leanchecker Hstar.HereditaryProbes Hstar.HereditaryProbeStacks \
   Hstar.HereditaryProbeFrames Hstar.HereditaryForwarding \

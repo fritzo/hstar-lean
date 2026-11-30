@@ -50,7 +50,7 @@ For general quoting, syntactic equality is a sound decidable sharing test.
 It can miss semantically equal sections with different syntax. A family
 computed by a Lean program is also not automatically a finite SKJ witness:
 the quoting/checking/enumeration interpreter would need its own verification.
-`QuotedPairs.lean` now implements the certificate language: each successful
+`Archive/QuotedPairs.lean` now implements the certificate language: each successful
 construction carries admissibility, the join rule checks finite syntax
 equality, and every output pair has finite pure SKJ representatives. It does
 not assert a finite interpreter for the whole enumeration or completeness.

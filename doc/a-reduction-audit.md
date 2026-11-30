@@ -211,7 +211,7 @@ changing the claimed normal forms.
 
 A restricted system using only matching cancellation and mismatching-pair
 weakening, with explicit rules for top, is proved terminating and confluent
-in `AIndexedRewriting.lean`; its exact rules are recorded in
+in `Archive/AIndexedRewriting.lean`; its exact rules are recorded in
 [the task audit](operational-task-audit.md). The
 polycyclic monoid of Nivat and Perrot (1970) and Girard's dynamic algebra
 concern algebraic word systems; they do not make arbitrary upper-bound
@@ -251,7 +251,7 @@ to bottom. The upper bound uses `s ⊑ ⊤` from C2.1.
 **C3.3 (seed probes are incomplete).** For SEMI's generator
 `g r s x h = r (x (s h))` and x = K, each of the seed pairs below gives at
 most K, although `SEMI K = ⊤`. **Proved:** `reductionSeedProbes_incomplete` in
-`Hstar/AReductionExamples.lean`, with separate exact equations
+`Hstar/Counterexamples/AReductionProbes.lean`, with separate exact equations
 `semiKProbe_identity`, `semiKProbe_strictness`, `semiKProbe_safety`,
 `semiKProbe_single`, and `semiKProbe_double`. These equations check the
 following table. `rawSemi_k` checks full rejection, and K is separated from
@@ -394,7 +394,7 @@ to arbitrary fixed points through constructor observation density.
 
 **Counterexample to the unequal-count clause:**
 `Polynomial.different_handler_counts_not_div` in
-`Hstar/PolynomialCompositionCounterexample.lean` proves
+`Hstar/Counterexamples/PolynomialComposition.lean` proves
 
 ```text
 Polynomial.raw (fun _ : Fin 2 => 1) ∘
@@ -411,11 +411,11 @@ from top, whereas `DIV I = ⊤`.
 This matters for a reducer: unequal handler counts alone do not justify
 replacement by DIV. The seven particular proposed shortcuts, including
 `SEMI ∘ BOOOL = DIV`, `BOOOL ∘ PROOD = DIV`, and `SUUM ∘ PROOD = DIV`, now
-have separate checked proofs in `PomagmaRules.lean`; see
+have separate checked proofs in `Pomagma/Rules.lean`; see
 [the operational task audit](operational-task-audit.md). The counterexample
 continues to refute the generic unequal-count rule. The equal-count meet
 rule handles absent or shared slots, with exact signature bridges for
-SUUM/MAAYBE in `PomagmaRules.lean`.
+SUUM/MAAYBE in `Pomagma/Rules.lean`.
 
 **C4.6 (stacked closures and intersection).** For closures a and b, `a ∘ b`
 is a closure iff `a ∘ b = P a b = V (a ⊔ b)`. **Proved:** `IsClosure.comp_isClosure_iff`. Here `P a b` is defined as
@@ -484,7 +484,7 @@ that the universe itself has its own universe type.
 `∀α. (α → α) → α → α` has inhabitants that are not Church numerals.
 **Proved in the literal numeral-only sense, independently of C5.2:**
 `TypeConstruction.ClosureChurch.nonnumeral_inhabitant` in
-`Hstar/ClosureChurchType.lean`. The exact finite cast
+`Hstar/Counterexamples/ClosureChurchType.lean`. The exact finite cast
 `Term.closureChurchType` is `dependentArrow V (λa. (a → a) → a → a)`.
 The finite term `Term.closureChurchChoice` casts `λa. zero ⊔ one` into
 that type. It is fixed, is neither bottom nor top, and differs from every
@@ -541,7 +541,7 @@ The proposed equality holds exactly for the identity closure
 closure TOP is an explicit counterexample: its range is `{⊤}` but its
 biorthogonal also contains bottom
 (`top_range_not_divergenceBiorthogonal`). These theorems are in
-`Hstar/DivergenceBiorthogonal.lean`, in namespace `Hstar.TypeConstruction`
+`Hstar/Counterexamples/DivergenceBiorthogonal.lean`, in namespace `Hstar.TypeConstruction`
 unless prefixed with `Behavior`. Convergence polarity, other test
 relations, and Pitts's or Girard's constructions would require separate
 statements; the cited analogies do not establish this divergence claim.
@@ -575,12 +575,12 @@ statements; the cited analogies do not establish this divergence claim.
 ## Review commands
 
 ```sh
-lake build Hstar.AReduction Hstar.CastComposition Hstar.AUpperRewriting Hstar.DivergenceBiorthogonal
+lake build Hstar.AReduction Hstar.CastComposition Hstar.Counterexamples.AUpperRewriting Hstar.Counterexamples.DivergenceBiorthogonal
 lake test
 lake env leanchecker Hstar.AReduction
 lake env leanchecker Hstar.CastComposition
-lake env leanchecker Hstar.AUpperRewriting
-lake env leanchecker Hstar.DivergenceBiorthogonal
+lake env leanchecker Hstar.Counterexamples.AUpperRewriting
+lake env leanchecker Hstar.Counterexamples.DivergenceBiorthogonal
 ```
 
 The full test suite, ordinary replay, and fresh replay (`leanchecker --fresh`)
@@ -593,10 +593,10 @@ Kernel replay uses Lean's kernel, not an implementation-independent verifier.
 Second-checkpoint modules:
 
 ```sh
-lake build Hstar.AReductionExamples Hstar.DependentTypeClosure Hstar.ClosureChurchType Hstar.PolynomialComposition
-lake env leanchecker Hstar.AReductionExamples
+lake build Hstar.Counterexamples.AReductionProbes Hstar.DependentTypeClosure Hstar.Counterexamples.ClosureChurchType Hstar.PolynomialComposition
+lake env leanchecker Hstar.Counterexamples.AReductionProbes
 lake env leanchecker Hstar.DependentTypeClosure
-lake env leanchecker Hstar.ClosureChurchType
+lake env leanchecker Hstar.Counterexamples.ClosureChurchType
 lake env leanchecker Hstar.PolynomialComposition
 ```
 
@@ -609,11 +609,11 @@ Their principal statements and standard-axiom dependencies are pinned in
 Third-checkpoint modules:
 
 ```sh
-lake build Hstar.PartialPolynomialTypes Hstar.PolynomialCompositionCounterexample
+lake build Hstar.PartialPolynomialTypes Hstar.Counterexamples.PolynomialComposition
 lake env leanchecker Hstar.PartialPolynomialTypes
 lake env leanchecker --fresh Hstar.PartialPolynomialTypes
-lake env leanchecker Hstar.PolynomialCompositionCounterexample
-lake env leanchecker --fresh Hstar.PolynomialCompositionCounterexample
+lake env leanchecker Hstar.Counterexamples.PolynomialComposition
+lake env leanchecker --fresh Hstar.Counterexamples.PolynomialComposition
 ```
 
 The full build, `lake test`, ordinary replay, and fresh replay passed for

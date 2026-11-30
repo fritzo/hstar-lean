@@ -73,7 +73,7 @@ separate candidate a, not a new independent proof of A definability.
 
 ## An informative failed enlargement
 
-`ALeastnessExamples.lean` checks the finite terms
+`Counterexamples/ALeastnessEnlargement.lean` checks the finite terms
 
 ```text
 K x y = x
@@ -128,12 +128,12 @@ for definitions and the distinction between a presentation and its meaning.
 
 ```sh
 lake build Hstar.ALeastness
-lake build Hstar.ALeastnessExamples
+lake build Hstar.Counterexamples.ALeastnessEnlargement
 lake build
 lake env leanchecker Hstar.ALeastness
-lake env leanchecker Hstar.ALeastnessExamples
+lake env leanchecker Hstar.Counterexamples.ALeastnessEnlargement
 lake env leanchecker --fresh Hstar.ALeastness
-lake env leanchecker --fresh Hstar.ALeastnessExamples
+lake env leanchecker --fresh Hstar.Counterexamples.ALeastnessEnlargement
 lake env lean --stdin <<'LEAN'
 import Hstar.ALeastness
 #print axioms Hstar.Observation.Behavior.le_aConstructor_of_comp_natural
