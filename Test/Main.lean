@@ -15,8 +15,7 @@ def steps : List (String × String × Array String) :=
    ("build search executable", "lake", #["build", "pairSearch"]),
    ("check headline statements and axioms", "lake", #["build", "Headlines"]),
    ("run environment linters", "lake", #["build", "Lint"]),
-   ("check imports (Hstar)", "lake", #["shake", "Hstar"]),
-   ("check imports (Search)", "lake", #["shake", "Search.Main"]),
+   ("check imports", "lake", #["shake", "Hstar", "Search.Main"]),
    ("check module index", "python3", #["scripts/module_index.py", "--check"])]
 
 def run (label cmd : String) (args : Array String) : IO Bool := do

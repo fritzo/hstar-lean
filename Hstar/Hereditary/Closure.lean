@@ -149,8 +149,7 @@ theorem raw_finite_eq_probe (t : TypeCode) (b : Bohm 0) :
       rw [he] at h
       exact h.mono_right (observe_lower n none _ w)
     exact (rel_action t hadm).1 _ _ hrel
-  · have hadm : Algebra.Admissible (retract (p := p) n) (sectionMap (p := p) n) :=
-      (Algebra.admissible_iff _ _).mpr (fun x => (cancel hworld n x).le)
+  · have hadm := admissible_retract_sectionMap (p := p) hworld n
     exact transport_le_raw t hadm f
 
 theorem raw_finite_idempotent (t : TypeCode) (b : Bohm 0) :

@@ -295,8 +295,6 @@ private theorem church_body (b : Bohm 0) (h x : Behavior) :
       app (app (b.denote Fin.elim0) h) x :=
   Bohm.denote_etaBody b 2 _
 
-set_option maxHeartbeats 800000 in
--- This large proof exceeds the default heartbeat limit; profile before raising further.
 /-- Every finite normal Church source has an exact finite typed output.
 One admissible pair witnesses the lower bound for the whole repair. -/
 theorem raw_finiteTree (b : Bohm 0) :
@@ -329,8 +327,7 @@ theorem raw_finiteTree (b : Bohm 0) :
   · let r := retract (p := p) fuel
     let s := sectionMap (p := p) fuel
     have hp : 0 < p.worlds := by simp [p]
-    have hadm : Algebra.Admissible r s :=
-      (Algebra.admissible_iff _ _).mpr (fun x => (cancel hp fuel x).le)
+    have hadm : Algebra.Admissible r s := admissible_retract_sectionMap hp fuel
     apply le_trans ?_ (Hereditary.transport_le_raw typeCode hadm f)
     apply le_of_app_le
     intro h
@@ -357,6 +354,8 @@ theorem raw_finiteTree (b : Bohm 0) :
     simp only [List.length_nil, List.drop_zero, heq] at hl
     rw [church_body] at hl
     rw [retract_apply]
+    -- State the folded form so unification needs only one unfolding on each side.
+    change (finiteTree b).value h x ≤ observe fuel none (app (app f (liftedIterator r s h)) (app s x))
     exact hl.trans (observe_lower fuel none (app (app f (liftedIterator r s h)) (app s x)) w)
 
 theorem treeOutputCover : TreeOutputCover :=

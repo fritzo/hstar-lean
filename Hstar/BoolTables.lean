@@ -20,8 +20,6 @@ above every program, typed or untyped, that computes OR on K and F.
 
 @[expose] public section
 
-set_option maxRecDepth 100000
-
 namespace Hstar.BoolTables
 
 open Observation Observation.Behavior TypeConstruction
@@ -51,10 +49,16 @@ theorem denote_term (a : BoolVal) : (Algebra.denote a.term : Behavior) = a.toB :
   · rfl
   · exact denote_top
 
-def le (a b : BoolVal) : Bool := a == b || a == bot || b == top
+def le : BoolVal → BoolVal → Bool
+  | bot, _ | _, top | tt, tt | ff, ff => true
+  | _, _ => false
 
-def join (a b : BoolVal) : BoolVal :=
-  if a = bot then b else if b = bot then a else if a = b then a else top
+def join : BoolVal → BoolVal → BoolVal
+  | bot, b => b
+  | a, bot => a
+  | tt, tt => tt
+  | ff, ff => ff
+  | _, _ => top
 
 def fst : BoolVal → Bool
   | tt | top => true
@@ -288,9 +292,14 @@ def vals : List BoolVal := [.bot, .tt, .ff, .top]
 
 theorem mem_vals (a : BoolVal) : a ∈ vals := by cases a <;> simp [vals]
 
+/-- The covering pairs of the four-element order: `BOT` is below `K` and `F`,
+which are below `TOP`. -/
+def covers : List (BoolVal × BoolVal) := [(.bot, .tt), (.bot, .ff), (.tt, .top), (.ff, .top)]
+
+/-- Monotonicity in each argument along covering pairs. By transitivity of `le` this
+is equivalent to monotonicity in the product order, with 32 checks instead of 256. -/
 def monoOK (g : BoolVal → BoolVal → BoolVal) : Bool :=
-  vals.all fun x => vals.all fun y => vals.all fun x' => vals.all fun y' =>
-    !(le x x' && le y y') || le (g x y) (g x' y')
+  vals.all fun x => covers.all fun c => le (g x c.1) (g x c.2) && le (g c.1 x) (g c.2 x)
 
 def seqOK (g : BoolVal → BoolVal → BoolVal) : Bool :=
   vals.all fun x => vals.all fun y => vals.all fun x' => vals.all fun y' =>
@@ -352,13 +361,13 @@ theorem or_table_mem {f : Behavior} {g : BoolVal → BoolVal → BoolVal}
   refine ⟨p, ?_, hg⟩
   have hm : monoOK (tableOf p) = true := by
     rw [← hg]
-    simp only [monoOK, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true', Bool.and_eq_false_iff]
-    intro x _ y _ x' _ y' _
-    by_cases hx : le x x' = true
-    · by_cases hy : le y y' = true
-      · exact Or.inr (m _ _ _ _ hx hy)
-      · exact Or.inl (Or.inr (by simpa using hy))
-    · exact Or.inl (Or.inl (by simpa using hx))
+    simp only [monoOK, List.all_eq_true, Bool.and_eq_true]
+    intro x _ c hc
+    have hle : le c.1 c.2 = true := by
+      simp only [covers, List.mem_cons] at hc
+      rcases hc with h | h | h | h | h <;> simp_all [le]
+    have hrefl : le x x = true := by cases x <;> rfl
+    exact ⟨m _ _ _ _ hrefl hle, m _ _ _ _ hle hrefl⟩
   have hs : seqOK (tableOf p) = true := by
     rw [← hg]
     simp only [seqOK, List.all_eq_true]

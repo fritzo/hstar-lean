@@ -323,4 +323,11 @@ theorem cancel {p : Layout} (hw : 0 < p.worlds) (rank : Nat) (x : Behavior) :
   apply le_antisymm (observe_upper _ _ _ _ (fun w => (he w).le))
   exact (he ⟨0, hw⟩).ge.trans (observe_lower _ _ _ ⟨0, hw⟩)
 
+/-- The retraction and section form an admissible pair. Callers with a concrete layout
+should use this lemma: unifying `cancel` against `Algebra.admissible_iff` there unfolds
+the large compiled terms and costs seconds. -/
+theorem admissible_retract_sectionMap {p : Layout} (hw : 0 < p.worlds) (rank : Nat) :
+    Algebra.Admissible (retract (p := p) rank) (sectionMap (p := p) rank) :=
+  (Algebra.admissible_iff _ _).mpr (fun x => (cancel hw rank x).le)
+
 end Hstar.Hereditary.Forwarding
