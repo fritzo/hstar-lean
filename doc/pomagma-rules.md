@@ -31,10 +31,9 @@ See [the coverage workflow](pomagma-lean-workflow.md) for commands, local
 proof cycles, and the interpretation of audit results.
 
 The goal is for every fact and rule in Pomagma's shipped theories to pass
-`make lean-test` with an audited proof. For the lambda calculus, the checker
-generates propositions over `Behavior` from the source rules. The generic
-group rules use a separate interpretation. New source rules should pass
-automatically when the shared tactic can use existing results. Put
+`make lean-test` with an audited proof. The checker generates propositions over
+`Behavior` from the source rules. New source rules should pass automatically
+when the shared tactic can use existing results. Put
 reusable mathematics in the relevant Hstar modules and add small
 statement bridges in [Hstar.Pomagma.Rules](../Hstar/Pomagma/Rules.lean).
 Pomagma owns the interpretation of its syntax and the proof-search tactic.

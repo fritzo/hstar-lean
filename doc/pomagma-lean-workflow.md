@@ -2,11 +2,10 @@
 
 The coverage metric counts distinct parsed facts and sequents from each
 `pomagma/theory/*.theory` file that Lean proves and the axiom checker
-accepts. The lambda-calculus rules quantify over concrete contextual
-`Hstar.Observation.Behavior` values. The group rules use a separate
-group interpretation. The test exercises the source parser and Lean
-translation. Compiler lowering and execution in the C++ engine are
-separate verification tasks.
+accepts. The rules quantify over concrete contextual
+`Hstar.Observation.Behavior` values. The test exercises the source parser
+and Lean translation. Compiler lowering and execution in the C++ engine
+are separate verification tasks.
 
 ## Measure a baseline
 
