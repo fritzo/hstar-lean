@@ -58,7 +58,7 @@
 > </details>
 </details>
 
-Yes. I’ve read the [README](./README.md), the relevant dissertation sections, the Coq and Z3 constructions, and Pomagma’s theory files.
+Yes. I’ve read the [README](../README.md), the relevant dissertation sections, the Coq and Z3 constructions, and Pomagma’s theory files.
 
 The goal is to exhibit a **finite, closed SKJ term** \(t\) and prove, in the intended \(H^*\) observational semantics,
 \[
@@ -78,7 +78,7 @@ For a candidate, we need both:
 
 Recursive notation is acceptable if implemented using an SK-definable fixed-point combinator; the infinitary supremum belongs to the specification.
 
-I’ll treat [closures.theory](~/github/fritzo/pomagma-private/pomagma/theory/closures.theory) as authoritative for \(V\) and \(P\). Its definitions unpack as
+I’ll treat [closures.theory](../../pomagma-private/pomagma/theory/closures.theory) as authoritative for \(V\) and \(P\). Its definitions unpack as
 \[
 V a=\mu g.\,(I\sqcup a\circ g),
 \qquad
@@ -128,7 +128,7 @@ So I understand the task as proving this precise definability theorem in Lean, i
 > </details>
 </details>
 
-I’ve written a proposed [proof development plan](./doc/proof-plan.md). No Lean implementation has changed.
+I’ve written a proposed [proof development plan](../doc/proof-plan.md). No Lean implementation has changed.
 
 I’ll handle Lean, Git, verification, and progress notes. Your most valuable input will be mathematical intuition at the points where we need a new argument.
 
@@ -466,7 +466,7 @@ Proved in Lean:
 
 `lake build` and the kernel recheck pass. The axiom audit found only standard Lean logical axioms.
 
-The [updated plan](./doc/proof-plan.md) records progress. **DIV, SEMI, and A definability remain open**; the next substantive step is formalizing observations and connecting finite SKJ terms to the semantic constructions.
+The [updated plan](../doc/proof-plan.md) records progress. **DIV, SEMI, and A definability remain open**; the next substantive step is formalizing observations and connecting finite SKJ terms to the semantic constructions.
 
 > Keep going until you prove the main theorem. Don't stop. Good luck!
 
@@ -1573,7 +1573,7 @@ The main goal remains active. Next is the safe-probe completeness argument for `
 
 Paused for review, committed on `main` at `8027762`. Working tree is clean.
 
-[Review notes](./doc/review-checkpoint.md) summarize the proofs and remaining obligations. DIV and candidate soundness are proved; full SEMI classification and A completeness remain open.
+[Review notes](../doc/review-checkpoint.md) summarize the proofs and remaining obligations. DIV and candidate soundness are proved; full SEMI classification and A completeness remain open.
 
 Build, kernel checks, and axiom audits pass.
 
@@ -2613,21 +2613,21 @@ Build, kernel checks, and axiom audits pass.
 >
 > ## Suggested review order
 >
-> 1. Read [the generator counterexample](generator-counterexample.md). It is a
+> 1. Read [the generator counterexample](../doc/generator-counterexample.md). It is a
 >    counterexample to literal generation, **not** to coverage by the generated
 >    supremum. The latter is still an open conjecture. Adding the continuation
 >    pair is sound, but no theorem yet establishes that this addition is needed
 >    or sufficient for A.
-> 2. Read [the Böhm approximation argument](bohm-approximation.md), then
+> 2. Read [the Böhm approximation argument](../doc/bohm-approximation.md), then
 >    `FiniteDemand.lean`, `BoundedHead.lean`, `NormalReadback.lean`, and the short
 >    exported theorem in `BohmCover.lean`. The key induction measures only the
 >    source computation and allows related replacements of all arguments. It
 >    does not assume the newly compiled approximant takes fewer steps.
-> 3. Read [the local completeness cases](adjoint-pairs.md). These cover whole
+> 3. Read [the local completeness cases](../doc/adjoint-pairs.md). These cover whole
 >    Church pairs, not just sampled observations. The diagonal/K search pair
 >    is now fully covered by `(lower,K)`. Arbitrary continuation and
 >    projection/injection coverage remains unproved.
-> 4. Read [the completion scope](completed-observations.md). The constructed
+> 4. Read [the completion scope](../doc/completed-observations.md). The constructed
 >    completion is a completion of the observation **order**. Application has
 >    not yet been extended to all completed elements, nor has the result been
 >    identified with a specified Scott/D∞ model. A plain ideal completion
@@ -2739,9 +2739,9 @@ Ready for review. Everything is committed on `main` at `8252292`; the working tr
 
 **Observational Böhm approximation is now proved.** A completeness and SEMI raise remain open.
 
-- [Review checkpoint](./doc/review-checkpoint.md)
-- [Böhm proof notes](./doc/bohm-approximation.md)
-- [Continuation counterexample](./doc/generator-counterexample.md): refutes literal generation; supremum coverage remains unresolved.
+- [Review checkpoint](../doc/review-checkpoint.md)
+- [Böhm proof notes](../doc/bohm-approximation.md)
+- [Continuation counterexample](../doc/generator-counterexample.md): refutes literal generation; supremum coverage remains unresolved.
 
 Builds, kernel checks, and axiom audits pass. No placeholder proofs or added calculus axioms.
 
@@ -3420,7 +3420,7 @@ Yes—especially **indexing by sections** and the continuation family.
 
 I also corrected one distinction: A preserves joins of callbacks; its outputs need not preserve joins.
 
-Details: [assessment](./doc/ideas-assessment.md). Committed as `8c841b4`; builds and audits pass. A completeness remains open.
+Details: [assessment](../doc/ideas-assessment.md). Committed as `8c841b4`; builds and audits pass. A completeness remains open.
 
 > OK, what do you think are the next directions we should pursue, and how long should we pursue each before reassessing or redirecting?
 
@@ -4010,7 +4010,7 @@ Made three committed milestones:
 - `03c4ab5`: constructed a finite SKJ term combining generated queries, arity changes, nonlinear nesting, and joins while retaining one shared section.
 - `a21a443`: proved SEMI detects hidden self-application in `λh x. h (x x)`, which the outer arity checker misses. Clash witnesses now lift through function arguments and results.
 
-Full SEMI and A completeness remain open. The next target is extracting clash witnesses from finite Böhm trees with shared variable dependencies, starting with `λh x. h (x (h x))`. The precise obligation is in [the separation notes](./doc/semi-separation.md).
+Full SEMI and A completeness remain open. The next target is extracting clash witnesses from finite Böhm trees with shared variable dependencies, starting with `λh x. h (x (h x))`. The precise obligation is in [the separation notes](../doc/semi-separation.md).
 
 The full build and kernel checks pass. No placeholders or new axioms. Your `doc/ideas.md` edit remains uncommitted.
 
@@ -4760,7 +4760,7 @@ The full build and kernel checks pass. No placeholders or new axioms. Your `doc/
 > | `Hstar/SemiRepair.lean` | Independent repair half |
 > | `Hstar/BohmCover.lean` | Observational finite-tree density |
 >
-> See [the extraction invariant](semi-extraction.md) for more detail.
+> See [the extraction invariant](../doc/semi-extraction.md) for more detail.
 >
 > ## Checks and scope
 >
@@ -4878,8 +4878,8 @@ The full build and kernel checks pass. No placeholders or new axioms. Your `doc/
 > ## Suggested review order
 >
 > 1. Read `Hstar/Semi.lean` for the final statements, finite witness, and
->    dependencies. Read [the proof overview](semi-separation.md) and
->    [the extraction invariant](semi-extraction.md) alongside it.
+>    dependencies. Read [the proof overview](../doc/semi-separation.md) and
+>    [the extraction invariant](../doc/semi-extraction.md) alongside it.
 > 2. Read `EtaCompare.lean` and the scoped renaming/weight facts in
 >    `BohmRename.lean`. Successful comparison is sound under every environment.
 >    Lambdas extend the pending argument list, kappas introduce an unused
@@ -4950,8 +4950,8 @@ The full build and kernel checks pass. No placeholders or new axioms. Your `doc/
 > `ADefinable_of_generated_complete` remains conditional on this converse.
 > SEMI separation does not reconstruct arbitrary admissible finite pairs or
 > solve their join-amalgamation case. See
-> [the pair decomposition analysis](pair-decomposition.md) and
-> [the generator counterexample](generator-counterexample.md). The latter
+> [the pair decomposition analysis](../doc/pair-decomposition.md) and
+> [the generator counterexample](../doc/generator-counterexample.md). The latter
 > refutes literal generation of an admissible continuation pair, not coverage
 > by the generated supremum. A revised generator family or a different finite
 > definition strategy remains within scope.
@@ -4959,7 +4959,7 @@ The full build and kernel checks pass. No placeholders or new axioms. Your `doc/
 > The SEMI result is in the concrete H* quotient. Application has not been
 > extended to arbitrary elements of the observation completion, and no
 > identification with a specified Scott/D∞ model is claimed. See
-> [the completion scope](completed-observations.md).
+> [the completion scope](../doc/completed-observations.md).
 > EOF````
 >
 > - Ran `git diff --check
@@ -5007,9 +5007,9 @@ The full build and kernel checks pass. No placeholders or new axioms. Your `doc/
 
 The key step constructs one shared probe assignment for every failed finite Böhm-tree comparison with I, preserving repeated variable identities.
 
-- [Main theorem](./Hstar/Semi.lean:77)
-- [Proof explanation](./doc/semi-separation.md)
-- [Review checkpoint and reproduction instructions](./doc/review-checkpoint.md)
+- [Main theorem](../Hstar/Semi.lean#L77)
+- [Proof explanation](../doc/semi-separation.md)
+- [Review checkpoint and reproduction instructions](../doc/review-checkpoint.md)
 
 The full build, independent kernel checks, and axiom audit pass. No placeholders or additional calculus axioms.
 
@@ -5070,9 +5070,9 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > readme = (root / 'README.md').read_text()
 > modules = readme.split('## Current development\n\n', 1)[1].split('\nThe `Step` reduction relation', 1)[0]
 > modules = modules.replace('](Hstar/', '](../Hstar/').replace('](Hstar.lean)', '](../Hstar.lean)').replace('](lakefile.toml)', '](../lakefile.toml)').replace('](doc/', '](')
-> (root / 'doc/modules.md').write_text('# Module guide\n\nThis index describes the checked library. For the main results and current\nresearch frontier, see [the README](../README.md) and [proof plan](proof-plan.md).\nThe library entry point `Hstar.lean` imports every proof module.\n\n' + modules + '\n')
+> (root / 'doc/modules.md').write_text('# Module guide\n\nThis index describes the checked library. For the main results and current\nresearch frontier, see [the README](../README.md) and [proof plan](../doc/proof-plan.md).\nThe library entry point `Hstar.lean` imports every proof module.\n\n' + modules + '\n')
 > plan = root / 'doc/proof-plan.md'
-> (root / 'doc/proof-history.md').write_text('# Archived development history through SEMI\n\nArchived on 2026-10-29 after `b6733c1`. Statements about open obligations\nbelow describe their status at the time. The [current proof plan](proof-plan.md)\nsupersedes this running log.\n\n' + plan.read_text())
+> (root / 'doc/proof-history.md').write_text('# Archived development history through SEMI\n\nArchived on 2026-10-29 after `b6733c1`. Statements about open obligations\nbelow describe their status at the time. The [current proof plan](../doc/proof-plan.md)\nsupersedes this running log.\n\n' + plan.read_text())
 > references = readme.split('## References and related work\n', 1)[1]
 > (root / 'README.md').write_text('''# hstar-lean
 >
@@ -5092,13 +5092,13 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > | Result | Status and entry point |
 > | --- | --- |
-> | Concrete H* observation semantics | Ordered extensional quotient with finite SKJ representatives: [`Solvability.lean`](Hstar/Solvability.lean), [`Constants.lean`](Hstar/Constants.lean) |
-> | Corrected closure V | Finite SKJ definition and operational leastness: [`DefinableClosure.lean`](Hstar/DefinableClosure.lean) |
-> | DIV | Range and fixed points exactly BOT and TOP: [`Div.lean`](Hstar/Div.lean) |
-> | Finite Böhm approximation | Every successful context has a finite normal approximant retaining it: [`BohmCover.lean`](Hstar/BohmCover.lean) |
-> | SEMI | Finite closure with fixed points exactly BOT, I, TOP: [`Semi.lean`](Hstar/Semi.lean), [proof](doc/semi-separation.md) |
-> | Candidate for A | Finite generated-pair aggregate is below A: [`ObservationCompletion.lean`](Hstar/ObservationCompletion.lean) |
-> | A completeness | Reduced to admissible finite normal pairs: [`PairApproximation.lean`](Hstar/PairApproximation.lean); join and nonlinear reconstruction remain open |
+> | Concrete H* observation semantics | Ordered extensional quotient with finite SKJ representatives: [`Solvability.lean`](../Hstar/Solvability.lean), [`Constants.lean`](../Hstar/Constants.lean) |
+> | Corrected closure V | Finite SKJ definition and operational leastness: [`DefinableClosure.lean`](../Hstar/DefinableClosure.lean) |
+> | DIV | Range and fixed points exactly BOT and TOP: [`Div.lean`](../Hstar/Div.lean) |
+> | Finite Böhm approximation | Every successful context has a finite normal approximant retaining it: [`BohmCover.lean`](../Hstar/BohmCover.lean) |
+> | SEMI | Finite closure with fixed points exactly BOT, I, TOP: [`Semi.lean`](../Hstar/Semi.lean), [proof](../doc/semi-separation.md) |
+> | Candidate for A | Finite generated-pair aggregate is below A: [`ObservationCompletion.lean`](../Hstar/ObservationCompletion.lean) |
+> | A completeness | Reduced to admissible finite normal pairs: [`PairApproximation.lean`](../Hstar/PairApproximation.lean); join and nonlinear reconstruction remain open |
 >
 > The supremum is specified in a complete observation order by
 > `Completion.A`; `Completion.ADefinable` asks for a finite SKJ representative.
@@ -5130,7 +5130,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > solvability profiles, preserving order, binary joins, and operational
 > fixed-point unfolding suprema. Extending application to arbitrary completed
 > elements and identifying this completion with a specified Scott/D∞ model
-> remain separate obligations; see [semantic scope](doc/completed-observations.md).
+> remain separate obligations; see [semantic scope](../doc/completed-observations.md).
 >
 > The corrected definitions of V and P come from
 > `../pomagma-private/pomagma/theory/closures.theory`; the dissertation and
@@ -5151,12 +5151,12 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > at I, making that class the first test. New generators or an alternative
 > finite definition remain within scope.
 >
-> The [proof plan](doc/proof-plan.md) records the active argument and reassessment
-> criteria. The [review checkpoint](doc/review-checkpoint.md) explains the SEMI
-> proof and checks. [Pair decomposition](doc/pair-decomposition.md) records
-> solved cases and obstructions; the [module guide](doc/modules.md) indexes the
+> The [proof plan](../doc/proof-plan.md) records the active argument and reassessment
+> criteria. The [review checkpoint](../doc/review-checkpoint.md) explains the SEMI
+> proof and checks. [Pair decomposition](../doc/pair-decomposition.md) records
+> solved cases and obstructions; the [module guide](../doc/modules.md) indexes the
 > library. Earlier progress is summarized in the plan and retained in
-> [the archived development history](doc/proof-history.md).
+> [the archived development history](../doc/proof-history.md).
 >
 > ## Build and check
 >
@@ -5186,8 +5186,8 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > plan.write_text('''# Proof plan for SKJ-definability of A
 >
 > Current status, 2026-10-29: **A is open; DIV and SEMI are proved.** This plan
-> supersedes the [archived running log](proof-history.md). The latest advice is
-> [the review at 3e100c1](advice.md#2026-10-29-commit-3e100c1).
+> supersedes the [archived running log](../doc/proof-history.md). The latest advice is
+> [the review at 3e100c1](../doc/advice.md#2026-10-29-commit-3e100c1).
 >
 > ## Exact objective
 >
@@ -5221,9 +5221,9 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > assignment precedes the universal environment, retaining shared variable
 > identities. Finite Boolean-path types supply enough distinct nodes; a
 > source-weight bound makes extraction terminate. Error bubbling closes the
-> argument. See [the proof](semi-separation.md),
-> [the extraction invariant](semi-extraction.md), and
-> [review reproduction](review-checkpoint.md).
+> argument. See [the proof](../doc/semi-separation.md),
+> [the extraction invariant](../doc/semi-extraction.md), and
+> [review reproduction](../doc/review-checkpoint.md).
 >
 > ## Candidate and exact missing argument
 >
@@ -5276,7 +5276,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >   not a reconstruction theorem. Quoted certificates support sound shared
 >   joins, but no finite SKJ interpreter or completeness is proved.
 >
-> The detailed examples and equations are in [pair decomposition](pair-decomposition.md).
+> The detailed examples and equations are in [pair decomposition](../doc/pair-decomposition.md).
 >
 > ## Active research sequence
 >
@@ -5887,9 +5887,9 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > p.write_text('''# Proof plan for SKJ-definability of A
 >
 > Current status, 2026-10-29: **A is open; DIV and SEMI are proved.** The
-> [archived history](proof-history.md) records the work through SEMI. This
+> [archived history](../doc/proof-history.md) records the work through SEMI. This
 > file describes the current proof frontier, following
-> [the advice at 3e100c1](advice.md#2026-10-29-commit-3e100c1).
+> [the advice at 3e100c1](../doc/advice.md#2026-10-29-commit-3e100c1).
 >
 > ## Objective and conventions
 >
@@ -5919,9 +5919,9 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > | Independent SEMI with range and fixed points BOT/I/TOP (`b6733c1`) | `Semi.lean` |
 >
 > SEMI uses one exact generated assignment chosen before all environments,
-> retaining shared variable identities. See [the proof](semi-separation.md),
-> [the extraction invariant](semi-extraction.md), and
-> [review reproduction](review-checkpoint.md).
+> retaining shared variable identities. See [the proof](../doc/semi-separation.md),
+> [the extraction invariant](../doc/semi-extraction.md), and
+> [review reproduction](../doc/review-checkpoint.md).
 >
 > ## Finite candidates and exact missing theorem
 >
@@ -6018,7 +6018,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > Church pairing does not distribute over a joined retraction, even when
 > sections agree. Self-application can have admissible sections with no common
 > admissible upper bound. Neither separate coverage nor greatest partners
-> solve arbitrary joins; see [pair decomposition](pair-decomposition.md).
+> solve arbitrary joins; see [pair decomposition](../doc/pair-decomposition.md).
 >
 > `ArityAdjoints.lean` gives a further boundary: `E = K ∘ push` is fixed below
 > itself by all post-lifted admissible conjugations, whereas unrestricted
@@ -6034,14 +6034,14 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > Run the full build and independent kernel checks for proof changes, and
 > inspect exported theorem axioms. No placeholder or added calculus axiom
-> counts as a solution. The [module guide](modules.md) indexes proof files.
+> counts as a solution. The [module guide](../doc/modules.md) indexes proof files.
 > Application on arbitrary completed elements, the Scott/D∞ comparison,
 > seed minimization, and a quoted-enumeration interpreter remain deferred.
 > ''')
 > p=Path('README.md')
 > s=p.read_text()
-> s=s.replace('| Candidate for A | Finite generated-pair aggregate is below A: [`ObservationCompletion.lean`](Hstar/ObservationCompletion.lean) |', '| Candidates for A | Original and extended finite aggregates are below A: [`ObservationCompletion.lean`](Hstar/ObservationCompletion.lean), [`ExtendedPairs.lean`](Hstar/ExtendedPairs.lean) |')
-> s=s.replace('| Reconstruction cases | All conjugation callbacks and first-order head maps using every binder: [`ConjugationCompleteness.lean`](Hstar/ConjugationCompleteness.lean), [`FirstOrderReconstruction.lean`](Hstar/FirstOrderReconstruction.lean) |', '| Reconstruction cases | All conjugation callbacks, first-order head maps, and stated evaluation classes: [`ConjugationCompleteness.lean`](Hstar/ConjugationCompleteness.lean), [`ExtendedFirstOrder.lean`](Hstar/ExtendedFirstOrder.lean) |')
+> s=s.replace('| Candidate for A | Finite generated-pair aggregate is below A: [`ObservationCompletion.lean`](../Hstar/ObservationCompletion.lean) |', '| Candidates for A | Original and extended finite aggregates are below A: [`ObservationCompletion.lean`](../Hstar/ObservationCompletion.lean), [`ExtendedPairs.lean`](../Hstar/ExtendedPairs.lean) |')
+> s=s.replace('| Reconstruction cases | All conjugation callbacks and first-order head maps using every binder: [`ConjugationCompleteness.lean`](../Hstar/ConjugationCompleteness.lean), [`FirstOrderReconstruction.lean`](../Hstar/FirstOrderReconstruction.lean) |', '| Reconstruction cases | All conjugation callbacks, first-order head maps, and stated evaluation classes: [`ConjugationCompleteness.lean`](../Hstar/ConjugationCompleteness.lean), [`ExtendedFirstOrder.lean`](../Hstar/ExtendedFirstOrder.lean) |')
 > a=s.index('The original finite candidate is `Term.generatedPairs`.')
 > b=s.index('\nThe [proof plan]',a)
 > s=s[:a]+'''The original candidate is `Term.generatedPairs`. The new `Term.extendedPairs`
@@ -8266,7 +8266,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > Two routes are active. Neither proves A yet.
 >
-> **Original generated witnesses.** The [callback reconstruction argument](callback-reconstruction.md)
+> **Original generated witnesses.** The [callback reconstruction argument](../doc/callback-reconstruction.md)
 > is equivalent to original completeness and retains one shared pair.
 > `Archive/PairHeadInduction.lean` inducts on successful source computation length,
 > handling ordinary computation, uniform cancellation contexts, and joined
@@ -8294,7 +8294,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > symbolic normalization, or finite admissibility certificates, at arbitrarily
 > large mask depths. This is unproved. A positive result would still require
 > a verified finite SKJ interpreter and enumeration for those certificates;
-> `pairClosure` alone does not provide it. See [the exact route and scope](eta-mask-route.md).
+> `pairClosure` alone does not provide it. See [the exact route and scope](../doc/eta-mask-route.md).
 >
 > Further generators should be driven by a failed reconstruction case.
 > Undecidability of individual admissibility does not refute A: one
@@ -10756,7 +10756,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > Status at `06334f8`: this is a paper argument to formalize, **not a proved
 > normalization or A-definability theorem**. It responds to the
-> [2026-10-30 advice](advice.md#2026-10-30-commit-06334f8). It replaces the
+> [2026-10-30 advice](../doc/advice.md#2026-10-30-commit-06334f8). It replaces the
 > fixed-width target with a potentially easier sufficient statement. The
 > fixed-width depth-three question remains open.
 >
@@ -10900,7 +10900,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > for the sound certificates would still be needed to prove A definable.
 > EOF
 > python3 - <<'PY'
-> p='doc/proof-plan.md';s=open(p).read();needle='Further generators should be driven by a failed reconstruction case.';s=s.replace(needle,'''An [adaptive-mask paper argument](adaptive-masks.md) proposes rank induction
+> p='doc/proof-plan.md';s=open(p).read();needle='Further generators should be driven by a failed reconstruction case.';s=s.replace(needle,'''An [adaptive-mask paper argument](../doc/adaptive-masks.md) proposes rank induction
 > instead of a single width bound. At a fixed rank it normalizes source
 > subtrees successively, refining one shared head by composing projections;
 > head applications call the lower-rank construction. Its critical missing
@@ -11023,7 +11023,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > ''';open(p,'w').write(s)
 > p='doc/eta-mask-route.md';s=open(p).read();s+='''
 > The next alternative to the fixed-width statement is the
-> [adaptive rank induction](adaptive-masks.md). It chooses different finite
+> [adaptive rank induction](../doc/adaptive-masks.md). It chooses different finite
 > projections for successive source subtrees and composes them, keeping one
 > shared replacement throughout. The proposed rank/subtree measure and the
 > missing computational-certificate invariant are stated there, together with
@@ -11033,7 +11033,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > needs general callback witness extraction (`ResidualRetractionStep`). The
 > eta-mask route needs finite normalization certificates at arbitrarily high
 > mask rank, followed by a verified enumerator. An
-> [adaptive rank induction](doc/adaptive-masks.md) is the current attempt at
+> [adaptive rank induction](../doc/adaptive-masks.md) is the current attempt at
 > the normalization gap.''');open(p,'w').write(s)
 > PY
 > ruff format Search/adaptive_masks.py
@@ -12927,7 +12927,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > **The normalization/density step is proved for adaptive masks. A is still
 > open because the accepted family has not yet been implemented by one finite
-> SKJ enumerator.** The [adaptive proof](adaptive-masks.md) states the complete
+> SKJ enumerator.** The [adaptive proof](../doc/adaptive-masks.md) states the complete
 > induction and its certificate invariant.
 >
 > ## Checked observation density
@@ -13037,12 +13037,12 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > p='README.md';s=open(p).read();start=s.index('**A remains open. DIV and SEMI are proved independently.**');end=s.index('\n\n| Result',start);s=s[:start]+'''**A remains open. DIV and SEMI are proved independently.** A is now proved
 > equal to the supremum of a family of finite SKJ pairs selected by a total
 > Boolean test. The remaining step on this route is a verified finite SKJ
-> enumerator for that family; see the [adaptive-mask proof](doc/adaptive-masks.md).
-> The separate callback-candidate completeness premise remains open.'''+s[end:];s=s.replace('| A completeness | Reduced to admissible finite normal pairs: [`PairApproximation.lean`](Hstar/PairApproximation.lean); join and nonlinear reconstruction remain open |','| Effective density for A | Exact supremum of Boolean-certified finite SKJ pairs: [`Archive/AdaptiveDensity.lean`](Hstar/Archive/AdaptiveDensity.lean); finite enumerator remains open |');s=s.replace('The current missing theorem is','The missing theorem for this candidate is');s=s.replace('A second route uses finite hereditary eta masks. Masking both fields\npreserves admissibility and retains every whole-pair observation at all\nsufficient depths. Turning this density result into an effective enumeration\nremains open; see [the checked result and remaining obligations](doc/eta-mask-route.md).','''The eta-mask route now proves arbitrary-rank adaptive normalization and an
+> enumerator for that family; see the [adaptive-mask proof](../doc/adaptive-masks.md).
+> The separate callback-candidate completeness premise remains open.'''+s[end:];s=s.replace('| A completeness | Reduced to admissible finite normal pairs: [`PairApproximation.lean`](../Hstar/PairApproximation.lean); join and nonlinear reconstruction remain open |','| Effective density for A | Exact supremum of Boolean-certified finite SKJ pairs: [`Archive/AdaptiveDensity.lean`](../Hstar/Archive/AdaptiveDensity.lean); finite enumerator remains open |');s=s.replace('The current missing theorem is','The missing theorem for this candidate is');s=s.replace('A second route uses finite hereditary eta masks. Masking both fields\npreserves admissibility and retains every whole-pair observation at all\nsufficient depths. Turning this density result into an effective enumeration\nremains open; see [the checked result and remaining obligations](../doc/eta-mask-route.md).','''The eta-mask route now proves arbitrary-rank adaptive normalization and an
 > exact Boolean admission test. `A_eq_sSup_adaptivePairs` identifies A with
 > the accepted finite family, without a semantic admissibility oracle. Its
 > verified finite SKJ enumerator is the next target; see
-> [the checked result and remaining obligation](doc/eta-mask-route.md).''');open(p,'w').write(s)
+> [the checked result and remaining obligation](../doc/eta-mask-route.md).''');open(p,'w').write(s)
 > p='doc/proof-plan.md';s=open(p).read();start=s.index('**Hereditary eta masks and effective certificates.**');end=s.index('\nFurther generators should',start);s=s[:start]+'''**Adaptive masks and effective certificates.** This route has closed its
 > normalization/density gap. `AdaptiveMasks.lean::adaptiveMaskSolvers` is a
 > total construction at every rank: head applications call the previous rank,
@@ -13057,7 +13057,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > admission test. `Archive/AdaptiveDensity.lean::A_eq_sSup_adaptivePairs` proves that
 > A is the supremum of the corresponding finite SKJ terms accepted by this
 > test. Its indexing family contains no semantic admissibility predicate.
-> See [the induction](adaptive-masks.md) and [route summary](eta-mask-route.md).
+> See [the induction](../doc/adaptive-masks.md) and [route summary](../doc/eta-mask-route.md).
 >
 > The next necessary theorem is that **one finite SKJ term enumerates this
 > Boolean-accepted family**. Quote the finite source syntax, implement the
@@ -13471,7 +13471,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > p='Hstar.lean';s=open(p).read().replace('public import Hstar.Archive.AdaptiveDensity','public import Hstar.QuotedTreeEnumeration\npublic import Hstar.Archive.AdaptiveDensity');open(p,'w').write(s)
 > p='doc/modules.md';s=open(p).read();pos=s.index('\n- [');s=s[:pos]+'''
 > - [`Hstar/QuotedTree.lean`](../Hstar/QuotedTree.lean) and
->   [`Hstar/QuotedTreeEnumeration.lean`](../Hstar/QuotedTreeEnumeration.lean): Scott
+>   [`Hstar/QuotedTreeEnumeration.lean`](https://github.com/fritzo/hstar-lean/blob/a96feb6820ccdb045ab63dce5bb32caa02224be8/Hstar/QuotedTreeEnumeration.lean): Scott
 >   quotation of finite binary trees and one finite SKJ callback enumerator.
 >   Its output is exactly the completed supremum of a callback's outputs on
 >   all coherent finite quotes. The adaptive-family checker/interpreter is
@@ -13546,7 +13546,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > p='doc/proof-plan.md';s=open(p).read().replace('The next necessary theorem is that **one finite SKJ term enumerates this\nBoolean-accepted family**.','''The next necessary theorem is that **one finite SKJ term enumerates this
 > Boolean-accepted family**. The generic Scott-quoted binary-tree callback
 > enumerator is checked (`QuotedTreeEnumeration.lean`); the family-specific
-> checker/interpreter remains. Its [implementation interface](quoted-enumerator.md)
+> checker/interpreter remains. Its [implementation interface](../doc/quoted-enumerator.md)
 > uses quoted finite certificates rather than running the adaptive synthesis.''');open(p,'w').write(s)
 > PY
 > git add Hstar/QuotedTree.lean Hstar/QuotedTreeEnumeration.lean Hstar.lean doc/modules.md doc/proof-plan.md doc/quoted-enumerator.md````
@@ -13917,8 +13917,8 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > - Ran ``python3 - <<'PY'
 > p='Hstar.lean';s=open(p).read().replace('public import Hstar.QuotedTreeEnumeration','public import Hstar.TreeProgram\npublic import Hstar.QuotedTermEvaluation\npublic import Hstar.QuotedTreeEnumeration');open(p,'w').write(s)
 > p='doc/modules.md';s=open(p).read();pos=s.index('\n- [');s=s[:pos]+'''
-> - [`Hstar/TreeProgram.lean`](../Hstar/TreeProgram.lean) and
->   [`Hstar/QuotedTermEvaluation.lean`](../Hstar/QuotedTermEvaluation.lean): a
+> - [`Hstar/TreeProgram.lean`](https://github.com/fritzo/hstar-lean/blob/a96feb6820ccdb045ab63dce5bb32caa02224be8/Hstar/TreeProgram.lean) and
+>   [`Hstar/QuotedTermEvaluation.lean`](https://github.com/fritzo/hstar-lean/blob/a96feb6820ccdb045ab63dce5bb32caa02224be8/Hstar/QuotedTermEvaluation.lean): a
 >   first-order recursive tree language with a verified finite SKJ compiler,
 >   including calls to separately compiled helpers, and a finite SKJ
 >   interpreter correct on every quoted SKJ term. The accepted-pair checker
@@ -16041,7 +16041,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > </details>
 >
 > - Ran ``python3 - <<'PY'
-> p='README.md';s=open(p).read().replace('Boolean test. The remaining step on this route is a verified finite SKJ\nenumerator for that family; see the [adaptive-mask proof](doc/adaptive-masks.md).', 'Boolean test. The host certificate checker is proved sound and covering;\nthe remaining step is its verified finite SKJ implementation. Generic\nquoted enumeration and SKJ interpretation are proved. See the\n[adaptive-mask proof](doc/adaptive-masks.md) and\n[checker implementation](doc/quoted-enumerator.md).').replace('finite enumerator remains open |', 'checker compilation remains open |');open(p,'w').write(s)
+> p='README.md';s=open(p).read().replace('Boolean test. The remaining step on this route is a verified finite SKJ\nenumerator for that family; see the [adaptive-mask proof](../doc/adaptive-masks.md).', 'Boolean test. The host certificate checker is proved sound and covering;\nthe remaining step is its verified finite SKJ implementation. Generic\nquoted enumeration and SKJ interpretation are proved. See the\n[adaptive-mask proof](../doc/adaptive-masks.md) and\n[checker implementation](../doc/quoted-enumerator.md).').replace('finite enumerator remains open |', 'checker compilation remains open |');open(p,'w').write(s)
 > p='doc/proof-plan.md';s=open(p).read();pos=s.index('\n## Objective and conventions');s=s[:pos]+'''
 > The active route has proved arbitrary-rank adaptive normalization and exact
 > density (`A_eq_sSup_adaptivePairs`). A total host certificate checker now
@@ -16051,7 +16051,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > one concrete tree program realizing `TreeCode.checkedTree`.** Projection
 > and scoped program parsers are implemented and verified; certificate
 > validation and the remaining computation stages are still to be compiled.
-> See [the implementation interface](quoted-enumerator.md).
+> See [the implementation interface](../doc/quoted-enumerator.md).
 > '''+s[pos:]
 > a=s.index('The next necessary theorem is that **one finite SKJ term enumerates this')
 > b=s.index('The prior warning',a)
@@ -16062,7 +16062,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > Projection and scoped program parsers now have actual programs and exact
 > execution proofs. Certificate validation, normalization, identity comparison,
 > and output code generation remain; see the
-> [implementation interface](quoted-enumerator.md). Generic seed enumeration
+> [implementation interface](../doc/quoted-enumerator.md). Generic seed enumeration
 > in `PairClosure` does not implement this checker.
 > '''+s[b:];open(p,'w').write(s)
 > PY
@@ -23903,7 +23903,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > is **SKJ-definable**: one finite closed term realizes this supremum.
 > **A, DIV, and SEMI are proved.**
-> [`ADefinable.lean`](Hstar/ADefinable.lean) supplies the explicit witness
+> [`ADefinable.lean`](../Hstar/ADefinable.lean) supplies the explicit witness
 > `Term.aConstructor` and the theorems `Completion.aConstructor_eq_A` and
 > `Completion.a_definable`. The A proof was completed at `f88067c`.
 >
@@ -23911,24 +23911,24 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > admissibility, and interprets the accepted masked pairs. Adaptive-mask
 > density proves that these outputs have supremum exactly A. Both the checker
 > and its finite SKJ compilation have proved execution semantics; no host
-> computability assumption is used. See the [proof review guide](doc/a-review.md)
-> and [checker implementation](doc/quoted-enumerator.md).
+> computability assumption is used. See the [proof review guide](../doc/a-review.md)
+> and [checker implementation](../doc/quoted-enumerator.md).
 > ''' +s[b:]
-> s=s.replace('| Effective density for A | Exact supremum of Boolean-certified finite SKJ pairs: [`Archive/AdaptiveDensity.lean`](Hstar/Archive/AdaptiveDensity.lean); checker compilation remains open |', '| A definability | Explicit finite SKJ witness equal to the specified supremum: [`ADefinable.lean`](Hstar/ADefinable.lean) |\n| Effective density for A | Exact supremum of Boolean-certified finite SKJ pairs: [`Archive/AdaptiveDensity.lean`](Hstar/Archive/AdaptiveDensity.lean) |')
+> s=s.replace('| Effective density for A | Exact supremum of Boolean-certified finite SKJ pairs: [`Archive/AdaptiveDensity.lean`](../Hstar/Archive/AdaptiveDensity.lean); checker compilation remains open |', '| A definability | Explicit finite SKJ witness equal to the specified supremum: [`ADefinable.lean`](../Hstar/ADefinable.lean) |\n| Effective density for A | Exact supremum of Boolean-certified finite SKJ pairs: [`Archive/AdaptiveDensity.lean`](../Hstar/Archive/AdaptiveDensity.lean) |')
 > a=s.index('## Current frontier');b=s.index('\n## Build and check',a)
 > s=s[:a]+'''## Proof and further questions
 >
-> The [proof plan](doc/proof-plan.md) summarizes the completed argument;
-> the [A review guide](doc/a-review.md) gives its main dependencies and
-> reproduction commands. The earlier [SEMI review checkpoint](doc/review-checkpoint.md)
-> and [archived development history](doc/proof-history.md) retain prior milestones.
-> The [module guide](doc/modules.md) indexes the library.
+> The [proof plan](../doc/proof-plan.md) summarizes the completed argument;
+> the [A review guide](../doc/a-review.md) gives its main dependencies and
+> reproduction commands. The earlier [SEMI review checkpoint](../doc/review-checkpoint.md)
+> and [archived development history](../doc/proof-history.md) retain prior milestones.
+> The [module guide](../doc/modules.md) indexes the library.
 >
 > The original `Term.generatedPairs` and extended `Term.extendedPairs` are
 > finite SKJ terms proved below A. Equality of either candidate with A remains
 > open; the completed proof uses `Term.aConstructor` instead. No refutation of
-> their supremum coverage is claimed. See [pair decomposition](doc/pair-decomposition.md)
-> and [callback reconstruction](doc/callback-reconstruction.md) for the separate
+> their supremum coverage is claimed. See [pair decomposition](../doc/pair-decomposition.md)
+> and [callback reconstruction](../doc/callback-reconstruction.md) for the separate
 > open reconstruction questions.
 >
 > Application on arbitrary completed elements, comparison with a specified
@@ -23942,8 +23942,8 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > s=s[:a]+'''**A is proved SKJ-definable.** Adaptive masks supply the density and
 > normalization argument; the verified finite certificate checker and quoted
 > interpreter complete the construction at `f88067c`. See the
-> [A review guide](a-review.md) and [implementation](quoted-enumerator.md).
-> The [adaptive proof](adaptive-masks.md) states the induction and its
+> [A review guide](../doc/a-review.md) and [implementation](../doc/quoted-enumerator.md).
+> The [adaptive proof](../doc/adaptive-masks.md) states the induction and its
 > certificate invariant.
 > ''' +s[b:]
 > s=s.replace('The theorem does not yet provide a finite term for its infinite\nsupremum.', 'The finite term realizing this supremum is supplied by\n`ADefinable.lean::aConstructor_eq_A`, using checked certificate enumeration.')
@@ -23955,24 +23955,24 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > including malformed inputs, and proves its exact finite executions.
 > `QuotedPairDescriptor` interprets the compact result; `QuotedTreeEnumeration`
 > joins its outputs over all finite input trees. `ADefinable.lean` proves that
-> this single finite term has denotation exactly A. See [the implementation](quoted-enumerator.md).
+> this single finite term has denotation exactly A. See [the implementation](../doc/quoted-enumerator.md).
 > ''';open(p,'w').write(s)
 > p='doc/modules.md';s=open(p).read();idx=s.index('\n- [');s=s[:idx]+'''
 > - [`Hstar/ADefinable.lean`](../Hstar/ADefinable.lean): the explicit finite SKJ
 >   witness `Term.aConstructor`, its exact equality with A, and `a_definable`.
->   [`CheckedDescriptorTreeProgram.lean`](../Hstar/CheckedDescriptorTreeProgram.lean)
+>   [`CheckedDescriptorTreeProgram.lean`](https://github.com/fritzo/hstar-lean/blob/a96feb6820ccdb045ab63dce5bb32caa02224be8/Hstar/CheckedDescriptorTreeProgram.lean)
 >   composes the complete verified admission checker;
->   [`CheckedPairTreeProgram.lean`](../Hstar/CheckedPairTreeProgram.lean) parses
->   its arbitrary raw input. See [the review guide](a-review.md).
-> - [`NormalizationExecutionTreeProgram.lean`](../Hstar/NormalizationExecutionTreeProgram.lean)
->   and [`EtaCompareTreeProgram.lean`](../Hstar/EtaCompareTreeProgram.lean): exact
+>   [`CheckedPairTreeProgram.lean`](https://github.com/fritzo/hstar-lean/blob/a96feb6820ccdb045ab63dce5bb32caa02224be8/Hstar/CheckedPairTreeProgram.lean) parses
+>   its arbitrary raw input. See [the review guide](../doc/a-review.md).
+> - [`NormalizationExecutionTreeProgram.lean`](https://github.com/fritzo/hstar-lean/blob/a96feb6820ccdb045ab63dce5bb32caa02224be8/Hstar/NormalizationExecutionTreeProgram.lean)
+>   and [`EtaCompareTreeProgram.lean`](https://github.com/fritzo/hstar-lean/blob/a96feb6820ccdb045ab63dce5bb32caa02224be8/Hstar/EtaCompareTreeProgram.lean): exact
 >   execution of normalization certificates and finite eta/identity comparison.
 > ''' +s[idx:]
 > s=s.replace('The accepted-pair checker\n  has not yet been written in this language.', 'The accepted-pair checker\n  is implemented in this language with total finite executions.')
 > s=s.replace('The adaptive-family checker/interpreter is\n  still required.', 'The checked-descriptor program and direct interpreter\n  instantiate this enumerator in the A witness.')
 > s=s.replace('One finite SKJ\n  enumerator implementing that family is still required.', 'The finite SKJ\n  enumerator implementing that family is assembled in `ADefinable.lean`.')
 > open(p,'w').write(s)
-> p='doc/review-checkpoint.md';s=open(p).read();s=s.replace('# SEMI proof review checkpoint\n', '# SEMI proof review checkpoint\n\nHistorical checkpoint: A was subsequently proved at `f88067c`; see the\n[A review guide](a-review.md). The status statements below describe the\nSEMI milestone on 2026-10-29.\n',1);open(p,'w').write(s)
+> p='doc/review-checkpoint.md';s=open(p).read();s=s.replace('# SEMI proof review checkpoint\n', '# SEMI proof review checkpoint\n\nHistorical checkpoint: A was subsequently proved at `f88067c`; see the\n[A review guide](../doc/a-review.md). The status statements below describe the\nSEMI milestone on 2026-10-29.\n',1);open(p,'w').write(s)
 > PY````
 >
 > <details><summary>Explored 2 files, a search, a list</summary>
@@ -24058,7 +24058,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > 5. Read `CheckedPairTreeProgram.lean` and `CheckedDescriptorTreeProgram.lean`.
 >    `checkedDescriptorProgram_executes` establishes a finite execution on
 >    **every raw input tree**, agreeing exactly with `TreeCode.checkedDescriptor`.
->    The implementation dependencies are indexed in [the checker guide](quoted-enumerator.md).
+>    The implementation dependencies are indexed in [the checker guide](../doc/quoted-enumerator.md).
 > 6. Read `TreeProgram.lean::realizes`, `QuotedPairDescriptor.lean`, and
 >    `QuotedTreeEnumeration.lean::embed_quotedTrees_callback`. The actual
 >    compiler, direct syntax interpreter, and coherent-quote enumerator turn
@@ -24069,7 +24069,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > The finite identity comparator is the existing eta/Böhm comparison, now
 > compiled in `EtaCompareTreeProgram.lean`. Its host soundness and completeness
 > were proved with the SEMI development. The independent SEMI theorem remains
-> in `Semi.lean`; see [the earlier review checkpoint](review-checkpoint.md).
+> in `Semi.lean`; see [the earlier review checkpoint](../doc/review-checkpoint.md).
 >
 > ## Reproduction
 >
@@ -24115,7 +24115,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > Current status, 2026-10-30: **A, DIV, and SEMI are proved.** The main A
 > proof is commit `f88067c`. The explicit witness is `Term.aConstructor`;
 > `Observation.Completion.aConstructor_eq_A` proves its equality with A, and
-> `a_definable` closes the original target. See the [review guide](a-review.md)
+> `a_definable` closes the original target. See the [review guide](../doc/a-review.md)
 > for exact statements, dependencies, checks, and semantic scope.
 >
 > ## Objective and conventions
@@ -24157,7 +24157,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > environments with Scott numerals, and returns compact pair descriptors.
 > Executable normalization data retain projection operands; lazy substitution
 > stores binder lifts and shifts replacements at variable lookup. See the
-> [implementation guide](quoted-enumerator.md).
+> [implementation guide](../doc/quoted-enumerator.md).
 >
 > ## Earlier approaches and independent results
 >
@@ -24165,14 +24165,14 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > sound candidates. Their equality with A is still open, and is not needed
 > by the completed proof. Callback reconstruction was reduced to
 > `ResidualRetractionStep`; separate reconstruction cases and join
-> obstructions remain documented in [callback reconstruction](callback-reconstruction.md)
-> and [pair decomposition](pair-decomposition.md).
+> obstructions remain documented in [callback reconstruction](../doc/callback-reconstruction.md)
+> and [pair decomposition](../doc/pair-decomposition.md).
 >
 > SEMI was proved independently at `b6733c1`. It has range and fixed points
 > exactly BOT, I, and TOP, and also gives the maximal evaluation-at-I section.
-> See [SEMI separation](semi-separation.md) and its
-> [review checkpoint](review-checkpoint.md). Earlier development is summarized
-> in [the archived history](proof-history.md).
+> See [SEMI separation](../doc/semi-separation.md) and its
+> [review checkpoint](../doc/review-checkpoint.md). Earlier development is summarized
+> in [the archived history](../doc/proof-history.md).
 >
 > ## Separate future questions
 >
@@ -24192,7 +24192,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 >
 > The finite SKJ implementation is complete. `ADefinable.lean` assembles its
 > explicit witness and proves equality with A at commit `f88067c`.
-> See [the A review guide](a-review.md) for the mathematical argument and checks.
+> See [the A review guide](../doc/a-review.md) for the mathematical argument and checks.
 >
 > ## Sound, covering finite inputs
 >
@@ -24340,7 +24340,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > supremum in the concrete H* observation completion. The full build passes
 > 880 jobs, and a separate Lean kernel replay passes. The theorem depends
 > only on `propext`, `Classical.choice`, and `Quot.sound`. See the
-> [A review guide](a-review.md).
+> [A review guide](../doc/a-review.md).
 >
 > Original generated-family completeness, equality with the dissertation's
 > `Simple`, and comparison with a specified Scott/D∞ model remain separate
@@ -24380,13 +24380,13 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > - Ran ``python3 - <<'PY'
 > p='doc/proof-plan.md';s=open(p).read().replace('`BohmCover`, `NormalPairDensity`','`BohmCover`, `PairApproximation`');open(p,'w').write(s)
 > p='doc/a-review.md';s=open(p).read().replace('module replay check passes. `leanchecker` replays declarations through Lean\'s', 'module replay and fresh replay checks both pass. `leanchecker` replays\ndeclarations through Lean\'s');open(p,'w').write(s)
-> p='doc/adaptive-masks.md';s=open(p).read().replace('occurs in the indexing family. **A definability remains open:** one finite\nSKJ program implementing the accepted enumeration is still required.', 'occurs in the indexing family. **A definability is now proved** at `f88067c`:\nthe verified finite enumerator in `ADefinable.lean` implements this family.\nSee [the A review guide](a-review.md).');open(p,'w').write(s)
-> p='doc/callback-reconstruction.md';s=open(p).read().replace('A remains open. The current direct attempt normalizes the callback, rather\nthan decomposing the source retraction and section independently.', 'Completeness of the original generated candidate remains open. A itself\nwas proved definable by checked enumeration at `f88067c`; see the\n[A review guide](a-review.md). This separate direct approach normalizes the\ncallback rather than decomposing the source components independently.');open(p,'w').write(s)
-> p='doc/pair-decomposition.md';s=open(p).read().replace('A completeness is still open. Statements below are marked by their actual\nstatus; the new Lean results isolate several cases and failed proof routes.', 'Completeness of the original generated candidates is still open. A itself\nwas proved definable by checked enumeration at `f88067c`; see the\n[A review guide](a-review.md). The results below isolate decomposition cases\nand failed routes for the earlier candidates.');open(p,'w').write(s)
-> p='doc/semi-separation.md';s=open(p).read().replace('Scott/D∞ model. A definability remains open.', 'Scott/D∞ model. A definability was subsequently proved at `f88067c`;\nsee the separate [A review guide](a-review.md).');open(p,'w').write(s)
-> p='doc/ideas-assessment.md';s=open(p).read().replace('records the earlier research choices; general A completeness remains open.', 'records the earlier research choices. A definability was subsequently\nproved at `f88067c`; see [the A review guide](a-review.md).');open(p,'w').write(s)
+> p='doc/adaptive-masks.md';s=open(p).read().replace('occurs in the indexing family. **A definability remains open:** one finite\nSKJ program implementing the accepted enumeration is still required.', 'occurs in the indexing family. **A definability is now proved** at `f88067c`:\nthe verified finite enumerator in `ADefinable.lean` implements this family.\nSee [the A review guide](../doc/a-review.md).');open(p,'w').write(s)
+> p='doc/callback-reconstruction.md';s=open(p).read().replace('A remains open. The current direct attempt normalizes the callback, rather\nthan decomposing the source retraction and section independently.', 'Completeness of the original generated candidate remains open. A itself\nwas proved definable by checked enumeration at `f88067c`; see the\n[A review guide](../doc/a-review.md). This separate direct approach normalizes the\ncallback rather than decomposing the source components independently.');open(p,'w').write(s)
+> p='doc/pair-decomposition.md';s=open(p).read().replace('A completeness is still open. Statements below are marked by their actual\nstatus; the new Lean results isolate several cases and failed proof routes.', 'Completeness of the original generated candidates is still open. A itself\nwas proved definable by checked enumeration at `f88067c`; see the\n[A review guide](../doc/a-review.md). The results below isolate decomposition cases\nand failed routes for the earlier candidates.');open(p,'w').write(s)
+> p='doc/semi-separation.md';s=open(p).read().replace('Scott/D∞ model. A definability remains open.', 'Scott/D∞ model. A definability was subsequently proved at `f88067c`;\nsee the separate [A review guide](../doc/a-review.md).');open(p,'w').write(s)
+> p='doc/ideas-assessment.md';s=open(p).read().replace('records the earlier research choices; general A completeness remains open.', 'records the earlier research choices. A definability was subsequently\nproved at `f88067c`; see [the A review guide](../doc/a-review.md).');open(p,'w').write(s)
 > p='doc/proof-history.md';s=open(p).read().replace('# Archived development history through SEMI', '# Archived development history through A',1).replace('supersedes this running log.', 'supersedes this running log. The final A milestone on 2026-10-30 is\nsummarized at the end.',1);open(p,'w').write(s)
-> p='doc/modules.md';s=open(p).read().replace('  A total Boolean admissibility test is proved correct; arbitrary depth\n  and A density remain open.', '  A total Boolean admissibility test is proved correct. Arbitrary depth\n  for this fixed-width family remains open; adaptive masks supply A density.').replace('  admissibility test is proved correct for this fragment. Higher depth and\n  A density are open.', '  admissibility test is proved correct for this fragment. The adaptive\n  construction handles arbitrary rank and A density separately.').replace('  context observations retained. Normalization of their composition remains\n  open.', '  context observations retained. Composition is normalized by the later\n  adaptive construction.').replace('  arbitrarily deep masks. Normalization and effective enumeration remain\n  open; see [the route and its limits](eta-mask-route.md).', '  arbitrarily deep masks. Adaptive normalization and the checked finite\n  enumerator complete A; see [the route and its limits](eta-mask-route.md).');open(p,'w').write(s)
+> p='doc/modules.md';s=open(p).read().replace('  A total Boolean admissibility test is proved correct; arbitrary depth\n  and A density remain open.', '  A total Boolean admissibility test is proved correct. Arbitrary depth\n  for this fixed-width family remains open; adaptive masks supply A density.').replace('  admissibility test is proved correct for this fragment. Higher depth and\n  A density are open.', '  admissibility test is proved correct for this fragment. The adaptive\n  construction handles arbitrary rank and A density separately.').replace('  context observations retained. Normalization of their composition remains\n  open.', '  context observations retained. Composition is normalized by the later\n  adaptive construction.').replace('  arbitrarily deep masks. Normalization and effective enumeration remain\n  open; see [the route and its limits](../doc/eta-mask-route.md).', '  arbitrarily deep masks. Adaptive normalization and the checked finite\n  enumerator complete A; see [the route and its limits](../doc/eta-mask-route.md).');open(p,'w').write(s)
 > PY
 > python3 - <<'PY'
 > from pathlib import Path
@@ -24423,7 +24423,7 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 > </details>
 </details>
 
-**A is proved SKJ-definable.** [The main theorem](./Hstar/ADefinable.lean:27) proves that the explicit finite witness `Term.aConstructor` equals the specified supremum.
+**A is proved SKJ-definable.** [The main theorem](../Hstar/ADefinable.lean#L27) proves that the explicit finite witness `Term.aConstructor` equals the specified supremum.
 
 - All 880 build jobs pass.
 - Kernel replay passes, including dependencies from an empty environment.
@@ -24431,5 +24431,5 @@ This establishes SEMI in the concrete H* observation semantics. **A remains open
 
 Committed on main: `f88067c` (proof), `c522ca1` (documentation). Working tree is clean.
 
-The [review guide](./doc/a-review.md) explains the argument and reproduction steps. The theorem concerns the concrete H* observation completion; identification with a specified Scott/D∞ model remains separate.
+The [review guide](../doc/a-review.md) explains the argument and reproduction steps. The theorem concerns the concrete H* observation completion; identification with a specified Scott/D∞ model remains separate.
 
