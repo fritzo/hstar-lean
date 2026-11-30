@@ -10,7 +10,7 @@ never uses), `synTaut` (statements that are syntactic tautologies), and
 `simpNF` (simp lemmas whose left side is not in simp normal form).
 
 All default linters run except `docBlame` (missing docstrings), which is off
-until the existing undocumented definitions are documented. Silence a single
+by policy: docstrings are optional. Silence a single
 finding with `@[nolint linterName]` and a comment giving the reason.
 -/
 

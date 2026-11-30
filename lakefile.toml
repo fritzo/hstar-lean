@@ -9,8 +9,8 @@ warningAsError = true
 
 # Mathlib's style linters run on library code only; the test files use `#check`
 # and `#print` deliberately. `header` expects Mathlib's copyright block, which
-# this project does not use. `longLine` is off until the 888 existing long
-# lines are wrapped.
+# this project does not use. `longLine` is off by policy: line length is not
+# enforced.
 [[lean_lib]]
 name = "Hstar"
 [lean_lib.leanOptions]
