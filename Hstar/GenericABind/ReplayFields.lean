@@ -155,8 +155,7 @@ theorem section_replay_of_head_replay {extra : ProjectionExtension} (fuel : Nat)
       obtain ⟨pCode, fieldCodes, hp, hf, heq⟩ := List.forall₂_cons_left_iff.mp hargs
       have hfields_run : Within r.cost (r.target r.atom) ((pCode :: fieldCodes) ++ r.rest) :=
         Eq.mp (congrArg (fun xs => Within r.cost (r.target r.atom) (xs ++ r.rest)) heq) r.run
-      ·
-        have hsc : LiveStack last (payload :: fields) := by
+      · have hsc : LiveStack last (payload :: fields) := by
           have hh := hscope.args
           rwa [hshape] at hh
         have hfields := retained_fields_cost (r.cost - 1) (small _ (by omega)) r.admissible

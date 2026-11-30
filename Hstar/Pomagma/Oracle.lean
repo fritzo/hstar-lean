@@ -50,7 +50,7 @@ abbrev APP (x y : OTerm) : OTerm := .app x y
 /-- A behavior as a class. -/
 abbrev K (b : Behavior) : OTerm := .const b
 
-@[simp] theorem M_K (b : Behavior) : M (K b) = Completion.embed b := OTerm.osem_const b
+theorem M_K (b : Behavior) : M (K b) = Completion.embed b := OTerm.osem_const b
 
 theorem closed_const (b : Behavior) : CLOSED (K b) := ⟨b, M_K b⟩
 

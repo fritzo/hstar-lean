@@ -183,6 +183,9 @@ structure Rounding {m k : Nat} {arity : Fin m → Nat} (cast : Cast arity) (b : 
   lower : value ≤ app cast.raw (b.bindAll.denote Fin.elim0)
   syntax_eq : value = Algebra.denote (repairBody arity k b)
 
+-- The generated injectivity lemma is redundant for simp: all fields but `value` are proofs.
+attribute [nolint simpNF] Rounding.mk.injEq
+
 private theorem bindAll_mono {n : Nat} (b c : Bohm n)
     (h : ∀ env, b.denote env ≤ c.denote env) : b.bindAll.denote Fin.elim0 ≤ c.bindAll.denote Fin.elim0 := by
   apply le_of_applyList_fin n

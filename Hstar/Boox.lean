@@ -67,8 +67,8 @@ theorem rawBoox_top : app rawBoox ⊤ = ⊤ := (Polynomial.cast booxArity).top
 theorem rawBoox_box (x : Behavior) : app rawBoox (box x) = box x := by
   apply (Polynomial.cast booxArity).fixed_of_natural
   intro s env
-  simp [Polynomial.handlers, booxArity, Polynomial.post, applyList,
-    List.ofFn_succ, box_apply]
+  simp only [List.ofFn_succ, Polynomial.handlers, Polynomial.post, booxArity, Nat.rec_one, Fin.isValue,
+      List.ofFn_zero, List.reverse_cons, List.reverse_nil, List.nil_append, applyList, box_apply]
   exact (Algebra.b_apply s (env 0) x).le
 
 theorem booxErase_eq_polynomial (e : Behavior) :

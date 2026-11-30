@@ -364,6 +364,7 @@ private theorem embed_fixed_stack_le (f : Behavior) (z : Completion) (xs : List 
   exact h k ((trace_iff_applyList_ne_bot _ _).mpr hpos)
 
 set_option maxHeartbeats 1500000 in
+-- This large proof exceeds the default heartbeat limit; profile before raising further.
 theorem embed_widths_le_iff (a : Behavior) (z : Completion) : Completion.embed (widths a) ≤ z ↔
     ∀ n, Completion.embed (Algebra.pair (retract a n) (pack n)) ≤ z := by
   rw [widths]

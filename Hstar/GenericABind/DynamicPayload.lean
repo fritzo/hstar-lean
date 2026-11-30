@@ -61,7 +61,7 @@ theorem closed_adequacy_of_dynamic_payload_coverage (cover : DynamicPayloadCover
 
 namespace DynamicPayloadCover
 
-def literal_section {ps : List PairChoice} {world : PairCodes} {a fuel next : Nat}
+def literalSection {ps : List PairChoice} {world : PairCodes} {a fuel next : Nat}
     {payload : Expr 0} {c : Code} (hadm : world.Admissible) (h : ChoiceCode ps world payload c) :
     DynamicPayloadCover ps world a fuel next (.app (.atom (.sec a)) payload) (.app (world a).2 c) where
   count := 1

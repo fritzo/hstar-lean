@@ -62,7 +62,7 @@ theorem avoidsPair_round {n a : Nat} {t : Expr n} (ht : t.avoidsPair a) (ns : Li
   | var | code => exact ht
   | atom atom =>
     cases atom with
-    | rigid _ => simp [Expr.round]; split <;> trivial
+    | rigid _ => simp only [Expr.round]; split <;> trivial
     | sec | retract => exact ht
   | app _ _ hf hx | join _ _ hf hx => exact ⟨hf ht.1, hx ht.2⟩
   | lam _ hb | bind _ hb => exact hb ht

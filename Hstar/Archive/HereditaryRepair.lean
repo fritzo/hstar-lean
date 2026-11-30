@@ -435,6 +435,7 @@ private theorem encoded_values_cases {p : Layout} {m : Nat} (entry : Encoded p)
   refine Fin.cases ?_ (fun _ => ?_) i <;> rfl
 
 set_option maxHeartbeats 900000 in
+-- This large proof exceeds the default heartbeat limit; profile before raising further.
 private theorem repairTree_lower (fuel : Nat) {p : Layout} {m n : Nat} (Γ : Fin n → TypeCode)
     (scope : Fin m → Option (Fin n)) (pending : List (Fin m)) (t : TypeCode) (b : Bohm m)
     (enc : Fin m → Encoded p) (env : Fin n → Behavior) (limit rank : Nat) (w : Fin p.worlds)

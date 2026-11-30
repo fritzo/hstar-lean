@@ -112,8 +112,8 @@ private theorem disambiguator_apply {m : Nat} (arity : Fin m → Nat) (p : Behav
   · simp [disambiguatorBody, hz, Algebra.eval, denote_top]
   by_cases ho : m = 1
   · simp [disambiguatorBody, ho, eval_rebuildExpr]
-  · simp [disambiguatorBody, hz, ho, eval_dispatchExpr, Algebra.eval, eval_rebuildExpr,
-      eval_otherTagExpr, Algebra.j_apply]
+  · simp only [Nat.reduceAdd, disambiguatorBody, hz, ↓reduceIte, ho, ↓reduceDIte, Fin.isValue,
+        eval_dispatchExpr, Algebra.eval, Fin.cases_zero, eval_rebuildExpr, eval_otherTagExpr, Algebra.j_apply]
     congr 1
     funext i
     exact constantTerm_apply _ _
@@ -232,7 +232,7 @@ private theorem nonTop_exact {m : Nat} {arity : Fin m → Nat} {p : Behavior}
     (1 < m ∧ p = ⊥) ∨
       ∃ (i : Fin m) (xs : Fin (arity i) → Behavior), p = constructorValue i (List.ofFn xs).reverse := by
   by_cases hz : m = 0
-  · simp [disambiguator_apply, hz] at hd
+  · simp only [disambiguator_apply, hz, ↓reduceIte, top_le_iff] at hd
     exact False.elim (ht hd)
   by_cases ho : m = 1
   · let i : Fin m := ⟨0, by omega⟩

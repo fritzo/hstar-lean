@@ -177,7 +177,8 @@ def TypeClash (a b : ProbeType α) : Prop :=
     Algebra.comp (probePair ρ a).1 (probePair ρ b).2 = ⊤
 
 /-- Different atoms can be assigned lower/raise and push/pull. -/
-theorem typeClash_atoms [DecidableEq α] {i j : α} (hij : i ≠ j) : TypeClash (.atom i) (.atom j) := by
+theorem typeClash_atoms {i j : α} (hij : i ≠ j) : TypeClash (.atom i) (.atom j) := by
+  classical
   let ρ : α → PairData := fun n => if n = i then (lower, raise) else (push, pull)
   refine ⟨ρ, ?_, ?_, ?_⟩
   · intro n
@@ -244,8 +245,9 @@ theorem TypeClash.arrow {b d : ProbeType α} (h : TypeClash b d) (a c : ProbeTyp
   rw [comp_apply, probe_retract_at, probe_section_at, ht, top_apply, top_apply]
 
 /-- An arity or result-atom disagreement is already a complete clash certificate. -/
-theorem typeClash_of_fingerprint_ne [DecidableEq α] (a b : ProbeType α)
+theorem typeClash_of_fingerprint_ne (a b : ProbeType α)
     (h : ¬ (a.arity = b.arity ∧ a.resultAtom = b.resultAtom)) : TypeClash a b := by
+  classical
   induction a generalizing b with
   | atom i =>
     cases b with
@@ -286,8 +288,9 @@ theorem probe_cross_bot_of_fingerprint_eq (ρ : α → PairData)
       intro x
       rw [probe_retract_at, probe_section_at, bot_apply, ht d hd, bot_apply]
 
-theorem typeClash_iff_fingerprint_ne [DecidableEq α] (a b : ProbeType α) :
+theorem typeClash_iff_fingerprint_ne (a b : ProbeType α) :
     TypeClash a b ↔ ¬ (a.arity = b.arity ∧ a.resultAtom = b.resultAtom) := by
+  classical
   refine ⟨?_, typeClash_of_fingerprint_ne a b⟩
   rintro ⟨ρ, _hg, he, hc⟩ hab
   have h := congrArg (fun q : Behavior => app q ⊥) hc

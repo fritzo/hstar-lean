@@ -322,7 +322,6 @@ theorem Exposes.search_complete {next last : Nat} {t : Expr 0} {args : List (Exp
     intro fuel complexity hc hr
     rw [searchExposures, ite_eq_left hc]
     exact List.mem_map.mpr ⟨_, hr, rfl⟩
-
   · intro _ a _ _ _ head run hmis ih
     apply Exposure.Found.step ih
     intro fuel complexity hc hr

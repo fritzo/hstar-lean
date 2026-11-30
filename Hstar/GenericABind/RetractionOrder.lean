@@ -90,11 +90,11 @@ theorem contextual_cross_section {a b : Nat} (hne : a ≠ b) (x : Expr 0) :
   refine ⟨contextual_le_top _, ?_⟩
   apply top_le_of_exposes (next := ((Expr.atom (.retract a)).app ((Expr.atom (.sec b)).app x)).nameBound)
     (LiveAt.of_bound le_rfl)
-  apply Exposes.app
-  apply Exposes.mismatch
-  · exact .app (.atom (by intro _ hh; cases hh))
-  · intro h
-    exact hne (Atom.sec.inj (Option.some.inj h.1.symm))
+  · apply Exposes.app
+    apply Exposes.mismatch
+    · exact .app (.atom (by intro _ hh; cases hh))
+    · intro h
+      exact hne (Atom.sec.inj (Option.some.inj h.1.symm))
 
 theorem contextual_retraction_join {n : Nat} (a : Nat) (x y : Expr n) :
     let r : Expr n := .atom (.retract a)

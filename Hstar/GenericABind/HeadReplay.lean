@@ -169,7 +169,6 @@ private theorem ScopedCodeProjection.head {extra : ProjectionExtension} {ps : Li
     rintro rfl _
     rw [Expr.rename_closed_zero]
     exact ih rfl Fin.elim0
-
   | primitive h =>
     rintro rfl _
     rw [Expr.rename_closed_zero]

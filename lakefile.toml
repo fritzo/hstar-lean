@@ -7,12 +7,24 @@ testDriver = "hstarTest"
 autoImplicit = false
 warningAsError = true
 
+# Mathlib's style linters run on library code only; the test files use `#check`
+# and `#print` deliberately. `header` expects Mathlib's copyright block, which
+# this project does not use. `longLine` is off until the 888 existing long
+# lines are wrapped.
 [[lean_lib]]
 name = "Hstar"
+[lean_lib.leanOptions]
+weak.linter.mathlibStandardSet = true
+weak.linter.style.header = false
+weak.linter.style.longLine = false
 
 [[lean_lib]]
 name = "Search"
 globs = ["Search.**"]
+[lean_lib.leanOptions]
+weak.linter.mathlibStandardSet = true
+weak.linter.style.header = false
+weak.linter.style.longLine = false
 
 [[lean_exe]]
 name = "pairSearch"
@@ -21,6 +33,10 @@ root = "Search.Main"
 [[lean_lib]]
 name = "Headlines"
 roots = ["Test.Headlines"]
+
+[[lean_lib]]
+name = "Lint"
+roots = ["Test.Lint"]
 
 [[lean_exe]]
 name = "hstarTest"

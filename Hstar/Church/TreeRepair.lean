@@ -296,6 +296,7 @@ private theorem church_body (b : Bohm 0) (h x : Behavior) :
   Bohm.denote_etaBody b 2 _
 
 set_option maxHeartbeats 800000 in
+-- This large proof exceeds the default heartbeat limit; profile before raising further.
 /-- Every finite normal Church source has an exact finite typed output.
 One admissible pair witnesses the lower bound for the whole repair. -/
 theorem raw_finiteTree (b : Bohm 0) :

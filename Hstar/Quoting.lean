@@ -290,7 +290,7 @@ theorem not_exists_quote_behavior : ¬ ∃ q : Behavior, ∀ t, app q (Algebra.d
   have h : quote (.app .identity .identity) = quote .identity := by
     rw [← hq, ← hq, denote_identity_identity]
   have he := congrArg (fun c => app (app eqC (quote (.app .identity .identity))) c) h
-  simp [eq_quote] at he
+  simp only [eq_quote, ↓reduceIte, left_eq_ite_iff] at he
   exact idB_ne_bot (he (by decide))
 
 /-- The co-Kleisli law `QAPP {EVAL} (QUOTE c) = c` fails for every free code. -/

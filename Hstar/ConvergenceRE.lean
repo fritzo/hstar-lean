@@ -314,7 +314,10 @@ theorem step_sound {i : ℕ} {h : Code} {st : List ℕ} {args : List Code} (hi :
                   cases hst with
                   | nil => simp [stepS] at hc
                   | cons hx hst =>
-                      simp [stepS] at hc
+                      simp only [stepS, List.length_cons, le_add_iff_nonneg_left, zero_le, ↓reduceIte,
+                          List.getD_eq_getElem?_getD, lt_add_iff_pos_left, add_pos_iff, zero_lt_three, or_true, getElem?_pos,
+                          List.getElem_cons_zero, Option.getD_some, zero_lt_one, List.getElem_cons_succ, zero_lt_two,
+                          List.tail_cons, List.mem_cons, List.not_mem_nil, or_false] at hc
                       subst hc
                       exact ⟨_, _, .node (.node hf hx) (.node hg hx), hst, .s⟩
       | k =>
@@ -326,7 +329,9 @@ theorem step_sound {i : ℕ} {h : Code} {st : List ℕ} {args : List Code} (hi :
               cases hst with
               | nil => simp [stepK] at hc
               | cons _ hst =>
-                  simp [stepK] at hc
+                  simp only [stepK, List.length_cons, le_add_iff_nonneg_left, zero_le, ↓reduceIte,
+                      List.getD_eq_getElem?_getD, lt_add_iff_pos_left, add_pos_iff, zero_lt_two, or_true, getElem?_pos,
+                      List.getElem_cons_zero, Option.getD_some, List.tail_cons, List.mem_cons, List.not_mem_nil, or_false] at hc
                   subst hc
                   exact ⟨_, _, hx, hst, .k⟩
       | j =>
@@ -338,7 +343,10 @@ theorem step_sound {i : ℕ} {h : Code} {st : List ℕ} {args : List Code} (hi :
               cases hst with
               | nil => simp [stepJ] at hc
               | cons hy hst =>
-                  simp [stepJ] at hc
+                  simp only [stepJ, List.length_cons, le_add_iff_nonneg_left, zero_le, ↓reduceIte,
+                      List.getD_eq_getElem?_getD, lt_add_iff_pos_left, add_pos_iff, zero_lt_two, or_true, getElem?_pos,
+                      List.getElem_cons_zero, Option.getD_some, List.tail_cons, zero_lt_one, List.getElem_cons_succ,
+                      List.mem_cons, List.not_mem_nil, or_false] at hc
                   rcases hc with rfl | rfl
                   · exact ⟨_, _, hx, hst, .j_left⟩
                   · exact ⟨_, _, hy, hst, .j_right⟩

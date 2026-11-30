@@ -95,8 +95,9 @@ private theorem duplicate_filter {α : Type} [DecidableEq α] (a : α) (ys : Lis
       simpa [List.filter_cons, hb] using hh
 
 /-- Compilation of every finite variable map with no unused inputs. -/
-theorem argumentMap_of_support {α : Type} [DecidableEq α] (xs ys : List α)
+theorem argumentMap_of_support {α : Type} (xs ys : List α)
     (hnd : xs.Nodup) (hs : ∀ a, a ∈ xs ↔ a ∈ ys) : ArgumentMap xs ys := by
+  classical
   induction xs generalizing ys with
   | nil =>
     cases ys with

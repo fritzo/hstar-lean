@@ -109,7 +109,6 @@ inductive ScopedCodeProjection (extra : ProjectionExtension) (ps : List PairChoi
       ScopedCodeProjection extra ps env t.bind (.app (.const (pairChoiceCode ps)) c.abstract.abstract)
   | frozen {n} {t : Expr 0} {c} : ScopedCodeProjection extra ps env t c →
       ScopedCodeProjection extra ps env (t.rename (Fin.elim0 : Fin 0 → Fin n)) (.const (c.instantiate Fin.elim0))
-
   | primitive {n} {t : Expr 0} {c} : extra.project ps env t c →
       ScopedCodeProjection extra ps env (t.rename (Fin.elim0 : Fin 0 → Fin n)) (.const c)
 
@@ -146,7 +145,6 @@ theorem rename {extra : ProjectionExtension} {ps : List PairChoice} {env : CodeA
   | frozen ht _ =>
     rw [Expr.rename_closed]
     exact .frozen ht
-
   | primitive h =>
     rw [Expr.rename_closed]
     exact .primitive h
@@ -184,7 +182,6 @@ theorem subst {extra : ProjectionExtension} {ps : List PairChoice} {env : CodeAs
   | frozen ht _ =>
     rw [Expr.subst_closed]
     exact .frozen ht
-
   | primitive h =>
     rw [Expr.subst_closed]
     exact .primitive h
@@ -218,7 +215,6 @@ theorem change {extra : ProjectionExtension} {ps : List PairChoice} {env env' : 
       have hq' := hq.subst (fun _ => .code (n := 0) .top) (fun _ => .code _)
       rwa [Expr.rename_closed, Expr.subst_closed, Expr.rename_closed_zero] at hq'
     exact .frozen (ih hu)
-
   | primitive h => exact .primitive (extra.change h (fun a ha => agree a (Nat.lt_of_lt_of_le ha hbase)))
 
 theorem round {extra : ProjectionExtension} {ps : List PairChoice} {env : CodeAssignment}
@@ -253,7 +249,6 @@ theorem round {extra : ProjectionExtension} {ps : List PairChoice} {env : CodeAs
   | frozen _ ih =>
     obtain ⟨b, hp, hc⟩ := ih
     exact ⟨_, by rw [round_rename]; exact .frozen hp, .const (hc.instantiate Fin.elim0)⟩
-
   | primitive h =>
     refine ⟨_, ?_, .const (CostDemand.refl _ _)⟩
     rw [round_rename, (extra.live h).round_above ns hns]

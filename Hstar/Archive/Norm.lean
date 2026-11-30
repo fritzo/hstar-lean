@@ -111,9 +111,13 @@ theorem NORM_congr {u t : Term} (h : (Algebra.denote u : Behavior) = Algebra.den
   rw [meaning_NORM_quote, meaning_NORM_quote, h]
 
 /-- `QAPP_H c d = NORM (QAPP c d)`. -/
+-- Uppercase with underscore mirrors the Pomagma atom name.
+@[nolint defsWithUnderscore]
 def QAPP_H (c d : Behavior) : OTerm := NORM (app (app QAPP c) d)
 
 /-- `QUOTE_H c = NORM (QUOTE c)`. -/
+-- Uppercase with underscore mirrors the Pomagma atom name.
+@[nolint defsWithUnderscore]
 def QUOTE_H (c : Behavior) : OTerm := NORM (app QUOTE c)
 
 theorem QAPP_H_QT (f x : Behavior) :
