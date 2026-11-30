@@ -13,31 +13,31 @@
   hstar-z3 contain a reversed-recursion bug. Sibling repositories provide
   mathematical context, not build dependencies.
 
-## Make progress in short proof cycles
+## Make progress in small steps
 
-- Maintain a short dependency plan and one explicit next obligation.
-  Prove independent waypoints; name open premises in conditional theorems.
-- End each cycle with a checked lemma, precise obstruction, or informative
-  failed case. Reassess after a commit's worth of work without a new
-  constraint. Avoid special cases that do not reduce the main obligation.
+- Keep a short lemma plan; name the next lemma. Prove independent lemmas;
+  state open assumptions as hypotheses.
+- End each step with a checked lemma, obstruction, or counterexample.
+  Otherwise reconsider the proof strategy. Avoid special cases that do not
+  reduce the main theorem.
 - Test conjectures on small examples and actively seek counterexamples.
   Bounded search failure proves neither divergence nor impossibility;
-  refuting one generator family does not refute definability.
+  refuting one family of terms does not refute definability.
 - Use finite observations to organize infinitary arguments. Preserve one
   shared witness through duplicated variables and both pair fields.
   Nondeterministic Böhm trees require joins; arbitrary functions need not
   preserve joins in their arguments.
 - Choose induction measures that survive generated syntax growth, such as
   rank combined with structural computation certificates. For enumeration
-  routes, establish soundness and density before investing in an interpreter.
+  proofs, establish soundness and density before investing in an interpreter.
 
 ## Turn the argument into a checked construction
 
 - Supply explicit finite witnesses and exact denotation theorems.
   Host computability is not a finite SKJ implementation. Certificates can
-  separate synthesis/coverage from runtime validation.
+  separate search from checking.
 - Prove parsers on every raw input, including rejection, and execution on
-  all validated data. Compose these contracts through the existing compiler.
+  all validated data. Compose these specs through the existing compiler.
 - Keep modules focused; reuse Mathlib and project interfaces. Isolate
   dependent casts in typed helper lemmas. Prefer modular equations over
   unfolding large compiled terms.
@@ -49,7 +49,7 @@
   `Term.aConstructor_def`); the kernel unfolds the highest definition first.
 - Optimize when measured expansion obstructs progress. Existing tools include
   verified K/B/C/S abstraction, de Bruijn/kappa syntax, Scott encodings,
-  compact descriptors, and lazy substitution. Preserve proved contracts.
+  compact descriptors, and lazy substitution. Preserve proved specs.
 
 ## Verify, record, and commit
 
@@ -71,7 +71,7 @@
 - Keep plans concise, archive logs, and update stale status claims. Provide
   exact theorem names and reproducible review commands; `doc/a-review.md`
   is an example.
-- Ask focused questions when human intuition can change the route; continue
+- Ask focused questions when human intuition can change the strategy; continue
   independent work and give brief progress updates. Persist through
   milestones. Report conditional results and narrower semantic scope honestly.
 
@@ -85,3 +85,4 @@
   - U+0304 (combining macron): write `xbar`.
 - Never use combining marks to decorate a symbol. Check drafts for these
   characters before sending them.
+- Use standard math/Lean terms; no coined jargon.
