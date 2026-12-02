@@ -8482,6 +8482,18 @@ info: 'Hstar.Observation.Behavior.subs_b_closure_eq_wb_comp' depends on axioms: 
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.subs_b_closure_eq_wb_comp
 /--
+info: Hstar.Observation.Behavior.b_comp_universe_eq_universe_comp_b : Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.b)
+    (Hstar.Algebra.denote Hstar.Term.closure) =
+  Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.closure) (Hstar.Algebra.denote Hstar.Term.b)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.b_comp_universe_eq_universe_comp_b
+/--
+info: 'Hstar.Observation.Behavior.b_comp_universe_eq_universe_comp_b' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.b_comp_universe_eq_universe_comp_b
+/--
 info: Hstar.Observation.Behavior.intersection_app_assoc : ∀ (a d e : Hstar.Observation.Behavior),
   ((Hstar.Algebra.denote Hstar.Term.intersection).app a).app
       (((Hstar.Algebra.denote Hstar.Term.intersection).app d).app e) =

@@ -64,6 +64,21 @@ Validate a new Hstar lemma with the audit below, then rerun `make lean-test`
 from the Pomagma checkout. Compare the passing sequents and proof time at
 the same search budget.
 
+## B commutes with V
+
+`EQUAL COMP B V COMP V B` holds unconditionally in concrete contextual H*.
+On arbitrary behaviors `f`, `g`, and `x`, it says that closing `g`
+under postcomposition by `f` and then evaluating at `x` gives
+`V f (g x)`. Evaluation at `x` takes a prefixed bound for the function
+closure to a prefixed bound for the value closure. In the other direction,
+the function sending `x` to `V f (g x)` is itself a prefixed bound.
+Leastness in both directions gives
+`Hstar.Observation.Behavior.b_comp_universe_eq_universe_comp_b`.
+
+The original equation ending in `INL` follows by right composition.
+The shorter source rule covers every input to `V`.
+[ClosureLaws.lean](../Hstar/ClosureLaws.lean)
+
 ## Constant correspondence and signature bridges
 
 | Pomagma | Lean behavior | Partial signature bridge | Internal slots |

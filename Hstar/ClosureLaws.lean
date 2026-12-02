@@ -84,6 +84,39 @@ theorem closure_sup_identity (a : Behavior) : closure a = closure (I ⊔ a) := b
     rw [sup_app, identity_apply]
     exact sup_le le_rfl (map_closure_le a x)
 
+/-- Closing a function under postcomposition closes each output pointwise. -/
+theorem b_comp_universe_eq_universe_comp_b :
+    Algebra.comp B V = Algebra.comp V B := by
+  apply ext
+  intro f
+  rw [comp_apply, comp_apply]
+  change app B (closure f) = closure (app B f)
+  apply le_antisymm
+  · apply le_of_app_le
+    intro g
+    apply le_of_app_le
+    intro x
+    change app (Algebra.comp (closure f) g) x ≤ app (app (closure (app B f)) g) x
+    rw [comp_apply]
+    apply closure_le f
+    · exact app_mono (le_closure (app B f) g) le_rfl
+    · have h := app_mono (map_closure_le (app B f) g) (le_refl x)
+      change app (Algebra.comp f (app (closure (app B f)) g)) x ≤ _ at h
+      rwa [comp_apply] at h
+  · apply le_of_app_le
+    intro g
+    change app (closure (app B f)) g ≤ Algebra.comp (closure f) g
+    apply closure_le (app B f)
+    · apply le_of_app_le
+      intro x
+      rw [comp_apply]
+      exact le_closure f (app g x)
+    · apply le_of_app_le
+      intro x
+      change app (Algebra.comp f (Algebra.comp (closure f) g)) x ≤ _
+      simp only [comp_apply]
+      exact map_closure_le f (app g x)
+
 /-- Scott's formula takes a least fixed point at the function level. -/
 theorem universe_eq_fixed_join :
     V = Algebra.comp (Algebra.denote .leastFixedPoint)

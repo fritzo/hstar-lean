@@ -695,6 +695,7 @@ SECTIONS = [
         "Hstar.Observation.Behavior.comp_div_eq_of_le_of_comp_div_eq",
         "Hstar.Observation.Behavior.strict_subs_eq_tran_of_div_le",
         "Hstar.Observation.Behavior.subs_b_closure_eq_wb_comp",
+        "Hstar.Observation.Behavior.b_comp_universe_eq_universe_comp_b",
         "Hstar.Observation.Behavior.intersection_app_assoc",
         "Hstar.Observation.Behavior.intersection_app_closure_left",
         "Hstar.Observation.Behavior.leastFixedPoint_comp",
