@@ -131,6 +131,7 @@ public import Hstar.ContinuationPairs
 public import Hstar.ConvergenceRE
 public import Hstar.ConvergenceUndecidable
 public import Hstar.CostDemand
+public import Hstar.Counterexamples.AFixIndependence
 public import Hstar.Counterexamples.ALeastnessEnlargement
 public import Hstar.Counterexamples.AReductionProbes
 public import Hstar.Counterexamples.AUpperRewriting

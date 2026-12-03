@@ -5399,6 +5399,47 @@ info: 'Hstar.Observation.Behavior.ALeastnessExample.inclusion_clause_independent
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.ALeastnessExample.inclusion_clause_independent
 /--
+info: Hstar.Observation.Behavior.AFixIndependence.fix_clause_independent : ∃ a,
+  a.app (Hstar.Algebra.denote Hstar.Term.b) ≤ Hstar.Algebra.denote Hstar.Term.identity ∧
+    a.ProodNatural ∧ ¬Hstar.ASimpleIdentity.operator.app a ≤ a
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.AFixIndependence.fix_clause_independent
+/--
+info: 'Hstar.Observation.Behavior.AFixIndependence.fix_clause_independent' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.AFixIndependence.fix_clause_independent
+/--
+info: Hstar.Observation.Behavior.AFixIndependence.fix_comp_independent : ∃ a,
+  a.ProodNatural ∧
+    Hstar.ASimpleIdentity.operator.app a ≤ a ∧
+      ¬a.app (Hstar.Algebra.denote Hstar.Term.b) ≤ Hstar.Algebra.denote Hstar.Term.identity
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.AFixIndependence.fix_comp_independent
+/--
+info: 'Hstar.Observation.Behavior.AFixIndependence.fix_comp_independent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.AFixIndependence.fix_comp_independent
+/--
+info: Hstar.Observation.Behavior.AFixIndependence.fix_nat_independent : ∃ a,
+  a.app (Hstar.Algebra.denote Hstar.Term.b) ≤ Hstar.Algebra.denote Hstar.Term.identity ∧
+    Hstar.ASimpleIdentity.operator.app a ≤ a ∧ ¬a.ProodNatural
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.AFixIndependence.fix_nat_independent
+/--
+info: 'Hstar.Observation.Behavior.AFixIndependence.fix_nat_independent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.AFixIndependence.fix_nat_independent
+/--
 info: @Hstar.Observation.Behavior.embed_eq_A_of_aTheory : ∀ {a : Hstar.Observation.Behavior},
   (∀ (f : Hstar.Observation.Behavior), a.app f ≤ (f.app Hstar.Observation.Behavior.div).app ⊤) →
     a.app (Hstar.Algebra.denote Hstar.Term.b) ≤ Hstar.Algebra.denote Hstar.Term.identity →

@@ -101,6 +101,28 @@ the current composition-callback equation rejects U. The leastness theorem
 also proves `¬ ProodNatural U`. This is not an example satisfying the full
 current theory; the semantic uniqueness theorem rules such examples out.
 
+## Independence of the fixed-point specification
+
+`Behavior.ASpecFix` replaces the pair-inclusion clause by the clause
+`F a ⊑ a` with no hypothesis, where `F a = ⟨I, I⟩ ⊔ a (widen a)` and
+`A = Y F`. `Counterexamples/AFixIndependence.lean` checks that each of
+Comp, Nat and Fix is independent of the other two.
+
+- `fix_clause_independent`: bottom satisfies Comp and Nat and fails Fix,
+  since `F ⊥ = ⟨I, I⟩`.
+- `fix_comp_independent`: `⟨DIV, TOP⟩` satisfies Nat and Fix and fails
+  Comp. Its widened retraction `λu. DIV (u TOP) K ⊔ ⟨DIV, TOP⟩ (...)` is
+  strict, so the widened pair stays below `⟨DIV, TOP⟩`.
+- `fix_nat_independent`: `A ⊔ q` with `q f = f ⊥ ⊥ z` and `z x = x TOP`
+  satisfies Comp and Fix and fails Nat. Widening with `A ⊔ q` adds to the
+  retraction only `λu. r (u ⊥) (K ⊥) z`, whose composite with the widened
+  section is bottom, so every widened pair is admissible and lies below A;
+  `q (widen (A ⊔ q))` is bottom. The callback `λr s. K I (⊥ r s)` gives
+  `q` the value z, which is not below `K I (a ⊥) = I`.
+
+The third case does not use the enlargement `A ⊔ P` of the previous
+section; whether that enlargement satisfies Fix is not checked.
+
 ## The equation A PAIR = A
 
 The existing trailing-argument rule says
@@ -129,6 +151,7 @@ for definitions and the distinction between a presentation and its meaning.
 ```sh
 lake build Hstar.A.Leastness
 lake build Hstar.Counterexamples.ALeastnessEnlargement
+lake build Hstar.Counterexamples.AFixIndependence
 lake build
 lake env leanchecker Hstar.A.Leastness
 lake env leanchecker Hstar.Counterexamples.ALeastnessEnlargement

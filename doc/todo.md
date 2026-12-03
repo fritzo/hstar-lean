@@ -27,13 +27,6 @@ with a fresh marker) in its place, or find a smaller term without it.
 Either answer sharpens the claim that the type checker needs only
 pairing, recursion and join.
 
-**AS5 (independence of the fixed-point clauses).** `Behavior.aSpecFix_iff`
-shows that `ASpec` is equivalent to Comp, Nat and the hypothesis-free
-clause `F a ⊑ a`, where `A = Y F`. Prove each of these three clauses
-independent, as `ALeastnessExamples` does for `ASpec`. The bottom
-behavior fails only the fixed-point clause. Check whether `⟨DIV, TOP⟩` and
-`A ⊔ P'` satisfy the fixed-point clause.
-
 **AS6 (Pomagma derives soundness of its definition).** The soundness half
 `Afp ⊑ A` uses only the pair projections, the head rule, strictness, and
 fixed-point induction. Check that Pomagma's `a.theory` rules derive it,
