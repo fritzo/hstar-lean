@@ -4,6 +4,7 @@ public import Hstar.GenericABind.Reducer
 import Hstar.GenericABind.AssignedLaws
 import Hstar.GenericABind.FullAdequacy
 import Hstar.GenericABind.UnitContext
+import Hstar.GenericABind.OpenUnit
 import Hstar.GenericABind.Approximation
 import Hstar.Bohm.Cover
 
@@ -326,5 +327,14 @@ theorem contextual_open_unit_iff_finite_observers (a : Nat) :
     have hle := app_mono (app_mono (app_mono bound (le_refl r)) (le_refl s))
       (le_refl (Algebra.comp s r))
     exact ⟨r, s, hadm, fun hz => hpos ((hle.trans_eq hz).antisymm _root_.bot_le)⟩
+
+/-- The shared-pair observation form of the open unit law in `D`: an
+observation that succeeds with the identity for some admissible pair also
+succeeds, for some admissible pair, with the composite of its components. -/
+theorem admissible_unit_observation (f : Behavior)
+    (h : ∃ r s : Behavior, Algebra.Admissible r s ∧
+      app (app (app f r) s) (Algebra.denote .identity) ≠ ⊥) :
+    ∃ r s : Behavior, Algebra.Admissible r s ∧ app (app (app f r) s) (Algebra.comp s r) ≠ ⊥ :=
+  (contextual_open_unit_iff_pair_observations 0).mp (contextual_open_unit 0) f h
 
 end Hstar.GenericABind

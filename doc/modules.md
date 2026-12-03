@@ -119,6 +119,13 @@ specification, see [A characterizations](a-characterizations.md).
   equates the open unit with a closed comparison of the two functions.
   [`Archive/GenericABindTraces.lean`](../Hstar/Archive/GenericABindTraces.lean) gives exact
   nominal trace inclusion and the shared-pair restatement of the open unit.
+  [`GenericABind/OpenUnit.lean`](../Hstar/GenericABind/OpenUnit.lean) proves
+  the open unit and the Galois insertion for open terms. It uses marked
+  programs ([`Marked.lean`](../Hstar/GenericABind/Marked.lean)), stacks of
+  inspection frames ([`Frames.lean`](../Hstar/GenericABind/Frames.lean)),
+  forwarding defects in reopened readbacks
+  ([`FrameForwarding.lean`](../Hstar/GenericABind/FrameForwarding.lean)), and
+  the case lemmas in `OpenUnitSteps`, `OpenUnitCases` and `OpenUnitInspect`.
 - [`Archive/GenericABindInspection.lean`](../Hstar/Archive/GenericABindInspection.lean)
   checks stable rejection and counts both peeled and residual lambdas
   after sealing.

@@ -851,8 +851,8 @@ For a binder with a closed SKJ callback and arguments, the machine
 semidecides whether an admissible instance converges. It opens the binder
 with one fresh pair, and a successful computation can be reproduced by a
 concrete pair with $r\circ s=\I$. Within the scope of its binder the generic pair satisfies
-$r\,(s\,x)=x$ and $M\obsle_\nu s\,(r\,M)$ for closed $x$ and $M$
-(Corollary~\ref{cor:galois}), although the pairs it stands for need
+$r\,(s\,x)=x$ and $M\obsle_\nu s\,(r\,M)$ for all $x$ and $M$, open or
+closed (Corollary~\ref{cor:galois}), although the pairs it stands for need
 satisfy only $r\circ s\obsle\I$.
 
 %% ---------------------------------------------------------------------
@@ -1113,8 +1113,7 @@ the binder.
 concern single-variable types. The soundness theorem
 \eqref{eq:program} for System~F and application on the completion $\Dhat$
 remain open. The head machine gives adequacy for closed programs and semidecides
-their convergence. The generic pair's unit inequality has been proved
-at closed arguments.
+their convergence.
 
 %% ---------------------------------------------------------------------
 \section{Related work}\label{sec:related}
@@ -1178,7 +1177,7 @@ Henglein $\phi$~\cite{henglein1994dynamic} & $tc!;tc? = \iota$ & $r\circ s = \I$
 Henglein $\psi$~\cite{henglein1994dynamic} & $tc?;tc! >_\psi \iota$ & $s\circ r\sqsupseteq\I$ \\
 Galois connection~\cite{newlicata2020cbn} & unit and counit & $r\circ s\obsle\I$, $s\circ r\sqsupseteq\I$ \\
 admissible pairs & --- & $r\circ s\obsle\I$ only \\
-generic pair (Appendix~\ref{sec:generic}) & --- & $r\circ s = \I$; $M\obsle_\nu s\,(r\,M)$ for closed $M$ \\
+generic pair (Appendix~\ref{sec:generic}) & --- & $r\circ s = \I$, $s\circ r\sqsupseteq_\nu\I$ \\
 \bottomrule
 \end{tabular}
 \caption{Conventions for pairs, with $r$ the retraction (projection,
@@ -1190,7 +1189,8 @@ Admissibility requires the counit inequality $r\circ s\obsle\I$.
 The pair $\pair{\bot}{\top}$ gives
 $\A\,r\,s.\,f\,(s\circ r) = f\,\top$, so Henglein's $\psi$ law fails
 for the binder. The generic pair has $r\circ s=\I$ and satisfies the
-unit inequality at every closed argument (Corollary~\ref{cor:galois}).
+unit inequality at every argument, open or closed
+(Corollary~\ref{cor:galois}).
 Findler and Blume~\cite{findler2006contracts} model contracts as pairs of
 projections, the server and client projections playing the parts of $r$
 and $s$. New and Ahmed~\cite{newahmed2018graduality} interpret type
@@ -1359,8 +1359,7 @@ and confluent.
   in $\D$? Scott's answer for $P\omega$, every countably based algebraic
   lattice, does not carry over.
 \item A characterization of $\obsle_\nu$ for terms with names, for example
-  by a bisimulation or a trace semantics. The unit inequality
-  $x\obsle_\nu s\,(r\,x)$ at an open variable is a specific case.
+  by a bisimulation or a trace semantics.
 \end{enumerate}
 
 %% ---------------------------------------------------------------------
@@ -1524,9 +1523,8 @@ section.
 
 \begin{theorem}[The generic pair]\label{thm:pair}
 Let $(r,s)$ and $(r',s')$ be distinct opened pairs. The following hold in
-the order $\obsle_\nu$. The terms may contain live names. Parts (iv) and
-(v) quantify over closed terms. The other laws hold at arbitrary
-ambient variable depth.
+the order $\obsle_\nu$. The terms may contain live names, and all parts
+hold at arbitrary ambient variable depth.
 \begin{enumerate}
 \item[(i)] $r\,(s\,x) = x$ and $r\,(s'\,x) = \top$.
 \item[(ii)] $r\,\bot=\bot$ and $r\,(x\sqcup y) = r\,x\sqcup r\,y$.
@@ -1541,24 +1539,28 @@ ambient variable depth.
 \end{theorem}
 
 \begin{corollary}[Galois insertion, pointwise]\label{cor:galois}
-For closed $M$ and $x$, which may contain names,
+For terms $M$ and $x$, which may contain names and free variables,
 $r\,M\obsle_\nu x$ if and only if $M\obsle_\nu s\,x$. In particular
-$r\,(s\,x)=x$ and $M\obsle_\nu s\,(r\,M)$.
+$r\,(s\,x)=x$ and $M\obsle_\nu s\,(r\,M)$, so that
+$\I\obsle_\nu s\circ r$.
 \end{corollary}
 
 \begin{proof}
-If $M\obsle_\nu s\,x$ then $r\,M\obsle_\nu x$ by (iv). For the converse,
-since $s$ is monotone, it suffices that $M\obsle_\nu s\,(r\,M)$. If $M$
-does not converge, it is the least element of $\obsle_\nu$. If some head
-normal form of $M$ is rejected, then $r\,M=\top$ and
-$s\,(r\,M)=s\,\top=\top$ by (iii). Otherwise every head normal form of $M$
-is accepted by \eqref{eq:retract} with obligations equal to $\bot$, and
-replacing $M$ by $s\,(r\,M)$ preserves every successful closing context
-(Appendix~\ref{sec:proofs}).
+If $M\obsle_\nu s\,x$ then $r\,M\obsle_\nu r\,(s\,x)=x$ by (i). For the
+converse, since $s$ is monotone, it suffices that
+$M\obsle_\nu s\,(r\,M)$. A closing context can receive $\I$ or
+$\lambda x.\,s\,(r\,x)$ as one shared argument and apply it to $M$, so it
+suffices that $\I\obsle_\nu\lambda x.\,s\,(r\,x)$, which is proved in
+Appendix~\ref{sec:proofs}.
 \end{proof}
 
-The corresponding open unit $x\obsle_\nu s\,(r\,x)$ remains open.
-A general closed-instance principle fails. Let
+For a closed argument the unit has a short proof. If $M$ diverges, it is
+the least element. If some head normal form of $M$ is rejected, then
+$r\,M=\top$ and $s\,(r\,M)=s\,\top=\top$ by (iii). Otherwise every head
+normal form is accepted by \eqref{eq:retract} with obligations equal to
+$\bot$, and replacing $M$ by $s\,(r\,M)$ preserves every successful
+closing context. The open case does not follow from the closed one, since
+a general closed-instance principle fails. Let
 $M(z)=r\,(\lambda y.\,s\,\bot\,z)$ and $N(z)=s\,\bot\,z$.
 For a divergent closing argument, $M$ diverges. For a converging closing
 argument, $N$ is contextually $\top$, since that field cannot forward any
@@ -1722,6 +1724,29 @@ argument first covers the observation by finitely many pair choices and
 then carries their assignment through the head computation. Each
 opened name keeps its own shared pair. In the other direction, the
 finite witnesses from the run are admissible instances of the binder.
+
+\emph{The open unit.} To prove $\I\obsle_\nu\lambda x.\,s\,(r\,x)$,
+mark the occurrences of $\I$ in a closing program and follow a successful
+run of the program, replacing each marked $\I$ by $\lambda x.\,s\,(r\,x)$
+in a second, target program. The induction is on the source run, with
+three conclusions according to where a step occurs. At the top level the
+target run is constructed step by step: a marked call becomes the head
+normal form $s\,(r\,y)\,\vec N$, which converges at once. Inside the
+operand of a retraction $q$ the conclusion is a comparison of readbacks,
+$F[\,h\,]\obsle_\nu F[\,N\,]$, where $N$ is the target term, $h$ is the
+head that the source exposes, and $F$ is the stack of enclosing
+inspections $q\,(\lambda z_1\dots z_k.\,[\cdot])\,\vec N$. Names opened by these inspections
+are read back as the variables bound by $F$. Here a marked call needs
+$q\,(\lambda\vec z.\,M\,\vec N)\obsle_\nu q\,(\lambda\vec z.\,s\,(r\,M)\,\vec N)$,
+which holds for every $q$ because a failed forwarding test raises the
+right side to $\top$ and otherwise the fields lie below their binders.
+A head that a retraction rejects in the source is transferred by
+running its readback, reopened inside $F$, to $\top$. A forwarding defect
+in a field is transferred through a fresh test section $s'\,\bot$, whose
+retraction converges exactly on fields with a finite defect
+(Section~\ref{sec:generic}). Neither step substitutes closed terms for
+the bound variables, so the failure of the closed-instance principle
+does not arise.
 
 \emph{The order $\obsle_\nu$.} Both arguments extend to terms with
 abstraction, join and binders, and give $M\obsle_\nu N$ whenever $M$
@@ -1946,11 +1971,13 @@ Theorem~\ref{thm:pair}(i), (ii) & \lean{GenericABind.contextual_cancellation}, \
  & \quad \lean{contextual_retract_literalMismatch}, \\
  & \quad \lean{contextual_retraction_bottom}, \lean{contextual_retraction_join} \\
 \quad (iii) & \lean{GenericABind.contextual_section_top} \\
-\quad (iv), (v) & \lean{GenericABind.retractionInfimum}, \lean{greatest_left_inverse_pointwise} \\
+\quad (iv), (v) & \lean{GenericABind.retraction_infimum_open}, \lean{greatest_left_inverse_open} \\
 \quad (vi) & \lean{GenericABind.contextual_discharge_retraction}, \\
  & \quad \lean{contextual_discharge_section} \\
-Corollary~\ref{cor:galois} & \lean{GenericABind.contextual_retraction_adjunction}, \\
- & \quad \lean{contextual_retraction_unit_closed} \\
+Corollary~\ref{cor:galois} & \lean{GenericABind.contextual_retraction_adjunction_open}, \\
+ & \quad \lean{contextual_unit}, \lean{contextual_identity_le_unit}, \\
+ & \quad \lean{contextual_open_unit}, \lean{contextual_retraction_unit_closed} \\
+\quad in admissible pairs of $\D$ & \lean{GenericABind.admissible_unit_observation} \\
 Closing substitutions & \lean{GenericABind.closed_instance_lemma_false} \\
 Remark~\ref{rem:limits}(1) & \lean{GenericABind.Exposes.search_complete}, \lean{BadForward.search_complete} \\
  & \quad (example: \lean{search_diverging_sibling}) \\

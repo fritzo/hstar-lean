@@ -12,7 +12,8 @@ with cross-seal rejection. See [hereditary casts](hereditary-casts.md).
 
 The planned-pair supremum and the certified SKJ fixed-point construction
 are complete. See [the recursive A audit](generic-abind-audit.md#the-recursive-a-term).
-The bounded-stack result leaves N4 open.
+`contextual_open_unit` proves N4; see
+[the generic-pair audit](generic-abind-audit.md#the-open-unit-n4).
 
 
 ## Paper proof checkpoint
@@ -59,14 +60,12 @@ live pair and holds for atom-free terms. The unrestricted mismatch
 rewrite and the single-pair head grammar have checked counterexamples.
 The operational characterization, exact-pair supremum, and pointwise
 adjunction are checked. The closed-instance principle fails by capture
-of a forwarding field. The open unit has a checked comparison for a
-marked call exposed by an inspecting operand. The next obligation is to
-decompose a successful identity run at its first forced marked call and
-replay its enclosing continuation with fewer forced calls.
-See the [generic-pair audit](generic-abind-audit.md).
+of a forwarding field. `contextual_open_unit` proves the open unit (N4),
+and `contextual_retraction_adjunction_open` gives the Galois insertion
+for open terms. See the [generic-pair audit](generic-abind-audit.md).
 
-The finite nominal trace characterization settles N5 and gives an
-equivalent shared-pair witness problem for N4. A recursive operand with
+The finite nominal trace characterization settles N5. With N4 it gives
+`admissible_unit_observation` for admissible pairs of D. A recursive operand with
 only matching heads refutes the finite response cover in N7. The
 fresh-section matching and total-arity rejection contracts settle N8
 for a bare section returned by the reusable reducer and a finite

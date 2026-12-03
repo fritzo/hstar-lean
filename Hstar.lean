@@ -185,6 +185,7 @@ public import Hstar.GenericABind.Dominance
 public import Hstar.GenericABind.FastPaths
 public import Hstar.GenericABind.FreshSection
 public import Hstar.GenericABind.FullAdequacy
+public import Hstar.GenericABind.OpenUnit
 public import Hstar.GenericABind.HeadLaws
 public import Hstar.GenericABind.PayloadScope
 public import Hstar.GenericABind.ProjectionScope

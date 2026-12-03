@@ -190,8 +190,7 @@ unit. Under the exact assignment `r = decode 0`, `s = pack 0`, with
 For `xs.length ≤ n`, `packed_stack_ne_bot` proves that applying
 `pack n x` to the pending stack still converges. If the stack is nonempty,
 `decode_packed_stack_eq_top` proves that the same-width decoder returns
-TOP. The global open unit still requires replay of a closing observation
-through its enclosing inspection and continuation with a shared assignment.
+TOP. The global open unit is proved below by a generic replay instead.
 
 ## The recursive A term
 
@@ -269,6 +268,51 @@ convergence and forwarding defects as well as retraction inspection.
 A raw mismatch on an ambient rigid cannot be used as an open rewrite
 (`lambda_mismatch_contextual_rewrite_unsound`).
 
+## The open unit (N4)
+
+`contextual_open_unit` proves
+
+```text
+Less (n := 1) (.var 0) (s_a (r_a (.var 0)))       -- I ⊑ν s ∘ r
+```
+
+for every live pair `a`. By `contextual_open_unit_iff` it suffices to prove
+`contextual_identity_le_unit`, which compares the closed terms `λx. x` and
+`λx. s (r x)` in every closing context. The context may mention the pair.
+
+The proof follows a successful source run in which the marked positions
+hold the identity. `Marked a` relates the source to the target, in which
+the same positions hold `unitAt a`. `Exposes.openUnit` proves
+`ExposesMotive` by induction on the source run, with three conclusions.
+
+- `TopGoal` is operational. At the top level a marked call becomes the
+  section head `s (r y) ys`, which converges at once.
+- `InspGoal` compares readbacks inside a stack of inspection frames
+  `r_b (λ z₁ … z_k. [·]) args` (`Frame`). Names opened by the frames are
+  read back as the variables they bind (`ReadOK`, `RigidLike`). A marked
+  call uses `contextual_retract_wrap_spine` (`frame_wrap_unit`).
+- `ForwardGoal` carries a forwarding defect. Its target is a contextual
+  TOP for the field with its binder replaced by a fresh test section.
+
+A head rejected in the source is transferred by running its readback,
+reopened inside the frames, to TOP (`Frame.insp_exposes_top`,
+`Head.readback_exposes_reject`). A forwarding defect is transferred
+through `fresh_section_test_iff` (`forward_badForward`,
+`forward_exposes_top`). Ordinary steps reuse the semantic step equations
+of `Exposes.readback_le`. No closing substitution is used, so
+`closed_instance_lemma_false` does not apply.
+
+Corollaries: `contextual_unit` (`M ⊑ν s (r M)` for open `M`),
+`contextual_retraction_adjunction_open`, `retraction_infimum_open`,
+`greatest_left_inverse_open`, and `admissible_unit_observation`. For every
+behavior `f` of D, if `f r s I` converges for some admissible pair, then
+`f r' s' (s' ∘ r')` converges for some admissible pair.
+
+```sh
+lake build Hstar.GenericABind.OpenUnit Hstar.Archive.GenericABindTraces
+lake env leanchecker --fresh Hstar.Archive.GenericABindTraces
+```
+
 ## Nominal traces and the shared-pair unit test
 
 `less_iff_nominalTraceLess` characterizes `Less` at every de Bruijn
@@ -286,7 +330,7 @@ every other named atom while replacing the distinguished pair.
 `contextual_open_unit_iff_finite_observers` further restricts `f` to
 finite Böhm trees. One finite approximant retains the source observation
 on the shared pair, and its lower bound applies to every replacement.
-This finite-observer witness problem remains open.
+`admissible_unit_observation` answers it positively, from N4.
 
 ## Closed-instance principle refuted
 

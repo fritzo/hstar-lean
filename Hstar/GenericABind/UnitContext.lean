@@ -1,7 +1,6 @@
 module
 
 public import Hstar.GenericABind.ScopedReadback
-public import Hstar.GenericABind.Denote
 import Hstar.GenericABind.AssignedLaws
 import Hstar.GenericABind.FullAdequacy
 

@@ -48,7 +48,7 @@ theorem Expr.subst_closed {n m : Nat} (t : Expr 0) (σ : Fin n → Expr m) :
   funext i
   exact Fin.elim0 i
 
-private theorem round_rename {n m : Nat} (t : Expr n) (ρ : Fin n → Fin m) (ns : List Nat) :
+theorem Expr.round_rename {n m : Nat} (t : Expr n) (ρ : Fin n → Fin m) (ns : List Nat) :
     (t.rename ρ).round ns = (t.round ns).rename ρ := by
   induction t generalizing m with
   | var | code => rfl
@@ -248,10 +248,10 @@ theorem round {extra : ProjectionExtension} {ps : List PairChoice} {env : CodeAs
     exact ⟨_, .bind hp, .app (.const (CostDemand.refl _ _)) hc.abstract.abstract⟩
   | frozen _ ih =>
     obtain ⟨b, hp, hc⟩ := ih
-    exact ⟨_, by rw [round_rename]; exact .frozen hp, .const (hc.instantiate Fin.elim0)⟩
+    exact ⟨_, by rw [Expr.round_rename]; exact .frozen hp, .const (hc.instantiate Fin.elim0)⟩
   | primitive h =>
     refine ⟨_, ?_, .const (CostDemand.refl _ _)⟩
-    rw [round_rename, (extra.live h).round_above ns hns]
+    rw [Expr.round_rename, (extra.live h).round_above ns hns]
     exact .primitive h
 
 theorem embed {extra : ProjectionExtension} {ps : List PairChoice} {env : CodeAssignment}

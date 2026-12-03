@@ -12,25 +12,6 @@ and the [reducer contracts](a-reduction-conjectures.md). Statements use
 `GenericABind.Less` (written ⊑ν), which quantifies over all closing
 contexts, including contexts that mention live names.
 
-**N4 (open unit law).** Prove or refute the open contextual comparison
-
-```text
-Less (n := 1) (.var 0) (s_a (r_a (.var 0)))       -- I ⊑ν s ∘ r
-```
-
-The next obligation is a first-use decomposition of a successful run
-with the marker interpreted as identity. Locate an inspecting operand
-with a nonempty marker stack, and replay the enclosing continuation
-after removing that one marked call. Preserve the source observation
-with strictly fewer forced marked calls and retain the shared assignment
-through the enclosing inspected operand. If the law fails, give the
-separating context. See the [marked-call lemmas](generic-abind-audit.md#scoped-readback-of-a-marked-call).
-
-An equivalent target, `contextual_open_unit_iff_finite_observers`, asks
-for a new admissible pair for every finite Böhm observer that succeeds
-on `r, s, I`. The observer must succeed on `r', s', s' ∘ r'`, with both
-fields and the composition using the same new pair.
-
 ## A simpler recursive definition of A
 
 **AS3 (field test by projection).** `ASimpleIdentity.term_eq_A` proves the

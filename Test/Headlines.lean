@@ -2216,6 +2216,88 @@ info: 'Hstar.GenericABind.contextual_open_unit_iff_finite_observers' depends on 
 #guard_msgs in
 #print axioms Hstar.GenericABind.contextual_open_unit_iff_finite_observers
 /--
+info: Hstar.GenericABind.contextual_open_unit : ∀ (a : ℕ),
+  Hstar.GenericABind.Less (Hstar.GenericABind.Expr.var 0)
+    ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.sec a)).app
+      ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract a)).app (Hstar.GenericABind.Expr.var 0)))
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_open_unit
+/--
+info: 'Hstar.GenericABind.contextual_open_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_open_unit
+/--
+info: @Hstar.GenericABind.contextual_unit : ∀ {n : ℕ} (a : ℕ) (M : Hstar.GenericABind.Expr n),
+  Hstar.GenericABind.Less M
+    ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.sec a)).app
+      ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract a)).app M))
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_unit
+/--
+info: 'Hstar.GenericABind.contextual_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_unit
+/--
+info: @Hstar.GenericABind.contextual_retraction_adjunction_open : ∀ {n : ℕ} (a : ℕ) (m x : Hstar.GenericABind.Expr n),
+  Hstar.GenericABind.Less ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract a)).app m) x ↔
+    Hstar.GenericABind.Less m ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.sec a)).app x)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.contextual_retraction_adjunction_open
+/--
+info: 'Hstar.GenericABind.contextual_retraction_adjunction_open' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.contextual_retraction_adjunction_open
+/--
+info: @Hstar.GenericABind.retraction_infimum_open : ∀ {n : ℕ} (a : ℕ) (m : Hstar.GenericABind.Expr n),
+  (∀ (x : Hstar.GenericABind.Expr n),
+      Hstar.GenericABind.Less m ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.sec a)).app x) →
+        Hstar.GenericABind.Less ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract a)).app m) x) ∧
+    ∀ (y : Hstar.GenericABind.Expr n),
+      (∀ (x : Hstar.GenericABind.Expr n),
+          Hstar.GenericABind.Less m ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.sec a)).app x) →
+            Hstar.GenericABind.Less y x) →
+        Hstar.GenericABind.Less y ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract a)).app m)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.retraction_infimum_open
+/--
+info: 'Hstar.GenericABind.retraction_infimum_open' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.retraction_infimum_open
+/--
+info: @Hstar.GenericABind.greatest_left_inverse_open : ∀ {n : ℕ} (a : ℕ) (f : Hstar.GenericABind.Expr n),
+  (∀ (x : Hstar.GenericABind.Expr n),
+      Hstar.GenericABind.Less (f.app ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.sec a)).app x)) x) →
+    ∀ (m : Hstar.GenericABind.Expr n),
+      Hstar.GenericABind.Less (f.app m) ((Hstar.GenericABind.Expr.atom (Hstar.GenericABind.Atom.retract a)).app m)
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.greatest_left_inverse_open
+/--
+info: 'Hstar.GenericABind.greatest_left_inverse_open' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.greatest_left_inverse_open
+/--
+info: Hstar.GenericABind.admissible_unit_observation : ∀ (f : Hstar.Observation.Behavior),
+  (∃ r s, Hstar.Algebra.Admissible r s ∧ ((f.app r).app s).app (Hstar.Algebra.denote Hstar.Term.identity) ≠ ⊥) →
+    ∃ r s, Hstar.Algebra.Admissible r s ∧ ((f.app r).app s).app (Hstar.Algebra.comp s r) ≠ ⊥
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.admissible_unit_observation
+/--
+info: 'Hstar.GenericABind.admissible_unit_observation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.admissible_unit_observation
+/--
 info: Hstar.GenericABind.packed_stack_ne_bot : ∀ (n : ℕ) (x : Hstar.Observation.Behavior)
   (xs : List Hstar.Observation.Behavior), xs.length ≤ n → ((Hstar.ABindFieldBoxes.pack n).app x).applyList xs ≠ ⊥
 -/

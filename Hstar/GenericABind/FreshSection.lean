@@ -874,7 +874,7 @@ theorem fresh_section_test_iff {next a : Nat} {t : Expr 0}
           (Nat.ne_of_gt (Nat.lt_of_lt_of_le ha hnew))
         exact ⟨last, .field h₀ hm.1 hm.2 hget hname hbad'⟩
 
-private theorem fresh_of_live {a n : Nat} {t : Expr n} (ht : LiveAt a t) :
+theorem fresh_of_live {a n : Nat} {t : Expr n} (ht : LiveAt a t) :
     t.avoidsPair a ∧ t.injectRigid a = t := by
   induction ht with
   | var | code => exact ⟨trivial, rfl⟩

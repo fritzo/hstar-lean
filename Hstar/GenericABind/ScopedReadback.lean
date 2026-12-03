@@ -1,13 +1,12 @@
 module
 
 import Mathlib.Data.List.Basic
-public import Hstar.GenericABind.Scoped
-import Hstar.GenericABind.Projection
-import Hstar.GenericABind.AssignedOrder
+public import Hstar.GenericABind.FastPaths
 import Hstar.GenericABind.AssignedLaws
+import Hstar.GenericABind.AssignedOrder
 import Hstar.GenericABind.FullAdequacy
+import Hstar.GenericABind.Projection
 import Hstar.GenericABind.Reducer
-public import Mathlib.Tactic.ToAdditive
 
 /-! Open readback for nominal rigid names. Pair names remain shared when
 a head branch is read back inside the lambdas of its inspecting operand. -/
@@ -32,13 +31,13 @@ def Expr.replaceRigids {n : Nat} (σ : Nat → Expr n) : Expr n → Expr n
   | .lam b => .lam (b.replaceRigids (fun i => (σ i).rename Fin.succ))
   | .bind b => .bind (b.replaceRigids (fun i => ((σ i).rename Fin.succ).rename Fin.succ))
 
-private def rigidAssignment {n : Nat} (σ : Nat → Expr n) (atoms : Atom → Behavior)
+def rigidAssignment {n : Nat} (σ : Nat → Expr n) (atoms : Atom → Behavior)
     (env : Fin n → Behavior) : Atom → Behavior
   | .rigid a => (σ a).denote atoms env
   | .retract a => atoms (.retract a)
   | .sec a => atoms (.sec a)
 
-private theorem Expr.denote_replaceRigids {n : Nat} (t : Expr n) (σ : Nat → Expr n)
+theorem Expr.denote_replaceRigids {n : Nat} (t : Expr n) (σ : Nat → Expr n)
     (atoms : Atom → Behavior) (env : Fin n → Behavior) :
     (t.replaceRigids σ).denote atoms env = t.denote (rigidAssignment σ atoms env) env := by
   induction t with
@@ -75,7 +74,7 @@ private theorem Expr.denote_replaceRigids {n : Nat} (t : Expr n) (σ : Nat → E
 def Expr.readRigids {n : Nat} (t : Expr 0) (σ : Nat → Expr n) : Expr n :=
   (t.rename Fin.elim0).replaceRigids σ
 
-private theorem Expr.denote_readRigids {n : Nat} (t : Expr 0) (σ : Nat → Expr n)
+theorem Expr.denote_readRigids {n : Nat} (t : Expr 0) (σ : Nat → Expr n)
     (atoms : Atom → Behavior) (env : Fin n → Behavior) :
     (t.readRigids σ).denote atoms env = t.denote (rigidAssignment σ atoms env) Fin.elim0 := by
   rw [Expr.readRigids, Expr.denote_replaceRigids, Expr.denote_rename]
@@ -87,12 +86,12 @@ private theorem Expr.denote_readRigids {n : Nat} (t : Expr 0) (σ : Nat → Expr
 def pushRigid {n : Nat} (σ : Nat → Expr n) (z : Nat) : Nat → Expr (n + 1) :=
   fun i => if i = z then .var 0 else (σ i).rename Fin.succ
 
-private def roundAssignment (atoms : Atom → Behavior) (zs : List Nat) : Atom → Behavior
+def roundAssignment (atoms : Atom → Behavior) (zs : List Nat) : Atom → Behavior
   | .rigid i => if i ∈ zs then ⊤ else atoms (.rigid i)
   | .sec i => atoms (.sec i)
   | .retract i => atoms (.retract i)
 
-private theorem denote_round_atoms {n : Nat} (t : Expr n) (zs : List Nat)
+theorem denote_round_atoms {n : Nat} (t : Expr n) (zs : List Nat)
     (atoms : Atom → Behavior) (env : Fin n → Behavior) :
     (t.round zs).denote atoms env = t.denote (roundAssignment atoms zs) env := by
   induction t with
@@ -125,7 +124,7 @@ def readLambdas {n : Nat} (σ : Nat → Expr n) (t : Expr 0) : List Nat → Expr
   | [] => t.readRigids σ
   | z :: zs => (readLambdas (pushRigid σ z) t zs).lam
 
-private theorem readLambdas_round {n : Nat} (σ : Nat → Expr n) (t : Expr 0) (zs : List Nat)
+theorem readLambdas_round {n : Nat} (σ : Nat → Expr n) (t : Expr 0) (zs : List Nat)
     (atoms : Atom → Behavior) (env : Fin n → Behavior) :
     applyList ((readLambdas σ t zs).denote atoms env) (List.replicate zs.length ⊤) =
       ((t.round zs).readRigids σ).denote atoms env := by
@@ -158,13 +157,13 @@ The remaining rigid names are read in the ambient scope. -/
 def Head.readback {n : Nat} (h : Head) (σ : Nat → Expr n) : Expr n :=
   readLambdas σ h.term h.binders
 
-private theorem denote_foldl_readRigids {n : Nat} (σ : Nat → Expr n)
+theorem denote_foldl_readRigids {n : Nat} (σ : Nat → Expr n)
     (atoms : Atom → Behavior) (env : Fin n → Behavior) (f : Expr 0) (xs : List (Expr 0)) :
     ((xs.foldl Expr.app f).readRigids σ).denote atoms env =
       applyList ((f.readRigids σ).denote atoms env) (xs.map (fun t => (t.readRigids σ).denote atoms env)) := by
   simp only [Expr.denote_readRigids, Expr.denote_foldl_app]
 
-private theorem retract_readback_payload {n : Nat} (a : Nat) (σ : Nat → Expr n)
+theorem retract_readback_payload {n : Nat} (a : Nat) (σ : Nat → Expr n)
     (zs : List Nat) (payload : Expr 0) (fields : List (Expr 0)) (hlen : fields.length = zs.length) :
     Less ((payload.round zs).readRigids σ)
       ((Expr.atom (.retract a)).app ((⟨zs, some (.sec a), payload :: fields⟩ : Head).readback σ)) := by
@@ -205,12 +204,12 @@ private theorem retract_readback_payload {n : Nat} (a : Nat) (σ : Nat → Expr 
     (inputs ++ [payloadSelector w])
   rw [← hvalues, section_apply, payloadSelector_apply]
 
-private theorem pushRigid_at {n : Nat} (σ : Nat → Expr n) (next : Nat)
+theorem pushRigid_at {n : Nat} (σ : Nat → Expr n) (next : Nat)
     (atoms : Atom → Behavior) (env : Fin n → Behavior) (x : Behavior) :
     rigidAssignment (pushRigid σ next) atoms (Fin.cases x env) (.rigid next) = x := by
   simp [rigidAssignment, pushRigid, Expr.denote_var]
 
-private theorem pushRigid_agree {n : Nat} (σ : Nat → Expr n) (next : Nat)
+theorem pushRigid_agree {n : Nat} (σ : Nat → Expr n) (next : Nat)
     (atoms : Atom → Behavior) (env : Fin n → Behavior) (x : Behavior)
     (a : Atom) (ha : a.index < next) :
     rigidAssignment (pushRigid σ next) atoms (Fin.cases x env) a =
@@ -221,7 +220,7 @@ private theorem pushRigid_agree {n : Nat} (σ : Nat → Expr n) (next : Nat)
     simp only [pushRigid, hn, ite_false, rigidAssignment, Expr.denote_rename, Fin.cases_succ]
   | sec | retract => rfl
 
-private theorem readRigids_le {n : Nat} (σ : Nat → Expr n) {t u : Expr 0}
+theorem readRigids_le {n : Nat} (σ : Nat → Expr n) {t u : Expr 0}
     (h : ∀ atoms : Atom → Behavior,
       (∀ a, Algebra.Admissible (atoms (.retract a)) (atoms (.sec a))) →
       t.denote atoms Fin.elim0 ≤ u.denote atoms Fin.elim0) :
@@ -231,19 +230,19 @@ private theorem readRigids_le {n : Nat} (σ : Nat → Expr n) {t u : Expr 0}
   simp only [Expr.denote_readRigids]
   exact h _ hadm
 
-private theorem readRigids_foldl {n : Nat} (σ : Nat → Expr n) (f : Expr 0) (xs : List (Expr 0)) :
+theorem readRigids_foldl {n : Nat} (σ : Nat → Expr n) (f : Expr 0) (xs : List (Expr 0)) :
     (xs.foldl Expr.app f).readRigids σ = (xs.map (fun x => x.readRigids σ)).foldl Expr.app (f.readRigids σ) := by
   induction xs generalizing f with
   | nil => rfl
   | cons x xs ih => exact ih (f.app x)
 
-private theorem LiveStack.foldl {next : Nat} {f : Expr 0} {xs : List (Expr 0)} (hf : LiveAt next f)
+theorem LiveStack.foldl {next : Nat} {f : Expr 0} {xs : List (Expr 0)} (hf : LiveAt next f)
     (hx : LiveStack next xs) : LiveAt next (xs.foldl Expr.app f) := by
   induction xs generalizing f with
   | nil => exact hf
   | cons x xs ih => exact ih (.app hf hx.head) hx.tail
 
-private theorem readRigids_lambda {n next : Nat} (σ : Nat → Expr n) {b : Expr 1}
+theorem readRigids_lambda {n next : Nat} (σ : Nat → Expr n) {b : Expr 1}
     (hb : LiveAt next b) :
     Less (((b.beta (.atom (.rigid next))).readRigids (pushRigid σ next)).lam)
       (b.lam.readRigids σ) := by
@@ -255,7 +254,7 @@ private theorem readRigids_lambda {n next : Nat} (σ : Nat → Expr n) {b : Expr
     Expr.denote_atom, Expr.denote_readRigids, Expr.denote_lam_apply, pushRigid_at]
   exact hb.denote_congr_atoms (pushRigid_agree σ next atoms env x) _
 
-private theorem readRigids_eta {n next : Nat} (σ : Nat → Expr n) {f : Expr 0}
+theorem readRigids_eta {n next : Nat} (σ : Nat → Expr n) {f : Expr 0}
     (hf : LiveAt next f) :
     Less (((f.app (.atom (.rigid next))).readRigids (pushRigid σ next)).lam)
       (f.readRigids σ) := by
@@ -392,17 +391,17 @@ theorem Exposes.readback_le {next last : Nat} {t : Expr 0} {xs : List (Expr 0)} 
   · intros; trivial
   · intros; trivial
 
-private theorem cast_readRigids {n m : Nat} (h : n = m) (σ : Nat → Expr n) (t : Expr 0) :
+theorem cast_readRigids {n m : Nat} (h : n = m) (σ : Nat → Expr n) (t : Expr 0) :
     cast (congrArg Expr h) (t.readRigids σ) = t.readRigids (fun i => cast (congrArg Expr h) (σ i)) := by
   cases h
   rfl
 
-private theorem cast_lam {n m : Nat} (h : n = m) (t : Expr (n + 1)) :
+theorem cast_lam {n m : Nat} (h : n = m) (t : Expr (n + 1)) :
     (cast (congrArg Expr (congrArg (· + 1) h)) t).lam = cast (congrArg Expr h) t.lam := by
   cases h
   rfl
 
-private theorem lamMany_lam {n k : Nat} (t : Expr (n + 1 + k)) :
+theorem lamMany_lam {n k : Nat} (t : Expr (n + 1 + k)) :
     (t.lamMany k).lam = (cast (congrArg Expr (show n + 1 + k = n + (k + 1) by omega)) t).lamMany (k + 1) := by
   induction k with
   | zero => rfl
@@ -413,12 +412,12 @@ private theorem lamMany_lam {n k : Nat} (t : Expr (n + 1 + k)) :
     rw [cast_lam (show n + 1 + k = n + (k + 1) by omega)]
     exact ih t.lam
 
-private theorem cast_rename_closed {n m : Nat} (h : n = m) (t : Expr 0) :
+theorem cast_rename_closed {n m : Nat} (h : n = m) (t : Expr 0) :
     cast (congrArg Expr h) (t.rename Fin.elim0) = t.rename Fin.elim0 := by
   cases h
   rfl
 
-private theorem readLambdas_literal {n : Nat} (σ : Nat → Expr n) (zs : List Nat) :
+theorem readLambdas_literal {n : Nat} (σ : Nat → Expr n) (zs : List Nat) :
     ∃ τ : Nat → Expr (n + zs.length),
       (∀ t : Expr 0, readLambdas σ t zs = (t.readRigids τ).lamMany zs.length) ∧
       ∀ d ∉ zs, ∀ f : Expr 0, σ d = f.rename Fin.elim0 → τ d = f.rename Fin.elim0 := by
@@ -441,7 +440,7 @@ private theorem readLambdas_literal {n : Nat} (σ : Nat → Expr n) (zs : List N
       change cast (congrArg Expr h) (τ d) = f.rename Fin.elim0
       rw [hclosed d hrest f hp, cast_rename_closed h f]
 
-private theorem Less.lamMany {n k : Nat} {t u : Expr (n + k)} (h : Less t u) :
+theorem Less.lamMany {n k : Nat} {t u : Expr (n + k)} (h : Less t u) :
     Less (t.lamMany k) (u.lamMany k) := by
   induction k with
   | zero => exact h
