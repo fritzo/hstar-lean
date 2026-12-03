@@ -163,4 +163,78 @@ theorem prenexRaw_isClosure_of_attains {n : Nat} (t : ProbeType (Fin n))
       (fun i => composePair (ρ.val i) (σ.val i))
       (fun i => Algebra.admissible_comp (ρ.property i) (σ.property i))
 
+
+/-! ## Codes with a payload atom
+
+A code over `Option (Fin n)` reads `none` as the payload type `any`. Its
+pair is fixed to the identity pair and is not bound by A. The atoms
+`some i` are bound independently, as in `prenexRaw`. -/
+
+/-- The pair at a code atom: identity at `none`, the assigned pair at `some i`. -/
+@[expose] def extendAssign {n : Nat} (ρ : Fin n → PairData) : Option (Fin n) → PairData
+  | none => (Algebra.denote .identity, Algebra.denote .identity)
+  | some i => ρ i
+
+theorem extendAssign_admissible {n : Nat} {ρ : Fin n → PairData}
+    (hρ : ∀ i, Algebra.Admissible (ρ i).1 (ρ i).2) (o : Option (Fin n)) :
+    Algebra.Admissible (extendAssign ρ o).1 (extendAssign ρ o).2 := by
+  cases o with
+  | none => exact Algebra.admissible_identity
+  | some i => exact hρ i
+
+@[simp] theorem extendAssign_none {n : Nat} (ρ : Fin n → PairData) :
+    extendAssign ρ none = (Algebra.denote .identity, Algebra.denote .identity) := rfl
+
+@[simp] theorem extendAssign_some {n : Nat} (ρ : Fin n → PairData) (i : Fin n) :
+    extendAssign ρ (some i) = ρ i := rfl
+
+private def codeAction {n : Nat} :
+    ProbeType (Option (Fin n)) → Expr (Fin (0 + 2 * n)) × Expr (Fin (0 + 2 * n))
+  | .atom none => (.const .identity, .const .identity)
+  | .atom (some i) => pairVars i
+  | .arrow a b =>
+    let pa := codeAction a
+    let pb := codeAction b
+    (.app (.app (.const .typeArrow) pa.2) pb.1,
+     .app (.app (.const .typeArrow) pa.1) pb.2)
+
+def codeRawTerm {n : Nat} (t : ProbeType (Option (Fin n))) : Term :=
+  Expr.closeFin (bindPairs n (codeAction t).1)
+
+/-- The raw A cast of a code with payload atoms. -/
+@[expose] def codeRaw {n : Nat} (t : ProbeType (Option (Fin n))) : Behavior :=
+  Algebra.denote (codeRawTerm t)
+
+theorem codeRaw_def {n : Nat} (t : ProbeType (Option (Fin n))) :
+    codeRaw t = Algebra.denote (codeRawTerm t) := rfl
+
+private theorem eval_codeAction {n : Nat} (ρ : Fin n → PairData) (t : ProbeType (Option (Fin n))) :
+    Algebra.eval (packPairs Fin.elim0 n ρ) (codeAction t).1 = (probePair (extendAssign ρ) t).1 ∧
+      Algebra.eval (packPairs Fin.elim0 n ρ) (codeAction t).2 = (probePair (extendAssign ρ) t).2 := by
+  induction t with
+  | atom o =>
+    cases o with
+    | none => exact ⟨rfl, rfl⟩
+    | some i => exact eval_pairVars ρ i
+  | arrow a b ha hb =>
+    simp only [codeAction, Algebra.eval, ha.1, ha.2, hb.1, hb.2]
+    constructor <;> apply ext <;> intro f <;> apply ext <;> intro x
+    · change app (app (TypeConstruction.arrow (probePair (extendAssign ρ) a).2
+        (probePair (extendAssign ρ) b).1) f) x = _
+      rw [TypeConstruction.arrow_apply, probe_retract_at]
+    · change app (app (TypeConstruction.arrow (probePair (extendAssign ρ) a).1
+        (probePair (extendAssign ρ) b).2) f) x = _
+      rw [TypeConstruction.arrow_apply, probe_section_at]
+
+/-- Comparisons in any applicative context quantify over one admissible
+assignment to the bound atoms; payload atoms keep the identity pair. -/
+theorem codeRaw_head_le_iff {n : Nat} (t : ProbeType (Option (Fin n))) (f z : Behavior)
+    (xs : List Behavior) :
+    applyList (app (codeRaw t) f) xs ≤ z ↔
+      ∀ ρ : Fin n → PairData, (∀ i, Algebra.Admissible (ρ i).1 (ρ i).2) →
+        applyList (app (probePair (extendAssign ρ) t).1 f) xs ≤ z := by
+  change applyList (Algebra.denote (Expr.closeFin (bindPairs n (codeAction t).1))) (f :: xs) ≤ z ↔ _
+  rw [Expr.denote_closeFin, bindPairs_le_iff]
+  simp only [(eval_codeAction _ _).1, applyList]
+
 end Hstar.Hereditary

@@ -81,6 +81,15 @@ SECTIONS = [
         "Hstar.Hereditary.twoRaw_rejects_secondArgument",
         "Hstar.ChurchNumeral.higher_iterator_raw_identity_top",
     ]),
+    ("Codes with payload atoms", [
+        "Hstar.Hereditary.codeRaw_head_le_iff",
+        "Hstar.Hereditary.codeRaw_fixes_typed",
+        "Hstar.Hereditary.codeRaw_ofPrenex",
+        "Hstar.Hereditary.codeRaw_ofHereditary",
+        "Hstar.Hereditary.codeRaw_polyCode",
+        "Hstar.Hereditary.codeRaw_polyCode_isClosure",
+        "Hstar.Hereditary.codeRaw_ofPrenex_isClosure",
+    ]),
     ("ABIND box pairs", [
         "Hstar.Observation.Behavior.boxPair_exact",
         "Hstar.Observation.Behavior.aBind_boxPairCallback",

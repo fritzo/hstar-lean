@@ -855,6 +855,91 @@ info: 'Hstar.ChurchNumeral.higher_iterator_raw_identity_top' depends on axioms: 
 #guard_msgs in
 #print axioms Hstar.ChurchNumeral.higher_iterator_raw_identity_top
 
+/-! ## Codes with payload atoms -/
+
+/--
+info: @Hstar.Hereditary.codeRaw_head_le_iff : ∀ {n : ℕ} (t : Hstar.ProbeType (Option (Fin n)))
+  (f z : Hstar.Observation.Behavior) (xs : List Hstar.Observation.Behavior),
+  ((Hstar.Hereditary.codeRaw t).app f).applyList xs ≤ z ↔
+    ∀ (ρ : Fin n → Hstar.Observation.Behavior.PairData),
+      (∀ (i : Fin n), Hstar.Algebra.Admissible (ρ i).1 (ρ i).2) →
+        ((Hstar.Observation.Behavior.probePair (Hstar.Hereditary.extendAssign ρ) t).1.app f).applyList xs ≤ z
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_head_le_iff
+/--
+info: 'Hstar.Hereditary.codeRaw_head_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_head_le_iff
+/--
+info: @Hstar.Hereditary.codeRaw_fixes_typed : ∀ {n : ℕ} {t : Hstar.LambdaKappa 0} {a : Hstar.Hereditary.Code n},
+  Hstar.Hereditary.CodeTyped Fin.elim0 t a →
+    (Hstar.Hereditary.codeRaw a).app (Hstar.LambdaKappa.denote Fin.elim0 t) = Hstar.LambdaKappa.denote Fin.elim0 t
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_fixes_typed
+/--
+info: 'Hstar.Hereditary.codeRaw_fixes_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_fixes_typed
+/--
+info: @Hstar.Hereditary.codeRaw_ofPrenex : ∀ {n : ℕ} (t : Hstar.ProbeType (Fin n)),
+  Hstar.Hereditary.codeRaw (Hstar.Hereditary.mapAtoms some t) = Hstar.Hereditary.prenexRaw t
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_ofPrenex
+/--
+info: 'Hstar.Hereditary.codeRaw_ofPrenex' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_ofPrenex
+/--
+info: Hstar.Hereditary.codeRaw_ofHereditary : ∀ (t : Hstar.Hereditary.TypeCode),
+  Hstar.Hereditary.codeRaw (Hstar.Hereditary.mapAtoms (fun x => some 0) t) = Hstar.Hereditary.raw t
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_ofHereditary
+/--
+info: 'Hstar.Hereditary.codeRaw_ofHereditary' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_ofHereditary
+/--
+info: Hstar.Hereditary.codeRaw_polyCode : ∀ (m : ℕ) (arity : Fin m → ℕ),
+  Hstar.Hereditary.codeRaw (Hstar.Hereditary.polyCode m arity) = Hstar.Polynomial.raw arity
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_polyCode
+/--
+info: 'Hstar.Hereditary.codeRaw_polyCode' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_polyCode
+/--
+info: Hstar.Hereditary.codeRaw_polyCode_isClosure : ∀ (m : ℕ) (arity : Fin m → ℕ),
+  Hstar.TypeConstruction.IsClosure (Hstar.Hereditary.codeRaw (Hstar.Hereditary.polyCode m arity))
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_polyCode_isClosure
+/--
+info: 'Hstar.Hereditary.codeRaw_polyCode_isClosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_polyCode_isClosure
+/--
+info: @Hstar.Hereditary.codeRaw_ofPrenex_isClosure : ∀ {n : ℕ} (t : Hstar.ProbeType (Fin n)),
+  Hstar.TypeConstruction.IsClosure (Hstar.Hereditary.codeRaw (Hstar.Hereditary.mapAtoms some t))
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_ofPrenex_isClosure
+/--
+info: 'Hstar.Hereditary.codeRaw_ofPrenex_isClosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_ofPrenex_isClosure
+
 /-! ## ABIND box pairs -/
 
 /--
