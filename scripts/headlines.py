@@ -179,6 +179,8 @@ SECTIONS = [
         "Hstar.GenericABind.retraction_infimum_open",
         "Hstar.GenericABind.greatest_left_inverse_open",
         "Hstar.GenericABind.admissible_unit_observation",
+        "Hstar.Observation.Behavior.aBind_identity_le_unit",
+        "Hstar.Observation.Behavior.aBind_identity_le_unit_source",
         "Hstar.GenericABind.packed_stack_ne_bot",
         "Hstar.GenericABind.decode_packed_stack_eq_top",
         "Hstar.GenericABind.retractionInfimum",

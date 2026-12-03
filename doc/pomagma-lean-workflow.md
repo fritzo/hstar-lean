@@ -107,6 +107,14 @@ The three remaining `sk.theory` sequents have checked counterparts over
 concrete `Behavior`, with no additional premises. The full audit reports
 384 passed and 0 failed.
 
+The `a.theory` unit rule
+`LESS ABIND r s APP APP APP f r s I ABIND r s APP APP APP f r s COMP s r`
+is checked by `aBind_identity_le_unit_source` in
+[Pomagma/Unit.lean](../Hstar/Pomagma/Unit.lean). It transfers each trace
+through `GenericABind.admissible_unit_observation`, the form of the open
+unit law (N4) for admissible pairs of D. With it the audit reports 385
+passed and 0 failed.
+
 | Source sequent | Lean theorem in `Hstar.Observation.Behavior` |
 | --- | --- |
 | `EQUAL y SUBS I y \|- EQUAL y Y` | `eq_leastFixedPoint_of_eq_subs_identity` |

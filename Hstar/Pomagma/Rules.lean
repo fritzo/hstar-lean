@@ -9,6 +9,7 @@ public import Hstar.Pomagma.Divergence -- shake: keep
 public import Hstar.Pomagma.FixedPoint -- shake: keep
 public import Hstar.FixedPointUniqueness -- shake: keep
 public import Hstar.Pomagma.Types -- shake: keep
+public import Hstar.Pomagma.Unit -- shake: keep
 import Hstar.TypeConstructionExamples
 import Hstar.CastComposition
 import Hstar.Polynomial.Composition

@@ -2298,6 +2298,36 @@ info: 'Hstar.GenericABind.admissible_unit_observation' depends on axioms: [prope
 #guard_msgs in
 #print axioms Hstar.GenericABind.admissible_unit_observation
 /--
+info: Hstar.Observation.Behavior.aBind_identity_le_unit : ∀ (f g g' : Hstar.Observation.Behavior),
+  (∀ (r s : Hstar.Observation.Behavior),
+      (g.app r).app s = ((f.app r).app s).app (Hstar.Algebra.denote Hstar.Term.identity)) →
+    (∀ (r s : Hstar.Observation.Behavior), (g'.app r).app s = ((f.app r).app s).app (Hstar.Algebra.comp s r)) →
+      Hstar.Observation.Behavior.aConstructor.app g ≤ Hstar.Observation.Behavior.aConstructor.app g'
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aBind_identity_le_unit
+/--
+info: 'Hstar.Observation.Behavior.aBind_identity_le_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aBind_identity_le_unit
+/--
+info: Hstar.Observation.Behavior.aBind_identity_le_unit_source : ∀ (f : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.aConstructor.app
+      (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.c) f)).app
+        (Hstar.Algebra.denote Hstar.Term.identity)) ≤
+    Hstar.Observation.Behavior.aConstructor.app
+      (((Hstar.Algebra.denote Hstar.Term.s).app (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.s) f)).app
+        ((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aBind_identity_le_unit_source
+/--
+info: 'Hstar.Observation.Behavior.aBind_identity_le_unit_source' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aBind_identity_le_unit_source
+/--
 info: Hstar.GenericABind.packed_stack_ne_bot : ∀ (n : ℕ) (x : Hstar.Observation.Behavior)
   (xs : List Hstar.Observation.Behavior), xs.length ≤ n → ((Hstar.ABindFieldBoxes.pack n).app x).applyList xs ≠ ⊥
 -/
