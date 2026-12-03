@@ -999,6 +999,18 @@ info: 'Hstar.Hereditary.codeRaw_isClosure_of_density' depends on axioms: [propex
 #guard_msgs in
 #print axioms Hstar.Hereditary.codeRaw_isClosure_of_density
 /--
+info: @Hstar.Hereditary.codeRaw_anyArrow_apply : ∀ {n : ℕ} (t : Hstar.Hereditary.Code n) (f x : Hstar.Observation.Behavior),
+  ((Hstar.Hereditary.codeRaw (Hstar.ProbeType.arrow Hstar.Hereditary.Code.any t)).app f).app x =
+    (Hstar.Hereditary.codeRaw t).app (f.app x)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_anyArrow_apply
+/--
+info: 'Hstar.Hereditary.codeRaw_anyArrow_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_anyArrow_apply
+/--
 info: Hstar.Hereditary.boox_not_attained : ¬∃ ρ,
     (∀ (i : Fin 1), Hstar.Algebra.Admissible (ρ i).1 (ρ i).2) ∧
       (Hstar.Hereditary.codeRaw Hstar.Hereditary.booxCode).app

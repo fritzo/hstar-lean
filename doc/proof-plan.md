@@ -10,6 +10,15 @@ bound atoms. `prenexRaw_isClosure` proves closure with one tagged
 attaining assignment per finite source. `prenexRaw_finite_eq_repair`
 gives exact finite typed readback, and `prenexRaw_fixed_iff_typedCover`
 classifies the fixed points. See [hereditary casts](hereditary-casts.md#prenex-binding).
+`prenexRaw_preservesJoin` proves that these casts preserve binary joins.
+
+`Hereditary.codeRaw` adds a payload atom `any` with the identity pair.
+Finite code-typed terms are fixed for every code (`codeRaw_fixes_typed`).
+Prenex, one-atom and polynomial casts are instances. A finite typed
+readback gives closure and join preservation (`codeRaw_of_readback`).
+No single assignment attains a payload code (`boox_not_attained`). Mixed
+codes remain open as T3.5. See
+[hereditary casts](hereditary-casts.md#codes-with-payload-atoms).
 
 The planned-pair supremum and the certified SKJ fixed-point construction
 are complete. See [the recursive A audit](generic-abind-audit.md#the-recursive-a-term).

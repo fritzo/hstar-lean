@@ -44,6 +44,16 @@ unbounded alternatives and their scopes. See
 
 ## Types and polymorphism
 
+**T3.5 (payload codes).** Prove or refute closure of `Hereditary.codeRaw t`
+for codes whose payload atom `any` occurs only positively and which have
+arguments of atom type, starting with Church lists
+`(any -> a -> a) -> a -> a`. `codeRaw_of_readback` reduces closure, join
+preservation and coverage to a finite code-typed readback, and
+`codeRaw_isClosure_of_density` reduces closure to density attainment.
+`boox_not_attained` rules out one attaining assignment. The obstruction is
+a payload that mentions a binder beyond an atomic answer. See
+[hereditary casts](hereditary-casts.md#codes-with-payload-atoms).
+
 **T4.1 (mixed composition).** Give structural criteria or counterexamples
 for composing arrow and polynomial codes and for composing recursive μ
 codes. Use `IsClosure.comp_isClosure_iff_preserves_fixed` to reduce the

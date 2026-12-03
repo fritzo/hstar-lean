@@ -93,6 +93,7 @@ SECTIONS = [
         "Hstar.Hereditary.raw_preservesJoin",
         "Hstar.Hereditary.codeRaw_of_readback",
         "Hstar.Hereditary.codeRaw_isClosure_of_density",
+        "Hstar.Hereditary.codeRaw_anyArrow_apply",
         "Hstar.Hereditary.boox_not_attained",
     ]),
     ("ABIND box pairs", [

@@ -833,7 +833,8 @@ $\alpha$ retraction reject the $\beta$ section.
 \begin{theorem}[Prenex binding]\label{thm:prenex}
 For every simple type $\tau$ over type variables
 $\alpha_1,\ldots,\alpha_n$, the cast
-$\forall\alpha_1\ldots\alpha_n.\,\tau$ is a closure. On every finite
+$\forall\alpha_1\ldots\alpha_n.\,\tau$ is a closure that preserves
+binary joins. On every finite
 closed B\"ohm tree $b$, its value is the denotation of an explicit finite
 term of type $\tau$, and $f:\forall\alpha_1\ldots\alpha_n.\,\tau$ if and
 only if every context that succeeds on $f$ succeeds on some finite term
@@ -1358,6 +1359,11 @@ and confluent.
 \begin{enumerate}
 \item Closure and typed readback for nested quantifiers, which bind type
   variables under arrows.
+\item Closure for types with payload slots $\I$ and arguments of variable
+  type, such as $\forall\alpha.\,(\I\to\alpha\to\alpha)\to\alpha\to\alpha$.
+  Finite typed terms with closed payloads are fixed, but at
+  $\forall\alpha.\,(\I\to\alpha)\to\alpha$ no single pair attains the
+  cast of $\lambda h.\,h\,h$.
 \item A characterization of the generators $g$ for which $\A\,g$ is a
   closure.
 \item The soundness theorem \eqref{eq:program} for System~F, by a
@@ -1856,7 +1862,10 @@ differs projects to $\top$. Since the tagged assignment factors through
 one pair, the cast of a finite tree is the tag action applied to the
 one-variable cast of the type with its variables identified. Retagging
 the one-variable repair, with $\top$ for each head whose result variable
-differs from the expected one, gives the typed readback.
+differs from the expected one, gives the typed readback. A join of two
+typed terms is typed and hence fixed. Approximating both arguments of a
+join by finite trees through one observing context therefore gives
+preservation of binary joins.
 
 For Theorem~\ref{thm:readback}, the repair descends along the expected
 type at each lambda. At a variable head it repairs the arguments at the
@@ -1966,7 +1975,8 @@ Theorem~\ref{thm:readback} & \lean{Hereditary.repair_longForm}, \lean{raw_finite
  & \lean{Hereditary.higher_repair_rejects_argument} \\
 Corollary~\ref{thm:church} & \lean{ChurchNumeral.raw_fixed_iff_treeCover}, \lean{raw_finiteTree} \\
 Prenex fixedness & \lean{Hereditary.prenexRaw_fixes_typed} \\
-Theorem~\ref{thm:prenex} & \lean{Hereditary.prenexRaw_isClosure}, \lean{prenexRaw_finite_eq_repair}, \\
+Theorem~\ref{thm:prenex} & \lean{Hereditary.prenexRaw_isClosure}, \lean{prenexRaw_preservesJoin}, \\
+ & \quad \lean{Hereditary.prenexRaw_finite_eq_repair}, \\
  & \quad \lean{Hereditary.prenexRaw_fixed_iff_typedCover} \\
 \quad inner joins needed & \lean{ChurchNumeral.internalJoin_counterexample} \\
 Coverage at $\alpha\to\alpha$ & \lean{ChurchNumeral.endo_typedOutputCover} \\

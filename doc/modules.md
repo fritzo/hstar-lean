@@ -352,6 +352,13 @@ specification, see [A characterizations](a-characterizations.md).
   proves finite attainment and closure, and
   [`Hereditary/PrenexCoverage.lean`](../Hstar/Hereditary/PrenexCoverage.lean) retags the
   one-atom repair to give exact typed readback and output coverage.
+  [`Hereditary/Codes.lean`](../Hstar/Hereditary/Codes.lean) adds the payload atom `any`
+  with the identity pair, proves typed fixedness with closed payloads, and
+  identifies the prenex, one-atom and polynomial casts as codes.
+  [`Hereditary/CodeClosure.lean`](../Hstar/Hereditary/CodeClosure.lean) proves join
+  preservation for prenex casts, the readback and density criteria for code
+  closure, and the failure of single-assignment attainment at
+  `(any -> a) -> a`.
 
 - [`Hstar/A/Definable.lean`](../Hstar/A/Definable.lean): the explicit finite SKJ
   witness `Term.aConstructor`, which is `ASimpleIdentity.term`, its exact equality

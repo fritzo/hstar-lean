@@ -158,11 +158,11 @@ finite program context. -/
 theorem le_of_exact_pairs (F z : Behavior)
     (h : ∀ q : PairData, GeneratedPair q → Algebra.comp q.1 q.2 = Algebra.denote .identity →
       app F (Algebra.pair q.1 q.2) ≤ z) :
-    app F (Algebra.pair ⊥ ⊤) ≤ z := by
+    app F (Algebra.pair ⊥ TOP) ≤ z := by
   apply le_of_context_ne_bot
   intro c hc
   obtain ⟨k, hk⟩ := c.represent
-  have hn : app (Algebra.comp k F) (Algebra.pair ((⊥ : Behavior), (⊤ : Behavior)).1 ((⊥ : Behavior), (⊤ : Behavior)).2) ≠ ⊥ := by
+  have hn : app (Algebra.comp k F) (Algebra.pair ((⊥ : Behavior), TOP).1 ((⊥ : Behavior), TOP).2) ≠ ⊥ := by
     rwa [Behavior.comp_apply, hk]
   obtain ⟨q, hq, he, hn⟩ := (GeneratedPair.exactDense safety_generated) _ hn
   rw [Behavior.comp_apply, hk] at hn
@@ -189,7 +189,7 @@ below an admissible instance at every exact generated pair. One attaining
 assignment is the special case of a constant `F`. -/
 theorem codeRaw_isClosure_of_density {n : Nat} (t : Code n)
     (h : ∀ b : Bohm 0, ∃ F : Behavior,
-      app (codeRaw t) (b.denote Fin.elim0) ≤ app F (Algebra.pair ⊥ ⊤) ∧
+      app (codeRaw t) (b.denote Fin.elim0) ≤ app F (Algebra.pair ⊥ TOP) ∧
       ∀ q : PairData, GeneratedPair q → Algebra.comp q.1 q.2 = Algebra.denote .identity →
         ∃ ρ : Fin n → PairData, (∀ i, Algebra.Admissible (ρ i).1 (ρ i).2) ∧
           app F (Algebra.pair q.1 q.2) ≤ app (probePair (extendAssign ρ) t).1 (b.denote Fin.elim0)) :
@@ -200,7 +200,7 @@ theorem codeRaw_isClosure_of_density {n : Nat} (t : Code n)
   refine (app_mono le_rfl hup).trans ?_
   apply (codeRaw_head_le_iff t _ _ []).mpr
   intro ρ hρ
-  change app (probePair (extendAssign ρ) t).1 (app F (Algebra.pair ⊥ ⊤)) ≤ _
+  change app (probePair (extendAssign ρ) t).1 (app F (Algebra.pair ⊥ TOP)) ≤ _
   rw [← Behavior.comp_apply]
   apply le_of_exact_pairs
   intro q hq he
@@ -213,6 +213,34 @@ theorem codeRaw_isClosure_of_density {n : Nat} (t : Code n)
     Algebra.comp (probePair (extendAssign ρ) t).1 (probePair (extendAssign σ) t).1 at hc
   rw [← hc]
   exact transport_le_codeRaw t (fun i => Algebra.admissible_comp (hρ i) (hσ i)) _
+
+/-! ## A payload argument at the top level -/
+
+/-- A leading payload argument passes through the cast unchanged: the cast
+at `any -> t` is the cast at `t` after application. This holds for every
+code `t`, although `any` is negative here. -/
+theorem codeRaw_anyArrow_apply {n : Nat} (t : Code n) (f x : Behavior) :
+    app (app (codeRaw (.arrow Code.any t)) f) x = app (codeRaw t) (app f x) := by
+  have key (z : Behavior) :
+      app (app (codeRaw (.arrow Code.any t)) f) x ≤ z ↔ app (codeRaw t) (app f x) ≤ z := by
+    have h1 := codeRaw_head_le_iff (.arrow Code.any t) f z [x]
+    have h2 := codeRaw_head_le_iff t (app f x) z []
+    simp only [applyList] at h1 h2
+    rw [h1, h2]
+    refine forall_congr' (fun ρ => imp_congr_right (fun _ => ?_))
+    rw [probe_retract_at]
+    change app _ (app f (app (Algebra.denote .identity) x)) ≤ z ↔ _
+    rw [Behavior.identity_apply]
+  exact le_antisymm ((key _).mpr le_rfl) ((key _).mp le_rfl)
+
+theorem codeRaw_anyArrow_isClosure {n : Nat} {t : Code n}
+    (h : TypeConstruction.IsClosure (codeRaw t)) :
+    TypeConstruction.IsClosure (codeRaw (.arrow Code.any t)) := by
+  apply TypeConstruction.isClosure_of_extensive_idempotent (codeRaw_extensive _)
+  intro f
+  apply ext
+  intro x
+  rw [codeRaw_anyArrow_apply, codeRaw_anyArrow_apply, h.idempotent]
 
 /-! ## Single assignments do not attain payload codes -/
 

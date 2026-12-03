@@ -188,8 +188,66 @@ the denotation of the typed term `prenexRepair t b`.
 observation, and `prenexRaw_fixed_iff_typedCover` classifies the fixed
 points by finite typed observation covers.
 
+**Join preservation.** `prenexRaw_preservesJoin` and `raw_preservesJoin`
+prove that prenex and one-atom casts preserve binary joins.
+`isClosure_preservesJoin_of_finite_fixed` gives closure and join
+preservation from a join-closed class of fixed points that contains every
+finite output. Typed terms form such a class, since a join of typed terms
+is typed. The proof approximates both arguments by finite trees through
+one observing context.
+
 Nested quantifiers, which bind atoms inside arrows, are outside this
 prenex scope.
+
+## Codes with payload atoms
+
+`Hereditary.codeRaw` casts a simple type over `Option (Fin n)`. The atom
+`none` is the payload type `any`. Its pair is the identity pair and A does
+not bind it. The atoms `some i` are bound independently, as in
+`prenexRaw`. `codeRaw_head_le_iff` quantifies over admissible
+assignments to the bound atoms.
+
+**Typed fixedness.** `CodeTyped` extends simple typing with one rule: a
+term whose denotation does not depend on its environment may stand at
+type `any`. `codeRaw_fixes_typed` proves that every finite closed
+code-typed term is fixed. No polarity condition is needed.
+
+**Instances.** `codeRaw_ofPrenex` and `codeRaw_ofHereditary` identify the
+prenex and one-atom casts with codes that have no payload atom.
+`polyCast` implements the polynomial cast interface at
+`polyCode m arity`, whose handler `i` has type `any -> ... -> any -> a`
+with `arity i` payload slots. Hence `codeRaw_polyCode` equals
+`Polynomial.raw arity`, and closure and join preservation transfer.
+`codeRaw_anyArrow_apply` shows that a leading payload argument passes
+through: the cast at `any -> t` is the cast at `t` after application.
+So `codeRaw_anyArrow_isClosure` holds although this `any` is negative.
+
+**Criteria.** `codeRaw_of_readback` derives closure, join preservation,
+typed output coverage and the classification of fixed points from a
+finite code-typed readback (`CodeReadback`).
+`codeRaw_isClosure_of_density` derives closure from density attainment.
+For each finite source it asks for a behavior `F` of a pair, with
+`codeRaw t b ≤ F (BOT, TOP)` and `F (q.1, q.2)` below an admissible
+instance at every exact generated pair `q`. `le_of_exact_pairs` is the
+pair form of exact-section density. A constant `F` is finite attainment.
+
+**Single assignments fail.** `boox_not_attained` proves that no admissible
+assignment attains the cast at `(any -> a) -> a` on `λh. h h`. The cast
+applied to `I` is TOP (`boox_selfApply_identity`), by exact-section
+density. One pair `(r, s)` gives `r (s s) ≤ s`, which forces `s = TOP`
+and then `r TOP = BOT`. So `prenexRaw_isClosure_of_attains` cannot be
+extended to payload codes, and closure needs density.
+
+**Open: mixed codes.** Closure and finite readback remain open for codes
+which combine payload atoms with arguments of atom type, such as Church
+lists `(any -> a -> a) -> a -> a`. The expected readback replaces every
+variable free in a payload by TOP. The ranked pair feeds markers to
+binders beyond an atomic answer, and a payload may mention such a binder.
+Density over exact pairs reaches TOP for typed variables, not for these
+markers. In `λc n. λz. c z (λw. n) z` the expected readback is
+`λc n. c TOP TOP`. The rejection of `λw. n` uses markers, while the
+payload `z` must become TOP. It is not known whether one admissible pair,
+or one density family, attains both in a single observation.
 
 ## General typed readback
 
