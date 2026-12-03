@@ -939,6 +939,80 @@ info: 'Hstar.Hereditary.codeRaw_ofPrenex_isClosure' depends on axioms: [propext,
 -/
 #guard_msgs in
 #print axioms Hstar.Hereditary.codeRaw_ofPrenex_isClosure
+/--
+info: @Hstar.Hereditary.prenexRaw_preservesJoin : ∀ {n : ℕ} (t : Hstar.ProbeType (Fin n)),
+  (Hstar.Hereditary.prenexRaw t).PreservesJoin
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.prenexRaw_preservesJoin
+/--
+info: 'Hstar.Hereditary.prenexRaw_preservesJoin' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.prenexRaw_preservesJoin
+/--
+info: Hstar.Hereditary.raw_preservesJoin : ∀ (t : Hstar.Hereditary.TypeCode), (Hstar.Hereditary.raw t).PreservesJoin
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.raw_preservesJoin
+/--
+info: 'Hstar.Hereditary.raw_preservesJoin' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.raw_preservesJoin
+/--
+info: @Hstar.Hereditary.codeRaw_of_readback : ∀ {n : ℕ} {a : Hstar.Hereditary.Code n},
+  Hstar.Hereditary.CodeReadback a →
+    Hstar.TypeConstruction.IsClosure (Hstar.Hereditary.codeRaw a) ∧
+      (Hstar.Hereditary.codeRaw a).PreservesJoin ∧
+        (∀ (f : Hstar.Observation.Behavior), Hstar.Hereditary.CodeTypedCover a ((Hstar.Hereditary.codeRaw a).app f)) ∧
+          ∀ (f : Hstar.Observation.Behavior),
+            (Hstar.Hereditary.codeRaw a).app f = f ↔ Hstar.Hereditary.CodeTypedCover a f
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_of_readback
+/--
+info: 'Hstar.Hereditary.codeRaw_of_readback' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_of_readback
+/--
+info: @Hstar.Hereditary.codeRaw_isClosure_of_density : ∀ {n : ℕ} (t : Hstar.Hereditary.Code n),
+  (∀ (b : Hstar.Bohm 0),
+      ∃ F,
+        (Hstar.Hereditary.codeRaw t).app (Hstar.Bohm.denote Fin.elim0 b) ≤ F.app (Hstar.Algebra.pair ⊥ ⊤) ∧
+          ∀ (q : Hstar.Observation.Behavior.PairData),
+            Hstar.Observation.Behavior.GeneratedPair q →
+              Hstar.Algebra.comp q.1 q.2 = Hstar.Algebra.denote Hstar.Term.identity →
+                ∃ ρ,
+                  (∀ (i : Fin n), Hstar.Algebra.Admissible (ρ i).1 (ρ i).2) ∧
+                    F.app (Hstar.Algebra.pair q.1 q.2) ≤
+                      (Hstar.Observation.Behavior.probePair (Hstar.Hereditary.extendAssign ρ) t).1.app
+                        (Hstar.Bohm.denote Fin.elim0 b)) →
+    Hstar.TypeConstruction.IsClosure (Hstar.Hereditary.codeRaw t)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_isClosure_of_density
+/--
+info: 'Hstar.Hereditary.codeRaw_isClosure_of_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_isClosure_of_density
+/--
+info: Hstar.Hereditary.boox_not_attained : ¬∃ ρ,
+    (∀ (i : Fin 1), Hstar.Algebra.Admissible (ρ i).1 (ρ i).2) ∧
+      (Hstar.Hereditary.codeRaw Hstar.Hereditary.booxCode).app
+          (Hstar.Bohm.denote Fin.elim0 Hstar.Hereditary.selfApply) =
+        (Hstar.Observation.Behavior.probePair (Hstar.Hereditary.extendAssign ρ) Hstar.Hereditary.booxCode).1.app
+          (Hstar.Bohm.denote Fin.elim0 Hstar.Hereditary.selfApply)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.boox_not_attained
+/--
+info: 'Hstar.Hereditary.boox_not_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.boox_not_attained
 
 /-! ## ABIND box pairs -/
 

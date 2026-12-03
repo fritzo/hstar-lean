@@ -89,6 +89,11 @@ SECTIONS = [
         "Hstar.Hereditary.codeRaw_polyCode",
         "Hstar.Hereditary.codeRaw_polyCode_isClosure",
         "Hstar.Hereditary.codeRaw_ofPrenex_isClosure",
+        "Hstar.Hereditary.prenexRaw_preservesJoin",
+        "Hstar.Hereditary.raw_preservesJoin",
+        "Hstar.Hereditary.codeRaw_of_readback",
+        "Hstar.Hereditary.codeRaw_isClosure_of_density",
+        "Hstar.Hereditary.boox_not_attained",
     ]),
     ("ABIND box pairs", [
         "Hstar.Observation.Behavior.boxPair_exact",

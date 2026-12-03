@@ -66,6 +66,12 @@ theorem probePair_mapAtoms {α β : Type} (f : α → β) (ρ : β → PairData)
       arrowPair (probePair (fun i => ρ (f i)) a) (probePair (fun i => ρ (f i)) b)
     rw [ha, hb]
 
+theorem mapAtoms_mapAtoms {α β γ : Type} (f : α → β) (g : β → γ) (t : ProbeType α) :
+    mapAtoms g (mapAtoms f t) = mapAtoms (fun i => g (f i)) t := by
+  induction t with
+  | atom i => rfl
+  | arrow a b ha hb => simp only [mapAtoms, ha, hb]
+
 theorem extendAssign_identity {n : Nat} :
     extendAssign (fun _ : Fin n => ((Algebra.denote .identity : Behavior), Algebra.denote .identity)) =
       fun _ => (Algebra.denote .identity, Algebra.denote .identity) := by
