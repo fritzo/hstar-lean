@@ -82,3 +82,18 @@ def test_self_marker_needs_the_decoder():
     assert a.candidate_converges(a.CANDIDATES["self"](), body, FUEL, MAX_COMPLEXITY)
     # Bounded evidence only: the merged self-marked chain gives BOT at width one.
     assert not a.candidate_converges(a.CANDIDATES["self-merged"](), body, FUEL, MAX_COMPLEXITY)
+
+
+def test_self_marker_misses_a_section_field():
+    """AS7 counterexample, proved in Lean as ASelfChain.term_lt_A.
+
+    The field s BOT BOT | z is a section of the marker's own width, so the
+    self-marked check decodes it instead of rejecting it.
+    """
+    z = gps.var("z")
+    field = gps.join(z, gps.app(gps.S, gps.BOT, gps.BOT))
+    body = gps.app(gps.R, gps.lam("z", gps.app(gps.S, gps.BOT, field)), gps.BOT, gps.BOT)
+    assert a.generic_verdict(body, 80) == "success"
+    assert a.candidate_converges(a.CANDIDATES["inside"](), body, FUEL, MAX_COMPLEXITY)
+    # Bounded evidence here; the Lean proof shows every chain pair gives BOT.
+    assert not a.candidate_converges(a.CANDIDATES["self"](), body, FUEL, MAX_COMPLEXITY)

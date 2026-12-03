@@ -136,7 +136,7 @@ $P $H/scripts/a_simple.py --candidate raise-inside --samples 300 \
 | flat, raise, raise-no-arity | 1 | 1,111 each | 9 | 0 | 0 |
 | inside, nested binders (`--nested-samples`) | 31, 32, 33 | 1,633 | 41 | 0 | 0 |
 | simple, nested binders | 31 | 411 | 12 | 0 | 1 (fuel 300,000) |
-| self (all sample kinds, nested included) | 10, 11, 12, 21 | 6,944 | 354 | 0 | 0 |
+| self (all sample kinds, nested included; refuted in Lean) | 10, 11, 12, 21 | 6,944 | 354 | 0 | 0 |
 | merged (all sample kinds, nested included) | 10, 11, 12, 21 | 6,944 | 354 | 0 | 5 (one checked: converges at fuel 300,000) |
 | bot-decoder (all sample kinds) | 21 | 911 | 41 | 0 | 33, all easy (two checked: still missing at fuel 300,000) |
 | self-merged, self-merged-raise, shared-merged | 21 | 911 | 41 | 0 | 17, 13 and 2 |
@@ -163,27 +163,36 @@ tested fuel.
 
 ### Simpler candidates (AS7)
 
-Two smaller variants agree with the generic machine on every sample.
+Two smaller variants agree with the generic machine on every random sample. The first is refuted.
 
-- **Self marker** (`self`). The pair being widened is its own marker,
-  so the operator calls `a` once:
+- **Self marker** (`self`). **Refuted:** the chain is sound but lies
+  strictly below A (`ASelfChain.term_lt_A`, `embed_term_ne_A` in
+  `Counterexamples/ASelfChain.lean`). The pair being widened is its own
+  marker, so the operator calls `a` once:
 
   ```text
-  A = Y λa. ⟨I, I⟩ | a (λr s. ⟨λu. r (u TOP) K | r (u (s BOT)) (K r),
+  T = Y λa. ⟨I, I⟩ | a (λr s. ⟨λu. r (u TOP) K | r (u (s BOT)) (K r),
                                λx y. s ⟨x, y⟩⟩)
   ```
 
-  The widening step `W` is a closed term, and A would be the join of the
-  single chain `W^n ⟨I, I⟩`. That chain defines the basis
-  `(r_n, s_n)` without referring to A. Soundness needs only the
-  admissibility of `(r, s)`, because
-  `r+ (s+ x) ⊑ x | r (s BOT) ⊑ x`. Completeness does not follow from
-  `A_le_embed_of_packed`, whose `hfield` asks for markers `sec m BOT` of
-  every width m. Here the last field of each width is checked with marker
-  `s_0 BOT = BOT` and discriminator `I`, so a strict non-forwarding last
-  field such as `z BOT` passes. In the cases traced by hand, a wider pair
-  moves that field to a position whose marker `s_j BOT` (j > 0) is
-  rejected by a width mismatch.
+  T is the join of the single chain `W^n ⟨I, I⟩` of exact pairs
+  (`unfold_eq_chain`, `retract_exact`). In a pair of width n + 1, slot i
+  is checked with marker `s_(n-i) BOT`, a section of a fixed width. But
+  `s_(n+1) x y = s_n ⟨x, y⟩`, so a field built from the callback's own
+  section can be a well-formed section of the marker's width. The
+  callback
+
+  ```text
+  f r s = r (λz. s BOT (s BOT BOT | z)) BOT BOT
+  ```
+
+  has `r_(n+1)` decode the non-forwarding field to `⟨BOT, BOT⟩`, so
+  `f r_n s_n = BOT` for every n and `T f = BOT` (`fixed_callback`). The
+  admissible pair `(λu. u TOP K | u BOT (K DIV), λx y. ⟨x, y⟩)` rejects
+  the field, so `A f = TOP` (`aConstructor_callback`). A fresh marker
+  from `a`, as in the proved term, is a section of another pair and is
+  rejected. The random samplers never generated a field that applies the
+  callback's section to two arguments, which is why 6,944 samples agreed.
 - **Merged decoder** (`merged`). The fresh marker replaces TOP, and the
   decoder and the check become one call:
 

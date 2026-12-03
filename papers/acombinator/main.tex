@@ -509,11 +509,8 @@ clause \eqref{horn:pair} may be replaced by the clause
 which has no hypothesis. Clause \eqref{horn:fix} gives $\Afp\obsle a$ by
 fixed-point induction, and \eqref{horn:comp} and \eqref{horn:nat} give
 $a\obsle\A$ as before. Thus (c) is equivalent to: $a$ satisfies
-\eqref{horn:comp}, \eqref{horn:nat} and \eqref{horn:fix}. These three
-clauses are again independent: $\bot$ fails only \eqref{horn:fix},
-$\pair{\Div}{\top}$ fails only \eqref{horn:comp}, and $\A\sqcup q$ with
-$q\,f=f\,\bot\,\bot\,(\lambda x.\,x\,\top)$ fails only \eqref{horn:nat}.
-For reasoning, (c) is the stronger tool, since \eqref{horn:pair} places a
+\eqref{horn:comp}, \eqref{horn:nat} and \eqref{horn:fix}, again
+independent. For reasoning, (c) is the stronger tool, since \eqref{horn:pair} places a
 given admissible pair below $\A$ in one step, while \eqref{horn:fix} only
 asserts closure under the seed and widening.
 \end{remark}
@@ -1893,8 +1890,6 @@ Head rule \eqref{eq:head} & \lean{Behavior.aConstructor_head_le_iff} \\
 Corollary~\ref{cor:basis} & \lean{Behavior.widthPair_admissible}, \lean{A_eq_iSup_widthPair}, \\
  & \quad \lean{aConstructor_head_le_iff_widthPair} \\
 Remark~\ref{rem:fix} & \lean{Behavior.aSpecFix_iff}, \lean{eq_aConstructor_of_aSpecFix} \\
- & \quad \lean{AFixIndependence.fix_clause_independent}, \\
- & \quad \lean{fix_comp_independent}, \lean{fix_nat_independent} \\
 $\A\,\K=\Div$ & \lean{Behavior.aConstructor_k} \\
 Completion, \eqref{eq:fix} & \lean{Completion.embed_le_iff}, \lean{Completion.embed_fixed} \\
 Corollary~\ref{cor:callback-bound} & \lean{Behavior.aTheory_bound_of_comp_natural} \\

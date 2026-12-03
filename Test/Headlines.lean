@@ -5440,6 +5440,27 @@ info: 'Hstar.Observation.Behavior.AFixIndependence.fix_nat_independent' depends 
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.AFixIndependence.fix_nat_independent
 /--
+info: Hstar.ASelfChain.term_lt_A : Hstar.Algebra.denote Hstar.ASelfChain.term < Hstar.Observation.Behavior.aConstructor
+-/
+#guard_msgs in
+#check @Hstar.ASelfChain.term_lt_A
+/--
+info: 'Hstar.ASelfChain.term_lt_A' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ASelfChain.term_lt_A
+/--
+info: Hstar.ASelfChain.embed_term_ne_A : Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.ASelfChain.term) ≠
+  Hstar.Observation.Completion.A
+-/
+#guard_msgs in
+#check @Hstar.ASelfChain.embed_term_ne_A
+/--
+info: 'Hstar.ASelfChain.embed_term_ne_A' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ASelfChain.embed_term_ne_A
+/--
 info: @Hstar.Observation.Behavior.embed_eq_A_of_aTheory : ∀ {a : Hstar.Observation.Behavior},
   (∀ (f : Hstar.Observation.Behavior), a.app f ≤ (f.app Hstar.Observation.Behavior.div).app ⊤) →
     a.app (Hstar.Algebra.denote Hstar.Term.b) ≤ Hstar.Algebra.denote Hstar.Term.identity →

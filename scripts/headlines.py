@@ -433,6 +433,8 @@ SECTIONS = [
         "Hstar.Observation.Behavior.AFixIndependence.fix_clause_independent",
         "Hstar.Observation.Behavior.AFixIndependence.fix_comp_independent",
         "Hstar.Observation.Behavior.AFixIndependence.fix_nat_independent",
+        "Hstar.ASelfChain.term_lt_A",
+        "Hstar.ASelfChain.embed_term_ne_A",
         "Hstar.Observation.Behavior.embed_eq_A_of_aTheory",
         "Hstar.Observation.Behavior.aSpec_aConstructor",
         "Hstar.Observation.Behavior.a_tfae",

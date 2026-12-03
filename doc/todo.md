@@ -34,20 +34,6 @@ for example from the widening law and the `⟨I, I⟩` instance of the
 admissible-pair rule. Completeness, `A ⊑ Afp`, is not expected to follow
 from the rules.
 
-**AS7 (self-marked chain).** Prove or refute that the `self` candidate
-of [a-simple.md](a-simple.md#simpler-candidates-as7) denotes A:
-
-```text
-A = Y λa. ⟨I, I⟩ | a (λr s. ⟨λu. r (u TOP) K | r (u (s BOT)) (K r), λx y. s ⟨x, y⟩⟩)
-```
-
-Each widened pair checks its new field with its own section as marker,
-so A would be the join of one chain of pairs defined without A.
-Soundness is immediate. Completeness needs a replay in which each
-field's marker has a fixed width, not a fresh one. It agrees with the
-generic machine on 6,944 sampled cases, including 1,200 with nested
-binders.
-
 ## Generic pair reducer obligations from Pomagma
 
 **N7 (recursive scoped matching readback).** A finite join of inspected

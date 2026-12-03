@@ -134,6 +134,7 @@ public import Hstar.CostDemand
 public import Hstar.Counterexamples.AFixIndependence
 public import Hstar.Counterexamples.ALeastnessEnlargement
 public import Hstar.Counterexamples.AReductionProbes
+public import Hstar.Counterexamples.ASelfChain
 public import Hstar.Counterexamples.AUpperRewriting
 public import Hstar.Counterexamples.BalancedCallback
 public import Hstar.Counterexamples.ClosureChurchType
