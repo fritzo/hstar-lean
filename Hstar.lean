@@ -323,6 +323,7 @@ public import Hstar.TestingLogic
 public import Hstar.Tests.RobustContext
 public import Hstar.Tests.RuntimeShapes
 public import Hstar.TopSequential
+public import Hstar.TopSplit
 public import Hstar.TupleProbe
 public import Hstar.TypeClashes
 public import Hstar.TypeClosure

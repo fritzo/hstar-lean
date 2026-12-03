@@ -240,14 +240,37 @@ extended to payload codes, and closure needs density.
 
 **Open: mixed codes.** Closure and finite readback remain open for codes
 which combine payload atoms with arguments of atom type, such as Church
-lists `(any -> a -> a) -> a -> a`. The expected readback replaces every
-variable free in a payload by TOP. The ranked pair feeds markers to
-binders beyond an atomic answer, and a payload may mention such a binder.
-Density over exact pairs reaches TOP for typed variables, not for these
-markers. In `λc n. λz. c z (λw. n) z` the expected readback is
-`λc n. c TOP TOP`. The rejection of `λw. n` uses markers, while the
-payload `z` must become TOP. It is not known whether one admissible pair,
-or one density family, attains both in a single observation.
+lists `(any -> a -> a) -> a -> a`. The expected readback keeps the typed
+skeleton, replaces each detected misuse by TOP, and replaces every
+variable free in a payload by TOP. Admissibility only requires
+`r ∘ s ≤ I`, which leaves room for simple probes. For example a hand
+computation shows that `λc n. λz. c z (λw. n) z` reaches its expected
+readback `λc n. c TOP TOP` with one pair: the section puts its value in
+the second of three slots, and the retraction feeds `TOP, I, TOP`.
+
+`Observation.Behavior.app_top_top` (module `Hstar.TopSplit`) proves
+`f TOP TOP = f TOP BOT ⊔ f BOT TOP` for every behavior `f`. The first
+TOP that reaches head position decides convergence. So the lower bound
+for an expected readback splits into one obligation per group of TOP
+subterms:
+
+* Payload TOPs, with misuse sites lowered to BOT. The polynomial proof
+  handles this case (`Polynomial.head_round_lower`): an exact pair
+  composed with `lowerRaiseIter k` absorbs the answer binders and feeds
+  them TOP, and exact-section density raises payload uses of sections.
+  The same composite should apply to every positive payload code.
+* Misuse TOPs, with payload variables lowered to BOT. The payload
+  skeleton remains. In `λc n. c (λk. k) (λz. n)` the expected readback
+  `λc n. c (λk. k) TOP` contains one TOP, so nothing splits. An instance
+  that erases payloads, such as the retraction BOT at `any`, loses the
+  closed payload `λk. k`. Some instance with the identity at `any` must
+  reject the nested misuse `λz. n`.
+
+The remaining step is the second case in general: a lower bound for the
+ranked tagged probe with the identity pair at `any`. Payload arguments
+reach only free outer variables through the sections, so they should be
+inert in the comparison. Proving this means porting `repairTree_lower`
+and its forwarding frames from one-atom types to codes.
 
 ## General typed readback
 
