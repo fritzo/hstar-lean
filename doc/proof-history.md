@@ -322,7 +322,7 @@ in advance of the mathematics.
 
 ## Priorities after the advisor review
 
-See [advice](advice.md) for the review. Prioritize falsifiable completeness
+Prioritize falsifiable completeness
 evidence and an explicit paper argument, alongside generator-independent
 observational Böhm approximation. A bounded search must distinguish lack of
 a witness within its bounds from a proof of incompleteness. SEMI raise remains
