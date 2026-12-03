@@ -34,7 +34,10 @@ private def bindPairs {m : Nat} : (n : Nat) → Expr (Fin (m + 2 * n)) → Expr 
 def prenexRawTerm {n : Nat} (t : ProbeType (Fin n)) : Term :=
   Expr.closeFin (bindPairs n (prenexAction t).1)
 
-def prenexRaw {n : Nat} (t : ProbeType (Fin n)) : Behavior := Algebra.denote (prenexRawTerm t)
+@[expose] def prenexRaw {n : Nat} (t : ProbeType (Fin n)) : Behavior := Algebra.denote (prenexRawTerm t)
+
+theorem prenexRaw_def {n : Nat} (t : ProbeType (Fin n)) :
+    prenexRaw t = Algebra.denote (prenexRawTerm t) := rfl
 
 private def packPairs {m : Nat} (env : Fin m → Behavior) :
     (n : Nat) → (Fin n → PairData) → Fin (m + 2 * n) → Behavior

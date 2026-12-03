@@ -1,14 +1,15 @@
 # Completed milestones: A characterization and concrete types
 
-## Typed readback and prenex typed fixedness
+## Typed readback and prenex closure
 
 `Hereditary.raw_finite_eq_repair` completes T3.4 for every one-atom
 simple arrow code. `repair_longForm` checks the typed eta-long grammar
 and `raw_fixed_iff_typedCover` classifies the fixed points by finite
-observations. `prenexRaw_fixes_typed` checks fixedness of finite closed
-simply typed terms for any finite number of independently bound atoms.
-The next multi-atom obligation is one finite attaining pair assignment
-with cross-seal rejection. See [hereditary casts](hereditary-casts.md).
+observations. T3.4 is also complete for any finite number of independently
+bound atoms. `prenexRaw_isClosure` proves closure with one tagged
+attaining assignment per finite source. `prenexRaw_finite_eq_repair`
+gives exact finite typed readback, and `prenexRaw_fixed_iff_typedCover`
+classifies the fixed points. See [hereditary casts](hereditary-casts.md#prenex-binding).
 
 The planned-pair supremum and the certified SKJ fixed-point construction
 are complete. See [the recursive A audit](generic-abind-audit.md#the-recursive-a-term).

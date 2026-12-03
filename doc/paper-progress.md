@@ -114,7 +114,10 @@ observations, giving `ChurchNumeral.treeOutputCover` and
 uses `Hereditary.repair_longForm`, `Hereditary.raw_finite_eq_repair`
 and `Hereditary.raw_fixed_iff_typedCover` at every one-atom code. The
 prenex paragraph uses `Hereditary.prenexRaw_fixes_typed` for arbitrary
-finite atom counts.
+finite atom counts. Its Theorem `thm:prenex` uses
+`Hereditary.prenexRaw_isClosure`, `prenexRaw_finite_eq_repair` and
+`prenexRaw_fixed_iff_typedCover`; see
+[prenex binding](hereditary-casts.md#prenex-binding).
 
 `ChurchNumeral.internalJoin_counterexample` refutes the narrower reading
 of P4 that permits finite joins only outside join-free trees. Its proper

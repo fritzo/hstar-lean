@@ -48,7 +48,6 @@ public import Hstar.Archive.GenericABindScopedRetraction
 public import Hstar.Archive.GenericABindSealedReadback
 public import Hstar.Archive.GenericABindSqueeze
 public import Hstar.Archive.GenericABindTraces
-public import Hstar.Archive.HereditaryPrenex
 public import Hstar.Archive.HereditaryRepair
 public import Hstar.Archive.HereditaryTwoAtoms
 public import Hstar.Archive.IterationJoin
@@ -217,6 +216,11 @@ public import Hstar.Hereditary.Closure
 public import Hstar.Hereditary.Coverage
 public import Hstar.Hereditary.Forwarding
 public import Hstar.Hereditary.HeadComparison
+public import Hstar.Hereditary.Prenex
+public import Hstar.Hereditary.PrenexClosure
+public import Hstar.Hereditary.PrenexComparison
+public import Hstar.Hereditary.PrenexCoverage
+public import Hstar.Hereditary.PrenexSpines
 public import Hstar.Hereditary.ProbeFrames
 public import Hstar.Hereditary.ProbeStacks
 public import Hstar.Hereditary.Probes

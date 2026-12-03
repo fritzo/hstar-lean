@@ -44,13 +44,6 @@ unbounded alternatives and their scopes. See
 
 ## Types and polymorphism
 
-**T3.4 (multi-atom prenex closure and typed output coverage).** Prove
-closure and typed output coverage for prenex casts with multiple atoms.
-For each finite Böhm source, seek one admissible assignment that attains
-the cast and whose retractions reject the other atoms' sections. For
-coverage, obtain one finite typed witness for the whole observation
-context. See [prenex binding](hereditary-casts.md#prenex-binding).
-
 **T4.1 (mixed composition).** Give structural criteria or counterexamples
 for composing arrow and polynomial codes and for composing recursive μ
 codes. Use `IsClosure.comp_isClosure_iff_preserves_fixed` to reduce the

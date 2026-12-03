@@ -759,6 +759,64 @@ info: 'Hstar.Hereditary.prenexRaw_isClosure_of_attains' depends on axioms: [prop
 #guard_msgs in
 #print axioms Hstar.Hereditary.prenexRaw_isClosure_of_attains
 /--
+info: @Hstar.Hereditary.prenexRaw_finite_eq_probe : ∀ {n : ℕ} (t : Hstar.ProbeType (Fin n)) (b : Hstar.Bohm 0),
+  (Hstar.Hereditary.prenexRaw t).app (Hstar.Bohm.denote Fin.elim0 b) =
+    (Hstar.Observation.Behavior.probePair (Hstar.Hereditary.Tagged.finiteAssign t b) t).1.app
+      (Hstar.Bohm.denote Fin.elim0 b)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.prenexRaw_finite_eq_probe
+/--
+info: 'Hstar.Hereditary.prenexRaw_finite_eq_probe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.prenexRaw_finite_eq_probe
+/--
+info: @Hstar.Hereditary.prenexRaw_isClosure : ∀ {n : ℕ} (t : Hstar.ProbeType (Fin n)),
+  Hstar.TypeConstruction.IsClosure (Hstar.Hereditary.prenexRaw t)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.prenexRaw_isClosure
+/--
+info: 'Hstar.Hereditary.prenexRaw_isClosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.prenexRaw_isClosure
+/--
+info: @Hstar.Hereditary.prenexRaw_finite_eq_repair : ∀ {n : ℕ} (t : Hstar.ProbeType (Fin n)) (b : Hstar.Bohm 0),
+  (Hstar.Hereditary.prenexRaw t).app (Hstar.Bohm.denote Fin.elim0 b) =
+    Hstar.LambdaKappa.denote Fin.elim0 (Hstar.Hereditary.prenexRepair t b)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.prenexRaw_finite_eq_repair
+/--
+info: 'Hstar.Hereditary.prenexRaw_finite_eq_repair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.prenexRaw_finite_eq_repair
+/--
+info: @Hstar.Hereditary.prenexTypedOutputCover : ∀ {n : ℕ} (a : Hstar.ProbeType (Fin n)) (f : Hstar.Observation.Behavior),
+  Hstar.Hereditary.PrenexTypedCover a ((Hstar.Hereditary.prenexRaw a).app f)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.prenexTypedOutputCover
+/--
+info: 'Hstar.Hereditary.prenexTypedOutputCover' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.prenexTypedOutputCover
+/--
+info: @Hstar.Hereditary.prenexRaw_fixed_iff_typedCover : ∀ {n : ℕ} (a : Hstar.ProbeType (Fin n))
+  (f : Hstar.Observation.Behavior), (Hstar.Hereditary.prenexRaw a).app f = f ↔ Hstar.Hereditary.PrenexTypedCover a f
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.prenexRaw_fixed_iff_typedCover
+/--
+info: 'Hstar.Hereditary.prenexRaw_fixed_iff_typedCover' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.prenexRaw_fixed_iff_typedCover
+/--
 info: @Hstar.Hereditary.twoRaw_fixes_typed : ∀ {t : Hstar.LambdaKappa 0} {a : Hstar.ProbeType Bool},
   Hstar.LambdaKappa.HasType Fin.elim0 t a →
     (Hstar.Hereditary.twoRaw a).app (Hstar.LambdaKappa.denote Fin.elim0 t) = Hstar.LambdaKappa.denote Fin.elim0 t

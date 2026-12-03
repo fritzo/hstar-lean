@@ -830,6 +830,16 @@ corresponding section at each atom. At $\alpha\to\beta\to\alpha$, the
 cast sends $\lambda x\,y.\,y$ to $\top$. An exact assignment makes the
 $\alpha$ retraction reject the $\beta$ section.
 
+\begin{theorem}[Prenex binding]\label{thm:prenex}
+For every simple type $\tau$ over type variables
+$\alpha_1,\ldots,\alpha_n$, the cast
+$\forall\alpha_1\ldots\alpha_n.\,\tau$ is a closure. On every finite
+closed B\"ohm tree $b$, its value is the denotation of an explicit finite
+term of type $\tau$, and $f:\forall\alpha_1\ldots\alpha_n.\,\tau$ if and
+only if every context that succeeds on $f$ succeeds on some finite term
+$t:\tau$ with $t\obsle f$.
+\end{theorem}
+
 \subsection{Reduction}
 
 Appendix~\ref{sec:generic} gives a fourth
@@ -1105,12 +1115,12 @@ Type variables would be bound by $\A$: a polymorphic type quantifies over
 the pairs $(r,s)$ through which a value is passed on input and on output,
 and these are what the binder \eqref{eq:binder} ranges over. The present
 paper provides the basic types, the universe $\V$, the binder for
-simple types over one variable in both positions, typed fixedness for
-arbitrarily many independently bound variables, and reduction rules for
-the binder.
+simple types over one variable in both positions, closure and typed
+readback for arbitrarily many independently bound variables, and
+reduction rules for the binder.
 
 \paragraph{Limitations.} The hereditary closure and data coverage theorems
-concern single-variable types. The soundness theorem
+concern prenex types, with every quantifier outermost. The soundness theorem
 \eqref{eq:program} for System~F and application on the completion $\Dhat$
 remain open. The head machine gives adequacy for closed programs and semidecides
 their convergence.
@@ -1346,8 +1356,8 @@ and confluent.
 
 \paragraph{Problems.}
 \begin{enumerate}
-\item Closure and typed readback with several type variables, and
-  interpretation of nested quantifiers.
+\item Closure and typed readback for nested quantifiers, which bind type
+  variables under arrows.
 \item A characterization of the generators $g$ for which $\A\,g$ is a
   closure.
 \item The soundness theorem \eqref{eq:program} for System~F, by a
@@ -1834,6 +1844,20 @@ Idempotence on arbitrary behaviors follows by approximating a successful
 observation through both casts by one finite tree, which may occur several
 times in the context.
 
+For Theorem~\ref{thm:prenex}, the variable $\alpha_i$ receives the
+attaining pair composed with a Scott tag: $s_i = s\circ\mathrm{inj}_i$
+and $r_i = \mathrm{proj}_i\circ r$, where
+$\mathrm{inj}_i\,x = \lambda k_1\dots k_n.\,k_i\,x$ and
+$\mathrm{proj}_i\,y = y\,h_1\dots h_n$ with $h_i=\I$ and $h_j=\top$ for
+$j\neq i$. Then $r_i\,(s_i\,x) = x$, and $r_i\,(s_j\,x)=\top$ for
+$j\neq i$. The comparison is that of Theorem~\ref{thm:hereditary}, with the
+expected result variable carried along: a head whose result variable
+differs projects to $\top$. Since the tagged assignment factors through
+one pair, the cast of a finite tree is the tag action applied to the
+one-variable cast of the type with its variables identified. Retagging
+the one-variable repair, with $\top$ for each head whose result variable
+differs from the expected one, gives the typed readback.
+
 For Theorem~\ref{thm:readback}, the repair descends along the expected
 type at each lambda. At a variable head it repairs the arguments at the
 variable's domain types, and uses $\eta$-expansion to compare the remaining
@@ -1942,6 +1966,8 @@ Theorem~\ref{thm:readback} & \lean{Hereditary.repair_longForm}, \lean{raw_finite
  & \lean{Hereditary.higher_repair_rejects_argument} \\
 Corollary~\ref{thm:church} & \lean{ChurchNumeral.raw_fixed_iff_treeCover}, \lean{raw_finiteTree} \\
 Prenex fixedness & \lean{Hereditary.prenexRaw_fixes_typed} \\
+Theorem~\ref{thm:prenex} & \lean{Hereditary.prenexRaw_isClosure}, \lean{prenexRaw_finite_eq_repair}, \\
+ & \quad \lean{Hereditary.prenexRaw_fixed_iff_typedCover} \\
 \quad inner joins needed & \lean{ChurchNumeral.internalJoin_counterexample} \\
 Coverage at $\alpha\to\alpha$ & \lean{ChurchNumeral.endo_typedOutputCover} \\
 Coverage at $(\alpha\to\alpha)\to\alpha$ & \lean{ChurchNumeral.iterator_to_atom_typedOutputCover} \\

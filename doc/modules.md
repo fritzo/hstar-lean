@@ -343,8 +343,15 @@ specification, see [A characterizations](a-characterizations.md).
   [`Archive/HereditaryRepair.lean`](../Hstar/Archive/HereditaryRepair.lean) constructs exact
   finite typed eta-long readbacks with the variable-spine repair in
   [`Hereditary/VariableRepair.lean`](../Hstar/Hereditary/VariableRepair.lean).
-  [`Archive/HereditaryPrenex.lean`](../Hstar/Archive/HereditaryPrenex.lean) proves finite
-  typed fixedness for any finite number of independently bound atoms.
+  [`Hereditary/Prenex.lean`](../Hstar/Hereditary/Prenex.lean) defines the prenex cast
+  over any finite number of independently bound atoms and proves finite
+  typed fixedness. [`Hereditary/PrenexSpines.lean`](../Hstar/Hereditary/PrenexSpines.lean)
+  composes the ranked pair with Scott tags, one per atom, and
+  [`Hereditary/PrenexComparison.lean`](../Hstar/Hereditary/PrenexComparison.lean)
+  compares heads against it. [`Hereditary/PrenexClosure.lean`](../Hstar/Hereditary/PrenexClosure.lean)
+  proves finite attainment and closure, and
+  [`Hereditary/PrenexCoverage.lean`](../Hstar/Hereditary/PrenexCoverage.lean) retags the
+  one-atom repair to give exact typed readback and output coverage.
 
 - [`Hstar/A/Definable.lean`](../Hstar/A/Definable.lean): the explicit finite SKJ
   witness `Term.aConstructor`, which is `ASimpleIdentity.term`, its exact equality

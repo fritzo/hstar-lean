@@ -69,8 +69,10 @@ points are exactly the values observationally covered by finite partial
 Church trees, including joins inside successors. At every one-atom code,
 the cast of a finite Böhm tree is the denotation of a finite typed eta-long
 repair. The fixed points are exactly the behaviors with finite typed
-observation covers. With any finite number of bound atoms, the prenex
-cast fixes every finite closed simply typed term of its type. See
+observation covers. With any finite number of independently bound atoms,
+the prenex cast is a closure, reads back finite Böhm trees as finite typed
+terms, and its fixed points are exactly the behaviors with finite typed
+observation covers. See
 [hereditary casts](doc/hereditary-casts.md).
 
 The tuple family makes the payload arity explicit: SEMI is the zero-field

@@ -152,11 +152,44 @@ required by `internalJoin_counterexample`.
 independent admissible assignment to all atoms.
 `prenexRaw_fixes_typed` proves fixedness for every finite closed simply
 typed term at those codes. `twoRaw_rejects_secondArgument` checks that
-the two-atom cast at `α → β → α` sends `λx y. y` to TOP. Multi-atom
-closure calls for one attaining assignment with mutually rejecting sections.
+the two-atom cast at `α → β → α` sends `λx y. y` to TOP.
 `prenexRaw_isClosure_of_attains` checks that finite attainment suffices,
 using pointwise composition of assignments and
 `TypeConstruction.isClosure_of_finite_attainment`.
+
+**Closure.** `prenexRaw_isClosure` proves that the prenex cast is a closure
+for every code over any finite number of atoms. The attaining assignment
+is `Tagged.finiteAssign t b`. Atom `i` receives
+
+```text
+r_i = proj i ∘ retract       s_i = sectionMap ∘ inj i
+inj i x = λk_0 ... k_(n-1). k_i x
+proj i y = y h_0 ... h_(n-1),   h_i = I,  h_j = TOP for j ≠ i.
+```
+
+So `r_i (s_i x) = x` and `r_i (s_j x) = TOP` for `j ≠ i`
+(`Tagged.assign_cancel`, `assign_reject`). The comparison
+`prenexRaw_finite_eq_probe` follows the one-atom proof and carries the
+expected result atom k. A typed head answers with its payload tagged by
+its own result atom. Projection at k returns the payload when the atoms
+agree and TOP otherwise (`Tagged.TagBound.of_rel`).
+
+**Readback and coverage.** The tagged assignment is the composite of the
+Scott tag pairs `(proj i, inj i)` with one constant ranked pair. So
+`prenexRaw_finite_eq_tagUp` writes the cast of a finite Böhm tree as the
+tag action applied to the one-atom cast at the erased type, which
+`raw_finite_eq_repair` reads back as a typed eta-long form. `retagForm`
+retypes that form at the original atoms. A head whose result atom differs
+from the expected atom becomes TOP. `retagForm_typed` holds for every
+input term, and `LongForm.retag_denote` gives the exact denotation on long
+forms. Hence `prenexRaw_finite_eq_repair` identifies the finite cast with
+the denotation of the typed term `prenexRepair t b`.
+`prenexTypedOutputCover` lifts this to arbitrary outputs through the whole
+observation, and `prenexRaw_fixed_iff_typedCover` classifies the fixed
+points by finite typed observation covers.
+
+Nested quantifiers, which bind atoms inside arrows, are outside this
+prenex scope.
 
 ## General typed readback
 
@@ -184,7 +217,7 @@ each fixed point by coverage with finite typed terms below it.
 Review with:
 
 ```sh
-lake build Hstar.Archive.HereditaryRepair Hstar.Archive.HereditaryPrenex
+lake build Hstar.Archive.HereditaryRepair Hstar.Hereditary.PrenexCoverage
 lake env leanchecker --fresh Hstar.Archive.HereditaryRepair
-lake env leanchecker --fresh Hstar.Archive.HereditaryPrenex
+lake env leanchecker --fresh Hstar.Hereditary.PrenexCoverage
 ```
