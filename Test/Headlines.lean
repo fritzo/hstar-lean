@@ -2519,6 +2519,269 @@ info: 'Hstar.Hereditary.rawProod_erasure_of_codes' depends on axioms: [propext, 
 -/
 #guard_msgs in
 #print axioms Hstar.Hereditary.rawProod_erasure_of_codes
+/--
+info: @Hstar.Hereditary.IsHandler.reject_one : ∀ {h u : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsHandler h u →
+    u.app ⊥ = ⊥ →
+      ∀ (x : Hstar.Observation.Behavior),
+        Hstar.Algebra.comp x u ≤ Hstar.Algebra.denote Hstar.Term.identity ∨
+          (Hstar.Hereditary.codeCast (Hstar.Hereditary.codeArr h Hstar.Hereditary.CodeCombinator.var)).app x = ⊤
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsHandler.reject_one
+/--
+info: 'Hstar.Hereditary.IsHandler.reject_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsHandler.reject_one
+/--
+info: @Hstar.Hereditary.IsHandler.reject_two : ∀ {h h' u v : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsHandler h u →
+    Hstar.Hereditary.IsHandler h' v →
+      u.app ⊥ = ⊥ →
+        v.app ⊥ = ⊥ →
+          ∀ (x : Hstar.Observation.Behavior),
+            ((Hstar.Algebra.denote Hstar.Term.s).app (Hstar.Algebra.comp x u)).app v ≤
+                Hstar.Algebra.denote Hstar.Term.identity ∨
+              (Hstar.Hereditary.codeCast
+                      (Hstar.Hereditary.codeArr h
+                        (Hstar.Hereditary.codeArr h' Hstar.Hereditary.CodeCombinator.var))).app
+                  x =
+                ⊤
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsHandler.reject_two
+/--
+info: 'Hstar.Hereditary.IsHandler.reject_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsHandler.reject_two
+/--
+info: @Hstar.Hereditary.IsHandler.trichotomy_one : ∀ {h u : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsHandler h u →
+    u.app ⊥ = ⊥ →
+      u.app ⊤ = ⊤ →
+        ∀ (x : Hstar.Observation.Behavior),
+          (Hstar.Hereditary.codeCast (Hstar.Hereditary.codeArr h Hstar.Hereditary.CodeCombinator.var)).app x = ⊤ ∨
+            (Hstar.Hereditary.codeCast (Hstar.Hereditary.codeArr h Hstar.Hereditary.CodeCombinator.var)).app x = ⊥ ∨
+              Hstar.Algebra.comp
+                  ((Hstar.Hereditary.codeCast (Hstar.Hereditary.codeArr h Hstar.Hereditary.CodeCombinator.var)).app x)
+                  u =
+                Hstar.Algebra.denote Hstar.Term.identity
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsHandler.trichotomy_one
+/--
+info: 'Hstar.Hereditary.IsHandler.trichotomy_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsHandler.trichotomy_one
+/--
+info: @Hstar.Hereditary.IsHandler.trichotomy_two : ∀ {h h' u v : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsHandler h u →
+    Hstar.Hereditary.IsHandler h' v →
+      u.app ⊥ = ⊥ →
+        v.app ⊥ = ⊥ →
+          u.app ⊤ = ⊤ →
+            v.app ⊤ = ⊤ →
+              ∀ (x : Hstar.Observation.Behavior),
+                (Hstar.Hereditary.codeCast
+                          (Hstar.Hereditary.codeArr h
+                            (Hstar.Hereditary.codeArr h' Hstar.Hereditary.CodeCombinator.var))).app
+                      x =
+                    ⊤ ∨
+                  (Hstar.Hereditary.codeCast
+                            (Hstar.Hereditary.codeArr h
+                              (Hstar.Hereditary.codeArr h' Hstar.Hereditary.CodeCombinator.var))).app
+                        x =
+                      ⊥ ∨
+                    ((Hstar.Algebra.denote Hstar.Term.s).app
+                            (Hstar.Algebra.comp
+                              ((Hstar.Hereditary.codeCast
+                                    (Hstar.Hereditary.codeArr h
+                                      (Hstar.Hereditary.codeArr h' Hstar.Hereditary.CodeCombinator.var))).app
+                                x)
+                              u)).app
+                        v =
+                      Hstar.Algebra.denote Hstar.Term.identity
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsHandler.trichotomy_two
+/--
+info: 'Hstar.Hereditary.IsHandler.trichotomy_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsHandler.trichotomy_two
+/--
+info: @Hstar.Hereditary.comp_le_identity_iff : ∀ {u d : Hstar.Observation.Behavior},
+  Hstar.Algebra.comp d u ≤ Hstar.Algebra.denote Hstar.Term.identity →
+    Hstar.Algebra.denote Hstar.Term.identity ≤ Hstar.Algebra.comp u d →
+      ∀ (x : Hstar.Observation.Behavior), Hstar.Algebra.comp x u ≤ Hstar.Algebra.denote Hstar.Term.identity ↔ x ≤ d
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.comp_le_identity_iff
+/--
+info: 'Hstar.Hereditary.comp_le_identity_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.comp_le_identity_iff
+/--
+info: @Hstar.Hereditary.subs_le_identity_iff : ∀ {u v d e : Hstar.Observation.Behavior},
+  Hstar.Algebra.comp d u ≤ Hstar.Algebra.denote Hstar.Term.identity →
+    Hstar.Algebra.denote Hstar.Term.identity ≤ Hstar.Algebra.comp u d →
+      Hstar.Algebra.comp e v ≤ Hstar.Algebra.denote Hstar.Term.identity →
+        Hstar.Algebra.denote Hstar.Term.identity ≤ Hstar.Algebra.comp v e →
+          ∀ (x : Hstar.Observation.Behavior),
+            ((Hstar.Algebra.denote Hstar.Term.s).app (Hstar.Algebra.comp x u)).app v ≤
+                Hstar.Algebra.denote Hstar.Term.identity ↔
+              x ≤ Hstar.Hereditary.env d e
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.subs_le_identity_iff
+/--
+info: 'Hstar.Hereditary.subs_le_identity_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.subs_le_identity_iff
+/--
+info: Hstar.Hereditary.adjoint_identity : Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.identity)
+      (Hstar.Algebra.denote Hstar.Term.identity) ≤
+    Hstar.Algebra.denote Hstar.Term.identity ∧
+  Hstar.Algebra.denote Hstar.Term.identity ≤
+    Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.identity) (Hstar.Algebra.denote Hstar.Term.identity)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.adjoint_identity
+/--
+info: 'Hstar.Hereditary.adjoint_identity' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.adjoint_identity
+/--
+info: @Hstar.Hereditary.adjoint_k : ∀ {u d : Hstar.Observation.Behavior},
+  Hstar.Algebra.comp d u ≤ Hstar.Algebra.denote Hstar.Term.identity →
+    Hstar.Algebra.denote Hstar.Term.identity ≤ Hstar.Algebra.comp u d →
+      Hstar.Algebra.comp (Hstar.Algebra.comp d ⊤.box) (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.k) u) ≤
+          Hstar.Algebra.denote Hstar.Term.identity ∧
+        Hstar.Algebra.denote Hstar.Term.identity ≤
+          Hstar.Algebra.comp (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.k) u) (Hstar.Algebra.comp d ⊤.box)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.adjoint_k
+/--
+info: 'Hstar.Hereditary.adjoint_k' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.adjoint_k
+/--
+info: @Hstar.Hereditary.comp_k_bot : ∀ {u : Hstar.Observation.Behavior},
+  u.app ⊥ = ⊥ → (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.k) u).app ⊥ = ⊥
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.comp_k_bot
+/--
+info: 'Hstar.Hereditary.comp_k_bot' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.comp_k_bot
+/--
+info: @Hstar.Hereditary.IsHandler.envelope_or_top_one : ∀ {h u d : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsHandler h u →
+    u.app ⊥ = ⊥ →
+      Hstar.Algebra.comp d u ≤ Hstar.Algebra.denote Hstar.Term.identity →
+        Hstar.Algebra.denote Hstar.Term.identity ≤ Hstar.Algebra.comp u d →
+          ∀ (x : Hstar.Observation.Behavior),
+            x ≤ d ∨
+              (Hstar.Hereditary.codeCast (Hstar.Hereditary.codeArr h Hstar.Hereditary.CodeCombinator.var)).app x = ⊤
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsHandler.envelope_or_top_one
+/--
+info: 'Hstar.Hereditary.IsHandler.envelope_or_top_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsHandler.envelope_or_top_one
+/--
+info: @Hstar.Hereditary.IsHandler.envelope_or_top_two : ∀ {h h' u v d e : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsHandler h u →
+    Hstar.Hereditary.IsHandler h' v →
+      u.app ⊥ = ⊥ →
+        v.app ⊥ = ⊥ →
+          Hstar.Algebra.comp d u ≤ Hstar.Algebra.denote Hstar.Term.identity →
+            Hstar.Algebra.denote Hstar.Term.identity ≤ Hstar.Algebra.comp u d →
+              Hstar.Algebra.comp e v ≤ Hstar.Algebra.denote Hstar.Term.identity →
+                Hstar.Algebra.denote Hstar.Term.identity ≤ Hstar.Algebra.comp v e →
+                  ∀ (x : Hstar.Observation.Behavior),
+                    x ≤ Hstar.Hereditary.env d e ∨
+                      (Hstar.Hereditary.codeCast
+                              (Hstar.Hereditary.codeArr h
+                                (Hstar.Hereditary.codeArr h' Hstar.Hereditary.CodeCombinator.var))).app
+                          x =
+                        ⊤
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsHandler.envelope_or_top_two
+/--
+info: 'Hstar.Hereditary.IsHandler.envelope_or_top_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsHandler.envelope_or_top_two
+/--
+info: Hstar.Hereditary.rawBoox_envelope_or_top_of_codes : ∀ (x : Hstar.Observation.Behavior),
+  x ≤ ⊤.box ∨ Hstar.Observation.Behavior.rawBoox.app x = ⊤
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.rawBoox_envelope_or_top_of_codes
+/--
+info: 'Hstar.Hereditary.rawBoox_envelope_or_top_of_codes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.rawBoox_envelope_or_top_of_codes
+/--
+info: Hstar.Hereditary.rawBoox_reject_of_codes : ∀ (x : Hstar.Observation.Behavior),
+  Hstar.Algebra.comp x (Hstar.Algebra.denote Hstar.Term.k) ≤ Hstar.Algebra.denote Hstar.Term.identity ∨
+    Hstar.Observation.Behavior.rawBoox.app x = ⊤
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.rawBoox_reject_of_codes
+/--
+info: 'Hstar.Hereditary.rawBoox_reject_of_codes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.rawBoox_reject_of_codes
+/--
+info: Hstar.Hereditary.rawMaaybe_envelope_or_top_of_codes : ∀ (x : Hstar.Observation.Behavior),
+  x ≤ Hstar.Observation.Behavior.maaybeEnvelope ∨ Hstar.Observation.Behavior.rawMaaybe.app x = ⊤
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.rawMaaybe_envelope_or_top_of_codes
+/--
+info: 'Hstar.Hereditary.rawMaaybe_envelope_or_top_of_codes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.rawMaaybe_envelope_or_top_of_codes
+/--
+info: Hstar.Hereditary.rawSuum_envelope_or_top_of_codes : ∀ (x : Hstar.Observation.Behavior),
+  x ≤ Hstar.Observation.Behavior.suumEnvelope ∨ Hstar.Observation.Behavior.rawSuum.app x = ⊤
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.rawSuum_envelope_or_top_of_codes
+/--
+info: 'Hstar.Hereditary.rawSuum_envelope_or_top_of_codes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.rawSuum_envelope_or_top_of_codes
+/--
+info: Hstar.Hereditary.rawProod_envelope_or_top_of_codes : ∀ (x : Hstar.Observation.Behavior),
+  x ≤ Hstar.Observation.Behavior.proodEnvelope ∨ Hstar.Observation.Behavior.rawProod.app x = ⊤
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.rawProod_envelope_or_top_of_codes
+/--
+info: 'Hstar.Hereditary.rawProod_envelope_or_top_of_codes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.rawProod_envelope_or_top_of_codes
 
 /-! ## ABIND box pairs -/
 

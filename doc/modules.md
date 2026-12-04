@@ -281,6 +281,14 @@ specification, see [A characterizations](a-characterizations.md).
   `VAR`, `K w` at `ANY`, and `K o u` at `a -> h`. The one- and two-handler
   rules `IsHandler.erase_one` and `IsHandler.erase_two` rederive the
   erasure laws of BOOOL, BOOX, MAAYBE, SUUM and PROOD.
+- [`Hstar/Pomagma/CodeRejection.lean`](../Hstar/Pomagma/CodeRejection.lean):
+  generic rejection. With strict natural handlers, `E x <= I` or
+  `CAST c x = TOP` (`IsHandler.reject_one`, `IsHandler.reject_two`), and
+  with handlers that also preserve TOP every output is TOP, BOT, or erases
+  to I. Lower adjoints `d o u <= I <= u o d` turn the erasure form into
+  envelope form: `x <= d`, or `x <= env d e = fun y1 y2 => d y1 | e y2`,
+  or the cast is TOP. This gives the new BOOX envelope `x <= CI TOP` and
+  rederives the MAAYBE, SUUM and PROOD envelope rules.
 - [`Hstar/Pomagma/Rules.lean`](../Hstar/Pomagma/Rules.lean): the original 49
   Pomagma reflection, A-commutation, erasure/rejection, ground, and composition
   rules, with exact partial-signature bridges and shared-slot equations;

@@ -544,6 +544,16 @@ when it holds for `u` at `h`. So
 they give all five erasure laws of `types.theory`. The counterexample's
 `BOT` argument is not natural, since a section need not be strict.
 
+Rejection follows as for polynomials (`Hstar.Pomagma.CodeRejection`).
+SEMI raises every input not below I, and a strict natural handler
+reflects TOP by evaluation at BOT, so `E x <= I` or `CAST c x = TOP`.
+Handlers that also preserve TOP reflect BOT, giving the trichotomy TOP,
+BOT, or `E (CAST c x) = I`. When each handler `u` has a lower adjoint `d`
+(`d o u <= I <= u o d`), `E x <= I` is equivalent to `x` lying below the
+envelope `fun y1 ... yk => d1 y1 | ... | dk yk`. The identity is its own
+adjoint and `(K o u, d o CI TOP)` is an adjoint pair when `(u, d)` is, so
+constant handlers have envelopes that apply each handler to TOP payloads.
+
 ## General typed readback
 
 For `t : Hereditary.TypeCode` and `b : Bohm 0`,
