@@ -1095,6 +1095,19 @@ info: 'Hstar.Hereditary.listCode_isClosure' depends on axioms: [propext, Classic
 -/
 #guard_msgs in
 #print axioms Hstar.Hereditary.listCode_isClosure
+/--
+info: Hstar.Hereditary.listCode_nestedMisuse : (Hstar.Hereditary.codeRaw Hstar.Hereditary.listCode).app
+    (Hstar.Bohm.denote Fin.elim0 Hstar.Hereditary.nestedMisuse) =
+  Hstar.LambdaKappa.denote Fin.elim0
+    (((Hstar.LambdaKappa.var 1).app (Hstar.LambdaKappa.var 0).lam).app Hstar.LambdaKappa.top).lam.lam
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.listCode_nestedMisuse
+/--
+info: 'Hstar.Hereditary.listCode_nestedMisuse' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.listCode_nestedMisuse
 
 /-! ## ABIND box pairs -/
 

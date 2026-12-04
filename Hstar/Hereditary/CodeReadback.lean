@@ -177,4 +177,18 @@ theorem listCode_positive : Code.Positive listCode := by
 theorem listCode_isClosure : TypeConstruction.IsClosure (codeRaw listCode) :=
   codeRaw_isClosure listCode listCode_positive
 
+/-- `fun c n => c (fun k => k) (fun z => n)`. -/
+def nestedMisuse : Bohm 0 :=
+  .lam (.lam (.head 1 (.cons (.lam (.head 0 .nil)) (.cons (.lam (.head 1 .nil)) .nil))))
+
+/-- At Church lists the nested misuse `fun z => n` is raised to TOP while
+the closed payload `fun k => k` is kept. -/
+theorem listCode_nestedMisuse :
+    app (codeRaw listCode) (nestedMisuse.denote Fin.elim0) =
+      (LambdaKappa.lam (.lam (.app (.app (.var 1) (.lam (.var 0))) .top)) :
+        LambdaKappa 0).denote Fin.elim0 := by
+  rw [codeRaw_finite_eq_repair listCode listCode_positive]
+  congr 1
+  cbv
+
 end Hstar.Hereditary

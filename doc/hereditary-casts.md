@@ -247,7 +247,9 @@ occurs only positively, over any number of bound atoms,
 (`codeRaw_preservesJoin`), typed output coverage (`codeRaw_typedCover`)
 and the classification of fixed points by code-typed covers
 (`codeRaw_fixed_iff`). Church lists `(any -> a -> a) -> a -> a` are an
-instance (`listCode_isClosure`).
+instance (`listCode_isClosure`). `listCode_nestedMisuse` checks that
+`λc n. c (λk. k) (λz. n)` casts to `λc n. c (λk. k) TOP`: the nested
+misuse is raised while the closed payload is kept.
 
 The readback `codeRepair` (module `Hstar.Hereditary.CodeRepair`) follows
 the one-atom repair, with two extra variables in the output context.

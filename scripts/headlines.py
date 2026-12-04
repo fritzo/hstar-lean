@@ -101,6 +101,7 @@ SECTIONS = [
         "Hstar.Hereditary.codeRaw_preservesJoin",
         "Hstar.Hereditary.codeRaw_fixed_iff",
         "Hstar.Hereditary.listCode_isClosure",
+        "Hstar.Hereditary.listCode_nestedMisuse",
     ]),
     ("ABIND box pairs", [
         "Hstar.Observation.Behavior.boxPair_exact",
