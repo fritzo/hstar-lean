@@ -137,6 +137,7 @@ public import Hstar.Counterexamples.ASelfChain
 public import Hstar.Counterexamples.AUpperRewriting
 public import Hstar.Counterexamples.BalancedCallback
 public import Hstar.Counterexamples.ClosureChurchType
+public import Hstar.Counterexamples.CodeNaturality
 public import Hstar.Counterexamples.DivergenceBiorthogonal
 public import Hstar.Counterexamples.GenericABindClosedInstances
 public import Hstar.Counterexamples.GenericABindInspectionLimit

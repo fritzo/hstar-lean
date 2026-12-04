@@ -268,6 +268,11 @@ specification, see [A characterizations](a-characterizations.md).
   commutes with A and absorbs into DIV; A at a cast generator is a closure
   literal; and one direction of naturality, `CAST d (e x) <= e (CAST c x)`
   for `e` fixed at `c -> d`, follows from the application rule.
+  The reverse direction is false:
+  [`Counterexamples/CodeNaturality.lean`](../Hstar/Counterexamples/CodeNaturality.lean)
+  takes `e = fun f y => f BOT` at `(a -> a) -> a -> a` and `x = CI TOP`,
+  so `e (SEMI x) = TOP` but `SEMI (e x) = BOT`
+  (`codeCast_naturality_counterexample`).
 - [`Hstar/Pomagma/Rules.lean`](../Hstar/Pomagma/Rules.lean): the original 49
   Pomagma reflection, A-commutation, erasure/rejection, ground, and composition
   rules, with exact partial-signature bridges and shared-slot equations;

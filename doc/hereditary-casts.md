@@ -521,6 +521,16 @@ at cast generators preserve closures with the recursive variable at any
 polarity (`castGen_recursion`, `castGenN_recursion`); for example
 `mu X. BOX_OF X = Y (fun t => I | A (boxOfGen t))` (`boxOf_recursion`).
 
+**Naturality.** For `e` fixed at `c -> d`, the application rule gives
+`CAST d (e x) <= e (CAST c x)` (`IsCodeTerm.codeCast_app_le` in
+`Hstar.Pomagma.Codes`). The reverse inequality fails, even at `a -> a`,
+for a closed typed `e` that is strict and preserves TOP
+(`codeCast_naturality_counterexample`). With `e = fun f y => f BOT` and
+`x = CI TOP`, SEMI raises `x` to TOP, so `e (SEMI x) = TOP`, while
+`e x = BOT`. The cast tests `x` on inputs that `e` never supplies. So the
+erasure laws `E (T x) = SEMI (E x)` are not instances of a general
+naturality law; they use the shape of the erasure context.
+
 ## General typed readback
 
 For `t : Hereditary.TypeCode` and `b : Bohm 0`,

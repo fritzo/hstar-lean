@@ -2337,6 +2337,21 @@ info: 'Hstar.Hereditary.IsCodeTerm.codeCast_app_le' depends on axioms: [propext,
 -/
 #guard_msgs in
 #print axioms Hstar.Hereditary.IsCodeTerm.codeCast_app_le
+/--
+info: Hstar.Hereditary.codeCast_naturality_counterexample : ∃ c d e x,
+  Hstar.Hereditary.IsCodeTerm c ∧
+    Hstar.Hereditary.IsCodeTerm d ∧
+      (Hstar.Hereditary.codeCast (Hstar.Hereditary.codeArr c d)).app e = e ∧
+        e.app ⊤ = ⊤ ∧
+          e.app ⊥ = ⊥ ∧ ¬e.app ((Hstar.Hereditary.codeCast c).app x) ≤ (Hstar.Hereditary.codeCast d).app (e.app x)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeCast_naturality_counterexample
+/--
+info: 'Hstar.Hereditary.codeCast_naturality_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeCast_naturality_counterexample
 
 /-! ## ABIND box pairs -/
 

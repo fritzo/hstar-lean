@@ -192,6 +192,7 @@ SECTIONS = [
         "Hstar.Hereditary.fun_const_of_universe_fixed",
         "Hstar.Hereditary.rawBoox_box_of_codes",
         "Hstar.Hereditary.IsCodeTerm.codeCast_app_le",
+        "Hstar.Hereditary.codeCast_naturality_counterexample",
     ]),
     ("ABIND box pairs", [
         "Hstar.Observation.Behavior.boxPair_exact",
