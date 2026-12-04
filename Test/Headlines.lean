@@ -1563,6 +1563,53 @@ info: 'Hstar.Hereditary.prenexRaw_bounded_eq_probe' depends on axioms: [propext,
 -/
 #guard_msgs in
 #print axioms Hstar.Hereditary.prenexRaw_bounded_eq_probe
+/--
+info: @Hstar.Hereditary.CastType.fixes_typed : ∀ {m : ℕ} {Γ : Fin m → Bool × Hstar.Hereditary.CastType}
+  {t : Hstar.LambdaKappa m} {a : Hstar.Hereditary.CastType},
+  Hstar.Hereditary.CastType.Typed Γ t true a →
+    ∀ (env : Fin m → Hstar.Observation.Behavior),
+      (∀ (s : Hstar.Observation.Behavior) (i : Fin m),
+          Hstar.Hereditary.CastType.Rel (Γ i).1 (Γ i).2 s (env i) (env i)) →
+        ∀ {g : Hstar.Observation.Behavior},
+          (∀ (r s : Hstar.Observation.Behavior), Hstar.Hereditary.inst g r s = (a.pairAt r s).1) →
+            (Hstar.Observation.Behavior.aConstructor.app g).app (Hstar.LambdaKappa.denote env t) =
+              Hstar.LambdaKappa.denote env t
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.CastType.fixes_typed
+/--
+info: 'Hstar.Hereditary.CastType.fixes_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.CastType.fixes_typed
+/--
+info: @Hstar.Hereditary.castTerm_castGen : ∀ {t : Hstar.Hereditary.CastType},
+  Hstar.Hereditary.CastType.Joinable true t →
+    Hstar.Hereditary.CastGen (Hstar.Hereditary.CodeCombinator.codeGen.app (Hstar.Hereditary.castTerm t))
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.castTerm_castGen
+/--
+info: 'Hstar.Hereditary.castTerm_castGen' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.castTerm_castGen
+/--
+info: Hstar.Hereditary.boxOf_fixes : ∀ (c : Hstar.Observation.Behavior),
+  Hstar.TypeConstruction.IsClosure c →
+    ∀ {v : Hstar.Observation.Behavior},
+      c.app v = v →
+        (Hstar.Observation.Behavior.aConstructor.app (Hstar.Hereditary.boxOfGen c)).app
+            (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.identity)).app v) =
+          ((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.identity)).app v
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.boxOf_fixes
+/--
+info: 'Hstar.Hereditary.boxOf_fixes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.boxOf_fixes
 
 /-! ## ABIND box pairs -/
 

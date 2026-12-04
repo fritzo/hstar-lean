@@ -137,6 +137,9 @@ SECTIONS = [
         "Hstar.Hereditary.CastGen.bot",
         "Hstar.Hereditary.IsCodeGen.castGen",
         "Hstar.Hereditary.prenexRaw_bounded_eq_probe",
+        "Hstar.Hereditary.CastType.fixes_typed",
+        "Hstar.Hereditary.castTerm_castGen",
+        "Hstar.Hereditary.boxOf_fixes",
     ]),
     ("ABIND box pairs", [
         "Hstar.Observation.Behavior.boxPair_exact",

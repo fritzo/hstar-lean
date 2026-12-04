@@ -414,6 +414,27 @@ at `a` gives a fixed point at `b` (`codeRaw_fixed_app`). That holds when
 would need `x <= s_a x` for fixed `x` and admissible sections, which fails
 for concrete exact pairs.
 
+**Inhabitants of casts with closure literals.** Module
+`Hstar.Hereditary.CastInhabitants` adds closure literals to one-variable
+types (`CastType`: the atom, `lit c` for a closure `c`, and arrows). At a
+pair `(r, s)` a literal has retraction and section `(c, c)`
+(`CastType.pairAt`). The combinator term of a type uses
+`LIT c = K <c, c>` beside `VAR` and `ARR` (`castTerm`, `castTerm_apply`).
+Its generator is always a covariant `Fun` (`castTerm_fun`), and a
+`CastGen` when the positive literals on the result spine are strict and
+preserve joins (`castTerm_castGen`). Typed fixedness needs a logical
+relation that depends on polarity: at a positive literal `x` is related to
+`y` when `c x <= y`, at a negative literal when `x <= c y`. The typing
+judgment `CastType.Typed` tracks polarity: arguments and bound variables
+take the opposite polarity, types without literals change polarity freely,
+and bottom and joins are typed where the positive result literals are
+strict and preserve joins. A term typed at a positive type, with free
+variables bound to self-related values, is fixed by A at the generator
+(`CastType.fixes_typed`, `castTerm_fixes_typed`). A variable at a positive
+literal `c` may be bound to any fixed point of `c`, and at a negative
+literal to anything. For example `c v = v` gives
+`A (boxOfGen c) (C I v) = C I v` (`boxOf_fixes`).
+
 ## General typed readback
 
 For `t : Hereditary.TypeCode` and `b : Bohm 0`,
