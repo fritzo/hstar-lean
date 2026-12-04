@@ -841,6 +841,41 @@ only if every context that succeeds on $f$ succeeds on some finite term
 $t:\tau$ with $t\obsle f$.
 \end{theorem}
 
+\paragraph{Payload slots.}
+A simple type may also contain the atom $\I$, a \emph{payload slot},
+whose pair is the identity pair and is not bound by $\A$. An occurrence
+is positive if it lies to the left of an even number of arrows. The
+handlers of a polynomial type have the form
+$\I\to\dots\to\I\to\alpha$, so $T_\sigma$ is the cast at
+$(\I\to\dots\to\I\to\alpha)\to\dots\to\alpha$, and the Church lists
+$\forall\alpha.\,(\I\to\alpha\to\alpha)\to\alpha\to\alpha$ combine a
+payload slot with arguments of variable type. Typed terms may place any
+closed term at a payload slot.
+
+\begin{theorem}[Payload binding]\label{thm:payload}
+Let $\tau$ be a simple type over $\alpha_1,\ldots,\alpha_n$ and $\I$ in
+which every occurrence of $\I$ is positive. Then
+$\forall\alpha_1\ldots\alpha_n.\,\tau$ is a closure that preserves binary
+joins. On every finite closed B\"ohm tree $b$, its value is the
+denotation of an explicit finite term of type $\tau$, and
+$f:\forall\alpha_1\ldots\alpha_n.\,\tau$ if and only if every context
+that succeeds on $f$ succeeds on some finite term $t:\tau$ with
+$t\obsle f$.
+\end{theorem}
+
+Theorems~\ref{thm:poly}, \ref{thm:hereditary} and~\ref{thm:prenex} are
+special cases. Readback keeps a payload together with its own structure
+and replaces each variable free in it by $\top$. At Church lists the cast
+of $\lambda c\,n.\,c\,(\lambda k.\,k)\,(\lambda z.\,n)$ is
+$\lambda c\,n.\,c\,(\lambda k.\,k)\,\top$: the closed payload is kept and
+the misused argument is raised. A misuse at a type whose result is $\I$
+is not observed by any retraction, and it lands in a payload. Unlike
+Theorem~\ref{thm:hereditary}, no single admissible pair attains the cast:
+at $(\I\to\alpha)\to\alpha$ the cast sends $\lambda h.\,h\,h$ to
+$\lambda h.\,h\,\top$. Applied to $\I$ this is $\top$, so one pair
+$(r,s)$ would need $r\,(s\,s)=\top$
+with $r\circ s\obsle\I$, which forces $s=\top$ and then $r\,\top=\bot$.
+
 \subsection{Reduction}
 
 Appendix~\ref{sec:generic} gives a fourth
@@ -1047,7 +1082,8 @@ and $\Fc$, whether or not $f$ is an inhabitant of $\mathrm{B}_2$.
 Of the $81$ monotone tables extending OR, the other $71$ are excluded by
 sequentiality at $\top$: if a function distinguishes two argument pairs, then
 it demands first a coordinate where they differ, and $\top$ in that coordinate
-gives $\top$. For example, no OR returns $\bot$ at both $(\top,\bot)$ and
+gives $\top$. In particular
+$f\,\top\,\top = f\,\top\,\bot\sqcup f\,\bot\,\top$ for every $f\in\D$. For example, no OR returns $\bot$ at both $(\top,\bot)$ and
 $(\bot,\top)$. On $\bot,\K,\Fc$ the ten tables restrict to all four monotone
 extensions of OR, namely the strict, left-first, right-first and parallel
 ones, so join closes Plotkin's gap at this type.
@@ -1359,11 +1395,10 @@ and confluent.
 \begin{enumerate}
 \item Closure and typed readback for nested quantifiers, which bind type
   variables under arrows.
-\item Closure for types with payload slots $\I$ and arguments of variable
-  type, such as $\forall\alpha.\,(\I\to\alpha\to\alpha)\to\alpha\to\alpha$.
-  Finite typed terms with closed payloads are fixed, but at
-  $\forall\alpha.\,(\I\to\alpha)\to\alpha$ no single pair attains the
-  cast of $\lambda h.\,h\,h$.
+\item Closure for types with negative payload slots, such as
+  $\forall\alpha.\,((\I\to\alpha)\to\alpha)\to\alpha$. Finite typed terms
+  with closed payloads are fixed, but the fixed points are no longer
+  described by typed terms: $\lambda x.\,x\,x$ is fixed at $\I\to\I$.
 \item A characterization of the generators $g$ for which $\A\,g$ is a
   closure.
 \item The soundness theorem \eqref{eq:program} for System~F, by a
@@ -1867,6 +1902,21 @@ typed terms is typed and hence fixed. Approximating both arguments of a
 join by finite trees through one observing context therefore gives
 preservation of binary joins.
 
+For Theorem~\ref{thm:payload}, the repair has two extra variables: $P$
+replaces the variables free in a payload, and $M$ replaces each detected
+misuse at a type whose result is a type variable. With $P=M=\top$ the
+repair is typed and bounds the original tree, which gives the upper
+bound. By sequentiality at $\top$ the repair at $P=M=\top$ is the join of
+the repairs at $(\bot,\top)$ and $(\top,\bot)$. The first is attained by
+the tagged ranked pairs of Theorem~\ref{thm:prenex}, with the identity
+pair at $\I$: a payload lies above its copy with $\bot$ for its free
+variables. For the second every type variable receives one exact pair
+$q$ composed with a pair that feeds $N$ arguments $\top$: the
+retraction is $\lambda x.\,q_1\,(x\,\top\dots\top)$ and the section is
+$\lambda y\,z_1\dots z_N.\,q_2\,y$. The constant binders absorb surplus
+and forwarded arguments, forwarding-only binders receive $\top$, and
+density of the exact sections raises $q_2$, and with it $P$, to $\top$.
+
 For Theorem~\ref{thm:readback}, the repair descends along the expected
 type at each lambda. At a variable head it repairs the arguments at the
 variable's domain types, and uses $\eta$-expansion to compare the remaining
@@ -1944,7 +1994,8 @@ Remark~\ref{rem:range} & \lean{pure_range_singleton_or_infinite} \\
 Proposition~\ref{prop:pure-or} & \lean{BoolTables.no_pure_or_above_both}, \lean{pure_sequential} \\
 Theorem~\ref{thm:or} & \lean{BoolTables.or_classification}, \lean{BoolTables.or_greatest}, \\
  & \quad \lean{BoolTables.parallelOr_table}, \lean{BoolTables.inhabitant_ext} \\
-Sequentiality at $\top$ & \lean{top_sequential}, \lean{BoolTables.table_sequential} \\
+Sequentiality at $\top$ & \lean{top_sequential}, \lean{BoolTables.table_sequential}, \\
+ & \quad \lean{Behavior.app_top_top} \\
 Theorem~\ref{thm:plotkin}(i) & \lean{PlotkinFlat.model_embedding} \\
 \quad (ii) & \lean{PlotkinFlat.full_abstraction} \\
 \quad (iii) & \lean{PlotkinFlat.finite_definability}, \lean{finiteEl_iff_compact} \\
@@ -1979,6 +2030,11 @@ Theorem~\ref{thm:prenex} & \lean{Hereditary.prenexRaw_isClosure}, \lean{prenexRa
  & \quad \lean{Hereditary.prenexRaw_finite_eq_repair}, \\
  & \quad \lean{Hereditary.prenexRaw_fixed_iff_typedCover} \\
 \quad inner joins needed & \lean{ChurchNumeral.internalJoin_counterexample} \\
+Theorem~\ref{thm:payload} & \lean{Hereditary.codeRaw_isClosure}, \lean{codeRaw_preservesJoin}, \\
+ & \quad \lean{Hereditary.codeRaw_finite_eq_repair}, \lean{codeRaw_fixed_iff} \\
+\quad special cases & \lean{Hereditary.codeRaw_polyCode}, \lean{codeRaw_ofPrenex} \\
+\quad Church lists & \lean{Hereditary.listCode_isClosure}, \lean{listCode_nestedMisuse} \\
+\quad no single pair & \lean{Hereditary.boox_not_attained} \\
 Coverage at $\alpha\to\alpha$ & \lean{ChurchNumeral.endo_typedOutputCover} \\
 Coverage at $(\alpha\to\alpha)\to\alpha$ & \lean{ChurchNumeral.iterator_to_atom_typedOutputCover} \\
 Theorem~\ref{thm:generic}(i) & \lean{GenericABind.closed_adequacy}, \lean{extended_adequacy} \\
