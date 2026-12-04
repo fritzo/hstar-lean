@@ -24,7 +24,9 @@ the identity at `any`). A join-preserving function is bounded on a
 behavior when it is bounded on a cover of its traces
 (`PreservesJoin.app_le_of_trace_cover`). Every trace of a code cast is a
 trace of one admissible instance (`codeRaw_trace`), and instances compose.
-Hence the cast is idempotent, and it preserves binary joins.
+Hence the cast is idempotent, and it preserves binary joins. Instances
+at admissible assignments are strict, so the cast also preserves the empty
+join (`codeRaw_bot`); together, it preserves all finite joins.
 
 This holds for every code: any number of bound atoms, and `any` at either
 polarity. No readback is used.
@@ -138,6 +140,22 @@ theorem probePair_preservesJoin {n : Nat} {ρ : Fin n → PairData}
     intro x
     rw [sup_app, probe_retract_at, probe_retract_at, probe_retract_at, sup_app, hb]
 
+/-- At an admissible assignment, the retraction of every code is strict. -/
+theorem probePair_retract_bot {n : Nat} {ρ : Fin n → PairData}
+    (hρ : ∀ i, Algebra.Admissible (ρ i).1 (ρ i).2) (t : Code n) :
+    app (probePair (extendAssign ρ) t).1 ⊥ = ⊥ := by
+  induction t with
+  | atom o =>
+    cases o with
+    | none => exact Behavior.identity_apply ⊥
+    | some i =>
+      exact le_antisymm ((app_mono le_rfl _root_.bot_le).trans
+        ((Algebra.admissible_iff _ _).mp (hρ i) ⊥)) _root_.bot_le
+  | arrow a b _ hb =>
+    apply ext
+    intro x
+    rw [probe_retract_at, bot_apply, hb, bot_apply]
+
 /-! ## Closure and join preservation -/
 
 /-- Every code cast is idempotent on its outputs. -/
@@ -165,6 +183,14 @@ theorem codeRaw_isClosure_all {n : Nat} (t : Code n) :
     TypeConstruction.IsClosure (codeRaw t) :=
   TypeConstruction.isClosure_of_extensive_idempotent (codeRaw_extensive t) fun x =>
     le_antisymm (codeRaw_idempotent t x) (codeRaw_extensive t _)
+
+/-- Every code cast is strict: it preserves the empty join. -/
+theorem codeRaw_bot {n : Nat} (t : Code n) : app (codeRaw t) ⊥ = ⊥ := by
+  apply le_antisymm ?_ _root_.bot_le
+  apply codeRaw_le_of_joinPairs t _ _ []
+  intro ρ hρ _
+  simp only [applyList]
+  rw [probePair_retract_bot hρ t]
 
 /-- Every code cast preserves binary joins. -/
 theorem codeRaw_preservesJoin_all {n : Nat} (t : Code n) : PreservesJoin (codeRaw t) := by

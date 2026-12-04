@@ -3,6 +3,8 @@ module
 public import Hstar.Hereditary.CodeNegative
 public import Hstar.Hereditary.CodeClosure
 import Hstar.Hereditary.CodeUniversal
+import Hstar.Hereditary.PrenexClosure
+import Hstar.CallbackObservations
 
 /-!
 # Fixed points and use types at negative payloads
@@ -20,8 +22,10 @@ A value of type `any` is retracted at the type of its use. At
 `(a -> any) -> a -> a`, the term `fun h y => h y y` uses `h y` at type
 `a -> a`, and its cast is `fun h y => C (h y) y`, where `C` is the cast at
 `a -> a` (`codeRaw_mixCode_applyArgTwice`). For the nested use
-`fun h y => h (h y y) y` the same reading gives the upper bound
-`fun h y => C (h (C (h y) y)) y` (`codeRaw_mixCode_nested_le`).
+`fun h y => h (h y y) y` the cast is `fun h y => C (h (C (h y) y)) y`
+(`codeRaw_mixCode_nested`). The lower bound uses one exact tagged pair that
+attains `C` on every finite source up to a weight bound
+(`prenexRaw_bounded_eq_probe`), so it serves both uses at once.
 -/
 
 @[expose] public section
@@ -228,5 +232,61 @@ theorem codeRaw_mixCode_nested_le (h y : Behavior) :
       (endo_instance_le (hρ 0) (app h y) y)
   exact (app_mono le_rfl (app_mono (app_mono le_rfl hin) le_rfl)).trans
     (endo_instance_le (hρ 0) _ y)
+
+/-- The prenex form of `endoCode`. -/
+private def endoPrenex : ProbeType (Fin 1) := .arrow (.atom 0) (.atom 0)
+
+/-- One exact pair attains the cast at `a -> a` on every finite source of
+weight at most `W`. -/
+private theorem endo_bounded {W : Nat} (b : Bohm 0) (hb : b.weight ≤ W) (y : Behavior) :
+    app (app (codeRaw endoCode) (b.denote Fin.elim0)) y =
+      app (Tagged.boundedAssign endoPrenex W 0).1
+        (app (b.denote Fin.elim0) (app (Tagged.boundedAssign endoPrenex W 0).2 y)) := by
+  have he : endoCode = mapAtoms some endoPrenex := rfl
+  rw [he, codeRaw_ofPrenex, prenexRaw_bounded_eq_probe endoPrenex b hb, endoPrenex,
+    probe_retract_at]
+  rfl
+
+/-- The nested use `fun h y => h (h y y) y` casts to the use-type reading
+`fun h y => C (h (C (h y) y)) y`. Both casts at `a -> a` are attained, on
+finite approximations, by one exact tagged pair. -/
+theorem codeRaw_mixCode_nested (h y : Behavior) :
+    app (app (app (codeRaw mixCode) (applyNested.denote Fin.elim0)) h) y =
+      app (app (codeRaw endoCode)
+        (app h (app (app (codeRaw endoCode) (app h y)) y))) y := by
+  apply le_antisymm (codeRaw_mixCode_nested_le h y)
+  apply Observation.Behavior.le_of_context_ne_bot
+  intro c hc
+  obtain ⟨k, hk⟩ := c.represent
+  let C := codeRaw endoCode
+  let ev := evalAt y
+  let G1 := Algebra.comp k (Algebra.comp ev (Algebra.comp C (Algebra.comp h (Algebra.comp ev C))))
+  have hG1 (u : Behavior) : app G1 u = c.act (app (app C (app h (app (app C u) y))) y) := by
+    simp only [G1, ev, Observation.Behavior.comp_apply, evalAt_apply, hk]
+  obtain ⟨b1, hb1, h1⟩ := exists_bohm_of_app_ne_bot G1 (app h y) (by rwa [hG1])
+  rw [hG1] at h1
+  let G2 := Algebra.comp k (Algebra.comp ev C)
+  have hG2 (v : Behavior) : app G2 v = c.act (app (app C v) y) := by
+    simp only [G2, ev, Observation.Behavior.comp_apply, evalAt_apply, hk]
+  obtain ⟨b2, hb2, h2⟩ := exists_bohm_of_app_ne_bot G2 _ (by rwa [hG2])
+  rw [hG2] at h2
+  let W := b1.weight + b2.weight
+  let r := (Tagged.boundedAssign endoPrenex W 0).1
+  let s := (Tagged.boundedAssign endoPrenex W 0).2
+  have hcancel : app r (app s y) = y := Tagged.boundedAssign_cancel endoPrenex W 0 y
+  have hinst := transport_le_codeRaw mixCode (ρ := fun _ => (r, s))
+    (fun _ => Tagged.boundedAssign_admissible endoPrenex W 0) (applyNested.denote Fin.elim0)
+  have hK := app_mono (app_mono hinst (le_refl h)) (le_refl y)
+  rw [mixCode_instance_nested, hcancel] at hK
+  have hin : app (app C (b1.denote Fin.elim0)) y ≤ app r (app (app h y) (app s y)) := by
+    rw [endo_bounded b1 (show b1.weight ≤ W by omega) y]
+    exact app_mono le_rfl (app_mono hb1 le_rfl)
+  have hout : app (app C (b2.denote Fin.elim0)) y ≤
+      app r (app (app h (app r (app (app h y) (app s y)))) (app s y)) := by
+    rw [endo_bounded b2 (show b2.weight ≤ W by omega) y]
+    exact app_mono le_rfl (app_mono (hb2.trans (app_mono le_rfl hin)) le_rfl)
+  intro hz
+  apply h2
+  exact le_antisymm ((c.act_mono (hout.trans hK)).trans_eq hz) _root_.bot_le
 
 end Hstar.Hereditary

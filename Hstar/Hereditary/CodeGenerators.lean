@@ -33,7 +33,7 @@ following theorems). These are the generic rules proposed for pomagma's
 
 Closure and join preservation hold at every code (`codeRaw_isClosure_all`),
 so the relation `IsCodeGen g h` without polarity suffices for them
-(`IsCodeGen.isClosure`, `IsCodeGen.preservesJoin`).
+(`IsCodeGen.isClosure`, `IsCodeGen.preservesJoin`, `IsCodeGen.bot`).
 -/
 
 @[expose] public section
@@ -186,5 +186,12 @@ theorem IsCodeGen.preservesJoin {g h : Behavior} (hc : IsCodeGen g h) :
   obtain ⟨t, e⟩ := hc.exists_code
   rw [aConstructor_eq_codeRaw (fun r s => (e r s).1)]
   exact codeRaw_preservesJoin_all t
+
+/-- A at every code generator is strict. -/
+theorem IsCodeGen.bot {g h : Behavior} (hc : IsCodeGen g h) :
+    app (app aConstructor g) ⊥ = ⊥ := by
+  obtain ⟨t, e⟩ := hc.exists_code
+  rw [aConstructor_eq_codeRaw (fun r s => (e r s).1)]
+  exact codeRaw_bot t
 
 end Hstar.Hereditary

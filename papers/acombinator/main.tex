@@ -883,7 +883,8 @@ Without the polarity condition the first statement still holds.
 \begin{theorem}[Closure at every simple type]\label{thm:alltypes}
 Let $\tau$ be a simple type over $\alpha_1,\ldots,\alpha_n$ and $\I$,
 with $\I$ at any polarity. Then $\forall\alpha_1\ldots\alpha_n.\,\tau$
-is a closure that preserves binary joins.
+is a closure that preserves all finite joins: it is strict and preserves
+binary joins.
 \end{theorem}
 
 The decoder $D_n$ and the safe tests in
@@ -894,7 +895,9 @@ preserves joins, because its argument occurs once, under the retraction
 of the result atom or under the identity at $\I$. Every trace of the cast
 is a trace of one admissible instance, and instances compose, so an
 instance applied to the cast lies below the cast. This is idempotence,
-and join preservation follows in the same way. No readback is needed.
+and join preservation follows in the same way. Strictness holds because
+every admissible retraction is strict: $r\,\bot\obsle r\,(s\,\bot)\obsle\bot$.
+No readback is needed.
 
 The fixed points at a negative payload slot are not the typed covers.
 At $(\alpha\to\I)\to\alpha$ every admissible retraction lies below
@@ -905,7 +908,11 @@ value received at a negative slot is retracted at the type of its use. At
 $(\alpha\to\I)\to\alpha\to\alpha$ the cast sends
 $\lambda h\,y.\,h\,y\,y$ to $\lambda h\,y.\,C\,(h\,y)\,y$, where $C$ is
 the cast at $\alpha\to\alpha$. In particular it returns $y$ at $h=\K\,\I$,
-which is not a convergence test.
+which is not a convergence test. Nested uses are read the same way: the
+cast sends $\lambda h\,y.\,h\,(h\,y\,y)\,y$ to
+$\lambda h\,y.\,C\,(h\,(C\,(h\,y)\,y))\,y$. For the lower bound, one
+exact tagged pair attains $C$ on every finite source up to a given size,
+so a single pair serves both uses.
 
 \subsection{Reduction}
 
@@ -2067,9 +2074,10 @@ Theorem~\ref{thm:payload} & \lean{Hereditary.codeRaw_isClosure}, \lean{codeRaw_p
 \quad Church lists & \lean{Hereditary.listCode_isClosure}, \lean{listCode_nestedMisuse} \\
 \quad no single pair & \lean{Hereditary.boox_not_attained} \\
 Theorem~\ref{thm:alltypes} & \lean{Hereditary.codeRaw_isClosure_all}, \lean{codeRaw_preservesJoin_all}, \\
+ & \quad \lean{Hereditary.codeRaw_bot} \\
  & \quad \lean{Hereditary.aConstructor_le_of_joinPairs} \\
 \quad negative slots & \lean{Hereditary.negAnyCode_fixed_not_typedCover}, \\
- & \quad \lean{Hereditary.codeRaw_mixCode_applyArgTwice} \\
+ & \quad \lean{Hereditary.codeRaw_mixCode_applyArgTwice}, \lean{codeRaw_mixCode_nested} \\
 Coverage at $\alpha\to\alpha$ & \lean{ChurchNumeral.endo_typedOutputCover} \\
 Coverage at $(\alpha\to\alpha)\to\alpha$ & \lean{ChurchNumeral.iterator_to_atom_typedOutputCover} \\
 Theorem~\ref{thm:generic}(i) & \lean{GenericABind.closed_adequacy}, \lean{extended_adequacy} \\

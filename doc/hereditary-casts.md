@@ -321,9 +321,14 @@ Module `Hstar.Hereditary.CodeNegativeFixed` proves the general form of
 this example: for every `h`, the cast of `fun h y => h y y` is
 `fun h y => C (h y) y`, where `C` is the cast at `a -> a`
 (`codeRaw_mixCode_applyArgTwice`). For the nested use
-`fun h y => h (h y y) y`, `codeRaw_mixCode_nested_le` gives the upper
-bound `fun h y => C (h (C (h y) y)) y`. The reverse bound would need one
-pair that attains both casts at once, and it is not proved.
+`fun h y => h (h y y) y`, the cast is `fun h y => C (h (C (h y) y)) y`
+(`codeRaw_mixCode_nested`). The upper bound is `codeRaw_mixCode_nested_le`.
+The lower bound needs one pair that attains both casts at once. It
+approximates `h y` and the outer argument by finite sources `b1` and
+`b2`. The tagged pair `Tagged.boundedAssign t W` is exact and attains the
+prenex cast on every finite source of weight at most `W`
+(`prenexRaw_bounded_eq_probe`), so it serves both sources when `W` is at
+least the sum of their weights.
 
 The fixed points at a negative payload are not the typed covers.
 `CodeTyped.indep` is a logical relation that ignores values of type
@@ -346,8 +351,11 @@ cast need only be checked at such pairs (`aConstructor_le_of_joinPairs`,
 retraction of the result atom or the identity at `any`. Every trace of a
 cast is a trace of one admissible instance (`codeRaw_trace`), and
 instances compose. `PreservesJoin.app_le_of_trace_cover` then bounds an
-instance of the cast by the cast, which is idempotence. Join preservation
-follows in the same way.
+instance of the cast by the cast, which is idempotence. Binary join
+preservation follows in the same way. Every admissible retraction is
+strict, since `r BOT <= r (s BOT) <= BOT`, so every instance and hence the
+cast is strict (`codeRaw_bot`). The cast therefore preserves all finite
+joins, including the empty one.
 
 ## General typed readback
 

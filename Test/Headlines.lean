@@ -1279,6 +1279,16 @@ info: 'Hstar.Hereditary.codeRaw_preservesJoin_all' depends on axioms: [propext, 
 #guard_msgs in
 #print axioms Hstar.Hereditary.codeRaw_preservesJoin_all
 /--
+info: @Hstar.Hereditary.codeRaw_bot : ∀ {n : ℕ} (t : Hstar.Hereditary.Code n), (Hstar.Hereditary.codeRaw t).app ⊥ = ⊥
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_bot
+/--
+info: 'Hstar.Hereditary.codeRaw_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_bot
+/--
 info: @Hstar.Hereditary.IsCodeGen.isClosure : ∀ {g h : Hstar.Observation.Behavior},
   Hstar.Hereditary.IsCodeGen g h → Hstar.TypeConstruction.IsClosure (Hstar.Observation.Behavior.aConstructor.app g)
 -/
@@ -1300,6 +1310,17 @@ info: 'Hstar.Hereditary.IsCodeGen.preservesJoin' depends on axioms: [propext, Cl
 -/
 #guard_msgs in
 #print axioms Hstar.Hereditary.IsCodeGen.preservesJoin
+/--
+info: @Hstar.Hereditary.IsCodeGen.bot : ∀ {g h : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsCodeGen g h → (Hstar.Observation.Behavior.aConstructor.app g).app ⊥ = ⊥
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsCodeGen.bot
+/--
+info: 'Hstar.Hereditary.IsCodeGen.bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsCodeGen.bot
 /--
 info: Hstar.Hereditary.negAnyCode_fixed_not_typedCover : have F :=
   (Hstar.Hereditary.codeRaw Hstar.Hereditary.negAnyCode).app
@@ -1346,6 +1367,37 @@ info: 'Hstar.Hereditary.codeRaw_mixCode_nested_le' depends on axioms: [propext, 
 -/
 #guard_msgs in
 #print axioms Hstar.Hereditary.codeRaw_mixCode_nested_le
+/--
+info: Hstar.Hereditary.codeRaw_mixCode_nested : ∀ (h y : Hstar.Observation.Behavior),
+  (((Hstar.Hereditary.codeRaw Hstar.Hereditary.mixCode).app
+              (Hstar.LambdaKappa.denote Fin.elim0 Hstar.Hereditary.applyNested)).app
+          h).app
+      y =
+    ((Hstar.Hereditary.codeRaw Hstar.Hereditary.endoCode).app
+          (h.app (((Hstar.Hereditary.codeRaw Hstar.Hereditary.endoCode).app (h.app y)).app y))).app
+      y
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_mixCode_nested
+/--
+info: 'Hstar.Hereditary.codeRaw_mixCode_nested' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_mixCode_nested
+/--
+info: @Hstar.Hereditary.prenexRaw_bounded_eq_probe : ∀ {n : ℕ} (t : Hstar.ProbeType (Fin n)) {W : ℕ} (b : Hstar.Bohm 0),
+  b.weight ≤ W →
+    (Hstar.Hereditary.prenexRaw t).app (Hstar.Bohm.denote Fin.elim0 b) =
+      (Hstar.Observation.Behavior.probePair (Hstar.Hereditary.Tagged.boundedAssign t W) t).1.app
+        (Hstar.Bohm.denote Fin.elim0 b)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.prenexRaw_bounded_eq_probe
+/--
+info: 'Hstar.Hereditary.prenexRaw_bounded_eq_probe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.prenexRaw_bounded_eq_probe
 
 /-! ## ABIND box pairs -/
 

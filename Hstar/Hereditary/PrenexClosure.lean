@@ -142,36 +142,66 @@ theorem finiteAssign_admissible (t : ProbeType (Fin n)) (b : Bohm 0) (i : Fin n)
 
 end Tagged
 
-/-- One tagged assignment attains the prenex cast on a finite Böhm source. -/
-theorem prenexRaw_finite_eq_probe {n : Nat} (t : ProbeType (Fin n)) (b : Bohm 0) :
+namespace Tagged
+
+variable {n : Nat}
+
+/-- The layout for finite sources of weight at most `W`. -/
+def boundedLayout (t : ProbeType (Fin n)) (W : Nat) : Layout :=
+  ⟨W + typeSize t, W + 1⟩
+
+/-- The tagged probe assignment used on every finite source of weight at most `W`. -/
+def boundedAssign (t : ProbeType (Fin n)) (W : Nat) : Fin n → PairData :=
+  assign (boundedLayout t W) W
+
+theorem boundedAssign_admissible (t : ProbeType (Fin n)) (W : Nat) (i : Fin n) :
+    Algebra.Admissible (boundedAssign t W i).1 (boundedAssign t W i).2 :=
+  assign_admissible (by simp [boundedLayout]) W i
+
+/-- The bounded tagged pairs are exact. -/
+theorem boundedAssign_cancel (t : ProbeType (Fin n)) (W : Nat) (i : Fin n) (x : Behavior) :
+    app (boundedAssign t W i).1 (app (boundedAssign t W i).2 x) = x :=
+  assign_cancel (by simp [boundedLayout]) W i x
+
+end Tagged
+
+/-- One tagged assignment attains the prenex cast on every finite Böhm
+source of weight at most `W`. -/
+theorem prenexRaw_bounded_eq_probe {n : Nat} (t : ProbeType (Fin n)) {W : Nat} (b : Bohm 0)
+    (hb : b.weight ≤ W) :
     app (prenexRaw t) (b.denote Fin.elim0) =
-      app (probePair (Tagged.finiteAssign t b) t).1 (b.denote Fin.elim0) := by
-  let p := Tagged.finiteLayout t b
-  let k := b.weight
+      app (probePair (Tagged.boundedAssign t W) t).1 (b.denote Fin.elim0) := by
+  let p := Tagged.boundedLayout t W
   let f := b.denote Fin.elim0
-  have hworld : 0 < p.worlds := Tagged.finiteLayout_worlds_pos t b
+  have hworld : 0 < p.worlds := by simp [p, Tagged.boundedLayout]
   apply le_antisymm
   · apply (prenexRaw_head_le_iff t f _ []).mpr
     intro ρ hρ
     let sec : Fin n → Behavior := fun i => (ρ i).2
-    have hrel : RelWith sec t f (Tagged.rProbe p k t f) := by
+    have hrel : RelWith sec t f (Tagged.rProbe p W t f) := by
       apply (rel_iff_args sec t _ _).mpr
       intro xs ys hargs
       rw [Tagged.rProbe_args _ _ _ _ _ hargs.lengths.2]
       let w : Fin p.worlds := ⟨0, hworld⟩
       let enc : Fin 0 → Encoded p := Fin.elim0
-      have hframe : Frame enc (typeSize t) k k w [] := Frame.start le_rfl
-        (by simp [k, p, Tagged.finiteLayout]) le_rfl (fun i => Fin.elim0 i) (fun i => Fin.elim0 i)
+      have hframe : Frame enc (typeSize t) W W w [] := Frame.start le_rfl
+        (by simp [p, Tagged.boundedLayout]) le_rfl (fun i => Fin.elim0 i) (fun i => Fin.elim0 i)
         (fun i => Fin.elim0 i) (fun i => Fin.elim0 i)
-      have h := compare_finite k b Fin.elim0 enc sec t.resultAtom (typeSize t) k w [] hframe
-        (fun i => Fin.elim0 i) le_rfl (domains t) xs ys hargs
+      have h := compare_finite W b Fin.elim0 enc sec t.resultAtom (typeSize t) W w [] hframe
+        (fun i => Fin.elim0 i) hb (domains t) xs ys hargs
         (fun a ha => (domain_size_lt ha).le) (domains_length_le t) (Or.inl rfl)
       have he : (fun i : Fin 0 => (enc i).value) = (Fin.elim0 : Fin 0 → Behavior) :=
         funext (fun i => Fin.elim0 i)
       rw [he] at h
-      exact h.mono_right (observe_lower k none _ w)
+      exact h.mono_right (observe_lower W none _ w)
     exact (rel_probePair t ρ hρ).1 _ _ hrel
-  · exact (prenexRaw_head_le_iff t f _ []).mp le_rfl _ (Tagged.finiteAssign_admissible t b)
+  · exact (prenexRaw_head_le_iff t f _ []).mp le_rfl _ (Tagged.boundedAssign_admissible t W)
+
+/-- One tagged assignment attains the prenex cast on a finite Böhm source. -/
+theorem prenexRaw_finite_eq_probe {n : Nat} (t : ProbeType (Fin n)) (b : Bohm 0) :
+    app (prenexRaw t) (b.denote Fin.elim0) =
+      app (probePair (Tagged.finiteAssign t b) t).1 (b.denote Fin.elim0) :=
+  prenexRaw_bounded_eq_probe t b le_rfl
 
 /-- T3.4, closure half: the prenex cast over any finite number of
 independently bound atoms is a closure on all concrete behaviors. -/
