@@ -463,6 +463,18 @@ pointwise. Nested A at every `CastGenN n` generator is a closure that
 preserves finite joins (`CastGenN.isClosure`, `CastGenN.preservesJoin`,
 `CastGenN.bot`), and `CastGen` is `CastGenN 1` (`CastGen.castGenN`).
 
+**Recursive casts without V.** Module `Hstar.Hereditary.CastRecursion`
+replaces V in recursive closures by a join with I. When `F` sends closures
+to closures, `closedFixedPoint F = Y (V o F)` equals
+`Y (fun t => I | F t)` (`closedFixedPoint_eq_fixed_seedStep`): both least
+fixed points are the join of their iterates from I, and from I both steps
+compute the chain `F^n I` of closures. So `Y (fun t => I | F t)` is a
+closure and unfolds by `F` (`fixed_seedStep_isClosure`,
+`fixed_seedStep_unfold`). The seed matters: `Y I = BOT`. Steps given by A
+at cast generators preserve closures with the recursive variable at any
+polarity (`castGen_recursion`, `castGenN_recursion`); for example
+`mu X. BOX_OF X = Y (fun t => I | A (boxOfGen t))` (`boxOf_recursion`).
+
 ## General typed readback
 
 For `t : Hereditary.TypeCode` and `b : Bohm 0`,

@@ -1720,6 +1720,50 @@ info: 'Hstar.Hereditary.CastGenN.bot' depends on axioms: [propext, Classical.cho
 -/
 #guard_msgs in
 #print axioms Hstar.Hereditary.CastGenN.bot
+/--
+info: Hstar.Hereditary.closedFixedPoint_eq_fixed_seedStep : ∀ (F : Hstar.Observation.Behavior),
+  (∀ (t : Hstar.Observation.Behavior),
+      Hstar.TypeConstruction.IsClosure t → Hstar.TypeConstruction.IsClosure (F.app t)) →
+    Hstar.TypeConstruction.closedFixedPoint F = (Hstar.Hereditary.seedStep F).fixed
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.closedFixedPoint_eq_fixed_seedStep
+/--
+info: 'Hstar.Hereditary.closedFixedPoint_eq_fixed_seedStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.closedFixedPoint_eq_fixed_seedStep
+/--
+info: Hstar.Hereditary.castGen_recursion : ∀ (F : Hstar.Observation.Behavior),
+  (∀ (t : Hstar.Observation.Behavior),
+      Hstar.TypeConstruction.IsClosure t →
+        ∃ g, Hstar.Hereditary.CastGen g ∧ F.app t = Hstar.Observation.Behavior.aConstructor.app g) →
+    Hstar.TypeConstruction.closedFixedPoint F = (Hstar.Hereditary.seedStep F).fixed ∧
+      Hstar.TypeConstruction.IsClosure (Hstar.Hereditary.seedStep F).fixed ∧
+        (Hstar.Hereditary.seedStep F).fixed = F.app (Hstar.Hereditary.seedStep F).fixed
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.castGen_recursion
+/--
+info: 'Hstar.Hereditary.castGen_recursion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.castGen_recursion
+/--
+info: Hstar.Hereditary.boxOf_recursion : Hstar.TypeConstruction.closedFixedPoint Hstar.Hereditary.boxOfStep =
+    (Hstar.Hereditary.seedStep Hstar.Hereditary.boxOfStep).fixed ∧
+  Hstar.TypeConstruction.IsClosure (Hstar.Hereditary.seedStep Hstar.Hereditary.boxOfStep).fixed ∧
+    (Hstar.Hereditary.seedStep Hstar.Hereditary.boxOfStep).fixed =
+      Hstar.Observation.Behavior.aConstructor.app
+        (Hstar.Hereditary.boxOfGen (Hstar.Hereditary.seedStep Hstar.Hereditary.boxOfStep).fixed)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.boxOf_recursion
+/--
+info: 'Hstar.Hereditary.boxOf_recursion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.boxOf_recursion
 
 /-! ## ABIND box pairs -/
 

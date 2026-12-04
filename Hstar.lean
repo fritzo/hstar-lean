@@ -231,6 +231,7 @@ public import Hstar.Hereditary.FunctorialClosure
 public import Hstar.Hereditary.CastInhabitants
 public import Hstar.Hereditary.CastPayloadMaps
 public import Hstar.Hereditary.NestedClosure
+public import Hstar.Hereditary.CastRecursion
 public import Hstar.Hereditary.GeneratorClosure
 public import Hstar.Hereditary.HeadComparison
 public import Hstar.Hereditary.Prenex

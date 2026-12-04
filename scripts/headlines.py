@@ -148,6 +148,9 @@ SECTIONS = [
         "Hstar.Hereditary.CastGenN.isClosure",
         "Hstar.Hereditary.CastGenN.preservesJoin",
         "Hstar.Hereditary.CastGenN.bot",
+        "Hstar.Hereditary.closedFixedPoint_eq_fixed_seedStep",
+        "Hstar.Hereditary.castGen_recursion",
+        "Hstar.Hereditary.boxOf_recursion",
     ]),
     ("ABIND box pairs", [
         "Hstar.Observation.Behavior.boxPair_exact",
