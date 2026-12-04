@@ -913,6 +913,44 @@ of $g$ passes only through $r$ and through strict closures that preserve
 joins, then $\A\,g$ is a closure that preserves finite joins. Closures in
 payload positions are unrestricted.
 
+These generators include types with closure literals, built from
+$\alpha$, closures $c$, and arrows, where a literal has retract and section
+actions $(c,c)$. Their inhabitants are given by a logical relation that
+depends on polarity: at a positive literal $x$ is related to $y$ when
+$c\,x\obsle y$, at a negative one when $x\obsle c\,y$. A term typed at
+such a type, with arguments and bound variables taking the opposite
+polarity, is fixed by the cast when its free variables at positive
+literals are fixed points of $c$. For example, if $c\,v=v$ then the box
+$\lambda k.\,k\,v$ is fixed by $\A\,(\lambda r\,s.\,(c\to s)\to r)$.
+Literals can also be moved out of the cast. The instance at $(r,s)$
+factors as the instance of the type with every literal replaced by $\I$,
+after the instance at $(\I,\I)$, which maps each literal over its payload
+positions. A cast at a generator whose instances all end with one map $M$
+is the cast at the remaining generator after $M$, so
+\[
+  \A\,(\lambda r\,s.\,(c\to s)\to r)
+  \;=\; \A\,(\lambda r\,s.\,(\I\to s)\to r)\circ\bigl((c\to\I)\to\I\bigr),
+\]
+and in general the cast is a code cast after a payload map. The criterion
+extends to generators of $n$ pairs bound by nested binders,
+$\A\,r_1\,s_1.\,\cdots\A\,r_n\,s_n.\,g\,r_1\,s_1\ldots r_n\,s_n$, which is
+the join over admissible assignments; at codes it is the simultaneous
+cast.
+
+Recursive types built from such casts need no $\V$. If $F$ maps closures
+to closures, then
+\begin{equation}\label{eq:seed}
+  \mu_\V F \;=\; \Y\,(\lambda t.\ \I\sqcup F\,t),
+\end{equation}
+since both least fixed points are the joins of their iterates from $\I$,
+and from $\I$ both steps compute the chain of closures $F^n\,\I$. The seed
+matters: $\Y\,\I=\bot$, while $\mu_\V\I=\I$. A step $\lambda t.\,\A\,(g\,t)$
+whose generator is functorial as above, with $t$ as a closure literal at
+any polarity, maps closures to closures. So, for example, the recursive
+box $\mu X.\,\A\,(\lambda r\,s.\,(X\to s)\to r)$ is
+$\Y\,(\lambda t.\,\I\sqcup\A\,(\lambda r\,s.\,(t\to s)\to r))$, computed
+with a join in place of the infinite join $\V$.
+
 Since the polarity condition is gone, codes need no side condition, and
 three constants suffice to write them. A code term maps the pair
 $\langle r,s\rangle$ to the pair of the retract and section actions:
@@ -924,8 +962,41 @@ corresponding code, and so is a closure that preserves finite joins.
 
 Covers by typed terms are closed under application. So when the domain
 $\sigma$ contains no $\I$, applying a fixed point at $\sigma\to\tau$ to a
-fixed point at $\sigma$ gives a fixed point at $\tau$. When $\sigma$
-contains $\I$ this application rule is open.
+fixed point at $\sigma$ gives a fixed point at $\tau$. The rule holds at
+every type with one bound variable, with $\I$ at any polarity.
+
+\begin{theorem}[Application]\label{thm:app}
+Let $\sigma$ and $\tau$ be simple types over $\alpha$ and $\I$. If
+$f : \forall\alpha.\,\sigma\to\tau$ and $x:\forall\alpha.\,\sigma$, then
+$f\,x : \forall\alpha.\,\tau$.
+\end{theorem}
+
+With $(r,s)$ the pair of $\alpha$, write $r_\sigma, s_\sigma$ for the
+retract and section actions at $\sigma$. Since $f$ is fixed,
+$r_\tau\,(f\,(s_\sigma\,x))\obsle f\,x$ for every admissible pair, so
+it would suffice that $x\obsle s_\sigma\,x$. Since $x$ is fixed,
+$r_\sigma\,x\obsle x$, and the inequality would follow from
+$\I\obsle s\circ r$, which concrete admissible pairs need not satisfy.
+The generic pair of Appendix~\ref{sec:generic} does satisfy it
+(Corollary~\ref{cor:galois}), and the unit lifts through arrows, since
+$s_{\sigma\to\tau}\circ r_{\sigma\to\tau}$ is the arrow of the units at
+$\sigma$ and $\tau$. Hence $r_\tau\,(f\,x)\obsle_\nu f\,x$ for the generic
+pair. The machine opens the binder of the cast at $\tau$ with a fresh
+pair, so the cast at $\tau$ sends $f\,x$ below $f\,x$, and on closed terms
+$\obsle_\nu$ agrees with $\obsle$. Several bound variables need nested
+binders and are not yet treated.
+
+Two families admit a proof by a logical relation instead. Call $x$
+\emph{self-related} at $\tau$ if it is related to itself by the logical relation of
+Section~\ref{sec:binding}, with the identity at $\I$, for every section at
+$\alpha$. Self-related values are fixed and are closed
+under application. Fixed points are self-related when $\I$ occurs only
+positively, since the relation passes from typed terms to the values they
+cover, and when $\alpha$ occurs only positively, since every admissible
+retraction lies below $\Div$ and the cast is the single instance at
+$(\Div,\bot)$. Whether every fixed point is self-related is open. For every
+type, fixed points are related to themselves at the section of each Galois
+connection, where the relation is the graph of the retraction.
 
 The fixed points at a negative payload slot are not the typed covers.
 At $(\alpha\to\I)\to\alpha$ every admissible retraction lies below
@@ -1055,7 +1126,7 @@ A type & a retract or closure & a closure \\
 Type of types & $\V$ & $\V$ \\
 Basic types & from integer tags, case by case & $\A\,g_\sigma$, uniformly in $\sigma$ \\
 Join of two values & raised to $\top$ & kept (polynomial) or raised to $\top$ (exact) \\
-Recursive types & $\Y\,F$, if $F$ preserves closures & $\Y\,(\V\circ F)$, always \\
+Recursive types & $\Y\,F$, if $F$ preserves closures & $\Y\,(\V\circ F)$, always; $\Y\,(\I\sqcup F)$ if $F$ preserves closures \\
 Reasoning & a proof theory proposed, after LCF & three Horn clauses; Lean \\
 \bottomrule
 \end{tabular}
@@ -1462,9 +1533,13 @@ and confluent.
 \item Closure and typed readback for nested quantifiers, which bind type
   variables under arrows.
 \item A description of the fixed points at types with negative payload
-  slots, such as $\forall\alpha.\,(\alpha\to\I)\to\alpha$. These types
-  are closures (Theorem~\ref{thm:alltypes}), but their fixed points are
-  not the typed covers: $\lambda h.\,\Div\,(h\,\top)$ is fixed there.
+  slots, such as $\forall\alpha.\,(\alpha\to\I)\to\alpha\to\alpha$. These
+  types are closures (Theorem~\ref{thm:alltypes}) and are closed under
+  application (Theorem~\ref{thm:app}), but their fixed points are not the
+  typed covers: $\lambda h.\,\Div\,(h\,\top)$ is fixed at
+  $\forall\alpha.\,(\alpha\to\I)\to\alpha$. Is every fixed point
+  self-related?
+\item The application rule for several bound variables.
 \item A characterization of the generators $g$ for which $\A\,g$ is a
   closure.
 \item The soundness theorem \eqref{eq:program} for System~F, by a
@@ -2108,6 +2183,18 @@ Theorem~\ref{thm:alltypes} & \lean{Hereditary.codeRaw_isClosure_all}, \lean{code
  & \quad \lean{Hereditary.aConstructor_le_of_joinPairs} \\
 \quad negative slots & \lean{Hereditary.negAnyCode_fixed_not_typedCover}, \\
  & \quad \lean{Hereditary.codeRaw_mixCode_applyArgTwice}, \lean{codeRaw_mixCode_nested} \\
+Theorem~\ref{thm:app} & \lean{Hereditary.codeRaw_fixed_app_all}, \\
+ & \quad \lean{Hereditary.GenericCast.unit_le}, \lean{GenericCast.less_bind_of_open} \\
+\quad self-related values & \lean{Hereditary.SelfRel.fixed}, \lean{SelfRel.app}, \\
+ & \quad \lean{Hereditary.selfRel_of_typedCover}, \lean{selfRel_of_boundAt}, \\
+ & \quad \lean{Hereditary.rel_of_fixed_galois}, \lean{codeRaw_app_galois_le} \\
+Closure literals, inhabitants & \lean{Hereditary.CastType.fixes_typed}, \lean{boxOf_fixes}, \\
+ & \quad \lean{Hereditary.castTerm_castGen} \\
+Payload maps & \lean{Hereditary.aConstructor_comp_right}, \lean{aConstructor_castTerm}, \\
+ & \quad \lean{Hereditary.boxOf_payloadMap} \\
+Nested binders & \lean{Hereditary.nestA_eq_codeRaw}, \lean{CastGenN.isClosure} \\
+Recursion \eqref{eq:seed} & \lean{Hereditary.closedFixedPoint_eq_fixed_seedStep}, \\
+ & \quad \lean{Hereditary.castGen_recursion}, \lean{boxOf_recursion} \\
 Coverage at $\alpha\to\alpha$ & \lean{ChurchNumeral.endo_typedOutputCover} \\
 Coverage at $(\alpha\to\alpha)\to\alpha$ & \lean{ChurchNumeral.iterator_to_atom_typedOutputCover} \\
 Theorem~\ref{thm:generic}(i) & \lean{GenericABind.closed_adequacy}, \lean{extended_adequacy} \\
