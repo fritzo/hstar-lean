@@ -357,6 +357,21 @@ strict, since `r BOT <= r (s BOT) <= BOT`, so every instance and hence the
 cast is strict (`codeRaw_bot`). The cast therefore preserves all finite
 joins, including the empty one.
 
+**Generators that are not codes.** The same argument applies to any A
+generator (module `Hstar.Hereditary.GeneratorClosure`). A at `g` is a
+closure when some admissible instance lies above I, and the instances at
+admissible pairs whose retraction preserves joins themselves preserve
+binary joins and absorb mixed composites (`isClosure_aBind_of_joinPairs`).
+The older criterion `isClosure_aBind_of_mixed_absorption` asks for join
+preservation at every admissible pair. Join preservation and strictness of
+A follow from the same premises at join-preserving pairs
+(`aBind_preservesJoin_of_joinPairs`, `aBind_bot_of_joinPairs`). For
+example, boxes whose payload is cast by a closure `c`, with generator
+`fun r s => (c -> s) -> r`, give a closure that preserves finite joins
+(`boxOf_isClosure`, `boxOf_preservesJoin`, `boxOf_bot`). At `c = I` this is
+BOOX. For other closures `c` the generator is not a code, and its instances
+preserve joins only when the retraction does.
+
 ## General typed readback
 
 For `t : Hereditary.TypeCode` and `b : Bohm 0`,

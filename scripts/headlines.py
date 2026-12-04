@@ -123,6 +123,9 @@ SECTIONS = [
         "Hstar.Hereditary.codeRaw_mixCode_applyArgTwice",
         "Hstar.Hereditary.codeRaw_mixCode_nested_le",
         "Hstar.Hereditary.codeRaw_mixCode_nested",
+        "Hstar.Hereditary.isClosure_aBind_of_joinPairs",
+        "Hstar.Hereditary.aBind_preservesJoin_of_joinPairs",
+        "Hstar.Hereditary.boxOf_isClosure",
         "Hstar.Hereditary.prenexRaw_bounded_eq_probe",
     ]),
     ("ABIND box pairs", [
