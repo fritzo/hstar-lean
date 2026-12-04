@@ -216,6 +216,7 @@ public import Hstar.Hereditary.Closure
 public import Hstar.Hereditary.CodeClosure
 public import Hstar.Hereditary.CodeMisuse
 public import Hstar.Hereditary.CodePayload
+public import Hstar.Hereditary.CodeGenerators
 public import Hstar.Hereditary.CodeReadback
 public import Hstar.Hereditary.CodeRepair
 public import Hstar.Hereditary.Codes

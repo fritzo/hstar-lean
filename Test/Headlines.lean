@@ -1108,6 +1108,56 @@ info: 'Hstar.Hereditary.listCode_nestedMisuse' depends on axioms: [propext, Clas
 -/
 #guard_msgs in
 #print axioms Hstar.Hereditary.listCode_nestedMisuse
+/--
+info: @Hstar.Hereditary.IsCode.exists_code : ∀ {pol : Bool} {g h : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsCode pol g h →
+    ∃ t,
+      Hstar.Hereditary.Code.AnyAt pol t ∧
+        ∀ (r s : Hstar.Observation.Behavior),
+          (g.app r).app s = (Hstar.Hereditary.codePairAt t r s).1 ∧
+            (h.app r).app s = (Hstar.Hereditary.codePairAt t r s).2
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsCode.exists_code
+/--
+info: 'Hstar.Hereditary.IsCode.exists_code' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsCode.exists_code
+/--
+info: @Hstar.Hereditary.aConstructor_eq_codeRaw : ∀ {t : Hstar.Hereditary.Code 1} {g : Hstar.Observation.Behavior},
+  (∀ (r s : Hstar.Observation.Behavior), (g.app r).app s = (Hstar.Hereditary.codePairAt t r s).1) →
+    Hstar.Observation.Behavior.aConstructor.app g = Hstar.Hereditary.codeRaw t
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.aConstructor_eq_codeRaw
+/--
+info: 'Hstar.Hereditary.aConstructor_eq_codeRaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.aConstructor_eq_codeRaw
+/--
+info: @Hstar.Hereditary.IsCode.isClosure : ∀ {g h : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsCode true g h → Hstar.TypeConstruction.IsClosure (Hstar.Observation.Behavior.aConstructor.app g)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsCode.isClosure
+/--
+info: 'Hstar.Hereditary.IsCode.isClosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsCode.isClosure
+/--
+info: @Hstar.Hereditary.IsCode.preservesJoin : ∀ {g h : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsCode true g h → (Hstar.Observation.Behavior.aConstructor.app g).PreservesJoin
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsCode.preservesJoin
+/--
+info: 'Hstar.Hereditary.IsCode.preservesJoin' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsCode.preservesJoin
 
 /-! ## ABIND box pairs -/
 
