@@ -1610,6 +1610,50 @@ info: 'Hstar.Hereditary.boxOf_fixes' depends on axioms: [propext, Classical.choi
 -/
 #guard_msgs in
 #print axioms Hstar.Hereditary.boxOf_fixes
+/--
+info: @Hstar.Hereditary.aConstructor_comp_right : ∀ {g h M : Hstar.Observation.Behavior},
+  (∀ (r s : Hstar.Observation.Behavior),
+      Hstar.Hereditary.inst g r s = Hstar.Algebra.comp (Hstar.Hereditary.inst h r s) M) →
+    Hstar.Observation.Behavior.aConstructor.app g = Hstar.Algebra.comp (Hstar.Observation.Behavior.aConstructor.app h) M
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.aConstructor_comp_right
+/--
+info: 'Hstar.Hereditary.aConstructor_comp_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.aConstructor_comp_right
+/--
+info: Hstar.Hereditary.aConstructor_castTerm : ∀ (t : Hstar.Hereditary.CastType),
+  Hstar.Observation.Behavior.aConstructor.app
+      (Hstar.Hereditary.CodeCombinator.codeGen.app (Hstar.Hereditary.castTerm t)) =
+    Hstar.Algebra.comp (Hstar.Hereditary.codeRaw t.toCode)
+      (t.pairAt (Hstar.Algebra.denote Hstar.Term.identity) (Hstar.Algebra.denote Hstar.Term.identity)).1
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.aConstructor_castTerm
+/--
+info: 'Hstar.Hereditary.aConstructor_castTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.aConstructor_castTerm
+/--
+info: Hstar.Hereditary.boxOf_payloadMap : ∀ (c : Hstar.Observation.Behavior),
+  Hstar.TypeConstruction.IsClosure c →
+    Hstar.Observation.Behavior.aConstructor.app (Hstar.Hereditary.boxOfGen c) =
+      Hstar.Algebra.comp
+        (Hstar.Observation.Behavior.aConstructor.app
+          (Hstar.Hereditary.boxOfGen (Hstar.Algebra.denote Hstar.Term.identity)))
+        (Hstar.TypeConstruction.arrow (Hstar.TypeConstruction.arrow c (Hstar.Algebra.denote Hstar.Term.identity))
+          (Hstar.Algebra.denote Hstar.Term.identity))
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.boxOf_payloadMap
+/--
+info: 'Hstar.Hereditary.boxOf_payloadMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.boxOf_payloadMap
 
 /-! ## ABIND box pairs -/
 

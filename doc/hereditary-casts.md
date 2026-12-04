@@ -435,6 +435,20 @@ literal `c` may be bound to any fixed point of `c`, and at a negative
 literal to anything. For example `c v = v` gives
 `A (boxOfGen c) (C I v) = C I v` (`boxOf_fixes`).
 
+**Moving closure literals out of a cast.** Module
+`Hstar.Hereditary.CastPayloadMaps` shows that A at the generator of a cast
+type is the code cast of its erasure after a payload map. A cast type acts
+functorially on two independent pairs, the atom's pair and each literal's
+`(c, c)`, so every instance factors as
+`ret t (r, s) = ret (erase t) (r, s) o ret t (I, I)`
+(`CastType.pairAt_factor`), where `erase t` replaces every literal by `I`.
+When every instance of `g` ends with the same map `M`,
+`A g = A h o M` (`aConstructor_comp_right`). Hence
+`A (gen t) = codeRaw (erase t) o ret t (I, I)` (`aConstructor_castTerm`).
+For boxes, `A (boxOfGen c) = A (boxOfGen I) o ((c -> I) -> I)`
+(`boxOf_payloadMap`): the payload is cast by `c` on the way in, and the
+rest is the code cast.
+
 ## General typed readback
 
 For `t : Hereditary.TypeCode` and `b : Bohm 0`,

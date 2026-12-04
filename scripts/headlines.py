@@ -140,6 +140,9 @@ SECTIONS = [
         "Hstar.Hereditary.CastType.fixes_typed",
         "Hstar.Hereditary.castTerm_castGen",
         "Hstar.Hereditary.boxOf_fixes",
+        "Hstar.Hereditary.aConstructor_comp_right",
+        "Hstar.Hereditary.aConstructor_castTerm",
+        "Hstar.Hereditary.boxOf_payloadMap",
     ]),
     ("ABIND box pairs", [
         "Hstar.Observation.Behavior.boxPair_exact",
