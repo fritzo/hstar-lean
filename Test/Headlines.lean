@@ -1468,6 +1468,33 @@ info: 'Hstar.Hereditary.IsCodeTerm.isClosure' depends on axioms: [propext, Class
 #guard_msgs in
 #print axioms Hstar.Hereditary.IsCodeTerm.isClosure
 /--
+info: @Hstar.Hereditary.CodeTypedCover.app : ∀ {n : ℕ} {a b : Hstar.Hereditary.Code n} {f x : Hstar.Observation.Behavior},
+  Hstar.Hereditary.CodeTypedCover (Hstar.ProbeType.arrow a b) f →
+    Hstar.Hereditary.CodeTypedCover a x → Hstar.Hereditary.CodeTypedCover b (f.app x)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.CodeTypedCover.app
+/--
+info: 'Hstar.Hereditary.CodeTypedCover.app' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.CodeTypedCover.app
+/--
+info: @Hstar.Hereditary.codeRaw_fixed_app : ∀ {n : ℕ} {a b : Hstar.Hereditary.Code n},
+  Hstar.Hereditary.Code.Positive (Hstar.ProbeType.arrow a b) →
+    a.Positive →
+      ∀ {f x : Hstar.Observation.Behavior},
+        (Hstar.Hereditary.codeRaw (Hstar.ProbeType.arrow a b)).app f = f →
+          (Hstar.Hereditary.codeRaw a).app x = x → (Hstar.Hereditary.codeRaw b).app (f.app x) = f.app x
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_fixed_app
+/--
+info: 'Hstar.Hereditary.codeRaw_fixed_app' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_fixed_app
+/--
 info: @Hstar.Hereditary.prenexRaw_bounded_eq_probe : ∀ {n : ℕ} (t : Hstar.ProbeType (Fin n)) {W : ℕ} (b : Hstar.Bohm 0),
   b.weight ≤ W →
     (Hstar.Hereditary.prenexRaw t).app (Hstar.Bohm.denote Fin.elim0 b) =

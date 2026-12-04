@@ -129,6 +129,8 @@ SECTIONS = [
         "Hstar.Hereditary.codeTerm_apply",
         "Hstar.Hereditary.aConstructor_codeGen",
         "Hstar.Hereditary.IsCodeTerm.isClosure",
+        "Hstar.Hereditary.CodeTypedCover.app",
+        "Hstar.Hereditary.codeRaw_fixed_app",
         "Hstar.Hereditary.prenexRaw_bounded_eq_probe",
     ]),
     ("ABIND box pairs", [

@@ -385,6 +385,19 @@ generator of each of its terms is a closure that preserves finite joins
 So a context-free grammar over three constants samples the one-variable
 codes, with `any` at either polarity.
 
+**Applying fixed points.** Module `Hstar.Hereditary.CodeApplication`
+proves that covers by code-typed terms are closed under application, for
+every code (`CodeTypedCover.app`). Covers are fixed by the cast
+(`codeRaw_fixes_of_typedCover`), so when the fixed points at `a -> b` and
+at `a` are the covers, applying a fixed point at `a -> b` to a fixed point
+at `a` gives a fixed point at `b` (`codeRaw_fixed_app`). That holds when
+`a -> b` and `a` are both positive, that is, when `a` has no `any`.
+`codeRaw_app_fixed` states the same for cast outputs. When `a` contains
+`any`, its fixed points need not be covers
+(`negAnyCode_fixed_not_typedCover`), and the rule is open. A direct proof
+would need `x <= s_a x` for fixed `x` and admissible sections, which fails
+for concrete exact pairs.
+
 ## General typed readback
 
 For `t : Hereditary.TypeCode` and `b : Bohm 0`,

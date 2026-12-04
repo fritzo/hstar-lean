@@ -915,6 +915,11 @@ For every term $c$ of the grammar $c::=\mathsf{VAR}\mid\mathsf{ANY}\mid\mathsf{A
 $\A\,(\lambda r\,s.\,\pi_1(c\,\langle r,s\rangle))$ is the cast at the
 corresponding code, and so is a closure that preserves finite joins.
 
+Covers by typed terms are closed under application. So when the domain
+$\sigma$ contains no $\I$, applying a fixed point at $\sigma\to\tau$ to a
+fixed point at $\sigma$ gives a fixed point at $\tau$. When $\sigma$
+contains $\I$ this application rule is open.
+
 The fixed points at a negative payload slot are not the typed covers.
 At $(\alpha\to\I)\to\alpha$ every admissible retraction lies below
 $\Div$, and the cast sends $\lambda h.\,h\,\top$ to
@@ -2091,7 +2096,7 @@ Theorem~\ref{thm:payload} & \lean{Hereditary.codeRaw_isClosure}, \lean{codeRaw_p
 \quad no single pair & \lean{Hereditary.boox_not_attained} \\
 Theorem~\ref{thm:alltypes} & \lean{Hereditary.codeRaw_isClosure_all}, \lean{codeRaw_preservesJoin_all}, \\
  & \quad \lean{Hereditary.codeRaw_bot}, \lean{isClosure_aBind_of_joinPairs}, \lean{boxOf_isClosure}, \\
- & \quad \lean{Hereditary.IsCodeTerm.isClosure} \\
+ & \quad \lean{Hereditary.IsCodeTerm.isClosure}, \lean{codeRaw_fixed_app} \\
  & \quad \lean{Hereditary.aConstructor_le_of_joinPairs} \\
 \quad negative slots & \lean{Hereditary.negAnyCode_fixed_not_typedCover}, \\
  & \quad \lean{Hereditary.codeRaw_mixCode_applyArgTwice}, \lean{codeRaw_mixCode_nested} \\

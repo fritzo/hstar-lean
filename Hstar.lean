@@ -213,6 +213,7 @@ public import Hstar.Head.Specialization
 public import Hstar.Head.SpineInversion
 public import Hstar.Hereditary.Casts
 public import Hstar.Hereditary.Closure
+public import Hstar.Hereditary.CodeApplication
 public import Hstar.Hereditary.CodeClosure
 public import Hstar.Hereditary.CodeCombinators
 public import Hstar.Hereditary.CodeMisuse
