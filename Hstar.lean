@@ -214,6 +214,10 @@ public import Hstar.Head.SpineInversion
 public import Hstar.Hereditary.Casts
 public import Hstar.Hereditary.Closure
 public import Hstar.Hereditary.CodeClosure
+public import Hstar.Hereditary.CodeMisuse
+public import Hstar.Hereditary.CodePayload
+public import Hstar.Hereditary.CodeReadback
+public import Hstar.Hereditary.CodeRepair
 public import Hstar.Hereditary.Codes
 public import Hstar.Hereditary.Coverage
 public import Hstar.Hereditary.Forwarding

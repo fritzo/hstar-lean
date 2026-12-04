@@ -1025,6 +1025,76 @@ info: 'Hstar.Hereditary.boox_not_attained' depends on axioms: [propext, Classica
 -/
 #guard_msgs in
 #print axioms Hstar.Hereditary.boox_not_attained
+/--
+info: Hstar.Observation.Behavior.app_top_top : ∀ (f : Hstar.Observation.Behavior),
+  (f.app ⊤).app ⊤ = (f.app ⊤).app ⊥ ⊔ (f.app ⊥).app ⊤
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.app_top_top
+/--
+info: 'Hstar.Observation.Behavior.app_top_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.app_top_top
+/--
+info: @Hstar.Hereditary.codeRaw_finite_eq_repair : ∀ {n : ℕ} (t : Hstar.Hereditary.Code n),
+  t.Positive →
+    ∀ (b : Hstar.Bohm 0),
+      (Hstar.Hereditary.codeRaw t).app (Hstar.Bohm.denote Fin.elim0 b) =
+        Hstar.LambdaKappa.denote Fin.elim0 (Hstar.Hereditary.codeRepair t b)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_finite_eq_repair
+/--
+info: 'Hstar.Hereditary.codeRaw_finite_eq_repair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_finite_eq_repair
+/--
+info: @Hstar.Hereditary.codeRaw_isClosure : ∀ {n : ℕ} (t : Hstar.Hereditary.Code n),
+  t.Positive → Hstar.TypeConstruction.IsClosure (Hstar.Hereditary.codeRaw t)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_isClosure
+/--
+info: 'Hstar.Hereditary.codeRaw_isClosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_isClosure
+/--
+info: @Hstar.Hereditary.codeRaw_preservesJoin : ∀ {n : ℕ} (t : Hstar.Hereditary.Code n),
+  t.Positive → (Hstar.Hereditary.codeRaw t).PreservesJoin
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_preservesJoin
+/--
+info: 'Hstar.Hereditary.codeRaw_preservesJoin' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_preservesJoin
+/--
+info: @Hstar.Hereditary.codeRaw_fixed_iff : ∀ {n : ℕ} (t : Hstar.Hereditary.Code n),
+  t.Positive →
+    ∀ (f : Hstar.Observation.Behavior), (Hstar.Hereditary.codeRaw t).app f = f ↔ Hstar.Hereditary.CodeTypedCover t f
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_fixed_iff
+/--
+info: 'Hstar.Hereditary.codeRaw_fixed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_fixed_iff
+/--
+info: Hstar.Hereditary.listCode_isClosure : Hstar.TypeConstruction.IsClosure
+  (Hstar.Hereditary.codeRaw Hstar.Hereditary.listCode)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.listCode_isClosure
+/--
+info: 'Hstar.Hereditary.listCode_isClosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.listCode_isClosure
 
 /-! ## ABIND box pairs -/
 

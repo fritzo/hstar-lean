@@ -238,39 +238,49 @@ density. One pair `(r, s)` gives `r (s s) ≤ s`, which forces `s = TOP`
 and then `r TOP = BOT`. So `prenexRaw_isClosure_of_attains` cannot be
 extended to payload codes, and closure needs density.
 
-**Open: mixed codes.** Closure and finite readback remain open for codes
-which combine payload atoms with arguments of atom type, such as Church
-lists `(any -> a -> a) -> a -> a`. The expected readback keeps the typed
-skeleton, replaces each detected misuse by TOP, and replaces every
-variable free in a payload by TOP. Admissibility only requires
-`r ∘ s ≤ I`, which leaves room for simple probes. For example a hand
-computation shows that `λc n. λz. c z (λw. n) z` reaches its expected
-readback `λc n. c TOP TOP` with one pair: the section puts its value in
-the second of three slots, and the retraction feeds `TOP, I, TOP`.
+**Positive payload codes.** For every code whose payload atom `any`
+occurs only positively, over any number of bound atoms,
+`codeRaw_finite_eq_repair` proves exact finite readback:
+`codeRaw t b = codeRepair t b` on every finite Böhm tree `b`.
+`codeReadback` then feeds `codeRaw_of_readback`, which gives closure
+(`codeRaw_isClosure`), preservation of binary joins
+(`codeRaw_preservesJoin`), typed output coverage (`codeRaw_typedCover`)
+and the classification of fixed points by code-typed covers
+(`codeRaw_fixed_iff`). Church lists `(any -> a -> a) -> a -> a` are an
+instance (`listCode_isClosure`).
 
-`Observation.Behavior.app_top_top` (module `Hstar.TopSplit`) proves
-`f TOP TOP = f TOP BOT ⊔ f BOT TOP` for every behavior `f`. The first
-TOP that reaches head position decides convergence. So the lower bound
-for an expected readback splits into one obligation per group of TOP
-subterms:
+The readback `codeRepair` (module `Hstar.Hereditary.CodeRepair`) follows
+the one-atom repair, with two extra variables in the output context.
+Variable `P` fills payloads and variable `M` fills detected misuse.
 
-* Payload TOPs, with misuse sites lowered to BOT. The polynomial proof
-  handles this case (`Polynomial.head_round_lower`): an exact pair
-  composed with `lowerRaiseIter k` absorbs the answer binders and feeds
-  them TOP, and exact-section density raises payload uses of sections.
-  The same composite should apply to every positive payload code.
-* Misuse TOPs, with payload variables lowered to BOT. The payload
-  skeleton remains. In `λc n. c (λk. k) (λz. n)` the expected readback
-  `λc n. c (λk. k) TOP` contains one TOP, so nothing splits. An instance
-  that erases payloads, such as the retraction BOT at `any`, loses the
-  closed payload `λk. k`. Some instance with the identity at `any` must
-  reject the nested misuse `λz. n`.
+* At an `any` position the source subtree is kept. Each of its free
+  variables is replaced by `fun z1 ... zk => P BOT`, where `k` is the
+  arity of the variable's type plus a padding `N`.
+* A head at a type ending in `any` is eta-expanded. Its value lands in a
+  payload and is filled through `P`.
+* Misuse at a type whose result atom is `any` is not observed by any
+  retraction, because the pair at `any` is the identity. It is filled
+  through `P` as well, never through `M`.
 
-The remaining step is the second case in general: a lower bound for the
-ranked tagged probe with the identity pair at `any`. Payload arguments
-reach only free outer variables through the sections, so they should be
-inert in the comparison. Proving this means porting `repairTree_lower`
-and its forwarding frames from one-atom types to codes.
+With `P = M = TOP` the readback is code-typed (`CForm.subst`) and lies
+above the source (`crepair_upper`). This gives the upper bound by typed
+fixedness. `Observation.Behavior.app_top_top` (module `Hstar.TopSplit`)
+proves `f TOP TOP = f TOP BOT ⊔ f BOT TOP`. So the lower bound splits into
+two halves:
+
+* Misuse at TOP, payloads at BOT (`CodeMisuse.crepair_lower`). This is a
+  port of `repairTree_lower`. The tagged ranked probe of
+  `PrenexClosure` keeps the identity at `any`. A payload lies above its
+  BOT-filled copy in every environment, so the payloads do not interfere
+  with the comparison.
+* Payloads at TOP, misuse at BOT (`CodePayload.crepair_payload_lower`).
+  Every bound atom receives one exact pair `q` composed with `N` TOP
+  feedings. Forwarding-only binders receive TOP, and surplus or
+  eta-forwarded arguments are absorbed by the constant binders of the
+  section. Exact-section density then raises `q.2` to TOP.
+
+Single assignments still fail (`boox_not_attained`). The join of the two
+halves is what attains the cast.
 
 ## General typed readback
 

@@ -16,8 +16,10 @@ classifies the fixed points. See [hereditary casts](hereditary-casts.md#prenex-b
 Finite code-typed terms are fixed for every code (`codeRaw_fixes_typed`).
 Prenex, one-atom and polynomial casts are instances. A finite typed
 readback gives closure and join preservation (`codeRaw_of_readback`).
-No single assignment attains a payload code (`boox_not_attained`). Mixed
-codes remain open as T3.5. See
+No single assignment attains a payload code (`boox_not_attained`), but
+T3.5 is proved: for every code with positive payloads,
+`codeRaw_finite_eq_repair` gives exact finite readback, and closure, join
+preservation and typed coverage follow (`codeRaw_isClosure`). See
 [hereditary casts](hereditary-casts.md#codes-with-payload-atoms).
 
 The planned-pair supremum and the certified SKJ fixed-point construction

@@ -95,6 +95,12 @@ SECTIONS = [
         "Hstar.Hereditary.codeRaw_isClosure_of_density",
         "Hstar.Hereditary.codeRaw_anyArrow_apply",
         "Hstar.Hereditary.boox_not_attained",
+        "Hstar.Observation.Behavior.app_top_top",
+        "Hstar.Hereditary.codeRaw_finite_eq_repair",
+        "Hstar.Hereditary.codeRaw_isClosure",
+        "Hstar.Hereditary.codeRaw_preservesJoin",
+        "Hstar.Hereditary.codeRaw_fixed_iff",
+        "Hstar.Hereditary.listCode_isClosure",
     ]),
     ("ABIND box pairs", [
         "Hstar.Observation.Behavior.boxPair_exact",
