@@ -904,7 +904,14 @@ is a closure if some admissible instance lies above $\I$ and the instances
 at pairs whose retraction preserves joins preserve joins themselves and
 absorb mixed composites. For example, boxes whose payload is cast by a
 closure $c$, with generator $\lambda r\,s.\,(c\to s)\to r$, form a closure
-for every closure $c$; at $c=\I$ this is $\amb{Box}$.
+for every closure $c$; at $c=\I$ this is $\amb{Box}$. More generally, call $g$ covariant
+when $g\,r\,s\circ g\,t\,u=g\,(r\circ t)\,(u\circ s)$, and contravariant
+when the composite is in the other order. The generators $\lambda r\,s.\,r$
+and $\lambda r\,s.\,s$, constant closures, and arrows that exchange the
+variance of their domain generate such functors. If moreover the result
+of $g$ passes only through $r$ and through strict closures that preserve
+joins, then $\A\,g$ is a closure that preserves finite joins. Closures in
+payload positions are unrestricted.
 
 Since the polarity condition is gone, codes need no side condition, and
 three constants suffice to write them. A code term maps the pair
@@ -2096,6 +2103,7 @@ Theorem~\ref{thm:payload} & \lean{Hereditary.codeRaw_isClosure}, \lean{codeRaw_p
 \quad no single pair & \lean{Hereditary.boox_not_attained} \\
 Theorem~\ref{thm:alltypes} & \lean{Hereditary.codeRaw_isClosure_all}, \lean{codeRaw_preservesJoin_all}, \\
  & \quad \lean{Hereditary.codeRaw_bot}, \lean{isClosure_aBind_of_joinPairs}, \lean{boxOf_isClosure}, \\
+ & \quad \lean{Hereditary.CastGen.isClosure}, \lean{IsCodeGen.castGen} \\
  & \quad \lean{Hereditary.IsCodeTerm.isClosure}, \lean{codeRaw_fixed_app} \\
  & \quad \lean{Hereditary.aConstructor_le_of_joinPairs} \\
 \quad negative slots & \lean{Hereditary.negAnyCode_fixed_not_typedCover}, \\

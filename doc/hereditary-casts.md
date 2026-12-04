@@ -372,6 +372,22 @@ example, boxes whose payload is cast by a closure `c`, with generator
 BOOX. For other closures `c` the generator is not a code, and its instances
 preserve joins only when the retraction does.
 
+**Functorial generators.** Module `Hstar.Hereditary.FunctorialClosure`
+states the criterion as unary relations on generators, suitable for Horn
+rules. Pairs compose by `(r, s) (t, u) = (r o t, u o s)`. `Fun true g` and
+`Fun false g` are covariant and contravariant functors on pairs, generated
+by `fun r s => r`, `fun r s => s`, constant closures at either variance,
+and arrows, which exchange the variance of their domain. Every such
+functor is extensive at the identity pair and satisfies its functor law
+(`Fun.extensive`, `Fun.functorial`). `CastGen g` restricts the result
+chain: `fun r s => r`, a constant closure that is strict and preserves
+joins, or an arrow from any `Fun false` domain to a `CastGen` codomain. A
+at every `CastGen` generator is a closure that preserves finite joins
+(`CastGen.isClosure`, `CastGen.preservesJoin`, `CastGen.bot`). Code
+generators are cast generators (`IsCodeGen.castGen`), and so are boxes
+whose payload is cast by any closure (`boxOf_castGen`): closures in
+payload positions need not preserve joins.
+
 **Code combinators.** Module `Hstar.Hereditary.CodeCombinators` writes
 one-variable codes with three constants. A code term maps the pair `<r, s>`
 to the pair `<tau+, tau->`: `VAR = I`, `ANY = K <I, I>`, and

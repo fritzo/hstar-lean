@@ -1495,6 +1495,61 @@ info: 'Hstar.Hereditary.codeRaw_fixed_app' depends on axioms: [propext, Classica
 #guard_msgs in
 #print axioms Hstar.Hereditary.codeRaw_fixed_app
 /--
+info: @Hstar.Hereditary.Fun.functorial : ∀ {pol : Bool} {g : Hstar.Observation.Behavior},
+  Hstar.Hereditary.Fun pol g → Hstar.Hereditary.FunctorLaw pol g
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.Fun.functorial
+/--
+info: 'Hstar.Hereditary.Fun.functorial' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.Fun.functorial
+/--
+info: @Hstar.Hereditary.CastGen.isClosure : ∀ {g : Hstar.Observation.Behavior},
+  Hstar.Hereditary.CastGen g → Hstar.TypeConstruction.IsClosure (Hstar.Observation.Behavior.aConstructor.app g)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.CastGen.isClosure
+/--
+info: 'Hstar.Hereditary.CastGen.isClosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.CastGen.isClosure
+/--
+info: @Hstar.Hereditary.CastGen.preservesJoin : ∀ {g : Hstar.Observation.Behavior},
+  Hstar.Hereditary.CastGen g → (Hstar.Observation.Behavior.aConstructor.app g).PreservesJoin
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.CastGen.preservesJoin
+/--
+info: 'Hstar.Hereditary.CastGen.preservesJoin' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.CastGen.preservesJoin
+/--
+info: @Hstar.Hereditary.CastGen.bot : ∀ {g : Hstar.Observation.Behavior},
+  Hstar.Hereditary.CastGen g → (Hstar.Observation.Behavior.aConstructor.app g).app ⊥ = ⊥
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.CastGen.bot
+/--
+info: 'Hstar.Hereditary.CastGen.bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.CastGen.bot
+/--
+info: @Hstar.Hereditary.IsCodeGen.castGen : ∀ {g h : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsCodeGen g h → Hstar.Hereditary.CastGen g
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsCodeGen.castGen
+/--
+info: 'Hstar.Hereditary.IsCodeGen.castGen' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsCodeGen.castGen
+/--
 info: @Hstar.Hereditary.prenexRaw_bounded_eq_probe : ∀ {n : ℕ} (t : Hstar.ProbeType (Fin n)) {W : ℕ} (b : Hstar.Bohm 0),
   b.weight ≤ W →
     (Hstar.Hereditary.prenexRaw t).app (Hstar.Bohm.denote Fin.elim0 b) =
