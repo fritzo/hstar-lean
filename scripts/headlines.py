@@ -143,6 +143,11 @@ SECTIONS = [
         "Hstar.Hereditary.aConstructor_comp_right",
         "Hstar.Hereditary.aConstructor_castTerm",
         "Hstar.Hereditary.boxOf_payloadMap",
+        "Hstar.Hereditary.nestA_eq_codeRaw",
+        "Hstar.Hereditary.isClosure_nestA_of_joinPairs",
+        "Hstar.Hereditary.CastGenN.isClosure",
+        "Hstar.Hereditary.CastGenN.preservesJoin",
+        "Hstar.Hereditary.CastGenN.bot",
     ]),
     ("ABIND box pairs", [
         "Hstar.Observation.Behavior.boxPair_exact",

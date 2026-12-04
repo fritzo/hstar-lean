@@ -1654,6 +1654,72 @@ info: 'Hstar.Hereditary.boxOf_payloadMap' depends on axioms: [propext, Classical
 -/
 #guard_msgs in
 #print axioms Hstar.Hereditary.boxOf_payloadMap
+/--
+info: @Hstar.Hereditary.nestA_eq_codeRaw : ∀ {n : ℕ} (t : Hstar.Hereditary.Code n) {g : Hstar.Observation.Behavior},
+  (∀ (ρ : Fin n → Hstar.Observation.Behavior × Hstar.Observation.Behavior),
+      Hstar.Hereditary.instN n g ρ = (Hstar.Observation.Behavior.probePair (Hstar.Hereditary.extendAssign ρ) t).1) →
+    (Hstar.Hereditary.nestA n).app g = Hstar.Hereditary.codeRaw t
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.nestA_eq_codeRaw
+/--
+info: 'Hstar.Hereditary.nestA_eq_codeRaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.nestA_eq_codeRaw
+/--
+info: Hstar.Hereditary.isClosure_nestA_of_joinPairs : ∀ (n : ℕ) (g : Hstar.Observation.Behavior),
+  (∃ ρ, Hstar.Hereditary.AdmissibleN ρ ∧ Hstar.Algebra.denote Hstar.Term.identity ≤ Hstar.Hereditary.instN n g ρ) →
+    (∀ (ρ : Fin n → Hstar.Observation.Behavior × Hstar.Observation.Behavior),
+        Hstar.Hereditary.AdmissibleN ρ → Hstar.Hereditary.JoinN ρ → (Hstar.Hereditary.instN n g ρ).PreservesJoin) →
+      (∀ (ρ σ : Fin n → Hstar.Observation.Behavior × Hstar.Observation.Behavior),
+          Hstar.Hereditary.AdmissibleN ρ →
+            Hstar.Hereditary.JoinN ρ →
+              Hstar.Hereditary.AdmissibleN σ →
+                Hstar.Algebra.comp (Hstar.Hereditary.instN n g ρ) (Hstar.Hereditary.instN n g σ) ≤
+                  (Hstar.Hereditary.nestA n).app g) →
+        Hstar.TypeConstruction.IsClosure ((Hstar.Hereditary.nestA n).app g)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.isClosure_nestA_of_joinPairs
+/--
+info: 'Hstar.Hereditary.isClosure_nestA_of_joinPairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.isClosure_nestA_of_joinPairs
+/--
+info: @Hstar.Hereditary.CastGenN.isClosure : ∀ {n : ℕ} {g : Hstar.Observation.Behavior},
+  Hstar.Hereditary.CastGenN n g → Hstar.TypeConstruction.IsClosure ((Hstar.Hereditary.nestA n).app g)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.CastGenN.isClosure
+/--
+info: 'Hstar.Hereditary.CastGenN.isClosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.CastGenN.isClosure
+/--
+info: @Hstar.Hereditary.CastGenN.preservesJoin : ∀ {n : ℕ} {g : Hstar.Observation.Behavior},
+  Hstar.Hereditary.CastGenN n g → ((Hstar.Hereditary.nestA n).app g).PreservesJoin
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.CastGenN.preservesJoin
+/--
+info: 'Hstar.Hereditary.CastGenN.preservesJoin' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.CastGenN.preservesJoin
+/--
+info: @Hstar.Hereditary.CastGenN.bot : ∀ {n : ℕ} {g : Hstar.Observation.Behavior},
+  Hstar.Hereditary.CastGenN n g → ((Hstar.Hereditary.nestA n).app g).app ⊥ = ⊥
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.CastGenN.bot
+/--
+info: 'Hstar.Hereditary.CastGenN.bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.CastGenN.bot
 
 /-! ## ABIND box pairs -/
 

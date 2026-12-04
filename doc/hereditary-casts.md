@@ -449,6 +449,20 @@ For boxes, `A (boxOfGen c) = A (boxOfGen I) o ((c -> I) -> I)`
 (`boxOf_payloadMap`): the payload is cast by `c` on the way in, and the
 rest is the code cast.
 
+**Several bound atoms.** Module `Hstar.Hereditary.NestedClosure` binds a
+generator `g r1 s1 ... rn sn` by nested A:
+`nestA (n + 1) g = A (fun r s => nestA n (g r s))` (`nestA_succ_apply`,
+`nestA_one`). Nested A is the join of the instances `instN n g rho` over
+admissible assignments (`nestA_head_le_iff`, `nestA_head_trace_iff`),
+bounds need only be checked where every retraction preserves joins
+(`nestA_le_of_joinPairs`), and at codes it is the simultaneous code cast
+(`nestA_eq_codeRaw`). The closure criterion carries over
+(`isClosure_nestA_of_joinPairs`), as do the unary relations: `FunN n` and
+`CastGenN n` index `ret` and `sec` by an atom, and assignments compose
+pointwise. Nested A at every `CastGenN n` generator is a closure that
+preserves finite joins (`CastGenN.isClosure`, `CastGenN.preservesJoin`,
+`CastGenN.bot`), and `CastGen` is `CastGenN 1` (`CastGen.castGenN`).
+
 ## General typed readback
 
 For `t : Hereditary.TypeCode` and `b : Bohm 0`,
