@@ -29,9 +29,8 @@ fixed at `a -> b`, whatever the polarities in `b`. The fixed points at
 `(a -> any) -> a -> a` (`mixCode_app_fixed`), where the bound atom occurs
 at both polarities.
 
-The rule remains open at domains whose fixed points can be moved down by
-a section, such as `(a -> any) -> a`, inside codes whose bound atoms occur
-at both polarities.
+`Hstar.Hereditary.CodeSelfRelated` extends the rule to every code where
+both `a -> b` and `a` are positive or have only positive bound atoms.
 -/
 
 @[expose] public section

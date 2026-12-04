@@ -154,6 +154,10 @@ SECTIONS = [
         "Hstar.Hereditary.codeRaw_app_fixed_of_boundAt",
         "Hstar.Hereditary.codeRaw_app_fixed_of_section_le",
         "Hstar.Hereditary.mixCode_app_fixed",
+        "Hstar.Hereditary.codeRaw_fixed_app_of_selfRel",
+        "Hstar.Hereditary.negAnyArg_app_fixed",
+        "Hstar.Hereditary.rel_of_fixed_galois",
+        "Hstar.Hereditary.codeRaw_app_galois_le",
     ]),
     ("ABIND box pairs", [
         "Hstar.Observation.Behavior.boxPair_exact",

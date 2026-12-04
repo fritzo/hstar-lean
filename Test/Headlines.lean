@@ -1810,6 +1810,63 @@ info: 'Hstar.Hereditary.mixCode_app_fixed' depends on axioms: [propext, Classica
 -/
 #guard_msgs in
 #print axioms Hstar.Hereditary.mixCode_app_fixed
+/--
+info: @Hstar.Hereditary.codeRaw_fixed_app_of_selfRel : ∀ {n : ℕ} {a b : Hstar.Hereditary.Code n},
+  Hstar.Hereditary.Code.SelfRelClass (Hstar.ProbeType.arrow a b) →
+    a.SelfRelClass →
+      ∀ {f x : Hstar.Observation.Behavior},
+        (Hstar.Hereditary.codeRaw (Hstar.ProbeType.arrow a b)).app f = f →
+          (Hstar.Hereditary.codeRaw a).app x = x → (Hstar.Hereditary.codeRaw b).app (f.app x) = f.app x
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_fixed_app_of_selfRel
+/--
+info: 'Hstar.Hereditary.codeRaw_fixed_app_of_selfRel' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_fixed_app_of_selfRel
+/--
+info: @Hstar.Hereditary.negAnyArg_app_fixed : ∀ {f x : Hstar.Observation.Behavior},
+  (Hstar.Hereditary.codeRaw (Hstar.ProbeType.arrow Hstar.Hereditary.negAnyCode Hstar.Hereditary.endoCode)).app f = f →
+    (Hstar.Hereditary.codeRaw Hstar.Hereditary.negAnyCode).app x = x →
+      (Hstar.Hereditary.codeRaw Hstar.Hereditary.endoCode).app (f.app x) = f.app x
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.negAnyArg_app_fixed
+/--
+info: 'Hstar.Hereditary.negAnyArg_app_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.negAnyArg_app_fixed
+/--
+info: @Hstar.Hereditary.rel_of_fixed_galois : ∀ {n : ℕ} {ρ : Fin n → Hstar.Observation.Behavior.PairData},
+  (∀ (i : Fin n), GaloisConnection (ρ i).1.app (ρ i).2.app) →
+    ∀ (t : Hstar.Hereditary.Code n) {x : Hstar.Observation.Behavior},
+      (Hstar.Hereditary.codeRaw t).app x = x → Hstar.Hereditary.RelWith (Hstar.Hereditary.anySec fun i => (ρ i).2) t x x
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.rel_of_fixed_galois
+/--
+info: 'Hstar.Hereditary.rel_of_fixed_galois' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.rel_of_fixed_galois
+/--
+info: @Hstar.Hereditary.codeRaw_app_galois_le : ∀ {n : ℕ} {a b : Hstar.Hereditary.Code n}
+  {ρ : Fin n → Hstar.Observation.Behavior.PairData},
+  (∀ (i : Fin n), GaloisConnection (ρ i).1.app (ρ i).2.app) →
+    ∀ {f x : Hstar.Observation.Behavior},
+      (Hstar.Hereditary.codeRaw (Hstar.ProbeType.arrow a b)).app f = f →
+        (Hstar.Hereditary.codeRaw a).app x = x →
+          (Hstar.Observation.Behavior.probePair (Hstar.Hereditary.extendAssign ρ) b).1.app (f.app x) ≤ f.app x
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_app_galois_le
+/--
+info: 'Hstar.Hereditary.codeRaw_app_galois_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_app_galois_le
 
 /-! ## ABIND box pairs -/
 

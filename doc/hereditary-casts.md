@@ -423,10 +423,29 @@ point at `a -> b` sends every argument to a fixed point at `b`
 rule holds for any argument that every admissible section moves up
 (`codeRaw_app_fixed_of_section_le`). Fixed points at `a -> any` are
 constant functions and qualify (`varAny_fixed_section_le`), so the rule
-holds at `(a -> any) -> a -> a` (`mixCode_app_fixed`). It stays open for
-domains such as `(a -> any) -> a`, whose fixed point `fun h => DIV (h TOP)`
-is sent to BOT by the section at `(DIV, BOT)`, inside codes whose bound
-atoms occur at both polarities.
+holds at `(a -> any) -> a -> a` (`mixCode_app_fixed`).
+
+**Self-related fixed points.** Module `Hstar.Hereditary.CodeSelfRelated`
+reduces the rule to one question per code. A value is self-related at `t`
+when the logical relation `RelWith` relates it to itself for every choice
+of sections at the bound atoms, with I at `any` (`SelfRel`). Self-related
+values are fixed (`SelfRel.fixed`) and closed under application
+(`SelfRel.app`). Fixed points are self-related at positive codes, since
+the relation passes from typed terms to the values they cover
+(`selfRel_of_typedCover`), and at codes whose bound atoms are positive,
+since the instance at `(DIV, BOT)` is self-related (`selfRel_of_boundAt`).
+So the rule holds whenever `a -> b` and `a` are each in one of these
+families (`codeRaw_fixed_app_of_selfRel`), for example at
+`((a -> any) -> a) -> a -> a` (`negAnyArg_app_fixed`), whose domain has a
+fixed point that the section at `(DIV, BOT)` sends to BOT. For every code,
+fixed points are related to themselves at the sections of Galois
+connections, where the relation is the graph of the retraction
+(`rel_galois_iff`, `rel_of_fixed_galois`); so every Galois instance of the
+cast at `b` sends `f x` below `f x` (`codeRaw_app_galois_le`). The general
+rule would follow if every fixed point were self-related, or if Galois
+pairs sufficed to bound code casts. Both are open; the first case left is
+a domain such as `(a -> any) -> a -> a`, with `any` negative and the bound
+atom at both polarities.
 
 **Inhabitants of casts with closure literals.** Module
 `Hstar.Hereditary.CastInhabitants` adds closure literals to one-variable
