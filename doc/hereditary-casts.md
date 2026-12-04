@@ -299,6 +299,21 @@ for every positive generator. These are the generic `PCODE`/`NCODE`
 rules proposed for pomagma's `a.theory`. The relation covers one bound
 variable; nested binders for several variables are not stated.
 
+**Negative payloads.** Module `Hstar.Hereditary.CodeNegative` collects
+the first facts. Every admissible retraction lies below DIV
+(`retract_le_div`), and `(DIV, BOT)` is admissible. So at a code whose bound
+atoms occur only positively the cast is the instance at `(DIV, BOT)`
+(`codeRaw_eq_div_instance`); the cast at a bare atom is DIV
+(`codeRaw_var`). A value of type `any` from the context can be tested for
+convergence: `fun h => h TOP` at `(a -> any) -> a` casts to
+`fun h => DIV (h TOP)`, and `fun h y => h y` at `(a -> any) -> a -> a`
+casts to `fun h y => DIV (h y)`. It can also hand the term's data back:
+`fun h y => h y y` at `h = K I` casts to `y`
+(`codeRaw_mixCode_applyArgTwice_ki`). The instance there is
+`r (h (r (s y)) (s y))`, so the value of type `any` is retracted at the
+type `a -> a` of its use. A readback that fills arguments handed to such a
+value with TOP and tests the result for convergence is therefore wrong.
+
 ## General typed readback
 
 For `t : Hereditary.TypeCode` and `b : Bohm 0`,

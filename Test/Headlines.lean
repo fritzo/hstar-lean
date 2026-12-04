@@ -1158,6 +1158,74 @@ info: 'Hstar.Hereditary.IsCode.preservesJoin' depends on axioms: [propext, Class
 -/
 #guard_msgs in
 #print axioms Hstar.Hereditary.IsCode.preservesJoin
+/--
+info: @Hstar.Hereditary.codeRaw_eq_div_instance : ∀ {n : ℕ} (t : Hstar.Hereditary.Code n),
+  Hstar.Hereditary.Code.BoundAt true t →
+    Hstar.Hereditary.codeRaw t =
+      (Hstar.Observation.Behavior.probePair (Hstar.Hereditary.extendAssign (Hstar.Hereditary.divAssign n)) t).1
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_eq_div_instance
+/--
+info: 'Hstar.Hereditary.codeRaw_eq_div_instance' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_eq_div_instance
+/--
+info: @Hstar.Hereditary.codeRaw_var : ∀ {n : ℕ} (i : Fin n),
+  Hstar.Hereditary.codeRaw (Hstar.Hereditary.Code.var i) = Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_var
+/--
+info: 'Hstar.Hereditary.codeRaw_var' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_var
+/--
+info: Hstar.Hereditary.codeRaw_negAnyCode_applyTop : ∀ (h : Hstar.Observation.Behavior),
+  ((Hstar.Hereditary.codeRaw Hstar.Hereditary.negAnyCode).app
+          (Hstar.LambdaKappa.denote Fin.elim0 Hstar.Hereditary.applyTop)).app
+      h =
+    Hstar.Observation.Behavior.div.app (h.app ⊤)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_negAnyCode_applyTop
+/--
+info: 'Hstar.Hereditary.codeRaw_negAnyCode_applyTop' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_negAnyCode_applyTop
+/--
+info: Hstar.Hereditary.codeRaw_mixCode_applyArg : ∀ (h y : Hstar.Observation.Behavior),
+  (((Hstar.Hereditary.codeRaw Hstar.Hereditary.mixCode).app
+              (Hstar.LambdaKappa.denote Fin.elim0 Hstar.Hereditary.applyArg)).app
+          h).app
+      y =
+    Hstar.Observation.Behavior.div.app (h.app y)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_mixCode_applyArg
+/--
+info: 'Hstar.Hereditary.codeRaw_mixCode_applyArg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_mixCode_applyArg
+/--
+info: Hstar.Hereditary.codeRaw_mixCode_applyArgTwice_ki : ∀ (y : Hstar.Observation.Behavior),
+  (((Hstar.Hereditary.codeRaw Hstar.Hereditary.mixCode).app
+              (Hstar.LambdaKappa.denote Fin.elim0 Hstar.Hereditary.applyArgTwice)).app
+          ((Hstar.Algebra.denote Hstar.Term.k).app (Hstar.Algebra.denote Hstar.Term.identity))).app
+      y =
+    y
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_mixCode_applyArgTwice_ki
+/--
+info: 'Hstar.Hereditary.codeRaw_mixCode_applyArgTwice_ki' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_mixCode_applyArgTwice_ki
 
 /-! ## ABIND box pairs -/
 
