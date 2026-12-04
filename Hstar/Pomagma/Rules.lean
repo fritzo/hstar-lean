@@ -4,7 +4,7 @@ public import Hstar.PartialPolynomialTypes
 -- Pomagma's generated obligations discover these lemmas through proof search.
 public import Hstar.ClosureLaws -- shake: keep
 public import Hstar.Pomagma.Binder -- shake: keep
-public import Hstar.Pomagma.Codes -- shake: keep
+public import Hstar.Pomagma.CodeErasure -- shake: keep
 public import Hstar.Pomagma.Combinators -- shake: keep
 public import Hstar.Pomagma.Divergence -- shake: keep
 public import Hstar.Pomagma.FixedPoint -- shake: keep

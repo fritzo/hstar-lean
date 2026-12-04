@@ -531,6 +531,19 @@ for a closed typed `e` that is strict and preserves TOP
 erasure laws `E (T x) = SEMI (E x)` are not instances of a general
 naturality law; they use the shape of the erasure context.
 
+That shape suffices. In `Hstar.Pomagma.CodeErasure`, a head context
+`E y z = y (u1 z) ... (uk z)` commutes with A whenever it commutes with
+every admissible instance (`aConstructor_headContext`), because both sides
+are bounded through the head law of A. For codes the instance equation
+holds when each `u_i` is a natural handler: the section of its handler
+code at `(r, s)` sends `u_i z` to `u_i (s z)` (`IsHandler`). This holds for
+`I` at `a`, `K w` at `any`, and `K o u` at `c -> h` for every code `c`
+when it holds for `u` at `h`. So
+`(CAST (h -> b) x) o u = CAST (a -> b) (x o u)` and its two-handler form
+`IsHandler.erase_two` hold for every result code `b`, and with `b = a`
+they give all five erasure laws of `types.theory`. The counterexample's
+`BOT` argument is not natural, since a section need not be strict.
+
 ## General typed readback
 
 For `t : Hereditary.TypeCode` and `b : Bohm 0`,

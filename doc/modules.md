@@ -273,6 +273,14 @@ specification, see [A characterizations](a-characterizations.md).
   takes `e = fun f y => f BOT` at `(a -> a) -> a -> a` and `x = CI TOP`,
   so `e (SEMI x) = TOP` but `SEMI (e x) = BOT`
   (`codeCast_naturality_counterexample`).
+- [`Hstar/Pomagma/CodeErasure.lean`](../Hstar/Pomagma/CodeErasure.lean):
+  naturality does hold for erasure contexts. A head context commutes with
+  A when it commutes with every admissible instance
+  (`aConstructor_headContext`). For codes it suffices that each handler
+  argument commutes with sections (`IsHandler`), which holds for `I` at
+  `VAR`, `K w` at `ANY`, and `K o u` at `a -> h`. The one- and two-handler
+  rules `IsHandler.erase_one` and `IsHandler.erase_two` rederive the
+  erasure laws of BOOOL, BOOX, MAAYBE, SUUM and PROOD.
 - [`Hstar/Pomagma/Rules.lean`](../Hstar/Pomagma/Rules.lean): the original 49
   Pomagma reflection, A-commutation, erasure/rejection, ground, and composition
   rules, with exact partial-signature bridges and shared-slot equations;
