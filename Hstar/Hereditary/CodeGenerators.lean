@@ -1,6 +1,5 @@
 module
 
-public import Hstar.A.Applications
 public import Hstar.Hereditary.CodeClosure
 import Hstar.Hereditary.CodeReadback
 

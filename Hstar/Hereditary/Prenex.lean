@@ -4,6 +4,8 @@ public import Hstar.TypedCallbacks
 import Hstar.Hereditary.Casts
 public import Hstar.TypeClosure
 import Hstar.A.ClosureCriteria
+import Hstar.A.Basis
+public import Hstar.A.Applications
 
 /-! Prenex casts with any finite number of independently quantified atoms. -/
 
@@ -109,6 +111,52 @@ private theorem bindPairs_le_iff {m : Nat} (env : Fin m → Behavior) (n : Nat)
       apply h
       intro i
       exact Fin.cases hrs hρ i
+
+/-- The bound of a nested binder is attained on any class of good pairs on
+which every A is attained. -/
+private theorem bindPairs_le_of_good (Good : PairData → Prop)
+    (hA : ∀ (F : Behavior) (xs : List Behavior) (z : Behavior),
+      (∀ r s, Algebra.Admissible r s → Good (r, s) → applyList (app (app F r) s) xs ≤ z) →
+        applyList (app aConstructor F) xs ≤ z)
+    {m : Nat} (env : Fin m → Behavior) (n : Nat)
+    (body : Expr (Fin (m + 2 * n))) (xs : List Behavior) (z : Behavior)
+    (h : ∀ ρ : Fin n → PairData, (∀ i, Algebra.Admissible (ρ i).1 (ρ i).2) → (∀ i, Good (ρ i)) →
+        applyList (Algebra.eval (packPairs env n ρ) body) xs ≤ z) :
+    applyList (Algebra.eval env (bindPairs n body)) xs ≤ z := by
+  induction n with
+  | zero => exact h Fin.elim0 (fun i => Fin.elim0 i) (fun i => Fin.elim0 i)
+  | succ n ih =>
+    rw [bindPairs]
+    apply ih
+    intro ρ hρ hg
+    change applyList (app aConstructor (Algebra.eval (packPairs env n ρ)
+      (body.bindFin.bindFin))) xs ≤ z
+    apply hA
+    intro r s hrs hgood
+    simp only [Expr.eval_bindFin_apply]
+    apply h (Fin.cases (r, s) ρ)
+    · intro i
+      exact Fin.cases hrs hρ i
+    · intro i
+      exact Fin.cases hgood hg i
+
+/-- Every trace of a nested binder is a trace of one admissible instance. -/
+private theorem bindPairs_trace {m : Nat} (env : Fin m → Behavior) (n : Nat)
+    (body : Expr (Fin (m + 2 * n))) (xs : List Behavior) (args : List Observation.Code)
+    (h : args ∈ (applyList (Algebra.eval env (bindPairs n body)) xs).traces) :
+    ∃ ρ : Fin n → PairData, (∀ i, Algebra.Admissible (ρ i).1 (ρ i).2) ∧
+      args ∈ (applyList (Algebra.eval (packPairs env n ρ) body) xs).traces := by
+  induction n with
+  | zero => exact ⟨Fin.elim0, fun i => Fin.elim0 i, h⟩
+  | succ n ih =>
+    rw [bindPairs] at h
+    obtain ⟨ρ, hρ, h⟩ := ih _ h
+    change args ∈ (applyList (app aConstructor (Algebra.eval (packPairs env n ρ)
+      (body.bindFin.bindFin))) xs).traces at h
+    obtain ⟨r, s, hrs, h⟩ := (aConstructor_head_trace_iff _ xs args).mp h
+    simp only [Expr.eval_bindFin_apply] at h
+    refine ⟨Fin.cases (r, s) ρ, fun i => Fin.cases hrs hρ i, ?_⟩
+    exact h
 
 /-- Comparisons in any applicative context quantify over one independent
 admissible assignment for the whole argument and trailing stack. -/
@@ -236,5 +284,49 @@ theorem codeRaw_head_le_iff {n : Nat} (t : ProbeType (Option (Fin n))) (f z : Be
   change applyList (Algebra.denote (Expr.closeFin (bindPairs n (codeAction t).1))) (f :: xs) ≤ z ↔ _
   rw [Expr.denote_closeFin, bindPairs_le_iff]
   simp only [(eval_codeAction _ _).1, applyList]
+
+/-- Upper bounds for a code cast need only be checked on a class of good
+pairs on which every A is attained. -/
+theorem codeRaw_le_of_good (Good : PairData → Prop)
+    (hA : ∀ (F : Behavior) (xs : List Behavior) (z : Behavior),
+      (∀ r s, Algebra.Admissible r s → Good (r, s) → applyList (app (app F r) s) xs ≤ z) →
+        applyList (app aConstructor F) xs ≤ z)
+    {n : Nat} (t : ProbeType (Option (Fin n))) (f z : Behavior) (xs : List Behavior)
+    (h : ∀ ρ : Fin n → PairData, (∀ i, Algebra.Admissible (ρ i).1 (ρ i).2) → (∀ i, Good (ρ i)) →
+        applyList (app (probePair (extendAssign ρ) t).1 f) xs ≤ z) :
+    applyList (app (codeRaw t) f) xs ≤ z := by
+  change applyList (Algebra.denote (Expr.closeFin (bindPairs n (codeAction t).1))) (f :: xs) ≤ z
+  rw [Expr.denote_closeFin]
+  apply bindPairs_le_of_good Good hA
+  intro ρ hρ he
+  simp only [(eval_codeAction _ _).1, applyList]
+  exact h ρ hρ he
+
+/-- Upper bounds for a code cast need only be checked on exact admissible
+assignments. -/
+theorem codeRaw_le_of_exact {n : Nat} (t : ProbeType (Option (Fin n))) (f z : Behavior)
+    (xs : List Behavior)
+    (h : ∀ ρ : Fin n → PairData, (∀ i, Algebra.Admissible (ρ i).1 (ρ i).2) →
+      (∀ i, Algebra.comp (ρ i).1 (ρ i).2 = Algebra.denote .identity) →
+        applyList (app (probePair (extendAssign ρ) t).1 f) xs ≤ z) :
+    applyList (app (codeRaw t) f) xs ≤ z := by
+  refine codeRaw_le_of_good (fun p => Algebra.comp p.1 p.2 = Algebra.denote .identity) ?_ t f z xs h
+  intro F xs z hF
+  apply (aConstructor_head_le_iff_widthPair _ xs z).mpr
+  intro k
+  exact hF _ _ (widthPair_admissible k) (widthPair_exact k)
+
+/-- Every trace of a code cast is a trace of one admissible instance. -/
+theorem codeRaw_trace {n : Nat} (t : ProbeType (Option (Fin n))) (f : Behavior)
+    (xs : List Behavior) (args : List Observation.Code)
+    (h : args ∈ (applyList (app (codeRaw t) f) xs).traces) :
+    ∃ ρ : Fin n → PairData, (∀ i, Algebra.Admissible (ρ i).1 (ρ i).2) ∧
+      args ∈ (applyList (app (probePair (extendAssign ρ) t).1 f) xs).traces := by
+  change args ∈ (applyList (Algebra.denote (Expr.closeFin (bindPairs n (codeAction t).1)))
+    (f :: xs)).traces at h
+  rw [Expr.denote_closeFin] at h
+  obtain ⟨ρ, hρ, h⟩ := bindPairs_trace _ n _ _ args h
+  simp only [(eval_codeAction _ _).1, applyList] at h
+  exact ⟨ρ, hρ, h⟩
 
 end Hstar.Hereditary

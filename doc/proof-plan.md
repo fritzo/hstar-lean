@@ -19,7 +19,11 @@ readback gives closure and join preservation (`codeRaw_of_readback`).
 No single assignment attains a payload code (`boox_not_attained`), but
 T3.5 is proved: for every code with positive payloads,
 `codeRaw_finite_eq_repair` gives exact finite readback, and closure, join
-preservation and typed coverage follow (`codeRaw_isClosure`). See
+preservation and typed coverage follow (`codeRaw_isClosure`). Closure and
+join preservation hold for every code, with `any` at either polarity
+(`codeRaw_isClosure_all`, `codeRaw_preservesJoin_all`): A is attained on
+exact pairs whose retractions preserve joins, so each instance commutes
+with the supremum. See
 [hereditary casts](hereditary-casts.md#codes-with-payload-atoms).
 
 The planned-pair supremum and the certified SKJ fixed-point construction

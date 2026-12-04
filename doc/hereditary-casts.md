@@ -314,6 +314,23 @@ casts to `fun h y => DIV (h y)`. It can also hand the term's data back:
 type `a -> a` of its use. A readback that fills arguments handed to such a
 value with TOP and tests the result for convergence is therefore wrong.
 
+**Every code.** Module `Hstar.Hereditary.CodeUniversal` proves closure and
+join preservation for every code, with any number of bound atoms and
+`any` at either polarity (`codeRaw_isClosure_all`,
+`codeRaw_preservesJoin_all`). No readback is used. The generic ABIND
+theorems `GenericABind.dominance` and
+`GenericABind.callback_planned_approximation` turn every observation of an
+admissible A instance into one at `(retraction n tests, sec n)`, whose
+retraction preserves binary joins. So upper bounds for A and for every code
+cast need only be checked at such pairs (`aConstructor_le_of_joinPairs`,
+`codeRaw_le_of_joinPairs`). There the instance of a code preserves joins
+(`probePair_preservesJoin`): the argument occurs once, under the
+retraction of the result atom or the identity at `any`. Every trace of a
+cast is a trace of one admissible instance (`codeRaw_trace`), and
+instances compose. `PreservesJoin.app_le_of_trace_cover` then bounds an
+instance of the cast by the cast, which is idempotence. Join preservation
+follows in the same way.
+
 ## General typed readback
 
 For `t : Hereditary.TypeCode` and `b : Bohm 0`,

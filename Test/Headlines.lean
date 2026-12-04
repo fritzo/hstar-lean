@@ -1226,6 +1226,58 @@ info: 'Hstar.Hereditary.codeRaw_mixCode_applyArgTwice_ki' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms Hstar.Hereditary.codeRaw_mixCode_applyArgTwice_ki
+/--
+info: @Hstar.Hereditary.codeRaw_le_of_exact : ∀ {n : ℕ} (t : Hstar.ProbeType (Option (Fin n)))
+  (f z : Hstar.Observation.Behavior) (xs : List Hstar.Observation.Behavior),
+  (∀ (ρ : Fin n → Hstar.Observation.Behavior.PairData),
+      (∀ (i : Fin n), Hstar.Algebra.Admissible (ρ i).1 (ρ i).2) →
+        (∀ (i : Fin n), Hstar.Algebra.comp (ρ i).1 (ρ i).2 = Hstar.Algebra.denote Hstar.Term.identity) →
+          ((Hstar.Observation.Behavior.probePair (Hstar.Hereditary.extendAssign ρ) t).1.app f).applyList xs ≤ z) →
+    ((Hstar.Hereditary.codeRaw t).app f).applyList xs ≤ z
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_le_of_exact
+/--
+info: 'Hstar.Hereditary.codeRaw_le_of_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_le_of_exact
+/--
+info: Hstar.Hereditary.aConstructor_le_of_joinPairs : ∀ (F : Hstar.Observation.Behavior)
+  (xs : List Hstar.Observation.Behavior) (z : Hstar.Observation.Behavior),
+  (∀ (r s : Hstar.Observation.Behavior),
+      Hstar.Algebra.Admissible r s → r.PreservesJoin → ((F.app r).app s).applyList xs ≤ z) →
+    (Hstar.Observation.Behavior.aConstructor.app F).applyList xs ≤ z
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.aConstructor_le_of_joinPairs
+/--
+info: 'Hstar.Hereditary.aConstructor_le_of_joinPairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.aConstructor_le_of_joinPairs
+/--
+info: @Hstar.Hereditary.codeRaw_isClosure_all : ∀ {n : ℕ} (t : Hstar.Hereditary.Code n),
+  Hstar.TypeConstruction.IsClosure (Hstar.Hereditary.codeRaw t)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_isClosure_all
+/--
+info: 'Hstar.Hereditary.codeRaw_isClosure_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_isClosure_all
+/--
+info: @Hstar.Hereditary.codeRaw_preservesJoin_all : ∀ {n : ℕ} (t : Hstar.Hereditary.Code n),
+  (Hstar.Hereditary.codeRaw t).PreservesJoin
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_preservesJoin_all
+/--
+info: 'Hstar.Hereditary.codeRaw_preservesJoin_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_preservesJoin_all
 
 /-! ## ABIND box pairs -/
 
