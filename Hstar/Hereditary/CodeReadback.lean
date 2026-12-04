@@ -4,7 +4,6 @@ public import Hstar.Hereditary.CodeClosure
 public import Hstar.Hereditary.CodeRepair
 import Hstar.Hereditary.CodePayload
 import Hstar.TopSplit
-import Hstar.A.Applications
 
 /-!
 # Finite readback and closure for codes with positive payloads
