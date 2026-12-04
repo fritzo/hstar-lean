@@ -372,6 +372,19 @@ example, boxes whose payload is cast by a closure `c`, with generator
 BOOX. For other closures `c` the generator is not a code, and its instances
 preserve joins only when the retraction does.
 
+**Code combinators.** Module `Hstar.Hereditary.CodeCombinators` writes
+one-variable codes with three constants. A code term maps the pair `<r, s>`
+to the pair `<tau+, tau->`: `VAR = I`, `ANY = K <I, I>`, and
+`ARR a b = fun p => <snd (a p) -> fst (b p), fst (a p) -> snd (b p)>`.
+The generator of a code term `c` is `codeGen c = fun r s => fst (c <r, s>)`.
+`codeTerm_apply` computes every code term on a pair, and
+`aConstructor_codeGen` identifies A at its generator with the code cast.
+The grammar `c ::= VAR | ANY | ARR c c` is `IsCodeTerm`; A at the
+generator of each of its terms is a closure that preserves finite joins
+(`IsCodeTerm.isClosure`, `IsCodeTerm.preservesJoin`, `IsCodeTerm.bot`).
+So a context-free grammar over three constants samples the one-variable
+codes, with `any` at either polarity.
+
 ## General typed readback
 
 For `t : Hereditary.TypeCode` and `b : Bohm 0`,

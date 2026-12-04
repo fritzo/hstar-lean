@@ -906,6 +906,15 @@ absorb mixed composites. For example, boxes whose payload is cast by a
 closure $c$, with generator $\lambda r\,s.\,(c\to s)\to r$, form a closure
 for every closure $c$; at $c=\I$ this is $\amb{Box}$.
 
+Since the polarity condition is gone, codes need no side condition, and
+three constants suffice to write them. A code term maps the pair
+$\langle r,s\rangle$ to the pair of the retract and section actions:
+$\mathsf{VAR}=\I$, $\mathsf{ANY}=\K\,\langle\I,\I\rangle$, and
+$\mathsf{ARR}\,a\,b\,p=\langle \pi_2(a\,p)\to\pi_1(b\,p),\ \pi_1(a\,p)\to\pi_2(b\,p)\rangle$.
+For every term $c$ of the grammar $c::=\mathsf{VAR}\mid\mathsf{ANY}\mid\mathsf{ARR}\,c\,c$,
+$\A\,(\lambda r\,s.\,\pi_1(c\,\langle r,s\rangle))$ is the cast at the
+corresponding code, and so is a closure that preserves finite joins.
+
 The fixed points at a negative payload slot are not the typed covers.
 At $(\alpha\to\I)\to\alpha$ every admissible retraction lies below
 $\Div$, and the cast sends $\lambda h.\,h\,\top$ to
@@ -2081,7 +2090,8 @@ Theorem~\ref{thm:payload} & \lean{Hereditary.codeRaw_isClosure}, \lean{codeRaw_p
 \quad Church lists & \lean{Hereditary.listCode_isClosure}, \lean{listCode_nestedMisuse} \\
 \quad no single pair & \lean{Hereditary.boox_not_attained} \\
 Theorem~\ref{thm:alltypes} & \lean{Hereditary.codeRaw_isClosure_all}, \lean{codeRaw_preservesJoin_all}, \\
- & \quad \lean{Hereditary.codeRaw_bot}, \lean{isClosure_aBind_of_joinPairs}, \lean{boxOf_isClosure} \\
+ & \quad \lean{Hereditary.codeRaw_bot}, \lean{isClosure_aBind_of_joinPairs}, \lean{boxOf_isClosure}, \\
+ & \quad \lean{Hereditary.IsCodeTerm.isClosure} \\
  & \quad \lean{Hereditary.aConstructor_le_of_joinPairs} \\
 \quad negative slots & \lean{Hereditary.negAnyCode_fixed_not_typedCover}, \\
  & \quad \lean{Hereditary.codeRaw_mixCode_applyArgTwice}, \lean{codeRaw_mixCode_nested} \\

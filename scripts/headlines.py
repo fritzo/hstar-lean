@@ -126,6 +126,9 @@ SECTIONS = [
         "Hstar.Hereditary.isClosure_aBind_of_joinPairs",
         "Hstar.Hereditary.aBind_preservesJoin_of_joinPairs",
         "Hstar.Hereditary.boxOf_isClosure",
+        "Hstar.Hereditary.codeTerm_apply",
+        "Hstar.Hereditary.aConstructor_codeGen",
+        "Hstar.Hereditary.IsCodeTerm.isClosure",
         "Hstar.Hereditary.prenexRaw_bounded_eq_probe",
     ]),
     ("ABIND box pairs", [
