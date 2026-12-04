@@ -1867,6 +1867,18 @@ info: 'Hstar.Hereditary.codeRaw_app_galois_le' depends on axioms: [propext, Clas
 -/
 #guard_msgs in
 #print axioms Hstar.Hereditary.codeRaw_app_galois_le
+/--
+info: @Hstar.Hereditary.codeRaw_fixed_app_all : ∀ {a b : Hstar.Hereditary.Code 1} {f x : Hstar.Observation.Behavior},
+  (Hstar.Hereditary.codeRaw (Hstar.ProbeType.arrow a b)).app f = f →
+    (Hstar.Hereditary.codeRaw a).app x = x → (Hstar.Hereditary.codeRaw b).app (f.app x) = f.app x
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_fixed_app_all
+/--
+info: 'Hstar.Hereditary.codeRaw_fixed_app_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_fixed_app_all
 
 /-! ## ABIND box pairs -/
 

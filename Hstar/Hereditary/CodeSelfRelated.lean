@@ -36,9 +36,11 @@ Without restriction on the code, every fixed point is related to itself at
 the section of each Galois connection (`rel_of_fixed_galois`): there the
 relation is exactly the graph of the retraction (`rel_galois_iff`). So the
 instance of the cast at `b` at every Galois pair already sends `f x` below
-`f x` (`codeRaw_app_galois_le`). The general rule would follow if Galois
-pairs suffice to bound code casts, or if every fixed point is
-self-related; both remain open.
+`f x` (`codeRaw_app_galois_le`). The generic pair of the reduction
+machine is a Galois insertion for contextual order, and
+`Hstar.Hereditary.CodeGenericApplication` uses it to prove the rule at
+every one-variable code. Whether every fixed point is self-related remains
+open.
 -/
 
 @[expose] public section

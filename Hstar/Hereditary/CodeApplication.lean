@@ -26,8 +26,8 @@ for codes `a`, `b` with `a -> b` positive and `a` positive, where `ga`,
 `gb`, `gc` are the generators of `a -> b`, `a` and `b`. Both conditions
 hold exactly when `a` has no `any`. At a domain with `any` the fixed
 points need not be covers (`negAnyCode_fixed_not_typedCover`).
-`Hstar.Hereditary.CodeNegativeApplication` proves the rule there in two
-cases, and it is open in general.
+`Hstar.Hereditary.CodeGenericApplication` proves the rule at every
+one-variable code by another route (`codeRaw_fixed_app_all`).
 -/
 
 @[expose] public section

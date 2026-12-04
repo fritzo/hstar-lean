@@ -410,9 +410,10 @@ at `a` gives a fixed point at `b` (`codeRaw_fixed_app`). That holds when
 `a -> b` and `a` are both positive, that is, when `a` has no `any`.
 `codeRaw_app_fixed` states the same for cast outputs. When `a` contains
 `any`, its fixed points need not be covers
-(`negAnyCode_fixed_not_typedCover`), and the rule is open in general. A direct proof
+(`negAnyCode_fixed_not_typedCover`). A direct proof
 would need `x <= s_a x` for fixed `x` and admissible sections, which fails
-for concrete exact pairs.
+for concrete exact pairs. The generic pair supplies it, and the rule holds
+at every one-variable code (below).
 
 Module `Hstar.Hereditary.CodeNegativeApplication` proves the rule in two
 cases with `any` in the domain. At codes whose bound atoms occur only
@@ -441,11 +442,23 @@ fixed point that the section at `(DIV, BOT)` sends to BOT. For every code,
 fixed points are related to themselves at the sections of Galois
 connections, where the relation is the graph of the retraction
 (`rel_galois_iff`, `rel_of_fixed_galois`); so every Galois instance of the
-cast at `b` sends `f x` below `f x` (`codeRaw_app_galois_le`). The general
-rule would follow if every fixed point were self-related, or if Galois
-pairs sufficed to bound code casts. Both are open; the first case left is
-a domain such as `(a -> any) -> a -> a`, with `any` negative and the bound
-atom at both polarities.
+cast at `b` sends `f x` below `f x` (`codeRaw_app_galois_le`). Whether
+every fixed point is self-related is open.
+
+**Application at every code.** Module
+`Hstar.Hereditary.CodeGenericApplication` proves the application rule at
+every one-variable code, with `any` at any polarity
+(`codeRaw_fixed_app_all`). The missing inequality `x <= s_a x` holds for
+the generic pair of the reduction machine, which is a Galois insertion for
+contextual order (`GenericABind.contextual_identity_le_unit`). The unit
+lifts through arrows (`GenericCast.unit_le`), so the generic section at
+the domain moves every fixed point up (`GenericCast.le_section`) and the
+generic retraction at `b` sends `f x` below `f x`
+(`GenericCast.retract_app_le`). The machine opens a binder with a fresh
+pair, so this bounds the binder (`GenericCast.less_bind_of_open`), and the
+bound transfers to behaviors because contextual and observational order
+agree on codes (`GenericABind.code_order_iff`). Codes with several bound
+atoms need nested binders and are not yet done.
 
 **Inhabitants of casts with closure literals.** Module
 `Hstar.Hereditary.CastInhabitants` adds closure literals to one-variable
