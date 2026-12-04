@@ -198,7 +198,7 @@ theorem mixCode_not_positive : ¬ Code.Positive mixCode := by
 /-- `fun h y => h y`. -/
 def applyArg : LambdaKappa 0 := .lam (.lam (.app (.var 1) (.var 0)))
 
-private theorem mixCode_instance (r s h y : Behavior) :
+theorem mixCode_instance (r s h y : Behavior) :
     app (app (app (probePair (extendAssign (fun _ : Fin 1 => (r, s))) mixCode).1
       (applyArg.denote Fin.elim0)) h) y = app r (app h (app r (app s y))) := by
   rw [mixCode, probe_retract_at, probe_retract_at, applyArg, LambdaKappa.denote_lam_apply]
@@ -242,7 +242,7 @@ theorem codeRaw_mixCode_applyArg (h y : Behavior) :
 of type `any`. -/
 def applyArgTwice : LambdaKappa 0 := .lam (.lam (.app (.app (.var 1) (.var 0)) (.var 0)))
 
-private theorem mixCode_instance_twice (r s h y : Behavior) :
+theorem mixCode_instance_twice (r s h y : Behavior) :
     app (app (app (probePair (extendAssign (fun _ : Fin 1 => (r, s))) mixCode).1
       (applyArgTwice.denote Fin.elim0)) h) y = app r (app (app h (app r (app s y))) (app s y)) := by
   rw [mixCode, probe_retract_at, probe_retract_at, applyArgTwice, LambdaKappa.denote_lam_apply,

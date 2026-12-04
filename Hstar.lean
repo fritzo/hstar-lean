@@ -218,6 +218,7 @@ public import Hstar.Hereditary.CodeMisuse
 public import Hstar.Hereditary.CodePayload
 public import Hstar.Hereditary.CodeGenerators
 public import Hstar.Hereditary.CodeNegative
+public import Hstar.Hereditary.CodeNegativeFixed
 public import Hstar.Hereditary.CodeReadback
 public import Hstar.Hereditary.CodeUniversal
 public import Hstar.Hereditary.CodeRepair

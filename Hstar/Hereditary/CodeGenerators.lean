@@ -2,6 +2,7 @@ module
 
 public import Hstar.Hereditary.CodeClosure
 import Hstar.Hereditary.CodeReadback
+import Hstar.Hereditary.CodeUniversal
 
 /-!
 # Recognizing code generators
@@ -29,6 +30,10 @@ and fixes exactly the code-typed covers (`IsCode.isClosure` and the
 following theorems). These are the generic rules proposed for pomagma's
 `a.theory`: `PCODE g h` is `IsCode true g h` and `NCODE g h` is
 `IsCode false g h`.
+
+Closure and join preservation hold at every code (`codeRaw_isClosure_all`),
+so the relation `IsCodeGen g h` without polarity suffices for them
+(`IsCodeGen.isClosure`, `IsCodeGen.preservesJoin`).
 -/
 
 @[expose] public section
@@ -127,5 +132,59 @@ theorem IsCode.fixed_iff {g h : Behavior} (hc : IsCode true g h) :
       app (app aConstructor g) f = f ↔ CodeTypedCover t f := by
   obtain ⟨t, ht, e⟩ := hc.exists_codeRaw
   exact ⟨t, ht, fun f => by rw [e]; exact codeRaw_fixed_iff t ht f⟩
+
+/-! ## Generators without polarity
+
+Since every code cast is a closure that preserves joins
+(`codeRaw_isClosure_all`), the polarity bookkeeping is needed only for the
+description of fixed points. `IsCodeGen g h` drops it: `any` may occur at
+either polarity. -/
+
+/-- `IsCodeGen g h`: `g` and `h` are the retract and section actions of a
+one-variable code, with `any` anywhere. -/
+inductive IsCodeGen : Behavior → Behavior → Prop
+  | var {g h : Behavior} (hg : ∀ r s, app (app g r) s = r)
+      (hh : ∀ r s, app (app h r) s = s) : IsCodeGen g h
+  | any {g h : Behavior} (hg : ∀ r s, app (app g r) s = Algebra.denote .identity)
+      (hh : ∀ r s, app (app h r) s = Algebra.denote .identity) : IsCodeGen g h
+  | arrow {g1 h1 g2 h2 g h : Behavior} : IsCodeGen g1 h1 → IsCodeGen g2 h2 →
+      (∀ r s, app (app g r) s = TypeConstruction.arrow (app (app h1 r) s) (app (app g2 r) s)) →
+      (∀ r s, app (app h r) s = TypeConstruction.arrow (app (app g1 r) s) (app (app h2 r) s)) →
+      IsCodeGen g h
+
+theorem IsCodeGen.exists_code {g h : Behavior} (hc : IsCodeGen g h) :
+    ∃ t : Code 1, ∀ r s,
+      app (app g r) s = (codePairAt t r s).1 ∧ app (app h r) s = (codePairAt t r s).2 := by
+  induction hc with
+  | var hg hh => exact ⟨Code.var 0, fun r s => ⟨hg r s, hh r s⟩⟩
+  | any hg hh => exact ⟨Code.any, fun r s => ⟨hg r s, hh r s⟩⟩
+  | arrow _ _ hg hh ih1 ih2 =>
+    obtain ⟨a, ea⟩ := ih1
+    obtain ⟨b, eb⟩ := ih2
+    refine ⟨.arrow a b, fun r s => ?_⟩
+    rw [hg, hh, (codePairAt_arrow a b r s).1, (codePairAt_arrow a b r s).2,
+      (ea r s).1, (ea r s).2, (eb r s).1, (eb r s).2]
+    exact ⟨rfl, rfl⟩
+
+/-- Every polarity-annotated generator is a generator. -/
+theorem IsCode.toGen {pol : Bool} {g h : Behavior} (hc : IsCode pol g h) : IsCodeGen g h := by
+  induction hc with
+  | var _ hg hh => exact .var hg hh
+  | any hg hh => exact .any hg hh
+  | arrow _ _ _ hg hh ih1 ih2 => exact .arrow ih1 ih2 hg hh
+
+/-- A at every code generator is a closure, with `any` at either polarity. -/
+theorem IsCodeGen.isClosure {g h : Behavior} (hc : IsCodeGen g h) :
+    TypeConstruction.IsClosure (app aConstructor g) := by
+  obtain ⟨t, e⟩ := hc.exists_code
+  rw [aConstructor_eq_codeRaw (fun r s => (e r s).1)]
+  exact codeRaw_isClosure_all t
+
+/-- A at every code generator preserves binary joins. -/
+theorem IsCodeGen.preservesJoin {g h : Behavior} (hc : IsCodeGen g h) :
+    PreservesJoin (app aConstructor g) := by
+  obtain ⟨t, e⟩ := hc.exists_code
+  rw [aConstructor_eq_codeRaw (fun r s => (e r s).1)]
+  exact codeRaw_preservesJoin_all t
 
 end Hstar.Hereditary

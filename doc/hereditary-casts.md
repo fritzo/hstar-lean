@@ -298,6 +298,10 @@ polarity only. If `IsCode (!pol) g1 h1` and `IsCode pol g2 h2`, then
 for every positive generator. These are the generic `PCODE`/`NCODE`
 rules proposed for pomagma's `a.theory`. The relation covers one bound
 variable; nested binders for several variables are not stated.
+`IsCodeGen g h` drops the polarity: `any` is allowed at either polarity,
+and `IsCodeGen.isClosure` and `IsCodeGen.preservesJoin` follow from
+`codeRaw_isClosure_all`. The polarity is still needed for the description
+of fixed points (`IsCode.fixed_iff`).
 
 **Negative payloads.** Module `Hstar.Hereditary.CodeNegative` collects
 the first facts. Every admissible retraction lies below DIV
@@ -313,6 +317,20 @@ casts to `fun h y => DIV (h y)`. It can also hand the term's data back:
 `r (h (r (s y)) (s y))`, so the value of type `any` is retracted at the
 type `a -> a` of its use. A readback that fills arguments handed to such a
 value with TOP and tests the result for convergence is therefore wrong.
+Module `Hstar.Hereditary.CodeNegativeFixed` proves the general form of
+this example: for every `h`, the cast of `fun h y => h y y` is
+`fun h y => C (h y) y`, where `C` is the cast at `a -> a`
+(`codeRaw_mixCode_applyArgTwice`). For the nested use
+`fun h y => h (h y y) y`, `codeRaw_mixCode_nested_le` gives the upper
+bound `fun h y => C (h (C (h y) y)) y`. The reverse bound would need one
+pair that attains both casts at once, and it is not proved.
+
+The fixed points at a negative payload are not the typed covers.
+`CodeTyped.indep` is a logical relation that ignores values of type
+`any`; with it, a code-typed term at `(a -> any) -> a` does not depend on
+its argument. The cast output `fun h => DIV (h TOP)` is fixed, but every
+code-typed term below it is BOT at `h = I`
+(`negAnyCode_fixed_not_typedCover`).
 
 **Every code.** Module `Hstar.Hereditary.CodeUniversal` proves closure and
 join preservation for every code, with any number of bound atoms and
