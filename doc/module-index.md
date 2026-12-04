@@ -398,7 +398,7 @@ guided tour see [the module guide](modules.md).
 | 59 | [`Hstar.Hereditary.CodeGenerators`](../Hstar/Hereditary/CodeGenerators.lean) | 7 | Recognizing code generators |
 | 59 | [`Hstar.Hereditary.CodeSelfRelated`](../Hstar/Hereditary/CodeSelfRelated.lean) | 0 | Self-related fixed points |
 | 60 | [`Hstar.GenericABind.OpenUnitInspect`](../Hstar/GenericABind/OpenUnitInspect.lean) | 5 | Inspection and forwarding cases of the open unit law. |
-| 60 | [`Hstar.Hereditary.CodeCombinators`](../Hstar/Hereditary/CodeCombinators.lean) | 2 | Code combinators |
+| 60 | [`Hstar.Hereditary.CodeCombinators`](../Hstar/Hereditary/CodeCombinators.lean) | 3 | Code combinators |
 | 60 | [`Hstar.Hereditary.FunctorialClosure`](../Hstar/Hereditary/FunctorialClosure.lean) | 4 | Functorial generators |
 | 61 | [`Hstar.GenericABind.OpenUnit`](../Hstar/GenericABind/OpenUnit.lean) | 4 | The open unit law `x ⊑ν s (r x)` for a live pair. |
 | 61 | [`Hstar.Hereditary.CastInhabitants`](../Hstar/Hereditary/CastInhabitants.lean) | 1 | Inhabitants of casts with closure literals |

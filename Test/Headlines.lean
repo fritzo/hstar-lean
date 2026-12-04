@@ -1879,6 +1879,27 @@ info: 'Hstar.Hereditary.codeRaw_fixed_app_all' depends on axioms: [propext, Clas
 -/
 #guard_msgs in
 #print axioms Hstar.Hereditary.codeRaw_fixed_app_all
+/--
+info: @Hstar.Hereditary.IsCodeTerm.app_fixed : ∀ {a b : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsCodeTerm a →
+    Hstar.Hereditary.IsCodeTerm b →
+      ∀ {f x : Hstar.Observation.Behavior},
+        (Hstar.Observation.Behavior.aConstructor.app
+                  (Hstar.Hereditary.CodeCombinator.codeGen.app ((Hstar.Hereditary.CodeCombinator.arr.app a).app b))).app
+              f =
+            f →
+          (Hstar.Observation.Behavior.aConstructor.app (Hstar.Hereditary.CodeCombinator.codeGen.app a)).app x = x →
+            (Hstar.Observation.Behavior.aConstructor.app (Hstar.Hereditary.CodeCombinator.codeGen.app b)).app
+                (f.app x) =
+              f.app x
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsCodeTerm.app_fixed
+/--
+info: 'Hstar.Hereditary.IsCodeTerm.app_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsCodeTerm.app_fixed
 
 /-! ## ABIND box pairs -/
 

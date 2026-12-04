@@ -1,7 +1,7 @@
 module
 
 public import Hstar.GenericABind.Denote
-public import Hstar.Hereditary.CodeGenerators
+public import Hstar.Hereditary.CodeCombinators
 import Hstar.GenericABind.OpenUnit
 import Hstar.GenericABind.ContextualLaws
 import Hstar.GenericABind.AssignedLaws
@@ -325,5 +325,22 @@ theorem codeRaw_fixed_app_all {a b : Code 1} {f x : Behavior}
   change ofCode c ≤ ofCode (.app F X) at h
   rw [hc] at h
   exact h
+
+/-- The application rule in the combinator form of the Horn rules: for code
+terms `a` and `b` built from `VAR`, `ANY` and `ARR`, writing
+`CAST c = A (fun r s => c <r, s> K)`, if `CAST (ARR a b) f = f` and
+`CAST a x = x` then `CAST b (f x) = f x`. -/
+theorem IsCodeTerm.app_fixed {a b : Behavior} (ha : IsCodeTerm a) (hb : IsCodeTerm b)
+    {f x : Behavior}
+    (hf : app (app aConstructor
+      (app CodeCombinator.codeGen (app (app CodeCombinator.arr a) b))) f = f)
+    (hx : app (app aConstructor (app CodeCombinator.codeGen a)) x = x) :
+    app (app aConstructor (app CodeCombinator.codeGen b)) (app f x) = app f x := by
+  obtain ⟨ta, rfl⟩ := ha.exists_code
+  obtain ⟨tb, rfl⟩ := hb.exists_code
+  rw [aConstructor_codeGen] at hx ⊢
+  rw [show app (app CodeCombinator.arr (codeTerm ta)) (codeTerm tb) = codeTerm (.arrow ta tb)
+    from rfl, aConstructor_codeGen] at hf
+  exact codeRaw_fixed_app_all hf hx
 
 end Hstar.Hereditary
