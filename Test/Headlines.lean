@@ -1764,6 +1764,52 @@ info: 'Hstar.Hereditary.boxOf_recursion' depends on axioms: [propext, Classical.
 -/
 #guard_msgs in
 #print axioms Hstar.Hereditary.boxOf_recursion
+/--
+info: @Hstar.Hereditary.codeRaw_app_fixed_of_boundAt : ∀ {n : ℕ} {a b : Hstar.Hereditary.Code n},
+  Hstar.Hereditary.Code.BoundAt true (Hstar.ProbeType.arrow a b) →
+    ∀ {f : Hstar.Observation.Behavior},
+      (Hstar.Hereditary.codeRaw (Hstar.ProbeType.arrow a b)).app f = f →
+        ∀ (x : Hstar.Observation.Behavior), (Hstar.Hereditary.codeRaw b).app (f.app x) = f.app x
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_app_fixed_of_boundAt
+/--
+info: 'Hstar.Hereditary.codeRaw_app_fixed_of_boundAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_app_fixed_of_boundAt
+/--
+info: @Hstar.Hereditary.codeRaw_app_fixed_of_section_le : ∀ {n : ℕ} {a b : Hstar.Hereditary.Code n}
+  {f x : Hstar.Observation.Behavior},
+  (Hstar.Hereditary.codeRaw (Hstar.ProbeType.arrow a b)).app f = f →
+    (∀ (ρ : Fin n → Hstar.Observation.Behavior.PairData),
+        (∀ (i : Fin n), Hstar.Algebra.Admissible (ρ i).1 (ρ i).2) →
+          x ≤ (Hstar.Observation.Behavior.probePair (Hstar.Hereditary.extendAssign ρ) a).2.app x) →
+      (Hstar.Hereditary.codeRaw b).app (f.app x) = f.app x
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeRaw_app_fixed_of_section_le
+/--
+info: 'Hstar.Hereditary.codeRaw_app_fixed_of_section_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeRaw_app_fixed_of_section_le
+/--
+info: @Hstar.Hereditary.mixCode_app_fixed : ∀ {f x : Hstar.Observation.Behavior},
+  (Hstar.Hereditary.codeRaw Hstar.Hereditary.mixCode).app f = f →
+    (Hstar.Hereditary.codeRaw (Hstar.ProbeType.arrow (Hstar.Hereditary.Code.var 0) Hstar.Hereditary.Code.any)).app x =
+        x →
+      (Hstar.Hereditary.codeRaw (Hstar.ProbeType.arrow (Hstar.Hereditary.Code.var 0) (Hstar.Hereditary.Code.var 0))).app
+          (f.app x) =
+        f.app x
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.mixCode_app_fixed
+/--
+info: 'Hstar.Hereditary.mixCode_app_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.mixCode_app_fixed
 
 /-! ## ABIND box pairs -/
 

@@ -410,9 +410,23 @@ at `a` gives a fixed point at `b` (`codeRaw_fixed_app`). That holds when
 `a -> b` and `a` are both positive, that is, when `a` has no `any`.
 `codeRaw_app_fixed` states the same for cast outputs. When `a` contains
 `any`, its fixed points need not be covers
-(`negAnyCode_fixed_not_typedCover`), and the rule is open. A direct proof
+(`negAnyCode_fixed_not_typedCover`), and the rule is open in general. A direct proof
 would need `x <= s_a x` for fixed `x` and admissible sections, which fails
 for concrete exact pairs.
+
+Module `Hstar.Hereditary.CodeNegativeApplication` proves the rule in two
+cases with `any` in the domain. At codes whose bound atoms occur only
+positively the cast is its instance at `(DIV, BOT)`, so the fixed points
+are the outputs of that instance (`codeRaw_fixed_iff_div`), and a fixed
+point at `a -> b` sends every argument to a fixed point at `b`
+(`codeRaw_app_fixed_of_boundAt`, `negAnyCode_app_fixed`). Separately, the
+rule holds for any argument that every admissible section moves up
+(`codeRaw_app_fixed_of_section_le`). Fixed points at `a -> any` are
+constant functions and qualify (`varAny_fixed_section_le`), so the rule
+holds at `(a -> any) -> a -> a` (`mixCode_app_fixed`). It stays open for
+domains such as `(a -> any) -> a`, whose fixed point `fun h => DIV (h TOP)`
+is sent to BOT by the section at `(DIV, BOT)`, inside codes whose bound
+atoms occur at both polarities.
 
 **Inhabitants of casts with closure literals.** Module
 `Hstar.Hereditary.CastInhabitants` adds closure literals to one-variable

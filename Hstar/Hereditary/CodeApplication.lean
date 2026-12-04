@@ -25,8 +25,9 @@ A ga f = f    A gb x = x
 for codes `a`, `b` with `a -> b` positive and `a` positive, where `ga`,
 `gb`, `gc` are the generators of `a -> b`, `a` and `b`. Both conditions
 hold exactly when `a` has no `any`. At a domain with `any` the fixed
-points need not be covers (`negAnyCode_fixed_not_typedCover`), and the
-rule is open there.
+points need not be covers (`negAnyCode_fixed_not_typedCover`).
+`Hstar.Hereditary.CodeNegativeApplication` proves the rule there in two
+cases, and it is open in general.
 -/
 
 @[expose] public section

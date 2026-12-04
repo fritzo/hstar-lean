@@ -151,6 +151,9 @@ SECTIONS = [
         "Hstar.Hereditary.closedFixedPoint_eq_fixed_seedStep",
         "Hstar.Hereditary.castGen_recursion",
         "Hstar.Hereditary.boxOf_recursion",
+        "Hstar.Hereditary.codeRaw_app_fixed_of_boundAt",
+        "Hstar.Hereditary.codeRaw_app_fixed_of_section_le",
+        "Hstar.Hereditary.mixCode_app_fixed",
     ]),
     ("ABIND box pairs", [
         "Hstar.Observation.Behavior.boxPair_exact",
