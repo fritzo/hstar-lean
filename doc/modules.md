@@ -259,6 +259,15 @@ specification, see [A characterizations](a-characterizations.md).
   [`Counterexamples/PolynomialComposition.lean`](../Hstar/Counterexamples/PolynomialComposition.lean)
   refutes unconditional DIV absorption for unequal handler counts.
   See [the reduction conjecture audit](a-reduction-audit.md).
+- [`Hstar/Pomagma/Codes.lean`](../Hstar/Pomagma/Codes.lean): code casts
+  `CAST c = A (codeGen c)` in the combinator form of Horn rules. The raw
+  types DIV, SEMI, BOOOL, BOOX, MAAYBE, SUUM and PROOD are code casts, and
+  `CAST ANY = I`. I, K, F, J, CI, B, C, S, W, PAIR, INL, INR and TOP are
+  fixed at their simple types for all code terms, so the application rule
+  derives inhabitant facts such as `BOOX (CI x) = CI x`. Every code cast
+  commutes with A and absorbs into DIV; A at a cast generator is a closure
+  literal; and one direction of naturality, `CAST d (e x) <= e (CAST c x)`
+  for `e` fixed at `c -> d`, follows from the application rule.
 - [`Hstar/Pomagma/Rules.lean`](../Hstar/Pomagma/Rules.lean): the original 49
   Pomagma reflection, A-commutation, erasure/rejection, ground, and composition
   rules, with exact partial-signature bridges and shared-slot equations;

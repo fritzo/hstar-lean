@@ -1901,6 +1901,443 @@ info: 'Hstar.Hereditary.IsCodeTerm.app_fixed' depends on axioms: [propext, Class
 #guard_msgs in
 #print axioms Hstar.Hereditary.IsCodeTerm.app_fixed
 
+/-! ## Code casts in Horn-rule form -/
+
+/--
+info: Hstar.Hereditary.codeCast_var : Hstar.Hereditary.codeCast Hstar.Hereditary.CodeCombinator.var =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeCast_var
+/--
+info: 'Hstar.Hereditary.codeCast_var' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeCast_var
+/--
+info: Hstar.Hereditary.codeCast_any : Hstar.Hereditary.codeCast Hstar.Hereditary.CodeCombinator.any =
+  Hstar.Algebra.denote Hstar.Term.identity
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeCast_any
+/--
+info: 'Hstar.Hereditary.codeCast_any' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeCast_any
+/--
+info: Hstar.Hereditary.codeCast_semi : Hstar.Hereditary.codeCast
+    (Hstar.Hereditary.codeArr Hstar.Hereditary.CodeCombinator.var Hstar.Hereditary.CodeCombinator.var) =
+  Hstar.Observation.Behavior.rawSemi
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeCast_semi
+/--
+info: 'Hstar.Hereditary.codeCast_semi' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeCast_semi
+/--
+info: Hstar.Hereditary.codeCast_boool : Hstar.Hereditary.codeCast
+    (Hstar.Hereditary.codeArr Hstar.Hereditary.CodeCombinator.var
+      (Hstar.Hereditary.codeArr Hstar.Hereditary.CodeCombinator.var Hstar.Hereditary.CodeCombinator.var)) =
+  Hstar.Observation.Behavior.rawBoool
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeCast_boool
+/--
+info: 'Hstar.Hereditary.codeCast_boool' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeCast_boool
+/--
+info: Hstar.Hereditary.codeCast_boox : Hstar.Hereditary.codeCast
+    (Hstar.Hereditary.codeArr
+      (Hstar.Hereditary.codeArr Hstar.Hereditary.CodeCombinator.any Hstar.Hereditary.CodeCombinator.var)
+      Hstar.Hereditary.CodeCombinator.var) =
+  Hstar.Observation.Behavior.rawBoox
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeCast_boox
+/--
+info: 'Hstar.Hereditary.codeCast_boox' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeCast_boox
+/--
+info: Hstar.Hereditary.codeCast_maaybe : Hstar.Hereditary.codeCast
+    (Hstar.Hereditary.codeArr Hstar.Hereditary.CodeCombinator.var
+      (Hstar.Hereditary.codeArr
+        (Hstar.Hereditary.codeArr Hstar.Hereditary.CodeCombinator.any Hstar.Hereditary.CodeCombinator.var)
+        Hstar.Hereditary.CodeCombinator.var)) =
+  Hstar.Observation.Behavior.rawMaaybe
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeCast_maaybe
+/--
+info: 'Hstar.Hereditary.codeCast_maaybe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeCast_maaybe
+/--
+info: Hstar.Hereditary.codeCast_suum : Hstar.Hereditary.codeCast
+    (Hstar.Hereditary.codeArr
+      (Hstar.Hereditary.codeArr Hstar.Hereditary.CodeCombinator.any Hstar.Hereditary.CodeCombinator.var)
+      (Hstar.Hereditary.codeArr
+        (Hstar.Hereditary.codeArr Hstar.Hereditary.CodeCombinator.any Hstar.Hereditary.CodeCombinator.var)
+        Hstar.Hereditary.CodeCombinator.var)) =
+  Hstar.Observation.Behavior.rawSuum
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeCast_suum
+/--
+info: 'Hstar.Hereditary.codeCast_suum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeCast_suum
+/--
+info: Hstar.Hereditary.codeCast_prood : Hstar.Hereditary.codeCast
+    (Hstar.Hereditary.codeArr
+      (Hstar.Hereditary.codeArr Hstar.Hereditary.CodeCombinator.any
+        (Hstar.Hereditary.codeArr Hstar.Hereditary.CodeCombinator.any Hstar.Hereditary.CodeCombinator.var))
+      Hstar.Hereditary.CodeCombinator.var) =
+  Hstar.Observation.Behavior.rawProod
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.codeCast_prood
+/--
+info: 'Hstar.Hereditary.codeCast_prood' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.codeCast_prood
+/--
+info: @Hstar.Hereditary.IsCodeTerm.fixes_identity : ∀ {a : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsCodeTerm a →
+    (Hstar.Hereditary.codeCast (Hstar.Hereditary.codeArr a a)).app (Hstar.Algebra.denote Hstar.Term.identity) =
+      Hstar.Algebra.denote Hstar.Term.identity
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsCodeTerm.fixes_identity
+/--
+info: 'Hstar.Hereditary.IsCodeTerm.fixes_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsCodeTerm.fixes_identity
+/--
+info: @Hstar.Hereditary.IsCodeTerm.fixes_k : ∀ {a b : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsCodeTerm a →
+    Hstar.Hereditary.IsCodeTerm b →
+      (Hstar.Hereditary.codeCast (Hstar.Hereditary.codeArr a (Hstar.Hereditary.codeArr b a))).app
+          (Hstar.Algebra.denote Hstar.Term.k) =
+        Hstar.Algebra.denote Hstar.Term.k
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsCodeTerm.fixes_k
+/--
+info: 'Hstar.Hereditary.IsCodeTerm.fixes_k' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsCodeTerm.fixes_k
+/--
+info: @Hstar.Hereditary.IsCodeTerm.fixes_false : ∀ {a b : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsCodeTerm a →
+    Hstar.Hereditary.IsCodeTerm b →
+      (Hstar.Hereditary.codeCast (Hstar.Hereditary.codeArr a (Hstar.Hereditary.codeArr b b))).app
+          Hstar.Observation.Behavior.falseSelector =
+        Hstar.Observation.Behavior.falseSelector
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsCodeTerm.fixes_false
+/--
+info: 'Hstar.Hereditary.IsCodeTerm.fixes_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsCodeTerm.fixes_false
+/--
+info: @Hstar.Hereditary.IsCodeTerm.fixes_j : ∀ {a : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsCodeTerm a →
+    (Hstar.Hereditary.codeCast (Hstar.Hereditary.codeArr a (Hstar.Hereditary.codeArr a a))).app
+        (Hstar.Algebra.denote Hstar.Term.j) =
+      Hstar.Algebra.denote Hstar.Term.j
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsCodeTerm.fixes_j
+/--
+info: 'Hstar.Hereditary.IsCodeTerm.fixes_j' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsCodeTerm.fixes_j
+/--
+info: @Hstar.Hereditary.IsCodeTerm.fixes_box : ∀ {a b : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsCodeTerm a →
+    Hstar.Hereditary.IsCodeTerm b →
+      (Hstar.Hereditary.codeCast
+              (Hstar.Hereditary.codeArr a (Hstar.Hereditary.codeArr (Hstar.Hereditary.codeArr a b) b))).app
+          (Hstar.Algebra.denote Hstar.Term.box) =
+        Hstar.Algebra.denote Hstar.Term.box
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsCodeTerm.fixes_box
+/--
+info: 'Hstar.Hereditary.IsCodeTerm.fixes_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsCodeTerm.fixes_box
+/--
+info: @Hstar.Hereditary.IsCodeTerm.fixes_b : ∀ {a b c : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsCodeTerm a →
+    Hstar.Hereditary.IsCodeTerm b →
+      Hstar.Hereditary.IsCodeTerm c →
+        (Hstar.Hereditary.codeCast
+                (Hstar.Hereditary.codeArr (Hstar.Hereditary.codeArr b c)
+                  (Hstar.Hereditary.codeArr (Hstar.Hereditary.codeArr a b) (Hstar.Hereditary.codeArr a c)))).app
+            (Hstar.Algebra.denote Hstar.Term.b) =
+          Hstar.Algebra.denote Hstar.Term.b
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsCodeTerm.fixes_b
+/--
+info: 'Hstar.Hereditary.IsCodeTerm.fixes_b' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsCodeTerm.fixes_b
+/--
+info: @Hstar.Hereditary.IsCodeTerm.fixes_c : ∀ {a b c : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsCodeTerm a →
+    Hstar.Hereditary.IsCodeTerm b →
+      Hstar.Hereditary.IsCodeTerm c →
+        (Hstar.Hereditary.codeCast
+                (Hstar.Hereditary.codeArr (Hstar.Hereditary.codeArr a (Hstar.Hereditary.codeArr b c))
+                  (Hstar.Hereditary.codeArr b (Hstar.Hereditary.codeArr a c)))).app
+            (Hstar.Algebra.denote Hstar.Term.c) =
+          Hstar.Algebra.denote Hstar.Term.c
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsCodeTerm.fixes_c
+/--
+info: 'Hstar.Hereditary.IsCodeTerm.fixes_c' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsCodeTerm.fixes_c
+/--
+info: @Hstar.Hereditary.IsCodeTerm.fixes_s : ∀ {a b c : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsCodeTerm a →
+    Hstar.Hereditary.IsCodeTerm b →
+      Hstar.Hereditary.IsCodeTerm c →
+        (Hstar.Hereditary.codeCast
+                (Hstar.Hereditary.codeArr (Hstar.Hereditary.codeArr a (Hstar.Hereditary.codeArr b c))
+                  (Hstar.Hereditary.codeArr (Hstar.Hereditary.codeArr a b) (Hstar.Hereditary.codeArr a c)))).app
+            (Hstar.Algebra.denote Hstar.Term.s) =
+          Hstar.Algebra.denote Hstar.Term.s
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsCodeTerm.fixes_s
+/--
+info: 'Hstar.Hereditary.IsCodeTerm.fixes_s' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsCodeTerm.fixes_s
+/--
+info: @Hstar.Hereditary.IsCodeTerm.fixes_w : ∀ {a b : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsCodeTerm a →
+    Hstar.Hereditary.IsCodeTerm b →
+      (Hstar.Hereditary.codeCast
+              (Hstar.Hereditary.codeArr (Hstar.Hereditary.codeArr a (Hstar.Hereditary.codeArr a b))
+                (Hstar.Hereditary.codeArr a b))).app
+          (Hstar.Algebra.denote Hstar.Term.w) =
+        Hstar.Algebra.denote Hstar.Term.w
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsCodeTerm.fixes_w
+/--
+info: 'Hstar.Hereditary.IsCodeTerm.fixes_w' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsCodeTerm.fixes_w
+/--
+info: @Hstar.Hereditary.IsCodeTerm.fixes_pair : ∀ {a b c : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsCodeTerm a →
+    Hstar.Hereditary.IsCodeTerm b →
+      Hstar.Hereditary.IsCodeTerm c →
+        (Hstar.Hereditary.codeCast
+                (Hstar.Hereditary.codeArr a
+                  (Hstar.Hereditary.codeArr b
+                    (Hstar.Hereditary.codeArr (Hstar.Hereditary.codeArr a (Hstar.Hereditary.codeArr b c)) c)))).app
+            (Hstar.Algebra.denote Hstar.Term.pair) =
+          Hstar.Algebra.denote Hstar.Term.pair
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsCodeTerm.fixes_pair
+/--
+info: 'Hstar.Hereditary.IsCodeTerm.fixes_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsCodeTerm.fixes_pair
+/--
+info: @Hstar.Hereditary.IsCodeTerm.fixes_inl : ∀ {a b c : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsCodeTerm a →
+    Hstar.Hereditary.IsCodeTerm b →
+      Hstar.Hereditary.IsCodeTerm c →
+        (Hstar.Hereditary.codeCast
+                (Hstar.Hereditary.codeArr a
+                  (Hstar.Hereditary.codeArr (Hstar.Hereditary.codeArr a c)
+                    (Hstar.Hereditary.codeArr (Hstar.Hereditary.codeArr b c) c)))).app
+            (Hstar.Algebra.denote Hstar.Term.inl) =
+          Hstar.Algebra.denote Hstar.Term.inl
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsCodeTerm.fixes_inl
+/--
+info: 'Hstar.Hereditary.IsCodeTerm.fixes_inl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsCodeTerm.fixes_inl
+/--
+info: @Hstar.Hereditary.IsCodeTerm.fixes_inr : ∀ {a b c : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsCodeTerm a →
+    Hstar.Hereditary.IsCodeTerm b →
+      Hstar.Hereditary.IsCodeTerm c →
+        (Hstar.Hereditary.codeCast
+                (Hstar.Hereditary.codeArr b
+                  (Hstar.Hereditary.codeArr (Hstar.Hereditary.codeArr a c)
+                    (Hstar.Hereditary.codeArr (Hstar.Hereditary.codeArr b c) c)))).app
+            (Hstar.Algebra.denote Hstar.Term.inr) =
+          Hstar.Algebra.denote Hstar.Term.inr
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsCodeTerm.fixes_inr
+/--
+info: 'Hstar.Hereditary.IsCodeTerm.fixes_inr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsCodeTerm.fixes_inr
+/--
+info: @Hstar.Hereditary.IsCodeTerm.fixes_top : ∀ {c : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsCodeTerm c → (Hstar.Hereditary.codeCast c).app ⊤ = ⊤
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsCodeTerm.fixes_top
+/--
+info: 'Hstar.Hereditary.IsCodeTerm.fixes_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsCodeTerm.fixes_top
+/--
+info: @Hstar.Hereditary.IsCodeTerm.codeCast_aBind : ∀ {c : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsCodeTerm c →
+    ∀ (f : Hstar.Observation.Behavior),
+      (Hstar.Hereditary.codeCast c).app (Hstar.Observation.Behavior.aConstructor.app f) =
+        Hstar.Observation.Behavior.aConstructor.app
+          (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.b).app (Hstar.Hereditary.codeCast c)) f)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsCodeTerm.codeCast_aBind
+/--
+info: 'Hstar.Hereditary.IsCodeTerm.codeCast_aBind' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsCodeTerm.codeCast_aBind
+/--
+info: @Hstar.Hereditary.div_comp_of_universe_fixed : ∀ {t : Hstar.Observation.Behavior},
+  (Hstar.Algebra.denote Hstar.Term.closure).app t = t →
+    t.app ⊥ = ⊥ → Hstar.Algebra.comp Hstar.Observation.Behavior.div t = Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.div_comp_of_universe_fixed
+/--
+info: 'Hstar.Hereditary.div_comp_of_universe_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.div_comp_of_universe_fixed
+/--
+info: @Hstar.Hereditary.IsCodeTerm.div_comp : ∀ {c : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsCodeTerm c →
+    Hstar.Algebra.comp Hstar.Observation.Behavior.div (Hstar.Hereditary.codeCast c) = Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsCodeTerm.div_comp
+/--
+info: 'Hstar.Hereditary.IsCodeTerm.div_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsCodeTerm.div_comp
+/--
+info: @Hstar.Hereditary.IsCodeTerm.castGen : ∀ {c : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsCodeTerm c → Hstar.Hereditary.CastGen (Hstar.Hereditary.CodeCombinator.codeGen.app c)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsCodeTerm.castGen
+/--
+info: 'Hstar.Hereditary.IsCodeTerm.castGen' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsCodeTerm.castGen
+/--
+info: @Hstar.Hereditary.CastGen.const_aConstructor : ∀ {g : Hstar.Observation.Behavior},
+  Hstar.Hereditary.CastGen g →
+    Hstar.Hereditary.CastGen
+      ((Hstar.Algebra.denote Hstar.Term.k).app
+        ((Hstar.Algebra.denote Hstar.Term.k).app (Hstar.Observation.Behavior.aConstructor.app g)))
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.CastGen.const_aConstructor
+/--
+info: 'Hstar.Hereditary.CastGen.const_aConstructor' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.CastGen.const_aConstructor
+/--
+info: @Hstar.Hereditary.IsCodeTerm.castGen_const : ∀ {c : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsCodeTerm c →
+    Hstar.Hereditary.CastGen
+      ((Hstar.Algebra.denote Hstar.Term.k).app ((Hstar.Algebra.denote Hstar.Term.k).app (Hstar.Hereditary.codeCast c)))
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsCodeTerm.castGen_const
+/--
+info: 'Hstar.Hereditary.IsCodeTerm.castGen_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsCodeTerm.castGen_const
+/--
+info: Hstar.Hereditary.fun_const_of_universe_fixed : ∀ (pol : Bool) {c : Hstar.Observation.Behavior},
+  (Hstar.Algebra.denote Hstar.Term.closure).app c = c →
+    Hstar.Hereditary.Fun pol ((Hstar.Algebra.denote Hstar.Term.k).app ((Hstar.Algebra.denote Hstar.Term.k).app c))
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.fun_const_of_universe_fixed
+/--
+info: 'Hstar.Hereditary.fun_const_of_universe_fixed' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.fun_const_of_universe_fixed
+/--
+info: Hstar.Hereditary.rawBoox_box_of_codes : ∀ (x : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.rawBoox.app x.box = x.box
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.rawBoox_box_of_codes
+/--
+info: 'Hstar.Hereditary.rawBoox_box_of_codes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.rawBoox_box_of_codes
+/--
+info: @Hstar.Hereditary.IsCodeTerm.codeCast_app_le : ∀ {c d e : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsCodeTerm c →
+    Hstar.Hereditary.IsCodeTerm d →
+      (Hstar.Hereditary.codeCast (Hstar.Hereditary.codeArr c d)).app e = e →
+        ∀ (x : Hstar.Observation.Behavior),
+          (Hstar.Hereditary.codeCast d).app (e.app x) ≤ e.app ((Hstar.Hereditary.codeCast c).app x)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsCodeTerm.codeCast_app_le
+/--
+info: 'Hstar.Hereditary.IsCodeTerm.codeCast_app_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsCodeTerm.codeCast_app_le
+
 /-! ## ABIND box pairs -/
 
 /--

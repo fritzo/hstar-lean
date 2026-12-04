@@ -298,6 +298,7 @@ public import Hstar.Polynomial.Rounding
 public import Hstar.Polynomial.Shape
 public import Hstar.Polynomial.Types
 public import Hstar.Pomagma.Binder
+public import Hstar.Pomagma.Codes
 public import Hstar.Pomagma.Combinators
 public import Hstar.Pomagma.Divergence
 public import Hstar.Pomagma.FixedPoint
