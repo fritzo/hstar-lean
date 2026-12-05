@@ -365,6 +365,10 @@ private theorem castTerm_funs (t : CastType) :
 theorem castTerm_fun (t : CastType) : Fun true (app CodeCombinator.codeGen (castTerm t)) :=
   (castTerm_funs t).1
 
+/-- The section generator of every cast type term is contravariant. -/
+theorem castTerm_sec_fun (t : CastType) : Fun false (app CodeCombinator.codeSec (castTerm t)) :=
+  (castTerm_funs t).2
+
 /-- The generator of a cast type term whose positive result literals are
 strict and preserve joins is a cast generator. -/
 theorem castTerm_castGen {t : CastType} (ht : CastType.Joinable true t) :

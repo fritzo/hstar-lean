@@ -2,10 +2,11 @@
 
 The source is in the sibling checkout at `pomagma/theory/types2.theory`.
 It is included in `make lean-test` and excluded from the configured
-Surveyor theories. The verifier chooses a separate tactic for this file,
-so proofs of generic sequents do not use the legacy source-rule tactic.
-The new database predicates are unary. Existing order and application
-symbols still take two arguments.
+Surveyor theories. Every source theory file shares the single `verify_rule`
+tactic in `PomagmaVerify.Rules`. The new database predicates are unary,
+paired with `N...` negations so the query compiler generates contrapositive
+Horn clauses. Existing order and application symbols still take two
+arguments.
 
 ## Soundness
 
@@ -79,20 +80,21 @@ POMAGMA_COMPILER_TARGET=micro python -m pomagma.compiler test-compile pomagma/th
 ```
 
 The last command prints the inference programs without running Surveyor.
-The parser test checks the application rule's four premises and the
-conclusions of the range clauses. Each ordinary Horn sequent has one
-conclusion. The displayed range sequents use several alternatives.
+The parser test checks the application rule's two premises (`CODEPAIR` and
+the `LESS` bound on the arrow cast) and the conclusions of the range
+clauses. Each ordinary Horn sequent has one conclusion. The displayed range
+sequents use several alternatives.
 
-The combined audit passed 452 sequents, including all 67 prototype entries.
-The parser tests passed and the micro compiler emitted inference programs
-for the prototype. A focused Lean regression also specializes the
-compatibility test to the 24 polynomial-to-polynomial DIV equations in
-`types.theory`. These checks leave the legacy file and all Surveyor
-configuration files in place.
+The combined audit passed 494 sequents, including all 109 prototype entries
+(defining equations for the new combinators, `ADDITIVE` base cases and
+closure, `CASTGEN` propagation over joinable `CODE`s, signature hierarchy
+bridges, and `W`/`B`/`C`/`S` combinator rules). The parser and compiler
+tests passed, including `backend_test.py` optimization of `types2.theory`.
+A focused Lean regression also specializes the compatibility test to the 24
+polynomial-to-polynomial DIV equations in `types.theory`. These checks leave
+the legacy file and all Surveyor configuration files in place.
 
 The reducer validation suite also discovers `types2.theory`. Code casts
-are spelled as applications of `A` to a generator in the source. The
-validator's existing policy skips terms containing `A` and checks only
-single-conclusion facts with no premises. Lean checks the conditional
-rules and the cast equations. The two Python test files together report
-456 passes and one existing expected failure.
+are spelled as applications of `A` to a generator in the source, and the
+new prototype constants are listed in the reducer's `SKIP_VALIDATION` set.
+Lean checks the defining equations, conditional rules, and cast laws.
