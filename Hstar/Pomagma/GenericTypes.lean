@@ -306,6 +306,10 @@ theorem signature_erased_range_source {c : Behavior} (hc : IsSignature c) (x : B
   · exact Or.inl h
   · exact Or.inr (Or.inr h)
 
+theorem signature_reject_or_le {c : Behavior} (hc : IsSignature c) (x : Behavior) :
+    app (signatureCast c) x = TOP ∨ signatureErase c x ≤ I :=
+  or_iff_not_imp_right.mpr hc.reject
+
 theorem intersection_fixes {a d x : Behavior} (ha : app a x ≤ x) (hd : app d x ≤ x) :
     app (intersection a d) x = x :=
   (intersection_fixed_iff a d x).mpr ⟨ha, hd⟩
