@@ -259,11 +259,25 @@ The equal-handler-count hypothesis of the generic composition theorem is
 satisfied in every row. No unequal-count absorption claim is needed;
 [the existing counterexample](a-reduction-audit.md) still applies there.
 
-## F: separately proved unequal-handler-count shortcuts
+## F: unequal handler counts
 
-The generic unequal-count rule is false. All sixteen specific shortcuts
-below are proved, using rejection of every constructor followed by
-constructor coverage on arbitrary inputs:
+For total signatures, `Polynomial.raw_comp_eq_div_iff` is an exact
+decidable test. Write `a` for the outer signature with `m` handlers and
+`b` for the inner signature with `n` handlers. A slot `i` of `b`
+is compatible when some slot `j` of `a` satisfies both
+`i + m = j + n` and `a j + n = b i + m`. Indices count from the last
+handler, so the first equality selects the same position in application
+order. The second equality balances the payload count after supplying
+the outer handlers. The composite equals DIV exactly when no slot is
+compatible. For a compatible slot, the inner constructor with all fields
+BOT gives a nonbottom counterexample to DIV. For incompatible slots,
+head inversion proves rejection on every payload, and constructor
+density extends this to every cast input.
+
+`IsDivComposition.eq_div` gives the corresponding unary rule on an
+existing composition term. The sixteen previously checked equations
+below are concrete instances. Different handler counts alone still
+give no such conclusion.
 
 | Equation | Theorem |
 | --- | --- |

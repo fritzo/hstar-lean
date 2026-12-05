@@ -1,6 +1,7 @@
 module
 
 public import Hstar.Polynomial.HeadRepair
+public import Hstar.Polynomial.Compatibility
 public import Hstar.Hereditary.CodeCombinators
 
 /-! A finite source term describing a Church polynomial signature. The two
@@ -67,5 +68,17 @@ theorem signatureCast_head {m n : Nat} (arity : Fin m → Nat) (p : HeadProgram 
         app (app rawSemi (signatureErase (signatureCode arity) (Algebra.denote p.term))) Bot.bot := by
   rw [signatureCast_code, signatureErase_code]
   exact (cast arity).repairHead_spec p
+
+/-- Certificate on an existing composition of two polynomial casts.
+No table of pairs of signature codes is required. -/
+def IsDivComposition (t : Behavior) : Prop :=
+  ∃ (m n : Nat) (a : Fin m → Nat) (b : Fin n → Nat),
+    t = Algebra.comp (signatureCast (signatureCode a)) (signatureCast (signatureCode b)) ∧
+      ∀ i, ¬ CompatibleSlot a b i
+
+theorem IsDivComposition.eq_div {t : Behavior} (ht : IsDivComposition t) : t = div := by
+  obtain ⟨m, n, a, b, rfl, h⟩ := ht
+  rw [signatureCast_code, signatureCast_code]
+  exact (raw_comp_eq_div_iff a b).mpr h
 
 end Hstar.Pomagma.Polynomial

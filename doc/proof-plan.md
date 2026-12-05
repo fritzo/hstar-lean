@@ -1,5 +1,23 @@
 # Completed milestones: A characterization and concrete types
 
+## Generic Surveyor rules
+
+`Hereditary.IsLiteralCode.app_fixed` proves application for one bound
+variable, arrows, and arbitrary closure literals. Strictness is needed
+for the strict cast laws where specified by `CastGen`, and application
+uses only closure of the literals. `IsLiteralCode.closure_fixed_iff`
+preserves the fixed-point judgment under the least-closure operator.
+
+`Pomagma.Polynomial.IsSignature` ties the generator and eraser fields of
+one finite source term to a common polynomial signature.
+`IsSignature.erase_cast`, `IsSignature.reject`, and `signatureCast_head`
+give the source-facing erasure, rejection, and head-repair statements.
+`Polynomial.raw_comp_eq_div_iff` gives an exact finite comparison of
+constructor slots for total signatures of any handler counts.
+`Pomagma.Polynomial.IsDivComposition.eq_div` expresses its consequence
+with a unary certificate on an existing composition term.
+See [the rule audit](pomagma-rules.md#source-terms-for-polynomial-signatures).
+
 ## Typed readback and prenex closure
 
 `Hereditary.raw_finite_eq_repair` completes T3.4 for every one-atom

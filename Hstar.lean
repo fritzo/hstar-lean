@@ -289,6 +289,7 @@ public import Hstar.Plotkin.Computable
 public import Hstar.Plotkin.Flat
 public import Hstar.Polynomial.Casts
 public import Hstar.Polynomial.Closure
+public import Hstar.Polynomial.Compatibility
 public import Hstar.Polynomial.Composition
 public import Hstar.Polynomial.Data
 public import Hstar.Polynomial.Erasure

@@ -853,6 +853,8 @@ SECTIONS = [
         "Hstar.Pomagma.Polynomial.IsSignature.erase_cast",
         "Hstar.Pomagma.Polynomial.IsSignature.reject",
         "Hstar.Pomagma.Polynomial.signatureCast_head",
+        "Hstar.Polynomial.raw_comp_eq_div_iff",
+        "Hstar.Pomagma.Polynomial.IsDivComposition.eq_div",
         "Hstar.PomagmaRules.eq_top_or_le_bot_of_le_double_bot",
         "Hstar.Observation.Behavior.universe_eq_fixed_join",
         "Hstar.Observation.Behavior.div_eq_closure_box_top",

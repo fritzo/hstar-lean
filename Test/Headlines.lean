@@ -10636,6 +10636,29 @@ info: 'Hstar.Pomagma.Polynomial.signatureCast_head' depends on axioms: [propext,
 #guard_msgs in
 #print axioms Hstar.Pomagma.Polynomial.signatureCast_head
 /--
+info: @Hstar.Polynomial.raw_comp_eq_div_iff : ∀ {m n : ℕ} (a : Fin m → ℕ) (b : Fin n → ℕ),
+  Hstar.Algebra.comp (Hstar.Polynomial.raw a) (Hstar.Polynomial.raw b) = Hstar.Observation.Behavior.div ↔
+    ∀ (i : Fin n), ¬Hstar.Polynomial.CompatibleSlot a b i
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.raw_comp_eq_div_iff
+/--
+info: 'Hstar.Polynomial.raw_comp_eq_div_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.raw_comp_eq_div_iff
+/--
+info: @Hstar.Pomagma.Polynomial.IsDivComposition.eq_div : ∀ {t : Hstar.Observation.Behavior},
+  Hstar.Pomagma.Polynomial.IsDivComposition t → t = Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Polynomial.IsDivComposition.eq_div
+/--
+info: 'Hstar.Pomagma.Polynomial.IsDivComposition.eq_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Polynomial.IsDivComposition.eq_div
+/--
 info: Hstar.PomagmaRules.eq_top_or_le_bot_of_le_double_bot : ∀ x ≤ (x.app ⊥).app ⊥, x = TOP ∨ x ≤ ⊥
 -/
 #guard_msgs in

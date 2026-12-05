@@ -408,6 +408,12 @@ outputs; naturality at a bottom section excludes top
 (`Cast.not_top_of_valid`). Thus the composite sends I to a value different
 from top, whereas `DIV I = ⊤`.
 
+For total signatures, the replacement is now proved:
+`Polynomial.raw_comp_eq_div_iff` checks whether any inner constructor
+selects a corresponding outer handler with compatible total arity.
+A constructor with all fields BOT witnesses failure of absorption when
+a compatible slot exists. See [the exact test](pomagma-rules.md#f-unequal-handler-counts).
+
 This matters for a reducer: unequal handler counts alone do not justify
 replacement by DIV. The seven particular proposed shortcuts, including
 `SEMI ∘ BOOOL = DIV`, `BOOOL ∘ PROOD = DIV`, and `SUUM ∘ PROOD = DIV`, now

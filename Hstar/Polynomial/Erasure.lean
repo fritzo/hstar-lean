@@ -148,6 +148,15 @@ theorem Cast.erase_trichotomy {m : Nat} {arity : Fin m → Nat} (cast : Cast ari
   · exact Or.inr (Or.inr ((cast.erase_raw f).trans h))
   · exact Or.inl (erase_reflect_top arity _ ((cast.erase_raw f).trans h))
 
+/-- Valid sources cannot be raised to TOP: naturality at the bottom
+section separates every natural output from TOP. -/
+theorem Cast.not_top_of_valid {m : Nat} {a : Fin m → Nat} (c : Cast a)
+    {f : Behavior} (hf : Valid a f) : app c.raw f ≠ Top.top := by
+  intro ht
+  have h := raw_natural c f hf ⊥ (fun _ => ⊥)
+  rw [ht, applyList_top, bot_apply] at h
+  exact _root_.top_ne_bot (h.antisymm _root_.bot_le)
+
 /-- All invalid sources are raised to top, uniformly in the signature. -/
 theorem Cast.rejects_invalid {m : Nat} {arity : Fin m → Nat} (cast : Cast arity)
     (f : Behavior) (hf : ¬ Valid arity f) : app cast.raw f = ⊤ := by

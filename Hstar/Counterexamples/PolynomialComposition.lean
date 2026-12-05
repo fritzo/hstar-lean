@@ -5,6 +5,7 @@ import Hstar.Pair.JoinObstruction
 public import Hstar.Polynomial.Closure
 public import Hstar.Polynomial.Types
 import Hstar.Polynomial.Composition
+import Hstar.Polynomial.Erasure
 
 /-!
 # Different handler counts need not compose to DIV
@@ -21,15 +22,6 @@ namespace Hstar.Polynomial
 
 open Observation (Behavior)
 open Observation.Behavior
-
-/-- Valid sources cannot be raised to TOP: naturality at the bottom
-section separates every natural output from TOP. -/
-theorem Cast.not_top_of_valid {m : Nat} {a : Fin m → Nat} (c : Cast a)
-    {f : Behavior} (hf : Valid a f) : app c.raw f ≠ ⊤ := by
-  intro ht
-  have h := raw_natural c f hf ⊥ (fun _ => ⊥)
-  rw [ht, applyList_top, bot_apply] at h
-  exact _root_.top_ne_bot (h.antisymm _root_.bot_le)
 
 theorem identity_valid_two_unary :
     Valid (fun _ : Fin 2 => 1) (Algebra.denote .identity) := by

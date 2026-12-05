@@ -120,6 +120,32 @@ private theorem ProgramHead.argumentCount {m k : Nat} (arity : Fin m → Nat) (p
     List.length_replicate] at hb
   convert hb using 1 <;> congr 2 <;> dsimp [len] <;> omega
 
+/-- A valid program head selects a handler and supplies the payload and
+answer arguments at their required lengths. -/
+theorem ProgramHead.valid_shape {m k : Nat} (a : Fin m → Nat) (p : ProgramHead m k)
+    (hv : Valid a (Algebra.denote p.term)) :
+    ∃ j, p.head = old k j ∧ p.args.length = a j + k := by
+  have hb := p.answerBound a hv
+  obtain ⟨j, hj⟩ := p.isHandler a hb
+  exact ⟨j, hj, p.argumentCount a j hj hb⟩
+
+/-- A selected handler with the right payload count and bounded forwarding
+arguments passes erasure. -/
+theorem ProgramHead.valid_of_forwarding {m k : Nat} (a : Fin m → Nat) (q : ProgramHead m k)
+    (j : Fin m) (hj : q.head = old k j) (hl : q.args.length = a j + k)
+    (ht : ∀ z (zs : Fin k → Behavior),
+      List.Forall₂ (· ≤ ·) ((q.args.drop (a j)).map (HeadExpr.eval (eraseEnv a k z zs)))
+        (List.ofFn zs).reverse) : Valid a (Algebra.denote q.term) := by
+  intro z
+  apply le_of_applyList_fin k
+  intro zs
+  rw [ProgramHead.apply, hj, ReadbackScope.extend_old]
+  change applyList (constant (a j) z)
+    (q.args.map (HeadExpr.eval (eraseEnv a k z zs))) ≤ _
+  rw [← List.take_append_drop (a j) q.args, List.map_append, apply_constant_prefix]
+  · exact applyList_mono₂ le_rfl (ht z zs)
+  · simp [hl]
+
 private theorem ProgramHead.tailBound {m k : Nat} (arity : Fin m → Nat) (p : ProgramHead m k)
     (i : Fin m) (hi : p.head = old k i) (h : AnswerBoundProgram arity p)
     (env : Fin m → Behavior) (zs : Fin k → Behavior) :
