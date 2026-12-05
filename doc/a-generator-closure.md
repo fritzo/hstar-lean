@@ -58,6 +58,36 @@ the composition callback and then the least behavior converges on that
 pair and diverges on `A`. Hence the raw cast fails idempotence despite
 extensivity and exact pairwise composition.
 
+## Complexity of recognition
+
+`PartrecCompiler.totality_manyOne_generatorClosure` and
+`PartrecCompiler.generatorClosure_manyOne_totality` prove computable
+reductions in both directions between closure of a numbered closed
+generator and totality of a partial recursive program. Totality means
+halting on every natural-number input. The lower bound already uses
+generators whose result is independent of the pair.
+
+Given a source program, the reduction constructs a finite program for a
+probe that checks one more input each time it is applied to the least
+behavior. It converges on all such stacks exactly when the source program
+is total. By monotonicity, this is equivalent to the probe being the
+greatest behavior. The generator returns the constant function with that
+probe as its value. A constant function is a closure exactly when its
+value is the greatest behavior.
+
+The reverse reduction takes a test stack and a fuel bound. When no
+source convergence witness is found within the bound, the test returns
+immediately. Otherwise it waits for a matching observation of the cast.
+The source can be identity or the square of the cast. Totality of these
+tests expresses exactly extensivity and absorption of the square.
+
+This gives completeness at the second universal level of the arithmetical
+hierarchy, written `Pi^0_2`. A predicate at this level has the form
+`for every n there exists m such that R(n,m)` for a decidable relation
+`R` on natural numbers. For membership of totality, the existential
+witness is the computation bound. For hardness, run unbounded search for
+`m` at each input `n` and halt when `R(n,m)` holds.
+
 ## Review
 
 ```sh
@@ -66,4 +96,5 @@ lake test
 lake env leanchecker --fresh Hstar.A.GeneratorCharacterization
 lake env leanchecker --fresh Hstar.Counterexamples.AGeneratorComposition
 lake env leanchecker --fresh Hstar.Pomagma.GenericTypes
+lake env leanchecker --fresh Hstar.A.GeneratorComplexity
 ```

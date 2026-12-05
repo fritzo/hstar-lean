@@ -54,6 +54,13 @@ unfolding when F preserves closures. See
 [generic type closures](doc/generic-type-closures.md) for the grammar,
 finite implementations, and the remaining boundary for general binding.
 
+For an arbitrary generator, the [closure criterion](doc/a-generator-closure.md)
+uses finite observations of joins of exact width instances. When the cast
+preserves binary joins, mixed composition of individual instances
+suffices. Recognizing closure for all finite generators has the same
+computability complexity as deciding whether a program halts on every
+input.
+
 Typed payload closures also commute with their matching raw polynomial
 cast. Their composite is a closure, and the resulting finite recursive
 Scott numeral cast unfolds without an outer V. The

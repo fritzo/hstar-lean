@@ -12,6 +12,9 @@ from general composition using the disambiguating product cast. Its
 instances compose exactly and its identity instance is extensive.
 The [generator review](a-generator-closure.md) gives the semantic
 criteria, the corresponding source rules, and reproduction commands.
+`PartrecCompiler.totality_manyOne_generatorClosure` and
+`generatorClosure_manyOne_totality` identify unrestricted recognition
+with program totality under computable reductions.
 
 ## Generic Surveyor rules
 

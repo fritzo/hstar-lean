@@ -5146,6 +5146,28 @@ info: 'Hstar.TypeConstruction.isClosure_aBind_iff_mixed_absorption' depends on a
 #guard_msgs in
 #print axioms Hstar.TypeConstruction.isClosure_aBind_iff_mixed_absorption
 /--
+info: Hstar.PartrecCompiler.totality_manyOne_generatorClosure : (fun c => ∀ (n : ℕ), (c.eval n).Dom) ≤₀
+  Hstar.PartrecCompiler.ClosureGeneratorCode
+-/
+#guard_msgs in
+#check @Hstar.PartrecCompiler.totality_manyOne_generatorClosure
+/--
+info: 'Hstar.PartrecCompiler.totality_manyOne_generatorClosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PartrecCompiler.totality_manyOne_generatorClosure
+/--
+info: Hstar.PartrecCompiler.generatorClosure_manyOne_totality : Hstar.PartrecCompiler.ClosureGeneratorCode ≤₀ fun c =>
+  ∀ (n : ℕ), (c.eval n).Dom
+-/
+#guard_msgs in
+#check @Hstar.PartrecCompiler.generatorClosure_manyOne_totality
+/--
+info: 'Hstar.PartrecCompiler.generatorClosure_manyOne_totality' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PartrecCompiler.generatorClosure_manyOne_totality
+/--
 info: Hstar.TypeConstruction.AGeneratorComposition.generator_extensive_instance : Hstar.Algebra.denote Hstar.Term.identity ≤
   (Hstar.TypeConstruction.AGeneratorComposition.generator.app (Hstar.Algebra.denote Hstar.Term.identity)).app
     (Hstar.Algebra.denote Hstar.Term.identity)

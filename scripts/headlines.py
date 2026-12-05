@@ -383,6 +383,8 @@ SECTIONS = [
         "Hstar.TypeConstruction.isClosure_aBind_iff_width_observations",
         "Hstar.TypeConstruction.aBind_comp_le_iff",
         "Hstar.TypeConstruction.isClosure_aBind_iff_mixed_absorption",
+        "Hstar.PartrecCompiler.totality_manyOne_generatorClosure",
+        "Hstar.PartrecCompiler.generatorClosure_manyOne_totality",
         "Hstar.TypeConstruction.AGeneratorComposition.generator_extensive_instance",
         "Hstar.TypeConstruction.AGeneratorComposition.generator_functorial",
         "Hstar.TypeConstruction.AGeneratorComposition.generator_not_closure",

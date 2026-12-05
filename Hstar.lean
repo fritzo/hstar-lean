@@ -11,6 +11,7 @@ public import Hstar.A.ConstructorProbes
 public import Hstar.A.ConstructorProgram
 public import Hstar.A.Definable
 public import Hstar.A.GeneratorCharacterization
+public import Hstar.A.GeneratorComplexity
 public import Hstar.A.Join
 public import Hstar.A.Leastness
 public import Hstar.A.Reduction

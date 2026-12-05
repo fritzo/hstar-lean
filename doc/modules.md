@@ -145,6 +145,9 @@ specification, see [A characterizations](a-characterizations.md).
   [`Counterexamples/AGeneratorComposition.lean`](../Hstar/Counterexamples/AGeneratorComposition.lean)
   shows exact composition of instances and an extensive identity instance
   can hold even when the raw cast fails idempotence.
+- [`A/GeneratorComplexity.lean`](../Hstar/A/GeneratorComplexity.lean)
+  proves computable reductions between generator closure and totality of
+  partial recursive programs in both directions.
 - [`GenericABind/Approximation.lean`](../Hstar/GenericABind/Approximation.lean):
   one exact SKJ pair per name in a complete successful head derivation.
   [`GenericABind/Semantics.lean`](../Hstar/GenericABind/Semantics.lean)

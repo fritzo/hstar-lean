@@ -1269,6 +1269,27 @@ a value at least as large as $\pair{\Div}{\top}$. The callback $\B$ followed
 by $\bot$ converges on this pair and diverges on $\A$, by the composition
 law $\A\,\B=\I$. Hence this cast is extensive and fails idempotence.
 
+\begin{proposition}[Complexity]\label{prop:generator-closure-complexity}
+For closed generators, deciding whether $\A\,g$ is a closure is
+$\Pi^0_2$-complete under computable many-one reductions.
+\end{proposition}
+
+Here $\Pi^0_2$ consists of predicates expressible with a universal natural
+number quantifier followed by an existential one and a decidable matrix.
+For the upper bound, each order comparison asks whether every finite
+convergence witness on one side has a matching witness on the other.
+For hardness, take a partial recursive program $e$ on the natural
+numbers. A closed recursive program computes behaviors $p_n$ that
+always include $\I$, and include the additional branch $\K\,p_{n+1}$
+if $e$ halts at $n$. The branch runs $e$ first, then uses its Scott numeral
+result to select the same continuation at zero or a successor. Thus
+$p_n\,\bot$ is $p_{n+1}$ when $e$ halts at $n$ and $\bot$ otherwise.
+By monotonicity, convergence on all stacks of $\bot$ implies convergence on
+all stacks. It follows that $p_0=\top$ exactly when $e$ halts on every
+input. The generator $\lambda r\,s\,x.\,p_0$ has cast $\K\,p_0$, which
+is a closure precisely in that case. Totality is $\Pi^0_2$-complete since
+a program can search for an existential witness on each universal input.
+
 %% ---------------------------------------------------------------------
 \section{Inhabited types and propositions}\label{sec:inhabited}
 
@@ -1684,6 +1705,7 @@ in these computations.
 \subsection{A fourth description}
 
 \begin{theorem}[Adequacy]\label{thm:generic}
+\leavevmode
 \begin{enumerate}
 \item[(i)] Let $P$ be a closed term built from $\Sc$, $\K$, $\J$ and the
   constant $\A$. Then $P\Downarrow$ if and only if the term obtained from
@@ -2140,7 +2162,9 @@ There are no added axioms and no placeholder proofs, and every theorem
 below depends only on \texttt{propext}, \texttt{Classical.choice}, and
 \texttt{Quot.sound}. Declarations were replayed with
 \texttt{lake env leanchecker}, which uses Lean's kernel. The namespace
-\lean{Hstar.Observation} is omitted, as is the prefix \lean{Hstar}. In the development the polynomial
+\lean{Hstar.Observation} is omitted, as is the prefix \lean{Hstar}.
+For the generator results we also omit \lean{TypeConstruction} and
+\lean{PartrecCompiler}. In the development the polynomial
 types $\amb{Bool}$, $\amb{Box}$, $\amb{Maybe}$, $\amb{Sum}$, $\amb{Prod}$
 are named \lean{Boool}, \lean{Boox}, \lean{Maaybe}, \lean{Suum},
 \lean{Prood}, after Scott's $\mathbf{boool}$.
@@ -2169,10 +2193,12 @@ Binder laws \eqref{eq:const}--\eqref{eq:eta} & \lean{Behavior.aBind_constant}, \
 Widening \eqref{eq:widen} & \lean{Behavior.aConstructor_widen_le} \\
 Strict sharing \eqref{eq:share} & \lean{Behavior.aBind_duplicate_strict} \\
 $\A\,r\,s.\,\K=\K$, not a closure & \lean{TypeConstruction.Examples.a_badGenerator_not_closure} \\
-Theorem~\ref{thm:generator-closure} & \lean{TypeConstruction.isClosure_aBind_iff_width_observations}, \\
+Theorem~\ref{thm:generator-closure} & \lean{isClosure_aBind_iff_width_observations}, \\
  & \lean{isClosure_aBind_iff_mixed_absorption} \\
-\quad product counterexample & \lean{TypeConstruction.AGeneratorComposition.generator_functorial}, \\
+\quad product counterexample & \lean{AGeneratorComposition.generator_functorial}, \\
  & \lean{generator_extensive_instance}, \lean{generator_not_closure} \\
+Proposition~\ref{prop:generator-closure-complexity} & \lean{totality_manyOne_generatorClosure}, \\
+ & \lean{generatorClosure_manyOne_totality} \\
 $\Div=\V\,\K$, \eqref{eq:div} & \lean{Behavior.div}, \lean{div_fixed_iff} \\
 Theorem~\ref{thm:poly} & \lean{Polynomial.raw_closure}, \lean{raw_preservesJoin} \\
 Rejection \eqref{eq:erase} & \lean{Polynomial.Cast.erase_raw} \\
