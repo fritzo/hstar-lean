@@ -14,6 +14,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
+    ("Pair quantification under arrows", [
+        "Hstar.SystemF.Ty.denote_closedPairCast",
+        "Hstar.SystemF.Ty.action_comp_le",
+        "Hstar.SystemF.Ty.action_all_var_arr_preservesJoin_iff",
+        "Hstar.SystemF.Ty.isClosure_action",
+        "Hstar.SystemF.PairExamples.rankTwo_cast_isClosure",
+        "Hstar.SystemF.PairExamples.freeResultRankTwo_cast_isClosure",
+        "Hstar.SystemF.PairExamples.eliminate_typed",
+        "Hstar.SystemF.PairExamples.eliminateErased_not_fixed",
+        "Hstar.SystemF.PairExamples.identity_domain_not_closure",
+    ]),
     ("System F type passing", [
         "Hstar.SystemF.Ty.denote_instantiate",
         "Hstar.SystemF.Ty.isClosure_denote",

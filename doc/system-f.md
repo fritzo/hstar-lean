@@ -52,9 +52,8 @@ the type-substitution equation.
 
 This is explicit closure passing through V. The paper's A binder for
 retraction–section pairs has its own type interpretation and readback
-theorems. Relating that interpretation to this translation, or developing
-a translation that uses A to bind nested quantifiers, is a separate
-question.
+theorems. For nested pair binding, see the partial type interpretation and
+erasure counterexample below.
 
 ## Substitution and conversion
 
@@ -76,11 +75,65 @@ function type has a quantifier on each side of the arrow.
 `Examples.identitySelfApplication_denote` proves equality of the two
 actual compiled closed terms in contextual semantics.
 
+## Pair quantification under arrows
+
+`Hstar.SystemF.PairTypes` compiles type casts directly using A, the
+binder over pairs `(r, s)` with `r` after `s` observationally below the
+identity `I`. At a variable, the positive action is the retraction
+`r` and the negative action is the section `s`. An arrow reverses
+polarity in its domain. At a quantifier, A binds a fresh pair with its
+retraction in the result polarity of the body. The body retains the
+ambient polarity for references to outer variables.
+
+`Ty.BindsResult` asks that at every quantifier, following arrow
+codomains in its body reaches its own bound variable or another
+quantifier. This makes the outer instance preserve binary joins at the
+packed witnesses. `Hereditary.aBind_comp_le_of_joinPairs` uses each
+trace of the inner instance under one shared assignment.
+`Ty.action_comp_le` then bounds two successive actions by the action
+at their pointwise composite, reversing the order at negative polarity.
+With closure-valued free actions, `Ty.isClosure_action` proves
+extensivity and idempotence. For closed types `Ty.denote_closedPairCast`
+checks a finite term, and `Ty.denote_closedPairCast_arr` identifies
+the arrow cast with the hereditary arrow of the two closed casts.
+
+For example, `PairExamples.rankTwo_cast_isClosure` applies to
+`∀β. (∀α. (β → α) → α) → β`. The inner quantifier occurs in a
+domain and its body uses the outer variable β. A well-typed term at
+this type instantiates its argument `g` at β and applies it to the
+identity. The uncast erasure `λg. g I` fails fixedness
+(`PairExamples.eliminateErased_not_fixed`). Instantiate the outer
+binder with the identity pair and the inner binder with the pair
+that boxes a value and unboxes it by applying the box to `I`. On the
+test input `λf. f (f BOT)`, erasure yields divergence `BOT`. The
+pair instance gives at least a box containing `BOT`, which can be
+observed with a selector that ignores its payload.
+
+The explicit type-passing quantifier also needs its input cast in
+general. Replacing V by `I` in the type-passing interpretation of
+`∀α. α` gives `λf x. x (f x)`. This fails extensivity at the
+greatest behavior `TOP` and argument `BOT`
+(`PairExamples.identity_domain_not_closure`).
+
+The general criterion does not cover quantified bodies ending in a
+free variable. An exact rule handles one such family.
+`Ty.action_all_var_arr` reduces either action of `∀α. α → B`, with
+α absent from B, to the arrow from TOP to the corresponding action
+of B. Thus `∀β. (∀α. α → β) → β` is a closure too
+(`PairExamples.freeResultRankTwo_cast_isClosure`). The same rule
+identifies a limit of the method. Join preservation of that inner
+action is equivalent to join preservation of the result action, which
+can be an outer section
+(`Ty.action_all_var_arr_preservesJoin_iff`).
+General closure, a type-instantiation law, a sound term translation for
+the pair interpretation, and typed readback remain open.
+
 ## Review
 
 ```sh
 lake build Hstar.SystemF.Substitution
 lake env leanchecker --fresh Hstar.SystemF.Substitution
+lake env leanchecker --fresh Hstar.SystemF.PairTypes
 lake test
 ```
 

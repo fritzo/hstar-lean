@@ -1,5 +1,20 @@
 # Completed milestones: A characterization and concrete types
 
+## Pair quantification under arrows
+
+`SystemF.Ty.isClosure_action` proves closure for both pair-binder actions
+when following a quantified body's arrow codomains reaches its own bound
+variable or another quantifier. `Ty.action_comp_le` gives the composition
+bound with arbitrary free actions. `Ty.denote_closedPairCast` checks the
+finite compiler. The rank-two example has a quantifier in an arrow domain
+whose body refers to the outer type variable.
+
+`PairExamples.eliminateErased_not_fixed` refutes uncast erasure at that
+type. `PairExamples.identity_domain_not_closure` refutes replacing V by
+identity in the closure-passing quantifier. The
+[pair quantification proof](system-f.md#pair-quantification-under-arrows)
+records the hypotheses and the remaining typing and readback questions.
+
 ## System F through closure passing
 
 `SystemF.Ty.isClosure_denote` proves closure for every System F type,

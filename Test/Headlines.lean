@@ -10,6 +10,120 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## Pair quantification under arrows -/
+
+/--
+info: Hstar.SystemF.Ty.denote_closedPairCast : ∀ (t : Hstar.SystemF.Ty 0),
+  Hstar.Algebra.denote t.closedPairCast = t.action true Fin.elim0
+-/
+#guard_msgs in
+#check @Hstar.SystemF.Ty.denote_closedPairCast
+/--
+info: 'Hstar.SystemF.Ty.denote_closedPairCast' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SystemF.Ty.denote_closedPairCast
+/--
+info: @Hstar.SystemF.Ty.action_comp_le : ∀ {n : ℕ} (t : Hstar.SystemF.Ty n),
+  t.BindsResult →
+    ∀ (pos : Bool) (ρ σ : Fin n → Hstar.Observation.Behavior × Hstar.Observation.Behavior),
+      (if pos = true then Hstar.Algebra.comp (t.action pos ρ) (t.action pos σ)
+        else Hstar.Algebra.comp (t.action pos σ) (t.action pos ρ)) ≤
+        t.action pos (Hstar.SystemF.Ty.compActions ρ σ)
+-/
+#guard_msgs in
+#check @Hstar.SystemF.Ty.action_comp_le
+/--
+info: 'Hstar.SystemF.Ty.action_comp_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SystemF.Ty.action_comp_le
+/--
+info: @Hstar.SystemF.Ty.action_all_var_arr_preservesJoin_iff : ∀ {n : ℕ} (b : Hstar.SystemF.Ty n) (pos : Bool)
+  (ρ : Fin n → Hstar.Observation.Behavior × Hstar.Observation.Behavior),
+  (((Hstar.SystemF.Ty.var 0).arr (Hstar.SystemF.Ty.rename Fin.succ b)).all.action pos ρ).PreservesJoin ↔
+    (b.action pos ρ).PreservesJoin
+-/
+#guard_msgs in
+#check @Hstar.SystemF.Ty.action_all_var_arr_preservesJoin_iff
+/--
+info: 'Hstar.SystemF.Ty.action_all_var_arr_preservesJoin_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SystemF.Ty.action_all_var_arr_preservesJoin_iff
+/--
+info: @Hstar.SystemF.Ty.isClosure_action : ∀ {n : ℕ} (t : Hstar.SystemF.Ty n),
+  t.BindsResult →
+    ∀ (pos : Bool) (ρ : Fin n → Hstar.Observation.Behavior × Hstar.Observation.Behavior),
+      (∀ (i : Fin n), Hstar.TypeConstruction.IsClosure (ρ i).1 ∧ Hstar.TypeConstruction.IsClosure (ρ i).2) →
+        Hstar.TypeConstruction.IsClosure (t.action pos ρ)
+-/
+#guard_msgs in
+#check @Hstar.SystemF.Ty.isClosure_action
+/--
+info: 'Hstar.SystemF.Ty.isClosure_action' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SystemF.Ty.isClosure_action
+/--
+info: Hstar.SystemF.PairExamples.rankTwo_cast_isClosure : Hstar.TypeConstruction.IsClosure
+  (Hstar.Algebra.denote Hstar.SystemF.PairExamples.rankTwo.closedPairCast)
+-/
+#guard_msgs in
+#check @Hstar.SystemF.PairExamples.rankTwo_cast_isClosure
+/--
+info: 'Hstar.SystemF.PairExamples.rankTwo_cast_isClosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SystemF.PairExamples.rankTwo_cast_isClosure
+/--
+info: Hstar.SystemF.PairExamples.freeResultRankTwo_cast_isClosure : Hstar.TypeConstruction.IsClosure
+  (Hstar.Algebra.denote Hstar.SystemF.PairExamples.freeResultRankTwo.closedPairCast)
+-/
+#guard_msgs in
+#check @Hstar.SystemF.PairExamples.freeResultRankTwo_cast_isClosure
+/--
+info: 'Hstar.SystemF.PairExamples.freeResultRankTwo_cast_isClosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SystemF.PairExamples.freeResultRankTwo_cast_isClosure
+/--
+info: Hstar.SystemF.PairExamples.eliminate_typed : Hstar.SystemF.HasType Fin.elim0 Hstar.SystemF.PairExamples.eliminate
+  Hstar.SystemF.PairExamples.rankTwo
+-/
+#guard_msgs in
+#check @Hstar.SystemF.PairExamples.eliminate_typed
+/--
+info: 'Hstar.SystemF.PairExamples.eliminate_typed' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.SystemF.PairExamples.eliminate_typed
+/--
+info: Hstar.SystemF.PairExamples.eliminateErased_not_fixed : (Hstar.Algebra.denote
+        Hstar.SystemF.PairExamples.rankTwo.closedPairCast).app
+    Hstar.SystemF.PairExamples.eliminateErased ≠
+  Hstar.SystemF.PairExamples.eliminateErased
+-/
+#guard_msgs in
+#check @Hstar.SystemF.PairExamples.eliminateErased_not_fixed
+/--
+info: 'Hstar.SystemF.PairExamples.eliminateErased_not_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SystemF.PairExamples.eliminateErased_not_fixed
+/--
+info: Hstar.SystemF.PairExamples.identity_domain_not_closure : ¬Hstar.TypeConstruction.IsClosure
+    (Hstar.TypeConstruction.dependentArrow (Hstar.Algebra.denote Hstar.Term.identity)
+      (Hstar.Algebra.denote Hstar.Term.identity))
+-/
+#guard_msgs in
+#check @Hstar.SystemF.PairExamples.identity_domain_not_closure
+/--
+info: 'Hstar.SystemF.PairExamples.identity_domain_not_closure' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SystemF.PairExamples.identity_domain_not_closure
+
 /-! ## System F type passing -/
 
 /--

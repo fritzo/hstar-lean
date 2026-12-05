@@ -282,6 +282,9 @@ specification, see [A characterizations](a-characterizations.md).
   takes `e = fun f y => f BOT` at `(a -> a) -> a -> a` and `x = CI TOP`,
   so `e (SEMI x) = TOP` but `SEMI (e x) = BOT`
   (`codeCast_naturality_counterexample`).
+- [`SystemF/PairTypes.lean`](../Hstar/SystemF/PairTypes.lean) compiles
+  nested pair binders under arrows, proves closure when each quantifier
+  binds its result, and checks failure of uncast erasure at a rank-two type.
 - [`SystemF.lean`](../Hstar/SystemF.lean) compiles explicitly typed
   polymorphic terms with input casts and proves typing soundness.
   [`SystemF/Types.lean`](../Hstar/SystemF/Types.lean) proves closure and

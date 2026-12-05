@@ -34,6 +34,29 @@ namespace Hstar.Hereditary
 open Observation (Behavior)
 open Observation.Behavior
 
+/-- Keep the shared witness for the inner callback when bounding a
+composition of two pair binders. -/
+theorem aBind_comp_le_of_joinPairs (f g z : Behavior)
+    (hf : ∀ r s, Algebra.Admissible r s → PreservesJoin r → PreservesJoin (app (app f r) s))
+    (h : ∀ r s t u, Algebra.Admissible r s → PreservesJoin r → Algebra.Admissible t u →
+      Algebra.comp (app (app f r) s) (app (app g t) u) ≤ z) :
+    Algebra.comp (app aConstructor f) (app aConstructor g) ≤ z := by
+  apply le_of_app_le
+  intro x
+  rw [Behavior.comp_apply]
+  apply aConstructor_le_of_joinPairs f [app (app aConstructor g) x]
+  intro r s hp hr
+  simp only [applyList]
+  have hb (t u : Behavior) (hq : Algebra.Admissible t u) :
+      app (app (app f r) s) (app (app (app g t) u) x) ≤ app z x := by
+    have := app_mono (h r s t u hp hr hq) (le_refl x)
+    rwa [Behavior.comp_apply] at this
+  apply (hf r s hp hr).app_le_of_trace_cover
+  · exact ⟨_, hb _ _ Algebra.admissible_identity⟩
+  · intro args hargs
+    obtain ⟨t, u, hq, ht⟩ := (aConstructor_head_trace_iff g [x] args).mp hargs
+    exact ⟨_, ht, hb t u hq⟩
+
 /-- A is a closure at a generator with an extensive admissible instance,
 whose instances at join-preserving pairs preserve binary joins and absorb
 mixed composites. -/
@@ -51,18 +74,8 @@ theorem isClosure_aBind_of_joinPairs (g : Behavior)
   apply TypeConstruction.isClosure_of_extensive_idempotent hext
   intro x
   apply le_antisymm ?_ (hext _)
-  apply aConstructor_le_of_joinPairs g [app (app aConstructor g) x]
-  intro r s hp hr
-  simp only [applyList]
-  have hb (t u : Behavior) (hq : Algebra.Admissible t u) :
-      app (app (app g r) s) (app (app (app g t) u) x) ≤ app (app aConstructor g) x := by
-    have h := app_mono (hm r s t u hp hr hq) (le_refl x)
-    rwa [Behavior.comp_apply] at h
-  apply (hj r s hp hr).app_le_of_trace_cover
-  · exact ⟨_, hb _ _ Algebra.admissible_identity⟩
-  · intro args hargs
-    obtain ⟨t, u, hq, ht⟩ := (aConstructor_head_trace_iff g [x] args).mp hargs
-    exact ⟨_, ht, hb t u hq⟩
+  have hle := aBind_comp_le_of_joinPairs g g (app aConstructor g) hj hm
+  simpa only [Behavior.comp_apply] using app_mono hle (le_refl x)
 
 /-- A preserves binary joins at a generator whose instances at
 join-preserving pairs preserve binary joins. -/

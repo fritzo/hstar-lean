@@ -1633,7 +1633,15 @@ In $\D$ every behavior inhabits $\I$.
 \paragraph{Problems.}
 \begin{enumerate}
 \item Closure and typed readback for nested quantifiers, which bind type
-  variables under arrows.
+  variables under arrows. Closure is checked when following the arrow
+  codomains of every quantified body reaches its own variable or another
+  quantifier. This includes
+  $\forall\beta.\,(\forall\alpha.\,(\beta\to\alpha)\to\alpha)\to\beta$.
+  At that type, uncast erasure of type instantiation can fail to preserve
+  fixedness. The type
+  $\forall\beta.\,(\forall\alpha.\,\alpha\to\beta)\to\beta$
+  is also a closure, by reducing the inner action to an arrow with domain
+  $\top$. General closure, type instantiation, and readback remain open.
 \item A description of the fixed points at types with negative payload
   slots, such as $\forall\alpha.\,(\alpha\to\I)\to\alpha\to\alpha$. These
   types are closures (Theorem~\ref{thm:alltypes}) and are closed under
