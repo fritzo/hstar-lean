@@ -305,6 +305,7 @@ public import Hstar.Pomagma.Codes
 public import Hstar.Pomagma.Combinators
 public import Hstar.Pomagma.Divergence
 public import Hstar.Pomagma.FixedPoint
+public import Hstar.Pomagma.Polynomial
 public import Hstar.Pomagma.Oracle
 public import Hstar.Pomagma.Rules
 public import Hstar.Pomagma.Types

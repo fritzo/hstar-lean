@@ -10581,6 +10581,61 @@ section
 local notation "TOP" => Top.top
 
 /--
+info: @Hstar.Pomagma.Polynomial.signatureCast_code : ∀ {m : ℕ} (arity : Fin m → ℕ),
+  Hstar.Pomagma.Polynomial.signatureCast (Hstar.Pomagma.Polynomial.signatureCode arity) = Hstar.Polynomial.raw arity
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Polynomial.signatureCast_code
+/--
+info: 'Hstar.Pomagma.Polynomial.signatureCast_code' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Polynomial.signatureCast_code
+/--
+info: @Hstar.Pomagma.Polynomial.IsSignature.erase_cast : ∀ {c : Hstar.Observation.Behavior},
+  Hstar.Pomagma.Polynomial.IsSignature c →
+    ∀ (x : Hstar.Observation.Behavior),
+      Hstar.Pomagma.Polynomial.signatureErase c ((Hstar.Pomagma.Polynomial.signatureCast c).app x) =
+        Hstar.Observation.Behavior.rawSemi.app (Hstar.Pomagma.Polynomial.signatureErase c x)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Polynomial.IsSignature.erase_cast
+/--
+info: 'Hstar.Pomagma.Polynomial.IsSignature.erase_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Polynomial.IsSignature.erase_cast
+/--
+info: @Hstar.Pomagma.Polynomial.IsSignature.reject : ∀ {c x : Hstar.Observation.Behavior},
+  Hstar.Pomagma.Polynomial.IsSignature c →
+    ¬Hstar.Pomagma.Polynomial.signatureErase c x ≤ Hstar.Algebra.denote Hstar.Term.identity →
+      (Hstar.Pomagma.Polynomial.signatureCast c).app x = TOP
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Polynomial.IsSignature.reject
+/--
+info: 'Hstar.Pomagma.Polynomial.IsSignature.reject' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Polynomial.IsSignature.reject
+/--
+info: @Hstar.Pomagma.Polynomial.signatureCast_head : ∀ {m n : ℕ} (arity : Fin m → ℕ) (p : Hstar.Polynomial.HeadProgram n),
+  (Hstar.Pomagma.Polynomial.signatureCast (Hstar.Pomagma.Polynomial.signatureCode arity)).app
+      (Hstar.Algebra.denote p.term) =
+    Hstar.Algebra.denote (Hstar.Polynomial.repairProgramHead arity (p.forSignature m)) ⊔
+      (Hstar.Observation.Behavior.rawSemi.app
+            (Hstar.Pomagma.Polynomial.signatureErase (Hstar.Pomagma.Polynomial.signatureCode arity)
+              (Hstar.Algebra.denote p.term))).app
+        ⊥
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Polynomial.signatureCast_head
+/--
+info: 'Hstar.Pomagma.Polynomial.signatureCast_head' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Polynomial.signatureCast_head
+/--
 info: Hstar.PomagmaRules.eq_top_or_le_bot_of_le_double_bot : ∀ x ≤ (x.app ⊥).app ⊥, x = TOP ∨ x ≤ ⊥
 -/
 #guard_msgs in

@@ -64,6 +64,25 @@ Validate a new Hstar lemma with the audit below, then rerun `make lean-test`
 from the Pomagma checkout. Compare the passing sequents and proof time at
 the same search budget.
 
+## Source terms for polynomial signatures
+
+`Hstar.Pomagma.Polynomial.IsSignature` is a unary predicate on a source
+term. Given any finite list of constructor arities, `signatureTerm`
+constructs one finite term containing the A generator and eraser as a
+Church pair. The certificate ties both fields to the same signature.
+Projection and application give `signatureCast` and `signatureErase`.
+Their denotation equations hold for every signature, including the
+empty signature.
+
+`IsSignature.erase_cast` and `IsSignature.reject` supply uniform source
+clauses for erasure and rejection. Rejection uses an actual negated
+comparison of the erased input with identity. The head case
+`signatureCast_head` gives one exact reducer equation for any closed
+variable-headed program, including arbitrary payload programs. Its result
+joins repaired payloads with a SEMI erasure obligation. This interface
+certifies a descriptor supplied to the engine. Recognition and attachment
+of certificates in Surveyor are downstream work.
+
 ## B commutes with V
 
 `EQUAL COMP B V COMP V B` holds unconditionally in concrete contextual H*.

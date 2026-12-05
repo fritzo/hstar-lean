@@ -8,6 +8,7 @@ public import Hstar.Pomagma.CodeRejection -- shake: keep
 public import Hstar.Pomagma.Combinators -- shake: keep
 public import Hstar.Pomagma.Divergence -- shake: keep
 public import Hstar.Pomagma.FixedPoint -- shake: keep
+public import Hstar.Pomagma.Polynomial -- shake: keep
 public import Hstar.FixedPointUniqueness -- shake: keep
 public import Hstar.Pomagma.Types -- shake: keep
 public import Hstar.Pomagma.Unit -- shake: keep
@@ -16,7 +17,6 @@ import Hstar.CastComposition
 import Hstar.Polynomial.Composition
 import Hstar.A.Join
 import Hstar.Semi
-import Hstar.Polynomial.HeadRepair
 import Hstar.AdjointPairs
 import Hstar.Div
 import Hstar.ConjunctionBounds
