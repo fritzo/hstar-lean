@@ -849,6 +849,12 @@ SECTIONS = [
         "Hstar.Observation.Behavior.tran_intersection_ge_b_eq_top_or_le_bot",
     ]),
     ("Pomagma source rule coverage", [
+        "Hstar.Pomagma.GenericTypes.fixed_in_closure",
+        "Hstar.Pomagma.GenericTypes.headRepair_eq",
+        "Hstar.Pomagma.GenericTypes.exactMerge_eq",
+        "Hstar.Pomagma.GenericTypes.rangeCover_comp_le",
+        "Hstar.Pomagma.GenericTypes.comp_le_iff_of_exact_cover",
+        "Hstar.Pomagma.GenericTypes.valid_iff_le_envelope",
         "Hstar.Pomagma.Polynomial.signatureCast_code",
         "Hstar.Pomagma.Polynomial.IsSignature.erase_cast",
         "Hstar.Pomagma.Polynomial.IsSignature.reject",

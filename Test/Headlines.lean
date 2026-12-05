@@ -10581,6 +10581,85 @@ section
 local notation "TOP" => Top.top
 
 /--
+info: @Hstar.Pomagma.GenericTypes.fixed_in_closure : ∀ {t f : Hstar.Observation.Behavior},
+  Hstar.TypeConstruction.IsClosure t →
+    t.app ⊥ = ⊥ →
+      Hstar.Algebra.comp t (Hstar.Algebra.comp f t) = Hstar.Algebra.comp f t →
+        t.app ((Hstar.Algebra.denote Hstar.Term.leastFixedPoint).app f) =
+          (Hstar.Algebra.denote Hstar.Term.leastFixedPoint).app f
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.fixed_in_closure
+/--
+info: 'Hstar.Pomagma.GenericTypes.fixed_in_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.fixed_in_closure
+/--
+info: @Hstar.Pomagma.GenericTypes.headRepair_eq : ∀ {c x y : Hstar.Observation.Behavior},
+  Hstar.Pomagma.GenericTypes.IsHeadRepair (Hstar.Algebra.pair c (Hstar.Algebra.pair x y)) →
+    (Hstar.Pomagma.Polynomial.signatureCast c).app x =
+      y ⊔ (Hstar.Observation.Behavior.rawSemi.app (Hstar.Pomagma.Polynomial.signatureErase c x)).app ⊥
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.headRepair_eq
+/--
+info: 'Hstar.Pomagma.GenericTypes.headRepair_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.headRepair_eq
+/--
+info: @Hstar.Pomagma.GenericTypes.exactMerge_eq : ∀ {c x y : Hstar.Observation.Behavior},
+  Hstar.Pomagma.GenericTypes.IsExactMerge (Hstar.Algebra.pair c (Hstar.Algebra.pair x y)) →
+    (Hstar.Pomagma.GenericTypes.exactCast c).app x = y
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.exactMerge_eq
+/--
+info: 'Hstar.Pomagma.GenericTypes.exactMerge_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.exactMerge_eq
+/--
+info: @Hstar.Pomagma.GenericTypes.rangeCover_comp_le : ∀ {c f g : Hstar.Observation.Behavior},
+  Hstar.Pomagma.GenericTypes.IsRangeCover c →
+    (c.app Hstar.Hereditary.CodeCombinator.sndSel).app f ≤ (c.app Hstar.Hereditary.CodeCombinator.sndSel).app g →
+      Hstar.Algebra.comp f (c.app Hstar.Hereditary.CodeCombinator.fstSel) ≤
+        Hstar.Algebra.comp g (c.app Hstar.Hereditary.CodeCombinator.fstSel)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.rangeCover_comp_le
+/--
+info: 'Hstar.Pomagma.GenericTypes.rangeCover_comp_le' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.rangeCover_comp_le
+/--
+info: Hstar.Pomagma.GenericTypes.comp_le_iff_of_exact_cover : ∀ (t f g : Hstar.Observation.Behavior)
+  (qs : List Hstar.Observation.Behavior),
+  (∀ (y : Hstar.Observation.Behavior), (∃ x, t.app x = y) ↔ ∃ q ∈ qs, ∃ z, q.app z = y) →
+    (Hstar.Algebra.comp f t ≤ Hstar.Algebra.comp g t ↔
+      Hstar.Pomagma.GenericTypes.rangeProbe f qs ≤ Hstar.Pomagma.GenericTypes.rangeProbe g qs)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.comp_le_iff_of_exact_cover
+/--
+info: 'Hstar.Pomagma.GenericTypes.comp_le_iff_of_exact_cover' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.comp_le_iff_of_exact_cover
+/--
+info: @Hstar.Pomagma.GenericTypes.valid_iff_le_envelope : ∀ {m : ℕ} (a : Fin m → ℕ) (x : Hstar.Observation.Behavior),
+  Hstar.Polynomial.Valid a x ↔ x ≤ Hstar.Pomagma.GenericTypes.envelope a
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.valid_iff_le_envelope
+/--
+info: 'Hstar.Pomagma.GenericTypes.valid_iff_le_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.valid_iff_le_envelope
+/--
 info: @Hstar.Pomagma.Polynomial.signatureCast_code : ∀ {m : ℕ} (arity : Fin m → ℕ),
   Hstar.Pomagma.Polynomial.signatureCast (Hstar.Pomagma.Polynomial.signatureCode arity) = Hstar.Polynomial.raw arity
 -/

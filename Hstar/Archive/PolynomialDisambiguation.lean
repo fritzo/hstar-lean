@@ -1,5 +1,7 @@
 module
 
+import Hstar.TypeClosure
+
 public import Hstar.Polynomial.Inhabitants
 public import Hstar.TypeIntersection
 import Hstar.CallbackObservations
@@ -288,5 +290,85 @@ theorem exact_fixed_bot_iff {m : Nat} (arity : Fin m → Nat) :
     · exact False.elim (constructor_ne_bot i xs h.symm)
   · intro hm
     exact Or.inr (Or.inl ⟨hm, rfl⟩)
+
+private theorem constructor_tag_unique {m : Nat} {a : Fin m → Nat} {i j : Fin m}
+    (xs : Fin (a i) → Behavior) (ys : Fin (a j) → Behavior)
+    (h : constructorValue i (List.ofFn xs).reverse ≤ constructorValue j (List.ofFn ys).reverse) :
+    i = j := by
+  by_contra hij
+  have ht := dispatch_mono h (fun k => if k = j then Bot.bot else Top.top)
+  change otherTag j _ ≤ otherTag j _ at ht
+  rw [otherTag_constructor, otherTag_constructor, ite_eq_right hij, ite_eq_left rfl] at ht
+  exact not_le_of_gt bot_lt_top ht
+
+private theorem constructor_fields_mono {m : Nat} {a : Fin m → Nat} (i : Fin m)
+    {xs ys : Fin (a i) → Behavior} (h : ∀ k, xs k ≤ ys k) :
+    constructorValue i (List.ofFn xs).reverse ≤ constructorValue i (List.ofFn ys).reverse := by
+  apply le_of_applyList_fin m
+  intro env
+  rw [constructorValue_apply, constructorValue_apply]
+  apply applyList_mono₂ le_rfl
+  exact (ReadbackScope.forall₂_reverse_ofFn _ _ _).mpr h
+
+private theorem constructor_field_le {m : Nat} {a : Fin m → Nat} (i : Fin m)
+    (xs ys : Fin (a i) → Behavior) (k : Fin (a i))
+    (h : constructorValue i (List.ofFn xs).reverse ≤ constructorValue i (List.ofFn ys).reverse) :
+    xs k ≤ ys k := by
+  rw [← project_constructor i xs k, ← project_constructor i ys k]
+  exact dispatch_mono h _
+
+private theorem exactClosure {m : Nat} (a : Fin m → Nat) :
+    TypeConstruction.IsClosure (Algebra.denote (exactTerm a)) := by
+  rw [denote_exactTerm]
+  exact closure_intersection _ _
+
+/-- An exact cast merges a join of same-tag constructors field by field. -/
+theorem exact_join_same {m : Nat} (a : Fin m → Nat) (i : Fin m)
+    (xs ys : Fin (a i) → Behavior) :
+    app (Algebra.denote (exactTerm a))
+        (constructorValue i (List.ofFn xs).reverse ⊔ constructorValue i (List.ofFn ys).reverse) =
+      constructorValue i (List.ofFn (fun k => xs k ⊔ ys k)).reverse := by
+  let t : Behavior := Algebra.denote (exactTerm a)
+  let x := constructorValue i (List.ofFn xs).reverse
+  let y := constructorValue i (List.ofFn ys).reverse
+  let merged := constructorValue i (List.ofFn (fun k => xs k ⊔ ys k)).reverse
+  let p := app t (x ⊔ y)
+  have hp := (exactClosure a).idempotent (x ⊔ y)
+  have hm : app t merged = merged :=
+    (exact_fixed_iff a merged).mpr (Or.inr (Or.inr ⟨i, _, rfl⟩))
+  have hpx : x ≤ p := le_sup_left.trans ((exactClosure a).extensive _)
+  have hpy : y ≤ p := le_sup_right.trans ((exactClosure a).extensive _)
+  have hpm : p ≤ merged := (app_mono le_rfl (sup_le
+    (constructor_fields_mono i (fun _ => le_sup_left))
+    (constructor_fields_mono i (fun _ => le_sup_right)))).trans_eq hm
+  apply hpm.antisymm
+  rcases (exact_fixed_iff a p).mp hp with ht | hb | ⟨j, zs, hz⟩
+  · exact ht ▸ _root_.le_top
+  · exact False.elim (constructor_ne_bot i xs ((hpx.trans_eq hb.2).antisymm _root_.bot_le))
+  · have hj := constructor_tag_unique xs zs (hpx.trans_eq hz)
+    subst j
+    rw [hz]
+    exact constructor_fields_mono i (fun k =>
+      sup_le (constructor_field_le i xs zs k (hpx.trans_eq hz))
+        (constructor_field_le i ys zs k (hpy.trans_eq hz)))
+
+/-- An exact cast sends a join of different tags to the greatest behavior. -/
+theorem exact_join_mixed {m : Nat} (a : Fin m → Nat) {i j : Fin m} (hij : i ≠ j)
+    (xs : Fin (a i) → Behavior) (ys : Fin (a j) → Behavior) :
+    app (Algebra.denote (exactTerm a))
+        (constructorValue i (List.ofFn xs).reverse ⊔ constructorValue j (List.ofFn ys).reverse) =
+      Top.top := by
+  let t : Behavior := Algebra.denote (exactTerm a)
+  let x := constructorValue i (List.ofFn xs).reverse
+  let y := constructorValue j (List.ofFn ys).reverse
+  let p := app t (x ⊔ y)
+  have hp := (exactClosure a).idempotent (x ⊔ y)
+  have hpx : x ≤ p := le_sup_left.trans ((exactClosure a).extensive _)
+  have hpy : y ≤ p := le_sup_right.trans ((exactClosure a).extensive _)
+  rcases (exact_fixed_iff a p).mp hp with ht | hb | ⟨k, zs, hz⟩
+  · exact ht
+  · exact False.elim (constructor_ne_bot i xs ((hpx.trans_eq hb.2).antisymm _root_.bot_le))
+  · exact False.elim (hij ((constructor_tag_unique xs zs (hpx.trans_eq hz)).trans
+      (constructor_tag_unique ys zs (hpy.trans_eq hz)).symm))
 
 end Hstar.Polynomial
