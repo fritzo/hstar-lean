@@ -56,11 +56,31 @@ theorems. Relating that interpretation to this translation, or developing
 a translation that uses A to bind nested quantifiers, is a separate
 question.
 
+## Substitution and conversion
+
+`Tm.denote_subst` proves that simultaneous, capture-avoiding substitution
+for type and term variables commutes with denotation. The proof applies
+even inside the casts inserted by compilation. Term beta replaces
+application of a term abstraction with substitution of its argument.
+`Tm.denote_beta` uses fixedness of the argument at the declared domain to
+remove the input cast. `Tm.denote_typeBeta` uses closure of the compiled
+type in the same way. For eta, `Tm.denote_eta` and `Tm.denote_typeEta`
+show that expanding a function or polymorphic value by abstracting and
+immediately applying it to a fresh variable preserves its denotation.
+Those equations use fixedness at the arrow or universal type.
+`HasType.sound` supplies these fixedness hypotheses for typed terms.
+
+`Examples.identitySelfApplication_typed` checks the polymorphic identity
+instantiated at its own type and applied to itself. The instantiated
+function type has a quantifier on each side of the arrow.
+`Examples.identitySelfApplication_denote` proves equality of the two
+actual compiled closed terms in contextual semantics.
+
 ## Review
 
 ```sh
-lake build Hstar.SystemF
-lake env leanchecker --fresh Hstar.SystemF
+lake build Hstar.SystemF.Substitution
+lake env leanchecker --fresh Hstar.SystemF.Substitution
 lake test
 ```
 

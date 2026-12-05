@@ -1388,6 +1388,16 @@ fixedness of its result on a fixed argument. For type instantiation,
 the denotation of the substituted type equals that of the type body
 in the extended environment.
 
+The translation commutes with simultaneous term and type substitution.
+The term beta law uses fixedness of the translated argument at the
+declared domain, and the type beta law uses closure of the translated
+type argument. The two eta laws follow from fixedness at the arrow or
+universal type. These equations hold in contextual equality, including
+for impredicative instantiation, where the type argument may itself
+quantify over types. For example, instantiate the polymorphic identity
+at its own type and apply it to itself. The compiled result equals the
+compiled polymorphic identity.
+
 \paragraph{Scope.}
 This interpretation passes closures through $\V$. The $\A$ interpretation
 of the preceding sections quantifies over retraction--section pairs.
@@ -2261,6 +2271,9 @@ Dependent product \eqref{eq:pi} & \lean{TypeConstruction.IsClosure.dependentArro
 Theorem~\ref{thm:system-f} & \lean{SystemF.HasType.sound}, \lean{SystemF.HasType.sound_closed} \\
 \quad compilation and type formation & \lean{SystemF.Tm.denote_closedTerm}, \lean{SystemF.Ty.isClosure_denote} \\
 \quad type instantiation & \lean{SystemF.Ty.denote_instantiate} \\
+\quad simultaneous substitution & \lean{SystemF.Tm.denote_subst} \\
+\quad term and type beta & \lean{SystemF.Tm.denote_beta}, \lean{SystemF.Tm.denote_typeBeta} \\
+\quad term and type eta & \lean{SystemF.Tm.denote_eta}, \lean{SystemF.Tm.denote_typeEta} \\
 Proposition~\ref{prop:hereditary} & \lean{Hereditary.raw_fixes_typed} \\
 \quad numerals & \lean{ChurchNumeral.raw_fixes_omega}, \lean{raw_diagonal_top} \\
 Theorem~\ref{thm:hereditary} & \lean{Hereditary.closure_raw}, \lean{raw_finite_eq_probe} \\

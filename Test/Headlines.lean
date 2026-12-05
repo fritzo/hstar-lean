@@ -72,6 +72,86 @@ info: 'Hstar.SystemF.HasType.sound_closed' depends on axioms: [propext, Quot.sou
 -/
 #guard_msgs in
 #print axioms Hstar.SystemF.HasType.sound_closed
+/--
+info: @Hstar.SystemF.Tm.denote_subst : ∀ {n m p q : ℕ} (t : Hstar.SystemF.Tm n m) (types : Fin n → Hstar.SystemF.Ty p)
+  (terms : Fin m → Hstar.SystemF.Tm p q) (ρ : Fin p → Hstar.Observation.Behavior)
+  (η : Fin q → Hstar.Observation.Behavior),
+  (Hstar.SystemF.Tm.subst types terms t).denote ρ η =
+    t.denote (fun i => (types i).denote ρ) fun i => (terms i).denote ρ η
+-/
+#guard_msgs in
+#check @Hstar.SystemF.Tm.denote_subst
+/--
+info: 'Hstar.SystemF.Tm.denote_subst' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SystemF.Tm.denote_subst
+/--
+info: @Hstar.SystemF.Tm.denote_beta : ∀ {n m : ℕ} (a : Hstar.SystemF.Ty n) (body : Hstar.SystemF.Tm n (m + 1))
+  (x : Hstar.SystemF.Tm n m) (ρ : Fin n → Hstar.Observation.Behavior) (η : Fin m → Hstar.Observation.Behavior),
+  (a.denote ρ).app (x.denote ρ η) = x.denote ρ η →
+    ((Hstar.SystemF.Tm.lam a body).app x).denote ρ η = (body.instantiateTerm x).denote ρ η
+-/
+#guard_msgs in
+#check @Hstar.SystemF.Tm.denote_beta
+/--
+info: 'Hstar.SystemF.Tm.denote_beta' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SystemF.Tm.denote_beta
+/--
+info: @Hstar.SystemF.Tm.denote_typeBeta : ∀ {n m : ℕ} (body : Hstar.SystemF.Tm (n + 1) m) (a : Hstar.SystemF.Ty n)
+  (ρ : Fin n → Hstar.Observation.Behavior) (η : Fin m → Hstar.Observation.Behavior),
+  (∀ (i : Fin n), Hstar.TypeConstruction.IsClosure (ρ i)) →
+    (body.tlam.tapp a).denote ρ η = (body.instantiateType a).denote ρ η
+-/
+#guard_msgs in
+#check @Hstar.SystemF.Tm.denote_typeBeta
+/--
+info: 'Hstar.SystemF.Tm.denote_typeBeta' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SystemF.Tm.denote_typeBeta
+/--
+info: @Hstar.SystemF.Tm.denote_eta : ∀ {n m : ℕ} (a b : Hstar.SystemF.Ty n) (f : Hstar.SystemF.Tm n m)
+  (ρ : Fin n → Hstar.Observation.Behavior) (η : Fin m → Hstar.Observation.Behavior),
+  Hstar.TypeConstruction.IsClosure (a.denote ρ) →
+    ((a.arr b).denote ρ).app (f.denote ρ η) = f.denote ρ η →
+      (Hstar.SystemF.Tm.lam a ((Hstar.SystemF.Tm.rename id Fin.succ f).app (Hstar.SystemF.Tm.var 0))).denote ρ η =
+        f.denote ρ η
+-/
+#guard_msgs in
+#check @Hstar.SystemF.Tm.denote_eta
+/--
+info: 'Hstar.SystemF.Tm.denote_eta' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SystemF.Tm.denote_eta
+/--
+info: @Hstar.SystemF.Tm.denote_typeEta : ∀ {n m : ℕ} (b : Hstar.SystemF.Ty (n + 1)) (f : Hstar.SystemF.Tm n m)
+  (ρ : Fin n → Hstar.Observation.Behavior) (η : Fin m → Hstar.Observation.Behavior),
+  (b.all.denote ρ).app (f.denote ρ η) = f.denote ρ η →
+    ((Hstar.SystemF.Tm.rename Fin.succ id f).tapp (Hstar.SystemF.Ty.var 0)).tlam.denote ρ η = f.denote ρ η
+-/
+#guard_msgs in
+#check @Hstar.SystemF.Tm.denote_typeEta
+/--
+info: 'Hstar.SystemF.Tm.denote_typeEta' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SystemF.Tm.denote_typeEta
+/--
+info: Hstar.SystemF.Examples.identitySelfApplication_denote : Hstar.Algebra.denote
+    Hstar.SystemF.Examples.identitySelfApplication.closedTerm =
+  Hstar.Algebra.denote Hstar.SystemF.Examples.identity.closedTerm
+-/
+#guard_msgs in
+#check @Hstar.SystemF.Examples.identitySelfApplication_denote
+/--
+info: 'Hstar.SystemF.Examples.identitySelfApplication_denote' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SystemF.Examples.identitySelfApplication_denote
 
 /-! ## Pomagma reduction laws -/
 

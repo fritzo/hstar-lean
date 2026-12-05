@@ -286,6 +286,8 @@ specification, see [A characterizations](a-characterizations.md).
   polymorphic terms with input casts and proves typing soundness.
   [`SystemF/Types.lean`](../Hstar/SystemF/Types.lean) proves closure and
   type substitution for [the source syntax](../Hstar/SystemF/Syntax.lean).
+  [`SystemF/Substitution.lean`](../Hstar/SystemF/Substitution.lean)
+  proves simultaneous term and type substitution and both beta and eta laws.
 - [`Hereditary/CodeGenericApplication.lean`](../Hstar/Hereditary/CodeGenericApplication.lean)
   proves fixed-point application for codes with any finite number of
   bound variables and unrestricted occurrences of `any`.

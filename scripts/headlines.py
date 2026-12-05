@@ -20,6 +20,12 @@ SECTIONS = [
         "Hstar.SystemF.Tm.denote_closedTerm",
         "Hstar.SystemF.HasType.sound",
         "Hstar.SystemF.HasType.sound_closed",
+        "Hstar.SystemF.Tm.denote_subst",
+        "Hstar.SystemF.Tm.denote_beta",
+        "Hstar.SystemF.Tm.denote_typeBeta",
+        "Hstar.SystemF.Tm.denote_eta",
+        "Hstar.SystemF.Tm.denote_typeEta",
+        "Hstar.SystemF.Examples.identitySelfApplication_denote",
     ]),
     ("Pomagma reduction laws", [
         "Hstar.Observation.Behavior.fixed_eq_of_iterate_stable",

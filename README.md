@@ -91,7 +91,9 @@ type of this explicitly typed polymorphic lambda calculus denotes a
 closure, including types with quantifiers inside arrows. The compiler
 casts incoming term and type arguments, and `SystemF.HasType.sound`
 proves that a well-typed term is fixed by its type cast in every typed
-environment. See [cast insertion for System F](doc/system-f.md).
+environment. The translation commutes with substitution and validates
+both term and type beta and eta equations under their typing hypotheses.
+See [cast insertion for System F](doc/system-f.md).
 
 The tuple family makes the payload arity explicit: SEMI is the zero-field
 case, BOOX and BOX the one-field cases, and PROOD and PROD the two-field

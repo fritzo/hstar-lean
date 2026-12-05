@@ -7,6 +7,10 @@ including quantifiers under arrows. `SystemF.Tm.closedTerm` compiles
 explicit type passing and input casts to finite SKJ terms, and
 `SystemF.HasType.sound` proves fixedness in closure-valued type
 environments and term environments satisfying the source context.
+`SystemF.Tm.denote_subst` proves simultaneous substitution for both
+scopes. Both beta and eta equations hold under the corresponding typing
+hypotheses, and `SystemF.Examples.identitySelfApplication_denote` checks
+the polymorphic identity applied to itself.
 See [cast insertion for System F](system-f.md) for the equations and
 review commands.
 
