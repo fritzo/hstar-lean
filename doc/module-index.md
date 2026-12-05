@@ -168,7 +168,7 @@ guided tour see [the module guide](modules.md).
 | 27 | [`Hstar.ZeroCompositeDensity`](../Hstar/ZeroCompositeDensity.lean) | 205 | Join-preserving pairs cover every zero-composite observation |
 | 28 | [`Hstar.A.BindFieldBoxes`](../Hstar/A/BindFieldBoxes.lean) | 185 | Field-storing sections and exact retractions with several independent tests. |
 | 28 | [`Hstar.Archive.WrappedArityClashes`](../Hstar/Archive/WrappedArityClashes.lean) | 0 | Arity clashes across arbitrary binders |
-| 28 | [`Hstar.CastComposition`](../Hstar/CastComposition.lean) | 14 | Composition and ranges of closure casts |
+| 28 | [`Hstar.CastComposition`](../Hstar/CastComposition.lean) | 16 | Composition and ranges of closure casts |
 | 28 | [`Hstar.Clocked.SectionJoin`](../Hstar/Clocked/SectionJoin.lean) | 4 | A smaller source computation after pulling back joined section results |
 | 28 | [`Hstar.CompletedConstants`](../Hstar/CompletedConstants.lean) | 26 | Constants completed by directed families of approximants |
 | 28 | [`Hstar.DeflationCore`](../Hstar/DeflationCore.lean) | 221 | One finite constant spine extracts identity from every nonzero deflation |
@@ -410,7 +410,7 @@ guided tour see [the module guide](modules.md).
 | 61 | [`Hstar.Pomagma.Polynomial`](../Hstar/Pomagma/Polynomial.lean) | 3 | A finite source term describing a Church polynomial signature. |
 | 62 | [`Hstar.Archive.GenericABindTraces`](../Hstar/Archive/GenericABindTraces.lean) | 2 | A nominal trace is a closed SKJ test with a stack supplying the live names and the subject. |
 | 62 | [`Hstar.Hereditary.CastRecursion`](../Hstar/Hereditary/CastRecursion.lean) | 0 | Recursive casts without V |
-| 62 | [`Hstar.Hereditary.CodeGenericApplication`](../Hstar/Hereditary/CodeGenericApplication.lean) | 8 | The application rule at every one-variable code |
+| 62 | [`Hstar.Hereditary.CodeGenericApplication`](../Hstar/Hereditary/CodeGenericApplication.lean) | 8 | The application rule for finitely many bound type variables |
 | 63 | [`Hstar.Hereditary.CastPayloadMaps`](../Hstar/Hereditary/CastPayloadMaps.lean) | 3 | Moving closure literals out of a cast |
 | 63 | [`Hstar.Pomagma.Codes`](../Hstar/Pomagma/Codes.lean) | 6 | Code casts in the combinator form of Pomagma's Horn rules |
 | 63 | [`Hstar.Pomagma.Unit`](../Hstar/Pomagma/Unit.lean) | 1 | The unit rule for A |

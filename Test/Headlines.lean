@@ -1895,7 +1895,19 @@ info: 'Hstar.Hereditary.codeRaw_app_galois_le' depends on axioms: [propext, Clas
 #guard_msgs in
 #print axioms Hstar.Hereditary.codeRaw_app_galois_le
 /--
-info: @Hstar.Hereditary.codeRaw_fixed_app_all : ∀ {a b : Hstar.Hereditary.Code 1} {f x : Hstar.Observation.Behavior},
+info: Hstar.GenericABind.Less.semanticLess_of_nameBound_zero : Hstar.GenericABind.AssignedDominance →
+  ∀ {x y : Hstar.GenericABind.Expr 0},
+    Hstar.GenericABind.Less x y → y.nameBound = 0 → Hstar.GenericABind.SemanticLess x y
+-/
+#guard_msgs in
+#check @Hstar.GenericABind.Less.semanticLess_of_nameBound_zero
+/--
+info: 'Hstar.GenericABind.Less.semanticLess_of_nameBound_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GenericABind.Less.semanticLess_of_nameBound_zero
+/--
+info: @Hstar.Hereditary.codeRaw_fixed_app_all : ∀ {n : ℕ} {a b : Hstar.Hereditary.Code n} {f x : Hstar.Observation.Behavior},
   (Hstar.Hereditary.codeRaw (Hstar.ProbeType.arrow a b)).app f = f →
     (Hstar.Hereditary.codeRaw a).app x = x → (Hstar.Hereditary.codeRaw b).app (f.app x) = f.app x
 -/

@@ -951,8 +951,8 @@ box $\mu X.\,\A\,(\lambda r\,s.\,(X\to s)\to r)$ is
 $\Y\,(\lambda t.\,\I\sqcup\A\,(\lambda r\,s.\,(t\to s)\to r))$, computed
 with a join in place of the infinite join $\V$.
 
-Since the polarity condition is gone, codes need no side condition, and
-three constants suffice to write them. A code term maps the pair
+Three constants suffice to write one-variable codes with $\I$ at either
+polarity. A code term maps the pair
 $\langle r,s\rangle$ to the pair of the retract and section actions:
 $\mathsf{VAR}=\I$, $\mathsf{ANY}=\K\,\langle\I,\I\rangle$, and
 $\mathsf{ARR}\,a\,b\,p=\langle \pi_2(a\,p)\to\pi_1(b\,p),\ \pi_1(a\,p)\to\pi_2(b\,p)\rangle$.
@@ -960,42 +960,46 @@ For every term $c$ of the grammar $c::=\mathsf{VAR}\mid\mathsf{ANY}\mid\mathsf{A
 $\A\,(\lambda r\,s.\,\pi_1(c\,\langle r,s\rangle))$ is the cast at the
 corresponding code, and so is a closure that preserves finite joins.
 
-Covers by typed terms are closed under application. So when the domain
-$\sigma$ contains no $\I$, applying a fixed point at $\sigma\to\tau$ to a
-fixed point at $\sigma$ gives a fixed point at $\tau$. The rule holds at
-every type with one bound variable, with $\I$ at any polarity.
+Covers by typed terms are closed under application. This gives the
+application rule for fixed points when $\sigma$ contains no $\I$ and
+every occurrence of $\I$ in $\tau$ is positive. The rule also holds with
+arbitrary occurrences of $\I$.
 
 \begin{theorem}[Application]\label{thm:app}
-Let $\sigma$ and $\tau$ be simple types over $\alpha$ and $\I$. If
-$f : \forall\alpha.\,\sigma\to\tau$ and $x:\forall\alpha.\,\sigma$, then
-$f\,x : \forall\alpha.\,\tau$.
+Let $\sigma$ and $\tau$ be simple types over $\alpha_1,\ldots,\alpha_n$
+and $\I$, with each variable bound independently. If
+$f : \forall\alpha_1\cdots\alpha_n.\,\sigma\to\tau$ and
+$x : \forall\alpha_1\cdots\alpha_n.\,\sigma$, then
+$f\,x : \forall\alpha_1\cdots\alpha_n.\,\tau$.
 \end{theorem}
 
-With $(r,s)$ the pair of $\alpha$, write $r_\sigma, s_\sigma$ for the
-retract and section actions at $\sigma$. Since $f$ is fixed,
-$r_\tau\,(f\,(s_\sigma\,x))\obsle f\,x$ for every admissible pair, so
-it would suffice that $x\obsle s_\sigma\,x$. Since $x$ is fixed,
-$r_\sigma\,x\obsle x$, and the inequality would follow from
-$\I\obsle s_\sigma\circ r_\sigma$, hence from $\I\obsle s\circ r$, which
-concrete admissible pairs need not satisfy.
-The generic pair of Appendix~\ref{sec:generic} does satisfy it
-(Corollary~\ref{cor:galois}), and the unit lifts through arrows, since
-$s_{\sigma\to\tau}\circ r_{\sigma\to\tau}$ is the arrow of the units at
-$\sigma$ and $\tau$. Hence $r_\tau\,(f\,x)\obsle_\nu f\,x$ for the generic
-pair. The machine opens the binder of the cast at $\tau$ with a fresh
-pair, so the cast at $\tau$ sends $f\,x$ below $f\,x$, and on closed terms
-$\obsle_\nu$ agrees with $\obsle$. Several bound variables need nested
-binders and are not yet treated.
+Give each $\alpha_i$ a distinct generic pair $(r_i,s_i)$ and write
+$r_\sigma,s_\sigma$ for the induced actions at $\sigma$. The generic
+pairs satisfy the unit $\I\obsle_\nu s_i\circ r_i$
+(Corollary~\ref{cor:galois}). This inequality lifts through arrows,
+since $s_{\sigma\to\tau}\circ r_{\sigma\to\tau}$ is the arrow of the
+units at $\sigma$ and $\tau$. Fixedness of $x$ gives
+$r_\sigma\,x\obsle_\nu x$, and the unit gives $x\obsle_\nu s_\sigma\,x$.
+Fixedness of $f$ gives $r_\tau\,(f\,(s_\sigma\,x))\obsle_\nu f\,x$.
+Thus $r_\tau\,(f\,x)\obsle_\nu f\,x$ for the generic pairs.
+
+The right side has no live names. For any admissible assignment,
+a successful stack on the concrete instance of $r_\tau\,(f\,x)$
+gives a successful generic run by dominance. The contextual bound
+transfers it to $f\,x$, and closed adequacy transfers it back to the
+concrete calculus. Thus every admissible assignment sends $f\,x$ below
+itself at $\tau$, and the head rule gives the same bound for the
+simultaneous cast. Extensivity gives equality.
 
 Two families admit a proof by a logical relation instead. Call $x$
 \emph{self-related} at $\tau$ if it is related to itself by the logical relation of
 Section~\ref{sec:binding}, with the identity at $\I$, for every section at
-$\alpha$. Self-related values are fixed and are closed
+$\alpha_1,\ldots,\alpha_n$. Self-related values are fixed and are closed
 under application. Fixed points are self-related when $\I$ occurs only
 positively, since the relation passes from typed terms to the values they
-cover, and when $\alpha$ occurs only positively, since every admissible
-retraction lies below $\Div$ and the cast is the single instance at
-$(\Div,\bot)$. Whether every fixed point is self-related is open. For every
+cover, and when every bound variable occurs only positively, since every
+admissible retraction lies below $\Div$ and the cast uses
+$(\Div,\bot)$ at each variable. Whether every fixed point is self-related is open. For every
 type, fixed points are related to themselves at the section of each Galois
 connection, where the relation is the graph of the retraction.
 
@@ -1353,9 +1357,9 @@ $\den{T}$, with a soundness theorem of the form
 Type variables would be bound by $\A$: a polymorphic type quantifies over
 the pairs $(r,s)$ through which a value is passed on input and on output,
 and these are what the binder \eqref{eq:binder} ranges over. The present
-paper provides the basic types, the universe $\V$, the binder for
-simple types over one variable in both positions, closure and typed
-readback for arbitrarily many independently bound variables, and
+paper provides the basic types, the universe $\V$, and closure and
+application for simple types with arbitrarily many independently bound
+variables. It also gives typed readback for positive payloads and
 reduction rules for the binder.
 
 \paragraph{Limitations.} The hereditary closure and data coverage theorems
@@ -1604,7 +1608,6 @@ and confluent.
   typed covers: $\lambda h.\,\Div\,(h\,\top)$ is fixed at
   $\forall\alpha.\,(\alpha\to\I)\to\alpha$. Is every fixed point
   self-related?
-\item The application rule for several bound variables.
 \item Structural sufficient conditions for closure beyond the classes
   of generators covered here. Theorem~\ref{thm:generator-closure} gives
   an observational characterization for arbitrary generators.
@@ -2259,7 +2262,8 @@ Theorem~\ref{thm:alltypes} & \lean{Hereditary.codeRaw_isClosure_all}, \lean{code
 \quad negative slots & \lean{Hereditary.negAnyCode_fixed_not_typedCover}, \\
  & \quad \lean{Hereditary.codeRaw_mixCode_applyArgTwice}, \lean{codeRaw_mixCode_nested} \\
 Theorem~\ref{thm:app} & \lean{Hereditary.codeRaw_fixed_app_all}, \\
- & \quad \lean{Hereditary.GenericCast.unit_le}, \lean{GenericCast.less_bind_of_open} \\
+ & \quad \lean{Hereditary.GenericCast.unit_le}, \\
+ & \quad \lean{GenericABind.Less.semanticLess_of_nameBound_zero} \\
 \quad self-related values & \lean{Hereditary.SelfRel.fixed}, \lean{SelfRel.app}, \\
  & \quad \lean{Hereditary.selfRel_of_typedCover}, \lean{selfRel_of_boundAt}, \\
  & \quad \lean{Hereditary.rel_of_fixed_galois}, \lean{codeRaw_app_galois_le} \\

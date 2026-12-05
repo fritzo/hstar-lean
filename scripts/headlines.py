@@ -160,6 +160,7 @@ SECTIONS = [
         "Hstar.Hereditary.negAnyArg_app_fixed",
         "Hstar.Hereditary.rel_of_fixed_galois",
         "Hstar.Hereditary.codeRaw_app_galois_le",
+        "Hstar.GenericABind.Less.semanticLess_of_nameBound_zero",
         "Hstar.Hereditary.codeRaw_fixed_app_all",
         "Hstar.Hereditary.IsCodeTerm.app_fixed",
     ]),

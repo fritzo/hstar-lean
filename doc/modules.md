@@ -282,6 +282,9 @@ specification, see [A characterizations](a-characterizations.md).
   takes `e = fun f y => f BOT` at `(a -> a) -> a -> a` and `x = CI TOP`,
   so `e (SEMI x) = TOP` but `SEMI (e x) = BOT`
   (`codeCast_naturality_counterexample`).
+- [`Hereditary/CodeGenericApplication.lean`](../Hstar/Hereditary/CodeGenericApplication.lean)
+  proves fixed-point application for codes with any finite number of
+  bound variables and unrestricted occurrences of `any`.
 - [`Hstar/Pomagma/CodeErasure.lean`](../Hstar/Pomagma/CodeErasure.lean):
   naturality does hold for erasure contexts. A head context commutes with
   A when it commutes with every admissible instance

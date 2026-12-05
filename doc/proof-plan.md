@@ -1,5 +1,19 @@
 # Completed milestones: A characterization and concrete types
 
+## Application for finitely many bound type variables
+
+`Hereditary.codeRaw_fixed_app_all` proves that fixed points at `a → b`
+send fixed points at `a` to fixed points at `b` for every `Code n`, where
+`n` is the number of independently bound type variables. The payload
+type `any` can occur at either polarity. The proof assigns one distinct
+generic pair to each variable. The contextual bound on the application
+passes to every admissible assignment by
+`GenericABind.Less.semanticLess_of_nameBound_zero`.
+See [hereditary casts](hereditary-casts.md#codes-with-payload-atoms).
+
+Review with `lake test` and
+`lake env leanchecker --fresh Hstar.Hereditary.CodeGenericApplication`.
+
 ## Closure of arbitrary A casts
 
 `TypeConstruction.isClosure_aBind_iff_width_observations` characterizes

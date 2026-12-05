@@ -81,8 +81,10 @@ the prenex cast is a closure that preserves binary joins, reads back finite
 Böhm trees as finite typed terms, and its fixed points are exactly the
 behaviors with finite typed observation covers. Codes with a payload type
 `any` contain the prenex and polynomial casts and fix finite typed terms
-with closed payloads. See
-[hereditary casts](doc/hereditary-casts.md).
+with closed payloads. For any finite number of independently bound type
+variables, a fixed function at `a → b` applied to a fixed argument at `a`
+gives a fixed result at `b`, with unrestricted occurrences of `any`.
+See [hereditary casts](doc/hereditary-casts.md).
 
 The tuple family makes the payload arity explicit: SEMI is the zero-field
 case, BOOX and BOX the one-field cases, and PROOD and PROD the two-field

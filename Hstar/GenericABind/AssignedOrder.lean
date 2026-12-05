@@ -120,10 +120,8 @@ theorem fold_apps_nameBound (t : Expr 0) (args : List Code) :
   | cons x xs ih =>
     simp only [List.map_cons, List.foldl_cons, ih, Expr.nameBound, Nat.max_zero]
 
-theorem closed_context_lemma_of_assigned_dominance (dom : AssignedDominance) {x y : Expr 0}
-    (hy : y.nameBound = 0)
-    (h : ClosedApplicativeLess x y) : Less x y := by
-  apply SemanticLess.less_of_assigned_dominance dom
+private theorem semanticLess_of_closedApplicativeLess (dom : AssignedDominance) {x y : Expr 0}
+    (hy : y.nameBound = 0) (h : ClosedApplicativeLess x y) : SemanticLess x y := by
   intro atoms hadm env
   have he : env = Fin.elim0 := funext (fun i => Fin.elim0 i)
   subst env
@@ -143,5 +141,15 @@ theorem closed_context_lemma_of_assigned_dominance (dom : AssignedDominance) {x 
   have hz := observes_concrete ((fold_apps_nameBound y args).trans hy) (h xs ht hr) atoms
   rw [fold_apps_denote] at hz
   exact (trace_iff_applyList_ne_bot _ _).mpr hz
+
+theorem closed_context_lemma_of_assigned_dominance (dom : AssignedDominance) {x y : Expr 0}
+    (hy : y.nameBound = 0) (h : ClosedApplicativeLess x y) : Less x y :=
+  (semanticLess_of_closedApplicativeLess dom hy h).less_of_assigned_dominance dom
+
+/-- A contextual bound by a closed term without live names holds under every
+admissible assignment of the source's live pairs. -/
+theorem Less.semanticLess_of_nameBound_zero (dom : AssignedDominance) {x y : Expr 0}
+    (h : Less x y) (hy : y.nameBound = 0) : SemanticLess x y :=
+  semanticLess_of_closedApplicativeLess dom hy (fun args _ => h.applicative args)
 
 end Hstar.GenericABind

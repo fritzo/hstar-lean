@@ -38,9 +38,9 @@ relation is exactly the graph of the retraction (`rel_galois_iff`). So the
 instance of the cast at `b` at every Galois pair already sends `f x` below
 `f x` (`codeRaw_app_galois_le`). The generic pair of the reduction
 machine is a Galois insertion for contextual order, and
-`Hstar.Hereditary.CodeGenericApplication` uses it to prove the rule at
-every one-variable code. Whether every fixed point is self-related remains
-open.
+`Hstar.Hereditary.CodeGenericApplication` uses one such pair per bound
+atom to prove the rule at every code. Whether every fixed point is
+self-related remains open.
 -/
 
 @[expose] public section
