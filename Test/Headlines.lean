@@ -10,6 +10,69 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## System F type passing -/
+
+/--
+info: @Hstar.SystemF.Ty.denote_instantiate : ∀ {n : ℕ} (b : Hstar.SystemF.Ty (n + 1)) (a : Hstar.SystemF.Ty n)
+  (ρ : Fin n → Hstar.Observation.Behavior), (b.instantiate a).denote ρ = b.denote fun i => Fin.cases (a.denote ρ) ρ i
+-/
+#guard_msgs in
+#check @Hstar.SystemF.Ty.denote_instantiate
+/--
+info: 'Hstar.SystemF.Ty.denote_instantiate' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SystemF.Ty.denote_instantiate
+/--
+info: @Hstar.SystemF.Ty.isClosure_denote : ∀ {n : ℕ} (t : Hstar.SystemF.Ty n) (ρ : Fin n → Hstar.Observation.Behavior),
+  (∀ (i : Fin n), Hstar.TypeConstruction.IsClosure (ρ i)) → Hstar.TypeConstruction.IsClosure (t.denote ρ)
+-/
+#guard_msgs in
+#check @Hstar.SystemF.Ty.isClosure_denote
+/--
+info: 'Hstar.SystemF.Ty.isClosure_denote' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SystemF.Ty.isClosure_denote
+/--
+info: Hstar.SystemF.Tm.denote_closedTerm : ∀ (t : Hstar.SystemF.Tm 0 0),
+  Hstar.Algebra.denote t.closedTerm = t.denote Fin.elim0 Fin.elim0
+-/
+#guard_msgs in
+#check @Hstar.SystemF.Tm.denote_closedTerm
+/--
+info: 'Hstar.SystemF.Tm.denote_closedTerm' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SystemF.Tm.denote_closedTerm
+/--
+info: @Hstar.SystemF.HasType.sound : ∀ {n m : ℕ} {Γ : Fin m → Hstar.SystemF.Ty n} {t : Hstar.SystemF.Tm n m}
+  {a : Hstar.SystemF.Ty n},
+  Hstar.SystemF.HasType Γ t a →
+    ∀ (ρ : Fin n → Hstar.Observation.Behavior) (η : Fin m → Hstar.Observation.Behavior),
+      (∀ (i : Fin n), Hstar.TypeConstruction.IsClosure (ρ i)) →
+        Hstar.SystemF.ModelsContext Γ ρ η → (a.denote ρ).app (t.denote ρ η) = t.denote ρ η
+-/
+#guard_msgs in
+#check @Hstar.SystemF.HasType.sound
+/--
+info: 'Hstar.SystemF.HasType.sound' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SystemF.HasType.sound
+/--
+info: @Hstar.SystemF.HasType.sound_closed : ∀ {t : Hstar.SystemF.Tm 0 0} {a : Hstar.SystemF.Ty 0},
+  Hstar.SystemF.HasType Fin.elim0 t a →
+    (a.denote Fin.elim0).app (Hstar.Algebra.denote t.closedTerm) = Hstar.Algebra.denote t.closedTerm
+-/
+#guard_msgs in
+#check @Hstar.SystemF.HasType.sound_closed
+/--
+info: 'Hstar.SystemF.HasType.sound_closed' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SystemF.HasType.sound_closed
+
 /-! ## Pomagma reduction laws -/
 
 /--

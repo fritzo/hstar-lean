@@ -1347,26 +1347,54 @@ Over all pairs of a closed test and a closed term, passing is neither
 recursively enumerable nor co-recursively enumerable, and the single test
 $\ty{Semi}$ already shows both.
 
-\paragraph{The larger program.} We regard these results as the first step
-of a larger program. A typed language would be compiled into the untyped
-calculus by inserting casts, each type $T$ being interpreted as a closure
-$\den{T}$, with a soundness theorem of the form
+\paragraph{System F by explicit type passing.}
+The product \eqref{eq:pi} gives a cast-inserting translation of System~F,
+the explicitly typed polymorphic lambda calculus. Translate a type
+variable to its corresponding target variable, an arrow by
+\eqref{eq:arrow}, and $\forall\alpha.T$ to
+$\Pi\,\V\,(\lambda\alpha.\,\den{T})$. Every type denotes a closure
+in an environment assigning closures to free type variables, including
+when a quantifier appears inside an arrow.
+
+A term variable translates to its target variable. Ordinary application
+and type instantiation translate to application, with a translated term
+or type as argument, respectively. At either abstraction the compiler
+casts the incoming argument at its binder:
+\[
+  \den{\lambda x:S.M} = \lambda x.\,\den{M}[\den{S}\,x/x],
+  \qquad
+  \den{\Lambda\alpha.M} = \lambda\alpha.\,\den{M}[\V\,\alpha/\alpha].
+\]
+Here $\Lambda$ is source type abstraction and brackets denote
+capture-avoiding substitution. The compiler eliminates these target
+abstractions to finite SKJ terms by bracket abstraction.
+
+\begin{theorem}[Typing soundness]\label{thm:system-f}
+For any closure-valued type environment and any term environment
+assigning each free term variable an inhabitant of its declared type,
 \begin{equation}\label{eq:program}
   \Gamma\vdash M:T \quad\Longrightarrow\quad \den{T}\,\den{M} = \den{M}.
 \end{equation}
-Type variables would be bound by $\A$: a polymorphic type quantifies over
-the pairs $(r,s)$ through which a value is passed on input and on output,
-and these are what the binder \eqref{eq:binder} ranges over. The present
-paper provides the basic types, the universe $\V$, and closure and
-application for simple types with arbitrarily many independently bound
-variables. It also gives typed readback for positive payloads and
-reduction rules for the binder.
+Here $\Gamma$ is the source context of declared variable types.
+\end{theorem}
 
-\paragraph{Limitations.} The hereditary closure and data coverage theorems
-concern prenex types, with every quantifier outermost. The soundness theorem
-\eqref{eq:program} for System~F and application on the completion $\Dhat$
-remain open. The head machine gives adequacy for closed programs and semidecides
-their convergence.
+For a term abstraction with domain $S$, a raw argument $x$ is used only as
+$\den{S}\,x$, which is fixed by the domain cast. Casting the whole function
+by \eqref{eq:arrow} applies the domain cast again, with the same result by
+idempotence. The induction hypothesis for the body therefore removes
+the result cast. Type abstraction uses the same argument with $\V$ as the
+domain. In the elimination cases, fixedness of the function supplies
+fixedness of its result on a fixed argument. For type instantiation,
+the denotation of the substituted type equals that of the type body
+in the extended environment.
+
+\paragraph{Scope.}
+This interpretation passes closures through $\V$. The $\A$ interpretation
+of the preceding sections quantifies over retraction--section pairs.
+Its hereditary closure and data coverage theorems concern prenex types,
+with every quantifier outermost. Application on the completion $\Dhat$
+remains open. The head machine gives adequacy for closed programs and
+semidecides their convergence.
 
 %% ---------------------------------------------------------------------
 \section{Related work}\label{sec:related}
@@ -1582,20 +1610,15 @@ themselves were first used as inference rules in Pomagma~\cite{pomagma}.
 % OBJECTIVE.  A short list, each item a precise question.
 % Mirrors doc/todo.md.
 
-\paragraph{From reduction to typing.}
-Appendix~\ref{sec:generic} takes $\A$ as a primitive with reduction rules
-that are adequate for the convergence of closed programs. On these rules
-the cast-inserting translation \eqref{eq:program} would be built,
-beginning with System~F. By the result of Devriese, Patrignani and
-Piessens~\cite{devriese2018parametricity}, an embedding of System~F into
-a language with a universal type is not fully abstract. Since every
-behavior of $\D$ is a value of the universal type $\I$, we do not expect
-such a translation to preserve the contextual equivalences of System~F,
-and \eqref{eq:program} is the statement to prove. The rules are a head
-machine and not a rewrite system: the binder laws of
-Section~\ref{sec:laws}, read as upper-bound rewrites, are provably not
-confluent, while a restricted, indexed system of them is terminating
-and confluent.
+\paragraph{Typing with the pair binder.}
+Theorem~\ref{thm:system-f} uses explicit type passing. An interpretation of
+System~F using the $\A$ binder would have to account for nested pair
+binding and type instantiation. The head machine of
+Appendix~\ref{sec:generic} supplies a semantics for such programs.
+The result of Devriese, Patrignani and
+Piessens~\cite{devriese2018parametricity} gives a limit on preservation of
+System~F contextual equivalences in a target with a universal type.
+In $\D$ every behavior inhabits $\I$.
 
 \paragraph{Problems.}
 \begin{enumerate}
@@ -1611,8 +1634,6 @@ and confluent.
 \item Structural sufficient conditions for closure beyond the classes
   of generators covered here. Theorem~\ref{thm:generator-closure} gives
   an observational characterization for arbitrary generators.
-\item The soundness theorem \eqref{eq:program} for System~F, by a
-  cast-inserting translation through $\V$, the binder, and \eqref{eq:pi}.
 \item Is there a universal retraction in $\D$: a $p$ with $p\,p = p$,
   $p\,x\circ p\,x = p\,x$, and $p\,x = x$ for every idempotent $x$?
 \item Can application be extended to $\Dhat$, and how is the result related
@@ -2237,6 +2258,9 @@ Theorem~\ref{thm:count} & \lean{Polynomial.raw_nullary_fixed_iff}, \lean{nullary
 Theorem~\ref{thm:exact} & \lean{Polynomial.denote_exactTerm}, \lean{exact_fixed_iff} \\
 Dependent product \eqref{eq:pi} & \lean{TypeConstruction.IsClosure.dependentArrow}, \\
  & \quad \lean{isClosure_forall_closures} \\
+Theorem~\ref{thm:system-f} & \lean{SystemF.HasType.sound}, \lean{SystemF.HasType.sound_closed} \\
+\quad compilation and type formation & \lean{SystemF.Tm.denote_closedTerm}, \lean{SystemF.Ty.isClosure_denote} \\
+\quad type instantiation & \lean{SystemF.Ty.denote_instantiate} \\
 Proposition~\ref{prop:hereditary} & \lean{Hereditary.raw_fixes_typed} \\
 \quad numerals & \lean{ChurchNumeral.raw_fixes_omega}, \lean{raw_diagonal_top} \\
 Theorem~\ref{thm:hereditary} & \lean{Hereditary.closure_raw}, \lean{raw_finite_eq_probe} \\

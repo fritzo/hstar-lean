@@ -159,8 +159,9 @@ function cast `λf x. b (a x) (f (a x))` for a closure a and a family b
 that is closure-valued on the fixed points of a.
 `TypeConstruction.isClosure_forall_closures` specializes to type passing
 over V. The theorem concerns the dependent type constructor and its
-closure law. A cast-inserting translation and typing soundness for
-System F remain the separate task T4.2.
+closure law. The [System F compiler](system-f.md) uses this constructor
+to pass closures explicitly. `SystemF.HasType.sound` checks the
+cast-inserting translation against the source typing rules.
 
 The typed-field theorem is `Polynomial.Cast.payloadMap_comm`, with
 `payloadMap_comp_isClosure` for its composite. The resulting recursive

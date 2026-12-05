@@ -14,6 +14,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
+    ("System F type passing", [
+        "Hstar.SystemF.Ty.denote_instantiate",
+        "Hstar.SystemF.Ty.isClosure_denote",
+        "Hstar.SystemF.Tm.denote_closedTerm",
+        "Hstar.SystemF.HasType.sound",
+        "Hstar.SystemF.HasType.sound_closed",
+    ]),
     ("Pomagma reduction laws", [
         "Hstar.Observation.Behavior.fixed_eq_of_iterate_stable",
         "Hstar.Observation.Behavior.le_fixed_of_forall_le",

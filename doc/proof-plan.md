@@ -1,5 +1,15 @@
 # Completed milestones: A characterization and concrete types
 
+## System F through closure passing
+
+`SystemF.Ty.isClosure_denote` proves closure for every System F type,
+including quantifiers under arrows. `SystemF.Tm.closedTerm` compiles
+explicit type passing and input casts to finite SKJ terms, and
+`SystemF.HasType.sound` proves fixedness in closure-valued type
+environments and term environments satisfying the source context.
+See [cast insertion for System F](system-f.md) for the equations and
+review commands.
+
 ## Application for finitely many bound type variables
 
 `Hereditary.codeRaw_fixed_app_all` proves that fixed points at `a → b`

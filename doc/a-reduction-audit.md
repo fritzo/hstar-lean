@@ -461,30 +461,19 @@ together with the closure properties of V in
 ⟦∀x:A. B⟧ = λz t. (λx. ⟦B⟧) (⟦A⟧ t) (z (⟦A⟧ t))
 ```
 
-and interpret type variables as closures. Then `Γ ⊢ a : A` implies
-`⟦A⟧ ⟦a⟧ = ⟦a⟧` for System F, and for the Calculus of Constructions with
-Type:Type. **Open as a typing soundness theorem.** The displayed type constructor
-is now a finite SKJ term `Term.dependentArrow`.
-`TypeConstruction.IsClosure.dependentArrow` proves that it is a closure
-when A is a closure and B is closure-valued on A's fixed points.
-`isClosure_forall_closures` specializes this to quantification over V.
-`dependentArrow_constant` recovers the hereditary arrow for constant B.
+and interpret type variables as closures. The displayed type constructor
+is the finite term `Term.dependentArrow`.
+`TypeConstruction.IsClosure.dependentArrow` proves closure when the domain
+is a closure and the family is closure-valued on its fixed points.
+`isClosure_forall_closures` specializes to quantification over V.
 
-The document has not specified a term translation, environment semantics,
-substitution lemma, conversion rule, or typing derivations. Ordinary
-uncast lambda erasure cannot satisfy the proposed fixed-point statement:
-`IsClosure.arrow_identity_iff` proves that identity is fixed by `a → a`
-only when the closure a is itself identity. In particular the usual typed
-identity at the DIV domain is an obstruction. A translation inserting
-casts at typed abstractions is a possible route; constructor closure alone
-does not prove that translation sound.
-
-Berardi (1991, Thm. 1.3.4) states soundness for λβp with retractions, and
-Berline (1992, Lemma 5.4d) states closure of the type constructors in
-extensional models. Neither substitutes for checking the chosen term
-translation here. System F means the polymorphic lambda calculus; the
-Calculus of Constructions is the dependent type calculus. Type:Type means
-that the universe itself has its own universe type.
+**Proved for System F:** `SystemF.HasType.sound` establishes the fixed-point
+typing judgment for the explicit [cast-inserting compiler](system-f.md).
+Ordinary uncast lambda erasure fails already at identity:
+`IsClosure.arrow_identity_iff` shows that identity is fixed by `a → a`
+only when the closure a is itself identity. Soundness for the dependent
+Calculus of Constructions with a universe containing its own type remains
+open here.
 
 **C5.3 (no data correctness).** Under C5.2, the type
 `∀α. (α → α) → α → α` has inhabitants that are not Church numerals.

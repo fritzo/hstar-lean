@@ -49,11 +49,6 @@ for composing arrow and polynomial codes and for composing recursive μ
 codes. Use `IsClosure.comp_isClosure_iff_preserves_fixed` to reduce the
 closure condition to preservation of the inner cast's fixed points.
 
-**T4.2 (typing soundness).** Specify a cast-inserting term translation for
-System F through V, and prove
-`Γ ⊢ a : A ⇒ ⟦A⟧ ⟦a⟧ = ⟦a⟧`, including its environment and substitution
-contracts.
-
 **T4.3 (no universal retraction).** Prove or refute nonexistence of a
 behavior p in the concrete contextual quotient satisfying
 

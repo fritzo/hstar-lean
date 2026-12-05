@@ -152,6 +152,7 @@ public import Hstar.DefinableClosure
 public import Hstar.DeflationCore
 public import Hstar.DeflationJoin
 public import Hstar.DependentTypeClosure
+public import Hstar.SystemF
 public import Hstar.Div
 public import Hstar.Eta.Compare
 public import Hstar.Eta.CutNormal

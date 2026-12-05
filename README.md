@@ -86,6 +86,13 @@ variables, a fixed function at `a → b` applied to a fixed argument at `a`
 gives a fixed result at `b`, with unrestricted occurrences of `any`.
 See [hereditary casts](doc/hereditary-casts.md).
 
+**System F compiles to finite untyped terms by passing closures.** Every
+type of this explicitly typed polymorphic lambda calculus denotes a
+closure, including types with quantifiers inside arrows. The compiler
+casts incoming term and type arguments, and `SystemF.HasType.sound`
+proves that a well-typed term is fixed by its type cast in every typed
+environment. See [cast insertion for System F](doc/system-f.md).
+
 The tuple family makes the payload arity explicit: SEMI is the zero-field
 case, BOOX and BOX the one-field cases, and PROOD and PROD the two-field
 cases. BOX and PROD disambiguate joins by merging corresponding payloads;

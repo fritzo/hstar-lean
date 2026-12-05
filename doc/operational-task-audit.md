@@ -270,9 +270,9 @@ T3.1 supplies a mixed subclass: payload maps are iterated arrows and
 commute with the matching polynomial cast. General arrows and μ codes
 are not decided by that result.
 
-T4.2 still needs a specified cast-inserting System F translation, its
-substitution and environment contracts, and induction over typing.
-Uncast erasure is already refuted by `IsClosure.arrow_identity_iff`.
+T4.2 is proved for explicit closure passing through V by
+`SystemF.HasType.sound`. See [the compiler and typing theorem](system-f.md).
+Uncast erasure is refuted by `IsClosure.arrow_identity_iff`.
 T4.3, nonexistence of a universal retraction, remains open in this quotient;
 model-specific nonexistence theorems have not been transferred here.
 

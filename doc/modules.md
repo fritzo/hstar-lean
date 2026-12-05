@@ -282,6 +282,10 @@ specification, see [A characterizations](a-characterizations.md).
   takes `e = fun f y => f BOT` at `(a -> a) -> a -> a` and `x = CI TOP`,
   so `e (SEMI x) = TOP` but `SEMI (e x) = BOT`
   (`codeCast_naturality_counterexample`).
+- [`SystemF.lean`](../Hstar/SystemF.lean) compiles explicitly typed
+  polymorphic terms with input casts and proves typing soundness.
+  [`SystemF/Types.lean`](../Hstar/SystemF/Types.lean) proves closure and
+  type substitution for [the source syntax](../Hstar/SystemF/Syntax.lean).
 - [`Hereditary/CodeGenericApplication.lean`](../Hstar/Hereditary/CodeGenericApplication.lean)
   proves fixed-point application for codes with any finite number of
   bound variables and unrestricted occurrences of `any`.
