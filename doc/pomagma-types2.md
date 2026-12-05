@@ -4,9 +4,9 @@ The source is in the sibling checkout at `pomagma/theory/types2.theory`.
 It is included in `make lean-test` and excluded from the configured
 Surveyor theories. Every source theory file shares the single `verify_rule`
 tactic in `PomagmaVerify.Rules`. The new database predicates are unary,
-paired with `N...` negations so the query compiler generates contrapositive
-Horn clauses. Existing order and application symbols still take two
-arguments.
+with negated counterparts added selectively (`NADDITIVE`, `NISCTOR`,
+`NISNULLARYCHOICE`) where contrapositive Horn clauses carry deductive value.
+Existing order and application symbols still take two arguments.
 
 ## Soundness
 
