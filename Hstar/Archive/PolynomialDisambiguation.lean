@@ -120,6 +120,20 @@ private theorem disambiguator_apply {m : Nat} (arity : Fin m → Nat) (p : Behav
     funext i
     exact constantTerm_apply _ _
 
+theorem disambiguator_semi :
+    disambiguator (fun _ : Fin 1 => 0) =
+      app (Algebra.denote .k) (Algebra.denote .identity) := by
+  apply ext
+  intro p
+  rw [disambiguator_apply]
+  simp only [Nat.one_ne_zero, ↓reduceIte, ↓reduceDIte, k_apply, rebuild]
+  apply ext
+  intro x
+  have h := constructorValue_apply (⟨0, by omega⟩ : Fin 1)
+    (List.ofFn (fun k : Fin 0 => project (fun _ : Fin 1 => 0) ⟨0, by omega⟩ k p)).reverse (fun _ => x)
+  simpa only [List.ofFn_succ, List.ofFn_zero, List.reverse_cons, List.reverse_nil,
+    List.nil_append, applyList, Behavior.identity_apply] using h
+
 private theorem project_constructor {m : Nat} {arity : Fin m → Nat} (i : Fin m)
     (xs : Fin (arity i) → Behavior) (k : Fin (arity i)) :
     project arity i k (constructorValue i (List.ofFn xs).reverse) = xs k := by

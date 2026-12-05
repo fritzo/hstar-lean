@@ -72,7 +72,7 @@ guided tour see [the module guide](modules.md).
 | 13 | [`Hstar.GenericABind.Projection`](../Hstar/GenericABind/Projection.lean) | 178 | Projections of scoped terms into raw code templates. |
 | 13 | [`Hstar.GenericABind.Semantics`](../Hstar/GenericABind/Semantics.lean) | 179 | Interpret the extended syntax with a supplied binder. |
 | 13 | [`Hstar.GenericHeadEvaluation`](../Hstar/GenericHeadEvaluation.lean) | 1 | A bounded evaluator producing generic head certificates |
-| 13 | [`Hstar.JointStrictness`](../Hstar/JointStrictness.lean) | 11 | Uniform strictness in two independent untyped holes is degenerate |
+| 13 | [`Hstar.JointStrictness`](../Hstar/JointStrictness.lean) | 13 | Uniform strictness in two independent untyped holes is degenerate |
 | 13 | [`Hstar.NormalReadback`](../Hstar/NormalReadback.lean) | 325 | Normal readback for finite demands |
 | 13 | [`Hstar.ShapeWitnesses`](../Hstar/ShapeWitnesses.lean) | 5 | Finite witnesses and symbolic templates for head shapes |
 | 14 | [`Hstar.Bohm.Cover`](../Hstar/Bohm/Cover.lean) | 315 | Observational Böhm approximation |
@@ -98,7 +98,7 @@ guided tour see [the module guide](modules.md).
 | 16 | [`Hstar.PermutationReconstruction`](../Hstar/PermutationReconstruction.lean) | 261 | Complete reconstruction of permutation head forms |
 | 16 | [`Hstar.StrictPairCompleteness`](../Hstar/StrictPairCompleteness.lean) | 312 | Completeness with DIV as retraction |
 | 17 | [`Hstar.Bohm.NaryEta`](../Hstar/Bohm/NaryEta.lean) | 257 | Finite eta expansion and comparison at arbitrary arity. |
-| 17 | [`Hstar.ConjunctionSplitting`](../Hstar/ConjunctionSplitting.lean) | 10 | Conjunction contexts exist exactly for uniformly killable classes |
+| 17 | [`Hstar.ConjunctionSplitting`](../Hstar/ConjunctionSplitting.lean) | 12 | Conjunction contexts exist exactly for uniformly killable classes |
 | 17 | [`Hstar.ContinuationClosure`](../Hstar/ContinuationClosure.lean) | 3 | Joining continuation retractions while keeping their section fixed |
 | 17 | [`Hstar.Pair.Aggregate`](../Hstar/Pair/Aggregate.lean) | 4 | Join preservation by a Church-pair aggregate |
 | 17 | [`Hstar.Semi.Separation`](../Hstar/Semi/Separation.lean) | 304 | Finite generated clash witnesses for SEMI |
@@ -107,7 +107,7 @@ guided tour see [the module guide](modules.md).
 | 18 | [`Hstar.Archive.ConjunctionMany`](../Hstar/Archive/ConjunctionMany.lean) | 0 | Finite convergence conjunction needs all but one class to be killable |
 | 18 | [`Hstar.Archive.QuotedPairs`](../Hstar/Archive/QuotedPairs.lean) | 0 | Certified constructions with quoted sections |
 | 18 | [`Hstar.ArityAdjoints`](../Hstar/ArityAdjoints.lean) | 260 | The opposite arity adjunction and a reconstruction boundary |
-| 18 | [`Hstar.ConjunctionBounds`](../Hstar/ConjunctionBounds.lean) | 8 | Finite greatest killable bounds and the limit of identity extraction |
+| 18 | [`Hstar.ConjunctionBounds`](../Hstar/ConjunctionBounds.lean) | 10 | Finite greatest killable bounds and the limit of identity extraction |
 | 18 | [`Hstar.ContinuationCoverage`](../Hstar/ContinuationCoverage.lean) | 1 | Continuation retractions beyond tuple arities |
 | 18 | [`Hstar.Eta.Errors`](../Hstar/Eta/Errors.lean) | 300 | Bubbling errors through finite eta patterns |
 | 18 | [`Hstar.FirstOrderReconstruction`](../Hstar/FirstOrderReconstruction.lean) | 212 | Complete reconstruction of heads with vars and observation constants |
@@ -328,7 +328,7 @@ guided tour see [the module guide](modules.md).
 | 51 | [`Hstar.PartialPolynomialTypes`](../Hstar/PartialPolynomialTypes.lean) | 1 | Finite partial polynomial signatures |
 | 51 | [`Hstar.Plotkin`](../Hstar/Plotkin.lean) | 18 | Plotkin's standard model in SKJ |
 | 51 | [`Hstar.Polynomial.Compatibility`](../Hstar/Polynomial/Compatibility.lean) | 4 | The exact finite test for a composite of total Church polynomial casts to equal DIV. |
-| 51 | [`Hstar.Pomagma.Binder`](../Hstar/Pomagma/Binder.lean) | 5 | The source ABIND sequents over concrete behaviors |
+| 51 | [`Hstar.Pomagma.Binder`](../Hstar/Pomagma/Binder.lean) | 7 | The source ABIND sequents over concrete behaviors |
 | 51 | [`Hstar.Pomagma.FixedPoint`](../Hstar/Pomagma/FixedPoint.lean) | 1 | Operational leastness of Pomagma's Turing combinator |
 | 51 | [`Hstar.TypeExamples`](../Hstar/TypeExamples.lean) | 3 | Checked boundaries for basic type generalization |
 | 52 | [`Hstar.Archive.ChurchNumeralRounding`](../Hstar/Archive/ChurchNumeralRounding.lean) | 0 | Exact Church rounding for applicative Böhm bodies |
@@ -409,7 +409,7 @@ guided tour see [the module guide](modules.md).
 | 62 | [`Hstar.Hereditary.CastRecursion`](../Hstar/Hereditary/CastRecursion.lean) | 0 | Recursive casts without V |
 | 62 | [`Hstar.Hereditary.CodeGenericApplication`](../Hstar/Hereditary/CodeGenericApplication.lean) | 8 | The application rule at every one-variable code |
 | 63 | [`Hstar.Hereditary.CastPayloadMaps`](../Hstar/Hereditary/CastPayloadMaps.lean) | 3 | Moving closure literals out of a cast |
-| 63 | [`Hstar.Pomagma.Codes`](../Hstar/Pomagma/Codes.lean) | 4 | Code casts in the combinator form of Pomagma's Horn rules |
+| 63 | [`Hstar.Pomagma.Codes`](../Hstar/Pomagma/Codes.lean) | 6 | Code casts in the combinator form of Pomagma's Horn rules |
 | 63 | [`Hstar.Pomagma.Unit`](../Hstar/Pomagma/Unit.lean) | 1 | The unit rule for A |
 | 64 | [`Hstar.Counterexamples.CodeNaturality`](../Hstar/Counterexamples/CodeNaturality.lean) | 0 | Code casts are not natural in typed terms |
 | 64 | [`Hstar.Pomagma.CodeErasure`](../Hstar/Pomagma/CodeErasure.lean) | 2 | Erasure of code casts by natural handlers |

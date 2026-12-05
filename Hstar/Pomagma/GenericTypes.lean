@@ -10,6 +10,9 @@ import Hstar.CastComposition
 import Hstar.Polynomial.Composition
 import Hstar.Div
 import Hstar.ExactArityClashes
+import Hstar.Pomagma.Codes
+import Hstar.Semi
+import Hstar.TypeConstructionExamples
 
 /-! Generic source rules for closure types and polynomial descriptors. -/
 
@@ -795,5 +798,136 @@ theorem envelope_fst_is_signature {p : Behavior} (hp : IsEnvelope p) :
   obtain ⟨m, a, rfl⟩ := hp
   rw [pair_fst]
   exact isSignature_code a
+
+/-! ## Concrete seed certificates for SEMI (`Fin 1 → 0`) -/
+
+abbrev semiGen : Behavior :=
+  app Hereditary.CodeCombinator.codeGen
+    (app (app Hereditary.CodeCombinator.arr Hereditary.CodeCombinator.var)
+      Hereditary.CodeCombinator.var)
+
+private theorem semi_generator_eq :
+    Algebra.denote (Hstar.Polynomial.generator (fun _ : Fin 1 => 0)) = semiGen := by
+  apply ext; intro r; apply ext; intro s; apply ext; intro f; apply ext; intro x
+  have h := Hstar.Polynomial.generator_apply (fun _ : Fin 1 => 0) r s f (fun _ => x)
+  simp only [Hstar.Polynomial.transport, Hstar.Polynomial.handlers, List.ofFn_succ, List.ofFn_zero,
+    List.reverse_cons, List.reverse_nil, List.nil_append, applyList] at h
+  rw [h, semiGen, Hereditary.CodeCombinator.codeGen_apply, Hereditary.CodeCombinator.arr_apply,
+    pair_fst, Hereditary.CodeCombinator.var, Behavior.identity_apply, pair_fst, pair_snd,
+    TypeConstruction.arrow_apply]
+  rfl
+
+private theorem semi_erase_eq :
+    Algebra.denote (Hstar.Polynomial.eraseTerm (fun _ : Fin 1 => 0)) = I := by
+  apply ext; intro f; apply ext; intro z
+  have h := Hstar.Polynomial.erase_apply (fun _ : Fin 1 => 0) f z
+  simp only [Hstar.Polynomial.erase, List.ofFn_succ, List.ofFn_zero, List.reverse_cons,
+    List.reverse_nil, List.nil_append, applyList] at h
+  rw [h, Behavior.identity_apply]
+  rfl
+
+private theorem semi_signatureCode_eq :
+    signatureCode (fun _ : Fin 1 => 0) = Algebra.pair semiGen I := by
+  change Algebra.pair (Algebra.denote (Hstar.Polynomial.generator (fun _ : Fin 1 => 0)))
+    (Algebra.denote (Hstar.Polynomial.eraseTerm (fun _ : Fin 1 => 0))) = Algebra.pair semiGen I
+  rw [semi_generator_eq, semi_erase_eq]
+
+private theorem semi_exactDescriptor_eq :
+    exactDescriptor (fun _ : Fin 1 => 0) =
+      Algebra.pair (Algebra.pair semiGen I)
+        (app (app (Algebra.denote .intersection) rawSemi) (app (Algebra.denote .k) I)) := by
+  rw [exactDescriptor, semi_signatureCode_eq, Hstar.Polynomial.denote_exactTerm,
+    TypeConstruction.Examples.polynomial_semi, Hstar.Polynomial.disambiguator_semi,
+    intersection_apply]
+
+theorem semi_eq_codeCast : rawSemi = app aConstructor semiGen :=
+  Hereditary.codeCast_semi.symm
+
+theorem semi_isNullarySignature : IsNullarySignature (Algebra.pair semiGen I) :=
+  ⟨1, semi_signatureCode_eq⟩
+
+private theorem semi_ctor_eq :
+    constructorValue (0 : Fin 1) [] = I := by
+  apply ext; intro x
+  have h := constructorValue_apply (0 : Fin 1) [] (fun _ => x)
+  simpa only [List.ofFn_succ, List.ofFn_zero, List.reverse_cons, List.reverse_nil,
+    List.nil_append, applyList, Behavior.identity_apply] using h
+
+theorem semi_isEnvelope : IsEnvelope (Algebra.pair (Algebra.pair semiGen I) I) := by
+  refine ⟨1, fun _ => 0, ?_⟩
+  rw [semi_signatureCode_eq]
+  congr 1
+  unfold envelope
+  simp only [Finset.univ_unique, Fin.default_eq_zero, Finset.sup_singleton, List.replicate_zero]
+  exact semi_ctor_eq
+
+theorem semi_isSingleSignature :
+    IsSingleSignature (Algebra.pair (Algebra.pair semiGen I)
+      (app (app (Algebra.denote .intersection) rawSemi) (app (Algebra.denote .k) I))) :=
+  ⟨fun _ => 0, semi_exactDescriptor_eq⟩
+
+theorem semi_isConstructor :
+    IsConstructor (Algebra.pair (Algebra.pair (Algebra.pair semiGen I)
+      (app (app (Algebra.denote .intersection) rawSemi) (app (Algebra.denote .k) I))) I) := by
+  refine ⟨1, fun _ => 0, 0, Fin.elim0, ?_⟩
+  rw [semi_exactDescriptor_eq, List.ofFn_zero, List.reverse_nil, semi_ctor_eq]
+
+theorem semi_isEqualHandlerCount :
+    IsEqualHandlerCount (Algebra.pair (Algebra.pair semiGen I) (Algebra.pair semiGen I)) :=
+  ⟨1, fun _ => 0, fun _ => 0, by rw [semi_signatureCode_eq]⟩
+
+theorem semi_isExactMerge :
+    IsExactMerge (Algebra.pair (Algebra.pair (Algebra.pair semiGen I)
+      (app (app (Algebra.denote .intersection) rawSemi) (app (Algebra.denote .k) I)))
+      (Algebra.pair I I)) := by
+  have hm := IsExactMerge.same (fun _ : Fin 1 => 0) 0 Fin.elim0 Fin.elim0
+  rw [semi_exactDescriptor_eq] at hm
+  have hmerge : (fun k : Fin 0 => (Fin.elim0 k : Behavior) ⊔ Fin.elim0 k) = Fin.elim0 :=
+    funext fun k => k.elim0
+  rw [hmerge, List.ofFn_zero, List.reverse_nil, semi_ctor_eq, sup_idem] at hm
+  exact hm
+
+theorem semi_isHeadRepair :
+    IsHeadRepair (Algebra.pair (Algebra.pair semiGen I) (Algebra.pair I I)) := by
+  let p : Hstar.Polynomial.HeadProgram 1 := ⟨0, []⟩
+  have hp : Algebra.denote p.term = I := by
+    apply ext; intro x
+    have h := p.apply (fun _ => x)
+    simp only [p, List.ofFn_succ, List.ofFn_zero, List.reverse_cons, List.reverse_nil,
+      List.nil_append, applyList, List.map_nil] at h
+    rw [h, Behavior.identity_apply]
+  have hr : Algebra.denote (Hstar.Polynomial.repairProgramHead (fun _ : Fin 1 => 0) (p.forSignature 1)) = I := by
+    have hspec := signatureCast_head (fun _ : Fin 1 => 0) p
+    rw [signatureCast_code, TypeConstruction.Examples.polynomial_semi,
+      signatureErase_code, Hstar.Polynomial.erase, semi_erase_eq, hp, Behavior.identity_apply,
+      rawSemi_eq_semiCandidate, semiCandidate_identity, Behavior.identity_apply,
+      sup_bot_eq] at hspec
+    exact hspec.symm
+  refine ⟨1, 1, fun _ => 0, p, ?_⟩
+  rw [semi_signatureCode_eq, hp, hr]
+
+theorem semi_isRangeCover :
+    IsRangeCover (Algebra.pair rawSemi
+      (app (app (Algebra.denote .s)
+        (Algebra.comp (Algebra.denote .pair)
+          (app (app (Algebra.denote .c) (Algebra.denote .b)) (app (Algebra.denote .k) BOT))))
+        (app (app (Algebra.denote .s)
+          (Algebra.comp (Algebra.denote .pair)
+            (app (app (Algebra.denote .c) (Algebra.denote .b)) (app (Algebra.denote .k) I))))
+          (app (app (Algebra.denote .c)
+            (Algebra.comp (Algebra.denote .pair)
+              (app (app (Algebra.denote .c) (Algebra.denote .b)) (app (Algebra.denote .k) TOP))))
+            I)))) := by
+  refine ⟨rawSemi, _, [app (Algebra.denote .k) BOT, app (Algebra.denote .k) I,
+    app (Algebra.denote .k) TOP], rfl, ?_, ?_⟩
+  · intro f
+    simp only [rangeProbe, subs_apply, Behavior.comp_apply, tran_apply]
+    rfl
+  · intro x
+    rw [rawSemi_eq_semiCandidate]
+    rcases semiCandidate_range x with h | h | h
+    · exact ⟨app (Algebra.denote .k) BOT, by simp, BOT, by rw [k_apply, h]⟩
+    · exact ⟨app (Algebra.denote .k) I, by simp, BOT, by rw [k_apply, h]⟩
+    · exact ⟨app (Algebra.denote .k) TOP, by simp, BOT, by rw [k_apply, h]⟩
 
 end Hstar.Pomagma.GenericTypes
