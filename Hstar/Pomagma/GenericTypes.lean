@@ -799,7 +799,7 @@ theorem envelope_fst_is_signature {p : Behavior} (hp : IsEnvelope p) :
   rw [pair_fst]
   exact isSignature_code a
 
-/-! ## Concrete seed certificates for SEMI (`Fin 1 → 0`) -/
+/-! ## Base cases for SEMI (`Fin 1 → 0`) -/
 
 abbrev semiGen : Behavior :=
   app Hereditary.CodeCombinator.codeGen
