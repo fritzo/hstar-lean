@@ -87,6 +87,8 @@ SECTIONS = [
         "Hstar.Hereditary.codeRaw_ofPrenex",
         "Hstar.Hereditary.codeRaw_ofHereditary",
         "Hstar.Hereditary.codeRaw_polyCode",
+        "Hstar.Hereditary.IsLiteralCode.app_fixed",
+        "Hstar.Hereditary.IsLiteralCode.closure_fixed_iff",
         "Hstar.Hereditary.codeRaw_polyCode_isClosure",
         "Hstar.Hereditary.codeRaw_ofPrenex_isClosure",
         "Hstar.Hereditary.prenexRaw_preservesJoin",

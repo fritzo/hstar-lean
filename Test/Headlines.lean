@@ -918,6 +918,33 @@ info: 'Hstar.Hereditary.codeRaw_polyCode' depends on axioms: [propext, Classical
 #guard_msgs in
 #print axioms Hstar.Hereditary.codeRaw_polyCode
 /--
+info: @Hstar.Hereditary.IsLiteralCode.app_fixed : ∀ {a b f x : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsLiteralCode a →
+    Hstar.Hereditary.IsLiteralCode b →
+      (Hstar.Hereditary.literalCast ((Hstar.Hereditary.CodeCombinator.arr.app a).app b)).app f = f →
+        (Hstar.Hereditary.literalCast a).app x = x → (Hstar.Hereditary.literalCast b).app (f.app x) = f.app x
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsLiteralCode.app_fixed
+/--
+info: 'Hstar.Hereditary.IsLiteralCode.app_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsLiteralCode.app_fixed
+/--
+info: @Hstar.Hereditary.IsLiteralCode.closure_fixed_iff : ∀ {c : Hstar.Observation.Behavior},
+  Hstar.Hereditary.IsLiteralCode c →
+    ∀ (x : Hstar.Observation.Behavior),
+      (Hstar.Hereditary.literalCast c).closure.app x = x ↔ (Hstar.Hereditary.literalCast c).app x = x
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.IsLiteralCode.closure_fixed_iff
+/--
+info: 'Hstar.Hereditary.IsLiteralCode.closure_fixed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.IsLiteralCode.closure_fixed_iff
+/--
 info: Hstar.Hereditary.codeRaw_polyCode_isClosure : ∀ (m : ℕ) (arity : Fin m → ℕ),
   Hstar.TypeConstruction.IsClosure (Hstar.Hereditary.codeRaw (Hstar.Hereditary.polyCode m arity))
 -/

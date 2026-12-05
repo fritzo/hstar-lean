@@ -495,6 +495,17 @@ For boxes, `A (boxOfGen c) = A (boxOfGen I) o ((c -> I) -> I)`
 (`boxOf_payloadMap`): the payload is cast by `c` on the way in, and the
 rest is the code cast.
 
+**Application with arbitrary closure literals.** The theorem
+`IsLiteralCode.app_fixed` uses one unary certificate on a source term built
+from the bound variable, closure literals, and arrows. No strictness
+hypothesis on the literals is needed. The fixed points of the raw cast
+are exactly the common fixed points of the erased code cast and the
+literal map (`fixed_literalCast_iff`), since both maps are extensive.
+At an arrow the literal map is the ordinary arrow between the literal
+maps of the domain and codomain. The two application rules combine to
+give fixedness at the result. Taking the least closure of the raw cast
+preserves these fixed points (`IsLiteralCode.closure_fixed_iff`).
+
 **Several bound atoms.** Module `Hstar.Hereditary.NestedClosure` binds a
 generator `g r1 s1 ... rn sn` by nested A:
 `nestA (n + 1) g = A (fun r s => nestA n (g r s))` (`nestA_succ_apply`,
