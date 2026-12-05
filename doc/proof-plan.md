@@ -215,9 +215,9 @@ readback.
 forms with arbitrary program payloads. `AClosureCriteria` checks raw
 closure from admissible-instance absorption or directed closure instances.
 The [operational task audit](operational-task-audit.md) records the
-statements and hypotheses. General hereditary output coverage, mixed
-composition, System F typing soundness, and universal-retraction
-nonexistence remain in [todo.md](todo.md).
+statements and hypotheses. Later milestones above cover prenex typed
+readback and System F typing through closure passing. Mixed composition
+and universal-retraction nonexistence remain in [todo.md](todo.md).
 
 ## Pomagma rule audit
 
@@ -300,12 +300,10 @@ unconditional DIV absorption for unequal polynomial handler counts. The
 last counterexample uses the two-slot one-payload cast after the one-slot
 zero-payload cast, tested on identity.
 
-The general typing soundness claim still needs a specified term
-translation; ordinary uncast erasure fails already for identity at a
-nonidentity domain closure. Nonexistence of a universal retraction in the
-concrete quotient is also open; the cited obstruction in a powerset model
-has not been transferred to these semantics. These questions are separate
-from the hereditary raw-cast obligation below.
+The [closure-passing translation](system-f.md) proves System F typing
+soundness with casts. Ordinary uncast erasure fails already for identity
+at a nonidentity domain closure. Nonexistence of a universal retraction
+in the concrete quotient remains open.
 
 ## Hereditary binding milestone
 

@@ -1401,9 +1401,10 @@ compiled polymorphic identity.
 \paragraph{Scope.}
 This interpretation passes closures through $\V$. The $\A$ interpretation
 of the preceding sections quantifies over retraction--section pairs.
-Its hereditary closure and data coverage theorems concern prenex types,
-with every quantifier outermost. Application on the completion $\Dhat$
-remains open. The head machine gives adequacy for closed programs and
+Its data coverage theorems concern prenex types, with every quantifier
+outermost. Section~\ref{sec:open} records partial closure results for
+quantifiers under arrows. Application on the completion $\Dhat$ remains
+open. The head machine gives adequacy for closed programs and
 semidecides their convergence.
 
 %% ---------------------------------------------------------------------
@@ -1658,8 +1659,9 @@ In $\D$ every behavior inhabits $\I$.
   to $D_\infty$ and to $P\omega$? Which lattices are the ranges of closures
   in $\D$? Scott's answer for $P\omega$, every countably based algebraic
   lattice, does not carry over.
-\item A characterization of $\obsle_\nu$ for terms with names, for example
-  by a bisimulation or a trace semantics.
+\item A bisimulation characterization of $\obsle_\nu$ for terms with
+  names. A trace characterization is already checked
+  (Appendix~\ref{sec:generic}).
 \end{enumerate}
 
 %% ---------------------------------------------------------------------
@@ -1879,6 +1881,14 @@ stronger laws than the pairs over which the supremum \eqref{eq:A} is
 taken, which need not satisfy $M\obsle s\,(r\,M)$. This is consistent with
 $\A\,r\,s.\,f\,(s\circ r) = f\,\top$, because a term $f$ without the names
 cannot distinguish $s\circ r$ from $\top$.
+
+\paragraph{Traces with live names.}
+Contextual comparison is equivalent to inclusion of nominal traces. A
+trace is a closed SKJ test applied to a finite list of named atoms and then
+to the subject with its free variables abstracted by lambdas. Each live
+pair retains one shared assignment for its two components. This
+characterization holds at every ambient variable depth
+(\lean{GenericABind.less_iff_nominalTraceLess}).
 
 \begin{remark}[Limits]\label{rem:limits}
 The rules are sound and complete for convergence of closed programs, and

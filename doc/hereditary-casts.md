@@ -196,8 +196,9 @@ finite output. Typed terms form such a class, since a join of typed terms
 is typed. The proof approximates both arguments by finite trees through
 one observing context.
 
-Nested quantifiers, which bind atoms inside arrows, are outside this
-prenex scope.
+The [pair quantification development](system-f.md#pair-quantification-under-arrows)
+proves closure for a class of types with quantifiers inside arrows.
+Typed readback here concerns prenex types.
 
 ## Codes with payload atoms
 

@@ -41,18 +41,16 @@ not application on arbitrary elements of its order completion.
 | C4.1–C4.4, C4.6 | Closure range, arrow, and composition laws (`CastComposition`). |
 | C4.5 | Equal-count partial-signature meet and all-absent DIV are proved (`PartialPolynomialTypes`); the unequal-count clause is refuted (`PolynomialCompositionCounterexample`). |
 | C5.1 | Existing V interface is complete (`BasicTypes`, `TypeClosure`). |
-| C5.2 | Dependent constructor is a closure (`DependentTypeClosure`); typing soundness and term translation remain open. |
+| C5.2 | Dependent function types are closures (`DependentTypeClosure`). `SystemF.HasType.sound` proves typing soundness for the cast-inserting System F translation. Soundness for the dependent calculus remains open. |
 | C5.3 | Literal nonnumeral inhabitant is proved (`ClosureChurchType`); nondeterministic data correctness is a different question. |
 | C5.4 | Nonexistence of a universal retraction remains open. |
 | C6.1 | Divergence-biorthogonal range characterization is refuted (`DivergenceBiorthogonal`). |
 
-Dependency plan: binder laws and sharing, then closure composition, then
-counterexample audits, then polynomial constructor compatibility. These
-steps are checked. Partial polynomial signatures and their equal-count meet law are now
-checked too; unequal-count absorption is refuted. The remaining open
-claims are typing soundness with a specified term translation (C5.2) and
-nonexistence of a universal retraction (C5.4). They are tracked as T4.2 and
-T4.3 in [todo.md](todo.md).
+The binder laws, closure composition, and the equal-count polynomial
+meet rule are checked. The [System F translation](system-f.md) covers
+explicit closure passing. Soundness for the dependent Calculus of
+Constructions remains open, as does universal-retraction nonexistence
+(C5.4, tracked in [todo.md](todo.md)).
 
 ## Conventions
 
@@ -496,8 +494,8 @@ advantage of A was too strong. For the raw A cast, exact classification by
 observation coverage with partial nondeterministic Church trees is now proved by
 `ChurchNumeral.raw_fixed_iff_top_or_finite_joins`, and
 `ChurchNumeral.typedOutputCover` proves the Church output-coverage premise.
-See [hereditary casts](hereditary-casts.md). General typing soundness and
-exact classification of the closure-based type remain separate questions.
+See [hereditary casts](hereditary-casts.md). Exact classification of
+the closure-based type remains open.
 
 **C5.4 (no universal retraction).** No closed SKJ term p satisfies
 `p p = p`, `p x ∘ p x = p x` for all x, and `p x = x` for every idempotent x.

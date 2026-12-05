@@ -39,10 +39,11 @@ inferred from order embedding or density.
 against arbitrary completed upper bounds. The reverse inequality is
 equivalent to the quotient-level completeness lemma.
 
-`Completion.ADefinable` states existence of a finite closed SKJ witness for
-the completed observation supremum. It is a proposition, not an axiom or
-a proved theorem. A conditional assembly theorem records how generated-pair
-completeness would imply it.
+`Completion.a_definable` proves `Completion.ADefinable`, the existence
+of a finite closed SKJ witness. The witness is `Term.aConstructor`.
+Its embedded denotation equals the specified supremum by
+`Completion.aConstructor_eq_A`. Completeness of the original
+`Term.generatedPairs` candidate remains open.
 
 ## Scope still to establish
 
