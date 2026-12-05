@@ -2,6 +2,7 @@ module
 
 public import Hstar.Hereditary.GeneratorClosure
 public import Hstar.Hereditary.CodeGenerators
+import Hstar.A.GeneratorCharacterization
 import Hstar.A.Reduction
 
 /-!
@@ -157,6 +158,23 @@ theorem Fun.extensive {pol : Bool} {g : Behavior} (h : Fun pol g) :
     rw [Behavior.identity_apply]
     exact hc.extensive x
   | arrow _ _ _ hg iha ihb => rw [hg]; exact identity_le_arrow iha ihb
+
+/-- Functoriality of either variance gives mixed absorption. Binary join
+preservation of the cast then suffices for closure, including nonstrict casts. -/
+theorem Fun.cast_isClosure_of_preservesJoin {pol : Bool} {g : Behavior} (h : Fun pol g)
+    (hj : PreservesJoin (app aConstructor g)) : TypeConstruction.IsClosure (app aConstructor g) := by
+  apply (TypeConstruction.isClosure_aBind_iff_mixed_absorption g hj).mpr
+  refine ⟨h.extensive.trans (aBind_instance_le g [] Algebra.admissible_identity), ?_⟩
+  intro r s t u hrs htu
+  cases pol
+  · have he := h.functorial t u r s
+    simp only [Bool.false_eq_true, ite_false] at he
+    rw [← he]
+    exact aBind_instance_le g [] (Algebra.admissible_comp htu hrs)
+  · have he := h.functorial r s t u
+    simp only [ite_true] at he
+    rw [← he]
+    exact aBind_instance_le g [] (Algebra.admissible_comp hrs htu)
 
 /-! ## Casts -/
 

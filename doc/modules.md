@@ -139,6 +139,12 @@ specification, see [A characterizations](a-characterizations.md).
   polynomial repair for closed head normal forms with program payloads.
   [`A/ClosureCriteria.lean`](../Hstar/A/ClosureCriteria.lean) proves raw
   closure from admissible instance absorption or directed closure instances.
+- [`A/GeneratorCharacterization.lean`](../Hstar/A/GeneratorCharacterization.lean)
+  characterizes raw closure by finite coexistence of width instances in
+  observations. The additive case needs only mixed pairwise absorption.
+  [`Counterexamples/AGeneratorComposition.lean`](../Hstar/Counterexamples/AGeneratorComposition.lean)
+  shows exact composition of instances and an extensive identity instance
+  can hold even when the raw cast fails idempotence.
 - [`GenericABind/Approximation.lean`](../Hstar/GenericABind/Approximation.lean):
   one exact SKJ pair per name in a complete successful head derivation.
   [`GenericABind/Semantics.lean`](../Hstar/GenericABind/Semantics.lean)

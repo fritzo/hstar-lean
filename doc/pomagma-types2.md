@@ -1,8 +1,8 @@
 # Generic type-rule prototype
 
 The source is in the sibling checkout at `pomagma/theory/types2.theory`.
-It is included in `make lean-test` and excluded from the configured
-Surveyor theories. Every source theory file shares the single `verify_rule`
+It is included in `make lean-test` and in the experimental `skja2`
+Surveyor theory. Every source theory file shares the single `verify_rule`
 tactic in `PomagmaVerify.Rules`. The new database predicates are unary,
 with negated counterparts added selectively (`NADDITIVE`, `NISCTOR`,
 `NISNULLARYCHOICE`) where contrapositive Horn clauses carry deductive value.
@@ -28,6 +28,10 @@ certifies finite family covers for all nine legacy comparison casts.
 The examples use the existing proved range statements to validate the
 covers. The generic comparison rule itself uses only its cover premise
 and the comparison of the packed probes.
+
+The [generator closure criterion](a-generator-closure.md#pairwise-composition-and-source-rules)
+adds rules for composition of additive casts and for closure of certified
+covariant or contravariant generators whose casts preserve binary joins.
 
 ## Completeness and migration
 

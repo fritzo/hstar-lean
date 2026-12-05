@@ -10,6 +10,7 @@ public import Hstar.A.ClosureCriteria
 public import Hstar.A.ConstructorProbes
 public import Hstar.A.ConstructorProgram
 public import Hstar.A.Definable
+public import Hstar.A.GeneratorCharacterization
 public import Hstar.A.Join
 public import Hstar.A.Leastness
 public import Hstar.A.Reduction
@@ -131,6 +132,7 @@ public import Hstar.ConvergenceRE
 public import Hstar.ConvergenceUndecidable
 public import Hstar.CostDemand
 public import Hstar.Counterexamples.AFixIndependence
+public import Hstar.Counterexamples.AGeneratorComposition
 public import Hstar.Counterexamples.ALeastnessEnlargement
 public import Hstar.Counterexamples.AReductionProbes
 public import Hstar.Counterexamples.ASelfChain

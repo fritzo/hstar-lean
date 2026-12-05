@@ -5091,6 +5091,155 @@ info: 'Hstar.Polynomial.Cast.repairHead_spec' depends on axioms: [propext, Class
 #guard_msgs in
 #print axioms Hstar.Polynomial.Cast.repairHead_spec
 /--
+info: Hstar.TypeConstruction.isClosure_aBind_iff_width_observations : ∀ (g : Hstar.Observation.Behavior),
+  Hstar.TypeConstruction.IsClosure (Hstar.Observation.Behavior.aConstructor.app g) ↔
+    (∀ args ∈ (Hstar.Algebra.denote Hstar.Term.identity).traces,
+        ∃ n, args ∈ (Hstar.TypeConstruction.widthInstance g n).traces) ∧
+      ∀ (n : ℕ),
+        ∀
+          args ∈
+            (Hstar.Algebra.comp (Hstar.TypeConstruction.widthPrefix g n)
+                (Hstar.TypeConstruction.widthPrefix g n)).traces,
+          ∃ m, args ∈ (Hstar.TypeConstruction.widthInstance g m).traces
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.isClosure_aBind_iff_width_observations
+/--
+info: 'Hstar.TypeConstruction.isClosure_aBind_iff_width_observations' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.isClosure_aBind_iff_width_observations
+/--
+info: Hstar.TypeConstruction.aBind_comp_le_iff : ∀ (g h z : Hstar.Observation.Behavior),
+  (Hstar.Observation.Behavior.aConstructor.app g).PreservesJoin →
+    (Hstar.Algebra.comp (Hstar.Observation.Behavior.aConstructor.app g)
+          (Hstar.Observation.Behavior.aConstructor.app h) ≤
+        z ↔
+      ∀ (r s t u : Hstar.Observation.Behavior),
+        Hstar.Algebra.Admissible r s →
+          Hstar.Algebra.Admissible t u → Hstar.Algebra.comp ((g.app r).app s) ((h.app t).app u) ≤ z)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.aBind_comp_le_iff
+/--
+info: 'Hstar.TypeConstruction.aBind_comp_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.aBind_comp_le_iff
+/--
+info: Hstar.TypeConstruction.isClosure_aBind_iff_mixed_absorption : ∀ (g : Hstar.Observation.Behavior),
+  (Hstar.Observation.Behavior.aConstructor.app g).PreservesJoin →
+    (Hstar.TypeConstruction.IsClosure (Hstar.Observation.Behavior.aConstructor.app g) ↔
+      Hstar.Algebra.denote Hstar.Term.identity ≤ Hstar.Observation.Behavior.aConstructor.app g ∧
+        ∀ (r s t u : Hstar.Observation.Behavior),
+          Hstar.Algebra.Admissible r s →
+            Hstar.Algebra.Admissible t u →
+              Hstar.Algebra.comp ((g.app r).app s) ((g.app t).app u) ≤ Hstar.Observation.Behavior.aConstructor.app g)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.isClosure_aBind_iff_mixed_absorption
+/--
+info: 'Hstar.TypeConstruction.isClosure_aBind_iff_mixed_absorption' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.isClosure_aBind_iff_mixed_absorption
+/--
+info: Hstar.TypeConstruction.AGeneratorComposition.generator_extensive_instance : Hstar.Algebra.denote Hstar.Term.identity ≤
+  (Hstar.TypeConstruction.AGeneratorComposition.generator.app (Hstar.Algebra.denote Hstar.Term.identity)).app
+    (Hstar.Algebra.denote Hstar.Term.identity)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.AGeneratorComposition.generator_extensive_instance
+/--
+info: 'Hstar.TypeConstruction.AGeneratorComposition.generator_extensive_instance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.AGeneratorComposition.generator_extensive_instance
+/--
+info: Hstar.TypeConstruction.AGeneratorComposition.generator_functorial : ∀ (r s t u : Hstar.Observation.Behavior),
+  Hstar.Algebra.comp ((Hstar.TypeConstruction.AGeneratorComposition.generator.app r).app s)
+      ((Hstar.TypeConstruction.AGeneratorComposition.generator.app t).app u) =
+    (Hstar.TypeConstruction.AGeneratorComposition.generator.app (Hstar.Algebra.comp r t)).app (Hstar.Algebra.comp u s)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.AGeneratorComposition.generator_functorial
+/--
+info: 'Hstar.TypeConstruction.AGeneratorComposition.generator_functorial' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.AGeneratorComposition.generator_functorial
+/--
+info: Hstar.TypeConstruction.AGeneratorComposition.generator_not_closure : ¬Hstar.TypeConstruction.IsClosure
+    (Hstar.Observation.Behavior.aConstructor.app Hstar.TypeConstruction.AGeneratorComposition.generator)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.AGeneratorComposition.generator_not_closure
+/--
+info: 'Hstar.TypeConstruction.AGeneratorComposition.generator_not_closure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.AGeneratorComposition.generator_not_closure
+/--
+info: @Hstar.Hereditary.Fun.cast_isClosure_of_preservesJoin : ∀ {pol : Bool} {g : Hstar.Observation.Behavior},
+  Hstar.Hereditary.Fun pol g →
+    (Hstar.Observation.Behavior.aConstructor.app g).PreservesJoin →
+      Hstar.TypeConstruction.IsClosure (Hstar.Observation.Behavior.aConstructor.app g)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.Fun.cast_isClosure_of_preservesJoin
+/--
+info: 'Hstar.Hereditary.Fun.cast_isClosure_of_preservesJoin' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.Fun.cast_isClosure_of_preservesJoin
+/--
+info: Hstar.Pomagma.GenericTypes.mixedCastComposition_le : ∀ (g h : Hstar.Observation.Behavior),
+  Hstar.Pomagma.GenericTypes.mixedCastComposition g h ≤
+    Hstar.Algebra.comp (Hstar.Observation.Behavior.aConstructor.app g) (Hstar.Observation.Behavior.aConstructor.app h)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.mixedCastComposition_le
+/--
+info: 'Hstar.Pomagma.GenericTypes.mixedCastComposition_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.mixedCastComposition_le
+/--
+info: Hstar.Pomagma.GenericTypes.additive_mixedCastComposition : ∀ (g h : Hstar.Observation.Behavior),
+  (Hstar.Observation.Behavior.aConstructor.app g).PreservesJoin →
+    Hstar.Algebra.comp (Hstar.Observation.Behavior.aConstructor.app g) (Hstar.Observation.Behavior.aConstructor.app h) =
+      Hstar.Pomagma.GenericTypes.mixedCastComposition g h
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.additive_mixedCastComposition
+/--
+info: 'Hstar.Pomagma.GenericTypes.additive_mixedCastComposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.additive_mixedCastComposition
+/--
+info: @Hstar.Pomagma.GenericTypes.additive_aBind_closure : ∀ {g : Hstar.Observation.Behavior},
+  (Hstar.Observation.Behavior.aConstructor.app g).PreservesJoin →
+    Hstar.Algebra.denote Hstar.Term.identity ≤ Hstar.Observation.Behavior.aConstructor.app g →
+      Hstar.Pomagma.GenericTypes.mixedCastComposition g g ≤ Hstar.Observation.Behavior.aConstructor.app g →
+        Hstar.TypeConstruction.IsClosure (Hstar.Observation.Behavior.aConstructor.app g)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.additive_aBind_closure
+/--
+info: 'Hstar.Pomagma.GenericTypes.additive_aBind_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.additive_aBind_closure
+/--
 info: Hstar.TypeConstruction.isClosure_aBind_of_instance_absorption : ∀ (g : Hstar.Observation.Behavior),
   (∃ r s, Hstar.Algebra.Admissible r s ∧ Hstar.Algebra.denote Hstar.Term.identity ≤ (g.app r).app s) →
     (∀ (r s : Hstar.Observation.Behavior), Hstar.Algebra.Admissible r s → ((g.app r).app s).PreservesJoin) →

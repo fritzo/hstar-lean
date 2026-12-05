@@ -1226,6 +1226,49 @@ $(\bot,\top)$. On $\bot,\K,\Fc$ the ten tables restrict to all four monotone
 extensions of OR, namely the strict, left-first, right-first and parallel
 ones, so join closes Plotkin's gap at this type.
 
+\subsection{Which generators give closures}\label{sec:generator-closure}
+
+For a generator $g$, let $c=\A\,g$. Write $g_n=g\,r_n\,s_n$ for the
+instance at the width-$n$ pair of Corollary~\ref{cor:basis}, and let
+$c_n=\bigsqcup_{i<n} g_i$, with $c_0=\bot$. A trace is a finite argument
+list on which a behavior converges.
+
+\begin{theorem}[Closure criterion]\label{thm:generator-closure}
+The cast $c$ is a closure if and only if both conditions hold.
+\begin{enumerate}
+\item Each trace of $\I$ belongs to some $g_n$.
+\item For every $n$, each trace of $c_n\circ c_n$ belongs to some $g_m$.
+\end{enumerate}
+When $c$ preserves binary joins, the second condition is equivalent to
+$(g\,r\,s)\circ(g\,t\,u)\obsle c$ for every two admissible pairs
+$(r,s)$ and $(t,u)$.
+\end{theorem}
+
+By the basis theorem, the traces of $c$ are the union of the traces of the
+$g_n$, so the first condition says $\I\obsle c$. The increasing sequence
+$c_n$ has the same trace union. A successful observation of $c\circ c$
+uses finitely many observations of the two occurrences of $c$. A sufficiently
+large $c_n$ retains all of them, by finite-observation continuity in program
+contexts. This gives the second condition precisely when $c\circ c\obsle c$.
+If $c$ preserves binary joins, it also preserves this nonempty trace union
+of the inner instances. Application in function position always preserves
+the outer trace union, giving the criterion with two individual instances.
+
+Pairwise absorption alone is insufficient even when the identity instance
+is extensive and instances compose exactly. Take the disambiguating product
+cast $\ty{Prod}$ of Table~\ref{tab:types} and let
+\[
+  g\,r\,s\,x\,k =
+    \ty{Prod}\,x\,(\lambda a\,b.\, k\,(r\circ a)\,(b\circ s)).
+\]
+An instance maps product fields by composition and fixes $\top$. Thus
+composing the instances at $(r,s)$ and $(t,u)$ gives the instance at
+$(r\circ t,u\circ s)$. At $\pair{\I}{\I}$ the first cast returns $\A$.
+The identity instance of the second cast then disambiguates $\A$ into
+a value at least as large as $\pair{\Div}{\top}$. The callback $\B$ followed
+by $\bot$ converges on this pair and diverges on $\A$, by the composition
+law $\A\,\B=\I$. Hence this cast is extensive and fails idempotence.
+
 %% ---------------------------------------------------------------------
 \section{Inhabited types and propositions}\label{sec:inhabited}
 
@@ -1541,8 +1584,9 @@ and confluent.
   $\forall\alpha.\,(\alpha\to\I)\to\alpha$. Is every fixed point
   self-related?
 \item The application rule for several bound variables.
-\item A characterization of the generators $g$ for which $\A\,g$ is a
-  closure.
+\item Structural sufficient conditions for closure beyond the classes
+  of generators covered here. Theorem~\ref{thm:generator-closure} gives
+  an observational characterization for arbitrary generators.
 \item The soundness theorem \eqref{eq:program} for System~F, by a
   cast-inserting translation through $\V$, the binder, and \eqref{eq:pi}.
 \item Is there a universal retraction in $\D$: a $p$ with $p\,p = p$,
@@ -2125,6 +2169,10 @@ Binder laws \eqref{eq:const}--\eqref{eq:eta} & \lean{Behavior.aBind_constant}, \
 Widening \eqref{eq:widen} & \lean{Behavior.aConstructor_widen_le} \\
 Strict sharing \eqref{eq:share} & \lean{Behavior.aBind_duplicate_strict} \\
 $\A\,r\,s.\,\K=\K$, not a closure & \lean{TypeConstruction.Examples.a_badGenerator_not_closure} \\
+Theorem~\ref{thm:generator-closure} & \lean{TypeConstruction.isClosure_aBind_iff_width_observations}, \\
+ & \lean{isClosure_aBind_iff_mixed_absorption} \\
+\quad product counterexample & \lean{TypeConstruction.AGeneratorComposition.generator_functorial}, \\
+ & \lean{generator_extensive_instance}, \lean{generator_not_closure} \\
 $\Div=\V\,\K$, \eqref{eq:div} & \lean{Behavior.div}, \lean{div_fixed_iff} \\
 Theorem~\ref{thm:poly} & \lean{Polynomial.raw_closure}, \lean{raw_preservesJoin} \\
 Rejection \eqref{eq:erase} & \lean{Polynomial.Cast.erase_raw} \\

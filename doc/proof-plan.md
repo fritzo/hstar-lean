@@ -1,5 +1,18 @@
 # Completed milestones: A characterization and concrete types
 
+## Closure of arbitrary A casts
+
+`TypeConstruction.isClosure_aBind_iff_width_observations` characterizes
+closure without restrictions on the generator. The width instances must
+cover every observation of identity and every observation of the square
+of each finite prefix join. `aBind_comp_le_iff` reduces composition to
+two independently chosen pairs when the outer cast preserves binary
+joins. `AGeneratorComposition.generator_not_closure` separates that case
+from general composition using the disambiguating product cast. Its
+instances compose exactly and its identity instance is extensive.
+The [generator review](a-generator-closure.md) gives the semantic
+criteria, the corresponding source rules, and reproduction commands.
+
 ## Generic Surveyor rules
 
 `Hereditary.IsLiteralCode.app_fixed` proves application for one bound

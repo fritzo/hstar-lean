@@ -5,6 +5,7 @@ public import Hstar.Hereditary.CastPayloadMaps
 public import Hstar.Archive.PolynomialDisambiguation
 import Hstar.Pomagma.Combinators
 import Hstar.A.Join
+import Hstar.A.GeneratorCharacterization
 import Hstar.A.Reduction
 import Hstar.CastComposition
 import Hstar.Polynomial.Composition
@@ -192,6 +193,58 @@ theorem additive_aBind {t : Behavior} (ht : PreservesJoin t) (f : Behavior) :
     app t (app aConstructor f) =
       app aConstructor (Algebra.comp (app (Algebra.denote .b) t) f) :=
   aBind_preservesJoin_comm f _ _ ht (doublePost_apply _ f)
+
+abbrev mixedCastCallback (g h : Behavior) : Behavior :=
+  let B := (Algebra.denote Term.b : Behavior)
+  let CB := app (Algebra.denote Term.c) B
+  let lift := Algebra.comp (app B B)
+  Algebra.comp (app B aConstructor) (Algebra.comp (app B (app CB h)) (lift (lift g)))
+
+/-- The source abstraction of
+`ABIND r s. ABIND t u. COMP (g r s) (h t u)`.
+The binders select their pairs independently. -/
+abbrev mixedCastComposition (g h : Behavior) : Behavior := app aConstructor (mixedCastCallback g h)
+
+theorem mixedCastComposition_le_iff (g h z : Behavior) :
+    mixedCastComposition g h ≤ z ↔
+      ∀ r s t u, Algebra.Admissible r s → Algebra.Admissible t u →
+        Algebra.comp (app (app g r) s) (app (app h t) u) ≤ z := by
+  let B := (Algebra.denote Term.b : Behavior)
+  have houter (r s : Behavior) :
+      app (app (mixedCastCallback g h) r) s =
+        app aConstructor (app (app B (app B (app B (app (app g r) s)))) h) := by
+    simp only [mixedCastCallback, B, Behavior.comp_apply, b_eval, tran_apply]
+  have hinner (f t u : Behavior) :
+      app (app (app (app B (app B (app B f))) h) t) u = Algebra.comp f (app (app h t) u) := by
+    simp only [B, b_eval]
+    rfl
+  have hhead := aConstructor_head_le_iff (mixedCastCallback g h) [] z
+  simp only [applyList, houter] at hhead
+  rw [mixedCastComposition, hhead]
+  constructor
+  · intro hb r s t u hrs htu
+    have hi := (aConstructor_head_le_iff _ [] z).mp (hb r s hrs) t u htu
+    simpa only [applyList, hinner] using hi
+  · intro hb r s hrs
+    apply (aConstructor_head_le_iff _ [] z).mpr
+    intro t u htu
+    simpa only [applyList, hinner] using hb r s t u hrs htu
+
+theorem mixedCastComposition_le (g h : Behavior) :
+    mixedCastComposition g h ≤ Algebra.comp (app aConstructor g) (app aConstructor h) :=
+  (mixedCastComposition_le_iff _ _ _).mpr fun _ _ _ _ hrs htu =>
+    TypeConstruction.aBind_instance_comp_le g h hrs htu
+
+theorem additive_mixedCastComposition (g h : Behavior) (hj : PreservesJoin (app aConstructor g)) :
+    Algebra.comp (app aConstructor g) (app aConstructor h) = mixedCastComposition g h :=
+  ((TypeConstruction.aBind_comp_le_iff _ _ _ hj).mpr
+    ((mixedCastComposition_le_iff _ _ _).mp le_rfl)).antisymm (mixedCastComposition_le g h)
+
+theorem additive_aBind_closure {g : Behavior} (hj : PreservesJoin (app aConstructor g))
+    (he : I ≤ app aConstructor g) (hm : mixedCastComposition g g ≤ app aConstructor g) :
+    IsClosure (app aConstructor g) :=
+  (TypeConstruction.isClosure_aBind_iff_mixed_absorption g hj).mpr
+    ⟨he, (mixedCastComposition_le_iff _ _ _).mp hm⟩
 
 theorem additive_fixes_a {t : Behavior} (ht : PreservesJoin t)
     (hp : Algebra.comp (app (Algebra.denote .b) t) (Algebra.denote .pair) =
