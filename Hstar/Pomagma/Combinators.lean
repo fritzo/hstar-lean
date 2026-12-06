@@ -195,4 +195,18 @@ theorem inr_eq_comp_k_box :
   change app (app (inr a) f) g = _
   rw [inr_apply, comp_apply, k_apply, tran_apply, identity_apply]
 
+theorem inl_app_eq_k (f x : Behavior) : app (inl x) f = app K (app f x) := by
+  apply ext; intro g; rw [inl_apply, k_apply]
+
+theorem tran_inl_eq_tran_identity (g x : Behavior) :
+    app (app C (inl x)) g = app (app C I) x := by
+  apply ext; intro f; rw [tran_apply, inl_apply, tran_apply, identity_apply]
+
+theorem inr_app_eq_tran_identity (f x : Behavior) :
+    app (inr x) f = app (app C I) x := by
+  apply ext; intro g; rw [inr_apply, tran_apply, identity_apply]
+
+theorem tran_inr_eq_k (g x : Behavior) : app (app C (inr x)) g = app K (app g x) := by
+  apply ext; intro f; rw [tran_apply, inr_apply, k_apply]
+
 end Hstar.Observation.Behavior
