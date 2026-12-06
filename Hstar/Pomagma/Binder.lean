@@ -433,4 +433,34 @@ theorem comp_aConstructor_k : Algebra.comp A K = box TOP := by
   rw [comp_apply, box_apply]
   exact aBind_section f
 
+private theorem admissible_box_top_k : Algebra.Admissible (box TOP) K := by
+  apply Algebra.le_of_app_le
+  intro x
+  change app (Algebra.comp (box TOP) K) x ≤ app I x
+  rw [comp_apply, box_apply, k_apply, identity_apply]
+
+/-- Applying `A` to `WB = λr s. r (r s)` yields TOP, witnessed by `(CI TOP, K)`. -/
+theorem aConstructor_wb : app A (app (Algebra.denote .w) B) = TOP := by
+  apply _root_.le_top.antisymm
+  have h := aBind_instance_le (app (Algebra.denote .w) B) [] admissible_box_top_k
+  have hw : app (app (app (Algebra.denote .w) B) (box TOP)) K = TOP := by
+    have h1 : app (app (Algebra.denote .w) B) (box TOP) = app (app B (box TOP)) (box TOP) :=
+      Algebra.w_apply B (box TOP)
+    rw [h1, b_eval, box_apply, box_apply, k_apply]
+  simpa only [applyList, hw] using h
+
+/-- `A ∘ B` applies its argument to TOP, witnessed by `(CI TOP, K)` since `K TOP = TOP`. -/
+theorem comp_aConstructor_b : Algebra.comp A B = box TOP := by
+  apply ext
+  intro f
+  rw [comp_apply, box_apply]
+  apply le_antisymm
+  · apply (aConstructor_head_le_iff _ [] _).mpr
+    intro r s _
+    simpa only [applyList, b_eval] using app_mono le_rfl (_root_.le_top : app r s ≤ TOP)
+  · have h := aBind_instance_le (app B f) [] admissible_box_top_k
+    have hkt : app K TOP = TOP := by
+      apply ext; intro x; rw [k_apply, top_apply]
+    simpa only [applyList, b_eval, box_apply, hkt] using h
+
 end Hstar.Observation.Behavior

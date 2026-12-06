@@ -2454,4 +2454,51 @@ theorem comp_semi_cb_cover {f g : Behavior}
   · exact htop
   · exact hi
 
+theorem comp_closure_intersection :
+    Algebra.comp (Algebra.denote .closure : Behavior) (Algebra.denote .intersection : Behavior) =
+      (Algebra.denote .intersection : Behavior) := by
+  apply ext
+  intro x
+  rw [Behavior.comp_apply]
+  change IsClosure (app (Algebra.denote .intersection) x)
+  have hle_left (y : Behavior) : x ≤ closure (x ⊔ y) := by
+    apply Algebra.le_of_app_le; intro z
+    exact (app_mono le_sup_left (le_closure (x ⊔ y) z)).trans (map_closure_le (x ⊔ y) z)
+  have hle_right (y : Behavior) : y ≤ closure (x ⊔ y) := by
+    apply Algebra.le_of_app_le; intro z
+    exact (app_mono le_sup_right (le_closure (x ⊔ y) z)).trans (map_closure_le (x ⊔ y) z)
+  apply TypeConstruction.isClosure_of_extensive_idempotent
+  · intro y
+    rw [intersection_apply]
+    exact hle_right y
+  · intro y
+    rw [intersection_apply, intersection_apply]
+    change closure (x ⊔ closure (x ⊔ y)) = closure (x ⊔ y)
+    apply le_antisymm
+    · apply TypeConstruction.closure_le_of_isClosure (TypeConstruction.isClosure_closure (x ⊔ y))
+      exact sup_le (hle_left y) le_rfl
+    · exact hle_right (closure (x ⊔ y))
+
+theorem comp_closure_closedFixedPoint :
+    Algebra.comp (Algebra.denote .closure : Behavior)
+      (Algebra.denote .closureFixedPoint : Behavior) =
+      (Algebra.denote .closureFixedPoint : Behavior) := by
+  apply ext
+  intro f
+  rw [Behavior.comp_apply, TypeConstruction.closureFixedPoint_apply]
+  exact TypeConstruction.isClosure_closedFixedPoint f
+
+theorem app_closedFixedPoint_le (f : Behavior) :
+    app f (TypeConstruction.closedFixedPoint f) ≤ TypeConstruction.closedFixedPoint f :=
+  TypeConstruction.closedFixedPoint_prefixed f
+
+theorem app_identity_le_closedFixedPoint (f : Behavior) :
+    app f I ≤ TypeConstruction.closedFixedPoint f := by
+  have hi : I ≤ TypeConstruction.closedFixedPoint f := by
+    apply Algebra.le_of_app_le; intro x
+    change app I x ≤ app (TypeConstruction.closedFixedPoint f) x
+    rw [Behavior.identity_apply]
+    exact (TypeConstruction.isClosure_closedFixedPoint f).extensive x
+  exact (app_mono le_rfl hi).trans (TypeConstruction.closedFixedPoint_prefixed f)
+
 end Hstar.Pomagma.GenericTypes
