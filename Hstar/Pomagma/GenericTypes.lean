@@ -288,6 +288,35 @@ theorem generatorArrow_apply (a b r s : Behavior) :
     LambdaKappa.denote_lam_apply, LambdaKappa.denote_lam_apply, LambdaKappa.denote_lam_apply]
   rfl
 
+/-- The pair (CI TOP, K) makes every partial arrow generator return TOP under A. -/
+theorem a_comp_generatorArrow : Algebra.comp aConstructor generatorArrow = TOP := by
+  let k : Behavior := Algebra.denote .k
+  let r : Behavior := box TOP
+  have hr : Algebra.Admissible r k := by
+    have h : Algebra.comp r k = I := by
+      apply ext
+      intro y
+      rw [Behavior.comp_apply, Behavior.identity_apply]
+      change app (box TOP) (app (Algebra.denote .k) y) = y
+      rw [box_apply, k_apply]
+    exact h.le
+  apply ext
+  intro a
+  rw [Behavior.comp_apply, top_apply]
+  apply ext
+  intro s
+  apply ext
+  intro f
+  apply ext
+  intro x
+  simp only [top_apply]
+  apply le_antisymm le_top
+  have h := aBind_instance_le (app generatorArrow a) [s, f, x] hr
+  change app (app (Hereditary.inst (app (app generatorArrow a) r) k s) f) x ≤
+    app (app (app (app aConstructor (app generatorArrow a)) s) f) x at h
+  rw [generatorArrow_apply, TypeConstruction.arrow_apply] at h
+  simpa only [Hereditary.inst, r, k, box_apply, k_apply, top_apply] using h
+
 theorem cov_ret : Fun true (Algebra.denote .k) := .ret k_apply
 
 theorem contra_sec : Fun false falseSelector := .sec falseSelector_apply
