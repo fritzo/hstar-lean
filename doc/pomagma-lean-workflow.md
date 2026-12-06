@@ -120,6 +120,7 @@ passed and 0 failed.
 | `EQUAL y SUBS I y \|- EQUAL y Y` | `eq_leastFixedPoint_of_eq_subs_identity` |
 | `EQUAL APP APP W I SUBS I APP B K BOT` | `copy_subs_identity_b_k_eq_bot` |
 | `EQUAL Y APP COMP APP S I APP W I COMP APP S I APP W I` | `leastFixedPoint_eq_turing` |
+| `EQUAL APP Y CB I` | `leastFixedPoint_cb` |
 
 For uniqueness, the equation gives both the lower bound by operational
 leastness and an upper bound by every finite unfolding from TOP. A

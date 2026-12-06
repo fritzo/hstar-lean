@@ -301,7 +301,7 @@ guided tour see [the module guide](modules.md).
 | 50 | [`Hstar.Archive.JoinContexts`](../Hstar/Archive/JoinContexts.lean) | 0 | A syntactic sufficient condition for join preservation |
 | 50 | [`Hstar.BoolTables`](../Hstar/BoolTables.lean) | 20 | The OR table on BOOL |
 | 50 | [`Hstar.Box`](../Hstar/Box.lean) | 7 | BOX: disambiguated one-field tuples |
-| 50 | [`Hstar.ClosureLaws`](../Hstar/ClosureLaws.lean) | 1 | Algebraic laws of V and P on concrete behaviors |
+| 50 | [`Hstar.ClosureLaws`](../Hstar/ClosureLaws.lean) | 3 | Algebraic laws of V and P on concrete behaviors |
 | 50 | [`Hstar.Counterexamples.ALeastnessEnlargement`](../Hstar/Counterexamples/ALeastnessEnlargement.lean) | 1 | A strict enlargement satisfying the core A bound and composition test |
 | 50 | [`Hstar.Counterexamples.AReductionProbes`](../Hstar/Counterexamples/AReductionProbes.lean) | 0 | The five proposed SEMI probes miss rejection of K |
 | 50 | [`Hstar.DependentTypeClosure`](../Hstar/DependentTypeClosure.lean) | 5 | Closure-valued dependent function types |

@@ -11724,6 +11724,18 @@ info: 'Hstar.Observation.Behavior.leastFixedPoint_eq_turing' depends on axioms: 
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.leastFixedPoint_eq_turing
 /--
+info: Hstar.Observation.Behavior.leastFixedPoint_cb : (Hstar.Algebra.denote Hstar.Term.leastFixedPoint).app
+    ((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)) =
+  Hstar.Algebra.denote Hstar.Term.identity
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.leastFixedPoint_cb
+/--
+info: 'Hstar.Observation.Behavior.leastFixedPoint_cb' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.leastFixedPoint_cb
+/--
 info: @Hstar.Observation.tupleProbe_spine_le : ∀ {width : ℕ} {xs ys : List Hstar.Observation.Behavior},
   xs.length ≤ width →
     ys.length ≤ width →
@@ -11765,4 +11777,153 @@ info: 'Hstar.Observation.Behavior.eq_leastFixedPoint_of_eq_subs_identity' depend
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.eq_leastFixedPoint_of_eq_subs_identity
+/--
+info: Hstar.Observation.Behavior.copy_div : (Hstar.Algebra.denote Hstar.Term.w).app Hstar.Observation.Behavior.div =
+  Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.copy_div
+/--
+info: 'Hstar.Observation.Behavior.copy_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.copy_div
+/--
+info: Hstar.Observation.Behavior.aConstructor_comp_b_b : Hstar.Observation.Behavior.aConstructor.app
+    (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.b) (Hstar.Algebra.denote Hstar.Term.b)) =
+  TOP
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aConstructor_comp_b_b
+/--
+info: 'Hstar.Observation.Behavior.aConstructor_comp_b_b' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aConstructor_comp_b_b
+/--
+info: Hstar.Observation.Behavior.aConstructor_comp_b_comp_b_b : Hstar.Observation.Behavior.aConstructor.app
+    (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.b)
+      (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.b) (Hstar.Algebra.denote Hstar.Term.b))) =
+  TOP
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aConstructor_comp_b_comp_b_b
+/--
+info: 'Hstar.Observation.Behavior.aConstructor_comp_b_comp_b_b' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aConstructor_comp_b_comp_b_b
+/--
+info: Hstar.Observation.Behavior.comp_aConstructor_comp_cb_cb : Hstar.Algebra.comp Hstar.Observation.Behavior.aConstructor
+    (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b))
+      ((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b))) =
+  TOP
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.comp_aConstructor_comp_cb_cb
+/--
+info: 'Hstar.Observation.Behavior.comp_aConstructor_comp_cb_cb' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.comp_aConstructor_comp_cb_cb
+/--
+info: Hstar.Pomagma.GenericTypes.a_app_generatorArrow : Hstar.Observation.Behavior.aConstructor.app
+    Hstar.Pomagma.GenericTypes.generatorArrow =
+  TOP
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.a_app_generatorArrow
+/--
+info: 'Hstar.Pomagma.GenericTypes.a_app_generatorArrow' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.a_app_generatorArrow
+/--
+info: Hstar.Pomagma.GenericTypes.a_comp_arr : Hstar.Algebra.comp Hstar.Observation.Behavior.aConstructor
+    Hstar.Hereditary.CodeCombinator.arr =
+  Hstar.Hereditary.CodeCombinator.lit TOP
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.a_comp_arr
+/--
+info: 'Hstar.Pomagma.GenericTypes.a_comp_arr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.a_comp_arr
+/--
+info: Hstar.Pomagma.GenericTypes.a_app_arr : Hstar.Observation.Behavior.aConstructor.app Hstar.Hereditary.CodeCombinator.arr =
+  Hstar.Hereditary.CodeCombinator.lit TOP
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.a_app_arr
+/--
+info: 'Hstar.Pomagma.GenericTypes.a_app_arr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.a_app_arr
+/--
+info: Hstar.Pomagma.GenericTypes.codeGen_comp_arr_var : Hstar.Algebra.comp Hstar.Hereditary.CodeCombinator.codeGen
+    (Hstar.Hereditary.CodeCombinator.arr.app (Hstar.Algebra.denote Hstar.Term.identity)) =
+  Hstar.Algebra.comp (Hstar.Pomagma.GenericTypes.generatorArrow.app Hstar.Observation.Behavior.falseSelector)
+    Hstar.Hereditary.CodeCombinator.codeGen
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.codeGen_comp_arr_var
+/--
+info: 'Hstar.Pomagma.GenericTypes.codeGen_comp_arr_var' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.codeGen_comp_arr_var
+/--
+info: Hstar.Pomagma.GenericTypes.codeGen_comp_arr_lit : ∀ (c : Hstar.Observation.Behavior),
+  Hstar.Algebra.comp Hstar.Hereditary.CodeCombinator.codeGen
+      (Hstar.Hereditary.CodeCombinator.arr.app (Hstar.Hereditary.CodeCombinator.lit c)) =
+    Hstar.Algebra.comp
+      (Hstar.Pomagma.GenericTypes.generatorArrow.app
+        ((Hstar.Algebra.denote Hstar.Term.k).app ((Hstar.Algebra.denote Hstar.Term.k).app c)))
+      Hstar.Hereditary.CodeCombinator.codeGen
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.codeGen_comp_arr_lit
+/--
+info: 'Hstar.Pomagma.GenericTypes.codeGen_comp_arr_lit' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.codeGen_comp_arr_lit
+/--
+info: @Hstar.Pomagma.GenericTypes.le_bot_of_generatorArrow_le_bot : ∀ {a b : Hstar.Observation.Behavior},
+  (Hstar.Pomagma.GenericTypes.generatorArrow.app a).app b ≤ ⊥ → b ≤ ⊥
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.le_bot_of_generatorArrow_le_bot
+/--
+info: 'Hstar.Pomagma.GenericTypes.le_bot_of_generatorArrow_le_bot' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.le_bot_of_generatorArrow_le_bot
+/--
+info: @Hstar.Pomagma.GenericTypes.top_le_of_top_le_generatorArrow : ∀ {a b : Hstar.Observation.Behavior},
+  TOP ≤ (Hstar.Pomagma.GenericTypes.generatorArrow.app a).app b → TOP ≤ b
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.top_le_of_top_le_generatorArrow
+/--
+info: 'Hstar.Pomagma.GenericTypes.top_le_of_top_le_generatorArrow' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.top_le_of_top_le_generatorArrow
+/--
+info: Hstar.Pomagma.GenericTypes.closedFixedPoint_c_bot_bot : ((Hstar.TypeConstruction.closedFixedPoint
+            (Hstar.Algebra.denote Hstar.Term.c)).app
+        ⊥).app
+    ⊥ =
+  ⊥
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.closedFixedPoint_c_bot_bot
+/--
+info: 'Hstar.Pomagma.GenericTypes.closedFixedPoint_c_bot_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.closedFixedPoint_c_bot_bot
 end

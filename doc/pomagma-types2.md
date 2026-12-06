@@ -89,10 +89,13 @@ the `LESS` bound on the arrow cast) and the conclusions of the range
 clauses. Each ordinary Horn sequent has one conclusion. The displayed range
 sequents use several alternatives.
 
-The combined audit passed 494 sequents, including all 109 prototype entries
-(defining equations for the new combinators, `ADDITIVE` base cases and
-closure, `CASTGEN` propagation over joinable `CODE`s, signature hierarchy
-bridges, and `W`/`B`/`C`/`S` combinator rules). The parser and compiler
+The combined audit passed 543 sequents, including all `types2.theory` entries
+(defining equations, `TYPEARR`/`GENARROW` boundary and `A`-collapse laws,
+`CODEGEN ∘ TYPEARR` bridges to `GENARROW`, `GENARROW` BOT/TOP reflection,
+`MU C BOT BOT = BOT`, `ADDITIVE` base cases and closure, `CASTGEN` propagation
+over joinable `CODE`s, signature hierarchy bridges, and `W`/`B`/`C`/`S`
+combinator rules), plus `W DIV = DIV` in `closures.theory` and the `A` arity
+mismatch equations in `a.theory`. The parser and compiler
 tests passed, including `backend_test.py` optimization of `types2.theory`.
 A focused Lean regression also specializes the compatibility test to the 24
 polynomial-to-polynomial DIV equations in `types.theory`. These checks leave

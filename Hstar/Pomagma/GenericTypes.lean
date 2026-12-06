@@ -8,6 +8,8 @@ import Hstar.A.Join
 import Hstar.A.GeneratorCharacterization
 import Hstar.A.Reduction
 import Hstar.CastComposition
+import Hstar.ClosureLaws
+import Hstar.CompletedConstants
 import Hstar.Polynomial.Composition
 import Hstar.Div
 import Hstar.ExactArityClashes
@@ -97,6 +99,48 @@ theorem additive_a : PreservesJoin aConstructor := by
     rw [sup_app, sup_app]
     exact sup_le_sup (aBind_instance_le f [] hrs) (aBind_instance_le g [] hrs)
   · exact sup_le (app_mono le_rfl le_sup_left) (app_mono le_rfl le_sup_right)
+
+theorem additive_b : PreservesJoin (Algebra.denote .b : Behavior) := by
+  intro f g
+  apply ext; intro x; apply ext; intro y
+  simp only [b_eval, sup_app]
+
+theorem additive_s : PreservesJoin (Algebra.denote .s : Behavior) := by
+  intro f g
+  apply ext; intro x; apply ext; intro y
+  simp only [subs_apply, sup_app]
+
+theorem additive_cb_app (x : Behavior) :
+    PreservesJoin (app (app (Algebra.denote .c) (Algebra.denote .b)) x) := by
+  intro f g
+  apply ext; intro y
+  simp only [cb_app, Behavior.comp_apply, sup_app]
+
+theorem additive_cc_app (x : Behavior) :
+    PreservesJoin (app (app (Algebra.denote .c) (Algebra.denote .c)) x) := by
+  intro f g
+  apply ext; intro y
+  simp only [tran_apply, sup_app]
+
+theorem additive_ci_app (x : Behavior) : PreservesJoin (box x) := by
+  intro f g
+  simp only [box_apply, sup_app]
+
+theorem additive_cs_app (x : Behavior) :
+    PreservesJoin (app (app (Algebra.denote .c) (Algebra.denote .s)) x) := by
+  intro f g
+  apply ext; intro y
+  simp only [tran_apply, subs_apply, sup_app]
+
+theorem additive_inl_app (x : Behavior) : PreservesJoin (inl x) := by
+  intro f g
+  apply ext; intro y
+  simp only [inl_apply, sup_app]
+
+theorem additive_inr_app (x : Behavior) : PreservesJoin (inr x) := by
+  intro f g
+  apply ext; intro y
+  simp only [inr_apply, sup_app, sup_idem]
 
 theorem additive_closure {t : Behavior} (ht : PreservesJoin t) : PreservesJoin (closure t) :=
   closure_preservesJoin ht
@@ -316,6 +360,236 @@ theorem a_comp_generatorArrow : Algebra.comp aConstructor generatorArrow = TOP :
     app (app (app (app aConstructor (app generatorArrow a)) s) f) x at h
   rw [generatorArrow_apply, TypeConstruction.arrow_apply] at h
   simpa only [Hereditary.inst, r, k, box_apply, k_apply, top_apply] using h
+
+/-- The admissible pair `(BOT, TOP)` makes `A GENARROW` equal `TOP`. -/
+theorem a_app_generatorArrow : app aConstructor generatorArrow = TOP := by
+  have hadm : Algebra.Admissible BOT TOP := by
+    apply Algebra.le_of_app_le
+    intro x
+    change app (Algebra.comp BOT TOP) x ≤ app I x
+    rw [Behavior.comp_apply, bot_apply]
+    exact _root_.bot_le
+  apply ext; intro r; apply ext; intro s; apply ext; intro f; apply ext; intro x
+  simp only [top_apply]
+  apply le_antisymm le_top
+  have h := aBind_instance_le generatorArrow [r, s, f, x] hadm
+  change app (app (Hereditary.inst (app (app generatorArrow BOT) TOP) r s) f) x ≤ _ at h
+  rw [generatorArrow_apply, TypeConstruction.arrow_apply] at h
+  simpa only [applyList, Hereditary.inst, top_apply] using h
+
+theorem tran_generatorArrow_top :
+    app (app (Algebra.denote .c) generatorArrow) TOP = TOP := by
+  apply ext; intro a; apply ext; intro r; apply ext; intro s; apply ext; intro f; apply ext; intro x
+  rw [tran_apply]
+  change app (app (Hereditary.inst (app (app generatorArrow a) TOP) r s) f) x = _
+  rw [generatorArrow_apply, TypeConstruction.arrow_apply]
+  simp only [Hereditary.inst, top_apply]
+
+theorem tran_generatorArrow_bot :
+    app (app (Algebra.denote .c) generatorArrow) BOT = BOT := by
+  apply ext; intro a; apply ext; intro r; apply ext; intro s; apply ext; intro f; apply ext; intro x
+  rw [tran_apply]
+  change app (app (Hereditary.inst (app (app generatorArrow a) BOT) r s) f) x = _
+  rw [generatorArrow_apply, TypeConstruction.arrow_apply]
+  simp only [Hereditary.inst, bot_apply]
+
+theorem generatorArrow_b_false :
+    app generatorArrow (app (Algebra.denote .b : Behavior) falseSelector) =
+      app (Algebra.denote .b : Behavior)
+        (app (Algebra.denote .b : Behavior) (Algebra.denote .b : Behavior)) := by
+  apply ext; intro b; apply ext; intro r; apply ext; intro s; apply ext; intro f; apply ext; intro x
+  change app (app (Hereditary.inst (app (app generatorArrow
+    (app (Algebra.denote .b : Behavior) falseSelector)) b) r s) f) x = _
+  rw [generatorArrow_apply, TypeConstruction.arrow_apply]
+  simp only [Hereditary.inst, b_eval, falseSelector_apply]
+
+theorem le_bot_of_generatorArrow_le_bot {a b : Behavior}
+    (h : app (app generatorArrow a) b ≤ BOT) : b ≤ BOT := by
+  have htop : app (app (app b TOP) TOP) TOP ≤ BOT := by
+    have h4 := app_mono (app_mono (app_mono (app_mono h (le_refl TOP)) (le_refl TOP))
+      (le_refl TOP)) (le_refl TOP)
+    change app (app (Hereditary.inst (app (app generatorArrow a) b) TOP TOP) TOP) TOP ≤ _ at h4
+    rw [generatorArrow_apply, TypeConstruction.arrow_apply] at h4
+    simpa only [Hereditary.inst, top_apply, bot_apply] using h4
+  have h2 : app (app b TOP) TOP ≤ BOT := by
+    apply le_of_app_le; intro x
+    rw [bot_apply]
+    exact (app_mono le_rfl _root_.le_top).trans htop
+  have h1 : app b TOP ≤ BOT := by
+    apply le_of_app_le; intro x
+    rw [bot_apply]
+    exact (app_mono le_rfl _root_.le_top).trans h2
+  apply le_of_app_le; intro x
+  rw [bot_apply]
+  exact (app_mono le_rfl _root_.le_top).trans h1
+
+theorem top_le_of_top_le_generatorArrow {a b : Behavior}
+    (h : TOP ≤ app (app generatorArrow a) b) : TOP ≤ b := by
+  have hbot : TOP ≤ app (app (app b BOT) BOT) BOT := by
+    have h4 := app_mono (app_mono (app_mono (app_mono h (le_refl BOT)) (le_refl BOT))
+      (le_refl BOT)) (le_refl BOT)
+    change _ ≤ app (app (Hereditary.inst (app (app generatorArrow a) b) BOT BOT) BOT) BOT at h4
+    rw [generatorArrow_apply, TypeConstruction.arrow_apply] at h4
+    simpa only [Hereditary.inst, top_apply, bot_apply] using h4
+  have h2 : TOP ≤ app (app b BOT) BOT := by
+    apply le_of_app_le; intro x
+    rw [top_apply]
+    exact hbot.trans (app_mono le_rfl _root_.bot_le)
+  have h1 : TOP ≤ app b BOT := by
+    apply le_of_app_le; intro x
+    rw [top_apply]
+    exact h2.trans (app_mono le_rfl _root_.bot_le)
+  apply le_of_app_le; intro x
+  rw [top_apply]
+  exact h1.trans (app_mono le_rfl _root_.bot_le)
+
+/-- `COMP A TYPEARR = TYPELIT TOP`: `(CI TOP, K)` attains `PAIR TOP TOP` for every domain. -/
+theorem a_comp_arr :
+    Algebra.comp aConstructor Hereditary.CodeCombinator.arr =
+      Hereditary.CodeCombinator.lit TOP := by
+  let k : Behavior := Algebra.denote .k
+  let r : Behavior := box TOP
+  have hr : Algebra.Admissible r k := by
+    have h : Algebra.comp r k = I := by
+      apply ext; intro y
+      rw [Behavior.comp_apply, Behavior.identity_apply]
+      change app (box TOP) (app (Algebra.denote .k) y) = y
+      rw [box_apply, k_apply]
+    exact h.le
+  apply ext; intro a
+  rw [Behavior.comp_apply, Hereditary.CodeCombinator.lit, k_apply]
+  apply le_antisymm
+  · apply (aConstructor_head_le_iff (app Hereditary.CodeCombinator.arr a) [] _).mpr
+    intro u v _
+    change app (app (app Hereditary.CodeCombinator.arr a) u) v ≤ Algebra.pair TOP TOP
+    rw [Hereditary.CodeCombinator.arr_apply]
+    exact app_mono (app_mono le_rfl _root_.le_top) _root_.le_top
+  · have h := aBind_instance_le (app Hereditary.CodeCombinator.arr a) [] hr
+    change app (app (app Hereditary.CodeCombinator.arr a) r) k ≤ _ at h
+    rw [Hereditary.CodeCombinator.arr_apply] at h
+    have ht1 : TypeConstruction.arrow (app (app a k) Hereditary.CodeCombinator.sndSel)
+        (app (app r k) Hereditary.CodeCombinator.fstSel) = TOP := by
+      apply ext; intro f; apply ext; intro x
+      rw [TypeConstruction.arrow_apply]
+      simp only [r, k, box_apply, k_apply, top_apply]
+    have ht2 : TypeConstruction.arrow (app (app a k) Hereditary.CodeCombinator.fstSel)
+        (app (app r k) Hereditary.CodeCombinator.sndSel) = TOP := by
+      apply ext; intro f; apply ext; intro x
+      rw [TypeConstruction.arrow_apply]
+      simp only [r, k, box_apply, k_apply, top_apply]
+    rwa [ht1, ht2] at h
+
+/-- `APP A TYPEARR = TYPELIT TOP`: `(BOT, TOP)` attains `PAIR TOP TOP` for every pair input. -/
+theorem a_app_arr :
+    app aConstructor Hereditary.CodeCombinator.arr = Hereditary.CodeCombinator.lit TOP := by
+  have hadm : Algebra.Admissible BOT TOP := by
+    apply Algebra.le_of_app_le; intro x
+    change app (Algebra.comp BOT TOP) x ≤ app I x
+    rw [Behavior.comp_apply, bot_apply]
+    exact _root_.bot_le
+  apply ext; intro p
+  rw [Hereditary.CodeCombinator.lit, k_apply]
+  apply le_antisymm
+  · apply (aConstructor_head_le_iff Hereditary.CodeCombinator.arr [p] _).mpr
+    intro r s _
+    change app (app (app Hereditary.CodeCombinator.arr r) s) p ≤ Algebra.pair TOP TOP
+    rw [Hereditary.CodeCombinator.arr_apply]
+    exact app_mono (app_mono le_rfl _root_.le_top) _root_.le_top
+  · have h := aBind_instance_le Hereditary.CodeCombinator.arr [p] hadm
+    change app (app (app Hereditary.CodeCombinator.arr BOT) TOP) p ≤ _ at h
+    rw [Hereditary.CodeCombinator.arr_apply] at h
+    have ht1 : TypeConstruction.arrow (app (app BOT p) Hereditary.CodeCombinator.sndSel)
+        (app (app TOP p) Hereditary.CodeCombinator.fstSel) = TOP := by
+      apply ext; intro f; apply ext; intro x
+      rw [TypeConstruction.arrow_apply]
+      simp only [top_apply]
+    have ht2 : TypeConstruction.arrow (app (app BOT p) Hereditary.CodeCombinator.fstSel)
+        (app (app TOP p) Hereditary.CodeCombinator.sndSel) = TOP := by
+      apply ext; intro f; apply ext; intro x
+      rw [TypeConstruction.arrow_apply]
+      simp only [top_apply]
+    rwa [ht1, ht2] at h
+
+theorem tran_arr_top :
+    app (app (Algebra.denote .c) Hereditary.CodeCombinator.arr) TOP =
+      app (Algebra.denote .k : Behavior) (Hereditary.CodeCombinator.lit TOP) := by
+  apply ext; intro a; apply ext; intro p
+  rw [tran_apply, k_apply, Hereditary.CodeCombinator.arr_apply,
+    Hereditary.CodeCombinator.lit, k_apply]
+  refine congrArg₂ Algebra.pair ?_ ?_
+  · apply ext; intro f; apply ext; intro x
+    rw [TypeConstruction.arrow_apply]; simp only [top_apply]
+  · apply ext; intro f; apply ext; intro x
+    rw [TypeConstruction.arrow_apply]; simp only [top_apply]
+
+theorem tran_arr_bot :
+    app (app (Algebra.denote .c) Hereditary.CodeCombinator.arr) BOT =
+      app (Algebra.denote .k : Behavior) (Hereditary.CodeCombinator.lit BOT) := by
+  apply ext; intro a; apply ext; intro p
+  rw [tran_apply, k_apply, Hereditary.CodeCombinator.arr_apply,
+    Hereditary.CodeCombinator.lit, k_apply]
+  refine congrArg₂ Algebra.pair ?_ ?_
+  · apply ext; intro f; apply ext; intro x
+    rw [TypeConstruction.arrow_apply]; simp only [bot_apply]
+  · apply ext; intro f; apply ext; intro x
+    rw [TypeConstruction.arrow_apply]; simp only [bot_apply]
+
+theorem codeGen_comp_arr_var :
+    Algebra.comp Hereditary.CodeCombinator.codeGen
+        (app Hereditary.CodeCombinator.arr (Algebra.denote .identity : Behavior)) =
+      Algebra.comp (app generatorArrow falseSelector) Hereditary.CodeCombinator.codeGen := by
+  apply ext; intro b; apply ext; intro r; apply ext; intro s
+  rw [Behavior.comp_apply, Behavior.comp_apply, Hereditary.CodeCombinator.codeGen_apply,
+    Hereditary.CodeCombinator.arr_apply, pair_fst]
+  change TypeConstruction.arrow (app (app I (Algebra.pair r s)) Hereditary.CodeCombinator.sndSel)
+      (app (app b (Algebra.pair r s)) Hereditary.CodeCombinator.fstSel) =
+    Hereditary.inst (app (app generatorArrow falseSelector)
+      (app Hereditary.CodeCombinator.codeGen b)) r s
+  rw [generatorArrow_apply, Behavior.identity_apply, pair_snd]
+  simp only [Hereditary.inst, falseSelector_apply, Hereditary.CodeCombinator.codeGen_apply]
+
+theorem codeGen_comp_arr_bot :
+    Algebra.comp Hereditary.CodeCombinator.codeGen (app Hereditary.CodeCombinator.arr BOT) =
+      Algebra.comp (app generatorArrow BOT) Hereditary.CodeCombinator.codeGen := by
+  apply ext; intro b; apply ext; intro r; apply ext; intro s
+  rw [Behavior.comp_apply, Behavior.comp_apply, Hereditary.CodeCombinator.codeGen_apply,
+    Hereditary.CodeCombinator.arr_apply, pair_fst]
+  change TypeConstruction.arrow (app (app BOT (Algebra.pair r s)) Hereditary.CodeCombinator.sndSel)
+      (app (app b (Algebra.pair r s)) Hereditary.CodeCombinator.fstSel) =
+    Hereditary.inst (app (app generatorArrow BOT)
+      (app Hereditary.CodeCombinator.codeGen b)) r s
+  rw [generatorArrow_apply]
+  simp only [Hereditary.inst, bot_apply, Hereditary.CodeCombinator.codeGen_apply]
+
+theorem codeGen_comp_arr_top :
+    Algebra.comp Hereditary.CodeCombinator.codeGen (app Hereditary.CodeCombinator.arr TOP) =
+      Algebra.comp (app generatorArrow TOP) Hereditary.CodeCombinator.codeGen := by
+  apply ext; intro b; apply ext; intro r; apply ext; intro s
+  rw [Behavior.comp_apply, Behavior.comp_apply, Hereditary.CodeCombinator.codeGen_apply,
+    Hereditary.CodeCombinator.arr_apply, pair_fst]
+  change TypeConstruction.arrow (app (app TOP (Algebra.pair r s)) Hereditary.CodeCombinator.sndSel)
+      (app (app b (Algebra.pair r s)) Hereditary.CodeCombinator.fstSel) =
+    Hereditary.inst (app (app generatorArrow TOP)
+      (app Hereditary.CodeCombinator.codeGen b)) r s
+  rw [generatorArrow_apply]
+  simp only [Hereditary.inst, top_apply, Hereditary.CodeCombinator.codeGen_apply]
+
+theorem codeGen_comp_arr_lit (c : Behavior) :
+    Algebra.comp Hereditary.CodeCombinator.codeGen
+        (app Hereditary.CodeCombinator.arr (Hereditary.CodeCombinator.lit c)) =
+      Algebra.comp (app generatorArrow (app (Algebra.denote .k : Behavior)
+        (app (Algebra.denote .k : Behavior) c))) Hereditary.CodeCombinator.codeGen := by
+  apply ext; intro b; apply ext; intro r; apply ext; intro s
+  rw [Behavior.comp_apply, Behavior.comp_apply, Hereditary.CodeCombinator.codeGen_apply,
+    Hereditary.CodeCombinator.arr_apply, pair_fst]
+  change TypeConstruction.arrow
+      (app (app (Hereditary.CodeCombinator.lit c) (Algebra.pair r s)) Hereditary.CodeCombinator.sndSel)
+      (app (app b (Algebra.pair r s)) Hereditary.CodeCombinator.fstSel) =
+    Hereditary.inst (app (app generatorArrow
+      (app (Algebra.denote .k : Behavior) (app (Algebra.denote .k : Behavior) c)))
+      (app Hereditary.CodeCombinator.codeGen b)) r s
+  rw [generatorArrow_apply, Hereditary.CodeCombinator.lit, k_apply, pair_snd]
+  simp only [Hereditary.inst, k_apply, Hereditary.CodeCombinator.codeGen_apply]
 
 theorem cov_ret : Fun true (Algebra.denote .k) := .ret k_apply
 
@@ -1015,5 +1289,146 @@ theorem semi_isRangeCover :
     · exact ⟨app (Algebra.denote .k) BOT, by simp, BOT, by rw [k_apply, h]⟩
     · exact ⟨app (Algebra.denote .k) I, by simp, BOT, by rw [k_apply, h]⟩
     · exact ⟨app (Algebra.denote .k) TOP, by simp, BOT, by rw [k_apply, h]⟩
+
+/-! ## Divergence of `MU C BOT BOT` -/
+
+private inductive FlipExpr where
+  | bot
+  | id
+  | sup (f g : FlipExpr)
+  | comp (f g : FlipExpr)
+  | flip (f : FlipExpr)
+
+private def FlipExpr.denote : FlipExpr → Behavior
+  | .bot => BOT
+  | .id => I
+  | .sup f g => f.denote ⊔ g.denote
+  | .comp f g => Algebra.comp f.denote g.denote
+  | .flip f => app (Algebra.denote .c) f.denote
+
+private def FlipExpr.size : FlipExpr → Nat
+  | .bot => 1
+  | .id => 1
+  | .sup f g => f.size + g.size + 1
+  | .comp f g => f.size + g.size + 1
+  | .flip f => f.size + 1
+
+private inductive FlipArg where
+  | bot
+  | apply (f : FlipExpr) (x : FlipArg)
+
+private def FlipArg.denote : FlipArg → Behavior
+  | .bot => BOT
+  | .apply f x => app f.denote x.denote
+
+private def FlipArg.size : FlipArg → Nat
+  | .bot => 0
+  | .apply f x => f.size + x.size
+
+private theorem flipExpr_app_eq_bot :
+    ∀ n (f : FlipExpr) (x y : FlipArg),
+      f.size + x.size + y.size ≤ n → app (app f.denote x.denote) y.denote = BOT
+  | 0, f, _, _, h => by
+    have : 0 < f.size := by cases f <;> simp [FlipExpr.size]
+    omega
+  | n + 1, f, x, y, h => by
+    cases f with
+    | bot => simp only [FlipExpr.denote, bot_apply]
+    | id =>
+      rw [FlipExpr.denote, Behavior.identity_apply]
+      cases x with
+      | bot => rw [FlipArg.denote, bot_apply]
+      | apply f' x' =>
+        rw [FlipArg.denote]
+        exact flipExpr_app_eq_bot n f' x' y (by
+          simp only [FlipExpr.size, FlipArg.size] at h; omega)
+    | sup f1 f2 =>
+      rw [FlipExpr.denote, sup_app, sup_app]
+      have h1 := flipExpr_app_eq_bot n f1 x y (by simp only [FlipExpr.size] at h; omega)
+      have h2 := flipExpr_app_eq_bot n f2 x y (by simp only [FlipExpr.size] at h; omega)
+      rw [h1, h2, sup_idem]
+    | comp f1 f2 =>
+      rw [FlipExpr.denote, Behavior.comp_apply]
+      exact flipExpr_app_eq_bot n f1 (.apply f2 x) y (by
+        simp only [FlipExpr.size, FlipArg.size] at h ⊢; omega)
+    | flip f1 =>
+      rw [FlipExpr.denote, tran_apply]
+      exact flipExpr_app_eq_bot n f1 y x (by simp only [FlipExpr.size] at h; omega)
+
+private def flipSup : Observation.Completion :=
+  ⨆ f : FlipExpr, Observation.Completion.embed f.denote
+
+private theorem flipExpr_directed : Directed (· ≤ ·) FlipExpr.denote :=
+  fun f g => ⟨.sup f g, le_sup_left, le_sup_right⟩
+
+private theorem flipSup_app_c {b : Behavior} (hb : Observation.Completion.embed b ≤ flipSup) :
+    Observation.Completion.embed (app (Algebra.denote .c) b) ≤ flipSup := by
+  have : Nonempty FlipExpr := ⟨.bot⟩
+  refine (Observation.Completion.embed_app_le_iSup flipExpr_directed
+    (Algebra.denote .c) hb).trans ?_
+  exact iSup_le fun f => le_iSup (fun g : FlipExpr => Observation.Completion.embed g.denote) (.flip f)
+
+private theorem flipSup_comp {a b : Behavior}
+    (ha : Observation.Completion.embed a ≤ flipSup)
+    (hb : Observation.Completion.embed b ≤ flipSup) :
+    Observation.Completion.embed (Algebra.comp a b) ≤ flipSup := by
+  have : Nonempty FlipExpr := ⟨.bot⟩
+  change Observation.Completion.embed (app (app (Algebra.denote .b) a) b) ≤ flipSup
+  refine (Observation.Completion.embed_app_le_iSup flipExpr_directed
+    (app (Algebra.denote .b) a) hb).trans ?_
+  refine iSup_le fun fb => ?_
+  have hcb : app (app (Algebra.denote .b) a) fb.denote =
+      app (app (app (Algebra.denote .c) (Algebra.denote .b)) fb.denote) a := by
+    rw [cb_app]; rfl
+  rw [hcb]
+  refine (Observation.Completion.embed_app_le_iSup flipExpr_directed
+    (app (app (Algebra.denote .c) (Algebra.denote .b)) fb.denote) ha).trans ?_
+  refine iSup_le fun fa => ?_
+  have hfe : app (app (app (Algebra.denote .c) (Algebra.denote .b)) fb.denote) fa.denote =
+      (FlipExpr.comp fa fb).denote := by
+    rw [cb_app]; rfl
+  rw [hfe]
+  exact le_iSup (fun g : FlipExpr => Observation.Completion.embed g.denote) (.comp fa fb)
+
+private theorem flipSup_closure {b : Behavior} (hb : Observation.Completion.embed b ≤ flipSup) :
+    Observation.Completion.embed (closure b) ≤ flipSup := by
+  have hcl : closure b = fixed (falseSelector ⊔ app (Algebra.denote .b) b) := by
+    have hv := congrArg (app · b) universe_eq_fixed_join
+    change closure b = _ at hv
+    simpa only [Behavior.comp_apply, sup_app, k_apply, leastFixedPoint_apply] using hv
+  rw [hcl]
+  refine (Observation.Completion.embed_fixed_le_iff _ _).mpr fun n => ?_
+  induction n with
+  | zero => exact Observation.Completion.embed_bot_le _
+  | succ n ih =>
+    change Observation.Completion.embed
+      (app (falseSelector ⊔ app (Algebra.denote .b) b) (unfold _ n)) ≤ flipSup
+    rw [sup_app, falseSelector, k_apply]
+    refine (Observation.Completion.embed_sup_le_iff _ _ _).mpr ⟨?_, ?_⟩
+    · exact le_iSup (fun g : FlipExpr => Observation.Completion.embed g.denote) .id
+    · exact flipSup_comp hb ih
+
+/-- Every unfolding of `MU C` stays in the finite `I, C, comp, sup` family, so `MU C BOT BOT = BOT`. -/
+theorem closedFixedPoint_c_bot_bot :
+    app (app (TypeConstruction.closedFixedPoint (Algebra.denote .c : Behavior)) BOT) BOT = BOT := by
+  have hmu : Observation.Completion.embed
+      (TypeConstruction.closedFixedPoint (Algebra.denote .c : Behavior)) ≤ flipSup := by
+    refine (Observation.Completion.embed_fixed_le_iff _ _).mpr fun n => ?_
+    induction n with
+    | zero => exact Observation.Completion.embed_bot_le _
+    | succ n ih =>
+      rw [unfold, Behavior.comp_apply]
+      change Observation.Completion.embed
+        (closure (app (Algebra.denote .c) (unfold _ n))) ≤ flipSup
+      exact flipSup_closure (flipSup_app_c ih)
+  apply le_antisymm _ _root_.bot_le
+  refine (traces_le_iff _ _).mp fun args ha => ?_
+  have hbotCode : BOT = ofCode .bot := rfl
+  rw [hbotCode, mem_traces_app, mem_traces_app] at ha
+  obtain ⟨f, hf⟩ := (Observation.Completion.mem_iSup _ _).mp (hmu ha)
+  rw [Observation.Completion.mem_embed, ← mem_traces_app, ← mem_traces_app, ← hbotCode] at hf
+  have hzero := flipExpr_app_eq_bot f.size f .bot .bot (by simp [FlipArg.size])
+  rw [FlipArg.denote] at hzero
+  rwa [hzero] at hf
 
 end Hstar.Pomagma.GenericTypes

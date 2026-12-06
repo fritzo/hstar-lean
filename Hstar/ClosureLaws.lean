@@ -253,6 +253,17 @@ theorem comp_div_wb : Algebra.comp div (app (Algebra.denote .w) B) = div := by
   · rw [hf, (comp_self_eq_bot_iff BOT).mpr rfl]
   · rw [div_eq_top_of_ne_bot (mt (comp_self_eq_bot_iff f).mp hf), div_eq_top_of_ne_bot hf]
 
+theorem copy_div : app (Algebra.denote .w : Behavior) div = div := by
+  apply ext
+  intro x
+  change Algebra.denote .w ⬝ div ⬝ x = app div x
+  rw [Algebra.w_apply]
+  change app (app div x) x = app div x
+  by_cases hx : x = BOT
+  · subst hx
+    rw [div_bot, bot_apply]
+  · rw [div_eq_top_of_ne_bot hx, top_apply]
+
 /-- A strict function above a BOT reflector also reflects BOT. -/
 theorem comp_div_eq_of_le_of_comp_div_eq (t h : Behavior) (ht : Algebra.comp div t = div)
     (hth : t ≤ h) (hh : h ≤ div) : Algebra.comp div h = div := by
