@@ -1431,4 +1431,1027 @@ theorem closedFixedPoint_c_bot_bot :
   rw [FlipArg.denote] at hzero
   rwa [hzero] at hf
 
+-- Overhauled types2 combinators (ARROW, G0, G1, G2) and zero-PAIR polynomial predicates.
+
+/-- Step combinator prepending a 0-ary handler to a generator. -/
+def genStep0 : Behavior := app generatorArrow falseSelector
+
+/-- Step combinator prepending a 1-ary payload handler to a generator. -/
+def genStep1 : Behavior := app generatorArrow (app (Algebra.denote .k) (Algebra.denote .b))
+
+/-- Step combinator prepending a 2-ary payload handler to a generator. -/
+def genStep2 : Behavior :=
+  app generatorArrow (app (Algebra.denote .k) (Algebra.comp (Algebra.denote .b) (Algebra.denote .b)))
+
+/-- Handler variance for a `k`-ary payload slot: `F`, `K B`, `K (B ∘ B)`, ... -/
+def handlerGen : Nat → Behavior
+  | 0 => falseSelector
+  | k + 1 =>
+    app (app (Algebra.denote .b) (app (Algebra.denote .b) (Algebra.denote .b))) (handlerGen k)
+
+/-- Unary predicate for polynomial handler variances `handlerGen k`. -/
+def IsGenHandler (h : Behavior) : Prop := ∃ k : Nat, handlerGen k = h
+
+/-- Unary predicate for finite Church polynomial generators `Polynomial.generator a`. -/
+def IsPolyGen (g : Behavior) : Prop :=
+  ∃ (m : Nat) (a : Fin m → Nat), Algebra.denote (Hstar.Polynomial.generator a) = g
+
+theorem genStep0_def : genStep0 = app generatorArrow falseSelector := rfl
+
+theorem genStep1_def :
+    genStep1 = app generatorArrow (app (Algebra.denote .k) (Algebra.denote .b)) := rfl
+
+theorem genStep2_def :
+    genStep2 = app generatorArrow
+      (app (Algebra.denote .k) (Algebra.comp (Algebra.denote .b) (Algebra.denote .b))) := rfl
+
+theorem typeArrow_eq_source :
+    (Algebra.denote .typeArrow : Behavior) =
+      Algebra.comp (app (app (Algebra.denote .c) (Algebra.denote .b)) (Algebra.denote .b))
+        (Algebra.comp (app (Algebra.denote .c) (Algebra.denote .b))
+          (app (Algebra.denote .c) (Algebra.denote .b))) := by
+  apply ext; intro a; apply ext; intro b; apply ext; intro f; apply ext; intro x
+  change app (app (TypeConstruction.arrow a b) f) x = _
+  rw [TypeConstruction.arrow_apply]
+  simp only [Behavior.comp_apply, cb_app, b_eval]
+
+private theorem genArrow_app (a b r s f x : Behavior) :
+    app (app (app (app (app (app generatorArrow a) b) r) s) f) x =
+      app (app (app b r) s) (app f (app (app (app a r) s) x)) := by
+  change app (app (Hereditary.inst (app (app generatorArrow a) b) r s) f) x = _
+  rw [generatorArrow_apply, TypeConstruction.arrow_apply]
+
+theorem generatorArrow_eq_typeArrow :
+    generatorArrow =
+      Algebra.comp (Algebra.denote .s)
+        (Algebra.comp (app (Algebra.denote .b) (Algebra.denote .s))
+          (app (Algebra.denote .b) (app (Algebra.denote .b) (Algebra.denote .typeArrow)))) := by
+  apply ext; intro a; apply ext; intro b; apply ext; intro r
+  apply ext; intro s; apply ext; intro f; apply ext; intro x
+  rw [genArrow_app]
+  simp only [Behavior.comp_apply, subs_apply, b_eval]
+  exact (TypeConstruction.arrow_apply _ _ _ _).symm
+
+theorem typeArrow_identity_left (b : Behavior) :
+    app (app (Algebra.denote .typeArrow : Behavior) I) b = app (Algebra.denote .b) b := by
+  apply ext; intro f; apply ext; intro x
+  change app (app (TypeConstruction.arrow I b) f) x = _
+  rw [TypeConstruction.arrow_apply, b_eval, Behavior.identity_apply]
+
+theorem typeArrow_identity_right (a : Behavior) :
+    app (app (Algebra.denote .typeArrow : Behavior) a) I =
+      app (app (Algebra.denote .c) (Algebra.denote .b)) a := by
+  apply ext; intro f; apply ext; intro x
+  change app (app (TypeConstruction.arrow a I) f) x = _
+  rw [TypeConstruction.arrow_apply, cb_app, Behavior.comp_apply, Behavior.identity_apply]
+
+theorem typeArrow_bot_right (a : Behavior) :
+    app (app (Algebra.denote .typeArrow : Behavior) a) BOT = BOT := by
+  apply ext; intro f; apply ext; intro x
+  change app (app (TypeConstruction.arrow a BOT) f) x = _
+  rw [TypeConstruction.arrow_apply, bot_apply, bot_apply, bot_apply]
+
+theorem typeArrow_top_right (a : Behavior) :
+    app (app (Algebra.denote .typeArrow : Behavior) a) TOP = TOP := by
+  apply ext; intro f; apply ext; intro x
+  change app (app (TypeConstruction.arrow a TOP) f) x = _
+  rw [TypeConstruction.arrow_apply, top_apply, top_apply, top_apply]
+
+theorem typeArrow_isClosure {a b : Behavior} (ha : IsClosure a) (hb : IsClosure b) :
+    IsClosure (app (app (Algebra.denote .typeArrow : Behavior) a) b) :=
+  ha.arrow hb
+
+theorem typeArrow_additive (a : Behavior) {b : Behavior} (hb : PreservesJoin b) :
+    PreservesJoin (app (app (Algebra.denote .typeArrow : Behavior) a) b) := by
+  intro f g
+  apply ext; intro x
+  change app (app (TypeConstruction.arrow a b) (f ⊔ g)) x =
+    app (app (TypeConstruction.arrow a b) f ⊔ app (TypeConstruction.arrow a b) g) x
+  rw [sup_app, TypeConstruction.arrow_apply, TypeConstruction.arrow_apply,
+    TypeConstruction.arrow_apply, sup_app, hb]
+
+theorem typeArrow_fixes_bot (a : Behavior) {b : Behavior} (hb : app b BOT = BOT) :
+    app (app (app (Algebra.denote .typeArrow : Behavior) a) b) BOT = BOT := by
+  apply ext; intro x
+  change app (app (TypeConstruction.arrow a b) BOT) x = app BOT x
+  rw [TypeConstruction.arrow_apply, bot_apply, hb, bot_apply]
+
+theorem closureStep_identity : PreservesClosures I := by
+  intro t ht
+  simpa only [Behavior.identity_apply] using ht
+
+theorem closureStep_closure : PreservesClosures (Algebra.denote .closure : Behavior) := by
+  intro t _
+  exact TypeConstruction.isClosure_closure t
+
+theorem closureStep_intersection (a : Behavior) :
+    PreservesClosures (app (Algebra.denote .intersection : Behavior) a) := by
+  intro t _
+  rw [intersection_apply]
+  exact TypeConstruction.isClosure_closure _
+
+theorem closureStep_const {t : Behavior} (ht : IsClosure t) :
+    PreservesClosures (app (Algebra.denote .k) t) := by
+  intro x _
+  simpa only [k_apply] using ht
+
+theorem typeArrow_closureStep_right {a : Behavior} (ha : IsClosure a) :
+    PreservesClosures (app (Algebra.denote .typeArrow : Behavior) a) :=
+  fun _ hb => ha.arrow hb
+
+theorem typeArrow_closureStep_left {b : Behavior} (hb : IsClosure b) :
+    PreservesClosures (app (app (Algebra.denote .c) (Algebra.denote .typeArrow)) b) := by
+  intro a ha
+  rw [tran_apply]
+  exact ha.arrow hb
+
+theorem closureStep_comp {f g : Behavior} (hf : PreservesClosures f) (hg : PreservesClosures g) :
+    PreservesClosures (Algebra.comp f g) := by
+  intro t ht
+  rw [Behavior.comp_apply]
+  exact hf _ (hg t ht)
+
+theorem closureStep_apply {f t : Behavior} (hf : PreservesClosures f) (ht : IsClosure t) :
+    IsClosure (app f t) := hf t ht
+
+theorem additive_generatorArrow_app (a : Behavior) :
+    PreservesJoin (app generatorArrow a) := by
+  intro b1 b2
+  apply ext; intro r; apply ext; intro s; apply ext; intro f; apply ext; intro x
+  simp only [sup_app, genArrow_app]
+
+theorem additive_genStep0 : PreservesJoin genStep0 := additive_generatorArrow_app _
+theorem additive_genStep1 : PreservesJoin genStep1 := additive_generatorArrow_app _
+theorem additive_genStep2 : PreservesJoin genStep2 := additive_generatorArrow_app _
+
+theorem a_generatorArrow_const_dom (c g : Behavior) :
+    app aConstructor (app (app generatorArrow (app (Algebra.denote .k) (app (Algebra.denote .k) c))) g) =
+      app (app (Algebra.denote .typeArrow : Behavior) c) (app aConstructor g) := by
+  apply ext; intro f; apply ext; intro x
+  change app (app (app aConstructor _) f) x =
+    app (app (TypeConstruction.arrow c (app aConstructor g)) f) x
+  rw [TypeConstruction.arrow_apply]
+  apply le_antisymm
+  · apply (aConstructor_head_le_iff _ [f, x] _).mpr
+    intro r s hrs
+    change app (app (app (app (app (app generatorArrow
+      (app (Algebra.denote .k) (app (Algebra.denote .k) c))) g) r) s) f) x ≤ _
+    rw [genArrow_app, k_apply, k_apply]
+    exact aBind_instance_le g [app f (app c x)] hrs
+  · apply (aConstructor_head_le_iff g [app f (app c x)] _).mpr
+    intro r s hrs
+    have h := aBind_instance_le
+      (app (app generatorArrow (app (Algebra.denote .k) (app (Algebra.denote .k) c))) g) [f, x] hrs
+    change app (app (app (app (app (app generatorArrow
+      (app (Algebra.denote .k) (app (Algebra.denote .k) c))) g) r) s) f) x ≤ _ at h
+    rw [genArrow_app, k_apply, k_apply] at h
+    exact h
+
+theorem comp_a_generatorArrow_k (h g : Behavior) :
+    Algebra.comp (app aConstructor (app (app generatorArrow h) g)) (Algebra.denote .k) =
+      Algebra.comp (Algebra.denote .k) (app aConstructor g) := by
+  apply ext; intro x; apply ext; intro y
+  rw [Behavior.comp_apply, Behavior.comp_apply, k_apply]
+  apply le_antisymm
+  · apply (aConstructor_head_le_iff _ [app (Algebra.denote .k) x, y] _).mpr
+    intro r s hrs
+    change app (app (app (app (app (app generatorArrow h) g) r) s) (app (Algebra.denote .k) x)) y ≤ _
+    rw [genArrow_app, k_apply]
+    exact aBind_instance_le g [x] hrs
+  · apply (aConstructor_head_le_iff g [x] _).mpr
+    intro r s hrs
+    have hb := aBind_instance_le (app (app generatorArrow h) g) [app (Algebra.denote .k) x, y] hrs
+    change app (app (app (app (app (app generatorArrow h) g) r) s) (app (Algebra.denote .k) x)) y ≤ _ at hb
+    rw [genArrow_app, k_apply] at hb
+    exact hb
+
+theorem contra_arity_step {h : Behavior} (hh : Fun false h) :
+    Fun false (app (app (Algebra.denote .b) (app (Algebra.denote .b) (Algebra.denote .b))) h) := by
+  have heq : app (app (Algebra.denote .b) (app (Algebra.denote .b) (Algebra.denote .b))) h =
+      app (app generatorArrow (app (Algebra.denote .b) falseSelector)) h := by
+    rw [generatorArrow_b_false]
+  rw [heq]
+  have hbf : Fun true (app (Algebra.denote .b) falseSelector) := by
+    have hi : app (Algebra.denote .b) falseSelector =
+        app (Algebra.denote .k) (app (Algebra.denote .k) I) := by
+      apply ext; intro x; apply ext; intro y; apply ext; intro z
+      rw [b_eval, falseSelector_apply, k_apply, k_apply, Behavior.identity_apply]
+    rw [hi]
+    exact cov_const TypeConstruction.isClosure_identity
+  exact contra_arrow hbf hh
+
+theorem contra_kb : Fun false (app (Algebra.denote .k) (Algebra.denote .b)) := by
+  have heq : app (Algebra.denote .k) (Algebra.denote .b) =
+      app (app (Algebra.denote .b) (app (Algebra.denote .b) (Algebra.denote .b))) falseSelector := by
+    apply ext; intro x; apply ext; intro y
+    rw [k_apply, b_eval, b_eval, falseSelector_apply]
+  rw [heq]
+  exact contra_arity_step contra_sec
+
+theorem contra_k_comp_b_b :
+    Fun false (app (Algebra.denote .k) (Algebra.comp (Algebra.denote .b) (Algebra.denote .b))) := by
+  have heq : app (Algebra.denote .k) (Algebra.comp (Algebra.denote .b) (Algebra.denote .b)) =
+      app (app (Algebra.denote .b) (app (Algebra.denote .b) (Algebra.denote .b)))
+        (app (Algebra.denote .k) (Algebra.denote .b)) := by
+    apply ext; intro x; apply ext; intro y
+    rw [k_apply, b_eval, b_eval, k_apply, Behavior.comp_apply]
+  rw [heq]
+  exact contra_arity_step contra_kb
+
+theorem cov_genStep0 {g : Behavior} (hg : Fun true g) : Fun true (app genStep0 g) :=
+  cov_arrow contra_sec hg
+
+theorem cov_genStep1 {g : Behavior} (hg : Fun true g) : Fun true (app genStep1 g) :=
+  cov_arrow contra_kb hg
+
+theorem cov_genStep2 {g : Behavior} (hg : Fun true g) : Fun true (app genStep2 g) :=
+  cov_arrow contra_k_comp_b_b hg
+
+theorem castGen_genStep0 {g : Behavior} (hg : CastGen g) : CastGen (app genStep0 g) :=
+  cast_arrow contra_sec hg
+
+theorem castGen_genStep1 {g : Behavior} (hg : CastGen g) : CastGen (app genStep1 g) :=
+  cast_arrow contra_kb hg
+
+theorem castGen_genStep2 {g : Behavior} (hg : CastGen g) : CastGen (app genStep2 g) :=
+  cast_arrow contra_k_comp_b_b hg
+
+theorem handlerGen_apply (k : Nat) (r s : Behavior) :
+    app (app (handlerGen k) r) s = Hstar.Polynomial.post k s := by
+  induction k with
+  | zero =>
+    rw [handlerGen, falseSelector_apply]
+    rfl
+  | succ k ih =>
+    rw [handlerGen, b_eval, b_eval, ih]
+    rfl
+
+theorem isGenHandler_zero : IsGenHandler falseSelector := ⟨0, rfl⟩
+
+theorem isGenHandler_step {h : Behavior} (hh : IsGenHandler h) :
+    IsGenHandler (app (app (Algebra.denote .b) (app (Algebra.denote .b) (Algebra.denote .b))) h) := by
+  obtain ⟨k, rfl⟩ := hh
+  exact ⟨k + 1, rfl⟩
+
+theorem isGenHandler_contra {h : Behavior} (hh : IsGenHandler h) : Fun false h := by
+  obtain ⟨k, rfl⟩ := hh
+  induction k with
+  | zero => exact contra_sec
+  | succ k ih => exact contra_arity_step ih
+
+private theorem generator_elim0 :
+    (Algebra.denote (Hstar.Polynomial.generator (Fin.elim0 : Fin 0 → Nat)) : Behavior) =
+      (Algebra.denote .k : Behavior) := by
+  apply ext; intro r; apply ext; intro s; apply ext; intro f
+  have h := Hstar.Polynomial.generator_apply (Fin.elim0 : Fin 0 → Nat) r s f Fin.elim0
+  simpa only [Hstar.Polynomial.transport, List.ofFn_zero, List.reverse_nil, applyList, k_apply] using h
+
+private theorem reverse_ofFn_succ' {α : Type*} {m : Nat} (f : Fin (m + 1) → α) :
+    (List.ofFn f).reverse = f (Fin.last m) :: (List.ofFn (fun i : Fin m => f i.castSucc)).reverse := by
+  rw [List.ofFn_succ', List.concat_eq_append, List.reverse_append]
+  rfl
+
+private theorem generator_snoc {m : Nat} (a : Fin m → Nat) (k : Nat) :
+    app (app generatorArrow (handlerGen k)) (Algebra.denote (Hstar.Polynomial.generator a)) =
+      Algebra.denote (Hstar.Polynomial.generator (Fin.snoc a k)) := by
+  apply ext; intro r; apply ext; intro s; apply ext; intro f
+  have hpoint (env : Fin (m + 1) → Behavior) :
+      applyList (app (app (app (app (app generatorArrow (handlerGen k))
+        (Algebra.denote (Hstar.Polynomial.generator a))) r) s) f) (List.ofFn env).reverse =
+      applyList (app (Hstar.Polynomial.transport (Fin.snoc a k) r s) f) (List.ofFn env).reverse := by
+    rw [Hstar.Polynomial.generator_apply (Fin.snoc a k) r s f env, reverse_ofFn_succ', applyList,
+      genArrow_app, handlerGen_apply]
+    have h2 := Hstar.Polynomial.generator_apply a r s
+      (app f (app (Hstar.Polynomial.post k s) (env (Fin.last m)))) (fun i => env i.castSucc)
+    have hrev2 : (List.ofFn (Hstar.Polynomial.handlers (Fin.snoc a k) s env)).reverse =
+        app (Hstar.Polynomial.post k s) (env (Fin.last m)) ::
+          (List.ofFn (Hstar.Polynomial.handlers a s (fun i => env i.castSucc))).reverse := by
+      rw [reverse_ofFn_succ']
+      simp only [Hstar.Polynomial.handlers, Fin.snoc_last, Fin.snoc_castSucc]
+      rfl
+    change applyList (app (Hstar.Polynomial.transport a r s) _) _ = _
+    rw [h2, hrev2, applyList]
+  apply le_antisymm
+  · apply le_of_applyList_fin (m + 1)
+    intro env
+    exact (hpoint env).le
+  · apply le_of_applyList_fin (m + 1)
+    intro env
+    exact (hpoint env).symm.le
+
+theorem isPolyGen_zero : IsPolyGen (Algebra.denote .k) := ⟨0, Fin.elim0, generator_elim0⟩
+
+theorem isPolyGen_genArrow {h g : Behavior} (hh : IsGenHandler h) (hg : IsPolyGen g) :
+    IsPolyGen (app (app generatorArrow h) g) := by
+  obtain ⟨k, rfl⟩ := hh
+  obtain ⟨m, a, rfl⟩ := hg
+  exact ⟨m + 1, Fin.snoc a k, (generator_snoc a k).symm⟩
+
+private theorem handlerGen_zero : handlerGen 0 = falseSelector := rfl
+
+private theorem handlerGen_one :
+    handlerGen 1 = app (Algebra.denote .k) (Algebra.denote .b) := by
+  apply ext; intro x; apply ext; intro y
+  rw [handlerGen, handlerGen, b_eval, b_eval, falseSelector_apply, k_apply]
+
+private theorem handlerGen_two :
+    handlerGen 2 = app (Algebra.denote .k) (Algebra.comp (Algebra.denote .b) (Algebra.denote .b)) := by
+  apply ext; intro x; apply ext; intro y
+  rw [handlerGen, handlerGen_one, b_eval, b_eval, k_apply, k_apply, Behavior.comp_apply]
+
+theorem isPolyGen_genStep0 {g : Behavior} (hg : IsPolyGen g) : IsPolyGen (app genStep0 g) :=
+  isPolyGen_genArrow isGenHandler_zero hg
+
+theorem isPolyGen_genStep1 {g : Behavior} (hg : IsPolyGen g) : IsPolyGen (app genStep1 g) := by
+  rw [genStep1, ← handlerGen_one]
+  exact isPolyGen_genArrow ⟨1, rfl⟩ hg
+
+theorem isPolyGen_genStep2 {g : Behavior} (hg : IsPolyGen g) : IsPolyGen (app genStep2 g) := by
+  rw [genStep2, ← handlerGen_two]
+  exact isPolyGen_genArrow ⟨2, rfl⟩ hg
+
+theorem isPolyGen_castGen {g : Behavior} (hg : IsPolyGen g) : CastGen g := by
+  obtain ⟨m, a, rfl⟩ := hg
+  induction m with
+  | zero =>
+    have ha : a = Fin.elim0 := funext fun i => i.elim0
+    subst ha
+    rw [generator_elim0]
+    exact cast_ret
+  | succ m ih =>
+    have ha : a = Fin.snoc (fun i : Fin m => a i.castSucc) (a (Fin.last m)) := by
+      ext i
+      cases i using Fin.lastCases with
+      | last => simp
+      | cast j => simp
+    rw [ha, ← generator_snoc]
+    exact cast_arrow (isGenHandler_contra ⟨_, rfl⟩) (ih _)
+
+private theorem isPolyGen_comp_step {g : Behavior} (hg : IsPolyGen g) (k1 k2 : Nat) :
+    Algebra.comp (app aConstructor (app (app generatorArrow (handlerGen k1)) g))
+      (app aConstructor (app (app generatorArrow (handlerGen k2)) g)) =
+    app (app (Algebra.denote .intersection)
+      (app aConstructor (app (app generatorArrow (handlerGen k1)) g)))
+      (app aConstructor (app (app generatorArrow (handlerGen k2)) g)) := by
+  obtain ⟨m, a, rfl⟩ := hg
+  rw [generator_snoc, generator_snoc, intersection_apply]
+  exact Hstar.Polynomial.raw_comp_eq_intersection (Fin.snoc a k1) (Fin.snoc a k2)
+
+theorem isPolyGen_comp_g0_g1 {g : Behavior} (hg : IsPolyGen g) :
+    Algebra.comp (app aConstructor (app genStep0 g)) (app aConstructor (app genStep1 g)) =
+      app (app (Algebra.denote .intersection) (app aConstructor (app genStep0 g)))
+        (app aConstructor (app genStep1 g)) := by
+  rw [genStep0, genStep1, ← handlerGen_zero, ← handlerGen_one]
+  exact isPolyGen_comp_step hg 0 1
+
+theorem isPolyGen_comp_g0_g2 {g : Behavior} (hg : IsPolyGen g) :
+    Algebra.comp (app aConstructor (app genStep0 g)) (app aConstructor (app genStep2 g)) =
+      app (app (Algebra.denote .intersection) (app aConstructor (app genStep0 g)))
+        (app aConstructor (app genStep2 g)) := by
+  rw [genStep0, genStep2, ← handlerGen_zero, ← handlerGen_two]
+  exact isPolyGen_comp_step hg 0 2
+
+theorem isPolyGen_comp_g1_g2 {g : Behavior} (hg : IsPolyGen g) :
+    Algebra.comp (app aConstructor (app genStep1 g)) (app aConstructor (app genStep2 g)) =
+      app (app (Algebra.denote .intersection) (app aConstructor (app genStep1 g)))
+        (app aConstructor (app genStep2 g)) := by
+  rw [genStep1, genStep2, ← handlerGen_one, ← handlerGen_two]
+  exact isPolyGen_comp_step hg 1 2
+
+-- Bridges from G0/G1/G2 casts to Polynomial.raw.
+
+private abbrev sig1 (k : Nat) : Fin 1 → Nat := Fin.snoc Fin.elim0 k
+private abbrev sig2 (k0 k1 : Nat) : Fin 2 → Nat := Fin.snoc (sig1 k1) k0
+
+private theorem a_gen_sig1 (k : Nat) :
+    app aConstructor (app (app generatorArrow (handlerGen k)) (Algebra.denote .k)) =
+      Hstar.Polynomial.raw (sig1 k) := by
+  change _ = app aConstructor (Algebra.denote (Hstar.Polynomial.generator (sig1 k)))
+  rw [← generator_elim0, generator_snoc]
+
+private theorem a_gen_sig2 (k0 k1 : Nat) :
+    app aConstructor
+      (app (app generatorArrow (handlerGen k0))
+        (app (app generatorArrow (handlerGen k1)) (Algebra.denote .k))) =
+      Hstar.Polynomial.raw (sig2 k0 k1) := by
+  change _ = app aConstructor (Algebra.denote (Hstar.Polynomial.generator (sig2 k0 k1)))
+  rw [← generator_elim0, generator_snoc, generator_snoc]
+
+theorem rawSemi_eq_a_genStep0_k :
+    rawSemi = app aConstructor (app genStep0 (Algebra.denote .k)) := by
+  rw [semi_eq_codeCast]
+  congr 1
+  have h1 := congrArg (app · Hereditary.CodeCombinator.var) codeGen_comp_arr_var
+  simp only [Behavior.comp_apply, Hereditary.CodeCombinator.var] at h1
+  have h2 : app Hereditary.CodeCombinator.codeGen I = (Algebra.denote .k : Behavior) := by
+    apply ext; intro r; apply ext; intro s
+    rw [Hereditary.CodeCombinator.codeGen_apply, Behavior.identity_apply,
+      Hereditary.CodeCombinator.pair_fst, k_apply]
+  rw [h2] at h1
+  exact h1
+
+-- Constructor inhabitation laws (1-2 vars, zero PAIRs).
+
+theorem fixes_g1_k_box (x : Behavior) :
+    app (app aConstructor (app genStep1 (Algebra.denote .k))) (box x) = box x := by
+  apply le_antisymm
+  · apply (aConstructor_head_le_iff _ [box x] _).mpr
+    intro r s hrs
+    apply le_of_app_le; intro f
+    change app (app (app (app (app genStep1 (Algebra.denote .k)) r) s) (box x)) f ≤ _
+    rw [genStep1, genArrow_app, k_apply, k_apply, box_apply, box_apply, b_eval]
+    exact (Behavior.comp_apply r s (app f x) ▸ app_mono hrs (le_refl (app f x))).trans_eq
+      (Behavior.identity_apply _)
+  · exact (castGen_closure (castGen_genStep1 cast_ret)).extensive _
+
+theorem fixes_g2_k_pair (x y : Behavior) :
+    app (app aConstructor (app genStep2 (Algebra.denote .k)))
+      (app (app (Algebra.denote .pair) x) y) =
+    app (app (Algebra.denote .pair) x) y := by
+  apply le_antisymm
+  · apply (aConstructor_head_le_iff _ [app (app (Algebra.denote .pair) x) y] _).mpr
+    intro r s hrs
+    apply le_of_app_le; intro f
+    change app (app (app (app (app genStep2 (Algebra.denote .k)) r) s)
+      (app (app (Algebra.denote .pair) x) y)) f ≤ _
+    rw [genStep2, genArrow_app, k_apply, k_apply, pair_app, pair_app,
+      Behavior.comp_apply, b_eval, b_eval]
+    exact (Behavior.comp_apply r s (app (app f x) y) ▸
+      app_mono hrs (le_refl (app (app f x) y))).trans_eq (Behavior.identity_apply _)
+  · exact (castGen_closure (castGen_genStep2 cast_ret)).extensive _
+
+theorem fixes_g0_genArrow_k {h : Behavior} (hh : Fun false h) :
+    app (app aConstructor (app genStep0 (app (app generatorArrow h) (Algebra.denote .k))))
+      (Algebra.denote .k) = (Algebra.denote .k : Behavior) := by
+  apply le_antisymm
+  · apply (aConstructor_head_le_iff _ [Algebra.denote .k] _).mpr
+    intro r s hrs
+    apply le_of_app_le; intro x; apply le_of_app_le; intro y
+    change app (app (app (app (app (app genStep0 _) r) s) (Algebra.denote .k)) x) y ≤ _
+    rw [genStep0, genArrow_app, falseSelector_apply, genArrow_app, k_apply, k_apply, k_apply]
+    exact (Behavior.comp_apply r s x ▸ app_mono hrs (le_refl x)).trans_eq (Behavior.identity_apply x)
+  · exact (castGen_closure (castGen_genStep0 (cast_arrow hh cast_ret))).extensive _
+
+theorem fixes_g1_genArrow_inl {h : Behavior} (hh : Fun false h) (x : Behavior) :
+    app (app aConstructor (app genStep1 (app (app generatorArrow h) (Algebra.denote .k)))) (inl x) =
+      inl x := by
+  apply le_antisymm
+  · apply (aConstructor_head_le_iff _ [inl x] _).mpr
+    intro r s hrs
+    apply le_of_app_le; intro f; apply le_of_app_le; intro g
+    change app (app (app (app (app (app genStep1 _) r) s) (inl x)) f) g ≤ _
+    rw [genStep1, genArrow_app, k_apply, genArrow_app, k_apply, inl_apply, inl_apply, b_eval]
+    exact (Behavior.comp_apply r s (app f x) ▸ app_mono hrs (le_refl (app f x))).trans_eq
+      (Behavior.identity_apply _)
+  · exact (castGen_closure (castGen_genStep1 (cast_arrow hh cast_ret))).extensive _
+
+-- Disjoint polynomial compositions (= DIV) over IsGenHandler (1 var, zero PAIRs).
+
+private theorem comp_sig1_sig2_eq_div (k k0 k1 : Nat) (hne : k0 ≠ k + 1) :
+    Algebra.comp (Hstar.Polynomial.raw (sig1 k)) (Hstar.Polynomial.raw (sig2 k0 k1)) = div := by
+  apply (Hstar.Polynomial.cast (sig2 k0 k1)).comp_eq_div_of_rejects_constructors
+    (Hstar.Polynomial.raw (sig1 k))
+    (Hstar.Polynomial.cast (sig1 k)).bot
+    (Hstar.Polynomial.cast (sig1 k)).top
+  intro v i xs hlen heval
+  have hreject : ¬ Hstar.Polynomial.Valid (sig1 k) v := by
+    intro hv
+    have heq := Hstar.Polynomial.valid_two_handlers_at_one_handler (sig1 k) v i xs heval hv
+    match i with
+    | ⟨0, _⟩ =>
+      have h0 : app v (constant (sig1 k 0) ⊥) ≤ ⊥ := by
+        simpa only [List.ofFn_succ, List.ofFn_zero, List.reverse_cons,
+          List.reverse_nil, List.nil_append, applyList] using hv ⊥
+      have hbot := app_mono h0 (le_refl (TOP : Behavior))
+      have hv0 : app (app v (constant (sig1 k 0) ⊥)) TOP = applyList TOP xs := by
+        have h := heval (Fin.cases TOP (Fin.cases (constant (sig1 k 0) ⊥) Fin.elim0))
+        have hz : (⟨0, by omega⟩ : Fin 2) = 0 := rfl
+        rw [hz] at h
+        simpa only [List.ofFn_succ, List.ofFn_zero, List.reverse_cons, List.reverse_nil,
+          List.nil_append, List.cons_append, applyList, Fin.cases_zero, Fin.cases_succ] using h
+      rw [hv0, applyList_top, bot_apply] at hbot
+      exact _root_.top_ne_bot (hbot.antisymm _root_.bot_le)
+    | ⟨1, _⟩ =>
+      have hlen' : xs.length = k0 := hlen
+      have heq' : xs.length = k + 1 := heq
+      omega
+  exact (Hstar.Polynomial.cast (sig1 k)).rejects_invalid v hreject
+
+private theorem comp_sig2_sig1_eq_div (k k0 k1 : Nat) (hne : k0 ≠ k + 1) :
+    Algebra.comp (Hstar.Polynomial.raw (sig2 k0 k1)) (Hstar.Polynomial.raw (sig1 k)) = div := by
+  apply (Hstar.Polynomial.cast (sig1 k)).comp_eq_div_of_rejects_constructors
+    (Hstar.Polynomial.raw (sig2 k0 k1))
+    (Hstar.Polynomial.cast (sig2 k0 k1)).bot
+    (Hstar.Polynomial.cast (sig2 k0 k1)).top
+  intro v i xs hlen heval
+  have hreject : ¬ Hstar.Polynomial.Valid (sig2 k0 k1) v := by
+    intro hv
+    have heq := Hstar.Polynomial.valid_one_handler_at_two_handlers (sig2 k0 k1) v xs
+      (fun h => by
+        simpa only [List.ofFn_succ, List.ofFn_zero, List.reverse_cons,
+          List.reverse_nil, List.nil_append, applyList, Fin.cases_zero] using
+          heval (fun _ => h)) hv
+    match i with
+    | ⟨0, _⟩ =>
+      have hlen' : xs.length = k := hlen
+      have heq' : k0 = xs.length + 1 := heq
+      omega
+  exact (Hstar.Polynomial.cast (sig2 k0 k1)).rejects_invalid v hreject
+
+private theorem comp_sig1_sig1_eq_div (k1 k2 : Nat) (hne : k1 ≠ k2) :
+    Algebra.comp (Hstar.Polynomial.raw (sig1 k1)) (Hstar.Polynomial.raw (sig1 k2)) = div := by
+  apply (Hstar.Polynomial.cast (sig1 k2)).comp_eq_div_of_rejects_constructors
+    (Hstar.Polynomial.raw (sig1 k1))
+    (Hstar.Polynomial.cast (sig1 k1)).bot
+    (Hstar.Polynomial.cast (sig1 k1)).top
+  intro v i xs hlen heval
+  have hreject : ¬ Hstar.Polynomial.Valid (sig1 k1) v := by
+    intro hv
+    have hiff := (Hstar.Polynomial.valid_constructor_iff (sig1 k1) v i xs heval).mp hv
+    match i with
+    | ⟨0, _⟩ =>
+      have h1 : xs.length = k1 := hiff
+      have h2 : xs.length = k2 := hlen
+      omega
+  exact (Hstar.Polynomial.cast (sig1 k1)).rejects_invalid v hreject
+
+private theorem comp_sig2_sig2_eq_div (a0 a1 b0 b1 : Nat) (h0 : a0 ≠ b0) (h1 : a1 ≠ b1) :
+    Algebra.comp (Hstar.Polynomial.raw (sig2 a0 a1)) (Hstar.Polynomial.raw (sig2 b0 b1)) = div := by
+  apply (Hstar.Polynomial.cast (sig2 b0 b1)).comp_eq_div_of_rejects_constructors
+    (Hstar.Polynomial.raw (sig2 a0 a1))
+    (Hstar.Polynomial.cast (sig2 a0 a1)).bot
+    (Hstar.Polynomial.cast (sig2 a0 a1)).top
+  intro v i xs hlen heval
+  have hreject : ¬ Hstar.Polynomial.Valid (sig2 a0 a1) v := by
+    intro hv
+    have hiff := (Hstar.Polynomial.valid_constructor_iff (sig2 a0 a1) v i xs heval).mp hv
+    match i with
+    | ⟨0, _⟩ =>
+      have ha : xs.length = a1 := hiff
+      have hb : xs.length = b1 := hlen
+      omega
+    | ⟨1, _⟩ =>
+      have ha : xs.length = a0 := hiff
+      have hb : xs.length = b0 := hlen
+      omega
+  exact (Hstar.Polynomial.cast (sig2 a0 a1)).rejects_invalid v hreject
+
+theorem comp_semi_g0_genArrow_eq_div {h : Behavior} (hh : IsGenHandler h) :
+    Algebra.comp rawSemi
+      (app aConstructor (app genStep0 (app (app generatorArrow h) (Algebra.denote .k)))) = div := by
+  obtain ⟨k, rfl⟩ := hh
+  rw [rawSemi_eq_a_genStep0_k, genStep0, ← handlerGen_zero, a_gen_sig1, a_gen_sig2]
+  exact comp_sig1_sig2_eq_div 0 0 k (by omega)
+
+theorem comp_g0_genArrow_semi_eq_div {h : Behavior} (hh : IsGenHandler h) :
+    Algebra.comp
+      (app aConstructor (app genStep0 (app (app generatorArrow h) (Algebra.denote .k)))) rawSemi = div := by
+  obtain ⟨k, rfl⟩ := hh
+  rw [rawSemi_eq_a_genStep0_k, genStep0, ← handlerGen_zero, a_gen_sig1, a_gen_sig2]
+  exact comp_sig2_sig1_eq_div 0 0 k (by omega)
+
+theorem comp_g1_k_g0_genArrow_eq_div {h : Behavior} (hh : IsGenHandler h) :
+    Algebra.comp (app aConstructor (app genStep1 (Algebra.denote .k)))
+      (app aConstructor (app genStep0 (app (app generatorArrow h) (Algebra.denote .k)))) = div := by
+  obtain ⟨k, rfl⟩ := hh
+  rw [genStep0, genStep1, ← handlerGen_zero, ← handlerGen_one, a_gen_sig1, a_gen_sig2]
+  exact comp_sig1_sig2_eq_div 1 0 k (by omega)
+
+theorem comp_g0_genArrow_g1_k_eq_div {h : Behavior} (hh : IsGenHandler h) :
+    Algebra.comp (app aConstructor (app genStep0 (app (app generatorArrow h) (Algebra.denote .k))))
+      (app aConstructor (app genStep1 (Algebra.denote .k))) = div := by
+  obtain ⟨k, rfl⟩ := hh
+  rw [genStep0, genStep1, ← handlerGen_zero, ← handlerGen_one, a_gen_sig1, a_gen_sig2]
+  exact comp_sig2_sig1_eq_div 1 0 k (by omega)
+
+theorem comp_g1_k_g1_genArrow_eq_div {h : Behavior} (hh : IsGenHandler h) :
+    Algebra.comp (app aConstructor (app genStep1 (Algebra.denote .k)))
+      (app aConstructor (app genStep1 (app (app generatorArrow h) (Algebra.denote .k)))) = div := by
+  obtain ⟨k, rfl⟩ := hh
+  rw [genStep1, ← handlerGen_one, a_gen_sig1, a_gen_sig2]
+  exact comp_sig1_sig2_eq_div 1 1 k (by omega)
+
+theorem comp_g1_genArrow_g1_k_eq_div {h : Behavior} (hh : IsGenHandler h) :
+    Algebra.comp (app aConstructor (app genStep1 (app (app generatorArrow h) (Algebra.denote .k))))
+      (app aConstructor (app genStep1 (Algebra.denote .k))) = div := by
+  obtain ⟨k, rfl⟩ := hh
+  rw [genStep1, ← handlerGen_one, a_gen_sig1, a_gen_sig2]
+  exact comp_sig2_sig1_eq_div 1 1 k (by omega)
+
+theorem comp_g2_k_g0_genArrow_eq_div {h : Behavior} (hh : IsGenHandler h) :
+    Algebra.comp (app aConstructor (app genStep2 (Algebra.denote .k)))
+      (app aConstructor (app genStep0 (app (app generatorArrow h) (Algebra.denote .k)))) = div := by
+  obtain ⟨k, rfl⟩ := hh
+  rw [genStep0, genStep2, ← handlerGen_zero, ← handlerGen_two, a_gen_sig1, a_gen_sig2]
+  exact comp_sig1_sig2_eq_div 2 0 k (by omega)
+
+theorem comp_g0_genArrow_g2_k_eq_div {h : Behavior} (hh : IsGenHandler h) :
+    Algebra.comp (app aConstructor (app genStep0 (app (app generatorArrow h) (Algebra.denote .k))))
+      (app aConstructor (app genStep2 (Algebra.denote .k))) = div := by
+  obtain ⟨k, rfl⟩ := hh
+  rw [genStep0, genStep2, ← handlerGen_zero, ← handlerGen_two, a_gen_sig1, a_gen_sig2]
+  exact comp_sig2_sig1_eq_div 2 0 k (by omega)
+
+theorem comp_g2_k_g1_genArrow_eq_div {h : Behavior} (hh : IsGenHandler h) :
+    Algebra.comp (app aConstructor (app genStep2 (Algebra.denote .k)))
+      (app aConstructor (app genStep1 (app (app generatorArrow h) (Algebra.denote .k)))) = div := by
+  obtain ⟨k, rfl⟩ := hh
+  rw [genStep1, genStep2, ← handlerGen_one, ← handlerGen_two, a_gen_sig1, a_gen_sig2]
+  exact comp_sig1_sig2_eq_div 2 1 k (by omega)
+
+theorem comp_g1_genArrow_g2_k_eq_div {h : Behavior} (hh : IsGenHandler h) :
+    Algebra.comp (app aConstructor (app genStep1 (app (app generatorArrow h) (Algebra.denote .k))))
+      (app aConstructor (app genStep2 (Algebra.denote .k))) = div := by
+  obtain ⟨k, rfl⟩ := hh
+  rw [genStep1, genStep2, ← handlerGen_one, ← handlerGen_two, a_gen_sig1, a_gen_sig2]
+  exact comp_sig2_sig1_eq_div 2 1 k (by omega)
+
+theorem comp_semi_g1_k_eq_div :
+    Algebra.comp rawSemi (app aConstructor (app genStep1 (Algebra.denote .k))) = div := by
+  rw [rawSemi_eq_a_genStep0_k, genStep0, genStep1, ← handlerGen_zero, ← handlerGen_one,
+    a_gen_sig1, a_gen_sig1]
+  exact comp_sig1_sig1_eq_div 0 1 (by omega)
+
+theorem comp_semi_g2_k_eq_div :
+    Algebra.comp rawSemi (app aConstructor (app genStep2 (Algebra.denote .k))) = div := by
+  rw [rawSemi_eq_a_genStep0_k, genStep0, genStep2, ← handlerGen_zero, ← handlerGen_two,
+    a_gen_sig1, a_gen_sig1]
+  exact comp_sig1_sig1_eq_div 0 2 (by omega)
+
+theorem comp_g1_k_g2_k_eq_div :
+    Algebra.comp (app aConstructor (app genStep1 (Algebra.denote .k)))
+      (app aConstructor (app genStep2 (Algebra.denote .k))) = div := by
+  rw [genStep1, genStep2, ← handlerGen_one, ← handlerGen_two, a_gen_sig1, a_gen_sig1]
+  exact comp_sig1_sig1_eq_div 1 2 (by omega)
+
+theorem comp_g0_g0_g1_g1_eq_div :
+    Algebra.comp (app aConstructor (app genStep0 (app genStep0 (Algebra.denote .k))))
+      (app aConstructor (app genStep1 (app genStep1 (Algebra.denote .k)))) = div := by
+  rw [genStep0, genStep1, ← handlerGen_zero, ← handlerGen_one, a_gen_sig2, a_gen_sig2]
+  exact comp_sig2_sig2_eq_div 0 0 1 1 (by omega) (by omega)
+
+-- Zero-PAIR erasure and envelope rejection for core polynomial casts (1 var).
+
+private def constComp : Nat → Behavior
+  | 0 => I
+  | k + 1 => Algebra.comp (Algebra.denote .k) (constComp k)
+
+private theorem erase_sig1_eq (k : Nat) (x : Behavior) :
+    Hstar.Polynomial.erase (sig1 k) x = Algebra.comp x (constComp k) := by
+  apply ext; intro z
+  rw [Hstar.Polynomial.erase_apply, Behavior.comp_apply]
+  simp only [List.ofFn_succ, List.ofFn_zero, List.reverse_cons, List.reverse_nil,
+    List.nil_append, applyList]
+  congr 1
+  change Hstar.Polynomial.constant k z = app (constComp k) z
+  induction k with
+  | zero => rw [constComp, Hstar.Polynomial.constant, Function.iterate_zero_apply, Behavior.identity_apply]
+  | succ k ih =>
+    rw [constComp, Hstar.Polynomial.constant, Function.iterate_succ_apply', Behavior.comp_apply]
+    change app (Algebra.denote .k) (Hstar.Polynomial.constant k z) = _
+    rw [ih]
+
+theorem erase_g1_k (x : Behavior) :
+    Algebra.comp (app (app aConstructor (app genStep1 (Algebra.denote .k))) x) (Algebra.denote .k) =
+      app rawSemi (Algebra.comp x (Algebra.denote .k)) := by
+  rw [genStep1, ← handlerGen_one, a_gen_sig1]
+  have he := (Hstar.Polynomial.cast (sig1 1)).erase_raw x
+  have hfn (y : Behavior) : Hstar.Polynomial.erase (sig1 1) y = Algebra.comp y (Algebra.denote .k) := by
+    rw [erase_sig1_eq 1 y, constComp, constComp, Algebra.comp_identity]
+  rw [hfn, hfn, ← rawSemi_eq_semiCandidate] at he
+  exact he
+
+theorem envelope_g1_k (x : Behavior) :
+    app (app aConstructor (app genStep1 (Algebra.denote .k))) x = TOP ∨ x ≤ box TOP := by
+  rw [genStep1, ← handlerGen_one, a_gen_sig1]
+  have h := envelope_or_top (c := signatureCode (sig1 1)) (e := box TOP)
+    ⟨1, sig1 1, by
+      congr 1
+      apply ext; intro f
+      simp only [envelope, Finset.univ_unique, Fin.default_eq_zero, Finset.sup_singleton, box_apply]
+      change app (constructorValue (0 : Fin 1) [TOP]) f = app f TOP
+      have hc := constructorValue_apply (0 : Fin 1) [TOP] (fun _ => f)
+      simpa only [List.ofFn_succ, List.ofFn_zero, List.reverse_cons, List.reverse_nil,
+        List.nil_append, applyList] using hc⟩ x
+  simpa only [signatureCast_code] using h
+
+theorem erase_g2_k (x : Behavior) :
+    Algebra.comp (app (app aConstructor (app genStep2 (Algebra.denote .k))) x)
+        (Algebra.comp (Algebra.denote .k) (Algebra.denote .k)) =
+      app rawSemi (Algebra.comp x (Algebra.comp (Algebra.denote .k) (Algebra.denote .k))) := by
+  rw [genStep2, ← handlerGen_two, a_gen_sig1]
+  have he := (Hstar.Polynomial.cast (sig1 2)).erase_raw x
+  have hfn (y : Behavior) :
+      Hstar.Polynomial.erase (sig1 2) y =
+        Algebra.comp y (Algebra.comp (Algebra.denote .k) (Algebra.denote .k)) := by
+    rw [erase_sig1_eq 2 y, constComp, constComp, constComp, Algebra.comp_identity]
+  rw [hfn, hfn, ← rawSemi_eq_semiCandidate] at he
+  exact he
+
+theorem envelope_g2_k (x : Behavior) :
+    app (app aConstructor (app genStep2 (Algebra.denote .k))) x = TOP ∨
+      x ≤ app (app (Algebra.denote .pair) TOP) TOP := by
+  rw [genStep2, ← handlerGen_two, a_gen_sig1]
+  have h := envelope_or_top (c := signatureCode (sig1 2))
+    (e := app (app (Algebra.denote .pair) TOP) TOP)
+    ⟨1, sig1 2, by
+      congr 1
+      apply ext; intro f
+      simp only [envelope, Finset.univ_unique, Fin.default_eq_zero, Finset.sup_singleton, pair_app]
+      change app (constructorValue (0 : Fin 1) [TOP, TOP]) f = app (app f TOP) TOP
+      have hc := constructorValue_apply (0 : Fin 1) [TOP, TOP] (fun _ => f)
+      simpa only [List.ofFn_succ, List.ofFn_zero, List.reverse_cons, List.reverse_nil,
+        List.nil_append, applyList] using hc⟩ x
+  simpa only [signatureCast_code] using h
+
+private theorem envelope_sig2_eq (k0 k1 : Nat) (e0 e1 : Behavior)
+    (he0 : ∀ h0, app e0 h0 = applyList h0 (List.replicate k0 TOP))
+    (he1 : ∀ h1, app e1 h1 = applyList h1 (List.replicate k1 TOP)) :
+    envelope (sig2 k0 k1) = Algebra.comp (Algebra.denote .k) e0 ⊔ app (Algebra.denote .k) e1 := by
+  apply ext; intro h0; apply ext; intro h1
+  rw [sup_app, sup_app, Behavior.comp_apply, k_apply, k_apply, he0, he1]
+  have huniv : (Finset.univ : Finset (Fin 2)) = {0, 1} := by decide
+  rw [envelope, huniv, Finset.sup_insert, Finset.sup_singleton, sup_app, sup_app]
+  have hc0 := constructorValue_apply (0 : Fin 2) (List.replicate k1 TOP)
+    (Fin.cases h1 (Fin.cases h0 Fin.elim0))
+  have hc1 := constructorValue_apply (1 : Fin 2) (List.replicate k0 TOP)
+    (Fin.cases h1 (Fin.cases h0 Fin.elim0))
+  simp only [List.ofFn_succ, List.ofFn_zero, List.reverse_cons, List.reverse_nil,
+    List.nil_append, List.cons_append, applyList, Fin.cases_zero, Fin.cases_succ] at hc0 hc1
+  change app (app (constructorValue (0 : Fin 2) (List.replicate k1 TOP)) h0) h1 ⊔
+    app (app (constructorValue (1 : Fin 2) (List.replicate k0 TOP)) h0) h1 = _
+  rw [hc0, hc1, sup_comm]
+  rfl
+
+theorem erase_g0_g0_k (x : Behavior) :
+    app (Algebra.denote .w)
+        (app (app aConstructor (app genStep0 (app genStep0 (Algebra.denote .k)))) x) =
+      app rawSemi (app (Algebra.denote .w) x) := by
+  rw [genStep0, ← handlerGen_zero, a_gen_sig2]
+  have he := (Hstar.Polynomial.cast (sig2 0 0)).erase_raw x
+  have hfn (y : Behavior) : Hstar.Polynomial.erase (sig2 0 0) y = app (Algebra.denote .w) y := by
+    apply ext; intro z
+    rw [Hstar.Polynomial.erase_apply, copy_apply]
+    simp only [List.ofFn_succ, List.ofFn_zero, List.reverse_cons, List.reverse_nil,
+      List.nil_append, List.cons_append, applyList]
+    rfl
+  rw [hfn, hfn, ← rawSemi_eq_semiCandidate] at he
+  exact he
+
+theorem envelope_g0_g0_k (x : Behavior) :
+    app (app aConstructor (app genStep0 (app genStep0 (Algebra.denote .k)))) x = TOP ∨
+      x ≤ (Algebra.denote .j : Behavior) := by
+  rw [genStep0, ← handlerGen_zero, a_gen_sig2]
+  have h := envelope_or_top (c := signatureCode (sig2 0 0)) (e := Algebra.denote .j)
+    ⟨2, sig2 0 0, by
+      congr 1
+      rw [envelope_sig2_eq 0 0 I I
+        (fun h => by rw [Behavior.identity_apply]; rfl)
+        (fun h => by rw [Behavior.identity_apply]; rfl)]
+      apply ext; intro h0; apply ext; intro h1
+      rw [sup_app, sup_app, Behavior.comp_apply, k_apply, k_apply,
+        Behavior.identity_apply, Behavior.identity_apply, j_apply]⟩ x
+  simpa only [signatureCast_code] using h
+
+theorem erase_g0_g1_k (x : Behavior) :
+    app (app (Algebra.denote .s)
+        (app (app aConstructor (app genStep0 (app genStep1 (Algebra.denote .k)))) x))
+        (Algebra.denote .k) =
+      app rawSemi (app (app (Algebra.denote .s) x) (Algebra.denote .k)) := by
+  rw [genStep0, genStep1, ← handlerGen_zero, ← handlerGen_one, a_gen_sig2]
+  have he := (Hstar.Polynomial.cast (sig2 0 1)).erase_raw x
+  have hfn (y : Behavior) :
+      Hstar.Polynomial.erase (sig2 0 1) y = app (app (Algebra.denote .s) y) (Algebra.denote .k) := by
+    apply ext; intro z
+    rw [Hstar.Polynomial.erase_apply, subs_apply]
+    simp only [List.ofFn_succ, List.ofFn_zero, List.reverse_cons, List.reverse_nil,
+      List.nil_append, List.cons_append, applyList]
+    rfl
+  rw [hfn, hfn, ← rawSemi_eq_semiCandidate] at he
+  exact he
+
+theorem envelope_g0_g1_k (x : Behavior) :
+    app (app aConstructor (app genStep0 (app genStep1 (Algebra.denote .k)))) x = TOP ∨
+      x ≤ (Algebra.denote .k : Behavior) ⊔ inr TOP := by
+  rw [genStep0, genStep1, ← handlerGen_zero, ← handlerGen_one, a_gen_sig2]
+  have h := envelope_or_top (c := signatureCode (sig2 0 1))
+    (e := (Algebra.denote .k : Behavior) ⊔ inr TOP)
+    ⟨2, sig2 0 1, by
+      congr 1
+      rw [envelope_sig2_eq 0 1 I (box TOP)
+        (fun h => by rw [Behavior.identity_apply]; rfl)
+        (fun h => by rw [box_apply]; rfl)]
+      apply ext; intro h0; apply ext; intro h1
+      rw [sup_app, sup_app, sup_app, sup_app, Behavior.comp_apply, k_apply, k_apply, k_apply,
+        Behavior.identity_apply, box_apply, inr_apply]⟩ x
+  simpa only [signatureCast_code] using h
+
+theorem erase_g1_g1_k (x : Behavior) :
+    Algebra.comp (app (Algebra.denote .w)
+        (app (app aConstructor (app genStep1 (app genStep1 (Algebra.denote .k)))) x))
+        (Algebra.denote .k) =
+      app rawSemi (Algebra.comp (app (Algebra.denote .w) x) (Algebra.denote .k)) := by
+  rw [genStep1, ← handlerGen_one, a_gen_sig2]
+  have he := (Hstar.Polynomial.cast (sig2 1 1)).erase_raw x
+  have hfn (y : Behavior) :
+      Hstar.Polynomial.erase (sig2 1 1) y =
+        Algebra.comp (app (Algebra.denote .w) y) (Algebra.denote .k) := by
+    apply ext; intro z
+    rw [Hstar.Polynomial.erase_apply, Behavior.comp_apply, copy_apply]
+    simp only [List.ofFn_succ, List.ofFn_zero, List.reverse_cons, List.reverse_nil,
+      List.nil_append, List.cons_append, applyList]
+    rfl
+  rw [hfn, hfn, ← rawSemi_eq_semiCandidate] at he
+  exact he
+
+theorem envelope_g1_g1_k (x : Behavior) :
+    app (app aConstructor (app genStep1 (app genStep1 (Algebra.denote .k)))) x = TOP ∨
+      x ≤ inl TOP ⊔ inr TOP := by
+  rw [genStep1, ← handlerGen_one, a_gen_sig2]
+  have h := envelope_or_top (c := signatureCode (sig2 1 1)) (e := inl TOP ⊔ inr TOP)
+    ⟨2, sig2 1 1, by
+      congr 1
+      rw [envelope_sig2_eq 1 1 (box TOP) (box TOP)
+        (fun h => by rw [box_apply]; rfl)
+        (fun h => by rw [box_apply]; rfl)]
+      apply ext; intro h0; apply ext; intro h1
+      rw [sup_app, sup_app, sup_app, sup_app, Behavior.comp_apply, k_apply, k_apply,
+        box_apply, box_apply, inl_apply, inr_apply]⟩ x
+  simpa only [signatureCast_code] using h
+
+theorem erase_g0_g2_k (x : Behavior) :
+    app (app (Algebra.denote .s)
+        (app (app aConstructor (app genStep0 (app genStep2 (Algebra.denote .k)))) x))
+        (Algebra.comp (Algebra.denote .k) (Algebra.denote .k)) =
+      app rawSemi (app (app (Algebra.denote .s) x)
+        (Algebra.comp (Algebra.denote .k) (Algebra.denote .k))) := by
+  rw [genStep0, genStep2, ← handlerGen_zero, ← handlerGen_two, a_gen_sig2]
+  have he := (Hstar.Polynomial.cast (sig2 0 2)).erase_raw x
+  have hfn (y : Behavior) :
+      Hstar.Polynomial.erase (sig2 0 2) y =
+        app (app (Algebra.denote .s) y) (Algebra.comp (Algebra.denote .k) (Algebra.denote .k)) := by
+    apply ext; intro z
+    rw [Hstar.Polynomial.erase_apply, subs_apply, Behavior.comp_apply]
+    simp only [List.ofFn_succ, List.ofFn_zero, List.reverse_cons, List.reverse_nil,
+      List.nil_append, List.cons_append, applyList]
+    rfl
+  rw [hfn, hfn, ← rawSemi_eq_semiCandidate] at he
+  exact he
+
+theorem envelope_g0_g2_k (x : Behavior) :
+    app (app aConstructor (app genStep0 (app genStep2 (Algebra.denote .k)))) x = TOP ∨
+      x ≤ (Algebra.denote .k : Behavior) ⊔
+        app (Algebra.denote .k) (app (app (Algebra.denote .pair) TOP) TOP) := by
+  rw [genStep0, genStep2, ← handlerGen_zero, ← handlerGen_two, a_gen_sig2]
+  have h := envelope_or_top (c := signatureCode (sig2 0 2))
+    (e := (Algebra.denote .k : Behavior) ⊔
+      app (Algebra.denote .k) (app (app (Algebra.denote .pair) TOP) TOP))
+    ⟨2, sig2 0 2, by
+      congr 1
+      rw [envelope_sig2_eq 0 2 I (app (app (Algebra.denote .pair) TOP) TOP)
+        (fun h => by rw [Behavior.identity_apply]; rfl)
+        (fun h => by rw [pair_app]; rfl)]
+      apply ext; intro h0; apply ext; intro h1
+      rw [sup_app, sup_app, sup_app, sup_app, Behavior.comp_apply, k_apply, k_apply, k_apply,
+        Behavior.identity_apply, pair_app]⟩ x
+  simpa only [signatureCast_code] using h
+
+-- UNIT = COMP SEMI CB characterization and cover (directly from Hstar.Semi).
+
+private theorem comp_semi_cb_apply_ge_id (x : Behavior) :
+    I ≤ app rawSemi (app (app (Algebra.denote .c) (Algebra.denote .b)) x) := by
+  refine le_trans ?_ (app_mono le_rfl (app_mono le_rfl (_root_.bot_le : BOT ≤ x)))
+  rw [rawSemi_eq_a_genStep0_k, genStep0]
+  have hadm : Algebra.Admissible (box BOT) (Algebra.denote .k) := by
+    apply Algebra.le_of_app_le; intro y
+    change app (Algebra.comp (box BOT) (Algebra.denote .k)) y ≤ app I y
+    rw [Behavior.comp_apply, box_apply, k_apply, Behavior.identity_apply]
+  have h := aBind_instance_le
+    (app (app generatorArrow falseSelector) (Algebra.denote .k))
+    [app (app (Algebra.denote .c) (Algebra.denote .b)) BOT] hadm
+  refine le_trans ?_ h
+  apply Algebra.le_of_app_le; intro f
+  change app I f ≤ app (app (app (app (app (app generatorArrow falseSelector)
+    (Algebra.denote .k)) (box BOT)) (Algebra.denote .k))
+    (app (app (Algebra.denote .c) (Algebra.denote .b)) BOT)) f
+  rw [genArrow_app, falseSelector_apply, k_apply,
+    cb_app, box_apply, Behavior.comp_apply, k_apply, Behavior.identity_apply]
+
+theorem comp_semi_cb_cases (x : Behavior) :
+    app (Algebra.comp rawSemi (app (Algebra.denote .c) (Algebra.denote .b))) x = TOP ∨
+      app (Algebra.comp rawSemi (app (Algebra.denote .c) (Algebra.denote .b))) x = I := by
+  rw [Behavior.comp_apply]
+  have hge := comp_semi_cb_apply_ge_id x
+  rw [rawSemi_eq_semiCandidate] at hge ⊢
+  rcases semiCandidate_range (app (app (Algebra.denote .c) (Algebra.denote .b)) x) with h | h | h
+  · exfalso
+    rw [h] at hge
+    have htop := app_mono hge (le_refl (TOP : Behavior))
+    rw [Behavior.identity_apply, bot_apply] at htop
+    exact _root_.top_ne_bot (htop.antisymm _root_.bot_le)
+  · exact Or.inr h
+  · exact Or.inl h
+
+theorem comp_semi_cb_eq_unit :
+    Algebra.comp rawSemi (app (Algebra.denote .c) (Algebra.denote .b)) =
+      app (app (Algebra.denote .intersection) rawSemi) (app (Algebra.denote .k) I) := by
+  have htop_eq : app (Algebra.comp rawSemi (app (Algebra.denote .c) (Algebra.denote .b))) TOP = TOP := by
+    rcases comp_semi_cb_cases TOP with h | h
+    · exact h
+    · exfalso
+      rw [Behavior.comp_apply, rawSemi_eq_semiCandidate] at h
+      have hcb : app (app (Algebra.denote .c) (Algebra.denote .b)) TOP ≤ I :=
+        (semiCandidate_extensive _).trans_eq h
+      have hti := app_mono (app_mono hcb (le_refl I)) (le_refl (BOT : Behavior))
+      rw [cb_app, Behavior.comp_apply, Behavior.identity_apply, top_apply, Behavior.identity_apply,
+        Behavior.identity_apply] at hti
+      exact _root_.top_ne_bot (hti.antisymm _root_.bot_le)
+  have hcl : IsClosure (Algebra.comp rawSemi (app (Algebra.denote .c) (Algebra.denote .b))) := by
+    apply TypeConstruction.isClosure_of_extensive_idempotent
+    · intro x
+      rcases comp_semi_cb_cases x with h | h
+      · rw [h]; exact _root_.le_top
+      · rw [h]
+        rw [Behavior.comp_apply, rawSemi_eq_semiCandidate] at h
+        have hcb : app (app (Algebra.denote .c) (Algebra.denote .b)) x ≤ I :=
+          (semiCandidate_extensive _).trans_eq h
+        have := app_mono hcb (le_refl I)
+        simpa only [cb_app, Algebra.identity_comp, Behavior.identity_apply] using this
+    · intro x
+      rcases comp_semi_cb_cases x with h | h
+      · rw [h, htop_eq]
+      · rw [h, Behavior.comp_apply]
+        have hcb : app (app (Algebra.denote .c) (Algebra.denote .b)) I = I := by
+          apply ext; intro f; rw [cb_app, Algebra.comp_identity, Behavior.identity_apply]
+        rw [hcb, rawSemi_eq_semiCandidate]
+        exact semiCandidate_identity
+  apply le_antisymm
+  · apply Algebra.le_of_app_le; intro x
+    change app (Algebra.comp rawSemi (app (Algebra.denote .c) (Algebra.denote .b))) x ≤
+      app (app (app (Algebra.denote .intersection) rawSemi) (app (Algebra.denote .k) I)) x
+    rw [intersection_apply]
+    rcases comp_semi_cb_cases x with h | h
+    · rw [h]
+      have hne : ¬ (x ≤ I) := by
+        intro hx
+        have hcb : app (app (Algebra.denote .c) (Algebra.denote .b)) x ≤ I := by
+          apply Algebra.le_of_app_le; intro f
+          change app (app (app (Algebra.denote .c) (Algebra.denote .b)) x) f ≤ app I f
+          rw [cb_app, Behavior.identity_apply]
+          exact (Algebra.comp_mono le_rfl hx).trans_eq (Algebra.comp_identity f)
+        rw [Behavior.comp_apply, rawSemi_eq_semiCandidate] at h
+        have hle := (app_mono (le_refl semiCandidate) hcb).trans_eq semiCandidate_identity
+        rw [h] at hle
+        have hb := app_mono hle (le_refl (BOT : Behavior))
+        rw [top_apply, Behavior.identity_apply] at hb
+        exact _root_.top_ne_bot (hb.antisymm _root_.bot_le)
+      have hsemi : app rawSemi x = TOP := by
+        rw [rawSemi_eq_semiCandidate]
+        rcases semiCandidate_range x with hs | hs | hs
+        · exact (hne ((semiCandidate_extensive x).trans_eq hs |>.trans _root_.bot_le)).elim
+        · exact (hne ((semiCandidate_extensive x).trans_eq hs)).elim
+        · exact hs
+      have hle : app rawSemi x ≤ app (intersection rawSemi (app (Algebra.denote .k) I)) x :=
+        (app_mono le_sup_left (le_closure _ x)).trans (map_closure_le _ x)
+      rwa [hsemi] at hle
+    · rw [h]
+      have hle : app (app (Algebra.denote .k) I) x ≤
+          app (intersection rawSemi (app (Algebra.denote .k) I)) x :=
+        (app_mono le_sup_right (le_closure _ x)).trans (map_closure_le _ x)
+      simpa only [k_apply] using hle
+  · rw [intersection_apply]
+    apply TypeConstruction.closure_le_of_isClosure hcl
+    refine sup_le ?_ ?_
+    · apply Algebra.le_of_app_le; intro x
+      change app rawSemi x ≤ app (Algebra.comp rawSemi (app (Algebra.denote .c) (Algebra.denote .b))) x
+      rcases comp_semi_cb_cases x with h | h
+      · rw [h]; exact _root_.le_top
+      · rw [h]
+        rw [Behavior.comp_apply, rawSemi_eq_semiCandidate] at h
+        have hcb : app (app (Algebra.denote .c) (Algebra.denote .b)) x ≤ I :=
+          (semiCandidate_extensive _).trans_eq h
+        have hx : x ≤ I := by
+          have := app_mono hcb (le_refl I)
+          simpa only [cb_app, Algebra.identity_comp, Behavior.identity_apply] using this
+        rw [rawSemi_eq_semiCandidate]
+        exact (app_mono (le_refl semiCandidate) hx).trans_eq semiCandidate_identity
+    · apply Algebra.le_of_app_le; intro x
+      change app (app (Algebra.denote .k) I) x ≤
+        app (Algebra.comp rawSemi (app (Algebra.denote .c) (Algebra.denote .b))) x
+      rw [k_apply, Behavior.comp_apply]
+      exact comp_semi_cb_apply_ge_id x
+
+theorem comp_semi_cb_cover {f g : Behavior}
+    (hi : app f I ≤ app g I) (htop : app f TOP ≤ app g TOP) :
+    Algebra.comp f (Algebra.comp rawSemi (app (Algebra.denote .c) (Algebra.denote .b))) ≤
+      Algebra.comp g (Algebra.comp rawSemi (app (Algebra.denote .c) (Algebra.denote .b))) := by
+  apply Algebra.le_of_app_le; intro x
+  change app (Algebra.comp f (Algebra.comp rawSemi (app (Algebra.denote .c) (Algebra.denote .b)))) x ≤
+    app (Algebra.comp g (Algebra.comp rawSemi (app (Algebra.denote .c) (Algebra.denote .b)))) x
+  conv_lhs => rw [Behavior.comp_apply]
+  conv_rhs => rw [Behavior.comp_apply]
+  rcases comp_semi_cb_cases x with h | h <;> rw [h]
+  · exact htop
+  · exact hi
+
 end Hstar.Pomagma.GenericTypes

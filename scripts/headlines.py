@@ -940,6 +940,7 @@ SECTIONS = [
         "Hstar.Observation.Behavior.aConstructor_comp_b_b",
         "Hstar.Observation.Behavior.aConstructor_comp_b_comp_b_b",
         "Hstar.Observation.Behavior.comp_aConstructor_comp_cb_cb",
+        "Hstar.Observation.Behavior.comp_aConstructor_k",
         "Hstar.Pomagma.GenericTypes.a_app_generatorArrow",
         "Hstar.Pomagma.GenericTypes.a_comp_arr",
         "Hstar.Pomagma.GenericTypes.a_app_arr",
@@ -948,6 +949,15 @@ SECTIONS = [
         "Hstar.Pomagma.GenericTypes.le_bot_of_generatorArrow_le_bot",
         "Hstar.Pomagma.GenericTypes.top_le_of_top_le_generatorArrow",
         "Hstar.Pomagma.GenericTypes.closedFixedPoint_c_bot_bot",
+        "Hstar.Pomagma.GenericTypes.typeArrow_eq_source",
+        "Hstar.Pomagma.GenericTypes.generatorArrow_eq_typeArrow",
+        "Hstar.Pomagma.GenericTypes.a_generatorArrow_const_dom",
+        "Hstar.Pomagma.GenericTypes.comp_a_generatorArrow_k",
+        "Hstar.Pomagma.GenericTypes.isPolyGen_comp_g0_g1",
+        "Hstar.Pomagma.GenericTypes.isPolyGen_comp_g0_g2",
+        "Hstar.Pomagma.GenericTypes.isPolyGen_comp_g1_g2",
+        "Hstar.Pomagma.GenericTypes.comp_semi_g0_genArrow_eq_div",
+        "Hstar.Pomagma.GenericTypes.comp_semi_cb_eq_unit",
     ]),
 ]
 

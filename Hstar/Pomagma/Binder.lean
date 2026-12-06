@@ -426,4 +426,11 @@ theorem comp_aConstructor_comp_cb_cb : COMP A (COMP CB CB) = TOP := by
     exact le_sup_right
   exact htop.trans hbot
 
+/-- `A ∘ K` applies its argument to TOP, the greatest admissible section. -/
+theorem comp_aConstructor_k : Algebra.comp A K = box TOP := by
+  apply ext
+  intro f
+  rw [comp_apply, box_apply]
+  exact aBind_section f
+
 end Hstar.Observation.Behavior

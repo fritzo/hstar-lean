@@ -11827,6 +11827,18 @@ info: 'Hstar.Observation.Behavior.comp_aConstructor_comp_cb_cb' depends on axiom
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.comp_aConstructor_comp_cb_cb
 /--
+info: Hstar.Observation.Behavior.comp_aConstructor_k : Hstar.Algebra.comp Hstar.Observation.Behavior.aConstructor
+    (Hstar.Algebra.denote Hstar.Term.k) =
+  TOP.box
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.comp_aConstructor_k
+/--
+info: 'Hstar.Observation.Behavior.comp_aConstructor_k' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.comp_aConstructor_k
+/--
 info: Hstar.Pomagma.GenericTypes.a_app_generatorArrow : Hstar.Observation.Behavior.aConstructor.app
     Hstar.Pomagma.GenericTypes.generatorArrow =
   TOP
@@ -11926,4 +11938,139 @@ info: 'Hstar.Pomagma.GenericTypes.closedFixedPoint_c_bot_bot' depends on axioms:
 -/
 #guard_msgs in
 #print axioms Hstar.Pomagma.GenericTypes.closedFixedPoint_c_bot_bot
+/--
+info: Hstar.Pomagma.GenericTypes.typeArrow_eq_source : Hstar.Algebra.denote Hstar.Term.typeArrow =
+  Hstar.Algebra.comp
+    (((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)).app
+      (Hstar.Algebra.denote Hstar.Term.b))
+    (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b))
+      ((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)))
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.typeArrow_eq_source
+/--
+info: 'Hstar.Pomagma.GenericTypes.typeArrow_eq_source' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.typeArrow_eq_source
+/--
+info: Hstar.Pomagma.GenericTypes.generatorArrow_eq_typeArrow : Hstar.Pomagma.GenericTypes.generatorArrow =
+  Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.s)
+    (Hstar.Algebra.comp ((Hstar.Algebra.denote Hstar.Term.b).app (Hstar.Algebra.denote Hstar.Term.s))
+      ((Hstar.Algebra.denote Hstar.Term.b).app
+        ((Hstar.Algebra.denote Hstar.Term.b).app (Hstar.Algebra.denote Hstar.Term.typeArrow))))
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.generatorArrow_eq_typeArrow
+/--
+info: 'Hstar.Pomagma.GenericTypes.generatorArrow_eq_typeArrow' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.generatorArrow_eq_typeArrow
+/--
+info: Hstar.Pomagma.GenericTypes.a_generatorArrow_const_dom : ∀ (c g : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.aConstructor.app
+      ((Hstar.Pomagma.GenericTypes.generatorArrow.app
+            ((Hstar.Algebra.denote Hstar.Term.k).app ((Hstar.Algebra.denote Hstar.Term.k).app c))).app
+        g) =
+    ((Hstar.Algebra.denote Hstar.Term.typeArrow).app c).app (Hstar.Observation.Behavior.aConstructor.app g)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.a_generatorArrow_const_dom
+/--
+info: 'Hstar.Pomagma.GenericTypes.a_generatorArrow_const_dom' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.a_generatorArrow_const_dom
+/--
+info: Hstar.Pomagma.GenericTypes.comp_a_generatorArrow_k : ∀ (h g : Hstar.Observation.Behavior),
+  Hstar.Algebra.comp
+      (Hstar.Observation.Behavior.aConstructor.app ((Hstar.Pomagma.GenericTypes.generatorArrow.app h).app g))
+      (Hstar.Algebra.denote Hstar.Term.k) =
+    Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.k) (Hstar.Observation.Behavior.aConstructor.app g)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.comp_a_generatorArrow_k
+/--
+info: 'Hstar.Pomagma.GenericTypes.comp_a_generatorArrow_k' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.comp_a_generatorArrow_k
+/--
+info: @Hstar.Pomagma.GenericTypes.isPolyGen_comp_g0_g1 : ∀ {g : Hstar.Observation.Behavior},
+  Hstar.Pomagma.GenericTypes.IsPolyGen g →
+    Hstar.Algebra.comp (Hstar.Observation.Behavior.aConstructor.app (Hstar.Pomagma.GenericTypes.genStep0.app g))
+        (Hstar.Observation.Behavior.aConstructor.app (Hstar.Pomagma.GenericTypes.genStep1.app g)) =
+      ((Hstar.Algebra.denote Hstar.Term.intersection).app
+            (Hstar.Observation.Behavior.aConstructor.app (Hstar.Pomagma.GenericTypes.genStep0.app g))).app
+        (Hstar.Observation.Behavior.aConstructor.app (Hstar.Pomagma.GenericTypes.genStep1.app g))
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.isPolyGen_comp_g0_g1
+/--
+info: 'Hstar.Pomagma.GenericTypes.isPolyGen_comp_g0_g1' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.isPolyGen_comp_g0_g1
+/--
+info: @Hstar.Pomagma.GenericTypes.isPolyGen_comp_g0_g2 : ∀ {g : Hstar.Observation.Behavior},
+  Hstar.Pomagma.GenericTypes.IsPolyGen g →
+    Hstar.Algebra.comp (Hstar.Observation.Behavior.aConstructor.app (Hstar.Pomagma.GenericTypes.genStep0.app g))
+        (Hstar.Observation.Behavior.aConstructor.app (Hstar.Pomagma.GenericTypes.genStep2.app g)) =
+      ((Hstar.Algebra.denote Hstar.Term.intersection).app
+            (Hstar.Observation.Behavior.aConstructor.app (Hstar.Pomagma.GenericTypes.genStep0.app g))).app
+        (Hstar.Observation.Behavior.aConstructor.app (Hstar.Pomagma.GenericTypes.genStep2.app g))
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.isPolyGen_comp_g0_g2
+/--
+info: 'Hstar.Pomagma.GenericTypes.isPolyGen_comp_g0_g2' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.isPolyGen_comp_g0_g2
+/--
+info: @Hstar.Pomagma.GenericTypes.isPolyGen_comp_g1_g2 : ∀ {g : Hstar.Observation.Behavior},
+  Hstar.Pomagma.GenericTypes.IsPolyGen g →
+    Hstar.Algebra.comp (Hstar.Observation.Behavior.aConstructor.app (Hstar.Pomagma.GenericTypes.genStep1.app g))
+        (Hstar.Observation.Behavior.aConstructor.app (Hstar.Pomagma.GenericTypes.genStep2.app g)) =
+      ((Hstar.Algebra.denote Hstar.Term.intersection).app
+            (Hstar.Observation.Behavior.aConstructor.app (Hstar.Pomagma.GenericTypes.genStep1.app g))).app
+        (Hstar.Observation.Behavior.aConstructor.app (Hstar.Pomagma.GenericTypes.genStep2.app g))
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.isPolyGen_comp_g1_g2
+/--
+info: 'Hstar.Pomagma.GenericTypes.isPolyGen_comp_g1_g2' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.isPolyGen_comp_g1_g2
+/--
+info: @Hstar.Pomagma.GenericTypes.comp_semi_g0_genArrow_eq_div : ∀ {h : Hstar.Observation.Behavior},
+  Hstar.Pomagma.GenericTypes.IsGenHandler h →
+    Hstar.Algebra.comp Hstar.Observation.Behavior.rawSemi
+        (Hstar.Observation.Behavior.aConstructor.app
+          (Hstar.Pomagma.GenericTypes.genStep0.app
+            ((Hstar.Pomagma.GenericTypes.generatorArrow.app h).app (Hstar.Algebra.denote Hstar.Term.k)))) =
+      Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.comp_semi_g0_genArrow_eq_div
+/--
+info: 'Hstar.Pomagma.GenericTypes.comp_semi_g0_genArrow_eq_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.comp_semi_g0_genArrow_eq_div
+/--
+info: Hstar.Pomagma.GenericTypes.comp_semi_cb_eq_unit : Hstar.Algebra.comp Hstar.Observation.Behavior.rawSemi
+    ((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)) =
+  ((Hstar.Algebra.denote Hstar.Term.intersection).app Hstar.Observation.Behavior.rawSemi).app
+    ((Hstar.Algebra.denote Hstar.Term.k).app (Hstar.Algebra.denote Hstar.Term.identity))
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.comp_semi_cb_eq_unit
+/--
+info: 'Hstar.Pomagma.GenericTypes.comp_semi_cb_eq_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.comp_semi_cb_eq_unit
 end
