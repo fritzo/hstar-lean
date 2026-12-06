@@ -20,6 +20,7 @@ import Hstar.A.Join
 import Hstar.Semi
 import Hstar.AdjointPairs
 import Hstar.Div
+import Hstar.StrictPairCompleteness
 import Hstar.ConjunctionBounds
 import Hstar.GenericHeadTests
 
@@ -409,6 +410,40 @@ theorem nuum_not_le_maybe : ¬ nuumCast ≤ maybeCast := by
   exact inr_top_not_le_inr_identity hh
 
 theorem prood_a : app rawProod aConstructor = aConstructor := rawProod_aConstructor
+
+/-- SEMI rejects every constant function with a nonbottom result. -/
+theorem semi_comp_k : Algebra.comp rawSemi (Algebra.denote .k) = div := by
+  rw [rawSemi_eq_semiCandidate]
+  apply ext
+  intro x
+  rw [Behavior.comp_apply]
+  by_cases hx : x = ⊥
+  · rw [hx, k_bot, semiCandidate_bot, div_bot]
+  rw [div_eq_top_of_ne_bot hx]
+  rcases semiCandidate_range_rule (app (Algebra.denote .k) x) with h | h | h
+  · exact h
+  · have hk : app (Algebra.denote .k) x ≤ Algebra.denote .identity :=
+      (semiCandidate_extensive _).trans_eq h
+    have hxbot : x ≤ ⊥ := by
+      simpa only [k_apply, Behavior.identity_apply] using app_mono hk (le_refl (⊥ : Behavior))
+    exact (hx (le_antisymm hxbot bot_le)).elim
+  · have hxbot : x = ⊥ := by
+      simpa only [k_apply, bot_apply] using congrArg (fun f => app f (⊥ : Behavior)) h
+    exact (hx hxbot).elim
+
+/-- Evaluating a SEMI result at TOP detects every nonbottom input. -/
+theorem tran_semi_top : app (app (Algebra.denote .c) rawSemi) (Top.top : Behavior) = div := by
+  rw [rawSemi_eq_semiCandidate]
+  apply ext
+  intro x
+  rw [tran_apply]
+  by_cases hx : x = ⊥
+  · rw [hx, semiCandidate_bot, bot_apply, div_bot]
+  rw [div_eq_top_of_ne_bot hx]
+  rcases semiCandidate_range_rule x with h | h | h
+  · rw [h, top_apply]
+  · rw [h, Behavior.identity_apply]
+  · exact (hx h).elim
 
 theorem div_comp_semi : Algebra.comp div rawSemi = div := by
   rw [rawSemi_eq_semiCandidate]
