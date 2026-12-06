@@ -1,37 +1,70 @@
 # Generic type-rule prototype
 
 The source is in the sibling checkout at `pomagma/theory/types2.theory`.
-It is included in `make lean-test` and in the experimental `skja2`
-Surveyor theory. Every source theory file shares the single `verify_rule`
-tactic in `PomagmaVerify.Rules`. The new database predicates are unary,
-with negated counterparts added selectively (`NADDITIVE`, `NISCTOR`,
-`NISNULLARYCHOICE`) where contrapositive Horn clauses carry deductive value.
-Existing order and application symbols still take two arguments.
+It is included in `make lean-test` and in the `skja2` Surveyor theory.
+Every source theory file shares the single `verify_rule` tactic in
+`PomagmaVerify.Rules`.
+
+The theory uses six type-level nullary combinators (`ARROW`, `GENARROW`,
+`G0`, `G1`, `G2`, `MU`) and eight unary predicates (`ADDITIVE`,
+`NADDITIVE`, `CLOSURESTEP`, `COV`, `CONTRA`, `CASTGEN`, `ISGENHANDLER`,
+`ISPOLY`), replacing the earlier paired-code and `IS*` certificate
+predicates (`TYPEVAR`, `TYPELIT`, `TYPEARR`, `CODEGEN`, `EXACT`, `CODE`,
+`CODEPAIR`, `SIMPLECODE`, and the 13 `IS*` relations). Every rule in
+`types2.theory` has at most two free variables (no cubic rules) and uses
+no `PAIR`-wrapped certificates. Existing order and application symbols
+still take two arguments.
 
 ## Soundness
 
 The verifier interprets each source sequent over the concrete contextual
 observation model, translates binders through Pomagma's abstraction
 translator, and checks the resulting Lean theorem and its axiom set.
-A certificate describes a particular term in that interpretation.
-For example, a head-repair certificate names the source head, the
-signature, and the result of the checked repair function. A range cover
-provides an explicit list of parameterized families that cover every
-cast output. A pair at an existing application or composition node can
-carry several fields without requiring a dense binary predicate.
-Certificate creation and propagation in a running Surveyor are separate
-from the source audit.
 
-The implementation is in [GenericTypes.lean](../Hstar/Pomagma/GenericTypes.lean).
-[GenericTypeExamples.lean](../Hstar/Pomagma/GenericTypeExamples.lean)
-certifies finite family covers for all nine legacy comparison casts.
-The examples use the existing proved range statements to validate the
-covers. The generic comparison rule itself uses only its cover premise
-and the comparison of the packed probes.
+The source-facing Lean definitions and theorems are in
+[GenericTypes.lean](../Hstar/Pomagma/GenericTypes.lean) (and
+[Binder.lean](../Hstar/Pomagma/Binder.lean) for `a.theory`):
+
+- **Function and generator arrows**: `ARROW` (`Algebra.denote .typeArrow`)
+  supplies closure, additivity, strictness, and `CLOSURESTEP` laws for
+  function types. `GENARROW` (`generatorArrow`) lifts arrows into
+  admissible-pair generators, with constant-domain lifting
+  (`a_generatorArrow_const_dom`), right-projection shift
+  (`comp_a_generatorArrow_k`), and BOT/TOP reflection.
+- **Polynomial generator steps**: `G0` (`genStep0 = GENARROW F`),
+  `G1` (`genStep1 = GENARROW (K B)`), and
+  `G2` (`genStep2 = GENARROW (K (B o B))`) build raw polynomial cast
+  generators directly without pair wrapping (`G0 K` for `SEMI`,
+  `G1 K` for `BOOX`, `G2 K` for `PROOD`, `G0 (G0 K)` for `BOOOL`,
+  `G0 (G1 K)` for `MAAYBE`, `G1 (G1 K)` for `SUUM`, `G0 (G2 K)` for
+  `LIST_LAYER`).
+- **Flat inductive predicates**: `ISGENHANDLER` (`IsGenHandler`) tracks
+  handler arities 0, 1, 2, 3, ... (`F`, `K B`, `K (B o B)`, and inductive
+  composition with `B`), driving cross-arity `DIV` composition laws
+  (`a_genStep_comp_div`, `a_genStep2_comp_div`). `ISPOLY` (`IsPolyGen`)
+  inductively certifies polynomial generators from `K` via `G0`/`G1`/`G2`,
+  driving same-handler-count `COMP = P` intersection laws and constructor
+  inhabitation.
+- **Flat erasure, envelopes, and `UNIT`**: Zero-`PAIR` erasure and
+  envelope-rejection laws cover `G1 K`, `G2 K`, `G0 (G0 K)`, `G0 (G1 K)`,
+  `G1 (G1 K)`, and `G0 (G2 K)` directly. `UNIT` is represented without an
+  extra nullary as `COMP SEMI CB` (`comp_semi_cb_eq_unit`,
+  `comp_semi_cb_cases`, `comp_semi_cb_cover`).
+- **Closures and `MU`**: `COMP V P = P` (`comp_closure_intersection`),
+  `COMP V MU = MU` (`comp_closure_closedFixedPoint`),
+  `APP f (APP MU f) <= APP MU f` (`app_closedFixedPoint_le`), and
+  `APP f I <= APP MU f` (`app_identity_le_closedFixedPoint`), alongside
+  `CLOSURESTEP` unfolding and least-prefixed-closure induction.
 
 The [generator closure criterion](a-generator-closure.md#pairwise-composition-and-source-rules)
-adds rules for composition of additive casts and for closure of certified
-covariant or contravariant generators whose casts preserve binary joins.
+supplies `COV`/`CONTRA`/`ADDITIVE` closure and composition rules for
+general `CASTGEN` generators. [GenericTypes.lean](../Hstar/Pomagma/GenericTypes.lean)
+and [GenericTypeExamples.lean](../Hstar/Pomagma/GenericTypeExamples.lean)
+also retain the general semantic theorems for arbitrary finite polynomial
+signatures: exact erasure envelopes, finite head repair, exact range
+covers for all nine legacy comparison casts, and the finite DIV
+compatibility test specialized to all 24 polynomial-to-polynomial DIV
+equations in `types.theory`.
 
 ## Completeness and migration
 
@@ -52,26 +85,19 @@ covariant or contravariant generators whose casts preserve binary joins.
   joins.
 - Raw polynomial composition has an exact finite test for absorption
   to DIV, the cast that maps every nonbottom value to the greatest
-  behavior. Equal handler counts also have a commutation rule.
-- Type application is sound for one bound variable and arbitrary
-  closure literals. The primitive typing rules supply a basis for
-  simple codes. Closure, strictness, and join preservation of raw
-  generators use their separate structural certificate.
-- The recursive rules derive closure, unfolding under closure
-  preservation, fixed-point membership under a preserved closure
-  invariant, and guarded constructor equations. Deriving the named
-  numeral definitions, their exact successor and predecessor
-  reconstruction laws, and their exceptional operations solely from
-  this interface is a separate migration check.
+  behavior. Equal handler counts also have a commutation and intersection
+  (`COMP = P`) rule.
+- The recursive rules derive closure, prefixedness (`f (MU f) <= MU f`,
+  `f I <= MU f`), unfolding under `CLOSURESTEP`, and leastness among
+  closures prefixed by `f`. Deriving the named numeral definitions, their
+  exact successor and predecessor reconstruction laws, and their
+  exceptional operations solely from this interface is a separate
+  migration check.
 
-This is completeness of particular semantic interfaces. Full derivability
-of every legacy clause would also require explicit alias bridges and
-proofs of certificate availability for the legacy definitions. The
-existing theory is retained as a regression suite. The combined audit
-does not establish that removing it preserves Surveyor's observable
-inferences. In particular, source checking does not show that a required
-application node is present in a bounded graph, or that the runtime
-scheduler finds all applicable certificate instances.
+The legacy `types.theory` is retained as a regression suite. Source
+checking verifies semantic soundness over `Behavior`; it does not by
+itself guarantee that a given subterm falls within a bounded Surveyor
+E-graph's PCFG sampling frontier.
 
 ## Review commands
 
@@ -84,24 +110,14 @@ POMAGMA_COMPILER_TARGET=micro python -m pomagma.compiler test-compile pomagma/th
 ```
 
 The last command prints the inference programs without running Surveyor.
-The parser test checks the application rule's two premises (`CODEPAIR` and
-the `LESS` bound on the arrow cast) and the conclusions of the range
-clauses. Each ordinary Horn sequent has one conclusion. The displayed range
-sequents use several alternatives.
+`lean_test.py` checks that `types2.theory` stays within the `skja2`
+signature and has no rules with more than two free variables.
 
-The combined audit passed 543 sequents, including all `types2.theory` entries
-(defining equations, `TYPEARR`/`GENARROW` boundary and `A`-collapse laws,
-`CODEGEN ∘ TYPEARR` bridges to `GENARROW`, `GENARROW` BOT/TOP reflection,
-`MU C BOT BOT = BOT`, `ADDITIVE` base cases and closure, `CASTGEN` propagation
-over joinable `CODE`s, signature hierarchy bridges, and `W`/`B`/`C`/`S`
-combinator rules), plus `W DIV = DIV` in `closures.theory` and the `A` arity
-mismatch equations in `a.theory`. The parser and compiler
-tests passed, including `backend_test.py` optimization of `types2.theory`.
-A focused Lean regression also specializes the compatibility test to the 24
-polynomial-to-polynomial DIV equations in `types.theory`. These checks leave
-the legacy file and all Surveyor configuration files in place.
-
-The reducer validation suite also discovers `types2.theory`. Code casts
-are spelled as applications of `A` to a generator in the source, and the
-new prototype constants are listed in the reducer's `SKIP_VALIDATION` set.
-Lean checks the defining equations, conditional rules, and cast laws.
+The combined audit passed 548 sequents (0 failed), including all
+`types2.theory` entries, `Y CB = I` in `sk.theory`, `W DIV = DIV` in
+`closures.theory`, and `COMP A K = APP CI TOP`, `COMP A B = APP CI TOP`,
+`APP A WB = TOP`, and the `A` arity mismatch equations in `a.theory`.
+The reducer validation suite discovers `types2.theory`; its six type-level
+nullaries (`ARROW`, `GENARROW`, `G0`, `G1`, `G2`, `MU`) are listed in
+`SKIP_VALIDATION` while Lean audits all defining equations, conditional
+rules, and cast laws.

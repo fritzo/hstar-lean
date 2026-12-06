@@ -122,6 +122,10 @@ passed and 0 failed.
 | `EQUAL Y APP COMP APP S I APP W I COMP APP S I APP W I` | `leastFixedPoint_eq_turing` |
 | `EQUAL APP Y CB I` | `leastFixedPoint_cb` |
 
+The subsequent `types2.theory` overhaul and `a.theory` additions (`COMP A K = APP CI TOP`,
+`COMP A B = APP CI TOP`, `APP A WB = TOP`) bring the combined audit to 548 passed and
+0 failed; see [the generic type-rule notes](pomagma-types2.md).
+
 For uniqueness, the equation gives both the lower bound by operational
 leastness and an upper bound by every finite unfolding from TOP. A
 finite Böhm readback inherits the upper bounds. Substituting a wide
