@@ -1565,6 +1565,68 @@ theorem typeArrow_closureStep_left {b : Behavior} (hb : IsClosure b) :
   rw [tran_apply]
   exact ha.arrow hb
 
+theorem typeArrow_closureStep_diag :
+    PreservesClosures (app (Algebra.denote .w) (Algebra.denote .typeArrow)) := by
+  intro t ht
+  rw [copy_apply]
+  exact ht.arrow ht
+
+theorem typeArrow_closureStep_subs {f g : Behavior}
+    (hf : PreservesClosures f) (hg : PreservesClosures g) :
+    PreservesClosures
+      (app (app (Algebra.denote .s) (Algebra.comp (Algebra.denote .typeArrow) f)) g) := by
+  intro t ht
+  rw [subs_apply, Behavior.comp_apply]
+  exact (hf t ht).arrow (hg t ht)
+
+private theorem rawSemi_apply_of_isClosure {t : Behavior} (ht : IsClosure t) :
+    app rawSemi t = I ∨ app rawSemi t = TOP := by
+  have hi : I ≤ t := by
+    apply Algebra.le_of_app_le; intro x
+    change app I x ≤ app t x
+    rw [Behavior.identity_apply]
+    exact ht.extensive x
+  have hge : I ≤ app rawSemi t := by
+    rw [rawSemi_eq_semiCandidate]
+    exact semiCandidate_identity.symm.le.trans (app_mono le_rfl hi)
+  rw [rawSemi_eq_semiCandidate] at hge ⊢
+  rcases semiCandidate_range t with h | h | h
+  · rw [h] at hge
+    have hb := app_mono hge (le_refl TOP)
+    rw [Behavior.identity_apply, bot_apply] at hb
+    exact (_root_.top_ne_bot (hb.antisymm _root_.bot_le)).elim
+  · exact Or.inl h
+  · exact Or.inr h
+
+private theorem isClosure_top : IsClosure (TOP : Behavior) :=
+  TypeConstruction.isClosure_of_extensive_idempotent
+    (fun _ => by rw [top_apply]; exact _root_.le_top)
+    (fun _ => by rw [top_apply, top_apply])
+
+theorem closureStep_semi : PreservesClosures rawSemi := by
+  intro t ht
+  rcases rawSemi_apply_of_isClosure ht with h | h
+  · rw [h]; exact TypeConstruction.isClosure_identity
+  · rw [h]; exact isClosure_top
+
+theorem closureStep_tran_semi {a : Behavior} (ha : IsClosure a) :
+    PreservesClosures (app (app (Algebra.denote .c) rawSemi) a) := by
+  intro t ht
+  rw [tran_apply]
+  rcases rawSemi_apply_of_isClosure ht with h | h
+  · rw [h, Behavior.identity_apply]; exact ha
+  · rw [h, top_apply]; exact isClosure_top
+
+theorem closureStep_subs_semi {f g : Behavior}
+    (hf : PreservesClosures f) (hg : PreservesClosures g) :
+    PreservesClosures
+      (app (app (Algebra.denote .s) (Algebra.comp rawSemi f)) g) := by
+  intro t ht
+  rw [subs_apply, Behavior.comp_apply]
+  rcases rawSemi_apply_of_isClosure (hf t ht) with h | h
+  · rw [h, Behavior.identity_apply]; exact hg t ht
+  · rw [h, top_apply]; exact isClosure_top
+
 theorem closureStep_comp {f g : Behavior} (hf : PreservesClosures f) (hg : PreservesClosures g) :
     PreservesClosures (Algebra.comp f g) := by
   intro t ht
