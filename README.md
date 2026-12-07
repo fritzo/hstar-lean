@@ -63,10 +63,8 @@ input.
 
 Typed payload closures also commute with their matching raw polynomial
 cast. Their composite is a closure, and the resulting finite recursive
-Scott numeral cast unfolds without an outer V. The
-[operational task audit](doc/operational-task-audit.md) also records checked
-DIV shortcuts, binder commutation, beta-stable fusion syntax, and two
-counterexamples to proposed rejection and recursion laws.
+Scott numeral cast unfolds without an outer V (`Polynomial/Payloads.lean`,
+`Archive/ScottNumeralClosure.lean`).
 
 For hereditary arrow binding, the raw A cast is now proved to fix every
 finite simply typed lambda-join term of its type. The exact Church numeral
@@ -166,22 +164,17 @@ the copy/join seed has orientation `(W,joinArgs)`.
 
 ## Proof and further questions
 
-The [proof plan](doc/proof-plan.md) records the completed basic type milestone
-and future questions. [Basic type organization](doc/basic-types.md) describes
-the shared proof interfaces and boundaries for generic dispatch. The
+[Basic type organization](doc/basic-types.md) describes the shared proof
+interfaces and boundaries for generic dispatch. The
 [A review guide](doc/a-review.md) gives the current proof dependencies and
-reproduction commands. The [historical A argument](doc/a-proof.md)
-records the earlier dependency plan. The [SEMI review checkpoint](doc/review-checkpoint.md)
-and [archived development history](doc/proof-history.md) retain prior milestones.
-The [module guide](doc/modules.md) indexes the library, and the generated
-[module index](doc/module-index.md) lists every module in dependency order.
+reproduction commands. The generated [module index](doc/module-index.md)
+lists every module in dependency order, and [todo.md](doc/todo.md) tracks
+remaining open tasks.
 
 The original `Term.generatedPairs` and extended `Term.extendedPairs` are
 finite SKJ terms proved below A. Equality of either candidate with A remains
 open; the completed proof uses `Term.aConstructor` instead. No refutation of
-their supremum coverage is claimed. See [pair decomposition](doc/pair-decomposition.md)
-and [callback reconstruction](doc/callback-reconstruction.md) for the separate
-open reconstruction questions.
+their supremum coverage is claimed.
 
 The SKJ laws on arbitrary completed elements, comparison with a specified
 Scott/D∞ model, and equality with the dissertation's `Simple` remain

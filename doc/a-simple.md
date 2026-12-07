@@ -33,8 +33,7 @@ together with composition and conjugation.
   marker in the new field and applies the marker's retraction to that
   field. On a section value it gives `r' (s' BOT) = BOT`. On an operand
   whose field does not forward its variable, it gives TOP. The check
-  is the obligation `SEMI (λz. N) BOT` of the
-  [generic retraction rule](a-reduction.md).
+  is the forwarding obligation `SEMI (λz. N) BOT` of the generic retraction rule.
 
 The type-raising variant replaces the seed by
 `⟨λu. u I | DIV (u BOT), λx k. k x⟩`, whose DIV part is an arity test.

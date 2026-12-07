@@ -76,5 +76,5 @@ proofs use operational leastness and finite observations directly. A
 comparison with a specified Scott/D∞ model remains open; see
 [completed-observations.md](completed-observations.md).
 
-The next concrete interface is P and its prefixed-point characterization,
-for use in disambiguated algebraic types; see the [active plan](proof-plan.md).
+`Hstar/TypeIntersection.lean` defines `P` and its prefixed-point
+characterization for disambiguated algebraic types.

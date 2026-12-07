@@ -42,9 +42,7 @@ Hstar.Observation.Completion.aConstructor_eq_A :
    `GenericABind/ConcreteAdequacy.lean` proves closed-program adequacy,
    including nested and higher-order uses of A.
 
-The historical [certificate implementation](quoted-enumerator.md) can
-be reviewed at revision `a96feb6`. `A_eq_sSup_adaptivePairs` remains
-an independent density theorem.
+`A_eq_sSup_adaptivePairs` remains an independent density theorem.
 
 ## Reproduction
 

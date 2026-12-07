@@ -1,11 +1,10 @@
 # Basic type proof guide
 
-The concrete rules of Pomagma's `types.theory` have checked counterparts,
-including the recursive numeral rules. Import `Hstar.BasicTypes` for the
-full interface. [types-review.md](types-review.md) maps the source rules to
-exact theorem names and reproduction commands; [polymorphic-types.md](polymorphic-types.md)
-explains the raw polynomial proofs. The [active plan](proof-plan.md) records
-current status and the boundaries of future generalization.
+The basic type rules have checked counterparts, including the recursive
+numeral rules. Import `Hstar.BasicTypes` for the full interface.
+[types-review.md](types-review.md) maps the rules to exact theorem names
+and reproduction commands; [polymorphic-types.md](polymorphic-types.md)
+explains the raw polynomial proofs.
 
 ## Module boundaries
 

@@ -2,9 +2,8 @@
 
 ## Establish the target
 
-- Read `README.md`, `doc/proof-plan.md`, and the target definitions. Find
-  reusable results in `doc/modules.md` and the generated
-  `doc/module-index.md`.
+- Read `README.md`, `doc/todo.md`, and the target definitions. Find
+  reusable results in the generated `doc/module-index.md`.
 - State the exact Lean target, hypotheses, and semantic scope. Distinguish
   candidate completeness from definability, and a definable upper bound
   from equality with the specified completed supremum.
