@@ -1,5 +1,8 @@
 name = "hstar"
 version = "0.1.0"
+description = "Formalizing the untyped nondeterministic lambda-join-calculus (SKJ) and Scott's types as closures in Lean 4"
+keywords = ["lambda-calculus", "combinatory-logic", "types-as-closures", "hstar", "domain-theory"]
+license = "Apache-2.0"
 defaultTargets = ["Hstar"]
 testDriver = "hstarTest"
 

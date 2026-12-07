@@ -287,6 +287,7 @@ public import Hstar.Pair.HeadJoin
 public import Hstar.Pair.HeadState
 public import Hstar.Pair.JoinObstruction
 public import Hstar.Pair.Reconstruction
+public import Hstar.Paper
 public import Hstar.PaperExamples
 public import Hstar.PartialPolynomialTypes
 public import Hstar.PartrecCompiler
