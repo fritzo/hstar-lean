@@ -1905,6 +1905,19 @@ theorem fixes_g1_genArrow_inl {h : Behavior} (hh : Fun false h) (x : Behavior) :
       (Behavior.identity_apply _)
   · exact (castGen_closure (castGen_genStep1 (cast_arrow hh cast_ret))).extensive _
 
+theorem fixes_genArrow_g1_inr {h : Behavior} (hh : Fun false h) (x : Behavior) :
+    app (app aConstructor (app (app generatorArrow h) (app genStep1 (Algebra.denote .k))))
+      (inr x) = inr x := by
+  apply le_antisymm
+  · apply (aConstructor_head_le_iff _ [inr x] _).mpr
+    intro r s hrs
+    apply le_of_app_le; intro f; apply le_of_app_le; intro g
+    change app (app (app (app (app (app (app generatorArrow h) _) r) s) (inr x)) f) g ≤ _
+    rw [genArrow_app, genStep1, genArrow_app, k_apply, k_apply, inr_apply, inr_apply, b_eval]
+    exact (Behavior.comp_apply r s (app g x) ▸ app_mono hrs (le_refl (app g x))).trans_eq
+      (Behavior.identity_apply _)
+  · exact (castGen_closure (cast_arrow hh (castGen_genStep1 cast_ret))).extensive _
+
 -- Disjoint polynomial compositions (= DIV) over IsGenHandler (1 var, zero PAIRs).
 
 private theorem comp_sig1_sig2_eq_div (k k0 k1 : Nat) (hne : k0 ≠ k + 1) :
