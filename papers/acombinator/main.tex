@@ -118,7 +118,7 @@ its order of behaviors. Section~\ref{sec:por} defines parallel-or and
 compares definability with Plotkin's model, and Section~\ref{sec:range}
 shows how join breaks the range property. Section~\ref{sec:A} defines $\A$,
 states the main theorem and the laws of $\A$, and constructs the polynomial
-types and the binder. Section~\ref{sec:closures} recalls $\V$ and derives
+types and polymorphism. Section~\ref{sec:closures} recalls $\V$ and derives
 the remaining types, and Section~\ref{sec:inhabited} treats inhabited types
 and propositions. The
 reduction rules are in Appendix~\ref{sec:generic} and the proofs are
@@ -185,14 +185,14 @@ do not accept to $\top$.
 %% ---------------------------------------------------------------------
 \section{Parallel-or and Plotkin's model}\label{sec:por}
 
-The booleans are $\K$ and $\Fc=\K\,\I$. The pure terms $\lambda x\,y.\,x\,\K\,y$
-and $\lambda x\,y.\,y\,\K\,x$ both compute OR on these two values. The first
+The booleans are $\K$ and $\Fc=\K\,\I$. The pure terms $\lambda x, y.\,x\,\K\,y$
+and $\lambda x, y.\,y\,\K\,x$ both compute OR on these two values. The first
 inspects $x$ first and the second inspects $y$ first, so the first diverges at
 $(\bot,\K)$ and the second diverges at $(\K,\bot)$.
 
 \begin{proposition}[No greatest pure OR]\label{prop:pure-or}
 No term built from $\Sc$ and $\K$ that computes OR on $\K$ and $\Fc$ lies above
-both $\lambda x\,y.\,x\,\K\,y$ and $\lambda x\,y.\,y\,\K\,x$.
+both $\lambda x, y.\,x\,\K\,y$ and $\lambda x, y.\,y\,\K\,x$.
 \end{proposition}
 
 Such a term would diverge at $(\bot,\bot)$ and converge at $(\bot,\K)$ and
@@ -207,7 +207,7 @@ PCF with parallel conditionals, which define parallel-or, and the model becomes
 fully abstract~\cite[Thm.~4.3]{plotkin1977lcf}. We add join instead.
 Parallel-or is then the term
 \begin{equation}\label{eq:por}
-  \mathrm{por} \;=\; \lambda x\,y.\ x\,\K\,y \,\sqcup\, y\,\K\,x ,
+  \mathrm{por} \;=\; \lambda x, y.\ x\,\K\,y \,\sqcup\, y\,\K\,x ,
 \end{equation}
 whose values on $\bot,\K,\Fc$ are exactly those of Plotkin's Table~1.
 Plotkin's parallelism excludes inconsistent results in parallel computations.
@@ -223,10 +223,10 @@ closed terms, and let $\mathcal{P}_{a\to b}$ be the continuous functions from
 $\mathcal{P}_a$ to $\mathcal{P}_b$. A closed term is represented by its Scott
 code,
 \[
-  \ulcorner\Sc\urcorner = \lambda s\,k\,j\,a.\,s,\quad
-  \ulcorner\K\urcorner = \lambda s\,k\,j\,a.\,k,\quad
-  \ulcorner\J\urcorner = \lambda s\,k\,j\,a.\,j,\quad
-  \ulcorner x\,y\urcorner = \lambda s\,k\,j\,a.\,a\,\ulcorner x\urcorner\,\ulcorner y\urcorner .
+  \ulcorner\Sc\urcorner = \lambda s, k, j, a.\,s,\quad
+  \ulcorner\K\urcorner = \lambda s, k, j, a.\,k,\quad
+  \ulcorner\J\urcorner = \lambda s, k, j, a.\,j,\quad
+  \ulcorner x\,y\urcorner = \lambda s, k, j, a.\,a\,\ulcorner x\urcorner\,\ulcorner y\urcorner .
 \]
 A behavior \emph{realizes} a ground value when it is that boolean or code, or
 is $\bot$ for the undefined value. It realizes $\varphi\in\mathcal{P}_{a\to b}$
@@ -263,7 +263,7 @@ the only addition. The join over all codes is the recursive term
   \mathrm{each}\,f \;=\; f\,\ulcorner\Sc\urcorner \sqcup f\,\ulcorner\K\urcorner
   \sqcup f\,\ulcorner\J\urcorner \sqcup
   \mathrm{each}\,\bigl(\lambda x.\,\mathrm{each}\,(\lambda y.\,
-  f\,(\lambda s\,k\,j\,a.\,a\,x\,y))\bigr),
+  f\,(\lambda s, k, j, a.\,a\,x\,y))\bigr),
 \]
 and Plotkin's $\exists$ is realized by
 \begin{equation}\label{eq:exists}
@@ -355,18 +355,17 @@ $\pair{r}{s} = \lambda f.\,f\,r\,s$ for the pair, and define
   \A \;=\; \bigsqcup\,\{\pair{r}{s} \mid r\circ s \obsle \I\}.
 \end{equation}
 Applied to a function $g$ of two arguments, $\A\,g$ is the join of $g\,r\,s$
-over all admissible pairs. We also write it as a binder,
-\begin{equation}\label{eq:binder}
-  \A\,r\,s.\,M \;=\; \A\,(\lambda r\,s.\,M)
-     \;=\; \bigsqcup_{r\circ s\,\obsle\,\I} M .
+over all admissible pairs:
+\begin{equation}\label{eq:Abind}
+  \A\,\lambda r, s.\,M \;=\; \bigsqcup_{r\circ s\,\obsle\,\I} M .
 \end{equation}
-In this notation $\ty{Semi} = \lambda f.\,\A\,r\,s.\,r\circ f\circ s$.
+In this notation $\ty{Semi} = \lambda f.\,\A\,\lambda r, s.\,r\circ f\circ s$.
 
 The two surprises named in the introduction are these. The first is that
 the supremum is not $\top$. The admissible pairs include $\pair{\Div}{\bot}$
 and $\pair{\bot}{\top}$, whose components are far from inverse, and a join
 of pairs is not a pair of joins. Yet composing the two components of $\A$
-gives exactly the identity, $\A\,r\,s.\,r\circ s = \I$ \eqref{eq:AB}. The
+gives exactly the identity, $\A\,\lambda r, s.\,r\circ s = \I$ \eqref{eq:AB}. The
 second is that the supremum is definable, by the least fixed point
 \eqref{eq:Afp}, a two-line term built from pairing, recursion, join, $\top$
 and $\bot$. Theorem~\ref{thm:main} states both, and characterizes $\A$ by
@@ -408,14 +407,14 @@ arguments in nested pairs. A retraction decodes a section by supplying
 $\top$ and discarding it with $\K$, and it checks each field with a pair
 taken from $\A$ itself. An operand of the wrong shape meets $\top$ in
 the decoder and is rejected. The term does not use $\Div$; conversely
-$\A\,\K=\A\,r\,s.\,r=\Div$, the greatest admissible retraction. The
+$\A\,\K=\A\,\lambda r, s.\,r=\Div$, the greatest admissible retraction. The
 construction also explains why the $\Pi^0_2$ index set causes no
 difficulty: $\A$ is already the supremum of one explicit pair of each
 width, widened from $\pair{\I}{\I}$ (Corollary~\ref{cor:basis}). The
 clauses characterize $\A$ independently of this construction. They were used
 as inference rules in an automated equational reasoner~\cite{pomagma}
-before they were known to be complete, and the binder laws of
-Section~\ref{sec:A} are derived from them. The theorems have been checked
+before they were known to be complete, and the equational laws of
+Section~\ref{sec:laws} are derived from them. The theorems have been checked
 by the kernel of Lean~4~\cite{demoura2021lean}.\footnote{The development,
 with a map from statements to declarations, is at
 \url{https://github.com/fritzo/hstar-lean}. See Appendix~\ref{app:lean}.}
@@ -426,7 +425,7 @@ Write $\B\,f\,g = f\circ g$, and consider the following clauses on an
 unknown $a\in\D$, for all $f,g,r,s\in\D$:
 \begin{align}
   a\,\B &\obsle \I \tag{Comp}\label{horn:comp}\\
-  a\,(\lambda r\,s.\ g\,(f\,r\,s)) &\obsle g\,(a\,f) \tag{Nat}\label{horn:nat}\\
+  a\,(\lambda r, s.\ g\,(f\,r\,s)) &\obsle g\,(a\,f) \tag{Nat}\label{horn:nat}\\
   r\circ s\obsle \I &\;\Longrightarrow\; \pair{r}{s}\obsle a. \tag{Pair}\label{horn:pair}
 \end{align}
 These are universal Horn clauses in the first-order language of
@@ -441,8 +440,8 @@ Let $\Afp$ be the least fixed point
 \begin{equation}\label{eq:Afp}
 \begin{aligned}
   \Afp = \Y\,\lambda a.\ & \pair{\I}{\I}\\
-  {}\sqcup{} & a\,\bigl(\lambda r\,s.\ \pair{\lambda u.\ r\,(u\,\top)\,\K
-      \sqcup a\,(\lambda r'\,s'.\ r\,(u\,(s'\,\bot))\,(\K\,r'))}{\lambda x\,y.\ s\,\pair{x}{y}}\bigr),
+  {}\sqcup{} & a\,\bigl(\lambda r, s.\ \pair{\lambda u.\ r\,(u\,\top)\,\K
+      \sqcup a\,(\lambda r', s'.\ r\,(u\,(s'\,\bot))\,(\K\,r'))}{\lambda x, y.\ s\,\pair{x}{y}}\bigr),
 \end{aligned}
 \end{equation}
 explained in Appendix~\ref{sec:small-a}. For every $a\in\D$ the following are equivalent:
@@ -525,9 +524,9 @@ The term \eqref{eq:Afp} also gives a countable basis for the head rule.
 Let $r_0=s_0=\I$, and widen with $a=\A$:
 \[
   r_{n+1} = \lambda u.\ r_n\,(u\,\top)\,\K \sqcup
-    \A\,r'\,s'.\ r_n\,(u\,(s'\,\bot))\,(\K\,r'),
+    \A\,\lambda r', s'.\ r_n\,(u\,(s'\,\bot))\,(\K\,r'),
   \qquad
-  s_{n+1} = \lambda x\,y.\ s_n\,\pair{x}{y}.
+  s_{n+1} = \lambda x, y.\ s_n\,\pair{x}{y}.
 \]
 Thus $s_n\,x\,y_1\ldots y_n = \pair{\ldots\pair{\pair{x}{y_1}}{y_2}\ldots}{y_n}$.
 
@@ -548,54 +547,54 @@ A fourth description, by reduction, is Theorem~\ref{thm:generic}. It is
 stated separately because it refers to an extension of the calculus,
 whereas (a)--(c) refer only to elements of $\D$ and $\Dhat$.
 
-\subsection{$\A$ as a binder}\label{sec:laws}
+\subsection{Equational laws}\label{sec:laws}
 
-% OBJECTIVE.  Present A as a quantifier with a small set of laws; these
+% OBJECTIVE.  Present the equational laws of A; these
 % are what one uses when computing with A.
 
-In the notation \eqref{eq:binder} the variables $r$ and $s$ are bound, and
-range jointly over admissible pairs. The following laws hold.
+In $\A\,\lambda r, s.\,M$ the variables $r$ and $s$ range jointly over
+admissible pairs. The following laws hold.
 \begin{align}
-  \A\,r\,s.\,m &= m \qquad (r,s \text{ not free in } m)
+  \A\,\lambda r, s.\,m &= m \qquad (r,s \text{ not free in } m)
      \label{eq:const}\\
-  \A\,r\,s.\,r\circ s &= \I \label{eq:AB}\\
-  \A\,r\,s.\,f\,(r\circ s) &= f\,\I \label{eq:fusion}\\
-  (\A\,r\,s.\,M)\,x &= \A\,r\,s.\,(M\,x) \label{eq:app}\\
-  \A\,r\,s.\,(M\sqcup N) &= (\A\,r\,s.\,M)\sqcup(\A\,r\,s.\,N) \label{eq:sup}\\
-  g\,(\A\,r\,s.\,M) &= \A\,r\,s.\,g\,M \qquad (g \text{ preserves joins})
+  \A\,\lambda r, s.\,r\circ s &= \I \label{eq:AB}\\
+  \A\,\lambda r, s.\,f\,(r\circ s) &= f\,\I \label{eq:fusion}\\
+  (\A\,\lambda r, s.\,M)\,x &= \A\,\lambda r, s.\,M\,x \label{eq:app}\\
+  \A\,\lambda r, s.\,(M\sqcup N) &= (\A\,\lambda r, s.\,M)\sqcup(\A\,\lambda r, s.\,N) \label{eq:sup}\\
+  g\,(\A\,\lambda r, s.\,M) &= \A\,\lambda r, s.\,g\,M \qquad (g \text{ preserves joins})
      \label{eq:out}\\
-  \A\,r\,s.\,\pair{r}{s} &= \A \label{eq:eta}
+  \A\,\lambda r, s.\,\pair{r}{s} &= \A \label{eq:eta}
 \end{align}
 Law \eqref{eq:fusion} is the one used most often. If $s$ is read as
 sealing a value and $r$ as unsealing it, the law says that sealing
-followed immediately by unsealing has no effect under the binder, and the
-binder can then be removed. It is a fusion law in the sense of
+followed immediately by unsealing has no effect under $\A$, and $\A$
+can then be removed. It is a fusion law in the sense of
 deforestation~\cite{gill1993short}, and it is the main tool for computing
 with types built from $\A$.
 
 Admissible pairs are also closed under the widening step of
 \eqref{eq:Afp}, taken with $a=\A$. Writing
-$r^+=\lambda u.\,r\,(u\,\top)\,\K\sqcup\A\,r'\,s'.\,r\,(u\,(s'\,\bot))\,(\K\,r')$
-and $s^+=\lambda x\,y.\,s\,\pair{x}{y}$,
+$r^+=\lambda u.\,r\,(u\,\top)\,\K\sqcup\A\,\lambda r', s'.\,r\,(u\,(s'\,\bot))\,(\K\,r')$
+and $s^+=\lambda x, y.\,s\,\pair{x}{y}$,
 \begin{equation}\label{eq:widen}
-  \A\,r\,s.\,M[r^+/r,\,s^+/s] \;\obsle\; \A\,r\,s.\,M .
+  \A\,\lambda r, s.\,M[r^+/r,\,s^+/s] \;\obsle\; \A\,\lambda r, s.\,M .
 \end{equation}
 Like the closure of admissible pairs under composition, this law
 produces new admissible pairs from old ones. Together with $\pair{\I}{\I}$
 it generates the basis of Corollary~\ref{cor:basis}.
 
-Two further laws fail. The binder does not move into an argument: for
+Two further laws fail. $\A$ does not move into an argument: for
 arbitrary $g$ only the inequality \eqref{horn:nat} holds, because of
-\eqref{eq:subadd}. And the binder cannot be duplicated:
+\eqref{eq:subadd}. And $\A$ cannot be duplicated:
 \begin{equation}\label{eq:share}
-  \A\,r\,s.\,\pair{\pair{r}{s}}{\pair{r}{s}} \;\obslt\; \pair{\A}{\A}.
+  \A\,\lambda r, s.\,\pair{\pair{r}{s}}{\pair{r}{s}} \;\obslt\; \pair{\A}{\A}.
 \end{equation}
 The left side uses one pair twice, and the right side chooses the two
 pairs independently. The recursive construction preserves the sharing
 on the left by passing each generated pair to the callback as a unit.
 
 Not every generator yields a closure; for example
-$\A\,r\,s.\,\K = \K$ by \eqref{eq:const}, and $\K$ is not a closure. The
+$\A\,\lambda r, s.\,\K = \K$ by \eqref{eq:const}, and $\K$ is not a closure. The
 generators considered below \emph{transport} a value along the pair, as
 $\ty{Semi}$ does in \eqref{eq:semi}. For these, extensivity follows from
 the admissibility of $\pair{\I}{\I}$. Idempotence is suggested by the fact
@@ -637,7 +636,7 @@ A finite \emph{signature} $\sigma = (n_1,\dots,n_m)$ lists the arities of
 $m$ constructors. A value of $\sigma$, in the Church encoding, takes one
 handler for each constructor and applies the handler of its own
 constructor to its fields. Write
-$\mathrm{post}_n\,s\,h = \lambda x_1\dots x_n.\ s\,(h\,x_1\dots x_n)$ and
+$\mathrm{post}_n\,s\,h = \lambda x_1,\dots,x_n.\ s\,(h\,x_1\dots x_n)$ and
 define the generator and the type of $\sigma$ by
 \begin{equation}\label{eq:gsigma}
   g_\sigma\,r\,s\,f\,h_1\dots h_m \;=\;
@@ -710,7 +709,7 @@ check $g\,\I\,\I\,x = x$ and the Horn premise
   r\circ s\obsle\I \;\Longrightarrow\; g\,r\,s\,x\obsle x .
 \end{equation}
 For example $\K : \amb{Bool}$, since
-$g_{(0,0)}\,r\,s\,\K = \lambda x\,y.\ r\,(s\,x)\obsle\lambda x\,y.\,x$.
+$g_{(0,0)}\,r\,s\,\K = \lambda x, y.\ r\,(s\,x)\obsle\lambda x, y.\,x$.
 Rules of this shape, with the closure laws for $\V$, make up an equational
 theory of types which an automated reasoner can
 saturate~\cite{pomagma}. Every rule of that theory for the types of this
@@ -746,15 +745,15 @@ there the two components of the pair exchange roles. For a simple type
 $\tau$ over one atom $\alpha$, define the positive and negative actions of
 a pair by $(\alpha^+,\alpha^-) = (r,s)$ and
 $(\tau_1\to\tau_2)^{\pm} = \tau_1^{\mp}\to\tau_2^{\pm}$ with the arrow
-$s\to t = \lambda f\,x.\,t\,(f\,(s\,x))$ of \eqref{eq:arrow}, and put
+$s\to t = \lambda f, x.\,t\,(f\,(s\,x))$ of \eqref{eq:arrow}, and put
 \begin{equation}\label{eq:hereditary}
-  \forall\alpha.\,\tau \;=\; \A\,r\,s.\ \tau^+ .
+  \forall\alpha.\,\tau \;=\; \A\,\lambda r, s.\ \tau^+ .
 \end{equation}
 For the type of the Church numerals,
 $\tau=(\alpha\to\alpha)\to\alpha\to\alpha$, this is
 \[
-  (\forall\alpha.\,\tau)\,f \;=\; \A\,r\,s.\
-    \lambda h\,x.\ r\,\bigl(f\,(s\circ h\circ r)\,(s\,x)\bigr).
+  (\forall\alpha.\,\tau)\,f \;=\; \A\,\lambda r, s.\
+    \lambda h, x.\ r\,\bigl(f\,(s\circ h\circ r)\,(s\,x)\bigr).
 \]
 Here $f$ receives a sealed successor and a sealed zero, and its result is
 unsealed. A Church numeral only applies the first to the second, and is
@@ -764,8 +763,8 @@ fixed by \eqref{eq:fusion}.
 $\forall\alpha.\,\tau$ is extensive, and $(\forall\alpha.\,\tau)\,M = M$ for
 every closed simply typed term $M:\tau$, where typed terms may use $\bot$,
 $\top$ and joins at every type. For the numerals it also fixes the infinite
-numeral $\Y\,(\lambda n\,h\,x.\,h\,(n\,h\,x))\neq\bot$, and it raises the
-ill-typed $\lambda h\,x.\,x\,x$ to $\top$.
+numeral $\Y\,(\lambda n, h, x.\,h\,(n\,h\,x))\neq\bot$, and it raises the
+ill-typed $\lambda h, x.\,x\,x$ to $\top$.
 \end{proposition}
 
 The proposition is a parametricity result. Its proof uses a logical
@@ -794,14 +793,14 @@ on $f$ succeeds on some finite term $t:\tau$ with $t\obsle f$.
 Readback keeps choices in arguments and below binders. A failed arity
 or forwarding check produces $\top$ at the position being repaired.
 For example, at $((\alpha\to\alpha)\to\alpha)\to\alpha$ the cast
-of $\lambda h.\,h\,(\lambda x\,z.\,x)$ is
+of $\lambda h.\,h\,(\lambda x, z.\,x)$ is
 $\lambda h.\,h\,\top$.
 
 For the Church numerals the witness grammar has a concrete description.
 A \emph{partial numeral} is a term generated by
 \[
-  t \;::=\; \bot \;\mid\; \top \;\mid\; \lambda h\,x.\,x \;\mid\;
-    \lambda h\,x.\,h\,(t\,h\,x) \;\mid\; t\sqcup t .
+  t \;::=\; \bot \;\mid\; \top \;\mid\; \lambda h, x.\,x \;\mid\;
+    \lambda h, x.\,h\,(t\,h\,x) \;\mid\; t\sqcup t .
 \]
 
 \begin{corollary}[Church data correctness]\label{thm:church}
@@ -811,7 +810,7 @@ numeral $t\obsle f$.
 \end{corollary}
 
 Joins beneath a successor are needed. The inhabitant
-$\lambda h\,x.\,h\,(x\sqcup h\,\bot)$ is not $\top$, and some context that
+$\lambda h, x.\,h\,(x\sqcup h\,\bot)$ is not $\top$, and some context that
 succeeds on it succeeds on no finite join of partial numerals built
 without $\sqcup$. Corollary~\ref{thm:church} is the analogue in $\D$ of
 Plotkin's theorem that the iterators are exactly the elements of
@@ -823,12 +822,12 @@ $\top$ as well as the numerals.
 \paragraph{Prenex binding.}
 For a simple type $\tau$ over a finite list $\alpha_1,\ldots,\alpha_n$
 of type variables, assign a separate pair to each atom. Nesting $n$
-$\A$ binders quantifies over those pairs independently. The resulting cast
+uses of $\A$ quantifies over those pairs independently. The resulting cast
 fixes every finite closed simply typed term of type $\tau$, with $\bot$,
 $\top$ and joins allowed. This gives \eqref{eq:program} at a prenex type
 for the universal closure of such a term. The logical relation uses the
 corresponding section at each atom. At $\alpha\to\beta\to\alpha$, the
-cast sends $\lambda x\,y.\,y$ to $\top$. An exact assignment makes the
+cast sends $\lambda x, y.\,y$ to $\top$. An exact assignment makes the
 $\alpha$ retraction reject the $\beta$ section.
 
 \begin{theorem}[Prenex binding]\label{thm:prenex}
@@ -867,8 +866,8 @@ $t\obsle f$.
 Theorems~\ref{thm:poly}, \ref{thm:hereditary} and~\ref{thm:prenex} are
 special cases. Readback keeps a payload together with its own structure
 and replaces each variable free in it by $\top$. At Church lists the cast
-of $\lambda c\,n.\,c\,(\lambda k.\,k)\,(\lambda z.\,n)$ is
-$\lambda c\,n.\,c\,(\lambda k.\,k)\,\top$: the closed payload is kept and
+of $\lambda c, n.\,c\,(\lambda k.\,k)\,(\lambda z.\,n)$ is
+$\lambda c, n.\,c\,(\lambda k.\,k)\,\top$: the closed payload is kept and
 the misused argument is raised. A misuse at a type whose result is $\I$
 is not observed by any retraction, and it lands in a payload. Unlike
 Theorem~\ref{thm:hereditary}, no single admissible pair attains the cast:
@@ -902,11 +901,11 @@ The argument does not use the shape of a code. For any generator $g$, $\A\,g$
 is a closure if some admissible instance lies above $\I$ and the instances
 at pairs whose retraction preserves joins preserve joins themselves and
 absorb mixed composites. For example, boxes whose payload is cast by a
-closure $c$, with generator $\lambda r\,s.\,(c\to s)\to r$, form a closure
+closure $c$, with generator $\lambda r, s.\,(c\to s)\to r$, form a closure
 for every closure $c$; at $c=\I$ this is $\amb{Box}$. More generally, call $g$ covariant
 when $g\,r\,s\circ g\,t\,u=g\,(r\circ t)\,(u\circ s)$, and contravariant
-when the composite is in the other order. The generators $\lambda r\,s.\,r$
-and $\lambda r\,s.\,s$, constant closures, and arrows that exchange the
+when the composite is in the other order. The generators $\lambda r, s.\,r$
+and $\lambda r, s.\,s$, constant closures, and arrows that exchange the
 variance of their domain generate such functors. If moreover the result
 of $g$ passes only through $r$ and through strict closures that preserve
 joins, then $\A\,g$ is a closure that preserves finite joins. Closures in
@@ -920,19 +919,19 @@ $c\,x\obsle y$, at a negative one when $x\obsle c\,y$. A term typed at
 such a type, with arguments and bound variables taking the opposite
 polarity, is fixed by the cast when its free variables at positive
 literals are fixed points of $c$. For example, if $c\,v=v$ then the box
-$\lambda k.\,k\,v$ is fixed by $\A\,(\lambda r\,s.\,(c\to s)\to r)$.
+$\lambda k.\,k\,v$ is fixed by $\A\,\lambda r, s.\,(c\to s)\to r$.
 Literals can also be moved out of the cast. The instance at $(r,s)$
 factors as the instance of the type with every literal replaced by $\I$,
 after the instance at $(\I,\I)$, which maps each literal over its payload
 positions. A cast at a generator whose instances all end with one map $M$
 is the cast at the remaining generator after $M$, so
 \[
-  \A\,(\lambda r\,s.\,(c\to s)\to r)
-  \;=\; \A\,(\lambda r\,s.\,(\I\to s)\to r)\circ\bigl((c\to\I)\to\I\bigr),
+  \A\,\lambda r, s.\,(c\to s)\to r
+  \;=\; (\A\,\lambda r, s.\,(\I\to s)\to r)\circ\bigl((c\to\I)\to\I\bigr),
 \]
 and in general the cast is a code cast after a payload map. The criterion
-extends to generators of $n$ pairs bound by nested binders,
-$\A\,r_1\,s_1.\,\cdots\A\,r_n\,s_n.\,g\,r_1\,s_1\ldots r_n\,s_n$, which is
+extends to generators of $n$ pairs bound by nested uses of $\A$,
+$\A\,\lambda r_1, s_1.\,\cdots\A\,\lambda r_n, s_n.\,g\,r_1\,s_1\ldots r_n\,s_n$, which is
 the join over admissible assignments; at codes it is the simultaneous
 cast.
 
@@ -946,8 +945,8 @@ and from $\I$ both steps compute the chain of closures $F^n\,\I$. The seed
 matters: $\Y\,\I=\bot$, while $\mu_\V\I=\I$. A step $\lambda t.\,\A\,(g\,t)$
 whose generator is functorial as above, with $t$ as a closure literal at
 any polarity, maps closures to closures. So, for example, the recursive
-box $\mu X.\,\A\,(\lambda r\,s.\,(X\to s)\to r)$ is
-$\Y\,(\lambda t.\,\I\sqcup\A\,(\lambda r\,s.\,(t\to s)\to r))$, computed
+box $\mu X.\,\A\,\lambda r, s.\,(X\to s)\to r$ is
+$\Y\,\lambda t.\,\I\sqcup\A\,\lambda r, s.\,(t\to s)\to r$, computed
 with a join in place of the infinite join $\V$.
 
 Three constants suffice to write one-variable codes with $\I$ at either
@@ -956,7 +955,7 @@ $\langle r,s\rangle$ to the pair of the retract and section actions:
 $\mathsf{VAR}=\I$, $\mathsf{ANY}=\K\,\langle\I,\I\rangle$, and
 $\mathsf{ARR}\,a\,b\,p=\langle \pi_2(a\,p)\to\pi_1(b\,p),\ \pi_1(a\,p)\to\pi_2(b\,p)\rangle$.
 For every term $c$ of the grammar $c::=\mathsf{VAR}\mid\mathsf{ANY}\mid\mathsf{ARR}\,c\,c$,
-$\A\,(\lambda r\,s.\,\pi_1(c\,\langle r,s\rangle))$ is the cast at the
+$\A\,\lambda r, s.\,\pi_1(c\,\langle r,s\rangle)$ is the cast at the
 corresponding code, and so is a closure that preserves finite joins.
 
 Covers by typed terms are closed under application. This gives the
@@ -1009,22 +1008,23 @@ $\lambda h.\,\Div\,(h\,\top)$. This is a fixed point, but no typed
 term can use $h$, so every typed term below it is $\bot$ at $h=\I$. A
 value received at a negative slot is retracted at the type of its use. At
 $(\alpha\to\I)\to\alpha\to\alpha$ the cast sends
-$\lambda h\,y.\,h\,y\,y$ to $\lambda h\,y.\,C\,(h\,y)\,y$, where $C$ is
+$\lambda h, y.\,h\,y\,y$ to $\lambda h, y.\,C\,(h\,y)\,y$, where $C$ is
 the cast at $\alpha\to\alpha$. In particular it returns $y$ at $h=\K\,\I$,
 which is not a convergence test. Nested uses are read the same way: the
-cast sends $\lambda h\,y.\,h\,(h\,y\,y)\,y$ to
-$\lambda h\,y.\,C\,(h\,(C\,(h\,y)\,y))\,y$. For the lower bound, one
+cast sends $\lambda h, y.\,h\,(h\,y\,y)\,y$ to
+$\lambda h, y.\,C\,(h\,(C\,(h\,y)\,y))\,y$. For the lower bound, one
 exact tagged pair attains $C$ on every finite source up to a given size,
 so a single pair serves both uses.
 
 \subsection{Reduction}
 
 Appendix~\ref{sec:generic} gives a fourth
-description by reducing the binder directly. The binder \eqref{eq:binder} is taken as
-primitive syntax, and is opened with one fresh \emph{generic pair}. Its
-section $s$ is an atom, so that a term with $s$ at its head is a head
-normal form. Its retraction $r$ inspects the head normal form of its
-argument, returns the contents of a well-formed $s$-headed term, and
+description by reducing $\A$ directly. The constant $\A$ is taken as
+primitive syntax; applied to an argument $f$, it opens a fresh
+\emph{generic pair} $(r_i,s_i)$ and reduces $f\,r_i\,s_i$. Its
+section $s_i$ is an atom, so that a term with $s_i$ at its head is a head
+normal form. Its retraction $r_i$ inspects the head normal form of its
+argument, returns the contents of a well-formed $s_i$-headed term, and
 raises every other head to $\top$.
 
 \begin{quote}
@@ -1034,10 +1034,10 @@ converges with $\Afp$ in place of $\A$. The extended calculus is
 conservative over $\D$.
 \end{quote}
 
-For a binder with a closed SKJ callback and arguments, the machine
-semidecides whether an admissible instance converges. It opens the binder
+For a call $\A\,f\,\vec x$ with a closed SKJ callback and arguments, the machine
+semidecides whether an admissible instance converges. It opens $\A$
 with one fresh pair, and a successful computation can be reproduced by a
-concrete pair with $r\circ s=\I$. Within the scope of its binder the generic pair satisfies
+concrete pair with $r\circ s=\I$. Once opened, the generic pair satisfies
 $r\,(s\,x)=x$ and $M\obsle_\nu s\,(r\,M)$ for all $x$ and $M$, open or
 closed (Corollary~\ref{cor:galois}), although the pairs it stands for need
 satisfy only $r\circ s\obsle\I$.
@@ -1054,7 +1054,7 @@ are the fixed points of $a$. The closure operations, which are the
 retracts with $\I\obsle a$, are in turn the fixed points of a definable
 closure
 \begin{equation}\label{eq:V}
-  \V \;=\; \lambda a\,x.\ \Y\,(\lambda y.\ x \sqcup a\,y),
+  \V \;=\; \lambda a, x.\ \Y\,(\lambda y.\ x \sqcup a\,y),
 \end{equation}
 and $\V\,a$ is the least closure above $a$~\cite[Thm.~5.5]{scott1976data}.
 Types are therefore elements of the lattice, type constructors are
@@ -1083,7 +1083,7 @@ values of semidecidable tests: a test either diverges or succeeds.
 
 Closures are closed under the arrow
 \begin{equation}\label{eq:arrow}
-  s\to t \;=\; \lambda f\,x.\ t\,(f\,(s\,x)),
+  s\to t \;=\; \lambda f, x.\ t\,(f\,(s\,x)),
 \end{equation}
 which is Scott's $s\rightsquigarrow t = \lambda u.\,t\circ u\circ s$
 \cite[(4.8), Thm.~5.3]{scott1976data}; they are closed under intersection,
@@ -1203,7 +1203,7 @@ Berline~\cite{berardi1991retractions,berline1992retractions}, since a type
 here is an element like any other. If $a$ is a closure and $b\,x$ is a
 closure for every $x : a$, then
 \begin{equation}\label{eq:pi}
-  \Pi\,a\,b \;=\; \lambda f\,x.\ b\,(a\,x)\,\bigl(f\,(a\,x)\bigr)
+  \Pi\,a\,b \;=\; \lambda f, x.\ b\,(a\,x)\,\bigl(f\,(a\,x)\bigr)
 \end{equation}
 is a closure. Taking $a = \V$ gives a closure $\Pi\,\V\,b$, the product of
 $b$ over all types, whenever $b$ maps closures to closures.
@@ -1262,7 +1262,7 @@ is extensive and instances compose exactly. Take the disambiguating product
 cast $\ty{Prod}$ of Table~\ref{tab:types} and let
 \[
   g\,r\,s\,x\,k =
-    \ty{Prod}\,x\,(\lambda a\,b.\, k\,(r\circ a)\,(b\circ s)).
+    \ty{Prod}\,x\,(\lambda a, b.\, k\,(r\circ a)\,(b\circ s)).
 \]
 An instance maps product fields by composition and fixes $\top$. Thus
 composing the instances at $(r,s)$ and $(t,u)$ gives the instance at
@@ -1289,7 +1289,7 @@ result to select the same continuation at zero or a successor. Thus
 $p_n\,\bot$ is $p_{n+1}$ when $e$ halts at $n$ and $\bot$ otherwise.
 By monotonicity, convergence on all stacks of $\bot$ implies convergence on
 all stacks. It follows that $p_0=\top$ exactly when $e$ halts on every
-input. The generator $\lambda r\,s\,x.\,p_0$ has cast $\K\,p_0$, which
+input. The generator $\lambda r, s, x.\,p_0$ has cast $\K\,p_0$, which
 is a closure precisely in that case. Totality is $\Pi^0_2$-complete since
 a program can search for an existential witness on each universal input.
 
@@ -1477,8 +1477,8 @@ check) and $s$ the section (embedding, tag).}
 
 Admissibility requires the counit inequality $r\circ s\obsle\I$.
 The pair $\pair{\bot}{\top}$ gives
-$\A\,r\,s.\,f\,(s\circ r) = f\,\top$, so Henglein's $\psi$ law fails
-for the binder. The generic pair has $r\circ s=\I$ and satisfies the
+$\A\,\lambda r, s.\,f\,(s\circ r) = f\,\top$, so Henglein's $\psi$ law fails
+for $\A$. The generic pair has $r\circ s=\I$ and satisfies the
 unit inequality at every argument, open or closed
 (Corollary~\ref{cor:galois}).
 Findler and Blume~\cite{findler2006contracts} model contracts as pairs of
@@ -1500,7 +1500,7 @@ is proved instead by exhibiting a single admissible pair that attains the
 join on each finite input. In the polymorphic blame
 calculus~\cite{ahmed2011blame}, type application introduces a binder
 $\nu X$ that moves through $\lambda$ but not into arguments, and raises
-blame when a sealed value is inspected; the binder $\A$ behaves in the
+blame when a sealed value is inspected; the combinator $\A$ behaves in the
 same way, with $\top$ in place of blame. Neis, Dreyer and
 Rossberg~\cite{neis2011nonparametric} observe
 that generating fresh type names breaks equivalences under sharing, which
@@ -1519,7 +1519,7 @@ devices, listed in Table~\ref{tab:generic}.
 \toprule
 Appendix~\ref{sec:generic} & Elsewhere & Source \\
 \midrule
-opening a binder & generation of a local name or seal & \cite{pitts1993new,morris1973protection} \\
+opening $\A$ & generation of a local name or seal & \cite{pitts1993new,morris1973protection} \\
 section $s$, retraction $r$ & seal and unseal & \cite{morris1973protection,sumii2007bisimulation} \\
  & reflect and reify & \cite{berger1991inverse,danvy1996tdpe} \\
 forwarding obligation & $\eta$-long form of the term read back & \cite{berger1991inverse} \\
@@ -1533,7 +1533,7 @@ Theorem~\ref{thm:generic} & sealing compared with parametricity & \cite{pierce20
 \label{tab:generic}
 \end{table}
 
-The binder is a generator of local names in the sense of the
+$\A$ is a generator of local names in the sense of the
 $\nu$-calculus of Pitts and Stark~\cite{pitts1993new}, where a function
 may hold a name that no context can supply. There applicative
 equivalence implies contextual equivalence and coincides with it at first
@@ -1560,7 +1560,7 @@ abstract. Devriese, Patrignani and
 Piessens~\cite{devriese2018parametricity} refute the conjecture: the
 untyped target has a universal type and System~F has none.
 Theorem~\ref{thm:generic} is a statement of a different form. It has no
-typed source language. It compares two readings of one binder in one
+typed source language. It compares two readings of $\A$ in one
 untyped calculus, the join over all admissible instances and the run with
 a fresh seal, and these agree exactly.
 
@@ -1619,10 +1619,10 @@ themselves were first used as inference rules in Pomagma~\cite{pomagma}.
 % OBJECTIVE.  A short list, each item a precise question.
 % Mirrors doc/todo.md.
 
-\paragraph{Typing with the pair binder.}
+\paragraph{Typing with $\A$.}
 Theorem~\ref{thm:system-f} uses explicit type passing. An interpretation of
-System~F using the $\A$ binder would have to account for nested pair
-binding and type instantiation. The head machine of
+System~F using $\A$ would have to account for nested pair
+quantification and type instantiation. The head machine of
 Appendix~\ref{sec:generic} supplies a semantics for such programs.
 The result of Devriese, Patrignani and
 Piessens~\cite{devriese2018parametricity} gives a limit on preservation of
@@ -1675,25 +1675,24 @@ In $\D$ every behavior inhabits $\I$.
 % of scope; one sentence only.
 
 The term $\Afp$ generates concrete pairs of successive widths. The head
-machine below reduces the binder directly, using one fresh pair of names
-for each binder it opens.
+machine below reduces $\A$ directly, using one fresh pair of names
+for each call to $\A$ it opens.
 
 \paragraph{The extended calculus.}
-Add to the terms of Section~\ref{sec:calculus} the binder $\A\,r\,s.\,M$
-as primitive syntax, and read the constant $\A$ as
-$\lambda f.\,\A\,r\,s.\,f\,r\,s$. Head reduction is call-by-name, as
+Add to the terms of Section~\ref{sec:calculus} the constant $\A$
+as primitive syntax. Head reduction is call-by-name, as
 before, with three additions.
 
-\emph{Opening.} A binder at the head of a term is \emph{opened}: its
-bound variables are replaced by a fresh pair of \emph{names} $(r_i,s_i)$,
-and reduction continues in the body with the pending arguments. Nothing
-is ever substituted for a name. A $\beta$-step copies an unopened binder
-as syntax, so the copies are opened independently, whereas the
-occurrences of a name inside one opened binder refer to one pair. This is
+\emph{Opening.} A head application $\A\,f\,\vec N$ is \emph{opened}: a fresh
+pair of \emph{names} $(r_i,s_i)$ is allocated, and reduction continues with
+$f\,r_i\,s_i\,\vec N$. Nothing
+is ever substituted for a name. A $\beta$-step copies an unopened occurrence
+of $\A$ as syntax, so the copies are opened independently, whereas the
+occurrences of a name inside one opened call refer to one pair. This is
 the distinction \eqref{eq:share}.
 
 \emph{Sections.} A section name is inert. The head normal forms are the
-terms $\lambda z_1\dots z_n.\ h\,N_1\dots N_k$ in which $h$ is a variable, a
+terms $\lambda z_1,\dots,z_n.\ h\,N_1\dots N_k$ in which $h$ is a variable, a
 section name, or a retraction name with $k=0$. In particular
 $s_i\,N_1\dots N_k$ converges for all $N_1,\dots,N_k$.
 
@@ -1701,7 +1700,7 @@ $s_i\,N_1\dots N_k$ converges for all $N_1,\dots,N_k$.
 arguments. If $M$ diverges, so does $r_i\,M$, and $r_i$ distributes over
 the join branches of $M$. On a head normal form,
 \begin{equation}\label{eq:retract}
-  r_i\,(\lambda z_1\dots z_n.\ h\,\vec N) \;\to\;
+  r_i\,(\lambda z_1,\dots,z_n.\ h\,\vec N) \;\to\;
   \begin{cases}
     N_0[\top/\vec z]\sqcup O_1\sqcup\dots\sqcup O_n
       & \text{if } h\,\vec N = s_i\,N_0\,N_1\dots N_n,\\
@@ -1710,9 +1709,9 @@ the join branches of $M$. On a head normal form,
 \end{equation}
 where the \emph{forwarding obligation} of the $j$-th field is
 \[
-  O_j \;=\; \A\,r'\,s'.\ r'\,\bigl(N_j[s'\,\bot/z_j,\ \top/z_l]_{l\neq j}\bigr),
+  O_j \;=\; \A\,\lambda r', s'.\ r'\,\bigl(N_j[s'\,\bot/z_j,\ \top/z_l]_{l\neq j}\bigr),
 \]
-which the machine reduces like any other binder, with a further fresh
+which the machine reduces like any other call to $\A$, with a further fresh
 pair. The obligation converges exactly when a finite run exhibits a
 defect: the field, with its own variable replaced by the inert
 $s'\,\bot$, reaches a head that $r'$ rejects. Since
@@ -1739,8 +1738,8 @@ $r\,(s\,x)$ and then to $x$. In $\ty{Semi}\,\K\,x$ it reduces to
 $r\,(\K\,(s\,x)) = r\,(\lambda b.\,s\,x)$, which has one abstraction and no
 field, and the result is $\top$, in agreement with \eqref{eq:semicases}.
 For the numerals of Section~\ref{sec:binding}, the input
-$\lambda h\,x.\,h\,x$ gives $r\,(s\,(h\,(r\,(s\,x))))$, which reduces to
-the head normal form $h\,(r\,(s\,x))$, equal to $h\,x$, and the ill-typed $\lambda h\,x.\,x\,x$ gives $r\,(s\,x\,(s\,x))$,
+$\lambda h, x.\,h\,x$ gives $r\,(s\,(h\,(r\,(s\,x))))$, which reduces to
+the head normal form $h\,(r\,(s\,x))$, equal to $h\,x$, and the ill-typed $\lambda h, x.\,x\,x$ gives $r\,(s\,x\,(s\,x))$,
 which has a field and no abstraction, and is $\top$. No pair is guessed
 in these computations.
 
@@ -1762,7 +1761,7 @@ in these computations.
     $\Sc$, $\K$ and $\J$, the behavior $a\,\vec x$ converges if and only
     if $\A\,\vec x\Downarrow$. The list may be empty.
   \item[(d$'$)] a closed term denoting $a$ is equivalent to
-    $\lambda f.\,\A\,r\,s.\,f\,r\,s$ in the order $\obsle_\nu$.
+    $\A$ in the order $\obsle_\nu$.
   \end{enumerate}
 \end{enumerate}
 \end{theorem}
@@ -1775,9 +1774,9 @@ a closed SKJ representative.
 Write $\top^n$ for a list of $n$ arguments equal to $\top$. The
 field-storing section and its decoder are
 \[
-  P_n = \lambda x\,a_1\ldots a_n\,k.\, k\,x\,a_1\ldots a_n,
+  P_n = \lambda x, a_1,\ldots,a_n, k.\, k\,x\,a_1\ldots a_n,
   \qquad
-  D_n = \lambda u.\, u\,\top^n\,(\lambda x\,a_1\ldots a_n.\,x).
+  D_n = \lambda u.\, u\,\top^n\,(\lambda x, a_1,\ldots,a_n.\,x).
 \]
 A test $d$ is safe for width $n$ when $d\,(P_n\,x)=\bot$ for every $x$.
 The decoder satisfies $D_n\,(P_n\,x)=x$, so joining it with any finite
@@ -1834,8 +1833,8 @@ hold at arbitrary ambient variable depth.
   $\{x \mid M\obsle_\nu s\,x\}$.
 \item[(v)] If $f\,(s\,x)\obsle_\nu x$ for all $x$, then
   $f\,M\obsle_\nu r\,M$.
-\item[(vi)] $\A\,r\,s.\,N = N[\top/s]$ if $r$ is not free in $N$, and
-  $\A\,r\,s.\,N = N[\Div/r]$ if $s$ is not free in $N$.
+\item[(vi)] $\A\,\lambda r, s.\,N = N[\top/s]$ if $r$ is not free in $N$, and
+  $\A\,\lambda r, s.\,N = N[\Div/r]$ if $s$ is not free in $N$.
 \end{enumerate}
 \end{theorem}
 
@@ -1871,13 +1870,13 @@ In $M$, the inner inspection checks $z$ against the distinct binder $y$.
 In $N$, the same field forwards the binder introduced by the context.
 
 The clauses \eqref{horn:comp}, \eqref{horn:nat}, and \eqref{horn:pair}
-characterize $\A$ as an element of $\D$, and Theorem~\ref{thm:pair} characterizes the bound pair within the
-scope of its binder. Parts (i) and (iv) play the parts of \eqref{horn:comp} and
+characterize $\A$ as an element of $\D$, and Theorem~\ref{thm:pair} characterizes the generic pair once
+opened. Parts (i) and (iv) play the parts of \eqref{horn:comp} and
 \eqref{horn:pair}: the composite is the identity, and the retraction is the
 greatest one compatible with the section. The generic pair satisfies
 stronger laws than the pairs over which the supremum \eqref{eq:A} is
 taken, which need not satisfy $M\obsle s\,(r\,M)$. This is consistent with
-$\A\,r\,s.\,f\,(s\circ r) = f\,\top$, because a term $f$ without the names
+$\A\,\lambda r, s.\,f\,(s\circ r) = f\,\top$, because a term $f$ without the names
 cannot distinguish $s\circ r$ from $\top$.
 
 \paragraph{Traces with live names.}
@@ -1904,7 +1903,7 @@ in no stronger sense.
   recursively enumerable: already $M\obsle\bot$ holds exactly when $M$
   diverges.
 \item The response \eqref{eq:retract} is not an equation between open
-  terms. In $\A\,r\,s.\,(\lambda z.\,r\,z)\,(s\,\bot)$ a $\beta$-step gives
+  terms. In $\A\,\lambda r, s.\,(\lambda z.\,r\,z)\,(s\,\bot)$ a $\beta$-step gives
   $r\,(s\,\bot)=\bot$. Applying \eqref{eq:retract} to $r\,z$ under the
   abstraction, with $z$ treated as a bound variable, would give $\top$.
   A variable for which a term may later be substituted must be left
@@ -1915,9 +1914,9 @@ in no stronger sense.
   $\obsle_\nu$. For terms with names they do not: $\top$ and $s\,\bot$
   converge under the same argument lists, and are separated by the
   context $r\,[\,\cdot\,]$.
-\item A head normal form may retain several binders. The term
-  $\lambda y.\,\A\,r\,s.\,\A\,t\,u.\,y\,r\,s\,t\,u$ has a unique head
-  normal form under the rules, and both pairs occur in it.
+\item A head normal form may retain several occurrences of $\A$. The term
+  $\lambda y.\,\A\,\lambda r, s.\,\A\,\lambda t, u.\,y\,r\,s\,t\,u$ has a unique head
+  normal form under the rules, and both calls occur in it.
 \end{enumerate}
 \end{remark}
 
@@ -1955,9 +1954,9 @@ of Corollary~\ref{cor:exact}.
 \paragraph{Box pairs.}
 Consider the exact box pairs
 \[
-  \pair{\lambda u.\,u\,\top^n\,\I}{\lambda x\,a_1\ldots a_n\,k.\,k\,x}.
+  \pair{\lambda u.\,u\,\top^n\,\I}{\lambda x, a_1,\ldots,a_n, k.\,k\,x}.
 \]
-The callback $\lambda r\,s.\, r\,(\K\,(s\,\top))\,\bot$
+The callback $\lambda r, s.\, r\,(\K\,(s\,\top))\,\bot$
 returns $\bot$ on each of these pairs. The $\K$ consumes the first
 decoder argument, leaving $\bot$ in the selector slot.
 At width one, the same callback succeeds with $P_1$ and an arity test.
@@ -1989,8 +1988,8 @@ For soundness, suppose $\emb(a)\obsle\A$ and $(r,s)$ is admissible. The
 widened pair is admissible, since
 \[
   r^+\,(s^+\,x) \obsle \pair{x}{\top}\,\K \sqcup
-    a\,(\lambda r'\,s'.\ \pair{x}{s'\,\bot}\,(\K\,r'))
-  = x \sqcup a\,(\lambda r'\,s'.\ r'\,(s'\,\bot)) = x,
+    a\,(\lambda r', s'.\ \pair{x}{s'\,\bot}\,(\K\,r'))
+  = x \sqcup a\,(\lambda r', s'.\ r'\,(s'\,\bot)) = x,
 \]
 where the last step uses the head rule for $a$. The seed pair is
 admissible, so induction on finite unfoldings gives $\emb\den{\Afp}\obsle\A$.
@@ -2020,19 +2019,19 @@ which proves Corollary~\ref{cor:basis} and $\A\obsle\emb\den{\Afp}$.
 
 Two earlier terms also denote $\A$, and both use $\Div$: one seeded by
 the type-raising pair
-$\pair{\lambda u.\,u\,\I\sqcup\Div\,(u\,\bot)}{\lambda x\,k.\,k\,x}$
+$\pair{\lambda u.\,u\,\I\sqcup\Div\,(u\,\bot)}{\lambda x, k.\,k\,x}$
 and a loop over flat widths.
 
 \subsection{Closed programs and contextual comparison}
 
-For a single binder with a closed SKJ callback and arguments,
+For a single call $\A\,f\,\vec x$ with a closed SKJ callback and arguments,
 Theorem~\ref{thm:generic}(i) follows from
 Proposition~\ref{prop:generic} and the head rule \eqref{eq:head}.
 For nested and higher-order uses of $\A$, the concrete-to-generic
 argument first covers the observation by finitely many pair choices and
 then carries their assignment through the head computation. Each
 opened name keeps its own shared pair. In the other direction, the
-finite witnesses from the run are admissible instances of the binder.
+finite witnesses from the run are admissible instances of $\A$.
 
 \emph{The open unit.} To prove $\I\obsle_\nu\lambda x.\,s\,(r\,x)$,
 mark the occurrences of $\I$ in a closing program and follow a successful
@@ -2044,7 +2043,7 @@ normal form $s\,(r\,y)\,\vec N$, which converges at once. Inside the
 operand of a retraction $q$ the conclusion is a comparison of readbacks,
 $F[\,h\,]\obsle_\nu F[\,N\,]$, where $N$ is the target term, $h$ is the
 head that the source exposes, and $F$ is the stack of enclosing
-inspections $q\,(\lambda z_1\dots z_k.\,[\cdot])\,\vec N$. Names opened by these inspections
+inspections $q\,(\lambda z_1,\dots,z_k.\,[\cdot])\,\vec N$. Names opened by these inspections
 are read back as the variables bound by $F$. Here a marked call needs
 $q\,(\lambda\vec z.\,M\,\vec N)\obsle_\nu q\,(\lambda\vec z.\,s\,(r\,M)\,\vec N)$,
 which holds for every $q$ because a failed forwarding test raises the
@@ -2058,7 +2057,7 @@ the bound variables, so the failure of the closed-instance principle
 does not arise.
 
 \emph{The order $\obsle_\nu$.} Both arguments extend to terms with
-abstraction, join and binders, and give $M\obsle_\nu N$ whenever $M$
+abstraction, join and $\A$, and give $M\obsle_\nu N$ whenever $M$
 denotes a behavior below that of $N$ under every assignment of pairs
 with $r\circ s=\I$ to the names. Conservativity, the cancellation and
 discharge laws, and (d$'$) follow. For
@@ -2146,7 +2145,7 @@ times in the context.
 For Theorem~\ref{thm:prenex}, the variable $\alpha_i$ receives the
 attaining pair composed with a Scott tag: $s_i = s\circ\mathrm{inj}_i$
 and $r_i = \mathrm{proj}_i\circ r$, where
-$\mathrm{inj}_i\,x = \lambda k_1\dots k_n.\,k_i\,x$ and
+$\mathrm{inj}_i\,x = \lambda k_1,\dots,k_n.\,k_i\,x$ and
 $\mathrm{proj}_i\,y = y\,h_1\dots h_n$ with $h_i=\I$ and $h_j=\top$ for
 $j\neq i$. Then $r_i\,(s_i\,x) = x$, and $r_i\,(s_j\,x)=\top$ for
 $j\neq i$. The comparison is that of Theorem~\ref{thm:hereditary}, with the
@@ -2171,7 +2170,7 @@ pair at $\I$: a payload lies above its copy with $\bot$ for its free
 variables. For the second every type variable receives one exact pair
 $q$ composed with a pair that feeds $N$ arguments $\top$: the
 retraction is $\lambda x.\,q_1\,(x\,\top\dots\top)$ and the section is
-$\lambda y\,z_1\dots z_N.\,q_2\,y$. The constant binders absorb surplus
+$\lambda y, z_1,\dots,z_N.\,q_2\,y$. The constant binders absorb surplus
 and forwarded arguments, forwarding-only binders receive $\top$, and
 density of the exact sections raises $q_2$, and with it $P$, to $\top$.
 
@@ -2238,11 +2237,11 @@ Completion, \eqref{eq:fix} & \lean{Completion.embed_fixed}, \lean{Completion.A_e
 Corollary~\ref{cor:callback-bound} & \lean{Behavior.aTheory_bound_of_comp_natural} \\
 Horn clause independence & \lean{Behavior.ALeastnessExample.composition_clause_independent}, \\
  & \quad \lean{naturality_clause_independent}, \lean{inclusion_clause_independent} \\
-Binder laws \eqref{eq:const}--\eqref{eq:eta} & \lean{Behavior.aBind_constant}, \lean{aBind_comp}, \lean{aBind_fusion}, \\
+Equational laws \eqref{eq:const}--\eqref{eq:eta} & \lean{Behavior.aBind_constant}, \lean{aBind_comp}, \lean{aBind_fusion}, \\
  & \quad \lean{aBind_head}, \lean{aBind_sup}, \lean{aBind_preservesJoin_comm}, \lean{aBind_pair} \\
 Widening \eqref{eq:widen} & \lean{Behavior.aConstructor_widen_le} \\
 Strict sharing \eqref{eq:share} & \lean{Behavior.aBind_duplicate_strict} \\
-$\A\,r\,s.\,\K=\K$, not a closure & \lean{TypeConstruction.Examples.a_badGenerator_not_closure} \\
+$\A\,\lambda r, s.\,\K=\K$, not a closure & \lean{TypeConstruction.Examples.a_badGenerator_not_closure} \\
 Theorem~\ref{thm:generator-closure} & \lean{isClosure_aBind_iff_width_observations}, \\
  & \lean{isClosure_aBind_iff_mixed_absorption} \\
 \quad product counterexample & \lean{AGeneratorComposition.generator_functorial}, \\
@@ -2324,7 +2323,7 @@ Closure literals, inhabitants & \lean{Hereditary.CastType.fixes_typed}, \lean{bo
  & \quad \lean{Hereditary.castTerm_castGen} \\
 Payload maps & \lean{Hereditary.aConstructor_comp_right}, \lean{aConstructor_castTerm}, \\
  & \quad \lean{Hereditary.boxOf_payloadMap} \\
-Nested binders & \lean{Hereditary.nestA_eq_codeRaw}, \lean{CastGenN.isClosure} \\
+Nested uses of $\A$ & \lean{Hereditary.nestA_eq_codeRaw}, \lean{CastGenN.isClosure} \\
 Recursion \eqref{eq:seed} & \lean{Hereditary.closedFixedPoint_eq_fixed_seedStep}, \\
  & \quad \lean{Hereditary.castGen_recursion}, \lean{boxOf_recursion} \\
 Coverage at $\alpha\to\alpha$ & \lean{ChurchNumeral.endo_typedOutputCover} \\
