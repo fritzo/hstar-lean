@@ -77,57 +77,46 @@ Lean~4.
 %% ---------------------------------------------------------------------
 \section{Introduction}\label{sec:intro}
 
-Untyped combinatory algebras have a minimal grammar, whereas typed
-languages support full abstraction and program verification; this tension
-matters whenever programs must be generated and checked mechanically, as in
-synthetic training data for coding
-agents~\cite{graumoya2024universal,bloem2025universal,cowsik2026selfplay}.
-We show that adding a single binary join combinator $\J$ to
-Sch\"onfinkel's combinatory algebra~\cite{schonfinkel1924bausteine}
-($T ::= \Sc \mid \K \mid \J \mid (T\,T)$), taken modulo observational
-equivalence $\mathcal{H}^*$, suffices to construct a type system inside
-the untyped language, with no primitive data, tags, or typing rules.
+Coding agents must be trained on data, and recently it has been proposed
+to synthesize that
+data~\cite{graumoya2024universal,bloem2025universal,cowsik2026selfplay}.
+An ideal programming language for synthetic training data should have a
+minimal grammar, admit many equivalences that support generalization, and
+allow full abstraction. One tension is that untyped languages have minimal
+grammars whereas typed languages allow fuller abstraction. We resolve this
+tension with a language that has an untyped grammar,
+$T ::= \Sc \mid \K \mid \J \mid (T\,T)$, taken modulo observational
+equivalence, yet constructs a rich type system from within, with no
+primitive data, tags, or typing rules.
 
-The pure combinators $\Sc$ and $\K$ alone have two obstructions: they have
-no greatest implementation of OR (Proposition~\ref{prop:pure-or}), and
-they obey the range property, so no closed pure term has a finite range of
-more than one point (Remark~\ref{rem:range}). Adding $\J$ supplies
-parallel-or~\cite{plotkin1977lcf} and breaks the range property, yielding
-a term $\Div$ with range $\{\bot,\top\}$ and a term $\ty{Semi}$ with range
-$\{\bot,\I,\top\}$ whose specification separates $f\obsle\I$ from
-$f\not\obsle\I$ despite the undecidability of that order. Generalizing
-$\ty{Semi}$, we study the supremum
-$\A = \bigsqcup\{\pair{r}{s} \mid r\circ s\obsle\I\}$ over all pairs whose
-composite lies below the identity: although its index set is $\Pi^0_2$,
-$\A$ is definable by an explicit recursive term and is the unique solution
-of three universal Horn clauses (Theorem~\ref{thm:main}).
+We start with Sch\"onfinkel's century-old combinatory
+algebra~\cite{schonfinkel1924bausteine} ($\Sc$ and $\K$), where two
+obstructions arise: the language obeys the \emph{range property}---no closed
+term has a finite range of more than one point---and has no greatest
+implementation of OR. Following Plotkin~\cite{plotkin1977lcf}, we add a
+parallel operator, here an untyped binary join $\J$. Join supplies
+parallel-or and breaks the range property, yielding a two-valued term
+$\Div$ with range $\{\bot,\top\}$ and a three-valued term $\ty{Semi}$ with
+range $\{\bot,\I,\top\}$. Generalizing $\ty{Semi}$ leads to the central
+object of the paper, the combinator
+\[
+  \A \;=\; \bigsqcup\,\{\pair{r}{s} \mid r\circ s \obsle \I\},
+\]
+the supremum over all pairs whose composite lies below the identity. Two
+facts about $\A$ are equally surprising: that this supremum does not
+collapse to $\top$, and that it is definable by a short recursive term and
+characterized uniquely by three universal Horn clauses.
 
-From $\A$ we obtain types as closures in the sense of
-Scott~\cite{scott1976data}. For every finite polynomial signature $\sigma$,
-$\A$ applied to a uniform generator $g_\sigma$ is a closure that preserves
-binary joins (Theorem~\ref{thm:poly}), without primitive integers or tags.
-Quantifying type variables with $\A$ gives prenex polymorphic closures
-with typed readback, including a type of Church numerals
-(Theorem~\ref{thm:payload} and Corollary~\ref{thm:church}). A head machine
-reduces $\A$ directly using a fresh generic pair
-(Theorem~\ref{thm:generic}). Scott's universal closure $\V$ then harvests
-exact types, function spaces, intersections, and recursive types
-(Section~\ref{sec:closures}), and settles the OR question by characterizing
-all ten definable tables at $\ty{Bool}\to\ty{Bool}\to\ty{Bool}$
-(Theorem~\ref{thm:or}).
-
-Because every closure is inhabited by $\top$ (read as error), types here
-do not serve as propositions; instead, propositions are represented by
-tests valued in $\ty{Semi}$ (Section~\ref{sec:inhabited}). Data coverage
-for $\A$-quantification is proved for prenex simple types with positive
-payload slots. The appendices give supplementary results: full abstraction
-for Plotkin's standard model at $\top$-free simple types
-(Appendix~\ref{app:plotkin}), closure at arbitrary simple types and
-System~F by explicit type passing (Appendix~\ref{app:extensions}), the
-generic-pair head machine (Appendix~\ref{sec:generic}), proof sketches
-(Appendix~\ref{sec:proofs}), and a map to the Lean~4 formalization
-(Appendix~\ref{app:lean}). All stated theorems have been checked by the
-kernel of Lean~4~\cite{demoura2021lean}.
+Building on Scott's types as closures~\cite{scott1976data}, $\A$ uniformly
+constructs every finite polynomial type as a closure, and quantifying type
+variables with $\A$ yields prenex polymorphism with typed readback,
+including a type of Church numerals. Scott's universal closure $\V$ then
+supplies exact types, function spaces, intersections, and recursive types,
+all as ordinary terms of the untyped language. Because every closure is
+inhabited by $\top$, read as error, types here do not serve as
+propositions; propositions are instead represented by tests valued in
+$\ty{Semi}$. All stated theorems have been checked by the kernel of
+Lean~4~\cite{demoura2021lean}.
 
 %% ---------------------------------------------------------------------
 \section{The calculus and its observations}\label{sec:calculus}

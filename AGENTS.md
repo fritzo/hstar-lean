@@ -78,12 +78,12 @@
 
 ## Notation
 
-- **NEVER write these unicode characters, in any output: chat, docs, code,
-  comments, or commit messages. The maintainer cannot read them.**
+- Avoid these raw unicode characters in plain text, Lean code, comments,
+  docs, and commit messages (in LaTeX math, `\top`, `\vec{z}`, and
+  `\bar{x}` are fine):
   - U+22A4 (down tack, the top symbol): write `TOP`.
   - U+20D7 (combining right arrow above, for vectors): write `zs` or
     `z1 ... zn`.
   - U+0304 (combining macron): write `xbar`.
-- Never use combining marks to decorate a symbol. Check drafts for these
-  characters before sending them.
+- Avoid combining marks on symbols in plain text and code.
 - Use standard math/Lean terms; no coined jargon.
