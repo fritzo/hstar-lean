@@ -50,6 +50,10 @@ The source-facing Lean definitions and theorems are in
   `G1 (G1 K)`, and `G0 (G2 K)` directly. `UNIT` is represented without an
   extra nullary as `COMP SEMI CB` (`comp_semi_cb_eq_unit`,
   `comp_semi_cb_cases`, `comp_semi_cb_cover`).
+- **Composition of closures**: for closures `a` and `b`, the comparison
+  `b ∘ a ≤ a ∘ b` gives `a ∘ b = P a b` (`comp_eq_intersection_of_swap_le`).
+  With `b = SEMI`, it suffices for SEMI to fix `a BOT` and `a I`: the
+  remaining inhabitant is TOP, which both closures fix (`comp_semi_eq_intersection`).
 - **Closures and `MU`**: `COMP V P = P` (`comp_closure_intersection`),
   `COMP V MU = MU` (`comp_closure_closedFixedPoint`),
   `APP f (APP MU f) <= APP MU f` (`app_closedFixedPoint_le`), and

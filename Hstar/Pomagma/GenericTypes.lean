@@ -47,6 +47,31 @@ theorem closure_fixed_of_le {t x : Behavior} (ht : IsClosure t) (h : app t x ≤
 theorem closure_div_comp {t : Behavior} (ht : IsClosure t) (h : app t BOT = BOT) :
     Algebra.comp div t = div := ht.div_comp h
 
+/-- A one-sided comparison of the two composition orders gives their intersection
+in the indicated order. -/
+theorem comp_eq_intersection_of_swap_le {a b : Behavior} (ha : IsClosure a) (hb : IsClosure b)
+    (hswap : Algebra.comp b a ≤ Algebra.comp a b) :
+    Algebra.comp a b = app (app (Algebra.denote .intersection) a) b := by
+  rw [intersection_apply, ← ha.comp_isClosure_iff hb, ha.comp_isClosure_iff_preserves_fixed hb]
+  intro x hx
+  have h := app_mono hswap (le_rfl : x ≤ x)
+  simp only [Behavior.comp_apply, hx] at h
+  exact h.antisymm (hb.extensive _)
+
+/-- BOT and I suffice to check preservation of the SEMI inhabitants by a closure. -/
+theorem comp_semi_eq_intersection {a : Behavior}
+    (hbot : app rawSemi (app a BOT) = app a BOT) (hid : app rawSemi (app a I) = app a I)
+    (ha : IsClosure a) :
+    Algebra.comp a rawSemi = app (app (Algebra.denote .intersection) a) rawSemi := by
+  rw [rawSemi_eq_semiCandidate] at hbot hid ⊢
+  rw [intersection_apply, ← ha.comp_isClosure_iff closure_semiCandidate,
+    ha.comp_isClosure_iff_preserves_fixed closure_semiCandidate]
+  intro x hx
+  rcases (semiCandidate_fixed_iff x).mp hx with rfl | rfl | rfl
+  · exact hbot
+  · exact hid
+  · rw [ha.top_fixed, semiCandidate_top]
+
 theorem additive_app {t : Behavior} (ht : PreservesJoin t) (x y : Behavior) :
     app t (x ⊔ y) = app t x ⊔ app t y := ht x y
 

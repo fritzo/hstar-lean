@@ -12163,6 +12163,36 @@ info: 'Hstar.Pomagma.GenericTypes.comp_semi_g0_genArrow_eq_div' depends on axiom
 #guard_msgs in
 #print axioms Hstar.Pomagma.GenericTypes.comp_semi_g0_genArrow_eq_div
 /--
+info: @Hstar.Pomagma.GenericTypes.comp_eq_intersection_of_swap_le : ∀ {a b : Hstar.Observation.Behavior},
+  Hstar.TypeConstruction.IsClosure a →
+    Hstar.TypeConstruction.IsClosure b →
+      Hstar.Algebra.comp b a ≤ Hstar.Algebra.comp a b →
+        Hstar.Algebra.comp a b = ((Hstar.Algebra.denote Hstar.Term.intersection).app a).app b
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.comp_eq_intersection_of_swap_le
+/--
+info: 'Hstar.Pomagma.GenericTypes.comp_eq_intersection_of_swap_le' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.comp_eq_intersection_of_swap_le
+/--
+info: @Hstar.Pomagma.GenericTypes.comp_semi_eq_intersection : ∀ {a : Hstar.Observation.Behavior},
+  Hstar.Observation.Behavior.rawSemi.app (a.app ⊥) = a.app ⊥ →
+    Hstar.Observation.Behavior.rawSemi.app (a.app (Hstar.Algebra.denote Hstar.Term.identity)) =
+        a.app (Hstar.Algebra.denote Hstar.Term.identity) →
+      Hstar.TypeConstruction.IsClosure a →
+        Hstar.Algebra.comp a Hstar.Observation.Behavior.rawSemi =
+          ((Hstar.Algebra.denote Hstar.Term.intersection).app a).app Hstar.Observation.Behavior.rawSemi
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.GenericTypes.comp_semi_eq_intersection
+/--
+info: 'Hstar.Pomagma.GenericTypes.comp_semi_eq_intersection' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.GenericTypes.comp_semi_eq_intersection
+/--
 info: Hstar.Pomagma.GenericTypes.comp_semi_cb_eq_unit : Hstar.Algebra.comp Hstar.Observation.Behavior.rawSemi
     ((Hstar.Algebra.denote Hstar.Term.c).app (Hstar.Algebra.denote Hstar.Term.b)) =
   ((Hstar.Algebra.denote Hstar.Term.intersection).app Hstar.Observation.Behavior.rawSemi).app

@@ -964,6 +964,8 @@ SECTIONS = [
         "Hstar.Pomagma.GenericTypes.isPolyGen_comp_g0_g2",
         "Hstar.Pomagma.GenericTypes.isPolyGen_comp_g1_g2",
         "Hstar.Pomagma.GenericTypes.comp_semi_g0_genArrow_eq_div",
+        "Hstar.Pomagma.GenericTypes.comp_eq_intersection_of_swap_le",
+        "Hstar.Pomagma.GenericTypes.comp_semi_eq_intersection",
         "Hstar.Pomagma.GenericTypes.comp_semi_cb_eq_unit",
     ]),
 ]
