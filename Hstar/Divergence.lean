@@ -4,10 +4,10 @@ public import Hstar.DataConstructors
 public import Hstar.LeastFixedPoint
 import Hstar.ClosedHeadLoops
 import Hstar.GenericABind.FullAdequacy
-import Hstar.Pomagma.Combinators
+import Hstar.CombinatorEquations
 
 /-!
-# Divergence equations from Pomagma's SK theory
+# Concrete divergence equations for SK combinators
 
 Closed head loops certify the self-application equations. The two equations
 involving Y use its bottom-based unfoldings.

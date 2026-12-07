@@ -1,9 +1,10 @@
 module
 
 public import Hstar.A.Applications
+import Hstar.AdjointPairs
 import Hstar.Archive.GenericABindTraces
 import Hstar.A.Reduction
-import Hstar.Pomagma.Combinators
+import Hstar.CombinatorEquations
 
 /-!
 # The unit rule for A
@@ -73,7 +74,7 @@ theorem aBind_identity_le_unit (f g g' : Behavior)
   rw [hg', ← hF] at hle
   exact hle.trans hz.le
 
-/-- Pomagma's `a.theory` form of the unit rule. -/
+/-- Combinator form of the unit rule. -/
 theorem aBind_identity_le_unit_source (f : Behavior) :
     app A TRAN(COMP C f, I) ≤ app A SUBS(COMP S f, CB) := by
   apply aBind_identity_le_unit f
@@ -81,5 +82,14 @@ theorem aBind_identity_le_unit_source (f : Behavior) :
     rw [tran_apply, comp_apply, tran_apply]
   · intro r s
     rw [subs_apply, comp_apply, subs_apply, cb_app]
+
+theorem aBind_section (f : Behavior) :
+    app A (app (Algebra.denote Term.k) f) = app f (Top.top : Behavior) := by
+  apply le_antisymm
+  · apply (aConstructor_head_le_iff _ [] _).mpr
+    intro r s _
+    simpa only [applyList, k_apply] using app_mono (le_refl f) (_root_.le_top : s ≤ Top.top)
+  · simpa only [applyList, k_apply] using
+      aBind_instance_le (app (Algebra.denote Term.k) f) [] safety_generated.admissible
 
 end Hstar.Observation.Behavior

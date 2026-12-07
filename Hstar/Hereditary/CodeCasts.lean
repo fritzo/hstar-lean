@@ -4,8 +4,8 @@ public import Hstar.Hereditary.FunctorialClosure
 public import Hstar.Boox
 public import Hstar.BasicTypes
 import Hstar.TypeConstructionExamples
-import Hstar.Pomagma.Binder
-import Hstar.Pomagma.Combinators
+import Hstar.A.Unit
+import Hstar.CombinatorEquations
 import Hstar.A.Join
 import Hstar.CastComposition
 public import Hstar.AlgebraicCasts
@@ -13,7 +13,7 @@ public import Hstar.Hereditary.CodeCombinators
 import Hstar.Hereditary.CodeGenericApplication
 
 /-!
-# Code casts in the combinator form of Pomagma's Horn rules
+# Code casts in combinator form
 
 Write `CAST c = A (codeGen c)` for a code term `c` built from `VAR = I`,
 `ANY = K <I, I>` and `ARR` (`Hstar.Hereditary.CodeCombinators`). This

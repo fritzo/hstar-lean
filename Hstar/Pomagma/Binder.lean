@@ -5,7 +5,8 @@ import Hstar.AdjointPairs
 import Hstar.A.Basis
 import Hstar.A.Join
 import Hstar.A.Reduction
-import Hstar.Pomagma.Combinators
+import Hstar.A.Unit
+import Hstar.CombinatorEquations
 import Hstar.ConjunctionBounds
 import Hstar.StrictPairCompleteness
 
@@ -103,13 +104,6 @@ theorem aBind_retraction (f : Behavior) :
       app_mono (le_refl f) ((le_div_iff_strict r).mpr (admissible_strict h))
   · simpa only [applyList, comp_apply, k_apply] using
       aBind_instance_le (Algebra.comp K f) [] strictness_generated.admissible
-
-theorem aBind_section (f : Behavior) : app A (app K f) = app f TOP := by
-  apply le_antisymm
-  · apply (aConstructor_head_le_iff _ [] _).mpr
-    intro r s _
-    simpa only [applyList, k_apply] using app_mono (le_refl f) (_root_.le_top : s ≤ TOP)
-  · simpa only [applyList, k_apply] using aBind_instance_le (app K f) [] safety_generated.admissible
 
 theorem retraction_eq_bot_of_section_top (r : Behavior) (h : Algebra.comp r TOP ≤ I) :
     r = BOT :=

@@ -1,8 +1,8 @@
 module
 
-public import Hstar.Pomagma.Codes
+public import Hstar.Hereditary.CodeCasts
 import Hstar.A.Reduction
-import Hstar.Pomagma.Combinators
+import Hstar.CombinatorEquations
 
 /-!
 # Erasure of code casts by natural handlers

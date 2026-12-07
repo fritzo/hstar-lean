@@ -1,6 +1,6 @@
 module
 
-public import Hstar.Pomagma.Codes
+public import Hstar.Hereditary.CodeCasts
 
 /-!
 # Code casts are not natural in typed terms

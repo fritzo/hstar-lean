@@ -5,7 +5,7 @@ public import Hstar.LeastFixedPoint
 import Hstar.BasicTypes
 
 /-!
-# Equations for the combinator vocabulary used by Pomagma
+# Equations for standard combinator spellings
 
 The propositions use concrete behavior application and the expanded source
 spellings of CB, CC, CS, SUBS, TRAN and WB. The application equations also

@@ -1,10 +1,10 @@
 module
 
 public import Hstar.LeastFixedPoint
-import Hstar.Pomagma.Combinators
+import Hstar.CombinatorEquations
 
 /-!
-# Operational leastness of Pomagma's Turing combinator
+# Operational leastness of Turing's fixed-point combinator
 
 The source term uses the worker `B (S I) (W I)`. Exposing a recursive
 call from a bounded successful observation uses up head steps.

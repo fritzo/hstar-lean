@@ -1,14 +1,14 @@
 module
 
-public import Hstar.Pomagma.CodeErasure
-import Hstar.Pomagma.Combinators
+public import Hstar.Hereditary.CodeErasure
+import Hstar.CombinatorEquations
 import Hstar.Semi
 import Hstar.GenericHeadTests
 
 /-!
 # Rejection by code casts with natural handlers
 
-Erasure by natural handlers (`Hstar.Pomagma.CodeErasure`) turns rejection
+Erasure by natural handlers (`Hstar.Hereditary.CodeErasure`) turns rejection
 into a SEMI question, as for Church polynomial types. Write
 `E x = x o u` for one handler and `E x = SUBS (x o u) v` for two. Then
 `E (CAST c x) = SEMI (E x)`. SEMI raises every input not below I to TOP,

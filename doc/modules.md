@@ -274,7 +274,7 @@ specification, see [A characterizations](a-characterizations.md).
   [`Counterexamples/PolynomialComposition.lean`](../Hstar/Counterexamples/PolynomialComposition.lean)
   refutes unconditional DIV absorption for unequal handler counts.
   See [the reduction conjecture audit](a-reduction-audit.md).
-- [`Hstar/Pomagma/Codes.lean`](../Hstar/Pomagma/Codes.lean): code casts
+- [`Hstar/Hereditary/CodeCasts.lean`](../Hstar/Hereditary/CodeCasts.lean): code casts
   `CAST c = A (codeGen c)` in the combinator form of Horn rules. The raw
   types DIV, SEMI, BOOOL, BOOX, MAAYBE, SUUM and PROOD are code casts, and
   `CAST ANY = I`. I, K, F, J, CI, B, C, S, W, PAIR, INL, INR and TOP are
@@ -300,7 +300,7 @@ specification, see [A characterizations](a-characterizations.md).
 - [`Hereditary/CodeGenericApplication.lean`](../Hstar/Hereditary/CodeGenericApplication.lean)
   proves fixed-point application for codes with any finite number of
   bound variables and unrestricted occurrences of `any`.
-- [`Hstar/Pomagma/CodeErasure.lean`](../Hstar/Pomagma/CodeErasure.lean):
+- [`Hstar/Hereditary/CodeErasure.lean`](../Hstar/Hereditary/CodeErasure.lean):
   naturality does hold for erasure contexts. A head context commutes with
   A when it commutes with every admissible instance
   (`aConstructor_headContext`). For codes it suffices that each handler
@@ -308,7 +308,7 @@ specification, see [A characterizations](a-characterizations.md).
   `VAR`, `K w` at `ANY`, and `K o u` at `a -> h`. The one- and two-handler
   rules `IsHandler.erase_one` and `IsHandler.erase_two` rederive the
   erasure laws of BOOOL, BOOX, MAAYBE, SUUM and PROOD.
-- [`Hstar/Pomagma/CodeRejection.lean`](../Hstar/Pomagma/CodeRejection.lean):
+- [`Hstar/Hereditary/CodeRejection.lean`](../Hstar/Hereditary/CodeRejection.lean):
   generic rejection. With strict natural handlers, `E x <= I` or
   `CAST c x = TOP` (`IsHandler.reject_one`, `IsHandler.reject_two`), and
   with handlers that also preserve TOP every output is TOP, BOT, or erases

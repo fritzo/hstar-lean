@@ -8,7 +8,7 @@ public import Hstar.Nuum
 public import Hstar.Prod
 public import Hstar.Sum
 public import Hstar.Unit
-import Hstar.Pomagma.Combinators
+import Hstar.CombinatorEquations
 import Hstar.Polynomial.Composition
 import Hstar.AdjointPairs
 import Hstar.ConjunctionBounds
@@ -45,45 +45,11 @@ local notation "TRAN(" f ", " x ")" => app (app C f) x
 local notation "CB" => app C B
 local notation "COMP" => Algebra.comp
 
-theorem rawSemi_identity : app rawSemi I = I := by
-  rw [rawSemi_eq_semiCandidate, semiCandidate_identity]
-
-theorem rawSemi_bot : app rawSemi BOT = BOT := by
-  rw [rawSemi_eq_semiCandidate, semiCandidate_bot]
-
-theorem rawSemi_app_sup (x y : Behavior) :
-    app rawSemi (x ⊔ y) = app rawSemi x ⊔ app rawSemi y := by
-  rw [rawSemi_eq_semiCandidate]
-  exact semiCandidate_preservesJoin x y
-
-theorem rawSuum_bot : app rawSuum BOT = BOT := suumCast.bot
-
-theorem rawProod_bot : app rawProod BOT = BOT := proodCast.bot
-
-theorem rawSuum_inl (x : Behavior) : app rawSuum (inl x) = inl x :=
-  (SuumNatural.inl x).fixed
-
-theorem rawSuum_inr (x : Behavior) : app rawSuum (inr x) = inr x :=
-  (SuumNatural.inr x).fixed
-
-theorem rawProod_pair_app (x y : Behavior) :
-    app rawProod (app (app PAIR x) y) = app (app PAIR x) y :=
-  (ProodNatural.pair x y).fixed
-
-theorem prodCast_pair_app (x y : Behavior) :
-    app prodCast (app (app PAIR x) y) = app (app PAIR x) y := prodCast_pair x y
-
-theorem prodCast_bot_pair_app : app prodCast BOT = app (app PAIR BOT) BOT := prodCast_bot
-
 theorem unitCast_eq_rawSemi_sup : unitCast = rawSemi ⊔ app J I := by
   rw [rawSemi_eq_semiCandidate]
   apply ext
   intro x
   rw [unitCast_apply, sup_app, j_apply]
-
-theorem numCast_y_succ : app numCast (app Y numSucc) = app Y numSucc := numCast_infinity
-
-theorem nuumCast_y_inr : app nuumCast (app Y INR) = app Y INR := nuumCast_infinity
 
 theorem rawSemi_source_cases (x : Behavior) :
     app rawSemi x = I ∨ app rawSemi x = TOP ∨ x = BOT := by
@@ -415,9 +381,5 @@ theorem sumCast_eq_p :
 
 theorem rawMaaybe_ci : app rawMaaybe (Algebra.denote .box) = inr TOP :=
   rawMaaybe_continuation
-
-theorem nuumCast_app_sup (x y : Behavior) :
-    app nuumCast (x ⊔ y) = app nuumCast x ⊔ app nuumCast y :=
-  nuumCast_preservesJoin x y
 
 end Hstar.Observation.Behavior

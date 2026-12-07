@@ -5,17 +5,17 @@ public import Hstar.PartialPolynomialTypes
 public import Hstar.ClosureLaws -- shake: keep
 public import Hstar.Hereditary.CastPayloadMaps -- shake: keep
 public import Hstar.Pomagma.Binder -- shake: keep
-public import Hstar.Pomagma.CodeRejection -- shake: keep
-public import Hstar.Pomagma.Combinators -- shake: keep
-public import Hstar.Pomagma.Divergence -- shake: keep
-public import Hstar.Pomagma.FixedPoint -- shake: keep
-public import Hstar.Pomagma.Polynomial -- shake: keep
+public import Hstar.Hereditary.CodeRejection -- shake: keep
+public import Hstar.CombinatorEquations -- shake: keep
+public import Hstar.Divergence -- shake: keep
+public import Hstar.TuringFixedPoint -- shake: keep
 public import Hstar.FixedPointUniqueness -- shake: keep
 public import Hstar.Pomagma.Types -- shake: keep
-public import Hstar.Pomagma.Unit -- shake: keep
+public import Hstar.A.Unit -- shake: keep
 import Hstar.TypeConstructionExamples
 import Hstar.CastComposition
 import Hstar.Polynomial.Composition
+import Hstar.Polynomial.HeadRepair
 import Hstar.A.Join
 import Hstar.Semi
 import Hstar.AdjointPairs

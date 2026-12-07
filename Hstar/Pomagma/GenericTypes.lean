@@ -1,9 +1,10 @@
 module
 
-public import Hstar.Pomagma.Polynomial
+public import Hstar.BasicTypes
 public import Hstar.Hereditary.CastPayloadMaps
-public import Hstar.Archive.PolynomialDisambiguation
-import Hstar.Pomagma.Combinators
+public import Hstar.Polynomial.Inhabitants
+public import Hstar.TypeIntersection
+import Hstar.CombinatorEquations
 import Hstar.A.Join
 import Hstar.A.GeneratorCharacterization
 import Hstar.A.Reduction
@@ -13,9 +14,8 @@ import Hstar.CompletedConstants
 import Hstar.Polynomial.Composition
 import Hstar.Div
 import Hstar.ExactArityClashes
-import Hstar.Pomagma.Codes
+import Hstar.Hereditary.CodeCasts
 import Hstar.Semi
-import Hstar.TypeConstructionExamples
 
 /-! Generic source rules for closure types and polynomial descriptors. -/
 
@@ -27,7 +27,6 @@ open Observation (Behavior)
 open Observation.Behavior
 open TypeConstruction (IsClosure)
 open Hereditary (CastGen Fun)
-open Hstar.Pomagma.Polynomial
 open Hstar.Polynomial (Valid constant constructorValue constructorValue_apply)
 open Hereditary.CodeCombinator (pair_fst pair_snd)
 
@@ -180,14 +179,6 @@ theorem additive_join {s t : Behavior} (hs : PreservesJoin s) (ht : PreservesJoi
   rw [sup_app, sup_app, sup_app, hs x y, ht x y]
   exact sup_sup_sup_comm _ _ _ _
 
-/-- Combinator form of `CodeCombinator.lit`: `λc. K (PAIR c c)`. -/
-def typeLit : Behavior :=
-  Algebra.comp (Algebra.denote .k) (app (Algebra.denote .w) (Algebra.denote .pair))
-
-theorem typeLit_apply (c : Behavior) : app typeLit c = Hereditary.CodeCombinator.lit c := by
-  rw [typeLit, Behavior.comp_apply, copy_apply]
-  rfl
-
 theorem closureFixedPoint_eq :
     (Algebra.denote .closureFixedPoint : Behavior) =
       Algebra.comp (Algebra.denote .leastFixedPoint)
@@ -196,67 +187,6 @@ theorem closureFixedPoint_eq :
   intro f
   rw [TypeConstruction.closureFixedPoint_apply, Behavior.comp_apply, leastFixedPoint_apply]
   rfl
-
-/-- Both projections of this term are literal codes. -/
-def IsLiteralCodePair (p : Behavior) : Prop :=
-  Hereditary.IsLiteralCode (app p Hereditary.CodeCombinator.fstSel) ∧
-    Hereditary.IsLiteralCode (app p Hereditary.CodeCombinator.sndSel)
-
-theorem codePair {a b : Behavior} (ha : Hereditary.IsLiteralCode a)
-    (hb : Hereditary.IsLiteralCode b) : IsLiteralCodePair (Algebra.pair a b) := by
-  simpa only [IsLiteralCodePair, pair_fst, pair_snd] using And.intro ha hb
-
-theorem codePair_fst {p : Behavior} (hp : IsLiteralCodePair p) :
-    Hereditary.IsLiteralCode (app p Hereditary.CodeCombinator.fstSel) := hp.1
-
-theorem codePair_snd {p : Behavior} (hp : IsLiteralCodePair p) :
-    Hereditary.IsLiteralCode (app p Hereditary.CodeCombinator.sndSel) := hp.2
-
-theorem restrictLiteralApplication_le {p f : Behavior} (hp : IsLiteralCodePair p)
-    (hf : app (Hereditary.literalCast
-      (app (app Hereditary.CodeCombinator.arr (app p Hereditary.CodeCombinator.fstSel))
-        (app p Hereditary.CodeCombinator.sndSel))) f ≤ f) :
-    Algebra.comp (Hereditary.literalCast (app p Hereditary.CodeCombinator.sndSel))
-      (Algebra.comp f (closure (Hereditary.literalCast (app p Hereditary.CodeCombinator.fstSel)))) =
-      Algebra.comp f (closure (Hereditary.literalCast (app p Hereditary.CodeCombinator.fstSel))) := by
-  obtain ⟨ta, ha⟩ := hp.1.exists_castType
-  obtain ⟨tb, hb⟩ := hp.2.exists_castType
-  have hext : f ≤ app (Hereditary.literalCast
-      (app (app Hereditary.CodeCombinator.arr (app p Hereditary.CodeCombinator.fstSel))
-        (app p Hereditary.CodeCombinator.sndSel))) f := by
-    rw [← ha, ← hb]
-    change f ≤ app (Hereditary.literalCast (Hereditary.castTerm (.arrow ta tb))) f
-    rw [Hereditary.literalCast, Hereditary.aConstructor_castTerm, Behavior.comp_apply]
-    exact ((Hereditary.literalMap_isClosure (.arrow ta tb)).extensive f).trans
-      (Hereditary.codeRaw_extensive _ _)
-  have hfeq := hf.antisymm hext
-  apply ext
-  intro x
-  simp only [Behavior.comp_apply]
-  apply Hereditary.IsLiteralCode.app_fixed hp.1 hp.2 hfeq
-  exact (hp.1.closure_fixed_iff _).mp ((TypeConstruction.isClosure_closure _).idempotent x)
-
-theorem code_cov {c : Behavior} (hc : Hereditary.IsLiteralCode c) :
-    Fun true (app Hereditary.CodeCombinator.codeGen c) := by
-  obtain ⟨t, rfl⟩ := hc.exists_castType
-  exact Hereditary.castTerm_fun t
-
-theorem code_lit_castGen {c : Behavior} (hc : IsClosure c) (hj : PreservesJoin c)
-    (hb : app c BOT = BOT) :
-    CastGen (app Hereditary.CodeCombinator.codeGen (Hereditary.CodeCombinator.lit c)) := by
-  exact .const hc hj hb fun r s => by
-    rw [Hereditary.inst, Hereditary.CodeCombinator.codeGen_apply,
-      Hereditary.CodeCombinator.lit, k_apply, pair_fst]
-
-theorem code_arrow_castGen {a b : Behavior} (ha : Hereditary.IsLiteralCode a)
-    (hb : CastGen (app Hereditary.CodeCombinator.codeGen b)) :
-    CastGen (app Hereditary.CodeCombinator.codeGen
-      (app (app Hereditary.CodeCombinator.arr a) b)) := by
-  obtain ⟨ta, rfl⟩ := ha.exists_castType
-  exact .arrow (Hereditary.castTerm_sec_fun ta) hb fun r s => by
-    rw [Hereditary.inst, Hereditary.inst, Hereditary.inst,
-      Hereditary.CodeCombinator.codeGen_apply, Hereditary.CodeCombinator.codeSec_apply,
-      Hereditary.CodeCombinator.codeGen_apply, Hereditary.CodeCombinator.arr_apply, pair_fst]
 
 theorem additive_aBind {t : Behavior} (ht : PreservesJoin t) (f : Behavior) :
     app t (app aConstructor f) =
@@ -655,42 +585,6 @@ theorem castGen_additive {g : Behavior} (hg : CastGen g) : PreservesJoin (app aC
 theorem castGen_strict {g : Behavior} (hg : CastGen g) : app (app aConstructor g) BOT = BOT :=
   hg.bot
 
-theorem signature_closure {c : Behavior} (hc : IsSignature c) : IsClosure (signatureCast c) := by
-  obtain ⟨m, a, rfl⟩ := hc
-  rw [signatureCast_code]
-  exact Hstar.Polynomial.raw_closure a
-
-theorem signature_strict {c : Behavior} (hc : IsSignature c) :
-    app (signatureCast c) BOT = BOT := by
-  obtain ⟨m, a, rfl⟩ := hc
-  rw [signatureCast_code]
-  exact (Hstar.Polynomial.cast a).bot
-
-theorem signature_additive {c : Behavior} (hc : IsSignature c) :
-    PreservesJoin (signatureCast c) := by
-  obtain ⟨m, a, rfl⟩ := hc
-  rw [signatureCast_code]
-  exact Hstar.Polynomial.raw_preservesJoin a
-
-theorem signature_erased_range {c : Behavior} (hc : IsSignature c) (x : Behavior) :
-    app (signatureCast c) x = TOP ∨ app (signatureCast c) x = BOT ∨
-      signatureErase c (app (signatureCast c) x) = I := by
-  obtain ⟨m, a, rfl⟩ := hc
-  rw [signatureCast_code, signatureErase_code]
-  exact (Hstar.Polynomial.cast a).erase_trichotomy x
-
-theorem signature_erased_range_source {c : Behavior} (hc : IsSignature c) (x : Behavior) :
-    app (signatureCast c) x = BOT ∨ app (signatureCast c) x = TOP ∨
-      signatureErase c (app (signatureCast c) x) = I := by
-  rcases signature_erased_range hc x with h | h | h
-  · exact Or.inr (Or.inl h)
-  · exact Or.inl h
-  · exact Or.inr (Or.inr h)
-
-theorem signature_reject_or_le {c : Behavior} (hc : IsSignature c) (x : Behavior) :
-    app (signatureCast c) x = TOP ∨ signatureErase c x ≤ I :=
-  or_iff_not_imp_right.mpr hc.reject
-
 theorem intersection_fixes {a d x : Behavior} (ha : app a x ≤ x) (hd : app d x ≤ x) :
     app (intersection a d) x = x :=
   (intersection_fixed_iff a d x).mpr ⟨ha, hd⟩
@@ -746,368 +640,6 @@ theorem fixed_in_closure {t f : Behavior} (ht : IsClosure t)
       app (Algebra.denote .leastFixedPoint) f :=
   fixed_in_closure_of_le ht hb hs.le
 
-/-- The supplied pair of signatures has the same number of handlers. -/
-def IsEqualHandlerCount (p : Behavior) : Prop :=
-  ∃ (m : Nat) (a b : Fin m → Nat), Algebra.pair (signatureCode a) (signatureCode b) = p
-
-theorem signature_comp_comm {c d : Behavior}
-    (h : IsEqualHandlerCount (Algebra.pair c d)) :
-    Algebra.comp (signatureCast c) (signatureCast d) =
-      Algebra.comp (signatureCast d) (signatureCast c) := by
-  obtain ⟨m, a, b, he⟩ := h
-  have hc := congrArg (fun p => app p Hereditary.CodeCombinator.fstSel) he
-  have hd := congrArg (fun p => app p Hereditary.CodeCombinator.sndSel) he
-  simp only [pair_fst] at hc
-  simp only [pair_snd] at hd
-  rw [← hc, ← hd, signatureCast_code, signatureCast_code]
-  exact Hstar.Polynomial.raw_comp_comm a b
-
-theorem equalCount_fst_is_signature {p : Behavior} (hp : IsEqualHandlerCount p) :
-    IsSignature (app p Hereditary.CodeCombinator.fstSel) := by
-  obtain ⟨m, a, b, rfl⟩ := hp
-  rw [pair_fst]
-  exact isSignature_code a
-
-theorem equalCount_snd_is_signature {p : Behavior} (hp : IsEqualHandlerCount p) :
-    IsSignature (app p Hereditary.CodeCombinator.sndSel) := by
-  obtain ⟨m, a, b, rfl⟩ := hp
-  rw [pair_snd]
-  exact isSignature_code b
-
-def IsNullarySignature (c : Behavior) : Prop :=
-  ∃ m : Nat, signatureCode (fun _ : Fin m => 0) = c
-
-theorem nullary_is_signature {c : Behavior} (hc : IsNullarySignature c) : IsSignature c := by
-  obtain ⟨m, rfl⟩ := hc
-  exact isSignature_code _
-
-def IsNullaryChoice (p : Behavior) : Prop :=
-  ∃ (m : Nat) (tags : Finset (Fin m)),
-    Algebra.pair (signatureCode (fun _ : Fin m => 0)) (Hstar.Polynomial.nullaryJoin tags) = p
-
-theorem nullaryChoice_fst_is_nullary {p : Behavior} (hp : IsNullaryChoice p) :
-    IsNullarySignature (app p Hereditary.CodeCombinator.fstSel) := by
-  obtain ⟨m, tags, rfl⟩ := hp
-  rw [pair_fst]
-  exact ⟨m, rfl⟩
-
-theorem nullary_range {c : Behavior} (hc : IsNullarySignature c) (x : Behavior) :
-    app (signatureCast c) x = TOP ∨
-      IsNullaryChoice (Algebra.pair c (app (signatureCast c) x)) := by
-  obtain ⟨m, rfl⟩ := hc
-  let y := app (signatureCast (signatureCode (fun _ : Fin m => 0))) x
-  have hy : app (Hstar.Polynomial.raw (fun _ : Fin m => 0)) y = y := by
-    rw [← signatureCast_code]
-    exact (signature_closure (isSignature_code _)).idempotent x
-  rcases (Hstar.Polynomial.raw_nullary_fixed_iff y).mp hy with h | ⟨tags, h⟩
-  · exact Or.inl h
-  · exact Or.inr ⟨m, tags, congrArg (Algebra.pair _) h.symm⟩
-
-/-- A head-repair witness records the input head and the repair computed
-from the same signature as its cast and eraser. -/
-def IsHeadRepair (packet : Behavior) : Prop :=
-  ∃ (m n : Nat) (a : Fin m → Nat) (p : Hstar.Polynomial.HeadProgram n),
-    Algebra.pair (signatureCode a) (Algebra.pair (Algebra.denote p.term)
-      (Algebra.denote (Hstar.Polynomial.repairProgramHead a (p.forSignature m)))) = packet
-
-theorem headRepair_eq {c x y : Behavior}
-    (h : IsHeadRepair (Algebra.pair c (Algebra.pair x y))) :
-    app (signatureCast c) x = y ⊔ app (app rawSemi (signatureErase c x)) BOT := by
-  obtain ⟨m, n, a, p, he⟩ := h
-  have hc := congrArg (fun p => app p Hereditary.CodeCombinator.fstSel) he
-  have hr := congrArg (fun p => app p Hereditary.CodeCombinator.sndSel) he
-  simp only [pair_fst] at hc
-  simp only [pair_snd] at hr
-  have hx := congrArg (fun p => app p Hereditary.CodeCombinator.fstSel) hr
-  have hy := congrArg (fun p => app p Hereditary.CodeCombinator.sndSel) hr
-  simp only [pair_fst] at hx
-  simp only [pair_snd] at hy
-  rw [← hc, ← hx, ← hy]
-  exact signatureCast_head a p
-
-theorem headRepair_le {c x y z : Behavior}
-    (h : IsHeadRepair (Algebra.pair c (Algebra.pair x y))) (hx : x ≤ z) :
-    y ≤ app (signatureCast c) z := by
-  calc
-    y ≤ app (signatureCast c) x := (headRepair_eq h).symm ▸ le_sup_left
-    _ ≤ app (signatureCast c) z := app_mono le_rfl hx
-
-theorem headRepairProjections {h : Behavior} (hh : IsHeadRepair h) :
-    app (signatureCast (app h Hereditary.CodeCombinator.fstSel))
-        (app (app h Hereditary.CodeCombinator.sndSel) Hereditary.CodeCombinator.fstSel) =
-      app (app h Hereditary.CodeCombinator.sndSel) Hereditary.CodeCombinator.sndSel ⊔
-        app (app rawSemi (signatureErase (app h Hereditary.CodeCombinator.fstSel)
-          (app (app h Hereditary.CodeCombinator.sndSel) Hereditary.CodeCombinator.fstSel))) BOT := by
-  obtain ⟨m, n, a, p, rfl⟩ := hh
-  simpa only [pair_fst, pair_snd] using signatureCast_head a p
-
-theorem headRepairLowerBound {h : Behavior} (hh : IsHeadRepair h) :
-    app (app h Hereditary.CodeCombinator.sndSel) Hereditary.CodeCombinator.sndSel ≤
-      app (signatureCast (app h Hereditary.CodeCombinator.fstSel))
-        (app (app h Hereditary.CodeCombinator.sndSel) Hereditary.CodeCombinator.fstSel) :=
-  (headRepairProjections hh).symm ▸ le_sup_left
-
-theorem headRepair_fst_is_signature {h : Behavior} (hh : IsHeadRepair h) :
-    IsSignature (app h Hereditary.CodeCombinator.fstSel) := by
-  obtain ⟨m, n, a, p, rfl⟩ := hh
-  rw [pair_fst]
-  exact isSignature_code a
-
-/-- A descriptor packages the raw signature and its exact cast. -/
-def exactDescriptor {m : Nat} (a : Fin m → Nat) : Behavior :=
-  Algebra.pair (signatureCode a) (Algebra.denote (Hstar.Polynomial.exactTerm a))
-
-def IsExactSignature (c : Behavior) : Prop :=
-  ∃ (m : Nat) (a : Fin m → Nat), exactDescriptor a = c
-
-abbrev exactCast (c : Behavior) : Behavior := app c Hereditary.CodeCombinator.sndSel
-
-def IsConstructor (v : Behavior) : Prop :=
-  ∃ (m : Nat) (a : Fin m → Nat) (i : Fin m) (xs : Fin (a i) → Behavior),
-    Algebra.pair (exactDescriptor a)
-      (Hstar.Polynomial.constructorValue i (List.ofFn xs).reverse) = v
-
-theorem exactCast_descriptor {m : Nat} (a : Fin m → Nat) :
-    exactCast (exactDescriptor a) = Algebra.denote (Hstar.Polynomial.exactTerm a) :=
-  pair_snd _ _
-
-theorem exact_closure {c : Behavior} (hc : IsExactSignature c) : IsClosure (exactCast c) := by
-  obtain ⟨m, a, rfl⟩ := hc
-  rw [exactCast_descriptor, Hstar.Polynomial.denote_exactTerm]
-  exact closure_intersection _ _
-
-theorem exact_fst_is_signature {c : Behavior} (hc : IsExactSignature c) :
-    IsSignature (app c Hereditary.CodeCombinator.fstSel) := by
-  obtain ⟨m, a, rfl⟩ := hc
-  rw [exactDescriptor, pair_fst]
-  exact isSignature_code a
-
-theorem exact_raw_le {c : Behavior} (hc : IsExactSignature c) :
-    signatureCast (app c Hereditary.CodeCombinator.fstSel) ≤ exactCast c := by
-  obtain ⟨m, a, rfl⟩ := hc
-  rw [exactCast_descriptor, exactDescriptor, pair_fst, Hstar.Polynomial.denote_exactTerm,
-    signatureCast_code]
-  apply le_of_app_le
-  intro x
-  exact (app_mono le_rfl (intersection_extensive _ _ x)).trans (intersection_left _ _ x)
-
-theorem ctor_fst_is_exact {p : Behavior} (hp : IsConstructor p) :
-    IsExactSignature (app p Hereditary.CodeCombinator.fstSel) := by
-  obtain ⟨m, a, i, xs, rfl⟩ := hp
-  rw [pair_fst]
-  exact ⟨m, a, rfl⟩
-
-theorem exact_constructor_fixed {c x : Behavior} (h : IsConstructor (Algebra.pair c x)) :
-    app (exactCast c) x = x := by
-  obtain ⟨m, a, i, xs, he⟩ := h
-  have hc := congrArg (fun p => app p Hereditary.CodeCombinator.fstSel) he
-  have hx := congrArg (fun p => app p Hereditary.CodeCombinator.sndSel) he
-  simp only [pair_fst] at hc
-  simp only [pair_snd] at hx
-  rw [← hc, ← hx, exactCast_descriptor]
-  exact (Hstar.Polynomial.exact_fixed_iff _ _).mpr (Or.inr (Or.inr ⟨i, xs, rfl⟩))
-
-theorem exact_range {c : Behavior} (hc : IsExactSignature c) (x : Behavior) :
-    app (exactCast c) x = TOP ∨ app (exactCast c) x = BOT ∨
-      IsConstructor (Algebra.pair c (app (exactCast c) x)) := by
-  obtain ⟨m, a, rfl⟩ := hc
-  let y := app (exactCast (exactDescriptor a)) x
-  have hy : app (Algebra.denote (Hstar.Polynomial.exactTerm a)) y = y := by
-    rw [← exactCast_descriptor]
-    exact (exact_closure ⟨m, a, rfl⟩).idempotent x
-  rcases (Hstar.Polynomial.exact_fixed_iff a y).mp hy with ht | hb | ⟨i, xs, hi⟩
-  · exact Or.inl ht
-  · exact Or.inr (Or.inl hb.2)
-  · exact Or.inr (Or.inr ⟨m, a, i, xs, congrArg (Algebra.pair (exactDescriptor a)) hi.symm⟩)
-
-def IsSingleSignature (c : Behavior) : Prop :=
-  ∃ a : Fin 1 → Nat, exactDescriptor a = c
-
-def IsMultiSignature (c : Behavior) : Prop :=
-  ∃ (m : Nat) (a : Fin m → Nat), 1 < m ∧ exactDescriptor a = c
-
-theorem single_is_exact {c : Behavior} (hc : IsSingleSignature c) : IsExactSignature c := by
-  obtain ⟨a, rfl⟩ := hc
-  exact ⟨1, a, rfl⟩
-
-theorem multi_is_exact {c : Behavior} (hc : IsMultiSignature c) : IsExactSignature c := by
-  obtain ⟨m, a, _, rfl⟩ := hc
-  exact ⟨m, a, rfl⟩
-
-theorem single_range {c : Behavior} (hc : IsSingleSignature c) (x : Behavior) :
-    app (exactCast c) x = TOP ∨ IsConstructor (Algebra.pair c (app (exactCast c) x)) := by
-  obtain ⟨a, rfl⟩ := hc
-  have hd : IsExactSignature (exactDescriptor a) := ⟨1, a, rfl⟩
-  rcases exact_range hd x with h | h | h
-  · exact Or.inl h
-  · have hf := (exact_closure hd).idempotent x
-    rw [h, exactCast_descriptor] at hf
-    exact False.elim (by
-      have hh := (Hstar.Polynomial.exact_fixed_bot_iff a).mp hf
-      omega)
-  · exact Or.inr h
-
-theorem multi_bottom {c : Behavior} (hc : IsMultiSignature c) : app (exactCast c) BOT = BOT := by
-  obtain ⟨m, a, hm, rfl⟩ := hc
-  rw [exactCast_descriptor]
-  exact (Hstar.Polynomial.exact_fixed_bot_iff a).mpr hm
-
-theorem exact_range_source {c : Behavior} (hc : IsExactSignature c) (x : Behavior) :
-    app (exactCast c) x = BOT ∨ app (exactCast c) x = TOP ∨
-      IsConstructor (Algebra.pair c (app (exactCast c) x)) := by
-  rcases exact_range hc x with h | h | h
-  · exact Or.inr (Or.inl h)
-  · exact Or.inl h
-  · exact Or.inr (Or.inr h)
-
-/-- A constructor join either merges corresponding fields or rejects
-distinct tags. The packet records the argument and computed result. -/
-inductive IsExactMerge : Behavior → Prop
-  | same {m : Nat} (a : Fin m → Nat) (i : Fin m) (xs ys : Fin (a i) → Behavior) :
-      IsExactMerge (Algebra.pair (exactDescriptor a) (Algebra.pair
-        (Hstar.Polynomial.constructorValue i (List.ofFn xs).reverse ⊔
-          Hstar.Polynomial.constructorValue i (List.ofFn ys).reverse)
-        (Hstar.Polynomial.constructorValue i (List.ofFn (fun k => xs k ⊔ ys k)).reverse)))
-  | mixed {m : Nat} (a : Fin m → Nat) {i j : Fin m} (h : i ≠ j)
-      (xs : Fin (a i) → Behavior) (ys : Fin (a j) → Behavior) :
-      IsExactMerge (Algebra.pair (exactDescriptor a) (Algebra.pair
-        (Hstar.Polynomial.constructorValue i (List.ofFn xs).reverse ⊔
-          Hstar.Polynomial.constructorValue j (List.ofFn ys).reverse) TOP))
-
-theorem exactMerge_packet (p : Behavior) (h : IsExactMerge p) :
-    app (exactCast (app p Hereditary.CodeCombinator.fstSel))
-      (app (app p Hereditary.CodeCombinator.sndSel) Hereditary.CodeCombinator.fstSel) =
-      app (app p Hereditary.CodeCombinator.sndSel) Hereditary.CodeCombinator.sndSel := by
-  cases h with
-  | same a i xs ys =>
-    rw [pair_fst, pair_snd, pair_fst, pair_snd, exactCast_descriptor]
-    exact Hstar.Polynomial.exact_join_same a i xs ys
-  | mixed a h xs ys =>
-    rw [pair_fst, pair_snd, pair_fst, pair_snd, exactCast_descriptor]
-    exact Hstar.Polynomial.exact_join_mixed a h xs ys
-
-theorem exactMerge_eq {c x y : Behavior} (h : IsExactMerge (Algebra.pair c (Algebra.pair x y))) :
-    app (exactCast c) x = y := by
-  simpa only [pair_fst, pair_snd] using exactMerge_packet _ h
-
-theorem exactMerge_fst_is_exact {h : Behavior} (hh : IsExactMerge h) :
-    IsExactSignature (app h Hereditary.CodeCombinator.fstSel) := by
-  cases hh <;> (rw [pair_fst]; exact ⟨_, _, rfl⟩)
-
-theorem exact_comp_le {c f g : Behavior} (hc : IsExactSignature c)
-    (ht : app f TOP ≤ app g TOP) (hb : app f BOT ≤ app g BOT)
-    (hctor : ∀ x, IsConstructor (Algebra.pair c x) → app f x ≤ app g x) :
-    Algebra.comp f (exactCast c) ≤ Algebra.comp g (exactCast c) := by
-  apply le_of_app_le
-  intro x
-  rw [Observation.Behavior.comp_apply, Observation.Behavior.comp_apply]
-  rcases exact_range hc x with h | h | h
-  · simpa only [h] using ht
-  · simpa only [h] using hb
-  · exact hctor _ h
-
-/-- Each coordinate is postcomposition by the compared map of one
-parameterized family of inhabitants. Pairing preserves their identities. -/
-def rangeProbe (f : Behavior) : List Behavior → Behavior
-  | [] => I
-  | q :: qs => Algebra.pair (Algebra.comp f q) (rangeProbe f qs)
-
-def rangeProbeTerm : List Term → Term
-  | [] => .app .k .identity
-  | q :: qs => .app (.app .s (.comp .pair (.app (.app .c .b) q))) (rangeProbeTerm qs)
-
-theorem rangeProbeTerm_apply (qs : List Term) (f : Behavior) :
-    app (Algebra.denote (rangeProbeTerm qs)) f = rangeProbe f (qs.map Algebra.denote) := by
-  induction qs with
-  | nil =>
-    change app (app (Algebra.denote .k) I) f = I
-    exact k_apply _ _
-  | cons q qs ih =>
-    change app (app (app (Algebra.denote .s)
-      (Algebra.comp (Algebra.denote .pair)
-        (app (app (Algebra.denote .c) (Algebra.denote .b)) (Algebra.denote q))))
-      (Algebra.denote (rangeProbeTerm qs))) f =
-      Algebra.pair (Algebra.comp f (Algebra.denote q)) (rangeProbe f (qs.map Algebra.denote))
-    rw [subs_apply, Behavior.comp_apply, tran_apply, ih]
-    rfl
-
-private theorem rangeProbe_coordinate {f g : Behavior} {qs : List Behavior} {q : Behavior}
-    (hle : rangeProbe f qs ≤ rangeProbe g qs) (hq : q ∈ qs) :
-    Algebra.comp f q ≤ Algebra.comp g q := by
-  induction qs with
-  | nil => simp at hq
-  | cons r rs ih =>
-    rcases List.mem_cons.mp hq with rfl | hq
-    · simpa only [rangeProbe, pair_fst] using
-        app_mono hle (le_refl Hereditary.CodeCombinator.fstSel)
-    · apply ih _ hq
-      simpa only [rangeProbe, pair_snd] using
-        app_mono hle (le_refl Hereditary.CodeCombinator.sndSel)
-
-/-- A cover has explicit finite families and a probe that keeps their
-comparisons separate. Membership is a coverage claim about the cast only. -/
-def IsRangeCover (c : Behavior) : Prop :=
-  ∃ (t p : Behavior) (qs : List Behavior), c = Algebra.pair t p ∧
-    (∀ f, app p f = rangeProbe f qs) ∧
-    ∀ x, ∃ q ∈ qs, ∃ z, app t x = app q z
-
-def rangeCoverTerm (t : Term) (qs : List Term) : Term :=
-  .app (.app .pair t) (rangeProbeTerm qs)
-
-theorem rangeCover_of_families (t : Term) (qs : List Term)
-    (h : ∀ x, ∃ q ∈ qs, ∃ z, app (Algebra.denote t) x = app (Algebra.denote q) z) :
-    IsRangeCover (Algebra.denote (rangeCoverTerm t qs)) := by
-  refine ⟨Algebra.denote t, Algebra.denote (rangeProbeTerm qs), qs.map Algebra.denote,
-    rfl, rangeProbeTerm_apply qs, ?_⟩
-  intro x
-  obtain ⟨q, hq, z, hz⟩ := h x
-  exact ⟨Algebra.denote q, List.mem_map.mpr ⟨q, hq, rfl⟩, z, hz⟩
-
-theorem rangeCover_comp_le {c f g : Behavior} (hc : IsRangeCover c)
-    (h : app (app c Hereditary.CodeCombinator.sndSel) f ≤
-      app (app c Hereditary.CodeCombinator.sndSel) g) :
-    Algebra.comp f (app c Hereditary.CodeCombinator.fstSel) ≤
-      Algebra.comp g (app c Hereditary.CodeCombinator.fstSel) := by
-  obtain ⟨t, p, qs, rfl, hp, hcover⟩ := hc
-  rw [pair_snd, hp, hp] at h
-  rw [pair_fst]
-  apply le_of_app_le
-  intro x
-  obtain ⟨q, hq, z, hz⟩ := hcover x
-  rw [Behavior.comp_apply, Behavior.comp_apply, hz]
-  simpa only [Behavior.comp_apply] using app_mono (rangeProbe_coordinate h hq) (le_refl z)
-
-/-- Pairing the family restrictions retains exactly their comparisons. -/
-theorem rangeProbe_le_iff (f g : Behavior) (qs : List Behavior) :
-    rangeProbe f qs ≤ rangeProbe g qs ↔
-      ∀ q ∈ qs, Algebra.comp f q ≤ Algebra.comp g q := by
-  refine ⟨fun h _ hq => rangeProbe_coordinate h hq, ?_⟩
-  intro h
-  induction qs with
-  | nil => exact le_rfl
-  | cons q qs ih =>
-    change Algebra.pair (Algebra.comp f q) (rangeProbe f qs) ≤
-      Algebra.pair (Algebra.comp g q) (rangeProbe g qs)
-    exact app_mono (app_mono le_rfl (h q List.mem_cons_self))
-      (ih (fun r hr => h r (List.mem_cons_of_mem q hr)))
-
-/-- For an exact cover, the probe comparison is also necessary. -/
-theorem comp_le_iff_of_exact_cover (t f g : Behavior) (qs : List Behavior)
-    (hcover : ∀ y, (∃ x, app t x = y) ↔ ∃ q ∈ qs, ∃ z, app q z = y) :
-    Algebra.comp f t ≤ Algebra.comp g t ↔ rangeProbe f qs ≤ rangeProbe g qs := by
-  rw [rangeProbe_le_iff]
-  constructor
-  · intro h q hq
-    apply le_of_app_le
-    intro z
-    obtain ⟨x, hx⟩ := (hcover (app q z)).mpr ⟨q, hq, z, rfl⟩
-    simpa only [Behavior.comp_apply, hx] using app_mono h (le_refl x)
-  · intro h
-    apply le_of_app_le
-    intro x
-    obtain ⟨q, hq, z, hz⟩ := (hcover (app t x)).mp ⟨x, rfl⟩
-    simpa only [Behavior.comp_apply, hz] using app_mono (h q hq) (le_refl z)
-
 /-- The join of the constructors with greatest payloads is the exact
 envelope tested by polynomial erasure. -/
 def envelope {m : Nat} (a : Fin m → Nat) : Behavior :=
@@ -1156,164 +688,21 @@ theorem valid_iff_le_envelope {m : Nat} (a : Fin m → Nat) (x : Behavior) :
     rw [constructorValue_apply]
     exact (raise_iterate_applyList _ _ _ (by simp)).le
 
-def IsEnvelope (p : Behavior) : Prop :=
-  ∃ (m : Nat) (a : Fin m → Nat), Algebra.pair (signatureCode a) (envelope a) = p
-
-theorem envelope_or_top {c e : Behavior} (hc : IsEnvelope (Algebra.pair c e)) (x : Behavior) :
-    app (signatureCast c) x = TOP ∨ x ≤ e := by
-  obtain ⟨m, a, h⟩ := hc
-  have hc := congrArg (fun p => app p Hereditary.CodeCombinator.fstSel) h
-  have he := congrArg (fun p => app p Hereditary.CodeCombinator.sndSel) h
-  simp only [pair_fst] at hc
-  simp only [pair_snd] at he
-  rw [← hc, ← he, signatureCast_code]
+private theorem raw_envelope_or_top {m : Nat} (a : Fin m → Nat) {e : Behavior}
+    (he : envelope a = e) (x : Behavior) :
+    app (Hstar.Polynomial.raw a) x = TOP ∨ x ≤ e := by
+  rw [← he]
   by_cases hv : Valid a x
   · exact Or.inr ((valid_iff_le_envelope a x).mp hv)
   · exact Or.inl ((Hstar.Polynomial.cast a).rejects_invalid x hv)
-
-theorem envelopeProjections {p : Behavior} (hp : IsEnvelope p) (x : Behavior) :
-    app (signatureCast (app p Hereditary.CodeCombinator.fstSel)) x = TOP ∨
-      x ≤ app p Hereditary.CodeCombinator.sndSel := by
-  obtain ⟨m, a, rfl⟩ := hp
-  have h : IsEnvelope (Algebra.pair (signatureCode a) (envelope a)) := ⟨m, a, rfl⟩
-  simpa only [pair_fst, pair_snd] using envelope_or_top h x
-
-theorem envelope_fst_is_signature {p : Behavior} (hp : IsEnvelope p) :
-    IsSignature (app p Hereditary.CodeCombinator.fstSel) := by
-  obtain ⟨m, a, rfl⟩ := hp
-  rw [pair_fst]
-  exact isSignature_code a
-
-/-! ## Base cases for SEMI (`Fin 1 → 0`) -/
 
 abbrev semiGen : Behavior :=
   app Hereditary.CodeCombinator.codeGen
     (app (app Hereditary.CodeCombinator.arr Hereditary.CodeCombinator.var)
       Hereditary.CodeCombinator.var)
 
-private theorem semi_generator_eq :
-    Algebra.denote (Hstar.Polynomial.generator (fun _ : Fin 1 => 0)) = semiGen := by
-  apply ext; intro r; apply ext; intro s; apply ext; intro f; apply ext; intro x
-  have h := Hstar.Polynomial.generator_apply (fun _ : Fin 1 => 0) r s f (fun _ => x)
-  simp only [Hstar.Polynomial.transport, Hstar.Polynomial.handlers, List.ofFn_succ, List.ofFn_zero,
-    List.reverse_cons, List.reverse_nil, List.nil_append, applyList] at h
-  rw [h, semiGen, Hereditary.CodeCombinator.codeGen_apply, Hereditary.CodeCombinator.arr_apply,
-    pair_fst, Hereditary.CodeCombinator.var, Behavior.identity_apply, pair_fst, pair_snd,
-    TypeConstruction.arrow_apply]
-  rfl
-
-private theorem semi_erase_eq :
-    Algebra.denote (Hstar.Polynomial.eraseTerm (fun _ : Fin 1 => 0)) = I := by
-  apply ext; intro f; apply ext; intro z
-  have h := Hstar.Polynomial.erase_apply (fun _ : Fin 1 => 0) f z
-  simp only [Hstar.Polynomial.erase, List.ofFn_succ, List.ofFn_zero, List.reverse_cons,
-    List.reverse_nil, List.nil_append, applyList] at h
-  rw [h, Behavior.identity_apply]
-  rfl
-
-private theorem semi_signatureCode_eq :
-    signatureCode (fun _ : Fin 1 => 0) = Algebra.pair semiGen I := by
-  change Algebra.pair (Algebra.denote (Hstar.Polynomial.generator (fun _ : Fin 1 => 0)))
-    (Algebra.denote (Hstar.Polynomial.eraseTerm (fun _ : Fin 1 => 0))) = Algebra.pair semiGen I
-  rw [semi_generator_eq, semi_erase_eq]
-
-private theorem semi_exactDescriptor_eq :
-    exactDescriptor (fun _ : Fin 1 => 0) =
-      Algebra.pair (Algebra.pair semiGen I)
-        (app (app (Algebra.denote .intersection) rawSemi) (app (Algebra.denote .k) I)) := by
-  rw [exactDescriptor, semi_signatureCode_eq, Hstar.Polynomial.denote_exactTerm,
-    TypeConstruction.Examples.polynomial_semi, Hstar.Polynomial.disambiguator_semi,
-    intersection_apply]
-
 theorem semi_eq_codeCast : rawSemi = app aConstructor semiGen :=
   Hereditary.codeCast_semi.symm
-
-theorem semi_isNullarySignature : IsNullarySignature (Algebra.pair semiGen I) :=
-  ⟨1, semi_signatureCode_eq⟩
-
-private theorem semi_ctor_eq :
-    constructorValue (0 : Fin 1) [] = I := by
-  apply ext; intro x
-  have h := constructorValue_apply (0 : Fin 1) [] (fun _ => x)
-  simpa only [List.ofFn_succ, List.ofFn_zero, List.reverse_cons, List.reverse_nil,
-    List.nil_append, applyList, Behavior.identity_apply] using h
-
-theorem semi_isEnvelope : IsEnvelope (Algebra.pair (Algebra.pair semiGen I) I) := by
-  refine ⟨1, fun _ => 0, ?_⟩
-  rw [semi_signatureCode_eq]
-  congr 1
-  unfold envelope
-  simp only [Finset.univ_unique, Fin.default_eq_zero, Finset.sup_singleton, List.replicate_zero]
-  exact semi_ctor_eq
-
-theorem semi_isSingleSignature :
-    IsSingleSignature (Algebra.pair (Algebra.pair semiGen I)
-      (app (app (Algebra.denote .intersection) rawSemi) (app (Algebra.denote .k) I))) :=
-  ⟨fun _ => 0, semi_exactDescriptor_eq⟩
-
-theorem semi_isConstructor :
-    IsConstructor (Algebra.pair (Algebra.pair (Algebra.pair semiGen I)
-      (app (app (Algebra.denote .intersection) rawSemi) (app (Algebra.denote .k) I))) I) := by
-  refine ⟨1, fun _ => 0, 0, Fin.elim0, ?_⟩
-  rw [semi_exactDescriptor_eq, List.ofFn_zero, List.reverse_nil, semi_ctor_eq]
-
-theorem semi_isEqualHandlerCount :
-    IsEqualHandlerCount (Algebra.pair (Algebra.pair semiGen I) (Algebra.pair semiGen I)) :=
-  ⟨1, fun _ => 0, fun _ => 0, by rw [semi_signatureCode_eq]⟩
-
-theorem semi_isExactMerge :
-    IsExactMerge (Algebra.pair (Algebra.pair (Algebra.pair semiGen I)
-      (app (app (Algebra.denote .intersection) rawSemi) (app (Algebra.denote .k) I)))
-      (Algebra.pair I I)) := by
-  have hm := IsExactMerge.same (fun _ : Fin 1 => 0) 0 Fin.elim0 Fin.elim0
-  rw [semi_exactDescriptor_eq] at hm
-  have hmerge : (fun k : Fin 0 => (Fin.elim0 k : Behavior) ⊔ Fin.elim0 k) = Fin.elim0 :=
-    funext fun k => k.elim0
-  rw [hmerge, List.ofFn_zero, List.reverse_nil, semi_ctor_eq, sup_idem] at hm
-  exact hm
-
-theorem semi_isHeadRepair :
-    IsHeadRepair (Algebra.pair (Algebra.pair semiGen I) (Algebra.pair I I)) := by
-  let p : Hstar.Polynomial.HeadProgram 1 := ⟨0, []⟩
-  have hp : Algebra.denote p.term = I := by
-    apply ext; intro x
-    have h := p.apply (fun _ => x)
-    simp only [p, List.ofFn_succ, List.ofFn_zero, List.reverse_cons, List.reverse_nil,
-      List.nil_append, applyList, List.map_nil] at h
-    rw [h, Behavior.identity_apply]
-  have hr : Algebra.denote (Hstar.Polynomial.repairProgramHead (fun _ : Fin 1 => 0) (p.forSignature 1)) = I := by
-    have hspec := signatureCast_head (fun _ : Fin 1 => 0) p
-    rw [signatureCast_code, TypeConstruction.Examples.polynomial_semi,
-      signatureErase_code, Hstar.Polynomial.erase, semi_erase_eq, hp, Behavior.identity_apply,
-      rawSemi_eq_semiCandidate, semiCandidate_identity, Behavior.identity_apply,
-      sup_bot_eq] at hspec
-    exact hspec.symm
-  refine ⟨1, 1, fun _ => 0, p, ?_⟩
-  rw [semi_signatureCode_eq, hp, hr]
-
-theorem semi_isRangeCover :
-    IsRangeCover (Algebra.pair rawSemi
-      (app (app (Algebra.denote .s)
-        (Algebra.comp (Algebra.denote .pair)
-          (app (app (Algebra.denote .c) (Algebra.denote .b)) (app (Algebra.denote .k) BOT))))
-        (app (app (Algebra.denote .s)
-          (Algebra.comp (Algebra.denote .pair)
-            (app (app (Algebra.denote .c) (Algebra.denote .b)) (app (Algebra.denote .k) I))))
-          (app (app (Algebra.denote .c)
-            (Algebra.comp (Algebra.denote .pair)
-              (app (app (Algebra.denote .c) (Algebra.denote .b)) (app (Algebra.denote .k) TOP))))
-            I)))) := by
-  refine ⟨rawSemi, _, [app (Algebra.denote .k) BOT, app (Algebra.denote .k) I,
-    app (Algebra.denote .k) TOP], rfl, ?_, ?_⟩
-  · intro f
-    simp only [rangeProbe, subs_apply, Behavior.comp_apply, tran_apply]
-    rfl
-  · intro x
-    rw [rawSemi_eq_semiCandidate]
-    rcases semiCandidate_range x with h | h | h
-    · exact ⟨app (Algebra.denote .k) BOT, by simp, BOT, by rw [k_apply, h]⟩
-    · exact ⟨app (Algebra.denote .k) I, by simp, BOT, by rw [k_apply, h]⟩
-    · exact ⟨app (Algebra.denote .k) TOP, by simp, BOT, by rw [k_apply, h]⟩
 
 /-! ## Divergence of `MU C BOT BOT` -/
 
@@ -2224,16 +1613,13 @@ theorem erase_g1_k (x : Behavior) :
 theorem envelope_g1_k (x : Behavior) :
     app (app aConstructor (app genStep1 (Algebra.denote .k))) x = TOP ∨ x ≤ box TOP := by
   rw [genStep1, ← handlerGen_one, a_gen_sig1]
-  have h := envelope_or_top (c := signatureCode (sig1 1)) (e := box TOP)
-    ⟨1, sig1 1, by
-      congr 1
-      apply ext; intro f
-      simp only [envelope, Finset.univ_unique, Fin.default_eq_zero, Finset.sup_singleton, box_apply]
-      change app (constructorValue (0 : Fin 1) [TOP]) f = app f TOP
-      have hc := constructorValue_apply (0 : Fin 1) [TOP] (fun _ => f)
-      simpa only [List.ofFn_succ, List.ofFn_zero, List.reverse_cons, List.reverse_nil,
-        List.nil_append, applyList] using hc⟩ x
-  simpa only [signatureCast_code] using h
+  exact raw_envelope_or_top (sig1 1) (e := box TOP) (by
+    apply ext; intro f
+    simp only [envelope, Finset.univ_unique, Fin.default_eq_zero, Finset.sup_singleton, box_apply]
+    change app (constructorValue (0 : Fin 1) [TOP]) f = app f TOP
+    have hc := constructorValue_apply (0 : Fin 1) [TOP] (fun _ => f)
+    simpa only [List.ofFn_succ, List.ofFn_zero, List.reverse_cons, List.reverse_nil,
+      List.nil_append, applyList] using hc) x
 
 theorem erase_g2_k (x : Behavior) :
     Algebra.comp (app (app aConstructor (app genStep2 (Algebra.denote .k))) x)
@@ -2252,17 +1638,13 @@ theorem envelope_g2_k (x : Behavior) :
     app (app aConstructor (app genStep2 (Algebra.denote .k))) x = TOP ∨
       x ≤ app (app (Algebra.denote .pair) TOP) TOP := by
   rw [genStep2, ← handlerGen_two, a_gen_sig1]
-  have h := envelope_or_top (c := signatureCode (sig1 2))
-    (e := app (app (Algebra.denote .pair) TOP) TOP)
-    ⟨1, sig1 2, by
-      congr 1
-      apply ext; intro f
-      simp only [envelope, Finset.univ_unique, Fin.default_eq_zero, Finset.sup_singleton, pair_app]
-      change app (constructorValue (0 : Fin 1) [TOP, TOP]) f = app (app f TOP) TOP
-      have hc := constructorValue_apply (0 : Fin 1) [TOP, TOP] (fun _ => f)
-      simpa only [List.ofFn_succ, List.ofFn_zero, List.reverse_cons, List.reverse_nil,
-        List.nil_append, applyList] using hc⟩ x
-  simpa only [signatureCast_code] using h
+  exact raw_envelope_or_top (sig1 2) (e := app (app (Algebra.denote .pair) TOP) TOP) (by
+    apply ext; intro f
+    simp only [envelope, Finset.univ_unique, Fin.default_eq_zero, Finset.sup_singleton, pair_app]
+    change app (constructorValue (0 : Fin 1) [TOP, TOP]) f = app (app f TOP) TOP
+    have hc := constructorValue_apply (0 : Fin 1) [TOP, TOP] (fun _ => f)
+    simpa only [List.ofFn_succ, List.ofFn_zero, List.reverse_cons, List.reverse_nil,
+      List.nil_append, applyList] using hc) x
 
 private theorem envelope_sig2_eq (k0 k1 : Nat) (e0 e1 : Behavior)
     (he0 : ∀ h0, app e0 h0 = applyList h0 (List.replicate k0 TOP))
@@ -2302,16 +1684,13 @@ theorem envelope_g0_g0_k (x : Behavior) :
     app (app aConstructor (app genStep0 (app genStep0 (Algebra.denote .k)))) x = TOP ∨
       x ≤ (Algebra.denote .j : Behavior) := by
   rw [genStep0, ← handlerGen_zero, a_gen_sig2]
-  have h := envelope_or_top (c := signatureCode (sig2 0 0)) (e := Algebra.denote .j)
-    ⟨2, sig2 0 0, by
-      congr 1
-      rw [envelope_sig2_eq 0 0 I I
-        (fun h => by rw [Behavior.identity_apply]; rfl)
-        (fun h => by rw [Behavior.identity_apply]; rfl)]
-      apply ext; intro h0; apply ext; intro h1
-      rw [sup_app, sup_app, Behavior.comp_apply, k_apply, k_apply,
-        Behavior.identity_apply, Behavior.identity_apply, j_apply]⟩ x
-  simpa only [signatureCast_code] using h
+  exact raw_envelope_or_top (sig2 0 0) (e := Algebra.denote .j) (by
+    rw [envelope_sig2_eq 0 0 I I
+      (fun h => by rw [Behavior.identity_apply]; rfl)
+      (fun h => by rw [Behavior.identity_apply]; rfl)]
+    apply ext; intro h0; apply ext; intro h1
+    rw [sup_app, sup_app, Behavior.comp_apply, k_apply, k_apply,
+      Behavior.identity_apply, Behavior.identity_apply, j_apply]) x
 
 theorem erase_g0_g1_k (x : Behavior) :
     app (app (Algebra.denote .s)
@@ -2334,17 +1713,13 @@ theorem envelope_g0_g1_k (x : Behavior) :
     app (app aConstructor (app genStep0 (app genStep1 (Algebra.denote .k)))) x = TOP ∨
       x ≤ (Algebra.denote .k : Behavior) ⊔ inr TOP := by
   rw [genStep0, genStep1, ← handlerGen_zero, ← handlerGen_one, a_gen_sig2]
-  have h := envelope_or_top (c := signatureCode (sig2 0 1))
-    (e := (Algebra.denote .k : Behavior) ⊔ inr TOP)
-    ⟨2, sig2 0 1, by
-      congr 1
-      rw [envelope_sig2_eq 0 1 I (box TOP)
-        (fun h => by rw [Behavior.identity_apply]; rfl)
-        (fun h => by rw [box_apply]; rfl)]
-      apply ext; intro h0; apply ext; intro h1
-      rw [sup_app, sup_app, sup_app, sup_app, Behavior.comp_apply, k_apply, k_apply, k_apply,
-        Behavior.identity_apply, box_apply, inr_apply]⟩ x
-  simpa only [signatureCast_code] using h
+  exact raw_envelope_or_top (sig2 0 1) (e := (Algebra.denote .k : Behavior) ⊔ inr TOP) (by
+    rw [envelope_sig2_eq 0 1 I (box TOP)
+      (fun h => by rw [Behavior.identity_apply]; rfl)
+      (fun h => by rw [box_apply]; rfl)]
+    apply ext; intro h0; apply ext; intro h1
+    rw [sup_app, sup_app, sup_app, sup_app, Behavior.comp_apply, k_apply, k_apply, k_apply,
+      Behavior.identity_apply, box_apply, inr_apply]) x
 
 theorem erase_g1_g1_k (x : Behavior) :
     Algebra.comp (app (Algebra.denote .w)
@@ -2368,16 +1743,13 @@ theorem envelope_g1_g1_k (x : Behavior) :
     app (app aConstructor (app genStep1 (app genStep1 (Algebra.denote .k)))) x = TOP ∨
       x ≤ inl TOP ⊔ inr TOP := by
   rw [genStep1, ← handlerGen_one, a_gen_sig2]
-  have h := envelope_or_top (c := signatureCode (sig2 1 1)) (e := inl TOP ⊔ inr TOP)
-    ⟨2, sig2 1 1, by
-      congr 1
-      rw [envelope_sig2_eq 1 1 (box TOP) (box TOP)
-        (fun h => by rw [box_apply]; rfl)
-        (fun h => by rw [box_apply]; rfl)]
-      apply ext; intro h0; apply ext; intro h1
-      rw [sup_app, sup_app, sup_app, sup_app, Behavior.comp_apply, k_apply, k_apply,
-        box_apply, box_apply, inl_apply, inr_apply]⟩ x
-  simpa only [signatureCast_code] using h
+  exact raw_envelope_or_top (sig2 1 1) (e := inl TOP ⊔ inr TOP) (by
+    rw [envelope_sig2_eq 1 1 (box TOP) (box TOP)
+      (fun h => by rw [box_apply]; rfl)
+      (fun h => by rw [box_apply]; rfl)]
+    apply ext; intro h0; apply ext; intro h1
+    rw [sup_app, sup_app, sup_app, sup_app, Behavior.comp_apply, k_apply, k_apply,
+      box_apply, box_apply, inl_apply, inr_apply]) x
 
 theorem erase_g0_g2_k (x : Behavior) :
     app (app (Algebra.denote .s)
@@ -2403,18 +1775,15 @@ theorem envelope_g0_g2_k (x : Behavior) :
       x ≤ (Algebra.denote .k : Behavior) ⊔
         app (Algebra.denote .k) (app (app (Algebra.denote .pair) TOP) TOP) := by
   rw [genStep0, genStep2, ← handlerGen_zero, ← handlerGen_two, a_gen_sig2]
-  have h := envelope_or_top (c := signatureCode (sig2 0 2))
+  exact raw_envelope_or_top (sig2 0 2)
     (e := (Algebra.denote .k : Behavior) ⊔
-      app (Algebra.denote .k) (app (app (Algebra.denote .pair) TOP) TOP))
-    ⟨2, sig2 0 2, by
-      congr 1
-      rw [envelope_sig2_eq 0 2 I (app (app (Algebra.denote .pair) TOP) TOP)
-        (fun h => by rw [Behavior.identity_apply]; rfl)
-        (fun h => by rw [pair_app]; rfl)]
-      apply ext; intro h0; apply ext; intro h1
-      rw [sup_app, sup_app, sup_app, sup_app, Behavior.comp_apply, k_apply, k_apply, k_apply,
-        Behavior.identity_apply, pair_app]⟩ x
-  simpa only [signatureCast_code] using h
+      app (Algebra.denote .k) (app (app (Algebra.denote .pair) TOP) TOP)) (by
+    rw [envelope_sig2_eq 0 2 I (app (app (Algebra.denote .pair) TOP) TOP)
+      (fun h => by rw [Behavior.identity_apply]; rfl)
+      (fun h => by rw [pair_app]; rfl)]
+    apply ext; intro h0; apply ext; intro h1
+    rw [sup_app, sup_app, sup_app, sup_app, Behavior.comp_apply, k_apply, k_apply, k_apply,
+      Behavior.identity_apply, pair_app]) x
 
 -- UNIT = COMP SEMI CB characterization and cover (directly from Hstar.Semi).
 
