@@ -2,7 +2,6 @@ module
 
 public import Hstar.Prod
 import Hstar.A.Reduction
-import Hstar.Pomagma.Binder
 import Hstar.AdjointPairs
 public import Hstar.A.Applications
 public import Hstar.TypeClosure
@@ -143,7 +142,10 @@ theorem generator_not_closure : ¬ IsClosure (app aConstructor generator) := by
   rw [transform_identity, hi] at h
   have hprobe := app_mono (app_mono (pair_div_top_le_prod_a.trans h) (le_refl B))
     (le_refl (⊥ : Behavior))
-  rw [Behavior.pair_apply, ← identity_eq_aConstructor_b, Behavior.identity_apply] at hprobe
+  have hAB : app aConstructor B = I := by
+    simpa only [Behavior.identity_apply] using
+      aBind_fusion B I (fun _ _ => (Behavior.identity_apply _).symm)
+  rw [Behavior.pair_apply, hAB, Behavior.identity_apply] at hprobe
   change app (Algebra.comp div TOP) ⊥ ≤ ⊥ at hprobe
   rw [Behavior.comp_apply, top_apply, div_top] at hprobe
   exact not_le_of_gt bot_lt_top hprobe

@@ -3,7 +3,6 @@ module
 public import Hstar.LeastFixedPoint
 import Hstar.Head.SpineInversion
 import Hstar.Head.Specialization
-import Hstar.Pomagma.Combinators
 import Hstar.RuntimeShapeSource
 import Hstar.TupleProbe
 import Mathlib.Data.List.Forall2
@@ -240,7 +239,8 @@ decreasing_by all_goals simp_all only [Bohm.weight, BohmArgs.weight, Bohm.weight
 theorem eq_leastFixedPoint_of_eq_subs_identity (y : Behavior) (hy : y = app (app S I) y) :
     y = Y := by
   have hfixed (f : Behavior) : app y f = app f (app y f) := by
-    simpa only [subs_apply, identity_apply] using congrArg (app · f) hy
+    have hs : app (app (app S I) y) f = app (app I f) (app y f) := Algebra.s_apply I y f
+    simpa only [hs, identity_apply] using congrArg (app · f) hy
   have hupper (depth : Nat) (f : Behavior) : app y f ≤ unfoldFromTop f depth := by
     induction depth with
     | zero => exact _root_.le_top
