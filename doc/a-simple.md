@@ -107,7 +107,7 @@ lake env leanchecker --fresh Hstar.A.Definable
 lake env lean --run scripts/paper_stats.lean
 ```
 
-Logs are in `tmp/a-simple-*.log`. The paper presents the definition as
+The paper presents the definition as
 equation `eq:Afp` and the proof in Section `sec:small-a`.
 
 ## Variants and evidence

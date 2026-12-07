@@ -103,9 +103,9 @@ BOX e = TOP  or  BOX e = CI ((BOX e) I).
 Disambiguation merges the outer alternatives into the payload of one tuple;
 it does not remove nondeterminism inside that payload. BOX raises the empty
 choice BOT to an actual box containing BOT. Its reconstruction reads the
-payload **after casting**, because casting can enlarge the input. The range
-proof adapts the reviewed sibling `tmp/boox-review/BooxReview.lean`: induction
-on finite constructor joins bounds a valid raw output by reconstruction,
+payload **after casting**, because casting can enlarge the input. For the
+range proof, induction on finite constructor joins bounds a valid raw output
+by reconstruction,
 and the P constraint supplies the reverse inequality. Invalid raw inputs
 are raised to TOP. No premise is left open in the BOX classification.
 

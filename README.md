@@ -221,13 +221,12 @@ bound proves no nonconvergence or incompleteness theorem.
 - **Fritz H. Obermeyer (2009)**,
   [*Automated Equational Reasoning in Nondeterministic λ-Calculi Modulo Theories H\**](https://fritzo.org/thesis.pdf).
   Main reference: Chapter 2 for information order and combinators, §3.1 for
-  join, and §3.6 for the `Simple` type constructor. A local text conversion is
-  available at `tmp/obermeyer-2009-automated-equational-reasoning.txt`
-  (ignored by Git).
-- **[hstar](https://github.com/fritzo/hstar)** (local checkout: `../hstar`):
+  join, and §3.6 for the `Simple` type constructor. A plain-text copy is
+  included at [obermeyer-2009-automated-equational-reasoning.txt](doc/references/obermeyer-2009-automated-equational-reasoning.txt).
+- **[hstar](https://github.com/fritzo/hstar)**:
   an earlier, incomplete Coq development, including substitution, observational
   order, combinators, Böhm trees, and type constructors.
-- **[hstar-z3](https://github.com/fritzo/hstar-z3)** (local checkout: `../hstar-z3`):
+- **[hstar-z3](https://github.com/fritzo/hstar-z3)**:
   synthesis and exploration with Z3. Its README states the same `A` goal;
   `hstar/theory.py` contains a conjectured recursive definition, and
   `examples/section_retract.py` searches for pairs satisfying `r ∘ s ⊑ I`.

@@ -3,7 +3,7 @@
 This file states what we want to prove about propositions as `SEMI`-valued
 tests, which Section `sec:inhabited` of `papers/acombinator/main.tex` presents.
 The logic is from Obermeyer's dissertation (2009), Sections 3.9 and 3.10. A
-text copy is at `tmp/obermeyer-2009-automated-equational-reasoning.txt`, and the
+text copy is at [obermeyer-2009-automated-equational-reasoning.txt](references/obermeyer-2009-automated-equational-reasoning.txt), and the
 relevant parts are around lines 3440-3800. Each conjecture records its status
 here, and resolved ones name their Lean theorem.
 
