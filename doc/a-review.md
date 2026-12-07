@@ -61,5 +61,7 @@ LEAN
 ```
 
 Replay uses Lean's kernel. The scope is the concrete contextual
-observation quotient and its union completion. Application is used only
-on concrete behaviors.
+observation quotient and its union completion. For the extension to completed
+pairs, replay `lake env leanchecker --fresh Hstar.A.CompletedPairs`.
+`Completion.aConstructor_eq_sSup_completedPairs` identifies the same witness
+when both fields range over the completion.

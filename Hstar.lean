@@ -7,6 +7,7 @@ public import Hstar.A.BindFieldBoxes
 public import Hstar.A.BindLocalBounds
 public import Hstar.A.BindPacking
 public import Hstar.A.ClosureCriteria
+public import Hstar.A.CompletedPairs
 public import Hstar.A.ConstructorProbes
 public import Hstar.A.ConstructorProgram
 public import Hstar.A.Definable
@@ -117,6 +118,7 @@ public import Hstar.ClosedLambda
 public import Hstar.ClosureLaws
 public import Hstar.ClosureTypeCodes
 public import Hstar.Combinators
+public import Hstar.CompletedApplication
 public import Hstar.CompletedConstants
 public import Hstar.Computation
 public import Hstar.ConjugationCompleteness
@@ -170,6 +172,7 @@ public import Hstar.ExactDensity
 public import Hstar.ExactStrictness
 public import Hstar.ExtendedFirstOrder
 public import Hstar.ExtendedPairs
+public import Hstar.FiniteCastComposition
 public import Hstar.FiniteDemand
 public import Hstar.FirstOrderReconstruction
 public import Hstar.FixedPoint

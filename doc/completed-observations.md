@@ -45,15 +45,25 @@ Its embedded denotation equals the specified supremum by
 `Completion.aConstructor_eq_A`. Completeness of the original
 `Term.generatedPairs` candidate remains open.
 
-## Scope still to establish
+## Application and completed pairs
 
-This is a completion of the observation **order**. Application on arbitrary
-completed elements and the combinatory algebra laws there have not been
-constructed. Nor is an isomorphism with a specified Scott/D∞ model claimed.
-`ObservationContinuity.lean` now proves finite-observation continuity of
-program contexts with respect to directed profile covers. This supports
-extension of application without assuming preservation just from density.
-Model identification remains explicit until proved.
+`Completion.app F X` is the supremum of `embed (Behavior.app f x)` over
+concrete behaviors with `embed f ≤ F` and `embed x ≤ X`. Such approximants
+are directed under binary join. By finite-observation continuity,
+`app_iSup_embed` computes the same result from any nonempty directed
+presentations of both operands. When both operands depend on one oracle,
+`app_osem` combines their two indices into a single oracle approximant.
+
+Apply the embedded composition and Church-pair combinators to completed
+operands `R, S`. If `comp R S ≤ embed I`, then every concrete `r, s`
+below them satisfies `r ∘ s ≤ I`. Their embedded pairs have supremum
+`pair R S`, so it lies below A. Conversely, every embedded admissible
+pair occurs in the completed family. Thus
+`Completion.aConstructor_eq_sSup_completedPairs` identifies the same
+finite SKJ term with the supremum over arbitrary completed pairs.
+
+The SKJ laws on arbitrary completed operands and comparison with a
+specified Scott/D∞ model remain open.
 
 ## Why not use the plain ideal completion automatically?
 

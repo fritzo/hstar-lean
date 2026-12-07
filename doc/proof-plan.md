@@ -1,5 +1,20 @@
 # Completed milestones: A characterization and concrete types
 
+## Completed pairs and finite cast composition
+
+`Completion.app_osem` agrees with directed oracle evaluation, and
+`Completion.aConstructor_eq_sSup_completedPairs` identifies the finite A
+term with the supremum over completed admissible pairs. The next completed
+algebra law to check is S, whose two occurrences of its argument must use a
+shared approximant. See [completed observations](completed-observations.md).
+
+For concrete closures, `IsClosure.comp_isClosure_iff_finite` reduces closure
+of their composite to fixedness of its outputs on finite Böhm trees under
+the inner cast. With exact readback, `CodeReadback.comp_isClosure_iff_typed`
+reduces this to fixedness under the inner cast after applying the outer cast
+to each closed typed term. Review with `lake test` and
+`lake env leanchecker --fresh Hstar.FiniteCastComposition`.
+
 ## Pair quantification under arrows
 
 `SystemF.Ty.isClosure_action` proves closure for both pair-binder actions
@@ -460,7 +475,7 @@ model of the proposed pomagma rules for extensional codes and QLESS. See
 
 Each milestone should provide finite definitions, exact theorem names,
 `lake build`, fresh kernel replay, and axiom inspection. No added calculus
-axioms or unchecked shortcuts. Application on arbitrary completed elements,
+axioms or unchecked shortcuts. The SKJ laws on arbitrary completed elements,
 comparison with a specified Scott/D∞ model, and equality with the original
 Simple/generated candidates remain separate questions. See
 [completed-observations.md](completed-observations.md) and the A review guide.

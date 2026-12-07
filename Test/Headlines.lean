@@ -6483,6 +6483,40 @@ info: 'Hstar.TypeConstruction.IsClosure.comp_isClosure_iff_preserves_fixed' depe
 #guard_msgs in
 #print axioms Hstar.TypeConstruction.IsClosure.comp_isClosure_iff_preserves_fixed
 /--
+info: @Hstar.TypeConstruction.IsClosure.comp_isClosure_iff_finite : ∀ {outer inner : Hstar.Observation.Behavior},
+  Hstar.TypeConstruction.IsClosure outer →
+    Hstar.TypeConstruction.IsClosure inner →
+      (Hstar.TypeConstruction.IsClosure (Hstar.Algebra.comp outer inner) ↔
+        ∀ (t : Hstar.Bohm 0),
+          have y := outer.app (inner.app (Hstar.Bohm.denote Fin.elim0 t));
+          inner.app y = y)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.IsClosure.comp_isClosure_iff_finite
+/--
+info: 'Hstar.TypeConstruction.IsClosure.comp_isClosure_iff_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.IsClosure.comp_isClosure_iff_finite
+/--
+info: @Hstar.Hereditary.CodeReadback.comp_isClosure_iff_typed : ∀ {n : ℕ} {a : Hstar.Hereditary.Code n},
+  Hstar.Hereditary.CodeReadback a →
+    ∀ {outer : Hstar.Observation.Behavior},
+      Hstar.TypeConstruction.IsClosure outer →
+        (Hstar.TypeConstruction.IsClosure (Hstar.Algebra.comp outer (Hstar.Hereditary.codeRaw a)) ↔
+          ∀ (t : Hstar.LambdaKappa 0),
+            Hstar.Hereditary.CodeTyped Fin.elim0 t a →
+              have y := outer.app (Hstar.LambdaKappa.denote Fin.elim0 t);
+              (Hstar.Hereditary.codeRaw a).app y = y)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.CodeReadback.comp_isClosure_iff_typed
+/--
+info: 'Hstar.Hereditary.CodeReadback.comp_isClosure_iff_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.CodeReadback.comp_isClosure_iff_typed
+/--
 info: @Hstar.JoinContext.eval_sup : ∀ {α : Type} (c : Hstar.JoinContext α) (env : α → Hstar.Observation.Behavior)
   (x y : Hstar.Observation.Behavior), c.eval env (x ⊔ y) = c.eval env x ⊔ c.eval env y
 -/
@@ -7986,6 +8020,74 @@ info: 'Hstar.Observation.Completion.aConstructor_eq_A' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.aConstructor_eq_A
+/--
+info: Hstar.Observation.Completion.app_embed : ∀ (f x : Hstar.Observation.Behavior),
+  (Hstar.Observation.Completion.embed f).app (Hstar.Observation.Completion.embed x) =
+    Hstar.Observation.Completion.embed (f.app x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.app_embed
+/--
+info: 'Hstar.Observation.Completion.app_embed' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.app_embed
+/--
+info: @Hstar.Observation.Completion.app_iSup_embed : ∀ {ι : Sort u_1} {κ : Sort u_2} [Nonempty ι] [Nonempty κ]
+  (F : ι → Hstar.Observation.Behavior) (X : κ → Hstar.Observation.Behavior),
+  Directed (fun x1 x2 => x1 ≤ x2) F →
+    Directed (fun x1 x2 => x1 ≤ x2) X →
+      (⨆ i, Hstar.Observation.Completion.embed (F i)).app (⨆ j, Hstar.Observation.Completion.embed (X j)) =
+        ⨆ i, ⨆ j, Hstar.Observation.Completion.embed ((F i).app (X j))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.app_iSup_embed
+/--
+info: 'Hstar.Observation.Completion.app_iSup_embed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.app_iSup_embed
+/--
+info: @Hstar.Observation.Completion.app_osem : ∀ {ι : Sort u_1} [Nonempty ι] {X : ι → Hstar.Observation.Behavior},
+  Directed (fun x1 x2 => x1 ≤ x2) X →
+    ∀ (f x : Hstar.Observation.OTerm),
+      (Hstar.Observation.OTerm.osem X f).app (Hstar.Observation.OTerm.osem X x) =
+        Hstar.Observation.OTerm.osem X (f.app x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.app_osem
+/--
+info: 'Hstar.Observation.Completion.app_osem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.app_osem
+/--
+info: Hstar.Observation.Completion.A_eq_sSup_completedPairs : Hstar.Observation.Completion.A =
+  sSup
+    {p | ∃ R S, R.comp S ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ∧ p = R.pair S}
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.A_eq_sSup_completedPairs
+/--
+info: 'Hstar.Observation.Completion.A_eq_sSup_completedPairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.A_eq_sSup_completedPairs
+/--
+info: Hstar.Observation.Completion.aConstructor_eq_sSup_completedPairs : Hstar.Observation.Completion.embed
+    (Hstar.Algebra.denote Hstar.Term.aConstructor) =
+  sSup
+    {p | ∃ R S, R.comp S ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ∧ p = R.pair S}
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.aConstructor_eq_sSup_completedPairs
+/--
+info: 'Hstar.Observation.Completion.aConstructor_eq_sSup_completedPairs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.aConstructor_eq_sSup_completedPairs
 /--
 info: Hstar.Observation.Completion.a_definable : Hstar.Observation.Completion.ADefinable
 -/

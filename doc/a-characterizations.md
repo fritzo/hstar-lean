@@ -32,8 +32,8 @@ required. The names retraction and section retain this inequality convention.
    ```
 
    `⨆` denotes the least upper bound. The pairs in this display are embedded
-   from D into the completion. The target is the full specified supremum,
-   including its comparison with arbitrary completed upper bounds.
+   from D into the completion. Allowing both fields to range over the whole
+   completion gives the same supremum (`Completion.A_eq_sSup_completedPairs`).
 
 2. **Algebraic: the unique solution of a finite universal Horn
    specification.** Finitely many equations, inequalities, and sequent rules

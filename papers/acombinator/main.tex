@@ -385,12 +385,11 @@ join-dense. It also preserves the suprema of fixed-point iterations:
 \begin{equation}\label{eq:fix}
   \emb(\Y f) \;=\; \textstyle\bigsqcup_n \emb(f^n\,\bot).
 \end{equation}
-The ideal completion is unsuitable, because it adds new elements above
-existing infinite suprema and so does not satisfy \eqref{eq:fix}. We
-define $\A\in\Dhat$ by \eqref{eq:A}, the supremum ranging over admissible
-pairs of $\D$. Application is not extended to $\Dhat$; the completion is
-used only to state the supremum and to compare it with arbitrary upper
-bounds.
+The ideal completion need not preserve existing infinite suprema.
+For $F,X\in\Dhat$, define $F\,X$ as the supremum of $\emb(f\,x)$ over
+$\emb(f)\obsle F$ and $\emb(x)\obsle X$. With composition and pairing
+given by the embedded combinators, \eqref{eq:A} has the same value
+whether $r,s$ range over $\D$ or $\Dhat$. We use pairs from $\D$ below.
 
 In an admissible pair we call $r$ the \emph{retraction} and $s$ the
 \emph{section}. Admissible pairs compose, since
@@ -1403,8 +1402,7 @@ This interpretation passes closures through $\V$. The $\A$ interpretation
 of the preceding sections quantifies over retraction--section pairs.
 Its data coverage theorems concern prenex types, with every quantifier
 outermost. Section~\ref{sec:open} records partial closure results for
-quantifiers under arrows. Application on the completion $\Dhat$ remains
-open. The head machine gives adequacy for closed programs and
+quantifiers under arrows. The head machine gives adequacy for closed programs and
 semidecides their convergence.
 
 %% ---------------------------------------------------------------------
@@ -2236,7 +2234,7 @@ Corollary~\ref{cor:basis} & \lean{Behavior.widthPair_admissible}, \lean{A_eq_iSu
  & \quad \lean{aConstructor_head_le_iff_widthPair} \\
 Remark~\ref{rem:fix} & \lean{Behavior.aSpecFix_iff}, \lean{eq_aConstructor_of_aSpecFix} \\
 $\A\,\K=\Div$ & \lean{Behavior.aConstructor_k} \\
-Completion, \eqref{eq:fix} & \lean{Completion.embed_le_iff}, \lean{Completion.embed_fixed} \\
+Completion, \eqref{eq:fix} & \lean{Completion.embed_fixed}, \lean{Completion.A_eq_sSup_completedPairs} \\
 Corollary~\ref{cor:callback-bound} & \lean{Behavior.aTheory_bound_of_comp_natural} \\
 Horn clause independence & \lean{Behavior.ALeastnessExample.composition_clause_independent}, \\
  & \quad \lean{naturality_clause_independent}, \lean{inclusion_clause_independent} \\

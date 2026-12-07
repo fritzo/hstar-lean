@@ -175,6 +175,5 @@ LEAN
 
 The final statements depend only on `propext`, `Classical.choice`, and
 `Quot.sound`. Kernel replay uses Lean's kernel. Equality is contextual H*
-equality of definable behaviors; comparison with a specified Scott/D∞
-model and application on arbitrary completed elements remain the separate
-semantic questions described in the A review guide.
+equality of definable behaviors. The [completion guide](completed-observations.md)
+describes application on completed elements and the open Scott/D∞ model comparison.

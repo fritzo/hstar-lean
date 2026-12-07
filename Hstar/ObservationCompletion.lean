@@ -12,9 +12,8 @@ complete lattice embeds the observational quotient, preserving its order,
 binary joins, and operational fixed-point unfolding suprema. Soundness is
 then proved against all completed upper bounds, not only definable ones.
 
-This constructs the completed observation order. Extension of application
-to arbitrary completed elements, or identification with a specified Scott
-model, is a separate semantic obligation.
+CompletedApplication extends application to this order. A/CompletedPairs
+uses it to quantify over completed retractions and sections.
 -/
 
 @[expose] public section

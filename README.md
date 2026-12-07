@@ -155,9 +155,10 @@ observational equality, rather than syntactic equality or β-convertibility.
 
 The concrete quotient embeds in the complete lattice of unions of its
 solvability profiles, preserving order, binary joins, and operational
-fixed-point unfolding suprema. Extending application to arbitrary completed
-elements and identifying this completion with a specified Scott/D∞ model
-remain separate obligations; see [semantic scope](doc/completed-observations.md).
+fixed-point unfolding suprema. Application extends to completed elements,
+and the same finite A term realizes the supremum over all completed
+admissible pairs (`Completion.aConstructor_eq_sSup_completedPairs`).
+See [semantic scope](doc/completed-observations.md).
 
 The corrected definitions of V and P come from
 `../pomagma-private/pomagma/theory/closures.theory`; the dissertation and
@@ -183,7 +184,7 @@ their supremum coverage is claimed. See [pair decomposition](doc/pair-decomposit
 and [callback reconstruction](doc/callback-reconstruction.md) for the separate
 open reconstruction questions.
 
-Application on arbitrary completed elements, comparison with a specified
+The SKJ laws on arbitrary completed elements, comparison with a specified
 Scott/D∞ model, and equality with the dissertation's `Simple` remain
 separate questions. The three A characterizations and the basic type results
 use the concrete contextual observation semantics described above.

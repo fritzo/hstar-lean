@@ -213,6 +213,10 @@ specification, see [A characterizations](a-characterizations.md).
   a constant given by a directed family of definable approximants. Their
   completed semantics is a precongruence, and its order is the contextual
   preorder (`osem_le_iff_contextual`), by finite-observation continuity.
+- [`CompletedApplication.lean`](../Hstar/CompletedApplication.lean) defines
+  application on the union completion and proves agreement with oracle evaluation.
+  [`A/CompletedPairs.lean`](../Hstar/A/CompletedPairs.lean) extends A's supremum
+  to all completed admissible pairs.
 - [`Quoting.lean`](../Hstar/Quoting.lean): definable `EVAL`, `QAPP` and
   `QUOTE` on free Scott codes, the comonad computation equations, and
   Kleene's recursion theorem. Quoting is intensional: it does not factor
@@ -245,6 +249,8 @@ specification, see [A characterizations](a-characterizations.md).
   acceptance and rejection contracts, and strict failure of independent
   duplication. [`CastComposition.lean`](../Hstar/CastComposition.lean)
   proves closure range/composition and hereditary arrow laws.
+  [`FiniteCastComposition.lean`](../Hstar/FiniteCastComposition.lean) tests
+  composition on finite Böhm trees or, given readback, closed typed terms.
   [`A/Join.lean`](../Hstar/A/Join.lean) proves that join-preserving functions
   commute with A, uniformly specializes this to polynomial casts, and proves
   `PROOD A = A`. [`JoinContinuity.lean`](../Hstar/JoinContinuity.lean)

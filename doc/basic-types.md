@@ -86,5 +86,5 @@ joins. The product witness distinguishes a correlated join of (K,K) and
 (F,F) from the pair of its joined projections. Constructor TOP payloads remain
 valid data; PROD raises BOT to PAIR BOT BOT. Preserve those distinctions in
 future generalizations. Equality remains contextual H* equality of definable
-behaviors; application on arbitrary completed elements and comparison with a
-specified Scott/D∞ model are separate questions.
+behaviors. For application on the union completion and the scope of the
+model comparison, see [completed observations](completed-observations.md).

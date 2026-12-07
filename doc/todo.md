@@ -46,8 +46,9 @@ unbounded alternatives and their scopes. See
 
 **T4.1 (mixed composition).** Give structural criteria or counterexamples
 for composing arrow and polynomial codes and for composing recursive μ
-codes. Use `IsClosure.comp_isClosure_iff_preserves_fixed` to reduce the
-closure condition to preservation of the inner cast's fixed points.
+codes. `IsClosure.comp_isClosure_iff_finite` reduces the remaining checks
+to finite Böhm trees. For inner casts with exact readback,
+`CodeReadback.comp_isClosure_iff_typed` reduces them to closed typed terms.
 
 **T4.3 (no universal retraction).** Prove or refute nonexistence of a
 behavior p in the concrete contextual quotient satisfying
