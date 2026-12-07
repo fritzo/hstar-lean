@@ -26,8 +26,7 @@ Equality and order must agree with the intended H* observational semantics.
 The condition is an inequality, with no extra requirement on `s ∘ r`.
 The final witness has no primitive A, infinitary join, or semantic oracle.
 
-Use `../pomagma-private/pomagma/theory/closures.theory` as the reference for
-the corrected V and P definitions. In lambda notation these give
+Use the corrected V and P definitions. In lambda notation these give
 `V a = Y (λg. I ⊔ a ∘ g)` and `P a b = V (a ⊔ b)`.
 Their required properties still need Lean proofs in the chosen semantics.
 In particular, do not distribute left composition over binary joins.
@@ -92,9 +91,8 @@ substitution proof overhead; do not port the whole Coq syntax framework.
 Start with the standard I/K/S abstraction cases. The free-variable B/C cases
 are reasonable later additions; each needs a correctness theorem. Separate
 eta-based and join-based optimizations from purely computational rules,
-since they require additional semantic laws. The implementation in
-`../pomagma-private/pomagma/reducer/pidgin.cpp` is a source of such rules,
-not part of Lean's trusted computing base.
+since they require additional semantic laws. External reducer rules
+are not part of Lean's trusted computing base.
 
 Exit criterion: readable combinator definitions compile to finite SKJ terms
 with a proved substitution/application theorem.
@@ -197,9 +195,7 @@ in advance of the mathematics.
 - Mathlib and CSLib are authorized when useful. Favor conventional definitions
   and proof interfaces suitable for community review; neither dependency is
   needed for the initial bracket abstraction theorem.
-- Investigate de Bruijn lambda-kappa syntax from
-  `../pomagma-private/doc/reducer_design.md`. The referenced `../pomagma`
-  checkout is absent here. Kappa is the explicit constant-function constructor
+- Investigate de Bruijn lambda-kappa syntax. Kappa is the explicit constant-function constructor
   `KON t = K t` and does not extend the variable context.
 - Treat independent DIV and SEMI theorems as waypoints toward A.
 - Explore finite-observation games and topology as well as tree arguments.

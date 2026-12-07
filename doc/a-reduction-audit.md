@@ -7,9 +7,7 @@ The proposed generic-pair semantics of ABIND is in
 [a-reduction-conjectures.md](a-reduction-conjectures.md).
 
 These claims support a planned reduction rule for A in Pomagma's term
-reducer. The design is in
-`../pomagma-private/doc/type_constructor_design.md`; its literature review is
-`../pomagma-private/doc/types_review.md`. The reducer needs rewrite rules
+reducer. The reducer needs rewrite rules
 with known soundness direction. Some rules are equations, some are upper
 bounds that hold for every admissible pair, and some are lower bounds that
 hold for one particular pair. Statuses below distinguish checked semantic
@@ -71,8 +69,8 @@ PROOD, MAAYBE, and SUUM are the named polynomial casts defined in the
 [basic type guide](basic-types.md).
 
 `x ⊑ y` is observational order, `⊤` and `⊥` are TOP and BOT, and pairs are
-retraction-first. A pair `(r,s)` is admissible when `r ∘ s ⊑ I`. Following
-`../pomagma-private/pomagma/theory/a.theory`, `ABIND r s. M` abbreviates
+retraction-first. A pair `(r,s)` is admissible when `r ∘ s ⊑ I`. We write
+`ABIND r s. M` to abbreviate
 `A (λr s. M)`. A *transport* is a generator g with `g I I = I`; the
 polynomial generators and the hereditary positive actions are transports.
 

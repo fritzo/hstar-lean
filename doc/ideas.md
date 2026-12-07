@@ -320,8 +320,7 @@ Status and caveats:
   - The seed set then lacked `(BOT,TOP)`, `(C,C)`, and copy/join, so this
     does not bear directly on the current family.
   - Rerunning the check with the current seeds, if Pomagma still runs,
-    would give an independent way to falsify them. The current Pomagma
-    theory is in `../pomagma-private/pomagma/theory/a.theory`.
+    would give an independent way to falsify them.
 - **Pairs found by the 2015 search** (2015:08:03-22, N1) are covered
   (**checked by hand**):
   - The retraction Y with section K: `Y q = q (Y q) ⊑ q TOP = lower q`.

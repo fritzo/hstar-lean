@@ -1,8 +1,7 @@
 # Conjunction contexts exist exactly for uniformly killable classes
 
 This note records a theorem motivated by conflict-driven search over
-lambda-join programs (`pomagma-private/doc/nn_sat_design.md`, section
-"Certificates and splitting"). It asks when one term can compute the
+lambda-join programs. It asks when one term can compute the
 conjunction of two convergence tests, and whether type casts such as SEMI are
 needed to make that possible.
 

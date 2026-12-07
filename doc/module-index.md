@@ -391,7 +391,7 @@ guided tour see [the module guide](modules.md).
 | 56 | [`Hstar.Hereditary.CodeMisuse`](../Hstar/Hereditary/CodeMisuse.lean) | 19 | The misuse lower bound for code repairs |
 | 56 | [`Hstar.Hereditary.CodeUniversal`](../Hstar/Hereditary/CodeUniversal.lean) | 19 | Every code cast is a closure that preserves joins |
 | 56 | [`Hstar.Plotkin.Computable`](../Hstar/Plotkin/Computable.lean) | 1 | SKJ defines exactly the computable elements |
-| 56 | [`Hstar.Pomagma.Oracle`](../Hstar/Pomagma/Oracle.lean) | 0 | The SKJO model of pomagma's proposed oracle rules |
+| 56 | [`Hstar.Pomagma.Oracle`](../Hstar/Pomagma/Oracle.lean) | 0 | The SKJO model of Horn-clause oracle rules |
 | 57 | [`Hstar.Archive.PlotkinRE`](../Hstar/Archive/PlotkinRE.lean) | 0 | From recursively enumerable sets to SKJ |
 | 57 | [`Hstar.GenericABind.Frames`](../Hstar/GenericABind/Frames.lean) | 16 | Stacks of inspection frames. |
 | 57 | [`Hstar.GenericABind.Marked`](../Hstar/GenericABind/Marked.lean) | 15 | Marked programs for the open unit law. |

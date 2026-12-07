@@ -15,9 +15,7 @@ inspection must retain pair scopes and count residual lambdas.
 The original checked claims C1–C6 are in
 [a-reduction-audit.md](a-reduction-audit.md).
 
-Notation follows Pomagma's design doc
-`../pomagma-private/doc/type_constructor_design.md` and
-`../pomagma-private/pomagma/theory/a.theory`. `ABIND r s. M` abbreviates
+`ABIND r s. M` abbreviates
 `A (λr s. M)`. TOP, BOT and DIV are ⊤, ⊥ and the greatest strict function,
 and `|` is join. The design doc owns the reducer: its representation, rule
 table, budgets and obligations. This file owns the semantics that the

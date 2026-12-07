@@ -22,7 +22,7 @@ and `r ∘ s = λx. r (s x)` is composition. A pair `(r,s)` is admissible when
 | Characterization | Exact result |
 | --- | --- |
 | Order-theoretic | `Completion.A` is the specified pair supremum in the complete observation order. |
-| Algebraic | Three of Pomagma's existing Horn clauses uniquely determine A: `eq_aConstructor_of_aSpec`, `a_tfae`. |
+| Algebraic | Three universal Horn clauses uniquely determine A: `eq_aConstructor_of_aSpec`, `a_tfae`. |
 | Constructive | The concrete term `Term.aConstructor` (explicitly the short recursive term `ASimpleIdentity.term` by `Term.aConstructor_def`) realizes exactly that supremum: `Completion.aConstructor_eq_A`, `ASimpleIdentity.term_eq_A`, `Completion.a_definable`. See [the simple definition](doc/a-simple.md). |
 
 The algebraic characterization is a **finite universal Horn specification**:
@@ -101,9 +101,9 @@ cases. BOX and PROD disambiguate joins by merging corresponding payloads;
 the raw types preserve alternatives. See [tuple types](doc/tuple-types.md)
 for the constructors, exact equations, and the zero-field UNIT counterpart.
 
-Every rule in Pomagma's reviewed `types.theory` has a checked concrete
-counterpart, including the recursive number types NUUM and NUM,
-and NUM's successor SUCC and predecessor PRED. The
+The basic type rules for DIV, SEMI, UNIT, BOOL, BOX, MAYBE, SUM, PROD,
+and the recursive number types NUUM and NUM (with successor SUCC and
+predecessor PRED) all have checked concrete counterparts. The
 [basic type review guide](doc/types-review.md) records the exact statements.
 
 The canonical `Term.aConstructor` uses 18,924 expanded SKJ leaves. It
@@ -160,9 +160,8 @@ and the same finite A term realizes the supremum over all completed
 admissible pairs (`Completion.aConstructor_eq_sSup_completedPairs`).
 See [semantic scope](doc/completed-observations.md).
 
-The corrected definitions of V and P come from
-`../pomagma-private/pomagma/theory/closures.theory`; the dissertation and
-hstar-z3 contain a reversed-recursion bug. Pairs here are retraction first;
+The definitions of V and P here fix a reversed-recursion bug present in
+the dissertation and hstar-z3. Pairs here are retraction first;
 the copy/join seed has orientation `(W,joinArgs)`.
 
 ## Proof and further questions
@@ -240,14 +239,10 @@ bound proves no nonconvergence or incompleteness theorem.
   `hstar/theory.py` contains a conjectured recursive definition, and
   `examples/section_retract.py` searches for pairs satisfying `r ∘ s ⊑ I`.
   These are sources of candidates and lemmas to verify in Lean.
-- **[Pomagma](https://github.com/fritzo/pomagma)**: an automated equational
-  reasoning and E-graph inference engine. The private sibling checkout
-  `../pomagma-private` supplies the source-of-truth axioms for this project.
-  In the current checkout they live under `pomagma/theory/*.theory`:
-  `order.theory`, `sk.theory`, `join.theory`, `closures.theory`, `a.theory`,
-  and `types.theory`. `a.theory` specifies `A` and points to the checked
-  finite implementation in this repository. Consult the theory files themselves
-  when porting axioms. The private checkout is a development reference, not a build dependency.
+- **[Pomagma](https://github.com/fritzo/pomagma)**: a Horn-rule based
+  forward-chaining theorem prover and E-graph inference engine for
+  equational reasoning in H\*. The `Hstar/Pomagma/` directory proves
+  soundness of its theory rules over the concrete `Behavior` model.
 
 ## License
 

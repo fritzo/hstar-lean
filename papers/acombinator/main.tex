@@ -577,8 +577,7 @@ check $g\,\I\,\I\,x = x$ and the Horn premise
 For example $\K : \amb{Bool}$, since
 $g_{(0,0)}\,r\,s\,\K = \lambda x, y.\ r\,(s\,x)\obsle\lambda x, y.\,x$.
 Rules of this shape, with the closure laws for $\V$, make up an equational
-theory of types which an automated reasoner can
-saturate~\cite{pomagma}. Every rule of that theory for the types of this
+theory of types suitable for saturation. Every rule of that theory for the types of this
 section has a checked counterpart.
 
 \paragraph{Inhabitants.}
@@ -1143,8 +1142,7 @@ by join in lattice models of the lazy
 $\lambda$-calculus~\cite{boudol1994parallel}. The author's
 dissertation~\cite[\S3.6]{obermeyer2009automated} proposed a more complicated
 constructor of polynomial types, without the supremum \eqref{eq:A} and
-without the Horn clauses; whether it agrees with $\A$ is open. The clauses
-themselves were first used as inference rules in Pomagma~\cite{pomagma}.
+without the Horn clauses; whether it agrees with $\A$ is open.
 
 %% ---------------------------------------------------------------------
 \appendix
@@ -1293,8 +1291,7 @@ equality, including for impredicative instantiation.
 
 % OBJECTIVE.  A as a primitive with reduction rules.  State the machine in
 % one page, then adequacy as a fourth description of A, then the universal
-% property of the bound pair, then the limits.  The Pomagma reducer is out
-% of scope; one sentence only.
+% property of the bound pair, then the limits.
 
 The term $\Afp$ generates concrete pairs of successive widths. The head
 machine below reduces $\A$ directly, using one fresh pair of names

@@ -8,10 +8,9 @@
 - State the exact Lean target, hypotheses, and semantic scope. Distinguish
   candidate completeness from definability, and a definable upper bound
   from equality with the specified completed supremum.
-- Use the corrected V/P definitions in
-  `../pomagma-private/pomagma/theory/closures.theory`; the dissertation and
-  hstar-z3 contain a reversed-recursion bug. Sibling repositories provide
-  mathematical context, not build dependencies.
+- Use the corrected V/P definitions in `Hstar/DefinableClosure.lean` and
+  `Hstar/TypeIntersection.lean`; the dissertation and hstar-z3 contain a
+  reversed-recursion bug.
 
 ## Make progress in small steps
 

@@ -11,9 +11,9 @@ repositories are references, not build dependencies. Import
 `Hstar.BasicTypes` for the interface, and `Hstar.TypeExamples` for checked
 counterexamples to assuming narrowed casts preserve joins.
 
-The reviewed specification is `../pomagma-private/pomagma/theory/types.theory`,
-at sibling commit `13ea6698` ("Add BOOX and BOX closures to types.theory"),
-SHA-256 `d638e801c98fdcf948f5e54288047620d77f2ecdb3c5f45d1ff39f8451735fa7`.
+The reviewed specification covers the basic type theory rules (`DIV`, `SEMI`,
+`UNIT`, `BOOOL`, `BOOL`, `BOOX`, `BOX`, `MAAYBE`, `MAYBE`, `SUUM`, `SUM`,
+`PROOD`, `PROD`, `NUUM`, and `NUM`).
 This pins the claim to the reviewed rules even if the sibling file changes.
 
 ## Rule correspondence

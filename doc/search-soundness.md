@@ -1,7 +1,6 @@
 # Search soundness premises
 
-This records checked progress on the search design in
-`../pomagma-private/doc/nn_sat_design.md`. The setting is concrete
+This records checked progress on search soundness. The setting is concrete
 `Observation.Behavior`, the contextual observation quotient of finite
 S/K/J terms: S, K, and J are the combinators satisfying
 `S f g x = f x (g x)`, `K x y = x`, and `J x y = x ⊔ y`.
@@ -133,9 +132,7 @@ self-application is the witness.
 ## S2.3: the actual peer-check shape
 
 The earlier `cell peer₁ … peer₈ rest` example placed `rest` in the wrong
-argument position for Pomagma. It has been replaced. The reference is
-`pomagma-private/pomagma/examples/search.py`, `_digit_encoding`, lines
-39–59, together with `_encode`, lines 78–105. The checked local construction
+argument position. It has been replaced. The checked local construction
 now follows
 
 ```text

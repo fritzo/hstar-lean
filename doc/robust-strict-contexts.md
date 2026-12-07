@@ -1,7 +1,7 @@
 # Robust strict contexts are callback contexts
 
 This note proves a finite-context characterization motivated by neurally guided search over
-lambda-join programs (`pomagma-private/doc/guided_search_design.md`). It asks
+lambda-join programs. It asks
 which contexts let a search engine prove a parent by proving a subterm
 converges, without knowing *what* the subterm converges to.
 

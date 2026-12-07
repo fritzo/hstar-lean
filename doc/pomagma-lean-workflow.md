@@ -1,6 +1,7 @@
 # Extending Pomagma's Lean coverage
 
-`make lean-test` in `pomagma-private` parses every `pomagma/theory/*.theory`
+`make lean-test` in [Pomagma](https://github.com/fritzo/pomagma) (a Horn-rule
+based forward-chaining theorem prover) parses every `pomagma/theory/*.theory`
 file, translates each distinct fact and sequent into a proposition over
 `Hstar.Observation.Behavior`, checks the proof, and audits its axioms
 (`propext`, `Classical.choice`, `Quot.sound` only). Compiler lowering and C++
@@ -8,7 +9,7 @@ execution are separate verification tasks.
 
 ## Measure a baseline
 
-Keep `lean-toolchain` aligned between `hstar-lean` and `pomagma-private`. From
+Keep `lean-toolchain` aligned between `hstar-lean` and Pomagma. From
 the Pomagma checkout:
 
 ```sh
@@ -48,7 +49,7 @@ during error recovery — fix the tactic failure first.
 
 ## Validate
 
-1. Re-run `make lean-test` from `pomagma-private` at the default 20,000-heartbeat
+1. Re-run `make lean-test` from Pomagma at the default 20,000-heartbeat
    budget.
 2. In `hstar-lean`, run `lake test` (builds all targets, checks `Test/Headlines.lean`,
    runs environment linters, `lake shake`, and `module_index.py --check`).

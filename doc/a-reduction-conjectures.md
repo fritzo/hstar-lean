@@ -1,7 +1,6 @@
 # Checked reducer contracts for ABIND
 
-These results answer the Lean proof obligations for scoped ABIND reduction
-in the [AffineStore design](../../pomagma-private/doc/type_constructor_design.md).
+These results answer the Lean proof obligations for scoped ABIND reduction.
 They use the [generic-pair head semantics](a-reduction.md) and its
 [contextual adequacy](generic-abind-audit.md).
 

@@ -113,20 +113,10 @@ equation `eq:Afp` and the proof in Section `sec:small-a`.
 
 ## Variants and evidence
 
-`scripts/a_simple.py` (tested by `scripts/a_simple_test.py`) runs
-candidates on Pomagma's affine reducer and compares them with the
-generic-pair machine of `scripts/generic_pair_search.py`. The proved terms
-are the `inside` (identity seed) and `raise-inside` candidates. A failure
-within fuel is only evidence.
-
-```sh
-mkdir -p /tmp/asimple && cd /tmp/asimple   # Pomagma writes pomagma.log here
-P=$HOME/github/fritzo/pomagma-private/.venv/bin/python
-H=$HOME/github/fritzo/hstar-lean
-$P -m pytest -q $H/scripts/a_simple_test.py
-$P $H/scripts/a_simple.py --candidate raise-inside --samples 300 \
-    --balanced-samples 300 --forwarding-samples 1000 --seed 21
-```
+Bounded reducer experiments compared candidate terms with the generic-pair
+machine of `scripts/generic_pair_search.py`. The proved terms are the
+`inside` (identity seed) and `raise-inside` candidates. A failure within
+fuel is only evidence.
 
 | Candidate | Seeds | Cases | Hard | Unsound | Missing within fuel |
 | --- | --- | --- | --- | --- | --- |

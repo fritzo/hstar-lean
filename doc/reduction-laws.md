@@ -2,9 +2,6 @@
 
 These laws concern Pomagma's `AffineStore`. The reducer design and type
 constructor design record the proposed implementation paths and measurements.
-See [reducer design](../../pomagma-private/doc/reducer_design.md) and
-[type constructor design](../../pomagma-private/doc/type_constructor_design.md).
-
 Application associates to the left. `BOT` is divergence, `TOP` is the greatest
 behavior, and `|` is binary join. The comparison `<=` is contextual
 observational order. For extended expressions with live names or ambient

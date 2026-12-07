@@ -86,8 +86,7 @@ The checked starting points are `not_universallyAdditive_iff` and
 
 ## Quoting and the oracle
 
-These tasks support the rule sets proposed in pomagma-private's
-`doc/oracle_design.md`. Exact Lean targets, routes and dependencies are in
+These tasks support the proposed oracle rule sets. Exact Lean targets, routes and dependencies are in
 [quoting-oracle.md](quoting-oracle.md#remaining-proofs).
 
 **Done:** Q0 (notation), Q1 (extensional codes `QT`), Q2 (QLESS on `QT`

@@ -94,9 +94,7 @@ Results:
 
 ## Remaining proofs
 
-These tasks prepare the rule sets proposed in
-[oracle_design.md](../../pomagma-private/doc/oracle_design.md) in
-pomagma-private. They are tracked as Q0 to Q9 in [todo.md](todo.md).
+These tasks prepare the proposed oracle rule sets. They are tracked as Q0 to Q9 in [todo.md](todo.md).
 Dependencies:
 
 ```

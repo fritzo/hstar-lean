@@ -5,12 +5,12 @@ import Mathlib.Data.Fintype.Order
 import Hstar.OracleTransfer
 
 /-!
-# The SKJO model of pomagma's proposed oracle rules
+# The SKJO model of Horn-clause oracle rules
 
 Classes are `OTerm`s over the completed oracle, read through
-`meaning qlessTable`. This module interprets the relations of pomagma's
-theory language and proves one theorem per rule of the proposed
-`oracle.theory` (pomagma-private `doc/oracle_design.md`):
+`meaning qlessTable`. This module interprets the relations of a Horn-rule
+forward-chaining prover's theory language and proves one theorem per rule
+of the proposed `oracle.theory`:
 
 ```
 LESS t u    meaning t <= meaning u
