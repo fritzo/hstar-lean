@@ -101,6 +101,11 @@ make -C papers/acombinator
 make -C papers/acombinator arxiv
 ```
 
+## How to cite
+
+Obermeyer, F. (2026). *Types from nondeterminism*. Zenodo.
+[https://doi.org/10.5281/zenodo.24988107](https://doi.org/10.5281/zenodo.24988107)
+
 ## References
 
 - **Dana S. Scott (1976)**, *Data Types as Lattices*, SIAM J. Comput. 5(3).
