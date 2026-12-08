@@ -4,10 +4,16 @@ on:
   push:
     tags:
       - 'papers-acombinator-*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing paper release tag to deploy to Pages
+        required: true
+        type: string
 
 jobs:
   release:
-    if: ${{ !github.event.deleted }}
+    if: ${{ github.event_name == 'push' && !github.event.deleted }}
     runs-on: ubuntu-26.04
     permissions:
       contents: write
@@ -30,3 +36,32 @@ jobs:
           gh release create --verify-tag --latest=false \
             --title "The A combinator ($PAPER_TAG)" --notes "Built from $PAPER_TAG." \
             "$PAPER_TAG" "$RUNNER_TEMP/acombinator.pdf"
+
+  deploy:
+    needs: release
+    if: ${{ !cancelled() && (needs.release.result == 'success' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-26.04
+    concurrency: github-pages
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}acombinator.pdf
+    steps:
+      - name: Download the published paper
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAPER_TAG: ${{ inputs.release_tag || github.ref_name }}
+        run: |
+          mkdir -p site
+          gh release download --repo "$GITHUB_REPOSITORY" \
+            --pattern acombinator.pdf --dir site -- "$PAPER_TAG"
+      - name: Upload the paper to Pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
