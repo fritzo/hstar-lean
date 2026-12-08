@@ -4,9 +4,12 @@
 
 Formalizing the untyped nondeterministic **λ-join-calculus** (SKJ) and
 Scott's **types as closures** in Lean 4 — the mechanization accompanying
-[*Types from nondeterminism*](papers/acombinator/main.tex)
-([paper theorems](#paper-results-and-lean-entry-points),
-[build & verify](#build-and-verify)).
+*Types from nondeterminism*.
+
+**[Read the paper on Zenodo](https://doi.org/10.5281/zenodo.24988107)** ·
+[LaTeX source](papers/acombinator/main.tex) ·
+[Paper theorems](#paper-results-and-lean-entry-points) ·
+[Build & verify](#build-and-verify)
 
 ## Main result
 
@@ -100,11 +103,6 @@ To build the paper PDF and a self-contained arXiv source tarball (`papers/acombi
 make -C papers/acombinator
 make -C papers/acombinator arxiv
 ```
-
-## How to cite
-
-Obermeyer, F. (2026). *Types from nondeterminism*. Zenodo.
-[https://doi.org/10.5281/zenodo.24988107](https://doi.org/10.5281/zenodo.24988107)
 
 ## References
 
