@@ -1,0 +1,32 @@
+name: Release the A combinator paper
+
+on:
+  push:
+    tags:
+      - 'papers-acombinator-*'
+
+jobs:
+  release:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install LaTeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y latexmk texlive-latex-recommended
+      - name: Build the paper
+        run: make -C papers/acombinator
+      - name: Attach the paper to a GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAPER_TAG: ${{ github.ref_name }}
+        run: |
+          cp papers/acombinator/build/main.pdf "$RUNNER_TEMP/acombinator.pdf"
+          gh release create --verify-tag --latest=false \
+            --title "The A combinator ($PAPER_TAG)" --notes "Built from $PAPER_TAG." \
+            "$PAPER_TAG" "$RUNNER_TEMP/acombinator.pdf"
