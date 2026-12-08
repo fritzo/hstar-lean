@@ -75,7 +75,7 @@
 %   "Types for free"
 \title{Types from nondeterminism}
 \author{Fritz Obermeyer}
-\date{\today}
+\date{}
 
 \begin{document}
 \maketitle
@@ -460,12 +460,12 @@ every $n$.
 
 This replaces the $\Pi^0_2$ index set of \eqref{eq:A} by an effectively
 generated family: each observation of $\A$ is an observation of a single
-$\pair{r_n}{s_n}$, so one sealing discipline of each width serves every
+$\pair{r_n}{s_n}$, so one wrapping discipline of each width serves every
 admissible pair.
 
 Section~\ref{sec:laws} turns the Horn characterization into a forward-chaining
 inference system, and Section~\ref{sec:reduction} gives a direct operational
-semantics for $\A$ by fresh sealing.
+semantics for $\A$ by fresh wrapping.
 
 \subsection{Reasoning with $\A$}\label{sec:laws}
 
@@ -494,8 +494,8 @@ and $\A\,\lambda r, s.\,f\,(s\circ r) = f\,\top$.
 
 \paragraph{Eliminating $\A$ by fusion.}
 Law \eqref{eq:fusion} is the workhorse of equational computation with $\A$.
-Reading $s$ as sealing a value and $r$ as unsealing it, sealing followed
-immediately by unsealing cancels under $\A$ and eliminates the binder. It is a
+Reading $s$ as wrapping a value and $r$ as unwrapping it, wrapping followed
+immediately by unwrapping cancels under $\A$ and eliminates the binder. It is a
 short-cut fusion law in the sense of deforestation~\cite{gill1993short}.
 
 \paragraph{Type checking by Horn premises.}
@@ -540,7 +540,7 @@ generators because the supremum is attained by pairs whose retractions preserve
 joins (Theorem~\ref{thm:alltypes} in Appendix~\ref{app:extensions}), while the
 finer inhabitant theorems below proceed by finite Böhm observations.
 
-\subsection{Executing $\A$ by fresh sealing}\label{sec:reduction}
+\subsection{Executing $\A$ by fresh wrapping}\label{sec:reduction}
 
 % OBJECTIVE.  The operational counterpart to Section 4.2: direct reduction of A
 % via a fresh generic pair, avoiding expansion of A_fp.
@@ -554,11 +554,11 @@ Appendix~\ref{sec:generic}):
 \item \emph{Opening.} A head application $\A\,f\,\vec N$ allocates a fresh
   \emph{generic pair} of names $(r_i,s_i)$ and reduces to $f\,r_i\,s_i\,\vec N$.
   Copying an unopened $\A$ allocates independent pairs; occurrences of
-  $(r_i,s_i)$ inside one opened call share the same seal, reflecting
+  $(r_i,s_i)$ inside one opened call share the same wrapper, reflecting
   \eqref{eq:share}.
-\item \emph{Sealing.} The section $s_i$ is inert: any term headed by $s_i$ is a
+\item \emph{Wrapping.} The section $s_i$ is inert: any term headed by $s_i$ is a
   head normal form and converges.
-\item \emph{Unsealing.} To reduce $r_i\,M$, the machine first reduces $M$ to a
+\item \emph{Unwrapping.} To reduce $r_i\,M$, the machine first reduces $M$ to a
   head normal form $\lambda z_1,\dots,z_n.\,h\,\vec N$. If
   $h\,\vec N = s_i\,N_0\,N_1\dots N_n$, it returns $N_0[\top/\vec z]$ joined
   with a recursive forwarding check on each field $N_j$ (via a fresh call to
@@ -574,7 +574,7 @@ while the ill-typed $\lambda h, x.\,x\,x$ reaches $r\,(s\,x\,(s\,x))$ and raises
 $\top$. No concrete pair is ever guessed.
 
 This operational semantics is adequate and exact: a closed
-program built from $\Sc$, $\K$, $\J$, and $\A$ converges under fresh-sealing
+program built from $\Sc$, $\K$, $\J$, and $\A$ converges under fresh-wrapping
 reduction if and only if it converges with $\Afp$ in place of $\A$, and the
 extended calculus is conservative over $\D$ (Theorem~\ref{thm:generic} in
 Appendix~\ref{sec:generic}). For any closed callback $f$ and arguments $\vec x$,
@@ -602,9 +602,9 @@ define the generator and the type of $\sigma$ by
     r\,\bigl(f\,(\mathrm{post}_{n_1}\,s\,h_1)\dots(\mathrm{post}_{n_m}\,s\,h_m)\bigr),
   \qquad T_\sigma \;=\; \A\,g_\sigma .
 \end{equation}
-Thus $T_\sigma\,f$ seals the answer of every handler with $s$, runs $f$,
-unseals the result with $r$, and joins over all admissible pairs. A value that
-selects a handler and applies it to its fields does not inspect the sealed
+Thus $T_\sigma\,f$ wraps the answer of every handler with $s$, runs $f$,
+unwraps the result with $r$, and joins over all admissible pairs. A value that
+selects a handler and applies it to its fields does not inspect the wrapped
 answer, and is fixed by fusion \eqref{eq:fusion}. A value that inspects the
 answer is raised to $\top$ (Appendix~\ref{sec:proofs}). The fields themselves
 are unconstrained and range over all of $\D$.
@@ -644,8 +644,8 @@ The cases $m = 0, 1, 2$ are $\Div$, $\ty{Semi}$, and $\amb{Bool}$, with
 $2$, $3$, and $5$ elements.
 
 \paragraph{Binding in both directions.}\label{sec:binding}
-In a polynomial type the pair is used covariantly: handler answers are sealed,
-results unsealed. Under an arrow, a type variable appears both positively and
+In a polynomial type the pair is used covariantly: handler answers are wrapped,
+results unwrapped. Under an arrow, a type variable appears both positively and
 negatively, and the two components of the pair exchange roles, acting as the
 reify and reflect operations of normalization by evaluation. For a simple type
 $\tau$ over one atom $\alpha$, define $(\alpha^+,\alpha^-) = (r,s)$ and
@@ -659,8 +659,8 @@ For the Church numerals $\tau=(\alpha\to\alpha)\to\alpha\to\alpha$, this is
   (\forall\alpha.\,\tau)\,f \;=\; \A\,\lambda r, s.\
     \lambda h, x.\ r\,\bigl(f\,(s\circ h\circ r)\,(s\,x)\bigr).
 \]
-Here $f$ receives a sealed successor and a sealed zero, and its result is
-unsealed; any Church numeral only iterates the first on the second and is fixed
+Here $f$ receives a wrapped successor and a wrapped zero, and its result is
+unwrapped; any Church numeral only iterates the first on the second and is fixed
 by fusion \eqref{eq:fusion}.
 
 \begin{proposition}\label{prop:hereditary}
@@ -1114,7 +1114,7 @@ untyped target has a universal type and System~F has none.
 Theorem~\ref{thm:generic} is a statement of a different form. It has no
 typed source language. It compares two readings of $\A$ in one
 untyped calculus, the join over all admissible instances and the run with
-a fresh seal, and these agree exactly.
+a fresh wrapper, and these agree exactly.
 
 \paragraph{Full abstraction after Plotkin.}
 Milner constructed the unique fully abstract model of
@@ -1307,7 +1307,7 @@ and satisfies the term and type $\beta$ and $\eta$ laws in contextual
 equality, including for impredicative instantiation.
 
 %% ---------------------------------------------------------------------
-\section{Fresh-sealing reduction}\label{sec:generic}
+\section{Fresh-wrapping reduction}\label{sec:generic}
 
 % OBJECTIVE.  A as a primitive with reduction rules.  State the machine in
 % one page, then adequacy and exact pairs, then the universal
@@ -1775,7 +1775,8 @@ depends only on \texttt{propext}, \texttt{Classical.choice}, and
 \texttt{Quot.sound}, and was replayed with \texttt{lake env leanchecker}.
 The table lists the headline declarations corresponding to the statements in
 this paper (omitting the prefix \lean{Hstar.Observation} and \lean{Hstar});
-the repository contains the complete declaration index.
+the repository contains the complete declaration index. (Some Lean proofs and
+comments refer to wrapping and unwrapping as sealing and unsealing.)
 
 \begingroup
 \small
