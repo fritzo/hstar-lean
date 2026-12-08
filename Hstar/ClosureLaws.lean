@@ -2,6 +2,7 @@ module
 
 public import Hstar.TypeIntersection
 public import Hstar.DataConstructors
+public import Hstar.Semi.Join
 import Hstar.BasicTypes
 import Hstar.AdjointPairs
 import Hstar.ConjunctionBounds
@@ -307,5 +308,96 @@ theorem subs_b_closure_eq_wb_comp :
     app a (app (closure a) (app a (app (closure a) x)))
   have hp := app_mono (le_refl a) (map_closure_le a x)
   rw [(closure_eq_iff a _).mpr hp]
+
+theorem comp_div_k : Algebra.comp div (Algebra.denote .k : Behavior) = div := by
+  apply ext
+  intro x
+  rw [comp_apply]
+  by_cases hx : x = BOT
+  · subst x
+    rw [k_bot, div_bot]
+  · have hkx : app (Algebra.denote .k : Behavior) x ≠ BOT := by
+      intro h
+      have h0 := congrArg (app · BOT) h
+      rw [k_apply, bot_apply] at h0
+      exact hx h0
+    rw [div_eq_top_of_ne_bot hkx, div_eq_top_of_ne_bot hx]
+
+theorem comp_k_div : Algebra.comp (Algebra.denote .k : Behavior) div = div := by
+  apply ext
+  intro x
+  rw [comp_apply]
+  by_cases hx : x = BOT
+  · subst x
+    rw [div_bot, k_bot]
+  · rw [div_eq_top_of_ne_bot hx]
+    apply ext
+    intro y
+    rw [k_apply, top_apply]
+
+theorem comp_div_eq_top_or_app_bot_le_bot (t : Behavior) :
+    Algebra.comp div t = TOP ∨ app t BOT ≤ BOT := by
+  by_cases ht : app t BOT = BOT
+  · exact Or.inr ht.le
+  · left
+    apply ext
+    intro x
+    rw [comp_apply, top_apply]
+    exact _root_.le_top.antisymm
+      ((div_eq_top_of_ne_bot ht).symm.le.trans (app_mono le_rfl (app_mono le_rfl _root_.bot_le)))
+
+theorem intersection_bot_of_strict {a b : Behavior} (ha : app a BOT = BOT) (hb : app b BOT = BOT) :
+    app (app (app P a) b) BOT = BOT := by
+  rw [intersection_apply]
+  exact (closure_le (a ⊔ b) le_rfl (by rw [sup_app, ha, hb, sup_idem])).antisymm _root_.bot_le
+
+theorem closure_comp_le_comp_closure {a f : Behavior}
+    (h : Algebra.comp f a ≤ Algebra.comp a f) :
+    Algebra.comp (closure f) a ≤ Algebra.comp a (closure f) := by
+  apply le_of_app_le
+  intro x
+  rw [comp_apply, comp_apply]
+  apply closure_le f
+  · exact app_mono le_rfl (le_closure f x)
+  · have hstep := app_mono h (le_refl (app (closure f) x))
+    rw [comp_apply, comp_apply] at hstep
+    exact hstep.trans (app_mono le_rfl (map_closure_le f x))
+
+theorem comp_closure_le_closure_comp_of_preservesJoin {a f : Behavior}
+    (ha : PreservesJoin a) (h : Algebra.comp a f ≤ Algebra.comp f a) :
+    Algebra.comp a (closure f) ≤ Algebra.comp (closure f) a := by
+  apply le_of_app_le
+  intro x
+  rw [comp_apply, comp_apply]
+  have hcl : closure f = fixed (falseSelector ⊔ app B f) := by
+    have hv := congrArg (app · f) universe_eq_fixed_join
+    change closure f = _ at hv
+    simpa only [comp_apply, sup_app, k_apply, leastFixedPoint_apply] using hv
+  conv_lhs => rw [hcl]
+  obtain ⟨ac, rfl⟩ := ofCode_surjective a
+  obtain ⟨xc, rfl⟩ := ofCode_surjective x
+  apply (fixed_context_le_iff_unfold (falseSelector ⊔ app B f) _
+    (.appRight ac (.appLeft .hole xc))).mpr
+  intro n
+  change app (ofCode ac) (app (unfold (falseSelector ⊔ app B f) n) (ofCode xc)) ≤
+    app (closure f) (app (ofCode ac) (ofCode xc))
+  induction n with
+  | zero =>
+    rw [unfold, bot_apply]
+    exact (app_mono le_rfl (_root_.bot_le : BOT ≤ ofCode xc)).trans (le_closure f _)
+  | succ n ih =>
+    have hunf : app (unfold (falseSelector ⊔ app B f) (n + 1)) (ofCode xc) =
+        ofCode xc ⊔ app f (app (unfold (falseSelector ⊔ app B f) n) (ofCode xc)) := by
+      rw [unfold, sup_app, sup_app]
+      have h1 : app (app falseSelector (unfold (falseSelector ⊔ app B f) n)) (ofCode xc) =
+          ofCode xc := by
+        rw [falseSelector, k_apply, identity_apply]
+      rw [h1]
+      exact congrArg (ofCode xc ⊔ ·) (Algebra.b_apply f _ (ofCode xc))
+    rw [hunf, ha]
+    refine sup_le (le_closure f _) ?_
+    have hstep := app_mono h (le_refl (app (unfold (falseSelector ⊔ app B f) n) (ofCode xc)))
+    rw [comp_apply, comp_apply] at hstep
+    exact hstep.trans ((app_mono le_rfl ih).trans (map_closure_le f _))
 
 end Hstar.Observation.Behavior

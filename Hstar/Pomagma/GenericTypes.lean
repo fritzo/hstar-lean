@@ -8,6 +8,7 @@ import Hstar.CombinatorEquations
 import Hstar.A.Join
 import Hstar.A.GeneratorCharacterization
 import Hstar.A.Reduction
+import Hstar.ArityJoin
 import Hstar.CastComposition
 import Hstar.ClosureLaws
 import Hstar.CompletedConstants
@@ -16,6 +17,7 @@ import Hstar.Div
 import Hstar.ExactArityClashes
 import Hstar.Hereditary.CodeCasts
 import Hstar.Semi
+import Hstar.StrictPairCompleteness
 
 /-! Generic source rules for closure types and polynomial descriptors. -/
 
@@ -1969,5 +1971,141 @@ theorem app_identity_le_closedFixedPoint (f : Behavior) :
     rw [Behavior.identity_apply]
     exact (TypeConstruction.isClosure_closedFixedPoint f).extensive x
   exact (app_mono le_rfl hi).trans (TypeConstruction.closedFixedPoint_prefixed f)
+
+theorem typeArrow_comp (a b c d : Behavior) :
+    Algebra.comp (app (app (Algebra.denote .typeArrow : Behavior) a) b)
+        (app (app (Algebra.denote .typeArrow : Behavior) c) d) =
+      app (app (Algebra.denote .typeArrow : Behavior) (Algebra.comp c a))
+        (Algebra.comp b d) :=
+  TypeConstruction.arrow_comp a b c d
+
+theorem closedFixedPoint_bot_of_app_div_le {f : Behavior} (hf : app f div ≤ div) :
+    app (TypeConstruction.closedFixedPoint f) BOT = BOT := by
+  have hle : TypeConstruction.closedFixedPoint f ≤ div :=
+    TypeConstruction.closedFixedPoint_le closure_div hf
+  exact ((app_mono hle le_rfl).trans_eq div_bot).antisymm _root_.bot_le
+
+theorem comp_b_false :
+    Algebra.comp (Algebra.denote .b : Behavior) falseSelector = falseSelector := by
+  apply ext; intro x; apply ext; intro y; apply ext; intro z
+  simp only [Behavior.comp_apply, b_eval, falseSelector_apply]
+
+private theorem post_identity (k : Nat) : Hstar.Polynomial.post k I = I := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    apply ext; intro f; apply ext; intro x
+    change app (app (app (Algebra.denote .b) (Hstar.Polynomial.post k I)) f) x = _
+    rw [b_eval, ih, Behavior.identity_apply, Behavior.identity_apply]
+
+theorem isGenHandler_tran_identity {h : Behavior} (hh : IsGenHandler h) :
+    app (app (Algebra.denote .c) h) I = falseSelector := by
+  obtain ⟨k, rfl⟩ := hh
+  apply ext; intro r
+  rw [tran_apply, falseSelector, k_apply, handlerGen_apply, post_identity]
+
+theorem tran_generatorArrow_identity {g h : Behavior}
+    (hh : app (app (Algebra.denote .c) h) I = falseSelector) :
+    app (app (Algebra.denote .c) (app (app generatorArrow h) g)) I =
+      Algebra.comp (Algebra.denote .b : Behavior) (app (app (Algebra.denote .c) g) I) := by
+  apply ext; intro r; apply ext; intro f; apply ext; intro x
+  have hhr : app (app h r) I = I := by
+    have h1 := congrArg (app · r) hh
+    rwa [tran_apply, falseSelector, k_apply] at h1
+  rw [tran_apply, genArrow_app, Behavior.comp_apply, b_eval, tran_apply, hhr,
+    Behavior.identity_apply]
+
+private theorem generator_tran_identity_constant {m : Nat} (a : Fin m → Nat) (x : Behavior) :
+    app (app (app (app (Algebra.denote .c) (Algebra.denote (Hstar.Polynomial.generator a))) I)
+      (app (Algebra.denote .k) x)) BOT = Hstar.Polynomial.constant m x := by
+  have hpoint (env : Fin m → Behavior) :
+      applyList (app (app (app (app (Algebra.denote .c)
+        (Algebra.denote (Hstar.Polynomial.generator a))) I)
+        (app (Algebra.denote .k) x)) BOT) (List.ofFn env).reverse =
+      applyList (Hstar.Polynomial.constant m x) (List.ofFn env).reverse := by
+    rw [tran_apply]
+    change applyList (app (Hstar.Polynomial.transport a (app (Algebra.denote .k) x) I) BOT)
+      (List.ofFn env).reverse = _
+    rw [Hstar.Polynomial.generator_apply a (app (Algebra.denote .k) x) I BOT env, k_apply]
+    exact (raise_iterate_applyList _ _ _ (by simp)).symm
+  apply le_antisymm
+  · apply le_of_applyList_fin m
+    intro env
+    exact (hpoint env).le
+  · apply le_of_applyList_fin m
+    intro env
+    exact (hpoint env).ge
+
+theorem isPolyGen_comp_eq_intersection_of_tran_eq {g h : Behavior}
+    (htran : app (app (Algebra.denote .c) g) I = app (app (Algebra.denote .c) h) I)
+    (hg : IsPolyGen g) (hh : IsPolyGen h) :
+    Algebra.comp (app aConstructor g) (app aConstructor h) =
+      app (app (Algebra.denote .intersection : Behavior) (app aConstructor g))
+        (app aConstructor h) := by
+  obtain ⟨m, a, rfl⟩ := hg
+  obtain ⟨n, b, rfl⟩ := hh
+  have hmn : m = n := by
+    apply constant_spine_arity_eq
+    intro x
+    change Hstar.Polynomial.constant m x ≤ Hstar.Polynomial.constant n x
+    rw [← generator_tran_identity_constant a x, ← generator_tran_identity_constant b x, htran]
+  subst hmn
+  rw [intersection_apply]
+  exact Hstar.Polynomial.raw_comp_eq_intersection a b
+
+/-- `e` reflects TOP: `e x = TOP` implies `x = TOP`. -/
+def ReflectsTop (e : Behavior) : Prop := ∀ x : Behavior, app e x = TOP → x = TOP
+
+theorem reflectsTop_identity : ReflectsTop I := by
+  intro x hx
+  rwa [Behavior.identity_apply] at hx
+
+theorem reflectsTop_k : ReflectsTop (Algebra.denote .k : Behavior) := by
+  intro x hx
+  have h := congrArg (app · BOT) hx
+  rwa [k_apply, top_apply] at h
+
+theorem reflectsTop_w : ReflectsTop (Algebra.denote .w : Behavior) := by
+  intro x hx
+  apply eq_top_of_app_bot
+  apply eq_top_of_app_bot
+  have h := congrArg (app · BOT) hx
+  rwa [copy_apply, top_apply] at h
+
+theorem reflectsTop_cb {u : Behavior} (hu : app u BOT = BOT) :
+    ReflectsTop (app (app (Algebra.denote .c) (Algebra.denote .b)) u) := by
+  intro x hx
+  apply eq_top_of_app_bot
+  have h := congrArg (app · BOT) hx
+  rwa [cb_app, Behavior.comp_apply, hu, top_apply] at h
+
+theorem reflectsTop_tran_s {u : Behavior} (hu : app u BOT = BOT) :
+    ReflectsTop (app (app (Algebra.denote .c) (Algebra.denote .s : Behavior)) u) := by
+  intro x hx
+  apply eq_top_of_app_bot
+  apply eq_top_of_app_bot
+  have h := congrArg (app · BOT) hx
+  rwa [tran_apply, subs_apply, hu, top_apply] at h
+
+theorem reflectsTop_comp {f g : Behavior} (hf : ReflectsTop f) (hg : ReflectsTop g) :
+    ReflectsTop (Algebra.comp f g) := by
+  intro x hx
+  exact hg x (hf (app g x) (by rwa [Behavior.comp_apply] at hx))
+
+theorem reflectsTop_eq_top {e x : Behavior} (hx : app e x = TOP) (he : ReflectsTop e) :
+    x = TOP := he x hx
+
+theorem reflectsTop_eq_div {e f : Behavior} (hef : Algebra.comp e f = div) (hf : f ≤ div)
+    (he : ReflectsTop e) : f = div := by
+  apply ext
+  intro x
+  by_cases hx : x = BOT
+  · subst x
+    rw [div_bot]
+    exact ((app_mono hf le_rfl).trans_eq div_bot).antisymm _root_.bot_le
+  · rw [div_eq_top_of_ne_bot hx]
+    apply he
+    have h := congrArg (app · x) hef
+    rwa [Behavior.comp_apply, div_eq_top_of_ne_bot hx] at h
 
 end Hstar.Pomagma.GenericTypes
