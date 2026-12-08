@@ -80,67 +80,72 @@
 \begin{document}
 \maketitle
 
-% Status: Scope is final, could use wordsmithing
+% Status: near final
 \begin{abstract}
-We reveal a rich type system within nondeterministic combinatory algebra, the
-untyped programming language $T ::= \Sc \mid \K \mid \J \mid (T\,T)$ modulo
-observational equivalence.
-Within Scott's framework of types as closures (increasing idempotents), we
-observe a programmable type generating combinator $\A =
-\bigsqcup\,\{\pair{r}{s} \mid r\circ s \obsle \I\}$ that produces a closure with
-proper range given a code for any polynomial type, for example booleans, sums,
-products, and numerals.
+We uncover a rich type system already present within nondeterministic
+combinatory algebra, the untyped language $T ::= \Sc \mid \K \mid \J \mid
+(T\,T)$ modulo observational equivalence.
+In Scott's framework of types as closures (increasing idempotents), we observe
+a programmable type-generating combinator $\A =
+\bigsqcup\,\{\pair{r}{s} \mid r\circ s \obsle \I\}$ that maps every prenex
+simple type (including booleans, sums, products, and Church numerals) to a
+closure with the expected inhabitants.
 Scott's universal closure $\V$ then supplies exact types, function spaces,
-intersections, recursive types, and dependent types.
-The $\A$ combinator has a simple constructive definition, obeys simple
-equations, and admits effective inference rules.
+intersections, recursive types, and dependent products.
+The combinator $\A$ admits a two-line recursive definition, a unique
+characterization by three universal Horn clauses, forward-chaining equational
+inference, and direct operational reduction.
 \end{abstract}
 
 %% ---------------------------------------------------------------------
 \section{Introduction}\label{sec:intro}
 % Status: near final
 
-Coding models must be trained on data, and recently it has been proposed to
-synthesize that
-data~\cite{graumoya2024universal,bloem2025universal,cowsik2026selfplay}.  An
-ideal programming language for synthetic training data should be homoiconic,
-have a minimal grammar, admit many equivalences that support generalization, and
-allow full abstraction. One tension is that untyped languages have simpler
-grammars whereas typed languages allow fuller abstraction. We resolve this
-tension with a language that has an untyped grammar, $T ::= \Sc \mid \K \mid \J
-\mid (T\,T)$, taken modulo observational equivalence, yet yields a rich and
-natural type system within, with no primitive data, tags, or typing rules.
+Learned models of code must be trained on data, and recently it has been
+proposed to synthesize that
+data~\cite{graumoya2024universal,bloem2025universal,cowsik2026selfplay}. An
+ideal programming language for synthetic training data should have a minimal
+grammar, be homoiconic (programs, data, and types share one representation),
+admit rich equivalences so subterms generalize across contexts, and enjoy full
+abstraction. One tension is that untyped languages have simpler grammars whereas
+typed languages allow fuller abstraction. We resolve this tension with a
+language that has an untyped grammar, $T ::= \Sc \mid \K \mid \J \mid (T\,T)$,
+taken modulo observational equivalence (Section~\ref{sec:calculus}), yet carries
+a rich and natural type system, requiring no primitive data, tags, or typing
+rules.
 
 We start with Sch\"onfinkel's century-old combinatory
 algebra~\cite{schonfinkel1924bausteine} ($\Sc$ and $\K$), where two
-pathologies arise: the language suffers from the \emph{range property}---no closed
-term has a finite range of more than one point---and has no greatest
-implementation of OR. Following Plotkin~\cite{plotkin1977lcf}, we add a
-parallel operator, here an untyped binary join $\J$. Join supplies
-parallel-or and cures the range pathology, yielding a two-valued term
-$\Div$ with range $\{\bot,\top\}$ and a three-valued term $\ty{Semi}$ with
-range $\{\bot,\I,\top\}$. Generalizing $\ty{Semi}$ leads to the central
-object of the paper, the combinator
+pathologies arise: the language suffers from the \emph{range property} (no
+closed term has a finite range of more than one point) and has no greatest
+implementation of OR (Section~\ref{sec:por}). Following
+Plotkin~\cite{plotkin1977lcf}, we add a parallel operator, here an untyped
+binary join $\J$. Join supplies parallel-or and cures the range pathology,
+yielding a two-valued term $\Div$ with range $\{\bot,\top\}$ and a three-valued
+term $\ty{Semi}$ with range $\{\bot,\I,\top\}$. Generalizing $\ty{Semi}$ leads
+to the central object of the paper (Section~\ref{sec:A}), the combinator
 \[
   \A \;=\; \bigsqcup\,\{\pair{r}{s} \mid r\circ s \obsle \I\},
 \]
 the supremum over all pairs whose composite lies below the identity. Two facts
-about $\A$ are equally surprising: that it acts as a programmable type
-generating operator, and that it is definable by a short recursive term and
-characterized uniquely by three universal Horn clauses.
+about $\A$ are equally surprising: that it acts as a programmable
+type-generating operator, and that it is definable by a short recursive term
+and characterized uniquely by three universal Horn clauses, supporting both
+equational inference and direct operational reduction.
 
 Building on Scott's 50-year-old framework of types as
-closures~\cite{scott1976data}, $\A$ uniformly constructs every finite polynomial
-type as a closure, and quantifying type variables with $\A$ yields prenex
+closures~\cite{scott1976data}, $\A$ uniformly yields every finite polynomial
+type as a closure, and quantifying type variables with $\A$ gives prenex
 polymorphism with typed readback, including a type of Church numerals. Scott's
 universal closure $\V$ then supplies exact types, function spaces,
 intersections, and recursive types, all as ordinary terms of the untyped
-language. Because every closure is inhabited by $\top$, read as error, types
-here do not serve as propositions; propositions are instead represented by tests
-valued in $\ty{Semi}$. All stated theorems have been checked by the kernel of
-Lean~4~\cite{demoura2021lean}.\footnote{The development, with a map from
-statements to declarations, is at \url{https://github.com/fritzo/hstar-lean}.
-See Appendix~\ref{app:lean}.}
+language (Section~\ref{sec:closures}). Because every closure is inhabited by
+$\top$, read as error, types here do not serve as propositions; propositions
+are instead represented by tests valued in $\ty{Semi}$
+(Section~\ref{sec:inhabited}). All stated theorems have been checked by the
+kernel of Lean~4~\cite{demoura2021lean}.\footnote{The development, with a map
+from statements to declarations, is at
+\url{https://github.com/fritzo/hstar-lean}. See Appendix~\ref{app:lean}.}
 
 %% ---------------------------------------------------------------------
 \section{Syntax and observational semantics}\label{sec:calculus}
@@ -286,7 +291,7 @@ a closed term, modulo $\beta$-conversion, is either a singleton or
 infinite~\cite[\S20.2]{barendregt1984lambda}. The same holds for pure terms in
 $\D$: if $F$ is built from $\Sc$ and $\K$ alone and is not constant, then $F$
 takes infinitely many distinct values on closed pure arguments. The proof is a
-Böhm-out argument---any input inspection exposes a channel through which
+Böhm-out argument: any input inspection exposes a channel through which
 arbitrary arguments can be tunneled to the output. Barendregt attributes the result for
 theories of Böhm-tree equality to Wadsworth~\cite{barendregt2008range}, while
 Polonsky showed that it fails for the smaller theory
@@ -365,8 +370,8 @@ Thus $\A\,\lambda r, s.\,M$ joins $M$ over all admissible pairs, unifying
 $\Div = \A\,\K$, $\ty{Semi} = \lambda f.\,\A\,\lambda r, s.\,r\circ f\circ s$,
 and every polynomial and prenex polymorphic type below. Because a join of pairs
 is not a pair of joins, $\A$ keeps the retraction $r$ and section $s$ coupled
-in each instance. The index set $\{r\circ s\obsle\I\}$ is $\Pi^0_2$---neither
-decidable nor semidecidable---yet $\A$ is denoted by a two-line recursive term
+in each instance. The index set $\{r\circ s\obsle\I\}$ is $\Pi^0_2$ (neither
+decidable nor semidecidable), yet $\A$ is denoted by a two-line recursive term
 built solely from pairing, recursion, join, $\top$, and $\bot$, and is uniquely
 characterized by three universal Horn clauses.
 
@@ -465,7 +470,7 @@ admissible pair.
 
 Section~\ref{sec:laws} turns the Horn characterization into a forward-chaining
 inference system, and Section~\ref{sec:reduction} gives a direct operational
-semantics for $\A$ by fresh wrapping.
+semantics for $\A$ using fresh names.
 
 \subsection{Reasoning with $\A$}\label{sec:laws}
 
@@ -540,7 +545,7 @@ generators because the supremum is attained by pairs whose retractions preserve
 joins (Theorem~\ref{thm:alltypes} in Appendix~\ref{app:extensions}), while the
 finer inhabitant theorems below proceed by finite Böhm observations.
 
-\subsection{Executing $\A$ by fresh wrapping}\label{sec:reduction}
+\subsection{Executing $\A$ with fresh names}\label{sec:reduction}
 
 % OBJECTIVE.  The operational counterpart to Section 4.2: direct reduction of A
 % via a fresh generic pair, avoiding expansion of A_fp.
@@ -562,8 +567,8 @@ Appendix~\ref{sec:generic}):
   head normal form $\lambda z_1,\dots,z_n.\,h\,\vec N$. If
   $h\,\vec N = s_i\,N_0\,N_1\dots N_n$, it returns $N_0[\top/\vec z]$ joined
   with a recursive forwarding check on each field $N_j$ (via a fresh call to
-  $\A$); otherwise---on a bound variable, another pair's section, a retraction,
-  or a wrong arity---it raises $\top$.
+  $\A$); otherwise (on a bound variable, another pair's section, a retraction,
+  or a wrong arity) it raises $\top$.
 \end{enumerate}
 
 In this machine, $\ty{Semi}\,\I\,x$ reduces to $r\,(s\,x)$ and returns $x$;
@@ -574,8 +579,8 @@ while the ill-typed $\lambda h, x.\,x\,x$ reaches $r\,(s\,x\,(s\,x))$ and raises
 $\top$. No concrete pair is ever guessed.
 
 This operational semantics is adequate and exact: a closed
-program built from $\Sc$, $\K$, $\J$, and $\A$ converges under fresh-wrapping
-reduction if and only if it converges with $\Afp$ in place of $\A$, and the
+program built from $\Sc$, $\K$, $\J$, and $\A$ converges under these rules
+if and only if it converges with $\Afp$ in place of $\A$, and the
 extended calculus is conservative over $\D$ (Theorem~\ref{thm:generic} in
 Appendix~\ref{sec:generic}). For any closed callback $f$ and arguments $\vec x$,
 the machine semidecides whether an admissible instance $f\,r\,s\,\vec x$
@@ -1307,7 +1312,7 @@ and satisfies the term and type $\beta$ and $\eta$ laws in contextual
 equality, including for impredicative instantiation.
 
 %% ---------------------------------------------------------------------
-\section{Fresh-wrapping reduction}\label{sec:generic}
+\section{Reduction with fresh names}\label{sec:generic}
 
 % OBJECTIVE.  A as a primitive with reduction rules.  State the machine in
 % one page, then adequacy and exact pairs, then the universal
