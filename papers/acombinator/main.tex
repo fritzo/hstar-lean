@@ -45,53 +45,48 @@
 %   "Definable Data Types as Lattices: Types without Data in the
 %   Lambda-Calculus with Join"
 %   "A Type Constructor from Nondeterminism"
-\title{Types for free}
+%   "Types for free"
+\title{Types from nondeterminism}
 \author{Fritz Obermeyer}
-\date{}
+\date{\today}
 
 \begin{document}
 \maketitle
 
+% Status: Scope is final, could use wordsmithing
 \begin{abstract}
-We study a programming language with an untyped grammar,
-$T ::= \Sc \mid \K \mid \J \mid (T\,T)$, taken modulo observational
-equivalence. The combinators $\Sc$ and $\K$ alone obey the range property
-and have no greatest implementation of OR. Adding a parallel operator in
-the form of an untyped join $\J$ supplies parallel-or and breaks the range
-property. From $\J$ we obtain a term $\Div$ with range $\{\bot,\top\}$, a
-term $\ty{Semi}$ with range $\{\bot,\I,\top\}$, and the element
-\[
-  \A \;=\; \bigsqcup\,\{\pair{r}{s} \mid r\circ s \obsle \I\},
-\]
-the join of all pairs whose composite lies below the identity. We give an
-explicit recursive term that denotes this supremum, and three independent
-universal Horn clauses that characterize it. For every finite polynomial
-signature, $\A$ applied to a uniform generator is a closure. Scott's $\V$
-then supplies exact types, function spaces, intersections, and recursive
-types. A head machine reduces $\A$ with one fresh generic pair, and
-quantifying type variables yields prenex polymorphism with typed readback,
-including a type of Church numerals. The main results have been checked in
-Lean~4.
+We reveal a rich type system within nondeterministic combinatory algebra, the
+untyped programming language $T ::= \Sc \mid \K \mid \J \mid (T\,T)$ modulo
+observational equivalence.
+Within Scott's framework of types as closures (increasing idempotents), we
+observe a programmable type constructing combinator $\A =
+\bigsqcup\,\{\pair{r}{s} \mid r\circ s \obsle \I\}$ that produces a closure with
+proper range given a code for any polynomial type, for example booleans, sums,
+products, and numerals.
+Scott's universal closure $\V$ then supplies exact types, function spaces,
+intersections, recursive types, and dependent types.
+The $\A$ combinator has a simple constructive definition, obeys simple
+equations, and admits effective inference rules.
 \end{abstract}
 
 %% ---------------------------------------------------------------------
 \section{Introduction}\label{sec:intro}
+% Status: near final
 
-Coding agents must be trained on data, and recently it has been proposed
-to synthesize that
-data~\cite{graumoya2024universal,bloem2025universal,cowsik2026selfplay}.
-An ideal programming language for synthetic training data should have a
-minimal grammar, admit many equivalences that support generalization, and
-allow full abstraction. One tension is that untyped languages have minimal
+Coding models must be trained on data, and recently it has been proposed to
+synthesize that
+data~\cite{graumoya2024universal,bloem2025universal,cowsik2026selfplay}.  An
+ideal programming language for synthetic training data should be homoiconic,
+have a minimal grammar, admit many equivalences that support generalization, and
+allow full abstraction. One tension is that untyped languages have simpler
 grammars whereas typed languages allow fuller abstraction. We resolve this
-tension with a language that has an untyped grammar,
-$T ::= \Sc \mid \K \mid \J \mid (T\,T)$, taken modulo observational
-equivalence, yet constructs a rich type system from within, with no
-primitive data, tags, or typing rules.
+tension with a language that has an untyped grammar, $T ::= \Sc \mid \K \mid \J
+\mid (T\,T)$, taken modulo observational equivalence, yet yields a rich and
+natural type system within, with no primitive data, tags, or typing rules.
 
 We start with Sch\"onfinkel's century-old combinatory
 algebra~\cite{schonfinkel1924bausteine} ($\Sc$ and $\K$), where two
-obstructions arise: the language obeys the \emph{range property}---no closed
+obstructions arise: the language suffers from the \emph{range property}---no closed
 term has a finite range of more than one point---and has no greatest
 implementation of OR. Following Plotkin~\cite{plotkin1977lcf}, we add a
 parallel operator, here an untyped binary join $\J$. Join supplies
@@ -102,9 +97,9 @@ object of the paper, the combinator
 \[
   \A \;=\; \bigsqcup\,\{\pair{r}{s} \mid r\circ s \obsle \I\},
 \]
-the supremum over all pairs whose composite lies below the identity. Two
-facts about $\A$ are equally surprising: that this supremum does not
-collapse to $\top$, and that it is definable by a short recursive term and
+the supremum over all pairs whose composite lies below the identity. Two facts
+about $\A$ are equally surprising: that it acts as a programmable type
+generating operator, and that it is definable by a short recursive term and
 characterized uniquely by three universal Horn clauses.
 
 Building on Scott's types as closures~\cite{scott1976data}, $\A$ uniformly
@@ -178,6 +173,9 @@ do not accept to $\top$.
 
 %% ---------------------------------------------------------------------
 \section{Parallel-or and the range theorem}\label{sec:por}
+% Status: near final; this could use concise proofs of DIV and SEMI ranges. The
+% proof technique of SEMI inspires the proof of A. We view A as a programmable
+% generalization of SEMI.
 
 The booleans are $\K$ and $\Fc=\K\,\I$. The pure terms $\lambda x, y.\,x\,\K\,y$
 and $\lambda x, y.\,y\,\K\,x$ both compute OR on these two values. The first
@@ -261,45 +259,47 @@ The definition of $\ty{Semi}$ does not test this relation, but takes a join
 over all admissible pairs. It is therefore not evident that $\ty{Semi}$ is a
 term. Section~\ref{sec:A} shows that it is.
 
-Admissibility is weaker than the conditions usually imposed on such
-pairs. An embedding-projection pair satisfies $r\circ s = \I$ together
-with a condition on $s\circ r$, and a Galois connection has both a unit
-and a counit. Admissibility is the single inequality $r\circ s\obsle\I$.
-It admits pairs such as $\pair{\Div}{\bot}$ and $\pair{\bot}{\top}$, which
-are not embedding-projection pairs, and the argument above for a
-non-strict $f$ uses one of them.
+Admissibility is weaker than the conditions usually imposed on such pairs. By
+contrast an embedding-projection pair satisfies $r\circ s = \I$ together with a
+condition on $s\circ r$, and a Galois connection has both a unit and a counit.
+Admissibility is the single inequality $r\circ s\obsle\I$.  It admits pairs such
+as $\pair{\Div}{\bot}$ and $\pair{\bot}{\top}$, which are not
+embedding-projection pairs, and the argument above for a non-strict $f$ uses one
+of them.
 
 %% ---------------------------------------------------------------------
-\section{The element $\A$}\label{sec:A}
+\section{The $\A$ combinator}\label{sec:A}
 
 % OBJECTIVE.  Definition, the definability theorem (an undecidable index
 % set, yet a term), the three clauses, then the binder laws.  Proofs are
 % in the appendix.
 
+% TODO condense
 The calculus has no integers, tags or
 conditional, so the basic types must be obtained in another way. The
 supremum \eqref{eq:semi} has a programmable generalization. Write
 $\pair{r}{s} = \lambda f.\,f\,r\,s$ for the pair, and define
 \begin{equation}\label{eq:A}
-  \A \;=\; \bigsqcup\,\{\pair{r}{s} \mid r\circ s \obsle \I\}.
+  \A \;=\; \bigsqcup\,\{\pair{r}{s} \mid r\circ s \obsle \I\}
+     \;=\; \lambda f.\,\bigsqcup\,\{f\,r\,s \mid r\circ s \obsle \I\}.
 \end{equation}
-Applied to a function $g$ of two arguments, $\A\,g$ is the join of $g\,r\,s$
+% TODO this seems redundant
+Applied to a function $f$ of two arguments, $\A\,f$ is the join of $f\,r\,s$
 over all admissible pairs:
 \begin{equation}\label{eq:Abind}
   \A\,\lambda r, s.\,M \;=\; \bigsqcup_{r\circ s\,\obsle\,\I} M .
 \end{equation}
 In this notation $\ty{Semi} = \lambda f.\,\A\,\lambda r, s.\,r\circ f\circ s$.
+The admissible pairs include $\pair{\Div}{\bot}$ and $\pair{\bot}{\top}$, whose
+components are far from inverse, and a join of pairs is not a pair of joins.
+Composing the two components of $\A$ gives exactly the identity, $\A\,\lambda r,
+s.\,r\circ s = \I$ \eqref{eq:AB}. Surprisingly the supremum is definable, by the
+least fixed point \eqref{eq:Afp}, a two-line term built from pairing, recursion,
+join, $\top$ and $\bot$. Theorem~\ref{thm:main} states both, and characterizes
+$\A$ by three Horn clauses.
 
-The two surprises named in the introduction are these. The first is that
-the supremum is not $\top$. The admissible pairs include $\pair{\Div}{\bot}$
-and $\pair{\bot}{\top}$, whose components are far from inverse, and a join
-of pairs is not a pair of joins. Yet composing the two components of $\A$
-gives exactly the identity, $\A\,\lambda r, s.\,r\circ s = \I$ \eqref{eq:AB}. The
-second is that the supremum is definable, by the least fixed point
-\eqref{eq:Afp}, a two-line term built from pairing, recursion, join, $\top$
-and $\bot$. Theorem~\ref{thm:main} states both, and characterizes $\A$ by
-three Horn clauses.
-
+% TODO what is the context lemma?
+% TODO consider replacing \iota with [[ ]], see macros.tex
 \paragraph{The completed order.}
 $\D$ is not complete, so \eqref{eq:A} must be interpreted somewhere.
 For $b\in\D$ let $\mathrm{tr}(b)$ be the set of argument lists of closed

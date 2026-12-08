@@ -35,7 +35,7 @@ So the logician had SEMI as Sierpinski space, like a basic building block. So he
 
 ## Two-part introduction
 
-Title: "Types for free".
+Title: "Types for free" or "Types from nondeterminism" or something.
 
 Coding agents must be trained on data, and recently it has been proposed to synthesize that data (Cowsik et al. 2026). An optimal programming language for synthetic training data should be simple, should have a simple grammar, and should achieve many coincidences that allow generalization, and should allow full abstraction. One tension is that untyped languages have simple grammar but typed languages allow fuller abstraction. We resolve this tension by demonstrating a language with all these properties: an untyped grammar (`T ::= S | K | J | (T T)`) yet an extremely powerful type system.
 
