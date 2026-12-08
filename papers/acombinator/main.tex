@@ -757,8 +757,10 @@ closures~\cite[Thm.~5.6]{scott1976data}. We take instead
   \mu_\V F \;=\; \Y\,(\V\circ F),
 \end{equation}
 which needs no hypothesis on $F$: it is the least closure $c$ with
-$F\,c\obsle c$. For example, $\Y\,\I=\bot$ is not a closure, whereas
-$\mu_\V X.X = \I$.
+$F\,c\obsle c$. Because types are ordinary terms, recursive type binding needs
+no separate syntax, only $\lambda$-abstraction; writing $\mu_\V X.\,T$ for
+$\mu_\V\,(\lambda X.\,T)$, we have $\Y\,\I=\bot$ (not a closure), whereas
+$\mu_\V X.\,X = \I$.
 
 \begin{table}[t]
 \centering\small
@@ -775,7 +777,7 @@ Type of types & $\V$ & $\V$ \\
 Basic types & from integer tags, case by case & $\A\,g_\sigma$, uniformly in $\sigma$ \\
 Join of two values & raised to $\top$ & kept (polynomial) or raised to $\top$ (exact) \\
 Recursive types & $\Y\,F$, if $F$ preserves closures & $\Y\,(\V\circ F)$, always \\
-Reasoning & a proof theory proposed, after LCF & three Horn clauses; Lean \\
+Reasoning & proof theory sketched, after LCF & three Horn clauses (checked in Lean) \\
 \bottomrule
 \end{tabular}
 \caption{Comparison with Scott~\cite{scott1976data}.}
@@ -783,9 +785,13 @@ Reasoning & a proof theory proposed, after LCF & three Horn clauses; Lean \\
 \end{table}
 
 \paragraph{Exact types.}
-Ambiguous values can be excluded by intersection \eqref{eq:P}. A
-\emph{disambiguator} for $\sigma$ is a term that raises to $\top$ any join
-of distinct constructors.
+Ambiguous values can be excluded by intersection \eqref{eq:P}. For a signature
+$\sigma$ of $m$ constructors, a \emph{disambiguator} $d_\sigma$ projects and
+rebuilds each constructor from its fields: for $m=1$ (such as $\ty{Prod}$,
+where $d_{(2)} = \lambda p.\,\pair{p\,\K}{p\,\Fc}$), it collapses joins of
+pairs into a single pair and lifts $\bot$ to $\pair{\bot}{\bot}$; for $m\ge 2$,
+it dispatches on the input, rebuilding the matched constructor while raising
+$\top$ if any other constructor branch also fires.
 
 \begin{theorem}[Exact types]\label{thm:exact}
 For every finite signature $\sigma$ there is a finite disambiguator
@@ -795,44 +801,46 @@ $c_i\,x_1\dots x_{n_i}$ with arbitrary fields $x_j\in\D$, and $\bot$ if
 $\sigma$ has at least two constructors.
 \end{theorem}
 
-These are the types of the lower half of Table~\ref{tab:types}, and
-Scott's types are of this kind. In $\ty{Prod}$, which has a single constructor,
-even $\bot$ is replaced by $\pair{\bot}{\bot}$. Exactness is incompatible with
-additivity. In $\amb{Prod}$, the join $\pair{\K}{\bot}\sqcup\pair{\Fc}{\bot}$
-of two pairs is an inhabitant and lies strictly below the pair
-$\pair{\J}{\bot}$ (separated by $\lambda b, y.\,\ty{Bool}\,b$); $\ty{Prod}$
-identifies the two, and therefore does not preserve joins. Both kinds of type
-are available, and the choice between them depends on the application.
+These are the types of the lower half of Table~\ref{tab:types}, and Scott's
+types are of this kind. Unlike the additive polynomial types $T_\sigma$ (which
+all contain $\bot$), a single-constructor exact type lifts $\bot$ to its unique
+constructor applied to $\bot$ ($\I$ in $\ty{Unit}$ and $\pair{\bot}{\bot}$ in
+$\ty{Prod}$), while the empty signature $()$ collapses to $\{\top\}$. Exactness
+is incompatible with additivity. In $\amb{Prod}$, the join
+$\pair{\K}{\bot}\sqcup\pair{\Fc}{\bot}$ of two pairs is an inhabitant and lies
+strictly below the pair $\pair{\J}{\bot}$ (separated by
+$\lambda b, y.\,\ty{Bool}\,b$); $\ty{Prod}$ identifies the two, and therefore
+does not preserve joins. Both kinds of type are available, and the choice
+between them depends on the application.
 
 \begin{table}[t]
 \centering\small
-\begin{tabular}{@{}llll@{}}
+\begin{tabular}{@{}lll@{}}
 \toprule
-\multicolumn{4}{@{}l}{\emph{Polynomial types} $T_\sigma = \A\,g_\sigma$: closures preserving joins} \\
-Type & $\sigma$ & Inhabitants & \\
+\multicolumn{3}{@{}l}{\emph{Polynomial types} $T_\sigma = \A\,g_\sigma$: closures preserving joins} \\
+Type & $\sigma$ & Inhabitants \\
 \midrule
-$\Div$ & $()$ & $\bot,\ \top$ & exactly \\
-$\ty{Semi}$ & $(0)$ & $\bot,\ \I,\ \top$ & exactly \\
-$\amb{Bool}$ & $(0,0)$ & $\bot,\ \K,\ \Fc,\ \J,\ \top$ & exactly \\
-$\amb{Maybe}$ & $(0,1)$ & $\bot,\ \top,\ \mathrm{none},\ \mathrm{some}\,x$, and their joins & \\
-$\amb{Sum}$ & $(1,1)$ & $\bot,\ \top,\ \mathrm{inl}\,x,\ \mathrm{inr}\,y$, and their joins & \\
-$\amb{Prod}$ & $(2)$ & $\bot,\ \top,\ \pair{x}{y}$, and their joins & \\
+$\Div$ & $()$ & $\bot,\ \top$ \\
+$\ty{Semi}$ & $(0)$ & $\bot,\ \I,\ \top$ \\
+$\amb{Bool}$ & $(0,0)$ & $\bot,\ \K,\ \Fc,\ \J,\ \top$ \\
+$\amb{Maybe}$ & $(0,1)$ & $\bot,\ \top,\ \mathrm{none},\ \mathrm{some}\,x$, and suprema of joins \\
+$\amb{Sum}$ & $(1,1)$ & $\bot,\ \top,\ \mathrm{inl}\,x,\ \mathrm{inr}\,y$, and suprema of joins \\
+$\amb{Prod}$ & $(2)$ & $\bot,\ \top,\ \pair{x}{y}$, and suprema of joins \\
 \midrule
-\multicolumn{4}{@{}l}{\emph{Exact types} $P\,T_\sigma\,d$: one constructor to a value} \\
-Type & Definition & Inhabitants & \\
+\multicolumn{3}{@{}l}{\emph{Exact types} $P\,T_\sigma\,d$: one constructor to a value} \\
+Type & Definition & Inhabitants \\
 \midrule
-$\ty{Unit}$ & $\lambda x.\,\I\sqcup\ty{Semi}\,x$ & $\I,\ \top$ & exactly \\
-$\ty{Bool}$ & $P\,\amb{Bool}\,d$ & $\bot,\ \K,\ \Fc,\ \top$ & exactly \\
-$\ty{Maybe}$ & $P\,\amb{Maybe}\,d$ & $\bot,\ \mathrm{none},\ \mathrm{some}\,x,\ \top$ & exactly \\
-$\ty{Sum}$ & $P\,\amb{Sum}\,d$ & $\bot,\ \mathrm{inl}\,x,\ \mathrm{inr}\,y,\ \top$ & exactly \\
-$\ty{Prod}$ & $P\,\amb{Prod}\,d$ & $\pair{x}{y},\ \top$ \quad (least element $\pair{\bot}{\bot}$) & exactly \\
+$\ty{Unit}$ & $\lambda x.\,\I\sqcup\ty{Semi}\,x$ & $\I,\ \top$ \\
+$\ty{Bool}$ & $P\,\amb{Bool}\,d$ & $\bot,\ \K,\ \Fc,\ \top$ \\
+$\ty{Maybe}$ & $P\,\amb{Maybe}\,d$ & $\bot,\ \mathrm{none},\ \mathrm{some}\,x,\ \top$ \\
+$\ty{Sum}$ & $P\,\amb{Sum}\,d$ & $\bot,\ \mathrm{inl}\,x,\ \mathrm{inr}\,y,\ \top$ \\
+$\ty{Prod}$ & $P\,\amb{Prod}\,d$ & $\pair{x}{y},\ \top$ \quad (least element $\pair{\bot}{\bot}$) \\
 \bottomrule
 \end{tabular}
 \caption{The basic types. Here $\Fc=\K\,\I$, $\J=\K\sqcup\Fc$,
-$\mathrm{none}=\K$, and $x,y$ range over all of $\D$. Each $d$ is a finite
-disambiguator particular to its type. Scott's
-$\mathbf{boool}$~\cite[(5.3)]{scott1976data}, with its four closed sets, and
-his sum~\cite[Thm.~4.5]{scott1976data} are of the exact kind.}
+$\mathrm{none}=\K$, and $x,y$ range over all of $\D$. Each $d$ is the finite
+disambiguator of Theorem~\ref{thm:exact} for its signature. Scott's
+$\mathbf{boool}$ and sum~\cite{scott1976data} are of the exact kind.}
 \label{tab:types}
 \end{table}
 
@@ -855,6 +863,27 @@ $\mathrm{not}\,\J = \J$: the ambiguous boolean is negated branchwise,
 whereas the exact type sends it to $\top$.
 \end{example}
 
+\paragraph{Parallel-or.}
+The exact booleans answer the question of Section~\ref{sec:por}. Write
+$\mathrm{B}_2=\ty{Bool}\to\ty{Bool}\to\ty{Bool}$.
+
+\begin{theorem}[The OR table]\label{thm:or}
+An inhabitant of $\mathrm{B}_2$ is determined by its values on
+$\bot,\K,\Fc,\top$. Exactly ten such tables extend OR, and each is realized by
+a closed term. The cast $\mathrm{B}_2\,\mathrm{por}$ of \eqref{eq:por} is the
+greatest of them, and it lies above every $f\in\D$ that computes OR on $\K$
+and $\Fc$, whether or not $f$ is an inhabitant of $\mathrm{B}_2$.
+\end{theorem}
+
+Of the $81$ monotone tables extending OR, the other $71$ are ruled out by how
+$\top = \Y\,\K$ behaves under evaluation: because any convergent branch
+inspects at least one coordinate where two distinguished inputs differ, feeding
+$\top$ in that coordinate immediately absorbs the branch and returns $\top$. In
+particular $f\,\top\,\top = f\,\top\,\bot\sqcup f\,\bot\,\top$ for every
+$f\in\D$; for example, no OR returns $\bot$ at both $(\top,\bot)$ and
+$(\bot,\top)$. On $\bot,\K,\Fc$ the ten tables restrict to all four monotone
+extensions of OR (strict, left-first, right-first, and parallel).
+
 \paragraph{The type system.}
 Combining the polynomial types of Section~\ref{sec:types} with the closure
 constructors above yields a full recursive type grammar.
@@ -869,46 +898,25 @@ a closure. If $F$ maps closures to closures then $\mu_\V F = F(\mu_\V F)$;
 in particular every recursive code unfolds without an outer $\V$.
 \end{theorem}
 
-Scott's $\mathbf{tree} = \mathbf{nil}\oplus(\mathbf{tree}\otimes\mathbf{tree})$
-is such a code. A field is typed by composing with a closure, which commutes
-with the polynomial cast. For example, typing the payload of $\ty{Maybe}$
-recursively defines the Scott numerals $\ty{Nat} = \mu_\V X.\,\ty{Maybe}_X$,
-where $\ty{Maybe}_X$ applies $X$ to the $\mathrm{some}$ field: its inhabitants
-include the standard numerals $\mathrm{none}$ and $\mathrm{some}^n\,\mathrm{none}$,
-the partial numerals $\mathrm{some}^n\,\bot$, the infinite numeral
-$\Y\,\mathrm{some}$, and $\top$ (just as the polymorphic Church numerals of
-Corollary~\ref{thm:church} admit partial and infinite numerals, plus nested
-joins). Dependent products can be interpreted by passing types as arguments, as
-in the models of Berardi and
-Berline~\cite{berardi1991retractions,berline1992retractions}, since a type
-here is an element like any other. If $a$ is a closure and $b\,x$ is a
-closure for every $x : a$, then
+A constructor's fields are typed by pre-composing its handler with field
+closures. For instance, typing the $\mathrm{some}$ field of $\ty{Maybe}$ by a
+closure $X$ gives $\ty{Maybe}_X = \lambda v, n, s.\,\ty{Maybe}\,v\,n\,(s\circ
+X)$, so $\ty{Maybe}_X\,(\mathrm{some}\,x) = \mathrm{some}\,(X\,x)$. Applying
+$\mu_\V$ yields the Scott numerals $\ty{Nat} = \mu_\V X.\,\ty{Maybe}_X$ (whose
+inhabitants are $\mathrm{none}$, $\mathrm{some}^n\,\mathrm{none}$, the partial
+numerals $\mathrm{some}^n\,\bot$, the infinite numeral $\Y\,\mathrm{some}$, and
+$\top$, just as the polymorphic Church numerals of Corollary~\ref{thm:church}
+admit partial and infinite numerals plus nested joins) and, from the signature
+$(0,2)$, binary trees
+$\ty{Tree} = \mu_\V X.\,\lambda v, l, b.\,T_{(0,2)}\,v\,l\,(\lambda x, y.\,b\,(X\,x)\,(X\,y))$.
+Because types are ordinary terms, dependent products require no separate
+machinery: whenever $a$ is a closure and $b\,x$ is a closure for every $x : a$,
 \begin{equation}\label{eq:pi}
   \Pi\,a\,b \;=\; \lambda f, x.\ b\,(a\,x)\,\bigl(f\,(a\,x)\bigr)
 \end{equation}
-is a closure. Taking $a = \V$ gives a closure $\Pi\,\V\,b$, the product of
-$b$ over all types, whenever $b$ maps closures to closures.
-
-\paragraph{Parallel-or.}
-The exact booleans answer the question of Section~\ref{sec:por}. Write
-$\mathrm{B}_2=\ty{Bool}\to\ty{Bool}\to\ty{Bool}$.
-
-\begin{theorem}[The OR table]\label{thm:or}
-An inhabitant of $\mathrm{B}_2$ is determined by its values on
-$\bot,\K,\Fc,\top$. Exactly ten such tables extend OR, and each is realized by
-a closed term. The cast $\mathrm{B}_2\,\mathrm{por}$ of \eqref{eq:por} is the
-greatest of them, and it lies above every $f\in\D$ that computes OR on $\K$
-and $\Fc$, whether or not $f$ is an inhabitant of $\mathrm{B}_2$.
-\end{theorem}
-
-Of the $81$ monotone tables extending OR, the other $71$ are excluded by
-sequentiality at $\top$: if a function distinguishes two argument pairs, then
-it demands first a coordinate where they differ, and $\top$ in that coordinate
-gives $\top$. In particular
-$f\,\top\,\top = f\,\top\,\bot\sqcup f\,\bot\,\top$ for every $f\in\D$. For example, no OR returns $\bot$ at both $(\top,\bot)$ and
-$(\bot,\top)$. On $\bot,\K,\Fc$ the ten tables restrict to all four monotone
-extensions of OR, namely the strict, left-first, right-first and parallel
-ones, so join closes Plotkin's gap at this type.
+is a closure, and $\Pi\,\V\,b$ quantifies over all
+types~\cite{berardi1991retractions,berline1992retractions}
+(Appendix~\ref{app:extensions} uses $\Pi\,\V$ to interpret full System~F).
 
 %% ---------------------------------------------------------------------
 \section{Inhabited types and propositions}\label{sec:inhabited}
@@ -921,13 +929,9 @@ programs routinely allow an abort or error at every type, and $\top$ can lie
 inside a structured value without collapsing the rest of it. Universal
 inhabitation also makes every cast total: applying a type to any untyped
 program yields an inhabitant of that type, so a generator of random terms needs
-no typing rules and no rejection step.
-
-An encoding of data in an untyped calculus usually leaves junk, terms that
-encode no value. A closure acts on every term, and a polynomial type sends an
-input of the wrong shape to $\top$ by way of $\ty{Semi}$
-(Appendix~\ref{sec:proofs}). The junk is identified with the error, and adds no
-inhabitant other than $\top$.
+no typing rules and no rejection step. Untyped data encodings ordinarily leave
+``junk'' terms that encode no value; here every cast collapses ill-formed
+inputs to $\top$, so junk adds no inhabitant beyond the error itself.
 
 \paragraph{Propositions as tests.}
 Rather than forcing types to double as propositions, propositions are
@@ -938,8 +942,8 @@ every value is one of $\bot$, $\I$, and $\top$ \eqref{eq:semicases}. These
 are the truth values: $x$ \emph{passes} $t$ when $t\,x=\I$, \emph{fails} it
 when $t\,x=\bot$, and $t$ raises an \emph{error} at $x$ when $t\,x=\top$.
 Unlike a type, a test may be passed by nothing, as $\lambda x.\,\bot$ is.
-On $\ty{Semi}$ application is composition, with $\bot\,y=\bot$,
-$\I\,y=y$ and $\top\,y=\top$, and the connectives are
+On $\ty{Semi}$, applying one truth value to another satisfies $\bot\,y=\bot$,
+$\I\,y=y$, and $\top\,y=\top$, giving the connectives
 \[
   p\vee q = \lambda x.\ p\,x\sqcup q\,x, \qquad
   p\wedge q = \lambda x.\ p\,x\,(q\,x)\sqcup q\,x\,(p\,x).
@@ -961,19 +965,12 @@ negation: no behavior sends $\bot$ to $\I$ and $\I$ to $\bot$, since
 application is monotone. A test guards a term by $\lambda x.\,t\,x\,M$,
 which is $M$ where $x$ passes, $\bot$ where it fails, and $\top$ on error.
 
-For a closed test $t$, $t\,x\obsle\I$ holds iff $t\,x\,\bot$ diverges, and $\I\obsle t\,x$
-holds iff $t\,x$ converges. So the terms that pass a fixed test form the
-intersection of a recursively enumerable and a co-recursively enumerable set.
-Over all pairs of a closed test and a closed term, passing is neither
-recursively enumerable nor co-recursively enumerable, and the single test
-$\ty{Semi}$ already shows both.
-
-\paragraph{Scope.}
-The $\A$ interpretation of Section~\ref{sec:A} quantifies over
-retraction--section pairs; its data coverage theorems concern prenex
-simple types with positive payload slots. Appendix~\ref{app:extensions}
-records closure at arbitrary simple types and a cast-inserting
-interpretation of full System~F by passing closures through $\V$.
+For a closed test $t$, $t\,x\obsle\I$ holds iff $t\,x\,\bot$ diverges, and
+$\I\obsle t\,x$ holds iff $t\,x$ converges. Thus the terms passing a fixed test
+form the intersection of a recursively enumerable and a co-recursively
+enumerable set. Even for a single test, passing need be neither recursively
+enumerable nor co-recursively enumerable: $\ty{Semi}$ already witnesses both
+failures.
 
 %% ---------------------------------------------------------------------
 \section{Related work}\label{sec:related}
