@@ -3,7 +3,10 @@
 [![Lean CI](https://github.com/fritzo/hstar-lean/actions/workflows/lean.yml/badge.svg)](https://github.com/fritzo/hstar-lean/actions/workflows/lean.yml)
 
 Formalizing the untyped nondeterministic **λ-join-calculus** (SKJ) and
-Scott's **types as closures** in Lean 4.
+Scott's **types as closures** in Lean 4 — the mechanization accompanying
+[*Types from nondeterminism*](papers/acombinator/main.tex)
+([paper theorems](#paper-results-and-lean-entry-points),
+[build & verify](#build-and-verify)).
 
 ## Main result
 
@@ -89,6 +92,13 @@ import minimization, and `doc/module-index.md` freshness):
 
 ```sh
 lake test
+```
+
+To build the paper PDF and a self-contained arXiv source tarball (`papers/acombinator/build/arxiv.tar.gz`):
+
+```sh
+make -C papers/acombinator
+make -C papers/acombinator arxiv
 ```
 
 ## References

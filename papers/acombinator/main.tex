@@ -1,23 +1,27 @@
 \documentclass[11pt]{article}
 
 %% =====================================================================
-%% EDITORIAL NOTES (comments only; delete before submission)
+%% EDITORIAL NOTES (comments only)
 %%
 %% For technical edits, follow: STYLE.md.
 %% For prose refactoring, follow: WORDSMITH.md and story.md.
 %%
-%% Emphasis: how much type system follows from how few ingredients.
-%%   1. The range theorem is the difficulty; J breaks it with DIV.
-%%   2. SEMI is the crisis: its specification needs an undecidable test.
-%%   3. A is the climax and the largest section: three descriptions, with
-%%      binding and the generic pair as short subplots.
-%%   4. V quickly harvests Scott's constructions.
-%%   5. Inhabited types: a position raised early and stated plainly.
+%% Framing & tone: empirical discovery, not language engineering.  This
+%% type system was already lying in plain sight inside SKJ/H* for 50--100
+%% years (Schoenfinkel, Scott, Plotkin); uncover it with plain, active,
+%% PL-literate prose and quiet awe toward the giants who built the pieces.
 %%
-%% Audience.  Lambda-calculus semanticists (FSCD / LICS / LMCS).  Gradual
-%% typing gets one table and one paragraph.
+%% Narrative arc:
+%%   1. Untrusted code & the range pathology; J supplies parallel-or,
+%%      DIV, and SEMI (strictness, cancellation/shifting, defect-bubbling).
+%%   2. A is the climax: three equivalent faces, forward-chaining laws,
+%%      fresh-name execution, and the polynomial-to-polymorphic ladder.
+%%   3. V harvests Scott's closures, exact types, mu_V, and Pi.
+%%   4. Universal TOP inhabitation is a programming feature (total casts);
+%%      propositions return separately as SEMI-valued tests.
 %%
-%% For the mechanization and review history, see doc/paper-progress.md.
+%% Audience: lambda-calculus semanticists and PL theorists (FSCD / LICS /
+%% POPL / LMCS).  See doc/paper-progress.md for review & Lean history.
 %% =====================================================================
 
 \usepackage[T1]{fontenc}
@@ -75,12 +79,11 @@
 %   "Types for free"
 \title{Types from nondeterminism}
 \author{Fritz Obermeyer}
-\date{}
+\date{\today}
 
 \begin{document}
 \maketitle
 
-% Status: near final
 \begin{abstract}
 We uncover a rich type system already present within nondeterministic
 combinatory algebra, the untyped language $T ::= \Sc \mid \K \mid \J \mid
@@ -100,7 +103,6 @@ inference, and direct operational reduction.
 
 %% ---------------------------------------------------------------------
 \section{Introduction}\label{sec:intro}
-% Status: near final
 
 Recent work has explored training neural models of code on synthetic
 programs~\cite{graumoya2024universal,bloem2025universal,cowsik2026selfplay}. An
@@ -229,7 +231,6 @@ which is Scott's $s\rightsquigarrow t = \lambda u.\,t\circ u\circ s$
 
 %% ---------------------------------------------------------------------
 \section{Safety from nondeterminism}\label{sec:por}
-% Status: near final (concise proofs of DIV and SEMI ranges added; reframed around safety and range pathology)
 
 In a pure untyped calculus ($\Sc$ and $\K$), every argument is untrusted code
 and inspecting an argument means executing it. By the range property, any
