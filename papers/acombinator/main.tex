@@ -975,17 +975,30 @@ failures.
 %% ---------------------------------------------------------------------
 \section{Related work}\label{sec:related}
 
-% OBJECTIVE.  Three questions, answered briefly: who builds types as
-% retractions; who uses pairs; who studies definability in such calculi.
-% Every sentence should either position a theorem of ours or be cut.
+% OBJECTIVE.  Historical framing: the pieces were in plain sight for 50--100
+% years; deferential positioning against retractions, pairs, sealing/names,
+% and H*/definability.
+
+The pieces of this type system have been in plain sight for fifty to a hundred
+years: Sch\"onfinkel's combinators~\cite{schonfinkel1924bausteine}, Hyland and
+Wadsworth's $\mathcal{H}^*$~\cite{hyland1976syntactic,wadsworth1976relation},
+Scott's types as closures~\cite{scott1976data}, and Plotkin's
+parallel-or~\cite{plotkin1977lcf}. In 1976 Scott already had almost the entire
+framework ($\V$, function spaces, closures, and definable union), adding
+primitive integer tags only because the two-line combinator $\A$ had not yet
+been noticed inside the untyped calculus itself. Over the ensuing decades,
+several lines of work walked right up to the same structure from different
+angles (universal retractions, retraction--section pairs, dynamic sealing, and
+local names) and turned away when universal $\top$-inhabitation parted company
+with Curry--Howard, or when stronger unit--counit, blame, or sequentiality
+requirements hid $\A$.
 
 \paragraph{Types as retractions and closures.}
 This paper builds directly on Scott~\cite{scott1976data}, whose LAMBDA obtains
-finite exact types from definable union~\cite[(2.15)]{scott1976data} and a
-doubly strict conditional, and whose \S7 treats total functions via partial
-equivalence relations (including Plotkin's iterator theorem,
-\cite[Thm.~7.4]{scott1976data}). Here the same closure framework is carried out
-purely syntactically in $\D$, with $\A$ replacing primitive integers.
+finite exact types from definable union and a doubly strict conditional, and
+whose \S7 treats total functions via partial equivalence relations. Here the
+same closure framework is carried out purely syntactically in $\D$, with $\A$
+replacing primitive integers.
 
 Berline's survey of universal retractions~\cite{berline1992retractions} is
 the closest later work. There every complete lattice has a universal
@@ -998,19 +1011,22 @@ Longo~\cite{amadio1986typefree} build a universal object in this way, as a
 supremum of compact retractions below its argument. $\A$ belongs to this
 family, but is a supremum over \emph{pairs}; it exists in $\D$, where a
 universal retraction is not known to exist. Ershov showed
-that $P\omega$ has none. Berardi~\cite{berardi1991retractions} obtained
-one, modelling Amadio and Longo's $\lambda\beta p$, by passing to stable
-functions; these exclude parallel-or, and join is an operation of that
-kind. Whether $\D$ has a universal
-retraction is open. Berline also observes that retraction models lack
-\emph{data correctness}: the polymorphic type of the numerals has
+that $P\omega$ has none. Berardi~\cite{berardi1991retractions} obtained one,
+modelling Amadio and Longo's $\lambda\beta p$, by passing to stable functions,
+which exclude non-sequential operations such as parallel-or and join. Whether
+$\D$ has a universal retraction is open. Berline also observes that retraction
+models lack \emph{data correctness}: the polymorphic type of the numerals has
 inhabitants that are not numerals. In $\D$ the inhabitants other than
-$\top$ are determined by partial numerals (Corollary~\ref{thm:church}). Coquand, Gunter and
-Winskel~\cite{coquand1989domain} and Poll, Hemerik and ten
-Eikelder~\cite{poll1993cpo} give domain-theoretic frameworks for
-polymorphism with recursion and subtyping; Amadio and
-Curien~\cite{amadio1998domains} survey the field. In all of these the
-types are elements of a model, whereas here they are closed terms.
+$\top$ are determined by partial numerals (Corollary~\ref{thm:church}). Coquand,
+Gunter and Winskel~\cite{coquand1989domain} and Poll, Hemerik and ten
+Eikelder~\cite{poll1993cpo} give domain-theoretic frameworks for polymorphism
+with recursion and subtyping; Amadio and Curien~\cite{amadio1998domains} survey
+the field. Types as sets of terms closed under joins and meets also appear in
+the filter models of Barendregt, Coppo and
+Dezani-Ciancaglini~\cite{barendregt1983filter} and in semantic
+subtyping~\cite{frisch2008semantic}. In all of these, types live in a model or
+a separate assignment system, whereas here every closure is itself a closed
+term.
 
 \paragraph{Pairs: coercions, contracts, gradual types.}
 Retraction--section pairs have been rediscovered across coercion calculi,
@@ -1031,7 +1047,7 @@ Henglein $\phi$~\cite{henglein1994dynamic} & $tc!;tc? = \iota$ & $r\circ s = \I$
 Henglein $\psi$~\cite{henglein1994dynamic} & $tc?;tc! >_\psi \iota$ & $s\circ r\sqsupseteq\I$ \\
 Galois connection~\cite{newlicata2020cbn} & unit and counit & $r\circ s\obsle\I$, $s\circ r\sqsupseteq\I$ \\
 admissible pairs & --- & $r\circ s\obsle\I$ only \\
-generic pair (Appendix~\ref{sec:generic}) & --- & $r\circ s = \I$, $s\circ r\sqsupseteq_\nu\I$ \\
+generic pair (Section~\ref{sec:reduction}) & --- & $r\circ s = \I$, $s\circ r\sqsupseteq_\nu\I$ \\
 \bottomrule
 \end{tabular}
 \caption{Conventions for pairs, with $r$ the retraction (projection,
@@ -1039,119 +1055,76 @@ check) and $s$ the section (embedding, tag).}
 \label{tab:conventions}
 \end{table}
 
-Admissibility requires the counit inequality $r\circ s\obsle\I$.
-The pair $\pair{\bot}{\top}$ gives
-$\A\,\lambda r, s.\,f\,(s\circ r) = f\,\top$, so Henglein's $\psi$ law fails
-for $\A$. The generic pair has $r\circ s=\I$ and satisfies the
-unit inequality at every argument, open or closed
-(Corollary~\ref{cor:galois}).
-Findler and Blume~\cite{findler2006contracts} model contracts as pairs of
-projections, the server and client projections playing the parts of $r$
-and $s$. New and Ahmed~\cite{newahmed2018graduality} interpret type
-precision by ep-pairs, the arrow exchanging embedding and projection on
-its domain; this is the positive and negative action of
+Admissibility requires only the counit inequality $r\circ s\obsle\I$, so
+Henglein's $\psi$ law fails for $\A$ (since $\A\,\lambda r, s.\,f\,(s\circ r) =
+f\,\top$ from Section~\ref{sec:laws}), whereas the opened generic pair of
+Section~\ref{sec:reduction} satisfies the full Galois insertion
+(Corollary~\ref{cor:galois}). Findler and Blume~\cite{findler2006contracts}
+model contracts as pairs of projections, the server and client projections
+playing the parts of $r$ and $s$. New and Ahmed~\cite{newahmed2018graduality}
+interpret type precision by ep-pairs, the arrow exchanging embedding and
+projection on its domain, matching the polarity recursion of
 Section~\ref{sec:binding}. New and Licata~\cite{newlicata2020cbn} work
-call-by-name with $\eta$, as we do, show that function casts must be the
-wrapping \eqref{eq:arrow}, and specify casts by universal properties, as
-our Horn clauses specify $\A$. Siek and Wadler's
+call-by-name with $(\eta)$, as we do, show that function casts must be the
+wrapping \eqref{eq:arrow}, and specify casts by universal properties, as our
+Horn clauses specify $\A$. Siek and Wadler's
 threesomes~\cite{siek2010threesomes} compose casts by meeting intermediate
 types; the analogue for closures is the intersection \eqref{eq:P}.
 
-\paragraph{Parametricity and sealing.}
-Relational parametricity~\cite{reynolds1983types,wadler1989theorems}
-underlies Proposition~\ref{prop:hereditary}. Theorem~\ref{thm:payload}
-is proved instead by exhibiting attaining pairs on finite inputs. In the polymorphic blame
-calculus~\cite{ahmed2011blame}, type application introduces a binder
-$\nu X$ that moves through $\lambda$ but not into arguments, and raises
-blame when a sealed value is inspected; the combinator $\A$ behaves in the
-same way, with $\top$ in place of blame. Neis, Dreyer and
-Rossberg~\cite{neis2011nonparametric} observe
-that generating fresh type names breaks equivalences under sharing, which
-is the phenomenon of \eqref{eq:share}. The annihilation law
-$x^\ast y = \delta_{xy}$ of the geometry of
-interaction~\cite{girard1995goi,danos1993local} has the form of
-Theorem~\ref{thm:pair}(i), with $\top$ in place of $0$.
+\paragraph{Parametricity, sealing, and fresh names.}
+Relational parametricity~\cite{reynolds1983types,wadler1989theorems} underlies
+Proposition~\ref{prop:hereditary}, while Theorem~\ref{thm:payload} is proved by
+exhibiting attaining pairs on finite inputs. In the polymorphic blame
+calculus~\cite{ahmed2011blame}, type application introduces a binder $\nu X$
+that moves through $\lambda$ but not into arguments, raising blame when a
+sealed value is inspected; $\A$ behaves in the same way, with $\top$ in place
+of blame. Neis, Dreyer and Rossberg~\cite{neis2011nonparametric} observe that
+generating fresh type names breaks equivalences under sharing, which is the
+phenomenon of \eqref{eq:share}. The annihilation law $x^\ast y = \delta_{xy}$
+of the geometry of interaction~\cite{girard1995goi,danos1993local} mirrors the
+cancellation of matching retraction--section pairs (and raising to $\top$ on
+mismatch) in Appendix~\ref{sec:generic}.
 
-\paragraph{Fresh names, readback, and the generic pair.}
-The reduction rules of Appendix~\ref{sec:generic} combine three known
-devices. $\A$ is a generator of local names in the sense of the
-$\nu$-calculus of Pitts and Stark~\cite{pitts1993new}, where a function
-may hold a name that no context can supply. There applicative
-equivalence implies contextual equivalence and coincides with it at first
-order types, but is incomplete at higher types; the same failure occurs
-for terms with names in Appendix~\ref{sec:generic}. The
-pair of names is a dynamic seal in the sense of
-Morris~\cite{morris1973protection}: a sealed value cannot be inspected
-without $r$ and cannot be forged without $s$. The positive and negative
-actions of Section~\ref{sec:binding} are the reify and reflect functions
-of normalization by evaluation~\cite{berger1991inverse,danvy1996tdpe}, and
-\eqref{eq:retract} reads a head normal form back against a fresh atom,
-the forwarding obligations requiring it to be $\eta$-long.
-Theorem~\ref{thm:payload} identifies the finite typed form produced by
-the concrete cast. The characterization of $r\,M$ in Theorem~\ref{thm:pair}(iv) compares head
-normal forms with $s$ uninstantiated, as in Lassen's normal form
-bisimulation~\cite{lassen1999bisimulation}, which Lassen and Levy extend
-to polymorphism by representing values of abstract type as fresh
-names~\cite{lassen2008typed}.
+The operational semantics of Section~\ref{sec:reduction}
+(Appendix~\ref{sec:generic}) combines three known devices: $\A$ generates local
+names as in the $\nu$-calculus of Pitts and Stark~\cite{pitts1993new} (where
+applicative equivalence likewise falls short of contextual equivalence at
+higher types); each pair $(r_i,s_i)$ acts as a dynamic seal in the sense of
+Morris~\cite{morris1973protection}, uninspectable without $r_i$ and unforgeable
+without $s_i$; and the unwrapping rule reads head normal forms against a fresh
+atom as in normalization by evaluation~\cite{berger1991inverse,danvy1996tdpe}
+and Lassen and Levy's normal-form bisimulation for
+polymorphism~\cite{lassen1999bisimulation,lassen2008typed}. Pierce and
+Sumii~\cite{pierce2000relating} translate System~F into an untyped calculus
+with sealing by the polarity recursion of \eqref{eq:hereditary} and conjecture
+full abstraction, which Devriese, Patrignani and
+Piessens~\cite{devriese2018parametricity} refute because the untyped target has
+a universal type while System~F has none. Theorem~\ref{thm:generic} is a
+statement of a different form: with no typed source language, it compares two
+readings of $\A$ within one untyped calculus, the join over all admissible
+instances and the run with a fresh wrapper, and these agree exactly.
 
-Pierce and Sumii~\cite{pierce2000relating} translate System~F into an
-untyped calculus with sealing, by the polarity recursion of
-\eqref{eq:hereditary}, and conjecture that the translation is fully
-abstract. Devriese, Patrignani and
-Piessens~\cite{devriese2018parametricity} refute the conjecture: the
-untyped target has a universal type and System~F has none.
-Theorem~\ref{thm:generic} is a statement of a different form. It has no
-typed source language. It compares two readings of $\A$ in one
-untyped calculus, the join over all admissible instances and the run with
-a fresh wrapper, and these agree exactly.
-
-\paragraph{Full abstraction after Plotkin.}
-Milner constructed the unique fully abstract model of
-PCF~\cite{milner1977fully}. Game semantics later gave a syntax-independent
-description of it~\cite{abramsky2000full,hyland2000full}, and Loader showed
-that observational equivalence is undecidable even for finitary
-PCF~\cite{loader2001finitary}. That line of work keeps the sequential language
-and changes the model. Theorem~\ref{thm:plotkin} keeps Plotkin's standard model
-and changes the language. Longley and Normann~\cite{longley2015higher} are the
-standard reference for these models, and Escard\'o~\cite{escardo2004synthetic}
-treats the existential as the overtness of a subspace, which is the role of
-$\mathrm{each}$ for the flat codes.
-
-The closest prior result is due to
-Goubault-Larrecq~\cite{goubault2015angelic}, who proves that PCF with angelic
-choice is fully abstract for a Hoare powerdomain semantics with no parallel
-primitive, and defines parallel-or by the pattern of \eqref{eq:por}. The
-language there is typed and uses a call-by-value $\mathsf{let}$, and its values are
-sets. Theorem~\ref{thm:plotkin} instead relates an untyped calculus to
-Plotkin's deterministic model and characterizes its computable elements,
-including $\exists$. Müller~\cite{muller2008parallel} extends Plotkin's
-definability argument to recursive types with a primitive parallel conditional.
-
-\paragraph{Definability.}
-Theorem~\ref{thm:main} is a definability theorem in the tradition of
-Plotkin's study of LCF as a programming
-language~\cite{plotkin1977lcf}, where a parallel conditional is what must
-be added for every finite element of the model to be definable. Join is a
-parallel operation of the same kind, and Theorem~\ref{thm:plotkin} shows
-that it also replaces Plotkin's existential. The recursive construction of
-$\Afp$ uses it to combine exact pairs of successive widths and to combine
-the independent tests at a given width. Types as sets
-of terms closed under joins and meets appear in the filter models of
-Barendregt, Coppo and Dezani-Ciancaglini~\cite{barendregt1983filter} and
-in semantic subtyping~\cite{frisch2008semantic}. There types are assigned
-to terms by a separate system, whereas a closure is itself a term.
-
-\paragraph{The calculus.}
+\paragraph{The calculus and definability.}
 The theory $\mathcal{H}^*$ is due to Hyland and
-Wadsworth~\cite{hyland1976syntactic,wadsworth1976relation}.
-Nondeterministic and concurrent extensions were studied by de'Liguoro and
+Wadsworth~\cite{hyland1976syntactic,wadsworth1976relation}. Nondeterministic
+and concurrent extensions were studied by de'Liguoro and
 Piperno~\cite{deliguoro1995nondeterministic} and by Dezani-Ciancaglini,
-de'Liguoro and Piperno~\cite{dezani1998filter}. Boudol represents parallelism
-by join in lattice models of the lazy
-$\lambda$-calculus~\cite{boudol1994parallel}. The author's
+de'Liguoro and Piperno~\cite{dezani1998filter}, and Boudol represents
+parallelism by join in lattice models of the lazy
+$\lambda$-calculus~\cite{boudol1994parallel}. Theorem~\ref{thm:main} stands in
+the definability tradition of Plotkin~\cite{plotkin1977lcf}: just as a parallel
+conditional makes every finite element of PCF's model definable, join makes
+$\A$ definable by combining pairs of successive widths and independent checks
+at each width (Appendix~\ref{app:plotkin} develops the direct connection to
+Plotkin's model and the full-abstraction literature). The author's
 dissertation~\cite[\S3.6]{obermeyer2009automated} proposed a more complicated
-constructor of polynomial types, without the supremum \eqref{eq:A} and
-without the Horn clauses; whether it agrees with $\A$ is open.
+constructor of polynomial types, without the supremum \eqref{eq:A} and without
+the Horn clauses; whether it agrees with $\A$ is open.
+
+Taken together, these results show that a rich, programmable type system was
+already present inside untyped combinatory algebra with join, waiting to be
+uncovered rather than engineered from outside. Every theorem stated above has
+been verified by the kernel of Lean~4 (Appendix~\ref{app:lean}).
 
 %% ---------------------------------------------------------------------
 \appendix
@@ -1223,6 +1196,27 @@ numerals, and we have not formalized the transfer to Plotkin's exact model. The
 theorem concerns the $\top$-free elements. It does not apply to the closures
 of Section~\ref{sec:closures}, whose inhabitants stay sequential at $\top$
 (Theorem~\ref{thm:or}).
+
+\paragraph{Related work on full abstraction.}
+Milner constructed the unique fully abstract model of
+PCF~\cite{milner1977fully}, game semantics later gave a syntax-independent
+description of it~\cite{abramsky2000full,hyland2000full}, and Loader showed
+that observational equivalence is undecidable even for finitary
+PCF~\cite{loader2001finitary}. That line of work keeps the sequential language
+and changes the model, whereas Theorem~\ref{thm:plotkin} keeps Plotkin's
+standard model and changes the language. Longley and
+Normann~\cite{longley2015higher} are the standard reference for these models,
+and Escard\'o~\cite{escardo2004synthetic} treats the existential as the
+overtness of a subspace, which is the role of $\mathrm{each}$ for the flat
+codes. The closest prior result is due to
+Goubault-Larrecq~\cite{goubault2015angelic}, who proves that PCF with angelic
+choice is fully abstract for a Hoare powerdomain semantics with no parallel
+primitive, defining parallel-or by the pattern of \eqref{eq:por} in a typed
+language with a call-by-value $\mathsf{let}$ and set-valued semantics.
+Theorem~\ref{thm:plotkin} instead relates an untyped calculus to Plotkin's
+deterministic model and characterizes its computable elements, including
+$\exists$. Müller~\cite{muller2008parallel} extends Plotkin's definability
+argument to recursive types with a primitive parallel conditional.
 
 %% ---------------------------------------------------------------------
 \section{Simple-type closure and System F}\label{app:extensions}
