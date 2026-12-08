@@ -18,7 +18,7 @@ jobs:
       - name: Install LaTeX
         run: |
           sudo apt-get update
-          sudo apt-get install -y latexmk texlive-latex-recommended
+          sudo apt-get install -y latexmk texlive-latex-recommended cm-super
       - name: Build the paper
         run: make -C papers/acombinator
       - name: Attach the paper to a GitHub release
