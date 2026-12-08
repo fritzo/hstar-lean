@@ -313,7 +313,7 @@ and dependents counts modules that import it transitively.
 | 50 | [`Hstar.Maybe`](../Hstar/Maybe.lean) | 8 | Disambiguated optional values |
 | 50 | [`Hstar.PaperExamples`](../Hstar/PaperExamples.lean) | 35 | Checked computations used in the exposition of definable data types. |
 | 50 | [`Hstar.Polynomial.Composition`](../Hstar/Polynomial/Composition.lean) | 6 | Constructor compatibility for composition of polynomial casts |
-| 50 | [`Hstar.Polynomial.HeadRepair`](../Hstar/Polynomial/HeadRepair.lean) | 2 | Polynomial repair on variable-headed normal forms with arbitrary programs in the argument slots. |
+| 50 | [`Hstar.Polynomial.HeadRepair`](../Hstar/Polynomial/HeadRepair.lean) | 3 | Polynomial repair on variable-headed normal forms with arbitrary programs in the argument slots. |
 | 50 | [`Hstar.Polynomial.Inhabitants`](../Hstar/Polynomial/Inhabitants.lean) | 36 | Observation density and the exact nullary range of a uniform polynomial cast. |
 | 50 | [`Hstar.Sum`](../Hstar/Sum.lean) | 7 | Disambiguated tagged sums |
 | 50 | [`Hstar.TestingLogic`](../Hstar/TestingLogic.lean) | 4 | Testing logic: propositions as SEMI-valued tests |
@@ -331,7 +331,7 @@ and dependents counts modules that import it transitively.
 | 51 | [`Hstar.Num`](../Hstar/Num.lean) | 2 | Barendregt numerals, successor and predecessor |
 | 51 | [`Hstar.PartialPolynomialTypes`](../Hstar/PartialPolynomialTypes.lean) | 1 | Finite partial polynomial signatures |
 | 51 | [`Hstar.Plotkin`](../Hstar/Plotkin.lean) | 20 | Plotkin's standard model in SKJ |
-| 51 | [`Hstar.Polynomial.Compatibility`](../Hstar/Polynomial/Compatibility.lean) | 0 | The exact finite test for a composite of total Church polynomial casts to equal DIV. |
+| 51 | [`Hstar.Polynomial.Compatibility`](../Hstar/Polynomial/Compatibility.lean) | 1 | The exact finite test for a composite of total Church polynomial casts to equal DIV. |
 | 51 | [`Hstar.SystemF.Types`](../Hstar/SystemF/Types.lean) | 3 | Closure types for System F |
 | 51 | [`Hstar.TuringFixedPoint`](../Hstar/TuringFixedPoint.lean) | 1 | Operational leastness of Turing's fixed-point combinator |
 | 51 | [`Hstar.TypeExamples`](../Hstar/TypeExamples.lean) | 4 | Checked boundaries for basic type generalization |

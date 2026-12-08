@@ -12,6 +12,7 @@ import Hstar.ArityJoin
 import Hstar.CastComposition
 import Hstar.ClosureLaws
 import Hstar.CompletedConstants
+import Hstar.Polynomial.Compatibility
 import Hstar.Polynomial.Composition
 import Hstar.Div
 import Hstar.ExactArityClashes
@@ -1370,6 +1371,19 @@ theorem fixes_g0_genArrow_k {h : Behavior} (hh : Fun false h) :
     exact (Behavior.comp_apply r s x ▸ app_mono hrs (le_refl x)).trans_eq (Behavior.identity_apply x)
   · exact (castGen_closure (castGen_genStep0 (cast_arrow hh cast_ret))).extensive _
 
+theorem fixes_genArrow_g0_f {h : Behavior} (hh : Fun false h) :
+    app (app aConstructor (app (app generatorArrow h) (app genStep0 (Algebra.denote .k))))
+      falseSelector = falseSelector := by
+  apply le_antisymm
+  · apply (aConstructor_head_le_iff _ [falseSelector] _).mpr
+    intro r s hrs
+    apply le_of_app_le; intro x; apply le_of_app_le; intro y
+    change app (app (app (app (app (app (app generatorArrow h) _) r) s) falseSelector) x) y ≤ _
+    rw [genArrow_app, genStep0, genArrow_app, falseSelector_apply, falseSelector_apply,
+      falseSelector_apply, k_apply]
+    exact (Behavior.comp_apply r s y ▸ app_mono hrs (le_refl y)).trans_eq (Behavior.identity_apply y)
+  · exact (castGen_closure (cast_arrow hh (castGen_genStep0 cast_ret))).extensive _
+
 theorem fixes_g1_genArrow_inl {h : Behavior} (hh : Fun false h) (x : Behavior) :
     app (app aConstructor (app genStep1 (app (app generatorArrow h) (Algebra.denote .k)))) (inl x) =
       inl x := by
@@ -2107,5 +2121,102 @@ theorem reflectsTop_eq_div {e f : Behavior} (hef : Algebra.comp e f = div) (hf :
     apply he
     have h := congrArg (app · x) hef
     rwa [Behavior.comp_apply, div_eq_top_of_ne_bot hx] at h
+
+theorem reflectsTop_b {f : Behavior} (hf : ReflectsTop f) :
+    ReflectsTop (app (Algebra.denote .b : Behavior) f) := by
+  intro x hx
+  apply ext; intro y
+  rw [top_apply]
+  apply hf
+  have h := congrArg (app · y) hx
+  rwa [b_eval, top_apply] at h
+
+theorem typeArrow_identity (a b : Behavior) :
+    app (app (app (Algebra.denote .typeArrow : Behavior) a) b) I = Algebra.comp b a := by
+  apply ext; intro x
+  change app (app (TypeConstruction.arrow a b) I) x = app (Algebra.comp b a) x
+  rw [TypeConstruction.arrow_apply, Behavior.comp_apply, Behavior.identity_apply]
+
+theorem typeArrow_comp_k (a b : Behavior) :
+    Algebra.comp (app (app (Algebra.denote .typeArrow : Behavior) a) b)
+        (Algebra.denote .k : Behavior) =
+      Algebra.comp (Algebra.denote .k : Behavior) b := by
+  apply ext; intro x; apply ext; intro y
+  rw [Behavior.comp_apply, Behavior.comp_apply]
+  change app (app (TypeConstruction.arrow a b) (app (Algebra.denote .k) x)) y =
+    app (app (Algebra.denote .k) (app b x)) y
+  rw [TypeConstruction.arrow_apply, k_apply, k_apply]
+
+theorem isPolyGen_comp_eq_div_symm {g h : Behavior}
+    (hdiv : Algebra.comp (app aConstructor g) (app aConstructor h) = div)
+    (hg : IsPolyGen g) (hh : IsPolyGen h) :
+    Algebra.comp (app aConstructor h) (app aConstructor g) = div := by
+  obtain ⟨m, a, rfl⟩ := hg
+  obtain ⟨n, b, rfl⟩ := hh
+  change Algebra.comp (Hstar.Polynomial.raw a) (Hstar.Polynomial.raw b) = div at hdiv
+  change Algebra.comp (Hstar.Polynomial.raw b) (Hstar.Polynomial.raw a) = div
+  rw [Hstar.Polynomial.raw_comp_eq_div_iff] at hdiv ⊢
+  intro j ⟨i, hij, hab⟩
+  exact hdiv i ⟨j, hij.symm, hab.symm⟩
+
+theorem erase_g1_k_comp :
+    Algebra.comp (app (app (Algebra.denote .c) (Algebra.denote .b)) (Algebra.denote .k))
+        (app aConstructor (app genStep1 (Algebra.denote .k))) =
+      Algebra.comp rawSemi
+        (app (app (Algebra.denote .c) (Algebra.denote .b)) (Algebra.denote .k)) := by
+  apply ext; intro x
+  rw [Behavior.comp_apply, Behavior.comp_apply, cb_app, cb_app]
+  exact erase_g1_k x
+
+theorem erase_g2_k_comp :
+    Algebra.comp (app (app (Algebra.denote .c) (Algebra.denote .b))
+          (Algebra.comp (Algebra.denote .k) (Algebra.denote .k)))
+        (app aConstructor (app genStep2 (Algebra.denote .k))) =
+      Algebra.comp rawSemi
+        (app (app (Algebra.denote .c) (Algebra.denote .b))
+          (Algebra.comp (Algebra.denote .k) (Algebra.denote .k))) := by
+  apply ext; intro x
+  rw [Behavior.comp_apply, Behavior.comp_apply, cb_app, cb_app]
+  exact erase_g2_k x
+
+theorem erase_g0_g0_k_comp :
+    Algebra.comp (Algebra.denote .w)
+        (app aConstructor (app genStep0 (app genStep0 (Algebra.denote .k)))) =
+      Algebra.comp rawSemi (Algebra.denote .w) := by
+  apply ext; intro x
+  rw [Behavior.comp_apply, Behavior.comp_apply]
+  exact erase_g0_g0_k x
+
+theorem erase_g0_g1_k_comp :
+    Algebra.comp (app (app (Algebra.denote .c) (Algebra.denote .s : Behavior)) (Algebra.denote .k))
+        (app aConstructor (app genStep0 (app genStep1 (Algebra.denote .k)))) =
+      Algebra.comp rawSemi
+        (app (app (Algebra.denote .c) (Algebra.denote .s : Behavior)) (Algebra.denote .k)) := by
+  apply ext; intro x
+  rw [Behavior.comp_apply, Behavior.comp_apply, tran_apply, tran_apply]
+  exact erase_g0_g1_k x
+
+theorem erase_g1_g1_k_comp :
+    Algebra.comp (Algebra.comp (app (app (Algebra.denote .c) (Algebra.denote .b))
+            (Algebra.denote .k)) (Algebra.denote .w))
+        (app aConstructor (app genStep1 (app genStep1 (Algebra.denote .k)))) =
+      Algebra.comp rawSemi
+        (Algebra.comp (app (app (Algebra.denote .c) (Algebra.denote .b))
+          (Algebra.denote .k)) (Algebra.denote .w)) := by
+  apply ext; intro x
+  rw [Behavior.comp_apply, Behavior.comp_apply, Behavior.comp_apply, Behavior.comp_apply,
+    cb_app, cb_app]
+  exact erase_g1_g1_k x
+
+theorem erase_g0_g2_k_comp :
+    Algebra.comp (app (app (Algebra.denote .c) (Algebra.denote .s : Behavior))
+          (Algebra.comp (Algebra.denote .k) (Algebra.denote .k)))
+        (app aConstructor (app genStep0 (app genStep2 (Algebra.denote .k)))) =
+      Algebra.comp rawSemi
+        (app (app (Algebra.denote .c) (Algebra.denote .s : Behavior))
+          (Algebra.comp (Algebra.denote .k) (Algebra.denote .k))) := by
+  apply ext; intro x
+  rw [Behavior.comp_apply, Behavior.comp_apply, tran_apply, tran_apply]
+  exact erase_g0_g2_k x
 
 end Hstar.Pomagma.GenericTypes
