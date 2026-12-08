@@ -349,7 +349,7 @@ term. Section~\ref{sec:A} shows that it is, as one instance of a single
 combinator $\A$ that generates every polynomial and polymorphic type as well.
 
 %% ---------------------------------------------------------------------
-\section{The $\A$ combinator}\label{sec:A}
+\section{The \texorpdfstring{$\A$}{A} combinator}\label{sec:A}
 
 % OBJECTIVE.  Definition, the definability theorem (an undecidable index
 % set, yet a term), the three clauses, then reasoning, execution, and types.
@@ -464,7 +464,7 @@ Section~\ref{sec:laws} turns the Horn characterization into a forward-chaining
 equational system, and Section~\ref{sec:reduction} gives a direct operational
 semantics for $\A$ using fresh names.
 
-\subsection{Reasoning with $\A$}\label{sec:laws}
+\subsection{Reasoning with \texorpdfstring{$\A$}{A}}\label{sec:laws}
 
 % OBJECTIVE.  Active inference manual for forward-chaining saturation and
 % equational type checking with A.
@@ -530,7 +530,7 @@ chooses the two pairs independently. Finally, not every callback yields a
 closure (for example $\A\,\lambda r, s.\,\K = \K$ by \eqref{eq:const});
 Section~\ref{sec:types} identifies the callbacks that do.
 
-\subsection{Executing $\A$ with fresh names}\label{sec:reduction}
+\subsection{Executing \texorpdfstring{$\A$}{A} with fresh names}\label{sec:reduction}
 
 % OBJECTIVE.  The operational counterpart to Section 4.2: direct reduction of A
 % via a fresh generic pair, avoiding expansion of A_fp.
@@ -548,13 +548,13 @@ Appendix~\ref{sec:generic}):
   \eqref{eq:share}.
 \item \emph{Wrapping.} The section $s_i$ is inert: any term headed by $s_i$ is a
   head normal form and converges.
-\item \emph{Unwrapping.} To reduce $r_i\,M$, the machine first reduces $M$ to a
+\item \emph{Unwrapping.} To reduce $r_i\,M$, the machine reduces $M$ to a
   head normal form $\lambda z_1,\dots,z_n.\,h\,\vec N$. If
   $h\,\vec N = s_i\,N_0\,N_1\dots N_n$, it treats $M$ as an $\eta$-expansion of
   $s_i\,N_0$: it returns $N_0[\top/\vec z]$ joined, for each $j=1,\dots,n$,
   with a \emph{forwarding check}
-  $\A\,\lambda r', s'.\,r'\,(N_j[s'\,\bot/z_j,\,\top/z_l]_{l\neq j})$, which
-  reduces to $\bot$ when $N_j$ merely forwards $z_j$ ($N_j\obsle z_j$) and
+  $\A\,\lambda r', s'.\,r'\,(N_j[s'\,\bot/z_j,\,\top/z_l]_{l\neq j})$
+  that reduces to $\bot$ when $N_j$ merely forwards $z_j$ ($N_j\obsle z_j$) and
   raises $\top$ otherwise. On any other head (a bound variable, another pair's
   section, a retraction, or a wrong arity), $r_i\,M$ raises $\top$.
 \end{enumerate}
@@ -727,7 +727,7 @@ and its inhabitants include partial and ambiguous numerals and $\top$ as well
 as the standard numerals.
 
 %% ---------------------------------------------------------------------
-\section{Types as closures and the universe $\V$}\label{sec:closures}
+\section{Types as closures and the universe \texorpdfstring{$\V$}{V}}\label{sec:closures}
 
 % OBJECTIVE.  Recall Scott Section 5 in our setting.  Establish that
 % type checking is equation solving, and the convention error = top.
@@ -830,6 +830,7 @@ $\amb{Prod}$ & $(2)$ & $\bot,\ \top,\ \pair{x}{y}$, and suprema of joins \\
 \multicolumn{3}{@{}l}{\emph{Exact types} $P\,T_\sigma\,d$: one constructor to a value} \\
 Type & Definition & Inhabitants \\
 \midrule
+$\ty{Void}$ & $\top = P\,\Div\,\top$ & $\top$ \\
 $\ty{Unit}$ & $\lambda x.\,\I\sqcup\ty{Semi}\,x$ & $\I,\ \top$ \\
 $\ty{Bool}$ & $P\,\amb{Bool}\,d$ & $\bot,\ \K,\ \Fc,\ \top$ \\
 $\ty{Maybe}$ & $P\,\amb{Maybe}\,d$ & $\bot,\ \mathrm{none},\ \mathrm{some}\,x,\ \top$ \\
@@ -1223,7 +1224,7 @@ argument to recursive types with a primitive parallel conditional.
 
 \paragraph{Closure at every simple type.}
 In Theorem~\ref{thm:payload}, the positivity hypothesis on $\I$ is needed
-for typed readback, but not for closure.
+for finite typed approximants, but not for closure.
 
 \begin{theorem}[Closure at every simple type]\label{thm:alltypes}
 Let $\tau$ be a simple type over $\alpha_1,\ldots,\alpha_n$ and $\I$,
@@ -1242,7 +1243,7 @@ is a trace of one admissible instance, and instances compose, so an
 instance applied to the cast lies below the cast. This is idempotence,
 and join preservation follows in the same way. Strictness holds because
 every admissible retraction is strict: $r\,\bot\obsle r\,(s\,\bot)\obsle\bot$.
-No readback is needed.
+No finite repair is needed.
 
 \paragraph{System F by explicit type passing.}
 The product \eqref{eq:pi} gives a cast-inserting translation of System~F,
@@ -1382,7 +1383,7 @@ in these computations.
   \item[(d)] For every list $\vec x$ of closed terms built from
     $\Sc$, $\K$ and $\J$, the behavior $a\,\vec x$ converges if and only
     if $\A\,\vec x\Downarrow$. The list may be empty.
-  \item[(d$'$)] a closed term denoting $a$ is equivalent to
+  \item[(d$'$)] A closed term denoting $a$ is equivalent to
     $\A$ in the order $\obsle_\nu$.
   \end{enumerate}
 \end{enumerate}
@@ -1562,7 +1563,7 @@ widened pair is admissible, since
   = x \sqcup a\,(\lambda r', s'.\ r'\,(s'\,\bot)) = x,
 \]
 where the last step uses the head rule for $a$. The seed pair is
-admissible, so induction on finite unfoldings gives $\emb{\den{\Afp}}\obsle\A$.
+admissible, so induction on finite unfoldings gives $\emb{\Afp}\obsle\A$.
 
 For completeness, the approximation above uses a section only through
 four properties: $\bot$ and $\top$ in its selector slot are absorbing,
@@ -1579,13 +1580,13 @@ $\K\,d$ in the selector slot and $\K$ just before it, so the head returns
 $d\,\K=\top$. This probe is safe, since $d\,(s_m\,\bot)=\bot$. The same
 decoder may discriminate a forwarding defect. With these probes,
 Corollary~\ref{cor:exact} holds with $s_n$ in place of $P_n$. Let
-$a=\den{\Afp}$. Each width instance $\pair{r_n}{s_n}$ lies below $a$ by
+$a=\Afp$. Each width instance $\pair{r_n}{s_n}$ lies below $a$ by
 the fixed point equation. Induct on the probes. In a field probe the
 pair $\pair{r_m}{s_m}\obsle a$ supplies the marker, its retraction bounds
 the discriminator, and the remaining fields are bounded by $\top$. Thus
 $r_n$ bounds the decoder and every test in the witness at width $n$.
 Trace coverage then places $\A$ below the join of the width instances,
-which proves Corollary~\ref{cor:basis} and $\A\obsle\emb{\den{\Afp}}$.
+which proves Corollary~\ref{cor:basis} and $\A\obsle\emb{\Afp}$.
 
 \subsection{Closed programs and contextual comparison}
 
@@ -1635,7 +1636,7 @@ are $\top$, and the run continues.
 
 \subsection{Horn characterization and leastness}
 
-That $\den{\Afp}$ satisfies the clauses follows from the head rule
+That $\Afp$ satisfies the clauses follows from the head rule
 \eqref{eq:head}. For \eqref{horn:nat},
 $g\,(f\,r\,s)\obsle g\,(\A\,f)$ by monotonicity. Clause
 \eqref{horn:comp} follows from \eqref{eq:AB}, and \eqref{horn:pair}
@@ -1716,8 +1717,8 @@ $\mathrm{inj}_i\,x = \lambda k_1,\dots,k_n.\,k_i\,x$ and
 $\mathrm{proj}_i\,y = y\,h_1\dots h_n$ with $h_i=\I$ and $h_j=\top$ for
 $j\neq i$. Then $r_i\,(s_i\,x) = x$, and $r_i\,(s_j\,x)=\top$ for
 $j\neq i$. Retagging the one-variable repair, with $\top$ for each head
-whose result variable differs from the expected one, gives the typed
-readback, and finite approximation of both branches of a join gives
+whose result variable differs from the expected one, gives the finite
+typed repair, and finite approximation of both branches of a join gives
 preservation of binary joins.
 
 Third, for positive payload slots $\I$, the repair has two extra variables:
@@ -1786,20 +1787,27 @@ Theorem~\ref{thm:payload} & \lean{Hereditary.codeRaw_isClosure}, \lean{codeRaw_p
 Corollary~\ref{thm:church} & \lean{ChurchNumeral.raw_fixed_iff_treeCover}, \lean{raw_finiteTree} \\
 Theorem~\ref{thm:exact} & \lean{Polynomial.denote_exactTerm}, \lean{exact_fixed_iff} \\
 Example~\ref{ex:not} & \lean{Behavior.boolNegation_comp}, \lean{booolNegation_join} \\
-Theorem~\ref{thm:grammar} & \lean{TypeConstruction.Code.closedTerm_isClosure}, \lean{denote_mu_unfold} \\
-Dependent product \eqref{eq:pi} & \lean{TypeConstruction.IsClosure.dependentArrow}, \lean{isClosure_forall_closures} \\
+Theorem~\ref{thm:grammar} & \lean{TypeConstruction.Code.closedTerm_isClosure}, \\
+ & \quad \lean{denote_mu_unfold} \\
+Dependent product \eqref{eq:pi} & \lean{TypeConstruction.IsClosure.dependentArrow}, \\
+ & \quad \lean{isClosure_forall_closures} \\
 Theorem~\ref{thm:or} & \lean{BoolTables.or_classification}, \lean{BoolTables.or_greatest} \\
-Theorem~\ref{thm:tests} & \lean{TestingLogic.isClosure_testType}, \lean{isTest_iff}, \lean{IsTest.or}, \lean{IsTest.and} \\
+Theorem~\ref{thm:tests} & \lean{TestingLogic.isClosure_testType}, \lean{isTest_iff}, \\
+ & \quad \lean{IsTest.or}, \lean{IsTest.and} \\
 Theorem~\ref{thm:plotkin} & \lean{PlotkinFlat.model_embedding}, \lean{full_abstraction}, \\
  & \quad \lean{PlotkinFlat.finite_definability}, \lean{definable_iff_re} \\
-Theorem~\ref{thm:alltypes} & \lean{Hereditary.codeRaw_isClosure_all}, \lean{codeRaw_preservesJoin_all} \\
+Theorem~\ref{thm:alltypes} & \lean{Hereditary.codeRaw_isClosure_all}, \\
+ & \quad \lean{codeRaw_preservesJoin_all} \\
 Theorem~\ref{thm:system-f} & \lean{SystemF.HasType.sound}, \lean{SystemF.Ty.isClosure_denote} \\
-Theorem~\ref{thm:generic} & \lean{GenericABind.closed_adequacy}, \lean{code_order_iff}, \lean{a_tfae_operational} \\
-Proposition~\ref{prop:generic} & \lean{GenericABind.dominance}, \lean{callback_planned_approximation} \\
+Theorem~\ref{thm:generic} & \lean{GenericABind.closed_adequacy}, \lean{code_order_iff}, \\
+ & \quad \lean{a_tfae_operational} \\
+Proposition~\ref{prop:generic} & \lean{GenericABind.dominance}, \\
+ & \quad \lean{callback_planned_approximation} \\
 Corollary~\ref{cor:exact} & \lean{Completion.A_eq_sSup_exactPairs}, \lean{A_eq_sSup_safePairs} \\
-Theorem~\ref{thm:pair}(i)--(iv) & \lean{GenericABind.contextual_cancellation}, \lean{contextual_section_top}, \\
- & \quad \lean{GenericABind.retraction_infimum_open} \\
-Corollary~\ref{cor:galois} & \lean{GenericABind.contextual_retraction_adjunction_open}, \lean{contextual_open_unit} \\
+Theorem~\ref{thm:pair}(i)--(iv) & \lean{GenericABind.contextual_cancellation}, \\
+ & \quad \lean{contextual_section_top}, \lean{retraction_infimum_open} \\
+Corollary~\ref{cor:galois} & \lean{GenericABind.contextual_retraction_adjunction_open}, \\
+ & \quad \lean{contextual_open_unit} \\
 \bottomrule
 \end{longtable}
 \endgroup
