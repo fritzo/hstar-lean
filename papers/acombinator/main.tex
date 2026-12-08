@@ -85,13 +85,14 @@
 We uncover a rich type system already present within nondeterministic
 combinatory algebra, the untyped language $T ::= \Sc \mid \K \mid \J \mid
 (T\,T)$ modulo observational equivalence.
-In Scott's framework of types as closures (increasing idempotents), we observe
+In Scott's framework of types as closures (increasing idempotents), we find
 a programmable type-generating combinator $\A =
-\bigsqcup\,\{\pair{r}{s} \mid r\circ s \obsle \I\}$ that maps every prenex
-simple type (including booleans, sums, products, and Church numerals) to a
-closure with the expected inhabitants.
-Scott's universal closure $\V$ then supplies exact types, function spaces,
-intersections, recursive types, and dependent products.
+\bigsqcup\,\{\pair{r}{s} \mid r\circ s \obsle \I\}$ that maps every universally
+quantified simple type (including booleans, sums, products, and Church numerals)
+to a closure with the expected inhabitants.
+Together with Scott's universal closure $\V$, the closure framework then
+supplies function spaces, intersections, exact types, recursive types, and
+dependent products.
 The combinator $\A$ admits a two-line recursive definition, a unique
 characterization by three universal Horn clauses, forward-chaining equational
 inference, and direct operational reduction.
@@ -101,45 +102,46 @@ inference, and direct operational reduction.
 \section{Introduction}\label{sec:intro}
 % Status: near final
 
-Learned models of code must be trained on data, and recently it has been
-proposed to synthesize that
-data~\cite{graumoya2024universal,bloem2025universal,cowsik2026selfplay}. An
+Recent work has explored training neural models of code on synthetic
+programs~\cite{graumoya2024universal,bloem2025universal,cowsik2026selfplay}. An
 ideal programming language for synthetic training data should have a minimal
 grammar, be homoiconic (programs, data, and types share one representation),
-admit rich equivalences so subterms generalize across contexts, and enjoy full
-abstraction. One tension is that untyped languages have simpler grammars whereas
-typed languages allow fuller abstraction. We resolve this tension with a
-language that has an untyped grammar, $T ::= \Sc \mid \K \mid \J \mid (T\,T)$,
-taken modulo observational equivalence (Section~\ref{sec:calculus}), yet carries
-a rich and natural type system, requiring no primitive data, tags, or typing
-rules.
+admit rich equivalences so subterms generalize across contexts, and support
+strong type abstraction. One tension is that untyped languages have simpler
+grammars whereas typed languages enforce stronger abstraction. We resolve this
+tension with a language that has an untyped grammar, $T ::= \Sc \mid \K \mid \J
+\mid (T\,T)$, taken modulo observational equivalence
+(Section~\ref{sec:calculus}), yet carries a rich and natural type system,
+requiring no primitive data, tags, or typing rules.
 
 We start with Sch\"onfinkel's century-old combinatory
 algebra~\cite{schonfinkel1924bausteine} ($\Sc$ and $\K$), where two
-pathologies arise: the language suffers from the \emph{range property} (no
-closed term has a finite range of more than one point) and has no greatest
-implementation of OR (Section~\ref{sec:por}). Following
-Plotkin~\cite{plotkin1977lcf}, we add a parallel operator, here an untyped
-binary join $\J$. Join supplies parallel-or and cures the range pathology,
+obstructions arise: the range property prevents any closed term from having a
+finite range of more than one point, and the absence of parallelism breaks full
+abstraction, leaving no greatest implementation of OR (Section~\ref{sec:por}).
+Following Plotkin~\cite{plotkin1977lcf}, we add a parallel operator, here an
+untyped binary join $\J$. Join supplies parallel-or (closing Plotkin's gap at
+simple types) and cures the range pathology,
 yielding a two-valued term $\Div$ with range $\{\bot,\top\}$ and a three-valued
 term $\ty{Semi}$ with range $\{\bot,\I,\top\}$. Generalizing $\ty{Semi}$ leads
 to the central object of the paper (Section~\ref{sec:A}), the combinator
 \[
   \A \;=\; \bigsqcup\,\{\pair{r}{s} \mid r\circ s \obsle \I\},
 \]
-the supremum over all pairs whose composite lies below the identity. Two facts
-about $\A$ are equally surprising: that it acts as a programmable
-type-generating operator, and that it is definable by a short recursive term
-and characterized uniquely by three universal Horn clauses, supporting both
-equational inference and direct operational reduction.
+the supremum over all pairs whose composite lies below the identity.
+Although the index set $\{r\circ s\obsle\I\}$ is not even semidecidable, $\A$
+is definable by a short recursive term and uniquely pinned down by three
+universal Horn clauses, which drive both equational inference and direct
+operational execution.
 
 Building on Scott's 50-year-old framework of types as
 closures~\cite{scott1976data}, $\A$ uniformly yields every finite polynomial
 type as a closure, and quantifying type variables with $\A$ gives prenex
-polymorphism with typed readback, including a type of Church numerals. Scott's
-universal closure $\V$ then supplies exact types, function spaces,
-intersections, and recursive types, all as ordinary terms of the untyped
-language (Section~\ref{sec:closures}). Because every closure is inhabited by
+polymorphism whose inhabitants are determined by finite typed terms, including
+a type of Church numerals. Together with Scott's universal closure $\V$, the
+framework then supplies function spaces, intersections, exact types, recursive
+types, and dependent products, all as ordinary terms of the untyped language
+(Section~\ref{sec:closures}). Because every closure is inhabited by
 $\top$, read as error, types here do not serve as propositions; propositions
 are instead represented by tests valued in $\ty{Semi}$
 (Section~\ref{sec:inhabited}). All stated theorems have been checked by the
@@ -154,60 +156,62 @@ from statements to declarations, is at
 % carry away is that application is not additive in its argument.
 
 \paragraph{Terms and observations.}
-We work in the untyped $\lambda$-calculus with a binary join $\sqcup$, a
-may-nondeterministic choice: $M,N ::= x \mid \lambda x.M \mid M\,N \mid M\sqcup
-N$, with $\beta$-reduction, join associative, commutative and idempotent, and
-\begin{equation}\label{eq:joinfun}
-  (M\sqcup N)\,P \;=\; M\,P\sqcup N\,P ,
-\end{equation}
-which is Scott's (2.9): application distributes over joins in the function
-position. Every closed term is an applicative combination of
+We work in the untyped $\lambda$-calculus extended with a binary join $\sqcup$:
+$M,N ::= x \mid \lambda x.M \mid M\,N \mid M\sqcup N$. Computation proceeds by
+$\beta$-reduction together with nondeterministic branching, $M\sqcup N\to M$
+and $M\sqcup N\to N$; a closed term \emph{converges} when some reduction path
+reaches a head normal form. Every closed term is an applicative combination of
 \[
   \Sc\,f\,g\,x = f\,x\,(g\,x),\qquad \K\,x\,y = x,\qquad \J\,x\,y = x\sqcup y,
 \]
-and the mechanization works directly with this combinatory presentation. A
-closed term \emph{converges} when some choice of branches reduces to a head
-normal form. The \emph{observational preorder} is $M\obsle N$ iff for every
-context $C$, convergence of $C[M]$ implies convergence of $C[N]$. Let $\D$ be
-the quotient of closed terms by the induced observational equivalence. This is
-the extension to join of the maximal sensible theory
+and the mechanization works directly with this combinatory presentation. The
+\emph{observational preorder} is $M\obsle N$ iff for every context $C$,
+convergence of $C[M]$ implies convergence of $C[N]$, and $\D$ is the quotient
+of closed terms by the induced observational equivalence. This is the extension
+to join of the maximal sensible theory
 $\mathcal{H}^*$~\cite{hyland1976syntactic,wadsworth1976relation,barendregt1984lambda,deliguoro1995nondeterministic}.
-Every element of $\D$ is the behavior of a closed term, so any type in $\D$ is
-necessarily a term.
+In $\D$, join is associative, commutative, and idempotent, and application
+distributes over joins in the function position:
+\begin{equation}\label{eq:joinfun}
+  (M\sqcup N)\,P \;=\; M\,P\sqcup N\,P .
+\end{equation}
 
-$\D$ is an extensional partial order with least element $\bot$ (any unsolvable
-term), greatest element $\top = \Y\,\K$, and binary joins given by $\J$. A
-context lemma holds: applicative contexts suffice, so $b\obsle c$ iff for every
-finite list $\vec x$ of closed terms, convergence of $b\,\vec x$ implies
-convergence of $c\,\vec x$. Moreover, every successful context has a
-\emph{finite} Böhm-tree approximant that still succeeds. Application is monotone
-in both arguments, so
+$\D$ is an extensional partial order (so $(\eta)$ holds) with least element
+$\bot$ (any unsolvable term), greatest element $\top = \Y\,\K$,\footnote{Here
+$\Y = \lambda f.\,(\lambda x.\,f\,(x\,x))\,(\lambda x.\,f\,(x\,x))$ is Curry's
+fixed-point combinator.} and binary joins given by $\J$. A context lemma holds:
+applicative contexts suffice, so $b\obsle c$ iff for every finite list $\vec x$
+of closed terms, convergence of $b\,\vec x$ implies convergence of $c\,\vec x$.
+Moreover, convergence is witnessed finitely: whenever $b\,\vec x$ converges,
+some \emph{finite} Böhm-tree approximant of $b$ already converges on finite
+approximants of $\vec x$. Application is monotone in both arguments, so
 \begin{equation}\label{eq:subadd}
   f\,x \sqcup f\,y \;\obsle\; f\,(x\sqcup y),
 \end{equation}
 and, in contrast to \eqref{eq:joinfun}, the inequality is in general strict: a
 function may inspect both branches of a joined argument. This failure of
-additivity is the main technical difficulty of the paper. Because of it, an
-observation of $\A\,g$ must be traced to a \emph{single} admissible pair, and
-not to components drawn from several.
+additivity is the main technical obstacle of the paper. Because of it, an
+observation of $\A\,g$ must be traced to a \emph{single} pair $(r,s)$ with
+$r\circ s\obsle\I$, rather than assembled from components drawn from several.
 
 \paragraph{The completed order.}
-$\D$ is not complete, so infinite suprema such as \eqref{eq:semi} and
-\eqref{eq:A} are taken in its completion $\Dhat$. For $b\in\D$ let
-$\mathrm{tr}(b)$ be the set of argument lists of closed terms under which $b$
-converges. By the context lemma, $b\obsle c$ iff $\mathrm{tr}(b)\subseteq
-\mathrm{tr}(c)$. Let $\Dhat$ be the family of sets $U$ equal to the union of the
-$\mathrm{tr}(b)$ contained in $U$. Ordered by inclusion, $\Dhat$ is a complete
-lattice with suprema given by unions, and $\emb{b}=\mathrm{tr}(b)$ is an order
-embedding $\D\hookrightarrow\Dhat$ that preserves binary joins and whose image
-is join-dense. It also preserves the suprema of fixed-point iterations:
+$\D$ has binary joins but not arbitrary infinite suprema, so to speak of
+infinite joins like $\A$ before proving them definable we pass to its
+join-completion $\Dhat$. For $b\in\D$, let $\mathrm{tr}(b)$ be the set of
+closed argument lists $\vec x$ on which $b\,\vec x$ converges; by the context
+lemma, $b\obsle c$ iff $\mathrm{tr}(b)\subseteq\mathrm{tr}(c)$. Taking $\Dhat$
+to be all unions of sets $\mathrm{tr}(b)$, ordered by inclusion, yields a
+complete lattice whose suprema are unions. The map $\emb{b}=\mathrm{tr}(b)$
+embeds $\D\hookrightarrow\Dhat$, preserves binary joins, has join-dense image,
+and preserves fixed-point iterations:
 \begin{equation}\label{eq:fix}
   \emb{\Y f} \;=\; \textstyle\bigsqcup_n \emb{f^n\,\bot}.
 \end{equation}
-For $F,X\in\Dhat$, define $F\,X$ as the supremum of $\emb{f\,x}$ over
-$\emb{f}\obsle F$ and $\emb{x}\obsle X$. With composition and pairing given by
-the embedded combinators, \eqref{eq:A} has the same value whether $r,s$ range
-over $\D$ or $\Dhat$; we use pairs from $\D$ below.
+Application extends to $\Dhat$ by $F\,X = \bigsqcup\,\{\emb{f\,x} \mid
+\emb{f}\obsle F,\ \emb{x}\obsle X\}$, and composition and Church pairing
+$\pair{r}{s}=\lambda f.\,f\,r\,s$ extend via the embedded combinators. Because
+$\D$ is join-dense in $\Dhat$, the supremum defining $\A$ takes the same value
+whether $r,s$ range over $\D$ or $\Dhat$; we range over $\D$ below.
 
 \paragraph{Types as closures.}
 Following Scott~\cite{scott1976data}, a \emph{type} is a closure $a\in\D$: an
@@ -215,14 +219,13 @@ increasing idempotent, $\I\obsle a$ and $a\circ a = a$. We say $x$
 \emph{inhabits} $a$, and write $x:a$, when $a\,x = x$. The inhabitants of a
 closure form a lattice in the observational order, and $\top$ is always among
 them. We read $\top$ as \emph{error} and $\bot$ as \emph{undefined}. A closure
-can only increase its argument, and the types constructed below send an argument
-that they do not accept to $\top$. Closures are closed under the function-space
-arrow
+can only increase its argument, and the types yielded below raise any rejected
+argument to $\top$. Closures are closed under the function-space arrow
 \begin{equation}\label{eq:arrow}
   s\to t \;=\; \lambda f, x.\ t\,(f\,(s\,x)),
 \end{equation}
 which is Scott's $s\rightsquigarrow t = \lambda u.\,t\circ u\circ s$
-\cite[(4.8), Thm.~5.3]{scott1976data}.
+\cite[Thm.~5.3]{scott1976data}.
 
 %% ---------------------------------------------------------------------
 \section{Safety from nondeterminism}\label{sec:por}
