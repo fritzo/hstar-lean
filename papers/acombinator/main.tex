@@ -143,7 +143,7 @@ statements to declarations, is at \url{https://github.com/fritzo/hstar-lean}.
 See Appendix~\ref{app:lean}.}
 
 %% ---------------------------------------------------------------------
-\section{The calculus and its observations}\label{sec:calculus}
+\section{Syntax and observational semantics}\label{sec:calculus}
 
 % OBJECTIVE.  Fix the setting in one page.  The one fact the reader must
 % carry away is that application is not additive in its argument.
@@ -234,10 +234,11 @@ cures it without restricting syntax at all: it supplies parallel-or, raises
 ill-formed inputs to $\top$, and yields finite types directly inside the
 untyped calculus.
 
-The booleans are $\K$ and $\Fc=\K\,\I$. The pure terms $\lambda x, y.\,x\,\K\,y$
-and $\lambda x, y.\,y\,\K\,x$ both compute OR on these two values. The first
-inspects $x$ first and the second inspects $y$ first, so the first diverges at
-$(\bot,\K)$ and the second diverges at $(\K,\bot)$.
+The standard Church booleans are $\K=\lambda x,y.\,x$ and $\Fc=\K\,\I=\lambda
+x,y.\,y$. Then OR can be implemented by either $\lambda x, y.\,x\,\K\,y$ or
+$\lambda x, y.\,y\,\K\,x$. The first inspects $x$ first and the second inspects
+$y$ first, so the first diverges at $(\bot,\K)$ and the second diverges at
+$(\K,\bot)$.
 
 \begin{proposition}[No greatest pure OR]\label{prop:pure-or}
 No term built from $\Sc$ and $\K$ that computes OR on $\K$ and $\Fc$ lies above
@@ -462,9 +463,9 @@ generated family: each observation of $\A$ is an observation of a single
 $\pair{r_n}{s_n}$, so one sealing discipline of each width serves every
 admissible pair.
 
-Section~\ref{sec:reduction} gives a fourth, operational description by fresh
-sealing, and Section~\ref{sec:laws} turns the Horn characterization into a
-forward-chaining inference system.
+Section~\ref{sec:laws} turns the Horn characterization into a forward-chaining
+inference system, and Section~\ref{sec:reduction} gives a direct operational
+semantics for $\A$ by fresh sealing.
 
 \subsection{Reasoning with $\A$}\label{sec:laws}
 
@@ -572,7 +573,7 @@ Section~\ref{sec:types}, $\lambda h, x.\,h\,x$ reduces to $h\,(r\,(s\,x)) = h\,x
 while the ill-typed $\lambda h, x.\,x\,x$ reaches $r\,(s\,x\,(s\,x))$ and raises
 $\top$. No concrete pair is ever guessed.
 
-This operational semantics is an exact fourth description of $\A$: a closed
+This operational semantics is adequate and exact: a closed
 program built from $\Sc$, $\K$, $\J$, and $\A$ converges under fresh-sealing
 reduction if and only if it converges with $\Afp$ in place of $\A$, and the
 extended calculus is conservative over $\D$ (Theorem~\ref{thm:generic} in
@@ -734,7 +735,7 @@ and its inhabitants include partial and ambiguous numerals and $\top$ as well
 as the standard numerals.
 
 %% ---------------------------------------------------------------------
-\section{Closures and the universe $\V$}\label{sec:closures}
+\section{Types as closures and the universe $\V$}\label{sec:closures}
 
 % OBJECTIVE.  Recall Scott Section 5 in our setting.  Establish that
 % type checking is equation solving, and the convention error = top.
@@ -1306,10 +1307,10 @@ and satisfies the term and type $\beta$ and $\eta$ laws in contextual
 equality, including for impredicative instantiation.
 
 %% ---------------------------------------------------------------------
-\section{Reduction with a generic pair}\label{sec:generic}
+\section{Fresh-sealing reduction}\label{sec:generic}
 
 % OBJECTIVE.  A as a primitive with reduction rules.  State the machine in
-% one page, then adequacy as a fourth description of A, then the universal
+% one page, then adequacy and exact pairs, then the universal
 % property of the bound pair, then the limits.
 
 The term $\Afp$ generates concrete pairs of successive widths. The head
@@ -1381,7 +1382,7 @@ the head normal form $h\,(r\,(s\,x))$, equal to $h\,x$, and the ill-typed $\lamb
 which has a field and no abstraction, and is $\top$. No pair is guessed
 in these computations.
 
-\subsection{A fourth description}
+\subsection{Adequacy and exact pairs}
 
 \begin{theorem}[Adequacy]\label{thm:generic}
 \leavevmode
@@ -1649,7 +1650,7 @@ proved by a simulation that transfers each successful run on $\top$ to a
 run on $s\,\top$: if a retraction recognizes the section, its contents
 are $\top$, and the run continues.
 
-\subsection{The clauses hold, and force leastness}
+\subsection{Horn characterization and leastness}
 
 That $\den{\Afp}$ satisfies the clauses follows from the head rule
 \eqref{eq:head}. For \eqref{horn:nat},
@@ -1704,7 +1705,7 @@ such joins the cast is the identity, by naturality. Together these give
 idempotence and the preservation of joins, without assuming that any
 retraction preserves joins.
 
-\subsection{Binding in both directions}
+\subsection{Polymorphic types and Plotkin's model}
 
 The proof of Theorem~\ref{thm:payload} proceeds in three stages. First,
 for a simple type $\tau$ over one type variable $\alpha$, on each finite
