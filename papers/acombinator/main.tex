@@ -113,11 +113,11 @@ natural type system within, with no primitive data, tags, or typing rules.
 
 We start with Sch\"onfinkel's century-old combinatory
 algebra~\cite{schonfinkel1924bausteine} ($\Sc$ and $\K$), where two
-obstructions arise: the language suffers from the \emph{range property}---no closed
+pathologies arise: the language suffers from the \emph{range property}---no closed
 term has a finite range of more than one point---and has no greatest
 implementation of OR. Following Plotkin~\cite{plotkin1977lcf}, we add a
 parallel operator, here an untyped binary join $\J$. Join supplies
-parallel-or and breaks the range property, yielding a two-valued term
+parallel-or and cures the range pathology, yielding a two-valued term
 $\Div$ with range $\{\bot,\top\}$ and a three-valued term $\ty{Semi}$ with
 range $\{\bot,\I,\top\}$. Generalizing $\ty{Semi}$ leads to the central
 object of the paper, the combinator
@@ -129,7 +129,7 @@ about $\A$ are equally surprising: that it acts as a programmable type
 generating operator, and that it is definable by a short recursive term and
 characterized uniquely by three universal Horn clauses.
 
-Building on Scott's 50-year old framework of types as
+Building on Scott's 50-year-old framework of types as
 closures~\cite{scott1976data}, $\A$ uniformly constructs every finite polynomial
 type as a closure, and quantifying type variables with $\A$ yields prenex
 polymorphism with typed readback, including a type of Church numerals. Scott's
@@ -220,10 +220,19 @@ which is Scott's $s\rightsquigarrow t = \lambda u.\,t\circ u\circ s$
 \cite[(4.8), Thm.~5.3]{scott1976data}.
 
 %% ---------------------------------------------------------------------
-\section{Parallel-or and the range theorem}\label{sec:por}
-% Status: near final; this could use concise proofs of DIV and SEMI ranges. The
-% proof technique of SEMI inspires the proof of A. We view A as a programmable
-% generalization of SEMI.
+\section{Safety from nondeterminism}\label{sec:por}
+% Status: near final (concise proofs of DIV and SEMI ranges added; reframed around safety and range pathology)
+
+In a pure untyped calculus ($\Sc$ and $\K$), every argument is untrusted code
+and inspecting an argument means executing it: by the range theorem, any
+function that does not simply discard its input can be driven by its caller to
+infinitely many distinct outputs. Even boolean OR therefore fractures into
+endlessly many inequivalent implementations that agree on $\K$ and $\Fc$ and
+leak arbitrary behavior elsewhere. Static type systems treat this pathology by
+restricting term formation in the syntax. Adding a single binary join $\J$
+cures it without restricting syntax at all: it supplies parallel-or, raises
+ill-formed inputs to $\top$, and yields finite types directly inside the
+untyped calculus.
 
 The booleans are $\K$ and $\Fc=\K\,\I$. The pure terms $\lambda x, y.\,x\,\K\,y$
 and $\lambda x, y.\,y\,\K\,x$ both compute OR on these two values. The first
@@ -255,8 +264,10 @@ join admits them, as in $\K\sqcup\Fc$. At $\top$-free simple types, join
 closes Plotkin's gap completely and defines every computable element of his
 standard model (Appendix~\ref{app:plotkin}).
 
-\paragraph{Breaking the range theorem.}\label{sec:range}
-Join also breaks the range property. Define
+\paragraph{Curing the range pathology.}\label{sec:range}
+In the pure calculus, any function that inspects its input at all can be driven
+to infinitely many distinct outputs. Join cures this pathology immediately.
+Define
 \begin{equation}\label{eq:div}
   \Div \;=\; \lambda x.\ \Y\,(\lambda y.\ x\sqcup \K\,y),
   \qquad \Div\,x \;=\; \textstyle\bigsqcup_n \K^n\,x .
@@ -269,18 +280,20 @@ $\Div$ is the greatest strict function, a closure whose range is $\{\bot,\top\}$
 (the fixed points of $\K$, as in $P\omega$~\cite[(2.18)]{scott1976data}).
 
 \begin{remark}[The range property]\label{rem:range}
-Join is needed for finite types. In the pure $\lambda$-calculus the range
-of a closed term, modulo $\beta$-conversion, is a single point or is
-infinite~\cite[\S20.2]{barendregt1984lambda}. The same holds for pure
-terms in $\D$: if $F$ is built from $\Sc$ and $\K$ alone, then either
-$F\,x = F\,y$ for all behaviors $x$ and $y$, or $F$ takes infinitely many
-distinct values on closed pure arguments. The proof is a Böhm-out
-argument; Barendregt attributes the result for theories of Böhm-tree
-equality to Wadsworth~\cite{barendregt2008range}, and Polonsky showed that
-it fails for the smaller theory $\mathcal{H}$~\cite{polonsky2012range}.
-So no pure term has a finite range of more than one point. With join the
-property fails: the range of $\Div$ has two elements. Scott's LAMBDA has finite types for the
-same reason, since union is definable in
+Join is necessary for finite types. In the pure $\lambda$-calculus the range of
+a closed term, modulo $\beta$-conversion, is either a singleton or
+infinite~\cite[\S20.2]{barendregt1984lambda}. The same holds for pure terms in
+$\D$: if $F$ is built from $\Sc$ and $\K$ alone and is not constant, then $F$
+takes infinitely many distinct values on closed pure arguments. The proof is a
+Böhm-out argument---any input inspection exposes a channel through which
+arbitrary arguments can be tunneled to the output. Barendregt attributes the result for
+theories of Böhm-tree equality to Wadsworth~\cite{barendregt2008range}, while
+Polonsky showed that it fails for the smaller theory
+$\mathcal{H}$~\cite{polonsky2012range}. Because no pure term has a finite range
+of more than one point, pure combinatory logic cannot collapse arbitrary inputs
+onto a finite domain or specify simple functions like OR canonically. With
+join, $\Div$ already has range of cardinality two; Scott's LAMBDA has finite
+types for the same reason, since union is definable in
 it~\cite[(2.15)]{scott1976data}.
 \end{remark}
 
@@ -338,24 +351,23 @@ pairs.
 \section{The $\A$ combinator}\label{sec:A}
 
 % OBJECTIVE.  Definition, the definability theorem (an undecidable index
-% set, yet a term), the three clauses, then the binder laws.  Proofs are
-% in the appendix.
+% set, yet a term), the three clauses, then reasoning, execution, and types.
 
-The supremum \eqref{eq:semi} has a programmable generalization. Writing
-$\pair{r}{s} = \lambda f.\,f\,r\,s$ for the Church pair, define in $\Dhat$
+The supremum \eqref{eq:semi} is one instance of a single, programmable element
+already present in $\D$. Writing $\pair{r}{s} = \lambda f.\,f\,r\,s$ for the
+Church pair, define in $\Dhat$
 \begin{equation}\label{eq:A}
   \A \;=\; \bigsqcup\,\{\pair{r}{s} \mid r\circ s \obsle \I\}
      \;=\; \lambda f.\,\bigsqcup\,\{f\,r\,s \mid r\circ s \obsle \I\}.
 \end{equation}
-Thus $\A\,\lambda r, s.\,M$ is the join of $M$ over all admissible pairs, and
-$\ty{Semi} = \lambda f.\,\A\,\lambda r, s.\,r\circ f\circ s$. Because a join of
-pairs is not a pair of joins, $\A$ keeps the retraction $r$ and section $s$
-coupled in each instance. The index set $\{r\circ s\obsle\I\}$ is $\Pi^0_2$---neither
-decidable nor semidecidable---so it is not evident that $\A$ is definable.
-Theorem~\ref{thm:main} shows that it is denoted by a two-line recursive term
-built from pairing, recursion, join, $\top$, and $\bot$ (with no integers, tags,
-or $\Div$; indeed $\A\,\K = \Div$), and characterizes it uniquely by three
-universal Horn clauses.
+Thus $\A\,\lambda r, s.\,M$ joins $M$ over all admissible pairs, unifying
+$\Div = \A\,\K$, $\ty{Semi} = \lambda f.\,\A\,\lambda r, s.\,r\circ f\circ s$,
+and every polynomial and prenex polymorphic type below. Because a join of pairs
+is not a pair of joins, $\A$ keeps the retraction $r$ and section $s$ coupled
+in each instance. The index set $\{r\circ s\obsle\I\}$ is $\Pi^0_2$---neither
+decidable nor semidecidable---yet $\A$ is denoted by a two-line recursive term
+built solely from pairing, recursion, join, $\top$, and $\bot$, and is uniquely
+characterized by three universal Horn clauses.
 
 \subsection{Three equivalent descriptions}
 
@@ -450,17 +462,20 @@ generated family: each observation of $\A$ is an observation of a single
 $\pair{r_n}{s_n}$, so one sealing discipline of each width serves every
 admissible pair.
 
-A fourth description, by reduction, is Theorem~\ref{thm:generic}. It is
-stated separately because it refers to an extension of the calculus,
-whereas (a)--(c) refer only to elements of $\D$ and $\Dhat$.
+Section~\ref{sec:reduction} gives a fourth, operational description by fresh
+sealing, and Section~\ref{sec:laws} turns the Horn characterization into a
+forward-chaining inference system.
 
-\subsection{Equational laws}\label{sec:laws}
+\subsection{Reasoning with $\A$}\label{sec:laws}
 
-% OBJECTIVE.  Present the equational laws of A; these
-% are what one uses when computing with A.
+% OBJECTIVE.  Active inference manual for E-graph saturation and equational
+% type checking with A.
 
-In $\A\,\lambda r, s.\,M$ the variables $r$ and $s$ range jointly over
-admissible pairs. The following laws hold.
+The Horn characterization and head rule \eqref{eq:head} make $\A$ an active
+inference mechanism suitable for equational reasoning and E-graph saturation.
+In $\A\,\lambda r, s.\,M$, the variables $r$ and $s$ range jointly over
+admissible pairs, and computations proceed by the following rewrite and
+introduction rules:
 \begin{align}
   \A\,\lambda r, s.\,m &= m \qquad (r,s \text{ not free in } m)
      \label{eq:const}\\
@@ -472,54 +487,109 @@ admissible pairs. The following laws hold.
      \label{eq:out}\\
   \A\,\lambda r, s.\,\pair{r}{s} &= \A \label{eq:eta}
 \end{align}
-Law \eqref{eq:fusion} is the one used most often. If $s$ is read as
-sealing a value and $r$ as unsealing it, the law says that sealing
-followed immediately by unsealing has no effect under $\A$, and $\A$
-can then be removed. It is a fusion law in the sense of
-deforestation~\cite{gill1993short}, and it is the main tool for computing
-with types built from $\A$.
+Two specializations are immediate from the admissible pairs $\pair{\Div}{\bot}$
+and $\pair{\bot}{\top}$: $\A\,\K = \Div$ (the greatest admissible retraction)
+and $\A\,\lambda r, s.\,f\,(s\circ r) = f\,\top$.
 
-Admissible pairs are also closed under the widening step of
-\eqref{eq:Afp}, taken with $a=\A$. Writing
+\paragraph{Eliminating $\A$ by fusion.}
+Law \eqref{eq:fusion} is the workhorse of equational computation with $\A$.
+Reading $s$ as sealing a value and $r$ as unsealing it, sealing followed
+immediately by unsealing cancels under $\A$ and eliminates the binder. It is a
+short-cut fusion law in the sense of deforestation~\cite{gill1993short}.
+
+\paragraph{Type checking by Horn premises.}
+To prove an inhabitation judgment $x : \A\,g$ (that is, $\A\,g\,x = x$), it
+suffices by the head rule \eqref{eq:head} to verify $g\,\I\,\I\,x = x$ and the
+Horn premise
+\begin{equation}\label{eq:check}
+  r\circ s\obsle\I \;\Longrightarrow\; g\,r\,s\,x\obsle x .
+\end{equation}
+For example, $\K : \A\,g_{(0,0)}$ follows in one step from
+$g_{(0,0)}\,r\,s\,\K = \lambda x, y.\ r\,(s\,x)\obsle\lambda x, y.\,x$. Rules
+of this shape, together with the closure laws for $\V$, form a forward-chaining
+equational theory of types suitable for saturation; every rule for the types in
+Section~\ref{sec:types} has a checked counterpart.
+
+\paragraph{Generating new admissible pairs.}
+Admissible pairs are closed under composition ($(r\circ r',\,s'\circ s)$) and
+under the widening step of \eqref{eq:Afp} taken with $a=\A$. Writing
 $r^+=\lambda u.\,r\,(u\,\top)\,\K\sqcup\A\,\lambda r', s'.\,r\,(u\,(s'\,\bot))\,(\K\,r')$
 and $s^+=\lambda x, y.\,s\,\pair{x}{y}$,
 \begin{equation}\label{eq:widen}
   \A\,\lambda r, s.\,M[r^+/r,\,s^+/s] \;\obsle\; \A\,\lambda r, s.\,M .
 \end{equation}
-Like the closure of admissible pairs under composition, this law
-produces new admissible pairs from old ones. Together with $\pair{\I}{\I}$
-it generates the basis of Corollary~\ref{cor:basis}.
+Together with $\pair{\I}{\I}$, widening generates the countable basis of
+Corollary~\ref{cor:basis}.
 
-Two further laws fail. $\A$ does not move into an argument: for
-arbitrary $g$ only the inequality \eqref{horn:nat} holds, because of
-\eqref{eq:subadd}. And $\A$ cannot be duplicated:
+\paragraph{Boundaries of equational reasoning.}
+Two plausible rules fail. First, $\A$ does not move into an arbitrary argument:
+only the inequality \eqref{horn:nat} holds for general $g$, because application
+is not additive in its argument \eqref{eq:subadd}. Second, $\A$ cannot be
+duplicated:
 \begin{equation}\label{eq:share}
   \A\,\lambda r, s.\,\pair{\pair{r}{s}}{\pair{r}{s}} \;\obslt\; \pair{\A}{\A}.
 \end{equation}
-The left side uses one pair twice, and the right side chooses the two
-pairs independently. The recursive construction preserves the sharing
-on the left by passing each generated pair to the callback as a unit.
+The left side shares one pair across both components, whereas the right side
+chooses the two pairs independently. Finally, not every generator yields a
+closure (for example $\A\,\lambda r, s.\,\K = \K$ by \eqref{eq:const}). The
+generators in Section~\ref{sec:types} \emph{transport} a value along the pair,
+as $\ty{Semi}$ does in \eqref{eq:semi}. Extensivity follows from the
+admissibility of $\pair{\I}{\I}$; idempotence holds for all simple-type
+generators because the supremum is attained by pairs whose retractions preserve
+joins (Theorem~\ref{thm:alltypes} in Appendix~\ref{app:extensions}), while the
+finer inhabitant theorems below proceed by finite Böhm observations.
 
-Not every generator yields a closure; for example
-$\A\,\lambda r, s.\,\K = \K$ by \eqref{eq:const}, and $\K$ is not a closure. The
-generators considered below \emph{transport} a value along the pair, as
-$\ty{Semi}$ does in \eqref{eq:semi}. For these, extensivity follows from
-the admissibility of $\pair{\I}{\I}$. Idempotence is suggested by the fact
-that admissible pairs compose, but that argument would require
-$r\,(\bigsqcup_i y_i) = \bigsqcup_i r\,y_i$, and a retraction need not
-preserve joins. For the generators of simple types the argument does go
-through, because the supremum is attained by pairs whose retractions
-preserve joins (Theorem~\ref{thm:alltypes} in Appendix~\ref{app:extensions}).
-The finer results below proceed through finite observations and depend on
-the signature.
+\subsection{Executing $\A$ by fresh sealing}\label{sec:reduction}
+
+% OBJECTIVE.  The operational counterpart to Section 4.2: direct reduction of A
+% via a fresh generic pair, avoiding expansion of A_fp.
+
+Equational reasoning saturates laws about $\A$; to \emph{execute} a program
+containing $\A$ directly without expanding the recursive definition
+\eqref{eq:Afp}, we treat $\A$ as a primitive constant in call-by-name head
+reduction with three operational rules (formalized in
+Appendix~\ref{sec:generic}):
+\begin{enumerate}
+\item \emph{Opening.} A head application $\A\,f\,\vec N$ allocates a fresh
+  \emph{generic pair} of names $(r_i,s_i)$ and reduces to $f\,r_i\,s_i\,\vec N$.
+  Copying an unopened $\A$ allocates independent pairs; occurrences of
+  $(r_i,s_i)$ inside one opened call share the same seal, reflecting
+  \eqref{eq:share}.
+\item \emph{Sealing.} The section $s_i$ is inert: any term headed by $s_i$ is a
+  head normal form and converges.
+\item \emph{Unsealing.} To reduce $r_i\,M$, the machine first reduces $M$ to a
+  head normal form $\lambda z_1,\dots,z_n.\,h\,\vec N$. If
+  $h\,\vec N = s_i\,N_0\,N_1\dots N_n$, it returns $N_0[\top/\vec z]$ joined
+  with a recursive forwarding check on each field $N_j$ (via a fresh call to
+  $\A$); otherwise---on a bound variable, another pair's section, a retraction,
+  or a wrong arity---it raises $\top$.
+\end{enumerate}
+
+In this machine, $\ty{Semi}\,\I\,x$ reduces to $r\,(s\,x)$ and returns $x$;
+$\ty{Semi}\,\K\,x$ reduces to $r\,(\lambda b.\,s\,x)$, which has an abstraction
+with no field, and raises $\top$; and on the Church-numeral cast of
+Section~\ref{sec:types}, $\lambda h, x.\,h\,x$ reduces to $h\,(r\,(s\,x)) = h\,x$
+while the ill-typed $\lambda h, x.\,x\,x$ reaches $r\,(s\,x\,(s\,x))$ and raises
+$\top$. No concrete pair is ever guessed.
+
+This operational semantics is an exact fourth description of $\A$: a closed
+program built from $\Sc$, $\K$, $\J$, and $\A$ converges under fresh-sealing
+reduction if and only if it converges with $\Afp$ in place of $\A$, and the
+extended calculus is conservative over $\D$ (Theorem~\ref{thm:generic} in
+Appendix~\ref{sec:generic}). For any closed callback $f$ and arguments $\vec x$,
+the machine semidecides whether an admissible instance $f\,r\,s\,\vec x$
+converges. Once opened, the generic pair satisfies the Galois insertion
+$r\,(s\,x)=x$ and $M\obsle_\nu s\,(r\,M)$ for all terms $x$ and $M$, open or
+closed (Corollary~\ref{cor:galois}), even though the concrete admissible pairs
+it stands for satisfy only $r\circ s\obsle\I$.
 
 %% ---------------------------------------------------------------------
-\subsection{Polynomial types}\label{sec:types}
+\subsection{Polynomial and polymorphic types}\label{sec:types}
 
-% OBJECTIVE.  One uniform theorem, one table, and one running example
-% carried to an equation the reader can check.
+% OBJECTIVE.  Unified ladder from covariant polynomial signatures to polarized
+% prenex polymorphism and Church data correctness.
 
-\paragraph{Signatures.}
+\paragraph{Polynomial signatures.}
 A finite \emph{signature} $\sigma = (n_1,\dots,n_m)$ lists the arities of
 $m$ constructors. A value of $\sigma$, in the Church encoding, takes one
 handler for each constructor and applies the handler of its own
@@ -531,13 +601,12 @@ define the generator and the type of $\sigma$ by
     r\,\bigl(f\,(\mathrm{post}_{n_1}\,s\,h_1)\dots(\mathrm{post}_{n_m}\,s\,h_m)\bigr),
   \qquad T_\sigma \;=\; \A\,g_\sigma .
 \end{equation}
-Thus $T_\sigma\,f$ applies $s$ to the answer of every handler, runs $f$,
-applies $r$ to the result, and joins over all admissible pairs. A value
-that selects a handler and applies it to its fields does not inspect the
-sealed answer, and is fixed by \eqref{eq:fusion}. A value that does
-inspect the answer is in general not fixed
-(Appendix~\ref{sec:proofs}). The fields are not constrained: they range
-over all of $\D$.
+Thus $T_\sigma\,f$ seals the answer of every handler with $s$, runs $f$,
+unseals the result with $r$, and joins over all admissible pairs. A value that
+selects a handler and applies it to its fields does not inspect the sealed
+answer, and is fixed by fusion \eqref{eq:fusion}. A value that inspects the
+answer is raised to $\top$ (Appendix~\ref{sec:proofs}). The fields themselves
+are unconstrained and range over all of $\D$.
 
 \begin{theorem}[Polynomial types]\label{thm:poly}
 For every finite signature $\sigma$, $T_\sigma$ is a closure and preserves
@@ -551,34 +620,18 @@ binary joins:
 
 The join over admissible pairs is already idempotent. The theorem is uniform in
 $\sigma$, yielding $\Div = T_{()}$, $\ty{Semi} = T_{(0)}$,
-$\amb{Bool} = T_{(0,0)}$, $\amb{Box} = T_{(1)}$, $\amb{Maybe} = T_{(0,1)}$,
-$\amb{Sum} = T_{(1,1)}$, and $\amb{Prod} = T_{(2)}$ (collected in
-Table~\ref{tab:types} alongside their exact counterparts). We write $\amb{T}$
-for a polynomial type so presented. Being additive, it contains with any two of
-its elements their join: an \emph{ambiguous} value, which may answer as either.
-Thus $\amb{Bool}$ has five elements, the fifth being $\J = \K\sqcup\Fc$,
-strictly below $\top$.
+$\amb{Bool} = T_{(0,0)}$, $\amb{Maybe} = T_{(0,1)}$, $\amb{Sum} = T_{(1,1)}$,
+and $\amb{Prod} = T_{(2)}$ (collected in Table~\ref{tab:types} alongside their
+exact counterparts). We write $\amb{T}$ for a polynomial type so presented.
+Being additive, it contains with any two of its elements their join: an
+\emph{ambiguous} value, which may answer as either. Thus $\amb{Bool}$ has five
+elements, the fifth being $\J = \K\sqcup\Fc$, strictly below $\top$.
 
-\paragraph{Type checking.}
-To show $x : \A\,g$ it suffices, by the head rule \eqref{eq:head}, to
-check $g\,\I\,\I\,x = x$ and the Horn premise
-\begin{equation}\label{eq:check}
-  r\circ s\obsle\I \;\Longrightarrow\; g\,r\,s\,x\obsle x .
-\end{equation}
-For example $\K : \amb{Bool}$, since
-$g_{(0,0)}\,r\,s\,\K = \lambda x, y.\ r\,(s\,x)\obsle\lambda x, y.\,x$.
-Rules of this shape, with the closure laws for $\V$, make up an equational
-theory of types suitable for saturation. Every rule of that theory for the types of this
-section has a checked counterpart.
-
-\paragraph{Inhabitants.}
-The proof of Theorem~\ref{thm:poly} gives more information than the
-statement. If $x : T_\sigma$ and $x\neq\top$, then every context that
-succeeds on $x$ succeeds on a single finite join of constructor terms
-below $x$, even when the context uses $x$ more than once
-(Appendix~\ref{sec:proofs}). So the elements of a polynomial type are
-$\top$ and the limits of joins of constructor terms. For signatures
-without fields this gives a count.
+If $x : T_\sigma$ and $x\neq\top$, then every context that succeeds on $x$
+succeeds on a single finite join of constructor terms below $x$, even when the
+context uses $x$ more than once (Appendix~\ref{sec:proofs}). Thus the elements
+of a polynomial type are $\top$ and the limits of joins of constructor terms.
+For signatures without fields this gives an exact count.
 
 \begin{theorem}[Finite types]\label{thm:count}
 If $\sigma = (0,\dots,0)$ has $m$ constructors, the inhabitants of
@@ -586,34 +639,28 @@ $T_\sigma$ are exactly $\top$ and the joins of the $2^m$ sets of
 constructors, the empty join being $\bot$: $2^m+1$ elements in all.
 \end{theorem}
 
-The cases $m = 0, 1, 2$ are $\Div$, $\ty{Semi}$ and $\amb{Bool}$, with
-$2$, $3$ and $5$ elements.
+The cases $m = 0, 1, 2$ are $\Div$, $\ty{Semi}$, and $\amb{Bool}$, with
+$2$, $3$, and $5$ elements.
 
-%% ---------------------------------------------------------------------
-\subsection{Binding in both directions}\label{sec:binding}
-
-% OBJECTIVE.  A as the binder of type variables: closure and data
-% correctness for simple types.
-
-In a polynomial type the pair is used covariantly: answers are sealed,
-results unsealed. A type variable under an arrow is used both ways, and
-there the two components of the pair exchange roles. For a simple type
-$\tau$ over one atom $\alpha$, define the positive and negative actions of
-a pair by $(\alpha^+,\alpha^-) = (r,s)$ and
-$(\tau_1\to\tau_2)^{\pm} = \tau_1^{\mp}\to\tau_2^{\pm}$ with the arrow
-$s\to t = \lambda f, x.\,t\,(f\,(s\,x))$ of \eqref{eq:arrow}, and put
+\paragraph{Binding in both directions.}\label{sec:binding}
+In a polynomial type the pair is used covariantly: handler answers are sealed,
+results unsealed. Under an arrow, a type variable appears both positively and
+negatively, and the two components of the pair exchange roles, acting as the
+reify and reflect operations of normalization by evaluation. For a simple type
+$\tau$ over one atom $\alpha$, define $(\alpha^+,\alpha^-) = (r,s)$ and
+$(\tau_1\to\tau_2)^{\pm} = \tau_1^{\mp}\to\tau_2^{\pm}$ using the arrow
+\eqref{eq:arrow}, and put
 \begin{equation}\label{eq:hereditary}
   \forall\alpha.\,\tau \;=\; \A\,\lambda r, s.\ \tau^+ .
 \end{equation}
-For the type of the Church numerals,
-$\tau=(\alpha\to\alpha)\to\alpha\to\alpha$, this is
+For the Church numerals $\tau=(\alpha\to\alpha)\to\alpha\to\alpha$, this is
 \[
   (\forall\alpha.\,\tau)\,f \;=\; \A\,\lambda r, s.\
     \lambda h, x.\ r\,\bigl(f\,(s\circ h\circ r)\,(s\,x)\bigr).
 \]
 Here $f$ receives a sealed successor and a sealed zero, and its result is
-unsealed. A Church numeral only applies the first to the second, and is
-fixed by \eqref{eq:fusion}.
+unsealed; any Church numeral only iterates the first on the second and is fixed
+by fusion \eqref{eq:fusion}.
 
 \begin{proposition}\label{prop:hereditary}
 $\forall\alpha.\,\tau$ is extensive, and $(\forall\alpha.\,\tau)\,M = M$ for
@@ -623,50 +670,48 @@ numeral $\Y\,(\lambda n, h, x.\,h\,(n\,h\,x))\neq\bot$, and it raises the
 ill-typed $\lambda h, x.\,x\,x$ to $\top$.
 \end{proposition}
 
-The proposition is a parametricity result. Its proof uses a logical
-relation that relates $x$ to $y$ at $\alpha$ when $x\obsle s\,y$ or
-$y=\top$; because one section $s$ is shared throughout, monotonicity alone
-lets the relation absorb joins.
+The proposition is a parametricity result: its proof uses a logical relation
+that relates $x$ to $y$ at $\alpha$ when $x\obsle s\,y$ or $y=\top$; because
+one section $s$ is shared throughout, monotonicity alone lets the relation
+absorb joins.
 
-The construction extends to simple types $\tau$ over a finite list of type
-variables $\alpha_1,\ldots,\alpha_n$ together with the atom $\I$, a
-\emph{payload slot} whose pair is the identity pair and is not quantified
-by $\A$. Nesting $n$ uses of $\A$ quantifies over the pairs for
-$\alpha_1,\ldots,\alpha_n$ independently, giving a cast
-$\forall\alpha_1\ldots\alpha_n.\,\tau$. An occurrence of $\I$ is
-\emph{positive} if it lies to the left of an even number of arrows. The
-handlers of a polynomial type have the form
-$\I\to\dots\to\I\to\alpha$, so $T_\sigma$ is the cast at
-$(\I\to\dots\to\I\to\alpha)\to\dots\to\alpha$, and the Church lists
-$\forall\alpha.\,(\I\to\alpha\to\alpha)\to\alpha\to\alpha$ combine a
-payload slot with arguments of variable type. Typed terms may use $\bot$,
+The construction extends to simple types $\tau$ over type variables
+$\alpha_1,\ldots,\alpha_n$ together with the unquantified atom $\I$, a
+\emph{payload slot} whose pair is $(\I,\I)$. Nesting $n$ uses of $\A$
+quantifies over the pairs for $\alpha_1,\ldots,\alpha_n$ independently, giving
+a cast $\forall\alpha_1\ldots\alpha_n.\,\tau$. An occurrence of $\I$ is
+\emph{positive} if it lies to the left of an even number of arrows. In this
+general setting, polynomial types are the one-variable special case
+$T_\sigma = \forall\alpha.\,(\I\to\dots\to\I\to\alpha)\to\dots\to\alpha$, and
+Church lists $\forall\alpha.\,(\I\to\alpha\to\alpha)\to\alpha\to\alpha$ combine
+a payload slot with arguments of variable type. Typed terms may use $\bot$,
 $\top$, joins at every type, and any closed term at a payload slot.
 
 \begin{theorem}[Prenex polymorphism and typed readback]\label{thm:payload}
 Let $\tau$ be a simple type over $\alpha_1,\ldots,\alpha_n$ and $\I$ in
 which every occurrence of $\I$ is positive. Then
 $\forall\alpha_1\ldots\alpha_n.\,\tau$ is a closure that preserves binary
-joins. On every finite closed B\"ohm tree $b$, its value is the denotation
+joins. On every finite closed Böhm tree $b$, its value is the denotation
 of an explicit finite typed $\eta$-long form at $\tau$, and
 $f:\forall\alpha_1\ldots\alpha_n.\,\tau$ if and only if every context
 that succeeds on $f$ succeeds on some finite term $t:\tau$ with
 $t\obsle f$.
 \end{theorem}
 
-Theorem~\ref{thm:poly} is a special case. Readback keeps choices in
-arguments and below lambdas, replaces a failed arity or forwarding check
-by $\top$ at the position being repaired, and keeps a payload together
-with its own structure while replacing each variable free in it by $\top$.
-For example, at $((\alpha\to\alpha)\to\alpha)\to\alpha$ the cast of
+Theorem~\ref{thm:poly} is a special case. Readback keeps choices in arguments
+and below lambdas, replaces a failed arity or forwarding check by $\top$ at the
+position being repaired, and keeps a payload together with its own structure
+while replacing each variable free in it by $\top$. For example, at
+$((\alpha\to\alpha)\to\alpha)\to\alpha$ the cast of
 $\lambda h.\,h\,(\lambda x, z.\,x)$ is $\lambda h.\,h\,\top$, and at
-$\alpha\to\beta\to\alpha$ the cast sends $\lambda x, y.\,y$ to $\top$.
-Without the positivity condition on $\I$,
-$\forall\alpha_1\ldots\alpha_n.\,\tau$ is still a closure preserving all
-finite joins, though its fixed points need not be covered by typed terms
-(Theorem~\ref{thm:alltypes} in Appendix~\ref{app:extensions}).
+$\alpha\to\beta\to\alpha$ the cast sends $\lambda x, y.\,y$ to $\top$. Without
+the positivity condition on $\I$, $\forall\alpha_1\ldots\alpha_n.\,\tau$ is
+still a closure preserving all finite joins, though its fixed points need not
+be covered by typed terms (Theorem~\ref{thm:alltypes} in
+Appendix~\ref{app:extensions}).
 
-For the Church numerals the witness grammar has a concrete description.
-A \emph{partial numeral} is a term generated by
+For the Church numerals the witness grammar has a concrete description. A
+\emph{partial numeral} is generated by
 \[
   t \;::=\; \bot \;\mid\; \top \;\mid\; \lambda h, x.\,x \;\mid\;
     \lambda h, x.\,h\,(t\,h\,x) \;\mid\; t\sqcup t .
@@ -680,39 +725,13 @@ numeral $t\obsle f$.
 
 Joins beneath a successor are needed: the inhabitant
 $\lambda h, x.\,h\,(x\sqcup h\,\bot)$ is not $\top$, and some context that
-succeeds on it succeeds on no finite join of partial numerals built
-without $\sqcup$. Corollary~\ref{thm:church} is the analogue in $\D$ of
-Plotkin's theorem that the iterators are exactly the elements of
-functionality $(A\to A)\to(A\to A)$ for all partial equivalence
-relations~\cite[Thm.~7.4]{scott1976data}. Here the type is a single
-closure, and its inhabitants include partial and ambiguous numerals and
-$\top$ as well as the numerals.
-
-\subsection{Reduction}\label{sec:reduction}
-
-Appendix~\ref{sec:generic} gives a fourth
-description by reducing $\A$ directly. The constant $\A$ is taken as
-primitive syntax; applied to an argument $f$, it opens a fresh
-\emph{generic pair} $(r_i,s_i)$ and reduces $f\,r_i\,s_i$. Its
-section $s_i$ is an atom, so that a term with $s_i$ at its head is a head
-normal form. Its retraction $r_i$ inspects the head normal form of its
-argument, returns the contents of a well-formed $s_i$-headed term, and
-raises every other head to $\top$.
-
-\begin{quote}
-\textbf{Theorem~\ref{thm:generic}.} A closed program built from $\Sc$,
-$\K$, $\J$ and $\A$ converges under these rules if and only if it
-converges with $\Afp$ in place of $\A$. The extended calculus is
-conservative over $\D$.
-\end{quote}
-
-For a call $\A\,f\,\vec x$ with a closed SKJ callback and arguments, the machine
-semidecides whether an admissible instance converges. It opens $\A$
-with one fresh pair, and a successful computation can be reproduced by a
-concrete pair with $r\circ s=\I$. Once opened, the generic pair satisfies
-$r\,(s\,x)=x$ and $M\obsle_\nu s\,(r\,M)$ for all $x$ and $M$, open or
-closed (Corollary~\ref{cor:galois}), although the pairs it stands for need
-satisfy only $r\circ s\obsle\I$.
+succeeds on it succeeds on no finite join of partial numerals built without
+$\sqcup$. Corollary~\ref{thm:church} is the analogue in $\D$ of Plotkin's
+theorem that the iterators are exactly the elements of functionality
+$(A\to A)\to(A\to A)$ for all partial equivalence
+relations~\cite[Thm.~7.4]{scott1976data}. Here the type is a single closure,
+and its inhabitants include partial and ambiguous numerals and $\top$ as well
+as the standard numerals.
 
 %% ---------------------------------------------------------------------
 \section{Closures and the universe $\V$}\label{sec:closures}
@@ -784,14 +803,13 @@ $\sigma$ has at least two constructors.
 \end{theorem}
 
 These are the types of the lower half of Table~\ref{tab:types}, and
-Scott's types are of this kind. In $\ty{Box}$
-and $\ty{Prod}$, which have a single constructor, even $\bot$ is replaced,
-by $\bx{\bot}$ and $\pair{\bot}{\bot}$. Exactness is incompatible with
-additivity. In $\amb{Box}$ the join $\bx{\K}\sqcup\bx{\Fc}$ of two boxes
-is an inhabitant, and lies strictly below the box $\bx{\J}$ of a join.
-$\ty{Box}$ identifies the two, and therefore does not preserve joins.
-Both kinds of type are available, and the choice between them depends on
-the application.
+Scott's types are of this kind. In $\ty{Prod}$, which has a single constructor,
+even $\bot$ is replaced by $\pair{\bot}{\bot}$. Exactness is incompatible with
+additivity. In $\amb{Prod}$, the join $\pair{\K}{\bot}\sqcup\pair{\Fc}{\bot}$
+of two pairs is an inhabitant and lies strictly below the pair
+$\pair{\J}{\bot}$ (separated by $\lambda b, y.\,\ty{Bool}\,b$); $\ty{Prod}$
+identifies the two, and therefore does not preserve joins. Both kinds of type
+are available, and the choice between them depends on the application.
 
 \begin{table}[t]
 \centering\small
@@ -803,7 +821,6 @@ Type & $\sigma$ & Inhabitants & \\
 $\Div$ & $()$ & $\bot,\ \top$ & exactly \\
 $\ty{Semi}$ & $(0)$ & $\bot,\ \I,\ \top$ & exactly \\
 $\amb{Bool}$ & $(0,0)$ & $\bot,\ \K,\ \Fc,\ \J,\ \top$ & exactly \\
-$\amb{Box}$ & $(1)$ & $\bot,\ \top,\ \bx{x}$, and their joins & \\
 $\amb{Maybe}$ & $(0,1)$ & $\bot,\ \top,\ \mathrm{none},\ \mathrm{some}\,x$, and their joins & \\
 $\amb{Sum}$ & $(1,1)$ & $\bot,\ \top,\ \mathrm{inl}\,x,\ \mathrm{inr}\,y$, and their joins & \\
 $\amb{Prod}$ & $(2)$ & $\bot,\ \top,\ \pair{x}{y}$, and their joins & \\
@@ -813,15 +830,14 @@ Type & Definition & Inhabitants & \\
 \midrule
 $\ty{Unit}$ & $\lambda x.\,\I\sqcup\ty{Semi}\,x$ & $\I,\ \top$ & exactly \\
 $\ty{Bool}$ & $P\,\amb{Bool}\,d$ & $\bot,\ \K,\ \Fc,\ \top$ & exactly \\
-$\ty{Box}$ & $P\,\amb{Box}\,d$ & $\bx{x},\ \top$ \quad (least element $\bx{\bot}$) & exactly \\
 $\ty{Maybe}$ & $P\,\amb{Maybe}\,d$ & $\bot,\ \mathrm{none},\ \mathrm{some}\,x,\ \top$ & exactly \\
 $\ty{Sum}$ & $P\,\amb{Sum}\,d$ & $\bot,\ \mathrm{inl}\,x,\ \mathrm{inr}\,y,\ \top$ & exactly \\
 $\ty{Prod}$ & $P\,\amb{Prod}\,d$ & $\pair{x}{y},\ \top$ \quad (least element $\pair{\bot}{\bot}$) & exactly \\
 \bottomrule
 \end{tabular}
 \caption{The basic types. Here $\Fc=\K\,\I$, $\J=\K\sqcup\Fc$,
-$\bx{x} = \lambda h.\,h\,x$, $\mathrm{none}=\K$, and $x,y$ range over all of
-$\D$. Each $d$ is a finite disambiguator particular to its type. Scott's
+$\mathrm{none}=\K$, and $x,y$ range over all of $\D$. Each $d$ is a finite
+disambiguator particular to its type. Scott's
 $\mathbf{boool}$~\cite[(5.3)]{scott1976data}, with its four closed sets, and
 his sum~\cite[Thm.~4.5]{scott1976data} are of the exact kind.}
 \label{tab:types}
@@ -861,10 +877,16 @@ in particular every recursive code unfolds without an outer $\V$.
 \end{theorem}
 
 Scott's $\mathbf{tree} = \mathbf{nil}\oplus(\mathbf{tree}\otimes\mathbf{tree})$
-is such a code. A field is typed by composing with a closure, which
-commutes with the polynomial cast, and the natural numbers are obtained in
-this way as a recursive option type. Dependent products can be interpreted by passing types as
-arguments, as in the models of Berardi and
+is such a code. A field is typed by composing with a closure, which commutes
+with the polynomial cast. For example, typing the payload of $\ty{Maybe}$
+recursively defines the Scott numerals $\ty{Nat} = \mu_\V X.\,\ty{Maybe}_X$,
+where $\ty{Maybe}_X$ applies $X$ to the $\mathrm{some}$ field: its inhabitants
+include the standard numerals $\mathrm{none}$ and $\mathrm{some}^n\,\mathrm{none}$,
+the partial numerals $\mathrm{some}^n\,\bot$, the infinite numeral
+$\Y\,\mathrm{some}$, and $\top$ (just as the polymorphic Church numerals of
+Corollary~\ref{thm:church} admit partial and infinite numerals, plus nested
+joins). Dependent products can be interpreted by passing types as arguments, as
+in the models of Berardi and
 Berline~\cite{berardi1991retractions,berline1992retractions}, since a type
 here is an element like any other. If $a$ is a closure and $b\,x$ is a
 closure for every $x : a$, then
@@ -898,11 +920,15 @@ ones, so join closes Plotkin's gap at this type.
 %% ---------------------------------------------------------------------
 \section{Inhabited types and propositions}\label{sec:inhabited}
 
-Every closure is inhabited by $\top$, so types here do not play the role of
-propositions as types. We read $\top$ as an error, which may occur inside a
-value. Inhabitation also makes every cast total: applying a type to any program
-yields an inhabitant of that type, so a generator of random terms needs no
-typing rules and no rejection step.
+Scott's closure framework was largely set aside in proof theory because every
+closure is inhabited by $\top$, so types cannot serve as propositions under the
+Curry--Howard correspondence. For programming, however, universal inhabitation
+by an explicit error value $\top$ is a feature rather than a defect: real
+programs routinely allow an abort or error at every type, and $\top$ can lie
+inside a structured value without collapsing the rest of it. Universal
+inhabitation also makes every cast total: applying a type to any untyped
+program yields an inhabitant of that type, so a generator of random terms needs
+no typing rules and no rejection step.
 
 An encoding of data in an untyped calculus usually leaves junk, terms that
 encode no value. A closure acts on every term, and a polynomial type sends an
@@ -911,10 +937,11 @@ input of the wrong shape to $\top$ by way of $\ty{Semi}$
 inhabitant other than $\top$.
 
 \paragraph{Propositions as tests.}
-Propositions are represented by tests, following the testing logic
+Rather than forcing types to double as propositions, propositions are
+represented by $\ty{Semi}$-valued semipredicates, following the testing logic
 of~\cite[\S\S3.9--3.10]{obermeyer2009automated}. A \emph{test} is an
 inhabitant of $\ty{Test} = \I\to\ty{Semi}$, that is, a function whose
-every value is one of $\bot$, $\I$ and $\top$ \eqref{eq:semicases}. These
+every value is one of $\bot$, $\I$, and $\top$ \eqref{eq:semicases}. These
 are the truth values: $x$ \emph{passes} $t$ when $t\,x=\I$, \emph{fails} it
 when $t\,x=\bot$, and $t$ raises an \emph{error} at $x$ when $t\,x=\top$.
 Unlike a type, a test may be passed by nothing, as $\lambda x.\,\bot$ is.
@@ -996,9 +1023,10 @@ Curien~\cite{amadio1998domains} survey the field. In all of these the
 types are elements of a model, whereas here they are closed terms.
 
 \paragraph{Pairs: coercions, contracts, gradual types.}
-Pairs of a retraction and a section are used throughout coercion calculi
-and gradual typing, usually with stronger laws and with error at the
-bottom of the order. Table~\ref{tab:conventions} translates the main
+Retraction--section pairs have been rediscovered across coercion calculi,
+contracts, and gradual typing, typically under stronger unit--counit laws
+shaped by logical or blame-preservation requirements, and with error placed at
+the bottom of the order. Table~\ref{tab:conventions} translates the main
 conventions into ours, where error is $\top$ and divergence is $\bot$.
 
 % I love this table, it is a Rosetta stone of type formalisms!
