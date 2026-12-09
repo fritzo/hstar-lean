@@ -398,11 +398,11 @@ theorem pSec_pair_le_fixed (n : Nat) (hn : 0 < n) :
   exact pair_le_fixed (n + 1)
 
 attribute [local instance] packing in
-/-- Completeness in basis form: A lies below the join of the width
-instances of any `a` containing its own positive-width pairs. -/
-theorem A_le_iSup_widths {a : Behavior}
+/-- Completeness in positive-width basis form. -/
+theorem A_le_iSup_pos_widths {a : Behavior}
     (hpair : ∀ m, 0 < m → Algebra.pair (retract a m) (pSec m) ≤ a) :
-    Completion.A ≤ ⨆ n, Completion.embed (Algebra.pair (retract a n) (idSec n)) := by
+    Completion.A ≤ ⨆ n : {n : Nat // 0 < n},
+      Completion.embed (Algebra.pair (retract a n.1) (idSec n.1)) := by
   refine le_trans (A_le_iSup_packed (retract a) ?_ ?_ ?_) ?_
   · intro n hn
     obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
@@ -427,7 +427,16 @@ theorem A_le_iSup_widths {a : Behavior}
     exact field_le hpair hm n i u
   · refine iSup_le fun ⟨n, hn⟩ => ?_
     obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
-    exact le_iSup (fun n => Completion.embed (Algebra.pair (retract a n) (idSec n))) (n + 1)
+    exact le_iSup (fun n : {n : Nat // 0 < n} =>
+      Completion.embed (Algebra.pair (retract a n.1) (idSec n.1))) ⟨n + 1, Nat.succ_pos n⟩
+
+/-- Completeness in basis form: A lies below the join of the width
+instances of any `a` containing its own positive-width pairs. -/
+theorem A_le_iSup_widths {a : Behavior}
+    (hpair : ∀ m, 0 < m → Algebra.pair (retract a m) (pSec m) ≤ a) :
+    Completion.A ≤ ⨆ n, Completion.embed (Algebra.pair (retract a n) (idSec n)) := by
+  refine (A_le_iSup_pos_widths hpair).trans (iSup_le fun ⟨n, hn⟩ => ?_)
+  exact le_iSup (fun n => Completion.embed (Algebra.pair (retract a n) (idSec n))) n
 
 theorem A_le_embed_fixed : Completion.A ≤ Completion.embed (fixed operator) :=
   (A_le_iSup_widths pSec_pair_le_fixed).trans

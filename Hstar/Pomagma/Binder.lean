@@ -457,4 +457,257 @@ theorem comp_aConstructor_b : Algebra.comp A B = box TOP := by
       apply ext; intro x; rw [k_apply, top_apply]
     simpa only [applyList, b_eval, box_apply, hkt] using h
 
+private inductive TopSplit : Code → Code → Code → Prop where
+  | refl (c : Code) : TopSplit c c c
+  | left : TopSplit .top .top .bot
+  | right : TopSplit .top .bot .top
+  | app {f f1 f2 x x1 x2 : Code} :
+      TopSplit f f1 f2 → TopSplit x x1 x2 → TopSplit (.app f x) (.app f1 x1) (.app f2 x2)
+
+private inductive TopSplitList : List Code → List Code → List Code → Prop where
+  | nil : TopSplitList [] [] []
+  | cons {x x1 x2 : Code} {xs xs1 xs2 : List Code} :
+      TopSplit x x1 x2 → TopSplitList xs xs1 xs2 → TopSplitList (x :: xs) (x1 :: xs1) (x2 :: xs2)
+
+private theorem TopSplitList.refl : ∀ xs : List Code, TopSplitList xs xs xs
+  | [] => .nil
+  | x :: xs => .cons (.refl x) (TopSplitList.refl xs)
+
+private theorem Succeeds.top_split {t : Code} {args : List Code} (h : Succeeds t args) :
+    ∀ {t1 t2 args1 args2}, TopSplit t t1 t2 → TopSplitList args args1 args2 →
+      Succeeds t1 args1 ∨ Succeeds t2 args2 := by
+  induction h with
+  | top args =>
+    intro t1 t2 args1 args2 ht _
+    cases ht with
+    | refl => exact Or.inl (.top _)
+    | left => exact Or.inl (.top _)
+    | right => exact Or.inr (.top _)
+  | app _ ih =>
+    intro t1 t2 args1 args2 ht hs
+    cases ht with
+    | refl => exact (ih (.refl _) (.cons (.refl _) hs)).imp .app .app
+    | app hf hx => exact (ih hf (.cons hx hs)).imp .app .app
+  | s _ ih =>
+    intro t1 t2 args1 args2 ht hs
+    cases ht with | refl =>
+      cases hs with | cons hf hs => cases hs with | cons hg hs => cases hs with | cons hx hs =>
+        exact (ih (.app (.app hf hx) (.app hg hx)) hs).imp .s .s
+  | k _ ih =>
+    intro t1 t2 args1 args2 ht hs
+    cases ht with | refl =>
+      cases hs with | cons hx hs => cases hs with | cons _ hs =>
+        exact (ih hx hs).imp .k .k
+  | i _ ih =>
+    intro t1 t2 args1 args2 ht hs
+    cases ht with | refl =>
+      cases hs with | cons hx hs =>
+        exact (ih hx hs).imp .i .i
+  | b _ ih =>
+    intro t1 t2 args1 args2 ht hs
+    cases ht with | refl =>
+      cases hs with | cons hf hs => cases hs with | cons hg hs => cases hs with | cons hx hs =>
+        exact (ih (.app hf (.app hg hx)) hs).imp .b .b
+  | w _ ih =>
+    intro t1 t2 args1 args2 ht hs
+    cases ht with | refl =>
+      cases hs with | cons hf hs => cases hs with | cons hx hs =>
+        exact (ih (.app (.app hf hx) hx) hs).imp .w .w
+  | j_left _ ih =>
+    intro t1 t2 args1 args2 ht hs
+    cases ht with | refl =>
+      cases hs with | cons hx hs => cases hs with | cons _ hs =>
+        exact (ih hx hs).imp .j_left .j_left
+  | j_right _ ih =>
+    intro t1 t2 args1 args2 ht hs
+    cases ht with | refl =>
+      cases hs with | cons _ hs => cases hs with | cons hy hs =>
+        exact (ih hy hs).imp .j_right .j_right
+
+/-- Any two TOP arguments split as a join of TOP/BOT and BOT/TOP in H*. -/
+theorem app_top_top_eq_sup (f : Behavior) :
+    app (app f TOP) TOP = app (app f TOP) BOT ⊔ app (app f BOT) TOP := by
+  apply le_antisymm
+  · obtain ⟨fc, rfl⟩ := ofCode_surjective f
+    change ofCode (.app (.app fc .top) .top) ≤
+      ofCode (.app (.app fc .top) .bot) ⊔ ofCode (.app (.app fc .bot) .top)
+    have hjoin (a b : Code) : ofCode (.app (.app .j a) b) = ofCode a ⊔ ofCode b := by
+      change app (app (Algebra.denote .j : Behavior) (ofCode a)) (ofCode b) = _
+      exact j_apply (ofCode a) (ofCode b)
+    rw [← hjoin, ofCode_le]
+    apply ProbeLess.contextual
+    intro args ⟨k, hk⟩
+    have hsplit : TopSplit (.app (.app fc .top) .top)
+        (.app (.app fc .top) .bot) (.app (.app fc .bot) .top) :=
+      .app (.app (.refl fc) .left) .right
+    rcases Succeeds.top_split hk hsplit (TopSplitList.refl _) with h1 | h2
+    · exact ⟨k, .app (.app (.j_left h1))⟩
+    · exact ⟨k, .app (.app (.j_right h2))⟩
+  · exact sup_le (app_mono le_rfl _root_.bot_le) (app_mono (app_mono le_rfl _root_.bot_le) le_rfl)
+
+theorem aConstructor_s (f : Behavior) :
+    app A (app S f) = app (app f TOP) TOP := by
+  apply le_antisymm
+  · apply (aConstructor_head_le_iff _ [] _).mpr
+    intro r s _
+    change app (app (app S f) r) s ≤ _
+    rw [subs_apply]
+    exact app_mono (app_mono le_rfl _root_.le_top) _root_.le_top
+  · rw [app_top_top_eq_sup]
+    refine sup_le ?_ ?_
+    · have h := aBind_instance_le (app S f) [] safety_generated.admissible
+      simpa only [applyList, subs_apply, bot_apply] using h
+    · have h := aBind_instance_le (app S f) [] admissible_box_top_k
+      have hkt : app K TOP = TOP := by apply ext; intro x; rw [k_apply, top_apply]
+      rw [applyList, subs_apply, box_apply, hkt] at h
+      exact (app_mono (app_mono le_rfl _root_.bot_le) le_rfl).trans h
+
+theorem aConstructor_comp_s_c (f : Behavior) :
+    app A (app (COMP S C) f) = app (app f TOP) TOP := by
+  apply le_antisymm
+  · apply (aConstructor_head_le_iff _ [] _).mpr
+    intro r s _
+    change app (app (app (COMP S C) f) r) s ≤ _
+    rw [comp_apply, subs_apply, tran_apply]
+    exact app_mono (app_mono le_rfl _root_.le_top) _root_.le_top
+  · rw [app_top_top_eq_sup]
+    refine sup_le ?_ ?_
+    · have h := aBind_instance_le (app (COMP S C) f) [] admissible_box_top_k
+      have hkt : app K TOP = TOP := by apply ext; intro x; rw [k_apply, top_apply]
+      change app (app (app (COMP S C) f) (box TOP)) K ≤ app A (app (COMP S C) f) at h
+      have hl : app (app (app (COMP S C) f) (box TOP)) K = app (app f TOP) K := by
+        rw [comp_apply, subs_apply, tran_apply, box_apply, hkt]
+      rw [hl] at h
+      exact (app_mono le_rfl _root_.bot_le).trans h
+    · have h := aBind_instance_le (app (COMP S C) f) [] safety_generated.admissible
+      simpa only [applyList, comp_apply, subs_apply, tran_apply, bot_apply] using h
+
+private theorem idSec_succ_app (n : Nat) (x y : Behavior) :
+    app (app (ASimpleIdentity.idSec (n + 1)) x) y =
+      app (ASimpleIdentity.idSec n) (Algebra.pair x y) :=
+  ASimple.sectionStep_apply _ _ _
+
+private theorem idSec_apply_k (n : Nat) (x : Behavior) (ys : List Behavior) (hlen : ys.length = n) :
+    applyList (applyList (app (ASimpleIdentity.idSec n) x) ys) (List.replicate n K) = x := by
+  induction n generalizing x ys with
+  | zero =>
+    cases ys with
+    | nil =>
+      change app I x = x
+      exact identity_apply x
+    | cons _ _ => simp at hlen
+  | succ n ih =>
+    cases ys with
+    | nil => simp at hlen
+    | cons y ys =>
+      have hlen' : ys.length = n := by simpa using hlen
+      rw [applyList, idSec_succ_app, List.replicate_succ', applyList_append]
+      rw [ih (Algebra.pair x y) ys hlen', applyList, pair_apply, k_apply]
+      rfl
+
+private theorem idSec_apply_kill (n : Nat) (x : Behavior) (ys : List Behavior)
+    (hlen : ys.length = n + 1) :
+    app (applyList (app (ASimpleIdentity.idSec (n + 1)) x) ys) (app K (app K BOT)) = BOT := by
+  induction n generalizing x ys with
+  | zero =>
+    cases ys with
+    | nil => simp at hlen
+    | cons y ys =>
+      cases ys with
+      | nil =>
+        rw [applyList, applyList, idSec_succ_app]
+        change app (app I (Algebra.pair x y)) (app K (app K BOT)) = BOT
+        rw [identity_apply, pair_apply, k_apply, k_apply]
+      | cons _ _ => simp at hlen
+  | succ n ih =>
+    cases ys with
+    | nil => simp at hlen
+    | cons y ys =>
+      have hlen' : ys.length = n + 1 := by simpa using hlen
+      rw [applyList, idSec_succ_app]
+      exact ih (Algebra.pair x y) ys hlen'
+
+private def killArgs (n : Nat) : List Behavior :=
+  app K TOP :: List.replicate n (app K (app K BOT)) ++ List.replicate n K
+
+private def killRetract (n : Nat) : Behavior :=
+  Hstar.Observation.Behavior.stackMap (killArgs n)
+
+private theorem killRetract_idSec_eq_top (n : Nat) :
+    app (killRetract n) (ASimpleIdentity.idSec n) = TOP := by
+  rw [killRetract, Hstar.Observation.Behavior.stackMap_apply, killArgs, List.cons_append,
+    applyList, applyList_append, idSec_apply_k n (app K TOP) _ List.length_replicate]
+  apply ext; intro x; rw [k_apply, top_apply]
+
+private theorem killRetract_idSec_app_eq_bot (n : Nat) (hn : 0 < n) (x : Behavior) :
+    app (killRetract n) (app (ASimpleIdentity.idSec n) x) = BOT := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  rw [killRetract, Hstar.Observation.Behavior.stackMap_apply, killArgs]
+  have hsplit : (app K TOP :: List.replicate (m + 1) (app K (app K BOT)) ++
+      List.replicate (m + 1) K) =
+      (app K TOP :: List.replicate m (app K (app K BOT))) ++
+        (app K (app K BOT) :: List.replicate (m + 1) K) := by
+    simp [List.replicate_succ', List.cons_append, List.append_assoc]
+  rw [hsplit, applyList_append]
+  have hlen : (app K TOP :: List.replicate m (app K (app K BOT))).length = m + 1 := by simp
+  rw [applyList, idSec_apply_kill m x _ hlen, applyList_bot]
+
+/-- Every positive-width basis pair sits below an admissible pair with `r s = TOP`. -/
+theorem aConstructor_head_le_iff_app_top (f : Behavior) (xs : List Behavior) (z : Behavior) :
+    applyList (app A f) xs ≤ z ↔
+      ∀ r s, Algebra.Admissible r s → app r s = TOP → applyList (app (app f r) s) xs ≤ z := by
+  constructor
+  · intro h r s hadm _
+    exact (aConstructor_head_le_iff f xs z).mp h r s hadm
+  · intro h
+    let topPair (n : {n : Nat // 0 < n}) : Behavior :=
+      Algebra.pair (ASimpleIdentity.retract aConstructor n.1 ⊔ killRetract n.1)
+        (ASimpleIdentity.idSec n.1)
+    have hcov : ∀ args, args ∈ aConstructor.traces →
+        ∃ n : {n : Nat // 0 < n}, args ∈ (topPair n).traces := by
+      have hpos : Completion.A ≤
+          ⨆ n : {n : Nat // 0 < n},
+            Completion.embed (Algebra.pair (ASimpleIdentity.retract aConstructor n.1)
+              (ASimpleIdentity.idSec n.1)) :=
+        ASimpleIdentity.A_le_iSup_pos_widths fun m hm => by
+          obtain ⟨m, rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
+          exact pair_le_aConstructor (widthPair_admissible (m + 1))
+      intro args ha
+      obtain ⟨_, ⟨n, rfl⟩, hn⟩ := hpos (Completion.aConstructor_eq_A.le ha)
+      exact ⟨n, (traces_le_iff _ _).mpr (pair_mono le_sup_left le_rfl) hn⟩
+    apply (traces_le_iff _ _).mp
+    intro args ha
+    obtain ⟨n, hn⟩ := head_trace_of_cover hcov f xs ha
+    rw [pair_apply] at hn
+    have hadm : Algebra.Admissible (ASimpleIdentity.retract aConstructor n.1 ⊔ killRetract n.1)
+        (ASimpleIdentity.idSec n.1) := by
+      apply (Algebra.admissible_iff _ _).mpr
+      intro x
+      change app (ASimpleIdentity.retract aConstructor n.1 ⊔ killRetract n.1)
+        (app (ASimpleIdentity.idSec n.1) x) ≤ x
+      rw [sup_app, killRetract_idSec_app_eq_bot n.1 n.2 x, sup_bot_eq]
+      exact (Algebra.admissible_iff _ _).mp (widthPair_admissible n.1) x
+    have htop : app (ASimpleIdentity.retract aConstructor n.1 ⊔ killRetract n.1)
+        (ASimpleIdentity.idSec n.1) = TOP := by
+      rw [sup_app, killRetract_idSec_eq_top n.1, sup_top_eq]
+    exact (traces_le_iff _ _).mpr (h _ _ hadm htop) hn
+
+theorem aConstructor_subs_cb (f : Behavior) :
+    app A (app (app S CB) f) = app (app (app A (Algebra.denote .inr)) f) TOP := by
+  have hinr (r s : Behavior) : app (app (app (Algebra.denote .inr : Behavior) r) s) f = app f r :=
+    inr_apply r s f
+  apply le_antisymm
+  · apply (aConstructor_head_le_iff _ [] _).mpr
+    intro r s hadm
+    change app (app (app (app S CB) f) r) s ≤ _
+    rw [subs_apply, cb_app, comp_apply]
+    have h := aBind_instance_le (Algebra.denote .inr) [f, TOP] hadm
+    rw [applyList, applyList, applyList, hinr] at h
+    exact (app_mono le_rfl _root_.le_top).trans h
+  · apply (aConstructor_head_le_iff_app_top (Algebra.denote .inr) [f, TOP] _).mpr
+    intro r s hadm hrs
+    rw [applyList, applyList, applyList, hinr]
+    have h := aBind_instance_le (app (app S CB) f) [] hadm
+    simpa only [applyList, subs_apply, cb_app, comp_apply, hrs] using h
+
 end Hstar.Observation.Behavior

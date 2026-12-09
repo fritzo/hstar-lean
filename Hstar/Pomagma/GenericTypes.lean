@@ -8,6 +8,7 @@ import Hstar.CombinatorEquations
 import Hstar.A.Join
 import Hstar.A.GeneratorCharacterization
 import Hstar.A.Reduction
+import Hstar.Pomagma.Binder
 import Hstar.ArityJoin
 import Hstar.CastComposition
 import Hstar.ClosureLaws
@@ -2233,5 +2234,279 @@ theorem tran_intersection_wb_id :
           (by simpa only [Behavior.comp_apply] using app_mono hcomp (le_refl x))
           (by simpa only [Behavior.identity_apply] using app_mono hI (le_refl (app t x))))
     exact TypeConstruction.closedFixedPoint_le hcl (le_sup_right.trans ht)
+
+theorem comp_inr (x y : Behavior) : Algebra.comp (inr x) y = inr x := by
+  apply ext; intro f; apply ext; intro g
+  rw [Behavior.comp_apply, inr_apply, inr_apply]
+
+theorem typeArrow_k (a b : Behavior) :
+    app (app (Algebra.denote .typeArrow : Behavior) a) (app (Algebra.denote .k : Behavior) b) =
+      app (Algebra.denote .k : Behavior) (app (Algebra.denote .k : Behavior) b) := by
+  apply ext; intro f; apply ext; intro x
+  change app (app (TypeConstruction.arrow a (app (Algebra.denote .k) b)) f) x = _
+  rw [TypeConstruction.arrow_apply, k_apply, k_apply, k_apply]
+
+theorem aConstructor_arrow_k (f : Behavior) :
+    app aConstructor
+        (app (app (Algebra.denote .typeArrow : Behavior) (Algebra.denote .k : Behavior)) f) =
+      app f TOP := by
+  apply le_antisymm
+  · apply (aConstructor_head_le_iff _ [] _).mpr
+    intro r s _
+    change app (app (TypeConstruction.arrow (Algebra.denote .k) f) r) s ≤ _
+    rw [TypeConstruction.arrow_apply]
+    exact app_mono le_rfl _root_.le_top
+  · let r2 : Behavior := Algebra.comp (box TOP) (box TOP)
+    let s2 : Behavior := Algebra.comp (Algebra.denote .k) (Algebra.denote .k)
+    have hadm : Algebra.Admissible r2 s2 := by
+      apply Algebra.le_of_app_le; intro x
+      change app (Algebra.comp r2 s2) x ≤ app I x
+      rw [Behavior.comp_apply, Behavior.comp_apply, Behavior.comp_apply, box_apply, box_apply,
+        k_apply, k_apply, Behavior.identity_apply]
+    have h := aBind_instance_le
+      (app (app (Algebra.denote .typeArrow : Behavior) (Algebra.denote .k : Behavior)) f) [] hadm
+    have hkt : app (Algebra.denote .k : Behavior) TOP = TOP := by
+      apply ext; intro x; rw [k_apply, top_apply]
+    have hkk : app r2 (app (Algebra.denote .k : Behavior) s2) = TOP := by
+      rw [Behavior.comp_apply, box_apply, box_apply, k_apply, Behavior.comp_apply, hkt, hkt]
+    change app (app (TypeConstruction.arrow (Algebra.denote .k) f) r2) s2 ≤ _ at h
+    rw [TypeConstruction.arrow_apply, hkk] at h
+    exact h
+
+theorem subs_genArrow_b_eq_k {f : Behavior}
+    (hf : Algebra.comp (Algebra.denote .b : Behavior) f =
+      Algebra.comp (Algebra.denote .k : Behavior) f) :
+    app (app (Algebra.denote .s) (app generatorArrow (Algebra.denote .b : Behavior))) f =
+      app (app (Algebra.denote .s) (app generatorArrow (Algebra.denote .k : Behavior))) f := by
+  apply ext; intro x; apply ext; intro s; apply ext; intro g; apply ext; intro y
+  rw [subs_apply, subs_apply, genArrow_app, genArrow_app]
+  have h1 := congrArg (fun h => app (app (app h x) s) y) hf
+  rw [Behavior.comp_apply, Behavior.comp_apply] at h1
+  rw [h1]
+
+theorem genArrow_div_eq_top {b : Behavior}
+    (hbot : app (app (app generatorArrow BOT) b) BOT =
+      app (app (app generatorArrow TOP) b) BOT) :
+    app (app generatorArrow div) b = app (app generatorArrow TOP) b := by
+  apply ext; intro r
+  by_cases hr : r = BOT
+  · subst r
+    apply ext; intro s; apply ext; intro f; apply ext; intro x
+    have h1 := congrArg (fun h => app (app (app h s) f) x) hbot
+    rw [genArrow_app, genArrow_app, bot_apply, bot_apply, top_apply, top_apply] at h1
+    rw [genArrow_app, genArrow_app, div_bot, bot_apply, top_apply, top_apply]
+    exact h1
+  · apply ext; intro s; apply ext; intro f; apply ext; intro x
+    simp only [genArrow_app, div_eq_top_of_ne_bot hr, top_apply]
+
+theorem aConstructor_comp_c_genArrow (g : Behavior) :
+    app (app aConstructor (Algebra.comp (Algebra.denote .c : Behavior) generatorArrow)) g =
+      app (app (app generatorArrow (Algebra.denote .b : Behavior)) g) TOP := by
+  apply ext; intro u; apply ext; intro f; apply ext; intro x
+  apply le_antisymm
+  · apply (aConstructor_head_le_iff _ [g, u, f, x] _).mpr
+    intro r s _
+    simpa only [applyList, Behavior.comp_apply, tran_apply, genArrow_app, b_eval, top_apply] using
+      app_mono (app_mono (app_mono le_rfl _root_.le_top) le_rfl) (app_mono le_rfl _root_.le_top)
+  · rw [genArrow_app, b_eval, top_apply]
+    have hfg : app (app (app g TOP) u) (app f TOP) =
+        app (app (app g TOP) u) (app f BOT) ⊔ app (app (app g BOT) u) (app f TOP) := by
+      have h1 := app_top_top_eq_sup
+        (Algebra.comp (app (app (Algebra.denote .c) (Algebra.denote .b)) f)
+          (app (app (Algebra.denote .c) g) u))
+      simp only [Behavior.comp_apply, tran_apply, b_eval] at h1
+      exact h1
+    rw [hfg]
+    refine sup_le ?_ ?_
+    · have hsafe : Algebra.Admissible BOT TOP := by
+        apply Algebra.le_of_app_le; intro z
+        change app (Algebra.comp BOT TOP) z ≤ _; rw [Behavior.comp_apply, bot_apply]; exact _root_.bot_le
+      have h := aBind_instance_le
+        (Algebra.comp (Algebra.denote .c : Behavior) generatorArrow) [g, u, f, x] hsafe
+      simpa only [applyList, Behavior.comp_apply, tran_apply, genArrow_app, bot_apply] using h
+    · have hadm : Algebra.Admissible (box TOP) (Algebra.denote .k) := by
+        apply Algebra.le_of_app_le; intro z
+        change app (Algebra.comp (box TOP) (Algebra.denote .k)) z ≤ app I z
+        rw [Behavior.comp_apply, box_apply, k_apply, Behavior.identity_apply]
+      have h := aBind_instance_le
+        (Algebra.comp (Algebra.denote .c : Behavior) generatorArrow) [g, u, f, x] hadm
+      have hkt : app (Algebra.denote .k : Behavior) TOP = TOP := by
+        apply ext; intro z; rw [k_apply, top_apply]
+      simp only [applyList, Behavior.comp_apply, tran_apply, genArrow_app, box_apply, hkt,
+        top_apply] at h
+      exact (app_mono (app_mono (app_mono le_rfl _root_.bot_le) le_rfl) le_rfl).trans h
+
+private theorem post_top (k : Nat) : Hstar.Polynomial.post k TOP = TOP := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    apply ext; intro f; apply ext; intro x
+    change app (app (app (Algebra.denote .b) (Hstar.Polynomial.post k TOP)) f) x = _
+    rw [b_eval, ih, top_apply, top_apply, top_apply]
+
+theorem isGenHandler_comp_a_genArrow_k {h : Behavior} (hh : IsGenHandler h) :
+    Algebra.comp aConstructor (Algebra.comp (app generatorArrow h) (Algebra.denote .k : Behavior)) =
+      Algebra.comp (app (Algebra.denote .typeArrow : Behavior) TOP) (box TOP) := by
+  obtain ⟨k, rfl⟩ := hh
+  apply ext; intro f; apply ext; intro g; apply ext; intro x
+  rw [Behavior.comp_apply, Behavior.comp_apply, Behavior.comp_apply, box_apply]
+  change app (app (app aConstructor (app (app generatorArrow (handlerGen k))
+      (app (Algebra.denote .k) f))) g) x =
+    app (app (TypeConstruction.arrow TOP (app f TOP)) g) x
+  rw [TypeConstruction.arrow_apply, top_apply]
+  apply le_antisymm
+  · apply (aConstructor_head_le_iff _ [g, x] _).mpr
+    intro r s _
+    simpa only [applyList, genArrow_app, k_apply] using
+      app_mono (app_mono le_rfl _root_.le_top) (app_mono le_rfl _root_.le_top)
+  · have hsafe : Algebra.Admissible BOT TOP := by
+      apply Algebra.le_of_app_le; intro z
+      change app (Algebra.comp BOT TOP) z ≤ _; rw [Behavior.comp_apply, bot_apply]; exact _root_.bot_le
+    have h := aBind_instance_le
+      (app (app generatorArrow (handlerGen k)) (app (Algebra.denote .k) f)) [g, x] hsafe
+    simpa only [applyList, genArrow_app, handlerGen_apply, post_top, k_apply, top_apply] using h
+
+theorem isGenHandler_comp_a_genArrow_b {h : Behavior} (hh : IsGenHandler h) :
+    Algebra.comp aConstructor (Algebra.comp (app generatorArrow h) (Algebra.denote .b : Behavior)) =
+      Algebra.comp (app (Algebra.denote .typeArrow : Behavior) TOP) (box TOP) := by
+  obtain ⟨k, rfl⟩ := hh
+  apply ext; intro f; apply ext; intro g; apply ext; intro x
+  rw [Behavior.comp_apply, Behavior.comp_apply, Behavior.comp_apply, box_apply]
+  change app (app (app aConstructor (app (app generatorArrow (handlerGen k))
+      (app (Algebra.denote .b) f))) g) x =
+    app (app (TypeConstruction.arrow TOP (app f TOP)) g) x
+  rw [TypeConstruction.arrow_apply, top_apply]
+  apply le_antisymm
+  · apply (aConstructor_head_le_iff _ [g, x] _).mpr
+    intro r s _
+    simpa only [applyList, genArrow_app, b_eval] using
+      app_mono (app_mono le_rfl _root_.le_top) (app_mono le_rfl _root_.le_top)
+  · have hfg : app (app f TOP) (app g TOP) =
+        app (app f BOT) (app g TOP) ⊔ app (app f TOP) (app g BOT) := by
+      have h3 := app_top_top_eq_sup
+        (Algebra.comp (app (app (Algebra.denote .c) (Algebra.denote .b)) g) f)
+      simp only [Behavior.comp_apply, cb_app] at h3
+      rw [sup_comm] at h3
+      exact h3
+    rw [hfg]
+    refine sup_le ?_ ?_
+    · have hsafe : Algebra.Admissible BOT TOP := by
+        apply Algebra.le_of_app_le; intro z
+        change app (Algebra.comp BOT TOP) z ≤ _; rw [Behavior.comp_apply, bot_apply]; exact _root_.bot_le
+      have h := aBind_instance_le
+        (app (app generatorArrow (handlerGen k)) (app (Algebra.denote .b) f)) [g, x] hsafe
+      simpa only [applyList, genArrow_app, handlerGen_apply, post_top, b_eval, bot_apply,
+        top_apply] using h
+    · have hadm : Algebra.Admissible (box TOP) (Algebra.denote .k) := by
+        apply Algebra.le_of_app_le; intro z
+        change app (Algebra.comp (box TOP) (Algebra.denote .k)) z ≤ app I z
+        rw [Behavior.comp_apply, box_apply, k_apply, Behavior.identity_apply]
+      have h := aBind_instance_le
+        (app (app generatorArrow (handlerGen k)) (app (Algebra.denote .b) f)) [g, x] hadm
+      have hkt : app (Algebra.denote .k : Behavior) TOP = TOP := by
+        apply ext; intro z; rw [k_apply, top_apply]
+      simp only [applyList, genArrow_app, b_eval, box_apply, hkt] at h
+      exact (app_mono le_rfl (app_mono le_rfl _root_.bot_le)).trans h
+
+theorem aConstructor_genArrow_id (g : Behavior) :
+    app aConstructor (app (app generatorArrow I) g) =
+      app (app (Algebra.denote .typeArrow : Behavior) TOP) (app aConstructor g) := by
+  apply ext; intro f; apply ext; intro x
+  change app (app (app aConstructor (app (app generatorArrow I) g)) f) x =
+    app (app (TypeConstruction.arrow TOP (app aConstructor g)) f) x
+  rw [TypeConstruction.arrow_apply, top_apply]
+  apply le_antisymm
+  · apply (aConstructor_head_le_iff _ [f, x] _).mpr
+    intro r s hadm
+    have h := aBind_instance_le g [app f TOP] hadm
+    simpa only [applyList, genArrow_app, Behavior.identity_apply] using
+      (app_mono le_rfl (app_mono le_rfl _root_.le_top)).trans h
+  · apply (aConstructor_head_le_iff_app_top g [app f TOP] _).mpr
+    intro r s hadm hrs
+    have h := aBind_instance_le (app (app generatorArrow I) g) [f, x] hadm
+    simpa only [applyList, genArrow_app, Behavior.identity_apply, hrs, top_apply] using h
+
+private theorem lowerRaiseIter_snd_top (m : Nat) :
+    app (lowerRaiseIter (m + 1)).2 TOP = TOP := by
+  induction m with
+  | zero =>
+    change app (Algebra.comp I (Algebra.denote .k)) TOP = TOP
+    rw [Behavior.comp_apply, Behavior.identity_apply]
+    apply ext; intro x; rw [k_apply, top_apply]
+  | succ m ih =>
+    change app (Algebra.comp (lowerRaiseIter (m + 1)).2 (Algebra.denote .k)) TOP = TOP
+    have hkt : app (Algebra.denote .k : Behavior) TOP = TOP := by
+      apply ext; intro x; rw [k_apply, top_apply]
+    rw [Behavior.comp_apply, hkt, ih]
+
+private theorem idSec_apply_top (n p : Nat) (x : Behavior)
+    (hx : applyList x (List.replicate p TOP) = TOP) :
+    applyList (app (ASimpleIdentity.idSec n) x) (List.replicate (2 * n + p) TOP) = TOP := by
+  induction n generalizing p x with
+  | zero =>
+    simp only [Nat.mul_zero, Nat.zero_add]
+    change applyList (app I x) (List.replicate p TOP) = TOP
+    rwa [Behavior.identity_apply]
+  | succ n ih =>
+    have h2 : 2 * (n + 1) + p = 1 + (2 * n + (p + 1)) := by omega
+    rw [h2, List.replicate_add, applyList_append]
+    change applyList (app (app (ASimpleIdentity.idSec (n + 1)) x) TOP)
+      (List.replicate (2 * n + (p + 1)) TOP) = TOP
+    have hsec : app (app (ASimpleIdentity.idSec (n + 1)) x) TOP =
+        app (ASimpleIdentity.idSec n) (Algebra.pair x TOP) := ASimple.sectionStep_apply _ _ _
+    rw [hsec]
+    apply ih (p + 1) (Algebra.pair x TOP)
+    rw [List.replicate_succ, applyList, Behavior.pair_apply, top_apply, top_apply, applyList_top]
+
+theorem isGenHandler_comp_wb_a_genArrow {h : Behavior} (hh : IsGenHandler h) :
+    Algebra.comp (app (app (Algebra.denote .w) (Algebra.denote .b)) aConstructor)
+        (app generatorArrow h) =
+      app (app (Algebra.denote .c) aConstructor) TOP := by
+  obtain ⟨k, rfl⟩ := hh
+  apply ext; intro g
+  rw [Behavior.comp_apply, wb_app, Behavior.comp_apply, tran_apply]
+  apply le_antisymm
+  · apply (aConstructor_head_le_iff _ [] _).mpr
+    intro r s _
+    change app (app (app aConstructor (app (app generatorArrow (handlerGen k)) g)) r) s ≤ _
+    apply (aConstructor_head_le_iff _ [r, s] _).mpr
+    intro r1 s1 hadm1
+    have h := aBind_instance_le g [TOP] hadm1
+    simpa only [applyList, genArrow_app] using (app_mono le_rfl _root_.le_top).trans h
+  · apply (aConstructor_head_le_iff_widthPair g [TOP] _).mpr
+    intro n
+    change app (app (app g (ASimpleIdentity.retract aConstructor n)) (ASimpleIdentity.idSec n)) TOP ≤ _
+    let m := 2 * n + k + 1
+    have hout := aBind_instance_le
+      (app aConstructor (app (app generatorArrow (handlerGen k)) g)) []
+      (lowerRaiseIter_exact m).le
+    have hin := aBind_instance_le
+      (app (app generatorArrow (handlerGen k)) g)
+      [(lowerRaiseIter m).1, (lowerRaiseIter m).2]
+      (widthPair_admissible n)
+    have htop : app (lowerRaiseIter m).1
+        (app (Hstar.Polynomial.post k (ASimpleIdentity.idSec n)) (lowerRaiseIter m).2) = TOP := by
+      rw [lowerRaiseIter_apply]
+      cases k with
+      | zero =>
+        change applyList (app (ASimpleIdentity.idSec n) (lowerRaiseIter (2 * n + 0 + 1)).2)
+            (List.replicate (2 * n + 1) TOP) = TOP
+        exact idSec_apply_top n 1 _ (by rw [List.replicate_one, applyList, lowerRaiseIter_snd_top]; rfl)
+      | succ k' =>
+        have hm : 2 * n + (k' + 1) + 1 = (k' + 1) + (2 * n + 1) := by omega
+        change applyList (app (Hstar.Polynomial.post (k' + 1) (ASimpleIdentity.idSec n))
+            (lowerRaiseIter (2 * n + (k' + 1) + 1)).2)
+            (List.replicate (2 * n + (k' + 1) + 1) TOP) = TOP
+        rw [hm, List.replicate_add, applyList_append,
+          Hstar.Polynomial.post_apply (k' + 1) _ _ _ List.length_replicate]
+        have hkt : applyList (lowerRaiseIter ((k' + 1) + (2 * n + 1))).2
+            (List.replicate (k' + 1) TOP) = TOP := by
+          rw [List.replicate_succ, applyList]
+          have hpos : (k' + 1) + (2 * n + 1) = (k' + 2 * n + 1) + 1 := by omega
+          rw [hpos, lowerRaiseIter_snd_top, applyList_top]
+        rw [hkt]
+        exact idSec_apply_top n 1 TOP (by rw [List.replicate_one, applyList, top_apply]; rfl)
+    have hcomb := hin.trans hout
+    simpa only [applyList, genArrow_app, handlerGen_apply, htop] using hcomb
 
 end Hstar.Pomagma.GenericTypes

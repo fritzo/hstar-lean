@@ -420,7 +420,7 @@ and dependents counts modules that import it transitively.
 | 63 | [`Hstar.A.Unit`](../Hstar/A/Unit.lean) | 7 | The unit rule for A |
 | 63 | [`Hstar.Hereditary.CastPayloadMaps`](../Hstar/Hereditary/CastPayloadMaps.lean) | 2 | Moving closure literals out of a cast |
 | 64 | [`Hstar.Hereditary.CodeCasts`](../Hstar/Hereditary/CodeCasts.lean) | 5 | Code casts in combinator form |
-| 64 | [`Hstar.Pomagma.Binder`](../Hstar/Pomagma/Binder.lean) | 1 | The source ABIND sequents over concrete behaviors |
+| 64 | [`Hstar.Pomagma.Binder`](../Hstar/Pomagma/Binder.lean) | 2 | The source ABIND sequents over concrete behaviors |
 | 65 | [`Hstar.Counterexamples.CodeNaturality`](../Hstar/Counterexamples/CodeNaturality.lean) | 0 | Code casts are not natural in typed terms |
 | 65 | [`Hstar.Hereditary.CodeErasure`](../Hstar/Hereditary/CodeErasure.lean) | 2 | Erasure of code casts by natural handlers |
 | 65 | [`Hstar.Pomagma.GenericTypes`](../Hstar/Pomagma/GenericTypes.lean) | 0 | Generic source rules for closure types and polynomial descriptors. |
