@@ -1,15 +1,11 @@
-# hstar-lean
-
 [![Lean CI](https://github.com/fritzo/hstar-lean/actions/workflows/lean.yml/badge.svg)](https://github.com/fritzo/hstar-lean/actions/workflows/lean.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24988107.svg)](https://doi.org/10.5281/zenodo.24988107)
+
+# Pure untyped nondeterministic λ-calculus
 
 Formalizing the untyped nondeterministic **λ-join-calculus** (SKJ) and
-Scott's **types as closures** in Lean 4 — the mechanization accompanying
-*Types from nondeterminism*.
-
-**[Read the paper on Zenodo](https://doi.org/10.5281/zenodo.24988107)** ·
-[LaTeX source](papers/acombinator/main.tex) ·
-[Paper theorems](#paper-results-and-lean-entry-points) ·
-[Build & verify](#build-and-verify)
+Scott's **types as closures** in Lean 4, written up in
+[Types from nondeterminism](papers/acombinator/main.tex).
 
 ## Main result
 
@@ -106,8 +102,10 @@ make -C papers/acombinator arxiv
 
 ## References
 
-- **Dana S. Scott (1976)**, *Data Types as Lattices*, SIAM J. Comput. 5(3).
+- **Dana S. Scott (1976)**, *Data Types as Lattices*, SIAM J. Comput. 5(3)
+  (markdown summary: [scott-1976.md](papers/acombinator/scott-1976.md)).
 - **Gordon D. Plotkin (1977)**, *LCF Considered as a Programming Language*, Theor. Comput. Sci. 5(3).
+  (markdown summary: [plotkin-1977.md](papers/acombinator/plotkin-1977.md)).
 - **Henk P. Barendregt (1984)**, *The Lambda Calculus: Its Syntax and Semantics*.
 - **Fritz H. Obermeyer (2009)**,
   [*Automated Equational Reasoning in Nondeterministic λ-Calculi Modulo Theories H\**](https://fritzo.org/thesis.pdf)
