@@ -303,8 +303,7 @@ and dependents counts modules that import it transitively.
 | 50 | [`Hstar.Archive.JoinContexts`](../Hstar/Archive/JoinContexts.lean) | 0 | A syntactic sufficient condition for join preservation |
 | 50 | [`Hstar.BoolTables`](../Hstar/BoolTables.lean) | 21 | The OR table on BOOL |
 | 50 | [`Hstar.Box`](../Hstar/Box.lean) | 7 | BOX: disambiguated one-field tuples |
-| 50 | [`Hstar.ClosureLaws`](../Hstar/ClosureLaws.lean) | 2 | Algebraic laws of V and P on concrete behaviors |
-| 50 | [`Hstar.CombinatorEquations`](../Hstar/CombinatorEquations.lean) | 11 | Equations for standard combinator spellings |
+| 50 | [`Hstar.CombinatorEquations`](../Hstar/CombinatorEquations.lean) | 12 | Equations for standard combinator spellings |
 | 50 | [`Hstar.Counterexamples.AGeneratorComposition`](../Hstar/Counterexamples/AGeneratorComposition.lean) | 0 | Pairwise absorption alone does not imply closure |
 | 50 | [`Hstar.Counterexamples.ALeastnessEnlargement`](../Hstar/Counterexamples/ALeastnessEnlargement.lean) | 2 | A strict enlargement satisfying the core A bound and composition test |
 | 50 | [`Hstar.Counterexamples.AReductionProbes`](../Hstar/Counterexamples/AReductionProbes.lean) | 0 | The five proposed SEMI probes miss rejection of K |
@@ -323,6 +322,7 @@ and dependents counts modules that import it transitively.
 | 51 | [`Hstar.Archive.PolynomialDisambiguation`](../Hstar/Archive/PolynomialDisambiguation.lean) | 1 | A uniform finite disambiguator for Church polynomial signatures |
 | 51 | [`Hstar.Church.NumeralData`](../Hstar/Church/NumeralData.lean) | 4 | Observation coverage and rejection for the hereditary Church cast |
 | 51 | [`Hstar.ClosedHeadSearch`](../Hstar/ClosedHeadSearch.lean) | 3 | Closed head search |
+| 51 | [`Hstar.ClosureLaws`](../Hstar/ClosureLaws.lean) | 2 | Algebraic laws of V and P on concrete behaviors |
 | 51 | [`Hstar.Counterexamples.AFixIndependence`](../Hstar/Counterexamples/AFixIndependence.lean) | 0 | Independence of the fixed-point specification of A |
 | 51 | [`Hstar.Counterexamples.ClosureChurchType`](../Hstar/Counterexamples/ClosureChurchType.lean) | 0 | A nontrivial nonnumeral inhabitant of the closure-based Church type |
 | 51 | [`Hstar.Counterexamples.PolynomialComposition`](../Hstar/Counterexamples/PolynomialComposition.lean) | 0 | Different handler counts need not compose to DIV |

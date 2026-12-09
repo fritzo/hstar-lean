@@ -5,6 +5,7 @@ public import Hstar.DataConstructors
 public import Hstar.Semi.Join
 import Hstar.BasicTypes
 import Hstar.AdjointPairs
+import Hstar.CombinatorEquations
 import Hstar.ConjunctionBounds
 import Hstar.Div
 import Hstar.StrictPairCompleteness
@@ -399,5 +400,103 @@ theorem comp_closure_le_closure_comp_of_preservesJoin {a f : Behavior}
     have hstep := app_mono h (le_refl (app (unfold (falseSelector ⊔ app B f) n) (ofCode xc)))
     rw [comp_apply, comp_apply] at hstep
     exact hstep.trans ((app_mono le_rfl ih).trans (map_closure_le f _))
+
+theorem intersection_false_wb :
+    app (app P falseSelector) (app (Algebra.denote .w) B) = V := by
+  apply ext; intro x
+  rw [intersection_apply]
+  change app (closure (falseSelector ⊔ app (Algebra.denote .w) B)) x = closure x
+  apply le_antisymm
+  · apply closure_le _ (behavior_le_closure x)
+    rw [sup_app, falseSelector, k_apply, wb_app]
+    exact sup_le (identity_le_closure x) (closure_eq_comp_self x).symm.le
+  · let y := app (closure (falseSelector ⊔ app (Algebra.denote .w) B)) x
+    have hy : app (falseSelector ⊔ app (Algebra.denote .w) B) y ≤ y := map_closure_le _ x
+    rw [sup_app, falseSelector, k_apply, wb_app] at hy
+    have hI : I ≤ y := le_sup_left.trans hy
+    have hcomp : Algebra.comp y y ≤ y := le_sup_right.trans hy
+    have hcl : y = closure y :=
+      closure_eq_of_identity_le_of_comp_self
+        (le_antisymm hcomp (by
+          apply le_of_app_le; intro z; rw [comp_apply]
+          simpa only [identity_apply] using app_mono hI (le_refl (app y z))))
+        hI
+    calc closure x ≤ closure y := app_mono le_rfl (le_closure _ x)
+      _ = y := hcl.symm
+
+private theorem eq_top_or_eq_bot_of_le_double_bot {y : Behavior}
+    (hy : y ≤ app (app y BOT) BOT) : y = TOP ∨ y = BOT := by
+  by_cases htop : y = TOP
+  · exact Or.inl htop
+  · right
+    obtain ⟨n, hk⟩ := (ne_top_iff_killed y).mp htop
+    induction n using Nat.twoStepInduction with
+    | zero => exact hk
+    | one =>
+      change app y BOT = BOT at hk
+      exact (hy.trans_eq (by rw [hk, bot_apply])).antisymm _root_.bot_le
+    | more n ih _ =>
+      change applyList (app (app y BOT) BOT) (List.replicate n BOT) = BOT at hk
+      exact ih (((applyList_mono hy _).trans_eq hk).antisymm _root_.bot_le)
+
+theorem div_eq_closure_comp_k_k :
+    div = closure (Algebra.comp (Algebra.denote .k : Behavior) (Algebra.denote .k : Behavior)) := by
+  apply ext; intro x
+  by_cases hx : x = BOT
+  · subst x
+    rw [div_bot]
+    exact ((closure_le _ le_rfl (by rw [comp_apply, k_bot, k_bot])).antisymm _root_.bot_le).symm
+  · rw [div_eq_top_of_ne_bot hx]
+    let y := app (closure (Algebra.comp (Algebra.denote .k : Behavior)
+      (Algebra.denote .k : Behavior))) x
+    have hstep : app (Algebra.denote .k : Behavior) (app (Algebra.denote .k : Behavior) y) ≤ y := by
+      simpa only [comp_apply] using map_closure_le
+        (Algebra.comp (Algebra.denote .k : Behavior) (Algebra.denote .k : Behavior)) x
+    have hbb : y ≤ app (app y BOT) BOT := by
+      have h1 := app_mono (app_mono hstep (le_refl BOT)) (le_refl BOT)
+      rwa [k_apply, k_apply] at h1
+    rcases eq_top_or_eq_bot_of_le_double_bot hbb with htop | hbot
+    · exact htop.symm
+    · exact absurd ((le_closure _ x).trans_eq hbot |>.antisymm _root_.bot_le) hx
+
+theorem div_eq_closure_comp_k_b :
+    div = closure (Algebra.comp (Algebra.denote .k : Behavior) B) := by
+  apply ext; intro x
+  by_cases hx : x = BOT
+  · subst x
+    rw [div_bot]
+    have hkb : app (Algebra.comp (Algebra.denote .k : Behavior) B) BOT = BOT := by
+      rw [comp_apply]
+      have hbb : app B BOT = BOT := by
+        apply ext; intro g; apply ext; intro z
+        rw [b_eval, bot_apply, bot_apply, bot_apply]
+      rw [hbb, k_bot]
+    exact ((closure_le _ le_rfl hkb.le).antisymm _root_.bot_le).symm
+  · rw [div_eq_top_of_ne_bot hx]
+    let y := app (closure (Algebra.comp (Algebra.denote .k : Behavior) B)) x
+    have hstep : app (Algebra.denote .k : Behavior) (app B y) ≤ y := by
+      simpa only [comp_apply] using map_closure_le
+        (Algebra.comp (Algebra.denote .k : Behavior) B) x
+    have hby : app B y ≤ app y BOT := by
+      have h1 := app_mono hstep (le_refl BOT)
+      rwa [k_apply] at h1
+    have hbb : app y BOT ≤ app (app (app y BOT) BOT) BOT := by
+      have h1 := app_mono (app_mono hby (le_refl BOT)) (le_refl BOT)
+      rwa [b_eval, bot_apply] at h1
+    rcases eq_top_or_eq_bot_of_le_double_bot hbb with htop | hbot
+    · symm
+      apply ext; intro z
+      rw [top_apply]
+      exact (htop.ge.trans (app_mono le_rfl _root_.bot_le)).antisymm' _root_.le_top
+    · have hy0 : y = BOT := by
+        have h1 : app (app B y) I ≤ app BOT I := app_mono (hby.trans_eq hbot) le_rfl
+        rw [bot_apply] at h1
+        have hy_le : y ≤ BOT := by
+          apply le_of_app_le; intro z
+          have h2 := app_mono h1 (le_refl z)
+          rw [bot_apply]
+          rwa [b_eval, identity_apply, bot_apply] at h2
+        exact hy_le.antisymm _root_.bot_le
+      exact absurd ((le_closure _ x).trans_eq hy0 |>.antisymm _root_.bot_le) hx
 
 end Hstar.Observation.Behavior

@@ -2159,4 +2159,79 @@ theorem isPolyGen_comp_eq_div_symm {g h : Behavior}
   intro j ⟨i, hij, hab⟩
   exact hdiv i ⟨j, hij.symm, hab.symm⟩
 
+theorem comp_closedFixedPoint_universe :
+    Algebra.comp (Algebra.denote .closureFixedPoint : Behavior)
+        (Algebra.denote .closure : Behavior) =
+      (Algebra.denote .closureFixedPoint : Behavior) := by
+  apply ext; intro f
+  rw [Behavior.comp_apply, TypeConstruction.closureFixedPoint_apply,
+    TypeConstruction.closureFixedPoint_apply]
+  change TypeConstruction.closedFixedPoint (closure f) = TypeConstruction.closedFixedPoint f
+  apply le_antisymm
+  · exact TypeConstruction.closedFixedPoint_le (TypeConstruction.isClosure_closedFixedPoint f)
+      (closure_le f le_rfl (TypeConstruction.closedFixedPoint_prefixed f))
+  · rw [← TypeConstruction.closureFixedPoint_apply, ← TypeConstruction.closureFixedPoint_apply]
+    exact app_mono le_rfl (behavior_le_closure f)
+
+theorem comp_closedFixedPoint_s_b :
+    Algebra.comp (Algebra.denote .closureFixedPoint : Behavior)
+        (app (Algebra.denote .s : Behavior) (Algebra.denote .b : Behavior)) =
+      (Algebra.denote .closureFixedPoint : Behavior) := by
+  apply ext; intro f
+  rw [Behavior.comp_apply, TypeConstruction.closureFixedPoint_apply,
+    TypeConstruction.closureFixedPoint_apply]
+  apply le_antisymm
+  · apply TypeConstruction.closedFixedPoint_le (TypeConstruction.isClosure_closedFixedPoint f)
+    rw [subs_apply]
+    change Algebra.comp (TypeConstruction.closedFixedPoint f)
+        (app f (TypeConstruction.closedFixedPoint f)) ≤
+      TypeConstruction.closedFixedPoint f
+    calc Algebra.comp (TypeConstruction.closedFixedPoint f)
+          (app f (TypeConstruction.closedFixedPoint f))
+        ≤ Algebra.comp (TypeConstruction.closedFixedPoint f)
+          (TypeConstruction.closedFixedPoint f) :=
+          Algebra.comp_mono le_rfl (TypeConstruction.closedFixedPoint_prefixed f)
+      _ = TypeConstruction.closedFixedPoint f := by
+          have hcl := TypeConstruction.isClosure_closedFixedPoint f
+          apply ext; intro x; rw [Behavior.comp_apply]; exact hcl.idempotent x
+  · apply TypeConstruction.closedFixedPoint_le (TypeConstruction.isClosure_closedFixedPoint _)
+    let u := TypeConstruction.closedFixedPoint
+      (app (app (Algebra.denote .s : Behavior) (Algebra.denote .b : Behavior)) f)
+    have hstep : Algebra.comp u (app f u) ≤ u := by
+      have h := TypeConstruction.closedFixedPoint_prefixed
+        (app (app (Algebra.denote .s : Behavior) (Algebra.denote .b : Behavior)) f)
+      rw [subs_apply] at h
+      exact h
+    calc app f u = Algebra.comp I (app f u) := (Algebra.identity_comp _).symm
+      _ ≤ Algebra.comp u (app f u) :=
+          Algebra.comp_mono (TypeConstruction.isClosure_closedFixedPoint _).identity_le le_rfl
+      _ ≤ u := hstep
+
+theorem tran_intersection_wb_id :
+    app (app (Algebra.denote .c)
+          (app (Algebra.denote .intersection : Behavior)
+            (app (Algebra.denote .w) (Algebra.denote .b))))
+        I =
+      (Algebra.denote .closureFixedPoint : Behavior) := by
+  apply ext; intro f
+  rw [tran_apply, intersection_apply, TypeConstruction.closureFixedPoint_apply]
+  apply le_antisymm
+  · apply closure_le _ (TypeConstruction.isClosure_closedFixedPoint f).identity_le
+    rw [sup_app, wb_app]
+    refine sup_le ?_ (TypeConstruction.closedFixedPoint_prefixed f)
+    apply le_of_app_le; intro x; rw [Behavior.comp_apply]
+    exact (TypeConstruction.isClosure_closedFixedPoint f).idempotent x |>.le
+  · let t := app (closure (app (Algebra.denote .w) (Algebra.denote .b) ⊔ f)) I
+    have ht : app (app (Algebra.denote .w) (Algebra.denote .b) ⊔ f) t ≤ t := map_closure_le _ I
+    rw [sup_app, wb_app] at ht
+    have hI : I ≤ t := le_closure _ I
+    have hcomp : Algebra.comp t t ≤ t := le_sup_left.trans ht
+    have hcl : IsClosure t :=
+      TypeConstruction.isClosure_of_extensive_idempotent
+        (fun x => by simpa only [Behavior.identity_apply] using app_mono hI (le_refl x))
+        (fun x => le_antisymm
+          (by simpa only [Behavior.comp_apply] using app_mono hcomp (le_refl x))
+          (by simpa only [Behavior.identity_apply] using app_mono hI (le_refl (app t x))))
+    exact TypeConstruction.closedFixedPoint_le hcl (le_sup_right.trans ht)
+
 end Hstar.Pomagma.GenericTypes

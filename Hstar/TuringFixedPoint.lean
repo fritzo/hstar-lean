@@ -39,62 +39,58 @@ private theorem turing_contract {n : Nat} {f : Code} {args : List Code}
   cases h with | i h =>
   exact ⟨_, by omega, .app h⟩
 
-/-- Adding arbitrary outer wrappers `w` around subterms. -/
-private inductive Wrap (w : Code) : Code → Code → Prop where
-  | refl (t : Code) : Wrap w t t
-  | wrap {t u : Code} : Wrap w t u → Wrap w t (.app w u)
-  | app {f f' x x' : Code} : Wrap w f f' → Wrap w x x' → Wrap w (.app f x) (.app f' x')
+/-- Adding arbitrary outer wrappers `w` or `u` around subterms. -/
+private inductive Wrap (w u : Code) : Code → Code → Prop where
+  | refl (t : Code) : Wrap w u t t
+  | wrapW {t t' : Code} : Wrap w u t t' → Wrap w u t (.app w t')
+  | wrapU {t t' : Code} : Wrap w u t t' → Wrap w u t (.app u t')
+  | app {f f' x x' : Code} : Wrap w u f f' → Wrap w u x x' → Wrap w u (.app f x) (.app f' x')
 
-private inductive WrapBase (w : Code) : Code → Code → Prop where
-  | refl (t : Code) : WrapBase w t t
-  | app {f f' x x' : Code} : Wrap w f f' → Wrap w x x' → WrapBase w (.app f x) (.app f' x')
+private inductive WrapBase (w u : Code) : Code → Code → Prop where
+  | refl (t : Code) : WrapBase w u t t
+  | app {f f' x x' : Code} : Wrap w u f f' → Wrap w u x x' → WrapBase w u (.app f x) (.app f' x')
 
-private theorem Wrap.list_refl (w : Code) : ∀ xs : List Code, List.Forall₂ (Wrap w) xs xs
+private theorem Wrap.list_refl (w u : Code) : ∀ xs : List Code, List.Forall₂ (Wrap w u) xs xs
   | [] => .nil
-  | x :: xs => .cons (.refl x) (Wrap.list_refl w xs)
+  | x :: xs => .cons (.refl x) (Wrap.list_refl w u xs)
 
-private theorem probe_wrap_step {w : Code}
-    (hw_step : ∀ x y args, Probe x (.app w y :: args) → Probe (.app w x) (y :: args))
-    (hw_top : ∀ x, Probe x [] → Probe (.app w x) [])
-    {args rest : List Code} {u : Code}
-    (hs : List.Forall₂ (Wrap w) args rest)
-    (ih : ∀ {rest'}, List.Forall₂ (Wrap w) args rest' → Probe u rest') :
-    Probe (.app w u) rest := by
-  cases hs with
-  | nil => exact hw_top u (ih .nil)
-  | cons hy hys => exact hw_step u _ _ (ih (.cons (.wrap hy) hys))
-
-private theorem wrap_elim {w : Code}
-    (hw_step : ∀ x y args, Probe x (.app w y :: args) → Probe (.app w x) (y :: args))
-    (hw_top : ∀ x, Probe x [] → Probe (.app w x) [])
-    {t u : Code} {args rest : List Code} (ht : Wrap w t u)
-    (hs : List.Forall₂ (Wrap w) args rest)
-    (hbase : ∀ {u' rest'}, WrapBase w t u' → List.Forall₂ (Wrap w) args rest' → Probe u' rest') :
-    Probe u rest := by
+private theorem wrap_elim {w u : Code}
+    (hw : ∀ {args rest} t, List.Forall₂ (Wrap w u) args rest →
+      (∀ {rest'}, List.Forall₂ (Wrap w u) args rest' → Probe t rest') → Probe (.app w t) rest)
+    (hu : ∀ {args rest} t, List.Forall₂ (Wrap w u) args rest →
+      (∀ {rest'}, List.Forall₂ (Wrap w u) args rest' → Probe t rest') → Probe (.app u t) rest)
+    {t t' : Code} {args rest : List Code} (ht : Wrap w u t t')
+    (hs : List.Forall₂ (Wrap w u) args rest)
+    (hbase : ∀ {t'' rest'}, WrapBase w u t t'' → List.Forall₂ (Wrap w u) args rest' →
+      Probe t'' rest') :
+    Probe t' rest := by
   induction ht generalizing rest with
   | refl => exact hbase (.refl _) hs
   | app hf hx => exact hbase (.app hf hx) hs
-  | wrap _ ih => exact probe_wrap_step hw_step hw_top hs (fun hs' => ih hs' hbase)
+  | wrapW _ ih => exact hw _ hs (fun hs' => ih hs' hbase)
+  | wrapU _ ih => exact hu _ hs (fun hs' => ih hs' hbase)
 
-private theorem Succeeds.wrap_transfer {w : Code}
-    (hw_step : ∀ x y args, Probe x (.app w y :: args) → Probe (.app w x) (y :: args))
-    (hw_top : ∀ x, Probe x [] → Probe (.app w x) [])
+private theorem Succeeds.wrap_transfer {w u : Code}
+    (hw : ∀ {args rest} t, List.Forall₂ (Wrap w u) args rest →
+      (∀ {rest'}, List.Forall₂ (Wrap w u) args rest' → Probe t rest') → Probe (.app w t) rest)
+    (hu : ∀ {args rest} t, List.Forall₂ (Wrap w u) args rest →
+      (∀ {rest'}, List.Forall₂ (Wrap w u) args rest' → Probe t rest') → Probe (.app u t) rest)
     {t : Code} {args : List Code} (h : Succeeds t args) :
-    ∀ {u rest}, Wrap w t u → List.Forall₂ (Wrap w) args rest → Probe u rest := by
+    ∀ {t' rest}, Wrap w u t t' → List.Forall₂ (Wrap w u) args rest → Probe t' rest := by
   induction h with
   | top args =>
     intro u rest ht hs
-    refine wrap_elim hw_step hw_top ht hs fun hb _ => ?_
+    refine wrap_elim hw hu ht hs fun hb _ => ?_
     cases hb with | refl => exact ⟨0, .top _⟩
   | app _ ih =>
     intro u rest ht hs
-    refine wrap_elim hw_step hw_top ht hs fun hb hs => ?_
+    refine wrap_elim hw hu ht hs fun hb hs => ?_
     cases hb with
     | refl => exact (probe_app _ _ _).mpr (ih (.refl _) (.cons (.refl _) hs))
     | app hf hx => exact (probe_app _ _ _).mpr (ih hf (.cons hx hs))
   | s _ ih =>
     intro u rest ht hs
-    refine wrap_elim hw_step hw_top ht hs fun hb hs => ?_
+    refine wrap_elim hw hu ht hs fun hb hs => ?_
     cases hb with
     | refl =>
       cases hs with | cons hf hs => cases hs with | cons hg hs => cases hs with | cons hx hs =>
@@ -102,7 +98,7 @@ private theorem Succeeds.wrap_transfer {w : Code}
         exact ⟨k, .s hk⟩
   | k _ ih =>
     intro u rest ht hs
-    refine wrap_elim hw_step hw_top ht hs fun hb hs => ?_
+    refine wrap_elim hw hu ht hs fun hb hs => ?_
     cases hb with
     | refl =>
       cases hs with | cons hx hs => cases hs with | cons _ hs =>
@@ -110,7 +106,7 @@ private theorem Succeeds.wrap_transfer {w : Code}
         exact ⟨k, .k hk⟩
   | i _ ih =>
     intro u rest ht hs
-    refine wrap_elim hw_step hw_top ht hs fun hb hs => ?_
+    refine wrap_elim hw hu ht hs fun hb hs => ?_
     cases hb with
     | refl =>
       cases hs with | cons hx hs =>
@@ -118,7 +114,7 @@ private theorem Succeeds.wrap_transfer {w : Code}
         exact ⟨k, .i hk⟩
   | b _ ih =>
     intro u rest ht hs
-    refine wrap_elim hw_step hw_top ht hs fun hb hs => ?_
+    refine wrap_elim hw hu ht hs fun hb hs => ?_
     cases hb with
     | refl =>
       cases hs with | cons hf hs => cases hs with | cons hg hs => cases hs with | cons hx hs =>
@@ -126,7 +122,7 @@ private theorem Succeeds.wrap_transfer {w : Code}
         exact ⟨k, .b hk⟩
   | w _ ih =>
     intro u rest ht hs
-    refine wrap_elim hw_step hw_top ht hs fun hb hs => ?_
+    refine wrap_elim hw hu ht hs fun hb hs => ?_
     cases hb with
     | refl =>
       cases hs with | cons hf hs => cases hs with | cons hx hs =>
@@ -134,7 +130,7 @@ private theorem Succeeds.wrap_transfer {w : Code}
         exact ⟨k, .w hk⟩
   | j_left _ ih =>
     intro u rest ht hs
-    refine wrap_elim hw_step hw_top ht hs fun hb hs => ?_
+    refine wrap_elim hw hu ht hs fun hb hs => ?_
     cases hb with
     | refl =>
       cases hs with | cons hx hs => cases hs with | cons _ hs =>
@@ -142,7 +138,7 @@ private theorem Succeeds.wrap_transfer {w : Code}
         exact ⟨k, .j_left hk⟩
   | j_right _ ih =>
     intro u rest ht hs
-    refine wrap_elim hw_step hw_top ht hs fun hb hs => ?_
+    refine wrap_elim hw hu ht hs fun hb hs => ?_
     cases hb with
     | refl =>
       cases hs with | cons _ hs => cases hs with | cons hy hs =>
@@ -224,6 +220,13 @@ theorem leastFixedPoint_cb : app Y (app C B) = I := by
       have h3 : Probe (.app w x) [.top] := hw_step x .top [] h2
       exact (probe_nil _).mpr ((converges_app_top (.app w x)).mp
         ((probe_nil _).mp ((probe_app (.app w x) .top []).mpr h3)))
+    have hw_elim : ∀ {args rest} t, List.Forall₂ (Wrap w w) args rest →
+        (∀ {rest'}, List.Forall₂ (Wrap w w) args rest' → Probe t rest') →
+        Probe (.app w t) rest := by
+      intro args rest t hs ih
+      cases hs with
+      | nil => exact hw_top t (ih .nil)
+      | cons hy hys => exact hw_step t _ _ (ih (.cons (.wrapW hy) hys))
     apply le_of_app_le
     intro x
     rw [identity_apply, ← hw]
@@ -231,7 +234,121 @@ theorem leastFixedPoint_cb : app Y (app C B) = I := by
     rw [app_ofCode, ofCode_le]
     apply ProbeLess.contextual
     intro args ⟨k, hk⟩
-    obtain ⟨m, hm⟩ := hk.wrap_transfer hw_step hw_top (.wrap (.refl x)) (Wrap.list_refl w _)
+    obtain ⟨m, hm⟩ := hk.wrap_transfer hw_elim hw_elim (.wrapW (.refl x)) (Wrap.list_refl w w _)
+    refine ⟨k + m, ?_⟩
+    have hrep : List.replicate k Code.top ++ List.replicate m Code.top =
+        List.replicate (k + m) Code.top := by
+      induction k with
+      | zero => simp
+      | succ k _ => simp [List.replicate_succ, Nat.succ_add]
+    simpa only [List.append_assoc, hrep] using hm
+
+/-- Pointwise fixed point of `S f` equals `Y ∘ f`. -/
+theorem leastFixedPoint_comp_s :
+    Algebra.comp Y S = app B Y := by
+  apply ext; intro f
+  rw [comp_apply, leastFixedPoint_apply]
+  change fixed (app S f) = Algebra.comp Y f
+  apply le_antisymm
+  · apply fixed_le
+    apply le_of_eq; apply ext; intro x
+    rw [subs_apply, comp_apply, leastFixedPoint_apply, ← fixed_unfold]
+  · apply le_of_app_le; intro x
+    rw [comp_apply, leastFixedPoint_apply]
+    apply fixed_le
+    have h := congrArg (app · x) (fixed_unfold (app S f)).symm
+    rw [subs_apply] at h
+    exact h.le
+
+/-- `Y (C B ∘ B)` equals the identity combinator `I` in `H*`. -/
+theorem leastFixedPoint_comp_cb_b : app Y (Algebra.comp (app C B) B) = I := by
+  rw [leastFixedPoint_apply]
+  apply le_antisymm
+  · apply fixed_le
+    apply le_of_eq; apply ext; intro g; apply ext; intro x
+    rw [comp_apply, cb_app, comp_apply]
+    change app g (Algebra.comp I x) = app (app I g) x
+    rw [Algebra.identity_comp, identity_apply]
+  · obtain ⟨w, hw⟩ := ofCode_surjective (fixed (Algebra.comp (app C B) B))
+    let u : Code := .app .compose w
+    have hu_eq : ofCode u = app B (ofCode w) := by
+      change app (ofCode .compose) (ofCode w) = _
+      rw [primitive_b_eq]
+    have hstep_w (x y : Behavior) :
+        app (app (ofCode w) x) y = app x (app (ofCode u) y) := by
+      rw [hu_eq, hw]
+      conv_lhs => rw [fixed_unfold (Algebra.comp (app C B) B)]
+      rw [← hw, comp_apply, cb_app, comp_apply]
+    have hstep_u (x y : Behavior) :
+        app (app (ofCode u) x) y = app (ofCode w) (app x y) := by
+      rw [hu_eq, b_eval]
+    have htop_w : app (ofCode w) Top.top = Top.top := by
+      apply ext; intro y
+      rw [hstep_w, top_apply, top_apply]
+    have htop_u : app (ofCode u) Top.top = Top.top := by
+      apply ext; intro y
+      rw [hstep_u, top_apply, htop_w]
+    have hw_step (x y : Code) (args : List Code) :
+        Probe x (.app u y :: args) → Probe (.app w x) (y :: args) := by
+      have heq : ofCode (.app x (.app u y)) = ofCode (.app (.app w x) y) := by
+        simp only [← app_ofCode]
+        exact (hstep_w (ofCode x) (ofCode y)).symm
+      intro h
+      exact (probe_app (.app w x) y args).mp
+        ((equiv_of_eq heq).1.probes args ((probe_app x (.app u y) args).mpr h))
+    have hu_step (x y : Code) (args : List Code) :
+        Probe (.app w (.app x y)) args → Probe (.app u x) (y :: args) := by
+      have heq : ofCode (.app w (.app x y)) = ofCode (.app (.app u x) y) := by
+        simp only [← app_ofCode]
+        exact (hstep_u (ofCode x) (ofCode y)).symm
+      intro h
+      exact (probe_app (.app u x) y args).mp ((equiv_of_eq heq).1.probes args h)
+    have hw_top (x : Code) (hx : Probe x []) : Probe (.app w x) [] := by
+      have h1 : Probe (.app x .top) [] :=
+        (probe_nil _).mpr ((converges_app_top x).mpr ((probe_nil x).mp hx))
+      have heq : ofCode (.app x .top) = ofCode (.app x (.app u .top)) := by
+        change app (ofCode x) Top.top = app (ofCode x) (app (ofCode u) Top.top)
+        rw [htop_u]
+      have h2 : Probe x [.app u .top] :=
+        (probe_app x (.app u .top) []).mp ((equiv_of_eq heq).1.probes [] h1)
+      have h3 : Probe (.app w x) [.top] := hw_step x .top [] h2
+      exact (probe_nil _).mpr ((converges_app_top (.app w x)).mp
+        ((probe_nil _).mp ((probe_app (.app w x) .top []).mpr h3)))
+    have hu_top (x : Code) (hx : Probe x []) : Probe (.app u x) [] := by
+      have h1 : Probe (.app x .top) [] :=
+        (probe_nil _).mpr ((converges_app_top x).mpr ((probe_nil x).mp hx))
+      have h2 : Probe (.app w (.app x .top)) [] := hw_top (.app x .top) h1
+      have h3 : Probe (.app u x) [.top] := hu_step x .top [] h2
+      exact (probe_nil _).mpr ((converges_app_top (.app u x)).mp
+        ((probe_nil _).mp ((probe_app (.app u x) .top []).mpr h3)))
+    have hw_elim : ∀ {args rest} t, List.Forall₂ (Wrap w u) args rest →
+        (∀ {rest'}, List.Forall₂ (Wrap w u) args rest' → Probe t rest') →
+        Probe (.app w t) rest := by
+      intro args rest t hs ih
+      cases hs with
+      | nil => exact hw_top t (ih .nil)
+      | cons hy hys => exact hw_step t _ _ (ih (.cons (.wrapU hy) hys))
+    have hu_elim : ∀ {args rest} t, List.Forall₂ (Wrap w u) args rest →
+        (∀ {rest'}, List.Forall₂ (Wrap w u) args rest' → Probe t rest') →
+        Probe (.app u t) rest := by
+      intro args rest t hs ih
+      cases hs with
+      | nil => exact hu_top t (ih .nil)
+      | cons hy hys =>
+        cases hys with
+        | nil =>
+          exact hu_step t _ [] (hw_top (.app t _) ((probe_app t _ []).mpr (ih (.cons hy .nil))))
+        | cons hz hzs =>
+          exact hu_step t _ (_ :: _) (hw_step (.app t _) _ _
+            ((probe_app t _ _).mpr (ih (.cons hy (.cons (.wrapU hz) hzs)))))
+    apply le_of_app_le
+    intro x
+    rw [identity_apply, ← hw]
+    obtain ⟨x, rfl⟩ := ofCode_surjective x
+    rw [app_ofCode, ofCode_le]
+    apply ProbeLess.contextual
+    intro args ⟨k, hk⟩
+    obtain ⟨m, hm⟩ := hk.wrap_transfer hw_elim hu_elim (.wrapW (.refl x)) (Wrap.list_refl w u _)
     refine ⟨k + m, ?_⟩
     have hrep : List.replicate k Code.top ++ List.replicate m Code.top =
         List.replicate (k + m) Code.top := by
