@@ -204,6 +204,72 @@ info: 'Hstar.Diffusion.fair_test_retention_times' depends on axioms: [propext, C
 -/
 #guard_msgs in
 #print axioms Hstar.Diffusion.fair_test_retention_times
+/--
+info: @Hstar.ReversibleChain.quotient_edgeLift : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α),
+  C.edgeLift.quotient C.edgeSource ⋯ = C
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.quotient_edgeLift
+/--
+info: 'Hstar.ReversibleChain.quotient_edgeLift' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.quotient_edgeLift
+/--
+info: Hstar.Diffusion.exists_churchProduct_walk : ∀ (n : ℕ),
+  have C := Hstar.ReversibleChain.uniformProduct (fun x => Hstar.Diffusion.fairBit) n;
+  ∃ read,
+    (∀ (e f : C.PositiveEdge),
+        Hstar.Algebra.denote (read e) = Hstar.Algebra.denote (read f) ↔ C.edgeSource e = C.edgeSource f) ∧
+      (∀ (e f : C.PositiveEdge), e ≠ f → 0 < C.edgeLift.flow e f → (read e).SingleLeafEdit (read f)) ∧
+        C.edgeLift.quotient C.edgeSource ⋯ = C
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.exists_churchProduct_walk
+/--
+info: 'Hstar.Diffusion.exists_churchProduct_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.exists_churchProduct_walk
+/--
+info: Hstar.Diffusion.no_leafEditPath_between_direct_tuples : ∀ (n : ℕ)
+  (tests : Hstar.ReversibleChain.ProductState (fun x => Bool) n),
+  ¬Relation.ReflTransGen Hstar.Term.SingleLeafEdit (Hstar.Diffusion.boolTuple (n + 1) (false, tests))
+      (Hstar.Diffusion.boolTuple (n + 1) (true, tests))
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.no_leafEditPath_between_direct_tuples
+/--
+info: 'Hstar.Diffusion.no_leafEditPath_between_direct_tuples' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.no_leafEditPath_between_direct_tuples
+/--
+info: Hstar.Diffusion.church_product_retention_times : ∀ (n : ℕ),
+  have C := Hstar.ReversibleChain.uniformProduct (fun x => Hstar.Diffusion.fairBit) (n + 1);
+  ((C.edgeLift.quotient C.edgeSource ⋯).fixedSecond (Hstar.Diffusion.allPassing n)).hittingTime {true} false =
+      2 * (↑n + 2) ∧
+    (C.redraw.fixedSecond (Hstar.Diffusion.allPassing n)).hittingTime {true} false = 2 ^ (n + 2)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.church_product_retention_times
+/--
+info: 'Hstar.Diffusion.church_product_retention_times' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.church_product_retention_times
+/--
+info: Hstar.Diffusion.church_product_retention_gap : ∀ (n : ℕ),
+  have C := Hstar.ReversibleChain.uniformProduct (fun x => Hstar.Diffusion.fairBit) (n + 1);
+  ↑(1 / (↑n + 2)) ≤ ((C.edgeLift.quotient C.edgeSource ⋯).fixedSecond (Hstar.Diffusion.allPassing n)).spectralGap
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.church_product_retention_gap
+/--
+info: 'Hstar.Diffusion.church_product_retention_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.church_product_retention_gap
 
 /-! ## Finite-chain mixing -/
 
@@ -316,6 +382,21 @@ info: 'Hstar.Observation.Behavior.BoolCastExample.strict_bool_quotient' depends 
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.BoolCastExample.strict_bool_quotient
+/--
+info: Hstar.Observation.Behavior.BoolCastExample.bool_quotient_oneStepDistance : (∀ (b : Bool),
+    Hstar.Observation.Behavior.BoolCastExample.oneStepDistance Hstar.Observation.Behavior.BoolCastExample.projected b ≤
+      1 / 4) ∧
+  1 / 4 < Hstar.Observation.Behavior.BoolCastExample.oneStepDistance Hstar.Observation.Behavior.BoolCastExample.raw 0
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.BoolCastExample.bool_quotient_oneStepDistance
+/--
+info: 'Hstar.Observation.Behavior.BoolCastExample.bool_quotient_oneStepDistance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.BoolCastExample.bool_quotient_oneStepDistance
 /--
 info: Hstar.Observation.Behavior.weightedProbe_injective : ∀ (w : List Hstar.Observation.Code → ℝ),
   (∀ (args : List Hstar.Observation.Code), 0 < w args) → Function.Injective (Hstar.Observation.Behavior.weightedProbe w)

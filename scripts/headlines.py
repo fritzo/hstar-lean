@@ -28,6 +28,11 @@ SECTIONS = [
         "Hstar.ReversibleChain.quotient_compares_coordinateProduct",
         "Hstar.ReversibleChain.fixedSecond_redraw_vs_coordinate_hitting",
         "Hstar.Diffusion.fair_test_retention_times",
+        "Hstar.ReversibleChain.quotient_edgeLift",
+        "Hstar.Diffusion.exists_churchProduct_walk",
+        "Hstar.Diffusion.no_leafEditPath_between_direct_tuples",
+        "Hstar.Diffusion.church_product_retention_times",
+        "Hstar.Diffusion.church_product_retention_gap",
     ]),
     ("Finite-chain mixing", [
         "Hstar.ReversibleChain.variance_iterate_lazyStep_le_exp",
@@ -38,6 +43,7 @@ SECTIONS = [
     ("Definable closure and observation", [
         "Hstar.Observation.Behavior.closureQuotient_constants",
         "Hstar.Observation.Behavior.BoolCastExample.strict_bool_quotient",
+        "Hstar.Observation.Behavior.BoolCastExample.bool_quotient_oneStepDistance",
         "Hstar.Observation.Behavior.weightedProbe_injective",
         "Hstar.Observation.Behavior.observationalKernel_posSemidef",
     ]),

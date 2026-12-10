@@ -65,6 +65,18 @@ provides only a lower estimate on the conditioned rate. Rare targets can
 have large hitting times even in chains with a large gap.
 [Exact hitting-time comparison](../Hstar/Diffusion/ProductSearchExample.lean)
 
+The same rates hold for a constructed walk on Church tuple representatives.
+An oriented product edge has its stationary flow as mass. Reversing an edge
+between distinct tuples edits one leaf in the changing slot and leaves the
+other slots verbatim. The
+contextual quotient forgets the orientation label and returns the source
+tuple. Its kernel is exactly the product kernel, and after retaining `k`
+tests it has gap at least `1/(k+1)`. The raw representatives are labelled
+by oriented edges and their masses are chosen for this construction. For
+the two direct tuple encodings, a path of leaf edits alone cannot connect
+the two free-bit values because their application counts differ.
+[Oriented edge chain](../Hstar/ForMathlib/MarkovEdgeLift.lean) · [Church tuple realization and separation](../Hstar/Diffusion/ChurchProductWalk.lean)
+
 ## Mixing bounds
 
 Write `a` for a nonnegative lower bound on the spectral gap. For `n`
@@ -92,7 +104,9 @@ fixed point of the closure. The chain on the represented image inherits
 quotient monotonicity. A three-state example realizes the two Boolean-cast
 fibers on join, TOP, and bottom. The original gap is at most `3/16` and
 the quotient gap is at least `3/4`. From stationarity, the mean time to
-the bottom fiber drops from `16/3` to `8/3`.
+the bottom fiber drops from `16/3` to `8/3`. After one step, either quotient
+start is within `1/4` of stationarity in total variation, while the raw
+start at join is still farther away.
 [Closure quotient and strict example](../Hstar/Diffusion/ClosureQuotient.lean)
 
 Solvability after applying a finite argument list gives one coordinate of
@@ -111,6 +125,8 @@ lake env leanchecker --fresh Hstar.ForMathlib.MarkovProductEntropy
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovProductCondition
 lake env leanchecker --fresh Hstar.Diffusion.CompositionalWalk
 lake env leanchecker --fresh Hstar.Diffusion.ProductSearchExample
+lake env leanchecker --fresh Hstar.ForMathlib.MarkovEdgeLift
+lake env leanchecker --fresh Hstar.Diffusion.ChurchProductWalk
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovMixing
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovEntropyDecay
 lake env leanchecker --fresh Hstar.Diffusion.ClosureQuotient

@@ -66,6 +66,34 @@ theorem fixedSecond_kernel_ne [Nonempty α] (P : ReversibleChain (α × β)) (b 
     (testWeight {y : α × β | y.2 = b} (a', b) / testWeight {y : α × β | y.2 = b} (a, b)) = _
   simp only [one, div_one, min_self, mul_one]
 
+/-- The conditional mass of the first coordinate is unchanged by fixing
+the second coordinate of a product. -/
+theorem fixedSecond_coordinateProduct_mass [Nonempty α] {t : ℝ} (ht : 0 ≤ t) (ht₁ : t ≤ 1)
+    (b : β) (a : α) : (fixedSecond (C.coordinateProduct D t ht ht₁) b).mass a = C.mass a := by
+  classical
+  rw [fixedSecond, reweightOn_mass]
+  have weight (x : α × β) : testWeight {x | x.2 = b} x = if x.2 = b then 1 else 0 := by
+    simp only [testWeight, Set.mem_ofPred_eq]
+  change C.mass a * D.mass b * testWeight {x : α × β | x.2 = b} (a, b) /
+    (C.coordinateProduct D t ht ht₁).mean (testWeight {x : α × β | x.2 = b}) = _
+  rw [C.coordinateProduct_mean D ht ht₁]
+  simp only [weight, ite_true, mul_one, mean, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
+    ← Finset.sum_mul, C.mass_sum, one_mul, mul_div_cancel_right₀ _ (D.mass_pos b).ne']
+
+/-- On a fixed second coordinate, a redraw of the first coordinate gives
+the complete-graph flow multiplied by its selection probability. -/
+theorem fixedSecond_redraw_coordinateProduct_flow_ne [Nonempty α] {t : ℝ} (ht : 0 ≤ t) (ht₁ : t ≤ 1)
+    (b : β) {a a' : α} (different : a ≠ a') :
+    (fixedSecond (C.redraw.coordinateProduct D t ht ht₁) b).flow a a' = t * (C.mass a * C.mass a') := by
+  let sliced := fixedSecond (C.redraw.coordinateProduct D t ht ht₁) b
+  change sliced.flow a a' = _
+  rw [← sliced.mass_mul_kernel, show sliced.mass a = C.mass a from
+      C.redraw.fixedSecond_coordinateProduct_mass D ht ht₁ b a,
+    show sliced.kernel a a' = _ from fixedSecond_kernel_ne _ _ different, kernel]
+  classical
+  simp only [coordinateProduct, redraw, ite_eq_right different, ite_true, mul_zero, add_zero]
+  field_simp [(C.mass_pos a).ne', (D.mass_pos b).ne']
+
 section Hitting
 
 variable [DecidableEq α]

@@ -164,5 +164,25 @@ theorem strict_bool_quotient :
   · norm_num [mean, mass_projected, rawHitting, classHitting, raw, fillDiagonal,
       Fin.sum_univ_three]
 
+/-- Total variation from stationarity after one step from `x`. -/
+noncomputable def oneStepDistance {σ : Type*} [Fintype σ] (C : ReversibleChain σ) (x : σ) : ℝ :=
+  (∑ y, |C.kernel x y - C.mass y|) / 2
+
+/-- The quotient has mixed to within one quarter in one step from either
+start. The raw walk from the join term is still farther away. -/
+theorem bool_quotient_oneStepDistance :
+    (∀ b, oneStepDistance projected b ≤ 1 / 4) ∧ 1 / 4 < oneStepDistance raw 0 := by
+  have crossFalse := flow_projected false true (by decide)
+  have crossTrue := flow_projected true false (by decide)
+  have falseRow := projected.flow_sum false
+  have trueRow := projected.flow_sum true
+  simp only [Fintype.sum_bool, crossFalse, crossTrue, mass_projected, Bool.false_eq_true, ite_false, ite_true] at falseRow trueRow
+  have diagFalse : projected.flow false false = 1 / 2 := by linarith
+  have diagTrue : projected.flow true true = 1 / 6 := by linarith
+  refine ⟨fun b => ?_, ?_⟩
+  · cases b <;> norm_num [oneStepDistance, Fintype.sum_bool, kernel, mass_projected, crossFalse, crossTrue,
+      diagFalse, diagTrue, abs_of_nonpos, abs_of_nonneg]
+  · norm_num [oneStepDistance, kernel, raw, rawFlow, fillDiagonal, Fin.sum_univ_three, abs_of_nonpos, abs_of_nonneg]
+
 end BoolCastExample
 end Hstar.Observation.Behavior
