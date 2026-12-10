@@ -10,6 +10,417 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## Behavioral metric and local search -/
+
+section
+local notation "TOP" => Top.top
+
+/--
+info: Hstar.Observation.Behavior.le_iff_lhsAccepts : ∀ (x y : Hstar.Observation.Behavior),
+  x ≤ y ↔ ∀ (c : Hstar.Term), Hstar.Observation.Behavior.lhsAccepts c x → Hstar.Observation.Behavior.lhsAccepts c y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.le_iff_lhsAccepts
+/--
+info: 'Hstar.Observation.Behavior.le_iff_lhsAccepts' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.le_iff_lhsAccepts
+/--
+info: @Hstar.Diffusion.GrammarWeights.directedDist_eq_zero_iff : ∀ {G : Hstar.Diffusion.GrammarWeights},
+  4 * G.app * G.leafWeight ≤ 1 → ∀ (x y : Hstar.Observation.Behavior), G.directedDist x y = 0 ↔ x ≤ y
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.directedDist_eq_zero_iff
+/--
+info: 'Hstar.Diffusion.GrammarWeights.directedDist_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.directedDist_eq_zero_iff
+/--
+info: @Hstar.Diffusion.GrammarWeights.behavioralMetric : {G : Hstar.Diffusion.GrammarWeights} →
+  4 * G.app * G.leafWeight ≤ 1 → MetricSpace Hstar.Observation.Behavior
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.behavioralMetric
+/--
+info: 'Hstar.Diffusion.GrammarWeights.behavioralMetric' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.behavioralMetric
+/--
+info: @Hstar.Diffusion.GrammarWeights.behavioralDist_sup_le : ∀ {G : Hstar.Diffusion.GrammarWeights},
+  4 * G.app * G.leafWeight ≤ 1 →
+    ∀ {x u target : Hstar.Observation.Behavior},
+      x ≤ target → u ≤ target → G.behavioralDist (x ⊔ u) target ≤ G.behavioralDist x target - G.directedDist u x
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.behavioralDist_sup_le
+/--
+info: 'Hstar.Diffusion.GrammarWeights.behavioralDist_sup_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.behavioralDist_sup_le
+/--
+info: @Hstar.Diffusion.GrammarWeights.directedDist_sup_eq_add_mixed : ∀ {G : Hstar.Diffusion.GrammarWeights},
+  4 * G.app * G.leafWeight ≤ 1 →
+    ∀ (x u : Hstar.Observation.Behavior),
+      G.directedDist (x ⊔ u) x =
+        G.directedDist u x +
+          G.probeMass fun c =>
+            Hstar.Observation.Behavior.lhsAccepts c (x ⊔ u) ∧
+              ¬Hstar.Observation.Behavior.lhsAccepts c x ∧ ¬Hstar.Observation.Behavior.lhsAccepts c u
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.directedDist_sup_eq_add_mixed
+/--
+info: 'Hstar.Diffusion.GrammarWeights.directedDist_sup_eq_add_mixed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.directedDist_sup_eq_add_mixed
+/--
+info: @Hstar.Diffusion.GrammarWeights.exists_mixed_probe_bonus_and_false_positive : ∀ {G : Hstar.Diffusion.GrammarWeights},
+  4 * G.app * G.leafWeight ≤ 1 →
+    ∃ x u c,
+      ¬x ≤ u ∧
+        ¬Hstar.Observation.Behavior.lhsAccepts c x ∧
+          ¬Hstar.Observation.Behavior.lhsAccepts c u ∧
+            Hstar.Observation.Behavior.lhsAccepts c (x ⊔ u) ∧
+              G.behavioralDist (x ⊔ u) (x ⊔ u) < G.behavioralDist x (x ⊔ u) - G.directedDist u x ∧
+                G.directedDist x u < G.directedDist (x ⊔ u) u
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.exists_mixed_probe_bonus_and_false_positive
+/--
+info: 'Hstar.Diffusion.GrammarWeights.exists_mixed_probe_bonus_and_false_positive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.exists_mixed_probe_bonus_and_false_positive
+/--
+info: @Hstar.Diffusion.GrammarWeights.exists_bohm_patch_of_smallest_probe : ∀ {G : Hstar.Diffusion.GrammarWeights},
+  4 * G.app * G.leafWeight ≤ 1 →
+    ∀ {x target : Hstar.Observation.Behavior},
+      x ≤ target →
+        x ≠ target →
+          ∃ c b,
+            Hstar.Observation.Behavior.lhsAccepts c target ∧
+              ¬Hstar.Observation.Behavior.lhsAccepts c x ∧
+                (∀ (t : Hstar.Term),
+                    Hstar.Observation.Behavior.lhsAccepts t target →
+                      ¬Hstar.Observation.Behavior.lhsAccepts t x → c.appCount ≤ t.appCount) ∧
+                  Hstar.Bohm.denote Fin.elim0 b ≤ target ∧
+                    G.behavioralDist (x ⊔ Hstar.Bohm.denote Fin.elim0 b) target ≤
+                      G.behavioralDist x target - G.infiniteMass c
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.exists_bohm_patch_of_smallest_probe
+/--
+info: 'Hstar.Diffusion.GrammarWeights.exists_bohm_patch_of_smallest_probe' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.exists_bohm_patch_of_smallest_probe
+/--
+info: @Hstar.Diffusion.GrammarWeights.exists_bohm_patch_chain : ∀ {G : Hstar.Diffusion.GrammarWeights},
+  4 * G.app * G.leafWeight ≤ 1 →
+    ∀ {x target : Hstar.Observation.Behavior},
+      x ≤ target →
+        ∃ patch path,
+          path 0 = x ∧
+            (∀ (n : ℕ), Hstar.Bohm.denote Fin.elim0 (patch n) ≤ target) ∧
+              (∀ (n : ℕ), path (n + 1) = path n ⊔ Hstar.Bohm.denote Fin.elim0 (patch n)) ∧
+                (∀ (n : ℕ), path n ≤ target) ∧
+                  Monotone path ∧ Filter.Tendsto (fun n => G.behavioralDist (path n) target) Filter.atTop (nhds 0)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.exists_bohm_patch_chain
+/--
+info: 'Hstar.Diffusion.GrammarWeights.exists_bohm_patch_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.exists_bohm_patch_chain
+/--
+info: Hstar.Bohm.exists_joinPatch_leafEdit : ∀ (b : Hstar.Bohm 0) (t : Hstar.Term),
+  ∃ u v,
+    u.SingleLeafEdit v ∧
+      Hstar.Algebra.denote u = Hstar.Algebra.denote t ∧
+        Hstar.Algebra.denote v = Hstar.Algebra.denote t ⊔ Hstar.Bohm.denote Fin.elim0 b ∧
+          u.appCount = 2 * t.appCount + b.compile.appCount + 7 ∧ v.appCount = 2 * t.appCount + b.compile.appCount + 7
+-/
+#guard_msgs in
+#check @Hstar.Bohm.exists_joinPatch_leafEdit
+/--
+info: 'Hstar.Bohm.exists_joinPatch_leafEdit' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Bohm.exists_joinPatch_leafEdit
+/--
+info: Hstar.Observation.Behavior.nestedPair_strictMono : StrictMono Hstar.Observation.Behavior.nestedPair
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.nestedPair_strictMono
+/--
+info: 'Hstar.Observation.Behavior.nestedPair_strictMono' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.nestedPair_strictMono
+/--
+info: Hstar.Observation.Behavior.exists_nestedPair_edge_blind_to_budgets : ∀ (probes patches : Finset Hstar.Term),
+  ∃ n ≤ probes.card + patches.card,
+    (∀ c ∈ probes,
+        Hstar.Observation.Behavior.lhsAccepts c (Hstar.Observation.Behavior.nestedPair n) ↔
+          Hstar.Observation.Behavior.lhsAccepts c (Hstar.Observation.Behavior.nestedPair (n + 1))) ∧
+      ∀ t ∈ patches,
+        Hstar.Algebra.denote t ≤ Hstar.Observation.Behavior.nestedPair (n + 1) →
+          Hstar.Algebra.denote t ≤ Hstar.Observation.Behavior.nestedPair n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.exists_nestedPair_edge_blind_to_budgets
+/--
+info: 'Hstar.Observation.Behavior.exists_nestedPair_edge_blind_to_budgets' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.exists_nestedPair_edge_blind_to_budgets
+/--
+info: @Hstar.Diffusion.GrammarWeights.exists_nestedPair_hard_edge : ∀ {G : Hstar.Diffusion.GrammarWeights},
+  4 * G.app * G.leafWeight ≤ 1 →
+    ∀ (k : ℕ),
+      ∃ n ≤ 2 * (Hstar.Term.depthTerms k).card,
+        0 < G.behavioralDist (Hstar.Observation.Behavior.nestedPair n) (Hstar.Observation.Behavior.nestedPair (n + 1)) ∧
+          (G.behavioralDist (Hstar.Observation.Behavior.nestedPair n) (Hstar.Observation.Behavior.nestedPair (n + 1)) ≤
+              G.probeMass fun c => k + 1 ≤ c.appCount) ∧
+            ∀ (t : Hstar.Term),
+              t.appCount ≤ k →
+                Hstar.Algebra.denote t ≤ Hstar.Observation.Behavior.nestedPair (n + 1) →
+                  Hstar.Observation.Behavior.nestedPair n ⊔ Hstar.Algebra.denote t =
+                    Hstar.Observation.Behavior.nestedPair n
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.exists_nestedPair_hard_edge
+/--
+info: 'Hstar.Diffusion.GrammarWeights.exists_nestedPair_hard_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.exists_nestedPair_hard_edge
+/--
+info: @Hstar.Diffusion.GrammarWeights.abs_probeQuery_sub_le_behavioralDist : ∀ {G : Hstar.Diffusion.GrammarWeights},
+  4 * G.app * G.leafWeight ≤ 1 →
+    ∀ (query : Hstar.Term → Bool → ℝ),
+      (∀ (c : Hstar.Term) (b : Bool), query c b ∈ Set.Icc 0 1) →
+        ∀ (x y : Hstar.Observation.Behavior), |G.probeQuery query x - G.probeQuery query y| ≤ G.behavioralDist x y
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.abs_probeQuery_sub_le_behavioralDist
+/--
+info: 'Hstar.Diffusion.GrammarWeights.abs_probeQuery_sub_le_behavioralDist' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.abs_probeQuery_sub_le_behavioralDist
+/--
+info: @Hstar.Diffusion.GrammarWeights.probeMass_appCount_tail_le_geometric : ∀ {G : Hstar.Diffusion.GrammarWeights},
+  4 * G.app * G.leafWeight ≤ 1 →
+    ∀ (k : ℕ), (G.probeMass fun c => k ≤ c.appCount) ≤ 2 * G.leafWeight / G.totalWeight * (4 * G.app * G.leafWeight) ^ k
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.probeMass_appCount_tail_le_geometric
+/--
+info: 'Hstar.Diffusion.GrammarWeights.probeMass_appCount_tail_le_geometric' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.probeMass_appCount_tail_le_geometric
+/--
+info: @Hstar.ReversibleChain.behavioralJumpMean_eq_tsum_dirichlet : ∀ {α : Type u_1} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α) (read : α → Hstar.Observation.Behavior) {G : Hstar.Diffusion.GrammarWeights},
+  4 * G.app * G.leafWeight ≤ 1 →
+    C.behavioralJumpMean read G =
+      ∑' (c : Hstar.Term),
+        2 *
+          C.dirichlet (Hstar.Observation.Behavior.lhsWeightedProbe G c ∘ read)
+            (Hstar.Observation.Behavior.lhsWeightedProbe G c ∘ read)
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.behavioralJumpMean_eq_tsum_dirichlet
+/--
+info: 'Hstar.ReversibleChain.behavioralJumpMean_eq_tsum_dirichlet' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.behavioralJumpMean_eq_tsum_dirichlet
+/--
+info: @Hstar.ReversibleChain.quotient_behavioralJumpMean : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q)
+  (read : β → Hstar.Observation.Behavior) {G : Hstar.Diffusion.GrammarWeights},
+  4 * G.app * G.leafWeight ≤ 1 → (C.quotient q hq).behavioralJumpMean read G = C.behavioralJumpMean (read ∘ q) G
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.quotient_behavioralJumpMean
+/--
+info: 'Hstar.ReversibleChain.quotient_behavioralJumpMean' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.quotient_behavioralJumpMean
+/--
+info: Hstar.Term.exists_extreme_behavior_edit : ∀ (n : ℕ),
+  ∃ x y, Hstar.Term.SingleLeafEditAt (n + 4) x y ∧ Hstar.Algebra.denote x = ⊥ ∧ Hstar.Algebra.denote y = TOP
+-/
+#guard_msgs in
+#check @Hstar.Term.exists_extreme_behavior_edit
+/--
+info: 'Hstar.Term.exists_extreme_behavior_edit' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Term.exists_extreme_behavior_edit
+/--
+info: @Hstar.Diffusion.GrammarWeights.deepBehavioralJumpMean_le : ∀ {G : Hstar.Diffusion.GrammarWeights},
+  4 * G.app * G.leafWeight ≤ 1 →
+    ∀ (n : ℕ), G.deepBehavioralJumpMean n ≤ (G.probeMass fun x => n ≤ x.appCount) * G.behavioralDist ⊥ TOP
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.deepBehavioralJumpMean_le
+/--
+info: 'Hstar.Diffusion.GrammarWeights.deepBehavioralJumpMean_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.deepBehavioralJumpMean_le
+/--
+info: @Hstar.Diffusion.GrammarWeights.behavioralLoss_sub_of_le : ∀ {G : Hstar.Diffusion.GrammarWeights},
+  4 * G.app * G.leafWeight ≤ 1 →
+    ∀ (falsePositive missed : ℝ) {x z target : Hstar.Observation.Behavior},
+      x ≤ z →
+        G.behavioralLoss falsePositive missed z target - G.behavioralLoss falsePositive missed x target =
+          (falsePositive *
+              G.probeMass fun c =>
+                Hstar.Observation.Behavior.lhsAccepts c z ∧
+                  ¬Hstar.Observation.Behavior.lhsAccepts c x ∧ ¬Hstar.Observation.Behavior.lhsAccepts c target) -
+            missed *
+              G.probeMass fun c =>
+                Hstar.Observation.Behavior.lhsAccepts c z ∧
+                  ¬Hstar.Observation.Behavior.lhsAccepts c x ∧ Hstar.Observation.Behavior.lhsAccepts c target
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.behavioralLoss_sub_of_le
+/--
+info: 'Hstar.Diffusion.GrammarWeights.behavioralLoss_sub_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.behavioralLoss_sub_of_le
+/--
+info: @Hstar.ReversibleChain.tilt_kernel_eq_of_loss_le : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  (loss : α → ℝ) {x y : α}, x ≠ y → loss y ≤ loss x → (C.tilt loss).kernel x y = C.kernel x y
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.tilt_kernel_eq_of_loss_le
+/--
+info: 'Hstar.ReversibleChain.tilt_kernel_eq_of_loss_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.tilt_kernel_eq_of_loss_le
+/--
+info: @Hstar.ReversibleChain.inv_sum_inv_le_capacity_of_path : ∀ {α : Type u_1} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α) {B : Set α} (p : ℕ → α) {n : ℕ},
+  p 0 ∉ B →
+    p n ∈ B →
+      Set.InjOn p (Set.Iic n) →
+        ∀ (b : ℕ → ℝ),
+          (∀ i < n, 0 < b i) →
+            (∀ i < n, b i ≤ C.flow (p i) (p (i + 1))) → (∑ i ∈ Finset.range n, (b i)⁻¹)⁻¹ ≤ C.capacity {p 0} B
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.inv_sum_inv_le_capacity_of_path
+/--
+info: 'Hstar.ReversibleChain.inv_sum_inv_le_capacity_of_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.inv_sum_inv_le_capacity_of_path
+/--
+info: @Hstar.ReversibleChain.hitting_le_sum_inv_of_path : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  {B : Set α} (p : ℕ → α) {n : ℕ},
+  p 0 ∉ B →
+    p n ∈ B →
+      Set.InjOn p (Set.Iic n) →
+        ∀ (b : ℕ → ℝ),
+          (∀ i < n, 0 < b i) →
+            (∀ i < n, b i ≤ C.flow (p i) (p (i + 1))) →
+              ∀ {h : α → ℝ}, C.IsHittingSolution B h → h (p 0) ≤ ∑ i ∈ Finset.range n, (b i)⁻¹
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.hitting_le_sum_inv_of_path
+/--
+info: 'Hstar.ReversibleChain.hitting_le_sum_inv_of_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.hitting_le_sum_inv_of_path
+/--
+info: @Hstar.Diffusion.GrammarWeights.bridgeFlow_le_of_weight_le_of_appCount_le : ∀ {G : Hstar.Diffusion.GrammarWeights}
+  {α : Type u_1} [inst : Fintype α] [Nonempty α] (read : α ↪ Hstar.Term) {x y x' y' : α},
+  G.weight (read x) ≤ G.weight (read x') →
+    G.weight (read y) ≤ G.weight (read y') →
+      (read x').appCount ≤ (read x).appCount →
+        (read y').appCount ≤ (read y).appCount →
+          G.bridgeCoefficient (⇑read) x y * G.mass (⇑read) x * G.mass (⇑read) y ≤
+            G.bridgeCoefficient (⇑read) x' y' * G.mass (⇑read) x' * G.mass (⇑read) y'
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.bridgeFlow_le_of_weight_le_of_appCount_le
+/--
+info: 'Hstar.Diffusion.GrammarWeights.bridgeFlow_le_of_weight_le_of_appCount_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.bridgeFlow_le_of_weight_le_of_appCount_le
+/--
+info: @Hstar.Diffusion.GrammarWeights.tilted_leafQuotient_capacity_of_behavioral_path : ∀
+  {G : Hstar.Diffusion.GrammarWeights},
+  4 * G.app * G.leafWeight ≤ 1 →
+    ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : Fintype β] [inst_2 : Nonempty α]
+      (read : α ↪ Hstar.Term) (q : α → β) (hq : Function.Surjective q) (observe : β → Hstar.Observation.Behavior)
+      (target : Hstar.Observation.Behavior) (falsePositive : ℝ) {missed : ℝ},
+      0 < missed →
+        ∀ (p : ℕ → β) {n : ℕ} (B : Set β),
+          p 0 ∉ B →
+            p n ∈ B →
+              StrictMonoOn (observe ∘ p) (Set.Iic n) →
+                (∀ i ≤ n, observe (p i) ≤ target) →
+                  ∀ (x y : ℕ → α),
+                    (∀ i < n, q (x i) = p i ∧ q (y i) = p (i + 1)) →
+                      (∀ i < n,
+                          ∃ u v,
+                            read u =
+                                Hstar.Diffusion.GrammarWeights.wrap Hstar.Term.firstSelector (read (x i)) (read (y i)) ∧
+                              read v =
+                                  Hstar.Diffusion.GrammarWeights.wrap Hstar.Term.secondSelector (read (x i))
+                                    (read (y i)) ∧
+                                q u = p i ∧ q v = p (i + 1)) →
+                        have C := (G.leafWalk read).quotient q hq;
+                        have loss := fun a => G.behavioralLoss falsePositive missed (observe a) target;
+                        have b := fun i =>
+                          G.bridgeCoefficient (⇑read) (x i) (y i) * G.mass (⇑read) (x i) * G.mass (⇑read) (y i) *
+                              Real.exp (-loss (p i)) /
+                            C.mean fun a => Real.exp (-loss a);
+                        (∑ i ∈ Finset.range n, (b i)⁻¹)⁻¹ ≤ (C.tilt loss).capacity {p 0} B
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.tilted_leafQuotient_capacity_of_behavioral_path
+/--
+info: 'Hstar.Diffusion.GrammarWeights.tilted_leafQuotient_capacity_of_behavioral_path' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.tilted_leafQuotient_capacity_of_behavioral_path
+end
+
 /-! ## Grammar-weighted coordinate search -/
 
 /--

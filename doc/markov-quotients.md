@@ -27,6 +27,14 @@ The sum is over ordered state pairs, and the energy of \(f\) is
 original form on functions pulled back along \(q\).
 [Lean energy identity](../Hstar/ForMathlib/MarkovQuotient.lean)
 
+For a behavior observed through the class map, the stationary mean
+distance between consecutive states is unchanged by quotienting. It is
+twice the sum of Dirichlet energies of convergence bits weighted by
+the square roots of their probe probabilities. A path with certified
+positive flows also gives a lower bound on capacity through the
+sum of reciprocal edge flows.
+[Behavioral displacement and tilted search](behavioral-search.md)
+
 ## Mixing constants
 
 The variational spectral gap is the infimum of energy divided by stationary

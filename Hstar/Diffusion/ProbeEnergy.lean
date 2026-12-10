@@ -48,6 +48,13 @@ theorem quotient_dirichlet_weightedProbe (C : ReversibleChain α) (q : α → β
   rw [C.quotient_dirichlet]
   exact C.dirichlet_weightedProbe (read ∘ q) w hw args
 
+/-- Twice the energy of a real observable is its directed flow-weighted
+squared displacement. -/
+theorem two_mul_dirichlet_eq_sum_flow_sq (C : ReversibleChain α) (f : α → ℝ) :
+    2 * C.dirichlet f f = ∑ x, ∑ y, C.flow x y * (f x - f y) ^ 2 := by
+  rw [dirichlet, ← mul_div_assoc, mul_div_cancel_left₀ _ (by norm_num)]
+  simp only [sq]
+
 /-- Pointwise uncentered second moment of one-step probe displacement,
 per unit stationary mass. -/
 noncomputable def probeJumpMoment (C : ReversibleChain α) (read : α → Behavior)

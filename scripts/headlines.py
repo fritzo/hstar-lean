@@ -14,6 +14,32 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
+    ("Behavioral metric and local search", [
+        "Hstar.Observation.Behavior.le_iff_lhsAccepts",
+        "Hstar.Diffusion.GrammarWeights.directedDist_eq_zero_iff",
+        "Hstar.Diffusion.GrammarWeights.behavioralMetric",
+        "Hstar.Diffusion.GrammarWeights.behavioralDist_sup_le",
+        "Hstar.Diffusion.GrammarWeights.directedDist_sup_eq_add_mixed",
+        "Hstar.Diffusion.GrammarWeights.exists_mixed_probe_bonus_and_false_positive",
+        "Hstar.Diffusion.GrammarWeights.exists_bohm_patch_of_smallest_probe",
+        "Hstar.Diffusion.GrammarWeights.exists_bohm_patch_chain",
+        "Hstar.Bohm.exists_joinPatch_leafEdit",
+        "Hstar.Observation.Behavior.nestedPair_strictMono",
+        "Hstar.Observation.Behavior.exists_nestedPair_edge_blind_to_budgets",
+        "Hstar.Diffusion.GrammarWeights.exists_nestedPair_hard_edge",
+        "Hstar.Diffusion.GrammarWeights.abs_probeQuery_sub_le_behavioralDist",
+        "Hstar.Diffusion.GrammarWeights.probeMass_appCount_tail_le_geometric",
+        "Hstar.ReversibleChain.behavioralJumpMean_eq_tsum_dirichlet",
+        "Hstar.ReversibleChain.quotient_behavioralJumpMean",
+        "Hstar.Term.exists_extreme_behavior_edit",
+        "Hstar.Diffusion.GrammarWeights.deepBehavioralJumpMean_le",
+        "Hstar.Diffusion.GrammarWeights.behavioralLoss_sub_of_le",
+        "Hstar.ReversibleChain.tilt_kernel_eq_of_loss_le",
+        "Hstar.ReversibleChain.inv_sum_inv_le_capacity_of_path",
+        "Hstar.ReversibleChain.hitting_le_sum_inv_of_path",
+        "Hstar.Diffusion.GrammarWeights.bridgeFlow_le_of_weight_le_of_appCount_le",
+        "Hstar.Diffusion.GrammarWeights.tilted_leafQuotient_capacity_of_behavioral_path",
+    ]),
     ("Grammar-weighted coordinate search", [
         "Hstar.Diffusion.slot_selector_flow_eq",
         "Hstar.Diffusion.quotient_slot_flow_ge",
@@ -1135,7 +1161,11 @@ checked index of the main results; see the README for their meaning.
 def commands():
     for title, names in SECTIONS:
         yield f"\n/-! ## {title} -/\n"
-        ascii_top = title in {"SKJA cast and fixed-point rules", "Pomagma source rule coverage"}
+        ascii_top = title in {
+            "Behavioral metric and local search",
+            "SKJA cast and fixed-point rules",
+            "Pomagma source rule coverage",
+        }
         if ascii_top:
             yield 'section\nlocal notation "TOP" => Top.top\n'
         for name in names:

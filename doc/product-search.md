@@ -13,6 +13,16 @@ stationary flows. The comparison follows when the resulting edge loads,
 multiplied by the comparison constant, lie below the second chain's
 flows. [Lean comparison and path bound](../Hstar/ForMathlib/MarkovComparison.lean)
 
+## Behavioral patching and search
+
+Closed convergence probes give a prior-weighted metric on the concrete
+observation quotient. Below a target, joining a finite Böhm
+approximant is a zero-regression update. A nested Church-pair family
+gives a size-budget obstruction for both distinguishing probes and
+sound patches. The selector witnesses turn any covered downhill
+semantic path into a capacity bound for a finite tilted quotient.
+[Behavioral metric, bounds and Lean entry points](behavioral-search.md)
+
 ## Finite spectral-gap decomposition
 
 For a finite reversible chain, the restriction to a fiber of a surjective

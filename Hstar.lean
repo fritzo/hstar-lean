@@ -155,6 +155,11 @@ public import Hstar.DeflationCore
 public import Hstar.DeflationJoin
 public import Hstar.DependentTypeClosure
 public import Hstar.Diffusion.AffineSelectors
+public import Hstar.Diffusion.BehavioralDepth
+public import Hstar.Diffusion.BehavioralEnergy
+public import Hstar.Diffusion.BehavioralMetric
+public import Hstar.Diffusion.BehavioralPatching
+public import Hstar.Diffusion.BehavioralSearch
 public import Hstar.Diffusion.ChurchProductWalk
 public import Hstar.Diffusion.ClosureQuotient
 public import Hstar.Diffusion.CommittorExample
@@ -209,6 +214,7 @@ public import Hstar.ForMathlib.MarkovEntropyDecay
 public import Hstar.ForMathlib.MarkovHitting
 public import Hstar.ForMathlib.MarkovMixing
 public import Hstar.ForMathlib.MarkovMLSI
+public import Hstar.ForMathlib.MarkovPathCapacity
 public import Hstar.ForMathlib.MarkovProduct
 public import Hstar.ForMathlib.MarkovProductCondition
 public import Hstar.ForMathlib.MarkovProductEntropy
