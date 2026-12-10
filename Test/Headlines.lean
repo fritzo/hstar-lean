@@ -10,6 +10,47 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## Finite reversible chains -/
+
+/--
+info: @Hstar.ReversibleChain.quotient_kernel : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : Fintype β]
+  (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) (b c : β),
+  (C.quotient q hq).kernel b c =
+    Hstar.ReversibleChain.sumFiber q
+      (fun x => C.mass x / (C.quotient q hq).mass b * Hstar.ReversibleChain.sumFiber q (C.kernel x) c) b
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.quotient_kernel
+/--
+info: 'Hstar.ReversibleChain.quotient_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.quotient_kernel
+/--
+info: @Hstar.ReversibleChain.quotient_dirichlet : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : Fintype β]
+  (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) (f g : β → ℝ),
+  (C.quotient q hq).dirichlet f g = C.dirichlet (f ∘ q) (g ∘ q)
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.quotient_dirichlet
+/--
+info: 'Hstar.ReversibleChain.quotient_dirichlet' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.quotient_dirichlet
+/--
+info: @Hstar.ReversibleChain.quotient_comp : ∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} [inst : Fintype α]
+  [inst_1 : Fintype β] [inst_2 : Fintype γ] (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q)
+  (r : β → γ) (hr : Function.Surjective r), (C.quotient q hq).quotient r hr = C.quotient (r ∘ q) ⋯
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.quotient_comp
+/--
+info: 'Hstar.ReversibleChain.quotient_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.quotient_comp
+
 /-! ## Pair quantification under arrows -/
 
 /--

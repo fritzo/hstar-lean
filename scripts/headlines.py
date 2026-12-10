@@ -14,6 +14,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
+    ("Finite reversible chains", [
+        "Hstar.ReversibleChain.quotient_kernel",
+        "Hstar.ReversibleChain.quotient_dirichlet",
+        "Hstar.ReversibleChain.quotient_comp",
+    ]),
     ("Pair quantification under arrows", [
         "Hstar.SystemF.Ty.denote_closedPairCast",
         "Hstar.SystemF.Ty.action_comp_le",
