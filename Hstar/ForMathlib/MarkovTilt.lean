@@ -265,12 +265,12 @@ noncomputable def testWeight (passing : Set α) (x : α) : ℝ := by
   exact if x ∈ passing then 1 else 0
 
 omit [Fintype α] in
-private theorem testWeight_nonneg (passing : Set α) (x : α) : 0 ≤ testWeight passing x := by
+theorem testWeight_nonneg (passing : Set α) (x : α) : 0 ≤ testWeight passing x := by
   classical
   by_cases h : x ∈ passing <;> simp [testWeight, h]
 
 omit [Fintype α] in
-private theorem testWeight_support (passing : Set α) (x : α) :
+theorem testWeight_support (passing : Set α) (x : α) :
     0 < testWeight passing x ↔ x ∈ Set.range (Function.Embedding.subtype (· ∈ passing)) := by
   classical
   constructor
@@ -280,7 +280,7 @@ private theorem testWeight_support (passing : Set α) (x : α) :
   · rintro ⟨x, rfl⟩
     simp [testWeight, x.property]
 
-private theorem mean_testWeight_pos (passing : Set α) (nonempty : passing.Nonempty) :
+theorem mean_testWeight_pos (passing : Set α) (nonempty : passing.Nonempty) :
     0 < C.mean (testWeight passing) := by
   classical
   obtain ⟨x, hx⟩ := nonempty

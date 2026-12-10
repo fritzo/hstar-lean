@@ -10,6 +10,137 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## Product chains and coordinate edits -/
+
+/--
+info: @Hstar.ReversibleChain.spectralGap_compare : ∀ {α : Type u_1} [inst : Fintype α] (C D : Hstar.ReversibleChain α),
+  C.mass = D.mass →
+    ∀ {γ : ℝ}, 0 ≤ γ → (∀ (f : α → ℝ), γ * C.dirichlet f f ≤ D.dirichlet f f) → ↑γ * C.spectralGap ≤ D.spectralGap
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.spectralGap_compare
+/--
+info: 'Hstar.ReversibleChain.spectralGap_compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.spectralGap_compare
+/--
+info: @Hstar.ReversibleChain.logSobolevConst_compare : ∀ {α : Type u_1} [inst : Fintype α] (C D : Hstar.ReversibleChain α),
+  C.mass = D.mass →
+    ∀ {γ : ℝ},
+      0 ≤ γ → (∀ (f : α → ℝ), γ * C.dirichlet f f ≤ D.dirichlet f f) → ↑γ * C.logSobolevConst ≤ D.logSobolevConst
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.logSobolevConst_compare
+/--
+info: 'Hstar.ReversibleChain.logSobolevConst_compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.logSobolevConst_compare
+/--
+info: @Hstar.ReversibleChain.dirichlet_compare_of_paths : ∀ {α : Type u_1} [inst : Fintype α] (C D : Hstar.ReversibleChain α)
+  (γ : ℝ),
+  0 ≤ γ →
+    ∀ (length : α → α → ℕ) (path : α → α → ℕ → α),
+      (∀ (x y : α), path x y 0 = x) →
+        (∀ (x y : α), path x y (length x y) = y) →
+          (∀ (u v : α),
+              γ * ∑ x, ∑ y, C.flow x y * Hstar.ReversibleChain.pathCharge (length x y) (path x y) u v ≤ D.flow u v) →
+            ∀ (f : α → ℝ), γ * C.dirichlet f f ≤ D.dirichlet f f
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.dirichlet_compare_of_paths
+/--
+info: 'Hstar.ReversibleChain.dirichlet_compare_of_paths' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.dirichlet_compare_of_paths
+/--
+info: @Hstar.ReversibleChain.coordinateProduct_dirichlet : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] (C : Hstar.ReversibleChain α) (D : Hstar.ReversibleChain β) {t : ℝ} (ht : 0 ≤ t) (ht₁ : t ≤ 1)
+  (f : α × β → ℝ),
+  (C.coordinateProduct D t ht ht₁).dirichlet f f =
+    (t * D.mean fun y => C.dirichlet (fun x => f (x, y)) fun x => f (x, y)) +
+      (1 - t) * C.mean fun x => D.dirichlet (fun y => f (x, y)) fun y => f (x, y)
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.coordinateProduct_dirichlet
+/--
+info: 'Hstar.ReversibleChain.coordinateProduct_dirichlet' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.coordinateProduct_dirichlet
+/--
+info: @Hstar.ReversibleChain.le_uniformProduct_spectralGap : ∀ {σ : ℕ → Type u_1} [inst : (i : ℕ) → Fintype (σ i)]
+  (chains : (i : ℕ) → Hstar.ReversibleChain (σ i)) {a : ℝ},
+  0 ≤ a →
+    (∀ (i : ℕ), ↑a ≤ (chains i).spectralGap) →
+      ∀ (n : ℕ), ↑(a / (↑n + 1)) ≤ (Hstar.ReversibleChain.uniformProduct chains n).spectralGap
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.le_uniformProduct_spectralGap
+/--
+info: 'Hstar.ReversibleChain.le_uniformProduct_spectralGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.le_uniformProduct_spectralGap
+/--
+info: @Hstar.ReversibleChain.le_uniformProduct_logSobolevConst : ∀ {σ : ℕ → Type u_1} [inst : (i : ℕ) → Fintype (σ i)]
+  (chains : (i : ℕ) → Hstar.ReversibleChain (σ i)) {a : ℝ},
+  0 ≤ a →
+    (∀ (i : ℕ), ↑a ≤ (chains i).logSobolevConst) →
+      ∀ (n : ℕ), ↑(a / (↑n + 1)) ≤ (Hstar.ReversibleChain.uniformProduct chains n).logSobolevConst
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.le_uniformProduct_logSobolevConst
+/--
+info: 'Hstar.ReversibleChain.le_uniformProduct_logSobolevConst' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.le_uniformProduct_logSobolevConst
+/--
+info: @Hstar.ReversibleChain.conditionRectangle_eq : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : Fintype β]
+  (C : Hstar.ReversibleChain α) (D : Hstar.ReversibleChain β) {t : ℝ} (ht : 0 ≤ t) (ht₁ : t ≤ 1) (U : Set α) (V : Set β)
+  [inst_2 : Fintype ↑U] [inst_3 : Fintype ↑V] (hU : U.Nonempty) (hV : V.Nonempty),
+  C.conditionRectangle D ht ht₁ U V hU hV = (C.condition U hU).coordinateProduct (D.condition V hV) t ht ht₁
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.conditionRectangle_eq
+/--
+info: 'Hstar.ReversibleChain.conditionRectangle_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.conditionRectangle_eq
+/--
+info: Hstar.Term.TupleContext.selector_bridge : ∀ (c : Hstar.Term.TupleContext) (x y : Hstar.Term),
+  ∃ lhs rhs, lhs.SingleLeafEdit rhs ∧ Hstar.Reduces lhs (c.fill x) ∧ Hstar.Reduces rhs (c.fill y)
+-/
+#guard_msgs in
+#check @Hstar.Term.TupleContext.selector_bridge
+/--
+info: 'Hstar.Term.TupleContext.selector_bridge' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Term.TupleContext.selector_bridge
+/--
+info: @Hstar.ReversibleChain.quotient_compares_coordinateProduct : ∀ {σ : Type u_1} {α : Type u_2} {β : Type u_3}
+  [inst : Fintype σ] [inst_1 : Fintype α] [inst_2 : Fintype β] (C : Hstar.ReversibleChain σ)
+  (A : Hstar.ReversibleChain α) (B : Hstar.ReversibleChain β) (q : σ → α × β) (hq : Function.Surjective q) {t γ : ℝ}
+  (ht : 0 ≤ t) (ht₁ : t ≤ 1),
+  (∀ (x y : α),
+      x ≠ y → ∀ (b : β), ∃ u v, q u = (x, b) ∧ q v = (y, b) ∧ γ * (t * (A.flow x y * B.mass b)) ≤ C.flow u v) →
+    (∀ (x y : β),
+        x ≠ y → ∀ (a : α), ∃ u v, q u = (a, x) ∧ q v = (a, y) ∧ γ * ((1 - t) * (A.mass a * B.flow x y)) ≤ C.flow u v) →
+      ∀ (f : α × β → ℝ), γ * (A.coordinateProduct B t ht ht₁).dirichlet f f ≤ (C.quotient q hq).dirichlet f f
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.quotient_compares_coordinateProduct
+/--
+info: 'Hstar.ReversibleChain.quotient_compares_coordinateProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.quotient_compares_coordinateProduct
+
 /-! ## Single-leaf bridges between program classes -/
 
 /--

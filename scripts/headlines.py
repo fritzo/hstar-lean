@@ -14,6 +14,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
+    ("Product chains and coordinate edits", [
+        "Hstar.ReversibleChain.spectralGap_compare",
+        "Hstar.ReversibleChain.logSobolevConst_compare",
+        "Hstar.ReversibleChain.dirichlet_compare_of_paths",
+        "Hstar.ReversibleChain.coordinateProduct_dirichlet",
+        "Hstar.ReversibleChain.le_uniformProduct_spectralGap",
+        "Hstar.ReversibleChain.le_uniformProduct_logSobolevConst",
+        "Hstar.ReversibleChain.conditionRectangle_eq",
+        "Hstar.Term.TupleContext.selector_bridge",
+        "Hstar.ReversibleChain.quotient_compares_coordinateProduct",
+    ]),
     ("Single-leaf bridges between program classes", [
         "Hstar.LeafEdit.hasSelectorEdit_iff",
         "Hstar.Term.bounded_leafEdit_bridge",
