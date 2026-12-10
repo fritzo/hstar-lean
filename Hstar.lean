@@ -187,6 +187,7 @@ public import Hstar.ForMathlib.MarkovConstants
 public import Hstar.ForMathlib.MarkovHitting
 public import Hstar.ForMathlib.MarkovQuotient
 public import Hstar.ForMathlib.MarkovSearch
+public import Hstar.ForMathlib.MarkovTilt
 public import Hstar.GeneratedPairs
 public import Hstar.GenericABind.Adequacy
 public import Hstar.GenericABind.Approximation

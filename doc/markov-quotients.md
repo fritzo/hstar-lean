@@ -44,6 +44,34 @@ quotient infimum is at least as large. Via `quotient_comp` this comparison
 holds at each step of a sequence of surjections. The fixed-point quotient of
 an idempotent map gives the same inequalities. [Lean statements](../Hstar/ForMathlib/MarkovConstants.lean)
 
+## Class weights and conditioning
+
+Give each state a nonnegative weight \(w(x)\), and let \(Z\) be the
+stationary mean of \(w\). When \(Z>0\), the reweighted chain lives on
+the positive support of \(w\) and has mass \(p(x)w(x)/Z\) at \(x\).
+Its off-diagonal flow from \(x\) to \(y\) is
+\(c(x,y)\min(w(x),w(y))/Z\). This is the Metropolis correction of
+the original reversible proposal. A proposed move between distinct
+states of positive weight is accepted with probability
+\(\min(1,w(y)/w(x))\). Rejected moves hold in place.
+
+When the weight depends only on the class, the minimum weight factors
+out of the off-diagonal fiber sums. The new masses and off-diagonal flows
+agree in either order, and row sums determine the diagonal. The Lean
+theorem `quotient_reweightOn` proves equality of the chains, including
+holding probabilities. `quotient_tilt` uses weight \(\exp(-\ell)\) for a
+real loss \(\ell\) on classes. `quotient_condition` keeps only the passing
+classes and their raw representatives and rejects proposed exits.
+[Lean reweighting and commutation](../Hstar/ForMathlib/MarkovTilt.lean)
+
+If the original flow is bounded below by \(\delta\) times the product
+of stationary masses, reweighting preserves such a bound with coefficient
+\(\delta Z/M\), where \(M>0\) bounds the weight above. In particular, for
+hard conditioning \(M=1\) and \(Z\) is the original stationary mass of
+the passing set. The variance and entropy comparisons apply to the two
+reweighted chains. The hitting-time comparison applies when both
+first-step systems have solutions. [Lean coefficient bound](../Hstar/ForMathlib/MarkovTilt.lean)
+
 ## Stationary mean hitting times
 
 Choose a target set of classes. Let \(h\) and \(H\) solve the original and
@@ -79,4 +107,5 @@ lake build Hstar.ForMathlib.MarkovQuotient Hstar.ForMathlib.MarkovConstants Hsta
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovQuotient
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovConstants
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovHitting
+lake env leanchecker --fresh Hstar.ForMathlib.MarkovTilt
 ```

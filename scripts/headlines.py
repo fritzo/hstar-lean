@@ -41,6 +41,11 @@ SECTIONS = [
         "Hstar.ReversibleChain.hittingTime_isHittingSolution",
         "Hstar.ReversibleChain.existsUnique_hittingSolution_of_one_step",
         "Hstar.ReversibleChain.hittingTime_le_of_flow_lower_bound",
+        "Hstar.ReversibleChain.reweightOn_kernel_ne",
+        "Hstar.ReversibleChain.quotient_reweightOn",
+        "Hstar.ReversibleChain.quotient_tilt",
+        "Hstar.ReversibleChain.quotient_condition",
+        "Hstar.ReversibleChain.condition_flow_lower_bound",
     ]),
     ("Pair quantification under arrows", [
         "Hstar.SystemF.Ty.denote_closedPairCast",

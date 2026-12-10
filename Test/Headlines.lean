@@ -340,6 +340,78 @@ info: 'Hstar.ReversibleChain.hittingTime_le_of_flow_lower_bound' depends on axio
 -/
 #guard_msgs in
 #print axioms Hstar.ReversibleChain.hittingTime_le_of_flow_lower_bound
+/--
+info: @Hstar.ReversibleChain.reweightOn_kernel_ne : ∀ {α : Type u_1} {σ : Type u_2} [inst : Fintype α] [inst_1 : Fintype σ]
+  (C : Hstar.ReversibleChain α) (w : α → ℝ) (i : σ ↪ α) (hw : ∀ (x : α), 0 ≤ w x)
+  (support : ∀ (x : α), 0 < w x ↔ x ∈ Set.range ⇑i) (hz : 0 < C.mean w) {x y : σ},
+  x ≠ y → (C.reweightOn w i hw support hz).kernel x y = C.kernel (i x) (i y) * min 1 (w (i y) / w (i x))
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.reweightOn_kernel_ne
+/--
+info: 'Hstar.ReversibleChain.reweightOn_kernel_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.reweightOn_kernel_ne
+/--
+info: @Hstar.ReversibleChain.quotient_reweightOn : ∀ {α : Type u_1} {β : Type u_2} {σ : Type u_3} {τ : Type u_4}
+  [inst : Fintype α] [inst_1 : Fintype β] [inst_2 : Fintype σ] [inst_3 : Fintype τ] (C : Hstar.ReversibleChain α)
+  (q : α → β) (hq : Function.Surjective q) (w : β → ℝ) (hw : ∀ (x : β), 0 ≤ w x) (hz : 0 < (C.quotient q hq).mean w)
+  (i : σ ↪ α) (j : τ ↪ β) (r : σ → τ) (hr : Function.Surjective r) (hi : ∀ (x : α), 0 < w (q x) ↔ x ∈ Set.range ⇑i)
+  (hj : ∀ (x : β), 0 < w x ↔ x ∈ Set.range ⇑j),
+  (∀ (x : σ), q (i x) = j (r x)) →
+    (C.reweightOn (w ∘ q) i ⋯ hi ⋯).quotient r hr = (C.quotient q hq).reweightOn w j hw hj hz
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.quotient_reweightOn
+/--
+info: 'Hstar.ReversibleChain.quotient_reweightOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.quotient_reweightOn
+/--
+info: @Hstar.ReversibleChain.quotient_tilt : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : Fintype β]
+  (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) (loss : β → ℝ),
+  (C.tilt (loss ∘ q)).quotient q hq = (C.quotient q hq).tilt loss
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.quotient_tilt
+/--
+info: 'Hstar.ReversibleChain.quotient_tilt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.quotient_tilt
+/--
+info: @Hstar.ReversibleChain.quotient_condition : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : Fintype β]
+  (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) (passing : Set β) [inst_2 : Fintype ↑passing]
+  [inst_3 : Fintype ↑(q ⁻¹' passing)] (nonempty : passing.Nonempty),
+  (C.condition (q ⁻¹' passing) ⋯).quotient (Hstar.ReversibleChain.passingMap q passing) ⋯ =
+    (C.quotient q hq).condition passing nonempty
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.quotient_condition
+/--
+info: 'Hstar.ReversibleChain.quotient_condition' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.quotient_condition
+/--
+info: @Hstar.ReversibleChain.condition_flow_lower_bound : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  (passing : Set α) [inst_1 : Fintype ↑passing] (nonempty : passing.Nonempty) (δ : ℝ),
+  (∀ (x y : α), x ≠ y → δ * C.mass x * C.mass y ≤ C.flow x y) →
+    ∀ (x y : ↑passing),
+      x ≠ y →
+        δ * C.mean (Hstar.ReversibleChain.testWeight passing) * (C.condition passing nonempty).mass x *
+            (C.condition passing nonempty).mass y ≤
+          (C.condition passing nonempty).flow x y
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.condition_flow_lower_bound
+/--
+info: 'Hstar.ReversibleChain.condition_flow_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.condition_flow_lower_bound
 
 /-! ## Pair quantification under arrows -/
 
