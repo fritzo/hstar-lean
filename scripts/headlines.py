@@ -15,10 +15,30 @@ OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
     ("Grammar-weighted coordinate search", [
+        "Hstar.Diffusion.slot_selector_flow_eq",
+        "Hstar.Diffusion.quotient_slot_flow_ge",
         "Hstar.Diffusion.denote_wrappedTuple_injective",
         "Hstar.Diffusion.wrappedTuple_dirichlet_compare",
         "Hstar.Diffusion.wrappedTuple_retention_times",
         "Hstar.Diffusion.wrappedTuple_retention_constants",
+    ]),
+    ("Countable grammar and temperature", [
+        "Hstar.Diffusion.GrammarWeights.summable_weight",
+        "Hstar.Diffusion.GrammarWeights.totalWeight_eq",
+        "Hstar.Diffusion.GrammarWeights.infiniteLeaf_zero_energy",
+        "Hstar.Diffusion.geometricQuotient_rate_eq",
+        "Hstar.Diffusion.normalizedRate_exp_max_iff",
+        "Hstar.Diffusion.normalizedRate_exp_endpoints",
+        "Hstar.Diffusion.tendsto_finiteGeometricRate",
+    ]),
+    ("Resistance and probe energy", [
+        "Hstar.ReversibleChain.exists_equilibrium",
+        "Hstar.ReversibleChain.capacity_eq_of_equilibrium",
+        "Hstar.ReversibleChain.effectiveResistance_quotient_le",
+        "Hstar.ReversibleChain.thomson",
+        "Hstar.ReversibleChain.hitting_le_inv_capacity",
+        "Hstar.ReversibleChain.commute_eq_inv_capacity",
+        "Hstar.ReversibleChain.quotient_dirichlet_weightedProbe",
     ]),
     ("Product chains and coordinate edits", [
         "Hstar.ReversibleChain.spectralGap_compare",

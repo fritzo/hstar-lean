@@ -100,6 +100,12 @@ log-Sobolev constant is at least `2/(L(10 + 16 log 2))`.
 This finite family retains exactly the wrapped tuple representatives.
 Adding other terms to a syntax space raises a separate question about
 the fraction of each class's mass carried by the editable representatives.
+For an individual slot edit, the common sibling context cancels relative
+to the mass of the unwrapped source. If eligible representatives carry
+at least a fraction `ρ` of the source class mass, distinct witness edges
+can be summed for a bound linear in `ρ`. The per-witness coefficient
+includes the second argument, the selector productions, and the leaf
+selection denominator.
 [Grammar-weighted tuple theorem](../Hstar/Diffusion/PCFGProductWalk.lean)
 
 ## Mixing bounds
@@ -140,6 +146,55 @@ feature map injective on completed behaviors. With summable nonnegative
 weights, the feature inner products form a positive semidefinite kernel.
 [Observational kernel](../Hstar/Diffusion/ObservationalKernel.lean)
 
+## Countable syntax and extraction cost
+
+Write `a` for the application weight and `l` for the sum of the leaf
+weights. The total weight `Z` of all finite terms satisfies `Z = l + a Z²`
+when `4 a l ≤ 1`, including equality. Bounding the sum over each depth by
+`2l` proves summability without an enumeration formula. The normalized
+raw leaf walk has a bounded positive-variance function of zero energy.
+The indicator of zero application nodes is invariant under every raw
+edit. A contextual quotient may connect different raw shapes through
+its representatives. Its infinite-space gap requires separate estimates
+on the flow out of sets of behaviors.
+[Countable grammar](../Hstar/Diffusion/PCFG.lean)
+
+In a two-class model with one representative per positive size, let
+`r = exp(-β)` be the discount per size unit at inverse temperature `β`.
+Only the size-two representative enables a class change. The mean size
+is `1/(1-r)` and the spectral gap of the two-class chain is `2r(1-r)`.
+The ratio is `2r(1-r)^2`. It vanishes at both ends of the temperature
+range, and the unique optimum is `β = log 3`. Finite truncations converge
+to this ratio at each fixed interior temperature. A fixed finite syntax
+space has a uniform law at `β = 0`, so this example's hot-limit cost comes
+from the unbounded family of representatives.
+[Extraction temperature](../Hstar/Diffusion/ExtractionTemperature.lean)
+
+A numerical run on a frozen 2,047-class graph retained the canonical
+terms and single leaf replacements that simplified to a represented
+class. It found 502 connected components. The largest had 1,518 classes,
+and its gap divided by mean syntax size was largest at `β = 0` on the
+grid from 0 to 2 in increments of 0.1. The numerical result concerns
+the sampled representative set and its mutation alphabet.
+
+## Resistance and observation cuts
+
+A potential with value one on the source and zero on the sink minimizes
+energy when it is harmonic elsewhere. Capacity is that minimum. For
+positive capacity, its reciprocal is the minimum dissipation of a unit
+current between the two sets. Quotienting decreases resistance between
+the corresponding inverse images. For a single source, reciprocal
+capacity bounds the point-to-set mean hitting time. With singleton
+electrodes, it equals the sum of the two opposite mean hitting times.
+[Finite resistance](../Hstar/ForMathlib/MarkovResistance.lean)
+
+For a probe of weight `w`, the probe's energy is `w/2` times the directed
+stationary flow crossing its solvability cut. This flow can be computed
+on raw states observed through the quotient map. The stationary mean
+of the uncentered one-step squared probe displacement is twice the
+Dirichlet energy.
+[Probe energy](../Hstar/Diffusion/ProbeEnergy.lean)
+
 ## Review
 
 ```sh
@@ -157,4 +212,8 @@ lake env leanchecker --fresh Hstar.ForMathlib.MarkovMixing
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovEntropyDecay
 lake env leanchecker --fresh Hstar.Diffusion.ClosureQuotient
 lake env leanchecker --fresh Hstar.Diffusion.ObservationalKernel
+lake env leanchecker --fresh Hstar.Diffusion.PCFG
+lake env leanchecker --fresh Hstar.Diffusion.ExtractionTemperature
+lake env leanchecker --fresh Hstar.ForMathlib.MarkovResistance
+lake env leanchecker --fresh Hstar.Diffusion.ProbeEnergy
 ```

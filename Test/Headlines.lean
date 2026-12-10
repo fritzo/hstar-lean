@@ -13,6 +13,42 @@ checked index of the main results; see the README for their meaning.
 /-! ## Grammar-weighted coordinate search -/
 
 /--
+info: Hstar.Diffusion.slot_selector_flow_eq : ∀ (G : Hstar.Diffusion.GrammarWeights) {α : Type u_1} [inst : Fintype α]
+  [inst_1 : Nonempty α] (read : α ↪ Hstar.Term) (c : Hstar.Term.TupleContext) (x y : Hstar.Term) (source u v : α),
+  read source = c.fill x →
+    read u = c.fill (Hstar.Diffusion.GrammarWeights.wrap Hstar.Term.firstSelector x y) →
+      read v = c.fill (Hstar.Diffusion.GrammarWeights.wrap Hstar.Term.secondSelector x y) →
+        (G.leafWalk read).flow u v =
+          min (G.selectorFactor Hstar.Term.firstSelector) (G.selectorFactor Hstar.Term.secondSelector) * G.weight y *
+              G.mass (⇑read) source /
+            ↑(read u).leafChoices
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.slot_selector_flow_eq
+/--
+info: 'Hstar.Diffusion.slot_selector_flow_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.slot_selector_flow_eq
+/--
+info: Hstar.Diffusion.quotient_slot_flow_ge : ∀ (G : Hstar.Diffusion.GrammarWeights) {α : Type u_1} {β : Type u_2}
+  [inst : Fintype α] [inst_1 : Nonempty α] [inst_2 : Fintype β] (read : α ↪ Hstar.Term) (q : α → β)
+  (hq : Function.Surjective q) (a b : β) (eligible : Finset α) (edge : α → α × α) {ρ c : ℝ},
+  0 ≤ c →
+    Set.InjOn edge ↑eligible →
+      ρ * ((G.leafWalk read).quotient q hq).mass a ≤ G.eligibleMass (⇑read) eligible →
+        (∀ x ∈ eligible,
+            q (edge x).1 = a ∧ q (edge x).2 = b ∧ c * G.mass (⇑read) x ≤ (G.leafWalk read).flow (edge x).1 (edge x).2) →
+          c * ρ * ((G.leafWalk read).quotient q hq).mass a ≤ ((G.leafWalk read).quotient q hq).flow a b
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.quotient_slot_flow_ge
+/--
+info: 'Hstar.Diffusion.quotient_slot_flow_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.quotient_slot_flow_ge
+/--
 info: Hstar.Diffusion.denote_wrappedTuple_injective : ∀ (n : ℕ),
   Function.Injective fun p => Hstar.Algebra.denote (Hstar.Diffusion.wrappedTuple n p)
 -/
@@ -70,6 +106,195 @@ info: 'Hstar.Diffusion.wrappedTuple_retention_constants' depends on axioms: [pro
 -/
 #guard_msgs in
 #print axioms Hstar.Diffusion.wrappedTuple_retention_constants
+
+/-! ## Countable grammar and temperature -/
+
+/--
+info: Hstar.Diffusion.GrammarWeights.summable_weight : ∀ (G : Hstar.Diffusion.GrammarWeights),
+  4 * G.app * G.leafWeight ≤ 1 → Summable G.weight
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.summable_weight
+/--
+info: 'Hstar.Diffusion.GrammarWeights.summable_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.summable_weight
+/--
+info: Hstar.Diffusion.GrammarWeights.totalWeight_eq : ∀ (G : Hstar.Diffusion.GrammarWeights),
+  4 * G.app * G.leafWeight ≤ 1 → G.totalWeight = G.leafWeight + G.app * G.totalWeight ^ 2
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.totalWeight_eq
+/--
+info: 'Hstar.Diffusion.GrammarWeights.totalWeight_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.totalWeight_eq
+/--
+info: Hstar.Diffusion.GrammarWeights.infiniteLeaf_zero_energy : ∀ (G : Hstar.Diffusion.GrammarWeights),
+  4 * G.app * G.leafWeight ≤ 1 →
+    ∃ f,
+      (∀ (t : Hstar.Term), 0 ≤ f t ∧ f t ≤ 1) ∧
+        have m := ∑' (t : Hstar.Term), G.infiniteMass t * f t;
+        (Summable fun t => G.infiniteMass t * (f t - m) ^ 2) ∧
+          0 < ∑' (t : Hstar.Term), G.infiniteMass t * (f t - m) ^ 2 ∧
+            ∀ (t u : Hstar.Term), G.infiniteLeafFlow t u * (f t - f u) ^ 2 = 0
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.infiniteLeaf_zero_energy
+/--
+info: 'Hstar.Diffusion.GrammarWeights.infiniteLeaf_zero_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.infiniteLeaf_zero_energy
+/--
+info: @Hstar.Diffusion.geometricQuotient_rate_eq : ∀ {r : ℝ} (hr : 0 ≤ r) (hr₁ : r < 1),
+  (Hstar.Diffusion.geometricQuotient r hr ⋯).spectralGap.toReal / Hstar.Diffusion.geometricMeanSize r =
+    Hstar.Diffusion.normalizedRate r
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.geometricQuotient_rate_eq
+/--
+info: 'Hstar.Diffusion.geometricQuotient_rate_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.geometricQuotient_rate_eq
+/--
+info: @Hstar.Diffusion.normalizedRate_exp_max_iff : ∀ {β : ℝ},
+  0 ≤ β →
+    Hstar.Diffusion.normalizedRate (Real.exp (-β)) ≤ Hstar.Diffusion.normalizedRate (Real.exp (-Real.log 3)) ∧
+      (Hstar.Diffusion.normalizedRate (Real.exp (-β)) = Hstar.Diffusion.normalizedRate (Real.exp (-Real.log 3)) ↔
+        β = Real.log 3)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.normalizedRate_exp_max_iff
+/--
+info: 'Hstar.Diffusion.normalizedRate_exp_max_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.normalizedRate_exp_max_iff
+/--
+info: Hstar.Diffusion.normalizedRate_exp_endpoints : Filter.Tendsto (fun β => Hstar.Diffusion.normalizedRate (Real.exp (-β)))
+    (nhds 0) (nhds 0) ∧
+  Filter.Tendsto (fun β => Hstar.Diffusion.normalizedRate (Real.exp (-β))) Filter.atTop (nhds 0)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.normalizedRate_exp_endpoints
+/--
+info: 'Hstar.Diffusion.normalizedRate_exp_endpoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.normalizedRate_exp_endpoints
+/--
+info: @Hstar.Diffusion.tendsto_finiteGeometricRate : ∀ {r : ℝ},
+  0 ≤ r →
+    r < 1 →
+      Filter.Tendsto (Hstar.Diffusion.finiteGeometricRate r) Filter.atTop (nhds (Hstar.Diffusion.normalizedRate r))
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.tendsto_finiteGeometricRate
+/--
+info: 'Hstar.Diffusion.tendsto_finiteGeometricRate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.tendsto_finiteGeometricRate
+
+/-! ## Resistance and probe energy -/
+
+/--
+info: @Hstar.ReversibleChain.exists_equilibrium : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  {A B : Set α}, Disjoint A B → ∃ u, C.IsEquilibrium A B u ∧ ∀ (x : α), u x ∈ Set.Icc 0 1
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.exists_equilibrium
+/--
+info: 'Hstar.ReversibleChain.exists_equilibrium' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.exists_equilibrium
+/--
+info: @Hstar.ReversibleChain.capacity_eq_of_equilibrium : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  {A B : Set α} {u : α → ℝ}, C.IsEquilibrium A B u → C.capacity A B = C.dirichlet u u
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.capacity_eq_of_equilibrium
+/--
+info: 'Hstar.ReversibleChain.capacity_eq_of_equilibrium' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.capacity_eq_of_equilibrium
+/--
+info: @Hstar.ReversibleChain.effectiveResistance_quotient_le : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) {A B : Set β},
+  Disjoint A B → (C.quotient q hq).effectiveResistance A B ≤ C.effectiveResistance (q ⁻¹' A) (q ⁻¹' B)
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.effectiveResistance_quotient_le
+/--
+info: 'Hstar.ReversibleChain.effectiveResistance_quotient_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.effectiveResistance_quotient_le
+/--
+info: @Hstar.ReversibleChain.thomson : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α) {A B : Set α},
+  Disjoint A B →
+    0 < C.capacity A B →
+      ∃ F,
+        C.IsUnitFlow A B F ∧
+          C.currentEnergy F = (C.capacity A B)⁻¹ ∧
+            ∀ (F' : α → α → ℝ), C.IsUnitFlow A B F' → C.currentEnergy F ≤ C.currentEnergy F'
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.thomson
+/--
+info: 'Hstar.ReversibleChain.thomson' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.thomson
+/--
+info: @Hstar.ReversibleChain.hitting_le_inv_capacity : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  {B : Set α} {s : α} {h : α → ℝ}, s ∉ B → C.IsHittingSolution B h → 0 < C.capacity {s} B → h s ≤ (C.capacity {s} B)⁻¹
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.hitting_le_inv_capacity
+/--
+info: 'Hstar.ReversibleChain.hitting_le_inv_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.hitting_le_inv_capacity
+/--
+info: @Hstar.ReversibleChain.commute_eq_inv_capacity : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  {s t : α},
+  s ≠ t →
+    ∀ {hToS hToT : α → ℝ},
+      C.IsHittingSolution {s} hToS →
+        C.IsHittingSolution {t} hToT → 0 < C.capacity {s} {t} → hToT s + hToS t = (C.capacity {s} {t})⁻¹
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.commute_eq_inv_capacity
+/--
+info: 'Hstar.ReversibleChain.commute_eq_inv_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.commute_eq_inv_capacity
+/--
+info: @Hstar.ReversibleChain.quotient_dirichlet_weightedProbe : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q)
+  (read : β → Hstar.Observation.Behavior) (w : List Hstar.Observation.Code → ℝ),
+  (∀ (args : List Hstar.Observation.Code), 0 ≤ w args) →
+    ∀ (args : List Hstar.Observation.Code),
+      ((C.quotient q hq).dirichlet (fun x => Hstar.Observation.Behavior.weightedProbe w (read x) args) fun x =>
+          Hstar.Observation.Behavior.weightedProbe w (read x) args) =
+        w args * C.probeCrossingFlow (read ∘ q) args / 2
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.quotient_dirichlet_weightedProbe
+/--
+info: 'Hstar.ReversibleChain.quotient_dirichlet_weightedProbe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.quotient_dirichlet_weightedProbe
 
 /-! ## Product chains and coordinate edits -/
 

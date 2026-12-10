@@ -22,6 +22,76 @@ namespace Hstar.Diffusion
 
 open ReversibleChain Observation
 
+/-- Grammar weight outside the editable slot of a Church tuple. -/
+noncomputable def tupleContextWeight (G : GrammarWeights) : Term.TupleContext → ℝ
+  | .hole => 1
+  | .left c t | .right t c => G.app ^ 2 * G.weight Term.pair * G.weight t * tupleContextWeight G c
+
+theorem weight_tupleContext_fill (G : GrammarWeights) (c : Term.TupleContext) (t : Term) :
+    G.weight (c.fill t) = tupleContextWeight G c * G.weight t := by
+  induction c with
+  | hole => simp only [Term.TupleContext.fill, tupleContextWeight, one_mul]
+  | left c u ih | right u c ih =>
+    simp only [Term.TupleContext.fill, tupleContextWeight, GrammarWeights.weight, ih]
+    ring
+
+/-- A contextual selector edit pays for the second argument and the
+selector productions. The common context cancels relative to the mass
+of its unwrapped source representative. -/
+theorem slot_selector_flow_eq (G : GrammarWeights) {α : Type*} [Fintype α] [Nonempty α]
+    (read : α ↪ Term) (c : Term.TupleContext) (x y : Term) (source u v : α)
+    (base : read source = c.fill x)
+    (left : read u = c.fill (GrammarWeights.wrap Term.firstSelector x y))
+    (right : read v = c.fill (GrammarWeights.wrap Term.secondSelector x y)) :
+    (G.leafWalk read).flow u v =
+      (min (G.selectorFactor Term.firstSelector) (G.selectorFactor Term.secondSelector) * G.weight y) *
+        G.mass read source / ((read u).leafChoices : ℝ) := by
+  have edit : (read u).SingleLeafEdit (read v) := by
+    rw [left, right]
+    exact c.singleLeafEdit ((Term.selector_leafEdit.left x).left y)
+  have factors (selector : Term) : G.weight (c.fill (GrammarWeights.wrap selector x y)) =
+      (G.selectorFactor selector * G.weight y) * G.weight (c.fill x) := by
+    rw [weight_tupleContext_fill, weight_tupleContext_fill, G.weight_wrap]
+    ring
+  have p (selector : Term) : G.weight (c.fill (GrammarWeights.wrap selector x y)) / G.partition read =
+      (G.selectorFactor selector * G.weight y) * G.mass read source := by
+    rw [factors, GrammarWeights.mass, base, mul_div_assoc]
+  rw [G.leafWalk_flow_ne read (fun eq => edit.ne (congrArg read eq)), leafProposal,
+    ite_eq_left (Term.mem_leafNeighbors.mpr edit)]
+  have massU : G.mass read u = (G.selectorFactor Term.firstSelector * G.weight y) * G.mass read source := by
+    rw [GrammarWeights.mass, left]
+    exact p _
+  have massV : G.mass read v = (G.selectorFactor Term.secondSelector * G.weight y) * G.mass read source := by
+    rw [GrammarWeights.mass, right]
+    exact p _
+  rw [massU, massV, ← min_mul_of_nonneg _ _ (G.mass_pos read source).le,
+    ← min_mul_of_nonneg _ _ (G.weight_pos y).le, div_eq_mul_inv]
+
+/-- An injectively indexed family of slot edits gives a linear coverage
+factor. Each witness must provide its conditional proposal weight. -/
+theorem quotient_slot_flow_ge (G : GrammarWeights) {α β : Type*} [Fintype α] [Nonempty α] [Fintype β]
+    (read : α ↪ Term) (q : α → β) (hq : Function.Surjective q) (a b : β)
+    (eligible : Finset α) (edge : α → α × α) {ρ c : ℝ} (hc : 0 ≤ c)
+    (distinct : Set.InjOn edge eligible)
+    (coverage : ρ * ((G.leafWalk read).quotient q hq).mass a ≤ G.eligibleMass read eligible)
+    (witness : ∀ x ∈ eligible, q (edge x).1 = a ∧ q (edge x).2 = b ∧
+      c * G.mass read x ≤ (G.leafWalk read).flow (edge x).1 (edge x).2) :
+    c * ρ * ((G.leafWalk read).quotient q hq).mass a ≤ ((G.leafWalk read).quotient q hq).flow a b := by
+  classical
+  calc
+    _ ≤ c * G.eligibleMass read eligible := by
+      rw [mul_assoc]
+      exact mul_le_mul_of_nonneg_left coverage hc
+    _ = ∑ x ∈ eligible, c * G.mass read x := Finset.mul_sum _ _ _
+    _ ≤ ∑ x ∈ eligible, (G.leafWalk read).flow (edge x).1 (edge x).2 :=
+      Finset.sum_le_sum fun x hx => (witness x hx).2.2
+    _ = ∑ uv ∈ eligible.image edge, (G.leafWalk read).flow uv.1 uv.2 :=
+      (Finset.sum_image (f := fun uv : α × α => (G.leafWalk read).flow uv.1 uv.2) distinct).symm
+    _ ≤ _ := (G.leafWalk read).sum_flow_le_quotient_flow q hq a b _ (by
+      intro uv hv
+      obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hv
+      exact ⟨(witness x hx).1, (witness x hx).2.1⟩)
+
 /-- The two syntax alternatives have a common pair of arguments. -/
 def wrappedBit (b : Bool) : Term :=
   GrammarWeights.wrap (if b then Term.secondSelector else Term.firstSelector) (boolTerm false) (boolTerm true)

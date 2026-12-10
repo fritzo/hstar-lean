@@ -158,11 +158,14 @@ public import Hstar.Diffusion.AffineSelectors
 public import Hstar.Diffusion.ChurchProductWalk
 public import Hstar.Diffusion.ClosureQuotient
 public import Hstar.Diffusion.CompositionalWalk
+public import Hstar.Diffusion.ExtractionTemperature
 public import Hstar.Diffusion.LeafEdit
 public import Hstar.Diffusion.LeafWalk
 public import Hstar.Diffusion.ObservationalKernel
+public import Hstar.Diffusion.PCFG
 public import Hstar.Diffusion.PCFGProductWalk
 public import Hstar.Diffusion.PCFGWalk
+public import Hstar.Diffusion.ProbeEnergy
 public import Hstar.Diffusion.ProductSearchExample
 public import Hstar.SystemF
 public import Hstar.SystemF.PairTypes
@@ -200,6 +203,7 @@ public import Hstar.ForMathlib.MarkovProduct
 public import Hstar.ForMathlib.MarkovProductCondition
 public import Hstar.ForMathlib.MarkovProductEntropy
 public import Hstar.ForMathlib.MarkovQuotient
+public import Hstar.ForMathlib.MarkovResistance
 public import Hstar.ForMathlib.MarkovSearch
 public import Hstar.ForMathlib.MarkovTilt
 public import Hstar.GeneratedPairs
