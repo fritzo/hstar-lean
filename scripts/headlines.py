@@ -14,6 +14,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
+    ("Single-leaf bridges between program classes", [
+        "Hstar.LeafEdit.hasSelectorEdit_iff",
+        "Hstar.Term.bounded_leafEdit_bridge",
+        "Hstar.LambdaKappa.affine_firstSelector",
+        "Hstar.LambdaKappa.affine_secondSelector",
+        "Hstar.Algebra.iota_generates_sk",
+    ]),
     ("Finite reversible chains", [
         "Hstar.ReversibleChain.quotient_kernel",
         "Hstar.ReversibleChain.quotient_dirichlet",

@@ -10,6 +10,78 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## Single-leaf bridges between program classes -/
+
+/--
+info: @Hstar.LeafEdit.hasSelectorEdit_iff : ∀ {T : Type u_1} {D : Type u_2} {apply : T → T → T} {replace : T → T → Prop}
+  {q : T → D},
+  (∀ {s t : T}, q s = q t → ∀ (x : T), q (apply s x) = q (apply t x)) →
+    ∀ {first second : T},
+      (∀ (x y : T), q (apply (apply first x) y) = q x) →
+        (∀ (x y : T), q (apply (apply second x) y) = q y) →
+          (Hstar.LeafEdit.HasSelectorEdit q apply replace ↔
+            ∀ (x y : T), ∃ s t, Hstar.LeafEdit apply replace s t ∧ q s = q x ∧ q t = q y)
+-/
+#guard_msgs in
+#check @Hstar.LeafEdit.hasSelectorEdit_iff
+/--
+info: 'Hstar.LeafEdit.hasSelectorEdit_iff' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.LeafEdit.hasSelectorEdit_iff
+/--
+info: @Hstar.Term.bounded_leafEdit_bridge : ∀ {D : Type u_1} (q : Hstar.Term → D),
+  (∀ {lhs rhs : Hstar.Term}, Hstar.Step lhs rhs → q lhs = q rhs) →
+    ∀ (x y : Hstar.Term),
+      ∃ lhs rhs,
+        lhs.SingleLeafEdit rhs ∧
+          q lhs = q x ∧
+            q rhs = q y ∧ lhs.appCount = x.appCount + y.appCount + 5 ∧ rhs.appCount = x.appCount + y.appCount + 5
+-/
+#guard_msgs in
+#check @Hstar.Term.bounded_leafEdit_bridge
+/--
+info: 'Hstar.Term.bounded_leafEdit_bridge' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Term.bounded_leafEdit_bridge
+/--
+info: Hstar.LambdaKappa.affine_firstSelector : (Hstar.LambdaKappa.expandTerm Hstar.Term.firstSelector).AffineBetaReduces
+  Hstar.LambdaKappa.lambdaK
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.affine_firstSelector
+/--
+info: 'Hstar.LambdaKappa.affine_firstSelector' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.affine_firstSelector
+/--
+info: Hstar.LambdaKappa.affine_secondSelector : (Hstar.LambdaKappa.expandTerm Hstar.Term.secondSelector).AffineBetaReduces
+  Hstar.LambdaKappa.lambdaF
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.affine_secondSelector
+/--
+info: 'Hstar.LambdaKappa.affine_secondSelector' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.affine_secondSelector
+/--
+info: @Hstar.Algebra.iota_generates_sk : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D],
+  have i := Hstar.Algebra.denote Hstar.Term.iota;
+  have next := fun f => Hstar.Algebra.app i f;
+  next (next (next i)) = Hstar.Algebra.denote Hstar.Term.k ∧
+    next (next (next (next i))) = Hstar.Algebra.denote Hstar.Term.s
+-/
+#guard_msgs in
+#check @Hstar.Algebra.iota_generates_sk
+/--
+info: 'Hstar.Algebra.iota_generates_sk' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Algebra.iota_generates_sk
+
 /-! ## Finite reversible chains -/
 
 /--

@@ -154,6 +154,8 @@ public import Hstar.DefinableClosure
 public import Hstar.DeflationCore
 public import Hstar.DeflationJoin
 public import Hstar.DependentTypeClosure
+public import Hstar.Diffusion.AffineSelectors
+public import Hstar.Diffusion.LeafEdit
 public import Hstar.SystemF
 public import Hstar.SystemF.PairTypes
 public import Hstar.SystemF.Substitution
