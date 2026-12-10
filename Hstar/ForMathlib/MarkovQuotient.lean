@@ -146,6 +146,20 @@ theorem quotient_kernel (q : α → β) (hq : Function.Surjective q) (b c : β) 
 theorem quotient_mean (q : α → β) (hq : Function.Surjective q) (f : β → ℝ) :
     (C.quotient q hq).mean f = C.mean (f ∘ q) := sumFiber_mul q C.mass f
 
+/-- Average a semantic observable after one step, keeping the initial
+fiber explicit. Multiplying by the fiber mass removes conditioning. -/
+theorem mass_mul_quotient_kernel_sum (q : α → β) (hq : Function.Surjective q) (b : β) (f : β → ℝ) :
+    (C.quotient q hq).mass b * (∑ d, (C.quotient q hq).kernel b d * f d) =
+      sumFiber q (fun x => C.mass x * ∑ y, C.kernel x y * f (q y)) b := by
+  classical
+  let s := Finset.univ.filter (fun x => q x = b)
+  simp only [Finset.mul_sum, ← mul_assoc, mass_mul_kernel]
+  change (∑ d, (∑ x ∈ s, sumFiber q (C.flow x) d) * f d) =
+    ∑ x ∈ s, ∑ y, C.flow x y * f (q y)
+  simp_rw [Finset.sum_mul]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun x _ => sumFiber_mul q (C.flow x) f
+
 /-- Taking successive quotients gives the chain for the composite surjection. -/
 theorem quotient_comp (q : α → β) (hq : Function.Surjective q)
     (r : β → γ) (hr : Function.Surjective r) :

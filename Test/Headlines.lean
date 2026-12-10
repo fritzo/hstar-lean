@@ -149,6 +149,30 @@ info: 'Hstar.Diffusion.GrammarWeights.infiniteLeaf_zero_energy' depends on axiom
 #guard_msgs in
 #print axioms Hstar.Diffusion.GrammarWeights.infiniteLeaf_zero_energy
 /--
+info: Hstar.Diffusion.GrammarWeights.infinitePrior_sum : ∀ (G : Hstar.Diffusion.GrammarWeights) {β : Type u_1}
+  (q : Hstar.Term → β), 4 * G.app * G.leafWeight ≤ 1 → ∑' (b : β), G.infinitePrior q b = 1
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.infinitePrior_sum
+/--
+info: 'Hstar.Diffusion.GrammarWeights.infinitePrior_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.infinitePrior_sum
+/--
+info: Hstar.Diffusion.GrammarWeights.infiniteContextualFlow_pos : ∀ (G : Hstar.Diffusion.GrammarWeights),
+  4 * G.app * G.leafWeight ≤ 1 →
+    ∀ (x y : Hstar.Term),
+      0 < G.infiniteQuotientFlow Hstar.Algebra.denote (Hstar.Algebra.denote x) (Hstar.Algebra.denote y)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.infiniteContextualFlow_pos
+/--
+info: 'Hstar.Diffusion.GrammarWeights.infiniteContextualFlow_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.infiniteContextualFlow_pos
+/--
 info: @Hstar.Diffusion.geometricQuotient_rate_eq : ∀ {r : ℝ} (hr : 0 ≤ r) (hr₁ : r < 1),
   (Hstar.Diffusion.geometricQuotient r hr ⋯).spectralGap.toReal / Hstar.Diffusion.geometricMeanSize r =
     Hstar.Diffusion.normalizedRate r
@@ -295,6 +319,94 @@ info: 'Hstar.ReversibleChain.quotient_dirichlet_weightedProbe' depends on axioms
 -/
 #guard_msgs in
 #print axioms Hstar.ReversibleChain.quotient_dirichlet_weightedProbe
+
+/-! ## Compliance moments -/
+
+/--
+info: @Hstar.Diffusion.jetUpdate_existsUnique_of_iterate : ∀ {E : Type u_1} {κ : Type u_2} [inst : Fintype E]
+  [inst_1 : Fintype κ] {η : Type u_3} [inst_2 : Fintype η] (base : E → Hstar.Diffusion.JetMatrix κ) (child : E → η → E)
+  (weight : E → η → ℝ) (jacobian : E → η → Matrix κ κ ℝ),
+  (∀ (e : E), Matrix.PosSemidef (base e)) →
+    (∀ (e : E) (j : η), 0 ≤ weight e j) →
+      ∀ {m : ℕ},
+        0 < m →
+          ∀ {q : NNReal},
+            ContractingWith q (Hstar.Diffusion.jetUpdate base child weight jacobian)^[m] →
+              ∃ M,
+                Hstar.Diffusion.jetUpdate base child weight jacobian M = M ∧
+                  (∀ (e : E), Matrix.PosSemidef (M e)) ∧
+                    Filter.Tendsto (fun n => (Hstar.Diffusion.jetUpdate base child weight jacobian)^[n] 0) Filter.atTop
+                        (nhds M) ∧
+                      ∀ (N : E → Hstar.Diffusion.JetMatrix κ),
+                        Hstar.Diffusion.jetUpdate base child weight jacobian N = N → N = M
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.jetUpdate_existsUnique_of_iterate
+/--
+info: 'Hstar.Diffusion.jetUpdate_existsUnique_of_iterate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.jetUpdate_existsUnique_of_iterate
+/--
+info: @Hstar.Diffusion.jetUpdate_converges : ∀ {E : Type u_1} {κ : Type u_2} [inst : Fintype E] [inst_1 : Fintype κ]
+  {η : Type u_3} [inst_2 : Fintype η] (base : E → Hstar.Diffusion.JetMatrix κ) (child : E → η → E) (weight : E → η → ℝ)
+  (jacobian : E → η → Matrix κ κ ℝ),
+  (∀ (e : E), Matrix.PosSemidef (base e)) →
+    (∀ (e : E) (j : η), 0 ≤ weight e j) →
+      spectralRadius ℂ (Hstar.Diffusion.complexJetTransfer child weight jacobian) < 1 →
+        ∃ M,
+          Hstar.Diffusion.jetUpdate base child weight jacobian M = M ∧
+            (∀ (e : E), Matrix.PosSemidef (M e)) ∧
+              Filter.Tendsto (fun n => (Hstar.Diffusion.jetUpdate base child weight jacobian)^[n] 0) Filter.atTop
+                  (nhds M) ∧
+                ∀ (N : E → Hstar.Diffusion.JetMatrix κ),
+                  Hstar.Diffusion.jetUpdate base child weight jacobian N = N → N = M
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.jetUpdate_converges
+/--
+info: 'Hstar.Diffusion.jetUpdate_converges' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.jetUpdate_converges
+/--
+info: @Hstar.ReversibleChain.mass_mul_quotient_carreDuChamp : ∀ {α : Type u_1} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α) {β : Type u_2} [inst_1 : Fintype β] (q : α → β) (hq : Function.Surjective q) (f : β → ℝ)
+  (b : β),
+  (C.quotient q hq).mass b * (C.quotient q hq).carreDuChamp f b =
+    Hstar.ReversibleChain.sumFiber q (fun x => C.mass x * C.carreDuChamp (f ∘ q) x) b
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.mass_mul_quotient_carreDuChamp
+/--
+info: 'Hstar.ReversibleChain.mass_mul_quotient_carreDuChamp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.mass_mul_quotient_carreDuChamp
+/--
+info: @Hstar.ReversibleChain.carreDuChamp_eq_rate_mul_covariance : ∀ {α : Type u_1} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α) (f : α → ℝ) (x : α),
+  C.jumpRate x ≠ 0 →
+    2 * C.carreDuChamp f x = C.jumpRate x * (C.jumpCovariance f x + (C.jumpDrift f x / C.jumpRate x) ^ 2)
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.carreDuChamp_eq_rate_mul_covariance
+/--
+info: 'Hstar.ReversibleChain.carreDuChamp_eq_rate_mul_covariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.carreDuChamp_eq_rate_mul_covariance
+/--
+info: @Hstar.ReversibleChain.jumpCovariance_nonneg : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  (f : α → ℝ) (x : α), 0 < C.jumpRate x → 0 ≤ C.jumpCovariance f x
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.jumpCovariance_nonneg
+/--
+info: 'Hstar.ReversibleChain.jumpCovariance_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.jumpCovariance_nonneg
 
 /-! ## Product chains and coordinate edits -/
 

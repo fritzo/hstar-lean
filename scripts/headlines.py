@@ -26,6 +26,8 @@ SECTIONS = [
         "Hstar.Diffusion.GrammarWeights.summable_weight",
         "Hstar.Diffusion.GrammarWeights.totalWeight_eq",
         "Hstar.Diffusion.GrammarWeights.infiniteLeaf_zero_energy",
+        "Hstar.Diffusion.GrammarWeights.infinitePrior_sum",
+        "Hstar.Diffusion.GrammarWeights.infiniteContextualFlow_pos",
         "Hstar.Diffusion.geometricQuotient_rate_eq",
         "Hstar.Diffusion.normalizedRate_exp_max_iff",
         "Hstar.Diffusion.normalizedRate_exp_endpoints",
@@ -39,6 +41,13 @@ SECTIONS = [
         "Hstar.ReversibleChain.hitting_le_inv_capacity",
         "Hstar.ReversibleChain.commute_eq_inv_capacity",
         "Hstar.ReversibleChain.quotient_dirichlet_weightedProbe",
+    ]),
+    ("Compliance moments", [
+        "Hstar.Diffusion.jetUpdate_existsUnique_of_iterate",
+        "Hstar.Diffusion.jetUpdate_converges",
+        "Hstar.ReversibleChain.mass_mul_quotient_carreDuChamp",
+        "Hstar.ReversibleChain.carreDuChamp_eq_rate_mul_covariance",
+        "Hstar.ReversibleChain.jumpCovariance_nonneg",
     ]),
     ("Product chains and coordinate edits", [
         "Hstar.ReversibleChain.spectralGap_compare",

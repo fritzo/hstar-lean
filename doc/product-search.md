@@ -154,10 +154,11 @@ when `4 a l ≤ 1`, including equality. Bounding the sum over each depth by
 `2l` proves summability without an enumeration formula. The normalized
 raw leaf walk has a bounded positive-variance function of zero energy.
 The indicator of zero application nodes is invariant under every raw
-edit. A contextual quotient may connect different raw shapes through
-its representatives. Its infinite-space gap requires separate estimates
-on the flow out of sets of behaviors.
-[Countable grammar](../Hstar/Diffusion/PCFG.lean)
+edit. The pushforward grammar law has total mass one, and selector
+witnesses give strictly positive conductance between every pair of
+term-represented contextual behaviors. Deciding the infinite-space
+gap requires estimates on the flow out of sets of behaviors.
+[Countable grammar](../Hstar/Diffusion/PCFG.lean) · [Contextual conductance](../Hstar/Diffusion/PCFGQuotient.lean)
 
 In a two-class model with one representative per positive size, let
 `r = exp(-β)` be the discount per size unit at inverse temperature `β`.
@@ -195,6 +196,26 @@ of the uncentered one-step squared probe displacement is twice the
 Dirichlet energy.
 [Probe energy](../Hstar/Diffusion/ProbeEnergy.lean)
 
+## Recursive jump moments
+
+The augmented raw moment matrix records jump rate, unnormalized drift,
+and the uncentered second moment. Each child Jacobian transfers its
+moments by congruence. Starting at zero, nonnegative weighted transfers
+and a positive-semidefinite base preserve positive semidefiniteness.
+A contractive iterate of the affine update gives a unique fixed point
+and convergence of the whole sequence. If the spectral radius of the
+complexified linear transfer is less than one, Gelfand's formula supplies
+a contractive iterate.
+[Spectral convergence](../Hstar/Diffusion/ComplianceSpectrum.lean)
+
+For a scalar observable the carré du champ is half the uncentered
+second moment. Its value on the quotient is the conditional raw value
+on the source fiber for the lifted observable. Conditional jump variance
+uses the jump rate and the drift too. Twice the carré du champ equals
+the jump rate times the sum of the conditional variance and squared
+conditional mean displacement.
+[Raw jump moments](../Hstar/Diffusion/ComplianceJet.lean)
+
 ## Review
 
 ```sh
@@ -213,7 +234,10 @@ lake env leanchecker --fresh Hstar.ForMathlib.MarkovEntropyDecay
 lake env leanchecker --fresh Hstar.Diffusion.ClosureQuotient
 lake env leanchecker --fresh Hstar.Diffusion.ObservationalKernel
 lake env leanchecker --fresh Hstar.Diffusion.PCFG
+lake env leanchecker --fresh Hstar.Diffusion.PCFGQuotient
 lake env leanchecker --fresh Hstar.Diffusion.ExtractionTemperature
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovResistance
 lake env leanchecker --fresh Hstar.Diffusion.ProbeEnergy
+lake env leanchecker --fresh Hstar.Diffusion.ComplianceJet
+lake env leanchecker --fresh Hstar.Diffusion.ComplianceSpectrum
 ```

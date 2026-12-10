@@ -157,6 +157,8 @@ public import Hstar.DependentTypeClosure
 public import Hstar.Diffusion.AffineSelectors
 public import Hstar.Diffusion.ChurchProductWalk
 public import Hstar.Diffusion.ClosureQuotient
+public import Hstar.Diffusion.ComplianceJet
+public import Hstar.Diffusion.ComplianceSpectrum
 public import Hstar.Diffusion.CompositionalWalk
 public import Hstar.Diffusion.ExtractionTemperature
 public import Hstar.Diffusion.LeafEdit
@@ -164,6 +166,7 @@ public import Hstar.Diffusion.LeafWalk
 public import Hstar.Diffusion.ObservationalKernel
 public import Hstar.Diffusion.PCFG
 public import Hstar.Diffusion.PCFGProductWalk
+public import Hstar.Diffusion.PCFGQuotient
 public import Hstar.Diffusion.PCFGWalk
 public import Hstar.Diffusion.ProbeEnergy
 public import Hstar.Diffusion.ProductSearchExample
