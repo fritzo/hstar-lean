@@ -10,6 +10,67 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## Grammar-weighted coordinate search -/
+
+/--
+info: Hstar.Diffusion.denote_wrappedTuple_injective : ∀ (n : ℕ),
+  Function.Injective fun p => Hstar.Algebra.denote (Hstar.Diffusion.wrappedTuple n p)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.denote_wrappedTuple_injective
+/--
+info: 'Hstar.Diffusion.denote_wrappedTuple_injective' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.denote_wrappedTuple_injective
+/--
+info: Hstar.Diffusion.wrappedTuple_dirichlet_compare : ∀ (G : Hstar.Diffusion.GrammarWeights),
+  G.s = G.k →
+    ∀ (n : ℕ) (f : Hstar.ReversibleChain.ProductState (fun x => Bool) n → ℝ),
+      2 * (↑n + 1) / ↑(Hstar.Diffusion.wrappedTuple n (Hstar.Diffusion.allPassing n)).leafChoices *
+          (Hstar.ReversibleChain.uniformProduct (fun x => Hstar.Diffusion.fairBit) n).dirichlet f f ≤
+        (G.leafWalk (Hstar.Diffusion.wrappedTupleEmbedding n)).dirichlet f f
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.wrappedTuple_dirichlet_compare
+/--
+info: 'Hstar.Diffusion.wrappedTuple_dirichlet_compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.wrappedTuple_dirichlet_compare
+/--
+info: Hstar.Diffusion.wrappedTuple_retention_times : ∀ (G : Hstar.Diffusion.GrammarWeights),
+  G.s = G.k →
+    ∀ (n : ℕ),
+      have C := G.leafWalk (Hstar.Diffusion.wrappedTupleEmbedding (n + 1));
+      have tests := Hstar.Diffusion.allPassing n;
+      (C.fixedSecond tests).hittingTime {true} false =
+          ↑(Hstar.Diffusion.wrappedTuple (n + 1) (true, tests)).leafChoices ∧
+        (C.redraw.fixedSecond tests).hittingTime {true} false = 2 ^ (n + 2)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.wrappedTuple_retention_times
+/--
+info: 'Hstar.Diffusion.wrappedTuple_retention_times' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.wrappedTuple_retention_times
+/--
+info: Hstar.Diffusion.wrappedTuple_retention_constants : ∀ (G : Hstar.Diffusion.GrammarWeights),
+  G.s = G.k →
+    ∀ (n : ℕ),
+      have D := (G.leafWalk (Hstar.Diffusion.wrappedTupleEmbedding (n + 1))).fixedSecond (Hstar.Diffusion.allPassing n);
+      have L := ↑(Hstar.Diffusion.wrappedTuple (n + 1) (true, Hstar.Diffusion.allPassing n)).leafChoices;
+      ↑(2 / L) ≤ D.spectralGap ∧ ↑(2 / L / (10 + 16 * Real.log 2)) ≤ D.logSobolevConst
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.wrappedTuple_retention_constants
+/--
+info: 'Hstar.Diffusion.wrappedTuple_retention_constants' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.wrappedTuple_retention_constants
+
 /-! ## Product chains and coordinate edits -/
 
 /--

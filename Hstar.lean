@@ -161,6 +161,7 @@ public import Hstar.Diffusion.CompositionalWalk
 public import Hstar.Diffusion.LeafEdit
 public import Hstar.Diffusion.LeafWalk
 public import Hstar.Diffusion.ObservationalKernel
+public import Hstar.Diffusion.PCFGProductWalk
 public import Hstar.Diffusion.PCFGWalk
 public import Hstar.Diffusion.ProductSearchExample
 public import Hstar.SystemF

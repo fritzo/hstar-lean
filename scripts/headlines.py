@@ -14,6 +14,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
+    ("Grammar-weighted coordinate search", [
+        "Hstar.Diffusion.denote_wrappedTuple_injective",
+        "Hstar.Diffusion.wrappedTuple_dirichlet_compare",
+        "Hstar.Diffusion.wrappedTuple_retention_times",
+        "Hstar.Diffusion.wrappedTuple_retention_constants",
+    ]),
     ("Product chains and coordinate edits", [
         "Hstar.ReversibleChain.spectralGap_compare",
         "Hstar.ReversibleChain.logSobolevConst_compare",

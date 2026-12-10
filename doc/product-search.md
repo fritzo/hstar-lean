@@ -77,6 +77,31 @@ the two direct tuple encodings, a path of leaf edits alone cannot connect
 the two free-bit values because their application counts differ.
 [Oriented edge chain](../Hstar/ForMathlib/MarkovEdgeLift.lean) · [Church tuple realization and separation](../Hstar/Diffusion/ChurchProductWalk.lean)
 
+## Grammar-weighted tuple slice
+
+Put a selector around the same two bit arguments in each field. The two
+selector variants differ by one leaf, and their reductions give the two bit
+values. Each tuple in this finite slice is one distinct raw term, and the
+terms denote distinct behaviors. If the grammar assigns equal weights to
+the primitive symbols `S` and `K`, all these terms have equal grammar
+weight. For example, the application rule and each of the three leaf rules
+can have probability `1/4`.
+
+Let `L` be the number of possible leaf replacements in any of these
+terms. The grammar-weighted walk on the slice dominates the fair
+coordinate chain in Dirichlet energy by the factor `2(k+1)/L` for
+`k` test fields and one free field. Since `L` is linear in `k`, this
+factor stays bounded away from zero. After conditioning on all tests
+passing, the free bit flips with probability exactly `1/L`. The mean
+hitting times are `L` for the leaf walk and `2^(k+1)` for independent
+redraw. The conditioned spectral gap is at least `2/L` and the
+log-Sobolev constant is at least `2/(L(10 + 16 log 2))`.
+
+This finite family retains exactly the wrapped tuple representatives.
+Adding other terms to a syntax space raises a separate question about
+the fraction of each class's mass carried by the editable representatives.
+[Grammar-weighted tuple theorem](../Hstar/Diffusion/PCFGProductWalk.lean)
+
 ## Mixing bounds
 
 Write `a` for a nonnegative lower bound on the spectral gap. For `n`
@@ -127,6 +152,7 @@ lake env leanchecker --fresh Hstar.Diffusion.CompositionalWalk
 lake env leanchecker --fresh Hstar.Diffusion.ProductSearchExample
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovEdgeLift
 lake env leanchecker --fresh Hstar.Diffusion.ChurchProductWalk
+lake env leanchecker --fresh Hstar.Diffusion.PCFGProductWalk
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovMixing
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovEntropyDecay
 lake env leanchecker --fresh Hstar.Diffusion.ClosureQuotient
