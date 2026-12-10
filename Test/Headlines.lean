@@ -120,6 +120,112 @@ info: 'Hstar.ReversibleChain.quotient_kernel_pos_of_bounded_leafEdit' depends on
 -/
 #guard_msgs in
 #print axioms Hstar.ReversibleChain.quotient_kernel_pos_of_bounded_leafEdit
+/--
+info: Hstar.Term.card_leafNeighbors : ∀ (t : Hstar.Term), t.leafNeighbors.card = t.leafChoices
+-/
+#guard_msgs in
+#check @Hstar.Term.card_leafNeighbors
+/--
+info: 'Hstar.Term.card_leafNeighbors' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Term.card_leafNeighbors
+/--
+info: @Hstar.Diffusion.GrammarWeights.selector_flow_eq : ∀ {α : Type u_1} [inst : Fintype α]
+  (G : Hstar.Diffusion.GrammarWeights) [inst_1 : Nonempty α] (read : α ↪ Hstar.Term) (x y : α) {u v : α},
+  read u = Hstar.Diffusion.GrammarWeights.wrap Hstar.Term.firstSelector (read x) (read y) →
+    read v = Hstar.Diffusion.GrammarWeights.wrap Hstar.Term.secondSelector (read x) (read y) →
+      (G.leafWalk read).flow u v = G.bridgeCoefficient (⇑read) x y * G.mass (⇑read) x * G.mass (⇑read) y
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.selector_flow_eq
+/--
+info: 'Hstar.Diffusion.GrammarWeights.selector_flow_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.selector_flow_eq
+/--
+info: @Hstar.Diffusion.GrammarWeights.selector_pair_available_of_budget : ∀ {α : Type u_1} {β : Type u_2} {D : Type u_3}
+  (read : α → Hstar.Term) (q : α → β) (classOf : Hstar.Term → D) (label : β → D),
+  Function.Injective label →
+    (∀ (z : α), label (q z) = classOf (read z)) →
+      (∀ {lhs rhs : Hstar.Term}, Hstar.Step lhs rhs → classOf lhs = classOf rhs) →
+        ∀ (budget : ℕ),
+          (∀ (t : Hstar.Term), t.appCount ≤ budget → ∃ z, read z = t) →
+            ∀ (x y : α),
+              (read x).appCount + (read y).appCount + 5 ≤ budget →
+                ∃ u v,
+                  read u = Hstar.Diffusion.GrammarWeights.wrap Hstar.Term.firstSelector (read x) (read y) ∧
+                    read v = Hstar.Diffusion.GrammarWeights.wrap Hstar.Term.secondSelector (read x) (read y) ∧
+                      q u = q x ∧ q v = q y
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.selector_pair_available_of_budget
+/--
+info: 'Hstar.Diffusion.GrammarWeights.selector_pair_available_of_budget' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.selector_pair_available_of_budget
+/--
+info: @Hstar.Diffusion.GrammarWeights.quotient_flow_lower_bound_of_selector_coverage : ∀ {α : Type u_1} {β : Type u_2}
+  [inst : Fintype α] [inst_1 : Fintype β] (G : Hstar.Diffusion.GrammarWeights) [inst_2 : Nonempty α]
+  (read : α ↪ Hstar.Term) (q : α → β) (hq : Function.Surjective q) (eligible : β → Finset α) {c ρ : ℝ},
+  0 ≤ c →
+    0 ≤ ρ →
+      (∀ (a : β), ρ * ((G.leafWalk read).quotient q hq).mass a ≤ G.eligibleMass (⇑read) (eligible a)) →
+        (∀ (a b : β),
+            a ≠ b →
+              ∀ x ∈ eligible a,
+                ∀ y ∈ eligible b,
+                  ∃ u v,
+                    read u = Hstar.Diffusion.GrammarWeights.wrap Hstar.Term.firstSelector (read x) (read y) ∧
+                      read v = Hstar.Diffusion.GrammarWeights.wrap Hstar.Term.secondSelector (read x) (read y) ∧
+                        q u = a ∧ q v = b) →
+          (∀ (a b : β), a ≠ b → ∀ x ∈ eligible a, ∀ y ∈ eligible b, c ≤ G.bridgeCoefficient (⇑read) x y) →
+            have chain := (G.leafWalk read).quotient q hq;
+            ∀ (a b : β), a ≠ b → c * ρ ^ 2 * chain.mass a * chain.mass b ≤ chain.flow a b
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.quotient_flow_lower_bound_of_selector_coverage
+/--
+info: 'Hstar.Diffusion.GrammarWeights.quotient_flow_lower_bound_of_selector_coverage' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.quotient_flow_lower_bound_of_selector_coverage
+/--
+info: @Hstar.Diffusion.GrammarWeights.quotient_search_bounds_of_selector_coverage : ∀ {α : Type u_1} {β : Type u_2}
+  [inst : Fintype α] [inst_1 : Fintype β] (G : Hstar.Diffusion.GrammarWeights) [inst_2 : Nonempty α]
+  [inst_3 : DecidableEq β] (read : α ↪ Hstar.Term) (q : α → β) (hq : Function.Surjective q) (eligible : β → Finset α)
+  {c ρ : ℝ},
+  0 < c →
+    0 < ρ →
+      c * ρ ^ 2 ≤ 1 →
+        (∀ (a : β), ρ * ((G.leafWalk read).quotient q hq).mass a ≤ G.eligibleMass (⇑read) (eligible a)) →
+          (∀ (a b : β),
+              a ≠ b →
+                ∀ x ∈ eligible a,
+                  ∀ y ∈ eligible b,
+                    ∃ u v,
+                      read u = Hstar.Diffusion.GrammarWeights.wrap Hstar.Term.firstSelector (read x) (read y) ∧
+                        read v = Hstar.Diffusion.GrammarWeights.wrap Hstar.Term.secondSelector (read x) (read y) ∧
+                          q u = a ∧ q v = b) →
+            (∀ (a b : β), a ≠ b → ∀ x ∈ eligible a, ∀ y ∈ eligible b, c ≤ G.bridgeCoefficient (⇑read) x y) →
+              have chain := (G.leafWalk read).quotient q hq;
+              ↑(c * ρ ^ 2) ≤ chain.spectralGap ∧
+                ∀ (target : Finset β),
+                  target.Nonempty → ∀ (a : β), chain.hittingTime target a ≤ (c * ρ ^ 2 * ∑ b ∈ target, chain.mass b)⁻¹
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.quotient_search_bounds_of_selector_coverage
+/--
+info: 'Hstar.Diffusion.GrammarWeights.quotient_search_bounds_of_selector_coverage' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.quotient_search_bounds_of_selector_coverage
 
 /-! ## Finite reversible chains -/
 

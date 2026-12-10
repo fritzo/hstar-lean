@@ -157,6 +157,7 @@ public import Hstar.DependentTypeClosure
 public import Hstar.Diffusion.AffineSelectors
 public import Hstar.Diffusion.LeafEdit
 public import Hstar.Diffusion.LeafWalk
+public import Hstar.Diffusion.PCFGWalk
 public import Hstar.SystemF
 public import Hstar.SystemF.PairTypes
 public import Hstar.SystemF.Substitution

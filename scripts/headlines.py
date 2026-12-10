@@ -22,6 +22,11 @@ SECTIONS = [
         "Hstar.Algebra.iota_generates_sk",
         "Hstar.ReversibleChain.quotient_kernel_pos_of_selector_refactorings",
         "Hstar.ReversibleChain.quotient_kernel_pos_of_bounded_leafEdit",
+        "Hstar.Term.card_leafNeighbors",
+        "Hstar.Diffusion.GrammarWeights.selector_flow_eq",
+        "Hstar.Diffusion.GrammarWeights.selector_pair_available_of_budget",
+        "Hstar.Diffusion.GrammarWeights.quotient_flow_lower_bound_of_selector_coverage",
+        "Hstar.Diffusion.GrammarWeights.quotient_search_bounds_of_selector_coverage",
     ]),
     ("Finite reversible chains", [
         "Hstar.ReversibleChain.quotient_kernel",

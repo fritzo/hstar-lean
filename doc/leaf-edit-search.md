@@ -114,19 +114,27 @@ one-step transition into the target. These results supply the quotient
 solution for the stationary mean comparison when the raw chain also has
 a solution. [Lean spectral and first-hit bounds](../Hstar/ForMathlib/MarkovSearch.lean) · [Stationary mean comparison](markov-quotients.md)
 
-For a grammar-weighted walk, there is a direct way to estimate the flow.
-Give each primitive label and application node a positive weight. Let
+For the finite walk weighted by a probabilistic context-free grammar,
+give each primitive label and application node a positive weight. Let
 `w(t)` be their product over a tree `t`, and normalize with the sum `Z`
 of weights over the chosen finite syntax space. The two selector wrappers
 multiply `w(x) w(y)` by fixed positive factors `A₁` and `A₂`, respectively.
-For `b ≥ 2` possible leaf labels and `L` leaves in the wrapped tree, a
-uniform leaf replacement proposal has probability `1/(L(b−1))` in both
-directions. With Metropolis acceptance for the normalized law `p = w/Z`,
-the stationary flow of that bridge is
+In the three-label alphabet, a tree with `L` leaves has exactly `2L`
+distinct one-leaf neighbors before the cutoff. The proposal gives each
+neighbor probability `1/(2L)` and holds when the proposed tree is outside
+the finite space. With Metropolis acceptance for the normalized law `p = w/Z`,
+`selector_flow_eq` gives the stationary flow of the bridge
 
 \[
-  \frac{\min(A_1,A_2) Z}{L(b-1)}\,p(x)p(y).
+  \frac{\min(A_1,A_2) Z}{2L}\,p(x)p(y).
 \]
+
+The checked factors are `A₁ = w_app^5 w_S² w_K²` and
+`A₂ = w_app^5 w_S w_K³`, where the subscripts denote the application,
+substitution, and constant production weights. If the wrappers fit an
+application budget `N`, then `L ≤ N + 1`, giving a uniform coefficient
+by replacing `L` with `N + 1`. The formal construction normalizes on the
+given finite space. [Lean proposal and flow formula](../Hstar/Diffusion/PCFGWalk.lean)
 
 For fixed classes, choose a set of raw representatives from each class
 such that the wrapper for every pair in their Cartesian product fits the
@@ -134,11 +142,18 @@ cutoff. The final two arguments recover the source pair, so distinct pairs
 produce distinct witnessed edges. If the displayed prefactor is always at
 least `c` on these pairs and each chosen set has at least a fraction `ρ`
 of its class mass, summing the flows gives the coefficient `c ρ²` in front
-of `π(a) π(b)`. A bounded search experiment can measure eligible
-representative mass, edit rate, and the cost of extracting and evaluating
-the representatives. To study search while preserving earlier successes,
-one can hold in place on proposals that fail those tests and measure the
-same quantities under the stationary law conditioned on passing them.
+of `π(a) π(b)`. The Lean bounds give a spectral gap of at least `c ρ²`
+and an expected hitting time of at most `1/(c ρ² m)` for a target of
+stationary mass `m`, using a positive coefficient at most one. Availability
+can be certified by the two local refactorings or by a covered size budget
+and an exact classification on the bounded space. [Lean coverage and search bounds](../Hstar/Diffusion/PCFGWalk.lean)
+
+These estimates also compose with semantic conditioning. If the passing
+set has original stationary mass `s`, the same lower-flow comparison gives
+coefficient `c ρ² s` for the conditional law. A bounded search experiment
+can measure eligible representative mass, edit rate, and the cost of
+extracting and evaluating representatives on that support.
+[Class reweighting and conditioning](markov-quotients.md#class-weights-and-conditioning)
 
 ## Review
 
@@ -148,4 +163,5 @@ lake env leanchecker --fresh Hstar.Diffusion.LeafEdit
 lake env leanchecker --fresh Hstar.Diffusion.AffineSelectors
 lake env leanchecker --fresh Hstar.Diffusion.LeafWalk
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovSearch
+lake env leanchecker --fresh Hstar.Diffusion.PCFGWalk
 ```
