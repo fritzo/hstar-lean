@@ -157,9 +157,11 @@ public import Hstar.DependentTypeClosure
 public import Hstar.Diffusion.AffineSelectors
 public import Hstar.Diffusion.ChurchProductWalk
 public import Hstar.Diffusion.ClosureQuotient
+public import Hstar.Diffusion.CommittorExample
 public import Hstar.Diffusion.ComplianceJet
 public import Hstar.Diffusion.ComplianceSpectrum
 public import Hstar.Diffusion.CompositionalWalk
+public import Hstar.Diffusion.ExtractionBridge
 public import Hstar.Diffusion.ExtractionTemperature
 public import Hstar.Diffusion.LeafEdit
 public import Hstar.Diffusion.LeafWalk
@@ -198,6 +200,8 @@ public import Hstar.FlatCode
 public import Hstar.ForMathlib.Closure
 public import Hstar.ForMathlib.MarkovComparison
 public import Hstar.ForMathlib.MarkovConstants
+public import Hstar.ForMathlib.MarkovDecomposition
+public import Hstar.ForMathlib.MarkovDoob
 public import Hstar.ForMathlib.MarkovEdgeLift
 public import Hstar.ForMathlib.MarkovEntropyDecay
 public import Hstar.ForMathlib.MarkovHitting

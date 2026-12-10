@@ -127,6 +127,47 @@ The row-normalized proposal itself has stationary mass proportional to
 outside the fiber sums, and the row sums recover the pushed-forward
 mass. This gives commutation at the proposal's own stationary law.
 
+## Doob transforms and committors
+
+For a nonnegative potential \(h\), retain the states where \(h(x)>0\).
+The reversible Doob law has mass \(p(x)h(x)^2/Z_h\), where \(Z_h\) is the
+original stationary mean of \(h^2\). Its off-diagonal flow is
+\(c(x,y)h(x)h(y)/Z_h\). A state is superharmonic if its one-step
+average of \(h\) is at most \(h(x)\). This condition on the positive
+support makes the remaining row mass nonnegative. At a harmonic state,
+where equality holds, the exact transition is \(K(x,y)h(y)/h(x)\),
+including the holding transition. The theorem `quotient_doobOn`
+gives commutation when \(h=H\circ q\) for a class function \(H\) and
+the raw row condition holds. The quotient inherits superharmonicity.
+[Lean row law and commutation](../Hstar/ForMathlib/MarkovDoob.lean)
+
+A committor is one on a chosen boundary, zero on the other, and harmonic
+between the boundaries. For a committor in the unit interval, the reversible
+construction fills the remaining row mass at the one-boundary with holding
+probability. The stopped kernel keeps the same transitions up to the first
+visit to that boundary, where it absorbs. Lean checks that each stopped
+row sums to one. [Lean committor and stopped kernel](../Hstar/ForMathlib/MarkovDoob.lean)
+
+Let \(h\) be the raw committor and \(H\) the quotient committor for two
+boundaries made up of whole classes. Capacity is the minimum Dirichlet
+energy with these boundary values. The increase in capacity under
+quotienting is exactly \(\mathcal E(h-H\circ q,h-H\circ q)\). On each
+edge inside a fiber the difference of \(H\circ q\) is zero, so that
+edge contributes its full raw committor energy to the defect.
+[Lean capacity identity](../Hstar/ForMathlib/MarkovDoob.lean)
+
+In a two-class quotient with one class on each boundary, the boundary
+values determine both committors everywhere. This applies to the
+three-state hitting-time example below. A separate checked example adds a
+source to the Boolean-closure path and keeps the merged pair as the
+interior class. The transition probabilities along that path are \(1/2\),
+\(1/8\), and \(1/2\) from the source to the sink, with the same
+probabilities in reverse. The raw committor values on the merged pair
+are \(5/6\) and \(1/6\), and the quotient gives \(1/2\). The capacity
+increase is \(1/24\), with \(1/72\) coming from the edge inside the
+merged class.
+[Lean committor examples](../Hstar/Diffusion/CommittorExample.lean)
+
 ## Stationary mean hitting times
 
 Choose a target set of classes. Let \(h\) and \(H\) solve the original and
@@ -158,10 +199,12 @@ from \(12/5\) to \(8/3\).
 To review the statements and replay their proofs with Lean's kernel, run
 
 ```sh
-lake build Hstar.ForMathlib.MarkovTilt Hstar.Diffusion.ClosureQuotient Headlines
+lake build Hstar.ForMathlib.MarkovTilt Hstar.ForMathlib.MarkovDoob Hstar.Diffusion.ClosureQuotient Hstar.Diffusion.CommittorExample Headlines
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovQuotient
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovConstants
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovHitting
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovTilt
+lake env leanchecker --fresh Hstar.ForMathlib.MarkovDoob
 lake env leanchecker --fresh Hstar.Diffusion.ClosureQuotient
+lake env leanchecker --fresh Hstar.Diffusion.CommittorExample
 ```

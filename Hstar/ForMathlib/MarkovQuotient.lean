@@ -92,7 +92,7 @@ private theorem sumFiber_mul (q : α → β) (w : α → ℝ) (f : β → ℝ) :
   rw [sumFiber, Finset.sum_mul]
   exact Finset.sum_congr rfl fun _ hx => by rw [(Finset.mem_filter.mp hx).2]
 
-private theorem sum_sumFiber (q : α → β) (w : α → ℝ) :
+theorem sum_sumFiber (q : α → β) (w : α → ℝ) :
     ∑ b, sumFiber q w b = ∑ x, w x := by
   simpa only [mul_one] using sumFiber_mul q w (fun _ => 1)
 

@@ -1,7 +1,7 @@
 module
 
 public import Hstar.Diffusion.LeafEdit
-public import Hstar.ForMathlib.MarkovQuotient
+public import Hstar.ForMathlib.MarkovDecomposition
 import Hstar.ForMathlib.MarkovSearch
 
 /-!
@@ -55,5 +55,33 @@ theorem quotient_kernel_pos_of_bounded_leafEdit (read : α → Term) (classOf : 
   have leftClass : q u = q x := injective (by rw [agrees, agrees, hu, hl])
   have rightClass : q v = q y := injective (by rw [agrees, agrees, hv, hr])
   simpa only [leftClass, rightClass] using C.quotient_kernel_pos_of_witness q hq u v (positive u v canEdit)
+
+attribute [local instance] fiberFintype
+
+omit [Fintype β] in
+/-- A leaf-edit walk has zero restricted gap in any fiber that contains
+two different application counts. Positive holding probabilities are allowed. -/
+theorem leafWalk_fiberGap_eq_zero (read : α → Term) (q : α → β) (hq : Function.Surjective q)
+    (edits : ∀ u v, u ≠ v → 0 < C.kernel u v → Term.SingleLeafEdit (read u) (read v))
+    (b : β) (x y : {x : α // q x = b}) (sizes : (read x).appCount ≠ (read y).appCount) :
+    (C.fiberChain q hq b).spectralGap = 0 ∧ C.fiberGap q hq = 0 := by
+  let R := C.fiberChain q hq b
+  have restrict : R.spectralGap = 0 := by
+    apply R.spectralGap_eq_zero_of_preserved (fun u => ((read u).appCount : ℝ)) (x := x) (y := y)
+    · exact_mod_cast sizes
+    intro u v diff
+    by_contra hn
+    have ne : u ≠ v := fun h => diff (congrArg (fun w : {w : α // q w = b} => ((read w).appCount : ℝ)) h)
+    have step : 0 < R.kernel u v := div_pos ((R.flow_nonneg u v).lt_of_ne' hn) (R.mass_pos u)
+    change 0 < (C.fiberChain q hq b).kernel u v at step
+    rw [C.fiberChain_kernel_ne q hq b ne] at step
+    have equal := Term.appCount_eq_of_singleLeafEdit (edits u v (fun eq => ne (Subtype.ext eq)) step)
+    exact diff (by exact_mod_cast equal)
+  refine ⟨restrict, le_antisymm ?_ ?_⟩
+  · exact (iInf_le (fun b => (C.fiberChain q hq b).spectralGap) b).trans_eq restrict
+  · refine le_iInf fun a => ?_
+    have nonneg := (C.fiberChain q hq a).le_spectralGap_of_flow_lower_bound 0
+      (fun u v _ => by simpa only [zero_mul] using (C.fiberChain q hq a).flow_nonneg u v)
+    simpa only [EReal.coe_zero] using nonneg
 
 end Hstar.ReversibleChain

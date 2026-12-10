@@ -966,6 +966,220 @@ info: 'Hstar.Observation.Behavior.BoolCastExample.quotient_sqrtMetropolisHasting
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.BoolCastExample.quotient_sqrtMetropolisHastings_ne
 
+/-! ## Doob transforms and committors -/
+
+/--
+info: @Hstar.ReversibleChain.committorDoob_kernel : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  (A B : Set α) (h : α → ℝ) [inst_1 : Fintype { x // 0 < h x }] (hasSource : A.Nonempty) (eq : C.IsEquilibrium A B h)
+  (unit : ∀ (x : α), h x ∈ Set.Icc 0 1) (x y : { x // 0 < h x }),
+  ↑x ∉ A → (C.committorDoob A B h hasSource eq unit).kernel x y = C.kernel ↑x ↑y * (h ↑y / h ↑x)
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.committorDoob_kernel
+/--
+info: 'Hstar.ReversibleChain.committorDoob_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.committorDoob_kernel
+/--
+info: @Hstar.ReversibleChain.stoppedCommittorKernel_sum : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  (A B : Set α) (h : α → ℝ) [inst_1 : Fintype { x // 0 < h x }] (hasSource : A.Nonempty) (eq : C.IsEquilibrium A B h)
+  (unit : ∀ (x : α), h x ∈ Set.Icc 0 1) (x : { x // 0 < h x }),
+  ∑ y, C.stoppedCommittorKernel A B h hasSource eq unit x y = 1
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.stoppedCommittorKernel_sum
+/--
+info: 'Hstar.ReversibleChain.stoppedCommittorKernel_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.stoppedCommittorKernel_sum
+/--
+info: @Hstar.ReversibleChain.quotient_doobOn : ∀ {α : Type u_1} {β : Type u_2} {σ : Type u_3} {τ : Type u_4}
+  [inst : Fintype α] [inst_1 : Fintype β] [inst_2 : Fintype σ] [inst_3 : Fintype τ] (C : Hstar.ReversibleChain α)
+  (q : α → β) (hq : Function.Surjective q) (H : β → ℝ) (hn : ∀ (a : β), 0 ≤ H a)
+  (hz : 0 < (C.quotient q hq).doobNormalizer H) (i : σ ↪ α) (j : τ ↪ β) (r : σ → τ) (hr : Function.Surjective r)
+  (hi : ∀ (x : α), 0 < H (q x) ↔ x ∈ Set.range ⇑i) (hj : ∀ (a : β), 0 < H a ↔ a ∈ Set.range ⇑j),
+  (∀ (x : σ), q (i x) = j (r x)) →
+    ∀ (rawSuper : C.IsSuperharmonicOnSupport (H ∘ q)),
+      (C.doobOn (H ∘ q) i ⋯ hi ⋯ rawSuper).quotient r hr = (C.quotient q hq).doobOn H j hn hj hz ⋯
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.quotient_doobOn
+/--
+info: 'Hstar.ReversibleChain.quotient_doobOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.quotient_doobOn
+/--
+info: @Hstar.ReversibleChain.capacity_quotient_sub_eq_dirichlet : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) {A B : Set β} {h : α → ℝ}
+  {H : β → ℝ},
+  C.IsEquilibrium (q ⁻¹' A) (q ⁻¹' B) h →
+    (C.quotient q hq).IsEquilibrium A B H →
+      (C.quotient q hq).capacity A B - C.capacity (q ⁻¹' A) (q ⁻¹' B) = C.dirichlet (h - H ∘ q) (h - H ∘ q)
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.capacity_quotient_sub_eq_dirichlet
+/--
+info: 'Hstar.ReversibleChain.capacity_quotient_sub_eq_dirichlet' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.capacity_quotient_sub_eq_dirichlet
+/--
+info: @Hstar.Diffusion.CommittorExample.two_class_committor_eq_pullback : ∀ {α : Type u_1} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α) (q : α → Bool) (hq : Function.Surjective q) {h : α → ℝ} {H : Bool → ℝ},
+  C.IsEquilibrium (q ⁻¹' {true}) (q ⁻¹' {false}) h → (C.quotient q hq).IsEquilibrium {true} {false} H → h = H ∘ q
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.CommittorExample.two_class_committor_eq_pullback
+/--
+info: 'Hstar.Diffusion.CommittorExample.two_class_committor_eq_pullback' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.CommittorExample.two_class_committor_eq_pullback
+/--
+info: Hstar.Diffusion.CommittorExample.rawCommittor_ne_pullback : Hstar.Diffusion.CommittorExample.rawCommittor ≠
+  Hstar.Diffusion.CommittorExample.classCommittor ∘ Hstar.Diffusion.CommittorExample.classOf
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.CommittorExample.rawCommittor_ne_pullback
+/--
+info: 'Hstar.Diffusion.CommittorExample.rawCommittor_ne_pullback' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.CommittorExample.rawCommittor_ne_pullback
+/--
+info: Hstar.Diffusion.CommittorExample.committor_defect : Hstar.Diffusion.CommittorExample.projected.capacity {2} {1} -
+      Hstar.Diffusion.CommittorExample.raw.capacity (Hstar.Diffusion.CommittorExample.classOf ⁻¹' {2})
+        (Hstar.Diffusion.CommittorExample.classOf ⁻¹' {1}) =
+    1 / 24 ∧
+  Hstar.Diffusion.CommittorExample.raw.withinDirichlet Hstar.Diffusion.CommittorExample.classOf
+      Hstar.Diffusion.CommittorExample.classOf_surjective
+      (Hstar.Diffusion.CommittorExample.rawCommittor -
+        Hstar.Diffusion.CommittorExample.classCommittor ∘ Hstar.Diffusion.CommittorExample.classOf) =
+    1 / 72
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.CommittorExample.committor_defect
+/--
+info: 'Hstar.Diffusion.CommittorExample.committor_defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.CommittorExample.committor_defect
+
+/-! ## Spectral-gap decomposition -/
+
+/--
+info: @Hstar.ReversibleChain.variance_eq_quotient_add_within : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) [inst_1 : Fintype β] (f : α → ℝ),
+  C.variance f = (C.quotient q hq).variance (C.fiberMean q hq f) + C.withinVariance q hq f
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.variance_eq_quotient_add_within
+/--
+info: 'Hstar.ReversibleChain.variance_eq_quotient_add_within' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.variance_eq_quotient_add_within
+/--
+info: @Hstar.ReversibleChain.dirichlet_eq_within_add_crossing : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) [inst_1 : Fintype β] (f : α → ℝ),
+  C.dirichlet f f = C.withinDirichlet q hq f + C.crossingDirichlet q f
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.dirichlet_eq_within_add_crossing
+/--
+info: 'Hstar.ReversibleChain.dirichlet_eq_within_add_crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.dirichlet_eq_within_add_crossing
+/--
+info: @Hstar.ReversibleChain.spectralGap_ge_decomposition_maxExit : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) [inst_1 : Fintype β]
+  {projection restriction : ℝ},
+  0 < projection →
+    0 < restriction →
+      ↑projection ≤ (C.quotient q hq).spectralGap →
+        ↑restriction ≤ C.fiberGap q hq →
+          ↑(min (projection / 3) (projection * restriction / (3 * C.maxExitProbability q + projection))) ≤ C.spectralGap
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.spectralGap_ge_decomposition_maxExit
+/--
+info: 'Hstar.ReversibleChain.spectralGap_ge_decomposition_maxExit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.spectralGap_ge_decomposition_maxExit
+/--
+info: @Hstar.ReversibleChain.leafWalk_fiberGap_eq_zero : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α) (read : α → Hstar.Term) (q : α → β) (hq : Function.Surjective q),
+  (∀ (u v : α), u ≠ v → 0 < C.kernel u v → (read u).SingleLeafEdit (read v)) →
+    ∀ (b : β) (x y : { x // q x = b }),
+      (read ↑x).appCount ≠ (read ↑y).appCount → (C.fiberChain q hq b).spectralGap = 0 ∧ C.fiberGap q hq = 0
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.leafWalk_fiberGap_eq_zero
+/--
+info: 'Hstar.ReversibleChain.leafWalk_fiberGap_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.leafWalk_fiberGap_eq_zero
+/--
+info: @Hstar.Diffusion.ExtractionBridge.gap_lower : ∀ {ε refresh attempt : ℝ} (hε : 0 < ε) (hε₁ : ε < 1)
+  (hrefresh : 0 ≤ refresh) (hattempt : 0 ≤ attempt) (hrow : refresh + attempt ≤ 1),
+  0 < refresh →
+    0 < attempt →
+      ↑(min (2 * ε * attempt / 3) (2 * ε * refresh / (3 + 2 * ε))) ≤
+        (Hstar.Diffusion.ExtractionBridge.chain ε refresh attempt hε hε₁ hrefresh hattempt hrow).spectralGap
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.ExtractionBridge.gap_lower
+/--
+info: 'Hstar.Diffusion.ExtractionBridge.gap_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.ExtractionBridge.gap_lower
+/--
+info: @Hstar.Diffusion.ExtractionBridge.gap_lt_gap_product : ∀ {ε refresh attempt : ℝ} (hε : 0 < ε) (hε₁ : ε < 1)
+  (hrefresh : 0 ≤ refresh) (hattempt : 0 ≤ attempt) (hrow : refresh + attempt ≤ 1),
+  0 < refresh →
+    1 / 2 < attempt →
+      (Hstar.Diffusion.ExtractionBridge.chain ε refresh attempt hε hε₁ hrefresh hattempt hrow).spectralGap <
+        ((Hstar.Diffusion.ExtractionBridge.chain ε refresh attempt hε hε₁ hrefresh hattempt hrow).quotient Prod.fst
+              Hstar.Diffusion.ExtractionBridge.classOf_surjective).spectralGap *
+          (Hstar.Diffusion.ExtractionBridge.chain ε refresh attempt hε hε₁ hrefresh hattempt hrow).fiberGap Prod.fst
+            Hstar.Diffusion.ExtractionBridge.classOf_surjective
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.ExtractionBridge.gap_lt_gap_product
+/--
+info: 'Hstar.Diffusion.ExtractionBridge.gap_lt_gap_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.ExtractionBridge.gap_lt_gap_product
+/--
+info: Hstar.Diffusion.ExtractionBridge.exists_geometric_lift : ∀ (r refresh : ℝ) (hr : 0 < r) (hr₁ : r < 1),
+  0 < refresh →
+    refresh ≤ 1 / 4 →
+      ∃ D,
+        D.quotient Prod.fst Hstar.Diffusion.ExtractionBridge.classOf_surjective =
+            Hstar.Diffusion.geometricQuotient r ⋯ ⋯ ∧
+          ↑(min (2 * Hstar.Diffusion.geometricExtraction r 1 / 3)
+                (2 * (4 / 3 * Hstar.Diffusion.geometricExtraction r 1) * refresh /
+                  (3 + 2 * (4 / 3 * Hstar.Diffusion.geometricExtraction r 1)))) ≤
+            D.spectralGap
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.ExtractionBridge.exists_geometric_lift
+/--
+info: 'Hstar.Diffusion.ExtractionBridge.exists_geometric_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.ExtractionBridge.exists_geometric_lift
+
 /-! ## Single-leaf bridges between program classes -/
 
 /--

@@ -98,7 +98,7 @@ private theorem sum_embedding_le (i : σ ↪ α) (f : α → ℝ) (hf : ∀ x, 0
   rw [← Finset.sum_map]
   exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) (fun x _ _ => hf x)
 
-private theorem sum_embedding_eq (i : σ ↪ α) (f : α → ℝ) (zero : ∀ x ∉ Set.range i, f x = 0) :
+theorem sum_embedding_eq (i : σ ↪ α) (f : α → ℝ) (zero : ∀ x ∉ Set.range i, f x = 0) :
     ∑ x, f (i x) = ∑ x, f x := by
   classical
   rw [← Finset.sum_map]
@@ -188,7 +188,7 @@ theorem reweightOn_flow_lower_bound (w : α → ℝ) (i : σ ↪ α) (hw) (suppo
       (div_nonneg (mul_nonneg (hw _) (hw _)) hM.le) (C.flow_nonneg _ _)) hz.le
 
 omit [Fintype β] [Fintype τ] in
-private theorem sumFiber_support (q : α → β) (i : σ ↪ α) (j : τ ↪ β) (r : σ → τ)
+theorem sumFiber_support (q : α → β) (i : σ ↪ α) (j : τ ↪ β) (r : σ → τ)
     (comm : ∀ x, q (i x) = j (r x)) {a : τ} (full : ∀ x, q x = j a → x ∈ Set.range i)
     (f : α → ℝ) : sumFiber r (fun x => f (i x)) a = sumFiber q f (j a) := by
   classical

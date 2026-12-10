@@ -13,6 +13,55 @@ stationary flows. The comparison follows when the resulting edge loads,
 multiplied by the comparison constant, lie below the second chain's
 flows. [Lean comparison and path bound](../Hstar/ForMathlib/MarkovComparison.lean)
 
+## Finite spectral-gap decomposition
+
+For a finite reversible chain, the restriction to a fiber of a surjective
+class map uses the conditional stationary law and rejects exits. The
+raw variance equals the quotient variance of the conditional means plus
+the quotient-weighted mean of the restricted variances. The raw energy
+equals the mean restricted energy plus the energy on cross-class edges.
+[Lean variance and energy identities](../Hstar/ForMathlib/MarkovDecomposition.lean)
+
+Let \(\lambda_Q>0\) be a lower bound for the quotient gap,
+\(\lambda_R>0\) a common lower bound for all restricted gaps, and
+\(\gamma\) the maximum, over raw states, of the one-step probability
+of leaving the current fiber. The checked Jerrum–Son–Tetali–Vigoda
+lower bound for the raw gap is
+
+\[
+  \min\left\{\frac{\lambda_Q}{3},
+             \frac{\lambda_Q\lambda_R}{3\gamma+\lambda_Q}\right\}.
+\]
+
+The proof bounds the squared difference of class means along each
+crossing edge by three times the sum of the squared change across the
+edge and the two squared deviations from the class means. The exit
+probability weights those deviations. A fiber of a raw leaf-edit walk
+that contains two application counts has gap zero, since every move
+preserves the count. Hence its worst restricted gap is zero.
+[Lean decomposition bound](../Hstar/ForMathlib/MarkovDecomposition.lean) · [Lean application-count obstruction](../Hstar/Diffusion/LeafWalk.lean) · [Decomposition theorem](https://projecteuclid.org/journals/annals-of-applied-probability/volume-14/issue-4/Elementary-bounds-on-Poincar%C3%A9-and-log-Sobolev-constants-for-decomposable/10.1214/105051604000000639.pdf#page=5)
+
+In the two-class bridge lift, each class has an ordinary and a bridge
+representative. Let \(\varepsilon\) be the conditional mass of the
+bridge, \(s\) the within-class refresh rate, and \(t\) the crossing
+probability at a bridge. For \(0<\varepsilon<1\) and positive rates with \(s+t\le 1\), the
+quotient gap is \(2\varepsilon t\), the worst restricted gap is \(s\),
+and the maximum exit probability is \(t\). The raw gap obeys
+
+\[
+  \min\left\{\frac{2\varepsilon t}{3},
+             \frac{2\varepsilon s}{3+2\varepsilon}\right\}
+      \leq \text{raw gap} \leq \varepsilon s .
+\]
+
+For \(t>1/2\) the upper bound is strictly below the product of the
+quotient and restricted gaps, even with positive within-class mixing.
+The geometric extraction quotient at discount \(r\) is recovered exactly
+by taking \(t=3/4\) and \(\varepsilon=4r(1-r)/3\), with
+\(0<r<1\) and \(0<s\le 1/4\). The refresh models moving between
+representatives of different sizes within one class.
+[Lean bridge bounds and geometric lift](../Hstar/Diffusion/ExtractionBridge.lean)
+
 ## Independent coordinates and tests
 
 A random-coordinate step chooses one coordinate and runs its chain while
@@ -221,6 +270,8 @@ conditional mean displacement.
 ```sh
 lake test
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovComparison
+lake env leanchecker --fresh Hstar.ForMathlib.MarkovDecomposition
+lake env leanchecker --fresh Hstar.Diffusion.LeafWalk
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovProduct
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovProductEntropy
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovProductCondition
@@ -236,6 +287,7 @@ lake env leanchecker --fresh Hstar.Diffusion.ObservationalKernel
 lake env leanchecker --fresh Hstar.Diffusion.PCFG
 lake env leanchecker --fresh Hstar.Diffusion.PCFGQuotient
 lake env leanchecker --fresh Hstar.Diffusion.ExtractionTemperature
+lake env leanchecker --fresh Hstar.Diffusion.ExtractionBridge
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovResistance
 lake env leanchecker --fresh Hstar.Diffusion.ProbeEnergy
 lake env leanchecker --fresh Hstar.Diffusion.ComplianceJet

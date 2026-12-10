@@ -30,9 +30,13 @@ variable {α β : Type*} [Fintype α] [Fintype β] (C : ReversibleChain α)
 def HasBoundary (source sink : Set α) (v : α → ℝ) : Prop :=
   (∀ x ∈ source, v x = 1) ∧ (∀ x ∈ sink, v x = 0)
 
+/-- The potential agrees with its one-step average at each state in the set. -/
+def IsHarmonicOn (states : Set α) (h : α → ℝ) : Prop :=
+  ∀ x ∈ states, h x = ∑ y, C.kernel x y * h y
+
 /-- A boundary potential harmonic off the electrodes. -/
 def IsEquilibrium (source sink : Set α) (v : α → ℝ) : Prop :=
-  HasBoundary source sink v ∧ ∀ x ∉ source ∪ sink, v x = ∑ y, C.kernel x y * v y
+  HasBoundary source sink v ∧ C.IsHarmonicOn (source ∪ sink)ᶜ v
 
 noncomputable def capacity (source sink : Set α) : ℝ :=
   sInf {r | ∃ v, HasBoundary source sink v ∧ C.dirichlet v v = r}
@@ -49,19 +53,27 @@ theorem capacity_le {source sink : Set α} {v : α → ℝ} (h : HasBoundary sou
     C.capacity source sink ≤ C.dirichlet v v :=
   csInf_le (C.capacity_bddBelow source sink) ⟨v, h, rfl⟩
 
+/-- The raw committor is energy-orthogonal to any perturbation that vanishes
+on the two boundaries. -/
+theorem dirichlet_eq_zero_of_equilibrium {A B : Set α} {h g : α → ℝ} (hh : C.IsEquilibrium A B h)
+    (hg : ∀ x ∈ A ∪ B, g x = 0) : C.dirichlet h g = 0 := by
+  rw [C.dirichlet_eq_sum]
+  refine Finset.sum_eq_zero fun x _ => ?_
+  by_cases hx : x ∈ A ∪ B
+  · rw [hg x hx, mul_zero]
+  · rw [hh.2 x hx, sub_self, mul_zero, zero_mul]
+
 /-- A harmonic boundary potential minimizes Dirichlet energy. -/
 theorem capacity_eq_of_equilibrium {A B : Set α} {u : α → ℝ} (hu : C.IsEquilibrium A B u) :
     C.capacity A B = C.dirichlet u u := by
   refine le_antisymm (C.capacity_le hu.1) (le_csInf ⟨_, u, hu.1, rfl⟩ ?_)
   rintro _ ⟨v, hv, rfl⟩
   have cross : C.dirichlet u (v - u) = 0 := by
-    rw [C.dirichlet_eq_sum]
-    refine Finset.sum_eq_zero fun x _ => ?_
-    by_cases hx : x ∈ A ∪ B
-    · have agree : v x = u x := hx.elim (fun h => (hv.1 x h).trans (hu.1.1 x h).symm)
-        (fun h => (hv.2 x h).trans (hu.1.2 x h).symm)
-      simp only [Pi.sub_apply, agree, sub_self, mul_zero]
-    · rw [sub_eq_zero.mpr (hu.2 x hx), mul_zero, zero_mul]
+    apply C.dirichlet_eq_zero_of_equilibrium hu
+    intro x hx
+    have agree : v x = u x := hx.elim (fun h => (hv.1 x h).trans (hu.1.1 x h).symm)
+      (fun h => (hv.2 x h).trans (hu.1.2 x h).symm)
+    exact sub_eq_zero.mpr agree
   have identity := C.dirichlet_sub_right u v u
   rw [cross] at identity
   have bound := C.dirichlet_nonneg (v - u)

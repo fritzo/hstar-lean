@@ -60,6 +60,27 @@ theorem spectralGap_le_quotient (q : α → β) (hq : Function.Surjective q) :
   change (⨅ g, ratio g) ≤ ratio lifted
   exact bound
 
+/-- A bijective quotient simply relabels the states. -/
+theorem spectralGap_quotient_eq_of_bijective (q : α → β) (hq : Function.Bijective q) :
+    (C.quotient q hq.surjective).spectralGap = C.spectralGap := by
+  apply le_antisymm _ (C.spectralGap_le_quotient q hq.surjective)
+  refine le_iInf fun f => ?_
+  let e : α ≃ β := Equiv.ofBijective q hq
+  let g : β → ℝ := f.val ∘ e.symm
+  have pull : g ∘ q = f.val := by
+    funext x
+    change f.val (e.symm (e x)) = f.val x
+    rw [e.symm_apply_apply]
+  have var : (C.quotient q hq.surjective).variance g = C.variance f.val := by
+    rw [C.quotient_variance, pull]
+  have admissible : 0 < (C.quotient q hq.surjective).variance g := var ▸ f.property
+  let ratio (k : {k // 0 < (C.quotient q hq.surjective).variance k}) : EReal :=
+    (((C.quotient q hq.surjective).dirichlet k.val k.val /
+      (C.quotient q hq.surjective).variance k.val : ℝ) : EReal)
+  refine (iInf_le ratio ⟨g, admissible⟩).trans_eq ?_
+  dsimp only [ratio]
+  rw [C.quotient_dirichlet, pull, var]
+
 theorem logSobolevConst_le_quotient (q : α → β) (hq : Function.Surjective q) :
     C.logSobolevConst ≤ (C.quotient q hq).logSobolevConst := by
   refine le_iInf fun f => ?_

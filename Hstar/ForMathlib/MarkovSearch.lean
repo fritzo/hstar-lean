@@ -103,6 +103,56 @@ theorem le_spectralGap_of_flow_lower_bound (δ : ℝ)
       _ = (δ * C.mass x * C.mass y) * (f.val x - f.val y) ^ 2 := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_right (lower x y equal) (sq_nonneg _)
 
+/-- The spectral gap of a two-state chain is the sum of the two flip probabilities. -/
+theorem spectralGap_bool (P : ReversibleChain Bool) :
+    P.spectralGap = ((P.flow false true / (P.mass false * P.mass true) : ℝ) : EReal) := by
+  have pos : 0 < P.mass false * P.mass true := mul_pos (P.mass_pos _) (P.mass_pos _)
+  apply le_antisymm
+  · let f (x : Bool) : ℝ := if x then 1 else 0
+    have var : P.variance f = P.mass false * P.mass true := by
+      rw [P.variance_eq_pair_sum]
+      simp only [f, Fintype.sum_bool, Bool.false_eq_true, ite_false, ite_true]
+      ring
+    have energy : P.dirichlet f f = P.flow false true := by
+      simp only [f, dirichlet, Fintype.sum_bool, Bool.false_eq_true, ite_false, ite_true, P.flow_symm true false]
+      ring
+    let ratio (g : {g // 0 < P.variance g}) : EReal :=
+      ((P.dirichlet g.val g.val / P.variance g.val : ℝ) : EReal)
+    exact (iInf_le ratio ⟨f, var.symm ▸ pos⟩).trans_eq (by simp only [ratio, var, energy])
+  · apply P.le_spectralGap_of_flow_lower_bound
+    intro x y ne
+    have value : P.flow false true / (P.mass false * P.mass true) * (P.mass false * P.mass true) =
+        P.flow false true := div_mul_cancel₀ _ pos.ne'
+    cases x <;> cases y
+    · exact (ne rfl).elim
+    · rw [mul_assoc, value]
+    · rw [mul_assoc, mul_comm (P.mass true) (P.mass false), value, P.flow_symm true false]
+    · exact (ne rfl).elim
+
+/-- A nonconstant function preserved by every transition witnesses a zero gap. -/
+theorem spectralGap_eq_zero_of_preserved (f : α → ℝ) {x y : α} (different : f x ≠ f y)
+    (preserved : ∀ u v, f u ≠ f v → C.flow u v = 0) : C.spectralGap = 0 := by
+  have var : 0 < C.variance f := by
+    have witness : ∃ z, f z ≠ C.mean f := by
+      by_cases center : f x = C.mean f
+      · exact ⟨y, fun eq => different (center.trans eq.symm)⟩
+      · exact ⟨x, center⟩
+    obtain ⟨z, hz⟩ := witness
+    exact Finset.sum_pos' (fun u _ => mul_nonneg (C.mass_pos u).le (sq_nonneg _))
+      ⟨z, Finset.mem_univ _, mul_pos (C.mass_pos z) (sq_pos_of_ne_zero (sub_ne_zero.mpr hz))⟩
+  have energy : C.dirichlet f f = 0 := by
+    have zero (u v : α) : C.flow u v * ((f u - f v) * (f u - f v)) = 0 := by
+      by_cases eq : f u = f v
+      · simp [eq]
+      · rw [preserved u v eq, zero_mul]
+    simp only [dirichlet, zero, Finset.sum_const_zero, zero_div]
+  apply le_antisymm
+  · let ratio (g : {g // 0 < C.variance g}) : EReal := ((C.dirichlet g.val g.val / C.variance g.val : ℝ) : EReal)
+    refine (iInf_le ratio ⟨f, var⟩).trans_eq ?_
+    simp only [ratio, energy, zero_div, EReal.coe_zero]
+  · simpa only [EReal.coe_zero] using C.le_spectralGap_of_flow_lower_bound 0
+      (fun u v _ => by simpa only [zero_mul] using C.flow_nonneg u v)
+
 section Hitting
 
 variable [DecidableEq α] (target : Finset α)
