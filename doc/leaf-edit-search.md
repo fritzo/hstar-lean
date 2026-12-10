@@ -20,7 +20,10 @@ classes themselves. `LeafEdit.hasSelectorEdit_iff` states this criterion.
 [Lean criterion](../Hstar/Diffusion/LeafEdit.lean)
 
 Write `S f g x = f x (g x)` for substitution and `K x y = x` for the
-constant combinator. Application associates to the left. The selectors
+constant combinator. Let `I x = x` be the identity and `F = K I` the second
+selector. If `K` and `F` are editable primitive labels, their two applications
+to `x` and `y` give the bridge directly. Application associates to the left.
+With only the ordinary `S` and `K` labels available, the selectors
 `S (S K) K` and `K (S K) K` differ at the head leaf. Applying the first to
 programs `x` and `y` gives `(S K x) (K x) y`, which reduces to `K x y = x`.
 Applying the second to `x` and `y` gives `S K x y = y`. Each witness uses
@@ -43,5 +46,106 @@ different conditions. The one-symbol basis `iota`, defined by
 `iota f = f S K`, generates both `S` and `K` by repeated application. For
 this basis of the pure lambda fragment each tree has only one possible
 leaf label, so distinct-label replacement gives no edges. This obstruction
-also applies to any mutation policy that permits no distinct leaf changes.
+extends to an alphabet made of several aliases for `iota`, since changing
+between aliases preserves the meaning of every application context.
 [Lean generation theorem](../Hstar/Diffusion/LeafEdit.lean)
+
+## Replacing an entire subtree by a leaf
+
+If the edit may discard the children of an internal node, a different
+sufficient condition applies. In the pure lambda calculus, suppose a
+primitive `A` reduces to a head normal form `λ x₁ … xₙ. xᵢ t₁ … tₘ`.
+The `x` names are bound variables and the `t` terms are the arguments to
+the head variable `xᵢ`. Choose `n` closed test arguments, giving the
+`i`th argument the value that ignores `m` inputs and returns the second
+projection. Then `A` applied to this test returns the second projection.
+A closed term that ignores all `n` tests and returns the first projection
+can occupy the edited position before `A` replaces it. Appending the two
+programs to the test gives a directed bridge for any ordered pair. A
+combinator basis that represents all closed lambda terms supplies these
+test programs and both projections. Applying the identity to the first
+selector term makes the edited position internal if required. In a pure
+lambda basis of this kind some primitive has a head normal form, because a
+closed application tree whose head primitive has no head normal form cannot
+represent the identity.
+This argument uses ordinary beta conversion. The reversible-walk results
+below apply to subtree deletion when reverse insertions are also available.
+
+## How much probability a bridge carries
+
+For a finite reversible walk, write `p` for raw stationary mass, `K` for
+raw transition probabilities, `q` for the class map, and `π` for stationary
+class mass. Here the kernel `K` is separate from the constant combinator
+used above. If raw `u` and `v` witness an edit from class `a` to class `b`,
+their contribution to the projected kernel is `p(u) K(u,v) / π(a)`.
+Distinct witnessed edges can be summed. The bounded-selector theorem
+ensures a positive transition when the finite space contains the witnesses,
+the finite labels agree with the ambient classes on that space, and the raw
+edit has positive rate. For a partial partition it suffices to certify the
+two refactorings in that partition for the pair at hand.
+[Flow bound](../Hstar/ForMathlib/MarkovSearch.lean) · [Bounded syntax instantiation](../Hstar/Diffusion/LeafWalk.lean)
+
+For a concrete calculation, take `x = K` and `y = S K`, and include just
+these two terms and their selector-wrapped bridge terms `u` and `v`. The
+two target terms have different application counts, while `u` and `v`
+differ at one leaf. Assign total mass `ε` to the two bridge terms and
+total mass `1 − ε` to the two unwrapped terms, splitting each mass equally.
+Take `0 < ε < 1`. Give the bridge edit probability `r` in either direction,
+where `0 < r ≤ 1`, and hold otherwise. The raw walk from `x` stays at `x`.
+The quotient crosses in each direction with probability `ε r` per step,
+so the mean time to the other class is `1/(ε r)`. The two-state spectral
+gap is `2 ε r`, from the ratio of energy to variance under equal class
+masses. The mean time can grow without bound and the gap can approach
+zero even with a one-edit bridge.
+
+## Bounds from a mass estimate
+
+The spectral gap is the infimum of Dirichlet energy divided by stationary
+variance over functions of positive variance. Suppose the stationary flow
+of a finite reversible chain is at least `δ π(a) π(b)` between every two
+distinct states `a` and `b`, where `0 < δ ≤ 1`. Independent redraw from `π`
+has energy equal to variance, giving a spectral gap of at least `δ`.
+For a nonempty target with stationary mass `m`, each step from outside has
+entry probability at least `δ m`. Survival through `n` steps is at most
+`(1 − δ m)^n` and the expected number of steps to entry is at most
+`1/(δ m)` from any start. The tail sum solves the first-step equations,
+and the solution is unique whenever each outside state has a positive
+one-step transition into the target. These results supply the quotient
+solution for the stationary mean comparison when the raw chain also has
+a solution. [Lean spectral and first-hit bounds](../Hstar/ForMathlib/MarkovSearch.lean) · [Stationary mean comparison](markov-quotients.md)
+
+For a grammar-weighted walk, there is a direct way to estimate the flow.
+Give each primitive label and application node a positive weight. Let
+`w(t)` be their product over a tree `t`, and normalize with the sum `Z`
+of weights over the chosen finite syntax space. The two selector wrappers
+multiply `w(x) w(y)` by fixed positive factors `A₁` and `A₂`, respectively.
+For `b ≥ 2` possible leaf labels and `L` leaves in the wrapped tree, a
+uniform leaf replacement proposal has probability `1/(L(b−1))` in both
+directions. With Metropolis acceptance for the normalized law `p = w/Z`,
+the stationary flow of that bridge is
+
+\[
+  \frac{\min(A_1,A_2) Z}{L(b-1)}\,p(x)p(y).
+\]
+
+For fixed classes, choose a set of raw representatives from each class
+such that the wrapper for every pair in their Cartesian product fits the
+cutoff. The final two arguments recover the source pair, so distinct pairs
+produce distinct witnessed edges. If the displayed prefactor is always at
+least `c` on these pairs and each chosen set has at least a fraction `ρ`
+of its class mass, summing the flows gives the coefficient `c ρ²` in front
+of `π(a) π(b)`. A bounded search experiment can measure eligible
+representative mass, edit rate, and the cost of extracting and evaluating
+the representatives. To study search while preserving earlier successes,
+one can hold in place on proposals that fail those tests and measure the
+same quantities under the stationary law conditioned on passing them.
+
+## Review
+
+```sh
+lake test
+lake env leanchecker --fresh Hstar.Diffusion.LeafEdit
+lake env leanchecker --fresh Hstar.Diffusion.AffineSelectors
+lake env leanchecker --fresh Hstar.Diffusion.LeafWalk
+lake env leanchecker --fresh Hstar.ForMathlib.MarkovSearch
+```

@@ -81,6 +81,45 @@ info: 'Hstar.Algebra.iota_generates_sk' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Hstar.Algebra.iota_generates_sk
+/--
+info: @Hstar.ReversibleChain.quotient_kernel_pos_of_selector_refactorings : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] (C : Hstar.ReversibleChain α) (read : α → Hstar.Term) (q : α → β) (hq : Function.Surjective q),
+  (∀ (u v : α), (read u).SingleLeafEdit (read v) → 0 < C.kernel u v) →
+    ∀ (x y lhs rhs : α),
+      read lhs = (Hstar.Term.firstSelector.app (read x)).app (read y) →
+        read rhs = (Hstar.Term.secondSelector.app (read x)).app (read y) →
+          q lhs = q x → q rhs = q y → 0 < (C.quotient q hq).kernel (q x) (q y)
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.quotient_kernel_pos_of_selector_refactorings
+/--
+info: 'Hstar.ReversibleChain.quotient_kernel_pos_of_selector_refactorings' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.quotient_kernel_pos_of_selector_refactorings
+/--
+info: @Hstar.ReversibleChain.quotient_kernel_pos_of_bounded_leafEdit : ∀ {α : Type u_1} {β : Type u_2} {D : Type u_3}
+  [inst : Fintype α] [inst_1 : Fintype β] (C : Hstar.ReversibleChain α) (read : α → Hstar.Term)
+  (classOf : Hstar.Term → D) (q : α → β) (hq : Function.Surjective q) (label : β → D),
+  Function.Injective label →
+    (∀ (x : α), label (q x) = classOf (read x)) →
+      ∀ (budget : ℕ),
+        (∀ (t : Hstar.Term), t.appCount ≤ budget → ∃ x, read x = t) →
+          (∀ {lhs rhs : Hstar.Term}, Hstar.Step lhs rhs → classOf lhs = classOf rhs) →
+            (∀ (x y : α), (read x).SingleLeafEdit (read y) → 0 < C.kernel x y) →
+              ∀ (x y : α), (read x).appCount + (read y).appCount + 5 ≤ budget → 0 < (C.quotient q hq).kernel (q x) (q y)
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.quotient_kernel_pos_of_bounded_leafEdit
+/--
+info: 'Hstar.ReversibleChain.quotient_kernel_pos_of_bounded_leafEdit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.quotient_kernel_pos_of_bounded_leafEdit
 
 /-! ## Finite reversible chains -/
 
@@ -222,6 +261,85 @@ info: 'Hstar.ReversibleChain.quotient_hitting_mean_le' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms Hstar.ReversibleChain.quotient_hitting_mean_le
+/--
+info: @Hstar.ReversibleChain.sum_flow_le_quotient_flow : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) (a b : β)
+  (edges : Finset (α × α)),
+  (∀ e ∈ edges, q e.1 = a ∧ q e.2 = b) → ∑ e ∈ edges, C.flow e.1 e.2 ≤ (C.quotient q hq).flow a b
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.sum_flow_le_quotient_flow
+/--
+info: 'Hstar.ReversibleChain.sum_flow_le_quotient_flow' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.sum_flow_le_quotient_flow
+/--
+info: @Hstar.ReversibleChain.quotient_kernel_ge_of_witness : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) (x y : α),
+  C.mass x / (C.quotient q hq).mass (q x) * C.kernel x y ≤ (C.quotient q hq).kernel (q x) (q y)
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.quotient_kernel_ge_of_witness
+/--
+info: 'Hstar.ReversibleChain.quotient_kernel_ge_of_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.quotient_kernel_ge_of_witness
+/--
+info: @Hstar.ReversibleChain.le_spectralGap_of_flow_lower_bound : ∀ {α : Type u_1} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α) (δ : ℝ),
+  (∀ (x y : α), x ≠ y → δ * C.mass x * C.mass y ≤ C.flow x y) → ↑δ ≤ C.spectralGap
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.le_spectralGap_of_flow_lower_bound
+/--
+info: 'Hstar.ReversibleChain.le_spectralGap_of_flow_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.le_spectralGap_of_flow_lower_bound
+/--
+info: @Hstar.ReversibleChain.hittingTime_isHittingSolution : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  [inst_1 : DecidableEq α] (target : Finset α) {δ : ℝ},
+  (∀ x ∉ target, δ ≤ ∑ y ∈ target, C.kernel x y) → 0 < δ → δ ≤ 1 → C.IsHittingSolution (↑target) (C.hittingTime target)
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.hittingTime_isHittingSolution
+/--
+info: 'Hstar.ReversibleChain.hittingTime_isHittingSolution' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.hittingTime_isHittingSolution
+/--
+info: @Hstar.ReversibleChain.existsUnique_hittingSolution_of_one_step : ∀ {α : Type u_1} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α) (target : Finset α),
+  (∀ x ∉ target, ∃ y ∈ target, 0 < C.kernel x y) → ∃! f, C.IsHittingSolution (↑target) f
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.existsUnique_hittingSolution_of_one_step
+/--
+info: 'Hstar.ReversibleChain.existsUnique_hittingSolution_of_one_step' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.existsUnique_hittingSolution_of_one_step
+/--
+info: @Hstar.ReversibleChain.hittingTime_le_of_flow_lower_bound : ∀ {α : Type u_1} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α) [inst_1 : DecidableEq α] (target : Finset α) {δ : ℝ},
+  0 < δ →
+    δ ≤ 1 →
+      target.Nonempty →
+        (∀ (x y : α), x ≠ y → δ * C.mass x * C.mass y ≤ C.flow x y) →
+          ∀ (x : α), C.hittingTime target x ≤ (δ * ∑ y ∈ target, C.mass y)⁻¹
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.hittingTime_le_of_flow_lower_bound
+/--
+info: 'Hstar.ReversibleChain.hittingTime_le_of_flow_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.hittingTime_le_of_flow_lower_bound
 
 /-! ## Pair quantification under arrows -/
 

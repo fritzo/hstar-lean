@@ -20,6 +20,8 @@ SECTIONS = [
         "Hstar.LambdaKappa.affine_firstSelector",
         "Hstar.LambdaKappa.affine_secondSelector",
         "Hstar.Algebra.iota_generates_sk",
+        "Hstar.ReversibleChain.quotient_kernel_pos_of_selector_refactorings",
+        "Hstar.ReversibleChain.quotient_kernel_pos_of_bounded_leafEdit",
     ]),
     ("Finite reversible chains", [
         "Hstar.ReversibleChain.quotient_kernel",
@@ -33,6 +35,12 @@ SECTIONS = [
         "Hstar.ReversibleChain.logSobolevConst_le_quotientIdempotent",
         "Hstar.ReversibleChain.hitting_mean_sub_quotient",
         "Hstar.ReversibleChain.quotient_hitting_mean_le",
+        "Hstar.ReversibleChain.sum_flow_le_quotient_flow",
+        "Hstar.ReversibleChain.quotient_kernel_ge_of_witness",
+        "Hstar.ReversibleChain.le_spectralGap_of_flow_lower_bound",
+        "Hstar.ReversibleChain.hittingTime_isHittingSolution",
+        "Hstar.ReversibleChain.existsUnique_hittingSolution_of_one_step",
+        "Hstar.ReversibleChain.hittingTime_le_of_flow_lower_bound",
     ]),
     ("Pair quantification under arrows", [
         "Hstar.SystemF.Ty.denote_closedPairCast",

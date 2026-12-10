@@ -156,6 +156,7 @@ public import Hstar.DeflationJoin
 public import Hstar.DependentTypeClosure
 public import Hstar.Diffusion.AffineSelectors
 public import Hstar.Diffusion.LeafEdit
+public import Hstar.Diffusion.LeafWalk
 public import Hstar.SystemF
 public import Hstar.SystemF.PairTypes
 public import Hstar.SystemF.Substitution
@@ -185,6 +186,7 @@ public import Hstar.ForMathlib.Closure
 public import Hstar.ForMathlib.MarkovConstants
 public import Hstar.ForMathlib.MarkovHitting
 public import Hstar.ForMathlib.MarkovQuotient
+public import Hstar.ForMathlib.MarkovSearch
 public import Hstar.GeneratedPairs
 public import Hstar.GenericABind.Adequacy
 public import Hstar.GenericABind.Approximation
