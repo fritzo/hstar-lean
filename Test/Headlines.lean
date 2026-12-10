@@ -822,6 +822,150 @@ info: 'Hstar.Observation.Behavior.observationalKernel_posSemidef' depends on axi
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.observationalKernel_posSemidef
 
+/-! ## Likelihood perturbation and proposal comparison -/
+
+/--
+info: @Hstar.ReversibleChain.spectralGap_reweightOn : ∀ {α : Type u_1} {σ : Type u_2} [inst : Fintype α] [inst_1 : Fintype σ]
+  (C : Hstar.ReversibleChain α) (w : α → ℝ) (i : σ ↪ α) (hw : ∀ (x : α), 0 ≤ w x)
+  (support : ∀ (x : α), 0 < w x ↔ x ∈ Set.range ⇑i) (hz : 0 < C.mean w) {m M : ℝ},
+  0 < m →
+    (∀ (x : α), m ≤ w x) →
+      (∀ (x : α), w x ≤ M) → ↑(m / M) * C.spectralGap ≤ (C.reweightOn w i hw support hz).spectralGap
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.spectralGap_reweightOn
+/--
+info: 'Hstar.ReversibleChain.spectralGap_reweightOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.spectralGap_reweightOn
+/--
+info: @Hstar.ReversibleChain.logSobolevConst_reweightOn : ∀ {α : Type u_1} {σ : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype σ] (C : Hstar.ReversibleChain α) (w : α → ℝ) (i : σ ↪ α) (hw : ∀ (x : α), 0 ≤ w x)
+  (support : ∀ (x : α), 0 < w x ↔ x ∈ Set.range ⇑i) (hz : 0 < C.mean w) {m M : ℝ},
+  0 < m →
+    (∀ (x : α), m ≤ w x) →
+      (∀ (x : α), w x ≤ M) → ↑(m / M) * C.logSobolevConst ≤ (C.reweightOn w i hw support hz).logSobolevConst
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.logSobolevConst_reweightOn
+/--
+info: 'Hstar.ReversibleChain.logSobolevConst_reweightOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.logSobolevConst_reweightOn
+/--
+info: @Hstar.ReversibleChain.tilt_constants : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α) (loss : α → ℝ)
+  {lo hi : ℝ},
+  (∀ (x : α), lo ≤ loss x) →
+    (∀ (x : α), loss x ≤ hi) →
+      ↑(Real.exp (lo - hi)) * C.spectralGap ≤ (C.tilt loss).spectralGap ∧
+        ↑(Real.exp (lo - hi)) * C.logSobolevConst ≤ (C.tilt loss).logSobolevConst
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.tilt_constants
+/--
+info: 'Hstar.ReversibleChain.tilt_constants' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.tilt_constants
+/--
+info: @Hstar.ReversibleChain.quotient_barker : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : Fintype β]
+  (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) (w : β → ℝ) (hw : ∀ (x : β), 0 < w x),
+  (C.barker (w ∘ q) ⋯).quotient q hq = (C.quotient q hq).barker w hw
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.quotient_barker
+/--
+info: 'Hstar.ReversibleChain.quotient_barker' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.quotient_barker
+/--
+info: @Hstar.ReversibleChain.barker_flow_compare : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  (w : α → ℝ) (hw : ∀ (x : α), 0 < w x) {x y : α},
+  x ≠ y →
+    (C.barker w hw).flow x y ≤ (C.reweight w hw).flow x y ∧ (C.reweight w hw).flow x y ≤ 2 * (C.barker w hw).flow x y
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.barker_flow_compare
+/--
+info: 'Hstar.ReversibleChain.barker_flow_compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.barker_flow_compare
+/--
+info: @Hstar.ReversibleChain.barker_dirichlet_compare : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  (w : α → ℝ) (hw : ∀ (x : α), 0 < w x) (f : α → ℝ),
+  (C.barker w hw).dirichlet f f ≤ (C.reweight w hw).dirichlet f f ∧
+    (C.reweight w hw).dirichlet f f ≤ 2 * (C.barker w hw).dirichlet f f
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.barker_dirichlet_compare
+/--
+info: 'Hstar.ReversibleChain.barker_dirichlet_compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.barker_dirichlet_compare
+/--
+info: Hstar.Observation.Behavior.BoolCastExample.sqrtProposalScore_bridge_row : ∑ y,
+    Hstar.Observation.Behavior.BoolCastExample.raw.sqrtProposalScore
+      (Hstar.Observation.Behavior.BoolCastExample.bridgeWeight ∘ Hstar.Observation.Behavior.BoolCastExample.classOf) 1
+      y =
+  2
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.BoolCastExample.sqrtProposalScore_bridge_row
+/--
+info: 'Hstar.Observation.Behavior.BoolCastExample.sqrtProposalScore_bridge_row' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.BoolCastExample.sqrtProposalScore_bridge_row
+/--
+info: Hstar.Observation.Behavior.BoolCastExample.twiceBarker_bridge_offDiagonal_row : (∑ y,
+    if y = 1 then 0
+    else
+      Hstar.Observation.Behavior.BoolCastExample.raw.kernel 1 y *
+        (2 *
+            Hstar.ReversibleChain.barkerWeight
+              (Hstar.Observation.Behavior.BoolCastExample.bridgeWeight
+                (Hstar.Observation.Behavior.BoolCastExample.classOf 1))
+              (Hstar.Observation.Behavior.BoolCastExample.bridgeWeight
+                (Hstar.Observation.Behavior.BoolCastExample.classOf y)) /
+          Hstar.Observation.Behavior.BoolCastExample.bridgeWeight
+            (Hstar.Observation.Behavior.BoolCastExample.classOf 1))) =
+  41 / 40
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.BoolCastExample.twiceBarker_bridge_offDiagonal_row
+/--
+info: 'Hstar.Observation.Behavior.BoolCastExample.twiceBarker_bridge_offDiagonal_row' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.BoolCastExample.twiceBarker_bridge_offDiagonal_row
+/--
+info: Hstar.Observation.Behavior.BoolCastExample.quotient_sqrtMetropolisHastings_ne : (Hstar.Observation.Behavior.BoolCastExample.raw.sqrtMetropolisHastings
+        (Hstar.Observation.Behavior.BoolCastExample.bridgeWeight ∘ Hstar.Observation.Behavior.BoolCastExample.classOf)
+        Hstar.Observation.Behavior.BoolCastExample.quotient_sqrtMetropolisHastings_ne._proof_1).quotient
+    Hstar.Observation.Behavior.BoolCastExample.classOf Hstar.Observation.Behavior.BoolCastExample.projected._proof_1 ≠
+  Hstar.Observation.Behavior.BoolCastExample.projected.sqrtMetropolisHastings
+    Hstar.Observation.Behavior.BoolCastExample.bridgeWeight
+    Hstar.Observation.Behavior.BoolCastExample.quotient_sqrtMetropolisHastings_ne._proof_2
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.BoolCastExample.quotient_sqrtMetropolisHastings_ne
+/--
+info: 'Hstar.Observation.Behavior.BoolCastExample.quotient_sqrtMetropolisHastings_ne' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.BoolCastExample.quotient_sqrtMetropolisHastings_ne
+
 /-! ## Single-leaf bridges between program classes -/
 
 /--

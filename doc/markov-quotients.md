@@ -72,6 +72,61 @@ the passing set. The variance and entropy comparisons apply to the two
 reweighted chains. The hitting-time comparison applies when both
 first-step systems have solutions. [Lean coefficient bound](../Hstar/ForMathlib/MarkovTilt.lean)
 
+## Bounded likelihoods
+
+For Metropolis reweighting with \(0<m\le w(x)\le M\) at every state \(x\),
+the new spectral gap and log-Sobolev constant are at least \(m/M\) times
+their original values. The new energy is at least \(m/Z\) times the
+original energy. Variance and entropy are at most \(M/Z\) times their
+original values, by minimizing the stationary mean of the squared deviation
+and of a nonnegative logarithmic cost, respectively. The normalizer \(Z\)
+cancels in both ratios. The Lean theorems are
+`spectralGap_reweightOn` and `logSobolevConst_reweightOn`.
+`tilt_constants` gives the factor \(\exp(\ell_{\min}-\ell_{\max})\)
+when the loss is bounded between \(\ell_{\min}\) and \(\ell_{\max}\).
+With exact extrema, this is the exponential of minus the oscillation of
+\(\log w\), where oscillation means maximum minus minimum.
+[Lean perturbation bounds](../Hstar/ForMathlib/MarkovTilt.lean) · [Holley–Stroock perturbation principle](https://arxiv.org/pdf/1202.1510#page=23)
+
+## Barker and square-root proposals
+
+For positive endpoint weights \(a=w(x)\) and \(b=w(y)\), Barker accepts a
+proposal from \(x\) to \(y\) with probability \(b/(a+b)\). Its symmetric
+flow multiplier before division by \(Z\) is \(ab/(a+b)\), which lies
+between \(\min(a,b)/2\) and \(\min(a,b)\). The two corrections have the
+same stationary law, so this orders their off-diagonal kernels in the
+sense of Peskun and gives \(E_{\mathrm B}\le E_{\mathrm M}\le 2E_{\mathrm B}\)
+for the Barker and Metropolis energies of every function. Barker
+commutes with quotienting for class weights by `quotient_barker`.
+[Lean comparison](../Hstar/ForMathlib/MarkovTilt.lean) · [Barker acceptance in Zanella, §4.2](https://arxiv.org/pdf/1711.07424#page=8)
+
+The Boolean-closure example has three equally weighted states \(0,1,2\).
+The transitions between \(0\) and \(1\) have probability \(1/8\) in
+either direction, and those between \(1\) and \(2\) have probability
+\(1/2\) in either direction. The unused probability holds in place.
+Merge \(0,1\) and give their class likelihood \(1\), and give the singleton
+class likelihood \(9\). The sum of the square-root scores
+\(K(x,y)\sqrt{w(y)/w(x)}\) in row \(x=1\) is \(2\).
+Doubling Barker's multiplier would already give off-diagonal probability
+\(41/40\) in that row.
+[Lean row computations](../Hstar/Diffusion/ClosureQuotient.lean)
+
+Normalize the square-root scores in each row and apply the
+Metropolis–Hastings correction for the desired mass \(p(x)w(x)/Z\).
+The cross-class flow is \(3/44\) if the correction precedes quotienting
+and \(1/11\) if quotienting comes first. The difference comes from the
+row normalizers, which are \(1\) and \(2\) on the two states of the
+merged class. The Lean counterexample is
+`quotient_sqrtMetropolisHastings_ne`.
+[Lean counterexample](../Hstar/Diffusion/ClosureQuotient.lean)
+
+The row-normalized proposal itself has stationary mass proportional to
+\(p(x)w(x)N(x)\), with \(N(x)\) the sum of the square-root scores in row
+\(x\). At that law, its symmetric flow is proportional to
+\(c(x,y)\sqrt{w(x)w(y)}\). For class weights this factor can be taken
+outside the fiber sums, and the row sums recover the pushed-forward
+mass. This gives commutation at the proposal's own stationary law.
+
 ## Stationary mean hitting times
 
 Choose a target set of classes. Let \(h\) and \(H\) solve the original and
@@ -103,9 +158,10 @@ from \(12/5\) to \(8/3\).
 To review the statements and replay their proofs with Lean's kernel, run
 
 ```sh
-lake build Hstar.ForMathlib.MarkovQuotient Hstar.ForMathlib.MarkovConstants Hstar.ForMathlib.MarkovHitting Headlines
+lake build Hstar.ForMathlib.MarkovTilt Hstar.Diffusion.ClosureQuotient Headlines
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovQuotient
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovConstants
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovHitting
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovTilt
+lake env leanchecker --fresh Hstar.Diffusion.ClosureQuotient
 ```

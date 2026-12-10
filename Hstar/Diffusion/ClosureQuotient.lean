@@ -3,7 +3,6 @@ module
 public import Hstar.TypeClosure
 public import Hstar.ForMathlib.MarkovTilt
 public import Hstar.Bool
-public import Hstar.ForMathlib.MarkovConstants
 public import Hstar.ForMathlib.MarkovHitting
 import Hstar.ForMathlib.MarkovSearch
 
@@ -183,6 +182,69 @@ theorem bool_quotient_oneStepDistance :
   · cases b <;> norm_num [oneStepDistance, Fintype.sum_bool, kernel, mass_projected, crossFalse, crossTrue,
       diagFalse, diagTrue, abs_of_nonpos, abs_of_nonneg]
   · norm_num [oneStepDistance, kernel, raw, rawFlow, fillDiagonal, Fin.sum_univ_three, abs_of_nonpos, abs_of_nonneg]
+
+/-- Give the class of the endpoint nine times the weight of the other class. -/
+noncomputable def bridgeWeight (b : Bool) : ℝ := if b then 9 else 1
+
+private theorem bridgeWeight_pos (b : Bool) : 0 < bridgeWeight b := by
+  cases b <;> norm_num [bridgeWeight]
+
+private theorem sqrt_nine : Real.sqrt (9 : ℝ) = 3 := by
+  rw [show (9 : ℝ) = 3 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+
+private theorem sqrt_one_ninth : Real.sqrt (1 / 9 : ℝ) = 1 / 3 := by
+  rw [Real.sqrt_div (by norm_num), Real.sqrt_one, sqrt_nine]
+
+/-- The square-root scores at the bridge state already sum to two. -/
+theorem sqrtProposalScore_bridge_row :
+    (∑ y, raw.sqrtProposalScore (bridgeWeight ∘ classOf) 1 y) = 2 := by
+  norm_num [sqrtProposalScore, kernel, raw, fillDiagonal, rawFlow, Fin.sum_univ_three,
+    bridgeWeight, classOf, sqrt_nine]
+
+/-- Doubling Barker's acceptance rule can make the off-diagonal row mass
+alone exceed one. -/
+theorem twiceBarker_bridge_offDiagonal_row :
+    (∑ y : Fin 3, if y = 1 then 0 else
+      raw.kernel 1 y * (2 * barkerWeight (bridgeWeight (classOf 1)) (bridgeWeight (classOf y)) /
+        bridgeWeight (classOf 1))) = 41 / 40 := by
+  norm_num [barkerWeight, kernel, raw, fillDiagonal, rawFlow, Fin.sum_univ_three, bridgeWeight, classOf]
+
+private theorem raw_sqrtMetropolisHastings_edges :
+    (raw.sqrtMetropolisHastings (bridgeWeight ∘ classOf) (fun x => bridgeWeight_pos (classOf x))).flow 0 2 = 0 ∧
+    (raw.sqrtMetropolisHastings (bridgeWeight ∘ classOf) (fun x => bridgeWeight_pos (classOf x))).flow 1 2 = 3 / 44 := by
+  rw [raw.sqrtMetropolisHastings_flow_ne _ _ (by decide : (0 : Fin 3) ≠ 2),
+    raw.sqrtMetropolisHastings_flow_ne _ _ (by decide : (1 : Fin 3) ≠ 2)]
+  simp only [reweight, reweightOn_mass, Function.Embedding.refl_apply]
+  norm_num [mean, kernel, sqrtProposal, sqrtProposalScore, raw, fillDiagonal, rawFlow, Fin.sum_univ_three,
+    bridgeWeight, classOf, sqrt_nine, sqrt_one_ninth, min_def]
+
+private theorem projected_sqrtMetropolisHastings_edge :
+    (projected.sqrtMetropolisHastings bridgeWeight bridgeWeight_pos).flow false true = 1 / 11 := by
+  have crossFalse := flow_projected false true (by decide)
+  have crossTrue := flow_projected true false (by decide)
+  have falseRow := projected.flow_sum false
+  have trueRow := projected.flow_sum true
+  simp only [Fintype.sum_bool, crossFalse, crossTrue, mass_projected, Bool.false_eq_true, ite_false, ite_true]
+    at falseRow trueRow
+  have diagFalse : projected.flow false false = 1 / 2 := by linarith
+  have diagTrue : projected.flow true true = 1 / 6 := by linarith
+  rw [projected.sqrtMetropolisHastings_flow_ne _ _ (by decide : false ≠ true)]
+  simp only [reweight, reweightOn_mass, Function.Embedding.refl_apply]
+  norm_num [mean, kernel, sqrtProposal, sqrtProposalScore, diagFalse, diagTrue, crossFalse, crossTrue,
+    Fintype.sum_bool, mass_projected, bridgeWeight, sqrt_nine, sqrt_one_ninth, min_def]
+
+/-- With Metropolis–Hastings correction to keep the likelihood-weighted
+stationary law, the square-root proposal can fail to commute with quotienting. -/
+theorem quotient_sqrtMetropolisHastings_ne :
+    (raw.sqrtMetropolisHastings (bridgeWeight ∘ classOf) (by exact fun x => bridgeWeight_pos (classOf x))).quotient
+        classOf (by exact classOf_surjective) ≠
+      projected.sqrtMetropolisHastings bridgeWeight (by exact bridgeWeight_pos) := by
+  intro eq
+  have flowEq := congrArg (fun C : ReversibleChain Bool => C.flow false true) eq
+  rw [projected_sqrtMetropolisHastings_edge] at flowEq
+  have rawZero := raw_sqrtMetropolisHastings_edges.1
+  have rawBridge := raw_sqrtMetropolisHastings_edges.2
+  norm_num [quotient, sumFiber, Finset.sum_filter, Fin.sum_univ_three, classOf, rawZero, rawBridge] at flowEq
 
 end BoolCastExample
 end Hstar.Observation.Behavior

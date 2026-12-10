@@ -82,6 +82,17 @@ SECTIONS = [
         "Hstar.Observation.Behavior.weightedProbe_injective",
         "Hstar.Observation.Behavior.observationalKernel_posSemidef",
     ]),
+    ("Likelihood perturbation and proposal comparison", [
+        "Hstar.ReversibleChain.spectralGap_reweightOn",
+        "Hstar.ReversibleChain.logSobolevConst_reweightOn",
+        "Hstar.ReversibleChain.tilt_constants",
+        "Hstar.ReversibleChain.quotient_barker",
+        "Hstar.ReversibleChain.barker_flow_compare",
+        "Hstar.ReversibleChain.barker_dirichlet_compare",
+        "Hstar.Observation.Behavior.BoolCastExample.sqrtProposalScore_bridge_row",
+        "Hstar.Observation.Behavior.BoolCastExample.twiceBarker_bridge_offDiagonal_row",
+        "Hstar.Observation.Behavior.BoolCastExample.quotient_sqrtMetropolisHastings_ne",
+    ]),
     ("Single-leaf bridges between program classes", [
         "Hstar.LeafEdit.hasSelectorEdit_iff",
         "Hstar.Term.bounded_leafEdit_bridge",
