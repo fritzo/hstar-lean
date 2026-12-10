@@ -66,6 +66,10 @@ private theorem densityEntropy_eq_scaled {f : α → ℝ} (hf : ∀ x, 0 ≤ f x
     simp only [expand, densityEntropy, mean_sub, mean_scale]
     ring
 
+theorem densityEntropy_eq_mean_normalized {f : α → ℝ} (hf : ∀ x, 0 ≤ f x) :
+    C.densityEntropy f = C.mean (fun x => C.mean f * ((f x / C.mean f) * Real.log (f x / C.mean f))) :=
+  C.densityEntropy_eq_scaled hf
+
 /-- Entropy of a mixture is at most the mixture of the entropies. -/
 theorem densityEntropy_mean_le (h : α × β → ℝ) (nonneg : ∀ p, 0 ≤ h p) :
     C.densityEntropy (fun x => D.mean (fun y => h (x, y))) ≤

@@ -155,10 +155,13 @@ public import Hstar.DeflationCore
 public import Hstar.DeflationJoin
 public import Hstar.DependentTypeClosure
 public import Hstar.Diffusion.AffineSelectors
+public import Hstar.Diffusion.ClosureQuotient
 public import Hstar.Diffusion.CompositionalWalk
 public import Hstar.Diffusion.LeafEdit
 public import Hstar.Diffusion.LeafWalk
+public import Hstar.Diffusion.ObservationalKernel
 public import Hstar.Diffusion.PCFGWalk
+public import Hstar.Diffusion.ProductSearchExample
 public import Hstar.SystemF
 public import Hstar.SystemF.PairTypes
 public import Hstar.SystemF.Substitution
@@ -187,7 +190,9 @@ public import Hstar.FlatCode
 public import Hstar.ForMathlib.Closure
 public import Hstar.ForMathlib.MarkovComparison
 public import Hstar.ForMathlib.MarkovConstants
+public import Hstar.ForMathlib.MarkovEntropyDecay
 public import Hstar.ForMathlib.MarkovHitting
+public import Hstar.ForMathlib.MarkovMixing
 public import Hstar.ForMathlib.MarkovProduct
 public import Hstar.ForMathlib.MarkovProductCondition
 public import Hstar.ForMathlib.MarkovProductEntropy

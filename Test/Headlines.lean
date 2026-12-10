@@ -112,6 +112,32 @@ info: 'Hstar.ReversibleChain.conditionRectangle_eq' depends on axioms: [propext,
 #guard_msgs in
 #print axioms Hstar.ReversibleChain.conditionRectangle_eq
 /--
+info: @Hstar.ReversibleChain.reweightOn_uniformProduct_tests : ∀ {S : ℕ → Type u_1} (passing : (i : ℕ) → Set (S i))
+  [inst : (i : ℕ) → Fintype (S i)] [inst_1 : (i : ℕ) → Fintype ↑(passing i)]
+  (chains : (i : ℕ) → Hstar.ReversibleChain (S i)) (nonempty : ∀ (i : ℕ), (passing i).Nonempty) (n : ℕ),
+  (Hstar.ReversibleChain.uniformProduct chains n).reweightOn (Hstar.ReversibleChain.productTestWeight passing n)
+      (Hstar.ReversibleChain.productTestEmbedding passing n) ⋯ ⋯ ⋯ =
+    Hstar.ReversibleChain.uniformProduct (fun i => (chains i).condition (passing i) ⋯) n
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.reweightOn_uniformProduct_tests
+/--
+info: 'Hstar.ReversibleChain.reweightOn_uniformProduct_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.reweightOn_uniformProduct_tests
+/--
+info: @Hstar.Term.appCount_eq_of_leafEditPath : ∀ {x y : Hstar.Term},
+  Relation.ReflTransGen Hstar.Term.SingleLeafEdit x y → x.appCount = y.appCount
+-/
+#guard_msgs in
+#check @Hstar.Term.appCount_eq_of_leafEditPath
+/--
+info: 'Hstar.Term.appCount_eq_of_leafEditPath' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Term.appCount_eq_of_leafEditPath
+/--
 info: Hstar.Term.TupleContext.selector_bridge : ∀ (c : Hstar.Term.TupleContext) (x y : Hstar.Term),
   ∃ lhs rhs, lhs.SingleLeafEdit rhs ∧ Hstar.Reduces lhs (c.fill x) ∧ Hstar.Reduces rhs (c.fill y)
 -/
@@ -140,6 +166,182 @@ info: 'Hstar.ReversibleChain.quotient_compares_coordinateProduct' depends on axi
 -/
 #guard_msgs in
 #print axioms Hstar.ReversibleChain.quotient_compares_coordinateProduct
+/--
+info: @Hstar.ReversibleChain.fixedSecond_redraw_vs_coordinate_hitting : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] (C : Hstar.ReversibleChain α) (D : Hstar.ReversibleChain β) [inst_2 : DecidableEq α]
+  [inst_3 : Nonempty α] {t : ℝ} (ht : 0 < t) (ht₁ : t ≤ 1) (b : β) (target : Finset α),
+  target.Nonempty →
+    ∀ x ∉ target,
+      have m := ∑ y ∈ target, C.mass y;
+      ((C.coordinateProduct D t ⋯ ht₁).redraw.fixedSecond b).hittingTime target x = (D.mass b * m)⁻¹ ∧
+        ((C.redraw.coordinateProduct D t ⋯ ht₁).fixedSecond b).hittingTime target x = (t * m)⁻¹
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.fixedSecond_redraw_vs_coordinate_hitting
+/--
+info: 'Hstar.ReversibleChain.fixedSecond_redraw_vs_coordinate_hitting' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.fixedSecond_redraw_vs_coordinate_hitting
+/--
+info: Hstar.Diffusion.fair_test_retention_times : ∀ (n : ℕ),
+  have tests := Hstar.ReversibleChain.uniformProduct (fun x => Hstar.Diffusion.fairBit) n;
+  have retained := Hstar.Diffusion.allPassing n;
+  let t := 1 / (↑n + 2);
+  have ht := ⋯;
+  have ht₁ := ⋯;
+  ((Hstar.Diffusion.fairBit.coordinateProduct tests t ⋯ ht₁).redraw.fixedSecond retained).hittingTime {true} false =
+      2 ^ (n + 2) ∧
+    ((Hstar.Diffusion.fairBit.redraw.coordinateProduct tests t ⋯ ht₁).fixedSecond retained).hittingTime {true} false =
+      2 * (↑n + 2)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.fair_test_retention_times
+/--
+info: 'Hstar.Diffusion.fair_test_retention_times' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.fair_test_retention_times
+
+/-! ## Finite-chain mixing -/
+
+/--
+info: @Hstar.ReversibleChain.variance_iterate_lazyStep_le_exp : ∀ {α : Type u_1} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α) {a : ℝ},
+  0 ≤ a →
+    a ≤ 2 →
+      ↑a ≤ C.spectralGap →
+        ∀ (n : ℕ) (f : α → ℝ), C.variance (C.lazyStep^[n] f) ≤ Real.exp (-(a / 2) * ↑n) * C.variance f
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.variance_iterate_lazyStep_le_exp
+/--
+info: 'Hstar.ReversibleChain.variance_iterate_lazyStep_le_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.variance_iterate_lazyStep_le_exp
+/--
+info: @Hstar.ReversibleChain.le_logSobolevConst_of_flow_lower_bound : ∀ {α : Type u_1} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α) {δ p : ℝ},
+  0 ≤ δ →
+    0 < p →
+      p ≤ 1 →
+        (∀ (x : α), p ≤ C.mass x) →
+          (∀ (x y : α), x ≠ y → δ * C.mass x * C.mass y ≤ C.flow x y) →
+            ↑(δ / (10 + 16 * Real.log p⁻¹)) ≤ C.logSobolevConst
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.le_logSobolevConst_of_flow_lower_bound
+/--
+info: 'Hstar.ReversibleChain.le_logSobolevConst_of_flow_lower_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.le_logSobolevConst_of_flow_lower_bound
+/--
+info: @Hstar.ReversibleChain.densityEntropy_iterate_lazyStep_le : ∀ {α : Type u_1} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α) {a : ℝ},
+  0 ≤ a →
+    a ≤ 2 →
+      ↑a ≤ C.logSobolevConst →
+        ∀ (n : ℕ) (f : α → ℝ),
+          (∀ (x : α), 0 ≤ f x) → C.densityEntropy (C.lazyStep^[n] f) ≤ (1 - a / 2) ^ n * C.densityEntropy f
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.densityEntropy_iterate_lazyStep_le
+/--
+info: 'Hstar.ReversibleChain.densityEntropy_iterate_lazyStep_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.densityEntropy_iterate_lazyStep_le
+/--
+info: @Hstar.ReversibleChain.densityTotalVariation_from_point_le : ∀ {α : Type u_1} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α) {a : ℝ},
+  0 ≤ a →
+    a ≤ 2 →
+      ↑a ≤ C.logSobolevConst →
+        ∀ (n : ℕ) (start : α),
+          C.densityTotalVariation (C.lazyStep^[n] (C.pointDensity start)) ^ 2 ≤
+            Real.exp (-(a / 2) * ↑n) * Real.log (C.mass start)⁻¹
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.densityTotalVariation_from_point_le
+/--
+info: 'Hstar.ReversibleChain.densityTotalVariation_from_point_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.densityTotalVariation_from_point_le
+
+/-! ## Definable closure and observation -/
+
+/--
+info: @Hstar.Observation.Behavior.closureQuotient_constants : ∀ {α : Type u_1} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α) (cast : Hstar.Observation.Behavior) (read : α → Hstar.Observation.Behavior)
+  [inst_1 : Fintype ↑(Set.range fun x => cast.app (read x))],
+  C.spectralGap ≤ (Hstar.Observation.Behavior.closureQuotient C cast read).spectralGap ∧
+    C.logSobolevConst ≤ (Hstar.Observation.Behavior.closureQuotient C cast read).logSobolevConst
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.closureQuotient_constants
+/--
+info: 'Hstar.Observation.Behavior.closureQuotient_constants' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.closureQuotient_constants
+/--
+info: Hstar.Observation.Behavior.BoolCastExample.strict_bool_quotient : (∀ (x y : Fin 3),
+    Hstar.Observation.Behavior.boolCast.app (Hstar.Observation.Behavior.BoolCastExample.read x) =
+        Hstar.Observation.Behavior.boolCast.app (Hstar.Observation.Behavior.BoolCastExample.read y) ↔
+      Hstar.Observation.Behavior.BoolCastExample.classOf x = Hstar.Observation.Behavior.BoolCastExample.classOf y) ∧
+  Hstar.Observation.Behavior.BoolCastExample.raw.spectralGap <
+      Hstar.Observation.Behavior.BoolCastExample.projected.spectralGap ∧
+    Hstar.Observation.Behavior.BoolCastExample.raw.IsHittingSolution
+        (Hstar.Observation.Behavior.BoolCastExample.classOf ⁻¹' {true})
+        Hstar.Observation.Behavior.BoolCastExample.rawHitting ∧
+      Hstar.Observation.Behavior.BoolCastExample.projected.IsHittingSolution {true}
+          Hstar.Observation.Behavior.BoolCastExample.classHitting ∧
+        Hstar.Observation.Behavior.BoolCastExample.projected.mean
+            Hstar.Observation.Behavior.BoolCastExample.classHitting <
+          Hstar.Observation.Behavior.BoolCastExample.raw.mean Hstar.Observation.Behavior.BoolCastExample.rawHitting
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.BoolCastExample.strict_bool_quotient
+/--
+info: 'Hstar.Observation.Behavior.BoolCastExample.strict_bool_quotient' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.BoolCastExample.strict_bool_quotient
+/--
+info: Hstar.Observation.Behavior.weightedProbe_injective : ∀ (w : List Hstar.Observation.Code → ℝ),
+  (∀ (args : List Hstar.Observation.Code), 0 < w args) → Function.Injective (Hstar.Observation.Behavior.weightedProbe w)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.weightedProbe_injective
+/--
+info: 'Hstar.Observation.Behavior.weightedProbe_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.weightedProbe_injective
+/--
+info: @Hstar.Observation.Behavior.observationalKernel_posSemidef : ∀ {ι : Type u_1} [inst : Fintype ι]
+  (w : List Hstar.Observation.Code → ℝ),
+  (∀ (args : List Hstar.Observation.Code), 0 ≤ w args) →
+    Summable w →
+      ∀ (x : ι → Hstar.Observation.Behavior) (c : ι → ℝ),
+        0 ≤ ∑ i, ∑ j, c i * c j * Hstar.Observation.Behavior.observationalKernel w (x i) (x j)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.observationalKernel_posSemidef
+/--
+info: 'Hstar.Observation.Behavior.observationalKernel_posSemidef' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.observationalKernel_posSemidef
 
 /-! ## Single-leaf bridges between program classes -/
 

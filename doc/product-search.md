@@ -29,7 +29,9 @@ by `k`. This holds for both the spectral gap and the log-Sobolev constant.
 Metropolis reweighting by a product of coordinate weights commutes with
 taking the random-coordinate chain. In particular, conditioning on a
 product of passing sets yields the product of the individually conditioned
-chains with the original coordinate selection probabilities. Applying the
+chains with the original coordinate selection probabilities. For any positive
+number of uniformly selected coordinates, `reweightOn_uniformProduct_tests`
+gives this identity for the product of their test indicators. Applying the
 product bounds uses lower bounds for the **conditioned** coordinate chains.
 [Rectangular conditioning](../Hstar/ForMathlib/MarkovProductCondition.lean)
 
@@ -45,18 +47,59 @@ then applies when their stationary laws agree. The witness flow hypothesis
 accounts for the cost in probability of extracting a representative that
 exposes the edit. [Lean slot witnesses and energy comparison](../Hstar/Diffusion/CompositionalWalk.lean)
 
+A path of raw leaf edits preserves the application count, so two raw programs
+with different counts cannot reach one another by those edits alone.
+[Application-count invariant](../Hstar/Diffusion/CompositionalWalk.lean)
+
 ## A comparison with independent restart
 
-As a finite model, let `k` independent fair bits represent tests and let one
+In the checked finite model, let `k` independent fair bits represent tests and let one
 additional fair bit determine success. Condition on all test bits being
 true. An independent redraw of all bits is rejected unless the test bits
 are still true, so from the unsuccessful state the one-step success rate
 is `2^(-(k+1))`. A uniform coordinate update instead changes to success
 with probability `1/(2(k+1))`. The two mean hitting times are the reciprocals
-of these probabilities. This comparison specifies the restart kernel and
-the target. A bound obtained by conditioning an arbitrary flow estimate
-alone only gives a lower bound on the new rate. A product gap alone also
-allows rare targets with large hitting times.
+of these probabilities. The general identity allows an arbitrary test state
+and arbitrary target in the free coordinate. An arbitrary flow lower bound
+provides only a lower estimate on the conditioned rate. Rare targets can
+have large hitting times even in chains with a large gap.
+[Exact hitting-time comparison](../Hstar/Diffusion/ProductSearchExample.lean)
+
+## Mixing bounds
+
+Write `a` for a nonnegative lower bound on the spectral gap. For `n`
+half-lazy steps, the variance contracts by at most `exp(-a n / 2)` when
+`a ≤ 2`. A half-lazy step chooses with equal probabilities to hold or
+run the original transition. Using a lower bound `a` on the log-Sobolev
+constant in place of the gap gives the same exponential upper bound on
+relative entropy. In particular, squared total variation from a point
+of stationary mass `p_x` is at most `exp(-a n / 2) log(1/p_x)`.
+[Variance estimate](../Hstar/ForMathlib/MarkovMixing.lean) · [Entropy and total variation](../Hstar/ForMathlib/MarkovEntropyDecay.lean)
+
+If every atom has mass at least `p > 0` and the flow between distinct
+states `x` and `y` is at least `δ π(x) π(y)`, where `π` is the stationary
+law, then the log-Sobolev constant is at least `δ / (10 + 16 log(1/p))`.
+This gives a logarithmic bound in the minimum atom mass with explicit
+constants. In the entropy estimate the initial factor contributes a
+double logarithm to the step count at a fixed log-Sobolev rate. The rate
+obtained from the flow comparison also depends on `p`.
+[Complete-graph comparison](../Hstar/ForMathlib/MarkovMixing.lean)
+
+## Finite observable quotients and probes
+
+A definable closure sends each behavior in a finite input family to a
+fixed point of the closure. The chain on the represented image inherits
+quotient monotonicity. A three-state example realizes the two Boolean-cast
+fibers on join, TOP, and bottom. The original gap is at most `3/16` and
+the quotient gap is at least `3/4`. From stationarity, the mean time to
+the bottom fiber drops from `16/3` to `8/3`.
+[Closure quotient and strict example](../Hstar/Diffusion/ClosureQuotient.lean)
+
+Solvability after applying a finite argument list gives one coordinate of
+an observational feature map. Strictly positive probe weights make the
+feature map injective on completed behaviors. With summable nonnegative
+weights, the feature inner products form a positive semidefinite kernel.
+[Observational kernel](../Hstar/Diffusion/ObservationalKernel.lean)
 
 ## Review
 
@@ -67,4 +110,9 @@ lake env leanchecker --fresh Hstar.ForMathlib.MarkovProduct
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovProductEntropy
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovProductCondition
 lake env leanchecker --fresh Hstar.Diffusion.CompositionalWalk
+lake env leanchecker --fresh Hstar.Diffusion.ProductSearchExample
+lake env leanchecker --fresh Hstar.ForMathlib.MarkovMixing
+lake env leanchecker --fresh Hstar.ForMathlib.MarkovEntropyDecay
+lake env leanchecker --fresh Hstar.Diffusion.ClosureQuotient
+lake env leanchecker --fresh Hstar.Diffusion.ObservationalKernel
 ```

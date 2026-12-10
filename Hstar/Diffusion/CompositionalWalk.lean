@@ -19,6 +19,13 @@ open scoped BigOperators
 
 namespace Hstar.Term
 
+/-- A finite sequence of raw leaf edits preserves the number of applications. -/
+theorem appCount_eq_of_leafEditPath {x y : Term} (path : Relation.ReflTransGen SingleLeafEdit x y) :
+    x.appCount = y.appCount := by
+  induction path with
+  | refl => rfl
+  | tail _ edge ih => exact ih.trans (appCount_eq_of_singleLeafEdit edge)
+
 /-- A position in a nested tuple of Church pairs, with its sibling terms. -/
 inductive TupleContext where
   | hole

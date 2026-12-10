@@ -104,4 +104,57 @@ theorem conditionRectangle_eq (U : Set α) (V : Set β) [Fintype U] [Fintype V]
   C.reweightOn_coordinateProduct D ht ht₁ _ _ _ _ (testWeight_nonneg U) (testWeight_nonneg V)
     (testWeight_support U) (testWeight_support V) (C.mean_testWeight_pos U hU) (D.mean_testWeight_pos V hV)
 
+universe u
+
+variable {S : ℕ → Type u} (passing : ∀ i, Set (S i))
+
+/-- The inclusion of the tuples whose coordinates all pass their tests. -/
+def productTestEmbedding : (n : ℕ) → ProductState (fun i => passing i) n ↪ ProductState S n
+  | 0 => Function.Embedding.subtype (· ∈ passing 0)
+  | n + 1 => (Function.Embedding.subtype (· ∈ passing (n + 1))).prodMap (productTestEmbedding n)
+
+/-- The product of the indicators of the coordinate tests. -/
+noncomputable def productTestWeight : (n : ℕ) → ProductState S n → ℝ
+  | 0 => testWeight (passing 0)
+  | n + 1 => fun x => testWeight (passing (n + 1)) x.1 * productTestWeight n x.2
+
+theorem productTestWeight_nonneg (n : ℕ) (x : ProductState S n) : 0 ≤ productTestWeight passing n x := by
+  induction n with
+  | zero => exact testWeight_nonneg (passing 0) x
+  | succ n ih => exact mul_nonneg (testWeight_nonneg (passing (n + 1)) x.1) (ih x.2)
+
+theorem productTestWeight_support (n : ℕ) (x : ProductState S n) :
+    0 < productTestWeight passing n x ↔ x ∈ Set.range (productTestEmbedding passing n) := by
+  induction n with
+  | zero => exact testWeight_support (passing 0) x
+  | succ n ih =>
+    exact weight_product_support _ _ (testWeight_nonneg (passing (n + 1))) (productTestWeight_nonneg passing n)
+      (testWeight_support (passing (n + 1))) ih x
+
+variable [∀ i, Fintype (S i)] [∀ i, Fintype (passing i)]
+  (chains : ∀ i, ReversibleChain (S i)) (nonempty : ∀ i, (passing i).Nonempty)
+
+omit [∀ i, Fintype (passing i)] in
+theorem mean_productTestWeight_pos (nonempty : ∀ i, (passing i).Nonempty) (n : ℕ) :
+    0 < (uniformProduct chains n).mean (productTestWeight passing n) := by
+  induction n with
+  | zero => exact (chains 0).mean_testWeight_pos _ (nonempty 0)
+  | succ n ih =>
+    rw [uniformProduct, productTestWeight, coordinateProduct_mean_mul]
+    exact mul_pos ((chains (n + 1)).mean_testWeight_pos _ (nonempty (n + 1))) ih
+
+/-- Conditioning a uniformly updated product on all coordinate tests
+preserves uniform coordinate selection and conditions each chain separately. -/
+theorem reweightOn_uniformProduct_tests (n : ℕ) :
+    (uniformProduct chains n).reweightOn (productTestWeight passing n) (productTestEmbedding passing n)
+        (productTestWeight_nonneg passing n) (productTestWeight_support passing n)
+        (mean_productTestWeight_pos passing chains nonempty n) =
+      uniformProduct (fun i => (chains i).condition (passing i) (nonempty i)) n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    simp only [uniformProduct, productTestWeight, productTestEmbedding]
+    rw [reweightOn_coordinateProduct, ← ih]
+    rfl
+
 end Hstar.ReversibleChain
