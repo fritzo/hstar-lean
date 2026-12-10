@@ -186,6 +186,17 @@ noncomputable def leafWalk [Nonempty α] (read : α ↪ Term) : ReversibleChain 
 theorem leafWalk_mass [Nonempty α] (read : α ↪ Term) (x : α) :
     (G.leafWalk read).mass x = G.mass read x := rfl
 
+/-- The finite grammar posterior assigns each state its production weight
+times the exponential of its negative loss, divided by the total. -/
+theorem tilt_leafWalk_mass [Nonempty α] (read : α ↪ Term) (loss : α → ℝ) (x : α) :
+    ((G.leafWalk read).tilt loss).mass x =
+      G.weight (read x) * Real.exp (-loss x) / ∑ y, G.weight (read y) * Real.exp (-loss y) := by
+  change G.mass read x * Real.exp (-loss x) / (G.leafWalk read).mean (fun y => Real.exp (-loss y)) = _
+  have normalizer : (G.leafWalk read).mean (fun y => Real.exp (-loss y)) =
+      (∑ y, G.weight (read y) * Real.exp (-loss y)) / G.partition read := by
+    simp only [ReversibleChain.mean, G.leafWalk_mass, mass, div_mul_eq_mul_div, Finset.sum_div]
+  rw [normalizer, mass, div_mul_eq_mul_div, div_div_div_cancel_right₀ (G.partition_pos read).ne']
+
 theorem leafWalk_flow_ne [Nonempty α] (read : α ↪ Term) {x y : α} (h : x ≠ y) :
     (G.leafWalk read).flow x y = min (G.mass read x) (G.mass read y) * leafProposal read x y :=
   ReversibleChain.metropolis_flow_ne _ _ _ _ _ _ _ h

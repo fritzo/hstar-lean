@@ -44,6 +44,36 @@ theorem mem_depthTerms {t : Term} {n : ℕ} : t ∈ depthTerms n ↔ t.depth ≤
       · rintro ⟨hf, hx⟩
         exact ⟨(f, x), Finset.mem_product.mpr ⟨ih.mpr hf, ih.mpr hx⟩, rfl⟩
 
+/-- Sum an arbitrary weight over the leaf terms and the application pairs
+at the next depth bound. -/
+theorem sum_depthTerms_succ (f : Term → ℝ) (n : ℕ) :
+    (∑ t ∈ depthTerms (n + 1), f t) =
+      (∑ t ∈ depthTerms 0, f t) + ∑ x ∈ depthTerms n, ∑ y ∈ depthTerms n, f (.app x y) := by
+  have disjoint : Disjoint ({.s, .k, .j} : Finset Term) ((Term.depthTerms n ×ˢ Term.depthTerms n).map
+      ⟨fun p => .app p.1 p.2, fun _ _ eq => Prod.ext (Term.app.inj eq).1 (Term.app.inj eq).2⟩) := by
+    apply Finset.disjoint_left.mpr
+    intro t ht hp
+    obtain ⟨⟨f, x⟩, _, eq⟩ := Finset.mem_map.mp hp
+    subst t
+    simp at ht
+  change (∑ t ∈ ({.s, .k, .j} : Finset Term) ∪
+    ((depthTerms n ×ˢ depthTerms n).map
+      ⟨fun p => .app p.1 p.2, fun _ _ h => Prod.ext (Term.app.inj h).1 (Term.app.inj h).2⟩), f t) = _
+  rw [Finset.sum_union disjoint, Finset.sum_map, Finset.sum_product]
+  rfl
+
+theorem tendsto_sum_depthTerms (f : Term → ℝ) (hf : Summable f) :
+    Tendsto (fun n => ∑ t ∈ depthTerms n, f t) atTop (𝓝 (∑' t, f t)) := by
+  have seq : Tendsto depthTerms atTop atTop := by
+    apply tendsto_atTop_atTop.mpr
+    intro s
+    refine ⟨s.sup Term.depth, fun n hn t ht => mem_depthTerms.mpr ((Finset.le_sup ht).trans hn)⟩
+  have sums := hf.hasSum
+  change Tendsto (fun s : Finset Term => ∑ t ∈ s, f t) (SummationFilter.unconditional Term).filter
+    (𝓝 (∑' t, f t)) at sums
+  rw [SummationFilter.unconditional_filter] at sums
+  exact sums.comp seq
+
 end Hstar.Term
 
 namespace Hstar.Diffusion.GrammarWeights
@@ -66,18 +96,9 @@ theorem depthPartition_zero : G.depthPartition 0 = G.leafWeight := by
 
 theorem depthPartition_succ (n : ℕ) :
     G.depthPartition (n + 1) = G.leafWeight + G.app * (G.depthPartition n) ^ 2 := by
-  have disjoint : Disjoint ({.s, .k, .j} : Finset Term) ((Term.depthTerms n ×ˢ Term.depthTerms n).map
-      ⟨fun p => .app p.1 p.2, fun _ _ eq => Prod.ext (Term.app.inj eq).1 (Term.app.inj eq).2⟩) := by
-    apply Finset.disjoint_left.mpr
-    intro t ht hp
-    obtain ⟨⟨f, x⟩, _, eq⟩ := Finset.mem_map.mp hp
-    subst t
-    simp at ht
-  rw [depthPartition, Term.depthTerms, Finset.sum_union disjoint]
-  change G.depthPartition 0 + _ = _
-  rw [G.depthPartition_zero, Finset.sum_map, Finset.sum_product]
-  change G.leafWeight + ∑ x ∈ Term.depthTerms n, ∑ y ∈ Term.depthTerms n, G.weight (.app x y) = _
-  simp only [weight, ← Finset.mul_sum, ← Finset.sum_mul, sq, depthPartition]
+  unfold depthPartition
+  rw [Term.sum_depthTerms_succ, ← depthPartition, G.depthPartition_zero]
+  simp only [weight, ← Finset.mul_sum, ← Finset.sum_mul, sq]
 
 theorem depthPartition_le (critical : 4 * G.app * G.leafWeight ≤ 1) (n : ℕ) :
     G.depthPartition n ≤ 2 * G.leafWeight := by
@@ -103,16 +124,7 @@ noncomputable def totalWeight : ℝ := ∑' t, G.weight t
 
 theorem tendsto_depthPartition (critical : 4 * G.app * G.leafWeight ≤ 1) :
     Tendsto G.depthPartition atTop (𝓝 G.totalWeight) := by
-  have seq : Tendsto Term.depthTerms atTop atTop := by
-    apply tendsto_atTop_atTop.mpr
-    intro s
-    refine ⟨s.sup Term.depth, fun n hn t ht => ?_⟩
-    exact Term.mem_depthTerms.mpr ((Finset.le_sup ht).trans hn)
-  have sums := (G.summable_weight critical).hasSum
-  change Tendsto (fun s : Finset Term => ∑ t ∈ s, G.weight t) (SummationFilter.unconditional Term).filter
-    (𝓝 G.totalWeight) at sums
-  rw [SummationFilter.unconditional_filter] at sums
-  exact sums.comp seq
+  exact Term.tendsto_sum_depthTerms _ (G.summable_weight critical)
 
 /-- Exact quadratic partition equation on the countable syntax space. -/
 theorem totalWeight_eq (critical : 4 * G.app * G.leafWeight ≤ 1) :
@@ -141,6 +153,97 @@ theorem summable_infiniteMass (critical : 4 * G.app * G.leafWeight ≤ 1) : Summ
 theorem infiniteMass_sum (critical : 4 * G.app * G.leafWeight ≤ 1) : ∑' t, G.infiniteMass t = 1 := by
   simp only [infiniteMass, tsum_div_const]
   exact div_self (G.totalWeight_pos critical).ne'
+
+/-- Unnormalized mass times the number of leaves in a binary term. -/
+noncomputable def weightedLeaves (t : Term) : ℝ := G.weight t * (t.appCount + 1)
+
+noncomputable def depthLeafMoment (n : ℕ) : ℝ := ∑ t ∈ Term.depthTerms n, G.weightedLeaves t
+
+theorem depthLeafMoment_zero : G.depthLeafMoment 0 = G.leafWeight := by
+  norm_num [depthLeafMoment, weightedLeaves, Term.depthTerms, Term.appCount, weight, leafWeight, add_assoc]
+
+theorem depthLeafMoment_succ (n : ℕ) :
+    G.depthLeafMoment (n + 1) = G.leafWeight + 2 * G.app * G.depthPartition n * G.depthLeafMoment n := by
+  unfold depthLeafMoment
+  rw [Term.sum_depthTerms_succ, ← depthLeafMoment, G.depthLeafMoment_zero]
+  have split (x y : Term) :
+      G.weightedLeaves (.app x y) =
+        G.app * (G.weightedLeaves x * G.weight y + G.weight x * G.weightedLeaves y) := by
+    simp only [weightedLeaves, Term.appCount, Nat.cast_add, Nat.cast_one, weight]
+    ring
+  simp only [split, mul_add, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul,
+    depthPartition]
+  ring
+
+/-- Strict subcriticality suffices for the unnormalized first leaf moment. -/
+theorem summable_weightedLeaves (subcritical : 4 * G.app * G.leafWeight < 1) :
+    Summable G.weightedLeaves := by
+  let r := 4 * G.app * G.leafWeight
+  let B := G.leafWeight / (1 - r)
+  have hr : 0 ≤ r := by dsimp [r]; positivity [G.app_pos, G.leafWeight_pos]
+  have hr₁ : r < 1 := subcritical
+  have hB : 0 ≤ B := div_nonneg G.leafWeight_pos.le (sub_nonneg.mpr hr₁.le)
+  have eq : G.leafWeight + r * B = B := by
+    dsimp [B]
+    field_simp [(sub_pos.mpr hr₁).ne']
+    ring
+  have nonneg (t : Term) : 0 ≤ G.weightedLeaves t := by unfold weightedLeaves; positivity [G.weight_pos t]
+  have bound (n : ℕ) : G.depthLeafMoment n ≤ B := by
+    induction n with
+    | zero =>
+      rw [G.depthLeafMoment_zero, ← eq]
+      exact le_add_of_nonneg_right (mul_nonneg hr hB)
+    | succ n ih =>
+      rw [G.depthLeafMoment_succ]
+      have size : 2 * G.app * G.depthPartition n ≤ r := by
+        dsimp [r]
+        have h := mul_le_mul_of_nonneg_left (G.depthPartition_le hr₁.le n)
+          (show 0 ≤ 2 * G.app by positivity [G.app_pos])
+        linarith only [h]
+      have moment : 0 ≤ G.depthLeafMoment n := Finset.sum_nonneg fun t _ => nonneg t
+      have step := mul_le_mul size ih moment hr
+      linarith only [eq, step]
+  apply summable_of_sum_le nonneg (c := B)
+  intro s
+  refine (Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun t _ _ => nonneg t)).trans (bound (s.sup Term.depth))
+  exact fun t ht => Term.mem_depthTerms.mpr (Finset.le_sup ht)
+
+theorem weightedLeaves_not_summable_at_critical (critical : 4 * G.app * G.leafWeight = 1) :
+    ¬Summable G.weightedLeaves := by
+  intro sums
+  let M := ∑' t, G.weightedLeaves t
+  have limit : Tendsto G.depthLeafMoment atTop (𝓝 M) := Term.tendsto_sum_depthTerms _ sums
+  have shifted : Tendsto (fun n : ℕ => G.depthLeafMoment (n + 1)) atTop (𝓝 M) :=
+    (tendsto_add_atTop_iff_nat 1).mpr limit
+  have partition := G.tendsto_depthPartition critical.le
+  have rhs : Tendsto (fun n : ℕ => G.leafWeight + 2 * G.app * G.depthPartition n * G.depthLeafMoment n)
+      atTop (𝓝 (G.leafWeight + 2 * G.app * G.totalWeight * M)) :=
+    tendsto_const_nhds.add ((tendsto_const_nhds.mul partition).mul limit)
+  simp_rw [G.depthLeafMoment_succ] at shifted
+  have moment := tendsto_nhds_unique shifted rhs
+  have rootEq := G.totalWeight_eq critical.le
+  have square : (2 * G.app * G.totalWeight - 1) ^ 2 = 0 := by
+    nlinarith only [congrArg (fun k => 4 * G.app * k) rootEq, critical]
+  have root : 2 * G.app * G.totalWeight = 1 := sub_eq_zero.mp (sq_eq_zero_iff.mp square)
+  rw [root, one_mul] at moment
+  linarith [G.leafWeight_pos]
+
+/-- The normalized grammar has finite mean leaf count exactly below the
+quadratic critical threshold, within the normalizable parameter range. -/
+theorem summable_infiniteMass_leafCount_iff (critical : 4 * G.app * G.leafWeight ≤ 1) :
+    Summable (fun t => G.infiniteMass t * (t.appCount + 1)) ↔ 4 * G.app * G.leafWeight < 1 := by
+  have eq (t : Term) : G.infiniteMass t * (t.appCount + 1) = G.weightedLeaves t / G.totalWeight := by
+    unfold infiniteMass weightedLeaves
+    ring
+  simp only [eq]
+  constructor
+  · intro sums
+    by_contra! h
+    have weighted : Summable G.weightedLeaves := by
+      simpa only [div_mul_cancel₀ _ (G.totalWeight_pos critical).ne'] using sums.mul_right G.totalWeight
+    exact G.weightedLeaves_not_summable_at_critical (critical.antisymm h) weighted
+  · intro h
+    exact (G.summable_weightedLeaves h).div_const _
 
 /-- Off-diagonal Metropolis conductance of the size-preserving leaf walk
 on the countable syntax space. Holding plays no role in Dirichlet energy. -/

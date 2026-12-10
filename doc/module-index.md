@@ -8,41 +8,42 @@ and dependents counts modules that import it transitively.
 | Depth | Module | Dependents | Summary |
 | ---: | --- | ---: | --- |
 | 1 | [`Hstar.ForMathlib.Closure`](../Hstar/ForMathlib/Closure.lean) | 1 | The corrected closure construction on a complete lattice |
-| 1 | [`Hstar.ForMathlib.MarkovQuotient`](../Hstar/ForMathlib/MarkovQuotient.lean) | 29 | Finite reversible chains and their quotients |
-| 1 | [`Hstar.Syntax`](../Hstar/Syntax.lean) | 427 | Finite closed SKJ syntax |
+| 1 | [`Hstar.ForMathlib.MarkovQuotient`](../Hstar/ForMathlib/MarkovQuotient.lean) | 32 | Finite reversible chains and their quotients |
+| 1 | [`Hstar.Syntax`](../Hstar/Syntax.lean) | 428 | Finite closed SKJ syntax |
 | 1 | [`Hstar.SystemF.Syntax`](../Hstar/SystemF/Syntax.lean) | 5 | Church-style System F syntax |
 | 2 | [`Hstar.Counterexamples.ReversedClosure`](../Hstar/Counterexamples/ReversedClosure.lean) | 0 | Reversing the closure recursion changes its meaning |
 | 2 | [`Hstar.Diffusion.ComplianceJet`](../Hstar/Diffusion/ComplianceJet.lean) | 1 | Recursive raw mutation moments |
-| 2 | [`Hstar.ForMathlib.MarkovConstants`](../Hstar/ForMathlib/MarkovConstants.lean) | 23 | Variational constants of finite reversible quotients |
-| 2 | [`Hstar.ForMathlib.MarkovHitting`](../Hstar/ForMathlib/MarkovHitting.lean) | 24 | Hitting-time equations on reversible quotients |
-| 2 | [`Hstar.Observation`](../Hstar/Observation.lean) | 414 | Finite head observations |
-| 2 | [`Hstar.Reduction`](../Hstar/Reduction.lean) | 416 | S/K reduction |
-| 3 | [`Hstar.Abstraction`](../Hstar/Abstraction.lean) | 414 | Verified bracket abstraction |
-| 3 | [`Hstar.Contextual`](../Hstar/Contextual.lean) | 405 | Contextual observations and genericity |
+| 2 | [`Hstar.ForMathlib.MarkovConstants`](../Hstar/ForMathlib/MarkovConstants.lean) | 26 | Variational constants of finite reversible quotients |
+| 2 | [`Hstar.ForMathlib.MarkovHitting`](../Hstar/ForMathlib/MarkovHitting.lean) | 27 | Hitting-time equations on reversible quotients |
+| 2 | [`Hstar.Observation`](../Hstar/Observation.lean) | 415 | Finite head observations |
+| 2 | [`Hstar.Reduction`](../Hstar/Reduction.lean) | 417 | S/K reduction |
+| 3 | [`Hstar.Abstraction`](../Hstar/Abstraction.lean) | 415 | Verified bracket abstraction |
+| 3 | [`Hstar.Contextual`](../Hstar/Contextual.lean) | 406 | Contextual observations and genericity |
 | 3 | [`Hstar.Diffusion.ComplianceSpectrum`](../Hstar/Diffusion/ComplianceSpectrum.lean) | 0 | Spectral stability of finite compliance recurrences |
-| 3 | [`Hstar.ForMathlib.MarkovComparison`](../Hstar/ForMathlib/MarkovComparison.lean) | 21 | Comparison of finite reversible chains |
+| 3 | [`Hstar.ForMathlib.MarkovComparison`](../Hstar/ForMathlib/MarkovComparison.lean) | 24 | Comparison of finite reversible chains |
 | 3 | [`Hstar.ForMathlib.MarkovResistance`](../Hstar/ForMathlib/MarkovResistance.lean) | 2 | Capacity and effective resistance of finite reversible chains |
-| 3 | [`Hstar.ForMathlib.MarkovSearch`](../Hstar/ForMathlib/MarkovSearch.lean) | 12 | From mutation witnesses to finite search bounds |
+| 3 | [`Hstar.ForMathlib.MarkovSearch`](../Hstar/ForMathlib/MarkovSearch.lean) | 14 | From mutation witnesses to finite search bounds |
 | 3 | [`Hstar.GenericABind`](../Hstar/GenericABind.lean) | 210 | Locally nameless syntax and finite head derivations for ABIND. |
-| 4 | [`Hstar.Combinators`](../Hstar/Combinators.lean) | 412 | Derived combinators |
-| 4 | [`Hstar.Computation`](../Hstar/Computation.lean) | 404 | Computational soundness for contextual observations |
+| 4 | [`Hstar.Combinators`](../Hstar/Combinators.lean) | 413 | Derived combinators |
+| 4 | [`Hstar.Computation`](../Hstar/Computation.lean) | 405 | Computational soundness for contextual observations |
 | 4 | [`Hstar.Diffusion.ExtractionTemperature`](../Hstar/Diffusion/ExtractionTemperature.lean) | 1 | Compute-normalized extraction on a two-class model |
 | 4 | [`Hstar.FixedPoint`](../Hstar/FixedPoint.lean) | 397 | A finite fixed-point combinator |
-| 4 | [`Hstar.ForMathlib.MarkovProduct`](../Hstar/ForMathlib/MarkovProduct.lean) | 19 | Random-coordinate product chains |
+| 4 | [`Hstar.ForMathlib.MarkovProduct`](../Hstar/ForMathlib/MarkovProduct.lean) | 22 | Random-coordinate product chains |
 | 4 | [`Hstar.GenericABind.Contexts`](../Hstar/GenericABind/Contexts.lean) | 206 | Contextual comparison in the extended head machine. |
-| 5 | [`Hstar.Algebra`](../Hstar/Algebra.lean) | 411 | Algebraic proof interface |
-| 5 | [`Hstar.ForMathlib.MarkovProductEntropy`](../Hstar/ForMathlib/MarkovProductEntropy.lean) | 3 | Entropy tensorization for random-coordinate chains |
-| 5 | [`Hstar.ForMathlib.MarkovTilt`](../Hstar/ForMathlib/MarkovTilt.lean) | 14 | Metropolis and Barker reweighting of finite chains |
+| 5 | [`Hstar.Algebra`](../Hstar/Algebra.lean) | 412 | Algebraic proof interface |
+| 5 | [`Hstar.ForMathlib.MarkovProductEntropy`](../Hstar/ForMathlib/MarkovProductEntropy.lean) | 5 | Entropy tensorization for random-coordinate chains |
+| 5 | [`Hstar.ForMathlib.MarkovTilt`](../Hstar/ForMathlib/MarkovTilt.lean) | 17 | Metropolis and Barker reweighting of finite chains |
 | 5 | [`Hstar.GenericABind.Counterexamples`](../Hstar/GenericABind/Counterexamples.lean) | 191 | An applicative test cannot recognize a section at the head. |
 | 5 | [`Hstar.GenericABind.Scoped`](../Hstar/GenericABind/Scoped.lean) | 198 | Well-scoped head exposures. |
-| 6 | [`Hstar.Behavior`](../Hstar/Behavior.lean) | 403 | The concrete observational quotient |
+| 6 | [`Hstar.Behavior`](../Hstar/Behavior.lean) | 404 | The concrete observational quotient |
 | 6 | [`Hstar.CandidatePairs`](../Hstar/CandidatePairs.lean) | 350 | Admissible pairs for the candidate constructor |
-| 6 | [`Hstar.Diffusion.LeafEdit`](../Hstar/Diffusion/LeafEdit.lean) | 8 | Single-leaf edits between equivalence classes |
+| 6 | [`Hstar.Diffusion.LeafEdit`](../Hstar/Diffusion/LeafEdit.lean) | 9 | Single-leaf edits between equivalence classes |
 | 6 | [`Hstar.Diffusion.ProductSearchExample`](../Hstar/Diffusion/ProductSearchExample.lean) | 2 | Independent restart versus a retained coordinate update |
-| 6 | [`Hstar.ForMathlib.MarkovDecomposition`](../Hstar/ForMathlib/MarkovDecomposition.lean) | 3 | Spectral gaps of decomposable finite chains |
+| 6 | [`Hstar.ForMathlib.MarkovDecomposition`](../Hstar/ForMathlib/MarkovDecomposition.lean) | 4 | Spectral gaps of decomposable finite chains |
 | 6 | [`Hstar.ForMathlib.MarkovDoob`](../Hstar/ForMathlib/MarkovDoob.lean) | 1 | Finite Doob transforms and committor energy |
 | 6 | [`Hstar.ForMathlib.MarkovEdgeLift`](../Hstar/ForMathlib/MarkovEdgeLift.lean) | 2 | Realizing a finite chain by oriented edges |
-| 6 | [`Hstar.ForMathlib.MarkovMixing`](../Hstar/ForMathlib/MarkovMixing.lean) | 2 | Variance decay for a lazy reversible chain |
+| 6 | [`Hstar.ForMathlib.MarkovMLSI`](../Hstar/ForMathlib/MarkovMLSI.lean) | 1 | Modified logarithmic Sobolev inequalities of finite reversible chains |
+| 6 | [`Hstar.ForMathlib.MarkovMixing`](../Hstar/ForMathlib/MarkovMixing.lean) | 3 | Variance decay for a lazy reversible chain |
 | 6 | [`Hstar.ForMathlib.MarkovProductCondition`](../Hstar/ForMathlib/MarkovProductCondition.lean) | 0 | Product tests and product chains |
 | 6 | [`Hstar.GenericABind.HeadLaws`](../Hstar/GenericABind/HeadLaws.lean) | 190 | Exact laws for a generic retraction in a head state. |
 | 6 | [`Hstar.GenericABind.Relabel`](../Hstar/GenericABind/Relabel.lean) | 36 | Renumbering a finite run preserves observations. |
@@ -52,21 +53,23 @@ and dependents counts modules that import it transitively.
 | 7 | [`Hstar.Diffusion.CompositionalWalk`](../Hstar/Diffusion/CompositionalWalk.lean) | 2 | Leaf edits in a single Church tuple slot |
 | 7 | [`Hstar.Diffusion.ExtractionBridge`](../Hstar/Diffusion/ExtractionBridge.lean) | 0 | Lifting two-class extraction through rare bridge representatives |
 | 7 | [`Hstar.Diffusion.LeafWalk`](../Hstar/Diffusion/LeafWalk.lean) | 0 | Applying the bridge to finite syntax walks |
-| 7 | [`Hstar.Diffusion.PCFGWalk`](../Hstar/Diffusion/PCFGWalk.lean) | 3 | Grammar-weighted leaf edits on a finite syntax space |
-| 7 | [`Hstar.ForMathlib.MarkovEntropyDecay`](../Hstar/ForMathlib/MarkovEntropyDecay.lean) | 0 | Entropy decay for a half-lazy finite chain |
+| 7 | [`Hstar.Diffusion.PCFGWalk`](../Hstar/Diffusion/PCFGWalk.lean) | 4 | Grammar-weighted leaf edits on a finite syntax space |
+| 7 | [`Hstar.ForMathlib.MarkovEntropyDecay`](../Hstar/ForMathlib/MarkovEntropyDecay.lean) | 1 | Entropy decay for a half-lazy finite chain |
 | 7 | [`Hstar.GenericABind.FreshSection`](../Hstar/GenericABind/FreshSection.lean) | 37 | A rigid forwarding target can be tested with the section of BOT from a fresh pair. |
 | 7 | [`Hstar.QuotedTree`](../Hstar/QuotedTree.lean) | 207 | Quoted finite binary trees |
 | 7 | [`Hstar.Solvability`](../Hstar/Solvability.lean) | 400 | Solvability traces and the context lemma |
 | 8 | [`Hstar.Archive.AIndexedRewriting`](../Hstar/Archive/AIndexedRewriting.lean) | 1 | The restricted indexed cancellation system terminates and is confluent |
 | 8 | [`Hstar.Archive.Separation`](../Hstar/Archive/Separation.lean) | 0 | Finite trace witnesses for failed comparisons |
 | 8 | [`Hstar.Constants`](../Hstar/Constants.lean) | 396 | Finite definitions of the observation constants |
-| 8 | [`Hstar.Diffusion.PCFG`](../Hstar/Diffusion/PCFG.lean) | 1 | The grammar partition function on all finite terms |
+| 8 | [`Hstar.Diffusion.PCFG`](../Hstar/Diffusion/PCFG.lean) | 2 | The grammar partition function on all finite terms |
+| 8 | [`Hstar.ForMathlib.MarkovBayesError`](../Hstar/ForMathlib/MarkovBayesError.lean) | 0 | Continuous-time relative entropy and posterior approximation |
 | 8 | [`Hstar.GenericABind.Pure`](../Hstar/GenericABind/Pure.lean) | 195 | The generic-pair machine preserves and reflects SKJ solvability. |
-| 9 | [`Hstar.Diffusion.PCFGQuotient`](../Hstar/Diffusion/PCFGQuotient.lean) | 0 | Positive conductance between represented behaviors |
+| 9 | [`Hstar.Diffusion.PCFGQuotient`](../Hstar/Diffusion/PCFGQuotient.lean) | 1 | Positive conductance between represented behaviors |
 | 9 | [`Hstar.Head.Exposure`](../Hstar/Head/Exposure.lean) | 373 | Exposing a finite head observation with symbolic arguments |
 | 9 | [`Hstar.LambdaKappa`](../Hstar/LambdaKappa.lean) | 343 | Finite lambda-kappa syntax for Böhm approximants |
 | 9 | [`Hstar.LeastFixedPoint`](../Hstar/LeastFixedPoint.lean) | 357 | Operational leastness of a finite fixed-point combinator |
 | 10 | [`Hstar.DefinableClosure`](../Hstar/DefinableClosure.lean) | 355 | A finite SKJ implementation of the corrected closure operator |
+| 10 | [`Hstar.Diffusion.SharedContextConductance`](../Hstar/Diffusion/SharedContextConductance.lean) | 0 | Quantitative conductance through a shared applicative context |
 | 10 | [`Hstar.FixedPointApproximation`](../Hstar/FixedPointApproximation.lean) | 351 | Finite observation approximation of operational fixed points |
 | 10 | [`Hstar.GenericABind.Adequacy`](../Hstar/GenericABind/Adequacy.lean) | 194 | The two directions for a single binder give a single-binder convergence theorem. |
 | 10 | [`Hstar.GenericABind.EtaReplay`](../Hstar/GenericABind/EtaReplay.lean) | 2 | Pure symbolic head replay with a suffix of fresh rigid arguments corresponds to nominal η expansion. |

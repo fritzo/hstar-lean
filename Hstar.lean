@@ -171,6 +171,7 @@ public import Hstar.Diffusion.PCFGProductWalk
 public import Hstar.Diffusion.PCFGQuotient
 public import Hstar.Diffusion.PCFGWalk
 public import Hstar.Diffusion.ProbeEnergy
+public import Hstar.Diffusion.SharedContextConductance
 public import Hstar.Diffusion.ProductSearchExample
 public import Hstar.SystemF
 public import Hstar.SystemF.PairTypes
@@ -198,6 +199,7 @@ public import Hstar.FixedPointApproximation
 public import Hstar.FixedPointUniqueness
 public import Hstar.FlatCode
 public import Hstar.ForMathlib.Closure
+public import Hstar.ForMathlib.MarkovBayesError
 public import Hstar.ForMathlib.MarkovComparison
 public import Hstar.ForMathlib.MarkovConstants
 public import Hstar.ForMathlib.MarkovDecomposition
@@ -206,6 +208,7 @@ public import Hstar.ForMathlib.MarkovEdgeLift
 public import Hstar.ForMathlib.MarkovEntropyDecay
 public import Hstar.ForMathlib.MarkovHitting
 public import Hstar.ForMathlib.MarkovMixing
+public import Hstar.ForMathlib.MarkovMLSI
 public import Hstar.ForMathlib.MarkovProduct
 public import Hstar.ForMathlib.MarkovProductCondition
 public import Hstar.ForMathlib.MarkovProductEntropy

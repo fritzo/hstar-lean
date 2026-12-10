@@ -227,6 +227,43 @@ and its gap divided by mean syntax size was largest at `β = 0` on the
 grid from 0 to 2 in increments of 0.1. The numerical result concerns
 the sampled representative set and its mutation alphabet.
 
+## Shared-context conductance and mean leaf count
+
+For a one-hole applicative context \(C[\cdot]\), let \(w(C)\) be the
+product of production weights outside the hole. Then \(w(C[u])=w(C)w(u)\)
+for every term \(u\). Let \(L(u)\) be the leaf count of \(u\), and
+let \(L(C)\) count leaves outside the hole. A single-leaf selector edit
+under the context gives a quotient-flow lower bound
+
+\[
+  \frac{\kappa}{2Z\bigl(L(C)+L(u)+L(v)+4\bigr)}
+    \,w(C)w(u)w(v),
+\]
+
+where \(Z\) is the full grammar partition function and \(\kappa\) is
+the smaller production multiplier of the two selector wrappers.
+Independent redraw of the two chosen raw representatives has flow
+equal to the product of their masses. That product pays \(w(C)\)
+twice, so the lower bound relative to it gains a factor \(1/w(C)\).
+For redraw of entire semantic classes the bound also includes the
+conditional probabilities of extracting those two representatives.
+The class priors sum over every representative in the fiber.
+[Lean shared-context and redraw bounds](../Hstar/Diffusion/SharedContextConductance.lean)
+
+Let \(a\) be the application-production weight and \(\ell\) the sum of
+the three leaf-production weights. For the normalizable range
+\(4a\ell\le 1\), the first leaf moment is finite exactly when
+\(4a\ell<1\). At equality the partition function stays finite while the
+first moment diverges. The proof uses a first-moment recurrence on finite
+depth bounds and passes to the limit under the hypothesis of summability.
+[Lean first-moment threshold](../Hstar/Diffusion/PCFG.lean)
+
+The raw infinite leaf walk has gap zero throughout this range because
+leaf edits preserve size. For the contextual quotient, the checked
+bridge bound retains the reciprocal leaf-count factor. Neither this
+bound nor divergence of the raw first moment decides whether the
+countable contextual quotient has a positive global gap.
+
 ## Resistance and observation cuts
 
 A potential with value one on the source and zero on the sink minimizes
@@ -286,6 +323,7 @@ lake env leanchecker --fresh Hstar.Diffusion.ClosureQuotient
 lake env leanchecker --fresh Hstar.Diffusion.ObservationalKernel
 lake env leanchecker --fresh Hstar.Diffusion.PCFG
 lake env leanchecker --fresh Hstar.Diffusion.PCFGQuotient
+lake env leanchecker --fresh Hstar.Diffusion.SharedContextConductance
 lake env leanchecker --fresh Hstar.Diffusion.ExtractionTemperature
 lake env leanchecker --fresh Hstar.Diffusion.ExtractionBridge
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovResistance

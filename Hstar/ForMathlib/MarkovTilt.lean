@@ -264,7 +264,7 @@ theorem quotient_reweightOn (q : α → β) (hq : Function.Surjective q) (w : β
   C.quotient_reweightOnWith min (fun _ _ => le_min) min_comm (fun a b _ _ => min_le_left a b)
     q hq w hw hz i j r hr hi hj comm
 
-private theorem mean_pos (w : α → ℝ) (hw : ∀ x, 0 < w x) : 0 < C.mean w := by
+theorem mean_pos (w : α → ℝ) (hw : ∀ x, 0 < w x) : 0 < C.mean w := by
   have nonempty : (Finset.univ : Finset α).Nonempty := by
     by_contra empty
     have total := C.mass_sum
@@ -308,10 +308,10 @@ private theorem variance_le_of_mass_le (D : ReversibleChain α) {b : ℝ}
     _ ≤ b * C.variance f := C.mean_le_of_mass_le D mass _ (fun x => sq_nonneg _)
 
 /-- The nonnegative cost in the variational representation of entropy. -/
-private noncomputable def entropyCost (t u : ℝ) : ℝ :=
+noncomputable def entropyCost (t u : ℝ) : ℝ :=
   u * Real.log u - Real.log t * u - u + t
 
-private theorem entropyCost_nonneg {t u : ℝ} (ht : 0 < t) (hu : 0 ≤ u) : 0 ≤ entropyCost t u := by
+theorem entropyCost_nonneg {t u : ℝ} (ht : 0 < t) (hu : 0 ≤ u) : 0 ≤ entropyCost t u := by
   rcases hu.eq_or_lt with rfl | hu
   · simpa [entropyCost] using ht.le
   · have bound := mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos (div_pos ht hu)) hu.le
@@ -319,13 +319,13 @@ private theorem entropyCost_nonneg {t u : ℝ} (ht : 0 < t) (hu : 0 ≤ u) : 0 �
     unfold entropyCost
     linarith [show u * (Real.log t - Real.log u) = Real.log t * u - u * Real.log u by ring]
 
-private theorem mean_entropyCost (t : ℝ) (f : α → ℝ) :
+theorem mean_entropyCost (t : ℝ) (f : α → ℝ) :
     C.mean (fun x => entropyCost t (f x ^ 2)) =
       C.entropy f + entropyCost t (C.mean (fun x => f x ^ 2)) := by
   simp only [entropyCost, entropy, ← sub_neg_eq_add (_ - _) t, mean_sub, mean_scale, mean_const]
   ring
 
-private theorem entropy_le_of_mass_le (D : ReversibleChain α) {b : ℝ}
+theorem entropy_le_of_mass_le (D : ReversibleChain α) {b : ℝ}
     (mass : ∀ x, D.mass x ≤ b * C.mass x) (f : α → ℝ) :
     D.entropy f ≤ b * C.entropy f := by
   let g (x : α) := f x ^ 2
@@ -349,7 +349,7 @@ private theorem entropy_le_of_mass_le (D : ReversibleChain α) {b : ℝ}
         rw [C.mean_entropyCost]
         simp [entropyCost, g, mul_comm]
 
-private theorem reweight_mass_le (w : α → ℝ) (hw : ∀ x, 0 < w x) {M : ℝ}
+theorem reweight_mass_le (w : α → ℝ) (hw : ∀ x, 0 < w x) {M : ℝ}
     (upper : ∀ x, w x ≤ M) (x : α) : (C.reweight w hw).mass x ≤ (M / C.mean w) * C.mass x := by
   change C.mass x * w x / C.mean w ≤ _
   rw [mul_comm, div_mul_eq_mul_div]
@@ -401,7 +401,7 @@ theorem logSobolevConst_reweight (w : α → ℝ) (hw : ∀ x, 0 < w x) {m M : �
   C.reweight_ratioInf_le w hw hm lower upper _ _
     (C.entropy_le_of_mass_le _ (C.reweight_mass_le w hw upper))
 
-private theorem quotient_reweight_eq_reweightOn (w : α → ℝ) (i : σ ↪ α) (hw : ∀ x, 0 < w x)
+theorem quotient_reweight_eq_reweightOn (w : α → ℝ) (i : σ ↪ α) (hw : ∀ x, 0 < w x)
     (support : ∀ x, 0 < w x ↔ x ∈ Set.range i) (hz : 0 < C.mean w) :
     ∃ (q : α → σ) (hq : Function.Surjective q),
       (C.reweight w hw).quotient q hq = C.reweightOn w i (fun x => (hw x).le) support hz := by

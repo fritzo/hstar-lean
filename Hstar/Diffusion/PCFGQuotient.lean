@@ -104,19 +104,22 @@ theorem summable_fiberEdge_rows {critical : 4 * G.app * G.leafWeight ≤ 1} :
 /-- Conductance obtained by summing raw edge flow over both semantic fibers. -/
 noncomputable def infiniteQuotientFlow : ℝ := ∑' t : Term, ∑' u : Term, G.fiberEdge q a b t u
 
-theorem infiniteQuotientFlow_pos_of_witness (critical : 4 * G.app * G.leafWeight ≤ 1)
-    {t u : Term} (qt : q t = a) (qu : q u = b) (edit : t.SingleLeafEdit u) :
-    0 < G.infiniteQuotientFlow q a b := by
-  have pos : 0 < G.fiberEdge q a b t u := by
-    unfold fiberEdge
-    rw [ite_eq_left ⟨qt, qu⟩]
-    exact G.infiniteLeafFlow_pos (critical := critical) edit
+theorem infiniteLeafFlow_le_infiniteQuotientFlow (critical : 4 * G.app * G.leafWeight ≤ 1)
+    {t u : Term} (qt : q t = a) (qu : q u = b) :
+    G.infiniteLeafFlow t u ≤ G.infiniteQuotientFlow q a b := by
   have row := (G.summable_fiberEdge q a b (critical := critical) t).sum_le_tsum {u}
     (fun x _ => G.fiberEdge_nonneg q a b (critical := critical) t x)
   have rows := (G.summable_fiberEdge_rows q a b (critical := critical)).sum_le_tsum {t}
     (fun x _ => tsum_nonneg (G.fiberEdge_nonneg q a b (critical := critical) x))
   simp only [Finset.sum_singleton] at row rows
-  exact pos.trans_le (row.trans rows)
+  rw [fiberEdge, ite_eq_left ⟨qt, qu⟩] at row
+  exact row.trans rows
+
+theorem infiniteQuotientFlow_pos_of_witness (critical : 4 * G.app * G.leafWeight ≤ 1)
+    {t u : Term} (qt : q t = a) (qu : q u = b) (edit : t.SingleLeafEdit u) :
+    0 < G.infiniteQuotientFlow q a b :=
+  (G.infiniteLeafFlow_pos (critical := critical) edit).trans_le
+    (G.infiniteLeafFlow_le_infiniteQuotientFlow q a b critical qt qu)
 
 /-- Every pair of term-represented contextual behaviors has positive
 conductance on the countable grammar. -/

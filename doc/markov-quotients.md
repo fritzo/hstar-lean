@@ -72,6 +72,66 @@ the passing set. The variance and entropy comparisons apply to the two
 reweighted chains. The hitting-time comparison applies when both
 first-step systems have solutions. [Lean coefficient bound](../Hstar/ForMathlib/MarkovTilt.lean)
 
+## Modified log-Sobolev and continuous-time relative entropy
+
+For a density \(f\) with respect to the stationary law \(p\), use
+\(\operatorname{Ent}_p(f)=\mathbb E_p[f\log f]-
+\mathbb E_p[f]\log\mathbb E_p[f]\), with zero contribution at \(f=0\).
+For a probability density, this is the Kullback–Leibler divergence
+from the law with mass \(p(x)f(x)\) to \(p\). All logarithms are natural.
+For positive \(f\), the entropy production is
+\(\mathcal E(f,\log f)\). Write \(\rho_0\) for the infimum of production
+divided by twice the entropy over positive \(f\) with positive entropy.
+If \(\alpha\) is the standard log-Sobolev constant used here and
+\(\lambda\) is the spectral gap, then \(2\alpha\le\rho_0\le\lambda\).
+[Lean hierarchy](../Hstar/ForMathlib/MarkovMLSI.lean) · [Bobkov–Tetali](https://www-users.cse.umn.edu/~bobko001/papers/2006_JTP_BT_Modified.pdf)
+
+Quotienting increases \(\rho_0\). Metropolis reweighting by a positive
+likelihood between \(m\) and \(M\) preserves at least \(m/M\) times
+the original constant. This uses the variational entropy cost
+\(f\log(f/c)-f+c\), minimized in stationary expectation at the positive
+scalar \(c=\mathbb E_p[f]\). If every off-diagonal stationary flow is at
+least \(\delta p(x)p(y)\), the modified constant is at least
+\(\delta/2\), independently of the smallest stationary mass.
+[Lean comparisons and independent-redraw bound](../Hstar/ForMathlib/MarkovMLSI.lean)
+
+For continuous time, write \(P_t=\exp(t(K-I))\), where \(K\) is the
+transition operator and \(I\) is the identity. At strictly positive
+densities the entropy derivative is
+\(-\mathcal E(P_tf,\log P_tf)\). For any nonnegative initial density,
+including one with zeros, the entropy at time \(t\ge 0\) is bounded
+by the initial entropy times \(\exp(-2\rho t)\) for every certified
+lower bound \(\rho\ge 0\) on \(\rho_0\). The discrete-time distinction
+already appears on the two-state deterministic flip. Its modified
+constant is at least one, and a positive nonconstant density retains
+its entropy after one step.
+[Lean semigroup, entropy decay and flip example](../Hstar/ForMathlib/MarkovBayesError.lean)
+
+From a point start \(x\), the initial divergence is
+\(\log(1/p(x))\). A positive certified rate \(\rho\) gives time
+\(\log(\max\{1,\log(1/p(x))/\varepsilon\})/(2\rho)\) for tolerance
+\(\varepsilon>0\). For a bounded observable, the checked
+total-variation estimate bounds the squared expectation bias by
+four times the squared absolute bound on the observable times the
+relative entropy. This applies to a finite grammar law tilted by
+the exponential of negative loss.
+[Lean posterior error and time certificate](../Hstar/ForMathlib/MarkovBayesError.lean) · [Finite grammar posterior](../Hstar/Diffusion/PCFGWalk.lean)
+
+Along a factorized quotient with a loss that factors through the final
+classes, the coarser tilted law is the pushforward of the finer tilted
+law. Its initial density is the conditional mean of the finer density,
+which weakly decreases relative entropy by Jensen's inequality. The
+finer certified rate remains valid, so the time certificate weakly
+decreases. It decreases strictly at a common positive rate when a
+merged fiber has unequal input densities and the finer initial
+entropy exceeds the tolerance. This compares separate semigroups at
+their respective posterior laws. An observable on the final classes
+has the same stationary expectation as its pullback to the finer
+classes. A committor difference alone cannot
+force a strict reduction, since a stationary start already has a zero
+time certificate.
+[Lean factorized quotient and strict entropy improvement](../Hstar/ForMathlib/MarkovBayesError.lean)
+
 ## Bounded likelihoods
 
 For Metropolis reweighting with \(0<m\le w(x)\le M\) at every state \(x\),
@@ -205,6 +265,8 @@ lake env leanchecker --fresh Hstar.ForMathlib.MarkovConstants
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovHitting
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovTilt
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovDoob
+lake env leanchecker --fresh Hstar.ForMathlib.MarkovMLSI
+lake env leanchecker --fresh Hstar.ForMathlib.MarkovBayesError
 lake env leanchecker --fresh Hstar.Diffusion.ClosureQuotient
 lake env leanchecker --fresh Hstar.Diffusion.CommittorExample
 ```

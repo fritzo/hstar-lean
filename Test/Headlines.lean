@@ -966,6 +966,318 @@ info: 'Hstar.Observation.Behavior.BoolCastExample.quotient_sqrtMetropolisHasting
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.BoolCastExample.quotient_sqrtMetropolisHastings_ne
 
+/-! ## Modified log-Sobolev and posterior error -/
+
+/--
+info: @Hstar.ReversibleChain.two_mul_logSobolevConst_le_modified : ∀ {α : Type u_1} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α), 2 * C.logSobolevConst ≤ C.modifiedLogSobolevConst
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.two_mul_logSobolevConst_le_modified
+/--
+info: 'Hstar.ReversibleChain.two_mul_logSobolevConst_le_modified' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.two_mul_logSobolevConst_le_modified
+/--
+info: @Hstar.ReversibleChain.modifiedLogSobolevConst_le_spectralGap : ∀ {α : Type u_1} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α), C.modifiedLogSobolevConst ≤ C.spectralGap
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.modifiedLogSobolevConst_le_spectralGap
+/--
+info: 'Hstar.ReversibleChain.modifiedLogSobolevConst_le_spectralGap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.modifiedLogSobolevConst_le_spectralGap
+/--
+info: @Hstar.ReversibleChain.modifiedLogSobolevConst_le_quotient : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q),
+  C.modifiedLogSobolevConst ≤ (C.quotient q hq).modifiedLogSobolevConst
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.modifiedLogSobolevConst_le_quotient
+/--
+info: 'Hstar.ReversibleChain.modifiedLogSobolevConst_le_quotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.modifiedLogSobolevConst_le_quotient
+/--
+info: @Hstar.ReversibleChain.densityEntropy_eq_sInf_cost : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  (f : α → ℝ),
+  (∀ (x : α), 0 < f x) →
+    C.densityEntropy f = sInf (Set.range fun t => C.mean fun x => Hstar.ReversibleChain.entropyCost (↑t) (f x))
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.densityEntropy_eq_sInf_cost
+/--
+info: 'Hstar.ReversibleChain.densityEntropy_eq_sInf_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.densityEntropy_eq_sInf_cost
+/--
+info: @Hstar.ReversibleChain.modifiedLogSobolevConst_reweightOn : ∀ {α : Type u_1} {σ : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype σ] (C : Hstar.ReversibleChain α) (w : α → ℝ) (i : σ ↪ α) (hw : ∀ (x : α), 0 ≤ w x)
+  (support : ∀ (x : α), 0 < w x ↔ x ∈ Set.range ⇑i) (hz : 0 < C.mean w) {m M : ℝ},
+  0 < m →
+    (∀ (x : α), m ≤ w x) →
+      (∀ (x : α), w x ≤ M) →
+        ↑(m / M) * C.modifiedLogSobolevConst ≤ (C.reweightOn w i hw support hz).modifiedLogSobolevConst
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.modifiedLogSobolevConst_reweightOn
+/--
+info: 'Hstar.ReversibleChain.modifiedLogSobolevConst_reweightOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.modifiedLogSobolevConst_reweightOn
+/--
+info: @Hstar.ReversibleChain.le_modifiedLogSobolevConst_of_flow_lower_bound : ∀ {α : Type u_1} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α) {δ : ℝ},
+  0 ≤ δ → (∀ (x y : α), x ≠ y → δ * C.mass x * C.mass y ≤ C.flow x y) → ↑(δ / 2) ≤ C.modifiedLogSobolevConst
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.le_modifiedLogSobolevConst_of_flow_lower_bound
+/--
+info: 'Hstar.ReversibleChain.le_modifiedLogSobolevConst_of_flow_lower_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.le_modifiedLogSobolevConst_of_flow_lower_bound
+/--
+info: @Hstar.ReversibleChain.hasDerivAt_densityEntropy_continuousTimeOperator : ∀ {α : Type u_1} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α) (f : α → ℝ) (t : ℝ),
+  (∀ (x : α), 0 < (C.continuousTimeOperator t) f x) →
+    HasDerivAt (fun u => C.densityEntropy ((C.continuousTimeOperator u) f))
+      (-C.entropyProduction ((C.continuousTimeOperator t) f)) t
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.hasDerivAt_densityEntropy_continuousTimeOperator
+/--
+info: 'Hstar.ReversibleChain.hasDerivAt_densityEntropy_continuousTimeOperator' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.hasDerivAt_densityEntropy_continuousTimeOperator
+/--
+info: @Hstar.ReversibleChain.densityEntropy_continuousTimeOperator_le : ∀ {α : Type u_1} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α) {ρ : ℝ},
+  0 ≤ ρ →
+    ↑ρ ≤ C.modifiedLogSobolevConst →
+      ∀ (f : α → ℝ),
+        (∀ (x : α), 0 ≤ f x) →
+          ∀ {t : ℝ},
+            0 ≤ t → C.densityEntropy ((C.continuousTimeOperator t) f) ≤ Real.exp (-2 * ρ * t) * C.densityEntropy f
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.densityEntropy_continuousTimeOperator_le
+/--
+info: 'Hstar.ReversibleChain.densityEntropy_continuousTimeOperator_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.densityEntropy_continuousTimeOperator_le
+/--
+info: @Hstar.ReversibleChain.densityEntropy_continuousTimeOperator_from_point : ∀ {α : Type u_1} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α) {ρ : ℝ},
+  0 ≤ ρ →
+    ↑ρ ≤ C.modifiedLogSobolevConst →
+      ∀ (start : α) {t : ℝ},
+        0 ≤ t →
+          C.densityEntropy ((C.continuousTimeOperator t) (C.pointDensity start)) ≤
+            Real.exp (-2 * ρ * t) * Real.log (C.mass start)⁻¹
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.densityEntropy_continuousTimeOperator_from_point
+/--
+info: 'Hstar.ReversibleChain.densityEntropy_continuousTimeOperator_from_point' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.densityEntropy_continuousTimeOperator_from_point
+/--
+info: @Hstar.ReversibleChain.densityEntropy_le_of_entropyBudgetTime : ∀ {α : Type u_1} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α) {ρ ε t : ℝ},
+  0 < ρ →
+    0 < ε →
+      ↑ρ ≤ C.modifiedLogSobolevConst →
+        ∀ (f : α → ℝ),
+          (∀ (x : α), 0 ≤ f x) →
+            Hstar.ReversibleChain.entropyBudgetTime ρ ε (C.densityEntropy f) ≤ t →
+              C.densityEntropy ((C.continuousTimeOperator t) f) ≤ ε
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.densityEntropy_le_of_entropyBudgetTime
+/--
+info: 'Hstar.ReversibleChain.densityEntropy_le_of_entropyBudgetTime' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.densityEntropy_le_of_entropyBudgetTime
+/--
+info: @Hstar.ReversibleChain.tilt_mean_bias_sq_from_point : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  (loss : α → ℝ) {ρ B : ℝ},
+  0 ≤ ρ →
+    ↑ρ ≤ (C.tilt loss).modifiedLogSobolevConst →
+      ∀ (start : α) (g : α → ℝ),
+        (∀ (x : α), |g x| ≤ B) →
+          ∀ {t : ℝ},
+            0 ≤ t →
+              have P := C.tilt loss;
+              have f := (P.continuousTimeOperator t) (P.pointDensity start);
+              |(P.mean fun x => f x * g x) - P.mean g| ^ 2 ≤
+                (2 * B) ^ 2 * (Real.exp (-2 * ρ * t) * Real.log (P.mass start)⁻¹)
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.tilt_mean_bias_sq_from_point
+/--
+info: 'Hstar.ReversibleChain.tilt_mean_bias_sq_from_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.tilt_mean_bias_sq_from_point
+/--
+info: @Hstar.ReversibleChain.tilted_entropyBudgetTime_le_of_factorized_quotient : ∀ {α : Type u_1} {β : Type u_2}
+  {γ : Type u_3} [inst : Fintype α] [inst_1 : Fintype β] [inst_2 : Fintype γ] (C : Hstar.ReversibleChain α) (q : α → β)
+  (hq : Function.Surjective q) (r : β → γ) (hr : Function.Surjective r) (loss : γ → ℝ) {ρ ε : ℝ},
+  0 < ρ →
+    0 < ε →
+      ↑ρ ≤ ((C.quotient q hq).tilt (loss ∘ r)).modifiedLogSobolevConst →
+        ∀ (f : β → ℝ),
+          (∀ (x : β), 0 ≤ f x) →
+            have P := (C.quotient q hq).tilt (loss ∘ r);
+            ↑ρ ≤ ((C.quotient (r ∘ q) ⋯).tilt loss).modifiedLogSobolevConst ∧
+              Hstar.ReversibleChain.entropyBudgetTime ρ ε
+                  (((C.quotient (r ∘ q) ⋯).tilt loss).densityEntropy (P.fiberMean r hr f)) ≤
+                Hstar.ReversibleChain.entropyBudgetTime ρ ε (P.densityEntropy f)
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.tilted_entropyBudgetTime_le_of_factorized_quotient
+/--
+info: 'Hstar.ReversibleChain.tilted_entropyBudgetTime_le_of_factorized_quotient' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.tilted_entropyBudgetTime_le_of_factorized_quotient
+/--
+info: @Hstar.ReversibleChain.entropyBudgetTime_lt_of_fiber_density_ne : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) {ρ ε : ℝ},
+  0 < ρ →
+    0 < ε →
+      ∀ (f : α → ℝ),
+        (∀ (z : α), 0 ≤ f z) →
+          ε < C.densityEntropy f →
+            ∀ {x y : α},
+              q x = q y →
+                f x ≠ f y →
+                  Hstar.ReversibleChain.entropyBudgetTime ρ ε ((C.quotient q hq).densityEntropy (C.fiberMean q hq f)) <
+                    Hstar.ReversibleChain.entropyBudgetTime ρ ε (C.densityEntropy f)
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.entropyBudgetTime_lt_of_fiber_density_ne
+/--
+info: 'Hstar.ReversibleChain.entropyBudgetTime_lt_of_fiber_density_ne' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.entropyBudgetTime_lt_of_fiber_density_ne
+/--
+info: Hstar.ReversibleChain.exists_modifiedLogSobolevConst_pos_without_step_contraction : ∃ P f,
+  1 ≤ P.modifiedLogSobolevConst ∧
+    (∀ (x : Bool), 0 < f x) ∧
+      P.mean f = 1 ∧ 0 < P.densityEntropy f ∧ P.densityEntropy (P.applyKernel f) = P.densityEntropy f
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.exists_modifiedLogSobolevConst_pos_without_step_contraction
+/--
+info: 'Hstar.ReversibleChain.exists_modifiedLogSobolevConst_pos_without_step_contraction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.exists_modifiedLogSobolevConst_pos_without_step_contraction
+/--
+info: @Hstar.Diffusion.GrammarWeights.tilt_leafWalk_mass : ∀ {α : Type u_1} [inst : Fintype α]
+  (G : Hstar.Diffusion.GrammarWeights) [inst_1 : Nonempty α] (read : α ↪ Hstar.Term) (loss : α → ℝ) (x : α),
+  ((G.leafWalk read).tilt loss).mass x =
+    G.weight (read x) * Real.exp (-loss x) / ∑ y, G.weight (read y) * Real.exp (-loss y)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.tilt_leafWalk_mass
+/--
+info: 'Hstar.Diffusion.GrammarWeights.tilt_leafWalk_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.tilt_leafWalk_mass
+
+/-! ## Shared applicative contexts and leaf moments -/
+
+/--
+info: Hstar.Diffusion.GrammarWeights.infinite_sharedContext_flow_ge : ∀ (G : Hstar.Diffusion.GrammarWeights),
+  4 * G.app * G.leafWeight ≤ 1 →
+    ∀ (c : Hstar.Term.AppContext) (x y : Hstar.Term),
+      G.selectorFlowFactor * G.contextWeight c * G.weight x * G.weight y /
+          (2 * G.totalWeight * ↑(Hstar.Diffusion.GrammarWeights.contextBridgeLeaves c x y)) ≤
+        G.infiniteQuotientFlow Hstar.Algebra.denote (Hstar.Algebra.denote (c.fill x)) (Hstar.Algebra.denote (c.fill y))
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.infinite_sharedContext_flow_ge
+/--
+info: 'Hstar.Diffusion.GrammarWeights.infinite_sharedContext_flow_ge' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.infinite_sharedContext_flow_ge
+/--
+info: Hstar.Diffusion.GrammarWeights.infinite_sharedContext_class_redraw_bound : ∀ (G : Hstar.Diffusion.GrammarWeights),
+  4 * G.app * G.leafWeight ≤ 1 →
+    ∀ (c : Hstar.Term.AppContext) (x y : Hstar.Term) {left right : ℝ},
+      0 ≤ right →
+        left * (G.infinitePrior Hstar.Algebra.denote (Hstar.Algebra.denote (c.fill x))).toReal ≤
+            G.infiniteMass (c.fill x) →
+          right * (G.infinitePrior Hstar.Algebra.denote (Hstar.Algebra.denote (c.fill y))).toReal ≤
+              G.infiniteMass (c.fill y) →
+            G.selectorFlowFactor * G.totalWeight /
+                  (2 * ↑(Hstar.Diffusion.GrammarWeights.contextBridgeLeaves c x y) * G.contextWeight c) *
+                (left * right *
+                  ((G.infinitePrior Hstar.Algebra.denote (Hstar.Algebra.denote (c.fill x))).toReal *
+                    (G.infinitePrior Hstar.Algebra.denote (Hstar.Algebra.denote (c.fill y))).toReal)) ≤
+              G.infiniteQuotientFlow Hstar.Algebra.denote (Hstar.Algebra.denote (c.fill x))
+                (Hstar.Algebra.denote (c.fill y))
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.infinite_sharedContext_class_redraw_bound
+/--
+info: 'Hstar.Diffusion.GrammarWeights.infinite_sharedContext_class_redraw_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.infinite_sharedContext_class_redraw_bound
+/--
+info: Hstar.Diffusion.GrammarWeights.summable_infiniteMass_leafCount_iff : ∀ (G : Hstar.Diffusion.GrammarWeights),
+  4 * G.app * G.leafWeight ≤ 1 →
+    ((Summable fun t => G.infiniteMass t * (↑t.appCount + 1)) ↔ 4 * G.app * G.leafWeight < 1)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.summable_infiniteMass_leafCount_iff
+/--
+info: 'Hstar.Diffusion.GrammarWeights.summable_infiniteMass_leafCount_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.summable_infiniteMass_leafCount_iff
+
 /-! ## Doob transforms and committors -/
 
 /--
