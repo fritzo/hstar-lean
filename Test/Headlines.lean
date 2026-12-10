@@ -50,6 +50,35 @@ info: 'Hstar.ReversibleChain.quotient_comp' depends on axioms: [propext, Classic
 -/
 #guard_msgs in
 #print axioms Hstar.ReversibleChain.quotient_comp
+/--
+info: @Hstar.ReversibleChain.hitting_mean_sub_quotient : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) {target : Set β}
+  {h : α → ℝ} {H : β → ℝ},
+  C.IsHittingSolution (q ⁻¹' target) h →
+    (C.quotient q hq).IsHittingSolution target H →
+      C.mean h - (C.quotient q hq).mean H = C.dirichlet (h - H ∘ q) (h - H ∘ q)
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.hitting_mean_sub_quotient
+/--
+info: 'Hstar.ReversibleChain.hitting_mean_sub_quotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.hitting_mean_sub_quotient
+/--
+info: @Hstar.ReversibleChain.quotient_hitting_mean_le : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) {target : Set β}
+  {h : α → ℝ} {H : β → ℝ},
+  C.IsHittingSolution (q ⁻¹' target) h →
+    (C.quotient q hq).IsHittingSolution target H → (C.quotient q hq).mean H ≤ C.mean h
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.quotient_hitting_mean_le
+/--
+info: 'Hstar.ReversibleChain.quotient_hitting_mean_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.quotient_hitting_mean_le
 
 /-! ## Pair quantification under arrows -/
 

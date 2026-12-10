@@ -18,6 +18,8 @@ SECTIONS = [
         "Hstar.ReversibleChain.quotient_kernel",
         "Hstar.ReversibleChain.quotient_dirichlet",
         "Hstar.ReversibleChain.quotient_comp",
+        "Hstar.ReversibleChain.hitting_mean_sub_quotient",
+        "Hstar.ReversibleChain.quotient_hitting_mean_le",
     ]),
     ("Pair quantification under arrows", [
         "Hstar.SystemF.Ty.denote_closedPairCast",
