@@ -180,6 +180,7 @@ public import Hstar.FixedPointApproximation
 public import Hstar.FixedPointUniqueness
 public import Hstar.FlatCode
 public import Hstar.ForMathlib.Closure
+public import Hstar.ForMathlib.MarkovConstants
 public import Hstar.ForMathlib.MarkovHitting
 public import Hstar.ForMathlib.MarkovQuotient
 public import Hstar.GeneratedPairs

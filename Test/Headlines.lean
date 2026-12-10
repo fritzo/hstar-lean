@@ -51,6 +51,77 @@ info: 'Hstar.ReversibleChain.quotient_comp' depends on axioms: [propext, Classic
 #guard_msgs in
 #print axioms Hstar.ReversibleChain.quotient_comp
 /--
+info: @Hstar.ReversibleChain.quotient_variance : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : Fintype β]
+  (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) (f : β → ℝ),
+  (C.quotient q hq).variance f = C.variance (f ∘ q)
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.quotient_variance
+/--
+info: 'Hstar.ReversibleChain.quotient_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.quotient_variance
+/--
+info: @Hstar.ReversibleChain.quotient_entropy : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : Fintype β]
+  (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) (f : β → ℝ),
+  (C.quotient q hq).entropy f = C.entropy (f ∘ q)
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.quotient_entropy
+/--
+info: 'Hstar.ReversibleChain.quotient_entropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.quotient_entropy
+/--
+info: @Hstar.ReversibleChain.spectralGap_le_quotient : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : Fintype β]
+  (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q), C.spectralGap ≤ (C.quotient q hq).spectralGap
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.spectralGap_le_quotient
+/--
+info: 'Hstar.ReversibleChain.spectralGap_le_quotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.spectralGap_le_quotient
+/--
+info: @Hstar.ReversibleChain.logSobolevConst_le_quotient : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q),
+  C.logSobolevConst ≤ (C.quotient q hq).logSobolevConst
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.logSobolevConst_le_quotient
+/--
+info: 'Hstar.ReversibleChain.logSobolevConst_le_quotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.logSobolevConst_le_quotient
+/--
+info: @Hstar.ReversibleChain.spectralGap_le_quotientIdempotent : ∀ {α : Type u_1} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α) (t : α → α) (ht : ∀ (x : α), t (t x) = t x) [inst_1 : Fintype { x // t x = x }],
+  C.spectralGap ≤ (C.quotientIdempotent t ht).spectralGap
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.spectralGap_le_quotientIdempotent
+/--
+info: 'Hstar.ReversibleChain.spectralGap_le_quotientIdempotent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.spectralGap_le_quotientIdempotent
+/--
+info: @Hstar.ReversibleChain.logSobolevConst_le_quotientIdempotent : ∀ {α : Type u_1} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α) (t : α → α) (ht : ∀ (x : α), t (t x) = t x) [inst_1 : Fintype { x // t x = x }],
+  C.logSobolevConst ≤ (C.quotientIdempotent t ht).logSobolevConst
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.logSobolevConst_le_quotientIdempotent
+/--
+info: 'Hstar.ReversibleChain.logSobolevConst_le_quotientIdempotent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.logSobolevConst_le_quotientIdempotent
+/--
 info: @Hstar.ReversibleChain.hitting_mean_sub_quotient : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
   [inst_1 : Fintype β] (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) {target : Set β}
   {h : α → ℝ} {H : β → ℝ},
