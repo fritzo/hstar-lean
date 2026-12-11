@@ -2365,6 +2365,9 @@ info: 'Hstar.Diffusion.wrappedTuple_retention_constants' depends on axioms: [pro
 
 /-! ## Countable grammar and temperature -/
 
+section
+local notation "TOP" => Top.top
+
 /--
 info: Hstar.Diffusion.GrammarWeights.summable_weight : ∀ (G : Hstar.Diffusion.GrammarWeights),
   4 * G.app * G.leafWeight ≤ 1 → Summable G.weight
@@ -2458,7 +2461,7 @@ info: 'Hstar.Diffusion.GrammarWeights.perLeaf_gap_lower' depends on axioms: [pro
 /--
 info: Hstar.Diffusion.GrammarWeights.perLeaf_total_flow_lt_top : ∀ (G : Hstar.Diffusion.GrammarWeights),
   4 * G.app * G.leafWeight < 1 →
-    ∑' (p : Hstar.Term × Hstar.Term), ENNReal.ofReal (G.clockFlow Hstar.Diffusion.MutationClock.perLeaf p.1 p.2) < ⊤
+    ∑' (p : Hstar.Term × Hstar.Term), ENNReal.ofReal (G.clockFlow Hstar.Diffusion.MutationClock.perLeaf p.1 p.2) < TOP
 -/
 #guard_msgs in
 #check @Hstar.Diffusion.GrammarWeights.perLeaf_total_flow_lt_top
@@ -2577,6 +2580,7 @@ info: 'Hstar.Diffusion.tendsto_finiteGeometricRate' depends on axioms: [propext,
 -/
 #guard_msgs in
 #print axioms Hstar.Diffusion.tendsto_finiteGeometricRate
+end
 
 /-! ## Resistance and probe energy -/
 

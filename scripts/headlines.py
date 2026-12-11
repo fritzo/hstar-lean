@@ -1380,6 +1380,7 @@ def commands():
     for title, names in SECTIONS:
         yield f"\n/-! ## {title} -/\n"
         ascii_top = title in {
+            "Countable grammar and temperature",
             "Behavioral metric and local search",
             "SKJA cast and fixed-point rules",
             "Pomagma source rule coverage",
