@@ -58,6 +58,22 @@ Future-work foundation for adding extensional codes and a reflection oracle
   compact, `not_compact_top`), proves the proposed `oracle.theory` rules,
   and defines `NORM` as a completed constant.
 
+In the joint model, `osem_intersection_eq_comp` proves that the common
+closure of two casts is their composition under a one-sided commutation
+inequality. `osem_aConstructor_comp_test`, `osem_aConstructor_natural`,
+and `osem_pair_le_aConstructor` prove the three admissible-pair
+specification laws on completed terms. `osem_aConstructor_sup` transfers
+preservation of binary joins of callbacks. `osem_eq_A_of_laws` proves
+that the three laws determine the constructor even when the candidate
+uses a completed constant. The proof bounds each approximation by
+rounding its product observations through admissible pairs.
+
+`subtestOracle_left_antitone_of_le` orders the full verdicts when the
+larger antecedent has no passing input that makes the consequent error.
+`subtestOracle_left_antitone_counterexample` exhibits the obstruction to
+removing that premise. The empty test gives a vacuous pass, while an
+everywhere-passing test exposes the consequent's error.
+
 ## Strength of the comparison oracle
 
 `QLess.mem_tableIndex_iff_forall_arithmetic_closed` expresses membership in

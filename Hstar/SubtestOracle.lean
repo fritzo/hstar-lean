@@ -355,6 +355,45 @@ theorem subtestOracle_right_mono {s t u : Behavior} (hs : IsTest s) (ht : IsTest
       · exact _root_.bot_le
       · exact le_rfl
 
+/-- Restricting the passing inputs increases the oracle's verdict when
+the larger test has no passing input on which the consequent errors. -/
+theorem subtestOracle_left_antitone_of_le {r s t : Behavior}
+    (hr : IsTest r) (hs : IsTest s) (ht : IsTest t) (hrs : Subtest r s)
+    (hle : meaning (subtestOracle (quoted s) (quoted t)) ≤ Completion.embed I) :
+    meaning (subtestOracle (quoted s) (quoted t)) ≤
+      meaning (subtestOracle (quoted r) (quoted t)) := by
+  classical
+  have hes : ¬ SubtestError s t := by
+    intro he
+    rw [(subtestOracle_error_iff hs ht).mpr he, Completion.embed_le_iff] at hle
+    exact Verdict.identity_ne_top (top_le_iff.mp hle)
+  have includePass : ∀ x, Passes r x → Passes s x := (subtest_iff hr).mp hrs
+  have her : ¬ SubtestError r t := fun ⟨x, hp, he⟩ => hes ⟨x, includePass x hp, he⟩
+  rw [meaning_subtestOracle hs ht, meaning_subtestOracle hr ht, Completion.embed_le_iff,
+    ite_eq_right hes, ite_eq_right her]
+  by_cases hf : SubtestFailure s t
+  · rw [ite_eq_left hf]; exact _root_.bot_le
+  · have hfr : ¬ SubtestFailure r t := fun ⟨x, hp, he⟩ => hf ⟨x, includePass x hp, he⟩
+    rw [ite_eq_right hf, ite_eq_right hfr]
+
+/-- Enlarging the set of passing inputs can expose a new error, so the
+oracle's full verdict has no unconditional left antitonicity law. -/
+theorem subtestOracle_left_antitone_counterexample :
+    IsTest (⊥ : Behavior) ∧ IsTest (constant I) ∧ IsTest TOP ∧ Subtest ⊥ (constant I) ∧
+      ¬ meaning (subtestOracle (quoted (constant I)) (quoted TOP)) ≤
+        meaning (subtestOracle (quoted ⊥) (quoted TOP)) := by
+  have hr : IsTest (⊥ : Behavior) := (isTest_iff _).mpr fun x => Or.inl (bot_apply x)
+  have hs : IsTest (constant I) := isTest_constant (Or.inr (Or.inl rfl))
+  have ht : IsTest TOP := (isTest_iff _).mpr fun x => Or.inr (Or.inr (top_apply x))
+  have emptyPass : ∀ x, Passes ⊥ x → False := fun x hp => identity_ne_bot
+    (hp.symm.trans (bot_apply x))
+  refine ⟨hr, hs, ht, (subtest_iff hr).mpr fun x hp => (emptyPass x hp).elim, ?_⟩
+  have he := (subtestOracle_error_iff hs ht).mpr ⟨⊥, constant_apply _ _, top_apply _⟩
+  have hp := (subtestOracle_pass_iff hr ht).mpr
+    ((subtest_iff hr).mpr fun x hx => (emptyPass x hx).elim)
+  rw [he, hp, Completion.embed_le_iff]
+  exact fun h => Verdict.identity_ne_top (top_le_iff.mp h)
+
 private theorem interp_joinTerm (o : Behavior) (s t : OTerm) :
     OTerm.interp o (joinTerm s t) = OTerm.interp o s ⊔ OTerm.interp o t := j_apply _ _
 

@@ -14549,6 +14549,157 @@ info: 'Hstar.QLess.not_monotone_unstratifiedStep' depends on axioms: [propext, C
 #guard_msgs in
 #print axioms Hstar.QLess.not_monotone_unstratifiedStep
 
+/-! ## Quoted guards and completed closures -/
+
+section
+local notation "TOP" => Top.top
+
+/--
+info: @Hstar.JointOracle.subtestOracle_left_antitone_of_le : ∀ {r s t : Hstar.Observation.Behavior},
+  Hstar.TestingLogic.IsTest r →
+    Hstar.TestingLogic.IsTest s →
+      Hstar.TestingLogic.IsTest t →
+        Hstar.TestingLogic.Subtest r s →
+          Hstar.JointOracle.meaning
+                (Hstar.JointOracle.subtestOracle (Hstar.JointOracle.quoted s) (Hstar.JointOracle.quoted t)) ≤
+              Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+            Hstar.JointOracle.meaning
+                (Hstar.JointOracle.subtestOracle (Hstar.JointOracle.quoted s) (Hstar.JointOracle.quoted t)) ≤
+              Hstar.JointOracle.meaning
+                (Hstar.JointOracle.subtestOracle (Hstar.JointOracle.quoted r) (Hstar.JointOracle.quoted t))
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.subtestOracle_left_antitone_of_le
+/--
+info: 'Hstar.JointOracle.subtestOracle_left_antitone_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.subtestOracle_left_antitone_of_le
+/--
+info: Hstar.JointOracle.subtestOracle_left_antitone_counterexample : Hstar.TestingLogic.IsTest ⊥ ∧
+  Hstar.TestingLogic.IsTest (Hstar.TestingLogic.constant (Hstar.Algebra.denote Hstar.Term.identity)) ∧
+    Hstar.TestingLogic.IsTest TOP ∧
+      Hstar.TestingLogic.Subtest ⊥ (Hstar.TestingLogic.constant (Hstar.Algebra.denote Hstar.Term.identity)) ∧
+        ¬Hstar.JointOracle.meaning
+              (Hstar.JointOracle.subtestOracle
+                (Hstar.JointOracle.quoted (Hstar.TestingLogic.constant (Hstar.Algebra.denote Hstar.Term.identity)))
+                (Hstar.JointOracle.quoted TOP)) ≤
+            Hstar.JointOracle.meaning
+              (Hstar.JointOracle.subtestOracle (Hstar.JointOracle.quoted ⊥) (Hstar.JointOracle.quoted TOP))
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.subtestOracle_left_antitone_counterexample
+/--
+info: 'Hstar.JointOracle.subtestOracle_left_antitone_counterexample' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.subtestOracle_left_antitone_counterexample
+/--
+info: @Hstar.Observation.OTerm.osem_intersection_eq_comp : ∀ {ι : Sort u_1} {X : ι → Hstar.Observation.Behavior} [Nonempty ι],
+  Directed (fun x1 x2 => x1 ≤ x2) X →
+    ∀ {a b : Hstar.Observation.OTerm},
+      Hstar.Observation.OTerm.osem X ((Hstar.Observation.OTerm.const Hstar.Observation.OTerm.V).app a) =
+          Hstar.Observation.OTerm.osem X a →
+        Hstar.Observation.OTerm.osem X ((Hstar.Observation.OTerm.const Hstar.Observation.OTerm.V).app b) =
+            Hstar.Observation.OTerm.osem X b →
+          Hstar.Observation.OTerm.osem X (b.compTerm a) ≤ Hstar.Observation.OTerm.osem X (a.compTerm b) →
+            Hstar.Observation.OTerm.osem X (a.intersectionTerm b) = Hstar.Observation.OTerm.osem X (a.compTerm b)
+-/
+#guard_msgs in
+#check @Hstar.Observation.OTerm.osem_intersection_eq_comp
+/--
+info: 'Hstar.Observation.OTerm.osem_intersection_eq_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.OTerm.osem_intersection_eq_comp
+/--
+info: @Hstar.Observation.OTerm.osem_mu_prefixed : ∀ {ι : Sort u_1} {X : ι → Hstar.Observation.Behavior}
+  (f : Hstar.Observation.OTerm),
+  Hstar.Observation.OTerm.osem X (f.app f.muTerm) ≤ Hstar.Observation.OTerm.osem X f.muTerm
+-/
+#guard_msgs in
+#check @Hstar.Observation.OTerm.osem_mu_prefixed
+/--
+info: 'Hstar.Observation.OTerm.osem_mu_prefixed' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.OTerm.osem_mu_prefixed
+/--
+info: @Hstar.Observation.OTerm.osem_aConstructor_comp_test : ∀ {ι : Sort u_1} {X : ι → Hstar.Observation.Behavior},
+  Hstar.Observation.OTerm.osem X
+      ((Hstar.Observation.OTerm.const Hstar.Observation.Behavior.aConstructor).app
+        (Hstar.Observation.OTerm.const (Hstar.Algebra.denote Hstar.Term.b))) ≤
+    Hstar.Observation.OTerm.osem X (Hstar.Observation.OTerm.const (Hstar.Algebra.denote Hstar.Term.identity))
+-/
+#guard_msgs in
+#check @Hstar.Observation.OTerm.osem_aConstructor_comp_test
+/--
+info: 'Hstar.Observation.OTerm.osem_aConstructor_comp_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.OTerm.osem_aConstructor_comp_test
+/--
+info: @Hstar.Observation.OTerm.osem_aConstructor_natural : ∀ {ι : Sort u_1} {X : ι → Hstar.Observation.Behavior}
+  (g f : Hstar.Observation.OTerm),
+  Hstar.Observation.OTerm.osem X
+      ((Hstar.Observation.OTerm.const Hstar.Observation.Behavior.aConstructor).app
+        (((Hstar.Observation.OTerm.const (Hstar.Algebra.denote Hstar.Term.b)).app g).compTerm f)) ≤
+    Hstar.Observation.OTerm.osem X
+      (g.app ((Hstar.Observation.OTerm.const Hstar.Observation.Behavior.aConstructor).app f))
+-/
+#guard_msgs in
+#check @Hstar.Observation.OTerm.osem_aConstructor_natural
+/--
+info: 'Hstar.Observation.OTerm.osem_aConstructor_natural' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.OTerm.osem_aConstructor_natural
+/--
+info: @Hstar.Observation.OTerm.osem_aConstructor_sup : ∀ {ι : Sort u_1} {X : ι → Hstar.Observation.Behavior}
+  (f g : Hstar.Observation.OTerm),
+  Hstar.Observation.OTerm.osem X
+      ((Hstar.Observation.OTerm.const Hstar.Observation.Behavior.aConstructor).app
+        (((Hstar.Observation.OTerm.const (Hstar.Algebra.denote Hstar.Term.j)).app f).app g)) =
+    Hstar.Observation.OTerm.osem X
+      (((Hstar.Observation.OTerm.const (Hstar.Algebra.denote Hstar.Term.j)).app
+            ((Hstar.Observation.OTerm.const Hstar.Observation.Behavior.aConstructor).app f)).app
+        ((Hstar.Observation.OTerm.const Hstar.Observation.Behavior.aConstructor).app g))
+-/
+#guard_msgs in
+#check @Hstar.Observation.OTerm.osem_aConstructor_sup
+/--
+info: 'Hstar.Observation.OTerm.osem_aConstructor_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.OTerm.osem_aConstructor_sup
+/--
+info: @Hstar.Observation.OTerm.osem_eq_A_of_laws : ∀ {ι : Sort u_1} {X : ι → Hstar.Observation.Behavior} [Nonempty ι],
+  Directed (fun x1 x2 => x1 ≤ x2) X →
+    ∀ {a : Hstar.Observation.OTerm},
+      Hstar.Observation.OTerm.osem X (a.app (Hstar.Observation.OTerm.const (Hstar.Algebra.denote Hstar.Term.b))) ≤
+          Hstar.Observation.OTerm.osem X (Hstar.Observation.OTerm.const (Hstar.Algebra.denote Hstar.Term.identity)) →
+        (∀ (g f : Hstar.Observation.OTerm),
+            Hstar.Observation.OTerm.osem X
+                (a.app (((Hstar.Observation.OTerm.const (Hstar.Algebra.denote Hstar.Term.b)).app g).compTerm f)) ≤
+              Hstar.Observation.OTerm.osem X (g.app (a.app f))) →
+          (∀ (r s : Hstar.Observation.OTerm),
+              Hstar.Observation.OTerm.osem X (r.compTerm s) ≤
+                  Hstar.Observation.OTerm.osem X
+                    (Hstar.Observation.OTerm.const (Hstar.Algebra.denote Hstar.Term.identity)) →
+                Hstar.Observation.OTerm.osem X (r.pairTerm s) ≤ Hstar.Observation.OTerm.osem X a) →
+            Hstar.Observation.OTerm.osem X a = Hstar.Observation.Completion.A
+-/
+#guard_msgs in
+#check @Hstar.Observation.OTerm.osem_eq_A_of_laws
+/--
+info: 'Hstar.Observation.OTerm.osem_eq_A_of_laws' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.OTerm.osem_eq_A_of_laws
+end
+
 /-! ## Guarded compilation -/
 
 /--

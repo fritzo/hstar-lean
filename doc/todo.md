@@ -63,9 +63,14 @@ foundations (`Quoting`, `ExtensionalCodes`, `CompletedConstants`, `QLess`,
 admissible-pair laws to the joint model (`OracleTransfer.lean` already covers
 identities, monotonicity, Y/V induction, BOT/TOP reflection, SEMI/BOOL
 cases, finite-type case splits, and type extensionality). `CompletedTypes`
-also covers arrow closure, least recursive closures, inclusion of
-admissible pairs in the type constructor, and strictness of their left
-components.
+also covers arrow closure, intersection under one-sided commutation,
+least recursive closures, and the main admissible-pair specification.
+The structural generator predicates and their closure certificates still
+need a completed interpretation.
+
+**Q9 (joint oracle strength).** Extend the numerical upper-bound proof
+from standalone comparison to terms combining comparison with code
+normalization, and formalize the effective well-founded-tree normal form.
 
 ## Separate open questions
 

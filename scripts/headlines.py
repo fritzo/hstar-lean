@@ -1138,6 +1138,16 @@ SECTIONS = [
         "Hstar.QLess.unstratifiedStep_ne",
         "Hstar.QLess.not_monotone_unstratifiedStep",
     ]),
+    ("Quoted guards and completed closures", [
+        "Hstar.JointOracle.subtestOracle_left_antitone_of_le",
+        "Hstar.JointOracle.subtestOracle_left_antitone_counterexample",
+        "Hstar.Observation.OTerm.osem_intersection_eq_comp",
+        "Hstar.Observation.OTerm.osem_mu_prefixed",
+        "Hstar.Observation.OTerm.osem_aConstructor_comp_test",
+        "Hstar.Observation.OTerm.osem_aConstructor_natural",
+        "Hstar.Observation.OTerm.osem_aConstructor_sup",
+        "Hstar.Observation.OTerm.osem_eq_A_of_laws",
+    ]),
     ("Guarded compilation", [
         "Hstar.GuardedExport.Expr.compile_sound",
         "Hstar.GuardedExport.Expr.instantiate_sound",
@@ -1282,6 +1292,7 @@ def commands():
             "Behavioral metric and local search",
             "SKJA cast and fixed-point rules",
             "Pomagma source rule coverage",
+            "Quoted guards and completed closures",
         }
         if ascii_top:
             yield 'section\nlocal notation "TOP" => Top.top\n'
