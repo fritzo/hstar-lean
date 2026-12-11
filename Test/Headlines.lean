@@ -61,6 +61,102 @@ info: 'Hstar.LambdaKappa.EagerStep.sound' depends on axioms: [propext, Quot.soun
 -/
 #guard_msgs in
 #print axioms Hstar.LambdaKappa.EagerStep.sound
+/--
+info: @Hstar.LambdaKappa.nodes_substZero : ∀ {n : ℕ} (body : Hstar.LambdaKappa (n + 1)) (a : Hstar.LambdaKappa n),
+  (body.substZero a).nodes = body.nodes + Hstar.LambdaKappa.varCount 0 body * (a.nodes - 1)
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.nodes_substZero
+/--
+info: 'Hstar.LambdaKappa.nodes_substZero' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.nodes_substZero
+/--
+info: @Hstar.LambdaKappa.nodes_beta_lt : ∀ {n : ℕ} {body : Hstar.LambdaKappa (n + 1)} {a : Hstar.LambdaKappa n},
+  Hstar.LambdaKappa.varCount 0 body ≤ 1 ∨ a.nodes = 1 → (body.substZero a).nodes < (body.lam.app a).nodes
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.nodes_beta_lt
+/--
+info: 'Hstar.LambdaKappa.nodes_beta_lt' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.nodes_beta_lt
+/--
+info: Hstar.LambdaKappa.nodes_substZero_le_of_complexity : ∀ (w : Hstar.LambdaKappa.Weights),
+  0 < w.top →
+    0 < w.bot →
+      0 < w.varZero →
+        0 < w.kon →
+          0 < w.lam →
+            0 < w.app →
+              0 < w.join →
+                ∀ {n cap : ℕ} (body : Hstar.LambdaKappa (n + 1)) (a : Hstar.LambdaKappa n),
+                  Hstar.LambdaKappa.complexity w a ≤ cap →
+                    (body.substZero a).nodes ≤ body.nodes + Hstar.LambdaKappa.varCount 0 body * (cap - 1)
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.nodes_substZero_le_of_complexity
+/--
+info: 'Hstar.LambdaKappa.nodes_substZero_le_of_complexity' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.nodes_substZero_le_of_complexity
+/--
+info: Hstar.LambdaKappa.capped_affine_shift_counterexample : ∀ (w : Hstar.LambdaKappa.Weights),
+  0 < w.varSucc →
+    have t := Hstar.LambdaKappa.var 0;
+    t.IsAffine ∧
+      Hstar.LambdaKappa.complexity w t ≤ w.varZero ∧
+        (Hstar.LambdaKappa.rename Fin.succ t).IsAffine ∧
+          w.varZero < Hstar.LambdaKappa.complexity w (Hstar.LambdaKappa.rename Fin.succ t)
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.capped_affine_shift_counterexample
+/--
+info: 'Hstar.LambdaKappa.capped_affine_shift_counterexample' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.capped_affine_shift_counterexample
+/--
+info: Hstar.LambdaKappa.atoms_appJoin_grows : ∃ lhs rhs,
+  Hstar.LambdaKappa.EagerStep (fun {n} t => t.nodes = 1) lhs rhs ∧ lhs.nodes < rhs.nodes
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.atoms_appJoin_grows
+/--
+info: 'Hstar.LambdaKappa.atoms_appJoin_grows' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.atoms_appJoin_grows
+/--
+info: @Hstar.LambdaKappa.beta_self_loop : ∀ {canCopy : {n : ℕ} → Hstar.LambdaKappa n → Prop},
+  canCopy ((Hstar.LambdaKappa.var 0).app (Hstar.LambdaKappa.var 0)).lam →
+    ∃ t, Hstar.LambdaKappa.EagerStep (fun {n} => canCopy) t t
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.beta_self_loop
+/--
+info: 'Hstar.LambdaKappa.beta_self_loop' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.beta_self_loop
+/--
+info: Hstar.LambdaKappa.eager_affine_exponential : ∀ (k : ℕ),
+  ∃ body out,
+    ¬body.IsAffine ∧
+      Hstar.LambdaKappa.EagerArgTrace (fun {n} => Hstar.LambdaKappa.IsAffine) (body.lam.app Hstar.LambdaKappa.identity)
+          out ∧
+        (body.lam.app Hstar.LambdaKappa.identity).nodes = 8 * k + 10 ∧ out.nodes + 4 = 6 * 2 ^ (k + 1)
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.eager_affine_exponential
+/--
+info: 'Hstar.LambdaKappa.eager_affine_exponential' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.eager_affine_exponential
 
 /-! ## Stochastic angelic head search -/
 

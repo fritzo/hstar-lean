@@ -19,6 +19,13 @@ SECTIONS = [
         "Hstar.LambdaKappa.isConst_not_self_absorbing",
         "Hstar.LambdaKappa.WeakLE.sound",
         "Hstar.LambdaKappa.EagerStep.sound",
+        "Hstar.LambdaKappa.nodes_substZero",
+        "Hstar.LambdaKappa.nodes_beta_lt",
+        "Hstar.LambdaKappa.nodes_substZero_le_of_complexity",
+        "Hstar.LambdaKappa.capped_affine_shift_counterexample",
+        "Hstar.LambdaKappa.atoms_appJoin_grows",
+        "Hstar.LambdaKappa.beta_self_loop",
+        "Hstar.LambdaKappa.eager_affine_exponential",
     ]),
     ("Stochastic angelic head search", [
         "Hstar.Angelic.exists_success_pos_iff_nonbottom",

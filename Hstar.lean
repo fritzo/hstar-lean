@@ -309,6 +309,8 @@ public import Hstar.JointStrictness
 public import Hstar.LambdaErasure
 public import Hstar.LambdaKappa
 public import Hstar.LambdaKappa.Eager
+public import Hstar.LambdaKappa.EagerGrowth
+public import Hstar.LambdaKappa.EagerSize
 public import Hstar.LambdaKappa.Metadata
 public import Hstar.LambdaSubstitution
 public import Hstar.LeastFixedPoint
