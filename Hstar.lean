@@ -28,7 +28,10 @@ public import Hstar.AlgebraicTypes
 public import Hstar.Angelic.Adaptation
 public import Hstar.Angelic.Committor
 public import Hstar.Angelic.Complexity
+public import Hstar.Angelic.Floor
 public import Hstar.Angelic.Head
+public import Hstar.Angelic.Importance
+public import Hstar.Angelic.LambdaKappa
 public import Hstar.Angelic.Memo
 public import Hstar.Angelic.Probe
 public import Hstar.Angelic.Restart
@@ -186,6 +189,7 @@ public import Hstar.Diffusion.PCFGProductWalk
 public import Hstar.Diffusion.PCFGQuotient
 public import Hstar.Diffusion.PCFGWalk
 public import Hstar.Diffusion.ProbeEnergy
+public import Hstar.Diffusion.ProbeGroupTesting
 public import Hstar.Diffusion.SharedContextConductance
 public import Hstar.Diffusion.ProductSearchExample
 public import Hstar.SystemF
@@ -242,6 +246,7 @@ public import Hstar.ForMathlib.MarkovTwistBoundary
 public import Hstar.ForMathlib.MarkovTwistComparison
 public import Hstar.ForMathlib.MarkovTwistFailure
 public import Hstar.ForMathlib.MarkovTwistPath
+public import Hstar.ForMathlib.MarkovTwistRefresh
 public import Hstar.GeneratedPairs
 public import Hstar.GenericABind.Adequacy
 public import Hstar.GenericABind.Approximation

@@ -17,6 +17,9 @@ model of \(H^*\) used here.
 | When are cutoffs needed, and what do they cost? | `divergence_cliff`, `doubling_diverges`, `Winning.actualRestartWork_le` |
 | Can one learned rejection remove exponentially many attempts? | `shared_tree_attempts`, `shared_memo_two_trials` |
 | What can oracle updates guarantee? | `pathWork_after_gain`, `adaptiveAttempts_le_of_gain` |
+| When are self-normalized IS weights unbiased vs. biased? | `selfNormalizedIS_unbiased`, `selfNormalizedIS_canonical_unbiased`, `adaptive_trialLocal_IS_unbiased`, `luby_schedule_naive_IS_biased`, `online_cache_stale_IS_biased` |
+| How should probability floors scale with depth `D`? | `constantFloor_mandatory_overhead`, `scaledFloor_overhead_le`, `adaptiveAttempts_clamped_le` |
+| Does angelic adequacy lift to lambda-kappa and affine normalization? | `lkProbe_nonbottom_iff`, `lkProbe_affineNorm_iff`, `lkProbe_kon_app_iff`, `affineNorm_no_false_bot` |
 
 ## Observation and conditioning
 
@@ -137,6 +140,45 @@ follows if conditional total success also improves. For example, raising
 one winning path's mass from 0.4 to 0.5 while lowering another's from 0.5
 to 0.1 improves the first path and reduces total success from 0.9 to 0.6.
 
+## Importance sampling, probability floors, and lambda-kappa adequacy
+
+For a fixed fuel cutoff \(C\) and frozen step relation (including a frozen `BOT`
+cache) and oracle, repeating independent trials until the first witness draws
+each winning trace \(\pi\) from \(q(\pi \mid \mathrm{success}) = \exp(-H(\pi)) / Z_{\mathrm{succ}}\).
+Self-normalized importance weighting with \(w(\pi)/\exp(-H(\pi))\) cancels
+\(Z_{\mathrm{succ}}\) identically, and canonical deduplication preserves
+unbiasedness when each deduplicated witness is weighted by its aggregated
+proposal mass across its trace fiber (`selfNormalizedIS_unbiased`,
+`selfNormalizedIS_canonical_unbiased`). Across adaptive retries at a fixed
+sufficient cutoff where every witness keeps positive mass on every reached
+trial, trial-local \(\exp(-H_k)\) still cancels \(\sum S_k\)
+(`adaptive_trialLocal_IS_unbiased`). Under a varying Luby cutoff schedule
+(`phaseCutoffs 0 ++ phaseCutoffs 1 ++ phaseCutoffs 2`), however, slow witnesses
+have zero mass on short-cutoff trials, biasing naive \(\exp(-H)\) weights
+`15:1` toward fast witnesses (`luby_schedule_naive_IS_biased`); weighting
+online-cached retries by a stale pre-cache \(\exp(-H_0)\) likewise introduces
+bias (`online_cache_stale_IS_biased`).
+[Importance.lean](../Hstar/Angelic/Importance.lean)
+
+Clamping every binary decision to \([p_0, 1-p_0]\) exhibits a sharp phase
+transition in decision depth \(D\): a constant floor \(p_0>0\) forces routine
+error at least \(p_0\) and exponential overhead \(\exp(p_0 D) \le (1-p_0)^{-D}\)
+on any mandatory path (`constantFloor_mandatory_overhead`), whereas scaling
+\(p_0 = c/D\) keeps routine overhead \(O(1)\) while bounding surprise and
+over-concentration overhead polynomially (`scaledFloor_overhead_le`,
+`adaptiveAttempts_clamped_le`). Gating the floor (`gatedClampOracle`) removes
+routine overhead entirely on ungated states.
+[Floor.lean](../Hstar/Angelic/Floor.lean)
+
+For scoped `LambdaKappa` terms (`ABS`/`KON`/`VAR`/`APP`/`JOIN`), the on-demand
+head machine `lkProbeStep` is operationally adequate: positive eventual success
+under any full-support oracle is equivalent to contextual nonbottomness in
+\(H^*\) (`lkProbe_nonbottom_iff`). Eager affine normalization (`affineNorm`)
+and the unused-variable binder `KON` preserve angelic may-convergence and never
+certify false `BOT` rejections (`lkProbe_affineNorm_iff`, `lkProbe_kon_app_iff`,
+`affineNorm_no_false_bot`).
+[LambdaKappa.lean](../Hstar/Angelic/LambdaKappa.lean)
+
 ## Reproduce the checks
 
 ```sh
@@ -145,6 +187,9 @@ lake env leanchecker --fresh Hstar.Angelic.Probe
 lake env leanchecker --fresh Hstar.Angelic.Runtime
 lake env leanchecker --fresh Hstar.Angelic.Memo
 lake env leanchecker --fresh Hstar.Angelic.Adaptation
+lake env leanchecker --fresh Hstar.Angelic.Importance
+lake env leanchecker --fresh Hstar.Angelic.Floor
+lake env leanchecker --fresh Hstar.Angelic.LambdaKappa
 ```
 
 `Test/Headlines.lean` records the theorem statements and axiom dependencies.

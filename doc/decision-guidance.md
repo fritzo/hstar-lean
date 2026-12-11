@@ -128,13 +128,38 @@ probability $a/(2a+1)\le a$. Together they give probability $1/2$,
 independent of the number of certified contractions in this finite search
 graph. [`pruning_guidance_synergy` and `padding_deadline_loss`](../Hstar/Diffusion/DecisionGuidance.lean).
 
+## Composing class twists with conditional refresh
+
+Interleaving a positive class twist \(T = C.\mathrm{twist}(H \circ q)\) with
+class-conditional refresh at rate \(r \in (0, 1)\) distinguishes two refresh
+laws:
+
+- **Twisted conditional refresh** (\(T.\mathrm{withRefresh}\)) redraws within a
+  fiber from \(\propto p(y)\, Z_{H \circ q}(y)\) (`twist_refreshKernel_eq_of_eq`).
+  It is reversible with stationary law \(T.\mathrm{mass}\), satisfies the JSTV
+  raw spectral-gap lower bound with projection gap from the twisted quotient
+  \((C/q).\mathrm{twist}\,H\) (`twist_withRefresh_spectralGap_ge`), and recovers
+  at least \(r(1-r)\) times the twisted quotient transition probability in two
+  steps from any raw representative (`twist_withRefresh_twoStep_class_ge`),
+  mitigating `exists_twist_representative_defect`
+  (`exists_twist_refresh_mitigates_defect`).
+- **Base conditional refresh** (\((1-r)K_{H\circ q} + r\,\mathrm{Refresh}_q\))
+  redraws from the untwisted fiber law \(p(\cdot \mid q(x))\). For \(r > 0\),
+  \(T.\mathrm{mass}\) is stationary (and in detailed balance) if and only if
+  \(Z_{H \circ q}\) is constant on every fiber
+  (`twistBaseRefreshKernel_detailedBalance_iff`,
+  `twistBaseRefreshKernel_stationary_iff`).
+  [MarkovTwistRefresh.lean](../Hstar/ForMathlib/MarkovTwistRefresh.lean)
+
 ## Replay
 
 ```sh
 lake build Hstar.ForMathlib.MarkovTwistPath Hstar.ForMathlib.MarkovTwistBoundary \
-  Hstar.ForMathlib.MarkovTwistFailure Hstar.Diffusion.DecisionGuidance
+  Hstar.ForMathlib.MarkovTwistFailure Hstar.ForMathlib.MarkovTwistRefresh \
+  Hstar.Diffusion.DecisionGuidance
 lake test
 lake env leanchecker --fresh Hstar.Diffusion.DecisionGuidance
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovTwistBoundary
 lake env leanchecker --fresh Hstar.ForMathlib.MarkovTwistFailure
+lake env leanchecker --fresh Hstar.ForMathlib.MarkovTwistRefresh
 ```

@@ -138,13 +138,29 @@ of a semantic path alone supplies no uniform lower bound on its
 flow. Global posterior mixing still needs a chain-wide inequality.
 [BehavioralSearch.lean](../Hstar/Diffusion/BehavioralSearch.lean) · [MarkovPathCapacity.lean](../Hstar/ForMathlib/MarkovPathCapacity.lean)
 
+## Probe-side join group testing vs. passive SQ hardness
+
+Joining probes on the left-hand side (`probeJoin c1 c2`) gives exact
+disjunction `lhsAccepts (probeJoin c1 c2) x ↔ lhsAccepts c1 x ∨ lhsAccepts c2 x`
+with zero nonlinear cross-talk (`lhsAccepts_probeJoin`), lifting to balanced
+binary pools of \(2^m\) probes (`lhsAccepts_binaryPool`). Adaptive `J`-pooled
+bisection (`adaptiveBisect`) therefore locates an accepting probe among \(2^m\)
+candidates in exactly \(m\) evaluations (`adaptiveBisect_correct`). In
+particular, while passive fixed-grammar statistical queries suffer an
+exponential \((4 a l)^{k+1}\) barrier on hard `nestedPair` edges, explicit
+linear-size probes (`nestedPairProbe n`, with \(11n + 5\) applications) and
+adaptive `J`-pooled bisection separate them exponentially
+(`lhsAccepts_nestedPairProbe`, `passive_sq_barrier_vs_adaptive_bisection`).
+[ProbeGroupTesting.lean](../Hstar/Diffusion/ProbeGroupTesting.lean)
+
 ## Reproduction
 
 ```sh
 lake test
 for module in Hstar.Diffusion.BehavioralMetric Hstar.Diffusion.BehavioralPatching \
     Hstar.Diffusion.BehavioralDepth Hstar.Diffusion.BehavioralEnergy \
-    Hstar.Diffusion.BehavioralSearch Hstar.ForMathlib.MarkovPathCapacity
+    Hstar.Diffusion.BehavioralSearch Hstar.Diffusion.ProbeGroupTesting \
+    Hstar.ForMathlib.MarkovPathCapacity
 do
     lake env leanchecker --fresh "$module" || exit
 done

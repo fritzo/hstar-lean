@@ -261,6 +261,229 @@ info: 'Hstar.Angelic.adaptiveAttempts_le_of_gain' depends on axioms: [propext, C
 -/
 #guard_msgs in
 #print axioms Hstar.Angelic.adaptiveAttempts_le_of_gain
+/--
+info: @Hstar.Angelic.selfNormalizedIS_unbiased : ∀ {σ : Type u_1} (step : σ → Hstar.Angelic.Step σ)
+  (q : Hstar.Angelic.Oracle σ),
+  q.FullSupport →
+    ∀ (C : ℕ) (x : σ),
+      0 < Hstar.Angelic.success step q C x →
+        ∀ (w f : List (Bool × ℝ) → ℝ),
+          have ts := Hstar.Angelic.winningTraces step q C x;
+          have Z := Hstar.Angelic.success step q C x;
+          (List.map
+                  (fun ds =>
+                    Hstar.Angelic.firstSuccessProb Z (Hstar.Angelic.pathMass ds) * Hstar.Angelic.expISWeight w ds *
+                      f ds)
+                  ts).sum /
+              (List.map
+                  (fun ds =>
+                    Hstar.Angelic.firstSuccessProb Z (Hstar.Angelic.pathMass ds) * Hstar.Angelic.expISWeight w ds)
+                  ts).sum =
+            (List.map (fun ds => w ds * f ds) ts).sum / (List.map w ts).sum
+-/
+#guard_msgs in
+#check @Hstar.Angelic.selfNormalizedIS_unbiased
+/--
+info: 'Hstar.Angelic.selfNormalizedIS_unbiased' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.selfNormalizedIS_unbiased
+/--
+info: @Hstar.Angelic.selfNormalizedIS_canonical_unbiased : ∀ {σ : Type u_1} {ω : Type u_2} [inst : DecidableEq ω]
+  (step : σ → Hstar.Angelic.Step σ) (q : Hstar.Angelic.Oracle σ),
+  q.FullSupport →
+    ∀ (C : ℕ) (x : σ),
+      0 < Hstar.Angelic.success step q C x →
+        ∀ (canon : List (Bool × ℝ) → ω) (w f : ω → ℝ),
+          have ts := Hstar.Angelic.winningTraces step q C x;
+          have supp := (List.map canon ts).dedup;
+          have Z := Hstar.Angelic.success step q C x;
+          (List.map
+                  (fun u =>
+                    Hstar.Angelic.firstSuccessProb Z (Hstar.Angelic.canonicalMass ts canon u) *
+                        (w u / Hstar.Angelic.canonicalMass ts canon u) *
+                      f u)
+                  supp).sum /
+              (List.map
+                  (fun u =>
+                    Hstar.Angelic.firstSuccessProb Z (Hstar.Angelic.canonicalMass ts canon u) *
+                      (w u / Hstar.Angelic.canonicalMass ts canon u))
+                  supp).sum =
+            (List.map (fun u => w u * f u) supp).sum / (List.map w supp).sum
+-/
+#guard_msgs in
+#check @Hstar.Angelic.selfNormalizedIS_canonical_unbiased
+/--
+info: 'Hstar.Angelic.selfNormalizedIS_canonical_unbiased' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.selfNormalizedIS_canonical_unbiased
+/--
+info: @Hstar.Angelic.adaptive_trialLocal_IS_unbiased : ∀ {ι : Type u_1} [inst : Fintype ι] (K : ℕ) (S : Fin K → ℝ)
+  (q : Fin K → ι → ℝ),
+  (∀ (k : Fin K) (i : ι), q k i ≠ 0) →
+    ∑ k, S k ≠ 0 →
+      ∀ (w f : ι → ℝ),
+        (∑ k, S k * ∑ i, q k i * (w i / q k i) * f i) / ∑ k, S k * ∑ i, q k i * (w i / q k i) =
+          (∑ i, w i * f i) / ∑ i, w i
+-/
+#guard_msgs in
+#check @Hstar.Angelic.adaptive_trialLocal_IS_unbiased
+/--
+info: 'Hstar.Angelic.adaptive_trialLocal_IS_unbiased' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.adaptive_trialLocal_IS_unbiased
+/--
+info: Hstar.Angelic.luby_schedule_naive_IS_biased : have sched :=
+  Hstar.Angelic.phaseCutoffs 0 ++ Hstar.Angelic.phaseCutoffs 1 ++ Hstar.Angelic.phaseCutoffs 2;
+have pFast :=
+  Hstar.Angelic.scheduleHitProb Hstar.Angelic.fastSlowStep Hstar.Angelic.fairFin5Oracle 0 Hstar.Angelic.isFastTrace
+    sched;
+have pSlow :=
+  Hstar.Angelic.scheduleHitProb Hstar.Angelic.fastSlowStep Hstar.Angelic.fairFin5Oracle 0 Hstar.Angelic.isSlowTrace
+    sched;
+have eFast := Real.exp (-Hstar.Angelic.crossEntropy [1 / 2]);
+have eSlow := Real.exp (-Hstar.Angelic.crossEntropy [1 / 2]);
+eFast = 1 / 2 ∧
+  eSlow = 1 / 2 ∧
+    pFast = 15 / 16 ∧
+      pSlow = 1 / 16 ∧
+        pFast * (1 / eFast) / (pFast * (1 / eFast) + pSlow * (1 / eSlow)) = 15 / 16 ∧
+          pFast * (1 / pFast) / (pFast * (1 / pFast) + pSlow * (1 / pSlow)) = 1 / 2
+-/
+#guard_msgs in
+#check @Hstar.Angelic.luby_schedule_naive_IS_biased
+/--
+info: 'Hstar.Angelic.luby_schedule_naive_IS_biased' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.luby_schedule_naive_IS_biased
+/--
+info: Hstar.Angelic.online_cache_stale_IS_biased : have qPreLeft := Hstar.Angelic.pathMass [(false, 1 / 2), (true, 1 / 2)];
+have qPreRight := Hstar.Angelic.pathMass [(true, 1 / 2)];
+have qPostLeft := Hstar.Angelic.pathMass [(false, 1 / 2)];
+have qPostRight := Hstar.Angelic.pathMass [(true, 1 / 2)];
+have pLeft := qPreLeft + 1 / 4 * qPostLeft;
+have pRight := qPreRight + 1 / 4 * qPostRight;
+Hstar.Angelic.winningTraces Hstar.Angelic.onlineCacheStep Hstar.Angelic.fairFin4Oracle 3 0 =
+    [[(false, 1 / 2), (true, 1 / 2)], [(true, 1 / 2)]] ∧
+  Hstar.Angelic.winningTraces (Hstar.Angelic.memoStep Hstar.Angelic.onlineCacheStep Hstar.Angelic.cacheState2)
+        Hstar.Angelic.fairFin4Oracle 3 0 =
+      [[(false, 1 / 2)], [(true, 1 / 2)]] ∧
+    pLeft = 3 / 8 ∧
+      pRight = 5 / 8 ∧ pLeft * (1 / qPreLeft) / (pLeft * (1 / qPreLeft) + pRight * (1 / qPreRight)) = 6 / 11
+-/
+#guard_msgs in
+#check @Hstar.Angelic.online_cache_stale_IS_biased
+/--
+info: 'Hstar.Angelic.online_cache_stale_IS_biased' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.online_cache_stale_IS_biased
+/--
+info: @Hstar.Angelic.constantFloor_mandatory_overhead : ∀ {σ : Type u_1} {step : σ → Hstar.Angelic.Step σ}
+  {q : Hstar.Angelic.Oracle σ} {p₀ p : ℝ} (hp₀ : 0 < p₀) (hp₀' : p₀ ≤ 1 / 2),
+  0 < p →
+    ∀ {x : σ} {n : ℕ} {ds : List (Bool × ℝ)},
+      Hstar.Angelic.Winning step (Hstar.Angelic.clampOracle q p₀ ⋯ hp₀') x n ds →
+        p ≤ Hstar.Angelic.pathMass ds →
+          Real.exp (p₀ * ↑ds.length) ≤ ((1 - p₀) ^ ds.length)⁻¹ ∧ ((1 - p₀) ^ ds.length)⁻¹ ≤ p⁻¹
+-/
+#guard_msgs in
+#check @Hstar.Angelic.constantFloor_mandatory_overhead
+/--
+info: 'Hstar.Angelic.constantFloor_mandatory_overhead' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.constantFloor_mandatory_overhead
+/--
+info: Hstar.Angelic.scaledFloor_overhead_le : ∀ (routine surprise : List ℝ) {δ c₀ c p : ℝ},
+  0 < routine.length →
+    0 ≤ δ →
+      δ ≤ 1 / 2 →
+        0 < c →
+          c / ↑routine.length ≤ 1 / 2 →
+            δ * ↑routine.length ≤ c₀ →
+              (∀ r ∈ routine, 1 - max δ (c / ↑routine.length) ≤ r) →
+                (∀ s ∈ surprise, c / ↑routine.length ≤ s) →
+                  routine.prod * surprise.prod ≤ p →
+                    p⁻¹ ≤ Real.exp (2 * max c₀ c) * (↑routine.length / c) ^ surprise.length
+-/
+#guard_msgs in
+#check @Hstar.Angelic.scaledFloor_overhead_le
+/--
+info: 'Hstar.Angelic.scaledFloor_overhead_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.scaledFloor_overhead_le
+/--
+info: Hstar.Angelic.adaptiveAttempts_clamped_le : ∀ (P : ℕ → ℝ) {p₀ : ℝ} {D_alt : ℕ},
+  0 < p₀ →
+    p₀ ≤ 1 →
+      (∀ (j : ℕ), P j ≤ 1) →
+        (∀ (j : ℕ), p₀ ^ D_alt ≤ P j) → Hstar.Angelic.adaptiveAttempts P ≤ ENNReal.ofReal (p₀ ^ D_alt)⁻¹
+-/
+#guard_msgs in
+#check @Hstar.Angelic.adaptiveAttempts_clamped_le
+/--
+info: 'Hstar.Angelic.adaptiveAttempts_clamped_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.adaptiveAttempts_clamped_le
+/--
+info: Hstar.Angelic.lkProbe_nonbottom_iff : ∀ (q : Hstar.Angelic.Oracle Hstar.Angelic.LKConfig),
+  q.FullSupport →
+    ∀ (t : Hstar.LambdaKappa 0),
+      0 < Hstar.Angelic.committor Hstar.Angelic.lkProbeStep q (t, []) ↔ Hstar.LambdaKappa.denote Fin.elim0 t ≠ ⊥
+-/
+#guard_msgs in
+#check @Hstar.Angelic.lkProbe_nonbottom_iff
+/--
+info: 'Hstar.Angelic.lkProbe_nonbottom_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.lkProbe_nonbottom_iff
+/--
+info: Hstar.Angelic.lkProbe_affineNorm_iff : ∀ (q : Hstar.Angelic.Oracle Hstar.Angelic.LKConfig),
+  q.FullSupport →
+    ∀ (t : Hstar.LambdaKappa 0),
+      0 < Hstar.Angelic.committor Hstar.Angelic.lkProbeStep q (Hstar.Angelic.affineNorm t, []) ↔
+        0 < Hstar.Angelic.committor Hstar.Angelic.lkProbeStep q (t, [])
+-/
+#guard_msgs in
+#check @Hstar.Angelic.lkProbe_affineNorm_iff
+/--
+info: 'Hstar.Angelic.lkProbe_affineNorm_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.lkProbe_affineNorm_iff
+/--
+info: Hstar.Angelic.lkProbe_kon_app_iff : ∀ (q : Hstar.Angelic.Oracle Hstar.Angelic.LKConfig),
+  q.FullSupport →
+    ∀ (body arg : Hstar.LambdaKappa 0),
+      0 < Hstar.Angelic.committor Hstar.Angelic.lkProbeStep q (body.kon.app arg, []) ↔
+        0 < Hstar.Angelic.committor Hstar.Angelic.lkProbeStep q (body, [])
+-/
+#guard_msgs in
+#check @Hstar.Angelic.lkProbe_kon_app_iff
+/--
+info: 'Hstar.Angelic.lkProbe_kon_app_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.lkProbe_kon_app_iff
+/--
+info: @Hstar.Angelic.affineNorm_no_false_bot : ∀ {t : Hstar.LambdaKappa 0} {cost : ℕ},
+  Hstar.Angelic.Refutes Hstar.Angelic.lkProbeStep (Hstar.Angelic.affineNorm t, []) cost →
+    Hstar.LambdaKappa.denote Fin.elim0 t = ⊥
+-/
+#guard_msgs in
+#check @Hstar.Angelic.affineNorm_no_false_bot
+/--
+info: 'Hstar.Angelic.affineNorm_no_false_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.affineNorm_no_false_bot
 
 /-! ## Locally normalized twists and decision guidance -/
 
@@ -556,6 +779,112 @@ info: 'Hstar.TwistExample.exists_twist_representative_defect' depends on axioms:
 -/
 #guard_msgs in
 #print axioms Hstar.TwistExample.exists_twist_representative_defect
+/--
+info: @Hstar.ReversibleChain.twist_refreshKernel_eq_of_eq : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) (H : β → ℝ)
+  (hp : ∀ (a : β), 0 < H a) {x y : α},
+  q x = q y →
+    (C.twist (H ∘ q) ⋯).refreshKernel q hq x y =
+      C.mass y * C.twistAverage (H ∘ q) y / ((C.quotient q hq).mass (q x) * (C.quotient q hq).twistAverage H (q x))
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.twist_refreshKernel_eq_of_eq
+/--
+info: 'Hstar.ReversibleChain.twist_refreshKernel_eq_of_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.twist_refreshKernel_eq_of_eq
+/--
+info: @Hstar.ReversibleChain.twist_withRefresh_spectralGap_ge : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) (H : β → ℝ)
+  (hp : ∀ (a : β), 0 < H a) {projection r : ℝ},
+  0 < projection →
+    ∀ (hr : 0 < r) (hr₁ : r < 1),
+      ↑projection ≤ ((C.quotient q hq).twist H hp).spectralGap →
+        ↑(min ((1 - r) * projection / 3) ((1 - r) * projection * r / (3 + (1 - r) * projection))) ≤
+          ((C.twist (H ∘ q) ⋯).withRefresh q hq r ⋯ ⋯).spectralGap
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.twist_withRefresh_spectralGap_ge
+/--
+info: 'Hstar.ReversibleChain.twist_withRefresh_spectralGap_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.twist_withRefresh_spectralGap_ge
+/--
+info: @Hstar.ReversibleChain.twist_withRefresh_twoStep_class_ge : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) (H : β → ℝ)
+  (hp : ∀ (a : β), 0 < H a) (r : ℝ) (hr : 0 ≤ r) (hr₁ : r ≤ 1) (x : α) (b : β),
+  r * (1 - r) * ((C.quotient q hq).twist H hp).kernel (q x) b ≤
+    ∑ y,
+      ((C.twist (H ∘ q) ⋯).withRefresh q hq r hr hr₁).kernel x y *
+        Hstar.ReversibleChain.sumFiber q (((C.twist (H ∘ q) ⋯).withRefresh q hq r hr hr₁).kernel y) b
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.twist_withRefresh_twoStep_class_ge
+/--
+info: 'Hstar.ReversibleChain.twist_withRefresh_twoStep_class_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.twist_withRefresh_twoStep_class_ge
+/--
+info: @Hstar.ReversibleChain.twistBaseRefreshKernel_detailedBalance_iff : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) (H : β → ℝ)
+  (hp : ∀ (a : β), 0 < H a) {r : ℝ},
+  0 < r →
+    ((∀ (x y : α),
+        (C.twist (H ∘ q) ⋯).mass x * C.twistBaseRefreshKernel q hq H hp r x y =
+          (C.twist (H ∘ q) ⋯).mass y * C.twistBaseRefreshKernel q hq H hp r y x) ↔
+      ∀ (x y : α), q x = q y → C.twistAverage (H ∘ q) x = C.twistAverage (H ∘ q) y)
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.twistBaseRefreshKernel_detailedBalance_iff
+/--
+info: 'Hstar.ReversibleChain.twistBaseRefreshKernel_detailedBalance_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.twistBaseRefreshKernel_detailedBalance_iff
+/--
+info: @Hstar.ReversibleChain.twistBaseRefreshKernel_stationary_iff : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) (H : β → ℝ)
+  (hp : ∀ (a : β), 0 < H a) {r : ℝ},
+  0 < r →
+    ((∀ (y : α),
+        ∑ x, (C.twist (H ∘ q) ⋯).mass x * C.twistBaseRefreshKernel q hq H hp r x y = (C.twist (H ∘ q) ⋯).mass y) ↔
+      ∀ (y : α), C.twistAverage (H ∘ q) y = (C.quotient q hq).twistAverage H (q y))
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.twistBaseRefreshKernel_stationary_iff
+/--
+info: 'Hstar.ReversibleChain.twistBaseRefreshKernel_stationary_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.twistBaseRefreshKernel_stationary_iff
+/--
+info: @Hstar.TwistExample.exists_twist_refresh_mitigates_defect : ∀ {r : ℝ} (hr : 0 < r) (hr₁ : r < 1),
+  ∃ C q,
+    ∃ (hq : Function.Surjective q),
+      ∃ H,
+        ∃ (hp : ∀ (b : Bool), 0 < H b),
+          Hstar.ReversibleChain.sumFiber q ((C.twist (H ∘ q) ⋯).kernel 2) true = 0 ∧
+            (¬∀ (y : Fin 3),
+                  ∑ x, (C.twist (H ∘ q) ⋯).mass x * C.twistBaseRefreshKernel q hq H hp r x y =
+                    (C.twist (H ∘ q) ⋯).mass y) ∧
+              0 < r * (1 - r) * ((C.quotient q hq).twist H hp).kernel (q 2) true ∧
+                r * (1 - r) * ((C.quotient q hq).twist H hp).kernel (q 2) true ≤
+                  ∑ y,
+                    ((C.twist (H ∘ q) ⋯).withRefresh q hq r ⋯ ⋯).kernel 2 y *
+                      Hstar.ReversibleChain.sumFiber q (((C.twist (H ∘ q) ⋯).withRefresh q hq r ⋯ ⋯).kernel y) true
+-/
+#guard_msgs in
+#check @Hstar.TwistExample.exists_twist_refresh_mitigates_defect
+/--
+info: 'Hstar.TwistExample.exists_twist_refresh_mitigates_defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TwistExample.exists_twist_refresh_mitigates_defect
 /--
 info: Hstar.Diffusion.DecisionGuidance.padded_reduces : ∀ (n : ℕ) (t : Hstar.Term),
   Hstar.Reduces (Hstar.Diffusion.DecisionGuidance.padded n t) t
@@ -1480,6 +1809,89 @@ info: 'Hstar.Diffusion.GrammarWeights.behavioralLoss_sub_of_le' depends on axiom
 -/
 #guard_msgs in
 #print axioms Hstar.Diffusion.GrammarWeights.behavioralLoss_sub_of_le
+/--
+info: Hstar.Observation.Behavior.lhsAccepts_probeJoin : ∀ (c1 c2 : Hstar.Term) (x : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.lhsAccepts (Hstar.Observation.Behavior.probeJoin c1 c2) x ↔
+    Hstar.Observation.Behavior.lhsAccepts c1 x ∨ Hstar.Observation.Behavior.lhsAccepts c2 x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.lhsAccepts_probeJoin
+/--
+info: 'Hstar.Observation.Behavior.lhsAccepts_probeJoin' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.lhsAccepts_probeJoin
+/--
+info: Hstar.Observation.Behavior.lhsAccepts_binaryPool : ∀ (m : ℕ) (ps : Fin (2 ^ m) → Hstar.Term)
+  (x : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.lhsAccepts (Hstar.Observation.Behavior.binaryPool m ps) x ↔
+    ∃ i, Hstar.Observation.Behavior.lhsAccepts (ps i) x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.lhsAccepts_binaryPool
+/--
+info: 'Hstar.Observation.Behavior.lhsAccepts_binaryPool' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.lhsAccepts_binaryPool
+/--
+info: Hstar.Observation.Behavior.adaptiveBisect_correct : ∀ (m : ℕ) (ps : Fin (2 ^ m) → Hstar.Term)
+  (x : Hstar.Observation.Behavior) (oracle : Hstar.Term → Bool),
+  (∀ (c : Hstar.Term), oracle c = true ↔ Hstar.Observation.Behavior.lhsAccepts c x) →
+    (∃ i, Hstar.Observation.Behavior.lhsAccepts (ps i) x) →
+      Hstar.Observation.Behavior.lhsAccepts (ps (Hstar.Observation.Behavior.adaptiveBisect m ps oracle).1) x ∧
+        (Hstar.Observation.Behavior.adaptiveBisect m ps oracle).2 = m
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.adaptiveBisect_correct
+/--
+info: 'Hstar.Observation.Behavior.adaptiveBisect_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.adaptiveBisect_correct
+/--
+info: Hstar.Observation.Behavior.lhsAccepts_nestedPairProbe : ∀ (n m : ℕ),
+  Hstar.Observation.Behavior.lhsAccepts (Hstar.Observation.Behavior.nestedPairProbe n)
+      (Hstar.Observation.Behavior.nestedPair m) ↔
+    n < m
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.lhsAccepts_nestedPairProbe
+/--
+info: 'Hstar.Observation.Behavior.lhsAccepts_nestedPairProbe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.lhsAccepts_nestedPairProbe
+/--
+info: @Hstar.Diffusion.GrammarWeights.passive_sq_barrier_vs_adaptive_bisection : ∀ {G : Hstar.Diffusion.GrammarWeights},
+  4 * G.app * G.leafWeight ≤ 1 →
+    ∀ (k : ℕ),
+      (∃ n ≤ 2 * (Hstar.Term.depthTerms k).card,
+          (∀ (query : Hstar.Term → Bool → ℝ),
+              (∀ (c : Hstar.Term) (b : Bool), query c b ∈ Set.Icc 0 1) →
+                |G.probeQuery query (Hstar.Observation.Behavior.nestedPair n) -
+                      G.probeQuery query (Hstar.Observation.Behavior.nestedPair (n + 1))| ≤
+                  2 * G.leafWeight / G.totalWeight * (4 * G.app * G.leafWeight) ^ (k + 1)) ∧
+            ¬Hstar.Observation.Behavior.lhsAccepts (Hstar.Observation.Behavior.nestedPairProbe n)
+                  (Hstar.Observation.Behavior.nestedPair n) ∧
+              Hstar.Observation.Behavior.lhsAccepts (Hstar.Observation.Behavior.nestedPairProbe n)
+                  (Hstar.Observation.Behavior.nestedPair (n + 1)) ∧
+                (Hstar.Observation.Behavior.nestedPairProbe n).appCount = 11 * n + 5) ∧
+        ∀ (m : ℕ) (ps : Fin (2 ^ m) → Hstar.Term) (x : Hstar.Observation.Behavior) (oracle : Hstar.Term → Bool),
+          (∀ (c : Hstar.Term), oracle c = true ↔ Hstar.Observation.Behavior.lhsAccepts c x) →
+            (∃ i, Hstar.Observation.Behavior.lhsAccepts (ps i) x) →
+              Hstar.Observation.Behavior.lhsAccepts (ps (Hstar.Observation.Behavior.adaptiveBisect m ps oracle).1) x ∧
+                (Hstar.Observation.Behavior.adaptiveBisect m ps oracle).2 = m
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.passive_sq_barrier_vs_adaptive_bisection
+/--
+info: 'Hstar.Diffusion.GrammarWeights.passive_sq_barrier_vs_adaptive_bisection' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.passive_sq_barrier_vs_adaptive_bisection
 /--
 info: @Hstar.ReversibleChain.tilt_kernel_eq_of_loss_le : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
   (loss : α → ℝ) {x y : α}, x ≠ y → loss y ≤ loss x → (C.tilt loss).kernel x y = C.kernel x y
