@@ -64,13 +64,11 @@ instances to the SKJO model (`OracleTransfer.lean` already covers
 identities, monotonicity, Y/V induction, BOT/TOP reflection, SEMI/BOOL
 cases, finite-type case splits, and type extensionality).
 
-**Q8 (subtest oracle).** Define the dissertation's `O {s} {t}` from `QLESS`
-and `each`, and prove its pass, fail, error, and typing rules (pointwise
-extensionality `embed_le_osem_iff` is already proved).
-
 **Q9 (strength).** Reduce well-foundedness of computable trees to
 `qlessTable` (Pi-1-1 hardness) and establish the Pi-1-1 upper bound /
-Delta-1-1 characterization.
+Delta-1-1 characterization. `mem_qlessTable_iff_forall_follows_closed`
+reduces the upper bound to the arithmetic of the finite-witness closure
+condition.
 
 ## Separate open questions
 

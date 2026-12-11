@@ -36,6 +36,14 @@ Future-work foundation for adding extensional codes and a reflection oracle
   evaluation, quoted application, and iterated quoting on the extensional
   codes of pure behaviors are `meaning_eval_QT`, `meaning_qapp_of_eq`, and
   `meaning_quoteCode_of_eq`.
+- **Subtest oracle (`Hstar/SubtestOracle.lean`):** `subtestOperator_type`
+  checks the curried code-to-code-to-semiboolean type on joint-model terms.
+  On extensional quotes of pure tests, `subtestOracle_pass_iff`,
+  `subtestOracle_fail_iff`, and `subtestOracle_error_iff` give the exact
+  verdicts. An error at a passing input takes precedence over a failure
+  at another input, and a malformed code on either side gives an error.
+  `meaning_quotedNot` interchanges pass and failure on quoted verdicts and
+  preserves error.
 - **The stratified oracle (`Hstar/QLess.lean`):** `qlessTable` is the least
   fixed point of `R ↦ {(a, m) | embed a ≤ sem R m}`, monotone because `a` is
   oracle-free. `QLESS` decides H\* order on oracle-free right sides
@@ -52,6 +60,6 @@ Future-work foundation for adding extensional codes and a reflection oracle
 
 ## Remaining work
 
-Open tasks (`Q6` remaining theory instances, `Q8` subtest oracle `O`, and
-`Q9` Pi-1-1 / Delta-1-1 strength) are
+Open tasks (`Q6` remaining theory instances and `Q9` Pi-1-1 / Delta-1-1
+strength) are
 tracked in [todo.md](todo.md#quoting-and-the-oracle).

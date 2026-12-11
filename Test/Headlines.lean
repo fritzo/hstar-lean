@@ -12713,6 +12713,76 @@ info: 'Hstar.TestingLogic.checked_identity_apply' depends on axioms: [propext, C
 #guard_msgs in
 #print axioms Hstar.TestingLogic.checked_identity_apply
 /--
+info: @Hstar.TestingLogic.each_pass_iff : ∀ {s t : Hstar.Observation.Behavior},
+  Hstar.TestingLogic.IsTest s →
+    Hstar.TestingLogic.IsTest t →
+      (Hstar.PlotkinFlat.each.app (Hstar.TestingLogic.testAnd s t) = Hstar.Algebra.denote Hstar.Term.identity ↔
+        (∃ c,
+            Hstar.TestingLogic.Passes s (Hstar.PlotkinFlat.quote c) ∧
+              Hstar.TestingLogic.Passes t (Hstar.PlotkinFlat.quote c)) ∧
+          ∀ (c : Hstar.Term), (Hstar.TestingLogic.testAnd s t).app (Hstar.PlotkinFlat.quote c) ≠ ⊤)
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.each_pass_iff
+/--
+info: 'Hstar.TestingLogic.each_pass_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.each_pass_iff
+/--
+info: @Hstar.TestingLogic.Testable.prodType_fixed_iff : ∀ {a b x : Hstar.Observation.Behavior},
+  Hstar.TypeConstruction.IsClosure a →
+    Hstar.TypeConstruction.IsClosure b →
+      ((Hstar.TestingLogic.Testable.prodType a b).app x = x ↔
+        x = ⊤ ∨ ∃ u v, x = Hstar.Algebra.pair u v ∧ a.app u = u ∧ b.app v = v)
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.Testable.prodType_fixed_iff
+/--
+info: 'Hstar.TestingLogic.Testable.prodType_fixed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.Testable.prodType_fixed_iff
+/--
+info: @Hstar.TestingLogic.Testable.sumType_fixed_iff : ∀ {a b x : Hstar.Observation.Behavior},
+  Hstar.TypeConstruction.IsClosure a →
+    Hstar.TypeConstruction.IsClosure b →
+      ((Hstar.TestingLogic.Testable.sumType a b).app x = x ↔
+        x = ⊤ ∨ x = ⊥ ∨ (∃ u, x = u.inl ∧ a.app u = u) ∨ ∃ v, x = v.inr ∧ b.app v = v)
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.Testable.sumType_fixed_iff
+/--
+info: 'Hstar.TestingLogic.Testable.sumType_fixed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.Testable.sumType_fixed_iff
+/--
+info: @Hstar.TestingLogic.Testable.maybeType_fixed_iff : ∀ {a x : Hstar.Observation.Behavior},
+  Hstar.TypeConstruction.IsClosure a →
+    ((Hstar.TestingLogic.Testable.maybeType a).app x = x ↔
+      x = ⊤ ∨ x = ⊥ ∨ x = Hstar.Algebra.denote Hstar.Term.k ∨ ∃ v, x = v.inr ∧ a.app v = v)
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.Testable.maybeType_fixed_iff
+/--
+info: 'Hstar.TestingLogic.Testable.maybeType_fixed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.Testable.maybeType_fixed_iff
+/--
+info: Hstar.TestingLogic.Testable.nat_total_iff : ∀ (x : Hstar.Observation.Behavior),
+  Hstar.TestingLogic.Testable.natType.app x = x ∧ Hstar.TestingLogic.Passes Hstar.TestingLogic.Testable.natTest x ↔
+    ∃ n, x = Hstar.TestingLogic.Testable.numeral n
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.Testable.nat_total_iff
+/--
+info: 'Hstar.TestingLogic.Testable.nat_total_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.Testable.nat_total_iff
+/--
 info: @Hstar.TestingLogic.test_identity_le_iff_converges : ∀ {t : Hstar.Term},
   Hstar.TestingLogic.IsTest (Hstar.Algebra.denote t) →
     ∀ (x : Hstar.Term),
@@ -14065,6 +14135,97 @@ info: 'Hstar.JointOracle.meaning_quoteCode_of_eq' depends on axioms: [propext, C
 -/
 #guard_msgs in
 #print axioms Hstar.JointOracle.meaning_quoteCode_of_eq
+/--
+info: Hstar.JointOracle.subtestOperator_type : Hstar.JointOracle.meaning
+    ((Hstar.Observation.OTerm.const
+          (Hstar.TypeConstruction.arrow Hstar.Quoting.CODE
+            (Hstar.TypeConstruction.arrow Hstar.Quoting.CODE Hstar.Observation.Behavior.rawSemi))).app
+      Hstar.JointOracle.subtestOperator) =
+  Hstar.JointOracle.meaning Hstar.JointOracle.subtestOperator
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.subtestOperator_type
+/--
+info: 'Hstar.JointOracle.subtestOperator_type' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.subtestOperator_type
+/--
+info: @Hstar.JointOracle.subtestOracle_pass_iff : ∀ {s t : Hstar.Observation.Behavior},
+  Hstar.TestingLogic.IsTest s →
+    Hstar.TestingLogic.IsTest t →
+      (Hstar.JointOracle.meaning
+            (Hstar.JointOracle.subtestOracle (Hstar.JointOracle.quoted s) (Hstar.JointOracle.quoted t)) =
+          Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ↔
+        Hstar.TestingLogic.Subtest s t)
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.subtestOracle_pass_iff
+/--
+info: 'Hstar.JointOracle.subtestOracle_pass_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.subtestOracle_pass_iff
+/--
+info: @Hstar.JointOracle.subtestOracle_error_iff : ∀ {s t : Hstar.Observation.Behavior},
+  Hstar.TestingLogic.IsTest s →
+    Hstar.TestingLogic.IsTest t →
+      (Hstar.JointOracle.meaning
+            (Hstar.JointOracle.subtestOracle (Hstar.JointOracle.quoted s) (Hstar.JointOracle.quoted t)) =
+          Hstar.Observation.Completion.embed ⊤ ↔
+        Hstar.JointOracle.SubtestError s t)
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.subtestOracle_error_iff
+/--
+info: 'Hstar.JointOracle.subtestOracle_error_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.subtestOracle_error_iff
+/--
+info: @Hstar.JointOracle.subtestOracle_fail_iff : ∀ {s t : Hstar.Observation.Behavior},
+  Hstar.TestingLogic.IsTest s →
+    Hstar.TestingLogic.IsTest t →
+      (Hstar.JointOracle.meaning
+            (Hstar.JointOracle.subtestOracle (Hstar.JointOracle.quoted s) (Hstar.JointOracle.quoted t)) =
+          Hstar.Observation.Completion.embed ⊥ ↔
+        Hstar.JointOracle.SubtestFailure s t ∧ ¬Hstar.JointOracle.SubtestError s t)
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.subtestOracle_fail_iff
+/--
+info: 'Hstar.JointOracle.subtestOracle_fail_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.subtestOracle_fail_iff
+/--
+info: Hstar.JointOracle.meaning_quotedNot : ∀ (v : Hstar.TestingLogic.Verdict),
+  Hstar.JointOracle.meaning (Hstar.JointOracle.quotedNot (Hstar.JointOracle.quoted v.val)) =
+    Hstar.Observation.Completion.embed
+      (match v with
+      | Hstar.TestingLogic.Verdict.fail => Hstar.Algebra.denote Hstar.Term.identity
+      | Hstar.TestingLogic.Verdict.pass => ⊥
+      | Hstar.TestingLogic.Verdict.error => ⊤)
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.meaning_quotedNot
+/--
+info: 'Hstar.JointOracle.meaning_quotedNot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.meaning_quotedNot
+/--
+info: Hstar.QLess.mem_qlessTable_iff_forall_follows_closed : ∀ (p : Hstar.Term × Hstar.Term),
+  p ∈ Hstar.QLess.qlessTable ↔
+    ∀ (R : Hstar.QLess.Table), (∀ (q : Hstar.Term × Hstar.Term), Hstar.QLess.Follows R q → q ∈ R) → p ∈ R
+-/
+#guard_msgs in
+#check @Hstar.QLess.mem_qlessTable_iff_forall_follows_closed
+/--
+info: 'Hstar.QLess.mem_qlessTable_iff_forall_follows_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.mem_qlessTable_iff_forall_follows_closed
 /--
 info: Hstar.QLess.unstratifiedStep_ne : ∀ (R : Hstar.QLess.Table), Hstar.QLess.unstratifiedStep R ≠ R
 -/

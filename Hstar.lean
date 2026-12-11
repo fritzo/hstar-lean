@@ -384,6 +384,7 @@ public import Hstar.ProjectionNormalForms
 public import Hstar.PureRange
 public import Hstar.PureSequential
 public import Hstar.QLess
+public import Hstar.QLessInduction
 public import Hstar.Quoting
 public import Hstar.Reduction
 public import Hstar.RigidDepth
@@ -408,8 +409,12 @@ public import Hstar.ShapeWitnesses
 public import Hstar.Solvability
 public import Hstar.StrictPairCompleteness
 public import Hstar.StructuralReconstruction
+public import Hstar.SubtestOracle
 public import Hstar.Sum
 public import Hstar.Syntax
+public import Hstar.Testable
+public import Hstar.TestableAlgebraic
+public import Hstar.TestableNat
 public import Hstar.TestingChecks
 public import Hstar.TestingLogic
 public import Hstar.Tests.RobustContext

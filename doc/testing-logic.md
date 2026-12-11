@@ -37,6 +37,25 @@ guard t M    = \x. t x M
 `p` is a *test* when `TEST p = p`. `x` passes `t` when `t x = I`, fails when
 `t x = BOT`, and errors when `t x = TOP`.
 
+## Guarded equations and total data
+
+`TestingLogic.tested t m` is `λx. t x (m x)`. For tests, guarded equality
+and order are exactly the corresponding pointwise judgments on passing
+inputs (`guardedEq_iff` and `guardedLE_iff`). Subtesting means inclusion of
+passing inputs and is represented by `s = tested s t` (`subtest_iff`).
+This orientation preserves both failure verdicts of the antecedent.
+
+A `TestingLogic.Testable` consists of a closure, a test, and a proof
+that its total inhabitants are exactly the encoded values. The totality
+judgment requires both a fixed point of the closure and a passing test.
+The checked instances cover unit, Boolean, product, sum, optional values,
+and Scott natural numbers. `Testable.nat_total_iff` uses a finite
+unfolding of the numeral test to recover a finite natural number.
+
+`TestingLogic.each_pass_iff` says when enumerating codes yields a passing
+witness for two tests. Any code on which their conjunction errors gives
+the entire enumeration the error verdict.
+
 ## Conjectures
 
 **TL1 (tests). Proved: `TestingLogic.isClosure_testType`,
