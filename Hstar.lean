@@ -309,6 +309,8 @@ public import Hstar.JointStrictness
 public import Hstar.LambdaErasure
 public import Hstar.LambdaKappa
 public import Hstar.LambdaKappa.Eager
+public import Hstar.LambdaKappa.EagerCappedGrowth
+public import Hstar.LambdaKappa.EagerTermination
 public import Hstar.LambdaKappa.EagerDeterminism
 public import Hstar.LambdaKappa.EagerJoinBound
 public import Hstar.LambdaKappa.EagerWidth

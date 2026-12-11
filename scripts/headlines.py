@@ -28,6 +28,8 @@ SECTIONS = [
         "Hstar.LambdaKappa.not_eagerBuild_delta_self",
         "Hstar.LambdaKappa.EagerBuild.joinCount_le",
         "Hstar.LambdaKappa.EagerBuild.nodes_le_atoms_square",
+        "Hstar.LambdaKappa.eagerBuild_atoms_joinFree",
+        "Hstar.LambdaKappa.eager_capped_exponential",
         "Hstar.LambdaKappa.nodes_substZero",
         "Hstar.LambdaKappa.nodes_beta_lt",
         "Hstar.LambdaKappa.nodes_substZero_le_of_complexity",

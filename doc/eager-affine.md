@@ -55,6 +55,18 @@ where `env` assigns a behavior to each free index.
   the upper bound gives quadratic worst-case growth for completed builds.
   [Quadratic upper bound](../Hstar/LambdaKappa/EagerJoinBound.lean)
 
+- `eagerBuild_atoms_joinFree` constructs a finite build for every
+  join-free atoms-only input. The lexicographic measure first counts nodes,
+  then sums the node counts of all lambda bodies. The second component
+  decreases when a size-preserving beta rule moves into a lambda body.
+  [Join-free termination](../Hstar/LambdaKappa/EagerTermination.lean)
+- With a fixed cap that admits the affine applications of indices zero to
+  one and one to two, `eager_capped_exponential` grows from `10 * k + 5`
+  nodes to `4 * 2^k + 1` in a completed build. Each stage substitutes
+  two small applications for two variables. The expanded output has a
+  cover of just `k + 5` scoped subterms, so this example can be shared
+  in linear space. [Capped exponential growth](../Hstar/LambdaKappa/EagerCappedGrowth.lean)
+
 ## Open proof obligations
 
 - Establish that every finite scoped input admits an `EagerBuild`

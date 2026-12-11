@@ -167,6 +167,33 @@ info: 'Hstar.LambdaKappa.EagerBuild.nodes_le_atoms_square' depends on axioms: [p
 #guard_msgs in
 #print axioms Hstar.LambdaKappa.EagerBuild.nodes_le_atoms_square
 /--
+info: @Hstar.LambdaKappa.eagerBuild_atoms_joinFree : ∀ {n : ℕ} (t : Hstar.LambdaKappa n),
+  t.joinCount = 0 → ∃ u, Hstar.LambdaKappa.EagerBuild (fun {n} => Hstar.LambdaKappa.atomsOnly) t u
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.eagerBuild_atoms_joinFree
+/--
+info: 'Hstar.LambdaKappa.eagerBuild_atoms_joinFree' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.eagerBuild_atoms_joinFree
+/--
+info: Hstar.LambdaKappa.eager_capped_exponential : ∀ (w : Hstar.LambdaKappa.Weights) {cap : ℕ},
+  w.app + 2 * w.varZero + 3 * w.varSucc ≤ cap →
+    ∀ (k : ℕ),
+      ∃ t u,
+        Hstar.LambdaKappa.EagerBuild (fun {n} => Hstar.LambdaKappa.cappedAffineCopy w cap) t u ∧
+          t.nodes = 10 * k + 5 ∧
+            u.nodes = 4 * 2 ^ k + 1 ∧ ∃ cover, cover.length = k + 5 ∧ ∀ v ∈ u.scopedSubterms, v ∈ cover
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.eager_capped_exponential
+/--
+info: 'Hstar.LambdaKappa.eager_capped_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.eager_capped_exponential
+/--
 info: @Hstar.LambdaKappa.nodes_substZero : ∀ {n : ℕ} (body : Hstar.LambdaKappa (n + 1)) (a : Hstar.LambdaKappa n),
   (body.substZero a).nodes = body.nodes + Hstar.LambdaKappa.varCount 0 body * (a.nodes - 1)
 -/
