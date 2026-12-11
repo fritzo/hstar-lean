@@ -64,9 +64,6 @@ instances to the SKJO model (`OracleTransfer.lean` already covers
 identities, monotonicity, Y/V induction, BOT/TOP reflection, SEMI/BOOL
 cases, finite-type case splits, and type extensionality).
 
-**Q7b (joint model).** Complete `QLESS` and `NORM` together as a pair of
-approximant families.
-
 **Q8 (subtest oracle).** Define the dissertation's `O {s} {t}` from `QLESS`
 and `each`, and prove its pass, fail, error, and typing rules (pointwise
 extensionality `embed_le_osem_iff` is already proved).

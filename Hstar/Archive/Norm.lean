@@ -17,8 +17,8 @@ compute the extensional comonad operations:
 * `QAPP_H_QT`: `QAPP_H (QT f) (QT x) = QT (f x)`;
 * `QUOTE_H_QT`: `QUOTE_H (QT x) = QT (QT x)`.
 
-Here `NORM` is the only completed constant. A joint model with QLESS can
-complete the pair of both approximant families.
+This module treats `NORM` as a standalone constant. `Hstar.JointOracle`
+combines its approximants with those of the comparison oracle `QLESS`.
 -/
 
 @[expose] public noncomputable section

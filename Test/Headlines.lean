@@ -12637,6 +12637,82 @@ info: 'Hstar.TestingLogic.guard_cases' depends on axioms: [propext, Classical.ch
 #guard_msgs in
 #print axioms Hstar.TestingLogic.guard_cases
 /--
+info: @Hstar.TestingLogic.subtest_iff : ∀ {s t : Hstar.Observation.Behavior},
+  Hstar.TestingLogic.IsTest s →
+    (Hstar.TestingLogic.Subtest s t ↔
+      ∀ (x : Hstar.Observation.Behavior), Hstar.TestingLogic.Passes s x → Hstar.TestingLogic.Passes t x)
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.subtest_iff
+/--
+info: 'Hstar.TestingLogic.subtest_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.subtest_iff
+/--
+info: @Hstar.TestingLogic.guardedLE_iff : ∀ {t m n : Hstar.Observation.Behavior},
+  Hstar.TestingLogic.IsTest t →
+    (Hstar.TestingLogic.GuardedLE t m n ↔
+      ∀ (x : Hstar.Observation.Behavior), Hstar.TestingLogic.Passes t x → m.app x ≤ n.app x)
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.guardedLE_iff
+/--
+info: 'Hstar.TestingLogic.guardedLE_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.guardedLE_iff
+/--
+info: @Hstar.TestingLogic.guardedEq_iff : ∀ {t m n : Hstar.Observation.Behavior},
+  Hstar.TestingLogic.IsTest t →
+    (Hstar.TestingLogic.GuardedEq t m n ↔
+      ∀ (x : Hstar.Observation.Behavior), Hstar.TestingLogic.Passes t x → m.app x = n.app x)
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.guardedEq_iff
+/--
+info: 'Hstar.TestingLogic.guardedEq_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.guardedEq_iff
+/--
+info: @Hstar.TestingLogic.GuardedEq.weaken : ∀ {s t m n : Hstar.Observation.Behavior},
+  Hstar.TestingLogic.IsTest s →
+    Hstar.TestingLogic.IsTest t →
+      Hstar.TestingLogic.Subtest s t → Hstar.TestingLogic.GuardedEq t m n → Hstar.TestingLogic.GuardedEq s m n
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.GuardedEq.weaken
+/--
+info: 'Hstar.TestingLogic.GuardedEq.weaken' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.GuardedEq.weaken
+/--
+info: Hstar.TestingLogic.isClosure_checked : ∀ (a c : Hstar.Observation.Behavior),
+  Hstar.TypeConstruction.IsClosure (Hstar.TestingLogic.checked a c)
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.isClosure_checked
+/--
+info: 'Hstar.TestingLogic.isClosure_checked' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.isClosure_checked
+/--
+info: @Hstar.TestingLogic.checked_identity_apply : ∀ {c : Hstar.Observation.Behavior},
+  Hstar.TestingLogic.IsCheck c →
+    ∀ (x : Hstar.Observation.Behavior),
+      (Hstar.TestingLogic.checked (Hstar.Algebra.denote Hstar.Term.identity) c).app x = (c.app x).app x
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.checked_identity_apply
+/--
+info: 'Hstar.TestingLogic.checked_identity_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.checked_identity_apply
+/--
 info: @Hstar.TestingLogic.test_identity_le_iff_converges : ∀ {t : Hstar.Term},
   Hstar.TestingLogic.IsTest (Hstar.Algebra.denote t) →
     ∀ (x : Hstar.Term),
@@ -13937,6 +14013,58 @@ info: 'Hstar.Norm.QUOTE_H_QT' depends on axioms: [propext, Classical.choice, Quo
 -/
 #guard_msgs in
 #print axioms Hstar.Norm.QUOTE_H_QT
+/--
+info: Hstar.JointOracle.meaning_qless : ∀ (x y : Hstar.Observation.Behavior),
+  Hstar.JointOracle.meaning
+      (Hstar.JointOracle.qless (Hstar.Observation.OTerm.const x) (Hstar.Observation.OTerm.const y)) =
+    Hstar.QLess.QLESS x y
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.meaning_qless
+/--
+info: 'Hstar.JointOracle.meaning_qless' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.meaning_qless
+/--
+info: Hstar.JointOracle.meaning_eval_QT : ∀ (x : Hstar.Observation.Behavior),
+  Hstar.JointOracle.meaning (Hstar.JointOracle.eval (Hstar.Observation.OTerm.const (Hstar.Quoting.QT x))) =
+    Hstar.Observation.Completion.embed x
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.meaning_eval_QT
+/--
+info: 'Hstar.JointOracle.meaning_eval_QT' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.meaning_eval_QT
+/--
+info: @Hstar.JointOracle.meaning_qapp_of_eq : ∀ {u v : Hstar.Observation.OTerm} {f x : Hstar.Observation.Behavior},
+  Hstar.JointOracle.meaning u = Hstar.Observation.Completion.embed (Hstar.Quoting.QT f) →
+    Hstar.JointOracle.meaning v = Hstar.Observation.Completion.embed (Hstar.Quoting.QT x) →
+      Hstar.JointOracle.meaning (Hstar.JointOracle.qapp u v) =
+        Hstar.Observation.Completion.embed (Hstar.Quoting.QT (f.app x))
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.meaning_qapp_of_eq
+/--
+info: 'Hstar.JointOracle.meaning_qapp_of_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.meaning_qapp_of_eq
+/--
+info: @Hstar.JointOracle.meaning_quoteCode_of_eq : ∀ {u : Hstar.Observation.OTerm} {x : Hstar.Observation.Behavior},
+  Hstar.JointOracle.meaning u = Hstar.Observation.Completion.embed (Hstar.Quoting.QT x) →
+    Hstar.JointOracle.meaning (Hstar.JointOracle.quoteCode u) =
+      Hstar.Observation.Completion.embed (Hstar.Quoting.QT (Hstar.Quoting.QT x))
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.meaning_quoteCode_of_eq
+/--
+info: 'Hstar.JointOracle.meaning_quoteCode_of_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.meaning_quoteCode_of_eq
 /--
 info: Hstar.QLess.unstratifiedStep_ne : ∀ (R : Hstar.QLess.Table), Hstar.QLess.unstratifiedStep R ≠ R
 -/

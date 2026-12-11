@@ -314,6 +314,7 @@ public import Hstar.Hereditary.TypedSpines
 public import Hstar.Hereditary.VariableRepair
 public import Hstar.IgnoredMasks
 public import Hstar.JoinedHeadSpine
+public import Hstar.JointOracle
 public import Hstar.JointStrictness
 public import Hstar.LambdaErasure
 public import Hstar.LambdaKappa
@@ -409,6 +410,7 @@ public import Hstar.StrictPairCompleteness
 public import Hstar.StructuralReconstruction
 public import Hstar.Sum
 public import Hstar.Syntax
+public import Hstar.TestingChecks
 public import Hstar.TestingLogic
 public import Hstar.Tests.RobustContext
 public import Hstar.Tests.RuntimeShapes

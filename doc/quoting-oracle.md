@@ -29,6 +29,13 @@ Future-work foundation for adding extensional codes and a reflection oracle
   semantics `osem X t` for a constant given by a directed family `X` of
   definable approximants in the completed observation order, proved to be a
   precongruence agreeing with contextual preorder (`osem_le_iff_contextual`).
+- **Joint completion (`Hstar/JointOracle.lean`):** the comparison and
+  normalization approximants vary independently in a single directed
+  family of pairs (`OTerm.directed_pairApprox`). Projecting either
+  constant preserves its standalone semantics. The joint meanings of
+  evaluation, quoted application, and iterated quoting on the extensional
+  codes of pure behaviors are `meaning_eval_QT`, `meaning_qapp_of_eq`, and
+  `meaning_quoteCode_of_eq`.
 - **The stratified oracle (`Hstar/QLess.lean`):** `qlessTable` is the least
   fixed point of `R ↦ {(a, m) | embed a ≤ sem R m}`, monotone because `a` is
   oracle-free. `QLESS` decides H\* order on oracle-free right sides
@@ -45,6 +52,6 @@ Future-work foundation for adding extensional codes and a reflection oracle
 
 ## Remaining work
 
-Open tasks (`Q6` remaining theory instances, `Q7b` joint `QLESS`/`NORM`
-model, `Q8` subtest oracle `O`, and `Q9` Pi-1-1 / Delta-1-1 strength) are
+Open tasks (`Q6` remaining theory instances, `Q8` subtest oracle `O`, and
+`Q9` Pi-1-1 / Delta-1-1 strength) are
 tracked in [todo.md](todo.md#quoting-and-the-oracle).

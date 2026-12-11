@@ -429,4 +429,100 @@ theorem guard_cases {t : Behavior} (ht : IsTest t) (m x : Behavior) :
   · exact Or.inr (Or.inl ⟨h, guard_pass h m⟩)
   · exact Or.inr (Or.inr ⟨h, guard_error h m⟩)
 
+/-! ## Tested abstraction and subtesting -/
+
+/-- A test passes at `x` when its verdict there is the identity. -/
+def Passes (t x : Behavior) : Prop := app t x = I
+
+/-- Tested abstraction with variable body `m`: `\x. t x (m x)`. -/
+def tested (t m : Behavior) : Behavior := app (app (Algebra.denote .s) t) m
+
+theorem tested_apply (t m x : Behavior) : app (tested t m) x = app (app t x) (app m x) := by
+  exact Algebra.s_apply t m x
+
+/-- Subtesting compares passing inputs. Application by the left verdict
+preserves its own failure and error. -/
+def Subtest (s t : Behavior) : Prop := s = tested s t
+
+theorem subtest_iff {s t : Behavior} (hs : IsTest s) :
+    Subtest s t ↔ ∀ x, Passes s x → Passes t x := by
+  constructor
+  · intro h x hx
+    have he := congrArg (fun f => app f x) h
+    rw [tested_apply, show app s x = I from hx, Observation.Behavior.identity_apply] at he
+    exact he.symm
+  · intro h
+    apply ext
+    intro x
+    rw [tested_apply]
+    rcases hs.isSemi x with hx | hx | hx
+    · rw [hx, bot_apply]
+    · rw [hx, Observation.Behavior.identity_apply, show app t x = I from h x hx]
+    · rw [hx, top_apply]
+
+theorem Subtest.refl {t : Behavior} (ht : IsTest t) : Subtest t t :=
+  (subtest_iff ht).mpr fun _ h => h
+
+theorem Subtest.trans {r s t : Behavior} (hr : IsTest r) (hs : IsTest s)
+    (hrs : Subtest r s) (hst : Subtest s t) : Subtest r t :=
+  (subtest_iff hr).mpr fun x hx => (subtest_iff hs).mp hst x ((subtest_iff hr).mp hrs x hx)
+
+theorem subtest_bot_top : Subtest (⊥ : Behavior) TOP ∧ Subtest TOP ⊥ ∧ (⊥ : Behavior) ≠ TOP := by
+  refine ⟨?_, ?_, Observation.Behavior.bot_ne_top⟩
+  · apply ext
+    intro x
+    rw [tested_apply, bot_apply, bot_apply]
+  · apply ext
+    intro x
+    rw [tested_apply, top_apply, top_apply]
+
+/-- Guarded comparison of two bodies, with a common test. -/
+def GuardedLE (t m n : Behavior) : Prop := tested t m ≤ tested t n
+
+/-- Guarded equality of two bodies, with a common test. -/
+def GuardedEq (t m n : Behavior) : Prop := tested t m = tested t n
+
+theorem guardedLE_iff {t m n : Behavior} (ht : IsTest t) :
+    GuardedLE t m n ↔ ∀ x, Passes t x → app m x ≤ app n x := by
+  constructor
+  · intro h x hx
+    have he := app_mono h (le_refl x)
+    rw [tested_apply, tested_apply, show app t x = I from hx,
+      Observation.Behavior.identity_apply, Observation.Behavior.identity_apply] at he
+    exact he
+  · intro h
+    apply Algebra.le_of_app_le
+    intro x
+    change app (tested t m) x ≤ app (tested t n) x
+    rw [tested_apply, tested_apply]
+    rcases ht.isSemi x with hx | hx | hx
+    · simp only [hx, bot_apply, le_refl]
+    · simpa only [hx, Observation.Behavior.identity_apply] using h x hx
+    · simp only [hx, top_apply, le_refl]
+
+theorem guardedEq_iff {t m n : Behavior} (ht : IsTest t) :
+    GuardedEq t m n ↔ ∀ x, Passes t x → app m x = app n x := by
+  constructor
+  · intro h x hx
+    exact ((guardedLE_iff ht).mp h.le x hx).antisymm
+      ((guardedLE_iff ht).mp h.ge x hx)
+  · intro h
+    exact ((guardedLE_iff ht).mpr fun x hx => (h x hx).le).antisymm
+      ((guardedLE_iff ht).mpr fun x hx => (h x hx).ge)
+
+theorem GuardedLE.weaken {s t m n : Behavior} (hs : IsTest s) (ht : IsTest t)
+    (hst : Subtest s t) (h : GuardedLE t m n) : GuardedLE s m n :=
+  (guardedLE_iff hs).mpr fun x hx => (guardedLE_iff ht).mp h x ((subtest_iff hs).mp hst x hx)
+
+theorem GuardedEq.weaken {s t m n : Behavior} (hs : IsTest s) (ht : IsTest t)
+    (hst : Subtest s t) (h : GuardedEq t m n) : GuardedEq s m n :=
+  (guardedEq_iff hs).mpr fun x hx => (guardedEq_iff ht).mp h x ((subtest_iff hs).mp hst x hx)
+
+theorem GuardedEq.app {t f g m n : Behavior} (ht : IsTest t)
+    (hf : GuardedEq t f g) (hm : GuardedEq t m n) :
+    GuardedEq t (tested f m) (tested g n) := by
+  apply (guardedEq_iff ht).mpr
+  intro x hx
+  rw [tested_apply, tested_apply, (guardedEq_iff ht).mp hf x hx, (guardedEq_iff ht).mp hm x hx]
+
 end Hstar.TestingLogic

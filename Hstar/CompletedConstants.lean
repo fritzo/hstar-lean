@@ -204,6 +204,15 @@ theorem osem_app_le [Nonempty ι] (hX : Directed (· ≤ ·) X) {f f' x x' : OTe
   rw [Completion.embed_le_iff]
   exact Behavior.app_mono (interp_mono hkl f') (interp_mono hjl x')
 
+theorem osem_app_congr [Nonempty ι] (hX : Directed (· ≤ ·) X) {f f' x x' : OTerm}
+    (hf : osem X f = osem X f') (hx : osem X x = osem X x') :
+    osem X (app f x) = osem X (app f' x') :=
+  (osem_app_le hX hf.le hx.le).antisymm (osem_app_le hX hf.ge hx.ge)
+
+theorem osem_app_const_const [Nonempty ι] (f x : Behavior) :
+    osem X (app (const f) (const x)) = Completion.embed (Behavior.app f x) := by
+  simp only [osem, interp, iSup_const]
+
 /-- The completed semantics is a precongruence. -/
 theorem osem_fill_le [Nonempty ι] (hX : Directed (· ≤ ·) X) {t u : OTerm} (h : osem X t ≤ osem X u)
     (c : Ctx) : osem X (c.fill t) ≤ osem X (c.fill u) := by
@@ -232,6 +241,70 @@ theorem osem_le_iff_contextual [Nonempty ι] (hX : Directed (· ≤ ·) X) (t u 
     have hc := h (Ctx.withArgs args)
     rw [Ctx.fill_withArgs, Ctx.fill_withArgs, converges_applyArgs, converges_applyArgs] at hc
     exact hc ht
+
+/-! ## Joint completion of two constants -/
+
+/-- Pack each pair of approximants into a Church pair. Terms in the joint
+model project the two constants, so both can use the existing context and
+transfer theorems. -/
+def pairApprox {κ : Sort*} (X : ι → Behavior) (Y : κ → Behavior) (i : PProd ι κ) : Behavior :=
+  Algebra.pair (X i.1) (Y i.2)
+
+theorem directed_pairApprox {κ : Sort*} {Y : κ → Behavior}
+    (hX : Directed (· ≤ ·) X) (hY : Directed (· ≤ ·) Y) :
+    Directed (· ≤ ·) (pairApprox X Y) := by
+  intro i j
+  obtain ⟨k, hik, hjk⟩ := hX i.1 j.1
+  obtain ⟨l, hil, hjl⟩ := hY i.2 j.2
+  exact ⟨⟨k, l⟩, Behavior.app_mono (Behavior.app_mono le_rfl hik) hil,
+    Behavior.app_mono (Behavior.app_mono le_rfl hjk) hjl⟩
+
+/-- Project the first completed constant. -/
+def oracleLeft : OTerm := .app .oracle (.const (Algebra.denote .k))
+
+/-- Project the second completed constant. -/
+def oracleRight : OTerm := .app .oracle (.const (Algebra.denote (.app .k .identity)))
+
+/-- Replace each use of the completed constant by a term. -/
+def replaceOracle (replacement : OTerm) : OTerm → OTerm
+  | .const b => .const b
+  | .oracle => replacement
+  | .app f x => .app (replaceOracle replacement f) (replaceOracle replacement x)
+
+theorem interp_replaceOracle (o : Behavior) (replacement t : OTerm) :
+    interp o (replaceOracle replacement t) = interp (interp o replacement) t := by
+  induction t with
+  | const b => rfl
+  | oracle => rfl
+  | app f x hf hx => simp only [replaceOracle, interp, hf, hx]
+
+theorem interp_oracleLeft (x y : Behavior) : interp (Algebra.pair x y) oracleLeft = x := by
+  change Algebra.app (Algebra.pair x y) (Algebra.denote .k) = x
+  rw [Algebra.pair, Algebra.pair_apply]
+  exact Behavior.k_apply x y
+
+theorem interp_oracleRight (x y : Behavior) : interp (Algebra.pair x y) oracleRight = y := by
+  change Algebra.app (Algebra.pair x y) Behavior.falseSelector = y
+  rw [Algebra.pair, Algebra.pair_apply]
+  exact Behavior.falseSelector_apply x y
+
+theorem osem_replaceOracleLeft {κ : Sort*} [Nonempty κ] (Y : κ → Behavior) (t : OTerm) :
+    osem (pairApprox X Y) (replaceOracle oracleLeft t) = osem X t := by
+  simp only [osem, interp_replaceOracle, pairApprox, interp_oracleLeft]
+  apply le_antisymm
+  · exact iSup_le fun i => le_iSup (fun j => Completion.embed (interp (X j) t)) i.1
+  · refine iSup_le fun i => ?_
+    exact le_iSup (fun j : PProd ι κ => Completion.embed (interp (X j.1) t))
+      ⟨i, Classical.arbitrary κ⟩
+
+theorem osem_replaceOracleRight {κ : Sort*} [Nonempty ι] (Y : κ → Behavior) (t : OTerm) :
+    osem (pairApprox X Y) (replaceOracle oracleRight t) = osem Y t := by
+  simp only [osem, interp_replaceOracle, pairApprox, interp_oracleRight]
+  apply le_antisymm
+  · exact iSup_le fun i => le_iSup (fun j => Completion.embed (interp (Y j) t)) i.2
+  · refine iSup_le fun i => ?_
+    exact le_iSup (fun j : PProd ι κ => Completion.embed (interp (Y j.2) t))
+      ⟨Classical.arbitrary ι, i⟩
 
 end OTerm
 
