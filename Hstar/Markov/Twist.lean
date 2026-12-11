@@ -1,6 +1,6 @@
 module
 
-public import Hstar.ForMathlib.MarkovDoob
+public import Hstar.Markov.Doob
 import Mathlib.Algebra.BigOperators.Field
 
 /-!

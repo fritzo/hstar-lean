@@ -1,8 +1,8 @@
 module
 
 public import Hstar.Diffusion.BehavioralMetric
-public import Hstar.ForMathlib.MarkovResistance
-import Hstar.ForMathlib.MarkovPathCapacity
+public import Hstar.Markov.Resistance
+import Hstar.Markov.PathCapacity
 
 /-!
 # Behavioral loss and tilted search

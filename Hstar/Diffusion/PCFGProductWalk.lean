@@ -2,8 +2,8 @@ module
 
 public import Hstar.Diffusion.PCFGWalk
 public import Hstar.Diffusion.ChurchProductWalk
-import Hstar.ForMathlib.MarkovComparison
-import Hstar.ForMathlib.MarkovMixing
+import Hstar.Markov.Comparison
+import Hstar.Markov.Mixing
 
 /-!
 # Grammar-weighted walks on Church tuples

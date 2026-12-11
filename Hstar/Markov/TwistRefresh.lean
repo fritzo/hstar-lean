@@ -1,10 +1,10 @@
 module
 
-public import Hstar.ForMathlib.MarkovCompression
-public import Hstar.ForMathlib.MarkovTwist
+public import Hstar.Markov.Compression
+public import Hstar.Markov.Twist
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Tactic.Positivity.Finset
-import Hstar.ForMathlib.MarkovTwistBoundary
+import Hstar.Markov.TwistBoundary
 
 /-!
 # Composing class twists with conditional refresh

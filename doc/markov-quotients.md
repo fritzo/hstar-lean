@@ -12,7 +12,7 @@ equivalence class, edits it, and classifies the result.
 `ReversibleChain.quotient_kernel` gives this transition formula. The quotient
 is itself a `ReversibleChain`. `quotient_comp` identifies successive quotients
 with the quotient by the composite surjection. An idempotent map gives a
-quotient with its fixed points as states. [Lean construction](../Hstar/ForMathlib/MarkovQuotient.lean)
+quotient with its fixed points as states. [Lean construction](../Hstar/Markov/Quotient.lean)
 
 ## Energy and target discovery
 
@@ -25,7 +25,7 @@ The Dirichlet form of two real functions \(f\) and \(g\) is
 The sum is over ordered state pairs, and the energy of \(f\) is
 \(\mathcal E(f,f)\). `quotient_dirichlet` equates the quotient form with the
 original form on functions pulled back along \(q\).
-[Lean energy identity](../Hstar/ForMathlib/MarkovQuotient.lean)
+[Lean energy identity](../Hstar/Markov/Quotient.lean)
 
 For a behavior observed through the class map, the stationary mean
 distance between consecutive states is unchanged by quotienting. It is
@@ -56,7 +56,7 @@ infinity, which covers a quotient with just one class.
 pullback. Thus every admissible quotient ratio is an original ratio, and the
 quotient infimum is at least as large. Via `quotient_comp` this comparison
 holds at each step of a sequence of surjections. The fixed-point quotient of
-an idempotent map gives the same inequalities. [Lean statements](../Hstar/ForMathlib/MarkovConstants.lean)
+an idempotent map gives the same inequalities. [Lean statements](../Hstar/Markov/Constants.lean)
 
 ## Class weights and conditioning
 
@@ -76,7 +76,7 @@ theorem `quotient_reweightOn` proves equality of the chains, including
 holding probabilities. `quotient_tilt` uses weight \(\exp(-\ell)\) for a
 real loss \(\ell\) on classes. `quotient_condition` keeps only the passing
 classes and their raw representatives and rejects proposed exits.
-[Lean reweighting and commutation](../Hstar/ForMathlib/MarkovTilt.lean)
+[Lean reweighting and commutation](../Hstar/Markov/Tilt.lean)
 
 If the original flow is bounded below by \(\delta\) times the product
 of stationary masses, reweighting preserves such a bound with coefficient
@@ -84,7 +84,7 @@ of stationary masses, reweighting preserves such a bound with coefficient
 hard conditioning \(M=1\) and \(Z\) is the original stationary mass of
 the passing set. The variance and entropy comparisons apply to the two
 reweighted chains. The hitting-time comparison applies when both
-first-step systems have solutions. [Lean coefficient bound](../Hstar/ForMathlib/MarkovTilt.lean)
+first-step systems have solutions. [Lean coefficient bound](../Hstar/Markov/Tilt.lean)
 
 ## Modified log-Sobolev and continuous-time relative entropy
 
@@ -98,7 +98,7 @@ For positive \(f\), the entropy production is
 divided by twice the entropy over positive \(f\) with positive entropy.
 If \(\alpha\) is the standard log-Sobolev constant used here and
 \(\lambda\) is the spectral gap, then \(2\alpha\le\rho_0\le\lambda\).
-[Lean hierarchy](../Hstar/ForMathlib/MarkovMLSI.lean) · [Bobkov–Tetali](https://www-users.cse.umn.edu/~bobko001/papers/2006_JTP_BT_Modified.pdf)
+[Lean hierarchy](../Hstar/Markov/MLSI.lean) · [Bobkov–Tetali](https://www-users.cse.umn.edu/~bobko001/papers/2006_JTP_BT_Modified.pdf)
 
 Quotienting increases \(\rho_0\). Metropolis reweighting by a positive
 likelihood between \(m\) and \(M\) preserves at least \(m/M\) times
@@ -107,7 +107,7 @@ the original constant. This uses the variational entropy cost
 scalar \(c=\mathbb E_p[f]\). If every off-diagonal stationary flow is at
 least \(\delta p(x)p(y)\), the modified constant is at least
 \(\delta/2\), independently of the smallest stationary mass.
-[Lean comparisons and independent-redraw bound](../Hstar/ForMathlib/MarkovMLSI.lean)
+[Lean comparisons and independent-redraw bound](../Hstar/Markov/MLSI.lean)
 
 For continuous time, write \(P_t=\exp(t(K-I))\), where \(K\) is the
 transition operator and \(I\) is the identity. At strictly positive
@@ -119,7 +119,7 @@ lower bound \(\rho\ge 0\) on \(\rho_0\). The discrete-time distinction
 already appears on the two-state deterministic flip. Its modified
 constant is at least one, and a positive nonconstant density retains
 its entropy after one step.
-[Lean semigroup, entropy decay and flip example](../Hstar/ForMathlib/MarkovBayesError.lean)
+[Lean semigroup, entropy decay and flip example](../Hstar/Markov/BayesError.lean)
 
 From a point start \(x\), the initial divergence is
 \(\log(1/p(x))\). A positive certified rate \(\rho\) gives time
@@ -129,7 +129,7 @@ total-variation estimate bounds the squared expectation bias by
 four times the squared absolute bound on the observable times the
 relative entropy. This applies to a finite grammar law tilted by
 the exponential of negative loss.
-[Lean posterior error and time certificate](../Hstar/ForMathlib/MarkovBayesError.lean) · [Finite grammar posterior](../Hstar/Diffusion/PCFGWalk.lean)
+[Lean posterior error and time certificate](../Hstar/Markov/BayesError.lean) · [Finite grammar posterior](../Hstar/Diffusion/PCFGWalk.lean)
 
 Along a factorized quotient with a loss that factors through the final
 classes, the coarser tilted law is the pushforward of the finer tilted
@@ -144,7 +144,7 @@ has the same stationary expectation as its pullback to the finer
 classes. A committor difference alone cannot
 force a strict reduction, since a stationary start already has a zero
 time certificate.
-[Lean factorized quotient and strict entropy improvement](../Hstar/ForMathlib/MarkovBayesError.lean)
+[Lean factorized quotient and strict entropy improvement](../Hstar/Markov/BayesError.lean)
 
 ## Bounded likelihoods
 
@@ -160,7 +160,7 @@ cancels in both ratios. The Lean theorems are
 when the loss is bounded between \(\ell_{\min}\) and \(\ell_{\max}\).
 With exact extrema, this is the exponential of minus the oscillation of
 \(\log w\), where oscillation means maximum minus minimum.
-[Lean perturbation bounds](../Hstar/ForMathlib/MarkovTilt.lean) · [Holley–Stroock perturbation principle](https://arxiv.org/pdf/1202.1510#page=23)
+[Lean perturbation bounds](../Hstar/Markov/Tilt.lean) · [Holley–Stroock perturbation principle](https://arxiv.org/pdf/1202.1510#page=23)
 
 ## Barker and square-root proposals
 
@@ -172,7 +172,7 @@ same stationary law, so this orders their off-diagonal kernels in the
 sense of Peskun and gives \(E_{\mathrm B}\le E_{\mathrm M}\le 2E_{\mathrm B}\)
 for the Barker and Metropolis energies of every function. Barker
 commutes with quotienting for class weights by `quotient_barker`.
-[Lean comparison](../Hstar/ForMathlib/MarkovTilt.lean) · [Barker acceptance in Zanella, §4.2](https://arxiv.org/pdf/1711.07424#page=8)
+[Lean comparison](../Hstar/Markov/Tilt.lean) · [Barker acceptance in Zanella, §4.2](https://arxiv.org/pdf/1711.07424#page=8)
 
 The Boolean-closure example has three equally weighted states \(0,1,2\).
 The transitions between \(0\) and \(1\) have probability \(1/8\) in
@@ -213,14 +213,14 @@ where equality holds, the exact transition is \(K(x,y)h(y)/h(x)\),
 including the holding transition. The theorem `quotient_doobOn`
 gives commutation when \(h=H\circ q\) for a class function \(H\) and
 the raw row condition holds. The quotient inherits superharmonicity.
-[Lean row law and commutation](../Hstar/ForMathlib/MarkovDoob.lean)
+[Lean row law and commutation](../Hstar/Markov/Doob.lean)
 
 A committor is one on a chosen boundary, zero on the other, and harmonic
 between the boundaries. For a committor in the unit interval, the reversible
 construction fills the remaining row mass at the one-boundary with holding
 probability. The stopped kernel keeps the same transitions up to the first
 visit to that boundary, where it absorbs. Lean checks that each stopped
-row sums to one. [Lean committor and stopped kernel](../Hstar/ForMathlib/MarkovDoob.lean)
+row sums to one. [Lean committor and stopped kernel](../Hstar/Markov/Doob.lean)
 
 Let \(h\) be the raw committor and \(H\) the quotient committor for two
 boundaries made up of whole classes. Capacity is the minimum Dirichlet
@@ -228,7 +228,7 @@ energy with these boundary values. The increase in capacity under
 quotienting is exactly \(\mathcal E(h-H\circ q,h-H\circ q)\). On each
 edge inside a fiber the difference of \(H\circ q\) is zero, so that
 edge contributes its full raw committor energy to the defect.
-[Lean capacity identity](../Hstar/ForMathlib/MarkovDoob.lean)
+[Lean capacity identity](../Hstar/Markov/Doob.lean)
 
 In a two-class quotient with one class on each boundary, the boundary
 values determine both committors everywhere. This applies to the
@@ -257,7 +257,7 @@ In the original chain the target is the union of the chosen classes. Write
 \(\mathbb E_p\) for the stationary mean on the original chain and
 \(\mathbb E_{q_*p}\) for the mean under its pushforward.
 The theorem `hitting_mean_sub_quotient` proves the identity below.
-[Lean hitting-time equations](../Hstar/ForMathlib/MarkovHitting.lean)
+[Lean hitting-time equations](../Hstar/Markov/Hitting.lean)
 
 \[
   \mathbb E_p[h]-\mathbb E_{q_*p}[H]
@@ -279,14 +279,14 @@ from \(12/5\) to \(8/3\).
 To review the statements and replay their proofs with Lean's kernel, run
 
 ```sh
-lake build Hstar.ForMathlib.MarkovTilt Hstar.ForMathlib.MarkovDoob Hstar.Diffusion.ClosureQuotient Hstar.Diffusion.CommittorExample Headlines
-lake env leanchecker --fresh Hstar.ForMathlib.MarkovQuotient
-lake env leanchecker --fresh Hstar.ForMathlib.MarkovConstants
-lake env leanchecker --fresh Hstar.ForMathlib.MarkovHitting
-lake env leanchecker --fresh Hstar.ForMathlib.MarkovTilt
-lake env leanchecker --fresh Hstar.ForMathlib.MarkovDoob
-lake env leanchecker --fresh Hstar.ForMathlib.MarkovMLSI
-lake env leanchecker --fresh Hstar.ForMathlib.MarkovBayesError
+lake build Hstar.Markov.Tilt Hstar.Markov.Doob Hstar.Diffusion.ClosureQuotient Hstar.Diffusion.CommittorExample Headlines
+lake env leanchecker --fresh Hstar.Markov.Quotient
+lake env leanchecker --fresh Hstar.Markov.Constants
+lake env leanchecker --fresh Hstar.Markov.Hitting
+lake env leanchecker --fresh Hstar.Markov.Tilt
+lake env leanchecker --fresh Hstar.Markov.Doob
+lake env leanchecker --fresh Hstar.Markov.MLSI
+lake env leanchecker --fresh Hstar.Markov.BayesError
 lake env leanchecker --fresh Hstar.Diffusion.ClosureQuotient
 lake env leanchecker --fresh Hstar.Diffusion.CommittorExample
 ```

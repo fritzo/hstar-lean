@@ -2,7 +2,7 @@ module
 
 public import Hstar.Diffusion.CompositionalWalk
 public import Hstar.Diffusion.ProductSearchExample
-public import Hstar.ForMathlib.MarkovEdgeLift
+public import Hstar.Markov.EdgeLift
 public import Hstar.Constants
 import Hstar.DataConstructors
 

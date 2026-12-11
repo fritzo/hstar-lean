@@ -1,8 +1,8 @@
 module
 
-public import Hstar.ForMathlib.MarkovDecomposition
-import Hstar.ForMathlib.MarkovComparison
-import Hstar.ForMathlib.MarkovSearch
+public import Hstar.Markov.Decomposition
+import Hstar.Markov.Comparison
+import Hstar.Markov.Search
 import Mathlib.Algebra.BigOperators.Field
 
 /-!

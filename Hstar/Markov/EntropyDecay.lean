@@ -1,8 +1,8 @@
 module
 
-public import Hstar.ForMathlib.MarkovMixing
-public import Hstar.ForMathlib.MarkovProductEntropy
-import Hstar.ForMathlib.MarkovComparison
+public import Hstar.Markov.Mixing
+public import Hstar.Markov.ProductEntropy
+import Hstar.Markov.Comparison
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Algebra.BigOperators.Field
 

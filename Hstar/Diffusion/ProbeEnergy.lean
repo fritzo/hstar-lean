@@ -1,7 +1,7 @@
 module
 
 public import Hstar.Diffusion.ObservationalKernel
-public import Hstar.ForMathlib.MarkovQuotient
+public import Hstar.Markov.Quotient
 
 /-!
 # Dirichlet energy of a solvability probe

@@ -1,8 +1,8 @@
 module
 
 public import Hstar.Diffusion.LeafEdit
-public import Hstar.ForMathlib.MarkovDecomposition
-import Hstar.ForMathlib.MarkovSearch
+public import Hstar.Markov.Decomposition
+import Hstar.Markov.Search
 
 /-!
 # Applying the bridge to finite syntax walks

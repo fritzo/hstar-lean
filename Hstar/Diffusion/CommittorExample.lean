@@ -1,8 +1,8 @@
 module
 
-public import Hstar.ForMathlib.MarkovDecomposition
-public import Hstar.ForMathlib.MarkovResistance
-import Hstar.ForMathlib.MarkovDoob
+public import Hstar.Markov.Decomposition
+public import Hstar.Markov.Resistance
+import Hstar.Markov.Doob
 
 /-!
 # A committor that varies inside a fiber

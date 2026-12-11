@@ -1,8 +1,8 @@
 module
 
-public import Hstar.ForMathlib.MarkovHittingBudget
-public import Hstar.ForMathlib.MarkovTwist
-import Hstar.ForMathlib.MarkovTwistComparison
+public import Hstar.Markov.HittingBudget
+public import Hstar.Markov.Twist
+import Hstar.Markov.TwistComparison
 
 /-!
 # Finite path weights for twisted and decision-only guidance

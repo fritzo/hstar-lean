@@ -1,10 +1,10 @@
 module
 
 public import Hstar.TypeClosure
-public import Hstar.ForMathlib.MarkovTilt
+public import Hstar.Markov.Tilt
 public import Hstar.Bool
-public import Hstar.ForMathlib.MarkovHitting
-import Hstar.ForMathlib.MarkovSearch
+public import Hstar.Markov.Hitting
+import Hstar.Markov.Search
 
 /-!
 # Finite quotients by definable type closures

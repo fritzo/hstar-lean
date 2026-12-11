@@ -1,9 +1,9 @@
 module
 
-public import Hstar.ForMathlib.MarkovProductEntropy
-public import Hstar.ForMathlib.MarkovTilt
-import Hstar.ForMathlib.MarkovComparison
-import Hstar.ForMathlib.MarkovHitting
+public import Hstar.Markov.ProductEntropy
+public import Hstar.Markov.Tilt
+import Hstar.Markov.Comparison
+import Hstar.Markov.Hitting
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 

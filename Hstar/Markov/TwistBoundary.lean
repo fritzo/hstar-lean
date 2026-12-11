@@ -1,6 +1,6 @@
 module
 
-public import Hstar.ForMathlib.MarkovTwist
+public import Hstar.Markov.Twist
 
 /-!
 # Boundary leakage and representative-dependent transitions

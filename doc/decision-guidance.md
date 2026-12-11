@@ -31,8 +31,8 @@ law from every member of a class. Constancy of $Z_h$ on a class can
 remove the second term in the defect, while the class-row difference can
 remain. A three-state reversible example gives probabilities $2/3$ and
 $0$ from two representatives of the same class.
-[`quotient_twist` and `sumFiber_twist_kernel_sub_quotient`](../Hstar/ForMathlib/MarkovTwist.lean),
-[`exists_twist_representative_defect`](../Hstar/ForMathlib/MarkovTwistBoundary.lean).
+[`quotient_twist` and `sumFiber_twist_kernel_sub_quotient`](../Hstar/Markov/Twist.lean),
+[`exists_twist_representative_defect`](../Hstar/Markov/TwistBoundary.lean).
 
 ## Path weights, stability, and pruning
 
@@ -52,7 +52,7 @@ committor is one at the terminal state. This is the constant-weight
 case of sequential Monte Carlo. With approximate residuals bounded between
 $e^{-\delta}$ and $e^\delta$, the product lies between $e^{-T\delta}$
 and $e^{T\delta}$. The endpoints still matter.
-[`pathWeight_twist_identity` and `pathWeight_committor_firstHit`](../Hstar/ForMathlib/MarkovTwistPath.lean).
+[`pathWeight_twist_identity` and `pathWeight_committor_firstHit`](../Hstar/Markov/TwistPath.lean).
 
 For a positive relative value $r$ between $e^{-\varepsilon}$ and
 $e^{\varepsilon}$, twisting a reference chain by $r$ compares the
@@ -69,9 +69,9 @@ target to the center with probability $d$, and direct normalization
 returns with probability one. The comparison for hitting by time $T$
 ignores target rows and loses at most a factor $e^{-2\varepsilon T}$ in
 either direction.
-[`twist_log_band` and `committorDoob_twist_kernel`](../Hstar/ForMathlib/MarkovTwistComparison.lean),
-[`hitBy_twist_log_band`](../Hstar/ForMathlib/MarkovTwistPath.lean),
-[`star_target_holding_disagrees`](../Hstar/ForMathlib/MarkovTwistBoundary.lean).
+[`twist_log_band` and `committorDoob_twist_kernel`](../Hstar/Markov/TwistComparison.lean),
+[`hitBy_twist_log_band`](../Hstar/Markov/TwistPath.lean),
+[`star_target_holding_disagrees`](../Hstar/Markov/TwistBoundary.lean).
 
 Three finite examples give quantitative failure bounds.
 
@@ -92,8 +92,8 @@ Three finite examples give quantitative failure bounds.
   success probability one. The underlying star is reversible, and the
   experiment stops upon reaching either boundary.
 
-[`exists_rareState_trap` and `exists_small_residual_large_contrast`](../Hstar/ForMathlib/MarkovTwistFailure.lean),
-[`exists_small_leakage`](../Hstar/ForMathlib/MarkovTwistBoundary.lean).
+[`exists_rareState_trap` and `exists_small_residual_large_contrast`](../Hstar/Markov/TwistFailure.lean),
+[`exists_small_leakage`](../Hstar/Markov/TwistBoundary.lean).
 
 ## How many decisions incur value error?
 
@@ -106,7 +106,7 @@ $2D\varepsilon\le b$. A raw model with up to $L$ uncertain scheduling
 choices per logical decision can require a budget for $DL$ positions.
 A truly forced transition keeps probability one even under a positive
 twist. Erasing these certified rows preserves the full path product.
-[`pathWeight_query_band` and `pathWeight_eq_prod_of_forced`](../Hstar/ForMathlib/MarkovTwistPath.lean).
+[`pathWeight_query_band` and `pathWeight_eq_prod_of_forced`](../Hstar/Markov/TwistPath.lean).
 
 The finite SKJ example uses the $S,K,J$ combinators, with $J$ expressing
 join. Each branch can carry any number of designated $K$ contractions
@@ -149,17 +149,17 @@ laws:
   \(Z_{H \circ q}\) is constant on every fiber
   (`twistBaseRefreshKernel_detailedBalance_iff`,
   `twistBaseRefreshKernel_stationary_iff`).
-  [MarkovTwistRefresh.lean](../Hstar/ForMathlib/MarkovTwistRefresh.lean)
+  [TwistRefresh.lean](../Hstar/Markov/TwistRefresh.lean)
 
 ## Replay
 
 ```sh
-lake build Hstar.ForMathlib.MarkovTwistPath Hstar.ForMathlib.MarkovTwistBoundary \
-  Hstar.ForMathlib.MarkovTwistFailure Hstar.ForMathlib.MarkovTwistRefresh \
+lake build Hstar.Markov.TwistPath Hstar.Markov.TwistBoundary \
+  Hstar.Markov.TwistFailure Hstar.Markov.TwistRefresh \
   Hstar.Diffusion.DecisionGuidance
 lake test
 lake env leanchecker --fresh Hstar.Diffusion.DecisionGuidance
-lake env leanchecker --fresh Hstar.ForMathlib.MarkovTwistBoundary
-lake env leanchecker --fresh Hstar.ForMathlib.MarkovTwistFailure
-lake env leanchecker --fresh Hstar.ForMathlib.MarkovTwistRefresh
+lake env leanchecker --fresh Hstar.Markov.TwistBoundary
+lake env leanchecker --fresh Hstar.Markov.TwistFailure
+lake env leanchecker --fresh Hstar.Markov.TwistRefresh
 ```

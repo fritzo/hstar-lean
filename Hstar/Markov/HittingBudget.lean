@@ -1,6 +1,6 @@
 module
 
-public import Hstar.ForMathlib.MarkovSearch
+public import Hstar.Markov.Search
 
 /-!
 # Finite-horizon hitting from stationary mass and witnessed paths

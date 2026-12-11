@@ -11,7 +11,7 @@ second. The charge to an edge is the path length times its number of
 traversals by that path. Sum these charges weighted by the first chain's
 stationary flows. The comparison follows when the resulting edge loads,
 multiplied by the comparison constant, lie below the second chain's
-flows. [Lean comparison and path bound](../Hstar/ForMathlib/MarkovComparison.lean)
+flows. [Lean comparison and path bound](../Hstar/Markov/Comparison.lean)
 
 ## Behavioral patching and search
 
@@ -49,7 +49,7 @@ class map uses the conditional stationary law and rejects exits. The
 raw variance equals the quotient variance of the conditional means plus
 the quotient-weighted mean of the restricted variances. The raw energy
 equals the mean restricted energy plus the energy on cross-class edges.
-[Lean variance and energy identities](../Hstar/ForMathlib/MarkovDecomposition.lean)
+[Lean variance and energy identities](../Hstar/Markov/Decomposition.lean)
 
 Let \(\lambda_Q>0\) be a lower bound for the quotient gap,
 \(\lambda_R>0\) a common lower bound for all restricted gaps, and
@@ -68,7 +68,7 @@ edge and the two squared deviations from the class means. The exit
 probability weights those deviations. A fiber of a raw leaf-edit walk
 that contains two application counts has gap zero, since every move
 preserves the count. Hence its worst restricted gap is zero.
-[Lean decomposition bound](../Hstar/ForMathlib/MarkovDecomposition.lean) · [Lean application-count obstruction](../Hstar/Diffusion/LeafWalk.lean) · [Decomposition theorem](https://projecteuclid.org/journals/annals-of-applied-probability/volume-14/issue-4/Elementary-bounds-on-Poincar%C3%A9-and-log-Sobolev-constants-for-decomposable/10.1214/105051604000000639.pdf#page=5)
+[Lean decomposition bound](../Hstar/Markov/Decomposition.lean) · [Lean application-count obstruction](../Hstar/Diffusion/LeafWalk.lean) · [Decomposition theorem](https://projecteuclid.org/journals/annals-of-applied-probability/volume-14/issue-4/Elementary-bounds-on-Poincar%C3%A9-and-log-Sobolev-constants-for-decomposable/10.1214/105051604000000639.pdf#page=5)
 
 In the two-class bridge lift, each class has an ordinary and a bridge
 representative. Let \(\varepsilon\) be the conditional mass of the
@@ -102,7 +102,7 @@ the sum of the corresponding mean conditional variances and entropies.
 Consequently, if every one of `k` coordinate chains has a given nonnegative
 lower bound, the uniformly selected product chain has that bound divided
 by `k`. This holds for both the spectral gap and the log-Sobolev constant.
-[Variance bound](../Hstar/ForMathlib/MarkovProduct.lean) · [Entropy bound](../Hstar/ForMathlib/MarkovProductEntropy.lean)
+[Variance bound](../Hstar/Markov/Product.lean) · [Entropy bound](../Hstar/Markov/ProductEntropy.lean)
 
 Metropolis reweighting by a product of coordinate weights commutes with
 taking the random-coordinate chain. In particular, conditioning on a
@@ -111,7 +111,7 @@ chains with the original coordinate selection probabilities. For any positive
 number of uniformly selected coordinates, `reweightOn_uniformProduct_tests`
 gives this identity for the product of their test indicators. Applying the
 product bounds uses lower bounds for the **conditioned** coordinate chains.
-[Rectangular conditioning](../Hstar/ForMathlib/MarkovProductCondition.lean)
+[Rectangular conditioning](../Hstar/Markov/ProductCondition.lean)
 
 ## Program witnesses
 
@@ -153,7 +153,7 @@ tests it has gap at least `1/(k+1)`. The raw representatives are labelled
 by oriented edges and their masses are chosen for this construction. For
 the two direct tuple encodings, a path of leaf edits alone cannot connect
 the two free-bit values because their application counts differ.
-[Oriented edge chain](../Hstar/ForMathlib/MarkovEdgeLift.lean) · [Church tuple realization and separation](../Hstar/Diffusion/ChurchProductWalk.lean)
+[Oriented edge chain](../Hstar/Markov/EdgeLift.lean) · [Church tuple realization and separation](../Hstar/Diffusion/ChurchProductWalk.lean)
 
 ## Grammar-weighted tuple slice
 
@@ -195,7 +195,7 @@ run the original transition. Using a lower bound `a` on the log-Sobolev
 constant in place of the gap gives the same exponential upper bound on
 relative entropy. In particular, squared total variation from a point
 of stationary mass `p_x` is at most `exp(-a n / 2) log(1/p_x)`.
-[Variance estimate](../Hstar/ForMathlib/MarkovMixing.lean) · [Entropy and total variation](../Hstar/ForMathlib/MarkovEntropyDecay.lean)
+[Variance estimate](../Hstar/Markov/Mixing.lean) · [Entropy and total variation](../Hstar/Markov/EntropyDecay.lean)
 
 If every atom has mass at least `p > 0` and the flow between distinct
 states `x` and `y` is at least `δ π(x) π(y)`, where `π` is the stationary
@@ -204,7 +204,7 @@ This gives a logarithmic bound in the minimum atom mass with explicit
 constants. In the entropy estimate the initial factor contributes a
 double logarithm to the step count at a fixed log-Sobolev rate. The rate
 obtained from the flow comparison also depends on `p`.
-[Complete-graph comparison](../Hstar/ForMathlib/MarkovMixing.lean)
+[Complete-graph comparison](../Hstar/Markov/Mixing.lean)
 
 ## Finite observable quotients and probes
 
@@ -302,7 +302,7 @@ current between the two sets. Quotienting decreases resistance between
 the corresponding inverse images. For a single source, reciprocal
 capacity bounds the point-to-set mean hitting time. With singleton
 electrodes, it equals the sum of the two opposite mean hitting times.
-[Finite resistance](../Hstar/ForMathlib/MarkovResistance.lean)
+[Finite resistance](../Hstar/Markov/Resistance.lean)
 
 For a probe of weight `w`, the probe's energy is `w/2` times the directed
 stationary flow crossing its solvability cut. This flow can be computed
@@ -335,19 +335,19 @@ conditional mean displacement.
 
 ```sh
 lake test
-lake env leanchecker --fresh Hstar.ForMathlib.MarkovComparison
-lake env leanchecker --fresh Hstar.ForMathlib.MarkovDecomposition
+lake env leanchecker --fresh Hstar.Markov.Comparison
+lake env leanchecker --fresh Hstar.Markov.Decomposition
 lake env leanchecker --fresh Hstar.Diffusion.LeafWalk
-lake env leanchecker --fresh Hstar.ForMathlib.MarkovProduct
-lake env leanchecker --fresh Hstar.ForMathlib.MarkovProductEntropy
-lake env leanchecker --fresh Hstar.ForMathlib.MarkovProductCondition
+lake env leanchecker --fresh Hstar.Markov.Product
+lake env leanchecker --fresh Hstar.Markov.ProductEntropy
+lake env leanchecker --fresh Hstar.Markov.ProductCondition
 lake env leanchecker --fresh Hstar.Diffusion.CompositionalWalk
 lake env leanchecker --fresh Hstar.Diffusion.ProductSearchExample
-lake env leanchecker --fresh Hstar.ForMathlib.MarkovEdgeLift
+lake env leanchecker --fresh Hstar.Markov.EdgeLift
 lake env leanchecker --fresh Hstar.Diffusion.ChurchProductWalk
 lake env leanchecker --fresh Hstar.Diffusion.PCFGProductWalk
-lake env leanchecker --fresh Hstar.ForMathlib.MarkovMixing
-lake env leanchecker --fresh Hstar.ForMathlib.MarkovEntropyDecay
+lake env leanchecker --fresh Hstar.Markov.Mixing
+lake env leanchecker --fresh Hstar.Markov.EntropyDecay
 lake env leanchecker --fresh Hstar.Diffusion.ClosureQuotient
 lake env leanchecker --fresh Hstar.Diffusion.ObservationalKernel
 lake env leanchecker --fresh Hstar.Diffusion.PCFG
@@ -355,7 +355,7 @@ lake env leanchecker --fresh Hstar.Diffusion.PCFGQuotient
 lake env leanchecker --fresh Hstar.Diffusion.SharedContextConductance
 lake env leanchecker --fresh Hstar.Diffusion.ExtractionTemperature
 lake env leanchecker --fresh Hstar.Diffusion.ExtractionBridge
-lake env leanchecker --fresh Hstar.ForMathlib.MarkovResistance
+lake env leanchecker --fresh Hstar.Markov.Resistance
 lake env leanchecker --fresh Hstar.Diffusion.ProbeEnergy
 lake env leanchecker --fresh Hstar.Diffusion.ComplianceJet
 lake env leanchecker --fresh Hstar.Diffusion.ComplianceSpectrum

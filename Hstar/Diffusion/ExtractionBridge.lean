@@ -1,8 +1,8 @@
 module
 
 public import Hstar.Diffusion.ExtractionTemperature
-public import Hstar.ForMathlib.MarkovDecomposition
-import Hstar.ForMathlib.MarkovSearch
+public import Hstar.Markov.Decomposition
+import Hstar.Markov.Search
 
 /-!
 # Lifting two-class extraction through rare bridge representatives

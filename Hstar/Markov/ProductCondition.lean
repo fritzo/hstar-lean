@@ -1,7 +1,7 @@
 module
 
-public import Hstar.ForMathlib.MarkovProduct
-public import Hstar.ForMathlib.MarkovTilt
+public import Hstar.Markov.Product
+public import Hstar.Markov.Tilt
 
 /-!
 # Product tests and product chains

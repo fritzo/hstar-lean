@@ -1,7 +1,7 @@
 module
 
-public import Hstar.ForMathlib.MarkovConstants
-import Hstar.ForMathlib.MarkovHitting
+public import Hstar.Markov.Constants
+import Hstar.Markov.Hitting
 import Mathlib.Algebra.Order.Chebyshev
 
 /-!

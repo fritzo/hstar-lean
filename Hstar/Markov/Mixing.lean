@@ -1,10 +1,10 @@
 module
 
-import Hstar.ForMathlib.MarkovComparison
-import Hstar.ForMathlib.MarkovProductEntropy
-import Hstar.ForMathlib.MarkovSearch
+import Hstar.Markov.Comparison
+import Hstar.Markov.ProductEntropy
+import Hstar.Markov.Search
 import Mathlib.Algebra.BigOperators.Field
-public import Hstar.ForMathlib.MarkovConstants
+public import Hstar.Markov.Constants
 
 /-!
 # Variance decay for a lazy reversible chain

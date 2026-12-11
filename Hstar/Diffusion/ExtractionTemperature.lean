@@ -1,7 +1,7 @@
 module
 
-public import Hstar.ForMathlib.MarkovConstants
-import Hstar.ForMathlib.MarkovComparison
+public import Hstar.Markov.Constants
+import Hstar.Markov.Comparison
 
 /-!
 # Compute-normalized extraction on a two-class model

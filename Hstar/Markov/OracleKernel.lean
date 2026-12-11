@@ -2,7 +2,7 @@ module
 
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-public import Hstar.ForMathlib.MarkovProductEntropy
+public import Hstar.Markov.ProductEntropy
 
 /-!
 # Expand-compress kernels without detailed balance

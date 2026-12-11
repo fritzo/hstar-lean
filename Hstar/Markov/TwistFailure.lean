@@ -1,6 +1,6 @@
 module
 
-public import Hstar.ForMathlib.MarkovTwistPath
+public import Hstar.Markov.TwistPath
 
 /-!
 # Failure of average calibration and local residual control

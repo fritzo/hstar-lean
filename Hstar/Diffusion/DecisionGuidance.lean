@@ -1,7 +1,7 @@
 module
 
 public import Hstar.Constants
-public import Hstar.ForMathlib.MarkovTwistPath
+public import Hstar.Markov.TwistPath
 import Hstar.Pair.JoinObstruction
 
 /-!

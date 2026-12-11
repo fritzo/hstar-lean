@@ -1,8 +1,8 @@
 module
 
-public import Hstar.ForMathlib.MarkovQuotient
+public import Hstar.Markov.Quotient
 public import Mathlib.Data.Fintype.Prod
-import Hstar.ForMathlib.MarkovTilt
+import Hstar.Markov.Tilt
 
 /-!
 # Realizing a finite chain by oriented edges

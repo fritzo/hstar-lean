@@ -1,6 +1,6 @@
 module
 
-public import Hstar.ForMathlib.MarkovHitting
+public import Hstar.Markov.Hitting
 import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Basic.ENNReal.Basic
 public import Mathlib.Order.BourbakiWitt

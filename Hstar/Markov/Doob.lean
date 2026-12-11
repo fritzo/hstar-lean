@@ -1,7 +1,7 @@
 module
 
-public import Hstar.ForMathlib.MarkovResistance
-public import Hstar.ForMathlib.MarkovTilt
+public import Hstar.Markov.Resistance
+public import Hstar.Markov.Tilt
 import Mathlib.Algebra.BigOperators.Field
 
 /-!

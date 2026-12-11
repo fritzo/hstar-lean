@@ -78,7 +78,7 @@ winning-path cost.
 The same forced-row rule appears in the finite-state path-weight result
 `pathWeight_eq_prod_of_forced`. The head machine starts from code and a
 stack and obtains its forced rows from the operational semantics.
-[Finite path weights](../Hstar/ForMathlib/MarkovTwistPath.lean) ·
+[Finite path weights](../Hstar/Markov/TwistPath.lean) ·
 [Decision-only guidance](../Hstar/Diffusion/DecisionGuidance.lean)
 
 ## Divergence and restarts

@@ -1,8 +1,8 @@
 module
 
 import Mathlib.Algebra.BigOperators.Field
-public import Hstar.ForMathlib.MarkovConstants
-import Hstar.ForMathlib.MarkovComparison
+public import Hstar.Markov.Constants
+import Hstar.Markov.Comparison
 
 /-!
 # Random-coordinate product chains

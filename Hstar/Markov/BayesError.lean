@@ -1,9 +1,9 @@
 module
 
-public import Hstar.ForMathlib.MarkovMLSI
-public import Hstar.ForMathlib.MarkovEntropyDecay
-public import Hstar.ForMathlib.MarkovDecomposition
-import Hstar.ForMathlib.MarkovHitting
+public import Hstar.Markov.MLSI
+public import Hstar.Markov.EntropyDecay
+public import Hstar.Markov.Decomposition
+import Hstar.Markov.Hitting
 public import Mathlib.Analysis.Normed.Algebra.Exponential
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog

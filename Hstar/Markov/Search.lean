@@ -1,7 +1,7 @@
 module
 
-public import Hstar.ForMathlib.MarkovConstants
-public import Hstar.ForMathlib.MarkovHitting
+public import Hstar.Markov.Constants
+public import Hstar.Markov.Hitting
 
 /-!
 # From mutation witnesses to finite search bounds

@@ -1,8 +1,8 @@
 module
 
-public import Hstar.ForMathlib.MarkovTilt
-import Hstar.ForMathlib.MarkovComparison
-import Hstar.ForMathlib.MarkovProduct
+public import Hstar.Markov.Tilt
+import Hstar.Markov.Comparison
+import Hstar.Markov.Product
 import Mathlib.Algebra.BigOperators.Field
 
 /-!

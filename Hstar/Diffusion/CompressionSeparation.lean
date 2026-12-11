@@ -1,8 +1,8 @@
 module
 
 public import Hstar.Diffusion.BehavioralMetric
-public import Hstar.ForMathlib.MarkovCompression
-public import Hstar.ForMathlib.MarkovHittingBudget
+public import Hstar.Markov.Compression
+public import Hstar.Markov.HittingBudget
 import Hstar.Diffusion.BehavioralDepth
 import Hstar.Diffusion.BehavioralSearch
 import Hstar.Pair.JoinObstruction

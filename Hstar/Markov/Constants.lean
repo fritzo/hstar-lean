@@ -1,6 +1,6 @@
 module
 
-public import Hstar.ForMathlib.MarkovQuotient
+public import Hstar.Markov.Quotient
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!

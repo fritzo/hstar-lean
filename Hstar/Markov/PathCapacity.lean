@@ -1,6 +1,6 @@
 module
 
-public import Hstar.ForMathlib.MarkovResistance
+public import Hstar.Markov.Resistance
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Data.Fintype.BigOperators
 

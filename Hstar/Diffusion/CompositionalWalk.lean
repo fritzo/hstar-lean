@@ -1,9 +1,9 @@
 module
 
 public import Hstar.Diffusion.LeafEdit
-public import Hstar.ForMathlib.MarkovProduct
-import Hstar.ForMathlib.MarkovSearch
-import Hstar.ForMathlib.MarkovComparison
+public import Hstar.Markov.Product
+import Hstar.Markov.Search
+import Hstar.Markov.Comparison
 
 /-!
 # Leaf edits in a single Church tuple slot

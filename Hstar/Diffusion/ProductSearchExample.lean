@@ -1,8 +1,8 @@
 module
 
-public import Hstar.ForMathlib.MarkovSearch
-public import Hstar.ForMathlib.MarkovProduct
-public import Hstar.ForMathlib.MarkovTilt
+public import Hstar.Markov.Search
+public import Hstar.Markov.Product
+public import Hstar.Markov.Tilt
 
 /-!
 # Independent restart versus a retained coordinate update

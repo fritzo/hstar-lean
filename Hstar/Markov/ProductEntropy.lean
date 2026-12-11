@@ -1,9 +1,9 @@
 module
 
-public import Hstar.ForMathlib.MarkovProduct
+public import Hstar.Markov.Product
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Algebra.BigOperators.Field
-import Hstar.ForMathlib.MarkovComparison
+import Hstar.Markov.Comparison
 
 /-!
 # Entropy tensorization for random-coordinate chains

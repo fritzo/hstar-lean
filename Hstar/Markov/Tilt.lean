@@ -1,9 +1,9 @@
 module
 
-public import Hstar.ForMathlib.MarkovConstants
-import Hstar.ForMathlib.MarkovComparison
-import Hstar.ForMathlib.MarkovHitting
-import Hstar.ForMathlib.MarkovProduct
+public import Hstar.Markov.Constants
+import Hstar.Markov.Comparison
+import Hstar.Markov.Hitting
+import Hstar.Markov.Product
 import Mathlib.Algebra.BigOperators.Field
 
 /-!

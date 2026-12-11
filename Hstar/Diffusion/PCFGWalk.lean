@@ -1,8 +1,8 @@
 module
 
 public import Hstar.Diffusion.LeafEdit
-public import Hstar.ForMathlib.MarkovSearch
-public import Hstar.ForMathlib.MarkovTilt
+public import Hstar.Markov.Search
+public import Hstar.Markov.Tilt
 import Mathlib.Algebra.BigOperators.Field
 
 /-!

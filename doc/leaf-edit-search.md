@@ -83,7 +83,7 @@ ensures a positive transition when the finite space contains the witnesses,
 the finite labels agree with the ambient classes on that space, and the raw
 edit has positive rate. For a partial partition it suffices to certify the
 two refactorings in that partition for the pair at hand.
-[Flow bound](../Hstar/ForMathlib/MarkovSearch.lean) · [Bounded syntax instantiation](../Hstar/Diffusion/LeafWalk.lean)
+[Flow bound](../Hstar/Markov/Search.lean) · [Bounded syntax instantiation](../Hstar/Diffusion/LeafWalk.lean)
 
 For a concrete calculation, take `x = K` and `y = S K`, and include just
 these two terms and their selector-wrapped bridge terms `u` and `v`. The
@@ -112,7 +112,7 @@ entry probability at least `δ m`. Survival through `n` steps is at most
 and the solution is unique whenever each outside state has a positive
 one-step transition into the target. These results supply the quotient
 solution for the stationary mean comparison when the raw chain also has
-a solution. [Lean spectral and first-hit bounds](../Hstar/ForMathlib/MarkovSearch.lean) · [Stationary mean comparison](markov-quotients.md)
+a solution. [Lean spectral and first-hit bounds](../Hstar/Markov/Search.lean) · [Stationary mean comparison](markov-quotients.md)
 
 For the finite walk weighted by a probabilistic context-free grammar,
 give each primitive label and application node a positive weight. Let
@@ -162,6 +162,6 @@ lake test
 lake env leanchecker --fresh Hstar.Diffusion.LeafEdit
 lake env leanchecker --fresh Hstar.Diffusion.AffineSelectors
 lake env leanchecker --fresh Hstar.Diffusion.LeafWalk
-lake env leanchecker --fresh Hstar.ForMathlib.MarkovSearch
+lake env leanchecker --fresh Hstar.Markov.Search
 lake env leanchecker --fresh Hstar.Diffusion.PCFGWalk
 ```

@@ -17,7 +17,7 @@ The same obstruction holds under detailed balance. Even stochastic
 jumps directly to a designated representative (c) face a mass
 constraint. If each other state jumps to (c) with probability at
 least (r), stationarity requires (r(1-p(c))le p(c)).
-[MarkovCompression.lean](../Hstar/ForMathlib/MarkovCompression.lean)
+[Compression.lean](../Hstar/Markov/Compression.lean)
 
 A reversible alternative refreshes the raw representative with
 probability (r) by sampling (p) conditional on its class. The
@@ -32,7 +32,7 @@ restrictions, while the original class crossings still govern how
 rapidly the chain leaves a class. A finite posterior whose loss depends
 only on the class has the same conditional extraction law within
 that class.
-[MarkovCompression.lean](../Hstar/ForMathlib/MarkovCompression.lean) · [MarkovTilt.lean](../Hstar/ForMathlib/MarkovTilt.lean)
+[Compression.lean](../Hstar/Markov/Compression.lean) · [Tilt.lean](../Hstar/Markov/Tilt.lean)
 
 A sound deterministic projection after the expansive update preserves
 the class of that step's output. This gives the same class process when
@@ -42,7 +42,7 @@ three-state example, one local step reaches a portal in the source class.
 Compressing there resets to the initial representative before the next
 step can cross. Two expansive steps per call cross, while compressing
 after each step traps the walk.
-[MarkovOracleKernel.lean](../Hstar/ForMathlib/MarkovOracleKernel.lean) · [MarkovOracleSchedule.lean](../Hstar/ForMathlib/MarkovOracleSchedule.lean)
+[OracleKernel.lean](../Hstar/Markov/OracleKernel.lean) · [OracleSchedule.lean](../Hstar/Markov/OracleSchedule.lean)
 
 ## Exponential separation on a finite term family
 
@@ -84,7 +84,7 @@ space excludes this representative for (n>0). The same construction
 therefore gives an exponential finite-space separation and identifies
 the precise shortcut that prevents extrapolating this lower bound
 to the complete syntax walk.
-[CompressionSeparation.lean](../Hstar/Diffusion/CompressionSeparation.lean) · [MarkovHittingBudget.lean](../Hstar/ForMathlib/MarkovHittingBudget.lean)
+[CompressionSeparation.lean](../Hstar/Diffusion/CompressionSeparation.lean) · [HittingBudget.lean](../Hstar/Markov/HittingBudget.lean)
 
 ## Compressed selector paths and slack
 
@@ -163,14 +163,14 @@ nonincrease of relative entropy by convexity. If each macro step includes
 an independent posterior redraw with probability (r), the checked
 entropy bound after (k) steps is ((1-r)^k) times the initial relative
 entropy. The redraw law supplies the quantitative contraction.
-[MarkovOracleSchedule.lean](../Hstar/ForMathlib/MarkovOracleSchedule.lean) · [MarkovOracleKernel.lean](../Hstar/ForMathlib/MarkovOracleKernel.lean)
+[OracleSchedule.lean](../Hstar/Markov/OracleSchedule.lean) · [OracleKernel.lean](../Hstar/Markov/OracleKernel.lean)
 
 ## Reproduction
 
 ```sh
 lake test
-for module in Hstar.ForMathlib.MarkovCompression Hstar.ForMathlib.MarkovHittingBudget \
-    Hstar.ForMathlib.MarkovOracleKernel Hstar.ForMathlib.MarkovOracleSchedule \
+for module in Hstar.Markov.Compression Hstar.Markov.HittingBudget \
+    Hstar.Markov.OracleKernel Hstar.Markov.OracleSchedule \
     Hstar.Diffusion.CompressionLearning Hstar.Diffusion.CompressionPath \
     Hstar.Diffusion.CompressionSeparation
 do

@@ -136,7 +136,7 @@ equivalence graph (E-graph) can improve the bound by proving the
 class equalities and exposing better representatives. The existence
 of a semantic path alone supplies no uniform lower bound on its
 flow. Global posterior mixing still needs a chain-wide inequality.
-[BehavioralSearch.lean](../Hstar/Diffusion/BehavioralSearch.lean) · [MarkovPathCapacity.lean](../Hstar/ForMathlib/MarkovPathCapacity.lean)
+[BehavioralSearch.lean](../Hstar/Diffusion/BehavioralSearch.lean) · [PathCapacity.lean](../Hstar/Markov/PathCapacity.lean)
 
 ## Probe-side join group testing vs. passive SQ hardness
 
@@ -160,7 +160,7 @@ lake test
 for module in Hstar.Diffusion.BehavioralMetric Hstar.Diffusion.BehavioralPatching \
     Hstar.Diffusion.BehavioralDepth Hstar.Diffusion.BehavioralEnergy \
     Hstar.Diffusion.BehavioralSearch Hstar.Diffusion.ProbeGroupTesting \
-    Hstar.ForMathlib.MarkovPathCapacity
+    Hstar.Markov.PathCapacity
 do
     lake env leanchecker --fresh "$module" || exit
 done

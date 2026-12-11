@@ -1,6 +1,6 @@
 module
 
-public import Hstar.ForMathlib.MarkovQuotient
+public import Hstar.Markov.Quotient
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Ring.RingNF
 import Mathlib.Algebra.BigOperators.Ring.Finset

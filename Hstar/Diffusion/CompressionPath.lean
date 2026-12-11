@@ -1,8 +1,8 @@
 module
 
 public import Hstar.Diffusion.CompressionLearning
-import Hstar.ForMathlib.MarkovPathCapacity
-public import Hstar.ForMathlib.MarkovResistance
+import Hstar.Markov.PathCapacity
+public import Hstar.Markov.Resistance
 import Hstar.Diffusion.BehavioralSearch
 
 /-!
