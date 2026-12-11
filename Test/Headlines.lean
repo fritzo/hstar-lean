@@ -12783,6 +12783,20 @@ info: 'Hstar.TestingLogic.Testable.nat_total_iff' depends on axioms: [propext, C
 #guard_msgs in
 #print axioms Hstar.TestingLogic.Testable.nat_total_iff
 /--
+info: @Hstar.TestingLogic.Testable.list_total_iff : ∀ {α : Type} (a : Hstar.TestingLogic.Testable α)
+  (x : Hstar.Observation.Behavior),
+  (Hstar.TestingLogic.Testable.listType a.cast).app x = x ∧
+      Hstar.TestingLogic.Passes (Hstar.TestingLogic.Testable.listTest a.test) x ↔
+    ∃ xs, x = a.encodeList xs
+-/
+#guard_msgs in
+#check @Hstar.TestingLogic.Testable.list_total_iff
+/--
+info: 'Hstar.TestingLogic.Testable.list_total_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TestingLogic.Testable.list_total_iff
+/--
 info: @Hstar.TestingLogic.test_identity_le_iff_converges : ∀ {t : Hstar.Term},
   Hstar.TestingLogic.IsTest (Hstar.Algebra.denote t) →
     ∀ (x : Hstar.Term),
@@ -14227,6 +14241,88 @@ info: 'Hstar.QLess.mem_qlessTable_iff_forall_follows_closed' depends on axioms: 
 #guard_msgs in
 #print axioms Hstar.QLess.mem_qlessTable_iff_forall_follows_closed
 /--
+info: Hstar.QLess.follows_iff_found : ∀ (R : Hstar.QLess.Table) (a m : Hstar.Term),
+  Hstar.QLess.Follows R (a, m) ↔
+    ∀ (args : List Hstar.Term),
+      (∃ k, Hstar.PartrecCompiler.Found (Hstar.PartrecCompiler.encodeTerm (List.foldl Hstar.Term.app a args)) k) →
+        ∃ ps,
+          (∀ p ∈ ps, p ∈ R) ∧
+            ∃ k,
+              Hstar.PartrecCompiler.Found
+                (Hstar.PartrecCompiler.encodeTerm
+                  (List.foldl Hstar.Term.app (m.app (Hstar.QLess.oracleSyntax ps)) args))
+                k
+-/
+#guard_msgs in
+#check @Hstar.QLess.follows_iff_found
+/--
+info: 'Hstar.QLess.follows_iff_found' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.follows_iff_found
+/--
+info: @Hstar.QLess.mem_qlessTable_iff_acc : ∀ {α : Type} (child : α → α → Prop) (query : α → Hstar.Term × Hstar.Term),
+  (∀ (R : Hstar.QLess.Table) (n : α), query n ∈ Hstar.QLess.step R ↔ ∀ (m : α), child m n → query m ∈ R) →
+    ∀ (n : α), query n ∈ Hstar.QLess.qlessTable ↔ Acc child n
+-/
+#guard_msgs in
+#check @Hstar.QLess.mem_qlessTable_iff_acc
+/--
+info: 'Hstar.QLess.mem_qlessTable_iff_acc' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.mem_qlessTable_iff_acc
+/--
+info: @Hstar.Observation.OTerm.osem_arrow_closure : ∀ {ι : Sort u_1} {X : ι → Hstar.Observation.Behavior} [Nonempty ι],
+  Directed (fun x1 x2 => x1 ≤ x2) X →
+    ∀ {a b : Hstar.Observation.OTerm},
+      Hstar.Observation.OTerm.osem X ((Hstar.Observation.OTerm.const Hstar.Observation.OTerm.V).app a) =
+          Hstar.Observation.OTerm.osem X a →
+        Hstar.Observation.OTerm.osem X ((Hstar.Observation.OTerm.const Hstar.Observation.OTerm.V).app b) =
+            Hstar.Observation.OTerm.osem X b →
+          Hstar.Observation.OTerm.osem X
+              ((Hstar.Observation.OTerm.const Hstar.Observation.OTerm.V).app (a.arrowTerm b)) =
+            Hstar.Observation.OTerm.osem X (a.arrowTerm b)
+-/
+#guard_msgs in
+#check @Hstar.Observation.OTerm.osem_arrow_closure
+/--
+info: 'Hstar.Observation.OTerm.osem_arrow_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.OTerm.osem_arrow_closure
+/--
+info: @Hstar.Observation.OTerm.osem_mu_le : ∀ {ι : Sort u_1} {X : ι → Hstar.Observation.Behavior} [Nonempty ι],
+  Directed (fun x1 x2 => x1 ≤ x2) X →
+    ∀ {f t : Hstar.Observation.OTerm},
+      Hstar.Observation.OTerm.osem X ((Hstar.Observation.OTerm.const Hstar.Observation.OTerm.V).app t) =
+          Hstar.Observation.OTerm.osem X t →
+        Hstar.Observation.OTerm.osem X (f.app t) ≤ Hstar.Observation.OTerm.osem X t →
+          Hstar.Observation.OTerm.osem X f.muTerm ≤ Hstar.Observation.OTerm.osem X t
+-/
+#guard_msgs in
+#check @Hstar.Observation.OTerm.osem_mu_le
+/--
+info: 'Hstar.Observation.OTerm.osem_mu_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.OTerm.osem_mu_le
+/--
+info: @Hstar.Observation.OTerm.osem_pair_le_aConstructor : ∀ {ι : Sort u_1} {X : ι → Hstar.Observation.Behavior} [Nonempty ι]
+  {r s : Hstar.Observation.OTerm},
+  Hstar.Observation.OTerm.osem X (r.compTerm s) ≤
+      Hstar.Observation.OTerm.osem X (Hstar.Observation.OTerm.const (Hstar.Algebra.denote Hstar.Term.identity)) →
+    Hstar.Observation.OTerm.osem X (r.pairTerm s) ≤
+      Hstar.Observation.OTerm.osem X (Hstar.Observation.OTerm.const Hstar.Observation.Behavior.aConstructor)
+-/
+#guard_msgs in
+#check @Hstar.Observation.OTerm.osem_pair_le_aConstructor
+/--
+info: 'Hstar.Observation.OTerm.osem_pair_le_aConstructor' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.OTerm.osem_pair_le_aConstructor
+/--
 info: Hstar.QLess.unstratifiedStep_ne : ∀ (R : Hstar.QLess.Table), Hstar.QLess.unstratifiedStep R ≠ R
 -/
 #guard_msgs in
@@ -14246,6 +14342,121 @@ info: 'Hstar.QLess.not_monotone_unstratifiedStep' depends on axioms: [propext, C
 -/
 #guard_msgs in
 #print axioms Hstar.QLess.not_monotone_unstratifiedStep
+
+/-! ## Guarded compilation -/
+
+/--
+info: @Hstar.GuardedExport.Expr.compile_sound : ∀ {a b : Hstar.GuardedExport.Ty} (e : Hstar.GuardedExport.Expr a b)
+  (x : a.Value), e.meaning.app (a.encode x) = b.encode (e.eval x)
+-/
+#guard_msgs in
+#check @Hstar.GuardedExport.Expr.compile_sound
+/--
+info: 'Hstar.GuardedExport.Expr.compile_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GuardedExport.Expr.compile_sound
+/--
+info: @Hstar.GuardedExport.Expr.preserves_total : ∀ {a b : Hstar.GuardedExport.Ty} (e : Hstar.GuardedExport.Expr a b)
+  {x : Hstar.Observation.Behavior}, a.testable.Total x → b.testable.Total (e.meaning.app x)
+-/
+#guard_msgs in
+#check @Hstar.GuardedExport.Expr.preserves_total
+/--
+info: 'Hstar.GuardedExport.Expr.preserves_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GuardedExport.Expr.preserves_total
+/--
+info: @Hstar.GuardedExport.Expr.typedMeaning_sound : ∀ {a b : Hstar.GuardedExport.Ty} (e : Hstar.GuardedExport.Expr a b)
+  (x : a.Value), e.typedMeaning.app (a.encode x) = b.encode (e.eval x)
+-/
+#guard_msgs in
+#check @Hstar.GuardedExport.Expr.typedMeaning_sound
+/--
+info: 'Hstar.GuardedExport.Expr.typedMeaning_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GuardedExport.Expr.typedMeaning_sound
+/--
+info: @Hstar.GuardedExport.guarded_compile_eq : ∀ {a b : Hstar.GuardedExport.Ty} {e f : Hstar.GuardedExport.Expr a b},
+  (∀ (x : a.Value), e.eval x = f.eval x) → Hstar.TestingLogic.GuardedEq a.guard e.castInput f.castInput
+-/
+#guard_msgs in
+#check @Hstar.GuardedExport.guarded_compile_eq
+/--
+info: 'Hstar.GuardedExport.guarded_compile_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GuardedExport.guarded_compile_eq
+/--
+info: @Hstar.GuardedExport.guarded_compile_implication : ∀ {a b : Hstar.GuardedExport.Ty}
+  {p : Hstar.GuardedExport.Expr a Hstar.GuardedExport.Ty.bool} {e f : Hstar.GuardedExport.Expr a b},
+  (∀ (x : a.Value), p.eval x = true → e.eval x = f.eval x) →
+    Hstar.TestingLogic.GuardedEq p.premise e.castInput f.castInput
+-/
+#guard_msgs in
+#check @Hstar.GuardedExport.guarded_compile_implication
+/--
+info: 'Hstar.GuardedExport.guarded_compile_implication' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GuardedExport.guarded_compile_implication
+/--
+info: Hstar.GuardedExport.Examples.bool_excluded_middle_guarded : Hstar.TestingLogic.GuardedEq
+  Hstar.GuardedExport.Ty.bool.guard Hstar.GuardedExport.Examples.boolExcludedMiddle.castInput
+  (Hstar.GuardedExport.Expr.bool Hstar.GuardedExport.Ty.bool true).castInput
+-/
+#guard_msgs in
+#check @Hstar.GuardedExport.Examples.bool_excluded_middle_guarded
+/--
+info: 'Hstar.GuardedExport.Examples.bool_excluded_middle_guarded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GuardedExport.Examples.bool_excluded_middle_guarded
+/--
+info: Hstar.GuardedExport.Examples.bool_or_assoc_guarded : Hstar.TestingLogic.GuardedEq
+  ((Hstar.GuardedExport.Ty.bool.prod Hstar.GuardedExport.Ty.bool).prod Hstar.GuardedExport.Ty.bool).guard
+  Hstar.GuardedExport.Examples.boolOrAssocLeft.castInput Hstar.GuardedExport.Examples.boolOrAssocRight.castInput
+-/
+#guard_msgs in
+#check @Hstar.GuardedExport.Examples.bool_or_assoc_guarded
+/--
+info: 'Hstar.GuardedExport.Examples.bool_or_assoc_guarded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GuardedExport.Examples.bool_or_assoc_guarded
+/--
+info: Hstar.GuardedExport.Examples.natural_add_zero_guarded : Hstar.TestingLogic.GuardedEq Hstar.GuardedExport.Ty.nat.guard
+  (Hstar.GuardedExport.Examples.naturalAdd.comp
+      ((Hstar.GuardedExport.Expr.id Hstar.GuardedExport.Ty.nat).pair
+        (Hstar.GuardedExport.Expr.zero Hstar.GuardedExport.Ty.nat))).castInput
+  (Hstar.GuardedExport.Expr.id Hstar.GuardedExport.Ty.nat).castInput
+-/
+#guard_msgs in
+#check @Hstar.GuardedExport.Examples.natural_add_zero_guarded
+/--
+info: 'Hstar.GuardedExport.Examples.natural_add_zero_guarded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GuardedExport.Examples.natural_add_zero_guarded
+/--
+info: Hstar.GuardedExport.Examples.list_length_cons_guarded : Hstar.TestingLogic.GuardedEq
+  (Hstar.GuardedExport.Ty.nat.prod Hstar.GuardedExport.Ty.nat.list).guard
+  (Hstar.GuardedExport.Examples.naturalListLength.comp
+      ((Hstar.GuardedExport.Expr.first Hstar.GuardedExport.Ty.nat Hstar.GuardedExport.Ty.nat.list).cons
+        (Hstar.GuardedExport.Expr.second Hstar.GuardedExport.Ty.nat Hstar.GuardedExport.Ty.nat.list))).castInput
+  (Hstar.GuardedExport.Expr.succ.comp
+      (Hstar.GuardedExport.Examples.naturalListLength.comp
+        (Hstar.GuardedExport.Expr.second Hstar.GuardedExport.Ty.nat Hstar.GuardedExport.Ty.nat.list))).castInput
+-/
+#guard_msgs in
+#check @Hstar.GuardedExport.Examples.list_length_cons_guarded
+/--
+info: 'Hstar.GuardedExport.Examples.list_length_cons_guarded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GuardedExport.Examples.list_length_cons_guarded
 
 /-! ## Hereditary closure and typed data correctness -/
 

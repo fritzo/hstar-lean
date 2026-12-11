@@ -463,6 +463,9 @@ theorem subtest_iff {s t : Behavior} (hs : IsTest s) :
 theorem Subtest.refl {t : Behavior} (ht : IsTest t) : Subtest t t :=
   (subtest_iff ht).mpr fun _ h => h
 
+theorem Subtest.elim {s t x : Behavior} (hs : IsTest s) (h : Subtest s t) (hx : Passes s x) :
+    Passes t x := (subtest_iff hs).mp h x hx
+
 theorem Subtest.trans {r s t : Behavior} (hr : IsTest r) (hs : IsTest s)
     (hrs : Subtest r s) (hst : Subtest s t) : Subtest r t :=
   (subtest_iff hr).mpr fun x hx => (subtest_iff hs).mp hst x ((subtest_iff hr).mp hrs x hx)
@@ -509,6 +512,13 @@ theorem guardedEq_iff {t m n : Behavior} (ht : IsTest t) :
   · intro h
     exact ((guardedLE_iff ht).mpr fun x hx => (h x hx).le).antisymm
       ((guardedLE_iff ht).mpr fun x hx => (h x hx).ge)
+
+theorem GuardedEq.elim {t m n x : Behavior} (h : GuardedEq t m n) (hx : Passes t x) :
+    app m x = app n x := by
+  have he := congrArg (fun f => app f x) h
+  rw [tested_apply, tested_apply, show app t x = I from hx,
+    Observation.Behavior.identity_apply, Observation.Behavior.identity_apply] at he
+  exact he
 
 theorem GuardedLE.weaken {s t m n : Behavior} (hs : IsTest s) (ht : IsTest t)
     (hst : Subtest s t) (h : GuardedLE t m n) : GuardedLE s m n :=

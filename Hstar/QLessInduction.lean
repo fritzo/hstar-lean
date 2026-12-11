@@ -49,4 +49,24 @@ theorem mem_qlessTable_iff_forall_follows_closed (p : Term × Term) : p ∈ qles
     rintro ⟨a, m⟩ hm
     exact (mem_qlessTable a m).mpr ((mem_step_iff_follows _ _).mpr hm)
 
+/-- A uniform coding of a predecessor relation by the one-round rule
+reduces accessibility to membership in the least table. The coding must
+work at every table, including prefixed tables larger than the least one. -/
+theorem mem_qlessTable_iff_acc {α : Type} (child : α → α → Prop) (query : α → Term × Term)
+    (hstep : ∀ R n, query n ∈ step R ↔ ∀ m, child m n → query m ∈ R) (n : α) :
+    query n ∈ qlessTable ↔ Acc child n := by
+  constructor
+  · intro h
+    let R : Table := {p | ∀ i, query i = p → Acc child i}
+    have hR : step R ≤ R := by
+      intro p hp i hi
+      subst p
+      exact Acc.intro i fun j hj => ((hstep R i).mp hp j hj) j rfl
+    exact (step.lfp_le hR h) n rfl
+  · intro h
+    induction h with
+    | intro n _ ih =>
+        have h : query n ∈ step qlessTable := (hstep qlessTable n).mpr ih
+        rwa [show step qlessTable = qlessTable from OrderHom.map_lfp step] at h
+
 end Hstar.QLess

@@ -120,6 +120,7 @@ public import Hstar.ClosureTypeCodes
 public import Hstar.Combinators
 public import Hstar.CompletedApplication
 public import Hstar.CompletedConstants
+public import Hstar.CompletedTypes
 public import Hstar.Computation
 public import Hstar.ConjugationCompleteness
 public import Hstar.ConjunctionBounds
@@ -198,6 +199,7 @@ public import Hstar.ExactArityClashes
 public import Hstar.ExactCallbacks
 public import Hstar.ExactDensity
 public import Hstar.ExactStrictness
+public import Hstar.ExportExamples
 public import Hstar.ExtendedFirstOrder
 public import Hstar.ExtendedPairs
 public import Hstar.FiniteCastComposition
@@ -268,6 +270,7 @@ public import Hstar.GenericABind.Soundness
 public import Hstar.GenericABind.UnitContext
 public import Hstar.GenericHeadEvaluation
 public import Hstar.GenericHeadTests
+public import Hstar.GuardedExport
 public import Hstar.Head.Check
 public import Hstar.Head.CheckArity
 public import Hstar.Head.Exposure
@@ -384,6 +387,7 @@ public import Hstar.ProjectionNormalForms
 public import Hstar.PureRange
 public import Hstar.PureSequential
 public import Hstar.QLess
+public import Hstar.QLessCertificates
 public import Hstar.QLessInduction
 public import Hstar.Quoting
 public import Hstar.Reduction
@@ -414,6 +418,7 @@ public import Hstar.Sum
 public import Hstar.Syntax
 public import Hstar.Testable
 public import Hstar.TestableAlgebraic
+public import Hstar.TestableList
 public import Hstar.TestableNat
 public import Hstar.TestingChecks
 public import Hstar.TestingLogic

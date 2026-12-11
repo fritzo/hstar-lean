@@ -49,12 +49,22 @@ A `TestingLogic.Testable` consists of a closure, a test, and a proof
 that its total inhabitants are exactly the encoded values. The totality
 judgment requires both a fixed point of the closure and a passing test.
 The checked instances cover unit, Boolean, product, sum, optional values,
-and Scott natural numbers. `Testable.nat_total_iff` uses a finite
-unfolding of the numeral test to recover a finite natural number.
+Scott natural numbers, and Scott lists. The natural-number and list
+characterizations use finite unfoldings of their tests to recover finite
+values.
 
 `TestingLogic.each_pass_iff` says when enumerating codes yields a passing
 witness for two tests. Any code on which their conjunction errors gives
 the entire enumeration the error verdict.
+
+`GuardedExport.Expr` is a total algebraic source language with structural
+recursion on natural numbers and lists. `Expr.compile_sound` checks its
+finite term compiler on encoded inputs. `guarded_compile_eq` and
+`guarded_compile_implication` turn source proofs into tested equalities,
+with Boolean terms representing the premises of conditional equations.
+The `ExportExamples` module checks Boolean excluded middle, the Boolean
+disjunction monoid laws, addition by zero, and list length on a nonempty
+list.
 
 ## Conjectures
 
