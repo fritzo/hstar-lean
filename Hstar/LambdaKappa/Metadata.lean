@@ -43,6 +43,23 @@ theorem IsAffine.varCount_le_one {n : Nat} {t : LambdaKappa n} (h : IsAffine t)
   | lam body ih => exact ih h v.succ
   | kon body ih => exact ih h v
 
+/-- Executable materialization affinity for use as a copy policy. -/
+def isAffine {n : Nat} : LambdaKappa n → Bool
+  | .var _ | .bot | .top => true
+  | .app f x => isAffine f && isAffine x && decide (∀ v, varCount v f + varCount v x ≤ 1)
+  | .join .. => false
+  | .lam body => isAffine body
+  | .kon body => isAffine body
+
+theorem isAffine_eq_true {n : Nat} (t : LambdaKappa n) :
+    isAffine t = true ↔ IsAffine t := by
+  induction t with
+  | var | bot | top | join => simp [isAffine, IsAffine]
+  | lam body ih => exact ih
+  | kon body ih => exact ih
+  | app f x ihf ihx =>
+    simp only [isAffine, Bool.and_eq_true_iff, decide_eq_true_eq, ihf, ihx, IsAffine, and_assoc]
+
 /-- The constant flag for the pure fragment. Flagged terms discard the next
 argument. Applying a constant function exposes its body. -/
 def isConst {n : Nat} : LambdaKappa n → Bool
@@ -72,6 +89,17 @@ def isNormal {n : Nat} : LambdaKappa n → Bool
   | .join x y => isNormal x && isNormal y
   | .lam body => isNormal body
   | .kon body => isNormal body
+
+theorem isHeadNormal_of_isNormal {n : Nat} {t : LambdaKappa n} (h : isNormal t = true) :
+    isHeadNormal t = true := by
+  induction t with
+  | var | bot | top => rfl
+  | app f x => exact (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp h).1).1
+  | kon body ih => exact ih h
+  | lam body ih => exact ih h
+  | join a b iha ihb =>
+    have hab := Bool.and_eq_true_iff.mp h
+    exact Bool.and_eq_true_iff.mpr ⟨iha hab.1, ihb hab.2⟩
 
 /-- Natural-number constructor weights. An index is charged the zero
 weight plus the successor weight for each successor in the index. -/

@@ -145,4 +145,33 @@ theorem beta_self_loop {canCopy : {n : Nat} → LambdaKappa n → Prop}
   let delta : LambdaKappa 0 := .lam (.app (.var 0) (.var 0))
   exact ⟨.app delta delta, .beta (.inr h)⟩
 
+/-- Count the lambda binders that use their argument more than once. -/
+def nonlinearBinders {n : Nat} : LambdaKappa n → Nat
+  | .var _ | .bot | .top => 0
+  | .app f a | .join f a => nonlinearBinders f + nonlinearBinders a
+  | .kon b => nonlinearBinders b
+  | .lam b => nonlinearBinders b + if 1 < varCount 0 b then 1 else 0
+
+/-- Copying an open affine argument under binders can make the enclosing
+binders nonlinear. This rules out the total number of nonlinear binders
+as a decreasing measure for eager beta in contexts. -/
+theorem affine_beta_increases_nonlinearBinders :
+    ∃ a b : LambdaKappa 2, EagerStep IsAffine a b ∧
+      nonlinearBinders (.lam (.lam a)) < nonlinearBinders (.lam (.lam b)) := by
+  let f : LambdaKappa 2 := .lam (.app (.var 0) (.var 0))
+  let x : LambdaKappa 2 := .app (.var 0) (.var 1)
+  have h : IsAffine x := ⟨trivial, trivial, by decide⟩
+  refine ⟨.app f x, .app x x, .beta (.inr h), ?_⟩
+  decide
+
+/-- Allowing a closed join as a copyable argument allows one eager beta to
+materialize that join twice, even when the argument's subterms have no
+repeated variables. -/
+theorem beta_duplicates_join {canCopy : {n : Nat} → LambdaKappa n → Prop}
+    (h : canCopy (.join identity (.kon identity))) :
+    let a := LambdaKappa.join identity (.kon identity)
+    IsAffine identity ∧ IsAffine (.kon identity) ∧
+      EagerStep canCopy (.app (.lam (.app (.var 0) (.var 0))) a) (.app a a) :=
+  ⟨trivial, trivial, .beta (.inr h)⟩
+
 end Hstar.LambdaKappa

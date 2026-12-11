@@ -13,6 +13,16 @@ checked index of the main results; see the README for their meaning.
 /-! ## Eager lambda-kappa reduction -/
 
 /--
+info: @Hstar.LambdaKappa.isAffine_eq_true : ∀ {n : ℕ} (t : Hstar.LambdaKappa n), t.isAffine = true ↔ t.IsAffine
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.isAffine_eq_true
+/--
+info: 'Hstar.LambdaKappa.isAffine_eq_true' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.isAffine_eq_true
+/--
 info: @Hstar.LambdaKappa.isConst_discards : ∀ {n : ℕ} {t : Hstar.LambdaKappa n},
   t.isConst = true →
     ∀ (env : Fin n → Hstar.Observation.Behavior) (x y : Hstar.Observation.Behavior),
@@ -25,6 +35,17 @@ info: 'Hstar.LambdaKappa.isConst_discards' depends on axioms: [propext, Quot.sou
 -/
 #guard_msgs in
 #print axioms Hstar.LambdaKappa.isConst_discards
+/--
+info: @Hstar.LambdaKappa.HeadWitness.nonbottom : ∀ {n : ℕ} {t : Hstar.LambdaKappa n},
+  t.HeadWitness → Hstar.LambdaKappa.denote (fun x => ⊤) t ≠ ⊥
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.HeadWitness.nonbottom
+/--
+info: 'Hstar.LambdaKappa.HeadWitness.nonbottom' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.HeadWitness.nonbottom
 /--
 info: Hstar.LambdaKappa.isConst_not_self_absorbing : ∃ t,
   t.isConst = true ∧ (Hstar.LambdaKappa.denote Fin.elim0 t).app ⊥ ≠ Hstar.LambdaKappa.denote Fin.elim0 t
@@ -61,6 +82,41 @@ info: 'Hstar.LambdaKappa.EagerStep.sound' depends on axioms: [propext, Quot.soun
 -/
 #guard_msgs in
 #print axioms Hstar.LambdaKappa.EagerStep.sound
+/--
+info: @Hstar.LambdaKappa.denote_eagerKon : ∀ {n : ℕ} (env : Fin n → Hstar.Observation.Behavior) (body : Hstar.LambdaKappa n),
+  Hstar.LambdaKappa.denote env body.eagerKon = Hstar.LambdaKappa.denote env body.kon
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.denote_eagerKon
+/--
+info: 'Hstar.LambdaKappa.denote_eagerKon' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.denote_eagerKon
+/--
+info: @Hstar.LambdaKappa.denote_eagerLam : ∀ {n : ℕ} (env : Fin n → Hstar.Observation.Behavior)
+  (body : Hstar.LambdaKappa (n + 1)), Hstar.LambdaKappa.denote env body.eagerLam = Hstar.LambdaKappa.denote env body.lam
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.denote_eagerLam
+/--
+info: 'Hstar.LambdaKappa.denote_eagerLam' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.denote_eagerLam
+/--
+info: @Hstar.LambdaKappa.EagerBuild.sound : ∀ {copy : {n : ℕ} → Hstar.LambdaKappa n → Bool} {n : ℕ}
+  {a b : Hstar.LambdaKappa n},
+  Hstar.LambdaKappa.EagerBuild (fun {n} => copy) a b →
+    ∀ (env : Fin n → Hstar.Observation.Behavior), Hstar.LambdaKappa.denote env a = Hstar.LambdaKappa.denote env b
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.EagerBuild.sound
+/--
+info: 'Hstar.LambdaKappa.EagerBuild.sound' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.EagerBuild.sound
 /--
 info: @Hstar.LambdaKappa.nodes_substZero : ∀ {n : ℕ} (body : Hstar.LambdaKappa (n + 1)) (a : Hstar.LambdaKappa n),
   (body.substZero a).nodes = body.nodes + Hstar.LambdaKappa.varCount 0 body * (a.nodes - 1)
@@ -157,6 +213,34 @@ info: 'Hstar.LambdaKappa.eager_affine_exponential' depends on axioms: [propext, 
 -/
 #guard_msgs in
 #print axioms Hstar.LambdaKappa.eager_affine_exponential
+/--
+info: Hstar.LambdaKappa.affine_beta_increases_nonlinearBinders : ∃ a b,
+  Hstar.LambdaKappa.EagerStep (fun {n} => Hstar.LambdaKappa.IsAffine) a b ∧
+    a.lam.lam.nonlinearBinders < b.lam.lam.nonlinearBinders
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.affine_beta_increases_nonlinearBinders
+/--
+info: 'Hstar.LambdaKappa.affine_beta_increases_nonlinearBinders' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.affine_beta_increases_nonlinearBinders
+/--
+info: @Hstar.LambdaKappa.beta_duplicates_join : ∀ {canCopy : {n : ℕ} → Hstar.LambdaKappa n → Prop},
+  canCopy (Hstar.LambdaKappa.identity.join Hstar.LambdaKappa.identity.kon) →
+    have a := Hstar.LambdaKappa.identity.join Hstar.LambdaKappa.identity.kon;
+    Hstar.LambdaKappa.identity.IsAffine ∧
+      Hstar.LambdaKappa.identity.kon.IsAffine ∧
+        Hstar.LambdaKappa.EagerStep (fun {n} => canCopy)
+          (((Hstar.LambdaKappa.var 0).app (Hstar.LambdaKappa.var 0)).lam.app a) (a.app a)
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.beta_duplicates_join
+/--
+info: 'Hstar.LambdaKappa.beta_duplicates_join' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.beta_duplicates_join
 
 /-! ## Stochastic angelic head search -/
 

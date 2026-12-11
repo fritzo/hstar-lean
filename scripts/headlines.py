@@ -15,10 +15,15 @@ OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
     ("Eager lambda-kappa reduction", [
+        "Hstar.LambdaKappa.isAffine_eq_true",
         "Hstar.LambdaKappa.isConst_discards",
+        "Hstar.LambdaKappa.HeadWitness.nonbottom",
         "Hstar.LambdaKappa.isConst_not_self_absorbing",
         "Hstar.LambdaKappa.WeakLE.sound",
         "Hstar.LambdaKappa.EagerStep.sound",
+        "Hstar.LambdaKappa.denote_eagerKon",
+        "Hstar.LambdaKappa.denote_eagerLam",
+        "Hstar.LambdaKappa.EagerBuild.sound",
         "Hstar.LambdaKappa.nodes_substZero",
         "Hstar.LambdaKappa.nodes_beta_lt",
         "Hstar.LambdaKappa.nodes_substZero_le_of_complexity",
@@ -26,6 +31,8 @@ SECTIONS = [
         "Hstar.LambdaKappa.atoms_appJoin_grows",
         "Hstar.LambdaKappa.beta_self_loop",
         "Hstar.LambdaKappa.eager_affine_exponential",
+        "Hstar.LambdaKappa.affine_beta_increases_nonlinearBinders",
+        "Hstar.LambdaKappa.beta_duplicates_join",
     ]),
     ("Stochastic angelic head search", [
         "Hstar.Angelic.exists_success_pos_iff_nonbottom",

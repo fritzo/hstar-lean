@@ -106,6 +106,56 @@ theorem isConst_not_self_absorbing :
   apply Observation.Behavior.bot_ne_top
   simpa only [bot_apply, identity_apply] using ht
 
+/-- A syntactically exposed non-bottom branch. A variable spine is witnessed
+by assigning TOP to its head. A binder is witnessed by applying it to TOP
+and continuing into the body. -/
+inductive HeadWitness : {n : Nat} → LambdaKappa n → Prop where
+  | top {n} : HeadWitness (.top : LambdaKappa n)
+  | neutral {n} {t : LambdaKappa n} (h : isNeutral t = true) : HeadWitness t
+  | lam {n} {body : LambdaKappa (n + 1)} : HeadWitness body → HeadWitness (.lam body)
+  | kon {n} {body : LambdaKappa n} : HeadWitness body → HeadWitness (.kon body)
+  | joinLeft {n} {a b : LambdaKappa n} : HeadWitness a → HeadWitness (.join a b)
+  | joinRight {n} {a b : LambdaKappa n} : HeadWitness b → HeadWitness (.join a b)
+
+private theorem denote_of_neutral {n : Nat} {t : LambdaKappa n} (h : isNeutral t = true) :
+    denote (fun _ => Top.top) t = Top.top := by
+  induction t with
+  | var => rfl
+  | app f a ih _ =>
+    change Behavior.app (denote (fun _ => Top.top) f) (denote (fun _ => Top.top) a) = Top.top
+    rw [ih h, top_apply]
+  | top | bot | join | kon | lam => cases h
+
+/-- A negative divergence certificate refutes an inequality to bottom that
+is claimed to hold for every environment. -/
+theorem HeadWitness.nonbottom {n : Nat} {t : LambdaKappa n} (h : HeadWitness t) :
+    denote (fun _ => Top.top) t ≠ ⊥ := by
+  induction h with
+  | top => rw [denote_top]; exact Observation.Behavior.bot_ne_top.symm
+  | neutral h => rw [denote_of_neutral h]; exact Observation.Behavior.bot_ne_top.symm
+  | @lam n body _ ih =>
+    intro hb
+    have hh := denote_lam_apply (fun _ : Fin n => Top.top) body Top.top
+    rw [hb, bot_apply] at hh
+    have henv : Fin.cases (Top.top : Behavior) (fun _ : Fin n => Top.top) = fun _ => Top.top :=
+      funext (fun i => Fin.cases rfl (fun _ => rfl) i)
+    exact ih (henv ▸ hh.symm)
+  | @kon n body _ ih =>
+    intro hb
+    have hh := denote_kon_apply (fun _ : Fin n => Top.top) body Top.top
+    rw [hb, bot_apply] at hh
+    exact ih hh.symm
+  | joinLeft _ ih =>
+    rw [denote_join]
+    intro hb
+    apply ih
+    exact le_antisymm (hb ▸ le_sup_left) bot_le
+  | joinRight _ ih =>
+    rw [denote_join]
+    intro hb
+    apply ih
+    exact le_antisymm (hb ▸ le_sup_right) bot_le
+
 /-- Positive certificates for weak subsumption. Opening both sides models
 comparison after applying them to a fresh variable. Application congruence
 also covers comparison of the arguments of a common neutral head. -/

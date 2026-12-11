@@ -53,6 +53,12 @@ erasure and certified paths correspond to the reducer terms.
 distinguishing observations across copies (`not_universallyAdditive_iff`,
 `pair_universallyAdditive_iff`).
 
+## Eager affine reduction
+
+Prove totality and bounds for recursive eager construction and connect the
+binary certificates to canonical flat joins. The checked rule soundness,
+copy bounds and counterexamples are in [Eager affine reduction](eager-affine.md).
+
 ## Countable contextual diffusion
 
 **Term-clock gap.** Determine whether `GrammarWeights.contextualGap`
