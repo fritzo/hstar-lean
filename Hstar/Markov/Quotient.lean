@@ -83,7 +83,7 @@ noncomputable def sumFiber (q : α → β) (w : α → ℝ) (b : β) : ℝ := by
   classical
   exact ∑ x ∈ Finset.univ.filter (fun x => q x = b), w x
 
-private theorem sumFiber_mul (q : α → β) (w : α → ℝ) (f : β → ℝ) :
+theorem sumFiber_mul (q : α → β) (w : α → ℝ) (f : β → ℝ) :
     ∑ b, sumFiber q w b * f b = ∑ x, w x * f (q x) := by
   classical
   rw [← Finset.sum_fiberwise Finset.univ q (fun x => w x * f (q x))]

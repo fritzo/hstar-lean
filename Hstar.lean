@@ -34,6 +34,7 @@ public import Hstar.Angelic.Importance
 public import Hstar.Angelic.LambdaKappa
 public import Hstar.Angelic.Memo
 public import Hstar.Angelic.Probe
+public import Hstar.Angelic.QuotientImportance
 public import Hstar.Angelic.Restart
 public import Hstar.Angelic.Rollout
 public import Hstar.Angelic.Runtime
@@ -164,6 +165,7 @@ public import Hstar.DeflationCore
 public import Hstar.DeflationJoin
 public import Hstar.DependentTypeClosure
 public import Hstar.Diffusion.AffineSelectors
+public import Hstar.Diffusion.AsymmetricWindow
 public import Hstar.Diffusion.BehavioralDepth
 public import Hstar.Diffusion.BehavioralEnergy
 public import Hstar.Diffusion.BehavioralMetric
@@ -171,6 +173,7 @@ public import Hstar.Diffusion.BehavioralPatching
 public import Hstar.Diffusion.BehavioralSearch
 public import Hstar.Diffusion.ChurchProductWalk
 public import Hstar.Diffusion.ClosureQuotient
+public import Hstar.Diffusion.ClosureTrap
 public import Hstar.Diffusion.CommittorExample
 public import Hstar.Diffusion.ComplianceJet
 public import Hstar.Diffusion.ComplianceSpectrum
@@ -185,9 +188,12 @@ public import Hstar.Diffusion.LeafEdit
 public import Hstar.Diffusion.LeafWalk
 public import Hstar.Diffusion.ObservationalKernel
 public import Hstar.Diffusion.PCFG
+public import Hstar.Diffusion.PCFGClock
 public import Hstar.Diffusion.PCFGProductWalk
 public import Hstar.Diffusion.PCFGQuotient
 public import Hstar.Diffusion.PCFGWalk
+public import Hstar.Diffusion.PragmaticListener
+public import Hstar.Diffusion.PragmaticScaling
 public import Hstar.Diffusion.ProbeEnergy
 public import Hstar.Diffusion.ProbeGroupTesting
 public import Hstar.Diffusion.SharedContextConductance
