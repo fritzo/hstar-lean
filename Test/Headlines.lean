@@ -10,6 +10,396 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## Locally normalized twists and decision guidance -/
+
+/--
+info: @Hstar.ReversibleChain.twist_kernel : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α) (h : α → ℝ)
+  (hp : ∀ (x : α), 0 < h x) (x y : α), (C.twist h hp).kernel x y = C.kernel x y * h y / C.twistAverage h x
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.twist_kernel
+/--
+info: 'Hstar.ReversibleChain.twist_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.twist_kernel
+/--
+info: @Hstar.ReversibleChain.twist_eq_doobOn : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α) (h : α → ℝ)
+  (hp : ∀ (x : α), 0 < h x),
+  (∀ (x : α), C.twistAverage h x = h x) →
+    ∀ (support : ∀ (x : α), 0 < h x ↔ x ∈ Set.range ⇑(Function.Embedding.refl α)) (hz : 0 < C.doobNormalizer h)
+      (super : C.IsSuperharmonicOnSupport h), C.twist h hp = C.doobOn h (Function.Embedding.refl α) ⋯ support hz super
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.twist_eq_doobOn
+/--
+info: 'Hstar.ReversibleChain.twist_eq_doobOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.twist_eq_doobOn
+/--
+info: @Hstar.ReversibleChain.quotient_twist : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : Fintype β]
+  (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) (H : β → ℝ) (hp : ∀ (a : β), 0 < H a),
+  (C.twist (H ∘ q) ⋯).quotient q hq = (C.quotient q hq).twist H hp
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.quotient_twist
+/--
+info: 'Hstar.ReversibleChain.quotient_twist' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.quotient_twist
+/--
+info: @Hstar.ReversibleChain.sumFiber_twist_kernel_eq_iff : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α) [Finite β] (q : α → β) (H : β → ℝ) (hp : ∀ (b : β), 0 < H b) (x z : α),
+  have D := C.twist (H ∘ q) ⋯;
+  (∀ (b : β), Hstar.ReversibleChain.sumFiber q (D.kernel x) b = Hstar.ReversibleChain.sumFiber q (D.kernel z) b) ↔
+    ∀ (b : β), Hstar.ReversibleChain.sumFiber q (C.kernel x) b = Hstar.ReversibleChain.sumFiber q (C.kernel z) b
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.sumFiber_twist_kernel_eq_iff
+/--
+info: 'Hstar.ReversibleChain.sumFiber_twist_kernel_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.sumFiber_twist_kernel_eq_iff
+/--
+info: @Hstar.ReversibleChain.sumFiber_twist_kernel_sub_quotient : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) (H : β → ℝ)
+  (hp : ∀ (a : β), 0 < H a) (x : α) (b : β),
+  Hstar.ReversibleChain.sumFiber q ((C.twist (H ∘ q) ⋯).kernel x) b - ((C.quotient q hq).twist H hp).kernel (q x) b =
+    H b / C.twistAverage (H ∘ q) x *
+      (Hstar.ReversibleChain.sumFiber q (C.kernel x) b - (C.quotient q hq).kernel (q x) b +
+        (C.quotient q hq).kernel (q x) b *
+          (((C.quotient q hq).twistAverage H (q x) - C.twistAverage (H ∘ q) x) /
+            (C.quotient q hq).twistAverage H (q x)))
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.sumFiber_twist_kernel_sub_quotient
+/--
+info: 'Hstar.ReversibleChain.sumFiber_twist_kernel_sub_quotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.sumFiber_twist_kernel_sub_quotient
+/--
+info: @Hstar.ReversibleChain.twist_twist : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α) (h r : α → ℝ)
+  (hp : ∀ (x : α), 0 < h x) (rp : ∀ (x : α), 0 < r x), (C.twist h hp).twist r rp = C.twist (h * r) ⋯
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.twist_twist
+/--
+info: 'Hstar.ReversibleChain.twist_twist' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.twist_twist
+/--
+info: @Hstar.ReversibleChain.twist_log_band : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α) (r : α → ℝ)
+  (rp : ∀ (x : α), 0 < r x) {ε : ℝ},
+  (∀ (x : α), Real.exp (-ε) ≤ r x) →
+    (∀ (x : α), r x ≤ Real.exp ε) →
+      have D := C.twist r rp;
+      have a := Real.exp (-4 * ε);
+      (↑a * C.spectralGap ≤ D.spectralGap ∧ ↑a * D.spectralGap ≤ C.spectralGap) ∧
+        (↑a * C.logSobolevConst ≤ D.logSobolevConst ∧ ↑a * D.logSobolevConst ≤ C.logSobolevConst) ∧
+          (↑a * C.modifiedLogSobolevConst ≤ D.modifiedLogSobolevConst ∧
+              ↑a * D.modifiedLogSobolevConst ≤ C.modifiedLogSobolevConst) ∧
+            ∀ (A B : Set α), Disjoint A B → a * C.capacity A B ≤ D.capacity A B ∧ a * D.capacity A B ≤ C.capacity A B
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.twist_log_band
+/--
+info: 'Hstar.ReversibleChain.twist_log_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.twist_log_band
+/--
+info: @Hstar.ReversibleChain.committorDoob_twist_kernel : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  (A B : Set α) (h : α → ℝ) [inst_1 : Fintype { x // 0 < h x }] (hs : A.Nonempty) (eq : C.IsEquilibrium A B h)
+  (unit : ∀ (x : α), h x ∈ Set.Icc 0 1) (r : { x // 0 < h x } → ℝ) (rp : ∀ (x : { x // 0 < h x }), 0 < r x)
+  (x y : { x // 0 < h x }),
+  ↑x ∉ A →
+    ((C.committorDoob A B h hs eq unit).twist r rp).kernel x y =
+      C.kernel ↑x ↑y * (h ↑y * r y) / ∑ z, C.kernel ↑x ↑z * (h ↑z * r z)
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.committorDoob_twist_kernel
+/--
+info: 'Hstar.ReversibleChain.committorDoob_twist_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.committorDoob_twist_kernel
+/--
+info: @Hstar.ReversibleChain.pathWeight_twist_identity : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  (h : α → ℝ) (hp : ∀ (x : α), 0 < h x) (x : ℕ → α) (n : ℕ),
+  Hstar.pathWeight (fun x => C.kernel) x n =
+    Hstar.pathWeight (fun x => (C.twist h hp).kernel) x n *
+      (h (x 0) / h (x n) * ∏ i ∈ Finset.range n, C.twistResidual h (x i))
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.pathWeight_twist_identity
+/--
+info: 'Hstar.ReversibleChain.pathWeight_twist_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.pathWeight_twist_identity
+/--
+info: @Hstar.ReversibleChain.pathWeight_committor_firstHit : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  (A B : Set α) (h : α → ℝ) [inst_1 : Fintype { x // 0 < h x }] (hs : A.Nonempty) (eq : C.IsEquilibrium A B h)
+  (unit : ∀ (x : α), h x ∈ Set.Icc 0 1) (x : ℕ → { x // 0 < h x }) (n : ℕ),
+  (∀ i < n, ↑(x i) ∉ A) →
+    ↑(x n) ∈ A →
+      Hstar.pathWeight (fun x u v => C.kernel ↑u ↑v) x n =
+        h ↑(x 0) * Hstar.pathWeight (fun x => (C.committorDoob A B h hs eq unit).kernel) x n
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.pathWeight_committor_firstHit
+/--
+info: 'Hstar.ReversibleChain.pathWeight_committor_firstHit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.pathWeight_committor_firstHit
+/--
+info: @Hstar.ReversibleChain.pathWeight_twist_residual_band : ∀ {α : Type u_1} [inst : Fintype α]
+  (C : Hstar.ReversibleChain α) (h : α → ℝ) (hp : ∀ (x : α), 0 < h x) (x : ℕ → α) (n : ℕ) {δ : ℝ},
+  (∀ i < n, Real.exp (-δ) ≤ C.twistResidual h (x i) ∧ C.twistResidual h (x i) ≤ Real.exp δ) →
+    have p := Hstar.pathWeight (fun x => (C.twist h hp).kernel) x n * (h (x 0) / h (x n));
+    p * Real.exp (-↑n * δ) ≤ Hstar.pathWeight (fun x => C.kernel) x n ∧
+      Hstar.pathWeight (fun x => C.kernel) x n ≤ p * Real.exp (↑n * δ)
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.pathWeight_twist_residual_band
+/--
+info: 'Hstar.ReversibleChain.pathWeight_twist_residual_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.pathWeight_twist_residual_band
+/--
+info: @Hstar.ReversibleChain.twist_kernel_eq_one_of_eq_one : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  (h : α → ℝ) (hp : ∀ (x : α), 0 < h x) (x y : α), C.kernel x y = 1 → (C.twist h hp).kernel x y = 1
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.twist_kernel_eq_one_of_eq_one
+/--
+info: 'Hstar.ReversibleChain.twist_kernel_eq_one_of_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.twist_kernel_eq_one_of_eq_one
+/--
+info: @Hstar.ReversibleChain.hitBy_twist_log_band : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  [inst_1 : DecidableEq α] (h : α → ℝ) (hp : ∀ (x : α), 0 < h x) {ε : ℝ},
+  0 ≤ ε →
+    (∀ (x : α), Real.exp (-ε) ≤ h x) →
+      (∀ (x : α), h x ≤ Real.exp ε) →
+        ∀ (A : Finset α) (n : ℕ) (x : α),
+          have D := C.twist h hp;
+          have a := Real.exp (-↑n * (2 * ε));
+          a * C.hitBy A n x ≤ D.hitBy A n x ∧ a * D.hitBy A n x ≤ C.hitBy A n x
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.hitBy_twist_log_band
+/--
+info: 'Hstar.ReversibleChain.hitBy_twist_log_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.hitBy_twist_log_band
+/--
+info: @Hstar.ReversibleChain.pathWeight_queried_twist : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  (h : ℕ → α → ℝ) (hp : ∀ (i : ℕ) (x : α), 0 < h i x) {ε : ℝ},
+  (∀ (i : ℕ) (x : α), Real.exp (-ε) ≤ h i x) →
+    (∀ (i : ℕ) (x : α), h i x ≤ Real.exp ε) →
+      ∀ (x : ℕ → α) (n : ℕ) (query : ℕ → Prop) [inst_1 : DecidablePred query],
+        have Q := fun i => if query i then (C.twist (h i) ⋯).kernel else C.kernel;
+        have d := (Finset.filter query (Finset.range n)).card;
+        Real.exp (-↑d * (2 * ε)) * Hstar.pathWeight (fun x => C.kernel) x n ≤ Hstar.pathWeight Q x n ∧
+          Hstar.pathWeight Q x n ≤ Real.exp (↑d * (2 * ε)) * Hstar.pathWeight (fun x => C.kernel) x n
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.pathWeight_queried_twist
+/--
+info: 'Hstar.ReversibleChain.pathWeight_queried_twist' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.pathWeight_queried_twist
+/--
+info: @Hstar.TwistExample.exists_rareState_trap : ∀ {M : ℝ},
+  2 ≤ M →
+    ∃ C h,
+      ∃ (hp : ∀ (x : Bool), 0 < h x),
+        (C.mean fun x => (h x - 1) ^ 2) ≤ 1 / M ^ 2 ∧
+          1 / 4 ≤ C.kernel false true ∧ ∀ (n : ℕ), (C.twist h hp).hitBy {true} n false ≤ ↑n / M
+-/
+#guard_msgs in
+#check @Hstar.TwistExample.exists_rareState_trap
+/--
+info: 'Hstar.TwistExample.exists_rareState_trap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TwistExample.exists_rareState_trap
+/--
+info: @Hstar.TwistExample.exists_small_residual_large_contrast : ∀ {M δ : ℝ},
+  1 < M →
+    0 < δ →
+      δ < 1 →
+        ∃ C h,
+          (∀ (x y : Bool), 0 < C.kernel x y) ∧
+            (∀ (x : Bool), 0 < h x) ∧
+              h false / h true = M ∧ ∀ (x : Bool), 1 - δ ≤ C.twistResidual h x ∧ C.twistResidual h x ≤ 1 + δ
+-/
+#guard_msgs in
+#check @Hstar.TwistExample.exists_small_residual_large_contrast
+/--
+info: 'Hstar.TwistExample.exists_small_residual_large_contrast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TwistExample.exists_small_residual_large_contrast
+/--
+info: @Hstar.TwistExample.exists_small_leakage : ∀ {η : ℝ},
+  0 < η →
+    ∃ C h g,
+      ∃ (gp : ∀ (x : Fin 3), 0 < g x),
+        C.IsEquilibrium {1} {2} h ∧
+          h 2 = 0 ∧
+            g 2 = η ∧
+              (∀ (x : Fin 3), 0 < h x → g x = h x) ∧
+                C.kernel 0 1 * h 1 / C.twistAverage h 0 = 1 ∧ (C.twist g gp).kernel 0 1 ≤ η
+-/
+#guard_msgs in
+#check @Hstar.TwistExample.exists_small_leakage
+/--
+info: 'Hstar.TwistExample.exists_small_leakage' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TwistExample.exists_small_leakage
+/--
+info: Hstar.TwistExample.star_target_holding_disagrees : ∀ (d : ℝ) (hd : 0 < d) (hd' : d < 1)
+  [inst : Fintype { x // 0 < Hstar.TwistExample.boundaryPotential d 0 x }],
+  let C := Hstar.TwistExample.star d hd hd';
+  let h := Hstar.TwistExample.boundaryPotential d 0;
+  have x := ⟨1, ⋯⟩;
+  have y := ⟨0, ⋯⟩;
+  have D := C.committorDoob {1} {2} h ⋯ ⋯ ⋯;
+  D.kernel x y = d ∧ C.kernel 1 0 * h 0 / C.twistAverage h 1 = 1
+-/
+#guard_msgs in
+#check @Hstar.TwistExample.star_target_holding_disagrees
+/--
+info: 'Hstar.TwistExample.star_target_holding_disagrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TwistExample.star_target_holding_disagrees
+/--
+info: Hstar.TwistExample.exists_twist_representative_defect : ∃ C q,
+  ∃ (_ : Function.Surjective q),
+    ∃ H,
+      ∃ (hp : ∀ (b : Bool), 0 < H b),
+        q 0 = q 2 ∧
+          C.twistAverage (H ∘ q) 0 ≠ C.twistAverage (H ∘ q) 2 ∧
+            Hstar.ReversibleChain.sumFiber q ((C.twist (H ∘ q) ⋯).kernel 0) true = 2 / 3 ∧
+              Hstar.ReversibleChain.sumFiber q ((C.twist (H ∘ q) ⋯).kernel 2) true = 0
+-/
+#guard_msgs in
+#check @Hstar.TwistExample.exists_twist_representative_defect
+/--
+info: 'Hstar.TwistExample.exists_twist_representative_defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TwistExample.exists_twist_representative_defect
+/--
+info: Hstar.Diffusion.DecisionGuidance.padded_reduces : ∀ (n : ℕ) (t : Hstar.Term),
+  Hstar.Reduces (Hstar.Diffusion.DecisionGuidance.padded n t) t
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.DecisionGuidance.padded_reduces
+/--
+info: 'Hstar.Diffusion.DecisionGuidance.padded_reduces' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.DecisionGuidance.padded_reduces
+/--
+info: Hstar.Diffusion.DecisionGuidance.joinRoot_denote : ∀ (n : ℕ),
+  Hstar.Algebra.denote (Hstar.Diffusion.DecisionGuidance.joinRoot n) =
+    Hstar.Algebra.denote Hstar.Term.identity ⊔ Hstar.Algebra.denote Hstar.Term.k
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.DecisionGuidance.joinRoot_denote
+/--
+info: 'Hstar.Diffusion.DecisionGuidance.joinRoot_denote' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.DecisionGuidance.joinRoot_denote
+/--
+info: Hstar.Diffusion.DecisionGuidance.branch_denote_eq_bot_iff : ∀ (n : ℕ) (i : Fin 3),
+  Hstar.Algebra.denote (Hstar.Diffusion.DecisionGuidance.branch n i) = ⊥ ↔ i = 2
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.DecisionGuidance.branch_denote_eq_bot_iff
+/--
+info: 'Hstar.Diffusion.DecisionGuidance.branch_denote_eq_bot_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.DecisionGuidance.branch_denote_eq_bot_iff
+/--
+info: Hstar.Diffusion.DecisionGuidance.pruning_guidance_synergy : ∀ (n : ℕ) {a : ℝ},
+  0 < a →
+    have live := Finset.univ.erase 2;
+    (Hstar.Diffusion.DecisionGuidance.success n live a fun x => 1) ≤ a ∧
+      Hstar.Diffusion.DecisionGuidance.success n Finset.univ a (Hstar.Diffusion.DecisionGuidance.scores a) ≤ a ∧
+        Hstar.Diffusion.DecisionGuidance.success n live a (Hstar.Diffusion.DecisionGuidance.scores a) = 1 / 2
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.DecisionGuidance.pruning_guidance_synergy
+/--
+info: 'Hstar.Diffusion.DecisionGuidance.pruning_guidance_synergy' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.DecisionGuidance.pruning_guidance_synergy
+/--
+info: Hstar.Diffusion.DecisionGuidance.padding_deadline_loss : ∀ (ε : ℝ) (n : ℕ),
+  Hstar.pathWeight (fun x => Hstar.Diffusion.DecisionGuidance.paddingKernel ε) (fun i => n - i) n ≤
+    Real.exp (-↑n * ε) * Hstar.pathWeight (fun x => Hstar.Diffusion.DecisionGuidance.paddingKernel 0) (fun i => n - i) n
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.DecisionGuidance.padding_deadline_loss
+/--
+info: 'Hstar.Diffusion.DecisionGuidance.padding_deadline_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.DecisionGuidance.padding_deadline_loss
+/--
+info: @Hstar.pathWeight_query_band : ∀ {α : Type u_1} (K Q : ℕ → α → α → ℝ) (x : ℕ → α) (n : ℕ) (query : ℕ → Prop)
+  [inst : DecidablePred query] {e : ℝ},
+  (∀ i < n, 0 ≤ K i (x i) (x (i + 1))) →
+    (∀ i < n, 0 ≤ Q i (x i) (x (i + 1))) →
+      (∀ i < n, ¬query i → Q i (x i) (x (i + 1)) = K i (x i) (x (i + 1))) →
+        (∀ i < n,
+            query i →
+              Real.exp (-e) * K i (x i) (x (i + 1)) ≤ Q i (x i) (x (i + 1)) ∧
+                Q i (x i) (x (i + 1)) ≤ Real.exp e * K i (x i) (x (i + 1))) →
+          have d := (Finset.filter query (Finset.range n)).card;
+          Real.exp (-↑d * e) * Hstar.pathWeight K x n ≤ Hstar.pathWeight Q x n ∧
+            Hstar.pathWeight Q x n ≤ Real.exp (↑d * e) * Hstar.pathWeight K x n
+-/
+#guard_msgs in
+#check @Hstar.pathWeight_query_band
+/--
+info: 'Hstar.pathWeight_query_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.pathWeight_query_band
+/--
+info: @Hstar.pathWeight_eq_prod_of_forced : ∀ {α : Type u_1} (K : ℕ → α → α → ℝ) (x : ℕ → α) (n : ℕ) (query : ℕ → Prop)
+  [inst : DecidablePred query],
+  (∀ i < n, ¬query i → K i (x i) (x (i + 1)) = 1) →
+    Hstar.pathWeight K x n = ∏ i ∈ Finset.range n with query i, K i (x i) (x (i + 1))
+-/
+#guard_msgs in
+#check @Hstar.pathWeight_eq_prod_of_forced
+/--
+info: 'Hstar.pathWeight_eq_prod_of_forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.pathWeight_eq_prod_of_forced
+
 /-! ## Compression-oracle search -/
 
 /--

@@ -169,6 +169,7 @@ public import Hstar.Diffusion.CompositionalWalk
 public import Hstar.Diffusion.CompressionLearning
 public import Hstar.Diffusion.CompressionPath
 public import Hstar.Diffusion.CompressionSeparation
+public import Hstar.Diffusion.DecisionGuidance
 public import Hstar.Diffusion.ExtractionBridge
 public import Hstar.Diffusion.ExtractionTemperature
 public import Hstar.Diffusion.LeafEdit
@@ -229,6 +230,11 @@ public import Hstar.ForMathlib.MarkovQuotient
 public import Hstar.ForMathlib.MarkovResistance
 public import Hstar.ForMathlib.MarkovSearch
 public import Hstar.ForMathlib.MarkovTilt
+public import Hstar.ForMathlib.MarkovTwist
+public import Hstar.ForMathlib.MarkovTwistBoundary
+public import Hstar.ForMathlib.MarkovTwistComparison
+public import Hstar.ForMathlib.MarkovTwistFailure
+public import Hstar.ForMathlib.MarkovTwistPath
 public import Hstar.GeneratedPairs
 public import Hstar.GenericABind.Adequacy
 public import Hstar.GenericABind.Approximation

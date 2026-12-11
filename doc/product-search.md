@@ -33,6 +33,15 @@ give selector bounds for weight and size slack, finite-sample lookup
 fits, and the cost threshold in a renewal model.
 [Compression-oracle proofs](compression-search.md)
 
+## Decision-only guidance
+
+Normalized Doob twists give two-sided stability on the exact positive
+support. On a finite SKJ join, deductive bottom pruning and biased branch
+choice together give constant success in a regime where either method
+alone has arbitrarily small success. Forced propagation contracts out
+of the path likelihood product.
+[Normalized twists and decision-only search](decision-guidance.md)
+
 ## Finite spectral-gap decomposition
 
 For a finite reversible chain, the restriction to a fiber of a surjective

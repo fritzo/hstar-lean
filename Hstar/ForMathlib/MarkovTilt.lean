@@ -298,7 +298,7 @@ theorem mean_sq_sub_eq_variance_add (f : α → ℝ) (t : ℝ) :
   simp only [expand, mean_sub, mean_scale, mean_const, variance_eq_moment]
   ring
 
-private theorem variance_le_of_mass_le (D : ReversibleChain α) {b : ℝ}
+theorem variance_le_of_mass_le (D : ReversibleChain α) {b : ℝ}
     (mass : ∀ x, D.mass x ≤ b * C.mass x) (f : α → ℝ) :
     D.variance f ≤ b * C.variance f := by
   calc

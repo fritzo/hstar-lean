@@ -242,6 +242,12 @@ increase is \(1/24\), with \(1/72\) coming from the edge inside the
 merged class.
 [Lean committor examples](../Hstar/Diffusion/CommittorExample.lean)
 
+For positive potentials without a superharmonicity certificate, local row
+normalization gives a reversible twist. Stationary-flow quotients commute
+with class twists, and representative-dependent transient transitions
+have an exact defect formula.
+[Locally normalized twists and decision guidance](decision-guidance.md)
+
 ## Stationary mean hitting times
 
 Choose a target set of classes. Let \(h\) and \(H\) solve the original and
