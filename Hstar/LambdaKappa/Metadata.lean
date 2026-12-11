@@ -1,0 +1,102 @@
+module
+
+public import Hstar.LambdaKappa
+
+/-!
+# Structural metadata for eager lambda-kappa reduction
+
+A binary join represents a join with two materialized children. For a flat
+join the occurrence counts are summed over all children and its complexity
+includes one join weight per binary combination.
+-/
+
+@[expose] public section
+
+namespace Hstar.LambdaKappa
+
+/-- Count syntactic occurrences of variable `v` in a scoped lambda-kappa term. -/
+def varCount {n : Nat} : Fin n → LambdaKappa n → Nat
+  | v, .var w => if v = w then 1 else 0
+  | _, .bot => 0
+  | _, .top => 0
+  | v, .app f x => varCount v f + varCount v x
+  | v, .join x y => varCount v x + varCount v y
+  | v, .lam body => varCount v.succ body
+  | v, .kon body => varCount v body
+
+/-- Materialization affinity checks variable multiplicity at every subtree.
+The body of a lambda is checked before its bound index is removed. -/
+def IsAffine {n : Nat} : LambdaKappa n → Prop
+  | .var _ | .bot | .top => True
+  | .app f x => IsAffine f ∧ IsAffine x ∧ ∀ v, varCount v f + varCount v x ≤ 1
+  | .join .. => False
+  | .lam body => IsAffine body
+  | .kon body => IsAffine body
+
+theorem IsAffine.varCount_le_one {n : Nat} {t : LambdaKappa n} (h : IsAffine t)
+    (v : Fin n) : varCount v t ≤ 1 := by
+  induction t with
+  | var w => simp only [varCount]; split <;> decide
+  | bot | top => exact Nat.zero_le _
+  | app f x => exact h.2.2 v
+  | join => exact h.elim
+  | lam body ih => exact ih h v.succ
+  | kon body ih => exact ih h v
+
+/-- The constant flag for the pure fragment. Flagged terms discard the next
+argument. Applying a constant function exposes its body. -/
+def isConst {n : Nat} : LambdaKappa n → Bool
+  | .bot | .top | .kon _ => true
+  | .join x y => isConst x && isConst y
+  | .var _ | .lam _ | .app .. => false
+
+/-- Whether a neutral head is a variable with zero or more arguments. -/
+def isNeutral {n : Nat} : LambdaKappa n → Bool
+  | .var _ => true
+  | .app f _ => isNeutral f
+  | _ => false
+
+/-- Head normality examines the spine and the bodies of leading binders,
+without examining the arguments of a variable head. -/
+def isHeadNormal {n : Nat} : LambdaKappa n → Bool
+  | .var _ | .bot | .top => true
+  | .app f _ => isNeutral f
+  | .join x y => isHeadNormal x && isHeadNormal y
+  | .lam body => isHeadNormal body
+  | .kon body => isHeadNormal body
+
+/-- Normality also checks the arguments of variable heads. -/
+def isNormal {n : Nat} : LambdaKappa n → Bool
+  | .var _ | .bot | .top => true
+  | .app f x => isNeutral f && isNormal f && isNormal x
+  | .join x y => isNormal x && isNormal y
+  | .lam body => isNormal body
+  | .kon body => isNormal body
+
+/-- Natural-number constructor weights. An index is charged the zero
+weight plus the successor weight for each successor in the index. -/
+structure Weights where
+  top : Nat
+  bot : Nat
+  varZero : Nat
+  varSucc : Nat
+  kon : Nat
+  lam : Nat
+  app : Nat
+  join : Nat
+
+def complexity (w : Weights) {n : Nat} : LambdaKappa n → Nat
+  | .top => w.top
+  | .bot => w.bot
+  | .var v => w.varZero + v.val * w.varSucc
+  | .kon body => w.kon + complexity w body
+  | .lam body => w.lam + complexity w body
+  | .app f x => w.app + complexity w f + complexity w x
+  | .join x y => w.join + complexity w x + complexity w y
+
+/-- The number of nodes in the syntax tree, counting repeated subtrees at
+each occurrence. -/
+def nodes {n : Nat} (t : LambdaKappa n) : Nat :=
+  complexity ⟨1, 1, 1, 0, 1, 1, 1, 1⟩ t
+
+end Hstar.LambdaKappa

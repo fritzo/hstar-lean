@@ -308,6 +308,8 @@ public import Hstar.JoinedHeadSpine
 public import Hstar.JointStrictness
 public import Hstar.LambdaErasure
 public import Hstar.LambdaKappa
+public import Hstar.LambdaKappa.Eager
+public import Hstar.LambdaKappa.Metadata
 public import Hstar.LambdaSubstitution
 public import Hstar.LeastFixedPoint
 public import Hstar.Markov.BayesError

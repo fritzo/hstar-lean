@@ -14,6 +14,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
+    ("Eager lambda-kappa reduction", [
+        "Hstar.LambdaKappa.isConst_discards",
+        "Hstar.LambdaKappa.isConst_not_self_absorbing",
+        "Hstar.LambdaKappa.WeakLE.sound",
+        "Hstar.LambdaKappa.EagerStep.sound",
+    ]),
     ("Stochastic angelic head search", [
         "Hstar.Angelic.exists_success_pos_iff_nonbottom",
         "Hstar.Angelic.probe_nonbottom_iff",

@@ -10,6 +10,58 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## Eager lambda-kappa reduction -/
+
+/--
+info: @Hstar.LambdaKappa.isConst_discards : ∀ {n : ℕ} {t : Hstar.LambdaKappa n},
+  t.isConst = true →
+    ∀ (env : Fin n → Hstar.Observation.Behavior) (x y : Hstar.Observation.Behavior),
+      (Hstar.LambdaKappa.denote env t).app x = (Hstar.LambdaKappa.denote env t).app y
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.isConst_discards
+/--
+info: 'Hstar.LambdaKappa.isConst_discards' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.isConst_discards
+/--
+info: Hstar.LambdaKappa.isConst_not_self_absorbing : ∃ t,
+  t.isConst = true ∧ (Hstar.LambdaKappa.denote Fin.elim0 t).app ⊥ ≠ Hstar.LambdaKappa.denote Fin.elim0 t
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.isConst_not_self_absorbing
+/--
+info: 'Hstar.LambdaKappa.isConst_not_self_absorbing' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.isConst_not_self_absorbing
+/--
+info: @Hstar.LambdaKappa.WeakLE.sound : ∀ {n : ℕ} {a b : Hstar.LambdaKappa n},
+  a.WeakLE b →
+    ∀ (env : Fin n → Hstar.Observation.Behavior), Hstar.LambdaKappa.denote env a ≤ Hstar.LambdaKappa.denote env b
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.WeakLE.sound
+/--
+info: 'Hstar.LambdaKappa.WeakLE.sound' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.WeakLE.sound
+/--
+info: @Hstar.LambdaKappa.EagerStep.sound : ∀ {canCopy : {n : ℕ} → Hstar.LambdaKappa n → Prop} {n : ℕ}
+  {a b : Hstar.LambdaKappa n},
+  Hstar.LambdaKappa.EagerStep (fun {n} => canCopy) a b →
+    ∀ (env : Fin n → Hstar.Observation.Behavior), Hstar.LambdaKappa.denote env a = Hstar.LambdaKappa.denote env b
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.EagerStep.sound
+/--
+info: 'Hstar.LambdaKappa.EagerStep.sound' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.EagerStep.sound
+
 /-! ## Stochastic angelic head search -/
 
 /--

@@ -2,6 +2,7 @@ module
 
 public import Hstar.Angelic.Committor
 public import Hstar.Angelic.Memo
+public import Hstar.LambdaKappa.Metadata
 public import Hstar.LambdaSubstitution
 import Hstar.CostDemand
 
@@ -755,20 +756,12 @@ theorem lkProbe_refutes_bottom {t : LambdaKappa 0} {cost : Nat}
   rw [h.success_eq_zero q fuel] at hf
   exact lt_irrefl 0 hf
 
-/-! ### Eager affine normalization and `KON` (`AffineStore` bridge) -/
+/-! ### Eager affine normalization and `KON` -/
 
-/-- Count syntactic occurrences of variable `v` in a scoped lambda-kappa term. -/
-def varCount {n : Nat} : Fin n → LambdaKappa n → Nat
-  | v, .var w => if v = w then 1 else 0
-  | _, .bot => 0
-  | _, .top => 0
-  | v, .app f x => varCount v f + varCount v x
-  | v, .join x y => varCount v x + varCount v y
-  | v, .lam body => varCount v.succ body
-  | v, .kon body => varCount v body
+/-- Occurrence count used by the affine pass. -/
+abbrev varCount := @Hstar.LambdaKappa.varCount
 
-/-- One eager affine / `KON` / `BOT` / `TOP` simplification step at the root,
-matching `AffineStore`: `KON` discards its argument immediately, affine `lam`
+/-- One eager affine / `KON` / `BOT` / `TOP` simplification step at the root: `KON` discards its argument immediately, affine `lam`
 (`varCount 0 body ≤ 1`) contracts eagerly without duplicating its argument, and
 `BOT`/`TOP` simplify under application and join. -/
 def affineStep {n : Nat} : LambdaKappa n → LambdaKappa n
