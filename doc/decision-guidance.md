@@ -151,6 +151,12 @@ laws:
   `twistBaseRefreshKernel_stationary_iff`).
   [TwistRefresh.lean](../Hstar/Markov/TwistRefresh.lean)
 
+When \(K_{H \circ q}\) is instead used as a Metropolis–Hastings proposal
+against a lifted class-weighted target with conditional fiber law
+\(p(\cdot \mid q(x))\) (as in [Tilt.lean](../Hstar/Markov/Tilt.lean) and
+[Compression.lean](../Hstar/Markov/Compression.lean)), the acceptance ratio
+absorbs \(Z_{H \circ q}\) and base conditional refresh remains exact.
+
 ## Replay
 
 ```sh
