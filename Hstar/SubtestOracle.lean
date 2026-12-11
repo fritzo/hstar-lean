@@ -216,6 +216,70 @@ private theorem meaning_codeError_of_QT {u : OTerm} {x : Behavior}
     (h : meaning u = Completion.embed (QT x)) : meaning (codeError u) = Completion.embed ⊥ := by
   rw [codeError, meaning_qless_of_eq h (OTerm.osem_const _), QLess.QLESS_QT_bot_right, QLess.embed_bot]
 
+private theorem meaning_codeCheck_bot : meaning (codeCheck (.const ⊥)) = Completion.embed ⊥ := by
+  rw [meaning_codeCheck_of_eq (OTerm.osem_const _), CODE_bot]
+
+private theorem meaning_qless_bot_of_left {u : OTerm} (h : meaning u = Completion.embed ⊥) (v : OTerm)
+    {x : Behavior} (hx : meaning v = Completion.embed x) : meaning (qless u v) = Completion.embed ⊥ := by
+  rw [meaning_qless_of_eq h hx, QLess.QLESS_bot_left, QLess.embed_bot]
+
+private theorem meaning_codeError_of_bot {u : OTerm} (h : meaning u = Completion.embed ⊥) :
+    meaning (codeError u) = Completion.embed ⊥ :=
+  meaning_qless_bot_of_left h (.const ⊥) (OTerm.osem_const _)
+
+private theorem meaning_qapp_bot_of_raw {u v : OTerm} {f x : Behavior}
+    (hf : meaning u = Completion.embed f) (hx : meaning v = Completion.embed x)
+    (h : app (app QAPP f) x = ⊥) : meaning (qapp u v) = Completion.embed ⊥ := by
+  have hbody : meaning (.app (.app (.const QAPP) u) v) = meaning (.const ⊥) :=
+    ((meaning_binary (OTerm.osem_const QAPP) hf hx).trans
+      (congrArg Completion.embed h)).trans (OTerm.osem_const _).symm
+  exact (OTerm.osem_app_congr directed_approx rfl hbody).trans
+    ((meaning_right (Norm.NORM ⊥)).trans Norm.meaning_NORM_bot)
+
+private theorem meaning_qapp_bot_of_left {u v : OTerm} {x : Behavior}
+    (hu : meaning u = Completion.embed ⊥) (hv : meaning v = Completion.embed x) :
+    meaning (qapp u v) = Completion.embed ⊥ := meaning_qapp_bot_of_raw hu hv (QAPP_bot_left x)
+
+private theorem meaning_qapp_bot_of_right {u v : OTerm} {x : Behavior}
+    (hu : meaning u = Completion.embed (QT x)) (hv : meaning v = Completion.embed ⊥) :
+    meaning (qapp u v) = Completion.embed ⊥ := meaning_qapp_bot_of_raw hu hv (QAPP_bot_right _)
+
+private theorem meaning_subtestCore_of_bot {s t : OTerm} {x : Behavior}
+    (hs : meaning s = Completion.embed x)
+    (hb : meaning (qapp (qapp (quoted (Algebra.denote .s)) s) t) = Completion.embed ⊥)
+    (hp : QLess.QLESS x ⊥ = ⊥) : meaning (subtestCore s t) = Completion.embed ⊥ := by
+  have hk := meaning_qapp_bot_of_right (OTerm.osem_const (X := approx) (QT (Algebra.denote .k))) hb
+  have hj := meaning_qapp_bot_of_right (OTerm.osem_const (X := approx) (QT (Algebra.denote .j))) hb
+  have hj' := meaning_qapp_bot_of_left hj hs
+  have hc := meaning_join_of_eq hj' hs
+  rw [bot_sup_eq] at hc
+  unfold subtestCore quotedClash
+  have h₁ := meaning_qless_of_eq hs hk
+  have h₂ := meaning_qless_of_eq hc (OTerm.osem_const (X := approx) (⊥ : Behavior))
+  rw [hp, ← QLess.embed_bot] at h₁ h₂
+  simpa only [quoted, bot_sup_eq] using meaning_join_of_eq h₁ h₂
+
+/-- A partial antecedent gives failure when the consequent is a proper code. -/
+theorem subtestOracle_bot_left (t : Behavior) :
+    meaning (subtestOracle (.const ⊥) (quoted t)) = Completion.embed ⊥ := by
+  have ht := meaning_codeCheck_quoted t
+  have hh := meaning_qapp_bot_of_right (OTerm.osem_const (X := approx) (QT (Algebra.denote .s)))
+    meaning_codeCheck_bot
+  have hcore := meaning_subtestCore_of_bot meaning_codeCheck_bot (meaning_qapp_bot_of_left hh ht)
+    (QLess.QLESS_bot_left ⊥)
+  rw [meaning_subtest_expansion, meaning_join_of_eq (meaning_join_of_eq
+    (meaning_codeError_of_bot meaning_codeCheck_bot) (meaning_codeError_of_QT ht)) hcore, bot_sup_eq, bot_sup_eq]
+
+/-- A partial consequent gives failure when the antecedent is a proper code. -/
+theorem subtestOracle_bot_right (s : Behavior) :
+    meaning (subtestOracle (quoted s) (.const ⊥)) = Completion.embed ⊥ := by
+  have hs := meaning_codeCheck_quoted s
+  have hh := meaning_qapp_of_eq (OTerm.osem_const (X := approx) (QT (Algebra.denote .s))) hs
+  have hcore := meaning_subtestCore_of_bot hs (meaning_qapp_bot_of_right hh meaning_codeCheck_bot)
+    (QLess.QLESS_QT_bot_right s)
+  rw [meaning_subtest_expansion, meaning_join_of_eq (meaning_join_of_eq
+    (meaning_codeError_of_QT hs) (meaning_codeError_of_bot meaning_codeCheck_bot)) hcore, bot_sup_eq, bot_sup_eq]
+
 open Classical in
 /-- The exact verdict on well-formed quotes. A consequent error on a
 passing input takes precedence over a failure on another input. -/
@@ -257,6 +321,39 @@ theorem subtestOracle_fail_iff {s t : Behavior} (hs : IsTest s) (ht : IsTest t) 
   rw [meaning_subtestOracle hs ht, embed_eq_iff]
   by_cases he : SubtestError s t <;> by_cases hf : SubtestFailure s t <;>
     simp [he, hf, identity_ne_bot, Ne.symm Behavior.bot_ne_top]
+
+theorem subtestOracle_pass_trans {r s t : Behavior} (hr : IsTest r) (hs : IsTest s) (ht : IsTest t)
+    (hrs : meaning (subtestOracle (quoted r) (quoted s)) = Completion.embed I)
+    (hst : meaning (subtestOracle (quoted s) (quoted t)) = Completion.embed I) :
+    meaning (subtestOracle (quoted r) (quoted t)) = Completion.embed I :=
+  (subtestOracle_pass_iff hr ht).mpr
+    (Subtest.trans hr hs ((subtestOracle_pass_iff hr hs).mp hrs) ((subtestOracle_pass_iff hs ht).mp hst))
+
+/-- Increasing the consequent in the information order increases the
+oracle's answer. The antecedent varies contravariantly for the pass
+judgment, via `subtestOracle_pass_trans` and inclusion of passing inputs. -/
+theorem subtestOracle_right_mono {s t u : Behavior} (hs : IsTest s) (ht : IsTest t) (hu : IsTest u)
+    (hle : t ≤ u) : meaning (subtestOracle (quoted s) (quoted t)) ≤
+      meaning (subtestOracle (quoted s) (quoted u)) := by
+  classical
+  have herr : SubtestError s t → SubtestError s u := by
+    rintro ⟨x, hp, he⟩
+    refine ⟨x, hp, top_le_iff.mp ?_⟩
+    exact he ▸ app_mono hle (le_refl x)
+  have hfail : SubtestFailure s u → SubtestFailure s t := by
+    rintro ⟨x, hp, he⟩
+    refine ⟨x, hp, le_bot_iff.mp ?_⟩
+    exact he ▸ app_mono hle (le_refl x)
+  rw [meaning_subtestOracle hs ht, meaning_subtestOracle hs hu, Completion.embed_le_iff]
+  by_cases he : SubtestError s u
+  · rw [ite_eq_left he]; exact _root_.le_top
+  · rw [ite_eq_right he, ite_eq_right (fun h => he (herr h))]
+    by_cases hf : SubtestFailure s u
+    · rw [ite_eq_left hf, ite_eq_left (hfail hf)]
+    · rw [ite_eq_right hf]
+      split_ifs
+      · exact _root_.bot_le
+      · exact le_rfl
 
 private theorem interp_joinTerm (o : Behavior) (s t : OTerm) :
     OTerm.interp o (joinTerm s t) = OTerm.interp o s ⊔ OTerm.interp o t := j_apply _ _

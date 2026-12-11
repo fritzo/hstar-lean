@@ -120,6 +120,7 @@ public import Hstar.ClosureTypeCodes
 public import Hstar.Combinators
 public import Hstar.CompletedApplication
 public import Hstar.CompletedConstants
+public import Hstar.CompletedTesting
 public import Hstar.CompletedTypes
 public import Hstar.Computation
 public import Hstar.ConjugationCompleteness
@@ -387,8 +388,11 @@ public import Hstar.ProjectionNormalForms
 public import Hstar.PureRange
 public import Hstar.PureSequential
 public import Hstar.QLess
+public import Hstar.QLessArithmetic
 public import Hstar.QLessCertificates
 public import Hstar.QLessInduction
+public import Hstar.QLessPredicates
+public import Hstar.QLessTrees
 public import Hstar.Quoting
 public import Hstar.Reduction
 public import Hstar.RigidDepth

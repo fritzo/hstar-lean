@@ -440,6 +440,10 @@ def tested (t m : Behavior) : Behavior := app (app (Algebra.denote .s) t) m
 theorem tested_apply (t m x : Behavior) : app (tested t m) x = app (app t x) (app m x) := by
   exact Algebra.s_apply t m x
 
+theorem tested_pass {t x : Behavior} (h : Passes t x) (m : Behavior) :
+    app (tested t m) x = app m x := by
+  rw [tested_apply, show app t x = I from h, Observation.Behavior.identity_apply]
+
 /-- Subtesting compares passing inputs. Application by the left verdict
 preserves its own failure and error. -/
 def Subtest (s t : Behavior) : Prop := s = tested s t
@@ -516,8 +520,7 @@ theorem guardedEq_iff {t m n : Behavior} (ht : IsTest t) :
 theorem GuardedEq.elim {t m n x : Behavior} (h : GuardedEq t m n) (hx : Passes t x) :
     app m x = app n x := by
   have he := congrArg (fun f => app f x) h
-  rw [tested_apply, tested_apply, show app t x = I from hx,
-    Observation.Behavior.identity_apply, Observation.Behavior.identity_apply] at he
+  rw [tested_pass hx, tested_pass hx] at he
   exact he
 
 theorem GuardedLE.weaken {s t m n : Behavior} (hs : IsTest s) (ht : IsTest t)

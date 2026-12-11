@@ -18,13 +18,16 @@ namespace Hstar.QLess
 open Observation Observation.Behavior ClosedLambda
 open PartrecCompiler (Found encodeTerm converges_iff_found)
 open PlotkinFlat (eqC)
-open Quoting (CODE quoteTerm denote_quoteTerm)
+open Quoting (CODE quoteTerm denote_quoteTerm representative representative_eq_iff)
+
+/-- The finite program for a table entry, parameterized by its two codes. -/
+def atomBuilder : Behavior := lam4
+  (cst rawSemi ⋆ (cst eqC ⋆ v3 ⋆ (cst CODE ⋆ v1) ⋆
+    (cst eqC ⋆ v2 ⋆ (cst CODE ⋆ v0) ⋆ .const .identity)))
 
 /-- Compile a single table entry using syntax for both quoted inputs. -/
-def atomSyntax (p : Term × Term) : Term := Expr.closeFin
-  ((cst rawSemi ⋆ (cst eqC ⋆ .const (quoteTerm p.1) ⋆ (cst CODE ⋆ v1)
-    ⋆ (cst eqC ⋆ .const (quoteTerm p.2) ⋆ (cst CODE ⋆ v0) ⋆ .const .identity)) :
-    Expr (Fin 2)).bindFin.bindFin)
+def atomSyntax (p : Term × Term) : Term :=
+  .app (.app (termOf atomBuilder) (quoteTerm p.1)) (quoteTerm p.2)
 
 theorem denote_atomSyntax (p : Term × Term) : (Algebra.denote (atomSyntax p) : Behavior) = atom p := by
   apply ext
@@ -32,8 +35,10 @@ theorem denote_atomSyntax (p : Term × Term) : (Algebra.denote (atomSyntax p) : 
   apply ext
   intro y
   rw [atom_apply]
-  simp only [atomSyntax, Expr.denote_closeFin, Expr.eval_bindFin_apply, Algebra.eval, eval_cst,
-    denote_quoteTerm, Fin.cases_zero]
+  change app (app (app (app (Algebra.denote (termOf atomBuilder)) (Algebra.denote (quoteTerm p.1)))
+    (Algebra.denote (quoteTerm p.2))) x) y = _
+  rw [denote_termOf, denote_quoteTerm, denote_quoteTerm, atomBuilder]
+  simp only [lam4_apply, Algebra.eval, eval_cst, Fin.cases_zero]
   rfl
 
 /-- A finite list of entries yields a pure oracle term. -/
@@ -70,6 +75,36 @@ private theorem trace_replace_args (b : Behavior) (args : List Code) :
   | nil => rfl
   | cons c cs ih =>
       simp only [List.map_cons, ← mem_traces_app, ← denote_eq, denote_termOf, ih]
+
+/-- Equality of two pure terms expressed using only numerical convergence
+certificates for finite lists of arguments. -/
+def SameObservations (a b : Term) : Prop := ∀ args : List Term,
+  (∃ k, Found (encodeTerm (args.foldl Term.app a)) k) ↔
+    ∃ k, Found (encodeTerm (args.foldl Term.app b)) k
+
+theorem denote_eq_iff_sameObservations (a b : Term) :
+    (Algebra.denote a : Behavior) = Algebra.denote b ↔ SameObservations a b := by
+  constructor
+  · intro h args
+    rw [← converges_iff_found, ← converges_iff_found, ← trace_denote_foldl, ← trace_denote_foldl, h]
+  · intro h
+    have he (args : List Code) : args ∈ (Algebra.denote a : Behavior).traces ↔
+        args ∈ (Algebra.denote b : Behavior).traces := by
+      let terms := args.map fun c => termOf (ofCode c)
+      have hh (x : Behavior) : terms.map Code.ofTerm ∈ x.traces ↔ args ∈ x.traces := by
+        simpa only [terms, List.map_map, Function.comp_def] using trace_replace_args x args
+      specialize h terms
+      rwa [← converges_iff_found, ← converges_iff_found, ← trace_denote_foldl, ← trace_denote_foldl, hh, hh] at h
+    exact ((Behavior.traces_le_iff _ _).mp fun args h => (he args).mp h).antisymm
+      ((Behavior.traces_le_iff _ _).mp fun args h => (he args).mpr h)
+
+/-- Selecting the canonical representative requires only the arithmetic
+of pure observations and minimization over smaller term indices. -/
+theorem representative_eq_iff_sameObservations (a t : Term) :
+    representative (Algebra.denote a) = t ↔ SameObservations t a ∧
+      ∀ u : Term, encodeTerm u < encodeTerm t → ¬ SameObservations u a := by
+  rw [representative_eq_iff, denote_eq_iff_sameObservations]
+  simp only [Ne, denote_eq_iff_sameObservations]
 
 /-- The one-round rule in terms of finite lists and convergence witnesses. -/
 theorem follows_iff_found (R : Table) (a m : Term) : Follows R (a, m) ↔

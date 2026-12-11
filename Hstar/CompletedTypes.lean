@@ -26,6 +26,12 @@ theorem osem_eq_of_forall_app_eq [Nonempty ι] (hX : Directed (· ≤ ·) X) {s 
   ((osem_le_iff_app hX s t).mpr fun x => (h x).le).antisymm
     ((osem_le_iff_app hX t s).mpr fun x => (h x).ge)
 
+theorem osem_app_of_embed [Nonempty ι] (hX : Directed (· ≤ ·) X) {f x : OTerm} {g y : Behavior}
+    (hf : osem X f = Completion.embed g) (hx : osem X x = Completion.embed y) :
+    osem X (.app f x) = Completion.embed (Behavior.app g y) :=
+  (osem_app_congr hX (hf.trans (osem_const _).symm) (hx.trans (osem_const _).symm)).trans
+    (osem_app_const_const g y)
+
 /-- Composition of interpreted terms. -/
 def compTerm (f g : OTerm) : OTerm := .app (.app (.const (Algebra.denote .b)) f) g
 
@@ -105,6 +111,12 @@ theorem osem_mu_closure (f : OTerm) : osem X (.app (.const V) (muTerm f)) = osem
   rw [TypeConstruction.closureFixedPoint_apply]
   exact TypeConstruction.isClosure_closedFixedPoint _
 
+theorem osem_mu_unfold_of_preserves (f : OTerm)
+    (h : ∀ t, osem X (.app (.const V) t) = osem X t →
+      osem X (.app (.const V) (.app f t)) = osem X (.app f t)) :
+    osem X (muTerm f) = osem X (.app f (muTerm f)) :=
+  (osem_mu_unfold f).trans (h (muTerm f) (osem_mu_closure f))
+
 theorem osem_mu_le [Nonempty ι] (hX : Directed (· ≤ ·) X) {f t : OTerm}
     (ht : osem X (.app (.const V) t) = osem X t) (hf : osem X (.app f t) ≤ osem X t) :
     osem X (muTerm f) ≤ osem X t := by
@@ -140,5 +152,42 @@ theorem osem_admissible_strict [Nonempty ι] {r s : OTerm}
   · refine iSup_le fun i => (Completion.embed_le_iff _ _).mpr ?_
     exact (admissible_strict (admissible_interp_of_osem h i)).le
   · exact Completion.embed_bot_le _
+
+theorem osem_aConstructor_bound (f : OTerm) :
+    osem X (.app (.const aConstructor) f) ≤
+      osem X (.app (.app f (.const div)) (.const (Top.top : Behavior))) :=
+  osem_le_of_forall_interp fun o => aConstructor_callback_bound (interp o f)
+
+/-- A closed representative satisfying the admissible-pair and
+composition laws denotes the completed constructor supremum. -/
+theorem osem_eq_A_of_closed_laws [Nonempty ι] (hX : Directed (· ≤ ·) X) {a : OTerm}
+    (hc : ∃ b, osem X a = Completion.embed b)
+    (hb : osem X (.app a (.const (Algebra.denote .b))) ≤ osem X (.const I))
+    (hnat : ∀ g f, osem X (.app a (compTerm (.app (.const (Algebra.denote .b)) g) f)) ≤
+      osem X (.app g (.app a f)))
+    (hpair : ∀ r s, osem X (compTerm r s) ≤ osem X (.const I) →
+      osem X (pairTerm r s) ≤ osem X a) : osem X a = Completion.A := by
+  obtain ⟨b, hc⟩ := hc
+  have hb' : Behavior.app b (Algebra.denote .b) ≤ I := by
+    rwa [osem_app_of_embed hX hc (osem_const _), osem_const, Completion.embed_le_iff] at hb
+  have hn' (f g : Behavior) : Behavior.app b (Algebra.comp (Behavior.app (Algebra.denote .b) g) f) ≤
+      Behavior.app g (Behavior.app b f) := by
+    have h := hnat (.const g) (.const f)
+    have hh : osem X (compTerm (.app (.const (Algebra.denote .b)) (.const g)) (.const f)) =
+        Completion.embed (Algebra.comp (Behavior.app (Algebra.denote .b) g) f) := by
+      simp only [compTerm, osem, interp, iSup_const]
+      rfl
+    rwa [osem_app_of_embed hX hc hh, osem_app_of_embed hX (osem_const _)
+      (osem_app_of_embed hX hc (osem_const _)), Completion.embed_le_iff] at h
+  have hp' (r s : Behavior) (h : Algebra.Admissible r s) : Algebra.pair r s ≤ b := by
+    have hs : osem X (compTerm (.const r) (.const s)) ≤ osem X (.const I) := by
+      simp only [compTerm, osem, interp, iSup_const, Completion.embed_le_iff]
+      exact h
+    have hp := hpair (.const r) (.const s) hs
+    rw [hc] at hp
+    simp only [pairTerm, osem, interp, iSup_const, Completion.embed_le_iff] at hp
+    exact hp
+  rw [hc, eq_aConstructor_of_aSpec ⟨hb', fun g f => hn' f g, hp'⟩]
+  exact Completion.aConstructor_eq_A
 
 end Hstar.Observation.OTerm

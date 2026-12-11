@@ -21,8 +21,8 @@ Future-work foundation for adding extensional codes and a reflection oracle
   (`denote_fixTerm`), and the flat code check `CODE`. Quoting is intensional
   on free codes (`not_exists_quote_behavior`, `QAPP_EVAL_QUOTE_ne`), so the
   comonad holds only up to an extensional quotient.
-- **Extensional codes (`Hstar/ExtensionalCodes.lean`):** `QT x = quote (termOf x)`
-  codes H\* equivalence classes rather than raw syntax. `QT` is injective,
+- **Extensional codes (`Hstar/ExtensionalCodes.lean`):** `QT x` quotes the
+  least-indexed term representing the behavior `x`. `QT` is injective,
   flat (`QT_le_QT_iff`), proper (`not_QT_le_bot`, `not_top_le_QT`), decoded
   by `EVAL`, and non-monotone. One check round `CODE1` is not idempotent.
 - **Completed constants (`Hstar/CompletedConstants.lean`):** `OTerm`
@@ -58,8 +58,35 @@ Future-work foundation for adding extensional codes and a reflection oracle
   compact, `not_compact_top`), proves the proposed `oracle.theory` rules,
   and defines `NORM` as a completed constant.
 
+## Strength of the comparison oracle
+
+`QLess.mem_tableIndex_iff_forall_arithmetic_closed` expresses membership in
+the comparison table with a universal quantifier over sets of natural
+numbers. Its matrix quantifies over numerical term indices, finite lists,
+and primitive recursive convergence certificates. `QLess.Trees.accessibility_reduces_to_qlessTable`
+gives a primitive recursive reduction from accessibility in any computable
+predecessor relation, where accessibility means the absence of an infinite
+chain of predecessors from the given node. The uniform well-founded-tree
+normal form therefore gives lightface Pi-1-1 completeness. Pi-1-1 denotes
+predicates definable by a universal set quantifier with an arithmetical
+matrix. [Jech, *Set Theory*, Theorem 25.3](https://fa.ewi.tudelft.nl/~hart/onderwijs/set_theory/Jech/25-descriptive_set_theory.pdf#page=5)
+
+The total Boolean predicates of the comparison model are exactly the
+lightface Delta-1-1, or hyperarithmetic, predicates. Both a Delta-1-1
+predicate and its complement have computable well-founded-tree
+presentations. `computesPredicate_of_complementary_accessibility` combines
+their two positive oracle answers into a single finite program. Conversely,
+`computesPredicate_reduces_both` reduces each Boolean outcome of a program
+with computable syntax to membership in the table. The implications about
+the analytical hierarchy use the classical normal form; the program
+construction, both reductions, and the arithmetical matrix are checked in
+Lean. [Recursive Functions, §3.2](https://plato.stanford.edu/archives/spr2026/entries/recursive-functions/)
+
+`representative_eq_iff_sameObservations` characterizes the normalization
+table on pure codes by arithmetic minimization over the indices of
+observationally equivalent terms.
+
 ## Remaining work
 
-Open tasks (`Q6` remaining theory instances and `Q9` Pi-1-1 / Delta-1-1
-strength) are
-tracked in [todo.md](todo.md#quoting-and-the-oracle).
+Further transfer of closure and admissible-pair laws is tracked in
+[todo.md](todo.md#quoting-and-the-oracle).

@@ -16,7 +16,7 @@ here concern extensional codes of oracle-free behaviors.
 
 namespace Hstar.JointOracle
 
-open Observation Observation.Behavior Quoting PlotkinFlat
+open Observation Observation.Behavior Quoting PlotkinFlat ClosedLambda
 
 abbrev approx := OTerm.pairApprox (QLess.approx QLess.qlessTable) Norm.approx
 
@@ -41,6 +41,29 @@ def eval (x : OTerm) : OTerm := .app (.const EVAL) x
 def qapp (f x : OTerm) : OTerm := norm (.app (.app (.const QAPP) f) x)
 
 def quoteCode (x : OTerm) : OTerm := norm (.app (.const QUOTE) x)
+
+/-- The curried operator for extensional quoted application. -/
+def qappOperator : OTerm :=
+  .app (.const (lam3 (v2 ⋆ (cst QAPP ⋆ v1 ⋆ v0)))) .oracleRight
+
+/-- The operator for extensional iterated quotation. -/
+def quoteOperator : OTerm := .app (.const (lam2 (v1 ⋆ (cst QUOTE ⋆ v0)))) .oracleRight
+
+theorem interp_qappOperator (o : Behavior) (f x : OTerm) :
+    OTerm.interp o (.app (.app qappOperator f) x) = OTerm.interp o (qapp f x) := by
+  simp only [qappOperator, OTerm.interp, lam3_apply, Algebra.eval, eval_cst, Fin.cases_zero]
+  rfl
+
+theorem interp_quoteOperator (o : Behavior) (x : OTerm) :
+    OTerm.interp o (.app quoteOperator x) = OTerm.interp o (quoteCode x) := by
+  simp only [quoteOperator, OTerm.interp, lam2_apply, Algebra.eval, eval_cst, Fin.cases_zero]
+  rfl
+
+theorem meaning_qappOperator (f x : OTerm) : meaning (.app (.app qappOperator f) x) = meaning (qapp f x) := by
+  simp only [OTerm.osem, interp_qappOperator]
+
+theorem meaning_quoteOperator (x : OTerm) : meaning (.app quoteOperator x) = meaning (quoteCode x) := by
+  simp only [OTerm.osem, interp_quoteOperator]
 
 theorem meaning_qless (x y : Behavior) :
     meaning (qless (.const x) (.const y)) = QLess.QLESS x y :=

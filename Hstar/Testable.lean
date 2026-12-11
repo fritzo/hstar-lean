@@ -41,6 +41,23 @@ namespace Testable
 def Total {α : Type} (a : Testable α) (x : Behavior) : Prop :=
   app a.cast x = x ∧ Passes a.test x
 
+/-- The test with its input cast inserted. It agrees with the raw test on
+inhabitants, and is itself an inhabitant of the arrow to `SEMI`. -/
+def testOn {α : Type} (a : Testable α) : Behavior := Algebra.comp a.test a.cast
+
+theorem testOn_apply {α : Type} (a : Testable α) (x : Behavior) :
+    app a.testOn x = app a.test (app a.cast x) := Observation.Behavior.comp_apply _ _ _
+
+theorem isTest_testOn {α : Type} (a : Testable α) : IsTest a.testOn :=
+  (isTest_iff _).mpr fun x => (a.testOn_apply x).symm ▸ a.isTest.isSemi _
+
+theorem arrow_fixes_testOn {α : Type} (a : Testable α) :
+    app (arrow a.cast rawSemi) a.testOn = a.testOn := by
+  apply ext
+  intro x
+  rw [arrow_apply, testOn_apply, a.isClosure.idempotent, testOn_apply]
+  exact (rawSemi_fixed_iff _).mpr (a.isTest.isSemi _)
+
 theorem total_encode {α : Type} (a : Testable α) (x : α) : a.Total (a.encode x) :=
   (a.total_iff _).mpr ⟨x, rfl⟩
 

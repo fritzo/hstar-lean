@@ -43,6 +43,48 @@ def Ty.testable : (a : Ty) → Testable a.Value
 
 abbrev Ty.encode (a : Ty) : a.Value → Behavior := a.testable.encode
 
+def numeralLiteral : Nat → Term
+  | 0 => .k
+  | n + 1 => .app .inr (numeralLiteral n)
+
+private theorem numeralLiteral_denote (n : Nat) :
+    (Algebra.denote (numeralLiteral n) : Behavior) = Testable.numeral n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+      change app (Algebra.denote .inr) (Algebra.denote (numeralLiteral n)) = _
+      rw [ih]
+      rfl
+
+/-- Serialize a concrete source value as a closed term. -/
+def Ty.literal : (a : Ty) → a.Value → Term
+  | .unit, _ => .identity
+  | .bool, false => .app .k .identity
+  | .bool, true => .k
+  | .nat, n => numeralLiteral n
+  | .prod a b, (u, v) => .app (.app .pair (a.literal u)) (b.literal v)
+  | .list a, xs => xs.foldr (fun x t => .app .inr (.app (.app .pair (a.literal x)) t)) .k
+
+theorem Ty.literal_denote (a : Ty) (x : a.Value) :
+    (Algebra.denote (a.literal x) : Behavior) = a.encode x := by
+  induction a with
+  | unit => rfl
+  | bool => cases x <;> rfl
+  | nat => exact numeralLiteral_denote x
+  | prod a b ha hb =>
+      change Algebra.pair (Algebra.denote (a.literal x.1)) (Algebra.denote (b.literal x.2)) =
+        Algebra.pair (a.encode x.1) (b.encode x.2)
+      rw [ha, hb]
+  | list a ha =>
+      induction x with
+      | nil => rfl
+      | cons x xs ih =>
+          change inr (Algebra.pair (Algebra.denote (a.literal x))
+            (Algebra.denote ((Ty.list a).literal xs))) = inr (Algebra.pair (a.encode x)
+              (Testable.encodeList a.testable xs))
+          rw [ha, ih]
+          rfl
+
 inductive Expr : Ty → Ty → Type where
   | id (a : Ty) : Expr a a
   | comp {a b c : Ty} (f : Expr b c) (g : Expr a b) : Expr a c
@@ -253,6 +295,14 @@ theorem Expr.preserves_total {a b : Ty} (e : Expr a b) {x : Behavior}
   rw [e.compile_sound]
   exact b.testable.total_encode _
 
+/-- The closed instance of a compiled expression at a concrete value. -/
+def Expr.instantiate {a b : Ty} (e : Expr a b) (x : a.Value) : Term := .app e.compile (a.literal x)
+
+theorem Expr.instantiate_sound {a b : Ty} (e : Expr a b) (x : a.Value) :
+    (Algebra.denote (e.instantiate x) : Behavior) = Algebra.denote (b.literal (e.eval x)) := by
+  change app e.meaning (Algebra.denote (a.literal x)) = _
+  rw [a.literal_denote, e.compile_sound, b.literal_denote]
+
 /-- The compiled function as an inhabitant of the arrow closure. -/
 def Expr.typedMeaning {a b : Ty} (e : Expr a b) : Behavior :=
   app (TypeConstruction.arrow a.testable.cast b.testable.cast) e.meaning
@@ -264,24 +314,15 @@ theorem Expr.typedMeaning_sound {a b : Ty} (e : Expr a b) (x : a.Value) :
 
 /-- Requiring both the raw and cast inputs to pass gives a strict guard on
 raw arguments and certifies the cast argument as a total value. -/
-def Ty.guard (a : Ty) : Behavior := testAnd a.testable.test
-  (Algebra.comp a.testable.test a.testable.cast)
+def Ty.guard (a : Ty) : Behavior := testAnd a.testable.test a.testable.testOn
 
-theorem Ty.isTest_guard (a : Ty) : IsTest a.guard := by
-  apply a.testable.isTest.and
-  apply (isTest_iff _).mpr
-  intro x
-  rw [Observation.Behavior.comp_apply]
-  exact a.testable.isTest.isSemi _
+theorem Ty.isTest_guard (a : Ty) : IsTest a.guard :=
+  a.testable.isTest.and a.testable.isTest_testOn
 
 theorem Ty.total_cast_of_pass {a : Ty} {x : Behavior} (h : Passes a.guard x) :
     a.testable.Total (app a.testable.cast x) := by
-  have hcomp : IsTest (Algebra.comp a.testable.test a.testable.cast) :=
-    (isTest_iff _).mpr fun y => by
-      rw [Observation.Behavior.comp_apply]
-      exact a.testable.isTest.isSemi _
-  have hh := ((testAnd_pass_iff a.testable.isTest hcomp).mp h).2
-  exact ⟨a.testable.isClosure.idempotent x, (Observation.Behavior.comp_apply _ _ _).symm.trans hh⟩
+  have hh := ((testAnd_pass_iff a.testable.isTest a.testable.isTest_testOn).mp h).2
+  exact ⟨a.testable.isClosure.idempotent x, (a.testable.testOn_apply x).symm.trans hh⟩
 
 /-- Cast the argument before running the compiled term. -/
 def Expr.castInput {a b : Ty} (e : Expr a b) : Behavior := Algebra.comp e.meaning a.testable.cast

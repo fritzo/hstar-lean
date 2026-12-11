@@ -1,12 +1,13 @@
 module
 
 public import Hstar.Quoting
+public import Hstar.ConvergenceUndecidable
 
 /-!
 # Extensional codes modulo H*
 
-The extensional code `QT x` of a behavior `x` is the free Scott code of a
-fixed representative term, `quote (termOf x)`. Equal behaviors have equal
+The extensional code `QT x` of a behavior `x` is the free Scott code of its
+least-indexed representative term. Equal behaviors have equal
 codes, so `QT` codes H* classes rather than terms. Codes are flat, proper
 (neither BOT nor TOP), fixed by `CODE`, and decoded by `EVAL`. `QT` is not
 monotone, so no behavior computes it; this module only states its laws.
@@ -22,6 +23,7 @@ open Observation Observation.Behavior
 open Hstar.Plotkin (idB id_app idB_ne_bot)
 open Hstar.PlotkinFlat
 open Hstar.ClosedLambda
+open Hstar.PartrecCompiler (encodeTerm encodeTerm_injective)
 
 local notation "TOP" => (Top.top : Behavior)
 
@@ -64,18 +66,57 @@ theorem not_top_le_quote (a : Term) : ¬ TOP ≤ quote a := by
 
 /-! ## Extensional codes -/
 
-/-- The extensional code of `x`: the free code of a fixed representative. -/
-def QT (x : Behavior) : Behavior := quote (termOf x)
+theorem exists_repIndex (x : Behavior) : ∃ n, ∃ t, encodeTerm t = n ∧ Algebra.denote t = x :=
+  ⟨_, termOf x, rfl, denote_termOf x⟩
+
+open Classical in
+/-- The least index of any representative of `x`. -/
+def representativeIndex (x : Behavior) : Nat := Nat.find (exists_repIndex x)
+
+open Classical in
+/-- Choose the uniquely indexed representative. Fixed numerical ordering
+keeps the choice of a raw code independent of any additional oracle. -/
+def representative (x : Behavior) : Term := Classical.choose (Nat.find_spec (exists_repIndex x))
+
+theorem encode_representative (x : Behavior) : encodeTerm (representative x) = representativeIndex x := by
+  classical
+  exact (Classical.choose_spec (Nat.find_spec (exists_repIndex x))).1
+
+theorem denote_representative (x : Behavior) : (Algebra.denote (representative x) : Behavior) = x := by
+  classical
+  exact (Classical.choose_spec (Nat.find_spec (exists_repIndex x))).2
+
+theorem representative_le {x : Behavior} {t : Term} (h : Algebra.denote t = x) :
+    encodeTerm (representative x) ≤ encodeTerm t := by
+  classical
+  rw [encode_representative, representativeIndex]
+  exact Nat.find_min' (exists_repIndex x) ⟨t, rfl, h⟩
+
+theorem representative_eq_iff {x : Behavior} {t : Term} : representative x = t ↔
+    Algebra.denote t = x ∧ ∀ u : Term, encodeTerm u < encodeTerm t → Algebra.denote u ≠ x := by
+  constructor
+  · rintro rfl
+    exact ⟨denote_representative x, fun u hu he => (not_le_of_gt hu) (representative_le he)⟩
+  · rintro ⟨h, hm⟩
+    apply encodeTerm_injective
+    apply (representative_le h).antisymm
+    exact le_of_not_gt fun he => hm _ he (denote_representative x)
+
+/-- The extensional code of `x` as a free code of its least representative. -/
+def QT (x : Behavior) : Behavior := quote (representative x)
 
 theorem termOf_injective : Function.Injective termOf := fun x y h => by
   rw [← denote_termOf x, ← denote_termOf y, h]
 
+theorem representative_injective : Function.Injective representative := fun x y h => by
+  rw [← denote_representative x, ← denote_representative y, h]
+
 theorem EVAL_QT (x : Behavior) : app EVAL (QT x) = x := by
-  rw [QT, EVAL_quote, denote_termOf]
+  rw [QT, EVAL_quote, denote_representative]
 
 theorem QT_le_QT_iff (x y : Behavior) : QT x ≤ QT y ↔ x = y := by
   rw [QT, QT, quote_le_quote_iff]
-  exact termOf_injective.eq_iff
+  exact representative_injective.eq_iff
 
 theorem QT_injective : Function.Injective QT := fun x y h =>
   (QT_le_QT_iff x y).mp h.le
@@ -90,12 +131,12 @@ theorem not_monotone_QT : ¬ Monotone QT := fun h =>
 theorem CODE_QT (x : Behavior) : app CODE (QT x) = QT x := CODE_quote _
 
 theorem CODE_QT_pair {x y : Behavior} (h : x ≠ y) : app CODE (QT x ⊔ QT y) = TOP :=
-  CODE_pair (fun he => h (termOf_injective he))
+  CODE_pair (fun he => h (representative_injective he))
 
 open Classical in
 theorem eqC_QT (x y : Behavior) : app (app eqC (QT x)) (QT y) = if x = y then idB else ⊥ := by
   rw [QT, QT, eq_quote]
-  exact if_congr termOf_injective.eq_iff rfl rfl
+  exact if_congr representative_injective.eq_iff rfl rfl
 
 /-! ## CODE1 is not idempotent
 

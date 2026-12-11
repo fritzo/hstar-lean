@@ -73,6 +73,12 @@ theorem approx_quote (G : Finset Term) (u : Term) :
     · exact absurd (he ▸ ht) h
     · rfl
 
+theorem approx_bot (G : Finset Term) : app (approx G) ⊥ = ⊥ := by
+  rw [approx_apply]
+  apply (Finset.sup_eq_bot_iff _ _).mpr
+  intro t _
+  rw [normAtom_apply, CODE_bot, eq_bot, bot_apply]
+
 theorem approx_mono {G H : Finset Term} (h : G ⊆ H) : approx G ≤ approx H := Finset.sup_mono h
 
 theorem directed_approx : Directed (· ≤ ·) approx := by
@@ -85,6 +91,9 @@ abbrev meaning (t : OTerm) : Completion := OTerm.osem approx t
 
 /-- `NORM x` as a term. -/
 def NORM (x : Behavior) : OTerm := .app .oracle (.const x)
+
+theorem meaning_NORM_bot : meaning (NORM ⊥) = Completion.embed ⊥ := by
+  simp only [NORM, OTerm.osem, OTerm.interp, approx_bot, iSup_const]
 
 theorem meaning_NORM_quote (u : Term) :
     meaning (NORM (quote u)) = Completion.embed (QT (Algebra.denote u)) := by
@@ -102,7 +111,7 @@ theorem meaning_NORM_quote (u : Term) :
 
 /-- NORM fixes extensional codes. -/
 theorem NORM_QT (x : Behavior) : meaning (NORM (QT x)) = Completion.embed (QT x) := by
-  rw [QT, meaning_NORM_quote, denote_termOf]
+  rw [QT, meaning_NORM_quote, denote_representative]
   rfl
 
 /-- NORM identifies codes of equal behaviors. -/
@@ -123,8 +132,8 @@ def QUOTE_H (c : Behavior) : OTerm := NORM (app QUOTE c)
 theorem QAPP_H_QT (f x : Behavior) :
     meaning (QAPP_H (QT f) (QT x)) = Completion.embed (QT (app f x)) := by
   rw [QAPP_H, QT, QT, QAPP_quote, meaning_NORM_quote]
-  change Completion.embed (QT (app (Algebra.denote (termOf f)) (Algebra.denote (termOf x)))) = _
-  rw [denote_termOf, denote_termOf]
+  change Completion.embed (QT (app (Algebra.denote (representative f)) (Algebra.denote (representative x)))) = _
+  rw [denote_representative, denote_representative]
 
 theorem QUOTE_H_QT (x : Behavior) :
     meaning (QUOTE_H (QT x)) = Completion.embed (QT (QT x)) := by

@@ -66,10 +66,21 @@ theorem isTest_fieldTest {t : Behavior} (ht : IsTest t) (sel : Behavior) :
 
 def prodTest (s t : Behavior) : Behavior := testAnd (fieldTest s K) (fieldTest t falseSelector)
 
+theorem isTest_prodTest {s t : Behavior} (hs : IsTest s) (ht : IsTest t) : IsTest (prodTest s t) :=
+  (isTest_fieldTest hs _).and (isTest_fieldTest ht _)
+
+theorem prodTest_pass_iff_fields {s t p : Behavior} (hs : IsTest s) (ht : IsTest t) :
+    Passes (prodTest s t) p ↔ Passes s (app p K) ∧ Passes t (app p falseSelector) := by
+  rw [prodTest, testAnd_pass_iff (isTest_fieldTest hs _) (isTest_fieldTest ht _)]
+  simp only [Passes, fieldTest_apply]
+
+theorem prodTest_pass_of_fields {s t p : Behavior} (hs : IsTest s) (ht : IsTest t)
+    (hleft : Passes s (app p K)) (hright : Passes t (app p falseSelector)) : Passes (prodTest s t) p :=
+  (prodTest_pass_iff_fields hs ht).mpr ⟨hleft, hright⟩
+
 theorem prodTest_pass_pair_iff {s t : Behavior} (hs : IsTest s) (ht : IsTest t) (u v : Behavior) :
     Passes (prodTest s t) (Algebra.pair u v) ↔ Passes s u ∧ Passes t v := by
-  rw [prodTest, testAnd_pass_iff (isTest_fieldTest hs _) (isTest_fieldTest ht _)]
-  simp only [Passes, fieldTest_apply, pair_k_apply, pair_false_apply]
+  rw [prodTest_pass_iff_fields hs ht, pair_k_apply, pair_false_apply]
 
 theorem prodTest_bot_of {s t : Behavior} (hs : app s ⊥ = ⊥) (ht : app t ⊥ = ⊥) :
     app (prodTest s t) ⊥ = ⊥ := by
@@ -87,7 +98,7 @@ def prod {α β : Type} (a : Testable α) (b : Testable β) : Testable (α × β
   test := prodTest a.test b.test
   encode := fun p => Algebra.pair (a.encode p.1) (b.encode p.2)
   isClosure := closure_intersection _ _
-  isTest := (isTest_fieldTest a.isTest _).and (isTest_fieldTest b.isTest _)
+  isTest := isTest_prodTest a.isTest b.isTest
   test_bot := prodTest_bot_of a.test_bot b.test_bot
   test_top := prodTest_top_of a.test_top b.test_top
   total_iff x := by
@@ -109,6 +120,20 @@ theorem prod_total {α β : Type} {a : Testable α} {b : Testable β} {u v : Beh
   obtain ⟨i, rfl⟩ := (a.total_iff _).mp hu
   obtain ⟨j, rfl⟩ := (b.total_iff _).mp hv
   exact (a.prod b).total_encode (i, j)
+
+theorem prod_total_iff {α β : Type} {a : Testable α} {b : Testable β} {u v : Behavior} :
+    (a.prod b).Total (Algebra.pair u v) ↔ a.Total u ∧ b.Total v := by
+  constructor
+  · intro h
+    obtain ⟨⟨i, j⟩, he⟩ := ((a.prod b).total_iff _).mp h
+    change Algebra.pair u v = Algebra.pair (a.encode i) (b.encode j) at he
+    have hu := congrArg (fun p => app p K) he
+    have hv := congrArg (fun p => app p falseSelector) he
+    rw [pair_k_apply, pair_k_apply] at hu
+    rw [pair_false_apply, pair_false_apply] at hv
+    exact ⟨hu ▸ a.total_encode i, hv ▸ b.total_encode j⟩
+  · rintro ⟨hu, hv⟩
+    exact prod_total hu hv
 
 def sumMap (a b : Behavior) : Behavior := lam1 (v0 ⋆
   cst (Algebra.comp (Algebra.denote .inl) a) ⋆ cst (Algebra.comp (Algebra.denote .inr) b))
@@ -156,6 +181,17 @@ def branchTest (l r : Behavior) : Behavior := lam1 (cst rawSemi ⋆ (v0 ⋆ cst 
 theorem branchTest_apply (l r x : Behavior) :
     app (branchTest l r) x = app rawSemi (app (app x l) r) := by
   unfold branchTest
+  beta
+
+/-- The two-branch test parameterized by its branch handlers. -/
+def branchTestProgram : Behavior := lam3 (cst rawSemi ⋆ (v0 ⋆ v2 ⋆ v1))
+
+theorem branchTestProgram_apply (l r : Behavior) :
+    app (app branchTestProgram l) r = branchTest l r := by
+  apply ext
+  intro x
+  rw [branchTest_apply]
+  unfold branchTestProgram
   beta
 
 theorem isTest_branchTest (l r : Behavior) : IsTest (branchTest l r) :=
@@ -216,6 +252,22 @@ def sum {α β : Type} (a : Testable α) (b : Testable β) : Testable (Sum α β
         change Passes (branchTest a.test b.test) (inr (b.encode j))
         rw [Passes, branchTest_inr b.isTest]
         exact (b.total_encode j).2
+
+theorem sum_inl_total {α β : Type} (a : Testable α) (b : Testable β) {x : Behavior}
+    (h : a.Total x) : (a.sum b).Total (inl x) := by
+  obtain ⟨u, rfl⟩ := (a.total_iff _).mp h
+  exact (a.sum b).total_encode (Sum.inl u)
+
+theorem sum_inr_total {α β : Type} (a : Testable α) (b : Testable β) {x : Behavior}
+    (h : b.Total x) : (a.sum b).Total (inr x) := by
+  obtain ⟨u, rfl⟩ := (b.total_iff _).mp h
+  exact (a.sum b).total_encode (Sum.inr u)
+
+theorem sum_total_cases {α β : Type} (a : Testable α) (b : Testable β) {x : Behavior}
+    (hx : (a.sum b).Total x) : (∃ u, x = inl u ∧ a.Total u) ∨ (∃ v, x = inr v ∧ b.Total v) := by
+  obtain ⟨i | j, rfl⟩ := ((a.sum b).total_iff _).mp hx
+  · exact Or.inl ⟨_, rfl, a.total_encode i⟩
+  · exact Or.inr ⟨_, rfl, b.total_encode j⟩
 
 /-- Rebuild an optional value after applying `a` to its payload. -/
 def maybeMapProgram : Behavior := lam2 (v0 ⋆ cst K ⋆
@@ -285,5 +337,19 @@ def maybe {α : Type} (a : Testable α) : Testable (Option α) where
         change Passes (branchTest I a.test) (inr (a.encode i))
         rw [Passes, branchTest_inr a.isTest]
         exact (a.total_encode i).2
+
+theorem maybe_none_total {α : Type} (a : Testable α) : a.maybe.Total K :=
+  a.maybe.total_encode none
+
+theorem maybe_some_total {α : Type} (a : Testable α) {x : Behavior}
+    (h : a.Total x) : a.maybe.Total (inr x) := by
+  obtain ⟨u, rfl⟩ := (a.total_iff _).mp h
+  exact a.maybe.total_encode (some u)
+
+theorem maybe_total_cases {α : Type} (a : Testable α) {x : Behavior} (hx : a.maybe.Total x) :
+    x = K ∨ ∃ u, x = inr u ∧ a.Total u := by
+  obtain ⟨(_ | u), rfl⟩ := (a.maybe.total_iff _).mp hx
+  · exact Or.inl rfl
+  · exact Or.inr ⟨_, rfl, a.total_encode u⟩
 
 end Hstar.TestingLogic.Testable

@@ -68,7 +68,7 @@ def prodTestProgram : Behavior := lam2 (cst (Algebra.denote .testAnd) ⋆
   (cst (Algebra.denote .b) ⋆ v1 ⋆ cst (fieldTest I K)) ⋆
   (cst (Algebra.denote .b) ⋆ v0 ⋆ cst (fieldTest I falseSelector)))
 
-private theorem prodTestProgram_apply (s t : Behavior) : app (app prodTestProgram s) t = prodTest s t := by
+theorem prodTestProgram_apply (s t : Behavior) : app (app prodTestProgram s) t = prodTest s t := by
   have hs (u sel : Behavior) : Algebra.comp u (fieldTest I sel) = fieldTest u sel := by
     apply ext
     intro x
@@ -111,8 +111,7 @@ theorem listTest_nil (a : Behavior) : Passes (listTest a) K := by
 theorem listTest_cons_iff {a : Behavior} (ha : IsTest a) (u v : Behavior) :
     Passes (listTest a) (inr (Algebra.pair u v)) ↔ Passes a u ∧ Passes (listTest a) v := by
   unfold Passes
-  have ht : IsTest (prodTest a (listTest a)) :=
-    (isTest_fieldTest ha _).and (isTest_fieldTest (listTest_isTest a) _)
+  have ht : IsTest (prodTest a (listTest a)) := isTest_prodTest ha (listTest_isTest a)
   rw [listTest_apply, branchTest_inr ht]
   exact prodTest_pass_pair_iff ha (listTest_isTest a) u v
 
@@ -172,7 +171,7 @@ private theorem encodeList_of_unfold {α : Type} (a : Testable α) (n : Nat) (x 
       · exact ⟨[], rfl⟩
       · let r := unfold (listTestStep a.test) n
         have hr : IsTest r := unfold_listTest_isTest a.test n
-        have ht : IsTest (prodTest a.test r) := (isTest_fieldTest a.isTest _).and (isTest_fieldTest hr _)
+        have ht : IsTest (prodTest a.test r) := isTest_prodTest a.isTest hr
         rw [branchTest_inr ht] at hp
         rcases (prodType_fixed_iff a.isClosure (listType_isClosure _)).mp hpCast with
           rfl | ⟨u, v, rfl, hu, hv⟩

@@ -59,21 +59,13 @@ See [quoting-oracle.md](quoting-oracle.md) for the design and checked
 foundations (`Quoting`, `ExtensionalCodes`, `CompletedConstants`, `QLess`,
 `OracleTransfer`, `Archive/Norm`, `Pomagma/Oracle`).
 
-**Q6 (remaining theory transfer).** Transfer the remaining `types.theory`
-instances to the SKJO model (`OracleTransfer.lean` already covers
+**Q6 (remaining theory transfer).** Transfer the remaining closure and
+admissible-pair laws to the joint model (`OracleTransfer.lean` already covers
 identities, monotonicity, Y/V induction, BOT/TOP reflection, SEMI/BOOL
 cases, finite-type case splits, and type extensionality). `CompletedTypes`
 also covers arrow closure, least recursive closures, inclusion of
 admissible pairs in the type constructor, and strictness of their left
 components.
-
-**Q9 (strength).** Reduce well-foundedness of computable trees to
-`qlessTable` (Pi-1-1 hardness) and establish the Pi-1-1 upper bound /
-Delta-1-1 characterization. The finite-witness closure condition has a
-syntax-level characterization `follows_iff_found`, using the primitive
-recursive convergence-certificate predicate `Found`. The remaining
-lower-bound obligation is to implement the uniform query family of
-`mem_qlessTable_iff_acc` for computable trees.
 
 ## Separate open questions
 
