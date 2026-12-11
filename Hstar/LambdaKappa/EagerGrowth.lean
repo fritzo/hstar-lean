@@ -72,6 +72,57 @@ theorem IsAffine.rename {n m : Nat} {t : LambdaKappa n} (h : IsAffine t)
         varCount_rename_outside a ρ v (fun i hi => hv ⟨i, hi⟩)]
       decide
 
+
+theorem IsAffine.of_rename {n m : Nat} {t : LambdaKappa n} {ρ : Fin n → Fin m}
+    (h : IsAffine (t.rename ρ)) (hρ : Function.Injective ρ) : IsAffine t := by
+  induction t generalizing m with
+  | var | bot | top => trivial
+  | kon b ih => exact ih h hρ
+  | lam b ih => exact ih h (liftRen_injective hρ)
+  | join => exact h
+  | app f a ihf iha =>
+    refine ⟨ihf h.1 hρ, iha h.2.1 hρ, fun i => ?_⟩
+    have hi := h.2.2 (ρ i)
+    rw [varCount_rename_image f hρ, varCount_rename_image a hρ] at hi
+    exact hi
+
+theorem complexity_rename_mono (w : Weights) {n m : Nat} (t : LambdaKappa n)
+    (ρ : Fin n → Fin m) (hρ : ∀ i, i.val ≤ (ρ i).val) :
+    complexity w t ≤ complexity w (t.rename ρ) := by
+  induction t generalizing m with
+  | var i =>
+    exact Nat.add_le_add_left (Nat.mul_le_mul_right _ (hρ i)) _
+  | bot | top => exact Nat.le_refl _
+  | app f a ihf iha | join f a ihf iha =>
+    exact Nat.add_le_add (Nat.add_le_add_left (ihf ρ hρ) _) (iha ρ hρ)
+  | kon b ih => exact Nat.add_le_add_left (ih ρ hρ) _
+  | lam b ih =>
+    apply Nat.add_le_add_left (ih (liftRen ρ) ?_)
+    intro i
+    refine Fin.cases (Nat.le_refl _) (fun j => ?_) i
+    exact Nat.succ_le_succ (hρ j)
+
+@[simp] theorem atomsOnly_rename {n m : Nat} (t : LambdaKappa n) (ρ : Fin n → Fin m) :
+    atomsOnly (t.rename ρ) = atomsOnly t := by
+  cases t <;> rfl
+
+/-- A capped policy may lose copy permission after shifting but cannot
+gain it. -/
+theorem cappedAffineCopy_shift_false (w : Weights) (cap : Nat) {n : Nat}
+    (a : LambdaKappa n) (ha : cappedAffineCopy w cap a = false) :
+    cappedAffineCopy w cap (a.rename Fin.succ) = false := by
+  apply (Bool.eq_false_or_eq_true _).resolve_left
+  intro he
+  obtain ⟨hf, hg⟩ := Bool.and_eq_true_iff.mp he
+  have hAffine := ((isAffine_eq_true _).mp hf).of_rename (fun _ _ h => Fin.succ_inj.mp h)
+  have hm := complexity_rename_mono w a Fin.succ (fun i => Nat.le_succ i.val)
+  have hb : complexity w (a.rename Fin.succ) ≤ cap := of_decide_eq_true hg
+  have htrue : cappedAffineCopy w cap a = true :=
+    Bool.and_eq_true_iff.mpr ⟨(isAffine_eq_true _).mpr hAffine,
+      decide_eq_true (Nat.le_trans hm hb)⟩
+  rw [ha] at htrue
+  cases htrue
+
 private theorem subst_rename {n m k : Nat} (t : LambdaKappa n)
     (ρ : Fin n → Fin m) (σ : Fin m → LambdaKappa k) :
     (t.rename ρ).subst σ = t.subst (fun i => σ (ρ i)) := by

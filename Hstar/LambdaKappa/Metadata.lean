@@ -136,4 +136,14 @@ each occurrence. -/
 def nodes {n : Nat} (t : LambdaKappa n) : Nat :=
   complexity ⟨1, 1, 1, 0, 1, 1, 1, 1⟩ t
 
+/-- Scoped subterms in preorder, with one entry per occurrence in the
+expanded tree. A covering list bounds the distinct scoped subterms. -/
+def scopedSubterms {n : Nat} (t : LambdaKappa n) : List (Sigma LambdaKappa) :=
+  ⟨n, t⟩ ::
+    match t with
+    | .lam body => scopedSubterms body
+    | .kon body => scopedSubterms body
+    | .app a b | .join a b => scopedSubterms a ++ scopedSubterms b
+    | .var _ | .top | .bot => []
+
 end Hstar.LambdaKappa

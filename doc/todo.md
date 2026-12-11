@@ -55,9 +55,11 @@ distinguishing observations across copies (`not_universallyAdditive_iff`,
 
 ## Eager affine reduction
 
-Prove totality and bounds for recursive eager construction and connect the
-binary certificates to canonical flat joins. The checked rule soundness,
-copy bounds and counterexamples are in [Eager affine reduction](eager-affine.md).
+Prove totality for general affinity-preserving eager construction,
+upper bounds under capped copying, and well-founded progress for
+zero-charge fueled steps. Relate binary step plans and certificates to
+canonical flat joins and recursive rebuilding. See the checked contracts
+and counterexamples in [Eager affine reduction](eager-affine.md).
 
 ## Countable contextual diffusion
 

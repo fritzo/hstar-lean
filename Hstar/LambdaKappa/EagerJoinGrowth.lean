@@ -279,4 +279,100 @@ theorem eager_atoms_no_linear_bound (slope offset : Nat) :
   rw [Nat.add_mul] at houtput
   omega
 
+
+private theorem outputBranch_injective {n : Nat} :
+    Function.Injective (fun p : Nat × Fin n => outputBranch p.1 p.2) := by
+  rintro ⟨d, v⟩ ⟨e, u⟩ h
+  change outputBranch d v = outputBranch e u at h
+  induction d generalizing e with
+  | zero =>
+    cases e with
+    | zero =>
+      change LambdaKappa.app (.var v) .top = .app (.var u) .top at h
+      cases h
+      rfl
+    | succ e =>
+      change LambdaKappa.app (.var v) .top = .kon (outputBranch e u) at h
+      cases h
+  | succ d ih =>
+    cases e with
+    | zero =>
+      change LambdaKappa.kon (outputBranch d v) = .app (.var u) .top at h
+      cases h
+    | succ e =>
+      change LambdaKappa.kon (outputBranch d v) = .kon (outputBranch e u) at h
+      have he := ih e (LambdaKappa.kon.inj h)
+      cases he
+      rfl
+
+private theorem outputBranch_mem_scopedSubterms {n : Nat} (v : Fin n) {d m : Nat}
+    (h : d ≤ m) : (⟨n, outputBranch d v⟩ : Sigma LambdaKappa) ∈
+      scopedSubterms (outputBranch m v) := by
+  induction m with
+  | zero =>
+    have he : d = 0 := by omega
+    subst d
+    rw [scopedSubterms.eq_def]
+    exact List.mem_cons_self
+  | succ m ih =>
+    by_cases he : d = m + 1
+    · subst d
+      rw [scopedSubterms.eq_def]
+      exact List.mem_cons_self
+    · change (⟨n, outputBranch d v⟩ : Sigma LambdaKappa) ∈
+        scopedSubterms (.kon (outputBranch m v))
+      rw [scopedSubterms]
+      exact List.mem_cons_of_mem _ (ih (by omega))
+
+private theorem outputBranch_mem_branches {n : Nat} (m : Nat) (v : Fin n) (vs : List (Fin n))
+    {d : Nat} (hd : d ≤ m) {u : Fin n} (hu : u ∈ v :: vs) :
+    (⟨n, outputBranch d u⟩ : Sigma LambdaKappa) ∈
+      scopedSubterms (branches (outputBranch m) v vs) := by
+  induction vs with
+  | nil =>
+    obtain rfl := List.mem_singleton.mp hu
+    exact outputBranch_mem_scopedSubterms u hd
+  | cons a as ih =>
+    rw [branches, scopedSubterms]
+    apply List.mem_cons_of_mem
+    rw [List.mem_append]
+    simp only [List.mem_cons] at hu
+    rcases hu with h | h | h
+    · exact .inr (ih (List.mem_cons.mpr (.inl h)))
+    · subst a
+      exact .inl (outputBranch_mem_scopedSubterms u hd)
+    · exact .inr (ih (List.mem_cons.mpr (.inr h)))
+
+/-- The quadratic atoms-only family has a distinct subterm for every pair
+of a free head and a number of constant binders at most `m`. -/
+theorem eager_atoms_quadratic_distinct (m : Nat) :
+    ∃ (t u : LambdaKappa (m + 1)), EagerBuild atomsOnly t u ∧ nodes t = 3 * m + 11 ∧
+      ∃ f : Fin (m + 1) × Fin (m + 1) → {s // s ∈ scopedSubterms u}, Function.Injective f := by
+  let vs := (List.finRange m).map Fin.succ
+  have hm (v : Fin (m + 1)) : v ∈ 0 :: vs := by
+    refine Fin.cases List.mem_cons_self (fun i => List.mem_cons_of_mem _
+      (List.mem_map.mpr ⟨i, List.mem_finRange i, rfl⟩)) v
+  have h := build_outer_app (copy := atomsOnly) (fun _ => rfl) (by
+    intro n t h
+    cases t with
+    | var | bot | top => trivial
+    | app | join | lam | kon => cases h) m 0 vs
+  refine ⟨_, _, h, ?_, fun p => ⟨⟨m + 1, outputBranch p.1.val p.2⟩,
+    outputBranch_mem_branches m 0 vs (Nat.le_of_lt_succ p.1.isLt) (hm p.2)⟩, ?_⟩
+  · change 1 + (1 + nodes (wrapKon m (.app (branches .var (Fin.succ 0) (vs.map Fin.succ))
+      (.app (.var 0) delta)))) + 1 = _
+    rw [nodes_wrapKon]
+    change 1 + (1 + (m + (1 + nodes (branches .var (Fin.succ 0) (vs.map Fin.succ)) + 6))) + 1 = _
+    have hlen : vs.length = m := by simp [vs]
+    rw [nodes_branches 1 .var (fun _ => rfl), List.length_map, hlen]
+    omega
+  · intro p q eq
+    have he := congrArg Subtype.val eq
+    have hs : outputBranch p.1.val p.2 = outputBranch q.1.val q.2 := by
+      injection he
+    have hp := outputBranch_injective (n := m + 1) (a₁ := (p.1.val, p.2))
+      (a₂ := (q.1.val, q.2)) hs
+    have hv := congrArg (fun t : Nat × Fin (m + 1) => t.2) hp
+    exact Prod.ext (Fin.ext (congrArg Prod.fst hp)) hv
+
 end Hstar.LambdaKappa

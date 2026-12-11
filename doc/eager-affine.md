@@ -42,7 +42,9 @@ where `env` assigns a behavior to each free index.
   has `3 * m + 11` nodes and the output has `(m + 1) * (m + 3) + m`.
   This refutes a uniform linear bound for atoms-only copying and gives the
   same lower bound for a complexity cap that admits TOP. Node counts are
-  for expanded trees. [Join growth Lean module](../Hstar/LambdaKappa/EagerJoinGrowth.lean)
+  for expanded trees. `eager_atoms_quadratic_distinct` also exhibits
+  `(m + 1)^2` distinct scoped subterms, one for each head and binder
+  count. [Join growth Lean module](../Hstar/LambdaKappa/EagerJoinGrowth.lean)
 
 - `EagerBuild.deterministic` proves syntactic uniqueness of completed
   builds. `not_eagerBuild_delta_self` rules out a finite build of the
@@ -67,6 +69,27 @@ where `env` assigns a behavior to each free index.
   cover of just `k + 5` scoped subterms, so this example can be shared
   in linear space. [Capped exponential growth](../Hstar/LambdaKappa/EagerCappedGrowth.lean)
 
+- `denote_forkSubst` checks one-fork substitution through application,
+  binary join and both binders. A traversal suspends later unpaid forks
+  as beta redexes. Beneath a lambda it tests the shifted argument.
+  [One-fork substitution](../Hstar/LambdaKappa/ForkSubstitution.lean)
+- `FueledStep.deterministic` and `FueledStep.sound` give syntactic and
+  fuel-charge uniqueness across budgets and preservation of denotation
+  for the binary planner followed by an eager rebuild. Join and neutral
+  application lockstep check both complexity peaks, the common result,
+  cumulative charges and the right child's entry allowance after paying
+  the left child's charge. Root join distribution and a beta substitution
+  with a shared, non-copyable root application fork each cost one.
+  `FueledStep.cost_pos_of_checkpoints` excludes a zero-charge success
+  when all applications in the input are suspended or neutral and
+  shifting cannot enable a denied copy. Both atoms-only and capped
+  copying satisfy this shift premise. `denote_delta_self` verifies
+  replacement by BOT for the duplicator's self-application.
+  `capped_dropZero_enables_beta` shows that dropping an unused binder
+  by raw substitution can leave a newly enabled beta redex in the build
+  output. The resulting zero-charge step shrinks the term.
+  [Budgeted stepping](../Hstar/LambdaKappa/FueledStep.lean)
+
 ## Open proof obligations
 
 - Establish that every finite scoped input admits an `EagerBuild`
@@ -82,6 +105,13 @@ where `env` assigns a behavior to each free index.
 - Connect the binary certificate model to a canonical flat join and a
   deterministic weak comparison procedure. The current certificates
   cover positive subsumption and negative divergence evidence.
+- Account for zero-charge steps after raw index lowering, or show that
+  rebuilding while lowering indices preserves the suspended-application
+  invariant. Justify replacing arbitrary deterministic self-loops by
+  BOT using operational non-convergence evidence. Relate the binary plan and its
+  final rebuild to a reducer that rebuilds during each recursive call,
+  including flat-join charging and early termination when a branch
+  reaches TOP.
 
 Run `lake test` for the generated headline statements and axiom lists,
 style checks and import checks. Use `lake env leanchecker --fresh` followed

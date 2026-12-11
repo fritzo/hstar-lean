@@ -151,16 +151,6 @@ private theorem isAffine_pair {n : Nat} (i j : Fin n) (hne : i ≠ j) :
     simp [varCount, hne]
   · by_cases hj : v = j <;> simp [varCount, hi, hj, Ne.symm hne]
 
-/-- Scoped subterms in preorder, with one entry per occurrence in the
-expanded tree. A covering list bounds the distinct scoped subterms. -/
-def scopedSubterms {n : Nat} (t : LambdaKappa n) : List (Sigma LambdaKappa) :=
-  ⟨n, t⟩ ::
-    match t with
-    | .lam body => scopedSubterms body
-    | .kon body => scopedSubterms body
-    | .app a b | .join a b => scopedSubterms a ++ scopedSubterms b
-    | .var _ | .top | .bot => []
-
 private theorem mem_repeated_subterms {n : Nat} (i j : Fin n) (k : Nat)
     (u : Sigma LambdaKappa) (h : u ∈ scopedSubterms (repeated (.var i) (.var j) k)) :
     u = ⟨n, .var i⟩ ∨ u = ⟨n, .var j⟩ ∨

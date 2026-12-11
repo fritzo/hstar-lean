@@ -194,6 +194,193 @@ info: 'Hstar.LambdaKappa.eager_capped_exponential' depends on axioms: [propext, 
 #guard_msgs in
 #print axioms Hstar.LambdaKappa.eager_capped_exponential
 /--
+info: Hstar.LambdaKappa.eager_atoms_quadratic_distinct : ∀ (m : ℕ),
+  ∃ t u,
+    Hstar.LambdaKappa.EagerBuild (fun {n} => Hstar.LambdaKappa.atomsOnly) t u ∧
+      t.nodes = 3 * m + 11 ∧ ∃ f, Function.Injective f
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.eager_atoms_quadratic_distinct
+/--
+info: 'Hstar.LambdaKappa.eager_atoms_quadratic_distinct' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.eager_atoms_quadratic_distinct
+/--
+info: Hstar.LambdaKappa.denote_forkSubst : ∀ (copy : {n : ℕ} → Hstar.LambdaKappa n → Bool) {n m : ℕ} (v : Fin n)
+  (σ : Fin n → Hstar.LambdaKappa m) (t : Hstar.LambdaKappa n) (permit : Bool)
+  (env : Fin m → Hstar.Observation.Behavior),
+  Hstar.LambdaKappa.denote env (Hstar.LambdaKappa.forkSubst (fun {n} => copy) v σ t permit).term =
+    Hstar.LambdaKappa.denote env (Hstar.LambdaKappa.subst σ t)
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.denote_forkSubst
+/--
+info: 'Hstar.LambdaKappa.denote_forkSubst' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.denote_forkSubst
+/--
+info: Hstar.LambdaKappa.forkSubst_unpaid : ∀ (copy : {n : ℕ} → Hstar.LambdaKappa n → Bool) {n m : ℕ} (v : Fin n)
+  (σ : Fin n → Hstar.LambdaKappa m) (t : Hstar.LambdaKappa n),
+  (Hstar.LambdaKappa.forkSubst (fun {n} => copy) v σ t false).paid = false
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.forkSubst_unpaid
+/--
+info: 'Hstar.LambdaKappa.forkSubst_unpaid' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.forkSubst_unpaid
+/--
+info: @Hstar.LambdaKappa.StepBudget.admits_join_iff : ∀ {n : ℕ} (w : Hstar.LambdaKappa.Weights)
+  (b : Hstar.LambdaKappa.StepBudget) {l r : Hstar.LambdaKappa n} (pl : l.StepPlan) (pr : r.StepPlan),
+  b.admits (Hstar.LambdaKappa.StepPlan.join w pl pr) ↔
+    0 < b.fuel ∧
+      pl.cost + pr.cost ≤ b.fuel ∧
+        (pl.need ≤ b.fuel ∧ pl.cost + pr.need ≤ b.fuel) ∧
+          Hstar.LambdaKappa.complexity w (pl.term.join pr.term) ≤ b.maxComplexity ∧
+            pl.peak ≤ b.maxComplexity ∧ pr.peak ≤ b.maxComplexity
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.StepBudget.admits_join_iff
+/--
+info: 'Hstar.LambdaKappa.StepBudget.admits_join_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.StepBudget.admits_join_iff
+/--
+info: @Hstar.LambdaKappa.StepBudget.admits_app_iff : ∀ {n : ℕ} (w : Hstar.LambdaKappa.Weights)
+  (b : Hstar.LambdaKappa.StepBudget) {f a : Hstar.LambdaKappa n} (pf : f.StepPlan) (pa : a.StepPlan),
+  b.admits (Hstar.LambdaKappa.StepPlan.app w pf pa) ↔
+    0 < b.fuel ∧
+      pf.cost + pa.cost ≤ b.fuel ∧
+        (pf.need ≤ b.fuel ∧ pf.cost + pa.need ≤ b.fuel) ∧
+          Hstar.LambdaKappa.complexity w (pf.term.app pa.term) ≤ b.maxComplexity ∧
+            pf.peak ≤ b.maxComplexity ∧ pa.peak ≤ b.maxComplexity
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.StepBudget.admits_app_iff
+/--
+info: 'Hstar.LambdaKappa.StepBudget.admits_app_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.StepBudget.admits_app_iff
+/--
+info: @Hstar.LambdaKappa.FueledStep.deterministic : ∀ {w : Hstar.LambdaKappa.Weights}
+  {copy : {n : ℕ} → Hstar.LambdaKappa n → Bool} {mode : Hstar.LambdaKappa.StepMode}
+  {b₁ b₂ : Hstar.LambdaKappa.StepBudget} {n : ℕ} {t u v : Hstar.LambdaKappa n} {c₁ c₂ : ℕ},
+  Hstar.LambdaKappa.FueledStep w (fun {n} => copy) mode b₁ t u c₁ →
+    Hstar.LambdaKappa.FueledStep w (fun {n} => copy) mode b₂ t v c₂ → u = v ∧ c₁ = c₂
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.FueledStep.deterministic
+/--
+info: 'Hstar.LambdaKappa.FueledStep.deterministic' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.FueledStep.deterministic
+/--
+info: @Hstar.LambdaKappa.FueledStep.sound : ∀ {w : Hstar.LambdaKappa.Weights} {copy : {n : ℕ} → Hstar.LambdaKappa n → Bool}
+  {mode : Hstar.LambdaKappa.StepMode} {budget : Hstar.LambdaKappa.StepBudget} {n : ℕ} {t u : Hstar.LambdaKappa n}
+  {fuel : ℕ},
+  Hstar.LambdaKappa.FueledStep w (fun {n} => copy) mode budget t u fuel →
+    ∀ (env : Fin n → Hstar.Observation.Behavior), Hstar.LambdaKappa.denote env t = Hstar.LambdaKappa.denote env u
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.FueledStep.sound
+/--
+info: 'Hstar.LambdaKappa.FueledStep.sound' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.FueledStep.sound
+/--
+info: @Hstar.LambdaKappa.FueledStep.betaApp_cost_of_shared : ∀ {w : Hstar.LambdaKappa.Weights}
+  {copy : {n : ℕ} → Hstar.LambdaKappa n → Bool} {mode : Hstar.LambdaKappa.StepMode}
+  {budget : Hstar.LambdaKappa.StepBudget} {n : ℕ} {l r : Hstar.LambdaKappa (n + 1)} {a u : Hstar.LambdaKappa n} {c : ℕ},
+  0 < Hstar.LambdaKappa.varCount 0 l →
+    0 < Hstar.LambdaKappa.varCount 0 r →
+      copy a = false → Hstar.LambdaKappa.FueledStep w (fun {n} => copy) mode budget ((l.app r).lam.app a) u c → c = 1
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.FueledStep.betaApp_cost_of_shared
+/--
+info: 'Hstar.LambdaKappa.FueledStep.betaApp_cost_of_shared' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.FueledStep.betaApp_cost_of_shared
+/--
+info: @Hstar.LambdaKappa.FueledStep.joinHead_cost : ∀ {w : Hstar.LambdaKappa.Weights}
+  {copy : {n : ℕ} → Hstar.LambdaKappa n → Bool} {mode : Hstar.LambdaKappa.StepMode}
+  {budget : Hstar.LambdaKappa.StepBudget} {n : ℕ} {l r a u : Hstar.LambdaKappa n} {c : ℕ},
+  Hstar.LambdaKappa.FueledStep w (fun {n} => copy) mode budget ((l.join r).app a) u c → c = 1
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.FueledStep.joinHead_cost
+/--
+info: 'Hstar.LambdaKappa.FueledStep.joinHead_cost' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.FueledStep.joinHead_cost
+/--
+info: @Hstar.LambdaKappa.FueledStep.cost_pos_of_checkpoints : ∀ {w : Hstar.LambdaKappa.Weights}
+  {copy : {n : ℕ} → Hstar.LambdaKappa n → Bool} {mode : Hstar.LambdaKappa.StepMode}
+  {budget : Hstar.LambdaKappa.StepBudget},
+  (∀ {n : ℕ} (a : Hstar.LambdaKappa n), copy a = false → copy (Hstar.LambdaKappa.rename Fin.succ a) = false) →
+    ∀ {n : ℕ} {t u : Hstar.LambdaKappa n} {fuel : ℕ},
+      Hstar.LambdaKappa.ApplicationsSuspended (fun {n} => copy) t →
+        Hstar.LambdaKappa.FueledStep w (fun {n} => copy) mode budget t u fuel → 0 < fuel
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.FueledStep.cost_pos_of_checkpoints
+/--
+info: 'Hstar.LambdaKappa.FueledStep.cost_pos_of_checkpoints' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.FueledStep.cost_pos_of_checkpoints
+/--
+info: Hstar.LambdaKappa.cappedAffineCopy_shift_false : ∀ (w : Hstar.LambdaKappa.Weights) (cap : ℕ) {n : ℕ}
+  (a : Hstar.LambdaKappa n),
+  Hstar.LambdaKappa.cappedAffineCopy w cap a = false →
+    Hstar.LambdaKappa.cappedAffineCopy w cap (Hstar.LambdaKappa.rename Fin.succ a) = false
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.cappedAffineCopy_shift_false
+/--
+info: 'Hstar.LambdaKappa.cappedAffineCopy_shift_false' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.cappedAffineCopy_shift_false
+/--
+info: @Hstar.LambdaKappa.denote_delta_self : ∀ {n : ℕ} (env : Fin n → Hstar.Observation.Behavior),
+  Hstar.LambdaKappa.denote env (Hstar.LambdaKappa.delta.app Hstar.LambdaKappa.delta) =
+    Hstar.LambdaKappa.denote env Hstar.LambdaKappa.bot
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.denote_delta_self
+/--
+info: 'Hstar.LambdaKappa.denote_delta_self' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.denote_delta_self
+/--
+info: Hstar.LambdaKappa.capped_dropZero_enables_beta : have w :=
+  { top := 1, bot := 1, varZero := 1, varSucc := 1, kon := 1, lam := 1, app := 1, join := 1 };
+∃ t u v,
+  Hstar.LambdaKappa.EagerBuild (fun {n} => Hstar.LambdaKappa.cappedAffineCopy w 1) t u ∧
+    ¬Hstar.LambdaKappa.ApplicationsSuspended (fun {n} => Hstar.LambdaKappa.cappedAffineCopy w 1) u ∧
+      Hstar.LambdaKappa.FueledStep w (fun {n} => Hstar.LambdaKappa.cappedAffineCopy w 1) Hstar.LambdaKappa.StepMode.full
+          { fuel := 1, maxComplexity := 16 } u v 0 ∧
+        v.nodes < u.nodes
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.capped_dropZero_enables_beta
+/--
+info: 'Hstar.LambdaKappa.capped_dropZero_enables_beta' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.capped_dropZero_enables_beta
+/--
 info: @Hstar.LambdaKappa.nodes_substZero : ∀ {n : ℕ} (body : Hstar.LambdaKappa (n + 1)) (a : Hstar.LambdaKappa n),
   (body.substZero a).nodes = body.nodes + Hstar.LambdaKappa.varCount 0 body * (a.nodes - 1)
 -/
