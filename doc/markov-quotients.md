@@ -35,6 +35,12 @@ positive flows also gives a lower bound on capacity through the
 sum of reciprocal edge flows.
 [Behavioral displacement and tilted search](behavioral-search.md)
 
+An irreversible expand-compress update preserves the quotient transition
+law when it is independent of the choice of representative. On the raw
+space, conditional extraction gives a reversible alternative and a
+uniform within-fiber spectral-gap certificate.
+[Compression, posterior entropy, and counterexamples](compression-search.md)
+
 ## Mixing constants
 
 The variational spectral gap is the infimum of energy divided by stationary

@@ -23,6 +23,16 @@ sound patches. The selector witnesses turn any covered downhill
 semantic path into a capacity bound for a finite tilted quotient.
 [Behavioral metric, bounds and Lean entry points](behavioral-search.md)
 
+## Compression-oracle search
+
+A sound representative refresh repairs within-class mixing. Explicit
+discarded-argument examples separate the hitting times of the local
+leaf walk and the refreshed walk, including a likelihood-tilted
+regime with a stationary target majority. The compression notes also
+give selector bounds for weight and size slack, finite-sample lookup
+fits, and the cost threshold in a renewal model.
+[Compression-oracle proofs](compression-search.md)
+
 ## Finite spectral-gap decomposition
 
 For a finite reversible chain, the restriction to a fiber of a surjective

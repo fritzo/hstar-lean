@@ -10,6 +10,516 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## Compression-oracle search -/
+
+/--
+info: @Hstar.deterministic_id_eq_of_stationary : ∀ {α : Type u_1} [inst : Fintype α] (p : α → ℝ),
+  (∀ (x : α), 0 < p x) →
+    ∀ (compress : α → α),
+      (∀ (x : α), compress (compress x) = compress x) →
+        (∀ (y : α), (∑ x, if compress x = y then p x else 0) = p y) → compress = id
+-/
+#guard_msgs in
+#check @Hstar.deterministic_id_eq_of_stationary
+/--
+info: 'Hstar.deterministic_id_eq_of_stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.deterministic_id_eq_of_stationary
+/--
+info: @Hstar.ReversibleChain.center_rate_mul_compl_mass_le : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  (center : α) {r : ℝ}, (∀ (x : α), x ≠ center → r ≤ C.kernel x center) → r * (1 - C.mass center) ≤ C.mass center
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.center_rate_mul_compl_mass_le
+/--
+info: 'Hstar.ReversibleChain.center_rate_mul_compl_mass_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.center_rate_mul_compl_mass_le
+/--
+info: @Hstar.ReversibleChain.le_fiberGap_withRefresh : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : Fintype β]
+  (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) (r : ℝ) (hr : 0 ≤ r) (hr₁ : r ≤ 1),
+  ↑r ≤ (C.withRefresh q hq r hr hr₁).fiberGap q hq
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.le_fiberGap_withRefresh
+/--
+info: 'Hstar.ReversibleChain.le_fiberGap_withRefresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.le_fiberGap_withRefresh
+/--
+info: @Hstar.ReversibleChain.withRefresh_quotient_flow_ne : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) (r : ℝ) (hr : 0 ≤ r)
+  (hr₁ : r ≤ 1) {b c : β},
+  b ≠ c → ((C.withRefresh q hq r hr hr₁).quotient q hq).flow b c = (1 - r) * (C.quotient q hq).flow b c
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.withRefresh_quotient_flow_ne
+/--
+info: 'Hstar.ReversibleChain.withRefresh_quotient_flow_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.withRefresh_quotient_flow_ne
+/--
+info: @Hstar.ReversibleChain.withRefresh_spectralGap_ge : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) {projection r : ℝ},
+  0 < projection →
+    ∀ (hr : 0 < r) (hr₁ : r < 1),
+      ↑projection ≤ (C.quotient q hq).spectralGap →
+        ↑(min ((1 - r) * projection / 3) ((1 - r) * projection * r / (3 + (1 - r) * projection))) ≤
+          (C.withRefresh q hq r ⋯ ⋯).spectralGap
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.withRefresh_spectralGap_ge
+/--
+info: 'Hstar.ReversibleChain.withRefresh_spectralGap_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.withRefresh_spectralGap_ge
+/--
+info: @Hstar.ReversibleChain.hitBy_le_of_stationary_mass : ∀ {α : Type u_1} [inst : Fintype α] [inst_1 : DecidableEq α]
+  (C : Hstar.ReversibleChain α) (A : Finset α) (n : ℕ) (x : α),
+  C.hitBy A n x ≤ ((↑n + 1) * ∑ y ∈ A, C.mass y) / C.mass x
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.hitBy_le_of_stationary_mass
+/--
+info: 'Hstar.ReversibleChain.hitBy_le_of_stationary_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.hitBy_le_of_stationary_mass
+/--
+info: @Hstar.OracleKernel.compressAfter_class_eq : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : Fintype β]
+  (P : Hstar.OracleKernel α) (Q : Hstar.OracleKernel β) (f : α → α) (q : α → β),
+  (∀ (z : α), q (f z) = q z) →
+    (∀ (x : α) (b : β), Hstar.ReversibleChain.sumFiber q (P.step x) b = Q.step (q x) b) →
+      ∀ (x : α) (b : β), Hstar.ReversibleChain.sumFiber q ((P.compressAfter f).step x) b = Q.step (q x) b
+-/
+#guard_msgs in
+#check @Hstar.OracleKernel.compressAfter_class_eq
+/--
+info: 'Hstar.OracleKernel.compressAfter_class_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.OracleKernel.compressAfter_class_eq
+/--
+info: @Hstar.OracleKernel.densityEntropy_step_le : ∀ {α : Type u_1} [inst : Fintype α] (P : Hstar.OracleKernel α)
+  (C : Hstar.ReversibleChain α),
+  P.IsStationary C.mass →
+    ∀ (f : α → ℝ), (∀ (y : α), 0 ≤ f y) → C.densityEntropy (P.densityStep C f) ≤ C.densityEntropy f
+-/
+#guard_msgs in
+#check @Hstar.OracleKernel.densityEntropy_step_le
+/--
+info: 'Hstar.OracleKernel.densityEntropy_step_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.OracleKernel.densityEntropy_step_le
+/--
+info: @Hstar.OracleKernel.densityEntropy_iterate_with_redraw_le : ∀ {α : Type u_1} [inst : Fintype α]
+  (P : Hstar.OracleKernel α) (C : Hstar.ReversibleChain α),
+  P.IsStationary C.mass →
+    ∀ (f : α → ℝ),
+      (∀ (x : α), 0 ≤ f x) →
+        C.mean f = 1 →
+          ∀ {r : ℝ},
+            0 ≤ r →
+              r ≤ 1 →
+                ∀ (n : ℕ),
+                  C.densityEntropy ((fun g x => (1 - r) * P.densityStep C g x + r)^[n] f) ≤
+                    (1 - r) ^ n * C.densityEntropy f
+-/
+#guard_msgs in
+#check @Hstar.OracleKernel.densityEntropy_iterate_with_redraw_le
+/--
+info: 'Hstar.OracleKernel.densityEntropy_iterate_with_redraw_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.OracleKernel.densityEntropy_iterate_with_redraw_le
+/--
+info: Hstar.OracleKernel.exists_stationary_irreversible_entropy_preserving : ∃ C P,
+  P.IsStationary C.mass ∧
+    (∃ x y, C.mass x * P.step x y ≠ C.mass y * P.step y x) ∧
+      ∀ (f : Fin 3 → ℝ), C.densityEntropy (P.densityStep C f) = C.densityEntropy f
+-/
+#guard_msgs in
+#check @Hstar.OracleKernel.exists_stationary_irreversible_entropy_preserving
+/--
+info: 'Hstar.OracleKernel.exists_stationary_irreversible_entropy_preserving' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.OracleKernel.exists_stationary_irreversible_entropy_preserving
+/--
+info: Hstar.Diffusion.CompressionExample.compress_sound : ∀ (n : ℕ) (x : Hstar.Diffusion.CompressionExample.State n),
+  Hstar.Algebra.denote ((Hstar.Diffusion.CompressionExample.read n) (Hstar.Diffusion.CompressionExample.compress n x)) =
+    Hstar.Algebra.denote ((Hstar.Diffusion.CompressionExample.read n) x)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.CompressionExample.compress_sound
+/--
+info: 'Hstar.Diffusion.CompressionExample.compress_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.CompressionExample.compress_sound
+/--
+info: Hstar.Diffusion.CompressionExample.compress_weight_ge : ∀ (n : ℕ) (x : Hstar.Diffusion.CompressionExample.State n),
+  Hstar.Diffusion.CompressionExample.grammar.weight ((Hstar.Diffusion.CompressionExample.read n) x) ≤
+    Hstar.Diffusion.CompressionExample.grammar.weight
+      ((Hstar.Diffusion.CompressionExample.read n) (Hstar.Diffusion.CompressionExample.compress n x))
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.CompressionExample.compress_weight_ge
+/--
+info: 'Hstar.Diffusion.CompressionExample.compress_weight_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.CompressionExample.compress_weight_ge
+/--
+info: Hstar.Diffusion.CompressionExample.exists_target_probe : ∀ (n : ℕ),
+  ∃ c,
+    ∀ (x : Hstar.Diffusion.CompressionExample.State n),
+      Hstar.Observation.Behavior.lhsAccepts c (Hstar.Algebra.denote ((Hstar.Diffusion.CompressionExample.read n) x)) ↔
+        x ∉ Hstar.Diffusion.CompressionExample.goal n
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.CompressionExample.exists_target_probe
+/--
+info: 'Hstar.Diffusion.CompressionExample.exists_target_probe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.CompressionExample.exists_target_probe
+/--
+info: Hstar.Diffusion.CompressionExample.trail_edit : ∀ (n i : ℕ),
+  i ≤ n →
+    ((Hstar.Diffusion.CompressionExample.read n) (Hstar.Diffusion.CompressionExample.trail n i)).SingleLeafEdit
+      ((Hstar.Diffusion.CompressionExample.read n) (Hstar.Diffusion.CompressionExample.trail n (i + 1)))
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.CompressionExample.trail_edit
+/--
+info: 'Hstar.Diffusion.CompressionExample.trail_edit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.CompressionExample.trail_edit
+/--
+info: Hstar.Diffusion.CompressionExample.shortcut_not_mem : ∀ (n : ℕ),
+  0 < n → Hstar.Diffusion.CompressionExample.shortcut n ∉ Hstar.Diffusion.CompressionExample.terms n
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.CompressionExample.shortcut_not_mem
+/--
+info: 'Hstar.Diffusion.CompressionExample.shortcut_not_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.CompressionExample.shortcut_not_mem
+/--
+info: Hstar.Diffusion.CompressionExample.infinite_shortcut_probability : ∀ (n : ℕ),
+  Hstar.Diffusion.CompressionExample.grammar.infiniteLeafFlow (Hstar.Diffusion.CompressionExample.pending n 0)
+        (Hstar.Diffusion.CompressionExample.shortcut n) /
+      Hstar.Diffusion.CompressionExample.grammar.infiniteMass (Hstar.Diffusion.CompressionExample.pending n 0) =
+    (2 * (↑n + 3))⁻¹
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.CompressionExample.infinite_shortcut_probability
+/--
+info: 'Hstar.Diffusion.CompressionExample.infinite_shortcut_probability' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.CompressionExample.infinite_shortcut_probability
+/--
+info: Hstar.Diffusion.CompressionExample.local_hitBy_le : ∀ (n t : ℕ),
+  (Hstar.Diffusion.CompressionExample.localWalk n).hitBy (Hstar.Diffusion.CompressionExample.goal n) t
+      (Hstar.Diffusion.CompressionExample.largeStart n) ≤
+    (↑t + 1) * (1 / 2) ^ n
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.CompressionExample.local_hitBy_le
+/--
+info: 'Hstar.Diffusion.CompressionExample.local_hitBy_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.CompressionExample.local_hitBy_le
+/--
+info: Hstar.Diffusion.CompressionExample.oracle_survival_le : ∀ (n k : ℕ) (x : Hstar.Diffusion.CompressionExample.State n),
+  (Hstar.Diffusion.CompressionExample.oracleWalk n).survival (Hstar.Diffusion.CompressionExample.goal n) (2 * k) x ≤
+    (39 / 40) ^ k
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.CompressionExample.oracle_survival_le
+/--
+info: 'Hstar.Diffusion.CompressionExample.oracle_survival_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.CompressionExample.oracle_survival_le
+/--
+info: Hstar.Diffusion.CompressionExample.tiltedLocal_hitBy_le : ∀ (n t : ℕ) (beta : ℝ),
+  (Hstar.Diffusion.CompressionExample.tiltedLocal n beta).hitBy (Hstar.Diffusion.CompressionExample.goal n) t
+      (Hstar.Diffusion.CompressionExample.largeStart n) ≤
+    (↑t + 1) * (Real.exp beta * (1 / 2) ^ n)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.CompressionExample.tiltedLocal_hitBy_le
+/--
+info: 'Hstar.Diffusion.CompressionExample.tiltedLocal_hitBy_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.CompressionExample.tiltedLocal_hitBy_le
+/--
+info: Hstar.Diffusion.CompressionExample.tiltedLocal_target_majority : ∀ (n : ℕ) {beta : ℝ},
+  5 < Real.exp beta →
+    1 / 2 <
+      ∑ x ∈ Hstar.Diffusion.CompressionExample.goal n, (Hstar.Diffusion.CompressionExample.tiltedLocal n beta).mass x
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.CompressionExample.tiltedLocal_target_majority
+/--
+info: 'Hstar.Diffusion.CompressionExample.tiltedLocal_target_majority' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.CompressionExample.tiltedLocal_target_majority
+/--
+info: Hstar.Diffusion.GrammarWeights.repeatedJoin_weight_le : ∀ (G : Hstar.Diffusion.GrammarWeights),
+  4 * G.app * G.leafWeight ≤ 1 → ∀ (t : Hstar.Term) (n : ℕ), G.weight (t.repeatedJoin n) ≤ G.weight t * (1 / 8) ^ n
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.repeatedJoin_weight_le
+/--
+info: 'Hstar.Diffusion.GrammarWeights.repeatedJoin_weight_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.repeatedJoin_weight_le
+/--
+info: Hstar.Diffusion.GrammarWeights.weight_ge_of_logarithmic_slack : ∀ (G : Hstar.Diffusion.GrammarWeights) (t : Hstar.Term)
+  {w scale : ℝ},
+  0 < w →
+    0 < scale →
+      ∀ (degree : ℕ),
+        Hstar.Diffusion.descriptionLength (G.weight t) ≤
+            Hstar.Diffusion.descriptionLength w + ↑degree * Real.log scale →
+          w / scale ^ degree ≤ G.weight t
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.weight_ge_of_logarithmic_slack
+/--
+info: 'Hstar.Diffusion.GrammarWeights.weight_ge_of_logarithmic_slack' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.weight_ge_of_logarithmic_slack
+/--
+info: Hstar.Diffusion.GrammarWeights.exists_weightImproving_lossy_pair : ∀ (G : Hstar.Diffusion.GrammarWeights),
+  4 * G.app * G.leafWeight < 1 →
+    ∀ {ε gain : ℝ},
+      0 < ε →
+        0 < gain →
+          ∃ t u,
+            Hstar.Algebra.denote t < Hstar.Algebra.denote u ∧
+              0 < G.behavioralDist (Hstar.Algebra.denote t) (Hstar.Algebra.denote u) ∧
+                G.behavioralDist (Hstar.Algebra.denote t) (Hstar.Algebra.denote u) ≤ ε ∧ gain * G.weight t ≤ G.weight u
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.exists_weightImproving_lossy_pair
+/--
+info: 'Hstar.Diffusion.GrammarWeights.exists_weightImproving_lossy_pair' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.exists_weightImproving_lossy_pair
+/--
+info: Hstar.Diffusion.GrammarWeights.compressed_path_capacity_ge : ∀ (G : Hstar.Diffusion.GrammarWeights) {α : Type u_1}
+  {β : Type u_2} [inst : Fintype α] [inst_1 : Fintype β] [inst_2 : Nonempty α] (read : α ↪ Hstar.Term) (q : α → β)
+  (hq : Function.Surjective q) (p : ℕ → β) {n : ℕ},
+  Set.InjOn p (Set.Iic n) →
+    ∀ (B : Set β),
+      p 0 ∉ B →
+        p n ∈ B →
+          ∀ (loss : β → ℝ),
+            (∀ (b : β), 0 ≤ loss b) →
+              ∀ (barrier : ℝ),
+                (∀ i < n, loss (p i) ≤ barrier) →
+                  (∀ i < n, loss (p (i + 1)) ≤ loss (p i)) →
+                    ∀ (budget sizeSlack : ℕ) {w : ℝ},
+                      0 < w →
+                        ∀ (logSlack : ℝ) (x y : ℕ → α),
+                          (∀ i < n, q (x i) = p i ∧ q (y i) = p (i + 1)) →
+                            (∀ i < n,
+                                (read (x i)).appCount ≤ budget + sizeSlack ∧
+                                  (read (y i)).appCount ≤ budget + sizeSlack) →
+                              (∀ i < n,
+                                  Hstar.Diffusion.descriptionLength (G.weight (read (x i))) ≤
+                                      Hstar.Diffusion.descriptionLength w + logSlack ∧
+                                    Hstar.Diffusion.descriptionLength (G.weight (read (y i))) ≤
+                                      Hstar.Diffusion.descriptionLength w + logSlack) →
+                                (∀ i < n,
+                                    ∃ u v,
+                                      read u =
+                                          Hstar.Diffusion.GrammarWeights.wrap Hstar.Term.firstSelector (read (x i))
+                                            (read (y i)) ∧
+                                        read v =
+                                            Hstar.Diffusion.GrammarWeights.wrap Hstar.Term.secondSelector (read (x i))
+                                              (read (y i)) ∧
+                                          q u = p i ∧ q v = p (i + 1)) →
+                                  G.selectorFlowFloor read (budget + sizeSlack) (w * Real.exp (-logSlack)) *
+                                        Real.exp (-barrier) /
+                                      ↑n ≤
+                                    (((G.leafWalk read).quotient q hq).tilt loss).capacity {p 0} B
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.compressed_path_capacity_ge
+/--
+info: 'Hstar.Diffusion.GrammarWeights.compressed_path_capacity_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.compressed_path_capacity_ge
+/--
+info: @Hstar.Observation.Behavior.exists_bohm_empirical_patch : ∀ {ι : Type u_1} (s : Finset ι) (probe : ι → Hstar.Term)
+  {x target : Hstar.Observation.Behavior},
+  x ≤ target →
+    ∃ b,
+      Hstar.Bohm.denote Fin.elim0 b ≤ target ∧
+        Hstar.Observation.Behavior.empiricalErrors s probe (x ⊔ Hstar.Bohm.denote Fin.elim0 b) target = 0
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.exists_bohm_empirical_patch
+/--
+info: 'Hstar.Observation.Behavior.exists_bohm_empirical_patch' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.exists_bohm_empirical_patch
+/--
+info: @Hstar.Diffusion.posteriorScore_le_iff : ∀ {w₁ w₂ : ℝ},
+  0 < w₁ →
+    0 < w₂ →
+      ∀ (beta l₁ l₂ : ℝ),
+        Hstar.Diffusion.posteriorScore w₁ beta l₁ ≤ Hstar.Diffusion.posteriorScore w₂ beta l₂ ↔
+          Hstar.Diffusion.descriptionLength w₂ - Hstar.Diffusion.descriptionLength w₁ ≤ beta * (l₁ - l₂)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.posteriorScore_le_iff
+/--
+info: 'Hstar.Diffusion.posteriorScore_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.posteriorScore_le_iff
+/--
+info: Hstar.Diffusion.posteriorScore_exact_fit_le_iff : ∀ (w₁ w₂ beta : ℝ),
+  Hstar.Diffusion.posteriorScore w₁ beta 0 ≤ Hstar.Diffusion.posteriorScore w₂ beta 0 ↔ w₁ ≤ w₂
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.posteriorScore_exact_fit_le_iff
+/--
+info: 'Hstar.Diffusion.posteriorScore_exact_fit_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.posteriorScore_exact_fit_le_iff
+/--
+info: Hstar.Diffusion.GrammarWeights.exists_lossy_projection : ∀ (G : Hstar.Diffusion.GrammarWeights),
+  4 * G.app * G.leafWeight < 1 →
+    ∀ {ε : ℝ},
+      0 < ε →
+        ∃ read compress,
+          read false < read true ∧
+            compress false = true ∧
+              compress true = true ∧
+                (∀ (x : Bool), compress (compress x) = compress x) ∧
+                  (∀ (x : Bool), G.behavioralDist (read x) (read (compress x)) ≤ ε) ∧
+                    0 < G.behavioralDist (read false) (read true)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.exists_lossy_projection
+/--
+info: 'Hstar.Diffusion.GrammarWeights.exists_lossy_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.exists_lossy_projection
+/--
+info: Hstar.OracleSchedule.portalCompress_sound_and_classLaw_fails : (∀ (x : ℕ),
+    2 ≤ Hstar.OracleSchedule.portalCompress x ↔ 2 ≤ x) ∧
+  Hstar.OracleSchedule.portalCompress 0 = Hstar.OracleSchedule.portalCompress 1 ∧
+    Hstar.OracleSchedule.portalCycle 1 0 ≠ Hstar.OracleSchedule.portalCycle 1 1
+-/
+#guard_msgs in
+#check @Hstar.OracleSchedule.portalCompress_sound_and_classLaw_fails
+/--
+info: 'Hstar.OracleSchedule.portalCompress_sound_and_classLaw_fails' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.OracleSchedule.portalCompress_sound_and_classLaw_fails
+/--
+info: Hstar.OracleSchedule.portalCycle_reset_and_cross : (∀ (k : ℕ), (Hstar.OracleSchedule.portalCycle 1)^[k] 0 = 0) ∧
+  Hstar.OracleSchedule.portalCycle 2 0 = 2
+-/
+#guard_msgs in
+#check @Hstar.OracleSchedule.portalCycle_reset_and_cross
+/--
+info: 'Hstar.OracleSchedule.portalCycle_reset_and_cross' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.OracleSchedule.portalCycle_reset_and_cross
+/--
+info: Hstar.OracleSchedule.renewalWork_eq : ∀ (m : ℕ) (cost : ℝ) {success : ℝ},
+  0 < success → success ≤ 1 → Hstar.OracleSchedule.renewalWork m cost success = (↑m + cost) / success
+-/
+#guard_msgs in
+#check @Hstar.OracleSchedule.renewalWork_eq
+/--
+info: 'Hstar.OracleSchedule.renewalWork_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.OracleSchedule.renewalWork_eq
+/--
+info: Hstar.OracleSchedule.two_unique_minimizer : ∀ (m : ℕ),
+  0 < m →
+    m ≠ 2 →
+      Hstar.OracleSchedule.renewalWork 2 2 (Hstar.OracleSchedule.blockSuccess 2) <
+        Hstar.OracleSchedule.renewalWork m 2 (Hstar.OracleSchedule.blockSuccess m)
+-/
+#guard_msgs in
+#check @Hstar.OracleSchedule.two_unique_minimizer
+/--
+info: 'Hstar.OracleSchedule.two_unique_minimizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.OracleSchedule.two_unique_minimizer
+/--
+info: Hstar.OracleSchedule.two_beats_one_iff : ∀ (cost : ℝ),
+  Hstar.OracleSchedule.renewalWork 2 cost (Hstar.OracleSchedule.blockSuccess 2) <
+      Hstar.OracleSchedule.renewalWork 1 cost (Hstar.OracleSchedule.blockSuccess 1) ↔
+    1 < cost
+-/
+#guard_msgs in
+#check @Hstar.OracleSchedule.two_beats_one_iff
+/--
+info: 'Hstar.OracleSchedule.two_beats_one_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.OracleSchedule.two_beats_one_iff
+/--
+info: Hstar.OracleSchedule.cycle_midpoint_separation : ∀ (n : ℕ),
+  0 < n →
+    ∀ {directed symmetric : ℕ → ℝ},
+      directed 0 = 0 →
+        (∀ (i : ℕ), directed (i + 1) = 1 + directed i) →
+          Hstar.OracleSchedule.IsSymmetricCycleHitting (2 * n) symmetric → directed n = ↑n ∧ symmetric n = ↑n ^ 2
+-/
+#guard_msgs in
+#check @Hstar.OracleSchedule.cycle_midpoint_separation
+/--
+info: 'Hstar.OracleSchedule.cycle_midpoint_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.OracleSchedule.cycle_midpoint_separation
+
 /-! ## Behavioral metric and local search -/
 
 section
