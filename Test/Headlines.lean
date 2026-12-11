@@ -10,6 +10,90 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## Stochastic angelic head search -/
+
+section
+local notation "TOP" => Top.top
+
+/--
+info: Hstar.Angelic.exists_success_pos_iff_nonbottom : ∀ (q : Hstar.Angelic.Oracle Hstar.Angelic.Config),
+  q.FullSupport →
+    ∀ (t : Hstar.Observation.Code),
+      (∃ probes fuel,
+          0 <
+            Hstar.Angelic.success Hstar.Angelic.headStep q fuel (t, List.replicate probes Hstar.Observation.Code.top)) ↔
+        Hstar.Observation.Behavior.ofCode t ≠ ⊥
+-/
+#guard_msgs in
+#check @Hstar.Angelic.exists_success_pos_iff_nonbottom
+/--
+info: 'Hstar.Angelic.exists_success_pos_iff_nonbottom' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.exists_success_pos_iff_nonbottom
+/--
+info: @Hstar.Angelic.scheduledSuccess_doob : ∀ {σ : Type u_1} (step : σ → Hstar.Angelic.Step σ) (q : Hstar.Angelic.Oracle σ)
+  (fuel : ℕ) (x : σ),
+  0 < Hstar.Angelic.success step q fuel x → Hstar.Angelic.scheduledSuccess step (Hstar.Angelic.doob step q) fuel x = 1
+-/
+#guard_msgs in
+#check @Hstar.Angelic.scheduledSuccess_doob
+/--
+info: 'Hstar.Angelic.scheduledSuccess_doob' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.scheduledSuccess_doob
+/--
+info: Hstar.Angelic.pathMass_eq_exp : ∀ (ds : List (Bool × ℝ)),
+  (∀ a ∈ ds, 0 < a.2) → Hstar.Angelic.pathMass ds = Real.exp (-Hstar.Angelic.crossEntropy (List.map Prod.snd ds))
+-/
+#guard_msgs in
+#check @Hstar.Angelic.pathMass_eq_exp
+/--
+info: 'Hstar.Angelic.pathMass_eq_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.pathMass_eq_exp
+/--
+info: Hstar.Angelic.surprise_attempts_le : ∀ (routine surprise : List ℝ) {δ p₀ p : ℝ},
+  0 ≤ δ →
+    δ ≤ 1 / 2 →
+      0 < p₀ →
+        (∀ r ∈ routine, 1 - δ ≤ r) →
+          (∀ s ∈ surprise, p₀ ≤ s) →
+            routine.prod * surprise.prod ≤ p → p⁻¹ ≤ Real.exp (2 * δ * ↑routine.length) / p₀ ^ surprise.length
+-/
+#guard_msgs in
+#check @Hstar.Angelic.surprise_attempts_le
+/--
+info: 'Hstar.Angelic.surprise_attempts_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.surprise_attempts_le
+/--
+info: Hstar.Angelic.attempts_ge_of_mandatory_path : ∀ (ps : List ℝ) {δ p : ℝ},
+  0 < p → p ≤ ps.prod → (∀ a ∈ ps, 0 ≤ a ∧ a ≤ 1 - δ) → ((1 - δ) ^ ps.length)⁻¹ ≤ p⁻¹
+-/
+#guard_msgs in
+#check @Hstar.Angelic.attempts_ge_of_mandatory_path
+/--
+info: 'Hstar.Angelic.attempts_ge_of_mandatory_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.attempts_ge_of_mandatory_path
+/--
+info: Hstar.Angelic.pathWork_after_gain : ∀ (charge before after gain : ℝ),
+  gain = before - after → charge * Real.exp after = Real.exp (-gain) * (charge * Real.exp before)
+-/
+#guard_msgs in
+#check @Hstar.Angelic.pathWork_after_gain
+/--
+info: 'Hstar.Angelic.pathWork_after_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.pathWork_after_gain
+end
+
 /-! ## Locally normalized twists and decision guidance -/
 
 /--

@@ -14,6 +14,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
+    ("Stochastic angelic head search", [
+        "Hstar.Angelic.exists_success_pos_iff_nonbottom",
+        "Hstar.Angelic.scheduledSuccess_doob",
+        "Hstar.Angelic.pathMass_eq_exp",
+        "Hstar.Angelic.surprise_attempts_le",
+        "Hstar.Angelic.attempts_ge_of_mandatory_path",
+        "Hstar.Angelic.pathWork_after_gain",
+    ]),
     ("Locally normalized twists and decision guidance", [
         "Hstar.ReversibleChain.twist_kernel",
         "Hstar.ReversibleChain.twist_eq_doobOn",
@@ -1315,6 +1323,7 @@ def commands():
             "SKJA cast and fixed-point rules",
             "Pomagma source rule coverage",
             "Quoted guards and completed closures",
+            "Stochastic angelic head search",
         }
         if ascii_top:
             yield 'section\nlocal notation "TOP" => Top.top\n'
