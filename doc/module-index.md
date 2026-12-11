@@ -22,7 +22,7 @@ and dependents counts modules that import it transitively.
 | 3 | [`Hstar.Contextual`](../Hstar/Contextual.lean) | 414 | Contextual observations and genericity |
 | 3 | [`Hstar.Diffusion.ComplianceSpectrum`](../Hstar/Diffusion/ComplianceSpectrum.lean) | 0 | Spectral stability of finite compliance recurrences |
 | 3 | [`Hstar.ForMathlib.MarkovComparison`](../Hstar/ForMathlib/MarkovComparison.lean) | 34 | Comparison of finite reversible chains |
-| 3 | [`Hstar.ForMathlib.MarkovResistance`](../Hstar/ForMathlib/MarkovResistance.lean) | 5 | Capacity and effective resistance of finite reversible chains |
+| 3 | [`Hstar.ForMathlib.MarkovResistance`](../Hstar/ForMathlib/MarkovResistance.lean) | 6 | Capacity and effective resistance of finite reversible chains |
 | 3 | [`Hstar.ForMathlib.MarkovSearch`](../Hstar/ForMathlib/MarkovSearch.lean) | 24 | From mutation witnesses to finite search bounds |
 | 3 | [`Hstar.GenericABind`](../Hstar/GenericABind.lean) | 210 | Locally nameless syntax and finite head derivations for ABIND. |
 | 4 | [`Hstar.Combinators`](../Hstar/Combinators.lean) | 421 | Derived combinators |
@@ -30,7 +30,7 @@ and dependents counts modules that import it transitively.
 | 4 | [`Hstar.Diffusion.ExtractionTemperature`](../Hstar/Diffusion/ExtractionTemperature.lean) | 1 | Compute-normalized extraction on a two-class model |
 | 4 | [`Hstar.FixedPoint`](../Hstar/FixedPoint.lean) | 405 | A finite fixed-point combinator |
 | 4 | [`Hstar.ForMathlib.MarkovHittingBudget`](../Hstar/ForMathlib/MarkovHittingBudget.lean) | 1 | Finite-horizon hitting from stationary mass and witnessed paths |
-| 4 | [`Hstar.ForMathlib.MarkovPathCapacity`](../Hstar/ForMathlib/MarkovPathCapacity.lean) | 2 | Resistance of witnessed paths |
+| 4 | [`Hstar.ForMathlib.MarkovPathCapacity`](../Hstar/ForMathlib/MarkovPathCapacity.lean) | 3 | Resistance of witnessed paths |
 | 4 | [`Hstar.ForMathlib.MarkovProduct`](../Hstar/ForMathlib/MarkovProduct.lean) | 32 | Random-coordinate product chains |
 | 4 | [`Hstar.GenericABind.Contexts`](../Hstar/GenericABind/Contexts.lean) | 206 | Contextual comparison in the extended head machine. |
 | 5 | [`Hstar.Algebra`](../Hstar/Algebra.lean) | 420 | Algebraic proof interface |
@@ -229,7 +229,7 @@ and dependents counts modules that import it transitively.
 | 29 | [`Hstar.Diffusion.BehavioralDepth`](../Hstar/Diffusion/BehavioralDepth.lean) | 3 | Limits from bounded probes and bounded patches |
 | 29 | [`Hstar.Diffusion.BehavioralEnergy`](../Hstar/Diffusion/BehavioralEnergy.lean) | 0 | Behavioral displacement and leaf edits |
 | 29 | [`Hstar.Diffusion.BehavioralPatching`](../Hstar/Diffusion/BehavioralPatching.lean) | 2 | Finite Böhm patches and nonlinear probes |
-| 29 | [`Hstar.Diffusion.BehavioralSearch`](../Hstar/Diffusion/BehavioralSearch.lean) | 1 | Behavioral loss and tilted search |
+| 29 | [`Hstar.Diffusion.BehavioralSearch`](../Hstar/Diffusion/BehavioralSearch.lean) | 2 | Behavioral loss and tilted search |
 | 29 | [`Hstar.Diffusion.PCFGProductWalk`](../Hstar/Diffusion/PCFGProductWalk.lean) | 0 | Grammar-weighted walks on Church tuples |
 | 29 | [`Hstar.GenericABind.DynamicHead`](../Hstar/GenericABind/DynamicHead.lean) | 185 | Bounded concrete states for SKJA with a finite choice list and a shared code assignment at every live pair name. |
 | 29 | [`Hstar.Pair.HeadJoin`](../Hstar/Pair/HeadJoin.lean) | 1 | A correlated reconstruction step for joined section outputs. |

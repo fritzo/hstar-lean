@@ -4,6 +4,7 @@ public import Hstar.Diffusion.BehavioralMetric
 public import Hstar.ForMathlib.MarkovCompression
 public import Hstar.ForMathlib.MarkovHittingBudget
 import Hstar.Diffusion.BehavioralDepth
+import Hstar.Diffusion.BehavioralSearch
 import Hstar.Pair.JoinObstruction
 import Hstar.ZeroCompositeDensity
 import Mathlib.Algebra.BigOperators.Field
@@ -406,6 +407,41 @@ noncomputable def targetLoss (n : ℕ) (beta : ℝ) (x : State n) : ℝ :=
 /-- The local-only posterior walk with the target test in its likelihood. -/
 noncomputable def tiltedLocal (n : ℕ) (beta : ℝ) : ReversibleChain (State n) :=
   (localWalk n).tilt (targetLoss n beta)
+
+/-- A nonnegative hard test penalty leaves the first-hit law exactly
+unchanged. All moves from outside the target are neutral or downhill,
+so Metropolis accepts them with their original probabilities. -/
+theorem tiltedLocal_survival_eq (n t : ℕ) {beta : ℝ} (nonneg : 0 ≤ beta) (x : State n) :
+    (tiltedLocal n beta).survival (goal n) t x = (localWalk n).survival (goal n) t x := by
+  classical
+  let C := localWalk n
+  let D := tiltedLocal n beta
+  have off (x : State n) (hx : x ∉ goal n) (y : State n) (hne : x ≠ y) : D.kernel x y = C.kernel x y := by
+    apply C.tilt_kernel_eq_of_loss_le (targetLoss n beta) hne
+    unfold targetLoss
+    rw [ite_eq_right hx]
+    split
+    · exact nonneg
+    · exact le_rfl
+  have row (x : State n) (hx : x ∉ goal n) (y : State n) : D.kernel x y = C.kernel x y := by
+    by_cases hne : x = y
+    · subst y
+      have diagP := Finset.sum_erase_add (s := Finset.univ) (D.kernel x) (Finset.mem_univ x)
+      have diagC := Finset.sum_erase_add (s := Finset.univ) (C.kernel x) (Finset.mem_univ x)
+      rw [D.kernel_sum] at diagP
+      rw [C.kernel_sum] at diagC
+      have eq : (∑ y ∈ Finset.univ.erase x, D.kernel x y) = ∑ y ∈ Finset.univ.erase x, C.kernel x y :=
+        Finset.sum_congr rfl fun y hy => off x hx y (Finset.mem_erase.mp hy).1.symm
+      linarith only [diagP, diagC, eq]
+    · exact off x hx y hne
+  induction t generalizing x with
+  | zero => rfl
+  | succ t ih =>
+    by_cases hx : x ∈ goal n
+    · simp only [ReversibleChain.survival, ite_eq_left hx]
+    · simp only [ReversibleChain.survival, ite_eq_right hx, ih]
+      refine Finset.sum_congr rfl fun y _ => ?_
+      exact congrArg (fun k => k * C.survival (goal n) t y) (row x hx y)
 
 private theorem largeStart_not_mem (n : ℕ) : largeStart n ∉ goal n := by
   simp [largeStart, read, goal, targets, pending, largeTarget]

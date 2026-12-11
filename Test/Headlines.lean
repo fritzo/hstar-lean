@@ -271,6 +271,20 @@ info: 'Hstar.Diffusion.CompressionExample.tiltedLocal_hitBy_le' depends on axiom
 #guard_msgs in
 #print axioms Hstar.Diffusion.CompressionExample.tiltedLocal_hitBy_le
 /--
+info: Hstar.Diffusion.CompressionExample.tiltedLocal_survival_eq : ∀ (n t : ℕ) {beta : ℝ},
+  0 ≤ beta →
+    ∀ (x : Hstar.Diffusion.CompressionExample.State n),
+      (Hstar.Diffusion.CompressionExample.tiltedLocal n beta).survival (Hstar.Diffusion.CompressionExample.goal n) t x =
+        (Hstar.Diffusion.CompressionExample.localWalk n).survival (Hstar.Diffusion.CompressionExample.goal n) t x
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.CompressionExample.tiltedLocal_survival_eq
+/--
+info: 'Hstar.Diffusion.CompressionExample.tiltedLocal_survival_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.CompressionExample.tiltedLocal_survival_eq
+/--
 info: Hstar.Diffusion.CompressionExample.tiltedLocal_target_majority : ∀ (n : ℕ) {beta : ℝ},
   5 < Real.exp beta →
     1 / 2 <

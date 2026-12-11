@@ -69,10 +69,13 @@ The target test is the negative label of one closed convergence probe.
 It applies the candidate to identity, bottom, and identity. If the
 likelihood penalizes failure by a factor (exp(-eta)), the posterior
 puts more than half its mass on the target when (exp(eta)>5).
-The tilted local-only walk still satisfies the hitting probability bound
-((t+1)exp(eta)2^{-n}) from the large start. The statement uses a
-selected finite syntax space, a fixed likelihood penalty, and the
-original single-leaf proposal on that space.
+For every nonnegative penalty, the tilted local-only walk has exactly
+the original first-hit distribution. Every proposed move from outside
+the target is neutral or downhill, so its transition probability is
+unchanged. The exponential hitting bound therefore persists even
+when the target holds most of the posterior mass. This calculation
+uses the selected finite syntax space and the original single-leaf
+proposal on that space.
 
 The complete syntax space admits an additional one-edit route. Changing
 the retained symbol immediately, before marking any payload leaves,

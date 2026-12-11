@@ -34,6 +34,7 @@ SECTIONS = [
         "Hstar.Diffusion.CompressionExample.local_hitBy_le",
         "Hstar.Diffusion.CompressionExample.oracle_survival_le",
         "Hstar.Diffusion.CompressionExample.tiltedLocal_hitBy_le",
+        "Hstar.Diffusion.CompressionExample.tiltedLocal_survival_eq",
         "Hstar.Diffusion.CompressionExample.tiltedLocal_target_majority",
         "Hstar.Diffusion.GrammarWeights.repeatedJoin_weight_le",
         "Hstar.Diffusion.GrammarWeights.weight_ge_of_logarithmic_slack",
