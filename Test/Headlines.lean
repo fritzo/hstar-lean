@@ -241,6 +241,50 @@ info: 'Hstar.LambdaKappa.beta_duplicates_join' depends on axioms: [propext]
 -/
 #guard_msgs in
 #print axioms Hstar.LambdaKappa.beta_duplicates_join
+/--
+info: @Hstar.LambdaKappa.eager_quadratic_of_copy_top : ∀ {copy : {n : ℕ} → Hstar.LambdaKappa n → Bool},
+  (∀ (n : ℕ), copy Hstar.LambdaKappa.top = true) →
+    (∀ {n : ℕ} (t : Hstar.LambdaKappa n), copy t = true → t.IsAffine) →
+      ∀ (m : ℕ),
+        ∃ lhs rhs,
+          Hstar.LambdaKappa.EagerBuild (fun {n} => copy) lhs rhs ∧
+            lhs.nodes = 3 * m + 11 ∧ rhs.nodes = (m + 1) * (m + 3) + m
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.eager_quadratic_of_copy_top
+/--
+info: 'Hstar.LambdaKappa.eager_quadratic_of_copy_top' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.eager_quadratic_of_copy_top
+/--
+info: Hstar.LambdaKappa.eager_atoms_no_linear_bound : ∀ (slope offset : ℕ),
+  ∃ n lhs rhs,
+    Hstar.LambdaKappa.EagerBuild (fun {n} => Hstar.LambdaKappa.atomsOnly) lhs rhs ∧
+      slope * lhs.nodes + offset < rhs.nodes
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.eager_atoms_no_linear_bound
+/--
+info: 'Hstar.LambdaKappa.eager_atoms_no_linear_bound' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.eager_atoms_no_linear_bound
+/--
+info: Hstar.LambdaKappa.eager_capped_quadratic : ∀ (w : Hstar.LambdaKappa.Weights) {cap : ℕ},
+  w.top ≤ cap →
+    ∀ (m : ℕ),
+      ∃ lhs rhs,
+        Hstar.LambdaKappa.EagerBuild (fun {n} => Hstar.LambdaKappa.cappedAffineCopy w cap) lhs rhs ∧
+          lhs.nodes = 3 * m + 11 ∧ rhs.nodes = (m + 1) * (m + 3) + m
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.eager_capped_quadratic
+/--
+info: 'Hstar.LambdaKappa.eager_capped_quadratic' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.eager_capped_quadratic
 
 /-! ## Stochastic angelic head search -/
 

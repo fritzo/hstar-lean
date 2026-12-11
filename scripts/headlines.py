@@ -33,6 +33,9 @@ SECTIONS = [
         "Hstar.LambdaKappa.eager_affine_exponential",
         "Hstar.LambdaKappa.affine_beta_increases_nonlinearBinders",
         "Hstar.LambdaKappa.beta_duplicates_join",
+        "Hstar.LambdaKappa.eager_quadratic_of_copy_top",
+        "Hstar.LambdaKappa.eager_atoms_no_linear_bound",
+        "Hstar.LambdaKappa.eager_capped_quadratic",
     ]),
     ("Stochastic angelic head search", [
         "Hstar.Angelic.exists_success_pos_iff_nonbottom",
