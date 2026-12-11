@@ -160,7 +160,7 @@ lake test
 for module in Hstar.Diffusion.BehavioralMetric Hstar.Diffusion.BehavioralPatching \
     Hstar.Diffusion.BehavioralDepth Hstar.Diffusion.BehavioralEnergy \
     Hstar.Diffusion.BehavioralSearch Hstar.Diffusion.ProbeGroupTesting \
-    Hstar.Markov.PathCapacity
+    Hstar.Diffusion.AsymmetricWindow Hstar.Markov.PathCapacity
 do
     lake env leanchecker --fresh "$module" || exit
 done
@@ -168,3 +168,26 @@ done
 
 The behavioral section of [Test/Headlines.lean](../Test/Headlines.lean)
 pins the statements and axiom lists. Replay uses Lean's kernel.
+
+## Asymmetric loss on a three-state path
+
+Put the least behavior at the start, the greatest behavior at the
+bridge, and the constant combinator at the target. The constant
+combinator returns its first argument. Assign base masses \(1/16\),
+\(14/16\), and \(1/16\), and use symmetric flow \(1/32\) on each path
+edge. A common penalty of \(\log 2\) for false-positive and missed
+observations leaves the bridge a stationary majority.
+
+Let \(b\) be the bridge loss and \(s\) the start loss. Set the penalty
+for false positives to \(b\) divided by the bridge's directed distance
+to the target, and the penalty for misses to \(s\) divided by the
+target's directed distance to the start. Both distances are positive.
+The verified window is \(\log 32\le b\le s-\log 4\). For example, at
+\(s=\log 256\), every bridge loss from \(\log 32\) to \(\log 64\)
+works. This tilt gives the target a stationary majority, keeps the
+original transition into the bridge, and reduces the chance of returning
+from it. Its probability of hitting the target by step three strictly
+exceeds that for the symmetric tilt. The hard soundness restriction
+removes the bridge and the target is unreachable from the start at
+every finite horizon.
+[Checked asymmetric example](../Hstar/Diffusion/AsymmetricWindow.lean)

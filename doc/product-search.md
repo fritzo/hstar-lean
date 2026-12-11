@@ -288,10 +288,31 @@ depth bounds and passes to the limit under the hypothesis of summability.
 [Lean first-moment threshold](../Hstar/Diffusion/PCFG.lean)
 
 The raw infinite leaf walk has gap zero throughout this range because
-leaf edits preserve size. For the contextual quotient, the checked
-bridge bound retains the reciprocal leaf-count factor. Neither this
-bound nor divergence of the raw first moment decides whether the
-countable contextual quotient has a positive global gap.
+leaf edits preserve size. On the contextual quotient, suppose each leaf
+rings at rate one and chooses uniformly between its two other labels.
+The selector wrappers for all ordered pairs of terms give distinct
+edges, so summing their conductances yields a Poincaré constant at least
+\(\kappa Z/2\), with \(\kappa\) and \(Z\) as above. This includes the
+critical grammar with infinite mean leaf count. The energy uses a
+nonnegative extended sum, so the variational bound also covers
+test functions of infinite energy.
+
+For the term clock, one proposal is made per unit time and each of the
+\(2L\) alternatives is equiprobable. Let \(N\) be a cutoff on the sum of
+the two argument application counts, and let \(T_N\) be the probability
+that this sum exceeds \(N\) for two independent draws from the grammar.
+The coefficient is \(c_N=\kappa Z/[2(N+6)]\). If \(D\) bounds the
+squared difference of a test function on any pair of terms, then
+\(c_N V \le E + c_N T_N D\), where \(V\) is the stationary variance
+and \(E\) is the Dirichlet energy, both in the same ordered-pair
+normalization. The tail tends to zero, including at criticality, and
+at cutoff \(N=2k\) it is at most \((4\ell/Z)(4a\ell)^{k+1}\),
+which decays geometrically below criticality. If every representative
+of a class has at least \(m\) leaves, the term-clock exit conductance is
+bounded above by the corresponding leaf-clock conductance divided by
+\(m\). The global term-clock gap and the existence of semantic classes with
+vanishing normalized exit conductance remain open.
+[Checked quotient clock comparison](../Hstar/Diffusion/PCFGClock.lean)
 
 ## Resistance and observation cuts
 
@@ -352,6 +373,7 @@ lake env leanchecker --fresh Hstar.Diffusion.ClosureQuotient
 lake env leanchecker --fresh Hstar.Diffusion.ObservationalKernel
 lake env leanchecker --fresh Hstar.Diffusion.PCFG
 lake env leanchecker --fresh Hstar.Diffusion.PCFGQuotient
+lake env leanchecker --fresh Hstar.Diffusion.PCFGClock
 lake env leanchecker --fresh Hstar.Diffusion.SharedContextConductance
 lake env leanchecker --fresh Hstar.Diffusion.ExtractionTemperature
 lake env leanchecker --fresh Hstar.Diffusion.ExtractionBridge

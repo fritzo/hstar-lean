@@ -53,6 +53,17 @@ erasure and certified paths correspond to the reducer terms.
 distinguishing observations across copies (`not_universallyAdditive_iff`,
 `pair_universallyAdditive_iff`).
 
+## Countable contextual diffusion
+
+**Term-clock gap.** Determine whether `GrammarWeights.contextualGap`
+with `MutationClock.perTerm` is zero for the contextual quotient of the
+probabilistic context-free grammar throughout its normalizable range.
+A sequence of rare classes with vanishing exit conductance per unit
+stationary mass would suffice for a zero-gap result. The checked weak
+Poincaré inequality uses a size cutoff, and the clock comparison gives
+a uniform positive bound when each leaf rings at rate one.
+[Countable clock bounds](product-search.md#shared-context-conductance-and-mean-leaf-count)
+
 ## Separate open questions
 
 - **Original generated candidates:** Equality of `Term.generatedPairs` or

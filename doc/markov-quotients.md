@@ -288,5 +288,20 @@ lake env leanchecker --fresh Hstar.Markov.Doob
 lake env leanchecker --fresh Hstar.Markov.MLSI
 lake env leanchecker --fresh Hstar.Markov.BayesError
 lake env leanchecker --fresh Hstar.Diffusion.ClosureQuotient
+lake env leanchecker --fresh Hstar.Diffusion.ClosureTrap
 lake env leanchecker --fresh Hstar.Diffusion.CommittorExample
 ```
+
+## Point-to-point hitting under a type closure
+
+A four-state reversible walk has the greatest behavior as its start,
+the least as its target, and two syntactically distinct representatives
+of the join combinator. The Boolean closure fixes the endpoints and
+merges the two join representatives with the start. The spectral gap
+increases from at most \(1/48\) to at least \(19/48\), while the mean
+first-hit time from the specified start increases from \(160/19\) to
+\(192/19\) steps. The raw route through the first join representative
+has successive transition probabilities \(1/2\) and \(1/4\). The
+second representative contributes mass to the quotient start but
+supplies little flow to the target.
+[Checked closure counterexample](../Hstar/Diffusion/ClosureTrap.lean)
