@@ -8,7 +8,8 @@ observation model of H\*. The quote operations use the uniform lifting
 | --- | --- | --- |
 | `EVAL` | `code → any` | `EVAL {x} = x` |
 | `QAPP` | `code → code → code` | `QAPP {f} {x} = {f x}` |
-| `QUOTE` | `code → code` | `QUOTE {x} = {{x}}` |
+| `QUOTE` | definable behavior → code | `QUOTE x` codes the canonical representative of `x` |
+| `quoteFreeCode` | `code → code` | `quoteFreeCode {x} = {{x}}` |
 | `QLESS` | `skj → code → SEMI` | `QLESS {a} {m} = [LESS a (m QLESS)]` |
 
 `QLESS` returns a `SEMI` verdict (`I` pass, `BOT` fail; see
@@ -17,13 +18,13 @@ observation model of H\*. The quote operations use the uniform lifting
 ## Checked foundations
 
 - **Free codes (`Hstar/Oracle/Quoting.lean`):** Scott encodings `quote x` with
-  definable `EVAL`, `QAPP`, `QUOTE`, Kleene's second recursion theorem
+  definable `EVAL`, `QAPP`, `quoteFreeCode`, Kleene's second recursion theorem
   (`denote_fixTerm`), and the flat code check `CODE`. Quoting is intensional
-  on free codes (`not_exists_quote_behavior`, `QAPP_EVAL_QUOTE_ne`), so the
+  on free codes (`not_exists_quote_behavior`, `QAPP_EVAL_quoteFreeCode_ne`), so the
   comonad holds only up to an extensional quotient.
-- **Extensional codes (`Hstar/Oracle/ExtensionalCodes.lean`):** `QT x` quotes the
-  least-indexed term representing the behavior `x`. `QT` is injective,
-  flat (`QT_le_QT_iff`), proper (`not_QT_le_bot`, `not_top_le_QT`), decoded
+- **Extensional codes (`Hstar/Oracle/ExtensionalCodes.lean`):** `QUOTE x` quotes the
+  least-indexed term representing the behavior `x`. `QUOTE` is injective,
+  flat (`QUOTE_le_QUOTE_iff`), proper (`not_QUOTE_le_bot`, `not_top_le_QUOTE`), decoded
   by `EVAL`, and non-monotone. One check round `CODE1` is not idempotent.
 - **Completed constants (`Hstar/Oracle/CompletedConstants.lean`):** `OTerm`
   semantics `osem X t` for a constant given by a directed family `X` of
@@ -34,7 +35,7 @@ observation model of H\*. The quote operations use the uniform lifting
   family of pairs (`OTerm.directed_pairApprox`). Projecting either
   constant preserves its standalone semantics. The joint meanings of
   evaluation, quoted application, and iterated quoting on the extensional
-  codes of pure behaviors are `meaning_eval_QT`, `meaning_qapp_of_eq`, and
+  codes of pure behaviors are `meaning_eval_QUOTE`, `meaning_qapp_of_eq`, and
   `meaning_quoteCode_of_eq`. Quoted application preserves identity and
   composition. Applying quoted evaluation to an iterated quotation
   recovers the original code (`qapp_eval_quoteCode_of_eq`).

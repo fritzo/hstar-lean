@@ -16,7 +16,7 @@ namespace Hstar.JointOracle
 
 open Observation Observation.Behavior ClosedLambda QLess
 open PartrecCompiler (Found converges_iff_found encodeTerm)
-open Quoting (CODE QT denote_quoteTerm quoteTerm representative)
+open Quoting (CODE QUOTE denote_quoteTerm quoteTerm representative)
 open PlotkinFlat (eqC quote)
 
 /-- The behavior used to compile a row from its input and output codes. -/
@@ -33,7 +33,7 @@ private theorem denote_normAtomSyntax (t : Term) :
   change app (app (app (Algebra.denote (termOf normBuilder)) (Algebra.denote (quoteTerm t)))
     (Algebra.denote (quoteTerm (representative (Algebra.denote t))))) c = _
   rw [denote_termOf, denote_quoteTerm, denote_quoteTerm, Norm.normAtom_apply, normBuilder]
-  simp only [lam3_apply, Algebra.eval, eval_cst, Fin.cases_zero, QT]
+  simp only [lam3_apply, Algebra.eval, eval_cst, Fin.cases_zero, QUOTE]
   rfl
 
 private def normSyntax : List (Term × Term) → Term

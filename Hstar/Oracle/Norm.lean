@@ -6,16 +6,16 @@ public import Hstar.Oracle.CompletedConstants
 /-!
 # NORM and the extensional code operations
 
-`NORM` sends a free code `{t}` to the extensional code `QT [t]` of its
+`NORM` sends a free code `{t}` to the extensional code `QUOTE [t]` of its
 denotation. It is not definable, since it would decide H* equality of
 codes, but it is a completed constant: its approximants are the finite
-lookup tables `\c. eqC {t} (CODE c) (QT [t])` over finite sets of terms.
+lookup tables `\c. eqC {t} (CODE c) (QUOTE [t])` over finite sets of terms.
 
-On extensional codes, `QAPP_H = NORM o QAPP` and `QUOTE_H = NORM o QUOTE`
+On extensional codes, `QAPP_H = NORM o QAPP` and `QUOTE_H = NORM o quoteFreeCode`
 compute the extensional comonad operations:
 
-* `QAPP_H_QT`: `QAPP_H (QT f) (QT x) = QT (f x)`;
-* `QUOTE_H_QT`: `QUOTE_H (QT x) = QT (QT x)`.
+* `QAPP_H_QUOTE`: `QAPP_H (QUOTE f) (QUOTE x) = QUOTE (f x)`;
+* `QUOTE_H_QUOTE`: `QUOTE_H (QUOTE x) = QUOTE (QUOTE x)`.
 
 This module treats `NORM` as a standalone constant. `Hstar.JointOracle`
 combines its approximants with those of the comparison oracle `QLESS`.
@@ -31,16 +31,16 @@ open Hstar.PlotkinFlat
 open Hstar.ClosedLambda
 open Hstar.Quoting
 
-/-- `\c. eqC {t} (CODE c) (QT [t])`. -/
+/-- `\c. eqC {t} (CODE c) (QUOTE [t])`. -/
 def normAtom (t : Term) : Behavior :=
-  lam1 (cst eqC ⋆ cst (quote t) ⋆ (cst CODE ⋆ v0) ⋆ cst (QT (Algebra.denote t)))
+  lam1 (cst eqC ⋆ cst (quote t) ⋆ (cst CODE ⋆ v0) ⋆ cst (QUOTE (Algebra.denote t)))
 
 theorem normAtom_apply (t : Term) (c : Behavior) :
-    app (normAtom t) c = app (app (app eqC (quote t)) (app CODE c)) (QT (Algebra.denote t)) := by
+    app (normAtom t) c = app (app (app eqC (quote t)) (app CODE c)) (QUOTE (Algebra.denote t)) := by
   unfold normAtom; beta
 
 theorem normAtom_quote (t u : Term) :
-    app (normAtom t) (quote u) = if u = t then QT (Algebra.denote u) else ⊥ := by
+    app (normAtom t) (quote u) = if u = t then QUOTE (Algebra.denote u) else ⊥ := by
   rw [normAtom_apply, CODE_quote, eq_quote]
   by_cases h : u = t
   · subst h
@@ -58,7 +58,7 @@ theorem approx_apply (G : Finset Term) (c : Behavior) :
   | insert t G _ ih => rw [approx, Finset.sup_insert, sup_app, ← approx, ih, Finset.sup_insert]
 
 theorem approx_quote (G : Finset Term) (u : Term) :
-    app (approx G) (quote u) = if u ∈ G then QT (Algebra.denote u) else ⊥ := by
+    app (approx G) (quote u) = if u ∈ G then QUOTE (Algebra.denote u) else ⊥ := by
   classical
   rw [approx_apply]
   simp only [normAtom_quote]
@@ -66,7 +66,7 @@ theorem approx_quote (G : Finset Term) (u : Term) :
   · simp only [h, ite_true]
     refine le_antisymm (Finset.sup_le fun t _ => ?_) ?_
     · split_ifs <;> simp
-    · exact le_trans (by simp) (Finset.le_sup (f := fun t => if u = t then QT (Algebra.denote u) else ⊥) h)
+    · exact le_trans (by simp) (Finset.le_sup (f := fun t => if u = t then QUOTE (Algebra.denote u) else ⊥) h)
   · simp only [h, ite_false]
     refine (Finset.sup_eq_bot_iff _ _).mpr fun t ht => ?_
     split_ifs with he
@@ -96,7 +96,7 @@ theorem meaning_NORM_bot : meaning (NORM ⊥) = Completion.embed ⊥ := by
   simp only [NORM, OTerm.osem, OTerm.interp, approx_bot, iSup_const]
 
 theorem meaning_NORM_quote (u : Term) :
-    meaning (NORM (quote u)) = Completion.embed (QT (Algebra.denote u)) := by
+    meaning (NORM (quote u)) = Completion.embed (QUOTE (Algebra.denote u)) := by
   classical
   apply le_antisymm
   · refine iSup_le fun G => ?_
@@ -110,8 +110,8 @@ theorem meaning_NORM_quote (u : Term) :
     rw [approx_quote, ite_eq_left_of_eq_true _ _ (eq_true (Finset.mem_singleton_self u))]
 
 /-- NORM fixes extensional codes. -/
-theorem NORM_QT (x : Behavior) : meaning (NORM (QT x)) = Completion.embed (QT x) := by
-  rw [QT, meaning_NORM_quote, denote_representative]
+theorem NORM_QUOTE (x : Behavior) : meaning (NORM (QUOTE x)) = Completion.embed (QUOTE x) := by
+  rw [QUOTE, meaning_NORM_quote, denote_representative]
   rfl
 
 /-- NORM identifies codes of equal behaviors. -/
@@ -124,19 +124,19 @@ theorem NORM_congr {u t : Term} (h : (Algebra.denote u : Behavior) = Algebra.den
 @[nolint defsWithUnderscore]
 def QAPP_H (c d : Behavior) : OTerm := NORM (app (app QAPP c) d)
 
-/-- `QUOTE_H c = NORM (QUOTE c)`. -/
+/-- `QUOTE_H c = NORM (quoteFreeCode c)`. -/
 -- Uppercase with underscore mirrors the Pomagma atom name.
 @[nolint defsWithUnderscore]
-def QUOTE_H (c : Behavior) : OTerm := NORM (app QUOTE c)
+def QUOTE_H (c : Behavior) : OTerm := NORM (app quoteFreeCode c)
 
-theorem QAPP_H_QT (f x : Behavior) :
-    meaning (QAPP_H (QT f) (QT x)) = Completion.embed (QT (app f x)) := by
-  rw [QAPP_H, QT, QT, QAPP_quote, meaning_NORM_quote]
-  change Completion.embed (QT (app (Algebra.denote (representative f)) (Algebra.denote (representative x)))) = _
+theorem QAPP_H_QUOTE (f x : Behavior) :
+    meaning (QAPP_H (QUOTE f) (QUOTE x)) = Completion.embed (QUOTE (app f x)) := by
+  rw [QAPP_H, QUOTE, QUOTE, QAPP_quote, meaning_NORM_quote]
+  change Completion.embed (QUOTE (app (Algebra.denote (representative f)) (Algebra.denote (representative x)))) = _
   rw [denote_representative, denote_representative]
 
-theorem QUOTE_H_QT (x : Behavior) :
-    meaning (QUOTE_H (QT x)) = Completion.embed (QT (QT x)) := by
-  rw [QUOTE_H, QT, QUOTE_quote, meaning_NORM_quote, denote_quoteTerm]
+theorem QUOTE_H_QUOTE (x : Behavior) :
+    meaning (QUOTE_H (QUOTE x)) = Completion.embed (QUOTE (QUOTE x)) := by
+  rw [QUOTE_H, QUOTE, quoteFreeCode_quote, meaning_NORM_quote, denote_quoteTerm]
 
 end Hstar.Norm

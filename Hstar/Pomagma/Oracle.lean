@@ -18,7 +18,7 @@ EQUAL t u   meaning t = meaning u
 CLOSED t    meaning t = embed b for some behavior b
 ```
 
-`QT` is applied only to CLOSED classes, whose meaning is a behavior, so the
+`QUOTE` is applied only to CLOSED classes, whose meaning is a behavior, so the
 quoting rules reduce to the behavior-level laws in `ExtensionalCodes`.
 -/
 
@@ -28,7 +28,7 @@ namespace Hstar.PomagmaOracle
 
 open Observation Observation.Behavior
 open Hstar.Plotkin (idB)
-open Hstar.Quoting (QT CODE CODE_top CODE_QT_pair QT_injective)
+open Hstar.Quoting (QUOTE CODE CODE_top CODE_QUOTE_pair QUOTE_injective)
 open Hstar.QLess
 
 local notation "TOP" => (Top.top : Behavior)
@@ -81,80 +81,80 @@ theorem rule_closed_app {t u : OTerm} (ht : CLOSED t) (hu : CLOSED u) : CLOSED (
 theorem M_K_app (f x : Behavior) : M (APP (K f) (K x)) = Completion.embed (app f x) := by
   simp [M, OTerm.osem, OTerm.interp]
 
-/-- `CLOSED x / EQUAL APP EVAL QT x x`. -/
-theorem rule_eval_QT (x : Behavior) : EQUAL (APP (K Quoting.EVAL) (K (QT x))) (K x) := by
+/-- `CLOSED x / EQUAL APP EVAL QUOTE x x`. -/
+theorem rule_eval_QUOTE (x : Behavior) : EQUAL (APP (K Quoting.EVAL) (K (QUOTE x))) (K x) := by
   unfold EQUAL
-  rw [M_K_app, Quoting.EVAL_QT, M_K]
+  rw [M_K_app, Quoting.EVAL_QUOTE, M_K]
 
-/-- `CLOSED x / FIXES CODE QT x`. -/
-theorem rule_code_QT (x : Behavior) : EQUAL (APP (K CODE) (K (QT x))) (K (QT x)) := by
+/-- `CLOSED x / FIXES CODE QUOTE x`. -/
+theorem rule_code_QUOTE (x : Behavior) : EQUAL (APP (K CODE) (K (QUOTE x))) (K (QUOTE x)) := by
   unfold EQUAL
-  rw [M_K_app, Quoting.CODE_QT, M_K]
+  rw [M_K_app, Quoting.CODE_QUOTE, M_K]
 
-/-- `CLOSED x / NLESS QT x BOT`. -/
-theorem rule_QT_nless_bot (x : Behavior) : NLESS (K (QT x)) (K ⊥) := by
+/-- `CLOSED x / NLESS QUOTE x BOT`. -/
+theorem rule_QUOTE_nless_bot (x : Behavior) : NLESS (K (QUOTE x)) (K ⊥) := by
   unfold NLESS LESS
   rw [M_K, M_K, Completion.embed_le_iff]
-  exact Quoting.not_QT_le_bot x
+  exact Quoting.not_QUOTE_le_bot x
 
-/-- `CLOSED x / NLESS TOP QT x`. -/
-theorem rule_top_nless_QT (x : Behavior) : NLESS (K TOP) (K (QT x)) := by
+/-- `CLOSED x / NLESS TOP QUOTE x`. -/
+theorem rule_top_nless_QUOTE (x : Behavior) : NLESS (K TOP) (K (QUOTE x)) := by
   unfold NLESS LESS
   rw [M_K, M_K, Completion.embed_le_iff]
-  exact Quoting.not_top_le_QT x
+  exact Quoting.not_top_le_QUOTE x
 
-/-- `CLOSED x  CLOSED y  LESS QT x QT y / EQUAL x y`. -/
-theorem rule_QT_flat {x y : Behavior} (h : LESS (K (QT x)) (K (QT y))) : EQUAL (K x) (K y) := by
+/-- `CLOSED x  CLOSED y  LESS QUOTE x QUOTE y / EQUAL x y`. -/
+theorem rule_QUOTE_flat {x y : Behavior} (h : LESS (K (QUOTE x)) (K (QUOTE y))) : EQUAL (K x) (K y) := by
   unfold LESS EQUAL at *
-  rw [M_K, M_K, Completion.embed_le_iff, Quoting.QT_le_QT_iff] at h
+  rw [M_K, M_K, Completion.embed_le_iff, Quoting.QUOTE_le_QUOTE_iff] at h
   rw [h]
 
-/-- `CLOSED x  CLOSED y  NLESS x y / EQUAL APP CODE JOIN QT x QT y TOP`. -/
+/-- `CLOSED x  CLOSED y  NLESS x y / EQUAL APP CODE JOIN QUOTE x QUOTE y TOP`. -/
 theorem rule_code_pair {x y : Behavior} (h : NLESS (K x) (K y)) :
-    EQUAL (APP (K CODE) (K (QT x ⊔ QT y))) (K TOP) := by
+    EQUAL (APP (K CODE) (K (QUOTE x ⊔ QUOTE y))) (K TOP) := by
   have hxy : x ≠ y := by
     rintro rfl
     exact h le_rfl
   unfold EQUAL
-  rw [M_K_app, CODE_QT_pair hxy, M_K]
+  rw [M_K_app, CODE_QUOTE_pair hxy, M_K]
 
 /-! ## oracle.theory -/
 
 theorem M_ask (x y : Behavior) : M (APP (APP qless (K x)) (K y)) = QLESS x y := rfl
 
-/-- `CLOSED a  CLOSED m  LESS a APP m QLESS / EQUAL APP APP QLESS QT a QT m I`. -/
+/-- `CLOSED a  CLOSED m  LESS a APP m QLESS / EQUAL APP APP QLESS QUOTE a QUOTE m I`. -/
 theorem rule_qless_pass (a m : Behavior)
     (h : LESS (K a) (APP (K m) qless)) :
-    EQUAL (APP (APP qless (K (QT a))) (K (QT m))) (K idB) := by
+    EQUAL (APP (APP qless (K (QUOTE a))) (K (QUOTE m))) (K idB) := by
   classical
   unfold EQUAL LESS at *
-  rw [M_ask, QLESS_QT, M_K]
+  rw [M_ask, QLESS_QUOTE, M_K]
   rw [M_K] at h
   unfold verdict
   exact congrArg Completion.embed (ite_eq_left_iff.mpr fun hn => absurd h hn)
 
-/-- `CLOSED a  CLOSED m  NLESS a APP m QLESS / EQUAL APP APP QLESS QT a QT m BOT`. -/
+/-- `CLOSED a  CLOSED m  NLESS a APP m QLESS / EQUAL APP APP QLESS QUOTE a QUOTE m BOT`. -/
 theorem rule_qless_fail (a m : Behavior)
     (h : NLESS (K a) (APP (K m) qless)) :
-    EQUAL (APP (APP qless (K (QT a))) (K (QT m))) (K ⊥) := by
+    EQUAL (APP (APP qless (K (QUOTE a))) (K (QUOTE m))) (K ⊥) := by
   classical
   unfold EQUAL NLESS LESS at *
-  rw [M_ask, QLESS_QT, M_K]
+  rw [M_ask, QLESS_QUOTE, M_K]
   rw [M_K] at h
   unfold verdict
   exact congrArg Completion.embed (ite_eq_right_iff.mpr fun hp => absurd hp h)
 
-/-- `CLOSED a  CLOSED m / LESS APP APP QLESS QT a QT m I`. -/
+/-- `CLOSED a  CLOSED m / LESS APP APP QLESS QUOTE a QUOTE m I`. -/
 theorem rule_qless_le_I (a m : Behavior) :
-    LESS (APP (APP qless (K (QT a))) (K (QT m))) (K idB) := by
+    LESS (APP (APP qless (K (QUOTE a))) (K (QUOTE m))) (K idB) := by
   unfold LESS
   rw [M_ask, M_K]
-  exact QLESS_QT_le a m
+  exact QLESS_QUOTE_le a m
 
-/-- `CLOSED a  CLOSED m / CLOSED APP APP QLESS QT a QT m`. -/
+/-- `CLOSED a  CLOSED m / CLOSED APP APP QLESS QUOTE a QUOTE m`. -/
 theorem rule_qless_closed (a m : Behavior) :
-    CLOSED (APP (APP qless (K (QT a))) (K (QT m))) :=
-  QLESS_QT_closed a m
+    CLOSED (APP (APP qless (K (QUOTE a))) (K (QUOTE m))) :=
+  QLESS_QUOTE_closed a m
 
 /-- A class whose every application to a code means `embed b` is `K b`
 applied, when `b` absorbs arguments. -/
@@ -178,23 +178,23 @@ theorem rule_qless_bot : EQUAL (APP qless (K ⊥)) (K ⊥) :=
 theorem rule_qless_top : EQUAL (APP qless (K TOP)) (K TOP) :=
   M_eq_of_apps top_apply fun _ => QLESS_top_left _
 
-/-- `CLOSED a / EQUAL APP APP QLESS QT a BOT BOT`. -/
-theorem rule_qless_QT_bot (a : Behavior) : EQUAL (APP (APP qless (K (QT a))) (K ⊥)) (K ⊥) := by
+/-- `CLOSED a / EQUAL APP APP QLESS QUOTE a BOT BOT`. -/
+theorem rule_qless_QUOTE_bot (a : Behavior) : EQUAL (APP (APP qless (K (QUOTE a))) (K ⊥)) (K ⊥) := by
   unfold EQUAL
-  rw [M_ask, QLESS_QT_bot_right, M_K, embed_bot]
+  rw [M_ask, QLESS_QUOTE_bot_right, M_K, embed_bot]
 
-/-- `CLOSED a / EQUAL APP APP QLESS QT a TOP TOP`. -/
-theorem rule_qless_QT_top (a : Behavior) : EQUAL (APP (APP qless (K (QT a))) (K TOP)) (K TOP) := by
+/-- `CLOSED a / EQUAL APP APP QLESS QUOTE a TOP TOP`. -/
+theorem rule_qless_QUOTE_top (a : Behavior) : EQUAL (APP (APP qless (K (QUOTE a))) (K TOP)) (K TOP) := by
   unfold EQUAL
-  rw [M_ask, QLESS_QT_error_right a CODE_top, M_K]
+  rw [M_ask, QLESS_QUOTE_error_right a CODE_top, M_K]
 
-/-- `CLOSED a  CLOSED b  NLESS a b / EQUAL APP QLESS JOIN QT a QT b TOP`. -/
+/-- `CLOSED a  CLOSED b  NLESS a b / EQUAL APP QLESS JOIN QUOTE a QUOTE b TOP`. -/
 theorem rule_qless_pair (a b : Behavior) (h : NLESS (K a) (K b)) :
-    EQUAL (APP qless (K (QT a ⊔ QT b))) (K TOP) := by
+    EQUAL (APP qless (K (QUOTE a ⊔ QUOTE b))) (K TOP) := by
   have hab : a ≠ b := by
     rintro rfl
     exact h le_rfl
-  exact M_eq_of_apps top_apply fun c => QLESS_QT_pair_left hab _
+  exact M_eq_of_apps top_apply fun c => QLESS_QUOTE_pair_left hab _
 
 /-- `NLESS I BOT` holds in the model. -/
 theorem nless_I_bot : NLESS (K idB) (K ⊥) := by

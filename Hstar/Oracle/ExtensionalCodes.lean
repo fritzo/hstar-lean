@@ -6,10 +6,10 @@ public import Hstar.ConvergenceUndecidable
 /-!
 # Extensional codes modulo H*
 
-The extensional code `QT x` of a behavior `x` is the free Scott code of its
+The extensional code `QUOTE x` of a behavior `x` is the free Scott code of its
 least-indexed representative term. Equal behaviors have equal
-codes, so `QT` codes H* classes rather than terms. Codes are flat, proper
-(neither BOT nor TOP), fixed by `CODE`, and decoded by `EVAL`. `QT` is not
+codes, so `QUOTE` codes H* classes rather than terms. Codes are flat, proper
+(neither BOT nor TOP), fixed by `CODE`, and decoded by `EVAL`. `QUOTE` is not
 monotone, so no behavior computes it; this module only states its laws.
 
 It also proves the TOP-strictness laws of the free code operations.
@@ -31,7 +31,7 @@ local notation "TOP" => (Top.top : Behavior)
 
 theorem EVAL_top : app EVAL TOP = TOP := by rw [EVAL_apply, caseOf_top]
 
-theorem QUOTE_top : app QUOTE TOP = TOP := by rw [QUOTE_apply, caseOf_top]
+theorem quoteFreeCode_top : app quoteFreeCode TOP = TOP := by rw [quoteFreeCode_apply, caseOf_top]
 
 theorem QAPP_top_left (b : Behavior) : app (app QAPP TOP) b = TOP := by
   change app (app strictApp TOP) b = TOP
@@ -103,7 +103,7 @@ theorem representative_eq_iff {x : Behavior} {t : Term} : representative x = t �
     exact le_of_not_gt fun he => hm _ he (denote_representative x)
 
 /-- The extensional code of `x` as a free code of its least representative. -/
-def QT (x : Behavior) : Behavior := quote (representative x)
+def QUOTE (x : Behavior) : Behavior := quote (representative x)
 
 theorem termOf_injective : Function.Injective termOf := fun x y h => by
   rw [← denote_termOf x, ← denote_termOf y, h]
@@ -111,31 +111,31 @@ theorem termOf_injective : Function.Injective termOf := fun x y h => by
 theorem representative_injective : Function.Injective representative := fun x y h => by
   rw [← denote_representative x, ← denote_representative y, h]
 
-theorem EVAL_QT (x : Behavior) : app EVAL (QT x) = x := by
-  rw [QT, EVAL_quote, denote_representative]
+theorem EVAL_QUOTE (x : Behavior) : app EVAL (QUOTE x) = x := by
+  rw [QUOTE, EVAL_quote, denote_representative]
 
-theorem QT_le_QT_iff (x y : Behavior) : QT x ≤ QT y ↔ x = y := by
-  rw [QT, QT, quote_le_quote_iff]
+theorem QUOTE_le_QUOTE_iff (x y : Behavior) : QUOTE x ≤ QUOTE y ↔ x = y := by
+  rw [QUOTE, QUOTE, quote_le_quote_iff]
   exact representative_injective.eq_iff
 
-theorem QT_injective : Function.Injective QT := fun x y h =>
-  (QT_le_QT_iff x y).mp h.le
+theorem QUOTE_injective : Function.Injective QUOTE := fun x y h =>
+  (QUOTE_le_QUOTE_iff x y).mp h.le
 
-theorem not_QT_le_bot (x : Behavior) : ¬ QT x ≤ ⊥ := not_quote_le_bot _
+theorem not_QUOTE_le_bot (x : Behavior) : ¬ QUOTE x ≤ ⊥ := not_quote_le_bot _
 
-theorem not_top_le_QT (x : Behavior) : ¬ TOP ≤ QT x := not_top_le_quote _
+theorem not_top_le_QUOTE (x : Behavior) : ¬ TOP ≤ QUOTE x := not_top_le_quote _
 
-theorem not_monotone_QT : ¬ Monotone QT := fun h =>
-  _root_.bot_ne_top ((QT_le_QT_iff _ _).mp (h (_root_.bot_le : (⊥ : Behavior) ≤ TOP)))
+theorem not_monotone_QUOTE : ¬ Monotone QUOTE := fun h =>
+  _root_.bot_ne_top ((QUOTE_le_QUOTE_iff _ _).mp (h (_root_.bot_le : (⊥ : Behavior) ≤ TOP)))
 
-theorem CODE_QT (x : Behavior) : app CODE (QT x) = QT x := CODE_quote _
+theorem CODE_QUOTE (x : Behavior) : app CODE (QUOTE x) = QUOTE x := CODE_quote _
 
-theorem CODE_QT_pair {x y : Behavior} (h : x ≠ y) : app CODE (QT x ⊔ QT y) = TOP :=
+theorem CODE_QUOTE_pair {x y : Behavior} (h : x ≠ y) : app CODE (QUOTE x ⊔ QUOTE y) = TOP :=
   CODE_pair (fun he => h (representative_injective he))
 
 open Classical in
-theorem eqC_QT (x y : Behavior) : app (app eqC (QT x)) (QT y) = if x = y then idB else ⊥ := by
-  rw [QT, QT, eq_quote]
+theorem eqC_QUOTE (x y : Behavior) : app (app eqC (QUOTE x)) (QUOTE y) = if x = y then idB else ⊥ := by
+  rw [QUOTE, QUOTE, eq_quote]
   exact if_congr representative_injective.eq_iff rfl rfl
 
 /-! ## CODE1 is not idempotent

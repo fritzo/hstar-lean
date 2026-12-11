@@ -399,12 +399,12 @@ theorem QLESS_CODE (x y : Behavior) :
 /-- The oracle program `m`, applied to the oracle. -/
 def prog (m : Behavior) : OTerm := .app (.const m) .oracle
 
-open Quoting (QT QT_injective denote_representative)
+open Quoting (QUOTE QUOTE_injective denote_representative)
 
-/-- Reflection on extensional codes: `QLESS (QT a) (QT m) = [LESS a (m QLESS)]`. -/
-theorem QLESS_QT (a m : Behavior) :
-    QLESS (QT a) (QT m) = verdict (Completion.embed a ≤ meaning qlessTable (prog m)) := by
-  rw [QT, QT, QLESS_eq, denote_representative]
+/-- Reflection on extensional codes: `QLESS (QUOTE a) (QUOTE m) = [LESS a (m QLESS)]`. -/
+theorem QLESS_QUOTE (a m : Behavior) :
+    QLESS (QUOTE a) (QUOTE m) = verdict (Completion.embed a ≤ meaning qlessTable (prog m)) := by
+  rw [QUOTE, QUOTE, QLESS_eq, denote_representative]
   simp only [sem, prog, denote_representative]
 
 theorem verdict_le_embed_idB (P : Prop) : verdict P ≤ Completion.embed idB := by
@@ -415,22 +415,22 @@ theorem verdict_le_embed_idB (P : Prop) : verdict P ≤ Completion.embed idB := 
   · exact le_rfl
   · exact _root_.bot_le
 
-theorem QLESS_QT_le (a m : Behavior) : QLESS (QT a) (QT m) ≤ Completion.embed idB := by
-  rw [QLESS_QT]
+theorem QLESS_QUOTE_le (a m : Behavior) : QLESS (QUOTE a) (QUOTE m) ≤ Completion.embed idB := by
+  rw [QLESS_QUOTE]
   exact verdict_le_embed_idB _
 
-theorem QLESS_QT_closed (a m : Behavior) : ∃ b, QLESS (QT a) (QT m) = Completion.embed b := by
-  rw [QLESS_QT]
+theorem QLESS_QUOTE_closed (a m : Behavior) : ∃ b, QLESS (QUOTE a) (QUOTE m) = Completion.embed b := by
+  rw [QLESS_QUOTE]
   exact ⟨_, rfl⟩
 
-theorem QLESS_QT_bot_right (a : Behavior) : QLESS (QT a) ⊥ = ⊥ := QLESS_bot_right _
+theorem QLESS_QUOTE_bot_right (a : Behavior) : QLESS (QUOTE a) ⊥ = ⊥ := QLESS_bot_right _
 
-theorem QLESS_QT_error_right (a : Behavior) {y : Behavior} (hy : app CODE y = TOP) :
-    QLESS (QT a) y = Completion.embed TOP := QLESS_error_right _ hy
+theorem QLESS_QUOTE_error_right (a : Behavior) {y : Behavior} (hy : app CODE y = TOP) :
+    QLESS (QUOTE a) y = Completion.embed TOP := QLESS_error_right _ hy
 
-theorem QLESS_QT_pair_left {a b : Behavior} (h : a ≠ b) (y : Behavior) :
-    QLESS (QT a ⊔ QT b) y = Completion.embed TOP :=
-  QLESS_pair_left (fun he => h (QT_injective (congrArg quote he))) y
+theorem QLESS_QUOTE_pair_left {a b : Behavior} (h : a ≠ b) (y : Behavior) :
+    QLESS (QUOTE a ⊔ QUOTE b) y = Completion.embed TOP :=
+  QLESS_pair_left (fun he => h (QUOTE_injective (congrArg quote he))) y
 
 /-! ## Without stratification there is no consistent table -/
 
