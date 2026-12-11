@@ -1,6 +1,6 @@
 module
 
-public import Hstar.CompletedConstants
+public import Hstar.Oracle.CompletedConstants
 import Hstar.DataConstructors
 import Mathlib.Order.CompleteLattice.Basic
 

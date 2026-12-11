@@ -1,6 +1,6 @@
 module
 
-public import Hstar.Quoting
+public import Hstar.Oracle.Quoting
 public import Hstar.ConvergenceUndecidable
 
 /-!

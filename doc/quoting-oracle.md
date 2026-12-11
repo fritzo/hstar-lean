@@ -1,7 +1,7 @@
 # Quoting and the oracle QLESS
 
-Future-work foundation for adding extensional codes and a reflection oracle
-`QLESS` to H\*, following the uniform Q-lifting
+Extensional codes and the comparison oracle `QLESS` extend the pure
+observation model of H\*. The quote operations use the uniform lifting
 `QF {x1} ... {xn} = {F x1 ... xn}`:
 
 | name | type | law |
@@ -16,27 +16,29 @@ Future-work foundation for adding extensional codes and a reflection oracle
 
 ## Checked foundations
 
-- **Free codes (`Hstar/Quoting.lean`):** Scott encodings `quote x` with
+- **Free codes (`Hstar/Oracle/Quoting.lean`):** Scott encodings `quote x` with
   definable `EVAL`, `QAPP`, `QUOTE`, Kleene's second recursion theorem
   (`denote_fixTerm`), and the flat code check `CODE`. Quoting is intensional
   on free codes (`not_exists_quote_behavior`, `QAPP_EVAL_QUOTE_ne`), so the
   comonad holds only up to an extensional quotient.
-- **Extensional codes (`Hstar/ExtensionalCodes.lean`):** `QT x` quotes the
+- **Extensional codes (`Hstar/Oracle/ExtensionalCodes.lean`):** `QT x` quotes the
   least-indexed term representing the behavior `x`. `QT` is injective,
   flat (`QT_le_QT_iff`), proper (`not_QT_le_bot`, `not_top_le_QT`), decoded
   by `EVAL`, and non-monotone. One check round `CODE1` is not idempotent.
-- **Completed constants (`Hstar/CompletedConstants.lean`):** `OTerm`
+- **Completed constants (`Hstar/Oracle/CompletedConstants.lean`):** `OTerm`
   semantics `osem X t` for a constant given by a directed family `X` of
   definable approximants in the completed observation order, proved to be a
   precongruence agreeing with contextual preorder (`osem_le_iff_contextual`).
-- **Joint completion (`Hstar/JointOracle.lean`):** the comparison and
+- **Joint completion (`Hstar/Oracle/Joint.lean`):** the comparison and
   normalization approximants vary independently in a single directed
   family of pairs (`OTerm.directed_pairApprox`). Projecting either
   constant preserves its standalone semantics. The joint meanings of
   evaluation, quoted application, and iterated quoting on the extensional
   codes of pure behaviors are `meaning_eval_QT`, `meaning_qapp_of_eq`, and
-  `meaning_quoteCode_of_eq`.
-- **Subtest oracle (`Hstar/SubtestOracle.lean`):** `subtestOperator_type`
+  `meaning_quoteCode_of_eq`. Quoted application preserves identity and
+  composition. Applying quoted evaluation to an iterated quotation
+  recovers the original code (`qapp_eval_quoteCode_of_eq`).
+- **Subtest oracle (`Hstar/Oracle/Subtest.lean`):** `subtestOperator_type`
   checks the curried code-to-code-to-semiboolean type on joint-model terms.
   On extensional quotes of pure tests, `subtestOracle_pass_iff`,
   `subtestOracle_fail_iff`, and `subtestOracle_error_iff` give the exact
@@ -44,19 +46,17 @@ Future-work foundation for adding extensional codes and a reflection oracle
   at another input, and a malformed code on either side gives an error.
   `meaning_quotedNot` interchanges pass and failure on quoted verdicts and
   preserves error.
-- **The stratified oracle (`Hstar/QLess.lean`):** `qlessTable` is the least
+- **The stratified oracle (`Hstar/Oracle/QLess.lean`):** `qlessTable` is the least
   fixed point of `R ↦ {(a, m) | embed a ≤ sem R m}`, monotone because `a` is
   oracle-free. `QLESS` decides H\* order on oracle-free right sides
   (`QLESS_const`, `eq_iff_qless`), respects H\* equality (`QLESS_congr`),
   returns `SEMI` values, and is invariant under `CODE`. Allowing the oracle
   on the left yields a diagonal obstruction with no fixed point
   (`unstratifiedStep_ne`).
-- **Theory transfer & model (`Hstar/OracleTransfer.lean`,
-  `Hstar/Pomagma/Oracle.lean`, `Hstar/Archive/Norm.lean`):** Transfers
-  instance-wise identities, pointwise extensionality, BOT/TOP reflection,
-  Y/V induction, and finite-type case splits to SKJO (noting TOP is not
-  compact, `not_compact_top`), proves the proposed `oracle.theory` rules,
-  and defines `NORM` as a completed constant.
+- **Theory transfer (`Hstar/Oracle/Transfer.lean`):** Instance-wise
+  identities, pointwise extensionality, BOT and TOP reflection, and
+  least-fixed-point induction hold for terms using a completed constant.
+  The result `not_compact_top` explains why TOP reflection uses extensionality.
 
 In the joint model, `osem_intersection_eq_comp` proves that the common
 closure of two casts is their composition under a one-sided commutation
@@ -74,35 +74,58 @@ larger antecedent has no passing input that makes the consequent error.
 removing that premise. The empty test gives a vacuous pass, while an
 everywhere-passing test exposes the consequent's error.
 
-## Strength of the comparison oracle
+`CompletedGenerators` interprets covariance and contravariance as the two
+orders of composition of admissible pair instances. Literal payloads can
+use completed constants. `CastGenerator.cast_isClosure`,
+`cast_joinPreserving`, and `cast_isStrict` give the closure, binary join,
+and bottom laws. A trace of a cast uses one shared admissible-pair
+instance whose retraction preserves binary joins.
 
-`QLess.mem_tableIndex_iff_forall_arithmetic_closed` expresses membership in
-the comparison table with a universal quantifier over sets of natural
-numbers. Its matrix quantifies over numerical term indices, finite lists,
-and primitive recursive convergence certificates. `QLess.Trees.accessibility_reduces_to_qlessTable`
-gives a primitive recursive reduction from accessibility in any computable
-predecessor relation, where accessibility means the absence of an infinite
-chain of predecessors from the given node. The uniform well-founded-tree
-normal form therefore gives lightface Pi-1-1 completeness. Pi-1-1 denotes
-predicates definable by a universal set quantifier with an arithmetical
-matrix. [Jech, *Set Theory*, Theorem 25.3](https://fa.ewi.tudelft.nl/~hart/onderwijs/set_theory/Jech/25-descriptive_set_theory.pdf#page=5)
+`CompletedClosureLaws` lifts both commutation inequalities through the
+closure operator. One direction uses leastness, and the other uses
+binary join preservation and finite closure iteration. Its
+`PreservesClosures` certificates compose through constant functions,
+intersection, arrows and the semiboolean cast. The certificate yields the
+recursive unfolding equation for the least fixed point within closures.
 
-The total Boolean predicates of the comparison model are exactly the
-lightface Delta-1-1, or hyperarithmetic, predicates. Both a Delta-1-1
-predicate and its complement have computable well-founded-tree
-presentations. `computesPredicate_of_complementary_accessibility` combines
-their two positive oracle answers into a single finite program. Conversely,
-`computesPredicate_reduces_both` reduces each Boolean outcome of a program
-with computable syntax to membership in the table. The implications about
-the analytical hierarchy use the classical normal form; the program
-construction, both reductions, and the arithmetical matrix are checked in
-Lean. [Recursive Functions, §3.2](https://plato.stanford.edu/archives/spr2026/entries/recursive-functions/)
+## Logical strength
 
-`representative_eq_iff_sameObservations` characterizes the normalization
-table on pure codes by arithmetic minimization over the indices of
-observationally equivalent terms.
+The numerical comparison table is complete for lightface Pi-1-1
+predicates. These are predicates of a natural number defined by a
+universal sequence quantifier followed by numerical arithmetic, with
+no external oracle parameters. Set and sequence quantification give
+equivalent forms here. `tableIndex_coanalytic` proves the upper bound,
+and `coanalytic_reduces_to_tableIndex` proves primitive recursive
+many-one completeness. The proof of
+`Coanalytic.has_computable_accessibility` constructs a finite-prefix
+tree from the arithmetic formula. Its branches supply the sequence
+and the choices for the numerical existential quantifiers.
 
-## Remaining work
+Joint observations also have a lightface Pi-1-1 upper bound.
+`mem_meaning_iff_forall_arithmetic_closed` expresses convergence as a
+finite certificate valid relative to every closed comparison table.
+Each normalization row is checked against the arithmetical
+least-representative condition `representativeIndex`. Only the finite
+comparison subtable refers to the quantified set.
 
-Further transfer of closure and admissible-pair laws is tracked in
-[todo.md](todo.md#quoting-and-the-oracle).
+`computesPredicate_iff_hyperarithmetical` proves that the total
+Boolean predicates of the joint model are exactly the lightface
+Delta-1-1, or hyperarithmetical, predicates. A predicate is in that
+class if it and its complement are both lightface Pi-1-1. Both
+Boolean outcomes of a joint program can be recognized by positive
+observations, which gives the upper bound. Conversely, the two trees
+for a predicate and its complement give one finite comparison program.
+The joint model runs it using the comparison projection.
+
+## Guarded export
+
+`GuardedExport` compiles a typed core with exact total data and
+structural recursion to pure terms. Its guard tests the input and
+certifies that the cast input decodes to a source value.
+`meaning_forallOracle` and `meaning_implicationOracle` translate
+Boolean assertions and implications from that core to quoted
+subtest queries. Their outputs are identity for truth and bottom for a
+source counterexample.
+
+The source syntax is a standalone typed core. Extraction from arbitrary
+Lean declarations is outside the verified translation contract.

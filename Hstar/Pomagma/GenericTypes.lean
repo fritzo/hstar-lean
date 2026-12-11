@@ -12,7 +12,7 @@ import Hstar.Pomagma.Binder
 import Hstar.ArityJoin
 import Hstar.CastComposition
 import Hstar.ClosureLaws
-import Hstar.CompletedConstants
+import Hstar.Oracle.CompletedConstants
 import Hstar.Polynomial.Compatibility
 import Hstar.Polynomial.Composition
 import Hstar.Div

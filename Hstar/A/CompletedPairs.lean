@@ -1,6 +1,6 @@
 module
 
-public import Hstar.CompletedApplication
+public import Hstar.Oracle.CompletedApplication
 public import Hstar.A.Definable
 import Mathlib.Order.CompleteLattice.Basic
 

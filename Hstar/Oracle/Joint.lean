@@ -1,7 +1,7 @@
 module
 
-public import Hstar.Archive.Norm
-public import Hstar.QLess
+public import Hstar.Oracle.Norm
+public import Hstar.Oracle.QLess
 
 /-!
 # Joint model of the comparison oracle and code normalization
@@ -122,5 +122,25 @@ theorem eval_qapp_QT (f x : Behavior) :
 theorem eval_quoteCode_QT (x : Behavior) :
     meaning (eval (quoteCode (.const (QT x)))) = Completion.embed (QT x) :=
   meaning_eval_of_eq (meaning_quoteCode_QT x)
+
+/-- Quoted evaluation of an iterated quotation recovers the original code. -/
+theorem qapp_eval_quoteCode_of_eq {u : OTerm} {x : Behavior}
+    (h : meaning u = Completion.embed (QT x)) :
+    meaning (qapp (.const (QT EVAL)) (quoteCode u)) = meaning u := by
+  rw [meaning_qapp_of_eq (OTerm.osem_const (QT EVAL)) (meaning_quoteCode_of_eq h), EVAL_QT, h]
+
+theorem qapp_identity_of_eq {u : OTerm} {x : Behavior} (h : meaning u = Completion.embed (QT x)) :
+    meaning (qapp (.const (QT (Algebra.denote .identity))) u) = meaning u := by
+  rw [meaning_qapp_of_eq (OTerm.osem_const _) h, Behavior.identity_apply, h]
+
+/-- Lifting application to canonical codes preserves composition. -/
+theorem qapp_comp_of_eq {f g u : OTerm} {a b x : Behavior}
+    (hf : meaning f = Completion.embed (QT a))
+    (hg : meaning g = Completion.embed (QT b)) (hu : meaning u = Completion.embed (QT x)) :
+    meaning (qapp (qapp (qapp (.const (QT (Algebra.denote .b))) f) g) u) =
+      meaning (qapp f (qapp g u)) := by
+  rw [meaning_qapp_of_eq (meaning_qapp_of_eq (meaning_qapp_of_eq (OTerm.osem_const _) hf) hg) hu,
+    meaning_qapp_of_eq hf (meaning_qapp_of_eq hg hu)]
+  exact congrArg (fun y => Completion.embed (QT y)) (Behavior.comp_apply a b x)
 
 end Hstar.JointOracle

@@ -324,6 +324,13 @@ theorem Ty.total_cast_of_pass {a : Ty} {x : Behavior} (h : Passes a.guard x) :
   have hh := ((testAnd_pass_iff a.testable.isTest a.testable.isTest_testOn).mp h).2
   exact ⟨a.testable.isClosure.idempotent x, (a.testable.testOn_apply x).symm.trans hh⟩
 
+theorem Ty.pass_guard_encode (a : Ty) (v : a.Value) : Passes a.guard (a.encode v) := by
+  obtain ⟨hc, ht⟩ := a.testable.total_encode v
+  apply (testAnd_pass_iff a.testable.isTest a.testable.isTest_testOn).mpr
+  refine ⟨ht, ?_⟩
+  unfold Passes
+  rwa [Testable.testOn_apply, hc]
+
 /-- Cast the argument before running the compiled term. -/
 def Expr.castInput {a b : Ty} (e : Expr a b) : Behavior := Algebra.comp e.meaning a.testable.cast
 
@@ -344,6 +351,49 @@ def Expr.premise {a : Ty} (p : Expr a .bool) : Behavior :=
 theorem Expr.isTest_premise {a : Ty} (p : Expr a .bool) : IsTest p.premise :=
   a.isTest_guard.and (isTest_testType_apply _)
 
+/-- On the guarded domain the compiled premise returns a two-valued
+verdict for the source Boolean. -/
+theorem Expr.premise_apply_of_pass {a : Ty} (p : Expr a .bool) {x : Behavior} {v : a.Value}
+    (h : Passes a.guard x) (hv : app a.testable.cast x = a.encode v) :
+    app p.premise x = if p.eval v then I else ⊥ := by
+  let b := app testType (tested (tested p.castInput (constant I)) (constant ⊥))
+  have hp : app p.castInput x = Ty.bool.encode (p.eval v) := by
+    rw [Expr.castInput, Observation.Behavior.comp_apply, hv, Expr.compile_sound]
+  have htest : app b x = if p.eval v then I else ⊥ := by
+    dsimp only [b]
+    rw [testType_apply, tested_apply, tested_apply, hp, constant_apply, constant_apply]
+    cases hpv : p.eval v
+    · change app rawSemi (app (app falseSelector I) ⊥) = ⊥
+      rw [falseSelector_apply]
+      exact (rawSemi_fixed_iff _).mpr (Or.inl rfl)
+    · change app rawSemi (app (app (Algebra.denote .k) I) ⊥) = I
+      rw [k_apply]
+      exact (rawSemi_fixed_iff _).mpr (Or.inr (Or.inl rfl))
+  change app (testAnd a.guard b) x = _
+  rw [testAnd_apply, show app a.guard x = I from h, htest, Behavior.identity_apply]
+  cases p.eval v <;>
+    simp only [Bool.false_eq_true, ite_false, ite_true, bot_apply, Behavior.identity_apply, sup_idem]
+
+/-- A compiled Boolean premise passes exactly on guarded inputs where its
+decoded source Boolean is true. -/
+theorem Expr.passes_premise_iff {a : Ty} (p : Expr a .bool) {x : Behavior} :
+    Passes p.premise x ↔ Passes a.guard x ∧
+      ∃ v, app a.testable.cast x = a.encode v ∧ p.eval v = true := by
+  constructor
+  · intro hp
+    have hx := ((testAnd_pass_iff a.isTest_guard (isTest_testType_apply _)).mp hp).1
+    obtain ⟨v, hv⟩ := (a.testable.total_iff _).mp (a.total_cast_of_pass hx)
+    refine ⟨hx, v, hv, ?_⟩
+    unfold Passes at hp
+    rw [p.premise_apply_of_pass hx hv] at hp
+    cases he : p.eval v
+    · rw [he] at hp
+      exact (identity_ne_bot hp.symm).elim
+    · rfl
+  · rintro ⟨hx, v, hv, hp⟩
+    unfold Passes
+    rw [p.premise_apply_of_pass hx hv, hp, ite_eq_left rfl]
+
 /-- Proved conditional equations compile to guarded equality. Any source
 premises represented by a total Boolean expression are erased to a test. -/
 theorem guarded_compile_implication {a b : Ty} {p : Expr a .bool} {e f : Expr a b}
@@ -351,18 +401,7 @@ theorem guarded_compile_implication {a b : Ty} {p : Expr a .bool} {e f : Expr a 
     GuardedEq p.premise e.castInput f.castInput := by
   apply (guardedEq_iff p.isTest_premise).mpr
   intro x hx
-  obtain ⟨ht, hp⟩ := (testAnd_pass_iff a.isTest_guard (isTest_testType_apply _)).mp hx
-  obtain ⟨v, hv⟩ := (a.testable.total_iff _).mp (a.total_cast_of_pass ht)
-  have hpv : app p.castInput x = Ty.bool.encode (p.eval v) := by
-    rw [Expr.castInput, Observation.Behavior.comp_apply, hv, Expr.compile_sound]
-  have hpTrue : p.eval v = true := by
-    cases he : p.eval v
-    · unfold Passes at hp
-      rw [testType_apply, tested_apply, tested_apply, hpv, he, constant_apply, constant_apply] at hp
-      change app rawSemi (app (app falseSelector I) ⊥) = I at hp
-      rw [falseSelector_apply, (rawSemi_fixed_iff _).mpr (Or.inl rfl)] at hp
-      exact (identity_ne_bot hp.symm).elim
-    · rfl
+  obtain ⟨_, v, hv, hpTrue⟩ := p.passes_premise_iff.mp hx
   simp only [Expr.castInput, Observation.Behavior.comp_apply, hv, Expr.compile_sound, h v hpTrue]
 
 end Hstar.GuardedExport

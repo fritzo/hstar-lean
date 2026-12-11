@@ -1,8 +1,8 @@
 module
 
-import Hstar.OracleTransfer
-public import Hstar.QLess
-import Hstar.QLessInduction
+import Hstar.Oracle.Transfer
+public import Hstar.Oracle.QLess
+import Hstar.Oracle.QLessInduction
 
 /-!
 # Coding a predecessor relation by comparison queries

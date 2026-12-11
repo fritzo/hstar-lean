@@ -3,7 +3,7 @@ module
 import Hstar.JoinContinuity
 import Hstar.GenericABind.Complete
 import Hstar.GenericABind.Approximation
-import Hstar.CompletedConstants
+import Hstar.Oracle.CompletedConstants
 public import Hstar.Hereditary.Codes
 import Hstar.Hereditary.CodeClosure
 
@@ -99,6 +99,18 @@ theorem exists_joinPair_of_ne_bot (F : Behavior) (xs : List Behavior) (r s : Beh
   · exact GenericABind.Packing.retraction_preservesJoin n tests
       (fun d hd => plannedTest_preservesJoin (hp d hd))
 
+/-- Every trace of a callback is witnessed by an admissible pair whose
+retraction preserves binary joins. -/
+theorem exists_joinPair_of_trace (F : Behavior) (xs : List Behavior) {args : List Observation.Code}
+    (h : args ∈ (applyList (app aConstructor F) xs).traces) :
+    ∃ r s : Behavior, Algebra.Admissible r s ∧ PreservesJoin r ∧
+      args ∈ (applyList (app (app F r) s) xs).traces := by
+  obtain ⟨r, s, hrs, ha⟩ := (aConstructor_head_trace_iff F xs args).mp h
+  rw [mem_traces_iff_applyList, ← applyList_append] at ha
+  obtain ⟨r', s', hrs', hj, hn⟩ := exists_joinPair_of_ne_bot F _ r s hrs ha
+  rw [applyList_append, ← mem_traces_iff_applyList] at hn
+  exact ⟨r', s', hrs', hj, hn⟩
+
 /-- Upper bounds for A need only be checked at admissible pairs whose
 retraction preserves binary joins. -/
 theorem aConstructor_le_of_joinPairs (F : Behavior) (xs : List Behavior) (z : Behavior)
@@ -106,11 +118,8 @@ theorem aConstructor_le_of_joinPairs (F : Behavior) (xs : List Behavior) (z : Be
     applyList (app aConstructor F) xs ≤ z := by
   apply (traces_le_iff _ _).mp
   intro args ha
-  obtain ⟨r, s, hrs, ha⟩ := (aConstructor_head_trace_iff F xs args).mp ha
-  rw [mem_traces_iff_applyList, ← applyList_append] at ha
-  obtain ⟨r', s', hrs', hj, hn⟩ := exists_joinPair_of_ne_bot F _ r s hrs ha
-  rw [applyList_append, ← mem_traces_iff_applyList] at hn
-  exact (traces_le_iff _ _).mpr (h r' s' hrs' hj) hn
+  obtain ⟨r, s, hrs, hj, hn⟩ := exists_joinPair_of_trace F xs ha
+  exact (traces_le_iff _ _).mpr (h r s hrs hj) hn
 
 /-- Upper bounds for a code cast need only be checked at admissible
 assignments whose retractions preserve binary joins. -/

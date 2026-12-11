@@ -53,25 +53,6 @@ erasure and certified paths correspond to the reducer terms.
 distinguishing observations across copies (`not_universallyAdditive_iff`,
 `pair_universallyAdditive_iff`).
 
-## Quoting and the oracle
-
-See [quoting-oracle.md](quoting-oracle.md) for the design and checked
-foundations (`Quoting`, `ExtensionalCodes`, `CompletedConstants`, `QLess`,
-`OracleTransfer`, `Archive/Norm`, `Pomagma/Oracle`).
-
-**Q6 (remaining theory transfer).** Transfer the remaining closure and
-admissible-pair laws to the joint model (`OracleTransfer.lean` already covers
-identities, monotonicity, Y/V induction, BOT/TOP reflection, SEMI/BOOL
-cases, finite-type case splits, and type extensionality). `CompletedTypes`
-also covers arrow closure, intersection under one-sided commutation,
-least recursive closures, and the main admissible-pair specification.
-The structural generator predicates and their closure certificates still
-need a completed interpretation.
-
-**Q9 (joint oracle strength).** Extend the numerical upper-bound proof
-from standalone comparison to terms combining comparison with code
-normalization, and formalize the effective well-founded-tree normal form.
-
 ## Separate open questions
 
 - **Original generated candidates:** Equality of `Term.generatedPairs` or

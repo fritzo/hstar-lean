@@ -1,7 +1,7 @@
 module
 
-public import Hstar.JointOracle
-import Hstar.OracleTransfer
+public import Hstar.Oracle.Joint
+import Hstar.Oracle.Transfer
 import Hstar.Pair.JoinObstruction
 
 /-!

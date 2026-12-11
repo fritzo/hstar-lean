@@ -1,7 +1,7 @@
 module
 
-public import Hstar.ExtensionalCodes
-public import Hstar.CompletedConstants
+public import Hstar.Oracle.ExtensionalCodes
+public import Hstar.Oracle.CompletedConstants
 
 /-!
 # NORM and the extensional code operations

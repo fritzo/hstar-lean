@@ -1,8 +1,8 @@
 module
 
-public import Hstar.ExtensionalCodes
+public import Hstar.Oracle.ExtensionalCodes
 public import Hstar.TestingLogic
-public import Hstar.CompletedConstants
+public import Hstar.Oracle.CompletedConstants
 public import Mathlib.Order.FixedPoints
 
 /-!
@@ -16,7 +16,7 @@ codes of SKJ terms. `OTerm.abs` compiles SKJO terms to such programs.
 A table `R` of pairs `(a, m)` is approximated by its finite subtables:
 `oracle F` is a definable join of equality tests, guarded by the flat check
 `CODE`. These approximants form a directed family, so SKJO terms receive
-the completed semantics of `Hstar.CompletedConstants`, which is a
+the completed semantics of `Hstar.Oracle.CompletedConstants`, which is a
 precongruence with a context lemma (`le_iff_contextual`).
 
 The left argument is oracle-free, so the table step is monotone and QLESS is

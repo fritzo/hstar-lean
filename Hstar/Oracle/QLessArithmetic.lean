@@ -1,7 +1,7 @@
 module
 
-public import Hstar.QLessTrees
-public import Hstar.QLessCertificates
+public import Hstar.Oracle.QLessTrees
+public import Hstar.Oracle.QLessCertificates
 
 /-! # Arithmetical matrix for the comparison table -/
 
@@ -191,6 +191,17 @@ theorem arithmeticStep_iff (R : Set Nat) (a m : Term) :
     · rwa [oracleIndex_encode, ← hx, ← show encodeTerm (.app m (oracleSyntax ps)) =
         appIndex (encodeTerm m) (encodeTerm (oracleSyntax ps)) from rfl, applyListIndex_encode]
 
+theorem arithmeticStep_tableIndex {k : Nat} (hk : arithmeticStep Trees.tableIndex k) :
+    k ∈ Trees.tableIndex := by
+  obtain ⟨⟨a, m⟩, rfl⟩ := pairIndex_surjective k
+  have he : {p | pairIndex p ∈ Trees.tableIndex} = qlessTable := by
+    ext p
+    exact Trees.tableIndex_pair_iff p.1 p.2
+  have hs := (arithmeticStep_iff Trees.tableIndex a m).mp hk
+  rw [he] at hs
+  exact (Trees.tableIndex_pair_iff a m).mpr
+    ((mem_qlessTable a m).mpr ((mem_step_iff_follows _ _).mpr hs))
+
 /-- A universal set quantifier with an explicit arithmetical matrix gives
 the lightface coanalytic upper bound for the numerical comparison table. -/
 theorem mem_tableIndex_iff_forall_arithmetic_closed (k : Nat) :
@@ -203,17 +214,6 @@ theorem mem_tableIndex_iff_forall_arithmetic_closed (k : Nat) :
     rintro ⟨b, t⟩ ht
     exact hr _ ((arithmeticStep_iff R b t).mpr ht)
   · intro h
-    let R : Set Nat := Trees.tableIndex
-    apply (Trees.tableIndex_pair_iff a m).mp
-    apply h R
-    intro k hk
-    obtain ⟨⟨b, t⟩, rfl⟩ := pairIndex_surjective k
-    have he : {p | pairIndex p ∈ R} = qlessTable := by
-      ext p
-      exact Trees.tableIndex_pair_iff p.1 p.2
-    have hs := (arithmeticStep_iff R b t).mp hk
-    rw [he] at hs
-    exact (Trees.tableIndex_pair_iff b t).mpr
-      ((mem_qlessTable b t).mpr ((mem_step_iff_follows _ _).mpr hs))
+    exact (Trees.tableIndex_pair_iff a m).mp (h Trees.tableIndex fun _ => arithmeticStep_tableIndex)
 
 end Hstar.QLess

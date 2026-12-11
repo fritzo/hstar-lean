@@ -14161,6 +14161,57 @@ info: 'Hstar.JointOracle.meaning_quoteCode_of_eq' depends on axioms: [propext, C
 #guard_msgs in
 #print axioms Hstar.JointOracle.meaning_quoteCode_of_eq
 /--
+info: @Hstar.JointOracle.qapp_eval_quoteCode_of_eq : ∀ {u : Hstar.Observation.OTerm} {x : Hstar.Observation.Behavior},
+  Hstar.JointOracle.meaning u = Hstar.Observation.Completion.embed (Hstar.Quoting.QT x) →
+    Hstar.JointOracle.meaning
+        (Hstar.JointOracle.qapp (Hstar.Observation.OTerm.const (Hstar.Quoting.QT Hstar.Quoting.EVAL))
+          (Hstar.JointOracle.quoteCode u)) =
+      Hstar.JointOracle.meaning u
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.qapp_eval_quoteCode_of_eq
+/--
+info: 'Hstar.JointOracle.qapp_eval_quoteCode_of_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.qapp_eval_quoteCode_of_eq
+/--
+info: @Hstar.JointOracle.qapp_identity_of_eq : ∀ {u : Hstar.Observation.OTerm} {x : Hstar.Observation.Behavior},
+  Hstar.JointOracle.meaning u = Hstar.Observation.Completion.embed (Hstar.Quoting.QT x) →
+    Hstar.JointOracle.meaning
+        (Hstar.JointOracle.qapp
+          (Hstar.Observation.OTerm.const (Hstar.Quoting.QT (Hstar.Algebra.denote Hstar.Term.identity))) u) =
+      Hstar.JointOracle.meaning u
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.qapp_identity_of_eq
+/--
+info: 'Hstar.JointOracle.qapp_identity_of_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.qapp_identity_of_eq
+/--
+info: @Hstar.JointOracle.qapp_comp_of_eq : ∀ {f g u : Hstar.Observation.OTerm} {a b x : Hstar.Observation.Behavior},
+  Hstar.JointOracle.meaning f = Hstar.Observation.Completion.embed (Hstar.Quoting.QT a) →
+    Hstar.JointOracle.meaning g = Hstar.Observation.Completion.embed (Hstar.Quoting.QT b) →
+      Hstar.JointOracle.meaning u = Hstar.Observation.Completion.embed (Hstar.Quoting.QT x) →
+        Hstar.JointOracle.meaning
+            (Hstar.JointOracle.qapp
+              (Hstar.JointOracle.qapp
+                (Hstar.JointOracle.qapp
+                  (Hstar.Observation.OTerm.const (Hstar.Quoting.QT (Hstar.Algebra.denote Hstar.Term.b))) f)
+                g)
+              u) =
+          Hstar.JointOracle.meaning (Hstar.JointOracle.qapp f (Hstar.JointOracle.qapp g u))
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.qapp_comp_of_eq
+/--
+info: 'Hstar.JointOracle.qapp_comp_of_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.qapp_comp_of_eq
+/--
 info: Hstar.JointOracle.subtestOperator_type : Hstar.JointOracle.meaning
     ((Hstar.Observation.OTerm.const
           (Hstar.TypeConstruction.arrow Hstar.Quoting.CODE
@@ -14698,7 +14749,240 @@ info: 'Hstar.Observation.OTerm.osem_eq_A_of_laws' depends on axioms: [propext, C
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.OTerm.osem_eq_A_of_laws
+/--
+info: @Hstar.Observation.OTerm.osem_cast_closure_of_absorbs : ∀ {ι : Sort u_1} {X : ι → Hstar.Observation.Behavior}
+  [Nonempty ι],
+  Directed (fun x1 x2 => x1 ≤ x2) X →
+    ∀ {g : Hstar.Observation.OTerm},
+      Hstar.Observation.OTerm.osem X (Hstar.Observation.OTerm.const (Hstar.Algebra.denote Hstar.Term.identity)) ≤
+          Hstar.Observation.OTerm.osem X g.castTerm →
+        Hstar.Observation.OTerm.JoinPreserving X g.castTerm →
+          (∀ (r s t u : Hstar.Observation.Behavior),
+              Hstar.Algebra.Admissible r s →
+                Hstar.Algebra.Admissible t u →
+                  Hstar.Observation.OTerm.osem X
+                      ((g.instanceTerm (Hstar.Observation.OTerm.const r) (Hstar.Observation.OTerm.const s)).compTerm
+                        (g.instanceTerm (Hstar.Observation.OTerm.const t) (Hstar.Observation.OTerm.const u))) ≤
+                    Hstar.Observation.OTerm.osem X g.castTerm) →
+            Hstar.Observation.OTerm.osem X ((Hstar.Observation.OTerm.const Hstar.Observation.OTerm.V).app g.castTerm) =
+              Hstar.Observation.OTerm.osem X g.castTerm
+-/
+#guard_msgs in
+#check @Hstar.Observation.OTerm.osem_cast_closure_of_absorbs
+/--
+info: 'Hstar.Observation.OTerm.osem_cast_closure_of_absorbs' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.OTerm.osem_cast_closure_of_absorbs
+/--
+info: @Hstar.Observation.OTerm.Functor.cast_isClosure_of_joinPreserving : ∀ {ι : Sort u_1}
+  {X : ι → Hstar.Observation.Behavior} [Nonempty ι],
+  Directed (fun x1 x2 => x1 ≤ x2) X →
+    ∀ {pol : Bool} {g : Hstar.Observation.OTerm},
+      Hstar.Observation.OTerm.Functor X pol g →
+        Hstar.Observation.OTerm.JoinPreserving X g.castTerm → Hstar.Observation.OTerm.IsClosure X g.castTerm
+-/
+#guard_msgs in
+#check @Hstar.Observation.OTerm.Functor.cast_isClosure_of_joinPreserving
+/--
+info: 'Hstar.Observation.OTerm.Functor.cast_isClosure_of_joinPreserving' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.OTerm.Functor.cast_isClosure_of_joinPreserving
+/--
+info: @Hstar.Observation.OTerm.CastGenerator.cast_isClosure : ∀ {ι : Sort u_1} {X : ι → Hstar.Observation.Behavior}
+  [Nonempty ι],
+  Directed (fun x1 x2 => x1 ≤ x2) X →
+    ∀ {g : Hstar.Observation.OTerm},
+      Hstar.Observation.OTerm.CastGenerator X g → Hstar.Observation.OTerm.IsClosure X g.castTerm
+-/
+#guard_msgs in
+#check @Hstar.Observation.OTerm.CastGenerator.cast_isClosure
+/--
+info: 'Hstar.Observation.OTerm.CastGenerator.cast_isClosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.OTerm.CastGenerator.cast_isClosure
+/--
+info: @Hstar.Observation.OTerm.CastGenerator.cast_joinPreserving : ∀ {ι : Sort u_1} {X : ι → Hstar.Observation.Behavior}
+  [Nonempty ι],
+  Directed (fun x1 x2 => x1 ≤ x2) X →
+    ∀ {g : Hstar.Observation.OTerm},
+      Hstar.Observation.OTerm.CastGenerator X g → Hstar.Observation.OTerm.JoinPreserving X g.castTerm
+-/
+#guard_msgs in
+#check @Hstar.Observation.OTerm.CastGenerator.cast_joinPreserving
+/--
+info: 'Hstar.Observation.OTerm.CastGenerator.cast_joinPreserving' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.OTerm.CastGenerator.cast_joinPreserving
+/--
+info: @Hstar.Observation.OTerm.CastGenerator.cast_isStrict : ∀ {ι : Sort u_1} {X : ι → Hstar.Observation.Behavior}
+  [Nonempty ι],
+  Directed (fun x1 x2 => x1 ≤ x2) X →
+    ∀ {g : Hstar.Observation.OTerm},
+      Hstar.Observation.OTerm.CastGenerator X g → Hstar.Observation.OTerm.IsStrict X g.castTerm
+-/
+#guard_msgs in
+#check @Hstar.Observation.OTerm.CastGenerator.cast_isStrict
+/--
+info: 'Hstar.Observation.OTerm.CastGenerator.cast_isStrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.OTerm.CastGenerator.cast_isStrict
+/--
+info: @Hstar.Observation.OTerm.osem_closure_comp_le_comp_closure : ∀ {ι : Sort u_1} {X : ι → Hstar.Observation.Behavior}
+  [Nonempty ι],
+  Directed (fun x1 x2 => x1 ≤ x2) X →
+    ∀ {a f : Hstar.Observation.OTerm},
+      Hstar.Observation.OTerm.osem X (f.compTerm a) ≤ Hstar.Observation.OTerm.osem X (a.compTerm f) →
+        Hstar.Observation.OTerm.osem X (f.closureTerm.compTerm a) ≤
+          Hstar.Observation.OTerm.osem X (a.compTerm f.closureTerm)
+-/
+#guard_msgs in
+#check @Hstar.Observation.OTerm.osem_closure_comp_le_comp_closure
+/--
+info: 'Hstar.Observation.OTerm.osem_closure_comp_le_comp_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.OTerm.osem_closure_comp_le_comp_closure
+/--
+info: @Hstar.Observation.OTerm.osem_comp_closure_le_closure_comp : ∀ {ι : Sort u_1} {X : ι → Hstar.Observation.Behavior}
+  [Nonempty ι],
+  Directed (fun x1 x2 => x1 ≤ x2) X →
+    ∀ {a f : Hstar.Observation.OTerm},
+      Hstar.Observation.OTerm.JoinPreserving X a →
+        Hstar.Observation.OTerm.osem X (a.compTerm f) ≤ Hstar.Observation.OTerm.osem X (f.compTerm a) →
+          Hstar.Observation.OTerm.osem X (a.compTerm f.closureTerm) ≤
+            Hstar.Observation.OTerm.osem X (f.closureTerm.compTerm a)
+-/
+#guard_msgs in
+#check @Hstar.Observation.OTerm.osem_comp_closure_le_closure_comp
+/--
+info: 'Hstar.Observation.OTerm.osem_comp_closure_le_closure_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.OTerm.osem_comp_closure_le_closure_comp
+/--
+info: @Hstar.Observation.OTerm.PreservesClosures.mu_unfold : ∀ {ι : Sort u_1} {X : ι → Hstar.Observation.Behavior}
+  {f : Hstar.Observation.OTerm},
+  Hstar.Observation.OTerm.PreservesClosures X f →
+    Hstar.Observation.OTerm.osem X f.muTerm = Hstar.Observation.OTerm.osem X (f.app f.muTerm)
+-/
+#guard_msgs in
+#check @Hstar.Observation.OTerm.PreservesClosures.mu_unfold
+/--
+info: 'Hstar.Observation.OTerm.PreservesClosures.mu_unfold' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.OTerm.PreservesClosures.mu_unfold
+/--
+info: @Hstar.Observation.OTerm.PreservesClosures.arrowSubs : ∀ {ι : Sort u_1} {X : ι → Hstar.Observation.Behavior}
+  [Nonempty ι],
+  Directed (fun x1 x2 => x1 ≤ x2) X →
+    ∀ {f g : Hstar.Observation.OTerm},
+      Hstar.Observation.OTerm.PreservesClosures X f →
+        Hstar.Observation.OTerm.PreservesClosures X g →
+          Hstar.Observation.OTerm.PreservesClosures X
+            (((Hstar.Observation.OTerm.const (Hstar.Algebra.denote Hstar.Term.s)).app
+                  ((Hstar.Observation.OTerm.const (Hstar.Algebra.denote Hstar.Term.typeArrow)).compTerm f)).app
+              g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.OTerm.PreservesClosures.arrowSubs
+/--
+info: 'Hstar.Observation.OTerm.PreservesClosures.arrowSubs' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.OTerm.PreservesClosures.arrowSubs
+/--
+info: @Hstar.Observation.OTerm.PreservesClosures.semiSubs : ∀ {ι : Sort u_1} {X : ι → Hstar.Observation.Behavior}
+  [Nonempty ι],
+  Directed (fun x1 x2 => x1 ≤ x2) X →
+    ∀ {f g : Hstar.Observation.OTerm},
+      Hstar.Observation.OTerm.PreservesClosures X f →
+        Hstar.Observation.OTerm.PreservesClosures X g →
+          Hstar.Observation.OTerm.PreservesClosures X
+            (((Hstar.Observation.OTerm.const (Hstar.Algebra.denote Hstar.Term.s)).app
+                  ((Hstar.Observation.OTerm.const Hstar.Observation.Behavior.rawSemi).compTerm f)).app
+              g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.OTerm.PreservesClosures.semiSubs
+/--
+info: 'Hstar.Observation.OTerm.PreservesClosures.semiSubs' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.OTerm.PreservesClosures.semiSubs
 end
+
+/-! ## Effective strength of the joint oracle -/
+
+/--
+info: Hstar.JointOracle.mem_meaning_iff_forall_arithmetic_closed : ∀ (m : Hstar.Term) (args : List Hstar.Term),
+  List.map Hstar.Observation.Code.ofTerm args ∈
+      (Hstar.JointOracle.meaning (Hstar.QLess.prog (Hstar.Algebra.denote m))).carrier ↔
+    ∀ (R : Set ℕ),
+      (∀ (p : ℕ), Hstar.QLess.arithmeticStep R p → p ∈ R) →
+        Hstar.JointOracle.observationMatrix R (Hstar.PartrecCompiler.encodeTerm m)
+          (List.map Hstar.PartrecCompiler.encodeTerm args)
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.mem_meaning_iff_forall_arithmetic_closed
+/--
+info: 'Hstar.JointOracle.mem_meaning_iff_forall_arithmetic_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.mem_meaning_iff_forall_arithmetic_closed
+/--
+info: @Hstar.EffectiveHierarchy.Coanalytic.has_computable_accessibility : ∀ {P : ℕ → Prop},
+  Hstar.EffectiveHierarchy.Coanalytic P →
+    ∃ e r, Primrec e ∧ Primrec r ∧ ∀ (n : ℕ), P n ↔ Acc (fun i j => e (Nat.pair j i) = true) (r n)
+-/
+#guard_msgs in
+#check @Hstar.EffectiveHierarchy.Coanalytic.has_computable_accessibility
+/--
+info: 'Hstar.EffectiveHierarchy.Coanalytic.has_computable_accessibility' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EffectiveHierarchy.Coanalytic.has_computable_accessibility
+/--
+info: Hstar.QLess.tableIndex_coanalytic : Hstar.EffectiveHierarchy.Coanalytic fun n => n ∈ Hstar.QLess.Trees.tableIndex
+-/
+#guard_msgs in
+#check @Hstar.QLess.tableIndex_coanalytic
+/--
+info: 'Hstar.QLess.tableIndex_coanalytic' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.tableIndex_coanalytic
+/--
+info: @Hstar.QLess.coanalytic_reduces_to_tableIndex : ∀ {P : ℕ → Prop},
+  Hstar.EffectiveHierarchy.Coanalytic P → ∃ f, Primrec f ∧ ∀ (n : ℕ), f n ∈ Hstar.QLess.Trees.tableIndex ↔ P n
+-/
+#guard_msgs in
+#check @Hstar.QLess.coanalytic_reduces_to_tableIndex
+/--
+info: 'Hstar.QLess.coanalytic_reduces_to_tableIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.coanalytic_reduces_to_tableIndex
+/--
+info: Hstar.JointOracle.computesPredicate_iff_hyperarithmetical : ∀ (P : ℕ → Prop),
+  (∃ t, Hstar.JointOracle.ComputesPredicate t P) ↔ Hstar.EffectiveHierarchy.Hyperarithmetical P
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.computesPredicate_iff_hyperarithmetical
+/--
+info: 'Hstar.JointOracle.computesPredicate_iff_hyperarithmetical' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.computesPredicate_iff_hyperarithmetical
 
 /-! ## Guarded compilation -/
 
@@ -14770,6 +15054,34 @@ info: 'Hstar.GuardedExport.guarded_compile_implication' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms Hstar.GuardedExport.guarded_compile_implication
+/--
+info: @Hstar.GuardedExport.meaning_forallOracle : ∀ {a : Hstar.GuardedExport.Ty}
+  (q : Hstar.GuardedExport.Expr a Hstar.GuardedExport.Ty.bool),
+  Hstar.JointOracle.meaning (Hstar.GuardedExport.forallOracle q) =
+    Hstar.Observation.Completion.embed
+      (if ∀ (v : a.Value), q.eval v = true then Hstar.Algebra.denote Hstar.Term.identity else ⊥)
+-/
+#guard_msgs in
+#check @Hstar.GuardedExport.meaning_forallOracle
+/--
+info: 'Hstar.GuardedExport.meaning_forallOracle' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GuardedExport.meaning_forallOracle
+/--
+info: @Hstar.GuardedExport.meaning_implicationOracle : ∀ {a : Hstar.GuardedExport.Ty}
+  (p q : Hstar.GuardedExport.Expr a Hstar.GuardedExport.Ty.bool),
+  Hstar.JointOracle.meaning (Hstar.GuardedExport.implicationOracle p q) =
+    Hstar.Observation.Completion.embed
+      (if ∀ (v : a.Value), p.eval v = true → q.eval v = true then Hstar.Algebra.denote Hstar.Term.identity else ⊥)
+-/
+#guard_msgs in
+#check @Hstar.GuardedExport.meaning_implicationOracle
+/--
+info: 'Hstar.GuardedExport.meaning_implicationOracle' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GuardedExport.meaning_implicationOracle
 /--
 info: Hstar.GuardedExport.Examples.bool_excluded_middle_guarded : Hstar.TestingLogic.GuardedEq
   Hstar.GuardedExport.Ty.bool.guard Hstar.GuardedExport.Examples.boolExcludedMiddle.castInput

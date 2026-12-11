@@ -2,8 +2,8 @@ module
 
 public import Hstar.TestingLogic
 import Hstar.Pair.JoinObstruction
-public import Hstar.CompletedConstants
-import Hstar.CompletedTypes
+public import Hstar.Oracle.CompletedConstants
+import Hstar.Oracle.CompletedTypes
 
 /-! # Testing laws for terms calling a completed constant -/
 

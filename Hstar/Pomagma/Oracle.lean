@@ -1,8 +1,8 @@
 module
 
-public import Hstar.QLess
+public import Hstar.Oracle.QLess
 import Mathlib.Data.Fintype.Order
-import Hstar.OracleTransfer
+import Hstar.Oracle.Transfer
 
 /-!
 # The SKJO model of Horn-clause oracle rules

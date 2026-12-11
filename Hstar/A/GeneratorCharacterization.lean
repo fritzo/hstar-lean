@@ -3,7 +3,7 @@ module
 public import Hstar.A.Basis
 public import Hstar.TypeClosure
 import Hstar.A.Reduction
-import Hstar.CompletedConstants
+import Hstar.Oracle.CompletedConstants
 import Hstar.JoinContinuity
 
 /-!

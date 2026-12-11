@@ -1,7 +1,7 @@
 module
 
-public import Hstar.CompletedConstants
-public import Hstar.ExtensionalCodes
+public import Hstar.Oracle.CompletedConstants
+public import Hstar.Oracle.ExtensionalCodes
 
 /-!
 # Transfer of H* rules to completed constants

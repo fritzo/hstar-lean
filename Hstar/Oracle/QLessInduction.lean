@@ -1,6 +1,6 @@
 module
 
-public import Hstar.QLess
+public import Hstar.Oracle.QLess
 
 /-!
 # Induction principle for the comparison table

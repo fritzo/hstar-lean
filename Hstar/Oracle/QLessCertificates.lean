@@ -1,6 +1,6 @@
 module
 
-public import Hstar.QLessInduction
+public import Hstar.Oracle.QLessInduction
 public import Hstar.ConvergenceRE
 
 /-!
@@ -58,7 +58,9 @@ theorem denote_oracleSyntax (ps : List (Term × Term)) :
       change atom p ⊔ ps.toFinset.sup atom = (insert p ps.toFinset).sup atom
       exact Finset.sup_insert.symm
 
-private theorem trace_denote_foldl (args : List Term) (t : Term) :
+/-- An observation with pure syntax as its arguments is a convergence
+certificate for the corresponding iterated application. -/
+theorem trace_denote_foldl (args : List Term) (t : Term) :
     args.map Code.ofTerm ∈ (Algebra.denote t : Behavior).traces ↔
       Converges (.ofTerm (args.foldl Term.app t)) := by
   rw [denote_eq, mem_traces_ofCode, ← converges_applyArgs]

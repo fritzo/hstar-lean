@@ -1,6 +1,6 @@
 module
 
-public import Hstar.QLessTrees
+public import Hstar.Oracle.QLessTrees
 
 /-!
 # Boolean predicates computed by the comparison oracle

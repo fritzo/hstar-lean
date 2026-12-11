@@ -1,6 +1,6 @@
 module
 
-public import Hstar.OracleTransfer
+public import Hstar.Oracle.Transfer
 import Hstar.A.Leastness
 public import Hstar.A.Applications
 import Hstar.AlgebraicTypes
