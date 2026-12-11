@@ -61,10 +61,10 @@
   `scripts/headlines.py` and regenerate `Test/Headlines.lean`. Import what a
   module uses directly; prefer private `import` unless downstream statements
   need the dependency.
-- At milestones, run `lake build` and `lake env leanchecker Hstar.ModuleName`.
-  For final theorems also run `lake env leanchecker --fresh Hstar.ModuleName`
-  and inspect `#print axioms`. Report actual checks and dependencies;
-  replay uses Lean's kernel, not an implementation-independent verifier.
+- At milestones, run `lake build` and `lake env leanchecker` for one module
+  or namespace per run to avoid repeated scans. Cap batch workers with
+  `LEAN_NUM_THREADS`. For final theorems, add `--fresh` (serial, with imports)
+  and inspect `#print axioms`. Report kernel replay checks and dependencies.
 - Work on main unless directed otherwise. Commit validated progress often,
   staging only task files and preserving other contributors' changes.
 - Keep plans concise, archive logs, and update stale status claims. Provide
