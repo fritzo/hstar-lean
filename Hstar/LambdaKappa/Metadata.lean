@@ -122,6 +122,15 @@ def complexity (w : Weights) {n : Nat} : LambdaKappa n → Nat
   | .app f x => w.app + complexity w f + complexity w x
   | .join x y => w.join + complexity w x + complexity w y
 
+/-- Copy policy admitting precisely the one-node constructors. -/
+def atomsOnly {n : Nat} : LambdaKappa n → Bool
+  | .var _ | .bot | .top => true
+  | _ => false
+
+/-- Copy only affine arguments whose complexity is within the cap. -/
+def cappedAffineCopy (w : Weights) (cap : Nat) {n : Nat} (t : LambdaKappa n) : Bool :=
+  isAffine t && decide (complexity w t ≤ cap)
+
 /-- The number of nodes in the syntax tree, counting repeated subtrees at
 each occurrence. -/
 def nodes {n : Nat} (t : LambdaKappa n) : Nat :=

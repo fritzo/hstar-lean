@@ -44,6 +44,17 @@ where `env` assigns a behavior to each free index.
   same lower bound for a complexity cap that admits TOP. Node counts are
   for expanded trees. [Join growth Lean module](../Hstar/LambdaKappa/EagerJoinGrowth.lean)
 
+- `EagerBuild.deterministic` proves syntactic uniqueness of completed
+  builds. `not_eagerBuild_delta_self` rules out a finite build of the
+  self-applying duplicator if the policy admits the duplicator itself.
+  [Determinism and termination boundary](../Hstar/LambdaKappa/EagerDeterminism.lean)
+- Every completed atoms-only rebuild has at most `(s + 1)^2` output
+  nodes, where `s` is its input node count. The proof bounds both the
+  number of joins and the maximum node count of a tree obtained by
+  choosing one child at every join. Together with the join example,
+  the upper bound gives quadratic worst-case growth for completed builds.
+  [Quadratic upper bound](../Hstar/LambdaKappa/EagerJoinBound.lean)
+
 ## Open proof obligations
 
 - Establish that every finite scoped input admits an `EagerBuild`
@@ -52,7 +63,7 @@ where `env` assigns a behavior to each free index.
   affine application of their variables can eliminate one nonlinear binder
   while making both enclosing binders nonlinear. This example is checked
   by `affine_beta_increases_nonlinearBinders`.
-- Find upper bounds for the overall size of a recursive rebuild, including
+- Find upper bounds for the overall size of a capped-copy rebuild, including
   binder and application distribution over joins. The raw substitution
   equation bounds a single textual replacement. Check the capped policy at the
   actual scope of each copy decision.

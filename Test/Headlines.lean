@@ -118,6 +118,55 @@ info: 'Hstar.LambdaKappa.EagerBuild.sound' depends on axioms: [propext, Quot.sou
 #guard_msgs in
 #print axioms Hstar.LambdaKappa.EagerBuild.sound
 /--
+info: @Hstar.LambdaKappa.EagerBuild.deterministic : ∀ {copy : {n : ℕ} → Hstar.LambdaKappa n → Bool} {n : ℕ}
+  {t u v : Hstar.LambdaKappa n},
+  Hstar.LambdaKappa.EagerBuild (fun {n} => copy) t u → Hstar.LambdaKappa.EagerBuild (fun {n} => copy) t v → u = v
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.EagerBuild.deterministic
+/--
+info: 'Hstar.LambdaKappa.EagerBuild.deterministic' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.EagerBuild.deterministic
+/--
+info: @Hstar.LambdaKappa.not_eagerBuild_delta_self : ∀ {copy : {n : ℕ} → Hstar.LambdaKappa n → Bool} {n : ℕ},
+  copy Hstar.LambdaKappa.delta = true →
+    ∀ (u : Hstar.LambdaKappa n),
+      ¬Hstar.LambdaKappa.EagerBuild (fun {n} => copy) (Hstar.LambdaKappa.delta.app Hstar.LambdaKappa.delta) u
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.not_eagerBuild_delta_self
+/--
+info: 'Hstar.LambdaKappa.not_eagerBuild_delta_self' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.not_eagerBuild_delta_self
+/--
+info: @Hstar.LambdaKappa.EagerBuild.joinCount_le : ∀ {copy : {n : ℕ} → Hstar.LambdaKappa n → Bool},
+  (∀ {n : ℕ} (t : Hstar.LambdaKappa n), copy t = true → t.IsAffine) →
+    ∀ {n : ℕ} {t u : Hstar.LambdaKappa n},
+      Hstar.LambdaKappa.EagerBuild (fun {n} => copy) t u → u.joinCount ≤ t.joinCount
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.EagerBuild.joinCount_le
+/--
+info: 'Hstar.LambdaKappa.EagerBuild.joinCount_le' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.EagerBuild.joinCount_le
+/--
+info: @Hstar.LambdaKappa.EagerBuild.nodes_le_atoms_square : ∀ {n : ℕ} {t u : Hstar.LambdaKappa n},
+  Hstar.LambdaKappa.EagerBuild (fun {n} => Hstar.LambdaKappa.atomsOnly) t u → u.nodes ≤ (t.nodes + 1) ^ 2
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.EagerBuild.nodes_le_atoms_square
+/--
+info: 'Hstar.LambdaKappa.EagerBuild.nodes_le_atoms_square' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.EagerBuild.nodes_le_atoms_square
+/--
 info: @Hstar.LambdaKappa.nodes_substZero : ∀ {n : ℕ} (body : Hstar.LambdaKappa (n + 1)) (a : Hstar.LambdaKappa n),
   (body.substZero a).nodes = body.nodes + Hstar.LambdaKappa.varCount 0 body * (a.nodes - 1)
 -/

@@ -14,15 +14,6 @@ branch. Branches can use distinct free heads.
 
 namespace Hstar.LambdaKappa
 
-/-- Copy policy admitting precisely the one-node constructors. -/
-def atomsOnly {n : Nat} : LambdaKappa n → Bool
-  | .var _ | .bot | .top => true
-  | _ => false
-
-/-- Copy only affine arguments whose complexity is within the cap. -/
-def cappedAffineCopy (w : Weights) (cap : Nat) {n : Nat} (t : LambdaKappa n) : Bool :=
-  isAffine t && decide (complexity w t ≤ cap)
-
 variable {copy : {n : Nat} → LambdaKappa n → Bool}
 
 private def wrapKon {n : Nat} (d : Nat) (a : LambdaKappa n) : LambdaKappa n :=
