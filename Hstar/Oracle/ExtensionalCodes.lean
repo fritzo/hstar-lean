@@ -31,7 +31,7 @@ local notation "TOP" => (Top.top : Behavior)
 
 theorem EVAL_top : app EVAL TOP = TOP := by rw [EVAL_apply, caseOf_top]
 
-theorem quoteFreeCode_top : app quoteFreeCode TOP = TOP := by rw [quoteFreeCode_apply, caseOf_top]
+theorem QQUOTE_top : app QQUOTE TOP = TOP := by rw [QQUOTE_apply, caseOf_top]
 
 theorem QAPP_top_left (b : Behavior) : app (app QAPP TOP) b = TOP := by
   change app (app strictApp TOP) b = TOP

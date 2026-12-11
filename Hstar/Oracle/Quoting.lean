@@ -10,11 +10,11 @@ Codes are the Scott encodings `{x} = quote x` of closed SKJ terms from
 
 * `EVAL : code -> any`, with `EVAL {x} = x`;
 * `QAPP : code -> code -> code`, with `QAPP {f} {x} = {f x}`;
-* `quoteFreeCode : code -> code`, with `quoteFreeCode {x} = {{x}}`;
+* `QQUOTE : code -> code`, with `QQUOTE {x} = {{x}}`;
 
 and proves the computation equations of the quoting comonad on free codes,
 Kleene's second recursion theorem, and two negative facts: quoting does not
-factor through behaviors, and the co-Kleisli law `QAPP {EVAL} (quoteFreeCode c) = c`
+factor through behaviors, and the co-Kleisli law `QAPP {EVAL} (QQUOTE c) = c`
 fails for free codes. Codes are therefore intensional here; extensional codes
 need a quotient that SKJ itself cannot define.
 -/
@@ -225,13 +225,13 @@ def quoteStep : Behavior :=
   lam2 (v0 ⋆ cst (quote (termOf qS)) ⋆ cst (quote (termOf qK)) ⋆ cst (quote (termOf qJ))
     ⋆ (cst quoteNode ⋆ v1))
 
-/-- `quoteFreeCode {x} = {{x}}`. -/
-def quoteFreeCode : Behavior := fixed quoteStep
+/-- `QQUOTE {x} = {{x}}`. -/
+def QQUOTE : Behavior := fixed quoteStep
 
-theorem quoteFreeCode_apply (c : Behavior) :
-    app quoteFreeCode c = caseOf c (quote (termOf qS)) (quote (termOf qK)) (quote (termOf qJ))
-      (app quoteNode quoteFreeCode) := by
-  have h : quoteFreeCode = app quoteStep quoteFreeCode := fixed_unfold _
+theorem QQUOTE_apply (c : Behavior) :
+    app QQUOTE c = caseOf c (quote (termOf qS)) (quote (termOf qK)) (quote (termOf qJ))
+      (app quoteNode QQUOTE) := by
+  have h : QQUOTE = app quoteStep QQUOTE := fixed_unfold _
   conv_lhs => rw [h]
   unfold quoteStep caseOf; beta
 
@@ -240,30 +240,30 @@ theorem quoteNode_apply (r x y : Behavior) :
       app (app qApp (app (app qApp (quote (termOf qApp))) (app r x))) (app r y) := by
   unfold quoteNode; beta
 
-theorem quoteFreeCode_quote (t : Term) : app quoteFreeCode (quote t) = quote (quoteTerm t) := by
+theorem QQUOTE_quote (t : Term) : app QQUOTE (quote t) = quote (quoteTerm t) := by
   induction t with
-  | s => rw [quoteFreeCode_apply, case_s]; rfl
-  | k => rw [quoteFreeCode_apply, case_k]; rfl
-  | j => rw [quoteFreeCode_apply, case_j]; rfl
-  | app x y ihx ihy => rw [quoteFreeCode_apply, case_app, quoteNode_apply, ihx, ihy]; rfl
+  | s => rw [QQUOTE_apply, case_s]; rfl
+  | k => rw [QQUOTE_apply, case_k]; rfl
+  | j => rw [QQUOTE_apply, case_j]; rfl
+  | app x y ihx ihy => rw [QQUOTE_apply, case_app, quoteNode_apply, ihx, ihy]; rfl
 
-theorem quoteFreeCode_bot : app quoteFreeCode ⊥ = ⊥ := by rw [quoteFreeCode_apply, case_bot]
+theorem QQUOTE_bot : app QQUOTE ⊥ = ⊥ := by rw [QQUOTE_apply, case_bot]
 
-/-- `EVAL (quoteFreeCode c) = c` on codes. -/
-theorem EVAL_quoteFreeCode (t : Term) : app EVAL (app quoteFreeCode (quote t)) = quote t := by
-  rw [quoteFreeCode_quote, EVAL_quote, denote_quoteTerm]
+/-- `EVAL (QQUOTE c) = c` on codes. -/
+theorem EVAL_QQUOTE (t : Term) : app EVAL (app QQUOTE (quote t)) = quote t := by
+  rw [QQUOTE_quote, EVAL_quote, denote_quoteTerm]
 
 /-- Quoting commutes with code application through the code of `qApp`. -/
-theorem quoteFreeCode_QAPP (f x : Term) :
-    app quoteFreeCode (app (app QAPP (quote f)) (quote x)) =
-      app (app QAPP (app (app QAPP (quote (termOf qApp))) (app quoteFreeCode (quote f))))
-        (app quoteFreeCode (quote x)) := by
-  rw [QAPP_quote, quoteFreeCode_quote, quoteFreeCode_quote, quoteFreeCode_quote, QAPP_quote, QAPP_quote]; rfl
+theorem QQUOTE_QAPP (f x : Term) :
+    app QQUOTE (app (app QAPP (quote f)) (quote x)) =
+      app (app QAPP (app (app QAPP (quote (termOf qApp))) (app QQUOTE (quote f))))
+        (app QQUOTE (quote x)) := by
+  rw [QAPP_quote, QQUOTE_quote, QQUOTE_quote, QQUOTE_quote, QAPP_quote, QAPP_quote]; rfl
 
 /-! ## The recursion theorem -/
 
-/-- `\x. g (QAPP x (quoteFreeCode x))`. -/
-def diag (g : Behavior) : Behavior := lam1 (cst g ⋆ (cst QAPP ⋆ v0 ⋆ (cst quoteFreeCode ⋆ v0)))
+/-- `\x. g (QAPP x (QQUOTE x))`. -/
+def diag (g : Behavior) : Behavior := lam1 (cst g ⋆ (cst QAPP ⋆ v0 ⋆ (cst QQUOTE ⋆ v0)))
 
 /-- The fixed point `D {D}` of `g` with `D = diag g`. -/
 def fixTerm (g : Behavior) : Term := .app (termOf (diag g)) (quoteTerm (termOf (diag g)))
@@ -274,8 +274,8 @@ theorem denote_fixTerm (g : Behavior) :
   change app (Algebra.denote (termOf (diag g))) (Algebra.denote (quoteTerm _)) = _
   rw [denote_quoteTerm, denote_termOf]
   unfold diag; beta
-  change app g (app (app QAPP (quote (termOf (diag g)))) (app quoteFreeCode (quote (termOf (diag g))))) = _
-  rw [quoteFreeCode_quote, QAPP_quote]
+  change app g (app (app QAPP (quote (termOf (diag g)))) (app QQUOTE (quote (termOf (diag g))))) = _
+  rw [QQUOTE_quote, QAPP_quote]
   rfl
 
 /-! ## Quoting is intensional -/
@@ -293,10 +293,10 @@ theorem not_exists_quote_behavior : ¬ ∃ q : Behavior, ∀ t, app q (Algebra.d
   simp only [eq_quote, ↓reduceIte, left_eq_ite_iff] at he
   exact idB_ne_bot (he (by decide))
 
-/-- The co-Kleisli law `QAPP {EVAL} (quoteFreeCode c) = c` fails for every free code. -/
-theorem QAPP_EVAL_quoteFreeCode_ne (t : Term) :
-    app (app QAPP (quote (termOf EVAL))) (app quoteFreeCode (quote t)) ≠ quote t := by
-  rw [quoteFreeCode_quote, QAPP_quote]
+/-- The co-Kleisli law `QAPP {EVAL} (QQUOTE c) = c` fails for every free code. -/
+theorem QAPP_EVAL_QQUOTE_ne (t : Term) :
+    app (app QAPP (quote (termOf EVAL))) (app QQUOTE (quote t)) ≠ quote t := by
+  rw [QQUOTE_quote, QAPP_quote]
   intro h
   have he := congrArg (fun c => app (app eqC (quote t)) c) h
   have hne : t ≠ .app (termOf EVAL) (quoteTerm t) := by

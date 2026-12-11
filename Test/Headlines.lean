@@ -13167,43 +13167,42 @@ info: 'Hstar.Quoting.QAPP_quote' depends on axioms: [propext, Classical.choice, 
 #guard_msgs in
 #print axioms Hstar.Quoting.QAPP_quote
 /--
-info: Hstar.Quoting.quoteFreeCode_quote : ∀ (t : Hstar.Term),
-  Hstar.Quoting.quoteFreeCode.app (Hstar.PlotkinFlat.quote t) = Hstar.PlotkinFlat.quote (Hstar.Quoting.quoteTerm t)
+info: Hstar.Quoting.QQUOTE_quote : ∀ (t : Hstar.Term),
+  Hstar.Quoting.QQUOTE.app (Hstar.PlotkinFlat.quote t) = Hstar.PlotkinFlat.quote (Hstar.Quoting.quoteTerm t)
 -/
 #guard_msgs in
-#check @Hstar.Quoting.quoteFreeCode_quote
+#check @Hstar.Quoting.QQUOTE_quote
 /--
-info: 'Hstar.Quoting.quoteFreeCode_quote' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Quoting.QQUOTE_quote' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Quoting.quoteFreeCode_quote
+#print axioms Hstar.Quoting.QQUOTE_quote
 /--
-info: Hstar.Quoting.EVAL_quoteFreeCode : ∀ (t : Hstar.Term),
-  Hstar.Quoting.EVAL.app (Hstar.Quoting.quoteFreeCode.app (Hstar.PlotkinFlat.quote t)) = Hstar.PlotkinFlat.quote t
+info: Hstar.Quoting.EVAL_QQUOTE : ∀ (t : Hstar.Term),
+  Hstar.Quoting.EVAL.app (Hstar.Quoting.QQUOTE.app (Hstar.PlotkinFlat.quote t)) = Hstar.PlotkinFlat.quote t
 -/
 #guard_msgs in
-#check @Hstar.Quoting.EVAL_quoteFreeCode
+#check @Hstar.Quoting.EVAL_QQUOTE
 /--
-info: 'Hstar.Quoting.EVAL_quoteFreeCode' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Quoting.EVAL_QQUOTE' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Quoting.EVAL_quoteFreeCode
+#print axioms Hstar.Quoting.EVAL_QQUOTE
 /--
-info: Hstar.Quoting.quoteFreeCode_QAPP : ∀ (f x : Hstar.Term),
-  Hstar.Quoting.quoteFreeCode.app
-      ((Hstar.Quoting.QAPP.app (Hstar.PlotkinFlat.quote f)).app (Hstar.PlotkinFlat.quote x)) =
+info: Hstar.Quoting.QQUOTE_QAPP : ∀ (f x : Hstar.Term),
+  Hstar.Quoting.QQUOTE.app ((Hstar.Quoting.QAPP.app (Hstar.PlotkinFlat.quote f)).app (Hstar.PlotkinFlat.quote x)) =
     (Hstar.Quoting.QAPP.app
           ((Hstar.Quoting.QAPP.app (Hstar.PlotkinFlat.quote (Hstar.ClosedLambda.termOf Hstar.PlotkinFlat.qApp))).app
-            (Hstar.Quoting.quoteFreeCode.app (Hstar.PlotkinFlat.quote f)))).app
-      (Hstar.Quoting.quoteFreeCode.app (Hstar.PlotkinFlat.quote x))
+            (Hstar.Quoting.QQUOTE.app (Hstar.PlotkinFlat.quote f)))).app
+      (Hstar.Quoting.QQUOTE.app (Hstar.PlotkinFlat.quote x))
 -/
 #guard_msgs in
-#check @Hstar.Quoting.quoteFreeCode_QAPP
+#check @Hstar.Quoting.QQUOTE_QAPP
 /--
-info: 'Hstar.Quoting.quoteFreeCode_QAPP' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Quoting.QQUOTE_QAPP' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Quoting.quoteFreeCode_QAPP
+#print axioms Hstar.Quoting.QQUOTE_QAPP
 /--
 info: Hstar.Quoting.denote_fixTerm : ∀ (g : Hstar.Observation.Behavior),
   Hstar.Algebra.denote (Hstar.Quoting.fixTerm g) = g.app (Hstar.PlotkinFlat.quote (Hstar.Quoting.fixTerm g))
@@ -13227,18 +13226,18 @@ info: 'Hstar.Quoting.not_exists_quote_behavior' depends on axioms: [propext, Cla
 #guard_msgs in
 #print axioms Hstar.Quoting.not_exists_quote_behavior
 /--
-info: Hstar.Quoting.QAPP_EVAL_quoteFreeCode_ne : ∀ (t : Hstar.Term),
+info: Hstar.Quoting.QAPP_EVAL_QQUOTE_ne : ∀ (t : Hstar.Term),
   (Hstar.Quoting.QAPP.app (Hstar.PlotkinFlat.quote (Hstar.ClosedLambda.termOf Hstar.Quoting.EVAL))).app
-      (Hstar.Quoting.quoteFreeCode.app (Hstar.PlotkinFlat.quote t)) ≠
+      (Hstar.Quoting.QQUOTE.app (Hstar.PlotkinFlat.quote t)) ≠
     Hstar.PlotkinFlat.quote t
 -/
 #guard_msgs in
-#check @Hstar.Quoting.QAPP_EVAL_quoteFreeCode_ne
+#check @Hstar.Quoting.QAPP_EVAL_QQUOTE_ne
 /--
-info: 'Hstar.Quoting.QAPP_EVAL_quoteFreeCode_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Quoting.QAPP_EVAL_QQUOTE_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Quoting.QAPP_EVAL_quoteFreeCode_ne
+#print axioms Hstar.Quoting.QAPP_EVAL_QQUOTE_ne
 /--
 info: Hstar.Quoting.CODE_quote : ∀ (a : Hstar.Term),
   Hstar.Quoting.CODE.app (Hstar.PlotkinFlat.quote a) = Hstar.PlotkinFlat.quote a
@@ -13314,15 +13313,15 @@ info: 'Hstar.Quoting.EVAL_top' depends on axioms: [propext, Classical.choice, Qu
 #guard_msgs in
 #print axioms Hstar.Quoting.EVAL_top
 /--
-info: Hstar.Quoting.quoteFreeCode_top : Hstar.Quoting.quoteFreeCode.app ⊤ = ⊤
+info: Hstar.Quoting.QQUOTE_top : Hstar.Quoting.QQUOTE.app ⊤ = ⊤
 -/
 #guard_msgs in
-#check @Hstar.Quoting.quoteFreeCode_top
+#check @Hstar.Quoting.QQUOTE_top
 /--
-info: 'Hstar.Quoting.quoteFreeCode_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Quoting.QQUOTE_top' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Quoting.quoteFreeCode_top
+#print axioms Hstar.Quoting.QQUOTE_top
 /--
 info: Hstar.Quoting.QAPP_top_left : ∀ (b : Hstar.Observation.Behavior), (Hstar.Quoting.QAPP.app ⊤).app b = ⊤
 -/

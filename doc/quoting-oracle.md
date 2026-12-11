@@ -9,7 +9,7 @@ observation model of H\*. The quote operations use the uniform lifting
 | `EVAL` | `code → any` | `EVAL {x} = x` |
 | `QAPP` | `code → code → code` | `QAPP {f} {x} = {f x}` |
 | `QUOTE` | definable behavior → code | `QUOTE x` codes the canonical representative of `x` |
-| `quoteFreeCode` | `code → code` | `quoteFreeCode {x} = {{x}}` |
+| `QQUOTE` | `code → code` | `QQUOTE {x} = {{x}}` |
 | `QLESS` | `skj → code → SEMI` | `QLESS {a} {m} = [LESS a (m QLESS)]` |
 
 `QLESS` returns a `SEMI` verdict (`I` pass, `BOT` fail; see
@@ -18,9 +18,9 @@ observation model of H\*. The quote operations use the uniform lifting
 ## Checked foundations
 
 - **Free codes (`Hstar/Oracle/Quoting.lean`):** Scott encodings `quote x` with
-  definable `EVAL`, `QAPP`, `quoteFreeCode`, Kleene's second recursion theorem
+  definable `EVAL`, `QAPP`, `QQUOTE`, Kleene's second recursion theorem
   (`denote_fixTerm`), and the flat code check `CODE`. Quoting is intensional
-  on free codes (`not_exists_quote_behavior`, `QAPP_EVAL_quoteFreeCode_ne`), so the
+  on free codes (`not_exists_quote_behavior`, `QAPP_EVAL_QQUOTE_ne`), so the
   comonad holds only up to an extensional quotient.
 - **Extensional codes (`Hstar/Oracle/ExtensionalCodes.lean`):** `QUOTE x` quotes the
   least-indexed term representing the behavior `x`. `QUOTE` is injective,

@@ -40,14 +40,14 @@ def eval (x : OTerm) : OTerm := .app (.const EVAL) x
 
 def qapp (f x : OTerm) : OTerm := norm (.app (.app (.const QAPP) f) x)
 
-def quoteCode (x : OTerm) : OTerm := norm (.app (.const quoteFreeCode) x)
+def quoteCode (x : OTerm) : OTerm := norm (.app (.const QQUOTE) x)
 
 /-- The curried operator for extensional quoted application. -/
 def qappOperator : OTerm :=
   .app (.const (lam3 (v2 ⋆ (cst QAPP ⋆ v1 ⋆ v0)))) .oracleRight
 
 /-- The operator for extensional iterated quotation. -/
-def quoteOperator : OTerm := .app (.const (lam2 (v1 ⋆ (cst quoteFreeCode ⋆ v0)))) .oracleRight
+def quoteOperator : OTerm := .app (.const (lam2 (v1 ⋆ (cst QQUOTE ⋆ v0)))) .oracleRight
 
 theorem interp_qappOperator (o : Behavior) (f x : OTerm) :
     OTerm.interp o (.app (.app qappOperator f) x) = OTerm.interp o (qapp f x) := by
@@ -105,7 +105,7 @@ theorem meaning_qapp_QUOTE (f x : Behavior) :
 theorem meaning_quoteCode_of_eq {u : OTerm} {x : Behavior}
     (h : meaning u = Completion.embed (QUOTE x)) :
     meaning (quoteCode u) = Completion.embed (QUOTE (QUOTE x)) := by
-  have hraw := (OTerm.osem_app_congr directed_approx (f := .const quoteFreeCode) (f' := .const quoteFreeCode)
+  have hraw := (OTerm.osem_app_congr directed_approx (f := .const QQUOTE) (f' := .const QQUOTE)
     rfl (h.trans (OTerm.osem_const _).symm)).trans
     ((OTerm.osem_app_const_const _ _).trans (OTerm.osem_const (X := approx) _).symm)
   exact (OTerm.osem_app_congr directed_approx rfl hraw).trans

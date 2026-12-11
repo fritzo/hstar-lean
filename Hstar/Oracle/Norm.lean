@@ -11,7 +11,7 @@ denotation. It is not definable, since it would decide H* equality of
 codes, but it is a completed constant: its approximants are the finite
 lookup tables `\c. eqC {t} (CODE c) (QUOTE [t])` over finite sets of terms.
 
-On extensional codes, `QAPP_H = NORM o QAPP` and `QUOTE_H = NORM o quoteFreeCode`
+On extensional codes, `QAPP_H = NORM o QAPP` and `QUOTE_H = NORM o QQUOTE`
 compute the extensional comonad operations:
 
 * `QAPP_H_QUOTE`: `QAPP_H (QUOTE f) (QUOTE x) = QUOTE (f x)`;
@@ -124,10 +124,10 @@ theorem NORM_congr {u t : Term} (h : (Algebra.denote u : Behavior) = Algebra.den
 @[nolint defsWithUnderscore]
 def QAPP_H (c d : Behavior) : OTerm := NORM (app (app QAPP c) d)
 
-/-- `QUOTE_H c = NORM (quoteFreeCode c)`. -/
+/-- `QUOTE_H c = NORM (QQUOTE c)`. -/
 -- Uppercase with underscore mirrors the Pomagma atom name.
 @[nolint defsWithUnderscore]
-def QUOTE_H (c : Behavior) : OTerm := NORM (app quoteFreeCode c)
+def QUOTE_H (c : Behavior) : OTerm := NORM (app QQUOTE c)
 
 theorem QAPP_H_QUOTE (f x : Behavior) :
     meaning (QAPP_H (QUOTE f) (QUOTE x)) = Completion.embed (QUOTE (app f x)) := by
@@ -137,6 +137,6 @@ theorem QAPP_H_QUOTE (f x : Behavior) :
 
 theorem QUOTE_H_QUOTE (x : Behavior) :
     meaning (QUOTE_H (QUOTE x)) = Completion.embed (QUOTE (QUOTE x)) := by
-  rw [QUOTE_H, QUOTE, quoteFreeCode_quote, meaning_NORM_quote, denote_quoteTerm]
+  rw [QUOTE_H, QUOTE, QQUOTE_quote, meaning_NORM_quote, denote_quoteTerm]
 
 end Hstar.Norm
