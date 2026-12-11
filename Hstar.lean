@@ -25,9 +25,15 @@ public import Hstar.AdjointPairs
 public import Hstar.Algebra
 public import Hstar.AlgebraicCasts
 public import Hstar.AlgebraicTypes
+public import Hstar.Angelic.Adaptation
+public import Hstar.Angelic.Committor
 public import Hstar.Angelic.Complexity
 public import Hstar.Angelic.Head
+public import Hstar.Angelic.Memo
+public import Hstar.Angelic.Probe
+public import Hstar.Angelic.Restart
 public import Hstar.Angelic.Rollout
+public import Hstar.Angelic.Runtime
 public import Hstar.Archive.ABinderAudit
 public import Hstar.Archive.AConstructorExamples
 public import Hstar.Archive.AFusionSyntax

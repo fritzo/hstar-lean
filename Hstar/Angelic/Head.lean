@@ -35,7 +35,7 @@ def headStep : Config → Step Config
   | (.j, x :: y :: args) => .branch (x, args) (y, args)
   | _ => .reject
 
-private theorem within_succ (n : Nat) (c : Config) :
+theorem within_succ_iff_headStep (n : Nat) (c : Config) :
     Within (n + 1) c.1 c.2 ↔
       match headStep c with
       | .accept => n = 0
@@ -87,7 +87,7 @@ theorem winning_iff_within (q : Oracle Config) (n : Nat) (c : Config) :
     · intro h
       cases h
   | succ n ih =>
-    rw [within_succ]
+    rw [within_succ_iff_headStep]
     constructor
     · rintro ⟨_, h⟩
       cases h with

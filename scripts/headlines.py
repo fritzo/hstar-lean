@@ -16,11 +16,22 @@ OUT = ROOT / "Test" / "Headlines.lean"
 SECTIONS = [
     ("Stochastic angelic head search", [
         "Hstar.Angelic.exists_success_pos_iff_nonbottom",
+        "Hstar.Angelic.probe_nonbottom_iff",
         "Hstar.Angelic.scheduledSuccess_doob",
+        "Hstar.Angelic.committor_doob_eq_one",
         "Hstar.Angelic.pathMass_eq_exp",
         "Hstar.Angelic.surprise_attempts_le",
+        "Hstar.Angelic.logarithmic_surprises_polynomial",
         "Hstar.Angelic.attempts_ge_of_mandatory_path",
+        "Hstar.Angelic.divergence_cliff",
+        "Hstar.Angelic.doubling_diverges",
+        "Hstar.Angelic.Winning.actualRestartWork_le",
+        "Hstar.Angelic.probe_restart_finite",
+        "Hstar.Angelic.memo_success_pos_iff",
+        "Hstar.Angelic.shared_tree_attempts",
+        "Hstar.Angelic.shared_memo_two_trials",
         "Hstar.Angelic.pathWork_after_gain",
+        "Hstar.Angelic.adaptiveAttempts_le_of_gain",
     ]),
     ("Locally normalized twists and decision guidance", [
         "Hstar.ReversibleChain.twist_kernel",
@@ -1323,7 +1334,6 @@ def commands():
             "SKJA cast and fixed-point rules",
             "Pomagma source rule coverage",
             "Quoted guards and completed closures",
-            "Stochastic angelic head search",
         }
         if ascii_top:
             yield 'section\nlocal notation "TOP" => Top.top\n'

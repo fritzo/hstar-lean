@@ -12,9 +12,6 @@ checked index of the main results; see the README for their meaning.
 
 /-! ## Stochastic angelic head search -/
 
-section
-local notation "TOP" => Top.top
-
 /--
 info: Hstar.Angelic.exists_success_pos_iff_nonbottom : ∀ (q : Hstar.Angelic.Oracle Hstar.Angelic.Config),
   q.FullSupport →
@@ -32,6 +29,19 @@ info: 'Hstar.Angelic.exists_success_pos_iff_nonbottom' depends on axioms: [prope
 #guard_msgs in
 #print axioms Hstar.Angelic.exists_success_pos_iff_nonbottom
 /--
+info: Hstar.Angelic.probe_nonbottom_iff : ∀ (q : Hstar.Angelic.Oracle Hstar.Angelic.Config),
+  q.FullSupport →
+    ∀ (t : Hstar.Observation.Code),
+      0 < Hstar.Angelic.committor Hstar.Angelic.probeStep q (t, []) ↔ Hstar.Observation.Behavior.ofCode t ≠ ⊥
+-/
+#guard_msgs in
+#check @Hstar.Angelic.probe_nonbottom_iff
+/--
+info: 'Hstar.Angelic.probe_nonbottom_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.probe_nonbottom_iff
+/--
 info: @Hstar.Angelic.scheduledSuccess_doob : ∀ {σ : Type u_1} (step : σ → Hstar.Angelic.Step σ) (q : Hstar.Angelic.Oracle σ)
   (fuel : ℕ) (x : σ),
   0 < Hstar.Angelic.success step q fuel x → Hstar.Angelic.scheduledSuccess step (Hstar.Angelic.doob step q) fuel x = 1
@@ -43,6 +53,18 @@ info: 'Hstar.Angelic.scheduledSuccess_doob' depends on axioms: [propext, Classic
 -/
 #guard_msgs in
 #print axioms Hstar.Angelic.scheduledSuccess_doob
+/--
+info: @Hstar.Angelic.committor_doob_eq_one : ∀ {σ : Type u_1} (step : σ → Hstar.Angelic.Step σ) (q : Hstar.Angelic.Oracle σ)
+  (x : σ),
+  0 < Hstar.Angelic.committor step q x → Hstar.Angelic.committor step (Hstar.Angelic.committorDoob step q) x = 1
+-/
+#guard_msgs in
+#check @Hstar.Angelic.committor_doob_eq_one
+/--
+info: 'Hstar.Angelic.committor_doob_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.committor_doob_eq_one
 /--
 info: Hstar.Angelic.pathMass_eq_exp : ∀ (ds : List (Bool × ℝ)),
   (∀ a ∈ ds, 0 < a.2) → Hstar.Angelic.pathMass ds = Real.exp (-Hstar.Angelic.crossEntropy (List.map Prod.snd ds))
@@ -71,6 +93,26 @@ info: 'Hstar.Angelic.surprise_attempts_le' depends on axioms: [propext, Classica
 #guard_msgs in
 #print axioms Hstar.Angelic.surprise_attempts_le
 /--
+info: Hstar.Angelic.logarithmic_surprises_polynomial : ∀ (routine surprise : List ℝ) {D δ p₀ p C A : ℝ},
+  1 ≤ D →
+    0 ≤ δ →
+      δ ≤ 1 / 2 →
+        0 < p₀ →
+          p₀ ≤ 1 →
+            (∀ r ∈ routine, 1 - δ ≤ r) →
+              (∀ s ∈ surprise, p₀ ≤ s) →
+                routine.prod * surprise.prod ≤ p →
+                  δ * ↑routine.length ≤ C →
+                    ↑surprise.length ≤ A * Real.log D → p⁻¹ ≤ Real.exp (2 * C) * D ^ (A * Real.log p₀⁻¹)
+-/
+#guard_msgs in
+#check @Hstar.Angelic.logarithmic_surprises_polynomial
+/--
+info: 'Hstar.Angelic.logarithmic_surprises_polynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.logarithmic_surprises_polynomial
+/--
 info: Hstar.Angelic.attempts_ge_of_mandatory_path : ∀ (ps : List ℝ) {δ p : ℝ},
   0 < p → p ≤ ps.prod → (∀ a ∈ ps, 0 ≤ a ∧ a ≤ 1 - δ) → ((1 - δ) ^ ps.length)⁻¹ ≤ p⁻¹
 -/
@@ -82,6 +124,120 @@ info: 'Hstar.Angelic.attempts_ge_of_mandatory_path' depends on axioms: [propext,
 #guard_msgs in
 #print axioms Hstar.Angelic.attempts_ge_of_mandatory_path
 /--
+info: @Hstar.Angelic.divergence_cliff : ∀ {η : ℝ} (hη : 0 < η) (hη' : η ≤ 1),
+  have q := Hstar.Angelic.constantOracle η ⋯ hη';
+  Hstar.Angelic.success Hstar.Angelic.headStep q 4 Hstar.Angelic.divergenceExample = 1 - η ∧
+    Hstar.Angelic.runWork Hstar.Angelic.headStep q Hstar.Angelic.divergenceExample = ⊤
+-/
+#guard_msgs in
+#check @Hstar.Angelic.divergence_cliff
+/--
+info: 'Hstar.Angelic.divergence_cliff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.divergence_cliff
+/--
+info: Hstar.Angelic.doubling_diverges : have q :=
+  Hstar.Angelic.constantOracle (1 / 2) Hstar.Angelic.doubling_diverges._proof_1
+    Hstar.Angelic.doubling_diverges._proof_2;
+Hstar.Angelic.success Hstar.Angelic.headStep q 4 Hstar.Angelic.divergenceExample = 1 / 2 ∧
+  Hstar.Angelic.doublingWork Hstar.Angelic.headStep q Hstar.Angelic.divergenceExample = ⊤
+-/
+#guard_msgs in
+#check @Hstar.Angelic.doubling_diverges
+/--
+info: 'Hstar.Angelic.doubling_diverges' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.doubling_diverges
+/--
+info: @Hstar.Angelic.Winning.actualRestartWork_le : ∀ {σ : Type u_1} {step : σ → Hstar.Angelic.Step σ}
+  {q : Hstar.Angelic.Oracle σ} {x : σ} {T : ℕ} {ds : List (Bool × ℝ)},
+  Hstar.Angelic.Winning step q x T ds →
+    0 < Hstar.Angelic.pathMass ds →
+      (Hstar.Angelic.actualRestartWork (fun n => Hstar.Angelic.success step q n x) fun n =>
+          Hstar.Angelic.cappedWork step q n x) ≤
+        ENNReal.ofReal
+          (3 * (32 * ↑T / Hstar.Angelic.pathMass ds) *
+            (1 + Real.log (32 * ↑T / Hstar.Angelic.pathMass ds) / Real.log 2))
+-/
+#guard_msgs in
+#check @Hstar.Angelic.Winning.actualRestartWork_le
+/--
+info: 'Hstar.Angelic.Winning.actualRestartWork_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.Winning.actualRestartWork_le
+/--
+info: Hstar.Angelic.probe_restart_finite : ∀ (q : Hstar.Angelic.Oracle Hstar.Angelic.Config),
+  q.FullSupport →
+    ∀ {t : Hstar.Observation.Code},
+      Hstar.Observation.Behavior.ofCode t ≠ ⊥ →
+        (Hstar.Angelic.actualRestartWork (fun n => Hstar.Angelic.success Hstar.Angelic.probeStep q n (t, [])) fun n =>
+            Hstar.Angelic.cappedWork Hstar.Angelic.probeStep q n (t, [])) <
+          ⊤
+-/
+#guard_msgs in
+#check @Hstar.Angelic.probe_restart_finite
+/--
+info: 'Hstar.Angelic.probe_restart_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.probe_restart_finite
+/--
+info: @Hstar.Angelic.memo_success_pos_iff : ∀ {σ : Type u_1} (step : σ → Hstar.Angelic.Step σ) (q : Hstar.Angelic.Oracle σ),
+  q.FullSupport →
+    ∀ (cached : σ → Bool),
+      (∀ (x : σ), cached x = true → ∀ (n : ℕ), Hstar.Angelic.success step q n x = 0) →
+        ∀ (fuel : ℕ) (x : σ),
+          0 < Hstar.Angelic.success (Hstar.Angelic.memoStep step cached) q fuel x ↔
+            0 < Hstar.Angelic.success step q fuel x
+-/
+#guard_msgs in
+#check @Hstar.Angelic.memo_success_pos_iff
+/--
+info: 'Hstar.Angelic.memo_success_pos_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.memo_success_pos_iff
+/--
+info: Hstar.Angelic.shared_tree_attempts : ∀ (d fuel : ℕ),
+  3 * d + 1 ≤ fuel →
+    ∑' (n : ℕ),
+        (1 -
+            Hstar.Angelic.success Hstar.Angelic.headStep Hstar.Angelic.fairOracle fuel
+              (Hstar.Angelic.sharedJoins d, [])) ^
+          n =
+      2 ^ d
+-/
+#guard_msgs in
+#check @Hstar.Angelic.shared_tree_attempts
+/--
+info: 'Hstar.Angelic.shared_tree_attempts' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.shared_tree_attempts
+/--
+info: Hstar.Angelic.shared_memo_two_trials : ∀ (choose : ℕ → Bool) (q : Hstar.Angelic.Oracle Hstar.Angelic.Config) (d : ℕ),
+  Hstar.Angelic.trialResult Hstar.Angelic.headStep choose (3 * d + 3) (Hstar.Angelic.sharedJoins d, [])
+        (Hstar.Angelic.sharedJoins d, []) =
+      Hstar.Angelic.TrialResult.accepted ∨
+    Hstar.Angelic.trialResult Hstar.Angelic.headStep choose (3 * d + 3) (Hstar.Angelic.sharedJoins d, [])
+          (Hstar.Angelic.sharedJoins d, []) =
+        Hstar.Angelic.TrialResult.rejected (Hstar.Angelic.sharedBottom, []) ∧
+      Hstar.Angelic.Refutes Hstar.Angelic.headStep (Hstar.Angelic.sharedBottom, []) 3 ∧
+        Hstar.Angelic.success (Hstar.Angelic.memoStep Hstar.Angelic.headStep Hstar.Angelic.sharedCache) q (3 * d + 1)
+            (Hstar.Angelic.sharedJoins d, []) =
+          1
+-/
+#guard_msgs in
+#check @Hstar.Angelic.shared_memo_two_trials
+/--
+info: 'Hstar.Angelic.shared_memo_two_trials' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.shared_memo_two_trials
+/--
 info: Hstar.Angelic.pathWork_after_gain : ∀ (charge before after gain : ℝ),
   gain = before - after → charge * Real.exp after = Real.exp (-gain) * (charge * Real.exp before)
 -/
@@ -92,7 +248,19 @@ info: 'Hstar.Angelic.pathWork_after_gain' depends on axioms: [propext, Classical
 -/
 #guard_msgs in
 #print axioms Hstar.Angelic.pathWork_after_gain
-end
+/--
+info: Hstar.Angelic.adaptiveAttempts_le_of_gain : ∀ (P : ℕ → ℝ) (H : ℝ) (gain : ℕ → ℝ),
+  (∀ (j : ℕ), P j ≤ 1) →
+    (∀ (j : ℕ), Real.exp (gain j - H) ≤ P j) →
+      Hstar.Angelic.adaptiveAttempts P ≤ Hstar.Angelic.adaptiveAttempts fun j => Real.exp (gain j - H)
+-/
+#guard_msgs in
+#check @Hstar.Angelic.adaptiveAttempts_le_of_gain
+/--
+info: 'Hstar.Angelic.adaptiveAttempts_le_of_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.adaptiveAttempts_le_of_gain
 
 /-! ## Locally normalized twists and decision guidance -/
 

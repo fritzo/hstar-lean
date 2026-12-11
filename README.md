@@ -56,6 +56,10 @@ search pruning soundness ([search-soundness.md](doc/search-soundness.md)),
 and open tasks ([todo.md](doc/todo.md))—is indexed in the generated
 [module index](doc/module-index.md).
 
+The [stochastic angelic search theory](doc/angelic-search.md) connects
+head rollouts to contextual solvability and gives quantitative bounds for
+decision guidance, universal restarts, and shared rejection memoization.
+
 ## Calculus and semantic scope
 
 ```text
