@@ -81,7 +81,7 @@ theorem coanalytic_reduces_to_tableIndex {P : Nat → Prop} (h : Coanalytic P) :
   exact ⟨fun n => f (r n), hf.comp hr, fun n => (hred (r n)).trans (hAcc n).symm⟩
 
 open JointOracle in
-private theorem sameObservationsIndex_arith :
+theorem sameObservationsIndex_arith :
     Arithmetical fun _ (p : Nat × Nat) => sameObservationsIndex p.1 p.2 :=
   ((convergence_arith (primrec_applyListIndex.comp (Primrec.fst.comp Primrec.fst) Primrec.snd)).iff
     (convergence_arith (primrec_applyListIndex.comp (Primrec.snd.comp Primrec.fst) Primrec.snd))).all

@@ -370,6 +370,7 @@ public import Hstar.ObservationContinuity
 public import Hstar.OptimizedAbstraction
 public import Hstar.Oracle.ArithmeticFormula
 public import Hstar.Oracle.ArithmeticWitness
+public import Hstar.Oracle.CodeIndex
 public import Hstar.Oracle.CodeObstruction
 public import Hstar.Oracle.CompletedApplication
 public import Hstar.Oracle.CompletedCast
@@ -387,6 +388,7 @@ public import Hstar.Oracle.GuardedExport
 public import Hstar.Oracle.Joint
 public import Hstar.Oracle.JointArithmetic
 public import Hstar.Oracle.Norm
+public import Hstar.Oracle.OrderCode
 public import Hstar.Oracle.QLess
 public import Hstar.Oracle.QLessArithmetic
 public import Hstar.Oracle.QLessCertificates
@@ -398,7 +400,9 @@ public import Hstar.Oracle.Reduction
 public import Hstar.Oracle.Saturation
 public import Hstar.Oracle.Semi
 public import Hstar.Oracle.Semiset
+public import Hstar.Oracle.SemisetCheck
 public import Hstar.Oracle.SemisetClosure
+public import Hstar.Oracle.SemisetLimit
 public import Hstar.Oracle.SemisetOperations
 public import Hstar.Oracle.Strength
 public import Hstar.Oracle.Subtest

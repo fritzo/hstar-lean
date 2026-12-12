@@ -16967,6 +16967,126 @@ info: 'Hstar.Semiset.compareCode_spec' depends on axioms: [propext, Classical.ch
 #guard_msgs in
 #print axioms Hstar.Semiset.compareCode_spec
 /--
+info: Hstar.Semiset.checked_isClosure : Hstar.Observation.OTerm.IsClosure (Hstar.QLess.approx Hstar.QLess.qlessTable)
+  Hstar.Semiset.checked
+-/
+#guard_msgs in
+#check @Hstar.Semiset.checked_isClosure
+/--
+info: 'Hstar.Semiset.checked_isClosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.checked_isClosure
+/--
+info: @Hstar.Semiset.checked_spec : ∀ {x : Hstar.Observation.OTerm} {s : Set Hstar.Term},
+  Hstar.Semiset.sem x = Hstar.Semiset.pack s →
+    Hstar.Semiset.sem (Hstar.Semiset.checked.app x) =
+      if Hstar.Semiset.mixed s then Hstar.Observation.Completion.embed ⊤
+      else Hstar.Semiset.pack (Hstar.Semiset.saturate s)
+-/
+#guard_msgs in
+#check @Hstar.Semiset.checked_spec
+/--
+info: 'Hstar.Semiset.checked_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.checked_spec
+/--
+info: @Hstar.Semiset.checked_nonempty : ∀ {x : Hstar.Observation.OTerm} {s : Set Hstar.Term} {t : Hstar.Term},
+  Hstar.Semiset.sem x = Hstar.Semiset.pack s →
+    t ∈ s →
+      ¬Hstar.Semiset.mixed s →
+        Hstar.Semiset.sem (Hstar.Semiset.checked.app x) = Hstar.Semiset.name (Hstar.Algebra.denote t)
+-/
+#guard_msgs in
+#check @Hstar.Semiset.checked_nonempty
+/--
+info: 'Hstar.Semiset.checked_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.checked_nonempty
+/--
+info: @Hstar.Semiset.Index.view_mono : ∀ {α β : Type} (g : Hstar.Semiset.Index α) {g' : Hstar.Semiset.Index β} {m : α → β},
+  g.Extends g' m → ∀ (i : α), g.view i ≤ g'.view (m i)
+-/
+#guard_msgs in
+#check @Hstar.Semiset.Index.view_mono
+/--
+info: 'Hstar.Semiset.Index.view_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.Index.view_mono
+/--
+info: @Hstar.Semiset.Index.merge_view : ∀ {α β : Type} (g : Hstar.Semiset.Index α) (g' : Hstar.Semiset.Index β) (m : α → β),
+  (∀ (t : Hstar.Term), g'.lookup t = Option.map m (g.lookup t)) → ∀ (j : β), g'.view j = ⨆ i, ⨆ (_ : m i = j), g.view i
+-/
+#guard_msgs in
+#check @Hstar.Semiset.Index.merge_view
+/--
+info: 'Hstar.Semiset.Index.merge_view' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.Index.merge_view
+/--
+info: @Hstar.Semiset.Index.limit_iff : ∀ {α ι : Type} (stage : ι → Hstar.Semiset.Index α) (key : ι → α)
+  (x : Hstar.Observation.Behavior),
+  (∀ (n : ι), (stage n).value (key n) = x) →
+    (⨆ n, (stage n).view (key n) = Hstar.Semiset.name x ↔
+      ∀ (t : Hstar.Term), Hstar.Algebra.denote t = x → ∃ n, (stage n).lookup t = some (key n))
+-/
+#guard_msgs in
+#check @Hstar.Semiset.Index.limit_iff
+/--
+info: 'Hstar.Semiset.Index.limit_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.Index.limit_iff
+/--
+info: Hstar.Semiset.pack_pure_iff : ∀ (s : Set Hstar.Term),
+  (∃ b, Hstar.Semiset.pack s = Hstar.Observation.Completion.embed b) ↔
+    REPred fun n => ∃ t, Hstar.PartrecCompiler.encodeTerm t = n ∧ t ∈ s
+-/
+#guard_msgs in
+#check @Hstar.Semiset.pack_pure_iff
+/--
+info: 'Hstar.Semiset.pack_pure_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.pack_pure_iff
+/--
+info: @Hstar.Semiset.class_not_re : ∀ {x : Hstar.Observation.Behavior},
+  x ≠ ⊤ → ¬REPred fun n => ∃ t, Hstar.PartrecCompiler.encodeTerm t = n ∧ Hstar.Algebra.denote t = x
+-/
+#guard_msgs in
+#check @Hstar.Semiset.class_not_re
+/--
+info: 'Hstar.Semiset.class_not_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.class_not_re
+/--
+info: Hstar.Semiset.bounds_le_iff : ∀ (x y : Hstar.Observation.Behavior),
+  Hstar.Semiset.bounds x ≤ Hstar.Semiset.bounds y ↔ x = y
+-/
+#guard_msgs in
+#check @Hstar.Semiset.bounds_le_iff
+/--
+info: 'Hstar.Semiset.bounds_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.bounds_le_iff
+/--
+info: Hstar.Semiset.pack_inf_counterexample : Hstar.Semiset.pack ({Hstar.Term.s} ∩ {Hstar.Term.k}) ≠
+  Hstar.Semiset.pack {Hstar.Term.s} ⊓ Hstar.Semiset.pack {Hstar.Term.k}
+-/
+#guard_msgs in
+#check @Hstar.Semiset.pack_inf_counterexample
+/--
+info: 'Hstar.Semiset.pack_inf_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.pack_inf_counterexample
+/--
 info: Hstar.JointOracle.meaning_normFromQLess : Hstar.QLess.meaning Hstar.QLess.qlessTable Hstar.JointOracle.normFromQLess =
   Hstar.Norm.meaning Hstar.Observation.OTerm.oracle
 -/

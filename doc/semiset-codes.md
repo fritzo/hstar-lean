@@ -77,3 +77,84 @@ identity and composition. Quoting a completed semiset again requires a
 choice of language for the next level. The present names classify pure
 behaviors. The [canonical alternative](quoting-oracle.md) retains its
 existing iterated quotation laws.
+
+## What to store in the prover
+
+An equality graph (e-graph) already gives each represented term a handle
+for its equivalence class. Use one unary function from the current object
+handle to a code handle. If the types of handles are distinct, the code
+handle can be a tagged copy of the object handle. The existing application
+index supplies the operands and result of a known application. An
+additional table listing every pair of equivalent spellings is unnecessary.
+
+[`CodeIndex.lean`](../Hstar/Oracle/CodeIndex.lean) models a partial
+lookup. `Index.value` gives the semantic interpretation used in the
+soundness proof. The implementation need not compute it. `Index.view`
+is the mathematical inverse image of one handle, packed as a semiset.
+The following statements separate the current view from the ideal name.
+
+- One successful lookup suffices for `eval_view` and `cast_view`.
+  Evaluation gives the underlying pure behavior. Ideal saturation gives
+  its full name. `application` uses a single witnessed application.
+- `view_mono` handles insertions and merges. With merges alone,
+  `merge_view` proves that the new view is exactly the join of the old
+  views redirected to that handle.
+- `limit_iff` gives the exact completeness condition for any sequence
+  of sound views tracking the same behavior. Each spelling has to
+  appear at some stage. Soundness alone does not imply this condition.
+
+### A hard limit on local growth
+
+[`SemisetLimit.lean`](../Hstar/Oracle/SemisetLimit.lean) shows that
+`pack S` has a pure realizer exactly when `S` is recursively enumerable,
+meaning that an ordinary algorithm can list its members (`pack_pure_iff`).
+For a set defined by a property of denotations this forces the property
+to be upward closed (`upward_of_pure`). Suppose the property holds at
+`x` and `x` lies below `y`. Construct a self-referential term that
+returns `x` joined with `y` if its own syntax is listed, and just `x`
+otherwise. If absent it denotes `x`, forcing it to be listed. When
+listed it denotes `y`, proving the property there.
+
+Consequently, for **every behavior other than the greatest one** the
+entire class of its spellings is not recursively enumerable
+(`class_not_re`). An ordinary effective forward search can enumerate a
+sound proof-relative class. It cannot eventually cover every spelling
+of even the identity while staying sound for contextual equality.
+The exact expansion theorem uses the comparison oracle. No exception
+for the greatest behavior is claimed in either direction.
+
+## Two policies for information that has not settled
+
+**Retain alternatives or reject a witnessed conflict.**
+[`SemisetCheck.lean`](../Hstar/Oracle/SemisetCheck.lean) adds an
+optional second closure `checked`. It compares two independently chosen
+members of the same semiset. Inequivalence of pure terms is arithmetical,
+so a separate positive comparison query can witness it. This query is
+chosen by existence. An ordinary prover can instead use proved
+inequalities and leave unresolved pairs alone. Two distinct current
+handles alone do not prove inequivalence.
+
+On every represented packed input, `checked_spec` gives exactly the
+greatest behavior if some pair has unequal denotations, and ordinary
+saturation otherwise. The empty input stays empty. By `checked_nonempty`
+a nonempty consistent input becomes the full name of any of its members.
+This gives the dissertation's rejection policy on semisets of complete
+trees. The earlier obstruction to classifying all closure fixed points
+still matters outside that domain.
+
+**Keep one-sided information.**
+[`OrderCode.lean`](../Hstar/Oracle/OrderCode.lean) represents a behavior
+by two sets of syntax trees, those known below it and those known above
+it. An order-aware prover can query its existing order index in either
+direction. `probe_stage` checks each lookup against an arbitrary comparison
+table. The lower set alone suffices for evaluation at the ideal limit.
+The two sets together give incomparable names for distinct behaviors
+(`bounds_le_iff`). Intersect the two sets of trees and include the seed
+to recover the equality view at each stage (`staged_bounds`).
+
+The order of operations matters. By `pack_inf_counterexample`, even the
+disjoint singleton sets containing the primitive combinators `S` and
+`K` have packed representations with a nonbottom common lower bound,
+the box containing bottom. Intersecting the completed values would retain
+that extra partial observation. Query both directions on the **same**
+tree before emitting it.
