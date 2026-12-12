@@ -7,23 +7,19 @@ Never change these directions.
 ## Extensional quotation and comparison
 
 See the [sequent programme](quotation-sequents.md) for the target
-language, candidate laws and cost criteria. Prioritize representative
-independence, learning and quotation rules. The two finite evidence
-questions can proceed independently.
+language, candidate laws and cost criteria.
 
-- **Q2. Relative learning.** Lift [finite derivations](semiset-codes.md#learning-from-a-growing-theory)
-  to a fair E-graph run with insertions and merges.
-- **Q3. Oracle limits.** Test [failure of continuity](quoting-oracle.md#open-targets-for-finite-evidence)
-  of the comparison rule on a growing sequence of sound tables.
-- **Q4. Quotation sequents.** Find a small [unary interface](quotation-sequents.md#a-small-interface-to-test).
-  Characterize what its rules determine about partial views and full names.
-- **Q5. Comparison fusion.** Prove [elimination laws](quotation-sequents.md#fusion-candidates-for-qless)
-  for nested queries and joins. Separate E-graph consequences from
-  valid directed reductions.
-- **Q6. Finite support.** Exhibit a useful family of comparisons with a
-  finite basis of observations or refute a proposed basis.
-- **Q7. Independence.** Test candidate sequents against smaller bases
-  by derivations or countermodels. Track the cost of each usable direction.
+- **Q4. Partial quotation.** Find local guards ensuring that a comparison
+  at a partial table respects all known E-class merges. Determine which
+  [quotation rules](quotation-sequents.md#what-the-laws-determine)
+  can be implemented using only unary handles and existing lookups.
+- **Q5. Comparison fusion.** Identify [elimination laws](quotation-sequents.md#fusion-candidates-for-qless)
+  that remain valid under open reduction and shared substitutions.
+  Establish the verdict hypotheses by syntactic or type rules.
+- **Q7. Independence.** Does adding the quoted application equation
+  to introduction, evaluation and order reflection suffice to characterize
+  full names among packed candidates? Test for a countermodel and
+  compare the cost of the usable inference directions.
 
 ## A simpler recursive definition of A
 

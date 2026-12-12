@@ -2,7 +2,8 @@
 
 This is a research programme for Lean. The intended applications are
 Pomagma's E-graph inference engine and its AffineStore reducer. The
-examples below specify mathematical targets for future proofs. See the [open milestones](todo.md#extensional-quotation-and-comparison).
+checked results below concern denotations. The [open milestones](todo.md#extensional-quotation-and-comparison)
+concern their use in inference and reduction.
 
 The [A combinator paper](../papers/acombinator/main.tex) separates a
 semantic characterization from derived laws that make inference useful.
@@ -87,12 +88,44 @@ qapp(q(f), q(x)) = q(f x)
 q(x) <= q(y)  iff  x = y
 ```
 
-Ask which laws characterize quotation up to the observations available
-to a client. Evaluation alone admits many choices of spelling. A
-singleton can agree with a full name on every extensional consumer
-while an exact syntax membership test separates them. A uniqueness
-claim for full names needs additional hypotheses such as saturation
-and soundness of the represented spelling set.
+### What the laws determine
+
+[QuotationRules.lean](../Hstar/Oracle/QuotationRules.lean) distinguishes
+two specifications. Let `[t]` denote the behavior of tree `t` and let
+`atom(t)` be its boxed free code. Assume every candidate `q(x)` is a
+packed set of trees. Within that domain `names_iff` proves that the
+following two rules together characterize the full name exactly.
+
+```text
+                         |- atom(t) <= q([t])
+atom(t) <= q(x)          |- [t] = x
+```
+
+The first rule supplies every correct spelling because `q` is a
+function of behavior. The second excludes every incorrect spelling.
+The order test on the left is just membership by `atom_le_iff`.
+It can be interpreted by lookup of a supplied tree. A new stored
+membership relation is unnecessary. This argument uses packedness
+to recover the whole value from its atoms. It leaves arbitrary
+elements of the completion unclassified.
+
+**A counterexample to weakening the second rule.** Add the same fixed
+tree denoting bottom to every full name. This preserves introduction
+(`extra_seed`), evaluation (`extra_eval`) and reflection of equality
+from code order (`extra_flat`). Evaluation joins in bottom, which
+changes nothing. Every behavior has another spelling distinct from
+the added tree, so inclusion still forces equality. Yet the modified
+name of identity contains a wrong tree (`extra_ne_name`). The example
+makes no assertion about preservation of quoted application.
+
+**The partial specification.** By `represents_iff_consumers`, agreement
+with the full name for every extensional consumer characterizes exactly
+the nonempty sound samples. The single test of consuming the sample
+with `expand` already suffices (`represents_iff_expand`). This is a
+semantic test using the full oracle. For an incremental prover the
+cheaper proof obligation is to exhibit one spelling and maintain
+soundness under each insertion and merge. See
+[representative independence](semiset-codes.md#when-one-representative-suffices).
 
 For partial E-classes, require a successful lookup for evaluation and
 a known application entry for quoted application. Use
@@ -115,7 +148,7 @@ left side pure. [QLess.lean](../Hstar/Oracle/QLess.lean) proves
 Write `I` for identity (success), `BOT` for the least behavior (failure),
 `TOP` for the greatest behavior, `K b` for the constant program returning
 `b`, and `join` for least upper bound. On the two verdicts, application
-implements conjunction (`and`). Start with these targets.
+implements conjunction (`and`). The following laws guide rule selection.
 
 ```text
 L(BOT,m) = I
@@ -127,14 +160,26 @@ L(join(a,b),m) = and(L(a,m), L(b,m))
 LESS a b, L(b,m) = I |- L(a,m) = I
 ```
 
-Pure reflection follows from `QLess.QLESS_const`. Seek derived laws
-that eliminate calls, starting with `QLess.QLESS_query`. For example,
-if `m` returns the verdict of another query, comparing `I` with its
-result should give exactly that verdict. Look for specializations of
-the three-variable laws to fixed left operands and common program
-constructors. Test false variants too. A join on the right can cover
-observations contributed by two incomparable behaviors even when neither
-alone suffices.
+Pure reflection follows from `QLess.QLESS_const`.
+[QLessFusion.lean](../Hstar/Oracle/QLessFusion.lean) defines
+`test R a m` for a table `R`, pure behavior `a` and oracle term `m`.
+It compares `a` to the meaning of `m` at `R`. By `test_step` a lookup
+of the corresponding query uses **the next table** `step R`.
+At the least fixed point `test_true` identifies the test with an
+ordinary query. Soundness of a partial table alone does not license
+replacing that next table by the current one.
+
+- `test_bot`, `test_const`, `test_join_left` and `test_anti` give
+  the bottom, constant, left join and order laws above.
+- `nested_query` eliminates the outer query in a comparison of `I`
+  with another query. In the more general `test_verdict` the inner
+  term only needs to return one of the two verdicts. A term returning
+  `TOP` on malformed inputs would need a guard.
+- `test_and` and `test_or` extend the elimination to application
+  and join of two verdicts. The verdict hypotheses matter.
+  `right_join_counterexample` uses the incomparable free codes of
+  the primitive combinators `S` and `K`. Their join lies below the
+  join of the two constant results but below neither result alone.
 
 An E-graph can propagate in several directions. For AffineStore, look
 for a directed rewrite that removes a query or a constructor, preserves

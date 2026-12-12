@@ -17120,6 +17120,290 @@ info: 'Hstar.Semiset.expand_limit_iff' depends on axioms: [propext, Classical.ch
 #guard_msgs in
 #print axioms Hstar.Semiset.expand_limit_iff
 /--
+info: @Hstar.Forward.Derives.sound : ∀ {α : Type} {rules : Hstar.Forward.Rules α} {base model : Set α} {p : α},
+  Hstar.Forward.Derives rules base p →
+    base ⊆ model → (∀ (F : Finset α) (q : α), rules F q → (∀ r ∈ F, r ∈ model) → q ∈ model) → p ∈ model
+-/
+#guard_msgs in
+#check @Hstar.Forward.Derives.sound
+/--
+info: 'Hstar.Forward.Derives.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Forward.Derives.sound
+/--
+info: @Hstar.Forward.derives_iUnion : ∀ {α : Type} {rules : Hstar.Forward.Rules α} {axioms : ℕ → Set α},
+  Monotone axioms →
+    ∀ (p : α), Hstar.Forward.Derives rules (⋃ n, axioms n) p ↔ ∃ n, Hstar.Forward.Derives rules (axioms n) p
+-/
+#guard_msgs in
+#check @Hstar.Forward.derives_iUnion
+/--
+info: 'Hstar.Forward.derives_iUnion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Forward.derives_iUnion
+/--
+info: @Hstar.Forward.Fair.eventually : ∀ {α : Type} {rules : Hstar.Forward.Rules α} {axioms facts : ℕ → Set α},
+  Hstar.Forward.Fair rules axioms facts → ∀ {p : α}, Hstar.Forward.Derives rules (⋃ n, axioms n) p → ∃ n, p ∈ facts n
+-/
+#guard_msgs in
+#check @Hstar.Forward.Fair.eventually
+/--
+info: 'Hstar.Forward.Fair.eventually' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Forward.Fair.eventually
+/--
+info: @Hstar.Semiset.Index.fair_limit : ∀ {β : Type} (g : ℕ → Hstar.Semiset.Index β) (key : ℕ → β) (t : Hstar.Term),
+  (∀ (n : ℕ), (g n).lookup t = some (key n)) →
+    ∀ {rules : Hstar.Forward.Rules (Hstar.Term × Hstar.Term)} {axioms : ℕ → Set (Hstar.Term × Hstar.Term)},
+      (Hstar.Forward.Fair rules axioms fun n => (g n).known) →
+        (∀ (u : Hstar.Term),
+            Hstar.Algebra.denote u = Hstar.Algebra.denote t → Hstar.Forward.Derives rules (⋃ n, axioms n) (t, u)) →
+          ⨆ n, (g n).view (key n) = Hstar.Semiset.name (Hstar.Algebra.denote t)
+-/
+#guard_msgs in
+#check @Hstar.Semiset.Index.fair_limit
+/--
+info: 'Hstar.Semiset.Index.fair_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.Index.fair_limit
+/--
+info: Hstar.QLess.round_strict : ⋃ n, Hstar.QLess.round n ⊂ Hstar.QLess.qlessTable
+-/
+#guard_msgs in
+#check @Hstar.QLess.round_strict
+/--
+info: 'Hstar.QLess.round_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.round_strict
+/--
+info: Hstar.QLess.step_iUnion_ne : Hstar.QLess.step (⋃ n, Hstar.QLess.round n) ≠ ⋃ n, Hstar.QLess.step (Hstar.QLess.round n)
+-/
+#guard_msgs in
+#check @Hstar.QLess.step_iUnion_ne
+/--
+info: 'Hstar.QLess.step_iUnion_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.step_iUnion_ne
+/--
+info: Hstar.QLess.no_finite_support : ∃ R ⊆ Hstar.QLess.qlessTable,
+  ∃ p ∈ Hstar.QLess.step R, ∀ (F : Hstar.QLess.Sub R), p ∉ Hstar.QLess.step ↑↑F
+-/
+#guard_msgs in
+#check @Hstar.QLess.no_finite_support
+/--
+info: 'Hstar.QLess.no_finite_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.no_finite_support
+/--
+info: Hstar.QLess.expand_step : ∀ (R : Hstar.QLess.Table) (t : Hstar.Term),
+  Hstar.QLess.meaning (Hstar.QLess.step R)
+      (Hstar.Semiset.expand.app (Hstar.Observation.OTerm.const (Hstar.PlotkinFlat.quote t))) =
+    Hstar.Semiset.name (Hstar.Algebra.denote t)
+-/
+#guard_msgs in
+#check @Hstar.QLess.expand_step
+/--
+info: 'Hstar.QLess.expand_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.expand_step
+/--
+info: Hstar.QLess.finite_support : ∀ (R : Hstar.QLess.Table) (a : Hstar.Observation.OTerm),
+  (Set.range fun F => Hstar.Observation.OTerm.interp (Hstar.QLess.approx R F) a).Finite →
+    ∃ F, Hstar.QLess.meaning R a = Hstar.QLess.meaning (↑↑F) a
+-/
+#guard_msgs in
+#check @Hstar.QLess.finite_support
+/--
+info: 'Hstar.QLess.finite_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.finite_support
+/--
+info: Hstar.QLess.semi_support : ∀ (R : Hstar.QLess.Table) (a : Hstar.Observation.OTerm),
+  ∃ F,
+    Hstar.QLess.meaning R ((Hstar.Observation.OTerm.const Hstar.Observation.Behavior.rawSemi).app a) =
+      Hstar.QLess.meaning (↑↑F) ((Hstar.Observation.OTerm.const Hstar.Observation.Behavior.rawSemi).app a)
+-/
+#guard_msgs in
+#check @Hstar.QLess.semi_support
+/--
+info: 'Hstar.QLess.semi_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.semi_support
+/--
+info: Hstar.QLess.bool_support : ∀ (R : Hstar.QLess.Table) (a : Hstar.Observation.OTerm),
+  ∃ F,
+    Hstar.QLess.meaning R ((Hstar.Observation.OTerm.const Hstar.Observation.Behavior.boolCast).app a) =
+      Hstar.QLess.meaning (↑↑F) ((Hstar.Observation.OTerm.const Hstar.Observation.Behavior.boolCast).app a)
+-/
+#guard_msgs in
+#check @Hstar.QLess.bool_support
+/--
+info: 'Hstar.QLess.bool_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.bool_support
+/--
+info: Hstar.Semiset.represents_iff_consumers : ∀ (s : Set Hstar.Term) (x : Hstar.Observation.Behavior),
+  Hstar.Semiset.Represents s x ↔
+    ∀ (f : Hstar.Observation.Completion),
+      Hstar.Semiset.Extensional f → (Hstar.Semiset.pack s).app f = (Hstar.Semiset.name x).app f
+-/
+#guard_msgs in
+#check @Hstar.Semiset.represents_iff_consumers
+/--
+info: 'Hstar.Semiset.represents_iff_consumers' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.represents_iff_consumers
+/--
+info: Hstar.Semiset.names_iff : ∀ (q : Hstar.Observation.Behavior → Set Hstar.Term),
+  Hstar.Semiset.names q = Hstar.Semiset.name ↔
+    (∀ (t : Hstar.Term),
+        Hstar.Observation.Completion.embed (Hstar.PlotkinFlat.quote t).box ≤
+          Hstar.Semiset.names q (Hstar.Algebra.denote t)) ∧
+      ∀ (t : Hstar.Term) (x : Hstar.Observation.Behavior),
+        Hstar.Observation.Completion.embed (Hstar.PlotkinFlat.quote t).box ≤ Hstar.Semiset.names q x →
+          Hstar.Algebra.denote t = x
+-/
+#guard_msgs in
+#check @Hstar.Semiset.names_iff
+/--
+info: 'Hstar.Semiset.names_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.names_iff
+/--
+info: Hstar.Semiset.extra_seed : ∀ (t : Hstar.Term),
+  Hstar.Observation.Completion.embed (Hstar.PlotkinFlat.quote t).box ≤
+    Hstar.Semiset.names Hstar.Semiset.extra (Hstar.Algebra.denote t)
+-/
+#guard_msgs in
+#check @Hstar.Semiset.extra_seed
+/--
+info: 'Hstar.Semiset.extra_seed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.extra_seed
+/--
+info: Hstar.Semiset.extra_eval : ∀ (x : Hstar.Observation.Behavior),
+  (Hstar.Semiset.names Hstar.Semiset.extra x).app (Hstar.Observation.Completion.embed Hstar.Quoting.EVAL) =
+    Hstar.Observation.Completion.embed x
+-/
+#guard_msgs in
+#check @Hstar.Semiset.extra_eval
+/--
+info: 'Hstar.Semiset.extra_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.extra_eval
+/--
+info: Hstar.Semiset.extra_flat : ∀ (x y : Hstar.Observation.Behavior),
+  Hstar.Semiset.names Hstar.Semiset.extra x ≤ Hstar.Semiset.names Hstar.Semiset.extra y ↔ x = y
+-/
+#guard_msgs in
+#check @Hstar.Semiset.extra_flat
+/--
+info: 'Hstar.Semiset.extra_flat' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.extra_flat
+/--
+info: Hstar.Semiset.extra_ne_name : Hstar.Semiset.names Hstar.Semiset.extra ≠ Hstar.Semiset.name
+-/
+#guard_msgs in
+#check @Hstar.Semiset.extra_ne_name
+/--
+info: 'Hstar.Semiset.extra_ne_name' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.extra_ne_name
+/--
+info: Hstar.QLess.test_step : ∀ (R : Hstar.QLess.Table) (t : Hstar.Term) (m : Hstar.Observation.OTerm),
+  Hstar.QLess.meaning (Hstar.QLess.step R)
+      (Hstar.QLess.ask (Hstar.PlotkinFlat.quote t) (Hstar.PlotkinFlat.quote m.abs)) =
+    Hstar.QLess.test R (Hstar.Algebra.denote t) m
+-/
+#guard_msgs in
+#check @Hstar.QLess.test_step
+/--
+info: 'Hstar.QLess.test_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.test_step
+/--
+info: Hstar.QLess.test_join_left : ∀ (R : Hstar.QLess.Table) (a b : Hstar.Observation.Behavior) (m : Hstar.Observation.OTerm),
+  Hstar.QLess.test R (a ⊔ b) m = (Hstar.QLess.test R a m).app (Hstar.QLess.test R b m)
+-/
+#guard_msgs in
+#check @Hstar.QLess.test_join_left
+/--
+info: 'Hstar.QLess.test_join_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.test_join_left
+/--
+info: Hstar.QLess.nested_query : ∀ (a b : Hstar.Term),
+  Hstar.QLess.QLESS (Hstar.PlotkinFlat.quote Hstar.Term.identity)
+      (Hstar.PlotkinFlat.quote (Hstar.QLess.ask (Hstar.PlotkinFlat.quote a) (Hstar.PlotkinFlat.quote b)).abs) =
+    Hstar.QLess.QLESS (Hstar.PlotkinFlat.quote a) (Hstar.PlotkinFlat.quote b)
+-/
+#guard_msgs in
+#check @Hstar.QLess.nested_query
+/--
+info: 'Hstar.QLess.nested_query' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.nested_query
+/--
+info: @Hstar.QLess.test_and : ∀ {R : Hstar.QLess.Table} {m n : Hstar.Observation.OTerm} {P Q : Prop},
+  Hstar.QLess.meaning R m = Hstar.QLess.verdict P →
+    Hstar.QLess.meaning R n = Hstar.QLess.verdict Q →
+      Hstar.QLess.test R Hstar.Plotkin.idB (m.app n) = Hstar.QLess.verdict (P ∧ Q)
+-/
+#guard_msgs in
+#check @Hstar.QLess.test_and
+/--
+info: 'Hstar.QLess.test_and' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.test_and
+/--
+info: @Hstar.QLess.test_or : ∀ {R : Hstar.QLess.Table} {m n : Hstar.Observation.OTerm} {P Q : Prop},
+  Hstar.QLess.meaning R m = Hstar.QLess.verdict P →
+    Hstar.QLess.meaning R n = Hstar.QLess.verdict Q →
+      Hstar.QLess.test R Hstar.Plotkin.idB (m.joinTerm n) = Hstar.QLess.verdict (P ∨ Q)
+-/
+#guard_msgs in
+#check @Hstar.QLess.test_or
+/--
+info: 'Hstar.QLess.test_or' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.test_or
+/--
+info: Hstar.QLess.right_join_counterexample : ∀ (R : Hstar.QLess.Table),
+  ∃ a b c,
+    Hstar.QLess.test R a (Hstar.Observation.OTerm.const (b ⊔ c)) ≠
+      Hstar.QLess.test R a (Hstar.Observation.OTerm.const b) ⊔ Hstar.QLess.test R a (Hstar.Observation.OTerm.const c)
+-/
+#guard_msgs in
+#check @Hstar.QLess.right_join_counterexample
+/--
+info: 'Hstar.QLess.right_join_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.right_join_counterexample
+/--
 info: Hstar.Semiset.checked_isClosure : Hstar.Observation.OTerm.IsClosure (Hstar.QLess.approx Hstar.QLess.qlessTable)
   Hstar.Semiset.checked
 -/

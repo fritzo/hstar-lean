@@ -130,49 +130,49 @@ the identity on success and bottom on failure. A single trace with the
 greatest behavior as argument detects success. Conversely, `QLess.semidecide`
 uses a single comparison query for each input.
 
-## Open targets for finite evidence
+## Finite evidence and oracle limits
 
-The [sequent programme](quotation-sequents.md) asks which comparison
-laws give useful finite proofs. Distinguish two limit questions.
+**Using answers.** For an increasing sequence of tables,
+[`QLess.meaning_iUnion`](../Hstar/Oracle/SemisetLearning.lean) proves
+that the meaning of each fixed oracle term at the union is the
+supremum of its stage meanings. Each finite subtable fits in one
+stage. This gives the [limit of partial names](semiset-codes.md#learning-from-a-growing-theory).
 
-- **Using answers.** For increasing sequences of tables,
-  [`QLess.meaning_iUnion`](../Hstar/Oracle/SemisetLearning.lean) proves that the meaning
-  of each fixed oracle term at their union is the supremum of its
-  stage meanings. Each finite subtable used in the definition of
-  `QLess.meaning` fits in one stage. Apply this to
-  [learning a code](semiset-codes.md#learning-from-a-growing-theory).
-- **Justifying answers.** By [QLess.Follows](../Hstar/Oracle/QLessInduction.lean)
-  each observation of the pure left side must be covered by a successful
-  observation of the right program using some finite subtable. The
-  subtable can depend on the observation. One comparison may have no
-  common finite witness.
+**Justifying answers.** By [`QLess.Follows`](../Hstar/Oracle/QLessInduction.lean)
+each observation of the pure left side must be covered by a successful
+observation of the right program using some finite subtable. The
+subtable can depend on the observation.
 
-To test the second claim, use
-[`query_mem_step_iff`](../Hstar/Oracle/QLessTrees.lean) with a computable
-predecessor relation in which zero has every positive integer as a
-child. Let one be a leaf and each integer above one have just its
-immediate predecessor as child. Start with the empty table `R 0` and
-set `R (n+1) = QLess.step (R n)`. By monotonicity these tables should
-grow inside the true table. Prove by induction that the query for a
-positive integer `k` belongs to `R n` exactly when `k <= n`. This route
-avoids a separate proof that the query encoding is injective.
+[QLessContinuity.lean](../Hstar/Oracle/QLessContinuity.lean) separates
+these two operations. Write `round 0` for the empty table and
+`round (n+1)` for `QLess.step (round n)`. These are semantic rounds,
+each already capable of infinitary reasoning. By `expand_step`, a
+single step from **any** table suffices to expand every pure seed to
+its full name. The relevant constant programs ignore their oracle.
 
-At each finite stage some child is missing. At the union all children
-are present. Thus the root should enter on the next step after the
-union, demonstrating both failure of continuity and insufficiency of
-all finite iterations taken together. This would leave open which
-other finite principles can prove that particular comparison.
+Yet `round_strict` proves that even the union of all finite rounds
+misses true comparisons. Encode a query for each natural number using
+[`query_mem_step_iff`](../Hstar/Oracle/QLessTrees.lean). Each positive
+integer asks for all smaller positive integers. Its query first appears
+at the round numbered by that integer. Zero asks for every positive
+integer. At each finite round some child is missing. At the union all
+children are present, so zero enters on the very next step.
 
-For a positive fragment fix a pure left behavior `a` and a family of
-completed right sides. Seek finitely many traces of `a` whose presence
-in any member of the family implies that it lies above `a`. If the
-family includes the right program's finite approximants and its limit,
-combine the finitely many witnesses by union and monotonicity. This
-gives one finite subtable supporting the comparison. Check the family
-hypothesis carefully for flat casts. A type restriction on the final
-value alone need not hold at intermediate stages. The result
-`not_compact_top` warns against assuming finite support for all pure
-left sides.
+Consequently `step_iUnion_ne` refutes preservation of increasing unions
+by the defining operator. The same example gives `no_finite_support`.
+Some comparison follows from a sound table but follows from none of
+its finite subtables. This leaves room for finite proofs using other
+principles such as induction.
+
+**A positive fragment.** [QLessSupport.lean](../Hstar/Oracle/QLessSupport.lean)
+proves `finite_support` when the right program takes only finitely many
+values on finite subtables. Directedness turns a maximal such value
+into a greatest one. One finite subtable therefore preserves the entire
+result, simultaneously for every left operand. `semi_support` and
+`bool_support` apply this to an arbitrary program followed by the
+semiboolean or Boolean cast. The cast constrains every approximant.
+A restriction on the final value alone would require another proof.
+These existence results give no stopping test for a search.
 
 ## Canonical codes and the cost of normalization
 

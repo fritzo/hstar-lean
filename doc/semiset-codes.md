@@ -276,22 +276,33 @@ whose own meaning varies with the stage needs a separate argument.
 
 For an E-graph, replace direct table entries by derivations. Let
 `A n` be growing sound axiom sets and `Cl` the least closure under a
-fixed collection of sound finitary inference rules. Prove
+fixed collection of finitary ground inference rules.
+[`Forward.derives_iUnion`](../Hstar/Oracle/ForwardLearning.lean) proves
 
 ```text
 Cl (union over n of A n) = union over n of Cl (A n).
 ```
 
-Induct on finite derivations and take the maximum stage of the premises.
-This concerns normalized forward rules. It does not assert completeness
-for all logical consequences of disjunctive source sequents. Then show
-that if the limit closure proves every required equality, a fair run
-realizes the coverage condition of `Index.limit_iff`. Require eventual
-insertion of the relevant trees, eventual processing of enabled
-instances and preservation of lookups through merges. Track the seed
-through redirections using `Index.view_mono` and
-`EGraph.extends_of_entries`. A permanently bounded E-graph cannot meet
-unrestricted coverage by `EGraph.missing_spelling`.
+The proof takes a common stage for the finitely many premises of
+each inference. `Derives.sound` establishes soundness given true axioms
+and validity of each rule in the model. These are normalized forward
+rules. Completeness for all logical consequences of a disjunctive
+source sequent is a separate question.
+
+`Forward.Fair` allows delayed insertion of each supplied axiom and
+delayed firing of each enabled instance. Facts must persist.
+`Fair.eventually` proves that such a run realizes every finite proof.
+For `Index.fair_limit` the ground facts are equations witnessed by
+successful lookups at the same E-class identifier. A reflexive fact
+therefore also witnesses insertion. `Index.known_mono` transports these
+facts through redirections, even if every identifier changes.
+
+Assume the seed is present throughout and the combined theory derives
+all its true equalities. Then the supremum of the tracked E-class views
+is exactly its full name. The theorem assumes sound indices and fairness.
+It neither constructs a scheduler nor assumes a fixed finite E-graph
+can achieve this coverage. Indeed `EGraph.missing_spelling` rules out
+coverage in any one finite sound E-graph.
 
 This is learning **relative to a supplied stream of truths**. Mere
 consistency does not ensure soundness in the intended model. Mere
@@ -379,7 +390,8 @@ reports, lint checks, imports and module index. After `lake build`,
 the following replays the new proofs and their imports in the kernel.
 
 ```sh
-for module in SemisetCheck OrderCode SemisetLimit QuotationLevels
+for module in SemisetCheck OrderCode SemisetLimit QuotationLevels \
+  SemisetLearning ForwardLearning QuotationRules QLessContinuity QLessSupport QLessFusion
 do
   LEAN_NUM_THREADS=2 lake env leanchecker --fresh "Hstar.Oracle.$module" || exit 1
 done
