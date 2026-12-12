@@ -136,6 +136,35 @@ of operators in any joint term and preserves its completed meaning.
 The guard is selected by existence in Lean. The theorem supplies a finite
 witness without an executable extraction procedure.
 
+## Extensional code closure
+
+`JointOracle.extCheck` joins the free code cast with a clash test against
+the normalized code. `EXTCODE` takes the least closure of this check.
+`EXTCODE_fixed_iff` characterizes fixed points among arbitrary joint
+terms. The free code cast must fix the input and the clash verdict must
+lie below it. This avoids assuming that every free code fixed point is a
+syntax tree or an endpoint. Bottom and canonical codes are fixed.
+Noncanonical syntax and inputs rejected by the free cast go to the
+greatest behavior. Idempotence of the check itself and a complete
+enumeration of its fixed points remain open.
+
+The raw operations fail the proposed global arrow equations.
+`precompose_EXTCODE` shows that any such arrow inhabitant must ignore
+precomposition with the input cast. A noncanonical spelling of bottom
+still evaluates to bottom, but casting first makes evaluation return the
+greatest behavior. Similarly, quotation and application to a fixed code
+produce proper codes before the cast and errors afterwards. See
+`not_eval_type`, `not_quoteOperator_type` and `not_qappOperator_type`.
+`typedQuote` and `typedQapp` include explicit arrow casts. Their type
+equations hold globally, and their computation laws hold on any terms
+denoting canonical codes.
+
+`meaning_norm_CODE` proves that normalization absorbs the free input
+cast. `meaning_norm_error` covers inputs rejected by that cast.
+`EXTCODE_norm_quote` covers every free syntax tree. Global idempotence
+of normalization and its two composition equations with the extensional
+closure remain separate questions.
+
 ## Finite casts
 
 `Completion.app_of_finite_range` shows that applying a pure finite-range
@@ -165,6 +194,11 @@ its value to the environment as the right field of a product.
 taking the numerical encoding of the environment as a Scott numeral.
 `Formula.sentence_spec` supplies the unit environment for closed sentences.
 `Formula.forall_agrees` checks agreement with the direct universal query.
+`forallExists_agrees` checks a second implementation for a universal
+followed by an existential. It enumerates syntax codes with `each`,
+decodes their numerical indices as candidate witnesses, and uses one
+outer subtest over guarded natural numbers. Every source value occurs
+because encoding followed by decoding returns that value.
 The compiler uses classical choice of a program satisfying the specification.
 
 The source syntax is a standalone typed core. Extraction from arbitrary

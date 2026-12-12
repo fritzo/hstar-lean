@@ -16935,6 +16935,124 @@ info: 'Hstar.GuardedExport.Formula.forall_agrees' depends on axioms: [propext, C
 -/
 #guard_msgs in
 #print axioms Hstar.GuardedExport.Formula.forall_agrees
+/--
+info: @Hstar.GuardedExport.forallExists_agrees : ∀ {a b : Hstar.GuardedExport.Ty}
+  (e : Hstar.GuardedExport.Expr (a.prod b) Hstar.GuardedExport.Ty.bool),
+  Hstar.QLess.sem Hstar.QLess.qlessTable (Hstar.GuardedExport.forallExistsFormula e).sentence =
+    Hstar.JointOracle.meaning (Hstar.GuardedExport.forallExistsOracle e)
+-/
+#guard_msgs in
+#check @Hstar.GuardedExport.forallExists_agrees
+/--
+info: 'Hstar.GuardedExport.forallExists_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GuardedExport.forallExists_agrees
+/--
+info: Hstar.JointOracle.isClosure_EXTCODE : Hstar.Observation.OTerm.IsClosure Hstar.JointOracle.approx
+  Hstar.JointOracle.EXTCODE
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.isClosure_EXTCODE
+/--
+info: 'Hstar.JointOracle.isClosure_EXTCODE' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.isClosure_EXTCODE
+/--
+info: Hstar.JointOracle.EXTCODE_fixed_iff : ∀ (x : Hstar.Observation.OTerm),
+  Hstar.JointOracle.meaning (Hstar.JointOracle.EXTCODE.app x) = Hstar.JointOracle.meaning x ↔
+    Hstar.JointOracle.meaning ((Hstar.Observation.OTerm.const Hstar.Quoting.CODE).app x) = Hstar.JointOracle.meaning x ∧
+      Hstar.JointOracle.meaning
+          (Hstar.JointOracle.quotedClash ((Hstar.Observation.OTerm.const Hstar.Quoting.CODE).app x)
+            (Hstar.JointOracle.norm x)) ≤
+        Hstar.JointOracle.meaning x
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.EXTCODE_fixed_iff
+/--
+info: 'Hstar.JointOracle.EXTCODE_fixed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.EXTCODE_fixed_iff
+/--
+info: @Hstar.JointOracle.EXTCODE_noncanonical : ∀ {t : Hstar.Term},
+  t ≠ Hstar.Quoting.representative (Hstar.Algebra.denote t) →
+    Hstar.JointOracle.meaning
+        (Hstar.JointOracle.EXTCODE.app (Hstar.Observation.OTerm.const (Hstar.PlotkinFlat.quote t))) =
+      Hstar.Observation.Completion.embed ⊤
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.EXTCODE_noncanonical
+/--
+info: 'Hstar.JointOracle.EXTCODE_noncanonical' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.EXTCODE_noncanonical
+/--
+info: Hstar.JointOracle.not_eval_type : ∀ (b : Hstar.Observation.OTerm),
+  Hstar.JointOracle.meaning
+      ((Hstar.JointOracle.EXTCODE.arrowTerm b).app (Hstar.Observation.OTerm.const Hstar.Quoting.EVAL)) ≠
+    Hstar.JointOracle.meaning (Hstar.Observation.OTerm.const Hstar.Quoting.EVAL)
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.not_eval_type
+/--
+info: 'Hstar.JointOracle.not_eval_type' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.not_eval_type
+/--
+info: Hstar.JointOracle.not_quoteOperator_type : ∀ (b : Hstar.Observation.OTerm),
+  Hstar.JointOracle.meaning ((Hstar.JointOracle.EXTCODE.arrowTerm b).app Hstar.JointOracle.quoteOperator) ≠
+    Hstar.JointOracle.meaning Hstar.JointOracle.quoteOperator
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.not_quoteOperator_type
+/--
+info: 'Hstar.JointOracle.not_quoteOperator_type' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.not_quoteOperator_type
+/--
+info: Hstar.JointOracle.not_qappOperator_type : ∀ (b : Hstar.Observation.OTerm),
+  Hstar.JointOracle.meaning ((Hstar.JointOracle.EXTCODE.arrowTerm b).app Hstar.JointOracle.qappOperator) ≠
+    Hstar.JointOracle.meaning Hstar.JointOracle.qappOperator
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.not_qappOperator_type
+/--
+info: 'Hstar.JointOracle.not_qappOperator_type' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.not_qappOperator_type
+/--
+info: @Hstar.JointOracle.typedQuote_spec : ∀ {x : Hstar.Observation.OTerm} {u : Hstar.Observation.Behavior},
+  Hstar.JointOracle.meaning x = Hstar.Observation.Completion.embed (Hstar.Quoting.QUOTE u) →
+    Hstar.JointOracle.meaning (Hstar.JointOracle.typedQuote.app x) =
+      Hstar.Observation.Completion.embed (Hstar.Quoting.QUOTE (Hstar.Quoting.QUOTE u))
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.typedQuote_spec
+/--
+info: 'Hstar.JointOracle.typedQuote_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.typedQuote_spec
+/--
+info: @Hstar.JointOracle.typedQapp_spec : ∀ {f x : Hstar.Observation.OTerm} {v u : Hstar.Observation.Behavior},
+  Hstar.JointOracle.meaning f = Hstar.Observation.Completion.embed (Hstar.Quoting.QUOTE v) →
+    Hstar.JointOracle.meaning x = Hstar.Observation.Completion.embed (Hstar.Quoting.QUOTE u) →
+      Hstar.JointOracle.meaning ((Hstar.JointOracle.typedQapp.app f).app x) =
+        Hstar.Observation.Completion.embed (Hstar.Quoting.QUOTE (v.app u))
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.typedQapp_spec
+/--
+info: 'Hstar.JointOracle.typedQapp_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.typedQapp_spec
 
 /-! ## Guarded compilation -/
 

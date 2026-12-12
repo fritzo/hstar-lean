@@ -378,8 +378,10 @@ public import Hstar.Oracle.CompletedGenerators
 public import Hstar.Oracle.CompletedTesting
 public import Hstar.Oracle.CompletedTypes
 public import Hstar.Oracle.EffectiveTree
+public import Hstar.Oracle.ExtCode
 public import Hstar.Oracle.FiniteRange
 public import Hstar.Oracle.FirstOrder
+public import Hstar.Oracle.ForallExists
 public import Hstar.Oracle.GuardedExport
 public import Hstar.Oracle.Joint
 public import Hstar.Oracle.JointArithmetic
