@@ -548,6 +548,215 @@ info: 'Hstar.LambdaKappa.eager_capped_quadratic' depends on axioms: [propext, Qu
 -/
 #guard_msgs in
 #print axioms Hstar.LambdaKappa.eager_capped_quadratic
+/--
+info: @Hstar.LambdaKappa.eagerBuild_atoms_total : ∀ {n : ℕ} (t : Hstar.LambdaKappa n),
+  ∃ u, Hstar.LambdaKappa.EagerBuild (fun {n} => Hstar.LambdaKappa.atomsOnly) t u
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.eagerBuild_atoms_total
+/--
+info: 'Hstar.LambdaKappa.eagerBuild_atoms_total' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.eagerBuild_atoms_total
+/--
+info: @Hstar.LambdaKappa.EagerBuildWithFacts.sound : ∀ {copy : {n : ℕ} → Hstar.LambdaKappa n → Bool}
+  {facts : Hstar.LambdaKappa.FactTable},
+  facts.Sound →
+    ∀ {n : ℕ} {a b : Hstar.LambdaKappa n},
+      Hstar.LambdaKappa.EagerBuildWithFacts (fun {n} => copy) facts a b →
+        ∀ (env : Fin n → Hstar.Observation.Behavior), Hstar.LambdaKappa.denote env a = Hstar.LambdaKappa.denote env b
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.EagerBuildWithFacts.sound
+/--
+info: 'Hstar.LambdaKappa.EagerBuildWithFacts.sound' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.EagerBuildWithFacts.sound
+/--
+info: @Hstar.LambdaKappa.EagerBuildWithFacts.deterministic : ∀ {copy : {n : ℕ} → Hstar.LambdaKappa n → Bool}
+  {facts : Hstar.LambdaKappa.FactTable} {n : ℕ} {t u v : Hstar.LambdaKappa n},
+  Hstar.LambdaKappa.EagerBuildWithFacts (fun {n} => copy) facts t u →
+    Hstar.LambdaKappa.EagerBuildWithFacts (fun {n} => copy) facts t v → u = v
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.EagerBuildWithFacts.deterministic
+/--
+info: 'Hstar.LambdaKappa.EagerBuildWithFacts.deterministic' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.EagerBuildWithFacts.deterministic
+/--
+info: Hstar.LambdaKappa.EagerBuildWithFacts.shift_closed_atoms : ∀ (cf : Hstar.LambdaKappa.ClosedFactTable) {n : ℕ}
+  {t u : Hstar.LambdaKappa n},
+  Hstar.LambdaKappa.EagerBuildWithFacts (fun {n} => Hstar.LambdaKappa.atomsOnly) cf.toFactTable t u →
+    Hstar.LambdaKappa.EagerBuildWithFacts (fun {n} => Hstar.LambdaKappa.atomsOnly) cf.toFactTable
+      (Hstar.LambdaKappa.rename Fin.succ t) (Hstar.LambdaKappa.rename Fin.succ u)
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.EagerBuildWithFacts.shift_closed_atoms
+/--
+info: 'Hstar.LambdaKappa.EagerBuildWithFacts.shift_closed_atoms' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.EagerBuildWithFacts.shift_closed_atoms
+/--
+info: Hstar.LambdaKappa.open_fact_breaks_shift_commutation : have t :=
+  Hstar.LambdaKappa.delta.app ((Hstar.LambdaKappa.var 0).app (Hstar.LambdaKappa.var 0));
+have u :=
+  ((Hstar.LambdaKappa.var 0).app (Hstar.LambdaKappa.var 0)).app
+    ((Hstar.LambdaKappa.var 0).app (Hstar.LambdaKappa.var 0));
+Hstar.LambdaKappa.openDeltaFact.Sound ∧
+  Hstar.LambdaKappa.EagerBuildWithFacts (fun {n} => Hstar.LambdaKappa.atomsOnly) Hstar.LambdaKappa.openDeltaFact t u ∧
+    Hstar.LambdaKappa.EagerBuildWithFacts (fun {n} => Hstar.LambdaKappa.atomsOnly) Hstar.LambdaKappa.openDeltaFact
+        (Hstar.LambdaKappa.rename Fin.succ t) (Hstar.LambdaKappa.rename Fin.succ t) ∧
+      Hstar.LambdaKappa.rename Fin.succ t ≠ Hstar.LambdaKappa.rename Fin.succ u ∧
+        ¬Hstar.LambdaKappa.EagerBuildWithFacts (fun {n} => Hstar.LambdaKappa.atomsOnly) Hstar.LambdaKappa.openDeltaFact
+              (Hstar.LambdaKappa.rename Fin.succ t) (Hstar.LambdaKappa.rename Fin.succ u) ∧
+          ¬Hstar.LambdaKappa.RenameStableFacts Hstar.LambdaKappa.openDeltaFact
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.open_fact_breaks_shift_commutation
+/--
+info: 'Hstar.LambdaKappa.open_fact_breaks_shift_commutation' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.open_fact_breaks_shift_commutation
+/--
+info: Hstar.LambdaKappa.sound_closed_fact_breaks_termination : Hstar.LambdaKappa.expandingOmegaFact.Sound ∧
+  Hstar.LambdaKappa.RenameStableFacts Hstar.LambdaKappa.expandingOmegaFact ∧
+    ((Hstar.LambdaKappa.delta.app Hstar.LambdaKappa.delta).app Hstar.LambdaKappa.bot).joinCount = 0 ∧
+      ∀ (u : Hstar.LambdaKappa 0),
+        ¬Hstar.LambdaKappa.EagerBuildWithFacts (fun {n} => Hstar.LambdaKappa.atomsOnly)
+            Hstar.LambdaKappa.expandingOmegaFact
+            ((Hstar.LambdaKappa.delta.app Hstar.LambdaKappa.delta).app Hstar.LambdaKappa.bot) u
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.sound_closed_fact_breaks_termination
+/--
+info: 'Hstar.LambdaKappa.sound_closed_fact_breaks_termination' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.sound_closed_fact_breaks_termination
+/--
+info: @Hstar.LambdaKappa.eagerBuildWithFacts_atoms_joinFree : ∀ {facts : Hstar.LambdaKappa.FactTable},
+  facts.JoinFreeShrinking →
+    ∀ {n : ℕ} (t : Hstar.LambdaKappa n),
+      t.joinCount = 0 → ∃ u, Hstar.LambdaKappa.EagerBuildWithFacts (fun {n} => Hstar.LambdaKappa.atomsOnly) facts t u
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.eagerBuildWithFacts_atoms_joinFree
+/--
+info: 'Hstar.LambdaKappa.eagerBuildWithFacts_atoms_joinFree' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.eagerBuildWithFacts_atoms_joinFree
+/--
+info: @Hstar.LambdaKappa.FueledStepWithFacts.cost_pos_after_build_atoms : ∀ {w : Hstar.LambdaKappa.Weights}
+  {facts : Hstar.LambdaKappa.FactTable},
+  Hstar.LambdaKappa.FactTable.SuspendedTargets (fun {n} => Hstar.LambdaKappa.atomsOnly) facts →
+    ∀ {mode : Hstar.LambdaKappa.StepMode} {budget : Hstar.LambdaKappa.StepBudget} {n : ℕ} {t₀ t u : Hstar.LambdaKappa n}
+      {fuel : ℕ},
+      Hstar.LambdaKappa.EagerBuildWithFacts (fun {n} => Hstar.LambdaKappa.atomsOnly) facts t₀ t →
+        Hstar.LambdaKappa.FueledStepWithFacts w (fun {n} => Hstar.LambdaKappa.atomsOnly) facts mode budget t u fuel →
+          0 < fuel ∧ Hstar.LambdaKappa.ApplicationsSuspended (fun {n} => Hstar.LambdaKappa.atomsOnly) u
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.FueledStepWithFacts.cost_pos_after_build_atoms
+/--
+info: 'Hstar.LambdaKappa.FueledStepWithFacts.cost_pos_after_build_atoms' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.FueledStepWithFacts.cost_pos_after_build_atoms
+/--
+info: @Hstar.LambdaKappa.denote_roundtrip : ∀ {n : ℕ} (env : Fin n → Hstar.Observation.Behavior) (t : Hstar.LambdaKappa n),
+  Hstar.LambdaKappa.denote env (Hstar.LambdaKappa.toTerm (Hstar.LambdaKappa.convert t.toPidgin)) =
+    Hstar.LambdaKappa.denote env t
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.denote_roundtrip
+/--
+info: 'Hstar.LambdaKappa.denote_roundtrip' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.denote_roundtrip
+/--
+info: @Hstar.LambdaKappa.toTerm_convert_toPidgin_of_isEagerNormal : ∀ {copy : {n : ℕ} → Hstar.LambdaKappa n → Bool},
+  (∀ {m : ℕ} (v : Fin m), copy (Hstar.LambdaKappa.var v) = true) →
+    ∀ {n : ℕ} {t : Hstar.LambdaKappa n},
+      Hstar.LambdaKappa.IsEagerNormal (fun {n} => copy) t →
+        t.NoJoinUnderLam → Hstar.LambdaKappa.toTerm (Hstar.LambdaKappa.convert t.toPidgin) = t
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.toTerm_convert_toPidgin_of_isEagerNormal
+/--
+info: 'Hstar.LambdaKappa.toTerm_convert_toPidgin_of_isEagerNormal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.toTerm_convert_toPidgin_of_isEagerNormal
+/--
+info: @Hstar.LambdaKappa.toTerm_convert_toPidgin_atomsOnly : ∀ {n : ℕ} {t : Hstar.LambdaKappa n},
+  Hstar.LambdaKappa.EagerBuild (fun {n} => Hstar.LambdaKappa.atomsOnly) t t →
+    t.NoJoinUnderLam → Hstar.LambdaKappa.toTerm (Hstar.LambdaKappa.convert t.toPidgin) = t
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.toTerm_convert_toPidgin_atomsOnly
+/--
+info: 'Hstar.LambdaKappa.toTerm_convert_toPidgin_atomsOnly' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.toTerm_convert_toPidgin_atomsOnly
+/--
+info: Hstar.LambdaKappa.join_under_lam_swap_example : have t :=
+  ((Hstar.LambdaKappa.var 0).app ((Hstar.LambdaKappa.var 0).join (Hstar.LambdaKappa.var 1))).lam;
+Hstar.LambdaKappa.EagerBuild (fun {n} => Hstar.LambdaKappa.atomsOnly) t t ∧
+  Hstar.LambdaKappa.toTerm (Hstar.LambdaKappa.convert t.toPidgin) =
+      ((Hstar.LambdaKappa.var 0).app ((Hstar.LambdaKappa.var 1).join (Hstar.LambdaKappa.var 0))).lam ∧
+    Hstar.LambdaKappa.toTerm (Hstar.LambdaKappa.convert t.toPidgin) ≠ t
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.join_under_lam_swap_example
+/--
+info: 'Hstar.LambdaKappa.join_under_lam_swap_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.join_under_lam_swap_example
+/--
+info: Hstar.LambdaKappa.join_under_lam_idem_example : have t :=
+  ((Hstar.LambdaKappa.var 0).app ((Hstar.LambdaKappa.var 0).join (Hstar.LambdaKappa.var 0))).lam;
+Hstar.LambdaKappa.EagerBuild (fun {n} => Hstar.LambdaKappa.atomsOnly) t t ∧
+  Hstar.LambdaKappa.toTerm (Hstar.LambdaKappa.convert t.toPidgin) =
+      ((Hstar.LambdaKappa.var 0).app (Hstar.LambdaKappa.var 0)).lam ∧
+    Hstar.LambdaKappa.toTerm (Hstar.LambdaKappa.convert t.toPidgin) ≠ t
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.join_under_lam_idem_example
+/--
+info: 'Hstar.LambdaKappa.join_under_lam_idem_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.join_under_lam_idem_example
+/--
+info: Hstar.LambdaKappa.cappedAffineCopy_roundtrip_counterexample : ∀ (w : Hstar.LambdaKappa.Weights),
+  0 < w.varSucc →
+    ∀ (cap : ℕ),
+      have k := cap + 1;
+      have v := ⟨k, ⋯⟩;
+      have t := Hstar.LambdaKappa.delta.app (Hstar.LambdaKappa.var v);
+      Hstar.LambdaKappa.EagerBuild (fun {n} => Hstar.LambdaKappa.cappedAffineCopy w cap) t t ∧
+        t.NoJoinUnderLam ∧
+          Hstar.LambdaKappa.toTerm (Hstar.LambdaKappa.convert t.toPidgin) =
+              (Hstar.LambdaKappa.var v).app (Hstar.LambdaKappa.var v) ∧
+            Hstar.LambdaKappa.toTerm (Hstar.LambdaKappa.convert t.toPidgin) ≠ t
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.cappedAffineCopy_roundtrip_counterexample
+/--
+info: 'Hstar.LambdaKappa.cappedAffineCopy_roundtrip_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.cappedAffineCopy_roundtrip_counterexample
 
 /-! ## Stochastic angelic head search -/
 

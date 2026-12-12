@@ -317,10 +317,13 @@ public import Hstar.LambdaKappa.EagerJoinBound
 public import Hstar.LambdaKappa.EagerJoinGrowth
 public import Hstar.LambdaKappa.EagerSize
 public import Hstar.LambdaKappa.EagerTermination
+public import Hstar.LambdaKappa.EagerTerminationJoin
 public import Hstar.LambdaKappa.EagerWidth
+public import Hstar.LambdaKappa.Facts
 public import Hstar.LambdaKappa.ForkSubstitution
 public import Hstar.LambdaKappa.FueledStep
 public import Hstar.LambdaKappa.Metadata
+public import Hstar.LambdaKappa.Pidgin
 public import Hstar.LambdaSubstitution
 public import Hstar.LeastFixedPoint
 public import Hstar.Markov.BayesError

@@ -62,6 +62,39 @@ where `env` assigns a behavior to each free index.
   then sums the node counts of all lambda bodies. The second component
   decreases when a size-preserving beta rule moves into a lambda body.
   [Join-free termination](../Hstar/LambdaKappa/EagerTermination.lean)
+- `eagerBuildAtoms` and `eagerBuild_atoms_total` extend atoms-only
+  termination to arbitrary finite inputs with joins, using a computable
+  outer induction on `(joinCount, projectionSize)` and an inner induction on
+  `projectionSize` of the application head.
+  [Full atoms-only termination](../Hstar/LambdaKappa/EagerTerminationJoin.lean)
+- `EagerBuildWithFacts` models constructor intern-cache facts (`affine.facts`).
+  `EagerBuildWithFacts.sound` and `EagerBuildWithFacts.deterministic` verify
+  soundness and fixed-table determinism. `ClosedFactTable.toFactTable_renameStable`
+  and `EagerBuildWithFacts.shift_closed_atoms` prove that closed facts commute
+  with injective renamings and shifts under atoms-only copying, while
+  `open_fact_breaks_shift_commutation` checks an open-fact counterexample
+  modeled on `APP(DELTA, APP(0, 0)) -> APP(APP(0, 0), APP(0, 0))`.
+  `sound_closed_fact_breaks_termination` shows that even a sound, closed,
+  rename-stable fact can break eager build termination by returning a binder
+  that triggers an enclosing linear beta redex; `FactTable.JoinFreeShrinking`
+  recovers join-free termination (`eagerBuildWithFacts_atoms_joinFree`), and
+  `FactTable.SuspendedTargets` preserves positive fuel charging across build
+  and step (`FueledStepWithFacts.cost_pos_after_build_atoms`).
+  [Constructor facts](../Hstar/LambdaKappa/Facts.lean)
+- `Pidgin`, `toPidgin`, `convert`, and the partial-application readback
+  `toTerm` model `PidginStore` on the pure `{TOP, BOT, I, K, B, C, W, S, J}`
+  plus `COMP`/`TRAN`/`SUBS` basis. `denote_roundtrip` proves semantic
+  soundness. `toTerm_convert_toPidgin_of_isEagerNormal` and
+  `toTerm_convert_toPidgin_atomsOnly` prove exact 1:1 round-trip for eager
+  normal forms without joins under lambdas (`NoJoinUnderLam`) whenever every
+  variable is copyable (`∀ v, copy (.var v) = true`). Under binary joins
+  without ACI quotienting, `join_under_lam_swap_example` and
+  `join_under_lam_idem_example` exhibit commuting/idempotent rewrites under
+  lambdas. Under `cappedAffineCopy` with `0 < w.varSucc`,
+  `cappedAffineCopy_roundtrip_counterexample` shows that unfolding saturated
+  combinators on any bare `var` without checking `copy (.var v)` unfolds a
+  suspended `APP(DELTA, VAR (cap + 1))` to `APP(VAR (cap + 1), VAR (cap + 1))`.
+  [Pidgin round-trip](../Hstar/LambdaKappa/Pidgin.lean)
 - With a fixed cap that admits the affine applications of indices zero to
   one and one to two, `eager_capped_exponential` grows from `10 * k + 5`
   nodes to `4 * 2^k + 1` in a completed build. Each stage substitutes
