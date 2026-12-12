@@ -35,9 +35,9 @@ def applyRow : OTerm :=
 
 def qapp (f x : OTerm) : OTerm := binary applyRow f x
 
-theorem qapp_spec {f x : OTerm} {a b : Behavior} (hf : sem f = name a) (hx : sem x = name b) :
-    sem (qapp f x) = name (app a b) := by
-  refine binary_spec hf hx fun t u ht hu => ?_
+theorem applyRow_spec (t u : Term) :
+    sem (.app (.app applyRow (.const (quote t))) (.const (quote u))) =
+      name (app (Algebra.denote t) (Algebra.denote u)) := by
   have he : sem (.app (.app applyRow (.const (quote t))) (.const (quote u))) =
       sem (.app expand (.const (quote (.app t u)))) := by
     apply OTerm.osem_eq_of_forall_interp
@@ -48,8 +48,13 @@ theorem qapp_spec {f x : OTerm} {a b : Behavior} (hf : sem f = name a) (hx : sem
     change app (Algebra.comp (OTerm.interp o expand) (app QAPP (quote t))) (quote u) = _
     rw [Behavior.comp_apply, QAPP_quote]
     rfl
-  subst a b
   exact he.trans (expand_name _)
+
+theorem qapp_spec {f x : OTerm} {a b : Behavior} (hf : sem f = name a) (hx : sem x = name b) :
+    sem (qapp f x) = name (app a b) := by
+  refine binary_spec hf hx fun t u ht hu => ?_
+  subst a b
+  exact applyRow_spec t u
 
 def eval (x : OTerm) : OTerm := .app x (.const EVAL)
 

@@ -90,33 +90,73 @@ q(x) <= q(y)  iff  x = y
 
 ### What the laws determine
 
-[QuotationRules.lean](../Hstar/Oracle/QuotationRules.lean) distinguishes
-two specifications. Let `[t]` denote the behavior of tree `t` and let
-`atom(t)` be its boxed free code. Assume every candidate `q(x)` is a
-packed set of trees. Within that domain `names_iff` proves that the
-following two rules together characterize the full name exactly.
+**Three sequents suffice for the ideal model.** In
+[QuotationCharacterization.lean](../Hstar/Oracle/QuotationCharacterization.lean),
+`Semiset.quotationLaws_iff` proves that a unary candidate `q` equals
+the full name function exactly when it satisfies the following clauses.
+
+```text
+             |- eval(q(x)) <= x
+q(x) <= q(y) |- x = y
+             |- qapp(q(x), q(y)) <= q(x y)
+```
+
+Here `x` and `y` range over pure behaviors. Each `q(x)` must be a
+packed set of syntax trees. Empty and mixed sets are permitted as
+candidates. The theorem derives nonemptiness, soundness, coverage of
+all spellings and equality in both computational laws. There is no
+assumption that the candidate contains a particular seed.
+
+The interpretation of `qapp` matters. For every pair of input spellings
+it produces the **full name** of their application and joins all the
+results. This is the fixed operation `applyPacked`, independent of the
+candidate. By `qapp_packed` the finite comparison program implements
+it on every represented pair of packed inputs. Defining quoted
+application by returning the candidate handle for `x y` would make
+the last rule automatic and invalidate the uniqueness argument.
+
+**Proof idea.** Write `[t]` for the behavior of tree `t`.
+
+1. An empty candidate value lies below every other one. Reflection
+   would identify all behaviors. Thus every input has a spelling.
+2. Evaluation bounds each spelling `t` in `q(x)` by `[t] <= x`. In
+   particular, `q(BOT)` lies below the full name of bottom. If any
+   `q(z)` contains that full name, reflection forces `z = BOT`.
+3. For the reverse inequality, follow any successful finite observation
+   of `x` through its argument list. For each argument choose a spelling
+   from its candidate value. The application law puts the resulting
+   tree in the next candidate. Induction on the remaining arguments
+   gives success for this smaller argument, so monotonicity gives
+   success for the original argument too.
+4. At the empty observation, a failing spelling would denote bottom.
+   Applying it to a spelling of the greatest behavior `TOP` puts the
+   full name of bottom in `q(x TOP)`. Step 2 gives `x TOP = BOT`,
+   contradicting success of the empty observation of `x`, which can be
+   padded with `TOP`. This proves `QuotationLaws.exact_spelling`.
+5. Apply a spelling of identity to a spelling of `x`. By step 4 their
+   behaviors are exact, so the application rule inserts the entire
+   name of `x` into `q(x)`.
+
+**Countermodels.** Dropping reflection admits the constant empty
+semiset (`empty_without_reflection`). Dropping application admits a
+more deceptive example. Add the same fixed tree denoting bottom to
+every full name. Evaluation remains exact because it joins in bottom.
+Every behavior has another spelling distinct from the added tree, so
+inclusion still forces equality. Yet identity now has a wrong spelling.
+See `extra_seed`, `extra_eval`, `extra_flat`, `extra_ne_name` and
+`extra_fails_application`. These examples establish independence of
+two clauses. They leave the necessity of the evaluation bound open.
+
+**An alternative with explicit syntax.** If free syntax is available,
+[QuotationRules.lean](../Hstar/Oracle/QuotationRules.lean) gives a
+second characterization (`names_iff`). Let `atom(t)` be a boxed free
+code. The following two clauses determine the full name among packed
+sets because the order test is exactly membership (`atom_le_iff`).
 
 ```text
                          |- atom(t) <= q([t])
 atom(t) <= q(x)          |- [t] = x
 ```
-
-The first rule supplies every correct spelling because `q` is a
-function of behavior. The second excludes every incorrect spelling.
-The order test on the left is just membership by `atom_le_iff`.
-It can be interpreted by lookup of a supplied tree. A new stored
-membership relation is unnecessary. This argument uses packedness
-to recover the whole value from its atoms. It leaves arbitrary
-elements of the completion unclassified.
-
-**A counterexample to weakening the second rule.** Add the same fixed
-tree denoting bottom to every full name. This preserves introduction
-(`extra_seed`), evaluation (`extra_eval`) and reflection of equality
-from code order (`extra_flat`). Evaluation joins in bottom, which
-changes nothing. Every behavior has another spelling distinct from
-the added tree, so inclusion still forces equality. Yet the modified
-name of identity contains a wrong tree (`extra_ne_name`). The example
-makes no assertion about preservation of quoted application.
 
 **The partial specification.** By `represents_iff_consumers`, agreement
 with the full name for every extensional consumer characterizes exactly

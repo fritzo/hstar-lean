@@ -70,6 +70,11 @@ only. The proof makes no classification claim for arbitrary behaviors.
 
 ## Operations on full names
 
+Among packed candidates, [three sequents](quotation-sequents.md#what-the-laws-determine)
+characterize full names. The crucial operation expands every application
+result. The [partial interface](#when-one-representative-suffices) can
+instead retain one output spelling when clients respect equality.
+
 [`SemisetOperations.lean`](../Hstar/Oracle/SemisetOperations.lean)
 proves the following equations for arbitrary oracle terms denoting full
 names. The symbols `f` and `x` below range over pure behaviors.
@@ -391,7 +396,7 @@ the following replays the new proofs and their imports in the kernel.
 
 ```sh
 for module in SemisetCheck OrderCode SemisetLimit QuotationLevels \
-  SemisetLearning ForwardLearning QuotationRules QLessContinuity QLessSupport QLessFusion
+  SemisetLearning ForwardLearning QuotationCharacterization QLessContinuity QLessSupport QLessFusion
 do
   LEAN_NUM_THREADS=2 lake env leanchecker --fresh "Hstar.Oracle.$module" || exit 1
 done

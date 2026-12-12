@@ -400,6 +400,7 @@ public import Hstar.Oracle.QLessInduction
 public import Hstar.Oracle.QLessPredicates
 public import Hstar.Oracle.QLessSupport
 public import Hstar.Oracle.QLessTrees
+public import Hstar.Oracle.QuotationCharacterization
 public import Hstar.Oracle.QuotationLevels
 public import Hstar.Oracle.QuotationRules
 public import Hstar.Oracle.Quoting

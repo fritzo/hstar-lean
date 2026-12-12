@@ -17404,6 +17404,69 @@ info: 'Hstar.QLess.right_join_counterexample' depends on axioms: [propext, Class
 #guard_msgs in
 #print axioms Hstar.QLess.right_join_counterexample
 /--
+info: @Hstar.Semiset.qapp_packed : ∀ {a b : Hstar.Observation.OTerm} {s r : Set Hstar.Term},
+  Hstar.Semiset.sem a = Hstar.Semiset.pack s →
+    Hstar.Semiset.sem b = Hstar.Semiset.pack r →
+      Hstar.Semiset.sem (Hstar.Semiset.qapp a b) = Hstar.Semiset.applyPacked s r
+-/
+#guard_msgs in
+#check @Hstar.Semiset.qapp_packed
+/--
+info: 'Hstar.Semiset.qapp_packed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.qapp_packed
+/--
+info: @Hstar.Semiset.QuotationLaws.exact_spelling : ∀ {q : Hstar.Observation.Behavior → Set Hstar.Term},
+  Hstar.Semiset.QuotationLaws q →
+    ∀ {x : Hstar.Observation.Behavior} {t : Hstar.Term}, t ∈ q x → Hstar.Algebra.denote t = x
+-/
+#guard_msgs in
+#check @Hstar.Semiset.QuotationLaws.exact_spelling
+/--
+info: 'Hstar.Semiset.QuotationLaws.exact_spelling' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.QuotationLaws.exact_spelling
+/--
+info: Hstar.Semiset.quotationLaws_iff : ∀ (q : Hstar.Observation.Behavior → Set Hstar.Term),
+  Hstar.Semiset.QuotationLaws q ↔ Hstar.Semiset.names q = Hstar.Semiset.name
+-/
+#guard_msgs in
+#check @Hstar.Semiset.quotationLaws_iff
+/--
+info: 'Hstar.Semiset.quotationLaws_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.quotationLaws_iff
+/--
+info: Hstar.Semiset.extra_fails_application : ¬∀ (x y : Hstar.Observation.Behavior),
+    Hstar.Semiset.applyPacked (Hstar.Semiset.extra x) (Hstar.Semiset.extra y) ≤
+      Hstar.Semiset.names Hstar.Semiset.extra (x.app y)
+-/
+#guard_msgs in
+#check @Hstar.Semiset.extra_fails_application
+/--
+info: 'Hstar.Semiset.extra_fails_application' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.extra_fails_application
+/--
+info: Hstar.Semiset.empty_without_reflection : ∃ q,
+  (∀ (x : Hstar.Observation.Behavior),
+      (Hstar.Semiset.names q x).app (Hstar.Observation.Completion.embed Hstar.Quoting.EVAL) ≤
+        Hstar.Observation.Completion.embed x) ∧
+    (∀ (x y : Hstar.Observation.Behavior), Hstar.Semiset.applyPacked (q x) (q y) ≤ Hstar.Semiset.names q (x.app y)) ∧
+      Hstar.Semiset.names q ≠ Hstar.Semiset.name
+-/
+#guard_msgs in
+#check @Hstar.Semiset.empty_without_reflection
+/--
+info: 'Hstar.Semiset.empty_without_reflection' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.empty_without_reflection
+/--
 info: Hstar.Semiset.checked_isClosure : Hstar.Observation.OTerm.IsClosure (Hstar.QLess.approx Hstar.QLess.qlessTable)
   Hstar.Semiset.checked
 -/

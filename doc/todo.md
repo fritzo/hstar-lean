@@ -16,10 +16,11 @@ language, candidate laws and cost criteria.
 - **Q5. Comparison fusion.** Identify [elimination laws](quotation-sequents.md#fusion-candidates-for-qless)
   that remain valid under open reduction and shared substitutions.
   Establish the verdict hypotheses by syntactic or type rules.
-- **Q7. Independence.** Does adding the quoted application equation
-  to introduction, evaluation and order reflection suffice to characterize
-  full names among packed candidates? Test for a countermodel and
-  compare the cost of the usable inference directions.
+- **Q7. Independence.** Does order reflection plus the saturated
+  application bound force the evaluation bound in
+  [`QuotationLaws`](../Hstar/Oracle/QuotationCharacterization.lean)?
+  Seek a countermodel or derive the missing clause without assuming
+  that a candidate already contains a correct spelling.
 
 ## A simpler recursive definition of A
 
