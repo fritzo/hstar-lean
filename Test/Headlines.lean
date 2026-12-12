@@ -16907,6 +16907,20 @@ info: 'Hstar.Observation.Completion.bool_fixed_iff' depends on axioms: [propext,
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.bool_fixed_iff
 /--
+info: Hstar.GuardedExport.Ty.completed_total_iff : ∀ (a : Hstar.GuardedExport.Ty) (X : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.embed a.testable.cast).app X = X ∧
+      (Hstar.Observation.Completion.embed a.testable.test).app X =
+        Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ↔
+    ∃ v, X = Hstar.Observation.Completion.embed (a.encode v)
+-/
+#guard_msgs in
+#check @Hstar.GuardedExport.Ty.completed_total_iff
+/--
+info: 'Hstar.GuardedExport.Ty.completed_total_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GuardedExport.Ty.completed_total_iff
+/--
 info: @Hstar.GuardedExport.Formula.compile_spec : ∀ {a : Hstar.GuardedExport.Ty} (p : Hstar.GuardedExport.Formula a)
   (x : a.Value),
   Hstar.QLess.sem Hstar.QLess.qlessTable (p.compile.app (Hstar.PartrecCompiler.numTerm (Encodable.encode x))) =

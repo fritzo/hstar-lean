@@ -1297,6 +1297,7 @@ SECTIONS = [
         "Hstar.JointOracle.meaning_translate",
         "Hstar.Observation.Completion.semi_fixed_iff",
         "Hstar.Observation.Completion.bool_fixed_iff",
+        "Hstar.GuardedExport.Ty.completed_total_iff",
         "Hstar.GuardedExport.Formula.compile_spec",
         "Hstar.GuardedExport.Formula.forall_agrees",
         "Hstar.GuardedExport.forallExists_agrees",

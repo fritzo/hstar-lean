@@ -397,6 +397,7 @@ public import Hstar.Oracle.Reduction
 public import Hstar.Oracle.Semi
 public import Hstar.Oracle.Strength
 public import Hstar.Oracle.Subtest
+public import Hstar.Oracle.Total
 public import Hstar.Oracle.Transfer
 public import Hstar.Pair.Aggregate
 public import Hstar.Pair.Approximation

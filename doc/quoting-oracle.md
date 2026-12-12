@@ -172,8 +172,13 @@ operator to any completed input attains its result on a concrete behavior
 below the input. Directedness makes a maximal image greatest. In particular,
 `Completion.semi_fixed_iff` and `Completion.bool_fixed_iff` give exactly
 the embedded pure fixed points, including bottom and the greatest value.
-This argument does not classify recursive casts such as `Testable.natType`,
-which also admit partial successors.
+For recursive casts, `GuardedExport.Ty.completed_total_iff` proves an
+exact result under the additional totality test. For all five source type
+constructors, every completed fixed point passing its test is the embedding
+of an encoded source value. A concrete approximation already passes the
+finite-range test. Every larger approximation, after casting, encodes the
+same value by discreteness. The result includes natural numbers, products
+and lists, leaving untested partial and infinite inhabitants unclassified.
 
 ## Guarded export
 
