@@ -4,6 +4,32 @@ Please move proofs / refutations out of this file once resolved.
 This file should contain only remaining tasks.
 Never change these directions.
 
+## Extensional quotation and comparison
+
+See the [sequent programme](quotation-sequents.md) for the target
+language, candidate laws and cost criteria. Prioritize representative
+independence, learning and quotation rules. The two finite evidence
+questions can proceed independently.
+
+- **Q1. Extensional consumers.** Prove the [singleton criterion](semiset-codes.md#when-one-representative-suffices)
+  for arbitrary completed consumers, then extend to two inputs and
+  composition with code-valued results.
+- **Q2. Relative learning.** Prove [convergence](semiset-codes.md#learning-from-a-growing-theory)
+  from eventual comparison evidence. Lift finite derivations to a
+  fair E-graph run with insertions and merges.
+- **Q3. Oracle limits.** Prove continuity of fixed program meanings
+  and test [failure of continuity](quoting-oracle.md#open-targets-for-finite-evidence)
+  of the comparison rule on a growing sequence of sound tables.
+- **Q4. Quotation sequents.** Find a small [unary interface](quotation-sequents.md#a-small-interface-to-test).
+  Characterize what its rules determine about partial views and full names.
+- **Q5. Comparison fusion.** Prove [elimination laws](quotation-sequents.md#fusion-candidates-for-qless)
+  for nested queries and joins. Separate E-graph consequences from
+  valid directed reductions.
+- **Q6. Finite support.** Exhibit a useful family of comparisons with a
+  finite basis of observations or refute a proposed basis.
+- **Q7. Independence.** Test candidate sequents against smaller bases
+  by derivations or countermodels. Track the cost of each usable direction.
+
 ## A simpler recursive definition of A
 
 **AS3 (field test by projection).** `ASimpleIdentity.term_eq_A` proves the

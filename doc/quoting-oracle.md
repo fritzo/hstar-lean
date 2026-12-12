@@ -130,6 +130,49 @@ the identity on success and bottom on failure. A single trace with the
 greatest behavior as argument detects success. Conversely, `QLess.semidecide`
 uses a single comparison query for each input.
 
+## Open targets for finite evidence
+
+The [sequent programme](quotation-sequents.md) asks which comparison
+laws give useful finite proofs. Distinguish two limit questions.
+
+- **Using answers.** For increasing tables, prove that the meaning
+  of each fixed oracle term at their union is the supremum of its
+  stage meanings. Each finite subtable used in the definition of
+  `QLess.meaning` fits in one stage. Apply this to
+  [learning a code](semiset-codes.md#learning-from-a-growing-theory).
+- **Justifying answers.** By [QLess.Follows](../Hstar/Oracle/QLessInduction.lean)
+  each observation of the pure left side must be covered by a successful
+  observation of the right program using some finite subtable. The
+  subtable can depend on the observation. One comparison may have no
+  common finite witness.
+
+To test the second claim, use
+[`query_mem_step_iff`](../Hstar/Oracle/QLessTrees.lean) with a computable
+predecessor relation in which zero has every positive integer as a
+child. Let one be a leaf and each integer above one have just its
+immediate predecessor as child. Start with the empty table `R 0` and
+set `R (n+1) = QLess.step (R n)`. By monotonicity these tables should
+grow inside the true table. Prove by induction that the query for a
+positive integer `k` belongs to `R n` exactly when `k <= n`. This route
+avoids a separate proof that the query encoding is injective.
+
+At each finite stage some child is missing. At the union all children
+are present. Thus the root should enter on the next step after the
+union, demonstrating both failure of continuity and insufficiency of
+all finite iterations taken together. This would leave open which
+other finite principles can prove that particular comparison.
+
+For a positive fragment fix a pure left behavior `a` and a family of
+completed right sides. Seek finitely many traces of `a` whose presence
+in any member of the family implies that it lies above `a`. If the
+family includes the right program's finite approximants and its limit,
+combine the finitely many witnesses by union and monotonicity. This
+gives one finite subtable supporting the comparison. Check the family
+hypothesis carefully for flat casts. A type restriction on the final
+value alone need not hold at intermediate stages. The result
+`not_compact_top` warns against assuming finite support for all pure
+left sides.
+
 ## Canonical codes and the cost of normalization
 
 The alternative `NORM` chooses the least numerical representative.

@@ -190,6 +190,106 @@ The exact expansion theorem uses the comparison oracle. The argument
 leaves open whether the spellings of the greatest behavior are
 recursively enumerable.
 
+## Open targets for approximation
+
+There are two ways to make progress with an incomplete E-class. Grow
+the set of known spellings, or prove that a particular computation
+already gives the right answer on any one of them. These are proposed
+theorems. See the [sequent programme](quotation-sequents.md) for how
+to turn the results into inference rules.
+
+### When one representative suffices
+
+Write `[t]` for the pure behavior of tree `t`. A completed consumer
+`f` is **extensional on spellings** if `[t] = [u]` implies
+`f (quote t) = f (quote u)`. Here application implicitly embeds free
+codes into the completion. This is the usual obligation for defining
+a function on a quotient by choosing a representative.
+
+Prove that the condition is equivalent to the following specification.
+For every behavior `x` and every nonempty set `S` of trees denoting `x`,
+
+```text
+(pack S) f = (name x) f.
+```
+
+For the forward direction use `Semiset.consume` on both sides. Each
+join has at least one summand and all summands have the same value.
+For the converse compare the two singletons through their common full
+name. The empty semiset would always return bottom. The exact membership
+test `Semiset.contains` can distinguish two equivalent spellings and
+should fail the hypothesis.
+
+Generalize [binary_spec](../Hstar/Oracle/SemisetOperations.lean) to
+two nonempty sound sets and require invariance in both inputs. Test
+evaluation and comparison at the **true** oracle using
+`QLess.QLESS_congr`. An incomplete table can have answered a query for
+one spelling alone. Establishing invariance at such a table needs a
+separate argument, for example closure under known equalities.
+
+For code-valued results distinguish literal equality of output semisets
+from agreement under subsequent extensional consumers. Mapping a syntax
+constructor over two equivalent inputs can produce different singleton
+outputs that denote the same behavior. Try proving a composition rule
+using this weaker output condition before adding a saturation step.
+
+Use `enum_map`, `enum_map2`, `enum_filter` and `enum_bind` in
+`../pomagma-private/pomagma/examples/skj_test.py` and `test_enum_ops`
+in `skja_test.py` as examples of the programming idiom. Check which
+maps and predicates respect the quotient. Applying one consumer twice
+to its bound spelling shares that choice. Traversing the same semiset
+twice as in `enum_map2` permits two independent choices.
+
+### Learning from a growing theory
+
+Let `R n` be an increasing sequence of sound subsets of the true
+comparison table `Q = QLess.qlessTable`. A query `(t, K u)` asks if
+`[t] <= [u]`, where `K u` ignores the oracle. For seed `t`,
+`neighbors (R n) t` includes the seed and every tree for which both
+directions have arrived. Prove the exact limit
+
+```text
+supremum over n of pack (neighbors (R n) t) = name [t]
+```
+
+under the weaker assumption that for each equivalent tree other than
+the seed, each direction eventually arrives. Take the later of the
+two stages to get a shared witness. This coverage is also necessary
+for this particular construction by `pack_le_iff`. Coverage of all
+of `Q` suffices but supplies much more than pure equality requires.
+Use `expand_spec` to transfer the result to a single oracle program.
+
+For an E-graph, replace direct table entries by derivations. Let
+`A n` be growing sound axiom sets and `Cl` the least closure under a
+fixed collection of sound finitary inference rules. Prove
+
+```text
+Cl (union over n of A n) = union over n of Cl (A n).
+```
+
+Induct on finite derivations and take the maximum stage of the premises.
+This concerns normalized forward rules. It does not assert completeness
+for all logical consequences of disjunctive source sequents. Then show
+that if the limit closure proves every required equality, a fair run
+realizes the coverage condition of `Index.limit_iff`. Require eventual
+insertion of the relevant trees, eventual processing of enabled
+instances and preservation of lookups through merges. Track the seed
+through redirections using `Index.view_mono` and
+`EGraph.extends_of_entries`. A permanently bounded E-graph cannot meet
+unrestricted coverage by `EGraph.missing_spelling`.
+
+This is learning **relative to a supplied stream of truths**. Mere
+consistency does not ensure soundness in the intended model. Mere
+countability does not make the stream computable. An effective stream
+with effective inference and permanent sound merges would enumerate
+the resulting spellings, so `class_not_re` still applies. A different
+learning question allows revisable guesses that eventually stabilize
+for each pair. Keep such guesses out of permanent merges. The
+universal-then-existential observation criterion
+`denote_eq_iff_sameObservations` in
+[QLessCertificates.lean](../Hstar/Oracle/QLessCertificates.lean)
+is a starting point for investigating what extra information this needs.
+
 ## Two policies for information that has not settled
 
 **Retain alternatives or reject a witnessed conflict.**
