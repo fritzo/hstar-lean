@@ -139,6 +139,13 @@ that the meaning of each fixed oracle term at the union is the
 supremum of its stage meanings. Each finite subtable fits in one
 stage. This gives the [limit of partial names](semiset-codes.md#learning-from-a-growing-theory).
 
+**One subtable per experiment.** [`QLess.ComputesPredicate.support`](../Hstar/Oracle/HyperarithmeticalSupport.lean)
+preserves the exact meaning of a total Boolean program on all inputs
+using a hyperarithmetical subset of true comparison rows.
+`QLess.no_uniform_support` rules out sharing one such subset across all
+programs, even those computing constant truth. See the
+[selection argument](implicit-observability.md#3-how-little-evidence-suffices).
+
 **Justifying answers.** By [`QLess.Follows`](../Hstar/Oracle/QLessInduction.lean)
 each observation of the pure left side must be covered by a successful
 observation of the right program using some finite subtable. The

@@ -386,6 +386,7 @@ public import Hstar.Oracle.FirstOrder
 public import Hstar.Oracle.ForallExists
 public import Hstar.Oracle.ForwardLearning
 public import Hstar.Oracle.GuardedExport
+public import Hstar.Oracle.HyperarithmeticalSupport
 public import Hstar.Oracle.Observability
 public import Hstar.Oracle.OrderCode
 public import Hstar.Oracle.QLess
@@ -402,6 +403,7 @@ public import Hstar.Oracle.QuotationLevels
 public import Hstar.Oracle.QuotationRules
 public import Hstar.Oracle.Quoting
 public import Hstar.Oracle.Saturation
+public import Hstar.Oracle.Selection
 public import Hstar.Oracle.Semi
 public import Hstar.Oracle.Semiset
 public import Hstar.Oracle.SemisetCheck

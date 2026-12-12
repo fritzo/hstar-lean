@@ -16815,6 +16815,99 @@ info: 'Hstar.QLess.implicitlyObservable_iff_hyperarithmetical' depends on axioms
 #guard_msgs in
 #print axioms Hstar.QLess.implicitlyObservable_iff_hyperarithmetical
 /--
+info: @Hstar.EffectiveHierarchy.Positive.select : ∀ {P : ℕ × ℕ → Prop},
+  Hstar.EffectiveHierarchy.Positive P →
+    (∀ (n : ℕ), ∃ k, P (n, k)) → ∃ f, (∀ (n : ℕ), P (n, f n)) ∧ Hstar.EffectiveHierarchy.Positive fun p => f p.1 = p.2
+-/
+#guard_msgs in
+#check @Hstar.EffectiveHierarchy.Positive.select
+/--
+info: 'Hstar.EffectiveHierarchy.Positive.select' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EffectiveHierarchy.Positive.select
+/--
+info: @Hstar.QLess.comparison_support : ∀ {α : Type} [inst : Primcodable α] [Inhabited α] {a m : α → Hstar.Term},
+  (Primrec fun i => Hstar.PartrecCompiler.encodeTerm (a i)) →
+    (Primrec fun i => Hstar.PartrecCompiler.encodeTerm (m i)) →
+      ∀ {skip : α → Prop},
+        Hstar.EffectiveHierarchy.Positive skip →
+          (∀ (i : α),
+              skip i ∨
+                Hstar.Observation.Completion.embed (Hstar.Algebra.denote (a i)) ≤
+                  Hstar.QLess.sem Hstar.QLess.qlessTable (m i)) →
+            ∃ S ⊆ Hstar.QLess.Trees.tableIndex,
+              (Hstar.EffectiveHierarchy.Hyperarithmetical fun x => x ∈ S) ∧
+                ∀ (i : α),
+                  skip i ∨
+                    Hstar.Observation.Completion.embed (Hstar.Algebra.denote (a i)) ≤
+                      Hstar.QLess.sem {p | Hstar.QLess.pairIndex p ∈ S} (m i)
+-/
+#guard_msgs in
+#check @Hstar.QLess.comparison_support
+/--
+info: 'Hstar.QLess.comparison_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.comparison_support
+/--
+info: @Hstar.QLess.ComputesPredicate.support : ∀ {t : Hstar.Term} {P : ℕ → Prop},
+  Hstar.QLess.ComputesPredicate t P →
+    ∃ S ⊆ Hstar.QLess.Trees.tableIndex,
+      (Hstar.EffectiveHierarchy.Hyperarithmetical fun x => x ∈ S) ∧
+        ∀ (n : ℕ),
+          Hstar.QLess.sem {p | Hstar.QLess.pairIndex p ∈ S} (t.app (Hstar.PartrecCompiler.numTerm n)) =
+            Hstar.QLess.sem Hstar.QLess.qlessTable (t.app (Hstar.PartrecCompiler.numTerm n))
+-/
+#guard_msgs in
+#check @Hstar.QLess.ComputesPredicate.support
+/--
+info: 'Hstar.QLess.ComputesPredicate.support' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.ComputesPredicate.support
+/--
+info: Hstar.QLess.tableIndex_not_hyperarithmetical : ¬Hstar.EffectiveHierarchy.Hyperarithmetical fun x =>
+    x ∈ Hstar.QLess.Trees.tableIndex
+-/
+#guard_msgs in
+#check @Hstar.QLess.tableIndex_not_hyperarithmetical
+/--
+info: 'Hstar.QLess.tableIndex_not_hyperarithmetical' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.tableIndex_not_hyperarithmetical
+/--
+info: @Hstar.QLess.contains_of_preserves_true : ∀ {R : Hstar.QLess.Table},
+  (∀ (t : Hstar.Term),
+      (Hstar.QLess.ComputesPredicate t fun x => True) →
+        Hstar.QLess.sem R (t.app (Hstar.PartrecCompiler.numTerm 0)) =
+          Hstar.QLess.sem Hstar.QLess.qlessTable (t.app (Hstar.PartrecCompiler.numTerm 0))) →
+    Hstar.QLess.qlessTable ⊆ R
+-/
+#guard_msgs in
+#check @Hstar.QLess.contains_of_preserves_true
+/--
+info: 'Hstar.QLess.contains_of_preserves_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.contains_of_preserves_true
+/--
+info: Hstar.QLess.no_uniform_support : ¬∃ S ⊆ Hstar.QLess.Trees.tableIndex,
+    (Hstar.EffectiveHierarchy.Hyperarithmetical fun x => x ∈ S) ∧
+      ∀ (t : Hstar.Term),
+        (Hstar.QLess.ComputesPredicate t fun x => True) →
+          Hstar.QLess.sem {p | Hstar.QLess.pairIndex p ∈ S} (t.app (Hstar.PartrecCompiler.numTerm 0)) =
+            Hstar.QLess.sem Hstar.QLess.qlessTable (t.app (Hstar.PartrecCompiler.numTerm 0))
+-/
+#guard_msgs in
+#check @Hstar.QLess.no_uniform_support
+/--
+info: 'Hstar.QLess.no_uniform_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.no_uniform_support
+/--
 info: Hstar.QLess.computesSemiPredicate_iff_coanalytic : ∀ (P : ℕ → Prop),
   (∃ t, Hstar.QLess.ComputesSemiPredicate t P) ↔ Hstar.EffectiveHierarchy.Coanalytic P
 -/

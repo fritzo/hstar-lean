@@ -12,11 +12,14 @@ to disagree on auxiliary data. Ask separately how a finite investigator
 could learn the answer. This is a proposed criterion for observability.
 Its adequacy as a theory of scientific learning is open.
 
-Our reason to keep `QLESS` is provisional. Its total numerical decisions
+The case for keeping `QLESS` is provisional. Its total numerical decisions
 fit this criterion exactly. Its positive observations go further. Some
 excess is unavoidable if we want a uniform way to observe arbitrary
-programs. We would like to know whether the comparison laws force the
-full excess, and whether any one total experiment can dispense with it.
+programs. Each total Boolean program can dispense with most of the oracle in
+a precise sense. One hyperarithmetical subtable suffices for that
+program on all inputs. Even programs that always return true can
+collectively require every row. Whether useful comparison laws alone
+force this much complexity remains open.
 
 For example, suppose two explanations give different comparison tables.
 If they agree on every answer to an experiment, we can study the answers
@@ -56,7 +59,8 @@ A finite proof by induction may still cover all of them.
 ## Research programme
 
 [Observability.lean](../Hstar/Oracle/Observability.lean) proves the first
-two results. Steps 3–6 are research targets.
+two results. [HyperarithmeticalSupport.lean](../Hstar/Oracle/HyperarithmeticalSupport.lean)
+proves the third. Steps 4–6 are research targets.
 
 ### 1. What must escape the boundary?
 
@@ -90,8 +94,7 @@ proves the upper bound. For the converse, realize a hyperarithmetical
 predicate by a total Boolean program and use the following explanation.
 
 For a total Boolean program $p$, let $F$ be [`QLess.step`](../Hstar/Oracle/QLess.lean).
-An explanation
-$R$ must satisfy $F(R)\subseteq R$ and never exhibit both
+An explanation $R$ must satisfy $F(R)\subseteq R$ and never exhibit both
 distinguishing Boolean traces on the same input to $p$. Let $X$ record
 the true traces. Use [`arithmeticStep` and `observationMatrix`](../Hstar/Oracle/QLessArithmetic.lean)
 to express these conditions arithmetically.
@@ -107,30 +110,57 @@ total experiment. `ComputesPredicate.agreement` proves invariance, and
 ### 3. How little evidence suffices?
 
 Write $p(R,n)$ for the completed meaning of program $p$ on numeral $n$
-using table $R$. For each $p$ total Boolean at $Q$, seek
+using table $R$. For each $p$ total Boolean at $Q$,
+`ComputesPredicate.support` proves
 
 $$
 \exists S\subseteq Q.\quad S\text{ is hyperarithmetical}
 \quad\land\quad \forall n.\ p(S,n)=p(Q,n).
 $$
 
-Here complexity refers to numerical row indices. One sound subtable
-must work for **all inputs of the original program**. It need not be
-closed. Recompiling the predicate to a different program would miss
-the point. The closed explanations above can contain extra rows, so
-their existence alone gives no such support.
+Complexity refers to numerical row indices. The equality covers every
+trace of the original program before any Boolean cast. The proof
+leaves the chosen subtable free to omit consequences of its own rows.
+In contrast, the explanations in step 2 contain every true row.
 
-First prove that a finite list of true rows suffices for any required
-finite trace. Then index obligations by the input and a finite trace
-of the correct selector. The predicate that a candidate list suffices
-is coanalytic, using row membership and the arithmetical observation
-matrix. Allow a dummy witness for traces the selector lacks, using
-hyperarithmeticality of the Boolean answer. Apply effective selection
-for total coanalytic relations with numerical witnesses. Take the union
-of the selected lists. Monotonicity gives the reverse inclusion of
-traces. This approach targets exact denotation even before a cast.
-Compare [`bool_support`](../Hstar/Oracle/QLessSupport.lean), which
-treats a single cast result.
+**Selection.** [Selection.lean](../Hstar/Oracle/Selection.lean) proves
+numerical selection for total coanalytic relations. `Positive` presents
+a predicate by a monotone arithmetical test of $Q$. For numerical
+predicates this is equivalent to being coanalytic. This presentation
+lets numerical quantifiers and conjunctions share the same oracle.
+
+Convert each candidate witness to a tree that is well-founded exactly
+when the witness works. Among successful candidates, minimize the rank
+of the root, breaking ties by the witness index. An accessible node
+has rank the supremum of the successors of its children's ranks.
+`RankComparison.below_iff` gives a positive way to compare ranks.
+The left node must be accessible. An ill-founded right node loses to
+every accessible left node. The inductive rule requires each left
+child to have some right child at least as high. This rule lets
+`Positive.select` specify the unique winner without testing which
+candidates are ill-founded.
+
+**Support.** For each input, candidate Boolean answer and finite trace,
+choose a finite list of true oracle rows witnessing that trace.
+An empty list is allowed when the answer is wrong or the selector lacks
+the trace. These exemptions are coanalytic because the answer is
+hyperarithmetical and the selector is pure. Membership in the union of
+the selected lists is coanalytic. So is nonmembership, since for every
+obligation there exists a selected list omitting the row precisely
+when every selected list omits it. Uniqueness matters here.
+`comparison_support` recovers every required comparison from that
+union. Monotonicity gives the other inequality for the program result.
+
+**Why the order of quantifiers matters.** Given any true row, construct
+a program that ignores its input, asks for that row and applies the
+resulting identity to the true selector. Removing the row makes the
+program return bottom. Thus `contains_of_preserves_true` forces every
+true row even if we only preserve input zero for all implementations
+of the constant true function. By `tableIndex_not_hyperarithmetical`
+and `no_uniform_support`, no single sound hyperarithmetical subtable
+can do this. The theorem concerns the evidence used by a program.
+It supplies neither a procedure for finding the subtable from syntax
+nor a justification of its rows from simpler rows.
 
 ### 4. Is there one ordinal bound per experiment?
 
@@ -141,11 +171,30 @@ on every input. A computable ordinal admits a computable well-order
 presentation. Their supremum is the Church–Kleene ordinal
 $\omega_1^{CK}$.
 
-Investigate effective boundedness of entry ranks on the subtable from
-step 3. A reduction to well-founded trees needs a proof relating tree
-rank to the actual stage of entry. Equivalence of membership alone
-does not supply that proof. Keep existence of a bound separate from
-an algorithm finding one.
+**Proposed proof by attempted refutation.** Build one computable tree
+for the whole subtable $S$ from step 3. Start by guessing a row in $S$
+and grow an analytic witness for membership one digit at a time. In
+parallel, try to show that this row is absent from a closed table.
+Keep a finite list of rows claimed absent. For each, choose a trace
+of its pure left side with a convergence certificate. For every
+candidate finite list of premises and convergence certificate covering
+that trace on the right, mark at least one premise absent. A successful
+empty list ends that branch. Schedule all obligations fairly, including
+those generated later. All local checks should be decidable.
+
+On an infinite branch the complement of the marked rows would be
+closed and would omit a row of $S$, contradicting $S\subseteq Q$.
+The crucial next lemma should relate the tree rank to the actual
+stage of entry. Fix a genuine membership witness. If all marked rows
+are absent from $Q_{\alpha+1}$ and each already chosen trace is still
+uncovered there, extend the branch one step preserving these conditions
+at $Q_\alpha$. For a new trace use failure of the step rule. For a
+challenged list use an absent premise. At limits use monotonicity.
+Try induction on $\alpha$ to bound the ranks of all delayed rows by
+the rank of this one tree, then use the computable Kleene–Brouwer
+ordering of its nodes (extensions first, siblings in numerical order).
+This would give existence of a bound without an algorithm for finding
+one from arbitrary program syntax.
 
 ### 5. Is the excess complexity necessary?
 

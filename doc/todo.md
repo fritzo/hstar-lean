@@ -27,8 +27,6 @@ language, candidate laws and cost criteria.
 Follow the [research programme](implicit-observability.md#research-programme)
 for proof sketches and references.
 
-- **O3. Support.** For each total Boolean program find a hyperarithmetical
-  subtable preserving its exact denotation simultaneously on all inputs.
 - **O4. Boundedness.** Bound the stages needed by one total experiment
   by a single computable ordinal.
 - **O5. Minimality.** Isolate comparison laws forcing uniform induction
