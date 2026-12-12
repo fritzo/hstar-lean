@@ -5,10 +5,10 @@ import Hstar.Oracle.QLessArithmetic
 import Mathlib.Data.Set.Finite.Range
 import Mathlib.Data.Finset.Prod
 
-/-! # Unary code handles from an application graph
+/-! # Unary code handles from an E-graph
 
-A handle names a regular tree language. Recognition is structural even
-for cyclic graphs. Syntax depth measures bounded forward generation.
+In a finite E-graph each handle names a regular tree language. Lookup is structural even
+for cyclic E-graphs. Syntax depth measures bounded forward generation.
 -/
 
 @[expose] public section
@@ -17,18 +17,19 @@ namespace Hstar.Semiset
 
 open Observation Observation.Behavior PlotkinFlat ClosedLambda
 
-/-- The operational data are three leaves and a partial application table. -/
-structure Graph (α : Type) where
+/-- Read-only lookup in an E-graph. Keys of type `α` identify E-classes.
+The interface exposes three leaves and a partial application table. -/
+structure EGraph (α : Type) where
   sKey : α
   kKey : α
   jKey : α
   applyKey : α → α → Option α
 
-namespace Graph
+namespace EGraph
 
-variable {α : Type} (g : Graph α)
+variable {α : Type} (g : EGraph α)
 
-/-- The same object key can be used at each statically known quotation
+/-- The same E-class identifier can be used at each statically known quotation
 level. A distinct type prevents confusing code handles with object keys. -/
 structure Handle (α : Type) where
   key : α
@@ -56,7 +57,7 @@ theorem quotedApp_spec {t u : Term} {i j : α} (ht : g.lookup t = some i) (hu : 
   rfl
 
 /-- One forward step joins the three atoms and all known application
-edges. Each pair of subtrees must come from the indicated input keys. -/
+entries. Each pair of subtrees must come from the indicated input E-classes. -/
 def step (v : α → Set Term) (k : α) : Set Term :=
   {t | (t = .s ∧ g.sKey = k) ∨ (t = .k ∧ g.kKey = k) ∨ (t = .j ∧ g.jKey = k) ∨
     ∃ i j, g.applyKey i j = some k ∧ ∃ f ∈ v i, ∃ x ∈ v j, t = .app f x}
@@ -87,7 +88,7 @@ theorem stage_iff (n : Nat) (i : α) (t : Term) :
 theorem stage_finite (n : Nat) (i : α) : (g.stage n i).Finite :=
   (termsBelow n).finite_toSet.subset fun t ht => mem_termsBelow.mpr ((g.stage_iff n i t).mp ht).2
 
-/-- The semantic map is only used to verify the graph. -/
+/-- The semantic map is only used to verify the E-graph. -/
 structure Sound (value : α → Behavior) : Prop where
   s : value g.sKey = Algebra.denote .s
   k : value g.kKey = Algebra.denote .k
@@ -117,7 +118,7 @@ theorem stage_limit (h : g.Sound value) (i : α) :
   refine iSup_le fun t => iSup_le fun ht => le_iSup_of_le (depth t + 1) ?_
   exact member_le ((g.stage_iff _ _ _).mpr ⟨ht, Nat.lt_succ_self _⟩)
 
-/-- If the identity application loops back to a live class, no finite
+/-- If the identity application loops back to a live E-class, no finite
 depth exhausts its spellings. -/
 theorem loop_unbounded {e i : α} {t : Term} (hid : g.lookup .identity = some e)
     (ht : g.lookup t = some i) (loop : g.applyKey e i = some i) (n : Nat) :
@@ -129,8 +130,8 @@ theorem loop_unbounded {e i : α} {t : Term} (hid : g.lookup .identity = some e)
     exact ⟨.app .identity u, (g.lookup_app hid hu).trans loop,
       Nat.succ_le_succ (hn.trans (le_max_right _ _))⟩
 
-/-- Every finite sound graph misses a spelling of every behavior, even
-if the graph has cycles. Hide an unrepresented argument behind K. -/
+/-- Every finite sound E-graph misses a spelling of every behavior, even
+if the E-graph has cycles. Hide an unrepresented argument behind K. -/
 theorem missing_spelling [Finite α] (h : g.Sound value) (x : Behavior) :
     ∃ t : Term, Algebra.denote t = x ∧ g.lookup t = none := by
   have hi : Function.Injective QLess.decodeSyntax :=
@@ -147,9 +148,9 @@ theorem missing_spelling [Finite α] (h : g.Sound value) (x : Behavior) :
   · rw [lookup, hn]
     cases g.lookup (.app .k (termOf x)) <;> rfl
 
-/-- The three leaf facts and preservation of known application edges
-suffice to transport the entire (possibly infinite) language of a key. -/
-theorem extends_of_edges {β : Type} {g' : Graph β} {value' : β → Behavior}
+/-- The three leaf facts and preservation of known application entries
+suffice to transport the entire (possibly infinite) language of an E-class. -/
+theorem extends_of_entries {β : Type} {g' : EGraph β} {value' : β → Behavior}
     (h : g.Sound value) (h' : g'.Sound value') (m : α → β)
     (hs : g'.sKey = m g.sKey) (hk : g'.kKey = m g.kKey) (hj : g'.jKey = m g.jKey)
     (ha : ∀ i j k, g.applyKey i j = some k → g'.applyKey (m i) (m j) = some (m k)) :
@@ -169,13 +170,13 @@ theorem extends_of_edges {β : Type} {g' : Graph β} {value' : β → Behavior}
 
 namespace Example
 
-/-- Five keys. The identity is spelled by applying S K to K. -/
-inductive Key where
+/-- Five E-classes. The identity is spelled by applying S K to K. -/
+inductive EClassId where
   | sub | konst | join | sk | identity
 
-open Key
+open EClassId
 
-def graph : Graph Key where
+def eGraph : EGraph EClassId where
   sKey := sub
   kKey := konst
   jKey := join
@@ -185,25 +186,25 @@ def graph : Graph Key where
     | identity, x => some x
     | _, _ => none
 
-noncomputable def denote : Key → Behavior
+noncomputable def denote : EClassId → Behavior
   | sub => Algebra.denote .s
   | konst => Algebra.denote .k
   | join => Algebra.denote .j
   | sk => Algebra.denote (.app .s .k)
   | identity => Algebra.denote .identity
 
-theorem sound : graph.Sound denote where
+theorem sound : eGraph.Sound denote where
   s := rfl
   k := rfl
   j := rfl
   app := by
     intro i j k h
-    cases i <;> cases j <;> simp only [graph, reduceCtorEq, Option.some.injEq] at h <;>
+    cases i <;> cases j <;> simp only [eGraph, reduceCtorEq, Option.some.injEq] at h <;>
       subst k <;> first | rfl | exact (Plotkin.id_app _).symm
 
 theorem unbounded_identity (n : Nat) :
-    ∃ t, graph.lookup t = some identity ∧ n ≤ depth t :=
-  graph.loop_unbounded (e := identity) (t := .identity) rfl rfl rfl n
+    ∃ t, eGraph.lookup t = some identity ∧ n ≤ depth t :=
+  eGraph.loop_unbounded (e := identity) (t := .identity) rfl rfl rfl n
 
 private def node : Term × Term ↪ Term where
   toFun p := .app p.1 p.2
@@ -219,7 +220,7 @@ private theorem family_size (n : Nat) : (family n).card = 2 ^ (2 ^ n) := by
   | succ n ih => rw [family, Finset.card_map, Finset.card_product, ih, pow_succ 2 n, pow_mul, sq]
 
 private theorem family_mem {n : Nat} {t : Term} (ht : t ∈ family n) :
-    graph.lookup t = some identity ∧ depth t < n + 4 := by
+    eGraph.lookup t = some identity ∧ depth t < n + 4 := by
   induction n generalizing t with
   | zero =>
     simp only [family, Finset.mem_insert, Finset.mem_singleton] at ht
@@ -229,16 +230,16 @@ private theorem family_mem {n : Nat} {t : Term} (ht : t ∈ family n) :
     obtain ⟨hx, hy⟩ := Finset.mem_product.mp hp
     obtain ⟨h1, d1⟩ := ih hx
     obtain ⟨h2, d2⟩ := ih hy
-    exact ⟨(graph.lookup_app h1 h2).trans rfl, Nat.succ_lt_succ (max_lt d1 d2)⟩
+    exact ⟨(eGraph.lookup_app h1 h2).trans rfl, Nat.succ_lt_succ (max_lt d1 d2)⟩
 
-/-- The five-key example stores a doubly exponential family of spellings
-at one key. The bound counts represented trees, not execution time. -/
+/-- The example E-graph represents a doubly exponential family of spellings
+in one E-class. The bound counts represented trees. -/
 theorem many_spellings (n : Nat) :
-    ∃ s : Finset Term, s.card = 2 ^ (2 ^ n) ∧ ∀ t ∈ s, t ∈ graph.stage (n + 4) identity :=
-  ⟨family n, family_size n, fun _ ht => (graph.stage_iff _ _ _).mpr (family_mem ht)⟩
+    ∃ s : Finset Term, s.card = 2 ^ (2 ^ n) ∧ ∀ t ∈ s, t ∈ eGraph.stage (n + 4) identity :=
+  ⟨family n, family_size n, fun _ ht => (eGraph.stage_iff _ _ _).mpr (family_mem ht)⟩
 
 end Example
 
-end Graph
+end EGraph
 
 end Hstar.Semiset

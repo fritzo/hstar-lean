@@ -370,7 +370,6 @@ public import Hstar.ObservationContinuity
 public import Hstar.OptimizedAbstraction
 public import Hstar.Oracle.ArithmeticFormula
 public import Hstar.Oracle.ArithmeticWitness
-public import Hstar.Oracle.CodeGraph
 public import Hstar.Oracle.CodeIndex
 public import Hstar.Oracle.CodeObstruction
 public import Hstar.Oracle.CompletedApplication
@@ -380,6 +379,7 @@ public import Hstar.Oracle.CompletedConstants
 public import Hstar.Oracle.CompletedGenerators
 public import Hstar.Oracle.CompletedTesting
 public import Hstar.Oracle.CompletedTypes
+public import Hstar.Oracle.EGraph
 public import Hstar.Oracle.EffectiveTree
 public import Hstar.Oracle.ExtCode
 public import Hstar.Oracle.FiniteRange

@@ -16,7 +16,7 @@ namespace Hstar.Semiset
 open Observation Observation.Behavior PlotkinFlat Quoting
 open Completion (embed)
 
-/-- A partial lookup in the current graph, with a semantic invariant for
+/-- A partial lookup in the current E-graph, with a semantic invariant for
 each successful lookup. The interpretation is proof data for the model. -/
 structure Index (α : Type) where
   lookup : Term → Option α
@@ -40,7 +40,7 @@ theorem view_le_iff {t : Term} {i j : α} (ht : g.lookup t = some i) :
   rw [view, view, pack_le_iff]
   exact ⟨fun h => Option.some.inj (ht.symm.trans (h ht)), fun e => e ▸ Set.Subset.rfl⟩
 
-/-- One spelling suffices to evaluate the entire current class. -/
+/-- One spelling suffices to evaluate the entire current E-class. -/
 theorem eval_view {t : Term} {i : α} (ht : g.lookup t = some i) :
     Completion.app (g.view i) (embed EVAL) = embed (g.value i) := by
   rw [view, consume_pure]
@@ -59,7 +59,7 @@ theorem cast_view {t : Term} {i : α} (ht : g.lookup t = some i) {x : OTerm} (hx
   rfl
 
 /-- The application index needs just one witnessed application, even
-when the classes have many other spellings. -/
+when the E-classes have many other spellings. -/
 theorem application {t u : Term} {i j k : α} (ht : g.lookup t = some i) (hu : g.lookup u = some j)
     (hk : g.lookup (.app t u) = some k) :
     g.value k = app (g.value i) (g.value j) := by
@@ -73,7 +73,7 @@ def Extends (g' : Index β) (m : α → β) : Prop :=
 theorem view_mono {g' : Index β} {m : α → β} (h : g.Extends g' m) (i : α) :
     g.view i ≤ g'.view (m i) := pack_mono fun _ ht => h ht
 
-/-- A pure relabeling or merge takes exactly the join of its old classes. -/
+/-- A pure relabeling or merge takes exactly the join of its old E-classes. -/
 theorem merge_view (g' : Index β) (m : α → β) (h : ∀ t, g'.lookup t = (g.lookup t).map m) (j : β) :
     g'.view j = ⨆ i, ⨆ _ : m i = j, g.view i := by
   apply le_antisymm
@@ -87,7 +87,7 @@ theorem merge_view (g' : Index β) (m : α → β) (h : ∀ t, g'.lookup t = (g.
     change g'.lookup t = some j
     rw [h, ht, Option.map_some, hm]
 
-/-- An ideal class is reached in the limit exactly when each spelling
+/-- A full contextual equivalence class is reached in the limit exactly when each spelling
 eventually appears. Sound partial tables need no completeness assumption. -/
 theorem limit_iff {ι : Type} (stage : ι → Index α) (key : ι → α) (x : Behavior)
     (h : ∀ n, (stage n).value (key n) = x) :

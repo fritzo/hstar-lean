@@ -4,7 +4,7 @@ public import Hstar.Oracle.Semiset
 public import Hstar.ConvergenceUndecidable
 import Hstar.Archive.PlotkinRE
 
-/-! # Limits of representing an entire extensional class by pure syntax -/
+/-! # Limits of representing an entire contextual equivalence class by pure syntax -/
 
 @[expose] public noncomputable section
 

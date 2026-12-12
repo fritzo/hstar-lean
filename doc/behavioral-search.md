@@ -132,8 +132,8 @@ their application counts. The normalization and selector production
 weights are fixed by the finite syntax space. Any representatives
 that increase both weights and decrease both sizes strengthen this
 certificate, provided the new wrappers are present. Thus an
-equivalence graph (E-graph) can improve the bound by proving the
-class equalities and exposing better representatives. The existence
+E-graph can improve the bound by proving the required equalities
+and exposing better representatives. The existence
 of a semantic path alone supplies no uniform lower bound on its
 flow. Global posterior mixing still needs a chain-wide inequality.
 [BehavioralSearch.lean](../Hstar/Diffusion/BehavioralSearch.lean) · [PathCapacity.lean](../Hstar/Markov/PathCapacity.lean)

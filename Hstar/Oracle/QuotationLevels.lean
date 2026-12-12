@@ -1,6 +1,6 @@
 module
 
-public import Hstar.Oracle.CodeGraph
+public import Hstar.Oracle.EGraph
 import Hstar.Oracle.SemisetOperations
 
 /-! # Iterated quotation by boxing programs with an oracle parameter
@@ -139,7 +139,7 @@ def raiseLevel : Nat → OTerm → OTerm
   | 0, x => .app (.const (render 1)) x
   | n + 1, x => .app (.const (render (n + 2))) (recoverName x)
 
-/-- A common unary index at all levels, even for incomplete classes. -/
+/-- A common unary index at all levels, even for incomplete E-classes. -/
 def viewAt : Nat → Set Term → Completion
   | 0, s => pack s
   | n + 1, s => pack (program (render n) '' s)
@@ -179,15 +179,15 @@ theorem raise_lower {x : OTerm} {a : Behavior} {n : Nat} (hx : sem x = level (n 
     sem (raiseLevel n (lowerLevel x)) = sem x :=
   (raiseLevel_spec (lowerLevel_spec hx)).trans hx.symm
 
-/-- Membership at any quotation level uses just the original graph lookup. -/
-theorem lookup_level {α : Type} (g : Graph α) {value : α → Behavior} (h : g.Sound value)
+/-- Membership at any quotation level uses just the original E-graph lookup. -/
+theorem lookup_level {α : Type} (g : EGraph α) {value : α → Behavior} (h : g.Sound value)
     (n : Nat) (i : α) (t : Term) :
     viewAt n {t} ≤ viewAt n ((g.index h).spellings i) ↔ g.lookup t = some i := by
   rw [viewAt_le_iff, Set.singleton_subset_iff]
   rfl
 
-/-- An inhabited class can be replayed without ever completing the graph. -/
-theorem lowerLevel_graph {α : Type} (g : Graph α) {value : α → Behavior} (h : g.Sound value)
+/-- An inhabited E-class can be replayed without ever completing the E-graph. -/
+theorem lowerLevel_eClass {α : Type} (g : EGraph α) {value : α → Behavior} (h : g.Sound value)
     {i : α} {t : Term} (ht : g.lookup t = some i) {n : Nat} {x : OTerm}
     (hx : sem x = viewAt (n + 1) ((g.index h).spellings i)) :
     sem (lowerLevel x) = level n (value i) :=

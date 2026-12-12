@@ -514,7 +514,7 @@ and dependents counts modules that import it transitively.
 | 58 | [`Hstar.Oracle.OrderCode`](../Hstar/Oracle/OrderCode.lean) | 0 | An alternative code using two order queries |
 | 58 | [`Hstar.Oracle.QLessCertificates`](../Hstar/Oracle/QLessCertificates.lean) | 11 | Finite syntactic certificates for the oracle closure rule |
 | 58 | [`Hstar.Oracle.QLessTrees`](../Hstar/Oracle/QLessTrees.lean) | 12 | Coding a predecessor relation by comparison queries |
-| 58 | [`Hstar.Oracle.SemisetLimit`](../Hstar/Oracle/SemisetLimit.lean) | 0 | Limits of representing an entire extensional class by pure syntax |
+| 58 | [`Hstar.Oracle.SemisetLimit`](../Hstar/Oracle/SemisetLimit.lean) | 0 | Limits of representing an entire contextual equivalence class by pure syntax |
 | 58 | [`Hstar.Oracle.Subtest`](../Hstar/Oracle/Subtest.lean) | 5 | The subtest oracle on quoted tests |
 | 58 | [`Hstar.Oracle.Total`](../Hstar/Oracle/Total.lean) | 0 | Total data in the completed model |
 | 59 | [`Hstar.GenericABind.OpenUnitCases`](../Hstar/GenericABind/OpenUnitCases.lean) | 14 | Case lemmas for the open unit law: ordinary steps, binders and the two marked steps. |
@@ -554,7 +554,7 @@ and dependents counts modules that import it transitively.
 | 64 | [`Hstar.Pomagma.Binder`](../Hstar/Pomagma/Binder.lean) | 2 | The source ABIND sequents over concrete behaviors |
 | 65 | [`Hstar.Counterexamples.CodeNaturality`](../Hstar/Counterexamples/CodeNaturality.lean) | 0 | Code casts are not natural in typed terms |
 | 65 | [`Hstar.Hereditary.CodeErasure`](../Hstar/Hereditary/CodeErasure.lean) | 2 | Erasure of code casts by natural handlers |
-| 65 | [`Hstar.Oracle.CodeGraph`](../Hstar/Oracle/CodeGraph.lean) | 1 | Unary code handles from an application graph |
+| 65 | [`Hstar.Oracle.EGraph`](../Hstar/Oracle/EGraph.lean) | 1 | Unary code handles from an E-graph |
 | 65 | [`Hstar.Oracle.SemisetCheck`](../Hstar/Oracle/SemisetCheck.lean) | 0 | Rejecting semisets with provably distinct alternatives |
 | 65 | [`Hstar.Pomagma.GenericTypes`](../Hstar/Pomagma/GenericTypes.lean) | 0 | Generic source rules for closure types and polynomial descriptors. |
 | 66 | [`Hstar.Hereditary.CodeRejection`](../Hstar/Hereditary/CodeRejection.lean) | 1 | Rejection by code casts with natural handlers |

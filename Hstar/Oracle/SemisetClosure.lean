@@ -15,7 +15,7 @@ open Completion (embed)
 
 abbrev sem := QLess.meaning qlessTable
 
-/-- Closure under all alternative spellings, without rejecting mixed classes. -/
+/-- Closure under all alternative spellings, without rejecting inequivalent alternatives. -/
 def saturate (s : Set Term) : Set Term :=
   {u | ∃ t ∈ s, (Algebra.denote u : Behavior) = Algebra.denote t}
 

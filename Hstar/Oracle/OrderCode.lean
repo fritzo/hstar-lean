@@ -70,7 +70,7 @@ theorem probe_spec (t u : Term) :
   rw [probe_stage, QLess.mem_qlessTable_const]
   rfl
 
-/-- One-sided evidence can be kept without adding a spelling to the class. -/
+/-- One-sided evidence can be kept without adding a spelling to the seed’s set of spellings. -/
 theorem staged_bounds (R : Table) (t : Term) :
     neighbors R t = insert t ({u | (u, Term.app .k t) ∈ R} ∩ {u | (t, Term.app .k u) ∈ R}) := by
   ext u

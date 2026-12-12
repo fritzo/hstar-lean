@@ -17087,32 +17087,32 @@ info: 'Hstar.Semiset.pack_inf_counterexample' depends on axioms: [propext, Class
 #guard_msgs in
 #print axioms Hstar.Semiset.pack_inf_counterexample
 /--
-info: @Hstar.Semiset.Graph.quotedApp_spec : ∀ {α : Type} (g : Hstar.Semiset.Graph α) {t u : Hstar.Term} {i j : α},
+info: @Hstar.Semiset.EGraph.quotedApp_spec : ∀ {α : Type} (g : Hstar.Semiset.EGraph α) {t u : Hstar.Term} {i j : α},
   g.lookup t = some i →
     g.lookup u = some j →
-      g.quotedApp { key := i } { key := j } = Option.map Hstar.Semiset.Graph.Handle.mk (g.lookup (t.app u))
+      g.quotedApp { key := i } { key := j } = Option.map Hstar.Semiset.EGraph.Handle.mk (g.lookup (t.app u))
 -/
 #guard_msgs in
-#check @Hstar.Semiset.Graph.quotedApp_spec
+#check @Hstar.Semiset.EGraph.quotedApp_spec
 /--
-info: 'Hstar.Semiset.Graph.quotedApp_spec' does not depend on any axioms
+info: 'Hstar.Semiset.EGraph.quotedApp_spec' does not depend on any axioms
 -/
 #guard_msgs in
-#print axioms Hstar.Semiset.Graph.quotedApp_spec
+#print axioms Hstar.Semiset.EGraph.quotedApp_spec
 /--
-info: @Hstar.Semiset.Graph.stage_limit : ∀ {α : Type} (g : Hstar.Semiset.Graph α) {value : α → Hstar.Observation.Behavior}
+info: @Hstar.Semiset.EGraph.stage_limit : ∀ {α : Type} (g : Hstar.Semiset.EGraph α) {value : α → Hstar.Observation.Behavior}
   (h : g.Sound value) (i : α), ⨆ n, Hstar.Semiset.pack (g.stage n i) = (g.index h).view i
 -/
 #guard_msgs in
-#check @Hstar.Semiset.Graph.stage_limit
+#check @Hstar.Semiset.EGraph.stage_limit
 /--
-info: 'Hstar.Semiset.Graph.stage_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Semiset.EGraph.stage_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Semiset.Graph.stage_limit
+#print axioms Hstar.Semiset.EGraph.stage_limit
 /--
-info: @Hstar.Semiset.Graph.extends_of_edges : ∀ {α : Type} (g : Hstar.Semiset.Graph α)
-  {value : α → Hstar.Observation.Behavior} {β : Type} {g' : Hstar.Semiset.Graph β}
+info: @Hstar.Semiset.EGraph.extends_of_entries : ∀ {α : Type} (g : Hstar.Semiset.EGraph α)
+  {value : α → Hstar.Observation.Behavior} {β : Type} {g' : Hstar.Semiset.EGraph β}
   {value' : β → Hstar.Observation.Behavior} (h : g.Sound value) (h' : g'.Sound value') (m : α → β),
   g'.sKey = m g.sKey →
     g'.kKey = m g.kKey →
@@ -17121,49 +17121,49 @@ info: @Hstar.Semiset.Graph.extends_of_edges : ∀ {α : Type} (g : Hstar.Semiset
           (g.index h).Extends (g'.index h') m
 -/
 #guard_msgs in
-#check @Hstar.Semiset.Graph.extends_of_edges
+#check @Hstar.Semiset.EGraph.extends_of_entries
 /--
-info: 'Hstar.Semiset.Graph.extends_of_edges' depends on axioms: [propext, Quot.sound]
+info: 'Hstar.Semiset.EGraph.extends_of_entries' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Semiset.Graph.extends_of_edges
+#print axioms Hstar.Semiset.EGraph.extends_of_entries
 /--
-info: @Hstar.Semiset.Graph.loop_unbounded : ∀ {α : Type} (g : Hstar.Semiset.Graph α) {e i : α} {t : Hstar.Term},
+info: @Hstar.Semiset.EGraph.loop_unbounded : ∀ {α : Type} (g : Hstar.Semiset.EGraph α) {e i : α} {t : Hstar.Term},
   g.lookup Hstar.Term.identity = some e →
     g.lookup t = some i → g.applyKey e i = some i → ∀ (n : ℕ), ∃ u, g.lookup u = some i ∧ n ≤ Hstar.PlotkinFlat.depth u
 -/
 #guard_msgs in
-#check @Hstar.Semiset.Graph.loop_unbounded
+#check @Hstar.Semiset.EGraph.loop_unbounded
 /--
-info: 'Hstar.Semiset.Graph.loop_unbounded' depends on axioms: [propext]
+info: 'Hstar.Semiset.EGraph.loop_unbounded' depends on axioms: [propext]
 -/
 #guard_msgs in
-#print axioms Hstar.Semiset.Graph.loop_unbounded
+#print axioms Hstar.Semiset.EGraph.loop_unbounded
 /--
-info: @Hstar.Semiset.Graph.missing_spelling : ∀ {α : Type} (g : Hstar.Semiset.Graph α)
+info: @Hstar.Semiset.EGraph.missing_spelling : ∀ {α : Type} (g : Hstar.Semiset.EGraph α)
   {value : α → Hstar.Observation.Behavior} [Finite α],
   g.Sound value → ∀ (x : Hstar.Observation.Behavior), ∃ t, Hstar.Algebra.denote t = x ∧ g.lookup t = none
 -/
 #guard_msgs in
-#check @Hstar.Semiset.Graph.missing_spelling
+#check @Hstar.Semiset.EGraph.missing_spelling
 /--
-info: 'Hstar.Semiset.Graph.missing_spelling' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Semiset.EGraph.missing_spelling' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Semiset.Graph.missing_spelling
+#print axioms Hstar.Semiset.EGraph.missing_spelling
 /--
-info: Hstar.Semiset.Graph.Example.many_spellings : ∀ (n : ℕ),
+info: Hstar.Semiset.EGraph.Example.many_spellings : ∀ (n : ℕ),
   ∃ s,
     s.card = 2 ^ 2 ^ n ∧
-      ∀ t ∈ s, t ∈ Hstar.Semiset.Graph.Example.graph.stage (n + 4) Hstar.Semiset.Graph.Example.Key.identity
+      ∀ t ∈ s, t ∈ Hstar.Semiset.EGraph.Example.eGraph.stage (n + 4) Hstar.Semiset.EGraph.Example.EClassId.identity
 -/
 #guard_msgs in
-#check @Hstar.Semiset.Graph.Example.many_spellings
+#check @Hstar.Semiset.EGraph.Example.many_spellings
 /--
-info: 'Hstar.Semiset.Graph.Example.many_spellings' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Semiset.EGraph.Example.many_spellings' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Semiset.Graph.Example.many_spellings
+#print axioms Hstar.Semiset.EGraph.Example.many_spellings
 /--
 info: Hstar.Semiset.program_spec : ∀ (n : ℕ) (t : Hstar.Term),
   Hstar.QLess.sem Hstar.QLess.qlessTable (Hstar.Semiset.program (Hstar.Semiset.render n) t) =
@@ -17213,7 +17213,7 @@ info: 'Hstar.Semiset.raise_lower' depends on axioms: [propext, Classical.choice,
 #guard_msgs in
 #print axioms Hstar.Semiset.raise_lower
 /--
-info: @Hstar.Semiset.lookup_level : ∀ {α : Type} (g : Hstar.Semiset.Graph α) {value : α → Hstar.Observation.Behavior}
+info: @Hstar.Semiset.lookup_level : ∀ {α : Type} (g : Hstar.Semiset.EGraph α) {value : α → Hstar.Observation.Behavior}
   (h : g.Sound value) (n : ℕ) (i : α) (t : Hstar.Term),
   Hstar.Semiset.viewAt n {t} ≤ Hstar.Semiset.viewAt n ((g.index h).spellings i) ↔ g.lookup t = some i
 -/
@@ -17225,7 +17225,7 @@ info: 'Hstar.Semiset.lookup_level' depends on axioms: [propext, Classical.choice
 #guard_msgs in
 #print axioms Hstar.Semiset.lookup_level
 /--
-info: @Hstar.Semiset.lowerLevel_graph : ∀ {α : Type} (g : Hstar.Semiset.Graph α) {value : α → Hstar.Observation.Behavior}
+info: @Hstar.Semiset.lowerLevel_eClass : ∀ {α : Type} (g : Hstar.Semiset.EGraph α) {value : α → Hstar.Observation.Behavior}
   (h : g.Sound value) {i : α} {t : Hstar.Term},
   g.lookup t = some i →
     ∀ {n : ℕ} {x : Hstar.Observation.OTerm},
@@ -17233,12 +17233,12 @@ info: @Hstar.Semiset.lowerLevel_graph : ∀ {α : Type} (g : Hstar.Semiset.Graph
         Hstar.Semiset.sem (Hstar.Semiset.lowerLevel x) = Hstar.Semiset.level n (value i)
 -/
 #guard_msgs in
-#check @Hstar.Semiset.lowerLevel_graph
+#check @Hstar.Semiset.lowerLevel_eClass
 /--
-info: 'Hstar.Semiset.lowerLevel_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Semiset.lowerLevel_eClass' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Semiset.lowerLevel_graph
+#print axioms Hstar.Semiset.lowerLevel_eClass
 /--
 info: Hstar.JointOracle.meaning_normFromQLess : Hstar.QLess.meaning Hstar.QLess.qlessTable Hstar.JointOracle.normFromQLess =
   Hstar.Norm.meaning Hstar.Observation.OTerm.oracle

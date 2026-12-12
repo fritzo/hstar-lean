@@ -1,15 +1,18 @@
 # Extensional codes from one known spelling
 
+An E-graph represents a congruence on terms. Each E-class groups the
+terms the prover has established equal.
+
 Suppose a prover has a term `x` and later learns that applying the
 identity `I` to `x` gives `x`. It can start with the syntax tree for
 `x` and add the tree for `I x` when the equality arrives. Neither
 spelling needs replacing. Evaluation gives the same result at both
 stages. The order here measures how much evidence the prover has about
-the class, independently of the order on the values being quoted.
+the E-class of `x`, independently of the order on the values being quoted.
 
 | Question | Representation worth using | Main limitation |
 | --- | --- | --- |
-| What can the prover use now? | [Unary handles on a graph](#what-to-store-in-the-prover) | Different handles can still merge. |
+| What can the prover use now? | [Unary handles in an E-graph](#what-to-store-in-the-prover) | Different handles can still merge. |
 | What would all correct spellings mean? | [Saturated semisets](#finite-program-and-exact-meaning) | Exact saturation uses the comparison oracle. |
 | What if only an inequality is known? | [Two order queries](#two-policies-for-information-that-has-not-settled) | Recovering equality requires both directions. |
 | How can a code itself be quoted? | [Programs indexed by the original spelling](#repeated-quotation-with-a-unary-index) | The depth and generated program family are fixed. |
@@ -62,7 +65,7 @@ expansion program to each member. Taking the least closure of this step
 gives a global closure (`cast_isClosure`). For any oracle term denoting
 a packed set of trees, `cast_spec` shows that one step already gives the
 exact union of their equivalence classes. A mixed set retains multiple
-classes. `cast_fixed_iff` characterizes fixed points on packed inputs
+equivalence classes. `cast_fixed_iff` characterizes fixed points on packed inputs
 only. The proof makes no classification claim for arbitrary behaviors.
 
 ## Operations on full names
@@ -86,10 +89,8 @@ construction for repeated quotation using programs with an oracle input.
 
 ## What to store in the prover
 
-An equality graph (e-graph) already gives each represented term a handle
-for its equivalence class. Use one unary function from the current object
-handle to a code handle. If the types of handles are distinct, the code
-handle can be a tagged copy of the object handle. The existing application
+Use one unary function from an E-class identifier to a code handle.
+The code handle can be a tagged copy of the identifier. The existing application
 index supplies the operands and result of a known application. An
 additional table listing every pair of equivalent spellings is unnecessary.
 
@@ -111,11 +112,12 @@ The following statements separate the current view from the ideal name.
 
 ### Forward generation and lookup agree
 
-[`CodeGraph.lean`](../Hstar/Oracle/CodeGraph.lean) gives a concrete
-representation. A graph has three leaf keys for the primitive combinators
+[`EGraph.lean`](../Hstar/Oracle/EGraph.lean) gives a concrete
+read-only interface to an E-graph. Its keys identify E-classes. It exposes
+three leaf keys for the primitive combinators
 `S`, `K` and `J`, plus a partial application table. A quotation handle is
-a tagged key. Given two handles, `Graph.quotedApp` performs one lookup
-in the existing application table and tags the result. Missing edges
+a tagged key. Given two handles, `EGraph.quotedApp` performs one lookup
+in the existing application table and tags the result. Missing entries
 remain unknown. `quotedApp_spec` relates this operation to looking up
 the full application tree.
 
@@ -126,43 +128,44 @@ are ways to use that same fact, with `i`, `j` and `k` ranging over keys.
 | Event | Consequence |
 | --- | --- |
 | Learn `app(i,j) = k` | Quoted application of `q(i)` to `q(j)` returns `q(k)`. |
-| Redirect key `i` to `k` in a merge | Redirect `q(i)` to `q(k)` and preserve the application edges modulo redirection. |
+| Redirect key `i` to `k` in a merge | Redirect `q(i)` to `q(k)` and preserve the application table entries modulo redirection. |
 | Request evaluation of a live `q(i)` | Return `i`. |
 | Learn that `i` lies below `j` | Keep the order fact. This alone gives no reason to order or merge their codes. |
 
-This describes a use of the checked graph interface. A production
+This describes a use of the checked E-graph interface. A production
 prover still needs a policy for allocating keys and maintaining
-congruence when redirected edges collide.
+congruence when redirected entries collide.
 
-For a graph with a finite number of keys, each key also describes a
-regular tree language, the set of finite trees recognized at that key.
+In a finite E-graph each E-class describes a regular tree language,
+the set of finite trees that resolve to its key.
 There are two ways to obtain this set.
 
 1. Look up a supplied tree from the leaves to the root.
-2. Start every key empty. At each round insert the leaves and, for
-   each application edge, form trees from the preceding round's two
-   input languages. Collect all such trees at the result key.
+2. Start with an empty language for each E-class. In each round insert
+   the leaves. For each application table entry, form trees from the two
+   input languages of the preceding round.
+   Collect all such trees in the resulting E-class.
 
-`Graph.stage_iff` proves that round `n` gives exactly the recognized
+`EGraph.stage_iff` proves that round `n` gives exactly the recognized
 trees of depth less than `n`, counting a leaf as depth zero.
 `stage_finite` and `stage_limit` prove that these finite sets of
-spellings exhaust the view. A prover can keep the graph compressed.
-The forward construction specifies its semantics. `extends_of_edges`
+spellings exhaust the view. A prover can keep the E-graph compressed.
+The forward construction specifies its semantics. `extends_of_entries`
 reduces preservation of all spellings under updates to checking the
-three leaf keys and the old application edges.
+three leaf keys and the old application table entries.
 
-The checked example uses five keys for `S`, `K`, `J`, `S K` and
+The checked example uses five E-classes for `S`, `K`, `J`, `S K` and
 `I = S K K`. Applying the identity key to any key returns that key.
-Thus both `I` and `I I` have the identity key. Every pair of identity
+Thus `I` and `I I` belong to the same E-class. Every pair of identity
 spellings forms another identity spelling by application, squaring
-the family size in one round. `Graph.Example.many_spellings` proves
+the family size in one round. `EGraph.Example.many_spellings` proves
 a lower bound of `2^(2^n)` trees of depth at most `n + 3` at this
-single key. At depth seven this is 65,536 trees. This is a count of
+single E-class. At depth seven this is 65,536 trees. This is a count of
 represented alternatives, with no runtime or memory benchmark implied.
 
-`Graph.missing_spelling` gives a complementary bound. Every finite
-sound graph misses some spelling of **each** behavior. Choose a
-behavior `y` absent from the graph. The constant function combinator
+`EGraph.missing_spelling` gives a complementary bound. Every finite
+sound E-graph misses some spelling of **each** behavior. Choose a
+behavior `y` absent from the E-graph. The constant function combinator
 `K` satisfies `K x y = x`, yet looking up this tree requires a key
 for `y`. Cycles do not remove this obstruction.
 
@@ -179,12 +182,13 @@ otherwise. If absent it denotes `x`, forcing it to be listed. When
 listed it denotes `y`, proving the property there.
 
 Consequently, for **every behavior other than the greatest one** the
-entire class of its spellings is not recursively enumerable
+full set of its spellings is not recursively enumerable
 (`class_not_re`). An ordinary effective forward search can enumerate a
-sound proof-relative class. It cannot eventually cover every spelling
+sound E-class. It cannot eventually cover every spelling
 of even the identity while staying sound for contextual equality.
-The exact expansion theorem uses the comparison oracle. This
-enumerability argument leaves the class of the greatest behavior open.
+The exact expansion theorem uses the comparison oracle. The argument
+leaves open whether the spellings of the greatest behavior are
+recursively enumerable.
 
 ## Two policies for information that has not settled
 
@@ -241,8 +245,8 @@ alone suffices to reconstruct that whole level.
   `lookup_level` reduces membership at **every** level to a lookup of
   the original tree at the original key. The theorem concerns generated
   programs. It does not classify arbitrary programs with equal results.
-- Lowering executes the programs with the oracle. By `lowerLevel_graph`
-  any nonempty sound graph class, when supplied as a represented
+- Lowering executes the programs with the oracle. By `lowerLevel_eClass`
+  any nonempty E-class in a sound E-graph, when supplied as a represented
   higher view, reconstructs the full preceding level. Lowering can
   therefore add information to a partial view. The two round trips
   `lower_raise` and `raise_lower` are equalities on full names.
