@@ -370,6 +370,7 @@ public import Hstar.ObservationContinuity
 public import Hstar.OptimizedAbstraction
 public import Hstar.Oracle.ArithmeticFormula
 public import Hstar.Oracle.ArithmeticWitness
+public import Hstar.Oracle.CodeObstruction
 public import Hstar.Oracle.CompletedApplication
 public import Hstar.Oracle.CompletedCast
 public import Hstar.Oracle.CompletedClosureLaws

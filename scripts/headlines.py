@@ -1309,6 +1309,13 @@ SECTIONS = [
         "Hstar.JointOracle.not_qappOperator_type",
         "Hstar.JointOracle.typedQuote_spec",
         "Hstar.JointOracle.typedQapp_spec",
+        "Hstar.JointOracle.norm_surjective_on_CODE",
+        "Hstar.JointOracle.extra_EXTCODE_inhabitant",
+        "Hstar.JointOracle.not_norm_after_EXTCODE",
+        "Hstar.JointOracle.not_norm_idempotent",
+        "Hstar.JointOracle.not_EXTCODE_after_norm",
+        "Hstar.JointOracle.not_norm_type",
+        "Hstar.JointOracle.extra_fixed_of_fixes_QUOTE",
     ]),
     ("Guarded compilation", [
         "Hstar.GuardedExport.Expr.compile_sound",

@@ -131,7 +131,7 @@ theorem precompose_EXTCODE {f b : OTerm}
     (OTerm.osem_app_congr directed_approx rfl
       (OTerm.osem_idempotent_of_closure directed_approx isClosure_EXTCODE x))).trans (he _).symm)
 
-private theorem noncanonical_bot :
+theorem noncanonical_bot :
     ∃ t : Term, (Algebra.denote t : Behavior) = ⊥ ∧ t ≠ representative (Algebra.denote t) := by
   let u := termOf (⊥ : Behavior)
   have hu : Algebra.denote u = (⊥ : Behavior) := denote_termOf _

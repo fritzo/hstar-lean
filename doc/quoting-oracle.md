@@ -1,10 +1,11 @@
 # Quoting and the oracle QLESS
 
 Extensional codes and the comparison oracle `QLESS` extend the pure
-observation model of H\*. The quote operations use the uniform lifting
-`QF {x1} ... {xn} = {F x1 ... xn}`:
+observation model of H\*. Here `{t}` is the free Scott encoding of a syntax
+tree `t`. The table describes the operations on syntax codes. These input and output
+descriptions do not assert global arrow-cast equations.
 
-| name | type | law |
+| name | inputs and output | law |
 | --- | --- | --- |
 | `EVAL` | `code → any` | `EVAL {x} = x` |
 | `QAPP` | `code → code → code` | `QAPP {f} {x} = {f x}` |
@@ -44,7 +45,7 @@ observation model of H\*. The quote operations use the uniform lifting
   On extensional quotes of pure tests, `subtestOracle_pass_iff`,
   `subtestOracle_fail_iff`, and `subtestOracle_error_iff` give the exact
   verdicts. An error at a passing input takes precedence over a failure
-  at another input, and a malformed code on either side gives an error.
+  at another input, and an input sent to `TOP` by the code cast gives an error.
   `meaning_quotedNot` interchanges pass and failure on quoted verdicts and
   preserves error.
 - **The stratified oracle (`Hstar/Oracle/QLess.lean`):** `qlessTable` is the least
@@ -145,8 +146,20 @@ terms. The free code cast must fix the input and the clash verdict must
 lie below it. This avoids assuming that every free code fixed point is a
 syntax tree or an endpoint. Bottom and canonical codes are fixed.
 Noncanonical syntax and inputs rejected by the free cast go to the
-greatest behavior. Idempotence of the check itself and a complete
-enumeration of its fixed points remain open.
+greatest behavior. Idempotence of the check itself remains open.
+
+There is a general obstruction to making these the only inhabitants.
+`extra_fixed_of_fixes_QUOTE` applies to **every** joint closure fixing
+all canonical codes. Two different canonical application trees share
+a nonbottom lower bound, the application node with both children missing.
+By extensivity and monotonicity, casting this node still gives a
+nonbottom lower bound of both trees. By idempotence it is a fixed point.
+No full syntax code lies below two distinct codes.
+
+For the specific casts, `extra_EXTCODE_inhabitant` also gives a pure
+witness. It ignores four arguments and returns the false selector.
+Every syntax test fails, so both casts fix it and normalization sends
+it to bottom.
 
 The raw operations fail the proposed global arrow equations.
 `precompose_EXTCODE` shows that any such arrow inhabitant must ignore
@@ -161,9 +174,19 @@ denoting canonical codes.
 
 `meaning_norm_CODE` proves that normalization absorbs the free input
 cast. `meaning_norm_error` covers inputs rejected by that cast.
-`EXTCODE_norm_quote` covers every free syntax tree. Global idempotence
-of normalization and its two composition equations with the extensional
-closure remain separate questions.
+`EXTCODE_norm_quote` covers every free syntax tree. This last equation
+fails on some fixed points of the free code cast.
+
+In fact `norm_surjective_on_CODE` realizes **any** embedded behavior
+as the result of normalizing a fixed point of `CODE`. Its input answers
+only the first leaf test. In place of the expected identity it returns
+a strict function delivering the chosen value on every syntax code.
+No second leaf test can trigger the clash check. Selecting the invisible
+witness above or a noncanonical syntax tree refutes the proposed global
+laws. The checked counterexamples are `not_norm_idempotent`,
+`not_norm_after_EXTCODE`, `not_EXTCODE_after_norm` and `not_norm_type`.
+They concern the specified finite lookup tables, including their behavior
+on nonsyntax inputs.
 
 ## Finite casts
 
@@ -208,3 +231,16 @@ The compiler uses classical choice of a program satisfying the specification.
 
 The source syntax is a standalone typed core. Extraction from arbitrary
 Lean declarations is outside the verified translation contract.
+
+## Review
+
+Run `lake test` to check the pinned statements, axiom reports, imports
+and generated index. For fresh kernel replay, run the following after
+`lake build`. The reduction imports the semidecision proof.
+
+```sh
+for module in Reduction FirstOrder ForallExists FiniteRange Total CodeObstruction
+do
+  LEAN_NUM_THREADS=2 lake env leanchecker --fresh "Hstar.Oracle.$module" || exit 1
+done
+```

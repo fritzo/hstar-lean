@@ -7,8 +7,10 @@ public import Hstar.Oracle.CompletedConstants
 # NORM and the extensional code operations
 
 `NORM` sends a free code `{t}` to the extensional code `QUOTE [t]` of its
-denotation. It is not definable, since it would decide H* equality of
-codes, but it is a completed constant: its approximants are the finite
+denotation. A pure definition would decide H* equality of codes.
+`JointOracle.meaning_normFromQLess` realizes it using comparison alone.
+`JointOracle.not_norm_idempotent` shows why its retraction law requires
+a restriction to syntax codes. Its approximants are the finite
 lookup tables `\c. eqC {t} (CODE c) (QUOTE [t])` over finite sets of terms.
 
 On extensional codes, `QAPP_H = NORM o QAPP` and `QUOTE_H = NORM o QQUOTE`

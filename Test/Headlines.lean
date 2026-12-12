@@ -17067,6 +17067,106 @@ info: 'Hstar.JointOracle.typedQapp_spec' depends on axioms: [propext, Classical.
 -/
 #guard_msgs in
 #print axioms Hstar.JointOracle.typedQapp_spec
+/--
+info: Hstar.JointOracle.norm_surjective_on_CODE : ∀ (v : Hstar.Observation.Behavior),
+  ∃ x,
+    Hstar.Quoting.CODE.app x = x ∧
+      Hstar.JointOracle.meaning (Hstar.JointOracle.norm (Hstar.Observation.OTerm.const x)) =
+        Hstar.Observation.Completion.embed v
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.norm_surjective_on_CODE
+/--
+info: 'Hstar.JointOracle.norm_surjective_on_CODE' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.norm_surjective_on_CODE
+/--
+info: Hstar.JointOracle.extra_EXTCODE_inhabitant : ∃ x,
+  Hstar.Quoting.CODE.app x = x ∧
+    Hstar.JointOracle.meaning (Hstar.JointOracle.EXTCODE.app (Hstar.Observation.OTerm.const x)) =
+        Hstar.Observation.Completion.embed x ∧
+      x ≠ ⊥ ∧ x ≠ ⊤ ∧ ∀ (t : Hstar.Term), x ≠ Hstar.PlotkinFlat.quote t
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.extra_EXTCODE_inhabitant
+/--
+info: 'Hstar.JointOracle.extra_EXTCODE_inhabitant' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.extra_EXTCODE_inhabitant
+/--
+info: Hstar.JointOracle.not_norm_after_EXTCODE : ∃ x,
+  Hstar.JointOracle.meaning (Hstar.JointOracle.norm (Hstar.JointOracle.EXTCODE.app x)) ≠
+    Hstar.JointOracle.meaning (Hstar.JointOracle.EXTCODE.app x)
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.not_norm_after_EXTCODE
+/--
+info: 'Hstar.JointOracle.not_norm_after_EXTCODE' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.not_norm_after_EXTCODE
+/--
+info: Hstar.JointOracle.not_norm_idempotent : ∃ x,
+  Hstar.Quoting.CODE.app x = x ∧
+    Hstar.JointOracle.meaning (Hstar.JointOracle.norm (Hstar.JointOracle.norm (Hstar.Observation.OTerm.const x))) ≠
+      Hstar.JointOracle.meaning (Hstar.JointOracle.norm (Hstar.Observation.OTerm.const x))
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.not_norm_idempotent
+/--
+info: 'Hstar.JointOracle.not_norm_idempotent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.not_norm_idempotent
+/--
+info: Hstar.JointOracle.not_EXTCODE_after_norm : ∃ x,
+  Hstar.Quoting.CODE.app x = x ∧
+    Hstar.JointOracle.meaning
+        (Hstar.JointOracle.EXTCODE.app (Hstar.JointOracle.norm (Hstar.Observation.OTerm.const x))) ≠
+      Hstar.JointOracle.meaning (Hstar.JointOracle.norm (Hstar.Observation.OTerm.const x))
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.not_EXTCODE_after_norm
+/--
+info: 'Hstar.JointOracle.not_EXTCODE_after_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.not_EXTCODE_after_norm
+/--
+info: Hstar.JointOracle.not_norm_type : Hstar.JointOracle.meaning
+    (((Hstar.Observation.OTerm.const Hstar.Quoting.CODE).arrowTerm Hstar.JointOracle.EXTCODE).app
+      Hstar.Observation.OTerm.oracleRight) ≠
+  Hstar.JointOracle.meaning Hstar.Observation.OTerm.oracleRight
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.not_norm_type
+/--
+info: 'Hstar.JointOracle.not_norm_type' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.not_norm_type
+/--
+info: @Hstar.JointOracle.extra_fixed_of_fixes_QUOTE : ∀ {c : Hstar.Observation.OTerm},
+  Hstar.Observation.OTerm.IsClosure Hstar.JointOracle.approx c →
+    (∀ (a : Hstar.Observation.Behavior),
+        Hstar.JointOracle.meaning (c.app (Hstar.JointOracle.quoted a)) =
+          Hstar.Observation.Completion.embed (Hstar.Quoting.QUOTE a)) →
+      ∃ x,
+        Hstar.JointOracle.meaning (c.app x) = Hstar.JointOracle.meaning x ∧
+          Hstar.JointOracle.meaning x ≠ Hstar.Observation.Completion.embed ⊥ ∧
+            Hstar.JointOracle.meaning x ≠ Hstar.Observation.Completion.embed ⊤ ∧
+              ∀ (t : Hstar.Term),
+                Hstar.JointOracle.meaning x ≠ Hstar.Observation.Completion.embed (Hstar.PlotkinFlat.quote t)
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.extra_fixed_of_fixes_QUOTE
+/--
+info: 'Hstar.JointOracle.extra_fixed_of_fixes_QUOTE' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.extra_fixed_of_fixes_QUOTE
 
 /-! ## Guarded compilation -/
 
