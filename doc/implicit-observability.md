@@ -55,10 +55,8 @@ A finite proof by induction may still cover all of them.
 
 ## Research programme
 
-The arguments below are proof sketches and targets for Lean. Start with
-the diagonal argument, then the specification and support theorems.
-The latter two ask what happens when we add hypothetical comparison
-facts and when we remove true ones, respectively.
+[Observability.lean](../Hstar/Oracle/Observability.lean) proves the first
+two results. Steps 3–6 are research targets.
 
 ### 1. What must escape the boundary?
 
@@ -69,7 +67,8 @@ If $U$ were hyperarithmetical then so would be $D(n)=\neg U(n,n)$.
 If every hyperarithmetical set has a total decider, a decider with
 index $d$ for $D$ gives $U(d,d)\iff\neg U(d,d)$.
 
-Formalize the abstract argument first, then instantiate it with the
+`diagonal_not_hyperarithmetical` proves the abstract argument.
+`trueTrace_diagonal_not_hyperarithmetical` applies it to the
 true trace in [`Strength.lean`](../Hstar/Oracle/Strength.lean). No internal
 universal evaluator is needed. This rules out a hyperarithmetical
 uniform observation relation. It leaves open how much stronger the
@@ -82,18 +81,18 @@ arithmetical formula $A(X,Y)$ with at least one solution and a unique
 first component. Both membership and nonmembership in that component
 are analytic. For either bit, ask for a solution exhibiting the bit.
 
-Conversely, given analytic descriptions of membership and nonmembership,
-let $Y$ encode a sequence of witness sets, one per input. Require the
-witness at each input to satisfy the arithmetical matrix selected by
-its bit in $X$. Countable choice supplies a solution in the ambient
-classical mathematics. Complementarity forces every bit. This gives a
-direct route to the equivalence with $\Delta^1_1$. Requiring $X$ alone
-to be the unique solution would change the question.
+Lean uses an equivalent presentation, `ImplicitlyObservable`. An
+arithmetical condition admits at least one set of auxiliary data and
+an arithmetical readout agrees on every bit across all admitted sets.
+One can record the readout as a separate component by adjoining its
+defining equation. The theorem `ImplicitlyObservable.hyperarithmetical`
+proves the upper bound. For the converse, realize a hyperarithmetical
+predicate by a total Boolean program and use the following explanation.
 
-For a total Boolean program $p$, try the following concrete specification.
-Let $F$ be [`QLess.step`](../Hstar/Oracle/QLess.lean). An explanation
-$R$ must satisfy $F(R)\subseteq R$ and exhibit exactly one of the two
-distinguishing Boolean traces for each input to $p$. Let $X$ record
+For a total Boolean program $p$, let $F$ be [`QLess.step`](../Hstar/Oracle/QLess.lean).
+An explanation
+$R$ must satisfy $F(R)\subseteq R$ and never exhibit both
+distinguishing Boolean traces on the same input to $p$. Let $X$ record
 the true traces. Use [`arithmeticStep` and `observationMatrix`](../Hstar/Oracle/QLessArithmetic.lean)
 to express these conditions arithmetically.
 
@@ -101,7 +100,9 @@ The table $Q$ witnesses existence. Every closed $R$ contains $Q$, so
 monotonicity preserves the correct trace. Exclusivity excludes the other.
 This proves agreement on answers under the totality hypothesis. Two
 trace tests alone do not certify equality of arbitrary completed values.
-Try sharing one explanation across any finite family of total experiments.
+`ComputesPredicate.explains` supplies the same witness $Q$ for every
+total experiment. `ComputesPredicate.agreement` proves invariance, and
+`implicitlyObservable_iff_hyperarithmetical` gives the equivalence.
 
 ### 3. How little evidence suffices?
 

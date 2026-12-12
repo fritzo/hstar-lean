@@ -386,6 +386,7 @@ public import Hstar.Oracle.FirstOrder
 public import Hstar.Oracle.ForallExists
 public import Hstar.Oracle.ForwardLearning
 public import Hstar.Oracle.GuardedExport
+public import Hstar.Oracle.Observability
 public import Hstar.Oracle.OrderCode
 public import Hstar.Oracle.QLess
 public import Hstar.Oracle.QLessArithmetic

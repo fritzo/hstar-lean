@@ -27,11 +27,6 @@ language, candidate laws and cost criteria.
 Follow the [research programme](implicit-observability.md#research-programme)
 for proof sketches and references.
 
-- **O1. Diagonal argument.** Rule out a hyperarithmetical universal
-  positive test for a language deciding every hyperarithmetical set.
-- **O2. Implicit definition.** Characterize hyperarithmetical sets by
-  agreement of arithmetical solutions on one component. Instantiate
-  this with closed comparison tables and total Boolean programs.
 - **O3. Support.** For each total Boolean program find a hyperarithmetical
   subtable preserving its exact denotation simultaneously on all inputs.
 - **O4. Boundedness.** Bound the stages needed by one total experiment

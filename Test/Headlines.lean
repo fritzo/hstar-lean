@@ -16767,6 +16767,54 @@ info: 'Hstar.QLess.computesPredicate_iff_hyperarithmetical' depends on axioms: [
 #guard_msgs in
 #print axioms Hstar.QLess.computesPredicate_iff_hyperarithmetical
 /--
+info: Hstar.EffectiveHierarchy.diagonal_not_hyperarithmetical : ∀ (U : ℕ → ℕ → Prop),
+  (∀ (P : ℕ → Prop), Hstar.EffectiveHierarchy.Hyperarithmetical P → ∃ e, ∀ (n : ℕ), U e n ↔ P n) →
+    ¬Hstar.EffectiveHierarchy.Hyperarithmetical fun n => U n n
+-/
+#guard_msgs in
+#check @Hstar.EffectiveHierarchy.diagonal_not_hyperarithmetical
+/--
+info: 'Hstar.EffectiveHierarchy.diagonal_not_hyperarithmetical' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EffectiveHierarchy.diagonal_not_hyperarithmetical
+/--
+info: Hstar.QLess.trueTrace_diagonal_not_hyperarithmetical : ¬Hstar.EffectiveHierarchy.Hyperarithmetical fun n =>
+    Hstar.QLess.trueTrace n n
+-/
+#guard_msgs in
+#check @Hstar.QLess.trueTrace_diagonal_not_hyperarithmetical
+/--
+info: 'Hstar.QLess.trueTrace_diagonal_not_hyperarithmetical' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.trueTrace_diagonal_not_hyperarithmetical
+/--
+info: @Hstar.QLess.ComputesPredicate.agreement : ∀ {t : Hstar.Term} {P : ℕ → Prop},
+  Hstar.QLess.ComputesPredicate t P →
+    ∀ {R : Set ℕ},
+      Hstar.QLess.Explains t R →
+        ∀ (n : ℕ), Hstar.QLess.observes t [Hstar.ClosedLambda.termOf ⊤, Hstar.ClosedLambda.termOf ⊥] R n ↔ P n
+-/
+#guard_msgs in
+#check @Hstar.QLess.ComputesPredicate.agreement
+/--
+info: 'Hstar.QLess.ComputesPredicate.agreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.ComputesPredicate.agreement
+/--
+info: Hstar.QLess.implicitlyObservable_iff_hyperarithmetical : ∀ (P : ℕ → Prop),
+  Hstar.EffectiveHierarchy.ImplicitlyObservable P ↔ Hstar.EffectiveHierarchy.Hyperarithmetical P
+-/
+#guard_msgs in
+#check @Hstar.QLess.implicitlyObservable_iff_hyperarithmetical
+/--
+info: 'Hstar.QLess.implicitlyObservable_iff_hyperarithmetical' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.implicitlyObservable_iff_hyperarithmetical
+/--
 info: Hstar.QLess.computesSemiPredicate_iff_coanalytic : ∀ (P : ℕ → Prop),
   (∃ t, Hstar.QLess.ComputesSemiPredicate t P) ↔ Hstar.EffectiveHierarchy.Coanalytic P
 -/

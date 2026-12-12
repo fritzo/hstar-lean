@@ -37,7 +37,7 @@ open Arithmetical (asSet)
 
 private abbrev Rows := List (Nat × Nat)
 
-private theorem convergence_arith {α : Type*} [Primcodable α] {f : α → Nat} (hf : Primrec f) :
+theorem convergence_arith {α : Type*} [Primcodable α] {f : α → Nat} (hf : Primrec f) :
     Arithmetical fun _ a => ∃ e, Found (f a) e :=
   (Arithmetical.ofPrimrecPred (primrec_found.comp (hf.comp Primrec.fst) Primrec.snd)).ex
 
@@ -46,7 +46,7 @@ private theorem comparisonRows_arith {α : Type*} [Primcodable α]
   (Arithmetical.query (Primrec₂.natPair.comp (Primrec.fst.comp Primrec.snd)
     (Primrec.snd.comp Primrec.snd))).forallMem hf
 
-private theorem observationMatrix_arith :
+theorem observationMatrix_arith :
     Arithmetical fun x (p : Nat × List Nat) => observationMatrix (asSet x) p.1 p.2 := by
   have hf : Primrec (fun p : (Nat × List Nat) × Rows =>
       applyListIndex (appIndex p.1.1 (oracleIndex p.2)) p.1.2) :=
@@ -62,11 +62,11 @@ private theorem arithmeticStep_arith : Arithmetical fun x k => arithmeticStep (a
   exact ((ha.imp (observationMatrix_arith.comp
     ((Primrec.snd.comp Primrec.fst).pair Primrec.snd))).all).comp Primrec.unpair
 
-private theorem closedTable_arith {α : Type*} [Primcodable α] [Inhabited α] :
+theorem closedTable_arith {α : Type*} [Primcodable α] [Inhabited α] :
     Arithmetical fun x (_ : α) => ∀ k, arithmeticStep (asSet x) k → k ∈ asSet x :=
   (((arithmeticStep_arith.comp Primrec.snd).imp (Arithmetical.query Primrec.snd)).all)
 
-private theorem coanalytic_of_closedTable {P : Nat → Prop} {q : Set Nat → Nat → Prop}
+theorem coanalytic_of_closedTable {P : Nat → Prop} {q : Set Nat → Nat → Prop}
     (hq : Arithmetical fun x n => q (asSet x) n)
     (h : ∀ n, P n ↔ ∀ R : Set Nat, (∀ k, arithmeticStep R k → k ∈ R) → q R n) :
     Coanalytic P :=
@@ -110,7 +110,7 @@ def ComputesPredicate (t : Term) (P : Nat → Prop) : Prop := ∀ n,
   sem qlessTable (.app t (numTerm n)) =
     Completion.embed (if P n then K else falseSelector)
 
-private theorem selector_trace (p : Prop) [Decidable p] :
+theorem selector_trace (p : Prop) [Decidable p] :
     ([termOf TOP, termOf (⊥ : Behavior)].map Code.ofTerm ∈
       (Completion.embed (if p then K else falseSelector)).carrier ↔ p) ∧
     ([termOf (⊥ : Behavior), termOf TOP].map Code.ofTerm ∈
