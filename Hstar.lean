@@ -370,6 +370,7 @@ public import Hstar.ObservationContinuity
 public import Hstar.OptimizedAbstraction
 public import Hstar.Oracle.ArithmeticFormula
 public import Hstar.Oracle.ArithmeticWitness
+public import Hstar.Oracle.CodeGraph
 public import Hstar.Oracle.CodeIndex
 public import Hstar.Oracle.CodeObstruction
 public import Hstar.Oracle.CompletedApplication
@@ -395,6 +396,7 @@ public import Hstar.Oracle.QLessCertificates
 public import Hstar.Oracle.QLessInduction
 public import Hstar.Oracle.QLessPredicates
 public import Hstar.Oracle.QLessTrees
+public import Hstar.Oracle.QuotationLevels
 public import Hstar.Oracle.Quoting
 public import Hstar.Oracle.Reduction
 public import Hstar.Oracle.Saturation

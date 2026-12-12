@@ -7,6 +7,13 @@ spelling needs replacing. Evaluation gives the same result at both
 stages. The order here measures how much evidence the prover has about
 the class, independently of the order on the values being quoted.
 
+| Question | Representation worth using | Main limitation |
+| --- | --- | --- |
+| What can the prover use now? | [Unary handles on a graph](#what-to-store-in-the-prover) | Different handles can still merge. |
+| What would all correct spellings mean? | [Saturated semisets](#finite-program-and-exact-meaning) | Exact saturation uses the comparison oracle. |
+| What if only an inequality is known? | [Two order queries](#two-policies-for-information-that-has-not-settled) | Recovering equality requires both directions. |
+| How can a code itself be quoted? | [Programs indexed by the original spelling](#repeated-quotation-with-a-unary-index) | The depth and generated program family are fixed. |
+
 ## What gets joined
 
 Write `quote t` for the free Scott encoding of a closed syntax tree
@@ -73,10 +80,9 @@ names. The symbols `f` and `x` below range over pure behaviors.
 Application constructs a syntax tree and expands it again. Without that
 last step, applying the identity to a leaf could only produce application
 trees, missing the leaf itself. `qapp_identity` and `qapp_comp` check
-identity and composition. Quoting a completed semiset again requires a
-choice of language for the next level. The present names classify pure
-behaviors. The [canonical alternative](quoting-oracle.md) retains its
-existing iterated quotation laws.
+identity and composition. The [canonical alternative](quoting-oracle.md)
+retains its existing iterated quotation laws. Below we give a different
+construction for repeated quotation using programs with an oracle input.
 
 ## What to store in the prover
 
@@ -103,6 +109,63 @@ The following statements separate the current view from the ideal name.
   of sound views tracking the same behavior. Each spelling has to
   appear at some stage. Soundness alone does not imply this condition.
 
+### Forward generation and lookup agree
+
+[`CodeGraph.lean`](../Hstar/Oracle/CodeGraph.lean) gives a concrete
+representation. A graph has three leaf keys for the primitive combinators
+`S`, `K` and `J`, plus a partial application table. A quotation handle is
+a tagged key. Given two handles, `Graph.quotedApp` performs one lookup
+in the existing application table and tags the result. Missing edges
+remain unknown. `quotedApp_spec` relates this operation to looking up
+the full application tree.
+
+For a forward-chaining implementation, let `q(i)` tag object key `i`
+and let `app(i,j) = k` be an existing application fact. The following
+are ways to use that same fact, with `i`, `j` and `k` ranging over keys.
+
+| Event | Consequence |
+| --- | --- |
+| Learn `app(i,j) = k` | Quoted application of `q(i)` to `q(j)` returns `q(k)`. |
+| Redirect key `i` to `k` in a merge | Redirect `q(i)` to `q(k)` and preserve the application edges modulo redirection. |
+| Request evaluation of a live `q(i)` | Return `i`. |
+| Learn that `i` lies below `j` | Keep the order fact. This alone gives no reason to order or merge their codes. |
+
+This describes a use of the checked graph interface. A production
+prover still needs a policy for allocating keys and maintaining
+congruence when redirected edges collide.
+
+For a graph with a finite number of keys, each key also describes a
+regular tree language, the set of finite trees recognized at that key.
+There are two ways to obtain this set.
+
+1. Look up a supplied tree from the leaves to the root.
+2. Start every key empty. At each round insert the leaves and, for
+   each application edge, form trees from the preceding round's two
+   input languages. Collect all such trees at the result key.
+
+`Graph.stage_iff` proves that round `n` gives exactly the recognized
+trees of depth less than `n`, counting a leaf as depth zero.
+`stage_finite` and `stage_limit` prove that these finite sets of
+spellings exhaust the view. A prover can keep the graph compressed.
+The forward construction specifies its semantics. `extends_of_edges`
+reduces preservation of all spellings under updates to checking the
+three leaf keys and the old application edges.
+
+The checked example uses five keys for `S`, `K`, `J`, `S K` and
+`I = S K K`. Applying the identity key to any key returns that key.
+Thus both `I` and `I I` have the identity key. Every pair of identity
+spellings forms another identity spelling by application, squaring
+the family size in one round. `Graph.Example.many_spellings` proves
+a lower bound of `2^(2^n)` trees of depth at most `n + 3` at this
+single key. At depth seven this is 65,536 trees. This is a count of
+represented alternatives, with no runtime or memory benchmark implied.
+
+`Graph.missing_spelling` gives a complementary bound. Every finite
+sound graph misses some spelling of **each** behavior. Choose a
+behavior `y` absent from the graph. The constant function combinator
+`K` satisfies `K x y = x`, yet looking up this tree requires a key
+for `y`. Cycles do not remove this obstruction.
+
 ### A hard limit on local growth
 
 [`SemisetLimit.lean`](../Hstar/Oracle/SemisetLimit.lean) shows that
@@ -120,8 +183,8 @@ entire class of its spellings is not recursively enumerable
 (`class_not_re`). An ordinary effective forward search can enumerate a
 sound proof-relative class. It cannot eventually cover every spelling
 of even the identity while staying sound for contextual equality.
-The exact expansion theorem uses the comparison oracle. No exception
-for the greatest behavior is claimed in either direction.
+The exact expansion theorem uses the comparison oracle. This
+enumerability argument leaves the class of the greatest behavior open.
 
 ## Two policies for information that has not settled
 
@@ -158,3 +221,47 @@ disjoint singleton sets containing the primitive combinators `S` and
 the box containing bottom. Intersecting the completed values would retain
 that extra partial observation. Query both directions on the **same**
 tree before emitting it.
+
+## Repeated quotation with a unary index
+
+A full name usually has no pure syntax tree of its own. Instead,
+[`QuotationLevels.lean`](../Hstar/Oracle/QuotationLevels.lean) keeps
+the **original spelling** as the index at every level. Level zero is
+the ordinary semiset name. For each spelling at the next level we
+box the syntax of a program taking the comparison oracle as its
+argument. The program expands the original seed and renders the
+preceding level. `program_spec` proves that each generated program
+alone suffices to reconstruct that whole level.
+
+- Raising the level is a pure transformation at a statically known
+  depth. It reads the original tree from the generated syntax and
+  constructs the next program. `raiseLevel_partial` works on every
+  partial set of spellings, including the empty set.
+- `viewAt_le_iff` preserves and reflects inclusion of spelling sets.
+  `lookup_level` reduces membership at **every** level to a lookup of
+  the original tree at the original key. The theorem concerns generated
+  programs. It does not classify arbitrary programs with equal results.
+- Lowering executes the programs with the oracle. By `lowerLevel_graph`
+  any nonempty sound graph class, when supplied as a represented
+  higher view, reconstructs the full preceding level. Lowering can
+  therefore add information to a partial view. The two round trips
+  `lower_raise` and `raise_lower` are equalities on full names.
+
+This is a family indexed by quotation depth. The proofs use Lean's
+choice of pure syntax for fixed helper behaviors at each depth.
+There is no claim here of a uniform extractor from arbitrary completed
+values, of closure under all equivalent oracle programs, or of all
+the dissertation's comonad laws on arbitrary inputs.
+
+## Review
+
+Run `lake test` for the library, pinned theorem statements, axiom
+reports, lint checks, imports and module index. After `lake build`,
+the following replays the new proofs and their imports in the kernel.
+
+```sh
+for module in SemisetCheck OrderCode SemisetLimit QuotationLevels
+do
+  LEAN_NUM_THREADS=2 lake env leanchecker --fresh "Hstar.Oracle.$module" || exit 1
+done
+```
