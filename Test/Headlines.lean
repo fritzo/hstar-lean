@@ -16859,6 +16859,114 @@ info: 'Hstar.JointOracle.computesSemiPredicate_iff_coanalytic' depends on axioms
 #guard_msgs in
 #print axioms Hstar.JointOracle.computesSemiPredicate_iff_coanalytic
 /--
+info: Hstar.Semiset.pack_le_iff : ∀ (s r : Set Hstar.Term), Hstar.Semiset.pack s ≤ Hstar.Semiset.pack r ↔ s ⊆ r
+-/
+#guard_msgs in
+#check @Hstar.Semiset.pack_le_iff
+/--
+info: 'Hstar.Semiset.pack_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.pack_le_iff
+/--
+info: Hstar.Semiset.consume : ∀ (s : Set Hstar.Term) (f : Hstar.Observation.Completion),
+  (Hstar.Semiset.pack s).app f = ⨆ t ∈ s, f.app (Hstar.Observation.Completion.embed (Hstar.PlotkinFlat.quote t))
+-/
+#guard_msgs in
+#check @Hstar.Semiset.consume
+/--
+info: 'Hstar.Semiset.consume' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.consume
+/--
+info: Hstar.Semiset.grow_stage : ∀ (F : Finset (Hstar.Term × Hstar.Term)) (t : Hstar.Term),
+  Hstar.Observation.Completion.embed ((Hstar.Semiset.grow.app (Hstar.QLess.oracle F)).app (Hstar.PlotkinFlat.quote t)) =
+    Hstar.Semiset.pack (Hstar.Semiset.neighbors (↑F) t)
+-/
+#guard_msgs in
+#check @Hstar.Semiset.grow_stage
+/--
+info: 'Hstar.Semiset.grow_stage' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.grow_stage
+/--
+info: Hstar.Semiset.expand_name : ∀ (t : Hstar.Term),
+  Hstar.QLess.meaning Hstar.QLess.qlessTable
+      (Hstar.Semiset.expand.app (Hstar.Observation.OTerm.const (Hstar.PlotkinFlat.quote t))) =
+    Hstar.Semiset.name (Hstar.Algebra.denote t)
+-/
+#guard_msgs in
+#check @Hstar.Semiset.expand_name
+/--
+info: 'Hstar.Semiset.expand_name' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.expand_name
+/--
+info: Hstar.Semiset.cast_isClosure : Hstar.Observation.OTerm.IsClosure (Hstar.QLess.approx Hstar.QLess.qlessTable)
+  Hstar.Semiset.cast
+-/
+#guard_msgs in
+#check @Hstar.Semiset.cast_isClosure
+/--
+info: 'Hstar.Semiset.cast_isClosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.cast_isClosure
+/--
+info: @Hstar.Semiset.cast_spec : ∀ {x : Hstar.Observation.OTerm} {s : Set Hstar.Term},
+  Hstar.Semiset.sem x = Hstar.Semiset.pack s →
+    Hstar.Semiset.sem (Hstar.Semiset.cast.app x) = Hstar.Semiset.pack (Hstar.Semiset.saturate s)
+-/
+#guard_msgs in
+#check @Hstar.Semiset.cast_spec
+/--
+info: 'Hstar.Semiset.cast_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.cast_spec
+/--
+info: @Hstar.Semiset.qapp_spec : ∀ {f x : Hstar.Observation.OTerm} {a b : Hstar.Observation.Behavior},
+  Hstar.Semiset.sem f = Hstar.Semiset.name a →
+    Hstar.Semiset.sem x = Hstar.Semiset.name b →
+      Hstar.Semiset.sem (Hstar.Semiset.qapp f x) = Hstar.Semiset.name (a.app b)
+-/
+#guard_msgs in
+#check @Hstar.Semiset.qapp_spec
+/--
+info: 'Hstar.Semiset.qapp_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.qapp_spec
+/--
+info: @Hstar.Semiset.eval_spec : ∀ {x : Hstar.Observation.OTerm} {a : Hstar.Observation.Behavior},
+  Hstar.Semiset.sem x = Hstar.Semiset.name a →
+    Hstar.Semiset.sem (Hstar.Semiset.eval x) = Hstar.Observation.Completion.embed a
+-/
+#guard_msgs in
+#check @Hstar.Semiset.eval_spec
+/--
+info: 'Hstar.Semiset.eval_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.eval_spec
+/--
+info: @Hstar.Semiset.compareCode_spec : ∀ {x y : Hstar.Observation.OTerm} {a b : Hstar.Observation.Behavior},
+  Hstar.Semiset.sem x = Hstar.Semiset.name a →
+    Hstar.Semiset.sem y = Hstar.Semiset.name b →
+      Hstar.Semiset.sem (Hstar.Semiset.compareCode x y) =
+        Hstar.QLess.verdict (Hstar.Observation.Completion.embed a ≤ Hstar.Semiset.sem (Hstar.QLess.prog b))
+-/
+#guard_msgs in
+#check @Hstar.Semiset.compareCode_spec
+/--
+info: 'Hstar.Semiset.compareCode_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.compareCode_spec
+/--
 info: Hstar.JointOracle.meaning_normFromQLess : Hstar.QLess.meaning Hstar.QLess.qlessTable Hstar.JointOracle.normFromQLess =
   Hstar.Norm.meaning Hstar.Observation.OTerm.oracle
 -/

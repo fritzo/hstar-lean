@@ -395,7 +395,11 @@ public import Hstar.Oracle.QLessPredicates
 public import Hstar.Oracle.QLessTrees
 public import Hstar.Oracle.Quoting
 public import Hstar.Oracle.Reduction
+public import Hstar.Oracle.Saturation
 public import Hstar.Oracle.Semi
+public import Hstar.Oracle.Semiset
+public import Hstar.Oracle.SemisetClosure
+public import Hstar.Oracle.SemisetOperations
 public import Hstar.Oracle.Strength
 public import Hstar.Oracle.Subtest
 public import Hstar.Oracle.Total

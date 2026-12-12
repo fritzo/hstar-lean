@@ -2,9 +2,9 @@ module
 
 public import Hstar.Oracle.CompletedTypes
 import Hstar.Archive.PlotkinRE
-import Hstar.Oracle.CompletedApplication
 public import Hstar.Oracle.Joint
 import Hstar.Oracle.Semi
+import Hstar.Oracle.Semiset
 import Hstar.Oracle.Strength
 
 /-! # Eliminating normalization from joint oracle programs -/
@@ -16,23 +16,6 @@ namespace Hstar
 open Observation Observation.Behavior ClosedLambda PlotkinFlat Quoting
 open PartrecCompiler (encodeTerm num pairC pair_num)
 open Completion (embed)
-
-/-- Enumeration also gives the exact supremum in the trace completion. -/
-theorem PlotkinFlat.embed_each (f : Behavior) :
-    embed (app each f) = ⨆ t, embed (app f (quote t)) := by
-  apply le_antisymm
-  · have h (l : List Term) : embed (joinOver l f) ≤ ⨆ t, embed (app f (quote t)) := by
-      induction l with
-      | nil => exact Completion.embed_bot_le _
-      | cons t l ih => exact (Completion.embed_sup_le_iff _ _ _).mpr ⟨le_iSup (fun u => embed (app f (quote u))) t, ih⟩
-    intro args ha
-    have hf : ofCode f.out = f := Quotient.out_eq _
-    change args ∈ (app each f).traces at ha
-    rw [← hf, mem_traces_app, each, traces_fixed] at ha
-    obtain ⟨n, hn⟩ := Set.mem_iUnion.mp ha
-    rw [← mem_traces_app, hf, unfold_each] at hn
-    exact h _ hn
-  · exact iSup_le fun t => (Completion.embed_le_iff _ _).mpr (le_each f t)
 
 namespace JointOracle
 

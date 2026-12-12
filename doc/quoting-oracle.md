@@ -1,9 +1,15 @@
 # Quoting and the oracle QLESS
 
-Extensional codes and the comparison oracle `QLESS` extend the pure
-observation model of H\*. Here `{t}` is the free Scott encoding of a syntax
-tree `t`. The table describes the operations on syntax codes. These input and output
-descriptions do not assert global arrow-cast equations.
+For incremental reasoning, start with one known spelling of a term and
+add alternatives as equality proofs arrive. The [semiset construction](semiset-codes.md)
+does this with the comparison oracle `QLESS` alone. It supports evaluation,
+application and comparison without selecting a canonical spelling.
+
+## Free syntax and the canonical alternative
+
+Here `{t}` is the free Scott encoding of a syntax tree `t`. The table
+describes operations on syntax codes. These input and output descriptions
+do not assert global arrow-cast equations.
 
 | name | inputs and output | law |
 | --- | --- | --- |
@@ -124,7 +130,17 @@ the identity on success and bottom on failure. A single trace with the
 greatest behavior as argument detects success. Conversely, `QLess.semidecide`
 uses a single comparison query for each input.
 
-## Eliminating normalization
+## Canonical codes and the cost of normalization
+
+The alternative `NORM` chooses the least numerical representative.
+Finding another equivalent tree does not certify minimality. Even the
+first known spelling can be wrong as a guess at the final canonical
+code, and distinct syntax codes are incomparable. Joining guesses under
+`CODE` gives the greatest behavior. This makes canonical codes awkward
+for incremental reasoning. Their role here is to support existing
+results on iterated quotation and subtests, and to compare oracle strength.
+
+### Eliminating normalization
 
 `JointOracle.meaning_normFromQLess` identifies the whole normalization
 operator with a finite comparison program. For each pair of syntax trees,
@@ -137,7 +153,7 @@ of operators in any joint term and preserves its completed meaning.
 The guard is selected by existence in Lean. The theorem supplies a finite
 witness without an executable extraction procedure.
 
-## Extensional code closure
+### Closure for the canonical representation
 
 `JointOracle.extCheck` joins the free code cast with a clash test against
 the normalized code. `EXTCODE` takes the least closure of this check.
