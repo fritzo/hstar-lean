@@ -22,6 +22,11 @@ do not assert global arrow-cast equations.
 `QLESS` returns a `SEMI` verdict (`I` for pass, `BOT` for failure and `TOP` for error, see
 [testing-logic.md](testing-logic.md)).
 
+For rules usable with incomplete comparison evidence, see
+[local quotation guards](quotation-sequents.md#local-rules-for-partial-quotation).
+For eliminating queries after shared substitutions, see
+[open fusion](quotation-sequents.md#open-fusion).
+
 ## Checked foundations
 
 - **Free codes (`Hstar/Oracle/Quoting.lean`):** Scott encodings `quote x` with

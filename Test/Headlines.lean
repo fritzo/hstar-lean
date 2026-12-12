@@ -17451,6 +17451,172 @@ info: 'Hstar.QLess.test_or' depends on axioms: [propext, Classical.choice, Quot.
 #guard_msgs in
 #print axioms Hstar.QLess.test_or
 /--
+info: Hstar.QLess.isAnswer_iff : ∀ (x : Hstar.Observation.Completion),
+  Hstar.QLess.IsAnswer x ↔
+    (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.rawSemi).app x = x ∧
+      x ≤ Hstar.Observation.Completion.embed Hstar.Plotkin.idB
+-/
+#guard_msgs in
+#check @Hstar.QLess.isAnswer_iff
+/--
+info: 'Hstar.QLess.isAnswer_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.isAnswer_iff
+/--
+info: Hstar.QLess.check_step_iff : ∀ (R : Hstar.QLess.Table) (m : Hstar.Observation.OTerm),
+  Hstar.QLess.meaning (Hstar.QLess.step R) (Hstar.QLess.check Hstar.Term.identity m) = Hstar.QLess.meaning R m ↔
+    Hstar.QLess.IsAnswer (Hstar.QLess.meaning R m)
+-/
+#guard_msgs in
+#check @Hstar.QLess.check_step_iff
+/--
+info: 'Hstar.QLess.check_step_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.check_step_iff
+/--
+info: Hstar.QLess.check_empty : Hstar.QLess.meaning ∅
+    (Hstar.QLess.check Hstar.Term.identity (Hstar.Observation.OTerm.const Hstar.Plotkin.idB)) ≠
+  Hstar.QLess.meaning ∅ (Hstar.Observation.OTerm.const Hstar.Plotkin.idB)
+-/
+#guard_msgs in
+#check @Hstar.QLess.check_empty
+/--
+info: 'Hstar.QLess.check_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.check_empty
+/--
+info: @Hstar.QLess.Expr.Safe.sound : ∀ {ι : Type} {Γ : Set ι} {m : Hstar.QLess.Expr ι},
+  Hstar.QLess.Expr.Safe Γ m →
+    ∀ {ρ : ι → Hstar.Observation.OTerm}, Hstar.QLess.Expr.Admits Γ ρ → Hstar.QLess.IsAnswer (Hstar.QLess.Expr.value ρ m)
+-/
+#guard_msgs in
+#check @Hstar.QLess.Expr.Safe.sound
+/--
+info: 'Hstar.QLess.Expr.Safe.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.Expr.Safe.sound
+/--
+info: @Hstar.QLess.Expr.Safe.subst : ∀ {ι κ : Type} {Γ : Set ι} {Δ : Set κ} {m : Hstar.QLess.Expr ι},
+  Hstar.QLess.Expr.Safe Γ m →
+    ∀ {σ : ι → Hstar.QLess.Expr κ},
+      (∀ i ∈ Γ, Hstar.QLess.Expr.Safe Δ (σ i)) → Hstar.QLess.Expr.Safe Δ (Hstar.QLess.Expr.subst σ m)
+-/
+#guard_msgs in
+#check @Hstar.QLess.Expr.Safe.subst
+/--
+info: 'Hstar.QLess.Expr.Safe.subst' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.Expr.Safe.subst
+/--
+info: @Hstar.QLess.Expr.EqUnder.subst : ∀ {ι κ : Type} {Γ : Set ι} {Δ : Set κ} {m n : Hstar.QLess.Expr ι},
+  Hstar.QLess.Expr.EqUnder Γ m n →
+    ∀ {σ : ι → Hstar.QLess.Expr κ},
+      (∀ i ∈ Γ, Hstar.QLess.Expr.Safe Δ (σ i)) →
+        Hstar.QLess.Expr.EqUnder Δ (Hstar.QLess.Expr.subst σ m) (Hstar.QLess.Expr.subst σ n)
+-/
+#guard_msgs in
+#check @Hstar.QLess.Expr.EqUnder.subst
+/--
+info: 'Hstar.QLess.Expr.EqUnder.subst' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.Expr.EqUnder.subst
+/--
+info: @Hstar.QLess.Expr.EqUnder.context : ∀ {ι κ : Type} {Γ : Set ι} {σ τ : κ → Hstar.QLess.Expr ι},
+  (∀ (i : κ), Hstar.QLess.Expr.EqUnder Γ (σ i) (τ i)) →
+    ∀ (e : Hstar.QLess.Expr κ), Hstar.QLess.Expr.EqUnder Γ (Hstar.QLess.Expr.subst σ e) (Hstar.QLess.Expr.subst τ e)
+-/
+#guard_msgs in
+#check @Hstar.QLess.Expr.EqUnder.context
+/--
+info: 'Hstar.QLess.Expr.EqUnder.context' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.Expr.EqUnder.context
+/--
+info: @Hstar.QLess.Expr.recheck_iff : ∀ {ι : Type} {Γ : Set ι} {m : Hstar.QLess.Expr ι},
+  Hstar.QLess.Expr.EqUnder Γ (Hstar.QLess.Expr.query Hstar.Term.identity m) m ↔
+    ∀ (ρ : ι → Hstar.Observation.OTerm), Hstar.QLess.Expr.Admits Γ ρ → Hstar.QLess.IsAnswer (Hstar.QLess.Expr.value ρ m)
+-/
+#guard_msgs in
+#check @Hstar.QLess.Expr.recheck_iff
+/--
+info: 'Hstar.QLess.Expr.recheck_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.Expr.recheck_iff
+/--
+info: @Hstar.QLess.Expr.guard_iff : ∀ {ι : Type} (Γ : Set ι) (a : Hstar.Term),
+  (∀ (m n : Hstar.QLess.Expr ι),
+      Hstar.QLess.Expr.Safe Γ m →
+        Hstar.QLess.Expr.EqUnder Γ (Hstar.QLess.Expr.query a (m.app n)) (m.app (Hstar.QLess.Expr.query a n))) ↔
+    Hstar.Algebra.denote a ≠ ⊥
+-/
+#guard_msgs in
+#check @Hstar.QLess.Expr.guard_iff
+/--
+info: 'Hstar.QLess.Expr.guard_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.Expr.guard_iff
+/--
+info: @Hstar.QLess.Expr.Safe.split_right : ∀ {ι : Type} {Γ : Set ι} {m n : Hstar.QLess.Expr ι},
+  Hstar.QLess.Expr.Safe Γ m →
+    Hstar.QLess.Expr.Safe Γ n →
+      ∀ (a : Hstar.Term),
+        Hstar.QLess.Expr.EqUnder Γ (Hstar.QLess.Expr.query a (m.join n))
+          ((Hstar.QLess.Expr.query a m).join (Hstar.QLess.Expr.query a n))
+-/
+#guard_msgs in
+#check @Hstar.QLess.Expr.Safe.split_right
+/--
+info: 'Hstar.QLess.Expr.Safe.split_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.Expr.Safe.split_right
+/--
+info: @Hstar.QLess.Expr.split_left : ∀ {ι : Type} (Γ : Set ι) (a b : Hstar.Term) (m : Hstar.QLess.Expr ι),
+  Hstar.QLess.Expr.EqUnder Γ (Hstar.QLess.Expr.query ((Hstar.Term.j.app a).app b) m)
+    ((Hstar.QLess.Expr.query a m).app (Hstar.QLess.Expr.query b m))
+-/
+#guard_msgs in
+#check @Hstar.QLess.Expr.split_left
+/--
+info: 'Hstar.QLess.Expr.split_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.Expr.split_left
+/--
+info: @Hstar.QLess.Expr.fuse_spec : ∀ {ι : Type} (marked : ι → Bool) (e : Hstar.QLess.Expr ι),
+  Hstar.QLess.Expr.EqUnder {i | marked i = true} (Hstar.QLess.Expr.fuse marked e).1 e ∧
+    ((Hstar.QLess.Expr.fuse marked e).2 = true →
+        Hstar.QLess.Expr.Safe {i | marked i = true} (Hstar.QLess.Expr.fuse marked e).1) ∧
+      (Hstar.QLess.Expr.fuse marked e).1.queries ≤ e.queries
+-/
+#guard_msgs in
+#check @Hstar.QLess.Expr.fuse_spec
+/--
+info: 'Hstar.QLess.Expr.fuse_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.Expr.fuse_spec
+/--
+info: @Hstar.QLess.Expr.fuse_idempotent : ∀ {ι : Type} (marked : ι → Bool) (e : Hstar.QLess.Expr ι),
+  Hstar.QLess.Expr.fuse marked (Hstar.QLess.Expr.fuse marked e).1 = Hstar.QLess.Expr.fuse marked e
+-/
+#guard_msgs in
+#check @Hstar.QLess.Expr.fuse_idempotent
+/--
+info: 'Hstar.QLess.Expr.fuse_idempotent' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.Expr.fuse_idempotent
+/--
 info: Hstar.QLess.right_join_counterexample : ∀ (R : Hstar.QLess.Table),
   ∃ a b c,
     Hstar.QLess.test R a (Hstar.Observation.OTerm.const (b ⊔ c)) ≠

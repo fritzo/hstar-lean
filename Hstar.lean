@@ -388,6 +388,7 @@ public import Hstar.Oracle.ForwardLearning
 public import Hstar.Oracle.GuardedExport
 public import Hstar.Oracle.HyperarithmeticalSupport
 public import Hstar.Oracle.Observability
+public import Hstar.Oracle.OpenFusion
 public import Hstar.Oracle.OrderCode
 public import Hstar.Oracle.PartialQuotation
 public import Hstar.Oracle.QLess

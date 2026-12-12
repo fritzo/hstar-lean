@@ -4,15 +4,6 @@ Please move proofs / refutations out of this file once resolved.
 This file should contain only remaining tasks.
 Never change these directions.
 
-## Extensional quotation and comparison
-
-See the [sequent programme](quotation-sequents.md) for the target
-language, candidate laws and cost criteria.
-
-- **Q5. Comparison fusion.** Identify [elimination laws](quotation-sequents.md#fusion-candidates-for-qless)
-  that remain valid under open reduction and shared substitutions.
-  Establish the verdict hypotheses by syntactic or type rules.
-
 ## Implicit observability
 
 Follow the [research programme](implicit-observability.md#research-programme)

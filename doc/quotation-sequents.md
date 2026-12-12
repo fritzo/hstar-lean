@@ -1,8 +1,10 @@
 # Discovering sequents for quotation and comparison
 
-We seek rules for E-graph saturation and term reduction. The
-checked results below concern denotations. The [open milestones](todo.md#extensional-quotation-and-comparison)
-concern their use in inference and reduction.
+The [three independent laws](#what-the-laws-determine) characterize ideal
+quotation. For E-graph saturation use the [local guards](#local-rules-for-partial-quotation).
+For term reduction start with [open fusion](#open-fusion). The proofs
+establish soundness in the indicated models. Costs below count syntax
+and lookups. Runtime performance requires separate measurement.
 
 The [A combinator paper](../papers/acombinator/main.tex) separates a
 semantic characterization from derived laws that make inference useful.
@@ -209,7 +211,7 @@ mathematical relation `Index.Hit` needs no separate binary table.
 entries contribute bottom at this stage and do not certify failure.
 
 **Why one lookup can suffice.** `compareCode_at` computes the existential
-disjunction of `R(t,u)` over both input sets, even for an incomplete
+disjunction of `R(t,u)` over the input sets `V(i)` and `V(j)`, even for an incomplete
 table. `Index.stable_iff` says that any single pair gives this same
 answer exactly when the following two propagation directions hold
 within the keys in question. Here `~=` means equality of live E-class
@@ -281,12 +283,62 @@ replacing that next table by the current one.
   the primitive combinators `S` and `K`. Their join lies below the
   join of the two constant results but below neither result alone.
 
-An E-graph can propagate in several directions. For term reduction, look
-for a directed rewrite that removes a query or a constructor, preserves
-the specified observations and avoids duplicating work. A law proved
-only for closed pure arguments needs a separate justification for
-open reducer terms. A timeout, a missing application and an unanswered
-query must all remain distinct from a proof of failure.
+### Open fusion
+
+[OpenFusion.lean](../Hstar/Oracle/OpenFusion.lean) checks the following
+rules for the least comparison table. Write `C(a,m)` for comparing a
+pure term `a` to an open oracle expression `m`. In the notation above
+this is `L(a,m.abs)` after substituting the free variables of `m`.
+Juxtaposition denotes application. An **answer** is either `I` or
+`BOT`. Write `A(m)` here as shorthand for two existing premises,
+`rawSemi m = m` and `LESS m I`. The first requires a semiboolean
+and the second excludes `TOP`. Their conjunction is exact by
+`QLess.isAnswer_iff`. There is no need to store a new predicate.
+
+| Premises | Equation | Lean theorem under `QLess.Expr` |
+| --- | --- | --- |
+| `A(m)` | `C(I,m) = m` | `Safe.recheck`, `recheck_iff` |
+| `A(m)` | `m m = m` | `Safe.app_self` |
+| `A(m)`, `A(n)` | `join(m,m n) = m` | `Safe.absorb` |
+| `A(m)`, `NLESS a BOT` | `C(a,m n) = m C(a,n)` | `Safe.guard`, `guard_iff` |
+| `A(m)`, `A(n)` | `C(a,join(m,n)) = join(C(a,m),C(a,n))` | `Safe.split_right` |
+| None | `C(join(a,b),m) = C(a,m) C(b,m)` | `split_left` |
+
+**Which orientations to try first.** The first three contractions use
+at most two variables and remove a query or repeated subterm. Guard
+extraction specializes to the two-variable rule
+`A(m) |- C(I,m n) = m C(I,n)`. Its payload `n` is arbitrary and occurs
+once. For general `a`, nonbottom is necessary for this rule to hold
+uniformly. With `a = m = BOT`, the left side passes and the right
+side fails. The two splitting equations can create work. Prefer them
+when both resulting queries already have entries or share their repeated
+operand. The right split uses comparability of the two answers.
+
+**Substitution.** Mark the variables known to be answers. A query
+always returns an answer. Application and join preserve answers when
+both inputs are answers. `Safe.sound` verifies these introduction rules.
+`Safe.subst` and `EqUnder.subst` allow a marked variable to be replaced
+by a certified expression and an unmarked variable by any expression.
+`EqUnder.context` permits simultaneous rewrites at repeated occurrences,
+including under nested comparisons. All occurrences use one substitution.
+The left operands remain pure terms. The syntax constructs the quote of
+the instantiated right program. The equations concern the comparison
+result and do not identify its operands as free syntax trees.
+
+**Verified reduction.** `fuse` computes one Boolean annotation per
+subexpression. It uses marks for variables, leaves opaque literals
+unmarked, and erases a comparison against literal identity when its
+body is marked. For example, `C(I,join(C(a,m),C(b,n)))` reduces to
+`join(C(a,m),C(b,n))` with no premises on `m` or `n`. By `fuse_spec`
+the result preserves denotation and has at most as many explicit
+comparisons. `fuse_idempotent` proves one pass suffices. The count
+excludes queries hidden in literal oracle terms or later substitutions.
+
+**Partial tables.** For a table `R`, the outer check at `step R` equals
+the body at `R` exactly when that body returns an answer
+(`QLess.check_step_iff`). At the empty table even the check of a
+literal `I` is absent (`QLess.check_empty`). Same-stage contraction
+can therefore change the evidence available at a partial table.
 
 ## How to compare candidate bases
 
