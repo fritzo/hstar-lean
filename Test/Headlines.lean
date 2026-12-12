@@ -16967,6 +16967,159 @@ info: 'Hstar.Semiset.compareCode_spec' depends on axioms: [propext, Classical.ch
 #guard_msgs in
 #print axioms Hstar.Semiset.compareCode_spec
 /--
+info: Hstar.Semiset.extensional_iff : ∀ (f : Hstar.Observation.Completion),
+  Hstar.Semiset.Extensional f ↔
+    ∀ (s : Set Hstar.Term) (x : Hstar.Observation.Behavior),
+      Hstar.Semiset.Represents s x → (Hstar.Semiset.pack s).app f = (Hstar.Semiset.name x).app f
+-/
+#guard_msgs in
+#check @Hstar.Semiset.extensional_iff
+/--
+info: 'Hstar.Semiset.extensional_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.extensional_iff
+/--
+info: Hstar.Semiset.consumer_le_iff : ∀ (s r : Set Hstar.Term),
+  (∀ (f : Hstar.Observation.Completion),
+      Hstar.Semiset.Extensional f → (Hstar.Semiset.pack s).app f ≤ (Hstar.Semiset.pack r).app f) ↔
+    Hstar.Semiset.saturate s ⊆ Hstar.Semiset.saturate r
+-/
+#guard_msgs in
+#check @Hstar.Semiset.consumer_le_iff
+/--
+info: 'Hstar.Semiset.consumer_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.consumer_le_iff
+/--
+info: @Hstar.Semiset.consume_bind : ∀ {f : Hstar.Observation.Completion} (s : Set Hstar.Term)
+  {k : Hstar.Term → Set Hstar.Term},
+  (∀ (t : Hstar.Term),
+      f.app (Hstar.Observation.Completion.embed (Hstar.PlotkinFlat.quote t)) = Hstar.Semiset.pack (k t)) →
+    (Hstar.Semiset.pack s).app f = Hstar.Semiset.pack (Hstar.Semiset.bind s k)
+-/
+#guard_msgs in
+#check @Hstar.Semiset.consume_bind
+/--
+info: 'Hstar.Semiset.consume_bind' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.consume_bind
+/--
+info: @Hstar.Semiset.bind_mono : ∀ {s r : Set Hstar.Term} {k l : Hstar.Term → Set Hstar.Term},
+  Hstar.Semiset.saturate s ⊆ Hstar.Semiset.saturate r →
+    (∀ (t u : Hstar.Term),
+        Hstar.Algebra.denote t = Hstar.Algebra.denote u → Hstar.Semiset.saturate (k t) ⊆ Hstar.Semiset.saturate (l u)) →
+      Hstar.Semiset.saturate (Hstar.Semiset.bind s k) ⊆ Hstar.Semiset.saturate (Hstar.Semiset.bind r l)
+-/
+#guard_msgs in
+#check @Hstar.Semiset.bind_mono
+/--
+info: 'Hstar.Semiset.bind_mono' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.bind_mono
+/--
+info: @Hstar.Semiset.Represents.apply : ∀ {s r : Set Hstar.Term} {x y : Hstar.Observation.Behavior},
+  Hstar.Semiset.Represents s x →
+    Hstar.Semiset.Represents r y →
+      Hstar.Semiset.Represents (Hstar.Semiset.bind s fun t => Hstar.Semiset.bind r fun u => {t.app u}) (x.app y)
+-/
+#guard_msgs in
+#check @Hstar.Semiset.Represents.apply
+/--
+info: 'Hstar.Semiset.Represents.apply' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.Represents.apply
+/--
+info: @Hstar.Semiset.binary_partial : ∀ {s r : Set Hstar.Term} {x y : Hstar.Observation.Behavior}
+  {a b op : Hstar.Observation.OTerm} {z : Hstar.Observation.Completion},
+  Hstar.Semiset.sem a = Hstar.Semiset.pack s →
+    Hstar.Semiset.sem b = Hstar.Semiset.pack r →
+      Hstar.Semiset.Represents s x →
+        Hstar.Semiset.Represents r y →
+          (∀ (t u : Hstar.Term),
+              Hstar.Algebra.denote t = x →
+                Hstar.Algebra.denote u = y →
+                  Hstar.Semiset.sem
+                      ((op.app (Hstar.Observation.OTerm.const (Hstar.PlotkinFlat.quote t))).app
+                        (Hstar.Observation.OTerm.const (Hstar.PlotkinFlat.quote u))) =
+                    z) →
+            Hstar.Semiset.sem (Hstar.Semiset.binary op a b) = z
+-/
+#guard_msgs in
+#check @Hstar.Semiset.binary_partial
+/--
+info: 'Hstar.Semiset.binary_partial' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.binary_partial
+/--
+info: @Hstar.Semiset.compare_partial : ∀ {s r : Set Hstar.Term} {x y : Hstar.Observation.Behavior}
+  {a b : Hstar.Observation.OTerm},
+  Hstar.Semiset.sem a = Hstar.Semiset.pack s →
+    Hstar.Semiset.sem b = Hstar.Semiset.pack r →
+      Hstar.Semiset.Represents s x →
+        Hstar.Semiset.Represents r y →
+          Hstar.Semiset.sem (Hstar.Semiset.compareCode a b) =
+            Hstar.QLess.verdict (Hstar.Observation.Completion.embed x ≤ Hstar.Semiset.sem (Hstar.QLess.prog y))
+-/
+#guard_msgs in
+#check @Hstar.Semiset.compare_partial
+/--
+info: 'Hstar.Semiset.compare_partial' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.compare_partial
+/--
+info: @Hstar.QLess.meaning_iUnion : ∀ {R : ℕ → Hstar.QLess.Table},
+  Monotone R → ∀ (a : Hstar.Observation.OTerm), Hstar.QLess.meaning (⋃ n, R n) a = ⨆ n, Hstar.QLess.meaning (R n) a
+-/
+#guard_msgs in
+#check @Hstar.QLess.meaning_iUnion
+/--
+info: 'Hstar.QLess.meaning_iUnion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.meaning_iUnion
+/--
+info: @Hstar.Semiset.consume_stage : ∀ {R : Hstar.QLess.Table},
+  R ⊆ Hstar.QLess.qlessTable →
+    ∀ (t : Hstar.Term) {f : Hstar.Observation.Completion},
+      Hstar.Semiset.Extensional f →
+        (Hstar.QLess.meaning R
+                (Hstar.Semiset.expand.app (Hstar.Observation.OTerm.const (Hstar.PlotkinFlat.quote t)))).app
+            f =
+          (Hstar.Semiset.name (Hstar.Algebra.denote t)).app f
+-/
+#guard_msgs in
+#check @Hstar.Semiset.consume_stage
+/--
+info: 'Hstar.Semiset.consume_stage' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.consume_stage
+/--
+info: @Hstar.Semiset.expand_limit_iff : ∀ {tables : ℕ → Hstar.QLess.Table},
+  Monotone tables →
+    (∀ (n : ℕ), tables n ⊆ Hstar.QLess.qlessTable) →
+      ∀ (t : Hstar.Term),
+        ⨆ n,
+              Hstar.QLess.meaning (tables n)
+                (Hstar.Semiset.expand.app (Hstar.Observation.OTerm.const (Hstar.PlotkinFlat.quote t))) =
+            Hstar.Semiset.name (Hstar.Algebra.denote t) ↔
+          Hstar.Semiset.Covers tables t
+-/
+#guard_msgs in
+#check @Hstar.Semiset.expand_limit_iff
+/--
+info: 'Hstar.Semiset.expand_limit_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.expand_limit_iff
+/--
 info: Hstar.Semiset.checked_isClosure : Hstar.Observation.OTerm.IsClosure (Hstar.QLess.approx Hstar.QLess.qlessTable)
   Hstar.Semiset.checked
 -/

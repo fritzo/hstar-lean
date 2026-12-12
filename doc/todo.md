@@ -11,14 +11,9 @@ language, candidate laws and cost criteria. Prioritize representative
 independence, learning and quotation rules. The two finite evidence
 questions can proceed independently.
 
-- **Q1. Extensional consumers.** Prove the [singleton criterion](semiset-codes.md#when-one-representative-suffices)
-  for arbitrary completed consumers, then extend to two inputs and
-  composition with code-valued results.
-- **Q2. Relative learning.** Prove [convergence](semiset-codes.md#learning-from-a-growing-theory)
-  from eventual comparison evidence. Lift finite derivations to a
-  fair E-graph run with insertions and merges.
-- **Q3. Oracle limits.** Prove continuity of fixed program meanings
-  and test [failure of continuity](quoting-oracle.md#open-targets-for-finite-evidence)
+- **Q2. Relative learning.** Lift [finite derivations](semiset-codes.md#learning-from-a-growing-theory)
+  to a fair E-graph run with insertions and merges.
+- **Q3. Oracle limits.** Test [failure of continuity](quoting-oracle.md#open-targets-for-finite-evidence)
   of the comparison rule on a growing sequence of sound tables.
 - **Q4. Quotation sequents.** Find a small [unary interface](quotation-sequents.md#a-small-interface-to-test).
   Characterize what its rules determine about partial views and full names.

@@ -404,6 +404,8 @@ public import Hstar.Oracle.Semi
 public import Hstar.Oracle.Semiset
 public import Hstar.Oracle.SemisetCheck
 public import Hstar.Oracle.SemisetClosure
+public import Hstar.Oracle.SemisetConsumer
+public import Hstar.Oracle.SemisetLearning
 public import Hstar.Oracle.SemisetLimit
 public import Hstar.Oracle.SemisetOperations
 public import Hstar.Oracle.Strength

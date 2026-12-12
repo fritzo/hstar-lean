@@ -135,7 +135,8 @@ uses a single comparison query for each input.
 The [sequent programme](quotation-sequents.md) asks which comparison
 laws give useful finite proofs. Distinguish two limit questions.
 
-- **Using answers.** For increasing tables, prove that the meaning
+- **Using answers.** For increasing sequences of tables,
+  [`QLess.meaning_iUnion`](../Hstar/Oracle/SemisetLearning.lean) proves that the meaning
   of each fixed oracle term at their union is the supremum of its
   stage meanings. Each finite subtable used in the definition of
   `QLess.meaning` fits in one stage. Apply this to

@@ -190,12 +190,11 @@ The exact expansion theorem uses the comparison oracle. The argument
 leaves open whether the spellings of the greatest behavior are
 recursively enumerable.
 
-## Open targets for approximation
+## Approximation and representative independence
 
 There are two ways to make progress with an incomplete E-class. Grow
 the set of known spellings, or prove that a particular computation
-already gives the right answer on any one of them. These are proposed
-theorems. See the [sequent programme](quotation-sequents.md) for how
+already gives the right answer on any one of them. See the [sequent programme](quotation-sequents.md) for how
 to turn the results into inference rules.
 
 ### When one representative suffices
@@ -206,7 +205,8 @@ Write `[t]` for the pure behavior of tree `t`. A completed consumer
 codes into the completion. This is the usual obligation for defining
 a function on a quotient by choosing a representative.
 
-Prove that the condition is equivalent to the following specification.
+In [SemisetConsumer.lean](../Hstar/Oracle/SemisetConsumer.lean),
+`extensional_iff` proves the following equivalent specification.
 For every behavior `x` and every nonempty set `S` of trees denoting `x`,
 
 ```text
@@ -218,20 +218,31 @@ join has at least one summand and all summands have the same value.
 For the converse compare the two singletons through their common full
 name. The empty semiset would always return bottom. The exact membership
 test `Semiset.contains` can distinguish two equivalent spellings and
-should fail the hypothesis.
+therefore fails the hypothesis for such a pair.
 
-Generalize [binary_spec](../Hstar/Oracle/SemisetOperations.lean) to
-two nonempty sound sets and require invariance in both inputs. Test
-evaluation and comparison at the **true** oracle using
-`QLess.QLESS_congr`. An incomplete table can have answered a query for
-one spelling alone. Establishing invariance at such a table needs a
-separate argument, for example closure under known equalities.
+Even mixed and empty samples have an exact comparison criterion.
+By `consumer_le_iff`, every extensional consumer returns a result on
+`S` below its result on `T` exactly when `saturate S` is included in
+`saturate T`. One fixed consumer witnesses every failure of inclusion.
+The program `expand` sends each spelling to its full name, so consuming
+a sample this way returns its packed saturation. This proof uses the
+true oracle as a separator. The criterion applies even to sets with no
+assumed program enumerating them.
 
-For code-valued results distinguish literal equality of output semisets
-from agreement under subsequent extensional consumers. Mapping a syntax
-constructor over two equivalent inputs can produce different singleton
-outputs that denote the same behavior. Try proving a composition rule
-using this weaker output condition before adding a saturation step.
+For computations returning codes, `bind S k` collects the spellings in
+`k t` for all trees `t` in `S`. When a consumer realizes these outputs
+on free codes, `consume_bind` proves that applying the packed input to
+it realizes the union exactly. By `bind_mono` comparison after saturation
+is preserved when the continuations preserve it on equivalent inputs.
+Thus intermediate sets can have different spellings. For example,
+`Represents.apply` constructs a sound nonempty sample for application by
+pairing input spellings, with no intermediate oracle calls.
+
+`Index.consume_view` specializes the criterion to a witnessed E-class.
+`binary_partial` allows independent samples in the two argument positions.
+`compare_partial` gives the exact comparison verdict for represented
+samples at the true oracle. An incomplete table can have answered a
+query for one spelling alone.
 
 Use `enum_map`, `enum_map2`, `enum_filter` and `enum_bind` in
 `../pomagma-private/pomagma/examples/skj_test.py` and `test_enum_ops`
@@ -246,7 +257,8 @@ Let `R n` be an increasing sequence of sound subsets of the true
 comparison table `Q = QLess.qlessTable`. A query `(t, K u)` asks if
 `[t] <= [u]`, where `K u` ignores the oracle. For seed `t`,
 `neighbors (R n) t` includes the seed and every tree for which both
-directions have arrived. Prove the exact limit
+directions have arrived. In [SemisetLearning.lean](../Hstar/Oracle/SemisetLearning.lean),
+`expand_limit_iff` proves the exact limit
 
 ```text
 supremum over n of pack (neighbors (R n) t) = name [t]
@@ -257,7 +269,10 @@ the seed, each direction eventually arrives. Take the later of the
 two stages to get a shared witness. This coverage is also necessary
 for this particular construction by `pack_le_iff`. Coverage of all
 of `Q` suffices but supplies much more than pure equality requires.
-Use `expand_spec` to transfer the result to a single oracle program.
+The statement uses the finite program `expand` directly via `expand_spec`.
+By `consume_stage` a **fixed** extensional consumer already gives the
+full result at every sound stage, including the empty table. A consumer
+whose own meaning varies with the stage needs a separate argument.
 
 For an E-graph, replace direct table entries by derivations. Let
 `A n` be growing sound axiom sets and `Cl` the least closure under a
