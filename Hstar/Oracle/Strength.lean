@@ -1,11 +1,8 @@
 module
 
 import Hstar.Oracle.CompletedTypes
-public import Hstar.Oracle.EffectiveTree
-public import Hstar.Oracle.Joint
-public import Hstar.Oracle.QLessTrees
-import Hstar.Oracle.ArithmeticFormula
-import Hstar.Oracle.JointArithmetic
+public import Hstar.Oracle.ArithmeticFormula
+public import Hstar.Oracle.JointArithmetic
 import Hstar.Oracle.QLessPredicates
 
 /-! # Logical strength of comparison and normalization
@@ -90,7 +87,7 @@ private theorem sameObservationsIndex_arith :
     (convergence_arith (primrec_applyListIndex.comp (Primrec.snd.comp Primrec.fst) Primrec.snd))).all
 
 open JointOracle in
-private theorem representativeIndex_arith :
+theorem representativeIndex_arith :
     Arithmetical fun _ (p : Nat × Nat) => representativeIndex p.1 p.2 := by
   refine (sameObservationsIndex_arith.comp (Primrec.snd.pair Primrec.fst)).conj ?_
   have h : Primrec fun p : (Nat × Nat) × Nat => (p.2, p.1.1) :=
@@ -172,10 +169,10 @@ theorem ComputesPredicate.hyperarithmetical {t : Term} {P : Nat → Prop} (h : C
 
 /-- The joint model can run a standalone comparison program by supplying
 the first projection of the paired oracle. -/
-private def liftComparison (t : Term) : Behavior :=
+def liftComparison (t : Term) : Behavior :=
   lam2 (cst (Algebra.denote t) ⋆ v1 ⋆ (v0 ⋆ cst K))
 
-private theorem meaning_liftComparison (t : Term) (n : Nat) :
+theorem meaning_liftComparison (t : Term) (n : Nat) :
     meaning (prog (Algebra.denote (.app (termOf (liftComparison t)) (numTerm n)))) =
       QLess.sem QLess.qlessTable (.app t (numTerm n)) := by
   have he : meaning (prog (Algebra.denote (.app (termOf (liftComparison t)) (numTerm n)))) =

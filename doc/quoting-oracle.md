@@ -118,6 +118,34 @@ observations, which gives the upper bound. Conversely, the two trees
 for a predicate and its complement give one finite comparison program.
 The joint model runs it using the comparison projection.
 
+`computesSemiPredicate_iff_coanalytic` characterizes programs returning
+the identity on success and bottom on failure. A single trace with the
+greatest behavior as argument detects success. Conversely, `QLess.semidecide`
+uses a single comparison query for each input.
+
+## Eliminating normalization
+
+`JointOracle.meaning_normFromQLess` identifies the whole normalization
+operator with a finite comparison program. For each pair of syntax trees,
+the program tests whether the second is the least representative of the
+first and guards the corresponding lookup row. `PlotkinFlat.embed_each`
+justifies both enumerations in the trace completion. The argument retains
+the original code cast inside every row, so the equality covers malformed
+inputs too. `JointOracle.meaning_translate` substitutes the resulting pair
+of operators in any joint term and preserves its completed meaning.
+The guard is selected by existence in Lean. The theorem supplies a finite
+witness without an executable extraction procedure.
+
+## Finite casts
+
+`Completion.app_of_finite_range` shows that applying a pure finite-range
+operator to any completed input attains its result on a concrete behavior
+below the input. Directedness makes a maximal image greatest. In particular,
+`Completion.semi_fixed_iff` and `Completion.bool_fixed_iff` give exactly
+the embedded pure fixed points, including bottom and the greatest value.
+This argument does not classify recursive casts such as `Testable.natType`,
+which also admit partial successors.
+
 ## Guarded export
 
 `GuardedExport` compiles a typed core with exact total data and
@@ -127,6 +155,17 @@ certifies that the cast input decodes to a source value.
 Boolean assertions and implications from that core to quoted
 subtest queries. Their outputs are identity for truth and bottom for a
 source counterexample.
+
+`GuardedExport.Formula` extends Boolean atoms with negation, conjunction,
+disjunction and both quantifiers over every source type. A binder appends
+its value to the environment as the right field of a product.
+`Expr.primrec_eval` handles both structural recursors. Consequently
+`Formula.arithmetical` applies at arbitrary quantifier depth.
+`Formula.compile_spec` uses one finite comparison program per formula,
+taking the numerical encoding of the environment as a Scott numeral.
+`Formula.sentence_spec` supplies the unit environment for closed sentences.
+`Formula.forall_agrees` checks agreement with the direct universal query.
+The compiler uses classical choice of a program satisfying the specification.
 
 The source syntax is a standalone typed core. Extraction from arbitrary
 Lean declarations is outside the verified translation contract.

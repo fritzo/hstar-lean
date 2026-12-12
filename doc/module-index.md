@@ -12,8 +12,8 @@ and dependents counts modules that import it transitively.
 | 1 | [`Hstar.ForMathlib.Closure`](../Hstar/ForMathlib/Closure.lean) | 1 | The corrected closure construction on a complete lattice |
 | 1 | [`Hstar.Markov.OracleSchedule`](../Hstar/Markov/OracleSchedule.lean) | 0 | Costed oracle calls and periodic motion |
 | 1 | [`Hstar.Markov.Quotient`](../Hstar/Markov/Quotient.lean) | 56 | Finite reversible chains and their quotients |
-| 1 | [`Hstar.Oracle.ArithmeticWitness`](../Hstar/Oracle/ArithmeticWitness.lean) | 3 | Finite checks for arithmetical predicates |
-| 1 | [`Hstar.Syntax`](../Hstar/Syntax.lean) | 485 | Finite closed SKJ syntax |
+| 1 | [`Hstar.Oracle.ArithmeticWitness`](../Hstar/Oracle/ArithmeticWitness.lean) | 6 | Finite checks for arithmetical predicates |
+| 1 | [`Hstar.Syntax`](../Hstar/Syntax.lean) | 489 | Finite closed SKJ syntax |
 | 1 | [`Hstar.SystemF.Syntax`](../Hstar/SystemF/Syntax.lean) | 5 | Church-style System F syntax |
 | 2 | [`Hstar.Angelic.Committor`](../Hstar/Angelic/Committor.lean) | 2 | Conditioning an unbounded rollout |
 | 2 | [`Hstar.Angelic.Complexity`](../Hstar/Angelic/Complexity.lean) | 5 | Decision cross-entropy and restart complexity |
@@ -24,37 +24,37 @@ and dependents counts modules that import it transitively.
 | 2 | [`Hstar.Diffusion.PragmaticListener`](../Hstar/Diffusion/PragmaticListener.lean) | 0 | Rational Speech Acts on finite supports |
 | 2 | [`Hstar.Markov.Constants`](../Hstar/Markov/Constants.lean) | 48 | Variational constants of finite reversible quotients |
 | 2 | [`Hstar.Markov.Hitting`](../Hstar/Markov/Hitting.lean) | 50 | Hitting-time equations on reversible quotients |
-| 2 | [`Hstar.Observation`](../Hstar/Observation.lean) | 472 | Finite head observations |
-| 2 | [`Hstar.Oracle.EffectiveTree`](../Hstar/Oracle/EffectiveTree.lean) | 2 | Effective well-founded-tree normal form |
-| 2 | [`Hstar.Reduction`](../Hstar/Reduction.lean) | 474 | S/K reduction |
-| 3 | [`Hstar.Abstraction`](../Hstar/Abstraction.lean) | 472 | Verified bracket abstraction |
+| 2 | [`Hstar.Observation`](../Hstar/Observation.lean) | 476 | Finite head observations |
+| 2 | [`Hstar.Oracle.EffectiveTree`](../Hstar/Oracle/EffectiveTree.lean) | 5 | Effective well-founded-tree normal form |
+| 2 | [`Hstar.Reduction`](../Hstar/Reduction.lean) | 478 | S/K reduction |
+| 3 | [`Hstar.Abstraction`](../Hstar/Abstraction.lean) | 476 | Verified bracket abstraction |
 | 3 | [`Hstar.Angelic.Adaptation`](../Hstar/Angelic/Adaptation.lean) | 1 | Logarithmic surprise counts and adaptive attempts |
-| 3 | [`Hstar.Contextual`](../Hstar/Contextual.lean) | 463 | Contextual observations and genericity |
+| 3 | [`Hstar.Contextual`](../Hstar/Contextual.lean) | 467 | Contextual observations and genericity |
 | 3 | [`Hstar.Diffusion.ComplianceSpectrum`](../Hstar/Diffusion/ComplianceSpectrum.lean) | 0 | Spectral stability of finite compliance recurrences |
-| 3 | [`Hstar.GenericABind`](../Hstar/GenericABind.lean) | 233 | Locally nameless syntax and finite head derivations for ABIND. |
+| 3 | [`Hstar.GenericABind`](../Hstar/GenericABind.lean) | 237 | Locally nameless syntax and finite head derivations for ABIND. |
 | 3 | [`Hstar.Markov.Comparison`](../Hstar/Markov/Comparison.lean) | 45 | Comparison of finite reversible chains |
 | 3 | [`Hstar.Markov.Resistance`](../Hstar/Markov/Resistance.lean) | 14 | Capacity and effective resistance of finite reversible chains |
 | 3 | [`Hstar.Markov.Search`](../Hstar/Markov/Search.lean) | 32 | From mutation witnesses to finite search bounds |
-| 3 | [`Hstar.Oracle.ArithmeticFormula`](../Hstar/Oracle/ArithmeticFormula.lean) | 1 | Constructing arithmetical matrices |
+| 3 | [`Hstar.Oracle.ArithmeticFormula`](../Hstar/Oracle/ArithmeticFormula.lean) | 4 | Constructing arithmetical matrices |
 | 4 | [`Hstar.Angelic.Floor`](../Hstar/Angelic/Floor.lean) | 0 | Probability-floor phase transition |
-| 4 | [`Hstar.Combinators`](../Hstar/Combinators.lean) | 470 | Derived combinators |
-| 4 | [`Hstar.Computation`](../Hstar/Computation.lean) | 462 | Computational soundness for contextual observations |
+| 4 | [`Hstar.Combinators`](../Hstar/Combinators.lean) | 474 | Derived combinators |
+| 4 | [`Hstar.Computation`](../Hstar/Computation.lean) | 466 | Computational soundness for contextual observations |
 | 4 | [`Hstar.Diffusion.ExtractionTemperature`](../Hstar/Diffusion/ExtractionTemperature.lean) | 1 | Compute-normalized extraction on a two-class model |
-| 4 | [`Hstar.FixedPoint`](../Hstar/FixedPoint.lean) | 449 | A finite fixed-point combinator |
-| 4 | [`Hstar.GenericABind.Contexts`](../Hstar/GenericABind/Contexts.lean) | 229 | Contextual comparison in the extended head machine. |
+| 4 | [`Hstar.FixedPoint`](../Hstar/FixedPoint.lean) | 453 | A finite fixed-point combinator |
+| 4 | [`Hstar.GenericABind.Contexts`](../Hstar/GenericABind/Contexts.lean) | 233 | Contextual comparison in the extended head machine. |
 | 4 | [`Hstar.Markov.HittingBudget`](../Hstar/Markov/HittingBudget.lean) | 5 | Finite-horizon hitting from stationary mass and witnessed paths |
 | 4 | [`Hstar.Markov.PathCapacity`](../Hstar/Markov/PathCapacity.lean) | 4 | Resistance of witnessed paths |
 | 4 | [`Hstar.Markov.Product`](../Hstar/Markov/Product.lean) | 43 | Random-coordinate product chains |
-| 5 | [`Hstar.Algebra`](../Hstar/Algebra.lean) | 469 | Algebraic proof interface |
-| 5 | [`Hstar.GenericABind.Counterexamples`](../Hstar/GenericABind/Counterexamples.lean) | 214 | An applicative test cannot recognize a section at the head. |
-| 5 | [`Hstar.GenericABind.Scoped`](../Hstar/GenericABind/Scoped.lean) | 221 | Well-scoped head exposures. |
+| 5 | [`Hstar.Algebra`](../Hstar/Algebra.lean) | 473 | Algebraic proof interface |
+| 5 | [`Hstar.GenericABind.Counterexamples`](../Hstar/GenericABind/Counterexamples.lean) | 218 | An applicative test cannot recognize a section at the head. |
+| 5 | [`Hstar.GenericABind.Scoped`](../Hstar/GenericABind/Scoped.lean) | 225 | Well-scoped head exposures. |
 | 5 | [`Hstar.Markov.ProductEntropy`](../Hstar/Markov/ProductEntropy.lean) | 10 | Entropy tensorization for random-coordinate chains |
 | 5 | [`Hstar.Markov.Tilt`](../Hstar/Markov/Tilt.lean) | 37 | Metropolis and Barker reweighting of finite chains |
-| 6 | [`Hstar.Behavior`](../Hstar/Behavior.lean) | 461 | The concrete observational quotient |
-| 6 | [`Hstar.CandidatePairs`](../Hstar/CandidatePairs.lean) | 385 | Admissible pairs for the candidate constructor |
+| 6 | [`Hstar.Behavior`](../Hstar/Behavior.lean) | 465 | The concrete observational quotient |
+| 6 | [`Hstar.CandidatePairs`](../Hstar/CandidatePairs.lean) | 389 | Admissible pairs for the candidate constructor |
 | 6 | [`Hstar.Diffusion.LeafEdit`](../Hstar/Diffusion/LeafEdit.lean) | 20 | Single-leaf edits between equivalence classes |
 | 6 | [`Hstar.Diffusion.ProductSearchExample`](../Hstar/Diffusion/ProductSearchExample.lean) | 2 | Independent restart versus a retained coordinate update |
-| 6 | [`Hstar.GenericABind.HeadLaws`](../Hstar/GenericABind/HeadLaws.lean) | 213 | Exact laws for a generic retraction in a head state. |
+| 6 | [`Hstar.GenericABind.HeadLaws`](../Hstar/GenericABind/HeadLaws.lean) | 217 | Exact laws for a generic retraction in a head state. |
 | 6 | [`Hstar.GenericABind.Relabel`](../Hstar/GenericABind/Relabel.lean) | 36 | Renumbering a finite run preserves observations. |
 | 6 | [`Hstar.GenericABind.Search`](../Hstar/GenericABind/Search.lean) | 25 | Executable bounded search for finite generic head and forwarding witnesses. |
 | 6 | [`Hstar.Markov.Decomposition`](../Hstar/Markov/Decomposition.lean) | 7 | Spectral gaps of decomposable finite chains |
@@ -64,7 +64,7 @@ and dependents counts modules that import it transitively.
 | 6 | [`Hstar.Markov.Mixing`](../Hstar/Markov/Mixing.lean) | 3 | Variance decay for a lazy reversible chain |
 | 6 | [`Hstar.Markov.OracleKernel`](../Hstar/Markov/OracleKernel.lean) | 0 | Expand-compress kernels without detailed balance |
 | 6 | [`Hstar.Markov.ProductCondition`](../Hstar/Markov/ProductCondition.lean) | 0 | Product tests and product chains |
-| 6 | [`Hstar.OptimizedAbstraction`](../Hstar/OptimizedAbstraction.lean) | 229 | Free-variable-aware bracket abstraction |
+| 6 | [`Hstar.OptimizedAbstraction`](../Hstar/OptimizedAbstraction.lean) | 233 | Free-variable-aware bracket abstraction |
 | 7 | [`Hstar.Angelic.Head`](../Hstar/Angelic/Head.lean) | 5 | Stochastic head reduction for the lambda-join calculus |
 | 7 | [`Hstar.Diffusion.CommittorExample`](../Hstar/Diffusion/CommittorExample.lean) | 0 | A committor that varies inside a fiber |
 | 7 | [`Hstar.Diffusion.CompositionalWalk`](../Hstar/Diffusion/CompositionalWalk.lean) | 2 | Leaf edits in a single Church tuple slot |
@@ -75,65 +75,65 @@ and dependents counts modules that import it transitively.
 | 7 | [`Hstar.Markov.Compression`](../Hstar/Markov/Compression.lean) | 2 | Reversible conditional extraction |
 | 7 | [`Hstar.Markov.EntropyDecay`](../Hstar/Markov/EntropyDecay.lean) | 1 | Entropy decay for a half-lazy finite chain |
 | 7 | [`Hstar.Markov.Twist`](../Hstar/Markov/Twist.lean) | 6 | Locally normalized twists of reversible chains |
-| 7 | [`Hstar.QuotedTree`](../Hstar/QuotedTree.lean) | 230 | Quoted finite binary trees |
-| 7 | [`Hstar.Solvability`](../Hstar/Solvability.lean) | 453 | Solvability traces and the context lemma |
+| 7 | [`Hstar.QuotedTree`](../Hstar/QuotedTree.lean) | 234 | Quoted finite binary trees |
+| 7 | [`Hstar.Solvability`](../Hstar/Solvability.lean) | 457 | Solvability traces and the context lemma |
 | 8 | [`Hstar.Angelic.Memo`](../Hstar/Angelic/Memo.lean) | 2 | Certified rejection and shared memoization |
 | 8 | [`Hstar.Angelic.Runtime`](../Hstar/Angelic/Runtime.lean) | 1 | Runtime with divergent branches |
 | 8 | [`Hstar.Archive.AIndexedRewriting`](../Hstar/Archive/AIndexedRewriting.lean) | 1 | The restricted indexed cancellation system terminates and is confluent |
 | 8 | [`Hstar.Archive.Separation`](../Hstar/Archive/Separation.lean) | 0 | Finite trace witnesses for failed comparisons |
-| 8 | [`Hstar.Constants`](../Hstar/Constants.lean) | 448 | Finite definitions of the observation constants |
+| 8 | [`Hstar.Constants`](../Hstar/Constants.lean) | 452 | Finite definitions of the observation constants |
 | 8 | [`Hstar.Diffusion.PCFG`](../Hstar/Diffusion/PCFG.lean) | 13 | The grammar partition function on all finite terms |
-| 8 | [`Hstar.GenericABind.Pure`](../Hstar/GenericABind/Pure.lean) | 218 | The generic-pair machine preserves and reflects SKJ solvability. |
+| 8 | [`Hstar.GenericABind.Pure`](../Hstar/GenericABind/Pure.lean) | 222 | The generic-pair machine preserves and reflects SKJ solvability. |
 | 8 | [`Hstar.Markov.BayesError`](../Hstar/Markov/BayesError.lean) | 0 | Continuous-time relative entropy and posterior approximation |
 | 8 | [`Hstar.Markov.TwistBoundary`](../Hstar/Markov/TwistBoundary.lean) | 1 | Boundary leakage and representative-dependent transitions |
 | 8 | [`Hstar.Markov.TwistComparison`](../Hstar/Markov/TwistComparison.lean) | 3 | Stability of a finite twist under uniform value error |
 | 9 | [`Hstar.Angelic.Importance`](../Hstar/Angelic/Importance.lean) | 0 | Self-normalized importance sampling for angelic rollouts |
 | 9 | [`Hstar.Angelic.Probe`](../Hstar/Angelic/Probe.lean) | 0 | Supplying observation arguments on demand |
 | 9 | [`Hstar.Diffusion.PCFGQuotient`](../Hstar/Diffusion/PCFGQuotient.lean) | 3 | Positive conductance between represented behaviors |
-| 9 | [`Hstar.Head.Exposure`](../Hstar/Head/Exposure.lean) | 409 | Exposing a finite head observation with symbolic arguments |
-| 9 | [`Hstar.LambdaKappa`](../Hstar/LambdaKappa.lean) | 395 | Finite lambda-kappa syntax for Böhm approximants |
-| 9 | [`Hstar.LeastFixedPoint`](../Hstar/LeastFixedPoint.lean) | 392 | Operational leastness of a finite fixed-point combinator |
+| 9 | [`Hstar.Head.Exposure`](../Hstar/Head/Exposure.lean) | 413 | Exposing a finite head observation with symbolic arguments |
+| 9 | [`Hstar.LambdaKappa`](../Hstar/LambdaKappa.lean) | 399 | Finite lambda-kappa syntax for Böhm approximants |
+| 9 | [`Hstar.LeastFixedPoint`](../Hstar/LeastFixedPoint.lean) | 396 | Operational leastness of a finite fixed-point combinator |
 | 9 | [`Hstar.Markov.TwistPath`](../Hstar/Markov/TwistPath.lean) | 2 | Finite path weights for twisted and decision-only guidance |
 | 9 | [`Hstar.Markov.TwistRefresh`](../Hstar/Markov/TwistRefresh.lean) | 0 | Composing class twists with conditional refresh |
-| 10 | [`Hstar.DefinableClosure`](../Hstar/DefinableClosure.lean) | 390 | A finite SKJ implementation of the corrected closure operator |
+| 10 | [`Hstar.DefinableClosure`](../Hstar/DefinableClosure.lean) | 394 | A finite SKJ implementation of the corrected closure operator |
 | 10 | [`Hstar.Diffusion.SharedContextConductance`](../Hstar/Diffusion/SharedContextConductance.lean) | 1 | Quantitative conductance through a shared applicative context |
-| 10 | [`Hstar.FixedPointApproximation`](../Hstar/FixedPointApproximation.lean) | 386 | Finite observation approximation of operational fixed points |
-| 10 | [`Hstar.GenericABind.Adequacy`](../Hstar/GenericABind/Adequacy.lean) | 217 | The two directions for a single binder give a single-binder convergence theorem. |
+| 10 | [`Hstar.FixedPointApproximation`](../Hstar/FixedPointApproximation.lean) | 390 | Finite observation approximation of operational fixed points |
+| 10 | [`Hstar.GenericABind.Adequacy`](../Hstar/GenericABind/Adequacy.lean) | 221 | The two directions for a single binder give a single-binder convergence theorem. |
 | 10 | [`Hstar.GenericABind.EtaReplay`](../Hstar/GenericABind/EtaReplay.lean) | 2 | Pure symbolic head replay with a suffix of fresh rigid arguments corresponds to nominal η expansion. |
-| 10 | [`Hstar.Head.Replay`](../Hstar/Head/Replay.lean) | 395 | Observation-preserving symbolic head replay |
+| 10 | [`Hstar.Head.Replay`](../Hstar/Head/Replay.lean) | 399 | Observation-preserving symbolic head replay |
 | 10 | [`Hstar.LambdaKappa.Metadata`](../Hstar/LambdaKappa/Metadata.lean) | 16 | Structural metadata for eager lambda-kappa reduction |
-| 10 | [`Hstar.LambdaSubstitution`](../Hstar/LambdaSubstitution.lean) | 393 | Capture-avoiding substitution for finite lambda-kappa terms |
+| 10 | [`Hstar.LambdaSubstitution`](../Hstar/LambdaSubstitution.lean) | 397 | Capture-avoiding substitution for finite lambda-kappa terms |
 | 10 | [`Hstar.Markov.TwistFailure`](../Hstar/Markov/TwistFailure.lean) | 0 | Failure of average calibration and local residual control |
-| 10 | [`Hstar.ObservationContinuity`](../Hstar/ObservationContinuity.lean) | 366 | Finite-observation continuity of program contexts |
+| 10 | [`Hstar.ObservationContinuity`](../Hstar/ObservationContinuity.lean) | 370 | Finite-observation continuity of program contexts |
 | 10 | [`Hstar.RobustHead`](../Hstar/RobustHead.lean) | 15 | One head position suffices for convergence |
-| 10 | [`Hstar.UnionHead`](../Hstar/UnionHead.lean) | 207 | The head machine can choose a concrete payload from a set without charging a combinator step. |
-| 11 | [`Hstar.Bohm`](../Hstar/Bohm.lean) | 375 | Finite Böhm approximants |
-| 11 | [`Hstar.BoundedHead`](../Hstar/BoundedHead.lean) | 375 | Finite symbolic head exploration |
-| 11 | [`Hstar.CostDemand`](../Hstar/CostDemand.lean) | 224 | Computational demands with a target cost bound |
-| 11 | [`Hstar.Div`](../Hstar/Div.lean) | 370 | DIV is SKJ-definable and has exactly two inhabitants |
-| 11 | [`Hstar.GenericABind.FiniteChoice`](../Hstar/GenericABind/FiniteChoice.lean) | 212 | A successful closed SKJA program uses only a finite join of admitted pair callbacks. |
-| 11 | [`Hstar.Head.Check`](../Hstar/Head/Check.lean) | 386 | Safe checks for head arity errors |
-| 11 | [`Hstar.Head.Readback`](../Hstar/Head/Readback.lean) | 385 | Finite readback of symbolic head forms |
-| 11 | [`Hstar.Head.Specialization`](../Hstar/Head/Specialization.lean) | 224 | Holding all but one symbolic variable fixed at supplied closed programs. |
+| 10 | [`Hstar.UnionHead`](../Hstar/UnionHead.lean) | 211 | The head machine can choose a concrete payload from a set without charging a combinator step. |
+| 11 | [`Hstar.Bohm`](../Hstar/Bohm.lean) | 379 | Finite Böhm approximants |
+| 11 | [`Hstar.BoundedHead`](../Hstar/BoundedHead.lean) | 379 | Finite symbolic head exploration |
+| 11 | [`Hstar.CostDemand`](../Hstar/CostDemand.lean) | 228 | Computational demands with a target cost bound |
+| 11 | [`Hstar.Div`](../Hstar/Div.lean) | 374 | DIV is SKJ-definable and has exactly two inhabitants |
+| 11 | [`Hstar.GenericABind.FiniteChoice`](../Hstar/GenericABind/FiniteChoice.lean) | 216 | A successful closed SKJA program uses only a finite join of admitted pair callbacks. |
+| 11 | [`Hstar.Head.Check`](../Hstar/Head/Check.lean) | 390 | Safe checks for head arity errors |
+| 11 | [`Hstar.Head.Readback`](../Hstar/Head/Readback.lean) | 389 | Finite readback of symbolic head forms |
+| 11 | [`Hstar.Head.Specialization`](../Hstar/Head/Specialization.lean) | 228 | Holding all but one symbolic variable fixed at supplied closed programs. |
 | 11 | [`Hstar.LambdaErasure`](../Hstar/LambdaErasure.lean) | 1 | Finite syntactic BOT erasure |
 | 11 | [`Hstar.LambdaKappa.Eager`](../Hstar/LambdaKappa/Eager.lean) | 14 | Soundness of eager lambda-kappa rules |
 | 11 | [`Hstar.SeededFixedPoint`](../Hstar/SeededFixedPoint.lean) | 2 | Seeded unfolding and static parameters for the operational least fixed point. |
-| 11 | [`Hstar.TypeIntersection`](../Hstar/TypeIntersection.lean) | 149 | Concrete type intersection and comparison on inhabitants |
-| 11 | [`Hstar.UnionDemand`](../Hstar/UnionDemand.lean) | 206 | Bounded observations can cross between concrete code and the zero-cost choice machine without spending any extra head steps. |
+| 11 | [`Hstar.TypeIntersection`](../Hstar/TypeIntersection.lean) | 153 | Concrete type intersection and comparison on inhabitants |
+| 11 | [`Hstar.UnionDemand`](../Hstar/UnionDemand.lean) | 210 | Bounded observations can cross between concrete code and the zero-cost choice machine without spending any extra head steps. |
 | 12 | [`Hstar.Angelic.LambdaKappa`](../Hstar/Angelic/LambdaKappa.lean) | 0 | Angelic operational adequacy for lambda-kappa terms |
-| 12 | [`Hstar.Bohm.Approximation`](../Hstar/Bohm/Approximation.lean) | 364 | Reducing observational Böhm approximation to head observations |
-| 12 | [`Hstar.BoundedHeadExact`](../Hstar/BoundedHeadExact.lean) | 219 | Symbolic capture when the full argument stack is available. |
-| 12 | [`Hstar.Clocked.Abstraction`](../Hstar/Clocked/Abstraction.lean) | 210 | Bracket abstraction for raw code templates, with a strictly cheaper body computation after a successful saturated call. |
-| 12 | [`Hstar.FiniteDemand`](../Hstar/FiniteDemand.lean) | 374 | Finite computational demands |
+| 12 | [`Hstar.Bohm.Approximation`](../Hstar/Bohm/Approximation.lean) | 368 | Reducing observational Böhm approximation to head observations |
+| 12 | [`Hstar.BoundedHeadExact`](../Hstar/BoundedHeadExact.lean) | 223 | Symbolic capture when the full argument stack is available. |
+| 12 | [`Hstar.Clocked.Abstraction`](../Hstar/Clocked/Abstraction.lean) | 214 | Bracket abstraction for raw code templates, with a strictly cheaper body computation after a successful saturated call. |
+| 12 | [`Hstar.FiniteDemand`](../Hstar/FiniteDemand.lean) | 378 | Finite computational demands |
 | 12 | [`Hstar.GenericABind.EtaEnvironment`](../Hstar/GenericABind/EtaEnvironment.lean) | 1 | Symbolic η arguments can replay any given concrete stack. |
-| 12 | [`Hstar.GenericHeadTests`](../Hstar/GenericHeadTests.lean) | 232 | Generic head tests on arbitrary finite programs |
-| 12 | [`Hstar.Head.CheckArity`](../Hstar/Head/CheckArity.lean) | 376 | Head arity checks at arbitrary depth |
+| 12 | [`Hstar.GenericHeadTests`](../Hstar/GenericHeadTests.lean) | 236 | Generic head tests on arbitrary finite programs |
+| 12 | [`Hstar.Head.CheckArity`](../Hstar/Head/CheckArity.lean) | 380 | Head arity checks at arbitrary depth |
 | 12 | [`Hstar.LambdaKappa.EagerConstructors`](../Hstar/LambdaKappa/EagerConstructors.lean) | 11 | Executable eager binder constructors |
 | 12 | [`Hstar.LambdaKappa.EagerSize`](../Hstar/LambdaKappa/EagerSize.lean) | 3 | Size of eager substitution and copying |
-| 12 | [`Hstar.Pair.Enumeration`](../Hstar/Pair/Enumeration.lean) | 384 | A finite recursive enumeration of pairs |
-| 13 | [`Hstar.GeneratedPairs`](../Hstar/GeneratedPairs.lean) | 380 | Soundness of the generated-pair candidate |
-| 13 | [`Hstar.GenericABind.Projection`](../Hstar/GenericABind/Projection.lean) | 209 | Projections of scoped terms into raw code templates. |
-| 13 | [`Hstar.GenericABind.Semantics`](../Hstar/GenericABind/Semantics.lean) | 210 | Interpret the extended syntax with a supplied binder. |
+| 12 | [`Hstar.Pair.Enumeration`](../Hstar/Pair/Enumeration.lean) | 388 | A finite recursive enumeration of pairs |
+| 13 | [`Hstar.GeneratedPairs`](../Hstar/GeneratedPairs.lean) | 384 | Soundness of the generated-pair candidate |
+| 13 | [`Hstar.GenericABind.Projection`](../Hstar/GenericABind/Projection.lean) | 213 | Projections of scoped terms into raw code templates. |
+| 13 | [`Hstar.GenericABind.Semantics`](../Hstar/GenericABind/Semantics.lean) | 214 | Interpret the extended syntax with a supplied binder. |
 | 13 | [`Hstar.GenericHeadEvaluation`](../Hstar/GenericHeadEvaluation.lean) | 1 | A bounded evaluator producing generic head certificates |
 | 13 | [`Hstar.JointStrictness`](../Hstar/JointStrictness.lean) | 12 | Uniform strictness in two independent untyped holes is degenerate |
 | 13 | [`Hstar.LambdaKappa.EagerCappedGrowth`](../Hstar/LambdaKappa/EagerCappedGrowth.lean) | 0 | Exponential expanded size under a fixed affine copy cap |
@@ -142,127 +142,127 @@ and dependents counts modules that import it transitively.
 | 13 | [`Hstar.LambdaKappa.EagerJoinGrowth`](../Hstar/LambdaKappa/EagerJoinGrowth.lean) | 0 | Atoms-only growth from distributing constant binders |
 | 13 | [`Hstar.LambdaKappa.EagerWidth`](../Hstar/LambdaKappa/EagerWidth.lean) | 4 | Size of the largest join-free projection |
 | 13 | [`Hstar.LambdaKappa.ForkSubstitution`](../Hstar/LambdaKappa/ForkSubstitution.lean) | 2 | One-fork substitution for binary joins |
-| 13 | [`Hstar.NormalReadback`](../Hstar/NormalReadback.lean) | 373 | Normal readback for finite demands |
+| 13 | [`Hstar.NormalReadback`](../Hstar/NormalReadback.lean) | 377 | Normal readback for finite demands |
 | 13 | [`Hstar.ShapeWitnesses`](../Hstar/ShapeWitnesses.lean) | 5 | Finite witnesses and symbolic templates for head shapes |
-| 14 | [`Hstar.Bohm.Cover`](../Hstar/Bohm/Cover.lean) | 363 | Observational Böhm approximation |
-| 14 | [`Hstar.Bohm.Rename`](../Hstar/Bohm/Rename.lean) | 354 | Scope-preserving renaming and a structural weight for finite normal trees. |
+| 14 | [`Hstar.Bohm.Cover`](../Hstar/Bohm/Cover.lean) | 367 | Observational Böhm approximation |
+| 14 | [`Hstar.Bohm.Rename`](../Hstar/Bohm/Rename.lean) | 358 | Scope-preserving renaming and a structural weight for finite normal trees. |
 | 14 | [`Hstar.GenericABind.ProjectionScope`](../Hstar/GenericABind/ProjectionScope.lean) | 2 | Moving a concrete projection along an injective relabeling of its live names, and leaving terms untouched when rounding fresh names. |
 | 14 | [`Hstar.LambdaKappa.EagerJoinBound`](../Hstar/LambdaKappa/EagerJoinBound.lean) | 3 | Quadratic upper bound for atoms-only rebuilding |
 | 14 | [`Hstar.LambdaKappa.FueledStep`](../Hstar/LambdaKappa/FueledStep.lean) | 1 | Budgeted steps for binary eager constructor trees |
 | 14 | [`Hstar.LambdaKappa.Pidgin`](../Hstar/LambdaKappa/Pidgin.lean) | 0 | Pure Pidgin bracket abstraction and partial-application readback |
-| 14 | [`Hstar.ObservationCompletion`](../Hstar/ObservationCompletion.lean) | 312 | Completion of the observational join order |
+| 14 | [`Hstar.ObservationCompletion`](../Hstar/ObservationCompletion.lean) | 316 | Completion of the observational join order |
 | 14 | [`Hstar.RuntimeShapes`](../Hstar/RuntimeShapes.lean) | 4 | Shape-relative runtime tests for any number of holes in arbitrary programs. |
-| 14 | [`Hstar.Semi.Candidate`](../Hstar/Semi/Candidate.lean) | 375 | An independent finite SEMI candidate |
-| 14 | [`Hstar.TupleProbe`](../Hstar/TupleProbe.lean) | 48 | Church tuple probes and argument-spine comparison |
-| 15 | [`Hstar.AdjointPairs`](../Hstar/AdjointPairs.lean) | 369 | Maximal admissible partners from adjunctions |
+| 14 | [`Hstar.Semi.Candidate`](../Hstar/Semi/Candidate.lean) | 379 | An independent finite SEMI candidate |
+| 14 | [`Hstar.TupleProbe`](../Hstar/TupleProbe.lean) | 51 | Church tuple probes and argument-spine comparison |
+| 15 | [`Hstar.AdjointPairs`](../Hstar/AdjointPairs.lean) | 373 | Maximal admissible partners from adjunctions |
 | 15 | [`Hstar.Bohm.Strictness`](../Hstar/Bohm/Strictness.lean) | 16 | The head-shape constraint on finite normal retractions |
-| 15 | [`Hstar.Bohm.TopSubstitution`](../Hstar/Bohm/TopSubstitution.lean) | 218 | Normal substitution of variables or TOP, including erasure of a root binder. |
+| 15 | [`Hstar.Bohm.TopSubstitution`](../Hstar/Bohm/TopSubstitution.lean) | 222 | Normal substitution of variables or TOP, including erasure of a root binder. |
 | 15 | [`Hstar.Diffusion.ObservationalKernel`](../Hstar/Diffusion/ObservationalKernel.lean) | 2 | Weighted observational kernels |
-| 15 | [`Hstar.Eta.Compare`](../Hstar/Eta/Compare.lean) | 350 | Finite eta comparison against a variable or I |
+| 15 | [`Hstar.Eta.Compare`](../Hstar/Eta/Compare.lean) | 354 | Finite eta comparison against a variable or I |
 | 15 | [`Hstar.LambdaKappa.EagerTermination`](../Hstar/LambdaKappa/EagerTermination.lean) | 1 | Termination for join-free atoms-only construction |
 | 15 | [`Hstar.LambdaKappa.EagerTerminationJoin`](../Hstar/LambdaKappa/EagerTerminationJoin.lean) | 0 | Termination for atoms-only eager construction with joins |
-| 15 | [`Hstar.Pair.Approximation`](../Hstar/Pair/Approximation.lean) | 357 | Reducing A completeness to finite normal pairs |
-| 15 | [`Hstar.Pair.Closure`](../Hstar/Pair/Closure.lean) | 303 | Finite pair closure with a specified finite seed list |
-| 15 | [`Hstar.Semi.Join`](../Hstar/Semi/Join.lean) | 356 | Join preservation for the independent SEMI candidate |
-| 15 | [`Hstar.Semi.Repair`](../Hstar/Semi/Repair.lean) | 352 | SEMI repair from finite head information |
-| 16 | [`Hstar.Bohm.Eta`](../Hstar/Bohm/Eta.lean) | 318 | Finite variable application and eta expansion of normal trees |
+| 15 | [`Hstar.Pair.Approximation`](../Hstar/Pair/Approximation.lean) | 361 | Reducing A completeness to finite normal pairs |
+| 15 | [`Hstar.Pair.Closure`](../Hstar/Pair/Closure.lean) | 307 | Finite pair closure with a specified finite seed list |
+| 15 | [`Hstar.Semi.Join`](../Hstar/Semi/Join.lean) | 360 | Join preservation for the independent SEMI candidate |
+| 15 | [`Hstar.Semi.Repair`](../Hstar/Semi/Repair.lean) | 356 | SEMI repair from finite head information |
+| 16 | [`Hstar.Bohm.Eta`](../Hstar/Bohm/Eta.lean) | 322 | Finite variable application and eta expansion of normal trees |
 | 16 | [`Hstar.Bohm.SpineMeet`](../Hstar/Bohm/SpineMeet.lean) | 1 | Merging two finite head-spine bounds |
-| 16 | [`Hstar.ContinuationPairs`](../Hstar/ContinuationPairs.lean) | 350 | Continuation pairs and evaluation retractions |
+| 16 | [`Hstar.ContinuationPairs`](../Hstar/ContinuationPairs.lean) | 354 | Continuation pairs and evaluation retractions |
 | 16 | [`Hstar.Diffusion.ProbeEnergy`](../Hstar/Diffusion/ProbeEnergy.lean) | 1 | Dirichlet energy of a solvability probe |
 | 16 | [`Hstar.JoinContinuity`](../Hstar/JoinContinuity.lean) | 58 | Nonempty trace covers through join-preserving functions |
 | 16 | [`Hstar.LambdaKappa.Facts`](../Hstar/LambdaKappa/Facts.lean) | 0 | Constructor fact tables for eager lambda-kappa building and fueled stepping |
-| 16 | [`Hstar.Pair.JoinObstruction`](../Hstar/Pair/JoinObstruction.lean) | 261 | Two obstacles to naive pair decomposition |
-| 16 | [`Hstar.PermutationReconstruction`](../Hstar/PermutationReconstruction.lean) | 304 | Complete reconstruction of permutation head forms |
-| 16 | [`Hstar.StrictPairCompleteness`](../Hstar/StrictPairCompleteness.lean) | 359 | Completeness with DIV as retraction |
-| 17 | [`Hstar.Bohm.NaryEta`](../Hstar/Bohm/NaryEta.lean) | 300 | Finite eta expansion and comparison at arbitrary arity. |
+| 16 | [`Hstar.Pair.JoinObstruction`](../Hstar/Pair/JoinObstruction.lean) | 265 | Two obstacles to naive pair decomposition |
+| 16 | [`Hstar.PermutationReconstruction`](../Hstar/PermutationReconstruction.lean) | 308 | Complete reconstruction of permutation head forms |
+| 16 | [`Hstar.StrictPairCompleteness`](../Hstar/StrictPairCompleteness.lean) | 363 | Completeness with DIV as retraction |
+| 17 | [`Hstar.Bohm.NaryEta`](../Hstar/Bohm/NaryEta.lean) | 304 | Finite eta expansion and comparison at arbitrary arity. |
 | 17 | [`Hstar.ConjunctionSplitting`](../Hstar/ConjunctionSplitting.lean) | 8 | Conjunction contexts exist exactly for uniformly killable classes |
 | 17 | [`Hstar.ContinuationClosure`](../Hstar/ContinuationClosure.lean) | 3 | Joining continuation retractions while keeping their section fixed |
 | 17 | [`Hstar.Diffusion.DecisionGuidance`](../Hstar/Diffusion/DecisionGuidance.lean) | 0 | Decision-only guidance on a finite lambda-join search graph |
 | 17 | [`Hstar.Pair.Aggregate`](../Hstar/Pair/Aggregate.lean) | 4 | Join preservation by a Church-pair aggregate |
-| 17 | [`Hstar.Semi.Separation`](../Hstar/Semi/Separation.lean) | 351 | Finite generated clash witnesses for SEMI |
-| 17 | [`Hstar.StructuralReconstruction`](../Hstar/StructuralReconstruction.lean) | 245 | Complete reconstruction of first-order head maps |
-| 17 | [`Hstar.TypeClashes`](../Hstar/TypeClashes.lean) | 350 | Uniform witnesses for the three annotation clash cases |
+| 17 | [`Hstar.Semi.Separation`](../Hstar/Semi/Separation.lean) | 355 | Finite generated clash witnesses for SEMI |
+| 17 | [`Hstar.StructuralReconstruction`](../Hstar/StructuralReconstruction.lean) | 249 | Complete reconstruction of first-order head maps |
+| 17 | [`Hstar.TypeClashes`](../Hstar/TypeClashes.lean) | 354 | Uniform witnesses for the three annotation clash cases |
 | 18 | [`Hstar.Archive.ConjunctionMany`](../Hstar/Archive/ConjunctionMany.lean) | 0 | Finite convergence conjunction needs all but one class to be killable |
 | 18 | [`Hstar.Archive.QuotedPairs`](../Hstar/Archive/QuotedPairs.lean) | 0 | Certified constructions with quoted sections |
-| 18 | [`Hstar.ArityAdjoints`](../Hstar/ArityAdjoints.lean) | 303 | The opposite arity adjunction and a reconstruction boundary |
+| 18 | [`Hstar.ArityAdjoints`](../Hstar/ArityAdjoints.lean) | 307 | The opposite arity adjunction and a reconstruction boundary |
 | 18 | [`Hstar.ConjunctionBounds`](../Hstar/ConjunctionBounds.lean) | 6 | Finite greatest killable bounds and the limit of identity extraction |
 | 18 | [`Hstar.ContinuationCoverage`](../Hstar/ContinuationCoverage.lean) | 1 | Continuation retractions beyond tuple arities |
-| 18 | [`Hstar.Eta.Errors`](../Hstar/Eta/Errors.lean) | 347 | Bubbling errors through finite eta patterns |
-| 18 | [`Hstar.FirstOrderReconstruction`](../Hstar/FirstOrderReconstruction.lean) | 244 | Complete reconstruction of heads with vars and observation constants |
-| 18 | [`Hstar.NonlinearReconstruction`](../Hstar/NonlinearReconstruction.lean) | 250 | The self-application / constant-section stress case |
-| 18 | [`Hstar.ProbeTags`](../Hstar/ProbeTags.lean) | 349 | Full finite arrow types with distinct Boolean-path leaf names. |
+| 18 | [`Hstar.Eta.Errors`](../Hstar/Eta/Errors.lean) | 351 | Bubbling errors through finite eta patterns |
+| 18 | [`Hstar.FirstOrderReconstruction`](../Hstar/FirstOrderReconstruction.lean) | 248 | Complete reconstruction of heads with vars and observation constants |
+| 18 | [`Hstar.NonlinearReconstruction`](../Hstar/NonlinearReconstruction.lean) | 254 | The self-application / constant-section stress case |
+| 18 | [`Hstar.ProbeTags`](../Hstar/ProbeTags.lean) | 353 | Full finite arrow types with distinct Boolean-path leaf names. |
 | 19 | [`Hstar.Archive.ContinuationSaturation`](../Hstar/Archive/ContinuationSaturation.lean) | 0 | A finite common-section saturation with nested interactions |
 | 19 | [`Hstar.Counterexamples.BalancedCallback`](../Hstar/Counterexamples/BalancedCallback.lean) | 0 | A balanced callback cannot always be reconstructed by post lifting |
-| 19 | [`Hstar.Eta.Decoration`](../Hstar/Eta/Decoration.lean) | 347 | Semantic equations for the shared type assignment used in eta separation. |
-| 19 | [`Hstar.Eta.Scope`](../Hstar/Eta/Scope.lean) | 347 | Type regions and variable sharing during comparison with an eta-expanded head. |
-| 20 | [`Hstar.Eta.Extraction`](../Hstar/Eta/Extraction.lean) | 346 | Extracting a shared exact assignment from a failed eta comparison |
-| 21 | [`Hstar.Semi`](../Hstar/Semi.lean) | 345 | SEMI is definable in the concrete H* observation semantics |
+| 19 | [`Hstar.Eta.Decoration`](../Hstar/Eta/Decoration.lean) | 351 | Semantic equations for the shared type assignment used in eta separation. |
+| 19 | [`Hstar.Eta.Scope`](../Hstar/Eta/Scope.lean) | 351 | Type regions and variable sharing during comparison with an eta-expanded head. |
+| 20 | [`Hstar.Eta.Extraction`](../Hstar/Eta/Extraction.lean) | 350 | Extracting a shared exact assignment from a failed eta comparison |
+| 21 | [`Hstar.Semi`](../Hstar/Semi.lean) | 349 | SEMI is definable in the concrete H* observation semantics |
 | 22 | [`Hstar.Archive.ExchangeJoin`](../Hstar/Archive/ExchangeJoin.lean) | 0 | Joint reconstruction of identity and exchange |
-| 22 | [`Hstar.Eta.Projections`](../Hstar/Eta/Projections.lean) | 311 | Idempotence below identity |
-| 22 | [`Hstar.Pair.Reconstruction`](../Hstar/Pair/Reconstruction.lean) | 305 | Observation reconstruction for A |
-| 22 | [`Hstar.Semi.Wall`](../Hstar/Semi/Wall.lean) | 26 | The SEMI wall |
-| 22 | [`Hstar.Unit`](../Hstar/Unit.lean) | 10 | UNIT: the finite closure with inhabitants I and TOP |
+| 22 | [`Hstar.Eta.Projections`](../Hstar/Eta/Projections.lean) | 315 | Idempotence below identity |
+| 22 | [`Hstar.Pair.Reconstruction`](../Hstar/Pair/Reconstruction.lean) | 309 | Observation reconstruction for A |
+| 22 | [`Hstar.Semi.Wall`](../Hstar/Semi/Wall.lean) | 29 | The SEMI wall |
+| 22 | [`Hstar.Unit`](../Hstar/Unit.lean) | 11 | UNIT: the finite closure with inhabitants I and TOP |
 | 23 | [`Hstar.Bohm.RenamedSpineMeet`](../Hstar/Bohm/RenamedSpineMeet.lean) | 1 | Simultaneous spine bounds through arbitrary variable maps |
-| 23 | [`Hstar.ConjugationCompleteness`](../Hstar/ConjugationCompleteness.lean) | 284 | A reconstruction class: conjugation callbacks |
-| 23 | [`Hstar.ExtendedPairs`](../Hstar/ExtendedPairs.lean) | 302 | A finite candidate with the missing binder and evaluation constructors |
+| 23 | [`Hstar.ConjugationCompleteness`](../Hstar/ConjugationCompleteness.lean) | 288 | A reconstruction class: conjugation callbacks |
+| 23 | [`Hstar.ExtendedPairs`](../Hstar/ExtendedPairs.lean) | 306 | A finite candidate with the missing binder and evaluation constructors |
 | 23 | [`Hstar.NormalComputation`](../Hstar/NormalComputation.lean) | 10 | Finite certificates for normal-order computation |
-| 23 | [`Hstar.ProjectionNormalForms`](../Hstar/ProjectionNormalForms.lean) | 250 | Finite normal forms for hereditary eta cuts |
-| 23 | [`Hstar.RigidNormalForms`](../Hstar/RigidNormalForms.lean) | 253 | Normal substitution of arguments with a fixed free head |
+| 23 | [`Hstar.ProjectionNormalForms`](../Hstar/ProjectionNormalForms.lean) | 254 | Finite normal forms for hereditary eta cuts |
+| 23 | [`Hstar.RigidNormalForms`](../Hstar/RigidNormalForms.lean) | 257 | Normal substitution of arguments with a fixed free head |
 | 24 | [`Hstar.Archive.NormalErasure`](../Hstar/Archive/NormalErasure.lean) | 0 | BOT erasure preserves finite normalization certificates |
-| 24 | [`Hstar.Bohm.Rigidity`](../Hstar/Bohm/Rigidity.lean) | 63 | Rigid heads and uniform bottom probes |
-| 24 | [`Hstar.CallbackReconstruction`](../Hstar/CallbackReconstruction.lean) | 282 | Reconstruction by finite normal callbacks |
-| 24 | [`Hstar.Cut.Program`](../Hstar/Cut/Program.lean) | 241 | Finite programs with explicit projection nodes |
-| 24 | [`Hstar.ExtendedFirstOrder`](../Hstar/ExtendedFirstOrder.lean) | 243 | Complete first-order reconstruction, including unused binders |
+| 24 | [`Hstar.Bohm.Rigidity`](../Hstar/Bohm/Rigidity.lean) | 66 | Rigid heads and uniform bottom probes |
+| 24 | [`Hstar.CallbackReconstruction`](../Hstar/CallbackReconstruction.lean) | 286 | Reconstruction by finite normal callbacks |
+| 24 | [`Hstar.Cut.Program`](../Hstar/Cut/Program.lean) | 245 | Finite programs with explicit projection nodes |
+| 24 | [`Hstar.ExtendedFirstOrder`](../Hstar/ExtendedFirstOrder.lean) | 247 | Complete first-order reconstruction, including unused binders |
 | 24 | [`Hstar.RigidDepth`](../Hstar/RigidDepth.lean) | 3 | Consuming active binders without counting a trailing constant wrapper |
-| 25 | [`Hstar.ArgumentMasks`](../Hstar/ArgumentMasks.lean) | 242 | Finite partial argument maps and their adjunctions |
-| 25 | [`Hstar.BinarySelectors`](../Hstar/BinarySelectors.lean) | 136 | Binary operations below J split into their two unary slices. |
+| 25 | [`Hstar.ArgumentMasks`](../Hstar/ArgumentMasks.lean) | 246 | Finite partial argument maps and their adjunctions |
+| 25 | [`Hstar.BinarySelectors`](../Hstar/BinarySelectors.lean) | 140 | Binary operations below J split into their two unary slices. |
 | 25 | [`Hstar.Bohm.KillingWitness`](../Hstar/Bohm/KillingWitness.lean) | 15 | Explicit converging witnesses selecting an argument and probing it with BOT. |
-| 25 | [`Hstar.Bohm.Out`](../Hstar/Bohm/Out.lean) | 45 | Finite Böhm-out for a free variable of a join-free readback |
+| 25 | [`Hstar.Bohm.Out`](../Hstar/Bohm/Out.lean) | 48 | Finite Böhm-out for a free variable of a join-free readback |
 | 25 | [`Hstar.Cut.SubstitutionLaws`](../Hstar/Cut/SubstitutionLaws.lean) | 7 | Syntactic scope laws needed to extend adaptive normalization certificates by fresh neutral arguments. |
-| 25 | [`Hstar.DeflationJoin`](../Hstar/DeflationJoin.lean) | 123 | Join preservation below identity |
-| 25 | [`Hstar.ExactCallbacks`](../Hstar/ExactCallbacks.lean) | 279 | Exact witnesses for correlated callback reconstruction |
-| 25 | [`Hstar.TreeCode`](../Hstar/TreeCode.lean) | 229 | Finite tree codes for the pair checker's syntax |
+| 25 | [`Hstar.DeflationJoin`](../Hstar/DeflationJoin.lean) | 126 | Join preservation below identity |
+| 25 | [`Hstar.ExactCallbacks`](../Hstar/ExactCallbacks.lean) | 283 | Exact witnesses for correlated callback reconstruction |
+| 25 | [`Hstar.TreeCode`](../Hstar/TreeCode.lean) | 233 | Finite tree codes for the pair checker's syntax |
 | 26 | [`Hstar.Archive.CoordinateJoins`](../Hstar/Archive/CoordinateJoins.lean) | 0 | Joint reconstruction of identity and finite coordinate maps |
 | 26 | [`Hstar.Archive.SectionTrees`](../Hstar/Archive/SectionTrees.lean) | 0 | Pulling joined section trees through a retraction |
 | 26 | [`Hstar.Bohm.Robustness`](../Hstar/Bohm/Robustness.lean) | 14 | Finite strict callback contexts |
-| 26 | [`Hstar.CallbackObservations`](../Hstar/CallbackObservations.lean) | 272 | Successful finite callbacks suffice for A |
-| 26 | [`Hstar.ExactStrictness`](../Hstar/ExactStrictness.lean) | 276 | Exact approximation of DIV/BOT in finite callbacks |
-| 26 | [`Hstar.Head.SpineInversion`](../Hstar/Head/SpineInversion.lean) | 239 | Inverting uniform head-spine bounds |
-| 26 | [`Hstar.ScopedExpr`](../Hstar/ScopedExpr.lean) | 228 | Scoped semantic expressions for finite interpreters |
+| 26 | [`Hstar.CallbackObservations`](../Hstar/CallbackObservations.lean) | 276 | Successful finite callbacks suffice for A |
+| 26 | [`Hstar.ExactStrictness`](../Hstar/ExactStrictness.lean) | 280 | Exact approximation of DIV/BOT in finite callbacks |
+| 26 | [`Hstar.Head.SpineInversion`](../Hstar/Head/SpineInversion.lean) | 243 | Inverting uniform head-spine bounds |
+| 26 | [`Hstar.ScopedExpr`](../Hstar/ScopedExpr.lean) | 232 | Scoped semantic expressions for finite interpreters |
 | 27 | [`Hstar.Archive.ExactCallbackInduction`](../Hstar/Archive/ExactCallbackInduction.lean) | 0 | A reduced exact reconstruction obligation |
 | 27 | [`Hstar.Bohm.StrictCallbacks`](../Hstar/Bohm/StrictCallbacks.lean) | 13 | The robust-argument decision theorem under semantic strictness and a single hole occurrence per path. |
-| 27 | [`Hstar.Clocked.Projection`](../Hstar/Clocked/Projection.lean) | 217 | Cost of a uniformly decreasing unary context |
-| 27 | [`Hstar.Clocked.Strictness`](../Hstar/Clocked/Strictness.lean) | 211 | Strict contexts expose their input at a smaller computational cost |
-| 27 | [`Hstar.ClosedLambda`](../Hstar/ClosedLambda.lean) | 42 | Closed lambdas over behaviors |
-| 27 | [`Hstar.ConstructorMerging`](../Hstar/ConstructorMerging.lean) | 16 | Shared payload merging for tagged constructors |
-| 27 | [`Hstar.DataConstructors`](../Hstar/DataConstructors.lean) | 168 | Shared Church data constructors |
-| 27 | [`Hstar.ExactArityClashes`](../Hstar/ExactArityClashes.lean) | 251 | Uniform exact witnesses for a misapplied section |
-| 27 | [`Hstar.ExactDensity`](../Hstar/ExactDensity.lean) | 216 | Exact pairs are dense in the original generated candidate |
-| 27 | [`Hstar.JoinedHeadSpine`](../Hstar/JoinedHeadSpine.lean) | 211 | Inversion below two joined variable heads |
-| 27 | [`Hstar.TopSequential`](../Hstar/TopSequential.lean) | 44 | Sequentiality with TOP as the error value |
+| 27 | [`Hstar.Clocked.Projection`](../Hstar/Clocked/Projection.lean) | 221 | Cost of a uniformly decreasing unary context |
+| 27 | [`Hstar.Clocked.Strictness`](../Hstar/Clocked/Strictness.lean) | 215 | Strict contexts expose their input at a smaller computational cost |
+| 27 | [`Hstar.ClosedLambda`](../Hstar/ClosedLambda.lean) | 45 | Closed lambdas over behaviors |
+| 27 | [`Hstar.ConstructorMerging`](../Hstar/ConstructorMerging.lean) | 17 | Shared payload merging for tagged constructors |
+| 27 | [`Hstar.DataConstructors`](../Hstar/DataConstructors.lean) | 172 | Shared Church data constructors |
+| 27 | [`Hstar.ExactArityClashes`](../Hstar/ExactArityClashes.lean) | 255 | Uniform exact witnesses for a misapplied section |
+| 27 | [`Hstar.ExactDensity`](../Hstar/ExactDensity.lean) | 220 | Exact pairs are dense in the original generated candidate |
+| 27 | [`Hstar.JoinedHeadSpine`](../Hstar/JoinedHeadSpine.lean) | 215 | Inversion below two joined variable heads |
+| 27 | [`Hstar.TopSequential`](../Hstar/TopSequential.lean) | 47 | Sequentiality with TOP as the error value |
 | 27 | [`Hstar.TopSplit`](../Hstar/TopSplit.lean) | 21 | TOP in two places splits into a join |
-| 27 | [`Hstar.TypeClosure`](../Hstar/TypeClosure.lean) | 143 | Atomic closures, hereditary conjugation, and recursion within closures |
+| 27 | [`Hstar.TypeClosure`](../Hstar/TypeClosure.lean) | 147 | Atomic closures, hereditary conjugation, and recursion within closures |
 | 27 | [`Hstar.TypedCallbacks`](../Hstar/TypedCallbacks.lean) | 53 | Reconstruction of simply typed callbacks |
-| 27 | [`Hstar.ZeroCompositeDensity`](../Hstar/ZeroCompositeDensity.lean) | 244 | Join-preserving pairs cover every zero-composite observation |
-| 28 | [`Hstar.A.BindFieldBoxes`](../Hstar/A/BindFieldBoxes.lean) | 213 | Field-storing sections and exact retractions with several independent tests. |
+| 27 | [`Hstar.ZeroCompositeDensity`](../Hstar/ZeroCompositeDensity.lean) | 248 | Join-preserving pairs cover every zero-composite observation |
+| 28 | [`Hstar.A.BindFieldBoxes`](../Hstar/A/BindFieldBoxes.lean) | 217 | Field-storing sections and exact retractions with several independent tests. |
 | 28 | [`Hstar.Archive.WrappedArityClashes`](../Hstar/Archive/WrappedArityClashes.lean) | 0 | Arity clashes across arbitrary binders |
 | 28 | [`Hstar.CastComposition`](../Hstar/CastComposition.lean) | 16 | Composition and ranges of closure casts |
 | 28 | [`Hstar.Clocked.SectionJoin`](../Hstar/Clocked/SectionJoin.lean) | 4 | A smaller source computation after pulling back joined section results |
-| 28 | [`Hstar.DeflationCore`](../Hstar/DeflationCore.lean) | 249 | One finite constant spine extracts identity from every nonzero deflation |
+| 28 | [`Hstar.DeflationCore`](../Hstar/DeflationCore.lean) | 253 | One finite constant spine extracts identity from every nonzero deflation |
 | 28 | [`Hstar.Diffusion.BehavioralMetric`](../Hstar/Diffusion/BehavioralMetric.lean) | 10 | Behavioral distance from closed left-hand-side probes |
 | 28 | [`Hstar.Diffusion.ChurchProductWalk`](../Hstar/Diffusion/ChurchProductWalk.lean) | 1 | Boolean products represented by Church tuples |
 | 28 | [`Hstar.FinitePayloadCost`](../Hstar/FinitePayloadCost.lean) | 3 | A uniform upper bound by a finite join of payloads gives a cheaper successful computation of one payload with the original continuation. |
-| 28 | [`Hstar.GenericABind.ChoiceClock`](../Hstar/GenericABind/ChoiceClock.lean) | 209 | Exposing a finite pair choice consumes concrete head steps and retains the callback's successful computation with both fields. |
-| 28 | [`Hstar.GenericABind.Dominance`](../Hstar/GenericABind/Dominance.lean) | 210 | Concrete head costs reduce single-binder dominance to successful retraction states whose arguments expose balanced section heads. |
-| 28 | [`Hstar.Oracle.CompletedConstants`](../Hstar/Oracle/CompletedConstants.lean) | 43 | Constants completed by directed families of approximants |
-| 28 | [`Hstar.Pair.HeadState`](../Hstar/Pair/HeadState.lean) | 185 | Correlated pair observations as symbolic machine states. |
+| 28 | [`Hstar.GenericABind.ChoiceClock`](../Hstar/GenericABind/ChoiceClock.lean) | 213 | Exposing a finite pair choice consumes concrete head steps and retains the callback's successful computation with both fields. |
+| 28 | [`Hstar.GenericABind.Dominance`](../Hstar/GenericABind/Dominance.lean) | 214 | Concrete head costs reduce single-binder dominance to successful retraction states whose arguments expose balanced section heads. |
+| 28 | [`Hstar.Oracle.CompletedConstants`](../Hstar/Oracle/CompletedConstants.lean) | 47 | Constants completed by directed families of approximants |
+| 28 | [`Hstar.Pair.HeadState`](../Hstar/Pair/HeadState.lean) | 189 | Correlated pair observations as symbolic machine states. |
 | 28 | [`Hstar.RuntimeAdditivity`](../Hstar/RuntimeAdditivity.lean) | 11 | A sufficient syntactic condition for additive runtime contexts |
 | 28 | [`Hstar.Tests.RobustContext`](../Hstar/Tests/RobustContext.lean) | 0 | Checked instances of the finite robust-context characterization. |
-| 28 | [`Hstar.UnionProjection`](../Hstar/UnionProjection.lean) | 205 | Pointwise bounded probes of a section suffice for strict payload descent. |
+| 28 | [`Hstar.UnionProjection`](../Hstar/UnionProjection.lean) | 209 | Pointwise bounded probes of a section suffice for strict payload descent. |
 | 28 | [`Hstar.UniversalAdditivity`](../Hstar/UniversalAdditivity.lean) | 4 | Pairs on which every definable function distributes over join |
 | 29 | [`Hstar.Archive.GenericABindPayloadCoverage`](../Hstar/Archive/GenericABindPayloadCoverage.lean) | 0 | The remaining balanced case is reduced to a finite symbolic payload cover that preserves the concrete input demands. |
 | 29 | [`Hstar.Archive.PairUniversalAdditivity`](../Hstar/Archive/PairUniversalAdditivity.lean) | 0 | An exact common-shape criterion for Church pairs |
-| 29 | [`Hstar.ArityJoin`](../Hstar/ArityJoin.lean) | 248 | Joining identity with an unequal-arity head forces the bottom section |
+| 29 | [`Hstar.ArityJoin`](../Hstar/ArityJoin.lean) | 252 | Joining identity with an unequal-arity head forces the bottom section |
 | 29 | [`Hstar.ContextCancellation`](../Hstar/ContextCancellation.lean) | 1 | Uniform cancellation contexts in the reconstruction induction |
 | 29 | [`Hstar.Counterexamples.DivergenceBiorthogonal`](../Hstar/Counterexamples/DivergenceBiorthogonal.lean) | 0 | Divergence biorthogonality does not characterize closure ranges |
 | 29 | [`Hstar.Diffusion.AffineSelectors`](../Hstar/Diffusion/AffineSelectors.lean) | 0 | Affine beta certificates for the selectors |
@@ -271,87 +271,87 @@ and dependents counts modules that import it transitively.
 | 29 | [`Hstar.Diffusion.BehavioralPatching`](../Hstar/Diffusion/BehavioralPatching.lean) | 2 | Finite Böhm patches and nonlinear probes |
 | 29 | [`Hstar.Diffusion.BehavioralSearch`](../Hstar/Diffusion/BehavioralSearch.lean) | 3 | Behavioral loss and tilted search |
 | 29 | [`Hstar.Diffusion.PCFGProductWalk`](../Hstar/Diffusion/PCFGProductWalk.lean) | 0 | Grammar-weighted walks on Church tuples |
-| 29 | [`Hstar.GenericABind.DynamicHead`](../Hstar/GenericABind/DynamicHead.lean) | 208 | Bounded concrete states for SKJA with a finite choice list and a shared code assignment at every live pair name. |
-| 29 | [`Hstar.Oracle.CompletedApplication`](../Hstar/Oracle/CompletedApplication.lean) | 1 | Application on the completed observation order |
+| 29 | [`Hstar.GenericABind.DynamicHead`](../Hstar/GenericABind/DynamicHead.lean) | 212 | Bounded concrete states for SKJA with a finite choice list and a shared code assignment at every live pair name. |
+| 29 | [`Hstar.Oracle.CompletedApplication`](../Hstar/Oracle/CompletedApplication.lean) | 3 | Application on the completed observation order |
 | 29 | [`Hstar.Pair.HeadJoin`](../Hstar/Pair/HeadJoin.lean) | 1 | A correlated reconstruction step for joined section outputs. |
 | 29 | [`Hstar.RuntimeShapeSource`](../Hstar/RuntimeShapeSource.lean) | 3 | Transfer the generic test through the existing finite source compiler. |
 | 29 | [`Hstar.SearchAdditivity`](../Hstar/SearchAdditivity.lean) | 5 | The local lambda-join additivity test |
 | 30 | [`Hstar.Archive.PairHeadInduction`](../Hstar/Archive/PairHeadInduction.lean) | 0 | Reconstruction by successful source computation length |
-| 30 | [`Hstar.AritySections`](../Hstar/AritySections.lean) | 193 | Balanced heads have a common generated nonbottom section |
+| 30 | [`Hstar.AritySections`](../Hstar/AritySections.lean) | 197 | Balanced heads have a common generated nonbottom section |
 | 30 | [`Hstar.Diffusion.AsymmetricWindow`](../Hstar/Diffusion/AsymmetricWindow.lean) | 0 | A finite asymmetric loss window for behavioral search |
 | 30 | [`Hstar.Diffusion.CompressionLearning`](../Hstar/Diffusion/CompressionLearning.lean) | 1 | Empirical lookup fits and biased compression |
 | 30 | [`Hstar.Diffusion.CompressionSeparation`](../Hstar/Diffusion/CompressionSeparation.lean) | 0 | A leaf-edit barrier removed by sound compression |
 | 30 | [`Hstar.Diffusion.PCFGClock`](../Hstar/Diffusion/PCFGClock.lean) | 0 | Clock comparison on the countable contextual quotient |
 | 30 | [`Hstar.Diffusion.ProbeGroupTesting`](../Hstar/Diffusion/ProbeGroupTesting.lean) | 0 | Probe-side join group testing vs. passive SQ hardness |
 | 30 | [`Hstar.FixedPointUniqueness`](../Hstar/FixedPointUniqueness.lean) | 1 | Uniqueness of a uniform fixed-point selector in concrete H* |
-| 30 | [`Hstar.GenericABind.HeadReplay`](../Hstar/GenericABind/HeadReplay.lean) | 207 | A replay retains the concrete arguments consumed by nominal η expansion and the exact code of each exposed field. |
-| 30 | [`Hstar.Polynomial.Shape`](../Hstar/Polynomial/Shape.lean) | 220 | Finite answer-spine inversion for Church-encoded polynomial data. |
+| 30 | [`Hstar.GenericABind.HeadReplay`](../Hstar/GenericABind/HeadReplay.lean) | 211 | A replay retains the concrete arguments consumed by nominal η expansion and the exact code of each exposed field. |
+| 30 | [`Hstar.Polynomial.Shape`](../Hstar/Polynomial/Shape.lean) | 224 | Finite answer-spine inversion for Church-encoded polynomial data. |
 | 30 | [`Hstar.SearchBindings`](../Hstar/SearchBindings.lean) | 3 | A decidable sufficient criterion for additive binding sites |
 | 30 | [`Hstar.SearchOccurrences`](../Hstar/SearchOccurrences.lean) | 3 | Pruning scoped join occurrences, including occurrences under binders |
 | 30 | [`Hstar.Tests.RuntimeShapes`](../Hstar/Tests/RuntimeShapes.lean) | 0 | Checked runtime examples, including the two shape vectors from the design note, binder-dependent payloads, joins within a shape, and a genuine divergent program. |
 | 31 | [`Hstar.Diffusion.CompressionPath`](../Hstar/Diffusion/CompressionPath.lean) | 0 | Compression slack in a selector path |
-| 31 | [`Hstar.GenericABind.ReplayFields`](../Hstar/GenericABind/ReplayFields.lean) | 206 | Forwarding and balanced section replay reduce to comparisons of smaller computations on the retained fields. |
-| 31 | [`Hstar.Mask.Rank`](../Hstar/Mask/Rank.lean) | 189 | Depth of hereditary eta masks |
-| 31 | [`Hstar.Polynomial.Casts`](../Hstar/Polynomial/Casts.lean) | 217 | A common cast interface for finite Church polynomial signatures. |
+| 31 | [`Hstar.GenericABind.ReplayFields`](../Hstar/GenericABind/ReplayFields.lean) | 210 | Forwarding and balanced section replay reduce to comparisons of smaller computations on the retained fields. |
+| 31 | [`Hstar.Mask.Rank`](../Hstar/Mask/Rank.lean) | 193 | Depth of hereditary eta masks |
+| 31 | [`Hstar.Polynomial.Casts`](../Hstar/Polynomial/Casts.lean) | 221 | A common cast interface for finite Church polynomial signatures. |
 | 31 | [`Hstar.ProjectionArgumentErasure`](../Hstar/ProjectionArgumentErasure.lean) | 2 | A uniform argument-erasure criterion for sections below identity. |
-| 31 | [`Hstar.PureRange`](../Hstar/PureRange.lean) | 44 | Two observation lemmas for the pure range theorem |
+| 31 | [`Hstar.PureRange`](../Hstar/PureRange.lean) | 47 | Two observation lemmas for the pure range theorem |
 | 31 | [`Hstar.SearchObservers`](../Hstar/SearchObservers.lean) | 2 | Contracts for functions observing a restricted continuation domain |
 | 32 | [`Hstar.Archive.IterationJoin`](../Hstar/Archive/IterationJoin.lean) | 0 | Identity joined with any finite nonlinear function iteration |
 | 32 | [`Hstar.Archive.SquaringJoin`](../Hstar/Archive/SquaringJoin.lean) | 0 | A balanced nonlinear join: identity and function squaring |
-| 32 | [`Hstar.GenericABind.Complete`](../Hstar/GenericABind/Complete.lean) | 204 | Concrete-to-generic replay. |
-| 32 | [`Hstar.GenericABind.Markers`](../Hstar/GenericABind/Markers.lean) | 212 | Alignment and separation of field-storing sections and rigid markers. |
+| 32 | [`Hstar.GenericABind.Complete`](../Hstar/GenericABind/Complete.lean) | 208 | Concrete-to-generic replay. |
+| 32 | [`Hstar.GenericABind.Markers`](../Hstar/GenericABind/Markers.lean) | 216 | Alignment and separation of field-storing sections and rigid markers. |
 | 32 | [`Hstar.GenericABind.PayloadScope`](../Hstar/GenericABind/PayloadScope.lean) | 1 | A projected payload is portable to any later fresh supply. |
 | 32 | [`Hstar.Hereditary.Probes`](../Hstar/Hereditary/Probes.lean) | 47 | Exact pairs with finite forwarding probes |
-| 32 | [`Hstar.Mask.Replace`](../Hstar/Mask/Replace.lean) | 183 | Inserting hereditary masks at arbitrary positions of a finite program. |
+| 32 | [`Hstar.Mask.Replace`](../Hstar/Mask/Replace.lean) | 187 | Inserting hereditary masks at arbitrary positions of a finite program. |
 | 32 | [`Hstar.ProjectionComposition`](../Hstar/ProjectionComposition.lean) | 12 | Effective composition and observation constants for finite eta projections. |
-| 32 | [`Hstar.PureSequential`](../Hstar/PureSequential.lean) | 43 | Sequentiality of pure terms |
+| 32 | [`Hstar.PureSequential`](../Hstar/PureSequential.lean) | 46 | Sequentiality of pure terms |
 | 32 | [`Hstar.TypedSearchOccurrences`](../Hstar/TypedSearchOccurrences.lean) | 1 | Occurrence pruning justified by checked binding contracts |
-| 33 | [`Hstar.A.BindPacking`](../Hstar/A/BindPacking.lean) | 211 | Width-indexed section families for the generic head replay. |
+| 33 | [`Hstar.A.BindPacking`](../Hstar/A/BindPacking.lean) | 215 | Width-indexed section families for the generic head replay. |
 | 33 | [`Hstar.Archive.SearchSudokuPattern`](../Hstar/Archive/SearchSudokuPattern.lean) | 0 | Compositional pruning for the actual Sudoku peer-check encoding |
 | 33 | [`Hstar.Cut.Decoration`](../Hstar/Cut/Decoration.lean) | 9 | Successive finite projection refinements |
 | 33 | [`Hstar.Eta.Cuts`](../Hstar/Eta/Cuts.lean) | 9 | Finite projection decorations |
 | 33 | [`Hstar.Hereditary.ProbeStacks`](../Hstar/Hereditary/ProbeStacks.lean) | 46 | Stack alignment, clock rejection, and exposed packet heads. |
-| 33 | [`Hstar.Mask.Observation`](../Hstar/Mask/Observation.lean) | 182 | Deep hereditary masks retain every finite successful computation |
-| 34 | [`Hstar.A.SimplePacking`](../Hstar/A/SimplePacking.lean) | 201 | Nested sections for the simple recursive definition of A. |
+| 33 | [`Hstar.Mask.Observation`](../Hstar/Mask/Observation.lean) | 186 | Deep hereditary masks retain every finite successful computation |
+| 34 | [`Hstar.A.SimplePacking`](../Hstar/A/SimplePacking.lean) | 205 | Nested sections for the simple recursive definition of A. |
 | 34 | [`Hstar.Eta.CutNormal`](../Hstar/Eta/CutNormal.lean) | 8 | Effective normal forms after finite eta cuts |
-| 34 | [`Hstar.GenericABind.FieldModel`](../Hstar/GenericABind/FieldModel.lean) | 209 | A finite test list describes one shared exact retraction per section name. |
+| 34 | [`Hstar.GenericABind.FieldModel`](../Hstar/GenericABind/FieldModel.lean) | 213 | A finite test list describes one shared exact retraction per section name. |
 | 34 | [`Hstar.Hereditary.ProbeFrames`](../Hstar/Hereditary/ProbeFrames.lean) | 43 | Keep the original binder names distinct while probing under abstractions. |
 | 34 | [`Hstar.Mask.Chain`](../Hstar/Mask/Chain.lean) | 8 | Shared projection chains |
-| 34 | [`Hstar.Mask.Density`](../Hstar/Mask/Density.lean) | 181 | Joint observation density of finite hereditary eta masks |
+| 34 | [`Hstar.Mask.Density`](../Hstar/Mask/Density.lean) | 185 | Joint observation density of finite hereditary eta masks |
 | 35 | [`Hstar.Archive.MaskedNormalForms`](../Hstar/Archive/MaskedNormalForms.lean) | 0 | Effective finite normal forms for the masked components |
-| 35 | [`Hstar.GenericABind.ProbePlan`](../Hstar/GenericABind/ProbePlan.lean) | 208 | Select an arity clock or one forwarding field from a head observation. |
+| 35 | [`Hstar.GenericABind.ProbePlan`](../Hstar/GenericABind/ProbePlan.lean) | 212 | Select an arity clock or one forwarding field from a head observation. |
 | 35 | [`Hstar.Hereditary.Forwarding`](../Hstar/Hereditary/Forwarding.lean) | 42 | Every failed finite eta comparison is detected by the ranked probes. |
 | 35 | [`Hstar.WideMasks`](../Hstar/WideMasks.lean) | 12 | Increasing the arity of an eta mask's base |
-| 36 | [`Hstar.GenericABind.Replay`](../Hstar/GenericABind/Replay.lean) | 207 | Local replay contracts for the field-box approximation. |
+| 36 | [`Hstar.GenericABind.Replay`](../Hstar/GenericABind/Replay.lean) | 211 | Local replay contracts for the field-box approximation. |
 | 36 | [`Hstar.IgnoredMasks`](../Hstar/IgnoredMasks.lean) | 8 | Projection cuts of ignored argument prefixes |
 | 36 | [`Hstar.RigidifyingHeads`](../Hstar/RigidifyingHeads.lean) | 2 | Finite descriptions of heads controlled by BOT probes |
 | 37 | [`Hstar.Cut.Normalization`](../Hstar/Cut/Normalization.lean) | 7 | Finite normalization certificates retaining projection refinements |
-| 37 | [`Hstar.GenericABind.RetractionPlan`](../Hstar/GenericABind/RetractionPlan.lean) | 206 | Replay of retraction branches, retaining a single accumulated set of tests for every occurrence of a pair. |
+| 37 | [`Hstar.GenericABind.RetractionPlan`](../Hstar/GenericABind/RetractionPlan.lean) | 210 | Replay of retraction branches, retaining a single accumulated set of tests for every occurrence of a pair. |
 | 37 | [`Hstar.Head.NormalForms`](../Hstar/Head/NormalForms.lean) | 1 | Structural normalization with a BOT-controlled head |
 | 38 | [`Hstar.Archive.SecondLayerMasks`](../Hstar/Archive/SecondLayerMasks.lean) | 0 | Finite normalization through two arrow layers |
 | 38 | [`Hstar.Cut.NeutralApplication`](../Hstar/Cut/NeutralApplication.lean) | 6 | Appending a fresh neutral argument to a finite certificate |
-| 38 | [`Hstar.GenericABind.Approximation`](../Hstar/GenericABind/Approximation.lean) | 205 | A finite head derivation has an exact SKJ witness for each live pair. |
+| 38 | [`Hstar.GenericABind.Approximation`](../Hstar/GenericABind/Approximation.lean) | 209 | A finite head derivation has an exact SKJ witness for each live pair. |
 | 39 | [`Hstar.Adaptive.Head`](../Hstar/Adaptive/Head.lean) | 4 | Certificate interface for adaptive head masks |
 | 39 | [`Hstar.Archive.GenericABindHorn`](../Hstar/Archive/GenericABindHorn.lean) | 0 | The callback upper bound and the composition test at pure pending arguments. |
 | 39 | [`Hstar.Cut.NormalTrees`](../Hstar/Cut/NormalTrees.lean) | 2 | Finite normal Böhm trees have explicit cut-program certificates. |
-| 39 | [`Hstar.GenericABind.Basis`](../Hstar/GenericABind/Basis.lean) | 203 | The admissible-pair supremum has a dense family of exact packed pairs. |
-| 40 | [`Hstar.A.ConstructorProbes`](../Hstar/A/ConstructorProbes.lean) | 202 | Forwarding through one fresh pair suffices for each field in the finite head-replay plans. |
+| 39 | [`Hstar.GenericABind.Basis`](../Hstar/GenericABind/Basis.lean) | 207 | The admissible-pair supremum has a dense family of exact packed pairs. |
+| 40 | [`Hstar.A.ConstructorProbes`](../Hstar/A/ConstructorProbes.lean) | 206 | Forwarding through one fresh pair suffices for each field in the finite head-replay plans. |
 | 40 | [`Hstar.Adaptive.Substitution`](../Hstar/Adaptive/Substitution.lean) | 3 | One shared adaptive mask for all substituted head occurrences |
 | 41 | [`Hstar.A.ConstructorProgram`](../Hstar/A/ConstructorProgram.lean) | 1 | The finite recursive program for the completed admissible-pair supremum. |
-| 41 | [`Hstar.A.Simple`](../Hstar/A/Simple.lean) | 200 | A simple recursive definition of A. |
+| 41 | [`Hstar.A.Simple`](../Hstar/A/Simple.lean) | 204 | A simple recursive definition of A. |
 | 41 | [`Hstar.Adaptive.Masks`](../Hstar/Adaptive/Masks.lean) | 2 | Constructing normalizing masks at every finite rank |
-| 42 | [`Hstar.A.SimpleIdentity`](../Hstar/A/SimpleIdentity.lean) | 199 | A simpler recursive definition of A, seeded by the identity pair. |
+| 42 | [`Hstar.A.SimpleIdentity`](../Hstar/A/SimpleIdentity.lean) | 203 | A simpler recursive definition of A, seeded by the identity pair. |
 | 42 | [`Hstar.Adaptive.PairNormal`](../Hstar/Adaptive/PairNormal.lean) | 1 | Arbitrarily ranked normalizable masks for finite normal pairs |
-| 43 | [`Hstar.A.Definable`](../Hstar/A/Definable.lean) | 198 | The canonical finite A term, with its exact completed denotation. |
+| 43 | [`Hstar.A.Definable`](../Hstar/A/Definable.lean) | 202 | The canonical finite A term, with its exact completed denotation. |
 | 43 | [`Hstar.Archive.AdaptiveDensity`](../Hstar/Archive/AdaptiveDensity.lean) | 0 | A is the supremum of Boolean-certified adaptive pairs |
-| 44 | [`Hstar.A.Applications`](../Hstar/A/Applications.lean) | 196 | Exact head-context elimination for the finite implementation of A. |
+| 44 | [`Hstar.A.Applications`](../Hstar/A/Applications.lean) | 200 | Exact head-context elimination for the finite implementation of A. |
 | 44 | [`Hstar.A.CompletedPairs`](../Hstar/A/CompletedPairs.lean) | 0 | A as the supremum over completed admissible pairs |
 | 45 | [`Hstar.A.Reduction`](../Hstar/A/Reduction.lean) | 79 | Sound equations, bounds, and a sharing obstruction for A reduction |
-| 45 | [`Hstar.AlgebraicCasts`](../Hstar/AlgebraicCasts.lean) | 108 | Raw casts for Church-encoded algebraic data |
+| 45 | [`Hstar.AlgebraicCasts`](../Hstar/AlgebraicCasts.lean) | 111 | Raw casts for Church-encoded algebraic data |
 | 45 | [`Hstar.Counterexamples.ASelfChain`](../Hstar/Counterexamples/ASelfChain.lean) | 0 | The self-marked chain does not denote A (AS7) |
 | 45 | [`Hstar.GenericABind.Denote`](../Hstar/GenericABind/Denote.lean) | 52 | Compile the extended syntax with A as the concrete binder. |
 | 45 | [`Hstar.Hereditary.Casts`](../Hstar/Hereditary/Casts.lean) | 52 | Raw A casts for hereditary arrow codes |
-| 45 | [`Hstar.Polynomial.Rounding`](../Hstar/Polynomial/Rounding.lean) | 167 | One raw cast rounds a finite valid polynomial program to constructor joins. |
+| 45 | [`Hstar.Polynomial.Rounding`](../Hstar/Polynomial/Rounding.lean) | 171 | One raw cast rounds a finite valid polynomial program to constructor joins. |
 | 46 | [`Hstar.A.BindBoxes`](../Hstar/A/BindBoxes.lean) | 1 | Box pairs are exact and approximate a specific two-field binder, but their completed supremum is strictly below A. |
 | 46 | [`Hstar.Archive.ABinderAudit`](../Hstar/Archive/ABinderAudit.lean) | 0 | Independent binders commute; coherent rejection and raw recursion fail |
 | 46 | [`Hstar.Archive.AFusionSyntax`](../Hstar/Archive/AFusionSyntax.lean) | 0 | A fusion grammar stable under copying beta steps |
@@ -362,38 +362,38 @@ and dependents counts modules that import it transitively.
 | 46 | [`Hstar.GenericABind.Soundness`](../Hstar/GenericABind/Soundness.lean) | 48 | Convergence soundness for closed SKJA programs, including nested and higher-order uses of A. |
 | 46 | [`Hstar.Hereditary.Coverage`](../Hstar/Hereditary/Coverage.lean) | 37 | Typed observation covers and a sufficient hereditary closure premise |
 | 46 | [`Hstar.Hereditary.TypedSpines`](../Hstar/Hereditary/TypedSpines.lean) | 33 | List forms of the hereditary action and the logical relation. |
-| 46 | [`Hstar.Polynomial.Closure`](../Hstar/Polynomial/Closure.lean) | 166 | Raw A casts for polynomial signatures are closures without an outer V. |
+| 46 | [`Hstar.Polynomial.Closure`](../Hstar/Polynomial/Closure.lean) | 170 | Raw A casts for polynomial signatures are closures without an outer V. |
 | 47 | [`Hstar.Archive.AConstructorExamples`](../Hstar/Archive/AConstructorExamples.lean) | 0 | The two callbacks that require tests are visible at finite unfoldings. |
 | 47 | [`Hstar.Church.NumeralCast`](../Hstar/Church/NumeralCast.lean) | 7 | The raw Church numeral A cast |
 | 47 | [`Hstar.GenericABind.ConcreteAdequacy`](../Hstar/GenericABind/ConcreteAdequacy.lean) | 47 | The concrete A term realizes the generic machine, including nested binders and higher-order uses. |
 | 47 | [`Hstar.Hereditary.HeadComparison`](../Hstar/Hereditary/HeadComparison.lean) | 31 | Comparing a finite normal head against the ranked hereditary pair. |
 | 47 | [`Hstar.Hereditary.VariableRepair`](../Hstar/Hereditary/VariableRepair.lean) | 30 | Typed repair of an occurrence used at a different type. |
-| 47 | [`Hstar.Polynomial.Erasure`](../Hstar/Polynomial/Erasure.lean) | 165 | Exact erasure and rejection for every finite Church polynomial signature |
-| 48 | [`Hstar.AlgebraicTypes`](../Hstar/AlgebraicTypes.lean) | 107 | Raw MAAYBE, SUUM, and PROOD are closures |
-| 48 | [`Hstar.Boool`](../Hstar/Boool.lean) | 135 | The raw polymorphic Boolean cast is already a closure. |
+| 47 | [`Hstar.Polynomial.Erasure`](../Hstar/Polynomial/Erasure.lean) | 169 | Exact erasure and rejection for every finite Church polynomial signature |
+| 48 | [`Hstar.AlgebraicTypes`](../Hstar/AlgebraicTypes.lean) | 110 | Raw MAAYBE, SUUM, and PROOD are closures |
+| 48 | [`Hstar.Boool`](../Hstar/Boool.lean) | 139 | The raw polymorphic Boolean cast is already a closure. |
 | 48 | [`Hstar.GenericABind.Assigned`](../Hstar/GenericABind/Assigned.lean) | 43 | Dynamic concrete choice semantics for the extended syntax, with one admissible assignment to all live names and a fresh choice per binder. |
 | 48 | [`Hstar.GenericABind.DynamicPayload`](../Hstar/GenericABind/DynamicPayload.lean) | 1 | Dynamic payload coverage has a common input cover. |
 | 48 | [`Hstar.Polynomial.Payloads`](../Hstar/Polynomial/Payloads.lean) | 1 | Polynomial payload closures commute with the raw cast |
 | 48 | [`Hstar.Polynomial.Types`](../Hstar/Polynomial/Types.lean) | 76 | Finite A generators for all finite Church polynomial signatures |
 | 49 | [`Hstar.A.Join`](../Hstar/A/Join.lean) | 26 | Join-preserving functions commute with A |
-| 49 | [`Hstar.A.Leastness`](../Hstar/A/Leastness.lean) | 71 | Semantic leastness from the current A theory |
+| 49 | [`Hstar.A.Leastness`](../Hstar/A/Leastness.lean) | 74 | Semantic leastness from the current A theory |
 | 49 | [`Hstar.Archive.GenericABindPayloadComposition`](../Hstar/Archive/GenericABindPayloadComposition.lean) | 0 | A balanced retraction can be kept in the symbolic cover while its payload variables are replaced by their own covers. |
 | 49 | [`Hstar.Archive.ScottNumeralClosure`](../Hstar/Archive/ScottNumeralClosure.lean) | 0 | Recursive Scott numeral casts unfold without an outer V |
-| 49 | [`Hstar.BasicTypes`](../Hstar/BasicTypes.lean) | 110 | Basic type rule interface |
-| 49 | [`Hstar.Bool`](../Hstar/Bool.lean) | 85 | Disambiguated Boolean closure |
+| 49 | [`Hstar.BasicTypes`](../Hstar/BasicTypes.lean) | 114 | Basic type rule interface |
+| 49 | [`Hstar.Bool`](../Hstar/Bool.lean) | 89 | Disambiguated Boolean closure |
 | 49 | [`Hstar.Boox`](../Hstar/Boox.lean) | 48 | BOOX: the raw one-field tuple closure |
 | 49 | [`Hstar.ClosureTypeCodes`](../Hstar/ClosureTypeCodes.lean) | 44 | A finite syntax of closure-valued type constructions |
 | 49 | [`Hstar.GenericABind.AssignedOrder`](../Hstar/GenericABind/AssignedOrder.lean) | 37 | Extended contextual comparisons obtained from the dynamic dominance premise. |
 | 49 | [`Hstar.GenericABind.ProjectionDenote`](../Hstar/GenericABind/ProjectionDenote.lean) | 40 | Exact denotation of the clocked projection, including finite dynamic choice at every occurrence of a pair binder. |
 | 49 | [`Hstar.Nuum`](../Hstar/Nuum.lean) | 2 | The raw recursive numeral closure NUUM |
-| 49 | [`Hstar.Polynomial.Data`](../Hstar/Polynomial/Data.lean) | 57 | Constructor joins retain arbitrary observations of raw polynomial casts |
-| 49 | [`Hstar.Prod`](../Hstar/Prod.lean) | 14 | Disambiguated products and projection reconstruction |
+| 49 | [`Hstar.Polynomial.Data`](../Hstar/Polynomial/Data.lean) | 58 | Constructor joins retain arbitrary observations of raw polynomial casts |
+| 49 | [`Hstar.Prod`](../Hstar/Prod.lean) | 15 | Disambiguated products and projection reconstruction |
 | 50 | [`Hstar.A.Basis`](../Hstar/A/Basis.lean) | 38 | Consequences of the identity-seeded definition of A. |
 | 50 | [`Hstar.A.BindLocalBounds`](../Hstar/A/BindLocalBounds.lean) | 37 | Concrete discharge and the upper bound for a balanced head. |
 | 50 | [`Hstar.Archive.GenericABindCharacterization`](../Hstar/Archive/GenericABindCharacterization.lean) | 1 | The operational and exact-pair characterizations of the finite A constructor. |
 | 50 | [`Hstar.Archive.GenericABindForwarding`](../Hstar/Archive/GenericABindForwarding.lean) | 0 | A finite structural defect witnesses a concrete SEMI rejection under one exact assignment of all live pairs. |
 | 50 | [`Hstar.Archive.JoinContexts`](../Hstar/Archive/JoinContexts.lean) | 0 | A syntactic sufficient condition for join preservation |
-| 50 | [`Hstar.BoolTables`](../Hstar/BoolTables.lean) | 42 | The OR table on BOOL |
+| 50 | [`Hstar.BoolTables`](../Hstar/BoolTables.lean) | 45 | The OR table on BOOL |
 | 50 | [`Hstar.Box`](../Hstar/Box.lean) | 7 | BOX: disambiguated one-field tuples |
 | 50 | [`Hstar.CombinatorEquations`](../Hstar/CombinatorEquations.lean) | 13 | Equations for standard combinator spellings |
 | 50 | [`Hstar.Counterexamples.AGeneratorComposition`](../Hstar/Counterexamples/AGeneratorComposition.lean) | 0 | Pairwise absorption alone does not imply closure |
@@ -402,13 +402,13 @@ and dependents counts modules that import it transitively.
 | 50 | [`Hstar.DependentTypeClosure`](../Hstar/DependentTypeClosure.lean) | 6 | Closure-valued dependent function types |
 | 50 | [`Hstar.Diffusion.ClosureQuotient`](../Hstar/Diffusion/ClosureQuotient.lean) | 1 | Finite quotients by definable type closures |
 | 50 | [`Hstar.GenericABind.FullAdequacy`](../Hstar/GenericABind/FullAdequacy.lean) | 39 | Dynamic dominance for arbitrary extended terms and adequacy for the atom-free fragment. |
-| 50 | [`Hstar.Maybe`](../Hstar/Maybe.lean) | 14 | Disambiguated optional values |
+| 50 | [`Hstar.Maybe`](../Hstar/Maybe.lean) | 15 | Disambiguated optional values |
 | 50 | [`Hstar.PaperExamples`](../Hstar/PaperExamples.lean) | 35 | Checked computations used in the exposition of definable data types. |
 | 50 | [`Hstar.Polynomial.Composition`](../Hstar/Polynomial/Composition.lean) | 6 | Constructor compatibility for composition of polynomial casts |
 | 50 | [`Hstar.Polynomial.HeadRepair`](../Hstar/Polynomial/HeadRepair.lean) | 3 | Polynomial repair on variable-headed normal forms with arbitrary programs in the argument slots. |
 | 50 | [`Hstar.Polynomial.Inhabitants`](../Hstar/Polynomial/Inhabitants.lean) | 39 | Observation density and the exact nullary range of a uniform polynomial cast. |
-| 50 | [`Hstar.Sum`](../Hstar/Sum.lean) | 13 | Disambiguated tagged sums |
-| 50 | [`Hstar.TestingLogic`](../Hstar/TestingLogic.lean) | 23 | Testing logic: propositions as SEMI-valued tests |
+| 50 | [`Hstar.Sum`](../Hstar/Sum.lean) | 14 | Disambiguated tagged sums |
+| 50 | [`Hstar.TestingLogic`](../Hstar/TestingLogic.lean) | 27 | Testing logic: propositions as SEMI-valued tests |
 | 50 | [`Hstar.TypeConstructionExamples`](../Hstar/TypeConstructionExamples.lean) | 43 | Exact old-type bridges and new type-code examples |
 | 51 | [`Hstar.A.ClosureCriteria`](../Hstar/A/ClosureCriteria.lean) | 38 | Sufficient closure criteria at the level of admissible callback instances. |
 | 51 | [`Hstar.A.GeneratorCharacterization`](../Hstar/A/GeneratorCharacterization.lean) | 14 | Which A generators give closures |
@@ -423,8 +423,9 @@ and dependents counts modules that import it transitively.
 | 51 | [`Hstar.GenericABind.AssignedLaws`](../Hstar/GenericABind/AssignedLaws.lean) | 36 | The dynamic dominance premise transfers concrete discharge and SEMI comparisons to full contextual comparisons of extended terms. |
 | 51 | [`Hstar.Hereditary.PrenexSpines`](../Hstar/Hereditary/PrenexSpines.lean) | 36 | Tagged probe pairs for several type atoms |
 | 51 | [`Hstar.Num`](../Hstar/Num.lean) | 2 | Barendregt numerals, successor and predecessor |
+| 51 | [`Hstar.Oracle.FiniteRange`](../Hstar/Oracle/FiniteRange.lean) | 0 | Finite casts in the completed model |
 | 51 | [`Hstar.PartialPolynomialTypes`](../Hstar/PartialPolynomialTypes.lean) | 1 | Finite partial polynomial signatures |
-| 51 | [`Hstar.Plotkin`](../Hstar/Plotkin.lean) | 41 | Plotkin's standard model in SKJ |
+| 51 | [`Hstar.Plotkin`](../Hstar/Plotkin.lean) | 44 | Plotkin's standard model in SKJ |
 | 51 | [`Hstar.Polynomial.Compatibility`](../Hstar/Polynomial/Compatibility.lean) | 1 | The exact finite test for a composite of total Church polynomial casts to equal DIV. |
 | 51 | [`Hstar.SystemF.Types`](../Hstar/SystemF/Types.lean) | 3 | Closure types for System F |
 | 51 | [`Hstar.TestingChecks`](../Hstar/TestingChecks.lean) | 0 | Checks, probes, and refinements of closures |
@@ -434,7 +435,7 @@ and dependents counts modules that import it transitively.
 | 52 | [`Hstar.Archive.GenericABindRecursion`](../Hstar/Archive/GenericABindRecursion.lean) | 0 | Contextual recursion laws for extended terms. |
 | 52 | [`Hstar.Church.NumeralJoins`](../Hstar/Church/NumeralJoins.lean) | 3 | Joins below Church successors are necessary |
 | 52 | [`Hstar.ClosedHeadLoops`](../Hstar/ClosedHeadLoops.lean) | 2 | Deterministic growing head loops |
-| 52 | [`Hstar.FlatCode`](../Hstar/FlatCode.lean) | 40 | Flat SKJ codes |
+| 52 | [`Hstar.FlatCode`](../Hstar/FlatCode.lean) | 43 | Flat SKJ codes |
 | 52 | [`Hstar.GenericABind.ContextualLaws`](../Hstar/GenericABind/ContextualLaws.lean) | 34 | Contextual consequences of dynamic dominance for the extended syntax, including the finite SKJ representative of the generic binder. |
 | 52 | [`Hstar.Hereditary.Closure`](../Hstar/Hereditary/Closure.lean) | 30 | Every raw hereditary cast is a closure |
 | 52 | [`Hstar.Hereditary.Prenex`](../Hstar/Hereditary/Prenex.lean) | 35 | Prenex casts with any finite number of independently quantified atoms. |
@@ -446,35 +447,35 @@ and dependents counts modules that import it transitively.
 | 53 | [`Hstar.Divergence`](../Hstar/Divergence.lean) | 1 | Concrete divergence equations for SK combinators |
 | 53 | [`Hstar.GenericABind.RetractionOrder`](../Hstar/GenericABind/RetractionOrder.lean) | 33 | Contextual top and bottom from the head machine, and the resulting extreme cases of the live retraction's infimum property. |
 | 53 | [`Hstar.Hereditary.PrenexClosure`](../Hstar/Hereditary/PrenexClosure.lean) | 34 | Every prenex hereditary cast is a closure |
-| 53 | [`Hstar.Oracle.Quoting`](../Hstar/Oracle/Quoting.lean) | 20 | The quoting comonad on free codes |
-| 53 | [`Hstar.PartrecCompiler`](../Hstar/PartrecCompiler.lean) | 26 | A compiler from partial recursive codes to SKJ |
-| 53 | [`Hstar.Plotkin.Flat`](../Hstar/Plotkin/Flat.lean) | 7 | Plotkin's model over flat codes |
+| 53 | [`Hstar.Oracle.Quoting`](../Hstar/Oracle/Quoting.lean) | 23 | The quoting comonad on free codes |
+| 53 | [`Hstar.PartrecCompiler`](../Hstar/PartrecCompiler.lean) | 29 | A compiler from partial recursive codes to SKJ |
+| 53 | [`Hstar.Plotkin.Flat`](../Hstar/Plotkin/Flat.lean) | 8 | Plotkin's model over flat codes |
 | 53 | [`Hstar.SystemF.Substitution`](../Hstar/SystemF/Substitution.lean) | 0 | Substitution and conversion for the System F translation |
-| 53 | [`Hstar.Testable`](../Hstar/Testable.lean) | 6 | Exact total inhabitants of testable types |
+| 53 | [`Hstar.Testable`](../Hstar/Testable.lean) | 7 | Exact total inhabitants of testable types |
 | 54 | [`Hstar.Archive.ChurchTypeCoverage`](../Hstar/Archive/ChurchTypeCoverage.lean) | 0 | Typed output coverage at two smaller types obtained from the Church type. |
-| 54 | [`Hstar.ConvergenceUndecidable`](../Hstar/ConvergenceUndecidable.lean) | 25 | Convergence of closed SKJ terms is undecidable |
+| 54 | [`Hstar.ConvergenceUndecidable`](../Hstar/ConvergenceUndecidable.lean) | 28 | Convergence of closed SKJ terms is undecidable |
 | 54 | [`Hstar.GenericABind.ClosedRetraction`](../Hstar/GenericABind/ClosedRetraction.lean) | 1 | Retraction of a closed operand without free names, and rewriting under a pair binder. |
 | 54 | [`Hstar.GenericABind.FastPaths`](../Hstar/GenericABind/FastPaths.lean) | 27 | Substitution-stable retraction rules for literal spines. |
 | 54 | [`Hstar.GenericABind.ReducerLaws`](../Hstar/GenericABind/ReducerLaws.lean) | 25 | Contextual equations for the validated binder rules, and a variable-headed example whose exposed spine retains two pair names. |
 | 54 | [`Hstar.GenericABind.SectionTop`](../Hstar/GenericABind/SectionTop.lean) | 3 | Two section spines can stand in for TOP throughout a closing context. |
 | 54 | [`Hstar.Hereditary.Codes`](../Hstar/Hereditary/Codes.lean) | 32 | Codes with payload atoms |
 | 54 | [`Hstar.Hereditary.PrenexCoverage`](../Hstar/Hereditary/PrenexCoverage.lean) | 28 | Typed readback and output coverage for prenex casts |
-| 54 | [`Hstar.Plotkin.Algebraic`](../Hstar/Plotkin/Algebraic.lean) | 6 | Plotkin's model is algebraic |
-| 54 | [`Hstar.TestableAlgebraic`](../Hstar/TestableAlgebraic.lean) | 5 | Totality tests for products, sums, and optional values |
+| 54 | [`Hstar.Plotkin.Algebraic`](../Hstar/Plotkin/Algebraic.lean) | 7 | Plotkin's model is algebraic |
+| 54 | [`Hstar.TestableAlgebraic`](../Hstar/TestableAlgebraic.lean) | 6 | Totality tests for products, sums, and optional values |
 | 55 | [`Hstar.Archive.GenericABindInfimum`](../Hstar/Archive/GenericABindInfimum.lean) | 0 | Contextual greatest-lower-bound characterization of the live retraction. |
 | 55 | [`Hstar.Archive.GenericABindScopedRetraction`](../Hstar/Archive/GenericABindScopedRetraction.lean) | 0 | Closing a pair preserves the closed-operand retraction equation even when the surrounding callback uses that same pair at other sites. |
 | 55 | [`Hstar.Archive.GenericABindSqueeze`](../Hstar/Archive/GenericABindSqueeze.lean) | 0 | Three admissible pairs suffice when their join reaches the callback bound. |
 | 55 | [`Hstar.Archive.PlotkinExists`](../Hstar/Archive/PlotkinExists.lean) | 0 | Plotkin's existential |
 | 55 | [`Hstar.Archive.PlotkinModel`](../Hstar/Archive/PlotkinModel.lean) | 1 | Typed SKJ elements are elements of Plotkin's model |
-| 55 | [`Hstar.ConvergenceRE`](../Hstar/ConvergenceRE.lean) | 8 | Convergence of closed SKJ terms is recursively enumerable |
+| 55 | [`Hstar.ConvergenceRE`](../Hstar/ConvergenceRE.lean) | 11 | Convergence of closed SKJ terms is recursively enumerable |
 | 55 | [`Hstar.Counterexamples.GenericABindInspectionLimit`](../Hstar/Counterexamples/GenericABindInspectionLimit.lean) | 0 | A recursive matching operand can require infinitely many head responses. |
 | 55 | [`Hstar.GenericABind.Reducer`](../Hstar/GenericABind/Reducer.lean) | 24 | The equation-producing part of scoped head reduction. |
 | 55 | [`Hstar.Hereditary.CodeClosure`](../Hstar/Hereditary/CodeClosure.lean) | 27 | Closure criteria for code casts |
 | 55 | [`Hstar.Hereditary.CodeNegative`](../Hstar/Hereditary/CodeNegative.lean) | 3 | First facts about negative payloads |
 | 55 | [`Hstar.Hereditary.CodeRepair`](../Hstar/Hereditary/CodeRepair.lean) | 23 | A type-directed repair of finite Böhm trees at codes |
-| 55 | [`Hstar.Oracle.ExtensionalCodes`](../Hstar/Oracle/ExtensionalCodes.lean) | 19 | Extensional codes modulo H* |
-| 55 | [`Hstar.Plotkin.Coded`](../Hstar/Plotkin/Coded.lean) | 3 | Finite elements as flat codes |
-| 55 | [`Hstar.TestableNat`](../Hstar/TestableNat.lean) | 4 | Total Scott numerals |
+| 55 | [`Hstar.Oracle.ExtensionalCodes`](../Hstar/Oracle/ExtensionalCodes.lean) | 22 | Extensional codes modulo H* |
+| 55 | [`Hstar.Plotkin.Coded`](../Hstar/Plotkin/Coded.lean) | 4 | Finite elements as flat codes |
+| 55 | [`Hstar.TestableNat`](../Hstar/TestableNat.lean) | 5 | Total Scott numerals |
 | 56 | [`Hstar.A.GeneratorComplexity`](../Hstar/A/GeneratorComplexity.lean) | 0 | Closure of A casts has the complexity of totality |
 | 56 | [`Hstar.Archive.GenericABindInspection`](../Hstar/Archive/GenericABindInspection.lean) | 0 | Publishing an open inspection's rejection, and the scope and arity needed when reading back a head exposure. |
 | 56 | [`Hstar.Archive.GenericABindSealedReadback`](../Hstar/Archive/GenericABindSealedReadback.lean) | 0 | A reusable reducer that finishes at a bare section can only use substitution-stable head steps on its way there. |
@@ -484,23 +485,23 @@ and dependents counts modules that import it transitively.
 | 56 | [`Hstar.GenericABind.ScopedReadback`](../Hstar/GenericABind/ScopedReadback.lean) | 20 | Open readback for nominal rigid names. |
 | 56 | [`Hstar.Hereditary.CodeMisuse`](../Hstar/Hereditary/CodeMisuse.lean) | 22 | The misuse lower bound for code repairs |
 | 56 | [`Hstar.Hereditary.CodeUniversal`](../Hstar/Hereditary/CodeUniversal.lean) | 23 | Every code cast is a closure that preserves joins |
-| 56 | [`Hstar.Oracle.Norm`](../Hstar/Oracle/Norm.lean) | 5 | NORM and the extensional code operations |
-| 56 | [`Hstar.Oracle.QLess`](../Hstar/Oracle/QLess.lean) | 11 | The oracle QLESS as a least fixed point |
-| 56 | [`Hstar.Oracle.Transfer`](../Hstar/Oracle/Transfer.lean) | 13 | Transfer of H* rules to completed constants |
-| 56 | [`Hstar.Plotkin.Computable`](../Hstar/Plotkin/Computable.lean) | 2 | SKJ defines exactly the computable elements |
-| 56 | [`Hstar.TestableList`](../Hstar/TestableList.lean) | 3 | Total Scott lists |
-| 57 | [`Hstar.Archive.PlotkinRE`](../Hstar/Archive/PlotkinRE.lean) | 1 | From recursively enumerable sets to SKJ |
+| 56 | [`Hstar.Oracle.Norm`](../Hstar/Oracle/Norm.lean) | 8 | NORM and the extensional code operations |
+| 56 | [`Hstar.Oracle.QLess`](../Hstar/Oracle/QLess.lean) | 14 | The oracle QLESS as a least fixed point |
+| 56 | [`Hstar.Oracle.Transfer`](../Hstar/Oracle/Transfer.lean) | 16 | Transfer of H* rules to completed constants |
+| 56 | [`Hstar.Plotkin.Computable`](../Hstar/Plotkin/Computable.lean) | 3 | SKJ defines exactly the computable elements |
+| 56 | [`Hstar.TestableList`](../Hstar/TestableList.lean) | 4 | Total Scott lists |
+| 57 | [`Hstar.Archive.PlotkinRE`](../Hstar/Archive/PlotkinRE.lean) | 2 | From recursively enumerable sets to SKJ |
 | 57 | [`Hstar.GenericABind.Frames`](../Hstar/GenericABind/Frames.lean) | 17 | Stacks of inspection frames. |
 | 57 | [`Hstar.GenericABind.Marked`](../Hstar/GenericABind/Marked.lean) | 16 | Marked programs for the open unit law. |
 | 57 | [`Hstar.GenericABind.UnitContext`](../Hstar/GenericABind/UnitContext.lean) | 13 | The open unit is equivalent to a single closed comparison between identity and the unit function. |
-| 57 | [`Hstar.GuardedExport`](../Hstar/GuardedExport.lean) | 2 | Compilation of a total algebraic core to guarded equations |
+| 57 | [`Hstar.GuardedExport`](../Hstar/GuardedExport.lean) | 3 | Compilation of a total algebraic core to guarded equations |
 | 57 | [`Hstar.Hereditary.CodeNegativeApplication`](../Hstar/Hereditary/CodeNegativeApplication.lean) | 0 | Applying fixed points at negative payloads |
 | 57 | [`Hstar.Hereditary.CodeNegativeFixed`](../Hstar/Hereditary/CodeNegativeFixed.lean) | 1 | Fixed points and use types at negative payloads |
 | 57 | [`Hstar.Hereditary.CodePayload`](../Hstar/Hereditary/CodePayload.lean) | 21 | The payload lower bound for code repairs |
 | 57 | [`Hstar.Hereditary.GeneratorClosure`](../Hstar/Hereditary/GeneratorClosure.lean) | 14 | Closure criteria for arbitrary A generators |
-| 57 | [`Hstar.Oracle.CompletedTypes`](../Hstar/Oracle/CompletedTypes.lean) | 5 | Closure and admissible-pair laws in the completed term model |
-| 57 | [`Hstar.Oracle.Joint`](../Hstar/Oracle/Joint.lean) | 4 | Joint model of the comparison oracle and code normalization |
-| 57 | [`Hstar.Oracle.QLessInduction`](../Hstar/Oracle/QLessInduction.lean) | 6 | Induction principle for the comparison table |
+| 57 | [`Hstar.Oracle.CompletedTypes`](../Hstar/Oracle/CompletedTypes.lean) | 8 | Closure and admissible-pair laws in the completed term model |
+| 57 | [`Hstar.Oracle.Joint`](../Hstar/Oracle/Joint.lean) | 7 | Joint model of the comparison oracle and code normalization |
+| 57 | [`Hstar.Oracle.QLessInduction`](../Hstar/Oracle/QLessInduction.lean) | 9 | Induction principle for the comparison table |
 | 57 | [`Hstar.Pomagma.Oracle`](../Hstar/Pomagma/Oracle.lean) | 0 | The SKJO model of Horn-clause oracle rules |
 | 58 | [`Hstar.ExportExamples`](../Hstar/ExportExamples.lean) | 0 | Guarded equations for Boolean operations and natural-number addition |
 | 58 | [`Hstar.GenericABind.FrameForwarding`](../Hstar/GenericABind/FrameForwarding.lean) | 14 | Forwarding defects in an instantiated readback. |
@@ -508,33 +509,36 @@ and dependents counts modules that import it transitively.
 | 58 | [`Hstar.Hereditary.CodeReadback`](../Hstar/Hereditary/CodeReadback.lean) | 20 | Finite readback and closure for codes with positive payloads |
 | 58 | [`Hstar.Oracle.CompletedCast`](../Hstar/Oracle/CompletedCast.lean) | 2 | Admissible-pair casts on completed terms |
 | 58 | [`Hstar.Oracle.CompletedTesting`](../Hstar/Oracle/CompletedTesting.lean) | 0 | Testing laws for terms calling a completed constant |
-| 58 | [`Hstar.Oracle.QLessCertificates`](../Hstar/Oracle/QLessCertificates.lean) | 3 | Finite syntactic certificates for the oracle closure rule |
-| 58 | [`Hstar.Oracle.QLessTrees`](../Hstar/Oracle/QLessTrees.lean) | 4 | Coding a predecessor relation by comparison queries |
-| 58 | [`Hstar.Oracle.Subtest`](../Hstar/Oracle/Subtest.lean) | 1 | The subtest oracle on quoted tests |
+| 58 | [`Hstar.Oracle.QLessCertificates`](../Hstar/Oracle/QLessCertificates.lean) | 6 | Finite syntactic certificates for the oracle closure rule |
+| 58 | [`Hstar.Oracle.QLessTrees`](../Hstar/Oracle/QLessTrees.lean) | 7 | Coding a predecessor relation by comparison queries |
+| 58 | [`Hstar.Oracle.Subtest`](../Hstar/Oracle/Subtest.lean) | 2 | The subtest oracle on quoted tests |
 | 59 | [`Hstar.GenericABind.OpenUnitCases`](../Hstar/GenericABind/OpenUnitCases.lean) | 14 | Case lemmas for the open unit law: ordinary steps, binders and the two marked steps. |
 | 59 | [`Hstar.Hereditary.CodeApplication`](../Hstar/Hereditary/CodeApplication.lean) | 0 | Applying fixed points of code casts |
 | 59 | [`Hstar.Hereditary.CodeGenerators`](../Hstar/Hereditary/CodeGenerators.lean) | 16 | Recognizing code generators |
 | 59 | [`Hstar.Hereditary.CodeSelfRelated`](../Hstar/Hereditary/CodeSelfRelated.lean) | 0 | Self-related fixed points |
-| 59 | [`Hstar.Oracle.GuardedExport`](../Hstar/Oracle/GuardedExport.lean) | 0 | Quantified assertions from the guarded export core |
-| 59 | [`Hstar.Oracle.QLessArithmetic`](../Hstar/Oracle/QLessArithmetic.lean) | 2 | Arithmetical matrix for the comparison table |
-| 59 | [`Hstar.Oracle.QLessPredicates`](../Hstar/Oracle/QLessPredicates.lean) | 1 | Boolean predicates computed by the comparison oracle |
+| 59 | [`Hstar.Oracle.GuardedExport`](../Hstar/Oracle/GuardedExport.lean) | 1 | Quantified assertions from the guarded export core |
+| 59 | [`Hstar.Oracle.QLessArithmetic`](../Hstar/Oracle/QLessArithmetic.lean) | 5 | Arithmetical matrix for the comparison table |
+| 59 | [`Hstar.Oracle.QLessPredicates`](../Hstar/Oracle/QLessPredicates.lean) | 4 | Boolean predicates computed by the comparison oracle |
 | 60 | [`Hstar.GenericABind.OpenUnitInspect`](../Hstar/GenericABind/OpenUnitInspect.lean) | 13 | Inspection and forwarding cases of the open unit law. |
 | 60 | [`Hstar.Hereditary.CodeCombinators`](../Hstar/Hereditary/CodeCombinators.lean) | 9 | Code combinators |
 | 60 | [`Hstar.Hereditary.FunctorialClosure`](../Hstar/Hereditary/FunctorialClosure.lean) | 13 | Functorial generators |
-| 60 | [`Hstar.Oracle.JointArithmetic`](../Hstar/Oracle/JointArithmetic.lean) | 1 | Numerical observations in the joint oracle model |
+| 60 | [`Hstar.Oracle.JointArithmetic`](../Hstar/Oracle/JointArithmetic.lean) | 4 | Numerical observations in the joint oracle model |
 | 61 | [`Hstar.GenericABind.OpenUnit`](../Hstar/GenericABind/OpenUnit.lean) | 12 | The open unit law `x ⊑ν s (r x)` for a live pair. |
 | 61 | [`Hstar.Hereditary.CastInhabitants`](../Hstar/Hereditary/CastInhabitants.lean) | 3 | Inhabitants of casts with closure literals |
 | 61 | [`Hstar.Hereditary.NestedClosure`](../Hstar/Hereditary/NestedClosure.lean) | 1 | Generators with several bound atoms |
 | 61 | [`Hstar.Oracle.CompletedGenerators`](../Hstar/Oracle/CompletedGenerators.lean) | 1 | Structural generators of completed casts |
-| 61 | [`Hstar.Oracle.Strength`](../Hstar/Oracle/Strength.lean) | 0 | Logical strength of comparison and normalization |
+| 61 | [`Hstar.Oracle.Strength`](../Hstar/Oracle/Strength.lean) | 3 | Logical strength of comparison and normalization |
 | 61 | [`Hstar.SystemF.PairTypes`](../Hstar/SystemF/PairTypes.lean) | 0 | Pair binding under arrows |
 | 62 | [`Hstar.Archive.GenericABindTraces`](../Hstar/Archive/GenericABindTraces.lean) | 8 | A nominal trace is a closed SKJ test with a stack supplying the live names and the subject. |
 | 62 | [`Hstar.Hereditary.CastRecursion`](../Hstar/Hereditary/CastRecursion.lean) | 0 | Recursive casts without V |
 | 62 | [`Hstar.Hereditary.CodeGenericApplication`](../Hstar/Hereditary/CodeGenericApplication.lean) | 7 | The application rule for finitely many bound type variables |
 | 62 | [`Hstar.Oracle.CompletedClosureLaws`](../Hstar/Oracle/CompletedClosureLaws.lean) | 0 | Commutation and closure-preserving maps on completed terms |
+| 62 | [`Hstar.Oracle.Semi`](../Hstar/Oracle/Semi.lean) | 2 | Semidecision by a single comparison query |
 | 62 | [`Hstar.Paper`](../Hstar/Paper.lean) | 0 | Entry point for the paper *A Combinator for Types as Closures* |
 | 63 | [`Hstar.A.Unit`](../Hstar/A/Unit.lean) | 7 | The unit rule for A |
 | 63 | [`Hstar.Hereditary.CastPayloadMaps`](../Hstar/Hereditary/CastPayloadMaps.lean) | 2 | Moving closure literals out of a cast |
+| 63 | [`Hstar.Oracle.FirstOrder`](../Hstar/Oracle/FirstOrder.lean) | 0 | First-order formulas over guarded source values |
+| 63 | [`Hstar.Oracle.Reduction`](../Hstar/Oracle/Reduction.lean) | 0 | Eliminating normalization from joint oracle programs |
 | 64 | [`Hstar.Hereditary.CodeCasts`](../Hstar/Hereditary/CodeCasts.lean) | 5 | Code casts in combinator form |
 | 64 | [`Hstar.Pomagma.Binder`](../Hstar/Pomagma/Binder.lean) | 2 | The source ABIND sequents over concrete behaviors |
 | 65 | [`Hstar.Counterexamples.CodeNaturality`](../Hstar/Counterexamples/CodeNaturality.lean) | 0 | Code casts are not natural in typed terms |

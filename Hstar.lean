@@ -378,6 +378,8 @@ public import Hstar.Oracle.CompletedGenerators
 public import Hstar.Oracle.CompletedTesting
 public import Hstar.Oracle.CompletedTypes
 public import Hstar.Oracle.EffectiveTree
+public import Hstar.Oracle.FiniteRange
+public import Hstar.Oracle.FirstOrder
 public import Hstar.Oracle.GuardedExport
 public import Hstar.Oracle.Joint
 public import Hstar.Oracle.JointArithmetic
@@ -389,6 +391,8 @@ public import Hstar.Oracle.QLessInduction
 public import Hstar.Oracle.QLessPredicates
 public import Hstar.Oracle.QLessTrees
 public import Hstar.Oracle.Quoting
+public import Hstar.Oracle.Reduction
+public import Hstar.Oracle.Semi
 public import Hstar.Oracle.Strength
 public import Hstar.Oracle.Subtest
 public import Hstar.Oracle.Transfer

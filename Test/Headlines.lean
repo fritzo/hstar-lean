@@ -16847,6 +16847,94 @@ info: 'Hstar.JointOracle.computesPredicate_iff_hyperarithmetical' depends on axi
 -/
 #guard_msgs in
 #print axioms Hstar.JointOracle.computesPredicate_iff_hyperarithmetical
+/--
+info: Hstar.JointOracle.computesSemiPredicate_iff_coanalytic : ∀ (P : ℕ → Prop),
+  (∃ t, Hstar.JointOracle.ComputesSemiPredicate t P) ↔ Hstar.EffectiveHierarchy.Coanalytic P
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.computesSemiPredicate_iff_coanalytic
+/--
+info: 'Hstar.JointOracle.computesSemiPredicate_iff_coanalytic' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.computesSemiPredicate_iff_coanalytic
+/--
+info: Hstar.JointOracle.meaning_normFromQLess : Hstar.QLess.meaning Hstar.QLess.qlessTable Hstar.JointOracle.normFromQLess =
+  Hstar.Norm.meaning Hstar.Observation.OTerm.oracle
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.meaning_normFromQLess
+/--
+info: 'Hstar.JointOracle.meaning_normFromQLess' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.meaning_normFromQLess
+/--
+info: Hstar.JointOracle.meaning_translate : ∀ (t : Hstar.Observation.OTerm),
+  Hstar.QLess.meaning Hstar.QLess.qlessTable (Hstar.JointOracle.translate t) = Hstar.JointOracle.meaning t
+-/
+#guard_msgs in
+#check @Hstar.JointOracle.meaning_translate
+/--
+info: 'Hstar.JointOracle.meaning_translate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.JointOracle.meaning_translate
+/--
+info: Hstar.Observation.Completion.semi_fixed_iff : ∀ (X : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.rawSemi).app X = X ↔
+    ∃ x, X = Hstar.Observation.Completion.embed x ∧ Hstar.TestingLogic.IsSemi x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.semi_fixed_iff
+/--
+info: 'Hstar.Observation.Completion.semi_fixed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.semi_fixed_iff
+/--
+info: Hstar.Observation.Completion.bool_fixed_iff : ∀ (X : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.boolCast).app X = X ↔
+    ∃ x,
+      X = Hstar.Observation.Completion.embed x ∧
+        (x = ⊥ ∨ x = Hstar.Algebra.denote Hstar.Term.k ∨ x = Hstar.Observation.Behavior.falseSelector ∨ x = ⊤)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.bool_fixed_iff
+/--
+info: 'Hstar.Observation.Completion.bool_fixed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.bool_fixed_iff
+/--
+info: @Hstar.GuardedExport.Formula.compile_spec : ∀ {a : Hstar.GuardedExport.Ty} (p : Hstar.GuardedExport.Formula a)
+  (x : a.Value),
+  Hstar.QLess.sem Hstar.QLess.qlessTable (p.compile.app (Hstar.PartrecCompiler.numTerm (Encodable.encode x))) =
+    Hstar.QLess.verdict (p.holds x)
+-/
+#guard_msgs in
+#check @Hstar.GuardedExport.Formula.compile_spec
+/--
+info: 'Hstar.GuardedExport.Formula.compile_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GuardedExport.Formula.compile_spec
+/--
+info: @Hstar.GuardedExport.Formula.forall_agrees : ∀ {a : Hstar.GuardedExport.Ty}
+  (e : Hstar.GuardedExport.Expr a Hstar.GuardedExport.Ty.bool),
+  Hstar.QLess.sem Hstar.QLess.qlessTable
+      (Hstar.GuardedExport.Formula.all a
+          (Hstar.GuardedExport.Formula.atom
+            (e.comp (Hstar.GuardedExport.Expr.second Hstar.GuardedExport.Ty.unit a)))).sentence =
+    Hstar.JointOracle.meaning (Hstar.GuardedExport.forallOracle e)
+-/
+#guard_msgs in
+#check @Hstar.GuardedExport.Formula.forall_agrees
+/--
+info: 'Hstar.GuardedExport.Formula.forall_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.GuardedExport.Formula.forall_agrees
 
 /-! ## Guarded compilation -/
 

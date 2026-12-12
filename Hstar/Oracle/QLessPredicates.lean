@@ -100,7 +100,7 @@ theorem selectBool_apply {rootTrue rootFalse : Behavior} {f g : Nat → Nat}
     app (if query edgeFalse (g n) ∈ F then Hstar.Plotkin.idB else ⊥) falseSelector = _
   split_ifs <;> simp only [id_app, bot_apply]
 
-private theorem realizes_nat {f : Nat → Nat} (hf : Computable f) :
+theorem realizes_nat {f : Nat → Nat} (hf : Computable f) :
     ∃ r : Behavior, ∀ n, app r (num n) = num (f n) := by
   obtain ⟨c, hc⟩ := Nat.Partrec.Code.exists_code.mp (Partrec.nat_iff.mp hf.partrec)
   exact ⟨compile c, fun n => (compile_spec c n).trans (by rw [hc]; exact natCode_val_some _)⟩

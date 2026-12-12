@@ -1292,6 +1292,13 @@ SECTIONS = [
         "Hstar.QLess.tableIndex_coanalytic",
         "Hstar.QLess.coanalytic_reduces_to_tableIndex",
         "Hstar.JointOracle.computesPredicate_iff_hyperarithmetical",
+        "Hstar.JointOracle.computesSemiPredicate_iff_coanalytic",
+        "Hstar.JointOracle.meaning_normFromQLess",
+        "Hstar.JointOracle.meaning_translate",
+        "Hstar.Observation.Completion.semi_fixed_iff",
+        "Hstar.Observation.Completion.bool_fixed_iff",
+        "Hstar.GuardedExport.Formula.compile_spec",
+        "Hstar.GuardedExport.Formula.forall_agrees",
     ]),
     ("Guarded compilation", [
         "Hstar.GuardedExport.Expr.compile_sound",
