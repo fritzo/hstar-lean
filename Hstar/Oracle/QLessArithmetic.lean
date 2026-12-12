@@ -10,7 +10,7 @@ public import Hstar.Oracle.QLessCertificates
 namespace Hstar.QLess
 
 open Observation ClosedLambda
-open Hstar.PartrecCompiler (encodeTerm encodeTerm_injective encodeTerm_surjective Found)
+open Hstar.PartrecCompiler (encodeTerm encodeTerm_injective encodeTerm_surjective Found converges_iff_found)
 open Hstar.PlotkinFlat (qS qK qJ qApp)
 open Hstar.Quoting (quoteTerm)
 
@@ -144,13 +144,17 @@ theorem pairIndex_injective : Function.Injective pairIndex := by
   obtain ⟨h₁, h₂⟩ := Nat.pair_eq_pair.mp h
   exact Prod.ext (encodeTerm_injective h₁) (encodeTerm_injective h₂)
 
+/-- A finite subtable and a convergence certificate witness one observation. -/
+def observationMatrix (R : Set Nat) (m : Nat) (args : List Nat) : Prop :=
+  ∃ ps : List (Nat × Nat), (∀ p ∈ ps, Nat.pair p.1 p.2 ∈ R) ∧
+    ∃ e, Found (applyListIndex (appIndex m (oracleIndex ps)) args) e
+
 /-- First-order arithmetic with the set `R` as a parameter. The codes,
 finite lists, and convergence certificates are all numerical. -/
 def arithmeticStep (R : Set Nat) (k : Nat) : Prop :=
   let (a, m) := k.unpair
   ∀ args : List Nat, (∃ e, Found (applyListIndex a args) e) →
-    ∃ ps : List (Nat × Nat), (∀ p ∈ ps, Nat.pair p.1 p.2 ∈ R) ∧
-      ∃ e, Found (applyListIndex (appIndex m (oracleIndex ps)) args) e
+    observationMatrix R m args
 
 private theorem map_decodeSyntax (xs : List Nat) : (xs.map decodeSyntax).map encodeTerm = xs := by
   simp [Function.comp_def, encode_decodeSyntax]
@@ -162,6 +166,29 @@ private theorem map_decodePairs (xs : List (Nat × Nat)) :
   | nil => rfl
   | cons p ps ih => simp [encode_decodeSyntax, ih]
 
+theorem observationMatrix_iff (R : Set Nat) (m : Term) (args : List Term) :
+    observationMatrix R (encodeTerm m) (args.map encodeTerm) ↔
+      ∃ ps : List (Term × Term), (∀ p ∈ ps, pairIndex p ∈ R) ∧
+        ∃ e, Found (encodeTerm (args.foldl Term.app (.app m (oracleSyntax ps)))) e := by
+  constructor
+  · rintro ⟨ps, hp, he⟩
+    let qs := ps.map fun p => (decodeSyntax p.1, decodeSyntax p.2)
+    refine ⟨qs, ?_, ?_⟩
+    · intro p hmem
+      obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hmem
+      simpa only [pairIndex, encode_decodeSyntax] using hp q hq
+    · have hps : oracleIndex ps = encodeTerm (oracleSyntax qs) := by
+        rw [← oracleIndex_encode, map_decodePairs]
+      simpa only [hps, ← show encodeTerm (.app m (oracleSyntax qs)) =
+        appIndex (encodeTerm m) (encodeTerm (oracleSyntax qs)) from rfl, applyListIndex_encode] using he
+  · rintro ⟨ps, hp, he⟩
+    refine ⟨ps.map (fun p => (encodeTerm p.1, encodeTerm p.2)), ?_, ?_⟩
+    · intro p hmem
+      obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hmem
+      exact hp q hq
+    · rwa [oracleIndex_encode, ← show encodeTerm (.app m (oracleSyntax ps)) =
+        appIndex (encodeTerm m) (encodeTerm (oracleSyntax ps)) from rfl, applyListIndex_encode]
+
 theorem arithmeticStep_iff (R : Set Nat) (a m : Term) :
     arithmeticStep R (pairIndex (a, m)) ↔ Follows {p | pairIndex p ∈ R} (a, m) := by
   rw [follows_iff_found]
@@ -169,27 +196,14 @@ theorem arithmeticStep_iff (R : Set Nat) (a m : Term) :
   constructor
   · intro h args ha
     rw [← applyListIndex_encode] at ha
-    obtain ⟨ps, hp, he⟩ := h (args.map encodeTerm) ha
-    let qs := ps.map fun p => (decodeSyntax p.1, decodeSyntax p.2)
-    refine ⟨qs, ?_, ?_⟩
-    · intro p hmem
-      obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hmem
-      simpa only [Set.mem_ofPred_eq, pairIndex, encode_decodeSyntax] using hp q hq
-    · have hps : oracleIndex ps = encodeTerm (oracleSyntax qs) := by
-        rw [← oracleIndex_encode, map_decodePairs]
-      simpa only [hps, ← show encodeTerm (.app m (oracleSyntax qs)) =
-        appIndex (encodeTerm m) (encodeTerm (oracleSyntax qs)) from rfl, applyListIndex_encode] using he
+    exact (observationMatrix_iff R m args).mp (h _ ha)
   · intro h args ha
     let xs := args.map decodeSyntax
     have hx : xs.map encodeTerm = args := map_decodeSyntax args
     rw [← hx, applyListIndex_encode] at ha
     obtain ⟨ps, hp, he⟩ := h xs ha
-    refine ⟨ps.map (fun p => (encodeTerm p.1, encodeTerm p.2)), ?_, ?_⟩
-    · intro p hmem
-      obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hmem
-      exact hp q hq
-    · rwa [oracleIndex_encode, ← hx, ← show encodeTerm (.app m (oracleSyntax ps)) =
-        appIndex (encodeTerm m) (encodeTerm (oracleSyntax ps)) from rfl, applyListIndex_encode]
+    rw [← hx]
+    exact (observationMatrix_iff R m xs).mpr ⟨ps, hp, he⟩
 
 theorem arithmeticStep_tableIndex {k : Nat} (hk : arithmeticStep Trees.tableIndex k) :
     k ∈ Trees.tableIndex := by
@@ -215,5 +229,54 @@ theorem mem_tableIndex_iff_forall_arithmetic_closed (k : Nat) :
     exact hr _ ((arithmeticStep_iff R b t).mpr ht)
   · intro h
     exact (Trees.tableIndex_pair_iff a m).mp (h Trees.tableIndex fun _ => arithmeticStep_tableIndex)
+
+/-- Equality of pure terms expressed on numerical syntax. -/
+def sameObservationsIndex (a b : Nat) : Prop := ∀ args : List Nat,
+  (∃ k, Found (applyListIndex a args) k) ↔ ∃ k, Found (applyListIndex b args) k
+
+theorem sameObservationsIndex_encode (a b : Term) :
+    sameObservationsIndex (encodeTerm a) (encodeTerm b) ↔ SameObservations a b := by
+  constructor
+  · intro h args
+    simpa only [applyListIndex_encode] using h (args.map encodeTerm)
+  · intro h args
+    have he : (args.map decodeSyntax).map encodeTerm = args := by
+      simp [List.map_map, Function.comp_def, encode_decodeSyntax]
+    rw [← he, applyListIndex_encode, applyListIndex_encode]
+    exact h _
+
+open Observation.Behavior in
+private theorem trace_of_table (m : Term) (args : List Term) (ps : List (Term × Term)) :
+    (∃ e, Found (encodeTerm (args.foldl Term.app (.app m (oracleSyntax ps)))) e) ↔
+      args.map Code.ofTerm ∈ (app (Algebra.denote m) (oracle ps.toFinset)).traces := by
+  rw [← converges_iff_found, ← trace_denote_foldl]
+  change _ ∈ (app (Algebra.denote m) (Algebra.denote (oracleSyntax ps))).traces ↔ _
+  rw [denote_oracleSyntax]
+
+theorem mem_meaning_iff_observationMatrix (m : Term) (args : List Term) :
+    args.map Code.ofTerm ∈ (sem qlessTable m).carrier ↔
+      observationMatrix Trees.tableIndex (encodeTerm m) (args.map encodeTerm) := by
+  classical
+  simp only [observationMatrix_iff, sem, meaning, OTerm.osem, Completion.mem_iSup]
+  constructor
+  · rintro ⟨⟨ps, hp⟩, ht⟩
+    refine ⟨ps.toList, fun p h => (Trees.tableIndex_pair_iff p.1 p.2).mpr
+      (hp (Finset.mem_toList.mp h)), (trace_of_table _ _ _).mpr ?_⟩
+    simpa only [Finset.toList_toFinset, OTerm.interp, approx] using (Completion.mem_embed _ _).mp ht
+  · rintro ⟨ps, hp, ht⟩
+    refine ⟨⟨ps.toFinset, fun p h => (Trees.tableIndex_pair_iff p.1 p.2).mp
+      (hp p (List.mem_toFinset.mp h))⟩, ?_⟩
+    exact (Completion.mem_embed _ _).mpr ((trace_of_table _ _ _).mp ht)
+
+theorem mem_meaning_iff_forall_arithmetic_closed (m : Term) (args : List Term) :
+    args.map Code.ofTerm ∈ (sem qlessTable m).carrier ↔
+      ∀ R : Set Nat, (∀ p, arithmeticStep R p → p ∈ R) →
+        observationMatrix R (encodeTerm m) (args.map encodeTerm) := by
+  rw [mem_meaning_iff_observationMatrix]
+  constructor
+  · intro h R hR
+    obtain ⟨ps, hp, he⟩ := h
+    exact ⟨ps, fun p hm => (mem_tableIndex_iff_forall_arithmetic_closed _).mp (hp p hm) R hR, he⟩
+  · exact fun h => h Trees.tableIndex fun _ => arithmeticStep_tableIndex
 
 end Hstar.QLess

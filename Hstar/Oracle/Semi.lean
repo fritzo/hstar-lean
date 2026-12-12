@@ -3,8 +3,9 @@ module
 import Hstar.Oracle.Transfer
 import Hstar.Oracle.QLessPredicates
 public import Hstar.Oracle.EffectiveTree
-public import Hstar.Oracle.Joint
 import Hstar.Oracle.Strength
+public import Hstar.ConvergenceUndecidable
+public import Hstar.Oracle.QLess
 
 /-! # Semidecision by a single comparison query -/
 
@@ -41,13 +42,9 @@ theorem semidecide {P : Nat → Prop} (hp : Coanalytic P) :
   change app (app (Algebra.denote (termOf g)) (Algebra.denote (numTerm n))) o = _
   rw [denote_termOf, denote_numTerm, hg]
 
-end QLess
-
-namespace JointOracle
-
 /-- Success returns the identity and failure returns bottom. -/
 def ComputesSemiPredicate (t : Term) (P : Nat → Prop) : Prop := ∀ n,
-  meaning (QLess.prog (Algebra.denote (.app t (numTerm n)))) = QLess.verdict (P n)
+  sem qlessTable (.app t (numTerm n)) = QLess.verdict (P n)
 
 theorem computesSemiPredicate_iff_coanalytic (P : Nat → Prop) :
     (∃ t : Term, ComputesSemiPredicate t P) ↔ Coanalytic P := by
@@ -56,15 +53,14 @@ theorem computesSemiPredicate_iff_coanalytic (P : Nat → Prop) :
   · rintro ⟨t, h⟩
     have ht : Primrec fun n => encodeTerm (.app t (numTerm n)) :=
       QLess.primrec_appIndex.comp (Primrec.const _) primrec_encodeNum
-    refine (QLess.jointObservation_coanalytic ht [termOf (Top.top : Behavior)]).congr fun n => ?_
+    refine (QLess.observation_coanalytic ht [termOf (Top.top : Behavior)]).congr fun n => ?_
     rw [h n, QLess.verdict]
     by_cases hp : P n <;>
       simp [hp, Completion.mem_embed, ← mem_traces_app, ← denote_eq, denote_termOf,
         id_app, traces_bot, nil_mem_traces_top]
   · intro hp
-    obtain ⟨t, ht⟩ := QLess.semidecide hp
-    exact ⟨termOf (liftComparison t), fun n => (meaning_liftComparison t n).trans (ht n)⟩
+    exact semidecide hp
 
-end JointOracle
+end QLess
 
 end Hstar

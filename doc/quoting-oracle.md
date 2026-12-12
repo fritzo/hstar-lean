@@ -5,7 +5,7 @@ add alternatives as equality proofs arrive. The [semiset construction](semiset-c
 does this with the comparison oracle `QLESS` alone. It supports evaluation,
 application and comparison without selecting a canonical spelling.
 
-## Free syntax and the canonical alternative
+## Free syntax and extensional names
 
 Here `{t}` is the free Scott encoding of a syntax tree `t`. The table
 describes operations on syntax codes. These input and output descriptions
@@ -15,11 +15,11 @@ do not assert global arrow-cast equations.
 | --- | --- | --- |
 | `EVAL` | `code → any` | `EVAL {x} = x` |
 | `QAPP` | `code → code → code` | `QAPP {f} {x} = {f x}` |
-| `QUOTE` | definable behavior → code | `QUOTE x` codes the canonical representative of `x` |
+| `QUOTE` | definable behavior → code | `QUOTE x` abbreviates `quote (termOf x)` in Lean |
 | `QQUOTE` | `code → code` | `QQUOTE {x} = {{x}}` |
-| `QLESS` | `skj → code → SEMI` | `QLESS {a} {m} = [LESS a (m QLESS)]` |
+| `QLESS` | `code → code → SEMI` | `QLESS {a} {m} = [LESS a (m QLESS)]` |
 
-`QLESS` returns a `SEMI` verdict (`I` pass, `BOT` fail; see
+`QLESS` returns a `SEMI` verdict (`I` for pass, `BOT` for failure and `TOP` for error, see
 [testing-logic.md](testing-logic.md)).
 
 ## Checked foundations
@@ -29,31 +29,29 @@ do not assert global arrow-cast equations.
   (`denote_fixTerm`), and the flat code check `CODE`. Quoting is intensional
   on free codes (`not_exists_quote_behavior`, `QAPP_EVAL_QQUOTE_ne`), so the
   comonad holds only up to an extensional quotient.
-- **Extensional codes (`Hstar/Oracle/ExtensionalCodes.lean`):** `QUOTE x` quotes the
-  least-indexed term representing the behavior `x`. `QUOTE` is injective,
-  flat (`QUOTE_le_QUOTE_iff`), proper (`not_QUOTE_le_bot`, `not_top_le_QUOTE`), decoded
-  by `EVAL`, and non-monotone. One check round `CODE1` is not idempotent.
+- **Chosen spellings ([ExtensionalCodes.lean](../Hstar/Oracle/ExtensionalCodes.lean)).**
+  `termOf x` supplies one tree denoting the behavior `x`. The external
+  shorthand `QUOTE x` is useful for stating rules on closed inputs.
+  It is injective, flat, proper, decoded by `EVAL` and non-monotone.
+  The oracle can take any spelling. A prover need never compute
+  `termOf` or replace a spelling it already has.
+- **Extensional names ([semiset-codes.md](semiset-codes.md)).**
+  `Semiset.name x` packs all spellings of `x`. The
+  [three quotation laws](quotation-sequents.md#what-the-laws-determine)
+  characterize it among packed sets. `Semiset.qapp` expands application
+  results. A consumer that respects contextual equality can use
+  nonempty sound samples instead.
 - **Completed constants (`Hstar/Oracle/CompletedConstants.lean`):** `OTerm`
   semantics `osem X t` for a constant given by a directed family `X` of
   definable approximants in the completed observation order, proved to be a
   precongruence agreeing with contextual preorder (`osem_le_iff_contextual`).
-- **Joint completion (`Hstar/Oracle/Joint.lean`):** the comparison and
-  normalization approximants vary independently in a single directed
-  family of pairs (`OTerm.directed_pairApprox`). Projecting either
-  constant preserves its standalone semantics. The joint meanings of
-  evaluation, quoted application, and iterated quoting on the extensional
-  codes of pure behaviors are `meaning_eval_QUOTE`, `meaning_qapp_of_eq`, and
-  `meaning_quoteCode_of_eq`. Quoted application preserves identity and
-  composition. Applying quoted evaluation to an iterated quotation
-  recovers the original code (`qapp_eval_quoteCode_of_eq`).
-- **Subtest oracle (`Hstar/Oracle/Subtest.lean`):** `subtestOperator_type`
-  checks the curried code-to-code-to-semiboolean type on joint-model terms.
-  On extensional quotes of pure tests, `subtestOracle_pass_iff`,
-  `subtestOracle_fail_iff`, and `subtestOracle_error_iff` give the exact
-  verdicts. An error at a passing input takes precedence over a failure
-  at another input, and an input sent to `TOP` by the code cast gives an error.
-  `meaning_quotedNot` interchanges pass and failure on quoted verdicts and
-  preserves error.
+- **Subtesting ([Subtest.lean](../Hstar/Oracle/Subtest.lean)).**
+  `Subtesting.subtestOperator_type` proves the curried type
+  `CODE → CODE → SEMI` in the completed comparison model.
+  `subtest_spelling` works on any two spellings of pure tests.
+  `subtest_partial` lifts it to two represented nonempty sound samples.
+  `quotedNot_spelling` interchanges pass and failure and preserves error
+  for every spelling of a semiboolean verdict.
 - **The stratified oracle (`Hstar/Oracle/QLess.lean`):** `qlessTable` is the least
   fixed point of `R ↦ {(a, m) | embed a ≤ sem R m}`, monotone because `a` is
   oracle-free. `QLESS` decides H\* order on oracle-free right sides
@@ -66,7 +64,7 @@ do not assert global arrow-cast equations.
   least-fixed-point induction hold for terms using a completed constant.
   The result `not_compact_top` explains why TOP reflection uses extensionality.
 
-In the joint model, `osem_intersection_eq_comp` proves that the common
+For a directed family of approximants, `osem_intersection_eq_comp` proves that the common
 closure of two casts is their composition under a one-sided commutation
 inequality. `osem_aConstructor_comp_test`, `osem_aConstructor_natural`,
 and `osem_pair_le_aConstructor` prove the three admissible-pair
@@ -109,26 +107,25 @@ many-one completeness. The proof of
 tree from the arithmetic formula. Its branches supply the sequence
 and the choices for the numerical existential quantifiers.
 
-Joint observations also have a lightface Pi-1-1 upper bound.
-`mem_meaning_iff_forall_arithmetic_closed` expresses convergence as a
-finite certificate valid relative to every closed comparison table.
-Each normalization row is checked against the arithmetical
-least-representative condition `representativeIndex`. Only the finite
-comparison subtable refers to the quantified set.
+[`QLess.observation_coanalytic`](../Hstar/Oracle/Strength.lean) gives
+the same upper bound on observing a program whose syntax index depends
+primitive recursively on its input. The certificate for one observation
+consists of a finite comparison subtable and a convergence witness.
+`mem_meaning_iff_forall_arithmetic_closed` quantifies over all closed
+comparison tables. The least such table is itself closed, and a
+certificate valid there also works in every larger table.
 
-`computesPredicate_iff_hyperarithmetical` proves that the total
-Boolean predicates of the joint model are exactly the lightface
-Delta-1-1, or hyperarithmetical, predicates. A predicate is in that
-class if it and its complement are both lightface Pi-1-1. Both
-Boolean outcomes of a joint program can be recognized by positive
-observations, which gives the upper bound. Conversely, the two trees
-for a predicate and its complement give one finite comparison program.
-The joint model runs it using the comparison projection.
+`QLess.computesPredicate_iff_hyperarithmetical` proves that the total
+Boolean predicates are exactly the lightface Delta-1-1 predicates.
+Equivalently, the predicate and its complement are both lightface
+Pi-1-1. Both Boolean outcomes can be recognized by positive observations.
+Conversely, the two trees for a predicate and its complement give one
+finite comparison program.
 
-`computesSemiPredicate_iff_coanalytic` characterizes programs returning
-the identity on success and bottom on failure. A single trace with the
-greatest behavior as argument detects success. Conversely, `QLess.semidecide`
-uses a single comparison query for each input.
+`QLess.computesSemiPredicate_iff_coanalytic` characterizes programs
+returning identity on success and bottom on failure. A single trace
+with the greatest behavior as argument detects success. Conversely,
+`QLess.semidecide` uses a single comparison query for each input.
 
 ## Finite evidence and oracle limits
 
@@ -174,79 +171,39 @@ semiboolean or Boolean cast. The cast constrains every approximant.
 A restriction on the final value alone would require another proof.
 These existence results give no stopping test for a search.
 
-## Canonical codes and the cost of normalization
+## Checking subtests with one oracle
 
-The alternative `NORM` chooses the least numerical representative.
-Finding another equivalent tree does not certify minimality. Even the
-first known spelling can be wrong as a guess at the final canonical
-code, and distinct syntax codes are incomparable. Joining guesses under
-`CODE` gives the greatest behavior. This makes canonical codes awkward
-for incremental reasoning. Their role here is to support existing
-results on iterated quotation and subtests, and to compare oracle strength.
+Let `s` and `t` be pure tests and let `b x = s x (t x)`. On a passing
+input of `s`, the result `b x` is exactly `t x`. On every other input
+it agrees with `s x`. Construct a free spelling of `b` by quoted
+application and ask two questions.
 
-### Eliminating normalization
+1. Does `s <= b` hold? By `left_le_tested_iff` this witnesses absence
+   of failure on all passing inputs.
+2. Is the join of `b` and `s` behaviorally different from `s`? By
+   `tested_le_left_iff` this witnesses an error on a passing input.
+   [`Semiset.different`](../Hstar/Oracle/SemisetCheck.lean) implements
+   the positive inequivalence test with the same comparison oracle.
+   Distinct spellings alone provide no evidence of an error.
 
-`JointOracle.meaning_normFromQLess` identifies the whole normalization
-operator with a finite comparison program. For each pair of syntax trees,
-the program tests whether the second is the least representative of the
-first and guards the corresponding lookup row. `PlotkinFlat.embed_each`
-justifies both enumerations in the trace completion. The argument retains
-the original code cast inside every row, so the equality covers malformed
-inputs too. `JointOracle.meaning_translate` substitutes the resulting pair
-of operators in any joint term and preserves its completed meaning.
-The guard is selected by existence in Lean. The theorem supplies a finite
-witness without an executable extraction procedure.
+The second answer contributes `TOP` on success, so an error takes
+precedence over a failure elsewhere. The guard in `quotedClash` keeps
+a missing left code at bottom. A separate code check detects malformed
+inputs on either side. The exact three outcomes are
+`subtestOracle_pass_iff`, `subtestOracle_fail_iff` and
+`subtestOracle_error_iff`. The inequivalence query uses a classically
+chosen program. The proof establishes its existence and denotation,
+without a cost bound or an extracted implementation.
 
-### Closure for the canonical representation
+## A limit of free-code closures
 
-`JointOracle.extCheck` joins the free code cast with a clash test against
-the normalized code. `EXTCODE` takes the least closure of this check.
-`EXTCODE_fixed_iff` characterizes fixed points among arbitrary joint
-terms. The free code cast must fix the input and the clash verdict must
-lie below it. This avoids assuming that every free code fixed point is a
-syntax tree or an endpoint. Bottom and canonical codes are fixed.
-Noncanonical syntax and inputs rejected by the free cast go to the
-greatest behavior. Idempotence of the check itself remains open.
-
-There is a general obstruction to making these the only inhabitants.
-`extra_fixed_of_fixes_QUOTE` applies to **every** joint closure fixing
-all canonical codes. Two different canonical application trees share
-a nonbottom lower bound, the application node with both children missing.
-By extensivity and monotonicity, casting this node still gives a
-nonbottom lower bound of both trees. By idempotence it is a fixed point.
-No full syntax code lies below two distinct codes.
-
-For the specific casts, `extra_EXTCODE_inhabitant` also gives a pure
-witness. It ignores four arguments and returns the false selector.
-Every syntax test fails, so both casts fix it and normalization sends
-it to bottom.
-
-The raw operations fail the proposed global arrow equations.
-`precompose_EXTCODE` shows that any such arrow inhabitant must ignore
-precomposition with the input cast. A noncanonical spelling of bottom
-still evaluates to bottom, but casting first makes evaluation return the
-greatest behavior. Similarly, quotation and application to a fixed code
-produce proper codes before the cast and errors afterwards. See
-`not_eval_type`, `not_quoteOperator_type` and `not_qappOperator_type`.
-`typedQuote` and `typedQapp` include explicit arrow casts. Their type
-equations hold globally, and their computation laws hold on any terms
-denoting canonical codes.
-
-`meaning_norm_CODE` proves that normalization absorbs the free input
-cast. `meaning_norm_error` covers inputs rejected by that cast.
-`EXTCODE_norm_quote` covers every free syntax tree. This last equation
-fails on some fixed points of the free code cast.
-
-In fact `norm_surjective_on_CODE` realizes **any** embedded behavior
-as the result of normalizing a fixed point of `CODE`. Its input answers
-only the first leaf test. In place of the expected identity it returns
-a strict function delivering the chosen value on every syntax code.
-No second leaf test can trigger the clash check. Selecting the invisible
-witness above or a noncanonical syntax tree refutes the proposed global
-laws. The checked counterexamples are `not_norm_idempotent`,
-`not_norm_after_EXTCODE`, `not_EXTCODE_after_norm` and `not_norm_type`.
-They concern the specified finite lookup tables, including their behavior
-on nonsyntax inputs.
+[`Quoting.extra_fixed_of_fixes_QUOTE`](../Hstar/Oracle/CodeObstruction.lean)
+applies to any completed closure fixing the chosen free codes. Two
+distinct application trees share a partial application with missing
+children. Its cast lies below both trees and above that nonbottom
+partial application. This gives a fixed point distinct from either
+endpoint and from every complete free code. The proof works for any
+nonempty directed family of approximants.
 
 ## Finite casts
 
@@ -296,10 +253,11 @@ Lean declarations is outside the verified translation contract.
 
 Run `lake test` to check the pinned statements, axiom reports, imports
 and generated index. For fresh kernel replay, run the following after
-`lake build`. The reduction imports the semidecision proof.
+`lake build`. The universal-existential export imports the subtest
+and semidecision proofs.
 
 ```sh
-for module in Reduction FirstOrder ForallExists FiniteRange Total CodeObstruction
+for module in ForallExists FiniteRange Total CodeObstruction
 do
   LEAN_NUM_THREADS=2 lake env leanchecker --fresh "Hstar.Oracle.$module" || exit 1
 done

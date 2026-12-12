@@ -381,15 +381,11 @@ public import Hstar.Oracle.CompletedTesting
 public import Hstar.Oracle.CompletedTypes
 public import Hstar.Oracle.EGraph
 public import Hstar.Oracle.EffectiveTree
-public import Hstar.Oracle.ExtCode
 public import Hstar.Oracle.FiniteRange
 public import Hstar.Oracle.FirstOrder
 public import Hstar.Oracle.ForallExists
 public import Hstar.Oracle.ForwardLearning
 public import Hstar.Oracle.GuardedExport
-public import Hstar.Oracle.Joint
-public import Hstar.Oracle.JointArithmetic
-public import Hstar.Oracle.Norm
 public import Hstar.Oracle.OrderCode
 public import Hstar.Oracle.QLess
 public import Hstar.Oracle.QLessArithmetic
@@ -404,7 +400,6 @@ public import Hstar.Oracle.QuotationCharacterization
 public import Hstar.Oracle.QuotationLevels
 public import Hstar.Oracle.QuotationRules
 public import Hstar.Oracle.Quoting
-public import Hstar.Oracle.Reduction
 public import Hstar.Oracle.Saturation
 public import Hstar.Oracle.Semi
 public import Hstar.Oracle.Semiset

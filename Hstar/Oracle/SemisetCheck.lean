@@ -34,7 +34,7 @@ theorem exists_different :
   let n := Nat.pair (encodeTerm t) (encodeTerm u)
   have he : (q n ∈ qlessTable) ↔ (Algebra.denote t : Behavior) ≠ Algebra.denote u := by
     rw [hq]
-    simp only [n, Nat.unpair_pair, forall_const, JointOracle.sameObservationsIndex_encode,
+    simp only [n, Nat.unpair_pair, forall_const, QLess.sameObservationsIndex_encode,
       ne_eq, QLess.denote_eq_iff_sameObservations]
   rw [← he, ← QLess.meaning_ask_quote]
   apply OTerm.osem_eq_of_forall_interp

@@ -88,9 +88,8 @@ names. The symbols `f` and `x` below range over pure behaviors.
 Application constructs a syntax tree and expands it again. Without that
 last step, applying the identity to a leaf could only produce application
 trees, missing the leaf itself. `qapp_identity` and `qapp_comp` check
-identity and composition. The [canonical alternative](quoting-oracle.md)
-retains its existing iterated quotation laws. Below we give a different
-construction for repeated quotation using programs with an oracle input.
+identity and composition. [Repeated quotation](#repeated-quotation-with-a-unary-index)
+uses programs with an oracle input.
 
 ## What to store in the prover
 
@@ -247,7 +246,10 @@ pairing input spellings, with no intermediate oracle calls.
 `binary_partial` allows independent samples in the two argument positions.
 `compare_partial` gives the exact comparison verdict for represented
 samples at the true oracle. An incomplete table can have answered a
-query for one spelling alone.
+query for one spelling alone. For pure tests,
+[`Subtesting.subtest_partial`](quoting-oracle.md#checking-subtests-with-one-oracle)
+likewise works on nonempty sound samples, including when one passing
+input exposes an error and another exposes a failure.
 
 Use `enum_map`, `enum_map2`, `enum_filter` and `enum_bind` in
 `../pomagma-private/pomagma/examples/skj_test.py` and `test_enum_ops`

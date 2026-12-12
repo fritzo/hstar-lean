@@ -18,7 +18,7 @@ namespace Hstar.QLess
 open Observation Observation.Behavior ClosedLambda
 open PartrecCompiler (Found encodeTerm converges_iff_found)
 open PlotkinFlat (eqC)
-open Quoting (CODE quoteTerm denote_quoteTerm representative representative_eq_iff)
+open Quoting (CODE quoteTerm denote_quoteTerm)
 
 /-- The finite program for a table entry, parameterized by its two codes. -/
 def atomBuilder : Behavior := lam4
@@ -99,14 +99,6 @@ theorem denote_eq_iff_sameObservations (a b : Term) :
       rwa [← converges_iff_found, ← converges_iff_found, ← trace_denote_foldl, ← trace_denote_foldl, hh, hh] at h
     exact ((Behavior.traces_le_iff _ _).mp fun args h => (he args).mp h).antisymm
       ((Behavior.traces_le_iff _ _).mp fun args h => (he args).mpr h)
-
-/-- Selecting the canonical representative requires only the arithmetic
-of pure observations and minimization over smaller term indices. -/
-theorem representative_eq_iff_sameObservations (a t : Term) :
-    representative (Algebra.denote a) = t ↔ SameObservations t a ∧
-      ∀ u : Term, encodeTerm u < encodeTerm t → ¬ SameObservations u a := by
-  rw [representative_eq_iff, denote_eq_iff_sameObservations]
-  simp only [Ne, denote_eq_iff_sameObservations]
 
 /-- The one-round rule in terms of finite lists and convergence witnesses. -/
 theorem follows_iff_found (R : Table) (a m : Term) : Follows R (a, m) ↔

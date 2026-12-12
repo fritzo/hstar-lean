@@ -1,5 +1,6 @@
 module
 
+public import Hstar.ConvergenceUndecidable
 public import Hstar.Oracle.GuardedExport
 import Hstar.Oracle.Semi
 public import Hstar.Oracle.ArithmeticFormula
@@ -112,7 +113,7 @@ theorem sentence_spec (p : Formula .unit) :
 
 theorem forall_agrees (e : Expr a .bool) :
     QLess.sem QLess.qlessTable (all a (atom (.comp e (.second .unit a)))).sentence =
-      JointOracle.meaning (forallOracle e) := by
+      Subtesting.meaning (forallOracle e) := by
   rw [sentence_spec, meaning_forallOracle]
   rfl
 

@@ -1,5 +1,6 @@
 module
 
+public import Hstar.ConvergenceUndecidable
 import Hstar.Oracle.Transfer
 public import Hstar.Oracle.QLess
 import Hstar.Oracle.QLessInduction

@@ -1,41 +1,55 @@
 module
 
-public import Hstar.Oracle.Joint
-import Hstar.Oracle.Transfer
+public import Hstar.Oracle.SemisetCheck
+public import Hstar.Oracle.SemisetConsumer
 import Hstar.Pair.JoinObstruction
 
 /-!
 # The subtest oracle on quoted tests
 
-The comparison oracle sees pure terms on the left of every query. Code
-normalization makes the join of two quoted behaviors distinguish equality
-from inequality. Together these operations distinguish a failed subtest
-from a passing input on which the consequent errors.
+A direct comparison detects failure. A separate query for inequivalence
+detects errors. Both tests are independent of the input spellings.
 -/
 
 @[expose] public noncomputable section
 
-namespace Hstar.JointOracle
+namespace Hstar.Subtesting
 
 open Observation Observation.Behavior Quoting TestingLogic ClosedLambda
+open PlotkinFlat (quote)
+open Completion (embed)
+
+abbrev meaning := QLess.meaning QLess.qlessTable
+private abbrev approx := QLess.approx QLess.qlessTable
+private theorem directed_approx : Directed (· ≤ ·) approx := QLess.directed_approx _
+
+def qless (x y : OTerm) : OTerm := .app (.app .oracle x) y
+def qapp (x y : OTerm) : OTerm := .app (.app (.const QAPP) x) y
 
 local notation "TOP" => (Top.top : Behavior)
 local notation "I" => (Algebra.denote Term.identity : Behavior)
 
-/-- Promote a pure constant into the joint language. -/
+/-- Supply one spelling of a closed behavior. -/
 def quoted (x : Behavior) : OTerm := .const (QUOTE x)
+
+private theorem meaning_app {x y : OTerm} {a b : Behavior}
+    (hx : meaning x = embed a) (hy : meaning y = embed b) :
+    meaning (.app x y) = embed (app a b) := by
+  exact (Semiset.sem_app _ _).trans (by rw [show Semiset.sem x = _ from hx,
+    show Semiset.sem y = _ from hy, Completion.app_embed])
+
+private theorem meaning_qapp {x y : OTerm} {a b : Term}
+    (hx : meaning x = embed (quote a)) (hy : meaning y = embed (quote b)) :
+    meaning (qapp x y) = embed (quote (.app a b)) := by
+  rw [qapp, meaning_app (meaning_app (OTerm.osem_const QAPP) hx) hy, QAPP_quote]
 
 private theorem meaning_binary {f x y : OTerm} {b u v : Behavior}
     (hf : meaning f = Completion.embed b) (hx : meaning x = Completion.embed u)
     (hy : meaning y = Completion.embed v) :
     meaning (.app (.app f x) y) = Completion.embed (app (app b u) v) := by
-  have hfx := (OTerm.osem_app_congr directed_approx
-    (hf.trans (OTerm.osem_const b).symm) (hx.trans (OTerm.osem_const u).symm)).trans
-    (OTerm.osem_app_const_const b u)
-  exact (OTerm.osem_app_congr directed_approx (hfx.trans (OTerm.osem_const _).symm)
-    (hy.trans (OTerm.osem_const v).symm)).trans (OTerm.osem_app_const_const _ _)
+  exact meaning_app (meaning_app hf hx) hy
 
-/-- Join two terms in the joint language. -/
+/-- Join two terms in the comparison language. -/
 def joinTerm (x y : OTerm) : OTerm := .app (.app (.const (Algebra.denote .j)) x) y
 
 theorem meaning_join_of_eq {x y : OTerm} {u v : Behavior}
@@ -46,40 +60,41 @@ theorem meaning_join_of_eq {x y : OTerm} {u v : Behavior}
 theorem meaning_qless_of_eq {x y : OTerm} {u v : Behavior}
     (hx : meaning x = Completion.embed u) (hy : meaning y = Completion.embed v) :
     meaning (qless x y) = QLess.QLESS u v := by
-  apply Eq.trans _ (meaning_qless u v)
+  change _ = meaning (qless (.const u) (.const v))
   exact OTerm.osem_app_congr directed_approx
     (OTerm.osem_app_congr directed_approx rfl (hx.trans (OTerm.osem_const _).symm))
     (hy.trans (OTerm.osem_const _).symm)
 
-theorem qless_QUOTE_constant (x y : Behavior) :
-    QLess.QLESS (QUOTE x) (QUOTE (constant y)) = QLess.verdict (x ≤ y) := by
-  rw [QLess.QLESS_QUOTE]
-  congr 1
-  simp only [QLess.prog, OTerm.osem, OTerm.interp, constant, k_apply, iSup_const,
-    Completion.embed_le_iff]
-
-/-- Compare quoted behaviors by joining their codes. Two distinct
-canonical codes are rejected by the left code check. -/
-def quotedClash (x y : OTerm) : OTerm := qless (joinTerm x y) (.const ⊥)
+/-- Guard the inequivalence test so an absent left code stays bottom. -/
+def quotedClash (x y : OTerm) : OTerm :=
+  .app (.const rawSemi) (.app (qless x (quoted (constant TOP)))
+    (.app (.app (.app Semiset.different x) y) (.const TOP)))
 
 open Classical in
-theorem meaning_quotedClash_of_eq {x y : OTerm} {u v : Behavior}
-    (hx : meaning x = Completion.embed (QUOTE u)) (hy : meaning y = Completion.embed (QUOTE v)) :
-    meaning (quotedClash x y) = Completion.embed (if u = v then ⊥ else TOP) := by
+private theorem clash_spec {x y : OTerm} {u v : Term}
+    (hx : meaning x = embed (quote u)) (hy : meaning y = embed (quote v)) :
+    meaning (quotedClash x y) = embed
+      (if (Algebra.denote u : Behavior) = Algebra.denote v then ⊥ else TOP) := by
   classical
-  rw [quotedClash, meaning_qless_of_eq (meaning_join_of_eq hx hy) (OTerm.osem_const _)]
-  by_cases h : u = v
-  · subst v
-    rw [sup_idem, QLess.QLESS_QUOTE_bot_right, ite_eq_left rfl, QLess.embed_bot]
-  · rw [QLess.QLESS_QUOTE_pair_left h, ite_eq_right h]
+  have hd : meaning (.app (.app Semiset.different x) y) =
+      QLess.verdict ((Algebra.denote u : Behavior) ≠ Algebra.denote v) :=
+    (OTerm.osem_app_congr directed_approx
+      (OTerm.osem_app_congr directed_approx rfl (hx.trans (OTerm.osem_const _).symm))
+      (hy.trans (OTerm.osem_const _).symm)).trans (Semiset.exists_different.choose_spec u v)
+  have hg : meaning (qless x (quoted (constant TOP))) = embed Plotkin.idB := by
+    rw [quoted, meaning_qless_of_eq hx (OTerm.osem_const _), QUOTE, QLess.QLESS_eq]
+    simp only [QLess.sem, denote_termOf, constant, OTerm.osem, OTerm.interp, k_apply, iSup_const,
+      Completion.embed_le_iff, QLess.verdict, ite_eq_left (_root_.le_top : (Algebra.denote u : Behavior) ≤ TOP)]
+  unfold QLess.verdict at hd
+  rw [quotedClash, meaning_app (OTerm.osem_const _) (meaning_app hg
+    (meaning_app hd (OTerm.osem_const _))), Plotkin.id_app]
+  by_cases he : (Algebra.denote u : Behavior) = Algebra.denote v <;>
+    simp [he, Plotkin.id_app, bot_apply, QLess.rawSemi_top, QLess.rawSemi_bot]
 
-/-- The two quoted arguments represent the antecedent and consequent tests.
-The positive comparison checks that the consequent never fails on passing
-inputs. The two canonical codes clash precisely when it errors there. -/
 private def subtestCore (s t : OTerm) : OTerm :=
-  let body := qapp (qapp (quoted (Algebra.denote .s)) s) t
-  let joined := qapp (qapp (quoted (Algebra.denote .j)) body) s
-  joinTerm (qless s (qapp (quoted (Algebra.denote .k)) body)) (quotedClash joined s)
+  let body := qapp (qapp (.const (quote .s)) s) t
+  let joined := qapp (qapp (.const (quote .j)) body) s
+  joinTerm (qless s (qapp (.const (quote .k)) body)) (quotedClash joined s)
 
 /-- An error witnessed by an input that passes the antecedent. -/
 def SubtestError (s t : Behavior) : Prop := ∃ x, Passes s x ∧ app t x = TOP
@@ -130,60 +145,54 @@ theorem left_le_tested_iff {s t : Behavior} (hs : IsTest s) (ht : IsTest t) :
     · rw [h2, top_apply]
 
 open Classical in
-private theorem meaning_subtestCore {s t : Behavior} {sq tq : OTerm}
-    (hsq : meaning sq = Completion.embed (QUOTE s)) (htq : meaning tq = Completion.embed (QUOTE t))
-    (hs : IsTest s) (ht : IsTest t) :
-    meaning (subtestCore sq tq) = Completion.embed
-      (if SubtestError s t then TOP else if SubtestFailure s t then ⊥ else I) := by
+private theorem meaning_subtestCore {a t : Term} {sq tq : OTerm}
+    (hsq : meaning sq = embed (quote a)) (htq : meaning tq = embed (quote t))
+    (hs : IsTest (Algebra.denote a)) (ht : IsTest (Algebra.denote t)) :
+    meaning (subtestCore sq tq) = embed
+      (if SubtestError (Algebra.denote a) (Algebra.denote t) then TOP else
+        if SubtestFailure (Algebra.denote a) (Algebra.denote t) then ⊥ else I) := by
   classical
-  have hb : meaning (qapp (qapp (quoted (Algebra.denote .s)) sq) tq) =
-      Completion.embed (QUOTE (tested s t)) :=
-    meaning_qapp_of_eq (meaning_qapp_of_eq (OTerm.osem_const _) hsq) htq
-  have hj : meaning (qapp (qapp (quoted (Algebra.denote .j))
-      (qapp (qapp (quoted (Algebra.denote .s)) sq) tq)) sq) =
-      Completion.embed (QUOTE (tested s t ⊔ s)) := by
-    have hh := meaning_qapp_of_eq
-      (meaning_qapp_of_eq (OTerm.osem_const (X := approx) (QUOTE (Algebra.denote .j))) hb)
-      hsq
-    rw [j_apply] at hh
-    exact hh
-  have hk : meaning (qapp (quoted (Algebra.denote .k))
-      (qapp (qapp (quoted (Algebra.denote .s)) sq) tq)) =
-      Completion.embed (QUOTE (constant (tested s t))) :=
-    meaning_qapp_of_eq (OTerm.osem_const _) hb
+  have hb := meaning_qapp (meaning_qapp (OTerm.osem_const (X := approx)
+    (quote .s)) hsq) htq
+  have hj := meaning_qapp (meaning_qapp (OTerm.osem_const (X := approx)
+    (quote .j)) hb) hsq
+  have hk := meaning_qapp (OTerm.osem_const (X := approx) (quote .k)) hb
   have hp := meaning_qless_of_eq hsq hk
-  rw [qless_QUOTE_constant, left_le_tested_iff hs ht] at hp
-  have he := meaning_quotedClash_of_eq hj hsq
-  rw [sup_eq_right, tested_le_left_iff hs ht] at he
-  simp only [subtestCore]
+  rw [QLess.QLESS_const] at hp
+  change _ = QLess.verdict ((Algebra.denote a : Behavior) ≤
+    tested (Algebra.denote a) (Algebra.denote t)) at hp
+  rw [left_le_tested_iff hs ht] at hp
+  have he := clash_spec hj hsq
+  change _ = embed (if app (app (Algebra.denote .j)
+    (tested (Algebra.denote a) (Algebra.denote t))) (Algebra.denote a) =
+    (Algebra.denote a : Behavior) then ⊥ else TOP) at he
+  rw [j_apply, sup_eq_right, tested_le_left_iff hs ht] at he
   unfold QLess.verdict at hp
+  simp only [subtestCore]
   rw [meaning_join_of_eq hp he]
-  by_cases h : SubtestError s t
-  · simp only [h, not_true_eq_false, ite_false, ite_true, sup_top_eq]
-  · by_cases hf : SubtestFailure s t <;> simp [h, hf, Hstar.Plotkin.idB]
+  by_cases h : SubtestError (Algebra.denote a) (Algebra.denote t)
+  · simp [h]
+  · by_cases hf : SubtestFailure (Algebra.denote a) (Algebra.denote t) <;>
+      simp [h, hf, Plotkin.idB]
 
 private def codeCheck (s : OTerm) : OTerm := .app (.const CODE) s
 
 private def codeError (s : OTerm) : OTerm := qless s (.const ⊥)
 
-/-- The finite program for subtesting, parameterized by the paired oracle. -/
-def subtestBody : Behavior := lam3 (
-  let comparison := v2 ⋆ cst (Algebra.denote .k)
-  let normalization := v2 ⋆ cst falseSelector
-  let applyQuoted f x := normalization ⋆ (cst QAPP ⋆ f ⋆ x)
+/-- Supply the same oracle to the comparison and inequivalence queries. -/
+def subtestBody : Behavior := lam4 (
+  let applyQuoted f x := cst QAPP ⋆ f ⋆ x
   let join x y := cst (Algebra.denote .j) ⋆ x ⋆ y
   let s := cst CODE ⋆ v1
   let t := cst CODE ⋆ v0
-  let body := applyQuoted (applyQuoted (cst (QUOTE (Algebra.denote .s))) s) t
-  let joined := applyQuoted (applyQuoted (cst (QUOTE (Algebra.denote .j))) body) s
+  let body := applyQuoted (applyQuoted (cst (quote .s)) s) t
+  let joined := applyQuoted (applyQuoted (cst (quote .j)) body) s
   let bot := cst (⊥ : Behavior)
-  join (join (comparison ⋆ s ⋆ bot) (comparison ⋆ t ⋆ bot))
-    (join (comparison ⋆ s ⋆ applyQuoted (cst (QUOTE (Algebra.denote .k))) body)
-      (comparison ⋆ join joined s ⋆ bot)))
+  join (join (v3 ⋆ s ⋆ bot) (v3 ⋆ t ⋆ bot))
+    (join (v3 ⋆ s ⋆ applyQuoted (cst (quote .k)) body)
+      (cst rawSemi ⋆ (v3 ⋆ joined ⋆ cst (QUOTE (constant TOP)) ⋆ (v2 ⋆ joined ⋆ s ⋆ cst TOP)))))
 
-/-- `O`, the binary subtest oracle. The code check is applied to both inputs,
-and a malformed code on either side causes an error. -/
-def subtestOperator : OTerm := .app (.const subtestBody) .oracle
+def subtestOperator : OTerm := .app (.app (.const subtestBody) .oracle) Semiset.different
 
 def subtestOracle (s t : OTerm) : OTerm := .app (.app subtestOperator s) t
 
@@ -191,7 +200,7 @@ private theorem interp_subtestOracle (o : Behavior) (s t : OTerm) :
     OTerm.interp o (subtestOracle s t) = OTerm.interp o
       (joinTerm (joinTerm (codeError (codeCheck s)) (codeError (codeCheck t)))
         (subtestCore (codeCheck s) (codeCheck t))) := by
-  simp only [subtestOracle, subtestOperator, subtestBody, OTerm.interp, lam3_apply, Algebra.eval,
+  simp only [subtestOracle, subtestOperator, subtestBody, OTerm.interp, lam4_apply, Algebra.eval,
     ClosedLambda.eval_cst]
   rfl
 
@@ -227,43 +236,43 @@ private theorem meaning_codeError_of_bot {u : OTerm} (h : meaning u = Completion
     meaning (codeError u) = Completion.embed ⊥ :=
   meaning_qless_bot_of_left h (.const ⊥) (OTerm.osem_const _)
 
+private theorem clash_bot {u : OTerm} (hu : meaning u = embed ⊥) (v : OTerm) :
+    meaning (quotedClash u v) = embed ⊥ := by
+  have hg := meaning_qless_bot_of_left hu (quoted (constant TOP)) (OTerm.osem_const _)
+  have h (w : OTerm) : meaning (.app (qless u (quoted (constant TOP))) w) = embed ⊥ := by
+    refine (OTerm.osem_app_congr directed_approx (hg.trans (OTerm.osem_const _).symm) rfl).trans ?_
+    simp only [OTerm.osem, OTerm.interp, bot_apply, iSup_const]
+  rw [quotedClash, meaning_app (OTerm.osem_const _) (h _), QLess.rawSemi_bot]
+
 private theorem meaning_qapp_bot_of_raw {u v : OTerm} {f x : Behavior}
     (hf : meaning u = Completion.embed f) (hx : meaning v = Completion.embed x)
     (h : app (app QAPP f) x = ⊥) : meaning (qapp u v) = Completion.embed ⊥ := by
-  have hbody : meaning (.app (.app (.const QAPP) u) v) = meaning (.const ⊥) :=
-    ((meaning_binary (OTerm.osem_const QAPP) hf hx).trans
-      (congrArg Completion.embed h)).trans (OTerm.osem_const _).symm
-  exact (OTerm.osem_app_congr directed_approx rfl hbody).trans
-    ((meaning_right (Norm.NORM ⊥)).trans Norm.meaning_NORM_bot)
+  rw [qapp, meaning_binary (OTerm.osem_const QAPP) hf hx, h]
 
 private theorem meaning_qapp_bot_of_left {u v : OTerm} {x : Behavior}
     (hu : meaning u = Completion.embed ⊥) (hv : meaning v = Completion.embed x) :
     meaning (qapp u v) = Completion.embed ⊥ := meaning_qapp_bot_of_raw hu hv (QAPP_bot_left x)
 
-private theorem meaning_qapp_bot_of_right {u v : OTerm} {x : Behavior}
-    (hu : meaning u = Completion.embed (QUOTE x)) (hv : meaning v = Completion.embed ⊥) :
+private theorem meaning_qapp_bot_of_right {u v : OTerm} {x : Term}
+    (hu : meaning u = Completion.embed (quote x)) (hv : meaning v = Completion.embed ⊥) :
     meaning (qapp u v) = Completion.embed ⊥ := meaning_qapp_bot_of_raw hu hv (QAPP_bot_right _)
 
 private theorem meaning_subtestCore_of_bot {s t : OTerm} {x : Behavior}
     (hs : meaning s = Completion.embed x)
-    (hb : meaning (qapp (qapp (quoted (Algebra.denote .s)) s) t) = Completion.embed ⊥)
+    (hb : meaning (qapp (qapp (.const (quote .s)) s) t) = Completion.embed ⊥)
     (hp : QLess.QLESS x ⊥ = ⊥) : meaning (subtestCore s t) = Completion.embed ⊥ := by
-  have hk := meaning_qapp_bot_of_right (OTerm.osem_const (X := approx) (QUOTE (Algebra.denote .k))) hb
-  have hj := meaning_qapp_bot_of_right (OTerm.osem_const (X := approx) (QUOTE (Algebra.denote .j))) hb
+  have hk := meaning_qapp_bot_of_right (OTerm.osem_const (X := approx) (quote .k)) hb
+  have hj := meaning_qapp_bot_of_right (OTerm.osem_const (X := approx) (quote .j)) hb
   have hj' := meaning_qapp_bot_of_left hj hs
-  have hc := meaning_join_of_eq hj' hs
-  rw [bot_sup_eq] at hc
-  unfold subtestCore quotedClash
   have h₁ := meaning_qless_of_eq hs hk
-  have h₂ := meaning_qless_of_eq hc (OTerm.osem_const (X := approx) (⊥ : Behavior))
-  rw [hp, ← QLess.embed_bot] at h₁ h₂
-  simpa only [quoted, bot_sup_eq] using meaning_join_of_eq h₁ h₂
+  rw [hp, ← QLess.embed_bot] at h₁
+  simpa only [subtestCore, bot_sup_eq] using meaning_join_of_eq h₁ (clash_bot hj' s)
 
 /-- A partial antecedent gives failure when the consequent is a proper code. -/
 theorem subtestOracle_bot_left (t : Behavior) :
     meaning (subtestOracle (.const ⊥) (quoted t)) = Completion.embed ⊥ := by
   have ht := meaning_codeCheck_quoted t
-  have hh := meaning_qapp_bot_of_right (OTerm.osem_const (X := approx) (QUOTE (Algebra.denote .s)))
+  have hh := meaning_qapp_bot_of_right (OTerm.osem_const (X := approx) (quote .s))
     meaning_codeCheck_bot
   have hcore := meaning_subtestCore_of_bot meaning_codeCheck_bot (meaning_qapp_bot_of_left hh ht)
     (QLess.QLESS_bot_left ⊥)
@@ -274,11 +283,25 @@ theorem subtestOracle_bot_left (t : Behavior) :
 theorem subtestOracle_bot_right (s : Behavior) :
     meaning (subtestOracle (quoted s) (.const ⊥)) = Completion.embed ⊥ := by
   have hs := meaning_codeCheck_quoted s
-  have hh := meaning_qapp_of_eq (OTerm.osem_const (X := approx) (QUOTE (Algebra.denote .s))) hs
+  have hh := meaning_qapp (OTerm.osem_const (X := approx) (quote .s)) hs
   have hcore := meaning_subtestCore_of_bot hs (meaning_qapp_bot_of_right hh meaning_codeCheck_bot)
     (QLess.QLESS_QUOTE_bot_right s)
   rw [meaning_subtest_expansion, meaning_join_of_eq (meaning_join_of_eq
     (meaning_codeError_of_QUOTE hs) (meaning_codeError_of_bot meaning_codeCheck_bot)) hcore, bot_sup_eq, bot_sup_eq]
+
+open Classical in
+theorem subtest_spelling {a t : Term} (hs : IsTest (Algebra.denote a))
+    (ht : IsTest (Algebra.denote t)) :
+    meaning (subtestOracle (.const (quote a)) (.const (quote t))) = embed
+      (if SubtestError (Algebra.denote a) (Algebra.denote t) then TOP else
+        if SubtestFailure (Algebra.denote a) (Algebra.denote t) then ⊥ else I) := by
+  have hc (u : Term) : meaning (codeCheck (.const (quote u))) = embed (quote u) := by
+    rw [meaning_codeCheck_of_eq (OTerm.osem_const _), CODE_quote]
+  have he (u : Term) : meaning (codeError (codeCheck (.const (quote u)))) = embed ⊥ := by
+    rw [codeError, meaning_qless_of_eq (hc _) (OTerm.osem_const _), QLess.QLESS_bot_right,
+      QLess.embed_bot]
+  rw [meaning_subtest_expansion, meaning_join_of_eq (meaning_join_of_eq (he a) (he t))
+    (meaning_subtestCore (hc a) (hc t) hs ht), bot_sup_eq, bot_sup_eq]
 
 open Classical in
 /-- The exact verdict on well-formed quotes. A consequent error on a
@@ -286,11 +309,21 @@ passing input takes precedence over a failure on another input. -/
 theorem meaning_subtestOracle {s t : Behavior} (hs : IsTest s) (ht : IsTest t) :
     meaning (subtestOracle (quoted s) (quoted t)) = Completion.embed
       (if SubtestError s t then TOP else if SubtestFailure s t then ⊥ else I) := by
-  rw [meaning_subtest_expansion, meaning_join_of_eq
-    (meaning_join_of_eq (meaning_codeError_of_QUOTE (meaning_codeCheck_quoted s))
-      (meaning_codeError_of_QUOTE (meaning_codeCheck_quoted t)))
-    (meaning_subtestCore (meaning_codeCheck_quoted s) (meaning_codeCheck_quoted t) hs ht),
-    bot_sup_eq, bot_sup_eq]
+  simpa only [quoted, QUOTE, denote_termOf] using subtest_spelling (a := termOf s) (t := termOf t)
+    (by rwa [denote_termOf]) (by rwa [denote_termOf])
+
+open Classical in
+/-- A single independent spelling from each nonempty sound sample suffices.
+The error and failure witnesses are properties of the underlying tests. -/
+theorem subtest_partial {a b : OTerm} {u v : Set Term} {s t : Behavior}
+    (ha : meaning a = Semiset.pack u) (hb : meaning b = Semiset.pack v)
+    (hu : Semiset.Represents u s) (hv : Semiset.Represents v t)
+    (hs : IsTest s) (ht : IsTest t) :
+    meaning (Semiset.binary subtestOperator a b) = embed
+      (if SubtestError s t then TOP else if SubtestFailure s t then ⊥ else I) := by
+  refine Semiset.binary_partial ha hb hu hv fun p q hp hq => ?_
+  subst s t
+  exact subtest_spelling hs ht
 
 private theorem embed_eq_iff (x y : Behavior) : Completion.embed x = Completion.embed y ↔ x = y :=
   Completion.embedding.injective.eq_iff
@@ -397,20 +430,17 @@ theorem subtestOracle_left_antitone_counterexample :
 private theorem interp_joinTerm (o : Behavior) (s t : OTerm) :
     OTerm.interp o (joinTerm s t) = OTerm.interp o s ⊔ OTerm.interp o t := j_apply _ _
 
-private theorem isSemi_qless_interp (i : PProd (QLess.Sub QLess.qlessTable) (Finset Term))
-    (s t : OTerm) : IsSemi (OTerm.interp (approx i) (qless s t)) := by
-  change IsSemi (app (app (OTerm.interp (approx i) .oracleLeft) _) _)
-  rw [show OTerm.interp (approx i) .oracleLeft = QLess.approx QLess.qlessTable i.1 from
-    OTerm.interp_oracleLeft _ _]
-  exact QLess.isSemi_oracle _ _ _
+private theorem isSemi_qless_interp (i : QLess.Sub QLess.qlessTable)
+    (s t : OTerm) : IsSemi (OTerm.interp (approx i) (qless s t)) :=
+  QLess.isSemi_oracle _ _ _
 
-private theorem isSemi_subtestInterp (i : PProd (QLess.Sub QLess.qlessTable) (Finset Term))
+private theorem isSemi_subtestInterp (i : QLess.Sub QLess.qlessTable)
     (s t : OTerm) : IsSemi (OTerm.interp (approx i) (subtestOracle s t)) := by
   rw [interp_subtestOracle, interp_joinTerm, interp_joinTerm, subtestCore, interp_joinTerm]
   exact QLess.isSemi_sup (QLess.isSemi_sup (isSemi_qless_interp i _ _) (isSemi_qless_interp i _ _))
-    (QLess.isSemi_sup (isSemi_qless_interp i _ _) (isSemi_qless_interp i _ _))
+    (QLess.isSemi_sup (isSemi_qless_interp i _ _) (isSemi_rawSemi _))
 
-/-- The oracle's result is fixed by `SEMI` on all input terms in the joint
+/-- The oracle's result is fixed by `SEMI` on all input terms in the comparison
 language, including partial codes and malformed codes. -/
 theorem subtestOracle_semi (s t : OTerm) :
     meaning (.app (.const rawSemi) (subtestOracle s t)) = meaning (subtestOracle s t) := by
@@ -426,10 +456,10 @@ private theorem interp_subtest_of_codeCheck (o : Behavior) (s t : OTerm) :
     OTerm.interp o (subtestOracle (codeCheck s) (codeCheck t)) =
       OTerm.interp o (subtestOracle s t) := by
   rw [interp_subtestOracle, interp_subtestOracle]
-  simp only [joinTerm, codeError, subtestCore, qless, qapp, norm, quotedClash, OTerm.interp]
+  simp only [joinTerm, codeError, subtestCore, qless, qapp, quotedClash, OTerm.interp]
   simp only [interp_codeCheck_twice]
 
-/-- The subtest operator has type `CODE -> CODE -> SEMI` in the joint
+/-- The subtest operator has type `CODE -> CODE -> SEMI` in the comparison
 completion, expressed as a fixed point of the curried arrow cast. -/
 theorem subtestOperator_type : meaning (.app
     (.const (TypeConstruction.arrow CODE (TypeConstruction.arrow CODE rawSemi))) subtestOperator) =
@@ -486,29 +516,31 @@ theorem subtestOracle_error_right (u : OTerm) {v : OTerm} {x : Behavior}
   rw [meaning_subtest_expansion]
   exact meaning_join_top_left (meaning_join_top_right _ (codeError_top_of_malformed h hx)) _
 
-/-- Negation on quoted semibooleans. The first query detects `BOT` and the
-clash with the code of identity detects `TOP`. -/
+/-- Negation detects failure by comparison and error by inequivalence. -/
 def quotedNot (p : OTerm) : OTerm :=
-  let i := quoted I
-  let joined := qapp (qapp (quoted (Algebra.denote .j)) p) i
-  joinTerm (qless p (quoted (constant ⊥))) (quotedClash joined i)
+  let i := OTerm.const (quote Term.identity)
+  let joined := qapp (qapp (.const (quote .j)) p) i
+  joinTerm (qless p (.const (quote (.app .k QLess.botTerm)))) (quotedClash joined i)
+
+theorem quotedNot_spelling (v : Verdict) (t : Term) (ht : Algebra.denote t = v.val) :
+    meaning (quotedNot (.const (quote t))) =
+      embed (match v with | .fail => I | .pass => ⊥ | .error => TOP) := by
+  classical
+  have hp := QLess.QLESS_const t QLess.botTerm
+  rw [QLess.botTerm, denote_termOf, ht] at hp
+  have hj := meaning_qapp (meaning_qapp (OTerm.osem_const (X := approx) (quote .j))
+    (OTerm.osem_const (quote t))) (OTerm.osem_const (quote Term.identity))
+  have he := clash_spec hj (OTerm.osem_const (X := approx) (quote Term.identity))
+  change _ = embed (if app (app (Algebra.denote .j) (Algebra.denote t)) I = I then ⊥ else TOP) at he
+  rw [ht, j_apply] at he
+  change meaning (qless (.const (quote t)) (.const (quote (.app .k (termOf ⊥))))) = _ at hp
+  unfold QLess.verdict at hp
+  simp only [quotedNot, QLess.botTerm]
+  rw [meaning_join_of_eq hp he]
+  cases v <;> simp [Verdict.val, Plotkin.idB, identity_ne_bot, Ne.symm Verdict.identity_ne_top]
 
 theorem meaning_quotedNot (v : Verdict) : meaning (quotedNot (quoted v.val)) =
-    Completion.embed (match v with | .fail => I | .pass => ⊥ | .error => TOP) := by
-  have hp := (meaning_qless (QUOTE v.val) (QUOTE (constant ⊥))).trans (qless_QUOTE_constant v.val ⊥)
-  have hj : meaning (qapp (qapp (quoted (Algebra.denote .j)) (quoted v.val)) (quoted I)) =
-      Completion.embed (QUOTE (v.val ⊔ I)) := by
-    have h := meaning_qapp_of_eq (meaning_qapp_QUOTE (Algebra.denote .j) v.val)
-      (OTerm.osem_const (X := approx) (QUOTE I))
-    rw [j_apply] at h
-    exact h
-  have he := meaning_quotedClash_of_eq hj (OTerm.osem_const (X := approx) (QUOTE I))
-  change meaning (joinTerm (qless (.const (QUOTE v.val)) (.const (QUOTE (constant ⊥))))
-    (quotedClash (qapp (qapp (quoted (Algebra.denote .j)) (quoted v.val)) (quoted I))
-      (.const (QUOTE I)))) = _
-  unfold QLess.verdict at hp
-  rw [meaning_join_of_eq hp he]
-  classical
-  cases v <;> simp [Verdict.val, Hstar.Plotkin.idB, identity_ne_bot, Ne.symm Verdict.identity_ne_top]
+    embed (match v with | .fail => I | .pass => ⊥ | .error => TOP) :=
+  by cases v <;> exact quotedNot_spelling _ _ (denote_termOf _)
 
-end Hstar.JointOracle
+end Hstar.Subtesting

@@ -12,7 +12,7 @@ import Hstar.Pair.JoinObstruction
 
 namespace Hstar.GuardedExport
 
-open Observation Observation.Behavior ClosedLambda TestingLogic PlotkinFlat JointOracle
+open Observation Observation.Behavior ClosedLambda TestingLogic PlotkinFlat Subtesting
 open PartrecCompiler (num encodeTerm encodeTerm_surjective)
 
 local notation "I" => (Algebra.denote Term.identity : Behavior)

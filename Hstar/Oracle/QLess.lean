@@ -399,13 +399,13 @@ theorem QLESS_CODE (x y : Behavior) :
 /-- The oracle program `m`, applied to the oracle. -/
 def prog (m : Behavior) : OTerm := .app (.const m) .oracle
 
-open Quoting (QUOTE QUOTE_injective denote_representative)
+open Quoting (QUOTE QUOTE_injective)
 
-/-- Reflection on extensional codes: `QLESS (QUOTE a) (QUOTE m) = [LESS a (m QLESS)]`. -/
+/-- Reflection on chosen free codes: `QLESS (QUOTE a) (QUOTE m) = [LESS a (m QLESS)]`. -/
 theorem QLESS_QUOTE (a m : Behavior) :
     QLESS (QUOTE a) (QUOTE m) = verdict (Completion.embed a ≤ meaning qlessTable (prog m)) := by
-  rw [QUOTE, QUOTE, QLESS_eq, denote_representative]
-  simp only [sem, prog, denote_representative]
+  rw [QUOTE, QUOTE, QLESS_eq, denote_termOf]
+  simp only [sem, prog, denote_termOf]
 
 theorem verdict_le_embed_idB (P : Prop) : verdict P ≤ Completion.embed idB := by
   classical

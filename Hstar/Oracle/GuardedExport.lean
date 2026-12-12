@@ -16,7 +16,7 @@ the source assertion and to the existence of a source counterexample.
 
 namespace Hstar.GuardedExport
 
-open Observation Observation.Behavior TestingLogic JointOracle
+open Observation Observation.Behavior TestingLogic Subtesting
 
 local notation "I" => (Algebra.denote Term.identity : Behavior)
 
