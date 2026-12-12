@@ -17527,6 +17527,169 @@ info: 'Hstar.Semiset.empty_without_reflection' depends on axioms: [propext, Clas
 #guard_msgs in
 #print axioms Hstar.Semiset.empty_without_reflection
 /--
+info: Hstar.Semiset.independent_eval : ∃ q,
+  (∀ (x y : Hstar.Observation.Behavior), Hstar.Semiset.names q x ≤ Hstar.Semiset.names q y → x = y) ∧
+    (∀ (x y : Hstar.Observation.Behavior), Hstar.Semiset.applyPacked (q x) (q y) ≤ Hstar.Semiset.names q (x.app y)) ∧
+      ¬(Hstar.Semiset.names q ⊥).app (Hstar.Observation.Completion.embed Hstar.Quoting.EVAL) ≤
+          Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Semiset.independent_eval
+/--
+info: 'Hstar.Semiset.independent_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.independent_eval
+/--
+info: @Hstar.Semiset.compareCode_at : ∀ {R : Hstar.QLess.Table} {x y : Hstar.Observation.OTerm} {s r : Set Hstar.Term},
+  Hstar.QLess.meaning R x = Hstar.Semiset.pack s →
+    Hstar.QLess.meaning R y = Hstar.Semiset.pack r →
+      Hstar.QLess.meaning R (Hstar.Semiset.compareCode x y) = Hstar.QLess.verdict (∃ t ∈ s, ∃ u ∈ r, (t, u) ∈ R)
+-/
+#guard_msgs in
+#check @Hstar.Semiset.compareCode_at
+/--
+info: 'Hstar.Semiset.compareCode_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.compareCode_at
+/--
+info: @Hstar.Semiset.Index.hit_merge : ∀ {α β : Type} (g : Hstar.Semiset.Index α) {R : Hstar.QLess.Table}
+  (g' : Hstar.Semiset.Index β) (m : α → β),
+  (∀ (t : Hstar.Term), g'.lookup t = Option.map m (g.lookup t)) →
+    ∀ (k l : β), g'.Hit R k l ↔ ∃ i j, m i = k ∧ m j = l ∧ g.Hit R i j
+-/
+#guard_msgs in
+#check @Hstar.Semiset.Index.hit_merge
+/--
+info: 'Hstar.Semiset.Index.hit_merge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.Index.hit_merge
+/--
+info: @Hstar.Semiset.Index.stable_iff : ∀ {α : Type} (g : Hstar.Semiset.Index α) {R : Hstar.QLess.Table} {i j : α},
+  g.Stable R i j ↔ ∀ t ∈ g.spellings i, ∀ u ∈ g.spellings j, (t, u) ∈ R ↔ g.Hit R i j
+-/
+#guard_msgs in
+#check @Hstar.Semiset.Index.stable_iff
+/--
+info: 'Hstar.Semiset.Index.stable_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.Index.stable_iff
+/--
+info: @Hstar.Semiset.Index.hit_sound : ∀ {α : Type} (g : Hstar.Semiset.Index α) {R : Hstar.QLess.Table} {i j : α},
+  R ⊆ Hstar.QLess.qlessTable →
+    g.Hit R i j → ∀ {t u : Hstar.Term}, g.lookup t = some i → g.lookup u = some j → (t, u) ∈ Hstar.QLess.qlessTable
+-/
+#guard_msgs in
+#check @Hstar.Semiset.Index.hit_sound
+/--
+info: 'Hstar.Semiset.Index.hit_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.Index.hit_sound
+/--
+info: @Hstar.Semiset.Index.stable_step : ∀ {α : Type} (g : Hstar.Semiset.Index α) (R : Hstar.QLess.Table) (i j : α),
+  g.Stable (Hstar.QLess.step R) i j
+-/
+#guard_msgs in
+#check @Hstar.Semiset.Index.stable_step
+/--
+info: 'Hstar.Semiset.Index.stable_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.Index.stable_step
+/--
+info: Hstar.Semiset.sound_not_stable : ∃ g, ∃ R ⊆ Hstar.QLess.qlessTable, ¬g.Stable R ⊥ ⊥
+-/
+#guard_msgs in
+#check @Hstar.Semiset.sound_not_stable
+/--
+info: 'Hstar.Semiset.sound_not_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.sound_not_stable
+/--
+info: @Hstar.Semiset.qapp_at_le_iff : ∀ {R : Hstar.QLess.Table} {x y : Hstar.Observation.OTerm} {s r : Set Hstar.Term},
+  Hstar.QLess.meaning R x = Hstar.Semiset.pack s →
+    Hstar.QLess.meaning R y = Hstar.Semiset.pack r →
+      ∀ (z : Set Hstar.Term),
+        Hstar.QLess.meaning R (Hstar.Semiset.qapp x y) ≤ Hstar.Semiset.pack z ↔
+          ∀ t ∈ s, ∀ u ∈ r, Hstar.Semiset.neighbors R (t.app u) ⊆ z
+-/
+#guard_msgs in
+#check @Hstar.Semiset.qapp_at_le_iff
+/--
+info: 'Hstar.Semiset.qapp_at_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.qapp_at_le_iff
+/--
+info: @Hstar.Semiset.EGraph.qapp_view_le_iff : ∀ {α : Type} (g : Hstar.Semiset.EGraph α)
+  {value : α → Hstar.Observation.Behavior} (h : g.Sound value) {i j k : α} {R : Hstar.QLess.Table}
+  {x y : Hstar.Observation.OTerm},
+  Hstar.QLess.meaning R x = (g.index h).view i →
+    Hstar.QLess.meaning R y = (g.index h).view j →
+      g.applyKey i j = some k →
+        (Hstar.QLess.meaning R (Hstar.Semiset.qapp x y) ≤ (g.index h).view k ↔
+          ∀ t ∈ (g.index h).spellings i,
+            ∀ u ∈ (g.index h).spellings j,
+              ∀ (v : Hstar.Term),
+                (t.app u, Hstar.Term.k.app v) ∈ R → (v, Hstar.Term.k.app (t.app u)) ∈ R → g.lookup v = some k)
+-/
+#guard_msgs in
+#check @Hstar.Semiset.EGraph.qapp_view_le_iff
+/--
+info: 'Hstar.Semiset.EGraph.qapp_view_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.EGraph.qapp_view_le_iff
+/--
+info: @Hstar.Semiset.EGraph.applyPacked_not_le_view : ∀ {α : Type} (g : Hstar.Semiset.EGraph α)
+  {value : α → Hstar.Observation.Behavior} (h : g.Sound value) {i j : α} [Finite α] {t u : Hstar.Term},
+  g.lookup t = some i →
+    g.lookup u = some j →
+      ∀ (k : α), ¬Hstar.Semiset.applyPacked ((g.index h).spellings i) ((g.index h).spellings j) ≤ (g.index h).view k
+-/
+#guard_msgs in
+#check @Hstar.Semiset.EGraph.applyPacked_not_le_view
+/--
+info: 'Hstar.Semiset.EGraph.applyPacked_not_le_view' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.EGraph.applyPacked_not_le_view
+/--
+info: @Hstar.Semiset.EGraph.compare_lookup : ∀ {α : Type} (g : Hstar.Semiset.EGraph α)
+  {value : α → Hstar.Observation.Behavior} (h : g.Sound value) {i j : α} {β : Type}
+  (c : Hstar.Semiset.EGraph.Comparison α β) {t u : Hstar.Term},
+  g.lookup t = some i →
+    g.lookup u = some j →
+      ∀ {x y : Hstar.Observation.OTerm},
+        Hstar.QLess.meaning (g.rows c) x = (g.index h).view i →
+          Hstar.QLess.meaning (g.rows c) y = (g.index h).view j →
+            Hstar.QLess.meaning (g.rows c) (Hstar.Semiset.compareCode x y) = Hstar.QLess.verdict (c.passed i j)
+-/
+#guard_msgs in
+#check @Hstar.Semiset.EGraph.compare_lookup
+/--
+info: 'Hstar.Semiset.EGraph.compare_lookup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.EGraph.compare_lookup
+/--
+info: @Hstar.Semiset.EGraph.rows_sound : ∀ {α : Type} (g : Hstar.Semiset.EGraph α) {value : α → Hstar.Observation.Behavior}
+  (h : g.Sound value) {β : Type} (c : Hstar.Semiset.EGraph.Comparison α β),
+  (∀ (i j : α), c.passed i j → (g.index h).Hit Hstar.QLess.qlessTable i j) → g.rows c ⊆ Hstar.QLess.qlessTable
+-/
+#guard_msgs in
+#check @Hstar.Semiset.EGraph.rows_sound
+/--
+info: 'Hstar.Semiset.EGraph.rows_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Semiset.EGraph.rows_sound
+/--
 info: Hstar.Semiset.checked_isClosure : Hstar.Observation.OTerm.IsClosure (Hstar.QLess.approx Hstar.QLess.qlessTable)
   Hstar.Semiset.checked
 -/

@@ -389,6 +389,7 @@ public import Hstar.Oracle.GuardedExport
 public import Hstar.Oracle.HyperarithmeticalSupport
 public import Hstar.Oracle.Observability
 public import Hstar.Oracle.OrderCode
+public import Hstar.Oracle.PartialQuotation
 public import Hstar.Oracle.QLess
 public import Hstar.Oracle.QLessArithmetic
 public import Hstar.Oracle.QLessCertificates

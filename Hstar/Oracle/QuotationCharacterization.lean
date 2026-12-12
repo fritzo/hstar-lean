@@ -141,3 +141,55 @@ theorem empty_without_reflection :
     exact Set.not_nonempty_empty (he.nonempty ⊥)
 
 end Hstar.Semiset
+
+namespace Hstar.Semiset
+
+open Observation Observation.Behavior ClosedLambda Quoting
+open Completion (embed)
+
+private def tag (x : Behavior) : Behavior := lam1 (v0 ⋆ cst ⊥ ⋆ cst x)
+
+private theorem tag_app (x y : Behavior) : app (tag x) y = app (app y ⊥) x := by
+  simp only [tag, lam1_apply, Algebra.eval, eval_cst, Fin.cases_zero]
+  rfl
+
+private theorem tag_ne_bot (x : Behavior) : tag x ≠ ⊥ := by
+  intro h
+  have e := tag_app x Top.top
+  rw [h, bot_apply, top_apply, top_apply] at e
+  exact Behavior.bot_ne_top e
+
+private def tagged (x : Behavior) : Set Term :=
+  {t | (Algebra.denote t : Behavior) = ⊥ ∨ Algebra.denote t = tag x}
+
+private theorem tagged_reflect (x y : Behavior) (h : names tagged x ≤ names tagged y) : x = y := by
+  have ht : termOf (tag x) ∈ tagged x := Or.inr (denote_termOf _)
+  have he := (pack_le_iff _ _).mp h ht
+  simp only [tagged, Set.mem_ofPred_eq, denote_termOf, tag_ne_bot, false_or] at he
+  have e := congrArg (fun z => app z falseSelector) he
+  simpa only [tag_app, falseSelector_apply] using e
+
+private theorem tagged_apply (x y : Behavior) :
+    applyPacked (tagged x) (tagged y) ≤ names tagged (app x y) := by
+  refine iSup_le fun t => iSup_le fun ht => iSup_le fun u => iSup_le fun hu => ?_
+  have e : app (Algebra.denote t) (Algebra.denote u) = ⊥ := by
+    rcases ht with h | h <;> rcases hu with k | k <;> simp only [h, k, tag_app, bot_apply]
+  rw [e]
+  exact pack_mono fun _ hm => Or.inl hm
+
+/-- Even saturated names can distinguish every input while every pair
+of spellings applies to bottom. The evaluation bound is independent. -/
+theorem independent_eval :
+    ∃ q : Behavior → Set Term,
+      (∀ x y, names q x ≤ names q y → x = y) ∧
+      (∀ x y, applyPacked (q x) (q y) ≤ names q (app x y)) ∧
+      ¬ Completion.app (names q ⊥) (embed EVAL) ≤ embed ⊥ := by
+  refine ⟨tagged, tagged_reflect, tagged_apply, ?_⟩
+  rw [names, consume_pure]
+  intro h
+  have ht : termOf (tag ⊥) ∈ tagged ⊥ := Or.inr (denote_termOf _)
+  have he := le_trans (le_iSup_of_le (termOf (tag ⊥)) (le_iSup_of_le ht le_rfl)) h
+  rw [EVAL_quote, Completion.embed_le_iff, denote_termOf] at he
+  exact tag_ne_bot _ (le_bot_iff.mp he)
+
+end Hstar.Semiset

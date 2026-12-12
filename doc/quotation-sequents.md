@@ -142,8 +142,18 @@ every full name. Evaluation remains exact because it joins in bottom.
 Every behavior has another spelling distinct from the added tree, so
 inclusion still forces equality. Yet identity now has a wrong spelling.
 See `extra_seed`, `extra_eval`, `extra_flat`, `extra_ne_name` and
-`extra_fails_application`. These examples establish independence of
-two clauses. They leave the necessity of the evaluation bound open.
+`extra_fails_application`. The last countermodel, `independent_eval`,
+establishes that **all three clauses are independent**.
+
+To drop evaluation, give each behavior `x` a tag `T x = λy. y BOT x`.
+Include every spelling of bottom and every spelling of `T x` in its
+candidate name. The tag is distinct from bottom because it returns
+`TOP` on `TOP`. Applying the tag to the second projection recovers
+`x`, so inclusion of names forces equality. Yet every application
+of two candidate spellings yields bottom, since `T y BOT = BOT`.
+Even the full name of this result fits inside every candidate name.
+Evaluation at bottom exposes the nonbottom tag. This countermodel
+already contains all equivalent spellings of every included tree.
 
 **An alternative with explicit syntax.** If free syntax is available,
 [QuotationRules.lean](../Hstar/Oracle/QuotationRules.lean) gives a
@@ -174,6 +184,58 @@ that two handles have already merged. Quotation is external because
 `Semiset.not_monotone_name` rules out monotonicity in the quoted value.
 Do not bracket-abstract through this external function as though it
 were an ordinary combinator.
+
+### Local rules for partial quotation
+
+[PartialQuotation.lean](../Hstar/Oracle/PartialQuotation.lean) distinguishes
+a fact about a pair of handles from a test on one pair of spellings.
+For an E-class key `i`, let `V(i)` contain the trees resolving to `i`.
+A key is live if it has a spelling. Let `R(t,u)` mean that the
+partial comparison table contains the query on trees `t` and `u`.
+
+| Target | Local evidence | Checked consequence |
+| --- | --- | --- |
+| Evaluate a handle | One spelling of `i` | Return `i` by `Index.eval_view`. |
+| Reflect inclusion of views | The smaller view is live | The keys coincide by `Index.view_le_iff`. |
+| Apply two handles | Existing application entry | Return the result handle by `EGraph.quotedApp_spec`. |
+| Compare live handles | Both lookups exist and the result is the success key | `EGraph.compare_lookup` computes the verdict on represented views. |
+| Redirect positive answers | Both argument keys redirect | `Index.hit_mono` preserves evidence, and `Index.hit_merge` is exact for pure merges at fixed table. |
+
+For the comparison row, first apply the operator to the first handle,
+then apply that result to the second handle. Only the final result must
+equal the success key. Store this fact on the curried term. The
+mathematical relation `Index.Hit` needs no separate binary table.
+`EGraph.rows_sound` requires a witness for each positive entry. Missing
+entries contribute bottom at this stage and do not certify failure.
+
+**Why one lookup can suffice.** `compareCode_at` computes the existential
+disjunction of `R(t,u)` over both input sets, even for an incomplete
+table. `Index.stable_iff` says that any single pair gives this same
+answer exactly when the following two propagation directions hold
+within the keys in question. Here `~=` means equality of live E-class
+keys, with both spellings known.
+
+```text
+R(t,u), t ~= v |- R(v,u)
+R(t,u), u ~= w |- R(t,w)
+```
+
+Keying facts by handles implements these directions by congruence
+(`EGraph.stable_rows`). An implementation indexing raw spellings could
+instead pool positive answers at merges. A sound singleton table can
+miss an equivalent spelling (`sound_not_stable`). A fresh semantic
+step always respects both directions (`Index.stable_step`), but a
+full step can require infinitely many premises.
+
+**Application guard.** The result handle covers every application tree
+built from the two input views. If the quoted program also expands
+these trees using `R`, the result view covers its output exactly when
+every neighbor obtained by reciprocal constant comparisons also resolves
+to the result key (`EGraph.qapp_view_le_iff`). This is an incremental
+obligation on new equalities. With full saturation, even one live input
+pair generates more spellings than any finite sound E-graph can include
+in a view (`EGraph.applyPacked_not_le_view`). A handle can still stand
+for the correct behavior and serve extensional consumers.
 
 ## Fusion candidates for QLESS
 

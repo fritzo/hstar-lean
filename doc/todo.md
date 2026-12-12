@@ -9,18 +9,9 @@ Never change these directions.
 See the [sequent programme](quotation-sequents.md) for the target
 language, candidate laws and cost criteria.
 
-- **Q4. Partial quotation.** Find local guards ensuring that a comparison
-  at a partial table respects all known E-class merges. Determine which
-  [quotation rules](quotation-sequents.md#what-the-laws-determine)
-  can be implemented using only unary handles and existing lookups.
 - **Q5. Comparison fusion.** Identify [elimination laws](quotation-sequents.md#fusion-candidates-for-qless)
   that remain valid under open reduction and shared substitutions.
   Establish the verdict hypotheses by syntactic or type rules.
-- **Q7. Independence.** Does order reflection plus the saturated
-  application bound force the evaluation bound in
-  [`QuotationLaws`](../Hstar/Oracle/QuotationCharacterization.lean)?
-  Seek a countermodel or derive the missing clause without assuming
-  that a candidate already contains a correct spelling.
 
 ## Implicit observability
 

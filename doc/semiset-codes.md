@@ -136,7 +136,8 @@ are ways to use that same fact, with `i`, `j` and `k` ranging over keys.
 | Request evaluation of a live `q(i)` | Return `i`. |
 | Learn that `i` lies below `j` | Keep the order fact. This alone gives no reason to order or merge their codes. |
 
-This describes a use of the checked E-graph interface. A production
+The [local quotation rules](quotation-sequents.md#local-rules-for-partial-quotation)
+give exact guards for comparing and applying these views at partial tables. A production
 prover still needs a policy for allocating keys and maintaining
 congruence when redirected entries collide.
 
