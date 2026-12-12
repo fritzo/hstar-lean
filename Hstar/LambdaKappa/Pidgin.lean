@@ -7,8 +7,8 @@ import Mathlib.Order.RelClasses
 /-!
 # Pure Pidgin bracket abstraction and partial-application readback
 
-This module formalizes the pure lambda-kappa-join fragment of Pomagma's Pidgin
-representation (`pomagma/reducer/pidgin.{hpp,cpp}`):
+This module formalizes bracket abstraction and readback for pure
+lambda-kappa-join terms.
 
 - Scoped pure Pidgin syntax with combinators `I, K, B, C, W, S, J` and binary
   combinator constructors `COMP, TRAN, SUBS, JOIN`.
@@ -217,8 +217,7 @@ def compOpt {n : Nat} (c : Pidgin n) : Pidgin n → Pidgin n
   | f => .comp c f
 
 /-- Bracket abstraction of variable `0` from an `abs`-free Pidgin term,
-returning `none` when variable `0` does not occur. Mirrors
-`PidginStore::try_abstract` in `pomagma/reducer/pidgin.cpp`. -/
+returning `none` when variable `0` does not occur. -/
 def tryAbstract {n : Nat} : Pidgin (n + 1) → Option (Pidgin n)
   | .var v => if v = 0 then some .I else none
   | .app lhs rhs =>
@@ -269,8 +268,7 @@ def tryAbstract {n : Nat} : Pidgin (n + 1) → Option (Pidgin n)
     | none, none => none
   | .top | .bot | .I | .K | .B | .C | .W | .S | .J | .abs _ => none
 
-/-- Abstract variable `0` from an `abs`-free Pidgin term. Mirrors
-`PidginStore::abstract`. -/
+/-- Abstract variable `0` from an `abs`-free Pidgin term. -/
 def abstract {n : Nat} (body : Pidgin (n + 1)) : Pidgin n :=
   match tryAbstract body with
   | some q => q
@@ -280,8 +278,7 @@ def abstract {n : Nat} (body : Pidgin (n + 1)) : Pidgin n :=
     | .bot => .bot
     | _ => .app .K body.dropZero
 
-/-- Eliminate all `abs` nodes bottom-up via `abstract`. Mirrors
-`PidginStore::convert`. -/
+/-- Eliminate all `abs` nodes bottom-up via `abstract`. -/
 def convert {n : Nat} : Pidgin n → Pidgin n
   | .abs body => abstract (convert body)
   | .app lhs rhs => .app (convert lhs) (convert rhs)
@@ -293,7 +290,7 @@ def convert {n : Nat} : Pidgin n → Pidgin n
 
 /-! ### Value-based partial-application readback -/
 
-/-- Partial-application values used by `PidginStore::eval` / `apply` / `reify`. -/
+/-- Partial applications used during evaluation and readback. -/
 inductive Value : Nat → Type where
   | term {n : Nat} : LambdaKappa n → Value n
   | combI {n : Nat} : Value n
@@ -541,15 +538,14 @@ mutual
 end
 
 /-- Apply a `Value` to an argument, accumulating partial combinators and
-unfolding saturated combinators only on bare variables. Mirrors
-`PidginStore::apply`. -/
+unfolding saturated combinators only on bare variables. -/
 def apply {n : Nat} (f a : Value n) : Value n := (applyCore f a).val
 
 /-- Reify a `Value` to a `LambdaKappa` term by eta-expanding unsaturated
-combinators with fresh variables. Mirrors `PidginStore::reify`. -/
+combinators with fresh variables. -/
 def reify {n : Nat} (v : Value n) : LambdaKappa n := reifyCore v
 
-/-- Unfold a saturated combinator call. Mirrors `PidginStore::saturate`. -/
+/-- Unfold a saturated combinator call. -/
 def saturate {n : Nat} : Saturated n → Value n
   | .i x => x
   | .k x _ => x
@@ -699,8 +695,7 @@ theorem apply_of_missing_one_nonvar {n : Nat} {f a : Value n}
     reify (.combJ1 x) = eagerLam (joinConstants (reify (x.rename Fin.succ)) (.var 0)) := by
   rw [reify, reifyCore.eq_def]; rfl
 
-/-- Evaluate a pure Pidgin term to a partial-application `Value`. Mirrors
-`PidginStore::eval_impl`. -/
+/-- Evaluate a pure Pidgin term to a partial-application `Value`. -/
 def eval {n : Nat} : Pidgin n → Value n
   | .var v => .term (.var v)
   | .top => .term .top
@@ -719,8 +714,7 @@ def eval {n : Nat} : Pidgin n → Value n
   | .subs lhs rhs => .combS2 (eval lhs) (eval rhs)
   | .join lhs rhs => .term (joinConstants (reify (eval lhs)) (reify (eval rhs)))
 
-/-- Read back a pure Pidgin term into `LambdaKappa`. Mirrors
-`PidginStore::to_term`. -/
+/-- Read back a pure Pidgin term into `LambdaKappa`. -/
 def toTerm {n : Nat} (p : Pidgin n) : LambdaKappa n :=
   reify (eval p)
 

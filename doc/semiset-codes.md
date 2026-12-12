@@ -251,12 +251,10 @@ query for one spelling alone. For pure tests,
 likewise works on nonempty sound samples, including when one passing
 input exposes an error and another exposes a failure.
 
-Use `enum_map`, `enum_map2`, `enum_filter` and `enum_bind` in
-`../pomagma-private/pomagma/examples/skj_test.py` and `test_enum_ops`
-in `skja_test.py` as examples of the programming idiom. Check which
-maps and predicates respect the quotient. Applying one consumer twice
-to its bound spelling shares that choice. Traversing the same semiset
-twice as in `enum_map2` permits two independent choices.
+For maps, filters and dependent unions, check which functions and
+predicates respect the quotient. Applying a function to the same bound
+spelling twice shares that choice. Traversing the same semiset twice
+to supply two arguments permits independent choices.
 
 ### Learning from a growing theory
 

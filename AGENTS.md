@@ -51,6 +51,12 @@
 
 ## Verify, record, and commit
 
+- This repository is public. Review the staged diff and commit message
+  for private project names, source paths, implementation identifiers
+  and internal document references. Describe the mathematical operation
+  or cite a public source instead. Check for likely leaks with
+  `git diff --cached -G '([A-Z][[:alnum:]]*Store|[-]private/|[.](cpp|hpp)\b)'`
+  and review any matches before committing.
 - Iterate with `lake build Hstar.ModuleName`; plain `lake env lean` does not
   rebuild imported modules. Keep warnings as errors; use no `sorry`, added
   calculus axioms, or unchecked shortcuts.

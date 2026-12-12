@@ -22,6 +22,25 @@ language, candidate laws and cost criteria.
   Seek a countermodel or derive the missing clause without assuming
   that a candidate already contains a correct spelling.
 
+## Implicit observability
+
+Follow the [research programme](implicit-observability.md#research-programme)
+for proof sketches and references.
+
+- **O1. Diagonal argument.** Rule out a hyperarithmetical universal
+  positive test for a language deciding every hyperarithmetical set.
+- **O2. Implicit definition.** Characterize hyperarithmetical sets by
+  agreement of arithmetical solutions on one component. Instantiate
+  this with closed comparison tables and total Boolean programs.
+- **O3. Support.** For each total Boolean program find a hyperarithmetical
+  subtable preserving its exact denotation simultaneously on all inputs.
+- **O4. Boundedness.** Bound the stages needed by one total experiment
+  by a single computable ordinal.
+- **O5. Minimality.** Isolate comparison laws forcing uniform induction
+  over computable trees and hence coanalytic hardness.
+- **O6. Learning.** Characterize the power of explicit learning protocols
+  and derive sound finite inference and reduction rules.
+
 ## A simpler recursive definition of A
 
 **AS3 (field test by projection).** `ASimpleIdentity.term_eq_A` proves the

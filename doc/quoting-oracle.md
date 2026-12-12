@@ -96,6 +96,10 @@ recursive unfolding equation for the least fixed point within closures.
 
 ## Logical strength
 
+See [Implicit observability and QLESS](implicit-observability.md) for
+the proposed scientific interpretation, its limits and the open question
+of how much oracle evidence each total experiment needs.
+
 The numerical comparison table is complete for lightface Pi-1-1
 predicates. These are predicates of a natural number defined by a
 universal sequence quantifier followed by numerical arithmetic, with

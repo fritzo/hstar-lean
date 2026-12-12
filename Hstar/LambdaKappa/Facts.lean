@@ -41,7 +41,7 @@ open Observation (Behavior)
 /-! ## Fact tables and fact-aware eager construction -/
 
 /-- Constructor-keyed fact table consulted at suspended or normal constructor
-calls, mirroring the cached E-node tables in `AffineStore`. -/
+calls. -/
 structure FactTable where
   app : {n : Nat} → LambdaKappa n → LambdaKappa n → Option (LambdaKappa n)
   kon : {n : Nat} → LambdaKappa n → Option (LambdaKappa n)

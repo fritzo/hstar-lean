@@ -82,7 +82,8 @@ where `env` assigns a behavior to each free index.
   and step (`FueledStepWithFacts.cost_pos_after_build_atoms`).
   [Constructor facts](../Hstar/LambdaKappa/Facts.lean)
 - `Pidgin`, `toPidgin`, `convert`, and the partial-application readback
-  `toTerm` model `PidginStore` on the pure `{TOP, BOT, I, K, B, C, W, S, J}`
+  `toTerm` implement bracket abstraction and readback on the pure
+  `{TOP, BOT, I, K, B, C, W, S, J}`
   plus `COMP`/`TRAN`/`SUBS` basis. `denote_roundtrip` proves semantic
   soundness. `toTerm_convert_toPidgin_of_isEagerNormal` and
   `toTerm_convert_toPidgin_atomsOnly` prove exact 1:1 round-trip for eager

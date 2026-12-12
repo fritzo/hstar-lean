@@ -1,7 +1,6 @@
 # Discovering sequents for quotation and comparison
 
-This is a research programme for Lean. The intended applications are
-Pomagma's E-graph inference engine and its AffineStore reducer. The
+We seek rules for E-graph saturation and term reduction. The
 checked results below concern denotations. The [open milestones](todo.md#extensional-quotation-and-comparison)
 concern their use in inference and reduction.
 
@@ -15,8 +14,8 @@ performance of an implementation are four different claims.
 
 ## What counts as a rule
 
-Use **sequent** for the source language in Pomagma's query compiler
-design. For example, with atomic statements `A`, `B`, `C` and `D`,
+A **sequent** relates a list of antecedents to a list of succedents.
+For example, with atomic statements `A`, `B`, `C` and `D`,
 
 ```text
 A, B |- C, D
@@ -49,10 +48,9 @@ do not implement arbitrary reasoning by cases.
   **disjunction** of `NLESS x y` and `NLESS y x`. Either suffices as a
   premise. As a conclusion neither direction can be selected without
   further evidence. Distinct E-class identifiers supply no such evidence.
-- For ordinary named relations the compiler looks for a matching
-  complementary symbol of the same arity. A missing complement can block
-  a direction. `NONEGATE` suppresses contrapositive negation. Target
-  support and simplification also affect the rules emitted.
+- A contrapositive direction requires an expressible complement for
+  each atom it negates. If a relation has no such complement, omit
+  directions requiring it.
 
 For example, suppose `q(x)` is the full name of `x`. The contrapositive
 of equality reflection for code order gives the source sequent
@@ -221,7 +219,7 @@ replacing that next table by the current one.
   the primitive combinators `S` and `K`. Their join lies below the
   join of the two constant results but below neither result alone.
 
-An E-graph can propagate in several directions. For AffineStore, look
+An E-graph can propagate in several directions. For term reduction, look
 for a directed rewrite that removes a query or a constructor, preserves
 the specified observations and avoids duplicating work. A law proved
 only for closed pure arguments needs a separate justification for
@@ -243,25 +241,11 @@ query must all remain distinct from a proof of failure.
    term creation. Prefer at most two free variables and avoid new binary
    tables. A curried constant still costs application entries.
 4. For an unconditional `EQUAL` or `LESS` fact with ordinary combinator
-   variables, consider `ABSTRACT`. It produces one bracket abstraction
-   per variable, each with one fewer free variable. Check the resulting
+   variables, try bracket abstraction over each variable in turn.
+   Each resulting rule has one fewer free variable. Check the resulting
    rules individually. Adding a guard can lose automatic ground facts
    and equation export. Compare compiled consequences as well as arity.
 5. Leave actual performance claims to downstream measurements. Compare
    unresolved ordered pairs, useful merges, application entries, peak
    memory and reduction work at a fixed workload. Keep a small failing
    example whenever a change breaks soundness or loses a derivation.
-
-## Companion sources
-
-Paths below are relative to the sibling checkout `../pomagma-private`.
-The compiler details above describe the inspected implementation.
-
-- `doc/query_compiler_design.md`, especially “Logic Programming Language”,
-  and `pomagma/compiler/{sequents,expressions,completion,sugar}.py` for
-  normalization, partial negation, simplification and abstraction.
-- `pomagma/theory/{a,types}.theory` for precedents. Compare the direct
-  generators with the earlier certificates in the December 6, 2026 entry
-  of `doc/debugging_incompleteness.md`.
-- `doc/debugging_inconsistency.md` for regressions involving finite
-  reduction budgets, deferred joins and the orientation of recursion.
