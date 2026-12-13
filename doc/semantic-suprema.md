@@ -90,7 +90,10 @@ repository's effective well-founded-tree normal form with an already
 proved complete coanalytic predicate. The comparison table enters as
 a source of reductions in the proof, never as an argument to F.
 
-The observations here are **nonbottom tests**. For exact I/BOT answers
+The original proof used nonbottom tests. The stronger
+`Cuts.inductive_exact` now gives exact I/BOT answers on the same probes.
+See [Semantic induction](semantic-induction.md) for the proof, the additive
+BOOX realization and the matching upper bound. Independently,
 [Accessible](../Hstar/Oracle/Accessible.lean) gives the narrower
 `Dynamics.accessible`, the join of the accessible vertices of two
 synchronously advanced fields with a pure edge test. See `Cuts.observe`

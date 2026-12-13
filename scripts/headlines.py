@@ -15,6 +15,8 @@ OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
     ("Semantic tests and suprema", [
+        "Hstar.Observation.Completion.Reach.stage_iff",
+        "Hstar.Observation.Completion.Reach.full",
         "Hstar.Observation.Completion.universal_allNum",
         "Hstar.Observation.Completion.universal_bind",
         "Hstar.Observation.Completion.Universal.to_sketch",

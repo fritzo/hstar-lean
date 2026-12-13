@@ -16,6 +16,35 @@ section
 local notation "TOP" => Top.top
 
 /--
+info: @Hstar.Observation.Completion.Reach.stage_iff : ∀ {e : Hstar.Observation.Behavior} {r : ℕ → ℕ → Prop},
+  Hstar.QLess.Trees.ComputesChild e r →
+    ∀ (o : Ordinal.{0}) (n : ℕ),
+      Hstar.Observation.Completion.embed (Hstar.PartrecCompiler.num n).box ≤
+          Hstar.Observation.Completion.Reach.stage e o ↔
+        ∃ (h : Acc r n), h.rank < o
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reach.stage_iff
+/--
+info: 'Hstar.Observation.Completion.Reach.stage_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reach.stage_iff
+/--
+info: @Hstar.Observation.Completion.Reach.full : ∀ {e : Hstar.Observation.Behavior} {r : ℕ → ℕ → Prop},
+  Hstar.QLess.Trees.ComputesChild e r →
+    PrimrecRel r →
+      Hstar.Observation.Completion.Reach.stage e Hstar.QLess.cutoff =
+        Hstar.Observation.Completion.wellFoundedPart (Hstar.Observation.Completion.Reach.transition e)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reach.full
+/--
+info: 'Hstar.Observation.Completion.Reach.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reach.full
+/--
 info: Hstar.Observation.Completion.universal_allNum : Hstar.Observation.Completion.AllNum.oracle.Universal
 -/
 #guard_msgs in

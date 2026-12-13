@@ -434,6 +434,7 @@ public import Hstar.Oracle.Quoting
 public import Hstar.Oracle.QuotingObstructions
 public import Hstar.Oracle.Ranking
 public import Hstar.Oracle.RankingOracle
+public import Hstar.Oracle.ReachStage
 public import Hstar.Oracle.Refutation
 public import Hstar.Oracle.Representation
 public import Hstar.Oracle.Residual
