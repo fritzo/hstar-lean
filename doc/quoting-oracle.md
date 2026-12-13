@@ -64,6 +64,14 @@ For eliminating queries after shared substitutions, see
   returns `SEMI` values, and is invariant under `CODE`. Allowing the oracle
   on the left yields a diagonal obstruction with no fixed point
   (`unstratifiedStep_ne`).
+- **Completed semiset oracles (`Hstar/Pomagma/CompletedOracle.lean`):**
+  Wraps `QLess` for boxed semisets (`Semiset.name`) with `CODE` on both inputs
+  and `SEMI` on output (`wrapOracle`). Exposes two `Closed` (`OTerm`) constants:
+  flat `Completed.qless` (`QLESS {a} {b} = [a <= b]` for `SKJDefinable a, b`)
+  and recursive `Completed.oless` (`OLESS {a} {m} = [a <= m OLESS]` via
+  `denote_fixTerm`, so `m` receives the same semiset oracle `OLESS`), with
+  `qless_eq_oless_k`, `SEMI`-typing, `CODE`-invariance, strictness, pair-clash,
+  and diagonal non-SKJ-definability proofs.
 - **Theory transfer (`Hstar/Oracle/Transfer.lean`):** Instance-wise
   identities, pointwise extensionality, BOT and TOP reflection, and
   least-fixed-point induction hold for terms using a completed constant.
