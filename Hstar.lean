@@ -373,6 +373,7 @@ public import Hstar.Oracle.AllNum
 public import Hstar.Oracle.AllNumExact
 public import Hstar.Oracle.AllNumLower
 public import Hstar.Oracle.AllNumUpper
+public import Hstar.Oracle.Arena
 public import Hstar.Oracle.ArithmeticFormula
 public import Hstar.Oracle.ArithmeticWitness
 public import Hstar.Oracle.Bind
@@ -453,6 +454,8 @@ public import Hstar.Oracle.ResidualStage
 public import Hstar.Oracle.Saturation
 public import Hstar.Oracle.ScottCode
 public import Hstar.Oracle.ScottEnum
+public import Hstar.Oracle.ScottGame
+public import Hstar.Oracle.ScottRules
 public import Hstar.Oracle.ScottSyntax
 public import Hstar.Oracle.ScottTree
 public import Hstar.Oracle.Selection

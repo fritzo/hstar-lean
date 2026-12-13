@@ -16,6 +16,200 @@ section
 local notation "TOP" => Top.top
 
 /--
+info: Hstar.Observation.Completion.Structural.maximal : ∀ (t : Hstar.Term) {x : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.embed (Hstar.ScottTree.tree t) ≤ x →
+    (Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.CODE).app x =
+        Hstar.Observation.Completion.embed (Hstar.ScottTree.tree t) ∨
+      (Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.CODE).app x =
+        Hstar.Observation.Completion.embed TOP
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Structural.maximal
+/--
+info: 'Hstar.Observation.Completion.Structural.maximal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Structural.maximal
+/--
+info: Hstar.Observation.Completion.Structural.ask_code : ∀ (t : Hstar.Term),
+  Hstar.Observation.Completion.Structural.ask.app (Hstar.Observation.Completion.embed (Hstar.ScottTree.tree t)) =
+    if Hstar.Observation.Completion.embed (Hstar.ScottTree.tree t).box ≤ Hstar.Observation.Completion.Structural.M then
+      Hstar.Observation.Completion.embed Hstar.Plotkin.idB
+    else Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Structural.ask_code
+/--
+info: 'Hstar.Observation.Completion.Structural.ask_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Structural.ask_code
+/--
+info: Hstar.Observation.Completion.Structural.game_rule : ∀ (x : Hstar.Observation.Completion),
+  x ≤ Hstar.Observation.Completion.Structural.M ↔
+    ((Hstar.Observation.Completion.embed Hstar.Observation.Behavior.rawBoox).app x).app
+        (Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.r) ≤
+      Hstar.Observation.Completion.Structural.ME
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Structural.game_rule
+/--
+info: 'Hstar.Observation.Completion.Structural.game_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Structural.game_rule
+/--
+info: Hstar.Observation.Completion.Structural.boxed : ∀ (x : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.box)).app x ≤
+      Hstar.Observation.Completion.Structural.M ↔
+    (Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.r).app x ≤
+      Hstar.Observation.Completion.Structural.ME
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Structural.boxed
+/--
+info: 'Hstar.Observation.Completion.Structural.boxed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Structural.boxed
+/--
+info: Hstar.Observation.Completion.Structural.game_sharp : ∀ (o : Ordinal.{0}),
+  Hstar.Observation.Completion.Structural.arena.gameStage o = Hstar.Observation.Completion.Structural.M ↔
+    Hstar.QLess.cutoff ≤ o
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Structural.game_sharp
+/--
+info: 'Hstar.Observation.Completion.Structural.game_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Structural.game_sharp
+/--
+info: Hstar.Observation.Completion.Structural.game_universal : Hstar.Observation.Completion.Structural.M.Universal
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Structural.game_universal
+/--
+info: 'Hstar.Observation.Completion.Structural.game_universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Structural.game_universal
+/--
+info: Hstar.Observation.Completion.Structural.ask_universal : Hstar.Observation.Completion.Structural.ask.Universal
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Structural.ask_universal
+/--
+info: 'Hstar.Observation.Completion.Structural.ask_universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Structural.ask_universal
+/--
+info: Hstar.Observation.Completion.Structural.membership : ∀ (x : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.box)).app x ≤
+      Hstar.Observation.Completion.Structural.M ↔
+    Hstar.Observation.Completion.Structural.ask.app x =
+        (Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.valid).app x ∧
+      Hstar.Observation.Completion.Structural.ask.app x ≤ Hstar.Observation.Completion.embed Hstar.Plotkin.idB
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Structural.membership
+/--
+info: 'Hstar.Observation.Completion.Structural.membership' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Structural.membership
+/--
+info: Hstar.Observation.Completion.Structural.map_cast : ∀ (f : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Structural.M.app
+      (f.comp (Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.CODE)) =
+    Hstar.Observation.Completion.Structural.M.app f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Structural.map_cast
+/--
+info: 'Hstar.Observation.Completion.Structural.map_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Structural.map_cast
+/--
+info: @Hstar.Observation.Completion.Structural.r_reject : ∀ {x : Hstar.Observation.Completion},
+  ¬x ≤ Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.envelope →
+    (Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.r).app x =
+      Hstar.Observation.Completion.embed TOP
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Structural.r_reject
+/--
+info: 'Hstar.Observation.Completion.Structural.r_reject' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Structural.r_reject
+/--
+info: @Hstar.Observation.Completion.Structural.r_output_reject : ∀ {x : Hstar.Observation.Completion},
+  ¬(Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.runCode).app x ≤
+        Hstar.Observation.Completion.embed TOP.box →
+    (Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.r).app x =
+      Hstar.Observation.Completion.embed TOP
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Structural.r_output_reject
+/--
+info: 'Hstar.Observation.Completion.Structural.r_output_reject' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Structural.r_output_reject
+/--
+info: Hstar.Observation.Completion.Structural.m_envelope : Hstar.Observation.Completion.Structural.M ≤
+  Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.envelope.box
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Structural.m_envelope
+/--
+info: 'Hstar.Observation.Completion.Structural.m_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Structural.m_envelope
+/--
+info: Hstar.Observation.Completion.Structural.me_envelope : Hstar.Observation.Completion.Structural.ME ≤
+  Hstar.Observation.Completion.embed
+    (Hstar.Algebra.pair Hstar.Observation.Completion.Structural.envelope
+        Hstar.Observation.Completion.Structural.envelope).box
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Structural.me_envelope
+/--
+info: 'Hstar.Observation.Completion.Structural.me_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Structural.me_envelope
+/--
+info: Hstar.Observation.Completion.Structural.me_additive : Hstar.Observation.Completion.Structural.ME.Additive
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Structural.me_additive
+/--
+info: 'Hstar.Observation.Completion.Structural.me_additive' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Structural.me_additive
+/--
+info: Hstar.Observation.Completion.Structural.all_code : ∀ (t : Hstar.Term) (f : Hstar.Observation.Behavior),
+  Hstar.Algebra.denote t = Hstar.ScottTree.enumCode.app (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.box) f) →
+    (Hstar.Observation.Completion.Structural.ask.app (Hstar.Observation.Completion.embed (Hstar.ScottTree.tree t)) =
+        Hstar.Observation.Completion.embed Hstar.Plotkin.idB ↔
+      ∀ (u : Hstar.Term),
+        Hstar.Observation.Completion.embed (f.app (Hstar.ScottTree.tree u)).box ≤
+          Hstar.Observation.Completion.Structural.ME)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Structural.all_code
+/--
+info: 'Hstar.Observation.Completion.Structural.all_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Structural.all_code
+/--
 info: Hstar.Observation.Completion.Structural.total_iff : ∀ (x : Hstar.Observation.Completion),
   (Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.CODE).app x = x ∧
       (Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.check).app x =
@@ -103,18 +297,18 @@ info: 'Hstar.ScottTree.enum_le' depends on axioms: [propext, Classical.choice, Q
 #guard_msgs in
 #print axioms Hstar.ScottTree.enum_le
 /--
-info: Hstar.Observation.Completion.GoalCode.game_boox : ∀ (d : Hstar.Observation.Completion.GoalCode),
+info: Hstar.Observation.Completion.Arena.game_boox : ∀ (d : Hstar.Observation.Completion.Arena),
   (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.rawBoox).app d.game = d.game
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.game_boox
+#check @Hstar.Observation.Completion.Arena.game_boox
 /--
-info: 'Hstar.Observation.Completion.GoalCode.game_boox' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.game_boox' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.game_boox
+#print axioms Hstar.Observation.Completion.Arena.game_boox
 /--
-info: Hstar.Observation.Completion.GoalCode.game_rule : ∀ (d : Hstar.Observation.Completion.GoalCode)
+info: Hstar.Observation.Completion.Arena.game_rule : ∀ (d : Hstar.Observation.Completion.Arena)
   (y : Hstar.Observation.Completion),
   y ≤ d.game ↔
     ((Hstar.Observation.Completion.embed Hstar.Observation.Behavior.rawBoox).app y).app
@@ -122,161 +316,161 @@ info: Hstar.Observation.Completion.GoalCode.game_rule : ∀ (d : Hstar.Observati
       d.game.app (Hstar.Observation.Completion.embed d.extend)
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.game_rule
+#check @Hstar.Observation.Completion.Arena.game_rule
 /--
-info: 'Hstar.Observation.Completion.GoalCode.game_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.game_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.game_rule
+#print axioms Hstar.Observation.Completion.Arena.game_rule
 /--
-info: Hstar.Observation.Completion.GoalCode.game_boxed : ∀ (d : Hstar.Observation.Completion.GoalCode)
+info: Hstar.Observation.Completion.Arena.game_boxed : ∀ (d : Hstar.Observation.Completion.Arena)
   (x : Hstar.Observation.Completion),
   (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.box)).app x ≤ d.game ↔
     (Hstar.Observation.Completion.embed d.transition).app x ≤ d.game.app (Hstar.Observation.Completion.embed d.extend)
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.game_boxed
+#check @Hstar.Observation.Completion.Arena.game_boxed
 /--
-info: 'Hstar.Observation.Completion.GoalCode.game_boxed' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.game_boxed' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.game_boxed
+#print axioms Hstar.Observation.Completion.Arena.game_boxed
 /--
-info: Hstar.Observation.Completion.GoalCode.game_ground : ∀ (d : Hstar.Observation.Completion.GoalCode),
+info: Hstar.Observation.Completion.Arena.game_ground : ∀ (d : Hstar.Observation.Completion.Arena),
   d.game.app (Hstar.Observation.Completion.embed d.transition) ≤
     d.game.app (Hstar.Observation.Completion.embed d.extend)
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.game_ground
+#check @Hstar.Observation.Completion.Arena.game_ground
 /--
-info: 'Hstar.Observation.Completion.GoalCode.game_ground' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.game_ground' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.game_ground
+#print axioms Hstar.Observation.Completion.Arena.game_ground
 /--
-info: Hstar.Observation.Completion.GoalCode.ask_clash : ∀ (d : Hstar.Observation.Completion.GoalCode) {t u : Hstar.Term},
+info: Hstar.Observation.Completion.Arena.ask_clash : ∀ (d : Hstar.Observation.Completion.Arena) {t u : Hstar.Term},
   t ≠ u →
     d.ask.app (Hstar.Observation.Completion.embed (d.code t) ⊔ Hstar.Observation.Completion.embed (d.code u)) =
       Hstar.Observation.Completion.embed TOP
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.ask_clash
+#check @Hstar.Observation.Completion.Arena.ask_clash
 /--
-info: 'Hstar.Observation.Completion.GoalCode.ask_clash' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.ask_clash' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.ask_clash
+#print axioms Hstar.Observation.Completion.Arena.ask_clash
 /--
-info: Hstar.Observation.Completion.GoalCode.ask_bot : ∀ (d : Hstar.Observation.Completion.GoalCode),
+info: Hstar.Observation.Completion.Arena.ask_bot : ∀ (d : Hstar.Observation.Completion.Arena),
   d.ask.app (Hstar.Observation.Completion.embed ⊥) = Hstar.Observation.Completion.embed ⊥
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.ask_bot
+#check @Hstar.Observation.Completion.Arena.ask_bot
 /--
-info: 'Hstar.Observation.Completion.GoalCode.ask_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.ask_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.ask_bot
+#print axioms Hstar.Observation.Completion.Arena.ask_bot
 /--
-info: Hstar.Observation.Completion.GoalCode.verdict_iff : ∀ (d : Hstar.Observation.Completion.GoalCode) (t : Hstar.Term),
+info: Hstar.Observation.Completion.Arena.verdict_iff : ∀ (d : Hstar.Observation.Completion.Arena) (t : Hstar.Term),
   d.verdict t = Hstar.Observation.Completion.embed Hstar.Plotkin.idB ↔
     Hstar.Observation.Completion.embed (Hstar.Algebra.denote t) ≤
       (Hstar.Observation.Completion.embed d.choice).app d.game
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.verdict_iff
+#check @Hstar.Observation.Completion.Arena.verdict_iff
 /--
-info: 'Hstar.Observation.Completion.GoalCode.verdict_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.verdict_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.verdict_iff
+#print axioms Hstar.Observation.Completion.Arena.verdict_iff
 /--
-info: Hstar.Observation.Completion.GoalCode.leaf : ∀ (d : Hstar.Observation.Completion.GoalCode),
+info: Hstar.Observation.Completion.Arena.leaf : ∀ (d : Hstar.Observation.Completion.Arena),
   d.verdict Hstar.Term.bottom = Hstar.Observation.Completion.embed Hstar.Plotkin.idB
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.leaf
+#check @Hstar.Observation.Completion.Arena.leaf
 /--
-info: 'Hstar.Observation.Completion.GoalCode.leaf' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.leaf' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.leaf
+#print axioms Hstar.Observation.Completion.Arena.leaf
 /--
-info: Hstar.Observation.Completion.GoalCode.contradiction : ∀ (d : Hstar.Observation.Completion.GoalCode),
+info: Hstar.Observation.Completion.Arena.contradiction : ∀ (d : Hstar.Observation.Completion.Arena),
   d.verdict Hstar.Term.top = Hstar.Observation.Completion.embed ⊥
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.contradiction
+#check @Hstar.Observation.Completion.Arena.contradiction
 /--
-info: 'Hstar.Observation.Completion.GoalCode.contradiction' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.contradiction' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.contradiction
+#print axioms Hstar.Observation.Completion.Arena.contradiction
 /--
-info: Hstar.Observation.Completion.GoalCode.both : ∀ (d : Hstar.Observation.Completion.GoalCode) (t u : Hstar.Term),
+info: Hstar.Observation.Completion.Arena.both : ∀ (d : Hstar.Observation.Completion.Arena) (t u : Hstar.Term),
   d.verdict ((Hstar.Term.j.app t).app u) = (d.verdict t).app (d.verdict u)
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.both
+#check @Hstar.Observation.Completion.Arena.both
 /--
-info: 'Hstar.Observation.Completion.GoalCode.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.both' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.both
+#print axioms Hstar.Observation.Completion.Arena.both
 /--
-info: Hstar.Observation.Completion.GoalCode.either_way : ∀ (d : Hstar.Observation.Completion.GoalCode) (t u : Hstar.Term),
+info: Hstar.Observation.Completion.Arena.either_way : ∀ (d : Hstar.Observation.Completion.Arena) (t u : Hstar.Term),
   d.verdict (d.alternative t u) = d.verdict t ⊔ d.verdict u
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.either_way
+#check @Hstar.Observation.Completion.Arena.either_way
 /--
-info: 'Hstar.Observation.Completion.GoalCode.either_way' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.either_way' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.either_way
+#print axioms Hstar.Observation.Completion.Arena.either_way
 /--
-info: Hstar.Observation.Completion.GoalCode.ask_universal : ∀ (d : Hstar.Observation.Completion.GoalCode), d.ask.Universal
+info: Hstar.Observation.Completion.Arena.ask_universal : ∀ (d : Hstar.Observation.Completion.Arena), d.ask.Universal
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.ask_universal
+#check @Hstar.Observation.Completion.Arena.ask_universal
 /--
-info: 'Hstar.Observation.Completion.GoalCode.ask_universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.ask_universal' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.ask_universal
+#print axioms Hstar.Observation.Completion.Arena.ask_universal
 /--
-info: Hstar.Observation.Completion.GoalCode.loop_eq : ∀ (d : Hstar.Observation.Completion.GoalCode),
+info: Hstar.Observation.Completion.Arena.loop_eq : ∀ (d : Hstar.Observation.Completion.Arena),
   Hstar.Observation.Completion.embed (Hstar.Algebra.denote d.loop) = d.fork d.loop d.loop
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.loop_eq
+#check @Hstar.Observation.Completion.Arena.loop_eq
 /--
-info: 'Hstar.Observation.Completion.GoalCode.loop_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.loop_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.loop_eq
+#print axioms Hstar.Observation.Completion.Arena.loop_eq
 /--
-info: Hstar.Observation.Completion.GoalCode.loop_loses : ∀ (d : Hstar.Observation.Completion.GoalCode),
+info: Hstar.Observation.Completion.Arena.loop_loses : ∀ (d : Hstar.Observation.Completion.Arena),
   d.verdict d.loop = Hstar.Observation.Completion.embed ⊥
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.loop_loses
+#check @Hstar.Observation.Completion.Arena.loop_loses
 /--
-info: 'Hstar.Observation.Completion.GoalCode.loop_loses' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.loop_loses' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.loop_loses
+#print axioms Hstar.Observation.Completion.Arena.loop_loses
 /--
-info: Hstar.Observation.Completion.GoalCode.game_sharp : ∀ (d : Hstar.Observation.Completion.GoalCode) (o : Ordinal.{0}),
+info: Hstar.Observation.Completion.Arena.game_sharp : ∀ (d : Hstar.Observation.Completion.Arena) (o : Ordinal.{0}),
   d.gameStage o = d.game ↔ Hstar.QLess.cutoff ≤ o
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.game_sharp
+#check @Hstar.Observation.Completion.Arena.game_sharp
 /--
-info: 'Hstar.Observation.Completion.GoalCode.game_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.game_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.game_sharp
+#print axioms Hstar.Observation.Completion.Arena.game_sharp
 /--
 info: Hstar.Observation.Completion.ResidualStage.full_callback : ∀ (f c : Hstar.Observation.Behavior),
   Hstar.Observation.Completion.ResidualStage.rounds (Hstar.Observation.Completion.embed f)
@@ -291,58 +485,58 @@ info: 'Hstar.Observation.Completion.ResidualStage.full_callback' depends on axio
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.ResidualStage.full_callback
 /--
-info: Hstar.Observation.Completion.GoalCode.ask_semi : ∀ (d : Hstar.Observation.Completion.GoalCode)
+info: Hstar.Observation.Completion.Arena.ask_semi : ∀ (d : Hstar.Observation.Completion.Arena)
   (x : Hstar.Observation.Completion),
   (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.rawSemi).app (d.ask.app x) = d.ask.app x
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.ask_semi
+#check @Hstar.Observation.Completion.Arena.ask_semi
 /--
-info: 'Hstar.Observation.Completion.GoalCode.ask_semi' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.ask_semi' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.ask_semi
+#print axioms Hstar.Observation.Completion.Arena.ask_semi
 /--
-info: Hstar.Observation.Completion.GoalCode.ask_code : ∀ (d : Hstar.Observation.Completion.GoalCode) (t : Hstar.Term),
+info: Hstar.Observation.Completion.Arena.ask_code : ∀ (d : Hstar.Observation.Completion.Arena) (t : Hstar.Term),
   d.ask.app (Hstar.Observation.Completion.embed (d.code t)) =
     if Hstar.Observation.Completion.embed (d.code t).box ≤ d.game then
       Hstar.Observation.Completion.embed Hstar.Plotkin.idB
     else Hstar.Observation.Completion.embed ⊥
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.ask_code
+#check @Hstar.Observation.Completion.Arena.ask_code
 /--
-info: 'Hstar.Observation.Completion.GoalCode.ask_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.ask_code' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.ask_code
+#print axioms Hstar.Observation.Completion.Arena.ask_code
 /--
-info: Hstar.Observation.Completion.GoalCode.game_additive : ∀ (d : Hstar.Observation.Completion.GoalCode), d.game.Additive
+info: Hstar.Observation.Completion.Arena.game_additive : ∀ (d : Hstar.Observation.Completion.Arena), d.game.Additive
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.game_additive
+#check @Hstar.Observation.Completion.Arena.game_additive
 /--
-info: 'Hstar.Observation.Completion.GoalCode.game_additive' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.game_additive' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.game_additive
+#print axioms Hstar.Observation.Completion.Arena.game_additive
 /--
-info: Hstar.Observation.Completion.GoalCode.clause_iff : ∀ (d : Hstar.Observation.Completion.GoalCode) (t u : Hstar.Term),
+info: Hstar.Observation.Completion.Arena.clause_iff : ∀ (d : Hstar.Observation.Completion.Arena) (t u : Hstar.Term),
   d.clause.app (Hstar.Observation.Completion.embed (Hstar.Algebra.pair (d.code t) (d.code u))) =
       Hstar.Observation.Completion.embed Hstar.Plotkin.idB ↔
     d.fork t u ≤ (Hstar.Observation.Completion.embed d.choice).app d.game
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.clause_iff
+#check @Hstar.Observation.Completion.Arena.clause_iff
 /--
-info: 'Hstar.Observation.Completion.GoalCode.clause_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.clause_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.clause_iff
+#print axioms Hstar.Observation.Completion.Arena.clause_iff
 /--
-info: Hstar.Observation.Completion.GoalCode.game_all_num : ∀ (d : Hstar.Observation.Completion.GoalCode) (t : Hstar.Term)
+info: Hstar.Observation.Completion.Arena.game_all_num : ∀ (d : Hstar.Observation.Completion.Arena) (t : Hstar.Term)
   (f : Hstar.Observation.Behavior),
-  Hstar.Algebra.denote t = Hstar.Observation.Completion.GoalCode.obligations f →
+  Hstar.Algebra.denote t = Hstar.Observation.Completion.Arena.obligations f →
     (∀ (n : ℕ), ∃ a b, f.app (Hstar.PartrecCompiler.num n) = Hstar.Algebra.pair (d.code a) (d.code b)) →
       (d.ask.app (Hstar.Observation.Completion.embed (d.code t)) =
           Hstar.Observation.Completion.embed Hstar.Plotkin.idB ↔
@@ -353,12 +547,12 @@ info: Hstar.Observation.Completion.GoalCode.game_all_num : ∀ (d : Hstar.Observ
               (Hstar.Observation.Completion.embed Hstar.TestingLogic.Testable.natType)))
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.game_all_num
+#check @Hstar.Observation.Completion.Arena.game_all_num
 /--
-info: 'Hstar.Observation.Completion.GoalCode.game_all_num' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.game_all_num' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.game_all_num
+#print axioms Hstar.Observation.Completion.Arena.game_all_num
 /--
 info: Hstar.Observation.Completion.GoalCode.Church.false_leaf : Hstar.Observation.Completion.GoalCode.Church.index.app
       Hstar.Observation.Completion.GoalCode.Church.forged =
@@ -405,115 +599,115 @@ info: 'Hstar.Observation.Completion.GoalCode.Church.larger_fixed' depends on axi
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.GoalCode.Church.larger_fixed
 /--
-info: Hstar.Observation.Completion.GoalCode.game_reflect : ∀ (d : Hstar.Observation.Completion.GoalCode)
+info: Hstar.Observation.Completion.Arena.game_reflect : ∀ (d : Hstar.Observation.Completion.Arena)
   (y : Hstar.Observation.Completion),
   y ≤ d.game ↔
     (Hstar.Observation.Completion.embed (Hstar.Observation.Completion.bind d.transition)).app y ≤
       d.game.app (Hstar.Observation.Completion.embed d.extend)
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.game_reflect
+#check @Hstar.Observation.Completion.Arena.game_reflect
 /--
-info: 'Hstar.Observation.Completion.GoalCode.game_reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.game_reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.game_reflect
+#print axioms Hstar.Observation.Completion.Arena.game_reflect
 /--
-info: Hstar.Observation.Completion.GoalCode.game_box : ∀ (d : Hstar.Observation.Completion.GoalCode)
+info: Hstar.Observation.Completion.Arena.game_box : ∀ (d : Hstar.Observation.Completion.Arena)
   (x : Hstar.Observation.Behavior), Hstar.Observation.Completion.embed x.box ≤ d.game ↔ d.won x
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.game_box
+#check @Hstar.Observation.Completion.Arena.game_box
 /--
-info: 'Hstar.Observation.Completion.GoalCode.game_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.game_box' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.game_box
+#print axioms Hstar.Observation.Completion.Arena.game_box
 /--
-info: Hstar.Observation.Completion.GoalCode.game_eval : ∀ (d : Hstar.Observation.Completion.GoalCode) (t : Hstar.Term),
+info: Hstar.Observation.Completion.Arena.game_eval : ∀ (d : Hstar.Observation.Completion.Arena) (t : Hstar.Term),
   Hstar.Observation.Completion.embed (d.code t).box ≤ d.game ↔
     Hstar.Observation.Completion.embed (Hstar.Algebra.denote t) ≤
       (Hstar.Observation.Completion.embed d.choice).app d.game
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.game_eval
+#check @Hstar.Observation.Completion.Arena.game_eval
 /--
-info: 'Hstar.Observation.Completion.GoalCode.game_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.game_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.game_eval
+#print axioms Hstar.Observation.Completion.Arena.game_eval
 /--
-info: Hstar.Observation.Completion.GoalCode.fork_iff : ∀ (d : Hstar.Observation.Completion.GoalCode) (t u : Hstar.Term),
+info: Hstar.Observation.Completion.Arena.fork_iff : ∀ (d : Hstar.Observation.Completion.Arena) (t u : Hstar.Term),
   d.fork t u ≤ (Hstar.Observation.Completion.embed d.choice).app d.game ↔
     Hstar.Observation.Completion.embed (d.code t).box ≤ d.game ∨
       Hstar.Observation.Completion.embed (d.code u).box ≤ d.game
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.fork_iff
+#check @Hstar.Observation.Completion.Arena.fork_iff
 /--
-info: 'Hstar.Observation.Completion.GoalCode.fork_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.fork_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.fork_iff
+#print axioms Hstar.Observation.Completion.Arena.fork_iff
 /--
-info: Hstar.Observation.Completion.GoalCode.game_readout : ∀ (d : Hstar.Observation.Completion.GoalCode) (t : Hstar.Term),
-  d.game.app (Hstar.Observation.Completion.embed (d.probe (Hstar.PartrecCompiler.encodeTerm t))) =
+info: Hstar.Observation.Completion.Arena.game_readout : ∀ (d : Hstar.Observation.Completion.Arena) (t : Hstar.Term),
+  d.game.app (Hstar.Observation.Completion.embed (d.probe t)) =
     if Hstar.Observation.Completion.embed (d.code t).box ≤ d.game then
       Hstar.Observation.Completion.embed Hstar.Plotkin.idB
     else Hstar.Observation.Completion.embed ⊥
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.game_readout
+#check @Hstar.Observation.Completion.Arena.game_readout
 /--
-info: 'Hstar.Observation.Completion.GoalCode.game_readout' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.game_readout' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.game_readout
+#print axioms Hstar.Observation.Completion.Arena.game_readout
 /--
-info: Hstar.Observation.Completion.GoalCode.game_accessible : ∀ (d : Hstar.Observation.Completion.GoalCode)
+info: Hstar.Observation.Completion.Arena.game_accessible : ∀ (d : Hstar.Observation.Completion.Arena)
   {e : Hstar.Observation.Behavior} {r : ℕ → ℕ → Prop},
   Hstar.QLess.Trees.ComputesChild e r →
     ∀ (n : ℕ), Hstar.Observation.Completion.embed (d.code (d.diagonal.goal e n)).box ≤ d.game ↔ Acc r n
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.game_accessible
+#check @Hstar.Observation.Completion.Arena.game_accessible
 /--
-info: 'Hstar.Observation.Completion.GoalCode.game_accessible' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.game_accessible' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.game_accessible
+#print axioms Hstar.Observation.Completion.Arena.game_accessible
 /--
-info: Hstar.Observation.Completion.GoalCode.game_answers : ∀ (d : Hstar.Observation.Completion.GoalCode) (p : ℕ → Prop),
+info: Hstar.Observation.Completion.Arena.game_answers : ∀ (d : Hstar.Observation.Completion.Arena) (p : ℕ → Prop),
   d.game.Answers p ↔ Hstar.EffectiveHierarchy.Coanalytic p
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.game_answers
+#check @Hstar.Observation.Completion.Arena.game_answers
 /--
-info: 'Hstar.Observation.Completion.GoalCode.game_answers' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.game_answers' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.game_answers
+#print axioms Hstar.Observation.Completion.Arena.game_answers
 /--
-info: Hstar.Observation.Completion.GoalCode.game_boolean : ∀ (d : Hstar.Observation.Completion.GoalCode) (p : ℕ → Prop),
+info: Hstar.Observation.Completion.Arena.game_boolean : ∀ (d : Hstar.Observation.Completion.Arena) (p : ℕ → Prop),
   (∃ t, d.game.Decides t p) ↔ Hstar.EffectiveHierarchy.Hyperarithmetical p
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.game_boolean
+#check @Hstar.Observation.Completion.Arena.game_boolean
 /--
-info: 'Hstar.Observation.Completion.GoalCode.game_boolean' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.game_boolean' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.game_boolean
+#print axioms Hstar.Observation.Completion.Arena.game_boolean
 /--
-info: Hstar.Observation.Completion.GoalCode.game_universal : ∀ (d : Hstar.Observation.Completion.GoalCode), d.game.Universal
+info: Hstar.Observation.Completion.Arena.game_universal : ∀ (d : Hstar.Observation.Completion.Arena), d.game.Universal
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.GoalCode.game_universal
+#check @Hstar.Observation.Completion.Arena.game_universal
 /--
-info: 'Hstar.Observation.Completion.GoalCode.game_universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Arena.game_universal' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.GoalCode.game_universal
+#print axioms Hstar.Observation.Completion.Arena.game_universal
 /--
 info: Hstar.Observation.Completion.ResidualStage.full : ∀ (f : Hstar.Observation.Behavior),
   Hstar.Observation.Completion.ResidualStage.stage (Hstar.Observation.Completion.embed f) Hstar.QLess.cutoff =

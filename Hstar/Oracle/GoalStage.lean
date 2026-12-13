@@ -11,7 +11,7 @@ import Hstar.Oracle.CompletedOrder
 
 @[expose] public noncomputable section
 
-namespace Hstar.Observation.Completion.GoalCode
+namespace Hstar.Observation.Completion
 
 open Hstar.ClosedLambda Hstar.QLess Hstar.EffectiveHierarchy
 open Hstar.PartrecCompiler (num numTerm denote_numTerm encodeTerm)
@@ -23,7 +23,15 @@ open Behavior (box)
 local notation "ap" => Behavior.app
 local notation "BOT" => embed (⊥ : Behavior)
 
-variable (d : GoalCode)
+/-- The graph compiler only needs a constructor for an emitted obligation. -/
+structure GraphOutput where
+  pack : Behavior
+
+namespace GraphOutput
+
+variable (d : GraphOutput)
+
+def code (t : Term) := ap d.pack (quote t)
 
 def children (e : Behavior) := lam3 ((cst e ⋆ v1 ⋆ v0) ⋆
   (cst (Algebra.denote .box) ⋆ (cst d.pack ⋆
@@ -54,6 +62,20 @@ theorem goal_le (he : ComputesChild e r) (n : ℕ) (x : Completion) :
   split
   next h => rw [Behavior.k_apply]; simp only [h, true_implies]; rfl
   next h => rw [Behavior.falseSelector_apply]; simp [h, embed_bot_le]
+
+end GraphOutput
+
+namespace GoalCode
+
+variable (d : GoalCode) {e : Behavior} {r : ℕ → ℕ → Prop}
+
+abbrev family := (GraphOutput.mk d.pack).family
+abbrev goal := (GraphOutput.mk d.pack).goal
+
+theorem goal_le (he : ComputesChild e r) (n : ℕ) (x : Completion) :
+    embed (Algebra.denote (d.goal e n)) ≤ x ↔
+      ∀ i, r i n → embed (box (d.code (d.goal e i))) ≤ x :=
+  (GraphOutput.mk d.pack).goal_le he n x
 
 def stage := ResidualStage.stage (embed (bind d.transition))
 
@@ -119,4 +141,5 @@ theorem sharp (o : Ordinal.{0}) : d.stage o = d.W ↔ cutoff ≤ o := by
     rw [← full]
     exact OrdinalApprox.lfpApprox_mono_right _ h
 
-end Hstar.Observation.Completion.GoalCode
+end GoalCode
+end Hstar.Observation.Completion

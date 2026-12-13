@@ -5,13 +5,12 @@ public import Hstar.Oracle.AllNum
 import Hstar.Oracle.CompletedLimits
 import Hstar.Oracle.CompletedOrder
 import Hstar.Oracle.Callback
-import Hstar.Oracle.GoalLaws
 
 /-! # Reading an alternating game by a unary test and numerical reflection -/
 
 @[expose] public noncomputable section
 
-namespace Hstar.Observation.Completion.GoalCode
+namespace Hstar.Observation.Completion.Arena
 
 open Hstar.ClosedLambda Hstar.QLess Hstar.PartrecCompiler
 open Hstar.TestingLogic.Testable (natType)
@@ -22,25 +21,21 @@ local notation "BOT" => embed (⊥ : Behavior)
 local notation "I" => embed idB
 local notation "K" => (Algebra.denote Term.k : Behavior)
 
-variable (d : GoalCode)
+variable (d : Arena)
 
-def matchCode := lam2 (cst Reach.lookup ⋆ (cst d.tag ⋆ v1) ⋆ (cst d.tag ⋆ v0))
-
-def inspect := app (app (embed (Algebra.denote .s)) (comp AllNum.test (embed d.tag)))
+def inspect := app (app (embed (Algebra.denote .s)) (embed d.valid))
   (comp d.game (embed d.matchCode))
 
 def ask := comp (embed rawSemi) d.inspect
 
-theorem ask_apply (x : Behavior) :
-    app d.ask (embed x) = app (embed rawSemi) (app (embed (Reach.valid (ap d.tag x)))
-      (app d.game (embed (ap d.matchCode x)))) := by
-  rw [ask, comp_apply, inspect, subs_apply, comp_apply, app_embed, AllNum.test,
-    comp_apply, app_embed, app_embed, comp_apply, app_embed]
-  rfl
+theorem ask_apply (x : Completion) :
+    app d.ask x = app (embed rawSemi) (app (app (embed d.valid) x)
+      (app d.game (app (embed d.matchCode) x))) := by
+  rw [ask, comp_apply, inspect, subs_apply, comp_apply]
 
 theorem ask_clash {t u : Term} (h : t ≠ u) :
     app d.ask (embed (d.code t) ⊔ embed (d.code u)) = embed (Top.top : Behavior) := by
-  rw [← embed_sup, ask_apply, tag_clash _ h, top_apply, app_embed, rawSemi_top]
+  rw [← embed_sup, ask_apply, app_embed, d.clash h, top_apply, app_embed, rawSemi_top]
 
 theorem ask_semi (x : Completion) : app (embed rawSemi) (app d.ask x) = app d.ask x := by
   rw [ask, comp_apply]
@@ -51,13 +46,8 @@ theorem ask_semi (x : Completion) : app (embed rawSemi) (app d.ask x) = app d.as
 open Classical in
 theorem ask_code (t : Term) : app d.ask (embed (d.code t)) =
     if embed (box (d.code t)) ≤ d.game then I else BOT := by
-  have he : ap d.matchCode (d.code t) = d.probe (encodeTerm t) := by
-    apply Behavior.ext
-    intro x
-    rw [probe, Behavior.comp_apply, ← d.tag_code t]
-    unfold matchCode
-    beta
-  rw [ask_apply, tag_code, Reach.valid_num, identity_apply, he, game_readout]
+  rw [ask_apply, app_embed, app_embed, d.valid_code, identity_apply,
+    show ap d.matchCode (d.code t) = d.probe t from rfl, game_readout]
   split
   · rw [app_embed, rawSemi_idB]
   · rw [app_embed, rawSemi_bot]
@@ -114,4 +104,4 @@ theorem game_additive : Additive d.game := by
   rw [game_eq]
   exact enumeration_additive _
 
-end Hstar.Observation.Completion.GoalCode
+end Hstar.Observation.Completion.Arena

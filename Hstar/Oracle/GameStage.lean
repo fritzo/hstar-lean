@@ -34,12 +34,12 @@ theorem ResidualStage.full_callback (f c : Behavior) :
     obtain ⟨b, hb, hh⟩ := x.covered h
     exact ⟨⟨b, hh⟩, (he _).mp hb⟩
 
-namespace GoalCode
+namespace Arena
 
 open Behavior (box)
 local notation "ap" => Behavior.app
 
-variable (d : GoalCode)
+variable (d : Arena)
 
 def gameStage := rounds (embed (bind d.transition)) (embed d.choice)
 
@@ -48,7 +48,7 @@ theorem game_full : d.gameStage cutoff = d.game := full_callback _ _
 variable {e : Behavior} {r : ℕ → ℕ → Prop}
 
 private def early (e : Behavior) (r : ℕ → ℕ → Prop) (o : Ordinal.{0}) (x : Behavior) :=
-  ∀ n, ap (d.probe (encodeTerm (d.diagonal.goal e n))) x ≠ ⊥ → ∃ h : Acc r n, h.rank < o
+  ∀ n, ap (d.probe (d.diagonal.goal e n)) x ≠ ⊥ → ∃ h : Acc r n, h.rank < o
 
 private theorem early_bound (he : Trees.ComputesChild e r) (o : Ordinal.{0}) :
     d.gameStage o ≤ enumeration (d.early e r o) := by
@@ -88,11 +88,11 @@ theorem game_sharp (o : Ordinal.{0}) : d.gameStage o = d.game ↔ cutoff ≤ o :
     rw [h] at hb
     let t := d.diagonal.goal a (f n)
     have hw := (d.game_accessible hh (f n)).mpr hn
-    have hp := app_mono hb (le_refl (embed (d.probe (encodeTerm t))))
+    have hp := app_mono hb (le_refl (embed (d.probe t)))
     rw [game_readout, ite_eq_left hw, enumeration_apply] at hp
     by_contra hlt
     have hs := hp.trans (show _ ≤ embed (⊥ : Behavior) from iSup_le fun x => iSup_le fun hx => by
-      have hz : ap (d.probe (encodeTerm t)) x = ⊥ := by
+      have hz : ap (d.probe t) x = ⊥ := by
         by_contra he
         exact hlt (hx (f n) he).choose_spec
       exact (congrArg embed hz).le)
@@ -101,5 +101,5 @@ theorem game_sharp (o : Ordinal.{0}) : d.gameStage o = d.game ↔ cutoff ≤ o :
     apply le_antisymm (rounds_sound _ _ _)
     exact d.game_full.ge.trans (OrdinalApprox.lfpApprox_mono_right _ h)
 
-end GoalCode
+end Arena
 end Hstar.Observation.Completion

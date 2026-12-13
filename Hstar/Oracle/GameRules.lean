@@ -5,24 +5,22 @@ import Hstar.Oracle.FixedPointTest
 public import Hstar.Oracle.GameStrength
 import Hstar.Oracle.CompletedOrder
 import Hstar.Oracle.CompletedLimits
-import Hstar.Oracle.QLessPredicates
 
 /-! # Local rules for alternating subgoal programs -/
 
 @[expose] public noncomputable section
 
-namespace Hstar.Observation.Completion.GoalCode
+namespace Hstar.Observation.Completion.Arena
 
-open Hstar.ClosedLambda Hstar.QLess Hstar.PartrecCompiler Hstar.EffectiveHierarchy
+open Hstar.ClosedLambda Hstar.EffectiveHierarchy
 open Hstar.Quoting (quoteTerm denote_quoteTerm)
-open Hstar.PlotkinFlat (decP decP_num)
 open Hstar.Plotkin (idB idB_ne_bot)
 open Behavior (box)
 local notation "ap" => Behavior.app
 local notation "BOT" => embed (⊥ : Behavior)
 local notation "I" => embed idB
 
-variable (d : GoalCode)
+variable (d : Arena)
 
 local notation "BOOX" => embed Behavior.rawBoox
 
@@ -103,23 +101,16 @@ theorem either_way (t u : Term) : d.verdict (d.alternative t u) = d.verdict t �
 
 theorem ask_answers (p : ℕ → Prop) (h : Coanalytic p) : Answers d.ask p := by
   classical
-  obtain ⟨edge, root, hedge, hroot, ha⟩ := h.has_computable_accessibility
-  obtain ⟨a, he⟩ := Trees.exists_computesChild hedge.to_comp
-  have ht : Primrec fun n => encodeTerm (d.diagonal.goal a (root n)) :=
-    primrec_appIndex.comp (Primrec.const (encodeTerm (Quoting.fixTerm (d.diagonal.family a))))
-      (primrec_encodeNum.comp hroot)
-  obtain ⟨b, hb⟩ := Trees.realizes_nat ht.to_comp
-  refine ⟨Algebra.comp d.pack (Algebra.comp decP b), fun n => ?_⟩
-  rw [Behavior.comp_apply, Behavior.comp_apply, hb, decP_num]
-  change app d.ask (embed (d.code _)) = _
-  rw [ask_code, game_accessible _ he, ← ha]
+  obtain ⟨f, t, hf⟩ := d.queries p h
+  refine ⟨f, fun n => ?_⟩
+  rw [(hf n).1, ask_code, (hf n).2]
 
 theorem ask_universal : Universal d.ask := by
   have h : Relative d.game d.ask := by
-    let body := lam2 (cst Behavior.rawSemi ⋆ ((cst TestingLogic.Testable.natTest ⋆
-      (cst TestingLogic.Testable.natType ⋆ (cst d.tag ⋆ v0))) ⋆ (v1 ⋆ (cst d.matchCode ⋆ v0))))
+    let body := lam2 (cst Behavior.rawSemi ⋆
+      ((cst d.valid ⋆ v0) ⋆ (v1 ⋆ (cst d.matchCode ⋆ v0))))
     refine ⟨body, ext_app fun x => ?_⟩
-    rw [ask, comp_apply, inspect, subs_apply, comp_apply, AllNum.test, comp_apply, comp_apply]
+    rw [ask, comp_apply, inspect, subs_apply, comp_apply]
     generalize d.game = y
     approximate_completion
     unfold body
@@ -136,7 +127,7 @@ theorem loop_eq : embed (Algebra.denote d.loop) = d.fork d.loop d.loop := by
 
 theorem loop_loses : d.verdict d.loop = BOT := by
   classical
-  let p := fun x => ap (d.probe (encodeTerm d.loop)) x = ⊥
+  let p := fun x => ap (d.probe d.loop) x = ⊥
   have h : d.game ≤ enumeration p := by
     apply game_le
     intro x hx
@@ -151,4 +142,4 @@ theorem loop_loses : d.verdict d.loop = BOT := by
   obtain ⟨y, hy, hp⟩ := or_self_iff.mp (d.fork_elim _ _ _ (hf.trans (app_mono le_rfl h)))
   exact hp hy
 
-end Hstar.Observation.Completion.GoalCode
+end Hstar.Observation.Completion.Arena

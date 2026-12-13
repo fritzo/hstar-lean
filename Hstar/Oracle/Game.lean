@@ -1,16 +1,15 @@
 module
 
-public import Hstar.Oracle.GoalCode
+public import Hstar.Oracle.Arena
 import Hstar.Oracle.CompletedLimits
 
 /-! # A covariant conclusion allowing a choice of subgoals -/
 
 @[expose] public noncomputable section
 
-namespace Hstar.Observation.Completion.GoalCode
+namespace Hstar.Observation.Completion.Arena
 
-open Hstar.ClosedLambda Hstar.QLess Hstar.PartrecCompiler
-open Hstar.PlotkinFlat (decP decP_num)
+open Hstar.ClosedLambda
 open Hstar.Plotkin (idB id_app idB_ne_bot)
 open Behavior (box box_apply)
 
@@ -19,15 +18,13 @@ local notation "BOT" => embed (⊥ : Behavior)
 local notation "TOP" => embed (Top.top : Behavior)
 local notation "K" => (Algebra.denote Term.k : Behavior)
 
-variable (d : GoalCode)
+variable (d : Arena)
 
 def either := lam2 (cst (Algebra.denote .j) ⋆
   (cst (Algebra.denote .box) ⋆ (cst (Algebra.denote .pair) ⋆ v1 ⋆ v0)) ⋆
   (cst (Algebra.denote .box) ⋆ (cst (Algebra.denote .pair) ⋆ v0 ⋆ v1)))
 
-def options := lam2 (cst either ⋆ v1 ⋆ (cst d.pack ⋆ (cst decP ⋆ v0)))
-
-def extend := Algebra.comp Trees.rows d.options
+def extend := Algebra.comp d.enumCode either
 def choice := box d.extend
 def game := covariantSup (embed (bind d.transition)) (embed d.choice)
 
@@ -39,26 +36,13 @@ theorem choice_le (p : Behavior → Prop) (z : Completion) :
     app (embed d.choice) (enumeration p) ≤ z ↔
       ∀ x, p x → ∀ t, embed (box (Algebra.pair x (d.code t))) ≤ z ∧
         embed (box (Algebra.pair (d.code t) x)) ≤ z := by
-  have h (x : Behavior) (t : Term) : ap (ap d.options x) (num (encodeTerm t)) =
-      box (Algebra.pair x (d.code t)) ⊔ box (Algebra.pair (d.code t) x) := by
-    have hh (a b : Behavior) : ap (ap either a) b =
+  have hh (a b : Behavior) : ap (ap either a) b =
         box (Algebra.pair a b) ⊔ box (Algebra.pair b a) := by
-      unfold either
-      simp only [lam2_apply, Algebra.eval, eval_cst, Fin.cases_zero]
-      exact Behavior.j_apply _ _
-    have ho (a b : Behavior) : ap (ap d.options a) b = ap (ap either a) (ap d.pack (ap decP b)) := by
-      unfold options
-      beta
-    rw [ho, decP_num, hh]
-    rfl
+    unfold either
+    simp only [lam2_apply, Algebra.eval, eval_cst, Fin.cases_zero]
+    exact Behavior.j_apply _ _
   rw [choice_apply, enumeration_apply]
-  simp only [iSup_le_iff, extend, Behavior.comp_apply, Trees.embed_rows_le]
-  refine forall_congr' fun x => imp_congr_right fun _ => ⟨fun hh t => ?_, fun hh n => ?_⟩
-  · specialize hh (encodeTerm t)
-    rwa [h, embed_sup, sup_le_iff] at hh
-  · obtain ⟨t, rfl⟩ := encodeTerm_surjective n
-    rw [h, embed_sup, sup_le_iff]
-    exact hh t
+  simp only [iSup_le_iff, extend, Behavior.comp_apply, d.enum_le, hh, embed_sup, sup_le_iff]
 
 theorem choice_proper (p : Behavior → Prop) :
     ¬ TOP ≤ app (embed d.choice) (enumeration p) := by
@@ -119,11 +103,6 @@ theorem game_eval (t : Term) : embed (box (d.code t)) ≤ d.game ↔
   rw [game_eq]
   exact d.choice_boox _
 
-theorem probe_value (t u : Term) :
-    ap (d.probe (encodeTerm t)) (d.code u) = if t = u then idB else ⊥ := by
-  rw [probe, Behavior.comp_apply, tag_code, Reach.lookup_num]
-  simp only [encodeTerm_injective.eq_iff]
-
 private def check (p q : Behavior) := lam1 ((cst p ⋆ (v0 ⋆ cst K)) ⋆
   (cst q ⋆ (v0 ⋆ cst Behavior.falseSelector)))
 
@@ -137,10 +116,10 @@ def fork (t u : Term) := embed (box (Algebra.pair (d.code t) (d.code u)))
 
 theorem fork_elim (p : Behavior → Prop) (t u : Term)
     (h : d.fork t u ≤ app (embed d.choice) (enumeration p)) :
-    (∃ x, p x ∧ ap (d.probe (encodeTerm t)) x ≠ ⊥) ∨
-      (∃ x, p x ∧ ap (d.probe (encodeTerm u)) x ≠ ⊥) := by
+    (∃ x, p x ∧ ap (d.probe t) x ≠ ⊥) ∨
+      (∃ x, p x ∧ ap (d.probe u) x ≠ ⊥) := by
   by_contra! hn
-  let c := check (d.probe (encodeTerm t)) (d.probe (encodeTerm u))
+  let c := check (d.probe t) (d.probe u)
   have ha := additive_embed (f := box c) (by rw [box_apply, Behavior.bot_apply])
     (by intro a b; rw [box_apply, Behavior.sup_app, box_apply, box_apply])
   have he : app (embed (box c)) (app (embed d.choice) (enumeration p)) ≤ BOT := by
@@ -148,7 +127,7 @@ theorem fork_elim (p : Behavior → Prop) (t u : Term)
     intro x hx v
     rw [← ha.adjunction, ← ha.adjunction]
     simp only [app_embed, box_apply, c, check_pair, hn.1 x hx, hn.2 x hx, Behavior.bot_apply,
-      probe_value]
+      d.probe_value, probe, code]
     split <;> simp [id_app, Behavior.bot_apply]
   have hh := (app_mono le_rfl h).trans he
   unfold c at hh
@@ -162,7 +141,7 @@ theorem fork_iff (t u : Term) : d.fork t u ≤ app (embed d.choice) d.game ↔
   constructor
   · intro h
     have win (a : Term) (x : Behavior) (hx : d.won x)
-        (hp : ap (d.probe (encodeTerm a)) x ≠ ⊥) : embed (box (d.code a)) ≤ d.game :=
+        (hp : ap (d.probe a) x ≠ ⊥) : embed (box (d.code a)) ≤ d.game :=
       (d.game_eval a).mpr (((d.probe_bound d.proper_bound hx a).resolve_left hp).2)
     rcases d.fork_elim _ _ _ h with ⟨x, hx, hp⟩ | ⟨x, hx, hp⟩
     · exact .inl (win _ x hx hp)
@@ -173,7 +152,7 @@ theorem fork_iff (t u : Term) : d.fork t u ≤ app (embed d.choice) d.game ↔
 
 open Classical in
 theorem game_readout (t : Term) :
-    app d.game (embed (d.probe (encodeTerm t))) =
+    app d.game (embed (d.probe t)) =
       if embed (box (d.code t)) ≤ d.game then embed idB else BOT := by
   apply le_antisymm
   · conv_lhs => rw [game_eq, enumeration_apply]
@@ -183,8 +162,8 @@ theorem game_readout (t : Term) :
     · rw [hi, ite_eq_left ((d.game_eval t).mpr ht)]
   · split
     next h =>
-      have hh := app_mono h (le_refl (embed (d.probe (encodeTerm t))))
+      have hh := app_mono h (le_refl (embed (d.probe t)))
       rwa [app_embed, box_apply, probe_code] at hh
     next => exact embed_bot_le _
 
-end Hstar.Observation.Completion.GoalCode
+end Hstar.Observation.Completion.Arena

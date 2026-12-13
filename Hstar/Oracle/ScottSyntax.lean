@@ -74,21 +74,20 @@ variable (s k j b : Behavior)
 theorem cases_apply (x : Behavior) : ap (casesOnCode s k j b) x =
     ap (ap x (select s k j)) b := by unfold casesOnCode; beta
 
+theorem select_apply (x : Behavior) : ap (select s k j) x =
+      ap (ap x (ap K s)) (lam1 (v0 ⋆ cst k ⋆ cst j)) := by unfold select; beta
+
 theorem cases_s : ap (casesOnCode s k j b) (tree .s) = s := by
   rw [cases_apply]
   change ap (ap (inl (inl I)) _) _ = _
   rw [inl_apply]
-  have hs (x : Behavior) : ap (select s k j) x =
-      ap (ap x (ap K s)) (lam1 (v0 ⋆ cst k ⋆ cst j)) := by unfold select; beta
-  rw [hs, inl_apply, k_apply]
+  rw [select_apply, inl_apply, k_apply]
 
 theorem cases_k : ap (casesOnCode s k j b) (tree .k) = k := by
   rw [cases_apply]
   change ap (ap (inl (inr K)) _) _ = _
   rw [inl_apply]
-  have hs (x : Behavior) : ap (select s k j) x =
-      ap (ap x (ap K s)) (lam1 (v0 ⋆ cst k ⋆ cst j)) := by unfold select; beta
-  rw [hs, inr_apply]
+  rw [select_apply, inr_apply]
   simp only [lam1_apply, Algebra.eval, eval_cst, Fin.cases_zero]
   exact k_apply _ _
 
@@ -96,9 +95,7 @@ theorem cases_j : ap (casesOnCode s k j b) (tree .j) = j := by
   rw [cases_apply]
   change ap (ap (inl (inr falseSelector)) _) _ = _
   rw [inl_apply]
-  have hs (x : Behavior) : ap (select s k j) x =
-      ap (ap x (ap K s)) (lam1 (v0 ⋆ cst k ⋆ cst j)) := by unfold select; beta
-  rw [hs, inr_apply]
+  rw [select_apply, inr_apply]
   simp only [lam1_apply, Algebra.eval, eval_cst, Fin.cases_zero]
   exact falseSelector_apply _ _
 

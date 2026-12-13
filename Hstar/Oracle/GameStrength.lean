@@ -10,17 +10,16 @@ import Hstar.Oracle.CompletedLimits
 
 @[expose] public noncomputable section
 
-namespace Hstar.Observation.Completion.GoalCode
+namespace Hstar.Observation.Completion.Arena
 
 open Hstar.ClosedLambda Hstar.EffectiveHierarchy Hstar.QLess
-open Hstar.PartrecCompiler (num encodeTerm primrec_encodeNum)
+open Hstar.PartrecCompiler (num)
 open Hstar.PlotkinFlat (quote)
 open Behavior (box)
 
 local notation "ap" => Behavior.app
-local notation "K" => (Algebra.denote Term.k : Behavior)
 
-variable (d : GoalCode)
+variable (d : Arena)
 
 def double := lam1 (cst (Algebra.denote .pair) ⋆ (cst d.pack ⋆ v0) ⋆ (cst d.pack ⋆ v0))
 
@@ -30,16 +29,7 @@ theorem double_quote (t : Term) :
   beta
 
 /-- Use the graph compiler with the same alternative twice. -/
-def diagonal : GoalCode where
-  pack := d.double
-  index := Algebra.comp d.index (box K)
-  eval := Algebra.comp d.eval (box K)
-  number t := by
-    rw [Behavior.comp_apply, double_quote, Behavior.box_apply, Behavior.pair_k_apply]
-    exact d.number _
-  execute t := by
-    rw [Behavior.comp_apply, double_quote, Behavior.box_apply, Behavior.pair_k_apply]
-    exact d.execute _
+def diagonal : GraphOutput := ⟨d.double⟩
 
 theorem diagonal_code (t : Term) :
     embed (box (d.diagonal.code t)) = d.fork t t := by
@@ -52,7 +42,7 @@ variable {e : Behavior} {r : ℕ → ℕ → Prop}
 theorem game_accessible (he : Trees.ComputesChild e r) (n : ℕ) :
     embed (box (d.code (d.diagonal.goal e n))) ≤ d.game ↔ Acc r n := by
   let t := d.diagonal.goal e
-  let p := fun x => ∀ i, ap (d.probe (encodeTerm (t i))) x ≠ ⊥ → Acc r i
+  let p := fun x => ∀ i, ap (d.probe (t i)) x ≠ ⊥ → Acc r i
   have hb : d.game ≤ enumeration p := by
     apply game_le
     intro x hx i hi
@@ -77,31 +67,38 @@ theorem game_accessible (he : Trees.ComputesChild e r) (n : ℕ) :
   · intro h
     induction h with
     | intro i _ ih =>
-      rw [game_eval, goal_le _ he]
+      rw [game_eval, GraphOutput.goal_le _ he]
       intro j hj
       rw [diagonal_code, fork_iff]
       exact .inl (ih j hj)
 
+/-- Numerical inputs occur only in this external reduction. Construct the
+syntax by application directly, without numbering or decoding programs. -/
+theorem queries (p : ℕ → Prop) (h : Coanalytic p) :
+    ∃ (f : Behavior) (t : ℕ → Term), ∀ n, ap f (num n) = d.code (t n) ∧
+      (embed (box (d.code (t n))) ≤ d.game ↔ p n) := by
+  obtain ⟨edge, root, hedge, hroot, ha⟩ := h.has_computable_accessibility
+  obtain ⟨a, he⟩ := Trees.exists_computesChild hedge.to_comp
+  obtain ⟨b, hb⟩ := Trees.realizes_nat hroot.to_comp
+  let f := lam1 (cst Quoting.QAPP ⋆ cst (quote (Quoting.fixTerm (d.diagonal.family a))) ⋆
+    (cst Trees.quoteNumeral ⋆ (cst b ⋆ v0)))
+  refine ⟨Algebra.comp d.pack f, fun n => d.diagonal.goal a (root n), fun n => ⟨?_, ?_⟩⟩
+  · rw [Behavior.comp_apply]
+    unfold f
+    simp only [lam1_apply, Algebra.eval, eval_cst, Fin.cases_zero]
+    change ap d.pack (ap (ap Quoting.QAPP _) (ap Trees.quoteNumeral (ap b (num n)))) = _
+    rw [hb, Trees.quoteNumeral_num, Quoting.QAPP_quote]
+    rfl
+  · rw [game_accessible _ he, ← ha]
+
 theorem game_answers (p : ℕ → Prop) : Answers d.game p ↔ Coanalytic p := by
   classical
-  constructor
-  · exact Answers.coanalytic
-  · intro h
-    obtain ⟨edge, root, hedge, hroot, ha⟩ := h.has_computable_accessibility
-    obtain ⟨a, he⟩ := Trees.exists_computesChild hedge.to_comp
-    have ht : Primrec fun n => encodeTerm (d.diagonal.goal a (root n)) :=
-      primrec_appIndex.comp (Primrec.const (encodeTerm (Quoting.fixTerm (d.diagonal.family a))))
-        (primrec_encodeNum.comp hroot)
-    obtain ⟨b, hb⟩ := Trees.realizes_nat ht.to_comp
-    let f := lam2 (cst Reach.lookup ⋆ (cst b ⋆ v1) ⋆ (cst d.tag ⋆ v0))
-    refine ⟨f, fun n => ?_⟩
-    have hf : ap f (num n) = d.probe (encodeTerm (d.diagonal.goal a (root n))) := by
-      apply Behavior.ext
-      intro x
-      rw [probe, Behavior.comp_apply, ← hb]
-      unfold f
-      beta
-    rw [hf, game_readout, game_accessible _ he, ← ha]
+  refine ⟨Answers.coanalytic, fun h => ?_⟩
+  obtain ⟨f, t, hf⟩ := d.queries p h
+  refine ⟨Algebra.comp d.matchCode f, fun n => ?_⟩
+  rw [Behavior.comp_apply, (hf n).1]
+  change app d.game (embed (d.probe (t n))) = _
+  rw [game_readout, (hf n).2]
 
 theorem game_boolean (p : ℕ → Prop) : (∃ t, Decides d.game t p) ↔ Hyperarithmetical p :=
   ⟨fun ⟨_, ht⟩ => ht.hyper,
@@ -110,4 +107,4 @@ theorem game_boolean (p : ℕ → Prop) : (∃ t, Decides d.game t p) ↔ Hypera
 theorem game_universal : Universal d.game :=
   fun _ => ⟨diagram_covariant _ _, fun h => h.relative fun p => (d.game_answers p).mpr⟩
 
-end Hstar.Observation.Completion.GoalCode
+end Hstar.Observation.Completion.Arena
