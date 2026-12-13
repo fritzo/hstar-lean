@@ -113,19 +113,77 @@ Checked Lean declarations:
 
 ## Open conjectures
 
-### Conjecture C1: Renormalized Levin coding vs. algorithmic multiplicity
+### Conjecture C1: Renormalized Levin coding vs. algorithmic multiplicity (`LevinCoding.lean`)
 
 Theorem B shows $\ln R(c) = \Omega(L(t^*))$ for every class $c$. Determine
-whether there is a matching uniform upper bound or whether algorithmic
-multiplicity breaks it:
+whether there is a matching uniform upper bound or whether algebraic/algorithmic
+multiplicity breaks it.
 
-- Does there exist a renormalized coding exponent $\gamma(G) \in (0, 1)$
-  such that $-\ln m(c) = \gamma(G) K(c) + o(K(c))$ for all (or generic
-  finite-Böhm-tree) classes $c$?
-- Or do there exist infinite families of classes with minimal leaf count
-  $n \to \infty$ whose fiber degeneracy $R(c)$ grows strictly faster than
-  any uniform local-neutral-padding rate, because they admit exponentially
-  many structurally distinct minimal implementations?
+**Proved in [LevinCoding.lean](../Hstar/Diffusion/LevinCoding.lean):**
+
+1. **Exact right-core fiber identity:**
+   Using `Term.rightCoreEquiv`, every behavioral fiber weight factors exactly
+   into a sum over right-core representatives (`RightCoreFiber c`) weighted by
+   local neutral `K`-wrapping:
+   $$Z_c = \sum_{r \in \mathrm{RightCoreFiber}(c)} w(r)\,(1 - \delta)^{-L(r)}$$
+   (`GrammarWeights.fiberWeight_eq_tsum_rightCore`,
+   `GrammarWeights.totalWeight_eq_tsum_rightCore`), with finite right-core
+   lower bounds `GrammarWeights.sum_rightCore_le_fiberWeight` and
+   `GrammarWeights.card_mul_weight_le_fiberWeight_of_rightCore`.
+2. **Exact-weight `J`-commutativity multiplicity:**
+   Independently commuting syntactic `J a b` subterms with
+   `denote a ≠ denote b` (`Term.asymJCount`, `Term.JSwaps`, `Term.applyJSwaps`)
+   produces $2^{\mathrm{asymJCount}(t)}$ pairwise distinct right-core terms of
+   the exact same weight and leaf count in the same fiber, yielding
+   $$2^{\mathrm{asymJCount}(t)}\,w(t)\,(1 - \delta)^{-L(t)} \;\le\; Z_{\mathrm{denote}(t)}$$
+   (`GrammarWeights.two_pow_asymJCount_mul_weight_le_fiberWeight`).
+3. **Maximal fiber weight, renormalized coding exponent, and cold-limit separation:**
+   - Every represented fiber attains its maximum weight `GrammarWeights.maxFiberWeight c`
+     at a right-core representative (`GrammarWeights.exists_maxFiberWeight_rep`,
+     `GrammarWeights.isRightCore_of_maximalWeight`), yielding
+     $R(c) \ge 2^{\mathrm{asymJCount}(t^*)}(1 - \delta)^{-L(t^*)} \ge 2^{\mathrm{asymJCount}(t^*)}$
+     (`GrammarWeights.fiberDegeneracy_ge_asymJ_neutral`,
+     `GrammarWeights.fiberDegeneracy_ge_two_pow_asymJCount`).
+   - For `uniformSizeGrammar β` with $\beta \ge \ln 12$, the renormalized coding
+     exponent $\gamma_\beta(c) = (-\ln m_\beta(c)) / K_\beta(c)$
+     (`GrammarWeights.renormalizedCodingExponent`) satisfies the exact
+     non-asymptotic universal bounds
+     $$0 \;<\; \gamma_\beta(c) \;<\; 1 - \frac{\ln((1 - \delta_\beta)^{-1})}{\beta} - \frac{\mathrm{asymJCount}(t^*)\ln 2}{\beta L^*(c)}$$
+     (`GrammarWeights.renormalizedCodingExponent_uniformSize_bounds`).
+   - In the cold limit $\beta \to \infty$, $\delta_\beta \le 6 e^{-2\beta} \to 0$
+     (`GrammarWeights.uniformSizeGrammar_delta_le`,
+     `GrammarWeights.tendsto_uniformSizeGrammar_delta_zero`), so local
+     `K`-wrapping vanishes ($(1 - \delta_\beta)^{-L} \to 1$). Yet `S ⊔ K` has
+     minimal leaf count `3` (`GrammarWeights.minLeafCount_join_s_k`) and
+     satisfies $R_\beta(S \sqcup K) \ge 2(1 - \delta_\beta)^{-3} \ge 2$
+     uniformly for all $\beta \ge \ln 12$
+     (`GrammarWeights.fiberDegeneracy_join_s_k_ge_two`), refuting pure
+     `K`-wrapping as the sole source of fiber degeneracy.
+4. **High-complexity classes with exponential same-weight right-core multiplicity:**
+   Using a Church-pair bitstring antichain (`BitstringAntichain.bitTerm`,
+   `BitstringAntichain.finset_sup_bitTerm_injective`), `J`-chain permutations
+   (`BitstringAntichain.joinChain`), and pigeonhole against the $< 12^M$ raw
+   terms of leaf count $< M$ (`BitstringAntichain.card_terms_leafCount_lt`),
+   `BitstringAntichain.exists_highComplexity_exp_rightCore_multiplicity` proves
+   that for every $k \ge 2$ there is a represented behavior $c$ with
+   $L^*(c) \ge k 2^k / 4$ admitting at least $(2^k)! \ge 2^{(k-1) 2^{k-1}}$
+   pairwise distinct right-core representatives of identical leaf count
+   $L \le C k 2^k = O(L^*(c))$ and identical weight $w(r)$ for every
+   `G : GrammarWeights`.
+
+**Still open:**
+
+- Whether there exists an infinite family of classes $c_n$ with $L^*(c_n) \to \infty$
+  whose **exact minimal-leafCount** multiplicity
+  $|\{t \in c_n : L(t) = L^*(c_n)\}|$ grows exponentially in $L^*(c_n)$ (or even
+  unboundedly), which would give $R_\beta(c_n) \ge \exp(\Omega(L^*(c_n)))$
+  uniformly as $\beta \to \infty$ (proving $\mathrm{asymJCount}(t^*) = \Omega(L^*(c))$
+  for an arbitrary minimal-size SKJ term $t^*$ is a combinatory circuit-complexity
+  lower bound, since `S` can duplicate a single `J`).
+- Whether a uniform upper bound on $R(c)$ holds for all classes $c$, or whether
+  there exist rigid high-complexity families with
+  $R(c) = (1 - \delta)^{-L^*(c)} \exp(o(L^*(c)))$ and a well-defined limiting
+  coding exponent $\gamma(G) \in (0, 1)$.
 
 ### Conjecture C2: Term-clock conductance phase transition (`PCFGClock.lean`, `TermClockConductance.lean`)
 

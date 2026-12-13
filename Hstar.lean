@@ -187,6 +187,7 @@ public import Hstar.Diffusion.ExtractionTemperature
 public import Hstar.Diffusion.FiberEntropy
 public import Hstar.Diffusion.LeafEdit
 public import Hstar.Diffusion.LeafWalk
+public import Hstar.Diffusion.LevinCoding
 public import Hstar.Diffusion.ObservationalKernel
 public import Hstar.Diffusion.PCFG
 public import Hstar.Diffusion.PCFGClock
