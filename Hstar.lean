@@ -409,6 +409,8 @@ public import Hstar.Oracle.FirstOrder
 public import Hstar.Oracle.FixedPointTest
 public import Hstar.Oracle.ForallExists
 public import Hstar.Oracle.ForwardLearning
+public import Hstar.Oracle.Game
+public import Hstar.Oracle.GameStrength
 public import Hstar.Oracle.GoalCode
 public import Hstar.Oracle.GoalLaws
 public import Hstar.Oracle.GoalStage

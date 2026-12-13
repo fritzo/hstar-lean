@@ -15,6 +15,15 @@ OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
     ("Semantic tests and suprema", [
+        "Hstar.Observation.Completion.GoalCode.game_reflect",
+        "Hstar.Observation.Completion.GoalCode.game_box",
+        "Hstar.Observation.Completion.GoalCode.game_eval",
+        "Hstar.Observation.Completion.GoalCode.fork_iff",
+        "Hstar.Observation.Completion.GoalCode.game_readout",
+        "Hstar.Observation.Completion.GoalCode.game_accessible",
+        "Hstar.Observation.Completion.GoalCode.game_answers",
+        "Hstar.Observation.Completion.GoalCode.game_boolean",
+        "Hstar.Observation.Completion.GoalCode.game_universal",
         "Hstar.Observation.Completion.ResidualStage.full",
         "Hstar.Observation.Completion.GoalCode.accessible",
         "Hstar.Observation.Completion.GoalCode.sharp",
