@@ -126,7 +126,7 @@ theorem acc_iff (he : Trees.ComputesChild e r) (n : ℕ) :
 def probe : Behavior := lam3 (cst Hstar.PartrecCompiler.eqC ⋆ v2 ⋆
   (cst readCut ⋆ v1 ⋆ v0))
 
-private theorem probe_eq (i n : ℕ) :
+theorem probe_eq (i n : ℕ) :
     app (pair (point n).1 (point n).2) (embed (ap probe (num i))) =
       if i = n then I else BOT := by
   have h (x p q : Behavior) : ap (ap (ap probe x) p) q =

@@ -15,6 +15,12 @@ OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
     ("Semantic tests and suprema", [
+        "Hstar.Observation.Completion.zeroFiber_nondefinable",
+        "Hstar.Observation.Completion.inductiveSup_hard",
+        "Hstar.Observation.Completion.inductivePairs_eq",
+        "Hstar.Observation.Completion.inductiveSup_eq",
+        "Hstar.Observation.Completion.Cuts.inductive_probe",
+        "Hstar.Observation.Completion.Cuts.ruleStep_probe",
         "Hstar.Observation.Completion.Streams.streamTerm_eq",
         "Hstar.Observation.Completion.Streams.boxes_stream",
         "Hstar.Observation.Completion.Streams.tables_eq_partial",
