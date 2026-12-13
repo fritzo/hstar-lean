@@ -198,6 +198,9 @@ public import Hstar.Diffusion.ProbeEnergy
 public import Hstar.Diffusion.ProbeGroupTesting
 public import Hstar.Diffusion.SharedContextConductance
 public import Hstar.Diffusion.ProductSearchExample
+public import Hstar.Oracle.Compact
+public import Hstar.Oracle.Coupled
+public import Hstar.Oracle.Semantic
 public import Hstar.SystemF
 public import Hstar.SystemF.PairTypes
 public import Hstar.SystemF.Substitution

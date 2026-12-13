@@ -10,6 +10,108 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## Semantic tests and suprema -/
+
+/--
+info: Hstar.Observation.Completion.A_eq_exact : Hstar.Observation.Completion.A =
+  sSup
+    {p | ∃ r s, r.comp s = Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ∧ p = r.pair s}
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.A_eq_exact
+/--
+info: 'Hstar.Observation.Completion.A_eq_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.A_eq_exact
+/--
+info: Hstar.Observation.Completion.disjointTerm_eq : Hstar.Observation.Completion.embed
+    (Hstar.Algebra.denote Hstar.Observation.Completion.disjointTerm) =
+  sSup
+    {z |
+      ∃ p q,
+        ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app p).app q =
+            Hstar.Observation.Completion.embed ⊥ ∧
+          z = p.pair q}
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.disjointTerm_eq
+/--
+info: 'Hstar.Observation.Completion.disjointTerm_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.disjointTerm_eq
+/--
+info: Hstar.Observation.Completion.no_divergence : ∀ (o c : Hstar.Observation.Completion),
+  ¬∀ (e : Hstar.Observation.Behavior),
+      ((Hstar.Observation.Completion.embed e).app c = Hstar.Observation.Completion.embed ⊥ →
+          (o.app (Hstar.Observation.Completion.embed e)).app c = Hstar.Observation.Completion.embed Hstar.Plotkin.idB) ∧
+        ((Hstar.Observation.Completion.embed e).app c = Hstar.Observation.Completion.embed Hstar.Plotkin.idB →
+          (o.app (Hstar.Observation.Completion.embed e)).app c = Hstar.Observation.Completion.embed ⊥)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.no_divergence
+/--
+info: 'Hstar.Observation.Completion.no_divergence' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.no_divergence
+/--
+info: Hstar.Observation.Completion.no_totality : ∀ (o c : Hstar.Observation.Completion),
+  ¬∀ (e : Hstar.Observation.Behavior),
+      have r := fun i =>
+        ((Hstar.Observation.Completion.embed e).app c).app
+          (Hstar.Observation.Completion.embed (Hstar.PartrecCompiler.num i));
+      (∀ (i : ℕ),
+          r i = Hstar.Observation.Completion.embed Hstar.Plotkin.idB ∨ r i = Hstar.Observation.Completion.embed ⊥) →
+        ((∀ (i : ℕ), r i = Hstar.Observation.Completion.embed Hstar.Plotkin.idB) →
+            (o.app (Hstar.Observation.Completion.embed e)).app c =
+              Hstar.Observation.Completion.embed Hstar.Plotkin.idB) ∧
+          ((∃ i, r i = Hstar.Observation.Completion.embed ⊥) →
+            (o.app (Hstar.Observation.Completion.embed e)).app c = Hstar.Observation.Completion.embed ⊥)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.no_totality
+/--
+info: 'Hstar.Observation.Completion.no_totality' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.no_totality
+/--
+info: Hstar.Observation.Completion.isCompactElement_iff_bot : ∀ (x : Hstar.Observation.Completion), IsCompactElement x ↔ x = ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.isCompactElement_iff_bot
+/--
+info: 'Hstar.Observation.Completion.isCompactElement_iff_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.isCompactElement_iff_bot
+/--
+info: Hstar.Observation.Completion.compact_downset_counterexample : ∃ u v,
+  {b | IsCompactElement b ∧ ∃ x ∈ u, b ≤ x} = {b | IsCompactElement b ∧ ∃ x ∈ v, b ≤ x} ∧
+    Hstar.Observation.Completion.boxes u ≠ Hstar.Observation.Completion.boxes v
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.compact_downset_counterexample
+/--
+info: 'Hstar.Observation.Completion.compact_downset_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.compact_downset_counterexample
+/--
+info: Hstar.Observation.Completion.boxes_eq_below : ∀ (w : Set Hstar.Observation.Completion),
+  Hstar.Observation.Completion.boxes w =
+    ⨆ b, ⨆ (_ : ∃ x ∈ w, Hstar.Observation.Completion.embed b ≤ x), Hstar.Observation.Completion.embed b.box
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.boxes_eq_below
+/--
+info: 'Hstar.Observation.Completion.boxes_eq_below' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.boxes_eq_below
+
 /-! ## Eager lambda-kappa reduction -/
 
 /--

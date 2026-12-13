@@ -14,6 +14,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
+    ("Semantic tests and suprema", [
+        "Hstar.Observation.Completion.A_eq_exact",
+        "Hstar.Observation.Completion.disjointTerm_eq",
+        "Hstar.Observation.Completion.no_divergence",
+        "Hstar.Observation.Completion.no_totality",
+        "Hstar.Observation.Completion.isCompactElement_iff_bot",
+        "Hstar.Observation.Completion.compact_downset_counterexample",
+        "Hstar.Observation.Completion.boxes_eq_below",
+    ]),
     ("Eager lambda-kappa reduction", [
         "Hstar.LambdaKappa.isAffine_eq_true",
         "Hstar.LambdaKappa.isConst_discards",
