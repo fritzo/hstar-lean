@@ -459,6 +459,7 @@ public import Hstar.Polynomial.Rounding
 public import Hstar.Polynomial.Shape
 public import Hstar.Polynomial.Types
 public import Hstar.Pomagma.Binder
+public import Hstar.Pomagma.Completed
 public import Hstar.Hereditary.CodeErasure
 public import Hstar.Hereditary.CodeRejection
 public import Hstar.Hereditary.CodeCasts
