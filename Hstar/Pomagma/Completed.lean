@@ -96,6 +96,13 @@ theorem quote_embed (b : Behavior) : quote (embed b) = Semiset.name b := by
 
 def evaluator : Completion := embed (Behavior.box Quoting.EVAL)
 
+open ClosedLambda in
+def qquoteInner : Behavior :=
+  lam1 (cst (Algebra.denote .box) ⋆
+    (cst Quoting.QAPP ⋆ cst (PlotkinFlat.quote .box) ⋆ (cst Quoting.QQUOTE ⋆ v0)))
+
+def qquote : Completion := embed (Behavior.box qquoteInner)
+
 def code : Completion := Semiset.sem Semiset.checked
 
 open ClosedLambda in
@@ -143,6 +150,125 @@ theorem qapp_quote (f x : Behavior) :
 theorem skjDefinable_evaluator : SKJDefinable evaluator := ⟨_, rfl⟩
 
 theorem closed_evaluator : Closed evaluator := closed_embed _
+
+theorem skjDefinable_qquote : SKJDefinable qquote := ⟨_, rfl⟩
+
+theorem closed_qquote : Closed qquote := closed_embed _
+
+theorem qquote_bot : app qquote (embed (Bot.bot : Behavior)) = embed (Bot.bot : Behavior) := by
+  rw [qquote, Completion.app_embed, Behavior.box_apply, Behavior.bot_apply]
+
+theorem qquote_top : app qquote (embed (Top.top : Behavior)) = embed (Top.top : Behavior) := by
+  rw [qquote, Completion.app_embed, Behavior.box_apply, Behavior.top_apply]
+
+private theorem qquoteInner_quote (t : Term) :
+    Behavior.app qquoteInner (PlotkinFlat.quote t) =
+      Behavior.box (PlotkinFlat.quote (.app .box (Quoting.quoteTerm t))) := by
+  have h1 : Behavior.app qquoteInner (PlotkinFlat.quote t) =
+      Behavior.box (Behavior.app (Behavior.app Quoting.QAPP (PlotkinFlat.quote .box))
+        (Behavior.app Quoting.QQUOTE (PlotkinFlat.quote t))) := by
+    unfold qquoteInner Behavior.box
+    beta
+  rw [h1, Quoting.QQUOTE_quote, Quoting.QAPP_quote]
+
+private theorem qquote_pack (s : Set Term) :
+    app qquote (Semiset.pack s) =
+      Semiset.pack ((fun t => Term.app .box (Quoting.quoteTerm t)) '' s) := by
+  have h1 : app qquote (Semiset.pack s) = app (Semiset.pack s) (embed qquoteInner) := by
+    apply le_antisymm
+    · refine iSup_le fun f => iSup_le fun y => ?_
+      have hf := (Completion.embed_le_iff _ _).mp f.property
+      have hle : Behavior.app f.val y.val ≤ Behavior.app y.val qquoteInner :=
+        (Behavior.app_mono hf le_rfl).trans (Behavior.box_apply qquoteInner y.val).le
+      exact ((Completion.embed_le_iff _ _).mpr hle).trans (Completion.embed_app_le y.property le_rfl)
+    · refine iSup_le fun y => iSup_le fun g => ?_
+      have hg := (Completion.embed_le_iff _ _).mp g.property
+      have hle : Behavior.app y.val g.val ≤ Behavior.app (Behavior.box qquoteInner) y.val :=
+        (Behavior.app_mono le_rfl hg).trans (Behavior.box_apply qquoteInner y.val).ge
+      exact ((Completion.embed_le_iff _ _).mpr hle).trans (Completion.embed_app_le le_rfl y.property)
+  rw [h1, Semiset.consume_pure]
+  simp only [qquoteInner_quote]
+  apply le_antisymm
+  · exact iSup_le fun t => iSup_le fun ht => Semiset.member_le ⟨t, ht, rfl⟩
+  · refine iSup_le fun u => iSup_le fun hu => ?_
+    obtain ⟨t, ht, rfl⟩ := hu
+    exact le_iSup_of_le t (le_iSup_of_le ht le_rfl)
+
+theorem evaluator_qquote_pack (s : Set Term) :
+    app evaluator (app qquote (Semiset.pack s)) = Semiset.pack s := by
+  rw [qquote_pack]
+  have h1 : app evaluator (Semiset.pack ((fun t => Term.app .box (Quoting.quoteTerm t)) '' s)) =
+      app (Semiset.pack ((fun t => Term.app .box (Quoting.quoteTerm t)) '' s)) (embed Quoting.EVAL) := by
+    apply le_antisymm
+    · refine iSup_le fun f => iSup_le fun y => ?_
+      have hf := (Completion.embed_le_iff _ _).mp f.property
+      have hle : Behavior.app f.val y.val ≤ Behavior.app y.val Quoting.EVAL :=
+        (Behavior.app_mono hf le_rfl).trans (Behavior.box_apply Quoting.EVAL y.val).le
+      exact ((Completion.embed_le_iff _ _).mpr hle).trans (Completion.embed_app_le y.property le_rfl)
+    · refine iSup_le fun y => iSup_le fun g => ?_
+      have hg := (Completion.embed_le_iff _ _).mp g.property
+      have hle : Behavior.app y.val g.val ≤ Behavior.app (Behavior.box Quoting.EVAL) y.val :=
+        (Behavior.app_mono le_rfl hg).trans (Behavior.box_apply Quoting.EVAL y.val).ge
+      exact ((Completion.embed_le_iff _ _).mpr hle).trans (Completion.embed_app_le le_rfl y.property)
+  rw [h1, Semiset.consume_pure]
+  apply le_antisymm
+  · refine iSup_le fun u => iSup_le fun hu => ?_
+    obtain ⟨t, ht, rfl⟩ := hu
+    rw [Quoting.EVAL_quote]
+    change embed (Behavior.box (Algebra.denote (Quoting.quoteTerm t))) ≤ _
+    rw [Quoting.denote_quoteTerm]
+    exact Semiset.member_le ht
+  · refine iSup_le fun t => iSup_le fun ht =>
+      le_iSup_of_le (Term.app .box (Quoting.quoteTerm t)) (le_iSup_of_le ⟨t, ht, rfl⟩ ?_)
+    rw [Quoting.EVAL_quote]
+    change embed (Behavior.box (PlotkinFlat.quote t)) ≤ embed (Behavior.box (Algebra.denote (Quoting.quoteTerm t)))
+    rw [Quoting.denote_quoteTerm]
+
+theorem evaluator_qquote_quote {x : Completion} (hx : SKJDefinable x) :
+    app evaluator (app qquote (quote x)) = quote x := by
+  obtain ⟨b, rfl⟩ := hx
+  rw [quote_embed, Semiset.name, evaluator_qquote_pack]
+
+theorem not_qquote_quote_le_bot {x : Completion} (hx : SKJDefinable x) :
+    ¬ app qquote (quote x) ≤ embed (Bot.bot : Behavior) := by
+  obtain ⟨b, rfl⟩ := hx
+  have hemp : Semiset.pack ∅ = embed (Bot.bot : Behavior) :=
+    le_antisymm (iSup_le fun _ => iSup_le fun h => False.elim h) (Completion.embed_bot_le _)
+  rw [quote_embed, Semiset.name, qquote_pack, ← hemp, Semiset.pack_le_iff]
+  intro h
+  exact h ⟨ClosedLambda.termOf b, ClosedLambda.denote_termOf b, rfl⟩
+
+theorem not_top_le_qquote_quote {x : Completion} (hx : SKJDefinable x) :
+    ¬ embed (Top.top : Behavior) ≤ app qquote (quote x) := by
+  obtain ⟨b, rfl⟩ := hx
+  rw [quote_embed, Semiset.name, qquote_pack]
+  intro h
+  let kbot : Behavior := Behavior.app (Algebra.denote .k) ⊥
+  have h1 : embed (Behavior.app (Top.top : Behavior) kbot) ≤
+      app (Semiset.pack ((fun t => Term.app .box (Quoting.quoteTerm t)) '' {t | Algebra.denote t = b})) (embed kbot) :=
+    Completion.embed_app_le h le_rfl
+  rw [Behavior.top_apply, Semiset.consume_pure] at h1
+  have h2 : (⨆ t ∈ (fun t => Term.app .box (Quoting.quoteTerm t)) '' {t | Algebra.denote t = b},
+      embed (Behavior.app kbot (PlotkinFlat.quote t))) ≤ embed (Bot.bot : Behavior) :=
+    iSup_le fun _ => iSup_le fun _ => by simp [kbot, Behavior.k_apply]
+  have h3 := (Completion.embed_le_iff _ _).mp (h1.trans h2)
+  exact Behavior.bot_ne_top (le_antisymm bot_le h3)
+
+theorem eq_of_qquote_quote_le {x y : Completion} (hx : SKJDefinable x) (hy : SKJDefinable y)
+    (h : app qquote (quote x) ≤ app qquote (quote y)) : x = y := by
+  obtain ⟨a, rfl⟩ := hx
+  obtain ⟨b, rfl⟩ := hy
+  rw [quote_embed, quote_embed, Semiset.name, Semiset.name, qquote_pack, qquote_pack,
+    Semiset.pack_le_iff] at h
+  obtain ⟨u, hu, heq⟩ := h ⟨ClosedLambda.termOf a, ClosedLambda.denote_termOf a, rfl⟩
+  have hq : PlotkinFlat.quote u = PlotkinFlat.quote (ClosedLambda.termOf a) := by
+    have hqt := (Term.app.inj heq).2
+    have hd := congrArg (Algebra.denote (D := Behavior)) hqt
+    simpa only [Quoting.denote_quoteTerm] using hd
+  have hua : u = ClosedLambda.termOf a := Quoting.quote_injective hq
+  have hu' : Algebra.denote (ClosedLambda.termOf a) = b := hua ▸ hu
+  rw [ClosedLambda.denote_termOf] at hu'
+  rw [hu']
 
 theorem closed_code : Closed code := ⟨Semiset.checked, rfl⟩
 
