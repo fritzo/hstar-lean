@@ -70,7 +70,16 @@ A sequence of rare classes with vanishing exit conductance per unit
 stationary mass would suffice for a zero-gap result. The checked weak
 Poincaré inequality uses a size cutoff, and the clock comparison gives
 a uniform positive bound when each leaf rings at rate one.
-[Countable clock bounds](product-search.md#shared-context-conductance-and-mean-leaf-count)
+[Countable clock bounds](product-search.md#shared-context-conductance-and-mean-leaf-count) ·
+[Fiber entropy and mixing conjectures](fiber-entropy-conjectures.md)
+
+**Fiber entropy and criticality gaps.** Formalize Theorems A and B
+(uniform fiber criticality, exponential neutral-mutation degeneracy, and
+the strict criticality gap $\beta_c^{\mathcal{H}^*} < \beta_c^{\text{raw}}$)
+and investigate Conjectures C1--C4 (renormalized Levin coding, critical
+term-clock collapse vs. subcritical active-leaf floor, singularity/computability
+of $\zeta_{\mathcal{H}^*}$, and non-backtracking + refresh) in
+[fiber-entropy-conjectures.md](fiber-entropy-conjectures.md).
 
 ## Separate open questions
 
