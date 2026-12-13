@@ -46,6 +46,14 @@ theorem tran_apply (f g x : Completion) : app (app (app C f) g) x = app (app f x
   approximate_completion
   exact Behavior.tran_apply _ _ _
 
+theorem k_apply (x y : Completion) : app (app (embed (Algebra.denote .k)) x) y = x := by
+  approximate_completion
+  exact Behavior.k_apply _ _
+
+theorem j_apply (x y : Completion) : app (app (embed (Algebra.denote .j)) x) y = x ⊔ y := by
+  approximate_completion
+  exact Behavior.j_apply _ _
+
 theorem subs_apply (f g x : Completion) : app (app (app S f) g) x = app (app f x) (app g x) := by
   approximate_completion
   exact Behavior.subs_apply _ _ _

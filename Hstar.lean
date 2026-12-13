@@ -377,6 +377,7 @@ public import Hstar.Oracle.CodeIndex
 public import Hstar.Oracle.CodeObstruction
 public import Hstar.Oracle.CompletedApplication
 public import Hstar.Oracle.CompletedCast
+public import Hstar.Oracle.CompletedClosure
 public import Hstar.Oracle.CompletedClosureLaws
 public import Hstar.Oracle.CompletedConstants
 public import Hstar.Oracle.CompletedGenerators
@@ -463,6 +464,8 @@ public import Hstar.Polynomial.Shape
 public import Hstar.Polynomial.Types
 public import Hstar.Pomagma.Binder
 public import Hstar.Pomagma.Completed
+public import Hstar.Pomagma.CompletedCast
+public import Hstar.Pomagma.CompletedGenerators
 public import Hstar.Hereditary.CodeErasure
 public import Hstar.Hereditary.CodeRejection
 public import Hstar.Hereditary.CodeCasts
@@ -470,6 +473,7 @@ public import Hstar.CombinatorEquations
 public import Hstar.Divergence
 public import Hstar.TuringFixedPoint
 public import Hstar.Pomagma.CompletedOrder
+public import Hstar.Pomagma.CompletedTypes
 public import Hstar.Pomagma.GenericTypes
 public import Hstar.Pomagma.Oracle
 public import Hstar.Pomagma.Rules

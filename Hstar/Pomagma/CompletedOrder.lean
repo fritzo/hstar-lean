@@ -31,10 +31,7 @@ local notation "D" => embed Behavior.div
 local notation "A" => embed Behavior.aConstructor
 
 theorem closed_join {x y : Completion} (hx : Closed x) (hy : Closed y) : Closed (x ⊔ y) := by
-  have h : app (app (embed (Algebra.denote .j)) x) y = x ⊔ y := by
-    approximate_completion
-    rfl
-  rw [← h]
+  rw [← j_apply]
   exact closed_app (closed_app (closed_embed _) hx) hy
 
 theorem embed_eq (x y : Behavior) : embed x = embed y ↔ x = y :=

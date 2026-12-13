@@ -77,9 +77,7 @@ theorem closure_commute_left {a f : Completion}
     exact Behavior.closure_apply _ _
   have hs (y) : app step y = x ⊔ app f y := by
     unfold step
-    rw [comp_apply]
-    approximate_completion
-    exact Behavior.j_apply _ _
+    rw [comp_apply, j_apply]
   rw [he]
   apply app_Y_le
   intro n

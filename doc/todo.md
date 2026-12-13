@@ -76,6 +76,7 @@ a uniform positive bound when each leaf rings at rate one.
 
 - **Original generated candidates:** Equality of `Term.generatedPairs` or
   `Term.extendedPairs` with `A` remains open (both are proved below `A`).
-- **Semantic extensions:** SKJ laws on arbitrary completed elements,
-  comparison with a specified Scott/D∞ model, and equality of `A` with the
-  dissertation's `Simple` construction remain separate questions.
+- **Semantic extensions:** Comparison with a specified Scott/D∞ model and
+  equality of `A` with the dissertation's `Simple` construction remain open.
+  The [completed SKJ laws](completed-observations.md#application-and-completed-pairs)
+  now hold for arbitrary completed elements.

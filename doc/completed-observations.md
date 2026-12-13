@@ -62,8 +62,12 @@ pair occurs in the completed family. Thus
 `Completion.aConstructor_eq_sSup_completedPairs` identifies the same
 finite SKJ term with the supremum over arbitrary completed pairs.
 
-The SKJ laws on arbitrary completed operands and comparison with a
-specified Scott/D∞ model remain open.
+The equations for S, K and J hold for arbitrary completed operands by
+`Completion.subs_apply`, `Completion.k_apply` and `Completion.j_apply`.
+The [shared approximation](../Hstar/Oracle/CompletedLimits.lean) uses
+the same approximant in both occurrences of the argument duplicated by S.
+`Completion.ext_app` proves extensionality on this domain. Comparison
+with a specified Scott/D∞ model remains open.
 
 ## Why not use the plain ideal completion automatically?
 
