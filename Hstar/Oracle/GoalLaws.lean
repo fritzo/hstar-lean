@@ -35,8 +35,8 @@ theorem envelope (x : Completion) : app BOOX x ≤ d.W ↔ x ≤ d.W := by
     exact Behavior.rawBoox_extensive _
   exact ⟨h.trans, fun hx => (app_mono le_rfl hx).trans_eq (wellFoundedPart_boox _)⟩
 
-theorem cast_clash {t u : Term} (hne : t ≠ u) :
-    ap d.cast (d.code t ⊔ d.code u) = TOP := by
+theorem tag_clash {t u : Term} (hne : t ≠ u) :
+    Reach.valid (ap d.tag (d.code t ⊔ d.code u)) = TOP := by
   let x := d.code t ⊔ d.code u
   have lower (a : Term) (ha : d.code a ≤ x) : num (encodeTerm a) ≤ ap d.tag x :=
     (d.tag_code a).ge.trans (Behavior.app_mono le_rfl ha)
@@ -56,6 +56,12 @@ theorem cast_clash {t u : Term} (hne : t ≠ u) :
         exact idB_ne_bot (le_antisymm hh _root_.bot_le)
       exact (hne (encodeTerm_injective ((eq t le_sup_left).trans (eq u le_sup_right).symm))).elim
     · exact ht
+  exact err
+
+theorem cast_clash {t u : Term} (hne : t ≠ u) :
+    ap d.cast (d.code t ⊔ d.code u) = TOP := by
+  let x := d.code t ⊔ d.code u
+  have err : Reach.valid (ap d.tag x) = TOP := d.tag_clash hne
   have h := Behavior.map_closure_le d.repair x
   change ap d.repair (ap d.cast x) ≤ ap d.cast x at h
   rw [repair_apply, ← show ap d.tag x = ap d.index (ap d.cast x) from Behavior.comp_apply _ _ _,

@@ -77,8 +77,8 @@ starting at BOT. `Reach.stage_iff` says a numeral box lies below stage o
 iff it is accessible with rank strictly less than o. The upper estimate
 at a limit uses the lookup observation to exclude premature entry.
 `Reach.full` reaches W by the supremum of the primitive recursively
-presented well-orders for every primitive recursive relation. Sharpness
-of this ordinal for one graph is left open here.
+presented well-orders for every primitive recursive relation. [Subgoal evaluation](subgoal-evaluation.md)
+proves sharpness for one fixed graph and both universal evaluators.
 
 [BindStrength](../Hstar/Oracle/BindStrength.lean), `bind_complete`, fixes
 one graph. Exact I/BOT readouts by pure consumers give precisely the

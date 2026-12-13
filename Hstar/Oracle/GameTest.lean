@@ -5,6 +5,7 @@ public import Hstar.Oracle.AllNum
 import Hstar.Oracle.CompletedLimits
 import Hstar.Oracle.CompletedOrder
 import Hstar.Oracle.Callback
+import Hstar.Oracle.GoalLaws
 
 /-! # Reading an alternating game by a unary test and numerical reflection -/
 
@@ -25,11 +26,25 @@ variable (d : GoalCode)
 
 def matchCode := lam2 (cst Reach.lookup ⋆ (cst d.tag ⋆ v1) ⋆ (cst d.tag ⋆ v0))
 
-def ask := comp (embed rawSemi) (comp d.game (embed d.matchCode))
+def inspect := app (app (embed (Algebra.denote .s)) (comp AllNum.test (embed d.tag)))
+  (comp d.game (embed d.matchCode))
+
+def ask := comp (embed rawSemi) d.inspect
+
+theorem ask_apply (x : Behavior) :
+    app d.ask (embed x) = app (embed rawSemi) (app (embed (Reach.valid (ap d.tag x)))
+      (app d.game (embed (ap d.matchCode x)))) := by
+  rw [ask, comp_apply, inspect, subs_apply, comp_apply, app_embed, AllNum.test,
+    comp_apply, app_embed, app_embed, comp_apply, app_embed]
+  rfl
+
+theorem ask_clash {t u : Term} (h : t ≠ u) :
+    app d.ask (embed (d.code t) ⊔ embed (d.code u)) = embed (Top.top : Behavior) := by
+  rw [← embed_sup, ask_apply, tag_clash _ h, top_apply, app_embed, rawSemi_top]
 
 theorem ask_semi (x : Completion) : app (embed rawSemi) (app d.ask x) = app d.ask x := by
   rw [ask, comp_apply]
-  generalize app (comp d.game (embed d.matchCode)) x = y
+  generalize app d.inspect x = y
   approximate_completion
   exact TestingLogic.isClosure_rawSemi.idempotent _
 
@@ -42,7 +57,7 @@ theorem ask_code (t : Term) : app d.ask (embed (d.code t)) =
     rw [probe, Behavior.comp_apply, ← d.tag_code t]
     unfold matchCode
     beta
-  rw [ask, comp_apply, comp_apply, app_embed, he, game_readout]
+  rw [ask_apply, tag_code, Reach.valid_num, identity_apply, he, game_readout]
   split
   · rw [app_embed, rawSemi_idB]
   · rw [app_embed, rawSemi_bot]
