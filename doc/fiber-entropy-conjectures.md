@@ -257,12 +257,62 @@ the number of class-exiting single-leaf edits out of $2 L(t)$.
   strictly positive for $4a\ell < 1$ or vanishes throughout the subcritical
   regime as well.
 
-### Conjecture C3: Singularity type and computability of $\zeta_{\mathcal{H}^*}$
+### Conjecture C3: Singularity type, entropy limit, and computability of $\zeta_{\mathcal{H}^*}$ (`QuotientZeta.lean`)
 
-1. At its own critical threshold $\beta_c^{\mathcal{H}^*}$, does
-   $\zeta_{\mathcal{H}^*}(\beta)$ diverge (pole-like, as with Riemann's
-   $\zeta(s)$ at $s = 1$) or remain finite with a branch-point singularity
-   (as with $Z_{\text{raw}}$ at $4a\ell = 1$)?
+**Proved in [QuotientZeta.lean](../Hstar/Diffusion/QuotientZeta.lean):**
+
+1. **Abscissa of convergence and finite cumulative class counts:**
+   For `quotientZetaTerm β c = exp(-β * minLeafCount c.1)`,
+   `quotientZeta β = ∑' c : RepresentedBehavior, quotientZetaTerm β c`,
+   `betaCritHstar = sInf {β | Summable (quotientZetaTerm β)}`, and
+   `cumClassCount n = |{c : RepresentedBehavior | minLeafCount c.1 ≤ n}|`
+   (`finite_minLeafCount_le`, `natCard_minLeafCount_le`):
+   - `summable_quotientZetaTerm_of_gt`: `Summable (quotientZetaTerm β)` for all
+     `β > betaCritHstar`.
+   - `not_summable_quotientZetaTerm_of_lt`: `¬ Summable (quotientZetaTerm β)`
+     for all `β < betaCritHstar`.
+2. **Strict two-sided bounds $0 < \beta_c^{\mathcal{H}^*} \le \ln(23/2) < \ln 12$:**
+   - Upper bound (`betaCritHstar_le_log_twentyThree_half`,
+     `cumClassCount_le_half_pow`): directly from
+     `GrammarWeights.strict_criticality_gap_uniformSize`,
+     $\beta_c^{\mathcal{H}^*} \le \ln(23/2) < \ln 12$ and
+     $\mathrm{cumClassCount}(n) \le \frac{1}{2}(23/2)^n$.
+   - Strict positive lower bound (`two_pow_le_cumClassCount`,
+     `log_two_div_stride_le_betaCritHstar`, `betaCritHstar_pos`,
+     `betaCritHstar_bounds`): the injective Church-pair bitstring encoding
+     `BitstringAntichain.bitTermRaw` gives
+     $2^n \le \mathrm{cumClassCount}(C n + C_0)$ where
+     $C = L(\mathrm{pair}) + L(\mathrm{bottom})$ (`bitEncodingStride`) and
+     $C_0 = L(\mathrm{top})$, yielding $0 < (\ln 2)/C \le \beta_c^{\mathcal{H}^*}$.
+3. **Supermultiplicativity via injective Church pairing and Fekete's lemma:**
+   - Behavioral Church pairing `pairBehavior` is injective on
+     `Observation.Behavior × Observation.Behavior` via `K` and `K I`
+     (`pairBehavior_inj`, `pairBehavior_injective`), yielding
+     $$\mathrm{cumClassCount}(n_1)\,\mathrm{cumClassCount}(n_2) \;\le\; \mathrm{cumClassCount}(n_1 + n_2 + c_0)$$
+     where $c_0 = L(\mathrm{pair})$ (`cumClassCount_supermultiplicative`).
+   - **Existence of the exact semantic entropy limit (not merely $\limsup$):**
+     Applying Fekete's subadditive lemma proves
+     $$\lim_{n \to \infty} \frac{\ln \mathrm{cumClassCount}(n)}{n} = \beta_c^{\mathcal{H}^*}$$
+     (`tendsto_log_cumClassCount_div`, `tendsto_log_cumClassCount_div_add_pair`)
+     and the exact supremum identity
+     $$\beta_c^{\mathcal{H}^*} = \sup_{n \in \mathbb{N}} \frac{\ln \mathrm{cumClassCount}(n)}{n + c_0}$$
+     (`betaCritHstar_eq_iSup_log_cumClassCount`).
+   - **Exact exponential upper bound and at-most-simple-pole singularity bound:**
+     For every $n \in \mathbb{N}$,
+     $\mathrm{cumClassCount}(n) \le e^{\beta_c^{\mathcal{H}^*}(n + c_0)}$
+     (`cumClassCount_le_exp_betaCritHstar`). Consequently, for every
+     $\beta > \beta_c^{\mathcal{H}^*}$,
+     $$\zeta_{\mathcal{H}^*}(\beta) \;\le\; \frac{e^{\beta_c^{\mathcal{H}^*} c_0}}{1 - e^{-(\beta - \beta_c^{\mathcal{H}^*})}} \;\le\; e^{\beta_c^{\mathcal{H}^*} c_0}\!\left(\frac{1}{\beta - \beta_c^{\mathcal{H}^*}} + 1\right)$$
+     (`quotientZeta_le_geometric`, `quotientZeta_le_simple_pole`). Thus the
+     singularity at $\beta_c^{\mathcal{H}^*}$ is **at most a simple pole**
+     (super-polar growth is ruled out).
+
+**Still open:**
+
+1. At the exact critical boundary $\beta = \beta_c^{\mathcal{H}^*}$, does
+   $\zeta_{\mathcal{H}^*}(\beta_c^{\mathcal{H}^*})$ diverge (e.g. a simple
+   pole or logarithmic divergence) or remain finite with a branch-point
+   singularity (as with $Z_{\text{raw}}$ at $4a\ell = 1$)?
 2. Is the semantic entropy rate $\beta_c^{\mathcal{H}^*}$ a computable real
    (e.g., determined by a decidable normal-form / forbidden-redex skeleton),
    or is it non-computable due to the $\Pi^0_2$-completeness of $\mathcal{H}^*$?
