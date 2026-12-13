@@ -198,14 +198,6 @@ public import Hstar.Diffusion.ProbeEnergy
 public import Hstar.Diffusion.ProbeGroupTesting
 public import Hstar.Diffusion.SharedContextConductance
 public import Hstar.Diffusion.ProductSearchExample
-public import Hstar.Oracle.Accessible
-public import Hstar.Oracle.Compact
-public import Hstar.Oracle.Coupled
-public import Hstar.Oracle.Cuts
-public import Hstar.Oracle.InductiveSup
-public import Hstar.Oracle.Semantic
-public import Hstar.Oracle.Streams
-public import Hstar.Oracle.ZeroFiber
 public import Hstar.SystemF
 public import Hstar.SystemF.PairTypes
 public import Hstar.SystemF.Substitution
@@ -376,6 +368,7 @@ public import Hstar.Observation
 public import Hstar.ObservationCompletion
 public import Hstar.ObservationContinuity
 public import Hstar.OptimizedAbstraction
+public import Hstar.Oracle.Accessible
 public import Hstar.Oracle.ArithmeticFormula
 public import Hstar.Oracle.ArithmeticWitness
 public import Hstar.Oracle.Boundedness
@@ -383,6 +376,7 @@ public import Hstar.Oracle.CertificateLimits
 public import Hstar.Oracle.ClosureOrdinal
 public import Hstar.Oracle.CodeIndex
 public import Hstar.Oracle.CodeObstruction
+public import Hstar.Oracle.Compact
 public import Hstar.Oracle.CompletedApplication
 public import Hstar.Oracle.CompletedCast
 public import Hstar.Oracle.CompletedClosure
@@ -395,6 +389,8 @@ public import Hstar.Oracle.CompletedOrder
 public import Hstar.Oracle.CompletedTesting
 public import Hstar.Oracle.CompletedTypes
 public import Hstar.Oracle.ComputableOrdinal
+public import Hstar.Oracle.Coupled
+public import Hstar.Oracle.Cuts
 public import Hstar.Oracle.EGraph
 public import Hstar.Oracle.EffectiveTree
 public import Hstar.Oracle.FiniteRange
@@ -403,7 +399,9 @@ public import Hstar.Oracle.ForallExists
 public import Hstar.Oracle.ForwardLearning
 public import Hstar.Oracle.GuardedExport
 public import Hstar.Oracle.HyperarithmeticalSupport
+public import Hstar.Oracle.InductiveSup
 public import Hstar.Oracle.Learning
+public import Hstar.Oracle.LimitTest
 public import Hstar.Oracle.Observability
 public import Hstar.Oracle.OpenFusion
 public import Hstar.Oracle.OrderCode
@@ -427,6 +425,7 @@ public import Hstar.Oracle.RankingOracle
 public import Hstar.Oracle.Refutation
 public import Hstar.Oracle.Saturation
 public import Hstar.Oracle.Selection
+public import Hstar.Oracle.Semantic
 public import Hstar.Oracle.Semi
 public import Hstar.Oracle.Semiset
 public import Hstar.Oracle.SemisetCheck
@@ -435,12 +434,14 @@ public import Hstar.Oracle.SemisetConsumer
 public import Hstar.Oracle.SemisetLearning
 public import Hstar.Oracle.SemisetLimit
 public import Hstar.Oracle.SemisetOperations
+public import Hstar.Oracle.Streams
 public import Hstar.Oracle.Strength
 public import Hstar.Oracle.Subtest
 public import Hstar.Oracle.Total
 public import Hstar.Oracle.Transfer
 public import Hstar.Oracle.TreeLaws
 public import Hstar.Oracle.TreeRules
+public import Hstar.Oracle.ZeroFiber
 public import Hstar.Pair.Aggregate
 public import Hstar.Pair.Approximation
 public import Hstar.Pair.Closure

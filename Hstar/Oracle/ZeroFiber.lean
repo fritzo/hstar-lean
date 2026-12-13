@@ -1,6 +1,8 @@
 module
 
 public import Hstar.Oracle.InductiveSup
+import Hstar.Oracle.CompletedOrder
+import Hstar.Oracle.CompletedLimits
 
 /-! # A nondefinable supremum cut out by one pure equation -/
 
@@ -72,5 +74,31 @@ theorem zeroFiber_nondefinable :
   rw [hb] at hd
   exact convergence_undecidable
     (ComputablePred.computable_iff_re_compl_re'.mpr ⟨convergence_re, hd.re⟩)
+
+/-- Neither external construction is a completed operation in the
+premise function, already on the two constant extremes. -/
+theorem no_uniform_rule {s : Set Completion} (hs : allPairs ⊆ s) (o : Completion) :
+    (¬ ∀ f : Behavior, app o (embed f) = zeroFiber s (embed f)) ∧
+    (¬ ∀ f : Behavior, app o (embed f) = inductiveSup s (embed f)) := by
+  have hn : ¬ embed (Top.top : Behavior) ≤ BOT := fun h =>
+    Behavior.bot_ne_top (le_antisymm _root_.bot_le ((embed_le_iff _ _).mp h))
+  have lo : embed (token 0) ≤ zeroFiber s BOT := le_sSup ⟨hs (token_mem _), bot_apply _⟩
+  have hi : inductiveSup s (embed (Top.top : Behavior)) ≤ BOT := by
+    apply sInf_le
+    intro y _ hy
+    rw [top_apply] at hy
+    exact (hn hy).elim
+  have h (f : Completion) : zeroFiber s f ≤ inductiveSup s f := by
+    apply sSup_le
+    intro y hy
+    exact inductiveSup_closed s f y hy.1 (hy.2.trans_le (embed_bot_le _))
+  have hm := app_mono (le_refl o) (embed_bot_le (embed (Top.top : Behavior)))
+  constructor
+  · intro he
+    rw [he, he] at hm
+    exact token_ne 0 (lo.trans (hm.trans ((h _).trans hi)))
+  · intro he
+    rw [he, he] at hm
+    exact token_ne 0 (lo.trans ((h _).trans (hm.trans hi)))
 
 end Hstar.Observation.Completion

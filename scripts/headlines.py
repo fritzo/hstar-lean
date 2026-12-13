@@ -15,6 +15,10 @@ OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
     ("Semantic tests and suprema", [
+        "Hstar.Observation.Completion.no_totality_below_identity",
+        "Hstar.Observation.Completion.LimitTest.test_eq_identity_iff",
+        "Hstar.Observation.Completion.LimitTest.divergence_apply",
+        "Hstar.Observation.Completion.no_uniform_rule",
         "Hstar.Observation.Completion.zeroFiber_nondefinable",
         "Hstar.Observation.Completion.inductiveSup_hard",
         "Hstar.Observation.Completion.inductivePairs_eq",
@@ -1607,6 +1611,7 @@ def commands():
     for title, names in SECTIONS:
         yield f"\n/-! ## {title} -/\n"
         ascii_top = title in {
+            "Semantic tests and suprema",
             "Countable grammar and temperature",
             "Behavioral metric and local search",
             "SKJA cast and fixed-point rules",

@@ -12,6 +12,83 @@ checked index of the main results; see the README for their meaning.
 
 /-! ## Semantic tests and suprema -/
 
+section
+local notation "TOP" => Top.top
+
+/--
+info: Hstar.Observation.Completion.no_totality_below_identity : ∀ (o c : Hstar.Observation.Completion),
+  ¬∀ (e : Hstar.Observation.Behavior),
+      have r := fun i =>
+        ((Hstar.Observation.Completion.embed e).app c).app
+          (Hstar.Observation.Completion.embed (Hstar.PartrecCompiler.num i));
+      (∀ (i : ℕ),
+          r i = Hstar.Observation.Completion.embed Hstar.Plotkin.idB ∨ r i = Hstar.Observation.Completion.embed ⊥) →
+        ((∀ (i : ℕ), r i = Hstar.Observation.Completion.embed Hstar.Plotkin.idB) →
+            (o.app (Hstar.Observation.Completion.embed e)).app c =
+              Hstar.Observation.Completion.embed Hstar.Plotkin.idB) ∧
+          ((∃ i, r i = Hstar.Observation.Completion.embed ⊥) →
+            (o.app (Hstar.Observation.Completion.embed e)).app c ≤
+                Hstar.Observation.Completion.embed Hstar.Plotkin.idB →
+              (o.app (Hstar.Observation.Completion.embed e)).app c = Hstar.Observation.Completion.embed ⊥)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.no_totality_below_identity
+/--
+info: 'Hstar.Observation.Completion.no_totality_below_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.no_totality_below_identity
+/--
+info: Hstar.Observation.Completion.LimitTest.test_eq_identity_iff : ∀ (e c : Hstar.Observation.Completion),
+  (∀ (i : ℕ),
+      (e.app c).app (Hstar.Observation.Completion.embed (Hstar.PartrecCompiler.num i)) =
+          Hstar.Observation.Completion.embed Hstar.Plotkin.idB ∨
+        (e.app c).app (Hstar.Observation.Completion.embed (Hstar.PartrecCompiler.num i)) =
+          Hstar.Observation.Completion.embed ⊥) →
+    (((Hstar.Observation.Completion.embed Hstar.Observation.Completion.LimitTest.test).app e).app c =
+        Hstar.Observation.Completion.embed Hstar.Plotkin.idB ↔
+      ∀ (i : ℕ),
+        (e.app c).app (Hstar.Observation.Completion.embed (Hstar.PartrecCompiler.num i)) =
+          Hstar.Observation.Completion.embed Hstar.Plotkin.idB)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.LimitTest.test_eq_identity_iff
+/--
+info: 'Hstar.Observation.Completion.LimitTest.test_eq_identity_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.LimitTest.test_eq_identity_iff
+/--
+info: Hstar.Observation.Completion.LimitTest.divergence_apply : ∀ (e c : Hstar.Observation.Completion),
+  ((Hstar.Observation.Completion.embed Hstar.Observation.Completion.LimitTest.divergence).app e).app c =
+    if e.app c = Hstar.Observation.Completion.embed ⊥ then Hstar.Observation.Completion.embed Hstar.Plotkin.idB
+    else Hstar.Observation.Completion.embed TOP
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.LimitTest.divergence_apply
+/--
+info: 'Hstar.Observation.Completion.LimitTest.divergence_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.LimitTest.divergence_apply
+/--
+info: @Hstar.Observation.Completion.no_uniform_rule : ∀ {s : Set Hstar.Observation.Completion},
+  Hstar.Observation.Completion.allPairs ⊆ s →
+    ∀ (o : Hstar.Observation.Completion),
+      (¬∀ (f : Hstar.Observation.Behavior),
+            o.app (Hstar.Observation.Completion.embed f) =
+              Hstar.Observation.Completion.zeroFiber s (Hstar.Observation.Completion.embed f)) ∧
+        ¬∀ (f : Hstar.Observation.Behavior),
+            o.app (Hstar.Observation.Completion.embed f) =
+              Hstar.Observation.Completion.inductiveSup s (Hstar.Observation.Completion.embed f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.no_uniform_rule
+/--
+info: 'Hstar.Observation.Completion.no_uniform_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.no_uniform_rule
 /--
 info: Hstar.Observation.Completion.zeroFiber_nondefinable : ∃ t,
   ∀ (s : Set Hstar.Observation.Completion),
@@ -320,6 +397,7 @@ info: 'Hstar.Observation.Completion.boxes_eq_below' depends on axioms: [propext,
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.boxes_eq_below
+end
 
 /-! ## Eager lambda-kappa reduction -/
 

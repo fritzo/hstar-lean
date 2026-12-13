@@ -54,7 +54,7 @@ theorem inductivePairs_eq (f : Completion) :
 
 open Hstar.ClosedLambda Hstar.EffectiveHierarchy Hstar.QLess
 open Hstar.QLess.Trees (rows embed_rows_le ComputesChild)
-open Hstar.PartrecCompiler (num recC rec_zero rec_succ)
+open Hstar.PartrecCompiler (num)
 open Hstar.Plotkin (idB idB_ne_bot id_app)
 open Behavior (rawSemi)
 
@@ -63,16 +63,6 @@ local notation "BOT" => embed (⊥ : Behavior)
 local notation "I" => embed idB
 
 namespace Cuts
-
-def iterateC (f z : Behavior) : Behavior :=
-  ap (ap recC z) (ap (Algebra.denote .k) f)
-
-theorem iterateC_num (f z : Behavior) (n : ℕ) :
-    ap (iterateC f z) (num n) = (ap f)^[n] z := by
-  unfold iterateC
-  induction n with
-  | zero => exact rec_zero _ _
-  | succ n ih => rw [rec_succ, Behavior.k_apply, ih, Function.iterate_succ_apply']
 
 def token (n : ℕ) : Behavior := Algebra.pair (lower n) (upper n)
 

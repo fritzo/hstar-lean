@@ -9,11 +9,21 @@ public import Hstar.Oracle.QLessTrees
 namespace Hstar.Observation.Completion.Cuts
 
 open Hstar.ClosedLambda Hstar.QLess.Trees
-open Hstar.PartrecCompiler (num num_succ_apply)
+open Hstar.PartrecCompiler (num num_succ_apply recC rec_zero rec_succ)
 open Hstar.Plotkin (idB id_app idB_ne_bot)
 open Behavior (fixed fixed_unfold bot_apply k_apply)
 
 local notation "ap" => Behavior.app
+
+def iterateC (f z : Behavior) : Behavior :=
+  ap (ap recC z) (ap (Algebra.denote .k) f)
+
+theorem iterateC_num (f z : Behavior) (n : ℕ) :
+    ap (iterateC f z) (num n) = (ap f)^[n] z := by
+  unfold iterateC
+  induction n with
+  | zero => exact rec_zero _ _
+  | succ n ih => rw [rec_succ, Behavior.k_apply, ih, Function.iterate_succ_apply']
 
 def push : Behavior := lam3 (v0 ⋆ v2 ⋆ v1)
 

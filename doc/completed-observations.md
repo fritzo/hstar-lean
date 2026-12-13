@@ -5,6 +5,10 @@ a least upper bound among definable elements need not remain a least upper
 bound in an arbitrary larger order. `ObservationCompletion.lean` proves the
 needed transport directly for a concrete completion.
 
+[Semantic tests and suprema](semantic-suprema.md) proves that only bottom
+is compact, separates numerical totality from canonical Boolean streams,
+and gives nondefinable suprema over all completed pairs.
+
 ## Construction and proved properties
 
 A definable behavior has the solvability profile

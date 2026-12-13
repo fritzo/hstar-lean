@@ -83,12 +83,12 @@ private theorem limit_total (i : ℕ) : app (embed leftSide) (embed (num i)) = I
 
 /-- No completed test even on pure evaluators with binary numerical rows.
 Only the all-positive case and the first missing row matter. -/
-theorem no_totality (o c : Completion) :
+theorem no_totality_below_identity (o c : Completion) :
     ¬ ∀ e : Behavior,
       let r := fun i => app (app (embed e) c) (embed (num i))
       (∀ i, r i = I ∨ r i = BOT) →
       ((∀ i, r i = I) → app (app o (embed e)) c = I) ∧
-      ((∃ i, r i = BOT) → app (app o (embed e)) c = BOT) := by
+      ((∃ i, r i = BOT) → app (app o (embed e)) c ≤ I → app (app o (embed e)) c = BOT) := by
   intro h
   dsimp only at h
   let f := comp (app (app (embed (Algebra.denote .c)) o) c) (embed K)
@@ -107,11 +107,26 @@ theorem no_totality (o c : Completion) :
     apply (h _ ?_).2
     · refine ⟨n, ?_⟩
       rw [← app_embed, k_apply, app_embed, prefix_eq, ite_eq_right (lt_irrefl _)]
+    · rw [← hf, ← good]
+      apply app_mono le_rfl
+      rw [limit_eq]
+      exact le_iSup (fun i => embed (prefixRows i)) n
     · intro i
       rw [← app_embed, k_apply, app_embed, prefix_eq]
       split <;> simp
   rw [limit_eq, app_directed_embed _ prefix_mono.directed_le] at good
   simp only [bad, iSup_const] at good
   exact ne_bot good.symm
+
+theorem no_totality (o c : Completion) :
+    ¬ ∀ e : Behavior,
+      let r := fun i => app (app (embed e) c) (embed (num i))
+      (∀ i, r i = I ∨ r i = BOT) →
+      ((∀ i, r i = I) → app (app o (embed e)) c = I) ∧
+      ((∃ i, r i = BOT) → app (app o (embed e)) c = BOT) := by
+  intro h
+  apply no_totality_below_identity o c
+  intro e r hr
+  exact ⟨(h e hr).1, fun hb _ => (h e hr).2 hb⟩
 
 end Hstar.Observation.Completion
