@@ -4,14 +4,6 @@ Please move proofs / refutations out of this file once resolved.
 This file should contain only remaining tasks.
 Never change these directions.
 
-## Implicit observability
-
-Follow the [research programme](implicit-observability.md#research-programme)
-for proof sketches and references.
-
-- **O6. Learning.** Characterize the power of explicit learning protocols
-  and derive sound finite inference and reduction rules.
-
 ## A simpler recursive definition of A
 
 **AS3 (field test by projection).** `ASimpleIdentity.term_eq_A` proves the

@@ -389,6 +389,7 @@ public import Hstar.Oracle.ForallExists
 public import Hstar.Oracle.ForwardLearning
 public import Hstar.Oracle.GuardedExport
 public import Hstar.Oracle.HyperarithmeticalSupport
+public import Hstar.Oracle.Learning
 public import Hstar.Oracle.Observability
 public import Hstar.Oracle.OpenFusion
 public import Hstar.Oracle.OrderCode
@@ -422,6 +423,7 @@ public import Hstar.Oracle.Subtest
 public import Hstar.Oracle.Total
 public import Hstar.Oracle.Transfer
 public import Hstar.Oracle.TreeLaws
+public import Hstar.Oracle.TreeRules
 public import Hstar.Pair.Aggregate
 public import Hstar.Pair.Approximation
 public import Hstar.Pair.Closure

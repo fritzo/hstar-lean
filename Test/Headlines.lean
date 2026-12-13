@@ -17046,6 +17046,171 @@ info: 'Hstar.QLess.query_stage_iff' depends on axioms: [propext, Classical.choic
 #guard_msgs in
 #print axioms Hstar.QLess.query_stage_iff
 /--
+info: @Hstar.QLess.rows_hyper : ∀ {o : Ordinal.{0}},
+  Hstar.EffectiveHierarchy.Presented o → Hstar.EffectiveHierarchy.Hyperarithmetical fun x => x ∈ Hstar.QLess.rows o
+-/
+#guard_msgs in
+#check @Hstar.QLess.rows_hyper
+/--
+info: 'Hstar.QLess.rows_hyper' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.rows_hyper
+/--
+info: Hstar.QLess.covered_iff : ∀ (k : ℕ),
+  k ∈ Hstar.QLess.Trees.tableIndex ↔ ∃ o, Hstar.EffectiveHierarchy.Presented o ∧ k ∈ Hstar.QLess.rows o
+-/
+#guard_msgs in
+#check @Hstar.QLess.covered_iff
+/--
+info: 'Hstar.QLess.covered_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.covered_iff
+/--
+info: Hstar.QLess.misses_row : ∀ (batch : ℕ → Set ℕ),
+  (Hstar.EffectiveHierarchy.Arithmetical fun x p => p.1 ∈ batch p.2) →
+    (∀ (n : ℕ), batch n ⊆ Hstar.QLess.Trees.tableIndex) → ∃ k ∈ Hstar.QLess.Trees.tableIndex, ∀ (n : ℕ), k ∉ batch n
+-/
+#guard_msgs in
+#check @Hstar.QLess.misses_row
+/--
+info: 'Hstar.QLess.misses_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.misses_row
+/--
+info: @Hstar.QLess.stage_ne_table : ∀ {o : Ordinal.{0}},
+  Hstar.EffectiveHierarchy.Presented o → Hstar.QLess.stage o ≠ Hstar.QLess.qlessTable
+-/
+#guard_msgs in
+#check @Hstar.QLess.stage_ne_table
+/--
+info: 'Hstar.QLess.stage_ne_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.stage_ne_table
+/--
+info: @Hstar.QLess.learns_iff_hyper : ∀ {P : ℕ → Prop},
+  (∃ o, Hstar.EffectiveHierarchy.Presented o ∧ Hstar.QLess.LearnedBy P o ∧ Hstar.QLess.LearnedBy (fun n => ¬P n) o) ↔
+    Hstar.EffectiveHierarchy.Hyperarithmetical P
+-/
+#guard_msgs in
+#check @Hstar.QLess.learns_iff_hyper
+/--
+info: 'Hstar.QLess.learns_iff_hyper' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.learns_iff_hyper
+/--
+info: @Hstar.QLess.induction_rule : ∀ {ι : Type} {r : ι → ι → Prop},
+  WellFounded r →
+    ∀ (goal : ι → Hstar.Term × Hstar.Term) {R : Hstar.QLess.Table},
+      R ⊆ Hstar.QLess.qlessTable →
+        (∀ (i : ι), Hstar.QLess.Follows (R ∪ goal '' {j | r j i}) (goal i)) → ∀ (i : ι), goal i ∈ Hstar.QLess.qlessTable
+-/
+#guard_msgs in
+#check @Hstar.QLess.induction_rule
+/--
+info: 'Hstar.QLess.induction_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.induction_rule
+/--
+info: @Hstar.QLess.Trees.reduce_step : ∀ {edge : Hstar.Observation.Behavior} {child : ℕ → ℕ → Prop},
+  Hstar.QLess.Trees.ComputesChild edge child →
+    ∀ (R : Hstar.QLess.Table) (n : ℕ) (ns : List ℕ),
+      (∀ i ∈ ns, child i n) →
+        (∀ (i : ℕ), child i n → i ∈ ns ∨ Hstar.QLess.Trees.query edge i ∈ R) →
+          Hstar.QLess.meaning (Hstar.QLess.step R) (Hstar.QLess.Trees.request edge n) =
+            Hstar.QLess.meaning R (Hstar.QLess.Trees.requests edge ns)
+-/
+#guard_msgs in
+#check @Hstar.QLess.Trees.reduce_step
+/--
+info: 'Hstar.QLess.Trees.reduce_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.Trees.reduce_step
+/--
+info: @Hstar.QLess.Trees.reduce : ∀ {edge : Hstar.Observation.Behavior} {child : ℕ → ℕ → Prop},
+  Hstar.QLess.Trees.ComputesChild edge child →
+    ∀ (n : ℕ) (ns : List ℕ),
+      (∀ i ∈ ns, child i n) →
+        (∀ (i : ℕ), child i n → i ∈ ns ∨ Hstar.QLess.Trees.query edge i ∈ Hstar.QLess.qlessTable) →
+          Hstar.QLess.meaning Hstar.QLess.qlessTable (Hstar.QLess.Trees.request edge n) =
+            Hstar.QLess.meaning Hstar.QLess.qlessTable (Hstar.QLess.Trees.requests edge ns)
+-/
+#guard_msgs in
+#check @Hstar.QLess.Trees.reduce
+/--
+info: 'Hstar.QLess.Trees.reduce' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.Trees.reduce
+/--
+info: @Hstar.QLess.Trees.reject : ∀ {edge : Hstar.Observation.Behavior} {child : ℕ → ℕ → Prop},
+  Hstar.QLess.Trees.ComputesChild edge child →
+    ∀ (s : Set ℕ),
+      (∀ i ∈ s, ∃ j ∈ s, child j i) →
+        ∀ n ∈ s, Hstar.QLess.meaning Hstar.QLess.qlessTable (Hstar.QLess.Trees.request edge n) = ⊥
+-/
+#guard_msgs in
+#check @Hstar.QLess.Trees.reject
+/--
+info: 'Hstar.QLess.Trees.reject' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.Trees.reject
+/--
+info: @Hstar.QLess.Trees.trapped_sound : ∀ {edge : Hstar.Observation.Behavior} {e : ℕ → Bool},
+  (Hstar.QLess.Trees.ComputesChild edge fun i n => e (Nat.pair n i) = true) →
+    ∀ {n : ℕ} {xs : List ℕ},
+      Hstar.QLess.Trees.trapped e n xs = true →
+        Hstar.QLess.meaning Hstar.QLess.qlessTable (Hstar.QLess.Trees.request edge n) = ⊥
+-/
+#guard_msgs in
+#check @Hstar.QLess.Trees.trapped_sound
+/--
+info: 'Hstar.QLess.Trees.trapped_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.Trees.trapped_sound
+/--
+info: @Hstar.QLess.Trees.trapped_complete : ∀ {edge : Hstar.Observation.Behavior} {e : ℕ → Bool},
+  (Hstar.QLess.Trees.ComputesChild edge fun i n => e (Nat.pair n i) = true) →
+    ∀ (xs : List ℕ),
+      (∀ i ∈ xs, ∀ (j : ℕ), e (Nat.pair i j) = true → j ∈ xs) →
+        ∀ {n : ℕ},
+          n ∈ xs →
+            (Hstar.QLess.meaning Hstar.QLess.qlessTable (Hstar.QLess.Trees.request edge n) = ⊥ ↔
+              ∃ ys, ys.Sublist xs ∧ Hstar.QLess.Trees.trapped e n ys = true)
+-/
+#guard_msgs in
+#check @Hstar.QLess.Trees.trapped_complete
+/--
+info: 'Hstar.QLess.Trees.trapped_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.Trees.trapped_complete
+/--
+info: @Hstar.QLess.Trees.finite_verdict : ∀ {edge : Hstar.Observation.Behavior} {e : ℕ → Bool},
+  (Hstar.QLess.Trees.ComputesChild edge fun i n => e (Nat.pair n i) = true) →
+    ∀ (xs : List ℕ),
+      (∀ i ∈ xs, ∀ (j : ℕ), e (Nat.pair i j) = true → j ∈ xs) →
+        ∀ {n : ℕ},
+          n ∈ xs →
+            Hstar.QLess.meaning Hstar.QLess.qlessTable (Hstar.QLess.Trees.request edge n) =
+              Hstar.QLess.verdict ((Hstar.QLess.Trees.survivors e xs.length xs).contains n = false)
+-/
+#guard_msgs in
+#check @Hstar.QLess.Trees.finite_verdict
+/--
+info: 'Hstar.QLess.Trees.finite_verdict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.Trees.finite_verdict
+/--
 info: Hstar.QLess.computesSemiPredicate_iff_coanalytic : ∀ (P : ℕ → Prop),
   (∃ t, Hstar.QLess.ComputesSemiPredicate t P) ↔ Hstar.EffectiveHierarchy.Coanalytic P
 -/

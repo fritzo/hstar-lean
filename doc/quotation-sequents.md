@@ -340,6 +340,45 @@ the body at `R` exactly when that body returns an answer
 literal `I` is absent (`QLess.check_empty`). Same-stage contraction
 can therefore change the evidence available at a partial table.
 
+### Tree queries
+
+[TreeRules.lean](../Hstar/Oracle/TreeRules.lean) applies to the
+[compiled tree queries](../Hstar/Oracle/QLessTrees.lean). Let `T(i)` be
+the answer for a node `i`. The child test must be realized by the
+quoted program (`ComputesChild`). These reductions do not assume that
+arbitrary occurrences of a recursive query are necessary premises.
+
+| Evidence | Conclusion at the least table | Theorem in `QLess.Trees` |
+| --- | --- | --- |
+| All children of `i` are certified true | `T(i) = I` | `reduce` with the empty list |
+| `j` is a child and every other child is certified true | `T(i) = T(j)` | `reduce` with one entry |
+| `j` and `k` are children and every other child is certified true | `T(i) = T(j) T(k)` | `reduce` with two entries |
+| A finite list contains `i` and every member has a child in the list | `T(i) = BOT` | `trapped_sound` |
+
+Here `I` is identity and `BOT` is bottom. Application of these answers
+implements conjunction. `reduce` builds a finite conjunction ending in
+`I`. At partial tables `reduce_step` compares the parent at the next
+round with its children at the current round. Coverage needs a proof,
+even when the list is empty. For families with a decreasing parameter,
+`QLess.induction_rule` permits a proof using previously known rows and
+strictly smaller calls. Its one-step premise still quantifies over
+all observations.
+
+**Finite computation.** Given a list of nodes, repeatedly remove every
+node without a remaining child. After as many passes as the original
+list length, `survivors_fixed` proves that the remaining list is stable.
+For each survivor, this list witnesses `trapped`. Extra children outside
+the list cannot invalidate the witness. If the original list contains
+every child of every member, `finite_verdict` proves the converse too.
+Each removed node has answer `I`. No binary relation needs to be stored
+if the child test is available on demand.
+
+For example, take the edges `0 → 1 → 2`, `3 → 2`, `3 → 4` and `4 → 4`,
+with arrows from parent to child. Starting with all five nodes leaves
+`[3, 4]`. Starting with `[3]` leaves nothing, yet `T(3) = BOT`. The
+second list fails the coverage hypothesis. A missing child in a partial
+E-graph cannot justify a leaf rule.
+
 ## How to compare candidate bases
 
 1. Write down target sequents before selecting axioms. Include positive

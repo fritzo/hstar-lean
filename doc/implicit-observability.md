@@ -18,8 +18,9 @@ excess is unavoidable if we want a uniform way to observe arbitrary
 programs. Each total Boolean program can dispense with most of the oracle in
 a precise sense. One hyperarithmetical subtable suffices for that
 program on all inputs. Even programs that always return true can
-collectively require every row. Whether useful comparison laws alone
-force this much complexity remains open.
+collectively require every row. The two laws in step 5 already force
+coanalytic hardness when they hold for all primitive recursive trees.
+The issue is which experiments we lose if we weaken those laws.
 
 For example, suppose two explanations give different comparison tables.
 If they agree on every answer to an experiment, we can study the answers
@@ -61,6 +62,9 @@ A finite proof by induction may still cover all of them.
 [Observability.lean](../Hstar/Oracle/Observability.lean) proves the first
 two results. [HyperarithmeticalSupport.lean](../Hstar/Oracle/HyperarithmeticalSupport.lean)
 proves the third. [Boundedness.lean](../Hstar/Oracle/Boundedness.lean) proves the fourth.
+[TreeLaws.lean](../Hstar/Oracle/TreeLaws.lean) and
+[Learning.lean](../Hstar/Oracle/Learning.lean) give the conditional
+lower bound and the learning result in steps 5 and 6.
 
 ### 1. What must escape the boundary?
 
@@ -229,21 +233,54 @@ while retaining the same total experiments remains open.
 
 ### 6. What can a finite investigator learn?
 
-[Relative convergence of extensional names](semiset-codes.md) assumes
-a supplied stream of sound facts with sufficient coverage. Ask how
-the stream is obtained. A computable sequence of binary guesses
-stabilizing on each input reaches exactly $\Delta^0_2$, the sets
-computable with a halting oracle, by the limit lemma. A monotone
-computable enumeration of positive facts reaches only computably
-enumerable sets.
+[Learning.lean](../Hstar/Oracle/Learning.lean) studies a protocol
+with a supplied well-order. Fix one primitive recursive presentation
+as in step 4. At each position apply the comparison rule to the union
+of all earlier answers. Keep every positive answer. Each input has two
+primitive recursive row requests, one for membership and one for
+nonmembership. The correct one must arrive by the end of the order.
+The other must never arrive, even in the full table.
 
-Specify what an experiment receives, what it can revise and what counts
-as success. Try nested limits or induction over a supplied well-order.
-Account for the evidence that the order is well-founded. For each
-protocol, seek upper and lower bounds and identify sound finite
-[sequent rules](quotation-sequents.md) for E-graph saturation and
-local term reduction. Keep revisable guesses distinct from established
-E-class equalities.
+**Exact power.** `learns_iff_hyper` gives exactly $\Delta^1_1$.
+Even one positive request with a guaranteed deadline for true
+instances suffices for this characterization (`LearnedBy.hyper` and
+`learnedBy_of_hyper`). The second request lets us wait for positive
+evidence in either case.
+
+- **Upper bound.** A set of numbers records which rows appear at
+  each position. The condition `History.Valid` on this record is
+  arithmetical. There is a record and well-founded induction forces
+  all valid records to agree at every position. Step 2 now gives
+  `rows_hyper`, so reading a row at the end is hyperarithmetical.
+- **Lower bound.** Reduce membership to a row using coanalytic
+  completeness. The image of the positive inputs is analytic, hence
+  bounded by step 4. Repeat for the complement and use the later
+  deadline.
+
+**What the order buys.** Every true row appears by some presented
+stage (`covered_iff`). No such stage contains all rows (`stage_ne_table`).
+Even a stream of sound batches whose membership relation is uniformly
+arithmetical misses a row (`misses_row`), whether or not the batches
+grow monotonically. Thus [relative convergence](semiset-codes.md)
+still needs a source of evidence.
+
+This is a semantics of induction with an external proof of
+well-foundedness. A finite description of the ordering does not supply
+that proof. Even the first round already decides pure contextual
+order. No ordinary algorithm for running the rounds or recognizing
+valid deadlines follows. In particular the theorem does not show
+that a predicative investigator can certify every required ordering.
+
+[TreeRules.lean](../Hstar/Oracle/TreeRules.lean) gives
+[finite rules and a decision procedure on closed finite regions](quotation-sequents.md#tree-queries).
+These have a different cost model. Checking a negative certificate
+only inspects pairs in a finite list. Accepting a positive result
+from pruning requires independent evidence of coverage.
+
+For review, run `lake build Hstar.Oracle.Learning Hstar.Oracle.TreeRules`,
+then `lake test` for the statements and axiom checks. Replay each
+module separately with `lake env leanchecker --fresh Hstar.Oracle.Learning`
+and `lake env leanchecker --fresh Hstar.Oracle.TreeRules`.
 
 ## Reading and cautions
 
@@ -256,7 +293,7 @@ E-class equalities.
   singleton. Our specification permits multiple auxiliary witnesses.
 - [Pohlers, *Computability Theory of Hyperarithmetical Sets*](https://www.uni-muenster.de/imperia/md/content/logik/Skripte/pohlers._computability_theory_of_hyperarithmetical_sets.pdf),
   especially Theorems 7.2.8 and 7.4.5 on boundedness and weak
-  uniformization. These are starting points for steps 3 and 4.
+  uniformization. See steps 3 and 4.
 - [Montalbán, *Indecomposable linear orderings and hyperarithmetic analysis*](https://math.berkeley.edu/~antonio/slides/singapore.pdf).
   Taking exactly the hyperarithmetical sets as the set universe over
   the standard natural numbers changes the interpretation of some
