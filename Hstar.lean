@@ -203,6 +203,7 @@ public import Hstar.Oracle.Compact
 public import Hstar.Oracle.Coupled
 public import Hstar.Oracle.Cuts
 public import Hstar.Oracle.Semantic
+public import Hstar.Oracle.Streams
 public import Hstar.SystemF
 public import Hstar.SystemF.PairTypes
 public import Hstar.SystemF.Substitution

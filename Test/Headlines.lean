@@ -13,6 +13,65 @@ checked index of the main results; see the README for their meaning.
 /-! ## Semantic tests and suprema -/
 
 /--
+info: Hstar.Observation.Completion.Streams.streamTerm_eq : Hstar.Observation.Completion.embed
+    (Hstar.Algebra.denote Hstar.Observation.Completion.Streams.streamTerm) =
+  Hstar.Observation.Completion.boxes (Set.range Hstar.Observation.Completion.Streams.stream)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Streams.streamTerm_eq
+/--
+info: 'Hstar.Observation.Completion.Streams.streamTerm_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Streams.streamTerm_eq
+/--
+info: Hstar.Observation.Completion.Streams.boxes_stream : Hstar.Observation.Completion.boxes
+    (Set.range Hstar.Observation.Completion.Streams.stream) =
+  Hstar.Observation.Completion.Streams.tables
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Streams.boxes_stream
+/--
+info: 'Hstar.Observation.Completion.Streams.boxes_stream' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Streams.boxes_stream
+/--
+info: Hstar.Observation.Completion.Streams.tables_eq_partial : Hstar.Observation.Completion.Streams.tables =
+  ⨆ bs, Hstar.Observation.Completion.embed (Hstar.Observation.Completion.Streams.partialTable bs).box
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Streams.tables_eq_partial
+/--
+info: 'Hstar.Observation.Completion.Streams.tables_eq_partial' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Streams.tables_eq_partial
+/--
+info: Hstar.Observation.Completion.Streams.tables_lt_total : Hstar.Observation.Completion.Streams.tables <
+  Hstar.Observation.Completion.boxes Hstar.Observation.Completion.Streams.total
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Streams.tables_lt_total
+/--
+info: 'Hstar.Observation.Completion.Streams.tables_lt_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Streams.tables_lt_total
+/--
+info: Hstar.Observation.Completion.Streams.stream_num : ∀ (a : ℕ → Bool) (i : ℕ),
+  (Hstar.Observation.Completion.Streams.stream a).app
+      (Hstar.Observation.Completion.embed (Hstar.PartrecCompiler.num i)) =
+    Hstar.Observation.Completion.embed (Hstar.Observation.Completion.Streams.bit (a i))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Streams.stream_num
+/--
+info: 'Hstar.Observation.Completion.Streams.stream_num' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Streams.stream_num
+/--
 info: Hstar.Observation.Completion.accessible_hard : ∃ d,
   d.opposed ∧
     (∀ (p : ℕ → Prop), Hstar.EffectiveHierarchy.Coanalytic p → d.accessible.Detects p) ∧
