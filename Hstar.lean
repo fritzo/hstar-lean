@@ -378,7 +378,9 @@ public import Hstar.Oracle.ArithmeticWitness
 public import Hstar.Oracle.Bind
 public import Hstar.Oracle.BindStrength
 public import Hstar.Oracle.Boundedness
+public import Hstar.Oracle.Callback
 public import Hstar.Oracle.CertificateLimits
+public import Hstar.Oracle.Clash
 public import Hstar.Oracle.ClosureOrdinal
 public import Hstar.Oracle.CodeIndex
 public import Hstar.Oracle.CodeObstruction
@@ -399,6 +401,7 @@ public import Hstar.Oracle.Coupled
 public import Hstar.Oracle.CutVerdict
 public import Hstar.Oracle.Cuts
 public import Hstar.Oracle.EGraph
+public import Hstar.Oracle.EffectiveBasis
 public import Hstar.Oracle.EffectiveTree
 public import Hstar.Oracle.FiniteRange
 public import Hstar.Oracle.FirstOrder
@@ -432,6 +435,7 @@ public import Hstar.Oracle.QuotingObstructions
 public import Hstar.Oracle.Ranking
 public import Hstar.Oracle.RankingOracle
 public import Hstar.Oracle.Refutation
+public import Hstar.Oracle.Representation
 public import Hstar.Oracle.Residual
 public import Hstar.Oracle.Saturation
 public import Hstar.Oracle.Selection

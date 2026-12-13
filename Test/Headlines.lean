@@ -16,6 +16,161 @@ section
 local notation "TOP" => Top.top
 
 /--
+info: Hstar.Observation.Completion.universal_allNum : Hstar.Observation.Completion.AllNum.oracle.Universal
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.universal_allNum
+/--
+info: 'Hstar.Observation.Completion.universal_allNum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.universal_allNum
+/--
+info: Hstar.Observation.Completion.universal_bind : ∃ r, (Hstar.Observation.Completion.wellFoundedPart r).Universal
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.universal_bind
+/--
+info: 'Hstar.Observation.Completion.universal_bind' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.universal_bind
+/--
+info: @Hstar.Observation.Completion.Universal.to_sketch : ∀ {o : Hstar.Observation.Completion},
+  o.Universal → o.sketch.Universal
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Universal.to_sketch
+/--
+info: 'Hstar.Observation.Completion.Universal.to_sketch' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Universal.to_sketch
+/--
+info: Hstar.Observation.Completion.diagram_covariant : ∀ (f g : Hstar.Observation.Behavior)
+  {x : Hstar.Observation.Completion},
+  ((Hstar.Observation.Completion.embed f).covariantSup (Hstar.Observation.Completion.embed g)).Relative x → x.Diagram
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.diagram_covariant
+/--
+info: 'Hstar.Observation.Completion.diagram_covariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.diagram_covariant
+/--
+info: Hstar.Observation.Completion.enumeration_callback : ∀ (p : Hstar.Observation.Behavior → Prop)
+  (f : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.enumeration p).app f = ⨆ x, ⨆ (_ : p x), f.app (Hstar.Observation.Completion.embed x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.enumeration_callback
+/--
+info: 'Hstar.Observation.Completion.enumeration_callback' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.enumeration_callback
+/--
+info: Hstar.Observation.Completion.wellFoundedPart_additive : ∀ (r : Hstar.Observation.Behavior),
+  (Hstar.Observation.Completion.wellFoundedPart r).Additive
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.wellFoundedPart_additive
+/--
+info: 'Hstar.Observation.Completion.wellFoundedPart_additive' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.wellFoundedPart_additive
+/--
+info: Hstar.Observation.Completion.wellFoundedPart_boox : ∀ (r : Hstar.Observation.Behavior),
+  (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.rawBoox).app
+      (Hstar.Observation.Completion.wellFoundedPart r) =
+    Hstar.Observation.Completion.wellFoundedPart r
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.wellFoundedPart_boox
+/--
+info: 'Hstar.Observation.Completion.wellFoundedPart_boox' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.wellFoundedPart_boox
+/--
+info: @Hstar.Observation.Completion.enumeration_surjective : ∀ {p : Hstar.Observation.Behavior → Prop},
+  (∃ x, p x) →
+    ∀ (a : Hstar.Observation.Completion),
+      (Hstar.Observation.Completion.enumeration p).app
+          ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app a) =
+        a
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.enumeration_surjective
+/--
+info: 'Hstar.Observation.Completion.enumeration_surjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.enumeration_surjective
+/--
+info: Hstar.Observation.Completion.enumeration_not_closure : ∀ (p : Hstar.Observation.Behavior → Prop),
+  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app
+      (Hstar.Observation.Completion.enumeration p) ≠
+    Hstar.Observation.Completion.enumeration p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.enumeration_not_closure
+/--
+info: 'Hstar.Observation.Completion.enumeration_not_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.enumeration_not_closure
+/--
+info: Hstar.Observation.Completion.AllNum.not_additive : ¬Hstar.Observation.Completion.AllNum.oracle.Additive
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.AllNum.not_additive
+/--
+info: 'Hstar.Observation.Completion.AllNum.not_additive' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.AllNum.not_additive
+/--
+info: @Hstar.Observation.Completion.Additive.effective_iff : ∀ {f : Hstar.Observation.Completion},
+  f.Additive →
+    ∀ (g : Hstar.Observation.Completion),
+      (∃ b, f.covariantSup g = Hstar.Observation.Completion.embed b) ↔
+        ∃ p,
+          REPred p ∧
+            (∀ (n : ℕ),
+                p n →
+                  f.app (Hstar.Observation.Completion.embed (Hstar.Observation.Completion.Profile.val n)) ≤
+                    g.app (f.covariantSup g)) ∧
+              ∀ (y : Hstar.Observation.Completion),
+                f.app y ≤ g.app (Hstar.Observation.Completion.generated p) →
+                  y ≤ Hstar.Observation.Completion.generated p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Additive.effective_iff
+/--
+info: 'Hstar.Observation.Completion.Additive.effective_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Additive.effective_iff
+/--
+info: @Hstar.Observation.Completion.Additive.not_re : ∀ {f : Hstar.Observation.Completion},
+  f.Additive →
+    ∀ {g : Hstar.Observation.Completion},
+      (∀ (b : Hstar.Observation.Behavior), f.covariantSup g ≠ Hstar.Observation.Completion.embed b) →
+        ¬REPred fun n =>
+            f.app (Hstar.Observation.Completion.embed (Hstar.Observation.Completion.Profile.val n)) ≤
+              g.app (f.covariantSup g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Additive.not_re
+/--
+info: 'Hstar.Observation.Completion.Additive.not_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Additive.not_re
+/--
 info: Hstar.Observation.Completion.AllNum.exact_iff : ∀ (t : Hstar.Term),
   Hstar.Observation.Completion.AllNum.oracle.app (Hstar.Observation.Completion.embed (Hstar.PlotkinFlat.quote t)) =
       Hstar.Observation.Completion.embed Hstar.Plotkin.idB ↔

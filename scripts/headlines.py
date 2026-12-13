@@ -15,6 +15,18 @@ OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
     ("Semantic tests and suprema", [
+        "Hstar.Observation.Completion.universal_allNum",
+        "Hstar.Observation.Completion.universal_bind",
+        "Hstar.Observation.Completion.Universal.to_sketch",
+        "Hstar.Observation.Completion.diagram_covariant",
+        "Hstar.Observation.Completion.enumeration_callback",
+        "Hstar.Observation.Completion.wellFoundedPart_additive",
+        "Hstar.Observation.Completion.wellFoundedPart_boox",
+        "Hstar.Observation.Completion.enumeration_surjective",
+        "Hstar.Observation.Completion.enumeration_not_closure",
+        "Hstar.Observation.Completion.AllNum.not_additive",
+        "Hstar.Observation.Completion.Additive.effective_iff",
+        "Hstar.Observation.Completion.Additive.not_re",
         "Hstar.Observation.Completion.AllNum.exact_iff",
         "Hstar.Observation.Completion.AllNum.reflect",
         "Hstar.Observation.Completion.AllNum.semi",

@@ -3,9 +3,7 @@ module
 public import Hstar.Oracle.AllNum
 import Hstar.Oracle.CompletedOrder
 import Hstar.Oracle.CompletedLimits
-public import Hstar.ConvergenceUndecidable
-public import Hstar.Oracle.EffectiveTree
-import Hstar.Oracle.Profile
+public import Hstar.Oracle.Profile
 
 /-! # Upper bound for recursive universal tests -/
 
@@ -71,7 +69,7 @@ private theorem pass_arith :
   intro r m
   simp only [passes, row_iff, hit_iff, hi, upper, mem_embed]
 
-private theorem pre_arith :
+theorem pre_arith :
     Arithmetical fun r (_ : ℕ) => step (realize (asSet r)) ≤ realize (asSet r) := by
   have h : Arithmetical fun r m =>
       embed (entry (decodeSyntax m) (answer (realize (asSet r)) (decodeSyntax m))) ≤
