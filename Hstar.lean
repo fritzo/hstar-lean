@@ -184,6 +184,7 @@ public import Hstar.Diffusion.CompressionSeparation
 public import Hstar.Diffusion.DecisionGuidance
 public import Hstar.Diffusion.ExtractionBridge
 public import Hstar.Diffusion.ExtractionTemperature
+public import Hstar.Diffusion.FiberEntropy
 public import Hstar.Diffusion.LeafEdit
 public import Hstar.Diffusion.LeafWalk
 public import Hstar.Diffusion.ObservationalKernel
