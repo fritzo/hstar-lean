@@ -163,19 +163,19 @@ open TestingLogic.Testable (natTest natType)
 def test := comp (embed natTest) (embed natType)
 def eval (t : Term) := comp (run oracle t) (embed natType)
 
-theorem reflect (t : Term) : app oracle (embed (quote t)) = I ↔
-    test = app (app (embed (Algebra.denote .s)) test) (eval t) := by
+theorem reflect_rows (f : Completion) :
+    (∀ n, app f (embed (num n)) = I) ↔
+      test = app (app (embed (Algebra.denote .s)) test) (comp f (embed natType)) := by
   have ht (x : Behavior) : app test (embed x) = embed (Reach.valid x) := by
     rw [test, comp_apply, app_embed, app_embed]
     rfl
-  have he (x : Behavior) : app (eval t) (embed x) = app (run oracle t) (embed (Reach.code x)) := by
-    rw [eval, comp_apply, app_embed]
+  have he (x : Behavior) : app (comp f (embed natType)) (embed x) = app f (embed (Reach.code x)) := by
+    rw [comp_apply, app_embed]
     rfl
-  rw [exact_iff]
   constructor
   · intro h
     have eq (x : Behavior) : app test (embed x) =
-        app (app (app (embed (Algebra.denote .s)) test) (eval t)) (embed x) := by
+        app (app (app (embed (Algebra.denote .s)) test) (comp f (embed natType))) (embed x) := by
       rw [subs_apply, ht, he]
       rcases Reach.cases_code x with hb | ⟨n, hi, hn⟩ | hh
       · rw [hb, bot_apply]
@@ -189,5 +189,9 @@ theorem reflect (t : Term) : app oracle (embed (quote t)) = I ↔
     have hh := congrArg (fun f => app f (embed (num n))) h
     rw [subs_apply, ht, he, Reach.valid_num, Reach.code_num, identity_apply] at hh
     exact hh.symm
+
+theorem reflect (t : Term) : app oracle (embed (quote t)) = I ↔
+    test = app (app (embed (Algebra.denote .s)) test) (eval t) :=
+  (exact_iff t).trans (reflect_rows _)
 
 end Hstar.Observation.Completion.AllNum

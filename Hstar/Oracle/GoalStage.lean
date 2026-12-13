@@ -65,13 +65,14 @@ theorem rank_lt (he : ComputesChild e r) (o : Ordinal.{0}) (n : ℕ)
     let t := d.goal e n
     let p := d.probe (encodeTerm t)
     have hs : app (d.stage o) (embed p) ≤ BOT := by
-      rw [stage, ResidualStage.stage, OrdinalApprox.lfpApprox, sup_app, bot_apply, iSup_app_embed]
+      rw [stage, ResidualStage.stage, ResidualStage.rounds, OrdinalApprox.lfpApprox, sup_app, bot_apply, iSup_app_embed]
       refine sup_le le_rfl (iSup_le fun j => ?_)
       rw [iSup_app_embed]
       refine iSup_le fun hj => ?_
       have hp : ¬ embed (Top.top : Behavior) ≤ d.stage j :=
         fun ht => d.proper (ht.trans (ResidualStage.sound _ _))
-      change app (ruleStep Set.univ (embed (bind d.transition)) (d.stage j)) _ ≤ _
+      change app (ruleStep Set.univ (embed (bind d.transition)) (app (embed (Algebra.denote .identity)) (d.stage j))) _ ≤ _
+      rw [identity_apply]
       rw [bind_residual _ hp, enumeration_apply]
       refine iSup_le fun b => iSup_le fun hb => ?_
       rcases d.probe_bound hp hb t with hz | ⟨_, ht⟩
