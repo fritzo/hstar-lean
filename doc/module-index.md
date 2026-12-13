@@ -521,7 +521,7 @@ and dependents counts modules that import it transitively.
 | 58 | [`Hstar.Oracle.QLessArithmetic`](../Hstar/Oracle/QLessArithmetic.lean) | 25 | Arithmetical matrix for the comparison table |
 | 58 | [`Hstar.Oracle.QLessFusion`](../Hstar/Oracle/QLessFusion.lean) | 3 | Eliminating stratified comparisons over oracle programs |
 | 58 | [`Hstar.Oracle.QLessPredicates`](../Hstar/Oracle/QLessPredicates.lean) | 20 | Boolean predicates computed by the comparison oracle |
-| 58 | [`Hstar.Oracle.SemisetLimit`](../Hstar/Oracle/SemisetLimit.lean) | 0 | Limits of representing an entire contextual equivalence class by pure syntax |
+| 58 | [`Hstar.Oracle.SemisetLimit`](../Hstar/Oracle/SemisetLimit.lean) | 5 | Limits of representing an entire contextual equivalence class by pure syntax |
 | 58 | [`Hstar.Oracle.Total`](../Hstar/Oracle/Total.lean) | 0 | Total data in the completed model |
 | 59 | [`Hstar.GenericABind.OpenUnitCases`](../Hstar/GenericABind/OpenUnitCases.lean) | 19 | Case lemmas for the open unit law: ordinary steps, binders and the two marked steps. |
 | 59 | [`Hstar.Hereditary.CodeApplication`](../Hstar/Hereditary/CodeApplication.lean) | 0 | Applying fixed points of code casts |

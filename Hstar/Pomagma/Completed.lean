@@ -2,6 +2,7 @@ module
 
 public import Hstar.Oracle.SemisetCheck
 public import Hstar.Pomagma.GenericTypes
+import Hstar.Oracle.SemisetLimit
 
 /-! # Source predicates and semiset operations on the completed observation order
 
@@ -25,6 +26,24 @@ def SKJDefinable (x : Completion) : Prop := ∃ b, embed b = x
 
 theorem closed_embed (b : Behavior) : Closed (embed b) :=
   ⟨.const b, OTerm.osem_const b⟩
+
+theorem closed_of_skjDefinable {x : Completion} (h : SKJDefinable x) : Closed x := by
+  obtain ⟨b, rfl⟩ := h
+  exact closed_embed b
+
+theorem skjDefinable_embed (b : Behavior) : SKJDefinable (embed b) := ⟨b, rfl⟩
+
+theorem skjDefinable_app {f x : Completion} (hf : SKJDefinable f) (hx : SKJDefinable x) :
+    SKJDefinable (app f x) := by
+  obtain ⟨a, rfl⟩ := hf
+  obtain ⟨b, rfl⟩ := hx
+  exact ⟨Behavior.app a b, (Completion.app_embed a b).symm⟩
+
+theorem skjDefinable_sup {x y : Completion} (hx : SKJDefinable x) (hy : SKJDefinable y) :
+    SKJDefinable (x ⊔ y) := by
+  obtain ⟨a, rfl⟩ := hx
+  obtain ⟨b, rfl⟩ := hy
+  exact ⟨a ⊔ b, Completion.embed_sup a b⟩
 
 theorem closed_app {f x : Completion} (hf : Closed f) (hx : Closed x) : Closed (app f x) := by
   obtain ⟨u, rfl⟩ := hf
@@ -120,5 +139,160 @@ theorem qapp_quote (f x : Behavior) :
   rw [Completion.app_embed, quote_embed, quote_embed, quote_embed, ← represented f,
     ← represented x, qapp, binary_apply]
   exact Semiset.qapp_spec (represented f) (represented x)
+
+theorem skjDefinable_evaluator : SKJDefinable evaluator := ⟨_, rfl⟩
+
+theorem closed_evaluator : Closed evaluator := closed_embed _
+
+theorem closed_code : Closed code := ⟨Semiset.checked, rfl⟩
+
+theorem closed_qapp : Closed qapp := ⟨.app (.const binaryBody) Semiset.applyRow, rfl⟩
+
+theorem evaluator_bot : app evaluator (embed (Bot.bot : Behavior)) = embed (Bot.bot : Behavior) := by
+  rw [evaluator, Completion.app_embed, Behavior.box_apply, Behavior.bot_apply]
+
+theorem evaluator_top : app evaluator (embed (Top.top : Behavior)) = embed (Top.top : Behavior) := by
+  rw [evaluator, Completion.app_embed, Behavior.box_apply, Behavior.top_apply]
+
+theorem le_code (x : Completion) : x ≤ app code x := by
+  refine (Completion.iSup_embed_below x).ge.trans (iSup_le fun y => ?_)
+  let F0 : QLess.Sub QLess.qlessTable := ⟨∅, by simp⟩
+  have h0 : embed (OTerm.interp (QLess.approx QLess.qlessTable F0) Semiset.checked) ≤ code :=
+    OTerm.embed_le_osem _ Semiset.checked F0
+  have hext : y.val ≤ Behavior.app (OTerm.interp (QLess.approx QLess.qlessTable F0) Semiset.checked) y.val := by
+    rw [Semiset.checked, OTerm.closureTerm, OTerm.interp, OTerm.interp]
+    exact (TypeConstruction.isClosure_closure _).extensive y.val
+  exact ((Completion.embed_le_iff _ _).mpr hext).trans (Completion.embed_app_le h0 y.property)
+
+private theorem pack_empty : Semiset.pack ∅ = embed (Bot.bot : Behavior) := by
+  apply le_antisymm
+  · exact iSup_le fun _ => iSup_le fun h => False.elim h
+  · exact Completion.embed_bot_le _
+
+theorem code_bot : app code (embed (Bot.bot : Behavior)) = embed (Bot.bot : Behavior) := by
+  have hx : Semiset.sem (.const (Bot.bot : Behavior)) = Semiset.pack ∅ :=
+    (OTerm.osem_const _).trans pack_empty.symm
+  have hm : ¬ Semiset.mixed ∅ := by rintro ⟨_, h, _⟩; exact h
+  have hs : Semiset.saturate ∅ = ∅ := by ext t; simp [Semiset.saturate]
+  have hbot : embed (Bot.bot : Behavior) = Semiset.sem (.const (Bot.bot : Behavior)) :=
+    (OTerm.osem_const _).symm
+  rw [code, hbot, ← Semiset.sem_app, Semiset.checked_spec hx, ite_eq_right hm, hs, pack_empty, hbot]
+
+theorem code_top : app code (embed (Top.top : Behavior)) = embed (Top.top : Behavior) := by
+  refine le_antisymm ?_ (le_code _)
+  exact iSup_le fun f => iSup_le fun y => (Completion.embed_le_iff _ _).mpr le_top
+
+theorem evaluator_quote_skj {x : Completion} (hx : SKJDefinable x) : app evaluator (quote x) = x := by
+  obtain ⟨b, rfl⟩ := hx
+  exact evaluator_quote b
+
+theorem qapp_quote_skj {f x : Completion} (hf : SKJDefinable f) (hx : SKJDefinable x) :
+    app (app qapp (quote f)) (quote x) = quote (app f x) := by
+  obtain ⟨a, rfl⟩ := hf
+  obtain ⟨b, rfl⟩ := hx
+  exact qapp_quote a b
+
+theorem code_quote {x : Completion} (hx : SKJDefinable x) : app code (quote x) = quote x := by
+  obtain ⟨b, rfl⟩ := hx
+  rw [quote_embed, code, ← represented b, ← Semiset.sem_app]
+  have hm : ¬ Semiset.mixed {t | Algebra.denote t = b} := by
+    rintro ⟨t, ht, u, hu, hne⟩
+    exact hne (ht.trans hu.symm)
+  exact (Semiset.checked_nonempty (represented b) (ClosedLambda.denote_termOf b) hm).trans
+    ((congrArg Semiset.name (ClosedLambda.denote_termOf b)).trans (represented b).symm)
+
+theorem not_quote_le_bot {x : Completion} (hx : SKJDefinable x) :
+    ¬ quote x ≤ embed (Bot.bot : Behavior) := by
+  obtain ⟨b, rfl⟩ := hx
+  rw [quote_embed, ← pack_empty, Semiset.name, Semiset.pack_le_iff]
+  intro h
+  exact h (ClosedLambda.denote_termOf b)
+
+theorem not_top_le_quote {x : Completion} (hx : SKJDefinable x) :
+    ¬ embed (Top.top : Behavior) ≤ quote x := by
+  obtain ⟨b, rfl⟩ := hx
+  rw [quote_embed]
+  intro h
+  let kbot : Behavior := Behavior.app (Algebra.denote .k) ⊥
+  have h1 : embed (Behavior.app (Top.top : Behavior) kbot) ≤ app (Semiset.name b) (embed kbot) :=
+    Completion.embed_app_le h le_rfl
+  rw [Behavior.top_apply, Semiset.name, Semiset.consume_pure] at h1
+  have h2 : (⨆ t ∈ {t | Algebra.denote t = b}, embed (Behavior.app kbot (PlotkinFlat.quote t))) ≤
+      embed (Bot.bot : Behavior) :=
+    iSup_le fun _ => iSup_le fun _ => by simp [kbot, Behavior.k_apply]
+  have h3 := (Completion.embed_le_iff _ _).mp (h1.trans h2)
+  exact Behavior.bot_ne_top (le_antisymm bot_le h3)
+
+theorem eq_of_quote_le {x y : Completion} (hx : SKJDefinable x) (hy : SKJDefinable y)
+    (h : quote x ≤ quote y) : x = y := by
+  obtain ⟨a, rfl⟩ := hx
+  obtain ⟨b, rfl⟩ := hy
+  rw [quote_embed, quote_embed, Semiset.name_le_iff] at h
+  rw [h]
+
+theorem code_sup_quote {x y : Completion} (hx : SKJDefinable x) (hy : SKJDefinable y)
+    (h : ¬ x ≤ y) : app code (quote x ⊔ quote y) = embed (Top.top : Behavior) := by
+  obtain ⟨a, rfl⟩ := hx
+  obtain ⟨b, rfl⟩ := hy
+  have hab : a ≠ b := fun e => h (e ▸ le_rfl)
+  let s : Set Term := {t | Algebra.denote t = a} ∪ {t | Algebra.denote t = b}
+  have hsup : Semiset.name a ⊔ Semiset.name b = Semiset.pack s := by
+    apply le_antisymm
+    · exact sup_le (Semiset.pack_mono Set.subset_union_left) (Semiset.pack_mono Set.subset_union_right)
+    · exact iSup_le fun t => iSup_le fun ht => by
+        rcases ht with ha | hb
+        · exact (Semiset.member_le ha).trans le_sup_left
+        · exact (Semiset.member_le hb).trans le_sup_right
+  have hj : Semiset.sem (OTerm.joinTerm (Semiset.seed (ClosedLambda.termOf a))
+      (Semiset.seed (ClosedLambda.termOf b))) = Semiset.pack s := by
+    change OTerm.osem _ (OTerm.joinTerm _ _) = _
+    rw [OTerm.osem_joinTerm]
+    change Semiset.sem (Semiset.seed (ClosedLambda.termOf a)) ⊔
+      Semiset.sem (Semiset.seed (ClosedLambda.termOf b)) = _
+    rw [represented a, represented b, hsup]
+  have hm : Semiset.mixed s :=
+    ⟨ClosedLambda.termOf a, Or.inl (ClosedLambda.denote_termOf a),
+     ClosedLambda.termOf b, Or.inr (ClosedLambda.denote_termOf b),
+     by rwa [ClosedLambda.denote_termOf, ClosedLambda.denote_termOf]⟩
+  rw [quote_embed, quote_embed, hsup, ← hj, code, ← Semiset.sem_app, Semiset.checked_spec hj,
+    ite_eq_left hm]
+
+theorem not_skjDefinable_code : ¬ SKJDefinable code := by
+  rintro ⟨b, hb⟩
+  let t := ClosedLambda.termOf (Bot.bot : Behavior)
+  have h2 : app code (embed (Behavior.box (PlotkinFlat.quote t))) =
+      Semiset.name (Bot.bot : Behavior) := by
+    have ht : Semiset.sem (.const (Behavior.box (PlotkinFlat.quote t))) = Semiset.pack {t} :=
+      (OTerm.osem_const _).trans (Semiset.pack_singleton t).symm
+    have hm : ¬ Semiset.mixed {t} := by
+      rintro ⟨u, hu, v, hv, hne⟩
+      rw [Set.mem_singleton_iff] at hu hv
+      exact hne (by rw [hu, hv])
+    rw [code, ← show Semiset.sem (.const (Behavior.box (PlotkinFlat.quote t))) = _ from OTerm.osem_const _,
+      ← Semiset.sem_app, Semiset.checked_nonempty ht (Set.mem_singleton t) hm,
+      ClosedLambda.denote_termOf]
+  rw [← hb, Completion.app_embed] at h2
+  exact Semiset.name_ne_embed Behavior.bot_ne_top _ h2.symm
+
+theorem not_skjDefinable_qapp : ¬ SKJDefinable qapp := by
+  rintro ⟨b, hb⟩
+  let tI := ClosedLambda.termOf (Algebra.denote .identity : Behavior)
+  let tB := ClosedLambda.termOf (Bot.bot : Behavior)
+  have h1 : app (app qapp (embed (Behavior.box (PlotkinFlat.quote tI))))
+      (embed (Behavior.box (PlotkinFlat.quote tB))) = Semiset.name (Bot.bot : Behavior) := by
+    rw [qapp, ← show Semiset.sem (.const (Behavior.box (PlotkinFlat.quote tI))) = _ from OTerm.osem_const _,
+      ← show Semiset.sem (.const (Behavior.box (PlotkinFlat.quote tB))) = _ from OTerm.osem_const _,
+      binary_apply]
+    have hb_eq : Semiset.sem (Semiset.binary Semiset.applyRow
+        (.const (Behavior.box (PlotkinFlat.quote tI))) (.const (Behavior.box (PlotkinFlat.quote tB)))) =
+        Semiset.sem (.app (.app Semiset.applyRow (.const (PlotkinFlat.quote tI))) (.const (PlotkinFlat.quote tB))) := by
+      apply OTerm.osem_eq_of_forall_interp
+      intro o
+      simp only [Semiset.binary, OTerm.compTerm, OTerm.interp, Behavior.box_apply]
+      exact (Algebra.b_apply (D := Behavior) _ _ _).trans (Behavior.box_apply _ _)
+    rw [hb_eq, Semiset.applyRow_spec, ClosedLambda.denote_termOf, ClosedLambda.denote_termOf,
+      Behavior.identity_apply]
+  rw [← hb, Completion.app_embed, Completion.app_embed] at h1
+  exact Semiset.name_ne_embed Behavior.bot_ne_top _ h1.symm
 
 end Hstar.Pomagma.Completed

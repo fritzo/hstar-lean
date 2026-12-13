@@ -44,6 +44,12 @@ theorem comp_embed (x y : Behavior) : comp (embed x) (embed y) = embed (Algebra.
   rw [comp, app_embed, app_embed]
   rfl
 
+theorem skjDefinable_comp {f g : Completion} (hf : SKJDefinable f) (hg : SKJDefinable g) :
+    SKJDefinable (comp f g) := by
+  obtain ⟨a, rfl⟩ := hf
+  obtain ⟨b, rfl⟩ := hg
+  exact ⟨Algebra.comp a b, (comp_embed a b).symm⟩
+
 theorem admissible_below {r s : Completion} (h : comp r s ≤ I) {a b : Behavior}
     (hr : embed a ≤ r) (hs : embed b ≤ s) : Algebra.Admissible a b :=
   (embed_le_iff _ _).mp ((comp_embed a b).ge.trans ((comp_mono hr hs).trans h))
