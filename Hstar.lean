@@ -408,6 +408,7 @@ public import Hstar.Oracle.QuotationCharacterization
 public import Hstar.Oracle.QuotationLevels
 public import Hstar.Oracle.QuotationRules
 public import Hstar.Oracle.Quoting
+public import Hstar.Oracle.Ranking
 public import Hstar.Oracle.Refutation
 public import Hstar.Oracle.Saturation
 public import Hstar.Oracle.Selection

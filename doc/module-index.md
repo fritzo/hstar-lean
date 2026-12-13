@@ -14,6 +14,7 @@ and dependents counts modules that import it transitively.
 | 1 | [`Hstar.Markov.Quotient`](../Hstar/Markov/Quotient.lean) | 56 | Finite reversible chains and their quotients |
 | 1 | [`Hstar.Oracle.ArithmeticWitness`](../Hstar/Oracle/ArithmeticWitness.lean) | 16 | Finite checks for arithmetical predicates |
 | 1 | [`Hstar.Oracle.ComputableOrdinal`](../Hstar/Oracle/ComputableOrdinal.lean) | 4 | A computable well-order above the rank of an accessible node |
+| 1 | [`Hstar.Oracle.Ranking`](../Hstar/Oracle/Ranking.lean) | 0 | Lexicographic ranking certificates for natural counters |
 | 1 | [`Hstar.Syntax`](../Hstar/Syntax.lean) | 517 | Finite closed SKJ syntax |
 | 1 | [`Hstar.SystemF.Syntax`](../Hstar/SystemF/Syntax.lean) | 5 | Church-style System F syntax |
 | 2 | [`Hstar.Angelic.Committor`](../Hstar/Angelic/Committor.lean) | 2 | Conditioning an unbounded rollout |

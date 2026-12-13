@@ -17257,6 +17257,54 @@ info: 'Hstar.QLess.preserves_true_iff' depends on axioms: [propext, Classical.ch
 #guard_msgs in
 #print axioms Hstar.QLess.preserves_true_iff
 /--
+info: @Hstar.Ranking.sound : ∀ {d : ℕ} {rs : List (Hstar.Ranking.Rule d)} {order : List (Fin d)},
+  Hstar.Ranking.check rs order = true → WellFounded (Hstar.Ranking.Step rs)
+-/
+#guard_msgs in
+#check @Hstar.Ranking.sound
+/--
+info: 'Hstar.Ranking.sound' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Ranking.sound
+/--
+info: @Hstar.Ranking.failure : ∀ {d : ℕ} {rs : List (Hstar.Ranking.Rule d)},
+  Hstar.Ranking.check rs (Hstar.Ranking.synthesize rs) = false →
+    (Hstar.Ranking.schedule rs).Sublist rs ∧
+      Hstar.Ranking.schedule rs ≠ [] ∧
+        Hstar.Ranking.need (Hstar.Ranking.schedule rs) (Hstar.Ranking.seed (Hstar.Ranking.schedule rs)) =
+          Hstar.Ranking.seed (Hstar.Ranking.schedule rs)
+-/
+#guard_msgs in
+#check @Hstar.Ranking.failure
+/--
+info: 'Hstar.Ranking.failure' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Ranking.failure
+/--
+info: @Hstar.Ranking.inaccessible : ∀ {d : ℕ} {rs xs : List (Hstar.Ranking.Rule d)},
+  xs ⊆ rs → xs ≠ [] → ∀ {z : Hstar.Ranking.State d}, Hstar.Ranking.need xs z = z → ¬Acc (Hstar.Ranking.Step rs) z
+-/
+#guard_msgs in
+#check @Hstar.Ranking.inaccessible
+/--
+info: 'Hstar.Ranking.inaccessible' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Ranking.inaccessible
+/--
+info: @Hstar.Ranking.synthesize_iff : ∀ {d : ℕ} (rs : List (Hstar.Ranking.Rule d)),
+  Hstar.Ranking.check rs (Hstar.Ranking.synthesize rs) = true ↔ WellFounded (Hstar.Ranking.Step rs)
+-/
+#guard_msgs in
+#check @Hstar.Ranking.synthesize_iff
+/--
+info: 'Hstar.Ranking.synthesize_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Ranking.synthesize_iff
+/--
 info: Hstar.QLess.computesSemiPredicate_iff_coanalytic : ∀ (P : ℕ → Prop),
   (∃ t, Hstar.QLess.ComputesSemiPredicate t P) ↔ Hstar.EffectiveHierarchy.Coanalytic P
 -/
