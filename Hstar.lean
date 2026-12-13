@@ -472,6 +472,7 @@ public import Hstar.Hereditary.CodeCasts
 public import Hstar.CombinatorEquations
 public import Hstar.Divergence
 public import Hstar.TuringFixedPoint
+public import Hstar.Pomagma.CompletedOracle
 public import Hstar.Pomagma.CompletedOrder
 public import Hstar.Pomagma.CompletedTypes
 public import Hstar.Pomagma.GenericTypes
