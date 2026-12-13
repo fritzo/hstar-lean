@@ -16,6 +16,122 @@ section
 local notation "TOP" => Top.top
 
 /--
+info: Hstar.Observation.Completion.GoalCode.boxed : ∀ (d : Hstar.Observation.Completion.GoalCode)
+  (x : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.box)).app x ≤ d.W ↔
+    (Hstar.Observation.Completion.embed d.transition).app x ≤ d.W
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.GoalCode.boxed
+/--
+info: 'Hstar.Observation.Completion.GoalCode.boxed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.GoalCode.boxed
+/--
+info: Hstar.Observation.Completion.GoalCode.program : ∀ (d : Hstar.Observation.Completion.GoalCode) (t : Hstar.Term),
+  Hstar.Observation.Completion.embed (d.code t).box ≤ d.W ↔
+    Hstar.Observation.Completion.embed (Hstar.Algebra.denote t) ≤ d.W
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.GoalCode.program
+/--
+info: 'Hstar.Observation.Completion.GoalCode.program' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.GoalCode.program
+/--
+info: Hstar.Observation.Completion.GoalCode.readout : ∀ (d : Hstar.Observation.Completion.GoalCode) (t : Hstar.Term),
+  d.W.app (Hstar.Observation.Completion.embed (d.probe (Hstar.PartrecCompiler.encodeTerm t))) =
+    if Hstar.Observation.Completion.embed (Hstar.Algebra.denote t) ≤ d.W then
+      Hstar.Observation.Completion.embed Hstar.Plotkin.idB
+    else Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.GoalCode.readout
+/--
+info: 'Hstar.Observation.Completion.GoalCode.readout' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.GoalCode.readout
+/--
+info: Hstar.Observation.Completion.GoalCode.envelope : ∀ (d : Hstar.Observation.Completion.GoalCode)
+  (x : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.rawBoox).app x ≤ d.W ↔ x ≤ d.W
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.GoalCode.envelope
+/--
+info: 'Hstar.Observation.Completion.GoalCode.envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.GoalCode.envelope
+/--
+info: Hstar.Observation.Completion.GoalCode.cast_clash : ∀ (d : Hstar.Observation.Completion.GoalCode) {t u : Hstar.Term},
+  t ≠ u → d.cast.app (d.code t ⊔ d.code u) = TOP
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.GoalCode.cast_clash
+/--
+info: 'Hstar.Observation.Completion.GoalCode.cast_clash' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.GoalCode.cast_clash
+/--
+info: Hstar.Observation.Completion.GoalCode.decomposition : ∀ (d : Hstar.Observation.Completion.GoalCode),
+  d.W =
+    (Hstar.Observation.Completion.enumeration fun x => Hstar.Observation.Completion.Reach.valid (d.tag.app x) = ⊥) ⊔
+      Hstar.Observation.Completion.enumeration fun x =>
+        Hstar.Observation.Completion.Reach.valid (d.tag.app x) = Hstar.Plotkin.idB ∧
+          Hstar.Observation.Completion.embed (d.eval.app (d.cast.app x)) ≤ d.W
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.GoalCode.decomposition
+/--
+info: 'Hstar.Observation.Completion.GoalCode.decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.GoalCode.decomposition
+/--
+info: Hstar.Observation.Completion.GoalCode.Church.execute : ∀ (t : Hstar.Term),
+  Hstar.Observation.Completion.GoalCode.Church.eval.app (Hstar.Observation.Completion.GoalCode.Church.tree t) =
+    Hstar.Algebra.denote t
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.GoalCode.Church.execute
+/--
+info: 'Hstar.Observation.Completion.GoalCode.Church.execute' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.GoalCode.Church.execute
+/--
+info: Hstar.Observation.Completion.GoalCode.Church.number : ∀ (t : Hstar.Term),
+  Hstar.Observation.Completion.GoalCode.Church.index.app (Hstar.Observation.Completion.GoalCode.Church.tree t) =
+    Hstar.PartrecCompiler.num (Hstar.PartrecCompiler.encodeTerm t)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.GoalCode.Church.number
+/--
+info: 'Hstar.Observation.Completion.GoalCode.Church.number' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.GoalCode.Church.number
+/--
+info: Hstar.Observation.Completion.GoalCode.Church.reflect : ∀ (t : Hstar.Term),
+  Hstar.Observation.Completion.embed (Hstar.Observation.Completion.GoalCode.Church.tree t).box ≤
+      Hstar.Observation.Completion.GoalCode.Church.kit.W ↔
+    Hstar.Observation.Completion.embed
+        (Hstar.Observation.Completion.GoalCode.Church.eval.app (Hstar.Observation.Completion.GoalCode.Church.tree t)) ≤
+      Hstar.Observation.Completion.GoalCode.Church.kit.W
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.GoalCode.Church.reflect
+/--
+info: 'Hstar.Observation.Completion.GoalCode.Church.reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.GoalCode.Church.reflect
+/--
 info: Hstar.Observation.Completion.Reach.sharp : ∃ e,
   ∀ (o : Ordinal.{0}),
     Hstar.Observation.Completion.Reach.stage e o =

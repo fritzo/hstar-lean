@@ -380,6 +380,7 @@ public import Hstar.Oracle.BindStrength
 public import Hstar.Oracle.Boundedness
 public import Hstar.Oracle.Callback
 public import Hstar.Oracle.CertificateLimits
+public import Hstar.Oracle.ChurchGoal
 public import Hstar.Oracle.Clash
 public import Hstar.Oracle.ClosureOrdinal
 public import Hstar.Oracle.CodeIndex
@@ -408,6 +409,8 @@ public import Hstar.Oracle.FirstOrder
 public import Hstar.Oracle.FixedPointTest
 public import Hstar.Oracle.ForallExists
 public import Hstar.Oracle.ForwardLearning
+public import Hstar.Oracle.GoalCode
+public import Hstar.Oracle.GoalLaws
 public import Hstar.Oracle.GuardedExport
 public import Hstar.Oracle.HyperarithmeticalSupport
 public import Hstar.Oracle.InductiveSup
