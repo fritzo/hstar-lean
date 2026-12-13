@@ -395,6 +395,7 @@ public import Hstar.Oracle.EGraph
 public import Hstar.Oracle.EffectiveTree
 public import Hstar.Oracle.FiniteRange
 public import Hstar.Oracle.FirstOrder
+public import Hstar.Oracle.FixedPointTest
 public import Hstar.Oracle.ForallExists
 public import Hstar.Oracle.ForwardLearning
 public import Hstar.Oracle.GuardedExport
@@ -423,6 +424,7 @@ public import Hstar.Oracle.QuotingObstructions
 public import Hstar.Oracle.Ranking
 public import Hstar.Oracle.RankingOracle
 public import Hstar.Oracle.Refutation
+public import Hstar.Oracle.Residual
 public import Hstar.Oracle.Saturation
 public import Hstar.Oracle.Selection
 public import Hstar.Oracle.Semantic

@@ -15,6 +15,12 @@ OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
     ("Semantic tests and suprema", [
+        "Hstar.Observation.Completion.yReject_eq_zeroFiber",
+        "Hstar.Observation.Completion.evaluation_dichotomy",
+        "Hstar.Observation.Completion.eval_Y_inductive",
+        "Hstar.Observation.Completion.Additive.adjunction",
+        "Hstar.Observation.Completion.Additive.reflect",
+        "Hstar.Observation.Completion.div_residual_discontinuous",
         "Hstar.Observation.Completion.no_totality_below_identity",
         "Hstar.Observation.Completion.LimitTest.test_eq_identity_iff",
         "Hstar.Observation.Completion.LimitTest.divergence_apply",

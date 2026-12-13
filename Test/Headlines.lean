@@ -16,6 +16,79 @@ section
 local notation "TOP" => Top.top
 
 /--
+info: Hstar.Observation.Completion.yReject_eq_zeroFiber : Hstar.Observation.Completion.embed
+    Hstar.Observation.Behavior.yReject =
+  Hstar.Observation.Completion.zeroFiber Set.univ
+    (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint).box)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.yReject_eq_zeroFiber
+/--
+info: 'Hstar.Observation.Completion.yReject_eq_zeroFiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.yReject_eq_zeroFiber
+/--
+info: Hstar.Observation.Completion.evaluation_dichotomy : ∀ (c : Hstar.Observation.Completion),
+  have w :=
+    Hstar.Observation.Completion.inductiveSup Set.univ
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.box)).app c);
+  w = Hstar.Observation.Completion.embed TOP ∨ w = Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.evaluation_dichotomy
+/--
+info: 'Hstar.Observation.Completion.evaluation_dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.evaluation_dichotomy
+/--
+info: Hstar.Observation.Completion.eval_Y_inductive : Hstar.Observation.Completion.inductiveSup Set.univ
+    (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint).box) =
+  Hstar.Observation.Completion.embed TOP
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.eval_Y_inductive
+/--
+info: 'Hstar.Observation.Completion.eval_Y_inductive' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.eval_Y_inductive
+/--
+info: @Hstar.Observation.Completion.Additive.adjunction : ∀ {f : Hstar.Observation.Completion},
+  f.Additive → GaloisConnection f.app (Hstar.Observation.Completion.ruleStep Set.univ f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Additive.adjunction
+/--
+info: 'Hstar.Observation.Completion.Additive.adjunction' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Additive.adjunction
+/--
+info: @Hstar.Observation.Completion.Additive.reflect : ∀ {f : Hstar.Observation.Completion},
+  f.Additive → ∀ (g y : Hstar.Observation.Completion), y ≤ f.covariantSup g ↔ f.app y ≤ g.app (f.covariantSup g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Additive.reflect
+/--
+info: 'Hstar.Observation.Completion.Additive.reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Additive.reflect
+/--
+info: Hstar.Observation.Completion.div_residual_discontinuous : have r :=
+  Hstar.Observation.Completion.ruleStep Set.univ (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.div);
+∃ x, Monotone x ∧ ⨆ n, r (x n) < r (⨆ n, x n)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.div_residual_discontinuous
+/--
+info: 'Hstar.Observation.Completion.div_residual_discontinuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.div_residual_discontinuous
+/--
 info: Hstar.Observation.Completion.no_totality_below_identity : ∀ (o c : Hstar.Observation.Completion),
   ¬∀ (e : Hstar.Observation.Behavior),
       have r := fun i =>
