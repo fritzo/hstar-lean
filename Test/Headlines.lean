@@ -16908,6 +16908,81 @@ info: 'Hstar.QLess.no_uniform_support' depends on axioms: [propext, Classical.ch
 #guard_msgs in
 #print axioms Hstar.QLess.no_uniform_support
 /--
+info: @Hstar.EffectiveHierarchy.exists_presented_gt_rank : ∀ {α : Type} [inst : Primcodable α] [Inhabited α]
+  {r : α → α → Prop}, PrimrecRel r → ∀ {a : α} (ha : Acc r a), ∃ o, Hstar.EffectiveHierarchy.Presented o ∧ ha.rank < o
+-/
+#guard_msgs in
+#check @Hstar.EffectiveHierarchy.exists_presented_gt_rank
+/--
+info: 'Hstar.EffectiveHierarchy.exists_presented_gt_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EffectiveHierarchy.exists_presented_gt_rank
+/--
+info: @Hstar.QLess.Refutation.move_pr : ∀ {e : ℕ → ℕ → Prop} {root : ℕ → ℕ},
+  PrimrecRel e → Primrec root → PrimrecRel (Hstar.QLess.Refutation.move e root)
+-/
+#guard_msgs in
+#check @Hstar.QLess.Refutation.move_pr
+/--
+info: 'Hstar.QLess.Refutation.move_pr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.Refutation.move_pr
+/--
+info: @Hstar.QLess.Refutation.accessible : ∀ {e : ℕ → ℕ → Prop} {root : ℕ → ℕ},
+  (∀ (k : ℕ), ¬Acc e (root k) → k ∈ Hstar.QLess.Trees.tableIndex) →
+    Acc (Hstar.QLess.Refutation.move e root) Hstar.QLess.Refutation.start
+-/
+#guard_msgs in
+#check @Hstar.QLess.Refutation.accessible
+/--
+info: 'Hstar.QLess.Refutation.accessible' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.Refutation.accessible
+/--
+info: @Hstar.QLess.Refutation.delay : ∀ {e : ℕ → ℕ → Prop} {root : ℕ → ℕ} {x : Hstar.QLess.Refutation.Node}
+  (hx : Acc (Hstar.QLess.Refutation.move e root) x) {j : Ordinal.{0}},
+  0 < x.1 → ¬Acc e x.2.1 → (∀ b ∈ x.2.2, Hstar.QLess.Refutation.Active j b) → j ≤ hx.rank
+-/
+#guard_msgs in
+#check @Hstar.QLess.Refutation.delay
+/--
+info: 'Hstar.QLess.Refutation.delay' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.Refutation.delay
+/--
+info: @Hstar.QLess.bounded_rows : ∀ {S : Set ℕ},
+  S ⊆ Hstar.QLess.Trees.tableIndex →
+    (Hstar.EffectiveHierarchy.Coanalytic fun k => k ∉ S) →
+      ∃ o, Hstar.EffectiveHierarchy.Presented o ∧ S ⊆ Hstar.QLess.rows o
+-/
+#guard_msgs in
+#check @Hstar.QLess.bounded_rows
+/--
+info: 'Hstar.QLess.bounded_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.bounded_rows
+/--
+info: @Hstar.QLess.ComputesPredicate.bounded : ∀ {t : Hstar.Term} {P : ℕ → Prop},
+  Hstar.QLess.ComputesPredicate t P →
+    ∃ o,
+      Hstar.EffectiveHierarchy.Presented o ∧
+        ∀ (n : ℕ),
+          Hstar.QLess.sem (Hstar.QLess.stage o) (t.app (Hstar.PartrecCompiler.numTerm n)) =
+            Hstar.QLess.sem Hstar.QLess.qlessTable (t.app (Hstar.PartrecCompiler.numTerm n))
+-/
+#guard_msgs in
+#check @Hstar.QLess.ComputesPredicate.bounded
+/--
+info: 'Hstar.QLess.ComputesPredicate.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.ComputesPredicate.bounded
+/--
 info: Hstar.QLess.computesSemiPredicate_iff_coanalytic : ∀ (P : ℕ → Prop),
   (∃ t, Hstar.QLess.ComputesSemiPredicate t P) ↔ Hstar.EffectiveHierarchy.Coanalytic P
 -/

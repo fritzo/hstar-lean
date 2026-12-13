@@ -151,6 +151,10 @@ using a hyperarithmetical subset of true comparison rows.
 programs, even those computing constant truth. See the
 [selection argument](implicit-observability.md#3-how-little-evidence-suffices).
 
+[ComputesPredicate.bounded](../Hstar/Oracle/Boundedness.lean) also
+bounds the stages needed to justify those rows by one computable
+ordinal for the whole experiment.
+
 **Justifying answers.** By [`QLess.Follows`](../Hstar/Oracle/QLessInduction.lean)
 each observation of the pure left side must be covered by a successful
 observation of the right program using some finite subtable. The

@@ -60,7 +60,7 @@ A finite proof by induction may still cover all of them.
 
 [Observability.lean](../Hstar/Oracle/Observability.lean) proves the first
 two results. [HyperarithmeticalSupport.lean](../Hstar/Oracle/HyperarithmeticalSupport.lean)
-proves the third. Steps 4–6 are research targets.
+proves the third. [Boundedness.lean](../Hstar/Oracle/Boundedness.lean) proves the fourth.
 
 ### 1. What must escape the boundary?
 
@@ -165,36 +165,33 @@ nor a justification of its rows from simpler rows.
 ### 4. Is there one ordinal bound per experiment?
 
 Start with the empty table, apply $F$ at successors and take unions at
-limits. Write $Q_\alpha$ for stage $\alpha$. Seek a computable ordinal
-$\alpha$ for each total Boolean program such that $Q_\alpha$ suffices
-on every input. A computable ordinal admits a computable well-order
-presentation. Their supremum is the Church–Kleene ordinal
-$\omega_1^{CK}$.
+limits. Write $Q_\alpha$ for stage $\alpha$. [ComputesPredicate.bounded](../Hstar/Oracle/Boundedness.lean)
+gives a single computable ordinal $\alpha$ at which the original total
+Boolean program has its full meaning on every input. Here a presentation
+is a primitive recursive well-order on a type with a primitive recursive
+encoding. The stronger `bounded_rows` covers any lightface analytic
+subset of true rows, including the subtable from step 3.
 
-**Proposed proof by attempted refutation.** Build one computable tree
-for the whole subtable $S$ from step 3. Start by guessing a row in $S$
-and grow an analytic witness for membership one digit at a time. In
-parallel, try to show that this row is absent from a closed table.
-Keep a finite list of rows claimed absent. For each, choose a trace
-of its pure left side with a convergence certificate. For every
-candidate finite list of premises and convergence certificate covering
-that trace on the right, mark at least one premise absent. A successful
-empty list ends that branch. Schedule all obligations fairly, including
-those generated later. All local checks should be decidable.
+**Proof by attempted refutation.** [Refutation.lean](../Hstar/Oracle/Refutation.lean)
+grows a witness for membership in the subset while trying to omit that
+row from a closed table. Each marked row carries a trace of its pure
+left side with a convergence certificate. At round $n$, check the first
+$n$ candidate replies to every old challenge. A reply gives a finite
+list of premises and a certificate covering the trace on the right.
+Mark at least one premise of each successful reply and challenge it in
+turn. An empty successful list ends the branch. On an infinite branch
+the complement of the marked rows would be closed and omit a true row.
 
-On an infinite branch the complement of the marked rows would be
-closed and would omit a row of $S$, contradicting $S\subseteq Q$.
-The crucial next lemma should relate the tree rank to the actual
-stage of entry. Fix a genuine membership witness. If all marked rows
-are absent from $Q_{\alpha+1}$ and each already chosen trace is still
-uncovered there, extend the branch one step preserving these conditions
-at $Q_\alpha$. For a new trace use failure of the step rule. For a
-challenged list use an absent premise. At limits use monotonicity.
-Try induction on $\alpha$ to bound the ranks of all delayed rows by
-the rank of this one tree, then use the computable Kleene–Brouwer
-ordering of its nodes (extensions first, siblings in numerical order).
-This would give existence of a bound without an algorithm for finding
-one from arbitrary program syntax.
+Fix a genuine membership witness. If all current traces are still
+uncovered at a stage, every strictly smaller stage permits one more
+move. Each successful reply has a missing premise at the larger
+stage, so that premise admits a challenge at the smaller stage.
+The move may depend on which smaller stage we choose. Thus
+`Refutation.delay` bounds the stage by the rank of the current node,
+including at limits. The [Kleene–Brouwer order](../Hstar/Oracle/ComputableOrdinal.lean)
+on finite paths (extensions first, siblings in numerical order)
+presents an ordinal above the root rank. The proof gives no algorithm
+for selecting a valid bound from arbitrary program syntax.
 
 ### 5. Is the excess complexity necessary?
 
