@@ -199,6 +199,7 @@ public import Hstar.Diffusion.ProbeEnergy
 public import Hstar.Diffusion.ProbeGroupTesting
 public import Hstar.Diffusion.SharedContextConductance
 public import Hstar.Diffusion.ProductSearchExample
+public import Hstar.Diffusion.TermClockConductance
 public import Hstar.SystemF
 public import Hstar.SystemF.PairTypes
 public import Hstar.SystemF.Substitution

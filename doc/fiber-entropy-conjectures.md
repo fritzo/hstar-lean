@@ -127,27 +127,77 @@ multiplicity breaks it:
   any uniform local-neutral-padding rate, because they admit exponentially
   many structurally distinct minimal implementations?
 
-### Conjecture C2: Term-clock conductance phase transition (`PCFGClock.lean`)
+### Conjecture C2: Term-clock conductance phase transition (`PCFGClock.lean`, `TermClockConductance.lean`)
 
 This directly refines the open `Term-clock gap` problem in [todo.md](todo.md).
-For a term $t \in c$, let $S(t)$ be the number of **sensitive leaves** of
-$t$ (leaves for which at least one single-leaf edit changes the
-$\mathcal{H}^*$-class). Under `MutationClock.perTerm`, the normalized exit
-conductance of singleton $\{c\}$ is $\Theta(\mathbb{E}[S(t)/L(t) \mid t \in c])$.
+For a term $t \in c$, let $S(t)$ (`Term.sensitiveLeafCount`) be the number of
+**sensitive leaves** of $t$ (leaves for which at least one single-leaf edit
+changes the $\mathcal{H}^*$-class), and let $E(t)$ (`Term.exitEditCount`) be
+the number of class-exiting single-leaf edits out of $2 L(t)$.
 
-1. **Critical-point collapse ($4a\ell = 1$).** Conjecture: at criticality,
-   $\inf_c \mathbb{E}[S(t)/L(t) \mid t \in c] = 0$ (as minimal complexity
-   $L^*(c) \to \infty$, heavy-tailed neutral subtrees at the $L^*(c)$ leaves
-   sum to $\sim L^*(c)^2$ while $S(t) \le L^*(c)$), so the global
-   term-clock spectral gap vanishes at criticality—in sharp contrast to the
-   positive leaf-clock gap $\ge \kappa Z/2$.
-2. **Subcritical active-leaf floor ($4a\ell < 1$).** Conjecture / test:
-   in any minimal representative $t^*$ of a class $c$, an insensitive leaf
-   at the head of an application `(_ x y)` would allow a size-reducing
-   rewrite via `K`. Does every minimal representative satisfy a uniform
-   sensitivity floor $S(t^*)/L(t^*) \ge c_0 > 0$, or can insensitive leaves
-   accumulate in opaque argument slots? Determine whether the global
-   term-clock gap is positive for $4a\ell < 1$ or vanishes everywhere.
+**Proved in [TermClockConductance.lean](../Hstar/Diffusion/TermClockConductance.lean):**
+
+1. **Exact leaf-sensitivity identity:**
+   With leaf-weight ratio $\rho_G = \min(G.s, G.k, G.j) / \max(G.s, G.k, G.j) \in (0, 1]$,
+   the singleton normalized term-clock exit conductance
+   $\Phi_{\mathrm{perTerm}}(c)$ (`GrammarWeights.singletonExitConductance`)
+   satisfies
+   $$\rho_G\,\mathbb{E}_c\!\left[\frac{E(t)}{2L(t)}\right] \;\le\; \Phi_{\mathrm{perTerm}}(c) \;\le\; \mathbb{E}_c\!\left[\frac{E(t)}{2L(t)}\right]$$
+   (`GrammarWeights.singletonExitConductance_sandwich`), with exact equality
+   when $G.s = G.k = G.j$
+   (`GrammarWeights.singletonExitConductance_eq_expectation_of_uniformLeaf`),
+   and
+   $$\frac{\rho_G}{2}\,\mathbb{E}_c\!\left[\frac{S(t)}{L(t)}\right] \;\le\; \Phi_{\mathrm{perTerm}}(c) \;\le\; \mathbb{E}_c\!\left[\frac{S(t)}{L(t)}\right]$$
+   (`GrammarWeights.singletonExitConductance_sensitiveLeaf_sandwich`).
+   Moreover, `GrammarWeights.contextualGap_perTerm_le_singleton` bounds
+   `G.contextualGap .perTerm` above by
+   $\Phi_{\mathrm{perTerm}}(c) / (1 - Z_c / Z_{\mathrm{raw}})$.
+2. **Minimal-representative sensitivity structure:**
+   - **Head-application sensitivity:** In any minimal-leafCount
+     (`Term.head_app_sensitive_of_minimalLeaves`) or maximal-weight
+     (`GrammarWeights.head_app_sensitive_of_maximalWeight`, for $4a\ell \le 1$)
+     representative $t = C[(l\,x)\,y]$, the head leaf $l$ is never `K` and the
+     single-leaf edit $l \mapsto K$ exits the class. In particular, every
+     minimal-leafCount representative has no syntactic `K`-redexes
+     (`Term.aliveLeafCount_eq_leafCount_of_minimalLeaves`).
+   - **Right-leaning spine sensitivity:** In any minimal-leafCount
+     right-leaning spine $l_1 (l_2 (\cdots l_n))$, every leaf is sensitive:
+     $S(t) = L(t)$ (`Term.sensitiveLeafCount_eq_leafCount_of_minimal_rightSpine`).
+3. **Finite critical alive-leaf moment and quotient per-leaf flow:**
+   Let `Term.aliveLeafCount` count leaves outside discarded `K`-arguments.
+   Throughout $4a\ell \le 1$,
+   $$\sum_t w(t)\,\mathrm{aliveLeafCount}(t) = \frac{\ell}{1 - 2aZ_{\mathrm{raw}} + \delta}$$
+   (`GrammarWeights.summable_weight_aliveLeafCount`,
+   `GrammarWeights.tsum_weight_aliveLeafCount`). At criticality $4a\ell = 1$,
+   this equals $\ell / \delta < \infty$
+   (`GrammarWeights.tsum_weight_aliveLeafCount_at_critical`) even though
+   $\sum_t w(t) L(t) = \infty$. Consequently, total off-diagonal
+   per-leaf-clock quotient exit flow is finite even at criticality
+   (`GrammarWeights.perLeaf_quotient_exit_flow_lt_top`).
+4. **Critical-point collapse ($4a\ell = 1$) — PROVED:**
+   Using the exact bijection `Term.rightCoreEquiv` decomposing every raw term
+   $t$ into a same-behavior right-core $r$ and $L(r)$ independent `K`-wrapper
+   lists, together with a truncated Chebyshev bound on the heavy-tailed dead
+   subtrees, we prove **uniform collapse on high-complexity classes**:
+   for every $\varepsilon > 0$ there is $M \in \mathbb{N}$ such that every
+   represented class $c$ with $L^*(c) \ge M$ satisfies
+   $\Phi_{\mathrm{perTerm}}(c) < \varepsilon$
+   (`GrammarWeights.critical_singletonExitConductance_collapse`).
+   Therefore:
+   - $\inf_{c \in \mathrm{RepresentedBehavior}} \Phi_{\mathrm{perTerm}}(c) = 0$
+     (`GrammarWeights.critical_iInf_singletonExitConductance_eq_zero`), and
+   - `G.contextualGap .perTerm = 0` at criticality
+     (`GrammarWeights.critical_perTerm_contextualGap_eq_zero`), in sharp
+     contrast to the uniformly positive per-leaf-clock gap
+     `GrammarWeights.perLeaf_gap_lower`.
+
+**Still open (Part 2):**
+- **Subcritical regime ($4a\ell < 1$) and general minimal-term floor:**
+  Determine whether every minimal-leafCount representative $t^*$ satisfies a
+  uniform sensitivity floor $S(t^*)/L(t^*) \ge c_0 > 0$ (beyond arity-$\ge 2$
+  heads and right-leaning spines), and whether `G.contextualGap .perTerm` is
+  strictly positive for $4a\ell < 1$ or vanishes throughout the subcritical
+  regime as well.
 
 ### Conjecture C3: Singularity type and computability of $\zeta_{\mathcal{H}^*}$
 

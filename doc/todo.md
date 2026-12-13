@@ -63,13 +63,14 @@ and counterexamples in [Eager affine reduction](eager-affine.md).
 
 ## Countable contextual diffusion
 
-**Term-clock gap.** Determine whether `GrammarWeights.contextualGap`
-with `MutationClock.perTerm` is zero for the contextual quotient of the
-probabilistic context-free grammar throughout its normalizable range.
-A sequence of rare classes with vanishing exit conductance per unit
-stationary mass would suffice for a zero-gap result. The checked weak
-Poincaré inequality uses a size cutoff, and the clock comparison gives
-a uniform positive bound when each leaf rings at rate one.
+**Term-clock gap.** At criticality (`4 * G.app * G.leafWeight = 1`),
+`GrammarWeights.critical_perTerm_contextualGap_eq_zero` in
+[TermClockConductance.lean](../Hstar/Diffusion/TermClockConductance.lean)
+proves `GrammarWeights.contextualGap .perTerm = 0` (via uniform collapse of
+singleton normalized term-clock exit conductance on high-complexity classes,
+in sharp contrast to `GrammarWeights.perLeaf_gap_lower`). It remains open
+whether `GrammarWeights.contextualGap .perTerm` is positive or zero in the
+strictly subcritical regime `4 * G.app * G.leafWeight < 1`.
 [Countable clock bounds](product-search.md#shared-context-conductance-and-mean-leaf-count) ·
 [Fiber entropy and mixing conjectures](fiber-entropy-conjectures.md)
 
