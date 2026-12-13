@@ -221,7 +221,7 @@ $\Pi^1_1$. Each child relation may use its own compiler.
 
 This weakens the [original hypothesis](../Hstar/Oracle/QLessInduction.lean)
 of an exact equation at every hypothetical table. Checking the equation
-only at $Q$ goes too far. The constant rule returning every row passes
+only at $Q$ would be insufficient. The constant rule returning every row passes
 that test for a self-loop and accepts the loop (`unfolding_insufficient`).
 
 For `QLESS`, `treeLaws_uniform` supplies both laws. The stronger
@@ -264,10 +264,27 @@ arithmetical misses a row (`misses_row`), whether or not the batches
 grow monotonically. Thus [relative convergence](semiset-codes.md)
 still needs a source of evidence.
 
-This is a semantics of induction with an external proof of
-well-foundedness. A finite description of the ordering does not supply
-that proof. Even the first round already decides pure contextual
-order. No ordinary algorithm for running the rounds or recognizing
+**Exact common bound.** [ClosureOrdinal.lean](../Hstar/Oracle/ClosureOrdinal.lean)
+defines `cutoff` as the least upper bound of all ordinals satisfying
+`Presented` (`cutoff_spec`). To see why this supremum exists, choose
+one presented bound per true row. There are only countably many
+rows, and at the supremum of the chosen bounds all have arrived.
+Every presented stage is incomplete, so every presented ordinal is
+strictly smaller than that supremum.
+
+The table grows strictly up to this bound (`stage_strict`) and equals
+the full table exactly from there on (`stage_eq_iff`).
+`preserves_true_iff` gives the same threshold for preserving just
+input zero across all implementations of constant truth. Each such
+program individually has a smaller bound by step 4. Thus the bound for any one experiment
+is smaller than the bound for the language. The formal statement
+uses `Presented` throughout. Identifying it with other conventions
+for ordinal notations would require a separate equivalence proof.
+
+The protocol assumes an external proof of well-foundedness.
+A finite description of the ordering does not supply that proof.
+Even the first round already decides pure contextual order.
+No ordinary algorithm for running the rounds or recognizing
 valid deadlines follows. In particular the theorem does not show
 that a predicative investigator can certify every required ordering.
 
@@ -280,13 +297,16 @@ from pruning requires independent evidence of coverage.
 For review, run `lake build Hstar.Oracle.Learning Hstar.Oracle.TreeRules`,
 then `lake test` for the statements and axiom checks. Replay each
 module separately with `lake env leanchecker --fresh Hstar.Oracle.Learning`
-and `lake env leanchecker --fresh Hstar.Oracle.TreeRules`.
+and `lake env leanchecker --fresh Hstar.Oracle.TreeRules`. For the
+common bound, build `Hstar.Oracle.ClosureOrdinal` and run
+`lake env leanchecker --fresh Hstar.Oracle.ClosureOrdinal`.
 
 ## Reading and cautions
 
 - [Feferman, *Predicative Foundations of Analysis*](https://math.stanford.edu/~feferman/papers/pfa.pdf).
   The Feferman–Schütte ordinal $\Gamma_0$ bounds a classical account
-  of autonomous predicative justification. It lies below $\omega_1^{CK}$.
+  of autonomous predicative justification. It lies below the Church–Kleene
+  ordinal $\omega_1^{CK}$, the supremum of the computable ordinals.
   Our proposal concerns definability and leaves justification open.
 - [Simpson, *Implicit definability in arithmetic*](https://sgslogic.net/t20/papers/impdef.pdf).
   Compare arithmetical singletons with sets definable from such a

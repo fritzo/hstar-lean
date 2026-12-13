@@ -17211,6 +17211,52 @@ info: 'Hstar.QLess.Trees.finite_verdict' depends on axioms: [propext, Classical.
 #guard_msgs in
 #print axioms Hstar.QLess.Trees.finite_verdict
 /--
+info: Hstar.QLess.cutoff_spec : IsLUB {i | Hstar.EffectiveHierarchy.Presented i} Hstar.QLess.cutoff
+-/
+#guard_msgs in
+#check @Hstar.QLess.cutoff_spec
+/--
+info: 'Hstar.QLess.cutoff_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.cutoff_spec
+/--
+info: Hstar.QLess.stage_eq_iff : ∀ (o : Ordinal.{0}), Hstar.QLess.stage o = Hstar.QLess.qlessTable ↔ Hstar.QLess.cutoff ≤ o
+-/
+#guard_msgs in
+#check @Hstar.QLess.stage_eq_iff
+/--
+info: 'Hstar.QLess.stage_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.stage_eq_iff
+/--
+info: @Hstar.QLess.stage_strict : ∀ {i j : Ordinal.{0}},
+  i < Hstar.QLess.cutoff → i < j → Hstar.QLess.stage i ⊂ Hstar.QLess.stage j
+-/
+#guard_msgs in
+#check @Hstar.QLess.stage_strict
+/--
+info: 'Hstar.QLess.stage_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.stage_strict
+/--
+info: Hstar.QLess.preserves_true_iff : ∀ (o : Ordinal.{0}),
+  (∀ (t : Hstar.Term),
+      (Hstar.QLess.ComputesPredicate t fun x => True) →
+        Hstar.QLess.sem (Hstar.QLess.stage o) (t.app (Hstar.PartrecCompiler.numTerm 0)) =
+          Hstar.QLess.sem Hstar.QLess.qlessTable (t.app (Hstar.PartrecCompiler.numTerm 0))) ↔
+    Hstar.QLess.cutoff ≤ o
+-/
+#guard_msgs in
+#check @Hstar.QLess.preserves_true_iff
+/--
+info: 'Hstar.QLess.preserves_true_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.preserves_true_iff
+/--
 info: Hstar.QLess.computesSemiPredicate_iff_coanalytic : ∀ (P : ℕ → Prop),
   (∃ t, Hstar.QLess.ComputesSemiPredicate t P) ↔ Hstar.EffectiveHierarchy.Coanalytic P
 -/

@@ -153,7 +153,9 @@ programs, even those computing constant truth. See the
 
 [ComputesPredicate.bounded](../Hstar/Oracle/Boundedness.lean) also
 bounds the stages needed to justify those rows by one computable
-ordinal for the whole experiment.
+ordinal for the whole experiment. Across all programs, even ones
+that always return true, the [exact common bound](../Hstar/Oracle/ClosureOrdinal.lean)
+is the supremum of the presented ordinals (`preserves_true_iff`).
 
 **Justifying answers.** By [`QLess.Follows`](../Hstar/Oracle/QLessInduction.lean)
 each observation of the pure left side must be covered by a successful

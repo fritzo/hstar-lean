@@ -371,6 +371,7 @@ public import Hstar.OptimizedAbstraction
 public import Hstar.Oracle.ArithmeticFormula
 public import Hstar.Oracle.ArithmeticWitness
 public import Hstar.Oracle.Boundedness
+public import Hstar.Oracle.ClosureOrdinal
 public import Hstar.Oracle.CodeIndex
 public import Hstar.Oracle.CodeObstruction
 public import Hstar.Oracle.CompletedApplication
