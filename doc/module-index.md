@@ -556,7 +556,7 @@ and dependents counts modules that import it transitively.
 | 63 | [`Hstar.Oracle.SemisetClosure`](../Hstar/Oracle/SemisetClosure.lean) | 23 | A completed closure saturating semisets under contextual equality |
 | 63 | [`Hstar.Oracle.TreeLaws`](../Hstar/Oracle/TreeLaws.lean) | 3 | Which local comparison laws force induction? |
 | 64 | [`Hstar.Hereditary.CodeCasts`](../Hstar/Hereditary/CodeCasts.lean) | 11 | Code casts in combinator form |
-| 64 | [`Hstar.Oracle.CodeIndex`](../Hstar/Oracle/CodeIndex.lean) | 14 | Unary code indices under equality merges |
+| 64 | [`Hstar.Oracle.CodeIndex`](../Hstar/Oracle/CodeIndex.lean) | 15 | Unary code indices under equality merges |
 | 64 | [`Hstar.Oracle.Learning`](../Hstar/Oracle/Learning.lean) | 2 | Learning comparison rows along a supplied well-order |
 | 64 | [`Hstar.Oracle.SemisetOperations`](../Hstar/Oracle/SemisetOperations.lean) | 20 | Application, evaluation and comparison of saturated syntax semisets |
 | 64 | [`Hstar.Pomagma.Binder`](../Hstar/Pomagma/Binder.lean) | 8 | The source ABIND sequents over concrete behaviors |
@@ -566,13 +566,13 @@ and dependents counts modules that import it transitively.
 | 65 | [`Hstar.Oracle.ClosureOrdinal`](../Hstar/Oracle/ClosureOrdinal.lean) | 0 | The exact common bound for comparison experiments |
 | 65 | [`Hstar.Oracle.EGraph`](../Hstar/Oracle/EGraph.lean) | 2 | Unary code handles from an E-graph |
 | 65 | [`Hstar.Oracle.SemisetCheck`](../Hstar/Oracle/SemisetCheck.lean) | 10 | Rejecting semisets with provably distinct alternatives |
-| 65 | [`Hstar.Oracle.SemisetConsumer`](../Hstar/Oracle/SemisetConsumer.lean) | 11 | Representative independence for partial semisets |
+| 65 | [`Hstar.Oracle.SemisetConsumer`](../Hstar/Oracle/SemisetConsumer.lean) | 12 | Representative independence for partial semisets |
 | 65 | [`Hstar.Pomagma.GenericTypes`](../Hstar/Pomagma/GenericTypes.lean) | 6 | Generic source rules for closure types and polynomial descriptors. |
 | 66 | [`Hstar.Hereditary.CodeRejection`](../Hstar/Hereditary/CodeRejection.lean) | 5 | Rejection by code casts with natural handlers |
 | 66 | [`Hstar.Oracle.QuotationLevels`](../Hstar/Oracle/QuotationLevels.lean) | 0 | Iterated quotation by boxing programs with an oracle parameter |
 | 66 | [`Hstar.Oracle.QuotationRules`](../Hstar/Oracle/QuotationRules.lean) | 2 | What determines quotation on packed sets of syntax trees? |
 | 66 | [`Hstar.Oracle.SemisetLearning`](../Hstar/Oracle/SemisetLearning.lean) | 3 | Learning a name from increasing comparison evidence |
-| 66 | [`Hstar.Oracle.Subtest`](../Hstar/Oracle/Subtest.lean) | 3 | The subtest oracle on quoted tests |
+| 66 | [`Hstar.Oracle.Subtest`](../Hstar/Oracle/Subtest.lean) | 4 | The subtest oracle on quoted tests |
 | 66 | [`Hstar.Pomagma.Completed`](../Hstar/Pomagma/Completed.lean) | 5 | Source predicates and semiset operations on the completed observation order |
 | 67 | [`Hstar.Oracle.ForwardLearning`](../Hstar/Oracle/ForwardLearning.lean) | 0 | Fair processing of finite inference rules and E-class merges |
 | 67 | [`Hstar.Oracle.GuardedExport`](../Hstar/Oracle/GuardedExport.lean) | 2 | Quantified assertions from the guarded export core |

@@ -1,5 +1,7 @@
 module
 
+public import Hstar.A.CompletedPairs
+public import Hstar.Oracle.Subtest
 public import Hstar.Pomagma.Completed
 import Hstar.Oracle.CompletedLimits
 
@@ -629,5 +631,383 @@ theorem not_skjDefinable_oless : ¬ SKJDefinable oless :=
     change app (app oless (quote (embed x))) (quote (embed (Behavior.app (Algebra.denote .k) ⊥))) = _
     rw [← Completion.app_embed, ← qless_eq_oless_k (skjDefinable_embed x) (skjDefinable_embed _)]
     exact qless_quote_embed x ⊥
+
+/-! ## Fusion and order-monotonicity laws for QLESS and OLESS -/
+
+private theorem verdict_and (P Q : Prop) :
+    QLess.verdict (P ∧ Q) = app (QLess.verdict P) (QLess.verdict Q) := by
+  classical
+  unfold QLess.verdict
+  rw [Completion.app_embed]
+  by_cases hP : P <;> by_cases hQ : Q <;> simp [hP, hQ, Plotkin.id_app, Behavior.bot_apply]
+
+theorem qless_join_left {a b c : Completion}
+    (ha : SKJDefinable a) (hb : SKJDefinable b) (hc : SKJDefinable c) :
+    app (app qless (quote (a ⊔ b))) (quote c) =
+      app (app (app qless (quote a)) (quote c)) (app (app qless (quote b)) (quote c)) := by
+  obtain ⟨x, rfl⟩ := ha
+  obtain ⟨y, rfl⟩ := hb
+  obtain ⟨z, rfl⟩ := hc
+  rw [← Completion.embed_sup, qless_quote_embed, qless_quote_embed, qless_quote_embed,
+    sup_le_iff, verdict_and]
+
+theorem oless_join_left {a b m : Completion}
+    (ha : SKJDefinable a) (hb : SKJDefinable b) (hm : SKJDefinable m) :
+    app (app oless (quote (a ⊔ b))) (quote m) =
+      app (app (app oless (quote a)) (quote m)) (app (app oless (quote b)) (quote m)) := by
+  obtain ⟨x, rfl⟩ := ha
+  obtain ⟨y, rfl⟩ := hb
+  obtain ⟨z, rfl⟩ := hm
+  rw [← Completion.embed_sup, oless_quote_embed, oless_quote_embed, oless_quote_embed,
+    Completion.embed_sup, sup_le_iff, verdict_and]
+
+theorem qless_recheck {m : Completion} (hm : SKJDefinable m)
+    (hs : app (embed Behavior.rawSemi) m = m) (hle : m ≤ I) :
+    app (app qless (quote I)) (quote m) = m := by
+  obtain ⟨x, rfl⟩ := hm
+  rw [Completion.app_embed] at hs
+  have hsemi : TestingLogic.IsSemi x :=
+    (TestingLogic.rawSemi_fixed_iff x).mp (Completion.embedding.injective hs)
+  rw [qless_quote_embed]
+  rcases hsemi with rfl | rfl | rfl
+  · rw [QLess.verdict, ite_eq_right (fun h => Plotkin.idB_ne_bot (le_bot_iff.mp h))]
+  · rw [QLess.verdict, ite_eq_left le_rfl]
+  · exact (TestingLogic.Verdict.identity_ne_top (top_le_iff.mp ((Completion.embed_le_iff _ _).mp hle))).elim
+
+theorem qless_anti_left {a b c : Completion}
+    (ha : SKJDefinable a) (hb : SKJDefinable b) (hc : SKJDefinable c)
+    (hab : a ≤ b) (hbc : app (app qless (quote b)) (quote c) = I) :
+    app (app qless (quote a)) (quote c) = I := by
+  obtain ⟨x, rfl⟩ := ha
+  obtain ⟨y, rfl⟩ := hb
+  obtain ⟨z, rfl⟩ := hc
+  rw [qless_quote_embed] at hbc ⊢
+  have hyz : y ≤ z := by
+    by_contra hn
+    rw [QLess.verdict, ite_eq_right hn] at hbc
+    exact Plotkin.idB_ne_bot (Completion.embedding.injective hbc).symm
+  rw [QLess.verdict, ite_eq_left (((Completion.embed_le_iff x y).mp hab).trans hyz)]
+
+theorem oless_anti_left {a b m : Completion}
+    (ha : SKJDefinable a) (hb : SKJDefinable b) (hm : SKJDefinable m)
+    (hab : a ≤ b) (hbm : app (app oless (quote b)) (quote m) = I) :
+    app (app oless (quote a)) (quote m) = I := by
+  obtain ⟨x, rfl⟩ := ha
+  obtain ⟨y, rfl⟩ := hb
+  obtain ⟨z, rfl⟩ := hm
+  rw [oless_quote_embed] at hbm ⊢
+  have hym : embed y ≤ app (embed z) oless := by
+    by_contra hn
+    rw [QLess.verdict, ite_eq_right hn] at hbm
+    exact Plotkin.idB_ne_bot (Completion.embedding.injective hbm).symm
+  rw [QLess.verdict, ite_eq_left (hab.trans hym)]
+
+theorem qless_mono_right {a b c : Completion}
+    (ha : SKJDefinable a) (hb : SKJDefinable b) (hc : SKJDefinable c)
+    (hbc : b ≤ c) (hab : app (app qless (quote a)) (quote b) = I) :
+    app (app qless (quote a)) (quote c) = I := by
+  obtain ⟨x, rfl⟩ := ha
+  obtain ⟨y, rfl⟩ := hb
+  obtain ⟨z, rfl⟩ := hc
+  rw [qless_quote_embed] at hab ⊢
+  have hxy : x ≤ y := by
+    by_contra hn
+    rw [QLess.verdict, ite_eq_right hn] at hab
+    exact Plotkin.idB_ne_bot (Completion.embedding.injective hab).symm
+  rw [QLess.verdict, ite_eq_left (hxy.trans ((Completion.embed_le_iff y z).mp hbc))]
+
+/-! ## Guarded equality -/
+
+theorem guarded_eq {t f g x : Completion}
+    (heq : app (app (embed (Algebra.denote .s)) t) f = app (app (embed (Algebra.denote .s)) t) g)
+    (ht : app t x = I) : app f x = app g x := by
+  have hS (u v : Completion) : app (app (app (embed (Algebra.denote .s)) u) v) x =
+      app (app u x) (app v x) := by
+    have hdu : Directed (· ≤ ·) (fun a : Completion.Below u => Behavior.app (Algebra.denote .s) a.val) :=
+      Directed.mono_comp (· ≤ ·) (fun _ _ h => Behavior.app_mono le_rfl h) (Completion.below_directed u)
+    have hd1 := directed_app_prod hdu (Completion.below_directed v)
+    have hdir_u := directed_app_prod (Completion.below_directed u) (Completion.below_directed x)
+    have hdir_v := directed_app_prod (Completion.below_directed v) (Completion.below_directed x)
+    have hlhs : app (app (app (embed (Algebra.denote .s)) u) v) x =
+        ⨆ p : Completion.Below u × Completion.Below v, ⨆ c : Completion.Below x,
+          embed (Behavior.app (Behavior.app (Behavior.app (Algebra.denote .s) p.1.val) p.2.val) c.val) := by
+      conv_lhs => rw [← Completion.iSup_embed_below u, ← Completion.iSup_embed_below v,
+        ← Completion.iSup_embed_below x]
+      rw [app_embed_iSup _ _ (Completion.below_directed u),
+        app_iSup_embed_prod _ _ hdu (Completion.below_directed v),
+        Completion.app_iSup_embed _ _ hd1 (Completion.below_directed x)]
+    have hrhs : app (app u x) (app v x) =
+        ⨆ p : Completion.Below u × Completion.Below x, ⨆ q : Completion.Below v × Completion.Below x,
+          embed (Behavior.app (Behavior.app p.1.val p.2.val) (Behavior.app q.1.val q.2.val)) := by
+      conv_lhs => rw [← Completion.iSup_embed_below u, ← Completion.iSup_embed_below v,
+        ← Completion.iSup_embed_below x]
+      rw [app_iSup_embed_prod _ _ (Completion.below_directed u) (Completion.below_directed x),
+        app_iSup_embed_prod _ _ (Completion.below_directed v) (Completion.below_directed x),
+        Completion.app_iSup_embed _ _ hdir_u hdir_v]
+    rw [hlhs, hrhs]
+    apply le_antisymm
+    · refine iSup_le fun ⟨a, b⟩ => iSup_le fun c => ?_
+      have hs_eq : Behavior.app (Behavior.app (Behavior.app (Algebra.denote .s) a.val) b.val) c.val =
+          Behavior.app (Behavior.app a.val c.val) (Behavior.app b.val c.val) :=
+        Algebra.s_apply (D := Behavior) _ _ _
+      rw [hs_eq]
+      exact le_iSup_of_le (a, c) (le_iSup_of_le (b, c) le_rfl)
+    · refine iSup_le fun ⟨a, c1⟩ => iSup_le fun ⟨b, c2⟩ => ?_
+      obtain ⟨c, hc1, hc2⟩ := Completion.below_directed x c1 c2
+      have hs_eq : Behavior.app (Behavior.app (Behavior.app (Algebra.denote .s) a.val) b.val) c.val =
+          Behavior.app (Behavior.app a.val c.val) (Behavior.app b.val c.val) :=
+        Algebra.s_apply (D := Behavior) _ _ _
+      have hle : Behavior.app (Behavior.app a.val c1.val) (Behavior.app b.val c2.val) ≤
+          Behavior.app (Behavior.app (Behavior.app (Algebra.denote .s) a.val) b.val) c.val := by
+        rw [hs_eq]
+        exact Behavior.app_mono (Behavior.app_mono le_rfl hc1) (Behavior.app_mono le_rfl hc2)
+      exact ((Completion.embed_le_iff _ _).mpr hle).trans
+        (le_iSup_of_le (a, b) (le_iSup_of_le c le_rfl))
+  have hI (v : Completion) : app I v = v := by
+    conv_lhs => rw [← Completion.iSup_embed_below v]
+    rw [app_embed_iSup _ _ (Completion.below_directed v)]
+    simpa only [Behavior.identity_apply] using Completion.iSup_embed_below v
+  calc app f x = app I (app f x) := (hI _).symm
+    _ = app (app t x) (app f x) := by rw [ht]
+    _ = app (app (app (embed (Algebra.denote .s)) t) f) x := (hS t f).symm
+    _ = app (app (app (embed (Algebra.denote .s)) t) g) x := by rw [heq]
+    _ = app (app t x) (app g x) := hS t g
+    _ = app I (app g x) := by rw [ht]
+    _ = app g x := hI _
+
+/-! ## Subtest oracle SUBTEST -/
+
+def subtestTerm : OTerm := wrapOracle Subtesting.subtestOperator
+
+def subtest : Completion := Semiset.sem subtestTerm
+
+theorem closed_subtest : Closed subtest := ⟨subtestTerm, rfl⟩
+
+theorem subtest_semi (x y : Completion) :
+    app (embed Behavior.rawSemi) (app (app subtest x) y) = app (app subtest x) y :=
+  wrapOracle_semi Subtesting.subtestOperator x y
+
+theorem subtest_code (x y : Completion) :
+    app (app subtest (app code x)) (app code y) = app (app subtest x) y :=
+  wrapOracle_code Subtesting.subtestOperator x y
+
+theorem subtest_bot_left : app subtest BOT = BOT := wrapOracle_bot_left Subtesting.subtestOperator
+
+theorem subtest_top_left : app subtest TOP = TOP := wrapOracle_top_left Subtesting.subtestOperator
+
+theorem subtest_quote_bot {a : Completion} (ha : SKJDefinable a) :
+    app (app subtest (quote a)) BOT = BOT :=
+  wrapOracle_quote_bot Subtesting.subtestOperator ha
+
+theorem subtest_quote_top {a : Completion} (ha : SKJDefinable a) :
+    app (app subtest (quote a)) TOP = TOP :=
+  wrapOracle_quote_top Subtesting.subtestOperator ha
+
+theorem subtest_pair_left {a b : Completion} (ha : SKJDefinable a) (hb : SKJDefinable b)
+    (h : ¬ a ≤ b) : app subtest (quote a ⊔ quote b) = TOP :=
+  wrapOracle_pair_left Subtesting.subtestOperator ha hb h
+
+private theorem isTest_of_comp_semi {s : Behavior}
+    (h : Completion.comp (embed Behavior.rawSemi) (embed s) = embed s) :
+    TestingLogic.IsTest s := by
+  rw [TestingLogic.isTest_iff]
+  intro x
+  have hc : Algebra.comp Behavior.rawSemi s = s := by
+    simp only [Completion.comp, Completion.app_embed] at h
+    exact Completion.embedding.injective h
+  have hx : Behavior.app Behavior.rawSemi (Behavior.app s x) = Behavior.app s x := by
+    have := congrArg (fun f => Behavior.app f x) hc
+    simpa only [Behavior.comp_apply] using this
+  exact (TestingLogic.rawSemi_fixed_iff _).mp hx
+
+open Classical in
+theorem subtest_quote_embed {s t : Behavior}
+    (hs : TestingLogic.IsTest s) (ht : TestingLogic.IsTest t) :
+    app (app subtest (quote (embed s))) (quote (embed t)) =
+      embed (if Subtesting.SubtestError s t then Top.top else
+        if Subtesting.SubtestFailure s t then ⊥ else Algebra.denote Term.identity) := by
+  have hseed (x : Behavior) : Semiset.sem (Semiset.seed (ClosedLambda.termOf x)) = Semiset.name x := by
+    rw [Semiset.seed_spec, ClosedLambda.denote_termOf]
+  have hbin : Semiset.sem (Semiset.binary Subtesting.subtestOperator
+      (Semiset.seed (ClosedLambda.termOf s)) (Semiset.seed (ClosedLambda.termOf t))) =
+      embed (if Subtesting.SubtestError s t then Top.top else
+        if Subtesting.SubtestFailure s t then ⊥ else Algebra.denote Term.identity) := by
+    refine Semiset.binary_spec (hseed s) (hseed t) fun a b ha hb => ?_
+    have := Subtesting.subtest_spelling (a := a) (t := b) (ha ▸ hs) (hb ▸ ht)
+    rwa [ha, hb] at this
+  calc app (app subtest (quote (embed s))) (quote (embed t))
+      = app (embed Behavior.rawSemi)
+          (app (app (binary Subtesting.subtestOperator) (app code (quote (embed s))))
+            (app code (quote (embed t)))) :=
+        wrapOracle_apply Subtesting.subtestOperator _ _
+    _ = app (embed Behavior.rawSemi)
+          (Semiset.sem (Semiset.binary Subtesting.subtestOperator
+            (Semiset.seed (ClosedLambda.termOf s)) (Semiset.seed (ClosedLambda.termOf t)))) := by
+        rw [code_quote (skjDefinable_embed s), code_quote (skjDefinable_embed t),
+          quote_embed, quote_embed, ← hseed s, ← hseed t, binary_apply]
+    _ = embed (if Subtesting.SubtestError s t then Top.top else
+          if Subtesting.SubtestFailure s t then ⊥ else Algebra.denote Term.identity) := by
+        rw [hbin, Completion.app_embed]
+        split_ifs
+        · exact congrArg embed QLess.rawSemi_top
+        · exact congrArg embed QLess.rawSemi_bot
+        · exact congrArg embed QLess.rawSemi_idB
+
+theorem subtest_pass {s t : Completion}
+    (hs_def : SKJDefinable s) (ht_def : SKJDefinable t)
+    (hs : Completion.comp (embed Behavior.rawSemi) s = s)
+    (ht : Completion.comp (embed Behavior.rawSemi) t = t)
+    (heq : s = app (app (embed (Algebra.denote .s)) s) t) :
+    app (app subtest (quote s)) (quote t) = I := by
+  obtain ⟨a, rfl⟩ := hs_def
+  obtain ⟨b, rfl⟩ := ht_def
+  have ha := isTest_of_comp_semi hs
+  have hb := isTest_of_comp_semi ht
+  have htested : a = TestingLogic.tested a b := by
+    rw [Completion.app_embed, Completion.app_embed] at heq
+    exact Completion.embedding.injective heq
+  have hne : ¬ Subtesting.SubtestError a b :=
+    (Subtesting.tested_le_left_iff ha hb).mp htested.ge
+  have hnf : ¬ Subtesting.SubtestFailure a b :=
+    (Subtesting.left_le_tested_iff ha hb).mp htested.le
+  rw [subtest_quote_embed ha hb, ite_eq_right hne, ite_eq_right hnf]
+
+theorem subtest_fail {s t : Completion}
+    (hs_def : SKJDefinable s) (ht_def : SKJDefinable t)
+    (hs : Completion.comp (embed Behavior.rawSemi) s = s)
+    (ht : Completion.comp (embed Behavior.rawSemi) t = t)
+    (hnoerr : app (app (embed (Algebra.denote .s)) s) t ≤ s)
+    (hfail : ¬ s ≤ app (app (embed (Algebra.denote .s)) s) t) :
+    app (app subtest (quote s)) (quote t) = BOT := by
+  obtain ⟨a, rfl⟩ := hs_def
+  obtain ⟨b, rfl⟩ := ht_def
+  have ha := isTest_of_comp_semi hs
+  have hb := isTest_of_comp_semi ht
+  rw [Completion.app_embed, Completion.app_embed, Completion.embed_le_iff] at hnoerr hfail
+  have hne : ¬ Subtesting.SubtestError a b := (Subtesting.tested_le_left_iff ha hb).mp hnoerr
+  have hf : Subtesting.SubtestFailure a b := by
+    by_contra hnf
+    exact hfail ((Subtesting.left_le_tested_iff ha hb).mpr hnf)
+  rw [subtest_quote_embed ha hb, ite_eq_right hne, ite_eq_left hf]
+
+theorem subtest_error {s t : Completion}
+    (hs_def : SKJDefinable s) (ht_def : SKJDefinable t)
+    (hs : Completion.comp (embed Behavior.rawSemi) s = s)
+    (ht : Completion.comp (embed Behavior.rawSemi) t = t)
+    (herr : ¬ app (app (embed (Algebra.denote .s)) s) t ≤ s) :
+    app (app subtest (quote s)) (quote t) = TOP := by
+  obtain ⟨a, rfl⟩ := hs_def
+  obtain ⟨b, rfl⟩ := ht_def
+  have ha := isTest_of_comp_semi hs
+  have hb := isTest_of_comp_semi ht
+  rw [Completion.app_embed, Completion.app_embed, Completion.embed_le_iff] at herr
+  have he : Subtesting.SubtestError a b := by
+    by_contra hne
+    exact herr ((Subtesting.tested_le_left_iff ha hb).mpr hne)
+  rw [subtest_quote_embed ha hb, ite_eq_left he]
+
+theorem subtest_refl {s : Completion} (hs_def : SKJDefinable s)
+    (hs : Completion.comp (embed Behavior.rawSemi) s = s) :
+    app (app subtest (quote s)) (quote s) = I := by
+  obtain ⟨a, rfl⟩ := hs_def
+  have ha := isTest_of_comp_semi hs
+  refine subtest_pass (skjDefinable_embed a) (skjDefinable_embed a) hs hs ?_
+  rw [Completion.app_embed, Completion.app_embed]
+  apply congrArg embed
+  apply Behavior.ext
+  intro x
+  change Behavior.app a x = Behavior.app (TestingLogic.tested a a) x
+  rw [TestingLogic.tested_apply]
+  rcases ha.isSemi x with h | h | h <;> rw [h]
+  · exact (Behavior.bot_apply _).symm
+  · exact (Behavior.identity_apply _).symm
+  · exact (Behavior.top_apply _).symm
+
+theorem subtest_skjDefinable {s t : Completion}
+    (hs_def : SKJDefinable s) (ht_def : SKJDefinable t)
+    (hs : Completion.comp (embed Behavior.rawSemi) s = s)
+    (ht : Completion.comp (embed Behavior.rawSemi) t = t) :
+    SKJDefinable (app (app subtest (quote s)) (quote t)) := by
+  obtain ⟨a, rfl⟩ := hs_def
+  obtain ⟨b, rfl⟩ := ht_def
+  rw [subtest_quote_embed (isTest_of_comp_semi hs) (isTest_of_comp_semi ht)]
+  exact ⟨_, rfl⟩
+
+theorem not_skjDefinable_subtest : ¬ SKJDefinable subtest := by
+  classical
+  rintro ⟨b, hb⟩
+  let u : Term := ClosedLambda.termOf (Behavior.app (Algebra.denote .k) (Bot.bot : Behavior))
+  let qu : Behavior := Behavior.box (PlotkinFlat.quote u)
+  let g : Behavior := lam1 (cst b ⋆
+    (cst (Algebra.denote .box) ⋆ (cst Quoting.QAPP ⋆ cst (PlotkinFlat.quote .k) ⋆ v0)) ⋆ cst qu)
+  let d : Term := Quoting.fixTerm g
+  have hd : Algebra.denote d = Behavior.app (Behavior.app b
+      (Behavior.box (PlotkinFlat.quote (.app .k d)))) qu := by
+    have h1 := Quoting.denote_fixTerm g
+    have h2 (x : Behavior) : Behavior.app g x =
+        Behavior.app (Behavior.app b (Behavior.box (Behavior.app (Behavior.app Quoting.QAPP (PlotkinFlat.quote .k)) x))) qu := by
+      unfold g
+      beta
+    rw [h1, h2, Quoting.QAPP_quote]
+  have hd_semi : TestingLogic.IsSemi (Algebra.denote d) := by
+    have h1 : app (embed Behavior.rawSemi) (embed (Algebra.denote d)) = embed (Algebra.denote d) := by
+      calc app (embed Behavior.rawSemi) (embed (Algebra.denote d))
+          = app (embed Behavior.rawSemi)
+              (app (app subtest (embed (Behavior.box (PlotkinFlat.quote (.app .k d))))) (embed qu)) := by
+            rw [hd, ← Completion.app_embed, ← Completion.app_embed, hb]
+        _ = app (app subtest (embed (Behavior.box (PlotkinFlat.quote (.app .k d))))) (embed qu) :=
+            subtest_semi _ _
+        _ = embed (Algebra.denote d) := by
+            rw [hd, ← Completion.app_embed, ← Completion.app_embed, hb]
+    rw [Completion.app_embed] at h1
+    exact (TestingLogic.rawSemi_fixed_iff _).mp (Completion.embedding.injective h1)
+  have htest_k (v : Behavior) (hv : TestingLogic.IsSemi v) :
+      TestingLogic.IsTest (Behavior.app (Algebra.denote .k) v) := by
+    rw [TestingLogic.isTest_iff]
+    intro _
+    rwa [Behavior.k_apply]
+  have hkd : TestingLogic.IsTest (Algebra.denote (.app .k d)) := htest_k _ hd_semi
+  have hku : TestingLogic.IsTest (Algebra.denote u) := by
+    rw [ClosedLambda.denote_termOf]
+    exact htest_k _ (Or.inl rfl)
+  have heq : embed (Algebra.denote d) =
+      embed (if Subtesting.SubtestError (Algebra.denote (.app .k d)) (Algebra.denote u) then Top.top else
+        if Subtesting.SubtestFailure (Algebra.denote (.app .k d)) (Algebra.denote u) then ⊥ else
+          Algebra.denote Term.identity) := by
+    calc embed (Algebra.denote d)
+        = app (app subtest (embed (Behavior.box (PlotkinFlat.quote (.app .k d))))) (embed qu) := by
+          rw [hd, ← Completion.app_embed, ← Completion.app_embed, hb]
+      _ = app (app subtest (quote (embed (Algebra.denote (.app .k d)))))
+            (quote (embed (Algebra.denote u))) :=
+          wrapOracle_singleton Subtesting.subtestOperator (.app .k d) u
+      _ = _ := subtest_quote_embed hkd hku
+  have hnoerr : ¬ Subtesting.SubtestError (Algebra.denote (.app .k d)) (Algebra.denote u) := by
+    rintro ⟨x, _, htop⟩
+    rw [ClosedLambda.denote_termOf, Behavior.k_apply] at htop
+    exact Behavior.bot_ne_top htop
+  rw [ite_eq_right hnoerr] at heq
+  have hval := Completion.embedding.injective heq
+  rcases hd_semi with hbot | hid | htop
+  · have hnf : ¬ Subtesting.SubtestFailure (Algebra.denote (.app .k d)) (Algebra.denote u) := by
+      rintro ⟨x, hx, _⟩
+      change Behavior.app (Behavior.app (Algebra.denote .k) (Algebra.denote d)) x = _ at hx
+      rw [Behavior.k_apply, hbot] at hx
+      exact Plotkin.idB_ne_bot hx.symm
+    rw [ite_eq_right hnf, hbot] at hval
+    exact Plotkin.idB_ne_bot hval.symm
+  · have hf : Subtesting.SubtestFailure (Algebra.denote (.app .k d)) (Algebra.denote u) := by
+      refine ⟨⊥, ?_, ?_⟩
+      · change Behavior.app (Behavior.app (Algebra.denote .k) (Algebra.denote d)) ⊥ = _
+        rw [Behavior.k_apply, hid]
+      · rw [ClosedLambda.denote_termOf, Behavior.k_apply]
+    rw [ite_eq_left hf, hid] at hval
+    exact Plotkin.idB_ne_bot hval
+  · have hnf : ¬ Subtesting.SubtestFailure (Algebra.denote (.app .k d)) (Algebra.denote u) := by
+      rintro ⟨x, hx, _⟩
+      change Behavior.app (Behavior.app (Algebra.denote .k) (Algebra.denote d)) x = _ at hx
+      rw [Behavior.k_apply, htop] at hx
+      exact TestingLogic.Verdict.identity_ne_top hx.symm
+    rw [ite_eq_right hnf, htop] at hval
+    exact TestingLogic.Verdict.identity_ne_top hval.symm
 
 end Hstar.Pomagma.Completed
