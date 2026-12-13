@@ -16,6 +16,93 @@ section
 local notation "TOP" => Top.top
 
 /--
+info: Hstar.Observation.Completion.Structural.total_iff : ∀ (x : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.CODE).app x = x ∧
+      (Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.check).app x =
+        Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ↔
+    ∃ t, x = Hstar.Observation.Completion.embed (Hstar.ScottTree.tree t)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Structural.total_iff
+/--
+info: 'Hstar.Observation.Completion.Structural.total_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Structural.total_iff
+/--
+info: @Hstar.Observation.Completion.Structural.cast_clash : ∀ {t u : Hstar.Term},
+  t ≠ u → Hstar.Observation.Completion.Structural.CODE.app (Hstar.ScottTree.tree t ⊔ Hstar.ScottTree.tree u) = TOP
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Structural.cast_clash
+/--
+info: 'Hstar.Observation.Completion.Structural.cast_clash' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Structural.cast_clash
+/--
+info: Hstar.Observation.Completion.Structural.passing : ∀ (x : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.valid).app x =
+      Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ↔
+    ∃ t,
+      (Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.CODE).app x =
+        Hstar.Observation.Completion.embed (Hstar.ScottTree.tree t)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Structural.passing
+/--
+info: 'Hstar.Observation.Completion.Structural.passing' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Structural.passing
+/--
+info: @Hstar.Observation.Completion.Structural.reject_outside : ∀ {x : Hstar.Observation.Completion},
+  ¬x ≤ Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.envelope →
+    (Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.CODE).app x =
+      Hstar.Observation.Completion.embed TOP
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Structural.reject_outside
+/--
+info: 'Hstar.Observation.Completion.Structural.reject_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Structural.reject_outside
+/--
+info: Hstar.ScottTree.execute : ∀ (t : Hstar.Term), Hstar.ScottTree.eval.app (Hstar.ScottTree.tree t) = Hstar.Algebra.denote t
+-/
+#guard_msgs in
+#check @Hstar.ScottTree.execute
+/--
+info: 'Hstar.ScottTree.execute' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ScottTree.execute
+/--
+info: Hstar.ScottTree.eq_code : ∀ (t u : Hstar.Term),
+  (Hstar.ScottTree.eqCode.app (Hstar.ScottTree.tree t)).app (Hstar.ScottTree.tree u) =
+    if t = u then Hstar.Algebra.denote Hstar.Term.identity else ⊥
+-/
+#guard_msgs in
+#check @Hstar.ScottTree.eq_code
+/--
+info: 'Hstar.ScottTree.eq_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ScottTree.eq_code
+/--
+info: Hstar.ScottTree.enum_le : ∀ (f : Hstar.Observation.Behavior) (z : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.embed (Hstar.ScottTree.enumCode.app f) ≤ z ↔
+    ∀ (t : Hstar.Term), Hstar.Observation.Completion.embed (f.app (Hstar.ScottTree.tree t)) ≤ z
+-/
+#guard_msgs in
+#check @Hstar.ScottTree.enum_le
+/--
+info: 'Hstar.ScottTree.enum_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ScottTree.enum_le
+/--
 info: Hstar.Observation.Completion.GoalCode.game_boox : ∀ (d : Hstar.Observation.Completion.GoalCode),
   (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.rawBoox).app d.game = d.game
 -/

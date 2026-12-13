@@ -451,6 +451,10 @@ public import Hstar.Oracle.Representation
 public import Hstar.Oracle.Residual
 public import Hstar.Oracle.ResidualStage
 public import Hstar.Oracle.Saturation
+public import Hstar.Oracle.ScottCode
+public import Hstar.Oracle.ScottEnum
+public import Hstar.Oracle.ScottSyntax
+public import Hstar.Oracle.ScottTree
 public import Hstar.Oracle.Selection
 public import Hstar.Oracle.Semantic
 public import Hstar.Oracle.Semi
