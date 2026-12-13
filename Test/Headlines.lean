@@ -16,6 +16,34 @@ section
 local notation "TOP" => Top.top
 
 /--
+info: Hstar.Observation.Completion.Reach.sharp : ∃ e,
+  ∀ (o : Ordinal.{0}),
+    Hstar.Observation.Completion.Reach.stage e o =
+        Hstar.Observation.Completion.wellFoundedPart (Hstar.Observation.Completion.Reach.transition e) ↔
+      Hstar.QLess.cutoff ≤ o
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reach.sharp
+/--
+info: 'Hstar.Observation.Completion.Reach.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reach.sharp
+/--
+info: @Hstar.Observation.Completion.Reach.rank_cutoff : ∀ {r : ℕ → ℕ → Prop} {root : ℕ → ℕ},
+  PrimrecRel r →
+    Primrec root →
+      (∀ (n : ℕ), n ∈ Hstar.QLess.Trees.tableIndex ↔ Acc r (root n)) →
+        ∀ {o : Ordinal.{0}}, (∀ (n : ℕ) (h : Acc r (root n)), h.rank < o) → Hstar.QLess.cutoff ≤ o
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reach.rank_cutoff
+/--
+info: 'Hstar.Observation.Completion.Reach.rank_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reach.rank_cutoff
+/--
 info: @Hstar.Observation.Completion.Reach.stage_iff : ∀ {e : Hstar.Observation.Behavior} {r : ℕ → ℕ → Prop},
   Hstar.QLess.Trees.ComputesChild e r →
     ∀ (o : Ordinal.{0}) (n : ℕ),

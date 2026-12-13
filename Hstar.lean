@@ -449,6 +449,7 @@ public import Hstar.Oracle.SemisetConsumer
 public import Hstar.Oracle.SemisetLearning
 public import Hstar.Oracle.SemisetLimit
 public import Hstar.Oracle.SemisetOperations
+public import Hstar.Oracle.Sharp
 public import Hstar.Oracle.Sketch
 public import Hstar.Oracle.Streams
 public import Hstar.Oracle.Strength
