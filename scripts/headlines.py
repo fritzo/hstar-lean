@@ -15,6 +15,21 @@ OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
     ("Semantic tests and suprema", [
+        "Hstar.Observation.Completion.AllNum.exact_iff",
+        "Hstar.Observation.Completion.AllNum.reflect",
+        "Hstar.Observation.Completion.AllNum.semi",
+        "Hstar.Observation.Completion.AllNum.on_bot",
+        "Hstar.Observation.Completion.AllNum.on_error",
+        "Hstar.Observation.Completion.AllNum.coanalytic",
+        "Hstar.Observation.Completion.AllNum.accessible",
+        "Hstar.Observation.Completion.AllNum.answers",
+        "Hstar.Observation.Completion.AllNum.boolean",
+        "Hstar.Observation.Completion.AllNum.exact_class",
+        "Hstar.Observation.Completion.sketch_fixed",
+        "Hstar.Observation.Completion.sketch_apply",
+        "Hstar.Observation.Completion.sketch_read",
+        "Hstar.Observation.Completion.sketch_le_iff",
+        "Hstar.Observation.Completion.sketch_intersection",
         "Hstar.Observation.Completion.covariantSup_coanalytic",
         "Hstar.Observation.Completion.Decides.hyper",
         "Hstar.Observation.Completion.bind_reflect",

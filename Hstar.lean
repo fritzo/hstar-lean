@@ -369,6 +369,10 @@ public import Hstar.ObservationCompletion
 public import Hstar.ObservationContinuity
 public import Hstar.OptimizedAbstraction
 public import Hstar.Oracle.Accessible
+public import Hstar.Oracle.AllNum
+public import Hstar.Oracle.AllNumExact
+public import Hstar.Oracle.AllNumLower
+public import Hstar.Oracle.AllNumUpper
 public import Hstar.Oracle.ArithmeticFormula
 public import Hstar.Oracle.ArithmeticWitness
 public import Hstar.Oracle.Bind
@@ -440,6 +444,7 @@ public import Hstar.Oracle.SemisetConsumer
 public import Hstar.Oracle.SemisetLearning
 public import Hstar.Oracle.SemisetLimit
 public import Hstar.Oracle.SemisetOperations
+public import Hstar.Oracle.Sketch
 public import Hstar.Oracle.Streams
 public import Hstar.Oracle.Strength
 public import Hstar.Oracle.Subtest

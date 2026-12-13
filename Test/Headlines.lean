@@ -16,6 +16,202 @@ section
 local notation "TOP" => Top.top
 
 /--
+info: Hstar.Observation.Completion.AllNum.exact_iff : ∀ (t : Hstar.Term),
+  Hstar.Observation.Completion.AllNum.oracle.app (Hstar.Observation.Completion.embed (Hstar.PlotkinFlat.quote t)) =
+      Hstar.Observation.Completion.embed Hstar.Plotkin.idB ↔
+    ∀ (n : ℕ),
+      Hstar.Observation.Completion.AllNum.row Hstar.Observation.Completion.AllNum.oracle t n =
+        Hstar.Observation.Completion.embed Hstar.Plotkin.idB
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.AllNum.exact_iff
+/--
+info: 'Hstar.Observation.Completion.AllNum.exact_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.AllNum.exact_iff
+/--
+info: Hstar.Observation.Completion.AllNum.reflect : ∀ (t : Hstar.Term),
+  Hstar.Observation.Completion.AllNum.oracle.app (Hstar.Observation.Completion.embed (Hstar.PlotkinFlat.quote t)) =
+      Hstar.Observation.Completion.embed Hstar.Plotkin.idB ↔
+    Hstar.Observation.Completion.AllNum.test =
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app
+            Hstar.Observation.Completion.AllNum.test).app
+        (Hstar.Observation.Completion.AllNum.eval t)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.AllNum.reflect
+/--
+info: 'Hstar.Observation.Completion.AllNum.reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.AllNum.reflect
+/--
+info: Hstar.Observation.Completion.AllNum.semi : ∀ (x : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.rawSemi).app
+      (Hstar.Observation.Completion.AllNum.oracle.app x) =
+    Hstar.Observation.Completion.AllNum.oracle.app x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.AllNum.semi
+/--
+info: 'Hstar.Observation.Completion.AllNum.semi' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.AllNum.semi
+/--
+info: Hstar.Observation.Completion.AllNum.on_bot : Hstar.Observation.Completion.AllNum.oracle.app
+    (Hstar.Observation.Completion.embed ⊥) =
+  Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.AllNum.on_bot
+/--
+info: 'Hstar.Observation.Completion.AllNum.on_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.AllNum.on_bot
+/--
+info: @Hstar.Observation.Completion.AllNum.on_error : ∀ {b : Hstar.Observation.Behavior},
+  Hstar.Quoting.CODE.app b = TOP →
+    Hstar.Observation.Completion.AllNum.oracle.app (Hstar.Observation.Completion.embed b) =
+      Hstar.Observation.Completion.embed TOP
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.AllNum.on_error
+/--
+info: 'Hstar.Observation.Completion.AllNum.on_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.AllNum.on_error
+/--
+info: @Hstar.Observation.Completion.AllNum.coanalytic : ∀ {m : ℕ → Hstar.Term},
+  (Primrec fun n => Hstar.PartrecCompiler.encodeTerm (m n)) →
+    ∀ {a : ℕ → List Hstar.Term},
+      (Primrec fun n => List.map Hstar.PartrecCompiler.encodeTerm (a n)) →
+        Hstar.EffectiveHierarchy.Coanalytic fun n =>
+          List.map Hstar.Observation.Code.ofTerm (a n) ∈
+            ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote (m n))).app
+                Hstar.Observation.Completion.AllNum.oracle).carrier
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.AllNum.coanalytic
+/--
+info: 'Hstar.Observation.Completion.AllNum.coanalytic' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.AllNum.coanalytic
+/--
+info: @Hstar.Observation.Completion.AllNum.accessible : ∀ {e : Hstar.Observation.Behavior} {r : ℕ → ℕ → Prop},
+  Hstar.QLess.Trees.ComputesChild e r →
+    ∀ (n : ℕ),
+      Hstar.Observation.Completion.AllNum.oracle.app
+          (Hstar.Observation.Completion.embed
+            (Hstar.PlotkinFlat.quote (Hstar.Observation.Completion.AllNum.program e n))) =
+        if Acc r n then Hstar.Observation.Completion.embed Hstar.Plotkin.idB else Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.AllNum.accessible
+/--
+info: 'Hstar.Observation.Completion.AllNum.accessible' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.AllNum.accessible
+/--
+info: @Hstar.Observation.Completion.AllNum.answers : ∀ {p : ℕ → Prop},
+  Hstar.EffectiveHierarchy.Coanalytic p → Hstar.Observation.Completion.AllNum.oracle.Answers p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.AllNum.answers
+/--
+info: 'Hstar.Observation.Completion.AllNum.answers' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.AllNum.answers
+/--
+info: Hstar.Observation.Completion.AllNum.boolean : ∀ (p : ℕ → Prop),
+  (∃ t, Hstar.Observation.Completion.AllNum.oracle.Decides t p) ↔ Hstar.EffectiveHierarchy.Hyperarithmetical p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.AllNum.boolean
+/--
+info: 'Hstar.Observation.Completion.AllNum.boolean' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.AllNum.boolean
+/--
+info: Hstar.Observation.Completion.AllNum.exact_class : ∀ (p : ℕ → Prop),
+  Hstar.Observation.Completion.AllNum.Exact p ↔
+    ∃ u v, Hstar.EffectiveHierarchy.Coanalytic u ∧ Hstar.EffectiveHierarchy.Coanalytic v ∧ ∀ (n : ℕ), p n ↔ u n ∧ ¬v n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.AllNum.exact_class
+/--
+info: 'Hstar.Observation.Completion.AllNum.exact_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.AllNum.exact_class
+/--
+info: Hstar.Observation.Completion.sketch_fixed : ∀ (o : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app o.sketch = o.sketch
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.sketch_fixed
+/--
+info: 'Hstar.Observation.Completion.sketch_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.sketch_fixed
+/--
+info: Hstar.Observation.Completion.sketch_apply : ∀ (o c : Hstar.Observation.Completion),
+  o.sketch.app (c.pair (Hstar.Observation.Completion.embed ⊥)) = c.pair (o.app c)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.sketch_apply
+/--
+info: 'Hstar.Observation.Completion.sketch_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.sketch_apply
+/--
+info: Hstar.Observation.Completion.sketch_read : ∀ (o c : Hstar.Observation.Completion),
+  (o.sketch.app (c.pair (Hstar.Observation.Completion.embed ⊥))).app
+      (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.falseSelector) =
+    o.app c
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.sketch_read
+/--
+info: 'Hstar.Observation.Completion.sketch_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.sketch_read
+/--
+info: Hstar.Observation.Completion.sketch_le_iff : ∀ (o u : Hstar.Observation.Completion), o.sketch ≤ u.sketch ↔ o ≤ u
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.sketch_le_iff
+/--
+info: 'Hstar.Observation.Completion.sketch_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.sketch_le_iff
+/--
+info: Hstar.Observation.Completion.sketch_intersection : ∀ (o u c : Hstar.Observation.Completion),
+  o.app c ≤ u.app c →
+    (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.intersection)).app o.sketch).app
+            u.sketch).app
+        (c.pair (Hstar.Observation.Completion.embed ⊥)) =
+      c.pair (u.app c)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.sketch_intersection
+/--
+info: 'Hstar.Observation.Completion.sketch_intersection' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.sketch_intersection
+/--
 info: Hstar.Observation.Completion.covariantSup_coanalytic : ∀ (f g : Hstar.Observation.Behavior) {m : ℕ → Hstar.Term},
   (Primrec fun n => Hstar.PartrecCompiler.encodeTerm (m n)) →
     ∀ {a : ℕ → List Hstar.Term},
