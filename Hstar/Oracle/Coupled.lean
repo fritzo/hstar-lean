@@ -37,7 +37,7 @@ theorem A_eq_exact :
     rintro _ ⟨r, s, h, rfl⟩
     exact le_sSup ⟨r, s, h.le, rfl⟩
 
-theorem iSup_app_embed {ι : Type} (f : ι → Completion) (x : Behavior) :
+theorem iSup_app_embed {ι : Sort*} (f : ι → Completion) (x : Behavior) :
     app (⨆ i, f i) (embed x) = ⨆ i, app (f i) (embed x) := by
   refine le_antisymm ?_ (iSup_le fun i => app_mono (le_iSup f i) le_rfl)
   rw [app_left]

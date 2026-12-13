@@ -13,6 +13,55 @@ checked index of the main results; see the README for their meaning.
 /-! ## Semantic tests and suprema -/
 
 /--
+info: Hstar.Observation.Completion.accessible_hard : ∃ d,
+  d.opposed ∧
+    (∀ (p : ℕ → Prop), Hstar.EffectiveHierarchy.Coanalytic p → d.accessible.Detects p) ∧
+      ∀ (b : Hstar.Observation.Behavior), d.accessible ≠ Hstar.Observation.Completion.embed b
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.accessible_hard
+/--
+info: 'Hstar.Observation.Completion.accessible_hard' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.accessible_hard
+/--
+info: @Hstar.Observation.Completion.Cuts.observe : ∀ {e : Hstar.Observation.Behavior} {r : ℕ → ℕ → Prop},
+  Hstar.QLess.Trees.ComputesChild e r →
+    ∀ (i : ℕ),
+      (Hstar.Observation.Completion.Cuts.system e).accessible.app
+          (Hstar.Observation.Completion.embed
+            (Hstar.Observation.Completion.Cuts.probe.app (Hstar.PartrecCompiler.num i))) =
+        if Acc r i then Hstar.Observation.Completion.embed Hstar.Plotkin.idB else Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cuts.observe
+/--
+info: 'Hstar.Observation.Completion.Cuts.observe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cuts.observe
+/--
+info: Hstar.Observation.Completion.Cuts.lower_mono : Monotone Hstar.Observation.Completion.Cuts.lower
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cuts.lower_mono
+/--
+info: 'Hstar.Observation.Completion.Cuts.lower_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cuts.lower_mono
+/--
+info: Hstar.Observation.Completion.Cuts.upper_anti : Antitone Hstar.Observation.Completion.Cuts.upper
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cuts.upper_anti
+/--
+info: 'Hstar.Observation.Completion.Cuts.upper_anti' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cuts.upper_anti
+/--
 info: Hstar.Observation.Completion.A_eq_exact : Hstar.Observation.Completion.A =
   sSup
     {p | ∃ r s, r.comp s = Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ∧ p = r.pair s}
