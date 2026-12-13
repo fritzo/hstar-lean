@@ -17305,6 +17305,159 @@ info: 'Hstar.Ranking.synthesize_iff' depends on axioms: [propext, Quot.sound]
 #guard_msgs in
 #print axioms Hstar.Ranking.synthesize_iff
 /--
+info: @Hstar.Ranking.transfer : ∀ {d : ℕ} {rs : List (Hstar.Ranking.Rule d)} {order : List (Fin d)} {α : Type}
+  {child : α → α → Prop} (measure : α → Hstar.Ranking.State d),
+  (∀ {i n : α}, child i n → Hstar.Ranking.Step rs (measure i) (measure n)) →
+    Hstar.Ranking.check rs order = true → WellFounded child
+-/
+#guard_msgs in
+#check @Hstar.Ranking.transfer
+/--
+info: 'Hstar.Ranking.transfer' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Ranking.transfer
+/--
+info: @Hstar.Ranking.presentation : ∀ {d : ℕ} {rs : List (Hstar.Ranking.Rule d)} {order : List (Fin d)} {α : Type}
+  [inst : Primcodable α] {r : α → α → Prop} [Std.Trichotomous r],
+  PrimrecRel r →
+    ∀ (measure : α → Hstar.Ranking.State d),
+      (∀ {i n : α}, r i n → Hstar.Ranking.Step rs (measure i) (measure n)) →
+        Hstar.Ranking.check rs order = true →
+          ∃ (x : IsWellOrder α r), Hstar.EffectiveHierarchy.Presented (Ordinal.type r)
+-/
+#guard_msgs in
+#check @Hstar.Ranking.presentation
+/--
+info: 'Hstar.Ranking.presentation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Ranking.presentation
+/--
+info: Hstar.Ranking.Countdown.deadline : ∃ (x : IsWellOrder ℕ Hstar.Ranking.Countdown.before),
+  Hstar.EffectiveHierarchy.Presented (Ordinal.type Hstar.Ranking.Countdown.before)
+-/
+#guard_msgs in
+#check @Hstar.Ranking.Countdown.deadline
+/--
+info: 'Hstar.Ranking.Countdown.deadline' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Ranking.Countdown.deadline
+/--
+info: @Hstar.Ranking.certify : ∀ {d : ℕ} {rs : List (Hstar.Ranking.Rule d)} {order : List (Fin d)} {ι : Type}
+  {child : ι → ι → Prop} (measure : ι → Hstar.Ranking.State d),
+  (∀ {i n : ι}, child i n → Hstar.Ranking.Step rs (measure i) (measure n)) →
+    Hstar.Ranking.check rs order = true →
+      ∀ (goal : ι → Hstar.Term × Hstar.Term) {R : Hstar.QLess.Table},
+        R ⊆ Hstar.QLess.qlessTable →
+          (∀ (i : ι), Hstar.QLess.Follows (R ∪ goal '' {j | child j i}) (goal i)) →
+            ∀ (i : ι), goal i ∈ Hstar.QLess.qlessTable
+-/
+#guard_msgs in
+#check @Hstar.Ranking.certify
+/--
+info: 'Hstar.Ranking.certify' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Ranking.certify
+/--
+info: @Hstar.Ranking.query_of_check : ∀ {d : ℕ} {rs : List (Hstar.Ranking.Rule d)} {order : List (Fin d)}
+  {edge : Hstar.Observation.Behavior} {child : ℕ → ℕ → Prop},
+  Hstar.QLess.Trees.ComputesChild edge child →
+    ∀ (measure : ℕ → Hstar.Ranking.State d),
+      (∀ {i n : ℕ}, child i n → Hstar.Ranking.Step rs (measure i) (measure n)) →
+        Hstar.Ranking.check rs order = true → ∀ (n : ℕ), Hstar.QLess.Trees.query edge n ∈ Hstar.QLess.qlessTable
+-/
+#guard_msgs in
+#check @Hstar.Ranking.query_of_check
+/--
+info: 'Hstar.Ranking.query_of_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Ranking.query_of_check
+/--
+info: @Hstar.Ranking.realized : ∀ {d : ℕ} (rs : List (Hstar.Ranking.Rule d)),
+  ∃ edge, Hstar.QLess.Trees.ComputesChild edge (Hstar.Ranking.calls rs)
+-/
+#guard_msgs in
+#check @Hstar.Ranking.realized
+/--
+info: 'Hstar.Ranking.realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Ranking.realized
+/--
+info: @Hstar.Ranking.probe_verdict : ∀ {d : ℕ} {rs : List (Hstar.Ranking.Rule d)} {edge : Hstar.Observation.Behavior},
+  Hstar.QLess.Trees.ComputesChild edge (Hstar.Ranking.calls rs) →
+    Hstar.QLess.meaning Hstar.QLess.qlessTable (Hstar.QLess.Trees.request edge (Hstar.Ranking.probe rs)) =
+      Hstar.QLess.verdict (Hstar.Ranking.check rs (Hstar.Ranking.synthesize rs) = true)
+-/
+#guard_msgs in
+#check @Hstar.Ranking.probe_verdict
+/--
+info: 'Hstar.Ranking.probe_verdict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Ranking.probe_verdict
+/--
+info: @Hstar.Ranking.all_queries_iff : ∀ {d : ℕ} {rs : List (Hstar.Ranking.Rule d)} {edge : Hstar.Observation.Behavior},
+  Hstar.QLess.Trees.ComputesChild edge (Hstar.Ranking.calls rs) →
+    ((∀ (n : ℕ), Hstar.QLess.Trees.query edge n ∈ Hstar.QLess.qlessTable) ↔
+      Hstar.Ranking.check rs (Hstar.Ranking.synthesize rs) = true)
+-/
+#guard_msgs in
+#check @Hstar.Ranking.all_queries_iff
+/--
+info: 'Hstar.Ranking.all_queries_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Ranking.all_queries_iff
+/--
+info: Hstar.Ranking.Countdown.beyond_finite : ∃ edge,
+  Hstar.QLess.Trees.ComputesChild edge (Hstar.Ranking.calls Hstar.Ranking.Countdown.rules) ∧
+    (∀ (n : ℕ), Hstar.QLess.Trees.query edge n ∈ Hstar.QLess.qlessTable) ∧
+      Hstar.QLess.Trees.query edge (Hstar.Ranking.pack (Hstar.Ranking.Countdown.pair 1 0)) ∉ ⋃ k, Hstar.QLess.round k
+-/
+#guard_msgs in
+#check @Hstar.Ranking.Countdown.beyond_finite
+/--
+info: 'Hstar.Ranking.Countdown.beyond_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Ranking.Countdown.beyond_finite
+/--
+info: @Hstar.QLess.certificate_bound : ∀ {e : ℕ → Bool},
+  Computable e →
+    ∀ {accept : ℕ → ℕ → Prop},
+      (Hstar.EffectiveHierarchy.Arithmetical fun x p => accept p.1 p.2) →
+        ∀ (sound : ∀ (n c : ℕ), accept n c → Acc (fun i j => e (Nat.pair j i) = true) n),
+          ∃ o, Hstar.EffectiveHierarchy.Presented o ∧ ∀ (n c : ℕ) (h : accept n c), ⋯.rank < o
+-/
+#guard_msgs in
+#check @Hstar.QLess.certificate_bound
+/--
+info: 'Hstar.QLess.certificate_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.certificate_bound
+/--
+info: Hstar.QLess.incomplete_certificates : ∃ e root,
+  Primrec e ∧
+    Primrec root ∧
+      ∀ (accept : ℕ → ℕ → Prop),
+        (Hstar.EffectiveHierarchy.Arithmetical fun x p => accept p.1 p.2) →
+          (∀ (k c : ℕ), accept k c → Acc (fun i j => e (Nat.pair j i) = true) (root k)) →
+            ∃ k, Acc (fun i j => e (Nat.pair j i) = true) (root k) ∧ ∀ (c : ℕ), ¬accept k c
+-/
+#guard_msgs in
+#check @Hstar.QLess.incomplete_certificates
+/--
+info: 'Hstar.QLess.incomplete_certificates' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.incomplete_certificates
+/--
 info: Hstar.QLess.computesSemiPredicate_iff_coanalytic : ∀ (P : ℕ → Prop),
   (∃ t, Hstar.QLess.ComputesSemiPredicate t P) ↔ Hstar.EffectiveHierarchy.Coanalytic P
 -/

@@ -364,6 +364,13 @@ even when the list is empty. For families with a decreasing parameter,
 strictly smaller calls. Its one-step premise still quantifies over
 all observations.
 
+[Ranking certificates](ranking.md#applying-certificates-to-comparison)
+give one way to discharge the decrease guard. Summarize each call by
+the counters it decreases, those it cannot increase, and those it may
+reset. A successful check authorizes induction once these summaries
+cover all calls. An abstract cycle is grounds for rejection only if
+the steps can actually be realized together.
+
 **Finite computation.** Given a list of nodes, repeatedly remove every
 node without a remaining child. After as many passes as the original
 list length, `survivors_fixed` proves that the remaining list is stable.

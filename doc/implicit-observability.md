@@ -288,6 +288,14 @@ No ordinary algorithm for running the rounds or recognizing
 valid deadlines follows. In particular the theorem does not show
 that a predicative investigator can certify every required ordering.
 
+[Finite ranking certificates](ranking.md) supply this proof for a
+restricted language of natural counters with resets. They can justify
+infinitely branching queries beyond all finite rounds. There is a
+general limitation even for a single computable child relation.
+By [`certificate_bound`](../Hstar/Oracle/CertificateLimits.lean),
+any one sound arithmetical checker has a uniform computably presented
+bound on the ranks it certifies.
+
 [TreeRules.lean](../Hstar/Oracle/TreeRules.lean) gives
 [finite rules and a decision procedure on closed finite regions](quotation-sequents.md#tree-queries).
 These have a different cost model. Checking a negative certificate

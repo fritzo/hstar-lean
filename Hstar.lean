@@ -371,6 +371,7 @@ public import Hstar.OptimizedAbstraction
 public import Hstar.Oracle.ArithmeticFormula
 public import Hstar.Oracle.ArithmeticWitness
 public import Hstar.Oracle.Boundedness
+public import Hstar.Oracle.CertificateLimits
 public import Hstar.Oracle.ClosureOrdinal
 public import Hstar.Oracle.CodeIndex
 public import Hstar.Oracle.CodeObstruction
@@ -409,6 +410,7 @@ public import Hstar.Oracle.QuotationLevels
 public import Hstar.Oracle.QuotationRules
 public import Hstar.Oracle.Quoting
 public import Hstar.Oracle.Ranking
+public import Hstar.Oracle.RankingOracle
 public import Hstar.Oracle.Refutation
 public import Hstar.Oracle.Saturation
 public import Hstar.Oracle.Selection

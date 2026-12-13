@@ -81,3 +81,78 @@ counters or coverage from arbitrary program syntax.
 
 The algorithms here are executable Lean functions. No compilation
 of the checker into the combinatory calculus is assumed.
+
+## Applying certificates to comparison
+
+[RankingOracle.lean](../Hstar/Oracle/RankingOracle.lean) provides three
+ways to use a successful check. The names below are in `Hstar.Ranking`.
+
+- `transfer` takes a map from concrete calls to counter states and
+  a proof that every call fits a rule. It gives well-founded induction
+  on the concrete calls. The map may identify different calls.
+- `certify` applies this to a family of comparison goals. The remaining
+  proof is local. Justify a goal using established rows and recursive
+  calls covered by the rules. For compiled tree queries,
+  `query_of_check` already discharges this step.
+- `presentation` supplies a well-order for the
+  [learning protocol](implicit-observability.md#6-what-can-a-finite-investigator-learn)
+  when the relation is primitive recursive on an effectively encoded
+  type and any two distinct elements are comparable. The ranking
+  certificate alone provides neither of those two facts.
+
+The nested countdown shows why the distinction matters. At state
+`(1, 0)`, the first rule can request `(0, n)` for any natural number
+`n`. Each of those states can count down one step at a time. No finite
+comparison round contains the query for `(1, 0)`, yet one finite
+certificate proves every query in the family (`Countdown.beyond_finite`).
+Using the same ranking on lexicographically ordered pairs,
+`Countdown.deadline` gives a well-order presentation.
+
+### Exact transitions
+
+For each fixed list of rules, `calls_pr` proves that checking a step
+on encoded tuples is primitive recursive. By `realized` a program
+implementing that child test exists. For every such program,
+`all_queries_iff` reduces universal success of the tree queries to
+the result of the finite checker. More surprisingly, a **single**
+request suffices. Compute the seed of the residual schedule and
+query that state. If synthesis succeeded all states are accessible.
+If it failed the seed witnesses an infinite run. The exact oracle
+verdict for this selected request is `probe_verdict`. This argument
+relies on being able to realize every scheduled step.
+
+## Where finite certification stops
+
+[CertificateLimits.lean](../Hstar/Oracle/CertificateLimits.lean)
+addresses arbitrary numerical certificates. Allow any arithmetical
+predicate of a node and a certificate as the checker. Soundness means
+that acceptance implies accessibility of that node.
+
+1. Fix a computable child relation and a sound checker.
+   `QLess.certificate_bound` gives a single computably presented
+   ordinal strictly above the ranks of **all** accepted nodes.
+   The proof encodes accepted nodes as an arithmetically described
+   family of true comparison rows. Apply boundedness, then use the
+   exact entry stage for tree queries to recover the rank bound.
+2. There is one primitive recursive child relation with a primitive
+   recursive family of roots for which **every** sound arithmetical
+   checker misses an accessible root (`QLess.incomplete_certificates`).
+   Accessibility at those roots encodes membership in the full
+   comparison table. Complete certification would enumerate that
+   table by arithmetically described batches, contradicting
+   `QLess.misses_row`.
+
+The second statement allows the checker to depend on the relation.
+It leaves room for complete methods on restricted languages, including
+the counter rules here.
+
+## Review
+
+Run `lake build Hstar.Oracle.RankingOracle Hstar.Oracle.CertificateLimits`
+and `lake test`. For kernel replay, run these separately.
+
+```sh
+lake env leanchecker --fresh Hstar.Oracle.Ranking
+lake env leanchecker --fresh Hstar.Oracle.RankingOracle
+lake env leanchecker --fresh Hstar.Oracle.CertificateLimits
+```
