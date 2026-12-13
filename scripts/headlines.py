@@ -15,6 +15,16 @@ OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
     ("Semantic tests and suprema", [
+        "Hstar.Observation.Completion.covariantSup_coanalytic",
+        "Hstar.Observation.Completion.Decides.hyper",
+        "Hstar.Observation.Completion.bind_reflect",
+        "Hstar.Observation.Completion.bind_residual",
+        "Hstar.Observation.Completion.wellFoundedPart_eq",
+        "Hstar.Observation.Completion.Reach.wellFoundedPart_transition",
+        "Hstar.Observation.Completion.Reach.readout",
+        "Hstar.Observation.Completion.Cuts.additive_premises",
+        "Hstar.Observation.Completion.Cuts.inductive_exact",
+        "Hstar.Observation.Completion.bind_complete",
         "Hstar.Observation.Completion.yReject_eq_zeroFiber",
         "Hstar.Observation.Completion.evaluation_dichotomy",
         "Hstar.Observation.Completion.eval_Y_inductive",

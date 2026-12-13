@@ -16,6 +16,156 @@ section
 local notation "TOP" => Top.top
 
 /--
+info: Hstar.Observation.Completion.covariantSup_coanalytic : ∀ (f g : Hstar.Observation.Behavior) {m : ℕ → Hstar.Term},
+  (Primrec fun n => Hstar.PartrecCompiler.encodeTerm (m n)) →
+    ∀ {a : ℕ → List Hstar.Term},
+      (Primrec fun n => List.map Hstar.PartrecCompiler.encodeTerm (a n)) →
+        Hstar.EffectiveHierarchy.Coanalytic fun n =>
+          List.map Hstar.Observation.Code.ofTerm (a n) ∈
+            ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote (m n))).app
+                ((Hstar.Observation.Completion.embed f).covariantSup (Hstar.Observation.Completion.embed g))).carrier
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.covariantSup_coanalytic
+/--
+info: 'Hstar.Observation.Completion.covariantSup_coanalytic' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.covariantSup_coanalytic
+/--
+info: @Hstar.Observation.Completion.Decides.hyper : ∀ {f g : Hstar.Observation.Behavior} {t : Hstar.Term} {p : ℕ → Prop},
+  ((Hstar.Observation.Completion.embed f).covariantSup (Hstar.Observation.Completion.embed g)).Decides t p →
+    Hstar.EffectiveHierarchy.Hyperarithmetical p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Decides.hyper
+/--
+info: 'Hstar.Observation.Completion.Decides.hyper' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Decides.hyper
+/--
+info: Hstar.Observation.Completion.bind_reflect : ∀ (r : Hstar.Observation.Behavior) (x : Hstar.Observation.Completion),
+  x ≤ Hstar.Observation.Completion.wellFoundedPart r ↔
+    ((Hstar.Observation.Completion.embed Hstar.Observation.Behavior.rawBoox).app x).app
+        (Hstar.Observation.Completion.embed r) ≤
+      Hstar.Observation.Completion.wellFoundedPart r
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.bind_reflect
+/--
+info: 'Hstar.Observation.Completion.bind_reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.bind_reflect
+/--
+info: Hstar.Observation.Completion.bind_residual : ∀ (r : Hstar.Observation.Behavior) {x : Hstar.Observation.Completion},
+  ¬Hstar.Observation.Completion.embed TOP ≤ x →
+    Hstar.Observation.Completion.ruleStep Set.univ
+        (Hstar.Observation.Completion.embed (Hstar.Observation.Completion.bind r)) x =
+      Hstar.Observation.Completion.enumeration fun a => Hstar.Observation.Completion.embed (r.app a) ≤ x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.bind_residual
+/--
+info: 'Hstar.Observation.Completion.bind_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.bind_residual
+/--
+info: Hstar.Observation.Completion.wellFoundedPart_eq : ∀ (r : Hstar.Observation.Behavior),
+  Hstar.Observation.Completion.wellFoundedPart r =
+    Hstar.Observation.Completion.enumeration fun a =>
+      Hstar.Observation.Completion.embed (r.app a) ≤ Hstar.Observation.Completion.wellFoundedPart r
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.wellFoundedPart_eq
+/--
+info: 'Hstar.Observation.Completion.wellFoundedPart_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.wellFoundedPart_eq
+/--
+info: @Hstar.Observation.Completion.Reach.wellFoundedPart_transition : ∀ {e : Hstar.Observation.Behavior} {r : ℕ → ℕ → Prop},
+  Hstar.QLess.Trees.ComputesChild e r →
+    Hstar.Observation.Completion.wellFoundedPart (Hstar.Observation.Completion.Reach.transition e) =
+      Hstar.Observation.Completion.Reach.states r
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reach.wellFoundedPart_transition
+/--
+info: 'Hstar.Observation.Completion.Reach.wellFoundedPart_transition' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reach.wellFoundedPart_transition
+/--
+info: @Hstar.Observation.Completion.Reach.readout : ∀ {e : Hstar.Observation.Behavior} {r : ℕ → ℕ → Prop},
+  Hstar.QLess.Trees.ComputesChild e r →
+    ∀ (i : ℕ),
+      (Hstar.Observation.Completion.wellFoundedPart (Hstar.Observation.Completion.Reach.transition e)).app
+          (Hstar.Observation.Completion.embed
+            (Hstar.Observation.Completion.Reach.lookup.app (Hstar.PartrecCompiler.num i))) =
+        if Acc r i then Hstar.Observation.Completion.embed Hstar.Plotkin.idB else Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reach.readout
+/--
+info: 'Hstar.Observation.Completion.Reach.readout' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reach.readout
+/--
+info: Hstar.Observation.Completion.Cuts.additive_premises : ∀ (e : Hstar.Observation.Behavior),
+  (Hstar.Observation.Completion.embed (Hstar.Observation.Completion.Cuts.premises e)).Additive
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cuts.additive_premises
+/--
+info: 'Hstar.Observation.Completion.Cuts.additive_premises' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cuts.additive_premises
+/--
+info: @Hstar.Observation.Completion.Cuts.inductive_exact : ∀ {e : Hstar.Observation.Behavior} {r : ℕ → ℕ → Prop},
+  Hstar.QLess.Trees.ComputesChild e r →
+    ∀ {s : Set Hstar.Observation.Completion},
+      Hstar.Observation.Completion.allPairs ⊆ s →
+        ∀ (n : ℕ),
+          (Hstar.Observation.Completion.inductiveSup s
+                  (Hstar.Observation.Completion.embed (Hstar.Observation.Completion.Cuts.premises e))).app
+              (Hstar.Observation.Completion.embed
+                (Hstar.Observation.Completion.Cuts.probe.app (Hstar.PartrecCompiler.num n))) =
+            if Acc r n then Hstar.Observation.Completion.embed Hstar.Plotkin.idB
+            else Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cuts.inductive_exact
+/--
+info: 'Hstar.Observation.Completion.Cuts.inductive_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cuts.inductive_exact
+/--
+info: Hstar.Observation.Completion.bind_complete : ∃ r,
+  (Hstar.Observation.Completion.embed (Hstar.Observation.Completion.bind r)).Additive ∧
+    (∀ (p : ℕ → Prop),
+        (Hstar.Observation.Completion.wellFoundedPart r).Answers p ↔ Hstar.EffectiveHierarchy.Coanalytic p) ∧
+      (∀ (p : ℕ → Prop),
+          (∃ t, (Hstar.Observation.Completion.wellFoundedPart r).Decides t p) ↔
+            Hstar.EffectiveHierarchy.Hyperarithmetical p) ∧
+        ∀ (b : Hstar.Observation.Behavior),
+          Hstar.Observation.Completion.wellFoundedPart r ≠ Hstar.Observation.Completion.embed b
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.bind_complete
+/--
+info: 'Hstar.Observation.Completion.bind_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.bind_complete
+/--
 info: Hstar.Observation.Completion.yReject_eq_zeroFiber : Hstar.Observation.Completion.embed
     Hstar.Observation.Behavior.yReject =
   Hstar.Observation.Completion.zeroFiber Set.univ

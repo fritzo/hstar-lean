@@ -371,6 +371,8 @@ public import Hstar.OptimizedAbstraction
 public import Hstar.Oracle.Accessible
 public import Hstar.Oracle.ArithmeticFormula
 public import Hstar.Oracle.ArithmeticWitness
+public import Hstar.Oracle.Bind
+public import Hstar.Oracle.BindStrength
 public import Hstar.Oracle.Boundedness
 public import Hstar.Oracle.CertificateLimits
 public import Hstar.Oracle.ClosureOrdinal
@@ -390,6 +392,7 @@ public import Hstar.Oracle.CompletedTesting
 public import Hstar.Oracle.CompletedTypes
 public import Hstar.Oracle.ComputableOrdinal
 public import Hstar.Oracle.Coupled
+public import Hstar.Oracle.CutVerdict
 public import Hstar.Oracle.Cuts
 public import Hstar.Oracle.EGraph
 public import Hstar.Oracle.EffectiveTree
@@ -407,6 +410,7 @@ public import Hstar.Oracle.Observability
 public import Hstar.Oracle.OpenFusion
 public import Hstar.Oracle.OrderCode
 public import Hstar.Oracle.PartialQuotation
+public import Hstar.Oracle.Profile
 public import Hstar.Oracle.QLess
 public import Hstar.Oracle.QLessArithmetic
 public import Hstar.Oracle.QLessCertificates
@@ -443,6 +447,7 @@ public import Hstar.Oracle.Total
 public import Hstar.Oracle.Transfer
 public import Hstar.Oracle.TreeLaws
 public import Hstar.Oracle.TreeRules
+public import Hstar.Oracle.WellFounded
 public import Hstar.Oracle.ZeroFiber
 public import Hstar.Pair.Aggregate
 public import Hstar.Pair.Approximation
