@@ -16983,6 +16983,69 @@ info: 'Hstar.QLess.ComputesPredicate.bounded' depends on axioms: [propext, Class
 #guard_msgs in
 #print axioms Hstar.QLess.ComputesPredicate.bounded
 /--
+info: @Hstar.QLess.TreeLaws.mem_iff : ∀ {α : Type} {F : Set α →o Set α} {q : ℕ → α} {child : ℕ → ℕ → Prop},
+  Hstar.QLess.TreeLaws F q child → ∀ (n : ℕ), q n ∈ OrderHom.lfp F ↔ Acc child n
+-/
+#guard_msgs in
+#check @Hstar.QLess.TreeLaws.mem_iff
+/--
+info: 'Hstar.QLess.TreeLaws.mem_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.TreeLaws.mem_iff
+/--
+info: @Hstar.QLess.TreeLaws.hard : ∀ {α : Type} {F : Set α →o Set α} {code : α → ℕ},
+  Function.Injective code →
+    (∀ (e : ℕ → Bool),
+        Primrec e → ∃ q, Primrec (code ∘ q) ∧ Hstar.QLess.TreeLaws F q fun i n => e (Nat.pair n i) = true) →
+      ∀ {P : ℕ → Prop},
+        Hstar.EffectiveHierarchy.Coanalytic P → ∃ f, Primrec f ∧ ∀ (n : ℕ), f n ∈ code '' OrderHom.lfp F ↔ P n
+-/
+#guard_msgs in
+#check @Hstar.QLess.TreeLaws.hard
+/--
+info: 'Hstar.QLess.TreeLaws.hard' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.TreeLaws.hard
+/--
+info: Hstar.QLess.TreeLaws.unfolding_insufficient : ∃ F,
+  (∀ (n : ℕ), n ∈ OrderHom.lfp F ↔ ∀ (i : ℕ), i = n → i ∈ OrderHom.lfp F) ∧
+    0 ∈ OrderHom.lfp F ∧ ¬Acc (fun i n => i = n) 0
+-/
+#guard_msgs in
+#check @Hstar.QLess.TreeLaws.unfolding_insufficient
+/--
+info: 'Hstar.QLess.TreeLaws.unfolding_insufficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.TreeLaws.unfolding_insufficient
+/--
+info: Hstar.QLess.treeLaws_uniform : ∀ (e : ℕ → Bool),
+  Primrec e →
+    ∃ q,
+      Primrec (Hstar.QLess.pairIndex ∘ q) ∧ Hstar.QLess.TreeLaws Hstar.QLess.step q fun i n => e (Nat.pair n i) = true
+-/
+#guard_msgs in
+#check @Hstar.QLess.treeLaws_uniform
+/--
+info: 'Hstar.QLess.treeLaws_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.treeLaws_uniform
+/--
+info: @Hstar.QLess.query_stage_iff : ∀ {edge : Hstar.Observation.Behavior} {child : ℕ → ℕ → Prop},
+  Hstar.QLess.Trees.ComputesChild edge child →
+    ∀ (o : Ordinal.{0}) (n : ℕ), Hstar.QLess.Trees.query edge n ∈ Hstar.QLess.stage o ↔ ∃ (h : Acc child n), h.rank < o
+-/
+#guard_msgs in
+#check @Hstar.QLess.query_stage_iff
+/--
+info: 'Hstar.QLess.query_stage_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.QLess.query_stage_iff
+/--
 info: Hstar.QLess.computesSemiPredicate_iff_coanalytic : ∀ (P : ℕ → Prop),
   (∃ t, Hstar.QLess.ComputesSemiPredicate t P) ↔ Hstar.EffectiveHierarchy.Coanalytic P
 -/

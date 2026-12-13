@@ -9,8 +9,6 @@ Never change these directions.
 Follow the [research programme](implicit-observability.md#research-programme)
 for proof sketches and references.
 
-- **O5. Minimality.** Isolate comparison laws forcing uniform induction
-  over computable trees and hence coanalytic hardness.
 - **O6. Learning.** Characterize the power of explicit learning protocols
   and derive sound finite inference and reduction rules.
 

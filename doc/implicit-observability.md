@@ -195,14 +195,37 @@ for selecting a valid bound from arbitrary program syntax.
 
 ### 5. Is the excess complexity necessary?
 
-Start with [`mem_qlessTable_iff_acc`](../Hstar/Oracle/QLessInduction.lean)
-and [the tree queries](../Hstar/Oracle/QLessTrees.lean). Isolate laws
-that let a model uniformly express the least predicate containing a
-node whenever it contains all its children, for any computable child
-relation. This would force hardness for $\Pi^1_1$ by well-foundedness.
-Then weaken the laws. Which follow from independently useful comparison,
-recursion and quotation rules? The diagonal argument alone gives no
-minimality theorem for `QLESS`.
+[TreeLaws.hard](../Hstar/Oracle/TreeLaws.lean) gives a conditional
+lower bound. Let $F$ be any monotone rule on sets of rows and $Q$ its
+least fixed point. For every primitive recursive child relation,
+suppose there is a family of queries $q(n)$ whose numerical codes are
+primitive recursive in the node $n$. Use an injective coding of rows.
+Two laws suffice.
+
+1. **Introduction.** If all child queries belong to $Q$, so does the
+   parent query.
+2. **Deletion.** For each child $i$ of $n$, the parent query is absent
+   from $F(Q\setminus\{q(i)\})$.
+
+By monotonicity, any one-step derivation from a subset of $Q$ must
+therefore use each child. Intersect $Q$ with the rows whose every
+preimage under $q$ is accessible (admits well-founded induction).
+Deletion makes this smaller table closed, so leastness gives equality.
+Introduction proves the converse by induction. Thus `TreeLaws.mem_iff`
+identifies the query with accessibility, forcing hardness for
+$\Pi^1_1$. Each child relation may use its own compiler.
+
+This weakens the [original hypothesis](../Hstar/Oracle/QLessInduction.lean)
+of an exact equation at every hypothetical table. Checking the equation
+only at $Q$ goes too far. The constant rule returning every row passes
+that test for a self-loop and accepts the loop (`unfolding_insufficient`).
+
+For `QLESS`, `treeLaws_uniform` supplies both laws. The stronger
+one-round equation gives `query_stage_iff`. A node enters precisely
+at the successor of its well-founded rank, with inaccessible nodes
+absent forever. This explains the cost of supporting these tree
+queries. Whether a different interface could avoid supporting them
+while retaining the same total experiments remains open.
 
 ### 6. What can a finite investigator learn?
 

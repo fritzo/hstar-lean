@@ -421,6 +421,7 @@ public import Hstar.Oracle.Strength
 public import Hstar.Oracle.Subtest
 public import Hstar.Oracle.Total
 public import Hstar.Oracle.Transfer
+public import Hstar.Oracle.TreeLaws
 public import Hstar.Pair.Aggregate
 public import Hstar.Pair.Approximation
 public import Hstar.Pair.Closure
