@@ -16,6 +16,74 @@ section
 local notation "TOP" => Top.top
 
 /--
+info: Hstar.Observation.Completion.ResidualStage.full : ∀ (f : Hstar.Observation.Behavior),
+  Hstar.Observation.Completion.ResidualStage.stage (Hstar.Observation.Completion.embed f) Hstar.QLess.cutoff =
+    Hstar.Observation.Completion.inductiveSup Set.univ (Hstar.Observation.Completion.embed f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ResidualStage.full
+/--
+info: 'Hstar.Observation.Completion.ResidualStage.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ResidualStage.full
+/--
+info: Hstar.Observation.Completion.GoalCode.accessible : ∀ (d : Hstar.Observation.Completion.GoalCode)
+  {e : Hstar.Observation.Behavior} {r : ℕ → ℕ → Prop},
+  Hstar.QLess.Trees.ComputesChild e r →
+    ∀ (n : ℕ), Hstar.Observation.Completion.embed (d.code (d.goal e n)).box ≤ d.W ↔ Acc r n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.GoalCode.accessible
+/--
+info: 'Hstar.Observation.Completion.GoalCode.accessible' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.GoalCode.accessible
+/--
+info: Hstar.Observation.Completion.GoalCode.sharp : ∀ (d : Hstar.Observation.Completion.GoalCode) (o : Ordinal.{0}),
+  d.stage o = d.W ↔ Hstar.QLess.cutoff ≤ o
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.GoalCode.sharp
+/--
+info: 'Hstar.Observation.Completion.GoalCode.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.GoalCode.sharp
+/--
+info: Hstar.Observation.Completion.GoalCode.answers : ∀ (d : Hstar.Observation.Completion.GoalCode) (p : ℕ → Prop),
+  d.W.Answers p ↔ Hstar.EffectiveHierarchy.Coanalytic p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.GoalCode.answers
+/--
+info: 'Hstar.Observation.Completion.GoalCode.answers' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.GoalCode.answers
+/--
+info: Hstar.Observation.Completion.GoalCode.boolean : ∀ (d : Hstar.Observation.Completion.GoalCode) (p : ℕ → Prop),
+  (∃ t, d.W.Decides t p) ↔ Hstar.EffectiveHierarchy.Hyperarithmetical p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.GoalCode.boolean
+/--
+info: 'Hstar.Observation.Completion.GoalCode.boolean' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.GoalCode.boolean
+/--
+info: Hstar.Observation.Completion.GoalCode.universal : ∀ (d : Hstar.Observation.Completion.GoalCode), d.W.Universal
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.GoalCode.universal
+/--
+info: 'Hstar.Observation.Completion.GoalCode.universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.GoalCode.universal
+/--
 info: Hstar.Observation.Completion.GoalCode.boxed : ∀ (d : Hstar.Observation.Completion.GoalCode)
   (x : Hstar.Observation.Completion),
   (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.box)).app x ≤ d.W ↔

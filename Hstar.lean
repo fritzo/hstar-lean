@@ -411,6 +411,8 @@ public import Hstar.Oracle.ForallExists
 public import Hstar.Oracle.ForwardLearning
 public import Hstar.Oracle.GoalCode
 public import Hstar.Oracle.GoalLaws
+public import Hstar.Oracle.GoalStage
+public import Hstar.Oracle.GoalStrength
 public import Hstar.Oracle.GuardedExport
 public import Hstar.Oracle.HyperarithmeticalSupport
 public import Hstar.Oracle.InductiveSup
@@ -441,6 +443,7 @@ public import Hstar.Oracle.ReachStage
 public import Hstar.Oracle.Refutation
 public import Hstar.Oracle.Representation
 public import Hstar.Oracle.Residual
+public import Hstar.Oracle.ResidualStage
 public import Hstar.Oracle.Saturation
 public import Hstar.Oracle.Selection
 public import Hstar.Oracle.Semantic
