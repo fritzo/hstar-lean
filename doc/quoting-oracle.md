@@ -235,6 +235,17 @@ partial application. This gives a fixed point distinct from either
 endpoint and from every complete free code. The proof works for any
 nonempty directed family of approximants.
 
+Two model-independent quoting obstructions on `Observation.Completion` are
+checked in [QuotingObstructions.lean](../Hstar/Oracle/QuotingObstructions.lean):
+
+- `Quoting.no_completed_qapp`: no flat `quote : Completion → Completion`
+  (even just `¬ quote BOT ≤ quote I`) admits a continuous `qapp : Completion`
+  satisfying `qapp (quote f) (quote x) = quote (f x)` for all `f, x : Completion`.
+- `Quoting.no_self_quoting_extensional_code`: no domain `D : Set Completion`
+  containing all pure SKJ behaviors and closed under application and quotation
+  can contain extensional `code`, `qapp`, and `qquote` together (with `quote TOP`
+  proper).
+
 ## Finite casts
 
 `Completion.app_of_finite_range` shows that applying a pure finite-range

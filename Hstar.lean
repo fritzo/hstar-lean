@@ -413,6 +413,7 @@ public import Hstar.Oracle.QuotationCharacterization
 public import Hstar.Oracle.QuotationLevels
 public import Hstar.Oracle.QuotationRules
 public import Hstar.Oracle.Quoting
+public import Hstar.Oracle.QuotingObstructions
 public import Hstar.Oracle.Ranking
 public import Hstar.Oracle.RankingOracle
 public import Hstar.Oracle.Refutation
