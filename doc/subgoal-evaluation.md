@@ -67,7 +67,17 @@ both sides. `loop_eq` checks that statement and `loop_loses` proves
 Q(loop) = BOT by a closed upper bound excluding the loop. Merely
 expanding the disjunction gives Q(loop) = Q(loop).
 
-## What CODE has to do
+## Structural syntax for the alternating game
+
+The [structural presentation](structural-game.md) validates, compares,
+executes and enumerates Scott trees directly. It also gives an exact
+one-variable membership law on arbitrary completed inputs. The common
+[game interface](../Hstar/Oracle/Arena.lean) now lives in `Arena`.
+Use `Structural.arena` for this presentation or `d.arena` for an indexed
+`d : GoalCode`. For example, `d.game_sharp` becomes `d.arena.game_sharp`.
+The nonalternating construction still uses `GoalCode`.
+
+## The indexed presentation
 
 [GoalCode](../Hstar/Oracle/GoalCode.lean) gives a sufficient interface,
 with three pure programs and two equations. For input free Scott syntax,
@@ -149,7 +159,8 @@ E maps x to the enumeration of
 box (pair x C(t)) ⊔ box (pair C(t) x)     for every t.
 ```
 
-The enumeration uses the pure numerical stream of all syntax via decP.
+The structural enumeration closes three leaves under application.
+The indexed adapter enumerates syntax via decP.
 If either alternative wins, G M contains the requested fork. For the
 converse, a continuation checks both projections against their target
 tags. If neither wins, every enumerated pair fails this joint check.
@@ -220,7 +231,7 @@ general internal necessity theorem remains open.
 ```sh
 lake test
 export LEAN_NUM_THREADS=4
-for m in GameStage GameRules ChurchAlias GoalStrength; do
+for m in ScottRules ChurchAlias GoalStrength; do
   lake env leanchecker --fresh Hstar.Oracle.$m || exit 1
 done
 ```
