@@ -383,6 +383,43 @@ theorem code_sup_quote {x y : Completion} (hx : SKJDefinable x) (hy : SKJDefinab
   rw [quote_embed, quote_embed, hsup, ← hj, code, ← Semiset.sem_app, Semiset.checked_spec hj,
     ite_eq_left hm]
 
+private theorem ne_app_identity (t : Term) : t ≠ Term.app .identity t := by
+  induction t with
+  | app f a _ iha =>
+    intro h
+    obtain ⟨hf, ha⟩ := Term.app.inj h
+    exact iha (hf ▸ ha)
+  | _ => intro h; cases h
+
+theorem code_qquote_quote_eq_top {x : Completion} (hx : SKJDefinable x) :
+    app code (app qquote (quote x)) = embed (Top.top : Behavior) := by
+  obtain ⟨b, rfl⟩ := hx
+  let t1 := ClosedLambda.termOf b
+  let t2 := Term.app .identity t1
+  have ht1 : Algebra.denote (D := Behavior) t1 = b := ClosedLambda.denote_termOf b
+  have ht2 : Algebra.denote (D := Behavior) t2 = b := by
+    change Behavior.app (Algebra.denote .identity) (Algebra.denote t1) = b
+    rw [Behavior.identity_apply, ht1]
+  let s : Set Term := (fun t => Term.app .box (Quoting.quoteTerm t)) '' {t | Algebra.denote t = b}
+  have hrep : Semiset.sem (.app (.const (Behavior.box qquoteInner)) (Semiset.seed t1)) =
+      Semiset.pack s := by
+    rw [Semiset.sem_app, show Semiset.sem (.const (Behavior.box qquoteInner)) = qquote from OTerm.osem_const _,
+      show Semiset.sem (Semiset.seed t1) = Semiset.name b from represented b,
+      Semiset.name, qquote_pack]
+  have hm : Semiset.mixed s := by
+    refine ⟨Term.app .box (Quoting.quoteTerm t1), ⟨t1, ht1, rfl⟩,
+      Term.app .box (Quoting.quoteTerm t2), ⟨t2, ht2, rfl⟩, ?_⟩
+    intro heq
+    change Behavior.box (Algebra.denote (Quoting.quoteTerm t1)) =
+      Behavior.box (Algebra.denote (Quoting.quoteTerm t2)) at heq
+    rw [Quoting.denote_quoteTerm, Quoting.denote_quoteTerm] at heq
+    have hq : PlotkinFlat.quote t1 = PlotkinFlat.quote t2 := by
+      have hi := congrArg (fun f => Behavior.app f (Algebra.denote .identity)) heq
+      simpa only [Behavior.box_apply, Behavior.identity_apply] using hi
+    exact ne_app_identity t1 (Quoting.quote_injective hq)
+  rw [quote_embed, Semiset.name, qquote_pack, ← hrep, code, ← Semiset.sem_app,
+    Semiset.checked_spec hrep, ite_eq_left hm]
+
 theorem not_skjDefinable_code : ¬ SKJDefinable code := by
   rintro ⟨b, hb⟩
   let t := ClosedLambda.termOf (Bot.bot : Behavior)

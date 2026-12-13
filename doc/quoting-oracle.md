@@ -72,6 +72,25 @@ For eliminating queries after shared substitutions, see
   `denote_fixTerm`, so `m` receives the same semiset oracle `OLESS`), with
   `qless_eq_oless_k`, `SEMI`-typing, `CODE`-invariance, strictness, pair-clash,
   and diagonal non-SKJ-definability proofs.
+- **Pointwise vs. global semiset operations (`Hstar/Pomagma/Completed.lean`):**
+  Application in `Completion` distributes over joins on the left
+  (`Semiset.consume_pure`), so any pure combinator `box g` maps pointwise over
+  a packed semiset `pack s` without consulting `QLESS`:
+  - `Completed.evaluator` (`EVAL = box Quoting.EVAL`) is `SKJDefinable`; on
+    `QUOTE x`, every spelling `t` of `x` evaluates to `x`, so the join
+    collapses to `x` (`evaluator_quote`).
+  - `Completed.qquote` (`QQUOTE = box qquoteInner`) is `SKJDefinable`; it maps
+    `pack s` pointwise to `pack {box (quoteTerm t) | t in s}`, satisfying
+    `EVAL (QQUOTE (QUOTE x)) = QUOTE x` (`evaluator_qquote_quote`) and
+    injectivity (`eq_of_qquote_quote_le`). Because it does not expand H\*
+    classes, `QQUOTE (QUOTE x)` is neither `QUOTE (QUOTE x)` (outside the pure
+    domain of `QUOTE`) nor fixed by `CODE` — in fact `CODE (QQUOTE (QUOTE x)) = TOP`
+    (`code_qquote_quote_eq_top`), as forced by `no_self_quoting_extensional_code`.
+  - `Completed.code` (`CODE`) and `Completed.qapp` (`QAPP`) are `Closed` but
+    not `SKJDefinable` (`not_skjDefinable_code`, `not_skjDefinable_qapp`),
+    because they perform global operations over the semiset: closing under H\*
+    equivalence classes (`Semiset.expand`, which is not r.e. even for `BOT`)
+    and, for `CODE`, detecting semantic clashes (`code_join_quote_eq_top`).
 - **Theory transfer (`Hstar/Oracle/Transfer.lean`):** Instance-wise
   identities, pointwise extensionality, BOT and TOP reflection, and
   least-fixed-point induction hold for terms using a completed constant.
