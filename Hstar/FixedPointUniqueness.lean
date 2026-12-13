@@ -24,7 +24,7 @@ local notation "I" => (Algebra.denote Term.identity : Behavior)
 local notation "S" => (Algebra.denote Term.s : Behavior)
 local notation "Y" => (Algebra.denote Term.leastFixedPoint : Behavior)
 
-private def unfoldFromTop (f : Behavior) : Nat → Behavior
+def unfoldFromTop (f : Behavior) : Nat → Behavior
   | 0 => TOP
   | n + 1 => app f (unfoldFromTop f n)
 
@@ -236,19 +236,13 @@ private theorem bohm_le_fixed_of_tupleProbe {n : Nat} (b : Bohm n) (f : Fin n)
 termination_by b.weight
 decreasing_by all_goals simp_all only [Bohm.weight, BohmArgs.weight, Bohm.weight_rename]; omega
 
-theorem eq_leastFixedPoint_of_eq_subs_identity (y : Behavior) (hy : y = app (app S I) y) :
-    y = Y := by
-  have hfixed (f : Behavior) : app y f = app f (app y f) := by
-    have hs : app (app (app S I) y) f = app (app I f) (app y f) := Algebra.s_apply I y f
-    simpa only [hs, identity_apply] using congrArg (app · f) hy
-  have hupper (depth : Nat) (f : Behavior) : app y f ≤ unfoldFromTop f depth := by
-    induction depth with
-    | zero => exact _root_.le_top
-    | succ d ih => exact (hfixed f).trans_le (app_mono le_rfl ih)
-  apply ext
+/-- A uniform bound by all finite unfoldings already implies the least bound. -/
+theorem le_leastFixedPoint_of_unfoldFromTop (y : Behavior)
+    (hupper : ∀ depth f, app y f ≤ unfoldFromTop f depth) : y ≤ Y := by
+  apply Algebra.le_of_app_le
   intro f
+  change app y f ≤ app Y f
   rw [leastFixedPoint_apply]
-  apply le_antisymm _ (fixed_le (hfixed f).ge)
   obtain ⟨c, rfl⟩ := Quotient.exists_rep y
   let t : HeadExpr (Fin 1) := .app (.const c) (.var 0)
   change t.eval (fun _ => f) ≤ fixed f
@@ -261,5 +255,21 @@ theorem eq_leastFixedPoint_of_eq_subs_identity (y : Behavior) (hy : y = app (app
     change b.denote env ≤ app (ofCode c) (env 0) at hh
     rw [he] at hh
     exact hh.trans (hupper b.weight _)) (fun _ => f)
+
+theorem eq_leastFixedPoint_of_eq_subs_identity (y : Behavior) (hy : y = app (app S I) y) :
+    y = Y := by
+  have hfixed (f : Behavior) : app y f = app f (app y f) := by
+    have hs : app (app (app S I) y) f = app (app I f) (app y f) := Algebra.s_apply I y f
+    simpa only [hs, identity_apply] using congrArg (app · f) hy
+  have hupper (depth : Nat) (f : Behavior) : app y f ≤ unfoldFromTop f depth := by
+    induction depth with
+    | zero => exact _root_.le_top
+    | succ d ih => exact (hfixed f).trans_le (app_mono le_rfl ih)
+  refine le_antisymm (le_leastFixedPoint_of_unfoldFromTop y hupper) ?_
+  apply Algebra.le_of_app_le
+  intro f
+  change app Y f ≤ app y f
+  rw [leastFixedPoint_apply]
+  exact fixed_le (hfixed f).ge
 
 end Hstar.Observation.Behavior

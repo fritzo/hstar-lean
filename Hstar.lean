@@ -380,6 +380,9 @@ public import Hstar.Oracle.CompletedCast
 public import Hstar.Oracle.CompletedClosureLaws
 public import Hstar.Oracle.CompletedConstants
 public import Hstar.Oracle.CompletedGenerators
+public import Hstar.Oracle.CompletedInduction
+public import Hstar.Oracle.CompletedLimits
+public import Hstar.Oracle.CompletedOrder
 public import Hstar.Oracle.CompletedTesting
 public import Hstar.Oracle.CompletedTypes
 public import Hstar.Oracle.ComputableOrdinal
@@ -466,6 +469,7 @@ public import Hstar.Hereditary.CodeCasts
 public import Hstar.CombinatorEquations
 public import Hstar.Divergence
 public import Hstar.TuringFixedPoint
+public import Hstar.Pomagma.CompletedOrder
 public import Hstar.Pomagma.GenericTypes
 public import Hstar.Pomagma.Oracle
 public import Hstar.Pomagma.Rules
