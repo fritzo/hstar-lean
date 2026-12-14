@@ -502,6 +502,7 @@ public import Hstar.Oracle.SemisetOperations
 public import Hstar.Oracle.Sharp
 public import Hstar.Oracle.Sketch
 public import Hstar.Oracle.Streams
+public import Hstar.Oracle.HuffmanCode
 public import Hstar.Oracle.Strength
 public import Hstar.Oracle.Subtest
 public import Hstar.Oracle.Total
@@ -545,6 +546,7 @@ public import Hstar.Pomagma.Completed
 public import Hstar.Pomagma.CompletedCast
 public import Hstar.Pomagma.CompletedGame
 public import Hstar.Pomagma.CompletedGenerators
+public import Hstar.Pomagma.CompletedHuffmanGame
 public import Hstar.Hereditary.CodeErasure
 public import Hstar.Hereditary.CodeRejection
 public import Hstar.Hereditary.CodeCasts
