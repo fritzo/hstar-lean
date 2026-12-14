@@ -362,6 +362,7 @@ public import Hstar.Markov.RegularSpectrum
 public import Hstar.Markov.Resistance
 public import Hstar.Markov.Search
 public import Hstar.Markov.SkewBalance
+public import Hstar.Markov.SkewVariance
 public import Hstar.Markov.StationarySums
 public import Hstar.Markov.Tilt
 public import Hstar.Markov.Twist

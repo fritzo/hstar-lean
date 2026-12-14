@@ -15,6 +15,7 @@ OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
     ("Non-backtracking walks", [
+        "Hstar.SkewReversibleChain.variance_gain",
         "Hstar.SkewReversibleChain.stationary",
         "Hstar.SkewReversibleChain.guided_stationary",
         "Hstar.SkewReversibleChain.guided_accepted",

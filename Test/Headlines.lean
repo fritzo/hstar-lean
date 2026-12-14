@@ -13,6 +13,22 @@ checked index of the main results; see the README for their meaning.
 /-! ## Non-backtracking walks -/
 
 /--
+info: @Hstar.SkewReversibleChain.variance_gain : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.SkewReversibleChain α)
+  (f : α → ℝ) {v : ℝ},
+  (Hstar.OracleKernel.ofReversible C.additive).HasVarianceRate C.mass f v →
+    ∃ w g x,
+      C.kernel.HasVarianceRate C.mass f w ∧
+        g - (Hstar.OracleKernel.ofReversible C.additive).transition g = f ∧
+          x - C.kernel.transition x = f ∧ w + 2 * C.additive.dirichlet (g - x) (g - x) = v ∧ w ≤ v
+-/
+#guard_msgs in
+#check @Hstar.SkewReversibleChain.variance_gain
+/--
+info: 'Hstar.SkewReversibleChain.variance_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SkewReversibleChain.variance_gain
+/--
 info: @Hstar.SkewReversibleChain.stationary : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.SkewReversibleChain α),
   C.kernel.IsStationary C.mass
 -/
