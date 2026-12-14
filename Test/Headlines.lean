@@ -501,6 +501,178 @@ info: 'Hstar.Diffusion.GrammarWeights.unifiedSampler' depends on axioms: [propex
 #guard_msgs in
 #print axioms Hstar.Diffusion.GrammarWeights.unifiedSampler
 /--
+info: @Hstar.SkewReversibleChain.independenceMH_reversible : ∀ {α : Type u_1} [inst : Fintype α]
+  (C : Hstar.SkewReversibleChain α) (g : α → ℝ) (hg : ∀ (x : α), 0 < g x) (hsum : ∑ x, g x = 1)
+  (hrev : ∀ (x : α), g (C.rev x) = g x) (x y : α),
+  C.mass x * (C.independenceMH g hg hsum hrev).kernel.step x y =
+    C.mass y * (C.independenceMH g hg hsum hrev).kernel.step y x
+-/
+#guard_msgs in
+#check @Hstar.SkewReversibleChain.independenceMH_reversible
+/--
+info: 'Hstar.SkewReversibleChain.independenceMH_reversible' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SkewReversibleChain.independenceMH_reversible
+/--
+info: @Hstar.SkewReversibleChain.independenceMH_minorization : ∀ {α : Type u_1} [inst : Fintype α]
+  (C : Hstar.SkewReversibleChain α) (g : α → ℝ) (hg : ∀ (x : α), 0 < g x) (hsum : ∑ x, g x = 1)
+  (hrev : ∀ (x : α), g (C.rev x) = g x) {M : ℝ},
+  0 < M →
+    (∀ (x : α), C.mass x ≤ M * g x) → ∀ (x y : α), 1 / M * C.mass y ≤ (C.independenceMH g hg hsum hrev).kernel.step x y
+-/
+#guard_msgs in
+#check @Hstar.SkewReversibleChain.independenceMH_minorization
+/--
+info: 'Hstar.SkewReversibleChain.independenceMH_minorization' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SkewReversibleChain.independenceMH_minorization
+/--
+info: @Hstar.SkewReversibleChain.mixIndependenceMH_minorization : ∀ {α : Type u_1} [inst : Fintype α]
+  (C : Hstar.SkewReversibleChain α) (g : α → ℝ) (hg : ∀ (x : α), 0 < g x) (hsum : ∑ x, g x = 1)
+  (hrev : ∀ (x : α), g (C.rev x) = g x) {w M : ℝ} (hw : 0 ≤ w) (hw1 : w ≤ 1),
+  0 < M →
+    (∀ (x : α), C.mass x ≤ M * g x) →
+      ∀ (x y : α), w / M * C.mass y ≤ (C.mixIndependenceMH g hg hsum hrev w hw hw1).kernel.step x y
+-/
+#guard_msgs in
+#check @Hstar.SkewReversibleChain.mixIndependenceMH_minorization
+/--
+info: 'Hstar.SkewReversibleChain.mixIndependenceMH_minorization' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SkewReversibleChain.mixIndependenceMH_minorization
+/--
+info: @Hstar.ReversibleChain.symmEdgeProposal_ratio_le : ∀ {α : Type u_1} [inst : Fintype α] (T : Hstar.ReversibleChain α)
+  {p : α → ℝ} {M : ℝ},
+  (∀ (x : α), T.mass x ≤ M * p x) → ∀ (e : T.PositiveEdge), T.edgeFlowMass e ≤ M * T.symmEdgeProposal p e
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.symmEdgeProposal_ratio_le
+/--
+info: 'Hstar.ReversibleChain.symmEdgeProposal_ratio_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.symmEdgeProposal_ratio_le
+/--
+info: @Hstar.ReversibleChain.angelicNonBacktracking_class_minorization : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] (T : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) (p : α → ℝ)
+  (hp : ∀ (x : α), 0 < p x) (hsum : ∑ x, p x = 1) {w M : ℝ} (hw : 0 ≤ w) (hw1 : w ≤ 1),
+  0 < M →
+    (∀ (x : α), T.mass x ≤ M * p x) →
+      ∀ (e : T.PositiveEdge) (c : β),
+        w / M * (T.quotient q hq).mass c ≤
+          Hstar.ReversibleChain.sumFiber (q ∘ T.edgeTarget)
+            ((T.angelicNonBacktracking p hp hsum w hw hw1).kernel.step e) c
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.angelicNonBacktracking_class_minorization
+/--
+info: 'Hstar.ReversibleChain.angelicNonBacktracking_class_minorization' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.angelicNonBacktracking_class_minorization
+/--
+info: @Hstar.Diffusion.GrammarWeights.angelicUnifiedSampler : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] [inst_2 : Nonempty α] {n : ℕ} (G : Hstar.Diffusion.GrammarWeights) (read : α ↪ Hstar.Term)
+  (q : α → β) (hq : Function.Surjective q) (loss : β → ℝ) (t : Fin (n + 1) → ℝ) {r w : ℝ} (hr : 0 < r) (hr1 : r < 1)
+  (hw : 0 ≤ w) (hw1 : w ≤ 1) (p : Fin (n + 1) → α → ℝ) (hp : ∀ (i : Fin (n + 1)) (x : α), 0 < p i x)
+  (hpsum : ∀ (i : Fin (n + 1)), ∑ x, p i x = 1) (M : Fin (n + 1) → ℝ),
+  (∀ (i : Fin (n + 1)), 0 < M i) →
+    (∀ (i : Fin (n + 1)) (x : α), ((G.leafWalk read).tilt ((t i • loss) ∘ q)).mass x ≤ M i * p i x) →
+      let T := fun i => (G.leafWalk read).tilt ((t i • loss) ∘ q);
+      have Q := fun i => ((G.leafWalk read).quotient q hq).tilt (t i • loss);
+      have P_loc := fun i => (T i).nonBacktrackingRefreshKernel q hq r ⋯ ⋯;
+      have P_glob := fun i => ((T i).skewEdge.independenceMH ((T i).symmEdgeProposal (p i)) ⋯ ⋯ ⋯).kernel;
+      have H := fun i => (P_loc i).mix (P_glob i) w hw hw1;
+      have R := fun i => (T i).edgeLift;
+      have J := Hstar.ParallelTempering.withPhase (Hstar.ParallelTempering.joint R);
+      have K := Hstar.ParallelTempering.sampler R (fun x => { toFun := Subtype.val, inj' := ⋯ }) H;
+      K.IsStationary J.mass ∧
+        (∀ (f : Bool × ((i : Fin (n + 1)) → (T i).PositiveEdge) → ℝ),
+            (∀ (x : Bool × ((i : Fin (n + 1)) → ((fun i => (G.leafWalk read).tilt ((t i • loss) ∘ q)) i).PositiveEdge)),
+                0 ≤ f x) →
+              J.densityEntropy (K.densityStep J f) ≤ J.densityEntropy f) ∧
+          ∀ (i : Fin (n + 1)),
+            (∀ (b : β),
+                Hstar.ReversibleChain.sumFiber (fun x => q ((T i).edgeTarget (x.2 i))) J.mass b = (Q i).mass b) ∧
+              (∀ (test : β → ℝ),
+                  ∑ x, J.mass x * test (q ((T i).edgeTarget (x.2 i))) =
+                    ∑ x, p i x * ((T i).mass x / p i x * test (q x))) ∧
+                (∀ (e : (T i).PositiveEdge) (c : β),
+                    w / M i * (Q i).mass c ≤ Hstar.ReversibleChain.sumFiber (q ∘ (T i).edgeTarget) ((H i).step e) c) ∧
+                  ∀ (e : (T i).PositiveEdge) (c : β),
+                    (1 - w) ^ 2 * (r * (1 - r) * (Q i).kernel (q ((T i).edgeTarget e)) c) ≤
+                      ∑ z, (H i).step e z * Hstar.ReversibleChain.sumFiber (q ∘ (T i).edgeTarget) ((H i).step z) c
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.angelicUnifiedSampler
+/--
+info: 'Hstar.Diffusion.GrammarWeights.angelicUnifiedSampler' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.angelicUnifiedSampler
+/--
+info: @Hstar.Diffusion.GrammarWeights.pragmaticRejuvenation : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] [inst_2 : Nonempty α] {U : Type u_3} (G : Hstar.Diffusion.GrammarWeights) (read : α ↪ Hstar.Term)
+  (q : α → β) (hq : Function.Surjective q) (L : β → U → ℝ),
+  (∀ (b : β) (u : U), 0 < L b u) →
+    ∀ (us : List U) (p : α → ℝ) (hp : ∀ (x : α), 0 < p x) (hpsum : ∑ x, p x = 1) {w M : ℝ} (hw : 0 ≤ w) (hw1 : w ≤ 1),
+      0 < M →
+        (∀ (x : α), ((G.leafWalk read).tilt (Hstar.Diffusion.GrammarWeights.obsLoss L us ∘ q)).mass x ≤ M * p x) →
+          have T := (G.leafWalk read).tilt (Hstar.Diffusion.GrammarWeights.obsLoss L us ∘ q);
+          have Q := (G.leafWalk read).quotient q hq;
+          have H := T.angelicNonBacktracking p hp hpsum w hw hw1;
+          have like := fun b => (List.map (fun u => L b u) us).prod;
+          H.kernel.IsStationary T.edgeFlowMass ∧
+            (∀ (b : β), (T.quotient q hq).mass b = Q.mass b * like b / Q.mean like) ∧
+              ∀ (e : T.PositiveEdge) (c : β),
+                w / M * (Q.mass c * like c / Q.mean like) ≤
+                  Hstar.ReversibleChain.sumFiber (q ∘ T.edgeTarget) (H.kernel.step e) c
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.pragmaticRejuvenation
+/--
+info: 'Hstar.Diffusion.GrammarWeights.pragmaticRejuvenation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.pragmaticRejuvenation
+/--
+info: @Hstar.Diffusion.GrammarWeights.scaledListenerRejuvenation : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] [inst_2 : Nonempty α] {U : Type u_3} [Nonempty β] (G : Hstar.Diffusion.GrammarWeights)
+  (read : α ↪ Hstar.Term) (q : α → β) (hq : Function.Surjective q) (A : β → U → ℝ),
+  (∀ (b : β) (u : U), 0 < A b u) →
+    ∀ (x : β → ℝ) (us : List U) (p : α → ℝ) (hp : ∀ (a : α), 0 < p a) (hpsum : ∑ a, p a = 1) {w M : ℝ} (hw : 0 ≤ w)
+      (hw1 : w ≤ 1),
+      0 < M →
+        (∀ (a : α),
+            ((G.leafWalk read).tilt
+                    (Hstar.Diffusion.GrammarWeights.obsLoss (Hstar.Diffusion.PragmaticScaling.scaledListener A x) us ∘
+                      q)).mass
+                a ≤
+              M * p a) →
+          have L := Hstar.Diffusion.PragmaticScaling.scaledListener A x;
+          have T := (G.leafWalk read).tilt (Hstar.Diffusion.GrammarWeights.obsLoss L us ∘ q);
+          have Q := (G.leafWalk read).quotient q hq;
+          have H := T.angelicNonBacktracking p hp hpsum w hw hw1;
+          have like := fun b => (List.map (fun u => L b u) us).prod;
+          H.kernel.IsStationary T.edgeFlowMass ∧
+            (∀ (b : β), (T.quotient q hq).mass b = Q.mass b * like b / Q.mean like) ∧
+              ∀ (e : T.PositiveEdge) (c : β),
+                w / M * (Q.mass c * like c / Q.mean like) ≤
+                  Hstar.ReversibleChain.sumFiber (q ∘ T.edgeTarget) (H.kernel.step e) c
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.scaledListenerRejuvenation
+/--
+info: 'Hstar.Diffusion.GrammarWeights.scaledListenerRejuvenation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.scaledListenerRejuvenation
+/--
 info: @Hstar.ReversibleChain.iharaBass : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
   [inst_1 : DecidableEq α],
   (∀ (v : α), C.flow v v = 0) →

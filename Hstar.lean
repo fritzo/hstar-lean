@@ -165,6 +165,7 @@ public import Hstar.DeflationCore
 public import Hstar.DeflationJoin
 public import Hstar.DependentTypeClosure
 public import Hstar.Diffusion.AffineSelectors
+public import Hstar.Diffusion.AngelicTempering
 public import Hstar.Diffusion.AsymmetricWindow
 public import Hstar.Diffusion.BehavioralDepth
 public import Hstar.Diffusion.BehavioralEnergy
@@ -334,6 +335,7 @@ public import Hstar.LambdaKappa.Pidgin
 public import Hstar.LambdaSubstitution
 public import Hstar.LeastFixedPoint
 public import Hstar.Markov.AdaptiveRefresh
+public import Hstar.Markov.AngelicHybrid
 public import Hstar.Markov.BayesError
 public import Hstar.Markov.Comparison
 public import Hstar.Markov.Compression
