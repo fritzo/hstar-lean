@@ -79,6 +79,21 @@ info: 'Hstar.ParallelTempering.tempered_stationary' depends on axioms: [propext,
 #guard_msgs in
 #print axioms Hstar.ParallelTempering.tempered_stationary
 /--
+info: @Hstar.ParallelTempering.flat_phase_advance : ∀ {n : ℕ} {X : Type u_1} [inst : Fintype X] (C : Hstar.ReversibleChain X)
+  (b : Bool) (x y : Fin (n + 1) → X),
+  0 < (Hstar.ParallelTempering.phase (fun x => C) (fun x => Function.Embedding.refl X) b).step x y →
+    ∀ (i : Fin (n + 1)),
+      have z := Hstar.ParallelTempering.advance (i, Hstar.ParallelTempering.heading i b);
+      y z.1 = x i ∧ z.2 = Hstar.ParallelTempering.heading z.1 !b
+-/
+#guard_msgs in
+#check @Hstar.ParallelTempering.flat_phase_advance
+/--
+info: 'Hstar.ParallelTempering.flat_phase_advance' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ParallelTempering.flat_phase_advance
+/--
 info: @Hstar.ParallelTempering.flat_round_trip : ∀ {n : ℕ},
   0 < n →
     ∀ {A : Fin (n + 1) × Bool → ℝ} {H : Fin (n + 1) → ℝ},

@@ -340,6 +340,7 @@ public import Hstar.Markov.Decomposition
 public import Hstar.Markov.Doob
 public import Hstar.Markov.EdgeLift
 public import Hstar.Markov.EntropyDecay
+public import Hstar.Markov.FlatExchange
 public import Hstar.Markov.GraphRH
 public import Hstar.Markov.Hitting
 public import Hstar.Markov.HittingBudget

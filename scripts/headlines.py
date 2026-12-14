@@ -20,6 +20,7 @@ SECTIONS = [
         "Hstar.SkewReversibleChain.guided_accepted",
         "Hstar.ParallelTempering.sampler_stationary",
         "Hstar.ParallelTempering.tempered_stationary",
+        "Hstar.ParallelTempering.flat_phase_advance",
         "Hstar.ParallelTempering.flat_round_trip",
         "Hstar.Diffusion.GrammarWeights.unifiedSampler",
         "Hstar.ReversibleChain.iharaBass",
