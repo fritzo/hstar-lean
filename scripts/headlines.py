@@ -17,6 +17,15 @@ SECTIONS = [
     ("Optimal refresh", [
         "Hstar.Refresh.cycle_solution",
         "Hstar.Refresh.total_time",
+        "Hstar.Refresh.optimal_mem",
+        "Hstar.Refresh.optimal_strict",
+        "Hstar.Refresh.ballistic",
+        "Hstar.Refresh.diffusive",
+        "Hstar.Refresh.rare",
+        "Hstar.Refresh.critical",
+        "Hstar.Refresh.critical_decreasing",
+        "Hstar.Refresh.critical_cost",
+        "Hstar.Refresh.frequent",
     ]),
     ("Non-backtracking walks", [
         "Hstar.SkewReversibleChain.variance_gain",

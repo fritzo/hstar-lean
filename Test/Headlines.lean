@@ -41,6 +41,136 @@ info: 'Hstar.Refresh.total_time' depends on axioms: [propext, Classical.choice, 
 -/
 #guard_msgs in
 #print axioms Hstar.Refresh.total_time
+/--
+info: @Hstar.Refresh.optimal_mem : ∀ {n a : ℝ}, 1 ≤ n → 0 < a → Hstar.Refresh.optimal n a ∈ Set.Ioo 0 (1 / 2)
+-/
+#guard_msgs in
+#check @Hstar.Refresh.optimal_mem
+/--
+info: 'Hstar.Refresh.optimal_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Refresh.optimal_mem
+/--
+info: @Hstar.Refresh.optimal_strict : ∀ {n a : ℝ},
+  1 ≤ n →
+    0 < a →
+      ∀ {r : ℝ},
+        0 < r →
+          r < 1 →
+            r ≠ Hstar.Refresh.optimal n a →
+              Hstar.Refresh.cost n a (Hstar.Refresh.optimal n a) < Hstar.Refresh.cost n a r
+-/
+#guard_msgs in
+#check @Hstar.Refresh.optimal_strict
+/--
+info: 'Hstar.Refresh.optimal_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Refresh.optimal_strict
+/--
+info: @Hstar.Refresh.ballistic : ∀ {p : ℝ},
+  0 < p →
+    Filter.Tendsto (fun n => ↑n * Hstar.Refresh.optimal (↑n) p) Filter.atTop (nhds √(2 / p)) ∧
+      Filter.Tendsto (fun n => Hstar.Refresh.cost (↑n) p (Hstar.Refresh.optimal (↑n) p) / ↑n) Filter.atTop
+        (nhds (1 + √(2 / p)))
+-/
+#guard_msgs in
+#check @Hstar.Refresh.ballistic
+/--
+info: 'Hstar.Refresh.ballistic' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Refresh.ballistic
+/--
+info: @Hstar.Refresh.diffusive : ∀ {p r : ℝ},
+  0 < p →
+    0 < r →
+      r < 1 →
+        Filter.Tendsto (fun n => Hstar.Refresh.cost (↑n) p r / ↑n ^ 2) Filter.atTop (nhds (r / ((1 - r) * (2 - r)))) ∧
+          0 < r / ((1 - r) * (2 - r))
+-/
+#guard_msgs in
+#check @Hstar.Refresh.diffusive
+/--
+info: 'Hstar.Refresh.diffusive' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Refresh.diffusive
+/--
+info: @Hstar.Refresh.rare : ∀ {a : ℕ → ℝ},
+  (∀ᶠ (n : ℕ) in Filter.atTop, 0 < a n) →
+    Filter.Tendsto (fun n => a n * ↑n ^ 2) Filter.atTop (nhds 0) →
+      Filter.Tendsto (fun n => Hstar.Refresh.optimal (↑n) (a n)) Filter.atTop (nhds (1 / 2)) ∧
+        Filter.Tendsto (fun n => a n * Hstar.Refresh.cost (↑n) (a n) (Hstar.Refresh.optimal (↑n) (a n))) Filter.atTop
+          (nhds 4)
+-/
+#guard_msgs in
+#check @Hstar.Refresh.rare
+/--
+info: 'Hstar.Refresh.rare' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Refresh.rare
+/--
+info: @Hstar.Refresh.critical : ∀ {a : ℕ → ℝ} {k : ℝ},
+  (∀ᶠ (n : ℕ) in Filter.atTop, 0 < a n) →
+    0 ≤ k →
+      Filter.Tendsto (fun n => a n * ↑n ^ 2) Filter.atTop (nhds k) →
+        Filter.Tendsto (fun n => Hstar.Refresh.optimal (↑n) (a n)) Filter.atTop
+            (nhds (Hstar.Refresh.rate (Hstar.Refresh.odds k 0))) ∧
+          Filter.Tendsto (fun n => a n * Hstar.Refresh.cost (↑n) (a n) (Hstar.Refresh.optimal (↑n) (a n))) Filter.atTop
+            (nhds (Hstar.Refresh.objective k 0 (Hstar.Refresh.odds k 0)))
+-/
+#guard_msgs in
+#check @Hstar.Refresh.critical
+/--
+info: 'Hstar.Refresh.critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Refresh.critical
+/--
+info: @Hstar.Refresh.critical_decreasing : ∀ {k b : ℝ},
+  0 ≤ k → k < b → Hstar.Refresh.rate (Hstar.Refresh.odds b 0) < Hstar.Refresh.rate (Hstar.Refresh.odds k 0)
+-/
+#guard_msgs in
+#check @Hstar.Refresh.critical_decreasing
+/--
+info: 'Hstar.Refresh.critical_decreasing' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Refresh.critical_decreasing
+/--
+info: @Hstar.Refresh.critical_cost : ∀ {a : ℕ → ℝ} {k : ℝ},
+  (∀ᶠ (n : ℕ) in Filter.atTop, 0 < a n) →
+    0 < k →
+      Filter.Tendsto (fun n => a n * ↑n ^ 2) Filter.atTop (nhds k) →
+        Filter.Tendsto (fun n => Hstar.Refresh.cost (↑n) (a n) (Hstar.Refresh.optimal (↑n) (a n)) / ↑n ^ 2) Filter.atTop
+          (nhds (Hstar.Refresh.objective k 0 (Hstar.Refresh.odds k 0) / k))
+-/
+#guard_msgs in
+#check @Hstar.Refresh.critical_cost
+/--
+info: 'Hstar.Refresh.critical_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Refresh.critical_cost
+/--
+info: @Hstar.Refresh.frequent : ∀ {a : ℕ → ℝ},
+  (∀ᶠ (n : ℕ) in Filter.atTop, 0 < a n) →
+    Filter.Tendsto (fun n => a n * ↑n ^ 2) Filter.atTop Filter.atTop →
+      Filter.Tendsto (fun n => Hstar.Refresh.optimal (↑n) (a n)) Filter.atTop (nhds 0) ∧
+        Filter.Tendsto (fun n => ↑n * √(a n) * Hstar.Refresh.optimal (↑n) (a n)) Filter.atTop (nhds √2) ∧
+          Filter.Tendsto (fun n => √(a n) * (Hstar.Refresh.cost (↑n) (a n) (Hstar.Refresh.optimal (↑n) (a n)) / ↑n - 1))
+            Filter.atTop (nhds √2)
+-/
+#guard_msgs in
+#check @Hstar.Refresh.frequent
+/--
+info: 'Hstar.Refresh.frequent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Refresh.frequent
 
 /-! ## Non-backtracking walks -/
 

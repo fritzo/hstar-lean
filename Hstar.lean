@@ -350,6 +350,7 @@ public import Hstar.Markov.Mixing
 public import Hstar.Markov.MLSI
 public import Hstar.Markov.NonBacktracking
 public import Hstar.Markov.NonBacktrackingVariance
+public import Hstar.Markov.OptimalRefresh
 public import Hstar.Markov.OracleKernel
 public import Hstar.Markov.OracleSchedule
 public import Hstar.Markov.ParallelTempering
@@ -359,6 +360,7 @@ public import Hstar.Markov.ProductCondition
 public import Hstar.Markov.ProductEntropy
 public import Hstar.Markov.Quotient
 public import Hstar.Markov.RefreshCorridor
+public import Hstar.Markov.RefreshPhase
 public import Hstar.Markov.RefreshTrap
 public import Hstar.Markov.RegularSpectrum
 public import Hstar.Markov.Resistance
