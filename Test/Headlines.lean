@@ -10,6 +10,70 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## Non-backtracking walks -/
+
+/--
+info: @Hstar.ReversibleChain.iharaBass : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  [inst_1 : DecidableEq α],
+  (∀ (v : α), C.flow v v = 0) →
+    ∀ (u : ℂ),
+      (1 - u ^ 2) ^ Fintype.card α * (1 - u • Matrix.of fun e f => ↑(C.hashimoto e f)).det =
+        (1 - u ^ 2) ^ (Fintype.card C.PositiveEdge / 2) *
+          (1 - u • (C.sourceIncidence * C.targetIncidence) +
+              u ^ 2 • (C.sourceIncidence * (C.reversal * C.targetIncidence) - 1)).det
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.iharaBass
+/--
+info: 'Hstar.ReversibleChain.iharaBass' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.iharaBass
+/--
+info: @Hstar.ReversibleChain.regularEigenmode : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α) {d : ℕ},
+  2 ≤ d →
+    (∀ (v w : α), C.kernel v w = 0 ∨ C.kernel v w = (↑d)⁻¹) →
+      ∀ {f : α → ℝ},
+        f ≠ 0 →
+          ∀ {l : ℝ},
+            (∀ (v : α), ∑ w, C.kernel v w * f w = l * f v) →
+              ∀ {z : ℂ},
+                (↑d - 1) * z ^ 2 + 1 = ↑d * ↑l * z →
+                  ((↑d - 1) * z) ^ 2 ≠ 1 →
+                    ∃ g, g ≠ 0 ∧ ∀ (e : C.PositiveEdge), ∑ j, ↑(C.nonBacktrackingKernel.step e j) * g j = z * g e
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.regularEigenmode
+/--
+info: 'Hstar.ReversibleChain.regularEigenmode' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.regularEigenmode
+/--
+info: @Hstar.ReversibleChain.criticalCircle_iff : ∀ {q a : ℝ},
+  0 < q → ∀ {z : ℂ}, ↑q * z ^ 2 + 1 = ↑a * z → (‖z‖ = 1 / √q ↔ |a| ≤ 2 * √q)
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.criticalCircle_iff
+/--
+info: 'Hstar.ReversibleChain.criticalCircle_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.criticalCircle_iff
+/--
+info: @Hstar.ReversibleChain.regularGap : ∀ {d l z : ℝ},
+  z < 1 →
+    1 < (d - 1) * z →
+      0 < z → (d - 1) * z ^ 2 + 1 = d * l * z → 1 - l < 1 - |z| ∧ 1 - z = d * z / ((d - 1) * z - 1) * (1 - l)
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.regularGap
+/--
+info: 'Hstar.ReversibleChain.regularGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.regularGap
+
 /-! ## Semantic tests and suprema -/
 
 section

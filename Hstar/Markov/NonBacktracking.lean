@@ -241,6 +241,20 @@ private theorem sum_pos_flow_support' (f : α × α → ℝ) (zero : ∀ p, C.fl
       rw [absent, add_zero]
     _ = _ := Finset.sum_filter_add_sum_filter_not _ _ _
 
+/-- Ordinary resampling of an outgoing edge at a vertex. -/
+noncomputable def outgoing (v : α) (e : C.PositiveEdge) : ℝ := by
+  classical
+  exact if v = e.val.1 then C.kernel e.val.1 e.val.2 else 0
+
+theorem outgoing_sum (v : α) (f : α → ℝ) :
+    ∑ e, C.outgoing v e * f e.val.2 = ∑ w, C.kernel v w * f w := by
+  classical
+  unfold outgoing
+  rw [C.sum_pos_flow_support' (fun p => (if v = p.1 then C.kernel p.1 p.2 else 0) * f p.2)
+    (by intro p h; simp [kernel, h]), Fintype.sum_prod_type]
+  rw [Finset.sum_comm]
+  simp [ite_mul]
+
 theorem sum_edgeFlowMass_source (a : α) :
     sumFiber C.edgeSource C.edgeFlowMass a = C.mass a := by
   classical

@@ -14,6 +14,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
+    ("Non-backtracking walks", [
+        "Hstar.ReversibleChain.iharaBass",
+        "Hstar.ReversibleChain.regularEigenmode",
+        "Hstar.ReversibleChain.criticalCircle_iff",
+        "Hstar.ReversibleChain.regularGap",
+    ]),
     ("Semantic tests and suprema", [
         "Hstar.Observation.Completion.Structural.maximal",
         "Hstar.Observation.Completion.Structural.ask_code",

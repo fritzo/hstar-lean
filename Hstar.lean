@@ -341,6 +341,8 @@ public import Hstar.Markov.EdgeLift
 public import Hstar.Markov.EntropyDecay
 public import Hstar.Markov.Hitting
 public import Hstar.Markov.HittingBudget
+public import Hstar.Markov.IharaBass
+public import Hstar.Markov.RegularSpectrum
 public import Hstar.Markov.Mixing
 public import Hstar.Markov.MLSI
 public import Hstar.Markov.NonBacktracking
