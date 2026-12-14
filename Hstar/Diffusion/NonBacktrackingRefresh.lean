@@ -2,6 +2,8 @@ module
 
 public import Hstar.Diffusion.CompressionSeparation
 public import Hstar.Markov.NonBacktracking
+public import Hstar.Markov.StationarySums
+import Hstar.Markov.NonBacktrackingVariance
 import Hstar.Diffusion.BehavioralDepth
 import Hstar.Diffusion.BehavioralSearch
 
@@ -48,6 +50,19 @@ namespace Hstar.Diffusion
 namespace GrammarWeights
 
 variable {α β : Type*} [Fintype α] [Fintype β] [Nonempty α]
+
+/-- Long-run variance comparison on the class-tilted quotient of a finite
+grammar slice. Both walks here run on the quotient without refresh. -/
+theorem leafWalk_tilt_quotient_variance_le (G : GrammarWeights)
+    (read : α ↪ Term) (q : α → β) (hq : Function.Surjective q)
+    (loss f : β → ℝ) (v : ℝ) :
+    let T := ((G.leafWalk read).quotient q hq).tilt loss
+    (OracleKernel.ofReversible T).HasVarianceRate T.mass f v →
+      ∃ w, T.nonBacktrackingKernel.HasVarianceRate T.edgeFlowMass (f ∘ T.edgeTarget) w ∧
+        w ≤ v := by
+  intro T hv
+  obtain ⟨w, _, hw, _, _, hle⟩ := T.nonBacktracking_variance_le f hv
+  exact ⟨w, hw, hle⟩
 
 /-- **Syntactic renormalization for tilted finite PCFG leaf-edit walks:**
 Composing weighted non-backtracking leaf-edit steps with class-conditional

@@ -453,6 +453,36 @@ any exponent strictly below one still gives a convergent series.
      `goal n` for $e^\beta > 5$), contrasting with the exponentially small
      $(t + 1) e^\beta 2^{-n}$ local-only hitting bound.
 
+4. **Irregular weighted variance comparison.**
+   [StationarySums.lean](../Hstar/Markov/StationarySums.lean) defines
+   `OracleKernel.sumMoment` by the stationary lag expansion. For a centered
+   real observable $f$, stationary distribution $p$, transition operator $P$
+   and sample count $n$, it is
+   $2\sum_{k=0}^{n-1}\sum_{j=0}^k\langle f,P^jf\rangle_p-n\langle f,f\rangle_p$,
+   where $\langle f,g\rangle_p=\sum_i p_i f_i g_i$.
+   `HasVarianceRate` takes the limit after division by $n$.
+   `poisson_rate` and `poisson_of_rate` characterize finite rates by
+   solvability of $g-Pg=f$. For disconnected chains, subtracting just the
+   global mean may leave a nonzero mean in some closed class.
+
+   [NonBacktrackingVariance.lean](../Hstar/Markov/NonBacktrackingVariance.lean)
+   proves `ReversibleChain.discounted_comparison` for every real observable
+   and every discount of absolute value below one. At discount one,
+   `ReversibleChain.nonBacktracking_variance_le` proves that a finite
+   reversible rate $v$ implies a finite edge rate $w$ for the same observable
+   evaluated at the target vertex, with $w+\mathrm{turnGain}(g)\le v$.
+   The gain is nonnegative. It measures variation of the Poisson solution
+   $g$ across outgoing edges, weighted by the increase in off-diagonal
+   transition probabilities. Positive gain suffices for strict improvement.
+   Reducing backtracking alone cannot ensure strictness for constant observables.
+
+   The proof uses skew balance after reversing the incoming edge, together
+   with the off-diagonal comparison. It allows self-loops, periodicity,
+   and reducibility. `GrammarWeights.leafWalk_tilt_quotient_variance_le`
+   applies it to a class-tilted quotient of any finite probabilistic
+   context-free grammar slice. This comparison concerns the unrefreshed
+   edge walk. The refresh guarantees in item 3 remain separate.
+
 **Still open:**
 
 - General spectral-gap / mixing-time speedup bounds for weighted

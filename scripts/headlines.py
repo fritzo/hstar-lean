@@ -19,6 +19,9 @@ SECTIONS = [
         "Hstar.ReversibleChain.regularEigenmode",
         "Hstar.ReversibleChain.criticalCircle_iff",
         "Hstar.ReversibleChain.regularGap",
+        "Hstar.ReversibleChain.discounted_comparison",
+        "Hstar.ReversibleChain.nonBacktracking_variance_le",
+        "Hstar.Diffusion.GrammarWeights.leafWalk_tilt_quotient_variance_le",
     ]),
     ("Semantic tests and suprema", [
         "Hstar.Observation.Completion.Structural.maximal",

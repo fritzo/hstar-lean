@@ -73,6 +73,54 @@ info: 'Hstar.ReversibleChain.regularGap' depends on axioms: [propext, Classical.
 -/
 #guard_msgs in
 #print axioms Hstar.ReversibleChain.regularGap
+/--
+info: @Hstar.ReversibleChain.discounted_comparison : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  (f : α → ℝ) {t : ℝ},
+  |t| < 1 →
+    ∃ g x,
+      (∀ (v : α), g v = f v + t * ∑ w, C.kernel v w * g w) ∧
+        (∀ (i : C.PositiveEdge), x i = f (↑i).2 + t * ∑ j, C.nonBacktrackingKernel.step i j * x j) ∧
+          Hstar.OracleKernel.moment C.edgeFlowMass (f ∘ C.edgeTarget) x ≤ Hstar.OracleKernel.moment C.mass f g
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.discounted_comparison
+/--
+info: 'Hstar.ReversibleChain.discounted_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.discounted_comparison
+/--
+info: @Hstar.ReversibleChain.nonBacktracking_variance_le : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  (f : α → ℝ) {v : ℝ},
+  (Hstar.OracleKernel.ofReversible C).HasVarianceRate C.mass f v →
+    ∃ w g,
+      C.nonBacktrackingKernel.HasVarianceRate C.edgeFlowMass (f ∘ C.edgeTarget) w ∧
+        g - (Hstar.OracleKernel.ofReversible C).transition g = f ∧ w + C.turnGain g ≤ v ∧ w ≤ v
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.nonBacktracking_variance_le
+/--
+info: 'Hstar.ReversibleChain.nonBacktracking_variance_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.nonBacktracking_variance_le
+/--
+info: @Hstar.Diffusion.GrammarWeights.leafWalk_tilt_quotient_variance_le : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] [inst_2 : Nonempty α] (G : Hstar.Diffusion.GrammarWeights) (read : α ↪ Hstar.Term) (q : α → β)
+  (hq : Function.Surjective q) (loss f : β → ℝ) (v : ℝ),
+  have T := ((G.leafWalk read).quotient q hq).tilt loss;
+  (Hstar.OracleKernel.ofReversible T).HasVarianceRate T.mass f v →
+    ∃ w, T.nonBacktrackingKernel.HasVarianceRate T.edgeFlowMass (f ∘ T.edgeTarget) w ∧ w ≤ v
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.leafWalk_tilt_quotient_variance_le
+/--
+info: 'Hstar.Diffusion.GrammarWeights.leafWalk_tilt_quotient_variance_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.leafWalk_tilt_quotient_variance_le
 
 /-! ## Semantic tests and suprema -/
 

@@ -10,8 +10,8 @@ and dependents counts modules that import it transitively.
 | 1 | [`Hstar.Angelic.Rollout`](../Hstar/Angelic/Rollout.lean) | 11 | Finite angelic rollouts |
 | 1 | [`Hstar.Diffusion.PragmaticScaling`](../Hstar/Diffusion/PragmaticScaling.lean) | 1 | Positive matrix scaling for Rational Speech Acts |
 | 1 | [`Hstar.ForMathlib.Closure`](../Hstar/ForMathlib/Closure.lean) | 1 | The corrected closure construction on a complete lattice |
-| 1 | [`Hstar.Markov.OracleSchedule`](../Hstar/Markov/OracleSchedule.lean) | 4 | Costed oracle calls and periodic motion |
-| 1 | [`Hstar.Markov.Quotient`](../Hstar/Markov/Quotient.lean) | 65 | Finite reversible chains and their quotients |
+| 1 | [`Hstar.Markov.OracleSchedule`](../Hstar/Markov/OracleSchedule.lean) | 5 | Costed oracle calls and periodic motion |
+| 1 | [`Hstar.Markov.Quotient`](../Hstar/Markov/Quotient.lean) | 67 | Finite reversible chains and their quotients |
 | 1 | [`Hstar.Oracle.ArithmeticWitness`](../Hstar/Oracle/ArithmeticWitness.lean) | 59 | Finite checks for arithmetical predicates |
 | 1 | [`Hstar.Oracle.ComputableOrdinal`](../Hstar/Oracle/ComputableOrdinal.lean) | 17 | A computable well-order above the rank of an accessible node |
 | 1 | [`Hstar.Oracle.Ranking`](../Hstar/Oracle/Ranking.lean) | 1 | Lexicographic ranking certificates for natural counters |
@@ -24,8 +24,8 @@ and dependents counts modules that import it transitively.
 | 2 | [`Hstar.Counterexamples.ReversedClosure`](../Hstar/Counterexamples/ReversedClosure.lean) | 0 | Reversing the closure recursion changes its meaning |
 | 2 | [`Hstar.Diffusion.ComplianceJet`](../Hstar/Diffusion/ComplianceJet.lean) | 1 | Recursive raw mutation moments |
 | 2 | [`Hstar.Diffusion.PragmaticListener`](../Hstar/Diffusion/PragmaticListener.lean) | 0 | Rational Speech Acts on finite supports |
-| 2 | [`Hstar.Markov.Constants`](../Hstar/Markov/Constants.lean) | 57 | Variational constants of finite reversible quotients |
-| 2 | [`Hstar.Markov.Hitting`](../Hstar/Markov/Hitting.lean) | 59 | Hitting-time equations on reversible quotients |
+| 2 | [`Hstar.Markov.Constants`](../Hstar/Markov/Constants.lean) | 59 | Variational constants of finite reversible quotients |
+| 2 | [`Hstar.Markov.Hitting`](../Hstar/Markov/Hitting.lean) | 61 | Hitting-time equations on reversible quotients |
 | 2 | [`Hstar.Observation`](../Hstar/Observation.lean) | 570 | Finite head observations |
 | 2 | [`Hstar.Oracle.EffectiveTree`](../Hstar/Oracle/EffectiveTree.lean) | 58 | Effective well-founded-tree normal form |
 | 2 | [`Hstar.Reduction`](../Hstar/Reduction.lean) | 572 | S/K reduction |
@@ -34,9 +34,9 @@ and dependents counts modules that import it transitively.
 | 3 | [`Hstar.Contextual`](../Hstar/Contextual.lean) | 561 | Contextual observations and genericity |
 | 3 | [`Hstar.Diffusion.ComplianceSpectrum`](../Hstar/Diffusion/ComplianceSpectrum.lean) | 0 | Spectral stability of finite compliance recurrences |
 | 3 | [`Hstar.GenericABind`](../Hstar/GenericABind.lean) | 325 | Locally nameless syntax and finite head derivations for ABIND. |
-| 3 | [`Hstar.Markov.Comparison`](../Hstar/Markov/Comparison.lean) | 54 | Comparison of finite reversible chains |
+| 3 | [`Hstar.Markov.Comparison`](../Hstar/Markov/Comparison.lean) | 56 | Comparison of finite reversible chains |
 | 3 | [`Hstar.Markov.Resistance`](../Hstar/Markov/Resistance.lean) | 15 | Capacity and effective resistance of finite reversible chains |
-| 3 | [`Hstar.Markov.Search`](../Hstar/Markov/Search.lean) | 41 | From mutation witnesses to finite search bounds |
+| 3 | [`Hstar.Markov.Search`](../Hstar/Markov/Search.lean) | 42 | From mutation witnesses to finite search bounds |
 | 3 | [`Hstar.Oracle.ArithmeticFormula`](../Hstar/Oracle/ArithmeticFormula.lean) | 57 | Constructing arithmetical matrices |
 | 4 | [`Hstar.Angelic.Floor`](../Hstar/Angelic/Floor.lean) | 0 | Probability-floor phase transition |
 | 4 | [`Hstar.Combinators`](../Hstar/Combinators.lean) | 568 | Derived combinators |
@@ -46,12 +46,12 @@ and dependents counts modules that import it transitively.
 | 4 | [`Hstar.GenericABind.Contexts`](../Hstar/GenericABind/Contexts.lean) | 321 | Contextual comparison in the extended head machine. |
 | 4 | [`Hstar.Markov.HittingBudget`](../Hstar/Markov/HittingBudget.lean) | 6 | Finite-horizon hitting from stationary mass and witnessed paths |
 | 4 | [`Hstar.Markov.PathCapacity`](../Hstar/Markov/PathCapacity.lean) | 5 | Resistance of witnessed paths |
-| 4 | [`Hstar.Markov.Product`](../Hstar/Markov/Product.lean) | 52 | Random-coordinate product chains |
+| 4 | [`Hstar.Markov.Product`](../Hstar/Markov/Product.lean) | 54 | Random-coordinate product chains |
 | 5 | [`Hstar.Algebra`](../Hstar/Algebra.lean) | 567 | Algebraic proof interface |
 | 5 | [`Hstar.GenericABind.Counterexamples`](../Hstar/GenericABind/Counterexamples.lean) | 306 | An applicative test cannot recognize a section at the head. |
 | 5 | [`Hstar.GenericABind.Scoped`](../Hstar/GenericABind/Scoped.lean) | 313 | Well-scoped head exposures. |
-| 5 | [`Hstar.Markov.ProductEntropy`](../Hstar/Markov/ProductEntropy.lean) | 14 | Entropy tensorization for random-coordinate chains |
-| 5 | [`Hstar.Markov.Tilt`](../Hstar/Markov/Tilt.lean) | 46 | Metropolis and Barker reweighting of finite chains |
+| 5 | [`Hstar.Markov.ProductEntropy`](../Hstar/Markov/ProductEntropy.lean) | 16 | Entropy tensorization for random-coordinate chains |
+| 5 | [`Hstar.Markov.Tilt`](../Hstar/Markov/Tilt.lean) | 47 | Metropolis and Barker reweighting of finite chains |
 | 6 | [`Hstar.Behavior`](../Hstar/Behavior.lean) | 559 | The concrete observational quotient |
 | 6 | [`Hstar.CandidatePairs`](../Hstar/CandidatePairs.lean) | 482 | Admissible pairs for the candidate constructor |
 | 6 | [`Hstar.Diffusion.LeafEdit`](../Hstar/Diffusion/LeafEdit.lean) | 26 | Single-leaf edits between equivalence classes |
@@ -59,12 +59,12 @@ and dependents counts modules that import it transitively.
 | 6 | [`Hstar.GenericABind.HeadLaws`](../Hstar/GenericABind/HeadLaws.lean) | 305 | Exact laws for a generic retraction in a head state. |
 | 6 | [`Hstar.GenericABind.Relabel`](../Hstar/GenericABind/Relabel.lean) | 43 | Renumbering a finite run preserves observations. |
 | 6 | [`Hstar.GenericABind.Search`](../Hstar/GenericABind/Search.lean) | 32 | Executable bounded search for finite generic head and forwarding witnesses. |
-| 6 | [`Hstar.Markov.Decomposition`](../Hstar/Markov/Decomposition.lean) | 11 | Spectral gaps of decomposable finite chains |
+| 6 | [`Hstar.Markov.Decomposition`](../Hstar/Markov/Decomposition.lean) | 12 | Spectral gaps of decomposable finite chains |
 | 6 | [`Hstar.Markov.Doob`](../Hstar/Markov/Doob.lean) | 8 | Finite Doob transforms and committor energy |
-| 6 | [`Hstar.Markov.EdgeLift`](../Hstar/Markov/EdgeLift.lean) | 6 | Realizing a finite chain by oriented edges |
+| 6 | [`Hstar.Markov.EdgeLift`](../Hstar/Markov/EdgeLift.lean) | 7 | Realizing a finite chain by oriented edges |
 | 6 | [`Hstar.Markov.MLSI`](../Hstar/Markov/MLSI.lean) | 5 | Modified logarithmic Sobolev inequalities of finite reversible chains |
 | 6 | [`Hstar.Markov.Mixing`](../Hstar/Markov/Mixing.lean) | 3 | Variance decay for a lazy reversible chain |
-| 6 | [`Hstar.Markov.OracleKernel`](../Hstar/Markov/OracleKernel.lean) | 4 | Expand-compress kernels without detailed balance |
+| 6 | [`Hstar.Markov.OracleKernel`](../Hstar/Markov/OracleKernel.lean) | 6 | Expand-compress kernels without detailed balance |
 | 6 | [`Hstar.Markov.ProductCondition`](../Hstar/Markov/ProductCondition.lean) | 0 | Product tests and product chains |
 | 6 | [`Hstar.OptimizedAbstraction`](../Hstar/OptimizedAbstraction.lean) | 321 | Free-variable-aware bracket abstraction |
 | 7 | [`Hstar.Angelic.Head`](../Hstar/Angelic/Head.lean) | 5 | Stochastic head reduction for the lambda-join calculus |
@@ -74,8 +74,9 @@ and dependents counts modules that import it transitively.
 | 7 | [`Hstar.Diffusion.LeafWalk`](../Hstar/Diffusion/LeafWalk.lean) | 0 | Applying the bridge to finite syntax walks |
 | 7 | [`Hstar.Diffusion.PCFGWalk`](../Hstar/Diffusion/PCFGWalk.lean) | 21 | Grammar-weighted leaf edits on a finite syntax space |
 | 7 | [`Hstar.GenericABind.FreshSection`](../Hstar/GenericABind/FreshSection.lean) | 44 | A rigid forwarding target can be tested with the section of BOT from a fresh pair. |
-| 7 | [`Hstar.Markov.Compression`](../Hstar/Markov/Compression.lean) | 6 | Reversible conditional extraction |
+| 7 | [`Hstar.Markov.Compression`](../Hstar/Markov/Compression.lean) | 7 | Reversible conditional extraction |
 | 7 | [`Hstar.Markov.EntropyDecay`](../Hstar/Markov/EntropyDecay.lean) | 1 | Entropy decay for a half-lazy finite chain |
+| 7 | [`Hstar.Markov.StationarySums`](../Hstar/Markov/StationarySums.lean) | 2 | Finite stationary sums and Poisson equations |
 | 7 | [`Hstar.Markov.Twist`](../Hstar/Markov/Twist.lean) | 6 | Locally normalized twists of reversible chains |
 | 7 | [`Hstar.QuotedTree`](../Hstar/QuotedTree.lean) | 322 | Quoted finite binary trees |
 | 7 | [`Hstar.Solvability`](../Hstar/Solvability.lean) | 550 | Solvability traces and the context lemma |
@@ -87,7 +88,7 @@ and dependents counts modules that import it transitively.
 | 8 | [`Hstar.Diffusion.PCFG`](../Hstar/Diffusion/PCFG.lean) | 19 | The grammar partition function on all finite terms |
 | 8 | [`Hstar.GenericABind.Pure`](../Hstar/GenericABind/Pure.lean) | 310 | The generic-pair machine preserves and reflects SKJ solvability. |
 | 8 | [`Hstar.Markov.BayesError`](../Hstar/Markov/BayesError.lean) | 0 | Continuous-time relative entropy and posterior approximation |
-| 8 | [`Hstar.Markov.NonBacktracking`](../Hstar/Markov/NonBacktracking.lean) | 3 | Non-backtracking edge-transfer walks and lifted conditional refresh |
+| 8 | [`Hstar.Markov.NonBacktracking`](../Hstar/Markov/NonBacktracking.lean) | 4 | Non-backtracking edge-transfer walks and lifted conditional refresh |
 | 8 | [`Hstar.Markov.TwistBoundary`](../Hstar/Markov/TwistBoundary.lean) | 1 | Boundary leakage and representative-dependent transitions |
 | 8 | [`Hstar.Markov.TwistComparison`](../Hstar/Markov/TwistComparison.lean) | 3 | Stability of a finite twist under uniform value error |
 | 9 | [`Hstar.Angelic.Importance`](../Hstar/Angelic/Importance.lean) | 0 | Self-normalized importance sampling for angelic rollouts |
@@ -98,6 +99,7 @@ and dependents counts modules that import it transitively.
 | 9 | [`Hstar.LambdaKappa`](../Hstar/LambdaKappa.lean) | 492 | Finite lambda-kappa syntax for Böhm approximants |
 | 9 | [`Hstar.LeastFixedPoint`](../Hstar/LeastFixedPoint.lean) | 489 | Operational leastness of a finite fixed-point combinator |
 | 9 | [`Hstar.Markov.IharaBass`](../Hstar/Markov/IharaBass.lean) | 0 | Ihara–Bass determinant on the loopless positive support |
+| 9 | [`Hstar.Markov.NonBacktrackingVariance`](../Hstar/Markov/NonBacktrackingVariance.lean) | 1 | Comparison of discounted and Poisson equations on oriented edges |
 | 9 | [`Hstar.Markov.RegularSpectrum`](../Hstar/Markov/RegularSpectrum.lean) | 0 | Regular non-backtracking eigenmodes |
 | 9 | [`Hstar.Markov.TwistPath`](../Hstar/Markov/TwistPath.lean) | 2 | Finite path weights for twisted and decision-only guidance |
 | 9 | [`Hstar.Markov.TwistRefresh`](../Hstar/Markov/TwistRefresh.lean) | 0 | Composing class twists with conditional refresh |

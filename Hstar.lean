@@ -346,6 +346,8 @@ public import Hstar.Markov.RegularSpectrum
 public import Hstar.Markov.Mixing
 public import Hstar.Markov.MLSI
 public import Hstar.Markov.NonBacktracking
+public import Hstar.Markov.NonBacktrackingVariance
+public import Hstar.Markov.StationarySums
 public import Hstar.Markov.OracleKernel
 public import Hstar.Markov.OracleSchedule
 public import Hstar.Markov.PathCapacity
