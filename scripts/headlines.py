@@ -14,6 +14,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
+    ("Optimal refresh", [
+        "Hstar.Refresh.cycle_solution",
+        "Hstar.Refresh.total_time",
+    ]),
     ("Non-backtracking walks", [
         "Hstar.SkewReversibleChain.variance_gain",
         "Hstar.SkewReversibleChain.stationary",

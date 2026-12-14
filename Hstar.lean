@@ -358,6 +358,8 @@ public import Hstar.Markov.Product
 public import Hstar.Markov.ProductCondition
 public import Hstar.Markov.ProductEntropy
 public import Hstar.Markov.Quotient
+public import Hstar.Markov.RefreshCorridor
+public import Hstar.Markov.RefreshTrap
 public import Hstar.Markov.RegularSpectrum
 public import Hstar.Markov.Resistance
 public import Hstar.Markov.Search

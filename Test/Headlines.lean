@@ -10,6 +10,38 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## Optimal refresh -/
+
+/--
+info: @Hstar.Refresh.cycle_solution : ∀ {N : ℕ} [inst : NeZero N] (hN : 3 ≤ N) {r : ℝ} (hr : 0 ≤ r) (hu : r < 1),
+  ((Hstar.ReversibleChain.cycleChain N hN).nonBacktrackingRefreshKernel id ⋯ r hr ⋯).IsHittingSolution {e | (↑e).2 = 0}
+    (Hstar.Refresh.cycleTime hN r)
+-/
+#guard_msgs in
+#check @Hstar.Refresh.cycle_solution
+/--
+info: 'Hstar.Refresh.cycle_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Refresh.cycle_solution
+/--
+info: @Hstar.Refresh.total_time : ∀ {n : ℕ} [inst : NeZero (2 * n)] (hn : 2 ≤ n) {a r : ℝ} (ha : 0 < a) (hb : a ≤ 1)
+  (hr : 0 < r) (hu : r < 1),
+  let C := Hstar.ReversibleChain.cycleChain (2 * n) ⋯;
+  have e := Hstar.ReversibleChain.cycleFwdEdge (2 * n) ⋯ (↑n - 1);
+  have K := C.nonBacktrackingRefreshKernel id ⋯ r ⋯ ⋯;
+  ∃! f,
+    (Hstar.Refresh.prepend K e a r ha hb hr hu).IsHittingSolution (Sum.inr '' {z | (↑z).2 = 0}) f ∧
+      f (Sum.inl false) = Hstar.Refresh.cost (↑n) a r
+-/
+#guard_msgs in
+#check @Hstar.Refresh.total_time
+/--
+info: 'Hstar.Refresh.total_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Refresh.total_time
+
 /-! ## Non-backtracking walks -/
 
 /--
