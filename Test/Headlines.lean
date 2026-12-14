@@ -1330,25 +1330,27 @@ info: 'Hstar.Observation.Completion.Structural.maximal' depends on axioms: [prop
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Structural.maximal
 /--
-info: Hstar.Observation.Completion.Structural.ask_code : ∀ (t : Hstar.Term),
-  Hstar.Observation.Completion.Structural.ask.app (Hstar.Observation.Completion.embed (Hstar.ScottTree.tree t)) =
-    if Hstar.Observation.Completion.embed (Hstar.ScottTree.tree t).box ≤ Hstar.Observation.Completion.Structural.M then
+info: Hstar.Observation.Completion.Structural.testwin_code : ∀ (t : Hstar.Term),
+  Hstar.Observation.Completion.Structural.TESTWIN.app (Hstar.Observation.Completion.embed (Hstar.ScottTree.tree t)) =
+    if
+        Hstar.Observation.Completion.embed (Hstar.ScottTree.tree t).box ≤
+          Hstar.Observation.Completion.Structural.WIN then
       Hstar.Observation.Completion.embed Hstar.Plotkin.idB
     else Hstar.Observation.Completion.embed ⊥
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.Structural.ask_code
+#check @Hstar.Observation.Completion.Structural.testwin_code
 /--
-info: 'Hstar.Observation.Completion.Structural.ask_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Structural.testwin_code' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.Structural.ask_code
+#print axioms Hstar.Observation.Completion.Structural.testwin_code
 /--
 info: Hstar.Observation.Completion.Structural.game_rule : ∀ (x : Hstar.Observation.Completion),
-  x ≤ Hstar.Observation.Completion.Structural.M ↔
+  x ≤ Hstar.Observation.Completion.Structural.WIN ↔
     ((Hstar.Observation.Completion.embed Hstar.Observation.Behavior.rawBoox).app x).app
         (Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.r) ≤
-      Hstar.Observation.Completion.Structural.ME
+      Hstar.Observation.Completion.Structural.QWIN
 -/
 #guard_msgs in
 #check @Hstar.Observation.Completion.Structural.game_rule
@@ -1360,9 +1362,9 @@ info: 'Hstar.Observation.Completion.Structural.game_rule' depends on axioms: [pr
 /--
 info: Hstar.Observation.Completion.Structural.boxed : ∀ (x : Hstar.Observation.Completion),
   (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.box)).app x ≤
-      Hstar.Observation.Completion.Structural.M ↔
+      Hstar.Observation.Completion.Structural.WIN ↔
     (Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.r).app x ≤
-      Hstar.Observation.Completion.Structural.ME
+      Hstar.Observation.Completion.Structural.QWIN
 -/
 #guard_msgs in
 #check @Hstar.Observation.Completion.Structural.boxed
@@ -1373,7 +1375,7 @@ info: 'Hstar.Observation.Completion.Structural.boxed' depends on axioms: [propex
 #print axioms Hstar.Observation.Completion.Structural.boxed
 /--
 info: Hstar.Observation.Completion.Structural.game_sharp : ∀ (o : Ordinal.{0}),
-  Hstar.Observation.Completion.Structural.arena.gameStage o = Hstar.Observation.Completion.Structural.M ↔
+  Hstar.Observation.Completion.Structural.arena.gameStage o = Hstar.Observation.Completion.Structural.WIN ↔
     Hstar.QLess.cutoff ≤ o
 -/
 #guard_msgs in
@@ -1384,7 +1386,7 @@ info: 'Hstar.Observation.Completion.Structural.game_sharp' depends on axioms: [p
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Structural.game_sharp
 /--
-info: Hstar.Observation.Completion.Structural.game_universal : Hstar.Observation.Completion.Structural.M.Universal
+info: Hstar.Observation.Completion.Structural.game_universal : Hstar.Observation.Completion.Structural.WIN.Universal
 -/
 #guard_msgs in
 #check @Hstar.Observation.Completion.Structural.game_universal
@@ -1394,22 +1396,22 @@ info: 'Hstar.Observation.Completion.Structural.game_universal' depends on axioms
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Structural.game_universal
 /--
-info: Hstar.Observation.Completion.Structural.ask_universal : Hstar.Observation.Completion.Structural.ask.Universal
+info: Hstar.Observation.Completion.Structural.testwin_universal : Hstar.Observation.Completion.Structural.TESTWIN.Universal
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.Structural.ask_universal
+#check @Hstar.Observation.Completion.Structural.testwin_universal
 /--
-info: 'Hstar.Observation.Completion.Structural.ask_universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Structural.testwin_universal' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.Structural.ask_universal
+#print axioms Hstar.Observation.Completion.Structural.testwin_universal
 /--
 info: Hstar.Observation.Completion.Structural.membership : ∀ (x : Hstar.Observation.Completion),
   (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.box)).app x ≤
-      Hstar.Observation.Completion.Structural.M ↔
-    Hstar.Observation.Completion.Structural.ask.app x =
-        (Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.valid).app x ∧
-      Hstar.Observation.Completion.Structural.ask.app x ≤ Hstar.Observation.Completion.embed Hstar.Plotkin.idB
+      Hstar.Observation.Completion.Structural.WIN ↔
+    Hstar.Observation.Completion.Structural.TESTWIN.app x =
+        (Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.TESTCODE).app x ∧
+      Hstar.Observation.Completion.Structural.TESTWIN.app x ≤ Hstar.Observation.Completion.embed Hstar.Plotkin.idB
 -/
 #guard_msgs in
 #check @Hstar.Observation.Completion.Structural.membership
@@ -1420,9 +1422,9 @@ info: 'Hstar.Observation.Completion.Structural.membership' depends on axioms: [p
 #print axioms Hstar.Observation.Completion.Structural.membership
 /--
 info: Hstar.Observation.Completion.Structural.map_cast : ∀ (f : Hstar.Observation.Completion),
-  Hstar.Observation.Completion.Structural.M.app
+  Hstar.Observation.Completion.Structural.WIN.app
       (f.comp (Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.CODE)) =
-    Hstar.Observation.Completion.Structural.M.app f
+    Hstar.Observation.Completion.Structural.WIN.app f
 -/
 #guard_msgs in
 #check @Hstar.Observation.Completion.Structural.map_cast
@@ -1459,47 +1461,47 @@ info: 'Hstar.Observation.Completion.Structural.r_output_reject' depends on axiom
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Structural.r_output_reject
 /--
-info: Hstar.Observation.Completion.Structural.m_envelope : Hstar.Observation.Completion.Structural.M ≤
+info: Hstar.Observation.Completion.Structural.win_envelope : Hstar.Observation.Completion.Structural.WIN ≤
   Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.envelope.box
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.Structural.m_envelope
+#check @Hstar.Observation.Completion.Structural.win_envelope
 /--
-info: 'Hstar.Observation.Completion.Structural.m_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Structural.win_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.Structural.m_envelope
+#print axioms Hstar.Observation.Completion.Structural.win_envelope
 /--
-info: Hstar.Observation.Completion.Structural.me_envelope : Hstar.Observation.Completion.Structural.ME ≤
+info: Hstar.Observation.Completion.Structural.qwin_envelope : Hstar.Observation.Completion.Structural.QWIN ≤
   Hstar.Observation.Completion.embed
     (Hstar.Algebra.pair Hstar.Observation.Completion.Structural.envelope
         Hstar.Observation.Completion.Structural.envelope).box
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.Structural.me_envelope
+#check @Hstar.Observation.Completion.Structural.qwin_envelope
 /--
-info: 'Hstar.Observation.Completion.Structural.me_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Structural.qwin_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.Structural.me_envelope
+#print axioms Hstar.Observation.Completion.Structural.qwin_envelope
 /--
-info: Hstar.Observation.Completion.Structural.me_additive : Hstar.Observation.Completion.Structural.ME.Additive
+info: Hstar.Observation.Completion.Structural.qwin_additive : Hstar.Observation.Completion.Structural.QWIN.Additive
 -/
 #guard_msgs in
-#check @Hstar.Observation.Completion.Structural.me_additive
+#check @Hstar.Observation.Completion.Structural.qwin_additive
 /--
-info: 'Hstar.Observation.Completion.Structural.me_additive' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Structural.qwin_additive' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Observation.Completion.Structural.me_additive
+#print axioms Hstar.Observation.Completion.Structural.qwin_additive
 /--
 info: Hstar.Observation.Completion.Structural.all_code : ∀ (t : Hstar.Term) (f : Hstar.Observation.Behavior),
   Hstar.Algebra.denote t = Hstar.ScottTree.enumCode.app (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.box) f) →
-    (Hstar.Observation.Completion.Structural.ask.app (Hstar.Observation.Completion.embed (Hstar.ScottTree.tree t)) =
+    (Hstar.Observation.Completion.Structural.TESTWIN.app (Hstar.Observation.Completion.embed (Hstar.ScottTree.tree t)) =
         Hstar.Observation.Completion.embed Hstar.Plotkin.idB ↔
       ∀ (u : Hstar.Term),
         Hstar.Observation.Completion.embed (f.app (Hstar.ScottTree.tree u)).box ≤
-          Hstar.Observation.Completion.Structural.ME)
+          Hstar.Observation.Completion.Structural.QWIN)
 -/
 #guard_msgs in
 #check @Hstar.Observation.Completion.Structural.all_code
@@ -1535,7 +1537,7 @@ info: 'Hstar.Observation.Completion.Structural.cast_clash' depends on axioms: [p
 #print axioms Hstar.Observation.Completion.Structural.cast_clash
 /--
 info: Hstar.Observation.Completion.Structural.passing : ∀ (x : Hstar.Observation.Completion),
-  (Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.valid).app x =
+  (Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.TESTCODE).app x =
       Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ↔
     ∃ t,
       (Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.CODE).app x =

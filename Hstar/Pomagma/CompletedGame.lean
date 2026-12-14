@@ -12,7 +12,7 @@ import Hstar.Oracle.CompletedLimits
 /-! # Completed alternating-game oracle bridges
 
 Thin completed-order lemmas for the structural alternating-game oracle
-(`M`, `ME`, `ask`) over exact Scott syntax trees (`CODE`, `valid`, `eval`).
+(`WIN`, `QWIN`, `TESTWIN`) over exact Scott syntax trees (`CODE`, `valid`, `eval`).
 -/
 
 @[expose] public noncomputable section
@@ -34,7 +34,7 @@ local notation "INR" => embed (Algebra.denote Term.inr)
 local notation "BOOX" => embed Behavior.rawBoox
 local notation "SEMI" => embed Behavior.rawSemi
 local notation "CODE'" => embed CODE
-local notation "VALID'" => embed valid
+local notation "TESTCODE'" => embed TESTCODE
 local notation "EVAL'" => embed ScottTree.eval
 local notation "RUN'" => embed runCode
 local notation "STEP'" => embed r
@@ -81,15 +81,15 @@ private theorem closed_of_diagram {x : Completion} (hx : Completion.Diagram x) :
   obtain ⟨b, hb⟩ := hx.relative (fun _ hp => answers_boxedOracle hp)
   exact ⟨.app (.const b) boxedOracle, by rw [Semiset.sem_app, sem_const_eq, hb]⟩
 
-theorem closed_win : Closed M :=
-  closed_of_diagram ((game_universal M).mp (Completion.Relative.refl M))
+theorem closed_win : Closed WIN :=
+  closed_of_diagram ((game_universal WIN).mp (Completion.Relative.refl WIN))
 
-theorem closed_qwin : Closed ME := by
-  rw [me_eq]
+theorem closed_qwin : Closed QWIN := by
+  rw [qwin_eq]
   exact Completed.closed_app (Completed.closed_embed _) closed_win
 
-theorem closed_testwin : Closed ask :=
-  closed_of_diagram ((ask_universal ask).mp (Completion.Relative.refl ask))
+theorem closed_testwin : Closed TESTWIN :=
+  closed_of_diagram ((Completion.Structural.testwin_universal TESTWIN).mp (Completion.Relative.refl TESTWIN))
 
 /-! ## Definitions and callback algebra -/
 
@@ -122,7 +122,7 @@ theorem step_eq_comp : STEP' = comp BOOX RUN' := by
   rw [r, Completed.comp_embed]
 
 theorem run_eq_subs :
-    RUN' = app (app (embed (Algebra.denote .s)) VALID') (comp EVAL' CODE') := by
+    RUN' = app (app (embed (Algebra.denote .s)) TESTCODE') (comp EVAL' CODE') := by
   rw [Completed.comp_embed, Completion.app_embed, Completion.app_embed]
   congr 1
   apply Behavior.ext
@@ -131,39 +131,39 @@ theorem run_eq_subs :
     Behavior.app (Algebra.comp ScottTree.eval CODE) x from (Behavior.comp_apply _ _ _).symm]
   exact (Algebra.s_apply (D := Behavior) _ _ _).symm
 
-theorem additive_win : additive M := fun x y => arena.game_additive.2 x y
+theorem additive_win : additive WIN := fun x y => arena.game_additive.2 x y
 
-theorem additive_qwin : additive ME := fun x y => me_additive.2 x y
+theorem additive_qwin : additive QWIN := fun x y => qwin_additive.2 x y
 
-theorem win_bot : app M BOT = BOT := arena.game_additive.1
+theorem win_bot : app WIN BOT = BOT := arena.game_additive.1
 
-theorem qwin_bot : app ME BOT = BOT := me_additive.1
+theorem qwin_bot : app QWIN BOT = BOT := qwin_additive.1
 
-theorem boox_win : app BOOX M = M := arena.game_boox
+theorem boox_win : app BOOX WIN = WIN := arena.game_boox
 
-theorem boox_qwin : app BOOX ME = ME := me_boox
+theorem boox_qwin : app BOOX QWIN = QWIN := Completion.Structural.boox_qwin
 
-theorem win_le_env : M ≤ app BOX ENV' := by
+theorem win_le_env : WIN ≤ app BOX ENV' := by
   rw [Completion.app_embed]
-  exact m_envelope
+  exact win_envelope
 
-theorem qwin_le_env : ME ≤ app BOX (app (app PAIR ENV') ENV') := by
+theorem qwin_le_env : QWIN ≤ app BOX (app (app PAIR ENV') ENV') := by
   rw [Completion.app_embed, Completion.app_embed, Completion.app_embed]
-  exact me_envelope
+  exact qwin_envelope
 
-theorem not_top_le_qwin : ¬ TOP ≤ ME := me_proper
+theorem not_top_le_qwin : ¬ TOP ≤ QWIN := qwin_proper
 
-theorem win_step_le_qwin : app M STEP' ≤ ME := arena.game_ground
+theorem win_step_le_qwin : app WIN STEP' ≤ QWIN := arena.game_ground
 
-theorem win_comp_code (x : Completion) : app M (comp x CODE') = app M x := map_cast x
+theorem win_comp_code (x : Completion) : app WIN (comp x CODE') = app WIN x := map_cast x
 
-theorem le_win_of_boox_step (x : Completion) (h : app (app BOOX x) STEP' ≤ ME) : x ≤ M :=
+theorem le_win_of_boox_step (x : Completion) (h : app (app BOOX x) STEP' ≤ QWIN) : x ≤ WIN :=
   (game_rule x).mpr h
 
-theorem step_le_qwin_of_box_le_win (x : Completion) (h : app BOX x ≤ M) : app STEP' x ≤ ME :=
+theorem step_le_qwin_of_box_le_win (x : Completion) (h : app BOX x ≤ WIN) : app STEP' x ≤ QWIN :=
   (boxed x).mp h
 
-theorem box_le_win_of_step_le_qwin (x : Completion) (h : app STEP' x ≤ ME) : app BOX x ≤ M :=
+theorem box_le_win_of_step_le_qwin (x : Completion) (h : app STEP' x ≤ QWIN) : app BOX x ≤ WIN :=
   (boxed x).mpr h
 
 /-! ## Cast and envelope rejection -/
@@ -192,31 +192,31 @@ theorem code_idem (x : Completion) : app CODE' (app CODE' x) = app CODE' x := id
 
 theorem step_code (x : Completion) : app STEP' (app CODE' x) = app STEP' x := r_cast x
 
-theorem testwin_code (x : Completion) : app ask (app CODE' x) = app ask x := ask_cast x
+theorem testwin_code (x : Completion) : app TESTWIN (app CODE' x) = app TESTWIN x := testwin_cast x
 
 theorem step_apply (x : Completion) : app STEP' x = app BOOX (app RUN' x) := r_eq x
 
-theorem run_apply' (x : Completion) : app RUN' x = app (app VALID' x) (app EVAL' (app CODE' x)) :=
+theorem run_apply' (x : Completion) : app RUN' x = app (app TESTCODE' x) (app EVAL' (app CODE' x)) :=
   run_eq x
 
-theorem testcode_bot : app VALID' BOT = BOT := by
-  rw [valid_apply, code_bot, Completion.app_embed, check, test_bot]
+theorem testcode_bot : app TESTCODE' BOT = BOT := by
+  rw [testcode_apply, code_bot, Completion.app_embed, check, test_bot]
 
-theorem testcode_top : app VALID' TOP = TOP := (error TOP).mpr code_top
+theorem testcode_top : app TESTCODE' TOP = TOP := (error TOP).mpr code_top
 
-theorem testcode_code (x : Completion) : app VALID' (app CODE' x) = app VALID' x := by
-  rw [valid_apply, valid_apply, idem]
+theorem testcode_code (x : Completion) : app TESTCODE' (app CODE' x) = app TESTCODE' x := by
+  rw [testcode_apply, testcode_apply, idem]
 
 theorem step_bot : app STEP' BOT = BOT := (partial_input testcode_bot).1
 
-theorem testwin_bot : app ask BOT = BOT := (partial_input testcode_bot).2
+theorem testwin_bot : app TESTWIN BOT = BOT := (partial_input testcode_bot).2
 
-theorem semi_testwin (x : Completion) : app SEMI (app ask x) = app ask x := by
-  rw [ask, arena.ask_apply]
+theorem semi_testwin (x : Completion) : app SEMI (app TESTWIN x) = app TESTWIN x := by
+  rw [TESTWIN, arena.ask_apply]
   approximate_completion
   exact TestingLogic.isClosure_rawSemi.idempotent _
 
-theorem testwin_le_testcode (x : Completion) : app ask x ≤ app VALID' x := ask_le_valid x
+theorem testwin_le_testcode (x : Completion) : app TESTWIN x ≤ app TESTCODE' x := Completion.Structural.testwin_le_testcode x
 
 theorem code_eq_top_of_not_le_env (x : Completion) (h : ¬ x ≤ ENV') : app CODE' x = TOP :=
   reject_outside h
@@ -224,7 +224,7 @@ theorem code_eq_top_of_not_le_env (x : Completion) (h : ¬ x ≤ ENV') : app COD
 theorem step_eq_top_of_code_top (x : Completion) (h : app CODE' x = TOP) : app STEP' x = TOP :=
   (rejected h).1
 
-theorem testwin_eq_top_of_code_top (x : Completion) (h : app CODE' x = TOP) : app ask x = TOP :=
+theorem testwin_eq_top_of_code_top (x : Completion) (h : app CODE' x = TOP) : app TESTWIN x = TOP :=
   (rejected h).2
 
 theorem step_eq_top_of_run_not_le_box_top (x : Completion)
@@ -234,60 +234,60 @@ theorem step_eq_top_of_run_not_le_box_top (x : Completion)
 
 /-! ## Readout on arbitrary completed inputs -/
 
-theorem testwin_eq_testcode_of_box_le_win (x : Completion) (h : app BOX x ≤ M) :
-    app ask x = app VALID' x := ((membership x).mp h).1
+theorem testwin_eq_testcode_of_box_le_win (x : Completion) (h : app BOX x ≤ WIN) :
+    app TESTWIN x = app TESTCODE' x := ((membership x).mp h).1
 
-theorem testwin_le_identity_of_box_le_win (x : Completion) (h : app BOX x ≤ M) :
-    app ask x ≤ I := ((membership x).mp h).2
+theorem testwin_le_identity_of_box_le_win (x : Completion) (h : app BOX x ≤ WIN) :
+    app TESTWIN x ≤ I := ((membership x).mp h).2
 
 theorem box_le_win_of_testwin (x : Completion)
-    (h1 : app VALID' x ≤ app ask x) (h2 : app ask x ≤ I) : app BOX x ≤ M :=
+    (h1 : app TESTCODE' x ≤ app TESTWIN x) (h2 : app TESTWIN x ≤ I) : app BOX x ≤ WIN :=
   (bridge x).mpr ⟨h1, h2⟩
 
 /-! ## Two-variable disjunctive choice on canonical trees -/
 
 private theorem canonical_of_fixed_valid {x : Completion}
-    (hc : app CODE' x = x) (hv : app VALID' x = I) : ∃ t : Term, x = embed (tree t) := by
+    (hc : app CODE' x = x) (hv : app TESTCODE' x = I) : ∃ t : Term, x = embed (tree t) := by
   obtain ⟨t, ht⟩ := (passing x).mp hv
   exact ⟨t, hc.symm.trans ht⟩
 
 theorem choice_le_join (x y : Completion)
-    (hcx : app CODE' x = x) (hvx : app VALID' x = I)
-    (hcy : app CODE' y = y) (hvy : app VALID' y = I)
-    (hp : app BOX (app (app PAIR x) y) ≤ ME) :
-    I ≤ app ask x ⊔ app ask y := by
+    (hcx : app CODE' x = x) (hvx : app TESTCODE' x = I)
+    (hcy : app CODE' y = y) (hvy : app TESTCODE' y = I)
+    (hp : app BOX (app (app PAIR x) y) ≤ QWIN) :
+    I ≤ app TESTWIN x ⊔ app TESTWIN y := by
   obtain ⟨t, rfl⟩ := canonical_of_fixed_valid hcx hvx
   obtain ⟨u, rfl⟩ := canonical_of_fixed_valid hcy hvy
   rw [Completion.app_embed, Completion.app_embed, Completion.app_embed] at hp
-  have hfork : embed (box (arena.code t)) ≤ M ∨ embed (box (arena.code u)) ≤ M := by
-    rw [← arena.fork_iff t u, ← me_eq]
-    change embed (box (Algebra.pair (arena.code t) (arena.code u))) ≤ ME
+  have hfork : embed (box (arena.code t)) ≤ WIN ∨ embed (box (arena.code u)) ≤ WIN := by
+    rw [← arena.fork_iff t u, ← qwin_eq]
+    change embed (box (Algebra.pair (arena.code t) (arena.code u))) ≤ QWIN
     rw [code_eq, code_eq]
     exact hp
   rcases hfork with ht | hu
-  · rw [ask_code t, ite_eq_left (by simpa only [code_eq] using ht)]
+  · rw [Completion.Structural.testwin_code t, ite_eq_left (by simpa only [code_eq] using ht)]
     exact le_sup_left
-  · rw [ask_code u, ite_eq_left (by simpa only [code_eq] using hu)]
+  · rw [Completion.Structural.testwin_code u, ite_eq_left (by simpa only [code_eq] using hu)]
     exact le_sup_right
 
 theorem pair_le_qwin_of_join (x y : Completion)
-    (hcx : app CODE' x = x) (hvx : app VALID' x = I)
-    (hcy : app CODE' y = y) (hvy : app VALID' y = I)
-    (hj : I ≤ app ask x ⊔ app ask y) :
-    app BOX (app (app PAIR x) y) ≤ ME := by
+    (hcx : app CODE' x = x) (hvx : app TESTCODE' x = I)
+    (hcy : app CODE' y = y) (hvy : app TESTCODE' y = I)
+    (hj : I ≤ app TESTWIN x ⊔ app TESTWIN y) :
+    app BOX (app (app PAIR x) y) ≤ QWIN := by
   obtain ⟨t, rfl⟩ := canonical_of_fixed_valid hcx hvx
   obtain ⟨u, rfl⟩ := canonical_of_fixed_valid hcy hvy
   rw [Completion.app_embed, Completion.app_embed, Completion.app_embed]
-  have hfork : embed (box (arena.code t)) ≤ M ∨ embed (box (arena.code u)) ≤ M := by
+  have hfork : embed (box (arena.code t)) ≤ WIN ∨ embed (box (arena.code u)) ≤ WIN := by
     by_contra h
     push Not at h
-    rw [ask_code t, ask_code u,
+    rw [Completion.Structural.testwin_code t, Completion.Structural.testwin_code u,
       ite_eq_right (by simpa only [code_eq] using h.1),
       ite_eq_right (by simpa only [code_eq] using h.2),
       sup_idem] at hj
     exact Plotkin.idB_ne_bot (le_bot_iff.mp ((Completion.embed_le_iff _ _).mp hj))
-  have hres : embed (box (Algebra.pair (arena.code t) (arena.code u))) ≤ ME := by
-    rw [me_eq]
+  have hres : embed (box (Algebra.pair (arena.code t) (arena.code u))) ≤ QWIN := by
+    rw [qwin_eq]
     exact (arena.fork_iff t u).mpr hfork
   rw [code_eq, code_eq] at hres
   exact hres
@@ -331,14 +331,14 @@ theorem code_leafk : app CODE' LEAFK' = LEAFK' := by
 theorem code_leafj : app CODE' LEAFJ' = LEAFJ' := by
   rw [Completion.app_embed, cast_code]
 
-theorem testcode_leafs : app VALID' LEAFS' = I := by
-  rw [Completion.app_embed, valid_code]
+theorem testcode_leafs : app TESTCODE' LEAFS' = I := by
+  rw [Completion.app_embed, Completion.Structural.testcode_code]
 
-theorem testcode_leafk : app VALID' LEAFK' = I := by
-  rw [Completion.app_embed, valid_code]
+theorem testcode_leafk : app TESTCODE' LEAFK' = I := by
+  rw [Completion.app_embed, Completion.Structural.testcode_code]
 
-theorem testcode_leafj : app VALID' LEAFJ' = I := by
-  rw [Completion.app_embed, valid_code]
+theorem testcode_leafj : app TESTCODE' LEAFJ' = I := by
+  rw [Completion.app_embed, Completion.Structural.testcode_code]
 
 theorem eval_leafs : app EVAL' LEAFS' = embed (Algebra.denote .s) := by
   rw [Completion.app_embed, execute]
@@ -372,26 +372,26 @@ theorem eval_node (x y : Completion) :
   exact eval_inr_pair_pure _ _
 
 theorem code_node (x y : Completion)
-    (hcx : app CODE' x = x) (hvx : app VALID' x = I)
-    (hcy : app CODE' y = y) (hvy : app VALID' y = I) :
+    (hcx : app CODE' x = x) (hvx : app TESTCODE' x = I)
+    (hcy : app CODE' y = y) (hvy : app TESTCODE' y = I) :
     app CODE' (app (app NODE' x) y) = app (app NODE' x) y := by
   obtain ⟨t, rfl⟩ := canonical_of_fixed_valid hcx hvx
   obtain ⟨u, rfl⟩ := canonical_of_fixed_valid hcy hvy
   rw [Completion.app_embed, Completion.app_embed, node_apply, Completion.app_embed, cast_code]
 
 theorem testcode_node (x y : Completion)
-    (hcx : app CODE' x = x) (hvx : app VALID' x = I)
-    (hcy : app CODE' y = y) (hvy : app VALID' y = I) :
-    app VALID' (app (app NODE' x) y) = I := by
+    (hcx : app CODE' x = x) (hvx : app TESTCODE' x = I)
+    (hcy : app CODE' y = y) (hvy : app TESTCODE' y = I) :
+    app TESTCODE' (app (app NODE' x) y) = I := by
   obtain ⟨t, rfl⟩ := canonical_of_fixed_valid hcx hvx
   obtain ⟨u, rfl⟩ := canonical_of_fixed_valid hcy hvy
-  rw [Completion.app_embed, Completion.app_embed, node_apply, Completion.app_embed, valid_code]
+  rw [Completion.app_embed, Completion.app_embed, node_apply, Completion.app_embed, Completion.Structural.testcode_code]
 
 theorem testwin_join_node (x y : Completion)
-    (hcx : app CODE' x = x) (hvx : app VALID' x = I)
-    (hcy : app CODE' y = y) (hvy : app VALID' y = I) :
-    app ask (app (app NODE' (app (app NODE' LEAFJ') x)) y) =
-      app (app ask x) (app ask y) := by
+    (hcx : app CODE' x = x) (hvx : app TESTCODE' x = I)
+    (hcy : app CODE' y = y) (hvy : app TESTCODE' y = I) :
+    app TESTWIN (app (app NODE' (app (app NODE' LEAFJ') x)) y) =
+      app (app TESTWIN x) (app TESTWIN y) := by
   obtain ⟨t, rfl⟩ := canonical_of_fixed_valid hcx hvx
   obtain ⟨u, rfl⟩ := canonical_of_fixed_valid hcy hvy
   simp only [Completion.app_embed, node_apply]

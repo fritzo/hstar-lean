@@ -7,7 +7,7 @@ import Hstar.Oracle.Coupled
 
 Defines an inductive `CodeShape` for arbitrary finite prefix trees over
 `Unit`, `Bool`, `Maybe`, `Sum`, and binary `Prod` nodes, together with generic
-structural cast (`CODE`), totality test (`test`, `valid`), evaluator (`eval`),
+structural cast (`CODE`), totality test (`test`, `TESTCODE`), evaluator (`eval`),
 structural equality (`eqCode`), and enumerator (`enumCode`).
 -/
 
@@ -408,7 +408,7 @@ theorem shape_total {root : CodeShape} (hnb : root.NonBin) (x : Behavior)
 
 def reject (root : CodeShape) : Behavior := lam1 (cst (test root) ⋆ v0 ⋆ cst ⊥)
 def CODE (root : CodeShape) : Behavior := intersection (shape root) (reject root)
-def valid (root : CodeShape) : Behavior := Algebra.comp (test root) (CODE root)
+def TESTCODE (root : CodeShape) : Behavior := Algebra.comp (test root) (CODE root)
 def envelope : Behavior := Behavior.inl TOP ⊔ Behavior.inr TOP
 
 theorem cast_iff (root : CodeShape) (x : Behavior) :

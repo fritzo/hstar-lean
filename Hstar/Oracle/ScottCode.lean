@@ -22,14 +22,14 @@ local notation "TOP" => (Top.top : Behavior)
 
 def CODE := ScottTree.cast alphabet
 def check := ScottTree.test alphabet
-def valid := Algebra.comp check CODE
+def TESTCODE := Algebra.comp check CODE
 def envelope := Behavior.inl TOP ⊔ Behavior.inr TOP
 
 theorem cast_code (t : Term) : ap CODE (tree t) = tree t :=
   ((data alphabet).total_encode (toTree t)).1
 
-theorem valid_code (t : Term) : ap valid (tree t) = I := by
-  rw [valid, Behavior.comp_apply, cast_code]
+theorem testcode_code (t : Term) : ap TESTCODE (tree t) = I := by
+  rw [TESTCODE, Behavior.comp_apply, cast_code]
   exact ((data alphabet).total_encode (toTree t)).2
 
 theorem discrete (t u : Term) (h : tree t ≤ tree u) : t = u := by
@@ -61,36 +61,36 @@ theorem idem (x : Completion) :
   approximate_completion
   exact (data alphabet).isClosure.idempotent _
 
-theorem valid_apply (x : Completion) :
-    app (embed valid) x = app (embed check) (app (embed CODE) x) := by
+theorem testcode_apply (x : Completion) :
+    app (embed TESTCODE) x = app (embed check) (app (embed CODE) x) := by
   approximate_completion
   exact Behavior.comp_apply _ _ _
 
 theorem passing (x : Completion) :
-    app (embed valid) x = embed I ↔ ∃ t, app (embed CODE) x = embed (tree t) := by
-  rw [valid_apply, ← total_iff, and_iff_right (idem _)]
+    app (embed TESTCODE) x = embed I ↔ ∃ t, app (embed CODE) x = embed (tree t) := by
+  rw [testcode_apply, ← total_iff, and_iff_right (idem _)]
 
 theorem bot : ap CODE ⊥ = ⊥ := by
   rw [CODE, cast_iff, shape_iff, test_bot, Behavior.bot_apply]
   exact ⟨.inr (.inl rfl), le_rfl⟩
 
 theorem error (x : Completion) :
-    app (embed valid) x = embed TOP ↔ app (embed CODE) x = embed TOP := by
+    app (embed TESTCODE) x = embed TOP ↔ app (embed CODE) x = embed TOP := by
   constructor
   · intro h
-    have hl : app (app (embed valid) x) (embed ⊥) ≤ app (embed CODE) x := by
+    have hl : app (app (embed TESTCODE) x) (embed ⊥) ≤ app (embed CODE) x := by
       approximate_completion
-      rw [valid, Behavior.comp_apply]
+      rw [TESTCODE, Behavior.comp_apply]
       exact ((cast_iff alphabet _).mp ((data alphabet).isClosure.idempotent _)).2
     rw [h, top_apply] at hl
     exact le_antisymm (le_embed_top _) hl
   · intro h
-    rw [valid_apply, h, app_embed, check, test_top]
+    rw [testcode_apply, h, app_embed, check, test_top]
 
 theorem cases_code (x : Completion) :
-    app (embed valid) x = embed ⊥ ∨ (∃ t, app (embed CODE) x = embed (tree t)) ∨
+    app (embed TESTCODE) x = embed ⊥ ∨ (∃ t, app (embed CODE) x = embed (tree t)) ∨
     app (embed CODE) x = embed TOP := by
-  rw [← passing, ← error, valid_apply]
+  rw [← passing, ← error, testcode_apply]
   have hf : (Set.range (ap check)).Finite := by
     refine (show Set.Finite ({⊥, I, TOP} : Set Behavior) by simp).subset ?_
     rintro _ ⟨y, rfl⟩
@@ -108,8 +108,8 @@ theorem cast_clash {t u : Term} (h : t ≠ u) :
   have hl : embed (tree t) ≤ x := (embed_le_iff _ _).mpr le_sup_left
   have hr : embed (tree u) ≤ x := (embed_le_iff _ _).mpr le_sup_right
   rcases cases_code x with hb | ⟨v, hv⟩ | ht
-  · have he := app_mono (le_refl (embed valid)) hl
-    rw [hb, app_embed, valid_code, embed_le_iff] at he
+  · have he := app_mono (le_refl (embed TESTCODE)) hl
+    rw [hb, app_embed, testcode_code, embed_le_iff] at he
     exact (Plotkin.idB_ne_bot (le_bot_iff.mp he)).elim
   · have hv' := (extensive x).trans_eq hv
     exact (h ((discrete t v ((embed_le_iff _ _).mp (hl.trans hv'))).trans

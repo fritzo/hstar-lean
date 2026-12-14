@@ -7,9 +7,10 @@ build the validator. They need no extra syntax constructors.
 
 The main Lean instance is
 [`Structural.arena`](../Hstar/Oracle/ScottGame.lean) in
-`Hstar.Observation.Completion`. See also the
-[general game equations](subgoal-evaluation.md) and the
-[rule sketch](structural-game.theory).
+`Hstar.Observation.Completion` (with a shape-agnostic Huffman generalization
+in [`HuffmanCode`](../Hstar/Oracle/HuffmanCode.lean) and
+[`CompletedHuffmanGame`](../Hstar/Pomagma/CompletedHuffmanGame.lean)). See
+also the [general game equations](subgoal-evaluation.md).
 
 ## What is a code?
 
@@ -31,8 +32,8 @@ A separate least fixed point checks the chosen branch, requiring both
 fields of an application. Finally
 
 ```text
-CODE  = P shape (fun x => check x BOT)
-VALID = check composed with CODE
+CODE     = P shape (fun x => check x BOT)
+TESTCODE = check composed with CODE
 ```
 
 The extra conjunct propagates a test error to the whole code. This
@@ -46,8 +47,8 @@ order, so the completed total-data theorem applies.
 
 ```text
 CODE x = x and check x = I    iff   x = T(t) for some t
-VALID x = I                   iff   CODE x = T(t) for some t
-VALID x = TOP                 iff   CODE x = TOP
+TESTCODE x = I                iff   CODE x = T(t) for some t
+TESTCODE x = TOP              iff   CODE x = TOP
 ```
 
 The term is unique. In particular `Structural.maximal` says that if
@@ -76,41 +77,41 @@ for arbitrary pure callbacks, including ones that duplicate their input.
 Joining the trees before applying the callback would lose that property.
 
 ```text
-RUN x = VALID x (EVAL (CODE x))
-R x   = BOOX (RUN x)
-E x   = enum (fun y => box (pair x y) | box (pair y x))
-ME    = M E
+RUN x  = TESTCODE x (EVAL (CODE x))
+STEP x = BOOX (RUN x)
+E x    = enum (fun y => box (pair x y) | box (pair y x))
+QWIN   = WIN E
 ```
 
-M is the least X closed under BOOX y R <= X E implying y <= X.
-The matching probe for a requested code a tests each offered x by
-VALID x (eqCode (CODE a) (CODE x)). ASK gates the lookup by VALID a
-and applies SEMI. The resulting pure transition and the definition of
-M need neither an evaluator for arbitrary semantic values nor an
-operation turning such values into syntax.
+`WIN` is the least `X` closed under `BOOX y STEP <= X E` implying `y <= X`.
+The matching probe for a requested code `a` tests each offered `x` by
+`TESTCODE x (eqCode (CODE a) (CODE x))`. `TESTWIN` gates the lookup by
+`TESTCODE a` and applies `SEMI`. The resulting pure transition and the
+definition of `WIN` need neither an evaluator for arbitrary semantic values
+nor an operation turning such values into syntax.
 
-| Input x | R x | ASK x | box x <= M |
+| Input x | STEP x | TESTWIN x | box x <= WIN |
 | --- | --- | --- | --- |
-| VALID x = BOT | BOT | BOT | Always |
-| CODE x = T(t) | BOOX D(t) | I on a win, BOT on a loss | D(t) <= ME |
+| TESTCODE x = BOT | BOT | BOT | Always |
+| CODE x = T(t) | BOOX D(t) | I on a win, BOT on a loss | D(t) <= QWIN |
 | CODE x = TOP | TOP | TOP | Never |
 
 D(t) denotes the program's behavior. In particular an invalid output
-from a *valid* program yields R x = TOP and ASK x = BOT. A malformed
-code itself can instead yield ASK x = TOP. Even x = BOT witnesses why
-testing ASK x = I alone misses some members.
+from a *valid* program yields `STEP x = TOP` and `TESTWIN x = BOT`. A
+malformed code itself can instead yield `TESTWIN x = TOP`. Even `x = BOT`
+witnesses why testing `TESTWIN x = I` alone misses some members.
 
 The shared [Arena](../Hstar/Oracle/Arena.lean) proofs specialize without
 further hypotheses. In the following table d denotes `Structural.arena`.
 
 | Result | Lean declarations |
 | --- | --- |
-| Exact probe and unary answers | `d.game_readout`, `Structural.ask_code` |
+| Exact probe and unary answers | `d.game_readout`, `Structural.testwin_code` |
 | Choice and conjunction | `d.fork_iff`, `d.either_way`, `d.both`, `d.clause_iff` |
 | Seeds, error and range | `d.leaf`, `d.contradiction`, `d.ask_bot`, `d.ask_clash`, `d.ask_semi` |
 | Self-reference and quantification | `d.loop_loses`, `d.game_all_num`, `Structural.all_code` |
 | Exact coanalytic answers and hyperarithmetical decisions | `d.game_answers`, `d.game_boolean` |
-| Universality on completed values | `Structural.game_universal`, `Structural.ask_universal` |
+| Universality on completed values | `Structural.game_universal`, `Structural.testwin_universal` |
 | First stabilization at the Church–Kleene ordinal | `Structural.game_sharp` |
 
 The external lower bound still uses numerical graph vertices. The
@@ -119,56 +120,28 @@ syntax directly for each query. The conversion `pack` consumes existing
 free Scott syntax, including for the self-referential example. The
 older `GoalCode.arena` adapter retains its own numerical implementation.
 
-## A small rule experiment
+## Low-arity algebraic laws
 
-Use [structural-game.theory](structural-game.theory) with the base
-order, SK, join, closures, A and types laws. CI means box. ME names
-the completed result directly. The file never introduces bare E.
-The first block, through the readout rules, uses at most one variable.
-The two optional blocks use at most two. No quoting or definability
-predicate is needed. This fragment uses named constants. Leastness remains a semantic
-condition. Minimality of the rule count is open.
+[ScottRules](../Hstar/Oracle/ScottRules.lean) and
+[CompletedHuffmanGame](../Hstar/Pomagma/CompletedHuffmanGame.lean) prove the
+low-arity laws over all completed inputs:
 
-* The essential reflection rules are BOOX M = M, M R <= ME, and
-  BOOX x R <= ME implying x <= M. Monotonicity supplies the other
-  direction. Keep the boxed equivalence as a shortcut for both order
-  and failure of order. M and ME are strict and preserve binary joins.
-* [ScottRules](../Hstar/Oracle/ScottRules.lean) proves `membership`
-  on every input. The test ASK x = VALID x needs the additional
-  inequality ASK x <= I to exclude errors. The theorem `map_cast`
-  removes CODE inside any callback to M.
-* ENV is the join of the two outer constructors applied to TOP.
-  M <= box ENV and ME <= box (pair ENV ENV). Outside ENV, CODE
-  and R return TOP. Outside box TOP, a RUN result forces R to TOP.
-  The output check must respect the validity gate. These envelopes
-  give necessary conditions only.
-* For a canonical pair, `fork_iff` and the exact answers turn membership
-  in ME into I <= ASK x | ASK y. The two guards per field certify
-  canonicity. The optional NODE evaluator equation follows by unfolding
-  the evaluator once and projecting the constructed pair, even on raw
-  fields. Only the cast, passing and conjunction rules require canonical
-  children. Suppressing contraposition on the data checks leaves the
-  two choice comparisons available in both directions.
-
-One compilation experiment gave the following sizes, summing the byte
-counts of optimized plans. The core stops before the first optional
-block. The full sketch adds fourteen nullary names to the base signature.
-
-| Version | Ground facts | Rewrite equations | Plan bytes |
-| --- | ---: | ---: | ---: |
-| Base | 2308 | 122 | 109336 |
-| Base and core | 2352 | 130 | 115143 |
-| Base and full sketch | 2392 | 132 | 122468 |
-
-These sizes measure the compiler output only. Saturation cost, decision
-density and proof lengths remain unmeasured. The theory text was compiled
-separately from Lean. The Lean proofs establish the semantic laws and
-do not certify the rule translator.
+* The essential reflection rules are `BOOX WIN = WIN`, `WIN STEP <= QWIN`,
+  and `BOOX x STEP <= QWIN` implying `x <= WIN`. Monotonicity supplies the
+  other direction. `WIN` and `QWIN` are strict and preserve binary joins.
+* `membership` characterizes `box x <= WIN` on every input as
+  `TESTWIN x = TESTCODE x` together with `TESTWIN x <= I` (excluding errors).
+  `map_cast` removes `CODE` inside any callback to `WIN`.
+* `CODEENV` (`envelope`) is `inl TOP | inr TOP`, with `WIN <= box CODEENV`
+  and `QWIN <= box (pair CODEENV CODEENV)`. Outside `CODEENV`, `CODE` and
+  `STEP` return `TOP`.
+* For a canonical pair, `fork_iff` turns `box (pair x y) <= QWIN` into
+  `I <= TESTWIN x | TESTWIN y`, guarded by `CODE x = x` and `TESTCODE x = I`.
 
 ## Review
 
 ```sh
-lake build Hstar.Oracle.ScottRules
+lake build Hstar.Oracle.ScottRules Hstar.Pomagma.CompletedHuffmanGame
 lake test
 LEAN_NUM_THREADS=4 lake env leanchecker --fresh Hstar.Oracle.ScottRules
 ```

@@ -16,7 +16,7 @@ public import Hstar.Oracle.Bind
 
 /-! # Shape-agnostic completed alternating-game oracle over Huffman codes
 
-Constructs the alternating game (`M`, `ME`, `ask`) over any sum-rooted
+Constructs the alternating game (`WIN`, `QWIN`, `TESTWIN`) over any sum-rooted
 `HuffmanCode.CodeShape` and proves all completed-order axioms for
 `pomagma/theory/codes.theory` and `pomagma/theory/oracle.theory`.
 -/
@@ -47,12 +47,12 @@ local notation "SEMI" => embed Behavior.rawSemi
 /-! ## Pure transition, matcher, and game over any `CodeShape` -/
 
 def runCode (s : CodeShape) : Behavior :=
-  lam1 ((cst (valid s) ⋆ v0) ⋆ (cst (eval s) ⋆ (cst (CODE s) ⋆ v0)))
+  lam1 ((cst (TESTCODE s) ⋆ v0) ⋆ (cst (eval s) ⋆ (cst (CODE s) ⋆ v0)))
 
 def step (s : CodeShape) : Behavior := Algebra.comp rawBoox (runCode s)
 
 def matchTree (s : CodeShape) : Behavior :=
-  lam2 ((cst (valid s) ⋆ v0) ⋆ (cst (eqCode s) ⋆ (cst (CODE s) ⋆ v1) ⋆ (cst (CODE s) ⋆ v0)))
+  lam2 ((cst (TESTCODE s) ⋆ v0) ⋆ (cst (eqCode s) ⋆ (cst (CODE s) ⋆ v1) ⋆ (cst (CODE s) ⋆ v0)))
 
 def either : Behavior := lam2 (cst (Algebra.denote .j) ⋆
   (cst (Algebra.denote .box) ⋆ (cst (Algebra.denote .pair) ⋆ v1 ⋆ v0)) ⋆
@@ -61,23 +61,23 @@ def either : Behavior := lam2 (cst (Algebra.denote .j) ⋆
 def extend (s : CodeShape) : Behavior := Algebra.comp (enumCode s) either
 def choice (s : CodeShape) : Behavior := box (extend s)
 
-def M (s : CodeShape) : Completion :=
+def WIN (s : CodeShape) : Completion :=
   covariantSup (embed (bind (step s))) (embed (choice s))
 
-def ME (s : CodeShape) : Completion := app (M s) (embed (extend s))
+def QWIN (s : CodeShape) : Completion := app (WIN s) (embed (extend s))
 
 def query (s : CodeShape) : Behavior :=
-  lam2 (cst rawSemi ⋆ ((cst (valid s) ⋆ v0) ⋆ (v1 ⋆ (cst (matchTree s) ⋆ v0))))
+  lam2 (cst rawSemi ⋆ ((cst (TESTCODE s) ⋆ v0) ⋆ (v1 ⋆ (cst (matchTree s) ⋆ v0))))
 
-def ask (s : CodeShape) : Completion := app (embed (query s)) (M s)
+def TESTWIN (s : CodeShape) : Completion := app (embed (query s)) (WIN s)
 
 theorem runCode_apply (s : CodeShape) (x : Behavior) :
-    ap (runCode s) x = ap (ap (valid s) x) (ap (eval s) (ap (CODE s) x)) := by
+    ap (runCode s) x = ap (ap (TESTCODE s) x) (ap (eval s) (ap (CODE s) x)) := by
   unfold runCode; beta
 
 theorem matchTree_apply (s : CodeShape) (a x : Behavior) :
     ap (ap (matchTree s) a) x =
-      ap (ap (valid s) x) (ap (ap (eqCode s) (ap (CODE s) a)) (ap (CODE s) x)) := by
+      ap (ap (TESTCODE s) x) (ap (ap (eqCode s) (ap (CODE s) a)) (ap (CODE s) x)) := by
   unfold matchTree; beta
 
 theorem choice_apply (s : CodeShape) (x : Completion) :
@@ -87,7 +87,7 @@ theorem choice_apply (s : CodeShape) (x : Completion) :
 
 theorem query_apply (s : CodeShape) (x a : Completion) :
     app (app (embed (query s)) x) a =
-      app SEMI (app (app (embed (valid s)) a) (app x (app (embed (matchTree s)) a))) := by
+      app SEMI (app (app (embed (TESTCODE s)) a) (app x (app (embed (matchTree s)) a))) := by
   approximate_completion
   unfold query; beta
 
@@ -128,15 +128,15 @@ private theorem closed_of_diagram {x : Completion} (hx : Completion.Diagram x) :
   obtain ⟨b, hb⟩ := hx.relative (fun _ hp => answers_boxedOracle hp)
   exact ⟨.app (.const b) boxedOracle, by rw [Semiset.sem_app, sem_const_eq, hb]⟩
 
-theorem closed_win (s : CodeShape) : Closed (M s) :=
+theorem closed_win (s : CodeShape) : Closed (WIN s) :=
   closed_of_diagram (Completion.diagram_covariant (bind (step s)) (choice s)
-    (Completion.Relative.refl (M s)))
+    (Completion.Relative.refl (WIN s)))
 
-theorem closed_qwin (s : CodeShape) : Closed (ME s) := by
-  rw [ME, ← choice_apply]
+theorem closed_qwin (s : CodeShape) : Closed (QWIN s) := by
+  rw [QWIN, ← choice_apply]
   exact Completed.closed_app (Completed.closed_embed _) (closed_win s)
 
-theorem closed_testwin (s : CodeShape) : Closed (ask s) :=
+theorem closed_testwin (s : CodeShape) : Closed (TESTWIN s) :=
   closed_of_diagram (Completion.diagram_covariant (bind (step s)) (choice s)
     ⟨query s, rfl⟩)
 
@@ -145,7 +145,7 @@ theorem closed_testwin (s : CodeShape) : Closed (ask s) :=
 variable (l r : CodeShape)
 local notation "S" => CodeShape.sum l r
 local notation "CODE'" => embed (CODE S)
-local notation "VALID'" => embed (valid S)
+local notation "TESTCODE'" => embed (TESTCODE S)
 local notation "EVAL'" => embed (eval S)
 local notation "RUN'" => embed (runCode S)
 local notation "STEP'" => embed (step S)
@@ -156,8 +156,8 @@ private theorem nonBin_sum : (CodeShape.sum l r).NonBin := trivial
 theorem cast_code (t : CodeTerm S) : ap (CODE S) t.code = t.code :=
   ((data (nonBin_sum l r)).total_encode t).1
 
-theorem valid_code (t : CodeTerm S) : ap (valid S) t.code = idB := by
-  rw [valid, Behavior.comp_apply, cast_code]
+theorem testcode_val_pure (t : CodeTerm S) : ap (TESTCODE S) t.code = idB := by
+  rw [TESTCODE, Behavior.comp_apply, cast_code]
   exact ((data (nonBin_sum l r)).total_encode t).2
 
 theorem discrete (t u : CodeTerm S) (h : t.code ≤ u.code) : t = u := by
@@ -179,20 +179,20 @@ theorem idem (x : Completion) : app CODE' (app CODE' x) = app CODE' x := by
   exact (data (nonBin_sum l r)).isClosure.idempotent _
 
 theorem valid_apply (x : Completion) :
-    app VALID' x = app (embed (test S)) (app CODE' x) := by
+    app TESTCODE' x = app (embed (test S)) (app CODE' x) := by
   approximate_completion
   exact Behavior.comp_apply _ _ _
 
 theorem passing (x : Completion) :
-    app VALID' x = I ↔ ∃ t : CodeTerm S, app CODE' x = embed t.code := by
+    app TESTCODE' x = I ↔ ∃ t : CodeTerm S, app CODE' x = embed t.code := by
   rw [valid_apply, ← total_iff, and_iff_right (idem l r _)]
 
-theorem error_iff (x : Completion) : app VALID' x = TOP ↔ app CODE' x = TOP := by
+theorem error_iff (x : Completion) : app TESTCODE' x = TOP ↔ app CODE' x = TOP := by
   constructor
   · intro h
-    have hl : app (app VALID' x) BOT ≤ app CODE' x := by
+    have hl : app (app TESTCODE' x) BOT ≤ app CODE' x := by
       approximate_completion
-      rw [valid, Behavior.comp_apply]
+      rw [TESTCODE, Behavior.comp_apply]
       exact ((cast_iff S _).mp ((data (nonBin_sum l r)).isClosure.idempotent _)).2
     rw [h, Completion.top_apply] at hl
     exact le_antisymm (Completion.le_embed_top _) hl
@@ -200,9 +200,9 @@ theorem error_iff (x : Completion) : app VALID' x = TOP ↔ app CODE' x = TOP :=
     rw [valid_apply, h, Completion.app_embed, test_top (nonBin_sum l r)]
 
 theorem cases_code (x : Completion) :
-    app VALID' x = BOT ∨ (∃ t : CodeTerm S, app CODE' x = embed t.code) ∨ app CODE' x = TOP := by
+    app TESTCODE' x = BOT ∨ (∃ t : CodeTerm S, app CODE' x = embed t.code) ∨ app CODE' x = TOP := by
   have hsemi : ∀ y : Behavior, TestingLogic.IsSemi (ap (test S) y) := (isTest S).isSemi
-  have hv : app VALID' x = ⨆ w : { b : Behavior // embed b ≤ app CODE' x },
+  have hv : app TESTCODE' x = ⨆ w : { b : Behavior // embed b ≤ app CODE' x },
       embed (ap (test S) w.val) := by
     conv_lhs => rw [valid_apply, ← Completion.iSup_embed_below (app CODE' x)]
     rw [Completion.app_directed_embed _ (Completion.below_directed _)]
@@ -214,14 +214,14 @@ theorem cases_code (x : Completion) :
     exact le_iSup_of_le w (by rw [hw])
   · by_cases hi : ∃ w : { b : Behavior // embed b ≤ app CODE' x }, ap (test S) w.val = idB
     · obtain ⟨w, hw⟩ := hi
-      have hle : app VALID' x ≤ I := by
+      have hle : app TESTCODE' x ≤ I := by
         rw [hv]
         refine iSup_le fun u => ?_
         rcases hsemi u.val with h | h | h
         · rw [h]; exact Completion.embed_bot_le _
         · rw [h]
         · exact (ht ⟨u, h⟩).elim
-      have hge : I ≤ app VALID' x := by
+      have hge : I ≤ app TESTCODE' x := by
         rw [hv]
         exact le_iSup_of_le w (by rw [hw])
       exact .inr (.inl ((passing l r x).mp (le_antisymm hle hge)))
@@ -315,30 +315,30 @@ theorem code_join_inl_inr' (x y : Completion) :
   approximate_completion
   exact code_join_inl_inr l r _ _
 
-theorem testcode_bot : app VALID' BOT = BOT := by
+theorem testcode_bot : app TESTCODE' BOT = BOT := by
   rw [valid_apply, code_bot, Completion.app_embed, test_bot]
 
-theorem testcode_top : app VALID' TOP = TOP := (error_iff l r TOP).mpr (code_top l r)
+theorem testcode_top : app TESTCODE' TOP = TOP := (error_iff l r TOP).mpr (code_top l r)
 
-theorem testcode_code (x : Completion) : app VALID' (app CODE' x) = app VALID' x := by
+theorem testcode_code (x : Completion) : app TESTCODE' (app CODE' x) = app TESTCODE' x := by
   rw [valid_apply, valid_apply, idem]
 
-theorem semi_testcode (x : Completion) : app SEMI (app VALID' x) = app VALID' x := by
+theorem semi_testcode (x : Completion) : app SEMI (app TESTCODE' x) = app TESTCODE' x := by
   approximate_completion
-  rw [valid, Behavior.comp_apply]
+  rw [TESTCODE, Behavior.comp_apply]
   exact (TestingLogic.rawSemi_fixed_iff _).mpr ((isTest S).isSemi _)
 
 theorem code_val (t : CodeTerm S) : app CODE' (embed t.code) = embed t.code := by
   rw [Completion.app_embed, cast_code]
 
-theorem testcode_val (t : CodeTerm S) : app VALID' (embed t.code) = I := by
-  rw [Completion.app_embed, valid_code]
+theorem testcode_val (t : CodeTerm S) : app TESTCODE' (embed t.code) = I := by
+  rw [Completion.app_embed, testcode_val_pure]
 
 theorem eval_val (t : CodeTerm S) : app EVAL' (embed t.code) = embed t.denote := by
   rw [Completion.app_embed, execute]
 
 theorem canonical_of_fixed_valid {x : Completion}
-    (hc : app CODE' x = x) (hv : app VALID' x = I) : ∃ t : CodeTerm S, x = embed t.code := by
+    (hc : app CODE' x = x) (hv : app TESTCODE' x = I) : ∃ t : CodeTerm S, x = embed t.code := by
   obtain ⟨t, ht⟩ := (passing l r x).mp hv
   exact ⟨t, hc.symm.trans ht⟩
 
@@ -368,7 +368,7 @@ theorem choice_proper (p : Behavior → Prop) :
 
 theorem game_le (p : Behavior → Prop)
     (h : ∀ x, embed (ap (step S) x) ≤ app (embed (choice S)) (enumeration p) → p x) :
-    M S ≤ enumeration p := by
+    WIN S ≤ enumeration p := by
   apply sInf_le
   change ∀ y, app (embed (bind (step S))) y ≤ app (embed (choice S)) (enumeration p) → _
   have hh : ruleStep Set.univ (embed (bind (step S)))
@@ -377,27 +377,27 @@ theorem game_le (p : Behavior → Prop)
     exact enumeration_le.mpr fun x hx => le_iSup_of_le x (le_iSup_of_le (h _ hx) le_rfl)
   exact fun y => ruleStep_le.mp hh y (Set.mem_univ _)
 
-theorem proper_bound : ¬ TOP ≤ app (embed (choice S)) (M S) :=
+theorem proper_bound : ¬ TOP ≤ app (embed (choice S)) (WIN S) :=
   fun ht => choice_proper l r (fun _ => True)
     (ht.trans (Completion.app_mono le_rfl (game_le l r _ fun _ _ => trivial)))
 
-def won (x : Behavior) : Prop := embed (ap (step S) x) ≤ app (embed (choice S)) (M S)
+def won (x : Behavior) : Prop := embed (ap (step S) x) ≤ app (embed (choice S)) (WIN S)
 
-theorem game_eq : M S = enumeration (won l r) :=
+theorem game_eq : WIN S = enumeration (won l r) :=
   (covariantSup_eq _ _).trans (bind_residual _ (proper_bound l r))
 
-theorem me_eq : ME S = app (embed (choice S)) (M S) := (choice_apply S (M S)).symm
+theorem qwin_eq : QWIN S = app (embed (choice S)) (WIN S) := (choice_apply S (WIN S)).symm
 
 theorem game_rule (y : Completion) :
-    y ≤ M S ↔ app (app BOOX y) STEP' ≤ ME S := by
-  rw [me_eq]
+    y ≤ WIN S ↔ app (app BOOX y) STEP' ≤ QWIN S := by
+  rw [qwin_eq]
   have h := (bind_additive (step S)).reflect (embed (choice S)) y
   have hbind : app (embed (bind (step S))) y = app (app BOOX y) STEP' := by
     approximate_completion
     exact Completion.bind_apply _ _
   rwa [← hbind]
 
-theorem boxed (x : Completion) : app BOX x ≤ M S ↔ app STEP' x ≤ ME S := by
+theorem boxed (x : Completion) : app BOX x ≤ WIN S ↔ app STEP' x ≤ QWIN S := by
   rw [game_rule]
   have h : app (app BOOX (app BOX x)) STEP' = app STEP' x := by
     approximate_completion
@@ -417,22 +417,22 @@ theorem choice_boox (p : Behavior → Prop) :
   exact h _ hx t
 
 theorem step_code_pure (t : CodeTerm S) : ap (step S) t.code = ap rawBoox t.denote := by
-  rw [step, Behavior.comp_apply, runCode_apply, valid_code, id_app, cast_code, execute]
+  rw [step, Behavior.comp_apply, runCode_apply, testcode_val_pure, id_app, cast_code, execute]
 
 theorem game_eval (t : CodeTerm S) :
-    embed (box t.code) ≤ M S ↔ embed t.denote ≤ ME S := by
+    embed (box t.code) ≤ WIN S ↔ embed t.denote ≤ QWIN S := by
   have hbox : embed (box t.code) = app BOX (embed t.code) := (Completion.app_embed _ _).symm
   rw [hbox, boxed, Completion.app_embed, step_code_pure]
   refine ⟨fun h => ((Completion.embed_le_iff _ _).mpr (Behavior.rawBoox_extensive _)).trans h,
     fun h => ?_⟩
   refine (Completion.embed_app_le le_rfl h).trans ?_
-  rw [me_eq, game_eq]
+  rw [qwin_eq, game_eq]
   exact choice_boox l r _
 
 open Classical in
 theorem probe_value (t u : CodeTerm S) :
     ap (ap (matchTree S) t.code) u.code = if t = u then idB else ⊥ := by
-  rw [matchTree_apply, valid_code, id_app, cast_code, cast_code, eq_code]
+  rw [matchTree_apply, testcode_val_pure, id_app, cast_code, cast_code, eq_code]
 
 theorem probe_bound {x : Behavior} {z : Completion} (hz : ¬ TOP ≤ z)
     (hx : embed (ap (step S) x) ≤ z) (t : CodeTerm S) :
@@ -445,8 +445,8 @@ theorem probe_bound {x : Behavior} {z : Completion} (hz : ¬ TOP ≤ z)
   rcases h with hb | ⟨u, hu⟩ | ht
   · exact .inl (by rw [Completion.embedding.injective hb, Behavior.bot_apply])
   · have hc := Completion.embedding.injective hu
-    have hv : ap (valid S) x = idB := by
-      rw [valid, Behavior.comp_apply, hc]
+    have hv : ap (TESTCODE S) x = idB := by
+      rw [TESTCODE, Behavior.comp_apply, hc]
       exact ((data (nonBin_sum l r)).total_encode u).2
     rw [hv, id_app, hc, eq_code]
     split
@@ -455,8 +455,8 @@ theorem probe_bound {x : Behavior} {z : Completion} (hz : ¬ TOP ≤ z)
       rw [hv, id_app, hc, execute] at hx
       exact .inr ⟨rfl, ((Completion.embed_le_iff _ _).mpr (Behavior.rawBoox_extensive _)).trans hx⟩
     next => exact .inl rfl
-  · have hv : ap (valid S) x = Top.top := by
-      rw [valid, Behavior.comp_apply, Completion.embedding.injective ht, test_top (nonBin_sum l r)]
+  · have hv : ap (TESTCODE S) x = Top.top := by
+      rw [TESTCODE, Behavior.comp_apply, Completion.embedding.injective ht, test_top (nonBin_sum l r)]
     rw [hv, Behavior.top_apply, Behavior.rawBoox_top] at hx
     exact (hz hx).elim
 
@@ -473,9 +473,9 @@ private theorem pairCheck_apply (p q x y : Behavior) :
 
 open Classical in
 theorem fork_iff (t u : CodeTerm S) :
-    embed (box (Algebra.pair t.code u.code)) ≤ ME S ↔
-      embed (box t.code) ≤ M S ∨ embed (box u.code) ≤ M S := by
-  rw [me_eq]
+    embed (box (Algebra.pair t.code u.code)) ≤ QWIN S ↔
+      embed (box t.code) ≤ WIN S ∨ embed (box u.code) ≤ WIN S := by
+  rw [qwin_eq]
   constructor
   · intro h
     rw [game_eq] at h
@@ -500,29 +500,29 @@ theorem fork_iff (t u : CodeTerm S) :
         Completion.embed_le_iff] at hh
       exact idB_ne_bot (le_antisymm hh _root_.bot_le)
     rcases helim with ⟨x, hx, hp⟩ | ⟨x, hx, hp⟩
-    · exact .inl ((game_eval l r t).mpr (me_eq l r ▸ ((probe_bound l r (proper_bound l r) hx t).resolve_left hp).2))
-    · exact .inr ((game_eval l r u).mpr (me_eq l r ▸ ((probe_bound l r (proper_bound l r) hx u).resolve_left hp).2))
+    · exact .inl ((game_eval l r t).mpr (qwin_eq l r ▸ ((probe_bound l r (proper_bound l r) hx t).resolve_left hp).2))
+    · exact .inr ((game_eval l r u).mpr (qwin_eq l r ▸ ((probe_bound l r (proper_bound l r) hx u).resolve_left hp).2))
   · have h := (choice_le l r (won l r) _).mp le_rfl
     intro hh
     rw [game_eq]
     rcases hh with ht | hu
     · have hbox : embed (box t.code) = app BOX (embed t.code) := (Completion.app_embed _ _).symm
-      rw [hbox, boxed, me_eq, Completion.app_embed] at ht
+      rw [hbox, boxed, qwin_eq, Completion.app_embed] at ht
       exact (h _ ht u).1
     · have hbox : embed (box u.code) = app BOX (embed u.code) := (Completion.app_embed _ _).symm
-      rw [hbox, boxed, me_eq, Completion.app_embed] at hu
+      rw [hbox, boxed, qwin_eq, Completion.app_embed] at hu
       exact (h _ hu t).2
 
 open Classical in
 theorem game_readout (t : CodeTerm S) :
-    app (M S) (embed (ap (matchTree S) t.code)) =
-      if embed (box t.code) ≤ M S then I else BOT := by
+    app (WIN S) (embed (ap (matchTree S) t.code)) =
+      if embed (box t.code) ≤ WIN S then I else BOT := by
   apply le_antisymm
   · conv_lhs => rw [game_eq, enumeration_apply]
     refine iSup_le fun x => iSup_le fun hx => ?_
     rcases probe_bound l r (proper_bound l r) hx t with hb | ⟨hi, ht⟩
     · rw [hb]; exact Completion.embed_bot_le _
-    · rw [hi, ite_eq_left ((game_eval l r t).mpr (me_eq l r ▸ ht))]
+    · rw [hi, ite_eq_left ((game_eval l r t).mpr (qwin_eq l r ▸ ht))]
   · split
     next h =>
       have hh := Completion.app_mono h (le_refl (embed (ap (matchTree S) t.code)))
@@ -530,9 +530,9 @@ theorem game_readout (t : CodeTerm S) :
     next => exact Completion.embed_bot_le _
 
 open Classical in
-theorem ask_code (t : CodeTerm S) :
-    app (ask S) (embed t.code) = if embed (box t.code) ≤ M S then I else BOT := by
-  rw [ask, query_apply, Completion.app_embed, valid_code, Completion.app_embed,
+theorem testwin_code (t : CodeTerm S) :
+    app (TESTWIN S) (embed t.code) = if embed (box t.code) ≤ WIN S then I else BOT := by
+  rw [TESTWIN, query_apply, Completion.app_embed, testcode_val_pure, Completion.app_embed,
     game_readout, Completion.identity_apply]
   split_ifs <;> rw [Completion.app_embed]
   · exact congrArg embed ((TestingLogic.rawSemi_fixed_iff _).mpr (.inr (.inl rfl)))
@@ -544,7 +544,7 @@ theorem step_eq_comp : STEP' = comp BOOX RUN' := by
   rw [step, Completed.comp_embed]
 
 theorem run_eq_subs :
-    RUN' = app (app (embed (Algebra.denote .s)) VALID') (comp EVAL' CODE') := by
+    RUN' = app (app (embed (Algebra.denote .s)) TESTCODE') (comp EVAL' CODE') := by
   rw [Completed.comp_embed, Completion.app_embed, Completion.app_embed]
   congr 1
   apply Behavior.ext; intro x
@@ -552,42 +552,42 @@ theorem run_eq_subs :
     ap (Algebra.comp (eval S) (CODE S)) x from (Behavior.comp_apply _ _ _).symm]
   exact (Algebra.s_apply (D := Behavior) _ _ _).symm
 
-theorem additive_win : additive (M S) := by
+theorem additive_win : additive (WIN S) := by
   rw [game_eq]
   exact (enumeration_additive _).2
 
-theorem win_bot : app (M S) BOT = BOT := by
+theorem win_bot : app (WIN S) BOT = BOT := by
   rw [game_eq]
   exact (enumeration_additive _).1
 
-theorem me_boox : app BOOX (ME S) = ME S := by
+theorem boox_qwin : app BOOX (QWIN S) = QWIN S := by
   apply le_antisymm
-  · rw [me_eq, game_eq]
+  · rw [qwin_eq, game_eq]
     exact choice_boox l r _
-  · generalize ME S = y
+  · generalize QWIN S = y
     approximate_completion
     exact Behavior.rawBoox_extensive _
 
-theorem me_additive_full : Completion.Additive (ME S) := by
-  have h : ME S = enumeration (fun a => embed (box a) ≤ ME S) := by
+theorem qwin_additive_full : Completion.Additive (QWIN S) := by
+  have h : QWIN S = enumeration (fun a => embed (box a) ≤ QWIN S) := by
     refine le_antisymm ?_ (enumeration_le.mpr fun _ ha => ha)
-    conv_lhs => rw [← me_boox l r, ← Completion.iSup_embed_below (ME S)]
-    rw [Completion.app_directed_embed _ (Completion.below_directed (ME S))]
+    conv_lhs => rw [← boox_qwin l r, ← Completion.iSup_embed_below (QWIN S)]
+    rw [Completion.app_directed_embed _ (Completion.below_directed (QWIN S))]
     refine iSup_le fun a => ?_
     rw [Completion.app_embed]
     refine Completion.boox_le ?_ fun b hb => ?_
     · intro he
-      exact proper_bound l r (me_eq l r ▸ ((congrArg embed he).ge.trans
-        ((Completion.embed_app_le le_rfl a.property).trans_eq (me_boox l r))))
+      exact proper_bound l r (qwin_eq l r ▸ ((congrArg embed he).ge.trans
+        ((Completion.embed_app_le le_rfl a.property).trans_eq (boox_qwin l r))))
     · exact le_iSup_of_le b (le_iSup_of_le (((Completion.embed_le_iff _ _).mpr hb).trans
-        ((Completion.embed_app_le le_rfl a.property).trans_eq (me_boox l r))) le_rfl)
+        ((Completion.embed_app_le le_rfl a.property).trans_eq (boox_qwin l r))) le_rfl)
   rw [h]
   exact enumeration_additive _
 
-theorem additive_qwin : additive (ME S) := (me_additive_full l r).2
-theorem qwin_bot : app (ME S) BOT = BOT := (me_additive_full l r).1
+theorem additive_qwin : additive (QWIN S) := (qwin_additive_full l r).2
+theorem qwin_bot : app (QWIN S) BOT = BOT := (qwin_additive_full l r).1
 
-theorem boox_win : app BOOX (M S) = M S := by
+theorem boox_win : app BOOX (WIN S) = WIN S := by
   apply le_antisymm
   · rw [game_eq]
     have ha := Completion.additive_embed Behavior.rawBoox_bot Behavior.rawBoox_preservesJoin
@@ -595,18 +595,18 @@ theorem boox_win : app BOOX (M S) = M S := by
     intro x hx
     rw [← ha.adjunction, Completion.app_embed, Behavior.rawBoox_box]
     exact le_iSup_of_le x (le_iSup_of_le hx le_rfl)
-  · generalize M S = y
+  · generalize WIN S = y
     approximate_completion
     exact Behavior.rawBoox_extensive _
 
-theorem not_top_le_qwin : ¬ TOP ≤ ME S := me_eq l r ▸ proper_bound l r
+theorem not_top_le_qwin : ¬ TOP ≤ QWIN S := qwin_eq l r ▸ proper_bound l r
 
-theorem win_step_le_qwin : app (M S) STEP' ≤ ME S := by
-  have h := (game_rule l r (M S)).mp le_rfl
+theorem win_step_le_qwin : app (WIN S) STEP' ≤ QWIN S := by
+  have h := (game_rule l r (WIN S)).mp le_rfl
   rwa [boox_win] at h
 
 theorem run_eq (x : Completion) :
-    app RUN' x = app (app VALID' x) (app EVAL' (app CODE' x)) := by
+    app RUN' x = app (app TESTCODE' x) (app EVAL' (app CODE' x)) := by
   approximate_completion
   exact runCode_apply S _
 
@@ -617,23 +617,23 @@ theorem step_apply (x : Completion) : app STEP' x = app BOOX (app RUN' x) := by
 theorem step_code (x : Completion) : app STEP' (app CODE' x) = app STEP' x := by
   rw [step_apply, step_apply, run_eq, run_eq, valid_apply, valid_apply, idem]
 
-theorem ask_code_cast (x : Completion) : app (ask S) (app CODE' x) = app (ask S) x := by
+theorem testwin_code_cast (x : Completion) : app (TESTWIN S) (app CODE' x) = app (TESTWIN S) x := by
   have hm : app (embed (matchTree S)) (app CODE' x) = app (embed (matchTree S)) x := by
     approximate_completion
     apply Behavior.ext; intro y
     rw [matchTree_apply, matchTree_apply,
       show ∀ a, ap (CODE S) (ap (CODE S) a) = ap (CODE S) a from
         (data (nonBin_sum l r)).isClosure.idempotent]
-  rw [ask, query_apply, query_apply, testcode_code, hm]
+  rw [TESTWIN, query_apply, query_apply, testcode_code, hm]
 
-theorem win_comp_code (x : Completion) : app (M S) (comp x CODE') = app (M S) x := by
+theorem win_comp_code (x : Completion) : app (WIN S) (comp x CODE') = app (WIN S) x := by
   apply le_antisymm
   · conv_lhs => rw [game_eq, Completion.enumeration_callback]
     refine iSup_le fun a => iSup_le fun ha => ?_
-    have h : app BOX (embed a) ≤ M S := by
+    have h : app BOX (embed a) ≤ WIN S := by
       rw [Completion.app_embed, game_eq]
       exact le_iSup_of_le a (le_iSup_of_le ha le_rfl)
-    have hc : app BOX (app CODE' (embed a)) ≤ M S := by
+    have hc : app BOX (app CODE' (embed a)) ≤ WIN S := by
       rwa [boxed, step_code, ← boxed]
     rw [Completion.comp_apply, ← Completion.box_eval]
     exact Completion.app_mono hc le_rfl
@@ -642,34 +642,34 @@ theorem win_comp_code (x : Completion) : app (M S) (comp x CODE') = app (M S) x 
     rw [Completion.comp_apply]
     exact Completion.app_mono le_rfl (extensive l r _)
 
-theorem partial_input {x : Completion} (h : app VALID' x = BOT) :
-    app STEP' x = BOT ∧ app (ask S) x = BOT := by
+theorem partial_input {x : Completion} (h : app TESTCODE' x = BOT) :
+    app STEP' x = BOT ∧ app (TESTWIN S) x = BOT := by
   constructor
   · rw [step_apply, run_eq, h, Completion.bot_apply, Completion.app_embed, Behavior.rawBoox_bot]
-  · rw [ask, query_apply, h, Completion.bot_apply, Completion.app_embed,
+  · rw [TESTWIN, query_apply, h, Completion.bot_apply, Completion.app_embed,
       (TestingLogic.rawSemi_fixed_iff _).mpr (.inl rfl)]
 
 theorem rejected {x : Completion} (h : app CODE' x = TOP) :
-    app STEP' x = TOP ∧ app (ask S) x = TOP := by
+    app STEP' x = TOP ∧ app (TESTWIN S) x = TOP := by
   have hv := (error_iff l r x).mpr h
   constructor
   · rw [step_apply, run_eq, hv, Completion.top_apply, Completion.app_embed, Behavior.rawBoox_top]
-  · rw [ask, query_apply, hv, Completion.top_apply, Completion.app_embed,
+  · rw [TESTWIN, query_apply, hv, Completion.top_apply, Completion.app_embed,
       (TestingLogic.rawSemi_fixed_iff _).mpr (.inr (.inr rfl))]
 
 theorem step_bot : app STEP' BOT = BOT := (partial_input l r (testcode_bot l r)).1
-theorem testwin_bot : app (ask S) BOT = BOT := (partial_input l r (testcode_bot l r)).2
+theorem testwin_bot : app (TESTWIN S) BOT = BOT := (partial_input l r (testcode_bot l r)).2
 
-theorem semi_testwin (x : Completion) : app SEMI (app (ask S) x) = app (ask S) x := by
-  rw [ask, query_apply]
+theorem semi_testwin (x : Completion) : app SEMI (app (TESTWIN S) x) = app (TESTWIN S) x := by
+  rw [TESTWIN, query_apply]
   approximate_completion
   exact TestingLogic.isClosure_rawSemi.idempotent _
 
-theorem testwin_le_testcode (x : Completion) : app (ask S) x ≤ app VALID' x := by
+theorem testwin_le_testcode (x : Completion) : app (TESTWIN S) x ≤ app TESTCODE' x := by
   rcases cases_code l r x with hb | ⟨t, ht⟩ | htop
   · rw [(partial_input l r hb).2, hb]
-  · have hv : app VALID' x = I := (passing l r x).mpr ⟨t, ht⟩
-    rw [← ask_code_cast, ht, ask_code, hv]
+  · have hv : app TESTCODE' x = I := (passing l r x).mpr ⟨t, ht⟩
+    rw [← testwin_code_cast, ht, testwin_code, hv]
     split_ifs
     · exact le_rfl
     · exact Completion.embed_bot_le _
@@ -692,18 +692,18 @@ theorem step_eq_top_of_run_not_le_box_top (x : Completion)
     exact (Completion.embed_le_iff _ _).mpr
       (Behavior.app_mono (le_refl (Algebra.denote Term.box)) _root_.le_top)
 
-theorem win_le_env : M S ≤ app BOX ENV' := by
+theorem win_le_env : WIN S ≤ app BOX ENV' := by
   rw [game_eq, enumeration_le]
   intro a ha
   have h : embed a ≤ ENV' := by
     by_contra hn
     exact not_top_le_qwin l r (((rejected l r (reject_outside l r hn)).1.symm.trans_le
-      (by rw [Completion.app_embed, me_eq]; exact ha)))
+      (by rw [Completion.app_embed, qwin_eq]; exact ha)))
   rw [Completion.app_embed]
   exact (Completion.embed_le_iff _ _).mpr (Behavior.app_mono le_rfl ((Completion.embed_le_iff _ _).mp h))
 
-theorem qwin_le_env : ME S ≤ app BOX (app (app PAIR ENV') ENV') := by
-  rw [me_eq, game_eq, choice_le]
+theorem qwin_le_env : QWIN S ≤ app BOX (app (app PAIR ENV') ENV') := by
+  rw [qwin_eq, game_eq, choice_le]
   have hw := win_le_env l r
   intro x hx t
   have hxenv : x ≤ envelope := by
@@ -720,8 +720,8 @@ theorem qwin_le_env : ME S ≤ app BOX (app (app PAIR ENV') ENV') := by
     by_contra hn
     have htop := reject_outside l r (x := embed t.code) (by rwa [Completion.embed_le_iff])
     rw [Completion.app_embed, cast_code] at htop
-    have hv := valid_code l r t
-    rw [valid, Behavior.comp_apply, cast_code, Completion.embedding.injective htop,
+    have hv := testcode_val_pure l r t
+    rw [TESTCODE, Behavior.comp_apply, cast_code, Completion.embedding.injective htop,
       test_top (nonBin_sum l r)] at hv
     exact TestingLogic.Verdict.identity_ne_top hv.symm
   rw [Completion.app_embed, Completion.app_embed, Completion.app_embed]
@@ -729,12 +729,12 @@ theorem qwin_le_env : ME S ≤ app BOX (app (app PAIR ENV') ENV') := by
     (Behavior.app_mono le_rfl (Behavior.app_mono (Behavior.app_mono le_rfl ‹_›) ‹_›))
 
 theorem membership (x : Completion) :
-    app BOX x ≤ M S ↔ app (ask S) x = app VALID' x ∧ app (ask S) x ≤ I := by
+    app BOX x ≤ WIN S ↔ app (TESTWIN S) x = app TESTCODE' x ∧ app (TESTWIN S) x ≤ I := by
   rcases cases_code l r x with hb | ⟨t, ht⟩ | htop
   · rw [boxed, (partial_input l r hb).1, (partial_input l r hb).2, hb]
     exact ⟨fun _ => ⟨rfl, Completion.embed_bot_le _⟩, fun _ => Completion.embed_bot_le _⟩
-  · have hv : app VALID' x = I := (passing l r x).mpr ⟨t, ht⟩
-    rw [boxed, ← step_code, ht, ← boxed, ← ask_code_cast, ht, ask_code, hv]
+  · have hv : app TESTCODE' x = I := (passing l r x).mpr ⟨t, ht⟩
+    rw [boxed, ← step_code, ht, ← boxed, ← testwin_code_cast, ht, testwin_code, hv]
     split_ifs with h
     · have hbox : embed (box t.code) = app BOX (embed t.code) := (Completion.app_embed _ _).symm
       rw [hbox] at h
@@ -747,49 +747,49 @@ theorem membership (x : Completion) :
     refine ⟨fun h => (not_top_le_qwin l r h).elim, fun ⟨_, hle⟩ => ?_⟩
     exact (TestingLogic.Verdict.identity_ne_top (le_antisymm le_top ((Completion.embed_le_iff _ _).mp hle))).elim
 
-theorem testwin_eq_testcode_of_box_le_win (x : Completion) (h : app BOX x ≤ M S) :
-    app (ask S) x = app VALID' x := ((membership l r x).mp h).1
+theorem testwin_eq_testcode_of_box_le_win (x : Completion) (h : app BOX x ≤ WIN S) :
+    app (TESTWIN S) x = app TESTCODE' x := ((membership l r x).mp h).1
 
-theorem testwin_le_identity_of_box_le_win (x : Completion) (h : app BOX x ≤ M S) :
-    app (ask S) x ≤ I := ((membership l r x).mp h).2
+theorem testwin_le_identity_of_box_le_win (x : Completion) (h : app BOX x ≤ WIN S) :
+    app (TESTWIN S) x ≤ I := ((membership l r x).mp h).2
 
 theorem box_le_win_of_testwin (x : Completion)
-    (h1 : app VALID' x ≤ app (ask S) x) (h2 : app (ask S) x ≤ I) : app BOX x ≤ M S :=
+    (h1 : app TESTCODE' x ≤ app (TESTWIN S) x) (h2 : app (TESTWIN S) x ≤ I) : app BOX x ≤ WIN S :=
   (membership l r x).mpr ⟨le_antisymm (testwin_le_testcode l r x) h1, h2⟩
 
 theorem choice_le_join (x y : Completion)
-    (hcx : app CODE' x = x) (hvx : app VALID' x = I)
-    (hcy : app CODE' y = y) (hvy : app VALID' y = I)
-    (hp : app BOX (app (app PAIR x) y) ≤ ME S) :
-    I ≤ app (ask S) x ⊔ app (ask S) y := by
+    (hcx : app CODE' x = x) (hvx : app TESTCODE' x = I)
+    (hcy : app CODE' y = y) (hvy : app TESTCODE' y = I)
+    (hp : app BOX (app (app PAIR x) y) ≤ QWIN S) :
+    I ≤ app (TESTWIN S) x ⊔ app (TESTWIN S) y := by
   obtain ⟨t, rfl⟩ := canonical_of_fixed_valid l r hcx hvx
   obtain ⟨u, rfl⟩ := canonical_of_fixed_valid l r hcy hvy
   rw [Completion.app_embed, Completion.app_embed, Completion.app_embed] at hp
   rcases (fork_iff l r t u).mp hp with ht | hu
-  · rw [ask_code, ite_eq_left ht]; exact le_sup_left
-  · rw [ask_code, ask_code, ite_eq_left hu]; exact le_sup_right
+  · rw [testwin_code, ite_eq_left ht]; exact le_sup_left
+  · rw [testwin_code, testwin_code, ite_eq_left hu]; exact le_sup_right
 
 theorem pair_le_qwin_of_join (x y : Completion)
-    (hcx : app CODE' x = x) (hvx : app VALID' x = I)
-    (hcy : app CODE' y = y) (hvy : app VALID' y = I)
-    (hj : I ≤ app (ask S) x ⊔ app (ask S) y) :
-    app BOX (app (app PAIR x) y) ≤ ME S := by
+    (hcx : app CODE' x = x) (hvx : app TESTCODE' x = I)
+    (hcy : app CODE' y = y) (hvy : app TESTCODE' y = I)
+    (hj : I ≤ app (TESTWIN S) x ⊔ app (TESTWIN S) y) :
+    app BOX (app (app PAIR x) y) ≤ QWIN S := by
   obtain ⟨t, rfl⟩ := canonical_of_fixed_valid l r hcx hvx
   obtain ⟨u, rfl⟩ := canonical_of_fixed_valid l r hcy hvy
   rw [Completion.app_embed, Completion.app_embed, Completion.app_embed]
   refine (fork_iff l r t u).mpr ?_
   by_contra h
   push Not at h
-  rw [ask_code, ask_code, ite_eq_right h.1, ite_eq_right h.2, sup_idem] at hj
+  rw [testwin_code, testwin_code, ite_eq_right h.1, ite_eq_right h.2, sup_idem] at hj
   exact idB_ne_bot (le_bot_iff.mp ((Completion.embed_le_iff _ _).mp hj))
 
 theorem testwin_join_val (t u w : CodeTerm S) (hd : w.denote = t.denote ⊔ u.denote) :
-    app (ask S) (embed w.code) = app (app (ask S) (embed t.code)) (app (ask S) (embed u.code)) := by
-  have hiff : embed (box w.code) ≤ M S ↔
-      embed (box t.code) ≤ M S ∧ embed (box u.code) ≤ M S := by
+    app (TESTWIN S) (embed w.code) = app (app (TESTWIN S) (embed t.code)) (app (TESTWIN S) (embed u.code)) := by
+  have hiff : embed (box w.code) ≤ WIN S ↔
+      embed (box t.code) ≤ WIN S ∧ embed (box u.code) ≤ WIN S := by
     rw [game_eval, game_eval, game_eval, hd, Completion.embed_sup, sup_le_iff]
-  rw [ask_code, ask_code, ask_code]
-  by_cases ht : embed (box t.code) ≤ M S <;> by_cases hu : embed (box u.code) ≤ M S
+  rw [testwin_code, testwin_code, testwin_code]
+  by_cases ht : embed (box t.code) ≤ WIN S <;> by_cases hu : embed (box u.code) ≤ WIN S
   · simp [hiff, ht, hu, Completion.identity_apply]
   · simp [hiff, ht, hu, Completion.identity_apply]
   · simp [hiff, ht, hu, Completion.bot_apply]
