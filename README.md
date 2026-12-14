@@ -59,6 +59,8 @@ and open tasks ([todo.md](doc/todo.md))—is indexed in the generated
 The [stochastic angelic search theory](doc/angelic-search.md) connects
 head rollouts to contextual solvability and gives quantitative bounds for
 decision guidance, universal restarts, and shared rejection memoization.
+[Active inference](doc/active-agent.md) connects cached rollouts to noisy
+pooled questions, Bayesian updates and posterior sampling on finite supports.
 
 ## Calculus and semantic scope
 

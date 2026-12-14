@@ -217,5 +217,90 @@ theorem separation (t : Term) (q : Oracle Config) :
   obtain ⟨u, hu, hn, he⟩ := raw_lower us seen h
   exact ⟨u, hu, hn, dead_refutes u, he⟩
 
+/-- Each uncached alternative contributes one independent fair decision. -/
+theorem fair_trial (us : List Code) (seen : Finset Code) :
+    success (memoStep headStep (mask fun u => decide (u ∈ seen))) fairOracle
+      (3 * us.length + 1) (query us, []) =
+    (1 / 2 : ℝ) ^ (us.filter fun u => decide (u ∉ seen)).length := by
+  induction us with
+  | nil => simp [query, success, memoStep, headStep]
+  | cons u us ih =>
+    let p := fun v => decide (v ∈ seen)
+    rw [List.length_cons, show 3 * (us.length + 1) + 1 = 3 * us.length + 1 + 3 by omega]
+    change success (memoStep headStep (mask p)) fairOracle (3 * us.length + 1 + 1)
+      (Code.j, [dead u, query us]) = _
+    have hz : success (memoStep headStep (mask p)) fairOracle (3 * us.length + 1)
+        (dead u, []) = 0 := by
+      have hr : Refutes (memoStep headStep (mask p)) (dead u, []) 4 :=
+        .forced rfl (.forced rfl (.forced rfl (.reject rfl)))
+      exact hr.success_eq_zero _ _
+    rw [success]
+    simp only [memoStep, headStep, mask_query, show mask p (dead u, []) = p u from rfl]
+    by_cases h : u ∈ seen
+    · simpa [p, h] using ih
+    · have hp : p u = false := by simp [p, h]
+      simp only [hp, hz, mul_zero, zero_add]
+      rw [show success (memoStep headStep (mask p)) fairOracle (3 * us.length + 1)
+        (query us, []) = _ from ih]
+      simp [h, pow_succ', fairOracle]
+      ring
+
+/-- Even if every failed trial adds a distinct key, at least half the
+probability survives the first N - 1 trials for N distinct alternatives.
+The table on trial j can be any table of size at most j. -/
+theorem fair_survival (t : Term) (cache : ℕ → Finset Code) (hc : ∀ j, (cache j).card ≤ j)
+    (n : ℕ) (hn : n < 2 ^ t.asymJCount) :
+    let us := payloads t
+    1 / 2 ≤ ∏ j ∈ Finset.range n, (1 - success
+      (memoStep headStep (mask fun u => decide (u ∈ cache j))) fairOracle
+      (3 * us.length + 1) (query us, [])) := by
+  intro us
+  let N := 2 ^ t.asymJCount
+  let d := fun j => (us.filter fun u => decide (u ∉ cache j)).length
+  have hd (j) : N ≤ d j + j := by
+    have hsub : us.toFinset ⊆ (us.filter fun u => decide (u ∉ cache j)).toFinset ∪ cache j := by
+      intro u hu
+      by_cases h : u ∈ cache j
+      · exact Finset.mem_union_right _ h
+      · exact Finset.mem_union_left _ (by simpa [h] using hu)
+    exact (payloads_card t).symm.le.trans ((Finset.card_le_card hsub).trans
+      ((Finset.card_union_le _ _).trans (Nat.add_le_add (List.toFinset_card_le _) (hc j))))
+  simp_rw [fair_trial]
+  have hprod (k : ℕ) (hk : k ≤ N) :
+      1 - (1 / 2 : ℝ) ^ (N - k) ≤ ∏ j ∈ Finset.range k, (1 - (1 / 2 : ℝ) ^ d j) := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [Finset.prod_range_succ]
+      have hl : (1 / 2 : ℝ) ^ d k ≤ (1 / 2 : ℝ) ^ (N - k) :=
+        pow_le_pow_of_le_one (by norm_num) (by norm_num) (by have := hd k; omega)
+      have hp : 0 ≤ 1 - (1 / 2 : ℝ) ^ (N - k) :=
+        sub_nonneg.mpr (pow_le_one₀ (by norm_num) (by norm_num))
+      apply le_trans _ (mul_le_mul (ih (by omega)) (sub_le_sub_left hl 1)
+        hp (hp.trans (ih (by omega))))
+      rw [show N - k = N - (k + 1) + 1 by omega, pow_succ]
+      nlinarith [sq_nonneg ((1 / 2 : ℝ) ^ (N - (k + 1)))]
+  have hn' : n < N := hn
+  apply le_trans _ (hprod n hn'.le)
+  have h : (1 / 2 : ℝ) ^ (N - n) ≤ (1 / 2 : ℝ) ^ 1 :=
+    pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
+  linarith
+
+/-- The tail sum defining expected attempts is at least half the number
+of distinct payloads for every such syntactic cache schedule. -/
+theorem fair_attempts (t : Term) (cache : ℕ → Finset Code) (hc : ∀ j, (cache j).card ≤ j) :
+    let us := payloads t
+    ENNReal.ofReal ((2 : ℝ) ^ t.asymJCount / 2) ≤ adaptiveAttempts (fun j =>
+      success (memoStep headStep (mask fun u => decide (u ∈ cache j))) fairOracle
+        (3 * us.length + 1) (query us, [])) := by
+  intro us
+  unfold adaptiveAttempts
+  apply le_trans _ (ENNReal.sum_le_tsum (Finset.range (2 ^ t.asymJCount)))
+  have he : (2 : ℝ) ^ t.asymJCount / 2 =
+      ∑ _ ∈ Finset.range (2 ^ t.asymJCount), (1 / 2 : ℝ) := by simp [div_eq_mul_inv]
+  rw [he, ENNReal.ofReal_sum_of_nonneg (fun _ _ => by norm_num)]
+  exact Finset.sum_le_sum fun j hj =>
+    ENNReal.ofReal_le_ofReal (fair_survival t cache hc j (Finset.mem_range.mp hj))
+
 end Spine
 end Hstar.Angelic

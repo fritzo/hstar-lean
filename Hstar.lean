@@ -166,6 +166,7 @@ public import Hstar.DefinableClosure
 public import Hstar.DeflationCore
 public import Hstar.DeflationJoin
 public import Hstar.DependentTypeClosure
+public import Hstar.Diffusion.ActiveAgent
 public import Hstar.Diffusion.AffineSelectors
 public import Hstar.Diffusion.AngelicGeometry
 public import Hstar.Diffusion.AngelicTempering
@@ -193,6 +194,7 @@ public import Hstar.Diffusion.LeafEdit
 public import Hstar.Diffusion.LeafWalk
 public import Hstar.Diffusion.LevinCoding
 public import Hstar.Diffusion.NoisyProbeDesign
+public import Hstar.Diffusion.NoisyRounds
 public import Hstar.Diffusion.NonBacktrackingRefresh
 public import Hstar.Diffusion.ObservationalKernel
 public import Hstar.Diffusion.PCFG

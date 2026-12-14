@@ -221,8 +221,15 @@ four-inspection rejection. Starting empty and adding only the rejected
 key each time therefore costs at least 2^m failures. Recognizing all these
 wrappers as one class after the first failure gives probability one on
 the retry under any oracle. This counts trials. The explicit query and
-the successful traversal both have size at least 2^m. The bound says
-nothing about expected trials under arbitrary guidance.
+the successful traversal both have size at least 2^m.
+
+For fair choices, `Spine.fair_trial` charges a factor of one half per
+uncached alternative. Suppose that after **j** failures the table has
+at most **j** entries, starting empty. By `Spine.fair_survival`, the
+first 2^m − 1 trials all fail with probability at least one half.
+`Spine.fair_attempts` therefore bounds the expected number of trials from
+below by 2^m / 2. This applies to the stated table schedules and fuel
+deadline. An oracle that always chooses right can win immediately.
 
 Review with `lake build Hstar.Angelic.EGraphQuotient` and
 `lake env leanchecker --fresh Hstar.Angelic.EGraphQuotient`.

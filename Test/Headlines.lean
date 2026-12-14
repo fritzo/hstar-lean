@@ -958,6 +958,23 @@ info: 'Hstar.Angelic.Spine.separation' depends on axioms: [propext, Classical.ch
 #guard_msgs in
 #print axioms Hstar.Angelic.Spine.separation
 /--
+info: Hstar.Angelic.Spine.fair_attempts : ∀ (t : Hstar.Term) (cache : ℕ → Finset Hstar.Observation.Code),
+  (∀ (j : ℕ), (cache j).card ≤ j) →
+    have us := Hstar.Angelic.Spine.payloads t;
+    ENNReal.ofReal (2 ^ t.asymJCount / 2) ≤
+      Hstar.Angelic.adaptiveAttempts fun j =>
+        Hstar.Angelic.success
+          (Hstar.Angelic.memoStep Hstar.Angelic.headStep (Hstar.Angelic.Spine.mask fun u => decide (u ∈ cache j)))
+          Hstar.Angelic.fairOracle (3 * us.length + 1) (Hstar.Angelic.Spine.query us, [])
+-/
+#guard_msgs in
+#check @Hstar.Angelic.Spine.fair_attempts
+/--
+info: 'Hstar.Angelic.Spine.fair_attempts' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.Spine.fair_attempts
+/--
 info: @Hstar.Angelic.success_le_memoStep : ∀ {σ : Type u_1} {step : σ → Hstar.Angelic.Step σ} {q : Hstar.Angelic.Oracle σ},
   q.FullSupport →
     ∀ {cached : σ → Bool},
@@ -1155,6 +1172,142 @@ info: 'Hstar.Diffusion.NoisyProbeDesign.noisy_unpooled_ratio_tendsto_zero' depen
 -/
 #guard_msgs in
 #print axioms Hstar.Diffusion.NoisyProbeDesign.noisy_unpooled_ratio_tendsto_zero
+/--
+info: Hstar.Diffusion.NoisyProbeDesign.selective : ∀ (i j : ℕ),
+  Hstar.Observation.Behavior.lhsAccepts (Hstar.Observation.Behavior.nestedPairProbe i)
+      (Hstar.Diffusion.NoisyProbeDesign.marker j) ↔
+    i = j
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.NoisyProbeDesign.selective
+/--
+info: 'Hstar.Diffusion.NoisyProbeDesign.selective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.NoisyProbeDesign.selective
+/--
+info: @Hstar.Diffusion.NoisyProbeDesign.pooled_rounds : ∀ {H : Type u_1} [inst : Fintype H] [inst_1 : DecidableEq H]
+  (beh : H → Hstar.Observation.Behavior) (test : H → Hstar.Term),
+  (∀ (i j : H), Hstar.Observation.Behavior.lhsAccepts (test i) (beh j) ↔ i = j) →
+    ∀ [Nonempty H] {ε δ : ℝ},
+      0 < ε →
+        ε < 1 / 2 →
+          0 < δ →
+            ∀ (n : ℕ),
+              2 * Real.log ↑(Fintype.card H) - Real.log δ ≤ -↑n * Real.log (Hstar.Diffusion.NoisyProbeDesign.rate ε) →
+                ∃ p,
+                  Hstar.Diffusion.NoisyProbeDesign.Policy.Uses test p ∧
+                    ∀ (i : H), Hstar.Diffusion.NoisyProbeDesign.Policy.err beh ε p i ≤ δ
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.NoisyProbeDesign.pooled_rounds
+/--
+info: 'Hstar.Diffusion.NoisyProbeDesign.pooled_rounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.NoisyProbeDesign.pooled_rounds
+/--
+info: @Hstar.Diffusion.NoisyProbeDesign.passive_rounds : ∀ {H : Type u_1} [inst : Fintype H] [inst_1 : DecidableEq H]
+  (beh : H → Hstar.Observation.Behavior) (test : H → Hstar.Term),
+  (∀ (i j : H), Hstar.Observation.Behavior.lhsAccepts (test i) (beh j) ↔ i = j) →
+    ∀ {ε : ℝ},
+      0 < ε →
+        ε < 1 / 2 →
+          ∀ {n : ℕ} (p : Hstar.Diffusion.NoisyProbeDesign.Policy H n) (xs : List H),
+            Hstar.Diffusion.NoisyProbeDesign.Policy.Passive test p xs →
+              (∀ (i : H), Hstar.Diffusion.NoisyProbeDesign.Policy.err beh ε p i < 1 / 2) → Fintype.card H ≤ n + 1
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.NoisyProbeDesign.passive_rounds
+/--
+info: 'Hstar.Diffusion.NoisyProbeDesign.passive_rounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.NoisyProbeDesign.passive_rounds
+/--
+info: @Hstar.Diffusion.ActiveAgent.listener : ∀ {H : Type u_1} [inst : Fintype H] (beh : H → Hstar.Observation.Behavior)
+  (ε : ℝ) (cs : List Hstar.Term) (π : H → ℝ),
+  Hstar.Diffusion.ActiveAgent.Law π →
+    ∀ (y : Bool),
+      Hstar.Diffusion.NoisyProbeDesign.posterior beh π ε (1 - ε) (Hstar.Observation.Behavior.probePool cs) y = fun i =>
+        Hstar.Diffusion.PragmaticScaling.scaledListener
+          (fun j z => Hstar.Diffusion.NoisyProbeDesign.likelihood beh ε cs z j) (fun j => Real.log (π j)) i y
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.ActiveAgent.listener
+/--
+info: 'Hstar.Diffusion.ActiveAgent.listener' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.ActiveAgent.listener
+/--
+info: @Hstar.Diffusion.ActiveAgent.experiment : ∀ {α : Type u_1} {H : Type u_2} [inst : Fintype α] [inst_1 : Nonempty α]
+  [inst_2 : Fintype H] {n : ℕ} (G : Hstar.Diffusion.GrammarWeights) (read : α ↪ Hstar.Term) (q : α → H)
+  (hq : Function.Surjective q) (beh : H → Hstar.Observation.Behavior) {ε : ℝ},
+  0 < ε →
+    ε < 1 / 2 →
+      ∀ (ctl : Hstar.Diffusion.ActiveAgent.Controller H n) {π : H → ℝ},
+        Hstar.Diffusion.ActiveAgent.Law π →
+          ∀ (m : Hstar.Diffusion.ActiveAgent.Memory) (cs : List Hstar.Term),
+            Hstar.Diffusion.ActiveAgent.Experiment G read q hq beh ε ctl π m cs
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.ActiveAgent.experiment
+/--
+info: 'Hstar.Diffusion.ActiveAgent.experiment' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.ActiveAgent.experiment
+/--
+info: @Hstar.Diffusion.ActiveAgent.activeAgent : ∀ {α : Type u_1} {H : Type u_2} [inst : Fintype α] [inst_1 : Nonempty α]
+  [inst_2 : Fintype H] {n : ℕ} (G : Hstar.Diffusion.GrammarWeights) (read : α ↪ Hstar.Term) (q : α → H)
+  (hq : Function.Surjective q) (beh : H → Hstar.Observation.Behavior) {ε : ℝ},
+  0 < ε →
+    ε < 1 / 2 →
+      ∀ (ctl : Hstar.Diffusion.ActiveAgent.Controller H n) [inst_3 : DecidableEq H] [Nonempty H]
+        (test : H → Hstar.Term),
+        (∀ (i j : H), Hstar.Observation.Behavior.lhsAccepts (test i) (beh j) ↔ i = j) →
+          ∀ {π : H → ℝ},
+            Hstar.Diffusion.ActiveAgent.Law π →
+              ∀ (m : Hstar.Diffusion.ActiveAgent.Memory) (half : Finset H),
+                ∑ i ∈ half, π i = 1 / 2 →
+                  ∀ {δ : ℝ},
+                    0 < δ →
+                      δ < 1 / 2 →
+                        ∀ (k : ℕ),
+                          2 * Real.log ↑(Fintype.card H) - Real.log (δ / 2) ≤
+                              -↑k * Real.log (Hstar.Diffusion.NoisyProbeDesign.rate ε) →
+                            have cs := List.map test half.toList;
+                            have post :=
+                              Hstar.Diffusion.NoisyProbeDesign.posterior beh π ε (1 - ε)
+                                (Hstar.Observation.Behavior.probePool cs);
+                            have prob :=
+                              Hstar.Diffusion.NoisyProbeDesign.marginalLik beh π ε (1 - ε)
+                                (Hstar.Observation.Behavior.probePool cs);
+                            Hstar.Diffusion.NoisyProbeDesign.acceptMass beh π
+                                  (Hstar.Observation.Behavior.probePool cs) =
+                                1 / 2 ∧
+                              Hstar.Diffusion.NoisyProbeDesign.shannonEnt π -
+                                    (prob true * Hstar.Diffusion.NoisyProbeDesign.shannonEnt (post true) +
+                                      prob false * Hstar.Diffusion.NoisyProbeDesign.shannonEnt (post false)) =
+                                  Hstar.Diffusion.NoisyProbeDesign.binaryMI ε (1 - ε) (1 / 2) ∧
+                                (∃ a b,
+                                    have p := Hstar.Diffusion.NoisyProbeDesign.Policy.ask cs a b;
+                                    Hstar.Diffusion.NoisyProbeDesign.Policy.Uses test p ∧
+                                      Hstar.Diffusion.ActiveAgent.Runs G read q hq beh ε ctl p π m ∧
+                                        ∀ (i : H), Hstar.Diffusion.NoisyProbeDesign.Policy.err beh ε p i ≤ δ) ∧
+                                  ∀ (r : ℕ) (p : Hstar.Diffusion.NoisyProbeDesign.Policy H r) (xs : List H),
+                                    Hstar.Diffusion.NoisyProbeDesign.Policy.Passive test p xs →
+                                      (∀ (i : H), Hstar.Diffusion.NoisyProbeDesign.Policy.err beh ε p i ≤ δ) →
+                                        Fintype.card H ≤ r + 1
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.ActiveAgent.activeAgent
+/--
+info: 'Hstar.Diffusion.ActiveAgent.activeAgent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.ActiveAgent.activeAgent
 
 /-! ## Semantic tests and suprema -/
 

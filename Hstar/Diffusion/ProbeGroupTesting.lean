@@ -183,14 +183,14 @@ theorem nestedPairProbe_appCount (n : Nat) :
     simp only [nestedPairProbe, composeProbeTerm, applyArgTerm, Term.appCount, Term.identity] at ih ⊢
     omega
 
-private theorem denote_applyArgTerm (a : Term) (x : Behavior) :
+theorem denote_applyArgTerm (a : Term) (x : Behavior) :
     app (Algebra.denote (applyArgTerm a)) x = app x (Algebra.denote a) := by
   refine (Algebra.s_apply (Algebra.denote .identity : Behavior)
     (app (Algebra.denote .k) (Algebra.denote a)) x).trans ?_
   rw [Algebra.identity_apply]
   exact congrArg (app x) (k_apply (Algebra.denote a) x)
 
-private theorem denote_composeProbeTerm (f g : Term) (x : Behavior) :
+theorem denote_composeProbeTerm (f g : Term) (x : Behavior) :
     app (Algebra.denote (composeProbeTerm f g)) x =
       app (Algebra.denote f) (app (Algebra.denote g) x) := by
   refine (Algebra.s_apply (app (Algebra.denote .k) (Algebra.denote f) : Behavior)
