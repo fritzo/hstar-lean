@@ -195,6 +195,7 @@ public import Hstar.Diffusion.PCFGClock
 public import Hstar.Diffusion.PCFGProductWalk
 public import Hstar.Diffusion.PCFGQuotient
 public import Hstar.Diffusion.PCFGWalk
+public import Hstar.Diffusion.PortalMass
 public import Hstar.Diffusion.PragmaticListener
 public import Hstar.Diffusion.PragmaticScaling
 public import Hstar.Diffusion.ProbeEnergy
@@ -332,6 +333,7 @@ public import Hstar.LambdaKappa.Metadata
 public import Hstar.LambdaKappa.Pidgin
 public import Hstar.LambdaSubstitution
 public import Hstar.LeastFixedPoint
+public import Hstar.Markov.AdaptiveRefresh
 public import Hstar.Markov.BayesError
 public import Hstar.Markov.Comparison
 public import Hstar.Markov.Compression

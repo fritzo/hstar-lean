@@ -171,6 +171,187 @@ info: 'Hstar.Refresh.frequent' depends on axioms: [propext, Classical.choice, Qu
 -/
 #guard_msgs in
 #print axioms Hstar.Refresh.frequent
+/--
+info: @Hstar.Refresh.rare_of_exponential_collapse : ∀ {a : ℕ → ℝ} {C ρ : ℝ},
+  (∀ᶠ (n : ℕ) in Filter.atTop, 0 < a n) →
+    0 ≤ ρ →
+      ρ < 1 →
+        (∀ᶠ (n : ℕ) in Filter.atTop, a n ≤ C * ρ ^ n) →
+          Filter.Tendsto (fun n => Hstar.Refresh.optimal (↑n) (a n)) Filter.atTop (nhds (1 / 2)) ∧
+            Filter.Tendsto (fun n => a n * Hstar.Refresh.cost (↑n) (a n) (Hstar.Refresh.optimal (↑n) (a n)))
+              Filter.atTop (nhds 4)
+-/
+#guard_msgs in
+#check @Hstar.Refresh.rare_of_exponential_collapse
+/--
+info: 'Hstar.Refresh.rare_of_exponential_collapse' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Refresh.rare_of_exponential_collapse
+/--
+info: @Hstar.Refresh.probeRatio_bounds : ∀ {n a : ℝ},
+  1 ≤ n → 0 < a → a * n ^ 2 / 6 ≤ Hstar.Refresh.probeRatio n a ∧ Hstar.Refresh.probeRatio n a ≤ a * n ^ 2 / 2
+-/
+#guard_msgs in
+#check @Hstar.Refresh.probeRatio_bounds
+/--
+info: 'Hstar.Refresh.probeRatio_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Refresh.probeRatio_bounds
+/--
+info: @Hstar.Refresh.probeRatio_tendsto_zero_iff : ∀ {a : ℕ → ℝ},
+  (∀ᶠ (n : ℕ) in Filter.atTop, 0 < a n) →
+    (Filter.Tendsto (fun n => Hstar.Refresh.probeRatio (↑n) (a n)) Filter.atTop (nhds 0) ↔
+      Filter.Tendsto (fun n => a n * ↑n ^ 2) Filter.atTop (nhds 0))
+-/
+#guard_msgs in
+#check @Hstar.Refresh.probeRatio_tendsto_zero_iff
+/--
+info: 'Hstar.Refresh.probeRatio_tendsto_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Refresh.probeRatio_tendsto_zero_iff
+/--
+info: @Hstar.Refresh.probeRatio_tendsto_const_iff : ∀ {a : ℕ → ℝ},
+  (∀ᶠ (n : ℕ) in Filter.atTop, 0 < a n) →
+    ∀ {c : ℝ},
+      Filter.Tendsto (fun n => Hstar.Refresh.probeRatio (↑n) (a n)) Filter.atTop (nhds c) ↔
+        Filter.Tendsto (fun n => a n * ↑n ^ 2) Filter.atTop (nhds (6 * c))
+-/
+#guard_msgs in
+#check @Hstar.Refresh.probeRatio_tendsto_const_iff
+/--
+info: 'Hstar.Refresh.probeRatio_tendsto_const_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Refresh.probeRatio_tendsto_const_iff
+/--
+info: @Hstar.Refresh.probeRatio_tendsto_atTop_iff : ∀ {a : ℕ → ℝ},
+  (∀ᶠ (n : ℕ) in Filter.atTop, 0 < a n) →
+    (Filter.Tendsto (fun n => Hstar.Refresh.probeRatio (↑n) (a n)) Filter.atTop Filter.atTop ↔
+      Filter.Tendsto (fun n => a n * ↑n ^ 2) Filter.atTop Filter.atTop)
+-/
+#guard_msgs in
+#check @Hstar.Refresh.probeRatio_tendsto_atTop_iff
+/--
+info: 'Hstar.Refresh.probeRatio_tendsto_atTop_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Refresh.probeRatio_tendsto_atTop_iff
+/--
+info: @Hstar.Refresh.adaptiveRate_two_competitive : ∀ {n a : ℝ},
+  1 ≤ n →
+    0 < a →
+      Hstar.Refresh.cost n a (Hstar.Refresh.adaptiveRate (Hstar.Refresh.probeRatio n a)) ≤
+        2 * Hstar.Refresh.cost n a (Hstar.Refresh.optimal n a)
+-/
+#guard_msgs in
+#check @Hstar.Refresh.adaptiveRate_two_competitive
+/--
+info: 'Hstar.Refresh.adaptiveRate_two_competitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Refresh.adaptiveRate_two_competitive
+/--
+info: @Hstar.Refresh.adaptiveRate_rare : ∀ {a : ℕ → ℝ},
+  (∀ᶠ (n : ℕ) in Filter.atTop, 0 < a n) →
+    Filter.Tendsto (fun n => a n * ↑n ^ 2) Filter.atTop (nhds 0) →
+      Filter.Tendsto (fun n => Hstar.Refresh.adaptiveRate (Hstar.Refresh.probeRatio (↑n) (a n))) Filter.atTop
+          (nhds (1 / 2)) ∧
+        Filter.Tendsto
+          (fun n =>
+            a n * Hstar.Refresh.cost (↑n) (a n) (Hstar.Refresh.adaptiveRate (Hstar.Refresh.probeRatio (↑n) (a n))))
+          Filter.atTop (nhds 4)
+-/
+#guard_msgs in
+#check @Hstar.Refresh.adaptiveRate_rare
+/--
+info: 'Hstar.Refresh.adaptiveRate_rare' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Refresh.adaptiveRate_rare
+/--
+info: @Hstar.Refresh.adaptiveRate_frequent : ∀ {a : ℕ → ℝ},
+  (∀ᶠ (n : ℕ) in Filter.atTop, 0 < a n) →
+    Filter.Tendsto (fun n => a n * ↑n ^ 2) Filter.atTop Filter.atTop →
+      Filter.Tendsto (fun n => Hstar.Refresh.adaptiveRate (Hstar.Refresh.probeRatio (↑n) (a n))) Filter.atTop (nhds 0) ∧
+        Filter.Tendsto (fun n => ↑n * √(a n) * Hstar.Refresh.adaptiveRate (Hstar.Refresh.probeRatio (↑n) (a n)))
+            Filter.atTop (nhds √2) ∧
+          Filter.Tendsto
+            (fun n =>
+              √(a n) *
+                (Hstar.Refresh.cost (↑n) (a n) (Hstar.Refresh.adaptiveRate (Hstar.Refresh.probeRatio (↑n) (a n))) / ↑n -
+                  1))
+            Filter.atTop (nhds √2)
+-/
+#guard_msgs in
+#check @Hstar.Refresh.adaptiveRate_frequent
+/--
+info: 'Hstar.Refresh.adaptiveRate_frequent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Refresh.adaptiveRate_frequent
+/--
+info: @Hstar.ReversibleChain.portalMass_tilt_eq : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : Fintype β]
+  (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) (loss : β → ℝ) (b : β),
+  (C.tilt (loss ∘ q)).portalMass q hq b = C.portalMass q hq b
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.portalMass_tilt_eq
+/--
+info: 'Hstar.ReversibleChain.portalMass_tilt_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.portalMass_tilt_eq
+/--
+info: @Hstar.ReversibleChain.quotient_exit_le_portalMass : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] (C : Hstar.ReversibleChain α) (q : α → β) (hq : Function.Surjective q) (b : β),
+  1 - (C.quotient q hq).kernel b b ≤ C.portalMass q hq b
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.quotient_exit_le_portalMass
+/--
+info: 'Hstar.ReversibleChain.quotient_exit_le_portalMass' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.quotient_exit_le_portalMass
+/--
+info: @Hstar.Diffusion.GrammarWeights.portalMass_ge_of_subcritical_portal : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] [inst_2 : Nonempty α] (G : Hstar.Diffusion.GrammarWeights),
+  4 * G.app * G.leafWeight ≤ 1 →
+    ∀ (read : α ↪ Hstar.Term) (q : α → β) (hq : Function.Surjective q) (loss : β → ℝ) {b : β} {x₀ : α},
+      q x₀ = b →
+        (G.leafWalk read).isPortal q x₀ →
+          G.weight (read x₀) / (2 * G.leafWeight) ≤ ((G.leafWalk read).tilt (loss ∘ q)).portalMass q hq b
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.portalMass_ge_of_subcritical_portal
+/--
+info: 'Hstar.Diffusion.GrammarWeights.portalMass_ge_of_subcritical_portal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.portalMass_ge_of_subcritical_portal
+/--
+info: @Hstar.Diffusion.GrammarWeights.portalMass_le_of_size_gap : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α]
+  [inst_1 : Fintype β] [inst_2 : Nonempty α] (G : Hstar.Diffusion.GrammarWeights),
+  G.app * G.maxLeaf ≤ 1 →
+    ∀ (read : α ↪ Hstar.Term) (q : α → β) (hq : Function.Surjective q) (loss : β → ℝ) {b : β} {x_trap : α} {m d P : ℕ},
+      q x_trap = b →
+        (∀ (x : α), q x = b → (G.leafWalk read).isPortal q x → m + d ≤ (read x).appCount) →
+          {x | q x = b ∧ (G.leafWalk read).isPortal q x}.card ≤ P →
+            ((G.leafWalk read).tilt (loss ∘ q)).portalMass q hq b ≤
+              ↑P * G.maxLeaf * (G.app * G.maxLeaf) ^ m / G.weight (read x_trap) * (G.app * G.maxLeaf) ^ d
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.portalMass_le_of_size_gap
+/--
+info: 'Hstar.Diffusion.GrammarWeights.portalMass_le_of_size_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.portalMass_le_of_size_gap
 
 /-! ## Non-backtracking walks -/
 
