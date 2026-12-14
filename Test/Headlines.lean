@@ -79,6 +79,54 @@ info: 'Hstar.ParallelTempering.tempered_stationary' depends on axioms: [propext,
 #guard_msgs in
 #print axioms Hstar.ParallelTempering.tempered_stationary
 /--
+info: @Hstar.ParallelTempering.flat_round_trip : ∀ {n : ℕ},
+  0 < n →
+    ∀ {A : Fin (n + 1) × Bool → ℝ} {H : Fin (n + 1) → ℝ},
+      (Hstar.OracleKernel.deterministic Hstar.ParallelTempering.advance).IsHittingSolution {x | ↑x.1 = n} A →
+        (Hstar.ParallelTempering.randomPhase n).IsHittingSolution {i | ↑i = n} H →
+          A (0, true) + A (0, false) = 2 * ↑n + 1 ∧ H 0 + H 0 = 2 * ↑n * (↑n + 1)
+-/
+#guard_msgs in
+#check @Hstar.ParallelTempering.flat_round_trip
+/--
+info: 'Hstar.ParallelTempering.flat_round_trip' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ParallelTempering.flat_round_trip
+/--
+info: @Hstar.Diffusion.GrammarWeights.unifiedSampler : ∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : Fintype β]
+  [inst_2 : Nonempty α] {n : ℕ} (G : Hstar.Diffusion.GrammarWeights) (read : α ↪ Hstar.Term) (q : α → β)
+  (hq : Function.Surjective q) (loss : β → ℝ) (t : Fin (n + 1) → ℝ) {r : ℝ} (hr : 0 < r) (hu : r < 1),
+  let T := fun i => (G.leafWalk read).tilt ((t i • loss) ∘ q);
+  have Q := fun i => ((G.leafWalk read).quotient q hq).tilt (t i • loss);
+  have P := fun i => (T i).nonBacktrackingRefreshKernel q hq r ⋯ ⋯;
+  have R := fun i => (T i).edgeLift;
+  have J := Hstar.ParallelTempering.withPhase (Hstar.ParallelTempering.joint R);
+  have K := Hstar.ParallelTempering.sampler R (fun x => { toFun := Subtype.val, inj' := ⋯ }) P;
+  K.IsStationary J.mass ∧
+    (∀ (f : Bool × ((i : Fin (n + 1)) → (T i).PositiveEdge) → ℝ),
+        (∀ (x : Bool × ((i : Fin (n + 1)) → ((fun i => (G.leafWalk read).tilt ((t i • loss) ∘ q)) i).PositiveEdge)),
+            0 ≤ f x) →
+          J.densityEntropy (K.densityStep J f) ≤ J.densityEntropy f) ∧
+      ∀ (i : Fin (n + 1)),
+        (∀ (b : β), Hstar.ReversibleChain.sumFiber (fun x => q ((T i).edgeTarget (x.2 i))) J.mass b = (Q i).mass b) ∧
+          (∀ (e : (T i).PositiveEdge) (c : β),
+              r * (1 - r) * (Q i).kernel (q ((T i).edgeTarget e)) c ≤
+                ∑ z, (P i).step e z * Hstar.ReversibleChain.sumFiber (q ∘ (T i).edgeTarget) ((P i).step z) c) ∧
+            ∀ (f : α → ℝ) (v : ℝ),
+              (Hstar.OracleKernel.ofReversible (T i)).HasVarianceRate (T i).mass f v →
+                ∃ w g,
+                  (T i).nonBacktrackingKernel.HasVarianceRate (T i).edgeFlowMass (f ∘ (T i).edgeTarget) w ∧
+                    g - (Hstar.OracleKernel.ofReversible (T i)).transition g = f ∧ w + (T i).turnGain g ≤ v ∧ w ≤ v
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.unifiedSampler
+/--
+info: 'Hstar.Diffusion.GrammarWeights.unifiedSampler' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.unifiedSampler
+/--
 info: @Hstar.ReversibleChain.iharaBass : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
   [inst_1 : DecidableEq α],
   (∀ (v : α), C.flow v v = 0) →

@@ -203,6 +203,7 @@ public import Hstar.Diffusion.PushforwardZeta
 public import Hstar.Diffusion.SharedContextConductance
 public import Hstar.Diffusion.ProductSearchExample
 public import Hstar.Diffusion.TermClockConductance
+public import Hstar.Diffusion.UnifiedSampler
 public import Hstar.SystemF
 public import Hstar.SystemF.PairTypes
 public import Hstar.SystemF.Substitution
@@ -343,6 +344,7 @@ public import Hstar.Markov.GraphRH
 public import Hstar.Markov.Hitting
 public import Hstar.Markov.HittingBudget
 public import Hstar.Markov.IharaBass
+public import Hstar.Markov.Ladder
 public import Hstar.Markov.Mixing
 public import Hstar.Markov.MLSI
 public import Hstar.Markov.NonBacktracking
