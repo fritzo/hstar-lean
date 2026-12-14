@@ -226,3 +226,26 @@ nothing about expected trials under arbitrary guidance.
 
 Review with `lake build Hstar.Angelic.EGraphQuotient` and
 `lake env leanchecker --fresh Hstar.Angelic.EGraphQuotient`.
+
+## Which guidance targets are continuous?
+
+[Angelic geometry](../Hstar/Diffusion/AngelicGeometry.lean) uses the
+namespace `Hstar.Diffusion.GrammarWeights`. Assume the grammar has finite
+total weight, including the critical case. Behavioral distance is the
+probability that a closed probe distinguishes its two arguments.
+
+* `acceptance_lipschitz` bounds the absolute difference of average
+  acceptance probabilities by that distance.
+* `mayWin_margin` gives a positive lower bound whenever may-convergence
+  differs, namely the probability of the identity probe. Thus bottom is
+  isolated. The binary indicator is Lipschitz with constant the reciprocal
+  of that probability. Scott openness alone would not imply this conclusion.
+* `guidance_patches` constructs increasing finite additions from any lower
+  behavior to a target in the metric limit. Average acceptance converges,
+  and each fixed probe eventually gives the target answer.
+* `deadline_gap` exhibits distance zero and success probabilities one and
+  zero at any prescribed positive deadline. A predictor using only the
+  equivalence class cannot recover that probability.
+
+Review with `lake build Hstar.Diffusion.AngelicGeometry` and
+`lake env leanchecker --fresh Hstar.Diffusion.AngelicGeometry`.

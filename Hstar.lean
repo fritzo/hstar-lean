@@ -167,6 +167,7 @@ public import Hstar.DeflationCore
 public import Hstar.DeflationJoin
 public import Hstar.DependentTypeClosure
 public import Hstar.Diffusion.AffineSelectors
+public import Hstar.Diffusion.AngelicGeometry
 public import Hstar.Diffusion.AngelicTempering
 public import Hstar.Diffusion.AsymmetricWindow
 public import Hstar.Diffusion.BehavioralDepth

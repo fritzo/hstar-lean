@@ -5615,6 +5615,74 @@ info: 'Hstar.Diffusion.GrammarWeights.behavioralDist_sup_le' depends on axioms: 
 #guard_msgs in
 #print axioms Hstar.Diffusion.GrammarWeights.behavioralDist_sup_le
 /--
+info: @Hstar.Diffusion.GrammarWeights.acceptance_lipschitz : ∀ {G : Hstar.Diffusion.GrammarWeights},
+  4 * G.app * G.leafWeight ≤ 1 →
+    ∀ (x y : Hstar.Observation.Behavior), |G.acceptance x - G.acceptance y| ≤ G.behavioralDist x y
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.acceptance_lipschitz
+/--
+info: 'Hstar.Diffusion.GrammarWeights.acceptance_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.acceptance_lipschitz
+/--
+info: @Hstar.Diffusion.GrammarWeights.mayWin_margin : ∀ {G : Hstar.Diffusion.GrammarWeights},
+  4 * G.app * G.leafWeight ≤ 1 →
+    ∀ {q : Hstar.Angelic.Oracle Hstar.Angelic.Config},
+      q.FullSupport →
+        ∀ {a b : Hstar.Observation.Code},
+          ¬(Hstar.Angelic.MayWin q a ↔ Hstar.Angelic.MayWin q b) →
+            0 < G.infiniteMass Hstar.Term.identity ∧
+              G.infiniteMass Hstar.Term.identity ≤
+                G.behavioralDist (Hstar.Observation.Behavior.ofCode a) (Hstar.Observation.Behavior.ofCode b)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.mayWin_margin
+/--
+info: 'Hstar.Diffusion.GrammarWeights.mayWin_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.mayWin_margin
+/--
+info: @Hstar.Diffusion.GrammarWeights.deadline_gap : ∀ {G : Hstar.Diffusion.GrammarWeights},
+  4 * G.app * G.leafWeight ≤ 1 →
+    ∀ (q : Hstar.Angelic.Oracle Hstar.Angelic.Config) (fuel : ℕ),
+      0 < fuel →
+        ∃ a b,
+          G.behavioralDist (Hstar.Observation.Behavior.ofCode a) (Hstar.Observation.Behavior.ofCode b) = 0 ∧
+            Hstar.Angelic.success Hstar.Angelic.headStep q fuel (a, []) = 1 ∧
+              Hstar.Angelic.success Hstar.Angelic.headStep q fuel (b, []) = 0
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.deadline_gap
+/--
+info: 'Hstar.Diffusion.GrammarWeights.deadline_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.deadline_gap
+/--
+info: @Hstar.Diffusion.GrammarWeights.guidance_patches : ∀ {G : Hstar.Diffusion.GrammarWeights},
+  4 * G.app * G.leafWeight ≤ 1 →
+    ∀ {x target : Hstar.Observation.Behavior},
+      x ≤ target →
+        ∃ patch path,
+          path 0 = x ∧
+            (∀ (n : ℕ), path (n + 1) = path n ⊔ Hstar.Bohm.denote Fin.elim0 (patch n)) ∧
+              Monotone path ∧
+                Filter.Tendsto (fun n => G.acceptance (path n)) Filter.atTop (nhds (G.acceptance target)) ∧
+                  ∀ (c : Hstar.Term),
+                    ∀ᶠ (n : ℕ) in Filter.atTop,
+                      Hstar.Observation.Behavior.lhsAccepts c (path n) ↔ Hstar.Observation.Behavior.lhsAccepts c target
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.guidance_patches
+/--
+info: 'Hstar.Diffusion.GrammarWeights.guidance_patches' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.guidance_patches
+/--
 info: @Hstar.Diffusion.GrammarWeights.directedDist_sup_eq_add_mixed : ∀ {G : Hstar.Diffusion.GrammarWeights},
   4 * G.app * G.leafWeight ≤ 1 →
     ∀ (x u : Hstar.Observation.Behavior),
