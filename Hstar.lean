@@ -339,15 +339,14 @@ public import Hstar.Markov.Decomposition
 public import Hstar.Markov.Doob
 public import Hstar.Markov.EdgeLift
 public import Hstar.Markov.EntropyDecay
+public import Hstar.Markov.GraphRH
 public import Hstar.Markov.Hitting
 public import Hstar.Markov.HittingBudget
 public import Hstar.Markov.IharaBass
-public import Hstar.Markov.RegularSpectrum
 public import Hstar.Markov.Mixing
 public import Hstar.Markov.MLSI
 public import Hstar.Markov.NonBacktracking
 public import Hstar.Markov.NonBacktrackingVariance
-public import Hstar.Markov.StationarySums
 public import Hstar.Markov.OracleKernel
 public import Hstar.Markov.OracleSchedule
 public import Hstar.Markov.PathCapacity
@@ -355,8 +354,10 @@ public import Hstar.Markov.Product
 public import Hstar.Markov.ProductCondition
 public import Hstar.Markov.ProductEntropy
 public import Hstar.Markov.Quotient
+public import Hstar.Markov.RegularSpectrum
 public import Hstar.Markov.Resistance
 public import Hstar.Markov.Search
+public import Hstar.Markov.StationarySums
 public import Hstar.Markov.Tilt
 public import Hstar.Markov.Twist
 public import Hstar.Markov.TwistBoundary

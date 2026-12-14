@@ -483,8 +483,48 @@ any exponent strictly below one still gives a convergent series.
    context-free grammar slice. This comparison concerns the unrefreshed
    edge walk. The refresh guarantees in item 3 remain separate.
 
+5. **Determinant and regular spectrum.**
+   [IharaBass.lean](../Hstar/Markov/IharaBass.lean) proves
+   `ReversibleChain.iharaBass` over the complex numbers. On the loopless
+   positive support, write $V$ for the vertex count, $E$ for half the directed
+   edge count, $B$ for the Hashimoto matrix, $S$ and $T$ for source and target
+   incidence, $R$ for edge reversal, and $I$ for the identity of the indicated
+   size. Then $A=ST$ is adjacency and $D=SRT$ is the diagonal degree matrix.
+   For every complex $u$ the checked form is
+   $$(1-u^2)^V\det(I-uB)=(1-u^2)^E\det(I-uA+u^2(D-I)).$$
+   This avoids negative natural exponents on trees. The edge determinant
+   is the reciprocal zeta polynomial. We describe poles by its zeros.
+
+   For degree $d$ and $q=d-1>0$,
+   [GraphRH.lean](../Hstar/Markov/GraphRH.lean) proves
+   `regularDegree` from uniform positive transition weights and
+   `ramanujan_iff_graphRH` from $D-I=qI$. Every adjacency eigenvalue $a$
+   except $\pm d$ satisfies $|a|\le 2\sqrt q$ exactly when every pole
+   outside the factors $qu^2+1=\pm du$ lies on $|u|=1/\sqrt q$.
+   This is the graph Riemann hypothesis in determinant form.
+
+   [RegularSpectrum.lean](../Hstar/Markov/RegularSpectrum.lean) proves
+   `regularEigenmode` for the stochastic kernels. Given a real vertex
+   eigenfunction $f$ with eigenvalue $l$, each root $z$ of
+   $qz^2+1=dlz$ with $(qz)^2\ne1$ gives the nonzero edge eigenfunction
+   $(i,j)\mapsto qzf(j)-f(i)$. The scalar theorems
+   `criticalCircle_iff`, `regularGap` and `regularGapRatio_limit` give the
+   critical radius and, for $1/q<z<1$, the strict gap improvement
+   $$1-z=\frac{dz}{qz-1}(1-l)>1-l.$$
+   The multiplier tends to $d/(d-2)$ as $z$ tends to one for $d>2$.
+   The gap comparison is mode-specific. At $d=3$ and $l=0$ the roots
+   have modulus $1/\sqrt{2}$, larger than the vertex modulus zero.
+
 **Still open:**
 
-- General spectral-gap / mixing-time speedup bounds for weighted
-  non-backtracking walks (beyond $d$-regular / Ihara–Bass / cycle families) on
-  arbitrary irregular weighted quotient slices of $\text{SKJ}/\mathcal{H}^*$.
+- Identify hypotheses giving a global absolute spectral gap or mixing-time
+  improvement on irregular quotients. The edge walk on a cycle preserves
+  direction, so stationarity and lower observable variance alone do not
+  imply mixing.
+- Quantify the effect of hubs and dangling trees on weighted eigenmodes.
+  The unweighted Hashimoto determinant concerns the support. An upper
+  bound of $1/2$ on every transition does not remove bounce-back from
+  the weighted kernel. For a row $(2/5,3/10,3/10)$ entered along the
+  first edge, each forward transition has probability $3/7$, leaving
+  $1/7$ for reversal. A weighted determinant reduction must account for
+  these reversals or impose stronger conditions.

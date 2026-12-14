@@ -61,6 +61,25 @@ info: 'Hstar.ReversibleChain.criticalCircle_iff' depends on axioms: [propext, Cl
 #guard_msgs in
 #print axioms Hstar.ReversibleChain.criticalCircle_iff
 /--
+info: @Hstar.ReversibleChain.ramanujan_iff_graphRH : ∀ {α : Type u_1} [inst : Fintype α] [inst_1 : DecidableEq α]
+  (C : Hstar.ReversibleChain α) {q : ℝ},
+  0 < q →
+    (∀ (i : α), C.flow i i = 0) →
+      C.sourceIncidence * (C.reversal * C.targetIncidence) - 1 = ↑q • 1 →
+        ((∀ (a : ℝ),
+            a ≠ q + 1 → a ≠ -(q + 1) → (↑a • 1 - C.sourceIncidence * C.targetIncidence).det = 0 → |a| ≤ 2 * √q) ↔
+          ∀ (u : ℂ),
+            ↑q * u ^ 2 + 1 ≠ (↑q + 1) * u →
+              ↑q * u ^ 2 + 1 ≠ -(↑q + 1) * u → (1 - u • Matrix.of fun e f => ↑(C.hashimoto e f)).det = 0 → ‖u‖ = 1 / √q)
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.ramanujan_iff_graphRH
+/--
+info: 'Hstar.ReversibleChain.ramanujan_iff_graphRH' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.ramanujan_iff_graphRH
+/--
 info: @Hstar.ReversibleChain.regularGap : ∀ {d l z : ℝ},
   z < 1 →
     1 < (d - 1) * z →
@@ -73,6 +92,17 @@ info: 'Hstar.ReversibleChain.regularGap' depends on axioms: [propext, Classical.
 -/
 #guard_msgs in
 #print axioms Hstar.ReversibleChain.regularGap
+/--
+info: @Hstar.ReversibleChain.regularGapRatio_limit : ∀ {d : ℝ},
+  2 < d → Filter.Tendsto (fun z => d * z / ((d - 1) * z - 1)) (nhds 1) (nhds (d / (d - 2)))
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.regularGapRatio_limit
+/--
+info: 'Hstar.ReversibleChain.regularGapRatio_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.regularGapRatio_limit
 /--
 info: @Hstar.ReversibleChain.discounted_comparison : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
   (f : α → ℝ) {t : ℝ},

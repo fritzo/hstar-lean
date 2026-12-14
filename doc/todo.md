@@ -82,8 +82,9 @@ and the main constructions for Conjectures C1--C4 (`LevinCoding.lean`,
 questions: exact minimal-leafCount multiplicity growth and uniform upper bounds
 on $R(c)$ (C1); subcritical term-clock gap ($4a\ell < 1$) and general
 minimal-term sensitivity floor (C2); boundary divergence and computability of
-$\beta_c^{\mathcal{H}^*}$ (C3); and general spectral-gap speedup bounds for
-weighted non-backtracking walks on irregular weighted quotients (C4).
+$\beta_c^{\mathcal{H}^*}$ (C3); and conditions for global spectral-gap or
+mixing-time improvement on irregular weighted quotients, including the
+effect of hubs, dangling trees and residual reversals on eigenmodes (C4).
 The sum-product analogue of C3 (`PushforwardZeta.lean`) leaves one endpoint
 question. At raw criticality, does the pushforward abscissa $s_c(\ln12)$
 equal one or lie strictly below one?
