@@ -515,6 +515,25 @@ any exponent strictly below one still gives a convergent series.
    The gap comparison is mode-specific. At $d=3$ and $l=0$ the roots
    have modulus $1/\sqrt{2}$, larger than the vertex modulus zero.
 
+6. **Weighted determinant without reversal.**
+   `weightedIharaBass` reduces the determinant of $I-\operatorname{diag}(w)B$
+   for arbitrary complex directed-edge weights $w$ on loopless support.
+   It gives one factor $1-w(e)w(r(e))$ per reversal pair, times a vertex
+   determinant using `weightedTarget`. Here $r(e)$ reverses edge $e$, and
+   the formula requires each such factor to be nonzero.
+   `step_of_no_bounce` proves that when the actual bounce probability
+   vanishes, the step is ordinary resampling conditioned on avoiding reversal,
+   provided the ordinary reverse probability is below one.
+   For $e=(i,j)$ and vertex transition matrix $P$, `noBounce_det` therefore
+   applies the reduction to the stochastic edge kernel with
+   $w(e)=uP(i,j)/(1-P(j,i))$.
+
+   The cap $P(i,j)\le 1/2$ alone does not imply zero bounce. On four vertices
+   assign probability $2/5$ to each vertex's partner in a perfect matching and
+   $3/10$ to each other neighbor. The symmetric matrix is reversible under
+   the uniform law. Arriving along the matching edge leaves two forward
+   probabilities of $3/7$ each and a reversal probability of $1/7$.
+
 **Still open:**
 
 - Identify hypotheses giving a global absolute spectral gap or mixing-time
@@ -522,9 +541,4 @@ any exponent strictly below one still gives a convergent series.
   direction, so stationarity and lower observable variance alone do not
   imply mixing.
 - Quantify the effect of hubs and dangling trees on weighted eigenmodes.
-  The unweighted Hashimoto determinant concerns the support. An upper
-  bound of $1/2$ on every transition does not remove bounce-back from
-  the weighted kernel. For a row $(2/5,3/10,3/10)$ entered along the
-  first edge, each forward transition has probability $3/7$, leaving
-  $1/7$ for reversal. A weighted determinant reduction must account for
-  these reversals or impose stronger conditions.
+  Extend the weighted determinant reduction to kernels with residual reversals.

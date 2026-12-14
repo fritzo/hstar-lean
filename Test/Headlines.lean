@@ -30,6 +30,41 @@ info: 'Hstar.ReversibleChain.iharaBass' depends on axioms: [propext, Classical.c
 #guard_msgs in
 #print axioms Hstar.ReversibleChain.iharaBass
 /--
+info: @Hstar.ReversibleChain.weightedIharaBass : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  [inst_1 : DecidableEq α],
+  (∀ (v : α), C.flow v v = 0) →
+    ∀ (w : C.PositiveEdge → ℂ),
+      (∀ (e : C.PositiveEdge), 1 - w e * w (C.reverseEdge e) ≠ 0) →
+        (1 - Matrix.diagonal w * Matrix.of fun e f => ↑(C.hashimoto e f)).det =
+          (∏ e, (1 - w (C.reverseEdge ↑e) * w ↑e)) * (1 - C.sourceIncidence * C.weightedTarget w).det
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.weightedIharaBass
+/--
+info: 'Hstar.ReversibleChain.weightedIharaBass' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.weightedIharaBass
+/--
+info: @Hstar.ReversibleChain.noBounce_det : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
+  [inst_1 : DecidableEq α],
+  (∀ (v : α), C.flow v v = 0) →
+    (∀ (e : C.PositiveEdge), C.kernel (↑e).2 (↑e).1 < 1) →
+      (∀ (e : C.PositiveEdge), C.nonBacktrackingKernel.step e (C.reverseEdge e) = 0) →
+        ∀ (u : ℂ),
+          (∀ (e : C.PositiveEdge), 1 - C.edgeWeight u e * C.edgeWeight u (C.reverseEdge e) ≠ 0) →
+            (1 - u • Matrix.of fun e f => ↑(C.nonBacktrackingKernel.step e f)).det =
+              (∏ e, (1 - C.edgeWeight u (C.reverseEdge ↑e) * C.edgeWeight u ↑e)) *
+                (1 - C.sourceIncidence * C.weightedTarget (C.edgeWeight u)).det
+-/
+#guard_msgs in
+#check @Hstar.ReversibleChain.noBounce_det
+/--
+info: 'Hstar.ReversibleChain.noBounce_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ReversibleChain.noBounce_det
+/--
 info: @Hstar.ReversibleChain.regularEigenmode : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α) {d : ℕ},
   2 ≤ d →
     (∀ (v w : α), C.kernel v w = 0 ∨ C.kernel v w = (↑d)⁻¹) →
