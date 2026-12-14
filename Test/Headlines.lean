@@ -867,6 +867,97 @@ info: 'Hstar.Angelic.success_memoStep_mono' depends on axioms: [propext, Classic
 #guard_msgs in
 #print axioms Hstar.Angelic.success_memoStep_mono
 /--
+info: @Hstar.Angelic.mayWin_iff : ∀ {q : Hstar.Angelic.Oracle Hstar.Angelic.Config},
+  q.FullSupport → ∀ (t : Hstar.Observation.Code), Hstar.Angelic.MayWin q t ↔ Hstar.Observation.Behavior.ofCode t ≠ ⊥
+-/
+#guard_msgs in
+#check @Hstar.Angelic.mayWin_iff
+/--
+info: 'Hstar.Angelic.mayWin_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.mayWin_iff
+/--
+info: Hstar.Angelic.delay_deadline : ∀ (q : Hstar.Angelic.Oracle Hstar.Angelic.Config) (n : ℕ),
+  Hstar.Observation.Behavior.ofCode (Hstar.Angelic.delay n) =
+      Hstar.Observation.Behavior.ofCode Hstar.Observation.Code.top ∧
+    ∀ (fuel : ℕ),
+      Hstar.Angelic.success Hstar.Angelic.headStep q fuel (Hstar.Angelic.delay n, []) = if 2 * n < fuel then 1 else 0
+-/
+#guard_msgs in
+#check @Hstar.Angelic.delay_deadline
+/--
+info: 'Hstar.Angelic.delay_deadline' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.delay_deadline
+/--
+info: @Hstar.Angelic.join_committor : ∀ {q : Hstar.Angelic.Oracle Hstar.Angelic.Config},
+  q.FullSupport →
+    Hstar.Observation.Behavior.ofCode (Hstar.Observation.Code.top.join Hstar.Observation.Code.bot) =
+        Hstar.Observation.Behavior.ofCode Hstar.Observation.Code.top ∧
+      Hstar.Angelic.committor Hstar.Angelic.headStep q
+          (Hstar.Observation.Code.top.join Hstar.Observation.Code.bot, []) <
+        Hstar.Angelic.committor Hstar.Angelic.headStep q (Hstar.Observation.Code.top, [])
+-/
+#guard_msgs in
+#check @Hstar.Angelic.join_committor
+/--
+info: 'Hstar.Angelic.join_committor' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.join_committor
+/--
+info: @Hstar.Angelic.classCache_growth : ∀ {E F : Hstar.Observation.Code → Hstar.Observation.Code → Prop}
+  {s t : Set Hstar.Observation.Code},
+  (∀ (x y : Hstar.Observation.Code), E x y → F x y) →
+    s ⊆ t →
+      (∀ (x y : Hstar.Observation.Code),
+          F x y → Hstar.Observation.Behavior.ofCode x = Hstar.Observation.Behavior.ofCode y) →
+        (∀ y ∈ t, Hstar.Observation.Behavior.ofCode y = ⊥) →
+          ∀ {q : Hstar.Angelic.Oracle Hstar.Angelic.Config},
+            q.FullSupport →
+              ∀ (fuel : ℕ) (x : Hstar.Angelic.Config),
+                Hstar.Angelic.success (Hstar.Angelic.memoStep Hstar.Angelic.headStep (Hstar.Angelic.classCache E s)) q
+                    fuel x ≤
+                  Hstar.Angelic.success (Hstar.Angelic.memoStep Hstar.Angelic.headStep (Hstar.Angelic.classCache F t)) q
+                    fuel x
+-/
+#guard_msgs in
+#check @Hstar.Angelic.classCache_growth
+/--
+info: 'Hstar.Angelic.classCache_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.classCache_growth
+/--
+info: Hstar.Angelic.Spine.separation : ∀ (t : Hstar.Term) (q : Hstar.Angelic.Oracle Hstar.Angelic.Config),
+  have us := Hstar.Angelic.Spine.payloads t;
+  (∀ (seen : Finset Hstar.Observation.Code),
+      seen.card < 2 ^ t.asymJCount →
+        ∃ u ∈ us,
+          u ∉ seen ∧
+            Hstar.Angelic.Refutes Hstar.Angelic.headStep (Hstar.Angelic.Spine.dead u, []) 4 ∧
+              Hstar.Angelic.trialResult
+                  (Hstar.Angelic.memoStep Hstar.Angelic.headStep (Hstar.Angelic.Spine.mask fun v => decide (v ∈ seen)))
+                  (fun x => false) (3 * us.length + 4) (Hstar.Angelic.Spine.query us, [])
+                  (Hstar.Angelic.Spine.query us, []) =
+                Hstar.Angelic.TrialResult.rejected (Hstar.Angelic.Spine.dead u, [])) ∧
+    (∀ (u v : Hstar.Observation.Code),
+        Hstar.Observation.Behavior.ofCode (Hstar.Angelic.Spine.dead u) =
+          Hstar.Observation.Behavior.ofCode (Hstar.Angelic.Spine.dead v)) ∧
+      Hstar.Angelic.success (Hstar.Angelic.memoStep Hstar.Angelic.headStep (Hstar.Angelic.Spine.mask fun x => true)) q
+          (3 * us.length + 1) (Hstar.Angelic.Spine.query us, []) =
+        1
+-/
+#guard_msgs in
+#check @Hstar.Angelic.Spine.separation
+/--
+info: 'Hstar.Angelic.Spine.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.Spine.separation
+/--
 info: @Hstar.Angelic.success_le_memoStep : ∀ {σ : Type u_1} {step : σ → Hstar.Angelic.Step σ} {q : Hstar.Angelic.Oracle σ},
   q.FullSupport →
     ∀ {cached : σ → Bool},

@@ -193,3 +193,36 @@ lake env leanchecker --fresh Hstar.Angelic.LambdaKappa
 ```
 
 `Test/Headlines.lean` records the theorem statements and axiom dependencies.
+
+## Sharing certified bottom classes
+
+[Angelic search modulo certified equalities](../Hstar/Angelic/EGraphQuotient.lean)
+uses the namespace `Hstar.Angelic`. A table entry certifies that a head has
+bottom behavior (no argument stack can succeed). A rejection on a particular
+stack does not certify this. `classCache_growth` allows both the table and
+the recognized equality relation to grow. With full support (positive
+probability for each branch), success at each deadline can only increase.
+The relation need only imply contextual equality.
+
+`mayWin_iff` identifies nonbottom behavior with positive eventual success
+on some finite stack of greatest-element probes. The numerical eventual
+probability can drop when joining the greatest element with bottom
+(`join_committor`). Even deterministic identity wrappers change the first
+successful fuel from one to twice the number of wrappers plus one
+(`delay_deadline`).
+
+`Spine.separation` takes a term with **m** asymmetric joins (the two
+children denote different behaviors). Independent swaps give **2^m**
+distinct payloads, each discarded by the constant combinator K above
+bottom. The query tries these dead alternatives before one success.
+`Spine.unbounded_bits` allows arbitrarily large m. Under left-first
+decisions, any cache with fewer than 2^m payloads still produces a fresh
+four-inspection rejection. Starting empty and adding only the rejected
+key each time therefore costs at least 2^m failures. Recognizing all these
+wrappers as one class after the first failure gives probability one on
+the retry under any oracle. This counts trials. The explicit query and
+the successful traversal both have size at least 2^m. The bound says
+nothing about expected trials under arbitrary guidance.
+
+Review with `lake build Hstar.Angelic.EGraphQuotient` and
+`lake env leanchecker --fresh Hstar.Angelic.EGraphQuotient`.

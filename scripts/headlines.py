@@ -71,6 +71,11 @@ SECTIONS = [
     ]),
     ("Adaptive conflict calibration and noisy probe design", [
         "Hstar.Angelic.success_memoStep_mono",
+        "Hstar.Angelic.mayWin_iff",
+        "Hstar.Angelic.delay_deadline",
+        "Hstar.Angelic.join_committor",
+        "Hstar.Angelic.classCache_growth",
+        "Hstar.Angelic.Spine.separation",
         "Hstar.Angelic.success_le_memoStep",
         "Hstar.Angelic.adaptiveAttempts_memo_le_baseline",
         "Hstar.Angelic.Winning.memo_survives",

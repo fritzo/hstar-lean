@@ -29,6 +29,7 @@ public import Hstar.Angelic.Adaptation
 public import Hstar.Angelic.Committor
 public import Hstar.Angelic.Complexity
 public import Hstar.Angelic.ConflictCalibration
+public import Hstar.Angelic.EGraphQuotient
 public import Hstar.Angelic.Floor
 public import Hstar.Angelic.Head
 public import Hstar.Angelic.Importance
