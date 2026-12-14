@@ -349,6 +349,7 @@ public import Hstar.Markov.NonBacktracking
 public import Hstar.Markov.NonBacktrackingVariance
 public import Hstar.Markov.OracleKernel
 public import Hstar.Markov.OracleSchedule
+public import Hstar.Markov.ParallelTempering
 public import Hstar.Markov.PathCapacity
 public import Hstar.Markov.Product
 public import Hstar.Markov.ProductCondition
@@ -357,6 +358,7 @@ public import Hstar.Markov.Quotient
 public import Hstar.Markov.RegularSpectrum
 public import Hstar.Markov.Resistance
 public import Hstar.Markov.Search
+public import Hstar.Markov.SkewBalance
 public import Hstar.Markov.StationarySums
 public import Hstar.Markov.Tilt
 public import Hstar.Markov.Twist

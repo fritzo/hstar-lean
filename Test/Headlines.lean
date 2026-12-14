@@ -13,6 +13,72 @@ checked index of the main results; see the README for their meaning.
 /-! ## Non-backtracking walks -/
 
 /--
+info: @Hstar.SkewReversibleChain.stationary : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.SkewReversibleChain α),
+  C.kernel.IsStationary C.mass
+-/
+#guard_msgs in
+#check @Hstar.SkewReversibleChain.stationary
+/--
+info: 'Hstar.SkewReversibleChain.stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SkewReversibleChain.stationary
+/--
+info: @Hstar.SkewReversibleChain.guided_stationary : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.SkewReversibleChain α)
+  (loss : α → ℝ) (hl : ∀ (x : α), loss (C.rev x) = loss x),
+  (C.guided loss hl).kernel.IsStationary (C.reference.tilt loss).mass
+-/
+#guard_msgs in
+#check @Hstar.SkewReversibleChain.guided_stationary
+/--
+info: 'Hstar.SkewReversibleChain.guided_stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SkewReversibleChain.guided_stationary
+/--
+info: @Hstar.SkewReversibleChain.guided_accepted : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.SkewReversibleChain α)
+  (loss : α → ℝ) (x y : α),
+  have p := (C.reference.tilt loss).mass;
+  min (p x * C.kernel.step x y) (p y * C.kernel.step (C.rev y) (C.rev x)) =
+    p x * C.kernel.step x y * min 1 (Real.exp (loss x - loss y))
+-/
+#guard_msgs in
+#check @Hstar.SkewReversibleChain.guided_accepted
+/--
+info: 'Hstar.SkewReversibleChain.guided_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.SkewReversibleChain.guided_accepted
+/--
+info: @Hstar.ParallelTempering.sampler_stationary : ∀ {B : Type u_1} {n : ℕ} {D : Fin (n + 1) → Type u_2}
+  [inst : (i : Fin (n + 1)) → Fintype (D i)] (law : (i : Fin (n + 1)) → Hstar.ReversibleChain (D i))
+  (code : (i : Fin (n + 1)) → D i ↪ B) (P : (i : Fin (n + 1)) → Hstar.OracleKernel (D i)),
+  (∀ (i : Fin (n + 1)), (P i).IsStationary (law i).mass) →
+    (Hstar.ParallelTempering.sampler law code P).IsStationary fun y => (Hstar.ParallelTempering.joint law).mass y.2 / 2
+-/
+#guard_msgs in
+#check @Hstar.ParallelTempering.sampler_stationary
+/--
+info: 'Hstar.ParallelTempering.sampler_stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ParallelTempering.sampler_stationary
+/--
+info: @Hstar.ParallelTempering.tempered_stationary : ∀ {X : Type u_1} [inst : Fintype X] (C : Hstar.ReversibleChain X) {n : ℕ}
+  (t : Fin (n + 1) → ℝ) (loss : X → ℝ),
+  have T := fun i => C.tilt (t i • loss);
+  (Hstar.ParallelTempering.sampler T (fun x => Function.Embedding.refl X) fun i =>
+        Hstar.OracleKernel.ofReversible (T i)).IsStationary
+    (Hstar.ParallelTempering.withPhase (Hstar.ParallelTempering.joint T)).mass
+-/
+#guard_msgs in
+#check @Hstar.ParallelTempering.tempered_stationary
+/--
+info: 'Hstar.ParallelTempering.tempered_stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ParallelTempering.tempered_stationary
+/--
 info: @Hstar.ReversibleChain.iharaBass : ∀ {α : Type u_1} [inst : Fintype α] (C : Hstar.ReversibleChain α)
   [inst_1 : DecidableEq α],
   (∀ (v : α), C.flow v v = 0) →
