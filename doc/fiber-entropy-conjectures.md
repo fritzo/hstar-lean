@@ -317,18 +317,78 @@ the number of class-exiting single-leaf edits out of $2 L(t)$.
    (e.g., determined by a decidable normal-form / forbidden-redex skeleton),
    or is it non-computable due to the $\Pi^0_2$-completeness of $\mathcal{H}^*$?
 
-### Conjecture C4: Non-backtracking walks and compression-oracle refresh
+### Conjecture C4: Non-backtracking walks and compression-oracle refresh (`NonBacktracking.lean`, `NonBacktrackingRefresh.lean`)
 
-On finite quotient slices and finite syntax spaces
-([compression-search.md](compression-search.md)), the reversible leaf walk
-suffers both neutral-code trapping (exponential separation in
-`CompressionSeparation.lean`) and diffusive $O(n^2)$ backtracking.
-Formalize and compare:
+**Proved in [NonBacktracking.lean](../Hstar/Markov/NonBacktracking.lean) and [NonBacktrackingRefresh.lean](../Hstar/Diffusion/NonBacktrackingRefresh.lean):**
 
-1. **Non-backtracking leaf-edit walks** (the Hashimoto edge-transfer
-   operator $B$ underlying the Ihara–Ruelle graph zeta function, forbidding
-   immediate undo of the last leaf edit) against the reversible walk on
-   concrete finite quotient graphs.
-2. **Compression-oracle refresh + non-backtracking** as syntactic
-   renormalization cancelling the factor $R(c)$ from Theorem B while
-   preserving class-level posterior convergence.
+1. **General weighted non-backtracking kernel, Hashimoto reduction, and exact stationarity:**
+   For every finite reversible chain `C : ReversibleChain α`,
+   `ReversibleChain.nonBacktrackingKernel` defines an explicit stochastic kernel
+   on directed edges `C.PositiveEdge` with off-diagonal transition
+   $B((u, v), (v, w)) = P(v, w) / (1 - \min(P(v, u), P(v, w)))$ for $u \ne w$
+   and exact bounce-back on `C.reverseEdge`.
+   - **Skew-detailed-balance and exact stationarity:**
+     `ReversibleChain.nonBacktrackingKernel_skew_balance` and
+     `ReversibleChain.nonBacktrackingKernel_stationary` prove exact stationarity
+     for the edge-flow law `C.edgeFlowMass` ($e \mapsto C.\mathrm{flow}\,e_1\,e_2$),
+     whose source and target vertex marginals equal `C.mass`
+     (`ReversibleChain.sum_edgeFlowMass_source`,
+     `ReversibleChain.sum_edgeFlowMass_target`).
+   - **Non-backtracking boost and exact Hashimoto reduction:**
+     Every non-backtracking step is boosted relative to `C.kernel`
+     (`ReversibleChain.nonBacktrackingKernel_ge_reversible`), backtracking is
+     weakly reduced (`ReversibleChain.nonBacktrackingKernel_backtrack_le`), and
+     whenever all $d \ge 2$ positive outgoing transitions at $v$ carry equal
+     probability $1/d$, the kernel equals `C.hashimoto e₁ e₂ / (d - 1)` with
+     zero backtracking (`ReversibleChain.nonBacktrackingKernel_eq_hashimoto_div`).
+2. **Quantitative $O(n)$ vs. $\Theta(n^2)$ speedup on the $2n$-cycle:**
+   On the reversible nearest-neighbor cycle `ReversibleChain.cycleChain (2 * n)`
+   ($n \ge 2$), `ReversibleChain.cycleChain_nonBacktracking_fwd`,
+   `ReversibleChain.cycleChain_midpoint_nonBacktracking_survival`,
+   `ReversibleChain.cycleChain_midpoint_nonBacktracking_hitting`,
+   `ReversibleChain.cycleChain_midpoint_reversible_hitting`, and
+   `ReversibleChain.cycleChain_midpoint_separation` prove that the lifted
+   non-backtracking walk preserves the exact same uniform vertex stationary
+   distribution $(2n)^{-1}$ while reducing the midpoint-to-origin hitting time
+   from $n^2$ to exact deterministic time $n$.
+3. **Compression-oracle refresh + non-backtracking as syntactic renormalization:**
+   Mixing `C.nonBacktrackingKernel` with the class-conditional edge refresh
+   `C.edgeRefreshKernel q hq` at rate $r \in (0, 1)$
+   (`ReversibleChain.nonBacktrackingRefreshKernel`) yields:
+   - **Exact stationary and class-tilted posterior invariance:**
+     `ReversibleChain.nonBacktrackingRefreshKernel_stationary`,
+     `ReversibleChain.tilt_refreshKernel_eq`, and
+     `ReversibleChain.tilt_nonBacktrackingRefreshKernel_stationary` prove that
+     for any class-dependent loss $\ell : \beta \to \mathbb{R}$, the tilted
+     lifted non-backtracking + refresh kernel preserves the exact tilted
+     edge-flow law (vertex marginal `(C.tilt (ℓ ∘ q)).mass`, class marginal
+     `((C.quotient q hq).tilt ℓ).mass`) and never increases relative entropy
+     (`ReversibleChain.nonBacktrackingRefreshKernel_densityEntropy_le`).
+   - **Exact two-step class-exit recovery on arbitrary finite PCFG slices:**
+     `ReversibleChain.nonBacktrackingRefreshKernel_twoStep_class_ge` and
+     `GrammarWeights.leafWalk_tilt_nonBacktrackingRefresh_renormalization` prove
+     that from *every* directed edge $e_1 = (u, v)$, two steps transition to any
+     class $c$ with probability at least $r(1 - r)\,Q_\ell(q(v), c)$,
+     completely independent of the current representative $v$ and of the fiber
+     degeneracy $R(c)$ from Theorem B / `LevinCoding.lean` (while the reversible
+     refresh chain has uniform within-fiber spectral gap $\ge r$).
+   - **Cancelling neutral-payload trapping on the `K K u` family:**
+     On `CompressionExample.State n` (`CompressionSeparation.lean`),
+     `NonBacktrackingExample.localWalk_nonBacktracking_compact_step` and
+     `NonBacktrackingExample.tiltedLocal_nonBacktracking_compact_step` show
+     deterministic portal crossing from `(K, K)` to `(K, S)` with probability
+     `1` (zero backtracking, twice the reversible rate `1/2`).
+     `NonBacktrackingExample.nbRefreshWalk_survival_le`,
+     `NonBacktrackingExample.tiltedNbRefreshWalk_survival_le`, and
+     `NonBacktrackingExample.nbRefresh_vs_local_separation` prove uniform
+     geometric survival $\le (39/40)^k$ in $2k$ steps from *every* starting edge
+     (including `K K (payload n 0)`) for all $n$ and all $\beta \ge 0$, while
+     preserving the exact tilted posterior law (majority mass $> 1/2$ on
+     `goal n` for $e^\beta > 5$), contrasting with the exponentially small
+     $(t + 1) e^\beta 2^{-n}$ local-only hitting bound.
+
+**Still open:**
+
+- General spectral-gap / mixing-time speedup bounds for weighted
+  non-backtracking walks (beyond $d$-regular / Ihara–Bass / cycle families) on
+  arbitrary irregular weighted quotient slices of $\text{SKJ}/\mathcal{H}^*$.

@@ -188,6 +188,7 @@ public import Hstar.Diffusion.FiberEntropy
 public import Hstar.Diffusion.LeafEdit
 public import Hstar.Diffusion.LeafWalk
 public import Hstar.Diffusion.LevinCoding
+public import Hstar.Diffusion.NonBacktrackingRefresh
 public import Hstar.Diffusion.ObservationalKernel
 public import Hstar.Diffusion.PCFG
 public import Hstar.Diffusion.PCFGClock
@@ -342,6 +343,7 @@ public import Hstar.Markov.Hitting
 public import Hstar.Markov.HittingBudget
 public import Hstar.Markov.Mixing
 public import Hstar.Markov.MLSI
+public import Hstar.Markov.NonBacktracking
 public import Hstar.Markov.OracleKernel
 public import Hstar.Markov.OracleSchedule
 public import Hstar.Markov.PathCapacity

@@ -74,13 +74,16 @@ strictly subcritical regime `4 * G.app * G.leafWeight < 1`.
 [Countable clock bounds](product-search.md#shared-context-conductance-and-mean-leaf-count) ·
 [Fiber entropy and mixing conjectures](fiber-entropy-conjectures.md)
 
-**Fiber entropy and criticality gaps.** Formalize Theorems A and B
-(uniform fiber criticality, exponential neutral-mutation degeneracy, and
-the strict criticality gap $\beta_c^{\mathcal{H}^*} < \beta_c^{\text{raw}}$)
-and investigate Conjectures C1--C4 (renormalized Levin coding, critical
-term-clock collapse vs. subcritical active-leaf floor, singularity/computability
-of $\zeta_{\mathcal{H}^*}$, and non-backtracking + refresh) in
-[fiber-entropy-conjectures.md](fiber-entropy-conjectures.md).
+**Fiber entropy and criticality gaps.** Theorems A and B (`FiberEntropy.lean`)
+and the main constructions for Conjectures C1--C4 (`LevinCoding.lean`,
+`TermClockConductance.lean`, `QuotientZeta.lean`, `NonBacktracking.lean`,
+`NonBacktrackingRefresh.lean`) are formalized in
+[fiber-entropy-conjectures.md](fiber-entropy-conjectures.md). Remaining open
+questions: exact minimal-leafCount multiplicity growth and uniform upper bounds
+on $R(c)$ (C1); subcritical term-clock gap ($4a\ell < 1$) and general
+minimal-term sensitivity floor (C2); boundary divergence and computability of
+$\beta_c^{\mathcal{H}^*}$ (C3); and general spectral-gap speedup bounds for
+weighted non-backtracking walks on irregular weighted quotients (C4).
 
 ## Separate open questions
 
