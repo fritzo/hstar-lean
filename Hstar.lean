@@ -28,6 +28,7 @@ public import Hstar.AlgebraicTypes
 public import Hstar.Angelic.Adaptation
 public import Hstar.Angelic.Committor
 public import Hstar.Angelic.Complexity
+public import Hstar.Angelic.ConflictCalibration
 public import Hstar.Angelic.Floor
 public import Hstar.Angelic.Head
 public import Hstar.Angelic.Importance
@@ -189,6 +190,7 @@ public import Hstar.Diffusion.FiberEntropy
 public import Hstar.Diffusion.LeafEdit
 public import Hstar.Diffusion.LeafWalk
 public import Hstar.Diffusion.LevinCoding
+public import Hstar.Diffusion.NoisyProbeDesign
 public import Hstar.Diffusion.NonBacktrackingRefresh
 public import Hstar.Diffusion.ObservationalKernel
 public import Hstar.Diffusion.PCFG

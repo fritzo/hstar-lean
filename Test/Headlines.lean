@@ -847,6 +847,224 @@ info: 'Hstar.Diffusion.GrammarWeights.leafWalk_tilt_quotient_variance_le' depend
 #guard_msgs in
 #print axioms Hstar.Diffusion.GrammarWeights.leafWalk_tilt_quotient_variance_le
 
+/-! ## Adaptive conflict calibration and noisy probe design -/
+
+/--
+info: @Hstar.Angelic.success_memoStep_mono : ∀ {σ : Type u_1} {step : σ → Hstar.Angelic.Step σ} {q : Hstar.Angelic.Oracle σ},
+  q.FullSupport →
+    ∀ {c₁ c₂ : σ → Bool},
+      (∀ (x : σ), c₁ x = true → c₂ x = true) →
+        Hstar.Angelic.SoundCache step q c₂ →
+          ∀ (fuel : ℕ) (x : σ),
+            Hstar.Angelic.success (Hstar.Angelic.memoStep step c₁) q fuel x ≤
+              Hstar.Angelic.success (Hstar.Angelic.memoStep step c₂) q fuel x
+-/
+#guard_msgs in
+#check @Hstar.Angelic.success_memoStep_mono
+/--
+info: 'Hstar.Angelic.success_memoStep_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.success_memoStep_mono
+/--
+info: @Hstar.Angelic.success_le_memoStep : ∀ {σ : Type u_1} {step : σ → Hstar.Angelic.Step σ} {q : Hstar.Angelic.Oracle σ},
+  q.FullSupport →
+    ∀ {cached : σ → Bool},
+      Hstar.Angelic.SoundCache step q cached →
+        ∀ (fuel : ℕ) (x : σ),
+          Hstar.Angelic.success step q fuel x ≤ Hstar.Angelic.success (Hstar.Angelic.memoStep step cached) q fuel x
+-/
+#guard_msgs in
+#check @Hstar.Angelic.success_le_memoStep
+/--
+info: 'Hstar.Angelic.success_le_memoStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.success_le_memoStep
+/--
+info: @Hstar.Angelic.adaptiveAttempts_memo_le_baseline : ∀ {σ : Type u_1} {step : σ → Hstar.Angelic.Step σ}
+  {q : Hstar.Angelic.Oracle σ},
+  q.FullSupport →
+    ∀ (caches : ℕ → σ → Bool),
+      (∀ (j : ℕ), Hstar.Angelic.SoundCache step q (caches j)) →
+        ∀ (fuel : ℕ) (x : σ),
+          (Hstar.Angelic.adaptiveAttempts fun j =>
+              Hstar.Angelic.success (Hstar.Angelic.memoStep step (caches j)) q fuel x) ≤
+            Hstar.Angelic.adaptiveAttempts fun x_1 => Hstar.Angelic.success step q fuel x
+-/
+#guard_msgs in
+#check @Hstar.Angelic.adaptiveAttempts_memo_le_baseline
+/--
+info: 'Hstar.Angelic.adaptiveAttempts_memo_le_baseline' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.adaptiveAttempts_memo_le_baseline
+/--
+info: @Hstar.Angelic.Winning.memo_survives : ∀ {σ : Type u_1} {step : σ → Hstar.Angelic.Step σ} {q : Hstar.Angelic.Oracle σ},
+  q.FullSupport →
+    ∀ {cached : σ → Bool},
+      Hstar.Angelic.SoundCache step q cached →
+        ∀ {x : σ} {n : ℕ} {ds : List (Bool × ℝ)},
+          Hstar.Angelic.Winning step q x n ds →
+            ∃ ds',
+              Hstar.Angelic.Winning (Hstar.Angelic.memoStep step cached) q x n ds' ∧
+                ds'.length ≤ ds.length ∧ Hstar.Angelic.pathMass ds ≤ Hstar.Angelic.pathMass ds'
+-/
+#guard_msgs in
+#check @Hstar.Angelic.Winning.memo_survives
+/--
+info: 'Hstar.Angelic.Winning.memo_survives' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.Winning.memo_survives
+/--
+info: @Hstar.Angelic.Winning.memo_imperfect_calibration : ∀ {σ : Type u_1} {step : σ → Hstar.Angelic.Step σ}
+  {q q' : Hstar.Angelic.Oracle σ},
+  q.FullSupport →
+    ∀ {cached : σ → Bool},
+      Hstar.Angelic.SoundCache step q cached →
+        ∀ {c : ℝ},
+          0 ≤ c →
+            c ≤ 1 →
+              (∀ (x : σ), c * q.left x ≤ q'.left x ∧ c * (1 - q.left x) ≤ 1 - q'.left x) →
+                ∀ {x : σ} {n : ℕ} {ds : List (Bool × ℝ)},
+                  Hstar.Angelic.Winning step q x n ds →
+                    ∃ ds',
+                      Hstar.Angelic.Winning (Hstar.Angelic.memoStep step cached) q' x n ds' ∧
+                        ds'.length ≤ ds.length ∧
+                          c ^ ds'.length * Hstar.Angelic.pathMass ds ≤ Hstar.Angelic.pathMass ds' ∧
+                            c ^ ds.length * Hstar.Angelic.pathMass ds ≤ Hstar.Angelic.pathMass ds'
+-/
+#guard_msgs in
+#check @Hstar.Angelic.Winning.memo_imperfect_calibration
+/--
+info: 'Hstar.Angelic.Winning.memo_imperfect_calibration' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Angelic.Winning.memo_imperfect_calibration
+/--
+info: @Hstar.Diffusion.NoisyProbeDesign.acceptMass_probePool : ∀ {H : Type u_1} [inst : Fintype H]
+  (beh : H → Hstar.Observation.Behavior) (π : H → ℝ) (cs : List Hstar.Term),
+  Hstar.Diffusion.NoisyProbeDesign.acceptMass beh π (Hstar.Observation.Behavior.probePool cs) =
+    ∑ h with ∃ c ∈ cs, Hstar.Observation.Behavior.lhsAccepts c (beh h), π h
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.NoisyProbeDesign.acceptMass_probePool
+/--
+info: 'Hstar.Diffusion.NoisyProbeDesign.acceptMass_probePool' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.NoisyProbeDesign.acceptMass_probePool
+/--
+info: @Hstar.Diffusion.NoisyProbeDesign.expectedEntropyReduction_eq_binaryMI : ∀ {H : Type u_1} [inst : Fintype H]
+  (beh : H → Hstar.Observation.Behavior) {π : H → ℝ},
+  (∀ (h : H), 0 < π h) →
+    ∑ h, π h = 1 →
+      ∀ {p₀ p₁ : ℝ},
+        0 < p₀ →
+          p₀ < 1 →
+            0 < p₁ →
+              p₁ < 1 →
+                ∀ (c : Hstar.Term),
+                  have y₁ := Hstar.Diffusion.NoisyProbeDesign.marginalLik beh π p₀ p₁ c true;
+                  have y₀ := Hstar.Diffusion.NoisyProbeDesign.marginalLik beh π p₀ p₁ c false;
+                  have post₁ := Hstar.Diffusion.NoisyProbeDesign.posterior beh π p₀ p₁ c true;
+                  have post₀ := Hstar.Diffusion.NoisyProbeDesign.posterior beh π p₀ p₁ c false;
+                  Hstar.Diffusion.NoisyProbeDesign.shannonEnt π -
+                        (y₁ * Hstar.Diffusion.NoisyProbeDesign.shannonEnt post₁ +
+                          y₀ * Hstar.Diffusion.NoisyProbeDesign.shannonEnt post₀) =
+                      Hstar.Diffusion.NoisyProbeDesign.binaryMI p₀ p₁
+                        (Hstar.Diffusion.NoisyProbeDesign.acceptMass beh π c) ∧
+                    y₁ * Hstar.Diffusion.NoisyProbeDesign.klDiv post₁ π +
+                        y₀ * Hstar.Diffusion.NoisyProbeDesign.klDiv post₀ π =
+                      Hstar.Diffusion.NoisyProbeDesign.binaryMI p₀ p₁
+                        (Hstar.Diffusion.NoisyProbeDesign.acceptMass beh π c)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.NoisyProbeDesign.expectedEntropyReduction_eq_binaryMI
+/--
+info: 'Hstar.Diffusion.NoisyProbeDesign.expectedEntropyReduction_eq_binaryMI' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.NoisyProbeDesign.expectedEntropyReduction_eq_binaryMI
+/--
+info: @Hstar.Diffusion.NoisyProbeDesign.binaryMI_nonneg : ∀ {p₀ p₁ q : ℝ},
+  0 < p₀ → p₀ < 1 → 0 < p₁ → p₁ < 1 → 0 ≤ q → q ≤ 1 → 0 ≤ Hstar.Diffusion.NoisyProbeDesign.binaryMI p₀ p₁ q
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.NoisyProbeDesign.binaryMI_nonneg
+/--
+info: 'Hstar.Diffusion.NoisyProbeDesign.binaryMI_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.NoisyProbeDesign.binaryMI_nonneg
+/--
+info: @Hstar.Diffusion.NoisyProbeDesign.binaryMI_le_binEnt : ∀ {p₀ p₁ q : ℝ},
+  0 < p₀ →
+    p₀ < 1 →
+      0 < p₁ →
+        p₁ < 1 →
+          0 < q → q < 1 → Hstar.Diffusion.NoisyProbeDesign.binaryMI p₀ p₁ q ≤ Hstar.Diffusion.NoisyProbeDesign.binEnt q
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.NoisyProbeDesign.binaryMI_le_binEnt
+/--
+info: 'Hstar.Diffusion.NoisyProbeDesign.binaryMI_le_binEnt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.NoisyProbeDesign.binaryMI_le_binEnt
+/--
+info: @Hstar.Diffusion.NoisyProbeDesign.bsc_capacity_pos : ∀ {ε : ℝ},
+  0 < ε → ε < 1 / 2 → 0 < Hstar.Diffusion.NoisyProbeDesign.binaryMI ε (1 - ε) (1 / 2)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.NoisyProbeDesign.bsc_capacity_pos
+/--
+info: 'Hstar.Diffusion.NoisyProbeDesign.bsc_capacity_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.NoisyProbeDesign.bsc_capacity_pos
+/--
+info: @Hstar.Diffusion.NoisyProbeDesign.bsc_optimal_split_half : ∀ {ε q : ℝ},
+  0 < ε →
+    ε < 1 / 2 →
+      0 ≤ q →
+        q ≤ 1 →
+          Hstar.Diffusion.NoisyProbeDesign.binaryMI ε (1 - ε) q ≤
+              Hstar.Diffusion.NoisyProbeDesign.binaryMI ε (1 - ε) (1 / 2) ∧
+            (q ≠ 1 / 2 →
+              Hstar.Diffusion.NoisyProbeDesign.binaryMI ε (1 - ε) q <
+                Hstar.Diffusion.NoisyProbeDesign.binaryMI ε (1 - ε) (1 / 2))
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.NoisyProbeDesign.bsc_optimal_split_half
+/--
+info: 'Hstar.Diffusion.NoisyProbeDesign.bsc_optimal_split_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.NoisyProbeDesign.bsc_optimal_split_half
+/--
+info: @Hstar.Diffusion.NoisyProbeDesign.noisy_unpooled_ratio_tendsto_zero : ∀ {ε : ℝ},
+  0 < ε →
+    ε < 1 / 2 →
+      Filter.Tendsto
+        (fun N =>
+          Hstar.Diffusion.NoisyProbeDesign.binaryMI ε (1 - ε) (1 / ↑N) /
+            Hstar.Diffusion.NoisyProbeDesign.binaryMI ε (1 - ε) (1 / 2))
+        Filter.atTop (nhds 0)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.NoisyProbeDesign.noisy_unpooled_ratio_tendsto_zero
+/--
+info: 'Hstar.Diffusion.NoisyProbeDesign.noisy_unpooled_ratio_tendsto_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.NoisyProbeDesign.noisy_unpooled_ratio_tendsto_zero
+
 /-! ## Semantic tests and suprema -/
 
 section
