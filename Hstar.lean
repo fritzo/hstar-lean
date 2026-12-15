@@ -549,6 +549,7 @@ public import Hstar.Pomagma.CompletedCast
 public import Hstar.Pomagma.CompletedGame
 public import Hstar.Pomagma.CompletedGenerators
 public import Hstar.Pomagma.CompletedHuffmanGame
+public import Hstar.Pomagma.CompletedHybridCodes
 public import Hstar.Hereditary.CodeErasure
 public import Hstar.Hereditary.CodeRejection
 public import Hstar.Hereditary.CodeCasts

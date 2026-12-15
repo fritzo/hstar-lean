@@ -1589,6 +1589,53 @@ info: 'Hstar.Oracle.BohmSeparation.not_top_le_foldJoin_pureNormal' depends on ax
 #guard_msgs in
 #print axioms Hstar.Oracle.BohmSeparation.not_top_le_foldJoin_pureNormal
 /--
+info: Hstar.Oracle.BohmSeparation.projLeTest_spec : ∀ (k : ℕ) (i : Fin k),
+  Hstar.TestingLogic.IsTest (Hstar.Oracle.BohmSeparation.projLeTest k i) ∧
+    (Hstar.Oracle.BohmSeparation.projLeTest k i).app
+          (Hstar.Oracle.PureNormal.denote Fin.elim0 (Hstar.Oracle.BohmSeparation.projNormal k i)) =
+        Hstar.Algebra.denote Hstar.Term.identity ∧
+      ∀ (x : Hstar.Observation.Behavior),
+        (Hstar.Oracle.BohmSeparation.projLeTest k i).app x ≤ Hstar.Algebra.denote Hstar.Term.identity ↔
+          x ≤ Hstar.Oracle.PureNormal.denote Fin.elim0 (Hstar.Oracle.BohmSeparation.projNormal k i)
+-/
+#guard_msgs in
+#check @Hstar.Oracle.BohmSeparation.projLeTest_spec
+/--
+info: 'Hstar.Oracle.BohmSeparation.projLeTest_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Oracle.BohmSeparation.projLeTest_spec
+/--
+info: Hstar.Oracle.BohmSeparation.cLeTest_spec : Hstar.TestingLogic.IsTest Hstar.Oracle.BohmSeparation.cLeTest ∧
+  Hstar.Oracle.BohmSeparation.cLeTest.app (Hstar.Algebra.denote Hstar.Term.c) =
+      Hstar.Algebra.denote Hstar.Term.identity ∧
+    ∀ (x : Hstar.Observation.Behavior),
+      Hstar.Oracle.BohmSeparation.cLeTest.app x ≤ Hstar.Algebra.denote Hstar.Term.identity ↔
+        x ≤ Hstar.Algebra.denote Hstar.Term.c
+-/
+#guard_msgs in
+#check @Hstar.Oracle.BohmSeparation.cLeTest_spec
+/--
+info: 'Hstar.Oracle.BohmSeparation.cLeTest_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Oracle.BohmSeparation.cLeTest_spec
+/--
+info: Hstar.Oracle.BohmSeparation.ciLeTest_spec : Hstar.TestingLogic.IsTest Hstar.Oracle.BohmSeparation.ciLeTest ∧
+  Hstar.Oracle.BohmSeparation.ciLeTest.app (Hstar.Algebra.denote Hstar.Term.box) =
+      Hstar.Algebra.denote Hstar.Term.identity ∧
+    ∀ (x : Hstar.Observation.Behavior),
+      Hstar.Oracle.BohmSeparation.ciLeTest.app x ≤ Hstar.Algebra.denote Hstar.Term.identity ↔
+        x ≤ Hstar.Algebra.denote Hstar.Term.box
+-/
+#guard_msgs in
+#check @Hstar.Oracle.BohmSeparation.ciLeTest_spec
+/--
+info: 'Hstar.Oracle.BohmSeparation.ciLeTest_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Oracle.BohmSeparation.ciLeTest_spec
+/--
 info: Hstar.HuffmanCode.eval_inr_literal : ∀ (l : Hstar.HuffmanCode.CodeShape) (n : ℕ)
   (basis : Hstar.Oracle.BohmSeparation.LiteralBasis n) (x : Hstar.Observation.Behavior),
   (Hstar.HuffmanCode.eval (l.sum (Hstar.HuffmanCode.CodeShape.literal n basis))).app x.inr = x

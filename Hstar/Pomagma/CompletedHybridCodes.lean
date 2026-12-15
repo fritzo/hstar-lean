@@ -1,0 +1,379 @@
+module
+
+public import Hstar.Pomagma.CompletedHuffmanGame
+import Hstar.Oracle.CompletedLimits
+
+/-! # Completed axioms for the static 5-constructor hybrid Literal-Huffman code
+
+Instantiates `Hstar.Pomagma.CompletedHuffmanGame` on the static hybrid `CodeShape`
+(`QBOT`, `QTOP`, `QJOIN`, `QAPP`, and finite literal normal forms `APP INR x`)
+and exports all completed-order axioms for `codes.theory` and `oracle.theory`.
+-/
+
+@[expose] public noncomputable section
+
+namespace Hstar.Pomagma.CompletedHybridCodes
+
+open Hstar Hstar.Observation Hstar.Observation.Behavior Hstar.HuffmanCode
+open Hstar.Pomagma Hstar.Pomagma.CompletedHuffmanGame
+open Completion (embed app comp)
+
+local notation "BOT" => embed (Bot.bot : Behavior)
+local notation "TOP" => embed (Top.top : Behavior)
+local notation "I" => embed (Algebra.denote Term.identity)
+local notation "K" => embed (Algebra.denote Term.k)
+local notation "F" => embed Behavior.falseSelector
+local notation "BOX" => embed (Algebra.denote Term.box)
+local notation "PAIR" => embed (Algebra.denote Term.pair)
+local notation "INL" => embed (Algebra.denote Term.inl)
+local notation "INR" => embed (Algebra.denote Term.inr)
+local notation "BOOX" => embed Behavior.rawBoox
+local notation "SEMI" => embed Behavior.rawSemi
+
+/-! ## Static hybrid `CodeShape` and constructors -/
+
+def codeShapeL : CodeShape :=
+  .sum
+    (.sum
+      (.bool (Bot.bot : Behavior) (Top.top : Behavior))
+      (.bin (Algebra.denote .j : Behavior)))
+    (.bin (Algebra.denote .identity : Behavior))
+
+def codeShapeR : CodeShape :=
+  .literal 3 Hstar.Oracle.BohmSeparation.ikfLiteralBasis
+
+def codeShape : CodeShape := .sum codeShapeL codeShapeR
+
+abbrev WIN : Completion := CompletedHuffmanGame.WIN codeShape
+abbrev QWIN : Completion := CompletedHuffmanGame.QWIN codeShape
+abbrev TESTWIN : Completion := CompletedHuffmanGame.TESTWIN codeShape
+abbrev CODE : Behavior := HuffmanCode.CODE codeShape
+abbrev CODES : Behavior := HuffmanCode.CODES codeShape
+abbrev NORMALS : Behavior :=
+  Hstar.Oracle.BohmSeparation.basisJoin Hstar.Oracle.BohmSeparation.ikfLiteralBasis
+abbrev TESTCODE : Behavior := HuffmanCode.TESTCODE codeShape
+abbrev EVAL : Behavior := HuffmanCode.eval codeShape
+abbrev STEP : Behavior := CompletedHuffmanGame.step codeShape
+abbrev RUN : Behavior := CompletedHuffmanGame.runCode codeShape
+
+abbrev QBOT : Behavior := Behavior.inl (Behavior.inl (Behavior.inl (Algebra.denote .k)))
+abbrev QTOP : Behavior := Behavior.inl (Behavior.inl (Behavior.inl Behavior.falseSelector))
+abbrev QAPP : Behavior :=
+  Algebra.comp
+    (Behavior.app (Algebra.denote .b) (Algebra.denote .inl))
+    (Algebra.comp (Behavior.app (Algebra.denote .b) (Algebra.denote .inr)) (Algebra.denote .pair))
+abbrev QJOIN : Behavior :=
+  Algebra.comp
+    (Behavior.app (Algebra.denote .b) (Algebra.denote .inl))
+    (Algebra.comp
+      (Behavior.app (Algebra.denote .b) (Algebra.denote .inl))
+      (Algebra.comp (Behavior.app (Algebra.denote .b) (Algebra.denote .inr)) (Algebra.denote .pair)))
+
+/-- Membership in the finite literal normal-form basis for `codes.theory`. -/
+def IsLiteral (x : Completion) : Prop :=
+  ∃ i : Fin 3, x = embed (Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode i)
+
+private theorem qapp_pure (x y : Behavior) :
+    Behavior.app (Behavior.app QAPP x) y = Behavior.inl (Behavior.inr (Algebra.pair x y)) := by
+  rw [Behavior.comp_apply, Behavior.comp_apply]
+  have h1 := Algebra.b_apply (D := Behavior) (Algebra.denote .inl)
+    (Behavior.app (Behavior.app (Algebra.denote .b) (Algebra.denote .inr))
+      (Behavior.app (Algebra.denote .pair) x)) y
+  have h2 := Algebra.b_apply (D := Behavior) (Algebra.denote .inr)
+    (Behavior.app (Algebra.denote .pair) x) y
+  exact h1.trans (congrArg Behavior.inl h2)
+
+private theorem qjoin_pure (x y : Behavior) :
+    Behavior.app (Behavior.app QJOIN x) y =
+      Behavior.inl (Behavior.inl (Behavior.inr (Algebra.pair x y))) := by
+  rw [Behavior.comp_apply, Behavior.comp_apply, Behavior.comp_apply]
+  have h1 := Algebra.b_apply (D := Behavior) (Algebra.denote .inl)
+    (Behavior.app (Behavior.app (Algebra.denote .b) (Algebra.denote .inl))
+      (Behavior.app (Behavior.app (Algebra.denote .b) (Algebra.denote .inr))
+        (Behavior.app (Algebra.denote .pair) x))) y
+  have h2 := Algebra.b_apply (D := Behavior) (Algebra.denote .inl)
+    (Behavior.app (Behavior.app (Algebra.denote .b) (Algebra.denote .inr))
+      (Behavior.app (Algebra.denote .pair) x)) y
+  have h3 := Algebra.b_apply (D := Behavior) (Algebra.denote .inr)
+    (Behavior.app (Algebra.denote .pair) x) y
+  exact h1.trans (congrArg Behavior.inl (h2.trans (congrArg Behavior.inl h3)))
+
+/-! ## Constructor definitions and `codes.theory` laws -/
+
+theorem qbot_eq : embed QBOT = app INL (app INL (app INL K)) := by
+  simp only [Completion.app_embed]; rfl
+
+theorem qtop_eq : embed QTOP = app INL (app INL (app INL F)) := by
+  simp only [Completion.app_embed]; rfl
+
+theorem qapp_apply (x y : Completion) :
+    app (app (embed QAPP) x) y = app INL (app INR (app (app PAIR x) y)) := by
+  approximate_completion
+  exact qapp_pure _ _
+
+theorem qjoin_apply (x y : Completion) :
+    app (app (embed QJOIN) x) y = app INL (app INL (app INR (app (app PAIR x) y))) := by
+  approximate_completion
+  exact qjoin_pure _ _
+
+theorem fixes_v_code : app (embed (Algebra.denote .closure)) (embed CODE) = embed CODE :=
+  CompletedHuffmanGame.fixes_v_code codeShapeL codeShapeR
+theorem code_bot : app (embed CODE) BOT = BOT :=
+  CompletedHuffmanGame.code_bot codeShapeL codeShapeR
+theorem code_join_inl_inr (x y : Completion) : app (embed CODE) (app INL x ⊔ app INR y) = TOP :=
+  CompletedHuffmanGame.code_join_inl_inr' codeShapeL codeShapeR x y
+
+theorem testcode_bot : app (embed TESTCODE) BOT = BOT :=
+  CompletedHuffmanGame.testcode_bot codeShapeL codeShapeR
+theorem testcode_top : app (embed TESTCODE) TOP = TOP :=
+  CompletedHuffmanGame.testcode_top codeShapeL codeShapeR
+theorem testcode_code (x : Completion) :
+    app (embed TESTCODE) (app (embed CODE) x) = app (embed TESTCODE) x :=
+  CompletedHuffmanGame.testcode_code codeShapeL codeShapeR x
+theorem semi_testcode (x : Completion) : app SEMI (app (embed TESTCODE) x) = app (embed TESTCODE) x :=
+  CompletedHuffmanGame.semi_testcode codeShapeL codeShapeR x
+
+theorem eval_inr_literal (x : Completion) : app (embed EVAL) (app INR x) = x :=
+  CompletedHuffmanGame.eval_inr_literal codeShapeL 3 Hstar.Oracle.BohmSeparation.ikfLiteralBasis x
+
+theorem code_inr_literal {x : Completion} (hx : IsLiteral x) :
+    app (embed CODE) (app INR x) = app INR x :=
+  let ⟨i, hi⟩ := hx
+  hi ▸ CompletedHuffmanGame.code_inr_literal codeShapeL 3 Hstar.Oracle.BohmSeparation.ikfLiteralBasis i
+
+theorem testcode_inr_literal {x : Completion} (hx : IsLiteral x) :
+    app (embed TESTCODE) (app INR x) = I :=
+  let ⟨i, hi⟩ := hx
+  hi ▸ CompletedHuffmanGame.testcode_inr_literal codeShapeL 3 Hstar.Oracle.BohmSeparation.ikfLiteralBasis i
+
+private def valQBot : CodeTerm codeShape :=
+  .inl (.inl (.inl (.boolT (Bot.bot : Behavior) (Top.top : Behavior))))
+
+private def valQTop : CodeTerm codeShape :=
+  .inl (.inl (.inl (.boolF (Bot.bot : Behavior) (Top.top : Behavior))))
+
+private def valQApp (t u : CodeTerm codeShape) : CodeTerm codeShape :=
+  .inl (.inr (.bin (Algebra.denote .identity : Behavior) t u))
+
+private def valQJoin (t u : CodeTerm codeShape) : CodeTerm codeShape :=
+  .inl (.inl (.inr (.bin (Algebra.denote .j : Behavior) t u)))
+
+theorem code_qbot : app (embed CODE) (embed QBOT) = embed QBOT :=
+  CompletedHuffmanGame.code_val codeShapeL codeShapeR valQBot
+
+theorem testcode_qbot : app (embed TESTCODE) (embed QBOT) = I :=
+  CompletedHuffmanGame.testcode_val codeShapeL codeShapeR valQBot
+
+theorem eval_qbot : app (embed EVAL) (embed QBOT) = BOT :=
+  CompletedHuffmanGame.eval_val codeShapeL codeShapeR valQBot
+
+theorem code_qtop : app (embed CODE) (embed QTOP) = embed QTOP :=
+  CompletedHuffmanGame.code_val codeShapeL codeShapeR valQTop
+
+theorem testcode_qtop : app (embed TESTCODE) (embed QTOP) = I :=
+  CompletedHuffmanGame.testcode_val codeShapeL codeShapeR valQTop
+
+theorem eval_qtop : app (embed EVAL) (embed QTOP) = TOP :=
+  CompletedHuffmanGame.eval_val codeShapeL codeShapeR valQTop
+
+theorem eval_qapp (x y : Completion) :
+    app (embed EVAL) (app (app (embed QAPP) x) y) = app (app (embed EVAL) x) (app (embed EVAL) y) := by
+  approximate_completion
+  rw [qapp_pure, HuffmanCode.eval_unfold]
+  simp only [codeShape, codeShapeL, HuffmanCode.evalOf_sum, HuffmanCode.evalOf_bin,
+    Behavior.inl_apply, Behavior.inr_apply, Behavior.pair_k_apply, Behavior.pair_false_apply,
+    Behavior.identity_apply]
+  rfl
+
+theorem code_qapp {x y : Completion}
+    (hcx : app (embed CODE) x = x) (hvx : app (embed TESTCODE) x = I)
+    (hcy : app (embed CODE) y = y) (hvy : app (embed TESTCODE) y = I) :
+    app (embed CODE) (app (app (embed QAPP) x) y) = app (app (embed QAPP) x) y := by
+  obtain ⟨t, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hcx hvx
+  obtain ⟨u, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hcy hvy
+  rw [Completion.app_embed, Completion.app_embed, qapp_pure]
+  exact CompletedHuffmanGame.code_val codeShapeL codeShapeR (valQApp t u)
+
+theorem testcode_qapp {x y : Completion}
+    (hcx : app (embed CODE) x = x) (hvx : app (embed TESTCODE) x = I)
+    (hcy : app (embed CODE) y = y) (hvy : app (embed TESTCODE) y = I) :
+    app (embed TESTCODE) (app (app (embed QAPP) x) y) = I := by
+  obtain ⟨t, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hcx hvx
+  obtain ⟨u, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hcy hvy
+  rw [Completion.app_embed, Completion.app_embed, qapp_pure]
+  exact CompletedHuffmanGame.testcode_val codeShapeL codeShapeR (valQApp t u)
+
+theorem eval_qjoin (x y : Completion) :
+    app (embed EVAL) (app (app (embed QJOIN) x) y) = app (embed EVAL) x ⊔ app (embed EVAL) y := by
+  approximate_completion
+  rw [qjoin_pure, HuffmanCode.eval_unfold]
+  simp only [codeShape, codeShapeL, HuffmanCode.evalOf_sum, HuffmanCode.evalOf_bin,
+    Behavior.inl_apply, Behavior.inr_apply, Behavior.pair_k_apply, Behavior.pair_false_apply,
+    Behavior.j_apply]
+  rfl
+
+theorem code_qjoin {x y : Completion}
+    (hcx : app (embed CODE) x = x) (hvx : app (embed TESTCODE) x = I)
+    (hcy : app (embed CODE) y = y) (hvy : app (embed TESTCODE) y = I) :
+    app (embed CODE) (app (app (embed QJOIN) x) y) = app (app (embed QJOIN) x) y := by
+  obtain ⟨t, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hcx hvx
+  obtain ⟨u, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hcy hvy
+  rw [Completion.app_embed, Completion.app_embed, qjoin_pure]
+  exact CompletedHuffmanGame.code_val codeShapeL codeShapeR (valQJoin t u)
+
+theorem testcode_qjoin {x y : Completion}
+    (hcx : app (embed CODE) x = x) (hvx : app (embed TESTCODE) x = I)
+    (hcy : app (embed CODE) y = y) (hvy : app (embed TESTCODE) y = I) :
+    app (embed TESTCODE) (app (app (embed QJOIN) x) y) = I := by
+  obtain ⟨t, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hcx hvx
+  obtain ⟨u, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hcy hvy
+  rw [Completion.app_embed, Completion.app_embed, qjoin_pure]
+  exact CompletedHuffmanGame.testcode_val codeShapeL codeShapeR (valQJoin t u)
+
+/-! ## `CODES` and `NORMALS` upper-bound laws -/
+
+theorem le_normals_of_literal {x : Completion} (hx : IsLiteral x) : x ≤ embed NORMALS :=
+  let ⟨i, hi⟩ := hx
+  hi ▸ (Completion.embed_le_iff _ _).mpr
+    (Hstar.Oracle.BohmSeparation.encode_le_basisJoin Hstar.Oracle.BohmSeparation.ikfLiteralBasis i)
+
+theorem le_codes_of_fixed_valid {x : Completion}
+    (hc : app (embed CODE) x = x) (hv : app (embed TESTCODE) x = I) : x ≤ embed CODES :=
+  CompletedHuffmanGame.le_codes_of_fixed_valid codeShapeL codeShapeR hc hv
+
+theorem not_top_le_normals : ¬ TOP ≤ embed NORMALS := by
+  rw [Completion.embed_le_iff]
+  exact Hstar.Oracle.BohmSeparation.not_top_le_ikfBasisJoin
+
+theorem not_inl_top_le_codes : ¬ app INL TOP ≤ embed CODES := by
+  rw [Completion.app_embed, Completion.embed_le_iff]
+  exact HuffmanCode.not_inl_top_le_CODES _ _ codeShapeR
+
+theorem not_inr_top_le_codes : ¬ app INR TOP ≤ embed CODES := by
+  rw [Completion.app_embed, Completion.embed_le_iff]
+  exact HuffmanCode.not_inr_top_le_CODES codeShapeL 3 Hstar.Oracle.BohmSeparation.ikfLiteralBasis
+    Hstar.Oracle.BohmSeparation.not_top_le_ikfBasisJoin
+
+theorem code_codes_top : app (embed CODE) (embed CODES) = TOP := by
+  rw [Completion.app_embed]
+  exact congrArg embed (HuffmanCode.code_CODES_eq_top
+    (.inl (.inl (.boolT (Bot.bot : Behavior) (Top.top : Behavior))))
+    (.literal Hstar.Oracle.BohmSeparation.ikfLiteralBasis ⟨0, by decide⟩))
+
+theorem testcode_codes_top : app (embed TESTCODE) (embed CODES) = TOP := by
+  rw [Completion.app_embed]
+  exact congrArg embed (HuffmanCode.testcode_CODES_eq_top
+    (.inl (.inl (.boolT (Bot.bot : Behavior) (Top.top : Behavior))))
+    (.literal Hstar.Oracle.BohmSeparation.ikfLiteralBasis ⟨0, by decide⟩))
+
+theorem eval_codes_top : app (embed EVAL) (embed CODES) = TOP := by
+  rw [Completion.app_embed]
+  exact congrArg embed (HuffmanCode.eval_CODES_eq_top valQTop rfl)
+
+theorem codes_unfold_eq :
+    embed CODES =
+      embed QBOT ⊔ embed QTOP ⊔
+      app (app (embed QJOIN) (embed CODES)) (embed CODES) ⊔
+      app (app (embed QAPP) (embed CODES)) (embed CODES) ⊔
+      app INR (embed NORMALS) := by
+  simp only [Completion.app_embed, ← Completion.embed_sup, qjoin_pure, qapp_pure]
+  congr 1
+  conv_lhs => rw [CODES, HuffmanCode.CODES_unfold]
+  simp only [codeShape, codeShapeL, codeShapeR,
+    HuffmanCode.codesWrap_sum, HuffmanCode.codesWrap_bool, HuffmanCode.codesWrap_bin,
+    HuffmanCode.codesWrap_literal, Behavior.comp_apply, Behavior.identity_apply]
+  rfl
+
+/-! ## `oracle.theory` completed laws -/
+
+theorem closed_win : Completed.Closed WIN := CompletedHuffmanGame.closed_win codeShape
+theorem closed_qwin : Completed.Closed QWIN := CompletedHuffmanGame.closed_qwin codeShape
+theorem closed_testwin : Completed.Closed TESTWIN := CompletedHuffmanGame.closed_testwin codeShape
+theorem step_eq_comp : embed STEP = comp BOOX (embed RUN) :=
+  CompletedHuffmanGame.step_eq_comp codeShapeL codeShapeR
+theorem run_eq_subs :
+    embed RUN = app (app (embed (Algebra.denote .s)) (embed TESTCODE))
+      (comp (embed EVAL) (embed CODE)) :=
+  CompletedHuffmanGame.run_eq_subs codeShapeL codeShapeR
+theorem additive_win : Completed.additive WIN :=
+  CompletedHuffmanGame.additive_win codeShapeL codeShapeR
+theorem additive_qwin : Completed.additive QWIN :=
+  CompletedHuffmanGame.additive_qwin codeShapeL codeShapeR
+theorem win_bot : app WIN BOT = BOT := CompletedHuffmanGame.win_bot codeShapeL codeShapeR
+theorem qwin_bot : app QWIN BOT = BOT := CompletedHuffmanGame.qwin_bot codeShapeL codeShapeR
+theorem boox_win : app BOOX WIN = WIN := CompletedHuffmanGame.boox_win codeShapeL codeShapeR
+theorem boox_qwin : app BOOX QWIN = QWIN := CompletedHuffmanGame.boox_qwin codeShapeL codeShapeR
+theorem win_le_box_top : WIN ≤ app BOX TOP :=
+  CompletedHuffmanGame.win_le_box_top codeShapeL codeShapeR
+theorem qwin_le_box_pair_top : QWIN ≤ app BOX (app (app PAIR TOP) TOP) :=
+  CompletedHuffmanGame.qwin_le_box_pair_top codeShapeL codeShapeR
+theorem not_top_le_qwin : ¬ TOP ≤ QWIN :=
+  CompletedHuffmanGame.not_top_le_qwin codeShapeL codeShapeR
+theorem win_step_le_qwin : app WIN (embed STEP) ≤ QWIN :=
+  CompletedHuffmanGame.win_step_le_qwin codeShapeL codeShapeR
+theorem win_comp_code (x : Completion) : app WIN (comp x (embed CODE)) = app WIN x :=
+  CompletedHuffmanGame.win_comp_code codeShapeL codeShapeR x
+theorem le_win_of_boox_step (x : Completion) (h : app (app BOOX x) (embed STEP) ≤ QWIN) :
+    x ≤ WIN := (CompletedHuffmanGame.game_rule codeShapeL codeShapeR x).mpr h
+theorem step_le_qwin_of_box_le_win (x : Completion) (h : app BOX x ≤ WIN) :
+    app (embed STEP) x ≤ QWIN := (CompletedHuffmanGame.boxed codeShapeL codeShapeR x).mp h
+theorem box_le_win_of_step_le_qwin (x : Completion) (h : app (embed STEP) x ≤ QWIN) :
+    app BOX x ≤ WIN := (CompletedHuffmanGame.boxed codeShapeL codeShapeR x).mpr h
+theorem step_code (x : Completion) : app (embed STEP) (app (embed CODE) x) = app (embed STEP) x :=
+  CompletedHuffmanGame.step_code codeShapeL codeShapeR x
+theorem testwin_code (x : Completion) : app TESTWIN (app (embed CODE) x) = app TESTWIN x :=
+  CompletedHuffmanGame.testwin_code_cast codeShapeL codeShapeR x
+theorem step_apply (x : Completion) : app (embed STEP) x = app BOOX (app (embed RUN) x) :=
+  CompletedHuffmanGame.step_apply codeShapeL codeShapeR x
+theorem run_apply' (x : Completion) :
+    app (embed RUN) x = app (app (embed TESTCODE) x) (app (embed EVAL) (app (embed CODE) x)) :=
+  CompletedHuffmanGame.run_eq codeShapeL codeShapeR x
+theorem step_bot : app (embed STEP) BOT = BOT :=
+  CompletedHuffmanGame.step_bot codeShapeL codeShapeR
+theorem testwin_bot : app TESTWIN BOT = BOT :=
+  CompletedHuffmanGame.testwin_bot codeShapeL codeShapeR
+theorem semi_testwin (x : Completion) : app SEMI (app TESTWIN x) = app TESTWIN x :=
+  CompletedHuffmanGame.semi_testwin codeShapeL codeShapeR x
+theorem testwin_le_testcode (x : Completion) : app TESTWIN x ≤ app (embed TESTCODE) x :=
+  CompletedHuffmanGame.testwin_le_testcode codeShapeL codeShapeR x
+theorem step_eq_top_of_code_top (x : Completion) (h : app (embed CODE) x = TOP) :
+    app (embed STEP) x = TOP := (CompletedHuffmanGame.rejected codeShapeL codeShapeR h).1
+theorem testwin_eq_top_of_code_top (x : Completion) (h : app (embed CODE) x = TOP) :
+    app TESTWIN x = TOP := (CompletedHuffmanGame.rejected codeShapeL codeShapeR h).2
+theorem step_eq_top_of_run_not_le_box_top (x : Completion)
+    (h : ¬ app (embed RUN) x ≤ app BOX TOP) : app (embed STEP) x = TOP :=
+  CompletedHuffmanGame.step_eq_top_of_run_not_le_box_top codeShapeL codeShapeR x h
+theorem testwin_eq_testcode_of_box_le_win (x : Completion) (h : app BOX x ≤ WIN) :
+    app TESTWIN x = app (embed TESTCODE) x :=
+  CompletedHuffmanGame.testwin_eq_testcode_of_box_le_win codeShapeL codeShapeR x h
+theorem testwin_le_identity_of_box_le_win (x : Completion) (h : app BOX x ≤ WIN) :
+    app TESTWIN x ≤ I :=
+  CompletedHuffmanGame.testwin_le_identity_of_box_le_win codeShapeL codeShapeR x h
+theorem box_le_win_of_testwin (x : Completion)
+    (h1 : app (embed TESTCODE) x ≤ app TESTWIN x) (h2 : app TESTWIN x ≤ I) :
+    app BOX x ≤ WIN :=
+  CompletedHuffmanGame.box_le_win_of_testwin codeShapeL codeShapeR x h1 h2
+theorem choice_le_join (x y : Completion)
+    (hcx : app (embed CODE) x = x) (hvx : app (embed TESTCODE) x = I)
+    (hcy : app (embed CODE) y = y) (hvy : app (embed TESTCODE) y = I)
+    (hp : app BOX (app (app PAIR x) y) ≤ QWIN) :
+    I ≤ app TESTWIN x ⊔ app TESTWIN y :=
+  CompletedHuffmanGame.choice_le_join codeShapeL codeShapeR x y hcx hvx hcy hvy hp
+theorem pair_le_qwin_of_join (x y : Completion)
+    (hcx : app (embed CODE) x = x) (hvx : app (embed TESTCODE) x = I)
+    (hcy : app (embed CODE) y = y) (hvy : app (embed TESTCODE) y = I)
+    (hj : I ≤ app TESTWIN x ⊔ app TESTWIN y) :
+    app BOX (app (app PAIR x) y) ≤ QWIN :=
+  CompletedHuffmanGame.pair_le_qwin_of_join codeShapeL codeShapeR x y hcx hvx hcy hvy hj
+
+theorem testwin_qjoin {x y : Completion}
+    (hcx : app (embed CODE) x = x) (hvx : app (embed TESTCODE) x = I)
+    (hcy : app (embed CODE) y = y) (hvy : app (embed TESTCODE) y = I) :
+    app TESTWIN (app (app (embed QJOIN) x) y) = app (app TESTWIN x) (app TESTWIN y) := by
+  obtain ⟨t, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hcx hvx
+  obtain ⟨u, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hcy hvy
+  rw [Completion.app_embed, Completion.app_embed, qjoin_pure]
+  exact CompletedHuffmanGame.testwin_join_val codeShapeL codeShapeR t u (valQJoin t u)
+    (Behavior.j_apply t.denote u.denote)
+
+end Hstar.Pomagma.CompletedHybridCodes

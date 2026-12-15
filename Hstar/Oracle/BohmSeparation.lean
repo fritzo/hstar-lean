@@ -1218,4 +1218,177 @@ theorem not_top_le_ikfBasisJoin : ¬ TOP ≤ basisJoin ikfLiteralBasis := by
   rw [basisJoin, hlist]
   exact not_top_le_foldJoin_pureNormal _
 
+/-! ## Upper-bound tests (`leTest`) for all `k`-ary projections and standard combinators -/
+
+/-- Wrap a `PureNormal m` in `m` outer lambdas to obtain a closed `PureNormal 0`. -/
+def wrapLams : ∀ {m : Nat}, PureNormal m → PureNormal 0
+  | 0, t => t
+  | _ + 1, t => wrapLams (.lam t)
+
+/-- Closed `k`-ary projection `λ x_0 ... x_{k-1}. x_{k-1-i}` (de Bruijn index `i`). -/
+def projNormal (k : Nat) (i : Fin k) : PureNormal 0 :=
+  wrapLams (.head i .nil)
+
+private theorem applyList_wrapLams : ∀ {m : Nat} (t : PureNormal m) (args : List Behavior)
+    (hlen : args.length = m),
+    applyList ((wrapLams t).denote Fin.elim0) args = t.denote (fun i => args[m - 1 - i.val]'(by omega))
+  | 0, t, [], _ => by
+    change t.denote Fin.elim0 = _
+    congr 1; funext i; exact Fin.elim0 i
+  | m + 1, t, args, hlen => by
+    have hne : args ≠ [] := by intro h; simp [h] at hlen
+    have happ := (List.dropLast_append_getLast hne).symm
+    have hinit : args.dropLast.length = m := by simp [hlen]
+    conv_lhs => rw [wrapLams, happ, applyList_append, applyList_wrapLams (.lam t) args.dropLast hinit,
+      applyList, applyList, denote_lam_apply]
+    congr 1
+    funext j
+    cases j using Fin.cases with
+    | zero =>
+      simp only [Fin.cases_zero, Fin.val_zero, Nat.sub_zero]
+      rw [List.getLast_eq_getElem]
+      congr 1; simp [hlen]
+    | succ j' =>
+      simp only [Fin.cases_succ, Fin.val_succ]
+      rw [List.getElem_dropLast]
+      congr 1; omega
+
+private theorem applyList_le_of_le_all : ∀ (k : Nat) (x y : Behavior),
+    (∀ args : List Behavior, args.length = k → applyList x args ≤ applyList y args) → x ≤ y
+  | 0, x, y, h => h [] rfl
+  | k + 1, x, y, h => by
+    apply Algebra.le_of_app_le; intro a
+    exact applyList_le_of_le_all k (ap x a) (ap y a) fun rest hlen =>
+      h (a :: rest) (by simp [hlen])
+
+private theorem applyList_mono_getElem : ∀ {x y : Behavior} (_hxy : x ≤ y)
+    {xs ys : List Behavior} (hlen : xs.length = ys.length)
+    (_h : ∀ j (hj : j < xs.length), xs[j] ≤ ys[j]'(by omega)),
+    applyList x xs ≤ applyList y ys
+  | _, _, hxy, [], [], _, _ => hxy
+  | _, _, hxy, _ :: _, _ :: _, hlen, h =>
+    applyList_mono_getElem (Behavior.app_mono hxy (h 0 (Nat.zero_lt_succ _)))
+      (Nat.succ.inj hlen) fun j hj => h (j + 1) (Nat.succ_lt_succ hj)
+
+/-- Upper-bound test `ap (projLeTest k i) x ≤ I ↔ x ≤ (projNormal k i).denote Fin.elim0`
+for any `k`-ary projection (`k ≥ 1`, `i : Fin k`). -/
+def projLeTest (k : Nat) (i : Fin k) : Behavior :=
+  Algebra.comp rawSemi
+    (Algebra.comp (ap B (applyListComb (List.replicate i.val TOP)))
+      (applyListComb (List.replicate (k - 1 - i.val) TOP)))
+
+theorem projLeTest_spec (k : Nat) (i : Fin k) :
+    IsTest (projLeTest k i) ∧
+    ap (projLeTest k i) ((projNormal k i).denote Fin.elim0) = I ∧
+    ∀ x : Behavior, ap (projLeTest k i) x ≤ I ↔ x ≤ (projNormal k i).denote Fin.elim0 := by
+  let before := k - 1 - i.val
+  let after := i.val
+  have hba : before + 1 + after = k := by omega
+  have hextract : ∀ x a : Behavior,
+      ap (ap (Algebra.comp (ap B (applyListComb (List.replicate after TOP)))
+        (applyListComb (List.replicate before TOP))) x) a =
+      applyList x (List.replicate before TOP ++ a :: List.replicate after TOP) := by
+    intro x a
+    rw [Behavior.comp_apply, b_app, applyListComb_apply, applyListComb_apply, applyList_append,
+      applyList]
+  have hproj : ∀ (args : List Behavior) (hlen : args.length = k),
+      applyList ((projNormal k i).denote Fin.elim0) args = args[before]'(by omega) := by
+    intro args hlen
+    have h := applyList_wrapLams (.head i .nil) args hlen
+    simpa only [projNormal, denote_head, denoteArgs, applyList, before] using h
+  have hproj_id : ap (Algebra.comp (ap B (applyListComb (List.replicate after TOP)))
+      (applyListComb (List.replicate before TOP))) ((projNormal k i).denote Fin.elim0) = I := by
+    apply Behavior.ext; intro a
+    rw [hextract, Behavior.identity_apply,
+      hproj _ (by simp [before, after]; omega)]
+    rw [List.getElem_append_right (by simp)]
+    simp
+  refine ⟨(isTest_iff _).mpr fun x => by rw [projLeTest, Behavior.comp_apply]; exact isSemi_rawSemi _,
+    ?_, fun x => ?_⟩
+  · rw [projLeTest, Behavior.comp_apply, hproj_id]
+    exact (rawSemi_fixed_iff I).mpr (.inr (.inl rfl))
+  · rw [projLeTest, Behavior.comp_apply, rawSemi_le_id_iff]
+    constructor
+    · intro hle
+      apply applyList_le_of_le_all k x _
+      intro args hlen
+      rw [hproj args hlen]
+      have h1 := Behavior.app_mono hle (le_refl (args[before]'(by omega)))
+      rw [hextract, Behavior.identity_apply] at h1
+      refine (applyList_mono_getElem le_rfl (by simp [before, after]; omega) fun j hj => ?_).trans h1
+      by_cases hlt : j < before
+      · rw [List.getElem_append_left (by simp; omega), List.getElem_replicate]
+        exact le_top
+      · by_cases heq : j = before
+        · subst heq
+          rw [List.getElem_append_right (by simp)]
+          simp
+        · rw [List.getElem_append_right (by simp; omega)]
+          simp only [List.length_replicate, List.getElem_cons, show j - before ≠ 0 by omega,
+            ↓reduceDIte, List.getElem_replicate]
+          exact le_top
+    · intro hle
+      apply Algebra.le_of_app_le; intro a
+      change ap (ap (Algebra.comp (ap B (applyListComb (List.replicate after TOP)))
+        (applyListComb (List.replicate before TOP))) x) a ≤ ap I a
+      rw [hextract, Behavior.identity_apply]
+      have h1 := applyList_mono_getElem hle rfl (fun _ _ => le_rfl)
+        (xs := List.replicate before TOP ++ a :: List.replicate after TOP)
+      rw [hproj _ (by simp [before, after]; omega), List.getElem_append_right (by simp)] at h1
+      simpa using h1
+
+/-- Upper-bound test for `C` (`λ f x y. f y x`): `x ≤ C ↔ B C x ≤ I`. -/
+def cLeTest : Behavior := Algebra.comp rawSemi (ap B C)
+
+theorem cLeTest_spec :
+    IsTest cLeTest ∧ ap cLeTest C = I ∧ ∀ x : Behavior, ap cLeTest x ≤ I ↔ x ≤ C := by
+  have hC : ap (ap B C) C = I := by
+    apply Behavior.ext; intro f; apply Behavior.ext; intro x; apply Behavior.ext; intro y
+    rw [b_app, Behavior.identity_apply, c_app, c_app]
+  refine ⟨(isTest_iff _).mpr fun x => by rw [cLeTest, Behavior.comp_apply]; exact isSemi_rawSemi _,
+    by rw [cLeTest, Behavior.comp_apply, hC]; exact (rawSemi_fixed_iff I).mpr (.inr (.inl rfl)),
+    fun x => ?_⟩
+  rw [cLeTest, Behavior.comp_apply, rawSemi_le_id_iff]
+  constructor
+  · intro hle
+    apply Algebra.le_of_app_le; intro f; apply Algebra.le_of_app_le; intro a; apply Algebra.le_of_app_le; intro b
+    have h1 := Behavior.app_mono (Behavior.app_mono (Behavior.app_mono hle (le_refl f)) (le_refl b)) (le_refl a)
+    rw [b_app, Behavior.identity_apply, c_app] at h1
+    change ap (ap (ap x f) a) b ≤ ap (ap (ap C f) a) b
+    rwa [c_app]
+  · intro hle
+    apply Algebra.le_of_app_le; intro f; apply Algebra.le_of_app_le; intro a; apply Algebra.le_of_app_le; intro b
+    change ap (ap (ap (ap (ap B C) x) f) a) b ≤ ap (ap (ap I f) a) b
+    rw [b_app, c_app, Behavior.identity_apply]
+    have h1 := Behavior.app_mono (Behavior.app_mono (Behavior.app_mono hle (le_refl f)) (le_refl b)) (le_refl a)
+    rwa [c_app] at h1
+
+/-- Upper-bound test for `CI` (`box = λ x f. f x`): `x ≤ CI ↔ C x ≤ I`. -/
+def ciLeTest : Behavior := Algebra.comp rawSemi C
+
+theorem ciLeTest_spec :
+    IsTest ciLeTest ∧ ap ciLeTest (Algebra.denote .box) = I ∧
+    ∀ x : Behavior, ap ciLeTest x ≤ I ↔ x ≤ Algebra.denote .box := by
+  have hCI : ap C (Algebra.denote .box) = I := by
+    apply Behavior.ext; intro f; apply Behavior.ext; intro a
+    rw [c_app, Behavior.identity_apply]; exact Behavior.box_apply a f
+  refine ⟨(isTest_iff _).mpr fun x => by rw [ciLeTest, Behavior.comp_apply]; exact isSemi_rawSemi _,
+    by rw [ciLeTest, Behavior.comp_apply, hCI]; exact (rawSemi_fixed_iff I).mpr (.inr (.inl rfl)),
+    fun x => ?_⟩
+  rw [ciLeTest, Behavior.comp_apply, rawSemi_le_id_iff]
+  constructor
+  · intro hle
+    apply Algebra.le_of_app_le; intro a; apply Algebra.le_of_app_le; intro f
+    have h1 := Behavior.app_mono (Behavior.app_mono hle (le_refl f)) (le_refl a)
+    rw [c_app, Behavior.identity_apply] at h1
+    change ap (ap x a) f ≤ ap (Behavior.box a) f
+    rwa [Behavior.box_apply]
+  · intro hle
+    apply Algebra.le_of_app_le; intro f; apply Algebra.le_of_app_le; intro a
+    change ap (ap (ap C x) f) a ≤ ap (ap I f) a
+    rw [c_app, Behavior.identity_apply]
+    have h1 := Behavior.app_mono (Behavior.app_mono hle (le_refl a)) (le_refl f)
+    change ap (ap x a) f ≤ ap (Behavior.box a) f at h1
+    rwa [Behavior.box_apply] at h1
+
 end Hstar.Oracle.BohmSeparation
