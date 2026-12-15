@@ -1536,6 +1536,75 @@ info: 'Hstar.Oracle.PureNormal.isNormal_antichain' depends on axioms: [propext, 
 #guard_msgs in
 #print axioms Hstar.Oracle.PureNormal.isNormal_antichain
 /--
+info: Hstar.Oracle.BohmSeparation.bohm_separate_finite : ∀ (t : Hstar.Oracle.PureNormal 0)
+  (others : List (Hstar.Oracle.PureNormal 0)),
+  (∀ u ∈ others, Hstar.Oracle.PureNormal.denote Fin.elim0 u ≠ Hstar.Oracle.PureNormal.denote Fin.elim0 t) →
+    ∃ sep,
+      sep.app (Hstar.Oracle.PureNormal.denote Fin.elim0 t) = Hstar.Algebra.denote Hstar.Term.identity ∧
+        (∀ u ∈ others, sep.app (Hstar.Oracle.PureNormal.denote Fin.elim0 u) = ⊥) ∧ sep.app ⊥ = ⊥ ∧ sep.app TOP = TOP
+-/
+#guard_msgs in
+#check @Hstar.Oracle.BohmSeparation.bohm_separate_finite
+/--
+info: 'Hstar.Oracle.BohmSeparation.bohm_separate_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Oracle.BohmSeparation.bohm_separate_finite
+/--
+info: Hstar.Oracle.BohmSeparation.no_testable_all_normal : ∀ (cast test : Hstar.Observation.Behavior),
+  Hstar.TypeConstruction.IsClosure cast →
+    Hstar.TestingLogic.IsTest test →
+      ¬∀ (x : Hstar.Observation.Behavior), cast.app x = x ∧ Hstar.TestingLogic.Passes test x ↔ Hstar.Oracle.IsNormal x
+-/
+#guard_msgs in
+#check @Hstar.Oracle.BohmSeparation.no_testable_all_normal
+/--
+info: 'Hstar.Oracle.BohmSeparation.no_testable_all_normal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Oracle.BohmSeparation.no_testable_all_normal
+/--
+info: Hstar.Oracle.BohmSeparation.no_eq_all_normal : ∀ (eq : Hstar.Observation.Behavior),
+  ¬∀ (x y : Hstar.Observation.Behavior),
+      Hstar.Oracle.IsNormal x →
+        Hstar.Oracle.IsNormal y →
+          (x = y → (eq.app x).app y = Hstar.Algebra.denote Hstar.Term.identity) ∧ (x ≠ y → (eq.app x).app y = ⊥)
+-/
+#guard_msgs in
+#check @Hstar.Oracle.BohmSeparation.no_eq_all_normal
+/--
+info: 'Hstar.Oracle.BohmSeparation.no_eq_all_normal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Oracle.BohmSeparation.no_eq_all_normal
+/--
+info: Hstar.HuffmanCode.eval_inr_literal : ∀ (l : Hstar.HuffmanCode.CodeShape) (n : ℕ)
+  (basis : Hstar.Oracle.BohmSeparation.LiteralBasis n) (x : Hstar.Observation.Behavior),
+  (Hstar.HuffmanCode.eval (l.sum (Hstar.HuffmanCode.CodeShape.literal n basis))).app x.inr = x
+-/
+#guard_msgs in
+#check @Hstar.HuffmanCode.eval_inr_literal
+/--
+info: 'Hstar.HuffmanCode.eval_inr_literal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.HuffmanCode.eval_inr_literal
+/--
+info: Hstar.Pomagma.CompletedHuffmanGame.eval_inr_literal : ∀ (l : Hstar.HuffmanCode.CodeShape) (n : ℕ)
+  (basis : Hstar.Oracle.BohmSeparation.LiteralBasis n) (x : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.embed
+          (Hstar.HuffmanCode.eval (l.sum (Hstar.HuffmanCode.CodeShape.literal n basis)))).app
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.inr)).app x) =
+    x
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.CompletedHuffmanGame.eval_inr_literal
+/--
+info: 'Hstar.Pomagma.CompletedHuffmanGame.eval_inr_literal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.CompletedHuffmanGame.eval_inr_literal
+/--
 info: Hstar.ScottTree.execute : ∀ (t : Hstar.Term), Hstar.ScottTree.eval.app (Hstar.ScottTree.tree t) = Hstar.Algebra.denote t
 -/
 #guard_msgs in

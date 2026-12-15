@@ -273,6 +273,28 @@ theorem testcode_val (t : CodeTerm S) : app TESTCODE' (embed t.code) = I := by
 theorem eval_val (t : CodeTerm S) : app EVAL' (embed t.code) = embed t.denote := by
   rw [Completion.app_embed, execute]
 
+/-- Unconditional completed evaluation of any `INR`-tagged literal. -/
+theorem eval_inr_literal (l : CodeShape) (n : Nat) (basis : Oracle.BohmSeparation.LiteralBasis n)
+    (x : Completion) :
+    app (embed (eval (.sum l (.literal n basis)))) (app INR x) = x := by
+  approximate_completion
+  exact HuffmanCode.eval_inr_literal l n basis _
+
+theorem code_inr_literal (l : CodeShape) (n : Nat) (basis : Oracle.BohmSeparation.LiteralBasis n)
+    (i : Fin n) :
+    app (embed (CODE (.sum l (.literal n basis))))
+      (app INR (embed (basis.testable.encode i))) =
+      app INR (embed (basis.testable.encode i)) := by
+  rw [Completion.app_embed]
+  exact code_val l (.literal n basis) (.inr (.literal basis i))
+
+theorem testcode_inr_literal (l : CodeShape) (n : Nat) (basis : Oracle.BohmSeparation.LiteralBasis n)
+    (i : Fin n) :
+    app (embed (TESTCODE (.sum l (.literal n basis))))
+      (app INR (embed (basis.testable.encode i))) = I := by
+  rw [Completion.app_embed]
+  exact testcode_val l (.literal n basis) (.inr (.literal basis i))
+
 theorem canonical_of_fixed_valid {x : Completion}
     (hc : app CODE' x = x) (hv : app TESTCODE' x = I) : ∃ t : CodeTerm S, x = embed t.code := by
   obtain ⟨t, ht⟩ := (passing l r x).mp hv

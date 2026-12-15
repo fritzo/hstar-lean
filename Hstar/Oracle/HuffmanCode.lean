@@ -1,6 +1,7 @@
 module
 
 public import Hstar.TestableList
+public import Hstar.Oracle.BohmSeparation
 import Hstar.Oracle.Coupled
 
 /-! # Shape-agnostic Huffman structural Scott codes
@@ -18,6 +19,7 @@ namespace Hstar.HuffmanCode
 open Observation (Behavior Completion)
 open Observation.Behavior TypeConstruction ClosedLambda TestingLogic TestingLogic.Testable
 open Observation.Completion (embed embed_sup embed_bot_le app_embed embed_fixed iSup_app_embed)
+open Oracle.BohmSeparation (LiteralBasis)
 
 local notation "TOP" => (Top.top : Behavior)
 local notation "I" => (Algebra.denote Term.identity : Behavior)
@@ -30,13 +32,15 @@ local macro "beta_step" : tactic =>
   `(tactic| simp only [lam1_apply, lam2_apply, lam3_apply, lam4_apply,
     Algebra.eval, eval_cst, Fin.cases_zero, Fin.cases_succ])
 
-/-- A finite prefix-tree datatype shape over `Unit`, `Bool`, `Maybe`, `Sum`, and binary `Prod`. -/
+/-- A finite prefix-tree datatype shape over `Unit`, `Bool`, `Maybe`, `Sum`, binary `Prod`,
+and finite literal bases. -/
 inductive CodeShape where
   | unit (val : Behavior)
   | bin (op : Behavior)
   | bool (tVal fVal : Behavior)
   | maybe (noneVal : Behavior) (someShape : CodeShape)
   | sum (left right : CodeShape)
+  | literal (n : Nat) (basis : LiteralBasis n)
 
 /-- Syntax trees inhabited by a subshape `s` with recursive children at `root`. -/
 inductive Val (root : CodeShape) : CodeShape → Type where
@@ -48,6 +52,7 @@ inductive Val (root : CodeShape) : CodeShape → Type where
   | some (v : Behavior) {r : CodeShape} (x : Val root r) : Val root (.maybe v r)
   | inl {l r : CodeShape} (x : Val root l) : Val root (.sum l r)
   | inr {l r : CodeShape} (x : Val root r) : Val root (.sum l r)
+  | literal {n : Nat} (basis : LiteralBasis n) (i : Fin n) : Val root (.literal n basis)
 
 /-- Closed syntax trees for a `CodeShape`. -/
 abbrev CodeTerm (root : CodeShape) := Val root root
@@ -62,6 +67,7 @@ def Val.code {root s : CodeShape} : Val root s → Behavior
   | .some _ x => Behavior.inr x.code
   | .inl x => Behavior.inl x.code
   | .inr x => Behavior.inr x.code
+  | .literal basis i => basis.testable.encode i
 
 /-- Semantic denotation of a `Val` in `Observation.Behavior`. -/
 def Val.denote {root s : CodeShape} : Val root s → Behavior
@@ -73,6 +79,7 @@ def Val.denote {root s : CodeShape} : Val root s → Behavior
   | .some _ x => x.denote
   | .inl x => x.denote
   | .inr x => x.denote
+  | .literal basis i => basis.testable.encode i
 
 private theorem rawSemi_eq_of_isSemi {x : Behavior} (h : IsSemi x) : ap rawSemi x = x :=
   (rawSemi_fixed_iff x).mpr h
@@ -117,6 +124,7 @@ def layerOf : CodeShape → Behavior
   | .bool _ _ => lam1 (cst bool.cast)
   | .maybe _ r => lam1 (cst maybeTypeProgram ⋆ (cst (layerOf r) ⋆ v0))
   | .sum l r => lam1 (cst sumTypeProgram ⋆ (cst (layerOf l) ⋆ v0) ⋆ (cst (layerOf r) ⋆ v0))
+  | .literal _ basis => lam1 (cst basis.testable.cast)
 
 theorem layerOf_unit (v t : Behavior) : ap (layerOf (.unit v)) t = unit.cast := by
   rw [layerOf]; beta_step
@@ -138,6 +146,10 @@ theorem layerOf_sum (l r : CodeShape) (t : Behavior) :
   rw [layerOf]; beta_step
   exact sumTypeProgram_apply _ _
 
+theorem layerOf_literal (n : Nat) (basis : LiteralBasis n) (t : Behavior) :
+    ap (layerOf (.literal n basis)) t = basis.testable.cast := by
+  rw [layerOf]; beta_step
+
 theorem layerOf_isClosure (s : CodeShape) (t : Behavior) : IsClosure (ap (layerOf s) t) := by
   induction s with
   | unit _ => rw [layerOf_unit]; exact unit.isClosure
@@ -145,6 +157,7 @@ theorem layerOf_isClosure (s : CodeShape) (t : Behavior) : IsClosure (ap (layerO
   | bool _ _ => rw [layerOf_bool]; exact bool.isClosure
   | maybe _ _ => rw [layerOf_maybe, maybeType]; exact closure_intersection _ _
   | sum _ _ => rw [layerOf_sum, sumType]; exact closure_intersection _ _
+  | literal _ basis => rw [layerOf_literal]; exact basis.testable.isClosure
 
 def shape (root : CodeShape) : Behavior := closedFixedPoint (layerOf root)
 
@@ -162,6 +175,7 @@ def visitOf : CodeShape → Behavior
   | .bool _ _ => lam1 (cst bool.test)
   | .maybe _ r => lam1 (cst branchTestProgram ⋆ cst I ⋆ (cst (visitOf r) ⋆ v0))
   | .sum l r => lam1 (cst branchTestProgram ⋆ (cst (visitOf l) ⋆ v0) ⋆ (cst (visitOf r) ⋆ v0))
+  | .literal _ basis => lam1 (cst basis.testable.test)
 
 theorem visitOf_unit (v t : Behavior) : ap (visitOf (.unit v)) t = unit.test := by
   rw [visitOf]; beta_step
@@ -183,6 +197,10 @@ theorem visitOf_sum (l r : CodeShape) (t : Behavior) :
   rw [visitOf]; beta_step
   exact branchTestProgram_apply _ _
 
+theorem visitOf_literal (n : Nat) (basis : LiteralBasis n) (t : Behavior) :
+    ap (visitOf (.literal n basis)) t = basis.testable.test := by
+  rw [visitOf]; beta_step
+
 theorem visitOf_isTest (s : CodeShape) {t : Behavior} (ht : IsTest t) :
     IsTest (ap (visitOf s) t) := by
   induction s with
@@ -191,6 +209,7 @@ theorem visitOf_isTest (s : CodeShape) {t : Behavior} (ht : IsTest t) :
   | bool _ _ => rw [visitOf_bool]; exact bool.isTest
   | maybe _ _ => rw [visitOf_maybe]; exact isTest_branchTest _ _
   | sum _ _ => rw [visitOf_sum]; exact isTest_branchTest _ _
+  | literal _ basis => rw [visitOf_literal]; exact basis.testable.isTest
 
 theorem visitOf_bot (s : CodeShape) {t : Behavior} (ht : ap t ⊥ = ⊥) :
     ap (ap (visitOf s) t) ⊥ = ⊥ := by
@@ -200,6 +219,7 @@ theorem visitOf_bot (s : CodeShape) {t : Behavior} (ht : ap t ⊥ = ⊥) :
   | bool _ _ => rw [visitOf_bool]; exact bool.test_bot
   | maybe _ _ => rw [visitOf_maybe]; exact branchTest_bot _ _
   | sum _ _ => rw [visitOf_sum]; exact branchTest_bot _ _
+  | literal _ basis => rw [visitOf_literal]; exact basis.testable.test_bot
 
 def visitRoot (root : CodeShape) : Behavior :=
   lam1 (cst (Algebra.denote .b) ⋆ cst rawSemi ⋆ (cst (visitOf root) ⋆ v0))
@@ -244,6 +264,7 @@ theorem test_top {root : CodeShape} (hnb : root.NonBin) : ap (test root) TOP = T
   | bool _ _ => rw [visitOf_bool]; exact bool.test_top
   | maybe _ _ => rw [visitOf_maybe]; exact branchTest_top _ _
   | sum _ _ => rw [visitOf_sum]; exact branchTest_top _ _
+  | literal _ basis => rw [visitOf_literal]; exact basis.testable.test_top
   | bin _ => exact hnb.elim
 
 /-! ## Canonical trees and finite-unfolding inversion -/
@@ -290,6 +311,9 @@ private theorem canonical_val {root s : CodeShape} (v : Val root s) :
       sumType_fixed_iff (layerOf_isClosure _ (shape root)) (layerOf_isClosure _ (shape root)),
       Passes, branchTest_inr (visitOf_isTest _ (isTest root))]
     exact ⟨.inr (.inr (.inr ⟨_, rfl, hx.1⟩)), hx.2⟩
+  | literal basis i =>
+    rw [Val.code, layerOf_literal, visitOf_literal]
+    exact basis.testable.total_encode i
 
 theorem canonical {root : CodeShape} (t : CodeTerm root) :
     ap (shape root) t.code = t.code ∧ Passes (test root) t.code := by
@@ -312,6 +336,7 @@ private theorem finite_test_top {root : CodeShape} (hnb : root.NonBin) (n : ℕ)
   | bool _ _ => rw [visitOf_bool, bool.test_top, rawSemi_top']
   | maybe _ _ => rw [visitOf_maybe, branchTest_top, rawSemi_top']
   | sum _ _ => rw [visitOf_sum, branchTest_top, rawSemi_top']
+  | literal _ basis => rw [visitOf_literal, basis.testable.test_top, rawSemi_top']
   | bin _ => exact hnb.elim
 
 private theorem read_val {root : CodeShape} (hnb : root.NonBin) (n : ℕ)
@@ -376,6 +401,11 @@ private theorem read_val {root : CodeShape} (hnb : root.NonBin) (n : ℕ)
     · rw [branchTest_inr (visitOf_isTest r ht)] at hp
       obtain ⟨v, rfl⟩ := ihr w hw hp
       exact ⟨.inr v, rfl⟩
+  | literal n basis =>
+    rw [layerOf_literal] at hx
+    rw [visitOf_literal] at hp
+    obtain ⟨i, rfl⟩ := (basis.testable.total_iff x).mp ⟨hx, hp⟩
+    exact ⟨.literal basis i, rfl⟩
 
 private theorem read_tree {root : CodeShape} (hnb : root.NonBin) (n : ℕ) (x : Behavior)
     (hx : ap (shape root) x = x) (hp : Passes (unfold (visitRoot root) n) x) :
@@ -446,6 +476,7 @@ def evalOf : CodeShape → Behavior
   | .bool tv fv => lam2 (v0 ⋆ cst tv ⋆ cst fv)
   | .maybe nv r => lam2 (v0 ⋆ cst nv ⋆ (cst (evalOf r) ⋆ v1))
   | .sum l r => lam2 (v0 ⋆ (cst (evalOf l) ⋆ v1) ⋆ (cst (evalOf r) ⋆ v1))
+  | .literal _ _ => lam2 v0
 
 theorem evalOf_unit (v e x : Behavior) : ap (ap (evalOf (.unit v)) e) x = v := by
   rw [evalOf]; beta_step
@@ -464,6 +495,10 @@ theorem evalOf_maybe (nv : Behavior) (r : CodeShape) (e x : Behavior) :
 
 theorem evalOf_sum (l r : CodeShape) (e x : Behavior) :
     ap (ap (evalOf (.sum l r)) e) x = ap (ap x (ap (evalOf l) e)) (ap (evalOf r) e) := by
+  rw [evalOf]; beta
+
+theorem evalOf_literal (n : Nat) (basis : LiteralBasis n) (e x : Behavior) :
+    ap (ap (evalOf (.literal n basis)) e) x = x := by
   rw [evalOf]; beta
 
 def eval (root : CodeShape) : Behavior := fixed (evalOf root)
@@ -486,11 +521,17 @@ private theorem execute_val {root s : CodeShape} (v : Val root s) :
   | some _ _ hx => rw [Val.code, evalOf_maybe, Behavior.inr_apply]; exact hx
   | inl _ hx => rw [Val.code, evalOf_sum, Behavior.inl_apply]; exact hx
   | inr _ hx => rw [Val.code, evalOf_sum, Behavior.inr_apply]; exact hx
+  | literal _ _ => rw [Val.code, Val.denote, evalOf_literal]
 
 theorem execute {root : CodeShape} (t : CodeTerm root) :
     ap (eval root) t.code = t.denote := by
   rw [eval_unfold]
   exact execute_val t
+
+/-- Unconditional evaluation of any `INR`-tagged literal, with no normality or basis guard. -/
+theorem eval_inr_literal (l : CodeShape) (n : Nat) (basis : LiteralBasis n) (x : Behavior) :
+    ap (eval (.sum l (.literal n basis))) (Behavior.inr x) = x := by
+  rw [eval_unfold, evalOf_sum, Behavior.inr_apply, evalOf_literal]
 
 def eqBool : Behavior :=
   lam2 (v1 ⋆ (v0 ⋆ cst I ⋆ cst ⊥) ⋆ (v0 ⋆ cst ⊥ ⋆ cst I))
@@ -516,6 +557,7 @@ def eqOf : CodeShape → Behavior
   | .bool _ _ => lam1 (cst eqBool)
   | .maybe _ r => lam1 (cst eqMaybeProgram ⋆ (cst (eqOf r) ⋆ v0))
   | .sum l r => lam1 (cst eqSumProgram ⋆ (cst (eqOf l) ⋆ v0) ⋆ (cst (eqOf r) ⋆ v0))
+  | .literal _ basis => lam1 (cst basis.eq)
 
 def eqCode (root : CodeShape) : Behavior := fixed (eqOf root)
 
@@ -619,6 +661,10 @@ private theorem eqOf_sum (l r : CodeShape) (e : Behavior) :
     ap (eqOf (.sum l r)) e = ap (ap eqSumProgram (ap (eqOf l) e)) (ap (eqOf r) e) := by
   rw [eqOf]; beta
 
+private theorem eqOf_literal (n : Nat) (basis : LiteralBasis n) (e : Behavior) :
+    ap (eqOf (.literal n basis)) e = basis.eq := by
+  rw [eqOf]; beta
+
 private theorem eqCode_unfold (root : CodeShape) :
     eqCode root = ap (eqOf root) (eqCode root) := by
   conv_lhs => rw [eqCode, fixed_unfold]
@@ -692,6 +738,13 @@ private theorem eq_val {root s : CodeShape} (t u : Val root s) :
       change ap (ap (ap eqPair (eqCode root)) (Algebra.pair l.code r.code)) (Algebra.pair l'.code r'.code) = _
       rw [eqPair_apply, eqCode_unfold, hl l', hr r']
       split_ifs with h1 h2 <;> simp_all [Behavior.identity_apply, Behavior.bot_apply]
+  | literal basis i =>
+    cases u with
+    | literal _ j =>
+      rw [Val.code, Val.code, eqOf_literal, basis.eq_spec i j]
+      by_cases hij : i = j
+      · subst hij; simp
+      · simp [hij]
 
 open Classical in
 theorem eq_code {root : CodeShape} (t u : CodeTerm root) :
@@ -718,6 +771,7 @@ def growOf (wrap : Behavior) : CodeShape → Behavior
     lam2 (cst J ⋆
       (cst (growOf (Algebra.comp wrap (Algebra.denote .inl)) l) ⋆ v1 ⋆ v0) ⋆
       (cst (growOf (Algebra.comp wrap (Algebra.denote .inr)) r) ⋆ v1 ⋆ v0))
+  | .literal _ basis => lam2 (cst basis.enum ⋆ (cst (Algebra.denote .b) ⋆ v0 ⋆ cst wrap))
 
 def enumCode (root : CodeShape) : Behavior := fixed (growOf I root)
 
@@ -751,6 +805,10 @@ private theorem growOf_sum (wrap : Behavior) (l s : CodeShape) (r f : Behavior) 
         (ap (ap (growOf (Algebra.comp wrap (Algebra.denote .inr)) s) r) f) := by
     rw [growOf]; beta
   rw [h, Behavior.j_apply]
+
+private theorem growOf_literal (wrap : Behavior) (n : Nat) (basis : LiteralBasis n) (r f : Behavior) :
+    ap (ap (growOf wrap (.literal n basis)) r) f = ap basis.enum (Algebra.comp f wrap) := by
+  rw [growOf]; beta
 
 private theorem crossWrap_apply (wrap r f x : Behavior) :
     ap (ap (ap (crossWrap wrap) r) f) x = ap r (ap (ap (sendWrap wrap) f) x) := by
@@ -788,6 +846,28 @@ private theorem growOf_le_backward (root : CodeShape) (r f : Behavior) (z : Comp
     refine hrec _ fun r' => ?_
     rw [sendWrap_apply]
     exact h (.bin op l r')
+  | literal n basis =>
+    rw [growOf_literal]
+    let s : Behavior := Oracle.BohmSeparation.foldJoin
+      (List.ofFn fun i : Fin n => ap (Algebra.comp f wrap) (basis.testable.encode i))
+    have hle_s : ap basis.enum (Algebra.comp f wrap) ≤ s :=
+      (basis.enum_spec (Algebra.comp f wrap)).2 s fun i =>
+        Oracle.BohmSeparation.le_foldJoin (List.mem_ofFn.mpr ⟨i, rfl⟩)
+    refine ((Completion.embed_le_iff _ _).mpr hle_s).trans ?_
+    have hfold : ∀ l : List Behavior, (∀ a ∈ l, embed a ≤ z) →
+        embed (Oracle.BohmSeparation.foldJoin l) ≤ z := by
+      intro l hl
+      induction l with
+      | nil => exact embed_bot_le z
+      | cons a as iha =>
+        rw [Oracle.BohmSeparation.foldJoin, embed_sup, sup_le_iff]
+        exact ⟨hl a (List.mem_cons_self ..), iha fun b hb => hl b (List.mem_cons_of_mem _ hb)⟩
+    apply hfold
+    intro a ha
+    simp only [List.mem_ofFn] at ha
+    rcases ha with ⟨i, rfl⟩
+    rw [Behavior.comp_apply]
+    exact h (.literal basis i)
 
 private theorem enum_le_val (root : CodeShape) (z : Completion) :
     ∀ {s : CodeShape} (v : Val root s) (wrap f : Behavior),
@@ -838,6 +918,12 @@ private theorem enum_le_val (root : CodeShape) (z : Completion) :
     have h2 := hr I _ h1
     rw [Behavior.identity_apply, sendWrap_apply] at h2
     exact h2
+  | literal basis i =>
+    intro wrap f h
+    rw [growOf_literal] at h
+    have hle := (basis.enum_spec (Algebra.comp f wrap)).1 i
+    rw [Behavior.comp_apply] at hle
+    exact ((Completion.embed_le_iff _ _).mpr hle).trans h
 
 theorem enum_le (root : CodeShape) (f : Behavior) (z : Completion) :
     embed (ap (enumCode root) f) ≤ z ↔ ∀ t : CodeTerm root, embed (ap f t.code) ≤ z := by

@@ -3,7 +3,7 @@ module
 public import Hstar.DataConstructors
 import Hstar.CombinatorEquations
 import Hstar.ObservationCompletion
-import Hstar.TupleProbe
+public import Hstar.TupleProbe
 import Mathlib.Data.Fin.Basic
 import Hstar.NormalReadback
 
@@ -1319,7 +1319,7 @@ private theorem tupleProbe_width_len_eq {w1 w2 : Nat} {xs ys : List Behavior}
 
 /-- Level-indexed `tupleProbe` environment: variable `v` gets unique width
 `(v.rev.val + 1) * (A + 1)`, invariant under adding outer binders. -/
-private def levelEnv (A k : Nat) (v : Fin k) : Behavior :=
+def levelEnv (A k : Nat) (v : Fin k) : Behavior :=
   Observation.tupleProbe ((v.rev.val + 1) * (A + 1))
 
 private theorem levelEnv_cases (A k : Nat) :
@@ -1365,7 +1365,7 @@ def maxArityArgs {n : Nat} : PureNormalArgs n → Nat
 
 end
 
-private theorem denoteArgs_length {n : Nat} (env : Fin n → Behavior) (xs : PureNormalArgs n) :
+theorem denoteArgs_length {n : Nat} (env : Fin n → Behavior) (xs : PureNormalArgs n) :
     (denoteArgs env xs).length = lengthArgs xs :=
   match xs with
   | .nil => rfl
@@ -1420,7 +1420,7 @@ def peelEta {n : Nat} : (k : Nat) → PureNormal n → PureNormal (n + k)
   | k + 1, t => peelOne (peelEta k t)
 
 /-- The list of `k` fresh `tupleProbe`s supplied when peeling `k` binders from scope `n`. -/
-private def freshProbes (A n : Nat) : (k : Nat) → List Behavior
+def freshProbes (A n : Nat) : (k : Nat) → List Behavior
   | 0 => []
   | k + 1 => freshProbes A n k ++ [Observation.tupleProbe ((n + k + 1) * (A + 1))]
 
@@ -1436,7 +1436,7 @@ private theorem denote_peelOne_levelEnv (A n : Nat) (t : PureNormal n) :
     simp only [denoteArgs, applyList, denote_head, ← levelEnv_cases, Fin.cases_zero,
       Fin.cases_succ]
 
-private theorem denote_peelEta_levelEnv (A : Nat) {n : Nat} :
+theorem denote_peelEta_levelEnv (A : Nat) {n : Nat} :
     ∀ (k : Nat) (t : PureNormal n),
       applyList (t.denote (levelEnv A n)) (freshProbes A n k) =
         (peelEta k t).denote (levelEnv A (n + k))
@@ -1465,7 +1465,7 @@ private theorem denote_eq_of_peelOne_eq {n : Nat} (t u : PureNormal n)
   rw [denote_peelOne, denote_peelOne] at h1
   exact h1
 
-private theorem denote_eq_of_peelEta_eq {n : Nat} :
+theorem denote_eq_of_peelEta_eq {n : Nat} :
     ∀ (k : Nat) (t u : PureNormal n),
       (∀ env : Fin (n + k) → Behavior, (peelEta k t).denote env = (peelEta k u).denote env) →
       ∀ env : Fin n → Behavior, t.denote env = u.denote env
@@ -1502,7 +1502,7 @@ private theorem peelOne_head {n : Nat} (v : Fin n) (xs : PureNormalArgs n) :
       exact go6
     rw [h2, depthArgs_rename]
 
-private theorem peelEta_isHead {n : Nat} :
+theorem peelEta_isHead {n : Nat} :
     ∀ (k : Nat) (t : PureNormal n), t.lamCount ≤ k →
       ∃ v xs, peelEta k t = .head v xs ∧
         lengthArgs xs ≤ t.maxArity + k ∧
@@ -1554,7 +1554,7 @@ private theorem peelEta_isHead {n : Nat} :
         simp only [maxArity, depth] at hm1 hd1
         exact ⟨v, xs, rfl, by omega, by omega, by omega⟩
 
-private theorem lamCount_le_depth {n : Nat} : ∀ t : PureNormal n, t.lamCount + 1 ≤ t.depth
+theorem lamCount_le_depth {n : Nat} : ∀ t : PureNormal n, t.lamCount + 1 ≤ t.depth
   | .lam body => Nat.add_le_add_right (lamCount_le_depth body) 1
   | .head _ _ => Nat.succ_le_succ (Nat.zero_le _)
 
@@ -1585,7 +1585,7 @@ private theorem denoteArgs_eq_of_forall2 {n D A : Nat}
         (by simp only [maxArityArgs] at hmy; omega)
       exact congrArg₂ List.cons hxy_eq hrest_eq
 
-private theorem bohm_antichain_aux (D A : Nat) :
+theorem bohm_antichain_aux (D A : Nat) :
     ∀ {n : Nat} (t u : PureNormal n),
       t.depth ≤ D → u.depth ≤ D →
       t.maxArity + D ≤ A → u.maxArity + D ≤ A →

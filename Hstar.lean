@@ -409,6 +409,7 @@ public import Hstar.Oracle.ArithmeticFormula
 public import Hstar.Oracle.ArithmeticWitness
 public import Hstar.Oracle.Bind
 public import Hstar.Oracle.BindStrength
+public import Hstar.Oracle.BohmSeparation
 public import Hstar.Oracle.Boundedness
 public import Hstar.Oracle.Callback
 public import Hstar.Oracle.CertificateLimits
