@@ -1139,4 +1139,83 @@ def ikfLiteralBasis : LiteralBasis 3 :=
             exact (Behavior.app_mono (Behavior.app_mono hle le_rfl) le_rfl).trans
               (by rw [Behavior.falseSelector_apply]))
 
+/-- Finite join of all elements in a `LiteralBasis`. -/
+def basisJoin {n : Nat} (basis : LiteralBasis n) : Behavior :=
+  foldJoin (List.ofFn basis.testable.encode)
+
+theorem encode_le_basisJoin {n : Nat} (basis : LiteralBasis n) (i : Fin n) :
+    basis.testable.encode i ≤ basisJoin basis :=
+  le_foldJoin (List.mem_ofFn.mpr ⟨i, rfl⟩)
+
+theorem pureNormal_applyList_bot {m : Nat} :
+    ∀ (t : PureNormal m) (k : Nat), t.lamCount ≤ k →
+      applyList (t.denote (fun _ => ⊥)) (List.replicate k ⊥) = ⊥
+  | .head v xs, k, _ => by
+    rw [denote_head]
+    have hbot : applyList (⊥ : Behavior) (denoteArgs (fun _ => ⊥) xs) = ⊥ := applyList_bot _
+    rw [hbot, applyList_bot]
+  | .lam b, 0, hk => by simp [lamCount] at hk
+  | .lam b, k' + 1, hk => by
+    rw [List.replicate_succ, applyList, denote_lam_apply]
+    have hcons : (fun i : Fin (m + 1) => Fin.cases (motive := fun _ => Behavior) ⊥ (fun _ => ⊥) i) =
+        fun _ => ⊥ := by
+      funext j; cases j using Fin.cases <;> rfl
+    rw [hcons]
+    exact pureNormal_applyList_bot b k' (by simp [lamCount] at hk; omega)
+
+/-- Any finite join of closed pure beta-normal forms is strictly below `TOP`. -/
+theorem not_top_le_foldJoin_pureNormal (L : List (PureNormal 0)) :
+    ¬ TOP ≤ foldJoin (L.map (fun t => t.denote Fin.elim0)) := by
+  let M : Nat := L.foldr (fun t acc => max t.lamCount acc) 0
+  have hM : ∀ t ∈ L, t.lamCount ≤ M := by
+    intro t ht
+    induction L with
+    | nil => cases ht
+    | cons a as ih =>
+      simp only [List.mem_cons] at ht
+      rcases ht with rfl | ht
+      · exact Nat.le_max_left _ _
+      · exact le_trans (ih ht) (Nat.le_max_right _ _)
+  have happly : ∀ xs : List (PureNormal 0),
+      (∀ t ∈ xs, t.lamCount ≤ M) →
+      applyList (foldJoin (xs.map (fun t => t.denote Fin.elim0))) (List.replicate M ⊥) = ⊥ := by
+    intro xs hxs
+    induction xs with
+    | nil => exact applyList_bot _
+    | cons a as ih =>
+      rw [List.map_cons, foldJoin]
+      have hsup : ∀ u v : Behavior, ∀ args : List Behavior,
+          applyList (u ⊔ v) args = applyList u args ⊔ applyList v args := by
+        intro u v args
+        induction args generalizing u v with
+        | nil => rfl
+        | cons x rest ihr =>
+          rw [applyList, applyList, applyList, sup_app, ihr]
+      rw [hsup]
+      have ha : applyList (a.denote Fin.elim0) (List.replicate M ⊥) = ⊥ := by
+        have hzero : (Fin.elim0 : Fin 0 → Behavior) = fun _ => ⊥ := by
+          funext i; exact Fin.elim0 i
+        rw [hzero]
+        exact pureNormal_applyList_bot a M (hxs a (List.mem_cons_self ..))
+      rw [ha, ih (fun t ht => hxs t (List.mem_cons_of_mem _ ht)), sup_idem]
+  intro htop
+  have hmono : ∀ u v : Behavior, u ≤ v → ∀ args : List Behavior,
+      applyList u args ≤ applyList v args := by
+    intro u v huv args
+    induction args generalizing u v with
+    | nil => exact huv
+    | cons x rest ihr => exact ihr _ _ (Behavior.app_mono huv le_rfl)
+  have hle := hmono TOP _ htop (List.replicate M ⊥)
+  rw [applyList_top, happly L hM] at hle
+  exact id_ne_bot (le_bot_iff.mp (le_top.trans hle))
+
+theorem not_top_le_ikfBasisJoin : ¬ TOP ≤ basisJoin ikfLiteralBasis := by
+  have hlist : List.ofFn ikfLiteralBasis.testable.encode =
+      ([PureNormal.lam (.head 0 .nil), PureNormal.lam (.lam (.head 1 .nil)),
+        PureNormal.lam (.lam (.head 0 .nil))] : List (PureNormal 0)).map
+        (fun t => t.denote Fin.elim0) := by
+    rfl
+  rw [basisJoin, hlist]
+  exact not_top_le_foldJoin_pureNormal _
+
 end Hstar.Oracle.BohmSeparation

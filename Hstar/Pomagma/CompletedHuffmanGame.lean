@@ -300,6 +300,11 @@ theorem canonical_of_fixed_valid {x : Completion}
   obtain ⟨t, ht⟩ := (passing l r x).mp hv
   exact ⟨t, hc.symm.trans ht⟩
 
+theorem le_codes_of_fixed_valid {x : Completion}
+    (hc : app CODE' x = x) (hv : app TESTCODE' x = I) : x ≤ embed (CODES S) := by
+  obtain ⟨t, rfl⟩ := canonical_of_fixed_valid l r hc hv
+  exact (Completion.embed_le_iff _ _).mpr (val_code_le_CODES t)
+
 /-! ## Choice, game reflection, and readout -/
 
 private theorem either_apply (a b : Behavior) :

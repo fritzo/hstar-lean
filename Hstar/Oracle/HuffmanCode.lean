@@ -982,4 +982,201 @@ theorem code_bot_sum (l r : CodeShape) : ap (CODE (.sum l r)) ⊥ = ⊥ := by
     sumType_fixed_iff (layerOf_isClosure l _) (layerOf_isClosure r _), test_bot, bot_apply]
   exact ⟨.inr (.inl rfl), le_rfl⟩
 
+/-! ## Definable fixed-point upper bound `CODES` on all canonical codes -/
+
+/-- Pure combinator building one layer of the definable code upper bound, with wrapper `wrap`
+pushed to the leaves so the root unfolding is a flat join of constructors. -/
+def codesWrap (wrap : Behavior) : CodeShape → Behavior
+  | .unit _ => lam1 (cst wrap ⋆ cst I)
+  | .bin _ => lam1 (cst wrap ⋆ (cst (Algebra.denote .pair) ⋆ v0 ⋆ v0))
+  | .bool _ _ => lam1 (cst J ⋆ (cst wrap ⋆ cst K) ⋆ (cst wrap ⋆ cst F))
+  | .maybe _ r =>
+    lam1 (cst J ⋆ (cst wrap ⋆ cst K) ⋆
+      (cst (codesWrap (Algebra.comp wrap (Algebra.denote .inr)) r) ⋆ v0))
+  | .sum l r =>
+    lam1 (cst J ⋆
+      (cst (codesWrap (Algebra.comp wrap (Algebra.denote .inl)) l) ⋆ v0) ⋆
+      (cst (codesWrap (Algebra.comp wrap (Algebra.denote .inr)) r) ⋆ v0))
+  | .literal _ basis => lam1 (cst wrap ⋆ cst (Oracle.BohmSeparation.basisJoin basis))
+
+/-- Definable fixed-point upper bound on all canonical `CodeTerm root` encodings. -/
+def CODES (root : CodeShape) : Behavior := fixed (codesWrap I root)
+
+theorem codesWrap_unit (wrap v c : Behavior) :
+    ap (codesWrap wrap (.unit v)) c = ap wrap I := by
+  rw [codesWrap]; beta
+
+theorem codesWrap_bin (wrap op c : Behavior) :
+    ap (codesWrap wrap (.bin op)) c = ap wrap (Algebra.pair c c) := by
+  rw [codesWrap]; beta
+
+theorem codesWrap_bool (wrap tv fv c : Behavior) :
+    ap (codesWrap wrap (.bool tv fv)) c = ap wrap K ⊔ ap wrap F := by
+  rw [codesWrap]; beta_step; exact Behavior.j_apply _ _
+
+theorem codesWrap_maybe (wrap nv : Behavior) (r : CodeShape) (c : Behavior) :
+    ap (codesWrap wrap (.maybe nv r)) c =
+      ap wrap K ⊔ ap (codesWrap (Algebra.comp wrap (Algebra.denote .inr)) r) c := by
+  have h : ap (codesWrap wrap (.maybe nv r)) c =
+      ap (ap J (ap wrap K)) (ap (codesWrap (Algebra.comp wrap (Algebra.denote .inr)) r) c) := by
+    rw [codesWrap]; beta
+  rw [h, Behavior.j_apply]
+
+theorem codesWrap_sum (wrap : Behavior) (l r : CodeShape) (c : Behavior) :
+    ap (codesWrap wrap (.sum l r)) c =
+      ap (codesWrap (Algebra.comp wrap (Algebra.denote .inl)) l) c ⊔
+      ap (codesWrap (Algebra.comp wrap (Algebra.denote .inr)) r) c := by
+  have h : ap (codesWrap wrap (.sum l r)) c =
+      ap (ap J (ap (codesWrap (Algebra.comp wrap (Algebra.denote .inl)) l) c))
+        (ap (codesWrap (Algebra.comp wrap (Algebra.denote .inr)) r) c) := by
+    rw [codesWrap]; beta
+  rw [h, Behavior.j_apply]
+
+theorem codesWrap_literal (wrap : Behavior) (n : Nat) (basis : LiteralBasis n) (c : Behavior) :
+    ap (codesWrap wrap (.literal n basis)) c = ap wrap (Oracle.BohmSeparation.basisJoin basis) := by
+  rw [codesWrap]; beta
+
+theorem CODES_unfold (root : CodeShape) :
+    CODES root = ap (codesWrap I root) (CODES root) :=
+  fixed_unfold (codesWrap I root)
+
+private theorem val_code_le_codesWrap {root : CodeShape} :
+    ∀ {s : CodeShape} (v : Val root s) (wrap : Behavior),
+      ap wrap v.code ≤ ap (codesWrap wrap s) (CODES root) := by
+  intro s v
+  induction v with
+  | unit _ =>
+    intro wrap; rw [Val.code, codesWrap_unit]
+  | bin _ l r hl hr =>
+    intro wrap
+    rw [Val.code, codesWrap_bin]
+    have hl' : l.code ≤ CODES root := by
+      have h := hl I
+      rw [Behavior.identity_apply, ← CODES_unfold] at h; exact h
+    have hr' : r.code ≤ CODES root := by
+      have h := hr I
+      rw [Behavior.identity_apply, ← CODES_unfold] at h; exact h
+    exact Behavior.app_mono le_rfl (Behavior.app_mono (Behavior.app_mono le_rfl hl') hr')
+  | boolT _ _ =>
+    intro wrap; rw [Val.code, codesWrap_bool]; exact le_sup_left
+  | boolF _ _ =>
+    intro wrap; rw [Val.code, codesWrap_bool]; exact le_sup_right
+  | none _ _ =>
+    intro wrap; rw [Val.code, codesWrap_maybe]; exact le_sup_left
+  | some _ _ hx =>
+    intro wrap
+    rw [Val.code, codesWrap_maybe]
+    have h := hx (Algebra.comp wrap (Algebra.denote .inr))
+    rw [Behavior.comp_apply] at h
+    exact h.trans le_sup_right
+  | inl _ hx =>
+    intro wrap
+    rw [Val.code, codesWrap_sum]
+    have h := hx (Algebra.comp wrap (Algebra.denote .inl))
+    rw [Behavior.comp_apply] at h
+    exact h.trans le_sup_left
+  | inr _ hx =>
+    intro wrap
+    rw [Val.code, codesWrap_sum]
+    have h := hx (Algebra.comp wrap (Algebra.denote .inr))
+    rw [Behavior.comp_apply] at h
+    exact h.trans le_sup_right
+  | literal basis i =>
+    intro wrap
+    rw [Val.code, codesWrap_literal]
+    exact Behavior.app_mono le_rfl (Oracle.BohmSeparation.encode_le_basisJoin basis i)
+
+theorem val_code_le_CODES {root : CodeShape} (t : CodeTerm root) : t.code ≤ CODES root := by
+  have h := val_code_le_codesWrap t I
+  rwa [Behavior.identity_apply, ← CODES_unfold] at h
+
+theorem codesWrap_le_wrap_top (wrap : Behavior) (s : CodeShape) (c : Behavior) :
+    ap (codesWrap wrap s) c ≤ ap wrap TOP := by
+  induction s generalizing wrap with
+  | unit _ => rw [codesWrap_unit]; exact Behavior.app_mono le_rfl le_top
+  | bin _ => rw [codesWrap_bin]; exact Behavior.app_mono le_rfl le_top
+  | bool _ _ =>
+    rw [codesWrap_bool, sup_le_iff]
+    exact ⟨Behavior.app_mono le_rfl le_top, Behavior.app_mono le_rfl le_top⟩
+  | maybe _ r ihr =>
+    rw [codesWrap_maybe, sup_le_iff]
+    refine ⟨Behavior.app_mono le_rfl le_top, (ihr _).trans ?_⟩
+    rw [Behavior.comp_apply]; exact Behavior.app_mono le_rfl le_top
+  | sum l r ihl ihr =>
+    rw [codesWrap_sum, sup_le_iff]
+    refine ⟨(ihl _).trans ?_, (ihr _).trans ?_⟩
+    · rw [Behavior.comp_apply]; exact Behavior.app_mono le_rfl le_top
+    · rw [Behavior.comp_apply]; exact Behavior.app_mono le_rfl le_top
+  | literal _ _ => rw [codesWrap_literal]; exact Behavior.app_mono le_rfl le_top
+
+theorem CODES_sum_le_inl_inr_top (l r : CodeShape) :
+    CODES (.sum l r) ≤ Behavior.inl TOP ⊔ Behavior.inr TOP := by
+  rw [CODES_unfold, codesWrap_sum, sup_le_iff]
+  constructor
+  · refine (codesWrap_le_wrap_top _ l _).trans ?_
+    rw [Behavior.comp_apply, Behavior.identity_apply]; exact le_sup_left
+  · refine (codesWrap_le_wrap_top _ r _).trans ?_
+    rw [Behavior.comp_apply, Behavior.identity_apply]; exact le_sup_right
+
+theorem not_inl_top_le_CODES (l1 l2 r : CodeShape) :
+    ¬ Behavior.inl TOP ≤ CODES (.sum (.sum l1 l2) r) := by
+  intro hle
+  have hbound : CODES (.sum (.sum l1 l2) r) ≤
+      Behavior.inl (Behavior.inl TOP) ⊔ Behavior.inl (Behavior.inr TOP) ⊔ Behavior.inr TOP := by
+    rw [CODES_unfold, codesWrap_sum, codesWrap_sum, sup_le_iff]
+    refine ⟨sup_le ?_ ?_, ?_⟩
+    · refine (codesWrap_le_wrap_top _ l1 _).trans ?_
+      rw [Behavior.comp_apply, Behavior.comp_apply, Behavior.identity_apply]
+      exact le_sup_of_le_left le_sup_left
+    · refine (codesWrap_le_wrap_top _ l2 _).trans ?_
+      rw [Behavior.comp_apply, Behavior.comp_apply, Behavior.identity_apply]
+      exact le_sup_of_le_left le_sup_right
+    · refine (codesWrap_le_wrap_top _ r _).trans ?_
+      rw [Behavior.comp_apply, Behavior.identity_apply]
+      exact le_sup_right
+  have h1 := hle.trans hbound
+  have h2 := Behavior.app_mono
+    (Behavior.app_mono (Behavior.app_mono (Behavior.app_mono h1 (le_refl I)) (le_refl ⊥)) (le_refl ⊥))
+    (le_refl ⊥)
+  simp only [sup_app, Behavior.inl_apply, Behavior.inr_apply, Behavior.identity_apply,
+    bot_apply, top_apply, sup_idem] at h2
+  exact Plotkin.idB_ne_bot (le_bot_iff.mp (le_top.trans h2))
+
+theorem not_inr_top_le_CODES (l : CodeShape) (n : Nat) (basis : LiteralBasis n)
+    (hnt : ¬ TOP ≤ Oracle.BohmSeparation.basisJoin basis) :
+    ¬ Behavior.inr TOP ≤ CODES (.sum l (.literal n basis)) := by
+  intro hle
+  have hbound : CODES (.sum l (.literal n basis)) ≤
+      Behavior.inl TOP ⊔ Behavior.inr (Oracle.BohmSeparation.basisJoin basis) := by
+    rw [CODES_unfold, codesWrap_sum, codesWrap_literal, Behavior.comp_apply, Behavior.identity_apply,
+      sup_le_iff]
+    refine ⟨(codesWrap_le_wrap_top _ l _).trans ?_, le_sup_right⟩
+    rw [Behavior.comp_apply, Behavior.identity_apply]; exact le_sup_left
+  have h1 := hle.trans hbound
+  have h2 := Behavior.app_mono (Behavior.app_mono h1 (le_refl ⊥)) (le_refl I)
+  simp only [sup_app, Behavior.inl_apply, Behavior.inr_apply, Behavior.identity_apply,
+    bot_apply, bot_sup_eq] at h2
+  exact hnt h2
+
+theorem code_CODES_eq_top {l r : CodeShape}
+    (tL : Val (.sum l r) l) (tR : Val (.sum l r) r) :
+    ap (CODE (.sum l r)) (CODES (.sum l r)) = TOP := by
+  apply le_antisymm le_top
+  have hle : Behavior.inl tL.code ⊔ Behavior.inr tR.code ≤ CODES (.sum l r) :=
+    sup_le (val_code_le_CODES (.inl tL)) (val_code_le_CODES (.inr tR))
+  rw [← code_join_inl_inr l r tL.code tR.code]
+  exact Behavior.app_mono le_rfl hle
+
+theorem testcode_CODES_eq_top {l r : CodeShape}
+    (tL : Val (.sum l r) l) (tR : Val (.sum l r) r) :
+    ap (TESTCODE (.sum l r)) (CODES (.sum l r)) = TOP := by
+  rw [TESTCODE, Behavior.comp_apply, code_CODES_eq_top tL tR]
+  exact test_top (root := .sum l r) trivial
+
+theorem eval_CODES_eq_top {root : CodeShape} (t : CodeTerm root) (ht : t.denote = TOP) :
+    ap (eval root) (CODES root) = TOP := by
+  apply le_antisymm le_top
+  rw [← ht, ← execute t]
+  exact Behavior.app_mono le_rfl (val_code_le_CODES t)
+
 end Hstar.HuffmanCode

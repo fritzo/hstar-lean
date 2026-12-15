@@ -1578,6 +1578,17 @@ info: 'Hstar.Oracle.BohmSeparation.no_eq_all_normal' depends on axioms: [propext
 #guard_msgs in
 #print axioms Hstar.Oracle.BohmSeparation.no_eq_all_normal
 /--
+info: Hstar.Oracle.BohmSeparation.not_top_le_foldJoin_pureNormal : ∀ (L : List (Hstar.Oracle.PureNormal 0)),
+  ¬TOP ≤ Hstar.Oracle.BohmSeparation.foldJoin (List.map (fun t => Hstar.Oracle.PureNormal.denote Fin.elim0 t) L)
+-/
+#guard_msgs in
+#check @Hstar.Oracle.BohmSeparation.not_top_le_foldJoin_pureNormal
+/--
+info: 'Hstar.Oracle.BohmSeparation.not_top_le_foldJoin_pureNormal' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Oracle.BohmSeparation.not_top_le_foldJoin_pureNormal
+/--
 info: Hstar.HuffmanCode.eval_inr_literal : ∀ (l : Hstar.HuffmanCode.CodeShape) (n : ℕ)
   (basis : Hstar.Oracle.BohmSeparation.LiteralBasis n) (x : Hstar.Observation.Behavior),
   (Hstar.HuffmanCode.eval (l.sum (Hstar.HuffmanCode.CodeShape.literal n basis))).app x.inr = x
@@ -1589,6 +1600,41 @@ info: 'Hstar.HuffmanCode.eval_inr_literal' depends on axioms: [propext, Classica
 -/
 #guard_msgs in
 #print axioms Hstar.HuffmanCode.eval_inr_literal
+/--
+info: @Hstar.HuffmanCode.val_code_le_CODES : ∀ {root : Hstar.HuffmanCode.CodeShape} (t : Hstar.HuffmanCode.CodeTerm root),
+  Hstar.HuffmanCode.Val.code t ≤ Hstar.HuffmanCode.CODES root
+-/
+#guard_msgs in
+#check @Hstar.HuffmanCode.val_code_le_CODES
+/--
+info: 'Hstar.HuffmanCode.val_code_le_CODES' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.HuffmanCode.val_code_le_CODES
+/--
+info: Hstar.HuffmanCode.not_inl_top_le_CODES : ∀ (l1 l2 r : Hstar.HuffmanCode.CodeShape),
+  ¬TOP.inl ≤ Hstar.HuffmanCode.CODES ((l1.sum l2).sum r)
+-/
+#guard_msgs in
+#check @Hstar.HuffmanCode.not_inl_top_le_CODES
+/--
+info: 'Hstar.HuffmanCode.not_inl_top_le_CODES' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.HuffmanCode.not_inl_top_le_CODES
+/--
+info: Hstar.HuffmanCode.not_inr_top_le_CODES : ∀ (l : Hstar.HuffmanCode.CodeShape) (n : ℕ)
+  (basis : Hstar.Oracle.BohmSeparation.LiteralBasis n),
+  ¬TOP ≤ Hstar.Oracle.BohmSeparation.basisJoin basis →
+    ¬TOP.inr ≤ Hstar.HuffmanCode.CODES (l.sum (Hstar.HuffmanCode.CodeShape.literal n basis))
+-/
+#guard_msgs in
+#check @Hstar.HuffmanCode.not_inr_top_le_CODES
+/--
+info: 'Hstar.HuffmanCode.not_inr_top_le_CODES' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.HuffmanCode.not_inr_top_le_CODES
 /--
 info: Hstar.Pomagma.CompletedHuffmanGame.eval_inr_literal : ∀ (l : Hstar.HuffmanCode.CodeShape) (n : ℕ)
   (basis : Hstar.Oracle.BohmSeparation.LiteralBasis n) (x : Hstar.Observation.Completion),
