@@ -459,45 +459,73 @@ theorem not_skjDefinable_qapp : ¬ SKJDefinable qapp := by
   rw [← hb, Completion.app_embed, Completion.app_embed] at h1
   exact Semiset.name_ne_embed Behavior.bot_ne_top _ h1.symm
 
-/-! ## Pure beta-normal forms and `NEUTRAL` in `Completion` -/
+/-! ## Pure beta-normal forms and 4-unary-relation Horn rules in `Completion` -/
 
 def isNormal (x : Completion) : Prop := ofPure Oracle.IsNormal x
 
-def isNeutral (s f : Completion) : Prop :=
-  ∃ sb fb, Oracle.DerivedNeutral sb fb ∧ embed sb = s ∧ embed fb = f
+def isNormalOp (p : Completion) : Prop := ofPure Oracle.IsNormalOp p
 
-theorem isNeutral_base :
-    isNeutral (embed (Algebra.denote .s)) (embed (Algebra.denote .identity)) :=
-  ⟨_, _, .base, rfl, rfl⟩
+def isNormalCps (f : Completion) : Prop := ofPure Oracle.IsNormalCps f
 
-theorem isNeutral_shift {s f : Completion} (h : isNeutral s f) :
-    isNeutral (app (app (embed (Algebra.denote .b)) (embed (Algebra.denote .s)))
-        (app (embed (Algebra.denote .b)) s))
-      (app (embed (Algebra.denote .k)) f) := by
-  rcases h with ⟨sb, fb, hn, rfl, rfl⟩
-  refine ⟨_, _, hn.shift, ?_, (Completion.app_embed _ _).symm⟩
-  rw [Completion.app_embed, Completion.app_embed, Completion.app_embed]
-  rfl
+def isNormalHole (h : Completion) : Prop := ofPure Oracle.IsNormalHole h
 
-theorem isNeutral_insert {s f : Completion} (h : isNeutral s f) :
-    isNeutral (app (app (embed (Algebra.denote .b)) (embed (Algebra.denote .s)))
-        (app (embed (Algebra.denote .b)) s))
-      (app (app (embed (Algebra.denote .b)) (embed (Algebra.denote .k))) f) := by
-  rcases h with ⟨sb, fb, hn, rfl, rfl⟩
-  refine ⟨_, _, hn.insert, ?_, ?_⟩
-  · rw [Completion.app_embed, Completion.app_embed, Completion.app_embed]; rfl
-  · rw [Completion.app_embed, Completion.app_embed]; rfl
+theorem isNormalOp_identity : isNormalOp (embed (Algebra.denote .identity)) :=
+  ⟨_, Oracle.PureNormal.isNormalOp_identity, rfl⟩
 
-theorem isNeutral_app {s f g : Completion} (hf : isNeutral s f) (hg : isNormal g) :
-    isNeutral s (app (app s f) g) := by
-  rcases hf with ⟨sb, fb, hnf, rfl, rfl⟩
+theorem isNormalOp_k : isNormalOp (embed (Algebra.denote .k)) :=
+  ⟨_, Oracle.PureNormal.isNormalOp_k, rfl⟩
+
+theorem isNormalOp_c : isNormalOp (embed (Algebra.denote .c)) :=
+  ⟨_, Oracle.PureNormal.isNormalOp_c, rfl⟩
+
+theorem isNormalOp_w : isNormalOp (embed (Algebra.denote .w)) :=
+  ⟨_, Oracle.PureNormal.isNormalOp_w, rfl⟩
+
+theorem isNormalOp_b : isNormalOp (embed (Algebra.denote .b)) :=
+  ⟨_, Oracle.PureNormal.isNormalOp_b, rfl⟩
+
+theorem isNormalOp_s : isNormalOp (embed (Algebra.denote .s)) :=
+  ⟨_, Oracle.PureNormal.isNormalOp_s, rfl⟩
+
+theorem isNormalOp_inl : isNormalOp (embed (Algebra.denote .inl)) :=
+  ⟨_, Oracle.PureNormal.isNormalOp_inl, rfl⟩
+
+theorem isNormalOp_inr : isNormalOp (embed (Algebra.denote .inr)) :=
+  ⟨_, Oracle.PureNormal.isNormalOp_inr, rfl⟩
+
+theorem isNormalOp_pair_app {x : Completion} (hx : isNormal x) :
+    isNormalOp (app (embed (Algebra.denote .pair)) x) := by
+  rcases hx with ⟨xb, hnx, rfl⟩
+  exact ⟨_, Oracle.PureNormal.isNormalOp_pair_app hnx, (Completion.app_embed _ _).symm⟩
+
+theorem isNormalOp_lift {p : Completion} (hp : isNormalOp p) :
+    isNormalOp (app (embed (Algebra.denote .b)) p) := by
+  rcases hp with ⟨pb, hnp, rfl⟩
+  exact ⟨_, Oracle.PureNormal.isNormalOp_lift hnp, (Completion.app_embed _ _).symm⟩
+
+theorem isNormal_of_isNormalOp {p : Completion} (hp : isNormalOp p) : isNormal p := by
+  rcases hp with ⟨pb, hnp, rfl⟩
+  exact ⟨pb, Oracle.PureNormal.isNormalOp_toNormal hnp, rfl⟩
+
+theorem isNormal_of_isNormalOp_app {p f : Completion} (hp : isNormalOp p) (hf : isNormal f) :
+    isNormal (app p f) := by
+  rcases hp with ⟨pb, hnp, rfl⟩
+  rcases hf with ⟨fb, hnf, rfl⟩
+  exact ⟨_, Oracle.PureNormal.isNormalOp_app hnp hnf, (Completion.app_embed _ _).symm⟩
+
+theorem isNormalCps_base : isNormalCps (embed (Algebra.denote .identity)) :=
+  ⟨_, Oracle.PureNormal.isNormalCps_base, rfl⟩
+
+theorem isNormalCps_fill {h g : Completion} (hh : isNormalHole h) (hg : isNormal g) :
+    isNormalCps (app h g) := by
+  rcases hh with ⟨hb, hnh, rfl⟩
   rcases hg with ⟨gb, hng, rfl⟩
-  refine ⟨sb, _, hnf.app_normal (Oracle.PureNormal.derivedNormal_complete hng), rfl, ?_⟩
-  rw [Completion.app_embed, Completion.app_embed]
+  exact ⟨_, Oracle.PureNormal.isNormalHole_fill hnh hng, (Completion.app_embed _ _).symm⟩
 
-theorem isNormal_of_isNeutral {s f : Completion} (h : isNeutral s f) : isNormal f := by
-  rcases h with ⟨sb, fb, hn, rfl, rfl⟩
-  exact ⟨fb, Oracle.PureNormal.derivedNormal_sound ⟨sb, hn⟩, rfl⟩
+theorem isNormal_of_isNormalCps {f : Completion} (hf : isNormalCps f) :
+    isNormal (app f (embed (Algebra.denote .identity))) := by
+  rcases hf with ⟨fb, hnf, rfl⟩
+  exact ⟨_, Oracle.PureNormal.isNormalCps_toNormal hnf, (Completion.app_embed _ _).symm⟩
 
 theorem isNormal_antichain {x y : Completion} (hx : isNormal x) (hy : isNormal y) (hle : x ≤ y) :
     x = y := by

@@ -158,4 +158,30 @@ theorem intersection_B {f : Completion} (x : Completion) (hf : B ≤ f) :
   rw [tran_apply, top_apply, intersection_apply]
   exact (closure_B x (hf.trans (le_sup_left : f ≤ f ⊔ z))).resolve_left h
 
+theorem isNormal_of_isNormalOp_comp {p f : Completion} (hp : isNormalOp p) (hf : isNormal f) :
+    isNormal (Completion.comp p f) := by
+  rcases hp with ⟨pb, hnp, rfl⟩
+  rcases hf with ⟨fb, hnf, rfl⟩
+  exact ⟨_, Oracle.PureNormal.isNormalOp_comp hnp hnf, (comp_embed _ _).symm⟩
+
+theorem isNormalHole_open {f : Completion} (hf : isNormalCps f) :
+    isNormalHole
+      (Completion.comp (app (embed (Algebra.denote .b)) f)
+        (Completion.comp (embed (Behavior.app (Algebra.denote .c) (Algebra.denote .b)))
+          (embed (Algebra.denote .box)))) := by
+  rcases hf with ⟨fb, hnf, rfl⟩
+  have hbox : (Algebra.denote .box : Behavior) =
+      Behavior.app (Algebra.denote .c) (Algebra.denote .identity) := by
+    apply Behavior.ext; intro x; apply Behavior.ext; intro y
+    change Behavior.app (Behavior.box x) y = _
+    rw [Behavior.box_apply, Behavior.tran_apply, Behavior.identity_apply]
+  refine ⟨_, Oracle.PureNormal.isNormalHole_open hnf, ?_⟩
+  rw [Completion.app_embed, comp_embed, comp_embed, hbox]
+
+theorem isNormalHole_lam {h : Completion} (hh : isNormalHole h) :
+    isNormalHole (Completion.comp (embed (Algebra.denote .c)) (app (embed (Algebra.denote .b)) h)) := by
+  rcases hh with ⟨hb, hnh, rfl⟩
+  refine ⟨_, Oracle.PureNormal.isNormalHole_lam hnh, ?_⟩
+  rw [Completion.app_embed, comp_embed]
+
 end Hstar.Pomagma.Completed
