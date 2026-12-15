@@ -409,7 +409,6 @@ theorem shape_total {root : CodeShape} (hnb : root.NonBin) (x : Behavior)
 def reject (root : CodeShape) : Behavior := lam1 (cst (test root) ⋆ v0 ⋆ cst ⊥)
 def CODE (root : CodeShape) : Behavior := intersection (shape root) (reject root)
 def TESTCODE (root : CodeShape) : Behavior := Algebra.comp (test root) (CODE root)
-def envelope : Behavior := Behavior.inl TOP ⊔ Behavior.inr TOP
 
 theorem cast_iff (root : CodeShape) (x : Behavior) :
     ap (CODE root) x = x ↔ ap (shape root) x = x ∧ ap (ap (test root) x) ⊥ ≤ x := by
@@ -860,7 +859,7 @@ theorem enum_le (root : CodeShape) (f : Behavior) (z : Completion) :
       rw [Behavior.identity_apply]
       exact h t
 
-/-! ## Sum-root envelope, subtype of raw `SUUM`, and root disambiguation -/
+/-! ## Sum-root disambiguation and bottom preservation -/
 
 private theorem app_le_intersection_left (a d x : Behavior) :
     ap a x ≤ ap (intersection a d) x :=
@@ -877,13 +876,6 @@ theorem sumCast_le_CODE (l r : CodeShape) : sumCast ≤ CODE (.sum l r) := by
     rw [shape_unfold, layerOf_sum, sumType]
     exact app_le_intersection_left _ _ _
   exact h1.trans (app_le_intersection_left _ _ _)
-
-theorem rawSuum_le_CODE (l r : CodeShape) : rawSuum ≤ CODE (.sum l r) := by
-  refine le_trans ?_ (sumCast_le_CODE l r)
-  apply Algebra.le_of_app_le
-  intro x
-  rw [sumCast_eq_intersection]
-  exact app_le_intersection_left _ _ _
 
 theorem code_join_inl_inr (l r : CodeShape) (x w : Behavior) :
     ap (CODE (.sum l r)) (Behavior.inl x ⊔ Behavior.inr w) = TOP := by

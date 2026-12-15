@@ -1434,19 +1434,6 @@ info: 'Hstar.Observation.Completion.Structural.map_cast' depends on axioms: [pro
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Structural.map_cast
 /--
-info: @Hstar.Observation.Completion.Structural.r_reject : ∀ {x : Hstar.Observation.Completion},
-  ¬x ≤ Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.envelope →
-    (Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.r).app x =
-      Hstar.Observation.Completion.embed TOP
--/
-#guard_msgs in
-#check @Hstar.Observation.Completion.Structural.r_reject
-/--
-info: 'Hstar.Observation.Completion.Structural.r_reject' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Hstar.Observation.Completion.Structural.r_reject
-/--
 info: @Hstar.Observation.Completion.Structural.r_output_reject : ∀ {x : Hstar.Observation.Completion},
   ¬(Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.runCode).app x ≤
         Hstar.Observation.Completion.embed TOP.box →
@@ -1460,30 +1447,6 @@ info: 'Hstar.Observation.Completion.Structural.r_output_reject' depends on axiom
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Structural.r_output_reject
-/--
-info: Hstar.Observation.Completion.Structural.win_envelope : Hstar.Observation.Completion.Structural.WIN ≤
-  Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.envelope.box
--/
-#guard_msgs in
-#check @Hstar.Observation.Completion.Structural.win_envelope
-/--
-info: 'Hstar.Observation.Completion.Structural.win_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Hstar.Observation.Completion.Structural.win_envelope
-/--
-info: Hstar.Observation.Completion.Structural.qwin_envelope : Hstar.Observation.Completion.Structural.QWIN ≤
-  Hstar.Observation.Completion.embed
-    (Hstar.Algebra.pair Hstar.Observation.Completion.Structural.envelope
-        Hstar.Observation.Completion.Structural.envelope).box
--/
-#guard_msgs in
-#check @Hstar.Observation.Completion.Structural.qwin_envelope
-/--
-info: 'Hstar.Observation.Completion.Structural.qwin_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Hstar.Observation.Completion.Structural.qwin_envelope
 /--
 info: Hstar.Observation.Completion.Structural.qwin_additive : Hstar.Observation.Completion.Structural.QWIN.Additive
 -/
@@ -1550,19 +1513,6 @@ info: 'Hstar.Observation.Completion.Structural.passing' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Structural.passing
-/--
-info: @Hstar.Observation.Completion.Structural.reject_outside : ∀ {x : Hstar.Observation.Completion},
-  ¬x ≤ Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.envelope →
-    (Hstar.Observation.Completion.embed Hstar.Observation.Completion.Structural.CODE).app x =
-      Hstar.Observation.Completion.embed TOP
--/
-#guard_msgs in
-#check @Hstar.Observation.Completion.Structural.reject_outside
-/--
-info: 'Hstar.Observation.Completion.Structural.reject_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Hstar.Observation.Completion.Structural.reject_outside
 /--
 info: Hstar.ScottTree.execute : ∀ (t : Hstar.Term), Hstar.ScottTree.eval.app (Hstar.ScottTree.tree t) = Hstar.Algebra.denote t
 -/

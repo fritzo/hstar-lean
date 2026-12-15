@@ -571,7 +571,7 @@ and dependents counts modules that import it transitively.
 | 59 | [`Hstar.Oracle.LimitTest`](../Hstar/Oracle/LimitTest.lean) | 0 | Totality by external equality at a limit |
 | 59 | [`Hstar.Oracle.OpenFusion`](../Hstar/Oracle/OpenFusion.lean) | 0 | Open reduction of comparison programs |
 | 59 | [`Hstar.Oracle.Refutation`](../Hstar/Oracle/Refutation.lean) | 16 | Finite attempts to refute comparison rows |
-| 59 | [`Hstar.Oracle.ScottCode`](../Hstar/Oracle/ScottCode.lean) | 3 | Exact total Scott syntax and envelope rejection in the completion |
+| 59 | [`Hstar.Oracle.ScottCode`](../Hstar/Oracle/ScottCode.lean) | 3 | Exact total Scott syntax in the completion |
 | 59 | [`Hstar.Oracle.ScottEnum`](../Hstar/Oracle/ScottEnum.lean) | 3 | Enumerating finite SKJ trees by closing the leaves under application |
 | 59 | [`Hstar.Oracle.Sketch`](../Hstar/Oracle/Sketch.lean) | 9 | Completing a proof field by a closure |
 | 59 | [`Hstar.Oracle.Streams`](../Hstar/Oracle/Streams.lean) | 0 | Boolean streams and finite Scott tables |

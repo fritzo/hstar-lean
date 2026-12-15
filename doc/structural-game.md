@@ -132,9 +132,6 @@ low-arity laws over all completed inputs:
 * `membership` characterizes `box x <= WIN` on every input as
   `TESTWIN x = TESTCODE x` together with `TESTWIN x <= I` (excluding errors).
   `map_cast` removes `CODE` inside any callback to `WIN`.
-* `CODEENV` (`envelope`) is `inl TOP | inr TOP`, with `WIN <= box CODEENV`
-  and `QWIN <= box (pair CODEENV CODEENV)`. Outside `CODEENV`, `CODE` and
-  `STEP` return `TOP`.
 * For a canonical pair, `fork_iff` turns `box (pair x y) <= QWIN` into
   `I <= TESTWIN x | TESTWIN y`, guarded by `CODE x = x` and `TESTCODE x = I`.
 

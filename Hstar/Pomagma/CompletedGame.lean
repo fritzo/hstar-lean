@@ -38,7 +38,6 @@ local notation "TESTCODE'" => embed TESTCODE
 local notation "EVAL'" => embed ScottTree.eval
 local notation "RUN'" => embed runCode
 local notation "STEP'" => embed r
-local notation "ENV'" => embed envelope
 local notation "LEAFS'" => embed (tree Term.s)
 local notation "LEAFK'" => embed (tree Term.k)
 local notation "LEAFJ'" => embed (tree Term.j)
@@ -143,14 +142,6 @@ theorem boox_win : app BOOX WIN = WIN := arena.game_boox
 
 theorem boox_qwin : app BOOX QWIN = QWIN := Completion.Structural.boox_qwin
 
-theorem win_le_env : WIN ≤ app BOX ENV' := by
-  rw [Completion.app_embed]
-  exact win_envelope
-
-theorem qwin_le_env : QWIN ≤ app BOX (app (app PAIR ENV') ENV') := by
-  rw [Completion.app_embed, Completion.app_embed, Completion.app_embed]
-  exact qwin_envelope
-
 theorem not_top_le_qwin : ¬ TOP ≤ QWIN := qwin_proper
 
 theorem win_step_le_qwin : app WIN STEP' ≤ QWIN := arena.game_ground
@@ -166,11 +157,7 @@ theorem step_le_qwin_of_box_le_win (x : Completion) (h : app BOX x ≤ WIN) : ap
 theorem box_le_win_of_step_le_qwin (x : Completion) (h : app STEP' x ≤ QWIN) : app BOX x ≤ WIN :=
   (boxed x).mpr h
 
-/-! ## Cast and envelope rejection -/
-
-theorem codeenv_eq : ENV' = app INL TOP ⊔ app INR TOP := by
-  rw [envelope, Completion.embed_sup, Completion.app_embed, Completion.app_embed]
-  rfl
+/-! ## Cast and totality laws -/
 
 theorem identity_le_code : I ≤ CODE' := by
   rw [Completion.embed_le_iff]
@@ -217,9 +204,6 @@ theorem semi_testwin (x : Completion) : app SEMI (app TESTWIN x) = app TESTWIN x
   exact TestingLogic.isClosure_rawSemi.idempotent _
 
 theorem testwin_le_testcode (x : Completion) : app TESTWIN x ≤ app TESTCODE' x := Completion.Structural.testwin_le_testcode x
-
-theorem code_eq_top_of_not_le_env (x : Completion) (h : ¬ x ≤ ENV') : app CODE' x = TOP :=
-  reject_outside h
 
 theorem step_eq_top_of_code_top (x : Completion) (h : app CODE' x = TOP) : app STEP' x = TOP :=
   (rejected h).1

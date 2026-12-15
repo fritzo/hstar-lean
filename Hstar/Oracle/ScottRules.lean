@@ -93,9 +93,6 @@ theorem rejected {x : Completion} (h : app C x = TOP) :
   · change app (embed arena.valid) x = TOP at hv
     rw [TESTWIN, arena.ask_apply, hv, top_apply, app_embed, QLess.rawSemi_top]
 
-theorem r_reject {x : Completion} (h : ¬ x ≤ embed envelope) : app R x = TOP :=
-  (rejected (reject_outside h)).1
-
 theorem boox_reject {x : Completion} (h : ¬ x ≤ embed (box (Top.top : Behavior))) :
     app B x = TOP := by
   by_contra hn
@@ -111,17 +108,6 @@ theorem boox_reject {x : Completion} (h : ¬ x ≤ embed (box (Top.top : Behavio
 theorem r_output_reject {x : Completion}
     (h : ¬ app (embed runCode) x ≤ embed (box (Top.top : Behavior))) : app R x = TOP := by
   rw [r_eq, boox_reject h]
-
-theorem win_envelope : WIN ≤ embed (box envelope) := by
-  rw [WIN, arena.game_eq, enumeration_le]
-  intro a ha
-  have h : embed a ≤ embed envelope := by
-    by_contra hn
-    apply qwin_proper
-    rw [← r_reject hn, qwin_eq, app_embed]
-    exact ha
-  exact (embed_le_iff _ _).mpr (Behavior.app_mono (le_refl (Algebra.denote Term.box))
-    ((embed_le_iff _ _).mp h))
 
 theorem bridge (x : Completion) :
     app BOX x ≤ WIN ↔ app V x ≤ app TESTWIN x ∧ app TESTWIN x ≤ I := by
@@ -183,27 +169,6 @@ theorem maximal (t : Term) {x : Completion} (h : embed (tree t) ≤ x) :
   · have eq := discrete t u ((embed_le_iff _ _).mp (h.trans ((extensive _).trans_eq hu)))
     exact .inl (eq.symm ▸ hu)
   · exact .inr he
-
-theorem qwin_envelope : QWIN ≤ embed (box (Algebra.pair envelope envelope)) := by
-  rw [qwin_eq, WIN, arena.game_eq, arena.choice_le]
-  have low (x : Behavior) (hx : arena.won x) : x ≤ envelope := by
-    apply (embed_le_iff _ _).mp
-    by_contra hn
-    apply qwin_proper
-    rw [← r_reject hn, qwin_eq, app_embed]
-    exact hx
-  have tree_le (t : Term) : arena.code t ≤ envelope := by
-    apply (embed_le_iff _ _).mp
-    by_contra hn
-    have h := reject_outside hn
-    have ht := (error _).mpr h
-    rw [code_eq, app_embed, testcode_code] at ht
-    exact TestingLogic.Verdict.identity_ne_top (embedding.injective ht)
-  have pair_le {x y : Behavior} (hx : x ≤ envelope) (hy : y ≤ envelope) :
-      embed (box (Algebra.pair x y)) ≤ embed (box (Algebra.pair envelope envelope)) :=
-    (embed_le_iff _ _).mpr (Behavior.app_mono (le_refl (Algebra.denote Term.box))
-      (Behavior.app_mono (Behavior.app_mono (le_refl (Algebra.denote Term.pair)) hx) hy))
-  exact fun x hx t => ⟨pair_le (low x hx) (tree_le t), pair_le (tree_le t) (low x hx)⟩
 
 /-- Universal branching over syntax itself. A row may refer to its own program. -/
 theorem all_code (t : Term) (f : Behavior)

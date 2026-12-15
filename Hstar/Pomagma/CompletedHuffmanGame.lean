@@ -11,7 +11,6 @@ import Hstar.Oracle.Semantic
 import Hstar.Oracle.Semi
 import Hstar.Oracle.Total
 import Hstar.Pomagma.CompletedOrder
-import Hstar.Pomagma.Rules
 public import Hstar.Oracle.Bind
 
 /-! # Shape-agnostic completed alternating-game oracle over Huffman codes
@@ -149,7 +148,6 @@ local notation "TESTCODE'" => embed (TESTCODE S)
 local notation "EVAL'" => embed (eval S)
 local notation "RUN'" => embed (runCode S)
 local notation "STEP'" => embed (step S)
-local notation "ENV'" => embed envelope
 
 private theorem nonBin_sum : (CodeShape.sum l r).NonBin := trivial
 
@@ -234,22 +232,6 @@ theorem cases_code (x : Completion) :
       · exact (hi ⟨u, h⟩).elim
       · exact (ht ⟨u, h⟩).elim
 
-theorem reject_outside {x : Completion} (h : ¬ x ≤ ENV') : app CODE' x = TOP := by
-  have hr : app (embed rawSuum) x = TOP := by
-    by_contra hnt
-    apply h
-    rw [← Completion.iSup_embed_below x]
-    refine iSup_le fun a => ?_
-    rcases Hstar.PomagmaRules.suum_envelope_or_top a.val with ha | htop
-    · exact (Completion.embed_le_iff _ _).mpr ha
-    · exfalso; apply hnt
-      refine le_antisymm (Completion.le_embed_top _) ?_
-      rw [← htop, ← Completion.app_embed]
-      exact Completion.app_mono le_rfl a.property
-  refine le_antisymm (Completion.le_embed_top _) ?_
-  rw [← hr]
-  exact Completion.app_mono ((Completion.embed_le_iff _ _).mpr (rawSuum_le_CODE l r)) le_rfl
-
 /-! ## `codes.theory` completed axioms -/
 
 theorem fixes_v_code : app (embed (Algebra.denote .closure)) CODE' = CODE' := by
@@ -263,52 +245,6 @@ theorem code_top : app CODE' TOP = TOP := by
   rw [Completion.app_embed]
   exact le_antisymm (Completion.le_embed_top _)
     ((Completion.embed_le_iff _ _).mpr ((data (nonBin_sum l r)).isClosure.extensive _))
-
-theorem rawSuum_eq_a_g1_g1_k :
-    rawSuum = ap aConstructor (ap GenericTypes.genStep1
-      (ap GenericTypes.genStep1 (Algebra.denote .k))) := by
-  change ap aConstructor (Algebra.denote .suumTransport) = _
-  congr 1
-  apply Behavior.ext; intro rr
-  apply Behavior.ext; intro ss
-  apply Behavior.ext; intro e
-  apply Behavior.ext; intro f
-  apply Behavior.ext; intro g
-  change ap (ap (ap (Behavior.suumTransport rr ss) e) f) g = _
-  rw [Behavior.suumTransport_apply]
-  have h1 := GenericTypes.generatorArrow_apply
-    (ap (Algebra.denote .k) (Algebra.denote .b))
-    (ap (ap GenericTypes.generatorArrow (ap (Algebra.denote .k) (Algebra.denote .b)))
-      (Algebra.denote .k)) rr ss
-  change ap (ap (ap (ap GenericTypes.generatorArrow _) _) rr) ss =
-    ap (ap (Algebra.denote .typeArrow) _) _ at h1
-  have h2 := GenericTypes.generatorArrow_apply
-    (ap (Algebra.denote .k) (Algebra.denote .b)) (Algebra.denote .k) rr ss
-  change ap (ap (ap (ap GenericTypes.generatorArrow _) _) rr) ss =
-    ap (ap (Algebra.denote .typeArrow) _) _ at h2
-  rw [GenericTypes.genStep1_def, h1]
-  change ap rr (ap (ap e (Algebra.comp ss f)) (Algebra.comp ss g)) =
-    ap (ap (ap (TypeConstruction.arrow
-      (ap (ap (ap (Algebra.denote .k) (Algebra.denote .b)) rr) ss)
-      (ap (ap (ap (ap GenericTypes.generatorArrow (ap (Algebra.denote .k) (Algebra.denote .b)))
-        (Algebra.denote .k)) rr) ss)) e) f) g
-  rw [TypeConstruction.arrow_apply, Behavior.k_apply, h2]
-  simp only [Hereditary.inst, Behavior.k_apply]
-  change ap rr (ap (ap e (Algebra.comp ss f)) (Algebra.comp ss g)) =
-    ap (ap (TypeConstruction.arrow (ap (Algebra.denote .b) ss) rr)
-      (ap e (Algebra.comp ss f))) g
-  rw [TypeConstruction.arrow_apply]
-  rfl
-
-theorem suum_le_code :
-    app (embed aConstructor) (app (embed GenericTypes.genStep1)
-      (app (embed GenericTypes.genStep1) (embed (Algebra.denote .k)))) ≤ CODE' := by
-  rw [Completion.app_embed, Completion.app_embed, Completion.app_embed, ← rawSuum_eq_a_g1_g1_k]
-  exact (Completion.embed_le_iff _ _).mpr (rawSuum_le_CODE l r)
-
-theorem codeenv_eq : ENV' = app INL TOP ⊔ app INR TOP := by
-  rw [envelope, Completion.embed_sup, Completion.app_embed, Completion.app_embed]
-  rfl
 
 theorem code_join_inl_inr' (x y : Completion) :
     app CODE' (app INL x ⊔ app INR y) = TOP := by
@@ -692,41 +628,18 @@ theorem step_eq_top_of_run_not_le_box_top (x : Completion)
     exact (Completion.embed_le_iff _ _).mpr
       (Behavior.app_mono (le_refl (Algebra.denote Term.box)) _root_.le_top)
 
-theorem win_le_env : WIN S ≤ app BOX ENV' := by
+theorem win_le_box_top : WIN S ≤ app BOX TOP := by
   rw [game_eq, enumeration_le]
-  intro a ha
-  have h : embed a ≤ ENV' := by
-    by_contra hn
-    exact not_top_le_qwin l r (((rejected l r (reject_outside l r hn)).1.symm.trans_le
-      (by rw [Completion.app_embed, qwin_eq]; exact ha)))
+  intro a _
   rw [Completion.app_embed]
-  exact (Completion.embed_le_iff _ _).mpr (Behavior.app_mono le_rfl ((Completion.embed_le_iff _ _).mp h))
+  exact (Completion.embed_le_iff _ _).mpr (Behavior.app_mono le_rfl _root_.le_top)
 
-theorem qwin_le_env : QWIN S ≤ app BOX (app (app PAIR ENV') ENV') := by
+theorem qwin_le_box_pair_top : QWIN S ≤ app BOX (app (app PAIR TOP) TOP) := by
   rw [qwin_eq, game_eq, choice_le]
-  have hw := win_le_env l r
-  intro x hx t
-  have hxenv : x ≤ envelope := by
-    have hbox : embed (box x) ≤ app BOX ENV' := by
-      refine le_trans ?_ hw
-      rw [game_eq]
-      exact le_iSup_of_le x (le_iSup_of_le hx le_rfl)
-    have hle := Completion.app_mono hbox (le_refl I)
-    rw [Completion.app_embed, Completion.app_embed, Completion.app_embed,
-      box_apply, show ap (Algebra.denote Term.box) envelope = box envelope from rfl,
-      box_apply, Behavior.identity_apply, Behavior.identity_apply, Completion.embed_le_iff] at hle
-    exact hle
-  have htenv : t.code ≤ envelope := by
-    by_contra hn
-    have htop := reject_outside l r (x := embed t.code) (by rwa [Completion.embed_le_iff])
-    rw [Completion.app_embed, cast_code] at htop
-    have hv := testcode_val_pure l r t
-    rw [TESTCODE, Behavior.comp_apply, cast_code, Completion.embedding.injective htop,
-      test_top (nonBin_sum l r)] at hv
-    exact TestingLogic.Verdict.identity_ne_top hv.symm
+  intro x _ t
   rw [Completion.app_embed, Completion.app_embed, Completion.app_embed]
   constructor <;> exact (Completion.embed_le_iff _ _).mpr
-    (Behavior.app_mono le_rfl (Behavior.app_mono (Behavior.app_mono le_rfl ‹_›) ‹_›))
+    (Behavior.app_mono le_rfl (Behavior.app_mono (Behavior.app_mono le_rfl _root_.le_top) _root_.le_top))
 
 theorem membership (x : Completion) :
     app BOX x ≤ WIN S ↔ app (TESTWIN S) x = app TESTCODE' x ∧ app (TESTWIN S) x ≤ I := by

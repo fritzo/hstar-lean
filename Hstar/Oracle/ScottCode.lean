@@ -9,7 +9,7 @@ public import Hstar.Oracle.CompletedApplication
 import Hstar.Oracle.Total
 import Mathlib.Tactic.Bound.Init
 
-/-! # Exact total Scott syntax and envelope rejection in the completion -/
+/-! # Exact total Scott syntax in the completion -/
 
 @[expose] public noncomputable section
 
@@ -23,7 +23,6 @@ local notation "TOP" => (Top.top : Behavior)
 def CODE := ScottTree.cast alphabet
 def check := ScottTree.test alphabet
 def TESTCODE := Algebra.comp check CODE
-def envelope := Behavior.inl TOP ⊔ Behavior.inr TOP
 
 theorem cast_code (t : Term) : ap CODE (tree t) = tree t :=
   ((data alphabet).total_encode (toTree t)).1
@@ -116,21 +115,5 @@ theorem cast_clash {t u : Term} (h : t ≠ u) :
       (discrete u v ((embed_le_iff _ _).mp (hr.trans hv'))).symm)).elim
   · rw [show x = embed _ from rfl, app_embed] at ht
     exact embedding.injective ht
-
-theorem reject_outside {x : Completion} (h : ¬ x ≤ embed envelope) :
-    app (embed CODE) x = embed TOP := by
-  by_contra hn
-  apply h
-  rw [← iSup_embed_below x]
-  refine iSup_le fun y => (embed_le_iff _ _).mpr ((data alphabet).isClosure.extensive y.val |>.trans ?_)
-  have he := ((cast_iff alphabet _).mp ((data alphabet).isClosure.idempotent y.val)).1
-  rcases (shape_iff alphabet _).mp he with ht | hb | ⟨u, hu, _⟩ | ⟨v, hv, _⟩
-  · exact (hn (le_antisymm (le_embed_top _) ((congrArg embed ht).ge.trans
-      (embed_app_le (le_refl (embed CODE)) y.property)))).elim
-  · rw [hb]; exact _root_.bot_le
-  · rw [hu]
-    exact le_sup_of_le_left (Behavior.app_mono (le_refl (Algebra.denote .inl)) _root_.le_top)
-  · rw [hv]
-    exact le_sup_of_le_right (Behavior.app_mono (le_refl (Algebra.denote .inr)) _root_.le_top)
 
 end Hstar.Observation.Completion.Structural
