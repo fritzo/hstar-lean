@@ -1,5 +1,6 @@
 module
 
+public import Hstar.Oracle.NormalForm
 public import Hstar.Oracle.SemisetCheck
 public import Hstar.Pomagma.GenericTypes
 import Hstar.Oracle.SemisetLimit
@@ -457,5 +458,52 @@ theorem not_skjDefinable_qapp : ¬ SKJDefinable qapp := by
       Behavior.identity_apply]
   rw [← hb, Completion.app_embed, Completion.app_embed] at h1
   exact Semiset.name_ne_embed Behavior.bot_ne_top _ h1.symm
+
+/-! ## Pure beta-normal forms and `NEUTRAL` in `Completion` -/
+
+def isNormal (x : Completion) : Prop := ofPure Oracle.IsNormal x
+
+def isNeutral (s f : Completion) : Prop :=
+  ∃ sb fb, Oracle.DerivedNeutral sb fb ∧ embed sb = s ∧ embed fb = f
+
+theorem isNeutral_base :
+    isNeutral (embed (Algebra.denote .s)) (embed (Algebra.denote .identity)) :=
+  ⟨_, _, .base, rfl, rfl⟩
+
+theorem isNeutral_shift {s f : Completion} (h : isNeutral s f) :
+    isNeutral (app (app (embed (Algebra.denote .b)) (embed (Algebra.denote .s)))
+        (app (embed (Algebra.denote .b)) s))
+      (app (embed (Algebra.denote .k)) f) := by
+  rcases h with ⟨sb, fb, hn, rfl, rfl⟩
+  refine ⟨_, _, hn.shift, ?_, (Completion.app_embed _ _).symm⟩
+  rw [Completion.app_embed, Completion.app_embed, Completion.app_embed]
+  rfl
+
+theorem isNeutral_insert {s f : Completion} (h : isNeutral s f) :
+    isNeutral (app (app (embed (Algebra.denote .b)) (embed (Algebra.denote .s)))
+        (app (embed (Algebra.denote .b)) s))
+      (app (app (embed (Algebra.denote .b)) (embed (Algebra.denote .k))) f) := by
+  rcases h with ⟨sb, fb, hn, rfl, rfl⟩
+  refine ⟨_, _, hn.insert, ?_, ?_⟩
+  · rw [Completion.app_embed, Completion.app_embed, Completion.app_embed]; rfl
+  · rw [Completion.app_embed, Completion.app_embed]; rfl
+
+theorem isNeutral_app {s f g : Completion} (hf : isNeutral s f) (hg : isNormal g) :
+    isNeutral s (app (app s f) g) := by
+  rcases hf with ⟨sb, fb, hnf, rfl, rfl⟩
+  rcases hg with ⟨gb, hng, rfl⟩
+  refine ⟨sb, _, hnf.app_normal (Oracle.PureNormal.derivedNormal_complete hng), rfl, ?_⟩
+  rw [Completion.app_embed, Completion.app_embed]
+
+theorem isNormal_of_isNeutral {s f : Completion} (h : isNeutral s f) : isNormal f := by
+  rcases h with ⟨sb, fb, hn, rfl, rfl⟩
+  exact ⟨fb, Oracle.PureNormal.derivedNormal_sound ⟨sb, hn⟩, rfl⟩
+
+theorem isNormal_antichain {x y : Completion} (hx : isNormal x) (hy : isNormal y) (hle : x ≤ y) :
+    x = y := by
+  rcases hx with ⟨xb, hnx, rfl⟩
+  rcases hy with ⟨yb, hny, rfl⟩
+  exact congrArg embed
+    (Oracle.PureNormal.isNormal_antichain hnx hny ((Completion.embed_le_iff _ _).mp hle))
 
 end Hstar.Pomagma.Completed

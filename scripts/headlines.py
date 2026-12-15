@@ -111,6 +111,8 @@ SECTIONS = [
         "Hstar.Observation.Completion.Structural.total_iff",
         "Hstar.Observation.Completion.Structural.cast_clash",
         "Hstar.Observation.Completion.Structural.passing",
+        "Hstar.Oracle.PureNormal.derivedNormal_iff_isNormal",
+        "Hstar.Oracle.PureNormal.isNormal_antichain",
         "Hstar.ScottTree.execute",
         "Hstar.ScottTree.eq_code",
         "Hstar.ScottTree.enum_le",

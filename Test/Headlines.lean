@@ -1514,6 +1514,28 @@ info: 'Hstar.Observation.Completion.Structural.passing' depends on axioms: [prop
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Structural.passing
 /--
+info: Hstar.Oracle.PureNormal.derivedNormal_iff_isNormal : ∀ (x : Hstar.Observation.Behavior),
+  Hstar.Oracle.DerivedNormal x ↔ Hstar.Oracle.IsNormal x
+-/
+#guard_msgs in
+#check @Hstar.Oracle.PureNormal.derivedNormal_iff_isNormal
+/--
+info: 'Hstar.Oracle.PureNormal.derivedNormal_iff_isNormal' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Oracle.PureNormal.derivedNormal_iff_isNormal
+/--
+info: @Hstar.Oracle.PureNormal.isNormal_antichain : ∀ {x y : Hstar.Observation.Behavior},
+  Hstar.Oracle.IsNormal x → Hstar.Oracle.IsNormal y → x ≤ y → x = y
+-/
+#guard_msgs in
+#check @Hstar.Oracle.PureNormal.isNormal_antichain
+/--
+info: 'Hstar.Oracle.PureNormal.isNormal_antichain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Oracle.PureNormal.isNormal_antichain
+/--
 info: Hstar.ScottTree.execute : ∀ (t : Hstar.Term), Hstar.ScottTree.eval.app (Hstar.ScottTree.tree t) = Hstar.Algebra.denote t
 -/
 #guard_msgs in

@@ -456,6 +456,7 @@ public import Hstar.Oracle.HyperarithmeticalSupport
 public import Hstar.Oracle.InductiveSup
 public import Hstar.Oracle.Learning
 public import Hstar.Oracle.LimitTest
+public import Hstar.Oracle.NormalForm
 public import Hstar.Oracle.Observability
 public import Hstar.Oracle.OpenFusion
 public import Hstar.Oracle.OrderCode
