@@ -258,6 +258,198 @@ theorem eval_unfold_tran :
   simp only [Completion.app_embed, Completed.comp_embed]
   exact congrArg embed eval_unfold_tran_pure
 
+theorem eval_apply (x : Completion) :
+    app (embed EVAL) x = app (app x (comp (embed EVAL) INL)) I := by
+  approximate_completion
+  conv_lhs => rw [eval_unfold_tran_pure]
+  rw [c_app, c_app, Behavior.identity_apply]
+
+private theorem eval_comp_inl_eq :
+    Algebra.comp EVAL (Algebra.denote .inl) =
+      Behavior.app (HuffmanCode.evalOf codeShapeL) EVAL := by
+  apply Behavior.ext; intro y
+  rw [Behavior.comp_apply, EVAL, HuffmanCode.eval_unfold]
+  change Behavior.app (Behavior.app (HuffmanCode.evalOf (.sum codeShapeL codeShapeR)) EVAL)
+      (Behavior.inl y) = _
+  rw [HuffmanCode.evalOf_sum, Behavior.inl_apply]
+
+private theorem eval_comp_inl_inl_eq :
+    Algebra.comp EVAL (Algebra.comp (Algebra.denote .inl) (Algebra.denote .inl)) =
+      Behavior.app (HuffmanCode.evalOf (.sum (.bool (Bot.bot : Behavior) (Top.top : Behavior))
+        (.bin (Algebra.denote .j : Behavior)))) EVAL := by
+  apply Behavior.ext; intro y
+  rw [Behavior.comp_apply, Behavior.comp_apply, ← Behavior.comp_apply EVAL (Algebra.denote .inl),
+    eval_comp_inl_eq, codeShapeL, HuffmanCode.evalOf_sum]
+  exact Behavior.inl_apply y _ _
+
+private theorem eval_comp_inl_inr_eq :
+    Algebra.comp EVAL (Algebra.comp (Algebra.denote .inl) (Algebra.denote .inr)) =
+      Behavior.app (HuffmanCode.evalOf (.bin (Algebra.denote .identity : Behavior))) EVAL := by
+  apply Behavior.ext; intro y
+  rw [Behavior.comp_apply, Behavior.comp_apply, ← Behavior.comp_apply EVAL (Algebra.denote .inl),
+    eval_comp_inl_eq, codeShapeL, HuffmanCode.evalOf_sum]
+  exact Behavior.inr_apply y _ _
+
+private theorem eval_comp_inl_inl_inl_eq :
+    Algebra.comp EVAL (Algebra.comp (Algebra.denote .inl)
+      (Algebra.comp (Algebra.denote .inl) (Algebra.denote .inl))) =
+      Behavior.app (HuffmanCode.evalOf (.bool (Bot.bot : Behavior) (Top.top : Behavior))) EVAL := by
+  apply Behavior.ext; intro y
+  rw [Behavior.comp_apply, Behavior.comp_apply, Behavior.comp_apply,
+    ← Behavior.comp_apply (Algebra.denote .inl) (Algebra.denote .inl),
+    ← Behavior.comp_apply EVAL (Algebra.comp (Algebra.denote .inl) (Algebra.denote .inl)),
+    eval_comp_inl_inl_eq, HuffmanCode.evalOf_sum]
+  exact Behavior.inl_apply y _ _
+
+private theorem eval_comp_inl_inl_inr_eq :
+    Algebra.comp EVAL (Algebra.comp (Algebra.denote .inl)
+      (Algebra.comp (Algebra.denote .inl) (Algebra.denote .inr))) =
+      Behavior.app (HuffmanCode.evalOf (.bin (Algebra.denote .j : Behavior))) EVAL := by
+  apply Behavior.ext; intro y
+  rw [Behavior.comp_apply, Behavior.comp_apply, Behavior.comp_apply,
+    ← Behavior.comp_apply (Algebra.denote .inl) (Algebra.denote .inl),
+    ← Behavior.comp_apply EVAL (Algebra.comp (Algebra.denote .inl) (Algebra.denote .inl)),
+    eval_comp_inl_inl_eq, HuffmanCode.evalOf_sum]
+  exact Behavior.inr_apply y _ _
+
+theorem eval_inl_apply (x : Completion) :
+    app (embed EVAL) (app INL x) =
+      app (app x (comp (embed EVAL) (comp INL INL))) (comp (embed EVAL) (comp INL INR)) := by
+  approximate_completion
+  rw [← Behavior.comp_apply EVAL (Algebra.denote .inl), eval_comp_inl_eq,
+    eval_comp_inl_inl_eq, eval_comp_inl_inr_eq, codeShapeL, HuffmanCode.evalOf_sum]
+
+theorem eval_inl_inl_apply (x : Completion) :
+    app (embed EVAL) (app INL (app INL x)) =
+      app (app x (comp (embed EVAL) (comp INL (comp INL INL))))
+        (comp (embed EVAL) (comp INL (comp INL INR))) := by
+  approximate_completion
+  rw [← Behavior.comp_apply (Algebra.denote .inl) (Algebra.denote .inl),
+    ← Behavior.comp_apply EVAL (Algebra.comp (Algebra.denote .inl) (Algebra.denote .inl)),
+    eval_comp_inl_inl_eq, eval_comp_inl_inl_inl_eq, eval_comp_inl_inl_inr_eq,
+    HuffmanCode.evalOf_sum]
+
+theorem eval_inl_inr_apply (x : Completion) :
+    app (embed EVAL) (app INL (app INR x)) =
+      app (app (embed EVAL) (app x K)) (app (embed EVAL) (app x F)) := by
+  approximate_completion
+  rw [← Behavior.comp_apply (Algebra.denote .inl) (Algebra.denote .inr),
+    ← Behavior.comp_apply EVAL (Algebra.comp (Algebra.denote .inl) (Algebra.denote .inr)),
+    eval_comp_inl_inr_eq, HuffmanCode.evalOf_bin, Behavior.identity_apply]
+
+theorem eval_inl_inl_inr_apply (x : Completion) :
+    app (embed EVAL) (app INL (app INL (app INR x))) =
+      app (embed EVAL) (app x K) ⊔ app (embed EVAL) (app x F) := by
+  approximate_completion
+  rw [← Behavior.comp_apply (Algebra.denote .inl) (Algebra.denote .inr),
+    ← Behavior.comp_apply (Algebra.denote .inl) (Algebra.comp (Algebra.denote .inl) (Algebra.denote .inr)),
+    ← Behavior.comp_apply EVAL, eval_comp_inl_inl_inr_eq, HuffmanCode.evalOf_bin, Behavior.j_apply]
+
+theorem eval_inl_inl_inl_apply (x : Completion) :
+    app (embed EVAL) (app INL (app INL (app INL x))) = app (app x BOT) TOP := by
+  approximate_completion
+  rw [← Behavior.comp_apply (Algebra.denote .inl) (Algebra.denote .inl),
+    ← Behavior.comp_apply EVAL, eval_comp_inl_inl_eq, HuffmanCode.evalOf_sum]
+  exact (Behavior.inl_apply _ _ _).trans (HuffmanCode.evalOf_bool _ _ _ _)
+
+private theorem sumCast_le_code : sumCast ≤ CODE := by
+  calc sumCast ≤ Behavior.app (HuffmanCode.layerOf codeShape) (HuffmanCode.shape codeShape) :=
+        sumCast_le_shape_sum codeShapeL codeShapeR _
+    _ = HuffmanCode.shape codeShape := (HuffmanCode.shape_unfold codeShape).symm
+    _ ≤ CODE := shape_le_code codeShape
+
+private theorem not_inr_bot_le_inl_top : ¬ Behavior.inr (⊥ : Behavior) ≤ Behavior.inl Top.top := by
+  intro h
+  have h1 := Behavior.app_mono (Behavior.app_mono h (le_refl (Behavior.app (Algebra.denote .k) ⊥)))
+    (le_refl (Top.top : Behavior))
+  rw [Behavior.inr_apply, Behavior.inl_apply, Behavior.top_apply, Behavior.k_apply] at h1
+  exact Behavior.bot_ne_top (le_bot_iff.mp h1).symm
+
+private theorem not_inl_bot_le_inr_top : ¬ Behavior.inl (⊥ : Behavior) ≤ Behavior.inr Top.top := by
+  intro h
+  have h1 := Behavior.app_mono (Behavior.app_mono h (le_refl (Top.top : Behavior)))
+    (le_refl (Behavior.app (Algebra.denote .k) ⊥))
+  rw [Behavior.inl_apply, Behavior.inr_apply, Behavior.top_apply, Behavior.k_apply] at h1
+  exact Behavior.bot_ne_top (le_bot_iff.mp h1).symm
+
+private theorem inl_reconstruct_le_code_pure {b : Behavior}
+    (hl : Behavior.inl ⊥ ≤ b) (hu : b ≤ Behavior.inl Top.top) :
+    Behavior.inl (Behavior.app (Behavior.app b (Algebra.denote .identity)) Top.top) ≤
+      Behavior.app CODE b := by
+  have hp_le : Behavior.app sumCast b ≤ Behavior.inl Top.top :=
+    (Behavior.app_mono le_rfl hu).trans_eq (sumCast_inl Top.top)
+  have hp_ge : Behavior.inl ⊥ ≤ Behavior.app sumCast b := hl.trans (sumCast_extensive b)
+  rcases (sumCast_fixed_iff _).mp (sumCast_idempotent b) with h | ⟨a, h⟩ | ⟨a, h⟩ | h
+  · rw [h] at hp_le
+    exact False.elim (not_inr_bot_le_inl_top (le_top.trans hp_le))
+  · have ha : Behavior.app (Behavior.app b (Algebra.denote .identity)) Top.top ≤ a := by
+      have hb : b ≤ Behavior.inl a := h ▸ sumCast_extensive b
+      have h1 := Behavior.app_mono (Behavior.app_mono hb (le_refl (Algebra.denote .identity)))
+        (le_refl Top.top)
+      rwa [Behavior.inl_apply, Behavior.identity_apply] at h1
+    exact ((Behavior.app_mono le_rfl ha).trans_eq h.symm).trans
+      (Behavior.app_mono sumCast_le_code le_rfl)
+  · rw [h] at hp_ge
+    exact False.elim (not_inl_bot_le_inr_top (hp_ge.trans (Behavior.app_mono le_rfl le_top)))
+  · rw [h] at hp_ge
+    exact False.elim (not_inl_bot_le_inr_top (hp_ge.trans _root_.bot_le))
+
+private theorem inr_reconstruct_le_code_pure {b : Behavior}
+    (hl : Behavior.inr ⊥ ≤ b) (hu : b ≤ Behavior.inr Top.top) :
+    Behavior.inr (Behavior.app (Behavior.app b Top.top) (Algebra.denote .identity)) ≤
+      Behavior.app CODE b := by
+  have hp_le : Behavior.app sumCast b ≤ Behavior.inr Top.top :=
+    (Behavior.app_mono le_rfl hu).trans_eq (sumCast_inr Top.top)
+  have hp_ge : Behavior.inr ⊥ ≤ Behavior.app sumCast b := hl.trans (sumCast_extensive b)
+  rcases (sumCast_fixed_iff _).mp (sumCast_idempotent b) with h | ⟨a, h⟩ | ⟨a, h⟩ | h
+  · rw [h] at hp_le
+    exact False.elim (not_inl_bot_le_inr_top (le_top.trans hp_le))
+  · rw [h] at hp_ge
+    exact False.elim (not_inr_bot_le_inl_top (hp_ge.trans (Behavior.app_mono le_rfl le_top)))
+  · have ha : Behavior.app (Behavior.app b Top.top) (Algebra.denote .identity) ≤ a := by
+      have hb : b ≤ Behavior.inr a := h ▸ sumCast_extensive b
+      have h1 := Behavior.app_mono (Behavior.app_mono hb (le_refl Top.top))
+        (le_refl (Algebra.denote .identity))
+      rwa [Behavior.inr_apply, Behavior.identity_apply] at h1
+    exact ((Behavior.app_mono le_rfl ha).trans_eq h.symm).trans
+      (Behavior.app_mono sumCast_le_code le_rfl)
+  · rw [h] at hp_ge
+    exact False.elim (not_inr_bot_le_inl_top (hp_ge.trans _root_.bot_le))
+
+theorem inl_reconstruct_le_code {x : Completion}
+    (hl : app INL BOT ≤ x) (hu : x ≤ app INL TOP) :
+    app INL (app (app x I) TOP) ≤ app (embed CODE) x := by
+  have hx : x = x ⊔ app INL BOT := (sup_eq_left.mpr hl).symm
+  have hu' : x ≤ embed (Behavior.inl Top.top) := by
+    rw [Completion.app_embed] at hu; exact hu
+  conv_rhs => rw [hx]
+  approximate_completion
+  rename_i i
+  have hbx : (i x).val ≤ Behavior.inl Top.top :=
+    (Completion.embed_le_iff _ _).mp ((i x).property.trans hu')
+  have hbu : (i x).val ⊔ Behavior.inl ⊥ ≤ Behavior.inl Top.top :=
+    sup_le hbx (Behavior.app_mono le_rfl _root_.bot_le)
+  exact (Behavior.app_mono le_rfl
+    (Behavior.app_mono (Behavior.app_mono le_sup_left le_rfl) le_rfl)).trans
+    (inl_reconstruct_le_code_pure le_sup_right hbu)
+
+theorem inr_reconstruct_le_code {x : Completion}
+    (hl : app INR BOT ≤ x) (hu : x ≤ app INR TOP) :
+    app INR (app (app x TOP) I) ≤ app (embed CODE) x := by
+  have hx : x = x ⊔ app INR BOT := (sup_eq_left.mpr hl).symm
+  have hu' : x ≤ embed (Behavior.inr Top.top) := by
+    rw [Completion.app_embed] at hu; exact hu
+  conv_rhs => rw [hx]
+  approximate_completion
+  rename_i i
+  have hbx : (i x).val ≤ Behavior.inr Top.top :=
+    (Completion.embed_le_iff _ _).mp ((i x).property.trans hu')
+  have hbu : (i x).val ⊔ Behavior.inr ⊥ ≤ Behavior.inr Top.top :=
+    sup_le hbx (Behavior.app_mono le_rfl _root_.bot_le)
+  exact (Behavior.app_mono le_rfl
+    (Behavior.app_mono (Behavior.app_mono le_sup_left le_rfl) le_rfl)).trans
+    (inr_reconstruct_le_code_pure le_sup_right hbu)
+
 theorem additive_eval : Completed.additive (embed EVAL) := by
   intro x y
   approximate_completion

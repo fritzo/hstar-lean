@@ -493,6 +493,20 @@ theorem isNormalOp_inl : isNormalOp (embed (Algebra.denote .inl)) :=
 theorem isNormalOp_inr : isNormalOp (embed (Algebra.denote .inr)) :=
   ⟨_, Oracle.PureNormal.isNormalOp_inr, rfl⟩
 
+theorem isNormalOp_pair : isNormalOp (embed (Algebra.denote .pair)) :=
+  ⟨_, Oracle.PureNormal.isNormalOp_pair, rfl⟩
+
+theorem isNormalOp_box : isNormalOp (embed (Algebra.denote .box)) :=
+  ⟨_, Oracle.PureNormal.isNormalOp_box, rfl⟩
+
+theorem isNormalOp_cb : isNormalOp (embed (Behavior.app (Algebra.denote .c) (Algebra.denote .b))) :=
+  ⟨_, Oracle.PureNormal.isNormalOp_cb, rfl⟩
+
+theorem isNormalOp_app_k {x : Completion} (hx : isNormal x) :
+    isNormalOp (app (embed (Algebra.denote .k)) x) := by
+  rcases hx with ⟨xb, hnx, rfl⟩
+  exact ⟨_, Oracle.PureNormal.isNormalOp_app_k hnx, (Completion.app_embed _ _).symm⟩
+
 theorem isNormalOp_pair_app {x : Completion} (hx : isNormal x) :
     isNormalOp (app (embed (Algebra.denote .pair)) x) := by
   rcases hx with ⟨xb, hnx, rfl⟩

@@ -346,4 +346,10 @@ theorem handler_embed (x : Behavior) : isHandler (embed x) ↔ GenericTypes.IsGe
 theorem polynomial_embed (x : Behavior) : isPolynomial (embed x) ↔ GenericTypes.IsPolyGen x := by
   simp [isPolynomial, ofPure, embed_eq]
 
+theorem isNormalOp_comp_op {p q : Completion} (hp : isNormalOp p) (hq : isNormalOp q) :
+    isNormalOp (Completion.comp p q) := by
+  rcases hp with ⟨pb, hnp, rfl⟩
+  rcases hq with ⟨qb, hnq, rfl⟩
+  exact ⟨_, Oracle.PureNormal.isNormalOp_comp_op hnp hnq, (comp_embed pb qb).symm⟩
+
 end Hstar.Pomagma.Completed

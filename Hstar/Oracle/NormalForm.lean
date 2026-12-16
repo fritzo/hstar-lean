@@ -763,6 +763,45 @@ theorem isNormalOp_inr : IsNormalOp (Algebra.denote .inr) := fun t =>
     simp only [denoteArgs, denote_rename, applyList]
     rfl⟩
 
+theorem isNormalOp_pair : IsNormalOp (Algebra.denote .pair) := fun t =>
+  ⟨.lam (.lam (.head 0 (.cons (t.rename (fun i => i.succ.succ)) (.cons (.head 1 .nil) .nil)))),
+    fun env => by
+      apply Behavior.ext; intro y; apply Behavior.ext; intro f
+      rw [pair_app, denote_lam_apply, denote_lam_apply, denote_head]
+      simp only [denoteArgs, denote_rename, denote_head, applyList]
+      rfl⟩
+
+theorem isNormalOp_box : IsNormalOp (Algebra.denote .box) := fun t =>
+  ⟨.lam (.head 0 (.cons (t.rename Fin.succ) .nil)), fun env => by
+    apply Behavior.ext; intro f
+    change ap (Behavior.box (t.denote env)) f = _
+    rw [Behavior.box_apply, denote_lam_apply, denote_head]
+    simp only [denoteArgs, denote_rename, applyList]
+    rfl⟩
+
+theorem isNormalOp_cb : IsNormalOp (ap (Algebra.denote .c) (Algebra.denote .b)) := fun t =>
+  ⟨.lam (.lam (.head 1 (.cons ((t.rename (fun i => i.succ.succ)).applyNeutral 0 .nil) .nil))),
+    fun env => by
+      apply Behavior.ext; intro f; apply Behavior.ext; intro x
+      rw [Behavior.tran_apply, b_app, denote_lam_apply, denote_lam_apply, denote_head]
+      simp only [denoteArgs, denote_applyNeutral, denote_rename, applyList]
+      rfl⟩
+
+theorem isNormalOp_app_k {x : Behavior} (hx : IsNormal x) :
+    IsNormalOp (ap (Algebra.denote .k) x) := by
+  rcases hx with ⟨tx, rfl⟩
+  intro n t
+  refine ⟨tx.weaken, fun env => ?_⟩
+  rw [Behavior.k_apply, denote_weaken]
+
+theorem isNormalOp_comp_op {p q : Behavior} (hp : IsNormalOp p) (hq : IsNormalOp q) :
+    IsNormalOp (Algebra.comp p q) := by
+  intro n t
+  obtain ⟨tq, htq⟩ := hq t
+  obtain ⟨tp, htp⟩ := hp tq
+  refine ⟨tp, fun env => ?_⟩
+  rw [Behavior.comp_apply, htq env, htp env]
+
 theorem isNormalOp_pair_app {x : Behavior} (hx : IsNormal x) :
     IsNormalOp (ap (Algebra.denote .pair) x) := by
   rcases hx with ⟨tx, rfl⟩
