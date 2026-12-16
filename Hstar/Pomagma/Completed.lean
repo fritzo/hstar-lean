@@ -560,4 +560,307 @@ theorem isNormal_not_le_bot {x : Completion} (hx : isNormal x) :
   intro hle
   exact Oracle.PureNormal.isNormal_not_le_bot hnx ((Completion.embed_le_iff _ _).mp hle)
 
+/-! ## Determinism and nondeterminism in `Completion` -/
+
+/-- Join-free, `TOP`-free finite combinatory code. -/
+inductive PureDet : Code → Prop where
+  | s : PureDet .s
+  | k : PureDet .k
+  | ident : PureDet .ident
+  | compose : PureDet .compose
+  | copy : PureDet .copy
+  | bot : PureDet .bot
+  | app {f x : Code} : PureDet f → PureDet x → PureDet (.app f x)
+
+/-- Structural relation replacing `.top` with `.bot` while fixing deterministic constructors. -/
+private inductive DetSub : Code → Code → Prop where
+  | top : DetSub .top .bot
+  | s : DetSub .s .s
+  | k : DetSub .k .k
+  | ident : DetSub .ident .ident
+  | compose : DetSub .compose .compose
+  | copy : DetSub .copy .copy
+  | bot : DetSub .bot .bot
+  | app {f f' x x' : Code} : DetSub f f' → DetSub x x' → DetSub (.app f x) (.app f' x')
+
+private theorem PureDet.detSub_refl {c : Code} (hc : PureDet c) : DetSub c c := by
+  induction hc with
+  | s => exact .s
+  | k => exact .k
+  | ident => exact .ident
+  | compose => exact .compose
+  | copy => exact .copy
+  | bot => exact .bot
+  | app _ _ ihf ihx => exact .app ihf ihx
+
+private theorem DetSub.not_succeeds {c : Code} {args : List Code}
+    (h1 : Succeeds c args) :
+    ∀ {c' : Code} {args' extra : List Code},
+      Succeeds c' (args' ++ extra) → DetSub c c' → List.Forall₂ DetSub args args' → False := by
+  induction h1 with
+  | top =>
+    intro c' args' extra h2 hc _
+    cases hc
+    exact not_succeeds_bot _ h2
+  | app _ ih =>
+    intro c' args' extra h2 hc hargs
+    cases hc with
+    | app hf hx =>
+      cases h2 with
+      | app h2' => exact ih h2' hf (.cons hx hargs)
+  | s _ ih =>
+    intro c' args' extra h2 hc hargs
+    cases hc
+    cases hargs with
+    | cons hf hargs =>
+      cases hargs with
+      | cons hg hargs =>
+        cases hargs with
+        | cons hx hargs =>
+          cases h2 with
+          | s h2' => exact ih h2' (.app (.app hf hx) (.app hg hx)) hargs
+  | k _ ih =>
+    intro c' args' extra h2 hc hargs
+    cases hc
+    cases hargs with
+    | cons hx hargs =>
+      cases hargs with
+      | cons _ hargs =>
+        cases h2 with
+        | k h2' => exact ih h2' hx hargs
+  | i _ ih =>
+    intro c' args' extra h2 hc hargs
+    cases hc
+    cases hargs with
+    | cons hx hargs =>
+      cases h2 with
+      | i h2' => exact ih h2' hx hargs
+  | b _ ih =>
+    intro c' args' extra h2 hc hargs
+    cases hc
+    cases hargs with
+    | cons hf hargs =>
+      cases hargs with
+      | cons hg hargs =>
+        cases hargs with
+        | cons hx hargs =>
+          cases h2 with
+          | b h2' => exact ih h2' (.app hf (.app hg hx)) hargs
+  | w _ ih =>
+    intro c' args' extra h2 hc hargs
+    cases hc
+    cases hargs with
+    | cons hf hargs =>
+      cases hargs with
+      | cons hx hargs =>
+        cases h2 with
+        | w h2' => exact ih h2' (.app (.app hf hx) hx) hargs
+  | j_left => intro _ _ _ _ hc _; cases hc
+  | j_right => intro _ _ _ _ hc _; cases hc
+
+private theorem succeeds_applyArgs_iff {c : Code} :
+    ∀ (args extra : List Code), Succeeds (c.applyArgs args) extra ↔ Succeeds c (args ++ extra)
+  | [], _ => Iff.rfl
+  | a :: as, extra =>
+    (succeeds_applyArgs_iff as extra).trans (succeeds_app c a (as ++ extra))
+
+private theorem ofCode_applyArgs_bot {c : Code} :
+    ∀ (n : Nat), Behavior.ofCode (c.applyArgs (List.replicate n .bot)) =
+      (List.replicate n (Bot.bot : Behavior)).foldl Behavior.app (Behavior.ofCode c)
+  | 0 => rfl
+  | n + 1 => ofCode_applyArgs_bot n
+
+private theorem foldl_app_top :
+    ∀ (xs : List Behavior), xs.foldl Behavior.app (Top.top : Behavior) = Top.top
+  | [] => rfl
+  | _ :: xs => by
+    simp only [List.foldl_cons, Behavior.top_apply]
+    exact foldl_app_top xs
+
+private theorem foldl_app_mono :
+    ∀ (xs : List Behavior) {a b : Behavior}, a ≤ b →
+      xs.foldl Behavior.app a ≤ xs.foldl Behavior.app b
+  | [], _, _, h => h
+  | _ :: xs, _, _, h => foldl_app_mono xs (Behavior.app_mono h le_rfl)
+
+theorem PureDet.exists_bot_not_converges {c : Code} (hc : PureDet c) :
+    ∃ n : Nat, ∀ N : Nat, n ≤ N → ¬ Converges (c.applyArgs (List.replicate N .bot)) := by
+  by_cases hconv : Converges c
+  · obtain ⟨n, hn⟩ := hconv
+    refine ⟨n, fun N hN hconvN => ?_⟩
+    obtain ⟨m, hm⟩ := hconvN
+    have h2 : Succeeds c (List.replicate N .bot ++ List.replicate m .top) :=
+      (succeeds_applyArgs_iff (List.replicate N .bot) (List.replicate m .top)).mp hm
+    have hrep : List.replicate N Code.bot =
+        List.replicate n Code.bot ++ List.replicate (N - n) Code.bot := by
+      rw [← List.replicate_add, Nat.add_sub_of_le hN]
+    rw [hrep, List.append_assoc] at h2
+    have hargs : List.Forall₂ DetSub (List.replicate n .top) (List.replicate n .bot) := by
+      clear h2 hm hn hN hrep
+      induction n with
+      | zero => exact .nil
+      | succ k ih => exact .cons .top ih
+    exact DetSub.not_succeeds hn h2 hc.detSub_refl hargs
+  · refine ⟨0, fun N _ hconvN => hconv ?_⟩
+    obtain ⟨m, hm⟩ := hconvN
+    have h2 := (succeeds_applyArgs_iff (List.replicate N .bot) (List.replicate m .top)).mp hm
+    exact ⟨N + m, by
+      have hts := h2.top_stack
+      simp only [List.length_append, List.length_replicate] at hts
+      exact hts⟩
+
+private def foldJoinCode : List Code → Code
+  | [] => .bot
+  | c :: cs => .join c (foldJoinCode cs)
+
+private theorem ofCode_foldJoinCode :
+    ∀ cs : List Code, Behavior.ofCode (foldJoinCode cs) =
+      cs.foldr (fun c acc => Behavior.ofCode c ⊔ acc) ⊥
+  | [] => rfl
+  | c :: cs => by
+    change Behavior.ofCode (.join c (foldJoinCode cs)) = _
+    rw [← Behavior.sup_ofCode, ofCode_foldJoinCode cs]
+    rfl
+
+private theorem succeeds_foldJoinCode :
+    ∀ {cs : List Code} {args : List Code}, Succeeds (foldJoinCode cs) args →
+      ∃ c ∈ cs, Succeeds c args
+  | [], _, h => False.elim (not_succeeds_bot _ h)
+  | c :: cs, args, h => by
+    rcases (succeeds_join c (foldJoinCode cs) args).mp h with hc | hcs
+    · exact ⟨c, by simp, hc⟩
+    · obtain ⟨x, hx, hs⟩ := succeeds_foldJoinCode hcs
+      exact ⟨x, by simp [hx], hs⟩
+
+theorem PureDet.not_top_le_list {cs : List Code} (hcs : ∀ c ∈ cs, PureDet c) :
+    ¬ (Top.top : Behavior) ≤ cs.foldr (fun c acc => Behavior.ofCode c ⊔ acc) ⊥ := by
+  have hex : ∃ N : Nat, ∀ c ∈ cs, ∀ M : Nat, N ≤ M →
+      ¬ Converges (c.applyArgs (List.replicate M .bot)) := by
+    induction cs with
+    | nil => exact ⟨0, fun _ h => by cases h⟩
+    | cons c cs ih =>
+      obtain ⟨n1, hn1⟩ := (hcs c (by simp)).exists_bot_not_converges
+      obtain ⟨n2, hn2⟩ := ih (fun x hx => hcs x (by simp [hx]))
+      refine ⟨max n1 n2, fun x hx M hM => ?_⟩
+      rcases List.mem_cons.mp hx with rfl | hx
+      · exact hn1 M (le_trans (le_max_left _ _) hM)
+      · exact hn2 x hx M (le_trans (le_max_right _ _) hM)
+  obtain ⟨N, hN⟩ := hex
+  intro hle
+  rw [← ofCode_foldJoinCode] at hle
+  have htop : (Top.top : Behavior) ≤
+      Behavior.ofCode ((foldJoinCode cs).applyArgs (List.replicate N .bot)) := by
+    rw [ofCode_applyArgs_bot, ← foldl_app_top (List.replicate N (Bot.bot : Behavior))]
+    exact foldl_app_mono _ hle
+  have hconv : Converges ((foldJoinCode cs).applyArgs (List.replicate N .bot)) :=
+    htop .hole converges_top
+  obtain ⟨m, hm⟩ := hconv
+  have h1 := (succeeds_applyArgs_iff (List.replicate N .bot) (List.replicate m .top)).mp hm
+  obtain ⟨c, hc, hsc⟩ := succeeds_foldJoinCode h1
+  exact hN c hc N le_rfl ⟨m, (succeeds_applyArgs_iff _ _).mpr hsc⟩
+
+theorem PureDet.not_top_le {c : Code} (hc : PureDet c) :
+    ¬ (Top.top : Behavior) ≤ Behavior.ofCode c := by
+  intro hle
+  have h := PureDet.not_top_le_list (cs := [c]) (fun x hx => by
+    simp only [List.mem_singleton] at hx; exact hx ▸ hc)
+  exact h (hle.trans le_sup_left)
+
+private inductive PureTerm : Term → Prop where
+  | s : PureTerm .s
+  | k : PureTerm .k
+  | app {f x : Term} : PureTerm f → PureTerm x → PureTerm (.app f x)
+
+private theorem PureTerm.pureDet_ofTerm {t : Term} (h : PureTerm t) : PureDet (Code.ofTerm t) := by
+  induction h with
+  | s => exact .s
+  | k => exact .k
+  | app _ _ ihf ihx => exact .app ihf ihx
+
+private inductive PureExpr {α : Type} : Expr α → Prop where
+  | var (a : α) : PureExpr (.var a)
+  | const {t : Term} : PureTerm t → PureExpr (.const t)
+  | app {f x : Expr α} : PureExpr f → PureExpr x → PureExpr (.app f x)
+
+private theorem PureExpr.rename {α β : Type} (f : α → β) {e : Expr α} (h : PureExpr e) :
+    PureExpr (e.rename f) := by
+  induction h with
+  | var a => exact .var (f a)
+  | const ht => exact .const ht
+  | app _ _ ihf ihx => exact .app ihf ihx
+
+private theorem PureExpr.abstract {α : Type} {e : Expr (Option α)} (h : PureExpr e) :
+    PureExpr e.abstract := by
+  induction h with
+  | var a =>
+    cases a with
+    | none => exact .const (.app (.app .s .k) .k)
+    | some a => exact .app (.const .k) (.var a)
+  | const ht => exact .app (.const .k) (.const ht)
+  | app _ _ ihf ihx => exact .app (.app (.const .s) ihf) ihx
+
+private theorem PureExpr.close {e : Expr Empty} (h : PureExpr e) : PureTerm e.close := by
+  induction h with
+  | var a => exact Empty.elim a
+  | const ht => exact ht
+  | app _ _ ihf ihx => exact .app ihf ihx
+
+mutual
+
+private theorem pureExpr_toExpr_pureNormal {n : Nat} :
+    (t : Oracle.PureNormal n) → PureExpr t.toBohm.toLambda.toExpr
+  | .lam body => (pureExpr_toExpr_pureNormal body).rename LambdaKappa.unbind |>.abstract
+  | .head v xs => pureExpr_toExpr_pureNormalArgs xs (.var v) (.var v)
+
+private theorem pureExpr_toExpr_pureNormalArgs {n : Nat} :
+    (xs : Oracle.PureNormalArgs n) → (acc : LambdaKappa n) → PureExpr acc.toExpr →
+      PureExpr (List.foldl LambdaKappa.app acc xs.toBohmArgs.toList).toExpr
+  | .nil, _, hacc => hacc
+  | .cons x xs, acc, hacc =>
+    pureExpr_toExpr_pureNormalArgs xs (.app acc x.toBohm.toLambda)
+      (.app hacc (pureExpr_toExpr_pureNormal x))
+
+end
+
+private theorem pureDet_pureNormal (t : Oracle.PureNormal 0) :
+    PureDet (Code.ofTerm t.toBohm.compile) :=
+  ((pureExpr_toExpr_pureNormal t).rename Fin.elim0).close.pureDet_ofTerm
+
+/-- Deterministic elements: embedded denotations of join-free, `TOP`-free combinatory codes. -/
+def Deterministic (x : Completion) : Prop :=
+  ∃ c : Code, PureDet c ∧ embed (Behavior.ofCode c) = x
+
+/-- Nondeterministic elements: sent to `TOP` by some deterministic combinatory context. -/
+def Nondeterministic (x : Completion) : Prop :=
+  ∃ c : Code, PureDet c ∧ app (embed (Behavior.ofCode c)) x = embed (Top.top : Behavior)
+
+theorem deterministic_s : Deterministic (embed (Algebra.denote .s)) := ⟨.s, .s, rfl⟩
+
+theorem deterministic_k : Deterministic (embed (Algebra.denote .k)) := ⟨.k, .k, rfl⟩
+
+theorem deterministic_bot : Deterministic (embed (Bot.bot : Behavior)) := ⟨.bot, .bot, rfl⟩
+
+theorem deterministic_app {f x : Completion} (hf : Deterministic f) (hx : Deterministic x) :
+    Deterministic (app f x) := by
+  rcases hf with ⟨cf, hcf, rfl⟩
+  rcases hx with ⟨cx, hcx, rfl⟩
+  exact ⟨.app cf cx, .app hcf hcx, (Completion.app_embed (Behavior.ofCode cf) (Behavior.ofCode cx)).symm⟩
+
+theorem deterministic_not_top_le {x : Completion} (hx : Deterministic x) :
+    ¬ embed (Top.top : Behavior) ≤ x := by
+  rcases hx with ⟨c, hc, rfl⟩
+  rw [Completion.embed_le_iff]
+  exact hc.not_top_le
+
+theorem deterministic_of_isNormal {x : Completion} (hx : isNormal x) : Deterministic x := by
+  rcases hx with ⟨xb, ⟨t, rfl⟩, rfl⟩
+  refine ⟨Code.ofTerm t.toBohm.compile, pureDet_pureNormal t, ?_⟩
+  rw [← Behavior.denote_eq, Bohm.denote_compile]
+  rfl
+
+theorem nondeterministic_top : Nondeterministic (embed (Top.top : Behavior)) := by
+  refine ⟨.app (.app .s .k) .k, .app (.app .s .k) .k, ?_⟩
+  rw [Completion.app_embed]
+  exact congrArg embed (Behavior.identity_apply (Top.top : Behavior))
+
 end Hstar.Pomagma.Completed

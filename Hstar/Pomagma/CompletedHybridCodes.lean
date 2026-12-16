@@ -1,7 +1,9 @@
 module
 
 public import Hstar.Pomagma.CompletedHuffmanGame
+import Hstar.Div
 import Hstar.Oracle.CompletedLimits
+import Hstar.Oracle.CompletedOrder
 import Hstar.Pomagma.CompletedOrder
 
 /-! # Completed axioms for the static 5-constructor hybrid Literal-Huffman code
@@ -73,6 +75,10 @@ abbrev QJOIN : Behavior :=
 /-- Membership in the finite literal normal-form basis for `codes.theory`. -/
 def IsLiteral (x : Completion) : Prop :=
   ∃ i : Fin 3, x = embed (Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode i)
+
+/-- Nondeterminism witnessed by a literal normal form in the finite basis for `codes.theory`. -/
+def IsBasisNondet (x : Completion) : Prop :=
+  ∃ i : Fin 3, app (embed (Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode i)) x = TOP
 
 private theorem qapp_pure (x y : Behavior) :
     Behavior.app (Behavior.app QAPP x) y = Behavior.inl (Behavior.inr (Algebra.pair x y)) := by
@@ -761,6 +767,354 @@ theorem eval_codes_top : app (embed EVAL) (embed CODES) = TOP := by
   rw [Completion.app_embed]
   exact congrArg embed (HuffmanCode.eval_CODES_eq_top valQTop rfl)
 
+theorem app_normals_eq_top_of_basisNondet {x : Completion} (hx : IsBasisNondet x) :
+    app (embed NORMALS) x = TOP := by
+  rcases hx with ⟨i, hi⟩
+  refine le_antisymm (Completion.le_embed_top _) ?_
+  rw [← hi]
+  exact Completion.app_mono
+    ((Completion.embed_le_iff _ _).mpr
+      (Hstar.Oracle.BohmSeparation.encode_le_basisJoin
+        Hstar.Oracle.BohmSeparation.ikfLiteralBasis i))
+    le_rfl
+
+private theorem normals_eq_ikf :
+    NORMALS = Algebra.denote .identity ⊔ Algebra.denote .k ⊔ Behavior.falseSelector := by
+  change Hstar.Oracle.BohmSeparation.basisJoin Hstar.Oracle.BohmSeparation.ikfLiteralBasis = _
+  rw [Hstar.Oracle.BohmSeparation.basisJoin]
+  have hlist : List.ofFn Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode =
+      [Algebra.denote .identity, Algebra.denote .k, Behavior.falseSelector] := by
+    have h0 : Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode 0 =
+        Algebra.denote .identity := by
+      apply Behavior.ext; intro x
+      change Behavior.app (Oracle.PureNormal.denote Fin.elim0 (.lam (.head 0 .nil))) x = _
+      rw [Oracle.PureNormal.denote_lam_apply, Oracle.PureNormal.denote_head, Behavior.identity_apply]
+      rfl
+    have h1 : Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode 1 =
+        Algebra.denote .k := by
+      apply Behavior.ext; intro x; apply Behavior.ext; intro y
+      change Behavior.app (Behavior.app
+        (Oracle.PureNormal.denote Fin.elim0 (.lam (.lam (.head 1 .nil)))) x) y = _
+      rw [Oracle.PureNormal.denote_lam_apply, Oracle.PureNormal.denote_lam_apply,
+        Oracle.PureNormal.denote_head, Behavior.k_apply]
+      rfl
+    have h2 : Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode 2 =
+        Behavior.falseSelector := by
+      apply Behavior.ext; intro x; apply Behavior.ext; intro y
+      change Behavior.app (Behavior.app
+        (Oracle.PureNormal.denote Fin.elim0 (.lam (.lam (.head 0 .nil)))) x) y = _
+      rw [Oracle.PureNormal.denote_lam_apply, Oracle.PureNormal.denote_lam_apply,
+        Oracle.PureNormal.denote_head, Behavior.falseSelector_apply]
+      rfl
+    simp only [List.ofFn_succ, List.ofFn_zero, Fin.isValue]
+    exact congrArg₂ List.cons h0 (congrArg₂ List.cons h1 (congrArg₂ List.cons h2 rfl))
+  rw [hlist]
+  simp only [Hstar.Oracle.BohmSeparation.foldJoin, sup_bot_eq]
+  rw [sup_assoc]
+
+private theorem pureDet_ofTerm_b' : Completed.PureDet (Code.ofTerm .b) := by
+  dsimp only [Term.b, Code.ofTerm]; repeat constructor
+
+private theorem pureDet_ofTerm_c' : Completed.PureDet (Code.ofTerm .c) := by
+  dsimp only [Term.c, Term.b, Code.ofTerm]; repeat constructor
+
+private theorem pureDet_ofTerm_identity' : Completed.PureDet (Code.ofTerm .identity) := by
+  dsimp only [Term.identity, Code.ofTerm]; repeat constructor
+
+theorem not_top_le_app_normals_of_deterministic {x : Completion} (hx : Completed.Deterministic x) :
+    ¬ TOP ≤ app (embed NORMALS) x := by
+  rcases hx with ⟨cx, hcx, rfl⟩
+  rw [Completion.app_embed, Completion.embed_le_iff, normals_eq_ikf,
+    Behavior.sup_app, Behavior.sup_app]
+  let cI : Code := .app (Code.ofTerm .identity) cx
+  let cK : Code := .app .k cx
+  let cF : Code := .app (.app .k (Code.ofTerm .identity)) cx
+  have hcs : ∀ c ∈ [cI, cK, cF], Completed.PureDet c := by
+    intro c hc
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
+    rcases hc with rfl | rfl | rfl
+    · exact .app pureDet_ofTerm_identity' hcx
+    · exact .app .k hcx
+    · exact .app (.app .k pureDet_ofTerm_identity') hcx
+  have hfold : Behavior.app (Algebra.denote .identity) (Behavior.ofCode cx) ⊔
+      Behavior.app (Algebra.denote .k) (Behavior.ofCode cx) ⊔
+      Behavior.app Behavior.falseSelector (Behavior.ofCode cx) ≤
+      ([cI, cK, cF] : List Code).foldr (fun c acc => Behavior.ofCode c ⊔ acc) ⊥ := by
+    simp only [List.foldr_cons, List.foldr_nil, sup_bot_eq]
+    have hI : Behavior.ofCode cI = Behavior.app (Algebra.denote .identity) (Behavior.ofCode cx) := by
+      simp only [cI, ← Behavior.app_ofCode, ← Behavior.denote_eq]
+    have hK : Behavior.ofCode cK = Behavior.app (Algebra.denote .k) (Behavior.ofCode cx) := rfl
+    have hF : Behavior.ofCode cF = Behavior.app Behavior.falseSelector (Behavior.ofCode cx) := by
+      simp only [cF, ← Behavior.app_ofCode, ← Behavior.denote_eq]; rfl
+    rw [hI, hK, hF, sup_assoc]
+  exact fun hle => Completed.PureDet.not_top_le_list hcs (hle.trans hfold)
+
+theorem not_top_le_tran_normals_of_deterministic {x : Completion} (hx : Completed.Deterministic x) :
+    ¬ TOP ≤ app (app (embed (Algebra.denote .c)) (embed NORMALS)) x := by
+  rcases hx with ⟨cx, hcx, rfl⟩
+  rw [Completion.app_embed, Completion.app_embed, Completion.embed_le_iff, normals_eq_ikf]
+  have hc_sup (f g a : Behavior) :
+      Behavior.app (Behavior.app (Algebra.denote .c) (f ⊔ g)) a =
+        Behavior.app (Behavior.app (Algebra.denote .c) f) a ⊔
+        Behavior.app (Behavior.app (Algebra.denote .c) g) a := by
+    apply Behavior.ext; intro y
+    rw [Behavior.sup_app, c_app, c_app, c_app, Behavior.sup_app, Behavior.sup_app]
+  rw [hc_sup, hc_sup]
+  let cI : Code := .app (.app (Code.ofTerm .c) (Code.ofTerm .identity)) cx
+  let cK : Code := .app (.app (Code.ofTerm .c) .k) cx
+  let cF : Code := .app (.app (Code.ofTerm .c) (.app .k (Code.ofTerm .identity))) cx
+  have hcs : ∀ c ∈ [cI, cK, cF], Completed.PureDet c := by
+    intro c hc
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
+    rcases hc with rfl | rfl | rfl
+    · exact .app (.app pureDet_ofTerm_c' pureDet_ofTerm_identity') hcx
+    · exact .app (.app pureDet_ofTerm_c' .k) hcx
+    · exact .app (.app pureDet_ofTerm_c' (.app .k pureDet_ofTerm_identity')) hcx
+  have hfold : Behavior.app (Behavior.app (Algebra.denote .c) (Algebra.denote .identity)) (Behavior.ofCode cx) ⊔
+      Behavior.app (Behavior.app (Algebra.denote .c) (Algebra.denote .k)) (Behavior.ofCode cx) ⊔
+      Behavior.app (Behavior.app (Algebra.denote .c) Behavior.falseSelector) (Behavior.ofCode cx) ≤
+      ([cI, cK, cF] : List Code).foldr (fun c acc => Behavior.ofCode c ⊔ acc) ⊥ := by
+    simp only [List.foldr_cons, List.foldr_nil, sup_bot_eq]
+    have hI : Behavior.ofCode cI =
+        Behavior.app (Behavior.app (Algebra.denote .c) (Algebra.denote .identity)) (Behavior.ofCode cx) := by
+      simp only [cI, ← Behavior.app_ofCode, ← Behavior.denote_eq]
+    have hK : Behavior.ofCode cK =
+        Behavior.app (Behavior.app (Algebra.denote .c) (Algebra.denote .k)) (Behavior.ofCode cx) := by
+      simp only [cK, ← Behavior.app_ofCode, ← Behavior.denote_eq]; rfl
+    have hF : Behavior.ofCode cF =
+        Behavior.app (Behavior.app (Algebra.denote .c) Behavior.falseSelector) (Behavior.ofCode cx) := by
+      simp only [cF, ← Behavior.app_ofCode, ← Behavior.denote_eq]; rfl
+    rw [hI, hK, hF, sup_assoc]
+  exact fun hle => Completed.PureDet.not_top_le_list hcs (hle.trans hfold)
+
+theorem testcode_inr_j_top :
+    app (embed TESTCODE) (app INR (embed (Algebra.denote .j))) = TOP := by
+  have h1 : Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode 1 =
+      Algebra.denote .k := by
+    apply Behavior.ext; intro x; apply Behavior.ext; intro y
+    change Behavior.app (Behavior.app
+      (Oracle.PureNormal.denote Fin.elim0 (.lam (.lam (.head 1 .nil)))) x) y = _
+    rw [Oracle.PureNormal.denote_lam_apply, Oracle.PureNormal.denote_lam_apply,
+      Oracle.PureNormal.denote_head, Behavior.k_apply]
+    rfl
+  have hK : Behavior.app TESTCODE (Behavior.inr (Algebra.denote .k)) = Algebra.denote .identity := by
+    have h := testcode_inr_literal (x := K) ⟨1, by rw [h1]⟩
+    simp only [Completion.app_embed] at h
+    exact Completion.embedding.injective h
+  have hKj : (Algebra.denote .k : Behavior) ≤ Algebra.denote .j := by
+    have h := Completed.j_eq_k_sup_falseSelector
+    rw [← Completion.embed_sup] at h
+    rw [Completion.embedding.injective h]
+    exact le_sup_left
+  have hsemi : Behavior.app rawSemi (Behavior.app TESTCODE (Behavior.inr (Algebra.denote .j))) =
+      Behavior.app TESTCODE (Behavior.inr (Algebra.denote .j)) := by
+    have h := semi_testcode (app INR (embed (Algebra.denote .j)))
+    simp only [Completion.app_embed] at h
+    exact Completion.embedding.injective h
+  rw [Completion.app_embed, Completion.app_embed]
+  congr 1
+  rcases (TestingLogic.rawSemi_fixed_iff _).mp hsemi with hbot | hid | htop
+  · exfalso
+    have hle : (Algebra.denote .identity : Behavior) ≤ ⊥ := by
+      rw [← hK, ← hbot]
+      exact Behavior.app_mono le_rfl (Behavior.app_mono le_rfl hKj)
+    exact Behavior.bot_ne_top (le_antisymm bot_le (by
+      have := Behavior.app_mono hle (le_refl (Top.top : Behavior))
+      rwa [Behavior.identity_apply, Behavior.bot_apply] at this))
+  · exfalso
+    have hc : app (embed CODE) (app (embed CODE) (app INR (embed (Algebra.denote .j)))) =
+        app (embed CODE) (app INR (embed (Algebra.denote .j))) := by
+      approximate_completion
+      exact (HuffmanCode.data (root := codeShape) trivial).isClosure.idempotent _
+    have hv : app (embed TESTCODE) (app (embed CODE) (app INR (embed (Algebra.denote .j)))) = I := by
+      rw [testcode_code, Completion.app_embed, Completion.app_embed]
+      exact congrArg embed hid
+    obtain ⟨t, ht⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hc hv
+    have hle : Behavior.inr (Algebra.denote .j) ≤ t.code := by
+      have hext : app INR (embed (Algebra.denote .j)) ≤
+          app (embed CODE) (app INR (embed (Algebra.denote .j))) := by
+        approximate_completion
+        exact (HuffmanCode.data (root := codeShape) trivial).isClosure.extensive _
+      rw [ht, Completion.app_embed, Completion.embed_le_iff] at hext
+      exact hext
+    cases t with
+    | inl tL =>
+      have hcontra := Behavior.app_mono (Behavior.app_mono hle (le_refl (⊥ : Behavior)))
+        (le_refl (Behavior.app (Algebra.denote .k) Top.top))
+      rw [Behavior.inr_apply, Behavior.k_apply] at hcontra
+      change Top.top ≤ Behavior.app (Behavior.app (Behavior.inl tL.code) ⊥)
+        (Behavior.app (Algebra.denote .k) Top.top) at hcontra
+      rw [Behavior.inl_apply, Behavior.bot_apply] at hcontra
+      exact Behavior.bot_ne_top (le_bot_iff.mp hcontra).symm
+    | inr tR =>
+      cases tR with
+      | literal _ i =>
+        have hle' : (Algebra.denote .j : Behavior) ≤
+            Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode i := by
+          have h1' := Behavior.app_mono (Behavior.app_mono hle (le_refl (⊥ : Behavior)))
+            (le_refl (Algebra.denote .identity))
+          change Behavior.app (Behavior.app (Behavior.inr (Algebra.denote .j)) ⊥)
+              (Algebra.denote .identity) ≤
+            Behavior.app (Behavior.app (Behavior.inr
+              (Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode i)) ⊥)
+              (Algebra.denote .identity) at h1'
+          simpa only [Behavior.inr_apply, Behavior.identity_apply] using h1'
+        have hnd : Completed.Nondeterministic
+            (embed (Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode i)) :=
+          Completed.nondeterministic_mono Completed.nondeterministic_j
+            ((Completion.embed_le_iff _ _).mpr hle')
+        have hdet : Completed.Deterministic
+            (embed (Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode i)) := by
+          have hnorm : Completed.isNormal
+              (embed (Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode i)) :=
+            match i with
+            | ⟨0, _⟩ => ⟨_, ⟨.lam (.head 0 .nil), rfl⟩, rfl⟩
+            | ⟨1, _⟩ => ⟨_, ⟨.lam (.lam (.head 1 .nil)), rfl⟩, rfl⟩
+            | ⟨2, _⟩ => ⟨_, ⟨.lam (.lam (.head 0 .nil)), rfl⟩, rfl⟩
+          exact Completed.deterministic_of_isNormal hnorm
+        rcases hnd with ⟨c, hc, htop⟩
+        exact (Completed.deterministic_not_top_le
+          (Completed.deterministic_app ⟨c, hc, rfl⟩ hdet)) htop.ge
+  · exact htop
+
+private theorem b_app (f g x : Behavior) :
+    Behavior.app (Behavior.app (Behavior.app (Algebra.denote .b) f) g) x =
+      Behavior.app f (Behavior.app g x) :=
+  Algebra.b_apply (D := Behavior) f g x
+
+theorem comp_code_b_eq_div :
+    comp (embed CODE) (embed (Algebra.denote .b)) = embed Behavior.div := by
+  rw [Completed.comp_embed]
+  congr 1
+  apply Behavior.ext; intro x
+  rw [Behavior.comp_apply]
+  rcases Behavior.div_range x with hbot | htop
+  · have hx : x = ⊥ := by
+      have := Behavior.le_div x
+      rw [hbot] at this
+      exact le_bot_iff.mp this
+    rw [hbot, hx]
+    have hb : Behavior.app (Algebra.denote .b) (⊥ : Behavior) = ⊥ := by
+      apply Behavior.ext; intro g; apply Behavior.ext; intro y
+      rw [b_app, Behavior.bot_apply, Behavior.bot_apply, Behavior.bot_apply]
+    rw [hb]
+    have hcb := code_bot
+    rw [Completion.app_embed] at hcb
+    exact Completion.embedding.injective hcb
+  · rw [htop]
+    have hxne : Behavior.app x Top.top ≠ ⊥ := by
+      intro hxt
+      have hx : x = ⊥ := by
+        apply Behavior.ext; intro y
+        rw [Behavior.bot_apply]
+        exact le_bot_iff.mp ((Behavior.app_mono le_rfl le_top).trans hxt.le)
+      rw [hx, Behavior.div_bot] at htop
+      exact Behavior.bot_ne_top htop
+    have hsum_le : sumCast ≤ CODE :=
+      (sumCast_le_shape_sum codeShapeL codeShapeR _).trans
+        ((HuffmanCode.shape_unfold codeShape).symm.le.trans (shape_le_code codeShape))
+    have hcode_idem : Behavior.app CODE (Behavior.app sumCast (Behavior.app (Algebra.denote .b) x)) =
+        Behavior.app CODE (Behavior.app (Algebra.denote .b) x) := by
+      apply le_antisymm
+      · exact (Behavior.app_mono le_rfl (Behavior.app_mono hsum_le le_rfl)).trans
+          ((HuffmanCode.data (root := codeShape) trivial).isClosure.idempotent _).le
+      · exact Behavior.app_mono le_rfl (sumCast_extensive _)
+    rw [← hcode_idem]
+    rcases (sumCast_fixed_iff _).mp (sumCast_idempotent (Behavior.app (Algebra.denote .b) x)) with
+      h | ⟨a, h⟩ | ⟨a, h⟩ | h
+    · rw [h]
+      exact le_antisymm le_top ((HuffmanCode.data (root := codeShape) trivial).isClosure.extensive _)
+    · rw [h]
+      have hbx : Behavior.app (Algebra.denote .b) x ≤ Behavior.inl a :=
+        (sumCast_extensive _).trans h.le
+      let g : Behavior := Behavior.app (Behavior.app (Algebra.denote .c)
+        (Behavior.app (Behavior.app (Algebra.denote .c) (Algebra.denote .identity)) ⊥)) ⊥
+      let y : Behavior := Behavior.app (Algebra.denote .k) (Behavior.app (Algebra.denote .k) Top.top)
+      have hg : ∀ u : Behavior, Behavior.app g u = Behavior.app (Behavior.app u ⊥) ⊥ := fun u => by
+        dsimp only [g]; rw [c_app, c_app, Behavior.identity_apply]
+      have hgy : Behavior.app g y = Top.top := by
+        rw [hg, Behavior.k_apply, Behavior.k_apply]
+      have hle_a : Behavior.app x Top.top ≤ Behavior.app (Behavior.app a ⊥) ⊥ := by
+        have h1 := Behavior.app_mono (Behavior.app_mono hbx (le_refl g)) (le_refl y)
+        rw [b_app, hgy, Behavior.inl_apply, hg] at h1
+        exact h1
+      have hsum_a : Behavior.app sumCast a = Top.top := by
+        rcases (sumCast_fixed_iff _).mp (sumCast_idempotent a) with h' | ⟨b, h'⟩ | ⟨b, h'⟩ | h'
+        · exact h'
+        · exfalso
+          have ha : a ≤ Behavior.inl b := (sumCast_extensive a).trans h'.le
+          have hbot : Behavior.app (Behavior.app a ⊥) ⊥ = ⊥ := by
+            refine le_bot_iff.mp ((Behavior.app_mono (Behavior.app_mono ha le_rfl) le_rfl).trans ?_)
+            rw [Behavior.inl_apply, Behavior.bot_apply]
+          exact hxne (le_bot_iff.mp (hle_a.trans hbot.le))
+        · exfalso
+          have ha : a ≤ Behavior.inr b := (sumCast_extensive a).trans h'.le
+          have hbot : Behavior.app (Behavior.app a ⊥) ⊥ = ⊥ := by
+            refine le_bot_iff.mp ((Behavior.app_mono (Behavior.app_mono ha le_rfl) le_rfl).trans ?_)
+            rw [Behavior.inr_apply, Behavior.bot_apply]
+          exact hxne (le_bot_iff.mp (hle_a.trans hbot.le))
+        · exfalso
+          have ha : a ≤ ⊥ := (sumCast_extensive a).trans h'.le
+          have hbot : Behavior.app (Behavior.app a ⊥) ⊥ = ⊥ := by
+            refine le_bot_iff.mp ((Behavior.app_mono (Behavior.app_mono ha le_rfl) le_rfl).trans ?_)
+            rw [Behavior.bot_apply, Behavior.bot_apply]
+          exact hxne (le_bot_iff.mp (hle_a.trans hbot.le))
+      have hinl_sum : Behavior.inl (Behavior.app sumCast a) ≤ Behavior.app CODE (Behavior.inl a) := by
+        have h1 : Behavior.inl (Behavior.app sumCast a) ≤
+            Behavior.inl (Behavior.app (Behavior.app (HuffmanCode.layerOf codeShapeL)
+              (HuffmanCode.shape codeShape)) a) :=
+          Behavior.app_mono le_rfl (Behavior.app_mono (sumCast_le_shape_sum _ _ _) le_rfl)
+        have h2 : Behavior.inl (Behavior.app (Behavior.app (HuffmanCode.layerOf codeShapeL)
+              (HuffmanCode.shape codeShape)) a) =
+            Behavior.app (TestingLogic.Testable.sumMap
+              (Behavior.app (HuffmanCode.layerOf codeShapeL) (HuffmanCode.shape codeShape))
+              (Behavior.app (HuffmanCode.layerOf codeShapeR) (HuffmanCode.shape codeShape)))
+              (Behavior.inl a) := by
+          rw [TestingLogic.Testable.sumMap_apply, Behavior.inl_apply]
+          exact (Algebra.b_apply (D := Behavior) _ _ _).symm
+        have h3 : Behavior.app (TestingLogic.Testable.sumMap
+              (Behavior.app (HuffmanCode.layerOf codeShapeL) (HuffmanCode.shape codeShape))
+              (Behavior.app (HuffmanCode.layerOf codeShapeR) (HuffmanCode.shape codeShape)))
+              (Behavior.inl a) ≤
+            Behavior.app (HuffmanCode.shape codeShape) (Behavior.inl a) := by
+          conv_rhs => rw [HuffmanCode.shape_unfold, codeShape, HuffmanCode.layerOf_sum,
+            TestingLogic.Testable.sumType]
+          exact (Behavior.app_mono le_rfl (intersection_extensive _ _ (Behavior.inl a))).trans
+            (intersection_right _ _ (Behavior.inl a))
+        exact h1.trans ((h2 ▸ h3).trans (Behavior.app_mono (shape_le_code codeShape) le_rfl))
+      rw [hsum_a] at hinl_sum
+      have htest_top : Behavior.app (HuffmanCode.test codeShape) (Behavior.inl Top.top) = Top.top := by
+        rw [HuffmanCode.test_apply, codeShape, HuffmanCode.visitOf_sum,
+          TestingLogic.Testable.branchTest_inl (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+          codeShapeL, HuffmanCode.visitOf_sum,
+          TestingLogic.Testable.branchTest_top]
+      have hidem : Behavior.app CODE (Behavior.app CODE (Behavior.inl a)) =
+          Behavior.app CODE (Behavior.inl a) :=
+        (HuffmanCode.data (root := codeShape) trivial).isClosure.idempotent _
+      have hcast := ((HuffmanCode.cast_iff codeShape (Behavior.app CODE (Behavior.inl a))).mp hidem).2
+      have htop_le : Top.top ≤ Behavior.app CODE (Behavior.inl a) := by
+        calc Top.top = Behavior.app Top.top (⊥ : Behavior) :=
+              (Behavior.top_apply _).symm
+          _ = Behavior.app (Behavior.app (HuffmanCode.test codeShape) (Behavior.inl Top.top)) ⊥ := by
+              rw [htest_top]
+          _ ≤ Behavior.app (Behavior.app (HuffmanCode.test codeShape) (Behavior.app CODE (Behavior.inl a))) ⊥ :=
+              Behavior.app_mono (Behavior.app_mono le_rfl hinl_sum) le_rfl
+          _ ≤ Behavior.app CODE (Behavior.inl a) := hcast
+      exact le_antisymm le_top htop_le
+    · exfalso
+      have hbx : Behavior.app (Algebra.denote .b) x ≤ Behavior.inr a :=
+        (sumCast_extensive _).trans h.le
+      have h1 := Behavior.app_mono
+        (Behavior.app_mono hbx (le_refl (Behavior.app (Algebra.denote .k) Top.top))) (le_refl ⊥)
+      rw [b_app, Behavior.k_apply, Behavior.inr_apply, Behavior.bot_apply] at h1
+      exact hxne (le_bot_iff.mp h1)
+    · exfalso
+      have hbx : Behavior.app (Algebra.denote .b) x ≤ ⊥ := (sumCast_extensive _).trans h.le
+      have h1 := Behavior.app_mono (Behavior.app_mono hbx (le_refl (Algebra.denote .identity)))
+        (le_refl Top.top)
+      rw [b_app, Behavior.identity_apply, Behavior.bot_apply, Behavior.bot_apply] at h1
+      exact hxne (le_bot_iff.mp h1)
+
 theorem codes_unfold_eq :
     embed CODES =
       embed QBOT ⊔ embed QTOP ⊔
@@ -774,6 +1128,51 @@ theorem codes_unfold_eq :
     HuffmanCode.codesWrap_sum, HuffmanCode.codesWrap_bool, HuffmanCode.codesWrap_bin,
     HuffmanCode.codesWrap_literal, Behavior.comp_apply, Behavior.identity_apply]
   rfl
+
+theorem codes_le_split :
+    embed CODES ≤ app INL (app (app (embed CODES) I) BOT) ⊔ app INR (embed NORMALS) := by
+  have hcodes : CODES = QBOT ⊔ QTOP ⊔
+      Behavior.app (Behavior.app QJOIN CODES) CODES ⊔
+      Behavior.app (Behavior.app QAPP CODES) CODES ⊔
+      Behavior.inr NORMALS := by
+    have h := codes_unfold_eq
+    simp only [Completion.app_embed, ← Completion.embed_sup] at h
+    exact Completion.embedding.injective h
+  simp only [Completion.app_embed, ← Completion.embed_sup, Completion.embed_le_iff]
+  have hL : Behavior.app (Behavior.app CODES (Algebra.denote .identity)) ⊥ =
+      Behavior.inl (Behavior.inl (Algebra.denote .k)) ⊔
+      Behavior.inl (Behavior.inl Behavior.falseSelector) ⊔
+      Behavior.inl (Behavior.inr (Algebra.pair CODES CODES)) ⊔
+      Behavior.inr (Algebra.pair CODES CODES) := by
+    conv_lhs => rw [hcodes, qjoin_pure, qapp_pure]
+    simp only [QBOT, QTOP, Behavior.sup_app, Behavior.inl_apply, Behavior.inr_apply,
+      Behavior.identity_apply, Behavior.bot_apply, sup_bot_eq]
+  rw [hL]
+  conv_lhs => rw [hcodes, qjoin_pure, qapp_pure]
+  simp only [QBOT, QTOP, sup_le_iff]
+  refine ⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, le_sup_right⟩
+  · exact (Behavior.app_mono le_rfl (le_sup_of_le_left (le_sup_of_le_left le_sup_left))).trans le_sup_left
+  · exact (Behavior.app_mono le_rfl (le_sup_of_le_left (le_sup_of_le_left le_sup_right))).trans le_sup_left
+  · exact (Behavior.app_mono le_rfl (le_sup_of_le_left le_sup_right)).trans le_sup_left
+  · exact (Behavior.app_mono le_rfl le_sup_right).trans le_sup_left
+
+theorem not_top_le_codes_i_bot : ¬ TOP ≤ app (app (embed CODES) I) BOT := by
+  intro hle
+  simp only [Completion.app_embed, Completion.embed_le_iff] at hle
+  have hcodes : CODES = QBOT ⊔ QTOP ⊔
+      Behavior.app (Behavior.app QJOIN CODES) CODES ⊔
+      Behavior.app (Behavior.app QAPP CODES) CODES ⊔
+      Behavior.inr NORMALS := by
+    have h := codes_unfold_eq
+    simp only [Completion.app_embed, ← Completion.embed_sup] at h
+    exact Completion.embedding.injective h
+  have hbot : Behavior.app (Behavior.app (Behavior.app (Behavior.app CODES (Algebra.denote .identity)) ⊥) ⊥) ⊥ = ⊥ := by
+    rw [hcodes, qjoin_pure, qapp_pure]
+    simp only [QBOT, QTOP, Behavior.sup_app, Behavior.inl_apply, Behavior.inr_apply,
+      Behavior.identity_apply, Behavior.bot_apply, sup_idem]
+  have htop := Behavior.app_mono (Behavior.app_mono hle (le_refl (⊥ : Behavior))) (le_refl (⊥ : Behavior))
+  rw [Behavior.top_apply, Behavior.top_apply, hbot] at htop
+  exact Behavior.bot_ne_top (le_bot_iff.mp htop).symm
 
 theorem not_inl_inl_top_le_codes : ¬ app INL (app INL TOP) ≤ embed CODES := by
   intro hle
