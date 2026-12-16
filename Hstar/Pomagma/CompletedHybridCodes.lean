@@ -76,6 +76,10 @@ abbrev QJOIN : Behavior :=
 def IsLiteral (x : Completion) : Prop :=
   ∃ i : Fin 3, x = embed (Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode i)
 
+/-- Sub-basis `{I}` closed under `K`-lifting in `{I, K, F}` (`I, K I = F ∈ {I, K, F}`). -/
+def IsSubLiteral (x : Completion) : Prop :=
+  x = I
+
 /-- Nondeterminism witnessed by a literal normal form in the finite basis for `codes.theory`. -/
 def IsBasisNondet (x : Completion) : Prop :=
   ∃ i : Fin 3, app (embed (Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode i)) x = TOP
@@ -590,6 +594,13 @@ theorem additive_eval : Completed.additive (embed EVAL) := by
 theorem eval_inr_literal (x : Completion) : app (embed EVAL) (app INR x) = x :=
   CompletedHuffmanGame.eval_inr_literal codeShapeL 3 Hstar.Oracle.BohmSeparation.ikfLiteralBasis x
 
+private theorem ikf_encode_zero :
+    Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode 0 = Algebra.denote .identity := by
+  apply Behavior.ext; intro x
+  change Behavior.app (Oracle.PureNormal.denote Fin.elim0 (.lam (.head 0 .nil))) x = _
+  rw [Oracle.PureNormal.denote_lam_apply, Oracle.PureNormal.denote_head, Behavior.identity_apply]
+  rfl
+
 theorem code_inr_literal {x : Completion} (hx : IsLiteral x) :
     app (embed CODE) (app INR x) = app INR x :=
   let ⟨i, hi⟩ := hx
@@ -599,6 +610,9 @@ theorem testcode_inr_literal {x : Completion} (hx : IsLiteral x) :
     app (embed TESTCODE) (app INR x) = I :=
   let ⟨i, hi⟩ := hx
   hi ▸ CompletedHuffmanGame.testcode_inr_literal codeShapeL 3 Hstar.Oracle.BohmSeparation.ikfLiteralBasis i
+
+theorem isLiteral_of_isSubLiteral {x : Completion} (hx : IsSubLiteral x) : IsLiteral x :=
+  ⟨0, hx.trans (congrArg embed ikf_encode_zero).symm⟩
 
 private def valQBot : CodeTerm codeShape :=
   .inl (.inl (.inl (.boolT (Bot.bot : Behavior) (Top.top : Behavior))))
@@ -721,6 +735,13 @@ theorem le_normals_of_literal {x : Completion} (hx : IsLiteral x) : x ≤ embed 
   let ⟨i, hi⟩ := hx
   hi ▸ (Completion.embed_le_iff _ _).mpr
     (Hstar.Oracle.BohmSeparation.encode_le_basisJoin Hstar.Oracle.BohmSeparation.ikfLiteralBasis i)
+
+theorem le_normals_of_subLiteral {x : Completion} (hx : IsSubLiteral x) : x ≤ embed NORMALS :=
+  le_normals_of_literal (isLiteral_of_isSubLiteral hx)
+
+theorem isCode_inr_subLiteral {x : Completion} (hx : IsSubLiteral x) : IsCode (app INR x) :=
+  ⟨code_inr_literal (isLiteral_of_isSubLiteral hx),
+    testcode_inr_literal (isLiteral_of_isSubLiteral hx)⟩
 
 theorem le_codes_of_fixed_valid {x : Completion}
     (hc : app (embed CODE) x = x) (hv : app (embed TESTCODE) x = I) : x ≤ embed CODES :=
@@ -904,8 +925,9 @@ theorem testcode_inr_j_top :
       Oracle.PureNormal.denote_head, Behavior.k_apply]
     rfl
   have hK : Behavior.app TESTCODE (Behavior.inr (Algebra.denote .k)) = Algebra.denote .identity := by
-    have h := testcode_inr_literal (x := K) ⟨1, by rw [h1]⟩
-    simp only [Completion.app_embed] at h
+    have h := CompletedHuffmanGame.testcode_inr_literal codeShapeL 3
+      Hstar.Oracle.BohmSeparation.ikfLiteralBasis 1
+    rw [h1, Completion.app_embed, Completion.app_embed] at h
     exact Completion.embedding.injective h
   have hKj : (Algebra.denote .k : Behavior) ≤ Algebra.denote .j := by
     have h := Completed.j_eq_k_sup_falseSelector
@@ -1174,6 +1196,113 @@ theorem not_top_le_codes_i_bot : ¬ TOP ≤ app (app (embed CODES) I) BOT := by
   have htop := Behavior.app_mono (Behavior.app_mono hle (le_refl (⊥ : Behavior))) (le_refl (⊥ : Behavior))
   rw [Behavior.top_apply, Behavior.top_apply, hbot] at htop
   exact Behavior.bot_ne_top (le_bot_iff.mp htop).symm
+
+theorem codes_i_bot_bot_bot :
+    app (app (app (app (embed CODES) I) BOT) BOT) BOT = BOT := by
+  have hcodes : CODES = QBOT ⊔ QTOP ⊔
+      Behavior.app (Behavior.app QJOIN CODES) CODES ⊔
+      Behavior.app (Behavior.app QAPP CODES) CODES ⊔
+      Behavior.inr NORMALS := by
+    have h := codes_unfold_eq
+    simp only [Completion.app_embed, ← Completion.embed_sup] at h
+    exact Completion.embedding.injective h
+  simp only [Completion.app_embed]
+  congr 1
+  rw [hcodes, qjoin_pure, qapp_pure]
+  simp only [QBOT, QTOP, Behavior.sup_app, Behavior.inl_apply, Behavior.inr_apply,
+    Behavior.identity_apply, Behavior.bot_apply, sup_idem]
+
+theorem finiteDet_normals : Completed.FiniteDet (embed NORMALS) := by
+  let cI : Code := Code.ofTerm .identity
+  let cK : Code := .k
+  let cF : Code := .app .k (Code.ofTerm .identity)
+  refine ⟨[cI, cK, cF], fun c hc => ?_, ?_⟩
+  · simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
+    rcases hc with rfl | rfl | rfl
+    · exact pureDet_ofTerm_identity'
+    · exact .k
+    · exact .app .k pureDet_ofTerm_identity'
+  · rw [Completion.embed_le_iff, normals_eq_ikf]
+    simp only [List.foldr_cons, List.foldr_nil, sup_bot_eq]
+    have hI : Behavior.ofCode cI = Algebra.denote .identity := (Behavior.denote_eq .identity).symm
+    have hK : Behavior.ofCode cK = Algebra.denote .k := rfl
+    have hF : Behavior.ofCode cF = Behavior.falseSelector := by
+      simp only [cF, ← Behavior.app_ofCode, ← Behavior.denote_eq]; rfl
+    rw [hI, hK, hF, sup_assoc]
+
+theorem le_app_normals_bot_of_subLiteral {x : Completion} (hx : IsSubLiteral x) :
+    x ≤ app (embed NORMALS) BOT := by
+  rw [hx, Completion.app_embed, Completion.embed_le_iff, normals_eq_ikf,
+    Behavior.sup_app, Behavior.sup_app]
+  have hF : Behavior.app Behavior.falseSelector (⊥ : Behavior) = Algebra.denote .identity := by
+    change Behavior.app (Behavior.app (Algebra.denote .k) (Algebra.denote .identity)) ⊥ = _
+    exact Behavior.k_apply _ _
+  rw [hF]
+  exact le_sup_right
+
+theorem tran_normals_eq_top_of_basisNondet {x : Completion} (hx : IsBasisNondet x) :
+    app (app (embed (Algebra.denote .c)) (embed NORMALS)) x = TOP := by
+  have hxtop : x = TOP := by
+    rcases hx with ⟨i, hi⟩
+    match i with
+    | ⟨0, _⟩ =>
+      have h0 : Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode 0 =
+          Algebra.denote .identity := ikf_encode_zero
+      change app (embed (Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode 0)) x = TOP at hi
+      rw [h0] at hi
+      have hId : app I x = x := by
+        approximate_completion
+        exact Behavior.identity_apply _
+      exact hId.symm.trans hi
+    | ⟨1, _⟩ =>
+      have h1 : Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode 1 =
+          Algebra.denote .k := by
+        apply Behavior.ext; intro a; apply Behavior.ext; intro b
+        change Behavior.app (Behavior.app
+          (Oracle.PureNormal.denote Fin.elim0 (.lam (.lam (.head 1 .nil)))) a) b = _
+        rw [Oracle.PureNormal.denote_lam_apply, Oracle.PureNormal.denote_lam_apply,
+          Oracle.PureNormal.denote_head, Behavior.k_apply]
+        rfl
+      change app (embed (Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode 1)) x = TOP at hi
+      rw [h1] at hi
+      have hK : app (app K x) BOT = x := by
+        approximate_completion
+        exact Behavior.k_apply _ _
+      have htop := congrArg (fun f => app f BOT) hi
+      rw [hK, Completion.app_embed, Behavior.top_apply] at htop
+      exact htop
+    | ⟨2, _⟩ =>
+      have h2 : Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode 2 =
+          Behavior.falseSelector := by
+        apply Behavior.ext; intro a; apply Behavior.ext; intro b
+        change Behavior.app (Behavior.app
+          (Oracle.PureNormal.denote Fin.elim0 (.lam (.lam (.head 0 .nil)))) a) b = _
+        rw [Oracle.PureNormal.denote_lam_apply, Oracle.PureNormal.denote_lam_apply,
+          Oracle.PureNormal.denote_head, Behavior.falseSelector_apply]
+        rfl
+      change app (embed (Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode 2)) x = TOP at hi
+      rw [h2] at hi
+      have hF : app F x = I := by
+        approximate_completion
+        change Behavior.app (Behavior.app (Algebra.denote .k) (Algebra.denote .identity)) _ = _
+        exact Behavior.k_apply _ _
+      rw [hF] at hi
+      exact False.elim (Completed.deterministic_not_top_le
+        (Completed.deterministic_of_isNormal (Completed.isNormal_of_isNormalOp Completed.isNormalOp_identity))
+        hi.ge)
+  rw [hxtop, Completion.app_embed, Completion.app_embed]
+  congr 1
+  apply Behavior.ext; intro y
+  rw [c_app, Behavior.top_apply, normals_eq_ikf, Behavior.sup_app, Behavior.sup_app,
+    Behavior.sup_app, Behavior.sup_app, Behavior.falseSelector_apply]
+  exact le_antisymm le_top le_sup_right
+
+theorem comp_eval_inl_apply (x : Completion) :
+    app (comp (embed EVAL) INL) x =
+      app (app x (comp (embed EVAL) (comp INL INL)))
+        (comp (embed EVAL) (comp INL INR)) := by
+  rw [Completion.comp_apply]
+  exact eval_inl_apply x
 
 theorem not_inl_inl_top_le_codes : ¬ app INL (app INL TOP) ≤ embed CODES := by
   intro hle

@@ -284,4 +284,114 @@ theorem not_deterministic_j : ¬ Deterministic (embed (Algebra.denote .j)) := by
     exact nondeterministic_j_pure
   exact (deterministic_not_top_le (deterministic_app ⟨c, hc, le_rfl⟩ ⟨cj, hcj, hjle⟩)) htop.ge
 
+private theorem foldr_sup_app_left (cs : List Code) (cx : Code) :
+    Behavior.app (cs.foldr (fun c acc => Behavior.ofCode c ⊔ acc) ⊥) (Behavior.ofCode cx) =
+      (cs.map (fun c => Code.app c cx)).foldr (fun c acc => Behavior.ofCode c ⊔ acc) ⊥ := by
+  induction cs with
+  | nil => simp only [List.foldr_nil, List.map_nil, Behavior.bot_apply]
+  | cons c cs ih =>
+    simp only [List.foldr_cons, List.map_cons, Behavior.sup_app, ih, Behavior.app_ofCode]
+
+theorem finiteDet_app {f x : Completion} (hf : FiniteDet f) (hx : Deterministic x) :
+    FiniteDet (app f x) := by
+  rcases hf with ⟨cs, hcs, hfc⟩
+  rcases hx with ⟨cx, hcx, hxc⟩
+  refine ⟨cs.map (fun c => Code.app c cx), fun d hd => ?_, ?_⟩
+  · rcases List.mem_map.mp hd with ⟨c, hc, rfl⟩
+    exact .app (hcs c hc) hcx
+  · calc app f x ≤ app (embed (cs.foldr (fun c acc => Behavior.ofCode c ⊔ acc) ⊥))
+          (embed (Behavior.ofCode cx)) := app_mono hfc hxc
+      _ = embed (Behavior.app (cs.foldr (fun c acc => Behavior.ofCode c ⊔ acc) ⊥)
+          (Behavior.ofCode cx)) := app_embed _ _
+      _ = _ := by rw [foldr_sup_app_left]
+
+private theorem foldr_sup_bin_left (op : Term) (hsup : ∀ a b y : Behavior,
+    Behavior.app (Behavior.app (Algebra.denote op) (a ⊔ b)) y =
+      Behavior.app (Behavior.app (Algebra.denote op) a) y ⊔
+      Behavior.app (Behavior.app (Algebra.denote op) b) y)
+    (hbot : ∀ y : Behavior, Behavior.app (Behavior.app (Algebra.denote op) ⊥) y = ⊥)
+    (cs : List Code) (cx : Code) :
+    Behavior.app (Behavior.app (Algebra.denote op)
+        (cs.foldr (fun c acc => Behavior.ofCode c ⊔ acc) ⊥)) (Behavior.ofCode cx) =
+      (cs.map (fun c => Code.app (Code.app (Code.ofTerm op) c) cx)).foldr
+        (fun c acc => Behavior.ofCode c ⊔ acc) ⊥ := by
+  induction cs with
+  | nil => simp only [List.foldr_nil, List.map_nil, hbot]
+  | cons c cs ih =>
+    simp only [List.foldr_cons, List.map_cons, hsup, ih, ← Behavior.app_ofCode, ← Behavior.denote_eq]
+
+theorem finiteDet_comp {f x : Completion} (hf : FiniteDet f) (hx : Deterministic x) :
+    FiniteDet (Completion.comp f x) := by
+  rcases hf with ⟨cs, hcs, hfc⟩
+  rcases hx with ⟨cx, hcx, hxc⟩
+  refine ⟨cs.map (fun c => Code.app (Code.app (Code.ofTerm .b) c) cx), fun d hd => ?_, ?_⟩
+  · rcases List.mem_map.mp hd with ⟨c, hc, rfl⟩
+    exact .app (.app pureDet_ofTerm_b (hcs c hc)) hcx
+  · have hsup (a b y : Behavior) :
+        Behavior.app (Behavior.app (Algebra.denote .b) (a ⊔ b)) y =
+          Behavior.app (Behavior.app (Algebra.denote .b) a) y ⊔
+          Behavior.app (Behavior.app (Algebra.denote .b) b) y := by
+      apply Behavior.ext; intro z
+      rw [Behavior.sup_app, Behavior.b_eval, Behavior.b_eval, Behavior.b_eval, Behavior.sup_app]
+    have hbot (y : Behavior) : Behavior.app (Behavior.app (Algebra.denote .b) ⊥) y = ⊥ := by
+      apply Behavior.ext; intro z
+      rw [Behavior.b_eval, Behavior.bot_apply, Behavior.bot_apply]
+    calc Completion.comp f x ≤ Completion.comp
+          (embed (cs.foldr (fun c acc => Behavior.ofCode c ⊔ acc) ⊥))
+          (embed (Behavior.ofCode cx)) := Completion.comp_mono hfc hxc
+      _ = embed (Behavior.app (Behavior.app (Algebra.denote .b)
+          (cs.foldr (fun c acc => Behavior.ofCode c ⊔ acc) ⊥)) (Behavior.ofCode cx)) := by
+          rw [comp_embed]; rfl
+      _ = _ := by rw [foldr_sup_bin_left .b hsup hbot]
+
+theorem finiteDet_tran {f x : Completion} (hf : FiniteDet f) (hx : Deterministic x) :
+    FiniteDet (app (app C f) x) := by
+  rcases hf with ⟨cs, hcs, hfc⟩
+  rcases hx with ⟨cx, hcx, hxc⟩
+  refine ⟨cs.map (fun c => Code.app (Code.app (Code.ofTerm .c) c) cx), fun d hd => ?_, ?_⟩
+  · rcases List.mem_map.mp hd with ⟨c, hc, rfl⟩
+    exact .app (.app pureDet_ofTerm_c (hcs c hc)) hcx
+  · have hsup (a b y : Behavior) :
+        Behavior.app (Behavior.app (Algebra.denote .c) (a ⊔ b)) y =
+          Behavior.app (Behavior.app (Algebra.denote .c) a) y ⊔
+          Behavior.app (Behavior.app (Algebra.denote .c) b) y := by
+      apply Behavior.ext; intro z
+      rw [Behavior.sup_app, Behavior.tran_apply, Behavior.tran_apply, Behavior.tran_apply,
+        Behavior.sup_app, Behavior.sup_app]
+    have hbot (y : Behavior) : Behavior.app (Behavior.app (Algebra.denote .c) ⊥) y = ⊥ := by
+      apply Behavior.ext; intro z
+      rw [Behavior.tran_apply, Behavior.bot_apply, Behavior.bot_apply]
+    calc app (app C f) x ≤ app (app C
+          (embed (cs.foldr (fun c acc => Behavior.ofCode c ⊔ acc) ⊥)))
+          (embed (Behavior.ofCode cx)) := app_mono (app_mono le_rfl hfc) hxc
+      _ = embed (Behavior.app (Behavior.app (Algebra.denote .c)
+          (cs.foldr (fun c acc => Behavior.ofCode c ⊔ acc) ⊥)) (Behavior.ofCode cx)) := by
+          rw [app_embed, app_embed]
+      _ = _ := by rw [foldr_sup_bin_left .c hsup hbot]
+
+theorem finiteDet_subs {f x : Completion} (hf : FiniteDet f) (hx : Deterministic x) :
+    FiniteDet (app (app S f) x) := by
+  rcases hf with ⟨cs, hcs, hfc⟩
+  rcases hx with ⟨cx, hcx, hxc⟩
+  refine ⟨cs.map (fun c => Code.app (Code.app (Code.ofTerm .s) c) cx), fun d hd => ?_, ?_⟩
+  · rcases List.mem_map.mp hd with ⟨c, hc, rfl⟩
+    exact .app (.app .s (hcs c hc)) hcx
+  · have hsup (a b y : Behavior) :
+        Behavior.app (Behavior.app (Algebra.denote .s) (a ⊔ b)) y =
+          Behavior.app (Behavior.app (Algebra.denote .s) a) y ⊔
+          Behavior.app (Behavior.app (Algebra.denote .s) b) y := by
+      apply Behavior.ext; intro z
+      rw [Behavior.sup_app, Behavior.subs_apply, Behavior.subs_apply, Behavior.subs_apply,
+        Behavior.sup_app, Behavior.sup_app]
+    have hbot (y : Behavior) : Behavior.app (Behavior.app (Algebra.denote .s) ⊥) y = ⊥ := by
+      apply Behavior.ext; intro z
+      rw [Behavior.subs_apply, Behavior.bot_apply, Behavior.bot_apply]
+    calc app (app S f) x ≤ app (app S
+          (embed (cs.foldr (fun c acc => Behavior.ofCode c ⊔ acc) ⊥)))
+          (embed (Behavior.ofCode cx)) := app_mono (app_mono le_rfl hfc) hxc
+      _ = embed (Behavior.app (Behavior.app (Algebra.denote .s)
+          (cs.foldr (fun c acc => Behavior.ofCode c ⊔ acc) ⊥)) (Behavior.ofCode cx)) := by
+          rw [app_embed, app_embed]
+      _ = _ := by rw [foldr_sup_bin_left .s hsup hbot]
+
 end Hstar.Pomagma.Completed

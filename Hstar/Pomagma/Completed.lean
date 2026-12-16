@@ -853,4 +853,44 @@ theorem deterministic_of_isNormal {x : Completion} (hx : isNormal x) : Determini
   rw [← Behavior.denote_eq, Bohm.denote_compile]
   exact le_rfl
 
+/-- Elements below a finite join of join-free, `TOP`-free combinatory codes. -/
+def FiniteDet (x : Completion) : Prop :=
+  ∃ cs : List Code, (∀ c ∈ cs, PureDet c) ∧
+    x ≤ embed (cs.foldr (fun c acc => Behavior.ofCode c ⊔ acc) ⊥)
+
+theorem finiteDet_of_deterministic {x : Completion} (hx : Deterministic x) : FiniteDet x := by
+  rcases hx with ⟨c, hc, hxc⟩
+  refine ⟨[c], fun y hy => by simp only [List.mem_singleton] at hy; exact hy ▸ hc, ?_⟩
+  simpa only [List.foldr_cons, List.foldr_nil, sup_bot_eq] using hxc
+
+theorem finiteDet_mono {x y : Completion} (hx : FiniteDet x) (hle : y ≤ x) : FiniteDet y := by
+  rcases hx with ⟨cs, hcs, hxc⟩
+  exact ⟨cs, hcs, hle.trans hxc⟩
+
+private theorem foldr_sup_append (cs ds : List Code) :
+    (cs ++ ds).foldr (fun c acc => Behavior.ofCode c ⊔ acc) ⊥ =
+      cs.foldr (fun c acc => Behavior.ofCode c ⊔ acc) ⊥ ⊔
+      ds.foldr (fun c acc => Behavior.ofCode c ⊔ acc) ⊥ := by
+  induction cs with
+  | nil => simp only [List.nil_append, List.foldr_nil, bot_sup_eq]
+  | cons c cs ih =>
+    simp only [List.cons_append, List.foldr_cons, ih, sup_assoc]
+
+theorem finiteDet_sup {x y : Completion} (hx : FiniteDet x) (hy : FiniteDet y) :
+    FiniteDet (x ⊔ y) := by
+  rcases hx with ⟨cs, hcs, hxc⟩
+  rcases hy with ⟨ds, hds, hyd⟩
+  refine ⟨cs ++ ds, fun c hc => ?_, ?_⟩
+  · rcases List.mem_append.mp hc with h | h
+    · exact hcs c h
+    · exact hds c h
+  · rw [foldr_sup_append, Completion.embed_sup]
+    exact sup_le_sup hxc hyd
+
+theorem finiteDet_not_top_le {x : Completion} (hx : FiniteDet x) :
+    ¬ embed (Top.top : Behavior) ≤ x := by
+  rcases hx with ⟨cs, hcs, hxc⟩
+  intro htop
+  exact PureDet.not_top_le_list hcs ((Completion.embed_le_iff _ _).mp (htop.trans hxc))
+
 end Hstar.Pomagma.Completed
