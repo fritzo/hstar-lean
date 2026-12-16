@@ -229,6 +229,130 @@ theorem comp_inl_g1_g1_k_le_comp_code_inl :
   exact (Behavior.app_mono le_rfl (Behavior.app_mono g1_g1_k_le_sumCast le_rfl)).trans
     (h1.trans ((h2 ▸ h3).trans (Behavior.app_mono (shape_le_code codeShape) le_rfl)))
 
+theorem inl_g1_g1_k_le_code_inl (x : Completion) :
+    app INL
+      (app (app (embed aConstructor)
+        (app (embed GenericTypes.genStep1)
+          (app (embed GenericTypes.genStep1) K))) x) ≤ app (embed CODE) (app INL x) := by
+  have h := comp_inl_g1_g1_k_le_comp_code_inl
+  simp only [Completion.app_embed, Completed.comp_embed, Completion.embed_le_iff] at h
+  approximate_completion
+  rename_i i
+  have h1 := Behavior.app_mono h (le_refl (i x).val)
+  rwa [Behavior.comp_apply, Behavior.comp_apply] at h1
+
+theorem inl_inl_g1_g1_k_le_code_inl_inl (x : Completion) :
+    app INL (app INL
+      (app (app (embed aConstructor)
+        (app (embed GenericTypes.genStep1)
+          (app (embed GenericTypes.genStep1) K))) x)) ≤
+      app (embed CODE) (app INL (app INL x)) := by
+  approximate_completion
+  rename_i i
+  let z := (i x).val
+  change Behavior.inl (Behavior.inl (Behavior.app (Behavior.app aConstructor
+      (Behavior.app GenericTypes.genStep1
+        (Behavior.app GenericTypes.genStep1 (Algebra.denote .k)))) z)) ≤
+    Behavior.app CODE (Behavior.inl (Behavior.inl z))
+  have h0 : Behavior.app (Behavior.app aConstructor
+      (Behavior.app GenericTypes.genStep1
+        (Behavior.app GenericTypes.genStep1 (Algebra.denote .k)))) z ≤
+      Behavior.app (Behavior.app (HuffmanCode.layerOf
+        (.sum (.bool (Bot.bot : Behavior) (Top.top : Behavior))
+          (.bin (Algebra.denote .j : Behavior)))) (HuffmanCode.shape codeShape)) z :=
+    Behavior.app_mono (g1_g1_k_le_sumCast.trans (sumCast_le_shape_sum _ _ _)) le_rfl
+  have h1 : Behavior.inl (Behavior.app (Behavior.app (HuffmanCode.layerOf
+        (.sum (.bool (Bot.bot : Behavior) (Top.top : Behavior))
+          (.bin (Algebra.denote .j : Behavior)))) (HuffmanCode.shape codeShape)) z) ≤
+      Behavior.app (Behavior.app (HuffmanCode.layerOf codeShapeL) (HuffmanCode.shape codeShape))
+        (Behavior.inl z) := by
+    have hm : Behavior.inl (Behavior.app (Behavior.app (HuffmanCode.layerOf
+          (.sum (.bool (Bot.bot : Behavior) (Top.top : Behavior))
+            (.bin (Algebra.denote .j : Behavior)))) (HuffmanCode.shape codeShape)) z) =
+        Behavior.app (TestingLogic.Testable.sumMap
+          (Behavior.app (HuffmanCode.layerOf
+            (.sum (.bool (Bot.bot : Behavior) (Top.top : Behavior))
+              (.bin (Algebra.denote .j : Behavior)))) (HuffmanCode.shape codeShape))
+          (Behavior.app (HuffmanCode.layerOf (.bin (Algebra.denote .identity : Behavior)))
+            (HuffmanCode.shape codeShape))) (Behavior.inl z) := by
+      rw [TestingLogic.Testable.sumMap_apply, Behavior.inl_apply]
+      exact (Algebra.b_apply (D := Behavior) _ _ _).symm
+    rw [hm]
+    conv_rhs => rw [codeShapeL, HuffmanCode.layerOf_sum, TestingLogic.Testable.sumType]
+    exact (Behavior.app_mono le_rfl (intersection_extensive _ _ (Behavior.inl z))).trans
+      (intersection_right _ _ (Behavior.inl z))
+  have h2 : Behavior.inl (Behavior.app (Behavior.app (HuffmanCode.layerOf codeShapeL)
+        (HuffmanCode.shape codeShape)) (Behavior.inl z)) ≤
+      Behavior.app (HuffmanCode.shape codeShape) (Behavior.inl (Behavior.inl z)) := by
+    have hm : Behavior.inl (Behavior.app (Behavior.app (HuffmanCode.layerOf codeShapeL)
+          (HuffmanCode.shape codeShape)) (Behavior.inl z)) =
+        Behavior.app (TestingLogic.Testable.sumMap
+          (Behavior.app (HuffmanCode.layerOf codeShapeL) (HuffmanCode.shape codeShape))
+          (Behavior.app (HuffmanCode.layerOf codeShapeR) (HuffmanCode.shape codeShape)))
+          (Behavior.inl (Behavior.inl z)) := by
+      rw [TestingLogic.Testable.sumMap_apply, Behavior.inl_apply]
+      exact (Algebra.b_apply (D := Behavior) _ _ _).symm
+    rw [hm]
+    conv_rhs => rw [HuffmanCode.shape_unfold, codeShape, HuffmanCode.layerOf_sum, TestingLogic.Testable.sumType]
+    exact (Behavior.app_mono le_rfl (intersection_extensive _ _ (Behavior.inl (Behavior.inl z)))).trans
+      (intersection_right _ _ (Behavior.inl (Behavior.inl z)))
+  exact ((Behavior.app_mono le_rfl ((Behavior.app_mono le_rfl h0).trans h1)).trans h2).trans
+    (Behavior.app_mono (shape_le_code codeShape) le_rfl)
+
+private theorem test_inl_bot_pure :
+    Behavior.app (HuffmanCode.test codeShape) (Behavior.inl ⊥) = ⊥ := by
+  rw [HuffmanCode.test_apply, codeShape, HuffmanCode.visitOf_sum,
+    TestingLogic.Testable.branchTest_inl (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+    HuffmanCode.visitOf_bot _ (HuffmanCode.test_bot _)]
+
+private theorem test_inr_bot_pure :
+    Behavior.app (HuffmanCode.test codeShape) (Behavior.inr ⊥) = ⊥ := by
+  rw [HuffmanCode.test_apply, codeShape, HuffmanCode.visitOf_sum,
+    TestingLogic.Testable.branchTest_inr (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+    HuffmanCode.visitOf_bot _ (HuffmanCode.test_bot _)]
+
+private theorem code_inl_bot_pure : Behavior.app CODE (Behavior.inl ⊥) = Behavior.inl ⊥ := by
+  rw [CODE, HuffmanCode.cast_iff]
+  refine ⟨?_, by rw [test_inl_bot_pure, Behavior.bot_apply]; exact _root_.bot_le⟩
+  rw [HuffmanCode.shape_unfold, codeShape, HuffmanCode.layerOf_sum]
+  exact (TestingLogic.Testable.sumType_fixed_iff
+    (HuffmanCode.layerOf_isClosure _ _) (HuffmanCode.layerOf_isClosure _ _)).mpr
+    (.inr (.inr (.inl ⟨⊥, rfl, by
+      rw [codeShapeL, HuffmanCode.layerOf_sum]
+      exact (TestingLogic.Testable.sumType_fixed_iff
+        (HuffmanCode.layerOf_isClosure _ _) (HuffmanCode.layerOf_isClosure _ _)).mpr
+        (.inr (.inl rfl))⟩)))
+
+private theorem code_inr_bot_pure : Behavior.app CODE (Behavior.inr ⊥) = Behavior.inr ⊥ := by
+  rw [CODE, HuffmanCode.cast_iff]
+  refine ⟨?_, by rw [test_inr_bot_pure, Behavior.bot_apply]; exact _root_.bot_le⟩
+  rw [HuffmanCode.shape_unfold, codeShape, HuffmanCode.layerOf_sum]
+  exact (TestingLogic.Testable.sumType_fixed_iff
+    (HuffmanCode.layerOf_isClosure _ _) (HuffmanCode.layerOf_isClosure _ _)).mpr
+    (.inr (.inr (.inr ⟨⊥, rfl, by
+      rw [codeShapeR, HuffmanCode.layerOf_literal]
+      exact Hstar.Oracle.BohmSeparation.ikfLiteralBasis.cast_bot⟩)))
+
+theorem code_inl_bot : app (embed CODE) (app INL BOT) = app INL BOT := by
+  simp only [Completion.app_embed]
+  exact congrArg embed code_inl_bot_pure
+
+theorem code_inr_bot : app (embed CODE) (app INR BOT) = app INR BOT := by
+  simp only [Completion.app_embed]
+  exact congrArg embed code_inr_bot_pure
+
+theorem testcode_inl_bot : app (embed TESTCODE) (app INL BOT) = BOT := by
+  simp only [Completion.app_embed]
+  congr 1
+  change Behavior.app (HuffmanCode.TESTCODE codeShape) (Behavior.inl ⊥) = ⊥
+  rw [HuffmanCode.TESTCODE, Behavior.comp_apply, code_inl_bot_pure, test_inl_bot_pure]
+
+theorem testcode_inr_bot : app (embed TESTCODE) (app INR BOT) = BOT := by
+  simp only [Completion.app_embed]
+  congr 1
+  change Behavior.app (HuffmanCode.TESTCODE codeShape) (Behavior.inr ⊥) = ⊥
+  rw [HuffmanCode.TESTCODE, Behavior.comp_apply, code_inr_bot_pure, test_inr_bot_pure]
+
 private theorem eval_unfold_tran_pure :
     EVAL = Behavior.app (Behavior.app (Algebra.denote .c)
       (Behavior.app (Behavior.app (Algebra.denote .c) (Algebra.denote .identity))
@@ -607,6 +731,53 @@ theorem codes_unfold_eq :
     HuffmanCode.codesWrap_sum, HuffmanCode.codesWrap_bool, HuffmanCode.codesWrap_bin,
     HuffmanCode.codesWrap_literal, Behavior.comp_apply, Behavior.identity_apply]
   rfl
+
+theorem not_inl_inl_top_le_codes : ¬ app INL (app INL TOP) ≤ embed CODES := by
+  intro hle
+  simp only [Completion.app_embed, Completion.embed_le_iff] at hle
+  have hle' : Behavior.inl (Behavior.inl Top.top) ≤ CODES := hle
+  let h1 : Behavior := Behavior.app (Algebra.denote .k) ⊥
+  let h2 : Behavior := Behavior.app (Behavior.app (Algebra.denote .c)
+    (Behavior.app (Behavior.app (Algebra.denote .c) (Algebra.denote .identity)) h1)) h1
+  let h3 : Behavior := Behavior.app (Behavior.app (Algebra.denote .c)
+    (Behavior.app (Behavior.app (Algebra.denote .c) (Algebra.denote .identity)) h2)) h1
+  have h2_app (y : Behavior) : Behavior.app h2 y = Behavior.app (Behavior.app y h1) h1 := by
+    dsimp only [h2]; rw [c_app, c_app, Behavior.identity_apply]
+  have h3_app (x : Behavior) : Behavior.app h3 x = Behavior.app (Behavior.app x h2) h1 := by
+    dsimp only [h3]; rw [c_app, c_app, Behavior.identity_apply]
+  have hlhs : Behavior.app (Behavior.app (Behavior.inl (Behavior.inl Top.top)) h3) h1 = Top.top := by
+    rw [Behavior.inl_apply, h3_app, Behavior.inl_apply, h2_app, Behavior.top_apply, Behavior.top_apply]
+  have hcodes : CODES = QBOT ⊔ QTOP ⊔
+      Behavior.app (Behavior.app QJOIN CODES) CODES ⊔
+      Behavior.app (Behavior.app QAPP CODES) CODES ⊔
+      Behavior.inr NORMALS := by
+    have h := codes_unfold_eq
+    simp only [Completion.app_embed, ← Completion.embed_sup] at h
+    exact Completion.embedding.injective h
+  have hrhs : Behavior.app (Behavior.app CODES h3) h1 = ⊥ := by
+    rw [hcodes, qjoin_pure, qapp_pure]
+    simp only [Behavior.sup_app]
+    have hqbot : Behavior.app (Behavior.app QBOT h3) h1 = ⊥ := by
+      rw [QBOT, Behavior.inl_apply, h3_app, Behavior.inl_apply, h2_app, Behavior.inl_apply,
+        Behavior.k_apply]
+    have hqtop : Behavior.app (Behavior.app QTOP h3) h1 = ⊥ := by
+      rw [QTOP, Behavior.inl_apply, h3_app, Behavior.inl_apply, h2_app, Behavior.inl_apply,
+        Behavior.k_apply]
+    have hqjoin : Behavior.app (Behavior.app
+        (Behavior.inl (Behavior.inl (Behavior.inr (Algebra.pair CODES CODES)))) h3) h1 = ⊥ := by
+      rw [Behavior.inl_apply, h3_app, Behavior.inl_apply, h2_app, Behavior.inr_apply,
+        Behavior.k_apply]
+    have hqapp : Behavior.app (Behavior.app
+        (Behavior.inl (Behavior.inr (Algebra.pair CODES CODES))) h3) h1 = ⊥ := by
+      rw [Behavior.inl_apply, h3_app, Behavior.inr_apply, Behavior.k_apply]
+    have hinr : Behavior.app (Behavior.app (Behavior.inr NORMALS) h3) h1 = ⊥ := by
+      rw [Behavior.inr_apply, Behavior.k_apply]
+    rw [hqbot, hqtop, hqjoin, hqapp, hinr]
+    simp only [sup_idem]
+  have hcontra : Top.top ≤ (⊥ : Behavior) := by
+    rw [← hlhs, ← hrhs]
+    exact Behavior.app_mono (Behavior.app_mono hle' le_rfl) le_rfl
+  exact Behavior.bot_ne_top (le_bot_iff.mp hcontra).symm
 
 /-! ## `oracle.theory` completed laws -/
 

@@ -759,6 +759,7 @@ theorem no_eq_all_normal (eq : Behavior) :
 flat equality test, and finite enumerator. -/
 structure LiteralBasis (n : Nat) where
   testable : TestingLogic.Testable (Fin n)
+  cast_bot : ap testable.cast ⊥ = ⊥
   eq : Behavior
   enum : Behavior
   eq_spec : ∀ i j : Fin n,
@@ -980,6 +981,12 @@ def literalBasisOfLeTests (L : List (PureNormal 0)) (hpos : 0 < L.length)
                   have hle_b := hmem.trans hbot.le
                   rw [hsep'_self, (hleT j).2.1, Behavior.identity_apply] at hle_b
                   exact id_ne_bot (le_bot_iff.mp hle_b) }
+      cast_bot := by
+        rw [closure_eq_iff, hcast0_apply, foldJoin_le_iff]
+        intro a ha
+        simp only [List.mem_ofFn] at ha
+        rcases ha with ⟨i, rfl⟩
+        rw [hsep'_bot, Behavior.bot_apply]
       eq := eqL
       enum := enumL
       eq_spec := fun i j => by

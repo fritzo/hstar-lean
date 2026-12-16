@@ -2,6 +2,7 @@ module
 
 public import Hstar.Oracle.HybridQLess
 public import Hstar.Pomagma.CompletedHybridCodes
+import Hstar.Div
 import Hstar.Oracle.CompletedClosure
 import Hstar.Oracle.CompletedLimits
 
@@ -622,5 +623,56 @@ theorem qless_recheck {m : Completion}
   · rw [htop] at hle
     exact (TestingLogic.Verdict.identity_ne_top
       (le_antisymm le_top ((Completion.embed_le_iff _ _).mp hle))).elim
+
+private theorem testcode_semi_top_eq_div (x : Behavior) :
+    ap rawSemi (ap (ap TESTCODE x) Top.top) = ap Behavior.div (ap TESTCODE x) := by
+  have hsemi : TestingLogic.IsSemi (ap TESTCODE x) := by
+    rw [TESTCODE, HuffmanCode.TESTCODE, Behavior.comp_apply]
+    exact (HuffmanCode.isTest S).isSemi _
+  rcases hsemi with hbot | hid | htop
+  · rw [hbot, Behavior.bot_apply, Behavior.div_bot]
+    exact (TestingLogic.rawSemi_fixed_iff ⊥).mpr (.inl rfl)
+  · have hdiv_id : ap Behavior.div (Algebra.denote .identity) = Top.top := by
+      rcases Behavior.div_range (Algebra.denote .identity) with h | h
+      · have hle : Algebra.denote .identity ≤ ap Behavior.div (Algebra.denote .identity) :=
+          (Behavior.app_mono Behavior.div_is_closure.1 (le_refl _)).trans_eq'
+            (Behavior.identity_apply _)
+        exact (Plotkin.idB_ne_bot (le_bot_iff.mp (hle.trans_eq h))).elim
+      · exact h
+    rw [hid, Behavior.identity_apply, hdiv_id]
+    exact (TestingLogic.rawSemi_fixed_iff Top.top).mpr (.inr (.inr rfl))
+  · rw [htop, Behavior.top_apply, Behavior.div_top]
+    exact (TestingLogic.rawSemi_fixed_iff Top.top).mpr (.inr (.inr rfl))
+
+theorem tran_oless_top :
+    app (app (embed (Algebra.denote .c)) OLESS) TOP =
+      Completion.comp (embed Behavior.div) (embed TESTCODE) := by
+  unfold OLESS Hstar.Oracle.HybridQLess.OLESS
+  generalize Semiset.sem .oracle = o
+  approximate_completion
+  rename_i i
+  apply Behavior.ext; intro x
+  have htr : ap (ap (ap (Algebra.denote .c)
+      (ap (Hstar.Oracle.HybridQLess.olessWrap S) (i o).val)) Top.top) x =
+      ap (ap (ap (Hstar.Oracle.HybridQLess.olessWrap S) (i o).val) x) Top.top :=
+    Algebra.c_apply (D := Behavior) _ _ _
+  rw [htr, Behavior.comp_apply, Hstar.Oracle.HybridQLess.olessWrap_apply]
+  change ap rawSemi (ap (ap TESTCODE x) (ap (ap TESTCODE Top.top) _)) = _
+  rw [testcode_top_pure, Behavior.top_apply]
+  exact testcode_semi_top_eq_div x
+
+theorem tran_qless_top :
+    app (app (embed (Algebra.denote .c)) QLESS) TOP =
+      Completion.comp (embed Behavior.div) (embed TESTCODE) := by
+  unfold QLESS
+  generalize OLESS = o
+  approximate_completion
+  rename_i i
+  apply Behavior.ext; intro x
+  have htr : ap (ap (ap (Algebra.denote .c) (ap qlessWrap (i o).val)) Top.top) x =
+      ap (ap (ap qlessWrap (i o).val) x) Top.top :=
+    Algebra.c_apply (D := Behavior) _ _ _
+  rw [htr, Behavior.comp_apply, qlessWrap_apply, testcode_top_pure, Behavior.top_apply]
+  exact testcode_semi_top_eq_div x
 
 end Hstar.Pomagma.CompletedHybridOracle
