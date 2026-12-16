@@ -394,4 +394,19 @@ theorem finiteDet_subs {f x : Completion} (hf : FiniteDet f) (hx : Deterministic
           rw [app_embed, app_embed]
       _ = _ := by rw [foldr_sup_bin_left .s hsup hbot]
 
+theorem finiteDet_app_of_additive {f x : Completion}
+    (hadd : additive f) (hf : FiniteDet f) (hx : FiniteDet x) :
+    FiniteDet (app f x) := by
+  rcases hx with ⟨cs, hcs, hxc⟩
+  refine finiteDet_mono ?_ (app_mono le_rfl hxc)
+  clear hxc
+  induction cs with
+  | nil =>
+    exact finiteDet_app hf deterministic_bot
+  | cons c cs ih =>
+    have hc : PureDet c := hcs c (by simp)
+    have hcs' : ∀ d ∈ cs, PureDet d := fun d hd => hcs d (by simp [hd])
+    rw [List.foldr_cons, embed_sup, hadd]
+    exact finiteDet_sup (finiteDet_app hf ⟨c, hc, le_rfl⟩) (ih hcs')
+
 end Hstar.Pomagma.Completed

@@ -1304,6 +1304,82 @@ theorem comp_eval_inl_apply (x : Completion) :
   rw [Completion.comp_apply]
   exact eval_inl_apply x
 
+private theorem code_pair_top_left (x : Behavior) :
+    Behavior.app CODE (Behavior.inl (Behavior.inr (Algebra.pair Top.top x))) = Top.top := by
+  apply le_antisymm le_top
+  have htest : Behavior.app (HuffmanCode.test codeShape)
+      (Behavior.inl (Behavior.inr (Algebra.pair Top.top x))) = Top.top := by
+    have htt : Behavior.app (HuffmanCode.test codeShape) Top.top = Top.top :=
+      HuffmanCode.test_top (root := codeShape) trivial
+    rw [HuffmanCode.test_apply, codeShape, HuffmanCode.visitOf_sum,
+      TestingLogic.Testable.branchTest_inl (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+      codeShapeL, HuffmanCode.visitOf_sum,
+      TestingLogic.Testable.branchTest_inr (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+      HuffmanCode.visitOf_bin,
+      TestingLogic.Testable.prodTest, TestingLogic.testAnd_apply,
+      TestingLogic.Testable.fieldTest_apply, Behavior.pair_k_apply,
+      ← codeShapeL, ← codeShape, htt, Behavior.top_apply, top_sup_eq]
+  have hext : Behavior.inl (Behavior.inr (Algebra.pair Top.top x)) ≤
+      Behavior.app CODE (Behavior.inl (Behavior.inr (Algebra.pair Top.top x))) :=
+    (HuffmanCode.data (root := codeShape) trivial).isClosure.extensive _
+  have hidem : Behavior.app CODE (Behavior.app CODE (Behavior.inl (Behavior.inr (Algebra.pair Top.top x)))) =
+      Behavior.app CODE (Behavior.inl (Behavior.inr (Algebra.pair Top.top x))) :=
+    (HuffmanCode.data (root := codeShape) trivial).isClosure.idempotent _
+  have hcast := ((HuffmanCode.cast_iff codeShape _).mp hidem).2
+  calc Top.top = Behavior.app Top.top (⊥ : Behavior) := (Behavior.top_apply _).symm
+    _ = Behavior.app (Behavior.app (HuffmanCode.test codeShape)
+          (Behavior.inl (Behavior.inr (Algebra.pair Top.top x)))) ⊥ := by rw [htest]
+    _ ≤ Behavior.app (Behavior.app (HuffmanCode.test codeShape)
+          (Behavior.app CODE (Behavior.inl (Behavior.inr (Algebra.pair Top.top x))))) ⊥ :=
+        Behavior.app_mono (Behavior.app_mono le_rfl hext) le_rfl
+    _ ≤ _ := hcast
+
+private theorem code_qjoin_top_left (x : Behavior) :
+    Behavior.app CODE (Behavior.inl (Behavior.inl (Behavior.inr (Algebra.pair Top.top x)))) = Top.top := by
+  apply le_antisymm le_top
+  have htest : Behavior.app (HuffmanCode.test codeShape)
+      (Behavior.inl (Behavior.inl (Behavior.inr (Algebra.pair Top.top x)))) = Top.top := by
+    have htt : Behavior.app (HuffmanCode.test codeShape) Top.top = Top.top :=
+      HuffmanCode.test_top (root := codeShape) trivial
+    rw [HuffmanCode.test_apply, codeShape, HuffmanCode.visitOf_sum,
+      TestingLogic.Testable.branchTest_inl (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+      codeShapeL, HuffmanCode.visitOf_sum,
+      TestingLogic.Testable.branchTest_inl (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+      HuffmanCode.visitOf_sum,
+      TestingLogic.Testable.branchTest_inr (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+      HuffmanCode.visitOf_bin,
+      TestingLogic.Testable.prodTest, TestingLogic.testAnd_apply,
+      TestingLogic.Testable.fieldTest_apply, Behavior.pair_k_apply,
+      ← codeShapeL, ← codeShape, htt, Behavior.top_apply, top_sup_eq]
+  have hext : Behavior.inl (Behavior.inl (Behavior.inr (Algebra.pair Top.top x))) ≤
+      Behavior.app CODE (Behavior.inl (Behavior.inl (Behavior.inr (Algebra.pair Top.top x)))) :=
+    (HuffmanCode.data (root := codeShape) trivial).isClosure.extensive _
+  have hidem : Behavior.app CODE (Behavior.app CODE (Behavior.inl (Behavior.inl (Behavior.inr (Algebra.pair Top.top x))))) =
+      Behavior.app CODE (Behavior.inl (Behavior.inl (Behavior.inr (Algebra.pair Top.top x)))) :=
+    (HuffmanCode.data (root := codeShape) trivial).isClosure.idempotent _
+  have hcast := ((HuffmanCode.cast_iff codeShape _).mp hidem).2
+  calc Top.top = Behavior.app Top.top (⊥ : Behavior) := (Behavior.top_apply _).symm
+    _ = Behavior.app (Behavior.app (HuffmanCode.test codeShape)
+          (Behavior.inl (Behavior.inl (Behavior.inr (Algebra.pair Top.top x))))) ⊥ := by rw [htest]
+    _ ≤ Behavior.app (Behavior.app (HuffmanCode.test codeShape)
+          (Behavior.app CODE (Behavior.inl (Behavior.inl (Behavior.inr (Algebra.pair Top.top x)))))) ⊥ :=
+        Behavior.app_mono (Behavior.app_mono le_rfl hext) le_rfl
+    _ ≤ _ := hcast
+
+theorem comp_code_qapp_top : comp (embed CODE) (app (embed QAPP) TOP) = TOP := by
+  rw [Completion.app_embed, Completed.comp_embed]
+  congr 1
+  apply Behavior.ext; intro x
+  rw [Behavior.comp_apply, Behavior.top_apply, qapp_pure]
+  exact code_pair_top_left x
+
+theorem comp_code_qjoin_top : comp (embed CODE) (app (embed QJOIN) TOP) = TOP := by
+  rw [Completion.app_embed, Completed.comp_embed]
+  congr 1
+  apply Behavior.ext; intro x
+  rw [Behavior.comp_apply, Behavior.top_apply, qjoin_pure]
+  exact code_qjoin_top_left x
+
 theorem not_inl_inl_top_le_codes : ¬ app INL (app INL TOP) ≤ embed CODES := by
   intro hle
   simp only [Completion.app_embed, Completion.embed_le_iff] at hle
