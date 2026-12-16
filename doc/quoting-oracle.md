@@ -72,6 +72,19 @@ For eliminating queries after shared substitutions, see
   `denote_fixTerm`, so `m` receives the same semiset oracle `OLESS`), with
   `qless_eq_oless_k`, `SEMI`-typing, `CODE`-invariance, strictness, pair-clash,
   and diagonal non-SKJ-definability proofs.
+- **Hybrid Literal-Huffman oracles (`Hstar/Oracle/HybridQLess.lean`,
+  `Hstar/Pomagma/CompletedHybridOracle.lean`):**
+  Conjugates `Semiset.sem .oracle` directly onto any sum-rooted
+  `HuffmanCode.CodeShape` via a pure structural translator `toFree` and
+  Kleene's second recursion theorem (`Quoting.fixTerm`). On
+  `CompletedHybridCodes.codeShape` (the static 5-constructor code with literal
+  payloads `INR x`, `QAPP`, `QJOIN`, `QBOT`, `QTOP`), every canonical code
+  (`CODE a = a` and `TESTCODE a = I`) already evaluates to a pure `Behavior`,
+  so `OLESS` and `QLESS` require neither an external `QUOTE` operation nor an
+  `SKJDEFINABLE` stratification guard. `CompletedHybridOracle` proves
+  `closed_oless`, `closed_qless`, `SEMI`-typing, `CODE`-invariance, strictness,
+  `qless_eq_oless`, exact reflection (`oless_true`, `oless_false`,
+  `qless_true`, `qless_false`), and answer re-checking (`qless_recheck`).
 - **Pointwise vs. global semiset operations (`Hstar/Pomagma/Completed.lean`):**
   Application in `Completion` distributes over joins on the left
   (`Semiset.consume_pure`), so any pure combinator `box g` maps pointwise over
@@ -317,8 +330,9 @@ and generated index. For fresh kernel replay, run the following after
 and semidecision proofs.
 
 ```sh
-for module in ForallExists FiniteRange Total CodeObstruction
+for module in ForallExists FiniteRange Total CodeObstruction HybridQLess
 do
   LEAN_NUM_THREADS=2 lake env leanchecker --fresh "Hstar.Oracle.$module" || exit 1
 done
+LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.Pomagma.CompletedHybridOracle
 ```

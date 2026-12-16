@@ -1,0 +1,411 @@
+module
+
+public import Hstar.Oracle.HybridQLess
+public import Hstar.Pomagma.CompletedHybridCodes
+import Hstar.Oracle.CompletedLimits
+
+/-! # Completed OLESS and QLESS axioms on static hybrid Literal-Huffman codes
+
+Instantiates `Hstar.Oracle.HybridQLess` on `CompletedHybridCodes.codeShape`
+(`QBOT`, `QTOP`, `QJOIN`, `QAPP`, and literal normal forms `APP INR x`), defines
+the flat comparison specialization `QLESS` via `OLESS`, and exports all completed
+axioms for `pomagma/theory/oracle.theory`.
+-/
+
+@[expose] public noncomputable section
+
+namespace Hstar.Pomagma.CompletedHybridOracle
+
+open Hstar Hstar.Observation Hstar.Observation.Behavior
+open Hstar.ClosedLambda
+open Hstar.Pomagma Hstar.Pomagma.CompletedHybridCodes
+open Completion (embed app)
+
+local notation "ap" => Behavior.app
+local notation "BOT" => embed (Bot.bot : Behavior)
+local notation "TOP" => embed (Top.top : Behavior)
+local notation "I" => embed (Algebra.denote Term.identity)
+local notation "K" => embed (Algebra.denote Term.k)
+local notation "INR" => embed (Algebra.denote Term.inr)
+local notation "SEMI" => embed Behavior.rawSemi
+local notation "S" => HuffmanCode.CodeShape.sum codeShapeL codeShapeR
+
+/-! ## Definitions of `OLESS` and `QLESS` -/
+
+abbrev OLESS : Completion := Hstar.Oracle.HybridQLess.OLESS S
+
+/-- Pure wrapper defining `QLESS` from `OLESS`, guarded by `TESTCODE` in both
+arguments so strictness, `SEMI`-typing, and `CODE`-invariance hold uniformly. -/
+def qlessWrap : Behavior :=
+  lam3 (cst rawSemi ⋆
+    ((cst TESTCODE ⋆ v1) ⋆
+      ((cst TESTCODE ⋆ v0) ⋆
+        (v2 ⋆ (cst CODE ⋆ v1) ⋆
+          (cst QAPP ⋆ (cst (Algebra.denote .inr) ⋆ cst (Algebra.denote .k)) ⋆ (cst CODE ⋆ v0))))))
+
+theorem qlessWrap_apply (o x y : Behavior) :
+    ap (ap (ap qlessWrap o) x) y =
+      ap rawSemi (ap (ap TESTCODE x) (ap (ap TESTCODE y)
+        (ap (ap o (ap CODE x)) (ap (ap QAPP (Behavior.inr (Algebra.denote .k))) (ap CODE y))))) := by
+  unfold qlessWrap; beta
+
+/-- Flat comparison oracle `QLESS` on hybrid structural codes. -/
+def QLESS : Completion := app (embed qlessWrap) OLESS
+
+/-! ## Closedness -/
+
+theorem closed_oless : Completed.Closed OLESS :=
+  Hstar.Oracle.HybridQLess.closed_oless S
+
+theorem closed_qless : Completed.Closed QLESS :=
+  Completed.closed_app (Completed.closed_embed qlessWrap) closed_oless
+
+/-! ## Canonical code helpers for `I`, `K`, `QBOT`, `QTOP`, `QAPP` -/
+
+private def valI : HuffmanCode.CodeTerm S :=
+  .inr (.literal Hstar.Oracle.BohmSeparation.ikfLiteralBasis ⟨0, by decide⟩)
+
+private def valK : HuffmanCode.CodeTerm S :=
+  .inr (.literal Hstar.Oracle.BohmSeparation.ikfLiteralBasis ⟨1, by decide⟩)
+
+private def valQApp (t u : HuffmanCode.CodeTerm S) : HuffmanCode.CodeTerm S :=
+  .inl (.inr (.bin (Algebra.denote .identity : Behavior) t u))
+
+private theorem valI_code : valI.code = Behavior.inr (Algebra.denote Term.identity) := by
+  change Behavior.inr (Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode ⟨0, by decide⟩) = _
+  congr 1
+
+private theorem valK_code : valK.code = Behavior.inr (Algebra.denote Term.k) := by
+  change Behavior.inr (Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode ⟨1, by decide⟩) = _
+  congr 1
+  apply Behavior.ext; intro x; apply Behavior.ext; intro y
+  change ap (ap (Hstar.Oracle.PureNormal.denote (n := 0) Fin.elim0 (.lam (.lam (.head 1 .nil)))) x) y = _
+  rw [Hstar.Oracle.PureNormal.denote_lam_apply, Hstar.Oracle.PureNormal.denote_lam_apply,
+    Hstar.Oracle.PureNormal.denote_head, Behavior.k_apply]; rfl
+
+private theorem valI_denote : valI.denote = Algebra.denote Term.identity := by
+  have h := valI_code
+  change Behavior.inr valI.denote = Behavior.inr (Algebra.denote Term.identity) at h
+  have h1 := congrArg (fun z => ap (ap z ⊥) (Algebra.denote Term.identity)) h
+  simpa [Behavior.inr_apply, Behavior.identity_apply] using h1
+
+private theorem valK_denote : valK.denote = Algebra.denote Term.k := by
+  have h := valK_code
+  change Behavior.inr valK.denote = Behavior.inr (Algebra.denote Term.k) at h
+  have h1 := congrArg (fun z => ap (ap z ⊥) (Algebra.denote Term.identity)) h
+  simpa [Behavior.inr_apply, Behavior.identity_apply] using h1
+
+private theorem valQApp_code (t u : HuffmanCode.CodeTerm S) :
+    (valQApp t u).code = ap (ap QAPP t.code) u.code := by
+  change Behavior.inl (Behavior.inr (Algebra.pair t.code u.code)) = _
+  rw [show ap (ap QAPP t.code) u.code = Behavior.inl (Behavior.inr (Algebra.pair t.code u.code)) from by
+    rw [QAPP, Behavior.comp_apply, Behavior.comp_apply]
+    have h1 := Algebra.b_apply (D := Behavior) (Algebra.denote .inl)
+      (ap (ap (Algebra.denote .b) (Algebra.denote .inr)) (ap (Algebra.denote .pair) t.code)) u.code
+    have h2 := Algebra.b_apply (D := Behavior) (Algebra.denote .inr)
+      (ap (Algebra.denote .pair) t.code) u.code
+    exact h1.trans (congrArg Behavior.inl h2)]
+
+private theorem valQApp_denote (t u : HuffmanCode.CodeTerm S) :
+    (valQApp t u).denote = ap t.denote u.denote := by
+  change ap (ap (Algebra.denote .identity) t.denote) u.denote = _
+  rw [Behavior.identity_apply]
+
+private theorem eval_val_eq (t : HuffmanCode.CodeTerm S) :
+    app (embed EVAL) (embed t.code) = embed t.denote :=
+  CompletedHuffmanGame.eval_val codeShapeL codeShapeR t
+
+private theorem code_idem_pure (z : Behavior) : ap CODE (ap CODE z) = ap CODE z :=
+  (HuffmanCode.data (root := S) trivial).isClosure.idempotent z
+
+private theorem testcode_code_pure (z : Behavior) : ap TESTCODE (ap CODE z) = ap TESTCODE z := by
+  rw [TESTCODE, HuffmanCode.TESTCODE, Behavior.comp_apply, Behavior.comp_apply, code_idem_pure]
+
+private theorem testcode_bot_pure : ap TESTCODE ⊥ = ⊥ := by
+  rw [TESTCODE, HuffmanCode.TESTCODE, codeShape, Behavior.comp_apply,
+    HuffmanCode.code_bot_sum, HuffmanCode.test_bot]
+
+private theorem testcode_top_pure : ap TESTCODE (Top.top : Behavior) = Top.top := by
+  have htop : ap (HuffmanCode.CODE S) (Top.top : Behavior) = Top.top :=
+    le_antisymm le_top ((HuffmanCode.data (root := S) trivial).isClosure.extensive _)
+  rw [TESTCODE, HuffmanCode.TESTCODE, codeShape, Behavior.comp_apply, htop]
+  exact HuffmanCode.test_top (root := S) trivial
+
+/-! ## `SEMI`-typing, `CODE`-invariance, and `QLESS` sugar -/
+
+theorem oless_semi (x y : Completion) :
+    app SEMI (app (app OLESS x) y) = app (app OLESS x) y :=
+  Hstar.Oracle.HybridQLess.oless_semi codeShapeL codeShapeR x y
+
+theorem qless_semi (x y : Completion) :
+    app SEMI (app (app QLESS x) y) = app (app QLESS x) y := by
+  unfold QLESS
+  generalize OLESS = o
+  approximate_completion
+  rw [qlessWrap_apply]
+  exact (TestingLogic.rawSemi_fixed_iff _).mpr (TestingLogic.isSemi_rawSemi _)
+
+theorem oless_code_invar (x y : Completion) :
+    app (app OLESS (app (embed CODE) x)) (app (embed CODE) y) = app (app OLESS x) y :=
+  Hstar.Oracle.HybridQLess.oless_code_invar codeShapeL codeShapeR x y
+
+theorem qless_code_invar (x y : Completion) :
+    app (app QLESS (app (embed CODE) x)) (app (embed CODE) y) = app (app QLESS x) y := by
+  unfold QLESS
+  generalize OLESS = o
+  approximate_completion
+  rw [qlessWrap_apply, qlessWrap_apply, code_idem_pure, code_idem_pure,
+    testcode_code_pure, testcode_code_pure]
+
+theorem qless_eq_oless {a b : Completion}
+    (hca : app (embed CODE) a = a) (hva : app (embed TESTCODE) a = I)
+    (hcb : app (embed CODE) b = b) (hvb : app (embed TESTCODE) b = I) :
+    app (app QLESS a) b =
+      app (app OLESS a) (app (app (embed QAPP) (app INR K)) b) := by
+  obtain ⟨ta, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hca hva
+  obtain ⟨tb, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hcb hvb
+  have h1 : app (app QLESS (embed ta.code)) (embed tb.code) =
+      app SEMI (app (app OLESS (embed ta.code))
+        (app (app (embed QAPP) (app INR K)) (embed tb.code))) := by
+    unfold QLESS
+    generalize OLESS = o
+    approximate_completion
+    rw [qlessWrap_apply]
+    have hta : ap TESTCODE ta.code = Algebra.denote Term.identity :=
+      CompletedHuffmanGame.testcode_val_pure codeShapeL codeShapeR ta
+    have htb : ap TESTCODE tb.code = Algebra.denote Term.identity :=
+      CompletedHuffmanGame.testcode_val_pure codeShapeL codeShapeR tb
+    have hca' : ap CODE ta.code = ta.code :=
+      CompletedHuffmanGame.cast_code codeShapeL codeShapeR ta
+    have hcb' : ap CODE tb.code = tb.code :=
+      CompletedHuffmanGame.cast_code codeShapeL codeShapeR tb
+    rw [hta, htb, hca', hcb', Behavior.identity_apply, Behavior.identity_apply]
+    rfl
+  rw [h1]
+  exact oless_semi _ _
+
+/-! ## Strictness (`BOT`, `TOP`, and `CODE = TOP` clashes) -/
+
+theorem oless_bot_left : app OLESS BOT = BOT :=
+  Hstar.Oracle.HybridQLess.oless_bot_left codeShapeL codeShapeR
+
+theorem oless_top_left : app OLESS TOP = TOP :=
+  Hstar.Oracle.HybridQLess.oless_top_left codeShapeL codeShapeR
+
+theorem qless_bot_left : app QLESS BOT = BOT := by
+  unfold QLESS
+  generalize OLESS = o
+  approximate_completion
+  apply Behavior.ext; intro y
+  rw [qlessWrap_apply, testcode_bot_pure, Behavior.bot_apply,
+    (TestingLogic.rawSemi_fixed_iff _).mpr (.inl rfl), Behavior.bot_apply]
+
+theorem qless_top_left : app QLESS TOP = TOP := by
+  unfold QLESS
+  generalize OLESS = o
+  approximate_completion
+  apply Behavior.ext; intro y
+  rw [qlessWrap_apply, testcode_top_pure, Behavior.top_apply,
+    (TestingLogic.rawSemi_fixed_iff _).mpr (.inr (.inr rfl)), Behavior.top_apply]
+
+theorem oless_bot_right {a : Completion}
+    (hca : app (embed CODE) a = a) (hva : app (embed TESTCODE) a = I) :
+    app (app OLESS a) BOT = BOT := by
+  obtain ⟨t, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hca hva
+  exact Hstar.Oracle.HybridQLess.oless_bot_right codeShapeL codeShapeR t
+
+theorem oless_top_right {a : Completion}
+    (hca : app (embed CODE) a = a) (hva : app (embed TESTCODE) a = I) :
+    app (app OLESS a) TOP = TOP := by
+  obtain ⟨t, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hca hva
+  exact Hstar.Oracle.HybridQLess.oless_top_right codeShapeL codeShapeR t
+
+theorem qless_bot_right {a : Completion}
+    (hca : app (embed CODE) a = a) (hva : app (embed TESTCODE) a = I) :
+    app (app QLESS a) BOT = BOT := by
+  obtain ⟨t, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hca hva
+  unfold QLESS
+  generalize OLESS = o
+  approximate_completion
+  rw [qlessWrap_apply]
+  have ht : ap TESTCODE t.code = Algebra.denote Term.identity :=
+    CompletedHuffmanGame.testcode_val_pure codeShapeL codeShapeR t
+  rw [ht, Behavior.identity_apply, testcode_bot_pure, Behavior.bot_apply,
+    (TestingLogic.rawSemi_fixed_iff _).mpr (.inl rfl)]
+
+theorem qless_top_right {a : Completion}
+    (hca : app (embed CODE) a = a) (hva : app (embed TESTCODE) a = I) :
+    app (app QLESS a) TOP = TOP := by
+  obtain ⟨t, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hca hva
+  unfold QLESS
+  generalize OLESS = o
+  approximate_completion
+  rw [qlessWrap_apply]
+  have ht : ap TESTCODE t.code = Algebra.denote Term.identity :=
+    CompletedHuffmanGame.testcode_val_pure codeShapeL codeShapeR t
+  rw [ht, Behavior.identity_apply, testcode_top_pure, Behavior.top_apply,
+    (TestingLogic.rawSemi_fixed_iff _).mpr (.inr (.inr rfl))]
+
+theorem oless_code_top_left {x : Completion} (hx : app (embed CODE) x = TOP) :
+    app OLESS x = TOP :=
+  Hstar.Oracle.HybridQLess.oless_code_top_left codeShapeL codeShapeR hx
+
+theorem oless_code_top_right {a y : Completion}
+    (hca : app (embed CODE) a = a) (hva : app (embed TESTCODE) a = I)
+    (hy : app (embed CODE) y = TOP) :
+    app (app OLESS a) y = TOP := by
+  obtain ⟨t, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hca hva
+  exact Hstar.Oracle.HybridQLess.oless_code_top_right codeShapeL codeShapeR t hy
+
+theorem qless_code_top_left {x : Completion} (hx : app (embed CODE) x = TOP) :
+    app QLESS x = TOP := by
+  have hcode1 : ∀ z : Completion, app QLESS (app (embed CODE) z) = app QLESS z := by
+    intro z
+    unfold QLESS
+    generalize OLESS = o
+    approximate_completion
+    apply Behavior.ext; intro y
+    rw [qlessWrap_apply, qlessWrap_apply, code_idem_pure, testcode_code_pure]
+  rw [← hcode1 x, hx]
+  exact qless_top_left
+
+theorem qless_code_top_right {a y : Completion}
+    (hca : app (embed CODE) a = a) (hva : app (embed TESTCODE) a = I)
+    (hy : app (embed CODE) y = TOP) :
+    app (app QLESS a) y = TOP := by
+  rw [← qless_code_invar a y, hca, hy]
+  exact qless_top_right hca hva
+
+/-! ## Order reflection & bounds on canonical codes -/
+
+theorem oless_eval_canonical {a m : Completion}
+    (hca : app (embed CODE) a = a) (hva : app (embed TESTCODE) a = I)
+    (hcm : app (embed CODE) m = m) (hvm : app (embed TESTCODE) m = I) :
+    app (app OLESS a) m =
+      QLess.verdict (app (embed EVAL) a ≤ app (app (embed EVAL) m) OLESS) := by
+  obtain ⟨ta, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hca hva
+  obtain ⟨tm, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hcm hvm
+  rw [eval_val_eq, eval_val_eq]
+  exact Hstar.Oracle.HybridQLess.oless_eval codeShapeL codeShapeR ta tm
+
+theorem oless_true {a m : Completion}
+    (hca : app (embed CODE) a = a) (hva : app (embed TESTCODE) a = I)
+    (hcm : app (embed CODE) m = m) (hvm : app (embed TESTCODE) m = I)
+    (hle : app (embed EVAL) a ≤ app (app (embed EVAL) m) OLESS) :
+    app (app OLESS a) m = I := by
+  rw [oless_eval_canonical hca hva hcm hvm, QLess.verdict, ite_eq_left hle]
+
+theorem oless_false {a m : Completion}
+    (hca : app (embed CODE) a = a) (hva : app (embed TESTCODE) a = I)
+    (hcm : app (embed CODE) m = m) (hvm : app (embed TESTCODE) m = I)
+    (hnle : ¬ app (embed EVAL) a ≤ app (app (embed EVAL) m) OLESS) :
+    app (app OLESS a) m = BOT := by
+  rw [oless_eval_canonical hca hva hcm hvm, QLess.verdict, ite_eq_right hnle]
+
+theorem oless_le_identity {a m : Completion}
+    (hca : app (embed CODE) a = a) (hva : app (embed TESTCODE) a = I)
+    (hcm : app (embed CODE) m = m) (hvm : app (embed TESTCODE) m = I) :
+    app (app OLESS a) m ≤ I := by
+  obtain ⟨ta, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hca hva
+  obtain ⟨tm, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hcm hvm
+  exact Hstar.Oracle.HybridQLess.oless_le_identity codeShapeL codeShapeR ta tm
+
+theorem qless_eval_canonical {a b : Completion}
+    (hca : app (embed CODE) a = a) (hva : app (embed TESTCODE) a = I)
+    (hcb : app (embed CODE) b = b) (hvb : app (embed TESTCODE) b = I) :
+    app (app QLESS a) b = QLess.verdict (app (embed EVAL) a ≤ app (embed EVAL) b) := by
+  obtain ⟨ta, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hca hva
+  obtain ⟨tb, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hcb hvb
+  rw [qless_eq_oless hca hva hcb hvb]
+  have hkm : app (app (embed QAPP) (app INR K)) (embed tb.code) =
+      embed (valQApp valK tb).code := by
+    rw [Completion.app_embed, Completion.app_embed, Completion.app_embed, valQApp_code, valK_code]
+    rfl
+  rw [hkm, Hstar.Oracle.HybridQLess.oless_eval codeShapeL codeShapeR ta (valQApp valK tb),
+    eval_val_eq, eval_val_eq, valQApp_denote, valK_denote]
+  have hk : app (embed (ap (Algebra.denote Term.k) tb.denote)) OLESS = embed tb.denote := by
+    generalize OLESS = o
+    approximate_completion
+    exact Behavior.k_apply tb.denote _
+  rw [hk]
+
+theorem qless_true {a b : Completion}
+    (hca : app (embed CODE) a = a) (hva : app (embed TESTCODE) a = I)
+    (hcb : app (embed CODE) b = b) (hvb : app (embed TESTCODE) b = I)
+    (hle : app (embed EVAL) a ≤ app (embed EVAL) b) :
+    app (app QLESS a) b = I := by
+  rw [qless_eval_canonical hca hva hcb hvb, QLess.verdict, ite_eq_left hle]
+
+theorem qless_false {a b : Completion}
+    (hca : app (embed CODE) a = a) (hva : app (embed TESTCODE) a = I)
+    (hcb : app (embed CODE) b = b) (hvb : app (embed TESTCODE) b = I)
+    (hnle : ¬ app (embed EVAL) a ≤ app (embed EVAL) b) :
+    app (app QLESS a) b = BOT := by
+  rw [qless_eval_canonical hca hva hcb hvb, QLess.verdict, ite_eq_right hnle]
+
+theorem qless_le_identity {a b : Completion}
+    (hca : app (embed CODE) a = a) (hva : app (embed TESTCODE) a = I)
+    (hcb : app (embed CODE) b = b) (hvb : app (embed TESTCODE) b = I) :
+    app (app QLESS a) b ≤ I := by
+  rw [qless_eval_canonical hca hva hcb hvb, QLess.verdict]
+  split_ifs
+  · exact le_rfl
+  · exact Completion.embed_bot_le _
+
+theorem qless_refl {a : Completion}
+    (hca : app (embed CODE) a = a) (hva : app (embed TESTCODE) a = I) :
+    app (app QLESS a) a = I :=
+  qless_true hca hva hca hva le_rfl
+
+theorem qless_qbot_left {b : Completion}
+    (hcb : app (embed CODE) b = b) (hvb : app (embed TESTCODE) b = I) :
+    app (app QLESS (embed QBOT)) b = I := by
+  refine qless_true code_qbot testcode_qbot hcb hvb ?_
+  rw [eval_qbot]
+  exact Completion.embed_bot_le _
+
+theorem qless_qtop_right {a : Completion}
+    (hca : app (embed CODE) a = a) (hva : app (embed TESTCODE) a = I) :
+    app (app QLESS a) (embed QTOP) = I := by
+  obtain ⟨ta, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hca hva
+  refine qless_true hca hva code_qtop testcode_qtop ?_
+  rw [eval_qtop, eval_val_eq]
+  exact (Completion.embed_le_iff _ _).mpr le_top
+
+theorem oless_qbot_left {m : Completion}
+    (hcm : app (embed CODE) m = m) (hvm : app (embed TESTCODE) m = I) :
+    app (app OLESS (embed QBOT)) m = I := by
+  refine oless_true code_qbot testcode_qbot hcm hvm ?_
+  rw [eval_qbot]
+  exact Completion.embed_bot_le _
+
+/-- Answer re-checking contraction: for any canonical code `m` denoting a `SEMI`
+verdict `≤ I`, `QLESS (INR I) m = EVAL m`. -/
+theorem qless_recheck {m : Completion}
+    (hcm : app (embed CODE) m = m) (hvm : app (embed TESTCODE) m = I)
+    (hsemi : app SEMI (app (embed EVAL) m) = app (embed EVAL) m)
+    (hle : app (embed EVAL) m ≤ I) :
+    app (app QLESS (app INR I)) m = app (embed EVAL) m := by
+  have hi_lit : IsLiteral I := ⟨⟨0, by decide⟩, by
+    have h := valI_denote
+    change I = embed (Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode ⟨0, by decide⟩)
+    exact (congrArg embed h).symm⟩
+  rw [qless_eval_canonical (code_inr_literal hi_lit) (testcode_inr_literal hi_lit) hcm hvm,
+    CompletedHybridCodes.eval_inr_literal]
+  obtain ⟨tm, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hcm hvm
+  rw [eval_val_eq] at hsemi hle ⊢
+  rw [Completion.app_embed] at hsemi
+  have hsemi' : ap rawSemi tm.denote = tm.denote :=
+    le_antisymm ((Completion.embed_le_iff _ _).mp hsemi.le)
+      ((Completion.embed_le_iff _ _).mp hsemi.ge)
+  have hsm := (TestingLogic.rawSemi_fixed_iff tm.denote).mp hsemi'
+  rcases hsm with hbot | hid | htop
+  · rw [hbot, QLess.verdict, ite_eq_right]
+    intro h
+    exact Plotkin.idB_ne_bot (le_bot_iff.mp ((Completion.embed_le_iff _ _).mp h))
+  · rw [hid, QLess.verdict, ite_eq_left le_rfl]
+  · rw [htop] at hle
+    exact (TestingLogic.Verdict.identity_ne_top
+      (le_antisymm le_top ((Completion.embed_le_iff _ _).mp hle))).elim
+
+end Hstar.Pomagma.CompletedHybridOracle

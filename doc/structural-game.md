@@ -12,6 +12,14 @@ in [`HuffmanCode`](../Hstar/Oracle/HuffmanCode.lean) and
 [`CompletedHuffmanGame`](../Hstar/Pomagma/CompletedHuffmanGame.lean)). See
 also the [general game equations](subgoal-evaluation.md).
 
+> **Note:** For downstream oracle theories, the alternating game
+> (`WIN`/`QWIN`/`TESTWIN`) is superseded by the stratified comparison oracle
+> `OLESS`/`QLESS` over the same Hybrid Literal-Huffman `CodeShape` in
+> [`HybridQLess`](../Hstar/Oracle/HybridQLess.lean) and
+> [`CompletedHybridOracle`](../Hstar/Pomagma/CompletedHybridOracle.lean)
+> (see [quoting-oracle.md](quoting-oracle.md)), which preserves Pi-1-1 /
+> Delta-1-1 strength while avoiding `WIN`'s anti-tone `BOT` bias.
+
 ## What is a code?
 
 Use a disambiguated sum with a product in the application branch.

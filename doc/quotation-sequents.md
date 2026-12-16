@@ -263,6 +263,13 @@ LESS a b, L(b,m) = I |- L(a,m) = I
 ```
 
 Pure reflection follows from `QLess.QLESS_const`.
+For the static 5-constructor Hybrid Literal-Huffman `CODE`
+([HybridQLess.lean](../Hstar/Oracle/HybridQLess.lean) and
+[CompletedHybridOracle.lean](../Hstar/Pomagma/CompletedHybridOracle.lean)),
+`OLESS` and `QLESS` act directly on canonical codes (`CODE a = a`,
+`TESTCODE a = I`) without an external unary `QUOTE` function or an
+`SKJDEFINABLE` guard, proving `oless_true`, `oless_false`, `qless_true`,
+`qless_false`, `qless_eq_oless`, and `qless_recheck`.
 [QLessFusion.lean](../Hstar/Oracle/QLessFusion.lean) defines
 `test R a m` for a table `R`, pure behavior `a` and oracle term `m`.
 It compares `a` to the meaning of `m` at `R`. By `test_step` a lookup

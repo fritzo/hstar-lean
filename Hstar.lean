@@ -505,6 +505,7 @@ public import Hstar.Oracle.Sharp
 public import Hstar.Oracle.Sketch
 public import Hstar.Oracle.Streams
 public import Hstar.Oracle.HuffmanCode
+public import Hstar.Oracle.HybridQLess
 public import Hstar.Oracle.Strength
 public import Hstar.Oracle.Subtest
 public import Hstar.Oracle.Total
@@ -550,6 +551,7 @@ public import Hstar.Pomagma.CompletedGame
 public import Hstar.Pomagma.CompletedGenerators
 public import Hstar.Pomagma.CompletedHuffmanGame
 public import Hstar.Pomagma.CompletedHybridCodes
+public import Hstar.Pomagma.CompletedHybridOracle
 public import Hstar.Hereditary.CodeErasure
 public import Hstar.Hereditary.CodeRejection
 public import Hstar.Hereditary.CodeCasts

@@ -1683,6 +1683,88 @@ info: 'Hstar.HuffmanCode.not_inr_top_le_CODES' depends on axioms: [propext, Clas
 #guard_msgs in
 #print axioms Hstar.HuffmanCode.not_inr_top_le_CODES
 /--
+info: Hstar.Oracle.HybridQLess.oless_eval : ∀ (l r : Hstar.HuffmanCode.CodeShape)
+  (a m : Hstar.HuffmanCode.CodeTerm (l.sum r)),
+  ((Hstar.Oracle.HybridQLess.OLESS (l.sum r)).app
+          (Hstar.Observation.Completion.embed (Hstar.HuffmanCode.Val.code a))).app
+      (Hstar.Observation.Completion.embed (Hstar.HuffmanCode.Val.code m)) =
+    Hstar.QLess.verdict
+      (Hstar.Observation.Completion.embed (Hstar.HuffmanCode.Val.denote a) ≤
+        (Hstar.Observation.Completion.embed (Hstar.HuffmanCode.Val.denote m)).app
+          (Hstar.Oracle.HybridQLess.OLESS (l.sum r)))
+-/
+#guard_msgs in
+#check @Hstar.Oracle.HybridQLess.oless_eval
+/--
+info: 'Hstar.Oracle.HybridQLess.oless_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Oracle.HybridQLess.oless_eval
+/--
+info: @Hstar.Pomagma.CompletedHybridOracle.oless_true : ∀ {a m : Hstar.Observation.Completion},
+  (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.CODE).app a = a →
+    (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.TESTCODE).app a =
+        Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+      (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.CODE).app m = m →
+        (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.TESTCODE).app m =
+            Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+          (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.EVAL).app a ≤
+              ((Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.EVAL).app m).app
+                Hstar.Pomagma.CompletedHybridOracle.OLESS →
+            (Hstar.Pomagma.CompletedHybridOracle.OLESS.app a).app m =
+              Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.CompletedHybridOracle.oless_true
+/--
+info: 'Hstar.Pomagma.CompletedHybridOracle.oless_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.CompletedHybridOracle.oless_true
+/--
+info: @Hstar.Pomagma.CompletedHybridOracle.qless_true : ∀ {a b : Hstar.Observation.Completion},
+  (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.CODE).app a = a →
+    (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.TESTCODE).app a =
+        Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+      (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.CODE).app b = b →
+        (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.TESTCODE).app b =
+            Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+          (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.EVAL).app a ≤
+              (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.EVAL).app b →
+            (Hstar.Pomagma.CompletedHybridOracle.QLESS.app a).app b =
+              Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.CompletedHybridOracle.qless_true
+/--
+info: 'Hstar.Pomagma.CompletedHybridOracle.qless_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.CompletedHybridOracle.qless_true
+/--
+info: @Hstar.Pomagma.CompletedHybridOracle.qless_recheck : ∀ {m : Hstar.Observation.Completion},
+  (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.CODE).app m = m →
+    (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.TESTCODE).app m =
+        Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+      (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.rawSemi).app
+            ((Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.EVAL).app m) =
+          (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.EVAL).app m →
+        (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.EVAL).app m ≤
+            Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+          (Hstar.Pomagma.CompletedHybridOracle.QLESS.app
+                  ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.inr)).app
+                    (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)))).app
+              m =
+            (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.EVAL).app m
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.CompletedHybridOracle.qless_recheck
+/--
+info: 'Hstar.Pomagma.CompletedHybridOracle.qless_recheck' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.CompletedHybridOracle.qless_recheck
+/--
 info: Hstar.Pomagma.CompletedHuffmanGame.eval_inr_literal : ∀ (l : Hstar.HuffmanCode.CodeShape) (n : ℕ)
   (basis : Hstar.Oracle.BohmSeparation.LiteralBasis n) (x : Hstar.Observation.Completion),
   (Hstar.Observation.Completion.embed
