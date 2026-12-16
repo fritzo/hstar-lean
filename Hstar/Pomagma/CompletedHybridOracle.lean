@@ -5,6 +5,7 @@ public import Hstar.Pomagma.CompletedHybridCodes
 import Hstar.Div
 import Hstar.Oracle.CompletedClosure
 import Hstar.Oracle.CompletedLimits
+import Hstar.Oracle.Coupled
 
 /-! # Completed OLESS and QLESS axioms on static hybrid Literal-Huffman codes
 
@@ -779,5 +780,428 @@ theorem oless_qbot : app OLESS (embed QBOT) = embed TESTCODE := by
     change ap rawSemi (ap (ap TESTCODE QBOT) (ap (ap TESTCODE b) _)) = Top.top
     rw [hqb, h, Behavior.top_apply, Behavior.identity_apply]
     exact (TestingLogic.rawSemi_fixed_iff Top.top).mpr (.inr (.inr rfl))
+
+/-! ## Negated flat comparison oracle `QNLESS` -/
+
+def pSend : Behavior := lam3 (v2 ⋆ (cst Quoting.QAPP ⋆ v1 ⋆ v0))
+def pCross : Behavior := lam3 (v2 ⋆ (cst pSend ⋆ v1 ⋆ v0))
+def pGrow : Behavior :=
+  lam2 (cst (Algebra.denote .j) ⋆ (v0 ⋆ cst (PlotkinFlat.quote .s)) ⋆
+    (cst (Algebra.denote .j) ⋆ (v0 ⋆ cst (PlotkinFlat.quote .k)) ⋆
+    (cst (Algebra.denote .j) ⋆ (v0 ⋆ cst (PlotkinFlat.quote .j)) ⋆
+      (v1 ⋆ (cst pCross ⋆ v1 ⋆ v0)))))
+
+/-- Pure enumerator over all free `PlotkinFlat.quote t` (`t : Term`). -/
+def enumPlotkin : Behavior := fixed pGrow
+
+private theorem pCross_apply (r f : Behavior) (t : Term) :
+    ap (ap (ap pCross r) f) (PlotkinFlat.quote t) = ap r (ap (ap pSend f) (PlotkinFlat.quote t)) := by
+  unfold pCross; beta
+
+private theorem pSend_apply (f : Behavior) (t u : Term) :
+    ap (ap (ap pSend f) (PlotkinFlat.quote t)) (PlotkinFlat.quote u) =
+      ap f (PlotkinFlat.quote (.app t u)) := by
+  rw [← Quoting.QAPP_quote]
+  unfold pSend; beta
+
+private theorem pGrow_le (r f : Behavior) (z : Completion) :
+    embed (ap (ap pGrow r) f) ≤ z ↔
+      embed (ap f (PlotkinFlat.quote .s)) ≤ z ∧
+      embed (ap f (PlotkinFlat.quote .k)) ≤ z ∧
+      embed (ap f (PlotkinFlat.quote .j)) ≤ z ∧
+      embed (ap r (ap (ap pCross r) f)) ≤ z := by
+  have h : ap (ap pGrow r) f =
+      ap (ap (Algebra.denote .j) (ap f (PlotkinFlat.quote .s)))
+        (ap (ap (Algebra.denote .j) (ap f (PlotkinFlat.quote .k)))
+          (ap (ap (Algebra.denote .j) (ap f (PlotkinFlat.quote .j)))
+            (ap r (ap (ap pCross r) f)))) := by unfold pGrow; beta
+  simp only [h, Behavior.j_apply, Completion.embed_sup, sup_le_iff]
+
+private theorem enumPlotkin_le_pure (f : Behavior) (z : Completion) :
+    embed (ap enumPlotkin f) ≤ z ↔ ∀ t : Term, embed (ap f (PlotkinFlat.quote t)) ≤ z := by
+  constructor
+  · intro h t
+    induction t generalizing f with
+    | s => rw [enumPlotkin, fixed_unfold, pGrow_le] at h; exact h.1
+    | k => rw [enumPlotkin, fixed_unfold, pGrow_le] at h; exact h.2.1
+    | j => rw [enumPlotkin, fixed_unfold, pGrow_le] at h; exact h.2.2.1
+    | app a b ha hb =>
+        rw [enumPlotkin, fixed_unfold, pGrow_le] at h
+        have hl := ha _ h.2.2.2
+        rw [pCross_apply] at hl
+        simpa only [pSend_apply] using hb _ hl
+  · intro h
+    rw [← Completion.app_embed, enumPlotkin, Completion.embed_fixed, Completion.iSup_app_embed]
+    refine iSup_le fun n => ?_
+    rw [Completion.app_embed]
+    induction n generalizing f with
+    | zero => rw [Behavior.unfold, Behavior.bot_apply]; exact Completion.embed_bot_le _
+    | succ n ih =>
+        rw [Behavior.unfold, pGrow_le]
+        refine ⟨h .s, h .k, h .j, ih _ fun a => ?_⟩
+        rw [pCross_apply]
+        exact ih _ fun b => by rw [pSend_apply]; exact h _
+
+private theorem enumPlotkin_le (f z : Completion) :
+    app (embed enumPlotkin) f ≤ z ↔ ∀ t : Term, app f (embed (PlotkinFlat.quote t)) ≤ z := by
+  constructor
+  · intro h t
+    refine iSup_le fun b => iSup_le fun c => ?_
+    calc embed (ap b.val c.val)
+        ≤ embed (ap b.val (PlotkinFlat.quote t)) :=
+          (Completion.embed_le_iff _ _).mpr
+            (Behavior.app_mono le_rfl ((Completion.embed_le_iff _ _).mp c.property))
+      _ ≤ embed (ap enumPlotkin b.val) :=
+          (enumPlotkin_le_pure b.val (embed (ap enumPlotkin b.val))).mp le_rfl t
+      _ ≤ app (embed enumPlotkin) f := Completion.embed_app_le le_rfl b.property
+      _ ≤ z := h
+  · intro h
+    refine iSup_le fun a => iSup_le fun b => ?_
+    calc embed (ap a.val b.val)
+        ≤ embed (ap enumPlotkin b.val) :=
+          (Completion.embed_le_iff _ _).mpr
+            (Behavior.app_mono ((Completion.embed_le_iff _ _).mp a.property) le_rfl)
+      _ ≤ z := (enumPlotkin_le_pure b.val z).mpr fun t =>
+          (Completion.embed_app_le b.property le_rfl).trans (h t)
+
+private theorem exists_lhs_sep {x y : Behavior} (h : ¬ x ≤ y) :
+    ∃ c : Term, ap (Algebra.denote c) x ≠ ⊥ ∧ ap (Algebra.denote c) y = ⊥ := by
+  classical
+  by_contra hall
+  push Not at hall
+  apply h
+  refine (Behavior.traces_le_iff x y).mp fun args hx => ?_
+  obtain ⟨c, hc⟩ := Behavior.exists_term (Behavior.stackMap (args.map Behavior.ofCode))
+  have hax : ap (Algebra.denote c) x ≠ ⊥ := by
+    rw [hc, Behavior.stackMap_apply]
+    exact (Behavior.trace_iff_applyList_ne_bot x args).mp hx
+  have hay : ap (Algebra.denote c) y ≠ ⊥ := hall c hax
+  rw [hc, Behavior.stackMap_apply] at hay
+  exact (Behavior.trace_iff_applyList_ne_bot y args).mpr hay
+
+/-- Probe testing whether a free `Term` code `c` separates `fx` from `fy` via `OLESS`. -/
+def qnlessProbe : Behavior :=
+  lam4 (
+    (v3 ⋆ cst (PlotkinFlat.quote .identity) ⋆
+      (cst Quoting.QAPP ⋆ cst (PlotkinFlat.quote .k) ⋆
+        (cst Quoting.QAPP ⋆ cst (PlotkinFlat.quote (termOf rawSemi)) ⋆
+          (cst Quoting.QAPP ⋆ v0 ⋆ v2))))
+    ⋆
+    (v3 ⋆ (cst Quoting.QAPP ⋆ v0 ⋆ v1) ⋆
+      cst (PlotkinFlat.quote (.app .k (termOf (⊥ : Behavior))))))
+
+theorem qnlessProbe_apply (o fx fy c : Behavior) :
+    ap (ap (ap (ap qnlessProbe o) fx) fy) c =
+      ap (ap (ap o (PlotkinFlat.quote .identity))
+          (ap (ap Quoting.QAPP (PlotkinFlat.quote .k))
+            (ap (ap Quoting.QAPP (PlotkinFlat.quote (termOf rawSemi)))
+              (ap (ap Quoting.QAPP c) fx))))
+        (ap (ap o (ap (ap Quoting.QAPP c) fy))
+          (PlotkinFlat.quote (.app .k (termOf (⊥ : Behavior))))) := by
+  unfold qnlessProbe; beta
+
+/-- Pure wrapper defining `QNLESS` from `Semiset.sem .oracle` (`OLESS` on free codes),
+guarded by `TESTCODE` in both arguments. -/
+def qnlessWrap : Behavior :=
+  lam3 (cst rawSemi ⋆
+    ((cst TESTCODE ⋆ v1) ⋆
+      ((cst TESTCODE ⋆ v0) ⋆
+        (cst enumPlotkin ⋆
+          (cst qnlessProbe ⋆ v2 ⋆
+            (cst (Hstar.Oracle.HybridQLess.toFree S) ⋆ (cst CODE ⋆ v1)) ⋆
+            (cst (Hstar.Oracle.HybridQLess.toFree S) ⋆ (cst CODE ⋆ v0)))))))
+
+theorem qnlessWrap_apply (o x y : Behavior) :
+    ap (ap (ap qnlessWrap o) x) y =
+      ap rawSemi (ap (ap TESTCODE x) (ap (ap TESTCODE y)
+        (ap enumPlotkin (ap (ap (ap qnlessProbe o)
+          (ap (Hstar.Oracle.HybridQLess.toFree S) (ap CODE x)))
+          (ap (Hstar.Oracle.HybridQLess.toFree S) (ap CODE y)))))) := by
+  unfold qnlessWrap; beta
+
+/-- Negated flat comparison oracle `QNLESS` on hybrid structural codes:
+returns `I` when `¬ (EVAL a ≤ EVAL b)` and `BOT` when `EVAL a ≤ EVAL b`. -/
+def QNLESS : Completion := app (embed qnlessWrap) (Semiset.sem .oracle)
+
+theorem closed_qnless : Completed.Closed QNLESS :=
+  Completed.closed_app (Completed.closed_embed qnlessWrap) ⟨.oracle, rfl⟩
+
+theorem qnless_semi (x y : Completion) :
+    app SEMI (app (app QNLESS x) y) = app (app QNLESS x) y := by
+  unfold QNLESS; generalize Semiset.sem .oracle = o
+  approximate_completion
+  rw [qnlessWrap_apply]
+  exact (TestingLogic.rawSemi_fixed_iff _).mpr (TestingLogic.isSemi_rawSemi _)
+
+theorem qnless_code_invar (x y : Completion) :
+    app (app QNLESS (app (embed CODE) x)) (app (embed CODE) y) = app (app QNLESS x) y := by
+  unfold QNLESS; generalize Semiset.sem .oracle = o
+  approximate_completion
+  rw [qnlessWrap_apply, qnlessWrap_apply, code_idem_pure, code_idem_pure,
+    testcode_code_pure, testcode_code_pure]
+
+theorem qnless_bot_left : app QNLESS BOT = BOT := by
+  unfold QNLESS; generalize Semiset.sem .oracle = o
+  approximate_completion
+  apply Behavior.ext; intro y
+  rw [qnlessWrap_apply, testcode_bot_pure, Behavior.bot_apply, Behavior.bot_apply,
+    (TestingLogic.rawSemi_fixed_iff ⊥).mpr (.inl rfl)]
+
+theorem qnless_top_left : app QNLESS TOP = TOP := by
+  unfold QNLESS; generalize Semiset.sem .oracle = o
+  approximate_completion
+  apply Behavior.ext; intro y
+  rw [qnlessWrap_apply, testcode_top_pure, Behavior.top_apply, Behavior.top_apply,
+    (TestingLogic.rawSemi_fixed_iff Top.top).mpr (.inr (.inr rfl))]
+
+theorem qnless_code_top_left {x : Completion} (hx : app (embed CODE) x = TOP) :
+    app QNLESS x = TOP := by
+  have hcode1 : ∀ z : Completion, app QNLESS (app (embed CODE) z) = app QNLESS z := by
+    intro z
+    unfold QNLESS; generalize Semiset.sem .oracle = o
+    approximate_completion
+    apply Behavior.ext; intro y
+    rw [qnlessWrap_apply, qnlessWrap_apply, code_idem_pure, testcode_code_pure]
+  rw [← hcode1 x, hx]
+  exact qnless_top_left
+
+theorem qnless_bot_right {a : Completion} (hva : app (embed TESTCODE) a = I) :
+    app (app QNLESS a) BOT = BOT := by
+  rw [← qnless_code_invar a BOT, code_bot]
+  obtain ⟨t, ht⟩ := canonical_code_of_valid hva
+  rw [ht]
+  unfold QNLESS; generalize Semiset.sem .oracle = o
+  approximate_completion
+  rw [qnlessWrap_apply]
+  have htv : ap TESTCODE t.code = Algebra.denote Term.identity :=
+    CompletedHuffmanGame.testcode_val_pure codeShapeL codeShapeR t
+  rw [htv, Behavior.identity_apply, testcode_bot_pure, Behavior.bot_apply,
+    (TestingLogic.rawSemi_fixed_iff ⊥).mpr (.inl rfl)]
+
+theorem qnless_top_right {a : Completion} (hva : app (embed TESTCODE) a = I) :
+    app (app QNLESS a) TOP = TOP := by
+  have hct : app (embed CODE) TOP = TOP := by
+    rw [Completion.app_embed]
+    exact congrArg embed (le_antisymm le_top ((HuffmanCode.data (root := S) trivial).isClosure.extensive _))
+  rw [← qnless_code_invar a TOP, hct]
+  obtain ⟨t, ht⟩ := canonical_code_of_valid hva
+  rw [ht]
+  unfold QNLESS; generalize Semiset.sem .oracle = o
+  approximate_completion
+  rw [qnlessWrap_apply]
+  have htv : ap TESTCODE t.code = Algebra.denote Term.identity :=
+    CompletedHuffmanGame.testcode_val_pure codeShapeL codeShapeR t
+  rw [htv, Behavior.identity_apply, testcode_top_pure, Behavior.top_apply,
+    (TestingLogic.rawSemi_fixed_iff Top.top).mpr (.inr (.inr rfl))]
+
+theorem qnless_code_top_right {a y : Completion}
+    (hva : app (embed TESTCODE) a = I) (hy : app (embed CODE) y = TOP) :
+    app (app QNLESS a) y = TOP := by
+  rw [← qnless_code_invar a y, hy]
+  exact qnless_top_right (by rw [testcode_code, hva])
+
+theorem tran_qnless_top :
+    app (app (embed (Algebra.denote .c)) QNLESS) TOP =
+      Completion.comp (embed Behavior.div) (embed TESTCODE) := by
+  unfold QNLESS; generalize Semiset.sem .oracle = o
+  approximate_completion
+  rename_i i
+  apply Behavior.ext; intro x
+  have htr : ap (ap (ap (Algebra.denote .c) (ap qnlessWrap (i o).val)) Top.top) x =
+      ap (ap (ap qnlessWrap (i o).val) x) Top.top :=
+    Algebra.c_apply (D := Behavior) _ _ _
+  rw [htr, Behavior.comp_apply, qnlessWrap_apply, testcode_top_pure, Behavior.top_apply]
+  exact testcode_semi_top_eq_div x
+
+private theorem qnless_probe_eval (ta tb : HuffmanCode.CodeTerm S) (c : Term) :
+    app (app (app (app (embed qnlessProbe) (Semiset.sem .oracle))
+        (embed (PlotkinFlat.quote (Hstar.Oracle.HybridQLess.toTerm ta))))
+        (embed (PlotkinFlat.quote (Hstar.Oracle.HybridQLess.toTerm tb))))
+      (embed (PlotkinFlat.quote c)) =
+      QLess.verdict (ap (Algebra.denote c) ta.denote ≠ ⊥ ∧ ap (Algebra.denote c) tb.denote = ⊥) := by
+  have hred : app (app (app (app (embed qnlessProbe) (Semiset.sem .oracle))
+        (embed (PlotkinFlat.quote (Hstar.Oracle.HybridQLess.toTerm ta))))
+        (embed (PlotkinFlat.quote (Hstar.Oracle.HybridQLess.toTerm tb))))
+      (embed (PlotkinFlat.quote c)) =
+      app (QLess.QLESS (PlotkinFlat.quote .identity)
+            (PlotkinFlat.quote (.app .k (.app (termOf rawSemi) (.app c (Hstar.Oracle.HybridQLess.toTerm ta))))))
+          (QLess.QLESS (PlotkinFlat.quote (.app c (Hstar.Oracle.HybridQLess.toTerm tb)))
+            (PlotkinFlat.quote (.app .k (termOf (⊥ : Behavior))))) := by
+    have hq (t u : Term) : QLess.QLESS (PlotkinFlat.quote t) (PlotkinFlat.quote u) =
+        app (app (Semiset.sem .oracle) (embed (PlotkinFlat.quote t))) (embed (PlotkinFlat.quote u)) := by
+      change Semiset.sem (.app (.app .oracle (.const (PlotkinFlat.quote t))) (.const (PlotkinFlat.quote u))) = _
+      have hconst (b : Behavior) : Semiset.sem (.const b) = embed b := OTerm.osem_const b
+      rw [Semiset.sem_app, Semiset.sem_app, hconst, hconst]
+    rw [hq, hq]
+    generalize Semiset.sem .oracle = o
+    approximate_completion
+    rw [qnlessProbe_apply, Quoting.QAPP_quote, Quoting.QAPP_quote, Quoting.QAPP_quote, Quoting.QAPP_quote]
+  rw [hred, QLess.QLESS_eq, QLess.QLESS_eq, QLess.sem_const, QLess.sem_const]
+  have hdenA : (Algebra.denote (.app (termOf rawSemi) (.app c (Hstar.Oracle.HybridQLess.toTerm ta))) : Behavior) =
+      ap rawSemi (ap (Algebra.denote c) ta.denote) := by
+    change ap (Algebra.denote (termOf rawSemi)) (ap (Algebra.denote c) (Algebra.denote (Hstar.Oracle.HybridQLess.toTerm ta))) = _
+    rw [denote_termOf, Hstar.Oracle.HybridQLess.denote_toTerm]
+  have hdenB : (Algebra.denote (.app c (Hstar.Oracle.HybridQLess.toTerm tb)) : Behavior) =
+      ap (Algebra.denote c) tb.denote := by
+    change ap (Algebra.denote c) (Algebra.denote (Hstar.Oracle.HybridQLess.toTerm tb)) = _
+    rw [Hstar.Oracle.HybridQLess.denote_toTerm]
+  rw [hdenA, hdenB, denote_termOf]
+  have h1 : (I ≤ embed (ap rawSemi (ap (Algebra.denote c) ta.denote))) ↔
+      ap (Algebra.denote c) ta.denote ≠ ⊥ := by
+    rw [Completion.embed_le_iff]
+    constructor
+    · intro hle hbot
+      rw [hbot, (TestingLogic.rawSemi_fixed_iff ⊥).mpr (.inl rfl)] at hle
+      exact Plotkin.idB_ne_bot (le_bot_iff.mp hle)
+    · intro hne
+      rcases TestingLogic.isSemi_rawSemi (ap (Algebra.denote c) ta.denote) with hb | hi | ht
+      · exact absurd (le_bot_iff.mp ((TestingLogic.isClosure_rawSemi.extensive _).trans_eq hb)) hne
+      · rw [hi]
+      · rw [ht]; exact le_top
+  have h2 : (embed (ap (Algebra.denote c) tb.denote) ≤ BOT) ↔
+      ap (Algebra.denote c) tb.denote = ⊥ := by
+    rw [Completion.embed_le_iff, le_bot_iff]
+  rw [QLess.verdict, QLess.verdict, QLess.verdict]
+  by_cases ha : ap (Algebra.denote c) ta.denote ≠ ⊥ <;> by_cases hb : ap (Algebra.denote c) tb.denote = ⊥
+  · have h1' : I ≤ embed (ap rawSemi (ap (Algebra.denote c) ta.denote)) := h1.mpr ha
+    have h2' : embed (ap (Algebra.denote c) tb.denote) ≤ BOT := h2.mpr hb
+    rw [ite_eq_left h1', ite_eq_left h2', Completion.app_embed, Plotkin.id_app,
+      ite_eq_left ⟨ha, hb⟩]
+  · have h1' : I ≤ embed (ap rawSemi (ap (Algebra.denote c) ta.denote)) := h1.mpr ha
+    have h2' : ¬ embed (ap (Algebra.denote c) tb.denote) ≤ BOT := fun h => hb (h2.mp h)
+    rw [ite_eq_left h1', ite_eq_right h2', Completion.app_embed, Plotkin.id_app,
+      ite_eq_right fun h => hb h.2]
+  · have h1' : ¬ I ≤ embed (ap rawSemi (ap (Algebra.denote c) ta.denote)) := fun h => ha (h1.mp h)
+    simp [h1', ha, hb, Completion.app_embed, Behavior.bot_apply]
+  · have h1' : ¬ I ≤ embed (ap rawSemi (ap (Algebra.denote c) ta.denote)) := fun h => ha (h1.mp h)
+    simp [h1', ha, hb, Completion.app_embed, Behavior.bot_apply]
+
+theorem qnless_eval_canonical {a b : Completion}
+    (hca : app (embed CODE) a = a) (hva : app (embed TESTCODE) a = I)
+    (hcb : app (embed CODE) b = b) (hvb : app (embed TESTCODE) b = I) :
+    app (app QNLESS a) b = QLess.verdict (¬ app (embed EVAL) a ≤ app (embed EVAL) b) := by
+  obtain ⟨ta, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hca hva
+  obtain ⟨tb, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hcb hvb
+  rw [eval_val_eq, eval_val_eq, Completion.embed_le_iff]
+  let F : Completion := app (app (app (embed qnlessProbe) (Semiset.sem .oracle))
+    (embed (PlotkinFlat.quote (Hstar.Oracle.HybridQLess.toTerm ta))))
+    (embed (PlotkinFlat.quote (Hstar.Oracle.HybridQLess.toTerm tb)))
+  have hred : app (app QNLESS (embed ta.code)) (embed tb.code) =
+      app SEMI (app (embed enumPlotkin) F) := by
+    unfold QNLESS F
+    generalize Semiset.sem .oracle = o
+    approximate_completion
+    have hta_t : ap TESTCODE ta.code = Algebra.denote Term.identity :=
+      CompletedHuffmanGame.testcode_val_pure codeShapeL codeShapeR ta
+    have htb_t : ap TESTCODE tb.code = Algebra.denote Term.identity :=
+      CompletedHuffmanGame.testcode_val_pure codeShapeL codeShapeR tb
+    have hta_c : ap CODE ta.code = ta.code :=
+      CompletedHuffmanGame.cast_code codeShapeL codeShapeR ta
+    have htb_c : ap CODE tb.code = tb.code :=
+      CompletedHuffmanGame.cast_code codeShapeL codeShapeR tb
+    rw [qnlessWrap_apply, hta_t, htb_t, hta_c, htb_c,
+      Behavior.identity_apply, Behavior.identity_apply,
+      Hstar.Oracle.HybridQLess.toFree_code, Hstar.Oracle.HybridQLess.toFree_code]
+  rw [hred]
+  by_cases hle : ta.denote ≤ tb.denote
+  · rw [QLess.verdict, ite_eq_right (not_not.mpr hle)]
+    have hbot : app (embed enumPlotkin) F ≤ BOT := by
+      rw [enumPlotkin_le]; intro c
+      rw [qnless_probe_eval ta tb c, QLess.verdict, ite_eq_right]
+      rintro ⟨hne, hb⟩
+      exact hne (le_bot_iff.mp ((Behavior.app_mono le_rfl hle).trans_eq hb))
+    rw [le_antisymm hbot (Completion.embed_bot_le _), Completion.app_embed,
+      (TestingLogic.rawSemi_fixed_iff ⊥).mpr (.inl rfl)]
+  · rw [QLess.verdict, ite_eq_left hle]
+    have htop_le : app (embed enumPlotkin) F ≤ I := by
+      rw [enumPlotkin_le]; intro c
+      rw [qnless_probe_eval ta tb c, QLess.verdict]
+      split_ifs
+      · exact le_rfl
+      · exact Completion.embed_bot_le _
+    obtain ⟨c, hne, hb⟩ := exists_lhs_sep hle
+    have hi_le : I ≤ app (embed enumPlotkin) F := by
+      have hc := (enumPlotkin_le F (app (embed enumPlotkin) F)).mp le_rfl c
+      rw [qnless_probe_eval ta tb c, QLess.verdict, ite_eq_left ⟨hne, hb⟩] at hc
+      exact hc
+    rw [le_antisymm htop_le hi_le, Completion.app_embed,
+      (TestingLogic.rawSemi_fixed_iff _).mpr (.inr (.inl rfl))]
+
+theorem qnless_true {a b : Completion}
+    (hca : app (embed CODE) a = a) (hva : app (embed TESTCODE) a = I)
+    (hcb : app (embed CODE) b = b) (hvb : app (embed TESTCODE) b = I)
+    (hnle : ¬ app (embed EVAL) a ≤ app (embed EVAL) b) :
+    app (app QNLESS a) b = I := by
+  rw [qnless_eval_canonical hca hva hcb hvb, QLess.verdict, ite_eq_left hnle]
+
+theorem qnless_false {a b : Completion}
+    (hca : app (embed CODE) a = a) (hva : app (embed TESTCODE) a = I)
+    (hcb : app (embed CODE) b = b) (hvb : app (embed TESTCODE) b = I)
+    (hle : app (embed EVAL) a ≤ app (embed EVAL) b) :
+    app (app QNLESS a) b = BOT := by
+  rw [qnless_eval_canonical hca hva hcb hvb, QLess.verdict, ite_eq_right (not_not.mpr hle)]
+
+theorem qnless_le_identity {a b : Completion}
+    (hva : app (embed TESTCODE) a = I) (hvb : app (embed TESTCODE) b = I) :
+    app (app QNLESS a) b ≤ I := by
+  rw [← qnless_code_invar a b,
+    qnless_eval_canonical (code_idem a) (by rw [testcode_code, hva])
+      (code_idem b) (by rw [testcode_code, hvb]), QLess.verdict]
+  split_ifs
+  · exact Completion.embed_bot_le I
+  · exact le_refl I
+
+theorem qnless_irrefl {a : Completion} (hva : app (embed TESTCODE) a = I) :
+    app (app QNLESS a) a = BOT := by
+  rw [← qnless_code_invar a a]
+  exact qnless_false (code_idem a) (by rw [testcode_code, hva])
+    (code_idem a) (by rw [testcode_code, hva]) le_rfl
+
+theorem qnless_qbot_left {b : Completion} (hvb : app (embed TESTCODE) b = I) :
+    app (app QNLESS (embed QBOT)) b = BOT := by
+  rw [← qnless_code_invar (embed QBOT) b, code_qbot]
+  refine qnless_false code_qbot testcode_qbot (code_idem b) (by rw [testcode_code, hvb]) ?_
+  rw [eval_qbot]
+  exact Completion.embed_bot_le _
+
+theorem qnless_qtop_right {a : Completion} (hva : app (embed TESTCODE) a = I) :
+    app (app QNLESS a) (embed QTOP) = BOT := by
+  rw [← qnless_code_invar a (embed QTOP), code_qtop]
+  obtain ⟨ta, hta⟩ := canonical_code_of_valid hva
+  rw [hta]
+  refine qnless_false
+    (by rw [Completion.app_embed]; exact congrArg embed (CompletedHuffmanGame.cast_code codeShapeL codeShapeR ta))
+    (by rw [Completion.app_embed]; exact congrArg embed (CompletedHuffmanGame.testcode_val_pure codeShapeL codeShapeR ta))
+    code_qtop testcode_qtop ?_
+  rw [eval_qtop, eval_val_eq]
+  exact (Completion.embed_le_iff _ _).mpr le_top
+
+theorem qnless_qtop_qbot : app (app QNLESS (embed QTOP)) (embed QBOT) = I := by
+  refine qnless_true code_qtop testcode_qtop code_qbot testcode_qbot ?_
+  rw [eval_qtop, eval_qbot, Completion.embed_le_iff]
+  exact not_le_of_gt bot_lt_top
+
+theorem qless_qnless_disjoint {a b : Completion}
+    (hva : app (embed TESTCODE) a = I) (hvb : app (embed TESTCODE) b = I) :
+    app (app (app QLESS a) b) (app (app QNLESS a) b) = BOT := by
+  rw [← qless_code_invar a b, ← qnless_code_invar a b,
+    qless_eval_canonical (code_idem a) (by rw [testcode_code, hva])
+      (code_idem b) (by rw [testcode_code, hvb]),
+    qnless_eval_canonical (code_idem a) (by rw [testcode_code, hva])
+      (code_idem b) (by rw [testcode_code, hvb]), QLess.verdict, QLess.verdict]
+  by_cases h : app (embed EVAL) (app (embed CODE) a) ≤ app (embed EVAL) (app (embed CODE) b) <;>
+    simp [h, Completion.app_embed, Behavior.identity_apply, Behavior.bot_apply]
+
+theorem qless_qnless_total {a b : Completion}
+    (hva : app (embed TESTCODE) a = I) (hvb : app (embed TESTCODE) b = I) :
+    app (app QLESS a) b ⊔ app (app QNLESS a) b = I := by
+  rw [← qless_code_invar a b, ← qnless_code_invar a b,
+    qless_eval_canonical (code_idem a) (by rw [testcode_code, hva])
+      (code_idem b) (by rw [testcode_code, hvb]),
+    qnless_eval_canonical (code_idem a) (by rw [testcode_code, hva])
+      (code_idem b) (by rw [testcode_code, hvb]), QLess.verdict, QLess.verdict]
+  by_cases h : app (embed EVAL) (app (embed CODE) a) ≤ app (embed EVAL) (app (embed CODE) b)
+  · simp [h, sup_eq_left.mpr (Completion.embed_bot_le (embed Plotkin.idB))]
+  · simp [h, sup_eq_right.mpr (Completion.embed_bot_le (embed Plotkin.idB))]
 
 end Hstar.Pomagma.CompletedHybridOracle
