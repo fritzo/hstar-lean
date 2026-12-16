@@ -826,41 +826,31 @@ private theorem pureDet_pureNormal (t : Oracle.PureNormal 0) :
     PureDet (Code.ofTerm t.toBohm.compile) :=
   ((pureExpr_toExpr_pureNormal t).rename Fin.elim0).close.pureDet_ofTerm
 
-/-- Deterministic elements: embedded denotations of join-free, `TOP`-free combinatory codes. -/
+/-- Deterministic elements: below the embedded denotation of a join-free, `TOP`-free code. -/
 def Deterministic (x : Completion) : Prop :=
-  ∃ c : Code, PureDet c ∧ embed (Behavior.ofCode c) = x
+  ∃ c : Code, PureDet c ∧ x ≤ embed (Behavior.ofCode c)
 
-/-- Nondeterministic elements: sent to `TOP` by some deterministic combinatory context. -/
-def Nondeterministic (x : Completion) : Prop :=
-  ∃ c : Code, PureDet c ∧ app (embed (Behavior.ofCode c)) x = embed (Top.top : Behavior)
+theorem deterministic_s : Deterministic (embed (Algebra.denote .s)) := ⟨.s, .s, le_rfl⟩
 
-theorem deterministic_s : Deterministic (embed (Algebra.denote .s)) := ⟨.s, .s, rfl⟩
+theorem deterministic_k : Deterministic (embed (Algebra.denote .k)) := ⟨.k, .k, le_rfl⟩
 
-theorem deterministic_k : Deterministic (embed (Algebra.denote .k)) := ⟨.k, .k, rfl⟩
+theorem deterministic_bot : Deterministic (embed (Bot.bot : Behavior)) := ⟨.bot, .bot, le_rfl⟩
 
-theorem deterministic_bot : Deterministic (embed (Bot.bot : Behavior)) := ⟨.bot, .bot, rfl⟩
-
-theorem deterministic_app {f x : Completion} (hf : Deterministic f) (hx : Deterministic x) :
-    Deterministic (app f x) := by
-  rcases hf with ⟨cf, hcf, rfl⟩
-  rcases hx with ⟨cx, hcx, rfl⟩
-  exact ⟨.app cf cx, .app hcf hcx, (Completion.app_embed (Behavior.ofCode cf) (Behavior.ofCode cx)).symm⟩
+theorem deterministic_mono {x y : Completion} (hx : Deterministic x) (hle : y ≤ x) :
+    Deterministic y := by
+  rcases hx with ⟨c, hc, hxc⟩
+  exact ⟨c, hc, hle.trans hxc⟩
 
 theorem deterministic_not_top_le {x : Completion} (hx : Deterministic x) :
     ¬ embed (Top.top : Behavior) ≤ x := by
-  rcases hx with ⟨c, hc, rfl⟩
-  rw [Completion.embed_le_iff]
-  exact hc.not_top_le
+  rcases hx with ⟨c, hc, hxc⟩
+  intro htop
+  exact hc.not_top_le ((Completion.embed_le_iff _ _).mp (htop.trans hxc))
 
 theorem deterministic_of_isNormal {x : Completion} (hx : isNormal x) : Deterministic x := by
   rcases hx with ⟨xb, ⟨t, rfl⟩, rfl⟩
   refine ⟨Code.ofTerm t.toBohm.compile, pureDet_pureNormal t, ?_⟩
   rw [← Behavior.denote_eq, Bohm.denote_compile]
-  rfl
-
-theorem nondeterministic_top : Nondeterministic (embed (Top.top : Behavior)) := by
-  refine ⟨.app (.app .s .k) .k, .app (.app .s .k) .k, ?_⟩
-  rw [Completion.app_embed]
-  exact congrArg embed (Behavior.identity_apply (Top.top : Behavior))
+  exact le_rfl
 
 end Hstar.Pomagma.Completed

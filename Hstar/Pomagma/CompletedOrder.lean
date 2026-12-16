@@ -241,7 +241,15 @@ private theorem nondeterministic_j_pure :
     rw [hwi, Behavior.j_apply]
   exact hgoal.trans (embedding.injective htop)
 
-theorem nondeterministic_j : Nondeterministic (embed (Algebra.denote .j)) := by
+theorem deterministic_app {f x : Completion} (hf : Deterministic f) (hx : Deterministic x) :
+    Deterministic (app f x) := by
+  rcases hf with ⟨cf, hcf, hfc⟩
+  rcases hx with ⟨cx, hcx, hxc⟩
+  refine ⟨.app cf cx, .app hcf hcx, ?_⟩
+  exact (app_mono hfc hxc).trans (app_embed (Behavior.ofCode cf) (Behavior.ofCode cx)).le
+
+theorem not_deterministic_j : ¬ Deterministic (embed (Algebra.denote .j)) := by
+  rintro ⟨cj, hcj, hjle⟩
   let cF : Code := .app .k (Code.ofTerm .identity)
   let cWI : Code := .app (Code.ofTerm .w) (Code.ofTerm .identity)
   let cT : Code := .app (.app (Code.ofTerm .b) .k) cWI
@@ -253,60 +261,27 @@ theorem nondeterministic_j : Nondeterministic (embed (Algebra.denote .j)) := by
   have hcT : PureDet cT := .app (.app pureDet_ofTerm_b .k) hcWI
   have hcAppF : PureDet cAppF := .app (.app pureDet_ofTerm_c pureDet_ofTerm_identity) hcF
   have hcAppT : PureDet cAppT := .app (.app pureDet_ofTerm_c pureDet_ofTerm_identity) hcT
-  refine ⟨c, .app (.app pureDet_ofTerm_b hcWI) (.app (.app pureDet_ofTerm_b hcAppT) hcAppF), ?_⟩
-  rw [app_embed]
-  congr 1
-  have hb (f g x : Behavior) :
-      Behavior.app (Behavior.app (Behavior.app (Algebra.denote .b) f) g) x =
-        Behavior.app f (Behavior.app g x) := Behavior.b_eval f g x
-  have hof : Behavior.ofCode c =
-      Behavior.app (Behavior.app (Algebra.denote .b)
-        (Behavior.app (Algebra.denote .w) (Algebra.denote .identity)))
-        (Behavior.app (Behavior.app (Algebra.denote .b)
-          (Behavior.app (Behavior.app (Algebra.denote .c) (Algebra.denote .identity))
-            (Behavior.app (Behavior.app (Algebra.denote .b) (Algebra.denote .k))
-              (Behavior.app (Algebra.denote .w) (Algebra.denote .identity)))))
-          (Behavior.app (Behavior.app (Algebra.denote .c) (Algebra.denote .identity))
-            Behavior.falseSelector)) := by
-    simp only [c, cAppT, cAppF, cT, cWI, cF, ← Behavior.app_ofCode, ← Behavior.denote_eq]
-    rfl
-  rw [hof, hb, hb, Behavior.tran_apply, Behavior.identity_apply,
-    Behavior.tran_apply, Behavior.identity_apply]
-  exact nondeterministic_j_pure
-
-theorem nondeterministic_mono {x y : Completion} (hx : Nondeterministic x) (hle : x ≤ y) :
-    Nondeterministic y := by
-  rcases hx with ⟨c, hc, htop⟩
-  refine ⟨c, hc, le_antisymm (le_embed_top _) ?_⟩
-  rw [← htop]
-  exact app_mono le_rfl hle
-
-theorem nondeterministic_of_app_left {x y : Completion}
-    (hx : Deterministic x) (hxy : Nondeterministic (app x y)) : Nondeterministic y := by
-  rcases hx with ⟨cx, hcx, rfl⟩
-  rcases hxy with ⟨cd, hcd, htop⟩
-  refine ⟨.app (.app (Code.ofTerm .b) cd) cx, .app (.app pureDet_ofTerm_b hcd) hcx, ?_⟩
-  have hcomp : app (embed (Behavior.ofCode (.app (.app (Code.ofTerm .b) cd) cx))) y =
-      app (embed (Behavior.ofCode cd)) (app (embed (Behavior.ofCode cx)) y) := by
-    approximate_completion
-    simp only [← Behavior.app_ofCode, ← Behavior.denote_eq]
-    exact Behavior.b_eval _ _ _
-  rw [hcomp]
-  exact htop
-
-theorem nondeterministic_of_app_right {x y : Completion}
-    (hx : Deterministic x) (hxy : Nondeterministic (app y x)) : Nondeterministic y := by
-  rcases hx with ⟨cx, hcx, rfl⟩
-  rcases hxy with ⟨cd, hcd, htop⟩
-  refine ⟨.app (.app (Code.ofTerm .b) cd) (.app (.app (Code.ofTerm .c) (Code.ofTerm .identity)) cx),
-    .app (.app pureDet_ofTerm_b hcd) (.app (.app pureDet_ofTerm_c pureDet_ofTerm_identity) hcx), ?_⟩
-  have hcomp : app (embed (Behavior.ofCode
-      (.app (.app (Code.ofTerm .b) cd) (.app (.app (Code.ofTerm .c) (Code.ofTerm .identity)) cx)))) y =
-      app (embed (Behavior.ofCode cd)) (app y (embed (Behavior.ofCode cx))) := by
-    approximate_completion
-    simp only [← Behavior.app_ofCode, ← Behavior.denote_eq]
-    rw [Behavior.b_eval, Behavior.tran_apply, Behavior.identity_apply]
-  rw [hcomp]
-  exact htop
+  have hc : PureDet c := .app (.app pureDet_ofTerm_b hcWI) (.app (.app pureDet_ofTerm_b hcAppT) hcAppF)
+  have htop : app (embed (Behavior.ofCode c)) (embed (Algebra.denote .j)) = TOP := by
+    rw [app_embed]
+    congr 1
+    have hb (f g x : Behavior) :
+        Behavior.app (Behavior.app (Behavior.app (Algebra.denote .b) f) g) x =
+          Behavior.app f (Behavior.app g x) := Behavior.b_eval f g x
+    have hof : Behavior.ofCode c =
+        Behavior.app (Behavior.app (Algebra.denote .b)
+          (Behavior.app (Algebra.denote .w) (Algebra.denote .identity)))
+          (Behavior.app (Behavior.app (Algebra.denote .b)
+            (Behavior.app (Behavior.app (Algebra.denote .c) (Algebra.denote .identity))
+              (Behavior.app (Behavior.app (Algebra.denote .b) (Algebra.denote .k))
+                (Behavior.app (Algebra.denote .w) (Algebra.denote .identity)))))
+            (Behavior.app (Behavior.app (Algebra.denote .c) (Algebra.denote .identity))
+              Behavior.falseSelector)) := by
+      simp only [c, cAppT, cAppF, cT, cWI, cF, ← Behavior.app_ofCode, ← Behavior.denote_eq]
+      rfl
+    rw [hof, hb, hb, Behavior.tran_apply, Behavior.identity_apply,
+      Behavior.tran_apply, Behavior.identity_apply]
+    exact nondeterministic_j_pure
+  exact (deterministic_not_top_le (deterministic_app ⟨c, hc, le_rfl⟩ ⟨cj, hcj, hjle⟩)) htop.ge
 
 end Hstar.Pomagma.Completed

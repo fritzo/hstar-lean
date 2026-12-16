@@ -823,9 +823,12 @@ private theorem pureDet_ofTerm_identity' : Completed.PureDet (Code.ofTerm .ident
 
 theorem not_top_le_app_normals_of_deterministic {x : Completion} (hx : Completed.Deterministic x) :
     ¬ TOP ≤ app (embed NORMALS) x := by
-  rcases hx with ⟨cx, hcx, rfl⟩
+  rcases hx with ⟨cx, hcx, hxc⟩
+  intro htop
+  have hle : TOP ≤ app (embed NORMALS) (embed (Behavior.ofCode cx)) :=
+    htop.trans (Completion.app_mono le_rfl hxc)
   rw [Completion.app_embed, Completion.embed_le_iff, normals_eq_ikf,
-    Behavior.sup_app, Behavior.sup_app]
+    Behavior.sup_app, Behavior.sup_app] at hle
   let cI : Code := .app (Code.ofTerm .identity) cx
   let cK : Code := .app .k cx
   let cF : Code := .app (.app .k (Code.ofTerm .identity)) cx
@@ -847,19 +850,22 @@ theorem not_top_le_app_normals_of_deterministic {x : Completion} (hx : Completed
     have hF : Behavior.ofCode cF = Behavior.app Behavior.falseSelector (Behavior.ofCode cx) := by
       simp only [cF, ← Behavior.app_ofCode, ← Behavior.denote_eq]; rfl
     rw [hI, hK, hF, sup_assoc]
-  exact fun hle => Completed.PureDet.not_top_le_list hcs (hle.trans hfold)
+  exact Completed.PureDet.not_top_le_list hcs (hle.trans hfold)
 
 theorem not_top_le_tran_normals_of_deterministic {x : Completion} (hx : Completed.Deterministic x) :
     ¬ TOP ≤ app (app (embed (Algebra.denote .c)) (embed NORMALS)) x := by
-  rcases hx with ⟨cx, hcx, rfl⟩
-  rw [Completion.app_embed, Completion.app_embed, Completion.embed_le_iff, normals_eq_ikf]
+  rcases hx with ⟨cx, hcx, hxc⟩
+  intro htop
+  have hle : TOP ≤ app (app (embed (Algebra.denote .c)) (embed NORMALS)) (embed (Behavior.ofCode cx)) :=
+    htop.trans (Completion.app_mono le_rfl hxc)
+  rw [Completion.app_embed, Completion.app_embed, Completion.embed_le_iff, normals_eq_ikf] at hle
   have hc_sup (f g a : Behavior) :
       Behavior.app (Behavior.app (Algebra.denote .c) (f ⊔ g)) a =
         Behavior.app (Behavior.app (Algebra.denote .c) f) a ⊔
         Behavior.app (Behavior.app (Algebra.denote .c) g) a := by
     apply Behavior.ext; intro y
     rw [Behavior.sup_app, c_app, c_app, c_app, Behavior.sup_app, Behavior.sup_app]
-  rw [hc_sup, hc_sup]
+  rw [hc_sup, hc_sup] at hle
   let cI : Code := .app (.app (Code.ofTerm .c) (Code.ofTerm .identity)) cx
   let cK : Code := .app (.app (Code.ofTerm .c) .k) cx
   let cF : Code := .app (.app (Code.ofTerm .c) (.app .k (Code.ofTerm .identity))) cx
@@ -885,7 +891,7 @@ theorem not_top_le_tran_normals_of_deterministic {x : Completion} (hx : Complete
         Behavior.app (Behavior.app (Algebra.denote .c) Behavior.falseSelector) (Behavior.ofCode cx) := by
       simp only [cF, ← Behavior.app_ofCode, ← Behavior.denote_eq]; rfl
     rw [hI, hK, hF, sup_assoc]
-  exact fun hle => Completed.PureDet.not_top_le_list hcs (hle.trans hfold)
+  exact Completed.PureDet.not_top_le_list hcs (hle.trans hfold)
 
 theorem testcode_inr_j_top :
     app (embed TESTCODE) (app INR (embed (Algebra.denote .j))) = TOP := by
@@ -959,10 +965,6 @@ theorem testcode_inr_j_top :
               (Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode i)) ⊥)
               (Algebra.denote .identity) at h1'
           simpa only [Behavior.inr_apply, Behavior.identity_apply] using h1'
-        have hnd : Completed.Nondeterministic
-            (embed (Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode i)) :=
-          Completed.nondeterministic_mono Completed.nondeterministic_j
-            ((Completion.embed_le_iff _ _).mpr hle')
         have hdet : Completed.Deterministic
             (embed (Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode i)) := by
           have hnorm : Completed.isNormal
@@ -972,9 +974,8 @@ theorem testcode_inr_j_top :
             | ⟨1, _⟩ => ⟨_, ⟨.lam (.lam (.head 1 .nil)), rfl⟩, rfl⟩
             | ⟨2, _⟩ => ⟨_, ⟨.lam (.lam (.head 0 .nil)), rfl⟩, rfl⟩
           exact Completed.deterministic_of_isNormal hnorm
-        rcases hnd with ⟨c, hc, htop⟩
-        exact (Completed.deterministic_not_top_le
-          (Completed.deterministic_app ⟨c, hc, rfl⟩ hdet)) htop.ge
+        exact Completed.not_deterministic_j
+          (Completed.deterministic_mono hdet ((Completion.embed_le_iff _ _).mpr hle'))
   · exact htop
 
 private theorem b_app (f g x : Behavior) :
