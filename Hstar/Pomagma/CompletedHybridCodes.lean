@@ -720,6 +720,18 @@ theorem le_codes_of_fixed_valid {x : Completion}
     (hc : app (embed CODE) x = x) (hv : app (embed TESTCODE) x = I) : x ≤ embed CODES :=
   CompletedHuffmanGame.le_codes_of_fixed_valid codeShapeL codeShapeR hc hv
 
+theorem le_codes_of_testcode_eq_id {x : Completion} (hv : app (embed TESTCODE) x = I) :
+    x ≤ embed CODES := by
+  have hcx : app (embed CODE) (app (embed CODE) x) = app (embed CODE) x := by
+    approximate_completion
+    exact (HuffmanCode.data (root := codeShape) trivial).isClosure.idempotent _
+  have hvx : app (embed TESTCODE) (app (embed CODE) x) = I := by
+    rw [testcode_code, hv]
+  have hle : x ≤ app (embed CODE) x := by
+    approximate_completion
+    exact (HuffmanCode.data (root := codeShape) trivial).isClosure.extensive _
+  exact hle.trans (le_codes_of_fixed_valid hcx hvx)
+
 theorem not_top_le_normals : ¬ TOP ≤ embed NORMALS := by
   rw [Completion.embed_le_iff]
   exact Hstar.Oracle.BohmSeparation.not_top_le_ikfBasisJoin

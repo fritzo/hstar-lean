@@ -1181,6 +1181,95 @@ theorem qnless_qtop_qbot : app (app QNLESS (embed QTOP)) (embed QBOT) = I := by
   rw [eval_qtop, eval_qbot, Completion.embed_le_iff]
   exact not_le_of_gt bot_lt_top
 
+private theorem eq_tran_testcode_bot_of_pure {f : Completion}
+    (h : ∀ b : Behavior, app f (embed b) = embed (ap (ap TESTCODE b) ⊥)) :
+    f = app (app (embed (Algebra.denote .c)) (embed TESTCODE)) BOT := by
+  have htr (b : Behavior) :
+      ap (ap (ap (Algebra.denote .c) TESTCODE) ⊥) b = ap (ap TESTCODE b) ⊥ :=
+    Algebra.c_apply (D := Behavior) TESTCODE ⊥ b
+  rw [Completion.app_embed, Completion.app_embed]
+  apply Completion.ext_app; intro x
+  apply le_antisymm
+  · refine iSup_le fun a => iSup_le fun b => ?_
+    calc embed (ap a.val b.val) ≤ app f (embed b.val) := Completion.embed_app_le a.property le_rfl
+      _ = embed (ap (ap TESTCODE b.val) ⊥) := h b.val
+      _ = embed (ap (ap (ap (Algebra.denote .c) TESTCODE) ⊥) b.val) := by rw [htr]
+      _ ≤ app (embed (ap (ap (Algebra.denote .c) TESTCODE) ⊥)) x :=
+        Completion.embed_app_le le_rfl b.property
+  · refine iSup_le fun a => iSup_le fun b => ?_
+    have hle : ap a.val b.val ≤ ap (ap TESTCODE b.val) ⊥ :=
+      (Behavior.app_mono ((Completion.embed_le_iff _ _).mp a.property) le_rfl).trans_eq (htr b.val)
+    calc embed (ap a.val b.val) ≤ embed (ap (ap TESTCODE b.val) ⊥) :=
+          (Completion.embed_le_iff _ _).mpr hle
+      _ = app f (embed b.val) := (h b.val).symm
+      _ ≤ app f x := Completion.app_mono le_rfl b.property
+
+private theorem qnless_bot_of_testcode_bot {b : Behavior} (hb : ap TESTCODE b = ⊥)
+    (y : Completion) : app (app QNLESS (embed b)) y = BOT := by
+  unfold QNLESS; generalize Semiset.sem .oracle = o
+  approximate_completion
+  rw [qnlessWrap_apply, hb, Behavior.bot_apply]
+  exact (TestingLogic.rawSemi_fixed_iff ⊥).mpr (.inl rfl)
+
+private theorem qnless_top_of_testcode_top {b : Behavior} (hb : ap TESTCODE b = Top.top)
+    (y : Completion) : app (app QNLESS (embed b)) y = TOP := by
+  unfold QNLESS; generalize Semiset.sem .oracle = o
+  approximate_completion
+  rw [qnlessWrap_apply, hb, Behavior.top_apply]
+  exact (TestingLogic.rawSemi_fixed_iff Top.top).mpr (.inr (.inr rfl))
+
+theorem copy_qnless :
+    app (embed (Algebra.denote .w)) QNLESS =
+      app (app (embed (Algebra.denote .c)) (embed TESTCODE)) BOT := by
+  apply eq_tran_testcode_bot_of_pure; intro b
+  have hw : app (app (embed (Algebra.denote .w)) QNLESS) (embed b) =
+      app (app QNLESS (embed b)) (embed b) := by
+    generalize QNLESS = q
+    approximate_completion
+    exact Algebra.w_apply (D := Behavior) _ _
+  rw [hw]
+  rcases testcode_semi_cases b with h | h | h
+  · rw [h, Behavior.bot_apply, qnless_bot_of_testcode_bot h]
+  · rw [h, Behavior.identity_apply]
+    exact qnless_irrefl (by rw [Completion.app_embed, h])
+  · rw [h, Behavior.top_apply, qnless_top_of_testcode_top h]
+
+theorem qnless_qbot :
+    app QNLESS (embed QBOT) =
+      app (app (embed (Algebra.denote .c)) (embed TESTCODE)) BOT := by
+  apply eq_tran_testcode_bot_of_pure; intro b
+  have hqb : ap TESTCODE QBOT = Algebra.denote .identity := by
+    have h := testcode_qbot; rw [Completion.app_embed] at h; exact Completion.embedding.injective h
+  rcases testcode_semi_cases b with h | h | h
+  · rw [h, Behavior.bot_apply]
+    unfold QNLESS; generalize Semiset.sem .oracle = o
+    approximate_completion
+    rw [qnlessWrap_apply, hqb, h, Behavior.bot_apply, Behavior.identity_apply]
+    exact (TestingLogic.rawSemi_fixed_iff ⊥).mpr (.inl rfl)
+  · rw [h, Behavior.identity_apply]
+    exact qnless_qbot_left (by rw [Completion.app_embed, h])
+  · rw [h, Behavior.top_apply]
+    unfold QNLESS; generalize Semiset.sem .oracle = o
+    approximate_completion
+    rw [qnlessWrap_apply, hqb, h, Behavior.top_apply, Behavior.identity_apply]
+    exact (TestingLogic.rawSemi_fixed_iff Top.top).mpr (.inr (.inr rfl))
+
+theorem tran_qnless_qtop :
+    app (app (embed (Algebra.denote .c)) QNLESS) (embed QTOP) =
+      app (app (embed (Algebra.denote .c)) (embed TESTCODE)) BOT := by
+  apply eq_tran_testcode_bot_of_pure; intro b
+  have htr : app (app (app (embed (Algebra.denote .c)) QNLESS) (embed QTOP)) (embed b) =
+      app (app QNLESS (embed b)) (embed QTOP) := by
+    generalize QNLESS = q
+    approximate_completion
+    exact Algebra.c_apply (D := Behavior) _ _ _
+  rw [htr]
+  rcases testcode_semi_cases b with h | h | h
+  · rw [h, Behavior.bot_apply, qnless_bot_of_testcode_bot h]
+  · rw [h, Behavior.identity_apply]
+    exact qnless_qtop_right (by rw [Completion.app_embed, h])
+  · rw [h, Behavior.top_apply, qnless_top_of_testcode_top h]
+
 theorem qless_qnless_disjoint {a b : Completion}
     (hva : app (embed TESTCODE) a = I) (hvb : app (embed TESTCODE) b = I) :
     app (app (app QLESS a) b) (app (app QNLESS a) b) = BOT := by
