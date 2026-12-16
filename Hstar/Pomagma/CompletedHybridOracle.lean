@@ -1204,4 +1204,28 @@ theorem qless_qnless_total {a b : Completion}
   · simp [h, sup_eq_left.mpr (Completion.embed_bot_le (embed Plotkin.idB))]
   · simp [h, sup_eq_right.mpr (Completion.embed_bot_le (embed Plotkin.idB))]
 
+/-- Dual answer re-checking contraction: for any canonical code `m` denoting a `SEMI`
+verdict `≤ I`, `QNLESS m QBOT = EVAL m`. -/
+theorem qnless_recheck {m : Completion}
+    (hcm : app (embed CODE) m = m) (hvm : app (embed TESTCODE) m = I)
+    (hsemi : app SEMI (app (embed EVAL) m) = app (embed EVAL) m)
+    (hle : app (embed EVAL) m ≤ I) :
+    app (app QNLESS m) (embed QBOT) = app (embed EVAL) m := by
+  rw [qnless_eval_canonical hcm hvm code_qbot testcode_qbot, eval_qbot]
+  obtain ⟨tm, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hcm hvm
+  rw [eval_val_eq] at hsemi hle ⊢
+  rw [Completion.app_embed] at hsemi
+  have hsemi' : ap rawSemi tm.denote = tm.denote :=
+    le_antisymm ((Completion.embed_le_iff _ _).mp hsemi.le)
+      ((Completion.embed_le_iff _ _).mp hsemi.ge)
+  have hsm := (TestingLogic.rawSemi_fixed_iff tm.denote).mp hsemi'
+  rcases hsm with hbot | hid | htop
+  · rw [hbot, QLess.verdict, ite_eq_right (not_not.mpr le_rfl)]
+  · rw [hid, QLess.verdict, ite_eq_left]
+    intro h
+    exact Plotkin.idB_ne_bot (le_bot_iff.mp ((Completion.embed_le_iff _ _).mp h))
+  · rw [htop] at hle
+    exact (TestingLogic.Verdict.identity_ne_top
+      (le_antisymm le_top ((Completion.embed_le_iff _ _).mp hle))).elim
+
 end Hstar.Pomagma.CompletedHybridOracle
