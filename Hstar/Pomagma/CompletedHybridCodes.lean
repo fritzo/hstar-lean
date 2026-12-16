@@ -2,6 +2,7 @@ module
 
 public import Hstar.Pomagma.CompletedHuffmanGame
 import Hstar.Oracle.CompletedLimits
+import Hstar.Pomagma.CompletedOrder
 
 /-! # Completed axioms for the static 5-constructor hybrid Literal-Huffman code
 
@@ -132,6 +133,137 @@ theorem testcode_code (x : Completion) :
   CompletedHuffmanGame.testcode_code codeShapeL codeShapeR x
 theorem semi_testcode (x : Completion) : app SEMI (app (embed TESTCODE) x) = app (embed TESTCODE) x :=
   CompletedHuffmanGame.semi_testcode codeShapeL codeShapeR x
+
+private theorem c_app (f x y : Behavior) :
+    Behavior.app (Behavior.app (Behavior.app (Algebra.denote .c) f) x) y =
+      Behavior.app (Behavior.app f y) x :=
+  Algebra.c_apply (D := Behavior) f x y
+
+private theorem g1_g1_k_le_sumCast :
+    Behavior.app aConstructor
+      (Behavior.app GenericTypes.genStep1
+        (Behavior.app GenericTypes.genStep1 (Algebra.denote .k))) ≤
+      sumCast := by
+  have hcast := GenericTypes.castGen_genStep1 (GenericTypes.castGen_genStep1 GenericTypes.cast_ret)
+  have hbot : Behavior.app (Behavior.app aConstructor
+      (Behavior.app GenericTypes.genStep1
+        (Behavior.app GenericTypes.genStep1 (Algebra.denote .k)))) ⊥ = ⊥ :=
+    GenericTypes.castGen_strict hcast
+  apply Behavior.le_of_app_le; intro x
+  have hmono : Behavior.app (Behavior.app aConstructor
+      (Behavior.app GenericTypes.genStep1
+        (Behavior.app GenericTypes.genStep1 (Algebra.denote .k)))) x ≤
+      Behavior.app (Behavior.app aConstructor
+        (Behavior.app GenericTypes.genStep1
+          (Behavior.app GenericTypes.genStep1 (Algebra.denote .k))))
+        (Behavior.app sumCast x) :=
+    Behavior.app_mono le_rfl (sumCast_extensive x)
+  refine hmono.trans ?_
+  rcases (sumCast_fixed_iff _).mp (sumCast_idempotent x) with
+    h | ⟨a, h⟩ | ⟨a, h⟩ | h
+  · rw [h]; exact le_top
+  · rw [h]
+    exact (GenericTypes.fixes_g1_genArrow_inl GenericTypes.contra_kb a).le
+  · rw [h]
+    exact (GenericTypes.fixes_genArrow_g1_inr GenericTypes.contra_kb a).le
+  · rw [h, hbot]
+
+private theorem sumCast_le_shape_sum (l r : CodeShape) (t : Behavior) :
+    sumCast ≤ Behavior.app (HuffmanCode.layerOf (.sum l r)) t := by
+  apply Behavior.le_of_app_le; intro x
+  rw [HuffmanCode.layerOf_sum, TestingLogic.Testable.sumType]
+  exact (Behavior.app_mono le_rfl (intersection_extensive _ _ x)).trans (intersection_left _ _ x)
+
+private theorem shape_le_code (root : CodeShape) :
+    HuffmanCode.shape root ≤ HuffmanCode.CODE root := by
+  apply Behavior.le_of_app_le; intro x
+  rw [HuffmanCode.CODE]
+  exact (Behavior.app_mono le_rfl (intersection_extensive _ _ x)).trans (intersection_left _ _ x)
+
+theorem g1_g1_k_le_code :
+    app (embed aConstructor)
+      (app (embed GenericTypes.genStep1)
+        (app (embed GenericTypes.genStep1) K)) ≤ embed CODE := by
+  simp only [Completion.app_embed, Completion.embed_le_iff]
+  calc _ ≤ sumCast := g1_g1_k_le_sumCast
+    _ ≤ Behavior.app (HuffmanCode.layerOf codeShape) (HuffmanCode.shape codeShape) :=
+      sumCast_le_shape_sum codeShapeL codeShapeR _
+    _ = HuffmanCode.shape codeShape := (HuffmanCode.shape_unfold codeShape).symm
+    _ ≤ CODE := shape_le_code codeShape
+
+theorem tran_testcode_bot_le_code :
+    app (app (embed (Algebra.denote .c)) (embed TESTCODE)) BOT ≤ embed CODE := by
+  simp only [Completion.app_embed, Completion.embed_le_iff]
+  apply Behavior.le_of_app_le; intro x
+  rw [c_app, TESTCODE, HuffmanCode.TESTCODE, Behavior.comp_apply]
+  have hidem : Behavior.app CODE (Behavior.app CODE x) = Behavior.app CODE x :=
+    (HuffmanCode.data (root := codeShape) trivial).isClosure.idempotent x
+  exact ((HuffmanCode.cast_iff codeShape (Behavior.app CODE x)).mp hidem).2
+
+theorem comp_inl_g1_g1_k_le_comp_code_inl :
+    comp INL
+      (app (embed aConstructor)
+        (app (embed GenericTypes.genStep1)
+          (app (embed GenericTypes.genStep1) K))) ≤ comp (embed CODE) INL := by
+  simp only [Completion.app_embed, Completed.comp_embed, Completion.embed_le_iff]
+  apply Behavior.le_of_app_le; intro x
+  rw [Behavior.comp_apply, Behavior.comp_apply]
+  have h1 : Behavior.inl (Behavior.app sumCast x) ≤
+      Behavior.inl (Behavior.app (Behavior.app (HuffmanCode.layerOf codeShapeL) (HuffmanCode.shape codeShape)) x) :=
+    Behavior.app_mono le_rfl (Behavior.app_mono (sumCast_le_shape_sum _ _ _) le_rfl)
+  have h2 : Behavior.inl (Behavior.app (Behavior.app (HuffmanCode.layerOf codeShapeL) (HuffmanCode.shape codeShape)) x) =
+      Behavior.app (TestingLogic.Testable.sumMap
+        (Behavior.app (HuffmanCode.layerOf codeShapeL) (HuffmanCode.shape codeShape))
+        (Behavior.app (HuffmanCode.layerOf codeShapeR) (HuffmanCode.shape codeShape)))
+        (Behavior.inl x) := by
+    rw [TestingLogic.Testable.sumMap_apply, Behavior.inl_apply]
+    exact (Algebra.b_apply (D := Behavior) _ _ _).symm
+  have h3 : Behavior.app (TestingLogic.Testable.sumMap
+        (Behavior.app (HuffmanCode.layerOf codeShapeL) (HuffmanCode.shape codeShape))
+        (Behavior.app (HuffmanCode.layerOf codeShapeR) (HuffmanCode.shape codeShape)))
+        (Behavior.inl x) ≤
+      Behavior.app (HuffmanCode.shape codeShape) (Behavior.inl x) := by
+    conv_rhs => rw [HuffmanCode.shape_unfold, codeShape, HuffmanCode.layerOf_sum, TestingLogic.Testable.sumType]
+    exact (Behavior.app_mono le_rfl (intersection_extensive _ _ (Behavior.inl x))).trans
+      (intersection_right _ _ (Behavior.inl x))
+  exact (Behavior.app_mono le_rfl (Behavior.app_mono g1_g1_k_le_sumCast le_rfl)).trans
+    (h1.trans ((h2 ▸ h3).trans (Behavior.app_mono (shape_le_code codeShape) le_rfl)))
+
+private theorem eval_unfold_tran_pure :
+    EVAL = Behavior.app (Behavior.app (Algebra.denote .c)
+      (Behavior.app (Behavior.app (Algebra.denote .c) (Algebra.denote .identity))
+        (Algebra.comp EVAL (Algebra.denote .inl))))
+      (Algebra.denote .identity) := by
+  have heL : Algebra.comp EVAL (Algebra.denote .inl) =
+      Behavior.app (HuffmanCode.evalOf codeShapeL) EVAL := by
+    apply Behavior.ext; intro y
+    rw [Behavior.comp_apply, EVAL, HuffmanCode.eval_unfold]
+    change Behavior.app (Behavior.app (HuffmanCode.evalOf (.sum codeShapeL codeShapeR)) EVAL)
+        (Behavior.inl y) = _
+    rw [HuffmanCode.evalOf_sum, Behavior.inl_apply]
+  apply Behavior.ext; intro x
+  rw [c_app, c_app, Behavior.identity_apply, heL, EVAL, HuffmanCode.eval_unfold]
+  change Behavior.app (Behavior.app (HuffmanCode.evalOf (.sum codeShapeL codeShapeR)) EVAL) x = _
+  rw [HuffmanCode.evalOf_sum]
+  have heR : Behavior.app (HuffmanCode.evalOf codeShapeR) EVAL = Algebra.denote .identity := by
+    apply Behavior.ext; intro y
+    rw [codeShapeR, HuffmanCode.evalOf_literal, Behavior.identity_apply]
+  rw [heR]
+
+theorem eval_unfold_tran :
+    embed EVAL =
+      app (app (embed (Algebra.denote .c))
+        (app (app (embed (Algebra.denote .c)) I)
+          (comp (embed EVAL) INL))) I := by
+  simp only [Completion.app_embed, Completed.comp_embed]
+  exact congrArg embed eval_unfold_tran_pure
+
+theorem additive_eval : Completed.additive (embed EVAL) := by
+  intro x y
+  approximate_completion
+  rw [eval_unfold_tran_pure, c_app, c_app, c_app, c_app, c_app, c_app,
+    Behavior.identity_apply, Behavior.identity_apply, Behavior.identity_apply,
+    Behavior.sup_app, Behavior.sup_app]
 
 theorem eval_inr_literal (x : Completion) : app (embed EVAL) (app INR x) = x :=
   CompletedHuffmanGame.eval_inr_literal codeShapeL 3 Hstar.Oracle.BohmSeparation.ikfLiteralBasis x

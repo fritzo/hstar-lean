@@ -1676,6 +1676,47 @@ theorem isNormal_antichain {x y : Behavior} (hx : IsNormal x) (hy : IsNormal y) 
       have h0 : levelEnv A 0 = Fin.elim0 := funext fun i => Fin.elim0 i
       rw [h0]; exact hle) Fin.elim0
 
+private theorem denote_apply_replicate_bot {n : Nat} : (t : PureNormal n) →
+    applyList (t.denote (fun _ => ⊥)) (List.replicate t.lamCount ⊥) = ⊥
+  | .lam body => by
+    simp only [lamCount, List.replicate_succ, applyList, denote_lam_apply]
+    have h : Fin.cases (⊥ : Behavior) (fun _ : Fin n => (⊥ : Behavior)) = fun _ => ⊥ :=
+      funext fun i => Fin.cases rfl (fun _ => rfl) i
+    rw [h]
+    exact denote_apply_replicate_bot body
+  | .head v xs => by
+    simp only [lamCount, List.replicate_zero, denote_head, applyList_bot]
+
+private theorem denote_apply_replicate_top {n : Nat} : (t : PureNormal n) →
+    applyList (t.denote (fun _ => Top.top)) (List.replicate t.lamCount Top.top) = Top.top
+  | .lam body => by
+    simp only [lamCount, List.replicate_succ, applyList, denote_lam_apply]
+    have h : Fin.cases (Top.top : Behavior) (fun _ : Fin n => (Top.top : Behavior)) =
+        fun _ => Top.top :=
+      funext fun i => Fin.cases rfl (fun _ => rfl) i
+    rw [h]
+    exact denote_apply_replicate_top body
+  | .head v xs => by
+    simp only [lamCount, List.replicate_zero, denote_head, applyList_top]
+
+/-- No closed pure beta-normal form equals `⊤`. -/
+theorem isNormal_not_top_le {x : Behavior} (hx : IsNormal x) : ¬ (Top.top : Behavior) ≤ x := by
+  rcases hx with ⟨t, rfl⟩
+  intro hle
+  have h1 := applyList_mono hle (List.replicate t.lamCount (⊥ : Behavior))
+  have h0 : (Fin.elim0 : Fin 0 → Behavior) = fun _ => ⊥ := funext fun i => Fin.elim0 i
+  rw [applyList_top, h0, denote_apply_replicate_bot] at h1
+  exact Behavior.bot_ne_top (le_bot_iff.mp h1).symm
+
+/-- No closed pure beta-normal form equals `⊥`. -/
+theorem isNormal_not_le_bot {x : Behavior} (hx : IsNormal x) : ¬ x ≤ (⊥ : Behavior) := by
+  rcases hx with ⟨t, rfl⟩
+  intro hle
+  have h1 := applyList_mono hle (List.replicate t.lamCount (Top.top : Behavior))
+  have h0 : (Fin.elim0 : Fin 0 → Behavior) = fun _ => Top.top := funext fun i => Fin.elim0 i
+  rw [applyList_bot, h0, denote_apply_replicate_top] at h1
+  exact Behavior.bot_ne_top (le_bot_iff.mp h1).symm
+
 end PureNormal
 
 end Hstar.Oracle

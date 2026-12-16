@@ -534,4 +534,16 @@ theorem isNormal_antichain {x y : Completion} (hx : isNormal x) (hy : isNormal y
   exact congrArg embed
     (Oracle.PureNormal.isNormal_antichain hnx hny ((Completion.embed_le_iff _ _).mp hle))
 
+theorem isNormal_not_top_le {x : Completion} (hx : isNormal x) :
+    ¬ embed (Top.top : Behavior) ≤ x := by
+  rcases hx with ⟨xb, hnx, rfl⟩
+  intro hle
+  exact Oracle.PureNormal.isNormal_not_top_le hnx ((Completion.embed_le_iff _ _).mp hle)
+
+theorem isNormal_not_le_bot {x : Completion} (hx : isNormal x) :
+    ¬ x ≤ embed (Bot.bot : Behavior) := by
+  rcases hx with ⟨xb, hnx, rfl⟩
+  intro hle
+  exact Oracle.PureNormal.isNormal_not_le_bot hnx ((Completion.embed_le_iff _ _).mp hle)
+
 end Hstar.Pomagma.Completed
