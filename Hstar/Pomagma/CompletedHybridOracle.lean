@@ -2,6 +2,7 @@ module
 
 public import Hstar.Oracle.HybridQLess
 public import Hstar.Pomagma.CompletedHybridCodes
+import Hstar.Oracle.CompletedClosure
 import Hstar.Oracle.CompletedLimits
 
 /-! # Completed OLESS and QLESS axioms on static hybrid Literal-Huffman codes
@@ -172,23 +173,189 @@ theorem qless_code_invar (x y : Completion) :
   rw [qlessWrap_apply, qlessWrap_apply, code_idem_pure, code_idem_pure,
     testcode_code_pure, testcode_code_pure]
 
+private theorem shape_qapp_ge (x y : Behavior) :
+    ap (ap QAPP (ap (HuffmanCode.shape S) x)) (ap (HuffmanCode.shape S) y) ≤
+      ap (HuffmanCode.shape S) (ap (ap QAPP x) y) := by
+  have hq : ∀ u v : Behavior, ap (ap QAPP u) v = Behavior.inl (Behavior.inr (Algebra.pair u v)) := by
+    intro u v
+    have h := CompletedHybridCodes.qapp_apply (embed u) (embed v)
+    simp only [Completion.app_embed] at h
+    exact (Completion.embed_le_iff _ _).mp h.le |>.antisymm ((Completion.embed_le_iff _ _).mp h.ge)
+  rw [hq, hq]
+  set c := ap (HuffmanCode.shape S) (Behavior.inl (Behavior.inr (Algebra.pair x y)))
+  have hle : Behavior.inl (Behavior.inr (Algebra.pair x y)) ≤ c :=
+    (HuffmanCode.shape_closure S).extensive _
+  have hfix : ap (HuffmanCode.shape S) c = c := (HuffmanCode.shape_closure S).idempotent _
+  have hfix1 : ap (Hstar.TestingLogic.Testable.sumType (ap (HuffmanCode.layerOf codeShapeL) (HuffmanCode.shape S))
+      (ap (HuffmanCode.layerOf codeShapeR) (HuffmanCode.shape S))) c = c := by
+    rwa [HuffmanCode.shape_unfold S, HuffmanCode.layerOf_sum] at hfix
+  rcases (Hstar.TestingLogic.Testable.sumType_fixed_iff (HuffmanCode.layerOf_isClosure _ _)
+      (HuffmanCode.layerOf_isClosure _ _)).mp hfix1 with hc | hc | ⟨c1, hc, hc1⟩ | ⟨c1, hc, _⟩
+  · rw [hc]; exact le_top
+  · rw [hc] at hle
+    have htop := Behavior.app_mono (Behavior.app_mono hle
+      (le_refl (ap (Algebra.denote Term.k) (Top.top : Behavior)))) (le_refl ⊥)
+    simp only [Behavior.inl_apply, Behavior.bot_apply, Behavior.k_apply] at htop
+    exact (not_le_of_gt bot_lt_top htop).elim
+  · rw [hc] at hle ⊢
+    have hle1 : Behavior.inr (Algebra.pair x y) ≤ c1 := by
+      have := Behavior.app_mono (Behavior.app_mono hle (le_refl (Algebra.denote Term.identity))) (le_refl ⊥)
+      simpa only [Behavior.inl_apply, Behavior.identity_apply] using this
+    rw [codeShapeL, HuffmanCode.layerOf_sum] at hc1
+    rcases (Hstar.TestingLogic.Testable.sumType_fixed_iff (HuffmanCode.layerOf_isClosure _ _)
+        (HuffmanCode.layerOf_isClosure _ _)).mp hc1 with rfl | rfl | ⟨_, rfl, _⟩ | ⟨c2, rfl, hc2⟩
+    · exact Behavior.app_mono le_rfl le_top
+    · have htop := Behavior.app_mono (Behavior.app_mono hle1 (le_refl ⊥))
+        (le_refl (ap (Algebra.denote Term.k) (Top.top : Behavior)))
+      simp only [Behavior.inr_apply, Behavior.bot_apply, Behavior.k_apply] at htop
+      exact (not_le_of_gt bot_lt_top htop).elim
+    · have htop := Behavior.app_mono (Behavior.app_mono hle1 (le_refl ⊥))
+        (le_refl (ap (Algebra.denote Term.k) (Top.top : Behavior)))
+      simp only [Behavior.inr_apply, Behavior.inl_apply, Behavior.bot_apply, Behavior.k_apply] at htop
+      exact (not_le_of_gt bot_lt_top htop).elim
+    · have hle2 : Algebra.pair x y ≤ c2 := by
+        have := Behavior.app_mono (Behavior.app_mono hle1 (le_refl ⊥)) (le_refl (Algebra.denote Term.identity))
+        simpa only [Behavior.inr_apply, Behavior.identity_apply] using this
+      rw [HuffmanCode.layerOf_bin] at hc2
+      rcases (Hstar.TestingLogic.Testable.prodType_fixed_iff (HuffmanCode.shape_closure S)
+          (HuffmanCode.shape_closure S)).mp hc2 with rfl | ⟨x', y', rfl, hx', hy'⟩
+      · exact Behavior.app_mono le_rfl (Behavior.app_mono le_rfl le_top)
+      · have hx : x ≤ x' := by
+          have := Behavior.app_mono hle2 (le_refl (Algebra.denote Term.k))
+          rwa [Behavior.pair_k_apply, Behavior.pair_k_apply] at this
+        have hy : y ≤ y' := by
+          have := Behavior.app_mono hle2 (le_refl Behavior.falseSelector)
+          rwa [Behavior.pair_false_apply, Behavior.pair_false_apply] at this
+        have hsx : ap (HuffmanCode.shape S) x ≤ x' := by
+          calc ap (HuffmanCode.shape S) x ≤ ap (HuffmanCode.shape S) x' :=
+                Behavior.app_mono le_rfl hx
+            _ = x' := hx'
+        have hsy : ap (HuffmanCode.shape S) y ≤ y' := by
+          calc ap (HuffmanCode.shape S) y ≤ ap (HuffmanCode.shape S) y' :=
+                Behavior.app_mono le_rfl hy
+            _ = y' := hy'
+        exact Behavior.app_mono le_rfl (Behavior.app_mono le_rfl
+          (Behavior.app_mono (Behavior.app_mono le_rfl hsx) hsy))
+  · rw [hc] at hle
+    have htop := Behavior.app_mono (Behavior.app_mono hle
+      (le_refl (ap (Algebra.denote Term.k) (Top.top : Behavior)))) (le_refl ⊥)
+    simp only [Behavior.inl_apply, Behavior.inr_apply, Behavior.bot_apply, Behavior.k_apply] at htop
+    exact (not_le_of_gt bot_lt_top htop).elim
+
+private theorem code_qapp_inr_k {b : Completion} (hvb : app (embed TESTCODE) b = I) :
+    app (embed CODE) (app (app (embed QAPP) (app INR K)) b) =
+      app (app (embed QAPP) (app INR K)) (app (embed CODE) b) := by
+  obtain ⟨tb, htb⟩ := canonical_code_of_valid hvb
+  have hkm : app (app (embed QAPP) (app INR K)) (embed tb.code) =
+      embed (valQApp valK tb).code := by
+    rw [Completion.app_embed, Completion.app_embed, Completion.app_embed, valQApp_code, valK_code]
+    rfl
+  have hle : app (embed CODE) (app (app (embed QAPP) (app INR K)) b) ≤
+      app (app (embed QAPP) (app INR K)) (app (embed CODE) b) := by
+    have h1 : b ≤ app (embed CODE) b := by
+      approximate_completion
+      exact (HuffmanCode.data (root := S) trivial).isClosure.extensive _
+    have h2 : app (embed CODE) (app (app (embed QAPP) (app INR K)) (app (embed CODE) b)) =
+        app (app (embed QAPP) (app INR K)) (app (embed CODE) b) := by
+      rw [htb, hkm, Completion.app_embed]
+      exact congrArg embed (CompletedHuffmanGame.cast_code codeShapeL codeShapeR (valQApp valK tb))
+    calc app (embed CODE) (app (app (embed QAPP) (app INR K)) b)
+        ≤ app (embed CODE) (app (app (embed QAPP) (app INR K)) (app (embed CODE) b)) :=
+          Completion.app_mono le_rfl (Completion.app_mono le_rfl h1)
+      _ = app (app (embed QAPP) (app INR K)) (app (embed CODE) b) := h2
+  have hcode_eq : embed CODE = app (embed (Algebra.denote Term.closure))
+      (embed (HuffmanCode.shape S) ⊔ embed (HuffmanCode.reject S)) := by
+    rw [← Completion.embed_sup, Completion.app_embed]
+    rfl
+  have hshape_le_code : ∀ z : Completion, app (embed (HuffmanCode.shape S)) z ≤ app (embed CODE) z := by
+    intro z
+    rw [hcode_eq]
+    calc app (embed (HuffmanCode.shape S)) z
+        ≤ app (embed (HuffmanCode.shape S) ⊔ embed (HuffmanCode.reject S)) z :=
+          Completion.app_mono le_sup_left le_rfl
+      _ ≤ app (embed (HuffmanCode.shape S) ⊔ embed (HuffmanCode.reject S))
+            (app (app (embed (Algebra.denote Term.closure))
+              (embed (HuffmanCode.shape S) ⊔ embed (HuffmanCode.reject S))) z) :=
+          Completion.app_mono le_rfl (Completion.le_closure _ _)
+      _ ≤ app (app (embed (Algebra.denote Term.closure))
+            (embed (HuffmanCode.shape S) ⊔ embed (HuffmanCode.reject S))) z :=
+          Completion.map_closure_le _ _
+  have hshape_eq : app (embed (HuffmanCode.shape S)) b = app (embed CODE) b := by
+    have h1 : app (embed (HuffmanCode.shape S)) b ≤ app (embed CODE) b := hshape_le_code b
+    have h2 : app (embed CODE) b ≤ app (embed (HuffmanCode.shape S)) b := by
+      have htest_le : app (embed (HuffmanCode.test S)) (app (embed (HuffmanCode.shape S)) b) ≤ I := by
+        calc app (embed (HuffmanCode.test S)) (app (embed (HuffmanCode.shape S)) b)
+            ≤ app (embed (HuffmanCode.test S)) (app (embed CODE) b) :=
+              Completion.app_mono le_rfl h1
+          _ = app (embed TESTCODE) b := by
+              approximate_completion
+              rw [TESTCODE, HuffmanCode.TESTCODE, codeShape, Behavior.comp_apply]
+              rfl
+          _ = I := hvb
+      have hfix_code : app (embed CODE) (app (embed (HuffmanCode.shape S)) b) =
+          app (embed (HuffmanCode.shape S)) b := by
+        have hbot : app (app (embed (HuffmanCode.test S)) (app (embed (HuffmanCode.shape S)) b)) BOT ≤
+            app (embed (HuffmanCode.shape S)) b := by
+          calc app (app (embed (HuffmanCode.test S)) (app (embed (HuffmanCode.shape S)) b)) BOT
+              ≤ app I BOT := Completion.app_mono htest_le le_rfl
+            _ = BOT := by approximate_completion; exact Behavior.identity_apply _
+            _ ≤ app (embed (HuffmanCode.shape S)) b := Completion.embed_bot_le _
+        have hrej : app (embed (HuffmanCode.reject S)) (app (embed (HuffmanCode.shape S)) b) ≤
+            app (embed (HuffmanCode.shape S)) b := by
+          have : app (embed (HuffmanCode.reject S)) (app (embed (HuffmanCode.shape S)) b) =
+              app (app (embed (HuffmanCode.test S)) (app (embed (HuffmanCode.shape S)) b)) BOT := by
+            approximate_completion
+            unfold HuffmanCode.reject
+            beta
+          rwa [this]
+        have hsh_idem : app (embed (HuffmanCode.shape S)) (app (embed (HuffmanCode.shape S)) b) =
+            app (embed (HuffmanCode.shape S)) b := by
+          approximate_completion
+          exact (HuffmanCode.shape_closure S).idempotent _
+        rw [hcode_eq]
+        exact Completion.closure_fixed (by
+          have hsup : app (embed (HuffmanCode.shape S) ⊔ embed (HuffmanCode.reject S))
+              (app (embed (HuffmanCode.shape S)) b) =
+              app (embed (HuffmanCode.shape S)) (app (embed (HuffmanCode.shape S)) b) ⊔
+              app (embed (HuffmanCode.reject S)) (app (embed (HuffmanCode.shape S)) b) := by
+            approximate_completion
+            exact Behavior.sup_app _ _ _
+          rw [hsup]
+          exact sup_le hsh_idem.le hrej)
+      calc app (embed CODE) b
+          ≤ app (embed CODE) (app (embed (HuffmanCode.shape S)) b) :=
+            Completion.app_mono le_rfl (by approximate_completion; exact (HuffmanCode.shape_closure S).extensive _)
+        _ = app (embed (HuffmanCode.shape S)) b := hfix_code
+    exact le_antisymm h1 h2
+  have hge : app (app (embed QAPP) (app INR K)) (app (embed CODE) b) ≤
+      app (embed CODE) (app (app (embed QAPP) (app INR K)) b) := by
+    have hk_shape : app (embed (HuffmanCode.shape S)) (app INR K) = app INR K := by
+      have hk_code : app (embed CODE) (app INR K) = app INR K := by
+        have hkv : app INR K = embed valK.code := by
+          rw [Completion.app_embed]
+          exact congrArg embed valK_code.symm
+        rw [hkv, Completion.app_embed]
+        exact congrArg embed (CompletedHuffmanGame.cast_code codeShapeL codeShapeR valK)
+      have h1 : app (embed (HuffmanCode.shape S)) (app INR K) ≤ app INR K :=
+        (hshape_le_code _).trans hk_code.le
+      exact le_antisymm h1 (by approximate_completion; exact (HuffmanCode.shape_closure S).extensive _)
+    calc app (app (embed QAPP) (app INR K)) (app (embed CODE) b)
+        = app (app (embed QAPP) (app (embed (HuffmanCode.shape S)) (app INR K)))
+            (app (embed (HuffmanCode.shape S)) b) := by rw [hk_shape, hshape_eq]
+      _ ≤ app (embed (HuffmanCode.shape S)) (app (app (embed QAPP) (app INR K)) b) := by
+            approximate_completion
+            exact shape_qapp_ge _ _
+      _ ≤ app (embed CODE) (app (app (embed QAPP) (app INR K)) b) :=
+            hshape_le_code _
+  exact le_antisymm hle hge
+
 theorem qless_eq_oless {a b : Completion}
-    (hva : app (embed TESTCODE) a = I)
-    (hcb : app (embed CODE) b = b) (hvb : app (embed TESTCODE) b = I) :
+    (hva : app (embed TESTCODE) a = I) (hvb : app (embed TESTCODE) b = I) :
     app (app QLESS a) b =
       app (app OLESS a) (app (app (embed QAPP) (app INR K)) b) := by
   obtain ⟨ta, hta_eq⟩ := canonical_code_of_valid hva
-  obtain ⟨tb, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hcb hvb
-  rw [← qless_code_invar a (embed tb.code), ← oless_code_invar a _, hta_eq, hcb]
-  have hkm_code : app (embed CODE) (app (app (embed QAPP) (app INR K)) (embed tb.code)) =
-      app (app (embed QAPP) (app INR K)) (embed tb.code) := by
-    have hkm : app (app (embed QAPP) (app INR K)) (embed tb.code) =
-        embed (valQApp valK tb).code := by
-      rw [Completion.app_embed, Completion.app_embed, Completion.app_embed, valQApp_code, valK_code]
-      rfl
-    rw [hkm, Completion.app_embed]
-    exact congrArg embed (CompletedHuffmanGame.cast_code codeShapeL codeShapeR (valQApp valK tb))
-  rw [hkm_code]
+  obtain ⟨tb, htb_eq⟩ := canonical_code_of_valid hvb
+  rw [← qless_code_invar a b, ← oless_code_invar a _, code_qapp_inr_k hvb, hta_eq, htb_eq]
   have h1 : app (app QLESS (embed ta.code)) (embed tb.code) =
       app SEMI (app (app OLESS (embed ta.code))
         (app (app (embed QAPP) (app INR K)) (embed tb.code))) := by
@@ -359,7 +526,7 @@ theorem qless_eval_canonical {a b : Completion}
     app (app QLESS a) b = QLess.verdict (app (embed EVAL) a ≤ app (embed EVAL) b) := by
   obtain ⟨ta, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hca hva
   obtain ⟨tb, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hcb hvb
-  rw [qless_eq_oless hva hcb hvb]
+  rw [qless_eq_oless hva hvb]
   have hkm : app (app (embed QAPP) (app INR K)) (embed tb.code) =
       embed (valQApp valK tb).code := by
     rw [Completion.app_embed, Completion.app_embed, Completion.app_embed, valQApp_code, valK_code]
