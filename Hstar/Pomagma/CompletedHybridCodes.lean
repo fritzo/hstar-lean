@@ -678,6 +678,37 @@ theorem testcode_qjoin {x y : Completion}
   rw [Completion.app_embed, Completion.app_embed, qjoin_pure]
   exact CompletedHuffmanGame.testcode_val codeShapeL codeShapeR (valQJoin t u)
 
+/-- Canonical valid code: fixed by `CODE` and accepted by `TESTCODE`. -/
+def IsCode (x : Completion) : Prop :=
+  app (embed CODE) x = x ∧ app (embed TESTCODE) x = I
+
+theorem code_idem (x : Completion) :
+    app (embed CODE) (app (embed CODE) x) = app (embed CODE) x := by
+  approximate_completion
+  exact (HuffmanCode.data (root := codeShape) trivial).isClosure.idempotent _
+
+theorem isCode_code {x : Completion} (hx : app (embed TESTCODE) x = I) :
+    IsCode (app (embed CODE) x) :=
+  ⟨code_idem x, (testcode_code x).trans hx⟩
+
+theorem isCode_inr_literal {x : Completion} (hx : IsLiteral x) :
+    IsCode (app INR x) :=
+  ⟨code_inr_literal hx, testcode_inr_literal hx⟩
+
+theorem isCode_qbot : IsCode (embed QBOT) :=
+  ⟨code_qbot, testcode_qbot⟩
+
+theorem isCode_qtop : IsCode (embed QTOP) :=
+  ⟨code_qtop, testcode_qtop⟩
+
+theorem isCode_qapp {x y : Completion} (hx : IsCode x) (hy : IsCode y) :
+    IsCode (app (app (embed QAPP) x) y) :=
+  ⟨code_qapp hx.1 hx.2 hy.1 hy.2, testcode_qapp hx.1 hx.2 hy.1 hy.2⟩
+
+theorem isCode_qjoin {x y : Completion} (hx : IsCode x) (hy : IsCode y) :
+    IsCode (app (app (embed QJOIN) x) y) :=
+  ⟨code_qjoin hx.1 hx.2 hy.1 hy.2, testcode_qjoin hx.1 hx.2 hy.1 hy.2⟩
+
 /-! ## `CODES` and `NORMALS` upper-bound laws -/
 
 theorem le_normals_of_literal {x : Completion} (hx : IsLiteral x) : x ≤ embed NORMALS :=
