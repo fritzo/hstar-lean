@@ -1380,6 +1380,604 @@ theorem comp_code_qjoin_top : comp (embed CODE) (app (embed QJOIN) TOP) = TOP :=
   rw [Behavior.comp_apply, Behavior.top_apply, qjoin_pure]
   exact code_qjoin_top_left x
 
+theorem code_inl_inl_top : app (embed CODE) (app INL (app INL TOP)) = TOP := by
+  simp only [Completion.app_embed]
+  congr 1
+  apply le_antisymm le_top
+  have htest : Behavior.app (HuffmanCode.test codeShape) (Behavior.inl (Behavior.inl Top.top)) = Top.top := by
+    rw [HuffmanCode.test_apply, codeShape, HuffmanCode.visitOf_sum,
+      TestingLogic.Testable.branchTest_inl (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+      codeShapeL, HuffmanCode.visitOf_sum,
+      TestingLogic.Testable.branchTest_inl (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+      HuffmanCode.visitOf_sum, TestingLogic.Testable.branchTest_top]
+  have hext : Behavior.inl (Behavior.inl Top.top) ≤ Behavior.app CODE (Behavior.inl (Behavior.inl Top.top)) :=
+    (HuffmanCode.data (root := codeShape) trivial).isClosure.extensive _
+  have hidem : Behavior.app CODE (Behavior.app CODE (Behavior.inl (Behavior.inl Top.top))) =
+      Behavior.app CODE (Behavior.inl (Behavior.inl Top.top)) :=
+    (HuffmanCode.data (root := codeShape) trivial).isClosure.idempotent _
+  have hcast := ((HuffmanCode.cast_iff codeShape _).mp hidem).2
+  calc Top.top = Behavior.app Top.top (⊥ : Behavior) := (Behavior.top_apply _).symm
+    _ = Behavior.app (Behavior.app (HuffmanCode.test codeShape) (Behavior.inl (Behavior.inl Top.top))) ⊥ := by
+        rw [htest]
+    _ ≤ Behavior.app (Behavior.app (HuffmanCode.test codeShape)
+          (Behavior.app CODE (Behavior.inl (Behavior.inl Top.top)))) ⊥ :=
+        Behavior.app_mono (Behavior.app_mono le_rfl hext) le_rfl
+    _ ≤ _ := hcast
+
+theorem code_inr_j_top : app (embed CODE) (app INR (embed (Algebra.denote .j))) = TOP := by
+  have htc : Behavior.app TESTCODE (Behavior.inr (Algebra.denote .j)) = Top.top := by
+    have h := testcode_inr_j_top
+    simp only [Completion.app_embed] at h
+    exact Completion.embedding.injective h
+  simp only [Completion.app_embed]
+  congr 1
+  apply le_antisymm le_top
+  have hidem : Behavior.app CODE (Behavior.app CODE (Behavior.inr (Algebra.denote .j))) =
+      Behavior.app CODE (Behavior.inr (Algebra.denote .j)) :=
+    (HuffmanCode.data (root := codeShape) trivial).isClosure.idempotent _
+  have hcast := ((HuffmanCode.cast_iff codeShape _).mp hidem).2
+  rw [TESTCODE, HuffmanCode.TESTCODE, Behavior.comp_apply] at htc
+  calc Top.top = Behavior.app Top.top (⊥ : Behavior) := (Behavior.top_apply _).symm
+    _ = Behavior.app (Behavior.app (HuffmanCode.test codeShape)
+          (Behavior.app CODE (Behavior.inr (Algebra.denote .j)))) ⊥ := by rw [htc]
+    _ ≤ _ := hcast
+
+private theorem code_qapp_top_of_code_top_left {a b : Behavior}
+    (ha : Behavior.app CODE a = Top.top) :
+    Behavior.app CODE (Behavior.app (Behavior.app QAPP a) b) = Top.top := by
+  rw [qapp_pure]
+  let z : Behavior := Behavior.app CODE (Behavior.inl (Behavior.inr (Algebra.pair a b)))
+  have hidem : Behavior.app CODE z = z :=
+    (HuffmanCode.data (root := codeShape) trivial).isClosure.idempotent _
+  have hcast := (HuffmanCode.cast_iff codeShape z).mp hidem
+  have hext : Behavior.inl (Behavior.inr (Algebra.pair a b)) ≤ z :=
+    (HuffmanCode.data (root := codeShape) trivial).isClosure.extensive _
+  have hsh : Behavior.app (Behavior.app (HuffmanCode.layerOf codeShape) (HuffmanCode.shape codeShape)) z = z := by
+    rw [← HuffmanCode.shape_unfold]; exact hcast.1
+  rw [codeShape, HuffmanCode.layerOf_sum] at hsh
+  rcases (TestingLogic.Testable.sumType_fixed_iff
+      (HuffmanCode.layerOf_isClosure _ _) (HuffmanCode.layerOf_isClosure _ _)).mp hsh with
+    htop | hbot | ⟨zL, hz, hzL⟩ | ⟨zR, hz, _⟩
+  · exact htop
+  · exfalso
+    rw [hbot] at hext
+    have h1 := Behavior.app_mono (Behavior.app_mono hext (le_refl (Behavior.app (Algebra.denote .k) Top.top)))
+      (le_refl (⊥ : Behavior))
+    rw [Behavior.inl_apply, Behavior.k_apply, Behavior.bot_apply, Behavior.bot_apply] at h1
+    exact Behavior.bot_ne_top (le_bot_iff.mp h1).symm
+  · change z = Top.top
+    rw [hz] at hext hcast ⊢
+    have hleL : Behavior.inr (Algebra.pair a b) ≤ zL := by
+      have h1 := Behavior.app_mono (Behavior.app_mono hext (le_refl (Algebra.denote .identity))) (le_refl (⊥ : Behavior))
+      simpa only [Behavior.inl_apply, Behavior.identity_apply] using h1
+    rw [codeShapeL, HuffmanCode.layerOf_sum] at hzL
+    rcases (TestingLogic.Testable.sumType_fixed_iff
+        (HuffmanCode.layerOf_isClosure _ _) (HuffmanCode.layerOf_isClosure _ _)).mp hzL with
+      rfl | rfl | ⟨_, rfl, _⟩ | ⟨zP, rfl, hzP⟩
+    · apply le_antisymm le_top
+      have htest : Behavior.app (HuffmanCode.test codeShape) (Behavior.inl Top.top) = Top.top := by
+        rw [HuffmanCode.test_apply, codeShape, HuffmanCode.visitOf_sum,
+          TestingLogic.Testable.branchTest_inl (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+          codeShapeL, HuffmanCode.visitOf_sum, TestingLogic.Testable.branchTest_top]
+      calc Top.top = Behavior.app Top.top (⊥ : Behavior) := (Behavior.top_apply _).symm
+        _ = Behavior.app (Behavior.app (HuffmanCode.test codeShape) (Behavior.inl Top.top)) ⊥ := by rw [htest]
+        _ ≤ _ := hcast.2
+    · exfalso
+      have h1 := Behavior.app_mono (Behavior.app_mono hleL (le_refl (⊥ : Behavior)))
+        (le_refl (Behavior.app (Algebra.denote .k) Top.top))
+      rw [Behavior.inr_apply, Behavior.k_apply, Behavior.bot_apply, Behavior.bot_apply] at h1
+      exact Behavior.bot_ne_top (le_bot_iff.mp h1).symm
+    · exfalso
+      have h1 := Behavior.app_mono (Behavior.app_mono hleL (le_refl (⊥ : Behavior)))
+        (le_refl (Behavior.app (Algebra.denote .k) Top.top))
+      rw [Behavior.inr_apply, Behavior.k_apply, Behavior.inl_apply, Behavior.bot_apply] at h1
+      exact Behavior.bot_ne_top (le_bot_iff.mp h1).symm
+    · have hleP : Algebra.pair a b ≤ zP := by
+        have h1 := Behavior.app_mono (Behavior.app_mono hleL (le_refl (⊥ : Behavior)))
+          (le_refl (Algebra.denote .identity))
+        simpa only [Behavior.inr_apply, Behavior.identity_apply] using h1
+      rw [HuffmanCode.layerOf_bin] at hzP
+      rcases (TestingLogic.Testable.prodType_fixed_iff
+          (HuffmanCode.shape_closure _) (HuffmanCode.shape_closure _)).mp hzP with
+        rfl | ⟨u, v, rfl, hu, hv⟩
+      · apply le_antisymm le_top
+        have htest : Behavior.app (HuffmanCode.test codeShape) (Behavior.inl (Behavior.inr Top.top)) = Top.top := by
+          have htt : Behavior.app (HuffmanCode.test codeShape) Top.top = Top.top :=
+            HuffmanCode.test_top (root := codeShape) trivial
+          rw [HuffmanCode.test_apply, codeShape, HuffmanCode.visitOf_sum,
+            TestingLogic.Testable.branchTest_inl (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+            codeShapeL, HuffmanCode.visitOf_sum,
+            TestingLogic.Testable.branchTest_inr (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+            HuffmanCode.visitOf_bin,
+            ← codeShapeL, ← codeShape,
+            TestingLogic.Testable.prodTest_top_of htt htt]
+        calc Top.top = Behavior.app Top.top (⊥ : Behavior) := (Behavior.top_apply _).symm
+          _ = Behavior.app (Behavior.app (HuffmanCode.test codeShape) (Behavior.inl (Behavior.inr Top.top))) ⊥ := by
+              rw [htest]
+          _ ≤ _ := hcast.2
+      · have hau : a ≤ u := by
+          have h1 := Behavior.app_mono hleP (le_refl (Algebra.denote .k))
+          simpa only [Behavior.pair_k_apply] using h1
+        have htu_semi := (HuffmanCode.isTest codeShape).isSemi u
+        have htu : Behavior.app (HuffmanCode.test codeShape) u = Top.top := by
+          rcases htu_semi with hbot | hid | htop
+          · exfalso
+            have hcu : Behavior.app CODE u = u :=
+              (HuffmanCode.cast_iff codeShape u).mpr ⟨hu, by rw [hbot, Behavior.bot_apply]; exact _root_.bot_le⟩
+            have htop_u : Top.top ≤ u := by rw [← ha, ← hcu]; exact Behavior.app_mono le_rfl hau
+            have htop_t := Behavior.app_mono (le_refl (HuffmanCode.test codeShape)) htop_u
+            rw [HuffmanCode.test_top (root := codeShape) trivial, hbot] at htop_t
+            exact Behavior.bot_ne_top (le_bot_iff.mp htop_t).symm
+          · exfalso
+            have hcu : Behavior.app CODE u = u :=
+              (HuffmanCode.cast_iff codeShape u).mpr ⟨hu, by rw [hid, Behavior.identity_apply]; exact _root_.bot_le⟩
+            have htop_u : Top.top ≤ u := by rw [← ha, ← hcu]; exact Behavior.app_mono le_rfl hau
+            have htop_t := Behavior.app_mono (le_refl (HuffmanCode.test codeShape)) htop_u
+            rw [HuffmanCode.test_top (root := codeShape) trivial, hid] at htop_t
+            exact Completed.deterministic_not_top_le
+              (Completed.deterministic_of_isNormal (Completed.isNormal_of_isNormalOp Completed.isNormalOp_identity))
+              ((Completion.embed_le_iff _ _).mpr htop_t)
+          · exact htop
+        apply le_antisymm le_top
+        have htest : Behavior.app (HuffmanCode.test codeShape) (Behavior.inl (Behavior.inr (Algebra.pair u v))) = Top.top := by
+          rw [HuffmanCode.test_apply, codeShape, HuffmanCode.visitOf_sum,
+            TestingLogic.Testable.branchTest_inl (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+            codeShapeL, HuffmanCode.visitOf_sum,
+            TestingLogic.Testable.branchTest_inr (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+            HuffmanCode.visitOf_bin,
+            TestingLogic.Testable.prodTest, TestingLogic.testAnd_apply,
+            TestingLogic.Testable.fieldTest_apply, Behavior.pair_k_apply,
+            ← codeShapeL, ← codeShape, htu, Behavior.top_apply, top_sup_eq]
+        calc Top.top = Behavior.app Top.top (⊥ : Behavior) := (Behavior.top_apply _).symm
+          _ = Behavior.app (Behavior.app (HuffmanCode.test codeShape)
+                (Behavior.inl (Behavior.inr (Algebra.pair u v)))) ⊥ := by rw [htest]
+          _ ≤ _ := hcast.2
+  · exfalso
+    rw [hz] at hext
+    have h1 := Behavior.app_mono (Behavior.app_mono hext (le_refl (Behavior.app (Algebra.denote .k) Top.top)))
+      (le_refl (⊥ : Behavior))
+    rw [Behavior.inl_apply, Behavior.k_apply, Behavior.inr_apply, Behavior.bot_apply] at h1
+    exact Behavior.bot_ne_top (le_bot_iff.mp h1).symm
+
+private theorem code_qapp_top_of_code_top_right {a b : Behavior}
+    (hb : Behavior.app CODE b = Top.top) :
+    Behavior.app CODE (Behavior.app (Behavior.app QAPP a) b) = Top.top := by
+  rw [qapp_pure]
+  let z : Behavior := Behavior.app CODE (Behavior.inl (Behavior.inr (Algebra.pair a b)))
+  have hidem : Behavior.app CODE z = z :=
+    (HuffmanCode.data (root := codeShape) trivial).isClosure.idempotent _
+  have hcast := (HuffmanCode.cast_iff codeShape z).mp hidem
+  have hext : Behavior.inl (Behavior.inr (Algebra.pair a b)) ≤ z :=
+    (HuffmanCode.data (root := codeShape) trivial).isClosure.extensive _
+  have hsh : Behavior.app (Behavior.app (HuffmanCode.layerOf codeShape) (HuffmanCode.shape codeShape)) z = z := by
+    rw [← HuffmanCode.shape_unfold]; exact hcast.1
+  rw [codeShape, HuffmanCode.layerOf_sum] at hsh
+  rcases (TestingLogic.Testable.sumType_fixed_iff
+      (HuffmanCode.layerOf_isClosure _ _) (HuffmanCode.layerOf_isClosure _ _)).mp hsh with
+    htop | hbot | ⟨zL, hz, hzL⟩ | ⟨zR, hz, _⟩
+  · exact htop
+  · exfalso
+    rw [hbot] at hext
+    have h1 := Behavior.app_mono (Behavior.app_mono hext (le_refl (Behavior.app (Algebra.denote .k) Top.top)))
+      (le_refl (⊥ : Behavior))
+    rw [Behavior.inl_apply, Behavior.k_apply, Behavior.bot_apply, Behavior.bot_apply] at h1
+    exact Behavior.bot_ne_top (le_bot_iff.mp h1).symm
+  · change z = Top.top
+    rw [hz] at hext hcast ⊢
+    have hleL : Behavior.inr (Algebra.pair a b) ≤ zL := by
+      have h1 := Behavior.app_mono (Behavior.app_mono hext (le_refl (Algebra.denote .identity))) (le_refl (⊥ : Behavior))
+      simpa only [Behavior.inl_apply, Behavior.identity_apply] using h1
+    rw [codeShapeL, HuffmanCode.layerOf_sum] at hzL
+    rcases (TestingLogic.Testable.sumType_fixed_iff
+        (HuffmanCode.layerOf_isClosure _ _) (HuffmanCode.layerOf_isClosure _ _)).mp hzL with
+      rfl | rfl | ⟨_, rfl, _⟩ | ⟨zP, rfl, hzP⟩
+    · apply le_antisymm le_top
+      have htest : Behavior.app (HuffmanCode.test codeShape) (Behavior.inl Top.top) = Top.top := by
+        rw [HuffmanCode.test_apply, codeShape, HuffmanCode.visitOf_sum,
+          TestingLogic.Testable.branchTest_inl (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+          codeShapeL, HuffmanCode.visitOf_sum, TestingLogic.Testable.branchTest_top]
+      calc Top.top = Behavior.app Top.top (⊥ : Behavior) := (Behavior.top_apply _).symm
+        _ = Behavior.app (Behavior.app (HuffmanCode.test codeShape) (Behavior.inl Top.top)) ⊥ := by rw [htest]
+        _ ≤ _ := hcast.2
+    · exfalso
+      have h1 := Behavior.app_mono (Behavior.app_mono hleL (le_refl (⊥ : Behavior)))
+        (le_refl (Behavior.app (Algebra.denote .k) Top.top))
+      rw [Behavior.inr_apply, Behavior.k_apply, Behavior.bot_apply, Behavior.bot_apply] at h1
+      exact Behavior.bot_ne_top (le_bot_iff.mp h1).symm
+    · exfalso
+      have h1 := Behavior.app_mono (Behavior.app_mono hleL (le_refl (⊥ : Behavior)))
+        (le_refl (Behavior.app (Algebra.denote .k) Top.top))
+      rw [Behavior.inr_apply, Behavior.k_apply, Behavior.inl_apply, Behavior.bot_apply] at h1
+      exact Behavior.bot_ne_top (le_bot_iff.mp h1).symm
+    · have hleP : Algebra.pair a b ≤ zP := by
+        have h1 := Behavior.app_mono (Behavior.app_mono hleL (le_refl (⊥ : Behavior)))
+          (le_refl (Algebra.denote .identity))
+        simpa only [Behavior.inr_apply, Behavior.identity_apply] using h1
+      rw [HuffmanCode.layerOf_bin] at hzP
+      rcases (TestingLogic.Testable.prodType_fixed_iff
+          (HuffmanCode.shape_closure _) (HuffmanCode.shape_closure _)).mp hzP with
+        rfl | ⟨u, v, rfl, hu, hv⟩
+      · apply le_antisymm le_top
+        have htest : Behavior.app (HuffmanCode.test codeShape) (Behavior.inl (Behavior.inr Top.top)) = Top.top := by
+          have htt : Behavior.app (HuffmanCode.test codeShape) Top.top = Top.top :=
+            HuffmanCode.test_top (root := codeShape) trivial
+          rw [HuffmanCode.test_apply, codeShape, HuffmanCode.visitOf_sum,
+            TestingLogic.Testable.branchTest_inl (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+            codeShapeL, HuffmanCode.visitOf_sum,
+            TestingLogic.Testable.branchTest_inr (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+            HuffmanCode.visitOf_bin,
+            ← codeShapeL, ← codeShape,
+            TestingLogic.Testable.prodTest_top_of htt htt]
+        calc Top.top = Behavior.app Top.top (⊥ : Behavior) := (Behavior.top_apply _).symm
+          _ = Behavior.app (Behavior.app (HuffmanCode.test codeShape) (Behavior.inl (Behavior.inr Top.top))) ⊥ := by
+              rw [htest]
+          _ ≤ _ := hcast.2
+      · have hbv : b ≤ v := by
+          have h1 := Behavior.app_mono hleP (le_refl Behavior.falseSelector)
+          simpa only [Behavior.pair_false_apply] using h1
+        have htv_semi := (HuffmanCode.isTest codeShape).isSemi v
+        have htv : Behavior.app (HuffmanCode.test codeShape) v = Top.top := by
+          rcases htv_semi with hbot | hid | htop
+          · exfalso
+            have hcv : Behavior.app CODE v = v :=
+              (HuffmanCode.cast_iff codeShape v).mpr ⟨hv, by rw [hbot, Behavior.bot_apply]; exact _root_.bot_le⟩
+            have htop_v : Top.top ≤ v := by rw [← hb, ← hcv]; exact Behavior.app_mono le_rfl hbv
+            have htop_t := Behavior.app_mono (le_refl (HuffmanCode.test codeShape)) htop_v
+            rw [HuffmanCode.test_top (root := codeShape) trivial, hbot] at htop_t
+            exact Behavior.bot_ne_top (le_bot_iff.mp htop_t).symm
+          · exfalso
+            have hcv : Behavior.app CODE v = v :=
+              (HuffmanCode.cast_iff codeShape v).mpr ⟨hv, by rw [hid, Behavior.identity_apply]; exact _root_.bot_le⟩
+            have htop_v : Top.top ≤ v := by rw [← hb, ← hcv]; exact Behavior.app_mono le_rfl hbv
+            have htop_t := Behavior.app_mono (le_refl (HuffmanCode.test codeShape)) htop_v
+            rw [HuffmanCode.test_top (root := codeShape) trivial, hid] at htop_t
+            exact Completed.deterministic_not_top_le
+              (Completed.deterministic_of_isNormal (Completed.isNormal_of_isNormalOp Completed.isNormalOp_identity))
+              ((Completion.embed_le_iff _ _).mpr htop_t)
+          · exact htop
+        apply le_antisymm le_top
+        have htest : Behavior.app (HuffmanCode.test codeShape) (Behavior.inl (Behavior.inr (Algebra.pair u v))) = Top.top := by
+          rw [HuffmanCode.test_apply, codeShape, HuffmanCode.visitOf_sum,
+            TestingLogic.Testable.branchTest_inl (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+            codeShapeL, HuffmanCode.visitOf_sum,
+            TestingLogic.Testable.branchTest_inr (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+            HuffmanCode.visitOf_bin,
+            TestingLogic.Testable.prodTest, TestingLogic.testAnd_apply,
+            TestingLogic.Testable.fieldTest_apply, TestingLogic.Testable.fieldTest_apply,
+            Behavior.pair_false_apply,
+            ← codeShapeL, ← codeShape, htv, Behavior.top_apply, sup_top_eq]
+        calc Top.top = Behavior.app Top.top (⊥ : Behavior) := (Behavior.top_apply _).symm
+          _ = Behavior.app (Behavior.app (HuffmanCode.test codeShape)
+                (Behavior.inl (Behavior.inr (Algebra.pair u v)))) ⊥ := by rw [htest]
+          _ ≤ _ := hcast.2
+  · exfalso
+    rw [hz] at hext
+    have h1 := Behavior.app_mono (Behavior.app_mono hext (le_refl (Behavior.app (Algebra.denote .k) Top.top)))
+      (le_refl (⊥ : Behavior))
+    rw [Behavior.inl_apply, Behavior.k_apply, Behavior.inr_apply, Behavior.bot_apply] at h1
+    exact Behavior.bot_ne_top (le_bot_iff.mp h1).symm
+
+private theorem testcode_bot_le_code_qapp_left (a b : Behavior) :
+    Behavior.app (Behavior.app TESTCODE a) ⊥ ≤
+      Behavior.app CODE (Behavior.app (Behavior.app QAPP a) b) := by
+  have hsemi : Behavior.app rawSemi (Behavior.app TESTCODE a) = Behavior.app TESTCODE a := by
+    have h := semi_testcode (embed a)
+    simp only [Completion.app_embed] at h
+    exact Completion.embedding.injective h
+  rcases (TestingLogic.rawSemi_fixed_iff _).mp hsemi with hbot | hid | htop
+  · rw [hbot, Behavior.bot_apply]; exact _root_.bot_le
+  · rw [hid, Behavior.identity_apply]; exact _root_.bot_le
+  · rw [htop, Behavior.top_apply]
+    have hca : Behavior.app CODE a = Top.top := by
+      have hidem : Behavior.app CODE (Behavior.app CODE a) = Behavior.app CODE a :=
+        (HuffmanCode.data (root := codeShape) trivial).isClosure.idempotent a
+      have hcast := ((HuffmanCode.cast_iff codeShape _).mp hidem).2
+      rw [TESTCODE, HuffmanCode.TESTCODE, Behavior.comp_apply] at htop
+      refine le_antisymm le_top ?_
+      calc Top.top = Behavior.app Top.top (⊥ : Behavior) := (Behavior.top_apply _).symm
+        _ = Behavior.app (Behavior.app (HuffmanCode.test codeShape) (Behavior.app CODE a)) ⊥ := by rw [htop]
+        _ ≤ _ := hcast
+    exact (code_qapp_top_of_code_top_left hca).ge
+
+private theorem testcode_bot_le_code_qapp_right (a b : Behavior) :
+    Behavior.app (Behavior.app TESTCODE b) ⊥ ≤
+      Behavior.app CODE (Behavior.app (Behavior.app QAPP a) b) := by
+  have hsemi : Behavior.app rawSemi (Behavior.app TESTCODE b) = Behavior.app TESTCODE b := by
+    have h := semi_testcode (embed b)
+    simp only [Completion.app_embed] at h
+    exact Completion.embedding.injective h
+  rcases (TestingLogic.rawSemi_fixed_iff _).mp hsemi with hbot | hid | htop
+  · rw [hbot, Behavior.bot_apply]; exact _root_.bot_le
+  · rw [hid, Behavior.identity_apply]; exact _root_.bot_le
+  · rw [htop, Behavior.top_apply]
+    have hcb : Behavior.app CODE b = Top.top := by
+      have hidem : Behavior.app CODE (Behavior.app CODE b) = Behavior.app CODE b :=
+        (HuffmanCode.data (root := codeShape) trivial).isClosure.idempotent b
+      have hcast := ((HuffmanCode.cast_iff codeShape _).mp hidem).2
+      rw [TESTCODE, HuffmanCode.TESTCODE, Behavior.comp_apply] at htop
+      refine le_antisymm le_top ?_
+      calc Top.top = Behavior.app Top.top (⊥ : Behavior) := (Behavior.top_apply _).symm
+        _ = Behavior.app (Behavior.app (HuffmanCode.test codeShape) (Behavior.app CODE b)) ⊥ := by rw [htop]
+        _ ≤ _ := hcast
+    exact (code_qapp_top_of_code_top_right hcb).ge
+
+theorem comp_code_app_qapp_eq_top {x : Completion} (hx : app (embed CODE) x = TOP) :
+    comp (embed CODE) (app (embed QAPP) x) = TOP := by
+  apply Completion.ext_app; intro y
+  rw [Completion.comp_apply, Completion.top_apply]
+  apply le_antisymm (Completion.le_embed_top _)
+  have hle : app (app (embed TESTCODE) x) BOT ≤ app (embed CODE) (app (app (embed QAPP) x) y) := by
+    approximate_completion
+    exact testcode_bot_le_code_qapp_left _ _
+  have htc : app (embed TESTCODE) x = TOP := by
+    rw [← testcode_code, hx, testcode_top]
+  rw [htc, Completion.top_apply] at hle
+  exact hle
+
+theorem comp_code_tran_qapp_eq_top {x : Completion} (hx : app (embed CODE) x = TOP) :
+    comp (embed CODE) (app (app (embed (Algebra.denote .c)) (embed QAPP)) x) = TOP := by
+  apply Completion.ext_app; intro y
+  rw [Completion.comp_apply, Completion.top_apply]
+  apply le_antisymm (Completion.le_embed_top _)
+  have hle : app (app (embed TESTCODE) x) BOT ≤
+      app (embed CODE) (app (app (app (embed (Algebra.denote .c)) (embed QAPP)) x) y) := by
+    approximate_completion
+    rw [c_app]
+    exact testcode_bot_le_code_qapp_right _ _
+  have htc : app (embed TESTCODE) x = TOP := by
+    rw [← testcode_code, hx, testcode_top]
+  rw [htc, Completion.top_apply] at hle
+  exact hle
+
+private theorem code_qjoin_top_of_code_top {a b : Behavior}
+    (h : Behavior.app CODE a = Top.top ∨ Behavior.app CODE b = Top.top) :
+    Behavior.app CODE (Behavior.app (Behavior.app QJOIN a) b) = Top.top := by
+  rw [qjoin_pure]
+  let z : Behavior := Behavior.app CODE (Behavior.inl (Behavior.inl (Behavior.inr (Algebra.pair a b))))
+  have hidem : Behavior.app CODE z = z :=
+    (HuffmanCode.data (root := codeShape) trivial).isClosure.idempotent _
+  have hcast := (HuffmanCode.cast_iff codeShape z).mp hidem
+  have hext : Behavior.inl (Behavior.inl (Behavior.inr (Algebra.pair a b))) ≤ z :=
+    (HuffmanCode.data (root := codeShape) trivial).isClosure.extensive _
+  have hsh : Behavior.app (Behavior.app (HuffmanCode.layerOf codeShape) (HuffmanCode.shape codeShape)) z = z := by
+    rw [← HuffmanCode.shape_unfold]; exact hcast.1
+  rw [codeShape, HuffmanCode.layerOf_sum] at hsh
+  rcases (TestingLogic.Testable.sumType_fixed_iff
+      (HuffmanCode.layerOf_isClosure _ _) (HuffmanCode.layerOf_isClosure _ _)).mp hsh with
+    htop | hbot | ⟨zL, hz, hzL⟩ | ⟨_, hz, _⟩
+  · exact htop
+  · exfalso
+    rw [hbot] at hext
+    have h1 := Behavior.app_mono (Behavior.app_mono hext (le_refl (Behavior.app (Algebra.denote .k) Top.top)))
+      (le_refl (⊥ : Behavior))
+    rw [Behavior.inl_apply, Behavior.k_apply, Behavior.bot_apply, Behavior.bot_apply] at h1
+    exact Behavior.bot_ne_top (le_bot_iff.mp h1).symm
+  · change z = Top.top
+    rw [hz] at hext hcast ⊢
+    have hleL : Behavior.inl (Behavior.inr (Algebra.pair a b)) ≤ zL := by
+      have h1 := Behavior.app_mono (Behavior.app_mono hext (le_refl (Algebra.denote .identity))) (le_refl (⊥ : Behavior))
+      simpa only [Behavior.inl_apply, Behavior.identity_apply] using h1
+    rw [codeShapeL, HuffmanCode.layerOf_sum] at hzL
+    rcases (TestingLogic.Testable.sumType_fixed_iff
+        (HuffmanCode.layerOf_isClosure _ _) (HuffmanCode.layerOf_isClosure _ _)).mp hzL with
+      rfl | rfl | ⟨zLL, rfl, hzLL⟩ | ⟨_, rfl, _⟩
+    · apply le_antisymm le_top
+      have htest : Behavior.app (HuffmanCode.test codeShape) (Behavior.inl Top.top) = Top.top := by
+        rw [HuffmanCode.test_apply, codeShape, HuffmanCode.visitOf_sum,
+          TestingLogic.Testable.branchTest_inl (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+          codeShapeL, HuffmanCode.visitOf_sum, TestingLogic.Testable.branchTest_top]
+      calc Top.top = Behavior.app Top.top (⊥ : Behavior) := (Behavior.top_apply _).symm
+        _ = Behavior.app (Behavior.app (HuffmanCode.test codeShape) (Behavior.inl Top.top)) ⊥ := by rw [htest]
+        _ ≤ _ := hcast.2
+    · exfalso
+      have h1 := Behavior.app_mono (Behavior.app_mono hleL (le_refl (Behavior.app (Algebra.denote .k) Top.top)))
+        (le_refl (⊥ : Behavior))
+      rw [Behavior.inl_apply, Behavior.k_apply, Behavior.bot_apply, Behavior.bot_apply] at h1
+      exact Behavior.bot_ne_top (le_bot_iff.mp h1).symm
+    · have hleLL : Behavior.inr (Algebra.pair a b) ≤ zLL := by
+        have h1 := Behavior.app_mono (Behavior.app_mono hleL (le_refl (Algebra.denote .identity))) (le_refl (⊥ : Behavior))
+        simpa only [Behavior.inl_apply, Behavior.identity_apply] using h1
+      rw [HuffmanCode.layerOf_sum] at hzLL
+      rcases (TestingLogic.Testable.sumType_fixed_iff
+          (HuffmanCode.layerOf_isClosure _ _) (HuffmanCode.layerOf_isClosure _ _)).mp hzLL with
+        rfl | rfl | ⟨_, rfl, _⟩ | ⟨zP, rfl, hzP⟩
+      · rw [← hz, ← hidem, hz]
+        have h' := code_inl_inl_top
+        simp only [Completion.app_embed] at h'
+        exact Completion.embedding.injective h'
+      · exfalso
+        have h1 := Behavior.app_mono (Behavior.app_mono hleLL (le_refl (⊥ : Behavior)))
+          (le_refl (Behavior.app (Algebra.denote .k) Top.top))
+        rw [Behavior.inr_apply, Behavior.k_apply, Behavior.bot_apply, Behavior.bot_apply] at h1
+        exact Behavior.bot_ne_top (le_bot_iff.mp h1).symm
+      · exfalso
+        have h1 := Behavior.app_mono (Behavior.app_mono hleLL (le_refl (⊥ : Behavior)))
+          (le_refl (Behavior.app (Algebra.denote .k) Top.top))
+        rw [Behavior.inr_apply, Behavior.k_apply, Behavior.inl_apply, Behavior.bot_apply] at h1
+        exact Behavior.bot_ne_top (le_bot_iff.mp h1).symm
+      · have hleP : Algebra.pair a b ≤ zP := by
+          have h1 := Behavior.app_mono (Behavior.app_mono hleLL (le_refl (⊥ : Behavior)))
+            (le_refl (Algebra.denote .identity))
+          simpa only [Behavior.inr_apply, Behavior.identity_apply] using h1
+        rw [HuffmanCode.layerOf_bin] at hzP
+        rcases (TestingLogic.Testable.prodType_fixed_iff
+            (HuffmanCode.shape_closure _) (HuffmanCode.shape_closure _)).mp hzP with
+          rfl | ⟨u, v, rfl, hu, hv⟩
+        · apply le_antisymm le_top
+          have htest : Behavior.app (HuffmanCode.test codeShape)
+              (Behavior.inl (Behavior.inl (Behavior.inr Top.top))) = Top.top := by
+            have htt : Behavior.app (HuffmanCode.test codeShape) Top.top = Top.top :=
+              HuffmanCode.test_top (root := codeShape) trivial
+            rw [HuffmanCode.test_apply, codeShape, HuffmanCode.visitOf_sum,
+              TestingLogic.Testable.branchTest_inl (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+              codeShapeL, HuffmanCode.visitOf_sum,
+              TestingLogic.Testable.branchTest_inl (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+              HuffmanCode.visitOf_sum,
+              TestingLogic.Testable.branchTest_inr (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+              HuffmanCode.visitOf_bin,
+              ← codeShapeL, ← codeShape,
+              TestingLogic.Testable.prodTest_top_of htt htt]
+          calc Top.top = Behavior.app Top.top (⊥ : Behavior) := (Behavior.top_apply _).symm
+            _ = Behavior.app (Behavior.app (HuffmanCode.test codeShape)
+                  (Behavior.inl (Behavior.inl (Behavior.inr Top.top)))) ⊥ := by rw [htest]
+            _ ≤ _ := hcast.2
+        · have hau : a ≤ u := by
+            have h1 := Behavior.app_mono hleP (le_refl (Algebra.denote .k))
+            simpa only [Behavior.pair_k_apply] using h1
+          have hbv : b ≤ v := by
+            have h1 := Behavior.app_mono hleP (le_refl Behavior.falseSelector)
+            simpa only [Behavior.pair_false_apply] using h1
+          have htest_top : Behavior.app (HuffmanCode.test codeShape)
+              (Behavior.inl (Behavior.inl (Behavior.inr (Algebra.pair u v)))) = Top.top := by
+            rcases h with ha | hb
+            · have htu : Behavior.app (HuffmanCode.test codeShape) u = Top.top := by
+                rcases (HuffmanCode.isTest codeShape).isSemi u with hbot | hid | htop
+                · exfalso
+                  have hcu : Behavior.app CODE u = u :=
+                    (HuffmanCode.cast_iff codeShape u).mpr ⟨hu, by rw [hbot, Behavior.bot_apply]; exact _root_.bot_le⟩
+                  have htop_u : Top.top ≤ u := by rw [← ha, ← hcu]; exact Behavior.app_mono le_rfl hau
+                  have htop_t := Behavior.app_mono (le_refl (HuffmanCode.test codeShape)) htop_u
+                  rw [HuffmanCode.test_top (root := codeShape) trivial, hbot] at htop_t
+                  exact Behavior.bot_ne_top (le_bot_iff.mp htop_t).symm
+                · exfalso
+                  have hcu : Behavior.app CODE u = u :=
+                    (HuffmanCode.cast_iff codeShape u).mpr ⟨hu, by rw [hid, Behavior.identity_apply]; exact _root_.bot_le⟩
+                  have htop_u : Top.top ≤ u := by rw [← ha, ← hcu]; exact Behavior.app_mono le_rfl hau
+                  have htop_t := Behavior.app_mono (le_refl (HuffmanCode.test codeShape)) htop_u
+                  rw [HuffmanCode.test_top (root := codeShape) trivial, hid] at htop_t
+                  exact Completed.deterministic_not_top_le
+                    (Completed.deterministic_of_isNormal (Completed.isNormal_of_isNormalOp Completed.isNormalOp_identity))
+                    ((Completion.embed_le_iff _ _).mpr htop_t)
+                · exact htop
+              rw [HuffmanCode.test_apply, codeShape, HuffmanCode.visitOf_sum,
+                TestingLogic.Testable.branchTest_inl (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+                codeShapeL, HuffmanCode.visitOf_sum,
+                TestingLogic.Testable.branchTest_inl (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+                HuffmanCode.visitOf_sum,
+                TestingLogic.Testable.branchTest_inr (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+                HuffmanCode.visitOf_bin,
+                TestingLogic.Testable.prodTest, TestingLogic.testAnd_apply,
+                TestingLogic.Testable.fieldTest_apply, Behavior.pair_k_apply,
+                ← codeShapeL, ← codeShape, htu, Behavior.top_apply, top_sup_eq]
+            · have htv : Behavior.app (HuffmanCode.test codeShape) v = Top.top := by
+                rcases (HuffmanCode.isTest codeShape).isSemi v with hbot | hid | htop
+                · exfalso
+                  have hcv : Behavior.app CODE v = v :=
+                    (HuffmanCode.cast_iff codeShape v).mpr ⟨hv, by rw [hbot, Behavior.bot_apply]; exact _root_.bot_le⟩
+                  have htop_v : Top.top ≤ v := by rw [← hb, ← hcv]; exact Behavior.app_mono le_rfl hbv
+                  have htop_t := Behavior.app_mono (le_refl (HuffmanCode.test codeShape)) htop_v
+                  rw [HuffmanCode.test_top (root := codeShape) trivial, hbot] at htop_t
+                  exact Behavior.bot_ne_top (le_bot_iff.mp htop_t).symm
+                · exfalso
+                  have hcv : Behavior.app CODE v = v :=
+                    (HuffmanCode.cast_iff codeShape v).mpr ⟨hv, by rw [hid, Behavior.identity_apply]; exact _root_.bot_le⟩
+                  have htop_v : Top.top ≤ v := by rw [← hb, ← hcv]; exact Behavior.app_mono le_rfl hbv
+                  have htop_t := Behavior.app_mono (le_refl (HuffmanCode.test codeShape)) htop_v
+                  rw [HuffmanCode.test_top (root := codeShape) trivial, hid] at htop_t
+                  exact Completed.deterministic_not_top_le
+                    (Completed.deterministic_of_isNormal (Completed.isNormal_of_isNormalOp Completed.isNormalOp_identity))
+                    ((Completion.embed_le_iff _ _).mpr htop_t)
+                · exact htop
+              rw [HuffmanCode.test_apply, codeShape, HuffmanCode.visitOf_sum,
+                TestingLogic.Testable.branchTest_inl (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+                codeShapeL, HuffmanCode.visitOf_sum,
+                TestingLogic.Testable.branchTest_inl (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+                HuffmanCode.visitOf_sum,
+                TestingLogic.Testable.branchTest_inr (HuffmanCode.visitOf_isTest _ (HuffmanCode.isTest _)),
+                HuffmanCode.visitOf_bin,
+                TestingLogic.Testable.prodTest, TestingLogic.testAnd_apply,
+                TestingLogic.Testable.fieldTest_apply, TestingLogic.Testable.fieldTest_apply,
+                Behavior.pair_false_apply,
+                ← codeShapeL, ← codeShape, htv, Behavior.top_apply, sup_top_eq]
+          apply le_antisymm le_top
+          calc Top.top = Behavior.app Top.top (⊥ : Behavior) := (Behavior.top_apply _).symm
+            _ = Behavior.app (Behavior.app (HuffmanCode.test codeShape)
+                  (Behavior.inl (Behavior.inl (Behavior.inr (Algebra.pair u v))))) ⊥ := by rw [htest_top]
+            _ ≤ _ := hcast.2
+    · exfalso
+      have h1 := Behavior.app_mono (Behavior.app_mono hleL (le_refl (Behavior.app (Algebra.denote .k) Top.top)))
+        (le_refl (⊥ : Behavior))
+      rw [Behavior.inl_apply, Behavior.k_apply, Behavior.inr_apply, Behavior.bot_apply] at h1
+      exact Behavior.bot_ne_top (le_bot_iff.mp h1).symm
+  · exfalso
+    rw [hz] at hext
+    have h1 := Behavior.app_mono (Behavior.app_mono hext (le_refl (Behavior.app (Algebra.denote .k) Top.top)))
+      (le_refl (⊥ : Behavior))
+    rw [Behavior.inl_apply, Behavior.k_apply, Behavior.inr_apply, Behavior.bot_apply] at h1
+    exact Behavior.bot_ne_top (le_bot_iff.mp h1).symm
+
+private theorem testcode_bot_le_code_qjoin_left (a b : Behavior) :
+    Behavior.app (Behavior.app TESTCODE a) ⊥ ≤
+      Behavior.app CODE (Behavior.app (Behavior.app QJOIN a) b) := by
+  have hsemi : Behavior.app rawSemi (Behavior.app TESTCODE a) = Behavior.app TESTCODE a := by
+    have h := semi_testcode (embed a)
+    simp only [Completion.app_embed] at h
+    exact Completion.embedding.injective h
+  rcases (TestingLogic.rawSemi_fixed_iff _).mp hsemi with hbot | hid | htop
+  · rw [hbot, Behavior.bot_apply]; exact _root_.bot_le
+  · rw [hid, Behavior.identity_apply]; exact _root_.bot_le
+  · rw [htop, Behavior.top_apply]
+    have hca : Behavior.app CODE a = Top.top := by
+      have hidem : Behavior.app CODE (Behavior.app CODE a) = Behavior.app CODE a :=
+        (HuffmanCode.data (root := codeShape) trivial).isClosure.idempotent a
+      have hcast := ((HuffmanCode.cast_iff codeShape _).mp hidem).2
+      rw [TESTCODE, HuffmanCode.TESTCODE, Behavior.comp_apply] at htop
+      refine le_antisymm le_top ?_
+      calc Top.top = Behavior.app Top.top (⊥ : Behavior) := (Behavior.top_apply _).symm
+        _ = Behavior.app (Behavior.app (HuffmanCode.test codeShape) (Behavior.app CODE a)) ⊥ := by rw [htop]
+        _ ≤ _ := hcast
+    exact (code_qjoin_top_of_code_top (.inl hca)).ge
+
+private theorem testcode_bot_le_code_qjoin_right (a b : Behavior) :
+    Behavior.app (Behavior.app TESTCODE b) ⊥ ≤
+      Behavior.app CODE (Behavior.app (Behavior.app QJOIN a) b) := by
+  have hsemi : Behavior.app rawSemi (Behavior.app TESTCODE b) = Behavior.app TESTCODE b := by
+    have h := semi_testcode (embed b)
+    simp only [Completion.app_embed] at h
+    exact Completion.embedding.injective h
+  rcases (TestingLogic.rawSemi_fixed_iff _).mp hsemi with hbot | hid | htop
+  · rw [hbot, Behavior.bot_apply]; exact _root_.bot_le
+  · rw [hid, Behavior.identity_apply]; exact _root_.bot_le
+  · rw [htop, Behavior.top_apply]
+    have hcb : Behavior.app CODE b = Top.top := by
+      have hidem : Behavior.app CODE (Behavior.app CODE b) = Behavior.app CODE b :=
+        (HuffmanCode.data (root := codeShape) trivial).isClosure.idempotent b
+      have hcast := ((HuffmanCode.cast_iff codeShape _).mp hidem).2
+      rw [TESTCODE, HuffmanCode.TESTCODE, Behavior.comp_apply] at htop
+      refine le_antisymm le_top ?_
+      calc Top.top = Behavior.app Top.top (⊥ : Behavior) := (Behavior.top_apply _).symm
+        _ = Behavior.app (Behavior.app (HuffmanCode.test codeShape) (Behavior.app CODE b)) ⊥ := by rw [htop]
+        _ ≤ _ := hcast
+    exact (code_qjoin_top_of_code_top (.inr hcb)).ge
+
+theorem comp_code_app_qjoin_eq_top {x : Completion} (hx : app (embed CODE) x = TOP) :
+    comp (embed CODE) (app (embed QJOIN) x) = TOP := by
+  apply Completion.ext_app; intro y
+  rw [Completion.comp_apply, Completion.top_apply]
+  apply le_antisymm (Completion.le_embed_top _)
+  have hle : app (app (embed TESTCODE) x) BOT ≤ app (embed CODE) (app (app (embed QJOIN) x) y) := by
+    approximate_completion
+    exact testcode_bot_le_code_qjoin_left _ _
+  have htc : app (embed TESTCODE) x = TOP := by
+    rw [← testcode_code, hx, testcode_top]
+  rw [htc, Completion.top_apply] at hle
+  exact hle
+
+theorem comp_code_tran_qjoin_eq_top {x : Completion} (hx : app (embed CODE) x = TOP) :
+    comp (embed CODE) (app (app (embed (Algebra.denote .c)) (embed QJOIN)) x) = TOP := by
+  apply Completion.ext_app; intro y
+  rw [Completion.comp_apply, Completion.top_apply]
+  apply le_antisymm (Completion.le_embed_top _)
+  have hle : app (app (embed TESTCODE) x) BOT ≤
+      app (embed CODE) (app (app (app (embed (Algebra.denote .c)) (embed QJOIN)) x) y) := by
+    approximate_completion
+    rw [c_app]
+    exact testcode_bot_le_code_qjoin_right _ _
+  have htc : app (embed TESTCODE) x = TOP := by
+    rw [← testcode_code, hx, testcode_top]
+  rw [htc, Completion.top_apply] at hle
+  exact hle
+
 theorem not_inl_inl_top_le_codes : ¬ app INL (app INL TOP) ≤ embed CODES := by
   intro hle
   simp only [Completion.app_embed, Completion.embed_le_iff] at hle
