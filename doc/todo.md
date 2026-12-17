@@ -53,6 +53,14 @@ erasure and certified paths correspond to the reducer terms.
 distinguishing observations across copies (`not_universallyAdditive_iff`,
 `pair_universallyAdditive_iff`).
 
+## Affine data
+
+Prioritize an intrinsic characterization by application and observation
+(A1), and a maximality theorem for peak size under eager reduction and
+sharing (A9). See [open questions](data-as-affine-terms.md#open-questions)
+for the proposed copier extraction, separation and canonical forms
+(A2–A3), and the classification of programs on Scott data (A4–A8).
+
 ## Eager affine reduction
 
 Prove totality for general affinity-preserving eager construction,

@@ -24,6 +24,7 @@ public import Hstar.Adaptive.Head
 public import Hstar.AdjointPairs
 public import Hstar.AffineData
 public import Hstar.AffineData.Basis
+public import Hstar.AffineData.Growth
 public import Hstar.Algebra
 public import Hstar.AlgebraicCasts
 public import Hstar.AlgebraicTypes

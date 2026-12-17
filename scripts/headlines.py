@@ -256,6 +256,12 @@ SECTIONS = [
     ]),
     ("Data as affine terms", [
         "Hstar.AffineData.affine_denote",
+        "Hstar.AffineData.denote_plug",
+        "Hstar.AffineData.plug_linear",
+        "Hstar.AffineData.chain_linear",
+        "Hstar.AffineData.greatest_affine",
+        "Hstar.AffineData.affine_iff_subexponential",
+        "Hstar.AffineData.greatest_behaviors",
         "Hstar.AffineData.affine_iff",
         "Hstar.AffineData.AffineEncoding.total",
         "Hstar.AffineData.affine_unit",

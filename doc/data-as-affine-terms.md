@@ -282,6 +282,85 @@ sorter in SKJ, to specialize to a known length, or to supply additional
 instructions as data. Its output can have a perfectly good affine
 representative in all three cases.
 
+## How slowly can a language grow?
+
+Forget the four combinators for a moment. Imagine choosing a library of
+expressions to expand freely during search. I would like to open any
+definition in the library and use the pieces on their own. And I would
+like a modest insurance policy. Take one piece, pick one input, and
+feed the output back into that input repeatedly. Please don't make the
+expression grow exponentially.
+
+**The largest such library is exactly the affine fragment.** In fact the
+insurance policy buys more than we asked for. We can switch pieces and
+inputs at every step and the total size still grows only linearly in the
+amount of material we supplied.
+
+Here are the precise terms of the policy. They matter.
+
+* A family contains expressions in each scope, where a scope specifies
+  the available free variables. It is *hereditary* if it contains every
+  immediate subexpression of each member. Opening a lambda exposes its
+  argument as one more free variable. A constant binder adds no variable.
+* A *stage* uses an expression `t` as a template and a tree `x` as input,
+  both in the same scope. Either substitute `x` for a chosen free variable
+  of `t`, avoiding capture, or form the application `t x`. In the second
+  case distribute a head join once, so `(f ⊔ g) x` becomes
+  `(f x) ⊔ (g x)`. Both actions have their usual meaning in H*.
+* Count nodes in the expanded syntax tree, before any other rewriting,
+  simplification or sharing. Start with a two-node tree, a constant
+  function returning `BOT`. Reuse the same template and input position
+  for each repetition. Membership of the intermediate results in the
+  library is unnecessary.
+* Require subexponential growth for each such experiment. In the Lean
+  statement, for each positive block length `r` there must be a constant
+  `c` such that through step `r * k` the size never exceeds `c * 2^k`,
+  for every natural number `k`. Taking arbitrarily long blocks tests
+  exponential rates arbitrarily close to one. The definition also
+  permits the trivial block length zero.
+
+The proof takes one subtraction. Write `|x|` for the node count of a tree
+and measure its excess over an atom by `e(x) = |x| - 1`. If the chosen
+variable `v` occurs `m` times, exact substitution gives
+
+```text
+e(t[v := x]) = e(t) + m * e(x).
+```
+
+When `m` is at least two, the excess at least doubles every round.
+Distributing a head join also puts the entire input in two places.
+The seed has excess one. Thus either fault gives at least `2^k + 1`
+nodes after `k` repetitions. The hereditary condition lets us expose
+either fault anywhere, even underneath a binder or in a discarded argument.
+
+In the other direction an affine stage adds at most `|t| + 1` nodes.
+For an initial tree `x` and an arbitrary sequence of affine templates
+`t1` through `tn`, the final size is bounded by
+
+```text
+|x| + (|t1| + 1) + ... + (|tn| + 1).
+```
+
+Every intermediate size satisfies the corresponding prefix bound.
+Allowing quadratic growth, polynomial growth of any fixed degree, or
+even arbitrary subexponential growth gives the same largest library.
+
+The [growth theorems](../Hstar/AffineData/Growth.lean) give two maximum
+statements. `greatest_affine` orders libraries by inclusion in each
+scope. `greatest_behaviors` orders sets of behaviors by inclusion, asking
+that every member have a closed spelling in a common qualifying library.
+That second maximum consists of exactly the affine behaviors. This gives
+an implicit definition without naming a basis or counting occurrences
+in the definition.
+
+The cost model still refers to syntax. For example, `I ⊔ I` and `I` have
+the same behavior. The first spelling doubles its argument under head
+distribution. The second passes the test. An evaluator that simplifies
+the join first will never see that doubling. Similarly, without opening
+binders the test would miss the duplication inside `λx. x x`. The theorem
+explains the price of a particular freedom to expand expressions. It
+leaves open what one can learn from the observation order alone.
+
 ## What I would charge for
 
 A beta step replaces a bound variable by its argument. When the variable
@@ -313,6 +392,8 @@ quotient. All names below are in the namespace `Hstar.AffineData`.
 
 | Claim | Lean declarations |
 | --- | --- |
+| Size of a stage and a chain | `denote_plug`, `plug_linear`, `chain_linear` |
+| Largest families | `greatest_affine`, `affine_iff_subexponential`, `greatest_behaviors` |
 | Agreement with the reducer's affinity check | `affine_denote`, `affine_iff` |
 | Total data | `AffineEncoding.total`, `affine_unit`, `affine_bool`, `affine_nat`, `AffineEncoding.prod`, `AffineEncoding.sum`, `AffineEncoding.maybe`, `AffineEncoding.list` |
 | Single observations and their limit | `observation`, `observation_of_isAffine`, `affine_box_not_preservesJoin` |
@@ -326,9 +407,118 @@ illustrations. The measurements proposed above are experiments.
 To rebuild and replay the proofs, including imports, run
 
 ```sh
-lake build Hstar.AffineData
+lake build Hstar.AffineData Hstar.AffineData.Growth
+lake env leanchecker --fresh Hstar.AffineData.Growth
 lake env leanchecker --fresh Hstar.AffineData
 ```
 
 The [headline tests](../Test/Headlines.lean) pin the statements and
 their axiom dependencies. Run `lake test` to check them.
+
+## Open questions
+
+### Can we recognize the fragment by what it cannot express?
+
+Here is the alternative characterization I would most like to prove
+next. It asks about application inside the observational quotient.
+There is no choice of evaluator or cost in the proposed test.
+
+**Conjecture A1 (extracting a copier).** Work first among behaviors
+represented by finite deterministic head trees. Such a tree is `TOP`,
+`BOT`, or a sequence of lambda binders followed by a variable applied
+to finitely many smaller such trees. There are no joins or pending beta
+redexes. Consider sets of these behaviors that
+
+1. contain `B`, `C`, `K`, `TOP` and `BOT`,
+2. are closed under application, and
+3. omit the single behavior `dup = λx. pair x x`.
+
+Is the affine fragment the **greatest** such set? The constants in the
+first condition give us the ability to route data. The conjecture says
+that any extension within this universe must give us copying. It would
+be particularly interesting to weaken the restriction on the universe.
+
+Here is a proof sketch to check in Lean. Affine terms reduce to finite
+trees of the indicated form by size-decreasing beta steps and absorption
+at the two constants. They cannot express `dup`. Otherwise applying a
+copy to the affine reader `λf g. f (g T)` would give the forbidden
+two-step experiment with `p` and `q` above.
+
+Conversely, suppose a tree uses one binder twice. Mark two occurrences.
+The goal is to recover `dup` by using the tree once in an affine context.
+Even two nested occurrences can be useful. For example, let
+`delta = λu. u u`, and for a payload `x` put
+`a = λf. f (K pair) x`, where `pair` is the two-argument constructor.
+Then
+
+```text
+delta a = a a = a (K pair) x = (K pair) (K pair) x x = pair x x.
+```
+
+The context forming `a` uses `x` once. The tree supplies the second copy.
+
+For the general construction, choose a width `w` at least as large as
+every head's number of arguments. When opening the marked binder,
+supply this function, with the payload `x` captured once.
+
+```text
+λa1 ... aw visit. visit x a1 ... aw
+```
+
+Supply the same shape with a dummy payload to every other binder we
+open. At each visited node, supply the missing arguments up to width
+`w` with dummies, then supply a visitor. The visitor receives the
+payload at this node and all immediate children separately. Follow the
+paths to the two marks. At a fork, send a different reader down each
+child. For nested marks, keep the first payload while descending to
+the second. The reader knows the finite tree in advance, so it can
+discard every irrelevant field. The key obligation is to build one
+affine reader which introduces `x` once, at the common binder, and
+returns the exact pair for **every** behavior `x`. The common width
+lets the very same supplied function serve occurrences of different
+arities.
+
+A second route to A1 would ask for a criterion using only observations.
+The single-observation law above detects contraction in some examples.
+Can it also exclude nondeterminism? Test the candidate `T ⊔ F` and
+look for a stronger law involving two independent inputs. The target
+is a necessary and sufficient condition in the full quotient.
+
+### Which costs survive a change of representation?
+
+**A2 (separation) and A3 (canonical forms).** Can an affine observer
+distinguish every pair of distinct affine behaviors? Do the finite
+normal forms obtained by beta and eta contraction and absorption at
+`TOP` and `BOT` decide H* equality on affine terms? Eta contraction
+replaces `λx. f x` by `f` when `x` is absent from `f`. A canonical form
+could make it possible to measure the least expanded size of a value
+independently of the program that produced it.
+
+**A9 (growth).** Find a largest-family theorem for peak size during
+actual [eager rebuilding](eager-affine.md). Compare expanded node count
+with the number of distinct shared subterms. The example `eager_capped_exponential` has a linear cover of
+its exponentially large output. Which policies guarantee a polynomial
+bound on distinct subterms throughout a run? What is the minimum size
+of an affine program for sorting, reversing, or permuting a fixed
+number of fields? The decision tree in `finite_table` is only an upper
+bound. In the full quotient unrestricted shortest program size alone
+will miss the issue. A short program can describe a very large result.
+
+### What can an affine program do with its input?
+
+* **A4.** Are the total affine functions on Scott naturals exactly those
+  eventually constant or eventually of the form `n ↦ n + k` for a fixed
+  integer `k`?
+* **A5.** On Scott lists over a finite alphabet, does every total affine
+  transformation inspect a bounded prefix, write a bounded prefix, and
+  optionally return an untouched suffix? The checked lookahead result
+  concerns a single verdict after a run of true bits.
+* **A6.** Can one affine program index an arbitrary Scott list given a
+  Scott numeral, or convert that numeral to an executable address?
+* **A7.** Which encodings admit an affine function agreeing with `dup`
+  on all total values? Test the proposed equivalence with finiteness
+  first for the algebraic encodings above. Even a finite set of
+  arbitrary behaviors would need an appropriate case analysis.
+* **A8.** What traversals become affine if the input comes with a
+  separate supply of instructions? Include the cost of building that
+  supply and ask whether it can be independent of the payload.

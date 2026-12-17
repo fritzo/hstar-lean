@@ -33,7 +33,8 @@ theorem nodes_pos {n : Nat} (t : LambdaKappa n) : 0 < nodes t := by
     change 1 + nodes (body.rename ρ) = 1 + nodes body
     rw [ih]
 
-private theorem nodes_subst_single {n m : Nat} (t : LambdaKappa n) (v : Fin n)
+/-- Substitution when only one input can receive more than a single node. -/
+theorem nodes_subst_single {n m : Nat} (t : LambdaKappa n) (v : Fin n)
     (σ : Fin n → LambdaKappa m) (k : Nat)
     (h : ∀ i, nodes (σ i) = 1 + if v = i then k else 0) :
     nodes (t.subst σ) = nodes t + varCount v t * k := by

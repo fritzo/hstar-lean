@@ -3440,6 +3440,79 @@ info: 'Hstar.AffineData.affine_denote' depends on axioms: [propext, Quot.sound]
 #guard_msgs in
 #print axioms Hstar.AffineData.affine_denote
 /--
+info: @Hstar.AffineData.denote_plug : ∀ {n : ℕ} (env : Fin n → Hstar.Observation.Behavior) (t : Hstar.LambdaKappa n)
+  (slot : Option (Fin n)) (x : Hstar.LambdaKappa n),
+  Hstar.LambdaKappa.denote env (Hstar.AffineData.plug t slot x) =
+    match slot with
+    | some v => Hstar.LambdaKappa.denote (fun i => if v = i then Hstar.LambdaKappa.denote env x else env i) t
+    | none => (Hstar.LambdaKappa.denote env t).app (Hstar.LambdaKappa.denote env x)
+-/
+#guard_msgs in
+#check @Hstar.AffineData.denote_plug
+/--
+info: 'Hstar.AffineData.denote_plug' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.denote_plug
+/--
+info: @Hstar.AffineData.plug_linear : ∀ {n : ℕ} {t : Hstar.LambdaKappa n},
+  t.IsAffine →
+    ∀ (slot : Option (Fin n)) (x : Hstar.LambdaKappa n),
+      (Hstar.AffineData.plug t slot x).nodes ≤ x.nodes + (t.nodes + 1)
+-/
+#guard_msgs in
+#check @Hstar.AffineData.plug_linear
+/--
+info: 'Hstar.AffineData.plug_linear' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.plug_linear
+/--
+info: @Hstar.AffineData.chain_linear : ∀ {n : ℕ} (stages : List (Hstar.LambdaKappa n × Option (Fin n))),
+  (∀ s ∈ stages, s.1.IsAffine) →
+    ∀ (x : Hstar.LambdaKappa n),
+      (List.foldl (fun y s => Hstar.AffineData.plug s.1 s.2 y) x stages).nodes ≤
+        x.nodes + (List.map (fun s => s.1.nodes + 1) stages).sum
+-/
+#guard_msgs in
+#check @Hstar.AffineData.chain_linear
+/--
+info: 'Hstar.AffineData.chain_linear' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.chain_linear
+/--
+info: Hstar.AffineData.greatest_affine : IsGreatest {s | Hstar.AffineData.Admissible s} fun x => Hstar.LambdaKappa.IsAffine
+-/
+#guard_msgs in
+#check @Hstar.AffineData.greatest_affine
+/--
+info: 'Hstar.AffineData.greatest_affine' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.greatest_affine
+/--
+info: Hstar.AffineData.affine_iff_subexponential : ∀ (x : Hstar.Observation.Behavior),
+  Hstar.AffineData.Affine x ↔ ∃ s, Hstar.AffineData.Admissible s ∧ ∃ t, s 0 t ∧ Hstar.LambdaKappa.denote Fin.elim0 t = x
+-/
+#guard_msgs in
+#check @Hstar.AffineData.affine_iff_subexponential
+/--
+info: 'Hstar.AffineData.affine_iff_subexponential' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.affine_iff_subexponential
+/--
+info: Hstar.AffineData.greatest_behaviors : IsGreatest {d | Hstar.AffineData.Representable d} {x | Hstar.AffineData.Affine x}
+-/
+#guard_msgs in
+#check @Hstar.AffineData.greatest_behaviors
+/--
+info: 'Hstar.AffineData.greatest_behaviors' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.greatest_behaviors
+/--
 info: Hstar.AffineData.affine_iff : ∀ (x : Hstar.Observation.Behavior),
   Hstar.AffineData.Affine x ↔ ∃ t, t.IsAffine ∧ Hstar.LambdaKappa.denote Fin.elim0 t = x
 -/
