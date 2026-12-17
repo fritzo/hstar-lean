@@ -3424,6 +3424,251 @@ info: 'Hstar.Observation.Completion.boxes_eq_below' depends on axioms: [propext,
 #print axioms Hstar.Observation.Completion.boxes_eq_below
 end
 
+/-! ## Data as affine terms -/
+
+/--
+info: @Hstar.AffineData.affine_denote : ∀ {n : ℕ} {t : Hstar.LambdaKappa n},
+  t.IsAffine →
+    ∀ (env : Fin n → Hstar.Observation.Behavior),
+      (∀ (i : Fin n), Hstar.AffineData.Affine (env i)) → Hstar.AffineData.Affine (Hstar.LambdaKappa.denote env t)
+-/
+#guard_msgs in
+#check @Hstar.AffineData.affine_denote
+/--
+info: 'Hstar.AffineData.affine_denote' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.affine_denote
+/--
+info: Hstar.AffineData.affine_iff : ∀ (x : Hstar.Observation.Behavior),
+  Hstar.AffineData.Affine x ↔ ∃ t, t.IsAffine ∧ Hstar.LambdaKappa.denote Fin.elim0 t = x
+-/
+#guard_msgs in
+#check @Hstar.AffineData.affine_iff
+/--
+info: 'Hstar.AffineData.affine_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.affine_iff
+/--
+info: @Hstar.AffineData.AffineEncoding.total : ∀ {α : Type} {a : Hstar.TestingLogic.Testable α},
+  Hstar.AffineData.AffineEncoding a → ∀ {x : Hstar.Observation.Behavior}, a.Total x → Hstar.AffineData.Affine x
+-/
+#guard_msgs in
+#check @Hstar.AffineData.AffineEncoding.total
+/--
+info: 'Hstar.AffineData.AffineEncoding.total' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.AffineEncoding.total
+/--
+info: Hstar.AffineData.affine_unit : Hstar.AffineData.AffineEncoding Hstar.TestingLogic.Testable.unit
+-/
+#guard_msgs in
+#check @Hstar.AffineData.affine_unit
+/--
+info: 'Hstar.AffineData.affine_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.affine_unit
+/--
+info: Hstar.AffineData.affine_bool : Hstar.AffineData.AffineEncoding Hstar.TestingLogic.Testable.bool
+-/
+#guard_msgs in
+#check @Hstar.AffineData.affine_bool
+/--
+info: 'Hstar.AffineData.affine_bool' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.affine_bool
+/--
+info: Hstar.AffineData.affine_nat : Hstar.AffineData.AffineEncoding Hstar.TestingLogic.Testable.nat
+-/
+#guard_msgs in
+#check @Hstar.AffineData.affine_nat
+/--
+info: 'Hstar.AffineData.affine_nat' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.affine_nat
+/--
+info: @Hstar.AffineData.AffineEncoding.prod : ∀ {α β : Type} {a : Hstar.TestingLogic.Testable α}
+  {b : Hstar.TestingLogic.Testable β},
+  Hstar.AffineData.AffineEncoding a → Hstar.AffineData.AffineEncoding b → Hstar.AffineData.AffineEncoding (a.prod b)
+-/
+#guard_msgs in
+#check @Hstar.AffineData.AffineEncoding.prod
+/--
+info: 'Hstar.AffineData.AffineEncoding.prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.AffineEncoding.prod
+/--
+info: @Hstar.AffineData.AffineEncoding.sum : ∀ {α β : Type} {a : Hstar.TestingLogic.Testable α}
+  {b : Hstar.TestingLogic.Testable β},
+  Hstar.AffineData.AffineEncoding a → Hstar.AffineData.AffineEncoding b → Hstar.AffineData.AffineEncoding (a.sum b)
+-/
+#guard_msgs in
+#check @Hstar.AffineData.AffineEncoding.sum
+/--
+info: 'Hstar.AffineData.AffineEncoding.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.AffineEncoding.sum
+/--
+info: @Hstar.AffineData.AffineEncoding.maybe : ∀ {α : Type} {a : Hstar.TestingLogic.Testable α},
+  Hstar.AffineData.AffineEncoding a → Hstar.AffineData.AffineEncoding a.maybe
+-/
+#guard_msgs in
+#check @Hstar.AffineData.AffineEncoding.maybe
+/--
+info: 'Hstar.AffineData.AffineEncoding.maybe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.AffineEncoding.maybe
+/--
+info: @Hstar.AffineData.AffineEncoding.list : ∀ {α : Type} {a : Hstar.TestingLogic.Testable α},
+  Hstar.AffineData.AffineEncoding a → Hstar.AffineData.AffineEncoding a.list
+-/
+#guard_msgs in
+#check @Hstar.AffineData.AffineEncoding.list
+/--
+info: 'Hstar.AffineData.AffineEncoding.list' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.AffineEncoding.list
+/--
+info: Hstar.AffineData.affine_address : ∀ (n : ℕ), Hstar.AffineData.Affine (Hstar.AffineData.address n)
+-/
+#guard_msgs in
+#check @Hstar.AffineData.affine_address
+/--
+info: 'Hstar.AffineData.affine_address' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.affine_address
+/--
+info: @Hstar.AffineData.address_apply : ∀ {α : Type} (a : Hstar.TestingLogic.Testable α) (n : ℕ) (xs : List α),
+  (Hstar.AffineData.address n).app (a.encodeList xs) = xs[n]?.elim ⊥ a.encode
+-/
+#guard_msgs in
+#check @Hstar.AffineData.address_apply
+/--
+info: 'Hstar.AffineData.address_apply' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.address_apply
+/--
+info: Hstar.AffineData.finite_table : ∀ (n : ℕ) (answer : List Bool → Hstar.Observation.Behavior),
+  (∀ (xs : List Bool), xs.length = n → Hstar.AffineData.Affine (answer xs)) →
+    ∃ f,
+      Hstar.AffineData.Affine f ∧
+        ∀ (xs : List Bool), xs.length = n → f.app (Hstar.TestingLogic.Testable.bool.encodeList xs) = answer xs
+-/
+#guard_msgs in
+#check @Hstar.AffineData.finite_table
+/--
+info: 'Hstar.AffineData.finite_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.finite_table
+/--
+info: Hstar.AffineData.fixed_length : ∀ (n : ℕ) (g : List Bool → List Bool),
+  ∃ f,
+    Hstar.AffineData.Affine f ∧
+      ∀ (xs : List Bool),
+        xs.length = n →
+          f.app (Hstar.TestingLogic.Testable.bool.encodeList xs) = Hstar.TestingLogic.Testable.bool.encodeList (g xs)
+-/
+#guard_msgs in
+#check @Hstar.AffineData.fixed_length
+/--
+info: 'Hstar.AffineData.fixed_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.fixed_length
+/--
+info: @Hstar.AffineData.observation : ∀ {m i : ℕ} {f : Hstar.Observation.Behavior → Hstar.Observation.Behavior},
+  Hstar.AffineData.Built m i f → i ≤ 1 → ∀ (x y : Hstar.Observation.Behavior), f (x ⊔ y) = ⊥ ↔ f x = ⊥ ∧ f y = ⊥
+-/
+#guard_msgs in
+#check @Hstar.AffineData.observation
+/--
+info: 'Hstar.AffineData.observation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.observation
+/--
+info: @Hstar.AffineData.observation_of_isAffine : ∀ {t : Hstar.LambdaKappa 1},
+  t.IsAffine →
+    ∀ (x y : Hstar.Observation.Behavior),
+      have eval := fun z => Hstar.LambdaKappa.denote (fun i => Fin.cases z Fin.elim0 i) t;
+      eval (x ⊔ y) = ⊥ ↔ eval x = ⊥ ∧ eval y = ⊥
+-/
+#guard_msgs in
+#check @Hstar.AffineData.observation_of_isAffine
+/--
+info: 'Hstar.AffineData.observation_of_isAffine' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.observation_of_isAffine
+/--
+info: Hstar.AffineData.affine_box_not_preservesJoin : Hstar.AffineData.Affine (Hstar.Algebra.denote Hstar.Term.box) ∧
+  ¬(Hstar.Algebra.denote Hstar.Term.box).PreservesJoin
+-/
+#guard_msgs in
+#check @Hstar.AffineData.affine_box_not_preservesJoin
+/--
+info: 'Hstar.AffineData.affine_box_not_preservesJoin' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.affine_box_not_preservesJoin
+/--
+info: Hstar.AffineData.church_affine_iff : ∀ (n : ℕ),
+  Hstar.AffineData.Affine (Hstar.Algebra.denote (Hstar.ChurchNumeral.numeral n).compile) ↔ n ≤ 1
+-/
+#guard_msgs in
+#check @Hstar.AffineData.church_affine_iff
+/--
+info: 'Hstar.AffineData.church_affine_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.church_affine_iff
+/--
+info: @Hstar.AffineData.bounded_lookahead : ∀ {m i : ℕ} {f : Hstar.Observation.Behavior → Hstar.Observation.Behavior},
+  Hstar.AffineData.Built m i f →
+    i ≤ 1 →
+      ∃ d,
+        ∀ (xs ys : List Bool),
+          f (Hstar.TestingLogic.Testable.bool.encodeList (List.replicate d true ++ xs)) = ⊥ ↔
+            f (Hstar.TestingLogic.Testable.bool.encodeList (List.replicate d true ++ ys)) = ⊥
+-/
+#guard_msgs in
+#check @Hstar.AffineData.bounded_lookahead
+/--
+info: 'Hstar.AffineData.bounded_lookahead' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.bounded_lookahead
+/--
+info: @Hstar.AffineData.no_affine_sort : ∀ {sort : Hstar.Observation.Behavior},
+  Hstar.AffineData.Affine sort →
+    (∀ (d : ℕ),
+        sort.app (Hstar.TestingLogic.Testable.bool.encodeList (List.replicate d true ++ [true])) =
+          Hstar.TestingLogic.Testable.bool.encodeList (true :: List.replicate d true)) →
+      (∀ (d : ℕ),
+          sort.app (Hstar.TestingLogic.Testable.bool.encodeList (List.replicate d true ++ [false])) =
+            Hstar.TestingLogic.Testable.bool.encodeList (false :: List.replicate d true)) →
+        False
+-/
+#guard_msgs in
+#check @Hstar.AffineData.no_affine_sort
+/--
+info: 'Hstar.AffineData.no_affine_sort' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.no_affine_sort
+
 /-! ## Eager lambda-kappa reduction -/
 
 /--

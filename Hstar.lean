@@ -22,6 +22,8 @@ public import Hstar.A.SimplePacking
 public import Hstar.Abstraction
 public import Hstar.Adaptive.Head
 public import Hstar.AdjointPairs
+public import Hstar.AffineData
+public import Hstar.AffineData.Basis
 public import Hstar.Algebra
 public import Hstar.AlgebraicCasts
 public import Hstar.AlgebraicTypes

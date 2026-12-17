@@ -53,6 +53,11 @@ Scott natural numbers, and Scott lists. The natural-number and list
 characterizations use finite unfoldings of their tests to recover finite
 values.
 
+For these encodings, every total inhabitant has an affine representative.
+[Data as affine terms](data-as-affine-terms.md) explains how
+`Hstar.AffineData.AffineEncoding.total` uses the recovered value and why
+the choice of numeral encoding matters.
+
 `TestingLogic.each_pass_iff` says when enumerating codes yields a passing
 witness for two tests. Any code on which their conjunction errors gives
 the entire enumeration the error verdict.

@@ -7,6 +7,11 @@ and BOT (least behavior). The meaning of an open term is
 `LambdaKappa.denote env t` in the concrete contextual observation quotient,
 where `env` assigns a behavior to each free index.
 
+[Data as affine terms](data-as-affine-terms.md) asks which behaviors have
+at least one affine spelling. The [basis theorem](../Hstar/AffineData/Basis.lean)
+`Hstar.AffineData.affine_iff` relates that property to `IsAffine` below.
+The copy policy checks the particular term being rebuilt.
+
 ## Checked contracts
 
 - The metadata definitions cover occurrence counts, materialization
