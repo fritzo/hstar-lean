@@ -234,11 +234,13 @@ public import Hstar.Diffusion.Quadratic.PredicateMinSucc
 public import Hstar.Diffusion.Quadratic.PredicateOrder
 public import Hstar.Diffusion.Quadratic.PredicateSKJ
 public import Hstar.Diffusion.Quadratic.PredicateSlice
+public import Hstar.Diffusion.Quadratic.PrivilegedPoints
 public import Hstar.Diffusion.Quadratic.Quotient
 public import Hstar.Diffusion.Quadratic.SKJCertificate
 public import Hstar.Diffusion.Quadratic.ShellRedundancy
 public import Hstar.Diffusion.Quadratic.SingleErasing
 public import Hstar.Diffusion.Quadratic.SingleErasingRedundancy
+public import Hstar.Diffusion.Quadratic.TwoOpCriticalSurface
 public import Hstar.Diffusion.Quadratic.Variation
 public import Hstar.Diffusion.QuotientZeta
 public import Hstar.Diffusion.SharedContextConductance

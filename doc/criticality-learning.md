@@ -19,6 +19,8 @@ All Lean names below are in `Hstar.Diffusion.Quadratic`.
 | [SingleErasingRedundancy](../Hstar/Diffusion/Quadratic/SingleErasingRedundancy.lean) | Exact minimax semantic-criticality point `(p*, m*) = (2 - √2, 1 - 1/√2)` on `singleErasing Bool true true` (`pStar_mStar_critical`, `erasingWeight_pStar_mStar`), strictly beating every raw-subcritical/raw-critical grammar (`p ≤ 1/2`, `raw_subcritical_min_leaf_lt_zStar`) and every semantically subcritical grammar (`p(2-m) < 1`, `semantic_subcritical_min_leaf_lt_zStar`, `singleErasing_linear_gap`). |
 | [BoltzmannWork](../Hstar/Diffusion/Quadratic/BoltzmannWork.lean) | Expected total discovery work `E_p[L] / μ_p(t)`: exponential lower bound for fixed subcritical `p < 1/2` (`subcriticalWork_ge_exp`), `O(√n (4k)^n)` upper bound under near-critical Boltzmann tuning `p_n = (1 - 1/√(2n))/2` (`boltzmannWork_le`), and exponential separation (`boltzmann_exponential_separation`). |
 | [MarginMixture](../Hstar/Diffusion/Quadratic/MarginMixture.lean) | Discrete geometric ladder of strictly subcritical grammars (`ε_k = 2^(-(k+1))`, `w_k = 1/((k+1)(k+2))`): every component has bounded entropy (`ladder_component_boundedEntropy`), while the mixture attains shell mass `≥ (3/(8(log_4 n + 3)^2)) * catalan(n)/4^n` (`ladderMix_shellMass_ge`), giving `O(log log n)` excess scale cost over criticality. |
+| [PrivilegedPoints](../Hstar/Diffusion/Quadratic/PrivilegedPoints.lean) | Isolates two distinct unique interior minimax points on `p(2-m) = 1`: uniform-shell minimax `mStar = 1 - 1/√2` vs. KL-reachability minimax `mRegret = 1 - 1/√5` (`critReachRadius_strict_min`, `mStar_lt_mRegret`), with asymmetric reachability blowup (`critKLRate_lt_reachRadius`, `critKLRate_to_mRegret_unbounded`). |
+| [TwoOpCriticalSurface](../Hstar/Diffusion/Quadratic/TwoOpCriticalSurface.lean) | Exact 2D critical surface `(2p-1)(1 - p(1+θ^2))/(p(1+θ)^2) = (1-p)m₀` for left-erasing `app` + two-sided absorbing `join` (`twoOp_rate_eq_one_iff`), global subcriticality at `θ = 1` (`join_only_always_subcritical`), re-entrant subcriticality for `p ≥ 1/(1+θ^2)` (`twoOp_reentrant_subcritical`), and explicit three-phase ray witness (`twoOp_three_phase_ray`). |
 
 ## 1. Shell redundancy and length generalization
 
@@ -107,6 +109,39 @@ $\mathrm{shellMass}(\mathrm{ladderMix}, S_n) \ge \frac{3}{8(\lfloor\log_4 n\rflo
 (`ladderMix_shellMass_ge`), paying only $O(\log\log n)$ excess scale cost over
 exact criticality.
 
+## 6. Privileged interior points and 2D re-entrant geometry
+
+Even within the codimension-1 critical curve $p(2-m) = 1$ of `SingleErasing`,
+asymmetric reachability narrows the curve to unique interior points depending
+on the target class ([PrivilegedPoints](../Hstar/Diffusion/Quadratic/PrivilegedPoints.lean)):
+
+- **Uniform-shell minimax (`mStar = 1 - 1/√2`, `pStar = 2 - √2`):** uniquely
+  minimizes worst-case per-leaf code length over all individual normal forms.
+- **KL-reachability minimax (`mRegret = 1 - 1/√5`, `pRegret = (5 - √5)/4`):**
+  uniquely minimizes the worst-case per-leaf KL divergence to all other
+  critical grammars (`critReachRadius_strict_min`), achieving uniform radius
+  $-\log((3-\sqrt{5})/2) = 2\log\varphi \approx 0.962$ nats/leaf
+  (`critKLRate_lt_reachRadius`), whereas the converse reachability from
+  boundary-near grammars diverges (`critKLRate_to_mRegret_unbounded`). The two
+  points are strictly distinct (`mStar_lt_mRegret`).
+
+Adding a second operation with two-sided top absorption (`e ⊔ y = x ⊔ e = e`,
+join fraction $\theta \in [0, 1]$, top reset probability $m_0 \in (0, 1)$)
+gives the exact 2D critical surface
+([TwoOpCriticalSurface](../Hstar/Diffusion/Quadratic/TwoOpCriticalSurface.lean)):
+
+$$
+R = 1 \iff \frac{(2p - 1)\big(1 - p(1 + \theta^2)\big)}{p(1 + \theta)^2} = (1 - p) m_0.
+$$
+
+Unlike the single-operation curve, the supercritical region closes into a
+bounded dome: at $\theta = 1$ every $p \in (0, 1)$ is subcritical
+(`join_only_always_subcritical`), for every $\theta \in (0, 1]$ pushing
+$p \ge 1/(1 + \theta^2)$ yields **re-entrant subcriticality**
+(`twoOp_reentrant_subcritical`), and `twoOp_three_phase_ray` witnesses
+subcritical $\to$ supercritical $\to$ re-entrant subcritical along the single
+ray $\theta = 1/2, m_0 = 1/20$ at $p = 1/2, 13/20, 17/20$.
+
 ## Review
 
 ```sh
@@ -118,4 +153,6 @@ LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.Inform
 LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.SingleErasingRedundancy
 LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.BoltzmannWork
 LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.MarginMixture
+LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.PrivilegedPoints
+LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.TwoOpCriticalSurface
 ```

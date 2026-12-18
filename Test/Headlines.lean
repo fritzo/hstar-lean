@@ -10622,6 +10622,150 @@ info: 'Hstar.Diffusion.Quadratic.ladderMix_shellMass_ge' depends on axioms: [pro
 -/
 #guard_msgs in
 #print axioms Hstar.Diffusion.Quadratic.ladderMix_shellMass_ge
+/--
+info: @Hstar.Diffusion.Quadratic.critKLRate_lt_reachRadius : ∀ {m₁ m₂ : ℝ},
+  0 < m₁ →
+    m₁ < 1 → 0 < m₂ → m₂ < 1 → Hstar.Diffusion.Quadratic.critKLRate m₁ m₂ < Hstar.Diffusion.Quadratic.critReachRadius m₁
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.critKLRate_lt_reachRadius
+/--
+info: 'Hstar.Diffusion.Quadratic.critKLRate_lt_reachRadius' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.critKLRate_lt_reachRadius
+/--
+info: Hstar.Diffusion.Quadratic.pRegret_mRegret_critical : Hstar.Diffusion.Quadratic.pRegret *
+    (2 - Hstar.Diffusion.Quadratic.mRegret) =
+  1
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.pRegret_mRegret_critical
+/--
+info: 'Hstar.Diffusion.Quadratic.pRegret_mRegret_critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.pRegret_mRegret_critical
+/--
+info: @Hstar.Diffusion.Quadratic.critReachRadius_strict_min : ∀ {m : ℝ},
+  0 < m →
+    m < 1 →
+      m ≠ Hstar.Diffusion.Quadratic.mRegret →
+        Hstar.Diffusion.Quadratic.critReachRadius Hstar.Diffusion.Quadratic.mRegret <
+          Hstar.Diffusion.Quadratic.critReachRadius m
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.critReachRadius_strict_min
+/--
+info: 'Hstar.Diffusion.Quadratic.critReachRadius_strict_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.critReachRadius_strict_min
+/--
+info: Hstar.Diffusion.Quadratic.mStar_lt_mRegret : Hstar.Diffusion.Quadratic.mStar < Hstar.Diffusion.Quadratic.mRegret
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.mStar_lt_mRegret
+/--
+info: 'Hstar.Diffusion.Quadratic.mStar_lt_mRegret' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.mStar_lt_mRegret
+/--
+info: Hstar.Diffusion.Quadratic.critKLRate_to_mRegret_unbounded : ∀ (M : ℝ),
+  ∃ m₁, 0 < m₁ ∧ m₁ < 1 ∧ M < Hstar.Diffusion.Quadratic.critKLRate m₁ Hstar.Diffusion.Quadratic.mRegret
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.critKLRate_to_mRegret_unbounded
+/--
+info: 'Hstar.Diffusion.Quadratic.critKLRate_to_mRegret_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.critKLRate_to_mRegret_unbounded
+/--
+info: @Hstar.Diffusion.Quadratic.twoOp_rate_lt_one_iff : ∀ {p θ m₀ t : ℝ},
+  1 / 2 ≤ p →
+    p < 1 →
+      0 ≤ θ →
+        0 < m₀ →
+          0 < t →
+            Hstar.Diffusion.Quadratic.TwoOpStationary p θ m₀ t →
+              (Hstar.Diffusion.Quadratic.twoOpRate p θ t < 1 ↔
+                Hstar.Diffusion.Quadratic.twoOpCritLHS p θ < (1 - p) * m₀)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.twoOp_rate_lt_one_iff
+/--
+info: 'Hstar.Diffusion.Quadratic.twoOp_rate_lt_one_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.twoOp_rate_lt_one_iff
+/--
+info: @Hstar.Diffusion.Quadratic.twoOp_rate_eq_one_iff : ∀ {p θ m₀ t : ℝ},
+  1 / 2 ≤ p →
+    p < 1 →
+      0 ≤ θ →
+        0 < m₀ →
+          0 < t →
+            Hstar.Diffusion.Quadratic.TwoOpStationary p θ m₀ t →
+              (Hstar.Diffusion.Quadratic.twoOpRate p θ t = 1 ↔
+                Hstar.Diffusion.Quadratic.twoOpCritLHS p θ = (1 - p) * m₀)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.twoOp_rate_eq_one_iff
+/--
+info: 'Hstar.Diffusion.Quadratic.twoOp_rate_eq_one_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.twoOp_rate_eq_one_iff
+/--
+info: @Hstar.Diffusion.Quadratic.twoOp_reentrant_subcritical : ∀ {p θ m₀ t : ℝ},
+  p < 1 →
+    0 < θ →
+      θ ≤ 1 →
+        0 < m₀ →
+          1 / (1 + θ ^ 2) ≤ p →
+            0 < t → Hstar.Diffusion.Quadratic.TwoOpStationary p θ m₀ t → Hstar.Diffusion.Quadratic.twoOpRate p θ t < 1
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.twoOp_reentrant_subcritical
+/--
+info: 'Hstar.Diffusion.Quadratic.twoOp_reentrant_subcritical' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.twoOp_reentrant_subcritical
+/--
+info: @Hstar.Diffusion.Quadratic.join_only_always_subcritical : ∀ {p m₀ t : ℝ},
+  0 < p →
+    p < 1 →
+      0 < m₀ →
+        0 < t → Hstar.Diffusion.Quadratic.TwoOpStationary p 1 m₀ t → Hstar.Diffusion.Quadratic.twoOpRate p 1 t < 1
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.join_only_always_subcritical
+/--
+info: 'Hstar.Diffusion.Quadratic.join_only_always_subcritical' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.join_only_always_subcritical
+/--
+info: Hstar.Diffusion.Quadratic.twoOp_three_phase_ray : Hstar.Diffusion.Quadratic.twoOpRate (1 / 2) (1 / 2)
+      (Hstar.Diffusion.Quadratic.twoOpTopMass (1 / 2) (1 / 2) (1 / 20)) <
+    1 ∧
+  1 <
+      Hstar.Diffusion.Quadratic.twoOpRate (13 / 20) (1 / 2)
+        (Hstar.Diffusion.Quadratic.twoOpTopMass (13 / 20) (1 / 2) (1 / 20)) ∧
+    Hstar.Diffusion.Quadratic.twoOpRate (17 / 20) (1 / 2)
+        (Hstar.Diffusion.Quadratic.twoOpTopMass (17 / 20) (1 / 2) (1 / 20)) <
+      1
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.twoOp_three_phase_ray
+/--
+info: 'Hstar.Diffusion.Quadratic.twoOp_three_phase_ray' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.twoOp_three_phase_ray
 
 /-! ## Finite reversible chains -/
 
