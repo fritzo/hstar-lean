@@ -237,6 +237,7 @@ public import Hstar.Diffusion.Quadratic.PredicateSlice
 public import Hstar.Diffusion.Quadratic.PrivilegedPoints
 public import Hstar.Diffusion.Quadratic.Quotient
 public import Hstar.Diffusion.Quadratic.SKJCertificate
+public import Hstar.Diffusion.Quadratic.SKJTransfer
 public import Hstar.Diffusion.Quadratic.ShellRedundancy
 public import Hstar.Diffusion.Quadratic.SingleErasing
 public import Hstar.Diffusion.Quadratic.SingleErasingRedundancy

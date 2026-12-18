@@ -10766,6 +10766,122 @@ info: 'Hstar.Diffusion.Quadratic.twoOp_three_phase_ray' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms Hstar.Diffusion.Quadratic.twoOp_three_phase_ray
+section
+set_option pp.notation false
+/--
+info: @Hstar.Diffusion.Quadratic.SKJEvent.expMoment : ∀ {D : Type} [inst : SemilatticeSup D] [inst_1 : BoundedOrder D]
+  [inst_2 : Hstar.OrderedAlgebra D] (ht : ∀ (x : D), Eq (Hstar.Algebra.app Top.top x) Top.top)
+  (hb : ∀ (x : D), Eq (Hstar.Algebra.app Bot.bot x) Bot.bot)
+  (G : Hstar.Diffusion.Quadratic.Grammar Hstar.Diffusion.Quadratic.SKJGen Hstar.Diffusion.Quadratic.SKJOp) {N : Nat}
+  {v : Hstar.Diffusion.Quadratic.SKJEvent → Real},
+  (Hstar.Diffusion.Quadratic.SKJEvent.table ht hb).Floors G N v →
+    ∀ (k : Nat) (hg : Hstar.Diffusion.Quadratic.Generated (Hstar.Diffusion.Quadratic.skjAlgebra D)),
+      LT.lt
+          (Hstar.Diffusion.Quadratic.PredicateTable.rate G Hstar.Diffusion.Quadratic.SKJEvent.l
+            Hstar.Diffusion.Quadratic.SKJEvent.r ((Hstar.Diffusion.Quadratic.SKJEvent.table ht hb).iter G v k))
+          1 →
+        Exists fun s =>
+          And (LT.lt 1 s)
+            (Exists fun C =>
+              ∀ (n : Nat),
+                LE.le
+                  ((Hstar.Diffusion.Quadratic.evolve G (Hstar.Diffusion.Quadratic.skjAlgebra D) n).expect fun x =>
+                    HPow.hPow s (Hstar.Diffusion.Quadratic.minSize (Hstar.Diffusion.Quadratic.skjAlgebra D) hg x))
+                  C)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.SKJEvent.expMoment
+/--
+info: 'Hstar.Diffusion.Quadratic.SKJEvent.expMoment' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.SKJEvent.expMoment
+end
+section
+set_option pp.notation false
+/--
+info: @Hstar.Diffusion.Quadratic.SKJEvent.mutualInfo_cap : ∀ {D : Type} [inst : SemilatticeSup D] [inst_1 : BoundedOrder D]
+  [inst_2 : Hstar.OrderedAlgebra D] (ht : ∀ (x : D), Eq (Hstar.Algebra.app Top.top x) Top.top)
+  (hb : ∀ (x : D), Eq (Hstar.Algebra.app Bot.bot x) Bot.bot) {Y : Type} [inst_3 : Fintype Y]
+  (G : Hstar.Diffusion.Quadratic.Grammar Hstar.Diffusion.Quadratic.SKJGen Hstar.Diffusion.Quadratic.SKJOp) {N : Nat}
+  {v : Hstar.Diffusion.Quadratic.SKJEvent → Real},
+  (Hstar.Diffusion.Quadratic.SKJEvent.table ht hb).Floors G N v →
+    ∀ (k : Nat),
+      LT.lt 0 G.p →
+        LT.lt G.p 1 →
+          LT.lt
+              (Hstar.Diffusion.Quadratic.PredicateTable.rate G Hstar.Diffusion.Quadratic.SKJEvent.l
+                Hstar.Diffusion.Quadratic.SKJEvent.r ((Hstar.Diffusion.Quadratic.SKJEvent.table ht hb).iter G v k))
+              1 →
+            Exists fun C =>
+              ∀ (n : Nat) (K : D → Y → Real),
+                (∀ (x : D) (y : Y), LE.le 0 (K x y)) →
+                  (∀ (x : D), Eq (Finset.univ.sum fun y => K x y) 1) →
+                    LE.le
+                      (Hstar.Diffusion.Quadratic.mutualInfo
+                        (Hstar.Diffusion.Quadratic.evolve G (Hstar.Diffusion.Quadratic.skjAlgebra D) n) K)
+                      C
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.SKJEvent.mutualInfo_cap
+/--
+info: 'Hstar.Diffusion.Quadratic.SKJEvent.mutualInfo_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.SKJEvent.mutualInfo_cap
+end
+/--
+info: @Hstar.Diffusion.Quadratic.skj_reentrant_subcritical : ∀ {D : Type} [inst : SemilatticeSup D] [inst_1 : BoundedOrder D]
+  [inst_2 : Hstar.OrderedAlgebra D],
+  (∀ (x : D), Hstar.Algebra.app ⊤ x = ⊤) →
+    ∀ (G : Hstar.Diffusion.Quadratic.Grammar Hstar.Diffusion.Quadratic.SKJGen Hstar.Diffusion.Quadratic.SKJOp),
+      G.p < 1 →
+        0 < G.operations.mass Hstar.Diffusion.Quadratic.SKJOp.join →
+          0 < G.generators.mass Hstar.Diffusion.Quadratic.SKJGen.top →
+            G.generators.mass Hstar.Diffusion.Quadratic.SKJGen.top < 1 →
+              1 / (1 + G.operations.mass Hstar.Diffusion.Quadratic.SKJOp.join ^ 2) ≤ G.p →
+                Hstar.Diffusion.Quadratic.BoundedEntropy G (Hstar.Diffusion.Quadratic.skjAlgebra D) ∧
+                  ∃ μ,
+                    (∀ (x : D),
+                        Filter.Tendsto
+                          (fun n =>
+                            (Hstar.Diffusion.Quadratic.evolve G (Hstar.Diffusion.Quadratic.skjAlgebra D) n).mass x)
+                          Filter.atTop (nhds (μ x))) ∧
+                      HasSum μ 1 ∧ Hstar.Diffusion.Quadratic.FiniteEntropy μ
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.skj_reentrant_subcritical
+/--
+info: 'Hstar.Diffusion.Quadratic.skj_reentrant_subcritical' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.skj_reentrant_subcritical
+/--
+info: @Hstar.Diffusion.Quadratic.skj_join_only_subcritical : ∀ {D : Type} [inst : SemilatticeSup D] [inst_1 : BoundedOrder D]
+  [inst_2 : Hstar.OrderedAlgebra D],
+  (∀ (x : D), Hstar.Algebra.app ⊤ x = ⊤) →
+    ∀ (G : Hstar.Diffusion.Quadratic.Grammar Hstar.Diffusion.Quadratic.SKJGen Hstar.Diffusion.Quadratic.SKJOp),
+      0 < G.p →
+        G.p < 1 →
+          G.operations.mass Hstar.Diffusion.Quadratic.SKJOp.join = 1 →
+            0 < G.generators.mass Hstar.Diffusion.Quadratic.SKJGen.top →
+              G.generators.mass Hstar.Diffusion.Quadratic.SKJGen.top < 1 →
+                Hstar.Diffusion.Quadratic.BoundedEntropy G (Hstar.Diffusion.Quadratic.skjAlgebra D) ∧
+                  ∃ μ,
+                    (∀ (x : D),
+                        Filter.Tendsto
+                          (fun n =>
+                            (Hstar.Diffusion.Quadratic.evolve G (Hstar.Diffusion.Quadratic.skjAlgebra D) n).mass x)
+                          Filter.atTop (nhds (μ x))) ∧
+                      HasSum μ 1 ∧ Hstar.Diffusion.Quadratic.FiniteEntropy μ
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.skj_join_only_subcritical
+/--
+info: 'Hstar.Diffusion.Quadratic.skj_join_only_subcritical' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.skj_join_only_subcritical
 
 /-! ## Finite reversible chains -/
 

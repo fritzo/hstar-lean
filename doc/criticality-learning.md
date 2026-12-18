@@ -21,6 +21,7 @@ All Lean names below are in `Hstar.Diffusion.Quadratic`.
 | [MarginMixture](../Hstar/Diffusion/Quadratic/MarginMixture.lean) | Discrete geometric ladder of strictly subcritical grammars (`ε_k = 2^(-(k+1))`, `w_k = 1/((k+1)(k+2))`): every component has bounded entropy (`ladder_component_boundedEntropy`), while the mixture attains shell mass `≥ (3/(8(log_4 n + 3)^2)) * catalan(n)/4^n` (`ladderMix_shellMass_ge`), giving `O(log log n)` excess scale cost over criticality. |
 | [PrivilegedPoints](../Hstar/Diffusion/Quadratic/PrivilegedPoints.lean) | Isolates two distinct unique interior minimax points on `p(2-m) = 1`: uniform-shell minimax `mStar = 1 - 1/√2` vs. KL-reachability minimax `mRegret = 1 - 1/√5` (`critReachRadius_strict_min`, `mStar_lt_mRegret`), with asymmetric reachability blowup (`critKLRate_lt_reachRadius`, `critKLRate_to_mRegret_unbounded`). |
 | [TwoOpCriticalSurface](../Hstar/Diffusion/Quadratic/TwoOpCriticalSurface.lean) | Exact 2D critical surface `(2p-1)(1 - p(1+θ^2))/(p(1+θ)^2) = (1-p)m₀` for left-erasing `app` + two-sided absorbing `join` (`twoOp_rate_eq_one_iff`), global subcriticality at `θ = 1` (`join_only_always_subcritical`), re-entrant subcriticality for `p ≥ 1/(1+θ^2)` (`twoOp_reentrant_subcritical`), and explicit three-phase ray witness (`twoOp_three_phase_ray`). |
+| [SKJTransfer](../Hstar/Diffusion/Quadratic/SKJTransfer.lean) | Direct transfer to `skjAlgebra D` (including `SKJ / H*`): exponential moments (`SKJEvent.expMoment`), mutual-information capacity (`SKJEvent.mutualInfo_cap`), re-entrant subcriticality for `p ≥ 1/(1+θ^2)` (`skj_reentrant_subcritical`), and join-only global subcriticality (`skj_join_only_subcritical`). |
 
 ## 1. Shell redundancy and length generalization
 
@@ -155,4 +156,5 @@ LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.Boltzm
 LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.MarginMixture
 LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.PrivilegedPoints
 LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.TwoOpCriticalSurface
+LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.SKJTransfer
 ```

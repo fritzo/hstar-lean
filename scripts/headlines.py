@@ -774,6 +774,10 @@ SECTIONS = [
         "Hstar.Diffusion.Quadratic.twoOp_reentrant_subcritical",
         "Hstar.Diffusion.Quadratic.join_only_always_subcritical",
         "Hstar.Diffusion.Quadratic.twoOp_three_phase_ray",
+        "Hstar.Diffusion.Quadratic.SKJEvent.expMoment",
+        "Hstar.Diffusion.Quadratic.SKJEvent.mutualInfo_cap",
+        "Hstar.Diffusion.Quadratic.skj_reentrant_subcritical",
+        "Hstar.Diffusion.Quadratic.skj_join_only_subcritical",
     ]),
     ("Finite reversible chains", [
         "Hstar.ReversibleChain.quotient_kernel",
