@@ -421,7 +421,137 @@ def weightedRate [Fintype ι] [Nonempty ι] (T : HornTable G M EG cls N)
     (v : E → ℝ) (w : ι → ℝ) (j : ι) : ℝ :=
   T.weightedRateL v w j + T.weightedRateR v w j
 
-/-- End-to-end E-graph subcriticality certificate (monotone under partition refinement):
+def keepL (T : HornTable G M EG cls N) (b : B) (x y : X) : Prop :=
+  ¬ ∃ e ∈ T.certL b (cls x), 0 < EG.iter G N e ∧ y = EG.val e
+
+def keepR (T : HornTable G M EG cls N) (b : B) (x y : X) : Prop :=
+  ¬ ∃ e ∈ T.certR b (cls y), 0 < EG.iter G N e ∧ x = EG.val e
+
+open Classical in
+/-- Expected weight charged to each surviving input, independent of the score used. -/
+theorem survival [Fintype ι] [Nonempty ι] (T : HornTable G M EG cls N)
+    (hp : 0 ≤ G.p) (w : ι → ℝ) (hw : ∀ i, 0 < w i) (n : ℕ) (hn : N ≤ n) :
+    let u := evolve G M n
+    let v := EG.iter G N
+    (∀ j x, cls x = j →
+      G.p * G.operations.expect (fun b => u.expect fun y =>
+        if T.keepL b x y then w (cls (M.op b x y)) else 0) ≤ T.weightedRateL v w j) ∧
+    (∀ j y, cls y = j →
+      G.p * G.operations.expect (fun b => u.expect fun x =>
+        if T.keepR b x y then w (cls (M.op b x y)) else 0) ≤ T.weightedRateR v w j) := by
+  let u := evolve G M n
+  let v := EG.iter G N
+  have expect_sub {Y : Type} (μ : Law Y) (f g : Y → ℝ) :
+      μ.expect (fun y => f y - g y) = μ.expect f - μ.expect g := by
+    obtain ⟨s, hs⟩ := μ.finite_sum
+    rw [hs s (Finset.Subset.refl s), hs s (Finset.Subset.refl s), hs s (Finset.Subset.refl s),
+      ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun y _ => by ring
+  have hmwL_nonneg : ∀ b j, 0 ≤ T.maxWeightL w b j := fun b j => by
+    obtain ⟨i0⟩ := ‹Nonempty ι›
+    have h0 : (0 : ℝ) ≤ if T.canL b j i0 then w i0 else 0 := by
+      split
+      · exact (hw i0).le
+      · exact le_rfl
+    exact h0.trans (Finset.le_sup' (fun i => if T.canL b j i then w i else 0)
+      (Finset.mem_univ i0))
+  have hmwR_nonneg : ∀ b j, 0 ≤ T.maxWeightR w b j := fun b j => by
+    obtain ⟨i0⟩ := ‹Nonempty ι›
+    have h0 : (0 : ℝ) ≤ if T.canR b j i0 then w i0 else 0 := by
+      split
+      · exact (hw i0).le
+      · exact le_rfl
+    exact h0.trans (Finset.le_sup' (fun i => if T.canR b j i then w i else 0)
+      (Finset.mem_univ i0))
+  have hL : ∀ j x, cls x = j →
+      G.p * G.operations.expect (fun b => u.expect fun y =>
+        if T.keepL b x y then w (cls (M.op b x y)) else 0) ≤ T.weightedRateL v w j := by
+    intro j x hxj
+    unfold weightedRateL
+    apply mul_le_mul_of_nonneg_left _ hp
+    apply Law.mono; intro b
+    let Q : Set X := {y | ∃ e ∈ T.certL b j, 0 < v e ∧ y = EG.val e}
+    have hcomp : T.maxWeightL w b j * (1 - u.prob Q) =
+        u.expect (fun y => if y ∉ Q then T.maxWeightL w b j else 0) := by
+      have hfun : (fun y => if y ∉ Q then T.maxWeightL w b j else 0) =
+          (fun y => T.maxWeightL w b j - (if y ∈ Q then (1 : ℝ) else 0) * T.maxWeightL w b j) := by
+        funext y; by_cases hy : y ∈ Q <;> simp [hy]
+      have hmul_r : u.expect (fun y => (if y ∈ Q then (1 : ℝ) else 0) * T.maxWeightL w b j) =
+          u.prob Q * T.maxWeightL w b j := by
+        obtain ⟨s, hs⟩ := u.finite_sum
+        simp only [hs s (Finset.Subset.refl s), Law.prob, Finset.sum_mul, mul_assoc]
+        congr 1; funext y; by_cases hy : y ∈ Q <;> simp [hy]
+      rw [hfun, expect_sub, Law.expect_const, hmul_r]
+      ring
+    have hle1 : u.expect (fun y => if T.keepL b x y then w (cls (M.op b x y)) else 0) ≤
+        T.maxWeightL w b j * (1 - u.prob Q) := by
+      rw [hcomp]
+      apply Law.mono; intro y
+      split
+      · next hkeep =>
+        have hnq : y ∉ Q := by
+          intro hq
+          apply hkeep
+          rwa [hxj]
+        have hcan : T.canL b j (cls (M.op b x y)) := by
+          have hc := T.canL_sound b x y fun e he hpos hy => hkeep ⟨e, he, hpos, hy⟩
+          rwa [hxj] at hc
+        simp only [hnq, not_false_eq_true, ↓reduceIte]
+        have hle_sup := Finset.le_sup' (f := fun i => if T.canL b j i then w i else 0)
+          (Finset.mem_univ (cls (M.op b x y)))
+        simp only [hcan, ↓reduceIte] at hle_sup
+        exact hle_sup.trans_eq (by unfold maxWeightL; congr 1)
+      · split
+        · exact hmwL_nonneg b j
+        · exact le_rfl
+    have hle2 := EG.iter_subset_le_prob G (T.certL b j) hn
+    exact hle1.trans (mul_le_mul_of_nonneg_left (by linarith) (hmwL_nonneg b j))
+  have hR : ∀ j y, cls y = j →
+      G.p * G.operations.expect (fun b => u.expect fun x =>
+        if T.keepR b x y then w (cls (M.op b x y)) else 0) ≤ T.weightedRateR v w j := by
+    intro j y hyj
+    unfold weightedRateR
+    apply mul_le_mul_of_nonneg_left _ hp
+    apply Law.mono; intro b
+    let Q : Set X := {x | ∃ e ∈ T.certR b j, 0 < v e ∧ x = EG.val e}
+    have hcomp : T.maxWeightR w b j * (1 - u.prob Q) =
+        u.expect (fun x => if x ∉ Q then T.maxWeightR w b j else 0) := by
+      have hfun : (fun x => if x ∉ Q then T.maxWeightR w b j else 0) =
+          (fun x => T.maxWeightR w b j - (if x ∈ Q then (1 : ℝ) else 0) * T.maxWeightR w b j) := by
+        funext x; by_cases hx : x ∈ Q <;> simp [hx]
+      have hmul_r : u.expect (fun x => (if x ∈ Q then (1 : ℝ) else 0) * T.maxWeightR w b j) =
+          u.prob Q * T.maxWeightR w b j := by
+        obtain ⟨s, hs⟩ := u.finite_sum
+        simp only [hs s (Finset.Subset.refl s), Law.prob, Finset.sum_mul, mul_assoc]
+        congr 1; funext x; by_cases hx : x ∈ Q <;> simp [hx]
+      rw [hfun, expect_sub, Law.expect_const, hmul_r]
+      ring
+    have hle1 : u.expect (fun x => if T.keepR b x y then w (cls (M.op b x y)) else 0) ≤
+        T.maxWeightR w b j * (1 - u.prob Q) := by
+      rw [hcomp]
+      apply Law.mono; intro x
+      split
+      · next hkeep =>
+        have hnq : x ∉ Q := by
+          intro hq
+          apply hkeep
+          rwa [hyj]
+        have hcan : T.canR b j (cls (M.op b x y)) := by
+          have hc := T.canR_sound b x y fun e he hpos hx => hkeep ⟨e, he, hpos, hx⟩
+          rwa [hyj] at hc
+        simp only [hnq, not_false_eq_true, ↓reduceIte]
+        have hle_sup := Finset.le_sup' (f := fun i => if T.canR b j i then w i else 0)
+          (Finset.mem_univ (cls (M.op b x y)))
+        simp only [hcan, ↓reduceIte] at hle_sup
+        exact hle_sup.trans_eq (by unfold maxWeightR; congr 1)
+      · split
+        · exact hmwR_nonneg b j
+        · exact le_rfl
+    have hle2 := EG.iter_subset_le_prob G (T.certR b j) hn
+    exact hle1.trans (mul_le_mul_of_nonneg_left (by linarith) (hmwR_nonneg b j))
+  exact ⟨hL, hR⟩
+
+/-- End-to-end E-graph subcriticality certificate:
 run `N` steps of cold-started forward inside iteration `v = EG.iter G N` on the finite
 E-graph, and check for positive class weights `w > 0` and `r < 1` such that
 `T.weightedRate v w j ≤ r * w j` for every class `j`. Then `BoundedEntropy G M` holds on `M`. -/
@@ -543,120 +673,11 @@ theorem boundedEntropy [Fintype ι] [Nonempty ι]
               Real.log_mul hx.ne' hy.ne'] at hlog
             linarith
     }
-    have expect_sub {Y : Type} (μ : Law Y) (f g : Y → ℝ) :
-        μ.expect (fun y => f y - g y) = μ.expect f - μ.expect g := by
-      obtain ⟨s, hs⟩ := μ.finite_sum
-      rw [hs s (Finset.Subset.refl s), hs s (Finset.Subset.refl s), hs s (Finset.Subset.refl s),
-        ← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl fun y _ => by ring
-    have hmwL_nonneg : ∀ b j, 0 ≤ T.maxWeightL w b j := fun b j => by
-      obtain ⟨i0⟩ := ‹Nonempty ι›
-      have h0 : (0 : ℝ) ≤ if T.canL b j i0 then w i0 else 0 := by
-        split
-        · exact (hw i0).le
-        · exact le_rfl
-      exact h0.trans (Finset.le_sup' (fun i => if T.canL b j i then w i else 0)
-        (Finset.mem_univ i0))
-    have hmwR_nonneg : ∀ b j, 0 ≤ T.maxWeightR w b j := fun b j => by
-      obtain ⟨i0⟩ := ‹Nonempty ι›
-      have h0 : (0 : ℝ) ≤ if T.canR b j i0 then w i0 else 0 := by
-        split
-        · exact (hw i0).le
-        · exact le_rfl
-      exact h0.trans (Finset.le_sup' (fun i => if T.canR b j i then w i else 0)
-        (Finset.mem_univ i0))
-    have hL : ∀ j x, cls x = j →
-        G.p * G.operations.expect (fun b => u.expect fun y =>
-          if F.keepL b x y then w (cls (M.op b x y)) else 0) ≤ T.weightedRateL v w j := by
-      intro j x hxj
-      unfold weightedRateL
-      apply mul_le_mul_of_nonneg_left _ hp.le
-      apply Law.mono; intro b
-      let Q : Set X := {y | ∃ e ∈ T.certL b j, 0 < v e ∧ y = EG.val e}
-      have hcomp : T.maxWeightL w b j * (1 - u.prob Q) =
-          u.expect (fun y => if y ∉ Q then T.maxWeightL w b j else 0) := by
-        have hfun : (fun y => if y ∉ Q then T.maxWeightL w b j else 0) =
-            (fun y => T.maxWeightL w b j - (if y ∈ Q then (1 : ℝ) else 0) * T.maxWeightL w b j) := by
-          funext y; by_cases hy : y ∈ Q <;> simp [hy]
-        have hmul_r : u.expect (fun y => (if y ∈ Q then (1 : ℝ) else 0) * T.maxWeightL w b j) =
-            u.prob Q * T.maxWeightL w b j := by
-          obtain ⟨s, hs⟩ := u.finite_sum
-          simp only [hs s (Finset.Subset.refl s), Law.prob, Finset.sum_mul, mul_assoc]
-          congr 1; funext y; by_cases hy : y ∈ Q <;> simp [hy]
-        rw [hfun, expect_sub, Law.expect_const, hmul_r]
-        ring
-      have hle1 : u.expect (fun y => if F.keepL b x y then w (cls (M.op b x y)) else 0) ≤
-          T.maxWeightL w b j * (1 - u.prob Q) := by
-        rw [hcomp]
-        apply Law.mono; intro y
-        split
-        · next hkeep =>
-          have hnq : y ∉ Q := by
-            intro hq
-            apply hkeep
-            dsimp only [hitL]
-            rwa [hxj]
-          have hcan : T.canL b j (cls (M.op b x y)) := by
-            have hc := T.canL_sound b x y fun e he hpos hy => hkeep ⟨e, he, hpos, hy⟩
-            rwa [hxj] at hc
-          simp only [hnq, not_false_eq_true, ↓reduceIte]
-          have hle_sup := Finset.le_sup' (f := fun i => if T.canL b j i then w i else 0)
-            (Finset.mem_univ (cls (M.op b x y)))
-          simp only [hcan, ↓reduceIte] at hle_sup
-          exact hle_sup.trans_eq (by unfold maxWeightL; congr 1)
-        · split
-          · exact hmwL_nonneg b j
-          · exact le_rfl
-      have hle2 := EG.iter_subset_le_prob G (T.certL b j) hn
-      exact hle1.trans (mul_le_mul_of_nonneg_left (by linarith) (hmwL_nonneg b j))
-    have hR : ∀ j y, cls y = j →
-        G.p * G.operations.expect (fun b => u.expect fun x =>
-          if F.keepR b x y then w (cls (M.op b x y)) else 0) ≤ T.weightedRateR v w j := by
-      intro j y hyj
-      unfold weightedRateR
-      apply mul_le_mul_of_nonneg_left _ hp.le
-      apply Law.mono; intro b
-      let Q : Set X := {x | ∃ e ∈ T.certR b j, 0 < v e ∧ x = EG.val e}
-      have hcomp : T.maxWeightR w b j * (1 - u.prob Q) =
-          u.expect (fun x => if x ∉ Q then T.maxWeightR w b j else 0) := by
-        have hfun : (fun x => if x ∉ Q then T.maxWeightR w b j else 0) =
-            (fun x => T.maxWeightR w b j - (if x ∈ Q then (1 : ℝ) else 0) * T.maxWeightR w b j) := by
-          funext x; by_cases hx : x ∈ Q <;> simp [hx]
-        have hmul_r : u.expect (fun x => (if x ∈ Q then (1 : ℝ) else 0) * T.maxWeightR w b j) =
-            u.prob Q * T.maxWeightR w b j := by
-          obtain ⟨s, hs⟩ := u.finite_sum
-          simp only [hs s (Finset.Subset.refl s), Law.prob, Finset.sum_mul, mul_assoc]
-          congr 1; funext x; by_cases hx : x ∈ Q <;> simp [hx]
-        rw [hfun, expect_sub, Law.expect_const, hmul_r]
-        ring
-      have hle1 : u.expect (fun x => if F.keepR b x y then w (cls (M.op b x y)) else 0) ≤
-          T.maxWeightR w b j * (1 - u.prob Q) := by
-        rw [hcomp]
-        apply Law.mono; intro x
-        split
-        · next hkeep =>
-          have hnq : x ∉ Q := by
-            intro hq
-            apply hkeep
-            dsimp only [hitR]
-            rwa [hyj]
-          have hcan : T.canR b j (cls (M.op b x y)) := by
-            have hc := T.canR_sound b x y fun e he hpos hx => hkeep ⟨e, he, hpos, hx⟩
-            rwa [hyj] at hc
-          simp only [hnq, not_false_eq_true, ↓reduceIte]
-          have hle_sup := Finset.le_sup' (f := fun i => if T.canR b j i then w i else 0)
-            (Finset.mem_univ (cls (M.op b x y)))
-          simp only [hcan, ↓reduceIte] at hle_sup
-          exact hle_sup.trans_eq (by unfold maxWeightR; congr 1)
-        · split
-          · exact hmwR_nonneg b j
-          · exact le_rfl
-      have hle2 := EG.iter_subset_le_prob G (T.certR b j) hn
-      exact hle1.trans (mul_le_mul_of_nonneg_left (by linarith) (hmwR_nonneg b j))
+    obtain ⟨hL, hR⟩ := T.survival hp.le w hw n hn
     have hws := weightedEntropy_step_le G M cls u hp hl w hw F
       (T.weightedRateL v w) (T.weightedRateR v w)
-      (fun j x h => by convert hL j x h)
-      (fun j y h => by convert hR j y h)
+      (fun j x h => hL j x h)
+      (fun j y h => hR j y h)
     calc
       weightedEntropy cls w (evolve G M (n + 1))
           ≤ (Finset.univ.sup' Finset.univ_nonempty w) * (productionEntropy G + G.p * (-Real.log fl)) +

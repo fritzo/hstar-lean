@@ -9,8 +9,8 @@ and dependents counts modules that import it transitively.
 | ---: | --- | ---: | --- |
 | 1 | [`Hstar.Angelic.Rollout`](../Hstar/Angelic/Rollout.lean) | 15 | Finite angelic rollouts |
 | 1 | [`Hstar.Diffusion.PragmaticScaling`](../Hstar/Diffusion/PragmaticScaling.lean) | 3 | Positive matrix scaling for Rational Speech Acts |
-| 1 | [`Hstar.Diffusion.Quadratic.Algebra`](../Hstar/Diffusion/Quadratic/Algebra.lean) | 26 | Algebras with generators and binary operations |
-| 1 | [`Hstar.Diffusion.Quadratic.Law`](../Hstar/Diffusion/Quadratic/Law.lean) | 26 | Finite probability laws on arbitrary carriers |
+| 1 | [`Hstar.Diffusion.Quadratic.Algebra`](../Hstar/Diffusion/Quadratic/Algebra.lean) | 31 | Algebras with generators and binary operations |
+| 1 | [`Hstar.Diffusion.Quadratic.Law`](../Hstar/Diffusion/Quadratic/Law.lean) | 31 | Finite probability laws on arbitrary carriers |
 | 1 | [`Hstar.ForMathlib.Closure`](../Hstar/ForMathlib/Closure.lean) | 1 | The corrected closure construction on a complete lattice |
 | 1 | [`Hstar.Markov.OracleSchedule`](../Hstar/Markov/OracleSchedule.lean) | 21 | Costed oracle calls and periodic motion |
 | 1 | [`Hstar.Markov.Quotient`](../Hstar/Markov/Quotient.lean) | 87 | Finite reversible chains and their quotients |
@@ -26,7 +26,7 @@ and dependents counts modules that import it transitively.
 | 2 | [`Hstar.Counterexamples.ReversedClosure`](../Hstar/Counterexamples/ReversedClosure.lean) | 0 | Reversing the closure recursion changes its meaning |
 | 2 | [`Hstar.Diffusion.ComplianceJet`](../Hstar/Diffusion/ComplianceJet.lean) | 1 | Recursive raw mutation moments |
 | 2 | [`Hstar.Diffusion.PragmaticListener`](../Hstar/Diffusion/PragmaticListener.lean) | 2 | Rational Speech Acts on finite supports |
-| 2 | [`Hstar.Diffusion.Quadratic.Operator`](../Hstar/Diffusion/Quadratic/Operator.lean) | 25 | Quadratic stochastic evolution with resetting |
+| 2 | [`Hstar.Diffusion.Quadratic.Operator`](../Hstar/Diffusion/Quadratic/Operator.lean) | 30 | Quadratic stochastic evolution with resetting |
 | 2 | [`Hstar.Markov.Constants`](../Hstar/Markov/Constants.lean) | 79 | Variational constants of finite reversible quotients |
 | 2 | [`Hstar.Markov.Hitting`](../Hstar/Markov/Hitting.lean) | 81 | Hitting-time equations on reversible quotients |
 | 2 | [`Hstar.Observation`](../Hstar/Observation.lean) | 587 | Finite head observations |
@@ -36,8 +36,8 @@ and dependents counts modules that import it transitively.
 | 3 | [`Hstar.Angelic.Adaptation`](../Hstar/Angelic/Adaptation.lean) | 5 | Logarithmic surprise counts and adaptive attempts |
 | 3 | [`Hstar.Contextual`](../Hstar/Contextual.lean) | 578 | Contextual observations and genericity |
 | 3 | [`Hstar.Diffusion.ComplianceSpectrum`](../Hstar/Diffusion/ComplianceSpectrum.lean) | 0 | Spectral stability of finite compliance recurrences |
-| 3 | [`Hstar.Diffusion.Quadratic.Evolution`](../Hstar/Diffusion/Quadratic/Evolution.lean) | 23 | Normalized finite-time evolution |
-| 3 | [`Hstar.Diffusion.Quadratic.Mass`](../Hstar/Diffusion/Quadratic/Mass.lean) | 20 | Mass bounds for individual nullary and binary productions |
+| 3 | [`Hstar.Diffusion.Quadratic.Evolution`](../Hstar/Diffusion/Quadratic/Evolution.lean) | 28 | Normalized finite-time evolution |
+| 3 | [`Hstar.Diffusion.Quadratic.Mass`](../Hstar/Diffusion/Quadratic/Mass.lean) | 25 | Mass bounds for individual nullary and binary productions |
 | 3 | [`Hstar.GenericABind`](../Hstar/GenericABind.lean) | 335 | Locally nameless syntax and finite head derivations for ABIND. |
 | 3 | [`Hstar.Markov.Comparison`](../Hstar/Markov/Comparison.lean) | 76 | Comparison of finite reversible chains |
 | 3 | [`Hstar.Markov.Resistance`](../Hstar/Markov/Resistance.lean) | 18 | Capacity and effective resistance of finite reversible chains |
@@ -47,17 +47,17 @@ and dependents counts modules that import it transitively.
 | 4 | [`Hstar.Combinators`](../Hstar/Combinators.lean) | 588 | Derived combinators |
 | 4 | [`Hstar.Computation`](../Hstar/Computation.lean) | 577 | Computational soundness for contextual observations |
 | 4 | [`Hstar.Diffusion.ExtractionTemperature`](../Hstar/Diffusion/ExtractionTemperature.lean) | 1 | Compute-normalized extraction on a two-class model |
-| 4 | [`Hstar.Diffusion.Quadratic.Cut`](../Hstar/Diffusion/Quadratic/Cut.lean) | 8 | Lower expectations for the normalized dynamics |
-| 4 | [`Hstar.Diffusion.Quadratic.Quotient`](../Hstar/Diffusion/Quadratic/Quotient.lean) | 19 | Homomorphisms commute with quadratic evolution |
+| 4 | [`Hstar.Diffusion.Quadratic.Cut`](../Hstar/Diffusion/Quadratic/Cut.lean) | 11 | Lower expectations for the normalized dynamics |
+| 4 | [`Hstar.Diffusion.Quadratic.Quotient`](../Hstar/Diffusion/Quadratic/Quotient.lean) | 24 | Homomorphisms commute with quadratic evolution |
 | 4 | [`Hstar.FixedPoint`](../Hstar/FixedPoint.lean) | 562 | A finite fixed-point combinator |
 | 4 | [`Hstar.GenericABind.Contexts`](../Hstar/GenericABind/Contexts.lean) | 331 | Contextual comparison in the extended head machine. |
 | 4 | [`Hstar.Markov.HittingBudget`](../Hstar/Markov/HittingBudget.lean) | 9 | Finite-horizon hitting from stationary mass and witnessed paths |
 | 4 | [`Hstar.Markov.PathCapacity`](../Hstar/Markov/PathCapacity.lean) | 8 | Resistance of witnessed paths |
 | 4 | [`Hstar.Markov.Product`](../Hstar/Markov/Product.lean) | 74 | Random-coordinate product chains |
 | 5 | [`Hstar.Algebra`](../Hstar/Algebra.lean) | 587 | Algebraic proof interface |
-| 5 | [`Hstar.Diffusion.Quadratic.Entropy`](../Hstar/Diffusion/Quadratic/Entropy.lean) | 17 | Shannon entropy decreases under quotient maps |
-| 5 | [`Hstar.Diffusion.Quadratic.Growth`](../Hstar/Diffusion/Quadratic/Growth.lean) | 14 | Finite balls, confinement and tightness |
-| 5 | [`Hstar.Diffusion.Quadratic.Resolved`](../Hstar/Diffusion/Quadratic/Resolved.lean) | 7 | Total resolved mass and the lower limit at each atom |
+| 5 | [`Hstar.Diffusion.Quadratic.Entropy`](../Hstar/Diffusion/Quadratic/Entropy.lean) | 22 | Shannon entropy decreases under quotient maps |
+| 5 | [`Hstar.Diffusion.Quadratic.Growth`](../Hstar/Diffusion/Quadratic/Growth.lean) | 19 | Finite balls, confinement and tightness |
+| 5 | [`Hstar.Diffusion.Quadratic.Resolved`](../Hstar/Diffusion/Quadratic/Resolved.lean) | 10 | Total resolved mass and the lower limit at each atom |
 | 5 | [`Hstar.GenericABind.Counterexamples`](../Hstar/GenericABind/Counterexamples.lean) | 316 | An applicative test cannot recognize a section at the head. |
 | 5 | [`Hstar.GenericABind.Scoped`](../Hstar/GenericABind/Scoped.lean) | 323 | Well-scoped head exposures. |
 | 5 | [`Hstar.Markov.ProductEntropy`](../Hstar/Markov/ProductEntropy.lean) | 32 | Entropy tensorization for random-coordinate chains |
@@ -66,8 +66,8 @@ and dependents counts modules that import it transitively.
 | 6 | [`Hstar.CandidatePairs`](../Hstar/CandidatePairs.lean) | 498 | Admissible pairs for the candidate constructor |
 | 6 | [`Hstar.Diffusion.LeafEdit`](../Hstar/Diffusion/LeafEdit.lean) | 34 | Single-leaf edits between equivalence classes |
 | 6 | [`Hstar.Diffusion.ProductSearchExample`](../Hstar/Diffusion/ProductSearchExample.lean) | 2 | Independent restart versus a retained coordinate update |
-| 6 | [`Hstar.Diffusion.Quadratic.Exterior`](../Hstar/Diffusion/Quadratic/Exterior.lean) | 14 | Entropy retained where a binary output determines its two inputs |
-| 6 | [`Hstar.Diffusion.Quadratic.Upper`](../Hstar/Diffusion/Quadratic/Upper.lean) | 15 | Uniform entropy bound below equal binary and nullary weight |
+| 6 | [`Hstar.Diffusion.Quadratic.Exterior`](../Hstar/Diffusion/Quadratic/Exterior.lean) | 19 | Entropy retained where a binary output determines its two inputs |
+| 6 | [`Hstar.Diffusion.Quadratic.Upper`](../Hstar/Diffusion/Quadratic/Upper.lean) | 20 | Uniform entropy bound below equal binary and nullary weight |
 | 6 | [`Hstar.Diffusion.Quadratic.Variation`](../Hstar/Diffusion/Quadratic/Variation.lean) | 0 | Quantitative convergence through equal binary and nullary weight |
 | 6 | [`Hstar.GenericABind.HeadLaws`](../Hstar/GenericABind/HeadLaws.lean) | 315 | Exact laws for a generic retraction in a head state. |
 | 6 | [`Hstar.GenericABind.Relabel`](../Hstar/GenericABind/Relabel.lean) | 47 | Renumbering a finite run preserves observations. |
@@ -86,8 +86,8 @@ and dependents counts modules that import it transitively.
 | 7 | [`Hstar.Diffusion.ExtractionBridge`](../Hstar/Diffusion/ExtractionBridge.lean) | 0 | Lifting two-class extraction through rare bridge representatives |
 | 7 | [`Hstar.Diffusion.LeafWalk`](../Hstar/Diffusion/LeafWalk.lean) | 0 | Applying the bridge to finite syntax walks |
 | 7 | [`Hstar.Diffusion.PCFGWalk`](../Hstar/Diffusion/PCFGWalk.lean) | 29 | Grammar-weighted leaf edits on a finite syntax space |
-| 7 | [`Hstar.Diffusion.Quadratic.FiberCollapse`](../Hstar/Diffusion/Quadratic/FiberCollapse.lean) | 3 | Multi-class fiber-collapse and spectral-radius entropy bounds |
-| 7 | [`Hstar.Diffusion.Quadratic.Threshold`](../Hstar/Diffusion/Quadratic/Threshold.lean) | 13 | Entropy divergence from one reachable exterior element |
+| 7 | [`Hstar.Diffusion.Quadratic.FiberCollapse`](../Hstar/Diffusion/Quadratic/FiberCollapse.lean) | 7 | Multi-class fiber-collapse and spectral-radius entropy bounds |
+| 7 | [`Hstar.Diffusion.Quadratic.Threshold`](../Hstar/Diffusion/Quadratic/Threshold.lean) | 18 | Entropy divergence from one reachable exterior element |
 | 7 | [`Hstar.GenericABind.FreshSection`](../Hstar/GenericABind/FreshSection.lean) | 48 | A rigid forwarding target can be tested with the section of BOT from a fresh pair. |
 | 7 | [`Hstar.Markov.Compression`](../Hstar/Markov/Compression.lean) | 23 | Reversible conditional extraction |
 | 7 | [`Hstar.Markov.EntropyDecay`](../Hstar/Markov/EntropyDecay.lean) | 1 | Entropy decay for a half-lazy finite chain |
@@ -101,7 +101,7 @@ and dependents counts modules that import it transitively.
 | 8 | [`Hstar.Archive.Separation`](../Hstar/Archive/Separation.lean) | 0 | Finite trace witnesses for failed comparisons |
 | 8 | [`Hstar.Constants`](../Hstar/Constants.lean) | 561 | Finite definitions of the observation constants |
 | 8 | [`Hstar.Diffusion.PCFG`](../Hstar/Diffusion/PCFG.lean) | 27 | The grammar partition function on all finite terms |
-| 8 | [`Hstar.Diffusion.Quadratic.Confinement`](../Hstar/Diffusion/Quadratic/Confinement.lean) | 12 | Confinement through the critical point and escape above it |
+| 8 | [`Hstar.Diffusion.Quadratic.Confinement`](../Hstar/Diffusion/Quadratic/Confinement.lean) | 17 | Confinement through the critical point and escape above it |
 | 8 | [`Hstar.GenericABind.Pure`](../Hstar/GenericABind/Pure.lean) | 320 | The generic-pair machine preserves and reflects SKJ solvability. |
 | 8 | [`Hstar.Markov.BayesError`](../Hstar/Markov/BayesError.lean) | 0 | Continuous-time relative entropy and posterior approximation |
 | 8 | [`Hstar.Markov.NonBacktracking`](../Hstar/Markov/NonBacktracking.lean) | 20 | Non-backtracking edge-transfer walks and lifted conditional refresh |
@@ -113,10 +113,10 @@ and dependents counts modules that import it transitively.
 | 9 | [`Hstar.Diffusion.FiberEntropy`](../Hstar/Diffusion/FiberEntropy.lean) | 6 | Fiber entropy, neutral-mutation degeneracy, and strict criticality gaps |
 | 9 | [`Hstar.Diffusion.GroundCongruence`](../Hstar/Diffusion/GroundCongruence.lean) | 0 | Free application outside a finite ground presentation |
 | 9 | [`Hstar.Diffusion.PCFGQuotient`](../Hstar/Diffusion/PCFGQuotient.lean) | 9 | Positive conductance between represented behaviors |
-| 9 | [`Hstar.Diffusion.Quadratic.Absorption`](../Hstar/Diffusion/Quadratic/Absorption.lean) | 2 | Fiber-mass bounds for two-sided erasure, Horn absorption, and combinator K |
+| 9 | [`Hstar.Diffusion.Quadratic.Absorption`](../Hstar/Diffusion/Quadratic/Absorption.lean) | 6 | Fiber-mass bounds for two-sided erasure, Horn absorption, and combinator K |
 | 9 | [`Hstar.Diffusion.Quadratic.Erasing`](../Hstar/Diffusion/Quadratic/Erasing.lean) | 3 | Left-erasing equations and universal entropy and tightness bounds |
-| 9 | [`Hstar.Diffusion.Quadratic.Free`](../Hstar/Diffusion/Quadratic/Free.lean) | 6 | Free algebras on nullary and binary function symbols |
-| 9 | [`Hstar.Diffusion.Quadratic.Limit`](../Hstar/Diffusion/Quadratic/Limit.lean) | 5 | Atomwise limits from bounds on finite sets |
+| 9 | [`Hstar.Diffusion.Quadratic.Free`](../Hstar/Diffusion/Quadratic/Free.lean) | 9 | Free algebras on nullary and binary function symbols |
+| 9 | [`Hstar.Diffusion.Quadratic.Limit`](../Hstar/Diffusion/Quadratic/Limit.lean) | 8 | Atomwise limits from bounds on finite sets |
 | 9 | [`Hstar.Head.Exposure`](../Hstar/Head/Exposure.lean) | 522 | Exposing a finite head observation with symbolic arguments |
 | 9 | [`Hstar.LambdaKappa`](../Hstar/LambdaKappa.lean) | 508 | Finite lambda-kappa syntax for Böhm approximants |
 | 9 | [`Hstar.LeastFixedPoint`](../Hstar/LeastFixedPoint.lean) | 505 | Operational leastness of a finite fixed-point combinator |
@@ -129,8 +129,8 @@ and dependents counts modules that import it transitively.
 | 9 | [`Hstar.Markov.TwistPath`](../Hstar/Markov/TwistPath.lean) | 2 | Finite path weights for twisted and decision-only guidance |
 | 9 | [`Hstar.Markov.TwistRefresh`](../Hstar/Markov/TwistRefresh.lean) | 0 | Composing class twists with conditional refresh |
 | 10 | [`Hstar.DefinableClosure`](../Hstar/DefinableClosure.lean) | 503 | A finite SKJ implementation of the corrected closure operator |
-| 10 | [`Hstar.Diffusion.Quadratic.EGraphCertificate`](../Hstar/Diffusion/Quadratic/EGraphCertificate.lean) | 1 | Certified subcriticality from finite E-graph inside iteration and Horn absorption |
-| 10 | [`Hstar.Diffusion.Quadratic.Ground`](../Hstar/Diffusion/Quadratic/Ground.lean) | 5 | Entropy threshold for infinite algebras with finitely many ground equations |
+| 10 | [`Hstar.Diffusion.Quadratic.EGraphCertificate`](../Hstar/Diffusion/Quadratic/EGraphCertificate.lean) | 5 | Certified subcriticality from finite E-graph inside iteration and Horn absorption |
+| 10 | [`Hstar.Diffusion.Quadratic.Ground`](../Hstar/Diffusion/Quadratic/Ground.lean) | 8 | Entropy threshold for infinite algebras with finitely many ground equations |
 | 10 | [`Hstar.Diffusion.SharedContextConductance`](../Hstar/Diffusion/SharedContextConductance.lean) | 7 | Quantitative conductance through a shared applicative context |
 | 10 | [`Hstar.FixedPointApproximation`](../Hstar/FixedPointApproximation.lean) | 499 | Finite observation approximation of operational fixed points |
 | 10 | [`Hstar.GenericABind.Adequacy`](../Hstar/GenericABind/Adequacy.lean) | 319 | The two directions for a single binder give a single-binder convergence theorem. |
@@ -150,7 +150,9 @@ and dependents counts modules that import it transitively.
 | 11 | [`Hstar.Bohm`](../Hstar/Bohm.lean) | 488 | Finite Böhm approximants |
 | 11 | [`Hstar.BoundedHead`](../Hstar/BoundedHead.lean) | 488 | Finite symbolic head exploration |
 | 11 | [`Hstar.CostDemand`](../Hstar/CostDemand.lean) | 326 | Computational demands with a target cost bound |
-| 11 | [`Hstar.Diffusion.Quadratic.Escape`](../Hstar/Diffusion/Quadratic/Escape.lean) | 4 | Exact mass loss for infinite ground presentations |
+| 11 | [`Hstar.Diffusion.Quadratic.Escape`](../Hstar/Diffusion/Quadratic/Escape.lean) | 7 | Exact mass loss for infinite ground presentations |
+| 11 | [`Hstar.Diffusion.Quadratic.HornOscillation`](../Hstar/Diffusion/Quadratic/HornOscillation.lean) | 0 | A zero-rate Horn certificate with oscillating atom probabilities |
+| 11 | [`Hstar.Diffusion.Quadratic.HornTight`](../Hstar/Diffusion/Quadratic/HornTight.lean) | 1 | Uniform expected minimum size and tightness from a Horn table |
 | 11 | [`Hstar.Diffusion.Quadratic.SKJCertificate`](../Hstar/Diffusion/Quadratic/SKJCertificate.lean) | 0 | Concrete E-graph and Horn-table subcriticality certificate for SKJ + join |
 | 11 | [`Hstar.Div`](../Hstar/Div.lean) | 483 | DIV is SKJ-definable and has exactly two inhabitants |
 | 11 | [`Hstar.GenericABind.FiniteChoice`](../Hstar/GenericABind/FiniteChoice.lean) | 314 | A successful closed SKJA program uses only a finite join of admitted pair callbacks. |
@@ -168,7 +170,7 @@ and dependents counts modules that import it transitively.
 | 12 | [`Hstar.Bohm.Approximation`](../Hstar/Bohm/Approximation.lean) | 477 | Reducing observational Böhm approximation to head observations |
 | 12 | [`Hstar.BoundedHeadExact`](../Hstar/BoundedHeadExact.lean) | 321 | Symbolic capture when the full argument stack is available. |
 | 12 | [`Hstar.Clocked.Abstraction`](../Hstar/Clocked/Abstraction.lean) | 312 | Bracket abstraction for raw code templates, with a strictly cheaper body computation after a successful saturated call. |
-| 12 | [`Hstar.Diffusion.Quadratic.LimitEntropy`](../Hstar/Diffusion/Quadratic/LimitEntropy.lean) | 3 | Entropy of the limiting probability distribution |
+| 12 | [`Hstar.Diffusion.Quadratic.LimitEntropy`](../Hstar/Diffusion/Quadratic/LimitEntropy.lean) | 6 | Entropy of the limiting probability distribution |
 | 12 | [`Hstar.FiniteDemand`](../Hstar/FiniteDemand.lean) | 487 | Finite computational demands |
 | 12 | [`Hstar.GenericABind.EtaEnvironment`](../Hstar/GenericABind/EtaEnvironment.lean) | 1 | Symbolic η arguments can replay any given concrete stack. |
 | 12 | [`Hstar.GenericHeadTests`](../Hstar/GenericHeadTests.lean) | 335 | Generic head tests on arbitrary finite programs |
@@ -180,6 +182,8 @@ and dependents counts modules that import it transitively.
 | 12 | [`Hstar.Pair.Enumeration`](../Hstar/Pair/Enumeration.lean) | 497 | A finite recursive enumeration of pairs |
 | 13 | [`Hstar.Diffusion.PortalMass`](../Hstar/Diffusion/PortalMass.lean) | 0 | Portal mass bounds on finite quotients and PCFG slices |
 | 13 | [`Hstar.Diffusion.Quadratic.ErasingCut`](../Hstar/Diffusion/Quadratic/ErasingCut.lean) | 2 | Demand-aware lower expectations and convergence for left-erasing equations |
+| 13 | [`Hstar.Diffusion.Quadratic.HornLimit`](../Hstar/Diffusion/Quadratic/HornLimit.lean) | 0 | Geometric convergence for one-class Horn certificates |
+| 13 | [`Hstar.Diffusion.Quadratic.MinSucc`](../Hstar/Diffusion/Quadratic/MinSucc.lean) | 1 | Successor of minimum escapes all finite Horn certificates |
 | 13 | [`Hstar.GeneratedPairs`](../Hstar/GeneratedPairs.lean) | 493 | Soundness of the generated-pair candidate |
 | 13 | [`Hstar.GenericABind.Projection`](../Hstar/GenericABind/Projection.lean) | 311 | Projections of scoped terms into raw code templates. |
 | 13 | [`Hstar.GenericABind.Semantics`](../Hstar/GenericABind/Semantics.lean) | 312 | Interpret the extended syntax with a supplied binder. |
@@ -196,6 +200,7 @@ and dependents counts modules that import it transitively.
 | 14 | [`Hstar.Bohm.Cover`](../Hstar/Bohm/Cover.lean) | 476 | Observational Böhm approximation |
 | 14 | [`Hstar.Bohm.Rename`](../Hstar/Bohm/Rename.lean) | 467 | Scope-preserving renaming and a structural weight for finite normal trees. |
 | 14 | [`Hstar.Diffusion.Quadratic.ErasingExterior`](../Hstar/Diffusion/Quadratic/ErasingExterior.lean) | 1 | Converse entropy, tightness, and escape bounds for erasing exteriors |
+| 14 | [`Hstar.Diffusion.Quadratic.HornObstruction`](../Hstar/Diffusion/Quadratic/HornObstruction.lean) | 0 | Incompleteness of the finite Horn table criterion |
 | 14 | [`Hstar.GenericABind.ProjectionScope`](../Hstar/GenericABind/ProjectionScope.lean) | 2 | Moving a concrete projection along an injective relabeling of its live names, and leaving terms untouched when rounding fresh names. |
 | 14 | [`Hstar.LambdaKappa.EagerJoinBound`](../Hstar/LambdaKappa/EagerJoinBound.lean) | 3 | Quadratic upper bound for atoms-only rebuilding |
 | 14 | [`Hstar.LambdaKappa.FueledStep`](../Hstar/LambdaKappa/FueledStep.lean) | 1 | Budgeted steps for binary eager constructor trees |

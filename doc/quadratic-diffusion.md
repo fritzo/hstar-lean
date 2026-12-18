@@ -321,46 +321,176 @@ one-step fiber mass $\mu_{n+1}(f_b(x,y))$ from below.
 
 * **End-to-end finite E-graph certificate**
   ([EGraphCertificate](../Hstar/Diffusion/Quadratic/EGraphCertificate.lean)):
-  For any finite sound E-graph `EG : EGraph M E` (with no completeness or
+  For any finite sound equivalence graph (E-graph) `EG : EGraph M E` (with no completeness or
   injectivity assumption on `EG.val : E → X`, and optional per-operation
   left- or right-erasing edges `eraseL`/`eraseR`), cold-started forward inside
   iteration `EG.iter G N : E → ℝ` from zero is monotone (`EGraph.iter_mono`)
   and sound against the true evolution (`EGraph.iter_expect_le`,
   `EGraph.iter_subset_le_prob`, `EGraph.prob_ge_of_mem_iter`). A finite
   `HornTable` over a small class partition `cls : X → ι` computes the
-  non-double-counting weighted survival rate
+  weighted survival rate below. Here $\theta$ denotes the grammar parameters,
+  $v$ the graph weights, and $w$ the positive class weights. Each surviving
+  input is charged once, at the maximum possible target weight.
   $$R_j(\theta, v, w) = p\sum_b \rho(b)\left[\left(\max_{i:\,\mathrm{canL}(b,j,i)} w_i\right)\left(1-\sum_{e\in\mathrm{certL}(b,j)} v(e)\right) + \left(\max_{i:\,\mathrm{canR}(b,j,i)} w_i\right)\left(1-\sum_{e\in\mathrm{certR}(b,j)} v(e)\right)\right]$$
-  (`HornTable.weightedRate`), which is monotone under partition refinement.
+  (`HornTable.weightedRate`), taking an empty maximum to be zero.
+  A refinement can reuse the old class weights if the old absorption
+  witnesses remain valid and allowed targets project into old targets.
+  Arbitrary changes of table need not preserve the bound.
   `HornTable.boundedEntropy` certifies `BoundedEntropy G M` from any positive
   weights $w>0$ and $r<1$ with $R_j(\theta, v_N, w)\le r\,w_j$ for all $j$.
 * **Concrete SKJ + join instantiation**
   ([SKJCertificate](../Hstar/Diffusion/Quadratic/SKJCertificate.lean)):
   Instantiates `EGraph` and `HornTable` on any `Hstar.OrderedAlgebra D` with
   `BoundedOrder D` and absorbing `TOP`/`BOT` application, yielding both a 2-class
-  lower-cone matrix certificate (`skj_boundedEntropy`, with the order-absorption
+  lower-cone certificate (`skj_boundedEntropy`, with the order-absorption
   floor discharged from $v_N(\bot)$) and an explicit 1-class scalar
   certificate (`skj_boundedEntropy_scalar`)
   $$p\Big(\rho(\mathrm{app})\big(2-\sum_{e\in\{\top,\bot,Ks,Kk,Kj,K\top,K\bot\}} v_N(e)\big)+\rho(\mathrm{join})\big(2-2\,v_N(\top)\big)\Big)<1.$$
 
-### Single-stage optimization notes
+For this particular two-class table, the outside-cone class already forces
+the scalar bound. Its application targets include itself, its join target
+is itself, and its eraser lists coincide with the scalar lists. Dividing
+its rate by its weight therefore gives at least the scalar rate. Equal
+weights recover the scalar test when the extra floor hypothesis holds.
 
-When constraining PCFG fitting to the certified boundary
-$\rho(D(\theta, v_N(\theta))) = 1 - \varepsilon$:
+### What the Horn certificate controls
 
-* **Cold-start soundness:** `EGraph.iter_expect_le` requires starting from
-  $v_0=0$ (or a certified lower bound). When weights decrease during
-  optimization, the certificate pass must reset to $v_0=0$ rather than
-  warm-starting from previous iterates.
-* **Implicit $\theta$-dependence of $v_N$:** Holding $v_N$ fixed during the
-  M-step makes $D(\theta, v_N)$ linear in the binary weights $w_b = p\,\rho(b)$
-  (so $\log\rho(D(\theta, v_N))$ is convex in $\log\theta$), followed by
-  re-running $v_N(\theta')$. Alternatively, full reverse-mode differentiation
-  propagates the single scalar cotangent $\partial\rho/\partial v(e)$ back
-  through the $N$-step inside iteration in one $O(\text{edges})$ pass.
-* **Equality vs. inequality:** An inequality constraint
-  $\rho(D) \le 1 - \varepsilon$ prevents supercriticality, while an equality
-  constraint $\rho(D) = 1 - \varepsilon$ (or explicit boundary penalty) keeps
-  finite-corpus fits on the certified subcritical boundary in a single stage.
+Let $c(x)$ be the class of $x$, $w_j>0$ the weight of class $j$, and
+$0\le r<1$ a bound on every ratio $R_j/w_j$. Write $\theta$ for the grammar
+parameters and $v_N$ for the inside weights after $N$ steps from zero.
+
+**Tightness.** On a generated algebra let $d(x)$ be the minimum number of
+leaves needed to build $x$. For $W_n=\mathbb E_{\mu_n}[d(x)w_{c(x)}]$,
+the same `HornTable.survival` estimates used for entropy give
+
+$$W_{n+1}\le C+rW_n\qquad(n\ge N)$$
+
+for some finite constant $C$. In a certified absorption, one input is
+a graph value. Replace the other by a fixed representative of its class
+without changing the output. Finitely many representatives and graph
+values suffice, giving a uniform bound on output size in this case.
+Otherwise the output size is at most the sum of the two input sizes.
+[HornTight](../Hstar/Diffusion/Quadratic/HornTight.lean) proves uniformly
+bounded expected minimum size (`HornTable.boundedSize`) and tightness in
+leaf-count balls (`HornTable.tight`). These balls are finite for finite
+signatures.
+
+**Convergence with one class.** Take the class weight to be one. For
+every test $f:X\to[0,1]$ and $m,n\ge N+k$, `HornTable.scalar_comparison`
+in [HornLimit](../Hstar/Diffusion/Quadratic/HornLimit.lean) proves
+
+$$|\mathbb E_{\mu_m} f-\mathbb E_{\mu_n} f|\le r^k.$$
+
+Change one input law at a time. For a fixed sibling absorbing this input,
+the test becomes constant because the single class covers the carrier.
+Otherwise use the previous comparison bound. The two survival probabilities
+give the two terms in the scalar rate.
+
+For $0<p<1$, `HornTable.scalar_finite_limit` gives atomwise convergence
+to a law of mass one and finite Shannon entropy without a generation
+hypothesis. For normalization, test on the finite support of the iterate
+at time $N+k$. The limit assigns it mass at least $1-r^k$. Passing to
+the limit on finite sets also gives the total variation bound $r^k$.
+Convergence of the entropy values themselves is a separate question.
+
+**Why general convergence fails.** [HornOscillation](../Hstar/Diffusion/Quadratic/HornOscillation.lean)
+uses Boolean negated disjunction $f(x,y)=\neg(x\lor y)$ with $p=99/100$.
+The true mass $q_n$ satisfies
+
+$$q_0=1/100,\qquad q_{n+1}=1/10000+(99/100)(1-q_n)^2.$$
+
+It alternates between $q_n\le 1/50$ and $q_n\ge 95/100$.
+Each truth value has two equally weighted labels within that value.
+The labels provide separate positive graph witnesses for the two singleton
+fibers. With singleton classes every sibling value is covered, so both
+allowed target lists can be empty. `Oscillation.zeroRate` and
+`Oscillation.no_limit` show that even rate zero permits oscillations
+between classes. The example uses a finite carrier and the allowed
+noninjective graph interpretation.
+
+### Fitting with a certificate
+
+One possible objective is to maximize corpus log likelihood subject to
+the existence of $w>0$ with $R_j(\theta,v_N(\theta),w)\le(1-\varepsilon)w_j$
+for all $j$, where $0<\varepsilon<1$. For $0<p<1$ this certifies bounded
+entropy and, on a generated algebra, tightness. A multiclass fit needs a
+separate convergence argument. Even with convergence the certificate
+boundary may lie strictly inside the region of finite limiting entropy.
+
+* At fixed $\theta$ the best rate is $\inf_{w>0}\max_j R_j/w_j$.
+  Maxima over target classes generally make the map nonlinear in $w$.
+  The earlier spectral radius formula applies when a fixed nonnegative
+  matrix gives the rates.
+* At fixed $\theta$ and trial rate $r$, feasibility is a linear program.
+  By homogeneity impose $w_j\ge1$. For each maximum use a nonnegative
+  variable bounded below by every allowed target weight. Its coefficient
+  is nonnegative, so the smallest feasible value recovers the maximum.
+  Bisection estimates the infimum. Equality for a particular witness need
+  not locate the optimal boundary.
+* At fixed $v_N,w$ the rates are linear in the unconditional binary weights
+  $p\rho(b)$. After changing $\theta$, recompute $v_N$ from zero and
+  recheck all hypotheses, including positive fiber floors. Previous
+  iterates can overestimate the new lower bounds.
+* For fixed witnesses, reverse differentiation through $N$ inside steps
+  costs $O(NL)$ arithmetic operations when a sparse step costs $O(L)$.
+  Switching active constraints can introduce nonsmoothness. These are
+  algorithmic observations.
+
+### A limit of the finite certificate hierarchy
+
+[MinSucc](../Hstar/Diffusion/Quadratic/MinSucc.lean) and
+[HornObstruction](../Hstar/Diffusion/Quadratic/HornObstruction.lean)
+give a generated infinite counterexample. Reset to zero on the natural
+numbers and use $f(x,y)=1+\min(x,y)$. The probability of $x\ge k$
+stabilizes by time $k$ at $t_k$, where
+
+$$t_0=1,\qquad t_{k+1}=p\,t_k^2,\qquad t_k=p^{2^k-1}.$$
+
+The limiting mass at $k$ is $t_k-t_{k+1}$. For every $0\le p<1$ it
+defines a probability law of finite entropy (`MinSucc.atom_limit` and
+`MinSucc.finite_limit`). At $p=99/100$ every finite graph and table fails.
+
+1. Only zero erases a sibling unconditionally. Its probability after the
+   first step is $1/100$. If $s$ is the total inside weight, the next total
+   is at most $0.01+0.99(0.02+s^2)$, even counting the full mass at zero
+   on each side. From zero this stays below $0.1$ (`MinSucc.inside_bound`).
+2. Beyond all graph values, choose a number $x$ whose class has minimum
+   weight among classes still represented there. The pair $(x,x)$ forces
+   both target lists to include the class of $x+1$, whose weight is at
+   least that of $x$. Each survival factor is at least $0.9$. Thus some
+   rate divided by its class weight is at least $2(0.99)(0.9)>1$
+   (`MinSucc.obstruction`).
+
+This rules out completeness for the current inside iteration and Horn
+tables. A possible extension is to track probabilities of a finite family
+of predicates. Here the first $K$ threshold events form a closed triangular
+system for every cutoff $K$. They give exact masses below $K$ after $K$
+steps, including contributions from an unknown larger sibling. Ordinary
+binary graph edges require both inputs resolved.
+
+**How much would those probabilities buy?** The following calculation
+uses a modified certificate with semantic mass lower bounds in place of
+$v_N$. It is a paper argument for this example. Use singleton classes
+$0,\ldots,K-1$ and one tail class $[K,\infty)$, with weights
+$w_j=3^{-j}$ for $0\le j\le K$. For an input in class $j$, certify
+every sibling $i<j$ using the fiber $[i,\infty)$ on which
+$f(i,x)=i+1$. The floor of this fiber is $t_i>0$ from time $K$ on.
+The exact singleton probabilities sum to $1-t_j$. Every surviving pair
+lands in class $\min(j+1,K)$. Consequently
+
+$$
+\frac{R_j}{w_j} =
+\begin{cases}
+2p t_j/3 & j<K,\\
+2p t_K & j=K.
+\end{cases}
+$$
+
+For any $0<p<1$ choose $K$ with $2p t_K<1$. Thus this finite replacement
+recovers the full open interval in this example. The missing ingredient
+is a lower bound on a union of sibling events that accounts for all the
+ways a partially known pair can resolve. A sound general method for
+deriving such bounds from Horn rules remains open.
 
 ## A check on the interpretation
 
@@ -401,4 +531,7 @@ to infinite expressions.
 lake test
 LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.LimitEntropy
 LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.Variation
+LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.HornLimit
+LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.HornOscillation
+LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.HornObstruction
 ```

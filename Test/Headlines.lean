@@ -9441,6 +9441,184 @@ info: 'Hstar.Diffusion.Quadratic.HornTable.boundedEntropy' depends on axioms: [p
 #guard_msgs in
 #print axioms Hstar.Diffusion.Quadratic.HornTable.boundedEntropy
 /--
+info: @Hstar.Diffusion.Quadratic.HornTable.boundedSize : ∀ {A B X E ι : Type} [inst : Fintype E] [inst_1 : Fintype ι]
+  [inst_2 : Nonempty ι] {G : Hstar.Diffusion.Quadratic.Grammar A B} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  {EG : Hstar.Diffusion.Quadratic.EGraph M E} {cls : X → ι} {N : ℕ}
+  (T : Hstar.Diffusion.Quadratic.HornTable G M EG cls N) (hg : Hstar.Diffusion.Quadratic.Generated M) (w : ι → ℝ),
+  (∀ (i : ι), 0 < w i) →
+    ∀ {r : ℝ},
+      0 ≤ r →
+        r < 1 →
+          (∀ (j : ι), T.weightedRate (EG.iter G N) w j ≤ r * w j) →
+            ∃ C,
+              ∀ (n : ℕ),
+                ((Hstar.Diffusion.Quadratic.evolve G M n).expect fun x => ↑(Hstar.Diffusion.Quadratic.minSize M hg x)) ≤
+                  C
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.HornTable.boundedSize
+/--
+info: 'Hstar.Diffusion.Quadratic.HornTable.boundedSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.HornTable.boundedSize
+/--
+info: @Hstar.Diffusion.Quadratic.HornTable.tight : ∀ {A B X E ι : Type} [inst : Fintype E] [inst_1 : Fintype ι]
+  [inst_2 : Nonempty ι] {G : Hstar.Diffusion.Quadratic.Grammar A B} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  {EG : Hstar.Diffusion.Quadratic.EGraph M E} {cls : X → ι} {N : ℕ}
+  (T : Hstar.Diffusion.Quadratic.HornTable G M EG cls N),
+  Hstar.Diffusion.Quadratic.Generated M →
+    ∀ (w : ι → ℝ),
+      (∀ (i : ι), 0 < w i) →
+        ∀ {r : ℝ},
+          0 ≤ r → r < 1 → (∀ (j : ι), T.weightedRate (EG.iter G N) w j ≤ r * w j) → Hstar.Diffusion.Quadratic.Tight G M
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.HornTable.tight
+/--
+info: 'Hstar.Diffusion.Quadratic.HornTable.tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.HornTable.tight
+/--
+info: @Hstar.Diffusion.Quadratic.HornTable.scalar_comparison : ∀ {A B X E : Type} {G : Hstar.Diffusion.Quadratic.Grammar A B}
+  {M : Hstar.Diffusion.Quadratic.Algebra A B X} [inst : Fintype E] {EG : Hstar.Diffusion.Quadratic.EGraph M E} {N : ℕ}
+  (T : Hstar.Diffusion.Quadratic.HornTable G M EG (fun x => ()) N) {r : ℝ},
+  0 ≤ r →
+    T.weightedRate (EG.iter G N) (fun x => 1) () ≤ r →
+      ∀ (k m n : ℕ),
+        N + k ≤ m →
+          N + k ≤ n →
+            ∀ (f : X → ℝ),
+              (∀ (x : X), f x ∈ Set.Icc 0 1) →
+                (Hstar.Diffusion.Quadratic.evolve G M m).expect f ≤
+                  (Hstar.Diffusion.Quadratic.evolve G M n).expect f + r ^ k
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.HornTable.scalar_comparison
+/--
+info: 'Hstar.Diffusion.Quadratic.HornTable.scalar_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.HornTable.scalar_comparison
+/--
+info: @Hstar.Diffusion.Quadratic.HornTable.scalar_finite_limit : ∀ {A B X E : Type}
+  {G : Hstar.Diffusion.Quadratic.Grammar A B} {M : Hstar.Diffusion.Quadratic.Algebra A B X} [inst : Fintype E]
+  {EG : Hstar.Diffusion.Quadratic.EGraph M E} {N : ℕ} (T : Hstar.Diffusion.Quadratic.HornTable G M EG (fun x => ()) N)
+  {r : ℝ},
+  0 ≤ r →
+    T.weightedRate (EG.iter G N) (fun x => 1) () ≤ r →
+      r < 1 →
+        0 < G.p →
+          G.p < 1 →
+            ∃ μ,
+              (∀ (x : X),
+                  Filter.Tendsto (fun n => (Hstar.Diffusion.Quadratic.evolve G M n).mass x) Filter.atTop (nhds (μ x))) ∧
+                HasSum μ 1 ∧ Hstar.Diffusion.Quadratic.FiniteEntropy μ
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.HornTable.scalar_finite_limit
+/--
+info: 'Hstar.Diffusion.Quadratic.HornTable.scalar_finite_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.HornTable.scalar_finite_limit
+/--
+info: Hstar.Diffusion.Quadratic.Oscillation.zeroRate : ∀ (j : Bool),
+  Hstar.Diffusion.Quadratic.Oscillation.table.weightedRate
+      (Hstar.Diffusion.Quadratic.Oscillation.graph.iter Hstar.Diffusion.Quadratic.Oscillation.grammar 1) (fun x => 1)
+      j =
+    0
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.Oscillation.zeroRate
+/--
+info: 'Hstar.Diffusion.Quadratic.Oscillation.zeroRate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.Oscillation.zeroRate
+/--
+info: Hstar.Diffusion.Quadratic.Oscillation.no_limit : ¬∃ l,
+    Filter.Tendsto Hstar.Diffusion.Quadratic.Oscillation.q Filter.atTop (nhds l)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.Oscillation.no_limit
+/--
+info: 'Hstar.Diffusion.Quadratic.Oscillation.no_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.Oscillation.no_limit
+/--
+info: Hstar.Diffusion.Quadratic.MinSucc.generated : Hstar.Diffusion.Quadratic.Generated
+  Hstar.Diffusion.Quadratic.MinSucc.model
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.MinSucc.generated
+/--
+info: 'Hstar.Diffusion.Quadratic.MinSucc.generated' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.MinSucc.generated
+/--
+info: @Hstar.Diffusion.Quadratic.MinSucc.atom_limit : ∀ {p : ℝ} (hp : p ∈ Set.Icc 0 1) (k : ℕ),
+  Filter.Tendsto
+    (fun n =>
+      (Hstar.Diffusion.Quadratic.evolve (Hstar.Diffusion.Quadratic.MinSucc.grammar p hp)
+            Hstar.Diffusion.Quadratic.MinSucc.model n).mass
+        k)
+    Filter.atTop (nhds (Hstar.Diffusion.Quadratic.MinSucc.limit p k))
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.MinSucc.atom_limit
+/--
+info: 'Hstar.Diffusion.Quadratic.MinSucc.atom_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.MinSucc.atom_limit
+/--
+info: @Hstar.Diffusion.Quadratic.MinSucc.finite_limit : ∀ {p : ℝ},
+  p ∈ Set.Icc 0 1 →
+    p < 1 →
+      HasSum (Hstar.Diffusion.Quadratic.MinSucc.limit p) 1 ∧
+        Hstar.Diffusion.Quadratic.FiniteEntropy (Hstar.Diffusion.Quadratic.MinSucc.limit p)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.MinSucc.finite_limit
+/--
+info: 'Hstar.Diffusion.Quadratic.MinSucc.finite_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.MinSucc.finite_limit
+/--
+info: @Hstar.Diffusion.Quadratic.MinSucc.inside_bound : ∀ {E : Type} [inst : Fintype E]
+  (D : Hstar.Diffusion.Quadratic.EGraph Hstar.Diffusion.Quadratic.MinSucc.model E) (n : ℕ),
+  ∑ i, D.iter Hstar.Diffusion.Quadratic.MinSucc.exampleGrammar n i ≤ 1 / 10
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.MinSucc.inside_bound
+/--
+info: 'Hstar.Diffusion.Quadratic.MinSucc.inside_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.MinSucc.inside_bound
+/--
+info: @Hstar.Diffusion.Quadratic.MinSucc.obstruction : ∀ {E ι : Type} [inst : Fintype E]
+  (D : Hstar.Diffusion.Quadratic.EGraph Hstar.Diffusion.Quadratic.MinSucc.model E) [inst_1 : Fintype ι]
+  [inst_2 : Nonempty ι] {cls : ℕ → ι} {N : ℕ}
+  (T :
+    Hstar.Diffusion.Quadratic.HornTable Hstar.Diffusion.Quadratic.MinSucc.exampleGrammar
+      Hstar.Diffusion.Quadratic.MinSucc.model D cls N)
+  (w : ι → ℝ),
+  (∀ (j : ι), 0 < w j) → ∃ j, w j < T.weightedRate (D.iter Hstar.Diffusion.Quadratic.MinSucc.exampleGrammar N) w j
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.MinSucc.obstruction
+/--
+info: 'Hstar.Diffusion.Quadratic.MinSucc.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.MinSucc.obstruction
+/--
 info: @Hstar.Diffusion.Quadratic.skj_boundedEntropy : ∀ {D : Type} [inst : SemilatticeSup D] [inst_1 : BoundedOrder D]
   [inst_2 : Hstar.OrderedAlgebra D] (htop : ∀ (x : D), Hstar.Algebra.app ⊤ x = ⊤)
   (hbot : ∀ (x : D), Hstar.Algebra.app ⊥ x = ⊥)

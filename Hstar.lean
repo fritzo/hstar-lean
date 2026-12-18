@@ -215,6 +215,10 @@ public import Hstar.Diffusion.Quadratic.Absorption
 public import Hstar.Diffusion.Quadratic.Confinement
 public import Hstar.Diffusion.Quadratic.EGraphCertificate
 public import Hstar.Diffusion.Quadratic.Escape
+public import Hstar.Diffusion.Quadratic.HornLimit
+public import Hstar.Diffusion.Quadratic.HornObstruction
+public import Hstar.Diffusion.Quadratic.HornOscillation
+public import Hstar.Diffusion.Quadratic.HornTight
 public import Hstar.Diffusion.Quadratic.LimitEntropy
 public import Hstar.Diffusion.Quadratic.Mass
 public import Hstar.Diffusion.Quadratic.Quotient
