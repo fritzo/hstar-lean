@@ -236,9 +236,12 @@ public import Hstar.Diffusion.Quadratic.PredicateSKJ
 public import Hstar.Diffusion.Quadratic.PredicateSlice
 public import Hstar.Diffusion.Quadratic.PrivilegedPoints
 public import Hstar.Diffusion.Quadratic.Quotient
+public import Hstar.Diffusion.Quadratic.QuotientGap
 public import Hstar.Diffusion.Quadratic.SKJCertificate
 public import Hstar.Diffusion.Quadratic.SKJTransfer
+public import Hstar.Diffusion.Quadratic.SKJTrianglePrivilege
 public import Hstar.Diffusion.Quadratic.ShellRedundancy
+public import Hstar.Diffusion.Quadratic.SimplexMixture
 public import Hstar.Diffusion.Quadratic.SingleErasing
 public import Hstar.Diffusion.Quadratic.SingleErasingRedundancy
 public import Hstar.Diffusion.Quadratic.TwoOpCriticalSurface

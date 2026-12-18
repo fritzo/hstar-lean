@@ -10882,6 +10882,249 @@ info: 'Hstar.Diffusion.Quadratic.skj_join_only_subcritical' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms Hstar.Diffusion.Quadratic.skj_join_only_subcritical
+/--
+info: @Hstar.Diffusion.Quadratic.entropy_evolve_gap : ∀ {A B X Y : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B)
+  {M : Hstar.Diffusion.Quadratic.Algebra A B X} {N : Hstar.Diffusion.Quadratic.Algebra A B Y}
+  (q : Hstar.Diffusion.Quadratic.Hom M N) (n : ℕ),
+  Hstar.Diffusion.Quadratic.entropy (Hstar.Diffusion.Quadratic.evolve G M n) =
+    Hstar.Diffusion.Quadratic.entropy (Hstar.Diffusion.Quadratic.evolve G N n) +
+      Hstar.Diffusion.Quadratic.condEntropyQuot (Hstar.Diffusion.Quadratic.evolve G M n) q.toFun
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.entropy_evolve_gap
+/--
+info: 'Hstar.Diffusion.Quadratic.entropy_evolve_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.entropy_evolve_gap
+/--
+info: @Hstar.Diffusion.Quadratic.BoundedEntropy.of_hom : ∀ {A B X Y : Type} {G : Hstar.Diffusion.Quadratic.Grammar A B}
+  {M : Hstar.Diffusion.Quadratic.Algebra A B X} {N : Hstar.Diffusion.Quadratic.Algebra A B Y}
+  (q : Hstar.Diffusion.Quadratic.Hom M N),
+  Hstar.Diffusion.Quadratic.BoundedEntropy G M → Hstar.Diffusion.Quadratic.BoundedEntropy G N
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.BoundedEntropy.of_hom
+/--
+info: 'Hstar.Diffusion.Quadratic.BoundedEntropy.of_hom' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.BoundedEntropy.of_hom
+/--
+info: @Hstar.Diffusion.Quadratic.klDiv_map_le : ∀ {X Y : Type} (u v : Hstar.Diffusion.Quadratic.Law X) (q : X → Y),
+  (∀ (x : X), 0 < u.mass x → 0 < v.mass x) →
+    Hstar.Diffusion.Quadratic.klDiv (u.map q) (v.map q) ≤ Hstar.Diffusion.Quadratic.klDiv u v
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.klDiv_map_le
+/--
+info: 'Hstar.Diffusion.Quadratic.klDiv_map_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.klDiv_map_le
+/--
+info: @Hstar.Diffusion.Quadratic.klDiv_evolve_hom_le : ∀ {A B X Y : Type} (G₁ G₂ : Hstar.Diffusion.Quadratic.Grammar A B)
+  {M : Hstar.Diffusion.Quadratic.Algebra A B X} {N : Hstar.Diffusion.Quadratic.Algebra A B Y}
+  (q : Hstar.Diffusion.Quadratic.Hom M N) (n : ℕ),
+  (∀ (x : X),
+      0 < (Hstar.Diffusion.Quadratic.evolve G₁ M n).mass x → 0 < (Hstar.Diffusion.Quadratic.evolve G₂ M n).mass x) →
+    Hstar.Diffusion.Quadratic.klDiv (Hstar.Diffusion.Quadratic.evolve G₁ N n)
+        (Hstar.Diffusion.Quadratic.evolve G₂ N n) ≤
+      Hstar.Diffusion.Quadratic.klDiv (Hstar.Diffusion.Quadratic.evolve G₁ M n)
+        (Hstar.Diffusion.Quadratic.evolve G₂ M n)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.klDiv_evolve_hom_le
+/--
+info: 'Hstar.Diffusion.Quadratic.klDiv_evolve_hom_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.klDiv_evolve_hom_le
+/--
+info: Hstar.Diffusion.Quadratic.freeWeight_le_rbWeight : ∀ (G : Hstar.Diffusion.Quadratic.Grammar (Fin 3) Unit)
+  (t : Hstar.Diffusion.Quadratic.Expr (Fin 3) Unit),
+  Hstar.Diffusion.Quadratic.freeWeight G t ≤
+    ↑t.leaves * ↑(t.leaves + 1) * ↑(t.leaves + 2) * Hstar.Diffusion.Quadratic.rbWeight t
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.freeWeight_le_rbWeight
+/--
+info: 'Hstar.Diffusion.Quadratic.freeWeight_le_rbWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.freeWeight_le_rbWeight
+/--
+info: Hstar.Diffusion.Quadratic.rbWeight_regret_le : ∀ (G : Hstar.Diffusion.Quadratic.Grammar (Fin 3) Unit),
+  Hstar.Diffusion.Quadratic.Positive G →
+    ∀ (t : Hstar.Diffusion.Quadratic.Expr (Fin 3) Unit),
+      -Real.log (Hstar.Diffusion.Quadratic.rbWeight t) - -Real.log (Hstar.Diffusion.Quadratic.freeWeight G t) ≤
+        Real.log (↑t.leaves * ↑(t.leaves + 1) * ↑(t.leaves + 2))
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.rbWeight_regret_le
+/--
+info: 'Hstar.Diffusion.Quadratic.rbWeight_regret_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.rbWeight_regret_le
+/--
+info: Hstar.Diffusion.Quadratic.rbWeight_fiber_dominance : ∀ (G : Hstar.Diffusion.Quadratic.Grammar (Fin 3) Unit)
+  (F : Finset (Hstar.Diffusion.Quadratic.Expr (Fin 3) Unit)) (N : ℕ),
+  (∀ t ∈ F, t.leaves ≤ N) →
+    ∑ t ∈ F, Hstar.Diffusion.Quadratic.freeWeight G t ≤
+      ↑N * ↑(N + 1) * ↑(N + 2) * ∑ t ∈ F, Hstar.Diffusion.Quadratic.rbWeight t
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.rbWeight_fiber_dominance
+/--
+info: 'Hstar.Diffusion.Quadratic.rbWeight_fiber_dominance' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.rbWeight_fiber_dominance
+/--
+info: Hstar.Diffusion.Quadratic.catalan_mul_betaTreeWeight_le_ladder : ∀ (n : ℕ),
+  ↑(catalan n) * Hstar.Diffusion.Quadratic.betaTreeWeight (n + 1) ≤ Hstar.Diffusion.Quadratic.ladderWeight n
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.catalan_mul_betaTreeWeight_le_ladder
+/--
+info: 'Hstar.Diffusion.Quadratic.catalan_mul_betaTreeWeight_le_ladder' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.catalan_mul_betaTreeWeight_le_ladder
+/--
+info: @Hstar.Diffusion.Quadratic.bayesPosterior_log_ratio : ∀ {I X : Type} {π : I → ℝ} {P : I → X → ℝ} {D : List X} {i j : I},
+  0 < π i →
+    0 < π j →
+      (∀ x ∈ D, 0 < P i x) →
+        (∀ x ∈ D, 0 < P j x) →
+          Real.log (Hstar.Diffusion.Quadratic.bayesUnnorm π P D i / Hstar.Diffusion.Quadratic.bayesUnnorm π P D j) =
+            Real.log (π i / π j) -
+              (Hstar.Diffusion.Quadratic.corpusNegLogLik (P i) D - Hstar.Diffusion.Quadratic.corpusNegLogLik (P j) D)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.bayesPosterior_log_ratio
+/--
+info: 'Hstar.Diffusion.Quadratic.bayesPosterior_log_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.bayesPosterior_log_ratio
+/--
+info: @Hstar.Diffusion.Quadratic.bayesMix_negLog_le : ∀ {I X : Type} {S : Finset I} {π : I → ℝ} {P : I → X → ℝ} {D : List X},
+  (∀ j ∈ S, 0 ≤ Hstar.Diffusion.Quadratic.bayesUnnorm π P D j) →
+    ∀ {i : I},
+      i ∈ S →
+        0 < π i →
+          (∀ x ∈ D, 0 < P i x) →
+            -Real.log (Hstar.Diffusion.Quadratic.bayesEvidence S π P D) ≤
+              -Real.log (π i) + Hstar.Diffusion.Quadratic.corpusNegLogLik (P i) D
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.bayesMix_negLog_le
+/--
+info: 'Hstar.Diffusion.Quadratic.bayesMix_negLog_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.bayesMix_negLog_le
+/--
+info: @Hstar.Diffusion.Quadratic.kErasureRate_at_half_lt : ∀ {gK δ : ℝ},
+  0 ≤ gK → 0 ≤ δ → 0 < gK ∨ 0 < δ → Hstar.Diffusion.Quadratic.kErasureRate gK δ (1 / 2) < 1
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.kErasureRate_at_half_lt
+/--
+info: 'Hstar.Diffusion.Quadratic.kErasureRate_at_half_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.kErasureRate_at_half_lt
+/--
+info: @Hstar.Diffusion.Quadratic.triCentroid_symmetry_breaking : ∀ {p_SJ p_K : ℝ},
+  1 / 2 ≤ p_SJ →
+    p_SJ < p_K →
+      p_K < 1 →
+        0 < Hstar.Diffusion.Quadratic.triCentroidK p_SJ p_K ∧
+          Hstar.Diffusion.Quadratic.triCentroidK p_SJ p_K < 1 / 3 ∧
+            1 / 3 < Hstar.Diffusion.Quadratic.triCentroidSJ p_SJ p_K ∧
+              Hstar.Diffusion.Quadratic.triCentroidSJ p_SJ p_K + Hstar.Diffusion.Quadratic.triCentroidK p_SJ p_K +
+                  Hstar.Diffusion.Quadratic.triCentroidSJ p_SJ p_K =
+                1
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.triCentroid_symmetry_breaking
+/--
+info: 'Hstar.Diffusion.Quadratic.triCentroid_symmetry_breaking' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.triCentroid_symmetry_breaking
+/--
+info: @Hstar.Diffusion.Quadratic.triVertexMaxKL_at_centroid : ∀ {p_SJ p_K p' : ℝ},
+  0 < p_SJ →
+    p_SJ < 1 →
+      0 < p_K →
+        p_K < 1 →
+          0 < p' →
+            p' < 1 →
+              Hstar.Diffusion.Quadratic.triVertexMaxKL p_SJ p_K p' (Hstar.Diffusion.Quadratic.triCentroidSJ p_SJ p_K)
+                  (Hstar.Diffusion.Quadratic.triCentroidK p_SJ p_K) (Hstar.Diffusion.Quadratic.triCentroidSJ p_SJ p_K) =
+                Real.log
+                  ((2 + Hstar.Diffusion.Quadratic.vertexBranchRatio p_SJ p_K) * (p_SJ * (1 - p_SJ)) / (p' * (1 - p')))
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.triVertexMaxKL_at_centroid
+/--
+info: 'Hstar.Diffusion.Quadratic.triVertexMaxKL_at_centroid' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.triVertexMaxKL_at_centroid
+/--
+info: @Hstar.Diffusion.Quadratic.triVertexMaxKL_ge_centroid : ∀ {p_SJ p_K p' gS gK gJ : ℝ},
+  0 < p_SJ →
+    p_SJ < 1 →
+      0 < p_K →
+        p_K < 1 →
+          0 < p' →
+            p' < 1 →
+              0 < gS →
+                0 < gK →
+                  0 < gJ →
+                    gS + gK + gJ = 1 →
+                      Real.log
+                          ((2 + Hstar.Diffusion.Quadratic.vertexBranchRatio p_SJ p_K) * (p_SJ * (1 - p_SJ)) /
+                            (p' * (1 - p'))) ≤
+                        Hstar.Diffusion.Quadratic.triVertexMaxKL p_SJ p_K p' gS gK gJ
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.triVertexMaxKL_ge_centroid
+/--
+info: 'Hstar.Diffusion.Quadratic.triVertexMaxKL_ge_centroid' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.triVertexMaxKL_ge_centroid
+/--
+info: @Hstar.Diffusion.Quadratic.triVertexMaxKL_ge_log_two_add_ratio : ∀ {p_SJ p_K p' gS gK gJ : ℝ},
+  1 / 2 ≤ p_SJ →
+    p_SJ ≤ p' →
+      p' < 1 →
+        0 < p_K →
+          p_K < 1 →
+            0 < gS →
+              0 < gK →
+                0 < gJ →
+                  gS + gK + gJ = 1 →
+                    Real.log (2 + Hstar.Diffusion.Quadratic.vertexBranchRatio p_SJ p_K) ≤
+                      Hstar.Diffusion.Quadratic.triVertexMaxKL p_SJ p_K p' gS gK gJ
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.triVertexMaxKL_ge_log_two_add_ratio
+/--
+info: 'Hstar.Diffusion.Quadratic.triVertexMaxKL_ge_log_two_add_ratio' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.triVertexMaxKL_ge_log_two_add_ratio
 
 /-! ## Finite reversible chains -/
 

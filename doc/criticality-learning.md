@@ -143,6 +143,53 @@ $p \ge 1/(1 + \theta^2)$ yields **re-entrant subcriticality**
 subcritical $\to$ supercritical $\to$ re-entrant subcritical along the single
 ray $\theta = 1/2, m_0 = 1/20$ at $p = 1/2, 13/20, 17/20$.
 
+## Minimal 4-parameter `{S, K, J, APP}` simplex, knowledge gap, and Rao–Blackwellization
+
+For the minimal 4-parameter basis `{S, K, J, APP}` (3D simplex, 2D critical
+triangle $\mathcal{C}$), three modules address the $\Pi^0_2$ knowledge gap and
+the choice between a single privileged critical point versus a Rao–Blackwellized
+mixture:
+
+- **Knowledge-gap factorization** (`Hstar/Diffusion/Quadratic/QuotientGap.lean`):
+  For any algebra homomorphism $q : M \to N$ (modeling
+  $\mathrm{SKJ}/E_{\mathrm{known}} \xrightarrow{q_{\mathrm{gap}}} \mathrm{SKJ}/\mathcal{H}^*$),
+  `entropy_evolve_gap` gives the exact chain rule
+  $H(\mu_n^M) = H(\mu_n^N) + H(\mu_n^M \mid q)$, `BoundedEntropy.of_hom` proves
+  subcriticality is preserved outward across unknown equations, and
+  `klDiv_map_le` / `klDiv_evolve_hom_le` prove the data-processing inequality
+  $D_{\mathrm{KL}}(q_* u \mathbin{\|} q_* v) \le D_{\mathrm{KL}}(u \mathbin{\|} v)$,
+  upper-bounding Bayesian KL regret on the unknown quotient $\mathrm{SKJ}/\mathcal{H}^*$
+  by KL regret on $\mathrm{SKJ}/E_{\mathrm{known}}$ or free syntax.
+- **Rao–Blackwellized universal prior over the 3D simplex**
+  (`Hstar/Diffusion/Quadratic/SimplexMixture.lean`):
+  Integrating out $p \in (0, 1)$ under $\mathrm{Beta}(1, 1)$ and
+  $(g_S, g_K, g_J) \in \Delta_2$ under $\mathrm{Dirichlet}(1, 1, 1)$ gives the
+  closed-form semimeasure `rbWeight` (`catalan_mul_betaTreeWeight_le_ladder`,
+  total finite-tree mass $\ln 2 \le 1$). `freeWeight_le_rbWeight` and
+  `rbWeight_regret_le` prove uniform $O(\log n)$ pointwise regret
+  $\le \log(n(n+1)(n+2))$ against **every** grammar in the 3D simplex
+  (subcritical, raw-critical, and raw-supercritical, covering the entire unknown
+  $\Pi^0_2$ semantic critical surface simultaneously), and
+  `rbWeight_fiber_dominance` pushes this dominance to any finite derivation set
+  in $\mathrm{SKJ}/\mathcal{H}^*$. `bayesPosterior_log_ratio` and
+  `bayesMix_negLog_le` give exact posterior concentration and predictive regret
+  bounds for practical Bayesian estimation over a finite ensemble of candidate
+  grammars.
+- **Symmetry breaking and single-point vs. mixture separation**
+  (`Hstar/Diffusion/Quadratic/SKJTrianglePrivilege.lean`):
+  Under `K`-erasure (`K x y = x`) plus an abstract unknown-erasure gap
+  $\delta \ge 0$, `kErasureRate_at_half_lt` pushes criticality into $p > 1/2$,
+  where $p(1-p)$ is strictly decreasing (`p_mul_one_sub_strictAnti`), so the
+  vertex branching ratio $r = (p_K(1-p_K)) / (p_{SJ}(1-p_{SJ})) < 1$.
+  `triCentroid_symmetry_breaking` and `triVertexMaxKL_ge_centroid` prove that
+  the unique single-point minimax KL-centroid breaks $(1/3, 1/3, 1/3)$ symmetry
+  strictly away from `K` and toward `{S, J}`:
+  $g^*_K = r/(2+r) < 1/3 < 1/(2+r) = g^*_S = g^*_J$. However,
+  `triVertexMaxKL_ge_log_two_add_ratio` proves that **every** single critical
+  point still pays strictly positive linear worst-case KL redundancy
+  $\ge \log(2 + r) > \log 2$ nats/leaf, strictly separated from the `0` nats/leaf
+  regret of the Rao–Blackwellized mixture `rbWeight`.
+
 ## Review
 
 ```sh
@@ -157,4 +204,7 @@ LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.Margin
 LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.PrivilegedPoints
 LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.TwoOpCriticalSurface
 LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.SKJTransfer
+LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.QuotientGap
+LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.SimplexMixture
+LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.SKJTrianglePrivilege
 ```
