@@ -9,6 +9,8 @@ and dependents counts modules that import it transitively.
 | ---: | --- | ---: | --- |
 | 1 | [`Hstar.Angelic.Rollout`](../Hstar/Angelic/Rollout.lean) | 15 | Finite angelic rollouts |
 | 1 | [`Hstar.Diffusion.PragmaticScaling`](../Hstar/Diffusion/PragmaticScaling.lean) | 3 | Positive matrix scaling for Rational Speech Acts |
+| 1 | [`Hstar.Diffusion.Quadratic.Algebra`](../Hstar/Diffusion/Quadratic/Algebra.lean) | 5 | Algebras with generators and binary operations |
+| 1 | [`Hstar.Diffusion.Quadratic.Law`](../Hstar/Diffusion/Quadratic/Law.lean) | 5 | Finite probability laws on arbitrary carriers |
 | 1 | [`Hstar.ForMathlib.Closure`](../Hstar/ForMathlib/Closure.lean) | 1 | The corrected closure construction on a complete lattice |
 | 1 | [`Hstar.Markov.OracleSchedule`](../Hstar/Markov/OracleSchedule.lean) | 21 | Costed oracle calls and periodic motion |
 | 1 | [`Hstar.Markov.Quotient`](../Hstar/Markov/Quotient.lean) | 87 | Finite reversible chains and their quotients |
@@ -24,6 +26,7 @@ and dependents counts modules that import it transitively.
 | 2 | [`Hstar.Counterexamples.ReversedClosure`](../Hstar/Counterexamples/ReversedClosure.lean) | 0 | Reversing the closure recursion changes its meaning |
 | 2 | [`Hstar.Diffusion.ComplianceJet`](../Hstar/Diffusion/ComplianceJet.lean) | 1 | Recursive raw mutation moments |
 | 2 | [`Hstar.Diffusion.PragmaticListener`](../Hstar/Diffusion/PragmaticListener.lean) | 2 | Rational Speech Acts on finite supports |
+| 2 | [`Hstar.Diffusion.Quadratic.Operator`](../Hstar/Diffusion/Quadratic/Operator.lean) | 4 | Quadratic stochastic evolution with resetting |
 | 2 | [`Hstar.Markov.Constants`](../Hstar/Markov/Constants.lean) | 79 | Variational constants of finite reversible quotients |
 | 2 | [`Hstar.Markov.Hitting`](../Hstar/Markov/Hitting.lean) | 81 | Hitting-time equations on reversible quotients |
 | 2 | [`Hstar.Observation`](../Hstar/Observation.lean) | 587 | Finite head observations |
@@ -33,6 +36,7 @@ and dependents counts modules that import it transitively.
 | 3 | [`Hstar.Angelic.Adaptation`](../Hstar/Angelic/Adaptation.lean) | 5 | Logarithmic surprise counts and adaptive attempts |
 | 3 | [`Hstar.Contextual`](../Hstar/Contextual.lean) | 578 | Contextual observations and genericity |
 | 3 | [`Hstar.Diffusion.ComplianceSpectrum`](../Hstar/Diffusion/ComplianceSpectrum.lean) | 0 | Spectral stability of finite compliance recurrences |
+| 3 | [`Hstar.Diffusion.Quadratic.Evolution`](../Hstar/Diffusion/Quadratic/Evolution.lean) | 3 | Normalized finite-time evolution |
 | 3 | [`Hstar.GenericABind`](../Hstar/GenericABind.lean) | 335 | Locally nameless syntax and finite head derivations for ABIND. |
 | 3 | [`Hstar.Markov.Comparison`](../Hstar/Markov/Comparison.lean) | 76 | Comparison of finite reversible chains |
 | 3 | [`Hstar.Markov.Resistance`](../Hstar/Markov/Resistance.lean) | 18 | Capacity and effective resistance of finite reversible chains |
@@ -42,12 +46,15 @@ and dependents counts modules that import it transitively.
 | 4 | [`Hstar.Combinators`](../Hstar/Combinators.lean) | 587 | Derived combinators |
 | 4 | [`Hstar.Computation`](../Hstar/Computation.lean) | 577 | Computational soundness for contextual observations |
 | 4 | [`Hstar.Diffusion.ExtractionTemperature`](../Hstar/Diffusion/ExtractionTemperature.lean) | 1 | Compute-normalized extraction on a two-class model |
+| 4 | [`Hstar.Diffusion.Quadratic.Quotient`](../Hstar/Diffusion/Quadratic/Quotient.lean) | 2 | Homomorphisms commute with quadratic evolution |
 | 4 | [`Hstar.FixedPoint`](../Hstar/FixedPoint.lean) | 562 | A finite fixed-point combinator |
 | 4 | [`Hstar.GenericABind.Contexts`](../Hstar/GenericABind/Contexts.lean) | 331 | Contextual comparison in the extended head machine. |
 | 4 | [`Hstar.Markov.HittingBudget`](../Hstar/Markov/HittingBudget.lean) | 9 | Finite-horizon hitting from stationary mass and witnessed paths |
 | 4 | [`Hstar.Markov.PathCapacity`](../Hstar/Markov/PathCapacity.lean) | 8 | Resistance of witnessed paths |
 | 4 | [`Hstar.Markov.Product`](../Hstar/Markov/Product.lean) | 74 | Random-coordinate product chains |
 | 5 | [`Hstar.Algebra`](../Hstar/Algebra.lean) | 586 | Algebraic proof interface |
+| 5 | [`Hstar.Diffusion.Quadratic.Entropy`](../Hstar/Diffusion/Quadratic/Entropy.lean) | 0 | Shannon entropy decreases under quotient maps |
+| 5 | [`Hstar.Diffusion.Quadratic.Growth`](../Hstar/Diffusion/Quadratic/Growth.lean) | 0 | Finite balls, confinement and tightness |
 | 5 | [`Hstar.GenericABind.Counterexamples`](../Hstar/GenericABind/Counterexamples.lean) | 316 | An applicative test cannot recognize a section at the head. |
 | 5 | [`Hstar.GenericABind.Scoped`](../Hstar/GenericABind/Scoped.lean) | 323 | Well-scoped head exposures. |
 | 5 | [`Hstar.Markov.ProductEntropy`](../Hstar/Markov/ProductEntropy.lean) | 32 | Entropy tensorization for random-coordinate chains |

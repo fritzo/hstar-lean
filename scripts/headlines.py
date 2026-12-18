@@ -635,6 +635,15 @@ SECTIONS = [
         "Hstar.Diffusion.GrammarWeights.quotient_flow_lower_bound_of_selector_coverage",
         "Hstar.Diffusion.GrammarWeights.quotient_search_bounds_of_selector_coverage",
     ]),
+    ("Quadratic evolution on quotients", [
+        "Hstar.Diffusion.Quadratic.evolve_total",
+        "Hstar.Diffusion.Quadratic.map_evolve",
+        "Hstar.Diffusion.Quadratic.entropy_evolve_le",
+        "Hstar.Diffusion.Quadratic.ball_finite",
+        "Hstar.Diffusion.Quadratic.prob_ball_le",
+        "Hstar.Diffusion.Quadratic.tight_of_hom",
+        "Hstar.Diffusion.Quadratic.tight_finite",
+    ]),
     ("Finite reversible chains", [
         "Hstar.ReversibleChain.quotient_kernel",
         "Hstar.ReversibleChain.quotient_dirichlet",

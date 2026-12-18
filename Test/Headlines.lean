@@ -8693,6 +8693,96 @@ info: 'Hstar.Diffusion.GrammarWeights.quotient_search_bounds_of_selector_coverag
 #guard_msgs in
 #print axioms Hstar.Diffusion.GrammarWeights.quotient_search_bounds_of_selector_coverage
 
+/-! ## Quadratic evolution on quotients -/
+
+/--
+info: @Hstar.Diffusion.Quadratic.evolve_total : ∀ {A B X : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B)
+  (M : Hstar.Diffusion.Quadratic.Algebra A B X) (n : ℕ), HasSum (Hstar.Diffusion.Quadratic.evolve G M n).mass 1
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.evolve_total
+/--
+info: 'Hstar.Diffusion.Quadratic.evolve_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.evolve_total
+/--
+info: @Hstar.Diffusion.Quadratic.map_evolve : ∀ {A B X Y : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B)
+  {M : Hstar.Diffusion.Quadratic.Algebra A B X} {N : Hstar.Diffusion.Quadratic.Algebra A B Y}
+  (q : Hstar.Diffusion.Quadratic.Hom M N) (n : ℕ),
+  (Hstar.Diffusion.Quadratic.evolve G M n).map q.toFun = Hstar.Diffusion.Quadratic.evolve G N n
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.map_evolve
+/--
+info: 'Hstar.Diffusion.Quadratic.map_evolve' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.map_evolve
+/--
+info: @Hstar.Diffusion.Quadratic.entropy_evolve_le : ∀ {A B X Y : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B)
+  {M : Hstar.Diffusion.Quadratic.Algebra A B X} {N : Hstar.Diffusion.Quadratic.Algebra A B Y}
+  (q : Hstar.Diffusion.Quadratic.Hom M N) (n : ℕ),
+  Hstar.Diffusion.Quadratic.entropy (Hstar.Diffusion.Quadratic.evolve G N n) ≤
+    Hstar.Diffusion.Quadratic.entropy (Hstar.Diffusion.Quadratic.evolve G M n)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.entropy_evolve_le
+/--
+info: 'Hstar.Diffusion.Quadratic.entropy_evolve_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.entropy_evolve_le
+/--
+info: @Hstar.Diffusion.Quadratic.ball_finite : ∀ {A B X : Type} (M : Hstar.Diffusion.Quadratic.Algebra A B X) [Finite A]
+  [Finite B] (r : ℕ), (Hstar.Diffusion.Quadratic.ball M r).Finite
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.ball_finite
+/--
+info: 'Hstar.Diffusion.Quadratic.ball_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.ball_finite
+/--
+info: @Hstar.Diffusion.Quadratic.prob_ball_le : ∀ {A B X Y : Type} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  {N : Hstar.Diffusion.Quadratic.Algebra A B Y} (q : Hstar.Diffusion.Quadratic.Hom M N)
+  (G : Hstar.Diffusion.Quadratic.Grammar A B) (n r : ℕ),
+  (Hstar.Diffusion.Quadratic.evolve G M n).prob (Hstar.Diffusion.Quadratic.ball M r) ≤
+    (Hstar.Diffusion.Quadratic.evolve G N n).prob (Hstar.Diffusion.Quadratic.ball N r)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.prob_ball_le
+/--
+info: 'Hstar.Diffusion.Quadratic.prob_ball_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.prob_ball_le
+/--
+info: @Hstar.Diffusion.Quadratic.tight_of_hom : ∀ {A B X Y : Type} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  {N : Hstar.Diffusion.Quadratic.Algebra A B Y} (q : Hstar.Diffusion.Quadratic.Hom M N)
+  (G : Hstar.Diffusion.Quadratic.Grammar A B), Hstar.Diffusion.Quadratic.Tight G M → Hstar.Diffusion.Quadratic.Tight G N
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.tight_of_hom
+/--
+info: 'Hstar.Diffusion.Quadratic.tight_of_hom' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.tight_of_hom
+/--
+info: @Hstar.Diffusion.Quadratic.tight_finite : ∀ {A B X : Type} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  (G : Hstar.Diffusion.Quadratic.Grammar A B) [Finite X],
+  Hstar.Diffusion.Quadratic.Generated M → Hstar.Diffusion.Quadratic.Tight G M
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.tight_finite
+/--
+info: 'Hstar.Diffusion.Quadratic.tight_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.tight_finite
+
 /-! ## Finite reversible chains -/
 
 /--
