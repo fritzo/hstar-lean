@@ -686,6 +686,10 @@ SECTIONS = [
         "Hstar.Diffusion.Quadratic.twoSidedErasing_boundedEntropy",
         "Hstar.Diffusion.Quadratic.kCombinator_erasing_prob_le",
         "Hstar.Diffusion.Quadratic.kCombinator_boundedEntropy",
+        "Hstar.Diffusion.Quadratic.EGraph.iter_mono",
+        "Hstar.Diffusion.Quadratic.EGraph.iter_expect_le",
+        "Hstar.Diffusion.Quadratic.EGraph.iter_subset_le_prob",
+        "Hstar.Diffusion.Quadratic.HornTable.boundedEntropy",
     ]),
     ("Finite reversible chains", [
         "Hstar.ReversibleChain.quotient_kernel",

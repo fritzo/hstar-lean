@@ -213,6 +213,7 @@ public import Hstar.Diffusion.ProbeGroupTesting
 public import Hstar.Diffusion.GroundCongruence
 public import Hstar.Diffusion.Quadratic.Absorption
 public import Hstar.Diffusion.Quadratic.Confinement
+public import Hstar.Diffusion.Quadratic.EGraphCertificate
 public import Hstar.Diffusion.Quadratic.Escape
 public import Hstar.Diffusion.Quadratic.LimitEntropy
 public import Hstar.Diffusion.Quadratic.Mass

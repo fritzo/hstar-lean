@@ -319,6 +319,18 @@ one-step fiber mass $\mu_{n+1}(f_b(x,y))$ from below.
   `kCombinator_erasing_prob_le` and `kCombinator_boundedEntropy` on any
   algebra validating $Kxy=x$.
 
+* **End-to-end finite E-graph certificate**
+  ([EGraphCertificate](../Hstar/Diffusion/Quadratic/EGraphCertificate.lean)):
+  For any finite sound E-graph `EG : EGraph M E` (with no completeness or
+  injectivity assumption on `EG.val : E → X`), forward inside iteration
+  `EG.iter G N : E → ℝ` from zero is monotone (`EGraph.iter_mono`) and sound
+  against the true evolution (`EGraph.iter_expect_le`,
+  `EGraph.iter_subset_le_prob`). A finite `HornTable` over a small class
+  partition `cls : X → ι` computes the dependency matrix
+  $D(\theta, v) = D_L(\theta, v) + D_R(\theta, v)$ by linear sums over E-nodes,
+  and `HornTable.boundedEntropy` certifies `BoundedEntropy G M` from any
+  positive left sub-eigenvector $w>0$ with $\sum_i w_i D_{ij}\le r\,w_j$ ($r<1$).
+
 ## A check on the interpretation
 
 Consider addition modulo 100 with the sole generator 1. The sum of 100

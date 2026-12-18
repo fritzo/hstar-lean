@@ -9316,6 +9316,68 @@ info: 'Hstar.Diffusion.Quadratic.kCombinator_boundedEntropy' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms Hstar.Diffusion.Quadratic.kCombinator_boundedEntropy
+/--
+info: @Hstar.Diffusion.Quadratic.EGraph.iter_mono : ∀ {A B X E : Type} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  (EG : Hstar.Diffusion.Quadratic.EGraph M E) (G : Hstar.Diffusion.Quadratic.Grammar A B) [inst : Fintype E] (e : E),
+  Monotone fun n => EG.iter G n e
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.EGraph.iter_mono
+/--
+info: 'Hstar.Diffusion.Quadratic.EGraph.iter_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.EGraph.iter_mono
+/--
+info: @Hstar.Diffusion.Quadratic.EGraph.iter_expect_le : ∀ {A B X E : Type} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  (EG : Hstar.Diffusion.Quadratic.EGraph M E) (G : Hstar.Diffusion.Quadratic.Grammar A B) [inst : Fintype E] (n : ℕ)
+  {f : X → ℝ},
+  (∀ (x : X), 0 ≤ f x) → ∑ e, EG.iter G n e * f (EG.val e) ≤ (Hstar.Diffusion.Quadratic.evolve G M n).expect f
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.EGraph.iter_expect_le
+/--
+info: 'Hstar.Diffusion.Quadratic.EGraph.iter_expect_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.EGraph.iter_expect_le
+/--
+info: @Hstar.Diffusion.Quadratic.EGraph.iter_subset_le_prob : ∀ {A B X E : Type} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  (EG : Hstar.Diffusion.Quadratic.EGraph M E) (G : Hstar.Diffusion.Quadratic.Grammar A B) [inst : Fintype E]
+  (s : Finset E) {N n : ℕ},
+  N ≤ n →
+    ∑ e ∈ s, EG.iter G N e ≤
+      (Hstar.Diffusion.Quadratic.evolve G M n).prob {x | ∃ e ∈ s, 0 < EG.iter G N e ∧ x = EG.val e}
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.EGraph.iter_subset_le_prob
+/--
+info: 'Hstar.Diffusion.Quadratic.EGraph.iter_subset_le_prob' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.EGraph.iter_subset_le_prob
+/--
+info: @Hstar.Diffusion.Quadratic.HornTable.boundedEntropy : ∀ {A B X E ι : Type} [inst : Fintype E]
+  {G : Hstar.Diffusion.Quadratic.Grammar A B} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  {EG : Hstar.Diffusion.Quadratic.EGraph M E} {cls : X → ι} {N : ℕ} [inst_1 : Fintype ι] [Nonempty ι]
+  (T : Hstar.Diffusion.Quadratic.HornTable G M EG cls N),
+  0 < G.p →
+    G.p < 1 →
+      ∀ (w : ι → ℝ),
+        (∀ (i : ι), 0 < w i) →
+          ∀ {r : ℝ},
+            0 ≤ r →
+              r < 1 →
+                (∀ (j : ι), ∑ i, w i * T.matrix (EG.iter G N) i j ≤ r * w j) →
+                  Hstar.Diffusion.Quadratic.BoundedEntropy G M
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.HornTable.boundedEntropy
+/--
+info: 'Hstar.Diffusion.Quadratic.HornTable.boundedEntropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.HornTable.boundedEntropy
 
 /-! ## Finite reversible chains -/
 
