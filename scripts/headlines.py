@@ -653,6 +653,17 @@ SECTIONS = [
         "Hstar.Diffusion.Quadratic.Presentation.boundedEntropy_iff",
         "Hstar.Diffusion.Quadratic.Presentation.tight_iff",
     ]),
+    ("Limits and escape of mass", [
+        "Hstar.Diffusion.Quadratic.lowerMass_hasSum",
+        "Hstar.Diffusion.Quadratic.limit_of_le",
+        "Hstar.Diffusion.Quadratic.discrepancy_le",
+        "Hstar.Diffusion.Quadratic.discrepancy_tendsto",
+        "Hstar.Diffusion.Quadratic.free_atomLimit",
+        "Hstar.Diffusion.Quadratic.Presentation.escape",
+        "Hstar.Diffusion.Quadratic.finiteEntropy_of_lt",
+        "Hstar.Diffusion.Quadratic.free_critical_limit",
+        "Hstar.Diffusion.Quadratic.Presentation.critical_limit",
+    ]),
     ("Finite reversible chains", [
         "Hstar.ReversibleChain.quotient_kernel",
         "Hstar.ReversibleChain.quotient_dirichlet",

@@ -91,8 +91,7 @@ The checked equivalences are `free_boundedEntropy_iff` and `free_tight_iff`
 in [Free](../Hstar/Diffusion/Quadratic/Free.lean), and
 `Presentation.boundedEntropy_iff` and `Presentation.tight_iff`
 in [Ground](../Hstar/Diffusion/Quadratic/Ground.lean). They concern the
-normalized sequence. They leave the existence and entropy of a limiting
-probability distribution open.
+normalized sequence. The limit results below use a separate argument.
 
 ### Why the ground equations have limited effect
 
@@ -160,8 +159,110 @@ See [Confinement](../Hstar/Diffusion/Quadratic/Confinement.lean).
 
 For an algebra inside a completion, a finite list of known equalities
 alone does not establish the kernel hypothesis. In particular a schema
-such as $Kxy=x$ can erase an arbitrarily large argument. The proof
+such as $Kxy=x$ for the constant combinator $K$ can erase an arbitrarily large argument. The proof
 identifies exactly where that phenomenon matters.
+
+## Limits on the original carrier
+
+For the same positive grammars and infinite algebras in the table above,
+each atom has a limit $m(x)=\lim_n\mu_n(x)$. Here is what is proved about
+the limiting mass on the original elements.
+
+| Binary probability | Total retained mass | Conclusion |
+| --- | --- | --- |
+| $p<1/2$ | $1$ | A probability distribution with finite Shannon entropy |
+| $p=1/2$ | $1$ | A probability distribution with infinite Shannon entropy |
+| $p>1/2$ | $(1-p)/p$ | A subprobability distribution. The deficit escapes every finite set. |
+
+The first two rows give convergence in total variation. In the last row
+each finite set has a limiting probability, but the sum of the individual
+limits is strictly smaller than the limit of the sums. No choice of an
+infinite outcome or of a completion enters this statement.
+
+For example, with one nullary function $a$ and one binary function $b$
+in the free algebra, $\mu_0$ concentrates on $a$. From time one onward
+$a$ has mass $1-p$. At time one $b(a,a)$ has mass $p$, and from time two
+onward its mass is $p(1-p)^2$. Even though each fixed expression settles
+after finitely many updates, the support continues to grow. At $p=3/5$
+the sum of all stabilized masses is $2/3$.
+
+### A lower bound that works on any algebra
+
+Keep the normalized updates unchanged. For comparison define $v_n$ on
+the same carrier by starting at zero and using the same polynomial update
+with the reset term held fixed. This counts only samples for which all
+required choices have terminated above the depth cutoff. It can miss
+semantic outcomes that are independent of an unresolved input.
+
+[Cut](../Hstar/Diffusion/Quadratic/Cut.lean) defines $v_n$ by its action
+on real observables and proves $0\le v_n\le v_{n+1}$ and $v_n\le\mu_n$.
+Write $m_*(x)=\sup_n v_n(x)$, called `lowerMass` in Lean. The total
+$t_n$ of $v_n$ satisfies
+
+$$
+t_0=0,\qquad t_{n+1}=1-p+p t_n^2.
+$$
+
+[Resolved](../Hstar/Diffusion/Quadratic/Resolved.lean) proves that
+$\sum_x m_*(x)=\lim_n t_n=q$, where $q=1$ through equality and
+$q=(1-p)/p$ above it. Only the auxiliary mass follows this recurrence.
+For example, on a singleton the actual mass is always one even if $q<1$.
+
+Both $\mu_n$ and $m_*$ dominate $v_n$. Removing this common part gives
+the bounds in [Variation](../Hstar/Diffusion/Quadratic/Variation.lean),
+
+$$
+1-q\le \sum_x |\mu_n(x)-m_*(x)|\le 1+q-2t_n.
+$$
+
+For $2p\le1$ the upper bound is at most $4/(n+2)$, and the total
+variation distance (half this sum of absolute differences) is at most
+$2/(n+2)$. In particular $m=m_*$ on every algebra in this range.
+Here are rounded values computed from the scalar recurrence.
+
+| $p$ | $t_{10}$ | $t_{100}$ | $q$ |
+| --- | ---: | ---: | ---: |
+| $0.4$ | 0.972730 | 1.000000 | 1 |
+| $0.5$ | 0.861098 | 0.981208 | 1 |
+| $0.6$ | 0.648487 | 0.666667 | $2/3$ |
+
+### Why the upper bound on retained mass needs algebraic hypotheses
+
+For $2p>1$ the variation estimate alone leaves room for mass in excess
+of $m_*$. For a finite ground presentation take a ball containing the
+equation core and any specified finite set. The exterior argument gives
+$F_{n+1}(r)\le g(F_n(r))$ at the **same radius** $r$.
+An exterior element beyond that ball has positive probability at some
+time. Once the ball probability is below one, the scalar inequality
+eventually bounds it by every number strictly above $q$.
+
+[Limit](../Hstar/Diffusion/Quadratic/Limit.lean) proves that such upper
+bounds force convergence to $m_*$ at each atom. If an atom kept excess
+mass along a subsequence, adjoining a finite set that captures nearly
+all the remaining lower mass would violate the upper bound.
+[Escape](../Hstar/Diffusion/Quadratic/Escape.lean) applies the argument
+to free algebras and infinite ground presentations. For general algebras
+above equality, the singleton example already rules out such a conclusion.
+
+### Entropy at equality
+
+Divergent finite-time entropies alone would leave a gap in the argument.
+[LimitEntropy](../Hstar/Diffusion/Quadratic/LimitEntropy.lean) works with
+the limiting surprisal itself. Below equality every finite partial sum
+of limiting entropy is bounded by the uniform bound on $H_n$.
+At equality let $I(x)=-\log m(x)$ on exterior elements and zero elsewhere,
+and put $J_n^*=\sum_x v_n(x) I(x)$. For a fixed exterior element $a$,
+decoding the inputs gives
+
+$$
+J_{n+1}^*\ge p t_n\big(2J_n^*+v_n(a)(-\log p)\big).
+$$
+
+If the limiting entropy were finite, the increasing sequence $J_n^*$
+would have a finite limit $J^*$. Passing to the limit with $t_n\to1$
+would give $J^*\ge J^*+p\,m(a)(-\log p)$, impossible since $m(a)>0$.
+The checked results are `finiteEntropy_of_lt`, `free_critical_limit`
+and `Presentation.critical_limit`.
 
 ## A check on the interpretation
 
@@ -174,13 +275,14 @@ example separates confinement from convergence.
 
 ## Open questions
 
-* For which algebras and parameters do the normalized iterates converge?
+* Above equal weights, which additional algebras have convergent iterates?
 * When do uniform boundedness of entropy, tightness, and finite entropy
   of a limiting law have different thresholds?
 * Which tractable equational theories give useful bounds for the contextual
   quotient of the combinators S, K and J under application?
 
-No critical parameter or interpretation of infinite expressions is fixed here.
+These results use the original carrier throughout. They assign no interpretation
+to infinite expressions.
 
 ## Related work
 
@@ -199,5 +301,6 @@ No critical parameter or interpretation of infinite expressions is fixed here.
 
 ```sh
 lake test
-LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.Ground
+LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.LimitEntropy
+LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.Variation
 ```

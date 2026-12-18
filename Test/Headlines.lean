@@ -8877,6 +8877,132 @@ info: 'Hstar.Diffusion.Quadratic.Presentation.tight_iff' depends on axioms: [pro
 #guard_msgs in
 #print axioms Hstar.Diffusion.Quadratic.Presentation.tight_iff
 
+/-! ## Limits and escape of mass -/
+
+/--
+info: @Hstar.Diffusion.Quadratic.lowerMass_hasSum : ∀ {A B X : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B)
+  (M : Hstar.Diffusion.Quadratic.Algebra A B X),
+  HasSum (Hstar.Diffusion.Quadratic.lowerMass G M) (Hstar.Diffusion.Quadratic.retention G)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.lowerMass_hasSum
+/--
+info: 'Hstar.Diffusion.Quadratic.lowerMass_hasSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.lowerMass_hasSum
+/--
+info: @Hstar.Diffusion.Quadratic.limit_of_le : ∀ {A B X : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B)
+  (M : Hstar.Diffusion.Quadratic.Algebra A B X),
+  2 * G.p ≤ 1 → Hstar.Diffusion.Quadratic.AtomLimit G M ∧ HasSum (Hstar.Diffusion.Quadratic.lowerMass G M) 1
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.limit_of_le
+/--
+info: 'Hstar.Diffusion.Quadratic.limit_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.limit_of_le
+/--
+info: @Hstar.Diffusion.Quadratic.discrepancy_le : ∀ {A B X : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B)
+  (M : Hstar.Diffusion.Quadratic.Algebra A B X),
+  2 * G.p ≤ 1 → ∀ (n : ℕ), Hstar.Diffusion.Quadratic.discrepancy G M n ≤ 4 / (↑n + 2)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.discrepancy_le
+/--
+info: 'Hstar.Diffusion.Quadratic.discrepancy_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.discrepancy_le
+/--
+info: @Hstar.Diffusion.Quadratic.discrepancy_tendsto : ∀ {A B X : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B)
+  (M : Hstar.Diffusion.Quadratic.Algebra A B X),
+  Filter.Tendsto (Hstar.Diffusion.Quadratic.discrepancy G M) Filter.atTop
+    (nhds (1 - Hstar.Diffusion.Quadratic.retention G))
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.discrepancy_tendsto
+/--
+info: 'Hstar.Diffusion.Quadratic.discrepancy_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.discrepancy_tendsto
+/--
+info: @Hstar.Diffusion.Quadratic.free_atomLimit : ∀ {A B : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B) [Finite A]
+  [Finite B],
+  Hstar.Diffusion.Quadratic.Positive G → Hstar.Diffusion.Quadratic.AtomLimit G (Hstar.Diffusion.Quadratic.free A B)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.free_atomLimit
+/--
+info: 'Hstar.Diffusion.Quadratic.free_atomLimit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.free_atomLimit
+/--
+info: @Hstar.Diffusion.Quadratic.Presentation.escape : ∀ {A B X : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B)
+  {M : Hstar.Diffusion.Quadratic.Algebra A B X} [Finite A] [Finite B] [Infinite X]
+  (P : Hstar.Diffusion.Quadratic.Presentation M),
+  Hstar.Diffusion.Quadratic.Positive G →
+    1 < 2 * G.p →
+      Hstar.Diffusion.Quadratic.AtomLimit G M ∧ HasSum (Hstar.Diffusion.Quadratic.lowerMass G M) ((1 - G.p) / G.p)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.Presentation.escape
+/--
+info: 'Hstar.Diffusion.Quadratic.Presentation.escape' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.Presentation.escape
+/--
+info: @Hstar.Diffusion.Quadratic.finiteEntropy_of_lt : ∀ {A B X : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B)
+  {M : Hstar.Diffusion.Quadratic.Algebra A B X},
+  Hstar.Diffusion.Quadratic.Positive G →
+    Hstar.Diffusion.Quadratic.Generated M →
+      2 * G.p < 1 → Hstar.Diffusion.Quadratic.FiniteEntropy (Hstar.Diffusion.Quadratic.lowerMass G M)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.finiteEntropy_of_lt
+/--
+info: 'Hstar.Diffusion.Quadratic.finiteEntropy_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.finiteEntropy_of_lt
+/--
+info: @Hstar.Diffusion.Quadratic.free_critical_limit : ∀ {A B : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B),
+  Hstar.Diffusion.Quadratic.Positive G →
+    2 * G.p = 1 →
+      Hstar.Diffusion.Quadratic.AtomLimit G (Hstar.Diffusion.Quadratic.free A B) ∧
+        HasSum (Hstar.Diffusion.Quadratic.lowerMass G (Hstar.Diffusion.Quadratic.free A B)) 1 ∧
+          ¬Hstar.Diffusion.Quadratic.FiniteEntropy
+              (Hstar.Diffusion.Quadratic.lowerMass G (Hstar.Diffusion.Quadratic.free A B))
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.free_critical_limit
+/--
+info: 'Hstar.Diffusion.Quadratic.free_critical_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.free_critical_limit
+/--
+info: @Hstar.Diffusion.Quadratic.Presentation.critical_limit : ∀ {A B X : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B)
+  {M : Hstar.Diffusion.Quadratic.Algebra A B X} [Finite A] [Finite B] [Infinite X]
+  (P : Hstar.Diffusion.Quadratic.Presentation M),
+  Hstar.Diffusion.Quadratic.Positive G →
+    2 * G.p = 1 →
+      Hstar.Diffusion.Quadratic.AtomLimit G M ∧
+        HasSum (Hstar.Diffusion.Quadratic.lowerMass G M) 1 ∧
+          ¬Hstar.Diffusion.Quadratic.FiniteEntropy (Hstar.Diffusion.Quadratic.lowerMass G M)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.Presentation.critical_limit
+/--
+info: 'Hstar.Diffusion.Quadratic.Presentation.critical_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.Presentation.critical_limit
+
 /-! ## Finite reversible chains -/
 
 /--

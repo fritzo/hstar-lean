@@ -80,6 +80,15 @@ private def exterior : Exterior M where
     obtain ⟨t, rfl⟩ := P.onto w
     exact P.recover b h (.node c s t) he
 
+theorem hasExterior : ∃ E : Exterior M, ∀ x, x ∉ ball M P.radius → E.outside x :=
+  ⟨P.exterior, fun _ hx t ht => lt_of_not_ge fun hle => hx ⟨_, hle, ht ▸ t.builds M⟩⟩
+
+include P in
+theorem generated : Generated M := by
+  intro x
+  obtain ⟨t, rfl⟩ := P.onto x
+  exact ⟨_, t.builds M⟩
+
 include P in
 theorem boundedEntropy_iff [Finite A] [Finite B] [Infinite X]
     (G : Grammar A B) (h : Positive G) :

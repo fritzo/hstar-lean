@@ -124,7 +124,7 @@ private theorem children (E : Exterior M) {r : ℕ}
     have := hj.pos M
     exact hn ⟨⟨i, by omega, hi⟩, ⟨j, by omega, hj⟩⟩
 
-private theorem step_upper (E : Exterior M) (u : Law X) {r : ℕ}
+theorem step_upper (E : Exterior M) (u : Law X) {r : ℕ}
     (ho : ∀ x, x ∉ ball M r → E.outside x) :
     (step G M u).prob (ball M (r + 1)) ≤ 1 - G.p + G.p * (u.prob (ball M r))^2 := by
   classical
