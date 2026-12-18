@@ -7,8 +7,11 @@ The [quadratic evolution](quadratic-diffusion.md) starts with a normalized
 reset and gives a law $\mu_n$ after $n$ synchronous steps.
 
 The goal is to maximize corpus likelihood close to the boundary of finite
-limiting Shannon entropy. The algorithm here gives a **sufficient constraint**
-on the original production weights. A failed test leaves criticality unknown.
+limiting Shannon entropy. See [criticality and learning](criticality-learning.md)
+for checked shell-redundancy, exponential-moment, information-capacity, and
+discovery-work characterizations of this boundary. The algorithm here gives a
+**sufficient constraint** on the original production weights. A failed test
+leaves criticality unknown.
 
 ## Compile once
 

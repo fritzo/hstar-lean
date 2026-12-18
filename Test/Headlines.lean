@@ -10168,6 +10168,460 @@ info: 'Hstar.Diffusion.Quadratic.skj_boundedEntropy_scalar' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms Hstar.Diffusion.Quadratic.skj_boundedEntropy_scalar
+/--
+info: @Hstar.Diffusion.Quadratic.shell_redundancy_eq : ∀ {X : Type} {m : X → ℝ} {S : Finset X},
+  S.Nonempty →
+    (∀ x ∈ S, 0 < m x) →
+      Hstar.Diffusion.Quadratic.shellAvgCodeLen m S - Real.log ↑S.card =
+        -Real.log (Hstar.Diffusion.Quadratic.shellMass m S) + Hstar.Diffusion.Quadratic.shellShapeKL m S
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.shell_redundancy_eq
+/--
+info: 'Hstar.Diffusion.Quadratic.shell_redundancy_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.shell_redundancy_eq
+/--
+info: @Hstar.Diffusion.Quadratic.shell_redundancy_ge_scaleCost : ∀ {X : Type} {m : X → ℝ} {S : Finset X},
+  S.Nonempty →
+    (∀ x ∈ S, 0 < m x) →
+      -Real.log (Hstar.Diffusion.Quadratic.shellMass m S) ≤
+        Hstar.Diffusion.Quadratic.shellAvgCodeLen m S - Real.log ↑S.card
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.shell_redundancy_ge_scaleCost
+/--
+info: 'Hstar.Diffusion.Quadratic.shell_redundancy_ge_scaleCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.shell_redundancy_ge_scaleCost
+/--
+info: @Hstar.Diffusion.Quadratic.lowerMass_free_eq_freeWeight : ∀ {A B : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B),
+  2 * G.p ≤ 1 →
+    ∀ (t : Hstar.Diffusion.Quadratic.Expr A B),
+      Hstar.Diffusion.Quadratic.lowerMass G (Hstar.Diffusion.Quadratic.free A B) t =
+        Hstar.Diffusion.Quadratic.freeWeight G t
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.lowerMass_free_eq_freeWeight
+/--
+info: 'Hstar.Diffusion.Quadratic.lowerMass_free_eq_freeWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.lowerMass_free_eq_freeWeight
+/--
+info: @Hstar.Diffusion.Quadratic.freeWeight_log_ratio : ∀ {A B : Type} (G_crit G : Hstar.Diffusion.Quadratic.Grammar A B),
+  G_crit.p = 1 / 2 →
+    G_crit.generators = G.generators →
+      G_crit.operations = G.operations →
+        Hstar.Diffusion.Quadratic.Positive G →
+          ∀ (t : Hstar.Diffusion.Quadratic.Expr A B),
+            Real.log (Hstar.Diffusion.Quadratic.freeWeight G_crit t / Hstar.Diffusion.Quadratic.freeWeight G t) =
+              ↑t.leaves * -Real.log (4 * G.p * (1 - G.p)) + Real.log (2 * G.p)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.freeWeight_log_ratio
+/--
+info: 'Hstar.Diffusion.Quadratic.freeWeight_log_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.freeWeight_log_ratio
+/--
+info: @Hstar.Diffusion.Quadratic.chiGeman_length_generalization : ∀ {L : ℕ},
+  2 ≤ L →
+    have p_hat := (↑L - 1) / (2 * ↑L - 1);
+    (0 < p_hat ∧ p_hat < 1 / 2) ∧
+      ↑L * -Real.log (4 * p_hat * (1 - p_hat)) + Real.log (2 * p_hat) ≥ -(1 / (2 * ↑L - 1)) ∧
+        ∀ (n : ℕ),
+          ↑n / (2 * ↑L - 1) ^ 2 + Real.log ((2 * ↑L - 2) / (2 * ↑L - 1)) ≤
+            ↑n * -Real.log (4 * p_hat * (1 - p_hat)) + Real.log (2 * p_hat)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.chiGeman_length_generalization
+/--
+info: 'Hstar.Diffusion.Quadratic.chiGeman_length_generalization' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.chiGeman_length_generalization
+/--
+info: Hstar.Diffusion.Quadratic.free_unit_shell_redundancy : ∀ (G : Hstar.Diffusion.Quadratic.Grammar Unit Unit),
+  0 < G.p →
+    G.p < 1 →
+      ∀ (n : ℕ),
+        Hstar.Diffusion.Quadratic.shellAvgCodeLen (Hstar.Diffusion.Quadratic.freeWeight G)
+              (Hstar.Diffusion.Quadratic.unitShell n) -
+            Real.log ↑(Hstar.Diffusion.Quadratic.unitShell n).card =
+          -Real.log (↑(catalan n) / 4 ^ n) - Real.log (1 - G.p) + ↑n * -Real.log (4 * G.p * (1 - G.p))
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.free_unit_shell_redundancy
+/--
+info: 'Hstar.Diffusion.Quadratic.free_unit_shell_redundancy' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.free_unit_shell_redundancy
+/--
+info: @Hstar.Diffusion.Quadratic.finiteEntropy_of_finite_meanSize : ∀ {X : Type} {m : X → ℝ},
+  (∀ (x : X), 0 ≤ m x) →
+    (∀ (x : X), m x ≤ 1) →
+      Summable m →
+        ∀ (d : X → ℕ) (S : ℕ → Finset X),
+          (∀ (x : X), x ∈ S (d x)) →
+            ∀ {C β : ℝ},
+              1 ≤ C →
+                (∀ (n : ℕ), ↑(S n).card ≤ C * Real.exp (β * ↑n)) →
+                  (Summable fun x => m x * ↑(d x)) → Hstar.Diffusion.Quadratic.FiniteEntropy m
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.finiteEntropy_of_finite_meanSize
+/--
+info: 'Hstar.Diffusion.Quadratic.finiteEntropy_of_finite_meanSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.finiteEntropy_of_finite_meanSize
+/--
+info: @Hstar.Diffusion.Quadratic.finiteEntropy_of_finite_meanSize_algebra : ∀ {A B X : Type} [Finite A] [Finite B]
+  (M : Hstar.Diffusion.Quadratic.Algebra A B X) (hg : Hstar.Diffusion.Quadratic.Generated M) {m : X → ℝ},
+  (∀ (x : X), 0 ≤ m x) →
+    (∀ (x : X), m x ≤ 1) →
+      Summable m →
+        (Summable fun x => m x * ↑(Hstar.Diffusion.Quadratic.minSize M hg x)) →
+          Hstar.Diffusion.Quadratic.FiniteEntropy m
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.finiteEntropy_of_finite_meanSize_algebra
+/--
+info: 'Hstar.Diffusion.Quadratic.finiteEntropy_of_finite_meanSize_algebra' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.finiteEntropy_of_finite_meanSize_algebra
+/--
+info: @Hstar.Diffusion.Quadratic.Presentation.critical_meanSize_infinite : ∀ {A B X : Type} [Finite A] [Finite B] [Infinite X]
+  {G : Hstar.Diffusion.Quadratic.Grammar A B} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  (P : Hstar.Diffusion.Quadratic.Presentation M),
+  Hstar.Diffusion.Quadratic.Positive G →
+    2 * G.p = 1 →
+      ¬Summable fun x => Hstar.Diffusion.Quadratic.lowerMass G M x * ↑(Hstar.Diffusion.Quadratic.minSize M ⋯ x)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.Presentation.critical_meanSize_infinite
+/--
+info: 'Hstar.Diffusion.Quadratic.Presentation.critical_meanSize_infinite' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.Presentation.critical_meanSize_infinite
+/--
+info: @Hstar.Diffusion.Quadratic.finiteEntropy_not_dominate_universal : ∀ {X : Type} {m : X → ℝ},
+  Summable m →
+    Hstar.Diffusion.Quadratic.FiniteEntropy m →
+      ∀ (f : ℕ → X), Function.Injective f → ∀ {c : ℝ}, 0 < c → ¬∀ (n : ℕ), 3 ≤ n → c / (↑n * Real.log ↑n ^ 2) ≤ m (f n)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.finiteEntropy_not_dominate_universal
+/--
+info: 'Hstar.Diffusion.Quadratic.finiteEntropy_not_dominate_universal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.finiteEntropy_not_dominate_universal
+/--
+info: @Hstar.Diffusion.Quadratic.HornTable.expMoment : ∀ {A B X E ι : Type} [inst : Fintype E] [inst_1 : Fintype ι]
+  [inst_2 : Nonempty ι] {G : Hstar.Diffusion.Quadratic.Grammar A B} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  {EG : Hstar.Diffusion.Quadratic.EGraph M E} {cls : X → ι} {N : ℕ}
+  (T : Hstar.Diffusion.Quadratic.HornTable G M EG cls N) (hg : Hstar.Diffusion.Quadratic.Generated M) (w : ι → ℝ),
+  (∀ (i : ι), 0 < w i) →
+    ∀ {r : ℝ},
+      0 ≤ r →
+        r < 1 →
+          (∀ (j : ι), T.weightedRate (EG.iter G N) w j ≤ r * w j) →
+            ∃ s,
+              1 < s ∧
+                ∃ C,
+                  ∀ (n : ℕ),
+                    ((Hstar.Diffusion.Quadratic.evolve G M n).expect fun x =>
+                        s ^ Hstar.Diffusion.Quadratic.minSize M hg x) ≤
+                      C
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.HornTable.expMoment
+/--
+info: 'Hstar.Diffusion.Quadratic.HornTable.expMoment' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.HornTable.expMoment
+/--
+info: @Hstar.Diffusion.Quadratic.PredicateTable.Erasers.expMoment : ∀ {A B X I : Type}
+  {M : Hstar.Diffusion.Quadratic.Algebra A B X} {T : Hstar.Diffusion.Quadratic.PredicateTable M I}
+  {G : Hstar.Diffusion.Quadratic.Grammar A B} {l r : B → I} {v : I → ℝ} {N : ℕ} [Finite B],
+  T.Erasers l r →
+    T.Floors G N v →
+      ∀ (hg : Hstar.Diffusion.Quadratic.Generated M),
+        Hstar.Diffusion.Quadratic.PredicateTable.rate G l r v < 1 →
+          ∃ s,
+            1 < s ∧
+              ∃ C,
+                ∀ (n : ℕ),
+                  ((Hstar.Diffusion.Quadratic.evolve G M n).expect fun x =>
+                      s ^ Hstar.Diffusion.Quadratic.minSize M hg x) ≤
+                    C
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.PredicateTable.Erasers.expMoment
+/--
+info: 'Hstar.Diffusion.Quadratic.PredicateTable.Erasers.expMoment' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.PredicateTable.Erasers.expMoment
+/--
+info: @Hstar.Diffusion.Quadratic.prob_minSize_ge_le_of_expMoment : ∀ {A B X : Type}
+  {G : Hstar.Diffusion.Quadratic.Grammar A B} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  (hg : Hstar.Diffusion.Quadratic.Generated M) {s C : ℝ},
+  1 < s →
+    (∀ (n : ℕ),
+        ((Hstar.Diffusion.Quadratic.evolve G M n).expect fun x => s ^ Hstar.Diffusion.Quadratic.minSize M hg x) ≤ C) →
+      ∀ (n k : ℕ),
+        (Hstar.Diffusion.Quadratic.evolve G M n).prob {x | k ≤ Hstar.Diffusion.Quadratic.minSize M hg x} ≤ C / s ^ k
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.prob_minSize_ge_le_of_expMoment
+/--
+info: 'Hstar.Diffusion.Quadratic.prob_minSize_ge_le_of_expMoment' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.prob_minSize_ge_le_of_expMoment
+/--
+info: @Hstar.Diffusion.Quadratic.free_entropy_step_eq : ∀ {A B : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B)
+  (u : Hstar.Diffusion.Quadratic.Law (Hstar.Diffusion.Quadratic.Expr A B)),
+  0 < G.p →
+    G.p < 1 →
+      Hstar.Diffusion.Quadratic.entropy (Hstar.Diffusion.Quadratic.step G (Hstar.Diffusion.Quadratic.free A B) u) =
+        Hstar.Diffusion.Quadratic.productionEntropy G + 2 * G.p * Hstar.Diffusion.Quadratic.entropy u
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.free_entropy_step_eq
+/--
+info: 'Hstar.Diffusion.Quadratic.free_entropy_step_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.free_entropy_step_eq
+/--
+info: @Hstar.Diffusion.Quadratic.free_entropy_evolve_eq : ∀ {A B : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B),
+  0 < G.p →
+    G.p < 1 →
+      ∀ (n : ℕ),
+        Hstar.Diffusion.Quadratic.entropy (Hstar.Diffusion.Quadratic.evolve G (Hstar.Diffusion.Quadratic.free A B) n) =
+          Hstar.Diffusion.Quadratic.productionEntropy G * ∑ k ∈ Finset.range n, (2 * G.p) ^ k +
+            (2 * G.p) ^ n *
+              Hstar.Diffusion.Quadratic.entropy (Hstar.Diffusion.Quadratic.reset G (Hstar.Diffusion.Quadratic.free A B))
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.free_entropy_evolve_eq
+/--
+info: 'Hstar.Diffusion.Quadratic.free_entropy_evolve_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.free_entropy_evolve_eq
+/--
+info: @Hstar.Diffusion.Quadratic.free_entropy_tendsto_of_lt : ∀ {A B : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B),
+  0 < G.p →
+    2 * G.p < 1 →
+      Filter.Tendsto
+        (fun n =>
+          Hstar.Diffusion.Quadratic.entropy (Hstar.Diffusion.Quadratic.evolve G (Hstar.Diffusion.Quadratic.free A B) n))
+        Filter.atTop (nhds (Hstar.Diffusion.Quadratic.productionEntropy G / (1 - 2 * G.p)))
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.free_entropy_tendsto_of_lt
+/--
+info: 'Hstar.Diffusion.Quadratic.free_entropy_tendsto_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.free_entropy_tendsto_of_lt
+/--
+info: @Hstar.Diffusion.Quadratic.mutualInfo_le_entropy : ∀ {X Y : Type} [inst : Fintype Y]
+  (u : Hstar.Diffusion.Quadratic.Law X) (K : X → Y → ℝ),
+  (∀ (x : X) (y : Y), 0 ≤ K x y) →
+    (∀ (x : X), ∑ y, K x y = 1) → Hstar.Diffusion.Quadratic.mutualInfo u K ≤ Hstar.Diffusion.Quadratic.entropy u
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.mutualInfo_le_entropy
+/--
+info: 'Hstar.Diffusion.Quadratic.mutualInfo_le_entropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.mutualInfo_le_entropy
+/--
+info: @Hstar.Diffusion.Quadratic.mutualInfo_evolve_le_of_lt : ∀ {X Y : Type} [inst : Fintype Y] {A B : Type}
+  (G : Hstar.Diffusion.Quadratic.Grammar A B) (M : Hstar.Diffusion.Quadratic.Algebra A B X),
+  0 < G.p →
+    2 * G.p < 1 →
+      ∀ (n : ℕ) (K : X → Y → ℝ),
+        (∀ (x : X) (y : Y), 0 ≤ K x y) →
+          (∀ (x : X), ∑ y, K x y = 1) →
+            Hstar.Diffusion.Quadratic.mutualInfo (Hstar.Diffusion.Quadratic.evolve G M n) K ≤
+              max (Hstar.Diffusion.Quadratic.entropy (Hstar.Diffusion.Quadratic.reset G M))
+                (Hstar.Diffusion.Quadratic.productionEntropy G / (1 - 2 * G.p))
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.mutualInfo_evolve_le_of_lt
+/--
+info: 'Hstar.Diffusion.Quadratic.mutualInfo_evolve_le_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.mutualInfo_evolve_le_of_lt
+/--
+info: Hstar.Diffusion.Quadratic.pStar_mStar_critical : Hstar.Diffusion.Quadratic.pStar *
+    (2 - Hstar.Diffusion.Quadratic.mStar) =
+  1
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.pStar_mStar_critical
+/--
+info: 'Hstar.Diffusion.Quadratic.pStar_mStar_critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.pStar_mStar_critical
+/--
+info: @Hstar.Diffusion.Quadratic.raw_subcritical_min_leaf_lt_zStar : ∀ {p m : ℝ},
+  0 < p →
+    p ≤ 1 / 2 → 0 < m → m < 1 → min (p * m) (p * (1 - p) * (1 - m)) ≤ 1 / 6 ∧ 1 / 6 < Hstar.Diffusion.Quadratic.zStar
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.raw_subcritical_min_leaf_lt_zStar
+/--
+info: 'Hstar.Diffusion.Quadratic.raw_subcritical_min_leaf_lt_zStar' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.raw_subcritical_min_leaf_lt_zStar
+/--
+info: @Hstar.Diffusion.Quadratic.semantic_subcritical_min_leaf_lt_zStar : ∀ {p m : ℝ},
+  0 < p → p < 1 → m < 1 → p * (2 - m) < 1 → min (p * m) (p * (1 - p) * (1 - m)) < Hstar.Diffusion.Quadratic.zStar
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.semantic_subcritical_min_leaf_lt_zStar
+/--
+info: 'Hstar.Diffusion.Quadratic.semantic_subcritical_min_leaf_lt_zStar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.semantic_subcritical_min_leaf_lt_zStar
+/--
+info: @Hstar.Diffusion.Quadratic.singleErasing_linear_gap : ∀ {p m : ℝ},
+  0 < p →
+    p < 1 →
+      0 < m →
+        m < 1 →
+          p * (2 - m) < 1 →
+            have z := min (p * m) (p * (1 - p) * (1 - m));
+            0 < z ∧
+              z < Hstar.Diffusion.Quadratic.zStar ∧
+                ∀ (n : ℕ),
+                  ∃ t,
+                    (↑t).leaves = n + 1 ∧
+                      Hstar.Diffusion.Quadratic.erasingWeight p m ↑t ≤ (1 - p) * (1 - m) * z ^ n ∧
+                        Hstar.Diffusion.Quadratic.erasingWeight Hstar.Diffusion.Quadratic.pStar
+                            Hstar.Diffusion.Quadratic.mStar ↑t =
+                          1 / Hstar.Diffusion.Quadratic.pStar * Hstar.Diffusion.Quadratic.zStar ^ (n + 1)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.singleErasing_linear_gap
+/--
+info: 'Hstar.Diffusion.Quadratic.singleErasing_linear_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.singleErasing_linear_gap
+/--
+info: @Hstar.Diffusion.Quadratic.subcriticalWork_ge_exp : ∀ {k p : ℝ},
+  0 < k →
+    0 < p →
+      p < 1 / 2 →
+        ∀ {n : ℕ},
+          1 ≤ n →
+            p * (1 - p) / (1 - 2 * p) * (4 * k) ^ n * Real.exp (↑n * (1 - 2 * p) ^ 2) ≤
+              Hstar.Diffusion.Quadratic.subcriticalWork k p n
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.subcriticalWork_ge_exp
+/--
+info: 'Hstar.Diffusion.Quadratic.subcriticalWork_ge_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.subcriticalWork_ge_exp
+/--
+info: @Hstar.Diffusion.Quadratic.boltzmannWork_le : ∀ {k : ℝ},
+  0 < k →
+    ∀ {n : ℕ},
+      2 ≤ n →
+        Hstar.Diffusion.Quadratic.subcriticalWork k (Hstar.Diffusion.Quadratic.boltzmannP n) n ≤ √(2 * ↑n) * (4 * k) ^ n
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.boltzmannWork_le
+/--
+info: 'Hstar.Diffusion.Quadratic.boltzmannWork_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.boltzmannWork_le
+/--
+info: @Hstar.Diffusion.Quadratic.boltzmann_exponential_separation : ∀ {k p : ℝ},
+  0 < k →
+    0 < p →
+      p < 1 / 2 →
+        ∀ {n : ℕ},
+          2 ≤ n →
+            p * (1 - p) / (1 - 2 * p) * (Real.exp (↑n * (1 - 2 * p) ^ 2) / √(2 * ↑n)) ≤
+              Hstar.Diffusion.Quadratic.subcriticalWork k p n /
+                Hstar.Diffusion.Quadratic.subcriticalWork k (Hstar.Diffusion.Quadratic.boltzmannP n) n
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.boltzmann_exponential_separation
+/--
+info: 'Hstar.Diffusion.Quadratic.boltzmann_exponential_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.boltzmann_exponential_separation
+/--
+info: Hstar.Diffusion.Quadratic.ladderWeight_hasSum : HasSum Hstar.Diffusion.Quadratic.ladderWeight 1
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.ladderWeight_hasSum
+/--
+info: 'Hstar.Diffusion.Quadratic.ladderWeight_hasSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.ladderWeight_hasSum
+/--
+info: Hstar.Diffusion.Quadratic.ladder_component_boundedEntropy : ∀ (k : ℕ),
+  have hp := ⋯;
+  Hstar.Diffusion.Quadratic.BoundedEntropy
+    (Hstar.Diffusion.Quadratic.unitGrammar (Hstar.Diffusion.Quadratic.ladderP k) ⋯ ⋯)
+    (Hstar.Diffusion.Quadratic.free Unit Unit)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.ladder_component_boundedEntropy
+/--
+info: 'Hstar.Diffusion.Quadratic.ladder_component_boundedEntropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.ladder_component_boundedEntropy
+/--
+info: Hstar.Diffusion.Quadratic.ladderMix_shellMass_ge : ∀ (n : ℕ),
+  3 / (8 * ↑(Nat.log 4 n + 3) ^ 2) * (↑(catalan n) / 4 ^ n) ≤
+    Hstar.Diffusion.Quadratic.shellMass Hstar.Diffusion.Quadratic.ladderMix (Hstar.Diffusion.Quadratic.unitShell n)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.ladderMix_shellMass_ge
+/--
+info: 'Hstar.Diffusion.Quadratic.ladderMix_shellMass_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.ladderMix_shellMass_ge
 
 /-! ## Finite reversible chains -/
 

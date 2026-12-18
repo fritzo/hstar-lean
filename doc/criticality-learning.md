@@ -1,0 +1,121 @@
+# Why criticality matters for learning
+
+This note documents checked Lean 4 results characterizing **why** pushing a
+probabilistic context-free grammar (PCFG) toward its semantic critical boundary
+matters for learning, coding redundancy, information capacity, and discovery
+work, and where near-critical margins or margin mixtures resolve the tradeoffs
+of exact criticality.
+
+All Lean names below are in `Hstar.Diffusion.Quadratic`.
+
+## Overview of checked modules
+
+| Module | What Lean checks |
+| --- | --- |
+| [ShellRedundancy](../Hstar/Diffusion/Quadratic/ShellRedundancy.lean) | Exact `scale + shape` shell redundancy decomposition (`shell_redundancy_eq`, `shellShapeKL_nonneg`), free-algebra log-ratio (`freeWeight_log_ratio`), exact Catalan shell redundancy (`free_unit_shell_redundancy`), and Chi--Geman MLE length generalization (`chiGeman_length_generalization`). |
+| [MeanSizeEntropy](../Hstar/Diffusion/Quadratic/MeanSizeEntropy.lean) | Finite mean minimal complexity implies finite Shannon entropy on any finite-signature generated algebra (`finiteEntropy_of_finite_meanSize`, `finiteEntropy_of_finite_meanSize_algebra`), infinite mean complexity at criticality (`Presentation.critical_meanSize_infinite`), and finite-entropy obstruction to universal priors (`finiteEntropy_not_dominate_universal`). |
+| [ExpMoment](../Hstar/Diffusion/Quadratic/ExpMoment.lean) | Uniform exponential moments `sup_n E[s ^ minSize x] < ∞` (`s > 1`) from both `HornTable` (`HornTable.expMoment`) and predicate-erasure (`PredicateTable.Erasers.expMoment`) subcritical certificates, plus exponential tail bounds (`prob_minSize_ge_le_of_expMoment`). |
+| [InformationCapacity](../Hstar/Diffusion/Quadratic/InformationCapacity.lean) | Exact free-algebra entropy recurrence `H_{n+1} = C + 2p H_n` and closed form (`free_entropy_step_eq`, `free_entropy_evolve_eq`, `free_entropy_tendsto_of_lt`), plus data-processing capacity cap `I(X; Y) ≤ H(X)` (`mutualInfo_le_entropy`, `mutualInfo_evolve_le_of_lt`). |
+| [SingleErasingRedundancy](../Hstar/Diffusion/Quadratic/SingleErasingRedundancy.lean) | Exact minimax semantic-criticality point `(p*, m*) = (2 - √2, 1 - 1/√2)` on `singleErasing Bool true true` (`pStar_mStar_critical`, `erasingWeight_pStar_mStar`), strictly beating every raw-subcritical/raw-critical grammar (`p ≤ 1/2`, `raw_subcritical_min_leaf_lt_zStar`) and every semantically subcritical grammar (`p(2-m) < 1`, `semantic_subcritical_min_leaf_lt_zStar`, `singleErasing_linear_gap`). |
+| [BoltzmannWork](../Hstar/Diffusion/Quadratic/BoltzmannWork.lean) | Expected total discovery work `E_p[L] / μ_p(t)`: exponential lower bound for fixed subcritical `p < 1/2` (`subcriticalWork_ge_exp`), `O(√n (4k)^n)` upper bound under near-critical Boltzmann tuning `p_n = (1 - 1/√(2n))/2` (`boltzmannWork_le`), and exponential separation (`boltzmann_exponential_separation`). |
+| [MarginMixture](../Hstar/Diffusion/Quadratic/MarginMixture.lean) | Discrete geometric ladder of strictly subcritical grammars (`ε_k = 2^(-(k+1))`, `w_k = 1/((k+1)(k+2))`): every component has bounded entropy (`ladder_component_boundedEntropy`), while the mixture attains shell mass `≥ (3/(8(log_4 n + 3)^2)) * catalan(n)/4^n` (`ladderMix_shellMass_ge`), giving `O(log log n)` excess scale cost over criticality. |
+
+## 1. Shell redundancy and length generalization
+
+For any finite complexity shell $S$ and positive weights $m$, `shell_redundancy_eq`
+proves the exact decomposition
+
+$$
+\frac{1}{|S|}\sum_{x\in S}(-\log m(x)) - \log|S|
+= \underbrace{-\log m(S)}_{\text{scale cost}}
++ \underbrace{\mathrm{KL}\big(U_S\,\|\,m(\cdot\mid S)\big)}_{\text{shape cost}},
+$$
+
+with nonnegative shape cost (`shellShapeKL_nonneg`). On the free binary magma
+with one nullary and one binary label (`free_unit_shell_redundancy`), shape
+cost vanishes identically and the scale cost on the $(n+1)$-leaf shell is
+
+$$
+-\log\!\left(\frac{\mathrm{Cat}(n)}{4^n}\right) - \log(1-p)
++ n\big(-\log(4p(1-p))\big).
+$$
+
+With margin $\varepsilon = 1 - 2p$, the linear slope is
+$-\log(1-\varepsilon^2) \ge \varepsilon^2$ (`neg_log_four_mul_p_ge_sq`), which
+vanishes if and only if $p = 1/2$. For a corpus of mean leaf count $L \ge 2$,
+Chi--Geman MLE sets $\hat{p} = (L-1)/(2L-1)$; `chiGeman_length_generalization`
+proves that switching to $p = 1/2$ costs at most $1/(2L-1)$ nats on a size-$L$
+training tree while saving at least
+$n/(2L-1)^2 + \log((2L-2)/(2L-1))$ nats on a size-$n$ test tree.
+
+## 2. Entropy boundary, exponential moments, and universal priors
+
+- **Finite mean size implies finite entropy:** `finiteEntropy_of_finite_meanSize`
+  and `finiteEntropy_of_finite_meanSize_algebra` show that on any generated
+  algebra with finite signature, $\mathbb{E}_m[d] < \infty \implies H(m) < \infty$.
+  At the infinite-entropy critical boundary (`Presentation.critical_meanSize_infinite`),
+  mean minimal complexity diverges and no exponential shell-mass decay can hold.
+- **Universal-prior obstruction:** `finiteEntropy_not_dominate_universal` proves
+  that no finite-entropy law can dominate $c/(n(\log n)^2)$ along any infinite
+  injection $\mathbb{N} \hookrightarrow X$. Tightness with infinite Shannon
+  entropy is therefore necessary for Kolmogorov/Solomonoff universality.
+- **Certified subcriticality implies exponential tails:** `HornTable.expMoment`
+  and `PredicateTable.Erasers.expMoment` lift both subcritical certificate
+  families from [quadratic-diffusion.md](quadratic-diffusion.md) and
+  [predicate-diffusion.md](predicate-diffusion.md) to uniform exponential
+  moments $\sup_n \mathbb{E}_{\mu_n}[s^{d(x)}] < \infty$ for some $s > 1$,
+  yielding exponential tails $\mu_n(d(x) \ge k) \le C s^{-k}$
+  (`prob_minSize_ge_le_of_expMoment`) and strictly positive linear scale cost.
+
+## 3. Information capacity and free-algebra entropy
+
+`free_entropy_step_eq` proves that $H(\mathrm{step}\,u) = C + 2p\,H(u)$ is an
+exact equality on the free algebra, giving the closed form
+`free_entropy_evolve_eq` and limit $C/(1-2p)$ for $2p < 1$
+(`free_entropy_tendsto_of_lt`). For every finite observation channel $K$,
+`mutualInfo_le_entropy` proves $I(X; Y) \le H(X)$, so any subcritical entropy
+bound caps learnable mutual information uniformly in time
+(`mutualInfo_evolve_le_of_boundedEntropy`, `mutualInfo_evolve_le_of_lt`).
+
+## 4. Semantic vs. raw criticality on `SingleErasing`
+
+On `singleErasing Bool true true` ($\forall x,\, e x = e$ with second generator
+$c$ and $m = \nu(e)$), the semantic critical curve is $p(2-m) = 1$. The unique
+minimax point $(p^*, m^*) = (2-\sqrt{2}, 1 - 1/\sqrt{2})$ lies on $p(2-m) = 1$
+with $p^* > 1/2$ (`pStar_bounds`, `pStar_mStar_critical`), balances both leaf
+weights to $z^* = 3 - 2\sqrt{2}$ (`erasingWeight_pStar_mStar`), and strictly
+beats every raw-critical/raw-subcritical grammar ($p \le 1/2$, per-leaf weight
+$\le 1/6 < z^*$, `raw_subcritical_min_leaf_lt_zStar`) and every semantically
+subcritical grammar ($p(2-m) < 1$, `semantic_subcritical_min_leaf_lt_zStar`,
+`singleErasing_linear_gap`) by an exponential factor in target size.
+
+## 5. Discovery work and subcritical margin mixtures
+
+Under independent sampling from a subcritical binary PCFG over $k$ uniform leaf
+symbols, expected total leaves generated to hit a size-$n$ target is
+$\mathbb{E}_p[L] / \mu_p(t)$. `subcriticalWork_ge_exp` gives the lower bound
+$\frac{p(1-p)}{1-2p}(4k)^n e^{n(1-2p)^2}$ for any fixed $p < 1/2$, whereas
+near-critical Boltzmann tuning $p_n = (1 - 1/\sqrt{2n})/2$ achieves at most
+$\sqrt{2n}(4k)^n$ (`boltzmannWork_le`, `boltzmann_exponential_separation`).
+
+When target complexity $n$ is unknown, [MarginMixture](../Hstar/Diffusion/Quadratic/MarginMixture.lean)
+constructs a discrete mixture over strictly subcritical grammars
+$p_k = (1 - 2^{-(k+1)})/2$ with weights $1/((k+1)(k+2))$ (`ladderWeight_hasSum`).
+Every component has bounded entropy (`ladder_component_boundedEntropy`), while
+the mixture shell mass satisfies
+$\mathrm{shellMass}(\mathrm{ladderMix}, S_n) \ge \frac{3}{8(\lfloor\log_4 n\rfloor + 3)^2}\frac{\mathrm{Cat}(n)}{4^n}$
+(`ladderMix_shellMass_ge`), paying only $O(\log\log n)$ excess scale cost over
+exact criticality.
+
+## Review
+
+```sh
+lake test
+LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.ShellRedundancy
+LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.MeanSizeEntropy
+LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.ExpMoment
+LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.InformationCapacity
+LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.SingleErasingRedundancy
+LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.BoltzmannWork
+LEAN_NUM_THREADS=3 lake env leanchecker --fresh Hstar.Diffusion.Quadratic.MarginMixture
+```
