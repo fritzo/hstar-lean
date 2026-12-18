@@ -218,6 +218,7 @@ public import Hstar.Diffusion.Quadratic.Escape
 public import Hstar.Diffusion.Quadratic.LimitEntropy
 public import Hstar.Diffusion.Quadratic.Mass
 public import Hstar.Diffusion.Quadratic.Quotient
+public import Hstar.Diffusion.Quadratic.SKJCertificate
 public import Hstar.Diffusion.Quadratic.SingleErasing
 public import Hstar.Diffusion.Quadratic.Variation
 public import Hstar.Diffusion.QuotientZeta

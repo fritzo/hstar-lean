@@ -35,9 +35,12 @@ structure EGraph (M : Algebra A B X) (E : Type) where
   genE : A → Option E
   opE : B → E → E → Option E
   eraseL : B → E → Option E
+  eraseR : B → E → Option E
   genE_sound : ∀ a e, genE a = some e → val e = M.gen a
   opE_sound : ∀ b e1 e2 e, opE b e1 e2 = some e → val e = M.op b (val e1) (val e2)
   eraseL_sound : ∀ b e1 e, eraseL b e1 = some e → ∀ y, val e = M.op b (val e1) y
+  eraseR_sound : ∀ b e2 e, eraseR b e2 = some e → ∀ x, val e = M.op b x (val e2)
+  erase_disjoint : ∀ b, (∀ e1, eraseL b e1 = none) ∨ (∀ e2, eraseR b e2 = none)
 
 namespace EGraph
 
@@ -49,8 +52,10 @@ def step [Fintype E] (v : E → ℝ) (e : E) : ℝ :=
   (1 - G.p) * G.generators.expect (fun a => if EG.genE a = some e then 1 else 0) +
   G.p * G.operations.expect (fun b =>
     (∑ e1 : E, if EG.eraseL b e1 = some e then v e1 else 0) +
+    (∑ e2 : E, if EG.eraseR b e2 = some e then v e2 else 0) +
     (∑ e1 : E, ∑ e2 : E,
-      if EG.eraseL b e1 = none ∧ EG.opE b e1 e2 = some e then v e1 * v e2 else 0))
+      if EG.eraseL b e1 = none ∧ EG.eraseR b e2 = none ∧ EG.opE b e1 e2 = some e
+      then v e1 * v e2 else 0))
 
 /-- `n` steps of forward inside iteration on the E-graph starting from `0`. -/
 def iter [Fintype E] : ℕ → E → ℝ
@@ -65,28 +70,39 @@ theorem step_nonneg [Fintype E] {v : E → ℝ} (hv : ∀ e, 0 ≤ v e) (e : E) 
   · calc (0 : ℝ) = G.generators.expect (fun _ => 0) := (G.generators.expect_const 0).symm
       _ ≤ _ := Law.mono _ fun a => by split <;> simp
   · calc (0 : ℝ) = G.operations.expect (fun _ => 0) := (G.operations.expect_const 0).symm
-      _ ≤ _ := Law.mono _ fun b => add_nonneg (Finset.sum_nonneg fun e1 _ => ?_)
-        (Finset.sum_nonneg fun e1 _ => Finset.sum_nonneg fun e2 _ => ?_)
-    · split
-      · exact hv e1
-      · exact le_rfl
-    · split
-      · exact mul_nonneg (hv e1) (hv e2)
-      · exact le_rfl
+      _ ≤ _ := Law.mono _ fun b => add_nonneg
+        (add_nonneg
+          (Finset.sum_nonneg fun e1 _ => by
+            split
+            · exact hv e1
+            · exact le_rfl)
+          (Finset.sum_nonneg fun e2 _ => by
+            split
+            · exact hv e2
+            · exact le_rfl))
+        (Finset.sum_nonneg fun e1 _ => Finset.sum_nonneg fun e2 _ => by
+          split
+          · exact mul_nonneg (hv e1) (hv e2)
+          · exact le_rfl)
 
 theorem step_mono [Fintype E] {v w : E → ℝ} (hv : ∀ e, 0 ≤ v e) (hvw : ∀ e, v e ≤ w e) (e : E) :
     EG.step G v e ≤ EG.step G w e := by
   classical
   unfold step
   refine add_le_add le_rfl (mul_le_mul_of_nonneg_left (Law.mono _ fun b => add_le_add
-    (Finset.sum_le_sum fun e1 _ => ?_)
-    (Finset.sum_le_sum fun e1 _ => Finset.sum_le_sum fun e2 _ => ?_)) G.valid.1)
-  · split
-    · exact hvw e1
-    · exact le_rfl
-  · split
-    · exact mul_le_mul (hvw e1) (hvw e2) (hv e2) ((hv e1).trans (hvw e1))
-    · exact le_rfl
+    (add_le_add
+      (Finset.sum_le_sum fun e1 _ => by
+        split
+        · exact hvw e1
+        · exact le_rfl)
+      (Finset.sum_le_sum fun e2 _ => by
+        split
+        · exact hvw e2
+        · exact le_rfl))
+    (Finset.sum_le_sum fun e1 _ => Finset.sum_le_sum fun e2 _ => by
+      split
+      · exact mul_le_mul (hvw e1) (hvw e2) (hv e2) ((hv e1).trans (hvw e1))
+      · exact le_rfl)) G.valid.1)
 
 theorem iter_nonneg [Fintype E] (n : ℕ) (e : E) : 0 ≤ EG.iter G n e := by
   induction n generalizing e with
@@ -122,9 +138,10 @@ theorem iter_expect_le [Fintype E] (n : ℕ) {f : X → ℝ} (hf : ∀ x, 0 ≤ 
           ∑ e : E, (if EG.genE a = some e then (1 : ℝ) else 0) * f (EG.val e)) +
         G.p * G.operations.expect (fun b =>
           (∑ e1 : E, ∑ e : E, (if EG.eraseL b e1 = some e then v e1 else 0) * f (EG.val e)) +
+          (∑ e2 : E, ∑ e : E, (if EG.eraseR b e2 = some e then v e2 else 0) * f (EG.val e)) +
           (∑ e1 : E, ∑ e2 : E, ∑ e : E,
-            (if EG.eraseL b e1 = none ∧ EG.opE b e1 e2 = some e then v e1 * v e2 else 0) *
-              f (EG.val e))) := by
+            (if EG.eraseL b e1 = none ∧ EG.eraseR b e2 = none ∧ EG.opE b e1 e2 = some e
+             then v e1 * v e2 else 0) * f (EG.val e))) := by
       unfold step
       obtain ⟨sa, hsa⟩ := G.generators.finite_sum
       obtain ⟨sb, hsb⟩ := G.operations.finite_sum
@@ -135,10 +152,15 @@ theorem iter_expect_le [Fintype E] (n : ℕ) {f : X → ℝ} (hf : ∀ x, 0 ≤ 
         refine Finset.sum_congr rfl fun a _ => ?_
         refine Finset.sum_congr rfl fun e _ => by ring
       · congr 1
-        · rw [Finset.sum_comm]
-          refine Finset.sum_congr rfl fun b _ => ?_
-          rw [Finset.sum_comm]
-          refine Finset.sum_congr rfl fun e1 _ => Finset.sum_congr rfl fun e _ => by ring
+        · congr 1
+          · rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun b _ => ?_
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun e1 _ => Finset.sum_congr rfl fun e _ => by ring
+          · rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun b _ => ?_
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun e2 _ => Finset.sum_congr rfl fun e _ => by ring
         · rw [Finset.sum_comm]
           refine Finset.sum_congr rfl fun b _ => ?_
           rw [Finset.sum_comm]
@@ -159,54 +181,122 @@ theorem iter_expect_le [Fintype E] (n : ℕ) {f : X → ℝ} (hf : ∀ x, 0 ≤ 
         · intro hmem; exact (hmem (Finset.mem_univ _)).elim
     · apply mul_le_mul_of_nonneg_left _ G.valid.1
       apply Law.mono; intro b
-      have hinner :
-          (∑ e1 : E, ∑ e : E, (if EG.eraseL b e1 = some e then v e1 else 0) * f (EG.val e)) +
-          (∑ e1 : E, ∑ e2 : E, ∑ e : E,
-            (if EG.eraseL b e1 = none ∧ EG.opE b e1 e2 = some e then v e1 * v e2 else 0) *
-              f (EG.val e)) ≤
-          ∑ e1 : E, v e1 * (evolve G M n).expect (fun y => f (M.op b (EG.val e1) y)) := by
-        rw [← Finset.sum_add_distrib]
-        refine Finset.sum_le_sum fun e1 _ => ?_
-        cases hel : EG.eraseL b e1 with
-        | some e0 =>
-          have h2 : (∑ e2 : E, ∑ e : E,
-              (if (some e0 : Option E) = none ∧ EG.opE b e1 e2 = some e then v e1 * v e2 else 0) *
-                f (EG.val e)) = 0 := by simp
-          rw [h2, add_zero, Finset.sum_eq_single e0]
-          · simp only [↓reduceIte]
-            have hconst : (evolve G M n).expect (fun y => f (M.op b (EG.val e1) y)) =
-                f (EG.val e0) := by
-              have hfun : (fun y => f (M.op b (EG.val e1) y)) = fun _ => f (EG.val e0) :=
-                funext fun y => congrArg f (EG.eraseL_sound b e1 e0 hel y).symm
-              rw [hfun, Law.expect_const]
-            rw [hconst]
-          · intro e _ hne; simp [Ne.symm hne]
-          · intro hmem; exact (hmem (Finset.mem_univ _)).elim
-        | none =>
-          have h1 : (∑ e : E, (if (none : Option E) = some e then v e1 else 0) * f (EG.val e)) = 0 := by
-            simp
-          rw [h1, zero_add]
-          have h2 : (∑ e2 : E, ∑ e : E,
-              (if (none : Option E) = none ∧ EG.opE b e1 e2 = some e then v e1 * v e2 else 0) *
-                f (EG.val e)) ≤
-              v e1 * ∑ e2 : E, v e2 * f (M.op b (EG.val e1) (EG.val e2)) := by
-            rw [Finset.mul_sum]
-            refine Finset.sum_le_sum fun e2 _ => ?_
-            cases hop : EG.opE b e1 e2 with
-            | none =>
-              simp only [true_and, reduceCtorEq, ↓reduceIte, zero_mul, Finset.sum_const_zero]
-              exact mul_nonneg (hv e1) (mul_nonneg (hv e2) (hf _))
-            | some e0 =>
-              rw [Finset.sum_eq_single e0]
-              · simp [EG.opE_sound b e1 e2 e0 hop, mul_assoc]
-              · intro e _ hne; simp [Ne.symm hne]
-              · intro hmem; exact (hmem (Finset.mem_univ _)).elim
-          exact h2.trans (mul_le_mul_of_nonneg_left
-            (ih (f := fun y => f (M.op b (EG.val e1) y)) fun y => hf _) (hv e1))
-      refine hinner.trans ?_
-      exact ih (f := fun x => (evolve G M n).expect fun y => f (M.op b x y)) fun x => by
-        rw [← (evolve G M n).expect_const 0]
-        exact Law.mono _ fun y => hf _
+      rcases EG.erase_disjoint b with hnoL | hnoR
+      · -- Right-erasing branch: `eraseL b _ = none`.
+        have hL0 : (∑ e1 : E, ∑ e : E,
+            (if EG.eraseL b e1 = some e then v e1 else 0) * f (EG.val e)) = 0 := by
+          simp [hnoL]
+        rw [hL0, zero_add]
+        have hinner :
+            (∑ e2 : E, ∑ e : E, (if EG.eraseR b e2 = some e then v e2 else 0) * f (EG.val e)) +
+            (∑ e1 : E, ∑ e2 : E, ∑ e : E,
+              (if EG.eraseL b e1 = none ∧ EG.eraseR b e2 = none ∧ EG.opE b e1 e2 = some e
+               then v e1 * v e2 else 0) * f (EG.val e)) ≤
+            ∑ e2 : E, v e2 * (evolve G M n).expect (fun x => f (M.op b x (EG.val e2))) := by
+          conv_lhs => rhs; rw [Finset.sum_comm]
+          rw [← Finset.sum_add_distrib]
+          refine Finset.sum_le_sum fun e2 _ => ?_
+          cases her : EG.eraseR b e2 with
+          | some e0 =>
+            have h2 : (∑ e1 : E, ∑ e : E,
+                (if EG.eraseL b e1 = none ∧ (some e0 : Option E) = none ∧ EG.opE b e1 e2 = some e
+                 then v e1 * v e2 else 0) * f (EG.val e)) = 0 := by simp
+            rw [h2, add_zero, Finset.sum_eq_single e0]
+            · simp only [↓reduceIte]
+              have hconst : (evolve G M n).expect (fun x => f (M.op b x (EG.val e2))) =
+                  f (EG.val e0) := by
+                have hfun : (fun x => f (M.op b x (EG.val e2))) = fun _ => f (EG.val e0) :=
+                  funext fun x => congrArg f (EG.eraseR_sound b e2 e0 her x).symm
+                rw [hfun, Law.expect_const]
+              rw [hconst]
+            · intro e _ hne; simp [Ne.symm hne]
+            · intro hmem; exact (hmem (Finset.mem_univ _)).elim
+          | none =>
+            have h1 : (∑ e : E, (if (none : Option E) = some e then v e2 else 0) * f (EG.val e)) = 0 := by
+              simp
+            rw [h1, zero_add]
+            have h2 : (∑ e1 : E, ∑ e : E,
+                (if EG.eraseL b e1 = none ∧ (none : Option E) = none ∧ EG.opE b e1 e2 = some e
+                 then v e1 * v e2 else 0) * f (EG.val e)) ≤
+                v e2 * ∑ e1 : E, v e1 * f (M.op b (EG.val e1) (EG.val e2)) := by
+              rw [Finset.mul_sum]
+              refine Finset.sum_le_sum fun e1 _ => ?_
+              cases hop : EG.opE b e1 e2 with
+              | none =>
+                simp only [hnoL, true_and, reduceCtorEq, ↓reduceIte, zero_mul, Finset.sum_const_zero]
+                exact mul_nonneg (hv e2) (mul_nonneg (hv e1) (hf _))
+              | some e0 =>
+                rw [Finset.sum_eq_single e0]
+                · simp only [hnoL, true_and, ↓reduceIte, EG.opE_sound b e1 e2 e0 hop]
+                  ring_nf; exact le_rfl
+                · intro e _ hne; simp [Ne.symm hne]
+                · intro hmem; exact (hmem (Finset.mem_univ _)).elim
+            exact h2.trans (mul_le_mul_of_nonneg_left
+              (ih (f := fun x => f (M.op b x (EG.val e2))) fun x => hf _) (hv e2))
+        have hswap : (evolve G M n).expect (fun y => (evolve G M n).expect fun x => f (M.op b x y)) =
+            (evolve G M n).expect (fun x => (evolve G M n).expect fun y => f (M.op b x y)) := by
+          obtain ⟨s, hs⟩ := (evolve G M n).finite_sum
+          simp_rw [hs s (Finset.Subset.refl s), Finset.mul_sum]
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => by ring
+        rw [← hswap]
+        refine hinner.trans ?_
+        exact ih (f := fun y => (evolve G M n).expect fun x => f (M.op b x y)) fun y => by
+          rw [← (evolve G M n).expect_const 0]
+          exact Law.mono _ fun x => hf _
+      · -- Left-erasing branch: `eraseR b _ = none`.
+        have hR0 : (∑ e2 : E, ∑ e : E,
+            (if EG.eraseR b e2 = some e then v e2 else 0) * f (EG.val e)) = 0 := by
+          simp [hnoR]
+        rw [hR0, add_zero]
+        have hinner :
+            (∑ e1 : E, ∑ e : E, (if EG.eraseL b e1 = some e then v e1 else 0) * f (EG.val e)) +
+            (∑ e1 : E, ∑ e2 : E, ∑ e : E,
+              (if EG.eraseL b e1 = none ∧ EG.eraseR b e2 = none ∧ EG.opE b e1 e2 = some e
+               then v e1 * v e2 else 0) * f (EG.val e)) ≤
+            ∑ e1 : E, v e1 * (evolve G M n).expect (fun y => f (M.op b (EG.val e1) y)) := by
+          rw [← Finset.sum_add_distrib]
+          refine Finset.sum_le_sum fun e1 _ => ?_
+          cases hel : EG.eraseL b e1 with
+          | some e0 =>
+            have h2 : (∑ e2 : E, ∑ e : E,
+                (if (some e0 : Option E) = none ∧ EG.eraseR b e2 = none ∧ EG.opE b e1 e2 = some e
+                 then v e1 * v e2 else 0) * f (EG.val e)) = 0 := by simp
+            rw [h2, add_zero, Finset.sum_eq_single e0]
+            · simp only [↓reduceIte]
+              have hconst : (evolve G M n).expect (fun y => f (M.op b (EG.val e1) y)) =
+                  f (EG.val e0) := by
+                have hfun : (fun y => f (M.op b (EG.val e1) y)) = fun _ => f (EG.val e0) :=
+                  funext fun y => congrArg f (EG.eraseL_sound b e1 e0 hel y).symm
+                rw [hfun, Law.expect_const]
+              rw [hconst]
+            · intro e _ hne; simp [Ne.symm hne]
+            · intro hmem; exact (hmem (Finset.mem_univ _)).elim
+          | none =>
+            have h1 : (∑ e : E, (if (none : Option E) = some e then v e1 else 0) * f (EG.val e)) = 0 := by
+              simp
+            rw [h1, zero_add]
+            have h2 : (∑ e2 : E, ∑ e : E,
+                (if (none : Option E) = none ∧ EG.eraseR b e2 = none ∧ EG.opE b e1 e2 = some e
+                 then v e1 * v e2 else 0) * f (EG.val e)) ≤
+                v e1 * ∑ e2 : E, v e2 * f (M.op b (EG.val e1) (EG.val e2)) := by
+              rw [Finset.mul_sum]
+              refine Finset.sum_le_sum fun e2 _ => ?_
+              cases hop : EG.opE b e1 e2 with
+              | none =>
+                simp only [hnoR, true_and, reduceCtorEq, ↓reduceIte, zero_mul, Finset.sum_const_zero]
+                exact mul_nonneg (hv e1) (mul_nonneg (hv e2) (hf _))
+              | some e0 =>
+                rw [Finset.sum_eq_single e0]
+                · simp [hnoR, EG.opE_sound b e1 e2 e0 hop, mul_assoc]
+                · intro e _ hne; simp [Ne.symm hne]
+                · intro hmem; exact (hmem (Finset.mem_univ _)).elim
+            exact h2.trans (mul_le_mul_of_nonneg_left
+              (ih (f := fun y => f (M.op b (EG.val e1) y)) fun y => hf _) (hv e1))
+        refine hinner.trans ?_
+        exact ih (f := fun x => (evolve G M n).expect fun y => f (M.op b x y)) fun x => by
+          rw [← (evolve G M n).expect_const 0]
+          exact Law.mono _ fun y => hf _
 
 theorem iter_mass_le [Fintype E] (n : ℕ) (e : E) :
     EG.iter G n e ≤ (evolve G M n).mass (EG.val e) := by
@@ -242,6 +332,23 @@ theorem iter_subset_le_prob [Fintype E] (s : Finset E) {N n : ℕ} (hn : N ≤ n
     unfold Law.prob
     congr 1; funext x
     by_cases hx : x ∈ Q <;> simp [Q, hx]))
+
+/-- Self-contained Horn-floor helper: if a fiber set `S : Set X` contains `EG.val e`
+for an E-node `e`, then `EG.iter G N e` is a uniform lower bound on `(evolve G M n).prob S`
+for all `n ≥ N`. -/
+theorem prob_ge_of_mem_iter [Fintype E] {S : Set X} (e : E) (he : EG.val e ∈ S)
+    {N n : ℕ} (hn : N ≤ n) :
+    EG.iter G N e ≤ (evolve G M n).prob S := by
+  have h1 : EG.iter G N e ≤ (evolve G M n).mass (EG.val e) :=
+    (EG.iter_mono G e hn).trans (EG.iter_mass_le G n e)
+  have h2 : (evolve G M n).mass (EG.val e) ≤ (evolve G M n).prob S := by
+    unfold Law.mass Law.prob
+    apply Law.mono; intro x
+    by_cases hx : x = EG.val e
+    · simp [hx, he]
+    · simp only [hx, ↓reduceIte]
+      split <;> simp
+  exact h1.trans h2
 
 end EGraph
 

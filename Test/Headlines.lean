@@ -9357,6 +9357,18 @@ info: 'Hstar.Diffusion.Quadratic.EGraph.iter_subset_le_prob' depends on axioms: 
 #guard_msgs in
 #print axioms Hstar.Diffusion.Quadratic.EGraph.iter_subset_le_prob
 /--
+info: @Hstar.Diffusion.Quadratic.EGraph.prob_ge_of_mem_iter : ∀ {A B X E : Type} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  (EG : Hstar.Diffusion.Quadratic.EGraph M E) (G : Hstar.Diffusion.Quadratic.Grammar A B) [inst : Fintype E] {S : Set X}
+  (e : E), EG.val e ∈ S → ∀ {N n : ℕ}, N ≤ n → EG.iter G N e ≤ (Hstar.Diffusion.Quadratic.evolve G M n).prob S
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.EGraph.prob_ge_of_mem_iter
+/--
+info: 'Hstar.Diffusion.Quadratic.EGraph.prob_ge_of_mem_iter' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.EGraph.prob_ge_of_mem_iter
+/--
 info: @Hstar.Diffusion.Quadratic.HornTable.boundedEntropy : ∀ {A B X E ι : Type} [inst : Fintype E]
   {G : Hstar.Diffusion.Quadratic.Grammar A B} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
   {EG : Hstar.Diffusion.Quadratic.EGraph M E} {cls : X → ι} {N : ℕ} [inst_1 : Fintype ι] [Nonempty ι]
@@ -9378,6 +9390,64 @@ info: 'Hstar.Diffusion.Quadratic.HornTable.boundedEntropy' depends on axioms: [p
 -/
 #guard_msgs in
 #print axioms Hstar.Diffusion.Quadratic.HornTable.boundedEntropy
+/--
+info: @Hstar.Diffusion.Quadratic.skj_boundedEntropy : ∀ {D : Type} [inst : SemilatticeSup D] [inst_1 : BoundedOrder D]
+  [inst_2 : Hstar.OrderedAlgebra D] (htop : ∀ (x : D), Hstar.Algebra.app ⊤ x = ⊤)
+  (hbot : ∀ (x : D), Hstar.Algebra.app ⊥ x = ⊥)
+  (G : Hstar.Diffusion.Quadratic.Grammar Hstar.Diffusion.Quadratic.SKJGen Hstar.Diffusion.Quadratic.SKJOp),
+  0 < G.p →
+    G.p < 1 →
+      ∀ (a : Hstar.Diffusion.Quadratic.SKJNode) (N : ℕ)
+        (hbot_pos :
+          0 < (Hstar.Diffusion.Quadratic.skjEGraph D htop hbot).iter G N Hstar.Diffusion.Quadratic.SKJNode.bot)
+        (w : Bool → ℝ),
+        (∀ (i : Bool), 0 < w i) →
+          ∀ {r : ℝ},
+            0 ≤ r →
+              r < 1 →
+                (∀ (j : Bool),
+                    ∑ i,
+                        w i *
+                          (Hstar.Diffusion.Quadratic.skjHornTable htop hbot G a N hbot_pos).matrix
+                            ((Hstar.Diffusion.Quadratic.skjEGraph D htop hbot).iter G N) i j ≤
+                      r * w j) →
+                  Hstar.Diffusion.Quadratic.BoundedEntropy G (Hstar.Diffusion.Quadratic.skjAlgebra D)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.skj_boundedEntropy
+/--
+info: 'Hstar.Diffusion.Quadratic.skj_boundedEntropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.skj_boundedEntropy
+/--
+info: @Hstar.Diffusion.Quadratic.skj_boundedEntropy_scalar : ∀ {D : Type} [inst : SemilatticeSup D] [inst_1 : BoundedOrder D]
+  [inst_2 : Hstar.OrderedAlgebra D] (htop : ∀ (x : D), Hstar.Algebra.app ⊤ x = ⊤)
+  (hbot : ∀ (x : D), Hstar.Algebra.app ⊥ x = ⊥)
+  (G : Hstar.Diffusion.Quadratic.Grammar Hstar.Diffusion.Quadratic.SKJGen Hstar.Diffusion.Quadratic.SKJOp),
+  0 < G.p →
+    G.p < 1 →
+      ∀ (N : ℕ),
+        G.p *
+              (G.operations.mass Hstar.Diffusion.Quadratic.SKJOp.app *
+                  (2 -
+                    ∑ e ∈ Hstar.Diffusion.Quadratic.skjAppErasers,
+                      (Hstar.Diffusion.Quadratic.skjEGraph D htop hbot).iter G N e) +
+                G.operations.mass Hstar.Diffusion.Quadratic.SKJOp.join *
+                  (2 -
+                    2 *
+                      (Hstar.Diffusion.Quadratic.skjEGraph D htop hbot).iter G N
+                        Hstar.Diffusion.Quadratic.SKJNode.top)) <
+            1 →
+          Hstar.Diffusion.Quadratic.BoundedEntropy G (Hstar.Diffusion.Quadratic.skjAlgebra D)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.skj_boundedEntropy_scalar
+/--
+info: 'Hstar.Diffusion.Quadratic.skj_boundedEntropy_scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.skj_boundedEntropy_scalar
 
 /-! ## Finite reversible chains -/
 

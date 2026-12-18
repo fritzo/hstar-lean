@@ -689,7 +689,10 @@ SECTIONS = [
         "Hstar.Diffusion.Quadratic.EGraph.iter_mono",
         "Hstar.Diffusion.Quadratic.EGraph.iter_expect_le",
         "Hstar.Diffusion.Quadratic.EGraph.iter_subset_le_prob",
+        "Hstar.Diffusion.Quadratic.EGraph.prob_ge_of_mem_iter",
         "Hstar.Diffusion.Quadratic.HornTable.boundedEntropy",
+        "Hstar.Diffusion.Quadratic.skj_boundedEntropy",
+        "Hstar.Diffusion.Quadratic.skj_boundedEntropy_scalar",
     ]),
     ("Finite reversible chains", [
         "Hstar.ReversibleChain.quotient_kernel",

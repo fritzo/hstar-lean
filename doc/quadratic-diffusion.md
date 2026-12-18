@@ -322,14 +322,44 @@ one-step fiber mass $\mu_{n+1}(f_b(x,y))$ from below.
 * **End-to-end finite E-graph certificate**
   ([EGraphCertificate](../Hstar/Diffusion/Quadratic/EGraphCertificate.lean)):
   For any finite sound E-graph `EG : EGraph M E` (with no completeness or
-  injectivity assumption on `EG.val : E → X`), forward inside iteration
-  `EG.iter G N : E → ℝ` from zero is monotone (`EGraph.iter_mono`) and sound
-  against the true evolution (`EGraph.iter_expect_le`,
-  `EGraph.iter_subset_le_prob`). A finite `HornTable` over a small class
-  partition `cls : X → ι` computes the dependency matrix
-  $D(\theta, v) = D_L(\theta, v) + D_R(\theta, v)$ by linear sums over E-nodes,
-  and `HornTable.boundedEntropy` certifies `BoundedEntropy G M` from any
-  positive left sub-eigenvector $w>0$ with $\sum_i w_i D_{ij}\le r\,w_j$ ($r<1$).
+  injectivity assumption on `EG.val : E → X`, and optional per-operation
+  left- or right-erasing edges `eraseL`/`eraseR`), cold-started forward inside
+  iteration `EG.iter G N : E → ℝ` from zero is monotone (`EGraph.iter_mono`)
+  and sound against the true evolution (`EGraph.iter_expect_le`,
+  `EGraph.iter_subset_le_prob`, `EGraph.prob_ge_of_mem_iter`). A finite
+  `HornTable` over a small class partition `cls : X → ι` computes the
+  dependency matrix $D(\theta, v) = D_L(\theta, v) + D_R(\theta, v)$ by linear
+  sums over E-nodes, and `HornTable.boundedEntropy` certifies
+  `BoundedEntropy G M` from any positive left sub-eigenvector $w>0$ with
+  $\sum_i w_i D_{ij}\le r\,w_j$ ($r<1$).
+* **Concrete SKJ + join instantiation**
+  ([SKJCertificate](../Hstar/Diffusion/Quadratic/SKJCertificate.lean)):
+  Instantiates `EGraph` and `HornTable` on any `Hstar.OrderedAlgebra D` with
+  `BoundedOrder D` and absorbing `TOP`/`BOT` application, yielding both a 2-class
+  lower-cone matrix certificate (`skj_boundedEntropy`, with the order-absorption
+  floor discharged from $v_N(\bot)$) and an explicit 1-class scalar
+  certificate (`skj_boundedEntropy_scalar`)
+  $$p\Big(\rho(\mathrm{app})\big(2-\sum_{e\in\{\top,\bot,Ks,Kk,Kj,K\top,K\bot\}} v_N(e)\big)+\rho(\mathrm{join})\big(2-2\,v_N(\top)\big)\Big)<1.$$
+
+### Single-stage optimization notes
+
+When constraining PCFG fitting to the certified boundary
+$\rho(D(\theta, v_N(\theta))) = 1 - \varepsilon$:
+
+* **Cold-start soundness:** `EGraph.iter_expect_le` requires starting from
+  $v_0=0$ (or a certified lower bound). When weights decrease during
+  optimization, the certificate pass must reset to $v_0=0$ rather than
+  warm-starting from previous iterates.
+* **Implicit $\theta$-dependence of $v_N$:** Holding $v_N$ fixed during the
+  M-step makes $D(\theta, v_N)$ linear in the binary weights $w_b = p\,\rho(b)$
+  (so $\log\rho(D(\theta, v_N))$ is convex in $\log\theta$), followed by
+  re-running $v_N(\theta')$. Alternatively, full reverse-mode differentiation
+  propagates the single scalar cotangent $\partial\rho/\partial v(e)$ back
+  through the $N$-step inside iteration in one $O(\text{edges})$ pass.
+* **Equality vs. inequality:** An inequality constraint
+  $\rho(D) \le 1 - \varepsilon$ prevents supercriticality, while an equality
+  constraint $\rho(D) = 1 - \varepsilon$ (or explicit boundary penalty) keeps
+  finite-corpus fits on the certified subcritical boundary in a single stage.
 
 ## A check on the interpretation
 
