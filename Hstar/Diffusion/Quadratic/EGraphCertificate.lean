@@ -13,12 +13,13 @@ of a PCFG `G` on an arbitrary algebra `M` using:
 1. A finite sound E-graph `EG : EGraph M E` (without assuming completeness / injectivity
    of `EG.val : E → X`).
 2. Forward inside iteration `EG.iter G N : E → ℝ` starting from `0` (with optional
-   certified left-erasing edges), proved monotone and sound:
+   certified left- or right-erasing edges), proved monotone and sound:
    `∑ e : E, EG.iter G n e * f (EG.val e) ≤ (evolve G M n).expect f`.
 3. A finite Horn/class absorption table `HornTable` over a small partition `cls : X → ι`
-   whose matrix `D(θ, v)` is computed by linear sums over E-nodes.
-4. `HornTable.boundedEntropy`: if `D(θ, EG.iter G N)` admits a positive left
-   sub-eigenvector `w > 0`, `∑ i, w i * D i j ≤ r * w j` (`r < 1`), then
+   whose non-double-counting weighted rate `T.weightedRate v w j` is computed by linear
+   sums over E-nodes and max-weight transitions over `ι`.
+4. `HornTable.boundedEntropy`: if there exist `w > 0` and `r < 1` with
+   `T.weightedRate (EG.iter G N) w j ≤ r * w j` for all `j`, then
    `BoundedEntropy G M` holds on `M`.
 -/
 
@@ -390,32 +391,45 @@ variable [Fintype E] {G : Grammar A B} {M : Algebra A B X} {EG : EGraph M E}
   {cls : X → ι} {N : ℕ}
 
 open Classical in
-/-- Left-argument dependency matrix computed from E-graph inside probabilities `v`. -/
-def matrixL (T : HornTable G M EG cls N) (v : E → ℝ) (i j : ι) : ℝ :=
-  G.p * G.operations.expect fun b =>
-    if T.canL b j i then 1 - ∑ e ∈ T.certL b j, v e else 0
+/-- Maximum target-class weight `max_{i : canL b j i} w i` (or `0` if none). -/
+def maxWeightL [Fintype ι] [Nonempty ι] (T : HornTable G M EG cls N)
+    (w : ι → ℝ) (b : B) (j : ι) : ℝ :=
+  Finset.univ.sup' Finset.univ_nonempty fun i => if T.canL b j i then w i else 0
 
 open Classical in
-/-- Right-argument dependency matrix computed from E-graph inside probabilities `v`. -/
-def matrixR (T : HornTable G M EG cls N) (v : E → ℝ) (i j : ι) : ℝ :=
+/-- Maximum target-class weight `max_{i : canR b j i} w i` (or `0` if none). -/
+def maxWeightR [Fintype ι] [Nonempty ι] (T : HornTable G M EG cls N)
+    (w : ι → ℝ) (b : B) (j : ι) : ℝ :=
+  Finset.univ.sup' Finset.univ_nonempty fun i => if T.canR b j i then w i else 0
+
+/-- Left-argument weighted survival rate for class `j` without multi-class double-counting. -/
+def weightedRateL [Fintype ι] [Nonempty ι] (T : HornTable G M EG cls N)
+    (v : E → ℝ) (w : ι → ℝ) (j : ι) : ℝ :=
   G.p * G.operations.expect fun b =>
-    if T.canR b j i then 1 - ∑ e ∈ T.certR b j, v e else 0
+    T.maxWeightL w b j * (1 - ∑ e ∈ T.certL b j, v e)
 
-/-- Total dependency matrix `D(θ, v) = D_L(θ, v) + D_R(θ, v)` computed purely from
-the grammar `G` and E-graph inside probabilities `v`. -/
-def matrix (T : HornTable G M EG cls N) (v : E → ℝ) (i j : ι) : ℝ :=
-  T.matrixL v i j + T.matrixR v i j
+/-- Right-argument weighted survival rate for class `j` without multi-class double-counting. -/
+def weightedRateR [Fintype ι] [Nonempty ι] (T : HornTable G M EG cls N)
+    (v : E → ℝ) (w : ι → ℝ) (j : ι) : ℝ :=
+  G.p * G.operations.expect fun b =>
+    T.maxWeightR w b j * (1 - ∑ e ∈ T.certR b j, v e)
 
-/-- End-to-end E-graph subcriticality certificate:
-run `N` steps of forward inside iteration `v = EG.iter G N` on the finite E-graph,
-assemble the finite matrix `D = T.matrix v`, and check for a positive left
-sub-eigenvector `w > 0`, `r < 1` with `∑ i, w i * D i j ≤ r * w j`.
-Then `BoundedEntropy G M` holds on `M`. -/
+/-- Total non-double-counting weighted survival rate for class `j`:
+`p * E_b [ max_{canL b j i} w_i * (1 - ∑_{certL b j} v) +
+           max_{canR b j i} w_i * (1 - ∑_{certR b j} v) ]`. -/
+def weightedRate [Fintype ι] [Nonempty ι] (T : HornTable G M EG cls N)
+    (v : E → ℝ) (w : ι → ℝ) (j : ι) : ℝ :=
+  T.weightedRateL v w j + T.weightedRateR v w j
+
+/-- End-to-end E-graph subcriticality certificate (monotone under partition refinement):
+run `N` steps of cold-started forward inside iteration `v = EG.iter G N` on the finite
+E-graph, and check for positive class weights `w > 0` and `r < 1` such that
+`T.weightedRate v w j ≤ r * w j` for every class `j`. Then `BoundedEntropy G M` holds on `M`. -/
 theorem boundedEntropy [Fintype ι] [Nonempty ι]
     (T : HornTable G M EG cls N) (hp : 0 < G.p) (hl : G.p < 1)
     (w : ι → ℝ) (hw : ∀ i, 0 < w i)
     {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1)
-    (hspec : ∀ j : ι, ∑ i : ι, w i * T.matrix (EG.iter G N) i j ≤ r * w j) :
+    (hspec : ∀ j : ι, T.weightedRate (EG.iter G N) w j ≤ r * w j) :
     BoundedEntropy G M := by
   classical
   let v := EG.iter G N
@@ -447,11 +461,11 @@ theorem boundedEntropy [Fintype ι] [Nonempty ι]
   have hfl_pos : 0 < fl := lt_min T.floor_pos (mul_pos hcmin_pos hcmin_pos)
   have hfl_le_one : fl ≤ 1 := (min_le_left _ _).trans T.floor_le_one
   have hslack : 0 ≤ -Real.log fl := neg_nonneg.mpr (Real.log_nonpos hfl_pos.le hfl_le_one)
-  have hstep : ∀ n ≥ N, ∀ i : ι,
-      partEntropy cls (evolve G M (n + 1)) i ≤
-        (productionEntropy G + G.p * (-Real.log fl)) +
-          ∑ j : ι, T.matrix v i j * partEntropy cls (evolve G M n) j := by
-    intro n hn i
+  have hstep : ∀ n ≥ N,
+      weightedEntropy cls w (evolve G M (n + 1)) ≤
+        (Finset.univ.sup' Finset.univ_nonempty w) * (productionEntropy G + G.p * (-Real.log fl)) +
+          r * weightedEntropy cls w (evolve G M n) := by
+    intro n hn
     let u := evolve G M n
     let hitR : B → X → X → Prop := fun b x y =>
       ∃ e ∈ T.certR b (cls y), 0 < v e ∧ x = EG.val e
@@ -535,93 +549,131 @@ theorem boundedEntropy [Fintype ι] [Nonempty ι]
       rw [hs s (Finset.Subset.refl s), hs s (Finset.Subset.refl s), hs s (Finset.Subset.refl s),
         ← Finset.sum_sub_distrib]
       exact Finset.sum_congr rfl fun y _ => by ring
-    have hL : ∀ i' j x, cls x = j →
+    have hmwL_nonneg : ∀ b j, 0 ≤ T.maxWeightL w b j := fun b j => by
+      obtain ⟨i0⟩ := ‹Nonempty ι›
+      have h0 : (0 : ℝ) ≤ if T.canL b j i0 then w i0 else 0 := by
+        split
+        · exact (hw i0).le
+        · exact le_rfl
+      exact h0.trans (Finset.le_sup' (fun i => if T.canL b j i then w i else 0)
+        (Finset.mem_univ i0))
+    have hmwR_nonneg : ∀ b j, 0 ≤ T.maxWeightR w b j := fun b j => by
+      obtain ⟨i0⟩ := ‹Nonempty ι›
+      have h0 : (0 : ℝ) ≤ if T.canR b j i0 then w i0 else 0 := by
+        split
+        · exact (hw i0).le
+        · exact le_rfl
+      exact h0.trans (Finset.le_sup' (fun i => if T.canR b j i then w i else 0)
+        (Finset.mem_univ i0))
+    have hL : ∀ j x, cls x = j →
         G.p * G.operations.expect (fun b => u.expect fun y =>
-          if cls (M.op b x y) = i' ∧ F.keepL b x y then 1 else 0) ≤ T.matrixL v i' j := by
-      intro i' j x hxj
-      unfold matrixL
+          if F.keepL b x y then w (cls (M.op b x y)) else 0) ≤ T.weightedRateL v w j := by
+      intro j x hxj
+      unfold weightedRateL
       apply mul_le_mul_of_nonneg_left _ hp.le
       apply Law.mono; intro b
-      by_cases hcan : T.canL b j i'
-      · simp only [hcan, ↓reduceIte]
-        let Q : Set X := {y | ∃ e ∈ T.certL b j, 0 < v e ∧ y = EG.val e}
-        have hle1 : u.expect (fun y => if cls (M.op b x y) = i' ∧ F.keepL b x y then (1 : ℝ) else 0) ≤
-            1 - u.prob Q := by
-          have hcomp : 1 - u.prob Q = u.expect (fun y => if y ∉ Q then (1 : ℝ) else 0) := by
-            have hfun : (fun y => if y ∉ Q then (1 : ℝ) else 0) =
-                (fun y => 1 - if y ∈ Q then 1 else 0) := by
-              funext y; by_cases hy : y ∈ Q <;> simp [hy]
-            rw [hfun, expect_sub, Law.expect_const]; unfold Law.prob; congr 1; convert rfl
-          rw [hcomp]
-          apply Law.mono; intro y
-          split
-          · next h =>
-            have hnq : y ∉ Q := by
-              intro hq
-              apply h.2
-              dsimp only [hitL]
-              rwa [hxj]
-            simp [hnq]
-          · split <;> simp
-        have hle2 := EG.iter_subset_le_prob G (T.certL b j) hn
-        linarith
-      · simp only [hcan, ↓reduceIte]
-        calc _ ≤ u.expect (fun _ => (0 : ℝ)) := by
-              apply Law.mono; intro y
-              split
-              · next h =>
-                exfalso
-                apply hcan
-                have hc := T.canL_sound b x y fun e he hpos hy => h.2 ⟨e, he, hpos, hy⟩
-                rwa [hxj, h.1] at hc
-              · exact le_rfl
-          _ = 0 := u.expect_const 0
-    have hR : ∀ i' j y, cls y = j →
+      let Q : Set X := {y | ∃ e ∈ T.certL b j, 0 < v e ∧ y = EG.val e}
+      have hcomp : T.maxWeightL w b j * (1 - u.prob Q) =
+          u.expect (fun y => if y ∉ Q then T.maxWeightL w b j else 0) := by
+        have hfun : (fun y => if y ∉ Q then T.maxWeightL w b j else 0) =
+            (fun y => T.maxWeightL w b j - (if y ∈ Q then (1 : ℝ) else 0) * T.maxWeightL w b j) := by
+          funext y; by_cases hy : y ∈ Q <;> simp [hy]
+        have hmul_r : u.expect (fun y => (if y ∈ Q then (1 : ℝ) else 0) * T.maxWeightL w b j) =
+            u.prob Q * T.maxWeightL w b j := by
+          obtain ⟨s, hs⟩ := u.finite_sum
+          simp only [hs s (Finset.Subset.refl s), Law.prob, Finset.sum_mul, mul_assoc]
+          congr 1; funext y; by_cases hy : y ∈ Q <;> simp [hy]
+        rw [hfun, expect_sub, Law.expect_const, hmul_r]
+        ring
+      have hle1 : u.expect (fun y => if F.keepL b x y then w (cls (M.op b x y)) else 0) ≤
+          T.maxWeightL w b j * (1 - u.prob Q) := by
+        rw [hcomp]
+        apply Law.mono; intro y
+        split
+        · next hkeep =>
+          have hnq : y ∉ Q := by
+            intro hq
+            apply hkeep
+            dsimp only [hitL]
+            rwa [hxj]
+          have hcan : T.canL b j (cls (M.op b x y)) := by
+            have hc := T.canL_sound b x y fun e he hpos hy => hkeep ⟨e, he, hpos, hy⟩
+            rwa [hxj] at hc
+          simp only [hnq, not_false_eq_true, ↓reduceIte]
+          have hle_sup := Finset.le_sup' (f := fun i => if T.canL b j i then w i else 0)
+            (Finset.mem_univ (cls (M.op b x y)))
+          simp only [hcan, ↓reduceIte] at hle_sup
+          exact hle_sup.trans_eq (by unfold maxWeightL; congr 1)
+        · split
+          · exact hmwL_nonneg b j
+          · exact le_rfl
+      have hle2 := EG.iter_subset_le_prob G (T.certL b j) hn
+      exact hle1.trans (mul_le_mul_of_nonneg_left (by linarith) (hmwL_nonneg b j))
+    have hR : ∀ j y, cls y = j →
         G.p * G.operations.expect (fun b => u.expect fun x =>
-          if cls (M.op b x y) = i' ∧ F.keepR b x y then 1 else 0) ≤ T.matrixR v i' j := by
-      intro i' j y hyj
-      unfold matrixR
+          if F.keepR b x y then w (cls (M.op b x y)) else 0) ≤ T.weightedRateR v w j := by
+      intro j y hyj
+      unfold weightedRateR
       apply mul_le_mul_of_nonneg_left _ hp.le
       apply Law.mono; intro b
-      by_cases hcan : T.canR b j i'
-      · simp only [hcan, ↓reduceIte]
-        let Q : Set X := {x | ∃ e ∈ T.certR b j, 0 < v e ∧ x = EG.val e}
-        have hle1 : u.expect (fun x => if cls (M.op b x y) = i' ∧ F.keepR b x y then (1 : ℝ) else 0) ≤
-            1 - u.prob Q := by
-          have hcomp : 1 - u.prob Q = u.expect (fun x => if x ∉ Q then (1 : ℝ) else 0) := by
-            have hfun : (fun x => if x ∉ Q then (1 : ℝ) else 0) =
-                (fun x => 1 - if x ∈ Q then 1 else 0) := by
-              funext x; by_cases hx : x ∈ Q <;> simp [hx]
-            rw [hfun, expect_sub, Law.expect_const]; unfold Law.prob; congr 1; convert rfl
-          rw [hcomp]
-          apply Law.mono; intro x
-          split
-          · next h =>
-            have hnq : x ∉ Q := by
-              intro hq
-              apply h.2
-              dsimp only [hitR]
-              rwa [hyj]
-            simp [hnq]
-          · split <;> simp
-        have hle2 := EG.iter_subset_le_prob G (T.certR b j) hn
-        linarith
-      · simp only [hcan, ↓reduceIte]
-        calc _ ≤ u.expect (fun _ => (0 : ℝ)) := by
-              apply Law.mono; intro x
-              split
-              · next h =>
-                exfalso
-                apply hcan
-                have hc := T.canR_sound b x y fun e he hpos hx => h.2 ⟨e, he, hpos, hx⟩
-                rwa [hyj, h.1] at hc
-              · exact le_rfl
-          _ = 0 := u.expect_const 0
-    exact partEntropy_step_le G M cls u hp hl F (T.matrixL v) (T.matrixR v)
-      (fun i' j x h => by convert hL i' j x h)
-      (fun i' j y h => by convert hR i' j y h) i
-  exact boundedEntropy_of_matrix G M cls (T.matrix v)
-    (fun _ => productionEntropy G + G.p * (-Real.log fl)) N hstep w hw hr0 hr1 hspec
+      let Q : Set X := {x | ∃ e ∈ T.certR b j, 0 < v e ∧ x = EG.val e}
+      have hcomp : T.maxWeightR w b j * (1 - u.prob Q) =
+          u.expect (fun x => if x ∉ Q then T.maxWeightR w b j else 0) := by
+        have hfun : (fun x => if x ∉ Q then T.maxWeightR w b j else 0) =
+            (fun x => T.maxWeightR w b j - (if x ∈ Q then (1 : ℝ) else 0) * T.maxWeightR w b j) := by
+          funext x; by_cases hx : x ∈ Q <;> simp [hx]
+        have hmul_r : u.expect (fun x => (if x ∈ Q then (1 : ℝ) else 0) * T.maxWeightR w b j) =
+            u.prob Q * T.maxWeightR w b j := by
+          obtain ⟨s, hs⟩ := u.finite_sum
+          simp only [hs s (Finset.Subset.refl s), Law.prob, Finset.sum_mul, mul_assoc]
+          congr 1; funext x; by_cases hx : x ∈ Q <;> simp [hx]
+        rw [hfun, expect_sub, Law.expect_const, hmul_r]
+        ring
+      have hle1 : u.expect (fun x => if F.keepR b x y then w (cls (M.op b x y)) else 0) ≤
+          T.maxWeightR w b j * (1 - u.prob Q) := by
+        rw [hcomp]
+        apply Law.mono; intro x
+        split
+        · next hkeep =>
+          have hnq : x ∉ Q := by
+            intro hq
+            apply hkeep
+            dsimp only [hitR]
+            rwa [hyj]
+          have hcan : T.canR b j (cls (M.op b x y)) := by
+            have hc := T.canR_sound b x y fun e he hpos hx => hkeep ⟨e, he, hpos, hx⟩
+            rwa [hyj] at hc
+          simp only [hnq, not_false_eq_true, ↓reduceIte]
+          have hle_sup := Finset.le_sup' (f := fun i => if T.canR b j i then w i else 0)
+            (Finset.mem_univ (cls (M.op b x y)))
+          simp only [hcan, ↓reduceIte] at hle_sup
+          exact hle_sup.trans_eq (by unfold maxWeightR; congr 1)
+        · split
+          · exact hmwR_nonneg b j
+          · exact le_rfl
+      have hle2 := EG.iter_subset_le_prob G (T.certR b j) hn
+      exact hle1.trans (mul_le_mul_of_nonneg_left (by linarith) (hmwR_nonneg b j))
+    have hws := weightedEntropy_step_le G M cls u hp hl w hw F
+      (T.weightedRateL v w) (T.weightedRateR v w)
+      (fun j x h => by convert hL j x h)
+      (fun j y h => by convert hR j y h)
+    calc
+      weightedEntropy cls w (evolve G M (n + 1))
+          ≤ (Finset.univ.sup' Finset.univ_nonempty w) * (productionEntropy G + G.p * (-Real.log fl)) +
+              ∑ j : ι, T.weightedRate v w j * partEntropy cls u j := hws
+      _ ≤ (Finset.univ.sup' Finset.univ_nonempty w) * (productionEntropy G + G.p * (-Real.log fl)) +
+              ∑ j : ι, (r * w j) * partEntropy cls u j := by
+        apply add_le_add le_rfl
+        exact Finset.sum_le_sum fun j _ =>
+          mul_le_mul_of_nonneg_right (hspec j) (partEntropy_nonneg cls u j)
+      _ = (Finset.univ.sup' Finset.univ_nonempty w) * (productionEntropy G + G.p * (-Real.log fl)) +
+              r * weightedEntropy cls w u := by
+        rw [weightedEntropy_eq_sum, Finset.mul_sum]
+        congr 1
+        exact Finset.sum_congr rfl fun j _ => by ring
+  exact boundedEntropy_of_weighted G M cls w hw
+    ((Finset.univ.sup' Finset.univ_nonempty w) * (productionEntropy G + G.p * (-Real.log fl)))
+    N hr0 hr1 hstep
 
 end HornTable
 

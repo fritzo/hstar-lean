@@ -9232,6 +9232,57 @@ info: 'Hstar.Diffusion.Quadratic.boundedEntropy_of_matrix' depends on axioms: [p
 #guard_msgs in
 #print axioms Hstar.Diffusion.Quadratic.boundedEntropy_of_matrix
 /--
+info: @Hstar.Diffusion.Quadratic.weightedEntropy_step_le : ∀ {A B X ι : Type} [inst : Fintype ι] [inst_1 : Nonempty ι]
+  (G : Hstar.Diffusion.Quadratic.Grammar A B) (M : Hstar.Diffusion.Quadratic.Algebra A B X) (cls : X → ι)
+  (u : Hstar.Diffusion.Quadratic.Law X),
+  0 < G.p →
+    G.p < 1 →
+      ∀ (w : ι → ℝ),
+        (∀ (i : ι), 0 < w i) →
+          ∀ (F : Hstar.Diffusion.Quadratic.FiberStep G M u) (RL RR : ι → ℝ),
+            (∀ (j : ι) (x : X),
+                cls x = j →
+                  (G.p *
+                      G.operations.expect fun b =>
+                        u.expect fun y => if F.keepL b x y then w (cls (M.op b x y)) else 0) ≤
+                    RL j) →
+              (∀ (j : ι) (y : X),
+                  cls y = j →
+                    (G.p *
+                        G.operations.expect fun b =>
+                          u.expect fun x => if F.keepR b x y then w (cls (M.op b x y)) else 0) ≤
+                      RR j) →
+                Hstar.Diffusion.Quadratic.weightedEntropy cls w (Hstar.Diffusion.Quadratic.step G M u) ≤
+                  Finset.univ.sup' ⋯ w * (Hstar.Diffusion.Quadratic.productionEntropy G + G.p * F.slack) +
+                    ∑ j, (RL j + RR j) * Hstar.Diffusion.Quadratic.partEntropy cls u j
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.weightedEntropy_step_le
+/--
+info: 'Hstar.Diffusion.Quadratic.weightedEntropy_step_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.weightedEntropy_step_le
+/--
+info: @Hstar.Diffusion.Quadratic.boundedEntropy_of_weighted : ∀ {A B X ι : Type} [Finite ι] [Nonempty ι]
+  (G : Hstar.Diffusion.Quadratic.Grammar A B) (M : Hstar.Diffusion.Quadratic.Algebra A B X) (cls : X → ι) (w : ι → ℝ),
+  (∀ (i : ι), 0 < w i) →
+    ∀ (Cw : ℝ) (N : ℕ) {r : ℝ},
+      0 ≤ r →
+        r < 1 →
+          (∀ n ≥ N,
+              Hstar.Diffusion.Quadratic.weightedEntropy cls w (Hstar.Diffusion.Quadratic.evolve G M (n + 1)) ≤
+                Cw + r * Hstar.Diffusion.Quadratic.weightedEntropy cls w (Hstar.Diffusion.Quadratic.evolve G M n)) →
+            Hstar.Diffusion.Quadratic.BoundedEntropy G M
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.boundedEntropy_of_weighted
+/--
+info: 'Hstar.Diffusion.Quadratic.boundedEntropy_of_weighted' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.boundedEntropy_of_weighted
+/--
 info: @Hstar.Diffusion.Quadratic.mass_op_fiberR_le : ∀ {A B X : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B)
   (M : Hstar.Diffusion.Quadratic.Algebra A B X) (u : Hstar.Diffusion.Quadratic.Law X) (b : B) (x y : X) (S : Set X),
   (∀ y' ∈ S, M.op b x y' = M.op b x y) →
@@ -9371,7 +9422,7 @@ info: 'Hstar.Diffusion.Quadratic.EGraph.prob_ge_of_mem_iter' depends on axioms: 
 /--
 info: @Hstar.Diffusion.Quadratic.HornTable.boundedEntropy : ∀ {A B X E ι : Type} [inst : Fintype E]
   {G : Hstar.Diffusion.Quadratic.Grammar A B} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
-  {EG : Hstar.Diffusion.Quadratic.EGraph M E} {cls : X → ι} {N : ℕ} [inst_1 : Fintype ι] [Nonempty ι]
+  {EG : Hstar.Diffusion.Quadratic.EGraph M E} {cls : X → ι} {N : ℕ} [inst_1 : Fintype ι] [inst_2 : Nonempty ι]
   (T : Hstar.Diffusion.Quadratic.HornTable G M EG cls N),
   0 < G.p →
     G.p < 1 →
@@ -9380,8 +9431,7 @@ info: @Hstar.Diffusion.Quadratic.HornTable.boundedEntropy : ∀ {A B X E ι : Ty
           ∀ {r : ℝ},
             0 ≤ r →
               r < 1 →
-                (∀ (j : ι), ∑ i, w i * T.matrix (EG.iter G N) i j ≤ r * w j) →
-                  Hstar.Diffusion.Quadratic.BoundedEntropy G M
+                (∀ (j : ι), T.weightedRate (EG.iter G N) w j ≤ r * w j) → Hstar.Diffusion.Quadratic.BoundedEntropy G M
 -/
 #guard_msgs in
 #check @Hstar.Diffusion.Quadratic.HornTable.boundedEntropy
@@ -9406,10 +9456,8 @@ info: @Hstar.Diffusion.Quadratic.skj_boundedEntropy : ∀ {D : Type} [inst : Sem
             0 ≤ r →
               r < 1 →
                 (∀ (j : Bool),
-                    ∑ i,
-                        w i *
-                          (Hstar.Diffusion.Quadratic.skjHornTable htop hbot G a N hbot_pos).matrix
-                            ((Hstar.Diffusion.Quadratic.skjEGraph D htop hbot).iter G N) i j ≤
+                    (Hstar.Diffusion.Quadratic.skjHornTable htop hbot G a N hbot_pos).weightedRate
+                        ((Hstar.Diffusion.Quadratic.skjEGraph D htop hbot).iter G N) w j ≤
                       r * w j) →
                   Hstar.Diffusion.Quadratic.BoundedEntropy G (Hstar.Diffusion.Quadratic.skjAlgebra D)
 -/

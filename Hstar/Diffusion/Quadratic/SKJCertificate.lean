@@ -282,8 +282,9 @@ def skjHornTable {D : Type} [SemilatticeSup D] [BoundedOrder D] [Hstar.OrderedAl
       · trivial
 
 /-- End-to-end 2-class spectral subcriticality certificate for any `OrderedAlgebra D`
-with absorbing `TOP`/`BOT`: if the 2x2 matrix `D(v_N)` from `skjHornTable` admits a positive
-left sub-eigenvector `w > 0`, `r < 1`, then `BoundedEntropy G (skjAlgebra D)` holds. -/
+with absorbing `TOP`/`BOT`: if `skjHornTable`'s non-double-counting weighted rate admits
+positive weights `w > 0` and `r < 1` with `T.weightedRate v_N w j ≤ r * w j` for both
+classes `j`, then `BoundedEntropy G (skjAlgebra D)` holds. -/
 theorem skj_boundedEntropy {D : Type} [SemilatticeSup D] [BoundedOrder D] [Hstar.OrderedAlgebra D]
     (htop : ∀ x : D, (Top.top : D) ⬝ x = Top.top) (hbot : ∀ x : D, (⊥ : D) ⬝ x = ⊥)
     (G : Grammar SKJGen SKJOp) (hp : 0 < G.p) (hl : G.p < 1)
@@ -291,8 +292,8 @@ theorem skj_boundedEntropy {D : Type} [SemilatticeSup D] [BoundedOrder D] [Hstar
     (w : Bool → ℝ) (hw : ∀ i, 0 < w i)
     {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1)
     (hspec : ∀ j : Bool,
-      ∑ i : Bool, w i * (skjHornTable htop hbot G a N hbot_pos).matrix
-        ((skjEGraph D htop hbot).iter G N) i j ≤ r * w j) :
+      (skjHornTable htop hbot G a N hbot_pos).weightedRate
+        ((skjEGraph D htop hbot).iter G N) w j ≤ r * w j) :
     BoundedEntropy G (skjAlgebra D) :=
   (skjHornTable htop hbot G a N hbot_pos).boundedEntropy hp hl w hw hr0 hr1 hspec
 
@@ -356,7 +357,7 @@ theorem skj_boundedEntropy_scalar {D : Type} [SemilatticeSup D] [BoundedOrder D]
   let EG := skjEGraph D htop hbot
   let v := EG.iter G N
   let T := skjScalarTable htop hbot G N
-  let r : ℝ := max 0 (T.matrix v () ())
+  let r : ℝ := max 0 (T.weightedRate v (fun _ => 1) ())
   have hexp : ∀ f : SKJOp → ℝ,
       G.operations.expect f = G.operations.mass .app * f .app + G.operations.mass .join * f .join := by
     intro f
@@ -364,16 +365,17 @@ theorem skj_boundedEntropy_scalar {D : Type} [SemilatticeSup D] [BoundedOrder D]
     have hsub_u : s ⊆ {.app, .join} := fun b _ => by cases b <;> simp
     rw [hs {.app, .join} hsub_u]
     simp
-  have hmat : T.matrix v () () =
+  have hmat : T.weightedRate v (fun _ => 1) () =
       G.p * (G.operations.mass .app * (2 - ∑ e ∈ skjAppErasers, v e) +
         G.operations.mass .join * (2 - 2 * v .top)) := by
-    simp only [HornTable.matrix, HornTable.matrixL, HornTable.matrixR, hexp]
+    simp only [HornTable.weightedRate, HornTable.weightedRateL, HornTable.weightedRateR,
+      HornTable.maxWeightL, HornTable.maxWeightR, hexp]
     simp [T, skjScalarTable]
     ring
   have hr0 : 0 ≤ r := le_max_left _ _
   have hr1 : r < 1 := max_lt zero_lt_one (by rwa [hmat])
   exact T.boundedEntropy hp hl (fun _ => 1) (fun _ => zero_lt_one) hr0 hr1 (fun _ => by
-    simp only [Finset.univ_unique, PUnit.default_eq_unit, Finset.sum_singleton, one_mul, mul_one]
+    simp only [mul_one]
     exact le_max_right _ _)
 
 end Hstar.Diffusion.Quadratic

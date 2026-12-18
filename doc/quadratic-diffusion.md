@@ -328,10 +328,11 @@ one-step fiber mass $\mu_{n+1}(f_b(x,y))$ from below.
   and sound against the true evolution (`EGraph.iter_expect_le`,
   `EGraph.iter_subset_le_prob`, `EGraph.prob_ge_of_mem_iter`). A finite
   `HornTable` over a small class partition `cls : X → ι` computes the
-  dependency matrix $D(\theta, v) = D_L(\theta, v) + D_R(\theta, v)$ by linear
-  sums over E-nodes, and `HornTable.boundedEntropy` certifies
-  `BoundedEntropy G M` from any positive left sub-eigenvector $w>0$ with
-  $\sum_i w_i D_{ij}\le r\,w_j$ ($r<1$).
+  non-double-counting weighted survival rate
+  $$R_j(\theta, v, w) = p\sum_b \rho(b)\left[\left(\max_{i:\,\mathrm{canL}(b,j,i)} w_i\right)\left(1-\sum_{e\in\mathrm{certL}(b,j)} v(e)\right) + \left(\max_{i:\,\mathrm{canR}(b,j,i)} w_i\right)\left(1-\sum_{e\in\mathrm{certR}(b,j)} v(e)\right)\right]$$
+  (`HornTable.weightedRate`), which is monotone under partition refinement.
+  `HornTable.boundedEntropy` certifies `BoundedEntropy G M` from any positive
+  weights $w>0$ and $r<1$ with $R_j(\theta, v_N, w)\le r\,w_j$ for all $j$.
 * **Concrete SKJ + join instantiation**
   ([SKJCertificate](../Hstar/Diffusion/Quadratic/SKJCertificate.lean)):
   Instantiates `EGraph` and `HornTable` on any `Hstar.OrderedAlgebra D` with
