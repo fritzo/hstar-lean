@@ -214,9 +214,10 @@ public import Hstar.Diffusion.GroundCongruence
 public import Hstar.Diffusion.Quadratic.Confinement
 public import Hstar.Diffusion.Quadratic.Escape
 public import Hstar.Diffusion.Quadratic.LimitEntropy
-public import Hstar.Diffusion.Quadratic.Variation
 public import Hstar.Diffusion.Quadratic.Mass
 public import Hstar.Diffusion.Quadratic.Quotient
+public import Hstar.Diffusion.Quadratic.SingleErasing
+public import Hstar.Diffusion.Quadratic.Variation
 public import Hstar.Diffusion.QuotientZeta
 public import Hstar.Diffusion.SharedContextConductance
 public import Hstar.Diffusion.ProductSearchExample

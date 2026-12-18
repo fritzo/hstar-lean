@@ -9003,6 +9003,169 @@ info: 'Hstar.Diffusion.Quadratic.Presentation.critical_limit' depends on axioms:
 #guard_msgs in
 #print axioms Hstar.Diffusion.Quadratic.Presentation.critical_limit
 
+/-! ## Left-erasing equations -/
+
+/--
+info: @Hstar.Diffusion.Quadratic.Erasing.entropy_step_le : ∀ {A B X : Type} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  (K : Hstar.Diffusion.Quadratic.Erasing M) (G : Hstar.Diffusion.Quadratic.Grammar A B)
+  (u : Hstar.Diffusion.Quadratic.Law X),
+  0 < G.p →
+    G.p < 1 →
+      Hstar.Diffusion.Quadratic.entropy (Hstar.Diffusion.Quadratic.step G M u) ≤
+        Hstar.Diffusion.Quadratic.productionEntropy G + G.p * (2 - K.prob G u) * Hstar.Diffusion.Quadratic.entropy u
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.Erasing.entropy_step_le
+/--
+info: 'Hstar.Diffusion.Quadratic.Erasing.entropy_step_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.Erasing.entropy_step_le
+/--
+info: @Hstar.Diffusion.Quadratic.Erasing.lowerMass_hasSum : ∀ {A B X : Type} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  (K : Hstar.Diffusion.Quadratic.Erasing M) (G : Hstar.Diffusion.Quadratic.Grammar A B),
+  HasSum (K.lowerMass G) (Hstar.Diffusion.Quadratic.Erasing.retention G.p (K.limitMass G))
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.Erasing.lowerMass_hasSum
+/--
+info: 'Hstar.Diffusion.Quadratic.Erasing.lowerMass_hasSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.Erasing.lowerMass_hasSum
+/--
+info: @Hstar.Diffusion.Quadratic.Erasing.discrepancy_tendsto : ∀ {A B X : Type} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  (K : Hstar.Diffusion.Quadratic.Erasing M) (G : Hstar.Diffusion.Quadratic.Grammar A B),
+  Filter.Tendsto (K.discrepancy G) Filter.atTop
+    (nhds (1 - Hstar.Diffusion.Quadratic.Erasing.retention G.p (K.limitMass G)))
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.Erasing.discrepancy_tendsto
+/--
+info: 'Hstar.Diffusion.Quadratic.Erasing.discrepancy_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.Erasing.discrepancy_tendsto
+/--
+info: @Hstar.Diffusion.Quadratic.Erasing.boundedEntropy_of_lt : ∀ {A B X : Type} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  (K : Hstar.Diffusion.Quadratic.Erasing M) (G : Hstar.Diffusion.Quadratic.Grammar A B),
+  0 < G.p → G.p < 1 → G.p * (2 - K.limitMass G) < 1 → Hstar.Diffusion.Quadratic.BoundedEntropy G M
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.Erasing.boundedEntropy_of_lt
+/--
+info: 'Hstar.Diffusion.Quadratic.Erasing.boundedEntropy_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.Erasing.boundedEntropy_of_lt
+/--
+info: @Hstar.Diffusion.Quadratic.Erasing.finiteEntropy_of_lt : ∀ {A B X : Type} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  (K : Hstar.Diffusion.Quadratic.Erasing M) (G : Hstar.Diffusion.Quadratic.Grammar A B),
+  Hstar.Diffusion.Quadratic.Positive G →
+    Hstar.Diffusion.Quadratic.Generated M →
+      G.p * (2 - K.limitMass G) < 1 → Hstar.Diffusion.Quadratic.FiniteEntropy (K.lowerMass G)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.Erasing.finiteEntropy_of_lt
+/--
+info: 'Hstar.Diffusion.Quadratic.Erasing.finiteEntropy_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.Erasing.finiteEntropy_of_lt
+/--
+info: @Hstar.Diffusion.Quadratic.Erasing.tight_of_le : ∀ {A B X : Type} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  (K : Hstar.Diffusion.Quadratic.Erasing M) (G : Hstar.Diffusion.Quadratic.Grammar A B),
+  Hstar.Diffusion.Quadratic.Generated M → G.p * (2 - K.limitMass G) ≤ 1 → Hstar.Diffusion.Quadratic.Tight G M
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.Erasing.tight_of_le
+/--
+info: 'Hstar.Diffusion.Quadratic.Erasing.tight_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.Erasing.tight_of_le
+/--
+info: @Hstar.Diffusion.Quadratic.singleErasing_exact_eq : ∀ {A : Type} (e a : A)
+  (s t : Hstar.Diffusion.Quadratic.Expr A Unit),
+  Hstar.Diffusion.Quadratic.Expr.eval (Hstar.Diffusion.Quadratic.singleErasing A e a) s =
+      Hstar.Diffusion.Quadratic.Expr.eval (Hstar.Diffusion.Quadratic.singleErasing A e a) t ↔
+    Hstar.Diffusion.Quadratic.ErasingCongr e a s t
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.singleErasing_exact_eq
+/--
+info: 'Hstar.Diffusion.Quadratic.singleErasing_exact_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.singleErasing_exact_eq
+/--
+info: @Hstar.Diffusion.Quadratic.singleErasing_boundedEntropy_iff : ∀ {A : Type}
+  (G : Hstar.Diffusion.Quadratic.Grammar A Unit),
+  Hstar.Diffusion.Quadratic.Positive G →
+    ∀ (e a : A) {c : A},
+      c ≠ e →
+        (Hstar.Diffusion.Quadratic.BoundedEntropy G (Hstar.Diffusion.Quadratic.singleErasing A e a) ↔
+          G.p * (2 - Hstar.Diffusion.Quadratic.singleErasingMass G e a) < 1)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.singleErasing_boundedEntropy_iff
+/--
+info: 'Hstar.Diffusion.Quadratic.singleErasing_boundedEntropy_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.singleErasing_boundedEntropy_iff
+/--
+info: @Hstar.Diffusion.Quadratic.singleErasing_tight_iff : ∀ {A : Type} [Finite A]
+  (G : Hstar.Diffusion.Quadratic.Grammar A Unit),
+  Hstar.Diffusion.Quadratic.Positive G →
+    ∀ (e a : A) {c : A},
+      c ≠ e →
+        (Hstar.Diffusion.Quadratic.Tight G (Hstar.Diffusion.Quadratic.singleErasing A e a) ↔
+          G.p * (2 - Hstar.Diffusion.Quadratic.singleErasingMass G e a) ≤ 1)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.singleErasing_tight_iff
+/--
+info: 'Hstar.Diffusion.Quadratic.singleErasing_tight_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.singleErasing_tight_iff
+/--
+info: @Hstar.Diffusion.Quadratic.singleErasing_critical_limit : ∀ {A : Type} (G : Hstar.Diffusion.Quadratic.Grammar A Unit),
+  Hstar.Diffusion.Quadratic.Positive G →
+    ∀ (e a : A) {c : A},
+      c ≠ e →
+        G.p * (2 - Hstar.Diffusion.Quadratic.singleErasingMass G e a) = 1 →
+          (Hstar.Diffusion.Quadratic.singleErasingData A e a).AtomLimit G ∧
+            HasSum ((Hstar.Diffusion.Quadratic.singleErasingData A e a).lowerMass G) 1 ∧
+              ¬Hstar.Diffusion.Quadratic.FiniteEntropy ((Hstar.Diffusion.Quadratic.singleErasingData A e a).lowerMass G)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.singleErasing_critical_limit
+/--
+info: 'Hstar.Diffusion.Quadratic.singleErasing_critical_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.singleErasing_critical_limit
+/--
+info: @Hstar.Diffusion.Quadratic.singleErasing_escape : ∀ {A : Type} [Finite A]
+  (G : Hstar.Diffusion.Quadratic.Grammar A Unit),
+  Hstar.Diffusion.Quadratic.Positive G →
+    ∀ (e a : A) {c : A},
+      c ≠ e →
+        1 < G.p * (2 - Hstar.Diffusion.Quadratic.singleErasingMass G e a) →
+          (Hstar.Diffusion.Quadratic.singleErasingData A e a).AtomLimit G ∧
+            HasSum ((Hstar.Diffusion.Quadratic.singleErasingData A e a).lowerMass G)
+              ((1 - G.p + G.p * Hstar.Diffusion.Quadratic.singleErasingMass G e a) / G.p)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.singleErasing_escape
+/--
+info: 'Hstar.Diffusion.Quadratic.singleErasing_escape' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.singleErasing_escape
+
 /-! ## Finite reversible chains -/
 
 /--

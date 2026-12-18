@@ -264,6 +264,35 @@ would give $J^*\ge J^*+p\,m(a)(-\log p)$, impossible since $m(a)>0$.
 The checked results are `finiteEntropy_of_lt`, `free_critical_limit`
 and `Presentation.critical_limit`.
 
+## Left-erasing equations
+
+A family of left-erasing equations specifies, for each binary operation $b$,
+a set $K_b\subseteq X$ and targets $t_b(x)$ such that $f_b(x,y)=t_b(x)$ for
+every $x\in K_b$ and every $y\in X$. Let $m(u)=\mathbb{E}_{b\sim\rho}[u(K_b)]$
+be the erasure probability under $u$.
+
+* **Universal upper bounds** ([Erasing](../Hstar/Diffusion/Quadratic/Erasing.lean)):
+  On any algebra carrying such equations,
+  $$H(\mathrm{step}\,u)\le C + p(2-m(u))H(u).$$
+* **Demand-aware cut** ([ErasingCut](../Hstar/Diffusion/Quadratic/ErasingCut.lean)):
+  When $x\in K_b$, the output $t_b(x)$ resolves without requiring $y$ to
+  resolve. The resulting monotone lower approximation has total resolved mass
+  converging to
+  $$q(p,m_*)=\begin{cases}1,&p(2-m_*)\le1,\\(1-p+pm_*)/p,&p(2-m_*)>1,\end{cases}$$
+  where $m_*$ is the limiting resolved erasure probability. On any generated
+  algebra, $p(2-m_*)<1$ gives uniformly bounded entropy and finite limiting
+  entropy, while $p(2-m_*)\le1$ gives tightness and total-variation
+  convergence to the limiting distribution.
+* **Single erasing equation** ([ErasingExterior](../Hstar/Diffusion/Quadratic/ErasingExterior.lean),
+  [SingleErasing](../Hstar/Diffusion/Quadratic/SingleErasing.lean)):
+  For the exact quotient of the free magma by a single universally quantified
+  equation $\forall x,\;ex=a$ (with at least one generator $c\neq e$), the
+  stationary probability of $e$ is $m=\nu(e)$ when $a=e$ and $m=(1-p)\nu(e)$
+  when $a\neq e$. Both entropy boundedness ($p(2-m)<1$) and tightness
+  ($p(2-m)\le1$) are sharp, the critical limit at $p(2-m)=1$ has infinite
+  Shannon entropy, and for $p(2-m)>1$ the exact retained mass is
+  $(1-p+pm)/p$.
+
 ## A check on the interpretation
 
 Consider addition modulo 100 with the sole generator 1. The sum of 100
