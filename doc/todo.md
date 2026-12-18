@@ -93,9 +93,10 @@ minimal-term sensitivity floor (C2); boundary divergence and computability of
 $\beta_c^{\mathcal{H}^*}$ (C3); and conditions for global spectral-gap or
 mixing-time improvement on irregular weighted quotients, including the
 effect of hubs, dangling trees and residual reversals on eigenmodes (C4).
-The sum-product analogue of C3 (`PushforwardZeta.lean`) leaves one endpoint
-question. At raw criticality, does the pushforward abscissa $s_c(\ln12)$
-equal one or lie strictly below one?
+For [semantic criticality](semantic-criticality.md), improve the explicit
+uniform bound using additional erasing contexts and develop a certified
+finite-state inspection algorithm. Determine whether its bounds converge
+to the true Rényi critical exponent as inspection is refined.
 
 ## Separate open questions
 

@@ -636,6 +636,10 @@ SECTIONS = [
         "Hstar.Diffusion.GrammarWeights.quotient_search_bounds_of_selector_coverage",
     ]),
     ("Pushforward zeta and semantic entropy", [
+        "Hstar.Diffusion.GroundPresentation.summable_mass_rpow_iff",
+        "Hstar.Diffusion.GrammarWeights.sCrit_lt_one",
+        "Hstar.Diffusion.GrammarWeights.summable_entropy",
+        "Hstar.Diffusion.GrammarWeights.uniform_critical_sCrit_le",
         "Hstar.Diffusion.GrammarWeights.fiberPrior_pair",
         "Hstar.Diffusion.GrammarWeights.surprisalCount_le_exp_sCrit",
         "Hstar.Diffusion.GrammarWeights.tendsto_log_surprisalCount_div",

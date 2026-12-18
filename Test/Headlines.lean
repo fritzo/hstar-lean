@@ -8696,6 +8696,52 @@ info: 'Hstar.Diffusion.GrammarWeights.quotient_search_bounds_of_selector_coverag
 /-! ## Pushforward zeta and semantic entropy -/
 
 /--
+info: @Hstar.Diffusion.GroundPresentation.summable_mass_rpow_iff : ∀ {α : Type} (Q : Hstar.Diffusion.GroundPresentation α)
+  (G : Hstar.Diffusion.GrammarWeights),
+  4 * G.app * G.leafWeight = 1 → ∀ [Infinite α] (s : ℝ), (Summable fun a => Q.mass G a ^ s) ↔ 1 ≤ s
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GroundPresentation.summable_mass_rpow_iff
+/--
+info: 'Hstar.Diffusion.GroundPresentation.summable_mass_rpow_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GroundPresentation.summable_mass_rpow_iff
+/--
+info: Hstar.Diffusion.GrammarWeights.sCrit_lt_one : ∀ (G : Hstar.Diffusion.GrammarWeights),
+  4 * G.app * G.leafWeight ≤ 1 → G.sCrit < 1
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.sCrit_lt_one
+/--
+info: 'Hstar.Diffusion.GrammarWeights.sCrit_lt_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.sCrit_lt_one
+/--
+info: Hstar.Diffusion.GrammarWeights.summable_entropy : ∀ (G : Hstar.Diffusion.GrammarWeights),
+  4 * G.app * G.leafWeight ≤ 1 → Summable fun c => G.fiberPrior ↑c * G.surprisal c
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.summable_entropy
+/--
+info: 'Hstar.Diffusion.GrammarWeights.summable_entropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.summable_entropy
+/--
+info: Hstar.Diffusion.GrammarWeights.uniform_critical_sCrit_le : (Hstar.Diffusion.GrammarWeights.uniformSizeGrammar
+      (Real.log 12)).sCrit ≤
+  49963 / 50000
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.uniform_critical_sCrit_le
+/--
+info: 'Hstar.Diffusion.GrammarWeights.uniform_critical_sCrit_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.uniform_critical_sCrit_le
+/--
 info: Hstar.Diffusion.GrammarWeights.fiberPrior_pair : ∀ (G : Hstar.Diffusion.GrammarWeights),
   4 * G.app * G.leafWeight ≤ 1 →
     ∀ (c d : Hstar.Diffusion.RepresentedBehavior),

@@ -379,9 +379,13 @@ $\lim_{\beta_0\to\infty}\beta_0s_c(\beta_0)=b$ (`tendsto_scaled_sCrit`).
 A convergent moment with $s<1$ also gives finite Shannon entropy
 $\sum_c m(c)I(c)$ (`uniform_summable_entropy`).
 
-**Open at raw criticality.** Is $s_c(\ln12)<1$, or is $s_c(\ln12)=1$?
-The series at $s=1$ sums to one in either case. The question is whether
-any exponent strictly below one still gives a convergent series.
+**Resolved at raw criticality.** [CriticalityGap.lean](../Hstar/Diffusion/CriticalityGap.lean)
+proves `GrammarWeights.sCrit_lt_one` and `GrammarWeights.summable_entropy` for
+every positive grammar with $4a\ell\le 1$. At $\beta_0=\ln 12$,
+`uniform_critical_sCrit_le` gives $s_c\le 49963/50000$.
+[Semantic criticality](semantic-criticality.md) explains how discarding
+unused arguments yields this gap and why finitely many ground equations
+alone cannot do so on an infinite quotient.
 
 ### Conjecture C4: Non-backtracking walks and compression-oracle refresh (`NonBacktracking.lean`, `NonBacktrackingRefresh.lean`)
 
