@@ -8783,6 +8783,100 @@ info: 'Hstar.Diffusion.Quadratic.tight_finite' depends on axioms: [propext, Clas
 #guard_msgs in
 #print axioms Hstar.Diffusion.Quadratic.tight_finite
 
+/-! ## Free algebras and finite ground presentations -/
+
+/--
+info: @Hstar.Diffusion.Quadratic.boundedEntropy_of_lt : ∀ {A B X : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B)
+  (M : Hstar.Diffusion.Quadratic.Algebra A B X), 0 < G.p → 2 * G.p < 1 → Hstar.Diffusion.Quadratic.BoundedEntropy G M
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.boundedEntropy_of_lt
+/--
+info: 'Hstar.Diffusion.Quadratic.boundedEntropy_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.boundedEntropy_of_lt
+/--
+info: @Hstar.Diffusion.Quadratic.tight_of_le : ∀ {A B X : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B)
+  (M : Hstar.Diffusion.Quadratic.Algebra A B X), 2 * G.p ≤ 1 → Hstar.Diffusion.Quadratic.Tight G M
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.tight_of_le
+/--
+info: 'Hstar.Diffusion.Quadratic.tight_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.tight_of_le
+/--
+info: @Hstar.Diffusion.Quadratic.Exterior.linear_lower : ∀ {A B X : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B)
+  {M : Hstar.Diffusion.Quadratic.Algebra A B X} (E : Hstar.Diffusion.Quadratic.Exterior M),
+  Hstar.Diffusion.Quadratic.Positive G →
+    1 ≤ 2 * G.p →
+      ∀ {a : X} {k : ℕ},
+        E.outside a →
+          Hstar.Diffusion.Quadratic.Builds M a k →
+            ∃ d,
+              0 < d ∧
+                ∀ (n : ℕ), ↑n * d ≤ Hstar.Diffusion.Quadratic.entropy (Hstar.Diffusion.Quadratic.evolve G M (k + n))
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.Exterior.linear_lower
+/--
+info: 'Hstar.Diffusion.Quadratic.Exterior.linear_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.Exterior.linear_lower
+/--
+info: @Hstar.Diffusion.Quadratic.free_boundedEntropy_iff : ∀ {A B : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B),
+  Hstar.Diffusion.Quadratic.Positive G →
+    (Hstar.Diffusion.Quadratic.BoundedEntropy G (Hstar.Diffusion.Quadratic.free A B) ↔ 2 * G.p < 1)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.free_boundedEntropy_iff
+/--
+info: 'Hstar.Diffusion.Quadratic.free_boundedEntropy_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.free_boundedEntropy_iff
+/--
+info: @Hstar.Diffusion.Quadratic.free_tight_iff : ∀ {A B : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B),
+  Hstar.Diffusion.Quadratic.Positive G →
+    (Hstar.Diffusion.Quadratic.Tight G (Hstar.Diffusion.Quadratic.free A B) ↔ 2 * G.p ≤ 1)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.free_tight_iff
+/--
+info: 'Hstar.Diffusion.Quadratic.free_tight_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.free_tight_iff
+/--
+info: @Hstar.Diffusion.Quadratic.Presentation.boundedEntropy_iff : ∀ {A B X : Type}
+  {M : Hstar.Diffusion.Quadratic.Algebra A B X} (P : Hstar.Diffusion.Quadratic.Presentation M) [Finite A] [Finite B]
+  [Infinite X] (G : Hstar.Diffusion.Quadratic.Grammar A B),
+  Hstar.Diffusion.Quadratic.Positive G → (Hstar.Diffusion.Quadratic.BoundedEntropy G M ↔ 2 * G.p < 1)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.Presentation.boundedEntropy_iff
+/--
+info: 'Hstar.Diffusion.Quadratic.Presentation.boundedEntropy_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.Presentation.boundedEntropy_iff
+/--
+info: @Hstar.Diffusion.Quadratic.Presentation.tight_iff : ∀ {A B X : Type} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  (P : Hstar.Diffusion.Quadratic.Presentation M) [Finite A] [Finite B] [Infinite X]
+  (G : Hstar.Diffusion.Quadratic.Grammar A B),
+  Hstar.Diffusion.Quadratic.Positive G → (Hstar.Diffusion.Quadratic.Tight G M ↔ 2 * G.p ≤ 1)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.Presentation.tight_iff
+/--
+info: 'Hstar.Diffusion.Quadratic.Presentation.tight_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.Presentation.tight_iff
+
 /-! ## Finite reversible chains -/
 
 /--

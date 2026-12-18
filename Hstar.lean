@@ -211,8 +211,9 @@ public import Hstar.Diffusion.PragmaticScaling
 public import Hstar.Diffusion.ProbeEnergy
 public import Hstar.Diffusion.ProbeGroupTesting
 public import Hstar.Diffusion.GroundCongruence
-public import Hstar.Diffusion.Quadratic.Entropy
-public import Hstar.Diffusion.Quadratic.Growth
+public import Hstar.Diffusion.Quadratic.Confinement
+public import Hstar.Diffusion.Quadratic.Ground
+public import Hstar.Diffusion.Quadratic.Mass
 public import Hstar.Diffusion.Quadratic.Quotient
 public import Hstar.Diffusion.QuotientZeta
 public import Hstar.Diffusion.SharedContextConductance

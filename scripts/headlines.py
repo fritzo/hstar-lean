@@ -644,6 +644,15 @@ SECTIONS = [
         "Hstar.Diffusion.Quadratic.tight_of_hom",
         "Hstar.Diffusion.Quadratic.tight_finite",
     ]),
+    ("Free algebras and finite ground presentations", [
+        "Hstar.Diffusion.Quadratic.boundedEntropy_of_lt",
+        "Hstar.Diffusion.Quadratic.tight_of_le",
+        "Hstar.Diffusion.Quadratic.Exterior.linear_lower",
+        "Hstar.Diffusion.Quadratic.free_boundedEntropy_iff",
+        "Hstar.Diffusion.Quadratic.free_tight_iff",
+        "Hstar.Diffusion.Quadratic.Presentation.boundedEntropy_iff",
+        "Hstar.Diffusion.Quadratic.Presentation.tight_iff",
+    ]),
     ("Finite reversible chains", [
         "Hstar.ReversibleChain.quotient_kernel",
         "Hstar.ReversibleChain.quotient_dirichlet",
