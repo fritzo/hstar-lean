@@ -210,8 +210,8 @@ public import Hstar.Diffusion.PragmaticListener
 public import Hstar.Diffusion.PragmaticScaling
 public import Hstar.Diffusion.ProbeEnergy
 public import Hstar.Diffusion.ProbeGroupTesting
-public import Hstar.Diffusion.CriticalityGap
-public import Hstar.Diffusion.GroundCriticality
+public import Hstar.Diffusion.GroundCongruence
+public import Hstar.Diffusion.QuotientZeta
 public import Hstar.Diffusion.SharedContextConductance
 public import Hstar.Diffusion.ProductSearchExample
 public import Hstar.Diffusion.TermClockConductance

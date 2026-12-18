@@ -7,7 +7,7 @@ public import Hstar.Behavior
 # Fiber entropy, neutral-mutation degeneracy, and strict criticality gaps
 
 This module formalizes Theorems A and B from `doc/fiber-entropy-conjectures.md`,
-analyzing the unnormalized fiber partition functions
+analyzing the unnormalized fiber partition functions over finite terms
 `Z_c = ∑' t, if denote t = c then G.weight t else 0` of a combinatory PCFG pushed
 forward to the contextual quotient `Observation.Behavior`.
 

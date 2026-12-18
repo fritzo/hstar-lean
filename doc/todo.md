@@ -93,10 +93,6 @@ minimal-term sensitivity floor (C2); boundary divergence and computability of
 $\beta_c^{\mathcal{H}^*}$ (C3); and conditions for global spectral-gap or
 mixing-time improvement on irregular weighted quotients, including the
 effect of hubs, dangling trees and residual reversals on eigenmodes (C4).
-For [semantic criticality](semantic-criticality.md), improve the explicit
-uniform bound using additional erasing contexts and develop a certified
-finite-state inspection algorithm. Determine whether its bounds converge
-to the true Rényi critical exponent as inspection is refined.
 
 ## Separate open questions
 

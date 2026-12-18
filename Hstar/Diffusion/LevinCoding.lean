@@ -874,7 +874,7 @@ theorem isRightCore_of_maximalWeight (critical : 4 * G.app * G.leafWeight ≤ 1)
 noncomputable def fiberDegeneracy (c : Observation.Behavior) : ℝ :=
   G.fiberWeight c / G.maxFiberWeight c
 
-/-- Pushforward prior probability `m(c) = Z_c / Z_raw`. -/
+/-- Prior conditional on finite syntax `m(c) = Z_c / Z_raw`. -/
 noncomputable def fiberPrior (c : Observation.Behavior) : ℝ :=
   G.fiberWeight c / G.totalWeight
 

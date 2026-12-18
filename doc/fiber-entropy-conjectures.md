@@ -7,6 +7,10 @@ $\text{SKJ}/\mathcal{H}^*$ ([PCFGQuotient.lean](../Hstar/Diffusion/PCFGQuotient.
 [PCFGClock.lean](../Hstar/Diffusion/PCFGClock.lean)), Kolmogorov/Solomonoff
 complexity, and term-clock mixing.
 
+All syntax sums here range over finite terms. Normalizing these weights
+conditions on termination for a probabilistic context-free grammar. The
+Shannon entropy transition of the full quotient law is outside this scope.
+
 ## Guiding perspective: the `K`-duality
 
 In SKJ modulo $\mathcal{H}^*$, the constant combinator `K` (`K x y = x`)
@@ -28,7 +32,7 @@ $w(t) = G.\mathrm{weight}(t)$, and $Z_{\text{raw}} = \sum_{t} w(t)$ for
 $4a\ell \le 1$. For a represented behavior class $c \in \text{SKJ}/\mathcal{H}^*$:
 
 - **Fiber partition function (unnormalized Solomonoff mass):**
-  $Z_c := \sum_{t \in c} w(t)$, with pushforward prior $m(c) := Z_c / Z_{\text{raw}}$.
+  $Z_c := \sum_{t \in c} w(t)$, with normalized finite-term prior $m(c) := Z_c / Z_{\text{raw}}$.
 - **Kolmogorov / MDL weight:**
   $w^*(c) := \max_{t \in c} w(t)$, with description length
   $K(c) := -\ln w^*(c) = \min_{t \in c} (-\ln w(t))$.
@@ -316,76 +320,6 @@ the number of class-exiting single-leaf edits out of $2 L(t)$.
 2. Is the semantic entropy rate $\beta_c^{\mathcal{H}^*}$ a computable real
    (e.g., determined by a decidable normal-form / forbidden-redex skeleton),
    or is it non-computable due to the $\Pi^0_2$-completeness of $\mathcal{H}^*$?
-
-#### Sum-product zeta and the cold limit
-
-[PushforwardZeta.lean](../Hstar/Diffusion/PushforwardZeta.lean) works in
-`Hstar.Diffusion.GrammarWeights`. Fix a grammar $G$ with application weight
-$a$ and total leaf weight $\ell$ satisfying $4a\ell\le1$. Write $w(t)$ for
-the weight of a term $t$, $Z_c$ for the total weight of terms denoting
-behavior $c$, and $Z_{\rm raw}$ for the total weight of all terms.
-For each represented behavior let $m(c)=Z_c/Z_{\rm raw}$ and
-$I(c)=-\ln m(c)$. For semantic inverse temperature $s$, define the
-zeta function and its convergence threshold by
-$$
-\zeta_{\rm SP}(s;G)=\sum_c m(c)^s,\qquad
-s_c(G)=\inf\{s\in\mathbb R:\sum_c m(c)^s\text{ converges}\}.
-$$
-Here $\rm SP$ means sum-product. The series converges above $s_c$ and
-diverges below it (`summable_pushforward_of_gt` and
-`not_summable_pushforward_of_lt`). Normalization gives $0\le s_c\le1$
-and $N(B)=|\{c:I(c)\le B\}|\le e^B$ for every real budget $B$
-(`finite_surprisal_le`, `surprisalCount_le_exp`).
-
-Pairing raw representatives injectively gives
-$Z_{\mathrm{pair}(c,d)}\ge a^2w(\mathrm{pair})Z_cZ_d$ (`fiberWeight_pair`).
-Here $\mathrm{pair}$ is the Church pairing term. Thus
-$\kappa=a^2w(\mathrm{pair})Z_{\rm raw}\in(0,1)$ and the cost
-$C=-\ln\kappa$ satisfies $N(A)N(B)\le N(A+B+C)$ for all budgets $A,B$
-(`surprisalCount_supermultiplicative`). Repeating a block of cost $B+C$
-gives the sharp bound. Conversely, if every block grew more slowly than
-some rate below $s_c$, summing over unit intervals of surprisal would
-give convergence below $s_c$. Together these arguments give
-$$
-N(B)\le e^{s_c(B+C)},\qquad \lim_{B\to\infty}\frac{\ln N(B)}{B}=s_c
-$$
-(`surprisalCount_le_exp_sCrit`, `tendsto_log_surprisalCount_div_real`).
-For $s>s_c$, `pushforwardZeta_le_simple_pole` gives
-$$
-\zeta_{\rm SP}(s;G)\le e^{s_c(1+C)}\left(1+\frac1{s-s_c}\right).
-$$
-This upper bound leaves convergence at the threshold undecided.
-
-For `uniformSizeGrammar` at syntactic inverse temperature $\beta_0>\ln12$,
-each term of $n$ leaves has weight $e^{-\beta_0 n}$. Let $s_c(\beta_0)$
-denote the threshold for this grammar. Write
-$b=\beta_c^{\mathcal H^*}$ for the shortest-description threshold,
-$L^*(c)$ for the minimum leaf count, and
-$D=\ln((1-\delta_{\beta_0})^{-1})$ for the per-leaf discount from
-Theorem B, where $\delta_{\beta_0}$ is the total weight of one neutral
-wrapper. The checked bounds are
-$$
-0<\frac{b}{\beta_0-D}\le s_c(\beta_0)
-\le\min\left\{\frac{\ln12}{\beta_0},\frac{b}{\beta_0-\ln12}\right\}<1.
-$$
-The lower bound uses the neutral wrappers (`uniform_sCrit_lower`).
-For the first upper bound, `uniform_fiber_power_sum_le` proves
-$\sum_c Z_c(\beta_0)^s\le Z_{\rm raw}(s\beta_0)$ when $s\le1$ and
-$s\beta_0\ge\ln12$, including equality in the latter condition.
-For the second, `uniform_fiberWeight_le_critical` factors out
-$e^{-(\beta_0-\ln12)L^*(c)}$ and bounds the remaining mass by
-$Z_c(\ln12)\le1/2$. Squeezing gives the cold limit
-$\lim_{\beta_0\to\infty}\beta_0s_c(\beta_0)=b$ (`tendsto_scaled_sCrit`).
-A convergent moment with $s<1$ also gives finite Shannon entropy
-$\sum_c m(c)I(c)$ (`uniform_summable_entropy`).
-
-**Resolved at raw criticality.** [CriticalityGap.lean](../Hstar/Diffusion/CriticalityGap.lean)
-proves `GrammarWeights.sCrit_lt_one` and `GrammarWeights.summable_entropy` for
-every positive grammar with $4a\ell\le 1$. At $\beta_0=\ln 12$,
-`uniform_critical_sCrit_le` gives $s_c\le 49963/50000$.
-[Semantic criticality](semantic-criticality.md) explains how discarding
-unused arguments yields this gap and why finitely many ground equations
-alone cannot do so on an infinite quotient.
 
 ### Conjecture C4: Non-backtracking walks and compression-oracle refresh (`NonBacktracking.lean`, `NonBacktrackingRefresh.lean`)
 
