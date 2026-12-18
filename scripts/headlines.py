@@ -717,6 +717,22 @@ SECTIONS = [
         "Hstar.Diffusion.Quadratic.MinSucc.cones_certify",
         "Hstar.Diffusion.Quadratic.SKJEvent.seed_sound",
         "Hstar.Diffusion.Quadratic.SKJEvent.certify",
+        "Hstar.Diffusion.Quadratic.constant_interval",
+        "Hstar.Diffusion.Quadratic.constant_iff_endpoints",
+        "Hstar.Diffusion.Quadratic.OrderIndex.rows_sound",
+        "Hstar.Diffusion.Quadratic.OrderIndex.columns_sound",
+        "Hstar.Diffusion.Quadratic.OrderIndex.image_sound",
+        "Hstar.Diffusion.Quadratic.Rectangle.apart_sound",
+        "Hstar.Diffusion.Quadratic.Rectangle.compile_valid",
+        "Hstar.Diffusion.Quadratic.Rectangle.compile_hits",
+        "Hstar.Diffusion.Quadratic.PredicateTable.extend_rate",
+        "Hstar.Diffusion.Quadratic.PredicateTable.prune_rate",
+        "Hstar.Diffusion.Quadratic.Query.search_iff",
+        "Hstar.Diffusion.Quadratic.Query.certify",
+        "Hstar.Diffusion.Quadratic.BinaryClause.select_sound",
+        "Hstar.Diffusion.Quadratic.BinaryClause.augment_rate",
+        "Hstar.Diffusion.Quadratic.FiniteEM.Model.gain",
+        "Hstar.Diffusion.Quadratic.FiniteEM.Model.constrained_step",
         "Hstar.Diffusion.Quadratic.skj_boundedEntropy",
         "Hstar.Diffusion.Quadratic.skj_boundedEntropy_scalar",
     ]),
@@ -1951,7 +1967,10 @@ def commands():
             yield 'section\nlocal notation "TOP" => Top.top\n'
         for name in names:
             # Polymorphic order bounds may still print the top glyph under local notation.
-            explicit_order = name.startswith("Hstar.Diffusion.Quadratic.SKJEvent.")
+            explicit_order = (
+                name.startswith("Hstar.Diffusion.Quadratic.SKJEvent.")
+                or name == "Hstar.Diffusion.Quadratic.constant_iff_endpoints"
+            )
             if explicit_order:
                 yield "section\nset_option pp.notation false"
             yield f"#check @{name}"

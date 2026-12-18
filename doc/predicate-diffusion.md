@@ -45,7 +45,10 @@ for upper cones. For join, membership in a lower cone is exactly the
 conjunction of the two input memberships. Membership in an upper cone
 follows from either input membership. This last implication can be strict.
 
-A practical compiler can first collect rectangles at their known result
+The [extraction guide](predicate-extraction.md) describes a checked compiler
+for interval and erasure queries, Horn clauses, and sparse evaluation.
+
+An alternative is to collect rectangles at their known result
 nodes, combine alternatives by maximum, then propagate the maximum along
 the order table. Share the resulting expressions between outputs. Blindly
 materializing a separate rectangle for every pair and every weaker target

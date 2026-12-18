@@ -9842,6 +9842,277 @@ info: 'Hstar.Diffusion.Quadratic.SKJEvent.certify' depends on axioms: [propext, 
 #print axioms Hstar.Diffusion.Quadratic.SKJEvent.certify
 end
 /--
+info: @Hstar.Diffusion.Quadratic.constant_interval : ∀ {X : Type} [inst : PartialOrder X] {f : X → X} {a b : X},
+  Monotone f → f b ≤ f a → ∀ {x y : X}, x ∈ Set.Icc a b → y ∈ Set.Icc a b → f x = f y
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.constant_interval
+/--
+info: 'Hstar.Diffusion.Quadratic.constant_interval' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.constant_interval
+section
+set_option pp.notation false
+/--
+info: @Hstar.Diffusion.Quadratic.constant_iff_endpoints : ∀ {X : Type} [inst : PartialOrder X] {f : X → X}
+  [inst_1 : BoundedOrder X], Monotone f → Iff (∀ (x y : X), Eq (f x) (f y)) (LE.le (f Top.top) (f Bot.bot))
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.constant_iff_endpoints
+/--
+info: 'Hstar.Diffusion.Quadratic.constant_iff_endpoints' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.constant_iff_endpoints
+end
+/--
+info: @Hstar.Diffusion.Quadratic.OrderIndex.rows_sound : ∀ {A B X E : Type} {O : Hstar.Diffusion.Quadratic.OrderIndex E}
+  [inst : PartialOrder X] {M : Hstar.Diffusion.Quadratic.Algebra A B X} (D : Hstar.Diffusion.Quadratic.EGraph M E),
+  O.Sound D.val →
+    ∀ (b : B),
+      (∀ (x : X), Monotone (M.op b x)) →
+        ∀ (es : List E) {e : E},
+          e ∈ Hstar.Diffusion.Quadratic.OrderIndex.rows D O b es → ∀ (y z : X), M.op b (D.val e) y = M.op b (D.val e) z
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.OrderIndex.rows_sound
+/--
+info: 'Hstar.Diffusion.Quadratic.OrderIndex.rows_sound' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.OrderIndex.rows_sound
+/--
+info: @Hstar.Diffusion.Quadratic.OrderIndex.columns_sound : ∀ {A B X E : Type} {O : Hstar.Diffusion.Quadratic.OrderIndex E}
+  [inst : PartialOrder X] {M : Hstar.Diffusion.Quadratic.Algebra A B X} (D : Hstar.Diffusion.Quadratic.EGraph M E),
+  O.Sound D.val →
+    ∀ (b : B),
+      (∀ (y : X), Monotone fun x => M.op b x y) →
+        ∀ (es : List E) {e : E},
+          e ∈ Hstar.Diffusion.Quadratic.OrderIndex.columns D O b es →
+            ∀ (x z : X), M.op b x (D.val e) = M.op b z (D.val e)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.OrderIndex.columns_sound
+/--
+info: 'Hstar.Diffusion.Quadratic.OrderIndex.columns_sound' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.OrderIndex.columns_sound
+/--
+info: @Hstar.Diffusion.Quadratic.OrderIndex.image_sound : ∀ {X E I : Type} {O : Hstar.Diffusion.Quadratic.OrderIndex E}
+  [inst : PartialOrder X] {val : E → X},
+  O.Sound val →
+    ∀ {op : E → E → Option E} {f : X → X → X},
+      (∀ (x y u v : X), x ≤ u → y ≤ v → f x y ≤ f u v) →
+        (∀ (a b e : E), op a b = some e → val e = f (val a) (val b)) →
+          ∀ (d : I → Hstar.Diffusion.Quadratic.Bounds E) (c : Hstar.Diffusion.Quadratic.Rectangle I)
+            {out : Hstar.Diffusion.Quadratic.Bounds E},
+            O.image op d c = some out →
+              ∀ (x y : X),
+                Hstar.Diffusion.Quadratic.Rectangle.holds (fun j => Hstar.Diffusion.Quadratic.Bounds.event val (d j)) c
+                    x y →
+                  f x y ∈ Hstar.Diffusion.Quadratic.Bounds.event val out
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.OrderIndex.image_sound
+/--
+info: 'Hstar.Diffusion.Quadratic.OrderIndex.image_sound' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.OrderIndex.image_sound
+/--
+info: @Hstar.Diffusion.Quadratic.Rectangle.apart_sound : ∀ {X I : Type} {P : I → Set X} {sep : I → I → Bool},
+  Hstar.Diffusion.Quadratic.Rectangle.Separates P sep →
+    ∀ {c d : Hstar.Diffusion.Quadratic.Rectangle I},
+      Hstar.Diffusion.Quadratic.Rectangle.apart sep c d = true →
+        ∀ {x y : X},
+          Hstar.Diffusion.Quadratic.Rectangle.holds P c x y → Hstar.Diffusion.Quadratic.Rectangle.holds P d x y → False
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.Rectangle.apart_sound
+/--
+info: 'Hstar.Diffusion.Quadratic.Rectangle.apart_sound' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.Rectangle.apart_sound
+/--
+info: @Hstar.Diffusion.Quadratic.Rectangle.compile_valid : ∀ {X I : Type} {P : I → Set X} {sep : I → I → Bool},
+  Hstar.Diffusion.Quadratic.Rectangle.Separates P sep →
+    ∀ (cs : List (Hstar.Diffusion.Quadratic.Rectangle I)),
+      Hstar.Diffusion.Quadratic.Gate.valid P (Hstar.Diffusion.Quadratic.Rectangle.compile sep cs)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.Rectangle.compile_valid
+/--
+info: 'Hstar.Diffusion.Quadratic.Rectangle.compile_valid' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.Rectangle.compile_valid
+/--
+info: @Hstar.Diffusion.Quadratic.Rectangle.compile_hits : ∀ {X I : Type} (P : I → Set X) (sep : I → I → Bool)
+  (cs : List (Hstar.Diffusion.Quadratic.Rectangle I)) (x y : X),
+  Hstar.Diffusion.Quadratic.Gate.hits P (Hstar.Diffusion.Quadratic.Rectangle.compile sep cs) x y ↔
+    ∃ c ∈ cs, Hstar.Diffusion.Quadratic.Rectangle.holds P c x y
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.Rectangle.compile_hits
+/--
+info: 'Hstar.Diffusion.Quadratic.Rectangle.compile_hits' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.Rectangle.compile_hits
+/--
+info: @Hstar.Diffusion.Quadratic.PredicateTable.extend_rate : ∀ {A B X I : Type} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  (T : Hstar.Diffusion.Quadratic.PredicateTable M I) (sep : I → I → Bool)
+  (hs : Hstar.Diffusion.Quadratic.Rectangle.Separates T.event sep)
+  (cs : I → B → List (Hstar.Diffusion.Quadratic.Rectangle I))
+  (hc :
+    ∀ (i : I) (b : B),
+      ∀ c ∈ cs i b, ∀ (x y : X), Hstar.Diffusion.Quadratic.Rectangle.holds T.event c x y → M.op b x y ∈ T.event i)
+  (G : Hstar.Diffusion.Quadratic.Grammar A B) {N : ℕ} {v : I → ℝ},
+  T.Floors G N v →
+    ∀ (k : ℕ) (l r : B → I),
+      Hstar.Diffusion.Quadratic.PredicateTable.rate G l r ((T.extend sep hs cs hc).iter G v k) ≤
+        Hstar.Diffusion.Quadratic.PredicateTable.rate G l r (T.iter G v k)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.PredicateTable.extend_rate
+/--
+info: 'Hstar.Diffusion.Quadratic.PredicateTable.extend_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.PredicateTable.extend_rate
+/--
+info: @Hstar.Diffusion.Quadratic.PredicateTable.prune_rate : ∀ {A B X I : Type} [inst : DecidableEq I] [inst_1 : Fintype B]
+  {M : Hstar.Diffusion.Quadratic.Algebra A B X} (T : Hstar.Diffusion.Quadratic.PredicateTable M I)
+  (G : Hstar.Diffusion.Quadratic.Grammar A B) (v : I → ℝ) (k : ℕ) (l r : B → I),
+  have roots := Finset.image l Finset.univ ∪ Finset.image r Finset.univ;
+  have U := T.prune (Hstar.Diffusion.Quadratic.PredicateTable.demand T.rule roots k);
+  Hstar.Diffusion.Quadratic.PredicateTable.rate G l r (U.iter G v k) =
+    Hstar.Diffusion.Quadratic.PredicateTable.rate G l r (T.iter G v k)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.PredicateTable.prune_rate
+/--
+info: 'Hstar.Diffusion.Quadratic.PredicateTable.prune_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.PredicateTable.prune_rate
+/--
+info: @Hstar.Diffusion.Quadratic.Query.search_iff : ∀ {B E I : Type} (O : Hstar.Diffusion.Quadratic.OrderIndex E)
+  (op : B → E → E → Option E) (q : I → Hstar.Diffusion.Quadratic.Query B E) {Y : Type} (P : I → Set Y) (i : I) (b : B)
+  (ls rs : List I) (x y : Y),
+  Hstar.Diffusion.Quadratic.Gate.hits P
+      (Hstar.Diffusion.Quadratic.Query.compile O op q i b (Hstar.Diffusion.Quadratic.Query.proposals ls rs)) x y ↔
+    ∃ c,
+      (Hstar.Diffusion.Quadratic.Query.offered ls c.left ∧ Hstar.Diffusion.Quadratic.Query.offered rs c.right) ∧
+        Hstar.Diffusion.Quadratic.Query.accept O op q i b c = true ∧ Hstar.Diffusion.Quadratic.Rectangle.holds P c x y
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.Query.search_iff
+/--
+info: 'Hstar.Diffusion.Quadratic.Query.search_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.Query.search_iff
+/--
+info: @Hstar.Diffusion.Quadratic.Query.certify : ∀ {A B X E I : Type} {O : Hstar.Diffusion.Quadratic.OrderIndex E}
+  (q : I → Hstar.Diffusion.Quadratic.Query B E) [inst : PartialOrder X] {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  (D : Hstar.Diffusion.Quadratic.EGraph M E) (ho : O.Sound D.val) (hf : Hstar.Diffusion.Quadratic.Query.IsMonotone M)
+  (cs : I → B → List (Hstar.Diffusion.Quadratic.Rectangle I)) [Finite B] (G : Hstar.Diffusion.Quadratic.Grammar A B)
+  (l r : B → I),
+  (∀ (b : B), q (l b) = Hstar.Diffusion.Quadratic.Query.row b) →
+    (∀ (b : B), q (r b) = Hstar.Diffusion.Quadratic.Query.column b) →
+      ∀ (k : ℕ),
+        0 < G.p →
+          G.p < 1 →
+            Hstar.Diffusion.Quadratic.PredicateTable.rate G l r
+                  ((Hstar.Diffusion.Quadratic.Query.table q D ho hf cs).iter G 0 k) <
+                1 →
+              Hstar.Diffusion.Quadratic.BoundedEntropy G M ∧
+                ∃ μ,
+                  (∀ (x : X),
+                      Filter.Tendsto (fun n => (Hstar.Diffusion.Quadratic.evolve G M n).mass x) Filter.atTop
+                        (nhds (μ x))) ∧
+                    HasSum μ 1 ∧ Hstar.Diffusion.Quadratic.FiniteEntropy μ
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.Query.certify
+/--
+info: 'Hstar.Diffusion.Quadratic.Query.certify' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.Query.certify
+/--
+info: @Hstar.Diffusion.Quadratic.BinaryClause.select_sound : ∀ {X I : Type} {P : I → Set X} {sub : I → I → Bool}
+  {f : X → X → X},
+  Hstar.Diffusion.Quadratic.BinaryClause.Inclusions P sub →
+    ∀ {rules : List (Hstar.Diffusion.Quadratic.BinaryClause I)},
+      (∀ c ∈ rules, Hstar.Diffusion.Quadratic.BinaryClause.Valid P f c) →
+        ∀ (i : I) (proposals : List (Hstar.Diffusion.Quadratic.Rectangle I)),
+          ∀ d ∈ Hstar.Diffusion.Quadratic.BinaryClause.select sub rules i proposals,
+            ∀ (x y : X), Hstar.Diffusion.Quadratic.Rectangle.holds P d x y → f x y ∈ P i
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.BinaryClause.select_sound
+/--
+info: 'Hstar.Diffusion.Quadratic.BinaryClause.select_sound' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.BinaryClause.select_sound
+/--
+info: @Hstar.Diffusion.Quadratic.BinaryClause.augment_rate : ∀ {A B X I : Type} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  (T : Hstar.Diffusion.Quadratic.PredicateTable M I) (sub sep : I → I → Bool)
+  (hs : Hstar.Diffusion.Quadratic.BinaryClause.Inclusions T.event sub)
+  (hd : Hstar.Diffusion.Quadratic.Rectangle.Separates T.event sep)
+  (rules : B → List (Hstar.Diffusion.Quadratic.BinaryClause I))
+  (hr : ∀ (b : B), ∀ c ∈ rules b, Hstar.Diffusion.Quadratic.BinaryClause.Valid T.event (M.op b) c)
+  (proposals : I → B → List (Hstar.Diffusion.Quadratic.Rectangle I)) (G : Hstar.Diffusion.Quadratic.Grammar A B)
+  {v : I → ℝ} {N : ℕ},
+  T.Floors G N v →
+    ∀ (k : ℕ) (l r : B → I),
+      Hstar.Diffusion.Quadratic.PredicateTable.rate G l r
+          ((Hstar.Diffusion.Quadratic.BinaryClause.augment T sub sep rules hs hd hr proposals).iter G v k) ≤
+        Hstar.Diffusion.Quadratic.PredicateTable.rate G l r (T.iter G v k)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.BinaryClause.augment_rate
+/--
+info: 'Hstar.Diffusion.Quadratic.BinaryClause.augment_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.BinaryClause.augment_rate
+/--
+info: @Hstar.Diffusion.Quadratic.FiniteEM.Model.gain : ∀ {O Z I : Type} [inst : Fintype O] [inst_1 : Fintype Z]
+  [inst_2 : Fintype I] (D : Hstar.Diffusion.Quadratic.FiniteEM.Model O Z I) (u v : I → ℝ),
+  (∀ (i : I), 0 < u i) →
+    (∀ (i : I), 0 < v i) →
+      (∀ (o : O), 0 < D.marginal u o) →
+        (∀ (o : O), 0 < D.marginal v o) → D.auxiliary u v - D.auxiliary u u ≤ D.objective v - D.objective u
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.FiniteEM.Model.gain
+/--
+info: 'Hstar.Diffusion.Quadratic.FiniteEM.Model.gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.FiniteEM.Model.gain
+/--
+info: @Hstar.Diffusion.Quadratic.FiniteEM.Model.constrained_step : ∀ {O Z I : Type} [inst : Fintype O] [inst_1 : Fintype Z]
+  [inst_2 : Fintype I] (D : Hstar.Diffusion.Quadratic.FiniteEM.Model O Z I) (u v : I → ℝ) (feasible : Set (I → ℝ)),
+  (∀ w ∈ feasible, ∀ (i : I), 0 < w i) →
+    (∀ w ∈ feasible, ∀ (o : O), 0 < D.marginal w o) →
+      u ∈ feasible → v ∈ feasible → D.auxiliary u u ≤ D.auxiliary u v → D.objective u ≤ D.objective v
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.FiniteEM.Model.constrained_step
+/--
+info: 'Hstar.Diffusion.Quadratic.FiniteEM.Model.constrained_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.FiniteEM.Model.constrained_step
+/--
 info: @Hstar.Diffusion.Quadratic.skj_boundedEntropy : ∀ {D : Type} [inst : SemilatticeSup D] [inst_1 : BoundedOrder D]
   [inst_2 : Hstar.OrderedAlgebra D] (htop : ∀ (x : D), Hstar.Algebra.app ⊤ x = ⊤)
   (hbot : ∀ (x : D), Hstar.Algebra.app ⊥ x = ⊥)
