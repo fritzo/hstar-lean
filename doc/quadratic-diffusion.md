@@ -461,36 +461,11 @@ defines a probability law of finite entropy (`MinSucc.atom_limit` and
    rate divided by its class weight is at least $2(0.99)(0.9)>1$
    (`MinSucc.obstruction`).
 
-This rules out completeness for the current inside iteration and Horn
-tables. A possible extension is to track probabilities of a finite family
-of predicates. Here the first $K$ threshold events form a closed triangular
-system for every cutoff $K$. They give exact masses below $K$ after $K$
-steps, including contributions from an unknown larger sibling. Ordinary
-binary graph edges require both inputs resolved.
-
-**How much would those probabilities buy?** The following calculation
-uses a modified certificate with semantic mass lower bounds in place of
-$v_N$. It is a paper argument for this example. Use singleton classes
-$0,\ldots,K-1$ and one tail class $[K,\infty)$, with weights
-$w_j=3^{-j}$ for $0\le j\le K$. For an input in class $j$, certify
-every sibling $i<j$ using the fiber $[i,\infty)$ on which
-$f(i,x)=i+1$. The floor of this fiber is $t_i>0$ from time $K$ on.
-The exact singleton probabilities sum to $1-t_j$. Every surviving pair
-lands in class $\min(j+1,K)$. Consequently
-
-$$
-\frac{R_j}{w_j} =
-\begin{cases}
-2p t_j/3 & j<K,\\
-2p t_K & j=K.
-\end{cases}
-$$
-
-For any $0<p<1$ choose $K$ with $2p t_K<1$. Thus this finite replacement
-recovers the full open interval in this example. The missing ingredient
-is a lower bound on a union of sibling events that accounts for all the
-ways a partially known pair can resolve. A sound general method for
-deriving such bounds from Horn rules remains open.
+This rules out completeness for the graph iteration and Horn tables above.
+The [predicate algorithm](predicate-diffusion.md) overcomes this obstruction
+with a finite family of principal lower cones. It proves a sufficient entropy
+bound for every $0<p<1$ in this example. The same algorithm can refine the
+application and join certificate at a fixed graph size.
 
 ## A check on the interpretation
 

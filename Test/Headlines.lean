@@ -9619,6 +9619,229 @@ info: 'Hstar.Diffusion.Quadratic.MinSucc.obstruction' depends on axioms: [propex
 #guard_msgs in
 #print axioms Hstar.Diffusion.Quadratic.MinSucc.obstruction
 /--
+info: @Hstar.Diffusion.Quadratic.Gate.sound : ∀ {X I : Type} (P : I → Set X) (u : Hstar.Diffusion.Quadratic.Law X)
+  (g : Hstar.Diffusion.Quadratic.Gate I),
+  Hstar.Diffusion.Quadratic.Gate.valid P g →
+    Hstar.Diffusion.Quadratic.Gate.eval (fun i => u.prob (P i)) g ≤
+      u.expect fun x => u.expect fun y => if Hstar.Diffusion.Quadratic.Gate.hits P g x y then 1 else 0
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.Gate.sound
+/--
+info: 'Hstar.Diffusion.Quadratic.Gate.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.Gate.sound
+/--
+info: @Hstar.Diffusion.Quadratic.PredicateTable.graph : ∀ {A B X I E : Type} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  (T : Hstar.Diffusion.Quadratic.PredicateTable M I) (G : Hstar.Diffusion.Quadratic.Grammar A B) [inst : Fintype E]
+  (D : Hstar.Diffusion.Quadratic.EGraph M E) (N : ℕ) (s : I → Finset E),
+  (∀ (i : I), ∀ e ∈ s i, D.val e ∈ T.event i) → T.Floors G N fun i => ∑ e ∈ s i, D.iter G N e
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.PredicateTable.graph
+/--
+info: 'Hstar.Diffusion.Quadratic.PredicateTable.graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.PredicateTable.graph
+/--
+info: @Hstar.Diffusion.Quadratic.PredicateTable.iter_mono : ∀ {A B X I : Type} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  (T : Hstar.Diffusion.Quadratic.PredicateTable M I) (G : Hstar.Diffusion.Quadratic.Grammar A B) (seed : I → ℝ),
+  Monotone (T.iter G seed)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.PredicateTable.iter_mono
+/--
+info: 'Hstar.Diffusion.Quadratic.PredicateTable.iter_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.PredicateTable.iter_mono
+/--
+info: @Hstar.Diffusion.Quadratic.PredicateTable.iter_sound : ∀ {A B X I : Type} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  (T : Hstar.Diffusion.Quadratic.PredicateTable M I) (G : Hstar.Diffusion.Quadratic.Grammar A B) {seed : I → ℝ} {N : ℕ},
+  T.Floors G N seed → ∀ (k : ℕ), T.Floors G (N + k) (T.iter G seed k)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.PredicateTable.iter_sound
+/--
+info: 'Hstar.Diffusion.Quadratic.PredicateTable.iter_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.PredicateTable.iter_sound
+/--
+info: @Hstar.Diffusion.Quadratic.PredicateTable.Floors.atom : ∀ {A B X I : Type} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  {T : Hstar.Diffusion.Quadratic.PredicateTable M I} {G : Hstar.Diffusion.Quadratic.Grammar A B} {N : ℕ} {v : I → ℝ}
+  [inst : PartialOrder X],
+  T.Floors G N v →
+    ∀ (i j : I) (a : X),
+      T.event i = Set.Iic a →
+        T.event j = Set.Ici a →
+          ∀ (n : ℕ), N ≤ n → max 0 (v i + v j - 1) ≤ (Hstar.Diffusion.Quadratic.evolve G M n).mass a
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.PredicateTable.Floors.atom
+/--
+info: 'Hstar.Diffusion.Quadratic.PredicateTable.Floors.atom' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.PredicateTable.Floors.atom
+/--
+info: @Hstar.Diffusion.Quadratic.PredicateTable.Floors.limit_lower : ∀ {A B X I : Type}
+  {M : Hstar.Diffusion.Quadratic.Algebra A B X} {T : Hstar.Diffusion.Quadratic.PredicateTable M I}
+  {G : Hstar.Diffusion.Quadratic.Grammar A B} {N : ℕ} {v : I → ℝ},
+  T.Floors G N v →
+    ∀ {μ : X → ℝ},
+      (∀ (x : X), Filter.Tendsto (fun n => (Hstar.Diffusion.Quadratic.evolve G M n).mass x) Filter.atTop (nhds (μ x))) →
+        ∀ (i : I) (a : X), T.event i = {a} → v i ≤ μ a
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.PredicateTable.Floors.limit_lower
+/--
+info: 'Hstar.Diffusion.Quadratic.PredicateTable.Floors.limit_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.PredicateTable.Floors.limit_lower
+/--
+info: @Hstar.Diffusion.Quadratic.PredicateTable.rate_iter : ∀ {A B X I : Type} {M : Hstar.Diffusion.Quadratic.Algebra A B X}
+  (T : Hstar.Diffusion.Quadratic.PredicateTable M I) (G : Hstar.Diffusion.Quadratic.Grammar A B) (l r : B → I)
+  (seed : I → ℝ), Antitone fun k => Hstar.Diffusion.Quadratic.PredicateTable.rate G l r (T.iter G seed k)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.PredicateTable.rate_iter
+/--
+info: 'Hstar.Diffusion.Quadratic.PredicateTable.rate_iter' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.PredicateTable.rate_iter
+/--
+info: @Hstar.Diffusion.Quadratic.PredicateTable.Erasers.certify : ∀ {A B X I : Type}
+  {M : Hstar.Diffusion.Quadratic.Algebra A B X} {T : Hstar.Diffusion.Quadratic.PredicateTable M I}
+  {G : Hstar.Diffusion.Quadratic.Grammar A B} {l r : B → I} {v : I → ℝ} {N : ℕ} [Finite B],
+  T.Erasers l r →
+    T.Floors G N v →
+      ∀ (k : ℕ),
+        0 < G.p →
+          G.p < 1 →
+            Hstar.Diffusion.Quadratic.PredicateTable.rate G l r (T.iter G v k) < 1 →
+              Hstar.Diffusion.Quadratic.BoundedEntropy G M ∧
+                ∃ μ,
+                  (∀ (x : X),
+                      Filter.Tendsto (fun n => (Hstar.Diffusion.Quadratic.evolve G M n).mass x) Filter.atTop
+                        (nhds (μ x))) ∧
+                    HasSum μ 1 ∧ Hstar.Diffusion.Quadratic.FiniteEntropy μ
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.PredicateTable.Erasers.certify
+/--
+info: 'Hstar.Diffusion.Quadratic.PredicateTable.Erasers.certify' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.PredicateTable.Erasers.certify
+/--
+info: @Hstar.Diffusion.Quadratic.PredicateTable.Floors.finite_outputs : ∀ {A B X I : Type}
+  {M : Hstar.Diffusion.Quadratic.Algebra A B X} {G : Hstar.Diffusion.Quadratic.Grammar A B}
+  {T : Hstar.Diffusion.Quadratic.PredicateTable M I} {v : I → ℝ} {N : ℕ},
+  T.Floors G N v →
+    Hstar.Diffusion.Quadratic.Positive G →
+      Hstar.Diffusion.Quadratic.Generated M →
+        ∀ (l r : B → I) {s : Set X},
+          s.Finite →
+            (∀ (b : B) (x y : X), x ∈ T.event (l b) ∨ y ∈ T.event (r b) → M.op b x y ∈ s) →
+              Hstar.Diffusion.Quadratic.PredicateTable.rate G l r v < 1 → Hstar.Diffusion.Quadratic.BoundedEntropy G M
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.PredicateTable.Floors.finite_outputs
+/--
+info: 'Hstar.Diffusion.Quadratic.PredicateTable.Floors.finite_outputs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.PredicateTable.Floors.finite_outputs
+/--
+info: @Hstar.Diffusion.Quadratic.MinSucc.cones_exact : ∀ {p : ℝ} (hp : p ∈ Set.Icc 0 1) (K : ℕ) (i : Fin (K + 1)),
+  (Hstar.Diffusion.Quadratic.MinSucc.cones K).iter (Hstar.Diffusion.Quadratic.MinSucc.grammar p hp) 0 (↑i + 1) i =
+    1 - Hstar.Diffusion.Quadratic.MinSucc.tail p (↑i + 1)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.MinSucc.cones_exact
+/--
+info: 'Hstar.Diffusion.Quadratic.MinSucc.cones_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.MinSucc.cones_exact
+/--
+info: @Hstar.Diffusion.Quadratic.MinSucc.cones_certify : ∀ {p : ℝ} (hp : p ∈ Set.Icc 0 1),
+  0 < p →
+    p < 1 →
+      ∃ K,
+        have i := fun x => Fin.last K;
+        Hstar.Diffusion.Quadratic.PredicateTable.rate (Hstar.Diffusion.Quadratic.MinSucc.grammar p hp) i i
+              ((Hstar.Diffusion.Quadratic.MinSucc.cones K).iter (Hstar.Diffusion.Quadratic.MinSucc.grammar p hp) 0
+                (K + 1)) <
+            1 ∧
+          Hstar.Diffusion.Quadratic.BoundedEntropy (Hstar.Diffusion.Quadratic.MinSucc.grammar p hp)
+            Hstar.Diffusion.Quadratic.MinSucc.model
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.MinSucc.cones_certify
+/--
+info: 'Hstar.Diffusion.Quadratic.MinSucc.cones_certify' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.MinSucc.cones_certify
+section
+set_option pp.notation false
+/--
+info: @Hstar.Diffusion.Quadratic.SKJEvent.seed_sound : ∀ {D : Type} [inst : SemilatticeSup D] [inst_1 : BoundedOrder D]
+  [inst_2 : Hstar.OrderedAlgebra D] (ht : ∀ (x : D), Eq (Hstar.Algebra.app Top.top x) Top.top)
+  (hb : ∀ (x : D), Eq (Hstar.Algebra.app Bot.bot x) Bot.bot)
+  (G : Hstar.Diffusion.Quadratic.Grammar Hstar.Diffusion.Quadratic.SKJGen Hstar.Diffusion.Quadratic.SKJOp) (N : Nat),
+  (Hstar.Diffusion.Quadratic.SKJEvent.table ht hb).Floors G N (Hstar.Diffusion.Quadratic.SKJEvent.seed ht hb G N)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.SKJEvent.seed_sound
+/--
+info: 'Hstar.Diffusion.Quadratic.SKJEvent.seed_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.SKJEvent.seed_sound
+end
+section
+set_option pp.notation false
+/--
+info: @Hstar.Diffusion.Quadratic.SKJEvent.certify : ∀ {D : Type} [inst : SemilatticeSup D] [inst_1 : BoundedOrder D]
+  [inst_2 : Hstar.OrderedAlgebra D] (ht : ∀ (x : D), Eq (Hstar.Algebra.app Top.top x) Top.top)
+  (hb : ∀ (x : D), Eq (Hstar.Algebra.app Bot.bot x) Bot.bot)
+  (G : Hstar.Diffusion.Quadratic.Grammar Hstar.Diffusion.Quadratic.SKJGen Hstar.Diffusion.Quadratic.SKJOp) {N : Nat}
+  {v : Hstar.Diffusion.Quadratic.SKJEvent → Real},
+  (Hstar.Diffusion.Quadratic.SKJEvent.table ht hb).Floors G N v →
+    ∀ (k : Nat),
+      LT.lt 0 G.p →
+        LT.lt G.p 1 →
+          LT.lt
+              (Hstar.Diffusion.Quadratic.PredicateTable.rate G Hstar.Diffusion.Quadratic.SKJEvent.l
+                Hstar.Diffusion.Quadratic.SKJEvent.r ((Hstar.Diffusion.Quadratic.SKJEvent.table ht hb).iter G v k))
+              1 →
+            And (Hstar.Diffusion.Quadratic.BoundedEntropy G (Hstar.Diffusion.Quadratic.skjAlgebra D))
+              (Exists fun μ =>
+                And
+                  (∀ (x : D),
+                    Filter.Tendsto
+                      (fun n => (Hstar.Diffusion.Quadratic.evolve G (Hstar.Diffusion.Quadratic.skjAlgebra D) n).mass x)
+                      Filter.atTop (nhds (μ x)))
+                  (And (HasSum μ 1) (Hstar.Diffusion.Quadratic.FiniteEntropy μ)))
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.SKJEvent.certify
+/--
+info: 'Hstar.Diffusion.Quadratic.SKJEvent.certify' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.SKJEvent.certify
+end
+/--
 info: @Hstar.Diffusion.Quadratic.skj_boundedEntropy : ∀ {D : Type} [inst : SemilatticeSup D] [inst_1 : BoundedOrder D]
   [inst_2 : Hstar.OrderedAlgebra D] (htop : ∀ (x : D), Hstar.Algebra.app ⊤ x = ⊤)
   (hbot : ∀ (x : D), Hstar.Algebra.app ⊥ x = ⊥)

@@ -704,6 +704,19 @@ SECTIONS = [
         "Hstar.Diffusion.Quadratic.MinSucc.finite_limit",
         "Hstar.Diffusion.Quadratic.MinSucc.inside_bound",
         "Hstar.Diffusion.Quadratic.MinSucc.obstruction",
+        "Hstar.Diffusion.Quadratic.Gate.sound",
+        "Hstar.Diffusion.Quadratic.PredicateTable.graph",
+        "Hstar.Diffusion.Quadratic.PredicateTable.iter_mono",
+        "Hstar.Diffusion.Quadratic.PredicateTable.iter_sound",
+        "Hstar.Diffusion.Quadratic.PredicateTable.Floors.atom",
+        "Hstar.Diffusion.Quadratic.PredicateTable.Floors.limit_lower",
+        "Hstar.Diffusion.Quadratic.PredicateTable.rate_iter",
+        "Hstar.Diffusion.Quadratic.PredicateTable.Erasers.certify",
+        "Hstar.Diffusion.Quadratic.PredicateTable.Floors.finite_outputs",
+        "Hstar.Diffusion.Quadratic.MinSucc.cones_exact",
+        "Hstar.Diffusion.Quadratic.MinSucc.cones_certify",
+        "Hstar.Diffusion.Quadratic.SKJEvent.seed_sound",
+        "Hstar.Diffusion.Quadratic.SKJEvent.certify",
         "Hstar.Diffusion.Quadratic.skj_boundedEntropy",
         "Hstar.Diffusion.Quadratic.skj_boundedEntropy_scalar",
     ]),
@@ -1937,8 +1950,14 @@ def commands():
         if ascii_top:
             yield 'section\nlocal notation "TOP" => Top.top\n'
         for name in names:
+            # Polymorphic order bounds may still print the top glyph under local notation.
+            explicit_order = name.startswith("Hstar.Diffusion.Quadratic.SKJEvent.")
+            if explicit_order:
+                yield "section\nset_option pp.notation false"
             yield f"#check @{name}"
             yield f"#print axioms {name}"
+            if explicit_order:
+                yield "end"
         if ascii_top:
             yield "end"
 

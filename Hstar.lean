@@ -221,6 +221,10 @@ public import Hstar.Diffusion.Quadratic.HornOscillation
 public import Hstar.Diffusion.Quadratic.HornTight
 public import Hstar.Diffusion.Quadratic.LimitEntropy
 public import Hstar.Diffusion.Quadratic.Mass
+public import Hstar.Diffusion.Quadratic.PredicateImage
+public import Hstar.Diffusion.Quadratic.PredicateMinSucc
+public import Hstar.Diffusion.Quadratic.PredicateOrder
+public import Hstar.Diffusion.Quadratic.PredicateSKJ
 public import Hstar.Diffusion.Quadratic.Quotient
 public import Hstar.Diffusion.Quadratic.SKJCertificate
 public import Hstar.Diffusion.Quadratic.SingleErasing
