@@ -677,6 +677,16 @@ SECTIONS = [
         "Hstar.Diffusion.Quadratic.singleErasing_critical_limit",
         "Hstar.Diffusion.Quadratic.singleErasing_escape",
     ]),
+    ("Multi-class fiber collapse and spectral subcriticality", [
+        "Hstar.Diffusion.Quadratic.sum_partEntropy",
+        "Hstar.Diffusion.Quadratic.partEntropy_step_le",
+        "Hstar.Diffusion.Quadratic.boundedEntropy_of_matrix",
+        "Hstar.Diffusion.Quadratic.mass_op_fiberR_le",
+        "Hstar.Diffusion.Quadratic.mass_op_fiberL_le",
+        "Hstar.Diffusion.Quadratic.twoSidedErasing_boundedEntropy",
+        "Hstar.Diffusion.Quadratic.kCombinator_erasing_prob_le",
+        "Hstar.Diffusion.Quadratic.kCombinator_boundedEntropy",
+    ]),
     ("Finite reversible chains", [
         "Hstar.ReversibleChain.quotient_kernel",
         "Hstar.ReversibleChain.quotient_dirichlet",

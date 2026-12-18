@@ -293,6 +293,32 @@ be the erasure probability under $u$.
   Shannon entropy, and for $p(2-m)>1$ the exact retained mass is
   $(1-p+pm)/p$.
 
+## Multi-class fiber collapse and spectral subcriticality
+
+For general equational and Horn theories, one does not need normal forms or
+converse theorems to certify subcriticality: it suffices to bound the
+one-step fiber mass $\mu_{n+1}(f_b(x,y))$ from below.
+
+* **Multi-class entropy matrix** ([FiberCollapse](../Hstar/Diffusion/Quadratic/FiberCollapse.lean)):
+  Partition the carrier by any finite class map $\mathrm{cls}:X\to\iota$ and
+  track the partial entropies $h_i(u)=\sum_{\mathrm{cls}(x)=i}-u(x)\log u(x)$.
+  Any `FiberStep` (dropping whichever argument surprisals are absorbed by a
+  fiber-mass bound) yields a finite nonnegative linear recurrence
+  $h(\mathrm{step}\,u)\le c + (D_L + D_R)h(u)$ (`partEntropy_step_le`).
+  Whenever $D$ admits a positive left sub-eigenvector $w>0$ with
+  $\sum_i w_i D_{ij}\le r\,w_j$ for some $r<1$ (the Collatz-Wielandt
+  certificate for spectral radius $\rho(D)<1$), `boundedEntropy_of_matrix`
+  proves `BoundedEntropy G M` on **any** algebra $M$.
+* **Two-sided erasure, Horn absorption, and combinator $K$**
+  ([Absorption](../Hstar/Diffusion/Quadratic/Absorption.lean)):
+  `mass_op_fiberR_le` and `mass_op_fiberL_le` convert arbitrary left/right
+  fiber constancy (including Horn-conditional absorption such as
+  $y\le x\implies x\sqcup y=x$) into `AbsorptionStep.toFiberStep`.
+  Specializing to two-sided total erasure gives `twoSidedErasing_boundedEntropy`
+  under $p(2-m_L-m_R)<1$, and specializing to $Kxy=x$ gives
+  `kCombinator_erasing_prob_le` and `kCombinator_boundedEntropy` on any
+  algebra validating $Kxy=x$.
+
 ## A check on the interpretation
 
 Consider addition modulo 100 with the sole generator 1. The sum of 100

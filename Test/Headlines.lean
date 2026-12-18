@@ -9166,6 +9166,157 @@ info: 'Hstar.Diffusion.Quadratic.singleErasing_escape' depends on axioms: [prope
 #guard_msgs in
 #print axioms Hstar.Diffusion.Quadratic.singleErasing_escape
 
+/-! ## Multi-class fiber collapse and spectral subcriticality -/
+
+/--
+info: @Hstar.Diffusion.Quadratic.sum_partEntropy : ∀ {X ι : Type} [inst : Fintype ι] (cls : X → ι)
+  (u : Hstar.Diffusion.Quadratic.Law X),
+  ∑ i, Hstar.Diffusion.Quadratic.partEntropy cls u i = Hstar.Diffusion.Quadratic.entropy u
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.sum_partEntropy
+/--
+info: 'Hstar.Diffusion.Quadratic.sum_partEntropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.sum_partEntropy
+/--
+info: @Hstar.Diffusion.Quadratic.partEntropy_step_le : ∀ {A B X ι : Type} [inst : Fintype ι]
+  (G : Hstar.Diffusion.Quadratic.Grammar A B) (M : Hstar.Diffusion.Quadratic.Algebra A B X) (cls : X → ι)
+  (u : Hstar.Diffusion.Quadratic.Law X),
+  0 < G.p →
+    G.p < 1 →
+      ∀ (F : Hstar.Diffusion.Quadratic.FiberStep G M u) (DL DR : ι → ι → ℝ),
+        (∀ (i j : ι) (x : X),
+            cls x = j →
+              (G.p *
+                  G.operations.expect fun b =>
+                    u.expect fun y => if cls (M.op b x y) = i ∧ F.keepL b x y then 1 else 0) ≤
+                DL i j) →
+          (∀ (i j : ι) (y : X),
+              cls y = j →
+                (G.p *
+                    G.operations.expect fun b =>
+                      u.expect fun x => if cls (M.op b x y) = i ∧ F.keepR b x y then 1 else 0) ≤
+                  DR i j) →
+            ∀ (i : ι),
+              Hstar.Diffusion.Quadratic.partEntropy cls (Hstar.Diffusion.Quadratic.step G M u) i ≤
+                Hstar.Diffusion.Quadratic.productionEntropy G + G.p * F.slack +
+                  ∑ j, (DL i j + DR i j) * Hstar.Diffusion.Quadratic.partEntropy cls u j
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.partEntropy_step_le
+/--
+info: 'Hstar.Diffusion.Quadratic.partEntropy_step_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.partEntropy_step_le
+/--
+info: @Hstar.Diffusion.Quadratic.boundedEntropy_of_matrix : ∀ {A B X ι : Type} [inst : Fintype ι] [Nonempty ι]
+  (G : Hstar.Diffusion.Quadratic.Grammar A B) (M : Hstar.Diffusion.Quadratic.Algebra A B X) (cls : X → ι)
+  (D : ι → ι → ℝ) (c : ι → ℝ) (N : ℕ),
+  (∀ n ≥ N,
+      ∀ (i : ι),
+        Hstar.Diffusion.Quadratic.partEntropy cls (Hstar.Diffusion.Quadratic.evolve G M (n + 1)) i ≤
+          c i + ∑ j, D i j * Hstar.Diffusion.Quadratic.partEntropy cls (Hstar.Diffusion.Quadratic.evolve G M n) j) →
+    ∀ (w : ι → ℝ),
+      (∀ (i : ι), 0 < w i) →
+        ∀ {r : ℝ},
+          0 ≤ r → r < 1 → (∀ (j : ι), ∑ i, w i * D i j ≤ r * w j) → Hstar.Diffusion.Quadratic.BoundedEntropy G M
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.boundedEntropy_of_matrix
+/--
+info: 'Hstar.Diffusion.Quadratic.boundedEntropy_of_matrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.boundedEntropy_of_matrix
+/--
+info: @Hstar.Diffusion.Quadratic.mass_op_fiberR_le : ∀ {A B X : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B)
+  (M : Hstar.Diffusion.Quadratic.Algebra A B X) (u : Hstar.Diffusion.Quadratic.Law X) (b : B) (x y : X) (S : Set X),
+  (∀ y' ∈ S, M.op b x y' = M.op b x y) →
+    G.p * (G.operations.mass b * (u.mass x * u.prob S)) ≤ (Hstar.Diffusion.Quadratic.step G M u).mass (M.op b x y)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.mass_op_fiberR_le
+/--
+info: 'Hstar.Diffusion.Quadratic.mass_op_fiberR_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.mass_op_fiberR_le
+/--
+info: @Hstar.Diffusion.Quadratic.mass_op_fiberL_le : ∀ {A B X : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B)
+  (M : Hstar.Diffusion.Quadratic.Algebra A B X) (u : Hstar.Diffusion.Quadratic.Law X) (b : B) (x y : X) (S : Set X),
+  (∀ x' ∈ S, M.op b x' y = M.op b x y) →
+    G.p * (G.operations.mass b * (u.prob S * u.mass y)) ≤ (Hstar.Diffusion.Quadratic.step G M u).mass (M.op b x y)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.mass_op_fiberL_le
+/--
+info: 'Hstar.Diffusion.Quadratic.mass_op_fiberL_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.mass_op_fiberL_le
+/--
+info: @Hstar.Diffusion.Quadratic.twoSidedErasing_boundedEntropy : ∀ {A B X : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B)
+  (M : Hstar.Diffusion.Quadratic.Algebra A B X),
+  0 < G.p →
+    G.p < 1 →
+      ∀ (KL KR : B → Set X),
+        (∀ (b : B), ∀ x ∈ KL b, ∀ (y z : X), M.op b x y = M.op b x z) →
+          (∀ (b : B), ∀ y ∈ KR b, ∀ (x z : X), M.op b x y = M.op b z y) →
+            ∀ {mL mR c : ℝ},
+              0 < c →
+                c ≤ 1 →
+                  ∀ {N : ℕ},
+                    (∀ n ≥ N, mL ≤ G.operations.expect fun b => (Hstar.Diffusion.Quadratic.evolve G M n).prob (KL b)) →
+                      (∀ n ≥ N,
+                          mR ≤ G.operations.expect fun b => (Hstar.Diffusion.Quadratic.evolve G M n).prob (KR b)) →
+                        (∀ n ≥ N,
+                            ∀ (b : B) (x y : X),
+                              x ∈ KL b → y ∈ KR b → c ≤ (Hstar.Diffusion.Quadratic.evolve G M n).prob (KL b)) →
+                          G.p * (2 - mL - mR) < 1 → Hstar.Diffusion.Quadratic.BoundedEntropy G M
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.twoSidedErasing_boundedEntropy
+/--
+info: 'Hstar.Diffusion.Quadratic.twoSidedErasing_boundedEntropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.twoSidedErasing_boundedEntropy
+/--
+info: @Hstar.Diffusion.Quadratic.kCombinator_erasing_prob_le : ∀ {A B X : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B)
+  (M : Hstar.Diffusion.Quadratic.Algebra A B X) (app : B) (K : X),
+  (∀ (x y : X), M.op app (M.op app K x) y = x) →
+    ∀ (u : Hstar.Diffusion.Quadratic.Law X),
+      G.p * G.operations.mass app * u.mass K ≤
+        (Hstar.Diffusion.Quadratic.step G M u).prob (Hstar.Diffusion.Quadratic.leftErasers M app)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.kCombinator_erasing_prob_le
+/--
+info: 'Hstar.Diffusion.Quadratic.kCombinator_erasing_prob_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.kCombinator_erasing_prob_le
+/--
+info: @Hstar.Diffusion.Quadratic.kCombinator_boundedEntropy : ∀ {A B X : Type} (G : Hstar.Diffusion.Quadratic.Grammar A B)
+  (M : Hstar.Diffusion.Quadratic.Algebra A B X),
+  0 < G.p →
+    G.p < 1 →
+      ∀ (app : B) (k : A),
+        (∀ (x y : X), M.op app (M.op app (M.gen k) x) y = x) →
+          G.p * (2 - G.operations.mass app * (G.p * G.operations.mass app * ((1 - G.p) * G.generators.mass k))) < 1 →
+            Hstar.Diffusion.Quadratic.BoundedEntropy G M
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.kCombinator_boundedEntropy
+/--
+info: 'Hstar.Diffusion.Quadratic.kCombinator_boundedEntropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.kCombinator_boundedEntropy
+
 /-! ## Finite reversible chains -/
 
 /--
