@@ -1,19 +1,19 @@
 module
 
 public import Hstar.Diffusion.PCFGWalk
-public import Hstar.Diffusion.PragmaticListener
+public import Hstar.Inference.RSA.Listener
 public import Hstar.Markov.AngelicHybrid
 public import Hstar.Markov.ParallelTempering
-import Hstar.Angelic.QuotientImportance
+import Hstar.Inference.QuotientImportance
 import Hstar.Diffusion.NonBacktrackingRefresh
 
 /-!
 # Angelic-seeded skew-balanced tempering and pragmatic rejuvenation
 
-This module connects angelic witness discovery (`Hstar.Angelic.QuotientImportance`)
+This module connects angelic witness discovery (`Hstar.Inference.QuotientImportance`)
 with skew-balanced non-backtracking walks (`Hstar.Markov.AngelicHybrid`),
 deterministic even–odd replica exchange (`Hstar.Markov.ParallelTempering`), and
-finite-support pragmatic conditioning (`Hstar.Diffusion.PragmaticListener`):
+finite-support pragmatic conditioning (`Hstar.Inference.RSA.Listener`):
 
 1. **`GrammarWeights.angelicUnifiedSampler`**:
    Composing per-temperature non-backtracking + class-conditional refresh with
@@ -27,7 +27,7 @@ finite-support pragmatic conditioning (`Hstar.Diffusion.PragmaticListener`):
    from every directed edge.
 2. **`pragmaticRejuvenation`**:
    Sequential observations `us : List U` under any positive likelihood matrix
-   `L : β → U → ℝ` (including a `PragmaticScaling.scaledListener` column) induce
+   `L : β → U → ℝ` (including a `Inference.RSA.scaledListener` column) induce
    an additive log-likelihood loss `obsLoss L us b = -∑ u ∈ us, log (L b u)`.
    Tilting a finite grammar walk by `obsLoss L us ∘ q` yields the exact
    sequential Bayesian posterior on semantic classes, and coupling with an
@@ -57,7 +57,7 @@ Returns:
 3. For every temperature `i`:
    - exact quotient-level class marginal `(Q i).mass b`;
    - exact quotient-level unbiasedness for every class observable `test : β → ℝ`,
-     matching `Angelic.QuotientImportance.importance_unbiased`;
+     matching `Inference.QuotientImportance.importance_unbiased`;
    - uniform one-step global class-jump minorization `(w / M i) * (Q i).mass c`;
    - two-step local syntactic renormalization lower bound
      `(1 - w) ^ 2 * r * (1 - r) * (Q i).kernel (q ((T i).edgeTarget e)) c`. -/
@@ -138,7 +138,7 @@ theorem angelicUnifiedSampler (G : GrammarWeights) (read : α ↪ Term)
       exact Finset.sum_congr rfl fun b _ => by rw [hmarg i b]
     have h2 : ∑ x, p i x * (((T i).mass x / p i x) * test (q x)) =
         ∑ b, ReversibleChain.sumFiber q (T i).mass b * test b :=
-      Hstar.Angelic.QuotientImportance.importance_unbiased q (hp i) (T i).mass test
+      Hstar.Inference.QuotientImportance.importance_unbiased q (hp i) (T i).mass test
     have hq_mass : ∀ b, ReversibleChain.sumFiber q (T i).mass b = (Q i).mass b := by
       intro b
       change ((T i).quotient q hq).mass b = (Q i).mass b
@@ -220,7 +220,7 @@ theorem exp_neg_obsLoss {U : Type*} (L : β → U → ℝ)
 /-- **Sequential observation rejuvenation on a finite canonical support:**
 Given a grammar walk `C = G.leafWalk read`, semantic quotient `q : α → β`,
 positive likelihood matrix `L : β → U → ℝ` (for instance, a pragmatic listener
-`PragmaticScaling.scaledListener`), and observation sequence `us : List U`,
+`Inference.RSA.scaledListener`), and observation sequence `us : List U`,
 tilting `C` by `obsLoss L us ∘ q` yields the exact sequential Bayesian posterior
 on semantic classes `β`. Coupling with an angelic proposal `p` via
 `angelicNonBacktracking` preserves skew detailed balance, leaves this exact
@@ -251,16 +251,16 @@ theorem pragmaticRejuvenation {U : Type*} (G : GrammarWeights) (read : α ↪ Te
   rw [← hmass_eq c]
   exact T.angelicNonBacktracking_class_minorization q hq p hp hpsum hw hw1 hM hbound e c
 
-/-- Direct specialization of `pragmaticRejuvenation` to a `PragmaticScaling.scaledListener`
+/-- Direct specialization of `pragmaticRejuvenation` to a `Inference.RSA.scaledListener`
 likelihood matrix on semantic classes `β`. -/
 theorem scaledListenerRejuvenation {U : Type*} [Nonempty β] (G : GrammarWeights)
     (read : α ↪ Term) (q : α → β) (hq : Function.Surjective q)
     (A : β → U → ℝ) (hA : ∀ b u, 0 < A b u) (x : β → ℝ) (us : List U)
     (p : α → ℝ) (hp : ∀ a, 0 < p a) (hpsum : ∑ a, p a = 1)
     {w M : ℝ} (hw : 0 ≤ w) (hw1 : w ≤ 1) (hM : 0 < M)
-    (hbound : ∀ a, ((G.leafWalk read).tilt (obsLoss (PragmaticScaling.scaledListener A x) us ∘ q)).mass a ≤
+    (hbound : ∀ a, ((G.leafWalk read).tilt (obsLoss (Inference.RSA.scaledListener A x) us ∘ q)).mass a ≤
       M * p a) :
-    let L := PragmaticScaling.scaledListener A x
+    let L := Inference.RSA.scaledListener A x
     let T := (G.leafWalk read).tilt (obsLoss L us ∘ q)
     let Q := ((G.leafWalk read).quotient q hq)
     let H := T.angelicNonBacktracking p hp hpsum w hw hw1
@@ -269,7 +269,7 @@ theorem scaledListenerRejuvenation {U : Type*} [Nonempty β] (G : GrammarWeights
       (∀ b, (T.quotient q hq).mass b = Q.mass b * like b / Q.mean like) ∧
       (∀ e c, (w / M) * (Q.mass c * like c / Q.mean like) ≤
         ReversibleChain.sumFiber (q ∘ T.edgeTarget) (H.kernel.step e) c) :=
-  G.pragmaticRejuvenation read q hq (PragmaticScaling.scaledListener A x)
+  G.pragmaticRejuvenation read q hq (Inference.RSA.scaledListener A x)
     (fun b u => div_pos (mul_pos (hA b u) (Real.exp_pos _))
       (Finset.sum_pos (fun z _ => mul_pos (hA z u) (Real.exp_pos _)) Finset.univ_nonempty))
     us p hp hpsum hw hw1 hM hbound

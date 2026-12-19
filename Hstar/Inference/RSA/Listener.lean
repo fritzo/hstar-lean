@@ -1,6 +1,6 @@
 module
 
-public import Hstar.Diffusion.PragmaticScaling
+public import Hstar.Inference.RSA.Scaling
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -20,7 +20,7 @@ signaling limits from positive literal matrices and a third, mixed fixed point.
 open scoped BigOperators
 open Filter Topology
 
-namespace Hstar.Diffusion.PragmaticScaling
+namespace Hstar.Inference.RSA
 
 variable {W U : Type*} [Fintype W] [Fintype U]
 
@@ -374,4 +374,4 @@ theorem signaling_basins {r t : ℝ} (hr : 1 < r) (ht : 0 < t) (hlt : t < 1) :
         (by simpa only [sub_zero] using weightLimit.const_sub 1)
     exact limit.congr (fun n => (flippedOrbit n).symm)
 
-end Hstar.Diffusion.PragmaticScaling
+end Hstar.Inference.RSA

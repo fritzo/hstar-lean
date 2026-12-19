@@ -39,7 +39,7 @@ public import Hstar.Angelic.Importance
 public import Hstar.Angelic.LambdaKappa
 public import Hstar.Angelic.Memo
 public import Hstar.Angelic.Probe
-public import Hstar.Angelic.QuotientImportance
+public import Hstar.Inference.QuotientImportance
 public import Hstar.Angelic.Restart
 public import Hstar.Angelic.Rollout
 public import Hstar.Angelic.Runtime
@@ -206,8 +206,8 @@ public import Hstar.Diffusion.PCFGProductWalk
 public import Hstar.Diffusion.PCFGQuotient
 public import Hstar.Diffusion.PCFGWalk
 public import Hstar.Diffusion.PortalMass
-public import Hstar.Diffusion.PragmaticListener
-public import Hstar.Diffusion.PragmaticScaling
+public import Hstar.Inference.RSA.Listener
+public import Hstar.Inference.RSA.Scaling
 public import Hstar.Diffusion.ProbeEnergy
 public import Hstar.Diffusion.ProbeGroupTesting
 public import Hstar.Diffusion.GroundCongruence

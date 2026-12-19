@@ -8,7 +8,6 @@ and dependents counts modules that import it transitively.
 | Depth | Module | Dependents | Summary |
 | ---: | --- | ---: | --- |
 | 1 | [`Hstar.Angelic.Rollout`](../Hstar/Angelic/Rollout.lean) | 15 | Finite angelic rollouts |
-| 1 | [`Hstar.Diffusion.PragmaticScaling`](../Hstar/Diffusion/PragmaticScaling.lean) | 3 | Positive matrix scaling for Rational Speech Acts |
 | 1 | [`Hstar.Diffusion.Quadratic.Algebra`](../Hstar/Diffusion/Quadratic/Algebra.lean) | 54 | Algebras with generators and binary operations |
 | 1 | [`Hstar.Diffusion.Quadratic.BoltzmannWork`](../Hstar/Diffusion/Quadratic/BoltzmannWork.lean) | 0 | Boltzmann near-critical tuning vs. fixed subcritical discovery work |
 | 1 | [`Hstar.Diffusion.Quadratic.FiniteEM`](../Hstar/Diffusion/Quadratic/FiniteEM.lean) | 0 | Constrained expectation-maximization with finite latent alternatives |
@@ -16,6 +15,7 @@ and dependents counts modules that import it transitively.
 | 1 | [`Hstar.Diffusion.Quadratic.SKJTrianglePrivilege`](../Hstar/Diffusion/Quadratic/SKJTrianglePrivilege.lean) | 0 | Linear regret lower bound and basis-dependent vertex minimax on `{S, K, J, APP}` |
 | 1 | [`Hstar.Diffusion.Quadratic.TwoOpCriticalSurface`](../Hstar/Diffusion/Quadratic/TwoOpCriticalSurface.lean) | 1 | Two-operation toy critical surface: left-erasing `app` and absorbing `join` |
 | 1 | [`Hstar.ForMathlib.Closure`](../Hstar/ForMathlib/Closure.lean) | 1 | The corrected closure construction on a complete lattice |
+| 1 | [`Hstar.Inference.RSA.Scaling`](../Hstar/Inference/RSA/Scaling.lean) | 3 | Positive matrix scaling for Rational Speech Acts |
 | 1 | [`Hstar.Markov.OracleSchedule`](../Hstar/Markov/OracleSchedule.lean) | 21 | Costed oracle calls and periodic motion |
 | 1 | [`Hstar.Markov.Quotient`](../Hstar/Markov/Quotient.lean) | 87 | Finite reversible chains and their quotients |
 | 1 | [`Hstar.Oracle.ArithmeticWitness`](../Hstar/Oracle/ArithmeticWitness.lean) | 64 | Finite checks for arithmetical predicates |
@@ -25,12 +25,12 @@ and dependents counts modules that import it transitively.
 | 1 | [`Hstar.SystemF.Syntax`](../Hstar/SystemF/Syntax.lean) | 5 | Church-style System F syntax |
 | 2 | [`Hstar.Angelic.Committor`](../Hstar/Angelic/Committor.lean) | 5 | Conditioning an unbounded rollout |
 | 2 | [`Hstar.Angelic.Complexity`](../Hstar/Angelic/Complexity.lean) | 9 | Decision cross-entropy and restart complexity |
-| 2 | [`Hstar.Angelic.QuotientImportance`](../Hstar/Angelic/QuotientImportance.lean) | 2 | Finite importance sampling on equivalence classes |
 | 2 | [`Hstar.Angelic.Restart`](../Hstar/Angelic/Restart.lean) | 3 | Universal restarts with dyadic cutoffs |
 | 2 | [`Hstar.Counterexamples.ReversedClosure`](../Hstar/Counterexamples/ReversedClosure.lean) | 0 | Reversing the closure recursion changes its meaning |
 | 2 | [`Hstar.Diffusion.ComplianceJet`](../Hstar/Diffusion/ComplianceJet.lean) | 1 | Recursive raw mutation moments |
-| 2 | [`Hstar.Diffusion.PragmaticListener`](../Hstar/Diffusion/PragmaticListener.lean) | 2 | Rational Speech Acts on finite supports |
 | 2 | [`Hstar.Diffusion.Quadratic.Operator`](../Hstar/Diffusion/Quadratic/Operator.lean) | 53 | Quadratic stochastic evolution with resetting |
+| 2 | [`Hstar.Inference.QuotientImportance`](../Hstar/Inference/QuotientImportance.lean) | 2 | Finite importance sampling on equivalence classes |
+| 2 | [`Hstar.Inference.RSA.Listener`](../Hstar/Inference/RSA/Listener.lean) | 2 | Rational Speech Acts on finite supports |
 | 2 | [`Hstar.Markov.Constants`](../Hstar/Markov/Constants.lean) | 79 | Variational constants of finite reversible quotients |
 | 2 | [`Hstar.Markov.Hitting`](../Hstar/Markov/Hitting.lean) | 81 | Hitting-time equations on reversible quotients |
 | 2 | [`Hstar.Observation`](../Hstar/Observation.lean) | 588 | Finite head observations |

@@ -650,11 +650,10 @@ info: @Hstar.Diffusion.GrammarWeights.scaledListenerRejuvenation : ∀ {α : Typ
       0 < M →
         (∀ (a : α),
             ((G.leafWalk read).tilt
-                    (Hstar.Diffusion.GrammarWeights.obsLoss (Hstar.Diffusion.PragmaticScaling.scaledListener A x) us ∘
-                      q)).mass
+                    (Hstar.Diffusion.GrammarWeights.obsLoss (Hstar.Inference.RSA.scaledListener A x) us ∘ q)).mass
                 a ≤
               M * p a) →
-          have L := Hstar.Diffusion.PragmaticScaling.scaledListener A x;
+          have L := Hstar.Inference.RSA.scaledListener A x;
           have T := (G.leafWalk read).tilt (Hstar.Diffusion.GrammarWeights.obsLoss L us ∘ q);
           have Q := (G.leafWalk read).quotient q hq;
           have H := T.angelicNonBacktracking p hp hpsum w hw hw1;
@@ -1230,8 +1229,8 @@ info: @Hstar.Diffusion.ActiveAgent.listener : ∀ {H : Type u_1} [inst : Fintype
   Hstar.Diffusion.ActiveAgent.Law π →
     ∀ (y : Bool),
       Hstar.Diffusion.NoisyProbeDesign.posterior beh π ε (1 - ε) (Hstar.Observation.Behavior.probePool cs) y = fun i =>
-        Hstar.Diffusion.PragmaticScaling.scaledListener
-          (fun j z => Hstar.Diffusion.NoisyProbeDesign.likelihood beh ε cs z j) (fun j => Real.log (π j)) i y
+        Hstar.Inference.RSA.scaledListener (fun j z => Hstar.Diffusion.NoisyProbeDesign.likelihood beh ε cs z j)
+          (fun j => Real.log (π j)) i y
 -/
 #guard_msgs in
 #check @Hstar.Diffusion.ActiveAgent.listener
@@ -4968,19 +4967,19 @@ info: 'Hstar.Angelic.affineNorm_no_false_bot' depends on axioms: [propext, Class
 /-! ## Finite importance sampling and pragmatic listeners -/
 
 /--
-info: @Hstar.Angelic.QuotientImportance.merged_sum_eq : ∀ {X : Type u_1} {B : Type u_2} [inst : Fintype X]
+info: @Hstar.Inference.QuotientImportance.merged_sum_eq : ∀ {X : Type u_1} {B : Type u_2} [inst : Fintype X]
   [inst_1 : Fintype B] (classOf : X → B) (weights : X → ℝ) (test : B → ℝ),
   ∑ b, Hstar.ReversibleChain.sumFiber classOf weights b * test b = ∑ x, weights x * test (classOf x)
 -/
 #guard_msgs in
-#check @Hstar.Angelic.QuotientImportance.merged_sum_eq
+#check @Hstar.Inference.QuotientImportance.merged_sum_eq
 /--
-info: 'Hstar.Angelic.QuotientImportance.merged_sum_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Inference.QuotientImportance.merged_sum_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Angelic.QuotientImportance.merged_sum_eq
+#print axioms Hstar.Inference.QuotientImportance.merged_sum_eq
 /--
-info: @Hstar.Angelic.QuotientImportance.importance_unbiased : ∀ {X : Type u_1} {B : Type u_2} [inst : Fintype X]
+info: @Hstar.Inference.QuotientImportance.importance_unbiased : ∀ {X : Type u_1} {B : Type u_2} [inst : Fintype X]
   [inst_1 : Fintype B] (classOf : X → B) {proposal : X → ℝ},
   (∀ (x : X), 0 < proposal x) →
     ∀ (target : X → ℝ) (test : B → ℝ),
@@ -4988,48 +4987,48 @@ info: @Hstar.Angelic.QuotientImportance.importance_unbiased : ∀ {X : Type u_1}
       ∑ x, proposal x * f x = ∑ b, Hstar.ReversibleChain.sumFiber classOf target b * test b
 -/
 #guard_msgs in
-#check @Hstar.Angelic.QuotientImportance.importance_unbiased
+#check @Hstar.Inference.QuotientImportance.importance_unbiased
 /--
-info: 'Hstar.Angelic.QuotientImportance.importance_unbiased' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Inference.QuotientImportance.importance_unbiased' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Angelic.QuotientImportance.importance_unbiased
+#print axioms Hstar.Inference.QuotientImportance.importance_unbiased
 /--
-info: @Hstar.Angelic.QuotientImportance.conditional_importance_weight : ∀ {X : Type u_1} {B : Type u_2} [inst : Fintype X]
+info: @Hstar.Inference.QuotientImportance.conditional_importance_weight : ∀ {X : Type u_1} {B : Type u_2} [inst : Fintype X]
   (classOf : X → B) {proposal : X → ℝ},
   (∀ (x : X), 0 < proposal x) →
     ∀ (target : X → ℝ),
-      (Hstar.Angelic.QuotientImportance.conditional classOf proposal fun x => target x / proposal x) = fun b =>
+      (Hstar.Inference.QuotientImportance.conditional classOf proposal fun x => target x / proposal x) = fun b =>
         Hstar.ReversibleChain.sumFiber classOf target b / Hstar.ReversibleChain.sumFiber classOf proposal b
 -/
 #guard_msgs in
-#check @Hstar.Angelic.QuotientImportance.conditional_importance_weight
+#check @Hstar.Inference.QuotientImportance.conditional_importance_weight
 /--
-info: 'Hstar.Angelic.QuotientImportance.conditional_importance_weight' depends on axioms: [propext,
+info: 'Hstar.Inference.QuotientImportance.conditional_importance_weight' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Angelic.QuotientImportance.conditional_importance_weight
+#print axioms Hstar.Inference.QuotientImportance.conditional_importance_weight
 /--
-info: @Hstar.Angelic.QuotientImportance.variance_decomposition : ∀ {X : Type u_1} {B : Type u_2} [inst : Fintype X]
+info: @Hstar.Inference.QuotientImportance.variance_decomposition : ∀ {X : Type u_1} {B : Type u_2} [inst : Fintype X]
   [inst_1 : Fintype B] (classOf : X → B) {proposal : X → ℝ},
   (∀ (x : X), 0 < proposal x) →
     ∀ (f : X → ℝ) (center : ℝ),
-      have g := Hstar.Angelic.QuotientImportance.conditional classOf proposal f;
+      have g := Hstar.Inference.QuotientImportance.conditional classOf proposal f;
       ∑ x, proposal x * (f x - center) ^ 2 =
         ∑ b, Hstar.ReversibleChain.sumFiber classOf proposal b * (g b - center) ^ 2 +
           ∑ x, proposal x * (f x - g (classOf x)) ^ 2
 -/
 #guard_msgs in
-#check @Hstar.Angelic.QuotientImportance.variance_decomposition
+#check @Hstar.Inference.QuotientImportance.variance_decomposition
 /--
-info: 'Hstar.Angelic.QuotientImportance.variance_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Inference.QuotientImportance.variance_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Angelic.QuotientImportance.variance_decomposition
+#print axioms Hstar.Inference.QuotientImportance.variance_decomposition
 /--
-info: @Hstar.Angelic.QuotientImportance.variance_strict : ∀ {X : Type u_1} {B : Type u_2} [inst : Fintype X]
+info: @Hstar.Inference.QuotientImportance.variance_strict : ∀ {X : Type u_1} {B : Type u_2} [inst : Fintype X]
   [inst_1 : Fintype B] (classOf : X → B) {proposal : X → ℝ},
   (∀ (x : X), 0 < proposal x) →
     ∀ (f : X → ℝ) (center : ℝ) {x y : X},
@@ -5037,18 +5036,18 @@ info: @Hstar.Angelic.QuotientImportance.variance_strict : ∀ {X : Type u_1} {B 
         f x ≠ f y →
           ∑ b,
               Hstar.ReversibleChain.sumFiber classOf proposal b *
-                (Hstar.Angelic.QuotientImportance.conditional classOf proposal f b - center) ^ 2 <
+                (Hstar.Inference.QuotientImportance.conditional classOf proposal f b - center) ^ 2 <
             ∑ z, proposal z * (f z - center) ^ 2
 -/
 #guard_msgs in
-#check @Hstar.Angelic.QuotientImportance.variance_strict
+#check @Hstar.Inference.QuotientImportance.variance_strict
 /--
-info: 'Hstar.Angelic.QuotientImportance.variance_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Inference.QuotientImportance.variance_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Angelic.QuotientImportance.variance_strict
+#print axioms Hstar.Inference.QuotientImportance.variance_strict
 /--
-info: @Hstar.Angelic.QuotientImportance.class_mass_variance_strict : ∀ {X : Type u_1} {B : Type u_2} [inst : Fintype X]
+info: @Hstar.Inference.QuotientImportance.class_mass_variance_strict : ∀ {X : Type u_1} {B : Type u_2} [inst : Fintype X]
   [inst_1 : Fintype B] [inst_2 : DecidableEq B] (classOf : X → B) {proposal : X → ℝ},
   (∀ (x : X), 0 < proposal x) →
     ∀ (target : X → ℝ) (b : B) (center : ℝ) {x y : X},
@@ -5058,105 +5057,103 @@ info: @Hstar.Angelic.QuotientImportance.class_mass_variance_strict : ∀ {X : Ty
             have f := fun z => if classOf z = b then target z / proposal z else 0;
             ∑ a,
                 Hstar.ReversibleChain.sumFiber classOf proposal a *
-                  (Hstar.Angelic.QuotientImportance.conditional classOf proposal f a - center) ^ 2 <
+                  (Hstar.Inference.QuotientImportance.conditional classOf proposal f a - center) ^ 2 <
               ∑ z, proposal z * (f z - center) ^ 2
 -/
 #guard_msgs in
-#check @Hstar.Angelic.QuotientImportance.class_mass_variance_strict
+#check @Hstar.Inference.QuotientImportance.class_mass_variance_strict
 /--
-info: 'Hstar.Angelic.QuotientImportance.class_mass_variance_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Inference.QuotientImportance.class_mass_variance_strict' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Angelic.QuotientImportance.class_mass_variance_strict
+#print axioms Hstar.Inference.QuotientImportance.class_mass_variance_strict
 /--
-info: @Hstar.Angelic.QuotientImportance.materialize_pinned_unbiased : ∀ {X : Type u_1} {B : Type u_2} [inst : Fintype X]
+info: @Hstar.Inference.QuotientImportance.materialize_pinned_unbiased : ∀ {X : Type u_1} {B : Type u_2} [inst : Fintype X]
   [inst_1 : Fintype B] [inst_2 : DecidableEq X] (draws : ℕ) (pins : Finset X) (proposal target : X → ℝ),
-  (∀ (x : X), target x ≠ 0 → ↑draws * proposal x + Hstar.Angelic.QuotientImportance.pinCount pins x ≠ 0) →
+  (∀ (x : X), target x ≠ 0 → ↑draws * proposal x + Hstar.Inference.QuotientImportance.pinCount pins x ≠ 0) →
     ∀ (classOf : X → B) (test : B → ℝ),
-      have weight := Hstar.Angelic.QuotientImportance.pinnedWeight draws pins proposal target;
+      have weight := Hstar.Inference.QuotientImportance.pinnedWeight draws pins proposal target;
       ↑draws * ∑ x, proposal x * (weight x * test (classOf x)) + ∑ x ∈ pins, weight x * test (classOf x) =
         ∑ b, Hstar.ReversibleChain.sumFiber classOf target b * test b
 -/
 #guard_msgs in
-#check @Hstar.Angelic.QuotientImportance.materialize_pinned_unbiased
+#check @Hstar.Inference.QuotientImportance.materialize_pinned_unbiased
 /--
-info: 'Hstar.Angelic.QuotientImportance.materialize_pinned_unbiased' depends on axioms: [propext,
+info: 'Hstar.Inference.QuotientImportance.materialize_pinned_unbiased' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Angelic.QuotientImportance.materialize_pinned_unbiased
+#print axioms Hstar.Inference.QuotientImportance.materialize_pinned_unbiased
 /--
-info: @Hstar.Diffusion.PragmaticScaling.update_contracts : ∀ {I : Type u_1} {J : Type u_2} [inst : Fintype J]
-  [inst_1 : Fintype I] [Nonempty J] (A : I → J → ℝ) (prior : I → ℝ) (utterance : J → ℝ) (reference : I) {lo hi d : ℝ},
+info: @Hstar.Inference.RSA.update_contracts : ∀ {I : Type u_1} {J : Type u_2} [inst : Fintype J] [inst_1 : Fintype I]
+  [Nonempty J] (A : I → J → ℝ) (prior : I → ℝ) (utterance : J → ℝ) (reference : I) {lo hi d : ℝ},
   0 < lo →
     (∀ (i : I) (j : J), lo ≤ A i j) →
       (∀ (i : I) (j : J), A i j ≤ hi) →
         ∀ {x y : I → ℝ},
-          Hstar.Diffusion.PragmaticScaling.OscillationBound (fun i => x i - y i) d →
-            Hstar.Diffusion.PragmaticScaling.OscillationBound
+          Hstar.Inference.RSA.OscillationBound (fun i => x i - y i) d →
+            Hstar.Inference.RSA.OscillationBound
               (fun i =>
-                Hstar.Diffusion.PragmaticScaling.update A prior utterance reference x i -
-                  Hstar.Diffusion.PragmaticScaling.update A prior utterance reference y i)
+                Hstar.Inference.RSA.update A prior utterance reference x i -
+                  Hstar.Inference.RSA.update A prior utterance reference y i)
               ((1 - lo / hi) ^ 2 * d)
 -/
 #guard_msgs in
-#check @Hstar.Diffusion.PragmaticScaling.update_contracts
+#check @Hstar.Inference.RSA.update_contracts
 /--
-info: 'Hstar.Diffusion.PragmaticScaling.update_contracts' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Inference.RSA.update_contracts' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Diffusion.PragmaticScaling.update_contracts
+#print axioms Hstar.Inference.RSA.update_contracts
 /--
-info: @Hstar.Diffusion.PragmaticScaling.listener_one_existsUnique_converges : ∀ {W : Type u_1} {U : Type u_2}
-  [inst : Fintype W] [inst_1 : Fintype U] [Nonempty W] [Nonempty U] (A : W → U → ℝ) (prior : W → ℝ) (utterance : U → ℝ)
-  (reference : W),
+info: @Hstar.Inference.RSA.listener_one_existsUnique_converges : ∀ {W : Type u_1} {U : Type u_2} [inst : Fintype W]
+  [inst_1 : Fintype U] [Nonempty W] [Nonempty U] (A : W → U → ℝ) (prior : W → ℝ) (utterance : U → ℝ) (reference : W),
   (∀ (w : W) (u : U), 0 < A w u) →
     (∀ (w : W), 0 < prior w) →
       (∀ (u : U), 0 < utterance u) →
         ∃ L,
-          (∃ x, L = Hstar.Diffusion.PragmaticScaling.scaledListener A x) ∧
-            Function.IsFixedPt (Hstar.Diffusion.PragmaticScaling.listenerStep 1 prior utterance) L ∧
+          (∃ x, L = Hstar.Inference.RSA.scaledListener A x) ∧
+            Function.IsFixedPt (Hstar.Inference.RSA.listenerStep 1 prior utterance) L ∧
               (∀ (y : W → ℝ),
-                  Function.IsFixedPt (Hstar.Diffusion.PragmaticScaling.listenerStep 1 prior utterance)
-                      (Hstar.Diffusion.PragmaticScaling.scaledListener A y) →
-                    Hstar.Diffusion.PragmaticScaling.scaledListener A y = L) ∧
+                  Function.IsFixedPt (Hstar.Inference.RSA.listenerStep 1 prior utterance)
+                      (Hstar.Inference.RSA.scaledListener A y) →
+                    Hstar.Inference.RSA.scaledListener A y = L) ∧
                 ∀ (y : W → ℝ),
                   Filter.Tendsto
                     (fun n =>
-                      (Hstar.Diffusion.PragmaticScaling.listenerStep 1 prior utterance)^[n]
-                        (Hstar.Diffusion.PragmaticScaling.scaledListener A y))
+                      (Hstar.Inference.RSA.listenerStep 1 prior utterance)^[n] (Hstar.Inference.RSA.scaledListener A y))
                     Filter.atTop (nhds L)
 -/
 #guard_msgs in
-#check @Hstar.Diffusion.PragmaticScaling.listener_one_existsUnique_converges
+#check @Hstar.Inference.RSA.listener_one_existsUnique_converges
 /--
-info: 'Hstar.Diffusion.PragmaticScaling.listener_one_existsUnique_converges' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
+info: 'Hstar.Inference.RSA.listener_one_existsUnique_converges' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Diffusion.PragmaticScaling.listener_one_existsUnique_converges
+#print axioms Hstar.Inference.RSA.listener_one_existsUnique_converges
 /--
-info: @Hstar.Diffusion.PragmaticScaling.twoWorld_fixed_points : ∀ {r : ℝ},
+info: @Hstar.Inference.RSA.twoWorld_fixed_points : ∀ {r : ℝ},
   0 < r →
-    have F := Hstar.Diffusion.PragmaticScaling.listenerStep r (fun x => 1) fun x => 1;
-    Function.IsFixedPt F (Hstar.Diffusion.PragmaticScaling.twoWorld 0) ∧
-      Function.IsFixedPt F (Hstar.Diffusion.PragmaticScaling.twoWorld (1 / 2)) ∧
-        Function.IsFixedPt F (Hstar.Diffusion.PragmaticScaling.twoWorld 1) ∧
-          Hstar.Diffusion.PragmaticScaling.twoWorld 0 ≠ Hstar.Diffusion.PragmaticScaling.twoWorld (1 / 2) ∧
-            Hstar.Diffusion.PragmaticScaling.twoWorld (1 / 2) ≠ Hstar.Diffusion.PragmaticScaling.twoWorld 1 ∧
-              Hstar.Diffusion.PragmaticScaling.twoWorld 0 ≠ Hstar.Diffusion.PragmaticScaling.twoWorld 1
+    have F := Hstar.Inference.RSA.listenerStep r (fun x => 1) fun x => 1;
+    Function.IsFixedPt F (Hstar.Inference.RSA.twoWorld 0) ∧
+      Function.IsFixedPt F (Hstar.Inference.RSA.twoWorld (1 / 2)) ∧
+        Function.IsFixedPt F (Hstar.Inference.RSA.twoWorld 1) ∧
+          Hstar.Inference.RSA.twoWorld 0 ≠ Hstar.Inference.RSA.twoWorld (1 / 2) ∧
+            Hstar.Inference.RSA.twoWorld (1 / 2) ≠ Hstar.Inference.RSA.twoWorld 1 ∧
+              Hstar.Inference.RSA.twoWorld 0 ≠ Hstar.Inference.RSA.twoWorld 1
 -/
 #guard_msgs in
-#check @Hstar.Diffusion.PragmaticScaling.twoWorld_fixed_points
+#check @Hstar.Inference.RSA.twoWorld_fixed_points
 /--
-info: 'Hstar.Diffusion.PragmaticScaling.twoWorld_fixed_points' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Inference.RSA.twoWorld_fixed_points' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Diffusion.PragmaticScaling.twoWorld_fixed_points
+#print axioms Hstar.Inference.RSA.twoWorld_fixed_points
 /--
-info: @Hstar.Diffusion.PragmaticScaling.positive_fixed_listener_eq_prior : ∀ {W : Type u_1} {U : Type u_2} [inst : Fintype W]
+info: @Hstar.Inference.RSA.positive_fixed_listener_eq_prior : ∀ {W : Type u_1} {U : Type u_2} [inst : Fintype W]
   [inst_1 : Fintype U] [Nonempty W] [Nonempty U] {r : ℝ},
   1 < r →
     ∀ {prior : W → ℝ} {utterance : U → ℝ} {L : W → U → ℝ},
@@ -5164,73 +5161,66 @@ info: @Hstar.Diffusion.PragmaticScaling.positive_fixed_listener_eq_prior : ∀ {
         (∀ (u : U), 0 < utterance u) →
           (∀ (w : W) (u : U), 0 < L w u) →
             (∀ (u : U), ∑ w, L w u = 1) →
-              Function.IsFixedPt (Hstar.Diffusion.PragmaticScaling.listenerStep r prior utterance) L →
+              Function.IsFixedPt (Hstar.Inference.RSA.listenerStep r prior utterance) L →
                 ∀ (w : W) (u : U), L w u = prior w / ∑ z, prior z
 -/
 #guard_msgs in
-#check @Hstar.Diffusion.PragmaticScaling.positive_fixed_listener_eq_prior
+#check @Hstar.Inference.RSA.positive_fixed_listener_eq_prior
 /--
-info: 'Hstar.Diffusion.PragmaticScaling.positive_fixed_listener_eq_prior' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
+info: 'Hstar.Inference.RSA.positive_fixed_listener_eq_prior' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Diffusion.PragmaticScaling.positive_fixed_listener_eq_prior
+#print axioms Hstar.Inference.RSA.positive_fixed_listener_eq_prior
 /--
-info: @Hstar.Diffusion.PragmaticScaling.connected_support_step_decreases : ∀ {p : ℝ},
+info: @Hstar.Inference.RSA.connected_support_step_decreases : ∀ {p : ℝ},
   0 < p →
     p < 1 →
-      Hstar.Diffusion.PragmaticScaling.listenerStep 1 (fun x => 1) (fun x => 1)
-            (Hstar.Diffusion.PragmaticScaling.threeEdges p) =
-          Hstar.Diffusion.PragmaticScaling.threeEdges (p / (1 + 2 * p)) ∧
+      Hstar.Inference.RSA.listenerStep 1 (fun x => 1) (fun x => 1) (Hstar.Inference.RSA.threeEdges p) =
+          Hstar.Inference.RSA.threeEdges (p / (1 + 2 * p)) ∧
         p / (1 + 2 * p) < p
 -/
 #guard_msgs in
-#check @Hstar.Diffusion.PragmaticScaling.connected_support_step_decreases
+#check @Hstar.Inference.RSA.connected_support_step_decreases
 /--
-info: 'Hstar.Diffusion.PragmaticScaling.connected_support_step_decreases' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
+info: 'Hstar.Inference.RSA.connected_support_step_decreases' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Diffusion.PragmaticScaling.connected_support_step_decreases
+#print axioms Hstar.Inference.RSA.connected_support_step_decreases
 /--
-info: @Hstar.Diffusion.PragmaticScaling.connected_support_loses_edge : ∀ {p : ℝ},
+info: @Hstar.Inference.RSA.connected_support_loses_edge : ∀ {p : ℝ},
   0 < p →
     p < 1 →
       Filter.Tendsto
         (fun n =>
-          (Hstar.Diffusion.PragmaticScaling.listenerStep 1 (fun x => 1) fun x => 1)^[n]
-            (Hstar.Diffusion.PragmaticScaling.threeEdges p) false true)
+          (Hstar.Inference.RSA.listenerStep 1 (fun x => 1) fun x => 1)^[n] (Hstar.Inference.RSA.threeEdges p) false
+            true)
         Filter.atTop (nhds 0)
 -/
 #guard_msgs in
-#check @Hstar.Diffusion.PragmaticScaling.connected_support_loses_edge
+#check @Hstar.Inference.RSA.connected_support_loses_edge
 /--
-info: 'Hstar.Diffusion.PragmaticScaling.connected_support_loses_edge' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
+info: 'Hstar.Inference.RSA.connected_support_loses_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Diffusion.PragmaticScaling.connected_support_loses_edge
+#print axioms Hstar.Inference.RSA.connected_support_loses_edge
 /--
-info: @Hstar.Diffusion.PragmaticScaling.signaling_basins : ∀ {r t : ℝ},
+info: @Hstar.Inference.RSA.signaling_basins : ∀ {r t : ℝ},
   1 < r →
     0 < t →
       t < 1 →
-        have F := Hstar.Diffusion.PragmaticScaling.listenerStep r (fun x => 1) fun x => 1;
-        Filter.Tendsto (fun n => F^[n] (Hstar.Diffusion.PragmaticScaling.twoWorld (t / (1 + t)))) Filter.atTop
-            (nhds (Hstar.Diffusion.PragmaticScaling.twoWorld 0)) ∧
-          Filter.Tendsto (fun n => F^[n] (Hstar.Diffusion.PragmaticScaling.twoWorld (1 - t / (1 + t)))) Filter.atTop
-            (nhds (Hstar.Diffusion.PragmaticScaling.twoWorld 1))
+        have F := Hstar.Inference.RSA.listenerStep r (fun x => 1) fun x => 1;
+        Filter.Tendsto (fun n => F^[n] (Hstar.Inference.RSA.twoWorld (t / (1 + t)))) Filter.atTop
+            (nhds (Hstar.Inference.RSA.twoWorld 0)) ∧
+          Filter.Tendsto (fun n => F^[n] (Hstar.Inference.RSA.twoWorld (1 - t / (1 + t)))) Filter.atTop
+            (nhds (Hstar.Inference.RSA.twoWorld 1))
 -/
 #guard_msgs in
-#check @Hstar.Diffusion.PragmaticScaling.signaling_basins
+#check @Hstar.Inference.RSA.signaling_basins
 /--
-info: 'Hstar.Diffusion.PragmaticScaling.signaling_basins' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Inference.RSA.signaling_basins' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Hstar.Diffusion.PragmaticScaling.signaling_basins
+#print axioms Hstar.Inference.RSA.signaling_basins
 
 /-! ## Locally normalized twists and decision guidance -/
 

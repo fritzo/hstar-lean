@@ -18,7 +18,7 @@ world, has a uniform contraction in the oscillation of log differences.
 open scoped BigOperators
 open Filter Topology
 
-namespace Hstar.Diffusion.PragmaticScaling
+namespace Hstar.Inference.RSA
 
 variable {I J : Type*}
 
@@ -254,4 +254,4 @@ theorem scaling_existsUnique_converges (A : I → J → ℝ) (prior : I → ℝ)
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at close
   exact (bound r).trans_lt close
 
-end Hstar.Diffusion.PragmaticScaling
+end Hstar.Inference.RSA

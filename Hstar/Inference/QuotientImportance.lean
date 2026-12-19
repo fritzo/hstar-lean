@@ -15,7 +15,7 @@ that reduces variance.
 
 open scoped BigOperators
 
-namespace Hstar.Angelic.QuotientImportance
+namespace Hstar.Inference.QuotientImportance
 
 open ReversibleChain (sumFiber sumFiber_mul sum_sumFiber)
 
@@ -169,4 +169,4 @@ theorem materialize_pinned_unbiased (draws : ℕ) (pins : Finset X) (proposal ta
   · simp [h]
   · rw [mul_div_cancel₀ _ (coverage x h)]
 
-end Hstar.Angelic.QuotientImportance
+end Hstar.Inference.QuotientImportance

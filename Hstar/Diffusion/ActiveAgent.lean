@@ -3,7 +3,7 @@ module
 public import Hstar.Angelic.EGraphQuotient
 public import Hstar.Diffusion.NoisyRounds
 public import Hstar.Markov.AdaptiveRefresh
-public import Hstar.Diffusion.PragmaticListener
+public import Hstar.Inference.RSA.Listener
 public import Hstar.Markov.AngelicHybrid
 public import Hstar.Markov.ParallelTempering
 import Hstar.Diffusion.AngelicTempering
@@ -155,10 +155,10 @@ def Law (π : H → ℝ) : Prop := (∀ i, 0 < π i) ∧ ∑ i, π i = 1
 theorem listener (beh : H → Behavior) (ε : ℝ) (cs : List Term) (π : H → ℝ)
     (hπ : Law π) (y : Bool) :
     posterior beh π ε (1 - ε) (probePool cs) y =
-      fun i => PragmaticScaling.scaledListener (fun j z => likelihood beh ε cs z j)
+      fun i => Inference.RSA.scaledListener (fun j z => likelihood beh ε cs z j)
         (fun j => Real.log (π j)) i y := by
   funext i
-  simp only [PragmaticScaling.scaledListener, Real.exp_log (hπ.1 _), likelihood,
+  simp only [Inference.RSA.scaledListener, Real.exp_log (hπ.1 _), likelihood,
     posterior, marginalLik, mul_comm]
 
 /-- One experiment, including both possible posterior transitions. -/
@@ -172,7 +172,7 @@ def Experiment (G : GrammarWeights) (read : α ↪ Term) (q : α → H)
   ∀ y, let next := ctl.learn m cs y
        let v := fun x => score ctl next cs (read x)
        Law (post y) ∧
-       (post y = fun i => PragmaticScaling.scaledListener (fun j z => likelihood beh ε cs z j)
+       (post y = fun i => Inference.RSA.scaledListener (fun j z => likelihood beh ε cs z j)
          (fun j => Real.log (π j)) i y) ∧
        next.Extends m ∧ (∀ x, score ctl m cs (read x) ≤ v x) ∧
        Rejuvenates G read q hq (ctl.schedule π cs y)
