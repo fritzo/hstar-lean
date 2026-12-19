@@ -5254,6 +5254,49 @@ info: 'Hstar.Inference.Sample.listener' depends on axioms: [propext, Classical.c
 #guard_msgs in
 #print axioms Hstar.Inference.Sample.listener
 /--
+info: @Hstar.Inference.Nested.ratio_moment_gap : ∀ {I : Type u_1} [inst : Fintype I] (p f g : I → ℝ) (k : ℕ),
+  ((Hstar.Inference.Nested.mean p fun i => (f i / g i) ^ k) -
+      Hstar.Inference.Nested.mean p fun i => Hstar.Inference.Nested.mean p fun j => (f i / g j) ^ k) =
+    Hstar.Inference.Nested.covariance p (fun i => f i ^ k) fun i => (g i ^ k)⁻¹
+-/
+#guard_msgs in
+#check @Hstar.Inference.Nested.ratio_moment_gap
+/--
+info: 'Hstar.Inference.Nested.ratio_moment_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Nested.ratio_moment_gap
+/--
+info: @Hstar.Inference.Nested.ratio_bias : ∀ {I : Type u_1} [inst : Fintype I] (p f g : I → ℝ),
+  (∀ (i : I), g i ≠ 0) →
+    Hstar.Inference.Nested.mean p g ≠ 0 →
+      (Hstar.Inference.Nested.mean p fun i => f i / g i) -
+          Hstar.Inference.Nested.mean p f / Hstar.Inference.Nested.mean p g =
+        -Hstar.Inference.Nested.covariance p (fun i => f i / g i) g / Hstar.Inference.Nested.mean p g
+-/
+#guard_msgs in
+#check @Hstar.Inference.Nested.ratio_bias
+/--
+info: 'Hstar.Inference.Nested.ratio_bias' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Nested.ratio_bias
+/--
+info: Hstar.Inference.Nested.sharing_both_directions : have w := fun i => if i = true then 1 else 2;
+have f := fun i j => w i / (w i + w j);
+have g := fun i j => w i / (w i + w !j);
+Hstar.Inference.Nested.pairVariance f true = 0 ∧
+  Hstar.Inference.Nested.pairVariance f false = 1 / 72 ∧
+    Hstar.Inference.Nested.pairVariance g false = 1 / 72 ∧ Hstar.Inference.Nested.pairVariance g true = 1 / 36
+-/
+#guard_msgs in
+#check @Hstar.Inference.Nested.sharing_both_directions
+/--
+info: 'Hstar.Inference.Nested.sharing_both_directions' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Nested.sharing_both_directions
+/--
 info: @Hstar.Inference.RSA.update_contracts : ∀ {I : Type u_1} {J : Type u_2} [inst : Fintype J] [inst_1 : Fintype I]
   [Nonempty J] (A : I → J → ℝ) (prior : I → ℝ) (utterance : J → ℝ) (reference : I) {lo hi d : ℝ},
   0 < lo →

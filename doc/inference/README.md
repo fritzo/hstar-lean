@@ -14,12 +14,14 @@ of the term calculus. [Active probing](../active-agent.md) and
   Log odds are stable uniformly in depth at rationality one.
 * [Finite elimination and empirical inputs](exact-inference.md) covers
   nested ratios, shared samples and almost sure convergence.
+* [Shared draws](nested-inference.md) can increase or decrease the variance
+  of a normalized weight.
 
 ## Research questions
 
 1. Can the finite query compiler discover factor scopes automatically?
 2. Which other nested queries admit uniform bounds over reasoning depth?
-3. How does sharing samples between queries affect bias and variance?
+3. When does sharing reduce variance for a given recursive model?
 4. Which guarantees survive resampling and posterior rejuvenation when
    the likelihood itself depends on the particle population?
 
