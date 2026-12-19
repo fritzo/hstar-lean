@@ -5799,6 +5799,100 @@ info: 'Hstar.Inference.Discovery.iid_curve_le' depends on axioms: [propext, Clas
 #guard_msgs in
 #print axioms Hstar.Inference.Discovery.iid_curve_le
 /--
+info: @Hstar.Inference.Nested.smooth_bias : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}
+  {Y Z L E : Ω → ℝ} {C V m : ℝ},
+  MeasureTheory.Integrable Y μ →
+    MeasureTheory.Integrable Z μ →
+      MeasureTheory.Integrable L μ →
+        MeasureTheory.Integrable (fun ω => E ω ^ 2) μ →
+          0 ≤ C →
+            ∫ (ω : Ω), L ω ∂μ = 0 →
+              (∀ᵐ (ω : Ω) ∂μ, |Y ω - Z ω - L ω| ≤ C * E ω ^ 2) →
+                ∫ (ω : Ω), E ω ^ 2 ∂μ ≤ V / m → |∫ (ω : Ω), Y ω ∂μ - ∫ (ω : Ω), Z ω ∂μ| ≤ C * V / m
+-/
+#guard_msgs in
+#check @Hstar.Inference.Nested.smooth_bias
+/--
+info: 'Hstar.Inference.Nested.smooth_bias' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Nested.smooth_bias
+/--
+info: @Hstar.Inference.Nested.ratio_remainder : ∀ {x y u v a : ℝ},
+  0 < a →
+    0 < y →
+      a ≤ v →
+        have r := u - x / y * v;
+        |u / v - x / y - r / y| ≤ (r ^ 2 + (v - y) ^ 2) / (2 * a * y)
+-/
+#guard_msgs in
+#check @Hstar.Inference.Nested.ratio_remainder
+/--
+info: 'Hstar.Inference.Nested.ratio_remainder' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Nested.ratio_remainder
+/--
+info: @Hstar.Inference.Nested.outer_mse : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure μ] {n : ℕ},
+  0 < n →
+    ∀ (X : Fin n → Ω → ℝ) (m t V D : ℝ),
+      (∀ (i : Fin n), MeasureTheory.Integrable (fun ω => X i ω - m) μ) →
+        (∀ (i : Fin n), ∫ (ω : Ω), X i ω - m ∂μ = 0) →
+          (∀ (i j : Fin n), MeasureTheory.Integrable (fun ω => (X i ω - m) * (X j ω - m)) μ) →
+            (∀ (i j : Fin n), ∫ (ω : Ω), (X i ω - m) * (X j ω - m) ∂μ ≤ if i = j then V else D) →
+              ∫ (ω : Ω), ((∑ i, X i ω) / ↑n - t) ^ 2 ∂μ ≤ (m - t) ^ 2 + (V + (↑n - 1) * D) / ↑n
+-/
+#guard_msgs in
+#check @Hstar.Inference.Nested.outer_mse
+/--
+info: 'Hstar.Inference.Nested.outer_mse' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Nested.outer_mse
+/--
+info: @Hstar.Inference.Nested.nested_mse : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure μ] {n : ℕ} (hn : 0 < n) (X : Fin n → Ω → ℝ) (Z L E : Ω → ℝ) {m C U V H : ℝ},
+  0 < m →
+    0 ≤ C →
+      0 ≤ H →
+        (∀ (i : Fin n), MeasureTheory.Integrable (X i) μ) →
+          MeasureTheory.Integrable Z μ →
+            MeasureTheory.Integrable L μ →
+              MeasureTheory.Integrable (fun ω => E ω ^ 2) μ →
+                ∫ (ω : Ω), L ω ∂μ = 0 →
+                  (∀ᵐ (ω : Ω) ∂μ, |X ⟨0, hn⟩ ω - Z ω - L ω| ≤ C * E ω ^ 2) →
+                    ∫ (ω : Ω), E ω ^ 2 ∂μ ≤ U / m →
+                      ∀ (b : ℝ),
+                        (∀ (i : Fin n), ∫ (ω : Ω), X i ω ∂μ = b) →
+                          (∀ (i j : Fin n), MeasureTheory.Integrable (fun ω => (X i ω - b) * (X j ω - b)) μ) →
+                            (∀ (i j : Fin n), ∫ (ω : Ω), (X i ω - b) * (X j ω - b) ∂μ ≤ if i = j then V else H / m) →
+                              ∫ (ω : Ω), ((∑ i, X i ω) / ↑n - ∫ (ω' : Ω), Z ω' ∂μ) ^ 2 ∂μ ≤
+                                Hstar.Inference.Nested.costBound (↑n * m) V H (C * U) m
+-/
+#guard_msgs in
+#check @Hstar.Inference.Nested.nested_mse
+/--
+info: 'Hstar.Inference.Nested.nested_mse' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Nested.nested_mse
+/--
+info: @Hstar.Inference.Nested.optimal_inner : ∀ {W V H B t : ℝ},
+  0 < W →
+    0 ≤ H →
+      0 < t →
+        V * t ^ 3 = W * (H * t + 2 * B ^ 2) →
+          ∀ {m : ℝ}, 0 < m → Hstar.Inference.Nested.costBound W V H B t ≤ Hstar.Inference.Nested.costBound W V H B m
+-/
+#guard_msgs in
+#check @Hstar.Inference.Nested.optimal_inner
+/--
+info: 'Hstar.Inference.Nested.optimal_inner' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Nested.optimal_inner
+/--
 info: @Hstar.Inference.RSA.update_contracts : ∀ {I : Type u_1} {J : Type u_2} [inst : Fintype J] [inst_1 : Fintype I]
   [Nonempty J] (A : I → J → ℝ) (prior : I → ℝ) (utterance : J → ℝ) (reference : I) {lo hi d : ℝ},
   0 < lo →

@@ -23,7 +23,8 @@ of the term calculus. [Active probing](../active-agent.md) and
 * [Finite elimination and empirical inputs](exact-inference.md) covers
   nested ratios, shared samples and almost sure convergence.
 * [Shared draws](nested-inference.md) can increase or decrease the variance
-  of a normalized weight.
+  of a normalized weight. The [budget rule](nested-inference.md#choosing-inner-and-outer-sample-counts)
+  balances outer variance, covariance and inner bias.
 * [Sequential inference](sequential-monte-carlo.md) composes nested
   queries, adaptive systematic resampling and posterior-preserving moves.
 * [Growing discrete supports](discrete-approximation.md) gives fixed-depth

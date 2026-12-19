@@ -17,6 +17,7 @@ and dependents counts modules that import it transitively.
 | 1 | [`Hstar.ForMathlib.Closure`](../Hstar/ForMathlib/Closure.lean) | 1 | The corrected closure construction on a complete lattice |
 | 1 | [`Hstar.Inference.Empirical`](../Hstar/Inference/Empirical.lean) | 3 | Shared empirical weights |
 | 1 | [`Hstar.Inference.MissingMass`](../Hstar/Inference/MissingMass.lean) | 4 | Sharp truncation error and a posterior stopping rule |
+| 1 | [`Hstar.Inference.Nested.Budget`](../Hstar/Inference/Nested/Budget.lean) | 0 | Nested Monte Carlo budgets under shared inner randomness |
 | 1 | [`Hstar.Inference.Nested.Sharing`](../Hstar/Inference/Nested/Sharing.lean) | 0 | Shared and independent ratio estimators |
 | 1 | [`Hstar.Inference.PPL.Elimination`](../Hstar/Inference/PPL/Elimination.lean) | 2 | Elimination for nested finite sums and ratios |
 | 1 | [`Hstar.Inference.RSA.Scaling`](../Hstar/Inference/RSA/Scaling.lean) | 7 | Positive matrix scaling for Rational Speech Acts |

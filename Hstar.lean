@@ -363,6 +363,7 @@ public import Hstar.Inference.Discovery.Routes
 public import Hstar.Inference.Discrete
 public import Hstar.Inference.Empirical
 public import Hstar.Inference.MissingMass
+public import Hstar.Inference.Nested.Budget
 public import Hstar.Inference.Nested.Sharing
 public import Hstar.Inference.PPL.Elimination
 public import Hstar.Inference.QuotientImportance
