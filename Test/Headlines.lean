@@ -6151,6 +6151,99 @@ info: 'Hstar.Inference.SMC.Growing.flat_obstruction' depends on axioms: [propext
 #guard_msgs in
 #print axioms Hstar.Inference.SMC.Growing.flat_obstruction
 /--
+info: @Hstar.Inference.SMC.Growing.empirical_error : ∀ {I : Type u_1} {p q l g f : I → ℝ} {e η : ℝ},
+  Hstar.Inference.SMC.Growing.Measure p →
+    Hstar.Inference.SMC.Growing.Measure q →
+      Hstar.Inference.SMC.Growing.Test l →
+        Hstar.Inference.SMC.Growing.Test g →
+          0 < Hstar.Inference.SMC.Growing.mass p l →
+            0 < Hstar.Inference.SMC.Growing.mass q g →
+              Hstar.Inference.SMC.Growing.Close p q e →
+                (Hstar.Inference.SMC.Growing.mass q fun i => |l i - g i|) ≤ η →
+                  Hstar.Inference.SMC.Growing.Test f →
+                    |Hstar.Inference.SMC.Growing.bayes p l f - Hstar.Inference.SMC.Growing.bayes q g f| ≤
+                      (e + η) / Hstar.Inference.SMC.Growing.mass q g
+-/
+#guard_msgs in
+#check @Hstar.Inference.SMC.Growing.empirical_error
+/--
+info: 'Hstar.Inference.SMC.Growing.empirical_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.SMC.Growing.empirical_error
+/--
+info: @Hstar.Inference.SMC.Growing.refresh_contracts : ∀ {I : Type u_1} (a : ℝ) (R : (I → ℝ) → ℝ) (T : (I → ℝ) → I → ℝ),
+  (∀ (f : I → ℝ), Hstar.Inference.SMC.Growing.Test f → Hstar.Inference.SMC.Growing.Test (T f)) →
+    Hstar.Inference.SMC.Growing.Contracts (fun f i => a * R f + (1 - a) * T f i) (1 - a)
+-/
+#guard_msgs in
+#check @Hstar.Inference.SMC.Growing.refresh_contracts
+/--
+info: 'Hstar.Inference.SMC.Growing.refresh_contracts' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.SMC.Growing.refresh_contracts
+/--
+info: @Hstar.Inference.SMC.Growing.Contracts.iterate : ∀ {I : Type u_1} {d : ℝ} {K : (I → ℝ) → I → ℝ},
+  Hstar.Inference.SMC.Growing.Contracts K d →
+    (∀ (a b : ℝ) (f : I → ℝ) (i : I), K (fun j => a + b * f j) i = a + b * K f i) →
+      ∀ (n : ℕ), Hstar.Inference.SMC.Growing.Contracts K^[n] (d ^ n)
+-/
+#guard_msgs in
+#check @Hstar.Inference.SMC.Growing.Contracts.iterate
+/--
+info: 'Hstar.Inference.SMC.Growing.Contracts.iterate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.SMC.Growing.Contracts.iterate
+/--
+info: @Hstar.Inference.SMC.Growing.contracted_error : ∀ {I : Type u_1} {p q l g f : I → ℝ} {d e η : ℝ} {K : (I → ℝ) → I → ℝ},
+  Hstar.Inference.SMC.Growing.Measure p →
+    Hstar.Inference.SMC.Growing.Measure q →
+      Hstar.Inference.SMC.Growing.Test l →
+        Hstar.Inference.SMC.Growing.Test g →
+          0 < Hstar.Inference.SMC.Growing.mass p l →
+            0 < Hstar.Inference.SMC.Growing.mass q g →
+              Hstar.Inference.SMC.Growing.Close p q e →
+                (Hstar.Inference.SMC.Growing.mass q fun i => |l i - g i|) ≤ η →
+                  0 ≤ d →
+                    Hstar.Inference.SMC.Growing.Contracts K d →
+                      (∀ (f : I → ℝ),
+                          Hstar.Inference.SMC.Growing.Test f →
+                            Hstar.Inference.SMC.Growing.bayes p l (K f) = Hstar.Inference.SMC.Growing.bayes p l f) →
+                        Hstar.Inference.SMC.Growing.Test f →
+                          |Hstar.Inference.SMC.Growing.bayes p l f - Hstar.Inference.SMC.Growing.bayes q g (K f)| ≤
+                            d * (e + η) / Hstar.Inference.SMC.Growing.mass q g
+-/
+#guard_msgs in
+#check @Hstar.Inference.SMC.Growing.contracted_error
+/--
+info: 'Hstar.Inference.SMC.Growing.contracted_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.SMC.Growing.contracted_error
+/--
+info: @Hstar.Inference.SMC.Growing.Track.uniform : ∀ {I : Type u_1} {e : ℝ} {P Q L G : ℕ → I → ℝ} {init : ℝ}
+  {score rounding c : ℕ → ℝ} {T : ℕ → (I → ℝ) → I → ℝ},
+  Hstar.Inference.SMC.Growing.Track P Q L G init score rounding T →
+    init ≤ e →
+      (∀ (k : ℕ), 0 ≤ c k) →
+        (∀ (k : ℕ), Hstar.Inference.SMC.Growing.Contracts (T k) (c k)) →
+          (∀ (k : ℕ) (f : I → ℝ),
+              Hstar.Inference.SMC.Growing.Test f →
+                Hstar.Inference.SMC.Growing.bayes (P k) (L k) (T k f) =
+                  Hstar.Inference.SMC.Growing.bayes (P k) (L k) f) →
+            (∀ (k : ℕ), c k * (e + score k) ≤ (e - rounding k) * Hstar.Inference.SMC.Growing.mass (Q k) (G k)) →
+              ∀ (k : ℕ), Hstar.Inference.SMC.Growing.Close (P k) (Q k) e
+-/
+#guard_msgs in
+#check @Hstar.Inference.SMC.Growing.Track.uniform
+/--
+info: 'Hstar.Inference.SMC.Growing.Track.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.SMC.Growing.Track.uniform
+/--
 info: @Hstar.Inference.RSA.update_contracts : ∀ {I : Type u_1} {J : Type u_2} [inst : Fintype J] [inst_1 : Fintype I]
   [Nonempty J] (A : I → J → ℝ) (prior : I → ℝ) (utterance : J → ℝ) (reference : I) {lo hi d : ℝ},
   0 < lo →

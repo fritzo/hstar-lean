@@ -30,6 +30,8 @@ of the term calculus. [Active probing](../active-agent.md) and
   queries, adaptive systematic resampling and posterior-preserving moves.
   [Growing caches](sequential-monte-carlo.md#growth-on-a-fixed-discrete-space)
   admit a pathwise error recurrence and a mass-sensitive rounding bound.
+  A [rejuvenation criterion](sequential-monte-carlo.md#tuning-rejuvenation-for-a-fixed-tolerance)
+  gives a sufficient condition for uniform accuracy over time.
 * [Growing discrete supports](discrete-approximation.md) gives fixed-depth
   convergence at every positive rationality on countable spaces.
 
@@ -38,7 +40,8 @@ of the term calculus. [Active probing](../active-agent.md) and
 1. Can the finite query compiler discover factor scopes automatically?
 2. Which other nested queries admit uniform bounds over reasoning depth?
 3. When does sharing reduce variance for a given recursive model?
-4. Can sequential error be controlled uniformly over observation count?
+4. Can a measurable stationarity defect replace exact posterior invariance
+   in the uniform sequential bound?
 5. Can independent random moves on growing supports match the systematic
    rounding guarantee at equal cost?
 

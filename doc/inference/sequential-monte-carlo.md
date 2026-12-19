@@ -112,3 +112,48 @@ would need their own error analysis.
 lake build Hstar.Inference.SMC.Rounding
 lake env leanchecker --fresh Hstar.Inference.SMC.Rounding
 ```
+
+## Tuning rejuvenation for a fixed tolerance
+
+[Track.uniform](../../Hstar/Inference/SMC/Stability.lean) gives a
+sufficient condition for keeping the same tolerance \(e\) at **all**
+observation counts. It needs stronger kernel assumptions than the
+fixed-horizon theorem.
+
+Suppose the current error is at most \(e\). Let the computed approximate
+evidence be \(\widehat Z=\sum_i q_i g_i>0\). The reference evidence
+must be positive too. Let \(\eta\) bound the population-weighted
+likelihood error and \(r\) bound integration error for the entire move.
+Require that the transition preserve the **reference posterior** and
+send every unit interval test into an interval of length at most \(c\).
+Then the next error is at most
+\[
+ c(e+\eta)/\widehat Z+r.
+\]
+Check the inequality
+\[
+ c(e+\eta)\le(e-r)\widehat Z
+\]
+at every observation. A low evidence observation can require additional
+mixing. If rounding already uses the whole tolerance, improve the
+population representation before spending more on mixing.
+
+For example, suppose \(e=0.02, r=0.005, \eta=0.01\) and
+\(\widehat Z=0.25\). The required coefficient is at most 0.125.
+For a kernel with coefficient 0.8, nine moves give approximately
+0.134 and ten give approximately 0.107. Ten suffice if the same
+integration error budget holds for the ten-move implementation.
+
+`refresh_contracts` gives coefficient \(1-a\) for a mixture containing
+a state-independent refresh of probability \(a\). `Contracts.iterate`
+raises a coefficient to the power of the move count for a kernel
+acting affinely on tests. Verify stationarity separately. A global
+proposal that discovers useful states can still bias the posterior.
+A kernel confined to an empirical cache need not mix the reference
+posterior at all. If only empirical invariance is known, use the
+fixed-horizon recurrence above.
+
+```sh
+lake build Hstar.Inference.SMC.Stability
+lake env leanchecker --fresh Hstar.Inference.SMC.Stability
+```

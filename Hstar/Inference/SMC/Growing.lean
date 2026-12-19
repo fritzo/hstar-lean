@@ -39,7 +39,7 @@ variable {p q l g f : I → ℝ} {e η : ℝ}
 theorem Test.mul (hl : Test l) (hf : Test f) : Test (l * f) := fun i =>
   ⟨mul_nonneg (hl i).1 (hf i).1, (mul_le_of_le_one_right (hl i).1 (hf i).2).trans (hl i).2⟩
 
-private theorem Measure.weight (hp : Measure p) (hf : Test f) :
+theorem Measure.weight (hp : Measure p) (hf : Test f) :
     Summable fun i => p i * f i :=
   Summable.of_nonneg_of_le (fun i => mul_nonneg (hp.pos i) (hf i).1)
     (fun i => mul_le_of_le_one_right (hp.pos i) (hf i).2) hp.sum
@@ -99,6 +99,21 @@ theorem bayes_error (hp : Measure p) (hq : Measure q) (hl : Test l) (hg : Test g
   refine normalize_error zp zq (hq.test_le hg hf) (weight_error hq hl hg close err hf) ?_
   rw [← hp.complement hl hf, ← hq.complement hg hf]
   exact weight_error hq hl hg close err hc
+
+/-- The same conditioning estimate with the computable approximate
+evidence as denominator and the same approximate score weighting. -/
+theorem empirical_error (hp : Measure p) (hq : Measure q) (hl : Test l) (hg : Test g)
+    (zp : 0 < mass p l) (zq : 0 < mass q g) (close : Close p q e)
+    (err : mass q (fun i => |l i - g i|) ≤ η) (hf : Test f) :
+    |bayes p l f - bayes q g f| ≤ (e + η) / mass q g := by
+  have hc : Test (1 - f) := fun i =>
+    ⟨sub_nonneg.mpr (hf i).2, sub_le_self _ (hf i).1⟩
+  rw [abs_sub_comm]
+  refine normalize_error zq zp (hp.test_le hl hf) ?_ ?_
+  · rw [abs_sub_comm]
+    exact weight_error hq hl hg close err hf
+  · rw [← hp.complement hl hf, ← hq.complement hg hf, abs_sub_comm]
+    exact weight_error hq hl hg close err hc
 
 /-- Initialize a growing filter from a normalized finite restriction.
 The test identity permits any representation of that cache. -/

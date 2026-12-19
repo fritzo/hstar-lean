@@ -16,10 +16,10 @@ and dependents counts modules that import it transitively.
 | 1 | [`Hstar.Diffusion.Quadratic.TwoOpCriticalSurface`](../Hstar/Diffusion/Quadratic/TwoOpCriticalSurface.lean) | 1 | Two-operation toy critical surface: left-erasing `app` and absorbing `join` |
 | 1 | [`Hstar.ForMathlib.Closure`](../Hstar/ForMathlib/Closure.lean) | 1 | The corrected closure construction on a complete lattice |
 | 1 | [`Hstar.Inference.Empirical`](../Hstar/Inference/Empirical.lean) | 4 | Shared empirical weights |
-| 1 | [`Hstar.Inference.MissingMass`](../Hstar/Inference/MissingMass.lean) | 7 | Sharp truncation error and a posterior stopping rule |
+| 1 | [`Hstar.Inference.MissingMass`](../Hstar/Inference/MissingMass.lean) | 8 | Sharp truncation error and a posterior stopping rule |
 | 1 | [`Hstar.Inference.Nested.Budget`](../Hstar/Inference/Nested/Budget.lean) | 0 | Nested Monte Carlo budgets under shared inner randomness |
 | 1 | [`Hstar.Inference.Nested.Sharing`](../Hstar/Inference/Nested/Sharing.lean) | 0 | Shared and independent ratio estimators |
-| 1 | [`Hstar.Inference.PPL.Elimination`](../Hstar/Inference/PPL/Elimination.lean) | 4 | Elimination for nested finite sums and ratios |
+| 1 | [`Hstar.Inference.PPL.Elimination`](../Hstar/Inference/PPL/Elimination.lean) | 5 | Elimination for nested finite sums and ratios |
 | 1 | [`Hstar.Inference.RSA.Scaling`](../Hstar/Inference/RSA/Scaling.lean) | 9 | Positive matrix scaling for Rational Speech Acts |
 | 1 | [`Hstar.Markov.OracleSchedule`](../Hstar/Markov/OracleSchedule.lean) | 21 | Costed oracle calls and periodic motion |
 | 1 | [`Hstar.Markov.Quotient`](../Hstar/Markov/Quotient.lean) | 87 | Finite reversible chains and their quotients |
@@ -38,7 +38,7 @@ and dependents counts modules that import it transitively.
 | 2 | [`Hstar.Inference.Discovery.Quotient`](../Hstar/Inference/Discovery/Quotient.lean) | 0 | Discovery and delayed equality merges on discrete spaces |
 | 2 | [`Hstar.Inference.QuotientImportance`](../Hstar/Inference/QuotientImportance.lean) | 2 | Finite importance sampling on equivalence classes |
 | 2 | [`Hstar.Inference.RSA.Listener`](../Hstar/Inference/RSA/Listener.lean) | 8 | Rational Speech Acts on finite supports |
-| 2 | [`Hstar.Inference.SMC.Sequential`](../Hstar/Inference/SMC/Sequential.lean) | 2 | Sequential reweighting with nested queries and systematic resampling |
+| 2 | [`Hstar.Inference.SMC.Sequential`](../Hstar/Inference/SMC/Sequential.lean) | 3 | Sequential reweighting with nested queries and systematic resampling |
 | 2 | [`Hstar.Markov.Constants`](../Hstar/Markov/Constants.lean) | 79 | Variational constants of finite reversible quotients |
 | 2 | [`Hstar.Markov.Hitting`](../Hstar/Markov/Hitting.lean) | 81 | Hitting-time equations on reversible quotients |
 | 2 | [`Hstar.Observation`](../Hstar/Observation.lean) | 588 | Finite head observations |
@@ -55,7 +55,7 @@ and dependents counts modules that import it transitively.
 | 3 | [`Hstar.Inference.Discovery.Routes`](../Hstar/Inference/Discovery/Routes.lean) | 0 | Discovery by a global draw followed by local moves |
 | 3 | [`Hstar.Inference.Discrete`](../Hstar/Inference/Discrete.lean) | 2 | Nested conditioning on discrete spaces |
 | 3 | [`Hstar.Inference.RSA.Stability`](../Hstar/Inference/RSA/Stability.lean) | 3 | Stability of recursive listeners under changes of both priors |
-| 3 | [`Hstar.Inference.SMC.Growing`](../Hstar/Inference/SMC/Growing.lean) | 1 | Sequential error with growing finite approximations |
+| 3 | [`Hstar.Inference.SMC.Growing`](../Hstar/Inference/SMC/Growing.lean) | 2 | Sequential error with growing finite approximations |
 | 3 | [`Hstar.Markov.Comparison`](../Hstar/Markov/Comparison.lean) | 76 | Comparison of finite reversible chains |
 | 3 | [`Hstar.Markov.Resistance`](../Hstar/Markov/Resistance.lean) | 18 | Capacity and effective resistance of finite reversible chains |
 | 3 | [`Hstar.Markov.Search`](../Hstar/Markov/Search.lean) | 62 | From mutation witnesses to finite search bounds |
@@ -71,6 +71,7 @@ and dependents counts modules that import it transitively.
 | 4 | [`Hstar.Inference.RSA.OrderOfLimits`](../Hstar/Inference/RSA/OrderOfLimits.lean) | 0 | Noncommuting limits for symmetric listeners |
 | 4 | [`Hstar.Inference.RSA.Truncation`](../Hstar/Inference/RSA/Truncation.lean) | 1 | Uniform log odds bounds after deleting worlds and utterances |
 | 4 | [`Hstar.Inference.SMC.Rounding`](../Hstar/Inference/SMC/Rounding.lean) | 0 | Tail-sensitive systematic resampling on expanding caches |
+| 4 | [`Hstar.Inference.SMC.Stability`](../Hstar/Inference/SMC/Stability.lean) | 0 | Maintaining an error tolerance over repeated observations |
 | 4 | [`Hstar.Inference.SharedSupport`](../Hstar/Inference/SharedSupport.lean) | 0 | Almost sure limits with shared empirical supports |
 | 4 | [`Hstar.Markov.HittingBudget`](../Hstar/Markov/HittingBudget.lean) | 9 | Finite-horizon hitting from stationary mass and witnessed paths |
 | 4 | [`Hstar.Markov.PathCapacity`](../Hstar/Markov/PathCapacity.lean) | 8 | Resistance of witnessed paths |
