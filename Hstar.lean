@@ -358,6 +358,7 @@ public import Hstar.Hereditary.VariableRepair
 public import Hstar.IgnoredMasks
 public import Hstar.Inference.Discrete
 public import Hstar.Inference.Empirical
+public import Hstar.Inference.MissingMass
 public import Hstar.Inference.Nested.Sharing
 public import Hstar.Inference.PPL.Elimination
 public import Hstar.Inference.QuotientImportance

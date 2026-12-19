@@ -5505,6 +5505,57 @@ info: 'Hstar.Inference.RSA.noncommuting_limits' depends on axioms: [propext, Cla
 #guard_msgs in
 #print axioms Hstar.Inference.RSA.noncommuting_limits
 /--
+info: @Hstar.Inference.truncation_sharp : ∀ {I : Type u_1} {w : I → ℝ} {s : Finset I},
+  Summable w →
+    (∀ (i : I), 0 ≤ w i) →
+      0 < ∑ i ∈ s, w i →
+        IsGreatest
+          {e |
+            ∃ f, (∀ (i : I), f i ∈ Set.Icc 0 1) ∧ e = |Hstar.Inference.fullMean w f - Hstar.Inference.cacheMean s w f|}
+          (Hstar.Inference.missing w s / ∑' (i : I), w i)
+-/
+#guard_msgs in
+#check @Hstar.Inference.truncation_sharp
+/--
+info: 'Hstar.Inference.truncation_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.truncation_sharp
+/--
+info: @Hstar.Inference.posterior_certificate : ∀ {I : Type u_1} {w f : I → ℝ} {s : Finset I},
+  Summable w →
+    (∀ (i : I), 0 ≤ w i) →
+      0 < ∑ i ∈ s, w i →
+        (∀ (i : I), f i ∈ Set.Icc 0 1) →
+          ∀ {B : ℝ},
+            Hstar.Inference.missing w s ≤ B →
+              |Hstar.Inference.fullMean w f - Hstar.Inference.cacheMean s w f| ≤ B / (∑ i ∈ s, w i + B)
+-/
+#guard_msgs in
+#check @Hstar.Inference.posterior_certificate
+/--
+info: 'Hstar.Inference.posterior_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.posterior_certificate
+/--
+info: @Hstar.Inference.posterior_stop : ∀ {I : Type u_1} {w f : I → ℝ} {s : Finset I},
+  Summable w →
+    (∀ (i : I), 0 ≤ w i) →
+      0 < ∑ i ∈ s, w i →
+        (∀ (i : I), f i ∈ Set.Icc 0 1) →
+          ∀ {B ε : ℝ},
+            Hstar.Inference.missing w s ≤ B →
+              (1 - ε) * B ≤ ε * ∑ i ∈ s, w i → |Hstar.Inference.fullMean w f - Hstar.Inference.cacheMean s w f| ≤ ε
+-/
+#guard_msgs in
+#check @Hstar.Inference.posterior_stop
+/--
+info: 'Hstar.Inference.posterior_stop' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.posterior_stop
+/--
 info: @Hstar.Inference.RSA.update_contracts : ∀ {I : Type u_1} {J : Type u_2} [inst : Fintype J] [inst_1 : Fintype I]
   [Nonempty J] (A : I → J → ℝ) (prior : I → ℝ) (utterance : J → ℝ) (reference : I) {lo hi d : ℝ},
   0 < lo →
