@@ -5957,6 +5957,200 @@ info: 'Hstar.Inference.RSA.discrete_uniform' depends on axioms: [propext, Classi
 #guard_msgs in
 #print axioms Hstar.Inference.RSA.discrete_uniform
 /--
+info: @Hstar.Inference.SMC.Growing.bayes_error : ∀ {I : Type u_1} {p q l g f : I → ℝ} {e η : ℝ},
+  Hstar.Inference.SMC.Growing.Measure p →
+    Hstar.Inference.SMC.Growing.Measure q →
+      Hstar.Inference.SMC.Growing.Test l →
+        Hstar.Inference.SMC.Growing.Test g →
+          0 < Hstar.Inference.SMC.Growing.mass p l →
+            0 < Hstar.Inference.SMC.Growing.mass q g →
+              Hstar.Inference.SMC.Growing.Close p q e →
+                (Hstar.Inference.SMC.Growing.mass q fun i => |l i - g i|) ≤ η →
+                  Hstar.Inference.SMC.Growing.Test f →
+                    |Hstar.Inference.SMC.Growing.bayes p l f - Hstar.Inference.SMC.Growing.bayes q g f| ≤
+                      (e + η) / Hstar.Inference.SMC.Growing.mass p l
+-/
+#guard_msgs in
+#check @Hstar.Inference.SMC.Growing.bayes_error
+/--
+info: 'Hstar.Inference.SMC.Growing.bayes_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.SMC.Growing.bayes_error
+/--
+info: @Hstar.Inference.SMC.Growing.cache_initial : ∀ {I : Type u_1} {p q : I → ℝ},
+  Hstar.Inference.SMC.Growing.Measure p →
+    ∑' (i : I), p i = 1 →
+      ∀ (s : Finset I),
+        0 < ∑ i ∈ s, p i →
+          (∀ (f : I → ℝ),
+              Hstar.Inference.SMC.Growing.Test f →
+                Hstar.Inference.SMC.Growing.mass q f = Hstar.Inference.cacheMean s p f) →
+            Hstar.Inference.SMC.Growing.Close p q (Hstar.Inference.missing p s)
+-/
+#guard_msgs in
+#check @Hstar.Inference.SMC.Growing.cache_initial
+/--
+info: 'Hstar.Inference.SMC.Growing.cache_initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.SMC.Growing.cache_initial
+/--
+info: @Hstar.Inference.SMC.Growing.step_error : ∀ {I : Type u_1} {p q l g : I → ℝ} {e η : ℝ} {p' q' : I → ℝ} {r : ℝ},
+  Hstar.Inference.SMC.Growing.Measure p →
+    Hstar.Inference.SMC.Growing.Measure q →
+      Hstar.Inference.SMC.Growing.Test l →
+        Hstar.Inference.SMC.Growing.Test g →
+          0 < Hstar.Inference.SMC.Growing.mass p l →
+            0 < Hstar.Inference.SMC.Growing.mass q g →
+              Hstar.Inference.SMC.Growing.Close p q e →
+                (Hstar.Inference.SMC.Growing.mass q fun i => |l i - g i|) ≤ η →
+                  (∀ (f : I → ℝ),
+                      Hstar.Inference.SMC.Growing.Test f →
+                        Hstar.Inference.SMC.Growing.mass p' f = Hstar.Inference.SMC.Growing.bayes p l f) →
+                    ∀ (K : (I → ℝ) → I → ℝ),
+                      (∀ (f : I → ℝ), Hstar.Inference.SMC.Growing.Test f → Hstar.Inference.SMC.Growing.Test (K f)) →
+                        ((∀ (f : I → ℝ),
+                              Hstar.Inference.SMC.Growing.Test f →
+                                Hstar.Inference.SMC.Growing.bayes p l (K f) = Hstar.Inference.SMC.Growing.bayes p l f) ∨
+                            ∀ (f : I → ℝ),
+                              Hstar.Inference.SMC.Growing.Test f →
+                                Hstar.Inference.SMC.Growing.bayes q g (K f) = Hstar.Inference.SMC.Growing.bayes q g f) →
+                          (∀ (f : I → ℝ),
+                              Hstar.Inference.SMC.Growing.Test f →
+                                |Hstar.Inference.SMC.Growing.bayes q g (K f) - Hstar.Inference.SMC.Growing.mass q' f| ≤
+                                  r) →
+                            Hstar.Inference.SMC.Growing.Close p' q' ((e + η) / Hstar.Inference.SMC.Growing.mass p l + r)
+-/
+#guard_msgs in
+#check @Hstar.Inference.SMC.Growing.step_error
+/--
+info: 'Hstar.Inference.SMC.Growing.step_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.SMC.Growing.step_error
+/--
+info: @Hstar.Inference.SMC.Growing.Track.bound : ∀ {I : Type u_1} {P Q L G : ℕ → I → ℝ} {init : ℝ} {score rounding : ℕ → ℝ}
+  {K : ℕ → (I → ℝ) → I → ℝ},
+  Hstar.Inference.SMC.Growing.Track P Q L G init score rounding K →
+    ∀ (k : ℕ),
+      Hstar.Inference.SMC.Growing.Close (P k) (Q k)
+        (Hstar.Inference.SMC.Growing.budget init (fun j => Hstar.Inference.SMC.Growing.mass (P j) (L j)) score rounding
+          k)
+-/
+#guard_msgs in
+#check @Hstar.Inference.SMC.Growing.Track.bound
+/--
+info: 'Hstar.Inference.SMC.Growing.Track.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.SMC.Growing.Track.bound
+/--
+info: @Hstar.Inference.SMC.Growing.growing_limit : ∀ {I : Type u_1} {P L : ℕ → I → ℝ} {Q G : ℕ → ℕ → I → ℝ} {init : ℕ → ℝ}
+  {score rounding : ℕ → ℕ → ℝ} {K : ℕ → ℕ → (I → ℝ) → I → ℝ},
+  (∀ᶠ (n : ℕ) in Filter.atTop,
+      Hstar.Inference.SMC.Growing.Track P (Q n) L (G n) (init n) (score n) (rounding n) (K n)) →
+    Filter.Tendsto init Filter.atTop (nhds 0) →
+      (∀ (k : ℕ), Filter.Tendsto (fun n => score n k) Filter.atTop (nhds 0)) →
+        (∀ (k : ℕ), Filter.Tendsto (fun n => rounding n k) Filter.atTop (nhds 0)) →
+          ∀ (k : ℕ) (F : ℕ → I → ℝ),
+            (∀ (n : ℕ), Hstar.Inference.SMC.Growing.Test (F n)) →
+              Filter.Tendsto
+                (fun n => Hstar.Inference.SMC.Growing.mass (P k) (F n) - Hstar.Inference.SMC.Growing.mass (Q n k) (F n))
+                Filter.atTop (nhds 0)
+-/
+#guard_msgs in
+#check @Hstar.Inference.SMC.Growing.growing_limit
+/--
+info: 'Hstar.Inference.SMC.Growing.growing_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.SMC.Growing.growing_limit
+/--
+info: @Hstar.Inference.SMC.Growing.systematic_sum : ∀ {J : Type u_1} [inst : Fintype J] [inst_1 : LinearOrder J] {n : ℕ}
+  {x : J → ℝ}, 0 < n → ∀ (s : ℝ), ∑ j, x j = 1 → ∑ j, Hstar.Inference.SMC.systematic n s x j = 1
+-/
+#guard_msgs in
+#check @Hstar.Inference.SMC.Growing.systematic_sum
+/--
+info: 'Hstar.Inference.SMC.Growing.systematic_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.SMC.Growing.systematic_sum
+/--
+info: @Hstar.Inference.SMC.Growing.systematic_tail : ∀ {J : Type u_1} [inst : Fintype J] [inst_1 : LinearOrder J] {n : ℕ}
+  {x : J → ℝ},
+  0 < n →
+    ∀ (s : ℝ),
+      (∀ (j : J), 0 ≤ x j) →
+        ∑ j, x j = 1 →
+          ∀ (f : J → ℝ),
+            Hstar.Inference.SMC.Growing.Test f →
+              |∑ j, x j * f j - ∑ j, Hstar.Inference.SMC.systematic n s x j * f j| ≤ ∑ j, min (x j) (1 / ↑n)
+-/
+#guard_msgs in
+#check @Hstar.Inference.SMC.Growing.systematic_tail
+/--
+info: 'Hstar.Inference.SMC.Growing.systematic_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.SMC.Growing.systematic_tail
+/--
+info: @Hstar.Inference.SMC.Growing.rounding_rate : ∀ {J : Type u_1} [inst : Fintype J] {n : ℕ} {x : J → ℝ},
+  0 < n → (∀ (j : J), 0 ≤ x j) → ∀ {b : ℝ}, b ∈ Set.Icc 0 1 → ∑ j, min (x j) (1 / ↑n) ≤ (∑ j, x j ^ (1 - b)) / ↑n ^ b
+-/
+#guard_msgs in
+#check @Hstar.Inference.SMC.Growing.rounding_rate
+/--
+info: 'Hstar.Inference.SMC.Growing.rounding_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.SMC.Growing.rounding_rate
+/--
+info: @Hstar.Inference.SMC.Growing.rounded_move : ∀ {J : Type u_1} [inst : Fintype J] [inst_1 : LinearOrder J] {n : ℕ}
+  {x : J → ℝ} {I : Type u_2} {q g q' : I → ℝ} (K : (I → ℝ) → I → ℝ),
+  0 < n →
+    ∀ (s : ℝ),
+      (∀ (j : J), 0 ≤ x j) →
+        ∑ j, x j = 1 →
+          ∀ (pull : (I → ℝ) → J → ℝ),
+            (∀ (f : I → ℝ), Hstar.Inference.SMC.Growing.Test f → Hstar.Inference.SMC.Growing.Test (pull f)) →
+              (∀ (f : I → ℝ),
+                  Hstar.Inference.SMC.Growing.Test f →
+                    Hstar.Inference.SMC.Growing.bayes q g (K f) = ∑ j, x j * pull f j) →
+                (∀ (f : I → ℝ),
+                    Hstar.Inference.SMC.Growing.Test f →
+                      Hstar.Inference.SMC.Growing.mass q' f = ∑ j, Hstar.Inference.SMC.systematic n s x j * pull f j) →
+                  ∀ (f : I → ℝ),
+                    Hstar.Inference.SMC.Growing.Test f →
+                      |Hstar.Inference.SMC.Growing.bayes q g (K f) - Hstar.Inference.SMC.Growing.mass q' f| ≤
+                        ∑ j, min (x j) (1 / ↑n)
+-/
+#guard_msgs in
+#check @Hstar.Inference.SMC.Growing.rounded_move
+/--
+info: 'Hstar.Inference.SMC.Growing.rounded_move' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.SMC.Growing.rounded_move
+/--
+info: @Hstar.Inference.SMC.Growing.flat_obstruction : ∀ {J : Type u_1} [inst : Fintype J] {n : ℕ},
+  0 < n →
+    Fintype.card J = 2 * n →
+      ∀ (s : Finset J),
+        s.card ≤ n →
+          ∀ (y : J → ℝ),
+            (∀ j ∉ s, y j = 0) →
+              ∃ f, Hstar.Inference.SMC.Growing.Test f ∧ 1 / 2 ≤ ∑ j, 1 / ↑(Fintype.card J) * f j - ∑ j, y j * f j
+-/
+#guard_msgs in
+#check @Hstar.Inference.SMC.Growing.flat_obstruction
+/--
+info: 'Hstar.Inference.SMC.Growing.flat_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.SMC.Growing.flat_obstruction
+/--
 info: @Hstar.Inference.RSA.update_contracts : ∀ {I : Type u_1} {J : Type u_2} [inst : Fintype J] [inst_1 : Fintype I]
   [Nonempty J] (A : I → J → ℝ) (prior : I → ℝ) (utterance : J → ℝ) (reference : I) {lo hi d : ℝ},
   0 < lo →

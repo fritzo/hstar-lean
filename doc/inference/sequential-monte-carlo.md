@@ -45,3 +45,70 @@ uniform over observation count need separate arguments.
 lake build Hstar.Inference.SMC.Sequential
 lake env leanchecker --fresh Hstar.Inference.SMC.Sequential
 ```
+
+## Growth on a fixed discrete space
+
+[Growing.Track.bound](../../Hstar/Inference/SMC/Growing.lean) gives a
+pathwise error budget. Use a single ambient space and zero-extend the
+approximate populations. Let \(e_k\) bound all expectation errors for
+tests in \([0,1]\). For probability laws this bounds total variation.
+At one observation let
+
+* \(p,q\) be the reference and approximate populations before conditioning,
+* \(l,g\) be their respective likelihoods in \([0,1]\),
+* \(Z_k=\sum_i p_i l_i>0\) with positive approximate evidence too,
+* \(\eta_k\ge\sum_i q_i|l_i-g_i|\) bound the score error,
+* \(r_k\) bound integration error introduced by rounding or sampling
+  the transition output.
+
+Then
+\[
+ e_{k+1}=(e_k+\eta_k)/Z_k+r_k
+\]
+is a valid next budget. `bayes_error` compares both a numerator and its
+complement so normalization costs one inverse evidence factor. The score
+error is weighted by the *approximate* population. Missing points need
+no estimated likelihood there. Their mass enters through \(e_k\).
+`cache_initial` initializes this bound with the prior mass omitted from
+an exactly reweighted cache.
+
+The transition acts on tests and must map unit interval tests into
+unit interval tests. It may preserve either posterior. The matrix and
+population layout can change at every step. Identity is allowed.
+`growing_limit` proves convergence for any changing sequence of bounded
+tests at each fixed observation count if the initial error, score error
+and transition integration error vanish at each stage. The component
+bounds are hypotheses to check for the chosen algorithm.
+
+## Choosing a resampling budget
+
+For a nonnegative normalized finite table \(x\), any ordering and any
+grid shift, [systematic_tail](../../Hstar/Inference/SMC/Rounding.lean)
+bounds uniform test error after systematic resampling to \(n>0\)
+particles by
+\[
+ R_n(x)=\sum_i\min(x_i,1/n).
+\]
+`systematic_sum` and `systematic_nonneg` verify exact normalization and
+nonnegativity. `rounded_move` allows exact transport after resampling
+by pulling tests back to the source table. Additional random transitions
+would need their own error analysis.
+
+* Compute \(R_n\) before resampling. If the budget is too large, increase
+  \(n\) or skip rounding when weighted inference is affordable.
+* `core_bound` gives \(R_n\le |C|/n+x(C^c)\) for any core. A cache need
+  not be smaller than the particle count. For example, 200 states holding
+  99 percent of the mass guarantee at most 0.02 error at 20,000 particles,
+  regardless of the number of remaining states.
+* `rounding_rate` gives \(R_n\le n^{-b}\sum_i x_i^{1-b}\) for
+  \(0<b\le1\). A uniform moment bound across expanding tables suffices.
+  This is the same moment as in the [discovery rate](discovery.md).
+* `flat_obstruction` shows why some control is needed. On a uniform table
+  of \(2n\) states, any output supported on at most \(n\) points has
+  error at least one half for some unit interval test. This example
+  changes the target with \(n\). It concerns uniform accuracy over tests.
+
+```sh
+lake build Hstar.Inference.SMC.Rounding
+lake env leanchecker --fresh Hstar.Inference.SMC.Rounding
+```

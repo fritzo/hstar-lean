@@ -373,6 +373,8 @@ public import Hstar.Inference.RSA.OrderOfLimits
 public import Hstar.Inference.RSA.Scaling
 public import Hstar.Inference.RSA.Stability
 public import Hstar.Inference.RSA.Truncation
+public import Hstar.Inference.SMC.Growing
+public import Hstar.Inference.SMC.Rounding
 public import Hstar.Inference.SMC.Sequential
 public import Hstar.Inference.SharedSupport
 public import Hstar.JoinedHeadSpine

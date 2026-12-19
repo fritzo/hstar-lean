@@ -28,6 +28,8 @@ of the term calculus. [Active probing](../active-agent.md) and
   balances outer variance, covariance and inner bias.
 * [Sequential inference](sequential-monte-carlo.md) composes nested
   queries, adaptive systematic resampling and posterior-preserving moves.
+  [Growing caches](sequential-monte-carlo.md#growth-on-a-fixed-discrete-space)
+  admit a pathwise error recurrence and a mass-sensitive rounding bound.
 * [Growing discrete supports](discrete-approximation.md) gives fixed-depth
   convergence at every positive rationality on countable spaces.
 
@@ -37,8 +39,8 @@ of the term calculus. [Active probing](../active-agent.md) and
 2. Which other nested queries admit uniform bounds over reasoning depth?
 3. When does sharing reduce variance for a given recursive model?
 4. Can sequential error be controlled uniformly over observation count?
-5. Under what tail assumptions do the sequential guarantees extend to
-   growing supports?
+5. Can independent random moves on growing supports match the systematic
+   rounding guarantee at equal cost?
 
 ## Review
 
