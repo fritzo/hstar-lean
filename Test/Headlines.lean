@@ -11125,6 +11125,117 @@ info: 'Hstar.Diffusion.Quadratic.triVertexMaxKL_ge_log_two_add_ratio' depends on
 -/
 #guard_msgs in
 #print axioms Hstar.Diffusion.Quadratic.triVertexMaxKL_ge_log_two_add_ratio
+/--
+info: @Hstar.Diffusion.Quadratic.genKL_pos_of_ne : ∀ {g₁ g₂ : Fin 3 → ℝ},
+  (∀ (a : Fin 3), 0 < g₁ a) →
+    (∀ (a : Fin 3), 0 < g₂ a) → ∑ a, g₁ a = 1 → ∑ a, g₂ a = 1 → g₁ ≠ g₂ → 0 < Hstar.Diffusion.Quadratic.genKL g₁ g₂
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.genKL_pos_of_ne
+/--
+info: 'Hstar.Diffusion.Quadratic.genKL_pos_of_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.genKL_pos_of_ne
+/--
+info: @Hstar.Diffusion.Quadratic.raw_no_privileged_point : ∀ {g₁ g₂ : Fin 3 → ℝ},
+  (∀ (a : Fin 3), 0 < g₁ a) →
+    (∀ (a : Fin 3), 0 < g₂ a) →
+      ∑ a, g₁ a = 1 →
+        ∑ a, g₂ a = 1 → g₁ ≠ g₂ → 0 < Hstar.Diffusion.Quadratic.genKL g₁ g₂ ∧ 0 < Hstar.Diffusion.Quadratic.genKL g₂ g₁
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.raw_no_privileged_point
+/--
+info: 'Hstar.Diffusion.Quadratic.raw_no_privileged_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.raw_no_privileged_point
+/--
+info: @Hstar.Diffusion.Quadratic.expectedGenKL_eq : ∀ {I : Type} (S : Finset I) (π : I → ℝ) (g : I → Fin 3 → ℝ)
+  (g' : Fin 3 → ℝ),
+  (∀ i ∈ S, ∀ (a : Fin 3), 0 < g i a) →
+    (∀ (a : Fin 3), 0 < Hstar.Diffusion.Quadratic.priorMean S π g a) →
+      (∀ (a : Fin 3), 0 < g' a) →
+        Hstar.Diffusion.Quadratic.expectedGenKL S π g g' =
+          Hstar.Diffusion.Quadratic.expectedGenKL S π g (Hstar.Diffusion.Quadratic.priorMean S π g) +
+            Hstar.Diffusion.Quadratic.genKL (Hstar.Diffusion.Quadratic.priorMean S π g) g'
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.expectedGenKL_eq
+/--
+info: 'Hstar.Diffusion.Quadratic.expectedGenKL_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.expectedGenKL_eq
+/--
+info: @Hstar.Diffusion.Quadratic.every_interior_unique_centroid : ∀ {g₀ : Fin 3 → ℝ},
+  (∀ (a : Fin 3), 0 < g₀ a) →
+    ∑ a, g₀ a = 1 →
+      ∀ (g' : Fin 3 → ℝ),
+        (∀ (a : Fin 3), 0 < g' a) →
+          ∑ a, g' a = 1 → g' ≠ g₀ → ∑ a, g₀ a * -Real.log (g₀ a) < ∑ a, g₀ a * -Real.log (g' a)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.every_interior_unique_centroid
+/--
+info: 'Hstar.Diffusion.Quadratic.every_interior_unique_centroid' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.every_interior_unique_centroid
+/--
+info: Hstar.Diffusion.Quadratic.singleErasing_lowerMass_eq_erasingWeight : ∀
+  (G : Hstar.Diffusion.Quadratic.Grammar Bool Unit),
+  Hstar.Diffusion.Quadratic.Positive G →
+    G.p * (2 - G.generators.mass true) ≤ 1 →
+      ∀ (t : Hstar.Diffusion.Quadratic.Expr Bool Unit) (ht : Hstar.Diffusion.Quadratic.ErasingNormal true t),
+        (Hstar.Diffusion.Quadratic.singleErasingData Bool true true).lowerMass G ⟨t, ht⟩ =
+          Hstar.Diffusion.Quadratic.erasingWeight G.p (G.generators.mass true) t
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.singleErasing_lowerMass_eq_erasingWeight
+/--
+info: 'Hstar.Diffusion.Quadratic.singleErasing_lowerMass_eq_erasingWeight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.singleErasing_lowerMass_eq_erasingWeight
+/--
+info: Hstar.Diffusion.Quadratic.singleErasing_quotient_incomparable : ∀ (G₁ G₂ : Hstar.Diffusion.Quadratic.Grammar Bool Unit),
+  Hstar.Diffusion.Quadratic.Positive G₁ →
+    Hstar.Diffusion.Quadratic.Positive G₂ →
+      G₁.p * (2 - G₁.generators.mass true) = 1 →
+        G₂.p * (2 - G₂.generators.mass true) = 1 →
+          G₁.generators.mass true < G₂.generators.mass true →
+            have m₁ := G₁.generators.mass true;
+            have m₂ := G₂.generators.mass true;
+            1 < Hstar.Diffusion.Quadratic.cTreeCritRate m₁ / Hstar.Diffusion.Quadratic.cTreeCritRate m₂ ∧
+              1 < Hstar.Diffusion.Quadratic.eCombCritRate m₂ / Hstar.Diffusion.Quadratic.eCombCritRate m₁ ∧
+                (∀ (n : ℕ),
+                    (Hstar.Diffusion.Quadratic.singleErasingData Bool true true).lowerMass G₁
+                          ⟨Hstar.Diffusion.Quadratic.cTree n, ⋯⟩ /
+                        (Hstar.Diffusion.Quadratic.singleErasingData Bool true true).lowerMass G₂
+                          ⟨Hstar.Diffusion.Quadratic.cTree n, ⋯⟩ =
+                      (1 - G₁.p) * (1 - m₁) / ((1 - G₂.p) * (1 - m₂)) *
+                        (Hstar.Diffusion.Quadratic.cTreeCritRate m₁ / Hstar.Diffusion.Quadratic.cTreeCritRate m₂) ^ n) ∧
+                  ∀ (n : ℕ),
+                    (Hstar.Diffusion.Quadratic.singleErasingData Bool true true).lowerMass G₂
+                          ⟨Hstar.Diffusion.Quadratic.eComb n, ⋯⟩ /
+                        (Hstar.Diffusion.Quadratic.singleErasingData Bool true true).lowerMass G₁
+                          ⟨Hstar.Diffusion.Quadratic.eComb n, ⋯⟩ =
+                      (1 - G₂.p) * (1 - m₂) / ((1 - G₁.p) * (1 - m₁)) *
+                        (Hstar.Diffusion.Quadratic.eCombCritRate m₂ / Hstar.Diffusion.Quadratic.eCombCritRate m₁) ^ n
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.singleErasing_quotient_incomparable
+/--
+info: 'Hstar.Diffusion.Quadratic.singleErasing_quotient_incomparable' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.singleErasing_quotient_incomparable
 
 /-! ## Finite reversible chains -/
 

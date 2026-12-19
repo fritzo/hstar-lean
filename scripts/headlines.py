@@ -793,6 +793,12 @@ SECTIONS = [
         "Hstar.Diffusion.Quadratic.triVertexMaxKL_at_centroid",
         "Hstar.Diffusion.Quadratic.triVertexMaxKL_ge_centroid",
         "Hstar.Diffusion.Quadratic.triVertexMaxKL_ge_log_two_add_ratio",
+        "Hstar.Diffusion.Quadratic.genKL_pos_of_ne",
+        "Hstar.Diffusion.Quadratic.raw_no_privileged_point",
+        "Hstar.Diffusion.Quadratic.expectedGenKL_eq",
+        "Hstar.Diffusion.Quadratic.every_interior_unique_centroid",
+        "Hstar.Diffusion.Quadratic.singleErasing_lowerMass_eq_erasingWeight",
+        "Hstar.Diffusion.Quadratic.singleErasing_quotient_incomparable",
     ]),
     ("Finite reversible chains", [
         "Hstar.ReversibleChain.quotient_kernel",

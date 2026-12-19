@@ -3,7 +3,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
-# Symmetry breaking and single-point vs. mixture separation on the 2D `{S, K, J, APP}` triangle
+# Linear regret lower bound and basis-dependent vertex minimax on `{S, K, J, APP}`
 
 Analyzes the 2D critical triangle of `{S, K, J, APP}` under known `K`-erasure (`K x y = x`)
 plus an abstract unknown-erasure gap `δ ∈ [0, 1)` representing unproved `H*` equations.
@@ -15,14 +15,16 @@ Main results:
 - `p_mul_one_sub_strictAnti`: on `[1/2, 1)`, larger `p` strictly lowers `p * (1 - p)`,
   so `K`-erasure strictly reduces the syntactic branching factor at the `K`-vertex
   relative to the `S`- and `J`-vertices (`r = (p_K (1 - p_K)) / (p_SJ (1 - p_SJ)) < 1`).
-- `triCentroid_unique_min`: on the 2D critical triangle, the unique single-point
-  minimax KL-centroid over the three vertices has weights
-  `g*_K = r / (2 + r) < 1/3 < 1 / (2 + r) = g*_S = g*_J`, strictly breaking
-  `(1/3, 1/3, 1/3)` symmetry away from `K` and toward `{S, J}`.
-- `triVertexMaxKL_ge_log_two_add_ratio`: *every* single point on the 2D critical
-  triangle pays strictly positive linear worst-case KL redundancy at least
-  `log (2 + r) > log 2` nats/leaf, strictly separated from the `0` nats/leaf
-  (`O(log n)` total) regret achieved by the Rao–Blackwellized mixture `rbWeight`.
+- `triVertexMaxKL_ge_log_two_add_ratio` (negative theorem): *every* single point on the
+  2D critical triangle pays strictly positive linear worst-case KL redundancy at least
+  `log (2 + r) > log 2` nats/leaf against the critical vertices, strictly separated from
+  the `0` nats/leaf (`O(log n)` total) regret achieved by full-support mixtures such as
+  `rbWeight`.
+- `triCentroid_symmetry_breaking` and `triVertexMaxKL_ge_centroid`: records the exact
+  minimax point for the specific adversary set `{S, K, J}` (`g*_K = r / (2 + r) < 1/3`).
+  Note: as proved in `NoPrivilegedPoint.lean`, this single-point minimizer is
+  *prior- and basis-dependent* (equivalently, minimax over `{S, K, J}` induces a
+  vertex-supported prior), not an intrinsically privileged point on the critical manifold.
 -/
 
 @[expose] public section
