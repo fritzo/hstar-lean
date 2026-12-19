@@ -5669,6 +5669,136 @@ info: 'Hstar.Inference.Discovery.hazard_of_refresh' depends on axioms: [propext,
 #guard_msgs in
 #print axioms Hstar.Inference.Discovery.hazard_of_refresh
 /--
+info: @Hstar.Inference.Discovery.Explorer.follow : ∀ {I : Type u_1} {Ω : Type u_2} [inst : MeasurableSpace Ω]
+  {μ : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure μ] {X : ℕ → Ω → I} {g : I → ℝ} {K : I → I → ℝ}
+  {a : ℝ},
+  Hstar.Inference.Discovery.Explorer μ X a g K →
+    ∀ {d : ℕ} {i : I} {p : ℝ},
+      Hstar.Inference.Discovery.Route g K d i p →
+        ∀ (n : ℕ) (A : Set Ω),
+          Hstar.Inference.Discovery.Past X n A → a * (1 - a) ^ d * p * μ.real A ≤ μ.real (A ∩ {ω | X (n + d) ω = i})
+-/
+#guard_msgs in
+#check @Hstar.Inference.Discovery.Explorer.follow
+/--
+info: 'Hstar.Inference.Discovery.Explorer.follow' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Discovery.Explorer.follow
+/--
+info: @Hstar.Inference.Discovery.Explorer.miss : ∀ {I : Type u_1} {Ω : Type u_2} [inst : MeasurableSpace Ω]
+  {μ : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure μ] {X : ℕ → Ω → I} {g : I → ℝ} {K : I → I → ℝ}
+  {a : ℝ} [inst_2 : DecidableEq I],
+  Hstar.Inference.Discovery.Explorer μ X a g K →
+    ∀ {d : ℕ} {i : I} {p : ℝ},
+      Hstar.Inference.Discovery.Route g K d i p →
+        p ≤ 1 →
+          ∀ (n : ℕ), μ.real {ω | i ∉ Hstar.Inference.Discovery.seen X n ω} ≤ (1 - a * (1 - a) ^ d * p) ^ (n / (d + 1))
+-/
+#guard_msgs in
+#check @Hstar.Inference.Discovery.Explorer.miss
+/--
+info: 'Hstar.Inference.Discovery.Explorer.miss' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Discovery.Explorer.miss
+/--
+info: @Hstar.Inference.Discovery.Explorer.coverage : ∀ {I : Type u_1} {Ω : Type u_2} [inst : MeasurableSpace Ω]
+  {μ : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure μ] {X : ℕ → Ω → I} {g : I → ℝ} {K : I → I → ℝ}
+  {a : ℝ} [inst_2 : DecidableEq I] [Countable I],
+  Hstar.Inference.Discovery.Explorer μ X a g K →
+    ∀ {w : I → ℝ},
+      Summable w →
+        (∀ (i : I), 0 ≤ w i) →
+          ∀ (core : Finset I) (d : I → ℕ) (p : I → ℝ),
+            (∀ i ∈ core, Hstar.Inference.Discovery.Route g K (d i) i (p i)) →
+              (∀ i ∈ core, p i ≤ 1) →
+                ∀ (n : ℕ),
+                  ∫ (ω : Ω), Hstar.Inference.missing w (Hstar.Inference.Discovery.seen X n ω) ∂μ ≤
+                    Hstar.Inference.missing w core + ∑ i ∈ core, w i * (1 - a * (1 - a) ^ d i * p i) ^ (n / (d i + 1))
+-/
+#guard_msgs in
+#check @Hstar.Inference.Discovery.Explorer.coverage
+/--
+info: 'Hstar.Inference.Discovery.Explorer.coverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Discovery.Explorer.coverage
+/--
+info: @Hstar.Inference.Discovery.optimal_refresh : ∀ {a : ℝ} (d : ℕ),
+  a ∈ Set.Icc 0 1 →
+    have b := 1 / (↑d + 1);
+    a * (1 - a) ^ d ≤ b * (1 - b) ^ d
+-/
+#guard_msgs in
+#check @Hstar.Inference.Discovery.optimal_refresh
+/--
+info: 'Hstar.Inference.Discovery.optimal_refresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Discovery.optimal_refresh
+/--
+info: @Hstar.Inference.Discovery.push_factor : ∀ {I : Type u_1} {J : Type u_2} (q : I → J) (w : I → ℝ) (f : J → ℝ),
+  (Hstar.Inference.Discovery.push q fun i => w i * f (q i)) = fun j => Hstar.Inference.Discovery.push q w j * f j
+-/
+#guard_msgs in
+#check @Hstar.Inference.Discovery.push_factor
+/--
+info: 'Hstar.Inference.Discovery.push_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Discovery.push_factor
+/--
+info: @Hstar.Inference.Discovery.delayed_merge : ∀ {I : Type u_1} {J : Type u_2} {B : Type u_3} {w : I → ℝ} (q : I → J)
+  (r : J → B),
+  Summable w →
+    (∀ (i : I), 0 ≤ w i) →
+      ∀ (f : B → ℝ),
+        (∀ (j : B), f j ∈ Set.Icc 0 1) →
+          Hstar.Inference.fullMean (Hstar.Inference.Discovery.push q w) (f ∘ r) =
+            Hstar.Inference.fullMean (Hstar.Inference.Discovery.push (r ∘ q) w) f
+-/
+#guard_msgs in
+#check @Hstar.Inference.Discovery.delayed_merge
+/--
+info: 'Hstar.Inference.Discovery.delayed_merge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Discovery.delayed_merge
+/--
+info: @Hstar.Inference.Discovery.missing_image : ∀ {I : Type u_1} {J : Type u_2} {w : I → ℝ} [inst : DecidableEq J]
+  (q : I → J),
+  Summable w →
+    (∀ (i : I), 0 ≤ w i) →
+      ∀ (s : Finset I),
+        Hstar.Inference.missing (Hstar.Inference.Discovery.push q w) (Finset.image q s) ≤ Hstar.Inference.missing w s
+-/
+#guard_msgs in
+#check @Hstar.Inference.Discovery.missing_image
+/--
+info: 'Hstar.Inference.Discovery.missing_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Discovery.missing_image
+/--
+info: @Hstar.Inference.Discovery.iid_curve_le : ∀ {I : Type u_1} {J : Type u_2} {w : I → ℝ} (q : I → J),
+  Summable w →
+    (∀ (i : I), 0 ≤ w i) →
+      ∀ {g : I → ℝ},
+        HasSum g 1 →
+          (∀ (i : I), 0 ≤ g i) →
+            ∀ (n : ℕ),
+              ∑' (j : J), Hstar.Inference.Discovery.push q w j * (1 - Hstar.Inference.Discovery.push q g j) ^ n ≤
+                ∑' (i : I), w i * (1 - g i) ^ n
+-/
+#guard_msgs in
+#check @Hstar.Inference.Discovery.iid_curve_le
+/--
+info: 'Hstar.Inference.Discovery.iid_curve_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Discovery.iid_curve_le
+/--
 info: @Hstar.Inference.RSA.update_contracts : ∀ {I : Type u_1} {J : Type u_2} [inst : Fintype J] [inst_1 : Fintype I]
   [Nonempty J] (A : I → J → ℝ) (prior : I → ℝ) (utterance : J → ℝ) (reference : I) {lo hi d : ℝ},
   0 < lo →

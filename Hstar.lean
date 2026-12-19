@@ -357,7 +357,9 @@ public import Hstar.Hereditary.TypedSpines
 public import Hstar.Hereditary.VariableRepair
 public import Hstar.IgnoredMasks
 public import Hstar.Inference.Discovery.Coverage
+public import Hstar.Inference.Discovery.Quotient
 public import Hstar.Inference.Discovery.Rates
+public import Hstar.Inference.Discovery.Routes
 public import Hstar.Inference.Discrete
 public import Hstar.Inference.Empirical
 public import Hstar.Inference.MissingMass

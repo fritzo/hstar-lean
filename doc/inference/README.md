@@ -9,8 +9,10 @@ of the term calculus. [Active probing](../active-agent.md) and
 
 * [Missing mass](missing-mass.md) gives a sharp truncation bound and a
   posterior stopping rule for adaptive support exploration.
-* [Discovery rates](discovery.md) relates independent sampling and adaptive
+* [Discovery rates](discovery.md) relate independent sampling and adaptive
   exploration to expected missing mass and anytime coverage.
+* [Graph search](graph-search.md) covers global and local mixtures, route
+  lengths and the effect of delayed class merges.
 * [Importance sampling](importance-sampling.md) covers class aggregation,
   conditional variance reduction and deterministic pins. The expectation
   identities concern unnormalized integrals.
