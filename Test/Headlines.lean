@@ -10906,6 +10906,30 @@ info: 'Hstar.Diffusion.Quadratic.PredicateTable.Floors.finite_outputs' depends o
 #guard_msgs in
 #print axioms Hstar.Diffusion.Quadratic.PredicateTable.Floors.finite_outputs
 /--
+info: @Hstar.Diffusion.Quadratic.PredicateTable.Floors.finite_collapse : ∀ {A B X I : Type}
+  {M : Hstar.Diffusion.Quadratic.Algebra A B X} {G : Hstar.Diffusion.Quadratic.Grammar A B}
+  {T : Hstar.Diffusion.Quadratic.PredicateTable M I} {v : I → ℝ} {N : ℕ},
+  T.Floors G N v →
+    Hstar.Diffusion.Quadratic.Positive G →
+      ∀ (l r : B → I) {s : Set X},
+        s.Finite →
+          (∀ x ∈ s, ∃ k, Hstar.Diffusion.Quadratic.Builds M x k) →
+            (∀ (b : B), T.event (l b) ⊆ Hstar.Diffusion.Quadratic.PredicateTable.leftCollapse M s b) →
+              (∀ (b : B), T.event (r b) ⊆ Hstar.Diffusion.Quadratic.PredicateTable.rightCollapse M s b) →
+                (∀ (b : B) (x y : X), x ∈ T.event (l b) → y ∈ T.event (r b) → M.op b x y ∈ s) →
+                  Hstar.Diffusion.Quadratic.PredicateTable.rate G l r v < 1 →
+                    Hstar.Diffusion.Quadratic.BoundedEntropy G M
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.PredicateTable.Floors.finite_collapse
+/--
+info: 'Hstar.Diffusion.Quadratic.PredicateTable.Floors.finite_collapse' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.PredicateTable.Floors.finite_collapse
+/--
 info: @Hstar.Diffusion.Quadratic.MinSucc.cones_exact : ∀ {p : ℝ} (hp : p ∈ Set.Icc 0 1) (K : ℕ) (i : Fin (K + 1)),
   (Hstar.Diffusion.Quadratic.MinSucc.cones K).iter (Hstar.Diffusion.Quadratic.MinSucc.grammar p hp) 0 (↑i + 1) i =
     1 - Hstar.Diffusion.Quadratic.MinSucc.tail p (↑i + 1)
@@ -11095,6 +11119,115 @@ info: 'Hstar.Diffusion.Quadratic.FiveOpEvent.certify' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms Hstar.Diffusion.Quadratic.FiveOpEvent.certify
+section
+set_option pp.notation false
+/--
+info: @Hstar.Diffusion.Quadratic.FiveOp.finTB_subset_leftErasers_tran : ∀ {A : Type} (gen : A → Hstar.Observation.Completion),
+  LE.le Hstar.Diffusion.Quadratic.FiveOp.finTB
+    (Hstar.Diffusion.Quadratic.leftErasers (Hstar.Diffusion.Quadratic.FiveOp.algebra gen)
+      Hstar.Diffusion.Quadratic.FiveOp.tran)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.FiveOp.finTB_subset_leftErasers_tran
+/--
+info: 'Hstar.Diffusion.Quadratic.FiveOp.finTB_subset_leftErasers_tran' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.FiveOp.finTB_subset_leftErasers_tran
+end
+section
+set_option pp.notation false
+/--
+info: @Hstar.Diffusion.Quadratic.FiveOp.geDiv_subset_appProbe : ∀ {x : Hstar.Observation.Completion},
+  LE.le (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.div) x →
+    Membership.mem Hstar.Diffusion.Quadratic.FiveOp.appProbe x
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.FiveOp.geDiv_subset_appProbe
+/--
+info: 'Hstar.Diffusion.Quadratic.FiveOp.geDiv_subset_appProbe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.FiveOp.geDiv_subset_appProbe
+end
+section
+set_option pp.notation false
+/--
+info: @Hstar.Diffusion.Quadratic.FiveOp.comp_mem_appProbe_of_geDiv : ∀ {x : Hstar.Observation.Completion},
+  LE.le (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.div) x →
+    ∀ (y : Hstar.Observation.Completion), Membership.mem Hstar.Diffusion.Quadratic.FiveOp.appProbe (x.comp y)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.FiveOp.comp_mem_appProbe_of_geDiv
+/--
+info: 'Hstar.Diffusion.Quadratic.FiveOp.comp_mem_appProbe_of_geDiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.FiveOp.comp_mem_appProbe_of_geDiv
+end
+section
+set_option pp.notation false
+/--
+info: @Hstar.Diffusion.Quadratic.FiveOp.certify_finite_collapse : ∀ {A I : Type} (gen : A → Hstar.Observation.Completion)
+  (G : Hstar.Diffusion.Quadratic.Grammar A Hstar.Diffusion.Quadratic.FiveOp),
+  Hstar.Diffusion.Quadratic.Positive G →
+    ∀ (T : Hstar.Diffusion.Quadratic.PredicateTable (Hstar.Diffusion.Quadratic.FiveOp.algebra gen) I) {v : I → Real}
+      {N : Nat},
+      T.Floors G N v →
+        (Exists fun k =>
+            Hstar.Diffusion.Quadratic.Builds (Hstar.Diffusion.Quadratic.FiveOp.algebra gen)
+              (Hstar.Observation.Completion.embed Bot.bot) k) →
+          (Exists fun k =>
+              Hstar.Diffusion.Quadratic.Builds (Hstar.Diffusion.Quadratic.FiveOp.algebra gen)
+                (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)) k) →
+            (Exists fun k =>
+                Hstar.Diffusion.Quadratic.Builds (Hstar.Diffusion.Quadratic.FiveOp.algebra gen)
+                  (Hstar.Observation.Completion.embed Top.top) k) →
+              ∀ (l r : Hstar.Diffusion.Quadratic.FiveOp → I),
+                LE.le (T.event (l Hstar.Diffusion.Quadratic.FiveOp.app))
+                    (Hstar.Diffusion.Quadratic.PredicateTable.leftCollapse
+                      (Hstar.Diffusion.Quadratic.FiveOp.algebra gen) Hstar.Diffusion.Quadratic.FiveOp.semiSet
+                      Hstar.Diffusion.Quadratic.FiveOp.app) →
+                  LE.le (T.event (l Hstar.Diffusion.Quadratic.FiveOp.comp))
+                      (Hstar.Diffusion.Quadratic.leftErasers (Hstar.Diffusion.Quadratic.FiveOp.algebra gen)
+                        Hstar.Diffusion.Quadratic.FiveOp.comp) →
+                    LE.le (T.event (l Hstar.Diffusion.Quadratic.FiveOp.tran))
+                        (Hstar.Diffusion.Quadratic.leftErasers (Hstar.Diffusion.Quadratic.FiveOp.algebra gen)
+                          Hstar.Diffusion.Quadratic.FiveOp.tran) →
+                      LE.le (T.event (l Hstar.Diffusion.Quadratic.FiveOp.subs))
+                          (Hstar.Diffusion.Quadratic.leftErasers (Hstar.Diffusion.Quadratic.FiveOp.algebra gen)
+                            Hstar.Diffusion.Quadratic.FiveOp.subs) →
+                        LE.le (T.event (l Hstar.Diffusion.Quadratic.FiveOp.join))
+                            (singleton (Hstar.Observation.Completion.embed Top.top)) →
+                          LE.le (T.event (r Hstar.Diffusion.Quadratic.FiveOp.app))
+                              (Hstar.Diffusion.Quadratic.rightErasers (Hstar.Diffusion.Quadratic.FiveOp.algebra gen)
+                                Hstar.Diffusion.Quadratic.FiveOp.app) →
+                            LE.le (T.event (r Hstar.Diffusion.Quadratic.FiveOp.comp))
+                                (Hstar.Diffusion.Quadratic.rightErasers (Hstar.Diffusion.Quadratic.FiveOp.algebra gen)
+                                  Hstar.Diffusion.Quadratic.FiveOp.comp) →
+                              LE.le (T.event (r Hstar.Diffusion.Quadratic.FiveOp.tran))
+                                  (Hstar.Diffusion.Quadratic.rightErasers (Hstar.Diffusion.Quadratic.FiveOp.algebra gen)
+                                    Hstar.Diffusion.Quadratic.FiveOp.tran) →
+                                LE.le (T.event (r Hstar.Diffusion.Quadratic.FiveOp.subs))
+                                    (Hstar.Diffusion.Quadratic.rightErasers
+                                      (Hstar.Diffusion.Quadratic.FiveOp.algebra gen)
+                                      Hstar.Diffusion.Quadratic.FiveOp.subs) →
+                                  LE.le (T.event (r Hstar.Diffusion.Quadratic.FiveOp.join))
+                                      (singleton (Hstar.Observation.Completion.embed Top.top)) →
+                                    LT.lt (Hstar.Diffusion.Quadratic.PredicateTable.rate G l r v) 1 →
+                                      Hstar.Diffusion.Quadratic.BoundedEntropy G
+                                        (Hstar.Diffusion.Quadratic.FiveOp.algebra gen)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.FiveOp.certify_finite_collapse
+/--
+info: 'Hstar.Diffusion.Quadratic.FiveOp.certify_finite_collapse' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.FiveOp.certify_finite_collapse
+end
 /--
 info: @Hstar.Diffusion.Quadratic.constant_interval : ∀ {X : Type} [inst : PartialOrder X] {f : X → X} {a b : X},
   Monotone f → f b ≤ f a → ∀ {x y : X}, x ∈ Set.Icc a b → y ∈ Set.Icc a b → f x = f y
