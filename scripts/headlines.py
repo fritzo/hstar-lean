@@ -400,6 +400,7 @@ SECTIONS = [
         "Hstar.Inference.Discrete.empirical",
         "Hstar.Inference.Discrete.truncation",
         "Hstar.Inference.Discrete.escaping_mass",
+        "Hstar.Inference.RSA.noncommuting_limits",
         "Hstar.Inference.RSA.update_contracts",
         "Hstar.Inference.RSA.listener_one_existsUnique_converges",
         "Hstar.Inference.RSA.twoWorld_fixed_points",

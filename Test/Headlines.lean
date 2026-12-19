@@ -5488,6 +5488,23 @@ info: 'Hstar.Inference.Discrete.escaping_mass' depends on axioms: [propext, Clas
 #guard_msgs in
 #print axioms Hstar.Inference.Discrete.escaping_mass
 /--
+info: @Hstar.Inference.RSA.noncommuting_limits : ∀ {r : ℝ},
+  1 < r →
+    have F := Hstar.Inference.RSA.listenerStep r (fun x => 1) fun x => 1;
+    ∃ L,
+      (∀ (n : ℕ) (i j : Bool), 0 < L n i j) ∧
+        (∀ (k : ℕ), Filter.Tendsto (fun n => F^[k] (L n)) Filter.atTop (nhds (Hstar.Inference.RSA.twoWorld (1 / 2)))) ∧
+          (∀ (n : ℕ), Filter.Tendsto (fun k => F^[k] (L n)) Filter.atTop (nhds (Hstar.Inference.RSA.twoWorld 0))) ∧
+            Hstar.Inference.RSA.twoWorld 0 ≠ Hstar.Inference.RSA.twoWorld (1 / 2)
+-/
+#guard_msgs in
+#check @Hstar.Inference.RSA.noncommuting_limits
+/--
+info: 'Hstar.Inference.RSA.noncommuting_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.RSA.noncommuting_limits
+/--
 info: @Hstar.Inference.RSA.update_contracts : ∀ {I : Type u_1} {J : Type u_2} [inst : Fintype J] [inst_1 : Fintype I]
   [Nonempty J] (A : I → J → ℝ) (prior : I → ℝ) (utterance : J → ℝ) (reference : I) {lo hi d : ℝ},
   0 < lo →

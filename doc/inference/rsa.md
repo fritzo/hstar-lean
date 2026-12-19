@@ -60,10 +60,31 @@ converge to those of the fixed listener for the limiting weights. Finite
 support ensures eventual simultaneous positivity. This is a deterministic
 result applicable on each convergent sample path. Establishing convergence
 of a sampling scheme is a separate obligation.
+[Sample.listener](exact-inference.md) supplies an almost sure version.
+
+## Order of limits above rationality one
+
+[noncommuting_limits](../../Hstar/Inference/RSA/OrderOfLimits.lean)
+fixes uniform weights and varies the starting table. For any
+\(\alpha>1\), let \(L_n\) be a symmetric two-world listener with
+diagonal odds \(1-2^{-(n+1)}\). All entries are positive. Write \(F\)
+for one speaker and listener update and \(D(s)\) for the symmetric
+table with diagonal probability \(s\). Then
+\[
+ \lim_{k\to\infty}\lim_{n\to\infty} F^k(L_n)=D(1/2),\qquad
+ \lim_{n\to\infty}\lim_{k\to\infty} F^k(L_n)=D(0).
+\]
+For each fixed depth, [discrete convergence](discrete-approximation.md)
+gives the mixed listener. Each fixed starting table instead has diagonal
+odds below one, so iteration selects the opposite convention. This rules
+out uniform convergence in depth for these perturbations of the starting
+table. The stability bound above concerns perturbations of the weights
+at a fixed likelihood matrix.
 
 ## Review
 
 ```sh
-lake build Hstar.Inference.RSA.Stability
+lake build Hstar.Inference.RSA.Stability Hstar.Inference.RSA.OrderOfLimits
 lake env leanchecker --fresh Hstar.Inference.RSA.Stability
+lake env leanchecker --fresh Hstar.Inference.RSA.OrderOfLimits
 ```

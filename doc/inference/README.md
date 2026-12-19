@@ -11,7 +11,9 @@ of the term calculus. [Active probing](../active-agent.md) and
   conditional variance reduction and deterministic pins. The expectation
   identities concern unnormalized integrals.
 * [Rational Speech Acts](rsa.md) covers iteration on fixed finite supports.
-  Log odds are stable uniformly in depth at rationality one.
+  At rationality one, log odds are stable uniformly in depth under
+  changes of weights. Above one, the starting table and depth limits
+  can fail to commute.
 * [Finite elimination and empirical inputs](exact-inference.md) covers
   nested ratios, shared samples and almost sure convergence.
 * [Shared draws](nested-inference.md) can increase or decrease the variance
