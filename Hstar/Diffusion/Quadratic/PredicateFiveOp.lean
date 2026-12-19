@@ -355,6 +355,205 @@ theorem not_comp_k_i_mem_leftErasers_app {A : Type} (gen : A → Completion) :
   simp only [algebra, eval, Completion.comp_apply, Completion.identity_apply, k_apply] at h1
   exact Hstar.Pomagma.Completed.not_top_bot h1.le
 
+/-- Identity preserves both 1-arg and 2-arg left-erasers under application. -/
+theorem app_i_mem_leftErasers_app {A : Type} (gen : A → Completion) {e : Completion}
+    (he : e ∈ leftErasers (algebra gen) .app) :
+    Completion.app I e ∈ leftErasers (algebra gen) .app := by
+  simpa only [Completion.identity_apply] using he
+
+theorem app_i_mem_leftErasers_tran {A : Type} (gen : A → Completion) {e : Completion}
+    (he : e ∈ leftErasers (algebra gen) .tran) :
+    Completion.app I e ∈ leftErasers (algebra gen) .tran := by
+  simpa only [Completion.identity_apply] using he
+
+/-- `APP(CB, e)` maps `y` to `COMP(y, e)`, which is an `APP`-left-eraser whenever `e` is. -/
+theorem app_cb_eraser_mem_leftErasers_tran {A : Type} (gen : A → Completion) {e : Completion}
+    (he : e ∈ leftErasers (algebra gen) .app) :
+    Completion.app (Completion.app C B) e ∈ leftErasers (algebra gen) .tran := by
+  rw [leftErasers_tran_iff]
+  intro y
+  have h : Completion.app (Completion.app (Completion.app C B) e) y = eval .comp y e := by
+    rw [tran_apply]; rfl
+  rw [h]
+  exact comp_right_mem_leftErasers_app gen y he
+
+/-- Depth-3 erasers: elements `x` such that `APP(x, y)` is a 2-arg (`TRAN`) left-eraser. -/
+def e3Erasers {A : Type} (gen : A → Completion) : Set Completion :=
+  {x | ∀ y, Completion.app x y ∈ leftErasers (algebra gen) .tran}
+
+theorem top_mem_e3Erasers {A : Type} (gen : A → Completion) : TOP ∈ e3Erasers gen := by
+  intro y; rw [top_apply]; exact top_mem_leftErasers gen .tran
+
+theorem bot_mem_e3Erasers {A : Type} (gen : A → Completion) : BOT ∈ e3Erasers gen := by
+  intro y; rw [bot_apply]; exact bot_mem_leftErasers gen .tran (by decide)
+
+theorem app_e3_mem_leftErasers_tran {A : Type} (gen : A → Completion) {x : Completion}
+    (hx : x ∈ e3Erasers gen) (y : Completion) :
+    Completion.app x y ∈ leftErasers (algebra gen) .tran :=
+  hx y
+
+theorem app_i_mem_e3Erasers {A : Type} (gen : A → Completion) {e : Completion}
+    (he : e ∈ e3Erasers gen) : Completion.app I e ∈ e3Erasers gen := by
+  simpa only [Completion.identity_apply] using he
+
+theorem app_k_tran_mem_e3Erasers {A : Type} (gen : A → Completion) {e : Completion}
+    (he : e ∈ leftErasers (algebra gen) .tran) : Completion.app K e ∈ e3Erasers gen := by
+  intro y; simpa only [k_apply] using he
+
+theorem app_b_tran_mem_e3Erasers {A : Type} (gen : A → Completion) {e : Completion}
+    (he : e ∈ leftErasers (algebra gen) .tran) : Completion.app B e ∈ e3Erasers gen := by
+  intro y
+  change eval .comp e y ∈ leftErasers (algebra gen) .tran
+  exact comp_left_tran_mem_leftErasers_tran gen he y
+
+theorem comp_left_e3_mem_e3Erasers {A : Type} (gen : A → Completion) {e : Completion}
+    (he : e ∈ e3Erasers gen) (y : Completion) : eval .comp e y ∈ e3Erasers gen := by
+  intro z; simpa only [eval, Completion.comp_apply] using he (Completion.app y z)
+
+theorem join_mem_e3Erasers {A : Type} (gen : A → Completion) {e1 e2 : Completion}
+    (h1 : e1 ∈ e3Erasers gen) (h2 : e2 ∈ e3Erasers gen) :
+    eval .join e1 e2 ∈ e3Erasers gen := by
+  intro y
+  change Completion.app (e1 ⊔ e2) y ∈ leftErasers (algebra gen) .tran
+  rw [sup_app]
+  exact join_mem_leftErasers gen .tran (by decide) (h1 y) (h2 y)
+
+-- Disjointness of named combinators from `leftErasers .tran` and from each other.
+
+theorem not_i_mem_leftErasers_tran {A : Type} (gen : A → Completion) :
+    I ∉ leftErasers (algebra gen) .tran := by
+  intro h
+  have h1 := ((leftErasers_tran_iff gen I).mp h I) TOP BOT
+  simp only [algebra, eval, Completion.identity_apply] at h1
+  exact Hstar.Pomagma.Completed.not_top_bot h1.le
+
+theorem not_b_mem_leftErasers_tran {A : Type} (gen : A → Completion) :
+    B ∉ leftErasers (algebra gen) .tran := by
+  intro h
+  have h1 := congrArg (Completion.app · BOT)
+    (((leftErasers_tran_iff gen B).mp h I) (Completion.app K TOP) (Completion.app K BOT))
+  change Completion.app (Completion.comp I (Completion.app K TOP)) BOT =
+    Completion.app (Completion.comp I (Completion.app K BOT)) BOT at h1
+  simp only [Completion.comp_apply, Completion.identity_apply, k_apply] at h1
+  exact Hstar.Pomagma.Completed.not_top_bot h1.le
+
+theorem not_c_mem_leftErasers_tran {A : Type} (gen : A → Completion) :
+    C ∉ leftErasers (algebra gen) .tran := by
+  intro h
+  have h1 := congrArg (Completion.app · I)
+    (((leftErasers_tran_iff gen C).mp h I) TOP BOT)
+  simp only [algebra, eval, tran_apply, Completion.identity_apply] at h1
+  exact Hstar.Pomagma.Completed.not_top_bot h1.le
+
+theorem not_s_mem_leftErasers_tran {A : Type} (gen : A → Completion) :
+    S ∉ leftErasers (algebra gen) .tran := by
+  intro h
+  have h1 := congrArg (Completion.app · I)
+    (((leftErasers_tran_iff gen S).mp h I) (Completion.app K TOP) (Completion.app K BOT))
+  simp only [algebra, eval, subs_apply, Completion.identity_apply, k_apply] at h1
+  exact Hstar.Pomagma.Completed.not_top_bot h1.le
+
+theorem not_cb_mem_leftErasers_tran {A : Type} (gen : A → Completion) :
+    Completion.app C B ∉ leftErasers (algebra gen) .tran := by
+  intro h
+  have h1 := congrArg (Completion.app · BOT)
+    (((leftErasers_tran_iff gen _).mp h I) (Completion.app K TOP) (Completion.app K BOT))
+  simp only [algebra, eval, tran_apply] at h1
+  change Completion.app (Completion.comp (Completion.app K TOP) I) BOT =
+    Completion.app (Completion.comp (Completion.app K BOT) I) BOT at h1
+  simp only [Completion.comp_apply, Completion.identity_apply, k_apply] at h1
+  exact Hstar.Pomagma.Completed.not_top_bot h1.le
+
+theorem k_ne_top : K ≠ TOP := by
+  intro h
+  have h1 := congrArg (fun u => Completion.app (Completion.app u BOT) TOP) h
+  simp only [k_apply, top_apply] at h1
+  exact Hstar.Pomagma.Completed.not_top_bot h1.symm.le
+
+theorem k_ne_bot : K ≠ BOT := by
+  intro h
+  have h1 := congrArg (fun u => Completion.app (Completion.app u TOP) BOT) h
+  simp only [k_apply, bot_apply] at h1
+  exact Hstar.Pomagma.Completed.not_top_bot h1.le
+
+theorem i_ne_b : I ≠ B := by
+  intro h
+  have h1 := congrArg (fun u => Completion.app (Completion.app (Completion.app (Completion.app u K) I) TOP) BOT) h
+  change Completion.app (Completion.app (Completion.app (Completion.app I K) I) TOP) BOT =
+    Completion.app (Completion.app (Completion.comp K I) TOP) BOT at h1
+  simp only [Completion.identity_apply, k_apply, Completion.comp_apply] at h1
+  exact Hstar.Pomagma.Completed.not_top_bot h1.symm.le
+
+theorem i_ne_c : I ≠ C := by
+  intro h
+  have h1 := congrArg (fun u => Completion.app (Completion.app (Completion.app u K) TOP) BOT) h
+  simp only [Completion.identity_apply, tran_apply, k_apply] at h1
+  exact Hstar.Pomagma.Completed.not_top_bot h1.le
+
+theorem i_ne_s : I ≠ S := by
+  intro h
+  have h1 := congrArg (fun u => Completion.app (Completion.app (Completion.app u K) TOP) BOT) h
+  simp only [Completion.identity_apply, subs_apply, k_apply] at h1
+  exact Hstar.Pomagma.Completed.not_top_bot h1.le
+
+theorem i_ne_cb : I ≠ Completion.app C B := by
+  intro h
+  have h1 := congrArg (fun u => Completion.app (Completion.app (Completion.app u TOP) (Completion.app K BOT)) BOT) h
+  simp only [Completion.identity_apply, tran_apply, top_apply] at h1
+  change TOP = Completion.app (Completion.comp (Completion.app K BOT) TOP) BOT at h1
+  simp only [Completion.comp_apply, k_apply] at h1
+  exact Hstar.Pomagma.Completed.not_top_bot h1.le
+
+theorem b_ne_c : B ≠ C := by
+  intro h
+  have h1 := congrArg (fun u => Completion.app (Completion.app (Completion.app (Completion.app u K) BOT) TOP) TOP) h
+  change Completion.app (Completion.app (Completion.comp K BOT) TOP) TOP =
+    Completion.app (Completion.app (Completion.app (Completion.app C K) BOT) TOP) TOP at h1
+  simp only [Completion.comp_apply, tran_apply, k_apply, bot_apply, top_apply] at h1
+  exact Hstar.Pomagma.Completed.not_top_bot h1.symm.le
+
+theorem b_ne_s : B ≠ S := by
+  intro h
+  have h1 := congrArg (fun u => Completion.app (Completion.app (Completion.app u K) (Completion.app K BOT)) TOP) h
+  change Completion.app (Completion.comp K (Completion.app K BOT)) TOP =
+    Completion.app (Completion.app (Completion.app S K) (Completion.app K BOT)) TOP at h1
+  simp only [Completion.comp_apply, subs_apply, k_apply] at h1
+  have h2 := congrArg (Completion.app · BOT) h1
+  simp only [k_apply, top_apply] at h2
+  exact Hstar.Pomagma.Completed.not_top_bot h2.symm.le
+
+theorem b_ne_cb : B ≠ Completion.app C B := by
+  intro h
+  have h1 := congrArg (fun u => Completion.app (Completion.app (Completion.app u (Completion.app K TOP)) (Completion.app K BOT)) BOT) h
+  change Completion.app (Completion.comp (Completion.app K TOP) (Completion.app K BOT)) BOT =
+    Completion.app (Completion.app (Completion.app (Completion.app C B) (Completion.app K TOP)) (Completion.app K BOT)) BOT at h1
+  simp only [Completion.comp_apply, tran_apply, k_apply] at h1
+  change TOP = Completion.app (Completion.comp (Completion.app K BOT) (Completion.app K TOP)) BOT at h1
+  simp only [Completion.comp_apply, k_apply] at h1
+  exact Hstar.Pomagma.Completed.not_top_bot h1.le
+
+theorem c_ne_s : C ≠ S := by
+  intro h
+  have h1 := congrArg (fun u => Completion.app (Completion.app (Completion.app (Completion.app u (Completion.app C K)) I) BOT) TOP) h
+  simp only [tran_apply, subs_apply, k_apply, Completion.identity_apply, bot_apply] at h1
+  exact Hstar.Pomagma.Completed.not_top_bot h1.le
+
+theorem c_ne_cb : C ≠ Completion.app C B := by
+  intro h
+  have h1 := congrArg (fun u => Completion.app (Completion.app (Completion.app u (Completion.app K TOP)) BOT) BOT) h
+  simp only [tran_apply, k_apply, top_apply] at h1
+  change TOP = Completion.app (Completion.comp BOT (Completion.app K TOP)) BOT at h1
+  simp only [Completion.comp_apply, bot_apply] at h1
+  exact Hstar.Pomagma.Completed.not_top_bot h1.le
+
+theorem s_ne_cb : S ≠ Completion.app C B := by
+  intro h
+  have h1 := congrArg (fun u => Completion.app (Completion.app (Completion.app u (Completion.app K TOP)) BOT) BOT) h
+  simp only [subs_apply, tran_apply, k_apply, top_apply] at h1
+  change TOP = Completion.app (Completion.comp BOT (Completion.app K TOP)) BOT at h1
+  simp only [Completion.comp_apply, bot_apply] at h1
+  exact Hstar.Pomagma.Completed.not_top_bot h1.le
+
 end FiveOp
 
 /-- Six-predicate Horn event table for the five binary operations on `Completion`. -/
