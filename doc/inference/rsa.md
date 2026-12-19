@@ -36,9 +36,34 @@ Every strictly positive fixed listener at this rationality has all
 columns equal to the normalized world prior.
 [Checked signaling limits](../../Hstar/Inference/RSA/Listener.lean)
 
+## Stability under simultaneous changes of both priors
+
+Fix a finite positive likelihood matrix with entries in \([l,h]\), and
+write \(c=1-l/h\). Compare two sets of positive world and utterance
+weights. Let \(a,b\) bound the respective oscillations of their log ratios.
+These errors ignore multiplication of either measure by a constant.
+
+At rationality one, [update_perturbation](../../Hstar/Inference/RSA/Stability.lean)
+propagates a log scaling error \(d\) to at most \(a+c(b+cd)\).
+Starting at the literal listeners gives \(d_0\le a\). The invariant bound
+in `listener_uniform_error` is therefore
+\[
+\left|\log\frac{L_k(i\mid u)}{L_k(j\mid u)}
+-\log\frac{L'_k(i\mid u)}{L'_k(j\mid u)}\right|
+\le \frac{a+cb}{1-c^2}.
+\]
+It holds for every depth, pair of worlds and utterance.
+
+`listener_joint_limit` allows any sequences of weights converging to
+positive limits and any depth schedule tending to infinity. All log odds
+converge to those of the fixed listener for the limiting weights. Finite
+support ensures eventual simultaneous positivity. This is a deterministic
+result applicable on each convergent sample path. Establishing convergence
+of a sampling scheme is a separate obligation.
+
 ## Review
 
 ```sh
-lake build Hstar.Inference.RSA.Listener
-lake env leanchecker --fresh Hstar.Inference.RSA.Listener
+lake build Hstar.Inference.RSA.Stability
+lake env leanchecker --fresh Hstar.Inference.RSA.Stability
 ```

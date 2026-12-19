@@ -5088,6 +5088,87 @@ info: 'Hstar.Inference.QuotientImportance.materialize_pinned_unbiased' depends o
 #guard_msgs in
 #print axioms Hstar.Inference.QuotientImportance.materialize_pinned_unbiased
 /--
+info: @Hstar.Inference.RSA.update_perturbation : ∀ {W : Type u_1} {U : Type u_2} [inst : Fintype W] [inst_1 : Fintype U]
+  [Nonempty U] {A : W → U → ℝ} {lo hi a b : ℝ} {p q : W → ℝ} {v s : U → ℝ} (r : W),
+  0 < lo →
+    (∀ (i : W) (j : U), lo ≤ A i j) →
+      (∀ (i : W) (j : U), A i j ≤ hi) →
+        Hstar.Inference.RSA.OscillationBound (fun i => Real.log (p i) - Real.log (q i)) a →
+          Hstar.Inference.RSA.OscillationBound (fun j => Real.log (v j) - Real.log (s j)) b →
+            ∀ {x y : W → ℝ} {d : ℝ},
+              Hstar.Inference.RSA.OscillationBound (fun i => x i - y i) d →
+                Hstar.Inference.RSA.OscillationBound
+                  (fun i => Hstar.Inference.RSA.update A p v r x i - Hstar.Inference.RSA.update A q s r y i)
+                  (a + (1 - lo / hi) * (b + (1 - lo / hi) * d))
+-/
+#guard_msgs in
+#check @Hstar.Inference.RSA.update_perturbation
+/--
+info: 'Hstar.Inference.RSA.update_perturbation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.RSA.update_perturbation
+/--
+info: @Hstar.Inference.RSA.listener_uniform_error : ∀ {W : Type u_1} {U : Type u_2} [inst : Fintype W] [inst_1 : Fintype U]
+  [Nonempty U] {A : W → U → ℝ} {lo hi a b : ℝ} {p q : W → ℝ} {v s : U → ℝ} (r : W),
+  0 < lo →
+    (∀ (i : W) (j : U), lo ≤ A i j) →
+      (∀ (i : W) (j : U), A i j ≤ hi) →
+        (∀ (i : W), 0 < p i) →
+          (∀ (i : W), 0 < q i) →
+            (∀ (j : U), 0 < v j) →
+              (∀ (j : U), 0 < s j) →
+                Hstar.Inference.RSA.OscillationBound (fun i => Real.log (p i) - Real.log (q i)) a →
+                  Hstar.Inference.RSA.OscillationBound (fun j => Real.log (v j) - Real.log (s j)) b →
+                    ∀ (n : ℕ) (i j : W) (u : U),
+                      |Hstar.Inference.RSA.logOdds
+                              ((Hstar.Inference.RSA.listenerStep 1 p v)^[n]
+                                (Hstar.Inference.RSA.scaledListener A (Real.log ∘ p)))
+                              i j u -
+                            Hstar.Inference.RSA.logOdds
+                              ((Hstar.Inference.RSA.listenerStep 1 q s)^[n]
+                                (Hstar.Inference.RSA.scaledListener A (Real.log ∘ q)))
+                              i j u| ≤
+                        (a + (1 - lo / hi) * b) / (1 - (1 - lo / hi) ^ 2)
+-/
+#guard_msgs in
+#check @Hstar.Inference.RSA.listener_uniform_error
+/--
+info: 'Hstar.Inference.RSA.listener_uniform_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.RSA.listener_uniform_error
+/--
+info: @Hstar.Inference.RSA.listener_joint_limit : ∀ {W : Type u_1} {U : Type u_2} [inst : Fintype W] [inst_1 : Fintype U]
+  [Nonempty U] {A : W → U → ℝ} {lo hi : ℝ} {p : W → ℝ} {v : U → ℝ} (r : W),
+  0 < lo →
+    (∀ (i : W) (j : U), lo ≤ A i j) →
+      (∀ (i : W) (j : U), A i j ≤ hi) →
+        (∀ (i : W), 0 < p i) →
+          (∀ (j : U), 0 < v j) →
+            ∃ L,
+              Function.IsFixedPt (Hstar.Inference.RSA.listenerStep 1 p v) L ∧
+                ∀ (P : ℕ → W → ℝ) (V : ℕ → U → ℝ) (k : ℕ → ℕ),
+                  Filter.Tendsto P Filter.atTop (nhds p) →
+                    Filter.Tendsto V Filter.atTop (nhds v) →
+                      Filter.Tendsto k Filter.atTop Filter.atTop →
+                        ∀ (i j : W) (u : U),
+                          Filter.Tendsto
+                            (fun n =>
+                              Hstar.Inference.RSA.logOdds
+                                ((Hstar.Inference.RSA.listenerStep 1 (P n) (V n))^[k n]
+                                  (Hstar.Inference.RSA.scaledListener A (Real.log ∘ P n)))
+                                i j u)
+                            Filter.atTop (nhds (Hstar.Inference.RSA.logOdds L i j u))
+-/
+#guard_msgs in
+#check @Hstar.Inference.RSA.listener_joint_limit
+/--
+info: 'Hstar.Inference.RSA.listener_joint_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.RSA.listener_joint_limit
+/--
 info: @Hstar.Inference.RSA.update_contracts : ∀ {I : Type u_1} {J : Type u_2} [inst : Fintype J] [inst_1 : Fintype I]
   [Nonempty J] (A : I → J → ℝ) (prior : I → ℝ) (utterance : J → ℝ) (reference : I) {lo hi d : ℝ},
   0 < lo →

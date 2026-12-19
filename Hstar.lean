@@ -207,6 +207,7 @@ public import Hstar.Diffusion.PCFGQuotient
 public import Hstar.Diffusion.PCFGWalk
 public import Hstar.Diffusion.PortalMass
 public import Hstar.Inference.RSA.Listener
+public import Hstar.Inference.RSA.Stability
 public import Hstar.Inference.RSA.Scaling
 public import Hstar.Diffusion.ProbeEnergy
 public import Hstar.Diffusion.ProbeGroupTesting
