@@ -102,10 +102,32 @@ on the utterance axis improves this certificate more. The estimate
 can be loose when the likelihood range is wide. It concerns odds on
 the retained set and does not bound the probability of omitted worlds.
 
+## Against a countably infinite reference
+
+[discrete_uniform](../../Hstar/Inference/RSA/DiscreteTruncation.lean)
+gives the same bound for strictly positive summable priors on countable
+world and utterance spaces when \(0<l\le A(i,j)\le h\le1\). The tail
+costs use the true omitted mass on each axis. For normalized priors a
+cache of mass \(m\) has ratio \((1-m)/m\).
+
+To use this as a stopping rule for log odds tolerance \(e\), grow the
+two caches until
+\[
+ R_U+cR_W \le e(1-c^2)(l/h)^2.
+\]
+Include the queried worlds and utterance. The same certificate works
+even if reasoning depth is chosen after inspecting the cache.
+
+The proof holds the cache fixed, embeds it into larger finite tables,
+then applies fixed-depth convergence to those tables. The estimate
+survives the limit because its right side is independent of depth and
+of the larger table. Scores that approach zero without a uniform floor
+are covered only by the [fixed-depth result](discrete-approximation.md).
+
 ## Review
 
 ```sh
-lake build Hstar.Inference.RSA.Truncation Hstar.Inference.RSA.OrderOfLimits
-lake env leanchecker --fresh Hstar.Inference.RSA.Truncation
+lake build Hstar.Inference.RSA.DiscreteTruncation Hstar.Inference.RSA.OrderOfLimits
+lake env leanchecker --fresh Hstar.Inference.RSA.DiscreteTruncation
 lake env leanchecker --fresh Hstar.Inference.RSA.OrderOfLimits
 ```

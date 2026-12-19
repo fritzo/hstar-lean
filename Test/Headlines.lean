@@ -5924,6 +5924,39 @@ info: 'Hstar.Inference.RSA.truncation_uniform' depends on axioms: [propext, Clas
 #guard_msgs in
 #print axioms Hstar.Inference.RSA.truncation_uniform
 /--
+info: @Hstar.Inference.RSA.discrete_uniform : ∀ {I : Type u_1} {J : Type u_2} {A : I → J → ℝ} {p : I → ℝ} {v : J → ℝ}
+  {lo hi : ℝ} [Countable I] [Countable J],
+  0 < lo →
+    hi ≤ 1 →
+      (∀ (i : I) (j : J), lo ≤ A i j) →
+        (∀ (i : I) (j : J), A i j ≤ hi) →
+          Summable p →
+            Summable v →
+              (∀ (i : I), 0 < p i) →
+                (∀ (j : J), 0 < v j) →
+                  ∀ (s : Finset I) (t : Finset J) (k : ℕ) (i j : ↥s) (u : ↥t),
+                    have c := 1 - lo / hi;
+                    have B := fun w x => A ↑w ↑x;
+                    have q := fun w => p ↑w;
+                    have g := fun x => v ↑x;
+                    |Hstar.Inference.RSA.logOdds
+                            ((Hstar.Inference.Discrete.step 1 p v)^[k] (Hstar.Inference.Discrete.condition p A)) ↑i ↑j
+                            ↑u -
+                          Hstar.Inference.RSA.logOdds
+                            ((Hstar.Inference.RSA.listenerStep 1 q g)^[k]
+                              (Hstar.Inference.RSA.scaledListener B (Real.log ∘ q)))
+                            i j u| ≤
+                      (Hstar.Inference.RSA.discreteCost lo hi v t + c * Hstar.Inference.RSA.discreteCost lo hi p s) /
+                        (1 - c ^ 2)
+-/
+#guard_msgs in
+#check @Hstar.Inference.RSA.discrete_uniform
+/--
+info: 'Hstar.Inference.RSA.discrete_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.RSA.discrete_uniform
+/--
 info: @Hstar.Inference.RSA.update_contracts : ∀ {I : Type u_1} {J : Type u_2} [inst : Fintype J] [inst_1 : Fintype I]
   [Nonempty J] (A : I → J → ℝ) (prior : I → ℝ) (utterance : J → ℝ) (reference : I) {lo hi d : ℝ},
   0 < lo →

@@ -18,7 +18,8 @@ of the term calculus. [Active probing](../active-agent.md) and
   identities concern unnormalized integrals.
 * [Rational Speech Acts](rsa.md) covers iteration on fixed finite supports.
   At rationality one, log odds are stable uniformly in depth under
-  changes of weights. Above one, the starting table and depth limits
+  changes of weights and [truncation of countable tables](rsa.md#against-a-countably-infinite-reference)
+  with a uniform positive likelihood floor. Above one, the starting table and depth limits
   can fail to commute.
 * [Finite elimination and empirical inputs](exact-inference.md) covers
   nested ratios, shared samples and almost sure convergence.

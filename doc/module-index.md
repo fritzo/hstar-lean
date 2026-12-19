@@ -15,12 +15,12 @@ and dependents counts modules that import it transitively.
 | 1 | [`Hstar.Diffusion.Quadratic.SKJTrianglePrivilege`](../Hstar/Diffusion/Quadratic/SKJTrianglePrivilege.lean) | 0 | Linear regret lower bound and basis-dependent vertex minimax on `{S, K, J, APP}` |
 | 1 | [`Hstar.Diffusion.Quadratic.TwoOpCriticalSurface`](../Hstar/Diffusion/Quadratic/TwoOpCriticalSurface.lean) | 1 | Two-operation toy critical surface: left-erasing `app` and absorbing `join` |
 | 1 | [`Hstar.ForMathlib.Closure`](../Hstar/ForMathlib/Closure.lean) | 1 | The corrected closure construction on a complete lattice |
-| 1 | [`Hstar.Inference.Empirical`](../Hstar/Inference/Empirical.lean) | 3 | Shared empirical weights |
-| 1 | [`Hstar.Inference.MissingMass`](../Hstar/Inference/MissingMass.lean) | 4 | Sharp truncation error and a posterior stopping rule |
+| 1 | [`Hstar.Inference.Empirical`](../Hstar/Inference/Empirical.lean) | 4 | Shared empirical weights |
+| 1 | [`Hstar.Inference.MissingMass`](../Hstar/Inference/MissingMass.lean) | 5 | Sharp truncation error and a posterior stopping rule |
 | 1 | [`Hstar.Inference.Nested.Budget`](../Hstar/Inference/Nested/Budget.lean) | 0 | Nested Monte Carlo budgets under shared inner randomness |
 | 1 | [`Hstar.Inference.Nested.Sharing`](../Hstar/Inference/Nested/Sharing.lean) | 0 | Shared and independent ratio estimators |
 | 1 | [`Hstar.Inference.PPL.Elimination`](../Hstar/Inference/PPL/Elimination.lean) | 2 | Elimination for nested finite sums and ratios |
-| 1 | [`Hstar.Inference.RSA.Scaling`](../Hstar/Inference/RSA/Scaling.lean) | 8 | Positive matrix scaling for Rational Speech Acts |
+| 1 | [`Hstar.Inference.RSA.Scaling`](../Hstar/Inference/RSA/Scaling.lean) | 9 | Positive matrix scaling for Rational Speech Acts |
 | 1 | [`Hstar.Markov.OracleSchedule`](../Hstar/Markov/OracleSchedule.lean) | 21 | Costed oracle calls and periodic motion |
 | 1 | [`Hstar.Markov.Quotient`](../Hstar/Markov/Quotient.lean) | 87 | Finite reversible chains and their quotients |
 | 1 | [`Hstar.Oracle.ArithmeticWitness`](../Hstar/Oracle/ArithmeticWitness.lean) | 64 | Finite checks for arithmetical predicates |
@@ -37,7 +37,7 @@ and dependents counts modules that import it transitively.
 | 2 | [`Hstar.Inference.Discovery.Coverage`](../Hstar/Inference/Discovery/Coverage.lean) | 2 | Expected missing mass of a random cache |
 | 2 | [`Hstar.Inference.Discovery.Quotient`](../Hstar/Inference/Discovery/Quotient.lean) | 0 | Discovery and delayed equality merges on discrete spaces |
 | 2 | [`Hstar.Inference.QuotientImportance`](../Hstar/Inference/QuotientImportance.lean) | 2 | Finite importance sampling on equivalence classes |
-| 2 | [`Hstar.Inference.RSA.Listener`](../Hstar/Inference/RSA/Listener.lean) | 7 | Rational Speech Acts on finite supports |
+| 2 | [`Hstar.Inference.RSA.Listener`](../Hstar/Inference/RSA/Listener.lean) | 8 | Rational Speech Acts on finite supports |
 | 2 | [`Hstar.Inference.SMC.Sequential`](../Hstar/Inference/SMC/Sequential.lean) | 0 | Sequential reweighting with nested queries and systematic resampling |
 | 2 | [`Hstar.Markov.Constants`](../Hstar/Markov/Constants.lean) | 79 | Variational constants of finite reversible quotients |
 | 2 | [`Hstar.Markov.Hitting`](../Hstar/Markov/Hitting.lean) | 81 | Hitting-time equations on reversible quotients |
@@ -53,8 +53,8 @@ and dependents counts modules that import it transitively.
 | 3 | [`Hstar.GenericABind`](../Hstar/GenericABind.lean) | 336 | Locally nameless syntax and finite head derivations for ABIND. |
 | 3 | [`Hstar.Inference.Discovery.Rates`](../Hstar/Inference/Discovery/Rates.lean) | 0 | Coverage rates from exploration floors |
 | 3 | [`Hstar.Inference.Discovery.Routes`](../Hstar/Inference/Discovery/Routes.lean) | 0 | Discovery by a global draw followed by local moves |
-| 3 | [`Hstar.Inference.Discrete`](../Hstar/Inference/Discrete.lean) | 1 | Nested conditioning on discrete spaces |
-| 3 | [`Hstar.Inference.RSA.Stability`](../Hstar/Inference/RSA/Stability.lean) | 2 | Stability of recursive listeners under changes of both priors |
+| 3 | [`Hstar.Inference.Discrete`](../Hstar/Inference/Discrete.lean) | 2 | Nested conditioning on discrete spaces |
+| 3 | [`Hstar.Inference.RSA.Stability`](../Hstar/Inference/RSA/Stability.lean) | 3 | Stability of recursive listeners under changes of both priors |
 | 3 | [`Hstar.Markov.Comparison`](../Hstar/Markov/Comparison.lean) | 76 | Comparison of finite reversible chains |
 | 3 | [`Hstar.Markov.Resistance`](../Hstar/Markov/Resistance.lean) | 18 | Capacity and effective resistance of finite reversible chains |
 | 3 | [`Hstar.Markov.Search`](../Hstar/Markov/Search.lean) | 62 | From mutation witnesses to finite search bounds |
@@ -68,7 +68,7 @@ and dependents counts modules that import it transitively.
 | 4 | [`Hstar.FixedPoint`](../Hstar/FixedPoint.lean) | 563 | A finite fixed-point combinator |
 | 4 | [`Hstar.GenericABind.Contexts`](../Hstar/GenericABind/Contexts.lean) | 332 | Contextual comparison in the extended head machine. |
 | 4 | [`Hstar.Inference.RSA.OrderOfLimits`](../Hstar/Inference/RSA/OrderOfLimits.lean) | 0 | Noncommuting limits for symmetric listeners |
-| 4 | [`Hstar.Inference.RSA.Truncation`](../Hstar/Inference/RSA/Truncation.lean) | 0 | Uniform log odds bounds after deleting worlds and utterances |
+| 4 | [`Hstar.Inference.RSA.Truncation`](../Hstar/Inference/RSA/Truncation.lean) | 1 | Uniform log odds bounds after deleting worlds and utterances |
 | 4 | [`Hstar.Inference.SharedSupport`](../Hstar/Inference/SharedSupport.lean) | 0 | Almost sure limits with shared empirical supports |
 | 4 | [`Hstar.Markov.HittingBudget`](../Hstar/Markov/HittingBudget.lean) | 9 | Finite-horizon hitting from stationary mass and witnessed paths |
 | 4 | [`Hstar.Markov.PathCapacity`](../Hstar/Markov/PathCapacity.lean) | 8 | Resistance of witnessed paths |
@@ -79,6 +79,7 @@ and dependents counts modules that import it transitively.
 | 5 | [`Hstar.Diffusion.Quadratic.Resolved`](../Hstar/Diffusion/Quadratic/Resolved.lean) | 31 | Total resolved mass and the lower limit at each atom |
 | 5 | [`Hstar.GenericABind.Counterexamples`](../Hstar/GenericABind/Counterexamples.lean) | 317 | An applicative test cannot recognize a section at the head. |
 | 5 | [`Hstar.GenericABind.Scoped`](../Hstar/GenericABind/Scoped.lean) | 324 | Well-scoped head exposures. |
+| 5 | [`Hstar.Inference.RSA.DiscreteTruncation`](../Hstar/Inference/RSA/DiscreteTruncation.lean) | 0 | Depth-independent error against an infinite listener |
 | 5 | [`Hstar.Markov.ProductEntropy`](../Hstar/Markov/ProductEntropy.lean) | 32 | Entropy tensorization for random-coordinate chains |
 | 5 | [`Hstar.Markov.Tilt`](../Hstar/Markov/Tilt.lean) | 67 | Metropolis and Barker reweighting of finite chains |
 | 6 | [`Hstar.Behavior`](../Hstar/Behavior.lean) | 577 | The concrete observational quotient |

@@ -367,6 +367,7 @@ public import Hstar.Inference.Nested.Budget
 public import Hstar.Inference.Nested.Sharing
 public import Hstar.Inference.PPL.Elimination
 public import Hstar.Inference.QuotientImportance
+public import Hstar.Inference.RSA.DiscreteTruncation
 public import Hstar.Inference.RSA.Listener
 public import Hstar.Inference.RSA.OrderOfLimits
 public import Hstar.Inference.RSA.Scaling
