@@ -15,7 +15,9 @@ and dependents counts modules that import it transitively.
 | 1 | [`Hstar.Diffusion.Quadratic.SKJTrianglePrivilege`](../Hstar/Diffusion/Quadratic/SKJTrianglePrivilege.lean) | 0 | Linear regret lower bound and basis-dependent vertex minimax on `{S, K, J, APP}` |
 | 1 | [`Hstar.Diffusion.Quadratic.TwoOpCriticalSurface`](../Hstar/Diffusion/Quadratic/TwoOpCriticalSurface.lean) | 1 | Two-operation toy critical surface: left-erasing `app` and absorbing `join` |
 | 1 | [`Hstar.ForMathlib.Closure`](../Hstar/ForMathlib/Closure.lean) | 1 | The corrected closure construction on a complete lattice |
-| 1 | [`Hstar.Inference.RSA.Scaling`](../Hstar/Inference/RSA/Scaling.lean) | 4 | Positive matrix scaling for Rational Speech Acts |
+| 1 | [`Hstar.Inference.Empirical`](../Hstar/Inference/Empirical.lean) | 1 | Shared empirical weights |
+| 1 | [`Hstar.Inference.PPL.Elimination`](../Hstar/Inference/PPL/Elimination.lean) | 1 | Elimination for nested finite sums and ratios |
+| 1 | [`Hstar.Inference.RSA.Scaling`](../Hstar/Inference/RSA/Scaling.lean) | 5 | Positive matrix scaling for Rational Speech Acts |
 | 1 | [`Hstar.Markov.OracleSchedule`](../Hstar/Markov/OracleSchedule.lean) | 21 | Costed oracle calls and periodic motion |
 | 1 | [`Hstar.Markov.Quotient`](../Hstar/Markov/Quotient.lean) | 87 | Finite reversible chains and their quotients |
 | 1 | [`Hstar.Oracle.ArithmeticWitness`](../Hstar/Oracle/ArithmeticWitness.lean) | 64 | Finite checks for arithmetical predicates |
@@ -30,7 +32,7 @@ and dependents counts modules that import it transitively.
 | 2 | [`Hstar.Diffusion.ComplianceJet`](../Hstar/Diffusion/ComplianceJet.lean) | 1 | Recursive raw mutation moments |
 | 2 | [`Hstar.Diffusion.Quadratic.Operator`](../Hstar/Diffusion/Quadratic/Operator.lean) | 53 | Quadratic stochastic evolution with resetting |
 | 2 | [`Hstar.Inference.QuotientImportance`](../Hstar/Inference/QuotientImportance.lean) | 2 | Finite importance sampling on equivalence classes |
-| 2 | [`Hstar.Inference.RSA.Listener`](../Hstar/Inference/RSA/Listener.lean) | 3 | Rational Speech Acts on finite supports |
+| 2 | [`Hstar.Inference.RSA.Listener`](../Hstar/Inference/RSA/Listener.lean) | 4 | Rational Speech Acts on finite supports |
 | 2 | [`Hstar.Markov.Constants`](../Hstar/Markov/Constants.lean) | 79 | Variational constants of finite reversible quotients |
 | 2 | [`Hstar.Markov.Hitting`](../Hstar/Markov/Hitting.lean) | 81 | Hitting-time equations on reversible quotients |
 | 2 | [`Hstar.Observation`](../Hstar/Observation.lean) | 588 | Finite head observations |
@@ -43,7 +45,7 @@ and dependents counts modules that import it transitively.
 | 3 | [`Hstar.Diffusion.Quadratic.Evolution`](../Hstar/Diffusion/Quadratic/Evolution.lean) | 51 | Normalized finite-time evolution |
 | 3 | [`Hstar.Diffusion.Quadratic.Mass`](../Hstar/Diffusion/Quadratic/Mass.lean) | 48 | Mass bounds for individual nullary and binary productions |
 | 3 | [`Hstar.GenericABind`](../Hstar/GenericABind.lean) | 336 | Locally nameless syntax and finite head derivations for ABIND. |
-| 3 | [`Hstar.Inference.RSA.Stability`](../Hstar/Inference/RSA/Stability.lean) | 0 | Stability of recursive listeners under changes of both priors |
+| 3 | [`Hstar.Inference.RSA.Stability`](../Hstar/Inference/RSA/Stability.lean) | 1 | Stability of recursive listeners under changes of both priors |
 | 3 | [`Hstar.Markov.Comparison`](../Hstar/Markov/Comparison.lean) | 76 | Comparison of finite reversible chains |
 | 3 | [`Hstar.Markov.Resistance`](../Hstar/Markov/Resistance.lean) | 18 | Capacity and effective resistance of finite reversible chains |
 | 3 | [`Hstar.Markov.Search`](../Hstar/Markov/Search.lean) | 62 | From mutation witnesses to finite search bounds |
@@ -56,6 +58,7 @@ and dependents counts modules that import it transitively.
 | 4 | [`Hstar.Diffusion.Quadratic.Quotient`](../Hstar/Diffusion/Quadratic/Quotient.lean) | 47 | Homomorphisms commute with quadratic evolution |
 | 4 | [`Hstar.FixedPoint`](../Hstar/FixedPoint.lean) | 563 | A finite fixed-point combinator |
 | 4 | [`Hstar.GenericABind.Contexts`](../Hstar/GenericABind/Contexts.lean) | 332 | Contextual comparison in the extended head machine. |
+| 4 | [`Hstar.Inference.SharedSupport`](../Hstar/Inference/SharedSupport.lean) | 0 | Almost sure limits with shared empirical supports |
 | 4 | [`Hstar.Markov.HittingBudget`](../Hstar/Markov/HittingBudget.lean) | 9 | Finite-horizon hitting from stationary mass and witnessed paths |
 | 4 | [`Hstar.Markov.PathCapacity`](../Hstar/Markov/PathCapacity.lean) | 8 | Resistance of witnessed paths |
 | 4 | [`Hstar.Markov.Product`](../Hstar/Markov/Product.lean) | 74 | Random-coordinate product chains |

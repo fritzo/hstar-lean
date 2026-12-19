@@ -11,14 +11,14 @@ of the term calculus. [Active probing](../active-agent.md) and
   conditional variance reduction and deterministic pins. The expectation
   identities concern unnormalized integrals.
 * [Rational Speech Acts](rsa.md) covers iteration on fixed finite supports.
-  Reasoning depth counts speaker and listener updates.
+  Log odds are stable uniformly in depth at rationality one.
+* [Finite elimination and empirical inputs](exact-inference.md) covers
+  nested ratios, shared samples and almost sure convergence.
 
 ## Research questions
 
-1. When does eliminating a variable in a finite factorization preserve
-   the denotation of a nested probabilistic program?
-2. As empirical weights converge, do normalized nested queries converge?
-   Can the error be bounded uniformly over reasoning depth?
+1. Can the finite query compiler discover factor scopes automatically?
+2. Which other nested queries admit uniform bounds over reasoning depth?
 3. How does sharing samples between queries affect bias and variance?
 4. Which guarantees survive resampling and posterior rejuvenation when
    the likelihood itself depends on the particle population?

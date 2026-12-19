@@ -5169,6 +5169,91 @@ info: 'Hstar.Inference.RSA.listener_joint_limit' depends on axioms: [propext, Cl
 #guard_msgs in
 #print axioms Hstar.Inference.RSA.listener_joint_limit
 /--
+info: @Hstar.Inference.Sample.consistent : ∀ {I : Type u_1} {Ω : Type u_2} [inst : MeasurableSpace Ω]
+  {μ : MeasureTheory.Measure Ω} [Countable I] (X : Hstar.Inference.Sample μ I),
+  ∀ᵐ (ω : Ω) ∂μ, Filter.Tendsto (X.weights ω) Filter.atTop (nhds X.mean)
+-/
+#guard_msgs in
+#check @Hstar.Inference.Sample.consistent
+/--
+info: 'Hstar.Inference.Sample.consistent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Sample.consistent
+/--
+info: @Hstar.Inference.PPL.Query.compile_eq : ∀ {I : Type u_1} (q : Hstar.Inference.PPL.Query I) (x : I → ℝ),
+  q.compile x = Hstar.Inference.PPL.Query.eval x q
+-/
+#guard_msgs in
+#check @Hstar.Inference.PPL.Query.compile_eq
+/--
+info: 'Hstar.Inference.PPL.Query.compile_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.PPL.Query.compile_eq
+/--
+info: @Hstar.Inference.PPL.Query.consistent : ∀ {I : Type u_1} (q : Hstar.Inference.PPL.Query I) {x : I → ℝ},
+  Hstar.Inference.PPL.Query.Regular x q →
+    ∀ {X : ℕ → I → ℝ},
+      Filter.Tendsto X Filter.atTop (nhds x) →
+        Filter.Tendsto (fun n => q.compile (X n)) Filter.atTop (nhds (Hstar.Inference.PPL.Query.eval x q))
+-/
+#guard_msgs in
+#check @Hstar.Inference.PPL.Query.consistent
+/--
+info: 'Hstar.Inference.PPL.Query.consistent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.PPL.Query.consistent
+/--
+info: @Hstar.Inference.Sample.queries : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}
+  {I : Type u_2} [Countable I] (X : Hstar.Inference.Sample μ I),
+  ∀ᵐ (ω : Ω) ∂μ,
+    ∀ (q : Hstar.Inference.PPL.Query I),
+      Hstar.Inference.PPL.Query.Regular X.mean q →
+        Filter.Tendsto (fun n => q.compile (X.weights ω n)) Filter.atTop
+          (nhds (Hstar.Inference.PPL.Query.eval X.mean q))
+-/
+#guard_msgs in
+#check @Hstar.Inference.Sample.queries
+/--
+info: 'Hstar.Inference.Sample.queries' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Sample.queries
+/--
+info: @Hstar.Inference.Sample.listener : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}
+  {W : Type u_2} {U : Type u_3} [inst_1 : Fintype W] [inst_2 : Fintype U] [Nonempty U] (P : Hstar.Inference.Sample μ W)
+  (V : Hstar.Inference.Sample μ U) (r : W) {A : W → U → ℝ} {lo hi : ℝ},
+  0 < lo →
+    (∀ (i : W) (j : U), lo ≤ A i j) →
+      (∀ (i : W) (j : U), A i j ≤ hi) →
+        (∀ (i : W), 0 < P.mean i) →
+          (∀ (j : U), 0 < V.mean j) →
+            ∃ L,
+              Function.IsFixedPt (Hstar.Inference.RSA.listenerStep 1 P.mean V.mean) L ∧
+                ∀ᵐ (ω : Ω) ∂μ,
+                  ∀ (m n k : ℕ → ℕ),
+                    Filter.Tendsto m Filter.atTop Filter.atTop →
+                      Filter.Tendsto n Filter.atTop Filter.atTop →
+                        Filter.Tendsto k Filter.atTop Filter.atTop →
+                          ∀ (i j : W) (u : U),
+                            Filter.Tendsto
+                              (fun t =>
+                                Hstar.Inference.RSA.logOdds
+                                  ((Hstar.Inference.RSA.listenerStep 1 (P.weights ω (m t)) (V.weights ω (n t)))^[k t]
+                                    (Hstar.Inference.RSA.scaledListener A (Real.log ∘ P.weights ω (m t))))
+                                  i j u)
+                              Filter.atTop (nhds (Hstar.Inference.RSA.logOdds L i j u))
+-/
+#guard_msgs in
+#check @Hstar.Inference.Sample.listener
+/--
+info: 'Hstar.Inference.Sample.listener' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Sample.listener
+/--
 info: @Hstar.Inference.RSA.update_contracts : ∀ {I : Type u_1} {J : Type u_2} [inst : Fintype J] [inst_1 : Fintype I]
   [Nonempty J] (A : I → J → ℝ) (prior : I → ℝ) (utterance : J → ℝ) (reference : I) {lo hi d : ℝ},
   0 < lo →
