@@ -5556,6 +5556,119 @@ info: 'Hstar.Inference.posterior_stop' depends on axioms: [propext, Classical.ch
 #guard_msgs in
 #print axioms Hstar.Inference.posterior_stop
 /--
+info: @Hstar.Inference.Discovery.expected_missing : ∀ {I : Type u_1} {Ω : Type u_2} [inst : MeasurableSpace Ω]
+  {μ : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure μ] {w : I → ℝ} [Countable I],
+  Summable w →
+    (∀ (i : I), 0 ≤ w i) →
+      ∀ (S : Ω → Finset I),
+        (∀ (i : I), MeasurableSet {ω | i ∉ S ω}) →
+          ∫ (ω : Ω), Hstar.Inference.missing w (S ω) ∂μ = ∑' (i : I), w i * μ.real {ω | i ∉ S ω}
+-/
+#guard_msgs in
+#check @Hstar.Inference.Discovery.expected_missing
+/--
+info: 'Hstar.Inference.Discovery.expected_missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Discovery.expected_missing
+/--
+info: @Hstar.Inference.Discovery.iid_missing : ∀ {I : Type u_1} {Ω : Type u_2} [inst : MeasurableSpace Ω]
+  {μ : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure μ] {w : I → ℝ} [Countable I]
+  [inst_3 : DecidableEq I],
+  Summable w →
+    (∀ (i : I), 0 ≤ w i) →
+      ∀ (X : ℕ → Ω → I) (q : I → ℝ),
+        (∀ (i : I) (k : ℕ), MeasurableSet {ω | X k ω ≠ i}) →
+          (∀ (i : I), ProbabilityTheory.iIndepSet (fun k => {ω | X k ω ≠ i}) μ) →
+            (∀ (i : I) (k : ℕ), μ.real {ω | X k ω ≠ i} = 1 - q i) →
+              ∀ (n : ℕ),
+                ∫ (ω : Ω), Hstar.Inference.missing w (Hstar.Inference.Discovery.seen X n ω) ∂μ =
+                  ∑' (i : I), w i * (1 - q i) ^ n
+-/
+#guard_msgs in
+#check @Hstar.Inference.Discovery.iid_missing
+/--
+info: 'Hstar.Inference.Discovery.iid_missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Discovery.iid_missing
+/--
+info: @Hstar.Inference.Discovery.Hazard.bound : ∀ {I : Type u_1} {Ω : Type u_2} [inst : MeasurableSpace Ω]
+  {μ : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure μ] {w : I → ℝ} [Countable I] {S : ℕ → Ω → Finset I}
+  {q : I → ℝ},
+  Hstar.Inference.Discovery.Hazard μ S q →
+    Summable w →
+      (∀ (i : I), 0 ≤ w i) →
+        (∀ (i : I), q i ∈ Set.Icc 0 1) →
+          (∀ (n : ℕ) (i : I), MeasurableSet {ω | i ∉ S n ω}) →
+            ∀ (n : ℕ), ∫ (ω : Ω), Hstar.Inference.missing w (S n ω) ∂μ ≤ ∑' (i : I), w i * (1 - q i) ^ n
+-/
+#guard_msgs in
+#check @Hstar.Inference.Discovery.Hazard.bound
+/--
+info: 'Hstar.Inference.Discovery.Hazard.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Discovery.Hazard.bound
+/--
+info: @Hstar.Inference.Discovery.Hazard.power_rate : ∀ {I : Type u_1} {Ω : Type u_2} [inst : MeasurableSpace Ω]
+  {μ : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure μ] {w q : I → ℝ} {S : ℕ → Ω → Finset I}
+  [Countable I],
+  Hstar.Inference.Discovery.Hazard μ S q →
+    Summable w →
+      (∀ (i : I), 0 ≤ w i) →
+        (∀ (i : I), q i ∈ Set.Icc 0 1) →
+          (∀ (n : ℕ) (i : I), MeasurableSet {ω | i ∉ S n ω}) →
+            ∀ {δ b : ℝ},
+              0 < δ →
+                (∀ (i : I), δ * w i ≤ q i) →
+                  b ∈ Set.Icc 0 1 →
+                    (Summable fun i => w i ^ (1 - b)) →
+                      ∀ {n : ℕ},
+                        0 < n →
+                          ∫ (ω : Ω), Hstar.Inference.missing w (S n ω) ∂μ ≤ (∑' (i : I), w i ^ (1 - b)) / (↑n * δ) ^ b
+-/
+#guard_msgs in
+#check @Hstar.Inference.Discovery.Hazard.power_rate
+/--
+info: 'Hstar.Inference.Discovery.Hazard.power_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Discovery.Hazard.power_rate
+/--
+info: @Hstar.Inference.Discovery.Hazard.anytime : ∀ {I : Type u_1} {Ω : Type u_2} [inst : MeasurableSpace Ω]
+  {μ : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure μ] {w q : I → ℝ} {S : ℕ → Ω → Finset I},
+  Hstar.Inference.Discovery.Hazard μ S q →
+    (∀ (i : I), 0 ≤ w i) →
+      (∀ (ω : Ω), Monotone fun n => S n ω) →
+        ∀ (core : Finset I),
+          (∀ i ∈ core, q i ≤ 1) →
+            ∀ (n : ℕ),
+              μ.real {ω | ∃ m ≥ n, Hstar.Inference.missing w core < Hstar.Inference.missing w (S m ω)} ≤
+                ∑ i ∈ core, (1 - q i) ^ n
+-/
+#guard_msgs in
+#check @Hstar.Inference.Discovery.Hazard.anytime
+/--
+info: 'Hstar.Inference.Discovery.Hazard.anytime' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Discovery.Hazard.anytime
+/--
+info: @Hstar.Inference.Discovery.hazard_of_refresh : ∀ {I : Type u_1} {Ω : Type u_2} [inst : MeasurableSpace Ω]
+  {μ : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure μ] {q : I → ℝ} {S : ℕ → Ω → Finset I} {δ : ℝ},
+  (∀ (n : ℕ) (i : I), δ * q i * μ.real {ω | i ∉ S n ω} ≤ μ.real {ω | i ∉ S n ω ∧ i ∈ S (n + 1) ω}) →
+    (∀ (ω : Ω), Monotone fun n => S n ω) →
+      (∀ (n : ℕ) (i : I), MeasurableSet {ω | i ∉ S n ω}) → Hstar.Inference.Discovery.Hazard μ S fun i => δ * q i
+-/
+#guard_msgs in
+#check @Hstar.Inference.Discovery.hazard_of_refresh
+/--
+info: 'Hstar.Inference.Discovery.hazard_of_refresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Discovery.hazard_of_refresh
+/--
 info: @Hstar.Inference.RSA.update_contracts : ∀ {I : Type u_1} {J : Type u_2} [inst : Fintype J] [inst_1 : Fintype I]
   [Nonempty J] (A : I → J → ℝ) (prior : I → ℝ) (utterance : J → ℝ) (reference : I) {lo hi d : ℝ},
   0 < lo →
