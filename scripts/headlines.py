@@ -717,6 +717,11 @@ SECTIONS = [
         "Hstar.Diffusion.Quadratic.MinSucc.cones_certify",
         "Hstar.Diffusion.Quadratic.SKJEvent.seed_sound",
         "Hstar.Diffusion.Quadratic.SKJEvent.certify",
+        "Hstar.Diffusion.Quadratic.FiveOp.leftEraser_iff_endpoint",
+        "Hstar.Diffusion.Quadratic.FiveOp.leftErasers_comp_eq_app",
+        "Hstar.Diffusion.Quadratic.FiveOp.leftErasers_subs_eq_tran",
+        "Hstar.Diffusion.Quadratic.FiveOp.not_comp_k_i_mem_leftErasers_app",
+        "Hstar.Diffusion.Quadratic.FiveOpEvent.certify",
         "Hstar.Diffusion.Quadratic.constant_interval",
         "Hstar.Diffusion.Quadratic.constant_iff_endpoints",
         "Hstar.Diffusion.Quadratic.OrderIndex.rows_sound",
@@ -2033,6 +2038,7 @@ def commands():
             # Polymorphic order bounds may still print the top glyph under local notation.
             explicit_order = (
                 name.startswith("Hstar.Diffusion.Quadratic.SKJEvent.")
+                or name.startswith("Hstar.Diffusion.Quadratic.FiveOp.")
                 or name == "Hstar.Diffusion.Quadratic.constant_iff_endpoints"
             )
             if explicit_order:

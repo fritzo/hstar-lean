@@ -229,6 +229,7 @@ public import Hstar.Diffusion.Quadratic.MarginMixture
 public import Hstar.Diffusion.Quadratic.Mass
 public import Hstar.Diffusion.Quadratic.MeanSizeEntropy
 public import Hstar.Diffusion.Quadratic.NoPrivilegedPoint
+public import Hstar.Diffusion.Quadratic.PredicateFiveOp
 public import Hstar.Diffusion.Quadratic.PredicateHorn
 public import Hstar.Diffusion.Quadratic.PredicateImage
 public import Hstar.Diffusion.Quadratic.PredicateMinSucc

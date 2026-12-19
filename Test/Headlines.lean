@@ -9841,6 +9841,114 @@ info: 'Hstar.Diffusion.Quadratic.SKJEvent.certify' depends on axioms: [propext, 
 #guard_msgs in
 #print axioms Hstar.Diffusion.Quadratic.SKJEvent.certify
 end
+section
+set_option pp.notation false
+/--
+info: @Hstar.Diffusion.Quadratic.FiveOp.leftEraser_iff_endpoint : ∀ {A : Type} (gen : A → Hstar.Observation.Completion)
+  (b : Hstar.Diffusion.Quadratic.FiveOp) (x : Hstar.Observation.Completion),
+  Iff (Membership.mem (Hstar.Diffusion.Quadratic.leftErasers (Hstar.Diffusion.Quadratic.FiveOp.algebra gen) b) x)
+    (LE.le (b.eval x (Hstar.Observation.Completion.embed Top.top))
+      (b.eval x (Hstar.Observation.Completion.embed Bot.bot)))
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.FiveOp.leftEraser_iff_endpoint
+/--
+info: 'Hstar.Diffusion.Quadratic.FiveOp.leftEraser_iff_endpoint' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.FiveOp.leftEraser_iff_endpoint
+end
+section
+set_option pp.notation false
+/--
+info: @Hstar.Diffusion.Quadratic.FiveOp.leftErasers_comp_eq_app : ∀ {A : Type} (gen : A → Hstar.Observation.Completion),
+  Eq
+    (Hstar.Diffusion.Quadratic.leftErasers (Hstar.Diffusion.Quadratic.FiveOp.algebra gen)
+      Hstar.Diffusion.Quadratic.FiveOp.comp)
+    (Hstar.Diffusion.Quadratic.leftErasers (Hstar.Diffusion.Quadratic.FiveOp.algebra gen)
+      Hstar.Diffusion.Quadratic.FiveOp.app)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.FiveOp.leftErasers_comp_eq_app
+/--
+info: 'Hstar.Diffusion.Quadratic.FiveOp.leftErasers_comp_eq_app' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.FiveOp.leftErasers_comp_eq_app
+end
+section
+set_option pp.notation false
+/--
+info: @Hstar.Diffusion.Quadratic.FiveOp.leftErasers_subs_eq_tran : ∀ {A : Type} (gen : A → Hstar.Observation.Completion),
+  Eq
+    (Hstar.Diffusion.Quadratic.leftErasers (Hstar.Diffusion.Quadratic.FiveOp.algebra gen)
+      Hstar.Diffusion.Quadratic.FiveOp.subs)
+    (Hstar.Diffusion.Quadratic.leftErasers (Hstar.Diffusion.Quadratic.FiveOp.algebra gen)
+      Hstar.Diffusion.Quadratic.FiveOp.tran)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.FiveOp.leftErasers_subs_eq_tran
+/--
+info: 'Hstar.Diffusion.Quadratic.FiveOp.leftErasers_subs_eq_tran' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.FiveOp.leftErasers_subs_eq_tran
+end
+section
+set_option pp.notation false
+/--
+info: @Hstar.Diffusion.Quadratic.FiveOp.not_comp_k_i_mem_leftErasers_app : ∀ {A : Type}
+  (gen : A → Hstar.Observation.Completion),
+  Not
+    (Membership.mem
+      (Hstar.Diffusion.Quadratic.leftErasers (Hstar.Diffusion.Quadratic.FiveOp.algebra gen)
+        Hstar.Diffusion.Quadratic.FiveOp.app)
+      (Hstar.Diffusion.Quadratic.FiveOp.comp.eval
+        (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k))
+        (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))))
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.FiveOp.not_comp_k_i_mem_leftErasers_app
+/--
+info: 'Hstar.Diffusion.Quadratic.FiveOp.not_comp_k_i_mem_leftErasers_app' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.FiveOp.not_comp_k_i_mem_leftErasers_app
+end
+/--
+info: @Hstar.Diffusion.Quadratic.FiveOpEvent.certify : ∀ {A : Type} (gen : A → Hstar.Observation.Completion)
+  (genFlag : Hstar.Diffusion.Quadratic.FiveOpEvent → A → Bool)
+  (hgen :
+    ∀ (i : Hstar.Diffusion.Quadratic.FiveOpEvent) (a : A),
+      genFlag i a = true → gen a ∈ Hstar.Diffusion.Quadratic.FiveOpEvent.meaning gen i)
+  (G : Hstar.Diffusion.Quadratic.Grammar A Hstar.Diffusion.Quadratic.FiveOp) {N : ℕ}
+  {v : Hstar.Diffusion.Quadratic.FiveOpEvent → ℝ},
+  (Hstar.Diffusion.Quadratic.FiveOpEvent.table gen genFlag hgen).Floors G N v →
+    ∀ (k : ℕ),
+      0 < G.p →
+        G.p < 1 →
+          Hstar.Diffusion.Quadratic.PredicateTable.rate G Hstar.Diffusion.Quadratic.FiveOpEvent.l
+                Hstar.Diffusion.Quadratic.FiveOpEvent.r
+                ((Hstar.Diffusion.Quadratic.FiveOpEvent.table gen genFlag hgen).iter G v k) <
+              1 →
+            Hstar.Diffusion.Quadratic.BoundedEntropy G (Hstar.Diffusion.Quadratic.FiveOp.algebra gen) ∧
+              ∃ μ,
+                (∀ (x : Hstar.Observation.Completion),
+                    Filter.Tendsto
+                      (fun n =>
+                        (Hstar.Diffusion.Quadratic.evolve G (Hstar.Diffusion.Quadratic.FiveOp.algebra gen) n).mass x)
+                      Filter.atTop (nhds (μ x))) ∧
+                  HasSum μ 1 ∧ Hstar.Diffusion.Quadratic.FiniteEntropy μ
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.FiveOpEvent.certify
+/--
+info: 'Hstar.Diffusion.Quadratic.FiveOpEvent.certify' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.FiveOpEvent.certify
 /--
 info: @Hstar.Diffusion.Quadratic.constant_interval : ∀ {X : Type} [inst : PartialOrder X] {f : X → X} {a b : X},
   Monotone f → f b ≤ f a → ∀ {x y : X}, x ∈ Set.Icc a b → y ∈ Set.Icc a b → f x = f y
