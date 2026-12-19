@@ -9,7 +9,7 @@ all:
 arxiv: all
 	rm -rf build/arxiv
 	mkdir -p build/arxiv
-	sed 's/^\\date{\\today}/\\date{}/' main.tex > build/arxiv/main.tex
+	{ printf '\\pdfoutput=1\n'; sed -e '/^[[:space:]]*%/d' -e 's/^\\date{\\today}/\\date{}/' main.tex | cat -s; } > build/arxiv/main.tex
 	cp build/main.bbl build/arxiv/
 	COPYFILE_DISABLE=1 tar -czf build/arxiv.tar.gz -C build/arxiv main.tex main.bbl
 
