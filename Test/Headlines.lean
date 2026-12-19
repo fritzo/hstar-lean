@@ -5382,6 +5382,112 @@ info: 'Hstar.Inference.SMC.sequential_limit' depends on axioms: [propext, Classi
 #guard_msgs in
 #print axioms Hstar.Inference.SMC.sequential_limit
 /--
+info: @Hstar.Inference.Discrete.Approx.evidence : ∀ {I : Type u_1} {P : ℕ → I → ℝ} {p : I → ℝ} {F : ℕ → I → ℝ} {f : I → ℝ},
+  Hstar.Inference.Discrete.Approx P p →
+    (∀ (n : ℕ) (i : I), F n i ∈ Set.Icc 0 1) →
+      (∀ (i : I), Filter.Tendsto (fun n => F n i) Filter.atTop (nhds (f i))) →
+        Filter.Tendsto (fun n => ∑' (i : I), P n i * F n i) Filter.atTop (nhds (∑' (i : I), p i * f i))
+-/
+#guard_msgs in
+#check @Hstar.Inference.Discrete.Approx.evidence
+/--
+info: 'Hstar.Inference.Discrete.Approx.evidence' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Discrete.Approx.evidence
+/--
+info: @Hstar.Inference.Discrete.Scores.conditioned : ∀ {I : Type u_1} {P : ℕ → I → ℝ} {p : I → ℝ} {J : Type u_2}
+  {A : I → J → ℝ} {B : ℕ → I → J → ℝ},
+  Hstar.Inference.Discrete.Scores B A →
+    Hstar.Inference.Discrete.Approx P p →
+      (∀ (i : I), 0 < p i) →
+        Hstar.Inference.Discrete.Scores (fun n => Hstar.Inference.Discrete.condition (P n) (B n))
+          (Hstar.Inference.Discrete.condition p A)
+-/
+#guard_msgs in
+#check @Hstar.Inference.Discrete.Scores.conditioned
+/--
+info: 'Hstar.Inference.Discrete.Scores.conditioned' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Discrete.Scores.conditioned
+/--
+info: @Hstar.Inference.Discrete.listener_limit : ∀ {I : Type u_1} {P : ℕ → I → ℝ} {p : I → ℝ} {J : Type u_2} {A : I → J → ℝ}
+  {B : ℕ → I → J → ℝ} {V : ℕ → J → ℝ} {v : J → ℝ} {r : ℝ},
+  0 < r →
+    Hstar.Inference.Discrete.Approx P p →
+      Hstar.Inference.Discrete.Approx V v →
+        (∀ (i : I), 0 < p i) →
+          (∀ (j : J), 0 < v j) →
+            Hstar.Inference.Discrete.Scores B A →
+              ∀ (k : ℕ),
+                Hstar.Inference.Discrete.Scores
+                  (fun n =>
+                    (Hstar.Inference.Discrete.step r (P n) (V n))^[k] (Hstar.Inference.Discrete.condition (P n) (B n)))
+                  ((Hstar.Inference.Discrete.step r p v)^[k] (Hstar.Inference.Discrete.condition p A))
+-/
+#guard_msgs in
+#check @Hstar.Inference.Discrete.listener_limit
+/--
+info: 'Hstar.Inference.Discrete.listener_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Discrete.listener_limit
+/--
+info: @Hstar.Inference.Discrete.step_finite : ∀ {I : Type u_1} {p : I → ℝ} {J : Type u_2} {A : I → J → ℝ} [inst : Fintype I]
+  [inst_1 : Fintype J] (r : ℝ) (v : J → ℝ),
+  Hstar.Inference.Discrete.step r p v A = Hstar.Inference.RSA.listenerStep r p v A
+-/
+#guard_msgs in
+#check @Hstar.Inference.Discrete.step_finite
+/--
+info: 'Hstar.Inference.Discrete.step_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Discrete.step_finite
+/--
+info: @Hstar.Inference.Discrete.empirical : ∀ {I : Type u_1} {Ω : Type u_2} [inst : MeasurableSpace Ω]
+  {μ : MeasureTheory.Measure Ω} [Countable I] (X : Hstar.Inference.Sample μ I),
+  HasSum X.mean 1 →
+    (∀ᵐ (ω : Ω) ∂μ, ∀ (n : ℕ) (i : I), 0 ≤ X.weights ω (n + 1) i) →
+      (∀ᵐ (ω : Ω) ∂μ, ∀ (n : ℕ), HasSum (X.weights ω (n + 1)) 1) →
+        ∀ᵐ (ω : Ω) ∂μ, Hstar.Inference.Discrete.Approx (fun n => X.weights ω (n + 1)) X.mean
+-/
+#guard_msgs in
+#check @Hstar.Inference.Discrete.empirical
+/--
+info: 'Hstar.Inference.Discrete.empirical' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Discrete.empirical
+/--
+info: @Hstar.Inference.Discrete.truncation : ∀ {I : Type u_1} {p : I → ℝ} [inst : DecidableEq I],
+  (∀ (i : I), 0 ≤ p i) →
+    Summable p →
+      ∀ (S : ℕ → Finset I),
+        (∀ (i : I), ∀ᶠ (n : ℕ) in Filter.atTop, i ∈ S n) →
+          Hstar.Inference.Discrete.Approx (fun n i => if i ∈ S n then p i else 0) p
+-/
+#guard_msgs in
+#check @Hstar.Inference.Discrete.truncation
+/--
+info: 'Hstar.Inference.Discrete.truncation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Discrete.truncation
+/--
+info: Hstar.Inference.Discrete.escaping_mass : have X := fun n i => if i = n then 1 else 0;
+(∀ (i : ℕ), Filter.Tendsto (fun n => X n i) Filter.atTop (nhds 0)) ∧
+  (∀ (n : ℕ), ∑' (i : ℕ), X n i = 1) ∧ ¬Hstar.Inference.Discrete.Approx X fun x => 0
+-/
+#guard_msgs in
+#check @Hstar.Inference.Discrete.escaping_mass
+/--
+info: 'Hstar.Inference.Discrete.escaping_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.Discrete.escaping_mass
+/--
 info: @Hstar.Inference.RSA.update_contracts : ∀ {I : Type u_1} {J : Type u_2} [inst : Fintype J] [inst_1 : Fintype I]
   [Nonempty J] (A : I → J → ℝ) (prior : I → ℝ) (utterance : J → ℝ) (reference : I) {lo hi d : ℝ},
   0 < lo →

@@ -18,6 +18,8 @@ of the term calculus. [Active probing](../active-agent.md) and
   of a normalized weight.
 * [Sequential inference](sequential-monte-carlo.md) composes nested
   queries, adaptive systematic resampling and posterior-preserving moves.
+* [Growing discrete supports](discrete-approximation.md) gives fixed-depth
+  convergence at every positive rationality on countable spaces.
 
 ## Research questions
 
@@ -25,6 +27,11 @@ of the term calculus. [Active probing](../active-agent.md) and
 2. Which other nested queries admit uniform bounds over reasoning depth?
 3. When does sharing reduce variance for a given recursive model?
 4. Can sequential error be controlled uniformly over observation count?
+5. Under what tail assumptions do the sequential guarantees extend to
+   growing supports?
 
-Countable domains require control of omitted mass. A finite calculation on
-the realized support alone cannot supply this control.
+## Review
+
+Run `lake test` to check the pinned statements and axiom lists, build
+with style warnings as errors, and check imports and the module index.
+Each guide gives a smaller build and fresh kernel replay command.

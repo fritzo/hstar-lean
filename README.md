@@ -69,6 +69,11 @@ decision guidance, universal restarts, and shared rejection memoization.
 [Active inference](doc/active-agent.md) connects cached rollouts to noisy
 pooled questions, Bayesian updates and posterior sampling on finite supports.
 
+The [probabilistic inference library](doc/inference/README.md) studies
+shared empirical supports, finite elimination and sequential inference
+independently of the term calculus. For recursive listeners it separates
+fixed-depth results on countable spaces from uniform bounds on finite spaces.
+
 ## Calculus and semantic scope
 
 ```text
