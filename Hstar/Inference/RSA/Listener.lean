@@ -40,7 +40,7 @@ noncomputable def scaledListener (A : W → U → ℝ) (x : W → ℝ) (w : W) (
   (A w u * Real.exp (x w)) / (∑ z, A z u * Real.exp (x z))
 
 omit [Fintype U] in
-private theorem scaledListener_shift (A : W → U → ℝ) (x : W → ℝ) (c : ℝ) :
+theorem scaledListener_shift (A : W → U → ℝ) (x : W → ℝ) (c : ℝ) :
     scaledListener A (fun w => x w - c) = scaledListener A x := by
   funext w u
   simp only [scaledListener, Real.exp_sub, ← mul_div_assoc, ← Finset.sum_div,

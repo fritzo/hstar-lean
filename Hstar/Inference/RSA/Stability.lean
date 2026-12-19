@@ -52,7 +52,7 @@ noncomputable def logOdds (L : W → U → ℝ) (i j : W) (u : U) : ℝ :=
   Real.log (L i u) - Real.log (L j u)
 
 omit [Fintype U] [Nonempty U] in
-private theorem odds_scaled (pos : ∀ i j, 0 < A i j) (x : W → ℝ) (i j : W) (u : U) :
+theorem odds_scaled (pos : ∀ i j, 0 < A i j) (x : W → ℝ) (i j : W) (u : U) :
     logOdds (scaledListener A x) i j u =
       Real.log (A i u) - Real.log (A j u) + (x i - x j) := by
   let : Nonempty W := ⟨i⟩

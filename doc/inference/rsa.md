@@ -81,10 +81,31 @@ out uniform convergence in depth for these perturbations of the starting
 table. The stability bound above concerns perturbations of the weights
 at a fixed likelihood matrix.
 
+## Deleting support
+
+[truncation_uniform](../../Hstar/Inference/RSA/Truncation.lean) compares a
+finite positive table with any nonempty rectangular subtable at rationality
+one. Retained weights are unchanged. Let \(R_W,R_U\) be the omitted world
+and utterance weights divided by the respective retained weights. For
+entries in \([l,h]\) put \(c=1-l/h\). The absolute log odds error for
+any two retained worlds and retained utterance at any depth is at most
+\[
+ (h/l)^2\frac{R_U+cR_W}{1-c^2}.
+\]
+
+A half step contracts the incoming oscillation by \(c\) and adds at most
+\((h/l)^2\) times the omitted-to-retained ratio on the axis being summed
+out. One factor of \(h/l\) controls the matrix entries and one controls
+the scaling multipliers relative to the prior. Applying two half steps
+gives the bound. For equal work, removing the same amount of tail ratio
+on the utterance axis improves this certificate more. The estimate
+can be loose when the likelihood range is wide. It concerns odds on
+the retained set and does not bound the probability of omitted worlds.
+
 ## Review
 
 ```sh
-lake build Hstar.Inference.RSA.Stability Hstar.Inference.RSA.OrderOfLimits
-lake env leanchecker --fresh Hstar.Inference.RSA.Stability
+lake build Hstar.Inference.RSA.Truncation Hstar.Inference.RSA.OrderOfLimits
+lake env leanchecker --fresh Hstar.Inference.RSA.Truncation
 lake env leanchecker --fresh Hstar.Inference.RSA.OrderOfLimits
 ```

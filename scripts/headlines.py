@@ -423,6 +423,7 @@ SECTIONS = [
         "Hstar.Inference.Nested.outer_mse",
         "Hstar.Inference.Nested.nested_mse",
         "Hstar.Inference.Nested.optimal_inner",
+        "Hstar.Inference.RSA.truncation_uniform",
         "Hstar.Inference.RSA.update_contracts",
         "Hstar.Inference.RSA.listener_one_existsUnique_converges",
         "Hstar.Inference.RSA.twoWorld_fixed_points",

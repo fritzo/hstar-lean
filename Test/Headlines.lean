@@ -5893,6 +5893,37 @@ info: 'Hstar.Inference.Nested.optimal_inner' depends on axioms: [propext, Classi
 #guard_msgs in
 #print axioms Hstar.Inference.Nested.optimal_inner
 /--
+info: @Hstar.Inference.RSA.truncation_uniform : ∀ {I : Type u_1} {J : Type u_2} {lo hi : ℝ} [inst : Fintype J] [Nonempty J]
+  {A : I → J → ℝ} [inst_2 : DecidableEq J] [inst_3 : Fintype I] [Nonempty I] [inst_5 : DecidableEq I],
+  0 < lo →
+    (∀ (i : I) (j : J), lo ≤ A i j) →
+      (∀ (i : I) (j : J), A i j ≤ hi) →
+        ∀ {p : I → ℝ} {v : J → ℝ},
+          (∀ (i : I), 0 < p i) →
+            (∀ (j : J), 0 < v j) →
+              ∀ (s : Finset I) (t : Finset J) [Nonempty ↥s] [Nonempty ↥t] (n : ℕ) (i j : ↥s) (u : ↥t),
+                have B := fun i j => A ↑i ↑j;
+                have q := fun i => p ↑i;
+                have w := fun j => v ↑j;
+                have c := 1 - lo / hi;
+                |Hstar.Inference.RSA.logOdds
+                        ((Hstar.Inference.RSA.listenerStep 1 p v)^[n]
+                          (Hstar.Inference.RSA.scaledListener A (Real.log ∘ p)))
+                        ↑i ↑j ↑u -
+                      Hstar.Inference.RSA.logOdds
+                        ((Hstar.Inference.RSA.listenerStep 1 q w)^[n]
+                          (Hstar.Inference.RSA.scaledListener B (Real.log ∘ q)))
+                        i j u| ≤
+                  (Hstar.Inference.RSA.tailCost lo hi v t + c * Hstar.Inference.RSA.tailCost lo hi p s) / (1 - c ^ 2)
+-/
+#guard_msgs in
+#check @Hstar.Inference.RSA.truncation_uniform
+/--
+info: 'Hstar.Inference.RSA.truncation_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.RSA.truncation_uniform
+/--
 info: @Hstar.Inference.RSA.update_contracts : ∀ {I : Type u_1} {J : Type u_2} [inst : Fintype J] [inst_1 : Fintype I]
   [Nonempty J] (A : I → J → ℝ) (prior : I → ℝ) (utterance : J → ℝ) (reference : I) {lo hi d : ℝ},
   0 < lo →
