@@ -5297,6 +5297,91 @@ info: 'Hstar.Inference.Nested.sharing_both_directions' depends on axioms: [prope
 #guard_msgs in
 #print axioms Hstar.Inference.Nested.sharing_both_directions
 /--
+info: @Hstar.Inference.SMC.systematic_error : ∀ {I : Type u_1} [inst : Fintype I] [inst_1 : LinearOrder I] {n : ℕ},
+  0 < n → ∀ (s : ℝ) (x : I → ℝ) (i : I), |Hstar.Inference.SMC.systematic n s x i - x i| ≤ 1 / ↑n
+-/
+#guard_msgs in
+#check @Hstar.Inference.SMC.systematic_error
+/--
+info: 'Hstar.Inference.SMC.systematic_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.SMC.systematic_error
+/--
+info: @Hstar.Inference.SMC.resample_limit : ∀ {I : Type u_1} [inst : Fintype I] [inst_1 : LinearOrder I] {X : ℕ → I → ℝ}
+  {x : I → ℝ},
+  Filter.Tendsto X Filter.atTop (nhds x) →
+    ∀ (s : ℕ → Option ℝ), Filter.Tendsto (fun n => Hstar.Inference.SMC.resample n (s n) (X n)) Filter.atTop (nhds x)
+-/
+#guard_msgs in
+#check @Hstar.Inference.SMC.resample_limit
+/--
+info: 'Hstar.Inference.SMC.resample_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.SMC.resample_limit
+/--
+info: @Hstar.Inference.SMC.move_limit : ∀ {I : Type u_1} [inst : Fintype I] [inst_1 : LinearOrder I] {X : ℕ → I → ℝ}
+  {x : I → ℝ},
+  Filter.Tendsto X Filter.atTop (nhds x) →
+    ∀ (K : ℕ → I → I → ℝ),
+      (∀ (n : ℕ) (i j : I), |K n i j| ≤ 1) →
+        Filter.Tendsto (fun n => Hstar.Inference.SMC.transport (K n) x) Filter.atTop (nhds x) →
+          ∀ (shift : ℕ → I → Option ℝ),
+            Filter.Tendsto (fun n => Hstar.Inference.SMC.move n (shift n) (K n) (X n)) Filter.atTop (nhds x)
+-/
+#guard_msgs in
+#check @Hstar.Inference.SMC.move_limit
+/--
+info: 'Hstar.Inference.SMC.move_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.SMC.move_limit
+/--
+info: @Hstar.Inference.SMC.reweight_limit : ∀ {I : Type u_1} [inst : Fintype I] {X : ℕ → I → ℝ} {x : I → ℝ},
+  Filter.Tendsto X Filter.atTop (nhds x) →
+    ∀ (q : Hstar.Inference.SMC.Likelihood I),
+      (∀ (i : I), Hstar.Inference.PPL.Query.Regular x (q i)) →
+        Hstar.Inference.SMC.evidence q x ≠ 0 →
+          Filter.Tendsto (fun n => Hstar.Inference.SMC.reweight q (X n)) Filter.atTop
+            (nhds (Hstar.Inference.SMC.posterior q x))
+-/
+#guard_msgs in
+#check @Hstar.Inference.SMC.reweight_limit
+/--
+info: 'Hstar.Inference.SMC.reweight_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.SMC.reweight_limit
+/--
+info: @Hstar.Inference.SMC.sequential_limit : ∀ {I : Type u_1} [inst : Fintype I] [inst_1 : LinearOrder I]
+  (q : ℕ → Hstar.Inference.SMC.Likelihood I) (x : ℕ → I → ℝ) (X : ℕ → ℕ → I → ℝ) (s : ℕ → ℕ → Option ℝ)
+  (t : ℕ → ℕ → I → Option ℝ) (K : ℕ → ℕ → I → I → ℝ),
+  Filter.Tendsto (X 0) Filter.atTop (nhds (x 0)) →
+    (∀ (k : ℕ), x (k + 1) = Hstar.Inference.SMC.posterior (q k) (x k)) →
+      (∀ (k n : ℕ),
+          X (k + 1) n =
+            Hstar.Inference.SMC.move n (t k n) (K k n)
+              (Hstar.Inference.SMC.resample n (s k n) (Hstar.Inference.SMC.reweight (q k) (X k n)))) →
+        (∀ (k : ℕ) (i : I), Hstar.Inference.PPL.Query.Regular (x k) (q k i)) →
+          (∀ (k : ℕ), Hstar.Inference.SMC.evidence (q k) (x k) ≠ 0) →
+            (∀ (k n : ℕ) (i j : I), |K k n i j| ≤ 1) →
+              (∀ (k : ℕ),
+                  Filter.Tendsto (fun n => Hstar.Inference.SMC.transport (K k n) (x (k + 1))) Filter.atTop
+                      (nhds (x (k + 1))) ∨
+                    ∀ (n : ℕ),
+                      Hstar.Inference.SMC.transport (K k n) (Hstar.Inference.SMC.reweight (q k) (X k n)) =
+                        Hstar.Inference.SMC.reweight (q k) (X k n)) →
+                ∀ (k : ℕ), Filter.Tendsto (X k) Filter.atTop (nhds (x k))
+-/
+#guard_msgs in
+#check @Hstar.Inference.SMC.sequential_limit
+/--
+info: 'Hstar.Inference.SMC.sequential_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Inference.SMC.sequential_limit
+/--
 info: @Hstar.Inference.RSA.update_contracts : ∀ {I : Type u_1} {J : Type u_2} [inst : Fintype J] [inst_1 : Fintype I]
   [Nonempty J] (A : I → J → ℝ) (prior : I → ℝ) (utterance : J → ℝ) (reference : I) {lo hi d : ℝ},
   0 < lo →
