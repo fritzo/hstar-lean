@@ -111,6 +111,7 @@ public import Hstar.Bohm.StrictCallbacks
 public import Hstar.Bohm.Strictness
 public import Hstar.Bohm.TopSubstitution
 public import Hstar.Bool
+public import Hstar.BoolArrowSelection
 public import Hstar.BoolTables
 public import Hstar.Boool
 public import Hstar.Boox
@@ -123,6 +124,7 @@ public import Hstar.CandidatePairs
 public import Hstar.CastBound
 public import Hstar.CastComposition
 public import Hstar.CastExpr
+public import Hstar.ChainSelection
 public import Hstar.Church.NumeralCast
 public import Hstar.Church.NumeralData
 public import Hstar.Church.NumeralJoins
@@ -389,10 +391,12 @@ public import Hstar.JoinDegree
 public import Hstar.JoinDegreeCalculus
 public import Hstar.ListDegree
 public import Hstar.ListSelection
+public import Hstar.NatSelection
 public import Hstar.SelectionBound
 public import Hstar.SelectionData
 public import Hstar.SelectionSharp
 public import Hstar.SeparatedFamily
+public import Hstar.ShapeBounds
 public import Hstar.JointStrictness
 public import Hstar.LambdaErasure
 public import Hstar.LambdaKappa

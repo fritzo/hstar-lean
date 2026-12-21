@@ -24,7 +24,7 @@ where each trace of x belongs to some v(i) and conversely.
   with the cast. Its converse for a single consumer would fail already
   for a constant consumer.
 
-[FiniteShape](../Hstar/CastExpr.lean) computes two bounds. R counts possible
+[FiniteShape](../Hstar/CastExpr.lean) computes several bounds. R counts possible
 cast results including partial values and errors. W counts selected inputs.
 Subscripts distinguish the two child shapes.
 
@@ -34,7 +34,7 @@ Subscripts distinguish the two child shapes.
 | Product | R₁ R₂ + 1 | W₁ + W₂ |
 | Sum | R₁ + R₂ + 2 | max(W₁, W₂) |
 | Optional | R₁ + 3 | W₁ |
-| Arrow | R₂ raised to R₁ | R₁ W₂ |
+| Arrow | R₂ raised to R₁ | min(R₁ W₂, C₁ T₂) |
 
 The table simplifies the maxima in the code since these shapes have
 width at least two. [SelectionData](../Hstar/SelectionData.lean) also
@@ -44,6 +44,42 @@ With a single tag, select inside that branch. An arrow takes the union of
 selections at every possible cast argument. [CastBound.arrow](../Hstar/CastBound.lean)
 counts functions by their tables on those arguments. Some tables may be
 unrealizable, so nested arrows can give very large overestimates.
+
+### Using monotonicity at arrows
+
+[SelectionBound.arrow_chains](../Hstar/ChainSelection.lean) uses a cover
+of the domain by C increasing sequences, and T monotone predicates that
+determine the order of closed outputs. For each sequence and predicate,
+find the earliest position at which any input function passes after
+casting its output. Keep one such function. Monotonicity makes that
+choice valid at every later position. This works even for infinite
+sequences indexed by natural numbers.
+
+The Boolean domain is covered by BOT, true, TOP on one chain and BOT,
+false, TOP on another. On output, test whether true or false lies below
+the closed result. This gives four selections in place of eight.
+[boolArrow_selection_iff](../Hstar/BoolArrowSelection.lean) proves four
+are necessary. The function taking x to x u v, with domain and result
+casts, independently stores u at true and v at false. The product
+separators therefore transfer to the function space.
+
+[ShapeBounds](../Hstar/ShapeBounds.lean) composes the two counts.
+
+| Shape | C | T |
+|---|---:|---:|
+| Boolean | 2 | 2 |
+| Product | C₁ R₂ + 1 | T₁ + T₂ + 1 |
+| Sum | C₁ + C₂ + 1 | R |
+| Optional | C₁ + 1 | R |
+| Arrow | R | R₁ T₂ |
+
+Product chains vary the first coordinate at each fixed second value.
+The extra predicate detects TOP, since projecting both fields alone
+cannot distinguish TOP from the pair (TOP, TOP). At arrows, evaluate
+each codomain predicate at each possible input. The fallback count R
+uses singleton chains or comparisons against every range value.
+
+### Optimality on data
 
 For all arrow-free shapes [FiniteShape.selection_iff](../Hstar/SelectionSharp.lean)
 proves optimality. [SeparatedFamily.essential](../Hstar/SeparatedFamily.lean)
@@ -62,8 +98,8 @@ import Hstar.CastExpr
 open Hstar.TypeConstruction
 
 #eval FiniteShape.width (.prod .bool .bool)                    -- 4
-#eval FiniteShape.width (.arrow .bool (.prod .bool .bool))     -- 16
-#eval CastExpr.degree (.apply (.arrow .bool .bool) .input .input) -- 9
+#eval FiniteShape.width (.arrow .bool (.prod .bool .bool))     -- 10
+#eval CastExpr.degree (.apply (.arrow .bool .bool) .input .input) -- 5
 ```
 
 [CastExpr.apply_eq](../Hstar/CastExpr.lean) interprets an application
@@ -109,12 +145,43 @@ The proof scales to k + 1 cells for every proposed degree k.
 These are exact algebraic casts. The [raw polynomial classification](join-degrees.md)
 allows unrestricted payloads and uses different casts.
 
+## What changes for Scott naturals?
+
+The list proof uses a product at every recursive step. Scott naturals
+use just the optional-value constructor. Every finite prefix has width
+at most two, independently of depth.
+
+[natType_cover](../Hstar/NatSelection.lean) recovers the entire cast value
+from two inputs whenever the natural-number test after casting returns
+a non-bottom result. A finite unfolding of the test witnesses this
+result. At that depth the prefix distinguishes the full value from
+every strictly smaller closed value. Apply prefix selection at that
+depth and use extensivity to recover equality. This includes errors
+as well as passing numerals. It gives a conditional two-instance
+theorem for A (`natType_aConstructor`).
+
+Consumers returning BOT on all closed values where the test returns BOT
+have degree at most two after casting (`natType_degree_of_strict`).
+The test itself has degree exactly two (`nat_testOn_degree`). Zero and
+one pass individually, but together they force TOP.
+
+The non-bottom hypothesis is essential for arbitrary covers.
+`natLimit_cover` uses the infinite successor spine, the least fixed
+point of the successor constructor. Its finite unfoldings from BOT
+cover all its traces. Every finite selection is bounded by the numeral
+at the largest selected depth, which is closed and excludes the infinite
+spine. Thus `natLimit_no_finite` refutes every finite exact selection for
+this cover. The test returns BOT there. This example makes no assumption
+about which covers are realizable by A callbacks.
+
 ## Review
 
 ```sh
 lake build
 lake test
 LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.SelectionSharp
+LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.BoolArrowSelection
 LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.ListSelection
 LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.ListDegree
+LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.NatSelection
 ```
