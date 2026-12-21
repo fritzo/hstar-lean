@@ -5307,6 +5307,81 @@ info: 'Hstar.LambdaKappa.SharedMachine.closedBench_linear_shared_eval' depends o
 #guard_msgs in
 #print axioms Hstar.LambdaKappa.SharedMachine.closedBench_linear_shared_eval
 /--
+info: @Hstar.LambdaKappa.SharedMachine.sharedDet_levinSearch_optimal : ∀ {μ : Hstar.LambdaKappa 0 → ℝ},
+  (∀ (t : Hstar.LambdaKappa 0), 0 ≤ μ t) →
+    Summable μ →
+      ∑' (t : Hstar.LambdaKappa 0), μ t ≤ 1 →
+        ∀ {t : Hstar.LambdaKappa 0},
+          0 < μ t →
+            ∀ {T : ℕ} {s' : Hstar.LambdaKappa.SharedMachine.State}
+              (heval : Hstar.LambdaKappa.SharedMachine.DetSteps T (Hstar.LambdaKappa.SharedMachine.State.init t) s'),
+              ∃ m,
+                T + 1 ≤ Hstar.Diffusion.Quadratic.phaseAllowance μ m t ∧
+                  Hstar.Diffusion.Quadratic.cumulWork μ m ≤ 4 * Hstar.Diffusion.Quadratic.levinWork μ T t ∧
+                    Hstar.LambdaKappa.denote Fin.elim0 t = s'.denote ⋯ ∧ s'.sharedSize ≤ (t.nodes + 2) * (T + 1)
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.SharedMachine.sharedDet_levinSearch_optimal
+/--
+info: 'Hstar.LambdaKappa.SharedMachine.sharedDet_levinSearch_optimal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.SharedMachine.sharedDet_levinSearch_optimal
+/--
+info: @Hstar.LambdaKappa.SharedMachine.sharedAngelic_levinSearch_optimal : ∀ {μ : Hstar.LambdaKappa 0 → ℝ},
+  (∀ (t : Hstar.LambdaKappa 0), 0 ≤ μ t) →
+    Summable μ →
+      ∑' (t : Hstar.LambdaKappa 0), μ t ≤ 1 →
+        ∀ {t : Hstar.LambdaKappa 0},
+          0 < μ t →
+            ∀ {T : ℕ} {s' : Hstar.LambdaKappa.SharedMachine.State}
+              (heval :
+                Hstar.LambdaKappa.SharedMachine.AngelicSteps T (Hstar.LambdaKappa.SharedMachine.State.init t) s'),
+              ∃ m,
+                T + 1 ≤ Hstar.Diffusion.Quadratic.phaseAllowance μ m t ∧
+                  Hstar.Diffusion.Quadratic.cumulWork μ m ≤ 4 * Hstar.Diffusion.Quadratic.levinWork μ T t ∧
+                    s'.denote ⋯ ≤ Hstar.LambdaKappa.denote Fin.elim0 t ∧ s'.sharedSize ≤ (t.nodes + 2) * (T + 1)
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.SharedMachine.sharedAngelic_levinSearch_optimal
+/--
+info: 'Hstar.LambdaKappa.SharedMachine.sharedAngelic_levinSearch_optimal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.SharedMachine.sharedAngelic_levinSearch_optimal
+/--
+info: @Hstar.LambdaKappa.SharedMachine.closedBench_sharedLevin_bound : ∀ {μ : Hstar.LambdaKappa 0 → ℝ},
+  (∀ (t : Hstar.LambdaKappa 0), 0 ≤ μ t) →
+    Summable μ →
+      ∑' (t : Hstar.LambdaKappa 0), μ t ≤ 1 →
+        ∀ (k : ℕ),
+          0 < μ (Hstar.LambdaKappa.SharedMachine.closedBench k) →
+            ∃ m h',
+              Hstar.LambdaKappa.SharedMachine.DetSteps (7 * k + 9)
+                  (Hstar.LambdaKappa.SharedMachine.State.init (Hstar.LambdaKappa.SharedMachine.closedBench k))
+                  { heap := h', scope := 0, code := Hstar.LambdaKappa.top, env := Fin.elim0, stack := [] } ∧
+                List.length h' = 3 * k + 4 ∧
+                  7 * k + 10 ≤
+                      Hstar.Diffusion.Quadratic.phaseAllowance μ m (Hstar.LambdaKappa.SharedMachine.closedBench k) ∧
+                    Hstar.Diffusion.Quadratic.cumulWork μ m ≤
+                      4 *
+                        Hstar.Diffusion.Quadratic.levinWork μ (7 * k + 9)
+                          (Hstar.LambdaKappa.SharedMachine.closedBench k)
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.SharedMachine.closedBench_sharedLevin_bound
+/--
+info: 'Hstar.LambdaKappa.SharedMachine.closedBench_sharedLevin_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.SharedMachine.closedBench_sharedLevin_bound
+/--
 info: Hstar.LambdaKappa.eager_atoms_quadratic_distinct : ∀ (m : ℕ),
   ∃ t u,
     Hstar.LambdaKappa.EagerBuild (fun {n} => Hstar.LambdaKappa.atomsOnly) t u ∧
@@ -13536,6 +13611,101 @@ info: 'Hstar.Diffusion.Quadratic.ladderMix_shellMass_ge' depends on axioms: [pro
 -/
 #guard_msgs in
 #print axioms Hstar.Diffusion.Quadratic.ladderMix_shellMass_ge
+/--
+info: @Hstar.Diffusion.Quadratic.phaseWork_le : ∀ {α : Type u_1} {μ : α → ℝ},
+  (∀ (x : α), 0 ≤ μ x) → Summable μ → ∑' (x : α), μ x ≤ 1 → ∀ (m : ℕ), Hstar.Diffusion.Quadratic.phaseWork μ m ≤ 2 ^ m
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.phaseWork_le
+/--
+info: 'Hstar.Diffusion.Quadratic.phaseWork_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.phaseWork_le
+/--
+info: @Hstar.Diffusion.Quadratic.cumulWork_le : ∀ {α : Type u_1} {μ : α → ℝ},
+  (∀ (x : α), 0 ≤ μ x) →
+    Summable μ → ∑' (x : α), μ x ≤ 1 → ∀ (m : ℕ), Hstar.Diffusion.Quadratic.cumulWork μ m ≤ 2 ^ (m + 1) - 1
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.cumulWork_le
+/--
+info: 'Hstar.Diffusion.Quadratic.cumulWork_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.cumulWork_le
+/--
+info: @Hstar.Diffusion.Quadratic.levinSearch_optimal : ∀ {α : Type u_1} {μ : α → ℝ},
+  (∀ (x : α), 0 ≤ μ x) →
+    Summable μ →
+      ∑' (x : α), μ x ≤ 1 →
+        ∀ {x : α},
+          0 < μ x →
+            ∀ (T : ℕ),
+              ∃ m,
+                T + 1 ≤ Hstar.Diffusion.Quadratic.phaseAllowance μ m x ∧
+                  Hstar.Diffusion.Quadratic.cumulWork μ m ≤ 4 * Hstar.Diffusion.Quadratic.levinWork μ T x
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.levinSearch_optimal
+/--
+info: 'Hstar.Diffusion.Quadratic.levinSearch_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.levinSearch_optimal
+/--
+info: @Hstar.Diffusion.Quadratic.ladderMix_levinSearch_le : ∀ {n : ℕ} {t : Hstar.Diffusion.Quadratic.Expr Unit Unit},
+  t ∈ Hstar.Diffusion.Quadratic.unitShell n →
+    ∀ (T : ℕ),
+      ∃ m,
+        T + 1 ≤ Hstar.Diffusion.Quadratic.phaseAllowance Hstar.Diffusion.Quadratic.ladderMix m t ∧
+          Hstar.Diffusion.Quadratic.cumulWork Hstar.Diffusion.Quadratic.ladderMix m ≤
+            32 / 3 * ↑(Nat.log 4 n + 3) ^ 2 * 4 ^ n * ↑(T + 1)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.ladderMix_levinSearch_le
+/--
+info: 'Hstar.Diffusion.Quadratic.ladderMix_levinSearch_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.ladderMix_levinSearch_le
+/--
+info: @Hstar.Diffusion.Quadratic.subcritical_levinWork_ge_exp : ∀ {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1 / 2) {n : ℕ}
+  {t : Hstar.Diffusion.Quadratic.Expr Unit Unit},
+  t ∈ Hstar.Diffusion.Quadratic.unitShell n →
+    ∀ (T : ℕ),
+      1 / (1 - p) * 4 ^ n * Real.exp (↑n * (1 - 2 * p) ^ 2) * ↑(T + 1) ≤
+        Hstar.Diffusion.Quadratic.levinWork
+          (Hstar.Diffusion.Quadratic.freeWeight (Hstar.Diffusion.Quadratic.unitGrammar p ⋯ ⋯)) T t
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.subcritical_levinWork_ge_exp
+/--
+info: 'Hstar.Diffusion.Quadratic.subcritical_levinWork_ge_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.subcritical_levinWork_ge_exp
+/--
+info: @Hstar.Diffusion.Quadratic.levin_marginMixture_exponential_separation : ∀ {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1 / 2)
+  {n : ℕ} {t : Hstar.Diffusion.Quadratic.Expr Unit Unit},
+  t ∈ Hstar.Diffusion.Quadratic.unitShell n →
+    ∀ (T : ℕ),
+      ∃ m,
+        T + 1 ≤ Hstar.Diffusion.Quadratic.phaseAllowance Hstar.Diffusion.Quadratic.ladderMix m t ∧
+          Hstar.Diffusion.Quadratic.cumulWork Hstar.Diffusion.Quadratic.ladderMix m ≤
+            32 / 3 * (1 - p) * ↑(Nat.log 4 n + 3) ^ 2 * Real.exp (-(↑n * (1 - 2 * p) ^ 2)) *
+              Hstar.Diffusion.Quadratic.levinWork
+                (Hstar.Diffusion.Quadratic.freeWeight (Hstar.Diffusion.Quadratic.unitGrammar p ⋯ ⋯)) T t
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.Quadratic.levin_marginMixture_exponential_separation
+/--
+info: 'Hstar.Diffusion.Quadratic.levin_marginMixture_exponential_separation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.Quadratic.levin_marginMixture_exponential_separation
 /--
 info: @Hstar.Diffusion.Quadratic.critKLRate_lt_reachRadius : ∀ {m₁ m₂ : ℝ},
   0 < m₁ →

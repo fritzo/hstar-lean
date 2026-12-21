@@ -225,6 +225,7 @@ public import Hstar.Diffusion.Quadratic.HornObstruction
 public import Hstar.Diffusion.Quadratic.HornOscillation
 public import Hstar.Diffusion.Quadratic.HornTight
 public import Hstar.Diffusion.Quadratic.InformationCapacity
+public import Hstar.Diffusion.Quadratic.LevinSearch
 public import Hstar.Diffusion.Quadratic.LimitEntropy
 public import Hstar.Diffusion.Quadratic.MarginMixture
 public import Hstar.Diffusion.Quadratic.Mass
@@ -427,6 +428,7 @@ public import Hstar.LambdaKappa.ForkSubstitution
 public import Hstar.LambdaKappa.FueledStep
 public import Hstar.LambdaKappa.Metadata
 public import Hstar.LambdaKappa.Pidgin
+public import Hstar.LambdaKappa.SharedLevin
 public import Hstar.LambdaKappa.SharedMachine
 public import Hstar.LambdaSubstitution
 public import Hstar.LeastFixedPoint

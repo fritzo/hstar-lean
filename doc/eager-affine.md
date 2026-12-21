@@ -119,6 +119,13 @@ The copy policy checks the particular term being rebuilt.
   nodes), `closedBench_linear_shared_eval` evaluates to `TOP` in `7 * k + 9`
   deterministic steps and `3 * k + 4` heap cells.
   [Shared-heap Krivine machine](../Hstar/LambdaKappa/SharedMachine.lean)
+- [SharedLevin](../Hstar/LambdaKappa/SharedLevin.lean) combines
+  `SharedMachine` step counts with `LevinSearch.levinSearch_optimal` for both
+  deterministic (`sharedDet_levinSearch_optimal`) and angelic
+  (`sharedAngelic_levinSearch_optimal`) executions, giving cumulative shared
+  work `≤ 4 * (T + 1) / μ t` and bilinear shared memory
+  `≤ (nodes t + 2) * (T + 1)`, instantiated on `closedBench k` in
+  `closedBench_sharedLevin_bound`.
 
 - `denote_forkSubst` checks one-fork substitution through application,
   binary join and both binders. A traversal suspends later unpaid forks
