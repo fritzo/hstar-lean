@@ -2509,4 +2509,21 @@ theorem isGenHandler_comp_wb_a_genArrow {h : Behavior} (hh : IsGenHandler h) :
     have hcomb := hin.trans hout
     simpa only [applyList, genArrow_app, handlerGen_apply, htop] using hcomb
 
+theorem comp_aConstructor_genArrow_k_b (h : Behavior) :
+    Algebra.comp aConstructor
+        (app (app generatorArrow (app (Algebra.denote .k) h)) (Algebra.denote .b)) =
+      app (app (Algebra.denote .c) (Algebra.denote .b)) (app h div) := by
+  apply ext; intro x
+  rw [Behavior.comp_apply, tran_apply]
+  have heq : app aConstructor
+      (app (app (app generatorArrow (app (Algebra.denote .k) h)) (Algebra.denote .b)) x) =
+      app aConstructor (Algebra.comp (Algebra.denote .k)
+        (Algebra.comp (app (Algebra.denote .b) x) h)) := by
+    apply aConstructor_eq_of_eq_on_exact_pairs
+    intro r s hrs
+    apply ext; intro u
+    rw [genArrow_app, k_apply, b_eval, Behavior.comp_apply, k_apply, Behavior.comp_apply,
+      b_eval, ← Behavior.comp_apply (f := r), hrs, Behavior.identity_apply]
+  rw [heq, aBind_retraction, Behavior.comp_apply]
+
 end Hstar.Pomagma.GenericTypes

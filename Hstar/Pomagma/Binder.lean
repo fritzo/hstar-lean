@@ -395,6 +395,67 @@ theorem aConstructor_comp_b_comp_b_b : app A (COMP B (COMP B B)) = TOP := by
     exact le_sup_right
   exact htop.trans hbot
 
+/-- Retracting a section applied to four arguments mismatches arity and yields TOP. -/
+theorem aConstructor_wb_comp_b_b :
+    app A (app (app (Algebra.denote .w) B) (COMP B B)) = TOP := by
+  let s : Behavior := COMP K (COMP K (COMP K (Algebra.denote Term.box)))
+  let r : Behavior :=
+    COMP TRAN(I, I) (COMP TRAN(I, BOT) (COMP TRAN(I, BOT) TRAN(I, BOT))) ⊔
+      COMP TRAN(I, BOT) (COMP TRAN(I, BOT) (COMP TRAN(I, BOT)
+        TRAN(I, app K (app K (app K (app K TOP))))))
+  have hadm : Algebra.Admissible r s := by
+    apply Algebra.le_of_app_le
+    intro x
+    change app (COMP r s) x ≤ app I x
+    simp only [r, s, comp_apply, sup_app, tran_apply, identity_apply, k_apply, box_denote_apply,
+      bot_apply]
+    exact sup_le le_rfl _root_.bot_le
+  apply ext; intro x; apply ext; intro y; apply ext; intro z; apply ext; intro w
+  simp only [top_apply]
+  apply _root_.le_top.antisymm
+  have h := aBind_instance_le (app (app (Algebra.denote .w) B) (COMP B B)) [x, y, z, w] hadm
+  have hbot : app r (app (app (app (app s BOT) BOT) BOT) BOT) ≤
+      app (app (app (app (app A (app (app (Algebra.denote .w) B) (COMP B B))) x) y) z) w := by
+    refine le_trans ?_ h
+    simp only [applyList, wb_app, comp_apply, b_eval]
+    exact app_mono le_rfl (app_mono (app_mono (app_mono (app_mono le_rfl _root_.bot_le)
+      _root_.bot_le) _root_.bot_le) _root_.bot_le)
+  have htop : TOP ≤ app r (app (app (app (app s BOT) BOT) BOT) BOT) := by
+    simp only [r, s, comp_apply, sup_app, tran_apply, identity_apply, k_apply, box_denote_apply]
+    exact le_sup_right
+  exact htop.trans hbot
+
+/-- Applying `WB r = r ∘ r` to a two-argument section mismatches arity and yields TOP. -/
+theorem aConstructor_comp_b_comp_b_wb :
+    app A (COMP B (COMP B (app (Algebra.denote .w) B))) = TOP := by
+  let s : Behavior := COMP K (Algebra.denote Term.box)
+  let r : Behavior :=
+    COMP TRAN(I, I) TRAN(I, BOT) ⊔ COMP TRAN(I, BOT) TRAN(I, app K (app K TOP))
+  have hadm : Algebra.Admissible r s := by
+    apply Algebra.le_of_app_le
+    intro x
+    change app (COMP r s) x ≤ app I x
+    simp only [r, s, comp_apply, sup_app, tran_apply, identity_apply, k_apply, box_denote_apply,
+      bot_apply]
+    exact sup_le le_rfl _root_.bot_le
+  apply ext; intro x; apply ext; intro y
+  simp only [top_apply]
+  apply _root_.le_top.antisymm
+  have h := aBind_instance_le (COMP B (COMP B (app (Algebra.denote .w) B))) [x, y] hadm
+  have hbot : app r (app r (app (app s BOT) BOT)) ≤
+      app (app (app A (COMP B (COMP B (app (Algebra.denote .w) B)))) x) y := by
+    refine le_trans ?_ h
+    simp only [applyList, comp_apply, b_eval, wb_app]
+    exact app_mono le_rfl (app_mono le_rfl
+      (app_mono (app_mono le_rfl _root_.bot_le) _root_.bot_le))
+  have h1 : TOP ≤ app r (app (app s BOT) BOT) := by
+    simp only [r, s, comp_apply, sup_app, tran_apply, identity_apply, k_apply, box_denote_apply]
+    exact le_sup_right
+  have h2 : TOP ≤ app r TOP := by
+    simp only [r, comp_apply, sup_app, tran_apply, identity_apply, top_apply]
+    exact le_sup_left
+  exact (h2.trans (app_mono le_rfl h1)).trans hbot
+
 /-- Retracting a precomposed section `s o x` mismatches arity and yields TOP. -/
 theorem comp_aConstructor_comp_cb_cb : COMP A (COMP CB CB) = TOP := by
   let s : Behavior := Algebra.denote Term.box

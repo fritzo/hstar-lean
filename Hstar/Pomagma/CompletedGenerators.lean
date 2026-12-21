@@ -2,9 +2,11 @@ module
 
 public import Hstar.Oracle.CompletedLimits
 public import Hstar.Pomagma.Completed
+import Hstar.AdjointPairs
 import Hstar.CombinatorEquations
 import Hstar.Oracle.CompletedClosure
 import Hstar.Oracle.CompletedOrder
+import Hstar.Pomagma.Binder
 import Hstar.Pomagma.CompletedCast
 import Hstar.Pomagma.CompletedOrder
 import Hstar.Pomagma.CompletedTypes
@@ -279,5 +281,46 @@ theorem tran_arity (h : Completion) :
   apply ext_app
   intro r
   rw [Completion.tran_apply, Completion.comp_apply, Completion.tran_apply, b_eval, b_eval]
+
+theorem aConstructor_comp_pair_of_app_div_top {g : Completion} (hg : app g D = TOP) :
+    app A (comp (embed (Algebra.denote .pair)) g) = comp A S := by
+  apply le_antisymm
+  · approximate_completion
+    rename_i i
+    apply Behavior.le_of_app_le; intro f
+    rw [Behavior.comp_apply, Behavior.aConstructor_s]
+    apply (Behavior.aConstructor_head_le_iff _ [f] _).mpr
+    intro r s _
+    rw [Behavior.applyList, Behavior.comp_apply, Behavior.pair_app]
+    exact Behavior.app_mono (Behavior.app_mono le_rfl _root_.le_top) _root_.le_top
+  · apply le_of_app_le; intro f
+    have htop : app (comp A S) f = app (app f TOP) BOT ⊔ app (app f BOT) TOP := by
+      approximate_completion
+      rw [Behavior.comp_apply, Behavior.aConstructor_s]
+      exact Behavior.app_top_top_eq_sup _
+    rw [htop]
+    refine sup_le ?_ ?_
+    · have h1 := instance_le (comp (embed (Algebra.denote .pair)) g)
+        Behavior.strictness_generated.admissible
+      have h2 := app_mono h1 (le_refl f)
+      dsimp only [inst] at h2
+      have hp : app (app (app (comp (embed (Algebra.denote .pair)) g) D) BOT) f =
+          app (app f TOP) BOT := by
+        rw [Completion.comp_apply, hg]
+        approximate_completion
+        exact Behavior.pair_app _ _ _
+      rwa [hp] at h2
+    · have h1 := instance_le (comp (embed (Algebra.denote .pair)) g)
+        Behavior.safety_generated.admissible
+      have h2 := app_mono h1 (le_refl f)
+      dsimp only [inst] at h2
+      have hp : app (app (app (comp (embed (Algebra.denote .pair)) g) BOT) TOP) f =
+          app (app f (app g BOT)) TOP := by
+        rw [Completion.comp_apply]
+        approximate_completion
+        exact Behavior.pair_app _ _ _
+      rw [hp] at h2
+      exact (app_mono (app_mono le_rfl (by rw [QLess.embed_bot]; exact _root_.bot_le))
+        le_rfl).trans h2
 
 end Hstar.Pomagma.Completed
