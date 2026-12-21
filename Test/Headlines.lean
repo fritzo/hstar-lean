@@ -5205,6 +5205,108 @@ info: 'Hstar.LambdaKappa.eager_capped_exponential' depends on axioms: [propext, 
 #guard_msgs in
 #print axioms Hstar.LambdaKappa.eager_capped_exponential
 /--
+info: Hstar.LambdaKappa.SharedMachine.detStep_eq_some_iff : ∀ (s s' : Hstar.LambdaKappa.SharedMachine.State),
+  Hstar.LambdaKappa.SharedMachine.detStep s = some s' ↔ Hstar.LambdaKappa.SharedMachine.DetStep s s'
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.SharedMachine.detStep_eq_some_iff
+/--
+info: 'Hstar.LambdaKappa.SharedMachine.detStep_eq_some_iff' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.SharedMachine.detStep_eq_some_iff
+/--
+info: @Hstar.LambdaKappa.SharedMachine.DetSteps.denote_eq : ∀ {k : ℕ} {s s' : Hstar.LambdaKappa.SharedMachine.State}
+  (h : Hstar.LambdaKappa.SharedMachine.DetSteps k s s') (hs : s.WF), s.denote hs = s'.denote ⋯
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.SharedMachine.DetSteps.denote_eq
+/--
+info: 'Hstar.LambdaKappa.SharedMachine.DetSteps.denote_eq' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.SharedMachine.DetSteps.denote_eq
+/--
+info: @Hstar.LambdaKappa.SharedMachine.AngelicSteps.denote_le : ∀ {k : ℕ} {s s' : Hstar.LambdaKappa.SharedMachine.State}
+  (h : Hstar.LambdaKappa.SharedMachine.AngelicSteps k s s') (hs : s.WF), s'.denote ⋯ ≤ s.denote hs
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.SharedMachine.AngelicSteps.denote_le
+/--
+info: 'Hstar.LambdaKappa.SharedMachine.AngelicSteps.denote_le' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.SharedMachine.AngelicSteps.denote_le
+/--
+info: @Hstar.LambdaKappa.SharedMachine.State.denote_join : ∀ {h : Hstar.LambdaKappa.SharedMachine.Heap} {n : ℕ}
+  {l r : Hstar.LambdaKappa n} {env : Fin n → ℕ} {stack : List ℕ}
+  (hs : { heap := h, scope := n, code := l.join r, env := env, stack := stack }.WF),
+  { heap := h, scope := n, code := l.join r, env := env, stack := stack }.denote hs =
+    { heap := h, scope := n, code := l, env := env, stack := stack }.denote hs ⊔
+      { heap := h, scope := n, code := r, env := env, stack := stack }.denote hs
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.SharedMachine.State.denote_join
+/--
+info: 'Hstar.LambdaKappa.SharedMachine.State.denote_join' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.SharedMachine.State.denote_join
+/--
+info: @Hstar.LambdaKappa.SharedMachine.AngelicSteps.heap_le : ∀ {k : ℕ} {s s' : Hstar.LambdaKappa.SharedMachine.State},
+  Hstar.LambdaKappa.SharedMachine.AngelicSteps k s s' → List.length s'.heap ≤ List.length s.heap + k
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.SharedMachine.AngelicSteps.heap_le
+/--
+info: 'Hstar.LambdaKappa.SharedMachine.AngelicSteps.heap_le' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.SharedMachine.AngelicSteps.heap_le
+/--
+info: @Hstar.LambdaKappa.SharedMachine.AngelicSteps.subtermsOf : ∀ {pool : List (Sigma Hstar.LambdaKappa)},
+  Hstar.LambdaKappa.SharedMachine.SubtermClosed pool →
+    ∀ {k : ℕ} {s s' : Hstar.LambdaKappa.SharedMachine.State},
+      Hstar.LambdaKappa.SharedMachine.AngelicSteps k s s' →
+        Hstar.LambdaKappa.SharedMachine.State.SubtermsOf pool s →
+          Hstar.LambdaKappa.SharedMachine.State.SubtermsOf pool s'
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.SharedMachine.AngelicSteps.subtermsOf
+/--
+info: 'Hstar.LambdaKappa.SharedMachine.AngelicSteps.subtermsOf' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.SharedMachine.AngelicSteps.subtermsOf
+/--
+info: Hstar.LambdaKappa.SharedMachine.AngelicSteps.sharedSize_le_nodes : ∀ (t : Hstar.LambdaKappa 0) {k : ℕ}
+  {s' : Hstar.LambdaKappa.SharedMachine.State},
+  Hstar.LambdaKappa.SharedMachine.AngelicSteps k (Hstar.LambdaKappa.SharedMachine.State.init t) s' →
+    s'.sharedSize ≤ (t.nodes + 2) * (k + 1)
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.SharedMachine.AngelicSteps.sharedSize_le_nodes
+/--
+info: 'Hstar.LambdaKappa.SharedMachine.AngelicSteps.sharedSize_le_nodes' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.SharedMachine.AngelicSteps.sharedSize_le_nodes
+/--
+info: Hstar.LambdaKappa.SharedMachine.closedBench_linear_shared_eval : ∀ (k : ℕ),
+  ∃ h',
+    Hstar.LambdaKappa.SharedMachine.DetSteps (7 * k + 9)
+        (Hstar.LambdaKappa.SharedMachine.State.init (Hstar.LambdaKappa.SharedMachine.closedBench k))
+        { heap := h', scope := 0, code := Hstar.LambdaKappa.top, env := Fin.elim0, stack := [] } ∧
+      List.length h' = 3 * k + 4
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.SharedMachine.closedBench_linear_shared_eval
+/--
+info: 'Hstar.LambdaKappa.SharedMachine.closedBench_linear_shared_eval' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.SharedMachine.closedBench_linear_shared_eval
+/--
 info: Hstar.LambdaKappa.eager_atoms_quadratic_distinct : ∀ (m : ℕ),
   ∃ t u,
     Hstar.LambdaKappa.EagerBuild (fun {n} => Hstar.LambdaKappa.atomsOnly) t u ∧

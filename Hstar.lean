@@ -427,6 +427,7 @@ public import Hstar.LambdaKappa.ForkSubstitution
 public import Hstar.LambdaKappa.FueledStep
 public import Hstar.LambdaKappa.Metadata
 public import Hstar.LambdaKappa.Pidgin
+public import Hstar.LambdaKappa.SharedMachine
 public import Hstar.LambdaSubstitution
 public import Hstar.LeastFixedPoint
 public import Hstar.Markov.AdaptiveRefresh

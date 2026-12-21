@@ -107,6 +107,18 @@ The copy policy checks the particular term being rebuilt.
   two small applications for two variables. The expanded output has a
   cover of just `k + 5` scoped subterms, so this example can be shared
   in linear space. [Capped exponential growth](../Hstar/LambdaKappa/EagerCappedGrowth.lean)
+- The acyclic shared-heap Krivine machine `SharedMachine` provides an
+  invariant shared-step cost semantics for `LambdaKappa` with deterministic
+  steps (`DetStep`) and angelic `join` branching (`AngelicStep`).
+  `DetSteps.denote_eq` preserves exact `H*` denotation, `AngelicSteps.denote_le`
+  respects the observation order, `State.denote_join` matches binary join,
+  `AngelicSteps.heap_le` and `AngelicSteps.subtermsOf` give linear heap growth
+  and the subterm property, and `AngelicSteps.sharedSize_le_nodes` bounds total
+  pointer-word memory after `k` steps by `(nodes t + 2) * (k + 1)`. On the
+  closed `EagerCappedGrowth` benchmark family (`closedBench k`, `10 * k + 11`
+  nodes), `closedBench_linear_shared_eval` evaluates to `TOP` in `7 * k + 9`
+  deterministic steps and `3 * k + 4` heap cells.
+  [Shared-heap Krivine machine](../Hstar/LambdaKappa/SharedMachine.lean)
 
 - `denote_forkSubst` checks one-fork substitution through application,
   binary join and both binders. A traversal suspends later unpaid forks
