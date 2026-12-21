@@ -24,7 +24,7 @@ where each trace of x belongs to some v(i) and conversely.
   with the cast. Its converse for a single consumer would fail already
   for a constant consumer.
 
-[FiniteShape](../Hstar/CastExpr.lean) computes several bounds. R counts possible
+[FiniteShape](../Hstar/FiniteShape.lean) computes several bounds. R counts possible
 cast results including partial values and errors. W counts selected inputs.
 Subscripts distinguish the two child shapes.
 
@@ -210,12 +210,55 @@ For **any** consumer f and bound z, the result satisfies z exactly when
 every selection of at most two pairs does. The chosen pairs may depend
 on f and z. This follows from `natType_degree` and trace continuity.
 
+## Mixing finite data and Scott naturals
+
+[BoundedShape](../Hstar/BoundedShape.lean) permits a finite shape or
+a Scott natural at a leaf. Combine them with products, sums, optional
+values or arrows from finite shapes. A natural costs two, just like
+a Boolean. For an arrow from a finite shape a to a bounded shape b,
+the cost is R(a) W(b). Use a single `.finite` leaf for a wholly finite
+subtree to enable the chain optimizations inside it.
+
+```lean
+import Hstar.CastExpr
+import Hstar.BoundedSelection
+open Hstar.TypeConstruction
+
+#eval BoundedShape.width (.prod (.finite .bool) .nat)              -- 4
+#eval BoundedShape.width (.arrow .bool .nat)                       -- 8
+#eval CastExpr.degree (.call (.sum .nat (.finite .bool)) .input .input) -- 3
+#eval BoundedShape.containsNat (.arrow .bool .nat)                 -- true
+```
+
+[BoundedSelection](../Hstar/BoundedSelection.lean) proves two decisions.
+
+* `BoundedShape.finite_iff` gives the optimal budget on finite joins
+  for all arrow-free shapes. Zero and one supply the two incomparable
+  closed values for the natural case.
+* `BoundedShape.selection_iff` says that a uniform budget on arbitrary
+  families exists exactly when `containsNat` returns false, including
+  for the allowed arrows. [CastEmbedding](../Hstar/CastEmbedding.lean)
+  transports the obstruction by tagging, pairing with TOP or forming
+  constant functions.
+
+Both results concern selection of entire inputs. For comparisons after
+A, `BoundedShape.comparison` works throughout this grammar, including
+when `containsNat` returns true. Internally [SelectionAt](../Hstar/SelectionBound.lean)
+keeps the index type fixed across constructor rules.
+[FiniteSelection](../Hstar/FiniteSelection.lean) only requires those
+rules at finite index types. This distinction lets `CastExpr.call` use
+Scott naturals without assuming a uniform selection on infinite families.
+
+See [Test degrees](test-degrees.md) for the natural-domain arrow
+obstruction and exact costs of checking finite prefixes.
+
 ## Review
 
 ```sh
 lake build
 lake test
-LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.SelectionSharp
+LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.BoundedSelection
+LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.CastExpr
 LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.BoolArrowSelection
 LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.ListSelection
 LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.ListDegree

@@ -33,7 +33,7 @@ namespace SeparatedFamily
 
 variable {k l : Nat} {a b : Behavior}
 
-theorem lower (h : SeparatedFamily k a) (hs : SelectionBound l a) : k ≤ l := by
+theorem lowerAt (h : SeparatedFamily k a) (hs : SelectionAt (Fin k) l a) : k ≤ l := by
   obtain ⟨v, y, hy, hv⟩ := h
   obtain ⟨s, hc, he⟩ := hs v
   have hu : Finset.univ ⊆ s := by
@@ -42,6 +42,9 @@ theorem lower (h : SeparatedFamily k a) (hs : SelectionBound l a) : k ≤ l := b
     have hb := he _ (hy i) (fun j hj => (hv j i).mpr (by rintro rfl; contradiction)) i
     exact (hv i i).mp hb rfl
   simpa using (Finset.card_le_card hu).trans hc
+
+theorem lower (h : SeparatedFamily k a) (hs : SelectionBound l a) : k ≤ l :=
+  h.lowerAt (@hs _)
 
 /-- A finite counterexample to every smaller selection budget, even
 when correctness is only required for equality of the cast outputs. -/

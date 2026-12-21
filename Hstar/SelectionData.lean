@@ -13,7 +13,7 @@ requires a payload selection.
 
 @[expose] public section
 
-namespace Hstar.TypeConstruction.SelectionBound
+namespace Hstar.TypeConstruction
 
 open Observation (Behavior)
 open Observation.Behavior TestingLogic.Testable
@@ -24,6 +24,8 @@ local notation "K" => (Algebra.denote Term.k : Behavior)
 local notation "F" => falseSelector
 
 variable {k l : Nat} {a b : Behavior}
+
+namespace SelectionBound
 
 theorem bool : SelectionBound 2 boolCast := by
   classical
@@ -51,12 +53,22 @@ theorem bool : SelectionBound 2 boolCast := by
     exact (he.trans hj'.symm).le.trans (h j (Finset.mem_union_right _ hj))
   · exact (ht ⟨i, he⟩).elim
 
-theorem prod (sa : SelectionBound k a) (sb : SelectionBound l b)
+theorem inr_reflect (u w : Behavior) (h : inr u ≤ inr w) : u ≤ w := by
+  have he := app_mono (app_mono h (le_refl I)) (le_refl I)
+  simpa only [inr_apply, Behavior.identity_apply] using he
+
+end SelectionBound
+
+namespace SelectionAt
+
+variable {ι : Type}
+
+theorem prod (sa : SelectionAt ι k a) (sb : SelectionAt ι l b)
     (ha : IsClosure a) (hb : IsClosure b) :
-    SelectionBound (max 1 (k + l)) (prodType a b) := by
+    SelectionAt ι (max 1 (k + l)) (prodType a b) := by
   classical
   apply of_fixed (closure_intersection _ _)
-  intro ι v hv
+  intro v hv
   by_cases ht : ∃ i, v i = TOP
   · obtain ⟨i, hi⟩ := ht
     exact ⟨{i}, by simp, fun _ _ h j => _root_.le_top.trans (hi.ge.trans (h i (by simp)))⟩
@@ -80,8 +92,8 @@ theorem prod (sa : SelectionBound k a) (sb : SelectionBound l b)
 
 /-- A single inhabited branch needs at most one tag witness in addition
 to the payload rule, and a nonempty payload selection already supplies it. -/
-private theorem branch {ι : Type} (v : ι → Behavior) (c tag : Behavior → Behavior)
-    (h : SelectionBound k a) (hcase : ∀ i, v i = ⊥ ∨ ∃ u, v i = tag u)
+private theorem branch (v : ι → Behavior) (c tag : Behavior → Behavior)
+    (h : SelectionAt ι k a) (hcase : ∀ i, v i = ⊥ ∨ ∃ u, v i = tag u)
     (hmono : Monotone tag) (hreflect : ∀ u w, tag u ≤ tag w → u ≤ w)
     (hupper : ∀ y, c y = y → (∃ u, tag u ≤ y) → y = TOP ∨ ∃ w, y = tag w ∧ app a w = w) :
     ∃ s : Finset ι, s.card ≤ max 1 k ∧
@@ -137,16 +149,12 @@ private theorem right_le {x y : Behavior} (h : inr x ≤ y) :
   have hh := app_mono (app_mono h (le_refl (⊥ : Behavior))) (le_refl TOP)
   rwa [inr_apply, top_apply] at hh
 
-theorem inr_reflect (u w : Behavior) (h : inr u ≤ inr w) : u ≤ w := by
-  have he := app_mono (app_mono h (le_refl I)) (le_refl I)
-  simpa only [inr_apply, Behavior.identity_apply] using he
-
-theorem sum (sa : SelectionBound k a) (sb : SelectionBound l b)
+theorem sum (sa : SelectionAt ι k a) (sb : SelectionAt ι l b)
     (ha : IsClosure a) (hb : IsClosure b) :
-    SelectionBound (max 2 (max k l)) (sumType a b) := by
+    SelectionAt ι (max 2 (max k l)) (sumType a b) := by
   classical
   apply of_fixed (closure_intersection _ _)
-  intro ι v hv
+  intro v hv
   have cases' (i : ι) := (sumType_fixed_iff ha hb).mp (hv i)
   by_cases ht : ∃ i, v i = TOP
   · obtain ⟨i, hi⟩ := ht
@@ -199,14 +207,14 @@ theorem sum (sa : SelectionBound k a) (sb : SelectionBound l b)
     · simp [bot_apply] at he
     · simp [inl_apply, bot_apply] at he
     · exact .inr hx
-  obtain ⟨s, hs, he⟩ := branch v _ inr sb hcase (fun _ _ h => app_mono le_rfl h) inr_reflect upper
+  obtain ⟨s, hs, he⟩ := branch v _ inr sb hcase (fun _ _ h => app_mono le_rfl h) SelectionBound.inr_reflect upper
   exact ⟨s, by omega, he⟩
 
-theorem maybe (sa : SelectionBound k a) (ha : IsClosure a) :
-    SelectionBound (max 2 k) (maybeType a) := by
+theorem maybe (sa : SelectionAt ι k a) (ha : IsClosure a) :
+    SelectionAt ι (max 2 k) (maybeType a) := by
   classical
   apply of_fixed (closure_intersection _ _)
-  intro ι v hv
+  intro v hv
   have cases' (i : ι) := (maybeType_fixed_iff ha).mp (hv i)
   by_cases ht : ∃ i, v i = TOP
   · obtain ⟨i, hi⟩ := ht
@@ -243,7 +251,26 @@ theorem maybe (sa : SelectionBound k a) (ha : IsClosure a) :
     · simp [bot_apply] at he
     · simp [k_apply] at he
     · exact .inr hx
-  obtain ⟨s, hs, he⟩ := branch v _ inr sa hcase (fun _ _ h => app_mono le_rfl h) inr_reflect upper
+  obtain ⟨s, hs, he⟩ := branch v _ inr sa hcase (fun _ _ h => app_mono le_rfl h) SelectionBound.inr_reflect upper
   exact ⟨s, by omega, he⟩
 
-end Hstar.TypeConstruction.SelectionBound
+end SelectionAt
+
+namespace SelectionBound
+
+theorem prod (sa : SelectionBound k a) (sb : SelectionBound l b)
+    (ha : IsClosure a) (hb : IsClosure b) :
+    SelectionBound (max 1 (k + l)) (prodType a b) :=
+  fun {ι} => SelectionAt.prod (@sa ι) (@sb ι) ha hb
+
+theorem sum (sa : SelectionBound k a) (sb : SelectionBound l b)
+    (ha : IsClosure a) (hb : IsClosure b) :
+    SelectionBound (max 2 (max k l)) (sumType a b) :=
+  fun {ι} => SelectionAt.sum (@sa ι) (@sb ι) ha hb
+
+theorem maybe (sa : SelectionBound k a) (ha : IsClosure a) :
+    SelectionBound (max 2 k) (maybeType a) :=
+  fun {ι} => SelectionAt.maybe (@sa ι) ha
+
+end SelectionBound
+end Hstar.TypeConstruction

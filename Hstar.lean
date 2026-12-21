@@ -392,6 +392,15 @@ public import Hstar.JoinDegreeCalculus
 public import Hstar.ListDegree
 public import Hstar.ListSelection
 public import Hstar.NatSelection
+public import Hstar.ArrowDegree
+public import Hstar.ArrowObserver
+public import Hstar.BoolPrefixDegree
+public import Hstar.TestDegree
+public import Hstar.FiniteSelection
+public import Hstar.FiniteShape
+public import Hstar.CastEmbedding
+public import Hstar.BoundedShape
+public import Hstar.BoundedSelection
 public import Hstar.InfiniteSuccessor
 public import Hstar.NatDegree
 public import Hstar.SelectionBound

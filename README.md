@@ -63,7 +63,8 @@ of admissible pairs exactly when all constructors are nullary.
 [Typed selections](doc/typed-selections.md) computes bounds for explicit
 argument casts, proves optimal selection sizes for first-order shapes,
 and shows why Scott naturals admit two-input comparisons while a single
-typed list test has unbounded join degree.
+typed list test has unbounded join degree. [Test degrees](doc/test-degrees.md)
+separates the costs of passing and raising an error.
 
 [Data as affine terms](doc/data-as-affine-terms.md) asks who supplies the
 recursion when data is executable. Every finite Scott numeral has an affine
