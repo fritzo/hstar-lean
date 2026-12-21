@@ -4,7 +4,8 @@ public import Hstar.LeastFixedPoint
 import Hstar.Head.SpineInversion
 import Hstar.Head.Specialization
 import Hstar.RuntimeShapeSource
-import Hstar.TupleProbe
+public import Hstar.TupleProbe
+public import Hstar.Bohm.Rename
 import Mathlib.Data.List.Forall2
 
 /-!
@@ -28,12 +29,12 @@ def unfoldFromTop (f : Behavior) : Nat → Behavior
   | 0 => TOP
   | n + 1 => app f (unfoldFromTop f n)
 
-/-- If all sufficiently wide tuples make a finite argument subordinate
-to a different variable, replacing the tuple by TOP retains that bound. -/
-private theorem forward_le_of_tupleProbe {n : Nat} (b : Bohm n) {f x : Fin n}
-    (hxf : x ≠ f) (cutoff : Nat)
-    (h : ∀ width ≥ cutoff, ∀ env : Fin n → Behavior, env f = tupleProbe width → b.denote env ≤ env x)
-    (env : Fin n → Behavior) : b.denote env ≤ env x := by
+/-- A tuple bound uniform in all sufficiently large widths holds for
+an arbitrary value of the probed variable. -/
+theorem bohm_le_of_tupleProbe {n : Nat} (b : Bohm n) (f : Fin n)
+    (env : Fin n → Behavior) (z : Behavior) (cutoff : Nat)
+    (h : ∀ width ≥ cutoff, b.denote (Function.update env f (tupleProbe width)) ≤ z) :
+    b.denote env ≤ z := by
   classical
   let σ (i : Fin n) : HeadExpr Unit :=
     if i = f then .var () else .const (Quotient.out (env i))
@@ -48,12 +49,11 @@ private theorem forward_le_of_tupleProbe {n : Nat} (b : Bohm n) {f x : Fin n}
       simp [σ, HeadExpr.eval]
     · simp only [σ, hi, ↓reduceIte, HeadExpr.eval, Function.update_of_ne hi]
       exact Quotient.out_eq (env i)
-  have ht : t.eval (fun _ => TOP) ≤ env x := by
+  have ht : t.eval (fun _ => TOP) ≤ z := by
     apply t.eval_top_le_of_tupleProbe _ cutoff
     intro width hw
     rw [he]
-    simpa only [Function.update_of_ne hxf] using
-      h width hw (Function.update env f (tupleProbe width)) (Function.update_self ..)
+    exact h width hw
   rw [he] at ht
   refine (b.toLambda.denote_mono_env ?_).trans ht
   intro i
@@ -63,7 +63,16 @@ private theorem forward_le_of_tupleProbe {n : Nat} (b : Bohm n) {f x : Fin n}
     exact _root_.le_top
   · rw [Function.update_of_ne hi]
 
-private theorem forward_spine_of_tupleProbe {n : Nat} {f : Fin n}
+private theorem forward_le_of_tupleProbe {n : Nat} (b : Bohm n) {f x : Fin n}
+    (hxf : x ≠ f) (cutoff : Nat)
+    (h : ∀ width ≥ cutoff, ∀ env : Fin n → Behavior, env f = tupleProbe width → b.denote env ≤ env x)
+    (env : Fin n → Behavior) : b.denote env ≤ env x := by
+  apply bohm_le_of_tupleProbe b f env _ cutoff
+  intro width hw
+  simpa only [Function.update_of_ne hxf] using
+    h width hw (Function.update env f (tupleProbe width)) (Function.update_self ..)
+
+theorem forward_spine_of_tupleProbe {n : Nat} {f : Fin n}
     (args : List (Bohm n)) (tail : List (Fin n)) (htail : f ∉ tail) (cutoff : Nat)
     (h : ∀ width ≥ cutoff, ∀ env : Fin n → Behavior, env f = tupleProbe width →
       List.Forall₂ (· ≤ ·) (args.map (Bohm.denote env)) (tail.map env))
@@ -115,7 +124,7 @@ private theorem lam_tail_bound {n : Nat} (body : Bohm (n + 1)) (f : Fin n) (tail
       List.map_nil, applyList_append, applyList, Fin.cases_zero, Fin.cases_succ] using
         hz
 
-private theorem kon_eq_lam_rename {n : Nat} (body : Bohm n) (env : Fin n → Behavior) :
+theorem kon_eq_lam_rename {n : Nat} (body : Bohm n) (env : Fin n → Behavior) :
     (Bohm.kon body).denote env = (Bohm.lam (body.rename Fin.succ)).denote env := by
   apply ext
   intro z

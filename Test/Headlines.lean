@@ -412,6 +412,114 @@ info: 'Hstar.TypeConstruction.natType_no_selection' depends on axioms: [propext,
 #guard_msgs in
 #print axioms Hstar.TypeConstruction.natType_no_selection
 /--
+info: Hstar.Observation.Behavior.le_infinite_successor : ∀ (x : Hstar.Observation.Behavior),
+  (∀ (d : ℕ), x ≤ (Hstar.Algebra.denote Hstar.Term.inr).unfoldFromTop d) →
+    x ≤ (Hstar.Algebra.denote Hstar.Term.inr).fixed
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.le_infinite_successor
+/--
+info: 'Hstar.Observation.Behavior.le_infinite_successor' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.le_infinite_successor
+/--
+info: Hstar.TypeConstruction.natLimit_closed : Hstar.TestingLogic.Testable.natType.app
+    (Hstar.Algebra.denote Hstar.Term.inr).fixed =
+  (Hstar.Algebra.denote Hstar.Term.inr).fixed
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.natLimit_closed
+/--
+info: 'Hstar.TypeConstruction.natLimit_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.natLimit_closed
+/--
+info: @Hstar.TypeConstruction.nat_bot_cases : ∀ {x : Hstar.Observation.Behavior},
+  Hstar.TestingLogic.Testable.natType.app x = x →
+    Hstar.TestingLogic.Testable.natTest.app x = ⊥ →
+      x = (Hstar.Algebra.denote Hstar.Term.inr).fixed ∨ ∃ n, x = (Hstar.Algebra.denote Hstar.Term.inr).unfold n
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.nat_bot_cases
+/--
+info: 'Hstar.TypeConstruction.nat_bot_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.nat_bot_cases
+/--
+info: @Hstar.TypeConstruction.natType_cover_iff : ∀ {ι : Type} (v : ι → Hstar.Observation.Behavior)
+  (x : Hstar.Observation.Behavior),
+  (∀ (args : List Hstar.Observation.Code), args ∈ x.traces ↔ ∃ i, args ∈ (v i).traces) →
+    ((∃ s, s.card ≤ 2 ∧ Hstar.TestingLogic.Testable.natType.app x = Hstar.TestingLogic.Testable.natType.app (s.sup v)) ↔
+      Hstar.TestingLogic.Testable.natType.app x = (Hstar.Algebra.denote Hstar.Term.inr).fixed →
+        ∃ i, Hstar.TestingLogic.Testable.natType.app (v i) = (Hstar.Algebra.denote Hstar.Term.inr).fixed)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.natType_cover_iff
+/--
+info: 'Hstar.TypeConstruction.natType_cover_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.natType_cover_iff
+/--
+info: Hstar.TypeConstruction.natType_aConstructor_iff : ∀ (g : Hstar.Observation.Behavior),
+  (∃ s,
+      s.card ≤ 2 ∧
+        Hstar.TestingLogic.Testable.natType.app (Hstar.Observation.Behavior.aConstructor.app g) =
+          Hstar.TestingLogic.Testable.natType.app (s.sup (Hstar.Observation.Behavior.JoinDegree.callback g))) ↔
+    Hstar.TestingLogic.Testable.natType.app (Hstar.Observation.Behavior.aConstructor.app g) =
+        (Hstar.Algebra.denote Hstar.Term.inr).fixed →
+      ∃ p,
+        Hstar.TestingLogic.Testable.natType.app (Hstar.Observation.Behavior.JoinDegree.callback g p) =
+          (Hstar.Algebra.denote Hstar.Term.inr).fixed
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.natType_aConstructor_iff
+/--
+info: 'Hstar.TypeConstruction.natType_aConstructor_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.natType_aConstructor_iff
+/--
+info: Hstar.TypeConstruction.natType_finite : ∀ (s : Finset Hstar.Observation.Behavior),
+  ∃ t ⊆ s,
+    t.card ≤ 2 ∧ Hstar.TestingLogic.Testable.natType.app (s.sup id) = Hstar.TestingLogic.Testable.natType.app (t.sup id)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.natType_finite
+/--
+info: 'Hstar.TypeConstruction.natType_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.natType_finite
+/--
+info: Hstar.TypeConstruction.natType_degree : ∀ (g : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.JoinDegree 2 (Hstar.Algebra.comp g Hstar.TestingLogic.Testable.natType)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.natType_degree
+/--
+info: 'Hstar.TypeConstruction.natType_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.natType_degree
+/--
+info: Hstar.TypeConstruction.natType_comparison : ∀ (f g z : Hstar.Observation.Behavior),
+  f.app (Hstar.TestingLogic.Testable.natType.app (Hstar.Observation.Behavior.aConstructor.app g)) ≤ z ↔
+    ∀ (t : Finset Hstar.Observation.Behavior.JoinDegree.Instance),
+      t.card ≤ 2 →
+        f.app (Hstar.TestingLogic.Testable.natType.app (t.sup (Hstar.Observation.Behavior.JoinDegree.callback g))) ≤ z
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.natType_comparison
+/--
+info: 'Hstar.TypeConstruction.natType_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.natType_comparison
+/--
 info: Hstar.TypeConstruction.boolListPrefix_iff : ∀ (n k : ℕ),
   Hstar.TypeConstruction.SelectionBound k (Hstar.TypeConstruction.listPrefix Hstar.Observation.Behavior.boolCast n) ↔
     2 * n ≤ k

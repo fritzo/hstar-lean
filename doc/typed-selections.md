@@ -174,6 +174,42 @@ spine. Thus `natLimit_no_finite` refutes every finite exact selection for
 this cover. The test returns BOT there. This example makes no assumption
 about which covers are realizable by A callbacks.
 
+### The exact boundary
+
+[NatDegree](../Hstar/NatDegree.lean) removes the test hypothesis for
+**every finite join**. For an arbitrary trace cover, these conditions
+are equivalent.
+
+1. Some finite selection reproduces the whole cast result.
+2. A selection of at most two inputs does.
+3. If the result is the infinite successor spine, some individual input
+   already casts to that spine.
+
+The implications use `natLimit_mem` and `natType_cover_iff`. The key
+step is [le_infinite_successor](../Hstar/InfiniteSuccessor.lean). A
+behavior below every successor prefix ending in TOP lies below the
+least infinite successor spine. For a finite Böhm tree, apply the bound
+to enough arguments to expose the successor handler. Wide Church tuples
+force the correct head, reveal its payload and check the forwarded
+arguments. The payload has strictly smaller weight. Readback density
+then gives the result on arbitrary behaviors.
+
+Consequently the closed inputs with test result BOT are precisely the
+finite successor prefixes ending in BOT and their single limit
+(`nat_bot_cases`, `natLimit_closed`, `natLimit_test` and the successor
+test equation). If the result is finite and partial, a family missing its
+last successor would be bounded by the previous prefix. If the result
+is the limit, finitely many strictly smaller partials have a common
+finite bound.
+
+For A there are two conclusions with different quantifiers.
+`natType_aConstructor_iff` specializes the exact selection criterion
+to the admissible pairs. Whether a callback can exhibit the obstruction
+remains open here. In contrast, `natType_comparison` is unconditional.
+For **any** consumer f and bound z, the result satisfies z exactly when
+every selection of at most two pairs does. The chosen pairs may depend
+on f and z. This follows from `natType_degree` and trace continuity.
+
 ## Review
 
 ```sh
@@ -183,5 +219,5 @@ LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.SelectionSharp
 LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.BoolArrowSelection
 LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.ListSelection
 LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.ListDegree
-LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.NatSelection
+LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.NatDegree
 ```
