@@ -55,6 +55,11 @@ shows how to split a prenex cast into binary checks, infer which atoms
 must coincide at a fixed arrow shape, and bound the number of alternatives
 needed to witness a failed Boolean cast comparison.
 
+[Join degrees and finite witnesses](doc/join-degrees.md) gives composition
+rules for bounds on the number of alternatives needed by an observation.
+After a raw polynomial cast, every callback on A admits a finite selection
+of admissible pairs exactly when all constructors are nullary.
+
 [Data as affine terms](doc/data-as-affine-terms.md) asks who supplies the
 recursion when data is executable. Every finite Scott numeral has an affine
 representative. Among Church numerals, only zero and one do. The

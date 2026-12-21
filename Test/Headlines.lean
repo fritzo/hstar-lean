@@ -10,6 +10,246 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## Polynomial witnesses and join degrees -/
+
+section
+local notation "TOP" => Top.top
+
+/--
+info: @Hstar.Observation.Behavior.JoinDegree.zero_iff : ∀ {f : Hstar.Observation.Behavior},
+  Hstar.Observation.Behavior.JoinDegree 0 f ↔ ∀ (x : Hstar.Observation.Behavior), f.app x = f.app ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.JoinDegree.zero_iff
+/--
+info: 'Hstar.Observation.Behavior.JoinDegree.zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.JoinDegree.zero_iff
+/--
+info: @Hstar.Observation.Behavior.JoinDegree.sup : ∀ {k l : ℕ} {f g : Hstar.Observation.Behavior},
+  Hstar.Observation.Behavior.JoinDegree k f →
+    Hstar.Observation.Behavior.JoinDegree l g → Hstar.Observation.Behavior.JoinDegree (max k l) (f ⊔ g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.JoinDegree.sup
+/--
+info: 'Hstar.Observation.Behavior.JoinDegree.sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.JoinDegree.sup
+/--
+info: @Hstar.Observation.Behavior.JoinDegree.comp : ∀ {k l : ℕ} {f g : Hstar.Observation.Behavior},
+  Hstar.Observation.Behavior.JoinDegree k f →
+    Hstar.Observation.Behavior.JoinDegree l g → Hstar.Observation.Behavior.JoinDegree (k * l) (Hstar.Algebra.comp f g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.JoinDegree.comp
+/--
+info: 'Hstar.Observation.Behavior.JoinDegree.comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.JoinDegree.comp
+/--
+info: @Hstar.Observation.Behavior.JoinDegree.subs : ∀ {k l : ℕ} {f g : Hstar.Observation.Behavior} {d : ℕ},
+  Hstar.Observation.Behavior.JoinDegree k f →
+    Hstar.Observation.Behavior.JoinDegree l g →
+      (∀ (y : Hstar.Observation.Behavior), Hstar.Observation.Behavior.JoinDegree d (f.app y)) →
+        Hstar.Observation.Behavior.JoinDegree (k + d * l) (((Hstar.Algebra.denote Hstar.Term.s).app f).app g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.JoinDegree.subs
+/--
+info: 'Hstar.Observation.Behavior.JoinDegree.subs' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.JoinDegree.subs
+/--
+info: @Hstar.Observation.Behavior.JoinDegree.closure_one : ∀ {f : Hstar.Observation.Behavior},
+  Hstar.Observation.Behavior.JoinDegree 1 f → Hstar.Observation.Behavior.JoinDegree 1 f.closure
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.JoinDegree.closure_one
+/--
+info: 'Hstar.Observation.Behavior.JoinDegree.closure_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.JoinDegree.closure_one
+/--
+info: @Hstar.Observation.Behavior.JoinDegree.comp_surjective_iff : ∀ {k : ℕ} {f g : Hstar.Observation.Behavior},
+  g.PreservesJoin →
+    g.app ⊥ = ⊥ →
+      Function.Surjective g.app →
+        (Hstar.Observation.Behavior.JoinDegree k (Hstar.Algebra.comp f g) ↔ Hstar.Observation.Behavior.JoinDegree k f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.JoinDegree.comp_surjective_iff
+/--
+info: 'Hstar.Observation.Behavior.JoinDegree.comp_surjective_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.JoinDegree.comp_surjective_iff
+/--
+info: @Hstar.Observation.Behavior.JoinDegree.of_cover : ∀ {k : ℕ} {f : Hstar.Observation.Behavior},
+  Hstar.Observation.Behavior.JoinDegree k f →
+    ∀ {ι : Type} (v : ι → Hstar.Observation.Behavior) {x z : Hstar.Observation.Behavior},
+      (∀ args ∈ x.traces, ∃ i, args ∈ (v i).traces) → ¬f.app x ≤ z → ∃ t, t.card ≤ k ∧ ¬f.app (t.sup v) ≤ z
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.JoinDegree.of_cover
+/--
+info: 'Hstar.Observation.Behavior.JoinDegree.of_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.JoinDegree.of_cover
+/--
+info: @Hstar.Observation.Behavior.JoinDegree.aConstructor_iff : ∀ {k : ℕ} {f : Hstar.Observation.Behavior},
+  Hstar.Observation.Behavior.JoinDegree k f →
+    ∀ (g z : Hstar.Observation.Behavior),
+      f.app (Hstar.Observation.Behavior.aConstructor.app g) ≤ z ↔
+        ∀ (t : Finset Hstar.Observation.Behavior.JoinDegree.Instance),
+          t.card ≤ k → f.app (t.sup (Hstar.Observation.Behavior.JoinDegree.callback g)) ≤ z
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.JoinDegree.aConstructor_iff
+/--
+info: 'Hstar.Observation.Behavior.JoinDegree.aConstructor_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.JoinDegree.aConstructor_iff
+/--
+info: Hstar.Polynomial.nullary_cover : ∀ (m : ℕ) {ι : Type} [Nonempty ι] (v : ι → Hstar.Observation.Behavior)
+  (x : Hstar.Observation.Behavior),
+  (∀ (args : List Hstar.Observation.Code), args ∈ x.traces ↔ ∃ i, args ∈ (v i).traces) →
+    ∃ t, t.card ≤ max 1 m ∧ (Hstar.Polynomial.raw fun x => 0).app x = (Hstar.Polynomial.raw fun x => 0).app (t.sup v)
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.nullary_cover
+/--
+info: 'Hstar.Polynomial.nullary_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.nullary_cover
+/--
+info: Hstar.Polynomial.nullary_aConstructor : ∀ (m : ℕ) (g : Hstar.Observation.Behavior),
+  ∃ t,
+    t.card ≤ max 1 m ∧
+      (Hstar.Polynomial.raw fun x => 0).app (Hstar.Observation.Behavior.aConstructor.app g) =
+        (Hstar.Polynomial.raw fun x => 0).app (t.sup (Hstar.Observation.Behavior.JoinDegree.callback g))
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.nullary_aConstructor
+/--
+info: 'Hstar.Polynomial.nullary_aConstructor' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.nullary_aConstructor
+/--
+info: Hstar.Polynomial.nullary_lower : ∀ (n : ℕ),
+  ∃ g, ∀ k < n, ¬Hstar.Observation.Behavior.JoinDegree k (Hstar.Algebra.comp g (Hstar.Polynomial.raw fun x => 0))
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.nullary_lower
+/--
+info: 'Hstar.Polynomial.nullary_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.nullary_lower
+/--
+info: Hstar.Polynomial.runPair_unbounded : ∀ (k : ℕ), ¬Hstar.Observation.Behavior.JoinDegree k Hstar.Polynomial.runPair
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.runPair_unbounded
+/--
+info: 'Hstar.Polynomial.runPair_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.runPair_unbounded
+/--
+info: @Hstar.Polynomial.payload_degree_iff : ∀ {m : ℕ} {a : Fin m → ℕ} (j : Fin m),
+  0 < a j →
+    ∃ read,
+      ∀ (f : Hstar.Observation.Behavior) (k : ℕ),
+        Hstar.Observation.Behavior.JoinDegree k
+            (Hstar.Algebra.comp (Hstar.Algebra.comp f read) (Hstar.Polynomial.raw a)) ↔
+          Hstar.Observation.Behavior.JoinDegree k f
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.payload_degree_iff
+/--
+info: 'Hstar.Polynomial.payload_degree_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.payload_degree_iff
+/--
+info: @Hstar.Polynomial.payload_unbounded : ∀ {m : ℕ} {a : Fin m → ℕ} (j : Fin m),
+  0 < a j → ∃ g, ∀ (k : ℕ), ¬Hstar.Observation.Behavior.JoinDegree k (Hstar.Algebra.comp g (Hstar.Polynomial.raw a))
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.payload_unbounded
+/--
+info: 'Hstar.Polynomial.payload_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.payload_unbounded
+/--
+info: @Hstar.Polynomial.uniform_degree_iff : ∀ {m : ℕ} (a : Fin m → ℕ) (k : ℕ),
+  (∀ (g : Hstar.Observation.Behavior),
+      Hstar.Observation.Behavior.JoinDegree k (Hstar.Algebra.comp g (Hstar.Polynomial.raw a))) ↔
+    (∀ (j : Fin m), a j = 0) ∧ max 1 m ≤ k
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.uniform_degree_iff
+/--
+info: 'Hstar.Polynomial.uniform_degree_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.uniform_degree_iff
+/--
+info: Hstar.Observation.Behavior.aConstructor_no_finite : ∀ (t : Finset Hstar.Observation.Behavior.JoinDegree.Instance),
+  ∃ n,
+    Hstar.Observation.Behavior.aConstructor.app (Hstar.Observation.Behavior.widthProbe n) = TOP ∧
+      (t.sup Hstar.Observation.Behavior.pairValue).app (Hstar.Observation.Behavior.widthProbe n) = ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aConstructor_no_finite
+/--
+info: 'Hstar.Observation.Behavior.aConstructor_no_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aConstructor_no_finite
+/--
+info: @Hstar.Polynomial.payload_no_finite : ∀ {m : ℕ} {a : Fin m → ℕ} (j : Fin m),
+  0 < a j →
+    ∃ g,
+      ∀ (t : Finset Hstar.Observation.Behavior.JoinDegree.Instance),
+        (Hstar.Polynomial.raw a).app (Hstar.Observation.Behavior.aConstructor.app g) ≠
+          (Hstar.Polynomial.raw a).app (t.sup (Hstar.Observation.Behavior.JoinDegree.callback g))
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.payload_no_finite
+/--
+info: 'Hstar.Polynomial.payload_no_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.payload_no_finite
+/--
+info: @Hstar.Polynomial.finite_witness_iff : ∀ {m : ℕ} (a : Fin m → ℕ),
+  (∀ (g : Hstar.Observation.Behavior),
+      ∃ t,
+        (Hstar.Polynomial.raw a).app (Hstar.Observation.Behavior.aConstructor.app g) =
+          (Hstar.Polynomial.raw a).app (t.sup (Hstar.Observation.Behavior.JoinDegree.callback g))) ↔
+    ∀ (i : Fin m), a i = 0
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.finite_witness_iff
+/--
+info: 'Hstar.Polynomial.finite_witness_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.finite_witness_iff
+end
+
 /-! ## Principal partitions and bounded join witnesses -/
 
 /--

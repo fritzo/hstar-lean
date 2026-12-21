@@ -14,6 +14,26 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
+    ("Polynomial witnesses and join degrees", [
+        "Hstar.Observation.Behavior.JoinDegree.zero_iff",
+        "Hstar.Observation.Behavior.JoinDegree.sup",
+        "Hstar.Observation.Behavior.JoinDegree.comp",
+        "Hstar.Observation.Behavior.JoinDegree.subs",
+        "Hstar.Observation.Behavior.JoinDegree.closure_one",
+        "Hstar.Observation.Behavior.JoinDegree.comp_surjective_iff",
+        "Hstar.Observation.Behavior.JoinDegree.of_cover",
+        "Hstar.Observation.Behavior.JoinDegree.aConstructor_iff",
+        "Hstar.Polynomial.nullary_cover",
+        "Hstar.Polynomial.nullary_aConstructor",
+        "Hstar.Polynomial.nullary_lower",
+        "Hstar.Polynomial.runPair_unbounded",
+        "Hstar.Polynomial.payload_degree_iff",
+        "Hstar.Polynomial.payload_unbounded",
+        "Hstar.Polynomial.uniform_degree_iff",
+        "Hstar.Observation.Behavior.aConstructor_no_finite",
+        "Hstar.Polynomial.payload_no_finite",
+        "Hstar.Polynomial.finite_witness_iff",
+    ]),
     ("Principal partitions and bounded join witnesses", [
         "Hstar.Hereditary.prenexRaw_split_tag",
         "Hstar.Hereditary.prenexRaw_split",
@@ -2117,6 +2137,7 @@ def commands():
     for title, names in SECTIONS:
         yield f"\n/-! ## {title} -/\n"
         ascii_top = title in {
+            "Polynomial witnesses and join degrees",
             "Semantic tests and suprema",
             "Countable grammar and temperature",
             "Behavioral metric and local search",

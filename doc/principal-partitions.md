@@ -166,6 +166,9 @@ laws. It fixes K and F separately but sends their join J to TOP. Hence
 its degree is exactly two (`boolCast_degree`). Applying both sides to
 BOT and BOT distinguishes TOP from J.
 
+[Join degrees and finite witnesses](join-degrees.md) generalizes these bounds
+to polynomial signatures and gives a counterexample with one payload field.
+
 ## Review
 
 From the project root, run

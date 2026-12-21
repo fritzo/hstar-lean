@@ -384,6 +384,7 @@ public import Hstar.Inference.SMC.Stability
 public import Hstar.Inference.SharedSupport
 public import Hstar.JoinedHeadSpine
 public import Hstar.JoinDegree
+public import Hstar.JoinDegreeCalculus
 public import Hstar.JointStrictness
 public import Hstar.LambdaErasure
 public import Hstar.LambdaKappa
@@ -602,9 +603,12 @@ public import Hstar.Polynomial.Closure
 public import Hstar.Polynomial.Compatibility
 public import Hstar.Polynomial.Composition
 public import Hstar.Polynomial.Data
+public import Hstar.Polynomial.DegreeBounds
 public import Hstar.Polynomial.Erasure
+public import Hstar.Polynomial.FiniteWitness
 public import Hstar.Polynomial.HeadRepair
 public import Hstar.Polynomial.Inhabitants
+public import Hstar.Polynomial.JoinDegree
 public import Hstar.Polynomial.Payloads
 public import Hstar.Polynomial.Rounding
 public import Hstar.Polynomial.Shape
