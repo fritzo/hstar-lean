@@ -14,6 +14,30 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
+    ("Selections for typed data", [
+        "Hstar.TypeConstruction.SelectionBound.cover",
+        "Hstar.TypeConstruction.SelectionBound.aConstructor",
+        "Hstar.TypeConstruction.SelectionBound.degree",
+        "Hstar.TypeConstruction.SelectionBound.bool",
+        "Hstar.TypeConstruction.SelectionBound.prod",
+        "Hstar.TypeConstruction.SelectionBound.sum",
+        "Hstar.TypeConstruction.SelectionBound.maybe",
+        "Hstar.TypeConstruction.SelectionBound.arrow",
+        "Hstar.TypeConstruction.SelectionBound.subs",
+        "Hstar.TypeConstruction.CastBound.arrow",
+        "Hstar.TypeConstruction.FiniteShape.sound",
+        "Hstar.TypeConstruction.FiniteShape.aConstructor",
+        "Hstar.TypeConstruction.CastExpr.apply_eq",
+        "Hstar.TypeConstruction.CastExpr.sound",
+        "Hstar.TypeConstruction.FiniteShape.selection_iff",
+        "Hstar.TypeConstruction.SeparatedFamily.essential",
+        "Hstar.TypeConstruction.SeparatedFamily.lower",
+        "Hstar.TypeConstruction.SeparatedFamily.prod",
+        "Hstar.TypeConstruction.boolListPrefix_iff",
+        "Hstar.TypeConstruction.listType_no_selection",
+        "Hstar.TypeConstruction.listType_degree_of_prefix",
+        "Hstar.TestingLogic.Testable.list_testOn_unbounded",
+    ]),
     ("Polynomial witnesses and join degrees", [
         "Hstar.Observation.Behavior.JoinDegree.zero_iff",
         "Hstar.Observation.Behavior.JoinDegree.sup",

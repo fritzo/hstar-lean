@@ -60,6 +60,10 @@ rules for bounds on the number of alternatives needed by an observation.
 After a raw polynomial cast, every callback on A admits a finite selection
 of admissible pairs exactly when all constructors are nullary.
 
+[Typed selections](doc/typed-selections.md) computes bounds for explicit
+argument casts, proves optimal selection sizes for first-order shapes,
+and gives a single typed list test of unbounded join degree.
+
 [Data as affine terms](doc/data-as-affine-terms.md) asks who supplies the
 recursion when data is executable. Every finite Scott numeral has an affine
 representative. Among Church numerals, only zero and one do. The

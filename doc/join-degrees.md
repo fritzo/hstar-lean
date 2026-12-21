@@ -142,6 +142,9 @@ Reading it after casting any finite selection gives exactly the selected
 finite join of pairs. The width probe separates them. This proves
 `payload_no_finite` without distributing a nonlinear constructor over a join.
 
+See [Typed selections](typed-selections.md) for exact algebraic casts,
+higher-order application and recursive lists.
+
 ## Review
 
 ```sh
