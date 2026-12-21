@@ -352,9 +352,11 @@ public import Hstar.Hereditary.PrenexClosure
 public import Hstar.Hereditary.PrenexComparison
 public import Hstar.Hereditary.PrenexCoverage
 public import Hstar.Hereditary.PrenexSpines
+public import Hstar.Hereditary.Principal
 public import Hstar.Hereditary.ProbeFrames
 public import Hstar.Hereditary.ProbeStacks
 public import Hstar.Hereditary.Probes
+public import Hstar.Hereditary.SplitTags
 public import Hstar.Hereditary.TypedSpines
 public import Hstar.Hereditary.VariableRepair
 public import Hstar.IgnoredMasks
@@ -381,6 +383,7 @@ public import Hstar.Inference.SMC.Sequential
 public import Hstar.Inference.SMC.Stability
 public import Hstar.Inference.SharedSupport
 public import Hstar.JoinedHeadSpine
+public import Hstar.JoinDegree
 public import Hstar.JointStrictness
 public import Hstar.LambdaErasure
 public import Hstar.LambdaKappa

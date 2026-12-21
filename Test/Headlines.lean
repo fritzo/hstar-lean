@@ -10,6 +10,200 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## Principal partitions and bounded join witnesses -/
+
+/--
+info: @Hstar.Hereditary.prenexRaw_split_tag : ∀ {n k l : ℕ} (p : Fin n → Fin k) (q : Fin n → Fin l),
+  (∀ (i j : Fin n), p i = p j → q i = q j → i = j) →
+    ∀ (t : Hstar.ProbeType (Fin n)) (x : Hstar.Observation.Behavior),
+      (Hstar.Hereditary.prenexRaw t).app x =
+        Hstar.Hereditary.tagUp (Hstar.Hereditary.mapAtoms p t)
+          ((Hstar.Hereditary.prenexRaw (Hstar.Hereditary.mapAtoms q t)).app x)
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.prenexRaw_split_tag
+/--
+info: 'Hstar.Hereditary.prenexRaw_split_tag' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.prenexRaw_split_tag
+/--
+info: @Hstar.Hereditary.prenexRaw_split : ∀ {n k l : ℕ} (p : Fin n → Fin k) (q : Fin n → Fin l),
+  (∀ (i j : Fin n), p i = p j → q i = q j → i = j) →
+    ∀ (t : Hstar.ProbeType (Fin n)),
+      Hstar.Algebra.comp (Hstar.Hereditary.prenexRaw (Hstar.Hereditary.mapAtoms p t))
+          (Hstar.Hereditary.prenexRaw (Hstar.Hereditary.mapAtoms q t)) =
+        Hstar.Hereditary.prenexRaw t
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.prenexRaw_split
+/--
+info: 'Hstar.Hereditary.prenexRaw_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.prenexRaw_split
+/--
+info: @Hstar.Hereditary.prenexRaw_split_fixed : ∀ {n k l : ℕ} (p : Fin n → Fin k) (q : Fin n → Fin l),
+  (∀ (i j : Fin n), p i = p j → q i = q j → i = j) →
+    ∀ (t : Hstar.ProbeType (Fin n)) (x : Hstar.Observation.Behavior),
+      (Hstar.Hereditary.prenexRaw t).app x = x ↔
+        (Hstar.Hereditary.prenexRaw (Hstar.Hereditary.mapAtoms p t)).app x = x ∧
+          (Hstar.Hereditary.prenexRaw (Hstar.Hereditary.mapAtoms q t)).app x = x
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.prenexRaw_split_fixed
+/--
+info: 'Hstar.Hereditary.prenexRaw_split_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.prenexRaw_split_fixed
+/--
+info: @Hstar.Hereditary.accepts_pair_iff : ∀ {n k l : ℕ} (t : Hstar.ProbeType (Fin n)) (x : Hstar.Observation.Behavior)
+  (p : Fin n → Fin k) (q : Fin n → Fin l),
+  (Hstar.Hereditary.Accepts t x fun i => finProdFinEquiv (p i, q i)) ↔
+    Hstar.Hereditary.Accepts t x p ∧ Hstar.Hereditary.Accepts t x q
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.accepts_pair_iff
+/--
+info: 'Hstar.Hereditary.accepts_pair_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.accepts_pair_iff
+/--
+info: @Hstar.Hereditary.exists_principal_partition : ∀ {n k : ℕ} {t : Hstar.ProbeType (Fin n)}
+  {x : Hstar.Observation.Behavior} {a : Fin n → Fin k},
+  Hstar.Hereditary.Accepts t x a →
+    ∃ m p,
+      Hstar.Hereditary.Accepts t x p ∧
+        ∀ (l : ℕ) (q : Fin n → Fin l), Hstar.Hereditary.Accepts t x q ↔ ∀ (i j : Fin n), p i = p j → q i = q j
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.exists_principal_partition
+/--
+info: 'Hstar.Hereditary.exists_principal_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.exists_principal_partition
+/--
+info: @Hstar.Hereditary.accepts_iff_coordinates : ∀ {n k : ℕ} {t : Hstar.ProbeType (Fin n)} {x : Hstar.Observation.Behavior}
+  {a : Fin n → Fin k},
+  Hstar.Hereditary.Accepts t x a →
+    ∀ {ι : Type} (bits : ι → Fin n → Fin 2),
+      (∀ (i j : Fin n), (∀ (b : ι), bits b i = bits b j) → i = j) →
+        ((Hstar.Hereditary.prenexRaw t).app x = x ↔ ∀ (b : ι), Hstar.Hereditary.Accepts t x (bits b))
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.accepts_iff_coordinates
+/--
+info: 'Hstar.Hereditary.accepts_iff_coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.accepts_iff_coordinates
+/--
+info: @Hstar.Hereditary.checkLabels_sound : ∀ {n l : ℕ} {t : Hstar.ProbeType (Fin n)} {x : Hstar.Observation.Behavior}
+  {cuts : List (Fin n → Fin 2)},
+  (∀ b ∈ cuts, Hstar.Hereditary.Accepts t x b) →
+    ∀ (q : Fin n → Fin l), Hstar.Hereditary.checkLabels cuts q = true → Hstar.Hereditary.Accepts t x q
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.checkLabels_sound
+/--
+info: 'Hstar.Hereditary.checkLabels_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.checkLabels_sound
+/--
+info: @Hstar.Hereditary.checkLabels_iff : ∀ {n l : ℕ} {t : Hstar.ProbeType (Fin n)} {x : Hstar.Observation.Behavior}
+  {cuts : List (Fin n → Fin 2)},
+  (∀ (b : Fin n → Fin 2), b ∈ cuts ↔ Hstar.Hereditary.Accepts t x b) →
+    ∀ (q : Fin n → Fin l), Hstar.Hereditary.checkLabels cuts q = true ↔ Hstar.Hereditary.Accepts t x q
+-/
+#guard_msgs in
+#check @Hstar.Hereditary.checkLabels_iff
+/--
+info: 'Hstar.Hereditary.checkLabels_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Hereditary.checkLabels_iff
+/--
+info: @Hstar.Observation.Behavior.JoinDegree.separate : ∀ {k : ℕ} {f : Hstar.Observation.Behavior},
+  Hstar.Observation.Behavior.JoinDegree k f →
+    ∀ {s : Finset Hstar.Observation.Behavior} {z : Hstar.Observation.Behavior},
+      ¬f.app (s.sup id) ≤ z → ∃ t ⊆ s, t.card ≤ k ∧ ∃ args ∈ (f.app (t.sup id)).traces, args ∉ z.traces
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.JoinDegree.separate
+/--
+info: 'Hstar.Observation.Behavior.JoinDegree.separate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.JoinDegree.separate
+/--
+info: Hstar.Observation.Behavior.joinDegree_one_iff : ∀ (f : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.JoinDegree 1 f ↔ f.PreservesJoin
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.joinDegree_one_iff
+/--
+info: 'Hstar.Observation.Behavior.joinDegree_one_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.joinDegree_one_iff
+/--
+info: @Hstar.Observation.Behavior.rawBoool_pair_of_cover : ∀ {x : Hstar.Observation.Behavior}
+  {s : Set Hstar.Observation.Behavior},
+  s.Nonempty →
+    (∀ u ∈ s, u ≤ x) →
+      (∀ args ∈ x.traces, ∃ u ∈ s, args ∈ u.traces) →
+        ∃ a ∈ s, ∃ b ∈ s, Hstar.Observation.Behavior.rawBoool.app x = Hstar.Observation.Behavior.rawBoool.app (a ⊔ b)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.rawBoool_pair_of_cover
+/--
+info: 'Hstar.Observation.Behavior.rawBoool_pair_of_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.rawBoool_pair_of_cover
+/--
+info: Hstar.Observation.Behavior.rawBoool_aConstructor_pair : ∀ (f : Hstar.Observation.Behavior),
+  ∃ r s t u,
+    Hstar.Algebra.Admissible r s ∧
+      Hstar.Algebra.Admissible t u ∧
+        Hstar.Observation.Behavior.rawBoool.app (Hstar.Observation.Behavior.aConstructor.app f) =
+          Hstar.Observation.Behavior.rawBoool.app ((f.app r).app s ⊔ (f.app t).app u)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.rawBoool_aConstructor_pair
+/--
+info: 'Hstar.Observation.Behavior.rawBoool_aConstructor_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.rawBoool_aConstructor_pair
+/--
+info: Hstar.Observation.Behavior.joinDegree_comp_rawBoool : ∀ (g : Hstar.Observation.Behavior),
+  Hstar.Observation.Behavior.JoinDegree 2 (Hstar.Algebra.comp g Hstar.Observation.Behavior.rawBoool)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.joinDegree_comp_rawBoool
+/--
+info: 'Hstar.Observation.Behavior.joinDegree_comp_rawBoool' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.joinDegree_comp_rawBoool
+/--
+info: Hstar.Observation.Behavior.boolCast_degree : Hstar.Observation.Behavior.JoinDegree 2
+    Hstar.Observation.Behavior.boolCast ∧
+  ¬Hstar.Observation.Behavior.JoinDegree 1 Hstar.Observation.Behavior.boolCast
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.boolCast_degree
+/--
+info: 'Hstar.Observation.Behavior.boolCast_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.boolCast_degree
+
 /-! ## Optimal refresh -/
 
 /--

@@ -14,6 +14,22 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
+    ("Principal partitions and bounded join witnesses", [
+        "Hstar.Hereditary.prenexRaw_split_tag",
+        "Hstar.Hereditary.prenexRaw_split",
+        "Hstar.Hereditary.prenexRaw_split_fixed",
+        "Hstar.Hereditary.accepts_pair_iff",
+        "Hstar.Hereditary.exists_principal_partition",
+        "Hstar.Hereditary.accepts_iff_coordinates",
+        "Hstar.Hereditary.checkLabels_sound",
+        "Hstar.Hereditary.checkLabels_iff",
+        "Hstar.Observation.Behavior.JoinDegree.separate",
+        "Hstar.Observation.Behavior.joinDegree_one_iff",
+        "Hstar.Observation.Behavior.rawBoool_pair_of_cover",
+        "Hstar.Observation.Behavior.rawBoool_aConstructor_pair",
+        "Hstar.Observation.Behavior.joinDegree_comp_rawBoool",
+        "Hstar.Observation.Behavior.boolCast_degree",
+    ]),
     ("Optimal refresh", [
         "Hstar.Refresh.cycle_solution",
         "Hstar.Refresh.total_time",

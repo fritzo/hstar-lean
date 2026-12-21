@@ -50,6 +50,11 @@ and pinned (with `#print axioms`) in [`Test/Headlines.lean`](Test/Headlines.lean
 | Plotkin flat model embedding, full abstraction & RE definability | `PlotkinFlat.full_abstraction`, `definable_iff_re` | [`Plotkin/Flat.lean`](Hstar/Plotkin/Flat.lean), [`Archive/PlotkinRE.lean`](Hstar/Archive/PlotkinRE.lean) |
 | Sequentiality, parallel-or classification & `SEMI` testing logic | `BoolTables.or_classification`, `TestingLogic.isClosure_testType` | [`BoolTables.lean`](Hstar/BoolTables.lean), [`TestingLogic.lean`](Hstar/TestingLogic.lean) |
 
+[Principal partitions and small witnesses for joins](doc/principal-partitions.md)
+shows how to split a prenex cast into binary checks, infer which atoms
+must coincide at a fixed arrow shape, and bound the number of alternatives
+needed to witness a failed Boolean cast comparison.
+
 [Data as affine terms](doc/data-as-affine-terms.md) asks who supplies the
 recursion when data is executable. Every finite Scott numeral has an affine
 representative. Among Church numerals, only zero and one do. The
