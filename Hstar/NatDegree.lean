@@ -25,7 +25,7 @@ open Observation.Behavior TestingLogic TestingLogic.Testable
 local notation "TOP" => (Top.top : Behavior)
 local notation "SUC" => (Algebra.denote Term.inr : Behavior)
 
-private theorem partial_closed (n : Nat) : app natType (unfold SUC n) = unfold SUC n := by
+theorem nat_partial_closed (n : Nat) : app natType (unfold SUC n) = unfold SUC n := by
   induction n with
   | zero => exact (natType_fixed_iff _).mpr (.inr (.inl rfl))
   | succ n ih => exact (natType_fixed_iff _).mpr (.inr (.inr (.inr ⟨_, rfl, ih⟩)))
@@ -51,7 +51,7 @@ private theorem bot_shape {x : Behavior} (hx : app natType x = x) (ht : app natT
   · exact (identity_ne_bot (natTest_zero.symm.trans ht)).elim
   · exact .inr ⟨u, rfl, hu, (natTest_succ _).symm.trans ht⟩
 
-private theorem bot_split {x : Behavior} (hx : app natType x = x) (ht : app natTest x = ⊥)
+theorem nat_bot_split {x : Behavior} (hx : app natType x = x) (ht : app natTest x = ⊥)
     (n : Nat) : x ≤ unfold SUC n ∨ unfold SUC (n + 1) ≤ x := by
   induction n generalizing x with
   | zero =>
@@ -73,7 +73,7 @@ theorem nat_bot_cases {x : Behavior} (hx : app natType x = x) (ht : app natTest 
     refine ⟨Nat.find h, le_antisymm hl ?_⟩
     cases e : Nat.find h with
     | zero => exact _root_.bot_le
-    | succ n => exact (bot_split hx ht n).resolve_left (Nat.find_min h (by omega : n < Nat.find h))
+    | succ n => exact (nat_bot_split hx ht n).resolve_left (Nat.find_min h (by omega : n < Nat.find h))
   push Not at h
   left
   refine le_antisymm (le_infinite_successor x ?_) ((fixed_le_iff_unfold _ _).mpr ?_)
@@ -88,7 +88,7 @@ theorem nat_bot_cases {x : Behavior} (hx : app natType x = x) (ht : app natTest 
       exact app_mono le_rfl (ih hu ht')
   · rintro (_ | n)
     · exact _root_.bot_le
-    exact (bot_split hx ht n).resolve_left (h n)
+    exact (nat_bot_split hx ht n).resolve_left (h n)
 
 theorem natLimit_mem {ι : Type} (v : ι → Behavior) (s : Finset ι)
     (he : app natType (s.sup v) = fixed SUC) :
@@ -136,13 +136,13 @@ theorem natType_cover_iff {ι : Type} (v : ι → Behavior) (x : Behavior)
       exact single i (h.trans hi.symm).le
     cases n with
     | zero =>
-      exact ⟨∅, by simp, by rw [Finset.sup_empty, h]; exact (partial_closed 0).symm⟩
+      exact ⟨∅, by simp, by rw [Finset.sup_empty, h]; exact (nat_partial_closed 0).symm⟩
     | succ n =>
       by_cases he : ∃ i, unfold SUC (n + 1) ≤ app natType (v i)
       · obtain ⟨i, hi⟩ := he
         exact single i (h.le.trans hi)
       have hu (i) : v i ≤ unfold SUC n := by
-        have hi := bot_split (natType_isClosure.idempotent (v i))
+        have hi := nat_bot_split (natType_isClosure.idempotent (v i))
           (le_bot_iff.mp ((app_mono le_rfl (hv i)).trans_eq ht)) n
         exact (natType_isClosure.extensive _).trans (hi.resolve_right fun e => he ⟨i, e⟩)
       have hx : x ≤ unfold SUC n := by
@@ -150,10 +150,10 @@ theorem natType_cover_iff {ι : Type} (v : ι → Behavior) (x : Behavior)
         intro args ha
         obtain ⟨i, hi⟩ := (hc args).mp ha
         exact (traces_le_iff _ _).mpr (hu i) hi
-      have hm := h.ge.trans ((app_mono le_rfl hx).trans_eq (partial_closed n))
+      have hm := h.ge.trans ((app_mono le_rfl hx).trans_eq (nat_partial_closed n))
       have hlim : fixed SUC ≤ unfold SUC n := fixed_le hm
       exact (natLimit_no_finite {n} (by
-        rw [Finset.sup_singleton, natLimit_closed, partial_closed]
+        rw [Finset.sup_singleton, natLimit_closed, nat_partial_closed]
         exact le_antisymm hlim (unfold_le_fixed _ _))).elim
   exact natType_cover v x hc ht
 

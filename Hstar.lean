@@ -419,6 +419,7 @@ public import Hstar.BoundedShape
 public import Hstar.BoundedSelection
 public import Hstar.InfiniteSuccessor
 public import Hstar.NatDegree
+public import Hstar.RecursiveSample
 public import Hstar.SelectionBound
 public import Hstar.SelectionData
 public import Hstar.SelectionSharp
@@ -648,6 +649,7 @@ public import Hstar.Polynomial.Data
 public import Hstar.Polynomial.DegreeBounds
 public import Hstar.Polynomial.Erasure
 public import Hstar.Polynomial.FiniteWitness
+public import Hstar.Polynomial.Sample
 public import Hstar.Polynomial.HeadRepair
 public import Hstar.Polynomial.Inhabitants
 public import Hstar.Polynomial.JoinDegree

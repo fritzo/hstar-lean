@@ -74,10 +74,49 @@ exclude A f. See `IsClosure.eventually_sample_of_bounds`.
   selection. The proof also does not replace A inside an arbitrary
   nonlinear context by a single pair.
 
+## Recursive data
+
+For Scott naturals the range is infinite.
+[natType_eventually_sample](../Hstar/RecursiveSample.lean) proves eventual
+equality whenever the full result differs from the infinite successor
+spine. A nonbottom natural test gives a finite prefix that determines
+the result among smaller candidates. If the test gives BOT, a finite
+partial numeral is determined by its length.
+
+Even at the infinite spine, `natType_eventually_comparison` proves
+eventual agreement on each upper-bound comparison after any consumer.
+Indeed, any failure appears on a finite unfolding of the spine. Once
+the sample reaches that depth it witnesses the failure. The threshold
+can depend on the comparison. Whether the samples must ever reach the
+infinite spine itself remains open.
+
+For lists with a finite head cast carrying a `CastBound` certificate,
+`CastBound.list_eventually_sample` proves equality after any consumer
+unchanged by closing the tail to TOP at a fixed depth. This includes
+a shared observation of multiple elements.
+
+## Raw polynomial casts
+
+[Polynomial.Sample](../Hstar/Polynomial/Sample.lean) proves the same
+boundary for two questions. Does the entire cast result eventually
+agree for every callback? Does every failed comparison after an arbitrary
+consumer have a single admissible witness? Both hold exactly when
+all constructors are nullary, including the empty signature.
+
+For the negative direction, store the pair in one unrestricted payload
+and read it back. Consider an upper bound formed by duplicating each
+admissible pair *before* taking the join. Every single instance passes.
+Duplicating *after* the join lets the consumer choose a retraction from
+one instance and a section from another. Applying the first to the
+second at BOT can now return TOP. This refutes even the comparison
+claim, which would not follow from failure of exact selection alone.
+
 ## Review
 
 ```sh
 lake build Hstar.FiniteCastSample
 LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.FiniteCastSample
+LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.Polynomial.Sample
+LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.RecursiveSample
 lake test
 ```

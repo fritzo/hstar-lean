@@ -142,6 +142,10 @@ Reading it after casting any finite selection gives exactly the selected
 finite join of pairs. The width probe separates them. This proves
 `payload_no_finite` without distributing a nonlinear constructor over a join.
 
+For the full A family, [one exact pair](sampling-a.md) suffices in
+the nullary case. With a payload even individual comparisons after an
+arbitrary consumer can require multiple instances.
+
 See [Typed selections](typed-selections.md) for exact algebraic casts,
 higher-order application and recursive lists.
 

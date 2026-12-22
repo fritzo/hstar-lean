@@ -379,6 +379,63 @@ info: 'Hstar.TypeConstruction.no_fixed_pool' depends on axioms: [propext, Classi
 #guard_msgs in
 #print axioms Hstar.TypeConstruction.no_fixed_pool
 /--
+info: @Hstar.TypeConstruction.CastBound.list_eventually_sample : ∀ {a : Hstar.Observation.Behavior} {m k : ℕ},
+  Hstar.TypeConstruction.CastBound a m k →
+    ∀ (n : ℕ) (f g : Hstar.Observation.Behavior),
+      (∀ (x : Hstar.Observation.Behavior), g.app ((Hstar.TypeConstruction.listPrefix a n).app x) = g.app x) →
+        ∀ᶠ (b : ℕ) in Filter.atTop,
+          g.app ((Hstar.TestingLogic.Testable.listType a).app ((Hstar.Observation.Behavior.samplePair b).app f)) =
+            g.app ((Hstar.TestingLogic.Testable.listType a).app (Hstar.Observation.Behavior.aConstructor.app f))
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.CastBound.list_eventually_sample
+/--
+info: 'Hstar.TypeConstruction.CastBound.list_eventually_sample' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.CastBound.list_eventually_sample
+/--
+info: Hstar.TypeConstruction.natType_eventually_sample : ∀ (f : Hstar.Observation.Behavior),
+  Hstar.TestingLogic.Testable.natType.app (Hstar.Observation.Behavior.aConstructor.app f) ≠
+      (Hstar.Algebra.denote Hstar.Term.inr).fixed →
+    ∀ᶠ (b : ℕ) in Filter.atTop,
+      Hstar.TestingLogic.Testable.natType.app ((Hstar.Observation.Behavior.samplePair b).app f) =
+        Hstar.TestingLogic.Testable.natType.app (Hstar.Observation.Behavior.aConstructor.app f)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.natType_eventually_sample
+/--
+info: 'Hstar.TypeConstruction.natType_eventually_sample' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.natType_eventually_sample
+/--
+info: Hstar.TypeConstruction.natType_eventually_comparison : ∀ (f g z : Hstar.Observation.Behavior),
+  ∀ᶠ (b : ℕ) in Filter.atTop,
+    g.app (Hstar.TestingLogic.Testable.natType.app ((Hstar.Observation.Behavior.samplePair b).app f)) ≤ z ↔
+      g.app (Hstar.TestingLogic.Testable.natType.app (Hstar.Observation.Behavior.aConstructor.app f)) ≤ z
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.natType_eventually_comparison
+/--
+info: 'Hstar.TypeConstruction.natType_eventually_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.natType_eventually_comparison
+/--
+info: Hstar.TypeConstruction.natType_instance_comparison : ∀ (f g z : Hstar.Observation.Behavior),
+  g.app (Hstar.TestingLogic.Testable.natType.app (Hstar.Observation.Behavior.aConstructor.app f)) ≤ z ↔
+    ∀ (p : Hstar.Observation.Behavior.JoinDegree.Instance),
+      g.app (Hstar.TestingLogic.Testable.natType.app (Hstar.Observation.Behavior.JoinDegree.callback f p)) ≤ z
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.natType_instance_comparison
+/--
+info: 'Hstar.TypeConstruction.natType_instance_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.natType_instance_comparison
+/--
 info: Hstar.TypeConstruction.CastExpr.apply_eq : ∀ (a : Hstar.TypeConstruction.FiniteShape)
   (f g : Hstar.TypeConstruction.CastExpr) (x : Hstar.Observation.Behavior),
   (Hstar.TypeConstruction.CastExpr.apply a f g).denote.app x = (f.denote.app x).app (a.cast.app (g.denote.app x))
@@ -1445,6 +1502,36 @@ info: 'Hstar.Polynomial.finite_witness_iff' depends on axioms: [propext, Classic
 -/
 #guard_msgs in
 #print axioms Hstar.Polynomial.finite_witness_iff
+/--
+info: @Hstar.Polynomial.eventually_sample_iff : ∀ {m : ℕ} (a : Fin m → ℕ),
+  (∀ (f : Hstar.Observation.Behavior),
+      ∀ᶠ (b : ℕ) in Filter.atTop,
+        (Hstar.Polynomial.raw a).app ((Hstar.Observation.Behavior.samplePair b).app f) =
+          (Hstar.Polynomial.raw a).app (Hstar.Observation.Behavior.aConstructor.app f)) ↔
+    ∀ (j : Fin m), a j = 0
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.eventually_sample_iff
+/--
+info: 'Hstar.Polynomial.eventually_sample_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.eventually_sample_iff
+/--
+info: @Hstar.Polynomial.instance_comparison_iff : ∀ {m : ℕ} (a : Fin m → ℕ),
+  (∀ (f g z : Hstar.Observation.Behavior),
+      (∀ (p : Hstar.Observation.Behavior.JoinDegree.Instance),
+          g.app ((Hstar.Polynomial.raw a).app (Hstar.Observation.Behavior.JoinDegree.callback f p)) ≤ z) →
+        g.app ((Hstar.Polynomial.raw a).app (Hstar.Observation.Behavior.aConstructor.app f)) ≤ z) ↔
+    ∀ (j : Fin m), a j = 0
+-/
+#guard_msgs in
+#check @Hstar.Polynomial.instance_comparison_iff
+/--
+info: 'Hstar.Polynomial.instance_comparison_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Polynomial.instance_comparison_iff
 end
 
 /-! ## Principal partitions and bounded join witnesses -/

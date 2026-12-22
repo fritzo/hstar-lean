@@ -90,11 +90,11 @@ namespace Hstar.Polynomial
 open Observation (Behavior)
 open Observation.Behavior JoinDegree
 
-/-- One fixed callback defeats all finite selections, even with no bound
-on their cardinality. It stores the whole Church pair in one payload. -/
-theorem payload_no_finite {m : Nat} {a : Fin m → Nat} (j : Fin m) (hj : 0 < a j) :
-    ∃ g, ∀ t : Finset Instance, app (raw a) (app aConstructor g) ≠
-      app (raw a) (t.sup (callback g)) := by
+/-- A payload can store the shared pair. A fixed stack recovers the selected
+pairs on every finite input and bounds A from above on the full input. -/
+theorem payload_readback {m : Nat} {a : Fin m → Nat} (j : Fin m) (hj : 0 < a j) :
+    ∃ g args, aConstructor ≤ applyList (app (raw a) (app aConstructor g)) args ∧
+      ∀ t : Finset Instance, applyList (app (raw a) (t.sup (callback g))) args = t.sup pairValue := by
   classical
   let d := a j - 1
   let xs := List.replicate d (⊥ : Behavior)
@@ -125,8 +125,6 @@ theorem payload_no_finite {m : Nat} {a : Fin m → Nat} (j : Fin m) (hj : 0 < a 
       rw [Finset.sup_empty, Finset.sup_empty, hb, applyList_bot]
     | insert p t _ ih =>
       rw [Finset.sup_insert, Finset.sup_insert, raw_preservesJoin, applyList_sup, ih, hfix, read]
-  refine ⟨g, fun t ht => ?_⟩
-  obtain ⟨n, hn, hb⟩ := aConstructor_no_finite t
   have hl : aConstructor ≤ applyList (app (raw a) (app aConstructor g)) args := by
     apply (traces_le_iff _ _).mp
     intro zs hz
@@ -137,6 +135,16 @@ theorem payload_no_finite {m : Nat} {a : Fin m → Nat} (j : Fin m) (hj : 0 < a 
     have heq := applyList_mono (hp.trans (raw_extensive a _)) args
     rw [read] at heq
     exact (traces_le_iff _ _).mpr heq ho
+  exact ⟨g, args, hl, finite⟩
+
+/-- One fixed callback defeats all finite selections, even with no bound
+on their cardinality. It stores the whole Church pair in one payload. -/
+theorem payload_no_finite {m : Nat} {a : Fin m → Nat} (j : Fin m) (hj : 0 < a j) :
+    ∃ g, ∀ t : Finset Instance, app (raw a) (app aConstructor g) ≠
+      app (raw a) (t.sup (callback g)) := by
+  obtain ⟨g, args, hl, finite⟩ := payload_readback j hj
+  refine ⟨g, fun t ht => ?_⟩
+  obtain ⟨n, hn, hb⟩ := aConstructor_no_finite t
   rw [ht, finite] at hl
   have hd := app_mono hl (le_refl (widthProbe n))
   rw [hn, hb] at hd
