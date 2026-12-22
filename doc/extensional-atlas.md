@@ -2,11 +2,21 @@
 
 ## Motivation and Architecture
 
-We take the position that automated equational reasoning and program synthesis
-in the untyped nondeterministic $\lambda$-join-calculus (`SKJ`) benefit from
-investing heavily in **large persistent extensional E-graphs**—atlases of
-certified equalities, inequalities, and negative separations over the
-contextual observation quotient $H^*$.
+Mathematics itself operates as a collectively precomputed, amortized advice
+structure: across generations, society invests large offline search budgets to
+map low-complexity algebraic and analytical structures, uses proof as a
+soundness gate so results compose without error drift, and quotients
+syntactically distinct descriptions into shared abstractions whose theorems
+transfer in constant time to new domains.
+
+We apply this same principle to automated equational reasoning and program
+synthesis in the untyped nondeterministic $\lambda$-join-calculus (`SKJ`) by
+investing in **large persistent extensional E-graphs**—atlases of certified
+equalities, inequalities, and negative separations over the contextual
+observation quotient $H^*$. Where human mathematics names only a sparse
+skeleton of notable theorems, a persistent E-graph can densely saturate the
+low-to-medium complexity shells automatically while seamlessly merging sparse
+high-slack breakthroughs from external provers.
 
 The central architectural distinction is between **an E-graph as a persistent
 extensional knowledge store** and *E-graph saturation as a standalone theorem
@@ -58,12 +68,18 @@ in `SKJ / H*`:
 
    Under these assumptions, general program equivalence and synthesis admit no
    compact on-demand algorithm; reducing online search cost requires amortizing
-   work into stored knowledge and exploiting domain structure.
+   offline work into stored advice and exploiting domain structure. (Unlike
+   uncomputable $\mathbf{P/poly}$ advice, this is resource-bounded collective
+   precomputation: it does not collapse worst-case $\mathbf{NP}$, but it
+   collapses individual online discovery time onto structured query
+   distributions.)
 
 2. **Structured mathematical distributions inside $H^*$.**
-   Useful mathematical definitions, types, and programs—modeled by critical or
-   near-critical grammar priors over `SKJ / H*` rather than cryptographic
-   pseudorandom functions—exhibit two structural properties:
+   Physical laws, mathematical definitions, types, and useful programs are not
+   cryptographic adversaries—under a Solomonoff or grammar prior, they occupy
+   the low-to-medium complexity shells of `SKJ / H*` rather than pseudorandom
+   function families. That structural regime exhibits two properties that make
+   precomputed extensional advice unreasonably effective:
    - **Exponential behavioral degeneracy:** Vast numbers of syntactically
      distinct terms collapse to the same contextual equivalence class in $H^*$.
    - **Sparse high-slack gaps:** Bulk saturation and Horn closure resolve the
@@ -276,7 +292,7 @@ regression):
   linear-size E-graph (`dagEGraph n`, `n + 5` E-nodes) represents `2^(n + 1)`
   syntactically distinct terms collapsed to one canonical form in a single pass
   (`egraph_dag_compression`).
-- **Layer 2 — Certified forward shortcuts and topological loading**
+- **Layer 2 — Certified forward shortcuts and conflict-free rule loading**
   ([CostSafe.lean](../Hstar/EGraph/CostSafe.lean)): In `SharedMachine`,
   replacing a state by any certified forward `DetSteps d` successor strictly
   reduces remaining steps to halting by `d` (`shortcut_saves_steps`), regardless
@@ -285,11 +301,18 @@ regression):
   cycle-conservative (`cycle_conservative_of_forward_shortcuts`) and preserves
   strong normalization (`acc_union_of_forward_shortcuts`); by contrast, a sound
   strictly size-decreasing non-shortcut fact can introduce a 2-cycle when `R`
-  expands (`size_decreasing_fact_breaks_cycle_conservativity`). Even for
-  size-increasing shortcuts, sequential single-value hash-cons installation
-  succeeds with zero collisions under topological `LoadSafeOrder`
-  (`loadRulesSeq_of_loadSafeOrder`), whereas reversing the load order can fail
-  (`loadRulesSeq_order_matters`).
+  expands (`size_decreasing_fact_breaks_cycle_conservativity`). For sequential
+  single-value loading of size-increasing shortcuts, the required ordering
+  depends on whether parsing interns uncached subterms:
+  - Under a pure rule table (`loadRulesSeq`), topological `LoadSafeOrder`
+    guarantees zero collisions (`loadRulesSeq_of_loadSafeOrder`), whereas
+    reversing the load order fails (`loadRulesSeq_order_matters`).
+  - Under a hash-consing interning loader (`internBottomUp`,
+    `loadRulesHashCons`), premature interning flips that order behavior
+    (`loadRulesHashCons_premature_intern_fails`); mutation-free, conflict-free
+    one-pass installation is guaranteed by bidirectional subterm-disjointness
+    (`HashConsSafe`, `loadRulesHashCons_of_hashConsSafe`), which composes
+    cleanly when appending shortcuts to a base table (`hashConsSafe_append`).
 - **Flattened $n$-ary `JOIN` subsumption pruning**
   ([Subsumption.lean](../Hstar/EGraph/Subsumption.lean)): Binary-only `join2`
   checks miss subsumptions such as `a ⊑ c` in `{a, b, c}` whenever `(a, b)` and
@@ -338,7 +361,7 @@ Three hard boundaries constrain what an extensional E-graph can achieve:
 | Atlas CRDT, amortization & miss scaling | [Atlas.lean](../Hstar/EGraph/Atlas.lean), [MissRate.lean](../Hstar/EGraph/MissRate.lean) | `Derives.sound`, `Atlas.consistent`, `Atlas.merge_synergy`, `hybridRunCost_eq`, `subcritical_missProb_rpow_atlasSize`, `critMissProb_bounds`, `critMissProb_ge_of_atlasSize` |
 | Quotient Levin & congruence | [Advantage.lean](../Hstar/EGraph/Advantage.lean) | `quotient_levinSearch_neutral_speedup`, `quotient_levinSearch_factorial_speedup`, `congruence_amplification_extensional_concrete` |
 | Shared-step cost & concrete Levin | [SharedMachine.lean](../Hstar/LambdaKappa/SharedMachine.lean), [LevinSearch.lean](../Hstar/Diffusion/Quadratic/LevinSearch.lean), [SharedLevin.lean](../Hstar/LambdaKappa/SharedLevin.lean), [MarginPrior.lean](../Hstar/LambdaKappa/MarginPrior.lean) | `AngelicSteps.sharedSize_le_nodes`, `levinSearch_optimal`, `levin_marginMixture_exponential_separation`, `closedBench_concrete_sharedLevin_bound` |
-| Two-layer distillation, cost-safe shortcuts & join pruning | [Distill.lean](../Hstar/EGraph/Distill.lean), [CostSafe.lean](../Hstar/EGraph/CostSafe.lean), [Subsumption.lean](../Hstar/EGraph/Subsumption.lean) | `extractMin_exact`, `distill_confluent`, `loadRulesSeq_distill_eq`, `cost_regression_exponential`, `cycle_conservative_of_forward_shortcuts`, `loadRulesSeq_of_loadSafeOrder`, `pruneSubsumed_union_both`, `binary_join_misses_subsumption` |
+| Two-layer distillation, cost-safe shortcuts & join pruning | [Distill.lean](../Hstar/EGraph/Distill.lean), [CostSafe.lean](../Hstar/EGraph/CostSafe.lean), [Subsumption.lean](../Hstar/EGraph/Subsumption.lean) | `extractMin_exact`, `distill_confluent`, `loadRulesSeq_distill_eq`, `cost_regression_exponential`, `cycle_conservative_of_forward_shortcuts`, `loadRulesSeq_of_loadSafeOrder`, `loadRulesHashCons_of_hashConsSafe`, `loadRulesHashCons_premature_intern_fails`, `pruneSubsumed_union_both`, `binary_join_misses_subsumption` |
 
 ### Open directions
 
