@@ -63,6 +63,9 @@ of admissible pairs exactly when all constructors are nullary.
 [Genericity of A](doc/a-genericity.md) explains when nonlinear consumers
 commute with A and when two binders can share one exact pair.
 
+[Finite closures](doc/finite-closures.md) give exact maximum instances of A
+and bounded SKJ implementations of intersection, including higher-order bounds.
+
 [One exact pair for a finite batch](doc/sampling-a.md) shows how to
 sample A at increasing widths. For any finite batch of finite-range
 casts, one shared exact pair eventually reproduces all the results.

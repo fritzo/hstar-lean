@@ -10,6 +10,301 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## Finite closures and maximum instances -/
+
+section
+local notation "TOP" => Top.top
+
+/--
+info: Hstar.Pomagma.Completed.aComm_comp_of_attained : ∀ (h : Hstar.Observation.Completion)
+  {c : Hstar.Observation.Completion},
+  (∀ (f : Hstar.Observation.Completion),
+      ∃ b,
+        c.app ((Hstar.Observation.Completion.embed (Hstar.Observation.Behavior.samplePair b)).app f) =
+          c.app ((Hstar.Observation.Completion.embed Hstar.Observation.Behavior.aConstructor).app f)) →
+    Hstar.Pomagma.Completed.aComm (h.comp c)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.aComm_comp_of_attained
+/--
+info: 'Hstar.Pomagma.Completed.aComm_comp_of_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.aComm_comp_of_attained
+/--
+info: @Hstar.Pomagma.Completed.eventually_sample_of_reverse_wqo : ∀ {c : Hstar.Observation.Completion},
+  Hstar.Pomagma.Completed.isClosure c →
+    ∀ (f : Hstar.Observation.Completion),
+      ((Set.range fun b =>
+              c.app
+                ((Hstar.Observation.Completion.embed (Hstar.Observation.Behavior.samplePair b)).app
+                  f)).PartiallyWellOrderedOn
+          fun x1 x2 => x1 ≥ x2) →
+        ∀ᶠ (b : ℕ) in Filter.atTop,
+          c.app ((Hstar.Observation.Completion.embed (Hstar.Observation.Behavior.samplePair b)).app f) =
+            c.app ((Hstar.Observation.Completion.embed Hstar.Observation.Behavior.aConstructor).app f)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.eventually_sample_of_reverse_wqo
+/--
+info: 'Hstar.Pomagma.Completed.eventually_sample_of_reverse_wqo' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.eventually_sample_of_reverse_wqo
+/--
+info: Hstar.Pomagma.Completed.aComm_comp_of_reverse_wqo : ∀ (h : Hstar.Observation.Completion)
+  {c : Hstar.Observation.Completion},
+  Hstar.Pomagma.Completed.isClosure c →
+    ((Set.range c.app).PartiallyWellOrderedOn fun x1 x2 => x1 ≥ x2) → Hstar.Pomagma.Completed.aComm (h.comp c)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.aComm_comp_of_reverse_wqo
+/--
+info: 'Hstar.Pomagma.Completed.aComm_comp_of_reverse_wqo' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.aComm_comp_of_reverse_wqo
+/--
+info: @Hstar.Pomagma.Completed.finiteClosure_eventually_maximum : ∀ {c : Hstar.Observation.Completion},
+  Hstar.Pomagma.Completed.finiteClosure c →
+    ∀ (f : Hstar.Observation.Completion),
+      (∀ (r s : Hstar.Observation.Behavior),
+          Hstar.Algebra.comp r s = Hstar.Algebra.denote Hstar.Term.identity →
+            c.app
+                (Hstar.Pomagma.Completed.inst f (Hstar.Observation.Completion.embed r)
+                  (Hstar.Observation.Completion.embed s)) =
+              Hstar.Pomagma.Completed.inst f (Hstar.Observation.Completion.embed r)
+                (Hstar.Observation.Completion.embed s)) →
+        ∀ᶠ (b : ℕ) in Filter.atTop,
+          (Hstar.Observation.Completion.embed (Hstar.Observation.Behavior.samplePair b)).app f =
+            (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.aConstructor).app f
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.finiteClosure_eventually_maximum
+/--
+info: 'Hstar.Pomagma.Completed.finiteClosure_eventually_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.finiteClosure_eventually_maximum
+/--
+info: @Hstar.Pomagma.Completed.finiteClosure_maximum : ∀ {c : Hstar.Observation.Completion},
+  Hstar.Pomagma.Completed.finiteClosure c →
+    ∀ (f : Hstar.Observation.Completion),
+      (∀ (r s : Hstar.Observation.Behavior),
+          Hstar.Algebra.comp r s = Hstar.Algebra.denote Hstar.Term.identity →
+            c.app
+                (Hstar.Pomagma.Completed.inst f (Hstar.Observation.Completion.embed r)
+                  (Hstar.Observation.Completion.embed s)) =
+              Hstar.Pomagma.Completed.inst f (Hstar.Observation.Completion.embed r)
+                (Hstar.Observation.Completion.embed s)) →
+        ∃ r s,
+          Hstar.Algebra.comp r s = Hstar.Algebra.denote Hstar.Term.identity ∧
+            Hstar.Pomagma.Completed.inst f (Hstar.Observation.Completion.embed r)
+                (Hstar.Observation.Completion.embed s) =
+              (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.aConstructor).app f
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.finiteClosure_maximum
+/--
+info: 'Hstar.Pomagma.Completed.finiteClosure_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.finiteClosure_maximum
+/--
+info: @Hstar.Pomagma.Completed.finiteClosure_bind : ∀ {c : Hstar.Observation.Completion},
+  Hstar.Pomagma.Completed.finiteClosure c →
+    ∀ (f : Hstar.Observation.Completion),
+      (∀ (r s : Hstar.Observation.Behavior),
+          Hstar.Algebra.comp r s = Hstar.Algebra.denote Hstar.Term.identity →
+            c ≤
+                Hstar.Pomagma.Completed.inst f (Hstar.Observation.Completion.embed r)
+                  (Hstar.Observation.Completion.embed s) ∧
+              Hstar.Pomagma.Completed.isClosure
+                (Hstar.Pomagma.Completed.inst f (Hstar.Observation.Completion.embed r)
+                  (Hstar.Observation.Completion.embed s))) →
+        Hstar.Pomagma.Completed.finiteClosure
+          ((Hstar.Observation.Completion.embed Hstar.Observation.Behavior.aConstructor).app f)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.finiteClosure_bind
+/--
+info: 'Hstar.Pomagma.Completed.finiteClosure_bind' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.finiteClosure_bind
+/--
+info: @Hstar.Pomagma.Completed.intersection_of_height : ∀ {c : Hstar.Observation.Completion},
+  Hstar.Pomagma.Completed.isClosure c →
+    ∀ (f : Hstar.Observation.Completion) (n : ℕ),
+      (∀ (y : ℕ → Hstar.Observation.Completion),
+          (∀ (i : ℕ), y i ∈ Set.range c.app) → (∀ i ≤ n, y i < y (i + 1)) → False) →
+        ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.intersection)).app c).app f =
+          Hstar.Pomagma.Completed.rounds c f n
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.intersection_of_height
+/--
+info: 'Hstar.Pomagma.Completed.intersection_of_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.intersection_of_height
+/--
+info: @Hstar.Pomagma.Completed.intersection_of_card : ∀ {c : Hstar.Observation.Completion},
+  Hstar.Pomagma.Completed.isClosure c →
+    ∀ (f : Hstar.Observation.Completion) (ys : Finset Hstar.Observation.Completion),
+      (∀ (x : Hstar.Observation.Completion), c.app x ∈ ys) →
+        ∀ (n : ℕ),
+          ys.card ≤ n + 1 →
+            ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.intersection)).app c).app f =
+              Hstar.Pomagma.Completed.rounds c f n
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.intersection_of_card
+/--
+info: 'Hstar.Pomagma.Completed.intersection_of_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.intersection_of_card
+/--
+info: Hstar.Pomagma.Completed.intersectionTerm_correct : ∀ (c f : Hstar.Term),
+  Hstar.Pomagma.Completed.isClosure (Hstar.Observation.Completion.embed (Hstar.Algebra.denote c)) →
+    ∀ (ys : Finset Hstar.Observation.Completion),
+      (∀ (x : Hstar.Observation.Completion), (Hstar.Observation.Completion.embed (Hstar.Algebra.denote c)).app x ∈ ys) →
+        ∀ (n : ℕ),
+          ys.card ≤ n + 1 →
+            Hstar.Observation.Completion.embed (Hstar.Algebra.denote (Hstar.Pomagma.Completed.intersectionTerm c f n)) =
+              ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.intersection)).app
+                    (Hstar.Observation.Completion.embed (Hstar.Algebra.denote c))).app
+                (Hstar.Observation.Completion.embed (Hstar.Algebra.denote f))
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.intersectionTerm_correct
+/--
+info: 'Hstar.Pomagma.Completed.intersectionTerm_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.intersectionTerm_correct
+/--
+info: Hstar.Pomagma.Completed.comp_le_iff_range : ∀ (c f g : Hstar.Observation.Completion),
+  f.comp c ≤ g.comp c ↔ ∀ x ∈ Set.range c.app, f.app x ≤ g.app x
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.comp_le_iff_range
+/--
+info: 'Hstar.Pomagma.Completed.comp_le_iff_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.comp_le_iff_range
+/--
+info: @Hstar.Pomagma.Completed.fixedTable_order : ∀ {c a b : Hstar.Observation.Completion},
+  Hstar.Pomagma.Completed.isClosure c →
+    Hstar.Pomagma.Completed.isClosure a →
+      Hstar.Pomagma.Completed.isClosure b →
+        c ≤ b →
+          ∀ (ys : Finset Hstar.Observation.Completion),
+            (∀ (x : Hstar.Observation.Completion), c.app x = Hstar.Observation.Completion.embed TOP ∨ c.app x ∈ ys) →
+              (a ≤ b ↔ Hstar.Pomagma.Completed.fixedTable ys b ⊆ Hstar.Pomagma.Completed.fixedTable ys a)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.fixedTable_order
+/--
+info: 'Hstar.Pomagma.Completed.fixedTable_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.fixedTable_order
+/--
+info: @Hstar.Pomagma.Completed.intersection_of_table : ∀ {c : Hstar.Observation.Completion},
+  Hstar.Pomagma.Completed.isClosure c →
+    ∀ (f : Hstar.Observation.Completion) {α : Type} (tests : Finset α)
+      (table : Hstar.Observation.Completion → Finset α),
+      (∀ (a : Hstar.Observation.Completion), table a ⊆ tests) →
+        (∀ a ∈ Set.range c.app, ∀ b ∈ Set.range c.app, a ≤ b ↔ table b ⊆ table a) →
+          ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.intersection)).app c).app f =
+            Hstar.Pomagma.Completed.rounds c f tests.card
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.intersection_of_table
+/--
+info: 'Hstar.Pomagma.Completed.intersection_of_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.intersection_of_table
+/--
+info: @Hstar.Pomagma.Completed.arrow_table_order : ∀ {a b u v : Hstar.Observation.Completion},
+  Hstar.Pomagma.Completed.isClosure a →
+    u ∈ Set.range (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.typeArrow)).app a).app b).app →
+      v ∈
+          Set.range
+            (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.typeArrow)).app a).app b).app →
+        ∀ (xs ys : Finset Hstar.Observation.Completion),
+          (∀ (x : Hstar.Observation.Completion), a.app x ∈ xs) →
+            (∀ (x : Hstar.Observation.Completion), b.app x = Hstar.Observation.Completion.embed TOP ∨ b.app x ∈ ys) →
+              (u ≤ v ↔ ∀ p ∈ xs ×ˢ ys, v.app p.1 ≤ p.2 → u.app p.1 ≤ p.2)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.arrow_table_order
+/--
+info: 'Hstar.Pomagma.Completed.arrow_table_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.arrow_table_order
+/--
+info: @Hstar.Pomagma.Completed.arrow_intersection_rounds : ∀ {a b : Hstar.Observation.Completion},
+  Hstar.Pomagma.Completed.isClosure a →
+    Hstar.Pomagma.Completed.isClosure b →
+      ∀ (xs ys : Finset Hstar.Observation.Completion),
+        (∀ (x : Hstar.Observation.Completion), a.app x ∈ xs) →
+          (∀ (x : Hstar.Observation.Completion), b.app x = Hstar.Observation.Completion.embed TOP ∨ b.app x ∈ ys) →
+            ∀ (f : Hstar.Observation.Completion),
+              ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.intersection)).app
+                      (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.typeArrow)).app a).app
+                        b)).app
+                  f =
+                Hstar.Pomagma.Completed.rounds
+                  (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.typeArrow)).app a).app b) f
+                  (xs.card * ys.card)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.arrow_intersection_rounds
+/--
+info: 'Hstar.Pomagma.Completed.arrow_intersection_rounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.arrow_intersection_rounds
+/--
+info: @Hstar.Pomagma.Completed.curried_card : ∀ {c : Hstar.Observation.Completion}
+  (hc : Hstar.Pomagma.Completed.finiteClosure c) (ys : Finset Hstar.Observation.Completion),
+  (∀ (x : Hstar.Observation.Completion), c.app x = Hstar.Observation.Completion.embed TOP ∨ c.app x ∈ ys) →
+    ⋯.toFinset.card ≤ 2 ^ ys.card
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.curried_card
+/--
+info: 'Hstar.Pomagma.Completed.curried_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.curried_card
+/--
+info: @Hstar.Pomagma.Completed.curried_intersection_rounds : ∀ {c : Hstar.Observation.Completion},
+  Hstar.Pomagma.Completed.finiteClosure c →
+    ∀ (ys : Finset Hstar.Observation.Completion),
+      (∀ (x : Hstar.Observation.Completion), c.app x = Hstar.Observation.Completion.embed TOP ∨ c.app x ∈ ys) →
+        ∀ (f : Hstar.Observation.Completion),
+          ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.intersection)).app
+                  ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.intersection)).app c)).app
+              f =
+            Hstar.Pomagma.Completed.rounds
+              ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.intersection)).app c) f ys.card
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.curried_intersection_rounds
+/--
+info: 'Hstar.Pomagma.Completed.curried_intersection_rounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.curried_intersection_rounds
+end
+
 /-! ## Selections for typed data -/
 
 /--

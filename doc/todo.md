@@ -8,6 +8,9 @@ Never change these directions.
 
 See [genericity of A](a-genericity.md) for checked results.
 
+* Find an infinite-range SKJ closure satisfying the
+  [reverse well-quasi-order criterion](finite-closures.md#sampling-with-a-reverse-well-quasi-order),
+  or show why definability precludes it.
 * Find a sufficient condition for closure transfer covering infinite
   sampled images without attainment. It must exclude the duplicated
   pair counterexample in `Hstar.Counterexamples.AClosureTransfer`.

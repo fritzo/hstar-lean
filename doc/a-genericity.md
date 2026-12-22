@@ -147,6 +147,10 @@ Compare [prenex attainment](../Hstar/Hereditary/PrenexClosure.lean),
 which fixes a source weight bound and attains whole results even when
 the output type has infinite range.
 
+In the completed semantics a common finite closure below every exact
+instance gives [whole-function attainment](finite-closures.md#a-maximum-instance)
+and transfers finiteness as well as idempotence.
+
 ## A join of closures can fail idempotence
 
 [The counterexample](../Hstar/Counterexamples/AClosureTransfer.lean)

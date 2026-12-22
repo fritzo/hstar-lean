@@ -69,7 +69,8 @@ private theorem embed_pair_apply (r s : Behavior) (f : Completion) :
 theorem aComm_of_additive {t : Completion} (ht : additive t) : aComm t :=
   additive_bind ht
 
-theorem aComm_comp_finiteClosure (h : Completion) {c : Completion} (hc : finiteClosure c) :
+theorem aComm_comp_of_attained (h : Completion) {c : Completion}
+    (hit : ∀ f, ∃ b, app c (app (embed (Behavior.samplePair b)) f) = app c (app A f)) :
     aComm (comp h c) := by
   intro f
   change app (comp h c) (app A f) = app A (comp (app B (comp h c)) f)
@@ -77,7 +78,7 @@ theorem aComm_comp_finiteClosure (h : Completion) {c : Completion} (hc : finiteC
       inst (comp (app B (comp h c)) f) r s = app (comp h c) (inst f r s) := by
     rw [inst, Completion.comp_apply, b_eval, inst]
   apply le_antisymm
-  · obtain ⟨b, hb⟩ := (finiteClosure_eventually_sample hc f).exists
+  · obtain ⟨b, hb⟩ := hit f
     rw [Completion.comp_apply, ← hb, ← Completion.comp_apply]
     rw [Behavior.samplePair, Behavior.widthPair, embed_pair_apply, ← he]
     exact instance_le _ (Behavior.widthPair_admissible _)
@@ -85,6 +86,10 @@ theorem aComm_comp_finiteClosure (h : Completion) {c : Completion} (hc : finiteC
     intro r s hrs _
     rw [he]
     exact app_mono le_rfl (instance_le f hrs)
+
+theorem aComm_comp_finiteClosure (h : Completion) {c : Completion} (hc : finiteClosure c) :
+    aComm (comp h c) :=
+  aComm_comp_of_attained h fun f => (finiteClosure_eventually_sample hc f).exists
 
 theorem aComm_of_finiteClosure {c : Completion} (hc : finiteClosure c) : aComm c := by
   have h := aComm_comp_finiteClosure I hc

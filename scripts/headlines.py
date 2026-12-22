@@ -14,6 +14,24 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
+    ("Finite closures and maximum instances", [
+        "Hstar.Pomagma.Completed.aComm_comp_of_attained",
+        "Hstar.Pomagma.Completed.eventually_sample_of_reverse_wqo",
+        "Hstar.Pomagma.Completed.aComm_comp_of_reverse_wqo",
+        "Hstar.Pomagma.Completed.finiteClosure_eventually_maximum",
+        "Hstar.Pomagma.Completed.finiteClosure_maximum",
+        "Hstar.Pomagma.Completed.finiteClosure_bind",
+        "Hstar.Pomagma.Completed.intersection_of_height",
+        "Hstar.Pomagma.Completed.intersection_of_card",
+        "Hstar.Pomagma.Completed.intersectionTerm_correct",
+        "Hstar.Pomagma.Completed.comp_le_iff_range",
+        "Hstar.Pomagma.Completed.fixedTable_order",
+        "Hstar.Pomagma.Completed.intersection_of_table",
+        "Hstar.Pomagma.Completed.arrow_table_order",
+        "Hstar.Pomagma.Completed.arrow_intersection_rounds",
+        "Hstar.Pomagma.Completed.curried_card",
+        "Hstar.Pomagma.Completed.curried_intersection_rounds",
+    ]),
     ("Selections for typed data", [
         "Hstar.TypeConstruction.SelectionBound.cover",
         "Hstar.TypeConstruction.SelectionBound.aConstructor",
@@ -2343,6 +2361,7 @@ def commands():
     for title, names in SECTIONS:
         yield f"\n/-! ## {title} -/\n"
         ascii_top = title in {
+            "Finite closures and maximum instances",
             "Polynomial witnesses and join degrees",
             "Semantic tests and suprema",
             "Countable grammar and temperature",
