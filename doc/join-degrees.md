@@ -14,14 +14,14 @@ Each instance retains both fields of the same pair.
 | Question | All constructors nullary | At least one payload slot |
 |---|---|---|
 | Least k bounding the degree of every `f ∘ R` | max(1,m) | One fixed f has no finite degree after R |
-| Does every g admit finite t with `R (A g) = R (g[t])`? | Yes, at most max(1,m) pairs | One fixed g defeats every finite t |
+| Does every g admit finite t with `R (A g) = R (g[t])`? | Yes, one exact pair | One fixed g defeats every finite t |
 
 The exact classifications are
 [Polynomial.uniform_degree_iff](../Hstar/Polynomial/DegreeBounds.lean)
 and [Polynomial.finite_witness_iff](../Hstar/Polynomial/FiniteWitness.lean).
 The first bound is sharp over arbitrary finite inputs and consumers.
-The minimum uniform number of **A instances** in the second row is a
-separate question. Every raw cast itself preserves joins, including the
+The sharper second row uses [simultaneous attainment](a-genericity.md).
+Every raw cast itself preserves joins, including the
 casts with payloads.
 
 ## Computing degree bounds

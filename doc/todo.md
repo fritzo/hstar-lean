@@ -4,6 +4,17 @@ Please move proofs / refutations out of this file once resolved.
 This file should contain only remaining tasks.
 Never change these directions.
 
+## Genericity of A
+
+See [genericity of A](a-genericity.md) for the hypotheses and proof sketches.
+
+* Package simultaneous positive stack observations with one exact witness.
+* Prove the three-valued conjunction law and the pointwise finite-image
+  closure criterion using simultaneous attainment.
+* Formalize irreducibility and failure of sobriety for the topology of
+  positive callback observations. Compare the resulting generic point
+  with the operational semantics of one live pair.
+
 ## A simpler recursive definition of A
 
 **AS3 (field test by projection).** `ASimpleIdentity.term_eq_A` proves the

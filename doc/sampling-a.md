@@ -11,6 +11,9 @@ The result includes partial values and errors. The pair is exact,
 meaning its retraction composed with its section equals identity.
 There is no typing assumption on the callback.
 
+See [genericity of A](a-genericity.md) for the resulting nonlinear fusion
+and sharing equations.
+
 ## A sequence to try
 
 Use the [identity-seeded basis](a-simple.md) at widths 3, 10, 21, 36, ...

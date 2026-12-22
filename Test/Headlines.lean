@@ -292,6 +292,58 @@ info: 'Hstar.Observation.Behavior.samplePair_batch' depends on axioms: [propext,
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.samplePair_batch
 /--
+info: Hstar.Observation.Behavior.aBind_eventually_of_finite_image : ∀ (f : Hstar.Observation.Behavior)
+  (ys : Finset Hstar.Observation.Behavior),
+  (∀ (b : ℕ), (Hstar.Observation.Behavior.samplePair b).app f ∈ ys) →
+    ∀ᶠ (b : ℕ) in Filter.atTop,
+      (Hstar.Observation.Behavior.samplePair b).app f = Hstar.Observation.Behavior.aConstructor.app f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aBind_eventually_of_finite_image
+/--
+info: 'Hstar.Observation.Behavior.aBind_eventually_of_finite_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aBind_eventually_of_finite_image
+/--
+info: @Hstar.Observation.Behavior.aBind_finite_fusion : ∀ {c : Hstar.Observation.Behavior},
+  Hstar.TypeConstruction.IsClosure c →
+    ∀ (ys : Finset Hstar.Observation.Behavior),
+      (∀ (x : Hstar.Observation.Behavior), c.app x ∈ ys) →
+        ∀ (f g k : Hstar.Observation.Behavior),
+          (∀ (r s : Hstar.Observation.Behavior), (k.app r).app s = g.app (c.app ((f.app r).app s))) →
+            g.app (c.app (Hstar.Observation.Behavior.aConstructor.app f)) =
+              Hstar.Observation.Behavior.aConstructor.app k
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aBind_finite_fusion
+/--
+info: 'Hstar.Observation.Behavior.aBind_finite_fusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aBind_finite_fusion
+/--
+info: @Hstar.Observation.Behavior.aBind_finite_share : ∀ {c d : Hstar.Observation.Behavior},
+  Hstar.TypeConstruction.IsClosure c →
+    Hstar.TypeConstruction.IsClosure d →
+      ∀ (ys zs : Finset Hstar.Observation.Behavior),
+        (∀ (x : Hstar.Observation.Behavior), c.app x ∈ ys) →
+          (∀ (x : Hstar.Observation.Behavior), d.app x ∈ zs) →
+            ∀ (f g u k : Hstar.Observation.Behavior),
+              (∀ (r s : Hstar.Observation.Behavior),
+                  (k.app r).app s = (u.app (c.app ((f.app r).app s))).app (d.app ((g.app r).app s))) →
+                (u.app (c.app (Hstar.Observation.Behavior.aConstructor.app f))).app
+                    (d.app (Hstar.Observation.Behavior.aConstructor.app g)) =
+                  Hstar.Observation.Behavior.aConstructor.app k
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aBind_finite_share
+/--
+info: 'Hstar.Observation.Behavior.aBind_finite_share' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aBind_finite_share
+/--
 info: Hstar.ATrial.count_apply : ∀ (n : ℕ) (f x : Hstar.Observation.Behavior),
   ((Hstar.Algebra.denote (Hstar.ATrial.count n)).app f).app x = f.app^[n] x
 -/

@@ -3,6 +3,7 @@ module
 public import Hstar.A.Applications
 public import Hstar.A.Basis
 public import Hstar.A.Eventual
+public import Hstar.A.Fusion
 public import Hstar.A.Trial
 public import Hstar.A.BindBoxes
 public import Hstar.A.BindFieldBoxes

@@ -60,6 +60,9 @@ rules for bounds on the number of alternatives needed by an observation.
 After a raw polynomial cast, every callback on A admits a finite selection
 of admissible pairs exactly when all constructors are nullary.
 
+[Genericity of A](doc/a-genericity.md) explains when nonlinear consumers
+commute with A and when two binders can share one exact pair.
+
 [One exact pair for a finite batch](doc/sampling-a.md) shows how to
 sample A at increasing widths. For any finite batch of finite-range
 casts, one shared exact pair eventually reproduces all the results.

@@ -41,6 +41,15 @@ absorption, so either certificate plus additivity of the cast implies
 closure. The source-facing Lean declarations are in
 [`Pomagma/GenericTypes.lean`](../Hstar/Pomagma/GenericTypes.lean).
 
+## A proposed alternative for finite images
+
+If all exact instances are closures and their sampled outputs at each
+fixed input form a finite set, simultaneous attainment at x and (A g) x
+would reduce idempotence to a single instance. See the
+[closure transfer argument](a-genericity.md#consequences-to-package-as-lemmas).
+The general criterion above remains necessary for cases where this
+argument does not apply.
+
 ## Why finite joins matter
 
 The counterexample starts with the disambiguating product closure
