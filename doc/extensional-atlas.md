@@ -101,11 +101,14 @@ equivalence class permanently.
     fiber factorization, `2^(t.asymJCount)` same-weight `J`-commutativity
     multiplicity, and explicit represented classes with $(2^k)!$ pairwise
     distinct right-core representatives of identical leaf count and weight.
-- **Target E1 (`Hstar/EGraph/Advantage.lean`):** Formalize **Quotient vs. Raw
-  Levin Search**, proving that running Levin universal search on the behavioral
-  quotient reduces Levin work on class $c$ by the exact fiber degeneracy factor
-  $R(c) = Z_c / w^*(c)$—inheriting exponential speedups directly from
-  `FiberEntropy` and `LevinCoding`.
+- **Checked in Lean ([Advantage.lean](../Hstar/EGraph/Advantage.lean), E1):**
+  `quotient_levinWork_ratio`, `quotient_levinSearch_neutral_speedup`, and
+  `quotient_levinSearch_factorial_speedup` prove that running Levin universal
+  search on the behavioral quotient reduces Levin work on class $c$ by the exact
+  fiber degeneracy factor $R(c) = Z_c / w^*(c)$—yielding both a universal
+  $(1 - \delta)^{-L(t)}$ exponential speedup on every term and a $(2^k)! / 4$
+  factorial speedup on the high-complexity right-core classes from
+  `LevinCoding`.
 
 ### Mechanism 2: Compression Refresh & Sound Pruning (Escaping Intensional Traps)
 
@@ -131,22 +134,20 @@ distributed saturation workers and expensive external provers (LLMs + Lean)
 compose cleanly without coordination conflicts, and why a single imported
 equality pays off exponentially.
 
-- **Target E2 (`Hstar/EGraph/Atlas.lean`):** Formalize a sound extensional
-  E-graph atlas (a finite certified set of $H^*$ order/equality facts together
-  with a monotone Horn/congruence closure operator) as a **join-semilattice
-  (monotone CRDT)**: merging worker atlases is associative, commutative,
-  idempotent, soundness-preserving, and monotonically expands the closed
-  deductive cone while shrinking unresolved gaps.
-- **Target E3 (`Hstar/EGraph/Advantage.lean`):** Prove **Exponential Congruence
-  Amplification**—construct an explicit family of contexts / shared term DAGs
-  where importing a **single** external equality $u = v$ collapses $2^n$
-  distinct raw syntactic terms (and resolves $\Omega(n)$ distinct stored
-  queries) in one congruence-closure step.
-- **Target E4 (`Hstar/EGraph/Atlas.lean`):** Prove an **Amortized Multi-Query
-  Hybrid Cost Bound** quantifying a stream of $Q$ queries answered by
-  `bulk atlas lookup + fallback prover on uncached classes + CRDT merge`,
-  showing exact amortization of bulk build cost and one-time gap-closure cost
-  across repeated queries in the same congruence cone.
+- **Checked in Lean ([Atlas.lean](../Hstar/EGraph/Atlas.lean), E2 & E4):**
+  `Atlas` formalizes a sound extensional E-graph atlas (positive order facts
+  plus negative separations, closed under Horn/congruence `Derives`) as a
+  conflict-free monotone CRDT (`merge_assoc`, `merge_comm`, `merge_idem`,
+  `consistent`, `mergeList_resolves_of_mem`, `merge_synergy`).
+  `hybridRunCost_eq` and `hybrid_beats_online_iff` give the exact amortized
+  hybrid query cost `W_bulk + Q * c_hit + M * W_miss` across a stream of $Q$
+  queries with $M$ distinct uncached classes.
+- **Checked in Lean ([Advantage.lean](../Hstar/EGraph/Advantage.lean), E3):**
+  `congruence_amplification_exp` and
+  `congruence_amplification_extensional_concrete` prove that importing a single
+  external equality (instantiated concretely with `S K K = S K S`) collapses a
+  `Finset Term` of cardinality $2^n$ into one congruence class, resolving all
+  $4^n$ ordered queries in `PosClosure`.
 
 ### Mechanism 4: Criticality & Shared-Step Levin Universality
 
@@ -177,11 +178,15 @@ explosion.
     `≤ (nodes t + 2) * (k + 1)`, and linear evaluation (`7 * k + 9` steps,
     `3 * k + 4` heap cells) on `closedBench k` (whose raw eager expansion has
     `4 * 2^k + 1` nodes).
-- **Target E5 (`Hstar/LambdaKappa/MarginPrior.lean`):** Construct an explicit
-  subcritical margin-mixture prior directly on closed `LambdaKappa 0` terms via
-  an injective binary-tree encoding into `Expr Unit Unit`, removing the
-  abstract prior `μ` from `closedBench_sharedLevin_bound` to obtain a concrete
-  parameter-free Levin search bound on `LambdaKappa 0`.
+- **Checked in Lean ([MarginPrior.lean](../Hstar/LambdaKappa/MarginPrior.lean), E5):**
+  `lkToExpr_injective` and `lkMarginMix_tsum_le_one` construct an explicit
+  subcritical margin-mixture prior directly on closed `LambdaKappa 0` terms.
+  `lkMarginMix_sharedDet_levinSearch_le`,
+  `lkMarginMix_sharedAngelic_levinSearch_le`, and
+  `closedBench_concrete_sharedLevin_bound` give parameter-free shared-step
+  Levin bounds (on `closedBench k`: `7 * k + 9` steps, `3 * k + 4` heap cells,
+  and cumulative work
+  `≤ (32 / 3) * (Nat.log 4 (52 * k + 46) + 3)^2 * 4^(52 * k + 46) * (7 * k + 10)`).
 
 ---
 
@@ -218,7 +223,7 @@ it works:
 | Shared-step cost & Levin | [SharedMachine.lean](../Hstar/LambdaKappa/SharedMachine.lean), [LevinSearch.lean](../Hstar/Diffusion/Quadratic/LevinSearch.lean), [SharedLevin.lean](../Hstar/LambdaKappa/SharedLevin.lean) | Checked | Bilinear shared memory, linear `closedBench` eval, universal $Kt$ optimality |
 | **E2 & E4:** Atlas CRDT & amortization | [Atlas.lean](../Hstar/EGraph/Atlas.lean) | Checked | Monotone CRDT merge of sound atlases (`Atlas.consistent`, `Atlas.merge_synergy`); amortized hybrid cost (`hybridRunCost_eq`, `hybrid_beats_online_iff`) |
 | **E1 & E3:** Quotient Levin & amplification | [Advantage.lean](../Hstar/EGraph/Advantage.lean) | Checked | Exact $R(c)$ quotient Levin speedup (`quotient_levinSearch_neutral_speedup`, `quotient_levinSearch_factorial_speedup`); $2^n$ congruence collapse & $4^n$ resolved pairs from 1 equality (`congruence_amplification_exp`, `congruence_amplification_extensional_concrete`) |
-| **E5:** Concrete `LambdaKappa 0` prior | `Hstar/LambdaKappa/MarginPrior.lean` | Planned | Explicit margin-mixture prior on `LambdaKappa 0` and concrete `closedBench` bound |
+| **E5:** Concrete `LambdaKappa 0` prior | [MarginPrior.lean](../Hstar/LambdaKappa/MarginPrior.lean) | Checked | Explicit margin-mixture prior `lkMarginMix` on `LambdaKappa 0` (`lkMarginMix_sharedDet_levinSearch_le`, `closedBench_concrete_sharedLevin_bound`) |
 
 ### Longer-term directions for collaborators
 

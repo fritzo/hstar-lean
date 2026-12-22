@@ -126,6 +126,13 @@ The copy policy checks the particular term being rebuilt.
   work `≤ 4 * (T + 1) / μ t` and bilinear shared memory
   `≤ (nodes t + 2) * (T + 1)`, instantiated on `closedBench k` in
   `closedBench_sharedLevin_bound`.
+- [MarginPrior](../Hstar/LambdaKappa/MarginPrior.lean) removes the abstract
+  prior by pull-back of `MarginMixture.ladderMix` along the injective tree
+  encoding `lkToExpr`, giving the concrete prior `lkMarginMix` on
+  `LambdaKappa 0` and parameter-free bounds
+  `lkMarginMix_sharedDet_levinSearch_le`,
+  `lkMarginMix_sharedAngelic_levinSearch_le`, and
+  `closedBench_concrete_sharedLevin_bound`.
 
 - `denote_forkSubst` checks one-fork substitution through application,
   binary join and both binders. A traversal suspends later unpaid forks

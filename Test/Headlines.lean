@@ -5382,6 +5382,93 @@ info: 'Hstar.LambdaKappa.SharedMachine.closedBench_sharedLevin_bound' depends on
 #guard_msgs in
 #print axioms Hstar.LambdaKappa.SharedMachine.closedBench_sharedLevin_bound
 /--
+info: @Hstar.LambdaKappa.SharedMachine.lkToExpr_injective : ∀ {n : ℕ},
+  Function.Injective Hstar.LambdaKappa.SharedMachine.lkToExpr
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.SharedMachine.lkToExpr_injective
+/--
+info: 'Hstar.LambdaKappa.SharedMachine.lkToExpr_injective' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.SharedMachine.lkToExpr_injective
+/--
+info: Hstar.LambdaKappa.SharedMachine.lkMarginMix_tsum_le_one : ∑' (t : Hstar.LambdaKappa 0),
+    Hstar.LambdaKappa.SharedMachine.lkMarginMix t ≤
+  1
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.SharedMachine.lkMarginMix_tsum_le_one
+/--
+info: 'Hstar.LambdaKappa.SharedMachine.lkMarginMix_tsum_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.SharedMachine.lkMarginMix_tsum_le_one
+/--
+info: @Hstar.LambdaKappa.SharedMachine.lkMarginMix_sharedDet_levinSearch_le : ∀ {t : Hstar.LambdaKappa 0} {T : ℕ}
+  {s' : Hstar.LambdaKappa.SharedMachine.State}
+  (heval : Hstar.LambdaKappa.SharedMachine.DetSteps T (Hstar.LambdaKappa.SharedMachine.State.init t) s'),
+  ∃ m,
+    T + 1 ≤ Hstar.Diffusion.Quadratic.phaseAllowance Hstar.LambdaKappa.SharedMachine.lkMarginMix m t ∧
+      Hstar.Diffusion.Quadratic.cumulWork Hstar.LambdaKappa.SharedMachine.lkMarginMix m ≤
+          32 / 3 * ↑(Nat.log 4 (Hstar.LambdaKappa.SharedMachine.lkShell t) + 3) ^ 2 *
+              4 ^ Hstar.LambdaKappa.SharedMachine.lkShell t *
+            ↑(T + 1) ∧
+        Hstar.LambdaKappa.denote Fin.elim0 t = s'.denote ⋯ ∧ s'.sharedSize ≤ (t.nodes + 2) * (T + 1)
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.SharedMachine.lkMarginMix_sharedDet_levinSearch_le
+/--
+info: 'Hstar.LambdaKappa.SharedMachine.lkMarginMix_sharedDet_levinSearch_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.SharedMachine.lkMarginMix_sharedDet_levinSearch_le
+/--
+info: @Hstar.LambdaKappa.SharedMachine.lkMarginMix_sharedAngelic_levinSearch_le : ∀ {t : Hstar.LambdaKappa 0} {T : ℕ}
+  {s' : Hstar.LambdaKappa.SharedMachine.State}
+  (heval : Hstar.LambdaKappa.SharedMachine.AngelicSteps T (Hstar.LambdaKappa.SharedMachine.State.init t) s'),
+  ∃ m,
+    T + 1 ≤ Hstar.Diffusion.Quadratic.phaseAllowance Hstar.LambdaKappa.SharedMachine.lkMarginMix m t ∧
+      Hstar.Diffusion.Quadratic.cumulWork Hstar.LambdaKappa.SharedMachine.lkMarginMix m ≤
+          32 / 3 * ↑(Nat.log 4 (Hstar.LambdaKappa.SharedMachine.lkShell t) + 3) ^ 2 *
+              4 ^ Hstar.LambdaKappa.SharedMachine.lkShell t *
+            ↑(T + 1) ∧
+        s'.denote ⋯ ≤ Hstar.LambdaKappa.denote Fin.elim0 t ∧ s'.sharedSize ≤ (t.nodes + 2) * (T + 1)
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.SharedMachine.lkMarginMix_sharedAngelic_levinSearch_le
+/--
+info: 'Hstar.LambdaKappa.SharedMachine.lkMarginMix_sharedAngelic_levinSearch_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.SharedMachine.lkMarginMix_sharedAngelic_levinSearch_le
+/--
+info: Hstar.LambdaKappa.SharedMachine.closedBench_concrete_sharedLevin_bound : ∀ (k : ℕ),
+  ∃ m h',
+    Hstar.LambdaKappa.SharedMachine.DetSteps (7 * k + 9)
+        (Hstar.LambdaKappa.SharedMachine.State.init (Hstar.LambdaKappa.SharedMachine.closedBench k))
+        { heap := h', scope := 0, code := Hstar.LambdaKappa.top, env := Fin.elim0, stack := [] } ∧
+      List.length h' = 3 * k + 4 ∧
+        7 * k + 10 ≤
+            Hstar.Diffusion.Quadratic.phaseAllowance Hstar.LambdaKappa.SharedMachine.lkMarginMix m
+              (Hstar.LambdaKappa.SharedMachine.closedBench k) ∧
+          Hstar.Diffusion.Quadratic.cumulWork Hstar.LambdaKappa.SharedMachine.lkMarginMix m ≤
+            32 / 3 * ↑(Nat.log 4 (52 * k + 46) + 3) ^ 2 * 4 ^ (52 * k + 46) * ↑(7 * k + 10)
+-/
+#guard_msgs in
+#check @Hstar.LambdaKappa.SharedMachine.closedBench_concrete_sharedLevin_bound
+/--
+info: 'Hstar.LambdaKappa.SharedMachine.closedBench_concrete_sharedLevin_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LambdaKappa.SharedMachine.closedBench_concrete_sharedLevin_bound
+/--
 info: Hstar.LambdaKappa.eager_atoms_quadratic_distinct : ∀ (m : ℕ),
   ∃ t u,
     Hstar.LambdaKappa.EagerBuild (fun {n} => Hstar.LambdaKappa.atomsOnly) t u ∧

@@ -428,6 +428,7 @@ public import Hstar.LambdaKappa.EagerWidth
 public import Hstar.LambdaKappa.Facts
 public import Hstar.LambdaKappa.ForkSubstitution
 public import Hstar.LambdaKappa.FueledStep
+public import Hstar.LambdaKappa.MarginPrior
 public import Hstar.LambdaKappa.Metadata
 public import Hstar.LambdaKappa.Pidgin
 public import Hstar.LambdaKappa.SharedLevin
