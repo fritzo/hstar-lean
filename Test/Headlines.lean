@@ -803,6 +803,214 @@ info: 'Hstar.TestingLogic.TestDegree.or' depends on axioms: [propext, Classical.
 -/
 #guard_msgs in
 #print axioms Hstar.TestingLogic.TestDegree.or
+section
+set_option pp.notation false
+/--
+info: Hstar.TypeConstruction.ObservationBound.split_top : ∀ (g a b : Hstar.Observation.Behavior),
+  Eq (g.app (Hstar.Algebra.pair (a.app Top.top) (b.app Top.top)))
+    (max (g.app (Hstar.Algebra.pair (a.app Top.top) (b.app Bot.bot)))
+      (g.app (Hstar.Algebra.pair (a.app Bot.bot) (b.app Top.top))))
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.ObservationBound.split_top
+/--
+info: 'Hstar.TypeConstruction.ObservationBound.split_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.ObservationBound.split_top
+end
+/--
+info: @Hstar.TypeConstruction.ObservationBound.pair : ∀ {ι : Type} {k l : ℕ} {s : Finset ι}
+  {x y : Finset ι → Hstar.Observation.Behavior},
+  Hstar.TypeConstruction.ObservationBound k s x →
+    Hstar.TypeConstruction.ObservationBound l s y →
+      Monotone x →
+        Monotone y → Hstar.TypeConstruction.ObservationBound (k + l) s fun t => Hstar.Algebra.pair (x t) (y t)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.ObservationBound.pair
+/--
+info: 'Hstar.TypeConstruction.ObservationBound.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.ObservationBound.pair
+/--
+info: @Hstar.TypeConstruction.ContextDegree.degree : ∀ {k : ℕ} {a : Hstar.Observation.Behavior},
+  Hstar.TypeConstruction.ContextDegree k a →
+    ∀ (g : Hstar.Observation.Behavior), Hstar.Observation.Behavior.JoinDegree (k + 1) (Hstar.Algebra.comp g a)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.ContextDegree.degree
+/--
+info: 'Hstar.TypeConstruction.ContextDegree.degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.ContextDegree.degree
+/--
+info: Hstar.TypeConstruction.ContextDegree.nat : Hstar.TypeConstruction.ContextDegree 1 Hstar.TestingLogic.Testable.natType
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.ContextDegree.nat
+/--
+info: 'Hstar.TypeConstruction.ContextDegree.nat' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.ContextDegree.nat
+/--
+info: @Hstar.TypeConstruction.ContextDegree.prod : ∀ {a b : Hstar.Observation.Behavior} {k l : ℕ},
+  Hstar.TypeConstruction.ContextDegree k a →
+    Hstar.TypeConstruction.ContextDegree l b →
+      Hstar.TypeConstruction.IsClosure a →
+        Hstar.TypeConstruction.IsClosure b →
+          0 < k → Hstar.TypeConstruction.ContextDegree (k + l) (Hstar.TestingLogic.Testable.prodType a b)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.ContextDegree.prod
+/--
+info: 'Hstar.TypeConstruction.ContextDegree.prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.ContextDegree.prod
+/--
+info: @Hstar.TypeConstruction.ContextDegree.sum : ∀ {k l : ℕ} {a b : Hstar.Observation.Behavior},
+  Hstar.TypeConstruction.ContextDegree k a →
+    Hstar.TypeConstruction.ContextDegree l b →
+      Hstar.TypeConstruction.IsClosure a →
+        Hstar.TypeConstruction.IsClosure b →
+          0 < k → Hstar.TypeConstruction.ContextDegree (max k l) (Hstar.TestingLogic.Testable.sumType a b)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.ContextDegree.sum
+/--
+info: 'Hstar.TypeConstruction.ContextDegree.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.ContextDegree.sum
+/--
+info: @Hstar.TypeConstruction.ContextDegree.maybe : ∀ {k : ℕ} {a : Hstar.Observation.Behavior},
+  Hstar.TypeConstruction.ContextDegree k a →
+    Hstar.TypeConstruction.IsClosure a →
+      0 < k → Hstar.TypeConstruction.ContextDegree k (Hstar.TestingLogic.Testable.maybeType a)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.ContextDegree.maybe
+/--
+info: 'Hstar.TypeConstruction.ContextDegree.maybe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.ContextDegree.maybe
+/--
+info: @Hstar.TypeConstruction.CostWitness.lower : ∀ {k l : ℕ} {a good bad : Hstar.Observation.Behavior},
+  Hstar.TypeConstruction.CostWitness k a good bad → ¬good ≤ bad → Hstar.Observation.Behavior.JoinDegree l a → k ≤ l
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.CostWitness.lower
+/--
+info: 'Hstar.TypeConstruction.CostWitness.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.CostWitness.lower
+/--
+info: @Hstar.TypeConstruction.FirstOrderCost.degree_iff : ∀ {a : Hstar.Observation.Behavior} {k l : ℕ},
+  Hstar.TypeConstruction.FirstOrderCost k a → (Hstar.Observation.Behavior.JoinDegree l a ↔ k + 1 ≤ l)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.FirstOrderCost.degree_iff
+/--
+info: 'Hstar.TypeConstruction.FirstOrderCost.degree_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.FirstOrderCost.degree_iff
+/--
+info: Hstar.TypeConstruction.FiniteShape.degree_iff : ∀ (s : Hstar.TypeConstruction.FiniteShape),
+  s.FirstOrder → ∀ (k : ℕ), Hstar.Observation.Behavior.JoinDegree k s.cast ↔ s.width / 2 + 1 ≤ k
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.FiniteShape.degree_iff
+/--
+info: 'Hstar.TypeConstruction.FiniteShape.degree_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.FiniteShape.degree_iff
+/--
+info: Hstar.TypeConstruction.BoundedShape.degree_iff : ∀ (s : Hstar.TypeConstruction.BoundedShape),
+  s.FirstOrder → ∀ (k : ℕ), Hstar.Observation.Behavior.JoinDegree k s.cast ↔ s.width / 2 + 1 ≤ k
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.BoundedShape.degree_iff
+/--
+info: 'Hstar.TypeConstruction.BoundedShape.degree_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.BoundedShape.degree_iff
+/--
+info: Hstar.TypeConstruction.BoundedShape.consumer_degree_iff : ∀ (s : Hstar.TypeConstruction.BoundedShape),
+  s.FirstOrder →
+    ∀ (k : ℕ),
+      (∀ (g : Hstar.Observation.Behavior), Hstar.Observation.Behavior.JoinDegree k (Hstar.Algebra.comp g s.cast)) ↔
+        s.width / 2 + 1 ≤ k
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.BoundedShape.consumer_degree_iff
+/--
+info: 'Hstar.TypeConstruction.BoundedShape.consumer_degree_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.BoundedShape.consumer_degree_iff
+/--
+info: Hstar.TypeConstruction.BoundedShape.consumer_comparison : ∀ (s : Hstar.TypeConstruction.BoundedShape)
+  (f g z : Hstar.Observation.Behavior),
+  f.app (s.cast.app (Hstar.Observation.Behavior.aConstructor.app g)) ≤ z ↔
+    ∀ (t : Finset Hstar.Observation.Behavior.JoinDegree.Instance),
+      t.card ≤ s.consumerBound → f.app (s.cast.app (t.sup (Hstar.Observation.Behavior.JoinDegree.callback g))) ≤ z
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.BoundedShape.consumer_comparison
+/--
+info: 'Hstar.TypeConstruction.BoundedShape.consumer_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.BoundedShape.consumer_comparison
+/--
+info: @Hstar.TypeConstruction.FirstOrderCost.prefix_degree_iff : ∀ {k l : ℕ} {a : Hstar.Observation.Behavior},
+  Hstar.TypeConstruction.FirstOrderCost k a →
+    ∀ (n : ℕ),
+      Hstar.Observation.Behavior.JoinDegree l (Hstar.TypeConstruction.listPrefix a (n + 1)) ↔ k * (n + 1) + 1 ≤ l
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.FirstOrderCost.prefix_degree_iff
+/--
+info: 'Hstar.TypeConstruction.FirstOrderCost.prefix_degree_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.FirstOrderCost.prefix_degree_iff
+/--
+info: @Hstar.TypeConstruction.FirstOrderCost.list_consumer : ∀ {k : ℕ} {a : Hstar.Observation.Behavior},
+  Hstar.TypeConstruction.FirstOrderCost k a →
+    ∀ (n : ℕ) (g : Hstar.Observation.Behavior),
+      (∀ (x : Hstar.Observation.Behavior), g.app ((Hstar.TypeConstruction.listPrefix a (n + 1)).app x) = g.app x) →
+        Hstar.Observation.Behavior.JoinDegree (k * (n + 1) + 1)
+          (Hstar.Algebra.comp g (Hstar.TestingLogic.Testable.listType a))
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.FirstOrderCost.list_consumer
+/--
+info: 'Hstar.TypeConstruction.FirstOrderCost.list_consumer' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.FirstOrderCost.list_consumer
+/--
+info: @Hstar.TypeConstruction.FirstOrderCost.list_unbounded : ∀ {k : ℕ} {a : Hstar.Observation.Behavior},
+  Hstar.TypeConstruction.FirstOrderCost k a →
+    ∀ (l : ℕ), ¬Hstar.Observation.Behavior.JoinDegree l (Hstar.TestingLogic.Testable.listType a)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.FirstOrderCost.list_unbounded
+/--
+info: 'Hstar.TypeConstruction.FirstOrderCost.list_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.FirstOrderCost.list_unbounded
 /--
 info: Hstar.TypeConstruction.boolListPrefix_iff : ∀ (n k : ℕ),
   Hstar.TypeConstruction.SelectionBound k (Hstar.TypeConstruction.listPrefix Hstar.Observation.Behavior.boolCast n) ↔

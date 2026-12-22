@@ -75,6 +75,22 @@ SECTIONS = [
         "Hstar.TestingLogic.TestDegree.seq",
         "Hstar.TestingLogic.TestDegree.and",
         "Hstar.TestingLogic.TestDegree.or",
+        "Hstar.TypeConstruction.ObservationBound.split_top",
+        "Hstar.TypeConstruction.ObservationBound.pair",
+        "Hstar.TypeConstruction.ContextDegree.degree",
+        "Hstar.TypeConstruction.ContextDegree.nat",
+        "Hstar.TypeConstruction.ContextDegree.prod",
+        "Hstar.TypeConstruction.ContextDegree.sum",
+        "Hstar.TypeConstruction.ContextDegree.maybe",
+        "Hstar.TypeConstruction.CostWitness.lower",
+        "Hstar.TypeConstruction.FirstOrderCost.degree_iff",
+        "Hstar.TypeConstruction.FiniteShape.degree_iff",
+        "Hstar.TypeConstruction.BoundedShape.degree_iff",
+        "Hstar.TypeConstruction.BoundedShape.consumer_degree_iff",
+        "Hstar.TypeConstruction.BoundedShape.consumer_comparison",
+        "Hstar.TypeConstruction.FirstOrderCost.prefix_degree_iff",
+        "Hstar.TypeConstruction.FirstOrderCost.list_consumer",
+        "Hstar.TypeConstruction.FirstOrderCost.list_unbounded",
         "Hstar.TypeConstruction.boolListPrefix_iff",
         "Hstar.TypeConstruction.listType_no_selection",
         "Hstar.TypeConstruction.listType_degree_of_prefix",
@@ -2274,6 +2290,7 @@ def commands():
                 name.startswith("Hstar.Diffusion.Quadratic.SKJEvent.")
                 or name.startswith("Hstar.Diffusion.Quadratic.FiveOp.")
                 or name == "Hstar.Diffusion.Quadratic.constant_iff_endpoints"
+                or name == "Hstar.TypeConstruction.ObservationBound.split_top"
             )
             if explicit_order:
                 yield "section\nset_option pp.notation false"

@@ -1,6 +1,6 @@
 module
 
-public import Hstar.BoundedShape
+public import Hstar.ShapeDegree
 
 /-!
 # A degree calculator for expressions with explicit argument casts
@@ -88,7 +88,7 @@ def degree : CastExpr → Nat
   | .input => 1
   | .const _ => 0
   | .choice f g => max f.degree g.degree
-  | .call a f g => f.degree + a.width * g.degree
+  | .call a f g => f.degree + a.consumerBound * g.degree
 
 theorem sound (e : CastExpr) : JoinDegree e.degree e.denote := by
   induction e with
@@ -107,7 +107,7 @@ theorem sound (e : CastExpr) : JoinDegree e.degree e.denote := by
     apply hp.subs hg
     intro y
     rw [Behavior.comp_apply, precompose_apply]
-    exact a.sound.2.degree _
+    exact a.consumer _
 
 end CastExpr
 end Hstar.TypeConstruction

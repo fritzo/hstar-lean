@@ -397,6 +397,14 @@ public import Hstar.JoinDegreeCalculus
 public import Hstar.ListDegree
 public import Hstar.ListSelection
 public import Hstar.NatSelection
+public import Hstar.ObservationBound
+public import Hstar.ProductDegree
+public import Hstar.NatContextDegree
+public import Hstar.TagDegree
+public import Hstar.CostWitness
+public import Hstar.FirstOrderCost
+public import Hstar.ShapeDegree
+public import Hstar.ListPrefixDegree
 public import Hstar.ArrowDegree
 public import Hstar.ArrowObserver
 public import Hstar.BoolPrefixDegree

@@ -73,6 +73,21 @@ def FiniteSelection (k : Nat) (a : Behavior) : Prop :=
 
 variable {k l : Nat} {a b : Behavior}
 
+theorem SelectionAt.subset (ha : IsClosure a) {ι : Type} (s : Finset ι) (v : ι → Behavior)
+    (h : SelectionAt ↥s k a) :
+    ∃ t ⊆ s, t.card ≤ k ∧ app a (s.sup v) = app a (t.sup v) := by
+  classical
+  obtain ⟨t, ht, he⟩ := h (fun i => v i)
+  let u := t.image Subtype.val
+  have hu : u ⊆ s := Finset.image_subset_iff.mpr (fun j _ => j.property)
+  have hl : s.sup v ≤ app a (u.sup v) := by
+    apply Finset.sup_le
+    intro i hi
+    refine he _ (ha.idempotent (u.sup v)) (fun j hj => ?_) ⟨i, hi⟩
+    exact (Finset.le_sup (f := v) (Finset.mem_image_of_mem Subtype.val hj)).trans (ha.extensive _)
+  exact ⟨u, hu, Finset.card_image_le.trans ht, le_antisymm
+    ((app_mono le_rfl hl).trans_eq (ha.idempotent _)) (app_mono le_rfl (Finset.sup_mono hu))⟩
+
 namespace FiniteSelection
 
 theorem indexed (h : FiniteSelection k a) (ha : IsClosure a) (ι : Type) [Finite ι] :
@@ -95,19 +110,12 @@ theorem indexed (h : FiniteSelection k a) (ha : IsClosure a) (ι : Type) [Finite
   exact hi.trans ((ha.extensive _).trans (he.le.trans ((app_mono le_rfl hu).trans_eq hy)))
 
 theorem of_indexed (ha : IsClosure a)
-    (h : ∀ (ι : Type) [Finite ι], SelectionAt ι k a) : FiniteSelection k a := by
-  classical
-  intro s
-  obtain ⟨t, ht, he⟩ := h ↥s Subtype.val
-  let u := t.image Subtype.val
-  have hu : u ⊆ s := Finset.image_subset_iff.mpr (fun j _ => j.property)
-  have hl : s.sup id ≤ app a (u.sup id) := by
-    apply Finset.sup_le
-    intro i hi
-    refine he _ (ha.idempotent (u.sup id)) (fun j hj => ?_) ⟨i, hi⟩
-    exact (Finset.le_sup (f := id) (Finset.mem_image_of_mem Subtype.val hj)).trans (ha.extensive _)
-  exact ⟨u, hu, Finset.card_image_le.trans ht, le_antisymm
-    ((app_mono le_rfl hl).trans_eq (ha.idempotent _)) (app_mono le_rfl (Finset.sup_mono hu))⟩
+    (h : ∀ (ι : Type) [Finite ι], SelectionAt ι k a) : FiniteSelection k a :=
+  fun s => SelectionAt.subset ha s id (h _)
+
+theorem subset (h : FiniteSelection k a) (ha : IsClosure a) {ι : Type} (s : Finset ι) (v : ι → Behavior) :
+    ∃ t ⊆ s, t.card ≤ k ∧ app a (s.sup v) = app a (t.sup v) :=
+  SelectionAt.subset ha s v (h.indexed ha _)
 
 theorem mono (h : FiniteSelection k a) (hl : k ≤ l) : FiniteSelection l a := by
   intro s
