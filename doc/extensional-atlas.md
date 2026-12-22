@@ -1,240 +1,258 @@
 # The Extensional Atlas: Complexity Theory for Large E-Graphs
 
-## Philosophy and Motivation
+## Motivation and Architecture
 
-Pomagma and `hstar-lean` rest on a simple, unfashionable instinct: **there is no
-free lunch in automated reasoning or program synthesis, so you had better pack
-lots of food.** Rather than betting that a small, clever intensional heuristic
-will magically crack arbitrary synthesis and equivalence queries on the fly, we
-invest in building **enormous persistent E-graphs**—extensional atlases of the
-contextual observation quotient $H^*$ of the untyped nondeterministic
-$\lambda$-join-calculus (`SKJ`).
+We take the position that automated equational reasoning and program synthesis
+in the untyped nondeterministic $\lambda$-join-calculus (`SKJ`) benefit from
+investing heavily in **large persistent extensional E-graphs**—atlases of
+certified equalities, inequalities, and negative separations over the
+contextual observation quotient $H^*$.
 
-A crucial architectural distinction underlies this philosophy: **the E-graph is
-a persistent extensional knowledge store, not merely a standalone saturation
-prover.** In practice our workflow is hybrid:
+The central architectural distinction is between **an E-graph as a persistent
+extensional knowledge store** and *E-graph saturation as a standalone theorem
+prover*. In a hybrid reasoning workflow, the E-graph serves as a shared,
+monotone database fed by multiple engines:
 
 1. **Bulk saturation** populates an initial extensional atlas of low-complexity
    behaviors, congruence classes, and Horn consequences up to a scale budget.
 2. **Statistical and active gap search** identifies unresolved behavioral pairs
    and high-value order gaps in the quotient
    ([active-agent.md](active-agent.md), [angelic-search.md](angelic-search.md)).
-3. **Distributed workers and heterogeneous fallback provers** (distributed
-   E-graph saturation workers exploring separate regions of proof space, as well
-   as expensive external provers such as LLMs + Lean) close isolated high-slack
-   gaps.
-4. **Conflict-free merge** folds every newly certified fact back into the shared
-   storage E-graph, where congruence closure and Horn propagation amplify a
-   single external bridge across the entire stored atlas.
+3. **Distributed workers and external provers**—including parallel saturation
+   workers exploring distinct regions of proof space and high-cost fallback
+   provers (such as interactive proof assistants or neural search)—resolve
+   isolated high-slack gaps.
+4. **Conflict-free merge** folds every newly certified fact back into the
+   persistent atlas, where congruence closure and Horn propagation amplify each
+   external lemma across all stored contexts.
 
-This document translates that engineering philosophy into the language of
-computational complexity theory—spelling out which complexity-theoretic
-hypotheses support it, which unconditional mathematical theorems in `hstar-lean`
-already buttress the E-graph advantage, where the honest theoretical limits lie,
-and which concrete Lean theorems we are proving next so future collaborators can
-extend the program.
+This note sets out the complexity-theoretic hypotheses that motivate building
+such atlases, summarizes the quantitative separation theorems checked in
+`hstar-lean`, records the theoretical limits of the approach, and lists open
+problems for further work.
 
 ---
 
-## 1. Situating the Wager in Impagliazzo's Five Worlds
+## 1. Complexity-Theoretic Setting
 
-It is tempting to think *"if $\mathbf{P} = \mathbf{NP}$, just enumerate stuff."*
-In fact, the complexity-theoretic alignment runs in the **opposite** direction:
+The case for persistent extensional atlases rests on two complementary
+hypotheses about computation and about the structure of mathematical theories
+in `SKJ / H*`:
 
-- In **Algorithmica** ($\mathbf{P} = \mathbf{NP}$), an on-demand polynomial-time
-  algorithm eliminates most need for giant precomputed atlases—except in the
-  non-constructive edge case where a fast algorithm exists but is unknown, in
-  which case Levin universal search discovers it and a precomputed library
-  shrinks its description length.
-- In **Cryptomania** ($\mathbf{P} \neq \mathbf{NP}$, $\mathbf{NP} \not\subseteq
-  \mathbf{P/poly}$, and one-way functions exist), modern meta-complexity proves
-  that **no general compact shortcut exists**:
-  - **Liu–Pass (2020):** One-way functions exist if and only if polynomial-time
-    Kolmogorov complexity $K^t$ is mildly hard on average. Equivalently, there
-    is no polynomial-time universal compression oracle for arbitrary programs.
-  - **Razborov–Rudich (1994/1997, Natural Proofs):** If strong pseudorandom
-    functions exist in $\mathbf{P/poly}$ (or $\mathbf{TC}^0$), no efficiently
-    checkable generic property of truth tables can separate small circuits from
-    uniform random functions—ruling out naive intensional heuristics as a
-    universal cure.
+1. **No general polynomial-time shortcut (Cryptomania).**
+   In Impagliazzo's taxonomy of complexity worlds, standard cryptographic
+   assumptions place computation in **Cryptomania**: $\mathbf{P} \neq
+   \mathbf{NP}$, $\mathbf{NP} \not\subseteq \mathbf{P/poly}$, and one-way
+   functions exist. Two foundational meta-complexity results make the
+   consequences concrete for automated reasoning:
+   - **Equivalence of cryptography and time-bounded compression (Liu–Pass,
+     2020):** One-way functions exist if and only if polynomial-time
+     Kolmogorov complexity $K^t$ is mildly hard on average. Consequently, no
+     polynomial-time universal compression oracle exists for arbitrary programs.
+   - **Natural Proofs barrier (Razborov–Rudich, 1994/1997):** If strong
+     pseudorandom functions exist in $\mathbf{P/poly}$ (or $\mathbf{TC}^0$),
+     no efficiently checkable property of truth tables that holds for a large
+     fraction of all Boolean functions can separate small circuits from random
+     ones. Generic intensional heuristics cannot reliably detect hidden
+     computational simplicity.
 
-Precisely **because** we expect to live in **Cryptomania**, we cannot replace
-stored extensional knowledge with a small closed-form algorithm. Instead, our
-working thesis is a **two-part wager**:
+   Under these assumptions, general program equivalence and synthesis admit no
+   compact on-demand algorithm; reducing online search cost requires amortizing
+   work into stored knowledge and exploiting domain structure.
 
-> **The Extensional Atlas Wager ("Heuristica-for-Math inside Cryptomania")**
->
-> - **H1 (Ambient Cryptomania / No Free Lunch):** $\mathbf{P} \neq \mathbf{NP}$
->   and one-way functions exist, so worst-case and cryptographic instances admit
->   no polytime general solver or average-case $K^t$ compression oracle.
-> - **H2 (Structured Mathematical Pocket):** Useful mathematical definitions,
->   types, and programs—drawn from critical/margin-mixture priors over `SKJ / H*`
->   rather than cryptographic PRFs—exhibit:
->   1. **Exponential behavioral degeneracy** (massive fiber collapse from raw
->      syntax to $H^*$), and
->   2. **Sparse high-slack gaps** (bulk saturation + Horn propagation resolves
->      the dense low-complexity core, leaving sparse residual bridges for
->      distributed workers and LLM+Lean fallback whose proofs are permanently
->      amortized via conflict-free merge).
+2. **Structured mathematical distributions inside $H^*$.**
+   Useful mathematical definitions, types, and programs—modeled by critical or
+   near-critical grammar priors over `SKJ / H*` rather than cryptographic
+   pseudorandom functions—exhibit two structural properties:
+   - **Exponential behavioral degeneracy:** Vast numbers of syntactically
+     distinct terms collapse to the same contextual equivalence class in $H^*$.
+   - **Sparse high-slack gaps:** Bulk saturation and Horn closure resolve the
+     dense low-complexity core, leaving a sparse residual set of high-slack
+     bridges whose one-time proofs can be imported from external provers and
+     permanently amortized via conflict-free merge.
 
 ---
 
-## 2. Four Unconditional Mechanisms of the E-Graph Advantage
+## 2. Quantitative Advantages Checked in Lean
 
-Even without resolving $\mathbf{P}$ vs. $\mathbf{NP}$, four quantitative
-mechanisms explain why a large extensional E-graph atlas outperforms pure online
-search—and why `hstar-lean` can prove concrete separation theorems for each.
+Four quantitative mechanisms underlying the extensional atlas architecture are
+formalized and kernel-checked in `hstar-lean`.
 
-### Mechanism 1: Quotient Compression (Fiber Collapse & Strict Criticality Gap)
+### 2.1 Quotient Compression and Levin Search Speedup
 
-Raw syntax wastes an exponential factor visiting distinct spellings of the same
-$H^*$ behavior. An extensional E-graph collapses each behavioral fiber into one
-equivalence class permanently.
+Raw syntax enumeration revisits exponentially many spellings of the same $H^*$
+behavior. Quotienting terms into behavioral equivalence classes eliminates that
+redundancy permanently.
 
-- **Checked in Lean:**
-  - [FiberEntropy.lean](../Hstar/Diffusion/FiberEntropy.lean) (Theorems A & B):
-    every represented behavior fiber has neutral-wrapping degeneracy
-    $Z_c / w(t) \ge (1 - \delta)^{-L(t)}$, yielding a **strict exponential
-    criticality gap** between raw syntax ($\log 12$) and the behavioral quotient
-    ($\le \log(23/2) < \log 12$).
-  - [LevinCoding.lean](../Hstar/Diffusion/LevinCoding.lean): exact right-core
-    fiber factorization, `2^(t.asymJCount)` same-weight `J`-commutativity
-    multiplicity, and explicit represented classes with $(2^k)!$ pairwise
-    distinct right-core representatives of identical leaf count and weight.
-- **Checked in Lean ([Advantage.lean](../Hstar/EGraph/Advantage.lean), E1):**
-  `quotient_levinWork_ratio`, `quotient_levinSearch_neutral_speedup`, and
-  `quotient_levinSearch_factorial_speedup` prove that running Levin universal
-  search on the behavioral quotient reduces Levin work on class $c$ by the exact
-  fiber degeneracy factor $R(c) = Z_c / w^*(c)$—yielding both a universal
-  $(1 - \delta)^{-L(t)}$ exponential speedup on every term and a $(2^k)! / 4$
-  factorial speedup on the high-complexity right-core classes from
-  `LevinCoding`.
+- **Strict criticality gap and neutral-wrapping degeneracy**
+  ([FiberEntropy.lean](../Hstar/Diffusion/FiberEntropy.lean)): For any
+  normalizable combinatory grammar (`4 * G.app * G.leafWeight ≤ 1`), every
+  represented behavior fiber has degeneracy ratio
+  `G.fiberWeight c / G.weight t ≥ (1 - G.delta)^(-t.leafCount)`
+  (`fiber_degeneracy_ratio_ge`), producing a strict exponential criticality gap
+  between raw syntax ($\log 12$) and the behavioral quotient
+  ($\le \log(23/2) < \log 12$, `strict_criticality_gap_uniformSize`).
+- **Algebraic right-core multiplicity**
+  ([LevinCoding.lean](../Hstar/Diffusion/LevinCoding.lean)): Independent
+  `J`-commutativity yields `2^(t.asymJCount)` same-weight right-core
+  representatives, and for every $k \ge 2$ there exist high-complexity classes
+  (`minLeafCount ≥ k * 2^k / 4`) with at least $(2^k)!$ pairwise distinct
+  right-core representatives of identical leaf count and weight
+  (`exists_highComplexity_exp_rightCore_multiplicity`).
+- **Quotient vs. raw Levin universal search**
+  ([Advantage.lean](../Hstar/EGraph/Advantage.lean)): Comparing Levin universal
+  search over the raw prior `rawPrior G` against the pushforward quotient prior
+  `quotientPrior G` gives the exact work identity
+  `levinWork (rawPrior G) T t = (G.fiberWeight c / G.weight t) * levinWork (quotientPrior G) T c`
+  (`quotient_levinWork_ratio`). This yields a universal exponential speedup
+  `cumulWork (quotientPrior G) m ≤ 4 * (1 - G.delta)^t.leafCount * levinWork (rawPrior G) T t`
+  on every term (`quotient_levinSearch_neutral_speedup`), and a factorial
+  speedup of at least $(2^k)! / 4$ on the high-complexity right-core classes
+  across all normalizable grammars and runtimes
+  (`quotient_levinSearch_factorial_speedup`).
 
-### Mechanism 2: Compression Refresh & Sound Pruning (Escaping Intensional Traps)
+### 2.2 Compression Refresh and Sound Partial Pruning
 
-Even a partial, incomplete E-graph acts as a shortcut network across syntax
-space, teleporting bloated expressions to compact representatives and pruning
-provably `BOT` subgoals.
+Even an incomplete atlas accelerates local search by mapping bloated
+expressions to compact class representatives and pruning provably `BOT` heads.
 
-- **Checked in Lean:**
-  - [CompressionSeparation.lean](../Hstar/Diffusion/CompressionSeparation.lean)
-    and [Compression.lean](../Hstar/Markov/Compression.lean): on a finite term
-    family with discarded payloads, a local-only walk (even posterior-tilted)
-    has hitting probability $\le (t + 1) 2^{-n}$, while reversible conditional
-    refresh via the behavioral quotient reduces survival after $2k$ steps to
-    $\le (39/40)^k$ ([compression-search.md](compression-search.md)).
-  - [EGraphQuotient.lean](../Hstar/Angelic/EGraphQuotient.lean):
-    `classCache_sound` certifies that partial E-graph tables soundly prune
-    bottom heads in angelic search without requiring completeness.
+- **Exponential hitting-time separation**
+  ([CompressionSeparation.lean](../Hstar/Diffusion/CompressionSeparation.lean),
+  [Compression.lean](../Hstar/Markov/Compression.lean),
+  [compression-search.md](compression-search.md)): On a finite syntax family
+  with discarded payloads, a local-only Markov walk (even under arbitrary
+  posterior tilting) hits the target within $t$ steps with probability at most
+  $(t + 1) 2^{-n}$, whereas reversible conditional refresh within behavioral
+  classes reduces survival after $2k$ steps to at most $(39/40)^k$.
+- **Sound partial caching**
+  ([EGraphQuotient.lean](../Hstar/Angelic/EGraphQuotient.lean)):
+  `classCache_sound` shows that partial certified equivalence tables soundly
+  prune bottom heads during angelic search without requiring completeness.
 
-### Mechanism 3: Conflict-Free CRDT Merge, Amortization, and Congruence Amplification
+### 2.3 Conflict-Free CRDT Merge, Hybrid Amortization, and Congruence Amplification
 
-Viewing the E-graph as a **monotone extensional knowledge store** explains why
-distributed saturation workers and expensive external provers (LLMs + Lean)
-compose cleanly without coordination conflicts, and why a single imported
-equality pays off exponentially.
+Modeling the E-graph as a sound monotone knowledge atlas formalizes distributed
+merging, amortized multi-query cost, and the deductive leverage of imported
+lemmas.
 
-- **Checked in Lean ([Atlas.lean](../Hstar/EGraph/Atlas.lean), E2 & E4):**
-  `Atlas` formalizes a sound extensional E-graph atlas (positive order facts
-  plus negative separations, closed under Horn/congruence `Derives`) as a
-  conflict-free monotone CRDT (`merge_assoc`, `merge_comm`, `merge_idem`,
-  `consistent`, `mergeList_resolves_of_mem`, `merge_synergy`).
-  `hybridRunCost_eq` and `hybrid_beats_online_iff` give the exact amortized
-  hybrid query cost `W_bulk + Q * c_hit + M * W_miss` across a stream of $Q$
-  queries with $M$ distinct uncached classes.
-- **Checked in Lean ([Advantage.lean](../Hstar/EGraph/Advantage.lean), E3):**
-  `congruence_amplification_exp` and
-  `congruence_amplification_extensional_concrete` prove that importing a single
-  external equality (instantiated concretely with `S K K = S K S`) collapses a
-  `Finset Term` of cardinality $2^n$ into one congruence class, resolving all
-  $4^n$ ordered queries in `PosClosure`.
+- **Monotone CRDT join-semilattice**
+  ([Atlas.lean](../Hstar/EGraph/Atlas.lean)): `Derives` closes certified order
+  facts under reflexivity, transitivity, application monotonicity/congruence,
+  `S`/`K` computation, and `J` semilattice laws (`Derives.sound`,
+  `Derives.mono`, `Derives.idemp`). A sound `Atlas` (holding positive order
+  facts `pos` and negative separations `neg`) merges associatively,
+  commutatively, and idempotently (`merge_assoc`, `merge_comm`, `merge_idem`),
+  remains conflict-free after full closure (`Atlas.consistent`), folds
+  distributed worker atlases monotonically (`mergeList_resolves_of_mem`), and
+  derives cross-worker consequences (`merge_synergy`).
+- **Amortized multi-query hybrid cost**
+  ([Atlas.lean](../Hstar/EGraph/Atlas.lean)): For a query stream `qs` of length
+  $Q$ served by lookup (`c_hit`) with fallback proving (`W_miss`) and immediate
+  merge on uncached equivalence classes, `hybridRunCost_eq` proves the exact
+  total query cost `Q * c_hit + M * W_miss`, where $M$ is the number of
+  distinct uncached classes encountered. `hybrid_beats_online_iff` characterizes
+  when bulk build cost plus hybrid serving strictly beats pure online proving:
+  `W_bulk + Q * c_hit < (Q - M) * W_miss`.
+- **Exponential congruence amplification**
+  ([Advantage.lean](../Hstar/EGraph/Advantage.lean)): Importing a single
+  external equality `u = v` (`u ≠ v`, `denoteTerm u = denoteTerm v`) via
+  `Atlas.ofEq` collapses a `Finset Term` of cardinality $2^n$ into one
+  congruence class, simultaneously resolving all $4^n$ ordered equality queries
+  in `PosClosure` (`congruence_amplification_exp`), instantiated concretely
+  with the extensional identity `S K K = S K S`
+  (`congruence_amplification_extensional_concrete`).
 
-### Mechanism 4: Criticality & Shared-Step Levin Universality
+### 2.4 Criticality and Shared-Step Levin Universality
 
-Populating the atlas and running fallback search both require the right prior
-and the right cost semantics: fixed subcritical sampling wastes an exponential
-factor on larger targets, and raw tree substitution suffers exponential size
-explosion.
+Effective enumeration and fallback search require both a near-critical prior
+(avoiding exponential coding redundancy on large terms) and an invariant
+shared-step cost semantics (avoiding substitution size explosion).
 
-- **Checked in Lean:**
-  - [MarginMixture.lean](../Hstar/Diffusion/Quadratic/MarginMixture.lean) and
-    [BoltzmannWork.lean](../Hstar/Diffusion/Quadratic/BoltzmannWork.lean):
-    fixed subcritical grammars ($p < 1/2$) pay an exponential discovery-work
-    penalty $\exp(n(1 - 2p)^2)$, whereas the subcritical margin mixture
-    `ladderMix` achieves $O(\log \log n)$ excess scale cost while every
-    component retains bounded entropy
-    ([criticality-learning.md](criticality-learning.md)).
-  - [LevinSearch.lean](../Hstar/Diffusion/Quadratic/LevinSearch.lean):
-    `levinSearch_optimal` proves universal dovetailing reaches every witness
-    `(x, T)` in cumulative work $\le 4(T + 1) / \mu(x)$;
-    `ladderMix_levinSearch_le` and
-    `levin_marginMixture_exponential_separation` lift the exponential
-    margin-mixture separation to runtime-weighted Levin search across all `T`.
-  - [SharedMachine.lean](../Hstar/LambdaKappa/SharedMachine.lean) and
-    [SharedLevin.lean](../Hstar/LambdaKappa/SharedLevin.lean): an acyclic
-    shared-heap Krivine machine gives an invariant shared-step cost semantics
-    for `LambdaKappa` with exact $H^*$ soundness (`DetSteps.denote_eq`,
-    `AngelicSteps.denote_le`), bilinear pointer-word memory
-    `≤ (nodes t + 2) * (k + 1)`, and linear evaluation (`7 * k + 9` steps,
-    `3 * k + 4` heap cells) on `closedBench k` (whose raw eager expansion has
-    `4 * 2^k + 1` nodes).
-- **Checked in Lean ([MarginPrior.lean](../Hstar/LambdaKappa/MarginPrior.lean), E5):**
-  `lkToExpr_injective` and `lkMarginMix_tsum_le_one` construct an explicit
-  subcritical margin-mixture prior directly on closed `LambdaKappa 0` terms.
-  `lkMarginMix_sharedDet_levinSearch_le`,
-  `lkMarginMix_sharedAngelic_levinSearch_le`, and
-  `closedBench_concrete_sharedLevin_bound` give parameter-free shared-step
-  Levin bounds (on `closedBench k`: `7 * k + 9` steps, `3 * k + 4` heap cells,
-  and cumulative work
-  `≤ (32 / 3) * (Nat.log 4 (52 * k + 46) + 3)^2 * 4^(52 * k + 46) * (7 * k + 10)`).
+- **Subcritical margin-mixture universality**
+  ([MarginMixture.lean](../Hstar/Diffusion/Quadratic/MarginMixture.lean),
+  [BoltzmannWork.lean](../Hstar/Diffusion/Quadratic/BoltzmannWork.lean),
+  [criticality-learning.md](criticality-learning.md)): Fixed subcritical
+  binary PCFGs ($p < 1/2$) suffer an exponential discovery-work penalty
+  $\exp(n(1 - 2p)^2)$, while the geometric margin mixture `ladderMix` retains
+  bounded entropy in every component and pays only $O(\log \log n)$ excess
+  scale cost across all scales.
+- **Levin universal dovetailing**
+  ([LevinSearch.lean](../Hstar/Diffusion/Quadratic/LevinSearch.lean)):
+  `levinSearch_optimal` proves that phase-doubling dovetailing reaches every
+  witness $(x, T)$ with $\mu(x) > 0$ in cumulative work $\le 4(T + 1) / \mu(x)$
+  (`phaseWork_le`, `cumulWork_le`). On `ladderMix`, `ladderMix_levinSearch_le`
+  achieves cumulative work
+  $\le \frac{32}{3} (\lfloor \log_4 n \rfloor + 3)^2 \cdot 4^n \cdot (T + 1)$,
+  exponentially beating every fixed subcritical PCFG across all runtimes $T$
+  (`subcritical_levinWork_ge_exp`, `levin_marginMixture_exponential_separation`).
+- **Invariant shared-heap evaluation and concrete `LambdaKappa 0` prior**
+  ([SharedMachine.lean](../Hstar/LambdaKappa/SharedMachine.lean),
+  [SharedLevin.lean](../Hstar/LambdaKappa/SharedLevin.lean),
+  [MarginPrior.lean](../Hstar/LambdaKappa/MarginPrior.lean),
+  [eager-affine.md](eager-affine.md)): The acyclic shared-heap Krivine machine
+  preserves exact $H^*$ denotation on deterministic traces
+  (`DetSteps.denote_eq`), respects the observation order on angelic `join`
+  traces (`AngelicSteps.denote_le`), and bounds pointer-word memory bilinearly
+  by `(nodes t + 2) * (k + 1)` (`AngelicSteps.sharedSize_le_nodes`). Pulling
+  `ladderMix` back along the injective tree encoding `lkToExpr`
+  (`lkToExpr_injective`) gives the concrete sub-probability prior `lkMarginMix`
+  on closed `LambdaKappa 0` terms (`lkMarginMix_tsum_le_one`), yielding
+  parameter-free shared-step Levin bounds (`lkMarginMix_sharedDet_levinSearch_le`,
+  `lkMarginMix_sharedAngelic_levinSearch_le`). On `closedBench k` (whose raw
+  eager expansion in
+  [EagerCappedGrowth.lean](../Hstar/LambdaKappa/EagerCappedGrowth.lean) has
+  $4 \cdot 2^k + 1$ nodes), `closedBench_concrete_sharedLevin_bound` achieves
+  `7 * k + 9` shared steps, `3 * k + 4` heap cells, and cumulative work
+  $\le \frac{32}{3} (\lfloor \log_4(52k + 46) \rfloor + 3)^2 \cdot 4^{52k + 46} \cdot (7k + 10)$.
 
 ---
 
-## 3. Honest Complexity-Theoretic Limits
+## 3. Theoretical Limits
 
-Stating where the E-graph advantage **stops** is as important as proving where
-it works:
+Three hard boundaries constrain what an extensional E-graph can achieve:
 
-1. **Cryptographic opacity:** Under **H1** (Cryptomania), no polynomial-size
-   E-graph can invert a one-way function or distinguish a pseudorandom function
-   from random (otherwise $\mathbf{NP} \subseteq \mathbf{P/poly}$ or
-   $\mathbf{P/poly}$-PRFs break). On cryptographic subproblems, fiber collapse
-   and compositional portals vanish.
-2. **Non-uniform advice / counting bounds:** Without algebraic congruence or
-   Horn compression, a purely lookup-based table resolving $M$ independent
-   incompressible queries requires $\Omega(M)$ stored entries. An E-graph beats
-   a raw lookup table precisely to the extent that **quotient fiber collapse**
-   (Mechanism 1) and **congruence/Horn amplification** (Mechanism 3) compress
-   the query domain.
-3. **Extensionality vs. intensional cost:** $H^*$ equality erases step count,
-   so no Scott-continuous closure in $H^*$ can separate **P** from **NP**
-   (since **P** is Scott-dense in `List Bool -> Bool`). Cost must therefore be
-   tracked alongside extensional behavior—as in `SharedMachine` + `SharedLevin`
-   (or via syntactic ICC restrictions extending `Hstar/AffineData/Basis.lean`).
+1. **Cryptographic opacity:** Under Cryptomania, no polynomial-size E-graph
+   can invert a one-way function or distinguish a pseudorandom function from
+   uniform random (otherwise $\mathbf{NP} \subseteq \mathbf{P/poly}$ or
+   $\mathbf{P/poly}$-PRFs break). On cryptographic instances, both fiber
+   collapse and compositional shortcuts vanish.
+2. **Lookup and advice lower bounds:** Without algebraic congruence or Horn
+   compression, a lookup table resolving $M$ independent incompressible queries
+   requires $\Omega(M)$ stored entries. An E-graph improves on naive caching
+   strictly in proportion to quotient fiber collapse (Section 2.1) and
+   congruence/Horn amplification (Section 2.3).
+3. **Extensionality erases step count:** Contextual $H^*$ equality ignores
+   evaluation time, and **P** is Scott-dense in `List Bool -> Bool` because
+   every finite partial lookup table is polynomial-time. Consequently, no
+   Scott-continuous closure in $H^*$ can separate **P** from **NP**. Time
+   complexity must be tracked alongside extensional behavior—either via an
+   invariant operational semantics (`SharedMachine`) or via syntactic resource
+   restrictions.
 
 ---
 
-## 4. Roadmap of Checked Modules and Open Targets
+## 4. Checked Modules and Open Directions
 
-| Target | Module | Status | Summary |
-| --- | --- | --- | --- |
-| Fiber gap & multiplicity | [FiberEntropy.lean](../Hstar/Diffusion/FiberEntropy.lean), [LevinCoding.lean](../Hstar/Diffusion/LevinCoding.lean) | Checked | Strict gap $\beta_c^{H^*} < \log 12$; `(2^k)!` right-core fibers |
-| Refresh speedup & pruning | [CompressionSeparation.lean](../Hstar/Diffusion/CompressionSeparation.lean), [EGraphQuotient.lean](../Hstar/Angelic/EGraphQuotient.lean) | Checked | $2^{-n}$ vs. $(39/40)^k$ hitting bound; sound partial bottom cache |
-| Shared-step cost & Levin | [SharedMachine.lean](../Hstar/LambdaKappa/SharedMachine.lean), [LevinSearch.lean](../Hstar/Diffusion/Quadratic/LevinSearch.lean), [SharedLevin.lean](../Hstar/LambdaKappa/SharedLevin.lean) | Checked | Bilinear shared memory, linear `closedBench` eval, universal $Kt$ optimality |
-| **E2 & E4:** Atlas CRDT & amortization | [Atlas.lean](../Hstar/EGraph/Atlas.lean) | Checked | Monotone CRDT merge of sound atlases (`Atlas.consistent`, `Atlas.merge_synergy`); amortized hybrid cost (`hybridRunCost_eq`, `hybrid_beats_online_iff`) |
-| **E1 & E3:** Quotient Levin & amplification | [Advantage.lean](../Hstar/EGraph/Advantage.lean) | Checked | Exact $R(c)$ quotient Levin speedup (`quotient_levinSearch_neutral_speedup`, `quotient_levinSearch_factorial_speedup`); $2^n$ congruence collapse & $4^n$ resolved pairs from 1 equality (`congruence_amplification_exp`, `congruence_amplification_extensional_concrete`) |
-| **E5:** Concrete `LambdaKappa 0` prior | [MarginPrior.lean](../Hstar/LambdaKappa/MarginPrior.lean) | Checked | Explicit margin-mixture prior `lkMarginMix` on `LambdaKappa 0` (`lkMarginMix_sharedDet_levinSearch_le`, `closedBench_concrete_sharedLevin_bound`) |
+| Area | Modules | Key theorems |
+| --- | --- | --- |
+| Fiber gap & multiplicity | [FiberEntropy.lean](../Hstar/Diffusion/FiberEntropy.lean), [LevinCoding.lean](../Hstar/Diffusion/LevinCoding.lean) | `fiber_degeneracy_ratio_ge`, `strict_criticality_gap_uniformSize`, `exists_highComplexity_exp_rightCore_multiplicity` |
+| Refresh speedup & pruning | [CompressionSeparation.lean](../Hstar/Diffusion/CompressionSeparation.lean), [EGraphQuotient.lean](../Hstar/Angelic/EGraphQuotient.lean) | Exponential hitting-time separation, `classCache_sound` |
+| Atlas CRDT & amortization | [Atlas.lean](../Hstar/EGraph/Atlas.lean) | `Derives.sound`, `Atlas.consistent`, `Atlas.merge_synergy`, `hybridRunCost_eq`, `hybrid_beats_online_iff` |
+| Quotient Levin & congruence | [Advantage.lean](../Hstar/EGraph/Advantage.lean) | `quotient_levinSearch_neutral_speedup`, `quotient_levinSearch_factorial_speedup`, `congruence_amplification_extensional_concrete` |
+| Shared-step cost & concrete Levin | [SharedMachine.lean](../Hstar/LambdaKappa/SharedMachine.lean), [LevinSearch.lean](../Hstar/Diffusion/Quadratic/LevinSearch.lean), [SharedLevin.lean](../Hstar/LambdaKappa/SharedLevin.lean), [MarginPrior.lean](../Hstar/LambdaKappa/MarginPrior.lean) | `AngelicSteps.sharedSize_le_nodes`, `levinSearch_optimal`, `levin_marginMixture_exponential_separation`, `closedBench_concrete_sharedLevin_bound` |
 
-### Longer-term directions for collaborators
+### Open directions
 
 - **Adequacy of `SharedMachine`:** Prove that a closed `LambdaKappa 0` term is
-  contextually solvable in $H^*$ iff `AngelicSteps` reaches a head value,
-  locking the shared-step operational cost model tightly to $H^*$.
+  contextually solvable in $H^*$ if and only if `AngelicSteps` reaches a head
+  value, tying shared-step operational cost directly to $H^*$ solvability.
 - **Circuit complexity via shared affine DAGs:** Model Boolean circuits on
   `BOOL^n` as shared affine `LambdaKappa` DAGs with CPS witness choice
-  `choose = λk. k T ⊔ k F`, connecting `Hstar/AffineData` and `JoinDegrees` to
-  $\mathbf{P/poly}$ vs. $\mathbf{NP/poly}$ and monotone circuit lower bounds.
-- **Clock-free ICC fragment:** Extend `Hstar/AffineData/Basis.lean` (`BCKI`)
-  with stratified duplication (untyped Light/Soft Affine combinators) to study
-  the extensional effect of adding `J` (`BOOL` vs. `SEMI`) without explicit
-  step counters.
+  `choose = λk. k T ⊔ k F`, connecting [AffineData](../Hstar/AffineData.lean)
+  and [JoinDegrees](join-degrees.md) to $\mathbf{P/poly}$ vs.
+  $\mathbf{NP/poly}$ and monotone lower bounds.
+- **Clock-free implicit computational complexity:** Extend the `BCKI` affine
+  basis in [Basis.lean](../Hstar/AffineData/Basis.lean) with depth-stratified
+  duplication (untyped Light/Soft Affine combinators) to characterize
+  polynomial time syntactically and study the extensional effect of adding `J`
+  (`BOOL` vs. `SEMI`) without explicit step counters.

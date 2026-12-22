@@ -260,7 +260,7 @@ theorem merge_synergy (A B : Atlas) {u v w : Term}
 
 end Atlas
 
-/-! ### E4: Amortized multi-query hybrid cost bound -/
+/-! ### Amortized multi-query hybrid cost bound -/
 
 section HybridAmortization
 

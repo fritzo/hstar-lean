@@ -5,7 +5,7 @@ public import Hstar.LambdaKappa.SharedMachine
 import Hstar.LambdaKappa.SharedLevin
 
 /-!
-# Concrete margin-mixture prior on closed `LambdaKappa 0` terms (E5)
+# Concrete margin-mixture prior on closed `LambdaKappa 0` terms
 
 Constructs an explicit, parameter-free subcritical margin-mixture prior
 `lkMarginMix : LambdaKappa 0 → ℝ` by injectively encoding scoped `LambdaKappa`
@@ -193,7 +193,7 @@ private theorem four_mul_levinWork_lkMarginMix_le (t : LambdaKappa 0) (T : ℕ) 
   field_simp [h4pos, hlogpos]
   ring
 
-/-- **E5 (Parameter-free deterministic shared-step Levin bound):** Under the
+/-- **Parameter-free deterministic shared-step Levin bound:** Under the
 concrete margin-mixture prior `lkMarginMix`, every closed `LambdaKappa 0` term
 evaluating deterministically to `s'` in `T` shared steps is discovered in
 cumulative work at most
@@ -213,7 +213,7 @@ theorem lkMarginMix_sharedDet_levinSearch_le {t : LambdaKappa 0} {T : ℕ} {s' :
       lkMarginMix_tsum_le_one (lkMarginMix_pos t) heval
   exact ⟨m, hall, hwork.trans (four_mul_levinWork_lkMarginMix_le t T), hden, hmem⟩
 
-/-- **E5 (Parameter-free angelic shared-step Levin bound):** Angelic `join`
+/-- **Parameter-free angelic shared-step Levin bound:** Angelic `join`
 analogue of `lkMarginMix_sharedDet_levinSearch_le`. -/
 theorem lkMarginMix_sharedAngelic_levinSearch_le {t : LambdaKappa 0} {T : ℕ} {s' : State}
     (heval : AngelicSteps T (State.init t) s') :

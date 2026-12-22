@@ -8,9 +8,9 @@ public import Hstar.EGraph.Atlas
 # Quantitative E-graph advantages: quotient Levin speedup and congruence amplification
 
 Proves two quantitative separation theorems supporting persistent extensional
-E-graph atlases (Targets **E1** and **E3** in `doc/extensional-atlas.md`):
+E-graph atlases (see `doc/extensional-atlas.md`):
 
-1. **E1 — Quotient vs. raw Levin universal search speedup:**
+1. **Quotient vs. raw Levin universal search speedup:**
    For any normalizable combinatory grammar `G : GrammarWeights`
    (`4 * G.app * G.leafWeight ≤ 1`), compare Levin universal search over raw
    syntax (`rawPrior G t = G.weight t / G.totalWeight`) against Levin universal
@@ -28,7 +28,7 @@ E-graph atlases (Targets **E1** and **E3** in `doc/extensional-atlas.md`):
      `c` such that for every normalizable `G` and every runtime `T`, quotient
      Levin search beats raw Levin work on `t` by a factor of at least
      `(2^k)! / 4`.
-2. **E3 — Exponential congruence amplification from a single external equality:**
+2. **Exponential congruence amplification from a single external equality:**
    Importing one externally certified equality `u = v` (`u ≠ v`, `denoteTerm u = denoteTerm v`)
    into an `Atlas` (`Atlas.ofEq huv`) collapses a `Finset Term` of cardinality
    `2^n` into a single congruence class (`congruence_amplification_exp`),
@@ -46,7 +46,7 @@ open Hstar.Diffusion
 open Hstar.Diffusion.Quadratic
 open Hstar.Observation (Behavior)
 
-/-! ### E1: Quotient vs. raw Levin universal search speedup -/
+/-! ### Quotient vs. raw Levin universal search speedup -/
 
 /-- Normalized raw syntax prior `G.weight t / G.totalWeight` on `Term`. -/
 def rawPrior (G : GrammarWeights) (t : Term) : ℝ :=
@@ -95,7 +95,7 @@ theorem quotient_levinWork_ratio (G : GrammarWeights)
   have hfib : G.fiberWeight c.1 ≠ 0 := (G.fiberWeight_pos critical ⟨t, ht⟩).ne'
   field_simp [hZ, hw, hfib]
 
-/-- **E1 (Universal exponential quotient speedup):** For every normalizable
+/-- **Universal exponential quotient speedup:** For every normalizable
 grammar `G`, every term `t` denoting `c`, and every runtime `T`, Levin universal
 search on the behavioral quotient reaches allowance `T + 1` on `c` in cumulative
 work at most `4 * (1 - G.delta)^t.leafCount * levinWork (rawPrior G) T t`. -/
@@ -131,7 +131,7 @@ theorem quotient_levinSearch_neutral_speedup (G : GrammarWeights)
   have h2 := mul_le_mul_of_nonneg_left h1 (by norm_num : (0 : ℝ) ≤ 4)
   simpa [mul_assoc] using h2
 
-/-- **E1 (Factorial right-core quotient speedup):** For every `k ≥ 2`, there
+/-- **Factorial right-core quotient speedup:** For every `k ≥ 2`, there
 exists a high-complexity behavior `c` (`k * 2^k / 4 ≤ minLeafCount c.1`) and a
 right-core representative `t` of `c` such that for every normalizable grammar
 `G` and every runtime `T`, quotient Levin search beats raw Levin work on `t` by
@@ -185,7 +185,7 @@ theorem quotient_levinSearch_factorial_speedup (k : ℕ) (hk : 2 ≤ k) :
   rw [hrew] at h1
   exact h1.trans h3
 
-/-! ### E3: Exponential congruence amplification from a single imported equality -/
+/-! ### Exponential congruence amplification from a single imported equality -/
 
 /-- Binary choice spine of length `n`: at each position, applies either `u`
 (`false`) or `v` (`true`) to the suffix spine ending at `.s`. -/
@@ -231,7 +231,7 @@ theorem choiceSpine_derivesEq {u v : Term} (huv : denoteTerm u = denoteTerm v) (
       · exact .refl _ _
     exact hhead.app (ih (fun i => a i.succ) (fun i => b i.succ))
 
-/-- **E3 (Exponential congruence amplification):** For any two syntactically
+/-- **Exponential congruence amplification:** For any two syntactically
 distinct terms `u ≠ v` with equal `H*` denotation, importing the single equality
 `Atlas.ofEq huv` collapses a `Finset Term` of cardinality `2^n` into a single
 equivalence class, resolving all `4^n` ordered pairs in `S ×ˢ S` via congruence. -/
@@ -279,7 +279,7 @@ theorem denoteTerm_skk_eq_sks : denoteTerm skkTerm = denoteTerm sksTerm := by
     rw [CombinatoryAlgebra.app_s, CombinatoryAlgebra.app_k]
   rw [h1, h2]
 
-/-- Concrete instantiation of **E3**: importing the single extensional identity
+/-- Concrete instantiation: importing the single extensional identity
 `S K K = S K S` collapses `2^n` pairwise distinct SKJ terms into one equivalence
 class and resolves `4^n` ordered queries in `Atlas.PosClosure`. -/
 theorem congruence_amplification_extensional_concrete (n : ℕ) :

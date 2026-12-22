@@ -283,7 +283,7 @@ and dependents counts modules that import it transitively.
 | 17 | [`Hstar.Diffusion.Quadratic.ExtractedTable`](../Hstar/Diffusion/Quadratic/ExtractedTable.lean) | 0 | Extracting an entropy certificate from order and function lookups |
 | 17 | [`Hstar.Diffusion.Quadratic.NoPrivilegedPoint`](../Hstar/Diffusion/Quadratic/NoPrivilegedPoint.lean) | 0 | No-privileged-point negative theorem and circularity of single-point centroids |
 | 17 | [`Hstar.Diffusion.Quadratic.PrivilegedPoints`](../Hstar/Diffusion/Quadratic/PrivilegedPoints.lean) | 0 | Privileged points and asymmetric reachability on the critical curve |
-| 17 | [`Hstar.LambdaKappa.MarginPrior`](../Hstar/LambdaKappa/MarginPrior.lean) | 0 | Concrete margin-mixture prior on closed `LambdaKappa 0` terms (E5) |
+| 17 | [`Hstar.LambdaKappa.MarginPrior`](../Hstar/LambdaKappa/MarginPrior.lean) | 0 | Concrete margin-mixture prior on closed `LambdaKappa 0` terms |
 | 17 | [`Hstar.Pair.Aggregate`](../Hstar/Pair/Aggregate.lean) | 4 | Join preservation by a Church-pair aggregate |
 | 17 | [`Hstar.Semi.Separation`](../Hstar/Semi/Separation.lean) | 498 | Finite generated clash witnesses for SEMI |
 | 17 | [`Hstar.StructuralReconstruction`](../Hstar/StructuralReconstruction.lean) | 380 | Complete reconstruction of first-order head maps |
