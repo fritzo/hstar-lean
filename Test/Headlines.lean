@@ -30913,3 +30913,180 @@ info: 'Hstar.EGraph.critMissProb_ge_of_atlasSize' depends on axioms: [propext, C
 -/
 #guard_msgs in
 #print axioms Hstar.EGraph.critMissProb_ge_of_atlasSize
+/--
+info: Hstar.EGraph.not_denoteTerm_j_le_k : ¬Hstar.EGraph.denoteTerm Hstar.Term.j ≤ Hstar.EGraph.denoteTerm Hstar.Term.k
+-/
+#guard_msgs in
+#check @Hstar.EGraph.not_denoteTerm_j_le_k
+/--
+info: 'Hstar.EGraph.not_denoteTerm_j_le_k' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.not_denoteTerm_j_le_k
+/--
+info: Hstar.EGraph.Derives.false_j_le_k_trivializes : ∀ (u v : Hstar.Term),
+  Hstar.EGraph.DerivesEq {(Hstar.Term.j, Hstar.Term.k)} u v
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Derives.false_j_le_k_trivializes
+/--
+info: 'Hstar.EGraph.Derives.false_j_le_k_trivializes' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Derives.false_j_le_k_trivializes
+/--
+info: @Hstar.EGraph.extractMin_exact : ∀ {m : ℕ} (G : Hstar.EGraph.FiniteEGraph m) {c : Fin m},
+  (∃ t, Hstar.EGraph.Represents G t c) →
+    ∃ r,
+      Hstar.EGraph.extractMin G c = some r ∧
+        Hstar.EGraph.Represents G r c ∧ ∀ (t : Hstar.Term), Hstar.EGraph.Represents G t c → Hstar.EGraph.termLe r t
+-/
+#guard_msgs in
+#check @Hstar.EGraph.extractMin_exact
+/--
+info: 'Hstar.EGraph.extractMin_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.extractMin_exact
+/--
+info: @Hstar.EGraph.extractMin_subterm_closed : ∀ {m : ℕ} (G : Hstar.EGraph.FiniteEGraph m) {c : Fin m} {f x : Hstar.Term},
+  Hstar.EGraph.extractMin G c = some (f.app x) →
+    ∃ cf cx,
+      (Hstar.EGraph.ENode.app cf cx, c) ∈ G.edges ∧
+        Hstar.EGraph.extractMin G cf = some f ∧ Hstar.EGraph.extractMin G cx = some x
+-/
+#guard_msgs in
+#check @Hstar.EGraph.extractMin_subterm_closed
+/--
+info: 'Hstar.EGraph.extractMin_subterm_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.extractMin_subterm_closed
+/--
+info: @Hstar.EGraph.distillRules_sound : ∀ {m : ℕ} (G : Hstar.EGraph.FiniteEGraph m) {ta tb tc : Hstar.Term},
+  ((ta, tb), tc) ∈ Hstar.EGraph.distillRules G →
+    Hstar.EGraph.denoteTerm (ta.app tb) = Hstar.EGraph.denoteTerm tc ∧ Hstar.EGraph.termLt tc (ta.app tb)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.distillRules_sound
+/--
+info: 'Hstar.EGraph.distillRules_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.distillRules_sound
+/--
+info: @Hstar.EGraph.distillRules_interreduced : ∀ {m : ℕ} (G : Hstar.EGraph.FiniteEGraph m) {ta tb tc : Hstar.Term},
+  ((ta, tb), tc) ∈ Hstar.EGraph.distillRules G →
+    Hstar.EGraph.Irreducible (Hstar.EGraph.distillLookup G) ta ∧
+      Hstar.EGraph.Irreducible (Hstar.EGraph.distillLookup G) tb ∧
+        Hstar.EGraph.Irreducible (Hstar.EGraph.distillLookup G) tc
+-/
+#guard_msgs in
+#check @Hstar.EGraph.distillRules_interreduced
+/--
+info: 'Hstar.EGraph.distillRules_interreduced' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.distillRules_interreduced
+/--
+info: @Hstar.EGraph.canonBottomUp_eq_extractMin : ∀ {m : ℕ} (G : Hstar.EGraph.FiniteEGraph m) {t : Hstar.Term} {c : Fin m},
+  Hstar.EGraph.Represents G t c →
+    Hstar.EGraph.extractMin G c = some (Hstar.EGraph.canonBottomUp (Hstar.EGraph.distillLookup G) t)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.canonBottomUp_eq_extractMin
+/--
+info: 'Hstar.EGraph.canonBottomUp_eq_extractMin' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.canonBottomUp_eq_extractMin
+/--
+info: @Hstar.EGraph.canonBottomUp_sound : ∀ {m : ℕ} (G : Hstar.EGraph.FiniteEGraph m) (t : Hstar.Term),
+  Hstar.EGraph.denoteTerm (Hstar.EGraph.canonBottomUp (Hstar.EGraph.distillLookup G) t) = Hstar.EGraph.denoteTerm t
+-/
+#guard_msgs in
+#check @Hstar.EGraph.canonBottomUp_sound
+/--
+info: 'Hstar.EGraph.canonBottomUp_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.canonBottomUp_sound
+/--
+info: @Hstar.EGraph.canonBottomUp_idem : ∀ {m : ℕ} (G : Hstar.EGraph.FiniteEGraph m) (t : Hstar.Term),
+  Hstar.EGraph.canonBottomUp (Hstar.EGraph.distillLookup G)
+      (Hstar.EGraph.canonBottomUp (Hstar.EGraph.distillLookup G) t) =
+    Hstar.EGraph.canonBottomUp (Hstar.EGraph.distillLookup G) t
+-/
+#guard_msgs in
+#check @Hstar.EGraph.canonBottomUp_idem
+/--
+info: 'Hstar.EGraph.canonBottomUp_idem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.canonBottomUp_idem
+/--
+info: @Hstar.EGraph.distill_terminates : ∀ {m : ℕ} (G : Hstar.EGraph.FiniteEGraph m),
+  WellFounded fun u t => Hstar.EGraph.RewriteStep (Hstar.EGraph.distillLookup G) t u
+-/
+#guard_msgs in
+#check @Hstar.EGraph.distill_terminates
+/--
+info: 'Hstar.EGraph.distill_terminates' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.distill_terminates
+/--
+info: @Hstar.EGraph.distill_confluent : ∀ {m : ℕ} (G : Hstar.EGraph.FiniteEGraph m) {t u₁ u₂ : Hstar.Term},
+  Hstar.EGraph.RewriteSteps (Hstar.EGraph.distillLookup G) t u₁ →
+    Hstar.EGraph.RewriteSteps (Hstar.EGraph.distillLookup G) t u₂ →
+      ∃ w,
+        Hstar.EGraph.RewriteSteps (Hstar.EGraph.distillLookup G) u₁ w ∧
+          Hstar.EGraph.RewriteSteps (Hstar.EGraph.distillLookup G) u₂ w
+-/
+#guard_msgs in
+#check @Hstar.EGraph.distill_confluent
+/--
+info: 'Hstar.EGraph.distill_confluent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.distill_confluent
+/--
+info: @Hstar.EGraph.distill_unique_nf : ∀ {m : ℕ} (G : Hstar.EGraph.FiniteEGraph m) {t u : Hstar.Term},
+  Hstar.EGraph.RewriteSteps (Hstar.EGraph.distillLookup G) t u →
+    (∀ (v : Hstar.Term), ¬Hstar.EGraph.RewriteStep (Hstar.EGraph.distillLookup G) u v) →
+      u = Hstar.EGraph.canonBottomUp (Hstar.EGraph.distillLookup G) t
+-/
+#guard_msgs in
+#check @Hstar.EGraph.distill_unique_nf
+/--
+info: 'Hstar.EGraph.distill_unique_nf' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.distill_unique_nf
+/--
+info: @Hstar.EGraph.loadRulesSeq_distill_eq : ∀ {m : ℕ} (G : Hstar.EGraph.FiniteEGraph m) (rules : List Hstar.EGraph.BinRule),
+  rules.Perm (Hstar.EGraph.distillRules G) →
+    ∃ tbl, Hstar.EGraph.loadRulesSeq rules = some tbl ∧ ∀ (a b : Hstar.Term), tbl a b = Hstar.EGraph.distillLookup G a b
+-/
+#guard_msgs in
+#check @Hstar.EGraph.loadRulesSeq_distill_eq
+/--
+info: 'Hstar.EGraph.loadRulesSeq_distill_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.loadRulesSeq_distill_eq
+/--
+info: Hstar.EGraph.egraph_dag_compression : ∀ (n : ℕ),
+  (Hstar.EGraph.dagEGraph n).edges.length = n + 5 ∧
+    ∃ S,
+      S.card = 2 ^ (n + 1) ∧
+        (∀ t ∈ S, Hstar.EGraph.Represents (Hstar.EGraph.dagEGraph n) t ⟨n + 3, ⋯⟩) ∧
+          ∃ r, ∀ t ∈ S, Hstar.EGraph.canonBottomUp (Hstar.EGraph.distillLookup (Hstar.EGraph.dagEGraph n)) t = r
+-/
+#guard_msgs in
+#check @Hstar.EGraph.egraph_dag_compression
+/--
+info: 'Hstar.EGraph.egraph_dag_compression' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.egraph_dag_compression

@@ -136,6 +136,34 @@ theorem Derives.idemp {F : Set (Term × Term)} {u v : Term}
   | joinRight x y => exact .joinRight x y
   | joinLub _ _ ihx ihy => exact .joinLub ihx ihy
 
+/-- In `H*`, `J` is not below `K`: applying both to `⊥` and `TOP` gives `TOP`
+versus `⊥`. -/
+theorem not_denoteTerm_j_le_k : ¬ denoteTerm .j ≤ denoteTerm .k := by
+  intro hjk
+  have h1 : Behavior.app (Behavior.app (denoteTerm .j) ⊥) Top.top ≤
+      Behavior.app (Behavior.app (denoteTerm .k) ⊥) Top.top :=
+    Behavior.app_mono (Behavior.app_mono hjk le_rfl) le_rfl
+  have htop : (Top.top : Behavior) ≤ Behavior.app (Behavior.app (denoteTerm .j) ⊥) Top.top :=
+    le_sup_right (a := (⊥ : Behavior)) (b := (Top.top : Behavior))
+  have hk : Behavior.app (Behavior.app (denoteTerm .k) ⊥) Top.top = ⊥ :=
+    CombinatoryAlgebra.app_k (⊥ : Behavior) (Top.top : Behavior)
+  rw [hk] at h1
+  exact Behavior.bot_ne_top (le_antisymm bot_le (htop.trans h1))
+
+/-- **Soundness fragility of congruence/Horn amplification:** any fact set `F`
+that derives the single false inequality `J ⊑ K` collapses the entire closure
+`DerivesEq F` to the universal relation on `Term`. -/
+theorem Derives.trivializes_of_j_le_k {F : Set (Term × Term)} (hjk : Derives F .j .k)
+    (u v : Term) : DerivesEq F u v := by
+  have hle : ∀ a b : Term, Derives F a b := fun a b =>
+    (Derives.joinRight b a).trans
+      ((Derives.appMono (Derives.appMono hjk (.refl b)) (.refl a)).trans (.kLeft b a))
+  exact ⟨hle u v, hle v u⟩
+
+/-- Importing the single false fact `(.j, .k)` collapses every pair of terms. -/
+theorem Derives.false_j_le_k_trivializes (u v : Term) : DerivesEq {(.j, .k)} u v :=
+  Derives.trivializes_of_j_le_k (.base (Set.mem_singleton (Term.j, Term.k))) u v
+
 /-! ### Sound Extensional E-Graph Atlas (Monotone CRDT) -/
 
 /-- A sound extensional E-graph atlas holding certified positive order facts
