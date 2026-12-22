@@ -18,7 +18,7 @@ namespace Hstar.Pomagma.Completed
 
 open Observation
 open Completion (embed app)
-open GenericTypes (IsGenHandler IsPolyGen)
+open GenericTypes (IsGenHandler IsNullaryPolyGen IsPolyGen)
 
 /-- A closed spelling may use the comparison oracle. -/
 def Closed (x : Completion) : Prop := ∃ t : OTerm, Semiset.sem t = x
@@ -55,6 +55,7 @@ def ofPure (p : Behavior → Prop) (x : Completion) : Prop := ∃ b, p b ∧ emb
 
 def isHandler := ofPure IsGenHandler
 def isPolynomial := ofPure IsPolyGen
+def isNullaryPolynomial := ofPure IsNullaryPolyGen
 
 def additive (f : Completion) : Prop := ∀ x y, app f (x ⊔ y) = app f x ⊔ app f y
 
@@ -62,6 +63,15 @@ def reflectsTop (f : Completion) : Prop :=
   ∀ x, app f x = Top.top → x = Top.top
 
 def isClosure (x : Completion) : Prop := app (embed (Algebra.denote .closure)) x = x
+
+def finiteClosure (c : Completion) : Prop :=
+  isClosure c ∧ (Set.range (app c)).Finite
+
+def aComm (t : Completion) : Prop :=
+  ∀ f : Completion,
+    app t (app (embed Behavior.aConstructor) f) =
+      app (embed Behavior.aConstructor)
+        (app (app (embed (Algebra.denote .b)) (app (embed (Algebra.denote .b)) t)) f)
 
 def preservesClosures (f : Completion) : Prop := ∀ x, isClosure x → isClosure (app f x)
 

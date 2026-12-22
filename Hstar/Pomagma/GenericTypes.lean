@@ -874,6 +874,10 @@ def IsGenHandler (h : Behavior) : Prop := ∃ k : Nat, handlerGen k = h
 def IsPolyGen (g : Behavior) : Prop :=
   ∃ (m : Nat) (a : Fin m → Nat), Algebra.denote (Hstar.Polynomial.generator a) = g
 
+/-- Unary predicate for all-nullary finite Church polynomial generators `A (G0^m K)`. -/
+def IsNullaryPolyGen (g : Behavior) : Prop :=
+  ∃ m : Nat, Algebra.denote (Hstar.Polynomial.generator (fun _ : Fin m => 0)) = g
+
 theorem genStep0_def : genStep0 = app generatorArrow falseSelector := rfl
 
 theorem genStep1_def :
@@ -1249,6 +1253,25 @@ theorem isPolyGen_genStep1 {g : Behavior} (hg : IsPolyGen g) : IsPolyGen (app ge
 theorem isPolyGen_genStep2 {g : Behavior} (hg : IsPolyGen g) : IsPolyGen (app genStep2 g) := by
   rw [genStep2, ← handlerGen_two]
   exact isPolyGen_genArrow ⟨2, rfl⟩ hg
+
+theorem isNullaryPolyGen_zero : IsNullaryPolyGen (Algebra.denote .k) := by
+  refine ⟨0, ?_⟩
+  have h : (fun _ : Fin 0 => 0) = Fin.elim0 := funext fun i => i.elim0
+  rw [h]
+  exact generator_elim0
+
+theorem isNullaryPolyGen_genStep0 {g : Behavior} (hg : IsNullaryPolyGen g) :
+    IsNullaryPolyGen (app genStep0 g) := by
+  obtain ⟨m, rfl⟩ := hg
+  refine ⟨m + 1, ?_⟩
+  have h : (fun _ : Fin (m + 1) => 0) = Fin.snoc (fun _ : Fin m => 0) 0 := by
+    ext i
+    cases i using Fin.lastCases <;> simp
+  rw [h, genStep0, ← handlerGen_zero, ← generator_snoc]
+
+theorem isNullaryPolyGen_isPolyGen {g : Behavior} (hg : IsNullaryPolyGen g) : IsPolyGen g := by
+  obtain ⟨m, rfl⟩ := hg
+  exact ⟨m, fun _ => 0, rfl⟩
 
 theorem isPolyGen_castGen {g : Behavior} (hg : IsPolyGen g) : CastGen g := by
   obtain ⟨m, a, rfl⟩ := hg
