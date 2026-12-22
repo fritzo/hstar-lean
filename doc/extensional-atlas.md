@@ -73,10 +73,10 @@ in `SKJ / H*`:
 
 ---
 
-## 2. Quantitative Advantages Checked in Lean
+## 2. Quantitative Advantages and Rewrite Architecture Checked in Lean
 
-Four quantitative mechanisms underlying the extensional atlas architecture are
-formalized and kernel-checked in `hstar-lean`.
+Five quantitative and architectural results underlying persistent extensional
+E-graph atlases are formalized and kernel-checked in `hstar-lean`.
 
 ### 2.1 Quotient Compression and Levin Search Speedup
 
@@ -148,7 +148,7 @@ Modeling the E-graph as a sound monotone knowledge atlas formalizes distributed
 merging, amortized multi-query cost, and the deductive leverage of imported
 lemmas.
 
-- **Monotone CRDT join-semilattice**
+- **Monotone CRDT join-semilattice and soundness fragility**
   ([Atlas.lean](../Hstar/EGraph/Atlas.lean)): `Derives` closes certified order
   facts under reflexivity, transitivity, application monotonicity/congruence,
   `S`/`K` computation, and `J` semilattice laws (`Derives.sound`,
@@ -157,7 +157,10 @@ lemmas.
   commutatively, and idempotently (`merge_assoc`, `merge_comm`, `merge_idem`),
   remains conflict-free after full closure (`Atlas.consistent`), folds
   distributed worker atlases monotonically (`mergeList_resolves_of_mem`), and
-  derives cross-worker consequences (`merge_synergy`).
+  derives cross-worker consequences (`merge_synergy`). Conversely, congruence
+  amplification is strictly fragile to unsound imports: adding even the single
+  false inequality `J ⊑ K` (`not_denoteTerm_j_le_k`) collapses `DerivesEq` to
+  the universal relation on all terms (`Derives.false_j_le_k_trivializes`).
 - **Amortized multi-query hybrid cost and distributional miss-rate scaling**
   ([Atlas.lean](../Hstar/EGraph/Atlas.lean),
   [MissRate.lean](../Hstar/EGraph/MissRate.lean)): For a query stream `qs` of
@@ -237,6 +240,69 @@ shared-step cost semantics (avoiding substitution size explosion).
   `7 * k + 9` shared steps, `3 * k + 4` heap cells, and cumulative work
   $\le \frac{32}{3} (\lfloor \log_4(52k + 46) \rfloor + 3)^2 \cdot 4^{52k + 46} \cdot (7k + 10)$.
 
+### 2.5 Two-Layer Distillation: Cost-Blind Canonicalization vs. Cost-Safe Shortcuts
+
+Because contextual $H^*$ equality ignores evaluation time, distilling rewrite
+rules from an extensional E-graph requires separating **cost-blind extensional
+canonicalization** (for equality lookup, deduplication, and proof search) from
+**cost-preserving runtime rewriting** (for evaluation without asymptotic
+regression):
+
+- **Exponential cost-destruction obstruction**
+  ([CostSafe.lean](../Hstar/EGraph/CostSafe.lean)): `cost_regression_exponential`
+  constructs an explicit family of closed `LambdaKappa 0` pairs
+  `(fastTop k, slowTop k)` that are extensionally equal in $H^*$ (both denote
+  `TOP`) with `nodes (slowTop k) < nodes (fastTop k)`, yet `fastTop k` halts in
+  `2` deterministic `SharedMachine` steps while every halted run of `slowTop k`
+  takes exactly `slowSteps k ≥ 2^k` steps. Size-reducing extensional rewriting
+  therefore cannot preserve operational time complexity.
+- **Layer 1 — Canonical ground Knuth–Bendix distillation**
+  ([Distill.lean](../Hstar/EGraph/Distill.lean)): For any finite sound
+  congruence-closed E-graph over `m` classes and the decidable
+  weight-lexicographic simplification order `termLt` (`termLt_wf`), `m`
+  bottom-up relaxation passes (`extractMin`) compute the exact unique
+  `termLt`-minimal representative of every reachable class (`extractMin_exact`),
+  automatically subterm-closed (`extractMin_subterm_closed`). Emitting one
+  binary rule `app ta tb → tc` per non-canonical E-node (`distillRules`) yields
+  a sound, functional, interreduced ground rewrite system with zero critical
+  pairs (`distillRules_sound`, `distillRules_interreduced`). A single bottom-up
+  pass (`canonBottomUp`) maps every represented term to its class canonical form
+  (`canonBottomUp_eq_extractMin`) and is globally sound and idempotent
+  (`canonBottomUp_sound`, `canonBottomUp_idem`); arbitrary-order rewriting is
+  strongly normalizing, confluent, and has unique normal forms
+  (`distill_terminates`, `distill_confluent`, `distill_unique_nf`); and
+  sequential installation into a strict single-value hash-cons table succeeds in
+  any order with zero collisions (`loadRulesSeq_distill_eq`). An explicit
+  linear-size E-graph (`dagEGraph n`, `n + 5` E-nodes) represents `2^(n + 1)`
+  syntactically distinct terms collapsed to one canonical form in a single pass
+  (`egraph_dag_compression`).
+- **Layer 2 — Certified forward shortcuts and topological loading**
+  ([CostSafe.lean](../Hstar/EGraph/CostSafe.lean)): In `SharedMachine`,
+  replacing a state by any certified forward `DetSteps d` successor strictly
+  reduces remaining steps to halting by `d` (`shortcut_saves_steps`), regardless
+  of syntactic size growth. Abstractly, augmenting any transition relation `R`
+  with certified forward shortcuts `C ⊆ R^+` is unconditionally
+  cycle-conservative (`cycle_conservative_of_forward_shortcuts`) and preserves
+  strong normalization (`acc_union_of_forward_shortcuts`); by contrast, a sound
+  strictly size-decreasing non-shortcut fact can introduce a 2-cycle when `R`
+  expands (`size_decreasing_fact_breaks_cycle_conservativity`). Even for
+  size-increasing shortcuts, sequential single-value hash-cons installation
+  succeeds with zero collisions under topological `LoadSafeOrder`
+  (`loadRulesSeq_of_loadSafeOrder`), whereas reversing the load order can fail
+  (`loadRulesSeq_order_matters`).
+- **Flattened $n$-ary `JOIN` subsumption pruning**
+  ([Subsumption.lean](../Hstar/EGraph/Subsumption.lean)): Binary-only `join2`
+  checks miss subsumptions such as `a ⊑ c` in `{a, b, c}` whenever `(a, b)` and
+  `(a ⊔ b, c)` are incomparable (`binary_join_misses_subsumption`). Pairwise
+  pruning `pruneSubsumed` over a certified transitive preorder
+  (`SubsumptionOracle`) preserves exact $H^*$ denotation
+  (`denoteJoin_pruneSubsumed`), outputs a unique maximal antichain
+  (`pruneSubsumed_antichain`), is idempotent and confluent across arbitrary
+  union groupings (`pruneSubsumed_idem`, `pruneSubsumed_union_both`), and
+  strictly lowers branching width whenever a subsumed branch occurs
+  (`pruneSubsumed_card_lt`); without transitivity, unclosed equivalence cycles
+  can empty a join (`non_transitive_filter_empties_join`).
+
 ---
 
 ## 3. Theoretical Limits
@@ -272,6 +338,7 @@ Three hard boundaries constrain what an extensional E-graph can achieve:
 | Atlas CRDT, amortization & miss scaling | [Atlas.lean](../Hstar/EGraph/Atlas.lean), [MissRate.lean](../Hstar/EGraph/MissRate.lean) | `Derives.sound`, `Atlas.consistent`, `Atlas.merge_synergy`, `hybridRunCost_eq`, `subcritical_missProb_rpow_atlasSize`, `critMissProb_bounds`, `critMissProb_ge_of_atlasSize` |
 | Quotient Levin & congruence | [Advantage.lean](../Hstar/EGraph/Advantage.lean) | `quotient_levinSearch_neutral_speedup`, `quotient_levinSearch_factorial_speedup`, `congruence_amplification_extensional_concrete` |
 | Shared-step cost & concrete Levin | [SharedMachine.lean](../Hstar/LambdaKappa/SharedMachine.lean), [LevinSearch.lean](../Hstar/Diffusion/Quadratic/LevinSearch.lean), [SharedLevin.lean](../Hstar/LambdaKappa/SharedLevin.lean), [MarginPrior.lean](../Hstar/LambdaKappa/MarginPrior.lean) | `AngelicSteps.sharedSize_le_nodes`, `levinSearch_optimal`, `levin_marginMixture_exponential_separation`, `closedBench_concrete_sharedLevin_bound` |
+| Two-layer distillation, cost-safe shortcuts & join pruning | [Distill.lean](../Hstar/EGraph/Distill.lean), [CostSafe.lean](../Hstar/EGraph/CostSafe.lean), [Subsumption.lean](../Hstar/EGraph/Subsumption.lean) | `extractMin_exact`, `distill_confluent`, `loadRulesSeq_distill_eq`, `cost_regression_exponential`, `cycle_conservative_of_forward_shortcuts`, `loadRulesSeq_of_loadSafeOrder`, `pruneSubsumed_union_both`, `binary_join_misses_subsumption` |
 
 ### Open directions
 

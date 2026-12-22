@@ -31090,3 +31090,194 @@ info: 'Hstar.EGraph.egraph_dag_compression' depends on axioms: [propext, Classic
 -/
 #guard_msgs in
 #print axioms Hstar.EGraph.egraph_dag_compression
+/--
+info: Hstar.EGraph.cost_regression_exponential : ∀ (k : ℕ),
+  Hstar.LambdaKappa.denote Fin.elim0 (Hstar.EGraph.fastTop k) =
+      Hstar.LambdaKappa.denote Fin.elim0 (Hstar.EGraph.slowTop k) ∧
+    (Hstar.EGraph.slowTop k).nodes < (Hstar.EGraph.fastTop k).nodes ∧
+      (∃ h_fast,
+          Hstar.LambdaKappa.SharedMachine.DetSteps 2
+            (Hstar.LambdaKappa.SharedMachine.State.init (Hstar.EGraph.fastTop k))
+            { heap := h_fast, scope := 0, code := Hstar.LambdaKappa.top, env := Fin.elim0, stack := [] }) ∧
+        (∃ h_slow,
+            Hstar.LambdaKappa.SharedMachine.DetSteps (Hstar.EGraph.slowSteps k)
+              (Hstar.LambdaKappa.SharedMachine.State.init (Hstar.EGraph.slowTop k))
+              { heap := h_slow, scope := 0, code := Hstar.LambdaKappa.top, env := Fin.elim0, stack := [] }) ∧
+          2 ^ k ≤ Hstar.EGraph.slowSteps k ∧
+            ∀ (m : ℕ) (s' : Hstar.LambdaKappa.SharedMachine.State),
+              Hstar.LambdaKappa.SharedMachine.DetSteps m
+                  (Hstar.LambdaKappa.SharedMachine.State.init (Hstar.EGraph.slowTop k)) s' →
+                Hstar.LambdaKappa.SharedMachine.detStep s' = none → m = Hstar.EGraph.slowSteps k
+-/
+#guard_msgs in
+#check @Hstar.EGraph.cost_regression_exponential
+/--
+info: 'Hstar.EGraph.cost_regression_exponential' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.cost_regression_exponential
+/--
+info: @Hstar.EGraph.shortcut_saves_steps : ∀ {d m : ℕ} {s₁ s₂ s_final : Hstar.LambdaKappa.SharedMachine.State},
+  Hstar.LambdaKappa.SharedMachine.DetSteps d s₁ s₂ →
+    Hstar.LambdaKappa.SharedMachine.DetSteps m s₁ s_final →
+      Hstar.LambdaKappa.SharedMachine.detStep s_final = none →
+        d ≤ m ∧ Hstar.LambdaKappa.SharedMachine.DetSteps (m - d) s₂ s_final
+-/
+#guard_msgs in
+#check @Hstar.EGraph.shortcut_saves_steps
+/--
+info: 'Hstar.EGraph.shortcut_saves_steps' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.shortcut_saves_steps
+/--
+info: @Hstar.EGraph.cycle_conservative_of_forward_shortcuts : ∀ {α : Type u_1} {R C : α → α → Prop},
+  (∀ (a b : α), C a b → Relation.TransGen R a b) →
+    ∀ (a : α), Relation.TransGen (fun x y => R x y ∨ C x y) a a ↔ Relation.TransGen R a a
+-/
+#guard_msgs in
+#check @Hstar.EGraph.cycle_conservative_of_forward_shortcuts
+/--
+info: 'Hstar.EGraph.cycle_conservative_of_forward_shortcuts' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.cycle_conservative_of_forward_shortcuts
+/--
+info: @Hstar.EGraph.acc_union_of_forward_shortcuts : ∀ {α : Type u_1} {R C : α → α → Prop},
+  (∀ (a b : α), C a b → Relation.TransGen R a b) →
+    ∀ {a : α}, Acc (fun y x => R x y) a → Acc (fun y x => R x y ∨ C x y) a
+-/
+#guard_msgs in
+#check @Hstar.EGraph.acc_union_of_forward_shortcuts
+/--
+info: 'Hstar.EGraph.acc_union_of_forward_shortcuts' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.acc_union_of_forward_shortcuts
+/--
+info: Hstar.EGraph.size_decreasing_fact_breaks_cycle_conservativity : ∃ a b R C,
+  Hstar.LambdaKappa.denote Fin.elim0 a = Hstar.LambdaKappa.denote Fin.elim0 b ∧
+    a.nodes < b.nodes ∧
+      (∀ (x y : Hstar.LambdaKappa 0),
+          R x y → Hstar.LambdaKappa.denote Fin.elim0 x = Hstar.LambdaKappa.denote Fin.elim0 y) ∧
+        (∀ (x : Hstar.LambdaKappa 0), ¬Relation.TransGen R x x) ∧
+          (∀ (x y : Hstar.LambdaKappa 0),
+              C x y → Hstar.LambdaKappa.denote Fin.elim0 x = Hstar.LambdaKappa.denote Fin.elim0 y ∧ y.nodes < x.nodes) ∧
+            Relation.TransGen (fun x y => R x y ∨ C x y) a a
+-/
+#guard_msgs in
+#check @Hstar.EGraph.size_decreasing_fact_breaks_cycle_conservativity
+/--
+info: 'Hstar.EGraph.size_decreasing_fact_breaks_cycle_conservativity' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.size_decreasing_fact_breaks_cycle_conservativity
+/--
+info: Hstar.EGraph.loadRulesSeq_of_loadSafeOrder : ∀ (rules : List Hstar.EGraph.BinRule),
+  Hstar.EGraph.LoadSafeOrder rules →
+    ∃ tbl,
+      Hstar.EGraph.loadRulesSeq rules = some tbl ∧ ∀ (a b : Hstar.Term), tbl a b = Hstar.EGraph.rulesLookup rules a b
+-/
+#guard_msgs in
+#check @Hstar.EGraph.loadRulesSeq_of_loadSafeOrder
+/--
+info: 'Hstar.EGraph.loadRulesSeq_of_loadSafeOrder' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.loadRulesSeq_of_loadSafeOrder
+/--
+info: Hstar.EGraph.loadRulesSeq_order_matters : ∃ r₁ r₂,
+  Hstar.EGraph.denoteTerm (r₁.1.1.app r₁.1.2) = Hstar.EGraph.denoteTerm r₁.2 ∧
+    Hstar.EGraph.denoteTerm (r₂.1.1.app r₂.1.2) = Hstar.EGraph.denoteTerm r₂.2 ∧
+      Hstar.EGraph.termWeight (r₁.1.1.app r₁.1.2) < Hstar.EGraph.termWeight r₁.2 ∧
+        Hstar.EGraph.loadRulesSeq [r₂, r₁] = none ∧
+          ∃ tbl,
+            Hstar.EGraph.loadRulesSeq [r₁, r₂] = some tbl ∧
+              ∀ (a b : Hstar.Term), tbl a b = Hstar.EGraph.rulesLookup [r₁, r₂] a b
+-/
+#guard_msgs in
+#check @Hstar.EGraph.loadRulesSeq_order_matters
+/--
+info: 'Hstar.EGraph.loadRulesSeq_order_matters' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.loadRulesSeq_order_matters
+/--
+info: Hstar.EGraph.denoteJoin_pruneSubsumed : ∀ (O : Hstar.EGraph.SubsumptionOracle) (S : Finset Hstar.Term),
+  Hstar.EGraph.denoteJoin (Hstar.EGraph.pruneSubsumed O S) = Hstar.EGraph.denoteJoin S
+-/
+#guard_msgs in
+#check @Hstar.EGraph.denoteJoin_pruneSubsumed
+/--
+info: 'Hstar.EGraph.denoteJoin_pruneSubsumed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.denoteJoin_pruneSubsumed
+/--
+info: Hstar.EGraph.pruneSubsumed_antichain : ∀ (O : Hstar.EGraph.SubsumptionOracle) (S : Finset Hstar.Term),
+  (∀ a ∈ Hstar.EGraph.pruneSubsumed O S, ∀ b ∈ Hstar.EGraph.pruneSubsumed O S, Hstar.EGraph.strictSub O a b = false) ∧
+    ∀ a ∈ Hstar.EGraph.pruneSubsumed O S,
+      ∀ b ∈ Hstar.EGraph.pruneSubsumed O S, O.le a b = true → O.le b a = true → a = b
+-/
+#guard_msgs in
+#check @Hstar.EGraph.pruneSubsumed_antichain
+/--
+info: 'Hstar.EGraph.pruneSubsumed_antichain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.pruneSubsumed_antichain
+/--
+info: Hstar.EGraph.pruneSubsumed_union_both : ∀ (O : Hstar.EGraph.SubsumptionOracle) (S T : Finset Hstar.Term),
+  Hstar.EGraph.pruneSubsumed O (Hstar.EGraph.pruneSubsumed O S ∪ Hstar.EGraph.pruneSubsumed O T) =
+    Hstar.EGraph.pruneSubsumed O (S ∪ T)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.pruneSubsumed_union_both
+/--
+info: 'Hstar.EGraph.pruneSubsumed_union_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.pruneSubsumed_union_both
+/--
+info: Hstar.EGraph.pruneSubsumed_card_lt : ∀ (O : Hstar.EGraph.SubsumptionOracle) {S : Finset Hstar.Term} {a b : Hstar.Term},
+  a ∈ S → b ∈ S → Hstar.EGraph.strictSub O a b = true → (Hstar.EGraph.pruneSubsumed O S).card < S.card
+-/
+#guard_msgs in
+#check @Hstar.EGraph.pruneSubsumed_card_lt
+/--
+info: 'Hstar.EGraph.pruneSubsumed_card_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.pruneSubsumed_card_lt
+/--
+info: Hstar.EGraph.binary_join_misses_subsumption : ∃ a b c O,
+  Hstar.EGraph.denoteTerm a ≤ Hstar.EGraph.denoteTerm c ∧
+    ¬Hstar.EGraph.denoteTerm c ≤ Hstar.EGraph.denoteTerm a ∧
+      ¬Hstar.EGraph.denoteTerm a ≤ Hstar.EGraph.denoteTerm b ∧
+        ¬Hstar.EGraph.denoteTerm b ≤ Hstar.EGraph.denoteTerm a ∧
+          ¬Hstar.EGraph.denoteTerm a ⊔ Hstar.EGraph.denoteTerm b ≤ Hstar.EGraph.denoteTerm c ∧
+            ¬Hstar.EGraph.denoteTerm c ≤ Hstar.EGraph.denoteTerm a ⊔ Hstar.EGraph.denoteTerm b ∧
+              {a, b, c}.card = 3 ∧
+                (Hstar.EGraph.pruneSubsumed O {a, b, c}).card = 2 ∧
+                  Hstar.EGraph.denoteJoin (Hstar.EGraph.pruneSubsumed O {a, b, c}) = Hstar.EGraph.denoteJoin {a, b, c}
+-/
+#guard_msgs in
+#check @Hstar.EGraph.binary_join_misses_subsumption
+/--
+info: 'Hstar.EGraph.binary_join_misses_subsumption' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.binary_join_misses_subsumption
+/--
+info: Hstar.EGraph.non_transitive_filter_empties_join : ∃ x₁ x₂ x₃ le,
+  (∀ (u v : Hstar.Term), le u v = true → Hstar.EGraph.denoteTerm u ≤ Hstar.EGraph.denoteTerm v) ∧
+    {a ∈ {x₁, x₂, x₃} | ∀ b ∈ {x₁, x₂, x₃}, (!(le a b && !le b a)) = true} = ∅ ∧
+      Hstar.EGraph.denoteJoin {x₁, x₂, x₃} ≠ ⊥
+-/
+#guard_msgs in
+#check @Hstar.EGraph.non_transitive_filter_empties_join
+/--
+info: 'Hstar.EGraph.non_transitive_filter_empties_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.non_transitive_filter_empties_join

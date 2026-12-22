@@ -268,8 +268,10 @@ public import Hstar.Div
 public import Hstar.EGraph.Advantage
 public import Hstar.EGraph.Atlas
 public import Hstar.EGraph.BottomUp
+public import Hstar.EGraph.CostSafe
 public import Hstar.EGraph.Distill
 public import Hstar.EGraph.MissRate
+public import Hstar.EGraph.Subsumption
 public import Hstar.Eta.Compare
 public import Hstar.Eta.CutNormal
 public import Hstar.Eta.Cuts
