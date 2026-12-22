@@ -36,13 +36,24 @@ rewriting**:
    denotation where an acyclic size-increasing beta-step `R a b` combined with
    a sound strictly size-decreasing fact `C b a` (`nodes a < nodes b`) creates
    a 2-cycle in `R ∪ C`.
-5. **Topological conflict-free loading for complexity-increasing shortcuts
+5. **Topological conflict-free loading for a non-interning rewrite table
    (`loadRulesSeq_of_loadSafeOrder`, `loadRulesSeq_order_matters`):**
-   Extends sequential hash-cons installation beyond interreduced size-decreasing
-   rules: even when rules increase syntactic size, strict sequential loading
-   succeeds with zero collisions and zero rule mutations whenever earlier rule
-   LHSs do not occur as subterms of later rule LHS children or RHSs. A concrete
-   2-rule example shows that installation order is essential.
+   Extends sequential rule installation beyond interreduced size-decreasing
+   rules for a pure rewrite table that does not intern parsed subterms: even
+   when rules increase syntactic size, strict sequential loading succeeds with
+   zero collisions and zero rule mutations whenever earlier rule LHSs do not
+   occur as subterms of later rule LHS children or RHSs.
+6. **Hash-consing interning loader (`loadRulesHashCons_of_hashConsSafe`,
+   `hashConsSafe_append`, `loadRulesHashCons_premature_intern_fails`):**
+   Models a hash-consing parser that interns every uncached constructor subterm
+   `(g, y) ↦ .app g y` while parsing rule operands. Premature interning flips
+   the order behavior: on the same two rules `(r₁, r₂)`, `[r₁, r₂]` now fails
+   with a collision (because parsing `r₁`'s RHS interns `r₂`'s LHS before `r₂`
+   loads), whereas `[r₂, r₁]` succeeds by rewriting `r₁`'s RHS on the fly.
+   Collision-free, mutation-free one-pass loading into a hash-consing table
+   therefore requires bidirectional subterm-disjointness (`HashConsSafe`),
+   which composes cleanly across a base rule set and appended forward shortcuts
+   (`hashConsSafe_append`).
 -/
 
 @[expose] public section
@@ -612,5 +623,387 @@ theorem loadRulesSeq_order_matters :
     · intro hsub; cases hsub
     · intro hsub; cases hsub
   exact ⟨r₁, r₂, hs₁, hs₂, hwt, hfail, loadRulesSeq_of_loadSafeOrder [r₁, r₂] hsafe⟩
+
+/-! ### 6. Hash-consing interning loader and bidirectional subterm-disjointness -/
+
+/-- Parse and hash-cons a term bottom-up into a single-value application table:
+cached keys return their stored result, while uncached constructor subterms are
+interned as identity entries `(g, y) ↦ .app g y`. -/
+def internBottomUp (tbl : Term → Term → Option Term) :
+    Term → Term × (Term → Term → Option Term)
+  | .s => (.s, tbl)
+  | .k => (.k, tbl)
+  | .j => (.j, tbl)
+  | .app f x =>
+    let (g, tbl₁) := internBottomUp tbl f
+    let (y, tbl₂) := internBottomUp tbl₁ x
+    match tbl₂ g y with
+    | some r => (r, tbl₂)
+    | none =>
+      (.app g y, fun a b => if a = g ∧ b = y then some (.app g y) else tbl₂ a b)
+
+/-- Load one binary rule into a hash-consing table: parse and intern `f`, `x`,
+and `r` bottom-up, then install `(g, y) ↦ r'` with a single-value invariant
+(succeeding iff the key is unoccupied or already maps to `r'`). -/
+def loadRuleHashCons (tbl : Term → Term → Option Term) (rule : BinRule) :
+    Option (Term → Term → Option Term) :=
+  let ((f, x), r) := rule
+  let (g, tbl₁) := internBottomUp tbl f
+  let (y, tbl₂) := internBottomUp tbl₁ x
+  let (r', tbl₃) := internBottomUp tbl₂ r
+  match tbl₃ g y with
+  | none => some (fun a b => if a = g ∧ b = y then some r' else tbl₃ a b)
+  | some prev => if prev = r' then some tbl₃ else none
+
+/-- Sequentially load a list of rules into a hash-consing table starting from
+`tbl`, failing on any single-value E-node collision. -/
+def loadRulesHashConsFrom (tbl : Term → Term → Option Term) :
+    List BinRule → Option (Term → Term → Option Term)
+  | [] => some tbl
+  | rule :: rest =>
+    match loadRuleHashCons tbl rule with
+    | none => none
+    | some tbl' => loadRulesHashConsFrom tbl' rest
+
+/-- Sequentially load a list of rules into an initially empty hash-consing
+table. -/
+def loadRulesHashCons (rules : List BinRule) : Option (Term → Term → Option Term) :=
+  loadRulesHashConsFrom (fun _ _ => none) rules
+
+/-- Bidirectional subterm-disjointness for a sequence of rules loaded into a
+hash-consing table: distinct rules have distinct LHS keys, no rule's LHS occurs
+in its own LHS children or RHS, and across every pair of rules neither rule's
+LHS occurs in the other rule's LHS children or RHS. -/
+inductive HashConsSafe : List BinRule → Prop where
+  | nil : HashConsSafe []
+  | cons {p : BinRule} {rest : List BinRule} :
+      (¬ HasSubterm (.app p.1.1 p.1.2) p.1.1 ∧
+       ¬ HasSubterm (.app p.1.1 p.1.2) p.1.2 ∧
+       ¬ HasSubterm (.app p.1.1 p.1.2) p.2) →
+      (∀ q ∈ rest,
+        p.1 ≠ q.1 ∧
+        ¬ HasSubterm (.app p.1.1 p.1.2) q.1.1 ∧
+        ¬ HasSubterm (.app p.1.1 p.1.2) q.1.2 ∧
+        ¬ HasSubterm (.app p.1.1 p.1.2) q.2 ∧
+        ¬ HasSubterm (.app q.1.1 q.1.2) p.1.1 ∧
+        ¬ HasSubterm (.app q.1.1 q.1.2) p.1.2 ∧
+        ¬ HasSubterm (.app q.1.1 q.1.2) p.2) →
+      HashConsSafe rest →
+      HashConsSafe (p :: rest)
+
+private theorem internBottomUp_spec {tbl : Term → Term → Option Term} {t : Term}
+    (hno : ∀ a b r, tbl a b = some r → HasSubterm (.app a b) t → r = .app a b) :
+    (internBottomUp tbl t).1 = t ∧
+    (∀ a b r, tbl a b = some r → (internBottomUp tbl t).2 a b = some r) ∧
+    (∀ a b r, (internBottomUp tbl t).2 a b = some r →
+      tbl a b = some r ∨ (tbl a b = none ∧ r = .app a b ∧ HasSubterm (.app a b) t)) := by
+  induction t generalizing tbl with
+  | s =>
+    exact ⟨rfl, fun _ _ _ h => h, fun _ _ _ h => Or.inl h⟩
+  | k =>
+    exact ⟨rfl, fun _ _ _ h => h, fun _ _ _ h => Or.inl h⟩
+  | j =>
+    exact ⟨rfl, fun _ _ _ h => h, fun _ _ _ h => Or.inl h⟩
+  | app f x ihf ihx =>
+    have hnof : ∀ a b r, tbl a b = some r → HasSubterm (.app a b) f → r = .app a b :=
+      fun a b r h hsub => hno a b r h (.appL hsub)
+    obtain ⟨hf_val, hf_mono, hf_new⟩ := ihf hnof
+    let tbl₁ := (internBottomUp tbl f).2
+    have hnox : ∀ a b r, tbl₁ a b = some r → HasSubterm (.app a b) x → r = .app a b := by
+      intro a b r h hsub
+      rcases hf_new a b r h with h0 | ⟨_, hr, _⟩
+      · exact hno a b r h0 (.appR hsub)
+      · exact hr
+    obtain ⟨hx_val, hx_mono, hx_new⟩ := ihx hnox
+    let tbl₂ := (internBottomUp tbl₁ x).2
+    have hmatch :
+        internBottomUp tbl (.app f x) =
+        match tbl₂ f x with
+        | some r => (r, tbl₂)
+        | none => (.app f x, fun a b => if a = f ∧ b = x then some (.app f x) else tbl₂ a b) := by
+      simp only [internBottomUp, hf_val, hx_val, tbl₁, tbl₂]
+    rw [hmatch]
+    cases hlook : tbl₂ f x with
+    | some r =>
+      have hr : r = .app f x := by
+        rcases hx_new f x r hlook with h1 | ⟨_, hr', _⟩
+        · rcases hf_new f x r h1 with h0 | ⟨_, hr', _⟩
+          · exact hno f x r h0 .self
+          · exact hr'
+        · exact hr'
+      subst hr
+      refine ⟨rfl, fun a b r' h => hx_mono a b r' (hf_mono a b r' h), fun a b r' h => ?_⟩
+      rcases hx_new a b r' h with h1 | ⟨h1n, hr', hsubx⟩
+      · rcases hf_new a b r' h1 with h0 | ⟨h0n, hr', hsubf⟩
+        · exact Or.inl h0
+        · exact Or.inr ⟨h0n, hr', .appL hsubf⟩
+      · cases h0 : tbl a b with
+        | some r0 =>
+          have h1 : tbl₁ a b = some r0 := hf_mono a b r0 h0
+          rw [h1] at h1n
+          cases h1n
+        | none => exact Or.inr ⟨rfl, hr', .appR hsubx⟩
+    | none =>
+      refine ⟨rfl, ?_, ?_⟩
+      · intro a b r' h
+        have h2 : tbl₂ a b = some r' := hx_mono a b r' (hf_mono a b r' h)
+        by_cases hab : a = f ∧ b = x
+        · rcases hab with ⟨rfl, rfl⟩
+          rw [h2] at hlook
+          cases hlook
+        · dsimp only
+          rw [ite_eq_right hab]
+          exact h2
+      · intro a b r' h
+        dsimp only at h
+        by_cases hab : a = f ∧ b = x
+        · rcases hab with ⟨rfl, rfl⟩
+          rw [ite_eq_left ⟨rfl, rfl⟩] at h
+          have hr' := Option.some.inj h
+          subst hr'
+          cases h0 : tbl a b with
+          | some r0 =>
+            have h2 : tbl₂ a b = some r0 := hx_mono a b r0 (hf_mono a b r0 h0)
+            rw [h2] at hlook
+            cases hlook
+          | none => exact Or.inr ⟨rfl, rfl, .self⟩
+        · rw [ite_eq_right hab] at h
+          rcases hx_new a b r' h with h1 | ⟨h1n, hr', hsubx⟩
+          · rcases hf_new a b r' h1 with h0 | ⟨h0n, hr', hsubf⟩
+            · exact Or.inl h0
+            · exact Or.inr ⟨h0n, hr', .appL hsubf⟩
+          · cases h0 : tbl a b with
+            | some r0 =>
+              have h1 : tbl₁ a b = some r0 := hf_mono a b r0 h0
+              rw [h1] at h1n
+              cases h1n
+            | none => exact Or.inr ⟨rfl, hr', .appR hsubx⟩
+
+private theorem loadRulesHashConsFrom_of_hashConsSafe {tbl : Term → Term → Option Term}
+    (rules : List BinRule)
+    (hsafe : HashConsSafe rules)
+    (hdisj : ∀ q ∈ rules, tbl q.1.1 q.1.2 = none)
+    (hno : ∀ q ∈ rules, ∀ a b r, tbl a b = some r →
+      (HasSubterm (.app a b) q.1.1 ∨ HasSubterm (.app a b) q.1.2 ∨ HasSubterm (.app a b) q.2) →
+      r = .app a b) :
+    ∃ tbl', loadRulesHashConsFrom tbl rules = some tbl' ∧
+      (∀ a b r, tbl a b = some r → tbl' a b = some r) ∧
+      (∀ q ∈ rules, tbl' q.1.1 q.1.2 = some q.2) ∧
+      (∀ a b r, tbl' a b = some r →
+        tbl a b = some r ∨
+        rulesLookup rules a b = some r ∨
+        r = .app a b) := by
+  induction hsafe generalizing tbl with
+  | nil =>
+    exact ⟨tbl, rfl, (fun _ _ _ h => h), (fun _ h => by cases h), (fun _ _ _ h => Or.inl h)⟩
+  | @cons p rest hself hfront hrest ih =>
+    rcases p with ⟨⟨f, x⟩, r⟩
+    have hp_none : tbl f x = none := hdisj ((f, x), r) List.mem_cons_self
+    have hp_no := hno ((f, x), r) List.mem_cons_self
+    obtain ⟨hf_val, hf_mono, hf_new⟩ :=
+      internBottomUp_spec (tbl := tbl) (t := f) (fun a b r' h hs => hp_no a b r' h (Or.inl hs))
+    let tbl₁ := (internBottomUp tbl f).2
+    have hx_no : ∀ a b r', tbl₁ a b = some r' → HasSubterm (.app a b) x → r' = .app a b := by
+      intro a b r' h hs
+      rcases hf_new a b r' h with h0 | ⟨_, hr', _⟩
+      · exact hp_no a b r' h0 (Or.inr (Or.inl hs))
+      · exact hr'
+    obtain ⟨hx_val, hx_mono, hx_new⟩ := internBottomUp_spec (tbl := tbl₁) (t := x) hx_no
+    let tbl₂ := (internBottomUp tbl₁ x).2
+    have hr_no : ∀ a b r', tbl₂ a b = some r' → HasSubterm (.app a b) r → r' = .app a b := by
+      intro a b r' h hs
+      rcases hx_new a b r' h with h1 | ⟨_, hr', _⟩
+      · rcases hf_new a b r' h1 with h0 | ⟨_, hr', _⟩
+        · exact hp_no a b r' h0 (Or.inr (Or.inr hs))
+        · exact hr'
+      · exact hr'
+    obtain ⟨hr_val, hr_mono, hr_new⟩ := internBottomUp_spec (tbl := tbl₂) (t := r) hr_no
+    let tbl₃ := (internBottomUp tbl₂ r).2
+    have htbl3_new : ∀ a b r', tbl₃ a b = some r' →
+        tbl a b = some r' ∨
+        (tbl a b = none ∧ r' = .app a b ∧
+          (HasSubterm (.app a b) f ∨ HasSubterm (.app a b) x ∨ HasSubterm (.app a b) r)) := by
+      intro a b r' h
+      rcases hr_new a b r' h with h2 | ⟨h2n, hr', hsr⟩
+      · rcases hx_new a b r' h2 with h1 | ⟨h1n, hr', hsx⟩
+        · rcases hf_new a b r' h1 with h0 | ⟨h0n, hr', hsf⟩
+          · exact Or.inl h0
+          · exact Or.inr ⟨h0n, hr', Or.inl hsf⟩
+        · cases h0 : tbl a b with
+          | some r0 =>
+            have h1 : tbl₁ a b = some r0 := hf_mono a b r0 h0
+            rw [h1] at h1n; cases h1n
+          | none => exact Or.inr ⟨rfl, hr', Or.inr (Or.inl hsx)⟩
+      · cases h0 : tbl a b with
+        | some r0 =>
+          have h2 : tbl₂ a b = some r0 := hx_mono a b r0 (hf_mono a b r0 h0)
+          rw [h2] at h2n; cases h2n
+        | none => exact Or.inr ⟨rfl, hr', Or.inr (Or.inr hsr)⟩
+    have htbl3_fx : tbl₃ f x = none := by
+      cases h3 : tbl₃ f x with
+      | none => rfl
+      | some r' =>
+        rcases htbl3_new f x r' h3 with h0 | ⟨_, _, hsf | hsx | hsr⟩
+        · rw [hp_none] at h0; cases h0
+        · exact (hself.1 hsf).elim
+        · exact (hself.2.1 hsx).elim
+        · exact (hself.2.2 hsr).elim
+    let tbl₄ : Term → Term → Option Term :=
+      fun a b => if a = f ∧ b = x then some r else tbl₃ a b
+    have hload : loadRuleHashCons tbl ((f, x), r) = some tbl₄ := by
+      simp only [loadRuleHashCons, hf_val, hx_val, hr_val, tbl₁, tbl₂, tbl₃, htbl3_fx, tbl₄]
+    have hmono4 : ∀ a b r', tbl a b = some r' → tbl₄ a b = some r' := by
+      intro a b r' h
+      have h3 := hr_mono a b r' (hx_mono a b r' (hf_mono a b r' h))
+      dsimp only [tbl₄]
+      by_cases hab : a = f ∧ b = x
+      · rcases hab with ⟨rfl, rfl⟩
+        rw [hp_none] at h; cases h
+      · rw [ite_eq_right hab]; exact h3
+    have hdisj4 : ∀ q ∈ rest, tbl₄ q.1.1 q.1.2 = none := by
+      intro q hq
+      have hfq := hfront q hq
+      have hne : ¬ (q.1.1 = f ∧ q.1.2 = x) := by
+        rintro ⟨h1, h2⟩
+        exact hfq.1 (Prod.ext h1.symm h2.symm)
+      dsimp only [tbl₄]
+      rw [ite_eq_right hne]
+      cases h3 : tbl₃ q.1.1 q.1.2 with
+      | none => rfl
+      | some r' =>
+        rcases htbl3_new q.1.1 q.1.2 r' h3 with h0 | ⟨_, _, hsf | hsx | hsr⟩
+        · rw [hdisj q (List.mem_cons_of_mem _ hq)] at h0; cases h0
+        · exact (hfq.2.2.2.2.1 hsf).elim
+        · exact (hfq.2.2.2.2.2.1 hsx).elim
+        · exact (hfq.2.2.2.2.2.2 hsr).elim
+    have hno4 : ∀ q ∈ rest, ∀ a b r', tbl₄ a b = some r' →
+        (HasSubterm (.app a b) q.1.1 ∨ HasSubterm (.app a b) q.1.2 ∨ HasSubterm (.app a b) q.2) →
+        r' = .app a b := by
+      intro q hq a b r' h hsub
+      have hfq := hfront q hq
+      dsimp only [tbl₄] at h
+      by_cases hab : a = f ∧ b = x
+      · rcases hab with ⟨rfl, rfl⟩
+        rcases hsub with hs1 | hs2 | hs3
+        · exact (hfq.2.1 hs1).elim
+        · exact (hfq.2.2.1 hs2).elim
+        · exact (hfq.2.2.2.1 hs3).elim
+      · rw [ite_eq_right hab] at h
+        rcases htbl3_new a b r' h with h0 | ⟨_, hr', _⟩
+        · exact hno q (List.mem_cons_of_mem _ hq) a b r' h0 hsub
+        · exact hr'
+    obtain ⟨tbl', hrest_load, hrest_mono, hrest_rules, hrest_cls⟩ := ih hdisj4 hno4
+    refine ⟨tbl', ?_, ?_, ?_, ?_⟩
+    · simp only [loadRulesHashConsFrom, hload, hrest_load]
+    · intro a b r' h
+      exact hrest_mono a b r' (hmono4 a b r' h)
+    · intro q hq
+      rcases List.mem_cons.mp hq with rfl | hqr
+      · exact hrest_mono f x r (by simp [tbl₄])
+      · exact hrest_rules q hqr
+    · intro a b r' h
+      rcases hrest_cls a b r' h with h4 | hlook | hid
+      · dsimp only [tbl₄] at h4
+        by_cases hab : a = f ∧ b = x
+        · rcases hab with ⟨rfl, rfl⟩
+          rw [ite_eq_left ⟨rfl, rfl⟩] at h4
+          have hr' := Option.some.inj h4
+          subst hr'
+          exact Or.inr (Or.inl (by simp [rulesLookup]))
+        · rw [ite_eq_right hab] at h4
+          rcases htbl3_new a b r' h4 with h0 | ⟨_, hr', _⟩
+          · exact Or.inl h0
+          · exact Or.inr (Or.inr hr')
+      · by_cases hab : (f, x) = (a, b)
+        · rcases Prod.mk.inj hab with ⟨rfl, rfl⟩
+          have hnone : rest.find? (fun q => decide (q.1 = (f, x))) = none := by
+            rw [List.find?_eq_none]
+            intro q hq hdec
+            exact (hfront q hq).1 (of_decide_eq_true hdec).symm
+          unfold rulesLookup at hlook
+          rw [hnone] at hlook
+          cases hlook
+        · refine Or.inr (Or.inl ?_)
+          unfold rulesLookup at hlook ⊢
+          simp only [List.find?_cons, decide_eq_false hab]
+          exact hlook
+      · exact Or.inr (Or.inr hid)
+
+/-- **Conflict-free, mutation-free hash-consing loader:** any list of rules
+satisfying bidirectional subterm-disjointness (`HashConsSafe`, including
+size-increasing forward shortcuts) loads cleanly in one pass of
+`loadRulesHashCons`: every rule is installed verbatim without collisions, and
+every other occupied table slot is an identity interning `(a, b) ↦ .app a b`. -/
+theorem loadRulesHashCons_of_hashConsSafe (rules : List BinRule) (hsafe : HashConsSafe rules) :
+    ∃ tbl, loadRulesHashCons rules = some tbl ∧
+      (∀ q ∈ rules, tbl q.1.1 q.1.2 = some q.2) ∧
+      (∀ a b r, tbl a b = some r → rulesLookup rules a b = some r ∨ r = .app a b) := by
+  obtain ⟨tbl, hload, _, hrules, hcls⟩ :=
+    loadRulesHashConsFrom_of_hashConsSafe (tbl := fun _ _ => none) rules hsafe
+      (fun _ _ => rfl) (fun _ _ _ _ _ h => by cases h)
+  refine ⟨tbl, hload, hrules, fun a b r h => ?_⟩
+  rcases hcls a b r h with h0 | hlook | hid
+  · cases h0
+  · exact Or.inl hlook
+  · exact Or.inr hid
+
+/-- **Composing base rules with appended shortcuts:** if `base` and `shortcuts`
+are each `HashConsSafe`, have disjoint LHS keys, and are mutually
+subterm-disjoint, then `base ++ shortcuts` is `HashConsSafe` (and hence loads
+cleanly into a hash-consing table in one pass). -/
+theorem hashConsSafe_append {base shortcuts : List BinRule}
+    (hbase : HashConsSafe base) (hshort : HashConsSafe shortcuts)
+    (hcross : ∀ p ∈ base, ∀ q ∈ shortcuts,
+      p.1 ≠ q.1 ∧
+      ¬ HasSubterm (.app p.1.1 p.1.2) q.1.1 ∧
+      ¬ HasSubterm (.app p.1.1 p.1.2) q.1.2 ∧
+      ¬ HasSubterm (.app p.1.1 p.1.2) q.2 ∧
+      ¬ HasSubterm (.app q.1.1 q.1.2) p.1.1 ∧
+      ¬ HasSubterm (.app q.1.1 q.1.2) p.1.2 ∧
+      ¬ HasSubterm (.app q.1.1 q.1.2) p.2) :
+    HashConsSafe (base ++ shortcuts) := by
+  induction hbase with
+  | nil => exact hshort
+  | @cons p rest hself hfront _ ih =>
+    refine .cons hself (fun q hq => ?_) (ih fun r hr => hcross r (List.mem_cons_of_mem _ hr))
+    rcases List.mem_append.mp hq with hqr | hqs
+    · exact hfront q hqr
+    · exact hcross p List.mem_cons_self q hqs
+
+/-- **Premature interning flips the order behavior under hash-consing:** on the
+same two sound `H*` rules `r₁` (size-increasing) and `r₂` (whose LHS occurs in
+`r₁`'s RHS) from `loadRulesSeq_order_matters`, the pure-table order `[r₁, r₂]`
+**fails** under `loadRulesHashCons` (because parsing `r₁`'s RHS interns
+`r₂`'s LHS before `r₂` loads), whereas the reverse order `[r₂, r₁]` succeeds
+(rewriting `r₁`'s RHS on the fly through `r₂`). -/
+theorem loadRulesHashCons_premature_intern_fails :
+    ∃ (r₁ r₂ : BinRule),
+      denoteTerm (.app r₁.1.1 r₁.1.2) = denoteTerm r₁.2 ∧
+      denoteTerm (.app r₂.1.1 r₂.1.2) = denoteTerm r₂.2 ∧
+      termWeight (.app r₁.1.1 r₁.1.2) < termWeight r₁.2 ∧
+      loadRulesHashCons [r₁, r₂] = none ∧
+      ∃ tbl, loadRulesHashCons [r₂, r₁] = some tbl ∧
+        tbl r₂.1.1 r₂.1.2 = some r₂.2 ∧
+        tbl r₁.1.1 r₁.1.2 = some (.app (.app .k .j) .s) := by
+  let r₁ : BinRule := ((.app .k .j, .k), .app (.app .k .j) (.app (.app .k .s) .k))
+  let r₂ : BinRule := ((.app .k .s, .k), .s)
+  have hk : ∀ x y : Behavior, Behavior.app (Behavior.app (denoteTerm .k) x) y = x :=
+    CombinatoryAlgebra.app_k
+  have hs₁ : denoteTerm (.app r₁.1.1 r₁.1.2) = denoteTerm r₁.2 := by
+    change Behavior.app (Behavior.app (denoteTerm .k) (denoteTerm .j)) (denoteTerm .k) =
+      Behavior.app (Behavior.app (denoteTerm .k) (denoteTerm .j))
+        (Behavior.app (Behavior.app (denoteTerm .k) (denoteTerm .s)) (denoteTerm .k))
+    rw [hk, hk]
+  have hs₂ : denoteTerm (.app r₂.1.1 r₂.1.2) = denoteTerm r₂.2 :=
+    hk (denoteTerm .s) (denoteTerm .k)
+  have hwt : termWeight (.app r₁.1.1 r₁.1.2) < termWeight r₁.2 := by decide
+  have hfail : loadRulesHashCons [r₁, r₂] = none := by
+    simp [loadRulesHashCons, loadRulesHashConsFrom, loadRuleHashCons, internBottomUp, r₁, r₂]
+  have hok :
+      ∃ tbl, loadRulesHashCons [r₂, r₁] = some tbl ∧
+        tbl r₂.1.1 r₂.1.2 = some r₂.2 ∧
+        tbl r₁.1.1 r₁.1.2 = some (.app (.app .k .j) .s) := by
+    simp [loadRulesHashCons, loadRulesHashConsFrom, loadRuleHashCons, internBottomUp, r₁, r₂]
+  exact ⟨r₁, r₂, hs₁, hs₂, hwt, hfail, hok⟩
 
 end Hstar.EGraph

@@ -32187,6 +32187,61 @@ info: 'Hstar.EGraph.loadRulesSeq_order_matters' depends on axioms: [propext, Quo
 #guard_msgs in
 #print axioms Hstar.EGraph.loadRulesSeq_order_matters
 /--
+info: Hstar.EGraph.loadRulesHashCons_of_hashConsSafe : ∀ (rules : List Hstar.EGraph.BinRule),
+  Hstar.EGraph.HashConsSafe rules →
+    ∃ tbl,
+      Hstar.EGraph.loadRulesHashCons rules = some tbl ∧
+        (∀ q ∈ rules, tbl q.1.1 q.1.2 = some q.2) ∧
+          ∀ (a b r : Hstar.Term), tbl a b = some r → Hstar.EGraph.rulesLookup rules a b = some r ∨ r = a.app b
+-/
+#guard_msgs in
+#check @Hstar.EGraph.loadRulesHashCons_of_hashConsSafe
+/--
+info: 'Hstar.EGraph.loadRulesHashCons_of_hashConsSafe' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.loadRulesHashCons_of_hashConsSafe
+/--
+info: @Hstar.EGraph.hashConsSafe_append : ∀ {base shortcuts : List Hstar.EGraph.BinRule},
+  Hstar.EGraph.HashConsSafe base →
+    Hstar.EGraph.HashConsSafe shortcuts →
+      (∀ p ∈ base,
+          ∀ q ∈ shortcuts,
+            p.1 ≠ q.1 ∧
+              ¬Hstar.EGraph.HasSubterm (p.1.1.app p.1.2) q.1.1 ∧
+                ¬Hstar.EGraph.HasSubterm (p.1.1.app p.1.2) q.1.2 ∧
+                  ¬Hstar.EGraph.HasSubterm (p.1.1.app p.1.2) q.2 ∧
+                    ¬Hstar.EGraph.HasSubterm (q.1.1.app q.1.2) p.1.1 ∧
+                      ¬Hstar.EGraph.HasSubterm (q.1.1.app q.1.2) p.1.2 ∧
+                        ¬Hstar.EGraph.HasSubterm (q.1.1.app q.1.2) p.2) →
+        Hstar.EGraph.HashConsSafe (base ++ shortcuts)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.hashConsSafe_append
+/--
+info: 'Hstar.EGraph.hashConsSafe_append' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.hashConsSafe_append
+/--
+info: Hstar.EGraph.loadRulesHashCons_premature_intern_fails : ∃ r₁ r₂,
+  Hstar.EGraph.denoteTerm (r₁.1.1.app r₁.1.2) = Hstar.EGraph.denoteTerm r₁.2 ∧
+    Hstar.EGraph.denoteTerm (r₂.1.1.app r₂.1.2) = Hstar.EGraph.denoteTerm r₂.2 ∧
+      Hstar.EGraph.termWeight (r₁.1.1.app r₁.1.2) < Hstar.EGraph.termWeight r₁.2 ∧
+        Hstar.EGraph.loadRulesHashCons [r₁, r₂] = none ∧
+          ∃ tbl,
+            Hstar.EGraph.loadRulesHashCons [r₂, r₁] = some tbl ∧
+              tbl r₂.1.1 r₂.1.2 = some r₂.2 ∧
+                tbl r₁.1.1 r₁.1.2 = some ((Hstar.Term.k.app Hstar.Term.j).app Hstar.Term.s)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.loadRulesHashCons_premature_intern_fails
+/--
+info: 'Hstar.EGraph.loadRulesHashCons_premature_intern_fails' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.loadRulesHashCons_premature_intern_fails
+/--
 info: Hstar.EGraph.denoteJoin_pruneSubsumed : ∀ (O : Hstar.EGraph.SubsumptionOracle) (S : Finset Hstar.Term),
   Hstar.EGraph.denoteJoin (Hstar.EGraph.pruneSubsumed O S) = Hstar.EGraph.denoteJoin S
 -/

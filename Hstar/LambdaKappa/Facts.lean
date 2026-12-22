@@ -20,7 +20,10 @@ Main results:
   rename-stable (`RenameStableFacts`) and commute with renaming/shifting
   (`EagerBuildWithFacts.rename`, `EagerBuildWithFacts.shift`).
 - Open-fact counterexample (`open_fact_breaks_shift_commutation`): a sound open
-  fact fires at index `0` and fails to fire after shifting to index `1`.
+  fact fires at index `0` and fails to fire after shifting to index `1`. Note
+  that `EagerBuildWithFacts.sound` still holds for arbitrary sound open fact
+  tables, so open shrinking facts remain denotationally sound when retained for
+  table compression (only syntactic shift commutation requires closure).
 - Termination counterexample (`sound_closed_fact_breaks_termination`): a sound
   closed expanding fact breaks `EagerBuildWithFacts` termination on a join-free
   closed input under `atomsOnly`.
