@@ -29810,3 +29810,120 @@ info: 'Hstar.Pomagma.GenericTypes.comp_semi_cb_eq_unit' depends on axioms: [prop
 #guard_msgs in
 #print axioms Hstar.Pomagma.GenericTypes.comp_semi_cb_eq_unit
 end
+
+/-! ## Extensional E-graph atlas -/
+
+/--
+info: @Hstar.EGraph.Derives.sound : ∀ {F : Set (Hstar.Term × Hstar.Term)},
+  (∀ p ∈ F, Hstar.EGraph.denoteTerm p.1 ≤ Hstar.EGraph.denoteTerm p.2) →
+    ∀ {u v : Hstar.Term}, Hstar.EGraph.Derives F u v → Hstar.EGraph.denoteTerm u ≤ Hstar.EGraph.denoteTerm v
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Derives.sound
+/--
+info: 'Hstar.EGraph.Derives.sound' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Derives.sound
+/--
+info: @Hstar.EGraph.Derives.idemp : ∀ {F : Set (Hstar.Term × Hstar.Term)} {u v : Hstar.Term},
+  Hstar.EGraph.Derives {p | Hstar.EGraph.Derives F p.1 p.2} u v → Hstar.EGraph.Derives F u v
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Derives.idemp
+/--
+info: 'Hstar.EGraph.Derives.idemp' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Derives.idemp
+/--
+info: Hstar.EGraph.Atlas.merge_assoc : ∀ (A B C : Hstar.EGraph.Atlas), (A.merge B).merge C = A.merge (B.merge C)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Atlas.merge_assoc
+/--
+info: 'Hstar.EGraph.Atlas.merge_assoc' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Atlas.merge_assoc
+/--
+info: Hstar.EGraph.Atlas.merge_comm : ∀ (A B : Hstar.EGraph.Atlas), A.merge B = B.merge A
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Atlas.merge_comm
+/--
+info: 'Hstar.EGraph.Atlas.merge_comm' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Atlas.merge_comm
+/--
+info: Hstar.EGraph.Atlas.merge_idem : ∀ (A : Hstar.EGraph.Atlas), A.merge A = A
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Atlas.merge_idem
+/--
+info: 'Hstar.EGraph.Atlas.merge_idem' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Atlas.merge_idem
+/--
+info: Hstar.EGraph.Atlas.consistent : ∀ (A : Hstar.EGraph.Atlas), Disjoint A.PosClosure A.neg
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Atlas.consistent
+/--
+info: 'Hstar.EGraph.Atlas.consistent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Atlas.consistent
+/--
+info: @Hstar.EGraph.Atlas.mergeList_resolves_of_mem : ∀ {ws : List Hstar.EGraph.Atlas} {A : Hstar.EGraph.Atlas},
+  A ∈ ws → A.Resolves ⊆ (Hstar.EGraph.Atlas.mergeList ws).Resolves
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Atlas.mergeList_resolves_of_mem
+/--
+info: 'Hstar.EGraph.Atlas.mergeList_resolves_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Atlas.mergeList_resolves_of_mem
+/--
+info: Hstar.EGraph.Atlas.merge_synergy : ∀ (A B : Hstar.EGraph.Atlas) {u v w : Hstar.Term},
+  Hstar.EGraph.Derives A.pos u v →
+    Hstar.EGraph.Derives B.pos v w →
+      Hstar.EGraph.Derives (A.merge B).pos u w ∧
+        ∀ (f : Hstar.Term), Hstar.EGraph.Derives (A.merge B).pos (f.app u) (f.app w)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Atlas.merge_synergy
+/--
+info: 'Hstar.EGraph.Atlas.merge_synergy' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Atlas.merge_synergy
+/--
+info: @Hstar.EGraph.hybridRunCost_eq : ∀ {Q : Type u_1} {C : Type u_2} [inst : DecidableEq C] (equiv : Q → C)
+  (cached₀ : Finset C) (c_hit W_miss : ℝ) (qs : List Q),
+  Hstar.EGraph.hybridRunCost equiv cached₀ c_hit W_miss qs =
+    ↑qs.length * c_hit + ↑((List.map equiv qs).toFinset \ cached₀).card * W_miss
+-/
+#guard_msgs in
+#check @Hstar.EGraph.hybridRunCost_eq
+/--
+info: 'Hstar.EGraph.hybridRunCost_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.hybridRunCost_eq
+/--
+info: @Hstar.EGraph.hybrid_beats_online_iff : ∀ {Q : Type u_1} {C : Type u_2} [inst : DecidableEq C] (equiv : Q → C)
+  (cached₀ : Finset C) (W_bulk c_hit W_miss : ℝ) (qs : List Q),
+  W_bulk + Hstar.EGraph.hybridRunCost equiv cached₀ c_hit W_miss qs < ↑qs.length * W_miss ↔
+    W_bulk + ↑qs.length * c_hit < (↑qs.length - ↑((List.map equiv qs).toFinset \ cached₀).card) * W_miss
+-/
+#guard_msgs in
+#check @Hstar.EGraph.hybrid_beats_online_iff
+/--
+info: 'Hstar.EGraph.hybrid_beats_online_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.hybrid_beats_online_iff

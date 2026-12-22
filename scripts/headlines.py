@@ -2200,6 +2200,18 @@ SECTIONS = [
         "Hstar.Pomagma.GenericTypes.comp_semi_eq_intersection",
         "Hstar.Pomagma.GenericTypes.comp_semi_cb_eq_unit",
     ]),
+    ("Extensional E-graph atlas", [
+        "Hstar.EGraph.Derives.sound",
+        "Hstar.EGraph.Derives.idemp",
+        "Hstar.EGraph.Atlas.merge_assoc",
+        "Hstar.EGraph.Atlas.merge_comm",
+        "Hstar.EGraph.Atlas.merge_idem",
+        "Hstar.EGraph.Atlas.consistent",
+        "Hstar.EGraph.Atlas.mergeList_resolves_of_mem",
+        "Hstar.EGraph.Atlas.merge_synergy",
+        "Hstar.EGraph.hybridRunCost_eq",
+        "Hstar.EGraph.hybrid_beats_online_iff",
+    ]),
 ]
 
 HEADER = """module

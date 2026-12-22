@@ -261,6 +261,7 @@ public import Hstar.SystemF
 public import Hstar.SystemF.PairTypes
 public import Hstar.SystemF.Substitution
 public import Hstar.Div
+public import Hstar.EGraph.Atlas
 public import Hstar.Eta.Compare
 public import Hstar.Eta.CutNormal
 public import Hstar.Eta.Cuts
