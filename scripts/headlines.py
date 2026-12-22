@@ -2221,6 +2221,13 @@ SECTIONS = [
         "Hstar.EGraph.quotient_levinSearch_factorial_speedup",
         "Hstar.EGraph.congruence_amplification_exp",
         "Hstar.EGraph.congruence_amplification_extensional_concrete",
+        "Hstar.EGraph.rawShell_card",
+        "Hstar.EGraph.rawShell_card_lower",
+        "Hstar.EGraph.totalBuildWork_le_of_exp",
+        "Hstar.EGraph.toKFree_denote",
+        "Hstar.EGraph.kFreeShell_card_le",
+        "Hstar.EGraph.bottomUp_kFree_single_build_speedup",
+        "Hstar.EGraph.quotient_shell_card_le_real",
     ]),
 ]
 

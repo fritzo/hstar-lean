@@ -30099,3 +30099,81 @@ info: 'Hstar.EGraph.congruence_amplification_extensional_concrete' depends on ax
 -/
 #guard_msgs in
 #print axioms Hstar.EGraph.congruence_amplification_extensional_concrete
+/--
+info: Hstar.EGraph.rawShell_card : ∀ (n : ℕ), (Hstar.EGraph.rawShell n).card = catalan n * 3 ^ (n + 1)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.rawShell_card
+/--
+info: 'Hstar.EGraph.rawShell_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.rawShell_card
+/--
+info: Hstar.EGraph.rawShell_card_lower : ∀ (n : ℕ), 3 * 12 ^ n ≤ (n + 1) * (2 * n + 1) * (Hstar.EGraph.rawShell n).card
+-/
+#guard_msgs in
+#check @Hstar.EGraph.rawShell_card_lower
+/--
+info: 'Hstar.EGraph.rawShell_card_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.rawShell_card_lower
+/--
+info: @Hstar.EGraph.totalBuildWork_le_of_exp : ∀ {N : ℕ → ℕ} {C b : ℝ},
+  0 ≤ C →
+    1 ≤ b →
+      ∀ {L : ℕ}, (∀ k ≤ L, ↑(N k) ≤ C * b ^ k) → ↑(Hstar.EGraph.totalBuildWork N L) ≤ ↑(N 0) + C ^ 2 * ↑L ^ 2 * b ^ L
+-/
+#guard_msgs in
+#check @Hstar.EGraph.totalBuildWork_le_of_exp
+/--
+info: 'Hstar.EGraph.totalBuildWork_le_of_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.totalBuildWork_le_of_exp
+/--
+info: Hstar.EGraph.toKFree_denote : ∀ (t : Hstar.Term), Hstar.Algebra.denote (Hstar.EGraph.toKFree t) = Hstar.Algebra.denote t
+-/
+#guard_msgs in
+#check @Hstar.EGraph.toKFree_denote
+/--
+info: 'Hstar.EGraph.toKFree_denote' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.toKFree_denote
+/--
+info: Hstar.EGraph.kFreeShell_card_le : ∀ (n : ℕ), ↑(Hstar.EGraph.kFreeShell n).card ≤ 11 / 2 * 11 ^ n
+-/
+#guard_msgs in
+#check @Hstar.EGraph.kFreeShell_card_le
+/--
+info: 'Hstar.EGraph.kFreeShell_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.kFreeShell_card_le
+/--
+info: Hstar.EGraph.bottomUp_kFree_single_build_speedup : ∀ (L : ℕ),
+  ↑(Hstar.EGraph.totalBuildWork (fun k => (Hstar.EGraph.kFreeShell k).card) L) ≤ 3 + 121 / 4 * ↑L ^ 2 * 11 ^ L ∧
+    3 * 12 ^ L ≤ ↑(L + 1) * ↑(2 * L + 1) * ↑(Hstar.EGraph.rawShell L).card
+-/
+#guard_msgs in
+#check @Hstar.EGraph.bottomUp_kFree_single_build_speedup
+/--
+info: 'Hstar.EGraph.bottomUp_kFree_single_build_speedup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.bottomUp_kFree_single_build_speedup
+/--
+info: Hstar.EGraph.quotient_shell_card_le_real : ∀ (n : ℕ),
+  ↑{c ∈ Finset.image (fun t => Hstar.Algebra.denote t) (Hstar.EGraph.rawShell n) |
+          ∀ m < n, c ∉ Finset.image (fun t => Hstar.Algebra.denote t) (Hstar.EGraph.rawShell m)}.card ≤
+    11 / 2 * 11 ^ n
+-/
+#guard_msgs in
+#check @Hstar.EGraph.quotient_shell_card_le_real
+/--
+info: 'Hstar.EGraph.quotient_shell_card_le_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.quotient_shell_card_le_real
