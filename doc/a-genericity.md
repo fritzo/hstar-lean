@@ -74,44 +74,105 @@ distinction between agreement on a comparison and equality of a value.
 No fixed finite pool suffices for all callbacks. The threshold depends
 on the requested observations.
 
-## Consequences to package as lemmas
+## Transfer laws
 
-**Finite simultaneous success.** For each of finitely many callbacks
+[Transfer](../Hstar/A/Transfer.lean) works in the same namespace.
+
+**Exchange.** `aBind_exchange` proves
+
+```text
+A (λr s. A (λt u. F r s t u)) = A (λt u. A (λr s. F r s t u)).
+```
+
+Compare both sides with an arbitrary upper bound. Applying the head
+rule twice leaves two independent universal quantifiers over admissible
+pairs. This argument allows the body to use all four variables freely.
+It gives no license to identify the two pairs.
+
+**Finite simultaneous success.** `aBind_shared_trace` packages this rule. For each of finitely many callbacks
 and stacks, suppose some admissible instance converges on that stack.
 The witnesses may differ. By the head rule each observation succeeds
 on A, hence eventually on every P(b). One sufficiently late exact pair
 works for all of them. Any subsequence whose budgets tend to infinity
 retains this property. No monotonicity in width is required.
 
-**Testing logic.** Suppose each f[p] and g[p] lies in {BOT,I,TOP}.
-For the parallel conjunction of [tests](test-degrees.md) this predicts
+**Pointwise sharing.** Suppose that for each x the sampled values
+f[P(b)] x lie in a finite set, and likewise for g. The sets can depend
+on x. If a callback k satisfies
+
+```text
+k[P(b)] x = op (f[P(b)] x) (g[P(b)] x)
+```
+
+for every b and x, then `aBind_pointwise_share` gives
+
+```text
+(A k) x = op ((A f) x) ((A g) x).
+```
+
+Fix x. Both arguments eventually stabilize, so the sampled left side
+eventually equals the proposed answer z. By
+`samplePair_eventually_apply_le`, comparison with z eventually agrees
+with comparison of (A k) x against z. This gives the upper bound.
+Any sample attaining z supplies the lower bound. We need no monotonicity
+of op. Existence of a behavior k implementing the sample equation is
+a real restriction, especially for discontinuous operations.
+
+**Testing logic.** When the sampled f and g are [tests](testing-logic.md),
+each result at x is in {BOT,I,TOP}. Thus `aBind_testAnd` proves
 
 ```text
 (A f) AND (A g) = A (λr s. (f r s) AND (g r s)).
 ```
 
-Apply the finite-image lemma twice, intersect the tails and use
-monotonicity. The same argument works for any fixed finite number of
-finite-valued arguments. Take care with the word “pass”. A passing
-instance can coexist with an error, which wins in the join. Positive
-convergence and passing exactly are different predicates.
+The same pair suffices for both tests at a given input. The proof
+never requires a pair realizing the two entire functions. A passing
+instance can coexist with an error, which wins in the join.
 
-**Closure transfer.** Write C = A g and G(p) = g[p]. Suppose all exact
-G(p) are closures and for each x the sampled G(P(b)) x have finite
-image as b varies. Extensivity follows from any one exact instance.
-Apply finite-image attainment to the callbacks evaluated at x and C x.
-For one common p we get
+**Closure transfer.** Write C = A g and G_b = g[P(b)]. Assume every
+G_b is a closure. Then `isClosure_aBind_of_frequently` requires only
+that for each x, arbitrarily late budgets satisfy G_b x = C x.
+Extensivity follows from G_0 ≤ C. For idempotence, pick such a budget
+late enough for the comparison G_b (C x) ≤ C x to agree with
+C (C x) ≤ C x. The sampled comparison holds because
 
 ```text
-C (C x) = G(p) (C x) = G(p) (G(p) x) = G(p) x = C x.
+G_b (C x) = G_b (G_b x) = G_b x = C x.
 ```
 
-This would give a sufficient [closure criterion](a-generator-closure.md)
-without comparing different instances under composition. The finite set
-may depend on x. Compare [prenex attainment](../Hstar/Hereditary/PrenexClosure.lean),
+In particular `isClosure_aBind_of_pointwise_finite` applies when
+{G_b x | b : Nat} is finite for each x. This gives a sufficient
+[closure criterion](a-generator-closure.md) without mixed absorption.
+Compare [prenex attainment](../Hstar/Hereditary/PrenexClosure.lean),
 which fixes a source weight bound and attains whole results even when
-the output type has infinite range. Neither argument immediately replaces
-the other.
+the output type has infinite range.
+
+## A join of closures can fail idempotence
+
+[The counterexample](../Hstar/Counterexamples/AClosureTransfer.lean)
+uses the finite SKJ term `Term.duplicateClosure`. With p = ⟨r,s⟩, set
+
+```text
+G(p) = V (λy. let z = p ⊔ y K in ⟨z,z⟩)
+C    = A (λr s. G(⟨r,s⟩))
+D    = A (λr s. ⟨⟨r,s⟩,⟨r,s⟩⟩).
+```
+
+1. Every G(p) is a closure by construction, even without admissibility
+   (`duplicateClosure_instance`).
+2. G(p) BOT is exactly ⟨p,p⟩. The first step requires at least this
+   much and the result is already fixed. Hence C BOT = D
+   (`duplicateClosure_bot`).
+3. D K recovers A. Thus every G(p) D contains at least ⟨A,A⟩.
+   But D is strictly below ⟨A,A⟩ by the cross-component test below.
+   Hence C (C BOT) is strictly above C BOT
+   (`not_isClosure_aBind_duplicateClosure`).
+
+This rules out unconditional transfer even for generators with an
+explicit outer V. It leaves room for sufficient conditions weaker than
+pointwise attainment. The failure at BOT is already visible in the
+first output. A sample preserving that whole output would have to
+represent A in its first field.
 
 ## Where sharing fails
 
@@ -126,15 +187,23 @@ boundary. One unrestricted payload lets the callback store the pair and
 the consumer recover it. Even one comparison may then require multiple
 instances. All-nullary signatures have finite range and admit fusion.
 
-## Directions for investigation
+## The topology of observations
 
-**Topology.** Give admissible pairs the topology generated by positive
-callback observations, one callback and finite stack per subbasic open.
-Finite simultaneous success implies that every finite intersection of
-nonempty opens is nonempty. This makes the space irreducible. For each
-point the [width probe](../Hstar/Polynomial/FiniteWitness.lean) supplies
-a nonempty open missing it. Thus the whole space has no generic point
-and is not sober. These are mathematical deductions awaiting Lean proofs.
+[Topology](../Hstar/A/Topology.lean) equips `ObservedPair` with the
+topology generated by sets of admissible pairs on which a callback
+succeeds on a given stack. `ObservedPair.tendsto_sample` proves that
+one sequence converges to every point. Every nonempty open therefore
+contains a tail of the samples, so two nonempty opens intersect
+(`ObservedPair.irreducible`).
+
+A generic point for the whole space would belong to every nonempty
+open. Its callback results would contain every trace of A. Apply the
+[width probe](../Hstar/Polynomial/FiniteWitness.lean) to that singleton.
+At some width A returns TOP while the point returns BOT, a contradiction
+(`ObservedPair.not_generic`). Thus even existence of generic points for
+all irreducible closed sets fails (`ObservedPair.not_quasiSober`).
+
+## Directions for investigation
 
 **Generic pair conjecture.** Sobrification adds a point for the entire
 irreducible space. Does satisfaction at that point characterize the
@@ -159,7 +228,10 @@ typed programs? No parametricity theorem is claimed here.
 ## Review
 
 ```sh
-lake build Hstar.A.Fusion
+lake build Hstar.A.Fusion Hstar.A.Transfer Hstar.A.Topology Hstar.Counterexamples.AClosureTransfer
+LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.Counterexamples.AClosureTransfer
+LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.A.Transfer
+LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.A.Topology
 LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.A.Fusion
 lake test
 ```

@@ -41,14 +41,16 @@ absorption, so either certificate plus additivity of the cast implies
 closure. The source-facing Lean declarations are in
 [`Pomagma/GenericTypes.lean`](../Hstar/Pomagma/GenericTypes.lean).
 
-## A proposed alternative for finite images
+## An alternative using pointwise attainment
 
-If all exact instances are closures and their sampled outputs at each
-fixed input form a finite set, simultaneous attainment at x and (A g) x
-would reduce idempotence to a single instance. See the
-[closure transfer argument](a-genericity.md#consequences-to-package-as-lemmas).
-The general criterion above remains necessary for cases where this
-argument does not apply.
+If the canonical samples are closures and their outputs at each fixed
+input form a finite set, `Behavior.isClosure_aBind_of_pointwise_finite`
+proves that A g is a closure. Even arbitrarily late attainment at each
+input suffices by `Behavior.isClosure_aBind_of_frequently`. See the
+[closure transfer argument](a-genericity.md#transfer-laws).
+The width criterion above also covers cases without attainment.
+The [duplicated pair counterexample](a-genericity.md#a-join-of-closures-can-fail-idempotence)
+shows that closure of every individual instance alone is insufficient.
 
 ## Why finite joins matter
 

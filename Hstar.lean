@@ -4,6 +4,8 @@ public import Hstar.A.Applications
 public import Hstar.A.Basis
 public import Hstar.A.Eventual
 public import Hstar.A.Fusion
+public import Hstar.A.Topology
+public import Hstar.A.Transfer
 public import Hstar.A.Trial
 public import Hstar.A.BindBoxes
 public import Hstar.A.BindFieldBoxes
@@ -156,6 +158,7 @@ public import Hstar.ContinuationPairs
 public import Hstar.ConvergenceRE
 public import Hstar.ConvergenceUndecidable
 public import Hstar.CostDemand
+public import Hstar.Counterexamples.AClosureTransfer
 public import Hstar.Counterexamples.AFixIndependence
 public import Hstar.Counterexamples.AGeneratorComposition
 public import Hstar.Counterexamples.ALeastnessEnlargement

@@ -6,14 +6,13 @@ Never change these directions.
 
 ## Genericity of A
 
-See [genericity of A](a-genericity.md) for the hypotheses and proof sketches.
+See [genericity of A](a-genericity.md) for checked results.
 
-* Package simultaneous positive stack observations with one exact witness.
-* Prove the three-valued conjunction law and the pointwise finite-image
-  closure criterion using simultaneous attainment.
-* Formalize irreducibility and failure of sobriety for the topology of
-  positive callback observations. Compare the resulting generic point
-  with the operational semantics of one live pair.
+* Find a sufficient condition for closure transfer covering infinite
+  sampled images without attainment. It must exclude the duplicated
+  pair counterexample in `Hstar.Counterexamples.AClosureTransfer`.
+* Compare the generic point in the sobrification of the admissible
+  pair space with the operational semantics of one live pair.
 
 ## A simpler recursive definition of A
 

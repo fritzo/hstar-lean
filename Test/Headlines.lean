@@ -344,6 +344,186 @@ info: 'Hstar.Observation.Behavior.aBind_finite_share' depends on axioms: [propex
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.aBind_finite_share
 /--
+info: Hstar.Observation.Behavior.aBind_exchange : ∀ (f g k l : Hstar.Observation.Behavior),
+  (∀ (r s : Hstar.Observation.Behavior),
+      (k.app r).app s = Hstar.Observation.Behavior.aConstructor.app ((f.app r).app s)) →
+    (∀ (t u : Hstar.Observation.Behavior),
+        (l.app t).app u = Hstar.Observation.Behavior.aConstructor.app ((g.app t).app u)) →
+      (∀ (r s t u : Hstar.Observation.Behavior), (((f.app r).app s).app t).app u = (((g.app t).app u).app r).app s) →
+        Hstar.Observation.Behavior.aConstructor.app k = Hstar.Observation.Behavior.aConstructor.app l
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aBind_exchange
+/--
+info: 'Hstar.Observation.Behavior.aBind_exchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aBind_exchange
+/--
+info: Hstar.Observation.Behavior.aBind_shared_trace : ∀
+  (qs : Finset (Hstar.Observation.Behavior × List Hstar.Observation.Code)),
+  (∀ q ∈ qs, q.2 ∈ (Hstar.Observation.Behavior.aConstructor.app q.1).traces) →
+    ∃ r s,
+      Hstar.Algebra.comp r s = Hstar.Algebra.denote Hstar.Term.identity ∧ ∀ q ∈ qs, q.2 ∈ ((q.1.app r).app s).traces
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aBind_shared_trace
+/--
+info: 'Hstar.Observation.Behavior.aBind_shared_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aBind_shared_trace
+/--
+info: Hstar.Observation.Behavior.isClosure_aBind_of_frequently : ∀ (f : Hstar.Observation.Behavior),
+  (∀ (b : ℕ), Hstar.TypeConstruction.IsClosure ((Hstar.Observation.Behavior.samplePair b).app f)) →
+    (∀ (x : Hstar.Observation.Behavior),
+        ∃ᶠ (b : ℕ) in Filter.atTop,
+          ((Hstar.Observation.Behavior.samplePair b).app f).app x =
+            (Hstar.Observation.Behavior.aConstructor.app f).app x) →
+      Hstar.TypeConstruction.IsClosure (Hstar.Observation.Behavior.aConstructor.app f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.isClosure_aBind_of_frequently
+/--
+info: 'Hstar.Observation.Behavior.isClosure_aBind_of_frequently' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.isClosure_aBind_of_frequently
+/--
+info: Hstar.Observation.Behavior.isClosure_aBind_of_pointwise_finite : ∀ (f : Hstar.Observation.Behavior),
+  (∀ (b : ℕ), Hstar.TypeConstruction.IsClosure ((Hstar.Observation.Behavior.samplePair b).app f)) →
+    (∀ (x : Hstar.Observation.Behavior),
+        ∃ ys, ∀ (b : ℕ), ((Hstar.Observation.Behavior.samplePair b).app f).app x ∈ ys) →
+      Hstar.TypeConstruction.IsClosure (Hstar.Observation.Behavior.aConstructor.app f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.isClosure_aBind_of_pointwise_finite
+/--
+info: 'Hstar.Observation.Behavior.isClosure_aBind_of_pointwise_finite' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.isClosure_aBind_of_pointwise_finite
+/--
+info: Hstar.Observation.Behavior.aBind_pointwise_share : ∀ (f g k : Hstar.Observation.Behavior)
+  (op : Hstar.Observation.Behavior → Hstar.Observation.Behavior → Hstar.Observation.Behavior),
+  (∀ (x : Hstar.Observation.Behavior), ∃ ys, ∀ (b : ℕ), ((Hstar.Observation.Behavior.samplePair b).app f).app x ∈ ys) →
+    (∀ (x : Hstar.Observation.Behavior),
+        ∃ ys, ∀ (b : ℕ), ((Hstar.Observation.Behavior.samplePair b).app g).app x ∈ ys) →
+      (∀ (b : ℕ) (x : Hstar.Observation.Behavior),
+          ((Hstar.Observation.Behavior.samplePair b).app k).app x =
+            op (((Hstar.Observation.Behavior.samplePair b).app f).app x)
+              (((Hstar.Observation.Behavior.samplePair b).app g).app x)) →
+        ∀ (x : Hstar.Observation.Behavior),
+          (Hstar.Observation.Behavior.aConstructor.app k).app x =
+            op ((Hstar.Observation.Behavior.aConstructor.app f).app x)
+              ((Hstar.Observation.Behavior.aConstructor.app g).app x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aBind_pointwise_share
+/--
+info: 'Hstar.Observation.Behavior.aBind_pointwise_share' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aBind_pointwise_share
+/--
+info: Hstar.Observation.Behavior.aBind_testAnd : ∀ (f g k : Hstar.Observation.Behavior),
+  (∀ (b : ℕ), Hstar.TestingLogic.IsTest ((Hstar.Observation.Behavior.samplePair b).app f)) →
+    (∀ (b : ℕ), Hstar.TestingLogic.IsTest ((Hstar.Observation.Behavior.samplePair b).app g)) →
+      (∀ (r s : Hstar.Observation.Behavior),
+          (k.app r).app s = Hstar.TestingLogic.testAnd ((f.app r).app s) ((g.app r).app s)) →
+        Hstar.Observation.Behavior.aConstructor.app k =
+          Hstar.TestingLogic.testAnd (Hstar.Observation.Behavior.aConstructor.app f)
+            (Hstar.Observation.Behavior.aConstructor.app g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.aBind_testAnd
+/--
+info: 'Hstar.Observation.Behavior.aBind_testAnd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.aBind_testAnd
+/--
+info: Hstar.Observation.Behavior.ObservedPair.tendsto_sample : ∀ (p : Hstar.Observation.Behavior.ObservedPair),
+  Filter.Tendsto Hstar.Observation.Behavior.ObservedPair.sample Filter.atTop (nhds p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.ObservedPair.tendsto_sample
+/--
+info: 'Hstar.Observation.Behavior.ObservedPair.tendsto_sample' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.ObservedPair.tendsto_sample
+/--
+info: Hstar.Observation.Behavior.ObservedPair.irreducible : IsIrreducible Set.univ
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.ObservedPair.irreducible
+/--
+info: 'Hstar.Observation.Behavior.ObservedPair.irreducible' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.ObservedPair.irreducible
+/--
+info: Hstar.Observation.Behavior.ObservedPair.not_generic : ∀ (p : Hstar.Observation.Behavior.ObservedPair),
+  ¬IsGenericPoint p Set.univ
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.ObservedPair.not_generic
+/--
+info: 'Hstar.Observation.Behavior.ObservedPair.not_generic' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.ObservedPair.not_generic
+/--
+info: Hstar.Observation.Behavior.ObservedPair.not_quasiSober : ¬QuasiSober Hstar.Observation.Behavior.ObservedPair
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.ObservedPair.not_quasiSober
+/--
+info: 'Hstar.Observation.Behavior.ObservedPair.not_quasiSober' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.ObservedPair.not_quasiSober
+/--
+info: Hstar.Observation.Behavior.duplicateClosure_instance : ∀ (r s : Hstar.Observation.Behavior),
+  Hstar.TypeConstruction.IsClosure (((Hstar.Algebra.denote Hstar.Term.duplicateClosure).app r).app s)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.duplicateClosure_instance
+/--
+info: 'Hstar.Observation.Behavior.duplicateClosure_instance' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.duplicateClosure_instance
+/--
+info: Hstar.Observation.Behavior.duplicateClosure_bot : (Hstar.Observation.Behavior.aConstructor.app
+        (Hstar.Algebra.denote Hstar.Term.duplicateClosure)).app
+    ⊥ =
+  Hstar.Observation.Behavior.aConstructor.app (Hstar.Algebra.denote Hstar.Term.duplicateBoundPair)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.duplicateClosure_bot
+/--
+info: 'Hstar.Observation.Behavior.duplicateClosure_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.duplicateClosure_bot
+/--
+info: Hstar.Observation.Behavior.not_isClosure_aBind_duplicateClosure : ¬Hstar.TypeConstruction.IsClosure
+    (Hstar.Observation.Behavior.aConstructor.app (Hstar.Algebra.denote Hstar.Term.duplicateClosure))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.not_isClosure_aBind_duplicateClosure
+/--
+info: 'Hstar.Observation.Behavior.not_isClosure_aBind_duplicateClosure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.not_isClosure_aBind_duplicateClosure
+/--
 info: Hstar.ATrial.count_apply : ∀ (n : ℕ) (f x : Hstar.Observation.Behavior),
   ((Hstar.Algebra.denote (Hstar.ATrial.count n)).app f).app x = f.app^[n] x
 -/
