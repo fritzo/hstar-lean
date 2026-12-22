@@ -12,7 +12,9 @@ meaning its retraction composed with its section equals identity.
 There is no typing assumption on the callback.
 
 See [genericity of A](a-genericity.md) for the resulting nonlinear fusion
-and sharing equations.
+and sharing equations. [Lowering A](a-lowering.md) gives stopping
+certificates and proves that no total computable trial width bound
+works even for a fixed two-valued observation.
 
 ## A sequence to try
 

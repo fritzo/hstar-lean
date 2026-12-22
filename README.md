@@ -66,6 +66,9 @@ commute with A and when two binders can share one exact pair.
 [Finite closures](doc/finite-closures.md) give exact maximum instances of A
 and bounded SKJ implementations of intersection, including higher-order bounds.
 
+[Lowering A](doc/a-lowering.md) gives direct elimination rules, finite
+stopping certificates and limits on computable depth and width bounds.
+
 [Lowering intersection](doc/intersection-lowering.md) compiles certified
 higher-order intersections to SKJ using binary iteration.
 

@@ -6,8 +6,9 @@ that this range is finite. The Lean names below are in
 `Hstar.Pomagma.Completed`.
 
 Two uses of finiteness have different computational consequences. For A,
-a whole result may already occur at a single exact pair, with no known
-bound on its width. For P, an upper bound on the number of strict
+a whole result may already occur at a single exact pair. There is
+[no total computable trial width bound](a-lowering.md#why-no-universal-budget-works)
+for arbitrary callbacks. For P, an upper bound on the number of strict
 increases gives a fixed amount of syntax to generate.
 
 The [lowering pass](intersection-lowering.md) propagates these bounds

@@ -6,6 +6,12 @@ public import Hstar.A.Eventual
 public import Hstar.A.Fusion
 public import Hstar.A.Topology
 public import Hstar.A.Transfer
+public import Hstar.A.Stopping
+public import Hstar.A.ObservationCut
+public import Hstar.A.StagePairs
+public import Hstar.A.StackLowering
+public import Hstar.A.StoppingComplexity
+public import Hstar.A.CheckingDepth
 public import Hstar.A.Trial
 public import Hstar.A.BindBoxes
 public import Hstar.A.BindFieldBoxes
@@ -672,6 +678,7 @@ public import Hstar.Pomagma.IntersectionPower
 public import Hstar.Pomagma.ObservationBounds
 public import Hstar.Pomagma.IntersectionLowering
 public import Hstar.Pomagma.IntersectionPass
+public import Hstar.Pomagma.ALowering
 public import Hstar.Pomagma.CompletedBoundedIntersection
 public import Hstar.Pomagma.CompletedClosureTable
 public import Hstar.Pomagma.CompletedMaximum

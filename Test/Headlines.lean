@@ -10,6 +10,327 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## Stopping and lowering A -/
+
+section
+local notation "TOP" => Top.top
+
+/--
+info: Hstar.AStopping.stop : ∀ (g : Hstar.Observation.Behavior) (c : Hstar.AStopping.Clock) (n : ℕ) (remaining : ℕ → ℕ),
+  remaining 0 ≤ n →
+    Antitone remaining →
+      (∀ (i : ℕ), remaining i = remaining (i + 1) → remaining (i + 1) = remaining (i + 2)) →
+        (∀ (i : ℕ), remaining i = remaining (i + 1) → g.app (c.atTick i) = g.app (c.atTick (i + 1))) →
+          g.app (c.atTick n) = g.app Hstar.Observation.Behavior.aConstructor
+-/
+#guard_msgs in
+#check @Hstar.AStopping.stop
+/--
+info: 'Hstar.AStopping.stop' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AStopping.stop
+/--
+info: @Hstar.AStopping.Table.exact_iff : ∀ {α : Type} {g : Hstar.Observation.Behavior} (t : Hstar.AStopping.Table g α)
+  (n : ℕ),
+  Hstar.AStopping.Exact g n ↔ ∀ a ∈ t.tests, t.holds a (Hstar.AStopping.stage n) → Hstar.AStopping.Safe (t.holds a)
+-/
+#guard_msgs in
+#check @Hstar.AStopping.Table.exact_iff
+/--
+info: 'Hstar.AStopping.Table.exact_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AStopping.Table.exact_iff
+/--
+info: @Hstar.AStopping.Table.exact_cutoff : ∀ {α : Type} {g : Hstar.Observation.Behavior} (t : Hstar.AStopping.Table g α)
+  (e : (a : α) → Hstar.AStopping.Evidence (t.holds a)), Hstar.AStopping.Exact g (t.cutoff e)
+-/
+#guard_msgs in
+#check @Hstar.AStopping.Table.exact_cutoff
+/--
+info: 'Hstar.AStopping.Table.exact_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AStopping.Table.exact_cutoff
+/--
+info: @Hstar.AStopping.Table.cutoff_le_iff : ∀ {α : Type} {g : Hstar.Observation.Behavior} (t : Hstar.AStopping.Table g α)
+  (e : (a : α) → Hstar.AStopping.Evidence (t.holds a)),
+  (∀ a ∈ t.tests, ∀ j < (e a).depth, t.holds a (Hstar.AStopping.stage j)) →
+    ∀ (n : ℕ), t.cutoff e ≤ n ↔ Hstar.AStopping.Exact g n
+-/
+#guard_msgs in
+#check @Hstar.AStopping.Table.cutoff_le_iff
+/--
+info: 'Hstar.AStopping.Table.cutoff_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AStopping.Table.cutoff_le_iff
+/--
+info: @Hstar.AStopping.Table.exists_exact : ∀ {α : Type} {g : Hstar.Observation.Behavior} (t : Hstar.AStopping.Table g α),
+  ∃ n, Hstar.AStopping.Exact g n
+-/
+#guard_msgs in
+#check @Hstar.AStopping.Table.exists_exact
+/--
+info: 'Hstar.AStopping.Table.exists_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AStopping.Table.exists_exact
+/--
+info: Hstar.AStopping.decoder_exact : ∀ (d w : ℕ) (x : Hstar.Observation.Behavior),
+  (Hstar.AStopping.decoder d w).app ((Hstar.ASimpleIdentity.idSec w).app x) = x
+-/
+#guard_msgs in
+#check @Hstar.AStopping.decoder_exact
+/--
+info: 'Hstar.AStopping.decoder_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AStopping.decoder_exact
+/--
+info: Hstar.AStopping.stage_head : ∀ (d : ℕ) (xs : List Hstar.Observation.Behavior) (z : Hstar.Observation.Behavior),
+  (Hstar.AStopping.stage d).applyList xs ≤ z ↔
+    ∀ w < d, (Hstar.Algebra.pair (Hstar.AStopping.decoder d w) (Hstar.ASimpleIdentity.idSec w)).applyList xs ≤ z
+-/
+#guard_msgs in
+#check @Hstar.AStopping.stage_head
+/--
+info: 'Hstar.AStopping.stage_head' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AStopping.stage_head
+/--
+info: Hstar.AStopping.stack_wide : ∀ (d w : ℕ) (x y : Hstar.Observation.Behavior) (xs : List Hstar.Observation.Behavior),
+  xs.length < w → (Hstar.AStopping.decoder d w).app (((Hstar.ASimpleIdentity.idSec w).app x).applyList (y :: xs)) = TOP
+-/
+#guard_msgs in
+#check @Hstar.AStopping.stack_wide
+/--
+info: 'Hstar.AStopping.stack_wide' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AStopping.stack_wide
+/--
+info: Hstar.AStopping.delay : ∀ (n d : ℕ),
+  0 < n → (Hstar.AStopping.stage d).app (Hstar.Observation.Behavior.widthProbe n) = if d ≤ n then ⊥ else TOP
+-/
+#guard_msgs in
+#check @Hstar.AStopping.delay
+/--
+info: 'Hstar.AStopping.delay' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AStopping.delay
+/--
+info: Hstar.AStopping.delay_minimal : ∀ (n : ℕ),
+  0 < n → ∀ (d : ℕ), Hstar.AStopping.Exact (Hstar.Observation.Behavior.widthProbe n).evalAt d ↔ n < d
+-/
+#guard_msgs in
+#check @Hstar.AStopping.delay_minimal
+/--
+info: 'Hstar.AStopping.delay_minimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AStopping.delay_minimal
+/--
+info: Hstar.AStopping.Calls.stage_eq : ∀ (e : Hstar.AStopping.Calls) (d : ℕ),
+  e.width < d →
+    (Hstar.AStopping.stage d).app (Hstar.Algebra.denote (Hstar.Expr.bindAll e.body)) = Hstar.Algebra.denote e.lower
+-/
+#guard_msgs in
+#check @Hstar.AStopping.Calls.stage_eq
+/--
+info: 'Hstar.AStopping.Calls.stage_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AStopping.Calls.stage_eq
+/--
+info: Hstar.AStopping.Calls.correct : ∀ (e : Hstar.AStopping.Calls),
+  Hstar.Observation.Behavior.aConstructor.app (Hstar.Algebra.denote (Hstar.Expr.bindAll e.body)) =
+    Hstar.Algebra.denote e.lower
+-/
+#guard_msgs in
+#check @Hstar.AStopping.Calls.correct
+/--
+info: 'Hstar.AStopping.Calls.correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AStopping.Calls.correct
+/--
+info: Hstar.AStopping.lowerBody_correct : ∀ (e : Hstar.AStopping.Body),
+  Hstar.Algebra.denote (Hstar.AStopping.lowerBody e) =
+    Hstar.Observation.Behavior.aConstructor.app (Hstar.Algebra.denote (Hstar.Expr.bindAll e))
+-/
+#guard_msgs in
+#check @Hstar.AStopping.lowerBody_correct
+/--
+info: 'Hstar.AStopping.lowerBody_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AStopping.lowerBody_correct
+/--
+info: @Hstar.Pomagma.Completed.Lowering.Certified.stop : ∀ {c : Hstar.Observation.Completion} {k n : ℕ},
+  Hstar.Pomagma.Completed.Lowering.Certified c k n →
+    ∀ (g : Hstar.Observation.Behavior) (clock : Hstar.AStopping.Clock) (y : ℕ → Hstar.Observation.Completion),
+      Monotone y →
+        (∀ (i : ℕ), y i ∈ Set.range c.app) →
+          (∀ (i : ℕ), y i = y (i + 1) → y (i + 1) = y (i + 2)) →
+            (∀ (i : ℕ), y i = y (i + 1) → g.app (clock.atTick i) = g.app (clock.atTick (i + 1))) →
+              Hstar.AStopping.Exact g (clock.depth n)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.Lowering.Certified.stop
+/--
+info: 'Hstar.Pomagma.Completed.Lowering.Certified.stop' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.Lowering.Certified.stop
+/--
+info: @Hstar.Pomagma.Completed.Lowering.Certified.stop_cast : ∀ {c : Hstar.Observation.Completion} {k n : ℕ},
+  Hstar.Pomagma.Completed.Lowering.Certified c k n →
+    ∀ (g : Hstar.Observation.Behavior) (clock : Hstar.AStopping.Clock),
+      (∀ (i : ℕ), Hstar.Observation.Completion.embed (g.app (clock.atTick i)) ∈ Set.range c.app) →
+        (∀ (i : ℕ),
+            g.app (clock.atTick i) = g.app (clock.atTick (i + 1)) →
+              g.app (clock.atTick (i + 1)) = g.app (clock.atTick (i + 2))) →
+          Hstar.AStopping.Exact g (clock.depth n)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.Lowering.Certified.stop_cast
+/--
+info: 'Hstar.Pomagma.Completed.Lowering.Certified.stop_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.Lowering.Certified.stop_cast
+/--
+info: @Hstar.Pomagma.Completed.Lowering.Certified.exists_depth : ∀ {c : Hstar.Observation.Completion} {k n : ℕ},
+  Hstar.Pomagma.Completed.Lowering.Certified c k n →
+    ∀ (g : Hstar.Observation.Behavior),
+      (∀ (i : ℕ), Hstar.Observation.Completion.embed (g.app (Hstar.AStopping.stage i)) ∈ Set.range c.app) →
+        ∃ d, Hstar.AStopping.Exact g d
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.Lowering.Certified.exists_depth
+/--
+info: 'Hstar.Pomagma.Completed.Lowering.Certified.exists_depth' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.Lowering.Certified.exists_depth
+/--
+info: Hstar.Pomagma.Completed.Lowering.finiteA_denote : ∀ (n : ℕ),
+  Hstar.Algebra.denote (Hstar.Pomagma.Completed.Lowering.finiteA n) = Hstar.AStopping.stage n
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.Lowering.finiteA_denote
+/--
+info: 'Hstar.Pomagma.Completed.Lowering.finiteA_denote' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.Lowering.finiteA_denote
+/--
+info: Hstar.Pomagma.Completed.Lowering.lowerA_correct : ∀ (context : Hstar.Term) (n : ℕ)
+  (proof : Hstar.AStopping.Exact (Hstar.Algebra.denote context) n),
+  Hstar.Pomagma.Completed.Lowering.sem (Hstar.Pomagma.Completed.Lowering.lowerA context n proof) =
+    Hstar.Pomagma.Completed.Lowering.sem (context.app Hstar.Term.aConstructor)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.Lowering.lowerA_correct
+/--
+info: 'Hstar.Pomagma.Completed.Lowering.lowerA_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.Lowering.lowerA_correct
+/--
+info: @Hstar.Pomagma.Completed.Lowering.lowerTable_correct : ∀ {α : Type} (context : Hstar.Term)
+  (t : Hstar.AStopping.Table (Hstar.Algebra.denote context) α) (e : (a : α) → Hstar.AStopping.Evidence (t.holds a)),
+  Hstar.Pomagma.Completed.Lowering.sem (Hstar.Pomagma.Completed.Lowering.lowerTable context t e) =
+    Hstar.Pomagma.Completed.Lowering.sem (context.app Hstar.Term.aConstructor)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.Lowering.lowerTable_correct
+/--
+info: 'Hstar.Pomagma.Completed.Lowering.lowerTable_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.Lowering.lowerTable_correct
+/--
+info: Hstar.PartrecCompiler.depth_not_re : ∀ (d : ℕ), ¬REPred (Hstar.PartrecCompiler.DepthCode d)
+-/
+#guard_msgs in
+#check @Hstar.PartrecCompiler.depth_not_re
+/--
+info: 'Hstar.PartrecCompiler.depth_not_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PartrecCompiler.depth_not_re
+/--
+info: Hstar.PartrecCompiler.depth_complement_not_re : ∀ (d : ℕ), 0 < d → ¬REPred fun k => ¬Hstar.PartrecCompiler.DepthCode d k
+-/
+#guard_msgs in
+#check @Hstar.PartrecCompiler.depth_complement_not_re
+/--
+info: 'Hstar.PartrecCompiler.depth_complement_not_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PartrecCompiler.depth_complement_not_re
+/--
+info: @Hstar.PartrecCompiler.diagonal_widthProbe : ∀ {bound : ℕ → ℕ},
+  Computable bound →
+    ∃ t, Hstar.Algebra.denote t = Hstar.Observation.Behavior.widthProbe (bound (Hstar.PartrecCompiler.encodeTerm t) + 1)
+-/
+#guard_msgs in
+#check @Hstar.PartrecCompiler.diagonal_widthProbe
+/--
+info: 'Hstar.PartrecCompiler.diagonal_widthProbe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PartrecCompiler.diagonal_widthProbe
+/--
+info: @Hstar.PartrecCompiler.no_computable_depth : ∀ {bound : ℕ → ℕ},
+  Computable bound →
+    ∃ t,
+      (∀ i ≤ bound (Hstar.PartrecCompiler.encodeTerm t), (Hstar.AStopping.stage i).app (Hstar.Algebra.denote t) = ⊥) ∧
+        Hstar.Observation.Behavior.aConstructor.app (Hstar.Algebra.denote t) = TOP
+-/
+#guard_msgs in
+#check @Hstar.PartrecCompiler.no_computable_depth
+/--
+info: 'Hstar.PartrecCompiler.no_computable_depth' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PartrecCompiler.no_computable_depth
+/--
+info: @Hstar.PartrecCompiler.no_computable_width : ∀ {bound : ℕ → ℕ},
+  Computable bound →
+    ∃ t,
+      (∀ w ≤ bound (Hstar.PartrecCompiler.encodeTerm t),
+          ∀ (d : ℕ), (Hstar.Algebra.denote (Hstar.ATrial.trial w d)).app (Hstar.Algebra.denote t) = ⊥) ∧
+        Hstar.Observation.Behavior.aConstructor.app (Hstar.Algebra.denote t) = TOP
+-/
+#guard_msgs in
+#check @Hstar.PartrecCompiler.no_computable_width
+/--
+info: 'Hstar.PartrecCompiler.no_computable_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PartrecCompiler.no_computable_width
+/--
+info: @Hstar.PartrecCompiler.no_computable_div_depth : ∀ {bound : ℕ → ℕ},
+  Computable bound →
+    ∃ t,
+      ¬Hstar.AStopping.Exact (Hstar.Algebra.comp Hstar.Observation.Behavior.div (Hstar.Algebra.denote t).evalAt)
+          (bound (Hstar.PartrecCompiler.encodeTerm t))
+-/
+#guard_msgs in
+#check @Hstar.PartrecCompiler.no_computable_div_depth
+/--
+info: 'Hstar.PartrecCompiler.no_computable_div_depth' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PartrecCompiler.no_computable_div_depth
+end
+
 /-! ## Intersection lowering -/
 
 /--

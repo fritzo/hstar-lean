@@ -14,6 +14,33 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
+    ("Stopping and lowering A", [
+        "Hstar.AStopping.stop",
+        "Hstar.AStopping.Table.exact_iff",
+        "Hstar.AStopping.Table.exact_cutoff",
+        "Hstar.AStopping.Table.cutoff_le_iff",
+        "Hstar.AStopping.Table.exists_exact",
+        "Hstar.AStopping.decoder_exact",
+        "Hstar.AStopping.stage_head",
+        "Hstar.AStopping.stack_wide",
+        "Hstar.AStopping.delay",
+        "Hstar.AStopping.delay_minimal",
+        "Hstar.AStopping.Calls.stage_eq",
+        "Hstar.AStopping.Calls.correct",
+        "Hstar.AStopping.lowerBody_correct",
+        "Hstar.Pomagma.Completed.Lowering.Certified.stop",
+        "Hstar.Pomagma.Completed.Lowering.Certified.stop_cast",
+        "Hstar.Pomagma.Completed.Lowering.Certified.exists_depth",
+        "Hstar.Pomagma.Completed.Lowering.finiteA_denote",
+        "Hstar.Pomagma.Completed.Lowering.lowerA_correct",
+        "Hstar.Pomagma.Completed.Lowering.lowerTable_correct",
+        "Hstar.PartrecCompiler.depth_not_re",
+        "Hstar.PartrecCompiler.depth_complement_not_re",
+        "Hstar.PartrecCompiler.diagonal_widthProbe",
+        "Hstar.PartrecCompiler.no_computable_depth",
+        "Hstar.PartrecCompiler.no_computable_width",
+        "Hstar.PartrecCompiler.no_computable_div_depth",
+    ]),
     ("Intersection lowering", [
         "Hstar.Pomagma.Completed.Lowering.numeral_apply",
         "Hstar.Pomagma.Completed.Lowering.kernel_apply",
@@ -2378,6 +2405,7 @@ def commands():
     for title, names in SECTIONS:
         yield f"\n/-! ## {title} -/\n"
         ascii_top = title in {
+            "Stopping and lowering A",
             "Finite closures and maximum instances",
             "Polynomial witnesses and join degrees",
             "Semantic tests and suprema",
