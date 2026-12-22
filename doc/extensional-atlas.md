@@ -92,6 +92,19 @@ redundancy permanently.
   (`fiber_degeneracy_ratio_ge`), producing a strict exponential criticality gap
   between raw syntax ($\log 12$) and the behavioral quotient
   ($\le \log(23/2) < \log 12$, `strict_criticality_gap_uniformSize`).
+- **Unconditional single-build speedup and sharpened quotient base (`11 < 12`)**
+  ([BottomUp.lean](../Hstar/EGraph/BottomUp.lean)): Bottom-up E-graph
+  construction using only the constant-time local `K`-redex filter `isKFree`
+  (sound modulo $H^*$: `toKFree_denote`, `toKFree_leafCount_le`) retains at
+  most `(11 / 2) * 11^n` classes at level `n` (`kFreeShell_card_le`) and tests
+  at most `3 + (121 / 4) * L^2 * 11^L` cumulative candidate pairs through level
+  `L`, compared to at least `3 * 12^L / ((L + 1) * (2 * L + 1))` raw SKJ terms
+  at level `L` alone (`rawShell_card`, `rawShell_card_lower`,
+  `bottomUp_kFree_single_build_speedup`). This yields an unconditional
+  exponential speedup $\Omega((12 / 11)^L / L^4)$ on a single build without
+  amortization or an equivalence oracle, and sharpens the proven upper bound on
+  distinct $H^*$ behaviors at minimal leaf count `n + 1` to `(11 / 2) * 11^n`
+  (`quotient_shell_card_le_real`).
 - **Algebraic right-core multiplicity**
   ([LevinCoding.lean](../Hstar/Diffusion/LevinCoding.lean)): Independent
   `J`-commutativity yields `2^(t.asymJCount)` same-weight right-core
@@ -145,14 +158,33 @@ lemmas.
   remains conflict-free after full closure (`Atlas.consistent`), folds
   distributed worker atlases monotonically (`mergeList_resolves_of_mem`), and
   derives cross-worker consequences (`merge_synergy`).
-- **Amortized multi-query hybrid cost**
-  ([Atlas.lean](../Hstar/EGraph/Atlas.lean)): For a query stream `qs` of length
-  $Q$ served by lookup (`c_hit`) with fallback proving (`W_miss`) and immediate
-  merge on uncached equivalence classes, `hybridRunCost_eq` proves the exact
-  total query cost `Q * c_hit + M * W_miss`, where $M$ is the number of
-  distinct uncached classes encountered. `hybrid_beats_online_iff` characterizes
-  when bulk build cost plus hybrid serving strictly beats pure online proving:
-  `W_bulk + Q * c_hit < (Q - M) * W_miss`.
+- **Amortized multi-query hybrid cost and distributional miss-rate scaling**
+  ([Atlas.lean](../Hstar/EGraph/Atlas.lean),
+  [MissRate.lean](../Hstar/EGraph/MissRate.lean)): For a query stream `qs` of
+  length $Q$ served by lookup (`c_hit`) with fallback proving (`W_miss`) and
+  immediate merge on uncached equivalence classes, `hybridRunCost_eq` proves
+  the exact total query cost `Q * c_hit + M * W_miss`, where $M$ is the number
+  of distinct uncached classes encountered (`hybrid_beats_online_iff` gives the
+  exact condition `W_bulk + Q * c_hit < (Q - M) * W_miss`). Over `N` i.i.d.
+  queries from a finite-support distribution `p`, `expectStream_hybridRunCost_le_tail`
+  and `expectStream_hybridRunCost_le_band` bound expected hybrid cost in terms
+  of bulk tail probability and one-time fallback learning on a finite medium
+  band (`expectedHybrid_beats_online_of_gt` gives the explicit break-even query
+  volume). Two regimes govern how miss probability scales with atlas size $S$:
+  - *Subcritical regime:* Under an exponential moment bound `E[s ^ d(x)] ≤ C`
+    (`s > 1`, certified in [ExpMoment.lean](../Hstar/Diffusion/Quadratic/ExpMoment.lean)),
+    an atlas of depth $B$ and size `S ≤ A * b^B` achieves polynomial miss-rate
+    decay `P(d(x) ≥ B) ≤ C * (S / A)^(-(log s / log b))`
+    (`subcritical_missProb_le`, `subcritical_missProb_rpow_atlasSize`).
+  - *Critical regime:* At exact criticality (`p = 1 / 2` on `Expr Unit Unit`),
+    the Catalan shell masses telescope identically to
+    `centralBinomProb n - centralBinomProb (n + 1)` (`shellMass_crit_eq_diff`),
+    so the exact miss probability at depth $B$ equals `(2B).choose B / 4^B`
+    (`crit_capturedMass_eq`), satisfying the two-sided Wallis bounds
+    `1 / √(4B + 1) ≤ critMissProb B ≤ 1 / √(2B + 1)` (`critMissProb_bounds`).
+    For an atlas of size `S ≥ b^B`, miss probability decays only
+    polylogarithmically, with floor `1 / √(4 * (log S / log b) + 1)`
+    (`critMissProb_ge_of_atlasSize`).
 - **Exponential congruence amplification**
   ([Advantage.lean](../Hstar/EGraph/Advantage.lean)): Importing a single
   external equality `u = v` (`u ≠ v`, `denoteTerm u = denoteTerm v`) via
@@ -235,9 +267,9 @@ Three hard boundaries constrain what an extensional E-graph can achieve:
 
 | Area | Modules | Key theorems |
 | --- | --- | --- |
-| Fiber gap & multiplicity | [FiberEntropy.lean](../Hstar/Diffusion/FiberEntropy.lean), [LevinCoding.lean](../Hstar/Diffusion/LevinCoding.lean) | `fiber_degeneracy_ratio_ge`, `strict_criticality_gap_uniformSize`, `exists_highComplexity_exp_rightCore_multiplicity` |
+| Fiber gap, bottom-up build & multiplicity | [FiberEntropy.lean](../Hstar/Diffusion/FiberEntropy.lean), [BottomUp.lean](../Hstar/EGraph/BottomUp.lean), [LevinCoding.lean](../Hstar/Diffusion/LevinCoding.lean) | `fiber_degeneracy_ratio_ge`, `bottomUp_kFree_single_build_speedup`, `quotient_shell_card_le_real`, `exists_highComplexity_exp_rightCore_multiplicity` |
 | Refresh speedup & pruning | [CompressionSeparation.lean](../Hstar/Diffusion/CompressionSeparation.lean), [EGraphQuotient.lean](../Hstar/Angelic/EGraphQuotient.lean) | Exponential hitting-time separation, `classCache_sound` |
-| Atlas CRDT & amortization | [Atlas.lean](../Hstar/EGraph/Atlas.lean) | `Derives.sound`, `Atlas.consistent`, `Atlas.merge_synergy`, `hybridRunCost_eq`, `hybrid_beats_online_iff` |
+| Atlas CRDT, amortization & miss scaling | [Atlas.lean](../Hstar/EGraph/Atlas.lean), [MissRate.lean](../Hstar/EGraph/MissRate.lean) | `Derives.sound`, `Atlas.consistent`, `Atlas.merge_synergy`, `hybridRunCost_eq`, `subcritical_missProb_rpow_atlasSize`, `critMissProb_bounds`, `critMissProb_ge_of_atlasSize` |
 | Quotient Levin & congruence | [Advantage.lean](../Hstar/EGraph/Advantage.lean) | `quotient_levinSearch_neutral_speedup`, `quotient_levinSearch_factorial_speedup`, `congruence_amplification_extensional_concrete` |
 | Shared-step cost & concrete Levin | [SharedMachine.lean](../Hstar/LambdaKappa/SharedMachine.lean), [LevinSearch.lean](../Hstar/Diffusion/Quadratic/LevinSearch.lean), [SharedLevin.lean](../Hstar/LambdaKappa/SharedLevin.lean), [MarginPrior.lean](../Hstar/LambdaKappa/MarginPrior.lean) | `AngelicSteps.sharedSize_le_nodes`, `levinSearch_optimal`, `levin_marginMixture_exponential_separation`, `closedBench_concrete_sharedLevin_bound` |
 

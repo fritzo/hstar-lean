@@ -30177,3 +30177,126 @@ info: 'Hstar.EGraph.quotient_shell_card_le_real' depends on axioms: [propext, Cl
 -/
 #guard_msgs in
 #print axioms Hstar.EGraph.quotient_shell_card_le_real
+/--
+info: @Hstar.EGraph.expectedHybrid_beats_online_of_gt : ∀ {W_bulk c_hit W_miss ε : ℝ} {Q : ℕ},
+  0 < Q →
+    0 < (1 - ε) * W_miss - c_hit →
+      W_bulk / ((1 - ε) * W_miss - c_hit) < ↑Q → Hstar.EGraph.expectedHybridPerQuery W_bulk c_hit W_miss Q ε < W_miss
+-/
+#guard_msgs in
+#check @Hstar.EGraph.expectedHybrid_beats_online_of_gt
+/--
+info: 'Hstar.EGraph.expectedHybrid_beats_online_of_gt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.expectedHybrid_beats_online_of_gt
+/--
+info: @Hstar.EGraph.expectStream_hybridRunCost_le_band : ∀ {Q C : Type} [inst : DecidableEq C]
+  (p : Hstar.Diffusion.Quadratic.Law Q) (equiv : Q → C) (cached₀ band : Finset C) {c_hit W_miss : ℝ},
+  0 ≤ W_miss →
+    ∀ (N : ℕ),
+      Hstar.EGraph.expectStream p N (Hstar.EGraph.hybridRunCost equiv cached₀ c_hit W_miss) ≤
+        ↑N * c_hit + (↑band.card + ↑N * p.expect fun q => if equiv q ∉ cached₀ ∧ equiv q ∉ band then 1 else 0) * W_miss
+-/
+#guard_msgs in
+#check @Hstar.EGraph.expectStream_hybridRunCost_le_band
+/--
+info: 'Hstar.EGraph.expectStream_hybridRunCost_le_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.expectStream_hybridRunCost_le_band
+/--
+info: @Hstar.EGraph.expectStream_hybridRunCost_le_tail : ∀ {Q C : Type} [inst : DecidableEq C]
+  (p : Hstar.Diffusion.Quadratic.Law Q) (equiv : Q → C) (cached₀ : Finset C) {c_hit W_miss : ℝ},
+  0 ≤ W_miss →
+    ∀ (N : ℕ),
+      Hstar.EGraph.expectStream p N (Hstar.EGraph.hybridRunCost equiv cached₀ c_hit W_miss) ≤
+        ↑N * c_hit + (↑N * p.expect fun q => if equiv q ∉ cached₀ then 1 else 0) * W_miss
+-/
+#guard_msgs in
+#check @Hstar.EGraph.expectStream_hybridRunCost_le_tail
+/--
+info: 'Hstar.EGraph.expectStream_hybridRunCost_le_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.expectStream_hybridRunCost_le_tail
+/--
+info: @Hstar.EGraph.subcritical_missProb_le : ∀ {X : Type} (p : Hstar.Diffusion.Quadratic.Law X) (d : X → ℕ) {s C : ℝ},
+  1 < s → (p.expect fun x => s ^ d x) ≤ C → ∀ (B : ℕ), (p.expect fun x => if B ≤ d x then 1 else 0) ≤ C * s ^ (-↑B)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.subcritical_missProb_le
+/--
+info: 'Hstar.EGraph.subcritical_missProb_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.subcritical_missProb_le
+/--
+info: @Hstar.EGraph.subcritical_missProb_rpow_atlasSize : ∀ {X : Type} (p : Hstar.Diffusion.Quadratic.Law X) (d : X → ℕ)
+  {s C A b S : ℝ},
+  1 < s →
+    0 ≤ C →
+      0 < A →
+        1 < b →
+          0 < S →
+            (p.expect fun x => s ^ d x) ≤ C →
+              ∀ {B : ℕ},
+                S ≤ A * b ^ B →
+                  (p.expect fun x => if B ≤ d x then 1 else 0) ≤ C * (S / A) ^ (-(Real.log s / Real.log b))
+-/
+#guard_msgs in
+#check @Hstar.EGraph.subcritical_missProb_rpow_atlasSize
+/--
+info: 'Hstar.EGraph.subcritical_missProb_rpow_atlasSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.subcritical_missProb_rpow_atlasSize
+/--
+info: Hstar.EGraph.shellMass_crit_eq_diff : ∀ (n : ℕ),
+  Hstar.Diffusion.Quadratic.shellMass (Hstar.Diffusion.Quadratic.freeWeight Hstar.EGraph.critUnitGrammar)
+      (Hstar.Diffusion.Quadratic.unitShell n) =
+    Hstar.EGraph.centralBinomProb n - Hstar.EGraph.centralBinomProb (n + 1)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.shellMass_crit_eq_diff
+/--
+info: 'Hstar.EGraph.shellMass_crit_eq_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.shellMass_crit_eq_diff
+/--
+info: Hstar.EGraph.crit_capturedMass_eq : ∀ (B : ℕ),
+  ∑ n ∈ Finset.range B,
+      Hstar.Diffusion.Quadratic.shellMass (Hstar.Diffusion.Quadratic.freeWeight Hstar.EGraph.critUnitGrammar)
+        (Hstar.Diffusion.Quadratic.unitShell n) =
+    1 - Hstar.EGraph.centralBinomProb B
+-/
+#guard_msgs in
+#check @Hstar.EGraph.crit_capturedMass_eq
+/--
+info: 'Hstar.EGraph.crit_capturedMass_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.crit_capturedMass_eq
+/--
+info: Hstar.EGraph.critMissProb_bounds : ∀ (B : ℕ),
+  1 / √↑(4 * B + 1) ≤ Hstar.EGraph.critMissProb B ∧ Hstar.EGraph.critMissProb B ≤ 1 / √↑(2 * B + 1)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.critMissProb_bounds
+/--
+info: 'Hstar.EGraph.critMissProb_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.critMissProb_bounds
+/--
+info: @Hstar.EGraph.critMissProb_ge_of_atlasSize : ∀ {b S : ℝ},
+  1 < b → ∀ {B : ℕ}, b ^ B ≤ S → 1 / √(4 * (Real.log S / Real.log b) + 1) ≤ Hstar.EGraph.critMissProb B
+-/
+#guard_msgs in
+#check @Hstar.EGraph.critMissProb_ge_of_atlasSize
+/--
+info: 'Hstar.EGraph.critMissProb_ge_of_atlasSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.critMissProb_ge_of_atlasSize

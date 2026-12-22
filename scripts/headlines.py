@@ -2228,6 +2228,15 @@ SECTIONS = [
         "Hstar.EGraph.kFreeShell_card_le",
         "Hstar.EGraph.bottomUp_kFree_single_build_speedup",
         "Hstar.EGraph.quotient_shell_card_le_real",
+        "Hstar.EGraph.expectedHybrid_beats_online_of_gt",
+        "Hstar.EGraph.expectStream_hybridRunCost_le_band",
+        "Hstar.EGraph.expectStream_hybridRunCost_le_tail",
+        "Hstar.EGraph.subcritical_missProb_le",
+        "Hstar.EGraph.subcritical_missProb_rpow_atlasSize",
+        "Hstar.EGraph.shellMass_crit_eq_diff",
+        "Hstar.EGraph.crit_capturedMass_eq",
+        "Hstar.EGraph.critMissProb_bounds",
+        "Hstar.EGraph.critMissProb_ge_of_atlasSize",
     ]),
 ]
 
