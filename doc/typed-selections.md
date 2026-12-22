@@ -86,8 +86,8 @@ proves optimality. [SeparatedFamily.essential](../Hstar/SeparatedFamily.lean)
 gives finite counterexamples to any smaller bound. At products, pad each
 input with BOT and each separator with TOP in the other coordinate.
 At sums, embed the larger family in its own branch. This proves sharpness
-for general families. Whether A callbacks can realize the extremal families
-is a separate question.
+for general families. For the full family of A instances, [one exact pair](sampling-a.md)
+suffices for every finite shape, including arrows.
 
 ## What one observation costs
 

@@ -398,12 +398,11 @@ theorem pSec_pair_le_fixed (n : Nat) (hn : 0 < n) :
   exact pair_le_fixed (n + 1)
 
 attribute [local instance] packing in
-/-- Completeness in positive-width basis form. -/
-theorem A_le_iSup_pos_widths {a : Behavior}
-    (hpair : ∀ m, 0 < m → Algebra.pair (retract a m) (pSec m) ≤ a) :
-    Completion.A ≤ ⨆ n : {n : Nat // 0 < n},
-      Completion.embed (Algebra.pair (retract a n.1) (idSec n.1)) := by
-  refine le_trans (A_le_iSup_packed (retract a) ?_ ?_ ?_) ?_
+theorem planned_retraction_le {a : Behavior}
+    (hpair : ∀ m, 0 < m → Algebra.pair (retract a m) (pSec m) ≤ a)
+    (n : Nat) (tests : List Behavior) (hn : 0 < n) (hs : ∀ d ∈ tests, PlannedTest n d) :
+    Packing.retraction n tests ≤ retract a n := by
+  refine AConstructor.planned_retraction_le (retract a) ?_ ?_ ?_ n tests hn hs
   · intro n hn
     obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
     apply Algebra.le_of_app_le
@@ -425,6 +424,14 @@ theorem A_le_iSup_pos_widths {a : Behavior}
     change app (stackMap _) u ≤ app (retract _ n) u
     rw [stackMap_apply]
     exact field_le hpair hm n i u
+
+attribute [local instance] packing in
+/-- Completeness in positive-width basis form. -/
+theorem A_le_iSup_pos_widths {a : Behavior}
+    (hpair : ∀ m, 0 < m → Algebra.pair (retract a m) (pSec m) ≤ a) :
+    Completion.A ≤ ⨆ n : {n : Nat // 0 < n},
+      Completion.embed (Algebra.pair (retract a n.1) (idSec n.1)) := by
+  refine le_trans (AConstructor.A_le_iSup_of_plans (retract a) (planned_retraction_le hpair)) ?_
   · refine iSup_le fun ⟨n, hn⟩ => ?_
     obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
     exact le_iSup (fun n : {n : Nat // 0 < n} =>

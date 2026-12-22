@@ -2,6 +2,7 @@ module
 
 public import Hstar.A.Applications
 public import Hstar.A.Basis
+public import Hstar.A.Eventual
 public import Hstar.A.BindBoxes
 public import Hstar.A.BindFieldBoxes
 public import Hstar.A.BindLocalBounds
@@ -412,6 +413,7 @@ public import Hstar.BoolPrefixDegree
 public import Hstar.TestDegree
 public import Hstar.FiniteSelection
 public import Hstar.FiniteShape
+public import Hstar.FiniteCastSample
 public import Hstar.CastEmbedding
 public import Hstar.BoundedShape
 public import Hstar.BoundedSelection

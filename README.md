@@ -60,6 +60,10 @@ rules for bounds on the number of alternatives needed by an observation.
 After a raw polynomial cast, every callback on A admits a finite selection
 of admissible pairs exactly when all constructors are nullary.
 
+[One exact pair for a finite batch](doc/sampling-a.md) shows how to
+sample A at increasing widths. For any finite batch of finite-range
+casts, one shared exact pair eventually reproduces all the results.
+
 [Typed selections](doc/typed-selections.md) computes bounds for explicit
 argument casts, proves optimal selection sizes for first-order shapes,
 and shows why Scott naturals admit two-input comparisons while a single

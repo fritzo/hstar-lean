@@ -266,6 +266,119 @@ info: 'Hstar.TypeConstruction.FiniteShape.aConstructor' depends on axioms: [prop
 #guard_msgs in
 #print axioms Hstar.TypeConstruction.FiniteShape.aConstructor
 /--
+info: Hstar.Observation.Behavior.samplePair_eventually_trace : ∀ (f : Hstar.Observation.Behavior),
+  ∀ args ∈ (Hstar.Observation.Behavior.aConstructor.app f).traces,
+    ∀ᶠ (b : ℕ) in Filter.atTop, args ∈ ((Hstar.Observation.Behavior.samplePair b).app f).traces
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.samplePair_eventually_trace
+/--
+info: 'Hstar.Observation.Behavior.samplePair_eventually_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.samplePair_eventually_trace
+/--
+info: Hstar.Observation.Behavior.samplePair_batch : ∀
+  (queries : Finset (Hstar.Observation.Behavior × Hstar.Observation.Behavior)),
+  ∀ᶠ (b : ℕ) in Filter.atTop,
+    ∀ q ∈ queries,
+      (Hstar.Observation.Behavior.samplePair b).app q.1 ≤ q.2 ↔ Hstar.Observation.Behavior.aConstructor.app q.1 ≤ q.2
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.samplePair_batch
+/--
+info: 'Hstar.Observation.Behavior.samplePair_batch' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.samplePair_batch
+/--
+info: @Hstar.TypeConstruction.IsClosure.eventually_sample : ∀ {a : Hstar.Observation.Behavior},
+  Hstar.TypeConstruction.IsClosure a →
+    ∀ (ys : Finset Hstar.Observation.Behavior),
+      (∀ (x : Hstar.Observation.Behavior), a.app x ∈ ys) →
+        ∀ (f : Hstar.Observation.Behavior),
+          ∀ᶠ (b : ℕ) in Filter.atTop,
+            a.app ((Hstar.Observation.Behavior.samplePair b).app f) =
+              a.app (Hstar.Observation.Behavior.aConstructor.app f)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.IsClosure.eventually_sample
+/--
+info: 'Hstar.TypeConstruction.IsClosure.eventually_sample' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.IsClosure.eventually_sample
+/--
+info: Hstar.TypeConstruction.FiniteShape.eventually_sample : ∀ (s : Hstar.TypeConstruction.FiniteShape)
+  (f : Hstar.Observation.Behavior),
+  ∀ᶠ (b : ℕ) in Filter.atTop,
+    s.cast.app ((Hstar.Observation.Behavior.samplePair b).app f) =
+      s.cast.app (Hstar.Observation.Behavior.aConstructor.app f)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.FiniteShape.eventually_sample
+/--
+info: 'Hstar.TypeConstruction.FiniteShape.eventually_sample' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.FiniteShape.eventually_sample
+/--
+info: Hstar.TypeConstruction.FiniteShape.shared_exact : ∀
+  (qs : Finset (Hstar.TypeConstruction.FiniteShape × Hstar.Observation.Behavior)),
+  ∃ r t,
+    Hstar.Algebra.comp r t = Hstar.Algebra.denote Hstar.Term.identity ∧
+      ∀ q ∈ qs, q.1.cast.app ((q.2.app r).app t) = q.1.cast.app (Hstar.Observation.Behavior.aConstructor.app q.2)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.FiniteShape.shared_exact
+/--
+info: 'Hstar.TypeConstruction.FiniteShape.shared_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.FiniteShape.shared_exact
+/--
+info: Hstar.TypeConstruction.FiniteShape.sample_comparison : ∀ (s : Hstar.TypeConstruction.FiniteShape)
+  (f g z : Hstar.Observation.Behavior),
+  g.app (s.cast.app (Hstar.Observation.Behavior.aConstructor.app f)) ≤ z ↔
+    ∀ (b : ℕ), g.app (s.cast.app ((Hstar.Observation.Behavior.samplePair b).app f)) ≤ z
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.FiniteShape.sample_comparison
+/--
+info: 'Hstar.TypeConstruction.FiniteShape.sample_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.FiniteShape.sample_comparison
+/--
+info: Hstar.TypeConstruction.FiniteShape.instance_comparison : ∀ (s : Hstar.TypeConstruction.FiniteShape)
+  (f g z : Hstar.Observation.Behavior),
+  g.app (s.cast.app (Hstar.Observation.Behavior.aConstructor.app f)) ≤ z ↔
+    ∀ (r t : Hstar.Observation.Behavior), Hstar.Algebra.Admissible r t → g.app (s.cast.app ((f.app r).app t)) ≤ z
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.FiniteShape.instance_comparison
+/--
+info: 'Hstar.TypeConstruction.FiniteShape.instance_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.FiniteShape.instance_comparison
+/--
+info: @Hstar.TypeConstruction.no_fixed_pool : ∀ {g : Hstar.Observation.Behavior},
+  (∃ x y, g.app x ≠ g.app y) →
+    ∀ (pool : Finset Hstar.Observation.Behavior.JoinDegree.Instance),
+      ∃ f,
+        ∀ t ⊆ pool,
+          g.app (t.sup (Hstar.Observation.Behavior.JoinDegree.callback f)) <
+            g.app (Hstar.Observation.Behavior.aConstructor.app f)
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.no_fixed_pool
+/--
+info: 'Hstar.TypeConstruction.no_fixed_pool' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.no_fixed_pool
+/--
 info: Hstar.TypeConstruction.CastExpr.apply_eq : ∀ (a : Hstar.TypeConstruction.FiniteShape)
   (f g : Hstar.TypeConstruction.CastExpr) (x : Hstar.Observation.Behavior),
   (Hstar.TypeConstruction.CastExpr.apply a f g).denote.app x = (f.denote.app x).app (a.cast.app (g.denote.app x))
