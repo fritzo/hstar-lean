@@ -66,6 +66,9 @@ commute with A and when two binders can share one exact pair.
 [Finite closures](doc/finite-closures.md) give exact maximum instances of A
 and bounded SKJ implementations of intersection, including higher-order bounds.
 
+[Lowering intersection](doc/intersection-lowering.md) compiles certified
+higher-order intersections to SKJ using binary iteration.
+
 [One exact pair for a finite batch](doc/sampling-a.md) shows how to
 sample A at increasing widths. For any finite batch of finite-range
 casts, one shared exact pair eventually reproduces all the results.

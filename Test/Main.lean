@@ -12,6 +12,7 @@ every build via `linter.mathlibStandardSet` in `lakefile.toml`.
 
 def steps : List (String × String × Array String) :=
   [("build library", "lake", #["build"]),
+   ("test intersection lowering", "lake", #["env", "lean", "Test/IntersectionLowering.lean"]),
    ("build search executable", "lake", #["build", "pairSearch"]),
    ("check headline statements and axioms", "lake", #["build", "Headlines"]),
    ("run environment linters", "lake", #["build", "Lint"]),

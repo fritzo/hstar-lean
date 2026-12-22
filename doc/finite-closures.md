@@ -10,6 +10,9 @@ a whole result may already occur at a single exact pair, with no known
 bound on its width. For P, an upper bound on the number of strict
 increases gives a fixed amount of syntax to generate.
 
+The [lowering pass](intersection-lowering.md) propagates these bounds
+through higher-order expressions and emits closed SKJ for curried P.
+
 ## A maximum instance
 
 Write F[p] = F r s for p = (r,s), with embedded concrete fields.

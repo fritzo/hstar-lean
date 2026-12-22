@@ -668,6 +668,10 @@ public import Hstar.Polynomial.Types
 public import Hstar.Pomagma.Binder
 public import Hstar.Pomagma.Completed
 public import Hstar.Pomagma.CompletedCast
+public import Hstar.Pomagma.IntersectionPower
+public import Hstar.Pomagma.ObservationBounds
+public import Hstar.Pomagma.IntersectionLowering
+public import Hstar.Pomagma.IntersectionPass
 public import Hstar.Pomagma.CompletedBoundedIntersection
 public import Hstar.Pomagma.CompletedClosureTable
 public import Hstar.Pomagma.CompletedMaximum

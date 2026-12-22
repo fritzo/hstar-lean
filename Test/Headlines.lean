@@ -10,6 +10,194 @@ statement changes or a new axiom appears. This file is also a compact,
 checked index of the main results; see the README for their meaning.
 -/
 
+/-! ## Intersection lowering -/
+
+/--
+info: Hstar.Pomagma.Completed.Lowering.numeral_apply : ∀ (n : ℕ) (f x : Hstar.Observation.Completion),
+  ((Hstar.Pomagma.Completed.Lowering.sem (Hstar.Pomagma.Completed.Lowering.numeral n)).app f).app x = f.app^[n] x
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.Lowering.numeral_apply
+/--
+info: 'Hstar.Pomagma.Completed.Lowering.numeral_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.Lowering.numeral_apply
+/--
+info: Hstar.Pomagma.Completed.Lowering.kernel_apply : ∀ (n : ℕ) (c f : Hstar.Observation.Completion),
+  ((Hstar.Pomagma.Completed.Lowering.sem (Hstar.Pomagma.Completed.Lowering.kernel n)).app c).app f =
+    Hstar.Pomagma.Completed.rounds c f n
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.Lowering.kernel_apply
+/--
+info: 'Hstar.Pomagma.Completed.Lowering.kernel_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.Lowering.kernel_apply
+/--
+info: @Hstar.Pomagma.Completed.Lowering.kernel_size : ∀ {n digits : ℕ},
+  n < 2 ^ digits → (Hstar.Pomagma.Completed.Lowering.kernel n).appCount ≤ 64 + 17 * digits
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.Lowering.kernel_size
+/--
+info: 'Hstar.Pomagma.Completed.Lowering.kernel_size' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.Lowering.kernel_size
+/--
+info: @Hstar.Pomagma.Completed.Lowering.Certified.of_size : ∀ {c : Hstar.Observation.Completion} {k : ℕ}
+  (hc : Hstar.Pomagma.Completed.finiteClosure c),
+  ⋯.toFinset.card ≤ k → Hstar.Pomagma.Completed.Lowering.Certified c k (k - 1)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.Lowering.Certified.of_size
+/--
+info: 'Hstar.Pomagma.Completed.Lowering.Certified.of_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.Lowering.Certified.of_size
+/--
+info: @Hstar.Pomagma.Completed.Lowering.Certified.restrict : ∀ {c d : Hstar.Observation.Completion} {k n : ℕ},
+  Hstar.Pomagma.Completed.Lowering.Certified c k n →
+    Hstar.Pomagma.Completed.isClosure d → c ≤ d → Hstar.Pomagma.Completed.Lowering.Certified d k n
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.Lowering.Certified.restrict
+/--
+info: 'Hstar.Pomagma.Completed.Lowering.Certified.restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.Lowering.Certified.restrict
+/--
+info: @Hstar.Pomagma.Completed.Lowering.Certified.arr : ∀ {c d : Hstar.Observation.Completion} {k n l m : ℕ},
+  Hstar.Pomagma.Completed.Lowering.Certified c k n →
+    Hstar.Pomagma.Completed.Lowering.Certified d l m →
+      Hstar.Pomagma.Completed.Lowering.Certified
+        (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.typeArrow)).app c).app d) (l ^ k) (k * m)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.Lowering.Certified.arr
+/--
+info: 'Hstar.Pomagma.Completed.Lowering.Certified.arr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.Lowering.Certified.arr
+/--
+info: @Hstar.Pomagma.Completed.Lowering.Certified.curry : ∀ {c : Hstar.Observation.Completion} {k n : ℕ},
+  Hstar.Pomagma.Completed.Lowering.Certified c k n →
+    Hstar.Pomagma.Completed.Lowering.Certified
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.intersection)).app c) (2 ^ (k - 1)) (k - 1)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.Lowering.Certified.curry
+/--
+info: 'Hstar.Pomagma.Completed.Lowering.Certified.curry' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.Lowering.Certified.curry
+/--
+info: @Hstar.Pomagma.Completed.Lowering.Certified.both : ∀ {c d : Hstar.Observation.Completion} {k n l m : ℕ},
+  Hstar.Pomagma.Completed.Lowering.Certified c k n →
+    Hstar.Pomagma.Completed.Lowering.Certified d l m →
+      Hstar.Pomagma.Completed.Lowering.Certified
+        (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.intersection)).app c).app d) (min k l)
+        (min n m)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.Lowering.Certified.both
+/--
+info: 'Hstar.Pomagma.Completed.Lowering.Certified.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.Lowering.Certified.both
+/--
+info: @Hstar.Pomagma.Completed.Lowering.Certified.rounds_eq : ∀ {c : Hstar.Observation.Completion} {k n : ℕ},
+  Hstar.Pomagma.Completed.Lowering.Certified c k n →
+    ∀ (f : Hstar.Observation.Completion),
+      Hstar.Pomagma.Completed.rounds c f n =
+        ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.intersection)).app c).app f
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.Lowering.Certified.rounds_eq
+/--
+info: 'Hstar.Pomagma.Completed.Lowering.Certified.rounds_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.Lowering.Certified.rounds_eq
+/--
+info: Hstar.Pomagma.Completed.Lowering.Plan.certified : ∀ (p : Hstar.Pomagma.Completed.Lowering.Plan),
+  Hstar.Pomagma.Completed.Lowering.Certified (Hstar.Pomagma.Completed.Lowering.sem p.source) p.outputs p.tests
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.Lowering.Plan.certified
+/--
+info: 'Hstar.Pomagma.Completed.Lowering.Plan.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.Lowering.Plan.certified
+/--
+info: Hstar.Pomagma.Completed.Lowering.Plan.correct : ∀ (p : Hstar.Pomagma.Completed.Lowering.Plan),
+  Hstar.Pomagma.Completed.Lowering.sem p.lower = Hstar.Pomagma.Completed.Lowering.sem p.source
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.Lowering.Plan.correct
+/--
+info: 'Hstar.Pomagma.Completed.Lowering.Plan.correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.Lowering.Plan.correct
+/--
+info: Hstar.Pomagma.Completed.Lowering.Plan.denote_lower : ∀ (p : Hstar.Pomagma.Completed.Lowering.Plan),
+  Hstar.Algebra.denote p.lower = Hstar.Algebra.denote p.source
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.Lowering.Plan.denote_lower
+/--
+info: 'Hstar.Pomagma.Completed.Lowering.Plan.denote_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.Lowering.Plan.denote_lower
+/--
+info: @Hstar.Pomagma.Completed.Lowering.checked_sound : ∀ {t u : Hstar.Term}
+  {candidate : Option Hstar.Pomagma.Completed.Lowering.Plan},
+  Hstar.Pomagma.Completed.Lowering.checked t candidate = some u →
+    Hstar.Pomagma.Completed.Lowering.sem u = Hstar.Pomagma.Completed.Lowering.sem t
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.Lowering.checked_sound
+/--
+info: 'Hstar.Pomagma.Completed.Lowering.checked_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.Lowering.checked_sound
+/--
+info: Hstar.Pomagma.Completed.Lowering.lower_correct : ∀ (budget : ℕ) (known : List Hstar.Pomagma.Completed.Lowering.Plan)
+  (t : Hstar.Term),
+  Hstar.Pomagma.Completed.Lowering.sem (Hstar.Pomagma.Completed.Lowering.lower budget known t) =
+    Hstar.Pomagma.Completed.Lowering.sem t
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.Lowering.lower_correct
+/--
+info: 'Hstar.Pomagma.Completed.Lowering.lower_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.Lowering.lower_correct
+/--
+info: Hstar.Pomagma.Completed.Lowering.lower_denote : ∀ (budget : ℕ) (known : List Hstar.Pomagma.Completed.Lowering.Plan)
+  (t : Hstar.Term),
+  Hstar.Algebra.denote (Hstar.Pomagma.Completed.Lowering.lower budget known t) = Hstar.Algebra.denote t
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.Lowering.lower_denote
+/--
+info: 'Hstar.Pomagma.Completed.Lowering.lower_denote' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.Lowering.lower_denote
+
 /-! ## Finite closures and maximum instances -/
 
 section

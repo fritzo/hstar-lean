@@ -14,6 +14,23 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Test" / "Headlines.lean"
 
 SECTIONS = [
+    ("Intersection lowering", [
+        "Hstar.Pomagma.Completed.Lowering.numeral_apply",
+        "Hstar.Pomagma.Completed.Lowering.kernel_apply",
+        "Hstar.Pomagma.Completed.Lowering.kernel_size",
+        "Hstar.Pomagma.Completed.Lowering.Certified.of_size",
+        "Hstar.Pomagma.Completed.Lowering.Certified.restrict",
+        "Hstar.Pomagma.Completed.Lowering.Certified.arr",
+        "Hstar.Pomagma.Completed.Lowering.Certified.curry",
+        "Hstar.Pomagma.Completed.Lowering.Certified.both",
+        "Hstar.Pomagma.Completed.Lowering.Certified.rounds_eq",
+        "Hstar.Pomagma.Completed.Lowering.Plan.certified",
+        "Hstar.Pomagma.Completed.Lowering.Plan.correct",
+        "Hstar.Pomagma.Completed.Lowering.Plan.denote_lower",
+        "Hstar.Pomagma.Completed.Lowering.checked_sound",
+        "Hstar.Pomagma.Completed.Lowering.lower_correct",
+        "Hstar.Pomagma.Completed.Lowering.lower_denote",
+    ]),
     ("Finite closures and maximum instances", [
         "Hstar.Pomagma.Completed.aComm_comp_of_attained",
         "Hstar.Pomagma.Completed.eventually_sample_of_reverse_wqo",
