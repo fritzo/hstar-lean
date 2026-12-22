@@ -63,6 +63,8 @@ of admissible pairs exactly when all constructors are nullary.
 [One exact pair for a finite batch](doc/sampling-a.md) shows how to
 sample A at increasing widths. For any finite batch of finite-range
 casts, one shared exact pair eventually reproduces all the results.
+[ATrial.program](Hstar/A/Trial.lean) implements bounded trials as a
+closed SKJ term with width and depth arguments.
 
 [Typed selections](doc/typed-selections.md) computes bounds for explicit
 argument casts, proves optimal selection sizes for first-order shapes,

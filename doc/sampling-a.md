@@ -38,6 +38,56 @@ does not certify the universal condition. The proof gives no computable
 stopping rule for an arbitrary callback, and evaluation of a trial can
 itself diverge. Dovetail the trials when searching for positive traces.
 
+## Bounded trials in SKJ
+
+The canonical pair P(b) still refers to A inside its forwarding checks.
+[ATrial.program](../Hstar/A/Trial.lean) takes two Church numerals and
+uses a finite number of unfoldings there. In pseudocode, with the
+[identity-seeded operator](a-simple.md) F,
+
+```text
+trial w d =
+  let a = d F BOT
+  w (λp. p (widen a)) ⟨I,I⟩
+```
+
+Width w counts widenings. Depth d counts applications of F starting
+from BOT. Depth zero already gives an exact pair because the decoder
+alone recovers the payload. Additional forwarding checks increase the
+retraction while preserving exactness. The derived SKJ constants BOT
+and TOP retain their usual definitions. The bounds give no guarantee
+of termination.
+
+* `trial_denote`, `trial_exact` and `trial_le` prove that every trial
+  denotes an exact pair below A.
+* `A_eq_iSup_trial` proves that their supremum in the completed
+  observation order is exactly A.
+* `shared_trial` gives a single finite trial matching all the answers
+  in a finite batch of `FiniteShape` casts.
+* `comparison` and `nat_comparison` let a failed comparison after any
+  consumer of a finite shape or Scott natural use just one bounded trial.
+
+For a search, enumerate all pairs (b,d) by increasing b + d and use
+w = (2b + 3)(b + 1). Give unfinished reductions further steps on later
+rounds. The proof of `eventually_cast` first fixes a sufficiently large
+b, then takes d large enough for that b. It gives no guarantee for the
+diagonal d = b. Depth is monotone at fixed width. Width need not be
+treated as monotone.
+
+Here is a reproducible check of the syntax sizes. The measurements count
+leaves of the unshared SKJ tree, before evaluation. `count_apply` verifies
+the Church numerals built by repeated squaring.
+
+```lean
+import Hstar.A.Trial
+import Hstar.Diffusion.LeafEdit
+open Hstar Hstar.ATrial Hstar.Observation.Behavior
+
+#eval program.appCount + 1  -- 9152
+#eval (List.range 5).map fun b => (sampleWidth b, (trial (sampleWidth b) b).appCount + 1)
+-- [(3, 9194), (10, 9235), (21, 9264), (36, 9276), (55, 9298)]
+```
+
 ## Why the same pair works
 
 1. A successful trace of A f gives a finite head derivation.
@@ -114,7 +164,8 @@ claim, which would not follow from failure of exact selection alone.
 ## Review
 
 ```sh
-lake build Hstar.FiniteCastSample
+lake build Hstar.A.Trial Hstar.Polynomial.Sample
+LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.A.Trial
 LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.FiniteCastSample
 LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.Polynomial.Sample
 LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.RecursiveSample

@@ -292,6 +292,129 @@ info: 'Hstar.Observation.Behavior.samplePair_batch' depends on axioms: [propext,
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.samplePair_batch
 /--
+info: Hstar.ATrial.count_apply : ∀ (n : ℕ) (f x : Hstar.Observation.Behavior),
+  ((Hstar.Algebra.denote (Hstar.ATrial.count n)).app f).app x = f.app^[n] x
+-/
+#guard_msgs in
+#check @Hstar.ATrial.count_apply
+/--
+info: 'Hstar.ATrial.count_apply' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ATrial.count_apply
+/--
+info: Hstar.ATrial.trial_denote : ∀ (w d : ℕ),
+  Hstar.Algebra.denote (Hstar.ATrial.trial w d) =
+    Hstar.Algebra.pair (Hstar.ASimpleIdentity.retract (Hstar.ASimpleIdentity.operator.unfold d) w)
+      (Hstar.ASimpleIdentity.idSec w)
+-/
+#guard_msgs in
+#check @Hstar.ATrial.trial_denote
+/--
+info: 'Hstar.ATrial.trial_denote' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ATrial.trial_denote
+/--
+info: Hstar.ATrial.trial_exact : ∀ (w d : ℕ),
+  Hstar.Algebra.comp (Hstar.ASimpleIdentity.retract (Hstar.ASimpleIdentity.operator.unfold d) w)
+      (Hstar.ASimpleIdentity.idSec w) =
+    Hstar.Algebra.denote Hstar.Term.identity
+-/
+#guard_msgs in
+#check @Hstar.ATrial.trial_exact
+/--
+info: 'Hstar.ATrial.trial_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ATrial.trial_exact
+/--
+info: Hstar.ATrial.trial_le : ∀ (w d : ℕ),
+  Hstar.Algebra.denote (Hstar.ATrial.trial w d) ≤ Hstar.Observation.Behavior.aConstructor
+-/
+#guard_msgs in
+#check @Hstar.ATrial.trial_le
+/--
+info: 'Hstar.ATrial.trial_le' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ATrial.trial_le
+/--
+info: Hstar.ATrial.depth_iff : ∀ (w : ℕ) (g z : Hstar.Observation.Behavior),
+  g.app (Hstar.Observation.Behavior.widthPair w) ≤ z ↔
+    ∀ (d : ℕ), g.app (Hstar.Algebra.denote (Hstar.ATrial.trial w d)) ≤ z
+-/
+#guard_msgs in
+#check @Hstar.ATrial.depth_iff
+/--
+info: 'Hstar.ATrial.depth_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ATrial.depth_iff
+/--
+info: Hstar.ATrial.eventually_cast : ∀ (s : Hstar.TypeConstruction.FiniteShape) (f : Hstar.Observation.Behavior),
+  ∀ᶠ (b : ℕ) (d : ℕ) in Filter.atTop,
+    s.cast.app ((Hstar.Algebra.denote (Hstar.ATrial.trial (Hstar.Observation.Behavior.sampleWidth b) d)).app f) =
+      s.cast.app (Hstar.Observation.Behavior.aConstructor.app f)
+-/
+#guard_msgs in
+#check @Hstar.ATrial.eventually_cast
+/--
+info: 'Hstar.ATrial.eventually_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ATrial.eventually_cast
+/--
+info: Hstar.ATrial.shared_trial : ∀ (qs : Finset (Hstar.TypeConstruction.FiniteShape × Hstar.Observation.Behavior)),
+  ∃ w d,
+    ∀ q ∈ qs,
+      q.1.cast.app ((Hstar.Algebra.denote (Hstar.ATrial.trial w d)).app q.2) =
+        q.1.cast.app (Hstar.Observation.Behavior.aConstructor.app q.2)
+-/
+#guard_msgs in
+#check @Hstar.ATrial.shared_trial
+/--
+info: 'Hstar.ATrial.shared_trial' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ATrial.shared_trial
+/--
+info: Hstar.ATrial.comparison : ∀ (s : Hstar.TypeConstruction.FiniteShape) (f g z : Hstar.Observation.Behavior),
+  g.app (s.cast.app (Hstar.Observation.Behavior.aConstructor.app f)) ≤ z ↔
+    ∀ (w d : ℕ), g.app (s.cast.app ((Hstar.Algebra.denote (Hstar.ATrial.trial w d)).app f)) ≤ z
+-/
+#guard_msgs in
+#check @Hstar.ATrial.comparison
+/--
+info: 'Hstar.ATrial.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ATrial.comparison
+/--
+info: Hstar.ATrial.nat_comparison : ∀ (f g z : Hstar.Observation.Behavior),
+  g.app (Hstar.TestingLogic.Testable.natType.app (Hstar.Observation.Behavior.aConstructor.app f)) ≤ z ↔
+    ∀ (w d : ℕ),
+      g.app (Hstar.TestingLogic.Testable.natType.app ((Hstar.Algebra.denote (Hstar.ATrial.trial w d)).app f)) ≤ z
+-/
+#guard_msgs in
+#check @Hstar.ATrial.nat_comparison
+/--
+info: 'Hstar.ATrial.nat_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ATrial.nat_comparison
+/--
+info: Hstar.ATrial.A_eq_iSup_trial : Hstar.Observation.Completion.A =
+  ⨆ w, ⨆ d, Hstar.Observation.Completion.embed (Hstar.Algebra.denote (Hstar.ATrial.trial w d))
+-/
+#guard_msgs in
+#check @Hstar.ATrial.A_eq_iSup_trial
+/--
+info: 'Hstar.ATrial.A_eq_iSup_trial' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ATrial.A_eq_iSup_trial
+/--
 info: @Hstar.TypeConstruction.IsClosure.eventually_sample : ∀ {a : Hstar.Observation.Behavior},
   Hstar.TypeConstruction.IsClosure a →
     ∀ (ys : Finset Hstar.Observation.Behavior),

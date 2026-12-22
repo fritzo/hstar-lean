@@ -32,11 +32,16 @@ theorem aConstructor_eq_fixed : aConstructor = fixed operator := by
 Its section is `s_n x y1 ... yn = ⟨...⟨⟨x,y1⟩,y2⟩...,yn⟩`. -/
 def widthPair (n : Nat) : Behavior := Algebra.pair (retract aConstructor n) (idSec n)
 
-theorem widthPair_admissible (n : Nat) : Algebra.Admissible (retract aConstructor n) (idSec n) := by
-  have hA : Completion.embed aConstructor ≤ Completion.A := Completion.aConstructor_eq_A.le
+theorem retract_admissible_of_le {a : Behavior} (ha : a ≤ aConstructor) (n : Nat) :
+    Algebra.Admissible (retract a n) (idSec n) := by
   induction n with
   | zero => exact ASimpleIdentity.base_admissible
-  | succ n ih => exact ASimple.widen_admissible hA ih
+  | succ n ih =>
+    exact ASimple.widen_admissible
+      (((Completion.embed_le_iff _ _).mpr ha).trans_eq Completion.aConstructor_eq_A) ih
+
+theorem widthPair_admissible (n : Nat) : Algebra.Admissible (retract aConstructor n) (idSec n) :=
+  retract_admissible_of_le le_rfl n
 
 theorem widthPair_le (n : Nat) : widthPair n ≤ aConstructor :=
   pair_le_aConstructor (widthPair_admissible n)
@@ -75,21 +80,21 @@ theorem aConstructor_head_le_iff_widthPair (f : Behavior) (xs : List Behavior) (
     rw [widthPair, pair_apply] at hn
     exact (traces_le_iff _ _).mpr (h n) hn
 
-/-- Every basis pair is an exact retraction and section. -/
-theorem widthPair_exact (n : Nat) :
-    Algebra.comp (retract aConstructor n) (idSec n) =
-      (Algebra.denote Term.identity : Behavior) := by
+/-- The decoder remains exact with any sound lower approximation to A
+in the forwarding checks. -/
+theorem retract_exact_of_le {a : Behavior} (ha : a ≤ aConstructor) (n : Nat) :
+    Algebra.comp (retract a n) (idSec n) = (Algebra.denote Term.identity : Behavior) := by
   induction n with
   | zero =>
     exact Algebra.identity_comp _
   | succ n ih =>
     apply Algebra.ext
     intro x
-    change app (Algebra.comp (retract aConstructor (n + 1)) (idSec (n + 1))) x =
+    change app (Algebra.comp (retract a (n + 1)) (idSec (n + 1))) x =
       app (Algebra.denote Term.identity) x
     rw [Behavior.comp_apply, Behavior.identity_apply]
     apply le_antisymm
-    · exact (Algebra.admissible_iff _ _).mp (widthPair_admissible (n + 1)) x
+    · exact (Algebra.admissible_iff _ _).mp (retract_admissible_of_le ha (n + 1)) x
     · rw [ASimpleIdentity.retract_succ_apply]
       apply le_sup_of_le_left
       let top : Behavior := Top.top
@@ -99,6 +104,12 @@ theorem widthPair_exact (n : Nat) :
       have hi := congrArg (fun f => app f (Algebra.pair x top)) ih
       rw [Behavior.comp_apply, Behavior.identity_apply] at hi
       rw [hs, hi, ASimple.pair_kk]
+
+/-- Every basis pair is an exact retraction and section. -/
+theorem widthPair_exact (n : Nat) :
+    Algebra.comp (retract aConstructor n) (idSec n) =
+      (Algebra.denote Term.identity : Behavior) :=
+  retract_exact_of_le le_rfl n
 
 /-- Callbacks that agree on exact pairs have the same value under A. -/
 theorem aConstructor_eq_of_eq_on_exact_pairs (f g : Behavior)
