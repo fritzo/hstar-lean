@@ -185,6 +185,36 @@ info: 'Hstar.TypeConstruction.boolArrow_selection_iff' depends on axioms: [prope
 #guard_msgs in
 #print axioms Hstar.TypeConstruction.boolArrow_selection_iff
 /--
+info: @Hstar.TypeConstruction.BoolArrow.lower : ∀ {a : Hstar.Observation.Behavior} {k l : ℕ},
+  Hstar.TypeConstruction.FirstOrderCost k a →
+    (∀ (g : Hstar.Observation.Behavior),
+        Hstar.Observation.Behavior.JoinDegree l
+          (Hstar.Algebra.comp g (Hstar.TypeConstruction.arrow Hstar.Observation.Behavior.boolCast a))) →
+      k + (k + 1) ≤ l
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.BoolArrow.lower
+/--
+info: 'Hstar.TypeConstruction.BoolArrow.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.BoolArrow.lower
+/--
+info: Hstar.TypeConstruction.boolArrow_consumer_iff : ∀ (k : ℕ),
+  (∀ (g : Hstar.Observation.Behavior),
+      Hstar.Observation.Behavior.JoinDegree k
+        (Hstar.Algebra.comp g
+          (Hstar.TypeConstruction.arrow Hstar.Observation.Behavior.boolCast Hstar.Observation.Behavior.boolCast))) ↔
+    3 ≤ k
+-/
+#guard_msgs in
+#check @Hstar.TypeConstruction.boolArrow_consumer_iff
+/--
+info: 'Hstar.TypeConstruction.boolArrow_consumer_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.TypeConstruction.boolArrow_consumer_iff
+/--
 info: Hstar.TypeConstruction.FiniteShape.bounds : ∀ (s : Hstar.TypeConstruction.FiniteShape),
   Hstar.TypeConstruction.CastBound s.cast s.rangeBound s.width ∧
     Hstar.TypeConstruction.ChainCover s.chains s.cast ∧ Hstar.TypeConstruction.OrderTests s.tests s.cast

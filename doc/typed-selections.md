@@ -89,6 +89,36 @@ At sums, embed the larger family in its own branch. This proves sharpness
 for general families. Whether A callbacks can realize the extremal families
 is a separate question.
 
+## What one observation costs
+
+[ShapeDegree](../Hstar/ShapeDegree.lean) gives the exact degree W/2 + 1
+for every arrow-free shape here, including Scott naturals. This is also
+the smallest uniform bound over all consumers of that cast. For example,
+a Boolean pair needs four alternatives to preserve the entire result but
+at most three to refute any particular comparison.
+
+For Boolean functions the three questions give three different answers.
+
+| Question for Bool → Bool | Minimum uniform budget |
+|---|---:|
+| Refute an upper bound on the cast itself | 2 |
+| Refute an upper bound after an arbitrary consumer | 3 |
+| Preserve the whole cast result with a single selection | 4 |
+
+[BoolArrowDegree](../Hstar/BoolArrowDegree.lean) proves the middle row.
+Track where each Boolean output first becomes possible on the input
+diamond. Each output needs at most two witnesses. If both need two,
+the function returns BOT at BOT and TOP at both selectors. The theorem
+`topBotPair_universallyAdditive` splits every observation into two
+cases, each requiring a clash at just one selector.
+
+The worst case instead stores a passing test at true and an error at
+false. The consumer runs the tests in sequence. Dropping the first
+input blocks the test, and dropping either of the other two removes the
+error. More generally, `BoolArrow.lower` proves a lower bound of 2k + 1
+when the result type has a `FirstOrderCost k` certificate. The matching
+upper bound for arbitrary result types remains open.
+
 ## Calculating a program bound
 
 The following examples run in Lean.
@@ -99,12 +129,14 @@ open Hstar.TypeConstruction
 
 #eval FiniteShape.width (.prod .bool .bool)                    -- 4
 #eval FiniteShape.width (.arrow .bool (.prod .bool .bool))     -- 10
-#eval CastExpr.degree (.apply (.arrow .bool .bool) .input .input) -- 5
+#eval CastExpr.degree (.apply (.arrow .bool .bool) .input .input) -- 4
 ```
 
 [CastExpr.apply_eq](../Hstar/CastExpr.lean) interprets an application
 as f(x) applied to a(g(x)), with the recorded domain cast a.
-`CastExpr.sound` proves the rule d(f) + W(a) d(g) using the S rule.
+`CastExpr.sound` proves the rule d(f) + consumerBound(a) d(g) using the S rule.
+The calculator uses the exact consumer bounds above for arrow-free
+domains and Bool → Bool, and W(a) otherwise.
 The last example uses the same x as function and argument. Both demands
 are met by one subset of alternatives. Choice takes a maximum, constants
 cost zero, and the input costs one. For existing functions fixed by an
@@ -120,6 +152,10 @@ Each step takes an optional pair of head and previous prefix.
 `listPrefix_apply_listType` shows that the prefix absorbs the full list cast.
 For any consumer unchanged by prefixing, `listType_degree_of_prefix`
 bounds the degree after the full cast by n times max(2, W(head)).
+[ListPrefixDegree](../Hstar/ListPrefixDegree.lean) sharpens this to
+nk + 1 for positive depth n and a head with `FirstOrderCost k`.
+This is the exact degree of the prefix cast. The full list cast itself
+has unbounded degree under the same head hypothesis.
 
 For unbounded length, `listType_no_selection` rules out every uniform
 selection budget as soon as the head cast has a positive separated family.
@@ -259,6 +295,7 @@ lake build
 lake test
 LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.BoundedSelection
 LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.CastExpr
+LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.BoolArrowDegree
 LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.BoolArrowSelection
 LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.ListSelection
 LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.ListDegree

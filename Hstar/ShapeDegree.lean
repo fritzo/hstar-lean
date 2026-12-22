@@ -2,6 +2,7 @@ module
 
 public import Hstar.FirstOrderCost
 public import Hstar.BoundedSelection
+import Hstar.BoolArrowDegree
 
 /-! # Computing the exact observation bound for first-order shapes -/
 
@@ -99,11 +100,16 @@ instance BoundedShape.decidableFirstOrder : (s : BoundedShape) → Decidable s.F
 namespace BoundedShape
 
 def consumerBound (s : BoundedShape) : Nat :=
-  if s.FirstOrder then s.width / 2 + 1 else s.width
+  match s with
+  | .finite (.arrow .bool .bool) | .arrow .bool (.finite .bool) => 3
+  | t => if t.FirstOrder then t.width / 2 + 1 else t.width
 
 theorem consumer (s : BoundedShape) (g : Behavior) :
     JoinDegree s.consumerBound (Algebra.comp g s.cast) := by
   unfold consumerBound
+  split
+  · exact BoolArrow.consumer g
+  · exact BoolArrow.consumer g
   split
   · rename_i h
     exact (s.cost h).upper.degree g

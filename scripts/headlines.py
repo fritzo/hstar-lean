@@ -27,6 +27,8 @@ SECTIONS = [
         "Hstar.TypeConstruction.SelectionBound.arrow_chains",
         "Hstar.TypeConstruction.SeparatedFamily.boolArrow",
         "Hstar.TypeConstruction.boolArrow_selection_iff",
+        "Hstar.TypeConstruction.BoolArrow.lower",
+        "Hstar.TypeConstruction.boolArrow_consumer_iff",
         "Hstar.TypeConstruction.FiniteShape.bounds",
         "Hstar.TypeConstruction.CastBound.arrow",
         "Hstar.TypeConstruction.FiniteShape.sound",

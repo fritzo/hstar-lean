@@ -112,6 +112,7 @@ public import Hstar.Bohm.Strictness
 public import Hstar.Bohm.TopSubstitution
 public import Hstar.Bool
 public import Hstar.BoolArrowSelection
+public import Hstar.BoolArrowDegree
 public import Hstar.BoolTables
 public import Hstar.Boool
 public import Hstar.Boox
