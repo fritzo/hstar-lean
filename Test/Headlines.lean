@@ -29927,3 +29927,88 @@ info: 'Hstar.EGraph.hybrid_beats_online_iff' depends on axioms: [propext, Classi
 -/
 #guard_msgs in
 #print axioms Hstar.EGraph.hybrid_beats_online_iff
+/--
+info: Hstar.EGraph.quotient_levinWork_ratio : ∀ (G : Hstar.Diffusion.GrammarWeights),
+  4 * G.app * G.leafWeight ≤ 1 →
+    ∀ {c : Hstar.Diffusion.RepresentedBehavior} {t : Hstar.Term},
+      Hstar.Algebra.denote t = ↑c →
+        ∀ (T : ℕ),
+          Hstar.Diffusion.Quadratic.levinWork (Hstar.EGraph.rawPrior G) T t =
+            G.fiberWeight ↑c / G.weight t * Hstar.Diffusion.Quadratic.levinWork (Hstar.EGraph.quotientPrior G) T c
+-/
+#guard_msgs in
+#check @Hstar.EGraph.quotient_levinWork_ratio
+/--
+info: 'Hstar.EGraph.quotient_levinWork_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.quotient_levinWork_ratio
+/--
+info: Hstar.EGraph.quotient_levinSearch_neutral_speedup : ∀ (G : Hstar.Diffusion.GrammarWeights),
+  4 * G.app * G.leafWeight ≤ 1 →
+    ∀ {c : Hstar.Diffusion.RepresentedBehavior} {t : Hstar.Term},
+      Hstar.Algebra.denote t = ↑c →
+        ∀ (T : ℕ),
+          ∃ m,
+            T + 1 ≤ Hstar.Diffusion.Quadratic.phaseAllowance (Hstar.EGraph.quotientPrior G) m c ∧
+              Hstar.Diffusion.Quadratic.cumulWork (Hstar.EGraph.quotientPrior G) m ≤
+                4 * (1 - G.delta) ^ t.leafCount * Hstar.Diffusion.Quadratic.levinWork (Hstar.EGraph.rawPrior G) T t
+-/
+#guard_msgs in
+#check @Hstar.EGraph.quotient_levinSearch_neutral_speedup
+/--
+info: 'Hstar.EGraph.quotient_levinSearch_neutral_speedup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.quotient_levinSearch_neutral_speedup
+/--
+info: Hstar.EGraph.quotient_levinSearch_factorial_speedup : ∀ (k : ℕ),
+  2 ≤ k →
+    ∃ c t,
+      k * 2 ^ k / 4 ≤ Hstar.Diffusion.minLeafCount ↑c ∧
+        t.IsRightCore ∧
+          Hstar.Algebra.denote t = ↑c ∧
+            ∀ (G : Hstar.Diffusion.GrammarWeights),
+              4 * G.app * G.leafWeight ≤ 1 →
+                ∀ (T : ℕ),
+                  ∃ m,
+                    T + 1 ≤ Hstar.Diffusion.Quadratic.phaseAllowance (Hstar.EGraph.quotientPrior G) m c ∧
+                      ↑(2 ^ k).factorial * Hstar.Diffusion.Quadratic.cumulWork (Hstar.EGraph.quotientPrior G) m ≤
+                        4 * Hstar.Diffusion.Quadratic.levinWork (Hstar.EGraph.rawPrior G) T t
+-/
+#guard_msgs in
+#check @Hstar.EGraph.quotient_levinSearch_factorial_speedup
+/--
+info: 'Hstar.EGraph.quotient_levinSearch_factorial_speedup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.quotient_levinSearch_factorial_speedup
+/--
+info: @Hstar.EGraph.congruence_amplification_exp : ∀ {u v : Hstar.Term},
+  u ≠ v →
+    ∀ (huv : Hstar.EGraph.denoteTerm u = Hstar.EGraph.denoteTerm v) (n : ℕ),
+      ∃ S,
+        S.card = 2 ^ n ∧
+          (S ×ˢ S).card = 4 ^ n ∧ ∀ p ∈ S ×ˢ S, Hstar.EGraph.DerivesEq (Hstar.EGraph.Atlas.ofEq huv).pos p.1 p.2
+-/
+#guard_msgs in
+#check @Hstar.EGraph.congruence_amplification_exp
+/--
+info: 'Hstar.EGraph.congruence_amplification_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.congruence_amplification_exp
+/--
+info: Hstar.EGraph.congruence_amplification_extensional_concrete : ∀ (n : ℕ),
+  ∃ S,
+    S.card = 2 ^ n ∧
+      (S ×ˢ S).card = 4 ^ n ∧
+        ∀ p ∈ S ×ˢ S, Hstar.EGraph.DerivesEq (Hstar.EGraph.Atlas.ofEq Hstar.EGraph.denoteTerm_skk_eq_sks).pos p.1 p.2
+-/
+#guard_msgs in
+#check @Hstar.EGraph.congruence_amplification_extensional_concrete
+/--
+info: 'Hstar.EGraph.congruence_amplification_extensional_concrete' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.congruence_amplification_extensional_concrete

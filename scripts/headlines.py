@@ -2211,6 +2211,11 @@ SECTIONS = [
         "Hstar.EGraph.Atlas.merge_synergy",
         "Hstar.EGraph.hybridRunCost_eq",
         "Hstar.EGraph.hybrid_beats_online_iff",
+        "Hstar.EGraph.quotient_levinWork_ratio",
+        "Hstar.EGraph.quotient_levinSearch_neutral_speedup",
+        "Hstar.EGraph.quotient_levinSearch_factorial_speedup",
+        "Hstar.EGraph.congruence_amplification_exp",
+        "Hstar.EGraph.congruence_amplification_extensional_concrete",
     ]),
 ]
 

@@ -217,7 +217,7 @@ it works:
 | Refresh speedup & pruning | [CompressionSeparation.lean](../Hstar/Diffusion/CompressionSeparation.lean), [EGraphQuotient.lean](../Hstar/Angelic/EGraphQuotient.lean) | Checked | $2^{-n}$ vs. $(39/40)^k$ hitting bound; sound partial bottom cache |
 | Shared-step cost & Levin | [SharedMachine.lean](../Hstar/LambdaKappa/SharedMachine.lean), [LevinSearch.lean](../Hstar/Diffusion/Quadratic/LevinSearch.lean), [SharedLevin.lean](../Hstar/LambdaKappa/SharedLevin.lean) | Checked | Bilinear shared memory, linear `closedBench` eval, universal $Kt$ optimality |
 | **E2 & E4:** Atlas CRDT & amortization | [Atlas.lean](../Hstar/EGraph/Atlas.lean) | Checked | Monotone CRDT merge of sound atlases (`Atlas.consistent`, `Atlas.merge_synergy`); amortized hybrid cost (`hybridRunCost_eq`, `hybrid_beats_online_iff`) |
-| **E1 & E3:** Quotient Levin & amplification | `Hstar/EGraph/Advantage.lean` | Planned | Exact $R(c)$ quotient Levin speedup; $2^n$ congruence amplification from 1 equality |
+| **E1 & E3:** Quotient Levin & amplification | [Advantage.lean](../Hstar/EGraph/Advantage.lean) | Checked | Exact $R(c)$ quotient Levin speedup (`quotient_levinSearch_neutral_speedup`, `quotient_levinSearch_factorial_speedup`); $2^n$ congruence collapse & $4^n$ resolved pairs from 1 equality (`congruence_amplification_exp`, `congruence_amplification_extensional_concrete`) |
 | **E5:** Concrete `LambdaKappa 0` prior | `Hstar/LambdaKappa/MarginPrior.lean` | Planned | Explicit margin-mixture prior on `LambdaKappa 0` and concrete `closedBench` bound |
 
 ### Longer-term directions for collaborators
