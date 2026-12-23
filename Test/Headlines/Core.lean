@@ -57,6 +57,7 @@ import Hstar.PaperExamples
 import Hstar.PartialPolynomialTypes
 import Hstar.PartrecCompiler
 import Hstar.Plotkin
+import Hstar.ProbeTable
 import Hstar.ProductDegree
 import Hstar.PureRange
 import Hstar.PureSequential
@@ -2702,6 +2703,25 @@ info: 'Hstar.Plotkin.model_iso' depends on axioms: [propext, Classical.choice, Q
 -/
 #guard_msgs in
 #print axioms Hstar.Plotkin.model_iso
+
+/-! ## Hstar.ProbeTable -/
+
+/--
+info: Hstar.Observation.Completion.exists_answers_iff : ∀ (T : Set Hstar.Term),
+  (∃ X, X.answers = T) ↔
+    (∀ (s : Finset Hstar.Term),
+        ∃ x, Hstar.Observation.Completion.Fits T x ∧ ∀ p ∈ s, Hstar.Observation.Behavior.lhsAccepts p x ↔ p ∈ T) ∧
+      ∀ (x y : Hstar.Observation.Behavior),
+        Hstar.Observation.Completion.Fits T x →
+          Hstar.Observation.Completion.Fits T y → Hstar.Observation.Completion.Fits T (x ⊔ y)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.exists_answers_iff
+/--
+info: 'Hstar.Observation.Completion.exists_answers_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.exists_answers_iff
 
 /-! ## Hstar.ProductDegree -/
 

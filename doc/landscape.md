@@ -18,7 +18,7 @@ learned anything?
 
 This is a reading map organized by **which questions a representation
 preserves**. The linked results are entry points into the proofs. The
-comparison of two completions below is a pencil-and-paper deduction.
+comparison below distinguishes checked results from paper arguments.
 The last section proposes experiments.
 
 ## 1. From a bit to a behavior
@@ -124,17 +124,30 @@ The choice of positive weights affects rates but leaves these tables unchanged.
 
 ### Which tables describe values?
 
-**Paper argument, not yet checked in Lean.** Record a completed value by
-running every pure probe on it using completed application. This gives an
-injective map into the metric completion, and the map misses some tables.
+[ProbeTable](../Hstar/ProbeTable.lean) records a completed value by running
+every pure probe on it using completed application (`mem_answers`).
+The table determines the value and reflects its order (`answers_le_iff`).
+Say a pure program **fits** a proposed table when it introduces no
+forbidden successes. The theorem `exists_answers_iff` characterizes the
+tables of completed values by two conditions.
 
-* **Into.** Stack tests are expressible as probes, so the table determines
-  the profile. For any finite list of probes, every positive answer holds
-  on some pure lower approximation. Directedness gives one approximation
-  for all the positives, and monotonicity preserves all the negatives
-  when moving down. Match successively longer prefixes of an enumeration
-  of probes. This uses [`below_directed`, `iSup_embed_below`, and
-  `app_iSup_embed`](../Hstar/Oracle/CompletedApplication.lean).
+1. For every finite batch of probes, one fitting program matches all
+   their answers, including the negatives.
+2. The join of any two fitting programs still fits.
+
+The second condition matters to the proof because a nonlinear probe can
+succeed only after a join. Together these conditions let us reconstruct
+the value by taking the union of stack profiles of all fitting programs.
+I don't know whether the first condition alone implies the second.
+Fitting quantifies over **all** probes, so this is a representation
+theorem, not an algorithm for checking a finite data set.
+
+**Into the metric completion.** By `answers_finite` one pure lower
+approximation matches any finite list. Match successively longer prefixes
+of an enumeration of probes. The tail bound then gives convergence.
+
+**Paper argument for strictness.**
+
 * **A table outside.** Take the increasing pure sequence `t₀, t₁, …` from
   [`not_compact_top`](../Hstar/Oracle/Transfer.lean). Its supremum is TOP
   and each stage is strictly smaller. For each index `n`, choose a pure
