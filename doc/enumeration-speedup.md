@@ -87,18 +87,30 @@ relations with the stated soundness. `kbBall_semanticSchematic_card`
 gives perfect deduplication for a schematic relation that uses semantic
 equality as an oracle. [DivObstruction.lean](../Hstar/EGraph/DivObstruction.lean)
 
-The separation is inside one semantic class. The whole-quotient rate
-comparison `bstar_lt_bKB` concerns contextual \(K\) reduction plus the
-finite graph's distilled rules. Its semantic base is \(e^{\beta_*}\),
-and its candidate base is \(e^{\texttt{betaKB}(G)}\) for graph \(G\).
-`betaCritHstar_lt_eqvEntropy_of_leaf_wrappings` gives a strict gap under a
-separate sufficient condition. For each behavior, some minimum-size
-representative must retain distinct classes for all independent
-identity-wrapper choices. Single-input iteration only tests one input.
-For example, the final leaf of the minimum-size identity \(S K K\) is
-unobservable under every wrapper (`identity_leaf_wrapping_collision`).
-The strict whole-quotient gap under soundness and recursive enumerability
-alone remains open. [KBEntropyGap.lean](../Hstar/EGraph/KBEntropyGap.lean)
+The separation is inside one semantic class. The whole-quotient theorem
+`bstar_lt_bJoinExtremeKB` proves a strict base-rate gap for every finite
+sound congruence-closed graph using its distilled rules and the contextual
+rules \(Kxy\to x\), \(J\,\mathrm{BOT}\,x\to x\), and
+\(J\,\mathrm{TOP}\,x\to\mathrm{TOP}\). Here \(\mathrm{BOT}\) denotes the
+literal bottom term and \(\mathrm{TOP}\) the literal top term. The proof
+chooses an unrepresented identity wrapper larger than either literal
+join head. Inserting it preserves irreducibility and independently
+increases the available leaf choices. The baseline's candidate base is
+\(e^{\texttt{betaJoinExtremeKB}(G)}\) and the semantic base is
+\(e^{\beta_*}\). The original `bstar_lt_bKB` treats the contextual constant
+rule alone alongside the distilled rules. Both count irreducible
+candidates.
+Schematic \(SKx\to I\), join idempotence, and arbitrary effective
+simplifiers are outside this strict base-rate theorem.
+
+`betaCritHstar_lt_eqvEntropy_of_leaf_wrappings` gives a separate strict
+gap when each behavior has a minimum-size representative that retains
+distinct relation classes for all independent identity-wrapper choices.
+Single-input iteration only tests one input. For example, the final leaf
+of the minimum-size identity \(S K K\) is unobservable under every
+wrapper (`identity_leaf_wrapping_collision`). The strict whole-quotient
+gap under soundness and recursive enumerability alone remains open.
+[KBEntropyGap.lean](../Hstar/EGraph/KBEntropyGap.lean)
 
 ## Break-even query volume
 
@@ -149,7 +161,7 @@ same unit. The models give the following winning regimes.
 ## Measurements at practical atlas sizes
 
 At \(10^5\)–\(10^8\) stored classes, the break-even inputs and candidate
-ratios still need measurement. A scaling study should record:
+ratios still need measurement on the workload and architecture under study.
 
 - New classes and cumulative classes by leaf count, together with covered
   and uncovered candidate counts under the actual simplifier. Compare both

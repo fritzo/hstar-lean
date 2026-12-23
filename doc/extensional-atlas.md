@@ -392,9 +392,10 @@ Every sound recursively enumerable equivalence relation leaves exponentially
 many literal applications of the convergence tester `DIV` in distinct
 relation classes at linear leaf count, even though they all denote the
 same divergent behavior. This is a within-fiber lower bound on effective
-deduplication. The whole-quotient strict base comparison
-`bstar_lt_bKB` uses contextual \(K\) reduction with a fixed finite
-graph's distilled rules. [DivObstruction.lean](../Hstar/EGraph/DivObstruction.lean) · [KBEntropyGap.lean](../Hstar/EGraph/KBEntropyGap.lean)
+deduplication. The whole-quotient comparison `bstar_lt_bJoinExtremeKB`
+gives a strict base-rate gap for contextual \(K\) reduction with the
+literal \(J\,\mathrm{BOT}\,x\) and \(J\,\mathrm{TOP}\,x\) simplifications
+and a finite graph's distilled rules. [DivObstruction.lean](../Hstar/EGraph/DivObstruction.lean) · [KBEntropyGap.lean](../Hstar/EGraph/KBEntropyGap.lean)
 
 ## 3. Theoretical Limits
 

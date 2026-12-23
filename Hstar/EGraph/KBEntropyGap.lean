@@ -5,10 +5,13 @@ public import Hstar.EGraph.HorizonSpeedup
 import Hstar.EGraph.DivObstruction
 
 /-!
-# Strict KB base-rate gap (`b_KB(G) > b_*`) and positive density of undecided `DIV(x)`
+# Strict base-rate gaps and enumeration bounds for finite E-graphs
 
-Formalizes Target 3 from `doc/enumeration-speedup.md` unconditionally for every
-finite sound congruence-closed E-graph `G : FiniteEGraph m`:
+The strict gap is proved for contextual constant reduction and for its
+extension with the two left-extremum join rules (`bstar_lt_bJoinExtremeKB`).
+In each case the finite sound congruence-closed E-graph supplies distilled
+ground rules. The following results describe the constant-only schematic
+baseline:
 
 1. **Global `termLt`-minimality of `S K` (`sk_termLt_minimal`, `kbIrreducible_sk`):**
    `.app .s .k` has no strictly `termLt`-smaller semantically equivalent term in
@@ -165,71 +168,38 @@ theorem kbIrreducible_sk (R : SchematicSystem) {m : Nat} (G : FiniteEGraph m) :
   intro u hu
   exact sk_termLt_minimal hu.termLt hu.sound.symm
 
-/-- Every finite sound E-graph `G : FiniteEGraph m` omits at least one
-`KBStep kSchematic G`-irreducible term `t₀` (in fact, outside `Set.range G.interp`). -/
+private theorem exists_large_unrepresented_kbIrred (R : SchematicSystem)
+    {m : ℕ} (G : FiniteEGraph m) (L : ℕ) :
+    ∃ t : Term, KBIrreducible R G t ∧ L < t.leafCount ∧ denoteTerm t ∉ Set.range G.interp := by
+  classical
+  let seen := (rawBall L).image denoteTerm ∪ Finset.univ.image G.interp
+  let n := seen.card
+  let d := bitEncodingStride * n + Term.top.leafCount
+  have hcount : seen.card < (cumClassFinset d).card :=
+    (Nat.lt_two_pow_self (n := n)).trans_le (two_pow_le_cumClassCount n)
+  have hmiss : ∃ c ∈ cumClassFinset d, c.1 ∉ seen := by
+    by_contra! h
+    have hle := Finset.card_le_card_of_injOn Subtype.val h Subtype.val_injective.injOn
+    exact hcount.not_ge hle
+  obtain ⟨c, _, hc⟩ := hmiss
+  obtain ⟨t, ht⟩ := c.2
+  obtain ⟨u, _, hirr, hden, _⟩ := exists_kbIrred_of_term R G t
+  have hnot : denoteTerm u ∉ seen := fun hu => hc ((hden.trans ht) ▸ hu)
+  refine ⟨u, hirr, ?_, ?_⟩
+  · by_contra! h
+    exact hnot (Finset.mem_union_left _ (Finset.mem_image.mpr ⟨u, (mem_rawBall_iff L u).mpr h, rfl⟩))
+  · rintro ⟨a, ha⟩
+    exact hnot (Finset.mem_union_right _ (Finset.mem_image.mpr ⟨a, Finset.mem_univ _, ha⟩))
+
+/-- Every finite sound E-graph has an irreducible term whose denotation
+is outside the range of its class interpretations. -/
 theorem exists_unrepresented_kbIrred {m : Nat} (G : FiniteEGraph m) :
     ∃ t₀ : Term,
       KBIrreducible kSchematic G t₀ ∧
       denoteTerm t₀ ∉ Set.range G.interp ∧
       ∀ c : Fin m, ¬ Represents G t₀ c := by
-  have hev : ∀ᶠ n : ℕ in atTop,
-      (betaCritHstar / 2) < Real.log (cumClassCount n : ℝ) / (n : ℝ) :=
-    tendsto_log_cumClassCount_div.eventually (lt_mem_nhds (half_lt_self betaCritHstar_pos))
-  obtain ⟨N₁, hN₁⟩ := eventually_atTop.mp hev
-  obtain ⟨N₂, hN₂⟩ := exists_nat_gt (Real.log ((m + 1 : ℕ) : ℝ) / (betaCritHstar / 2))
-  let d : ℕ := max (max N₁ 1) N₂
-  have hd_N₁ : N₁ ≤ d := le_trans (le_max_left N₁ 1) (le_max_left _ N₂)
-  have hd_1 : 1 ≤ d := le_trans (le_max_right N₁ 1) (le_max_left _ N₂)
-  have hd_N₂ : N₂ ≤ d := le_max_right _ N₂
-  have hlog_gt : betaCritHstar / 2 < Real.log (cumClassCount d : ℝ) / (d : ℝ) := hN₁ d hd_N₁
-  have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr (by omega)
-  have hQ_pos : (0 : ℝ) < (cumClassCount d : ℝ) := Nat.cast_pos.mpr (cumClassCount_pos hd_1)
-  have hlog_m : Real.log ((m + 1 : ℕ) : ℝ) < Real.log (cumClassCount d : ℝ) := by
-    have h1 : Real.log ((m + 1 : ℕ) : ℝ) / (betaCritHstar / 2) < (d : ℝ) :=
-      lt_of_lt_of_le hN₂ (by exact_mod_cast hd_N₂)
-    have h2 : Real.log ((m + 1 : ℕ) : ℝ) < (betaCritHstar / 2) * (d : ℝ) := by
-      have := (div_lt_iff₀ (half_pos betaCritHstar_pos)).mp h1
-      linarith
-    have h3 : (betaCritHstar / 2) * (d : ℝ) < Real.log (cumClassCount d : ℝ) :=
-      (lt_div_iff₀ hd_pos).mp hlog_gt
-    linarith
-  have hm_lt : m + 1 < cumClassCount d := by
-    have hreal : ((m + 1 : ℕ) : ℝ) < (cumClassCount d : ℝ) :=
-      (Real.log_lt_log_iff (by positivity) hQ_pos).mp hlog_m
-    exact_mod_cast hreal
-  classical
-  let covered : Finset RepresentedBehavior :=
-    (cumClassFinset d).filter fun c => c.1 ∈ Set.range G.interp
-  have hcov_le : covered.card ≤ m := by
-    let g : {c // c ∈ covered} → Fin m := fun x =>
-      Classical.choose (Finset.mem_filter.mp x.2).2
-    have hg_inj : Function.Injective g := by
-      intro x y hxy
-      have hx : G.interp (g x) = x.1.1 := Classical.choose_spec (Finset.mem_filter.mp x.2).2
-      have hy : G.interp (g y) = y.1.1 := Classical.choose_spec (Finset.mem_filter.mp y.2).2
-      apply Subtype.ext; apply Subtype.ext; rw [← hx, ← hy, hxy]
-    calc
-      covered.card = covered.attach.card := covered.card_attach.symm
-      _ = (covered.attach.image g).card := (Finset.card_image_of_injective _ hg_inj).symm
-      _ ≤ (Finset.univ : Finset (Fin m)).card := Finset.card_le_univ _
-      _ = m := by simp
-  have hlt_sub : covered.card < (cumClassFinset d).card := by
-    change covered.card < cumClassCount d; omega
-  have hne_sdiff : ((cumClassFinset d) \ covered).Nonempty := by
-    refine Finset.card_pos.mp ?_
-    rw [Finset.card_sdiff, Finset.inter_eq_left.mpr (Finset.filter_subset _ _)]
-    change 0 < (cumClassFinset d).card - covered.card
-    omega
-  obtain ⟨c, hc⟩ := hne_sdiff
-  have hc_not : c.1 ∉ Set.range G.interp := by
-    intro hmem
-    exact (Finset.mem_sdiff.mp hc).2 (Finset.mem_filter.mpr ⟨(Finset.mem_sdiff.mp hc).1, hmem⟩)
-  obtain ⟨t, ht_den⟩ := c.2
-  change denoteTerm t = c.1 at ht_den
-  obtain ⟨t₀, _, ht₀_irr, ht₀_den, _⟩ := exists_kbIrred_of_term kSchematic G t
-  have ht₀_not : denoteTerm t₀ ∉ Set.range G.interp := by
-    rw [ht₀_den, ht_den]; exact hc_not
-  exact ⟨t₀, ht₀_irr, ht₀_not, not_represents_of_not_mem_range ht₀_not⟩
+  obtain ⟨t, hirr, _, hnot⟩ := exists_large_unrepresented_kbIrred kSchematic G 0
+  exact ⟨t, hirr, hnot, not_represents_of_not_mem_range hnot⟩
 
 /-- Every finite sound E-graph `G` admits an unrepresented `KBStep kSchematic G`-irreducible
 term `e = S K t₀` denoting `I` (`Algebra.denote .identity`). -/
@@ -919,80 +889,87 @@ private theorem summable_quotientZeta_boosted_of_eqvZeta (Eqv : Setoid Term)
   exact (ENNReal.summable_toReal ((lt_of_le_of_lt hle hfin).ne)).congr fun c =>
     ENNReal.toReal_ofReal (quotientZetaTerm_nonneg _ c)
 
-/-- Any sound equivalence that preserves independent leaf-wrapping choices
-on some minimal representative of every behavior has a strict entropy gap. -/
-theorem betaCritHstar_lt_eqvEntropy_of_leaf_wrappings (Eqv : Setoid Term)
-    (hsound : ∀ {t u : Term}, Eqv.r t u → denoteTerm t = denoteTerm u)
-    {e : Term} (he : denoteTerm e = denoteTerm .identity)
-    (hwrap : HasUnmergedLeafWrappings Eqv e) : betaCritHstar < eqvEntropy Eqv := by
-  let S := {β : ℝ | Summable (eqvZetaTerm Eqv β)}
-  have hnonempty : S.Nonempty := ⟨Real.log 12, summable_eqvZetaTerm_at_log_twelve Eqv⟩
+private theorem betaCritHstar_lt_sInf_of_quotient_boost {S : Set ℝ} (hnonempty : S.Nonempty)
+    {L : ℕ} (hL : 0 < L)
+    (hmono : ∀ {β γ}, β ≤ γ → β ∈ S → γ ∈ S)
+    (hboost : ∀ {β}, 0 < β → β ∈ S →
+      Summable (quotientZetaTerm (β + Real.log (1 - Real.exp (-β * (L : ℝ)))))) :
+    BddBelow S ∧ betaCritHstar < sInf S := by
   have hlog_neg (β : ℝ) (hβ : 0 < β) :
-      Real.log (1 - Real.exp (-β * (e.leafCount : ℝ))) < 0 :=
+      Real.log (1 - Real.exp (-β * (L : ℝ))) < 0 :=
     Real.log_neg (sub_pos.mpr (Real.exp_lt_one_iff.mpr
-      (mul_neg_of_neg_of_pos (neg_lt_zero.mpr hβ) (Nat.cast_pos.mpr e.leafCount_pos))))
+      (mul_neg_of_neg_of_pos (neg_lt_zero.mpr hβ) (Nat.cast_pos.mpr hL))))
       (sub_lt_self 1 (Real.exp_pos _))
   have hrate (β : ℝ) (hβ : 0 < β) (hs : β ∈ S) :
-      betaCritHstar ≤ β + Real.log (1 - Real.exp (-β * (e.leafCount : ℝ))) := by
+      betaCritHstar ≤ β + Real.log (1 - Real.exp (-β * (L : ℝ))) := by
     by_contra! h
     exact not_summable_quotientZetaTerm_of_lt h
-      (summable_quotientZeta_boosted_of_eqvZeta Eqv hsound he hwrap hβ hs)
+      (hboost hβ hs)
   have hlower : ∀ β ∈ S, betaCritHstar ≤ β := by
     intro β hs
     by_cases hβ : 0 < β
     · linarith [hrate β hβ hs, hlog_neg β hβ]
     · let γ := betaCritHstar / 2
       have hγ : 0 < γ := half_pos betaCritHstar_pos
-      have hγSum : γ ∈ S := summable_eqvZetaTerm_mono ((le_of_not_gt hβ).trans hγ.le) hs
+      have hγSum : γ ∈ S := hmono ((le_of_not_gt hβ).trans hγ.le) hs
       dsimp [γ] at hγ hγSum
       linarith [hrate _ hγ hγSum, hlog_neg _ hγ]
   have hbdd : BddBelow S := ⟨betaCritHstar, hlower⟩
-  let τ := eqvEntropy Eqv
+  let τ := sInf S
   have hτ : betaCritHstar ≤ τ := le_csInf hnonempty hlower
-  let δ := -Real.log (1 - Real.exp (-(τ + 1) * (e.leafCount : ℝ)))
+  let δ := -Real.log (1 - Real.exp (-(τ + 1) * (L : ℝ)))
   have hδ : 0 < δ := neg_pos.mpr (hlog_neg (τ + 1) (by linarith [betaCritHstar_pos]))
   obtain ⟨β, hs, hlt⟩ := Real.lt_sInf_add_pos hnonempty (lt_min hδ zero_lt_one)
   change β < τ + min δ 1 at hlt
   have hβpos : 0 < β := betaCritHstar_pos.trans_le (hlower β hs)
   have hβmax : β ≤ τ + 1 := by linarith [min_le_right δ 1]
-  have hlog : Real.log (1 - Real.exp (-β * (e.leafCount : ℝ))) ≤ -δ := by
+  have hlog : Real.log (1 - Real.exp (-β * (L : ℝ))) ≤ -δ := by
     dsimp only [δ]
     rw [neg_neg]
     refine Real.log_le_log (sub_pos.mpr (Real.exp_lt_one_iff.mpr
-      (mul_neg_of_neg_of_pos (neg_lt_zero.mpr hβpos) (Nat.cast_pos.mpr e.leafCount_pos)))) ?_
+      (mul_neg_of_neg_of_pos (neg_lt_zero.mpr hβpos) (Nat.cast_pos.mpr hL)))) ?_
     exact sub_le_sub_left (Real.exp_le_exp.mpr
       (mul_le_mul_of_nonneg_right (neg_le_neg hβmax) (Nat.cast_nonneg _))) _
   have hthreshold := hrate β hβpos hs
+  refine ⟨hbdd, ?_⟩
   change betaCritHstar < τ
   linarith only [hthreshold, hlog, hlt, min_le_left δ 1]
 
-/-- **Key boosting lemma:** For any `G : FiniteEGraph m`, any unrepresented
-identity gadget `e`, and any `β > 0`, if `kbZetaTerm G β` is summable then
-`quotientZetaTerm (β + log (1 - exp (-β * e.leafCount)))` is summable. -/
-theorem summable_quotientZeta_boosted_of_kbZeta {m : Nat} (G : FiniteEGraph m)
-    {e : Term}
-    (he_den : denoteTerm e = Algebra.denote .identity)
-    (he_irr : KBIrreducible kSchematic G e)
-    (he_unrep : ∀ c : Fin m, ¬ Represents G e c)
-    (he_nek : e ≠ .k) (he_nonk : isKApp e = false)
-    {β : ℝ} (hβ : 0 < β) (hsum : Summable (kbZetaTerm G β)) :
+/-- Any sound equivalence that preserves independent leaf-wrapping choices
+on some minimal representative of every behavior has a strict entropy gap. -/
+theorem betaCritHstar_lt_eqvEntropy_of_leaf_wrappings (Eqv : Setoid Term)
+    (hsound : ∀ {t u : Term}, Eqv.r t u → denoteTerm t = denoteTerm u)
+    {e : Term} (he : denoteTerm e = denoteTerm .identity)
+    (hwrap : HasUnmergedLeafWrappings Eqv e) : betaCritHstar < eqvEntropy Eqv :=
+  (betaCritHstar_lt_sInf_of_quotient_boost
+    ⟨Real.log 12, summable_eqvZetaTerm_at_log_twelve Eqv⟩ e.leafCount_pos
+    summable_eqvZetaTerm_mono (summable_quotientZeta_boosted_of_eqvZeta Eqv hsound he hwrap)).2
+
+private theorem summable_quotientZeta_boosted_of_irreducibleZeta
+    (R : SchematicSystem) {m : Nat} (G : FiniteEGraph m) {e : Term}
+    (he_den : denoteTerm e = denoteTerm .identity)
+    (hw : ∀ {t}, KBIrreducible R G t → ∀ w, KBIrreducible R G (applyIWrappers e t w))
+    {β : ℝ} (hβ : 0 < β)
+    (hsum : Summable fun t : {t : Term // KBIrreducible R G t} =>
+      Real.exp (-β * (t.1.leafCount : ℝ))) :
     Summable (quotientZetaTerm (β + Real.log (1 - Real.exp (-β * (e.leafCount : ℝ))))) := by
   classical
+  let weight (t : {t : Term // KBIrreducible R G t}) := Real.exp (-β * (t.1.leafCount : ℝ))
   have hrep_ex : ∀ c : RepresentedBehavior,
-      ∃ t : Term, KBIrreducible kSchematic G t ∧ denoteTerm t = c.1 ∧
+      ∃ t : Term, KBIrreducible R G t ∧ denoteTerm t = c.1 ∧
         t.leafCount = minLeafCount c.1 := by
     intro c
     obtain ⟨t₀, ht₀_den, ht₀_leaf⟩ := exists_minLeafCount_rep c.2
-    obtain ⟨t, _, ht_irr, ht_den, ht_le⟩ := exists_kbIrred_of_term kSchematic G t₀
+    obtain ⟨t, _, ht_irr, ht_den, ht_le⟩ := exists_kbIrred_of_term R G t₀
     have hge : minLeafCount c.1 ≤ t.leafCount := minLeafCount_le (ht_den.trans ht₀_den)
     exact ⟨t, ht_irr, ht_den.trans ht₀_den, le_antisymm (ht_le.trans ht₀_leaf.le) hge⟩
   let rep : RepresentedBehavior → Term := fun c => Classical.choose (hrep_ex c)
-  have hrep_irr : ∀ c, KBIrreducible kSchematic G (rep c) := fun c => (Classical.choose_spec (hrep_ex c)).1
+  have hrep_irr : ∀ c, KBIrreducible R G (rep c) := fun c => (Classical.choose_spec (hrep_ex c)).1
   have hrep_den : ∀ c, denoteTerm (rep c) = c.1 := fun c => (Classical.choose_spec (hrep_ex c)).2.1
   have hrep_leaf : ∀ c, (rep c).leafCount = minLeafCount c.1 := fun c => (Classical.choose_spec (hrep_ex c)).2.2
-  let embed : (c : RepresentedBehavior) × LeafCounts (rep c) → KBIrredTerm G := fun p =>
+  let embed : (c : RepresentedBehavior) × LeafCounts (rep c) → {t : Term // KBIrreducible R G t} := fun p =>
     ⟨applyIWrappers e (rep p.1) p.2,
-      applyIWrappers_kbIrreducible he_irr he_unrep he_nek he_nonk (hrep_irr p.1) p.2⟩
+      hw (hrep_irr p.1) p.2⟩
   have hembed_inj : Function.Injective embed := by
     rintro ⟨c₁, w₁⟩ ⟨c₂, w₂⟩ h
     have ht : applyIWrappers e (rep c₁) w₁ = applyIWrappers e (rep c₂) w₂ :=
@@ -1025,25 +1002,39 @@ theorem summable_quotientZeta_boosted_of_kbZeta {m : Nat} (G : FiniteEGraph m)
     congr 1; ring
   have htsum_le :
       ∑' c : RepresentedBehavior, ENNReal.ofReal (quotientZetaTerm (β + Real.log (1 - r)) c) ≤
-        ∑' t : KBIrredTerm G, ENNReal.ofReal (kbZetaTerm G β t) := by
+        ∑' t : {t : Term // KBIrreducible R G t}, ENNReal.ofReal (weight t) := by
     have h1 :
         ∑' p : (c : RepresentedBehavior) × LeafCounts (rep c),
-          ENNReal.ofReal (kbZetaTerm G β (embed p)) ≤
-        ∑' t : KBIrredTerm G, ENNReal.ofReal (kbZetaTerm G β t) :=
+          ENNReal.ofReal (weight (embed p)) ≤
+        ∑' t : {t : Term // KBIrreducible R G t}, ENNReal.ofReal (weight t) :=
       ENNReal.tsum_comp_le_tsum_of_injective hembed_inj
-        (fun t : KBIrredTerm G => ENNReal.ofReal (kbZetaTerm G β t))
+        (fun t : {t : Term // KBIrreducible R G t} => ENNReal.ofReal (weight t))
     refine le_trans ?_ h1
     rw [ENNReal.tsum_sigma']
     refine le_of_eq (tsum_congr fun c => ?_)
     rw [← hboost_eq c, ← tsum_ennreal_leafCounts β hβ e.leafCount e.leafCount_pos (rep c)]
     refine tsum_congr fun w => ?_
-    simp only [kbZetaTerm, embed, applyIWrappers_leafCount]
-  have hfin_rhs : ∑' t : KBIrredTerm G, ENNReal.ofReal (kbZetaTerm G β t) < Top.top := by
-    have hnn : ∀ t : KBIrredTerm G, 0 ≤ kbZetaTerm G β t := fun _ => (Real.exp_pos _).le
+    simp only [weight, embed, applyIWrappers_leafCount]
+  have hfin_rhs : ∑' t : {t : Term // KBIrreducible R G t}, ENNReal.ofReal (weight t) < Top.top := by
+    have hnn : ∀ t : {t : Term // KBIrreducible R G t}, 0 ≤ weight t := fun _ => (Real.exp_pos _).le
     rw [← ENNReal.ofReal_tsum_of_nonneg hnn hsum]
     exact ENNReal.ofReal_lt_top
   exact (ENNReal.summable_toReal (lt_of_le_of_lt htsum_le hfin_rhs).ne).congr fun c =>
     ENNReal.toReal_ofReal (quotientZetaTerm_nonneg _ c)
+
+/-- **Key boosting lemma:** For any `G : FiniteEGraph m`, any unrepresented
+identity gadget `e`, and any `β > 0`, if `kbZetaTerm G β` is summable then
+`quotientZetaTerm (β + log (1 - exp (-β * e.leafCount)))` is summable. -/
+theorem summable_quotientZeta_boosted_of_kbZeta {m : Nat} (G : FiniteEGraph m)
+    {e : Term}
+    (he_den : denoteTerm e = Algebra.denote .identity)
+    (he_irr : KBIrreducible kSchematic G e)
+    (he_unrep : ∀ c : Fin m, ¬ Represents G e c)
+    (he_nek : e ≠ .k) (he_nonk : isKApp e = false)
+    {β : ℝ} (hβ : 0 < β) (hsum : Summable (kbZetaTerm G β)) :
+    Summable (quotientZetaTerm (β + Real.log (1 - Real.exp (-β * (e.leafCount : ℝ))))) :=
+  summable_quotientZeta_boosted_of_irreducibleZeta kSchematic G he_den
+    (applyIWrappers_kbIrreducible he_irr he_unrep he_nek he_nonk) hβ hsum
 
 /-- **Strict base-rate / entropy gap (`b_* < b_KB(G) ≤ 11`, Target 3):**
 For *every* finite sound congruence-closed E-graph `G : FiniteEGraph m`, the
@@ -1053,81 +1044,223 @@ strictly greater than the semantic entropy rate `betaCritHstar` (and at most
 theorem betaCritHstar_lt_betaKB {m : Nat} (G : FiniteEGraph m) :
     betaCritHstar < betaKB G ∧ betaKB G ≤ Real.log 11 := by
   obtain ⟨e, he_den, he_irr, he_unrep, he_nek, he_nonk⟩ := exists_unrepresented_id_gadget G
-  have hbdd_beta : ∀ β ∈ {β : ℝ | Summable (kbZetaTerm G β)}, betaCritHstar ≤ β := by
-    intro β hβ
-    by_cases hpos : 0 < β
-    · have hq := summable_quotientZeta_boosted_of_kbZeta G he_den he_irr he_unrep he_nek he_nonk hpos hβ
-      have hle : betaCritHstar ≤ β + Real.log (1 - Real.exp (-β * (e.leafCount : ℝ))) := by
-        by_contra hlt
-        push Not at hlt
-        exact (not_summable_quotientZetaTerm_of_lt hlt) hq
-      have hlog_neg : Real.log (1 - Real.exp (-β * (e.leafCount : ℝ))) < 0 := by
-        refine Real.log_neg (sub_pos.mpr ?_) (sub_lt_self 1 (Real.exp_pos _))
-        rw [Real.exp_lt_one_iff]
-        have : (0 : ℝ) < (e.leafCount : ℝ) := Nat.cast_pos.mpr e.leafCount_pos
-        nlinarith
-      linarith
-    · exfalso
-      have hge1 : ∀ t : KBIrredTerm G, (1 : ℝ) ≤ kbZetaTerm G β t := fun t => by
-        rw [kbZetaTerm]
-        exact Real.one_le_exp (by
-          have : (0 : ℝ) ≤ (t.1.leafCount : ℝ) := Nat.cast_nonneg _
-          nlinarith)
-      have hinj : Function.Injective (fun n : ℕ => (⟨iterApp e n .s,
-          kbIrreducible_iterApp he_irr he_unrep he_nonk (kbIrreducible_leaf (x := .s) trivial) n⟩ : KBIrredTerm G)) := by
-        intro a b hab
-        exact iterApp_injective_of_isLeaf e (x := .s) trivial (congrArg Subtype.val hab)
-      have hsum_nat : Summable (fun n : ℕ => kbZetaTerm G β ⟨iterApp e n .s,
-          kbIrreducible_iterApp he_irr he_unrep he_nonk (kbIrreducible_leaf (x := .s) trivial) n⟩) :=
-        hβ.comp_injective hinj
-      have hlim := hsum_nat.tendsto_atTop_zero
-      have h1 : (1 : ℝ) ≤ 0 := ge_of_tendsto hlim (Eventually.of_forall fun n => hge1 _)
-      linarith
-  have hbdd_below : BddBelow {β : ℝ | Summable (kbZetaTerm G β)} := ⟨betaCritHstar, hbdd_beta⟩
-  have hnonempty : {β : ℝ | Summable (kbZetaTerm G β)}.Nonempty :=
-    ⟨Real.log 11 + 1, summable_kbZetaTerm_of_gt_log_eleven G (by linarith)⟩
-  have hle_11 : betaKB G ≤ Real.log 11 := by
-    refine le_of_forall_pos_le_add fun ε hε => ?_
-    exact csInf_le hbdd_below (summable_kbZetaTerm_of_gt_log_eleven G (by linarith))
-  have hbetaKB_pos : 0 < betaKB G :=
-    lt_of_lt_of_le betaCritHstar_pos (le_csInf hnonempty hbdd_beta)
-  have hgap_all : ∀ β ∈ {β : ℝ | Summable (kbZetaTerm G β)},
-      betaCritHstar ≤ β + Real.log (1 - Real.exp (-β * (e.leafCount : ℝ))) := by
-    intro β hβ
-    have hβ_pos : 0 < β := lt_of_lt_of_le hbetaKB_pos (csInf_le hbdd_below hβ)
-    have hq := summable_quotientZeta_boosted_of_kbZeta G he_den he_irr he_unrep he_nek he_nonk hβ_pos hβ
-    by_contra hlt
-    push Not at hlt
-    exact (not_summable_quotientZetaTerm_of_lt hlt) hq
-  let δ : ℝ := -Real.log (1 - Real.exp (-(betaKB G + 1) * (e.leafCount : ℝ)))
-  have hδ_pos : 0 < δ := by
-    dsimp only [δ]
-    rw [neg_pos]
-    refine Real.log_neg (sub_pos.mpr ?_) (sub_lt_self 1 (Real.exp_pos _))
-    rw [Real.exp_lt_one_iff]
-    have : (0 : ℝ) < (e.leafCount : ℝ) := Nat.cast_pos.mpr e.leafCount_pos
-    nlinarith
-  obtain ⟨β, hβ_mem, hβ_lt⟩ := Real.lt_sInf_add_pos hnonempty (lt_min hδ_pos zero_lt_one)
-  change β < betaKB G + min δ 1 at hβ_lt
-  have hβ_le_plus1 : β ≤ betaKB G + 1 := (hβ_lt.le).trans (by linarith [min_le_right δ 1])
-  have hβ_lt_plusδ : β < betaKB G + δ := lt_of_lt_of_le hβ_lt (by linarith [min_le_left δ 1])
-  have hlog_le : Real.log (1 - Real.exp (-β * (e.leafCount : ℝ))) ≤ -δ := by
-    dsimp only [δ]; rw [neg_neg]
-    refine Real.log_le_log (sub_pos.mpr ?_) ?_
-    · rw [Real.exp_lt_one_iff]
-      have hβ_pos : 0 < β := lt_of_lt_of_le hbetaKB_pos (csInf_le hbdd_below hβ_mem)
-      have : (0 : ℝ) < (e.leafCount : ℝ) := Nat.cast_pos.mpr e.leafCount_pos
-      nlinarith
-    · refine sub_le_sub_left ?_ 1
-      refine Real.exp_le_exp.mpr ?_
-      have : (0 : ℝ) ≤ (e.leafCount : ℝ) := Nat.cast_nonneg _
-      nlinarith
-  have hgap_β := hgap_all β hβ_mem
-  exact ⟨by linarith, hle_11⟩
+  let S := {β : ℝ | Summable (kbZetaTerm G β)}
+  have hnonempty : S.Nonempty :=
+    ⟨Real.log 11 + 1, summable_kbZetaTerm_of_gt_log_eleven G (lt_add_one _)⟩
+  have hmono {β γ : ℝ} (hβγ : β ≤ γ) (hs : β ∈ S) : γ ∈ S := by
+    refine hs.of_nonneg_of_le (fun _ => (Real.exp_pos _).le) fun _ => ?_
+    exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (neg_le_neg hβγ) (Nat.cast_nonneg _))
+  have hboost {β : ℝ} (hβ : 0 < β) (hs : β ∈ S) :
+      Summable (quotientZetaTerm (β + Real.log (1 - Real.exp (-β * (e.leafCount : ℝ))))) :=
+    summable_quotientZeta_boosted_of_kbZeta G he_den he_irr he_unrep he_nek he_nonk hβ hs
+  obtain ⟨hbdd, hlt⟩ := betaCritHstar_lt_sInf_of_quotient_boost hnonempty e.leafCount_pos hmono hboost
+  refine ⟨hlt, le_of_forall_pos_le_add fun ε hε => ?_⟩
+  exact csInf_le hbdd (summable_kbZetaTerm_of_gt_log_eleven G (by linarith))
+
 
 theorem bstar_lt_bKB {m : Nat} (G : FiniteEGraph m) :
     Real.exp betaCritHstar < Real.exp (betaKB G) :=
   Real.exp_lt_exp.mpr (betaCritHstar_lt_betaKB G).1
+
+/-! ### Strict gap with schematic join simplification -/
+
+/-- Contextual simplification of a join whose left operand is a literal
+extremum. -/
+inductive JoinExtremeStep : Term → Term → Prop
+  | top (x : Term) : JoinExtremeStep (.app (.app .j .top) x) .top
+  | bot (x : Term) : JoinExtremeStep (.app (.app .j .bottom) x) x
+  | appL {f g x : Term} : JoinExtremeStep f g → JoinExtremeStep (.app f x) (.app g x)
+  | appR {f x y : Term} : JoinExtremeStep x y → JoinExtremeStep (.app f x) (.app f y)
+
+/-- Contextual constant reduction and the two schematic join reductions
+with a literal extremum on the left. -/
+def kJoinExtremeSchematic : SchematicSystem where
+  step t u := KRuleStep t u ∨ JoinExtremeStep t u
+  sound := by
+    intro t u h
+    rcases h with hk | hj
+    · exact kSchematic.sound hk
+    induction hj with
+    | top x =>
+      change Behavior.app (Behavior.app (denoteTerm .j) (denoteTerm .top))
+        (denoteTerm x) = denoteTerm .top
+      have he : denoteTerm .top = Top.top := Behavior.denote_top
+      rw [Behavior.j_apply, he, top_sup_eq]
+    | bot x =>
+      change Behavior.app (Behavior.app (denoteTerm .j) (denoteTerm .bottom))
+        (denoteTerm x) = denoteTerm x
+      have he : denoteTerm .bottom = ⊥ := Behavior.denote_bottom
+      rw [Behavior.j_apply, he, bot_sup_eq]
+    | appL _ ih => exact congrArg (fun f => Behavior.app f _) ih
+    | appR _ ih => exact congrArg (fun x => Behavior.app _ x) ih
+  decreasing := by
+    intro t u h
+    rcases h with hk | hj
+    · exact kSchematic.decreasing hk
+    induction hj with
+    | top x => exact termLt_trans (termLt_app_right .j .top) (termLt_app_left _ x)
+    | bot x => exact termLt_app_right _ x
+    | appL _ ih => exact termLt_app_mono_left ih _
+    | appR _ ih => exact termLt_app_mono_right _ ih
+  appL h := h.elim (fun hk => Or.inl (.appL hk)) (fun hj => Or.inr (.appL hj))
+  appR h := h.elim (fun hk => Or.inl (.appR hk)) (fun hj => Or.inr (.appR hj))
+
+private theorem exists_joinExtreme_wrapper {m : ℕ} (G : FiniteEGraph m) :
+    ∃ e : Term, denoteTerm e = denoteTerm .identity ∧
+      KBIrreducible kJoinExtremeSchematic G e ∧
+      (∀ c, ¬ Represents G e c) ∧ e ≠ .k ∧ isKApp e = false ∧
+      max (Term.app .j .top).leafCount (Term.app .j .bottom).leafCount < e.leafCount := by
+  let L := max (Term.app .j .top).leafCount (Term.app .j .bottom).leafCount
+  obtain ⟨t, ht, hsize, hnot⟩ := exists_large_unrepresented_kbIrred kJoinExtremeSchematic G L
+  have hunrep := not_represents_of_not_mem_range hnot
+  let e := Term.app (.app .s .k) t
+  refine ⟨e, ?_, ?_, ?_, ?_, rfl, ?_⟩
+  · apply Behavior.ext
+    intro x
+    change CombinatoryAlgebra.app (CombinatoryAlgebra.app (CombinatoryAlgebra.app
+      (CombinatoryAlgebra.s : Behavior) CombinatoryAlgebra.k) (denoteTerm t)) x =
+      Behavior.app (denoteTerm .identity) x
+    rw [CombinatoryAlgebra.app_s, CombinatoryAlgebra.app_k, Behavior.identity_apply]
+  · intro u hu
+    change KBStep kJoinExtremeSchematic G (.app (.app .s .k) t) u at hu
+    rcases hu with (hk | hj) | hd
+    · cases hk with
+      | appL hf => exact kbIrreducible_sk kJoinExtremeSchematic G _ (Or.inl (Or.inl hf))
+      | appR hx => exact ht _ (Or.inl (Or.inl hx))
+    · cases hj with
+      | appL hf => exact kbIrreducible_sk kJoinExtremeSchematic G _ (Or.inl (Or.inr hf))
+      | appR hx => exact ht _ (Or.inl (Or.inr hx))
+    · cases hd with
+      | root h => rw [distillLookup_eq_none_of_not_represented_right hunrep] at h; cases h
+      | appL hf => exact kbIrreducible_sk kJoinExtremeSchematic G _ (Or.inr hf)
+      | appR hx => exact ht _ (Or.inr hx)
+  · intro c hc
+    change Represents G (.app (.app .s .k) t) c at hc
+    cases hc with
+    | app _ hx _ => exact hunrep _ hx
+  · change Term.app (.app .s .k) t ≠ .k
+    intro h
+    cases h
+  · change L < (Term.app (.app .s .k) t).leafCount
+    rw [Term.leafCount_app]
+    omega
+
+private theorem applyIWrappers_eq_of_small {e t z : Term} {w : LeafCounts t}
+    (hsize : z.leafCount < e.leafCount) (heq : applyIWrappers e t w = z) : t = z := by
+  have hzero : totalWraps t w = 0 := by
+    by_contra! h
+    have hw := congrArg Term.leafCount heq
+    rw [applyIWrappers_leafCount] at hw
+    have hle := Nat.le_mul_of_pos_right e.leafCount (Nat.pos_of_ne_zero h)
+    omega
+  rwa [applyIWrappers_eq_self_of_zero e t w hzero] at heq
+
+private theorem noJoinExtreme_iterApp {e t : Term}
+    (he : ∀ u, ¬ JoinExtremeStep e u)
+    (hsize : max (Term.app .j .top).leafCount (Term.app .j .bottom).leafCount < e.leafCount)
+    (ht : ∀ u, ¬ JoinExtremeStep t u) (n : ℕ) : ∀ u, ¬ JoinExtremeStep (iterApp e n t) u := by
+  induction n with
+  | zero => exact ht
+  | succ n ih =>
+    intro u hu
+    change JoinExtremeStep (.app e (iterApp e n t)) u at hu
+    cases hu with
+    | top => exact (not_lt_of_ge (le_max_left _ _)) hsize
+    | bot => exact (not_lt_of_ge (le_max_right _ _)) hsize
+    | appL h => exact he _ h
+    | appR h => exact ih _ h
+
+private theorem noJoinExtreme_applyIWrappers {e t : Term}
+    (he : ∀ u, ¬ JoinExtremeStep e u)
+    (hsize : max (Term.app .j .top).leafCount (Term.app .j .bottom).leafCount < e.leafCount)
+    (ht : ∀ u, ¬ JoinExtremeStep t u) (w : LeafCounts t) :
+    ∀ u, ¬ JoinExtremeStep (applyIWrappers e t w) u := by
+  induction t with
+  | s | k | j => exact noJoinExtreme_iterApp he hsize ht w
+  | app f x ihf ihx =>
+    obtain ⟨wf, wx⟩ := w
+    have hf := ihf (fun _ h => ht _ (.appL h)) wf
+    have hx := ihx (fun _ h => ht _ (.appR h)) wx
+    intro u hu
+    change JoinExtremeStep (.app (applyIWrappers e f wf) (applyIWrappers e x wx)) u at hu
+    generalize hfw : applyIWrappers e f wf = f' at hu hf
+    cases hu with
+    | top =>
+      have h := applyIWrappers_eq_of_small ((le_max_left _ _).trans_lt hsize) hfw
+      exact ht _ (h ▸ JoinExtremeStep.top x)
+    | bot =>
+      have h := applyIWrappers_eq_of_small ((le_max_right _ _).trans_lt hsize) hfw
+      exact ht _ (h ▸ JoinExtremeStep.bot x)
+    | appL h => exact hf _ h
+    | appR h => exact hx _ h
+
+private theorem kbIrreducible_joinExtreme_iff {m : ℕ} {G : FiniteEGraph m} {t : Term} :
+    KBIrreducible kJoinExtremeSchematic G t ↔
+      KBIrreducible kSchematic G t ∧ ∀ u, ¬ JoinExtremeStep t u := by
+  constructor
+  · intro h
+    exact ⟨fun u hu => h u (hu.elim (fun hk => Or.inl (Or.inl hk)) Or.inr),
+      fun u hu => h u (Or.inl (Or.inr hu))⟩
+  · rintro ⟨hk, hj⟩ u ((h | h) | h)
+    · exact hk u (Or.inl h)
+    · exact hj u h
+    · exact hk u (Or.inr h)
+
+private theorem applyIWrappers_joinExtreme_irreducible {m : ℕ} {G : FiniteEGraph m} {e t : Term}
+    (he : KBIrreducible kJoinExtremeSchematic G e) (he_unrep : ∀ c, ¬ Represents G e c)
+    (he_nek : e ≠ .k) (he_nonk : isKApp e = false)
+    (hsize : max (Term.app .j .top).leafCount (Term.app .j .bottom).leafCount < e.leafCount)
+    (ht : KBIrreducible kJoinExtremeSchematic G t) (w : LeafCounts t) :
+    KBIrreducible kJoinExtremeSchematic G (applyIWrappers e t w) := by
+  obtain ⟨hek, hej⟩ := kbIrreducible_joinExtreme_iff.mp he
+  obtain ⟨htk, htj⟩ := kbIrreducible_joinExtreme_iff.mp ht
+  exact kbIrreducible_joinExtreme_iff.mpr
+    ⟨applyIWrappers_kbIrreducible hek he_unrep he_nek he_nonk htk w,
+      noJoinExtreme_applyIWrappers hej hsize htj w⟩
+
+/-- The convergence threshold of the irreducible-term series for contextual
+constant reduction and the two left-extremum join rules, with the graph's
+distilled rules. -/
+noncomputable def betaJoinExtremeKB {m : ℕ} (G : FiniteEGraph m) : ℝ :=
+  sInf {β : ℝ | Summable fun t : {t : Term // KBIrreducible kJoinExtremeSchematic G t} =>
+    Real.exp (-β * (t.1.leafCount : ℝ))}
+
+/-- The strict growth gap holds for contextual constant reduction with
+left-extremum join simplification and every finite sound E-graph. -/
+theorem bstar_lt_bJoinExtremeKB {m : ℕ} (G : FiniteEGraph m) :
+    Real.exp betaCritHstar < Real.exp (betaJoinExtremeKB G) := by
+  obtain ⟨e, hden, hirr, hunrep, hne, hnonk, hsize⟩ := exists_joinExtreme_wrapper G
+  apply Real.exp_lt_exp.mpr
+  let S := {β : ℝ | Summable fun t : {t : Term // KBIrreducible kJoinExtremeSchematic G t} =>
+    Real.exp (-β * (t.1.leafCount : ℝ))}
+  change betaCritHstar < sInf S
+  have hnonempty : S.Nonempty := by
+    refine ⟨Real.log 11 + 1, ?_⟩
+    let f (t : {t : Term // KBIrreducible kJoinExtremeSchematic G t}) : KBIrredTerm G :=
+      ⟨t.1, (kbIrreducible_joinExtreme_iff.mp t.2).1⟩
+    have hf : Function.Injective f := by
+      intro a b h
+      exact Subtype.ext (congrArg (fun t : KBIrredTerm G => t.1) h)
+    have hs : Summable (kbZetaTerm G (Real.log 11 + 1)) :=
+      summable_kbZetaTerm_of_gt_log_eleven G (lt_add_one _)
+    have hcomp := hs.comp_injective hf
+    change Summable (fun t : {t : Term // KBIrreducible kJoinExtremeSchematic G t} =>
+      Real.exp (-(Real.log 11 + 1) * (t.1.leafCount : ℝ)))
+    exact hcomp.congr (fun _ => rfl)
+  have hmono {β γ : ℝ} (hβγ : β ≤ γ) (hs : β ∈ S) : γ ∈ S := by
+    change Summable (fun t : {t : Term // KBIrreducible kJoinExtremeSchematic G t} =>
+      Real.exp (-β * (t.1.leafCount : ℝ))) at hs
+    change Summable (fun t : {t : Term // KBIrreducible kJoinExtremeSchematic G t} =>
+      Real.exp (-γ * (t.1.leafCount : ℝ)))
+    apply Summable.of_nonneg_of_le _ _ hs
+    · exact fun _ => (Real.exp_pos _).le
+    · exact fun _ => Real.exp_le_exp.mpr
+        (mul_le_mul_of_nonneg_right (neg_le_neg hβγ) (Nat.cast_nonneg _))
+  have hboost {β : ℝ} (hβ : 0 < β) (hs : β ∈ S) :
+      Summable (quotientZetaTerm (β + Real.log (1 - Real.exp (-β * (e.leafCount : ℝ))))) :=
+    summable_quotientZeta_boosted_of_irreducibleZeta kJoinExtremeSchematic G hden
+      (fun ht w => applyIWrappers_joinExtreme_irreducible hirr hunrep hne hnonk hsize ht w) hβ hs
+  exact (betaCritHstar_lt_sInf_of_quotient_boost hnonempty e.leafCount_pos hmono hboost).2
 
 /-! ### 4. Undecided `DIV(x)` terms: base `> b_*` and positive density -/
 

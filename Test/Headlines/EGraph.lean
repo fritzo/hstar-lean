@@ -1921,6 +1921,17 @@ info: 'Hstar.EGraph.betaCritHstar_lt_eqvEntropy_of_leaf_wrappings' depends on ax
 #guard_msgs in
 #print axioms Hstar.EGraph.betaCritHstar_lt_eqvEntropy_of_leaf_wrappings
 /--
+info: @Hstar.EGraph.bstar_lt_bJoinExtremeKB : ∀ {m : ℕ} (G : Hstar.EGraph.FiniteEGraph m),
+  Real.exp Hstar.Diffusion.betaCritHstar < Real.exp (Hstar.EGraph.betaJoinExtremeKB G)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.bstar_lt_bJoinExtremeKB
+/--
+info: 'Hstar.EGraph.bstar_lt_bJoinExtremeKB' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.bstar_lt_bJoinExtremeKB
+/--
 info: @Hstar.EGraph.bstar_lt_bKB : ∀ {m : ℕ} (G : Hstar.EGraph.FiniteEGraph m),
   Real.exp Hstar.Diffusion.betaCritHstar < Real.exp (Hstar.EGraph.betaKB G)
 -/
