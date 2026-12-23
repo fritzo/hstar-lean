@@ -291,6 +291,7 @@ public import Hstar.EGraph.Grid
 public import Hstar.EGraph.HarmonicCeiling
 public import Hstar.EGraph.HorizonSpeedup
 public import Hstar.EGraph.Horn
+public import Hstar.EGraph.KBEntropyGap
 public import Hstar.EGraph.KnuthBendix
 public import Hstar.EGraph.LibraryCost
 public import Hstar.EGraph.Marginal
