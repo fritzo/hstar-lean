@@ -407,6 +407,46 @@ Thus two clauses suffice and one cannot suffice within this library.
 table. These are optima for the local key counts. A deployment requiring
 extra inference rules for output consistency must account for them too.
 
+## Joint rule and saturation budgets
+
+[Checkpoint.lean](../Hstar/EGraph/Checkpoint.lean) makes partial results
+comparable. Raw rows can change as new consequences arrive. At a checkpoint
+close only reflexivity and transitivity on the current table. Use mutual
+reachability to extract classes. `checkpoint_sound` proves soundness for
+sound rules. `checkpoint_mono` proves that more rounds, rules or workspace
+can only decrease the number of retained keys at equal or greater round
+count. `checkpoint_final` recovers the full table's class key. Output
+consistency on retained applications still needs checking.
+
+[Budget.lean](../Hstar/EGraph/Budget.lean) defines executable search
+`Hstar.EGraph.Horn.Problem.best` over a finite library and two budgets.
+
+* The first budget limits the sum of rule prices.
+* The second counts rule and assignment pairs in whole synchronous scans.
+  With $m$ working terms and $r$ active clauses including the two built-in
+  order rules, one scan costs $rm^3$. Charge final order closure separately.
+  The reference extraction uses $m^2$ order scans, each with two clauses.
+  These counts exclude term construction, table operations and the offline
+  search over sublibraries.
+
+For each affordable subset, run as many scans as possible up to $m^2$.
+`best_round` proves this loses no opportunity. `Problem.attained` and
+`Problem.best_le` prove that the reported count is achievable and minimal
+over all affordable subsets and scan counts. `Problem.reaches` characterizes
+the 10% test, `Problem.semantic_lower` checks the lower bound for a sound
+library, and `Problem.eventual` recovers the saturated problem at sufficient
+work. These results concern the selected library and engine. Exhaustive
+search is intended for small libraries and validation of other optimizers.
+
+[ScanExample.lean](../Hstar/EGraph/ScanExample.lean) proves the exact
+threshold `Example.price_work`. For the full local table, the rule budget
+must cover both directions of the equation and the scan budget must reach
+$4\cdot3^3=108$. Together these suffice. At 108 checks, adding two optional
+monotonicity clauses increases the cost per scan to 162. The larger theory
+cannot finish a scan and stores more keys (`Example.larger_slower`).
+The best achievable count remains monotone in both budgets
+(`Problem.antitone`) because the smaller theory remains available.
+
 ## Reproduce the checks
 
 The four example theorems are `full_optimal`, `sparse_optimal`, `full_gain`
@@ -414,7 +454,7 @@ and `sparse_no_gain` in `Hstar.EGraph.Horn.Example`. The pinned statements
 and axiom reports are in [Test/Headlines.lean](../Test/Headlines.lean).
 
 ```sh
-lake build Hstar.EGraph.MinimalRules Hstar.EGraph.RuleTest Hstar.EGraph.Branching
+lake build Hstar.EGraph.ScanExample Hstar.EGraph.RuleTest Hstar.EGraph.Branching
 LEAN_NUM_THREADS=4 lake env leanchecker --fresh Hstar.EGraph.RuleTest
 LEAN_NUM_THREADS=4 lake env leanchecker --fresh Hstar.EGraph.StorageExample
 lake test

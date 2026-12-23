@@ -278,6 +278,8 @@ public import Hstar.EGraph.Advantage
 public import Hstar.EGraph.Atlas
 public import Hstar.EGraph.BottomUp
 public import Hstar.EGraph.Branching
+public import Hstar.EGraph.Budget
+public import Hstar.EGraph.Checkpoint
 public import Hstar.EGraph.Compression
 public import Hstar.EGraph.CostSafe
 public import Hstar.EGraph.Distill
@@ -290,6 +292,7 @@ public import Hstar.EGraph.MissRate
 public import Hstar.EGraph.Occupancy
 public import Hstar.EGraph.QuerySavings
 public import Hstar.EGraph.RuleTest
+public import Hstar.EGraph.ScanExample
 public import Hstar.EGraph.StorageExample
 public import Hstar.EGraph.Subsumption
 public import Hstar.EGraph.Subterm

@@ -32403,6 +32403,220 @@ info: 'Hstar.EGraph.Horn.Example.minimum_cost' depends on axioms: [propext, Clas
 #guard_msgs in
 #print axioms Hstar.EGraph.Horn.Example.minimum_cost
 /--
+info: @Hstar.EGraph.Horn.order_fixed : ∀ {u : Finset Hstar.Term} {d : Hstar.EGraph.Horn.Table},
+  Hstar.EGraph.Compression.Covered d u →
+    Hstar.EGraph.Horn.step u (Hstar.EGraph.Horn.theory ∅) (Hstar.EGraph.Horn.orderTable u d) ⊆
+      Hstar.EGraph.Horn.orderTable u d
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.order_fixed
+/--
+info: 'Hstar.EGraph.Horn.order_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.order_fixed
+/--
+info: @Hstar.EGraph.Horn.key_mono : ∀ {u v : Finset Hstar.Term} {d e w : Hstar.EGraph.Horn.Table} (names : ℕ),
+  Hstar.EGraph.Compression.Covered w u →
+    u ⊆ v →
+      Hstar.EGraph.Compression.Covered d u →
+        Hstar.EGraph.Compression.Covered e v →
+          d ⊆ e →
+            Hstar.EGraph.Compression.nodes names w (Hstar.EGraph.Horn.key v e) ≤
+              Hstar.EGraph.Compression.nodes names w (Hstar.EGraph.Horn.key u d)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.key_mono
+/--
+info: 'Hstar.EGraph.Horn.key_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.key_mono
+/--
+info: @Hstar.EGraph.Horn.checkpoint_mono : ∀ {u v : Finset Hstar.Term} {rs ss : Hstar.EGraph.Horn.Library}
+  {w : Hstar.EGraph.Horn.Table} (names : ℕ),
+  Hstar.EGraph.Compression.Covered w u →
+    u ⊆ v →
+      rs ⊆ ss →
+        ∀ {t s : ℕ},
+          t ≤ s →
+            Hstar.EGraph.Compression.nodes names w (Hstar.EGraph.Horn.checkpoint v ss s) ≤
+              Hstar.EGraph.Compression.nodes names w (Hstar.EGraph.Horn.checkpoint u rs t)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.checkpoint_mono
+/--
+info: 'Hstar.EGraph.Horn.checkpoint_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.checkpoint_mono
+/--
+info: @Hstar.EGraph.Horn.checkpoint_bound : ∀ {u : Finset Hstar.Term} {w : Hstar.EGraph.Horn.Table} (names : ℕ),
+  Hstar.EGraph.Compression.Covered w u →
+    ∀ (rs : Hstar.EGraph.Horn.Library) (t : ℕ),
+      Hstar.EGraph.Compression.nodes names w (Hstar.EGraph.Horn.row u rs) ≤
+        Hstar.EGraph.Compression.nodes names w (Hstar.EGraph.Horn.checkpoint u rs t)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.checkpoint_bound
+/--
+info: 'Hstar.EGraph.Horn.checkpoint_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.checkpoint_bound
+/--
+info: @Hstar.EGraph.Horn.checkpoint_sound : ∀ {u : Finset Hstar.Term} {rs : Hstar.EGraph.Horn.Library},
+  (∀ r ∈ rs, r.Sound) →
+    ∀ (t : ℕ),
+      ∀ a ∈ u,
+        ∀ b ∈ u,
+          Hstar.EGraph.Horn.checkpoint u rs t a = Hstar.EGraph.Horn.checkpoint u rs t b →
+            Hstar.EGraph.denoteTerm a = Hstar.EGraph.denoteTerm b
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.checkpoint_sound
+/--
+info: 'Hstar.EGraph.Horn.checkpoint_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.checkpoint_sound
+/--
+info: Hstar.EGraph.Horn.checkpoint_final : ∀ (u : Finset Hstar.Term) (rs : Hstar.EGraph.Horn.Library) {t : ℕ},
+  u.card ^ 2 ≤ t → Hstar.EGraph.Horn.checkpoint u rs t = Hstar.EGraph.Horn.row u rs
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.checkpoint_final
+/--
+info: 'Hstar.EGraph.Horn.checkpoint_final' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.checkpoint_final
+/--
+info: @Hstar.EGraph.Horn.best_round : ∀ {u : Finset Hstar.Term} {rs : Hstar.EGraph.Horn.Library} {w : Hstar.EGraph.Horn.Table}
+  {work t : ℕ} (names : ℕ),
+  Hstar.EGraph.Compression.Covered w u →
+    t * Hstar.EGraph.Horn.scan u rs ≤ work →
+      Hstar.EGraph.Compression.nodes names w (Hstar.EGraph.Horn.served u rs work) ≤
+        Hstar.EGraph.Compression.nodes names w (Hstar.EGraph.Horn.checkpoint u rs t)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.best_round
+/--
+info: 'Hstar.EGraph.Horn.best_round' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.best_round
+/--
+info: Hstar.EGraph.Horn.Problem.attained : ∀ (P : Hstar.EGraph.Horn.Problem) (bits work : ℕ),
+  ∃ s ⊆ P.library,
+    Hstar.EGraph.Horn.cost P.price s ≤ bits ∧
+      ∃ t,
+        t * Hstar.EGraph.Horn.scan P.terms s ≤ work ∧
+          Hstar.EGraph.Compression.nodes P.names P.workload (Hstar.EGraph.Horn.checkpoint P.terms s t) =
+            P.best bits work
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.Problem.attained
+/--
+info: 'Hstar.EGraph.Horn.Problem.attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.Problem.attained
+/--
+info: @Hstar.EGraph.Horn.Problem.best_le : ∀ {rs : Hstar.EGraph.Horn.Library} {work t : ℕ} (P : Hstar.EGraph.Horn.Problem)
+  {bits : ℕ},
+  rs ⊆ P.library →
+    Hstar.EGraph.Horn.cost P.price rs ≤ bits →
+      t * Hstar.EGraph.Horn.scan P.terms rs ≤ work →
+        P.best bits work ≤ Hstar.EGraph.Compression.nodes P.names P.workload (Hstar.EGraph.Horn.checkpoint P.terms rs t)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.Problem.best_le
+/--
+info: 'Hstar.EGraph.Horn.Problem.best_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.Problem.best_le
+/--
+info: Hstar.EGraph.Horn.Problem.antitone : ∀ (P : Hstar.EGraph.Horn.Problem) {b₁ b₂ t₁ t₂ : ℕ},
+  b₁ ≤ b₂ → t₁ ≤ t₂ → P.best b₂ t₂ ≤ P.best b₁ t₁
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.Problem.antitone
+/--
+info: 'Hstar.EGraph.Horn.Problem.antitone' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.Problem.antitone
+/--
+info: Hstar.EGraph.Horn.Problem.reaches : ∀ (P : Hstar.EGraph.Horn.Problem) (bits work : ℕ),
+  10 * P.best bits work ≤ 11 * Hstar.EGraph.Compression.optimal P.names P.workload ↔
+    ∃ s ⊆ P.library,
+      Hstar.EGraph.Horn.cost P.price s ≤ bits ∧
+        ∃ t,
+          t * Hstar.EGraph.Horn.scan P.terms s ≤ work ∧
+            10 * Hstar.EGraph.Compression.nodes P.names P.workload (Hstar.EGraph.Horn.checkpoint P.terms s t) ≤
+              11 * Hstar.EGraph.Compression.optimal P.names P.workload
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.Problem.reaches
+/--
+info: 'Hstar.EGraph.Horn.Problem.reaches' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.Problem.reaches
+/--
+info: Hstar.EGraph.Horn.Problem.semantic_lower : ∀ (P : Hstar.EGraph.Horn.Problem),
+  (∀ r ∈ P.library, r.Sound) → ∀ (bits work : ℕ), Hstar.EGraph.Compression.optimal P.names P.workload ≤ P.best bits work
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.Problem.semantic_lower
+/--
+info: 'Hstar.EGraph.Horn.Problem.semantic_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.Problem.semantic_lower
+/--
+info: Hstar.EGraph.Horn.Problem.eventual : ∀ (P : Hstar.EGraph.Horn.Problem) (bits work : ℕ),
+  P.terms.card ^ 2 * Hstar.EGraph.Horn.scan P.terms P.library ≤ work →
+    (10 * P.best bits work ≤ 11 * Hstar.EGraph.Compression.optimal P.names P.workload ↔
+      ∃ s ⊆ P.library, Hstar.EGraph.Horn.cost P.price s ≤ bits ∧ Hstar.EGraph.Horn.Fits P.names P.terms P.workload s)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.Problem.eventual
+/--
+info: 'Hstar.EGraph.Horn.Problem.eventual' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.Problem.eventual
+/--
+info: Hstar.EGraph.Horn.Example.price_work : ∀ (price : Hstar.EGraph.Horn.Rule → ℕ) (bits work : ℕ),
+  10 * (Hstar.EGraph.Horn.Example.problem price).best bits work ≤
+      11 * Hstar.EGraph.Compression.optimal 3 Hstar.EGraph.Horn.Example.full ↔
+    Hstar.EGraph.Horn.cost price Hstar.EGraph.Horn.etaRules ≤ bits ∧ 108 ≤ work
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.Example.price_work
+/--
+info: 'Hstar.EGraph.Horn.Example.price_work' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.Example.price_work
+/--
+info: Hstar.EGraph.Horn.Example.larger_slower : Hstar.EGraph.Compression.nodes 3 Hstar.EGraph.Horn.Example.full
+    (Hstar.EGraph.Horn.served Hstar.EGraph.Horn.Example.children Hstar.EGraph.Horn.etaRules 108) <
+  Hstar.EGraph.Compression.nodes 3 Hstar.EGraph.Horn.Example.full
+    (Hstar.EGraph.Horn.served Hstar.EGraph.Horn.Example.children
+      (Hstar.EGraph.Horn.Example.base ∪ Hstar.EGraph.Horn.etaRules) 108)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.Example.larger_slower
+/--
+info: 'Hstar.EGraph.Horn.Example.larger_slower' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.Example.larger_slower
+/--
 info: @Hstar.EGraph.Derives.sound : ∀ {F : Set (Hstar.Term × Hstar.Term)},
   (∀ p ∈ F, Hstar.EGraph.denoteTerm p.1 ≤ Hstar.EGraph.denoteTerm p.2) →
     ∀ {u v : Hstar.Term}, Hstar.EGraph.Derives F u v → Hstar.EGraph.denoteTerm u ≤ Hstar.EGraph.denoteTerm v
