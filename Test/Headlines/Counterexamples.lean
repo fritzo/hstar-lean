@@ -12,6 +12,7 @@ import Hstar.Counterexamples.CodeNaturality
 import Hstar.Counterexamples.DivergenceBiorthogonal
 import Hstar.Counterexamples.GenericABindClosedInstances
 import Hstar.Counterexamples.GenericABindInspectionLimit
+import Hstar.Counterexamples.NatSpineSample
 import Hstar.Counterexamples.PolynomialComposition
 
 /-! # Headline theorems: `Hstar.Counterexamples`
@@ -368,6 +369,149 @@ info: 'Hstar.GenericABind.matching_readback_no_finite_cover' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms Hstar.GenericABind.matching_readback_no_finite_cover
+
+/-! ## Hstar.Counterexamples.NatSpineSample -/
+
+/--
+info: Hstar.Counterexamples.NatSpineSample.aConstructor_spineCallback : Hstar.Observation.Behavior.aConstructor.app
+    Hstar.Counterexamples.NatSpineSample.spineCallback =
+  (Hstar.Algebra.denote Hstar.Term.inr).fixed
+-/
+#guard_msgs in
+#check @Hstar.Counterexamples.NatSpineSample.aConstructor_spineCallback
+/--
+info: 'Hstar.Counterexamples.NatSpineSample.aConstructor_spineCallback' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Counterexamples.NatSpineSample.aConstructor_spineCallback
+/--
+info: @Hstar.Counterexamples.NatSpineSample.admissible_spineCallback_le_unfold : ∀ {r s : Hstar.Observation.Behavior},
+  Hstar.Algebra.Admissible r s →
+    ∃ n,
+      (Hstar.Counterexamples.NatSpineSample.spineCallback.app r).app s ≤ (Hstar.Algebra.denote Hstar.Term.inr).unfold n
+-/
+#guard_msgs in
+#check @Hstar.Counterexamples.NatSpineSample.admissible_spineCallback_le_unfold
+/--
+info: 'Hstar.Counterexamples.NatSpineSample.admissible_spineCallback_le_unfold' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Counterexamples.NatSpineSample.admissible_spineCallback_le_unfold
+/--
+info: @Hstar.Counterexamples.NatSpineSample.completed_admissible_spineCallback_lt : ∀ {r s : Hstar.Observation.Completion},
+  r.comp s ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+    (Hstar.Observation.Completion.embed Hstar.TestingLogic.Testable.natType).app
+        (((Hstar.Observation.Completion.embed Hstar.Counterexamples.NatSpineSample.spineCallback).app r).app s) <
+      (Hstar.Observation.Completion.embed Hstar.TestingLogic.Testable.natType).app
+        ((Hstar.Observation.Completion.embed Hstar.Observation.Behavior.aConstructor).app
+          (Hstar.Observation.Completion.embed Hstar.Counterexamples.NatSpineSample.spineCallback))
+-/
+#guard_msgs in
+#check @Hstar.Counterexamples.NatSpineSample.completed_admissible_spineCallback_lt
+/--
+info: 'Hstar.Counterexamples.NatSpineSample.completed_admissible_spineCallback_lt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Counterexamples.NatSpineSample.completed_admissible_spineCallback_lt
+/--
+info: Hstar.Counterexamples.NatSpineSample.natType_aConstructor_spineCallback : Hstar.TestingLogic.Testable.natType.app
+    (Hstar.Observation.Behavior.aConstructor.app Hstar.Counterexamples.NatSpineSample.spineCallback) =
+  (Hstar.Algebra.denote Hstar.Term.inr).fixed
+-/
+#guard_msgs in
+#check @Hstar.Counterexamples.NatSpineSample.natType_aConstructor_spineCallback
+/--
+info: 'Hstar.Counterexamples.NatSpineSample.natType_aConstructor_spineCallback' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Counterexamples.NatSpineSample.natType_aConstructor_spineCallback
+/--
+info: @Hstar.Counterexamples.NatSpineSample.natType_admissible_spineCallback_lt : ∀ {r s : Hstar.Observation.Behavior},
+  Hstar.Algebra.Admissible r s →
+    Hstar.TestingLogic.Testable.natType.app ((Hstar.Counterexamples.NatSpineSample.spineCallback.app r).app s) <
+      Hstar.TestingLogic.Testable.natType.app
+        (Hstar.Observation.Behavior.aConstructor.app Hstar.Counterexamples.NatSpineSample.spineCallback)
+-/
+#guard_msgs in
+#check @Hstar.Counterexamples.NatSpineSample.natType_admissible_spineCallback_lt
+/--
+info: 'Hstar.Counterexamples.NatSpineSample.natType_admissible_spineCallback_lt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Counterexamples.NatSpineSample.natType_admissible_spineCallback_lt
+/--
+info: Hstar.Counterexamples.NatSpineSample.natType_finset_admissible_spineCallback_lt : ∀
+  (ps : Finset Hstar.Observation.Behavior.JoinDegree.Instance),
+  Hstar.TestingLogic.Testable.natType.app
+      (ps.sup (Hstar.Observation.Behavior.JoinDegree.callback Hstar.Counterexamples.NatSpineSample.spineCallback)) <
+    Hstar.TestingLogic.Testable.natType.app
+      (Hstar.Observation.Behavior.aConstructor.app Hstar.Counterexamples.NatSpineSample.spineCallback)
+-/
+#guard_msgs in
+#check @Hstar.Counterexamples.NatSpineSample.natType_finset_admissible_spineCallback_lt
+/--
+info: 'Hstar.Counterexamples.NatSpineSample.natType_finset_admissible_spineCallback_lt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Counterexamples.NatSpineSample.natType_finset_admissible_spineCallback_lt
+/--
+info: Hstar.Counterexamples.NatSpineSample.natType_samplePair_spineCallback : ∀ (b : ℕ),
+  Hstar.TestingLogic.Testable.natType.app
+      ((Hstar.Observation.Behavior.samplePair b).app Hstar.Counterexamples.NatSpineSample.spineCallback) =
+    (Hstar.Algebra.denote Hstar.Term.inr).unfold (Hstar.Observation.Behavior.sampleWidth b)
+-/
+#guard_msgs in
+#check @Hstar.Counterexamples.NatSpineSample.natType_samplePair_spineCallback
+/--
+info: 'Hstar.Counterexamples.NatSpineSample.natType_samplePair_spineCallback' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Counterexamples.NatSpineSample.natType_samplePair_spineCallback
+/--
+info: Hstar.Counterexamples.NatSpineSample.natType_samplePair_spineCallback_lt : ∀ (b : ℕ),
+  Hstar.TestingLogic.Testable.natType.app
+      ((Hstar.Observation.Behavior.samplePair b).app Hstar.Counterexamples.NatSpineSample.spineCallback) <
+    Hstar.TestingLogic.Testable.natType.app
+      (Hstar.Observation.Behavior.aConstructor.app Hstar.Counterexamples.NatSpineSample.spineCallback)
+-/
+#guard_msgs in
+#check @Hstar.Counterexamples.NatSpineSample.natType_samplePair_spineCallback_lt
+/--
+info: 'Hstar.Counterexamples.NatSpineSample.natType_samplePair_spineCallback_lt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Counterexamples.NatSpineSample.natType_samplePair_spineCallback_lt
+/--
+info: @Hstar.Counterexamples.NatSpineSample.widthPair_spineCallback : ∀ {w : ℕ},
+  0 < w →
+    (Hstar.Observation.Behavior.widthPair w).app Hstar.Counterexamples.NatSpineSample.spineCallback =
+      (Hstar.Algebra.denote Hstar.Term.inr).unfold w
+-/
+#guard_msgs in
+#check @Hstar.Counterexamples.NatSpineSample.widthPair_spineCallback
+/--
+info: 'Hstar.Counterexamples.NatSpineSample.widthPair_spineCallback' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Counterexamples.NatSpineSample.widthPair_spineCallback
 
 /-! ## Hstar.Counterexamples.PolynomialComposition -/
 

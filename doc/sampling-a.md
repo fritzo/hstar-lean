@@ -142,19 +142,22 @@ Even at the infinite spine, `natType_eventually_comparison` proves
 eventual agreement on each upper-bound comparison after any consumer.
 Indeed, any failure appears on a finite unfolding of the spine. Once
 the sample reaches that depth it witnesses the failure. The threshold
-can depend on the comparison. Whether the samples must ever reach the
-infinite spine itself remains open.
+can depend on the comparison. Whole-value attainment at the infinite
+spine, however, **fails**—not only for canonical samples, but for every
+admissible pair and every finite join of admissible pairs.
 
 For lists with a finite head cast carrying a `CastBound` certificate,
 `CastBound.list_eventually_sample` proves equality after any consumer
 unchanged by closing the tail to TOP at a fixed depth. This includes
 a shared observation of multiple elements.
 
-### Next experiment for the infinite spine (unchecked)
+### Argument erasure separates comparisons from spine attainment
 
-Try a callback that erases successively more arguments of the section.
-Write I for identity, K for the constant-function combinator, S for
-Scott successor and BOT for bottom. For a pair (r,s) define
+[NatSpineSample](../Hstar/Counterexamples/NatSpineSample.lean) builds a
+closed callback that erases successively more arguments of the section
+(using the erasure gates in [Erasure](../Hstar/A/Erasure.lean)). Write I
+for identity, K for the constant-function combinator, S for Scott
+successor, and BOT for bottom:
 
 ```text
 D₀ = I
@@ -164,19 +167,26 @@ loop d = r (d (s (S (loop (next d)))))
 f r s = loop D₁
 ```
 
-Take loop as a least fixed point. The first lemma to check is that for
-the canonical pair of **positive** width w, r (Dₙ (s x)) equals x for
-n ≤ w and BOT for n > w. The proposed upper bound uses Dₙ ≤ I and
-admissibility. For the lower bound, `ASimpleIdentity.decode_le` reads
-the payload with w field arguments followed by w first projections.
-Erasing field arguments should leave that payload intact. Once erasure
-reaches the selector, try `ASimpleIdentity.pSec_bot` and strictness of r.
-
-If the lemma holds, the callback should return exactly w successors
-over BOT at width w. Use `aConstructor_head_le_iff_widthPair` for the
-full result, checking width zero separately. This would separate
-eventual agreement on each comparison from attainment of the whole
-infinite spine. It would concern canonical sampling only.
+* For every positive width w, `retract_erase_idSec_eq` and
+  `retract_erase_idSec_eq_bot` prove that r_w (Dₙ (s_w x)) equals x for
+  n ≤ w and BOT for n > w.
+* Consequently `widthPair_spineCallback` evaluates f on the width-w
+  canonical pair to exactly w successors over BOT (`unfold S w`), while
+  `widthPair_zero_spineCallback` gives `unfold S 1` at width zero.
+* `aConstructor_spineCallback` and `natType_aConstructor_spineCallback`
+  prove `A f = natType (A f) = fixed S`, while
+  `natType_samplePair_spineCallback` gives `unfold S (sampleWidth b)`
+  for every budget b—strictly below `fixed S`.
+* **No admissible pair or finite join attains the spine.**
+  `admissible_spineCallback_le_unfold` shows that for *every* concrete
+  admissible pair (r, s), some finite depth n satisfies
+  `f r s ≤ unfold S n`. Otherwise every `loop Dₙ` would be non-bottom,
+  forcing both `r TOP = TOP` (by strictness of r) and `s (fixed S) = TOP`
+  (since `s (fixed S)` survives every number of BOT arguments), whence
+  `TOP = r (s (fixed S)) ≤ fixed S`, a contradiction. The same argument
+  holds for completed admissible pairs (`completed_admissible_spineCallback_lt`)
+  and for any finite join of concrete admissible pairs
+  (`natType_finset_admissible_spineCallback_lt`).
 
 ## Raw polynomial casts
 
@@ -197,10 +207,11 @@ claim, which would not follow from failure of exact selection alone.
 ## Review
 
 ```sh
-lake build Hstar.A.Trial Hstar.Polynomial.Sample
+lake build Hstar.A.Trial Hstar.Polynomial.Sample Hstar.Counterexamples.NatSpineSample
 LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.A.Trial
 LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.FiniteCastSample
 LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.Polynomial.Sample
 LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.RecursiveSample
+LEAN_NUM_THREADS=2 lake env leanchecker --fresh Hstar.Counterexamples.NatSpineSample
 lake test
 ```

@@ -10,6 +10,7 @@ import Hstar.A.CompletedPairs
 import Hstar.A.ConstructorProbes
 import Hstar.A.ConstructorProgram
 import Hstar.A.Definable
+import Hstar.A.Erasure
 import Hstar.A.Eventual
 import Hstar.A.Fusion
 import Hstar.A.GeneratorCharacterization
@@ -461,6 +462,71 @@ info: 'Hstar.Term.aConstructor_def' depends on axioms: [propext]
 -/
 #guard_msgs in
 #print axioms Hstar.Term.aConstructor_def
+
+/-! ## Hstar.A.Erasure -/
+
+/--
+info: @Hstar.Observation.Behavior.retract_erase_idSec_eq : ∀ {w n : ℕ},
+  0 < w →
+    n ≤ w →
+      ∀ (x : Hstar.Observation.Behavior),
+        (Hstar.ASimpleIdentity.retract Hstar.Observation.Behavior.aConstructor w).app
+            ((Hstar.Observation.Behavior.erase n).app ((Hstar.ASimpleIdentity.idSec w).app x)) =
+          x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.retract_erase_idSec_eq
+/--
+info: 'Hstar.Observation.Behavior.retract_erase_idSec_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.retract_erase_idSec_eq
+/--
+info: @Hstar.Observation.Behavior.retract_erase_idSec_eq_bot : ∀ {w n : ℕ},
+  0 < w →
+    w < n →
+      ∀ (x : Hstar.Observation.Behavior),
+        (Hstar.ASimpleIdentity.retract Hstar.Observation.Behavior.aConstructor w).app
+            ((Hstar.Observation.Behavior.erase n).app ((Hstar.ASimpleIdentity.idSec w).app x)) =
+          ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.retract_erase_idSec_eq_bot
+/--
+info: 'Hstar.Observation.Behavior.retract_erase_idSec_eq_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.retract_erase_idSec_eq_bot
+/--
+info: Hstar.Observation.Completion.aConstructor_eraseGate_completed : ∀ (n : ℕ) (x : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.aConstructor).app
+      ((Hstar.Observation.Completion.embed (Hstar.Observation.Behavior.eraseGate n)).app x) =
+    x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.aConstructor_eraseGate_completed
+/--
+info: 'Hstar.Observation.Completion.aConstructor_eraseGate_completed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.aConstructor_eraseGate_completed
+/--
+info: @Hstar.Observation.Completion.widthPair_eraseGate_completed : ∀ {w n : ℕ},
+  0 < w →
+    ∀ (x : Hstar.Observation.Completion),
+      (Hstar.Observation.Completion.embed (Hstar.Observation.Behavior.widthPair w)).app
+          ((Hstar.Observation.Completion.embed (Hstar.Observation.Behavior.eraseGate n)).app x) =
+        if n ≤ w then x else ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.widthPair_eraseGate_completed
+/--
+info: 'Hstar.Observation.Completion.widthPair_eraseGate_completed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.widthPair_eraseGate_completed
 
 /-! ## Hstar.A.Eventual -/
 
