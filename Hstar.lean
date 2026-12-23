@@ -283,7 +283,9 @@ public import Hstar.EGraph.CostSafe
 public import Hstar.EGraph.Distill
 public import Hstar.EGraph.GrammarStorage
 public import Hstar.EGraph.Horn
+public import Hstar.EGraph.LibraryCost
 public import Hstar.EGraph.Marginal
+public import Hstar.EGraph.MinimalRules
 public import Hstar.EGraph.MissRate
 public import Hstar.EGraph.Occupancy
 public import Hstar.EGraph.QuerySavings

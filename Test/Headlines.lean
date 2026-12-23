@@ -32293,6 +32293,116 @@ info: 'Hstar.EGraph.Occupancy.uniform_pass_risk' depends on axioms: [propext, Cl
 #guard_msgs in
 #print axioms Hstar.EGraph.Occupancy.uniform_pass_risk
 /--
+info: @Hstar.EGraph.Horn.mandatory : ∀ {names : ℕ} {u : Finset Hstar.Term} {w : Hstar.EGraph.Horn.Table}
+  {rs lib ref group : Hstar.EGraph.Horn.Library},
+  Hstar.EGraph.Compression.Covered w u →
+    (∀ r ∈ ref, r.Sound) →
+      11 * Hstar.EGraph.Compression.nodes names w (Hstar.EGraph.Horn.row u ref) <
+          10 * Hstar.EGraph.Compression.nodes names w (Hstar.EGraph.Horn.row u (lib \ group)) →
+        rs ⊆ lib → Hstar.EGraph.Horn.Fits names u w rs → ∃ r ∈ rs, r ∈ group
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.mandatory
+/--
+info: 'Hstar.EGraph.Horn.mandatory' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.mandatory
+/--
+info: @Hstar.EGraph.Horn.cost_floor : ∀ {names : ℕ} {u : Finset Hstar.Term} {w : Hstar.EGraph.Horn.Table}
+  {rs lib ref : Hstar.EGraph.Horn.Library} {I : Type} (indices : Finset I) (groups : I → Hstar.EGraph.Horn.Library)
+  (price : Hstar.EGraph.Horn.Rule → ℕ) (lower : I → ℕ),
+  (∀ i ∈ indices, ∀ r ∈ groups i, lower i ≤ price r) →
+    (∀ i ∈ indices, ∀ j ∈ indices, ∀ r ∈ groups i, r ∈ groups j → i = j) →
+      Hstar.EGraph.Compression.Covered w u →
+        (∀ r ∈ ref, r.Sound) →
+          (∀ i ∈ indices,
+              11 * Hstar.EGraph.Compression.nodes names w (Hstar.EGraph.Horn.row u ref) <
+                10 * Hstar.EGraph.Compression.nodes names w (Hstar.EGraph.Horn.row u (lib \ groups i))) →
+            rs ⊆ lib → Hstar.EGraph.Horn.Fits names u w rs → ∑ i ∈ indices, lower i ≤ Hstar.EGraph.Horn.cost price rs
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.cost_floor
+/--
+info: 'Hstar.EGraph.Horn.cost_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.cost_floor
+/--
+info: @Hstar.EGraph.Horn.packing : ∀ {names : ℕ} {u : Finset Hstar.Term} {w : Hstar.EGraph.Horn.Table}
+  {rs lib ref : Hstar.EGraph.Horn.Library} {I : Type} (indices : Finset I) (groups : I → Hstar.EGraph.Horn.Library)
+  (price : Hstar.EGraph.Horn.Rule → ℕ) (weight : I → ℕ),
+  (∀ r ∈ lib, (∑ i ∈ indices, if r ∈ groups i then weight i else 0) ≤ price r) →
+    Hstar.EGraph.Compression.Covered w u →
+      (∀ r ∈ ref, r.Sound) →
+        (∀ i ∈ indices,
+            11 * Hstar.EGraph.Compression.nodes names w (Hstar.EGraph.Horn.row u ref) <
+              10 * Hstar.EGraph.Compression.nodes names w (Hstar.EGraph.Horn.row u (lib \ groups i))) →
+          rs ⊆ lib → Hstar.EGraph.Horn.Fits names u w rs → ∑ i ∈ indices, weight i ≤ Hstar.EGraph.Horn.cost price rs
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.packing
+/--
+info: 'Hstar.EGraph.Horn.packing' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.packing
+/--
+info: @Hstar.EGraph.Horn.least_core : ∀ {names : ℕ} {u : Finset Hstar.Term} {w : Hstar.EGraph.Horn.Table}
+  {rs lib ref core : Hstar.EGraph.Horn.Library},
+  Hstar.EGraph.Compression.Covered w u →
+    (∀ r ∈ ref, r.Sound) →
+      Hstar.EGraph.Horn.Fits names u w core →
+        (∀ r ∈ core,
+            11 * Hstar.EGraph.Compression.nodes names w (Hstar.EGraph.Horn.row u ref) <
+              10 * Hstar.EGraph.Compression.nodes names w (Hstar.EGraph.Horn.row u (lib \ {r}))) →
+          rs ⊆ lib → (Hstar.EGraph.Horn.Fits names u w rs ↔ core ⊆ rs)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.least_core
+/--
+info: 'Hstar.EGraph.Horn.least_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.least_core
+/--
+info: @Hstar.EGraph.Horn.Example.full_core : ∀ {rs : Hstar.EGraph.Horn.Library},
+  rs ⊆ Hstar.EGraph.Horn.Example.base ∪ Hstar.EGraph.Horn.etaRules →
+    (Hstar.EGraph.Horn.Fits 3 Hstar.EGraph.Horn.Example.children Hstar.EGraph.Horn.Example.full rs ↔
+      Hstar.EGraph.Horn.etaRules ⊆ rs)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.Example.full_core
+/--
+info: 'Hstar.EGraph.Horn.Example.full_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.Example.full_core
+/--
+info: Hstar.EGraph.Horn.Example.sparse_empty : Hstar.EGraph.Horn.Fits 3 Hstar.EGraph.Horn.Example.children
+  Hstar.EGraph.Horn.Example.sparse ∅
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.Example.sparse_empty
+/--
+info: 'Hstar.EGraph.Horn.Example.sparse_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.Example.sparse_empty
+/--
+info: Hstar.EGraph.Horn.Example.minimum_cost : ∀ (price : Hstar.EGraph.Horn.Rule → ℕ) {rs : Hstar.EGraph.Horn.Library},
+  rs ⊆ Hstar.EGraph.Horn.Example.base ∪ Hstar.EGraph.Horn.etaRules →
+    Hstar.EGraph.Horn.Fits 3 Hstar.EGraph.Horn.Example.children Hstar.EGraph.Horn.Example.full rs →
+      Hstar.EGraph.Horn.cost price Hstar.EGraph.Horn.etaRules ≤ Hstar.EGraph.Horn.cost price rs
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.Example.minimum_cost
+/--
+info: 'Hstar.EGraph.Horn.Example.minimum_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.Example.minimum_cost
+/--
 info: @Hstar.EGraph.Derives.sound : ∀ {F : Set (Hstar.Term × Hstar.Term)},
   (∀ p ∈ F, Hstar.EGraph.denoteTerm p.1 ≤ Hstar.EGraph.denoteTerm p.2) →
     ∀ {u v : Hstar.Term}, Hstar.EGraph.Derives F u v → Hstar.EGraph.denoteTerm u ≤ Hstar.EGraph.denoteTerm v

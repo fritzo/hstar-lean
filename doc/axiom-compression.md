@@ -375,6 +375,38 @@ When both omission probabilities are bounded by $r$ for each argument,
 `uniform_pass_risk` gives $2|D|r^q/d$. Only these two rows need coverage.
 The rest of the workload may contain arbitrarily rare keys.
 
+## What must a successful theory cost?
+
+[LibraryCost.lean](../Hstar/EGraph/LibraryCost.lean) fixes a finite library
+of candidate rules and a working set. Charge a nonnegative integer price
+per included rule. Unit prices count clauses. Encoded lengths apply when
+the encoding is additive. Reflexivity and transitivity are built in.
+
+Remove a group of rules and saturate **all** remaining candidates.
+If this already fails by comparison to any sound reference, every
+successful sublibrary must contain a rule in the removed group
+(`Hstar.EGraph.Horn.mandatory`). This follows from monotonicity.
+The reference need not be available to the deployed engine.
+
+* `cost_floor` adds up the cheapest required contributions from disjoint groups.
+* `packing` allows overlap. Assign each group a weight, checking for each
+  rule that its groups' combined weight fits within its price. The sum
+  of group weights lower-bounds the cost of every successful sublibrary.
+  Scaling to integer units permits fractional charges.
+* `least_core` identifies an exact minimum when a successful subset consists
+  entirely of individually necessary rules. If several alternatives suffice,
+  a least subset need not exist.
+
+[MinimalRules.lean](../Hstar/EGraph/MinimalRules.lean) verifies this on the
+earlier example. Among the four optional clauses (two monotonicity clauses
+and two directions of the extensional equation), `Example.full_core`
+proves that a subset passes exactly when it includes **both** directions.
+Thus two clauses suffice and one cannot suffice within this library.
+`Example.minimum_cost` extends this to any additive prices.
+`Example.sparse_empty` proves zero optional clauses suffice for the sparse
+table. These are optima for the local key counts. A deployment requiring
+extra inference rules for output consistency must account for them too.
+
 ## Reproduce the checks
 
 The four example theorems are `full_optimal`, `sparse_optimal`, `full_gain`
@@ -382,7 +414,7 @@ and `sparse_no_gain` in `Hstar.EGraph.Horn.Example`. The pinned statements
 and axiom reports are in [Test/Headlines.lean](../Test/Headlines.lean).
 
 ```sh
-lake build Hstar.EGraph.StorageExample Hstar.EGraph.RuleTest Hstar.EGraph.Branching
+lake build Hstar.EGraph.MinimalRules Hstar.EGraph.RuleTest Hstar.EGraph.Branching
 LEAN_NUM_THREADS=4 lake env leanchecker --fresh Hstar.EGraph.RuleTest
 LEAN_NUM_THREADS=4 lake env leanchecker --fresh Hstar.EGraph.StorageExample
 lake test
