@@ -41,6 +41,9 @@ such atlases, summarizes the quantitative separation theorems checked in
 `hstar-lean`, records the theoretical limits of the approach, and lists open
 problems for further work.
 
+The companion [axiom compression note](axiom-compression.md) shows how to
+test whether a given workload fits within 10% of the optimal node count.
+
 ---
 
 ## 1. Complexity-Theoretic Setting

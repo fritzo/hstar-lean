@@ -10,6 +10,9 @@ The [worst-case theorem](#why-the-workload-matters) below leaves room for
 good performance on typical workloads. The finite results give tests for
 individual tables and tools to evaluate the cost of meeting the target.
 
+[The Extensional Atlas](extensional-atlas.md) explains how a persistent
+E-graph shares certified facts across provers and repeated queries.
+
 ## Fix the workload before comparing theories
 
 Use closed programs over substitution `S`, constant `K`, join `J` and application
