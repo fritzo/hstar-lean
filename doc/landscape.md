@@ -328,6 +328,46 @@ lake env leanchecker Hstar.ProbeTopology
 lake env leanchecker Hstar.ProbeGap
 ```
 
+### When does independent reuse respect duplication?
+
+[ProbeAlgebra](../Hstar/ProbeAlgebra.lean) gives the points of the
+sobrification an application operation. For families `F` and `X`, choose
+a function in `F` and an argument in `X` independently, apply them, and
+take the positive closure of the results. This works because a separately
+continuous operation sends two irreducible families to an irreducible
+image (`irreducible_image₂`). First reconcile the two demands on the
+function while holding the arguments fixed. Then reconcile the demands
+on the argument using that same function.
+
+The equations for composition (B), exchange (C), erasure (K), and
+identity (I) survive. The duplication equation for S has a sharper
+answer. Write application by juxtaposition, and interpret a pure
+combinator as the closure of its singleton. Then
+
+```text
+S F G X ≤ F X (G X)
+```
+
+in the inclusion order. The left side shares one choice from X.
+The right side can make two independent choices. The theorem
+`Point.realizable_iff_subs` says that equality for every F and G
+characterizes exactly the points representing completed behaviors.
+
+**One experiment suffices** (`Point.directed_iff_test`). Take F to be
+join J and G to be identity I. Sharing joins each member with itself.
+Independent choice joins arbitrary members. Thus equality asks exactly
+whether the closed family contains the join of any two members.
+Conversely, if the family is directed, replace the two independent
+choices by a common upper bound. Monotonicity and downward closure
+give the full equation. The admissible pairs above fail this test.
+
+This also suggests keeping a tuple of choices together as a single
+environment. The operation `Point.push` takes the closed image under
+a continuous transformation of one behavior. It preserves irreducibility
+and respects composition (`Point.push_comp`). This handles successive
+changes of one encoded environment. It leaves the contextual rules for
+live names and nested binders open.
+
 ## 4. From individual values to populations
 
 Return to `K x u`. The **fiber** of a behavior is the set of all its

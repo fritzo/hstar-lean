@@ -57,6 +57,7 @@ import Hstar.PaperExamples
 import Hstar.PartialPolynomialTypes
 import Hstar.PartrecCompiler
 import Hstar.Plotkin
+import Hstar.ProbeAlgebra
 import Hstar.ProbeGap
 import Hstar.ProbeLimit
 import Hstar.ProbeTable
@@ -2706,6 +2707,55 @@ info: 'Hstar.Plotkin.model_iso' depends on axioms: [propext, Classical.choice, Q
 -/
 #guard_msgs in
 #print axioms Hstar.Plotkin.model_iso
+
+/-! ## Hstar.ProbeAlgebra -/
+
+/--
+info: Hstar.Observation.Positive.Point.directed_iff_test : ∀ (X : Hstar.Observation.Positive.Point),
+  DirectedOn (fun x1 x2 => x1 ≤ x2) ↑X ↔
+    (((Hstar.Observation.Positive.Point.unit (Hstar.Algebra.denote Hstar.Term.s)).ap
+                (Hstar.Observation.Positive.Point.unit (Hstar.Algebra.denote Hstar.Term.j))).ap
+            (Hstar.Observation.Positive.Point.unit (Hstar.Algebra.denote Hstar.Term.identity))).ap
+        X =
+      ((Hstar.Observation.Positive.Point.unit (Hstar.Algebra.denote Hstar.Term.j)).ap X).ap
+        ((Hstar.Observation.Positive.Point.unit (Hstar.Algebra.denote Hstar.Term.identity)).ap X)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Positive.Point.directed_iff_test
+/--
+info: 'Hstar.Observation.Positive.Point.directed_iff_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Positive.Point.directed_iff_test
+/--
+info: Hstar.Observation.Positive.Point.realizable_iff_subs : ∀ (X : Hstar.Observation.Positive.Point),
+  (∃ v, v.answers = Hstar.Observation.Positive.table ↑X) ↔
+    ∀ (F G : Hstar.Observation.Positive.Point),
+      (((Hstar.Observation.Positive.Point.unit (Hstar.Algebra.denote Hstar.Term.s)).ap F).ap G).ap X =
+        (F.ap X).ap (G.ap X)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Positive.Point.realizable_iff_subs
+/--
+info: 'Hstar.Observation.Positive.Point.realizable_iff_subs' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Positive.Point.realizable_iff_subs
+/--
+info: @Hstar.Observation.Positive.irreducible_image₂ : ∀ {X : Type u_1} {Y : Type u_2} {Z : Type u_3}
+  [inst : TopologicalSpace X] [inst_1 : TopologicalSpace Y] [inst_2 : TopologicalSpace Z] {s : Set X} {t : Set Y},
+  IsIrreducible s →
+    IsIrreducible t →
+      ∀ {f : X → Y → Z},
+        (∀ (y : Y), Continuous fun x => f x y) → (∀ (x : X), Continuous (f x)) → IsIrreducible (Set.image2 f s t)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Positive.irreducible_image₂
+/--
+info: 'Hstar.Observation.Positive.irreducible_image₂' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Positive.irreducible_image₂
 
 /-! ## Hstar.ProbeGap -/
 
