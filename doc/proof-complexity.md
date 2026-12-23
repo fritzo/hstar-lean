@@ -35,7 +35,8 @@ $|\pi|$ of an accepted certificate, with $p_V(u,v)=\infty$ when there is
 none. The certificate is measured separately from the input terms.
 Bounded certificate search is decidable because there are finitely many
 binary strings of any bounded length. Checking time can be any computable
-function.
+function. Lean represents these strings by natural numbers. Certificate
+number $p$ is the binary expansion of $p+1$ with the leading one removed.
 
 Use the closed Church pair combinator `pair`, where `pair a b f = f a b`
 for fields `a`, `b` and selector `f`. Define the raw terms
@@ -94,6 +95,7 @@ $12^{-(|u_*|+C)}$, a positive constant depending on the witness. The
 workload asks for one equation with its specified right-hand side for
 each selected left-hand term. Its count gives no density estimate for the
 set of all pairs of terms or for the quotient by contextual equality.
+[Checked theorem `exists_uncertified_density`](../Hstar/EGraph/ProofComplexity.lean)
 
 ## B. Finite certificates exceeding any computable bound
 
@@ -137,6 +139,14 @@ across contexts. The written core has $k$ leaves plus fixed overhead
 across its two terms. Its shortest $V$-certificate exceeds $F(n)$ along
 with the certificates of the contextual equations.
 
+Lean checks the cardinality comparison before dividing in
+`queryLayer_density`, and uses the simpler integer denominator
+$12^C n^4$ in `exists_long_proof_density`. It follows from
+$12^k\le (2^k)^4\le n^4$. The theorem uses the same coverage hypothesis
+as the note. `Checker.hasLongProof_iff_shortest` gives the equivalent
+statement about a shortest accepted certificate.
+[Checked density and shortest-proof theorems](../Hstar/EGraph/ProofComplexity.lean)
+
 ## Space accounting
 
 Compare persistent representations for one family at a time. Count
@@ -169,6 +179,11 @@ Report the bytes for term syntax and identifiers, graph or index records,
 and retained certificates. Compare stores under the same policy for
 trusted imports and proof replay.
 
+`queryLayer_card_le_exactMatch` proves the exact-match record lower
+bound, and `derives_query_of_import` proves the reuse claim for an atlas
+whose background derivation supplies the relevant join identity.
+[Checked record and derivation bounds](../Hstar/EGraph/ProofComplexity.lean)
+
 There is a checked example of amplification using application congruence
 alone. The theorem `congruence_amplification_exp` starts from one imported
 equation between syntactically distinct terms with the same denotation.
@@ -190,7 +205,10 @@ $m$ properties suffice to derive every library's version. A materialized
 exact-match cache needs up to $km$ distinct property records, with
 equality when all versions are syntactically distinct. Any repository
 that follows the same bridges by transitivity and congruence can share
-those records.
+those records. `libraryRecords_card_le` bounds the number of shared
+records, and `derives_library_property` derives the two sides of a
+property with independently chosen implementation names.
+[Checked library sharing](../Hstar/EGraph/ProofComplexity.lean)
 
 ## Sound merge and Lean scope
 
@@ -205,11 +223,12 @@ semantic soundness. The separate theorem
 `J ≤ K` collapses every equation.
 [Checked merge and soundness laws](../Hstar/EGraph/Atlas.lean)
 
-Claims A and B and the raw-term density bounds are arguments in this
-note. A first Lean target is the uniform guard lemma
-`denoteTerm (guard y) ≠ denoteTerm Term.top` for all `y : Term`,
-with `guard y` built by applying `Term.pair` to `Term.k` and `y`.
-The closed projection test above gives a witness using the pair
-equation and `BOT ≠ TOP`. The next steps are the two guarded join
-equivalences and the reductions from unbounded and bounded certificate
-search to the checked halting results.
+The density and space results use raw closed `Hstar.Term` syntax and the
+concrete contextual denotation. They give bounds on finite record counts
+and certificate lengths. Serialized byte counts depend on the store
+implementation. Build and replay the module with these commands.
+
+```sh
+lake build Hstar.EGraph.ProofComplexity
+lake env leanchecker Hstar.EGraph.ProofComplexity
+```

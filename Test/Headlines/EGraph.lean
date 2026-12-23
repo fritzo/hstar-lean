@@ -24,6 +24,7 @@ import Hstar.EGraph.Marginal
 import Hstar.EGraph.MinimalRules
 import Hstar.EGraph.MissRate
 import Hstar.EGraph.Occupancy
+import Hstar.EGraph.ProofComplexity
 import Hstar.EGraph.QuerySavings
 import Hstar.EGraph.RuleTest
 import Hstar.EGraph.SampledGrid
@@ -2632,6 +2633,109 @@ info: 'Hstar.EGraph.Occupancy.ten_percent_risk' depends on axioms: [propext, Cla
 -/
 #guard_msgs in
 #print axioms Hstar.EGraph.Occupancy.ten_percent_risk
+
+/-! ## Hstar.EGraph.ProofComplexity -/
+
+/--
+info: @Hstar.EGraph.ProofComplexity.derives_library_property : ∀ {k m : ℕ} (implementation : Fin (k + 1) → Hstar.Term)
+  (property : Fin m → Hstar.Expr Unit × Hstar.Expr Unit) (i i' : Fin (k + 1)) (j : Fin m),
+  have records := Hstar.EGraph.ProofComplexity.libraryRecords implementation property;
+  have F := {p | p ∈ records ∨ p.swap ∈ records};
+  Hstar.EGraph.DerivesEq F (Hstar.Expr.eval (fun x => implementation i) (property j).1)
+    (Hstar.Expr.eval (fun x => implementation i') (property j).2)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.ProofComplexity.derives_library_property
+/--
+info: 'Hstar.EGraph.ProofComplexity.derives_library_property' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.ProofComplexity.derives_library_property
+/--
+info: Hstar.EGraph.ProofComplexity.derives_query_of_import : ∀ (A : Hstar.EGraph.Atlas) {u v : Hstar.Term}
+  (h : Hstar.EGraph.denoteTerm (Hstar.Term.div.app u) = Hstar.EGraph.denoteTerm v) {y right : Hstar.Term},
+  Hstar.EGraph.DerivesEq A.pos (v.join (Hstar.EGraph.ProofComplexity.guard y)) right →
+    Hstar.EGraph.DerivesEq (A.merge (Hstar.EGraph.Atlas.ofEq h)).pos (Hstar.EGraph.ProofComplexity.query u y) right
+-/
+#guard_msgs in
+#check @Hstar.EGraph.ProofComplexity.derives_query_of_import
+/--
+info: 'Hstar.EGraph.ProofComplexity.derives_query_of_import' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.ProofComplexity.derives_query_of_import
+/--
+info: Hstar.EGraph.ProofComplexity.exists_long_proof_density : ∀ (V : Hstar.EGraph.ProofComplexity.Checker),
+  V.CoversHalting →
+    ∀ {F : ℕ → ℕ},
+      Computable F →
+        ∀ (minimum : ℕ),
+          ∃ n u,
+            minimum < n ∧
+              n = Hstar.EGraph.ProofComplexity.hardSize u.leafCount ∧
+                V.HasLongProof (F n) (Hstar.Term.div.app u) Hstar.Term.top ∧
+                  Hstar.EGraph.ProofComplexity.queryLayer u (2 ^ u.leafCount - 1) ⊆ Hstar.EGraph.rawShell (n - 1) ∧
+                    (Hstar.EGraph.rawShell (n - 1)).card ≤
+                        12 ^ Hstar.EGraph.ProofComplexity.overhead * n ^ 4 *
+                          (Hstar.EGraph.ProofComplexity.queryLayer u (2 ^ u.leafCount - 1)).card ∧
+                      ∀ t ∈ Hstar.EGraph.ProofComplexity.queryLayer u (2 ^ u.leafCount - 1),
+                        Hstar.EGraph.denoteTerm t = Hstar.EGraph.denoteTerm Hstar.Term.top ∧
+                          V.HasLongProof (F n) t Hstar.Term.top
+-/
+#guard_msgs in
+#check @Hstar.EGraph.ProofComplexity.exists_long_proof_density
+/--
+info: 'Hstar.EGraph.ProofComplexity.exists_long_proof_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.ProofComplexity.exists_long_proof_density
+/--
+info: Hstar.EGraph.ProofComplexity.exists_uncertified_density : ∀ (V : Hstar.EGraph.ProofComplexity.Checker),
+  ∃ u,
+    Hstar.EGraph.denoteTerm (Hstar.Term.div.app u) = ⊥ ∧
+      (∀ (p : ℕ), ¬V.Accepts (Hstar.Term.div.app u) Hstar.Term.bottom p) ∧
+        ∀ (j : ℕ),
+          (Hstar.EGraph.rawShell (j + (u.leafCount + Hstar.EGraph.ProofComplexity.overhead))).card ≤
+              12 ^ (u.leafCount + Hstar.EGraph.ProofComplexity.overhead) *
+                (Hstar.EGraph.ProofComplexity.queryLayer u j).card ∧
+            ∀ t ∈ Hstar.EGraph.ProofComplexity.queryLayer u j,
+              ∃ y,
+                t = Hstar.EGraph.ProofComplexity.query u y ∧
+                  Hstar.EGraph.denoteTerm t = Hstar.EGraph.denoteTerm (Hstar.EGraph.ProofComplexity.guard y) ∧
+                    ∀ (p : ℕ), ¬V.Accepts t (Hstar.EGraph.ProofComplexity.guard y) p
+-/
+#guard_msgs in
+#check @Hstar.EGraph.ProofComplexity.exists_uncertified_density
+/--
+info: 'Hstar.EGraph.ProofComplexity.exists_uncertified_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.ProofComplexity.exists_uncertified_density
+/--
+info: @Hstar.EGraph.ProofComplexity.libraryRecords_card_le : ∀ {k m : ℕ} (implementation : Fin (k + 1) → Hstar.Term)
+  (property : Fin m → Hstar.Expr Unit × Hstar.Expr Unit),
+  (Hstar.EGraph.ProofComplexity.libraryRecords implementation property).card ≤ k + m
+-/
+#guard_msgs in
+#check @Hstar.EGraph.ProofComplexity.libraryRecords_card_le
+/--
+info: 'Hstar.EGraph.ProofComplexity.libraryRecords_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.ProofComplexity.libraryRecords_card_le
+/--
+info: Hstar.EGraph.ProofComplexity.queryLayer_card_le_exactMatch : ∀ (u : Hstar.Term) (j : ℕ)
+  (right : Hstar.Term → Hstar.Term) (cache : Finset (Hstar.Term × Hstar.Term)),
+  (∀ y ∈ Hstar.EGraph.rawShell j, (Hstar.EGraph.ProofComplexity.query u y, right y) ∈ cache) →
+    (Hstar.EGraph.ProofComplexity.queryLayer u j).card ≤ cache.card
+-/
+#guard_msgs in
+#check @Hstar.EGraph.ProofComplexity.queryLayer_card_le_exactMatch
+/--
+info: 'Hstar.EGraph.ProofComplexity.queryLayer_card_le_exactMatch' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.ProofComplexity.queryLayer_card_le_exactMatch
 
 /-! ## Hstar.EGraph.QuerySavings -/
 
