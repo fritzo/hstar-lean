@@ -288,6 +288,7 @@ public import Hstar.EGraph.Distributed
 public import Hstar.EGraph.GrammarStorage
 public import Hstar.EGraph.Grid
 public import Hstar.EGraph.HarmonicCeiling
+public import Hstar.EGraph.HorizonSpeedup
 public import Hstar.EGraph.Horn
 public import Hstar.EGraph.KnuthBendix
 public import Hstar.EGraph.LibraryCost
