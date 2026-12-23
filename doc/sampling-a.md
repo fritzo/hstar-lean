@@ -150,6 +150,34 @@ For lists with a finite head cast carrying a `CastBound` certificate,
 unchanged by closing the tail to TOP at a fixed depth. This includes
 a shared observation of multiple elements.
 
+### Next experiment for the infinite spine (unchecked)
+
+Try a callback that erases successively more arguments of the section.
+Write I for identity, K for the constant-function combinator, S for
+Scott successor and BOT for bottom. For a pair (r,s) define
+
+```text
+D₀ = I
+next d z = K (d (z BOT))
+Dₙ₊₁ = next Dₙ
+loop d = r (d (s (S (loop (next d)))))
+f r s = loop D₁
+```
+
+Take loop as a least fixed point. The first lemma to check is that for
+the canonical pair of **positive** width w, r (Dₙ (s x)) equals x for
+n ≤ w and BOT for n > w. The proposed upper bound uses Dₙ ≤ I and
+admissibility. For the lower bound, `ASimpleIdentity.decode_le` reads
+the payload with w field arguments followed by w first projections.
+Erasing field arguments should leave that payload intact. Once erasure
+reaches the selector, try `ASimpleIdentity.pSec_bot` and strictness of r.
+
+If the lemma holds, the callback should return exactly w successors
+over BOT at width w. Use `aConstructor_head_le_iff_widthPair` for the
+full result, checking width zero separately. This would separate
+eventual agreement on each comparison from attainment of the whole
+infinite spine. It would concern canonical sampling only.
+
 ## Raw polynomial casts
 
 [Polynomial.Sample](../Hstar/Polynomial/Sample.lean) proves the same
