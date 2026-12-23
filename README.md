@@ -5,7 +5,7 @@
 
 Formalizing the untyped nondeterministic **λ-join-calculus** (SKJ) and
 Scott's **types as closures** in Lean 4, written up in
-[Types from nondeterminism](papers/acombinator/main.tex).
+"Types from nondeterminism" ([source](papers/acombinator/main.tex)|[arXiv](https://arxiv.org/abs/2612.31795)).
 
 [What survives a change of description?](doc/landscape.md) connects types,
 observation, program search, and inference through a few small examples.
@@ -33,91 +33,9 @@ only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`):
 See [papers/acombinator/main.tex](papers/acombinator/main.tex) and the
 companion docs ([a-characterizations.md](doc/a-characterizations.md),
 [a-simple.md](doc/a-simple.md), [a-leastness.md](doc/a-leastness.md),
-[a-review.md](doc/a-review.md)).
-
-## Paper results and Lean entry points
-
-Every theorem in the paper is imported by [`Hstar/Paper.lean`](Hstar/Paper.lean)
-and pinned (with `#print axioms`) in [`Test/Headlines/`](Test/Headlines/).
-
-| Result | Lean declaration | Module |
-| --- | --- | --- |
-| Concrete H\* observation quotient & Böhm approximation | `Observation.Behavior`, `Bohm.cover` | [`Solvability.lean`](Hstar/Solvability.lean), [`Bohm/Cover.lean`](Hstar/Bohm/Cover.lean) |
-| Corrected universal closure `V` and intersection `P` | `closure_least`, `intersection_fixed_iff` | [`DefinableClosure.lean`](Hstar/DefinableClosure.lean), [`TypeIntersection.lean`](Hstar/TypeIntersection.lean) |
-| Three characterizations of `A` & head rule | `Behavior.a_tfae`, `aConstructor_head_le_iff` | [`A/Definable.lean`](Hstar/A/Definable.lean), [`A/Leastness.lean`](Hstar/A/Leastness.lean) |
-| Every finite Church polynomial `A`-cast is a join-preserving closure | `Polynomial.raw_closure`, `raw_preservesJoin` | [`Polynomial/Types.lean`](Hstar/Polynomial/Types.lean), [`Polynomial/Inhabitants.lean`](Hstar/Polynomial/Inhabitants.lean) |
-| Exact (disambiguated) polynomial types & concrete type rules | `Polynomial.exact_fixed_iff`, `BasicTypes` | [`Archive/PolynomialDisambiguation.lean`](Hstar/Archive/PolynomialDisambiguation.lean), [`BasicTypes.lean`](Hstar/BasicTypes.lean) |
-| Hereditary & prenex arrow casts, Church numerals, payload `any` | `Hereditary.codeRaw_isClosure_all`, `ChurchNumeral.raw_fixed_iff_treeCover` | [`Hereditary/CodeUniversal.lean`](Hstar/Hereditary/CodeUniversal.lean), [`Church/TreeRepair.lean`](Hstar/Church/TreeRepair.lean) |
-| Cast-inserting System F compilation (soundness, β/η) | `SystemF.HasType.sound`, `SystemF.Ty.isClosure_denote` | [`SystemF.lean`](Hstar/SystemF.lean), [`SystemF/Substitution.lean`](Hstar/SystemF/Substitution.lean) |
-| Operational `ABIND` machine, adequacy & Galois insertion | `GenericABind.closed_adequacy`, `contextual_retraction_adjunction_open` | [`GenericABind/ConcreteAdequacy.lean`](Hstar/GenericABind/ConcreteAdequacy.lean), [`GenericABind/OpenUnit.lean`](Hstar/GenericABind/OpenUnit.lean) |
-| Plotkin flat model embedding, full abstraction & RE definability | `PlotkinFlat.full_abstraction`, `definable_iff_re` | [`Plotkin/Flat.lean`](Hstar/Plotkin/Flat.lean), [`Archive/PlotkinRE.lean`](Hstar/Archive/PlotkinRE.lean) |
-| Sequentiality, parallel-or classification & `SEMI` testing logic | `BoolTables.or_classification`, `TestingLogic.isClosure_testType` | [`BoolTables.lean`](Hstar/BoolTables.lean), [`TestingLogic.lean`](Hstar/TestingLogic.lean) |
-
-[No universal retraction](doc/no-universal-retraction.md) proves that no
-program maps every input to an idempotent while fixing all idempotents.
-On the completed observation lattice a monotone selector exists, but
-every such selector fails to preserve the same increasing limit.
-
-[Principal partitions and small witnesses for joins](doc/principal-partitions.md)
-shows how to split a prenex cast into binary checks, infer which atoms
-must coincide at a fixed arrow shape, and bound the number of alternatives
-needed to witness a failed Boolean cast comparison.
-
-[Join degrees and finite witnesses](doc/join-degrees.md) gives composition
-rules for bounds on the number of alternatives needed by an observation.
-After a raw polynomial cast, every callback on A admits a finite selection
-of admissible pairs exactly when all constructors are nullary.
-
-[Genericity of A](doc/a-genericity.md) explains when nonlinear consumers
-commute with A and when two binders can share one exact pair.
-
-[Finite closures](doc/finite-closures.md) give exact maximum instances of A
-and bounded SKJ implementations of intersection, including higher-order bounds.
-[An infinite descending chain](doc/finite-closures.md#scott-naturals-above-the-infinite-successor-spine)
-and [an infinite antichain](doc/finite-closures.md#a-finite-program-for-the-infinite-antichain)
-both admit exact sampling after casting by finite programs.
-
-[Lowering A](doc/a-lowering.md) gives direct elimination rules, finite
-stopping certificates and limits on computable depth and width bounds.
-
-[Lowering intersection](doc/intersection-lowering.md) compiles certified
-higher-order intersections to SKJ using binary iteration.
-
-[One exact pair for a finite batch](doc/sampling-a.md) shows how to
-sample A at increasing widths. For any finite batch of finite-range
-casts, one shared exact pair eventually reproduces all the results.
-[ATrial.program](Hstar/A/Trial.lean) implements bounded trials as a
-closed SKJ term with width and depth arguments.
-
-[Typed selections](doc/typed-selections.md) computes bounds for explicit
-argument casts, proves optimal selection sizes for first-order shapes,
-and shows why Scott naturals admit two-input comparisons while a single
-typed list test has unbounded join degree. [Test degrees](doc/test-degrees.md)
-separates the costs of passing and raising an error.
-
-[Data as affine terms](doc/data-as-affine-terms.md) asks who supplies the
-recursion when data is executable. Every finite Scott numeral has an affine
-representative. Among Church numerals, only zero and one do. The
-[Lean proofs](Hstar/AffineData.lean) also show why Boolean Scott lists
-admit an affine sorter at each fixed length but no single affine sorter
-for all lengths.
-
-Additional work in progress—including extensional quoting and the stratified
-reflection oracle `QLESS` ([quoting-oracle.md](doc/quoting-oracle.md)),
-search pruning soundness ([search-soundness.md](doc/search-soundness.md)),
-and open tasks ([todo.md](doc/todo.md))—can be indexed locally with
-`python3 scripts/module_index.py`.
-
-The [stochastic angelic search theory](doc/angelic-search.md) connects
-head rollouts to contextual solvability and gives quantitative bounds for
-decision guidance, universal restarts, and shared rejection memoization.
-[Active inference](doc/active-agent.md) connects cached rollouts to noisy
-pooled questions, Bayesian updates and posterior sampling on finite supports.
-
-The [probabilistic inference library](doc/inference/README.md) studies
-shared empirical supports, finite elimination and sequential inference
-independently of the term calculus. For recursive listeners it separates
-fixed-depth results on countable spaces from uniform bounds on finite spaces.
+[a-review.md](doc/a-review.md)). Every theorem in the paper is imported by
+[`Hstar/Paper.lean`](Hstar/Paper.lean) and pinned (with `#print axioms`) in
+[`Test/Headlines/`](Test/Headlines/).
 
 ## Calculus and semantic scope
 
@@ -135,6 +53,46 @@ casts (`DIV`, `SEMI`, `BOOOL`, `BOOX`, `MAAYBE`, `SUUM`, `PROOD`) preserve
 choices and are already closures; their disambiguated counterparts (`UNIT`,
 `BOOL`, `BOX`, `MAYBE`, `SUM`, `PROD`, `NUM`) merge corresponding payloads
 ([basic-types.md](doc/basic-types.md), [tuple-types.md](doc/tuple-types.md)).
+
+## Continuing research
+
+Beyond the paper, checked Lean 4 results are organized into six areas
+(see [doc/landscape.md](doc/landscape.md) for a reading map,
+[doc/todo.md](doc/todo.md) for open problems, and
+`python3 scripts/module_index.py` for the full module index):
+
+- **Types, finite witnesses, and lowering:** exact sampling and genericity
+  of `A` ([a-genericity.md](doc/a-genericity.md),
+  [finite-closures.md](doc/finite-closures.md)), join degrees and typed
+  selections ([typed-selections.md](doc/typed-selections.md)), certified
+  lowering ([a-lowering.md](doc/a-lowering.md)), and no universal retraction
+  onto idempotents ([no-universal-retraction.md](doc/no-universal-retraction.md)).
+- **Affine data and shared execution:** affine (`BCKI`) representatives of
+  total Scott data ([data-as-affine-terms.md](doc/data-as-affine-terms.md))
+  and eager affine reduction on a shared-heap machine
+  ([eager-affine.md](doc/eager-affine.md)).
+- **Quotation, oracles, and semantic induction:** boxed-semiset quotation and
+  the stratified comparison oracle `QLESS`
+  ([semiset-codes.md](doc/semiset-codes.md),
+  [quoting-oracle.md](doc/quoting-oracle.md)), implicit observability
+  ([implicit-observability.md](doc/implicit-observability.md)), and covariant
+  semantic induction and structural games
+  ([semantic-induction.md](doc/semantic-induction.md),
+  [structural-game.md](doc/structural-game.md)).
+- **Extensional E-graphs and proof complexity:** persistent atlases and
+  two-layer distillation ([extensional-atlas.md](doc/extensional-atlas.md)),
+  Horn saturation storage bounds
+  ([axiom-compression.md](doc/axiom-compression.md)), and proof complexity
+  ([proof-complexity.md](doc/proof-complexity.md)).
+- **Diffusion, criticality, and stochastic search:** quadratic evolution and
+  criticality ([quadratic-diffusion.md](doc/quadratic-diffusion.md),
+  [criticality-learning.md](doc/criticality-learning.md)), fiber entropy
+  ([fiber-entropy-conjectures.md](doc/fiber-entropy-conjectures.md)),
+  reversible Markov quotients ([markov-quotients.md](doc/markov-quotients.md)),
+  and angelic search ([angelic-search.md](doc/angelic-search.md)).
+- **Probabilistic inference:** calculus-independent bounds for missing mass,
+  support discovery, Rational Speech Acts, and Sequential Monte Carlo
+  ([doc/inference/README.md](doc/inference/README.md)).
 
 ## Build and verify
 
