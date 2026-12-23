@@ -31745,6 +31745,56 @@ info: 'Hstar.EGraph.Horn.eta_savings' depends on axioms: [propext, Classical.cho
 #guard_msgs in
 #print axioms Hstar.EGraph.Horn.eta_savings
 /--
+info: Hstar.EGraph.Horn.Example.full_optimal : Hstar.EGraph.Compression.optimal 3 Hstar.EGraph.Horn.Example.full = 7
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.Example.full_optimal
+/--
+info: 'Hstar.EGraph.Horn.Example.full_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.Example.full_optimal
+/--
+info: Hstar.EGraph.Horn.Example.sparse_optimal : Hstar.EGraph.Compression.optimal 3 Hstar.EGraph.Horn.Example.sparse = 5
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.Example.sparse_optimal
+/--
+info: 'Hstar.EGraph.Horn.Example.sparse_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.Example.sparse_optimal
+/--
+info: Hstar.EGraph.Horn.Example.full_gain : Hstar.EGraph.Horn.Example.cost Hstar.EGraph.Horn.Example.full
+      Hstar.EGraph.Horn.Example.base =
+    12 ∧
+  Hstar.EGraph.Horn.Example.cost Hstar.EGraph.Horn.Example.full
+      (Hstar.EGraph.Horn.Example.base ∪ Hstar.EGraph.Horn.etaRules) =
+    Hstar.EGraph.Compression.optimal 3 Hstar.EGraph.Horn.Example.full
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.Example.full_gain
+/--
+info: 'Hstar.EGraph.Horn.Example.full_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.Example.full_gain
+/--
+info: Hstar.EGraph.Horn.Example.sparse_no_gain : Hstar.EGraph.Horn.Example.cost Hstar.EGraph.Horn.Example.sparse
+      Hstar.EGraph.Horn.Example.base =
+    5 ∧
+  Hstar.EGraph.Horn.Example.cost Hstar.EGraph.Horn.Example.sparse
+      (Hstar.EGraph.Horn.Example.base ∪ Hstar.EGraph.Horn.etaRules) =
+    Hstar.EGraph.Compression.optimal 3 Hstar.EGraph.Horn.Example.sparse
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.Example.sparse_no_gain
+/--
+info: 'Hstar.EGraph.Horn.Example.sparse_no_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.Example.sparse_no_gain
+/--
 info: @Hstar.EGraph.Derives.sound : ∀ {F : Set (Hstar.Term × Hstar.Term)},
   (∀ p ∈ F, Hstar.EGraph.denoteTerm p.1 ≤ Hstar.EGraph.denoteTerm p.2) →
     ∀ {u v : Hstar.Term}, Hstar.EGraph.Derives F u v → Hstar.EGraph.denoteTerm u ≤ Hstar.EGraph.denoteTerm v

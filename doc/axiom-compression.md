@@ -165,3 +165,60 @@ argument `a` to `f a`. The two directions form `etaRules`. Theorems
 any previous saturated theory when the two old rows differ. This is a
 local lower bound on saved entries. Adding estimates for multiple merges
 would require proving that the savings do not overlap.
+
+### Same class merge, different storage savings
+
+[StorageExample.lean](../Hstar/EGraph/StorageExample.lean) compares two
+local tables with child programs `K`, `J`, and `e = S (K K) I`. The base
+engine uses reflexivity, transitivity and the two application monotonicity
+rules. Adding the extensional equation identifies `e` with `K`.
+[`not_denoteTerm_j_le_k`](../Hstar/EGraph/Atlas.lean) separates `J` from
+`K`, so we know the exact semantic count. The Lean kernel evaluates both
+finite runs.
+
+| Requested applications | Base nodes | With equation | Semantic optimum |
+| --- | ---: | ---: | ---: |
+| All nine ordered pairs | 12 | 7 | 7 |
+| Only `K K` and `e J` | 5 | 5 | 5 |
+
+Both rows include three nullary names and exclude the separate table
+defining the children. In the second row, the two arguments still differ
+after the functions merge. The base table already meets the node target
+despite missing the equality. In the first row it fails the target. These
+tiny tables isolate a storage effect, without estimating its frequency
+in a sampled program repository.
+
+## Evaluating a larger build
+
+Run a baseline and several rule extensions on the same workload. Let $B$
+be the largest certified lower bound and $U$ the smallest sound node count
+seen across runs. For a baseline of $C$ nodes there are three outcomes.
+
+| Check | What follows |
+| --- | --- |
+| $10C \le 11B$ | The baseline meets the target. |
+| $10C > 11U$ | The baseline misses the target, even without knowing the exact optimum. |
+| Otherwise | The current bounds leave the answer open. |
+
+The second test can use an expensive offline reference run. For each new
+equation compare the predicted common-argument savings with the observed
+drop in nodes, additional matches, peak temporary nodes, and change in
+held-out fallback work. A useful control is to remove just that equation
+from the strongest theory and rebuild. A high overlap with other equations
+can make its contribution much smaller there than in the baseline.
+
+The next open scaling question is whether these bounds stay close enough
+to decide the target as the retained workload grows under a fitted grammar.
+The finite results do not supply a rate for that gap.
+
+## Reproduce the checks
+
+The four example theorems are `full_optimal`, `sparse_optimal`, `full_gain`
+and `sparse_no_gain` in `Hstar.EGraph.Horn.Example`. The pinned statements
+and axiom reports are in [Test/Headlines.lean](../Test/Headlines.lean).
+
+```sh
+lake build Hstar.EGraph.StorageExample
+LEAN_NUM_THREADS=4 lake env leanchecker --fresh Hstar.EGraph.StorageExample
+lake test
+```
