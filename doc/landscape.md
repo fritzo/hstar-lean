@@ -139,14 +139,41 @@ The second condition matters to the proof because a nonlinear probe can
 succeed only after a join. Together these conditions let us reconstruct
 the value by taking the union of stack profiles of all fitting programs.
 I don't know whether the first condition alone implies the second.
-Fitting quantifies over **all** probes, so this is a representation
-theorem, not an algorithm for checking a finite data set.
+Fitting quantifies over **all** probes. Checking a finite data set
+alone cannot establish it.
 
-**Into the metric completion.** By `answers_finite` one pure lower
-approximation matches any finite list. Match successively longer prefixes
-of an enumeration of probes. The tail bound then gives convergence.
+### What if we never take back a yes?
 
-**Paper argument for strictness.**
+[ProbeLimit](../Hstar/ProbeLimit.lean) calls a sequence settled on a
+table when each probe eventually gets its final answer. Different probes
+can settle at different times.
+
+**A table describes a completed value exactly when some sequence of
+pure programs settles on it without ever losing a success.**
+This is `exists_answers_iff_monotone`. It concerns the existence of
+such a sequence. Other sequences reaching the same table can backtrack.
+
+* Starting with a completed value, use `answers_finite` to match
+  successively larger finite sets of probes with pure lower approximations.
+  Keep the running join. It remains below the value, so even a new
+  nonlinear success is safe.
+* Starting with an increasing sequence, take the union of its profiles.
+  Any success on the union already occurs at a finite stage by
+  [`embed_app_le_iSup`](../Hstar/Oracle/CompletedConstants.lean).
+
+The theorem `settles_iff` connects this order statement to prediction.
+For every critical or subcritical grammar in the behavioral metric,
+settling on a specified table is equivalent to the probability of
+disagreement with that table tending to zero. The proof uses summability
+in one direction and positive weight on each probe in the other.
+These proofs do not require a computable sequence or give a stopping rule.
+
+### What if we allow revisions?
+
+The theorem `exists_unrealized_limit` gives a sequence that settles on
+a table outside the observation completion. Even one of its yes answers
+has no fitting pure explanation (`exists_unexplained_success`).
+So the obstruction arises before we even ask about joining explanations.
 
 * **A table outside.** Take the increasing pure sequence `t₀, t₁, …` from
   [`not_compact_top`](../Hstar/Oracle/Transfer.lean). Its supremum is TOP
@@ -160,9 +187,9 @@ of an enumeration of probes. The tail bound then gives convergence.
 * **The contradiction.** Among those probes are “apply the given program
   to TOP” and “apply it to `tₘ`” for each fixed index `m`. The limit
   answers yes to the former and no to every latter question. No completed
-  function can do this. By `app_iSup_embed`, writing the function as the
-  supremum of its pure lower approximations, success at TOP already
-  occurs at some finite stage.
+  function can do this. A fitting pure explanation for the yes at TOP
+  must already succeed at some finite stage by `embed_app_le_iSup`.
+  That would contradict one of the no answers.
 
 Here is the whole obstruction in a table. Each cell asks whether
 `fₙ tₘ` succeeds. A question mark is an answer we never needed.
@@ -174,13 +201,17 @@ Here is the whole obstruction in a table. Each cell asks whether
 | f₂ | no | no | no | … | yes |
 | limiting answers down the columns | no | no | no | … | yes |
 
-Each row eventually says yes as we move right, by the same directed
-supremum law. Each finite-stage column eventually says no as we move
+**Further paper consequence.** Each program row eventually says yes as we
+move right, by the same directed supremum law. Each finite-stage column eventually says no as we move
 down. Consequently even the **success bit of application** has no jointly
-continuous extension to the product of the metric completion with itself. Along the chosen
-subsequence the function inputs converge, and the argument stages
+continuous extension to the product of the metric completion with itself.
+Along the chosen subsequence the function inputs converge, and the argument stages
 converge to TOP on every probe. Using TOP throughout gives yes, while
 using the matching stage throughout gives no.
+
+Lean checks the order and prediction statements directly on tables.
+The identification with the abstract metric completion and the joint
+continuity consequence above are paper arguments.
 
 This gives a possible meeting place for learning and semantics.
 A predictor can settle every fixed experimental question while its
@@ -197,6 +228,14 @@ converge to every pair. That topology records successes only. And
 completed values a program with an extra primitive can express, using
 the complexity of deciding which pure behaviors lie below a value.
 Even an oracle returning a completed value must respect the law above.
+
+To replay the table results, all in `Hstar.Observation.Completion`, run
+
+```sh
+lake build Hstar.ProbeTable Hstar.ProbeLimit
+lake env leanchecker Hstar.ProbeTable
+lake env leanchecker Hstar.ProbeLimit
+```
 
 ## 4. From individual values to populations
 
@@ -243,12 +282,11 @@ distinct classes changes the problem completely.
 
 ## 5. Three ways to continue the conversation
 
-* **What evidence makes a limiting prediction a value?** Given a limiting
-  table, take the union of all pure stack profiles consistent with its
-  stack answers from below. Test whether this reconstructed value gets
-  every probe right, including nonlinear ones. Can a useful family of
-  finite certificates guarantee that agreement? The triangle above is
-  a first negative test for any proposed criterion.
+* **Can shared explanations always be combined?** Suppose every finite
+  batch has one fitting program. Can a nonlinear probe still expose a
+  forbidden success on the join of two fitting programs? The triangle
+  fails even the single-probe condition. A counterexample here would
+  have to pass every finite batch.
 * **How much does another proof buy?** Replay one stream of discoveries
   with different schedules of sound equality merges. Keep the spelling
   weights fixed. Track the semantic mean, number of stored classes, and

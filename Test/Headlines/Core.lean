@@ -57,6 +57,7 @@ import Hstar.PaperExamples
 import Hstar.PartialPolynomialTypes
 import Hstar.PartrecCompiler
 import Hstar.Plotkin
+import Hstar.ProbeLimit
 import Hstar.ProbeTable
 import Hstar.ProductDegree
 import Hstar.PureRange
@@ -2703,6 +2704,46 @@ info: 'Hstar.Plotkin.model_iso' depends on axioms: [propext, Classical.choice, Q
 -/
 #guard_msgs in
 #print axioms Hstar.Plotkin.model_iso
+
+/-! ## Hstar.ProbeLimit -/
+
+/--
+info: Hstar.Observation.Completion.exists_answers_iff_monotone : ∀ (T : Set Hstar.Term),
+  (∃ X, X.answers = T) ↔ ∃ f, Monotone f ∧ Hstar.Observation.Completion.Settles f T
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.exists_answers_iff_monotone
+/--
+info: 'Hstar.Observation.Completion.exists_answers_iff_monotone' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.exists_answers_iff_monotone
+/--
+info: Hstar.Observation.Completion.exists_unrealized_limit : ∃ f T,
+  Hstar.Observation.Completion.Settles f T ∧ ¬∃ X, X.answers = T
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.exists_unrealized_limit
+/--
+info: 'Hstar.Observation.Completion.exists_unrealized_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.exists_unrealized_limit
+/--
+info: @Hstar.Observation.Completion.settles_iff : ∀ {G : Hstar.Diffusion.GrammarWeights},
+  4 * G.app * G.leafWeight ≤ 1 →
+    ∀ (f : ℕ → Hstar.Observation.Behavior) (T : Set Hstar.Term),
+      Hstar.Observation.Completion.Settles f T ↔
+        Filter.Tendsto (fun n => G.probeMass fun p => ¬(Hstar.Observation.Behavior.lhsAccepts p (f n) ↔ p ∈ T))
+          Filter.atTop (nhds 0)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.settles_iff
+/--
+info: 'Hstar.Observation.Completion.settles_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.settles_iff
 
 /-! ## Hstar.ProbeTable -/
 
