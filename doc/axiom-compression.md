@@ -5,6 +5,11 @@ saturated equivalence graph (E-graph) within **10% of the optimal node count**
 for the applications we need to look up? What saturation work does this take,
 and how many queries repay that investment?
 
+**A uniform guarantee is impossible for computable sound estimators.**
+The [worst-case theorem](#why-the-workload-matters) below leaves room for
+good performance on typical workloads. The finite results give tests for
+individual tables and tools to evaluate the cost of meeting the target.
+
 ## Fix the workload before comparing theories
 
 Use closed programs over substitution `S`, constant `K`, join `J` and application
@@ -481,6 +486,56 @@ reference closure. If each interval takes at most $D$ merge events,
 `History.bounded_delay` gives a bound of $m^2D$ events. This is a
 scheduling hypothesis, with no assertion about network latency.
 
+## Why the workload matters
+
+[Grid.lean](../Hstar/EGraph/Grid.lean) proves a worst-case obstruction
+in `Hstar.EGraph.Grid.no_constant_factor`. Fix the number of nullary names.
+Even a total computable **numerical upper bound** on the semantic node
+count cannot stay within any fixed factor on every finite workload.
+The estimator receives a program code and a natural number specifying
+the workload. It may spend arbitrarily much finite time. The theorem
+applies whenever the counts returned by an engine satisfy these assumptions.
+
+Here is the family. For a closed program $t$ and a Scott numeral $i$,
+use the gated program $g_i=t\ i\ (\mathtt K\ i)$. Request all $n^2$
+applications $g_i\ g_j$ with $0\le i,j<n$. Theorem `workload_eq` checks
+that we charge exactly their application subterms, recursively.
+
+* If $t$ returns a Scott numeral, each $g_i$ returns $i$. The numeral
+  tests distinguish the children. The full table therefore needs at
+  least $n^2$ application entries.
+* If $t$ diverges, all $g_i$ denote bottom. The outer table needs at
+  most one entry. `support_bound` counts the definitions too. The Scott
+  numerals share a chain of predecessors, and each gate adds at most
+  three more application nodes. By `semantic_bound`, the total including
+  names is at most $C_t+4n$, with $C_t$ fixed independently of $n$.
+
+Now let $t$ run a universal partial computation. If the estimator ever
+returns less than the number of names plus $n^2$, the computation must
+diverge. If it did this for some $n$ on every divergent input, searching
+over $n$ would recognize nonhalting. This contradicts the halting theorem.
+Thus `count_obstruction` gives **one** divergent program on which the
+estimator charges at least the quadratic amount for every $n$. The ratio
+exceeds every fixed factor eventually. The proof is nonconstructive.
+
+A second formulation, `unbounded`, assumes only that the engine's key
+mergers on gated terms are sound and that the existence of a merger at
+some size is recursively enumerable. That means a procedure eventually
+recognizes each positive instance and may run forever on negative ones.
+This assumption allows changing the inference universe with the workload.
+
+[SampledGrid.lean](../Hstar/EGraph/SampledGrid.lean) proves `sampled`.
+Fix one of these adverse tables and retain only its pairs seen in sampled
+programs. At sufficient depth and query volume, the probability of passing
+the chosen factor test is at most any prescribed positive tolerance, using
+the budget in `Floor.budget`. Indeed, a pass requires incomplete coverage.
+The estimator can adapt to the retained subset.
+
+This result conditions on selecting the table first. It gives no lower
+bound on how often these tables occur under a fitted grammar, or on their
+density in complete size shells. The 10% goal on representative workloads
+remains open.
+
 ## Reproduce the checks
 
 The four example theorems are `full_optimal`, `sparse_optimal`, `full_gain`
@@ -488,7 +543,9 @@ and `sparse_no_gain` in `Hstar.EGraph.Horn.Example`. The pinned statements
 and axiom reports are in [Test/Headlines.lean](../Test/Headlines.lean).
 
 ```sh
+lake build Hstar.EGraph.SampledGrid Hstar.EGraph.Distributed
 lake build Hstar.EGraph.ScanExample Hstar.EGraph.RuleTest Hstar.EGraph.Branching
+LEAN_NUM_THREADS=4 lake env leanchecker --fresh Hstar.EGraph.SampledGrid
 LEAN_NUM_THREADS=4 lake env leanchecker --fresh Hstar.EGraph.RuleTest
 LEAN_NUM_THREADS=4 lake env leanchecker --fresh Hstar.EGraph.StorageExample
 lake test

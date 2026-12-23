@@ -32777,6 +32777,154 @@ info: 'Hstar.EGraph.Horn.History.checkpoint_decreases' depends on axioms: [prope
 #guard_msgs in
 #print axioms Hstar.EGraph.Horn.History.checkpoint_decreases
 /--
+info: @Hstar.EGraph.Grid.missed : ∀ {X : Type} (key : Hstar.Term → ℕ → Hstar.Term → X),
+  Hstar.EGraph.Grid.Sound key →
+    (∀ (U : Hstar.Term), REPred (Hstar.EGraph.Grid.Collision key U)) →
+      ∃ t,
+        Hstar.EGraph.denoteTerm t = ⊥ ∧
+          ∀ (n : ℕ), Set.InjOn (fun i => key t n (Hstar.EGraph.Grid.gated t i)) (Set.Iio n)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Grid.missed
+/--
+info: 'Hstar.EGraph.Grid.missed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Grid.missed
+/--
+info: Hstar.EGraph.Grid.support_bound : ∀ (t : Hstar.Term) (n : ℕ),
+  (Hstar.EGraph.Grid.support t n).card ≤ Finset.card (Hstar.EGraph.Grid.fixedPart t) + 4 * n
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Grid.support_bound
+/--
+info: 'Hstar.EGraph.Grid.support_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Grid.support_bound
+/--
+info: @Hstar.EGraph.Grid.semantic_bound : ∀ {t : Hstar.Term},
+  Hstar.EGraph.denoteTerm t = ⊥ →
+    ∀ (names n : ℕ),
+      Hstar.EGraph.Compression.optimal names (Hstar.EGraph.Grid.workload t n) ≤
+        names + 1 + Finset.card (Hstar.EGraph.Grid.fixedPart t) + 4 * n
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Grid.semantic_bound
+/--
+info: 'Hstar.EGraph.Grid.semantic_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Grid.semantic_bound
+/--
+info: @Hstar.EGraph.Grid.stored_bound : ∀ {X : Type} [inst : DecidableEq X] {t : Hstar.Term} {n : ℕ} (names : ℕ)
+  (key : Hstar.Term → X),
+  Set.InjOn (fun i => key (Hstar.EGraph.Grid.gated t i)) (Set.Iio n) →
+    names + n ^ 2 ≤ Hstar.EGraph.Compression.nodes names (Hstar.EGraph.Grid.workload t n) key
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Grid.stored_bound
+/--
+info: 'Hstar.EGraph.Grid.stored_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Grid.stored_bound
+/--
+info: Hstar.EGraph.Grid.workload_eq : ∀ (t : Hstar.Term) (n : ℕ),
+  Hstar.EGraph.Grid.workload t n =
+    (Hstar.EGraph.Grid.square t n).biUnion fun p => Hstar.EGraph.Occupancy.applications (p.1.app p.2)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Grid.workload_eq
+/--
+info: 'Hstar.EGraph.Grid.workload_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Grid.workload_eq
+/--
+info: @Hstar.EGraph.Grid.unbounded : ∀ {X : Type} [inst : DecidableEq X] (key : Hstar.Term → ℕ → Hstar.Term → X),
+  Hstar.EGraph.Grid.Sound key →
+    (∀ (U : Hstar.Term), REPred (Hstar.EGraph.Grid.Collision key U)) →
+      ∃ t,
+        ∀ (names factor : ℕ),
+          ∃ cutoff,
+            ∀ n ≥ cutoff,
+              factor * Hstar.EGraph.Compression.optimal names (Hstar.EGraph.Grid.workload t n) <
+                Hstar.EGraph.Compression.nodes names (Hstar.EGraph.Grid.workload t n) (key t n)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Grid.unbounded
+/--
+info: 'Hstar.EGraph.Grid.unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Grid.unbounded
+/--
+info: Hstar.EGraph.Grid.count_obstruction : ∀ (names : ℕ) (estimate : ℕ × ℕ → ℕ),
+  Computable estimate →
+    (∀ (t : Hstar.Term) (n : ℕ),
+        Hstar.EGraph.Compression.optimal names (Hstar.EGraph.Grid.workload t n) ≤
+          estimate (Hstar.PartrecCompiler.encodeTerm t, n)) →
+      ∃ t, Hstar.EGraph.denoteTerm t = ⊥ ∧ ∀ (n : ℕ), names + n ^ 2 ≤ estimate (Hstar.PartrecCompiler.encodeTerm t, n)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Grid.count_obstruction
+/--
+info: 'Hstar.EGraph.Grid.count_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Grid.count_obstruction
+/--
+info: Hstar.EGraph.Grid.no_constant_factor : ∀ (names : ℕ) (estimate : ℕ × ℕ → ℕ),
+  Computable estimate →
+    (∀ (t : Hstar.Term) (n : ℕ),
+        Hstar.EGraph.Compression.optimal names (Hstar.EGraph.Grid.workload t n) ≤
+          estimate (Hstar.PartrecCompiler.encodeTerm t, n)) →
+      ∃ t,
+        ∀ (factor : ℕ),
+          ∃ cutoff,
+            ∀ n ≥ cutoff,
+              factor * Hstar.EGraph.Compression.optimal names (Hstar.EGraph.Grid.workload t n) <
+                estimate (Hstar.PartrecCompiler.encodeTerm t, n)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Grid.no_constant_factor
+/--
+info: 'Hstar.EGraph.Grid.no_constant_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Grid.no_constant_factor
+/--
+info: @Hstar.EGraph.Grid.sampled : ∀ {A : Type} {G : Hstar.Diffusion.Quadratic.Grammar A Unit} {dict : A → Hstar.Term}
+  (estimate : Hstar.EGraph.Occupancy.Work → ℕ) (names : ℕ) {b : ℝ},
+  Hstar.EGraph.Occupancy.Floor G dict b →
+    ∀ (encoded : ℕ × ℕ → ℕ),
+      Computable encoded →
+        (∀ (t : Hstar.Term) (n : ℕ),
+            encoded (Hstar.PartrecCompiler.encodeTerm t, n) = estimate (Hstar.EGraph.Grid.workload t n)) →
+          (∀ (w : Finset (Hstar.Term × Hstar.Term)), Hstar.EGraph.Compression.optimal names w ≤ estimate w) →
+            ∃ t,
+              ∀ (r : ℕ),
+                ∃ cutoff,
+                  ∀ n ≥ cutoff,
+                    ∃ k,
+                      ∀ depth ≥ k,
+                        ∀ (ε : ℝ),
+                          0 < ε →
+                            ∀ (q : ℕ),
+                              Real.log (↑(Hstar.EGraph.Grid.workload t n).card / ε) / b ^ k ≤ ↑q →
+                                Hstar.EGraph.Grid.passProbability G dict estimate names r
+                                    (Hstar.EGraph.Grid.workload t n) depth q ≤
+                                  ε
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Grid.sampled
+/--
+info: 'Hstar.EGraph.Grid.sampled' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Grid.sampled
+/--
 info: @Hstar.EGraph.Derives.sound : ∀ {F : Set (Hstar.Term × Hstar.Term)},
   (∀ p ∈ F, Hstar.EGraph.denoteTerm p.1 ≤ Hstar.EGraph.denoteTerm p.2) →
     ∀ {u v : Hstar.Term}, Hstar.EGraph.Derives F u v → Hstar.EGraph.denoteTerm u ≤ Hstar.EGraph.denoteTerm v

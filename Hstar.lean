@@ -286,6 +286,7 @@ public import Hstar.EGraph.CostSafe
 public import Hstar.EGraph.Distill
 public import Hstar.EGraph.Distributed
 public import Hstar.EGraph.GrammarStorage
+public import Hstar.EGraph.Grid
 public import Hstar.EGraph.Horn
 public import Hstar.EGraph.LibraryCost
 public import Hstar.EGraph.Marginal
@@ -294,6 +295,7 @@ public import Hstar.EGraph.MissRate
 public import Hstar.EGraph.Occupancy
 public import Hstar.EGraph.QuerySavings
 public import Hstar.EGraph.RuleTest
+public import Hstar.EGraph.SampledGrid
 public import Hstar.EGraph.ScanExample
 public import Hstar.EGraph.StorageExample
 public import Hstar.EGraph.Subsumption
