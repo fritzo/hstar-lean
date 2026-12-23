@@ -1,0 +1,255 @@
+# What survives a change of description?
+
+A program has two lives here. We can run it in a context and ask whether
+it succeeds. We can also count its symbols, give it probability, edit a
+leaf, or wait for it to finish. Two programs can agree in every experiment
+of the first kind and disagree in every experiment of the second.
+
+Try a small change. Replace a closed program `x` by `K x u`, where `u` is
+any closed program. The constant combinator `K` discards its second
+argument. We have found another spelling of the same answer. Have we
+learned anything?
+
+* A type test gives the same verdict.
+* A prover can reuse the equality in every enclosing expression.
+* A searcher has another place to edit, perhaps an enormous dead branch.
+* A statistician who had counted only `x` may have missed most of the
+  probability of that answer.
+
+This is a reading map organized by **which questions a representation
+preserves**. The linked results are entry points into the proofs. The
+comparison of two completions below is a pencil-and-paper deduction.
+The last section proposes experiments.
+
+## 1. From a bit to a behavior
+
+The language **SKJ** builds programs by application from substitution
+`S f g x = f x (g x)`, erasure `K x y = x`, and join `J x y`.
+Application associates to the left. A probe is a closed program supplied
+with the value under test. Its bit is one if evaluation can succeed.
+**BOT** fails on every argument stack and **TOP** succeeds on every stack.
+
+Write **H\*** for closed programs identified when every context gives
+the same success bit. Write `x ≤ y` when every success of `x` is also
+a success of `y`. The [context lemma](observations.md) lets us use finite
+argument stacks to compare behaviors. [Closed probes](../Hstar/Diffusion/BehavioralMetric.lean)
+give the same order (`le_iff_lhsAccepts`). There is a subtle difference
+between these two instruments.
+
+Take the pairs `(I, BOT)` and `(BOT, I)`, where `I` is identity. A Church
+pair hands its two fields to a supplied function. Consider two experiments.
+
+* Open the pair once and apply its first field to its second. Both pairs
+  fail, and their join fails too.
+* Project the first field from one use of the input and the second from
+  another. Apply the former to the latter. Each pair alone still fails.
+  On their join both projections give `I`, so the experiment succeeds.
+
+A stack observes the join as a union. A program holding the join as an
+argument can use it twice. This is the small example I would keep in view
+while reading [join degrees](join-degrees.md),
+[boxed syntax](semiset-codes.md), and
+[`exists_mixed_probe_bonus_and_false_positive`](../Hstar/Diffusion/BehavioralPatching.lean).
+A fair coin choosing one whole pair before the experiment gives success
+probability zero in the second experiment. A join and a mixture answer
+different questions even on two alternatives.
+
+## 2. From a behavior to a family
+
+There are several ways to keep a choice coherent.
+
+| What must stay together? | How the proof does it | What can still vary? |
+| --- | --- | --- |
+| Uses of an input in a successful computation | [Böhm cover](bohm-approximation.md) supplies one finite approximation below the input | The approximation can depend on the observation |
+| Both fields of an admissible pair across a finite batch of finite casts | [`FiniteShape.shared_exact`](sampling-a.md) supplies one exact pair | The pair can depend on the whole batch |
+| The syntax offered to a consumer | [Box each tree](semiset-codes.md) by passing it whole to the consumer before joining results | The collection of known spellings can grow |
+| References to a running computation | [The shared machine](../Hstar/LambdaKappa/SharedMachine.lean) represents repeated structure by references | Cost depends on the representation and machine |
+| Random quantities in a ratio | [Nested inference](inference/nested-inference.md) specifies their joint distribution | Changing the coupling can raise or lower variance |
+
+The first three concern logical witnesses. The last two invite comparisons
+with them. A shared proof witness supplies neither a runtime bound nor a
+variance bound.
+
+The [affine data](data-as-affine-terms.md) question comes one step
+earlier. Who gets to request a second use? An affine expression uses
+each bound variable at most once. A Church numeral for two calls its
+argument twice. A Scott numeral lets the caller inspect one constructor
+and decide whether to continue. Moving that decision across the interface
+changes which programs count as data.
+
+**Why types sit near the center.** A closure enlarges each input and
+applying it twice does nothing further. Its fixed values are its inhabitants.
+The combinator **A** collects pairs of programs `(r,s)` satisfying
+`r (s x) ≤ x` for all inputs `x`. An exact pair gives equality throughout.
+The [main theorem](a-characterizations.md) identifies a finite program
+with the least upper bound of admissible pairs, even allowing completed
+pairs. There are three separate achievements here.
+
+1. The specification names a value in a larger space.
+2. A finite program has exactly that value. Some equally short
+   [specifications of suprema](semantic-suprema.md) have no pure program.
+3. After suitable casts a single instance can attain the result.
+   [Finite tests](intersection-lowering.md) can make such values cheap to
+   compare. [Stopping](a-lowering.md) can still be hard to certify.
+
+One can follow this back to programming languages. A cast applies a closure
+to a value. The [System F compiler](system-f.md) translates an explicitly
+typed language with quantification over types into the same untyped
+calculus. Types themselves become values that programs can apply.
+
+The distinctions show up within one data type. On
+[Scott natural numbers](../Hstar/Counterexamples/NatSpineSample.lean),
+a comparison can have a small witness even when **every** finite join of
+instances misses the whole infinite spine. Conversely an
+[infinite antichain](../Hstar/Pomagma/SamplingOrder.lean), a family of
+mutually incomparable values, can coexist with eventual exact sampling.
+Counting inhabitants alone seems a poor guide to what can be observed.
+
+## 3. From finite experiments to two different infinities
+
+The [observation completion](completed-observations.md) takes unions of
+stack profiles. A profile lists the stacks on which a value succeeds.
+Every success in a completed value has support from a pure behavior below
+it. Those lower behaviors are directed, meaning any two have a common
+upper bound among them. Their join works.
+
+The [behavioral metric](../Hstar/Diffusion/BehavioralMetric.lean) instead
+puts positive probability on each closed probe, with total mass one.
+Distance is the probability of disagreement. A sequence is Cauchy
+(its late terms become arbitrarily close to one another) exactly when
+each probe bit eventually settles. Indeed a single changing bit costs its
+positive weight, and a finite set of bits carries all but arbitrarily
+little weight. Thus the metric completion records all limiting bit tables.
+The choice of positive weights affects rates but leaves these tables unchanged.
+
+### Which tables describe values?
+
+**Paper argument, not yet checked in Lean.** Record a completed value by
+running every pure probe on it using completed application. This gives an
+injective map into the metric completion, and the map misses some tables.
+
+* **Into.** Stack tests are expressible as probes, so the table determines
+  the profile. For any finite list of probes, every positive answer holds
+  on some pure lower approximation. Directedness gives one approximation
+  for all the positives, and monotonicity preserves all the negatives
+  when moving down. Match successively longer prefixes of an enumeration
+  of probes. This uses [`below_directed`, `iSup_embed_below`, and
+  `app_iSup_embed`](../Hstar/Oracle/CompletedApplication.lean).
+* **A table outside.** Take the increasing pure sequence `t₀, t₁, …` from
+  [`not_compact_top`](../Hstar/Oracle/Transfer.lean). Its supremum is TOP
+  and each stage is strictly smaller. For each index `n`, choose a pure
+  program `fₙ` accepting TOP and rejecting `tₙ` by
+  [`exists_lhs_separator`](../Hstar/Diffusion/BehavioralMetric.lean).
+  It rejects every earlier stage too. Now regard the programs themselves
+  as data. Pass to a subsequence on which every probe bit settles.
+  To do this, successively keep an infinite subsequence constant on the
+  next bit and take the diagonal.
+* **The contradiction.** Among those probes are “apply the given program
+  to TOP” and “apply it to `tₘ`” for each fixed index `m`. The limit
+  answers yes to the former and no to every latter question. No completed
+  function can do this. By `app_iSup_embed`, writing the function as the
+  supremum of its pure lower approximations, success at TOP already
+  occurs at some finite stage.
+
+Here is the whole obstruction in a table. Each cell asks whether
+`fₙ tₘ` succeeds. A question mark is an answer we never needed.
+
+| Function | t₀ | t₁ | t₂ | … | TOP |
+| --- | --- | --- | --- | --- | --- |
+| f₀ | no | ? | ? | … | yes |
+| f₁ | no | no | ? | … | yes |
+| f₂ | no | no | no | … | yes |
+| limiting answers down the columns | no | no | no | … | yes |
+
+Each row eventually says yes as we move right, by the same directed
+supremum law. Each finite-stage column eventually says no as we move
+down. Consequently even the **success bit of application** has no jointly
+continuous extension to the product of the metric completion with itself. Along the chosen
+subsequence the function inputs converge, and the argument stages
+converge to TOP on every probe. Using TOP throughout gives yes, while
+using the matching stage throughout gives no.
+
+This gives a possible meeting place for learning and semantics.
+A predictor can settle every fixed experimental question while its
+answers collectively violate a law of programs. A stronger guarantee is
+available in [`exists_bohm_patch_chain`](../Hstar/Diffusion/BehavioralPatching.lean).
+It builds an increasing sequence by adding patches below a given pure target using its true
+labels. The metric tail bound measures remaining disagreement. The order
+invariant explains why the approximations fit together.
+
+Two other boundaries deserve their own names. [Positive observations of
+admissible pairs](../Hstar/A/Topology.lean) let one sample sequence
+converge to every pair. That topology records successes only. And
+[oracle representation](../Hstar/Oracle/Representation.lean) asks which
+completed values a program with an extra primitive can express, using
+the complexity of deciding which pure behaviors lie below a value.
+Even an oracle returning a completed value must respect the law above.
+
+## 4. From individual values to populations
+
+Return to `K x u`. The **fiber** of a behavior is the set of all its
+spellings. Passing from syntax to behavior raises several different
+counting questions.
+
+| Quantity attached to a fiber | What to retain | Reading route |
+| --- | --- | --- |
+| Shortest description | Minimum size | [Counting distinct classes at criticality](../Hstar/Diffusion/QuotientZeta.lean) |
+| Probability of the answer | Sum of spelling weights | [Fiber entropy](fiber-entropy-conjectures.md) and [grammar mixtures](../Hstar/Diffusion/Quadratic/MarginMixture.lean) |
+| Chance of moving to another class | Stationary flow between classes and mass of the source | [Reversible Markov quotients](markov-quotients.md) |
+| Time to obtain an answer | A representative and execution evidence | [`cost_regression_exponential`](../Hstar/EGraph/CostSafe.lean) |
+| What a prover can reuse | Certified equalities and separations | [The extensional atlas](extensional-atlas.md) and [proof complexity](proof-complexity.md) |
+
+A particularly direct bridge is already checked.
+[`quotient_behavioralJumpMean`](../Hstar/Diffusion/BehavioralEnergy.lean)
+preserves mean behavioral distance traveled in one stationary step
+for a finite reversible chain, with a critical or subcritical probe
+grammar and observations that depend only on the class.
+The [quotient energy identity](../Hstar/Markov/Quotient.lean) compares
+functions constant on each class. This explains how a walk can improve
+its worst relaxation rate while leaving mean observed motion unchanged.
+The quotient transition redraws a spelling conditional on the class. A prover that
+always picks the shortest spelling implements a different walk.
+
+### What can an incomplete prover already get exactly right?
+
+Suppose a cache has three distinct spellings with weights 2, 3 and 5.
+The first two mean the same thing. A test accepts just those two.
+Before their equality is proved the predicted probability is 5/10.
+After merging it is still 5/10. Throw away the second spelling's weight
+and it becomes 2/7. Discover a fourth accepted spelling of weight 10
+and it becomes 15/20, even with perfect equality information.
+
+This separates **discovery** from **identification**. On a fixed cache
+with additive weights, any sound partition gives exactly the same mean
+for a test constant on true classes. The test still needs to be supplied.
+The relevant results are [`delayed_merge`](../Hstar/Inference/Discovery/Quotient.lean)
+and [`truncation_error`](../Hstar/Inference/MissingMass.lean).
+The latter bounds the remaining error for tests valued between zero and
+one by the fraction of mass missing from the cache. A uniform prior over
+distinct classes changes the problem completely.
+
+## 5. Three ways to continue the conversation
+
+* **What evidence makes a limiting prediction a value?** Given a limiting
+  table, take the union of all pure stack profiles consistent with its
+  stack answers from below. Test whether this reconstructed value gets
+  every probe right, including nonlinear ones. Can a useful family of
+  finite certificates guarantee that agreement? The triangle above is
+  a first negative test for any proposed criterion.
+* **How much does another proof buy?** Replay one stream of discoveries
+  with different schedules of sound equality merges. Keep the spelling
+  weights fixed. Track the semantic mean, number of stored classes, and
+  work to find the next success. The first is a control. The other two
+  might reveal when proof effort pays for itself. Compare
+  [angelic search](angelic-search.md) with [optimal refresh](optimal-refresh.md).
+* **When is a change of scale harmless?** Compare the triangle with
+  [`noncommuting_limits`](../Hstar/Inference/RSA/OrderOfLimits.lean)
+  for Rational Speech Acts, a model of speakers and listeners reasoning
+  about one another. Even a positive two-by-two table with fixed support
+  can exhibit the effect as rationality exceeds one. The limits there
+  concern initial beliefs and reasoning depth. What uniform bound would
+  permit exchanging limits in each example?
+
+The first route asks what can exist, the second what is worth knowing,
+and the third when a finite experiment can be trusted at another scale.
+All three start by naming the observation we hope to preserve.

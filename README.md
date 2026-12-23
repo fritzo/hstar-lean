@@ -7,6 +7,9 @@ Formalizing the untyped nondeterministic **λ-join-calculus** (SKJ) and
 Scott's **types as closures** in Lean 4, written up in
 [Types from nondeterminism](papers/acombinator/main.tex).
 
+[What survives a change of description?](doc/landscape.md) connects types,
+observation, program search, and inference through a few small examples.
+
 ## Main result
 
 In the contextual observation model of pure SKJ (`S`, `K`, `J`, and
