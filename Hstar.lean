@@ -275,6 +275,7 @@ public import Hstar.SystemF.PairTypes
 public import Hstar.SystemF.Substitution
 public import Hstar.Div
 public import Hstar.EGraph.Advantage
+public import Hstar.EGraph.Agenda
 public import Hstar.EGraph.Atlas
 public import Hstar.EGraph.BottomUp
 public import Hstar.EGraph.Branching
@@ -283,6 +284,7 @@ public import Hstar.EGraph.Checkpoint
 public import Hstar.EGraph.Compression
 public import Hstar.EGraph.CostSafe
 public import Hstar.EGraph.Distill
+public import Hstar.EGraph.Distributed
 public import Hstar.EGraph.GrammarStorage
 public import Hstar.EGraph.Horn
 public import Hstar.EGraph.LibraryCost

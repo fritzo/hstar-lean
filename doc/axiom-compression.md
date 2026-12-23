@@ -447,6 +447,40 @@ cannot finish a scan and stores more keys (`Example.larger_slower`).
 The best achievable count remains monotone in both budgets
 (`Problem.antitone`) because the smaller theory remains available.
 
+## Incremental and distributed saturation
+
+[Agenda.lean](../Hstar/EGraph/Agenda.lean) treats each rule and assignment
+as a task. Run tasks with empty bodies first. When a new comparison arrives,
+wake the tasks with that premise. Deduplicate tasks within each round and
+test their bodies against the entire current table. `delta_step` and
+`schedule_eq` prove agreement with every synchronous scan, including
+intermediate results.
+
+`linear_tests` bounds total body tests over the entire run by the number
+of empty-body tasks plus the total number of instantiated premises.
+Each new comparison triggers its subscribers at most once.
+With at most $l$ premises per rule, `cubic_tests` gives at most
+$r m^3(1+l)$ tests. `full_tests` also bounds tests by the cost of the
+same number of full scans. The reference definition finds subscribers
+by filtering. A fast implementation would index those lists. These
+bounds exclude index building, lookup, deduplication and memory costs.
+
+Workers with the same snapshot can divide tasks with arbitrary overlap
+(`process_union`). [Distributed.lean](../Hstar/EGraph/Distributed.lean)
+allows stale reads too. Each merge event uses a subset of known facts,
+executes a subset of allowed tasks and adds the results to the table.
+`History.upper` proves every intermediate table stays inside the least
+closure, and `History.checkpoint_decreases` shows retained node counts
+cannot increase at successive checkpoints.
+
+For convergence, every enabled task with an outstanding in-scope conclusion
+at the start of an interval must get a read containing its premises by the
+end. No single worker needs the full table. If every start has such a
+finite interval, `History.eventual` proves eventual equality with the
+reference closure. If each interval takes at most $D$ merge events,
+`History.bounded_delay` gives a bound of $m^2D$ events. This is a
+scheduling hypothesis, with no assertion about network latency.
+
 ## Reproduce the checks
 
 The four example theorems are `full_optimal`, `sparse_optimal`, `full_gain`

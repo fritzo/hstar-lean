@@ -32617,6 +32617,166 @@ info: 'Hstar.EGraph.Horn.Example.larger_slower' depends on axioms: [propext, Cla
 #guard_msgs in
 #print axioms Hstar.EGraph.Horn.Example.larger_slower
 /--
+info: @Hstar.EGraph.Horn.delta_step : ∀ {u : Finset Hstar.Term} {rs : Finset Hstar.EGraph.Horn.Rule}
+  {d old : Hstar.EGraph.Horn.Table},
+  Hstar.EGraph.Horn.step u rs old ⊆ d →
+    Hstar.EGraph.Horn.process u (Hstar.EGraph.Horn.wake (Hstar.EGraph.Horn.jobs u rs) (d \ old)) d =
+      Hstar.EGraph.Horn.step u rs d
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.delta_step
+/--
+info: 'Hstar.EGraph.Horn.delta_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.delta_step
+/--
+info: Hstar.EGraph.Horn.schedule_eq : ∀ (u : Finset Hstar.Term) (rs : Finset Hstar.EGraph.Horn.Rule) (t : ℕ),
+  (Hstar.EGraph.Horn.schedule u rs t).1 = Hstar.EGraph.Horn.run u rs t ∧
+    Hstar.EGraph.Horn.process u (Hstar.EGraph.Horn.schedule u rs t).2 (Hstar.EGraph.Horn.schedule u rs t).1 =
+      Hstar.EGraph.Horn.run u rs (t + 1)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.schedule_eq
+/--
+info: 'Hstar.EGraph.Horn.schedule_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.schedule_eq
+/--
+info: Hstar.EGraph.Horn.linear_tests : ∀ (u : Finset Hstar.Term) (rs : Finset Hstar.EGraph.Horn.Rule) (t : ℕ),
+  Hstar.EGraph.Horn.tests u rs t ≤
+    (Hstar.EGraph.Horn.initial (Hstar.EGraph.Horn.jobs u rs)).card + ∑ j ∈ Hstar.EGraph.Horn.jobs u rs, j.1.body.length
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.linear_tests
+/--
+info: 'Hstar.EGraph.Horn.linear_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.linear_tests
+/--
+info: Hstar.EGraph.Horn.full_tests : ∀ (u : Finset Hstar.Term) (rs : Finset Hstar.EGraph.Horn.Rule) (t : ℕ),
+  Hstar.EGraph.Horn.tests u rs t ≤ (Hstar.EGraph.Horn.jobs u rs).card * t
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.full_tests
+/--
+info: 'Hstar.EGraph.Horn.full_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.full_tests
+/--
+info: Hstar.EGraph.Horn.cubic_tests : ∀ (u : Finset Hstar.Term) (rs : Finset Hstar.EGraph.Horn.Rule) (t width : ℕ),
+  (∀ r ∈ rs, r.body.length ≤ width) → Hstar.EGraph.Horn.tests u rs t ≤ rs.card * u.card ^ 3 * (1 + width)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.cubic_tests
+/--
+info: 'Hstar.EGraph.Horn.cubic_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.cubic_tests
+/--
+info: Hstar.EGraph.Horn.process_union : ∀ (u : Finset Hstar.Term) (d : Hstar.EGraph.Horn.Table)
+  (a b : Hstar.EGraph.Horn.Jobs),
+  Hstar.EGraph.Horn.process u (a ∪ b) d = Hstar.EGraph.Horn.process u a d ∪ Hstar.EGraph.Horn.process u b d
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.process_union
+/--
+info: 'Hstar.EGraph.Horn.process_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.process_union
+/--
+info: @Hstar.EGraph.Horn.History.upper : ∀ {u : Finset Hstar.Term} {rs : Finset Hstar.EGraph.Horn.Rule}
+  (H : Hstar.EGraph.Horn.History u rs) (t : ℕ), H.table t ⊆ Hstar.EGraph.Horn.closure u rs
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.History.upper
+/--
+info: 'Hstar.EGraph.Horn.History.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.History.upper
+/--
+info: @Hstar.EGraph.Horn.History.sound : ∀ {u : Finset Hstar.Term} {rs : Finset Hstar.EGraph.Horn.Rule}
+  (H : Hstar.EGraph.Horn.History u rs), (∀ r ∈ rs, r.Sound) → ∀ (t : ℕ), ∀ p ∈ H.table t, Hstar.EGraph.Horn.Valid p
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.History.sound
+/--
+info: 'Hstar.EGraph.Horn.History.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.History.sound
+/--
+info: @Hstar.EGraph.Horn.History.advances : ∀ {u : Finset Hstar.Term} {rs : Finset Hstar.EGraph.Horn.Rule}
+  (H : Hstar.EGraph.Horn.History u rs) {s t : ℕ}, H.CoveredBy s t → Hstar.EGraph.Horn.step u rs (H.table s) ⊆ H.table t
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.History.advances
+/--
+info: 'Hstar.EGraph.Horn.History.advances' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.History.advances
+/--
+info: @Hstar.EGraph.Horn.History.converged : ∀ {u : Finset Hstar.Term} {rs : Finset Hstar.EGraph.Horn.Rule}
+  (H : Hstar.EGraph.Horn.History u rs) {clock : ℕ → ℕ},
+  (∀ (n : ℕ), H.CoveredBy (clock n) (clock (n + 1))) →
+    ∀ {t : ℕ}, clock (u.card ^ 2) ≤ t → H.table t = Hstar.EGraph.Horn.closure u rs
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.History.converged
+/--
+info: 'Hstar.EGraph.Horn.History.converged' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.History.converged
+/--
+info: @Hstar.EGraph.Horn.History.bounded_delay : ∀ {u : Finset Hstar.Term} {rs : Finset Hstar.EGraph.Horn.Rule}
+  (H : Hstar.EGraph.Horn.History u rs) (delay : ℕ),
+  (∀ (t : ℕ), H.CoveredBy t (t + delay)) →
+    ∀ {t : ℕ}, u.card ^ 2 * delay ≤ t → H.table t = Hstar.EGraph.Horn.closure u rs
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.History.bounded_delay
+/--
+info: 'Hstar.EGraph.Horn.History.bounded_delay' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.History.bounded_delay
+/--
+info: @Hstar.EGraph.Horn.History.eventual : ∀ {u : Finset Hstar.Term} {rs : Finset Hstar.EGraph.Horn.Rule}
+  (H : Hstar.EGraph.Horn.History u rs),
+  (∀ (s : ℕ), ∃ t, H.CoveredBy s t) → ∃ t, ∀ i ≥ t, H.table i = Hstar.EGraph.Horn.closure u rs
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.History.eventual
+/--
+info: 'Hstar.EGraph.Horn.History.eventual' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.History.eventual
+/--
+info: @Hstar.EGraph.Horn.History.checkpoint_decreases : ∀ {u : Finset Hstar.Term} {rs : Finset Hstar.EGraph.Horn.Rule}
+  (H : Hstar.EGraph.Horn.History u rs) (names : ℕ) {w : Hstar.EGraph.Horn.Table},
+  Hstar.EGraph.Compression.Covered w u →
+    ∀ {s t : ℕ},
+      s ≤ t →
+        Hstar.EGraph.Compression.nodes names w (Hstar.EGraph.Horn.key u (H.table t)) ≤
+          Hstar.EGraph.Compression.nodes names w (Hstar.EGraph.Horn.key u (H.table s))
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.History.checkpoint_decreases
+/--
+info: 'Hstar.EGraph.Horn.History.checkpoint_decreases' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.History.checkpoint_decreases
+/--
 info: @Hstar.EGraph.Derives.sound : ∀ {F : Set (Hstar.Term × Hstar.Term)},
   (∀ p ∈ F, Hstar.EGraph.denoteTerm p.1 ≤ Hstar.EGraph.denoteTerm p.2) →
     ∀ {u v : Hstar.Term}, Hstar.EGraph.Derives F u v → Hstar.EGraph.denoteTerm u ≤ Hstar.EGraph.denoteTerm v
