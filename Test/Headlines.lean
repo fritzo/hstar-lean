@@ -32046,6 +32046,253 @@ info: 'Hstar.EGraph.Occupancy.critical_work' depends on axioms: [propext, Classi
 #guard_msgs in
 #print axioms Hstar.EGraph.Occupancy.critical_work
 /--
+info: @Hstar.EGraph.Occupancy.Floor.amplified : ∀ {A : Type} {G : Hstar.Diffusion.Quadratic.Grammar A Unit}
+  {dict : A → Hstar.Term} {a : Hstar.Term × Hstar.Term} {b α : ℝ},
+  Hstar.EGraph.Occupancy.Floor G dict b →
+    α ∈ Set.Icc 0 1 →
+      1 ≤ G.p * (2 - α) →
+        ∀ {k : ℕ},
+          Hstar.EGraph.Occupancy.choices (a.1.app a.2) ≤ k →
+            ∀ (m : ℕ), min ((G.p * (2 - α)) ^ m * b ^ k) α ≤ 1 - Hstar.EGraph.Occupancy.omission G dict a (k + m)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Occupancy.Floor.amplified
+/--
+info: 'Hstar.EGraph.Occupancy.Floor.amplified' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Occupancy.Floor.amplified
+/--
+info: @Hstar.EGraph.Occupancy.Floor.linear_depth : ∀ {A : Type} {G : Hstar.Diffusion.Quadratic.Grammar A Unit}
+  {dict : A → Hstar.Term} {b α : ℝ},
+  Hstar.EGraph.Occupancy.Floor G dict b →
+    α ∈ Set.Icc 0 1 →
+      1 < G.p * (2 - α) →
+        ∃ d,
+          ∀ (k : ℕ) (w : Hstar.EGraph.Occupancy.Work),
+            (∀ a ∈ w, Hstar.EGraph.Occupancy.choices (a.1.app a.2) ≤ k) →
+              ∀ (n : ℕ), Hstar.EGraph.Occupancy.incomplete G dict w (k + d * k) n ≤ ↑(Finset.card w) * (1 - α) ^ n
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Occupancy.Floor.linear_depth
+/--
+info: 'Hstar.EGraph.Occupancy.Floor.linear_depth' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Occupancy.Floor.linear_depth
+/--
+info: @Hstar.EGraph.Occupancy.Floor.supercritical : ∀ {A : Type} {G : Hstar.Diffusion.Quadratic.Grammar A Unit}
+  {dict : A → Hstar.Term} {b : ℝ},
+  Hstar.EGraph.Occupancy.Floor G dict b →
+    1 < 2 * G.p →
+      ∃ α,
+        0 < α ∧
+          α < 1 ∧
+            ∃ d,
+              ∀ (k : ℕ) (w : Hstar.EGraph.Occupancy.Work),
+                (∀ a ∈ w, Hstar.EGraph.Occupancy.choices (a.1.app a.2) ≤ k) →
+                  ∀ (n : ℕ), Hstar.EGraph.Occupancy.incomplete G dict w (k + d * k) n ≤ ↑(Finset.card w) * (1 - α) ^ n
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Occupancy.Floor.supercritical
+/--
+info: 'Hstar.EGraph.Occupancy.Floor.supercritical' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Occupancy.Floor.supercritical
+/--
+info: @Hstar.EGraph.Occupancy.work_lower : ∀ {A : Type} (G : Hstar.Diffusion.Quadratic.Grammar A Unit) (dict : A → Hstar.Term)
+  (k : ℕ),
+  ((2 * G.p) ^ k * G.generators.expect fun i => Hstar.EGraph.Occupancy.leaves (dict i)) ≤
+    (Hstar.Diffusion.Quadratic.evolve G (Hstar.EGraph.Occupancy.programs dict) k).expect Hstar.EGraph.Occupancy.leaves
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Occupancy.work_lower
+/--
+info: 'Hstar.EGraph.Occupancy.work_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Occupancy.work_lower
+/--
+info: @Hstar.EGraph.Occupancy.sampled_eta : ∀ {Q : Type} {f : Hstar.Term} {u args : Finset Hstar.Term}
+  {rs : Finset Hstar.EGraph.Horn.Rule} (p : Hstar.Diffusion.Quadratic.Law Q) (emit : Q → Hstar.EGraph.Occupancy.Work)
+  (n names : ℕ),
+  (∀ (q : Q), Hstar.EGraph.Compression.Covered (emit q) u) →
+    f ∈ u →
+      Hstar.EGraph.Horn.expand f ∈ u →
+        Hstar.EGraph.Horn.row u rs f ≠ Hstar.EGraph.Horn.row u rs (Hstar.EGraph.Horn.expand f) →
+          Set.InjOn (Hstar.EGraph.Horn.row u rs) ↑args →
+            Hstar.EGraph.Occupancy.meanNodes p emit n names
+                  (Hstar.EGraph.Horn.row u (rs ∪ Hstar.EGraph.Horn.etaRules)) +
+                ∑ a ∈ args,
+                  (1 - Hstar.EGraph.Occupancy.miss p emit (f, a) ^ n -
+                    Hstar.EGraph.Occupancy.miss p emit (Hstar.EGraph.Horn.expand f, a) ^ n) ≤
+              Hstar.EGraph.Occupancy.meanNodes p emit n names (Hstar.EGraph.Horn.row u rs)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Occupancy.sampled_eta
+/--
+info: 'Hstar.EGraph.Occupancy.sampled_eta' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Occupancy.sampled_eta
+/--
+info: @Hstar.EGraph.Occupancy.Floor.critical_savings : ∀ {f : Hstar.Term} {u args : Finset Hstar.Term}
+  {rs : Finset Hstar.EGraph.Horn.Rule} {w : Hstar.EGraph.Occupancy.Work} {A : Type}
+  {G : Hstar.Diffusion.Quadratic.Grammar A Unit} {dict : A → Hstar.Term} {b : ℝ},
+  Hstar.EGraph.Occupancy.Floor G dict b →
+    1 ≤ 2 * G.p →
+      ∀ {k m : ℕ},
+        (∀ a ∈ w, Hstar.EGraph.Occupancy.choices (a.1.app a.2) ≤ k) →
+          2 ≤ ↑m * √(b ^ k) →
+            ∀ (n names : ℕ),
+              Hstar.EGraph.Compression.Covered w u →
+                f ∈ u →
+                  Hstar.EGraph.Horn.expand f ∈ u →
+                    Hstar.EGraph.Horn.row u rs f ≠ Hstar.EGraph.Horn.row u rs (Hstar.EGraph.Horn.expand f) →
+                      Set.InjOn (Hstar.EGraph.Horn.row u rs) ↑args →
+                        (∀ a ∈ args, (f, a) ∈ w ∧ (Hstar.EGraph.Horn.expand f, a) ∈ w) →
+                          have p := Hstar.Diffusion.Quadratic.evolve G (Hstar.EGraph.Occupancy.programs dict) (k + m);
+                          Hstar.EGraph.Occupancy.meanNodes p (Hstar.EGraph.Occupancy.requests w) n names
+                                (Hstar.EGraph.Horn.row u (rs ∪ Hstar.EGraph.Horn.etaRules)) +
+                              ↑args.card * (1 - 2 * (1 - √(b ^ k)) ^ n) ≤
+                            Hstar.EGraph.Occupancy.meanNodes p (Hstar.EGraph.Occupancy.requests w) n names
+                              (Hstar.EGraph.Horn.row u rs)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Occupancy.Floor.critical_savings
+/--
+info: 'Hstar.EGraph.Occupancy.Floor.critical_savings' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Occupancy.Floor.critical_savings
+/--
+info: @Hstar.EGraph.Occupancy.eta_gap : ∀ {u args : Finset Hstar.Term} {rs : Finset Hstar.EGraph.Horn.Rule}
+  {w : Hstar.EGraph.Occupancy.Work} {f : Hstar.Term} (names : ℕ),
+  Hstar.EGraph.Compression.Covered w u →
+    (∀ r ∈ rs, r.Sound) →
+      f ∈ u →
+        Hstar.EGraph.Horn.expand f ∈ u →
+          Hstar.EGraph.Horn.row u rs f ≠ Hstar.EGraph.Horn.row u rs (Hstar.EGraph.Horn.expand f) →
+            Set.InjOn (Hstar.EGraph.Horn.row u rs) ↑args →
+              Hstar.EGraph.Compression.optimal names w +
+                  (Hstar.EGraph.Occupancy.common f (Hstar.EGraph.Horn.expand f) args w).card ≤
+                Hstar.EGraph.Compression.nodes names w (Hstar.EGraph.Horn.row u rs)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Occupancy.eta_gap
+/--
+info: 'Hstar.EGraph.Occupancy.eta_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Occupancy.eta_gap
+/--
+info: @Hstar.EGraph.Occupancy.reject : ∀ {u args : Finset Hstar.Term} {rs : Finset Hstar.EGraph.Horn.Rule}
+  {w : Hstar.EGraph.Occupancy.Work} {f : Hstar.Term} (names : ℕ),
+  Hstar.EGraph.Compression.Covered w u →
+    (∀ r ∈ rs, r.Sound) →
+      f ∈ u →
+        Hstar.EGraph.Horn.expand f ∈ u →
+          Hstar.EGraph.Horn.row u rs f ≠ Hstar.EGraph.Horn.row u rs (Hstar.EGraph.Horn.expand f) →
+            Set.InjOn (Hstar.EGraph.Horn.row u rs) ↑args →
+              Hstar.EGraph.Compression.nodes names w (Hstar.EGraph.Horn.row u rs) <
+                  11 * (Hstar.EGraph.Occupancy.common f (Hstar.EGraph.Horn.expand f) args w).card →
+                11 * Hstar.EGraph.Compression.optimal names w <
+                  10 * Hstar.EGraph.Compression.nodes names w (Hstar.EGraph.Horn.row u rs)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Occupancy.reject
+/--
+info: 'Hstar.EGraph.Occupancy.reject' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Occupancy.reject
+/--
+info: @Hstar.EGraph.Occupancy.pass_risk : ∀ {u args : Finset Hstar.Term} {rs : Finset Hstar.EGraph.Horn.Rule}
+  {w : Hstar.EGraph.Occupancy.Work} {f : Hstar.Term} {Q : Type} (p : Hstar.Diffusion.Quadratic.Law Q)
+  (emit : Q → Hstar.EGraph.Occupancy.Work) (n names d : ℕ),
+  Hstar.EGraph.Compression.Covered w u →
+    (∀ (q : Q), emit q ⊆ w) →
+      (∀ r ∈ rs, r.Sound) →
+        f ∈ u →
+          Hstar.EGraph.Horn.expand f ∈ u →
+            Hstar.EGraph.Horn.row u rs f ≠ Hstar.EGraph.Horn.row u rs (Hstar.EGraph.Horn.expand f) →
+              Set.InjOn (Hstar.EGraph.Horn.row u rs) ↑args →
+                Hstar.EGraph.Compression.nodes names w (Hstar.EGraph.Horn.row u rs) + 11 * d < 11 * args.card + 11 →
+                  (Hstar.EGraph.expectStream p n fun qs =>
+                        if
+                            10 *
+                                Hstar.EGraph.Compression.nodes names (Hstar.EGraph.Occupancy.retained emit qs)
+                                  (Hstar.EGraph.Horn.row u rs) ≤
+                              11 * Hstar.EGraph.Compression.optimal names (Hstar.EGraph.Occupancy.retained emit qs) then
+                          1
+                        else 0) *
+                      ↑d ≤
+                    ∑ a ∈ args,
+                      (Hstar.EGraph.Occupancy.miss p emit (f, a) ^ n +
+                        Hstar.EGraph.Occupancy.miss p emit (Hstar.EGraph.Horn.expand f, a) ^ n)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Occupancy.pass_risk
+/--
+info: 'Hstar.EGraph.Occupancy.pass_risk' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Occupancy.pass_risk
+/--
+info: @Hstar.EGraph.Occupancy.reject_by_comparison : ∀ {u : Finset Hstar.Term} {rs : Finset Hstar.EGraph.Horn.Rule}
+  {w : Hstar.EGraph.Occupancy.Work} {ss : Finset Hstar.EGraph.Horn.Rule} (names : ℕ),
+  Hstar.EGraph.Compression.Covered w u →
+    (∀ r ∈ ss, r.Sound) →
+      11 * Hstar.EGraph.Compression.nodes names w (Hstar.EGraph.Horn.row u ss) <
+          10 * Hstar.EGraph.Compression.nodes names w (Hstar.EGraph.Horn.row u rs) →
+        11 * Hstar.EGraph.Compression.optimal names w <
+          10 * Hstar.EGraph.Compression.nodes names w (Hstar.EGraph.Horn.row u rs)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Occupancy.reject_by_comparison
+/--
+info: 'Hstar.EGraph.Occupancy.reject_by_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Occupancy.reject_by_comparison
+/--
+info: @Hstar.EGraph.Occupancy.uniform_pass_risk : ∀ {u args : Finset Hstar.Term} {rs : Finset Hstar.EGraph.Horn.Rule}
+  {w : Hstar.EGraph.Occupancy.Work} {f : Hstar.Term} {Q : Type} (p : Hstar.Diffusion.Quadratic.Law Q)
+  (emit : Q → Hstar.EGraph.Occupancy.Work) (n names d : ℕ),
+  Hstar.EGraph.Compression.Covered w u →
+    (∀ (q : Q), emit q ⊆ w) →
+      (∀ r ∈ rs, r.Sound) →
+        f ∈ u →
+          Hstar.EGraph.Horn.expand f ∈ u →
+            Hstar.EGraph.Horn.row u rs f ≠ Hstar.EGraph.Horn.row u rs (Hstar.EGraph.Horn.expand f) →
+              Set.InjOn (Hstar.EGraph.Horn.row u rs) ↑args →
+                Hstar.EGraph.Compression.nodes names w (Hstar.EGraph.Horn.row u rs) + 11 * d < 11 * args.card + 11 →
+                  ∀ (r : ℝ),
+                    (∀ a ∈ args,
+                        Hstar.EGraph.Occupancy.miss p emit (f, a) ≤ r ∧
+                          Hstar.EGraph.Occupancy.miss p emit (Hstar.EGraph.Horn.expand f, a) ≤ r) →
+                      (Hstar.EGraph.expectStream p n fun qs =>
+                            if
+                                10 *
+                                    Hstar.EGraph.Compression.nodes names (Hstar.EGraph.Occupancy.retained emit qs)
+                                      (Hstar.EGraph.Horn.row u rs) ≤
+                                  11 *
+                                    Hstar.EGraph.Compression.optimal names
+                                      (Hstar.EGraph.Occupancy.retained emit qs) then
+                              1
+                            else 0) *
+                          ↑d ≤
+                        ↑args.card * (2 * r ^ n)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Occupancy.uniform_pass_risk
+/--
+info: 'Hstar.EGraph.Occupancy.uniform_pass_risk' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Occupancy.uniform_pass_risk
+/--
 info: @Hstar.EGraph.Derives.sound : ∀ {F : Set (Hstar.Term × Hstar.Term)},
   (∀ p ∈ F, Hstar.EGraph.denoteTerm p.1 ≤ Hstar.EGraph.denoteTerm p.2) →
     ∀ {u v : Hstar.Term}, Hstar.EGraph.Derives F u v → Hstar.EGraph.denoteTerm u ≤ Hstar.EGraph.denoteTerm v

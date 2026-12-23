@@ -310,6 +310,71 @@ the mean leaf count of a sampled name. The extra depth can consume the
 entire square-root improvement in query volume. Any gain in actual work
 needs a separate argument, for example one accounting for shared evaluation.
 
+### Above the branching threshold
+
+[Branching.lean](../Hstar/EGraph/Branching.lean) proves that above the
+raw threshold, linear depth suffices for a constant probability of seeing
+each target. For $2p>1$, choose $0<α<1$ with $g=p(2-α)>1$.
+If a child has discovery probability $x$, occurrence in at least one of
+the two children contributes $p x(2-x)$ in the next round. This gives a
+factor at least $g$ up to probability $α$, which then persists.
+
+In particular `Floor.amplified` gives probability at least
+$\min(g^m b^k,α)$ at depth $k+m$. Choose an integer $d$ with $g^d b>1$.
+At depth $(1+d)k$, `Floor.linear_depth` bounds the probability of missing
+any pair by $|w|(1-α)^q$. The constants depend on the grammar.
+`Floor.supercritical` constructs such constants for every $2p>1$.
+The cost is substantial. By `work_lower`, expected expanded leaf count
+at depth $i$ is at least $(2p)^i$ times the initial mean. Reducing the
+number of independent samples can still increase total compute.
+
+### Expected savings for a specific rule
+
+[QuerySavings.lean](../Hstar/EGraph/QuerySavings.lean) applies this analysis
+to the extensional equation above. Fix the inference universe and old theory.
+Assume the old saturated table distinguishes $f$ from $e=\mathtt{S (K f) I}$.
+Choose a set $D$ of common arguments with pairwise distinct old classes.
+Write $m_{fa}$ and $m_{ea}$ for the single-query probabilities of omitting
+the two literal applications to argument $a$. Then `sampled_eta` bounds
+expected saved nodes from below by
+
+$$\sum_{a\in D} (1-m_{fa}^q-m_{ea}^q).$$
+
+This uses a union bound within each argument and linearity across arguments.
+For small samples the bound can be negative. Restrict $D$ to arguments
+with a positive contribution to tighten it.
+
+At or above the branching threshold, under the same depth and size
+hypotheses as `Floor.critical_coverage`, `Floor.critical_savings` gives
+the simpler lower bound $|D|(1-2(1-\sqrt c)^q)$. Only the retained table
+varies across samples. Rebuilding the inference universe from each sample
+would require checking the old distinctions and availability of the rule
+instances again.
+
+### Certifying a failed storage target
+
+[RuleTest.lean](../Hstar/EGraph/RuleTest.lean) turns marginal savings into
+negative evidence. Suppose the old table has $C$ nodes and an offline
+sound comparison table has $U$ on the same workload. By
+`reject_by_comparison`, $11U<10C$ rules out the target for the old table.
+The comparison theory need not extend the old one.
+
+There is a local version that avoids saturating a second table.
+By `eta_gap` and `reject`, finding more than $C/11$ distinct old argument
+classes shared by the two previously distinct functions suffices.
+The threshold is strict because equality gives exactly the allowed slack.
+
+For a fixed candidate argument set $D$ as above, choose a positive integer
+$d$ such that $C+11(d-1)<11|D|$. If a sample meets the 10% target, at least
+$d$ of those arguments must be missing one or both applications. By
+`pass_risk` the probability of a pass is therefore at most
+
+$$\frac{1}{d}\sum_{a\in D}(m_{fa}^q+m_{ea}^q).$$
+
+When both omission probabilities are bounded by $r$ for each argument,
+`uniform_pass_risk` gives $2|D|r^q/d$. Only these two rows need coverage.
+The rest of the workload may contain arbitrarily rare keys.
+
 ## Reproduce the checks
 
 The four example theorems are `full_optimal`, `sparse_optimal`, `full_gain`
@@ -317,7 +382,8 @@ and `sparse_no_gain` in `Hstar.EGraph.Horn.Example`. The pinned statements
 and axiom reports are in [Test/Headlines.lean](../Test/Headlines.lean).
 
 ```sh
-lake build Hstar.EGraph.StorageExample Hstar.EGraph.Subterm
+lake build Hstar.EGraph.StorageExample Hstar.EGraph.RuleTest Hstar.EGraph.Branching
+LEAN_NUM_THREADS=4 lake env leanchecker --fresh Hstar.EGraph.RuleTest
 LEAN_NUM_THREADS=4 lake env leanchecker --fresh Hstar.EGraph.StorageExample
 lake test
 ```
