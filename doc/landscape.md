@@ -317,17 +317,6 @@ completed values a program with an extra primitive can express, using
 the complexity of deciding which pure behaviors lie below a value.
 Even an oracle returning a completed value must respect the law above.
 
-The first two modules use `Hstar.Observation.Completion` and the next
-two use `Hstar.Observation.Positive`. To replay the results, run
-
-```sh
-lake build Hstar.ProbeGap
-lake env leanchecker Hstar.ProbeTable
-lake env leanchecker Hstar.ProbeLimit
-lake env leanchecker Hstar.ProbeTopology
-lake env leanchecker Hstar.ProbeGap
-```
-
 ### When does independent reuse respect duplication?
 
 [ProbeAlgebra](../Hstar/ProbeAlgebra.lean) gives the points of the
@@ -412,6 +401,57 @@ is exactly the denotation of `A (λr s. box (pair r s))`
 It lies strictly below `box A` (`boxed_pairs_strict`), and the same
 family strictly separates the two sides of the duplication equation
 (`pairs_subs_strict`).
+
+### What do the marginals forget?
+
+[ProbeEnvironment](../Hstar/ProbeEnvironment.lean) tests a tuple of
+behaviors by evaluating an open expression in that environment and
+running a probe on the result. These successes generate the topology
+on environments. A **joint family** is an irreducible closed set in
+that topology. A **marginal** is the closed family obtained by reading
+one coordinate.
+
+A simultaneous substitution assigns an expression to each name. It
+induces a continuous transformation of environments (`continuous_change`),
+so its closed image transports joint families. Transport preserves
+identity and composes (`transport_id`, `transport_comp`). Evaluating after
+transport gives exactly the same point as evaluating the substituted
+expression in the original family (`observe_subst`). This allows repeated
+variables. All occurrences use the same original environment.
+
+Take two names, a and b. Start with the admissible pairs, and compare
+the closures of two sets of assignments.
+
+| Assignments | Marginal of a | Marginal of b | Result of joining a and b |
+| --- | --- | --- | --- |
+| Give both names one pair | All pairs, closed | All pairs, closed | The original closed family |
+| Choose a pair for each independently | All pairs, closed | All pairs, closed | A strictly larger family |
+
+The separating observation is the mixed-field test above.
+`same_marginals` checks both marginal equalities and the strict inequality.
+In general the shared interpretation of an application lies below the
+independent application of its two operand families
+(`shared_le_independent`). The two-name example makes that inequality
+strict (`shared_lt_independent`).
+
+The environment results concern simultaneous substitution of ordinary
+open expressions. They do not yet give contextual completeness for
+nested shared binders or a verified translation of all joint families
+to Church tuples.
+
+### Replay the results
+
+The table and limit modules use `Hstar.Observation.Completion`. The
+topology, separation, algebra, boxing and environment modules use
+`Hstar.Observation.Positive`.
+
+```sh
+lake build Hstar.ProbeBox Hstar.ProbeEnvironment
+for name in ProbeTable ProbeLimit ProbeTopology ProbeGap ProbeAlgebra ProbeBox ProbeEnvironment
+do
+  lake env leanchecker "Hstar.$name"
+done
+```
 
 ## 4. From individual values to populations
 

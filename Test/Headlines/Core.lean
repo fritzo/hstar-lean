@@ -59,6 +59,7 @@ import Hstar.PartrecCompiler
 import Hstar.Plotkin
 import Hstar.ProbeAlgebra
 import Hstar.ProbeBox
+import Hstar.ProbeEnvironment
 import Hstar.ProbeGap
 import Hstar.ProbeLimit
 import Hstar.ProbeTable
@@ -2853,6 +2854,62 @@ info: 'Hstar.Observation.Positive.runTerm_apply' depends on axioms: [propext, Cl
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Positive.runTerm_apply
+
+/-! ## Hstar.ProbeEnvironment -/
+
+/--
+info: @Hstar.Observation.Positive.Env.observe_subst : ∀ {α β : Type} (σ : α → Hstar.Expr β) (e : Hstar.Expr α)
+  (W : Hstar.Observation.Positive.Env.Joint β),
+  Hstar.Observation.Positive.Env.observe e (Hstar.Observation.Positive.Env.transport σ W) =
+    Hstar.Observation.Positive.Env.observe (Hstar.Polynomial.substExpr σ e) W
+-/
+#guard_msgs in
+#check @Hstar.Observation.Positive.Env.observe_subst
+/--
+info: 'Hstar.Observation.Positive.Env.observe_subst' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Positive.Env.observe_subst
+/--
+info: Hstar.Observation.Positive.Env.same_marginals : ∃ U V,
+  (∀ (i : Bool),
+      Hstar.Observation.Positive.Env.observe (Hstar.Expr.var i) U =
+        Hstar.Observation.Positive.Env.observe (Hstar.Expr.var i) V) ∧
+    Hstar.Observation.Positive.Env.observe Hstar.Observation.Positive.Env.combine U <
+      Hstar.Observation.Positive.Env.observe Hstar.Observation.Positive.Env.combine V
+-/
+#guard_msgs in
+#check @Hstar.Observation.Positive.Env.same_marginals
+/--
+info: 'Hstar.Observation.Positive.Env.same_marginals' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Positive.Env.same_marginals
+/--
+info: Hstar.Observation.Positive.Env.shared_lt_independent : ∃ W e d,
+  Hstar.Observation.Positive.Env.observe (e.app d) W <
+    (Hstar.Observation.Positive.Env.observe e W).ap (Hstar.Observation.Positive.Env.observe d W)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Positive.Env.shared_lt_independent
+/--
+info: 'Hstar.Observation.Positive.Env.shared_lt_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Positive.Env.shared_lt_independent
+/--
+info: @Hstar.Observation.Positive.Env.transport_comp : ∀ {α β γ : Type} (σ : α → Hstar.Expr β) (τ : β → Hstar.Expr γ)
+  (W : Hstar.Observation.Positive.Env.Joint γ),
+  Hstar.Observation.Positive.Env.transport σ (Hstar.Observation.Positive.Env.transport τ W) =
+    Hstar.Observation.Positive.Env.transport (fun i => Hstar.Polynomial.substExpr τ (σ i)) W
+-/
+#guard_msgs in
+#check @Hstar.Observation.Positive.Env.transport_comp
+/--
+info: 'Hstar.Observation.Positive.Env.transport_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Positive.Env.transport_comp
 
 /-! ## Hstar.ProbeGap -/
 
