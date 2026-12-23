@@ -46,10 +46,6 @@ codes. `IsClosure.comp_isClosure_iff_finite` reduces the remaining checks
 to finite Böhm trees; for inner casts with exact readback,
 `CodeReadback.comp_isClosure_iff_typed` reduces them to closed typed terms.
 
-**T4.3 (no universal retraction).** Prove or refute nonexistence of a
-behavior `p` in the concrete contextual quotient satisfying
-`p p = p`, `∀ x, p x ∘ p x = p x`, and `∀ x, x ∘ x = x → p x = x`.
-
 ## Search soundness premises
 
 See [search-soundness.md](search-soundness.md) for the checked contracts.

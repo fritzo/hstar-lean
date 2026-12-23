@@ -50,6 +50,11 @@ and pinned (with `#print axioms`) in [`Test/Headlines/`](Test/Headlines/).
 | Plotkin flat model embedding, full abstraction & RE definability | `PlotkinFlat.full_abstraction`, `definable_iff_re` | [`Plotkin/Flat.lean`](Hstar/Plotkin/Flat.lean), [`Archive/PlotkinRE.lean`](Hstar/Archive/PlotkinRE.lean) |
 | Sequentiality, parallel-or classification & `SEMI` testing logic | `BoolTables.or_classification`, `TestingLogic.isClosure_testType` | [`BoolTables.lean`](Hstar/BoolTables.lean), [`TestingLogic.lean`](Hstar/TestingLogic.lean) |
 
+[No universal retraction](doc/no-universal-retraction.md) proves that no
+program maps every input to an idempotent while fixing all idempotents.
+On the completed observation lattice a monotone selector exists, but
+every such selector fails to preserve the same increasing limit.
+
 [Principal partitions and small witnesses for joins](doc/principal-partitions.md)
 shows how to split a prenex cast into binary checks, infer which atoms
 must coincide at a fixed arrow shape, and bound the number of alternatives
@@ -65,6 +70,8 @@ commute with A and when two binders can share one exact pair.
 
 [Finite closures](doc/finite-closures.md) give exact maximum instances of A
 and bounded SKJ implementations of intersection, including higher-order bounds.
+[An infinite descending chain](doc/finite-closures.md#scott-naturals-above-the-infinite-successor-spine)
+also admits exact sampling after casting.
 
 [Lowering A](doc/a-lowering.md) gives direct elimination rules, finite
 stopping certificates and limits on computable depth and width bounds.
