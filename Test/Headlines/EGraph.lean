@@ -1884,6 +1884,18 @@ info: 'Hstar.EGraph.Horn.storage_mono' depends on axioms: [propext, Classical.ch
 /-! ## Hstar.EGraph.KBEntropyGap -/
 
 /--
+info: Hstar.EGraph.betaCritHstar_le_eqvEntropy : ∀ (Eqv : Setoid Hstar.Term),
+  (∀ {t u : Hstar.Term}, Eqv t u → Hstar.EGraph.denoteTerm t = Hstar.EGraph.denoteTerm u) →
+    Hstar.Diffusion.betaCritHstar ≤ Hstar.EGraph.eqvEntropy Eqv
+-/
+#guard_msgs in
+#check @Hstar.EGraph.betaCritHstar_le_eqvEntropy
+/--
+info: 'Hstar.EGraph.betaCritHstar_le_eqvEntropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.betaCritHstar_le_eqvEntropy
+/--
 info: @Hstar.EGraph.betaCritHstar_lt_betaKB : ∀ {m : ℕ} (G : Hstar.EGraph.FiniteEGraph m),
   Hstar.Diffusion.betaCritHstar < Hstar.EGraph.betaKB G ∧ Hstar.EGraph.betaKB G ≤ Real.log 11
 -/
@@ -1894,6 +1906,20 @@ info: 'Hstar.EGraph.betaCritHstar_lt_betaKB' depends on axioms: [propext, Classi
 -/
 #guard_msgs in
 #print axioms Hstar.EGraph.betaCritHstar_lt_betaKB
+/--
+info: Hstar.EGraph.betaCritHstar_lt_eqvEntropy_of_leaf_wrappings : ∀ (Eqv : Setoid Hstar.Term),
+  (∀ {t u : Hstar.Term}, Eqv t u → Hstar.EGraph.denoteTerm t = Hstar.EGraph.denoteTerm u) →
+    ∀ {e : Hstar.Term},
+      Hstar.EGraph.denoteTerm e = Hstar.EGraph.denoteTerm Hstar.Term.identity →
+        Hstar.EGraph.HasUnmergedLeafWrappings Eqv e → Hstar.Diffusion.betaCritHstar < Hstar.EGraph.eqvEntropy Eqv
+-/
+#guard_msgs in
+#check @Hstar.EGraph.betaCritHstar_lt_eqvEntropy_of_leaf_wrappings
+/--
+info: 'Hstar.EGraph.betaCritHstar_lt_eqvEntropy_of_leaf_wrappings' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.betaCritHstar_lt_eqvEntropy_of_leaf_wrappings
 /--
 info: @Hstar.EGraph.bstar_lt_bKB : ∀ {m : ℕ} (G : Hstar.EGraph.FiniteEGraph m),
   Real.exp Hstar.Diffusion.betaCritHstar < Real.exp (Hstar.EGraph.betaKB G)
@@ -1925,6 +1951,55 @@ info: 'Hstar.EGraph.horizon_fixed_overshoot_speedup' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms Hstar.EGraph.horizon_fixed_overshoot_speedup
+/--
+info: @Hstar.EGraph.horizon_twice_cache_positive_saving : ∀ {m₁ : ℕ} (G₁ : Hstar.EGraph.FiniteEGraph m₁) {d₁ : ℕ},
+  Hstar.EGraph.MaxRuleWeight G₁ d₁ →
+    ∃ D δ,
+      0 < δ ∧
+        δ < 1 ∧
+          ∀ (N : ℕ),
+            ∃ d₂ ≥ max N D,
+              ∀ {m₂ : ℕ} (G₂ : Hstar.EGraph.FiniteEGraph m₂),
+                (∀ (t u : Hstar.Term),
+                    t.leafCount ≤ D →
+                      u.leafCount ≤ D →
+                        Hstar.EGraph.denoteTerm t = Hstar.EGraph.denoteTerm u →
+                          ∃ c, Hstar.EGraph.Represents G₂ t c ∧ Hstar.EGraph.Represents G₂ u c) →
+                  ↑(Hstar.EGraph.kbBall Hstar.EGraph.kSchematic G₂ (2 * d₂)).card ≤
+                    (1 - δ) * ↑(Hstar.EGraph.kbBall Hstar.EGraph.kSchematic G₁ (2 * d₂)).card
+-/
+#guard_msgs in
+#check @Hstar.EGraph.horizon_twice_cache_positive_saving
+/--
+info: 'Hstar.EGraph.horizon_twice_cache_positive_saving' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.horizon_twice_cache_positive_saving
+/--
+info: Hstar.EGraph.identity_leaf_wrapping_collision : ∀ (e : Hstar.Term),
+  ∃ u v,
+    u ≠ v ∧
+      Hstar.EGraph.denoteTerm (Hstar.EGraph.applyIWrappers e Hstar.Term.identity u) =
+        Hstar.EGraph.denoteTerm (Hstar.EGraph.applyIWrappers e Hstar.Term.identity v)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.identity_leaf_wrapping_collision
+/--
+info: 'Hstar.EGraph.identity_leaf_wrapping_collision' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.identity_leaf_wrapping_collision
+/--
+info: Hstar.EGraph.minLeafCount_identity : Hstar.Diffusion.minLeafCount (Hstar.EGraph.denoteTerm Hstar.Term.identity) =
+  Hstar.Term.identity.leafCount
+-/
+#guard_msgs in
+#check @Hstar.EGraph.minLeafCount_identity
+/--
+info: 'Hstar.EGraph.minLeafCount_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.minLeafCount_identity
 /--
 info: @Hstar.EGraph.sk_termLt_minimal : ∀ {u : Hstar.Term},
   Hstar.EGraph.termLt u (Hstar.Term.s.app Hstar.Term.k) →

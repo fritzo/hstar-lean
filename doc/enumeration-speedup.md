@@ -214,9 +214,24 @@ and J (join).
   that a wrapped payload is redundant if the join already contains its
   constant-function delay, in both branches of the controller.
 
-These are separations inside a single behavior. A strict increase above the
-whole quotient's exponential base for every sound recursively enumerable
-relation remains open. [Lean proofs](../Hstar/EGraph/DivObstruction.lean)
+**Hstar.EGraph.betaCritHstar_le_eqvEntropy** gives the universal non-strict
+comparison for sound equivalence relations.
+**Hstar.EGraph.betaCritHstar_lt_eqvEntropy_of_leaf_wrappings** isolates a
+sufficient condition for a strict whole-quotient gap. For each semantic
+behavior, some minimum-size term must have distinct relation classes for
+all independent choices of how many identity wrappers to attach to its
+leaves. Soundness handles comparisons between different source behaviors.
+Summing over the choices then boosts the partition series by a geometric
+factor per leaf. The recursion-theoretic iteration theorem supplies
+distinct iterations on a single input. Even a minimum-size term can have
+an unobservable leaf. **Hstar.EGraph.identity_leaf_wrapping_collision**
+shows that wrapping the last leaf of S K K cannot change its denotation,
+regardless of the wrapper's behavior. **Hstar.EGraph.minLeafCount_identity**
+checks minimality. Thus a diagonal that relies on that leaf becoming
+observable in a halting branch cannot prove the required injectivity on
+arbitrary minimum-size terms. A strict gap for every sound recursively
+enumerable equivalence relation remains open.
+[Lean proofs](../Hstar/EGraph/KBEntropyGap.lean)
 
 ### Past the covered horizon
 
@@ -243,8 +258,19 @@ Only the established exponential *upper* bound on the semantic class count is
 needed. A fixed number of added shells preserves an upper bound at any slightly
 larger exponent. The smaller graph's strict base-rate gap gives the lower bound
 along arbitrarily large horizons. The result covers k = 0 and all fixed positive
-k. A uniform factor when both graph horizons grow together, or when k grows
-proportionally to C, remains open. [Lean proof](../Hstar/EGraph/KBEntropyGap.lean)
+k. [Lean proof](../Hstar/EGraph/KBEntropyGap.lean)
+
+**Hstar.EGraph.horizon_twice_cache_positive_saving** gives a positive
+fractional saving at search leaf count twice the larger cache horizon,
+along arbitrarily large horizons. The smaller graph is fixed. The larger
+graph must certify all equalities in one fixed finite ball whose size
+depends only on the smaller graph and its distilled-rule bound. That finite
+condition absorbs the smaller graph's distilled rules and rules out one
+identity prefix that the smaller graph leaves untouched. Prefixing its
+earlier candidates gives a disjoint family eliminated by the larger graph.
+The fraction is at least 12 raised to the negative leaf count of the prefix.
+The finite merge condition is separate from a compaction band on counts.
+[Lean proof](../Hstar/EGraph/KBEntropyGap.lean)
 
 **Hstar.Diffusion.summable_quotientZetaTerm_critical** proves convergence
 at the critical exponent. Let \(p\) denote the leaf count of the Church pairing

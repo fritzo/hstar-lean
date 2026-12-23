@@ -711,6 +711,261 @@ private theorem tsum_ennreal_leafCounts (β : ℝ) (hβ : 0 < β) (L_e : ℕ) (h
     rw [hadd, Real.exp_add]
     ring
 
+/-- Minimum leaf count of a class of a term equivalence. -/
+noncomputable def eqvMinLeafCount (Eqv : Setoid Term) (q : Quotient Eqv) : ℕ :=
+  sInf {n : ℕ | ∃ t : Term, Quotient.mk Eqv t = q ∧ t.leafCount = n}
+
+private theorem exists_eqvMinLeafCount_rep {Eqv : Setoid Term} (q : Quotient Eqv) :
+    ∃ t, Quotient.mk Eqv t = q ∧ t.leafCount = eqvMinLeafCount Eqv q := by
+  obtain ⟨t, ht⟩ := Quotient.exists_rep q
+  have hne : {n : ℕ | ∃ t : Term, Quotient.mk Eqv t = q ∧ t.leafCount = n}.Nonempty :=
+    ⟨t.leafCount, t, ht, rfl⟩
+  exact Nat.sInf_mem hne
+
+/-- The partition series for equivalence classes, weighted by their minimum
+leaf counts. -/
+noncomputable def eqvZetaTerm (Eqv : Setoid Term) (β : ℝ) (q : Quotient Eqv) : ℝ :=
+  Real.exp (-β * (eqvMinLeafCount Eqv q : ℝ))
+
+/-- Logarithmic growth threshold of the equivalence-class series. -/
+noncomputable def eqvEntropy (Eqv : Setoid Term) : ℝ :=
+  sInf {β | Summable (eqvZetaTerm Eqv β)}
+
+private theorem summable_eqvZetaTerm_at_log_twelve (Eqv : Setoid Term) :
+    Summable (eqvZetaTerm Eqv (Real.log 12)) := by
+  classical
+  choose rep hrep hlen using fun q : Quotient Eqv => exists_eqvMinLeafCount_rep q
+  have hinj : Function.Injective rep := by
+    intro q r h
+    rw [← hrep q, ← hrep r, h]
+  let G := GrammarWeights.uniformSizeGrammar (Real.log 12)
+  have hw := (G.summable_weight
+    (GrammarWeights.uniformSizeGrammar_critical_of_ge_log_twelve le_rfl)).comp_injective hinj
+  exact hw.congr fun q => by
+    dsimp only [Function.comp_apply, G]
+    rw [GrammarWeights.uniformSizeGrammar_weight, hlen, eqvZetaTerm]
+
+private theorem summable_eqvZetaTerm_mono {Eqv : Setoid Term} {β γ : ℝ}
+    (hβγ : β ≤ γ) (hs : Summable (eqvZetaTerm Eqv β)) : Summable (eqvZetaTerm Eqv γ) :=
+  hs.of_nonneg_of_le (fun _ => (Real.exp_pos _).le) fun _ =>
+    Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (neg_le_neg hβγ) (Nat.cast_nonneg _))
+
+/-- A sound term equivalence cannot lower the complexity growth threshold
+below that of contextual equality. -/
+theorem betaCritHstar_le_eqvEntropy (Eqv : Setoid Term)
+    (hsound : ∀ {t u : Term}, Eqv.r t u → denoteTerm t = denoteTerm u) :
+    betaCritHstar ≤ eqvEntropy Eqv := by
+  refine le_csInf ⟨Real.log 12, summable_eqvZetaTerm_at_log_twelve Eqv⟩ (fun β hβ => ?_)
+  by_contra! hlt
+  apply not_summable_quotientZetaTerm_of_lt hlt
+  classical
+  choose rep hden hsize using fun c : RepresentedBehavior => exists_minLeafCount_rep c.2
+  let key (c : RepresentedBehavior) := Quotient.mk Eqv (rep c)
+  have hinj : Function.Injective key := by
+    intro a b heq
+    apply Subtype.ext
+    exact (hden a).symm.trans ((hsound (Quotient.exact heq)).trans (hden b))
+  refine (hβ.comp_injective hinj).congr fun c => ?_
+  have hle : eqvMinLeafCount Eqv (key c) ≤ (rep c).leafCount :=
+    Nat.sInf_le ⟨rep c, rfl, rfl⟩
+  obtain ⟨t, ht, hlen⟩ := exists_eqvMinLeafCount_rep (key c)
+  have hge : minLeafCount c.1 ≤ eqvMinLeafCount Eqv (key c) :=
+    (minLeafCount_le ((hsound (Quotient.exact ht)).trans (hden c))).trans_eq hlen
+  exact congrArg (fun n : ℕ => Real.exp (-β * n)) (le_antisymm (hle.trans_eq (hsize c)) hge)
+
+private def leaves : List Term := [.s, .k, .j]
+
+private def shortTerms : List Term :=
+  leaves ++ leaves.flatMap fun f => leaves.map (Term.app f)
+
+private theorem leaf_mem_leaves {t : Term} (h : t.leafCount ≤ 1) : t ∈ leaves := by
+  cases t with
+  | s | k | j => simp [leaves]
+  | app f x =>
+    have hf := f.leafCount_pos
+    have hx := x.leafCount_pos
+    simp only [Term.leafCount_app] at h
+    omega
+
+private theorem mem_shortTerms {t : Term} (h : t.leafCount ≤ 2) : t ∈ shortTerms := by
+  cases t with
+  | s | k | j => simp [shortTerms, leaves]
+  | app f x =>
+    have hf := f.leafCount_pos
+    have hx := x.leafCount_pos
+    simp only [Term.leafCount_app] at h
+    exact List.mem_append_right _ (List.mem_flatMap.mpr
+      ⟨f, leaf_mem_leaves (by omega), List.mem_map.mpr ⟨x, leaf_mem_leaves (by omega), rfl⟩⟩)
+private theorem denApp (f x : Term) :
+    denoteTerm (.app f x) = CombinatoryAlgebra.app (denoteTerm f) (denoteTerm x) := rfl
+private theorem topApp (x : Behavior) :
+    CombinatoryAlgebra.app (Top.top : Behavior) x = Top.top := Behavior.top_apply _
+private theorem botApp (x : Behavior) :
+    CombinatoryAlgebra.app (⊥ : Behavior) x = ⊥ := Behavior.bot_apply _
+private theorem supApp (f g x : Behavior) :
+    CombinatoryAlgebra.app (f ⊔ g) x = CombinatoryAlgebra.app f x ⊔ CombinatoryAlgebra.app g x :=
+  Behavior.sup_app _ _ _
+local macro "separate " h:ident " by " xs:term : tactic =>
+  `(tactic| (
+    have hp := congrArg (fun f => BitstringAntichain.applyArgs f $xs) $h
+    simp only [denApp, BitstringAntichain.applyArgs, Algebra.k_apply, Algebra.s_apply, Algebra.j_apply,
+      topApp, botApp, supApp, Algebra.identity_apply, sup_top_eq, top_sup_eq, sup_bot_eq, bot_sup_eq] at hp
+    first | exact Behavior.bot_ne_top hp | exact Behavior.bot_ne_top hp.symm))
+private theorem denote_short_ne_identity {t : Term} (h : t.leafCount ≤ 2) :
+    denoteTerm t ≠ denoteTerm .identity := by
+  intro heq
+  have hm := mem_shortTerms h
+  fin_cases hm
+  all_goals
+    first
+    | separate heq by [⊥, Top.top]
+    | separate heq by [⊥, ⊥, Top.top]
+    | separate heq by [⊥, Top.top, ⊥]
+    | separate heq by [denoteTerm .k, ⊥, Top.top]
+    | separate heq by [denoteTerm .identity, ⊥, Top.top]
+    | separate heq by [⊥, Top.top, ⊥, ⊥]
+
+/-- The usual identity term has minimum leaf count in its behavior class. -/
+theorem minLeafCount_identity :
+    minLeafCount (denoteTerm .identity) = Term.identity.leafCount := by
+  refine le_antisymm (minLeafCount_le rfl) ?_
+  obtain ⟨t, hd, hsize⟩ := exists_minLeafCount_rep (c := denoteTerm .identity) ⟨Term.identity, rfl⟩
+  by_contra! h
+  have hthree : Term.identity.leafCount = 3 := rfl
+  change minLeafCount (denoteTerm .identity) < Term.identity.leafCount at h
+  rw [hthree, ← hsize] at h
+  exact denote_short_ne_identity (by omega) hd
+
+/-- The final leaf of the minimum-size term S K K is unobservable, even
+if the wrapper is allowed to vary over arbitrary behaviors. -/
+theorem identity_leaf_wrapping_collision (e : Term) :
+    ∃ u v : LeafCounts .identity, u ≠ v ∧
+      denoteTerm (applyIWrappers e .identity u) = denoteTerm (applyIWrappers e .identity v) := by
+  let u : (ℕ × ℕ) × ℕ := ((0, 0), 0)
+  let v : (ℕ × ℕ) × ℕ := ((0, 0), 1)
+  refine ⟨u, v, fun h => ?_, ?_⟩
+  · have hs : u.2 = v.2 := congrArg Prod.snd (show u = v from h)
+    exact Nat.zero_ne_one hs
+  apply Behavior.ext
+  intro x
+  change Behavior.app (denoteTerm .identity) x =
+    Behavior.app (Behavior.app (Behavior.app (denoteTerm .s) (denoteTerm .k))
+      (Behavior.app (denoteTerm e) (denoteTerm .k))) x
+  have hs : Behavior.app (Behavior.app (Behavior.app (denoteTerm .s) (denoteTerm .k))
+      (Behavior.app (denoteTerm e) (denoteTerm .k))) x =
+    Behavior.app (Behavior.app (denoteTerm .k) x)
+      (Behavior.app (Behavior.app (denoteTerm e) (denoteTerm .k)) x) :=
+    Algebra.s_apply _ _ _
+  rw [Behavior.identity_apply, hs, Behavior.k_apply]
+
+/-- A sufficient condition for growing the semantic entropy by independent
+identity wrappers. For each represented behavior one minimal representative
+must retain all of its leaf-count choices in distinct equivalence classes. -/
+def HasUnmergedLeafWrappings (Eqv : Setoid Term) (e : Term) : Prop :=
+  ∀ c : RepresentedBehavior, ∃ t : Term,
+    denoteTerm t = c.1 ∧ t.leafCount = minLeafCount c.1 ∧
+      Function.Injective (fun w => Quotient.mk Eqv (applyIWrappers e t w))
+
+private theorem summable_quotientZeta_boosted_of_eqvZeta (Eqv : Setoid Term)
+    (hsound : ∀ {t u : Term}, Eqv.r t u → denoteTerm t = denoteTerm u)
+    {e : Term} (he : denoteTerm e = denoteTerm .identity)
+    (hwrap : HasUnmergedLeafWrappings Eqv e)
+    {β : ℝ} (hβ : 0 < β) (hs : Summable (eqvZetaTerm Eqv β)) :
+    Summable (quotientZetaTerm (β + Real.log (1 - Real.exp (-β * (e.leafCount : ℝ))))) := by
+  classical
+  choose rep hden hlen hinj using hwrap
+  let embed (p : (c : RepresentedBehavior) × LeafCounts (rep c)) :=
+    Quotient.mk Eqv (applyIWrappers e (rep p.1) p.2)
+  have hembed : Function.Injective embed := by
+    rintro ⟨a, wa⟩ ⟨b, wb⟩ h
+    have hd := hsound (Quotient.exact h)
+    change denoteTerm (applyIWrappers e (rep a) wa) = denoteTerm (applyIWrappers e (rep b) wb) at hd
+    rw [applyIWrappers_denote he, applyIWrappers_denote he, hden, hden] at hd
+    have hab : a = b := Subtype.ext hd
+    subst b
+    exact Sigma.ext rfl (heq_of_eq (hinj a h))
+  let r := Real.exp (-β * (e.leafCount : ℝ))
+  have hr : 0 < 1 - r := sub_pos.mpr (Real.exp_lt_one_iff.mpr
+    (mul_neg_of_neg_of_pos (neg_lt_zero.mpr hβ) (Nat.cast_pos.mpr e.leafCount_pos)))
+  have hboost (c : RepresentedBehavior) :
+      Real.exp (-β * ((rep c).leafCount : ℝ)) * (1 - r)⁻¹ ^ (rep c).leafCount =
+        quotientZetaTerm (β + Real.log (1 - r)) c := by
+    rw [quotientZetaTerm, hlen c]
+    have hpow : (1 - r)⁻¹ ^ minLeafCount c.1 =
+        Real.exp (-Real.log (1 - r) * (minLeafCount c.1 : ℝ)) := by
+      rw [inv_pow, neg_mul, Real.exp_neg, mul_comm, Real.exp_nat_mul, Real.exp_log hr]
+    rw [hpow, ← Real.exp_add]
+    congr 1
+    ring
+  have hle :
+      ∑' c : RepresentedBehavior, ENNReal.ofReal (quotientZetaTerm (β + Real.log (1 - r)) c) ≤
+        ∑' q : Quotient Eqv, ENNReal.ofReal (eqvZetaTerm Eqv β q) := by
+    refine le_trans ?_ (ENNReal.tsum_comp_le_tsum_of_injective hembed _)
+    rw [ENNReal.tsum_sigma']
+    apply ENNReal.tsum_le_tsum
+    intro c
+    rw [← hboost c, ← tsum_ennreal_leafCounts β hβ e.leafCount e.leafCount_pos (rep c)]
+    apply ENNReal.tsum_le_tsum
+    intro w
+    apply ENNReal.ofReal_le_ofReal
+    apply Real.exp_le_exp.mpr
+    have hmin : eqvMinLeafCount Eqv (embed ⟨c, w⟩) ≤
+        (applyIWrappers e (rep c) w).leafCount := Nat.sInf_le ⟨_, rfl, rfl⟩
+    rw [applyIWrappers_leafCount] at hmin
+    exact mul_le_mul_of_nonpos_left (by exact_mod_cast hmin) (neg_nonpos.mpr hβ.le)
+  have hfin : ∑' q : Quotient Eqv, ENNReal.ofReal (eqvZetaTerm Eqv β q) < Top.top := by
+    rw [← ENNReal.ofReal_tsum_of_nonneg (f := eqvZetaTerm Eqv β) (fun _ => (Real.exp_pos _).le) hs]
+    exact ENNReal.ofReal_lt_top
+  exact (ENNReal.summable_toReal ((lt_of_le_of_lt hle hfin).ne)).congr fun c =>
+    ENNReal.toReal_ofReal (quotientZetaTerm_nonneg _ c)
+
+/-- Any sound equivalence that preserves independent leaf-wrapping choices
+on some minimal representative of every behavior has a strict entropy gap. -/
+theorem betaCritHstar_lt_eqvEntropy_of_leaf_wrappings (Eqv : Setoid Term)
+    (hsound : ∀ {t u : Term}, Eqv.r t u → denoteTerm t = denoteTerm u)
+    {e : Term} (he : denoteTerm e = denoteTerm .identity)
+    (hwrap : HasUnmergedLeafWrappings Eqv e) : betaCritHstar < eqvEntropy Eqv := by
+  let S := {β : ℝ | Summable (eqvZetaTerm Eqv β)}
+  have hnonempty : S.Nonempty := ⟨Real.log 12, summable_eqvZetaTerm_at_log_twelve Eqv⟩
+  have hlog_neg (β : ℝ) (hβ : 0 < β) :
+      Real.log (1 - Real.exp (-β * (e.leafCount : ℝ))) < 0 :=
+    Real.log_neg (sub_pos.mpr (Real.exp_lt_one_iff.mpr
+      (mul_neg_of_neg_of_pos (neg_lt_zero.mpr hβ) (Nat.cast_pos.mpr e.leafCount_pos))))
+      (sub_lt_self 1 (Real.exp_pos _))
+  have hrate (β : ℝ) (hβ : 0 < β) (hs : β ∈ S) :
+      betaCritHstar ≤ β + Real.log (1 - Real.exp (-β * (e.leafCount : ℝ))) := by
+    by_contra! h
+    exact not_summable_quotientZetaTerm_of_lt h
+      (summable_quotientZeta_boosted_of_eqvZeta Eqv hsound he hwrap hβ hs)
+  have hlower : ∀ β ∈ S, betaCritHstar ≤ β := by
+    intro β hs
+    by_cases hβ : 0 < β
+    · linarith [hrate β hβ hs, hlog_neg β hβ]
+    · let γ := betaCritHstar / 2
+      have hγ : 0 < γ := half_pos betaCritHstar_pos
+      have hγSum : γ ∈ S := summable_eqvZetaTerm_mono ((le_of_not_gt hβ).trans hγ.le) hs
+      dsimp [γ] at hγ hγSum
+      linarith [hrate _ hγ hγSum, hlog_neg _ hγ]
+  have hbdd : BddBelow S := ⟨betaCritHstar, hlower⟩
+  let τ := eqvEntropy Eqv
+  have hτ : betaCritHstar ≤ τ := le_csInf hnonempty hlower
+  let δ := -Real.log (1 - Real.exp (-(τ + 1) * (e.leafCount : ℝ)))
+  have hδ : 0 < δ := neg_pos.mpr (hlog_neg (τ + 1) (by linarith [betaCritHstar_pos]))
+  obtain ⟨β, hs, hlt⟩ := Real.lt_sInf_add_pos hnonempty (lt_min hδ zero_lt_one)
+  change β < τ + min δ 1 at hlt
+  have hβpos : 0 < β := betaCritHstar_pos.trans_le (hlower β hs)
+  have hβmax : β ≤ τ + 1 := by linarith [min_le_right δ 1]
+  have hlog : Real.log (1 - Real.exp (-β * (e.leafCount : ℝ))) ≤ -δ := by
+    dsimp only [δ]
+    rw [neg_neg]
+    refine Real.log_le_log (sub_pos.mpr (Real.exp_lt_one_iff.mpr
+      (mul_neg_of_neg_of_pos (neg_lt_zero.mpr hβpos) (Nat.cast_pos.mpr e.leafCount_pos)))) ?_
+    exact sub_le_sub_left (Real.exp_le_exp.mpr
+      (mul_le_mul_of_nonneg_right (neg_le_neg hβmax) (Nat.cast_nonneg _))) _
+  have hthreshold := hrate β hβpos hs
+  change betaCritHstar < τ
+  linarith only [hthreshold, hlog, hlt, min_le_left δ 1]
+
 /-- **Key boosting lemma:** For any `G : FiniteEGraph m`, any unrepresented
 identity gadget `e`, and any `β > 0`, if `kbZetaTerm G β` is summable then
 `quotientZetaTerm (β + log (1 - exp (-β * e.leafCount)))` is summable. -/
@@ -917,6 +1172,44 @@ theorem kbBall_sub_le_undecidedDivBall {m : Nat} (G : FiniteEGraph m) {d : Term}
     exact Finset.card_le_card hsub
   omega
 
+private theorem exists_kbBall_stride_bound {m : ℕ} (G : FiniteEGraph m)
+    {L_d L₀ : ℕ} (hLd_pos : 0 < L_d) (hL₀_pos : 0 < (kbBall kSchematic G L₀).card) :
+    ∃ k : ℕ, ((kbBall kSchematic G (L₀ + (k + 1) * L_d)).card : ℝ) ≤
+      (12 : ℝ) ^ L_d * ((kbBall kSchematic G (L₀ + k * L_d)).card : ℝ) := by
+  by_contra hno
+  push Not at hno
+  have hgrow : ∀ k : ℕ,
+      ((12 : ℝ) ^ L_d) ^ k * ((kbBall kSchematic G L₀).card : ℝ) ≤
+        ((kbBall kSchematic G (L₀ + k * L_d)).card : ℝ) := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      have hstep := (hno k).le
+      have hmul := mul_le_mul_of_nonneg_left ih (by positivity : (0 : ℝ) ≤ (12 : ℝ) ^ L_d)
+      calc
+        ((12 : ℝ) ^ L_d) ^ (k + 1) * ((kbBall kSchematic G L₀).card : ℝ)
+            = (12 : ℝ) ^ L_d * (((12 : ℝ) ^ L_d) ^ k * ((kbBall kSchematic G L₀).card : ℝ)) := by
+              rw [pow_succ']; ring
+        _ ≤ (12 : ℝ) ^ L_d * ((kbBall kSchematic G (L₀ + k * L_d)).card : ℝ) := hmul
+        _ ≤ ((kbBall kSchematic G (L₀ + (k + 1) * L_d)).card : ℝ) := hstep
+  have hratio : (1 : ℝ) < (12 / 11 : ℝ) ^ L_d := one_lt_pow₀ (by norm_num) hLd_pos.ne'
+  have htend : Tendsto (fun k : ℕ => ((12 / 11 : ℝ) ^ L_d) ^ k) atTop atTop :=
+    tendsto_pow_atTop_atTop_of_one_lt hratio
+  obtain ⟨k, hk⟩ := (tendsto_atTop.mp htend ((11 : ℝ) ^ L₀ + 1)).exists
+  have hlo := hgrow k
+  have hhi := kbBall_card_le_eleven_pow G (L₀ + k * L_d)
+  have hcomb : ((12 : ℝ) ^ L_d) ^ k ≤ (11 : ℝ) ^ L₀ * ((11 : ℝ) ^ L_d) ^ k := by
+    have h1 : (1 : ℝ) ≤ ((kbBall kSchematic G L₀).card : ℝ) := by exact_mod_cast hL₀_pos
+    have h2 := (mul_le_mul_of_nonneg_left h1 (by positivity)).trans (hlo.trans hhi)
+    rw [mul_one, pow_add, mul_comm k L_d, pow_mul] at h2
+    exact h2
+  have hpos11 : (0 : ℝ) < ((11 : ℝ) ^ L_d) ^ k := by positivity
+  have hdiv : ((12 / 11 : ℝ) ^ L_d) ^ k ≤ (11 : ℝ) ^ L₀ := by
+    rw [div_pow, div_pow, div_le_iff₀ hpos11]
+    exact hcomb
+  linarith
+
 /-- **Positive unweighted upper density of undecided `DIV x` normal forms:**
 For every finite sound E-graph `G : FiniteEGraph m`, its `DIV` normal form `d`
 leaves undecided `DIV x` terms with density at least `(1 / 2) * 12⁻¹ ^ d.leafCount`
@@ -956,43 +1249,7 @@ theorem undecided_div_upper_density_pos {m : Nat} (G : FiniteEGraph m) :
   -- it would exceed `11^(L₀ + k * L_d)`, contradicting `kbBall_card_le_eleven_pow`!
   let L_d : ℕ := d.leafCount
   have hLd_pos : 0 < L_d := d.leafCount_pos
-  have hex_step : ∃ k : ℕ,
-      ((kbBall kSchematic G (L₀ + (k + 1) * L_d)).card : ℝ) ≤
-        (12 : ℝ) ^ L_d * ((kbBall kSchematic G (L₀ + k * L_d)).card : ℝ) := by
-    by_contra hno
-    push Not at hno
-    have hgrow : ∀ k : ℕ,
-        ((12 : ℝ) ^ L_d) ^ k * ((kbBall kSchematic G L₀).card : ℝ) ≤
-          ((kbBall kSchematic G (L₀ + k * L_d)).card : ℝ) := by
-      intro k
-      induction k with
-      | zero => simp
-      | succ k ih =>
-        have hstep := (hno k).le
-        have hmul := mul_le_mul_of_nonneg_left ih (by positivity : (0 : ℝ) ≤ (12 : ℝ) ^ L_d)
-        calc
-          ((12 : ℝ) ^ L_d) ^ (k + 1) * ((kbBall kSchematic G L₀).card : ℝ)
-              = (12 : ℝ) ^ L_d * (((12 : ℝ) ^ L_d) ^ k * ((kbBall kSchematic G L₀).card : ℝ)) := by
-                rw [pow_succ']; ring
-          _ ≤ (12 : ℝ) ^ L_d * ((kbBall kSchematic G (L₀ + k * L_d)).card : ℝ) := hmul
-          _ ≤ ((kbBall kSchematic G (L₀ + (k + 1) * L_d)).card : ℝ) := hstep
-    have hratio : (1 : ℝ) < (12 / 11 : ℝ) ^ L_d := one_lt_pow₀ (by norm_num) hLd_pos.ne'
-    have htend : Tendsto (fun k : ℕ => ((12 / 11 : ℝ) ^ L_d) ^ k) atTop atTop :=
-      tendsto_pow_atTop_atTop_of_one_lt hratio
-    obtain ⟨k, hk⟩ := (tendsto_atTop.mp htend ((11 : ℝ) ^ L₀ + 1)).exists
-    have hlo := hgrow k
-    have hhi := kbBall_card_le_eleven_pow G (L₀ + k * L_d)
-    have hcomb : ((12 : ℝ) ^ L_d) ^ k ≤ (11 : ℝ) ^ L₀ * ((11 : ℝ) ^ L_d) ^ k := by
-      have h1 : (1 : ℝ) ≤ ((kbBall kSchematic G L₀).card : ℝ) := by exact_mod_cast hL₀_pos
-      have h2 := (mul_le_mul_of_nonneg_left h1 (by positivity)).trans (hlo.trans hhi)
-      rw [mul_one, pow_add, mul_comm k L_d, pow_mul] at h2
-      exact h2
-    have hpos11 : (0 : ℝ) < ((11 : ℝ) ^ L_d) ^ k := by positivity
-    have hdiv : ((12 / 11 : ℝ) ^ L_d) ^ k ≤ (11 : ℝ) ^ L₀ := by
-      rw [div_pow, div_pow, div_le_iff₀ hpos11]
-      exact hcomb
-    linarith
-  obtain ⟨k, hk⟩ := hex_step
+  obtain ⟨k, hk⟩ := exists_kbBall_stride_bound G hLd_pos hL₀_pos
   let L₁ : ℕ := L₀ + k * L_d
   have hL₁_ge : L₀ ≤ L₁ := Nat.le_add_right _ _
   have hmono : (kbBall kSchematic G L₀).card ≤ (kbBall kSchematic G L₁).card := by
@@ -1256,5 +1513,119 @@ theorem horizon_fixed_overshoot_speedup {m₁ : ℕ} (G₁ : FiniteEGraph m₁)
     _ = (F * D) * Real.exp (β * C) := (mul_assoc _ _ _).symm
     _ < ((undecidedDivBall G₁ d C).card : ℝ) := hs
     _ ≤ _ := by exact_mod_cast Finset.card_le_card hsubset
+
+/-- A fixed finite set of semantic merges can preserve a positive fraction
+of the enumeration savings even at twice the larger coverage radius. The
+smaller graph and its rule bound are fixed. The larger graph must identify
+behaviorally equal terms on one finite ball, independently of its actual
+coverage radius. -/
+theorem horizon_twice_cache_positive_saving {m₁ : ℕ} (G₁ : FiniteEGraph m₁)
+    {d₁ : ℕ} (hmax₁ : MaxRuleWeight G₁ d₁) :
+    ∃ D : ℕ, ∃ δ : ℝ, 0 < δ ∧ δ < 1 ∧ ∀ N : ℕ, ∃ d₂ ≥ max N D,
+      ∀ {m₂ : ℕ} (G₂ : FiniteEGraph m₂),
+        (∀ t u, t.leafCount ≤ D → u.leafCount ≤ D → denoteTerm t = denoteTerm u →
+          ∃ c, Represents G₂ t c ∧ Represents G₂ u c) →
+        ((kbBall kSchematic G₂ (2 * d₂)).card : ℝ) ≤
+          (1 - δ) * ((kbBall kSchematic G₁ (2 * d₂)).card : ℝ) := by
+  classical
+  obtain ⟨e, he_den, he_irr, he_unrep, he_nek, he_nonk⟩ := exists_unrepresented_id_gadget G₁
+  let g := iterApp e 3 e
+  let L := g.leafCount
+  let D := max d₁ L
+  let δ : ℝ := (12 : ℝ)⁻¹ ^ L
+  have hL : L = 2 * (2 * e.leafCount) := by
+    dsimp [L, g]
+    rw [iterApp_leafCount]
+    omega
+  have hL₀ : 0 < L := g.leafCount_pos
+  have hg_den : denoteTerm g = denoteTerm .identity := (iterApp_denote he_den 3 e).trans he_den
+  have hg_irr : KBIrreducible kSchematic G₁ g :=
+    kbIrreducible_iterApp he_irr he_unrep he_nonk he_irr 3
+  have hg_unrep : ∀ c, ¬ Represents G₁ g c := by
+    intro c hc
+    change Represents G₁ (.app e (iterApp e 2 e)) c at hc
+    cases hc with
+    | app hf _ _ => exact he_unrep _ hf
+  have hg_nonk : isKApp g = false := by
+    change isKApp (.app e (iterApp e 2 e)) = false
+    cases e <;> first | rfl | exact (he_nek rfl).elim
+  have hidL : Term.identity.leafCount < L := by
+    have he_pos := e.leafCount_pos
+    have hthree : Term.identity.leafCount = 3 := rfl
+    omega
+  have hδ : 0 < δ := by dsimp [δ]; positivity
+  have hδ_lt : δ < 1 := by
+    exact pow_lt_one₀ (by norm_num) (by norm_num) hL₀.ne'
+  refine ⟨D, δ, hδ, hδ_lt, fun N => ?_⟩
+  let start := 2 * (N + D + 1)
+  have hstart : 0 < (kbBall kSchematic G₁ start).card := by
+    apply Finset.card_pos.mpr
+    exact ⟨.s, mem_kbBall_iff.mpr ⟨by change 1 ≤ start; dsimp [start]; omega,
+      kbIrreducible_leaf (x := .s) trivial⟩⟩
+  obtain ⟨k, hk⟩ := exists_kbBall_stride_bound G₁ hL₀ hstart
+  let d₂ := N + D + 1 + (k + 1) * (2 * e.leafCount)
+  have hC : 2 * d₂ = start + (k + 1) * L := by rw [hL]; dsimp [d₂, start]; ring
+  let prev := start + k * L
+  have hCL : 2 * d₂ = prev + L := by rw [hC, Nat.succ_mul]; simp [prev, Nat.add_assoc]
+  have hstep : ((kbBall kSchematic G₁ (2 * d₂)).card : ℝ) ≤
+      (12 : ℝ) ^ L * ((kbBall kSchematic G₁ prev).card : ℝ) := by
+    rw [hC]
+    exact hk
+  have hsave : δ * ((kbBall kSchematic G₁ (2 * d₂)).card : ℝ) ≤
+      ((kbBall kSchematic G₁ prev).card : ℝ) := by
+    have hmul := mul_le_mul_of_nonneg_left hstep hδ.le
+    have hcancel : δ * (12 : ℝ) ^ L = 1 := by
+      dsimp [δ]
+      rw [← mul_pow, inv_mul_cancel₀ (by norm_num), one_pow]
+    rwa [← mul_assoc, hcancel, one_mul] at hmul
+  refine ⟨d₂, max_le (by dsimp [d₂]; omega) (by dsimp [d₂]; omega), fun G₂ hmerge => ?_⟩
+  have hreducible {t u : Term} (ht : t.leafCount ≤ D) (hlt : termLt u t)
+      (heq : denoteTerm t = denoteTerm u) : ¬ KBIrreducible kSchematic G₂ t := by
+    intro hi
+    have hu := (leafCount_le_of_termLe (Or.inl hlt)).trans ht
+    obtain ⟨c, hc, huc⟩ := hmerge t u ht hu heq
+    obtain ⟨v, hv, _, hmin⟩ := extractMin_exact G₂ ⟨u, huc⟩
+    rw [eq_extractMin_of_kbIrreducible_represents hi hc] at hv
+    cases hv
+    rcases hmin u huc with h | heq'
+    · exact (termLt_irrefl t) (termLt_trans h hlt)
+    · exact (termLt_irrefl t) (heq' ▸ hlt)
+  have hne_g : ¬ KBIrreducible kSchematic G₂ g :=
+    hreducible (le_max_right _ _) (termLt_of_weight_lt (by simpa only [termWeight_eq_leafCount] using hidL)) hg_den
+  have hmono : ∀ {t}, KBIrreducible kSchematic G₂ t → KBIrreducible kSchematic G₁ t := by
+    intro t hi u hu
+    rcases hu with h | h
+    · exact hi u (Or.inl h)
+    induction h with
+    | root hh =>
+      have hwt := hmax₁ _ ((distillLookup_eq_some_iff G₁).mp hh)
+      exact hreducible (by rw [Term.leafCount_app]; exact hwt.trans (le_max_left _ _))
+        (RewriteStep.distill_termLt (.root hh)) (KBStep.sound (KBStep.of_distill (R := kSchematic) (G := G₁) (.root hh))) hi
+    | appL hh ih => exact ih fun _ hv => hi _ (KBStep.appL hv)
+    | appR hh ih => exact ih fun _ hv => hi _ (KBStep.appR hv)
+  let S₁ := kbBall kSchematic G₁ (2 * d₂)
+  let S₂ := kbBall kSchematic G₂ (2 * d₂)
+  have hsub : S₂ ⊆ S₁ := by
+    intro t ht
+    obtain ⟨hsize, hi⟩ := mem_kbBall_iff.mp ht
+    exact mem_kbBall_iff.mpr ⟨hsize, hmono hi⟩
+  have himage : ((kbBall kSchematic G₁ prev).image (Term.app g)) ⊆ S₁ \ S₂ := by
+    intro t ht
+    obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp ht
+    obtain ⟨hsize, hi⟩ := mem_kbBall_iff.mp hx
+    refine Finset.mem_sdiff.mpr ⟨mem_kbBall_iff.mpr ⟨?_, ?_⟩, ?_⟩
+    · rw [Term.leafCount_app, hCL]
+      exact add_le_add (by rfl) hsize |>.trans_eq (Nat.add_comm L prev)
+    · exact kbIrreducible_iterApp hg_irr hg_unrep hg_nonk hi 1
+    · intro hs
+      exact hne_g (fun u hu => (mem_kbBall_iff.mp hs).2 _ (KBStep.appL hu))
+  have hcard := Finset.card_le_card himage
+  rw [Finset.card_image_of_injective _ (fun _ _ h => (Term.app.inj h).2)] at hcard
+  have hsum : ((kbBall kSchematic G₁ prev).card : ℝ) + S₂.card ≤ S₁.card := by
+    exact_mod_cast (Nat.add_le_add_right hcard _).trans_eq (Finset.card_sdiff_add_card_eq_card hsub)
+  change δ * (S₁.card : ℝ) ≤ _ at hsave
+  change (S₂.card : ℝ) ≤ (1 - δ) * S₁.card
+  rw [sub_mul, one_mul]
+  linarith only [hsum, hsave]
 
 end Hstar.EGraph
