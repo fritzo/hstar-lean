@@ -2,188 +2,175 @@
 
 [How much theory buys a compact program repository?](axiom-compression.md) asks
 how much theory is needed to keep an E-graph within 10% of optimal compaction.
-This note frames the **converse**: why investing in ever-larger, near-optimal
-E-graphs pays off dramatically in a concrete downstream task—**enumerative
-program synthesis**.
+This note records the **converse**: why investing in ever-larger, near-optimal
+E-graphs pays off dramatically in **enumerative program synthesis**, together
+with the exact Lean formalizations resolving each target.
 
-The pitch is simple. When searching for a program meeting a specification by
-enumerating closed SKJ terms up to complexity $C$, an E-graph (paired with a
-Knuth–Bendix rewrite system distilled from it) deduplicates semantically
-equivalent candidates before they are evaluated. A larger E-graph does not
-merely shave off a constant overhead:
+When searching for a program meeting a specification by enumerating closed SKJ
+terms up to complexity $C$, an E-graph (paired with a Knuth–Bendix rewrite
+system distilled from it) deduplicates semantically equivalent candidates
+before evaluation. All four milestones below are formalized with zero `sorry`
+and only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
-1. **Exponential speedup over naive enumeration** via schematic + distilled
-   Knuth–Bendix rewriting, and **sustained $\ge 2\times$ marginal speedup**
-   from $G_{N-1}$ to $G_N$ at **linear** target complexity $C = \Theta(N)$ as
-   the E-graph doubles in size ($2^{N-1} \to 2^N$ E-classes).
-2. **A halting-memorization lever via `DIV`:** semantically, `DIV x` collapses
-   every closed program `x` to just two equivalence classes (`BOT` or `TOP`).
-   Any fixed finite Knuth–Bendix system must leave undecided `DIV x` terms as
-   distinct irreducible normal forms—it can only collapse what it has
-   explicitly proved or memorized. Lower-bounding the density of undecided
-   `DIV x` terms pushes down the deduplication factor of any fixed finite
-   rewriter and forces a strict gap above the true semantic quotient.
+1. **Confluence boundary & harmonic ceiling**
+   ([KnuthBendix.lean](../Hstar/EGraph/KnuthBendix.lean),
+   [HarmonicCeiling.lean](../Hstar/EGraph/HarmonicCeiling.lean)):
+   Refutes the naive confluence claim for `KBStep kSchematic G` via a 5-class
+   `S K = K (S K K)` counterexample, repairs confluence unconditionally via
+   `distillNoK` (`KBNoKStep G`), and proves the harmonic-series ceiling showing
+   asymptotic base decay alone cannot sustain a constant factor drop at linear
+   $C = cN$.
+2. **Linear-$C$ horizon deduplication speedup**
+   ([HorizonSpeedup.lean](../Hstar/EGraph/HorizonSpeedup.lean)):
+   Proves an $\Omega(d_1)$ (hence $\ge 2\times$) marginal speedup at horizon
+   $C = d_1 + \Delta$ under exponential cumulative class growth and 10%
+   compaction, alongside the Catalan single-shell caveat linking the $\Omega(d)$
+   blowup to boundary divergence of `quotientZeta betaCritHstar`.
+3. **`DIV(x)` exponential separation & halting-memorization obstruction**
+   ([DivObstruction.lean](../Hstar/EGraph/DivObstruction.lean)):
+   Proves an **unconditional** $\Omega(2^N)$ separation at linear complexity
+   $C = A N + B + L_{\mathrm{div}} = \Theta(N)$ on `DIV`-wrapped shells
+   (requiring neither saturation nor smoothness), and proves that every sound
+   RE rewrite/Horn system splits divergent `DIV x` terms into infinitely many
+   equivalence classes.
+4. **Strict KB base-rate gap ($b_{\mathrm{KB}}(G) > b_*$) & positive density of
+   undecided `DIV(x)` terms**
+   ([KBEntropyGap.lean](../Hstar/EGraph/KBEntropyGap.lean)):
+   Proves unconditionally for every finite sound congruence-closed E-graph `G`
+   that $\beta_c^{H^*} < \beta_{\mathrm{KB}}(G) \le \ln 11$ (strictly
+   $b_* < b_{\mathrm{KB}}(G)$), and that undecided `DIV x` normal forms beat
+   $b_*$, have strictly positive PCFG mass under every normalizable grammar,
+   and achieve strictly positive unweighted upper density.
 
-## Starting points already in the repository
+## Target 1: KB confluence, harmonic ceiling, and horizon deduplication
 
-The formal machinery is largely in place:
+### Confluence counterexample and `distillNoK` repair
 
-- **[Hstar/EGraph/KnuthBendix.lean](../Hstar/EGraph/KnuthBendix.lean):**
-  Defines `SchematicSystem` (instantiated by `kSchematic` for `K x y -> x`),
-  `EGraphSaturated G R`, and the combined rewrite relation `KBStep R G`
-  (`R` union `distillLookup G`). Already proves soundness, strict
-  `termLt`-decrease, strong normalization (`kb_terminates`), zero
-  proper-subterm overlaps (`extractMin_R_irreducible`,
-  `distillRules_R_irreducible`), and joinable root overlaps
-  (`kb_root_overlap_joinable`).
-- **[Hstar/EGraph/Distill.lean](../Hstar/EGraph/Distill.lean):**
-  Executable minimum representative extraction (`extractMin`), interreduced
-  ground rules (`distillRules`), and full termination + confluence of ground
-  distillation (`distill_terminates`, `distill_confluent`, `distill_unique_nf`).
-- **[Hstar/EGraph/BottomUp.lean](../Hstar/EGraph/BottomUp.lean):**
-  Raw shell counts (`rawShell_card_lower`, $12^L$), `K`-free shell bounds
-  (`kFreeShell_card_le`, $11^L$), and single-build speedup
-  (`bottomUp_kFree_single_build_speedup`).
-- **[Hstar/EGraph/Compression.lean](../Hstar/EGraph/Compression.lean):**
-  Exact node/class compaction definitions and the 10% gap certificate
-  (`sandwich`, `ten_percent`).
-- **[Hstar/Div.lean](../Hstar/Div.lean):**
-  SKJ-definable `Term.div` with its two-value collapse `Behavior.div_range`
-  (`app div x = BOT ∨ app div x = TOP`), `div_equiv_top`, and `div_equiv_bot`.
-- **[Hstar/EGraph/Grid.lean](../Hstar/EGraph/Grid.lean)** &
-  **[Hstar/EGraph/Advantage.lean](../Hstar/EGraph/Advantage.lean):**
-  Computable-estimator undecidability via `PartrecCompiler` and
-  `halting_problem_not_re`, plus quotient Levin-search speedups.
+In [Hstar/EGraph/KnuthBendix.lean](../Hstar/EGraph/KnuthBendix.lean):
 
-## Target 1: Horizon deduplication at linear $C = \Theta(N)$ (and the harmonic ceiling)
+- **`kb_kSchematic_not_confluent` (refutation of naive confluence):**
+  `distillRules_R_irreducible` rules out `R`-steps inside proper subterms of
+  `distillRules G`, but does **not** rule out distilled rules overlapping the
+  proper subterm `K a` of `K a y -> a`. Because `S K = K (S K K)` in `H*` and
+  `termWeight (S K) = 2 < 4 = termWeight (K (S K K))`, the 5-class sound
+  congruence-closed E-graph `nonConfluentCounterexampleGraph` satisfies
+  `EGraphSaturated G kSchematic` (`nonConfluentCounterexampleGraph_saturated`),
+  yet `K (S K K) J` reduces in one step to two distinct `KBStep kSchematic G`
+  normal forms: `S K K` and `(S K) J`.
+- **`kbNoK_confluent` & `kbNoK_unique_nf`:**
+  Filtering `K`-headed ground rules (`distillNoKRules G`, `distillNoKLookup G`)
+  eliminates all ground-inside-`KRuleStep` overlaps while keeping every root
+  overlap `app (app K a) x -> tc` equal to `a = tc` in zero steps. By Newman's
+  lemma (`newman_confluent`), `KBNoKStep G` is confluent with unique normal
+  forms for **every** `kSchematic`-saturated finite E-graph `G`.
+- **`kb_kSchematic_confluent_of_noKHead`:**
+  When `∀ a, distillLookup G .k a = none`, full `KBStep kSchematic G` is
+  confluent.
+- **`kbIrreducible_represented_card_le`:**
+  Even without confluence or saturation, every `KBStep R G`-irreducible term
+  represented in `G` equals `extractMin G c` (`eq_extractMin_of_kbIrreducible_represents`),
+  so at most `m` irreducible terms can be represented in an `m`-class E-graph.
 
-### Warm-up: canonical `KB`-normal forms
+### Harmonic-series ceiling
 
-`KnuthBendix.lean` is one step from full confluence of `KBStep R G` whenever
-`R` is locally confluent (in particular for `kSchematic`): we already have
-`kb_terminates`, `kb_root_overlap_joinable`, and no proper-subterm overlaps
-with distilled rules. Finishing local confluence and applying Newman's lemma
-gives a canonical normal form `kbNF R G t` for every term `t`, so the
-deduplicated search space at complexity $C$ is simply the finset of
-`KBStep R G`-normal forms of size $\le C$.
+In [Hstar/EGraph/HarmonicCeiling.lean](../Hstar/EGraph/HarmonicCeiling.lean):
 
-### The $G_N$ vs. $G_{N-1}$ linear-$C$ theorem
+- **`harmonic_ceiling_finite`:** For any `b : ℕ → ℝ` bounded below by
+  `bStar > 0`, `c > 0`, `r > 1`, if `(b (N₀ + k) / b (N₀ + k + 1)) ^ (c * (N₀ + k + 1)) ≥ r`
+  for all `k < M`, then `(log r / c) * ∑_{k < M} 1 / (N₀ + k + 1) ≤ log (b N₀ / bStar)`.
+- **`harmonic_ceiling_not_eventually`:** By divergence of the harmonic series,
+  no such sequence can sustain `r ≤ (b N / b (N + 1)) ^ (c * (N + 1))` for all
+  `N ≥ N₀`.
 
-Consider a family of sound E-graphs $G_N$ with $\approx 2^N$ E-classes, each
-compacted within a realistic **5%–10% band** of the semantic optimum on its
-covered shells (staying strictly away from 0% slack avoids the exact-compaction
-undecidability wall in `Grid.lean`).
+### Linear-$C$ horizon deduplication theorem
 
-**Goal:** Show that for every $N$, there is a complexity horizon
-$C = d_N = \Theta(N)$ such that enumerating closed terms up to complexity $C$
-deduplicated by $G_N$ (or `KBStep R G_N`) visits at least $2\times$ fewer
-candidates than deduplicating by $G_{N-1}$.
+In [Hstar/EGraph/HorizonSpeedup.lean](../Hstar/EGraph/HorizonSpeedup.lean):
 
-**Proof tactic:**
-- Let $d_N$ be the shell depth covered by $G_N$'s $\approx 2^N$ E-classes
-  (for exponential shell growth $b_*^d \approx 2^N$, we get $d_N = \Theta(N)$
-  automatically).
-- At $C = d_N$, $G_N$ covers the shell directly—paying roughly one E-class per
-  semantic equivalence class (perturbed by at most $1.10 / 1.05 \approx 1.05$
-  from the 5%–10% band).
-- By contrast, $G_{N-1}$ only covers up to $d_{N-1} < d_N$, so at depth $d_N$
-  it must enumerate unmerged top-level pairs `(c_1, c_2)` drawn from its
-  covered classes. Even a single missing shell introduces a Catalan-style
-  convolution blowup of order $\Omega(d_N)$ (easily $\ge 2\times$, and in fact
-  growing with $N$).
-
-### Why we also want the harmonic-series ceiling
-
-A subtle trap is trying to get a $2\times$ drop at linear $C = cN$ for *every*
-$N$ purely from improving the asymptotic Knuth–Bendix growth base $b_N$ (where
-normal forms of size $C$ scale like $b_N^C$). That is mathematically
-impossible: for any monotone sequence $1 < b_* \le b_N \le b_{N-1} \le b_0$,
-the telescoping sum $\sum_{N=1}^\infty \ln(b_{N-1} / b_N) \le \ln(b_0 / b_*) < \infty$
-converges, so $\ln(b_{N-1}/b_N) \ge (\ln 2)/(cN)$ cannot hold for all $N$ (the
-harmonic series diverges).
-
-Formalizing this short 10-line ceiling lemma alongside the positive theorem
-clarifies the division of labor:
-- **Knuth–Bendix rewriting** supplies the exponential $(b_0 / b_N)^C$ speedup
-  over naive enumeration.
-- **Growing the E-graph horizon $d_N$** supplies the sustained $\ge 2\times$
-  marginal speedup at linear $C = \Theta(N)$ for every $N$.
+- **`sum_nonK_weighted_lower`:** Since every `K`-application canonical rep
+  `.app .k a` of leaf count `i` extracts a canonical child `a` of leaf count
+  `i - 1`, summation by parts gives
+  `(1 - b⁻¹)^2 * ∑_{k < M} N(k) b⁻¹^k ≤ ∑_{i ≤ M} n_nonK(i) b⁻¹^i`
+  with **no** shell-smoothness assumption.
+- **`horizon_convolution_speedup` & `horizon_two_x_speedup`:**
+  Under exponential cumulative growth `c₁ * b^k ≤ cumClassCount k ≤ c₂ * b^k`
+  (`1 < b`), for sound E-graphs `G₁` covering `≤ d₁` (saturated under
+  `kSchematic`, max distilled-rule LHS weight `≤ d₁`, within 10% of optimal on
+  covered shells) and `G₂` covering `d₂ = d₁ + Δ` within 10% of optimal
+  (`m₂ ≤ (11 / 10) * cumClassCount d₂`) where `c₁ - (11 / 10) * c₂ * b⁻¹^Δ ≥ 0`,
+  `KBStep kSchematic G₁` visits $\Omega(d_1) \cdot b^{d_2}$ normal forms in
+  `kbBall kSchematic G₁ d₂`, while `G₂` visits at most `(11 / 10) * c₂ * b^{d_2}`
+  — yielding a sustained $\ge 2\times$ (in fact $\Omega(d_1)$) marginal speedup.
+- **`rawShell_convolution_ratio_one` (Catalan caveat):**
+  On Catalan-like tree counts (`rawShell`), single-shell convolution has exact
+  ratio `1` rather than $\Omega(d)$, explaining why an $\Omega(d)$ single-shell
+  blowup on full shells is tied to boundary divergence of
+  `quotientZeta betaCritHstar` (Conjecture C3 in [todo.md](todo.md)).
 
 ## Target 2: The `DIV(x)` halting-memorization lever
 
-A sharp, clean bridge between Knuth–Bendix rewriting and undecidability is
-`Term.div` (`Hstar/Div.lean`). Semantically, `DIV` is a two-valued oracle for
-convergence:
+In [Hstar/EGraph/DivObstruction.lean](../Hstar/EGraph/DivObstruction.lean):
 
-- `Behavior.div_range`: for every closed term `x`, `DIV x` denotes either
-  `BOT` or `TOP`. Thus the entire shell $\{ \mathtt{DIV}\, x : |x| \le C \}$
-  has **at most 2** semantic equivalence classes.
+- **Goal A (`div_shell_exp_separation`, `div_shell_linear_complexity_separation`):**
+  For *any* sound congruence-closed `G : FiniteEGraph m` (no saturation or
+  max-rule-weight assumption), let `d` be a `KBStep kSchematic G`-normal form
+  of `Term.div` (`isKApp_eq_false_of_denote_div`). Every behavior in
+  `cumClassFinset d_N` outside `Set.range G.interp` yields a distinct
+  irreducible `.app d x` in `kbBall kSchematic G (d_N + Term.div.leafCount)`,
+  giving `cumClassCount d_N - m` pairwise-distinct normal forms collapsed to at
+  most `2` semantic classes (`BOT` and `TOP`). Using
+  `tendsto_log_cumClassCount_div` (`betaCritHstar > 0`), there exist fixed
+  `A ≥ 1, B` such that for every `N` and every `G` with `m ≤ 2^N`, at linear
+  complexity `C = A * N + B + Term.div.leafCount`, `KBStep kSchematic G` leaves
+  at least `2^N` distinct `DIV`-wrapped normal forms representing at most `2`
+  behaviors.
+- **Goal B (`no_re_div_collapse_finite`, `infinite_eqv_classes_div_bot`, `no_computable_div_decider`):**
+  Using `PartrecCompiler.exists_universal` and `ComputablePred.halting_problem_not_re`,
+  no sound RE equivalence relation on closed terms can merge divergent
+  `DIV (haltTerm U c)` terms into any finite set `M` of normal forms; every
+  sound RE rewrite/Horn system splits the single semantic class `BOT` on
+  `DIV`-terms into infinitely many equivalence classes, and no computable
+  predicate decides `denoteTerm (.app .div t) = TOP`.
 
-Now fix any finite Knuth–Bendix system `KBStep R G_{N-1}` (with a finite
-ground table `G_{N-1}` and a sound schematic system `R`, such as `kSchematic`
-or any bounded finite Horn/rewrite theory).
+## Target 3: Strict base-rate gap ($b_{\mathrm{KB}}(G) > b_*$) and positive density of undecided `DIV(x)`
 
-**Goal A (exponential separation on `DIV`-wrapped shells):**
-Show that on the shell of `DIV x` terms at linear complexity $C = d_N + O(1)$,
-if $G_{N-1}$ does not represent `DIV x` for terms `x` in the newly covered
-shell of $G_N$, then `KBStep R G_{N-1}` leaves those `DIV x` terms as
-pairwise-distinct irreducible normal forms—while $G_N$ collapses all of them
-to at most 2 classes (`BOT` and `TOP`). This gives an $\Omega(2^N)$
-deduplication factor at linear $C = \Theta(N)$, not just $2\times$.
+In [Hstar/EGraph/KBEntropyGap.lean](../Hstar/EGraph/KBEntropyGap.lean):
 
-**Goal B (halting-memorization obstruction):**
-Using `PartrecCompiler` and `halting_problem_not_re` (as in `Grid.lean`),
-prove that no fixed computable sound rewrite/Horn system can decide `DIV x`
-on all closed terms: any such system leaves infinitely many genuinely
-divergent (or convergent) `DIV x` terms unmerged with `BOT`/`TOP`. In short,
-Knuth–Bendix cannot algebraically solve halting; to deduplicate `DIV`-shells
-it must memorize halting instances in the E-graph.
+- **Unrepresented identity wrapper (`sk_termLt_minimal`, `exists_unrepresented_id_gadget`):**
+  `.app .s .k` is globally `termLt`-minimal in its `H*` equivalence class, so
+  for any unrepresented `KBStep kSchematic G`-normal form `t₀`,
+  `e := .app (.app .s .k) t₀` denotes `I`, is `KBStep kSchematic G`-irreducible,
+  is unrepresented in `G`, and satisfies `isKApp e = false`.
+- **Fiber-preserving `KB`-irreducible leaf wrapping (`applyIWrappers_kbIrreducible`, `summable_quotientZeta_boosted_of_kbZeta`):**
+  Independently wrapping every leaf of a minimal-leaf-count `KBStep kSchematic G`
+  representative of each `c : RepresentedBehavior` with arbitrary counts of `e`
+  preserves denotation, preserves `KBIrreducible kSchematic G`, and is globally
+  injective.
+- **Strict base-rate gap (`betaCritHstar_lt_betaKB`, `bstar_lt_bKB`):**
+  For *every* finite sound congruence-closed E-graph `G : FiniteEGraph m`,
+  `betaCritHstar < betaKB G ≤ Real.log 11`, hence strictly
+  `Real.exp betaCritHstar < Real.exp (betaKB G)`.
+- **Undecided `DIV(x)` density & base $> b_*$:**
+  - `undecided_div_beats_bstar`: For every `β ∈ (betaCritHstar, betaKB G)` and
+    every `C`, `C * exp (β * L) < (undecidedDivBall G d L).card` for infinitely
+    many `L`.
+  - `undecided_div_pcfg_pos_mass`: Under every normalizable `W : GrammarWeights`,
+    undecided `DIV x` normal forms carry strictly positive mass.
+  - `undecided_div_upper_density_pos`: On unweighted size balls `≤ L`,
+    undecided `DIV x` normal forms achieve density at least
+    `(1 / 2) * 12⁻¹ ^ d.leafCount > 0` for infinitely many `L`.
 
-## Target 3: Positive density of undecided `DIV(x)` terms ($b_{N-1} > b_*$)
+## Reproduce the checks
 
-Target 2 acts on a structured `DIV`-wrapped slice. The deeper question—and the
-strongest lever against any fixed finite Knuth–Bendix table—is what happens on
-**full** size shells (or grammar-weighted shells):
+All headline theorems and their axiom reports are pinned in
+[Test/Headlines.lean](../Test/Headlines.lean).
 
-> Does every fixed finite `KBStep R G_{N-1}` leave a **positive density** (or
-> exponentially growing family with base $> b_*$, or at least a nontrivial
-> exponential subfamily) of undecided `DIV x` terms, strictly pushing down the
-> fixed-KB deduplication factor?
-
-**Suggested proof tactics:**
-1. **Combinatorial irreducibility family (easiest clean win):**
-   Follow the `kFreeShell` template from `BottomUp.lean`. Construct a family
-   $\mathcal{F}_L$ of closed terms `x` of size $L$ (for example, `K`-free and
-   `TOP`-free terms built from a safe sub-alphabet of combinators) such that:
-   - $|\mathcal{F}_L| \ge \alpha^L$ for an explicit base $\alpha > 1$,
-   - every `x ∈ F_L` is `R`-irreducible and not represented in the finite
-     ground E-graph $G_{N-1}$ once $L$ exceeds the maximum LHS size of
-     `distillRules G_{N-1}` (so `DIV x` is `KBStep R G_{N-1}`-irreducible).
-   Then `DIV` collapses all $\ge \alpha^L$ terms of $\{ \mathtt{DIV}\, x : x \in \mathcal{F}_L \}$
-   to 2 semantic classes, while `KBStep R G_{N-1}` keeps all $\ge \alpha^L$ of
-   them as distinct normal forms!
-2. **Avoiding trivial collapse:**
-   Be careful with `K`-erasure (`K a b = a`) and `TOP`-absorption (`J TOP x = TOP`),
-   which collapse large subtrees unconditionally. Working over a `K`-free,
-   `TOP`-free fragment (or counting normal forms after `kSchematic` reduction)
-   keeps the argument clean and prevents trivial shortcuts.
-3. **Connecting to semantic base rate ($b_{N-1} > b_*$):**
-   Even better: if `x` is drawn from a family whose `KBStep R G_{N-1}`-normal
-   forms already grow at rate $b_{N-1}^L$, wrapping in `DIV` or inserting
-   `DIV`-gadgets as subterms (`Hstar/Diffusion/FiberEntropy.lean` style)
-   quantifies the exact entropy/branching-rate penalty paid by any fixed finite
-   rewrite system that fails to decide `DIV`.
-
-## Advice & pitfalls to keep in mind
-
-- **Keep raw syntax, KB-normal forms, and semantic classes strictly separate.**
-  A constant fraction of raw syntax is trivial (`K`-redexes or `TOP`), so
-  always state deduplication ratios relative to a well-defined baseline (raw
-  shells, `kSchematic`-normal forms, or `KBStep R G_{N-1}`-normal forms).
-- **Stay in the 5%–10% compaction band for horizon theorems.** Requiring 0%
-  compaction slack invites undecidability (`Grid.lean`); the 5%–10% band is
-  both practically realistic and robust to small perturbations.
-- **Start small and concrete.** Proving confluence of `KBStep kSchematic G`,
-  the harmonic ceiling, and the explicit `DIV`-wrapped `kFreeShell` lower
-  bound are each self-contained, high-impact milestones that immediately
-  validate the full picture before tackling tighter asymptotic base bounds.
+```sh
+lake build Hstar.EGraph.KnuthBendix Hstar.EGraph.HarmonicCeiling \
+  Hstar.EGraph.HorizonSpeedup Hstar.EGraph.DivObstruction Hstar.EGraph.KBEntropyGap
+LEAN_NUM_THREADS=4 lake env leanchecker --fresh Hstar.EGraph.KnuthBendix
+LEAN_NUM_THREADS=4 lake env leanchecker --fresh Hstar.EGraph.HarmonicCeiling
+LEAN_NUM_THREADS=4 lake env leanchecker --fresh Hstar.EGraph.HorizonSpeedup
+LEAN_NUM_THREADS=4 lake env leanchecker --fresh Hstar.EGraph.DivObstruction
+LEAN_NUM_THREADS=4 lake env leanchecker --fresh Hstar.EGraph.KBEntropyGap
+lake test
+```

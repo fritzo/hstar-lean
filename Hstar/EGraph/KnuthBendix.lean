@@ -2,7 +2,7 @@ module
 
 public import Hstar.EGraph.Distill
 import Hstar.Solvability
-import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Data.Fintype.Card
 
 /-!
 # Knuth–Bendix rewriting combined with a finite extensional E-graph

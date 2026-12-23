@@ -98,8 +98,8 @@ theorem isKApp_eq_false_of_denote_div {d : Term}
     | k =>
       have hbot : Behavior.app (denoteTerm (.app .k a)) ⊥ = denoteTerm a :=
         CombinatoryAlgebra.app_k (denoteTerm a) ⊥
-      have htop : Behavior.app (denoteTerm (.app .k a)) ⊤ = denoteTerm a :=
-        CombinatoryAlgebra.app_k (denoteTerm a) ⊤
+      have htop : Behavior.app (denoteTerm (.app .k a)) Top.top = denoteTerm a :=
+        CombinatoryAlgebra.app_k (denoteTerm a) Top.top
       rw [hd, Behavior.div_bot] at hbot
       rw [hd, Behavior.div_top] at htop
       exact (Behavior.bot_ne_top (hbot.trans htop.symm)).elim
@@ -151,7 +151,7 @@ theorem div_shell_exp_separation {m : Nat} (G : FiniteEGraph m) (d_N : ℕ) :
     ∃ (d : Term) (S : Finset Term),
       denoteTerm d = Behavior.div ∧
       S ⊆ kbBall kSchematic G (d_N + Term.div.leafCount) ∧
-      (∀ t ∈ S, ∃ x : Term, t = .app d x ∧ (denoteTerm t = ⊥ ∨ denoteTerm t = ⊤)) ∧
+      (∀ t ∈ S, ∃ x : Term, t = .app d x ∧ (denoteTerm t = ⊥ ∨ denoteTerm t = Top.top)) ∧
       cumClassCount d_N - m ≤ S.card ∧
       (haveI := Classical.decEq Behavior; (S.image denoteTerm).card ≤ 2) := by
   classical
@@ -224,16 +224,16 @@ theorem div_shell_exp_separation {m : Nat} (G : FiniteEGraph m) (d_N : ℕ) :
     rcases Finset.mem_image.mp ht with ⟨c, _, rfl⟩
     refine ⟨pick c, rfl, ?_⟩
     change Behavior.app (denoteTerm d) (denoteTerm (pick c)) = ⊥ ∨
-      Behavior.app (denoteTerm d) (denoteTerm (pick c)) = ⊤
+      Behavior.app (denoteTerm d) (denoteTerm (pick c)) = Top.top
     rw [hd_den]
     exact Behavior.div_range _
-  · have hsub2 : S.image denoteTerm ⊆ ({⊥, ⊤} : Finset Behavior) := by
+  · have hsub2 : S.image denoteTerm ⊆ ({⊥, Top.top} : Finset Behavior) := by
       intro b hb
       rcases Finset.mem_image.mp hb with ⟨t, ht, rfl⟩
       rcases Finset.mem_image.mp ht with ⟨c, _, rfl⟩
       have hrange : Behavior.app Behavior.div (denoteTerm (pick c)) = ⊥ ∨
-          Behavior.app Behavior.div (denoteTerm (pick c)) = ⊤ := Behavior.div_range _
-      change Behavior.app (denoteTerm d) (denoteTerm (pick c)) ∈ ({⊥, ⊤} : Finset Behavior)
+          Behavior.app Behavior.div (denoteTerm (pick c)) = Top.top := Behavior.div_range _
+      change Behavior.app (denoteTerm d) (denoteTerm (pick c)) ∈ ({⊥, Top.top} : Finset Behavior)
       rw [hd_den]
       simp only [Finset.mem_insert, Finset.mem_singleton]
       exact hrange
@@ -311,7 +311,7 @@ theorem denoteTerm_div_haltTerm_top_iff {U : Term}
     (hU : ∀ c : Nat.Partrec.Code,
       Behavior.app (Algebra.denote U) (num (Encodable.encode c)) = natCode.val (c.eval 0))
     (c : Nat.Partrec.Code) :
-    denoteTerm (.app .div (haltTerm U c)) = ⊤ ↔ (c.eval 0).Dom := by
+    denoteTerm (.app .div (haltTerm U c)) = Top.top ↔ (c.eval 0).Dom := by
   rw [← haltTerm_converges U hU c]
   constructor
   · intro h
@@ -324,7 +324,7 @@ theorem denoteTerm_div_haltTerm_top_iff {U : Term}
     exact Behavior.bot_ne_top (hbot.symm.trans h)
   · intro hc
     have heq := Observation.Behavior.sound (Observation.div_equiv_top hc)
-    change Behavior.ofCode (.divApply (.ofTerm (haltTerm U c))) = ⊤ at heq
+    change Behavior.ofCode (.divApply (.ofTerm (haltTerm U c))) = Top.top at heq
     simpa only [denoteTerm, Observation.Behavior.denote_eq, Observation.Code.divApply,
       Observation.Code.ofTerm] using heq
 
@@ -336,9 +336,9 @@ theorem denoteTerm_div_haltTerm_bot_iff {U : Term}
   rw [← haltTerm_converges U hU c]
   constructor
   · intro h hc
-    have htop : denoteTerm (.app .div (haltTerm U c)) = ⊤ := by
+    have htop : denoteTerm (.app .div (haltTerm U c)) = Top.top := by
       have heq := Observation.Behavior.sound (Observation.div_equiv_top hc)
-      change Behavior.ofCode (.divApply (.ofTerm (haltTerm U c))) = ⊤ at heq
+      change Behavior.ofCode (.divApply (.ofTerm (haltTerm U c))) = Top.top at heq
       simpa only [denoteTerm, Observation.Behavior.denote_eq, Observation.Code.divApply,
         Observation.Code.ofTerm] using heq
     exact Behavior.bot_ne_top (h.symm.trans htop)
@@ -503,7 +503,7 @@ theorem infinite_eqv_classes_div_bot (Eqv : Term → Term → Prop)
 SKJ terms can decide `denoteTerm (.app .div t) = TOP`. -/
 theorem no_computable_div_decider :
     ¬ ComputablePred fun n : ℕ =>
-      ∃ t : Term, encodeTerm t = n ∧ denoteTerm (.app .div t) = ⊤ := by
+      ∃ t : Term, encodeTerm t = n ∧ denoteTerm (.app .div t) = Top.top := by
   intro hcomp
   obtain ⟨U, hU⟩ := exists_universal
   refine ComputablePred.halting_problem 0

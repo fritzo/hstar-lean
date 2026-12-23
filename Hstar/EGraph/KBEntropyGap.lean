@@ -1,7 +1,8 @@
 module
 
-public import Hstar.EGraph.DivObstruction
-import Mathlib.Analysis.SpecificLimits.Normed
+public import Hstar.DefinableClosure
+public import Hstar.EGraph.HorizonSpeedup
+import Hstar.EGraph.DivObstruction
 
 /-!
 # Strict KB base-rate gap (`b_KB(G) > b_*`) and positive density of undecided `DIV(x)`
@@ -51,55 +52,55 @@ open scoped BigOperators ENNReal
 
 private theorem denoteTerm_sk_ne_k : denoteTerm (.app .s .k) ≠ denoteTerm .k := by
   intro h
-  have h1 := congrArg (fun f => Behavior.app (Behavior.app f ⊤) ⊥) h
-  have hl : Behavior.app (Behavior.app (denoteTerm (.app .s .k)) ⊤) ⊥ = ⊥ := by
+  have h1 := congrArg (fun f => Behavior.app (Behavior.app f Top.top) ⊥) h
+  have hl : Behavior.app (Behavior.app (denoteTerm (.app .s .k)) Top.top) ⊥ = ⊥ := by
     change CombinatoryAlgebra.app (CombinatoryAlgebra.app (CombinatoryAlgebra.app
-      (CombinatoryAlgebra.s : Behavior) CombinatoryAlgebra.k) ⊤) ⊥ = ⊥
+      (CombinatoryAlgebra.s : Behavior) CombinatoryAlgebra.k) Top.top) ⊥ = ⊥
     rw [CombinatoryAlgebra.app_s, CombinatoryAlgebra.app_k]
-  have hr : Behavior.app (Behavior.app (denoteTerm .k) ⊤) ⊥ = ⊤ :=
-    CombinatoryAlgebra.app_k ⊤ ⊥
+  have hr : Behavior.app (Behavior.app (denoteTerm .k) Top.top) ⊥ = Top.top :=
+    CombinatoryAlgebra.app_k Top.top ⊥
   rw [hl, hr] at h1
   exact Behavior.bot_ne_top h1
 
 private theorem denoteTerm_sk_ne_j : denoteTerm (.app .s .k) ≠ denoteTerm .j := by
   intro h
-  have h1 := congrArg (fun f => Behavior.app (Behavior.app f ⊤) ⊥) h
-  have hl : Behavior.app (Behavior.app (denoteTerm (.app .s .k)) ⊤) ⊥ = ⊥ := by
+  have h1 := congrArg (fun f => Behavior.app (Behavior.app f Top.top) ⊥) h
+  have hl : Behavior.app (Behavior.app (denoteTerm (.app .s .k)) Top.top) ⊥ = ⊥ := by
     change CombinatoryAlgebra.app (CombinatoryAlgebra.app (CombinatoryAlgebra.app
-      (CombinatoryAlgebra.s : Behavior) CombinatoryAlgebra.k) ⊤) ⊥ = ⊥
+      (CombinatoryAlgebra.s : Behavior) CombinatoryAlgebra.k) Top.top) ⊥ = ⊥
     rw [CombinatoryAlgebra.app_s, CombinatoryAlgebra.app_k]
-  have hr : Behavior.app (Behavior.app (denoteTerm .j) ⊤) ⊥ = ⊤ := by
-    change (⊤ : Behavior) ⊔ ⊥ = ⊤
-    exact sup_bot_eq ⊤
+  have hr : Behavior.app (Behavior.app (denoteTerm .j) Top.top) ⊥ = Top.top := by
+    change (Top.top : Behavior) ⊔ ⊥ = Top.top
+    exact sup_bot_eq Top.top
   rw [hl, hr] at h1
   exact Behavior.bot_ne_top h1
 
 private theorem denoteTerm_sk_ne_s : denoteTerm (.app .s .k) ≠ denoteTerm .s := by
   intro h
-  have h1 := congrArg (fun f => Behavior.app (Behavior.app (Behavior.app f ⊥) ⊤) ⊥) h
-  have hl : Behavior.app (Behavior.app (Behavior.app (denoteTerm (.app .s .k)) ⊥) ⊤) ⊥ = ⊤ := by
-    have hsk : Behavior.app (Behavior.app (denoteTerm (.app .s .k)) ⊥) ⊤ = ⊤ := by
+  have h1 := congrArg (fun f => Behavior.app (Behavior.app (Behavior.app f ⊥) Top.top) ⊥) h
+  have hl : Behavior.app (Behavior.app (Behavior.app (denoteTerm (.app .s .k)) ⊥) Top.top) ⊥ = Top.top := by
+    have hsk : Behavior.app (Behavior.app (denoteTerm (.app .s .k)) ⊥) Top.top = Top.top := by
       change CombinatoryAlgebra.app (CombinatoryAlgebra.app (CombinatoryAlgebra.app
-        (CombinatoryAlgebra.s : Behavior) CombinatoryAlgebra.k) ⊥) ⊤ = ⊤
+        (CombinatoryAlgebra.s : Behavior) CombinatoryAlgebra.k) ⊥) Top.top = Top.top
       rw [CombinatoryAlgebra.app_s, CombinatoryAlgebra.app_k]
     rw [hsk, Behavior.top_apply]
-  have hr : Behavior.app (Behavior.app (Behavior.app (denoteTerm .s) ⊥) ⊤) ⊥ = ⊥ := by
-    have hs : Behavior.app (Behavior.app (Behavior.app (denoteTerm .s) ⊥) ⊤) ⊥ =
-        Behavior.app (Behavior.app ⊥ ⊥) (Behavior.app ⊤ ⊥) :=
-      CombinatoryAlgebra.app_s ⊥ ⊤ ⊥
+  have hr : Behavior.app (Behavior.app (Behavior.app (denoteTerm .s) ⊥) Top.top) ⊥ = ⊥ := by
+    have hs : Behavior.app (Behavior.app (Behavior.app (denoteTerm .s) ⊥) Top.top) ⊥ =
+        Behavior.app (Behavior.app ⊥ ⊥) (Behavior.app Top.top ⊥) :=
+      CombinatoryAlgebra.app_s ⊥ Top.top ⊥
     rw [hs, Behavior.bot_apply, Behavior.bot_apply]
   rw [hl, hr] at h1
   exact Behavior.bot_ne_top h1.symm
 
 private theorem denoteTerm_sk_ne_ss : denoteTerm (.app .s .k) ≠ denoteTerm (.app .s .s) := by
   intro h
-  let kt : Behavior := Behavior.app (denoteTerm .k) ⊤
+  let kt : Behavior := Behavior.app (denoteTerm .k) Top.top
   let idB : Behavior := Algebra.denote .identity
   let ki : Behavior := Behavior.app (denoteTerm .k) idB
   have h1 := congrArg
     (fun f => Behavior.app (Behavior.app (Behavior.app (Behavior.app f kt) ki) ⊥) ⊥) h
   have hki : Behavior.app ki ⊥ = idB := CombinatoryAlgebra.app_k idB ⊥
-  have hkt : Behavior.app kt ki = ⊤ := CombinatoryAlgebra.app_k ⊤ ki
+  have hkt : Behavior.app kt ki = Top.top := CombinatoryAlgebra.app_k Top.top ki
   have hid : ∀ x : Behavior, Behavior.app idB x = x := Algebra.identity_apply
   have hl : Behavior.app (Behavior.app (Behavior.app (Behavior.app
       (denoteTerm (.app .s .k)) kt) ki) ⊥) ⊥ = ⊥ := by
@@ -109,15 +110,15 @@ private theorem denoteTerm_sk_ne_ss : denoteTerm (.app .s .k) ≠ denoteTerm (.a
       rw [CombinatoryAlgebra.app_s, CombinatoryAlgebra.app_k]
     rw [hsk, hki, hid ⊥]
   have hr : Behavior.app (Behavior.app (Behavior.app (Behavior.app
-      (denoteTerm (.app .s .s)) kt) ki) ⊥) ⊥ = ⊤ := by
+      (denoteTerm (.app .s .s)) kt) ki) ⊥) ⊥ = Top.top := by
     have hss : Behavior.app (Behavior.app (denoteTerm (.app .s .s)) kt) ki =
         Behavior.app (Behavior.app (denoteTerm .s) ki) (Behavior.app kt ki) :=
       CombinatoryAlgebra.app_s (denoteTerm .s) kt ki
     rw [hss, hkt]
-    have hs2 : Behavior.app (Behavior.app (Behavior.app (denoteTerm .s) ki) ⊤) ⊥ =
-        Behavior.app (Behavior.app ki ⊥) (Behavior.app ⊤ ⊥) :=
-      CombinatoryAlgebra.app_s ki ⊤ ⊥
-    rw [hs2, hki, Behavior.top_apply, hid ⊤, Behavior.top_apply]
+    have hs2 : Behavior.app (Behavior.app (Behavior.app (denoteTerm .s) ki) Top.top) ⊥ =
+        Behavior.app (Behavior.app ki ⊥) (Behavior.app Top.top ⊥) :=
+      CombinatoryAlgebra.app_s ki Top.top ⊥
+    rw [hs2, hki, Behavior.top_apply, hid Top.top, Behavior.top_apply]
   rw [hl, hr] at h1
   exact Behavior.bot_ne_top h1
 
@@ -782,7 +783,7 @@ theorem summable_quotientZeta_boosted_of_kbZeta {m : Nat} (G : FiniteEGraph m)
     rw [← hboost_eq c, ← tsum_ennreal_leafCounts β hβ e.leafCount e.leafCount_pos (rep c)]
     refine tsum_congr fun w => ?_
     simp only [kbZetaTerm, embed, applyIWrappers_leafCount]
-  have hfin_rhs : ∑' t : KBIrredTerm G, ENNReal.ofReal (kbZetaTerm G β t) < ⊤ := by
+  have hfin_rhs : ∑' t : KBIrredTerm G, ENNReal.ofReal (kbZetaTerm G β t) < Top.top := by
     have hnn : ∀ t : KBIrredTerm G, 0 ≤ kbZetaTerm G β t := fun _ => (Real.exp_pos _).le
     rw [← ENNReal.ofReal_tsum_of_nonneg hnn hsum]
     exact ENNReal.ofReal_lt_top

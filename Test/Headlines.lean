@@ -33809,3 +33809,342 @@ info: 'Hstar.EGraph.kb_root_overlap_joinable' depends on axioms: [propext, Class
 -/
 #guard_msgs in
 #print axioms Hstar.EGraph.kb_root_overlap_joinable
+
+/-! ## Enumerative synthesis speedup from E-graphs -/
+
+section
+local notation "TOP" => Top.top
+
+/--
+info: @Hstar.EGraph.kbNoK_confluent : ∀ {m : ℕ} {G : Hstar.EGraph.FiniteEGraph m},
+  Hstar.EGraph.EGraphSaturated G Hstar.EGraph.kSchematic →
+    ∀ (t u₁ u₂ : Hstar.Term),
+      Hstar.EGraph.KBNoKSteps G t u₁ →
+        Hstar.EGraph.KBNoKSteps G t u₂ → ∃ w, Hstar.EGraph.KBNoKSteps G u₁ w ∧ Hstar.EGraph.KBNoKSteps G u₂ w
+-/
+#guard_msgs in
+#check @Hstar.EGraph.kbNoK_confluent
+/--
+info: 'Hstar.EGraph.kbNoK_confluent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.kbNoK_confluent
+/--
+info: @Hstar.EGraph.kbNoK_unique_nf : ∀ {m : ℕ} {G : Hstar.EGraph.FiniteEGraph m},
+  Hstar.EGraph.EGraphSaturated G Hstar.EGraph.kSchematic →
+    ∀ {t u₁ u₂ : Hstar.Term},
+      Hstar.EGraph.KBNoKSteps G t u₁ →
+        Hstar.EGraph.KBNoKSteps G t u₂ →
+          (∀ (v : Hstar.Term), ¬Hstar.EGraph.KBNoKStep G u₁ v) →
+            (∀ (v : Hstar.Term), ¬Hstar.EGraph.KBNoKStep G u₂ v) → u₁ = u₂
+-/
+#guard_msgs in
+#check @Hstar.EGraph.kbNoK_unique_nf
+/--
+info: 'Hstar.EGraph.kbNoK_unique_nf' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.kbNoK_unique_nf
+/--
+info: @Hstar.EGraph.kb_kSchematic_confluent_of_noKHead : ∀ {m : ℕ} {G : Hstar.EGraph.FiniteEGraph m},
+  Hstar.EGraph.EGraphSaturated G Hstar.EGraph.kSchematic →
+    (∀ (a : Hstar.Term), Hstar.EGraph.distillLookup G Hstar.Term.k a = none) →
+      ∀ (t u₁ u₂ : Hstar.Term),
+        Hstar.EGraph.KBSteps Hstar.EGraph.kSchematic G t u₁ →
+          Hstar.EGraph.KBSteps Hstar.EGraph.kSchematic G t u₂ →
+            ∃ w,
+              Hstar.EGraph.KBSteps Hstar.EGraph.kSchematic G u₁ w ∧ Hstar.EGraph.KBSteps Hstar.EGraph.kSchematic G u₂ w
+-/
+#guard_msgs in
+#check @Hstar.EGraph.kb_kSchematic_confluent_of_noKHead
+/--
+info: 'Hstar.EGraph.kb_kSchematic_confluent_of_noKHead' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.kb_kSchematic_confluent_of_noKHead
+/--
+info: Hstar.EGraph.kb_kSchematic_not_confluent : ∃ m G,
+  Hstar.EGraph.EGraphSaturated G Hstar.EGraph.kSchematic ∧
+    ∃ t u₁ u₂,
+      u₁ ≠ u₂ ∧
+        Hstar.EGraph.KBStep Hstar.EGraph.kSchematic G t u₁ ∧
+          Hstar.EGraph.KBStep Hstar.EGraph.kSchematic G t u₂ ∧
+            Hstar.EGraph.KBIrreducible Hstar.EGraph.kSchematic G u₁ ∧
+              Hstar.EGraph.KBIrreducible Hstar.EGraph.kSchematic G u₂
+-/
+#guard_msgs in
+#check @Hstar.EGraph.kb_kSchematic_not_confluent
+/--
+info: 'Hstar.EGraph.kb_kSchematic_not_confluent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.kb_kSchematic_not_confluent
+/--
+info: @Hstar.EGraph.kbIrreducible_represented_card_le : ∀ {R : Hstar.EGraph.SchematicSystem} {m : ℕ}
+  (G : Hstar.EGraph.FiniteEGraph m) (S : Finset Hstar.Term),
+  (∀ t ∈ S, Hstar.EGraph.KBIrreducible R G t) → (∀ t ∈ S, ∃ c, Hstar.EGraph.Represents G t c) → S.card ≤ m
+-/
+#guard_msgs in
+#check @Hstar.EGraph.kbIrreducible_represented_card_le
+/--
+info: 'Hstar.EGraph.kbIrreducible_represented_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.kbIrreducible_represented_card_le
+/--
+info: @Hstar.EGraph.harmonic_ceiling_finite : ∀ {b : ℕ → ℝ} {bStar c r : ℝ},
+  0 < bStar →
+    (∀ (N : ℕ), bStar ≤ b N) →
+      0 < c →
+        1 < r →
+          ∀ (N₀ M : ℕ),
+            (∀ k ∈ Finset.range M, r ≤ (b (N₀ + k) / b (N₀ + k + 1)) ^ (c * ↑(N₀ + k + 1))) →
+              Real.log r / c * ∑ k ∈ Finset.range M, 1 / ↑(N₀ + k + 1) ≤ Real.log (b N₀ / bStar)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.harmonic_ceiling_finite
+/--
+info: 'Hstar.EGraph.harmonic_ceiling_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.harmonic_ceiling_finite
+/--
+info: @Hstar.EGraph.harmonic_ceiling_not_eventually : ∀ {b : ℕ → ℝ} {bStar c r : ℝ},
+  0 < bStar → (∀ (N : ℕ), bStar ≤ b N) → 0 < c → 1 < r → ∀ (N₀ : ℕ), ¬∀ N ≥ N₀, r ≤ (b N / b (N + 1)) ^ (c * ↑(N + 1))
+-/
+#guard_msgs in
+#check @Hstar.EGraph.harmonic_ceiling_not_eventually
+/--
+info: 'Hstar.EGraph.harmonic_ceiling_not_eventually' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.harmonic_ceiling_not_eventually
+/--
+info: @Hstar.EGraph.horizon_convolution_speedup : ∀ {m₁ m₂ : ℕ} {G₁ : Hstar.EGraph.FiniteEGraph m₁}
+  {G₂ : Hstar.EGraph.FiniteEGraph m₂} {d₁ Δ : ℕ} {b c₁ c₂ : ℝ},
+  1 < b →
+    (∀ (k : ℕ), 1 ≤ k → c₁ * b ^ k ≤ ↑(Hstar.Diffusion.cumClassCount k)) →
+      (∀ (k : ℕ), ↑(Hstar.Diffusion.cumClassCount k) ≤ c₂ * b ^ k) →
+        Hstar.EGraph.EGraphSaturated G₁ Hstar.EGraph.kSchematic →
+          Hstar.EGraph.CoversHorizon G₁ d₁ →
+            Hstar.EGraph.MaxRuleWeight G₁ d₁ →
+              (∀ k ≤ d₁, ↑(Hstar.EGraph.canonRepsLe G₁ k).card ≤ 11 / 10 * ↑(Hstar.Diffusion.cumClassCount k)) →
+                Hstar.EGraph.CoversHorizon G₂ (d₁ + Δ) →
+                  ↑m₂ ≤ 11 / 10 * ↑(Hstar.Diffusion.cumClassCount (d₁ + Δ)) →
+                    1 ≤ Δ →
+                      Δ ≤ d₁ →
+                        0 ≤ c₁ - 11 / 10 * c₂ * b⁻¹ ^ Δ →
+                          (c₁ - 11 / 10 * c₂ * b⁻¹ ^ Δ) * ((1 - b⁻¹) ^ 2 * c₁ * ↑(d₁ - 1) - ↑Δ * (11 / 10) * c₂) *
+                                b ^ (d₁ + Δ) ≤
+                              ↑(Hstar.EGraph.kbBall Hstar.EGraph.kSchematic G₁ (d₁ + Δ)).card ∧
+                            ↑(Hstar.EGraph.kbBall Hstar.EGraph.kSchematic G₂ (d₁ + Δ)).card ≤
+                              11 / 10 * c₂ * b ^ (d₁ + Δ)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.horizon_convolution_speedup
+/--
+info: 'Hstar.EGraph.horizon_convolution_speedup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.horizon_convolution_speedup
+/--
+info: @Hstar.EGraph.horizon_two_x_speedup : ∀ {m₁ m₂ : ℕ} {G₁ : Hstar.EGraph.FiniteEGraph m₁}
+  {G₂ : Hstar.EGraph.FiniteEGraph m₂} {d₁ Δ : ℕ} {b c₁ c₂ : ℝ},
+  1 < b →
+    (∀ (k : ℕ), 1 ≤ k → c₁ * b ^ k ≤ ↑(Hstar.Diffusion.cumClassCount k)) →
+      (∀ (k : ℕ), ↑(Hstar.Diffusion.cumClassCount k) ≤ c₂ * b ^ k) →
+        Hstar.EGraph.EGraphSaturated G₁ Hstar.EGraph.kSchematic →
+          Hstar.EGraph.CoversHorizon G₁ d₁ →
+            Hstar.EGraph.MaxRuleWeight G₁ d₁ →
+              (∀ k ≤ d₁, ↑(Hstar.EGraph.canonRepsLe G₁ k).card ≤ 11 / 10 * ↑(Hstar.Diffusion.cumClassCount k)) →
+                Hstar.EGraph.CoversHorizon G₂ (d₁ + Δ) →
+                  ↑m₂ ≤ 11 / 10 * ↑(Hstar.Diffusion.cumClassCount (d₁ + Δ)) →
+                    1 ≤ Δ →
+                      Δ ≤ d₁ →
+                        0 ≤ c₁ - 11 / 10 * c₂ * b⁻¹ ^ Δ →
+                          11 / 5 * c₂ ≤
+                              (c₁ - 11 / 10 * c₂ * b⁻¹ ^ Δ) * ((1 - b⁻¹) ^ 2 * c₁ * ↑(d₁ - 1) - ↑Δ * (11 / 10) * c₂) →
+                            2 * (Hstar.EGraph.kbBall Hstar.EGraph.kSchematic G₂ (d₁ + Δ)).card ≤
+                              (Hstar.EGraph.kbBall Hstar.EGraph.kSchematic G₁ (d₁ + Δ)).card
+-/
+#guard_msgs in
+#check @Hstar.EGraph.horizon_two_x_speedup
+/--
+info: 'Hstar.EGraph.horizon_two_x_speedup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.horizon_two_x_speedup
+/--
+info: Hstar.EGraph.rawShell_convolution_ratio_one : ∀ (n : ℕ),
+  ∑ p ∈ Finset.antidiagonal n, (Hstar.EGraph.rawShell p.1).card * (Hstar.EGraph.rawShell p.2).card =
+    (Hstar.EGraph.rawShell (n + 1)).card
+-/
+#guard_msgs in
+#check @Hstar.EGraph.rawShell_convolution_ratio_one
+/--
+info: 'Hstar.EGraph.rawShell_convolution_ratio_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.rawShell_convolution_ratio_one
+/--
+info: @Hstar.EGraph.div_shell_exp_separation : ∀ {m : ℕ} (G : Hstar.EGraph.FiniteEGraph m) (d_N : ℕ),
+  ∃ d S,
+    Hstar.EGraph.denoteTerm d = Hstar.Observation.Behavior.div ∧
+      S ⊆ Hstar.EGraph.kbBall Hstar.EGraph.kSchematic G (d_N + Hstar.Term.div.leafCount) ∧
+        (∀ t ∈ S, ∃ x, t = d.app x ∧ (Hstar.EGraph.denoteTerm t = ⊥ ∨ Hstar.EGraph.denoteTerm t = TOP)) ∧
+          Hstar.Diffusion.cumClassCount d_N - m ≤ S.card ∧ (Finset.image Hstar.EGraph.denoteTerm S).card ≤ 2
+-/
+#guard_msgs in
+#check @Hstar.EGraph.div_shell_exp_separation
+/--
+info: 'Hstar.EGraph.div_shell_exp_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.div_shell_exp_separation
+/--
+info: Hstar.EGraph.div_shell_linear_complexity_separation : ∃ A B,
+  1 ≤ A ∧
+    ∀ (N m : ℕ) (G : Hstar.EGraph.FiniteEGraph m),
+      m ≤ 2 ^ N →
+        ∃ d S,
+          Hstar.EGraph.denoteTerm d = Hstar.Observation.Behavior.div ∧
+            S ⊆ Hstar.EGraph.kbBall Hstar.EGraph.kSchematic G (A * N + B + Hstar.Term.div.leafCount) ∧
+              2 ^ N ≤ S.card ∧ (Finset.image Hstar.EGraph.denoteTerm S).card ≤ 2
+-/
+#guard_msgs in
+#check @Hstar.EGraph.div_shell_linear_complexity_separation
+/--
+info: 'Hstar.EGraph.div_shell_linear_complexity_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.div_shell_linear_complexity_separation
+/--
+info: Hstar.EGraph.no_re_div_collapse_finite : ∀ (Eqv : Hstar.Term → Hstar.Term → Prop),
+  (∀ {t u : Hstar.Term}, Eqv t u → Hstar.EGraph.denoteTerm t = Hstar.EGraph.denoteTerm u) →
+    (REPred fun n =>
+        ∃ t u, Nat.pair (Hstar.PartrecCompiler.encodeTerm t) (Hstar.PartrecCompiler.encodeTerm u) = n ∧ Eqv t u) →
+      ∃ U,
+        (∀ (c : Nat.Partrec.Code),
+            Hstar.EGraph.denoteTerm (Hstar.Term.div.app (Hstar.PartrecCompiler.haltTerm U c)) = ⊥ ↔ ¬(c.eval 0).Dom) ∧
+          ∀ (M : Finset Hstar.Term),
+            {c |
+                Hstar.EGraph.denoteTerm (Hstar.Term.div.app (Hstar.PartrecCompiler.haltTerm U c)) = ⊥ ∧
+                  ∀ m ∈ M, ¬Eqv (Hstar.Term.div.app (Hstar.PartrecCompiler.haltTerm U c)) m}.Infinite
+-/
+#guard_msgs in
+#check @Hstar.EGraph.no_re_div_collapse_finite
+/--
+info: 'Hstar.EGraph.no_re_div_collapse_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.no_re_div_collapse_finite
+/--
+info: Hstar.EGraph.infinite_eqv_classes_div_bot : ∀ (Eqv : Hstar.Term → Hstar.Term → Prop),
+  (∀ {t u : Hstar.Term}, Eqv t u → Hstar.EGraph.denoteTerm t = Hstar.EGraph.denoteTerm u) →
+    (REPred fun n =>
+        ∃ t u, Nat.pair (Hstar.PartrecCompiler.encodeTerm t) (Hstar.PartrecCompiler.encodeTerm u) = n ∧ Eqv t u) →
+      ∀ (k : ℕ),
+        ∃ xs,
+          (∀ (i : Fin k), Hstar.EGraph.denoteTerm (Hstar.Term.div.app (xs i)) = ⊥) ∧
+            ∀ (i j : Fin k), i < j → ¬Eqv (Hstar.Term.div.app (xs j)) (Hstar.Term.div.app (xs i))
+-/
+#guard_msgs in
+#check @Hstar.EGraph.infinite_eqv_classes_div_bot
+/--
+info: 'Hstar.EGraph.infinite_eqv_classes_div_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.infinite_eqv_classes_div_bot
+/--
+info: Hstar.EGraph.no_computable_div_decider : ¬ComputablePred fun n =>
+    ∃ t, Hstar.PartrecCompiler.encodeTerm t = n ∧ Hstar.EGraph.denoteTerm (Hstar.Term.div.app t) = TOP
+-/
+#guard_msgs in
+#check @Hstar.EGraph.no_computable_div_decider
+/--
+info: 'Hstar.EGraph.no_computable_div_decider' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.no_computable_div_decider
+/--
+info: @Hstar.EGraph.sk_termLt_minimal : ∀ {u : Hstar.Term},
+  Hstar.EGraph.termLt u (Hstar.Term.s.app Hstar.Term.k) →
+    Hstar.EGraph.denoteTerm u ≠ Hstar.EGraph.denoteTerm (Hstar.Term.s.app Hstar.Term.k)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.sk_termLt_minimal
+/--
+info: 'Hstar.EGraph.sk_termLt_minimal' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.sk_termLt_minimal
+/--
+info: @Hstar.EGraph.betaCritHstar_lt_betaKB : ∀ {m : ℕ} (G : Hstar.EGraph.FiniteEGraph m),
+  Hstar.Diffusion.betaCritHstar < Hstar.EGraph.betaKB G ∧ Hstar.EGraph.betaKB G ≤ Real.log 11
+-/
+#guard_msgs in
+#check @Hstar.EGraph.betaCritHstar_lt_betaKB
+/--
+info: 'Hstar.EGraph.betaCritHstar_lt_betaKB' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.betaCritHstar_lt_betaKB
+/--
+info: @Hstar.EGraph.bstar_lt_bKB : ∀ {m : ℕ} (G : Hstar.EGraph.FiniteEGraph m),
+  Real.exp Hstar.Diffusion.betaCritHstar < Real.exp (Hstar.EGraph.betaKB G)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.bstar_lt_bKB
+/--
+info: 'Hstar.EGraph.bstar_lt_bKB' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.bstar_lt_bKB
+/--
+info: @Hstar.EGraph.undecided_div_upper_density_pos : ∀ {m : ℕ} (G : Hstar.EGraph.FiniteEGraph m),
+  ∃ d,
+    Hstar.EGraph.denoteTerm d = Hstar.Observation.Behavior.div ∧
+      ∀ (N : ℕ),
+        ∃ L ≥ N,
+          1 / 2 * 12⁻¹ ^ d.leafCount * ↑(Hstar.EGraph.kbBall Hstar.EGraph.kSchematic G L).card ≤
+            ↑(Hstar.EGraph.undecidedDivBall G d L).card
+-/
+#guard_msgs in
+#check @Hstar.EGraph.undecided_div_upper_density_pos
+/--
+info: 'Hstar.EGraph.undecided_div_upper_density_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.undecided_div_upper_density_pos
+/--
+info: @Hstar.EGraph.undecided_div_pcfg_pos_mass : ∀ {m : ℕ} (G : Hstar.EGraph.FiniteEGraph m)
+  (W : Hstar.Diffusion.GrammarWeights),
+  4 * W.app * W.leafWeight ≤ 1 →
+    ∃ d,
+      Hstar.EGraph.denoteTerm d = Hstar.Observation.Behavior.div ∧
+        0 < ∑' (t : { t // ∃ x, ↑t = d.app x ∧ ∀ (c : Fin m), ¬Hstar.EGraph.Represents G x c }), W.weight ↑↑t
+-/
+#guard_msgs in
+#check @Hstar.EGraph.undecided_div_pcfg_pos_mass
+/--
+info: 'Hstar.EGraph.undecided_div_pcfg_pos_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.undecided_div_pcfg_pos_mass
+/--
+info: @Hstar.EGraph.undecided_div_beats_bstar : ∀ {m : ℕ} (G : Hstar.EGraph.FiniteEGraph m),
+  ∃ d,
+    Hstar.EGraph.denoteTerm d = Hstar.Observation.Behavior.div ∧
+      ∀ (β : ℝ),
+        Hstar.Diffusion.betaCritHstar < β →
+          β < Hstar.EGraph.betaKB G →
+            ∀ (C : ℝ) (N : ℕ), ∃ L ≥ N, C * Real.exp (β * ↑L) < ↑(Hstar.EGraph.undecidedDivBall G d L).card
+-/
+#guard_msgs in
+#check @Hstar.EGraph.undecided_div_beats_bstar
+/--
+info: 'Hstar.EGraph.undecided_div_beats_bstar' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.undecided_div_beats_bstar
+end

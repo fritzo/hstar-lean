@@ -2483,6 +2483,29 @@ SECTIONS = [
         "Hstar.EGraph.distillRules_R_irreducible",
         "Hstar.EGraph.kb_root_overlap_joinable",
     ]),
+    ("Enumerative synthesis speedup from E-graphs", [
+        "Hstar.EGraph.kbNoK_confluent",
+        "Hstar.EGraph.kbNoK_unique_nf",
+        "Hstar.EGraph.kb_kSchematic_confluent_of_noKHead",
+        "Hstar.EGraph.kb_kSchematic_not_confluent",
+        "Hstar.EGraph.kbIrreducible_represented_card_le",
+        "Hstar.EGraph.harmonic_ceiling_finite",
+        "Hstar.EGraph.harmonic_ceiling_not_eventually",
+        "Hstar.EGraph.horizon_convolution_speedup",
+        "Hstar.EGraph.horizon_two_x_speedup",
+        "Hstar.EGraph.rawShell_convolution_ratio_one",
+        "Hstar.EGraph.div_shell_exp_separation",
+        "Hstar.EGraph.div_shell_linear_complexity_separation",
+        "Hstar.EGraph.no_re_div_collapse_finite",
+        "Hstar.EGraph.infinite_eqv_classes_div_bot",
+        "Hstar.EGraph.no_computable_div_decider",
+        "Hstar.EGraph.sk_termLt_minimal",
+        "Hstar.EGraph.betaCritHstar_lt_betaKB",
+        "Hstar.EGraph.bstar_lt_bKB",
+        "Hstar.EGraph.undecided_div_upper_density_pos",
+        "Hstar.EGraph.undecided_div_pcfg_pos_mass",
+        "Hstar.EGraph.undecided_div_beats_bstar",
+    ]),
 ]
 
 HEADER = """module
@@ -2512,6 +2535,7 @@ def commands():
             "SKJA cast and fixed-point rules",
             "Pomagma source rule coverage",
             "Quoted guards and completed closures",
+            "Enumerative synthesis speedup from E-graphs",
         }
         if ascii_top:
             yield 'section\nlocal notation "TOP" => Top.top\n'
