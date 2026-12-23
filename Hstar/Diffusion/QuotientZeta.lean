@@ -34,9 +34,11 @@ Main results:
      `betaCritHstar = ⨆ n : ℕ, Real.log (cumClassCount n) / ((n + Term.pair.leafCount : ℕ) : ℝ)`.
    - Exact exponential upper bound for all `n : ℕ`:
      `(cumClassCount n : ℝ) ≤ Real.exp (betaCritHstar * ((n + Term.pair.leafCount : ℕ) : ℝ))`.
-   - **At-most-simple-pole singularity bound:** For all `β > betaCritHstar`,
-     `quotientZeta β ≤ Real.exp (betaCritHstar * Term.pair.leafCount) / (1 - Real.exp (-(β - betaCritHstar)))`
-     and `quotientZeta β ≤ Real.exp (betaCritHstar * Term.pair.leafCount) * (1 / (β - betaCritHstar) + 1)`.
+4. **Convergence at the critical exponent:** The fixed-cost pairing
+   injection bounds the square of the partition sum by a constant times
+   the partition sum. Finite partial sums inherit the resulting bound at
+   the critical exponent by continuity. The normalized cumulative class
+   count tends to zero there, ruling out a pure exponential growth band.
 -/
 
 @[expose] public section
@@ -405,40 +407,47 @@ theorem pairBehavior_injective :
   obtain ⟨h1, h2⟩ := pairBehavior_inj hEq
   exact Prod.ext h1 h2
 
+/-- Church pairing on represented behaviors. -/
+private noncomputable def pairRepresented (p : RepresentedBehavior × RepresentedBehavior) :
+    RepresentedBehavior :=
+  ⟨pairBehavior p.1.1 p.2.1,
+    ⟨.app (.app .pair (minRep p.1)) (minRep p.2), by
+      change CombinatoryAlgebra.app (CombinatoryAlgebra.app (Algebra.denote .pair)
+        (Algebra.denote (minRep p.1))) (Algebra.denote (minRep p.2)) = _
+      rw [minRep_denote, minRep_denote]; rfl⟩⟩
+
+private theorem pairRepresented_injective : Function.Injective pairRepresented := by
+  rintro ⟨c₁, c₂⟩ ⟨d₁, d₂⟩ hEq
+  have hpair : pairBehavior c₁.1 c₂.1 = pairBehavior d₁.1 d₂.1 := congrArg Subtype.val hEq
+  obtain ⟨h1, h2⟩ := pairBehavior_inj hpair
+  exact Prod.ext (Subtype.ext h1) (Subtype.ext h2)
+
+private theorem minLeafCount_pairRepresented_le (p : RepresentedBehavior × RepresentedBehavior) :
+    minLeafCount (pairRepresented p).1 ≤
+      minLeafCount p.1.1 + minLeafCount p.2.1 + Term.pair.leafCount := by
+  have hden : (Algebra.denote (.app (.app .pair (minRep p.1)) (minRep p.2)) : Observation.Behavior) =
+      (pairRepresented p).1 := by
+    change CombinatoryAlgebra.app (CombinatoryAlgebra.app (Algebra.denote .pair)
+      (Algebra.denote (minRep p.1))) (Algebra.denote (minRep p.2)) = _
+    rw [minRep_denote, minRep_denote]; rfl
+  refine (minLeafCount_le hden).trans ?_
+  simp only [Term.leafCount_app, minRep_leafCount]
+  omega
+
 /-- **Supermultiplicativity of cumulative class counts:**
-Church pairing injects `cumClassFinset n₁ × cumClassFinset n₂` into
-`cumClassFinset (n₁ + n₂ + Term.pair.leafCount)`. -/
+Church pairing injects the product of two complexity balls into the ball
+whose radius is the sum of the input radii plus the pairing cost. -/
 theorem cumClassCount_supermultiplicative (n₁ n₂ : ℕ) :
     cumClassCount n₁ * cumClassCount n₂ ≤ cumClassCount (n₁ + n₂ + Term.pair.leafCount) := by
-  classical
-  let f : RepresentedBehavior × RepresentedBehavior → RepresentedBehavior :=
-    fun p =>
-      ⟨pairBehavior p.1.1 p.2.1,
-        ⟨.app (.app .pair (minRep p.1)) (minRep p.2), by
-          change CombinatoryAlgebra.app (CombinatoryAlgebra.app (Algebra.denote .pair)
-            (Algebra.denote (minRep p.1))) (Algebra.denote (minRep p.2)) = _
-          rw [minRep_denote, minRep_denote]; rfl⟩⟩
-  have hfinj : Function.Injective f := by
-    rintro ⟨c₁, c₂⟩ ⟨d₁, d₂⟩ hEq
-    have hpair : pairBehavior c₁.1 c₂.1 = pairBehavior d₁.1 d₂.1 := congrArg Subtype.val hEq
-    obtain ⟨h1, h2⟩ := pairBehavior_inj hpair
-    exact Prod.ext (Subtype.ext h1) (Subtype.ext h2)
   have hmem : ∀ p ∈ cumClassFinset n₁ ×ˢ cumClassFinset n₂,
-      f p ∈ cumClassFinset (n₁ + n₂ + Term.pair.leafCount) := by
-    rintro ⟨c₁, c₂⟩ hp
-    rcases Finset.mem_product.mp hp with ⟨h1, h2⟩
-    have hm1 : minLeafCount c₁.1 ≤ n₁ := mem_cumClassFinset_iff.mp h1
-    have hm2 : minLeafCount c₂.1 ≤ n₂ := mem_cumClassFinset_iff.mp h2
-    rw [mem_cumClassFinset_iff]
-    have hden : (Algebra.denote (.app (.app .pair (minRep c₁)) (minRep c₂)) : Observation.Behavior) =
-        pairBehavior c₁.1 c₂.1 := by
-      change CombinatoryAlgebra.app (CombinatoryAlgebra.app (Algebra.denote .pair)
-        (Algebra.denote (minRep c₁))) (Algebra.denote (minRep c₂)) = _
-      rw [minRep_denote, minRep_denote]; rfl
-    refine (minLeafCount_le hden).trans ?_
-    simp only [Term.leafCount_app, minRep_leafCount]
-    omega
-  have hcard := Finset.card_le_card_of_injOn f hmem (fun _ _ _ _ h => hfinj h)
+      pairRepresented p ∈ cumClassFinset (n₁ + n₂ + Term.pair.leafCount) := by
+    intro p hp
+    obtain ⟨h1, h2⟩ := Finset.mem_product.mp hp
+    exact mem_cumClassFinset_iff.mpr
+      ((minLeafCount_pairRepresented_le p).trans
+        (Nat.add_le_add_right (Nat.add_le_add (mem_cumClassFinset_iff.mp h1)
+          (mem_cumClassFinset_iff.mp h2)) _))
+  have hcard := Finset.card_le_card_of_injOn pairRepresented hmem pairRepresented_injective.injOn
   simpa [cumClassCount, Finset.card_product] using hcard
 
 /-! ### 4. Fekete's lemma, exact entropy limit, and singularity upper bound -/
@@ -749,6 +758,74 @@ theorem tendsto_cumClassCount_exp_neg_of_summable {β : ℝ} (hβ : 0 < β)
   · intro c hc
     simp [f, hc]
 
+/-- Injective Church pairing gives a uniform bound on the quotient series
+throughout the region of summability. -/
+theorem quotientZeta_le_exp_pair_of_summable {β : ℝ} (hβ : 0 ≤ β)
+    (hs : Summable (quotientZetaTerm β)) :
+    quotientZeta β ≤ Real.exp (β * (Term.pair.leafCount : ℝ)) := by
+  let f := quotientZetaTerm β
+  let p : ℝ := Term.pair.leafCount
+  let F (q : RepresentedBehavior × RepresentedBehavior) := f q.1 * f q.2
+  have hF : Summable F := by
+    refine (summable_prod_of_nonneg (f := F) (fun q =>
+      mul_nonneg (quotientZetaTerm_nonneg β q.1) (quotientZetaTerm_nonneg β q.2))).mpr ⟨?_, ?_⟩
+    · exact fun c => hs.mul_left (f c)
+    · simpa only [F, tsum_mul_left] using hs.mul_right (∑' c, f c)
+  have hpair := hs.comp_injective pairRepresented_injective
+  have hle (q : RepresentedBehavior × RepresentedBehavior) :
+      Real.exp (-β * p) * F q ≤ f (pairRepresented q) := by
+    dsimp only [F, f, quotientZetaTerm, p]
+    simp only [← Real.exp_add]
+    apply Real.exp_le_exp.mpr
+    have hsize : (minLeafCount (pairRepresented q).1 : ℝ) ≤
+        (minLeafCount q.1.1 : ℝ) + (minLeafCount q.2.1 : ℝ) + (Term.pair.leafCount : ℝ) := by
+      exact_mod_cast minLeafCount_pairRepresented_le q
+    linarith only [mul_le_mul_of_nonpos_left hsize (neg_nonpos.mpr hβ)]
+  have hmul := (hF.mul_left (Real.exp (-β * p))).tsum_le_tsum hle hpair
+  rw [tsum_mul_left, ← hs.tsum_mul_tsum hs hF] at hmul
+  have hinj := Summable.tsum_le_tsum_of_inj pairRepresented pairRepresented_injective
+    (fun c _ => quotientZetaTerm_nonneg β c) (fun _ => le_rfl) hpair hs
+  have hquad := hmul.trans hinj
+  have hpos : 0 < quotientZeta β := by
+    let c : RepresentedBehavior := ⟨Algebra.denote .k, ⟨.k, rfl⟩⟩
+    exact (quotientZetaTerm_pos β c).trans_le (hs.le_tsum c fun a _ => quotientZetaTerm_nonneg β a)
+  change Real.exp (-β * p) * (quotientZeta β * quotientZeta β) ≤ quotientZeta β at hquad
+  have hcancel : Real.exp (-β * p) * quotientZeta β ≤ 1 := by
+    by_contra! h
+    have hstrict := mul_lt_mul_of_pos_right h hpos
+    rw [one_mul, mul_assoc] at hstrict
+    exact hstrict.not_ge hquad
+  have hmult := mul_le_mul_of_nonneg_left hcancel (Real.exp_pos (β * p)).le
+  rw [← mul_assoc, ← Real.exp_add, show β * p + -β * p = 0 by ring,
+    Real.exp_zero, one_mul, mul_one] at hmult
+  exact hmult
+
+/-- The semantic quotient series converges at its critical exponent. -/
+theorem summable_quotientZetaTerm_critical : Summable (quotientZetaTerm betaCritHstar) := by
+  apply summable_of_sum_le (c := Real.exp (betaCritHstar * (Term.pair.leafCount : ℝ)))
+    (quotientZetaTerm_nonneg _)
+  intro s
+  let β := betaCritHstar
+  have hs : Continuous (fun t : ℝ => ∑ c ∈ s, quotientZetaTerm t c) :=
+    continuous_finsetSum _ fun c _ =>
+      Real.continuous_exp.comp (continuous_neg.mul continuous_const)
+  have hb : Continuous (fun t : ℝ => Real.exp (t * (Term.pair.leafCount : ℝ))) :=
+    Real.continuous_exp.comp (continuous_id.mul continuous_const)
+  let _ : (𝓝[Set.Ioi β] β).NeBot := nhdsWithin_Ioi_neBot le_rfl
+  have hm : ∀ᶠ t in 𝓝[Set.Ioi β] β, t ∈ Set.Ioi β := self_mem_nhdsWithin
+  refine le_of_tendsto_of_tendsto hs.continuousAt.continuousWithinAt
+    hb.continuousAt.continuousWithinAt (hm.mono fun t ht => ?_)
+  have ht' : β < t := ht
+  have htSum := summable_quotientZetaTerm_of_gt ht'
+  exact (htSum.sum_le_tsum s fun c _ => quotientZetaTerm_nonneg t c).trans
+    (quotientZeta_le_exp_pair_of_summable (betaCritHstar_pos.le.trans ht'.le) htSum)
+
+/-- The normalized cumulative class count vanishes at the critical exponent. -/
+theorem tendsto_cumClassCount_exp_neg_critical :
+    Tendsto (fun n : ℕ => (cumClassCount n : ℝ) * Real.exp (-betaCritHstar * (n : ℝ)))
+      atTop (𝓝 0) :=
+  tendsto_cumClassCount_exp_neg_of_summable betaCritHstar_pos summable_quotientZetaTerm_critical
+
 /-- A uniform positive lower prefactor at the critical exponent implies
 boundary divergence. -/
 theorem not_summable_quotientZetaTerm_critical_of_lower {a : ℝ} (ha : 0 < a)
@@ -762,6 +839,36 @@ theorem not_summable_quotientZetaTerm_critical_of_lower {a : ℝ} (ha : 0 < a)
       Real.exp_zero, mul_one] at hm
     exact hm)
   exact ha.not_ge hle
+
+/-- The two-sided pure exponential envelope cannot hold for the semantic
+quotient. Its exponent would have to be at least the entropy limit by the
+upper estimate, contradicting the vanishing critical prefactor. -/
+theorem not_eventually_cumClassCount_exp_band {b lo hi : ℝ}
+    (hb : 1 < b) (hlo : 0 < lo) (hhi : 0 < hi) :
+    ¬ (∀ᶠ n : ℕ in atTop,
+      lo * b ^ n ≤ (cumClassCount n : ℝ) ∧ (cumClassCount n : ℝ) ≤ hi * b ^ n) := by
+  intro hband
+  have hb0 : 0 < b := zero_lt_one.trans hb
+  have hlog : Tendsto (fun n : ℕ => Real.log hi / (n : ℝ) + Real.log b) atTop
+      (𝓝 (Real.log b)) := by
+    simpa only [zero_add] using
+      (tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop).add
+        (tendsto_const_nhds (x := Real.log b) (f := atTop))
+  have hrate : betaCritHstar ≤ Real.log b := by
+    refine le_of_tendsto_of_tendsto tendsto_log_cumClassCount_div hlog ?_
+    filter_upwards [hband, eventually_ge_atTop 1] with n hn h1
+    have hn0 : 0 < (n : ℝ) := by exact_mod_cast (Nat.zero_lt_of_lt h1)
+    have hq0 : 0 < (cumClassCount n : ℝ) := by exact_mod_cast cumClassCount_pos h1
+    have hle := Real.log_le_log hq0 hn.2
+    rw [Real.log_mul hhi.ne' (pow_pos hb0 _).ne', Real.log_pow] at hle
+    apply (div_le_iff₀ hn0).mpr
+    convert hle using 1
+    rw [add_mul, div_mul_cancel₀ _ hn0.ne', mul_comm (Real.log b)]
+  apply not_summable_quotientZetaTerm_critical_of_lower hlo _ summable_quotientZetaTerm_critical
+  filter_upwards [hband] with n hn
+  refine (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr
+    (mul_le_mul_of_nonneg_right hrate (Nat.cast_nonneg _))) hlo.le).trans ?_
+  simpa only [mul_comm (Real.log b) (n : ℝ), Real.exp_nat_mul, Real.exp_log hb0] using hn.1
 
 /-- Exact exponential upper bound for every `n : ℕ`:
 `cumClassCount n ≤ exp (betaCritHstar * (n + Term.pair.leafCount))`. -/

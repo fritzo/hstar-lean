@@ -2607,6 +2607,21 @@ info: 'Hstar.ReversibleChain.fixedSecond_redraw_vs_coordinate_hitting' depends o
 /-! ## Hstar.Diffusion.QuotientZeta -/
 
 /--
+info: @Hstar.Diffusion.not_eventually_cumClassCount_exp_band : ∀ {b lo hi : ℝ},
+  1 < b →
+    0 < lo →
+      0 < hi →
+        ¬∀ᶠ (n : ℕ) in Filter.atTop,
+            lo * b ^ n ≤ ↑(Hstar.Diffusion.cumClassCount n) ∧ ↑(Hstar.Diffusion.cumClassCount n) ≤ hi * b ^ n
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.not_eventually_cumClassCount_exp_band
+/--
+info: 'Hstar.Diffusion.not_eventually_cumClassCount_exp_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.not_eventually_cumClassCount_exp_band
+/--
 info: @Hstar.Diffusion.not_summable_quotientZetaTerm_critical_of_lower : ∀ {a : ℝ},
   0 < a →
     (∀ᶠ (n : ℕ) in Filter.atTop,
@@ -2622,6 +2637,28 @@ info: 'Hstar.Diffusion.not_summable_quotientZetaTerm_critical_of_lower' depends 
 -/
 #guard_msgs in
 #print axioms Hstar.Diffusion.not_summable_quotientZetaTerm_critical_of_lower
+/--
+info: Hstar.Diffusion.summable_quotientZetaTerm_critical : Summable
+  (Hstar.Diffusion.quotientZetaTerm Hstar.Diffusion.betaCritHstar)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.summable_quotientZetaTerm_critical
+/--
+info: 'Hstar.Diffusion.summable_quotientZetaTerm_critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.summable_quotientZetaTerm_critical
+/--
+info: Hstar.Diffusion.tendsto_cumClassCount_exp_neg_critical : Filter.Tendsto
+  (fun n => ↑(Hstar.Diffusion.cumClassCount n) * Real.exp (-Hstar.Diffusion.betaCritHstar * ↑n)) Filter.atTop (nhds 0)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.tendsto_cumClassCount_exp_neg_critical
+/--
+info: 'Hstar.Diffusion.tendsto_cumClassCount_exp_neg_critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.tendsto_cumClassCount_exp_neg_critical
 /--
 info: @Hstar.Diffusion.tendsto_cumClassCount_exp_neg_of_summable : ∀ {β : ℝ},
   0 < β →

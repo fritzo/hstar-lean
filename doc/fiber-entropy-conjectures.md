@@ -301,25 +301,24 @@ the number of class-exiting single-leaf edits out of $2 L(t)$.
      and the exact supremum identity
      $$\beta_c^{\mathcal{H}^*} = \sup_{n \in \mathbb{N}} \frac{\ln \mathrm{cumClassCount}(n)}{n + c_0}$$
      (`betaCritHstar_eq_iSup_log_cumClassCount`).
-   - **Exact exponential upper bound and at-most-simple-pole singularity bound:**
-     For every $n \in \mathbb{N}$,
-     $\mathrm{cumClassCount}(n) \le e^{\beta_c^{\mathcal{H}^*}(n + c_0)}$
-     (`cumClassCount_le_exp_betaCritHstar`). Consequently, for every
-     $\beta > \beta_c^{\mathcal{H}^*}$,
-     $$\zeta_{\mathcal{H}^*}(\beta) \;\le\; \frac{e^{\beta_c^{\mathcal{H}^*} c_0}}{1 - e^{-(\beta - \beta_c^{\mathcal{H}^*})}} \;\le\; e^{\beta_c^{\mathcal{H}^*} c_0}\!\left(\frac{1}{\beta - \beta_c^{\mathcal{H}^*}} + 1\right)$$
-     (`quotientZeta_le_geometric`, `quotientZeta_le_simple_pole`). Thus the
-     singularity at $\beta_c^{\mathcal{H}^*}$ is **at most a simple pole**
-     (super-polar growth is ruled out).
+   - **Critical convergence:** Write \(p=L(\mathrm{pair})\) for the
+     leaf count of the pairing combinator. Pairing all ordered pairs of
+     represented behaviors injectively gives
+     \[
+       e^{-\beta p}\zeta_{\mathcal H^*}(\beta)^2 \le
+       \zeta_{\mathcal H^*}(\beta)
+     \]
+     whenever the series is summable and \(\beta\ge0\). Its positive sum is
+     therefore at most \(e^{\beta p}\)
+     (**quotientZeta_le_exp_pair_of_summable**). Finite partial sums obey
+     this upper bound at the boundary by continuity, so the series converges
+     there (**summable_quotientZetaTerm_critical**). The ratio of cumulative
+     count to its critical exponential tends to zero
+     (**tendsto_cumClassCount_exp_neg_critical**).
 
-**Still open:**
-
-1. At the exact critical boundary $\beta = \beta_c^{\mathcal{H}^*}$, does
-   $\zeta_{\mathcal{H}^*}(\beta_c^{\mathcal{H}^*})$ diverge (e.g. a simple
-   pole or logarithmic divergence) or remain finite with a branch-point
-   singularity (as with $Z_{\text{raw}}$ at $4a\ell = 1$)?
-2. Is the semantic entropy rate $\beta_c^{\mathcal{H}^*}$ a computable real
-   (e.g., determined by a decidable normal-form / forbidden-redex skeleton),
-   or is it non-computable due to the $\Pi^0_2$-completeness of $\mathcal{H}^*$?
+**Still open:** Is the semantic entropy rate \(\beta_c^{\mathcal H^*}\) a
+computable real? The boundary proof also leaves open the finer asymptotic
+shape of the vanishing prefactor.
 
 ### Conjecture C4: Non-backtracking walks and compression-oracle refresh (`NonBacktracking.lean`, `NonBacktrackingRefresh.lean`)
 

@@ -102,7 +102,7 @@ and the main constructions for Conjectures C1--C4 (`LevinCoding.lean`,
 [fiber-entropy-conjectures.md](fiber-entropy-conjectures.md). Remaining open
 questions: exact minimal-leafCount multiplicity growth and uniform upper bounds
 on $R(c)$ (C1); subcritical term-clock gap ($4a\ell < 1$) and general
-minimal-term sensitivity floor (C2); boundary divergence and computability of
+minimal-term sensitivity floor (C2); computability of
 $\beta_c^{\mathcal{H}^*}$ (C3); and conditions for global spectral-gap or
 mixing-time improvement on irregular weighted quotients, including the
 effect of hubs, dangling trees and residual reversals on eigenmodes (C4).

@@ -1211,6 +1211,19 @@ info: 'Hstar.EGraph.Horn.History.upper' depends on axioms: [propext, Classical.c
 /-! ## Hstar.EGraph.DivObstruction -/
 
 /--
+info: @Hstar.EGraph.delayWrapper_absorbed_by_join : ∀ {t x : Hstar.Term},
+  (Hstar.EGraph.denoteTerm t = ⊥ ∨ ∃ m, Hstar.EGraph.denoteTerm t = Hstar.PartrecCompiler.num m) →
+    Hstar.EGraph.denoteTerm ((Hstar.Term.j.app ((Hstar.EGraph.delayWrapper t).app x)).app (Hstar.Term.k.app x)) =
+      Hstar.EGraph.denoteTerm ((Hstar.Term.j.app x).app (Hstar.Term.k.app x))
+-/
+#guard_msgs in
+#check @Hstar.EGraph.delayWrapper_absorbed_by_join
+/--
+info: 'Hstar.EGraph.delayWrapper_absorbed_by_join' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.delayWrapper_absorbed_by_join
+/--
 info: @Hstar.EGraph.div_shell_exp_separation : ∀ {m : ℕ} (G : Hstar.EGraph.FiniteEGraph m) (d_N : ℕ),
   ∃ d S,
     Hstar.EGraph.denoteTerm d = Hstar.Observation.Behavior.div ∧
@@ -1320,6 +1333,45 @@ info: 'Hstar.EGraph.re_bottom_exponential_separation' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms Hstar.EGraph.re_bottom_exponential_separation
+/--
+info: Hstar.EGraph.re_div_exponential_separation : ∀ (Eqv : Hstar.Term → Hstar.Term → Prop),
+  (∀ {t u : Hstar.Term}, Eqv t u → Hstar.EGraph.denoteTerm t = Hstar.EGraph.denoteTerm u) →
+    (REPred fun n =>
+        ∃ t u, Nat.pair (Hstar.PartrecCompiler.encodeTerm t) (Hstar.PartrecCompiler.encodeTerm u) = n ∧ Eqv t u) →
+      ∃ A B,
+        0 < A ∧
+          ∀ (n : ℕ),
+            ∃ xs,
+              (∀ (i : Fin n → Bool),
+                  Hstar.EGraph.denoteTerm (Hstar.Term.div.app (xs i)) = ⊥ ∧
+                    (Hstar.Term.div.app (xs i)).leafCount ≤ B + A * n) ∧
+                ∀ (i j : Fin n → Bool), i ≠ j → ¬Eqv (Hstar.Term.div.app (xs i)) (Hstar.Term.div.app (xs j))
+-/
+#guard_msgs in
+#check @Hstar.EGraph.re_div_exponential_separation
+/--
+info: 'Hstar.EGraph.re_div_exponential_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.re_div_exponential_separation
+/--
+info: Hstar.EGraph.re_identity_delayIterates : ∀ (Eqv : Hstar.Term → Hstar.Term → Prop),
+  (∀ {t u : Hstar.Term}, Eqv t u → Hstar.EGraph.denoteTerm t = Hstar.EGraph.denoteTerm u) →
+    (REPred fun n =>
+        ∃ t u, Nat.pair (Hstar.PartrecCompiler.encodeTerm t) (Hstar.PartrecCompiler.encodeTerm u) = n ∧ Eqv t u) →
+      ∃ t,
+        Hstar.EGraph.denoteTerm t = ⊥ ∧
+          (∀ (n : ℕ),
+              Hstar.EGraph.denoteTerm (Hstar.EGraph.delayIterate t n) = Hstar.EGraph.denoteTerm Hstar.Term.identity) ∧
+            ∀ (i j : ℕ), i ≠ j → ¬Eqv (Hstar.EGraph.delayIterate t i) (Hstar.EGraph.delayIterate t j)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.re_identity_delayIterates
+/--
+info: 'Hstar.EGraph.re_identity_delayIterates' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.re_identity_delayIterates
 /--
 info: Hstar.EGraph.re_kb_bottom_ball_exponential : ∀ (R : Hstar.EGraph.SchematicSystem) {m : ℕ}
   (G : Hstar.EGraph.FiniteEGraph m),

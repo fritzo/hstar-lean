@@ -25,8 +25,8 @@ and only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`):
    ([HorizonSpeedup.lean](../Hstar/EGraph/HorizonSpeedup.lean)):
    Proves an $\Omega(d_1)$ (hence $\ge 2\times$) marginal speedup at horizon
    $C = d_1 + \Delta$ under exponential cumulative class growth and 10%
-   compaction, alongside the Catalan single-shell caveat linking the $\Omega(d)$
-   blowup to boundary divergence of `quotientZeta betaCritHstar`.
+   compaction. The actual quotient fails the pure exponential growth assumption,
+   as the critical-boundary result below shows.
 3. **`DIV(x)` exponential separation & halting-memorization obstruction**
    ([DivObstruction.lean](../Hstar/EGraph/DivObstruction.lean)):
    Proves an **unconditional** $\Omega(2^N)$ separation at linear complexity
@@ -104,8 +104,9 @@ In [Hstar/EGraph/HorizonSpeedup.lean](../Hstar/EGraph/HorizonSpeedup.lean):
 - **`rawShell_convolution_ratio_one` (Catalan caveat):**
   On Catalan-like tree counts (`rawShell`), single-shell convolution has exact
   ratio `1` rather than $\Omega(d)$, explaining why an $\Omega(d)$ single-shell
-  blowup on full shells is tied to boundary divergence of
-  `quotientZeta betaCritHstar` (Conjecture C3 in [todo.md](todo.md)).
+  blowup on full shells depends on stronger growth than the exponential
+  rate alone gives. The pure exponential band in the theorem fails for the
+  actual quotient. See the critical-boundary result below.
 
 ## Target 2: The `DIV(x)` halting-memorization lever
 
@@ -195,12 +196,27 @@ and J (join).
   those steps, every finite graph gives exactly the semantic class count at
   every horizon.
 
-The divergent-gate theorem is a separation inside one semantic class. The
-explicit lower growth base is 2 raised to the reciprocal of the bit encoding
-stride. A strict increase above the whole quotient's exponential base for
-every sound recursively enumerable relation remains open, as does the
-exponential bound restricted to terms with literal outer DIV (the convergence
-tester). [Lean proofs](../Hstar/EGraph/DivObstruction.lean)
+- **Hstar.EGraph.re_div_exponential_separation** strengthens the bottom
+  separation to literal applications of DIV. A shared controller searches for
+  an equated pair of words of the same length and returns the number for its
+  first word. Each candidate converges exactly if the controller returns that
+  candidate's word. The recursion theorem supplies a controller that searches
+  for collisions involving itself. Any collision would force unequal
+  denotations of the equated terms. The controller therefore diverges, and
+  every length contributes exponentially many unmerged DIV terms at linear
+  leaf count.
+- **Hstar.EGraph.re_identity_delayIterates** gives one wrapper with behavior
+  identity whose iterates from the identity remain pairwise unmerged. In the
+  converging branch it joins a payload with the constant function returning
+  that payload. Applying the resulting term to bottom repeatedly and then to
+  top measures the number of iterations. Independent wrapping has an
+  additional obstacle. **Hstar.EGraph.delayWrapper_absorbed_by_join** shows
+  that a wrapped payload is redundant if the join already contains its
+  constant-function delay, in both branches of the controller.
+
+These are separations inside a single behavior. A strict increase above the
+whole quotient's exponential base for every sound recursively enumerable
+relation remains open. [Lean proofs](../Hstar/EGraph/DivObstruction.lean)
 
 ### Past the covered horizon
 
@@ -230,24 +246,19 @@ along arbitrarily large horizons. The result covers k = 0 and all fixed positive
 k. A uniform factor when both graph horizons grow together, or when k grows
 proportionally to C, remains open. [Lean proof](../Hstar/EGraph/KBEntropyGap.lean)
 
-**Hstar.Diffusion.tendsto_cumClassCount_exp_neg_of_summable** proves that
-summability at any positive exponent forces the cumulative class count divided
-by the corresponding exponential to tend to zero.
-**Hstar.Diffusion.not_summable_quotientZetaTerm_critical_of_lower** therefore
-shows that an eventual positive constant lower prefactor at the critical exponent
-would imply divergence there. More generally, let \(q(n)\) count the
-behaviors of minimum leaf count exactly \(n\), and let \(Q(n)\) count those of
-minimum leaf count at most \(n\). For a positive exponent \(\beta\), summing
-nonnegative terms in either order gives
-\[
-\sum_{n\ge0} Q(n)e^{-\beta n}
-  = \frac{1}{1-e^{-\beta}}\sum_{n\ge0}q(n)e^{-\beta n}.
-\]
-Thus, if the normalized cumulative count at the critical exponent is bounded
-above and below by positive multiples of \(n^{-\alpha}\) for all sufficiently
-large \(n\), the boundary series converges exactly when \(\alpha>1\).
-The boundary behavior of the actual semantic quotient remains open.
-[Lean proofs for the normalized limit and lower-prefactor criterion](../Hstar/Diffusion/QuotientZeta.lean)
+**Hstar.Diffusion.summable_quotientZetaTerm_critical** proves convergence
+at the critical exponent. Let \(p\) denote the leaf count of the Church pairing
+combinator. Pairing injects all ordered behavior pairs into the quotient and
+adds at most \(p\) leaves. For each summable exponent \(\beta\ge0\), this gives
+\(e^{-\beta p}\zeta(\beta)^2\le\zeta(\beta)\), where \(\zeta\) denotes the
+quotient series. Thus \(\zeta(\beta)\le e^{\beta p}\). Continuity gives the
+same bound for every finite partial sum at the critical exponent.
+
+**Hstar.Diffusion.not_eventually_cumClassCount_exp_band** rules out the
+two-sided pure exponential assumption of the original horizon theorem for
+the actual quotient. The normalized count tends to zero at criticality. The
+fixed-overshoot result above uses the exponential upper bound alone.
+[Lean proofs](../Hstar/Diffusion/QuotientZeta.lean)
 
 ### Break-even query volume
 

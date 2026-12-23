@@ -583,9 +583,10 @@ private theorem computable_encodeBitTerm :
 
 set_option maxHeartbeats 800000 in
 -- Elaboration of the encoded search composes several primitive recursive maps.
-private theorem rePred_exists_encoded {α β : Type} [Denumerable α]
+private theorem partrec_find_witness {α β : Type} [Denumerable α]
     [Primcodable β] [Inhabited β] {p : α × β → Prop} (hp : REPred p) :
-    REPred fun a => ∃ b, p (a, b) := by
+    ∃ f : α →. β, Partrec f ∧
+      (∀ a b, b ∈ f a → p (a, b)) ∧ (∀ a, (f a).Dom ↔ ∃ b, p (a, b)) := by
   let witness (n : ℕ) : β := (Encodable.decode n).getD default
   have hw : Computable witness := Computable.option_getD Computable.decode (Computable.const _)
   have hs : ∀ b, witness (Encodable.encode b) = b := by
@@ -601,29 +602,43 @@ private theorem rePred_exists_encoded {α β : Type} [Denumerable α]
     exact (hpred.map (Computable.const 0).to₂).of_eq fun n => Part.ext fun k => by
       simp [Part.mem_map_iff, Part.mem_assert_iff, eq_comm]
   obtain ⟨code, hcode⟩ := Nat.Partrec.Code.exists_code.mp hsearch
-  let test (a : α) (n : ℕ) :=
+  let evalTest (a : α) (n : ℕ) :=
     code.evaln n.unpair.1 (Nat.pair (Encodable.encode a) n.unpair.2)
-  have htest : Computable₂ test :=
+  have hevalTest : Computable₂ evalTest :=
     Nat.Partrec.Code.primrec_evaln.to_comp.comp
       ((((Primrec.fst.comp Primrec.unpair).to_comp.comp Computable.snd).pair
         (Computable.const code)).pair
         (Primrec₂.natPair.to_comp.comp (Computable.encode.comp Computable.fst)
           ((Primrec.snd.comp Primrec.unpair).to_comp.comp Computable.snd)))
-  refine (Partrec.rfindOpt htest).dom_re.of_eq fun a => ?_
-  rw [Nat.rfindOpt_dom]
-  constructor
-  · rintro ⟨n, v, hv⟩
+  let test (a : α) (n : ℕ) := (evalTest a n).map fun _ => witness n.unpair.2
+  have htest : Computable₂ test :=
+    Computable.option_map hevalTest ((hw.comp
+      ((Primrec.snd.comp Primrec.unpair).to_comp.comp Computable.snd)).comp Computable.fst).to₂
+  let f (a : α) := Nat.rfindOpt (test a)
+  have hsound (a : α) (b : β) (hb : b ∈ f a) : p (a, b) := by
+    obtain ⟨n, hn⟩ := Nat.rfindOpt_spec hb
+    obtain ⟨v, hv, rfl⟩ := Option.mem_map.mp hn
     change v ∈ code.evaln n.unpair.1 (Nat.pair (Encodable.encode a) n.unpair.2) at hv
     have he := Nat.Partrec.Code.evaln_sound hv
     rw [hcode] at he
     obtain ⟨hp', _⟩ := Part.mem_assert_iff.mp he
-    exact ⟨witness n.unpair.2, by simpa [pred] using hp'⟩
+    simpa [pred] using hp'
+  refine ⟨f, Partrec.rfindOpt htest, hsound, fun a => ⟨?_, ?_⟩⟩
+  · intro hd
+    exact ⟨(f a).get hd, hsound _ _ (Part.get_mem hd)⟩
   · rintro ⟨b, hb⟩
     have he : 0 ∈ code.eval (Nat.pair (Encodable.encode a) (Encodable.encode b)) := by
       rw [hcode]
       exact Part.mem_assert_iff.mpr ⟨by simpa [pred, hs] using hb, Part.mem_some_iff.mpr rfl⟩
     obtain ⟨k, hk⟩ := Nat.Partrec.Code.evaln_complete.mp he
-    exact ⟨Nat.pair k (Encodable.encode b), 0, by simpa [test] using hk⟩
+    refine Nat.rfindOpt_dom.mpr ⟨Nat.pair k (Encodable.encode b), b, ?_⟩
+    exact Option.mem_map.mpr ⟨0, by simpa [evalTest] using hk, by simp [hs]⟩
+
+private theorem rePred_exists_encoded {α β : Type} [Denumerable α]
+    [Primcodable β] [Inhabited β] {p : α × β → Prop} (hp : REPred p) :
+    REPred fun a => ∃ b, p (a, b) := by
+  obtain ⟨_, hf, _, hdom⟩ := partrec_find_witness hp
+  exact hf.dom_re.of_eq hdom
 
 private theorem rePred_encodedRel {α : Type} [Primcodable α] {Eqv : Term → Term → Prop}
     (hre : REPred fun n : ℕ =>
@@ -771,6 +786,390 @@ theorem re_kb_bottom_ball_exponential (R : SchematicSystem) {m : ℕ} (G : Finit
   have hcard := Finset.card_le_card_of_injOn (s := (Finset.univ : Finset (Fin n → Bool)))
     nf (fun i _ => hmem i) hinj.injOn
   simpa [Fintype.card_bool, Fintype.card_fin] using hcard
+
+section DivDiagonal
+
+open Observation ClosedLambda
+open scoped Hstar.ClosedLambda
+
+private def wordValue : List Bool → ℕ
+  | [] => 0
+  | b :: bs => 2 * wordValue bs + b.toNat
+
+private theorem wordValue_inj_of_length {bs cs : List Bool}
+    (hlen : bs.length = cs.length) (heq : wordValue bs = wordValue cs) : bs = cs := by
+  induction bs generalizing cs with
+  | nil => simpa using hlen.symm
+  | cons b bs ih =>
+    cases cs with
+    | nil => simp at hlen
+    | cons c cs =>
+      have hl : bs.length = cs.length := Nat.succ.inj hlen
+      cases b <;> cases c <;> simp only [wordValue, Bool.toNat, Bool.cond_true, Bool.cond_false] at heq <;> try omega
+      · exact congrArg (List.cons false) (ih hl (by omega))
+      · exact congrArg (List.cons true) (ih hl (by omega))
+
+private noncomputable def digitBehavior (b : Bool) : Behavior :=
+  lam1 (cst addC ⋆ (cst addC ⋆ v0 ⋆ v0) ⋆ cst (num b.toNat))
+
+private theorem digitBehavior_num (b : Bool) (n : ℕ) :
+    Behavior.app (digitBehavior b) (num n) = num (2 * n + b.toNat) := by
+  unfold digitBehavior
+  rw [show Behavior.app (lam1 (cst addC ⋆ (cst addC ⋆ v0 ⋆ v0) ⋆ cst (num b.toNat)))
+      (num n) = Behavior.app (Behavior.app addC (Behavior.app (Behavior.app addC (num n)) (num n)))
+        (num b.toNat) by beta, add_num, add_num, two_mul]
+
+private noncomputable def wordTerm : List Bool → Term
+  | [] => .k
+  | b :: bs => .app (termOf (digitBehavior b)) (wordTerm bs)
+
+private theorem denote_wordTerm (bs : List Bool) :
+    denoteTerm (wordTerm bs) = num (wordValue bs) := by
+  induction bs with
+  | nil => rfl
+  | cons b bs ih =>
+    change Behavior.app (Algebra.denote (termOf (digitBehavior b))) (denoteTerm (wordTerm bs)) = _
+    rw [denote_termOf, ih, digitBehavior_num]
+    rfl
+
+private theorem wordTerm_leafCount_le (bs : List Bool) :
+    (wordTerm bs).leafCount ≤ 1 +
+      max (termOf (digitBehavior false)).leafCount (termOf (digitBehavior true)).leafCount * bs.length := by
+  induction bs with
+  | nil => decide
+  | cons b bs ih =>
+    have hb : (termOf (digitBehavior b)).leafCount ≤
+        max (termOf (digitBehavior false)).leafCount (termOf (digitBehavior true)).leafCount := by
+      cases b
+      · exact le_max_left _ _
+      · exact le_max_right _ _
+    simp only [wordTerm, Term.leafCount_app, List.length_cons, Nat.mul_succ]
+    omega
+
+private theorem computable_wordValue : Computable wordValue := by
+  let step (b : Bool) (n : ℕ) := 2 * n + b.toNat
+  have hb : Primrec Bool.toNat :=
+    (Primrec.cond Primrec.id (Primrec.const 1) (Primrec.const 0)).of_eq fun b => by cases b <;> rfl
+  have hstep : Primrec₂ (fun (_ : List Bool) (p : Bool × ℕ) => step p.1 p.2) :=
+    (Primrec.nat_add.comp (Primrec.nat_mul.comp (Primrec.const 2) Primrec.snd)
+      (hb.comp Primrec.fst)).comp Primrec.snd
+  refine (Primrec.list_foldr Primrec.id (Primrec.const 0) hstep).to_comp.of_eq fun bs => ?_
+  change bs.foldr step 0 = _
+  induction bs with
+  | nil => rfl
+  | cons b bs ih => rw [List.foldr_cons, ih]; rfl
+
+private theorem computable_encodeWordTerm : Computable (fun bs => encodeTerm (wordTerm bs)) := by
+  let digit (b : Bool) := encodeTerm (termOf (digitBehavior b))
+  let step (b : Bool) (n : ℕ) := Nat.pair (digit b) n + 3
+  have hd : Primrec digit :=
+    (Primrec.cond Primrec.id (Primrec.const (digit true)) (Primrec.const (digit false))).of_eq
+      fun b => by cases b <;> rfl
+  have hstep : Primrec₂ (fun (_ : List Bool) (p : Bool × ℕ) => step p.1 p.2) :=
+    (primrec_encodeApp.comp (hd.comp Primrec.fst) Primrec.snd).comp Primrec.snd
+  refine (Primrec.list_foldr Primrec.id (Primrec.const (encodeTerm .k)) hstep).to_comp.of_eq fun bs => ?_
+  change bs.foldr step (encodeTerm .k) = _
+  induction bs with
+  | nil => rfl
+  | cons b bs ih => rw [List.foldr_cons, ih]; rfl
+
+private def acceptEqual (n : ℕ) : Part ℕ :=
+  if n.unpair.1 = n.unpair.2 then Part.some 0 else Part.none
+
+private theorem partrec_acceptEqual : Nat.Partrec acceptEqual := by
+  apply Partrec.nat_iff.mp
+  exact Partrec.cond
+    ((Primrec.eq.comp Primrec.fst Primrec.snd).decide.comp Primrec.unpair).to_comp
+    (Decidable.Partrec.const' (Part.some 0)) Partrec.none |>.of_eq fun n => by
+      simp [acceptEqual]
+
+private noncomputable def selectWord (test : Behavior) : Behavior :=
+  lam2 (cst force ⋆ v1 ⋆ (cst (lam3 (v2 ⋆ (cst pairC ⋆ v0 ⋆ v1))) ⋆ cst test ⋆ v0))
+
+private theorem selectWord_spec {code : Nat.Partrec.Code} (hcode : code.eval = acceptEqual)
+    (p : Part ℕ) (n : ℕ) :
+    Behavior.app (Behavior.app (selectWord (compile code)) (natCode.val p)) (num n) =
+      natCode.val (p.bind (fun m => if m = n then Part.some 0 else Part.none)) := by
+  have hapo (t x : Behavior) :
+      Behavior.app (Behavior.app (selectWord (compile code)) t) x =
+        Behavior.app (Behavior.app force t)
+          (Behavior.app (Behavior.app (lam3 (v2 ⋆ (cst pairC ⋆ v0 ⋆ v1))) (compile code)) x) := by
+    unfold selectWord; beta
+  rw [hapo]
+  apply force_val
+  intro m
+  have hb : Behavior.app
+      (Behavior.app (Behavior.app (lam3 (v2 ⋆ (cst pairC ⋆ v0 ⋆ v1))) (compile code)) (num n))
+      (num m) = Behavior.app (compile code) (Behavior.app (Behavior.app pairC (num m)) (num n)) := by beta
+  rw [hb, pair_num, compile_spec, hcode]
+  simp [acceptEqual]
+
+open Classical in
+private theorem div_natCode_val (p : Part ℕ) :
+    Behavior.app Behavior.div (natCode.val p) = if p.Dom then Top.top else ⊥ := by
+  classical
+  by_cases hp : p.Dom
+  · rw [ite_eq_left hp]
+    have hc : Observation.Converges (Observation.Code.ofTerm (numTerm (p.get hp))) := by
+      rw [Behavior.converges_iff_ne_bot, ← Behavior.denote_eq, denote_numTerm]
+      have hval : natCode.val p = num (p.get hp) := natCode.val_of_mem (Part.get_mem hp)
+      rw [← hval]
+      exact num_val_ne_bot hp
+    have hd := Behavior.sound (Observation.div_equiv_top hc)
+    rw [Behavior.divApply_eq, ← Behavior.denote_eq, denote_numTerm] at hd
+    rwa [natCode.val_of_mem (Part.get_mem hp)]
+  · rw [ite_eq_right hp, natCode.val_of_not_dom hp, Behavior.div_bot]
+
+/-- Every sound recursively enumerable relation leaves exponentially many
+unmerged literal applications of the convergence tester to divergent terms.
+The same closed selector and the same divergent computation work at every
+bit length. -/
+theorem re_div_exponential_separation (Eqv : Term → Term → Prop)
+    (hsound : ∀ {t u : Term}, Eqv t u → denoteTerm t = denoteTerm u)
+    (hre : REPred fun n : ℕ =>
+      ∃ t u : Term, Nat.pair (encodeTerm t) (encodeTerm u) = n ∧ Eqv t u) :
+    ∃ A B : ℕ, 0 < A ∧ ∀ n : ℕ, ∃ xs : (Fin n → Bool) → Term,
+      (∀ i, denoteTerm (.app .div (xs i)) = ⊥ ∧
+        (Term.app .div (xs i)).leafCount ≤ B + A * n) ∧
+      ∀ i j, i ≠ j → ¬ Eqv (.app .div (xs i)) (.app .div (xs j)) := by
+  classical
+  obtain ⟨U, hU⟩ := exists_universal
+  obtain ⟨code, hcode⟩ := Nat.Partrec.Code.exists_code.mp partrec_acceptEqual
+  let selector := termOf (selectWord (compile code))
+  let input (c : Nat.Partrec.Code) (bs : List Bool) :=
+    Term.app (.app selector (haltTerm U c)) (wordTerm bs)
+  let candidate (c : Nat.Partrec.Code) (bs : List Bool) := Term.app .div (input c bs)
+  let α := Nat.Partrec.Code × (List Bool × List Bool)
+  let collision (a : α) := a.2.1.length = a.2.2.length ∧ a.2.1 ≠ a.2.2 ∧
+      Eqv (candidate a.1 a.2.1) (candidate a.1 a.2.2)
+  have hdec : Computable fun a : α =>
+      decide (a.2.1.length = a.2.2.length ∧ a.2.1 ≠ a.2.2) :=
+    ((Primrec.eq.comp (Primrec.list_length.comp (Primrec.fst.comp Primrec.snd))
+      (Primrec.list_length.comp (Primrec.snd.comp Primrec.snd))).and
+        (Primrec.eq.comp (Primrec.fst.comp Primrec.snd) (Primrec.snd.comp Primrec.snd)).not).decide.to_comp
+  have hencode : Computable₂ fun c bs => encodeTerm (candidate c bs) :=
+    primrec_encodeApp.to_comp.comp (Computable.const _)
+      (primrec_encodeApp.to_comp.comp
+        (primrec_encodeApp.to_comp.comp (Computable.const _)
+          ((computable_haltTerm U).comp Computable.fst))
+        (computable_encodeWordTerm.comp Computable.snd))
+  have hcollision : REPred collision := by
+    have hf : Computable fun a : α => encodeTerm (candidate a.1 a.2.1) :=
+      hencode.comp Computable.fst (Computable.fst.comp Computable.snd)
+    have hg : Computable fun a : α => encodeTerm (candidate a.1 a.2.2) :=
+      hencode.comp Computable.fst (Computable.snd.comp Computable.snd)
+    exact (Partrec.cond hdec (rePred_encodedRel hre hf hg) Partrec.none).of_eq fun a => by
+      apply Part.ext
+      intro v
+      by_cases h : a.2.1.length = a.2.2.length ∧ a.2.1 ≠ a.2.2
+      · simp [h.1, h.2, Part.mem_assert_iff, collision]
+      · simp only [collision, h, decide_false, Bool.cond_false, Part.notMem_none, Part.mem_assert_iff,
+          Part.mem_some_iff, false_iff]
+        rintro ⟨⟨heq, hne, _⟩, _⟩
+        exact h ⟨heq, hne⟩
+  obtain ⟨search, hsearch, hfound, hdom⟩ := partrec_find_witness hcollision
+  let respond (c : Nat.Partrec.Code) := (search c).map (fun w => wordValue w.1)
+  have hrespond : Partrec respond :=
+    hsearch.map (computable_wordValue.comp (Computable.fst.comp Computable.snd)).to₂
+  have hresp₂ : Partrec₂ (fun c (_ : ℕ) => respond c) := hrespond.comp Computable.fst
+  obtain ⟨self, hself⟩ := Nat.Partrec.Code.fixed_point₂ hresp₂
+  have he : denoteTerm (haltTerm U self) = natCode.val (respond self) := by
+    change Behavior.app (Algebra.denote U) (Algebra.denote (numTerm _)) = _
+    rw [denote_numTerm, hU, hself]
+  have hspec (bs : List Bool) :
+      denoteTerm (candidate self bs) = if
+        ((respond self).bind fun m => if m = wordValue bs then Part.some (0 : ℕ) else Part.none).Dom
+        then Top.top else ⊥ := by
+    change Behavior.app Behavior.div
+      (Behavior.app (Behavior.app (Algebra.denote selector)
+        (denoteTerm (haltTerm U self))) (denoteTerm (wordTerm bs))) = _
+    dsimp only [selector]
+    rw [denote_termOf, he, denote_wordTerm, selectWord_spec hcode, div_natCode_val]
+  have hnone : ¬ (search self).Dom := by
+    intro hd
+    let w := (search self).get hd
+    obtain ⟨hlen, hne, hcoll⟩ := hfound self w (Part.get_mem hd)
+    have hw : respond self = Part.some (wordValue w.1) :=
+      Part.eq_some_iff.mpr ((Part.mem_map_iff _).mpr ⟨w, Part.get_mem hd, rfl⟩)
+    have hword : wordValue w.1 ≠ wordValue w.2 := fun h => hne (wordValue_inj_of_length hlen h)
+    have hs := hsound hcoll
+    change denoteTerm (candidate self w.1) = denoteTerm (candidate self w.2) at hs
+    simp [hspec, hw, hword] at hs
+  let a := max (termOf (digitBehavior false)).leafCount (termOf (digitBehavior true)).leafCount
+  let b := Term.div.leafCount + selector.leafCount + (haltTerm U self).leafCount + 1
+  refine ⟨a, b, (termOf (digitBehavior false)).leafCount_pos.trans_le (le_max_left _ _), fun n =>
+    ⟨fun i => input self (List.ofFn i), fun i => ⟨?_, ?_⟩, ?_⟩⟩
+  · change denoteTerm (candidate self (List.ofFn i)) = ⊥
+    have hs : search self = Part.none := Part.eq_none_iff'.mpr hnone
+    simp [hspec, respond, hs]
+  · change (candidate self (List.ofFn i)).leafCount ≤ b + a * n
+    have hi := wordTerm_leafCount_le (List.ofFn i)
+    simp only [List.length_ofFn] at hi
+    simp only [candidate, input, Term.leafCount_app, b, a]
+    omega
+  · intro i j hne heq
+    apply hnone ((hdom self).mpr ?_)
+    exact ⟨(List.ofFn i, List.ofFn j), by simp,
+      fun h => hne (List.ofFn_injective h), heq⟩
+
+end DivDiagonal
+
+/-- On a successful control computation, join the identity with the
+constant combinator; on bottom, retain just the identity. -/
+def delayWrapper (t : Term) : Term :=
+  .app (.app .j .identity) (gateTerm t .k)
+
+theorem denote_delayWrapper_bot {t : Term} (ht : denoteTerm t = ⊥) :
+    denoteTerm (delayWrapper t) = denoteTerm .identity := by
+  change Behavior.app (Behavior.app (denoteTerm .j) (denoteTerm .identity))
+    (denoteTerm (gateTerm t .k)) = _
+  rw [Behavior.j_apply, denote_gateTerm_bot ht, sup_bot_eq]
+
+theorem denote_delayWrapper_num {t : Term} {m : ℕ} (ht : denoteTerm t = num m) :
+    denoteTerm (delayWrapper t) = denoteTerm .identity ⊔ denoteTerm .k := by
+  change Behavior.app (Behavior.app (denoteTerm .j) (denoteTerm .identity))
+    (denoteTerm (gateTerm t .k)) = _
+  rw [Behavior.j_apply, denote_gateTerm_num ht]
+
+/-- Iterate the wrapper from the identity. -/
+def delayIterate (t : Term) : ℕ → Term
+  | 0 => .identity
+  | n + 1 => .app (delayWrapper t) (delayIterate t n)
+
+private theorem denote_delayIterate_bot {t : Term} (ht : denoteTerm t = ⊥) (n : ℕ) :
+    denoteTerm (delayIterate t n) = denoteTerm .identity := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    change Behavior.app (denoteTerm (delayWrapper t)) (denoteTerm (delayIterate t n)) = _
+    rw [denote_delayWrapper_bot ht, Behavior.identity_apply, ih]
+
+open BitstringAntichain (applyArgs applyArgs_bot applyArgs_sup) in
+/-- In the successful branch the probe with n bottom arguments followed by
+top succeeds exactly when there are at least n delay steps. -/
+private theorem delayIterate_probe {t : Term} {m : ℕ} (ht : denoteTerm t = num m) (a n : ℕ) :
+    applyArgs (denoteTerm (delayIterate t a)) (List.replicate n (⊥ : Behavior) ++ [Top.top]) =
+      if n ≤ a then Top.top else ⊥ := by
+  induction a generalizing n with
+  | zero =>
+    cases n with
+    | zero =>
+      simp only [List.replicate_zero, List.nil_append, applyArgs, delayIterate, Nat.le_refl, ite_true]
+      exact Behavior.identity_apply _
+    | succ n =>
+      change applyArgs (Behavior.app (denoteTerm .identity) ⊥)
+        (List.replicate n (⊥ : Behavior) ++ [Top.top]) = _
+      rw [Behavior.identity_apply, applyArgs_bot, ite_eq_right (Nat.not_succ_le_zero n)]
+  | succ a ih =>
+    have hstep : denoteTerm (delayIterate t (a + 1)) =
+        denoteTerm (delayIterate t a) ⊔ Behavior.app (denoteTerm .k) (denoteTerm (delayIterate t a)) := by
+      change Behavior.app (denoteTerm (delayWrapper t)) (denoteTerm (delayIterate t a)) = _
+      rw [denote_delayWrapper_num ht, Behavior.sup_app, Behavior.identity_apply]
+    rw [hstep, applyArgs_sup]
+    cases n with
+    | zero =>
+      have hi : applyArgs (denoteTerm (delayIterate t a)) [Top.top] = Top.top := by simpa using ih 0
+      simp [hi]
+    | succ n =>
+      have hk : applyArgs (Behavior.app (denoteTerm .k) (denoteTerm (delayIterate t a)))
+          (List.replicate (n + 1) (⊥ : Behavior) ++ [Top.top]) =
+          applyArgs (denoteTerm (delayIterate t a)) (List.replicate n (⊥ : Behavior) ++ [Top.top]) := by
+        simp only [List.replicate_succ, List.cons_append, applyArgs]
+        change applyArgs (Behavior.app (Behavior.app (denoteTerm .k)
+          (denoteTerm (delayIterate t a))) ⊥) _ = _
+        rw [Behavior.k_apply]
+      rw [hk, ih, ih]
+      by_cases hn : n ≤ a
+      · simp [hn]
+      · have hn' : ¬ n + 1 ≤ a := by omega
+        simp [hn, hn']
+
+private theorem computable_encodeDelayIterate (U : Term) :
+    Computable₂ fun c n => encodeTerm (delayIterate (haltTerm U c) n) := by
+  have hw : Computable fun c : Nat.Partrec.Code => encodeTerm (delayWrapper (haltTerm U c)) :=
+    primrec_encodeApp.to_comp.comp (Computable.const _)
+      (computable_encodeGate (computable_haltTerm U) (Computable.const _))
+  have hstep : Computable₂ (fun c (p : ℕ × ℕ) =>
+      Nat.pair (encodeTerm (delayWrapper (haltTerm U c))) p.2 + 3) :=
+    primrec_encodeApp.to_comp.comp (hw.comp Computable.fst) (Computable.snd.comp Computable.snd)
+  refine (Computable.nat_rec Computable.snd (Computable.const (encodeTerm .identity))
+    ((hstep.comp (Computable.fst.comp Computable.fst) Computable.snd).to₂)).of_eq ?_
+  rintro ⟨c, n⟩
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    change Nat.pair _ _ + 3 = _
+    rw [ih]
+    rfl
+
+/-- A sound recursively enumerable relation misses one identity wrapper
+whose iterations from the identity all remain pairwise unmerged. -/
+theorem re_identity_delayIterates (Eqv : Term → Term → Prop)
+    (hsound : ∀ {t u : Term}, Eqv t u → denoteTerm t = denoteTerm u)
+    (hre : REPred fun n : ℕ =>
+      ∃ t u : Term, Nat.pair (encodeTerm t) (encodeTerm u) = n ∧ Eqv t u) :
+    ∃ t : Term, denoteTerm t = ⊥ ∧
+      (∀ n, denoteTerm (delayIterate t n) = denoteTerm .identity) ∧
+      ∀ i j, i ≠ j → ¬ Eqv (delayIterate t i) (delayIterate t j) := by
+  classical
+  obtain ⟨U, hU⟩ := exists_universal
+  let candidate (c : Nat.Partrec.Code) (n : ℕ) := delayIterate (haltTerm U c) n
+  let α := Nat.Partrec.Code × (ℕ × ℕ)
+  let collision (c : Nat.Partrec.Code) :=
+    ∃ w : ℕ × ℕ, w.1 ≠ w.2 ∧ Eqv (candidate c w.1) (candidate c w.2)
+  have he (c : Nat.Partrec.Code) : denoteTerm (haltTerm U c) = natCode.val (c.eval 0) := by
+    change Behavior.app (Algebra.denote U) (Algebra.denote (numTerm _)) = _
+    rw [denote_numTerm, hU]
+  have hcollision : REPred collision := by
+    refine rePred_exists_encoded (p := fun a : α =>
+      a.2.1 ≠ a.2.2 ∧ Eqv (candidate a.1 a.2.1) (candidate a.1 a.2.2)) ?_
+    have hdec : Computable fun a : α => decide (a.2.1 ≠ a.2.2) :=
+      (Primrec.eq.comp (Primrec.fst.comp Primrec.snd) (Primrec.snd.comp Primrec.snd)).not.decide.to_comp
+    have hf : Computable fun a : α => encodeTerm (candidate a.1 a.2.1) :=
+      (computable_encodeDelayIterate U).comp Computable.fst (Computable.fst.comp Computable.snd)
+    have hg : Computable fun a : α => encodeTerm (candidate a.1 a.2.2) :=
+      (computable_encodeDelayIterate U).comp Computable.fst (Computable.snd.comp Computable.snd)
+    exact (Partrec.cond hdec (rePred_encodedRel hre hf hg) Partrec.none).of_eq fun a => by
+      apply Part.ext
+      intro v
+      by_cases h : a.2.1 ≠ a.2.2 <;> simp [h, Part.mem_assert_iff]
+  have hmiss : ∃ c, ¬ (c.eval 0).Dom ∧ ¬ collision c := by
+    by_contra! hall
+    apply ComputablePred.halting_problem_not_re 0
+    refine hcollision.of_eq fun c => ⟨?_, hall c⟩
+    rintro ⟨⟨i, j⟩, hne, hc⟩ hd
+    have hnum : denoteTerm (haltTerm U c) = num ((c.eval 0).get hd) :=
+      (he c).trans (natCode.val_of_mem (Part.get_mem hd))
+    have hn := hsound hc
+    change denoteTerm (delayIterate (haltTerm U c) i) = denoteTerm (delayIterate (haltTerm U c) j) at hn
+    rcases lt_or_gt_of_ne hne with hij | hji
+    · have hp := congrArg (fun f => BitstringAntichain.applyArgs f
+        (List.replicate j (⊥ : Behavior) ++ [Top.top])) hn
+      simp only [delayIterate_probe hnum, ite_eq_right hij.not_ge, ite_eq_left le_rfl] at hp
+      exact Behavior.bot_ne_top hp
+    · have hp := congrArg (fun f => BitstringAntichain.applyArgs f
+        (List.replicate i (⊥ : Behavior) ++ [Top.top])) hn
+      simp only [delayIterate_probe hnum, ite_eq_right hji.not_ge, ite_eq_left le_rfl] at hp
+      exact Behavior.bot_ne_top hp.symm
+  obtain ⟨c, hdom, hn⟩ := hmiss
+  have ht : denoteTerm (haltTerm U c) = ⊥ := (he c).trans (natCode.val_of_not_dom hdom)
+  exact ⟨haltTerm U c, ht, denote_delayIterate_bot ht, fun i j hne h => hn ⟨(i, j), hne, h⟩⟩
+
+/-- Joining a payload with its constant-function delay already absorbs a
+wrapped occurrence of that payload, in both branches of the controller. -/
+theorem delayWrapper_absorbed_by_join {t x : Term}
+    (ht : denoteTerm t = ⊥ ∨ ∃ m : ℕ, denoteTerm t = num m) :
+    denoteTerm (.app (.app .j (.app (delayWrapper t) x)) (.app .k x)) =
+      denoteTerm (.app (.app .j x) (.app .k x)) := by
+  change Behavior.app (Behavior.app (denoteTerm .j)
+    (Behavior.app (denoteTerm (delayWrapper t)) (denoteTerm x)))
+    (Behavior.app (denoteTerm .k) (denoteTerm x)) =
+    Behavior.app (Behavior.app (denoteTerm .j) (denoteTerm x))
+      (Behavior.app (denoteTerm .k) (denoteTerm x))
+  rw [Behavior.j_apply, Behavior.j_apply]
+  rcases ht with ht | ⟨m, hm⟩
+  · rw [denote_delayWrapper_bot ht, Behavior.identity_apply]
+  · rw [denote_delayWrapper_num hm, Behavior.sup_app, Behavior.identity_apply, sup_assoc, sup_idem]
 
 /-- **No computable `DIV` decider:** No computable predicate on encoded closed
 SKJ terms can decide `denoteTerm (.app .div t) = TOP`. -/
