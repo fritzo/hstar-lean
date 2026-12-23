@@ -33747,3 +33747,65 @@ info: 'Hstar.EGraph.non_transitive_filter_empties_join' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms Hstar.EGraph.non_transitive_filter_empties_join
+/--
+info: @Hstar.EGraph.KBStep.sound : ∀ {R : Hstar.EGraph.SchematicSystem} {m : ℕ} {G : Hstar.EGraph.FiniteEGraph m}
+  {t u : Hstar.Term}, Hstar.EGraph.KBStep R G t u → Hstar.EGraph.denoteTerm t = Hstar.EGraph.denoteTerm u
+-/
+#guard_msgs in
+#check @Hstar.EGraph.KBStep.sound
+/--
+info: 'Hstar.EGraph.KBStep.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.KBStep.sound
+/--
+info: Hstar.EGraph.kb_terminates : ∀ (R : Hstar.EGraph.SchematicSystem) {m : ℕ} (G : Hstar.EGraph.FiniteEGraph m),
+  WellFounded fun u t => Hstar.EGraph.KBStep R G t u
+-/
+#guard_msgs in
+#check @Hstar.EGraph.kb_terminates
+/--
+info: 'Hstar.EGraph.kb_terminates' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.kb_terminates
+/--
+info: @Hstar.EGraph.extractMin_R_irreducible : ∀ {m : ℕ} {G : Hstar.EGraph.FiniteEGraph m} {R : Hstar.EGraph.SchematicSystem},
+  Hstar.EGraph.EGraphSaturated G R →
+    ∀ {c : Fin m} {r : Hstar.Term}, Hstar.EGraph.extractMin G c = some r → ∀ (u : Hstar.Term), ¬R.step r u
+-/
+#guard_msgs in
+#check @Hstar.EGraph.extractMin_R_irreducible
+/--
+info: 'Hstar.EGraph.extractMin_R_irreducible' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.extractMin_R_irreducible
+/--
+info: @Hstar.EGraph.distillRules_R_irreducible : ∀ {m : ℕ} {G : Hstar.EGraph.FiniteEGraph m}
+  {R : Hstar.EGraph.SchematicSystem},
+  Hstar.EGraph.EGraphSaturated G R →
+    ∀ {ta tb tc : Hstar.Term},
+      ((ta, tb), tc) ∈ Hstar.EGraph.distillRules G →
+        (∀ (u : Hstar.Term), ¬R.step ta u) ∧ (∀ (u : Hstar.Term), ¬R.step tb u) ∧ ∀ (u : Hstar.Term), ¬R.step tc u
+-/
+#guard_msgs in
+#check @Hstar.EGraph.distillRules_R_irreducible
+/--
+info: 'Hstar.EGraph.distillRules_R_irreducible' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.distillRules_R_irreducible
+/--
+info: @Hstar.EGraph.kb_root_overlap_joinable : ∀ {m : ℕ} {G : Hstar.EGraph.FiniteEGraph m} {R : Hstar.EGraph.SchematicSystem},
+  Hstar.EGraph.EGraphSaturated G R →
+    ∀ {f x tc u : Hstar.Term},
+      Hstar.EGraph.distillLookup G f x = some tc → R.step (f.app x) u → Hstar.EGraph.KBSteps R G u tc
+-/
+#guard_msgs in
+#check @Hstar.EGraph.kb_root_overlap_joinable
+/--
+info: 'Hstar.EGraph.kb_root_overlap_joinable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.kb_root_overlap_joinable

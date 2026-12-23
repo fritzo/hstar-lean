@@ -2477,6 +2477,11 @@ SECTIONS = [
         "Hstar.EGraph.pruneSubsumed_card_lt",
         "Hstar.EGraph.binary_join_misses_subsumption",
         "Hstar.EGraph.non_transitive_filter_empties_join",
+        "Hstar.EGraph.KBStep.sound",
+        "Hstar.EGraph.kb_terminates",
+        "Hstar.EGraph.extractMin_R_irreducible",
+        "Hstar.EGraph.distillRules_R_irreducible",
+        "Hstar.EGraph.kb_root_overlap_joinable",
     ]),
 ]
 
