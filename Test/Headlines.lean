@@ -31553,6 +31553,198 @@ info: 'Hstar.EGraph.Compression.separated_bound' depends on axioms: [propext, Cl
 #guard_msgs in
 #print axioms Hstar.EGraph.Compression.separated_bound
 /--
+info: @Hstar.EGraph.Horn.run_sound : ∀ {u : Finset Hstar.Term} {rs : Finset Hstar.EGraph.Horn.Rule},
+  (∀ r ∈ rs, r.Sound) → ∀ (t : ℕ), ∀ p ∈ Hstar.EGraph.Horn.run u rs t, Hstar.EGraph.Horn.Valid p
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.run_sound
+/--
+info: 'Hstar.EGraph.Horn.run_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.run_sound
+/--
+info: Hstar.EGraph.Horn.fixed : ∀ (u : Finset Hstar.Term) (rs : Finset Hstar.EGraph.Horn.Rule),
+  Hstar.EGraph.Horn.step u rs (Hstar.EGraph.Horn.closure u rs) = Hstar.EGraph.Horn.closure u rs
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.fixed
+/--
+info: 'Hstar.EGraph.Horn.fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.fixed
+/--
+info: @Hstar.EGraph.Horn.least : ∀ {u : Finset Hstar.Term} {rs : Finset Hstar.EGraph.Horn.Rule} {d : Hstar.EGraph.Horn.Table},
+  Hstar.EGraph.Horn.step u rs d ⊆ d → ∀ (t : ℕ), Hstar.EGraph.Horn.run u rs t ⊆ d
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.least
+/--
+info: 'Hstar.EGraph.Horn.least' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.least
+/--
+info: Hstar.EGraph.Horn.scan_count : ∀ (u : Finset Hstar.Term) (rs : Finset Hstar.EGraph.Horn.Rule),
+  (rs ×ˢ Hstar.EGraph.Horn.assignments u).card = rs.card * u.card ^ 3
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.scan_count
+/--
+info: 'Hstar.EGraph.Horn.scan_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.scan_count
+/--
+info: @Hstar.EGraph.Horn.row_eq : ∀ {u : Finset Hstar.Term} {rs : Finset Hstar.EGraph.Horn.Rule} {a b : Hstar.Term},
+  a ∈ u →
+    b ∈ u →
+      (Hstar.EGraph.Horn.row u rs a = Hstar.EGraph.Horn.row u rs b ↔
+        (a, b) ∈ Hstar.EGraph.Horn.db u rs ∧ (b, a) ∈ Hstar.EGraph.Horn.db u rs)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.row_eq
+/--
+info: 'Hstar.EGraph.Horn.row_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.row_eq
+/--
+info: @Hstar.EGraph.Horn.storage_mono : ∀ {u v : Finset Hstar.Term} {rs ss : Finset Hstar.EGraph.Horn.Rule}
+  {w : Hstar.EGraph.Horn.Table} (n : ℕ),
+  Hstar.EGraph.Compression.Covered w u →
+    u ⊆ v →
+      rs ⊆ ss →
+        Hstar.EGraph.Compression.nodes n w (Hstar.EGraph.Horn.row v ss) ≤
+          Hstar.EGraph.Compression.nodes n w (Hstar.EGraph.Horn.row u rs)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.storage_mono
+/--
+info: 'Hstar.EGraph.Horn.storage_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.storage_mono
+/--
+info: @Hstar.EGraph.Horn.certified : ∀ {u : Finset Hstar.Term} {rs : Finset Hstar.EGraph.Horn.Rule} {Z : Type}
+  [inst : DecidableEq Z] {w : Hstar.EGraph.Horn.Table} {n : ℕ},
+  Hstar.EGraph.Compression.Covered w u →
+    (∀ r ∈ rs, r.Sound) →
+      ∀ (label : Hstar.Term → Z),
+        (∀ a ∈ u, ∀ b ∈ u, Hstar.EGraph.denoteTerm a = Hstar.EGraph.denoteTerm b → label a = label b) →
+          10 * Hstar.EGraph.Compression.nodes n w (Hstar.EGraph.Horn.row u rs) ≤
+              11 * Hstar.EGraph.Compression.nodes n w label →
+            Hstar.EGraph.Compression.optimal n w ≤ Hstar.EGraph.Compression.nodes n w (Hstar.EGraph.Horn.row u rs) ∧
+              10 * Hstar.EGraph.Compression.nodes n w (Hstar.EGraph.Horn.row u rs) ≤
+                11 * Hstar.EGraph.Compression.optimal n w
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.certified
+/--
+info: 'Hstar.EGraph.Horn.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.certified
+/--
+info: @Hstar.EGraph.Horn.early_stop : ∀ {u : Finset Hstar.Term} {rs : Finset Hstar.EGraph.Horn.Rule} {t : ℕ},
+  Hstar.EGraph.Horn.run u rs (t + 1) = Hstar.EGraph.Horn.run u rs t →
+    Hstar.EGraph.Horn.run u rs t = Hstar.EGraph.Horn.closure u rs
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.early_stop
+/--
+info: 'Hstar.EGraph.Horn.early_stop' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.early_stop
+/--
+info: @Hstar.EGraph.Horn.same_closure : ∀ {u : Finset Hstar.Term} {rs ss : Finset Hstar.EGraph.Horn.Rule},
+  rs ⊆ ss →
+    Hstar.EGraph.Horn.step u ss (Hstar.EGraph.Horn.closure u rs) ⊆ Hstar.EGraph.Horn.closure u rs →
+      Hstar.EGraph.Horn.closure u ss = Hstar.EGraph.Horn.closure u rs
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.same_closure
+/--
+info: 'Hstar.EGraph.Horn.same_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.same_closure
+/--
+info: @Hstar.EGraph.Horn.functional : ∀ {u : Finset Hstar.Term} {rs : Finset Hstar.EGraph.Horn.Rule},
+  Hstar.EGraph.Horn.leftRule ∈ rs →
+    Hstar.EGraph.Horn.rightRule ∈ rs →
+      ∀ {a b c d : Hstar.Term},
+        a ∈ u →
+          b ∈ u →
+            c ∈ u →
+              d ∈ u →
+                a.app c ∈ u →
+                  b.app c ∈ u →
+                    b.app d ∈ u →
+                      Hstar.EGraph.Horn.row u rs a = Hstar.EGraph.Horn.row u rs b →
+                        Hstar.EGraph.Horn.row u rs c = Hstar.EGraph.Horn.row u rs d →
+                          Hstar.EGraph.Horn.row u rs (a.app c) = Hstar.EGraph.Horn.row u rs (b.app d)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.functional
+/--
+info: 'Hstar.EGraph.Horn.functional' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.functional
+/--
+info: @Hstar.EGraph.Horn.shared_savings : ∀ {u : Finset Hstar.Term} {w : Hstar.EGraph.Horn.Table} {f g : Hstar.Term}
+  {Y Z : Type} [inst : DecidableEq Y] [inst_1 : DecidableEq Z] (n : ℕ),
+  Hstar.EGraph.Compression.Covered w u →
+    ∀ (old : Hstar.Term → Y) (new : Hstar.Term → Z),
+      (∀ a ∈ u, ∀ b ∈ u, old a = old b → new a = new b) →
+        old f ≠ old g →
+          new f = new g →
+            ∀ (args : Finset Hstar.Term),
+              (∀ a ∈ args, (f, a) ∈ w ∧ (g, a) ∈ w) →
+                Hstar.EGraph.Compression.nodes n w new + (Finset.image old args).card ≤
+                  Hstar.EGraph.Compression.nodes n w old
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.shared_savings
+/--
+info: 'Hstar.EGraph.Horn.shared_savings' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.shared_savings
+/--
+info: Hstar.EGraph.Horn.eta_sound : ∀ r ∈ Hstar.EGraph.Horn.etaRules, r.Sound
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.eta_sound
+/--
+info: 'Hstar.EGraph.Horn.eta_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.eta_sound
+/--
+info: @Hstar.EGraph.Horn.eta_savings : ∀ {u : Finset Hstar.Term} {rs : Finset Hstar.EGraph.Horn.Rule}
+  {w : Hstar.EGraph.Horn.Table} {f : Hstar.Term} (n : ℕ),
+  Hstar.EGraph.Compression.Covered w u →
+    f ∈ u →
+      Hstar.EGraph.Horn.expand f ∈ u →
+        Hstar.EGraph.Horn.row u rs f ≠ Hstar.EGraph.Horn.row u rs (Hstar.EGraph.Horn.expand f) →
+          ∀ (args : Finset Hstar.Term),
+            (∀ a ∈ args, (f, a) ∈ w ∧ (Hstar.EGraph.Horn.expand f, a) ∈ w) →
+              Hstar.EGraph.Compression.nodes n w (Hstar.EGraph.Horn.row u (rs ∪ Hstar.EGraph.Horn.etaRules)) +
+                  (Finset.image (Hstar.EGraph.Horn.row u rs) args).card ≤
+                Hstar.EGraph.Compression.nodes n w (Hstar.EGraph.Horn.row u rs)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Horn.eta_savings
+/--
+info: 'Hstar.EGraph.Horn.eta_savings' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Horn.eta_savings
+/--
 info: @Hstar.EGraph.Derives.sound : ∀ {F : Set (Hstar.Term × Hstar.Term)},
   (∀ p ∈ F, Hstar.EGraph.denoteTerm p.1 ≤ Hstar.EGraph.denoteTerm p.2) →
     ∀ {u v : Hstar.Term}, Hstar.EGraph.Derives F u v → Hstar.EGraph.denoteTerm u ≤ Hstar.EGraph.denoteTerm v

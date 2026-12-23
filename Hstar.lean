@@ -280,6 +280,8 @@ public import Hstar.EGraph.BottomUp
 public import Hstar.EGraph.Compression
 public import Hstar.EGraph.CostSafe
 public import Hstar.EGraph.Distill
+public import Hstar.EGraph.Horn
+public import Hstar.EGraph.Marginal
 public import Hstar.EGraph.MissRate
 public import Hstar.EGraph.Subsumption
 public import Hstar.Eta.Compare

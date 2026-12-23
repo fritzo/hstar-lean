@@ -100,3 +100,68 @@ and [miss-rate bounds](../Hstar/EGraph/MissRate.lean) to compare the total
 against solving the same queries online. The practical question is which
 next investment saves the most storage or fallback work at the expected
 query volume.
+
+## Checked finite inference engine
+
+[Horn.lean](../Hstar/EGraph/Horn.lean) implements a reference engine in
+`Hstar.EGraph.Horn`. A pattern uses application, closed constants and three
+variable slots. An atom is a contextual order comparison. Express an equation
+by including both directions. Premises inspect the previous round, and the
+engine retains a conclusion only when both endpoints belong to the working
+set. A pattern can contain nested applications. Variables range over closed
+programs, including any temporary programs chosen before saturation.
+
+* `run_sound` proves soundness at every round assuming each rule preserves
+  semantic order on every substitution satisfying its premises.
+* `scan_count` counts exactly $r m^3$ rule and assignment pairs per full
+  scan for $r$ rules and $m$ working terms. This includes unused slots.
+  It excludes matching, membership and construction costs. It gives a
+  baseline for indexed implementations.
+* `fixed`, `least` and `early_stop` show that starting empty yields the least
+  closed table by round $m^2$, with early stopping at the first unchanged scan.
+  Each productive scan adds at least one of the $m^2$ possible comparisons.
+* `theory` inserts reflexivity and transitivity. Supply computational laws
+  and application monotonicity as explicit rules. `row_eq` proves equality
+  of final outgoing rows is exactly mutual derivability. Intermediate rows
+  need not have this property. A functional graph export also needs
+  congruence on the applications retained in the table.
+* `storage_mono` proves that adding rules or working terms cannot increase
+  the final node count on a **fixed** retained workload. `certified` applies
+  the 10% test to that count. `same_closure` detects a redundant extension
+  by one additional scan over the old saturated table. Such an extension
+  might still reduce the number of rounds needed to reach saturation.
+
+The least table can miss true comparisons. In particular, a derivation
+using a term outside the working set may be unavailable. These theorems
+give a finite test for a proposed theory and workload. Whether a small
+theory passes at increasing scales remains open.
+
+## What does one more equation save?
+
+[`functional`](../Hstar/EGraph/Horn.lean) proves that two three-variable
+application monotonicity rules suffice for congruence when the working
+set contains the mixed application. For example, to identify `a c` with
+`b d` from `a = b` and `c = d`, also admit `b c` during inference. Check
+this condition or verify output consistency directly before exporting a
+functional table.
+
+[Marginal.lean](../Hstar/EGraph/Marginal.lean) proves
+`Hstar.EGraph.Horn.shared_savings`. Suppose two functions have different
+old keys and the same new key, and all old identifications persist. Let $d$
+count the **distinct old argument classes** represented for both functions
+in the retained workload. Then
+
+$$E(\text{new}) + d \le E(\text{old}).$$
+
+To see why, discard the second function's entries for those arguments.
+Each discarded key has a surviving equivalent entry in the first row.
+Further merges can only decrease the count. This bound applies to sparse
+tables and avoids charging the same argument class more than once.
+
+For a concrete rule, write `I = S K K` for identity. The equation
+`S (K f) I = f` holds by extensionality because both sides send any
+argument `a` to `f a`. The two directions form `etaRules`. Theorems
+`eta_sound` and `eta_savings` prove soundness and the savings bound over
+any previous saturated theory when the two old rows differ. This is a
+local lower bound on saved entries. Adding estimates for multiple merges
+would require proving that the savings do not overlap.
