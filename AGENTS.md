@@ -62,14 +62,13 @@
   calculus axioms, or unchecked shortcuts.
 - Before committing run `lake test` (builds with Mathlib style linters,
   pinned headlines, `Test/Lint.lean`, and `lake shake`); repair imports
-  with `lake shake Hstar.Mod --fix`. Pin new headlines with
+  with `lake shake --force Hstar.Mod --fix`. Pin new headlines with
   `python3 scripts/headlines.py --add --module Hstar.Mod thm`. Import what a
   module uses directly; prefer private `import` unless downstream statements
   need the dependency.
-- At milestones, run `lake build` and `lake env leanchecker` for one module
-  or namespace per run to avoid repeated scans. Cap batch workers with
-  `LEAN_NUM_THREADS`. For final theorems, add `--fresh` (serial, with imports)
-  and inspect `#print axioms`. Report kernel replay checks and dependencies.
+- For fast kernel replay on a module, run `lake env leanchecker Hstar.Mod`
+  (leave slow `--fresh` replays to CI / paper releases; `Test/Headlines/`
+  already pins `#print axioms`).
 - Work on main unless directed otherwise. Commit validated progress often,
   staging only task files and preserving other contributors' changes.
 - Keep plans concise, archive logs, and update stale status claims. Provide

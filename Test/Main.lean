@@ -53,12 +53,10 @@ def main (cliArgs : List String) : IO UInt32 := do
     return if ok then 0 else 1
   writeAllHstar mods
   let steps : List (String × String × Array String × Option String) :=
-    [("build library", "lake", #["build"], none),
+    [("build library, search, headlines, and linters", "lake",
+      #["build", "Hstar", "pairSearch", "Headlines", "Lint"], none),
      ("test A lowering", "lake", #["env", "lean", "Test/ALowering.lean"], none),
      ("test intersection lowering", "lake", #["env", "lean", "Test/IntersectionLowering.lean"], none),
-     ("build search executable", "lake", #["build", "pairSearch"], none),
-     ("check headline statements and axioms", "lake", #["build", "Headlines"], none),
-     ("run environment linters", "lake", #["build", "Lint"], none),
      ("check imports", "lake", #["shake", "--force"] ++ mods ++ #["Search.Main"],
       some s!"shake --force <{mods.size} Hstar modules> Search.Main")]
   let mut ok := true
