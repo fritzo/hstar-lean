@@ -1,153 +1,102 @@
-# Axiom Compression in Extensional E-Graphs
+# How much theory buys a compact program repository?
 
-*A high-level research and formalization note for `hstar-lean`.*
+Can a finite collection of Horn rules with at most three variables keep a
+saturated equivalence graph (E-graph) within **10% of the optimal node count**
+for the applications we need to look up? What saturation work does this take,
+and how many queries repay that investment?
 
----
+## Fix the workload before comparing theories
 
-## 1. Motivation
+Use closed programs over substitution `S`, constant `K`, join `J` and application
+(together called SKJ). In order, the equations are
+`S f g x = f x (g x)`, `K x y = x` and `J x y = x ⊔ y`, where `⊔` denotes join.
+The SKJA vocabulary also names the definable type constructor
+[`A`](a-simple.md). A deployment might give 30–40 closed programs their own
+nullary names. Keep that dictionary fixed, including its definitions.
+A new rule adds consequences without introducing generators.
+The extension with codes and a reflection oracle is outside this model.
 
-In the lattice of sensible $\lambda$-theories for `SKJ / SKJA`, the contextual
-observation quotient $H^*$ is the unique maximal consistent theory—and therefore
-achieves the **maximum possible compression** of closed terms into E-classes.
-Because $H^*$ is $\Pi^0_2$-complete (and $\Pi^1_1$ under full oracle closure),
-no fixed recursive axiom system can enumerate it completely.
+Choose a finite set of programs to serve. Include all applications needed
+for bottom-up lookup, including subexpressions. Write $w$ for the resulting
+set of ordered pairs of child programs and $u$ for a finite set containing
+both children of every pair. Keep temporary inference terms separate from
+the retained workload. Budget their peak memory independently.
 
-This reframes the drive to discover new mathematical axioms as a **compression
-problem**: given a finite E-graph covering the simplest $N$ behaviors of $H^*$,
-how many bits of additional axioms are required to compress that E-graph to
-within a factor of $1 + \varepsilon$ (say $\varepsilon = 0.10$) of optimal
-storage?
+A class key $k$ maps each program to its stored equivalence class (E-class).
+For a functional application table, each distinct ordered pair of child
+classes costs one entry (E-node). With $n$ nullary names, charge
 
-In algorithmic information theory, this is the **resource-bounded Kolmogorov
-structure function** of the finite equivalence relation $H^* \!\upharpoonright
-U_L$, paired with a two-part Minimum Description Length (MDL) tradeoff: an axiom
-is compression-justified at scale $N$ when its congruence-amplified E-class
-reduction exceeds its own description length.
+$$
+E(k) = n + |\{(k(f),k(x)) : (f,x)\in w\}|.
+$$
 
----
+The benchmark $E_*$ uses the contextual behavior of each program as its key
+($H^*$ observational equality). This is optimal among sound class identifications
+for the same explicit table. It presumes all requested keys are retained.
+Deleting entries, changing representations, or computing missing answers
+online changes the problem. Indexes, order facts, proofs and replication
+have separate costs.
 
-## 2. Target Formalization
+## Checked storage certificates
 
-Build on `Hstar.EGraph.Atlas` (`Derives`, `DerivesEq`, `Atlas`),
-`Hstar.EGraph.BottomUp` (`rawShell`), and `Hstar.EGraph.Advantage`
-(`congruence_amplification_exp`).
+[Compression.lean](../Hstar/EGraph/Compression.lean) proves the following in
+`Hstar.EGraph.Compression`.
 
-### Core Definitions
+* `nodes_le` proves that merging classes cannot increase the stored node count.
+* `nodes_bound` gives $E(k)\le n+c^2$ for $c$ represented child classes.
+  `nodes_dense` proves equality when $w=u\times u$. Ten percent extra
+  classes then costs 21% extra application entries. For sparse tables the
+  distribution of the missing merges matters.
+* `sandwich` uses any label $b$ agreeing on contextually equal terms and
+  any sound class key $k$ to give $E(b)\le E_*\le E(k)$. For example, a
+  vector of exact outcomes in fixed observation contexts can serve as $b$.
+  Timeout is unknown and cannot be used as a negative outcome.
+* `separated_bound` alternatively gives $n+|s|\le E_*$ for a sample
+  $s\subseteq w$ whose distinct pairs are separated on at least one child
+  by a certified failed order comparison in an [atlas](../Hstar/EGraph/Atlas.lean).
+  The results of applying those children can all coincide.
+* `ten_percent` certifies $10 E(k)\le 11 E_*$ from $10 E(k)\le 11 E(b)$.
+  A failed check leaves the question open. Improve the lower bound by
+  separating more pairs or the upper bound by deriving more equalities.
 
-Fix a finite shell $U_L \subseteq \mathrm{Term}$ (e.g., terms of leaf count
-$\le L$, or the smallest $N$ represented $H^*$ classes, where $L = \Theta(\log
-N)$).
+## Theory and compute
 
-- **Optimal quotient size:**
-  $$N(L) \;=\; |U_L / {\equiv_{H^*}}|.$$
-- **Axiom-compressed quotient size:** For a sound finite axiom set $A$ of bit
-  length $|A|$ (either ground facts in `Atlas.pos` or finite schematic rules)
-  and an optional derivation/saturation budget $t$:
-  $$N_{A,t}(L) \;=\; |U_L / {\equiv_{A,t}}| \;\ge\; N(L).$$
-- **$\varepsilon$-optimal axiom complexity:**
-  $$A_\varepsilon^t(N) \;=\; \min\Bigl\{\,|A| \;\Big|\; A \text{ sound for } H^*
-  \text{ and } N_{A,t}(L) \le (1 + \varepsilon)\,N(L)\,\Bigr\},$$
-  with $A_\varepsilon(N)$ denoting the unbounded-budget ($t = \infty$) limit.
+A Horn rule has a conjunction of premises and a single conclusion.
+Measure the theory by its rules, recording encoded size and matching cost
+as well as count. Three variables still allow arbitrarily large patterns.
+Track Lean proofs and any extra assumptions separately. Proof discovery
+effort is outside the saturation budget.
 
-### The Three Asymptotic Regimes
+For a fixed workload and engine, vary the rules and the work budget.
+Report the smallest observed rule cost reaching the target at each budget
+and the least observed work for each theory. Compare a rule against the
+same engine without it. For example, in
+[`congruence_amplification_extensional_concrete`](../Hstar/EGraph/Advantage.lean)
+each choice of `S K K` or `S K S` is already applied to an argument. Both
+reduce to that argument by the base laws. Counting raw spellings there
+does not measure new savings from importing the identity.
 
-As $N \to \infty$ (with realistic saturation budget $t = \mathrm{poly}(N)$ and
-fixed slack $\varepsilon \in (0, 1)$, e.g. $\varepsilon = 0.10$):
+## Sampling programs and valuing lookups
 
-1. **$O(1)$ (Finite-schema sufficiency):** A fixed finite axiom set stays within
-   $1 + \varepsilon$ of optimal compression at all scales $N$.
-2. **$\Theta(\log N)$ or $\Theta(\mathrm{polylog}\,N)$ (Logarithmic reflection
-   growth):** Roughly $O(1)$–$O(\mathrm{poly}(L))$ bits of new structural
-   principles are needed as shell depth $L = \Theta(\log N)$ grows.
-3. **$\Omega(N^\alpha)$ (Incompressible core):** A constant fraction $>
-   \varepsilon$ of quotient classes are linked by high-slack or independent
-   identities with no shared low-complexity schema.
+Use a probabilistic context-free grammar (PCFG) over the fixed dictionary
+to select workloads, for example by a probability cutoff on finite programs
+or by sampling queries and retaining their subterms. Record the selection
+method, weights, and expansion of aliases. Freeze the sample across runs.
+A sample certificate only covers the retained table.
 
----
+No criticality assumption is needed for these finite inequalities.
+For scaling experiments compare fitted weights on and near the **semantic**
+critical boundary, specifying the quotient used to estimate it. The raw
+binary branching threshold need not describe that boundary. See
+[criticality and learning](criticality-learning.md) and
+[`entropy_evolve_gap`](../Hstar/Diffusion/Quadratic/QuotientGap.lean)
+for the entropy lost under additional equations. Entropy alone does not
+bound the unweighted number of retained application entries.
 
-## 3. Proposed Theorem Plan and Proof Strategies
-
-Separating the problem into four clean milestones yields publishable checked
-theorems even before settling the full open problem for `SKJ / H*`:
-
-### Milestone 1: MDL Accounting and Exact vs. Lossy Separation
-- **Two-part MDL gain:** Formalize $\mathrm{MDL}(A, U_L) = |A| + c \cdot
-  N_{A,t}(L)$ and upgrade `congruence_amplification_exp`
-  (`Hstar/EGraph/Advantage.lean`) to show $O(1)$ bits of axiom (`S K K = S K S`)
-  yields exponential compression per bit on a $2^n$ family.
-- **Shannon / counting lower bound for incompressible cores:** On any family of
-  $M$ independent binary equivalence decisions, show by finitary counting
-  (Hamming-ball / binomial entropy bound) that achieving distortion $\varepsilon$
-  requires $\Omega((1 - H_2(\varepsilon)) M)$ bits of axioms. This makes precise
-  what must be ruled out to refute Regime 3.
-
-### Milestone 2: Unbounded-Time $\Pi^0_1$ Upper Bound (Barzdin's Lemma for `BOT`)
-- **Statement:** For the $\Pi^0_1$ fragment (`t = BOT` vs. `t ≠ BOT`) on any
-  finite shell $U_L$, knowing the single integer
-  $m_L = |\{t \in U_L : \mathrm{denoteTerm}\;t \neq \bot\}|$
-  ($\le \log_2 |U_L| = O(\log N)$ bits) suffices—with unbounded search time—to
-  certify **every** `BOT` term in $U_L$ ($\varepsilon = 0$).
-- **Strategy:** Combine `ConvergenceRE` (`Hstar/ConvergenceRE.lean`) with
-  dovetailing over $U_L$: once $m_L$ distinct converging terms are witnessed,
-  every remaining term in $U_L$ is sound to equate to `BOT`. Contrast this with
-  the $\Pi^0_2$ full-equality case, where neither `u = v` nor `u ≠ v` is
-  $\Sigma^0_1$.
-
-### Milestone 3: Refuting Regime 1 ($A_\varepsilon^t(N) = \omega(1)$)
-- **Realistic target:** Prove $A_\varepsilon(N) \to \infty$ (no fixed finite
-  ground set $F$ keeps $N_F(L) \le (1 + \varepsilon) N(L)$) for **ground**
-  E-graph closures (`Derives F` with finite $F$), and for **bounded-depth /
-  bounded-slack** saturation.
-- **Strategy:** Construct a positive-density family of extensional equivalences
-  in $U_L$ (or a sequence of pairwise disjoint congruence cones at increasing
-  pattern sizes $s_1 < s_2 < \dots$, such as higher-arity $\eta$-laws or
-  non-convertible projections) that no finite ground set $F$ of max term size
-  $< s_k$ can derive. The key lemma is a **pattern-avoidance / syntactic
-  invariant** showing `Derives F` cannot equate $u_k$ and $v_k$ once all terms
-  in $F$ are smaller than $s_k$, paired with a density lower bound showing the
-  unmerged copies inflate the quotient by a factor $> 1 + \varepsilon$.
-- **Caution:** For *unbounded-time* $\mathrm{ZFC} + A$ (schematic axioms),
-  refuting Regime 1 requires showing ZFC-independent equalities have positive
-  density $> \varepsilon$ in $U_L / H^*$, which is wide open and may be false.
-  Keep the theorem statement explicit about the closure model (`Derives F` or
-  time-bounded $t$).
-
-### Milestone 4: Attacking Regime 3 (Upper Bounds toward $O(\mathrm{polylog}\,N)$)
-- **What is provable unconditionally:** Prove $O(1)$ or $O(\mathrm{poly}(L))$
-  schematic axioms already achieve strong shell compression on concrete
-  structural sub-relations (building on `Hstar/EGraph/BottomUp.lean`, where a
-  single local `K`-redex filter drops the shell growth base from `12` to `11`,
-  and `Hstar/Diffusion/FiberEntropy.lean`). Extend this with `J`-idempotence,
-  `J`-commutativity, and $\eta$/neutral-wrapper elimination to tighten the
-  quotient base further.
-- **What is conditional (and why):** Proving $A_\varepsilon^t(N) =
-  O(\mathrm{polylog}\,N)$ unconditionally for *all* of `SKJ / H*` at $t =
-  \mathrm{poly}(N)$ would rule out any positive-density family of
-  hard-on-average / cryptographic equivalences inside $U_L / H^*$—which is
-  tightly coupled to open average-case complexity questions (Cryptomania).
-  Formalize a **conditional theorem**: if the high-slack residual in $U_L / H^*$
-  has density $\le \varepsilon$ outside a family of $O(\mathrm{poly}(L))$
-  congruence-amplified schemas, then $A_\varepsilon^t(N) = O(\mathrm{polylog}\,N)$.
-
----
-
-## 4. Practical Advice for the Lean Formalization
-
-- **Separate the three axes cleanly:** Always keep (1) exact ($\varepsilon = 0$)
-  vs. lossy ($\varepsilon > 0$), (2) unbounded time ($t = \infty$) vs.
-  time-bounded ($t = \mathrm{poly}(N)$), and (3) ground facts vs. schematic
-  axioms as explicit parameters. Conflating any two makes the theorem either
-  trivial or hopelessly open.
-- **Start with finite counting and `Finset` quotients:** Avoid heavy
-  computability machinery until Milestone 2. Milestones 1 and 3 can be stated
-  and proved cleanly over `Finset Term`, `DerivesEq`, and cardinality ratios.
-- **Watch out for raw vs. quotient density:** Showing a missed pattern occurs
-  with density $1$ in *raw* trees $U_L$ is easy, but does not automatically
-  imply density $> \varepsilon$ in the *quotient* $U_L / H^*$ (because many raw
-  contexts collapse to `TOP` or `BOT`). Build explicit injective context
-  embeddings into $U_L / H^*$ (as in `congruence_amplification_exp` and
-  `dagEGraph`) when proving quotient-size lower bounds.
-- **Reuse existing `Hstar/EGraph` and `Hstar/Diffusion` infrastructure:**
-  `Atlas.lean`, `Advantage.lean`, `BottomUp.lean`, `MissRate.lean`, and
-  `FiberEntropy.lean` already provide the closure operator, shell counts,
-  congruence amplification, and exponential-vs-polylog scaling machinery.
+Measure query coverage independently of storage. For a held-out stream
+record lookup cost, unanswered equality and order queries, distinct fallback
+proofs and bulk build cost. Use [`hybridRunCost_eq`](../Hstar/EGraph/Atlas.lean)
+and [miss-rate bounds](../Hstar/EGraph/MissRate.lean) to compare the total
+against solving the same queries online. The practical question is which
+next investment saves the most storage or fallback work at the expected
+query volume.

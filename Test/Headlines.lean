@@ -31498,6 +31498,61 @@ end
 /-! ## Extensional E-graph atlas -/
 
 /--
+info: @Hstar.EGraph.Compression.nodes_dense : ∀ {Y : Type} [inst : DecidableEq Y] (n : ℕ) (u : Finset Hstar.Term)
+  (key : Hstar.Term → Y), Hstar.EGraph.Compression.nodes n (u ×ˢ u) key = n + (Finset.image key u).card ^ 2
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Compression.nodes_dense
+/--
+info: 'Hstar.EGraph.Compression.nodes_dense' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Compression.nodes_dense
+/--
+info: @Hstar.EGraph.Compression.nodes_bound : ∀ {Y : Type} {n : ℕ} {w : Finset (Hstar.Term × Hstar.Term)}
+  {u : Finset Hstar.Term} [inst : DecidableEq Y],
+  Hstar.EGraph.Compression.Covered w u →
+    ∀ (key : Hstar.Term → Y), Hstar.EGraph.Compression.nodes n w key ≤ n + (Finset.image key u).card ^ 2
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Compression.nodes_bound
+/--
+info: 'Hstar.EGraph.Compression.nodes_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Compression.nodes_bound
+/--
+info: @Hstar.EGraph.Compression.ten_percent : ∀ {Y Z : Type} {n : ℕ} {w : Finset (Hstar.Term × Hstar.Term)}
+  {u : Finset Hstar.Term} [inst : DecidableEq Y] [inst_1 : DecidableEq Z],
+  Hstar.EGraph.Compression.Covered w u →
+    ∀ (key : Hstar.Term → Y) (label : Hstar.Term → Z),
+      (∀ a ∈ u, ∀ b ∈ u, key a = key b → Hstar.EGraph.denoteTerm a = Hstar.EGraph.denoteTerm b) →
+        (∀ a ∈ u, ∀ b ∈ u, Hstar.EGraph.denoteTerm a = Hstar.EGraph.denoteTerm b → label a = label b) →
+          10 * Hstar.EGraph.Compression.nodes n w key ≤ 11 * Hstar.EGraph.Compression.nodes n w label →
+            Hstar.EGraph.Compression.optimal n w ≤ Hstar.EGraph.Compression.nodes n w key ∧
+              10 * Hstar.EGraph.Compression.nodes n w key ≤ 11 * Hstar.EGraph.Compression.optimal n w
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Compression.ten_percent
+/--
+info: 'Hstar.EGraph.Compression.ten_percent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Compression.ten_percent
+/--
+info: @Hstar.EGraph.Compression.separated_bound : ∀ {n : ℕ} {w : Finset (Hstar.Term × Hstar.Term)} (A : Hstar.EGraph.Atlas),
+  ∀ s ⊆ w,
+    (∀ a ∈ s, ∀ b ∈ s, a ≠ b → Hstar.EGraph.Compression.Apart A a.1 b.1 ∨ Hstar.EGraph.Compression.Apart A a.2 b.2) →
+      n + s.card ≤ Hstar.EGraph.Compression.optimal n w
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Compression.separated_bound
+/--
+info: 'Hstar.EGraph.Compression.separated_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Compression.separated_bound
+/--
 info: @Hstar.EGraph.Derives.sound : ∀ {F : Set (Hstar.Term × Hstar.Term)},
   (∀ p ∈ F, Hstar.EGraph.denoteTerm p.1 ≤ Hstar.EGraph.denoteTerm p.2) →
     ∀ {u v : Hstar.Term}, Hstar.EGraph.Derives F u v → Hstar.EGraph.denoteTerm u ≤ Hstar.EGraph.denoteTerm v

@@ -277,6 +277,7 @@ public import Hstar.Div
 public import Hstar.EGraph.Advantage
 public import Hstar.EGraph.Atlas
 public import Hstar.EGraph.BottomUp
+public import Hstar.EGraph.Compression
 public import Hstar.EGraph.CostSafe
 public import Hstar.EGraph.Distill
 public import Hstar.EGraph.MissRate

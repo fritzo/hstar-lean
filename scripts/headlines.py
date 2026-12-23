@@ -2326,6 +2326,10 @@ SECTIONS = [
         "Hstar.Pomagma.GenericTypes.comp_semi_cb_eq_unit",
     ]),
     ("Extensional E-graph atlas", [
+        "Hstar.EGraph.Compression.nodes_dense",
+        "Hstar.EGraph.Compression.nodes_bound",
+        "Hstar.EGraph.Compression.ten_percent",
+        "Hstar.EGraph.Compression.separated_bound",
         "Hstar.EGraph.Derives.sound",
         "Hstar.EGraph.Derives.idemp",
         "Hstar.EGraph.Atlas.merge_assoc",
