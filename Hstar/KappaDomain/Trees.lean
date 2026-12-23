@@ -2,6 +2,7 @@ module
 
 public import Hstar.KappaDomain.Scott
 public import Hstar.KappaDomain.Types
+public import Mathlib.Data.W.Basic
 import Mathlib.Data.W.Cardinal
 
 /-!
@@ -148,7 +149,7 @@ theorem iwSet_least {X : I → Set K.Dom} (h : D.layer X ≤ X) : D.iwSet ≤ X 
     · rw [encode]
       exact congrArg (K.scottPair a.val) (D.children_eq a _ _ (D.app_children a _))
 
-private theorem small_w {A : Type u} {B : A → Type u} (hω : ℵ₀ < K.κ)
+theorem small_w {A : Type u} {B : A → Type u} (hω : ℵ₀ < K.κ)
     (ha : #A < K.κ) (hb : ∀ a, #(B a) < K.κ) : #(WType B) < K.κ := by
   let m := max (max ℵ₀ #A) (⨆ a, #(B a))
   have hm : m < K.κ := max_lt (max_lt hω ha)

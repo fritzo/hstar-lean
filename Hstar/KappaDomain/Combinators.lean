@@ -48,8 +48,8 @@ theorem app_combC (f y x : K.Dom) :
 theorem combF_eq : K.combF = K.app K.combK K.combI :=
   (K.app_lam (K.isKappaCont_lam fun _ => K.isKappaCont_id) K.combI).symm
 
-/-- Y J misses the least atom. The universal set must be interpreted separately. -/
-theorem app_combY_combJ_ne_top : K.app K.combY K.combJ ≠ Set.univ := by
+/-- The least base atom codes itself with empty input. -/
+lemma exists_empty_loop : ∃ z, K.code (K.emptySmall, z) = z := by
   let h : (Set.univ : Set K.Base).Nonempty := ⟨K.baseZero, trivial⟩
   let z := wellFounded_lt.min _ h
   have hz (x : K.Base) : z ≤ x := not_lt.mp (wellFounded_lt.not_lt_min _ (Set.mem_univ x))
@@ -62,15 +62,26 @@ theorem app_combY_combJ_ne_top : K.app K.combY K.combJ ≠ Set.univ := by
   subst e
   have hb := le_antisymm ((K.le_code_empty b).trans he.le) (hz b)
   subst b
+  exact ⟨z, he⟩
+
+lemma join_prefix {z : K.Base} (he : K.code (K.emptySmall, z) = z) :
+    K.app K.combJ {x | x ≠ z} ⊆ {x | x ≠ z} := by
   let p : K.Dom := {x | x ≠ z}
-  have hp : K.app K.combJ p ⊆ p := by
-    have hj : K.app K.combJ p = K.lam (fun y => p ∪ y) :=
-      K.app_lam (K.isKappaCont_lam fun y =>
-        K.isKappaCont_union K.isKappaCont_id (K.isKappaCont_const y)) p
-    rw [hj]
-    rintro x hx rfl
-    have hm := (K.mem_lam_code (fun y => p ∪ y) K.emptySmall z).mp (he.symm ▸ hx)
-    exact hm.elim (fun hn => hn rfl) (fun hn => hn)
+  change K.app K.combJ p ⊆ p
+  have hj : K.app K.combJ p = K.lam (fun y => p ∪ y) :=
+    K.app_lam (K.isKappaCont_lam fun y =>
+      K.isKappaCont_union K.isKappaCont_id (K.isKappaCont_const y)) p
+  rw [hj]
+  intro x hx heq
+  subst x
+  have hm := (K.mem_lam_code (fun y => p ∪ y) K.emptySmall z).mp (he.symm ▸ hx)
+  exact hm.elim (fun hn => hn rfl) (fun hn => hn)
+
+/-- Y J misses the least atom. The universal set must be interpreted separately. -/
+theorem app_combY_combJ_ne_top : K.app K.combY K.combJ ≠ Set.univ := by
+  obtain ⟨z, he⟩ := K.exists_empty_loop
+  let p : K.Dom := {x | x ≠ z}
+  have hp := K.join_prefix he
   intro ht
   exact K.app_combY_le_of_prefix K.combJ p hp (ht.symm ▸ Set.mem_univ z) rfl
 
@@ -123,7 +134,7 @@ theorem app_boolOr (b c : K.Dom) :
     K.isKappaCont_app (K.isKappaCont_app_left K.combK) (K.isKappaCont_const x))]
   exact K.app_lam (K.isKappaCont_app_right _) c
 
-private lemma app_iUnion {ι : Type u} (f : ι → K.Dom) (x : K.Dom) :
+lemma app_iUnion {ι : Type u} (f : ι → K.Dom) (x : K.Dom) :
     K.app (⋃ i, f i) x = ⋃ i, K.app (f i) x := by
   ext b
   constructor
