@@ -62,7 +62,7 @@
   calculus axioms, or unchecked shortcuts.
 - Before committing run `lake test` (builds with Mathlib style linters,
   pinned headlines, `Test/Lint.lean`, and `lake shake`); repair imports
-  with `lake shake Hstar Search.Main --fix`. Pin new headlines with
+  with `lake shake Hstar.Mod --fix`. Pin new headlines with
   `python3 scripts/headlines.py --add --module Hstar.Mod thm`. Import what a
   module uses directly; prefer private `import` unless downstream statements
   need the dependency.

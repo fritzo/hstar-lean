@@ -2,4 +2,5 @@
 .lake/
 tmp/
 doc/module-index.md
+Test/AllHstar.lean
 

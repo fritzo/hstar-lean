@@ -16,6 +16,7 @@ warningAsError = true
 # enforced.
 [[lean_lib]]
 name = "Hstar"
+globs = ["Hstar.**"]
 [lean_lib.leanOptions]
 weak.linter.mathlibStandardSet = true
 weak.linter.style.header = false
@@ -39,7 +40,7 @@ globs = ["Test.Headlines.**"]
 
 [[lean_lib]]
 name = "Lint"
-roots = ["Test.Lint"]
+roots = ["Test.Lint", "Test.AllHstar"]
 
 [[lean_exe]]
 name = "hstarTest"

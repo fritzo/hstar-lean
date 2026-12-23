@@ -1,4 +1,4 @@
-import Hstar
+import Test.AllHstar
 import Batteries.Tactic.Lint
 
 /-! # Environment linters

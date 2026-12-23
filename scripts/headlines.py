@@ -70,9 +70,14 @@ def parse_file(path: pathlib.Path) -> dict[str, list[str]]:
 
 
 def resolve_modules(names: list[str]) -> dict[str, str]:
+    mods = sorted(
+        "Hstar." + ".".join(p.relative_to(ROOT / "Hstar").with_suffix("").parts)
+        for p in (ROOT / "Hstar").rglob("*.lean")
+    )
+    imports = "\n".join(f"import {m}" for m in mods)
     lean_list = ", ".join(f"`{n}" for n in names)
     code = (
-        "import Hstar\n"
+        f"{imports}\n"
         "open Lean in\n"
         "#eval show MetaM Unit from do\n"
         "  let env ← getEnv\n"
