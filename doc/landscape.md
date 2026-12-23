@@ -368,6 +368,51 @@ and respects composition (`Point.push_comp`). This handles successive
 changes of one encoded environment. It leaves the contextual rules for
 live names and nested binders open.
 
+### Can the completion itself remember a shared choice?
+
+Yes, by taking a consumer as input. For a family W let `boxed W` be
+the supremum of the programs `box x = λk. k x` over members x of W.
+This is exactly the [existing enumeration](../Hstar/Oracle/Bind.lean)
+used in the oracle development. The consumer receives a whole member
+and may use it as often as it likes before the results are joined.
+
+[ProbeBox](../Hstar/ProbeBox.lean) proves that for **arbitrary** families
+the order of their encodings is exactly inclusion of their tables
+(`boxed_le_iff`). Thus families with the same table have the same encoding.
+For irreducible closed families the table recovers the family, giving an
+order embedding of the sobrification into the completion (`Point.encoding`).
+A point that cannot answer probes as an ordinary value can still
+represent its answers as a function of the probe.
+
+There is even a finite program for independent application. Given
+encodings u and v and a consumer k, `runTerm` implements
+
+```text
+run u v k = u (λf. v (λx. k (f x))).
+```
+
+Theorems `runTerm_apply` and `boxed_ap` verify the program on completed
+inputs and identify the output on two encodings. The implementation
+uses only composition and exchange. This does not require the input
+families themselves to have finite definitions.
+
+Supplying identity forgets the choice and returns the ordinary supremum.
+Reboxing can only increase the result. For a point of the sobrification
+all of the following are equivalent (`Point.rebox_iff_subs` and the
+preceding results).
+
+* Forgetting and reboxing leaves the encoding unchanged.
+* The family is directed.
+* Its predictions are realized by a completed value.
+* The duplication equation holds for all functions.
+
+The admissible pairs give a finite example on both sides. Their encoding
+is exactly the denotation of `A (λr s. box (pair r s))`
+(`boxedPairsTerm_eq`). At identity it gives exactly A (`forget_pairs`).
+It lies strictly below `box A` (`boxed_pairs_strict`), and the same
+family strictly separates the two sides of the duplication equation
+(`pairs_subs_strict`).
+
 ## 4. From individual values to populations
 
 Return to `K x u`. The **fiber** of a behavior is the set of all its

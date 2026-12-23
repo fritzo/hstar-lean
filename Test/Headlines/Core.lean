@@ -58,6 +58,7 @@ import Hstar.PartialPolynomialTypes
 import Hstar.PartrecCompiler
 import Hstar.Plotkin
 import Hstar.ProbeAlgebra
+import Hstar.ProbeBox
 import Hstar.ProbeGap
 import Hstar.ProbeLimit
 import Hstar.ProbeTable
@@ -2756,6 +2757,102 @@ info: 'Hstar.Observation.Positive.irreducible_image₂' does not depend on any a
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Positive.irreducible_image₂
+
+/-! ## Hstar.ProbeBox -/
+
+/--
+info: Hstar.Observation.Positive.Point.rebox_iff_subs : ∀ (X : Hstar.Observation.Positive.Point),
+  Hstar.Observation.Positive.boxed ↑X =
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.box)).app
+        (Hstar.Observation.Positive.forget ↑X) ↔
+    ∀ (F G : Hstar.Observation.Positive.Point),
+      (((Hstar.Observation.Positive.Point.unit (Hstar.Algebra.denote Hstar.Term.s)).ap F).ap G).ap X =
+        (F.ap X).ap (G.ap X)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Positive.Point.rebox_iff_subs
+/--
+info: 'Hstar.Observation.Positive.Point.rebox_iff_subs' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Positive.Point.rebox_iff_subs
+/--
+info: Hstar.Observation.Positive.boxedPairsTerm_eq : Hstar.Observation.Completion.embed
+    (Hstar.Algebra.denote Hstar.Observation.Positive.boxedPairsTerm) =
+  Hstar.Observation.Positive.boxed (Hstar.Observation.Positive.pack '' Set.univ)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Positive.boxedPairsTerm_eq
+/--
+info: 'Hstar.Observation.Positive.boxedPairsTerm_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Positive.boxedPairsTerm_eq
+/--
+info: Hstar.Observation.Positive.boxed_ap : ∀ (X Y : Hstar.Observation.Positive.Point),
+  Hstar.Observation.Positive.boxed ↑(X.ap Y) =
+    Hstar.Observation.Positive.run (Hstar.Observation.Positive.boxed ↑X) (Hstar.Observation.Positive.boxed ↑Y)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Positive.boxed_ap
+/--
+info: 'Hstar.Observation.Positive.boxed_ap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Positive.boxed_ap
+/--
+info: Hstar.Observation.Positive.boxed_le_iff : ∀ (U V : Set Hstar.Observation.Behavior),
+  Hstar.Observation.Positive.boxed U ≤ Hstar.Observation.Positive.boxed V ↔
+    Hstar.Observation.Positive.table U ⊆ Hstar.Observation.Positive.table V
+-/
+#guard_msgs in
+#check @Hstar.Observation.Positive.boxed_le_iff
+/--
+info: 'Hstar.Observation.Positive.boxed_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Positive.boxed_le_iff
+/--
+info: Hstar.Observation.Positive.boxed_pairs_strict : Hstar.Observation.Positive.boxed
+    (Hstar.Observation.Positive.pack '' Set.univ) <
+  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.box)).app Hstar.Observation.Completion.A
+-/
+#guard_msgs in
+#check @Hstar.Observation.Positive.boxed_pairs_strict
+/--
+info: 'Hstar.Observation.Positive.boxed_pairs_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Positive.boxed_pairs_strict
+/--
+info: Hstar.Observation.Positive.pairs_subs_strict : (((Hstar.Observation.Positive.Point.unit
+                (Hstar.Algebra.denote Hstar.Term.s)).ap
+            (Hstar.Observation.Positive.Point.unit (Hstar.Algebra.denote Hstar.Term.j))).ap
+        (Hstar.Observation.Positive.Point.unit (Hstar.Algebra.denote Hstar.Term.identity))).ap
+    Hstar.Observation.Positive.pairs <
+  ((Hstar.Observation.Positive.Point.unit (Hstar.Algebra.denote Hstar.Term.j)).ap Hstar.Observation.Positive.pairs).ap
+    ((Hstar.Observation.Positive.Point.unit (Hstar.Algebra.denote Hstar.Term.identity)).ap
+      Hstar.Observation.Positive.pairs)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Positive.pairs_subs_strict
+/--
+info: 'Hstar.Observation.Positive.pairs_subs_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Positive.pairs_subs_strict
+/--
+info: Hstar.Observation.Positive.runTerm_apply : ∀ (u v : Hstar.Observation.Completion),
+  ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Observation.Positive.runTerm)).app u).app v =
+    Hstar.Observation.Positive.run u v
+-/
+#guard_msgs in
+#check @Hstar.Observation.Positive.runTerm_apply
+/--
+info: 'Hstar.Observation.Positive.runTerm_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Positive.runTerm_apply
 
 /-! ## Hstar.ProbeGap -/
 
