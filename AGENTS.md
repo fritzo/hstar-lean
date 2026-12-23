@@ -2,8 +2,8 @@
 
 ## Establish the target
 
-- Read `README.md`, `doc/todo.md`, and the target definitions. Find
-  reusable results in the generated `doc/module-index.md`.
+- Read `README.md`, `doc/todo.md`, and target definitions; run
+  `python3 scripts/module_index.py` to generate a local module index.
 - State the exact Lean target, hypotheses, and semantic scope. Distinguish
   candidate completeness from definability, and a definable upper bound
   from equality with the specified completed supremum.
@@ -60,9 +60,8 @@
 - Iterate with `lake build Hstar.ModuleName`; plain `lake env lean` does not
   rebuild imported modules. Keep warnings as errors; use no `sorry`, added
   calculus axioms, or unchecked shortcuts.
-- Before committing run `lake test` (build with Mathlib's style linters,
-  pinned headline statements and axioms, environment linters in
-  `Test/Lint.lean`, `lake shake` import check, generated module index); repair imports
+- Before committing run `lake test` (builds with Mathlib style linters,
+  pinned headlines, `Test/Lint.lean`, and `lake shake`); repair imports
   with `lake shake Hstar Search.Main --fix`. Add new headline theorems to
   `scripts/headlines.py` and regenerate `Test/Headlines.lean`. Import what a
   module uses directly; prefer private `import` unless downstream statements

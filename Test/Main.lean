@@ -4,10 +4,9 @@ Builds every target and checks that imports are minimal: `lake shake`
 reports any import that contributes nothing, and any constant used through
 a transitive import that should be imported directly. Fix reported imports
 with `lake shake Hstar Search.Main --fix`, then rebuild. Finally checks that
-the generated `doc/module-index.md` is current and that `Test/Headlines.lean`
-still pins every headline statement and axiom list, and runs the
-environment linters in `Test/Lint.lean`. Mathlib's syntax linters run during
-every build via `linter.mathlibStandardSet` in `lakefile.toml`.
+`Test/Headlines.lean` still pins every headline statement and axiom list, and
+runs the environment linters in `Test/Lint.lean`. Mathlib's syntax linters run
+during every build via `linter.mathlibStandardSet` in `lakefile.toml`.
 -/
 
 def steps : List (String × String × Array String) :=
@@ -17,8 +16,7 @@ def steps : List (String × String × Array String) :=
    ("build search executable", "lake", #["build", "pairSearch"]),
    ("check headline statements and axioms", "lake", #["build", "Headlines"]),
    ("run environment linters", "lake", #["build", "Lint"]),
-   ("check imports", "lake", #["shake", "Hstar", "Search.Main"]),
-   ("check module index", "python3", #["scripts/module_index.py", "--check"])]
+   ("check imports", "lake", #["shake", "Hstar", "Search.Main"])]
 
 def run (label cmd : String) (args : Array String) : IO Bool := do
   IO.println s!"== {label}: {cmd} {" ".intercalate args.toList}"
@@ -33,5 +31,5 @@ def main : IO UInt32 := do
   for (label, cmd, args) in steps do
     ok := (← run label cmd args) && ok
   if !ok then
-    IO.eprintln "Fix imports: lake shake Hstar Search.Main --fix; index: python3 scripts/module_index.py"
+    IO.eprintln "Fix imports: lake shake Hstar Search.Main --fix"
   return if ok then 0 else 1

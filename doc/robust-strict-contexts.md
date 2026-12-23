@@ -15,5 +15,4 @@ convergent input stays convergent: `∀ w ≠ ⊥, C[w] ≠ ⊥`.
   joins in its hole, so testing convergence on a join decomposes across
   branches.
 - **Multi-hole and generic-test extensions:** Checked in the same module
-  family (`Hstar/RobustStrictContexts.lean` and related `Bohm/` modules;
-  see [module-index.md](module-index.md)).
+  family (`Hstar/RobustStrictContexts.lean` and related `Bohm/` modules).

@@ -94,8 +94,8 @@ for all lengths.
 Additional work in progress—including extensional quoting and the stratified
 reflection oracle `QLESS` ([quoting-oracle.md](doc/quoting-oracle.md)),
 search pruning soundness ([search-soundness.md](doc/search-soundness.md)),
-and open tasks ([todo.md](doc/todo.md))—is indexed in the generated
-[module index](doc/module-index.md).
+and open tasks ([todo.md](doc/todo.md))—can be indexed locally with
+`python3 scripts/module_index.py`.
 
 The [stochastic angelic search theory](doc/angelic-search.md) connects
 head rollouts to contextual solvability and gives quantitative bounds for
@@ -138,8 +138,8 @@ lake env leanchecker --fresh Hstar.Paper
 
 To run the full test suite (all targets, pinned statements and `#print axioms`
 in [`Test/Headlines.lean`](Test/Headlines.lean), Mathlib syntax and
-environment linters in [`Test/Lint.lean`](Test/Lint.lean), `lake shake`
-import minimization, and `doc/module-index.md` freshness):
+environment linters in [`Test/Lint.lean`](Test/Lint.lean), and `lake shake`
+import minimization):
 
 ```sh
 lake test
