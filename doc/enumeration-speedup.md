@@ -158,22 +158,6 @@ same unit. The models give the following winning regimes.
    and fallback determine actual search cost.
    [build_search_break_even_iff](../Hstar/EGraph/Atlas.lean)
 
-## Measurements at practical atlas sizes
-
-At \(10^5\)–\(10^8\) stored classes, the break-even inputs and candidate
-ratios still need measurement on the workload and architecture under study.
-
-- New classes and cumulative classes by leaf count, together with covered
-  and uncovered candidate counts under the actual simplifier. Compare both
-  graphs at the same search cutoffs, including cutoffs beyond coverage.
-- Query hit rates, the number of distinct added classes touched, and how
-  quickly each workload learns its misses. Measure both shared and private
-  fallback caches when comparing workers.
-- Incremental saturation cost per added class, lookup and maintenance cost,
-  and fallback proving cost on the same workload. Record how costs vary
-  across classes and how much per-query deduplication saving persists after
-  learning.
-
 The [extensional atlas note](extensional-atlas.md) gives the surrounding
 architecture and the [axiom compression note](axiom-compression.md) gives
 the compaction model.

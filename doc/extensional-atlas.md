@@ -251,8 +251,8 @@ a strict win for one shared fallback cache at every query volume.
   with the smaller graph and \(S_2<S_1\) with the larger one, including any
   effects of online learning, the upgrade wins for
   \(Q>\Delta B/(S_1-S_2)\) in the fixed per-query cost model. Enumeration
-  bounds count candidates, and a workload's measured search costs determine
-  the return on the build. [Atlas.lean](../Hstar/EGraph/Atlas.lean)
+  bounds count candidates, while per-query visit, lookup, and fallback
+  costs determine the return on the build. [Atlas.lean](../Hstar/EGraph/Atlas.lean)
 
 ### 2.4 Criticality and Shared-Step Levin Universality
 
