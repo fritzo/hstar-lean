@@ -8,9 +8,6 @@ Never change these directions.
 
 See [genericity of A](a-genericity.md) for checked results.
 
-* Does exact sampling for every completed callback imply that the
-  entire cast range is reverse well-quasi-ordered? The local criterion
-  in [finite closures](finite-closures.md) only concerns one callback.
 * Extend the [one-live-pair result](a-genericity.md) to contextual
   comparisons with live names and nested binders.
 

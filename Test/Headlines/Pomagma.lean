@@ -16,6 +16,7 @@ import Hstar.Pomagma.ObservationBounds
 import Hstar.Pomagma.Oracle
 import Hstar.Pomagma.Rules
 import Hstar.Pomagma.SampleCriterion
+import Hstar.Pomagma.SamplingOrder
 import Hstar.Pomagma.SpineSample
 import Hstar.Pomagma.Types
 
@@ -2899,6 +2900,106 @@ info: 'Hstar.Pomagma.Completed.eventually_sample_iff_reverse_wqo' depends on axi
 -/
 #guard_msgs in
 #print axioms Hstar.Pomagma.Completed.eventually_sample_iff_reverse_wqo
+
+/-! ## Hstar.Pomagma.SamplingOrder -/
+
+/--
+info: Hstar.Pomagma.Completed.antichainClosure_eventually_sample : ∀ (f : Hstar.Observation.Completion),
+  ∀ᶠ (b : ℕ) in Filter.atTop,
+    Hstar.Pomagma.Completed.antichainClosure.app
+        (((fun b => Hstar.Observation.Completion.embed (Hstar.Observation.Behavior.samplePair b)) b).app f) =
+      Hstar.Pomagma.Completed.antichainClosure.app
+        ((Hstar.Observation.Completion.embed Hstar.Observation.Behavior.aConstructor).app f)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.antichainClosure_eventually_sample
+/--
+info: 'Hstar.Pomagma.Completed.antichainClosure_eventually_sample' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.antichainClosure_eventually_sample
+/--
+info: Hstar.Pomagma.Completed.antichainClosure_fixed_iff : ∀ (x : Hstar.Observation.Completion),
+  Hstar.Pomagma.Completed.antichainClosure.app x = x ↔
+    x = ⊥ ∨
+      x = Hstar.Observation.Completion.embed TOP ∨
+        ∃ n, x = Hstar.Observation.Completion.embed (Hstar.Pomagma.Completed.botApp n)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.antichainClosure_fixed_iff
+/--
+info: 'Hstar.Pomagma.Completed.antichainClosure_fixed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.antichainClosure_fixed_iff
+/--
+info: Hstar.Pomagma.Completed.antichainClosure_fusion : ∀ (h : Hstar.Observation.Completion),
+  Hstar.Pomagma.Completed.aComm (h.comp Hstar.Pomagma.Completed.antichainClosure)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.antichainClosure_fusion
+/--
+info: 'Hstar.Pomagma.Completed.antichainClosure_fusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.antichainClosure_fusion
+/--
+info: Hstar.Pomagma.Completed.antichainClosure_isClosure : Hstar.Pomagma.Completed.isClosure
+  Hstar.Pomagma.Completed.antichainClosure
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.antichainClosure_isClosure
+/--
+info: 'Hstar.Pomagma.Completed.antichainClosure_isClosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.antichainClosure_isClosure
+/--
+info: Hstar.Pomagma.Completed.antichainClosure_not_reverse_wqo : ¬(Set.range
+        Hstar.Pomagma.Completed.antichainClosure.app).PartiallyWellOrderedOn
+    fun x1 x2 => x1 ≥ x2
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.antichainClosure_not_reverse_wqo
+/--
+info: 'Hstar.Pomagma.Completed.antichainClosure_not_reverse_wqo' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.antichainClosure_not_reverse_wqo
+/--
+info: Hstar.Pomagma.Completed.exists_exact_sampling_not_reverse_wqo : ∃ c,
+  Hstar.Pomagma.Completed.isClosure c ∧
+    (∀ (f : Hstar.Observation.Completion),
+        ∀ᶠ (b : ℕ) in Filter.atTop,
+          c.app (((fun b => Hstar.Observation.Completion.embed (Hstar.Observation.Behavior.samplePair b)) b).app f) =
+            c.app ((Hstar.Observation.Completion.embed Hstar.Observation.Behavior.aConstructor).app f)) ∧
+      ¬(Set.range c.app).PartiallyWellOrderedOn fun x1 x2 => x1 ≥ x2
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.exists_exact_sampling_not_reverse_wqo
+/--
+info: 'Hstar.Pomagma.Completed.exists_exact_sampling_not_reverse_wqo' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.exists_exact_sampling_not_reverse_wqo
+/--
+info: @Hstar.Pomagma.Completed.wellFounded_of_eventually_sample : ∀ {c : Hstar.Observation.Completion},
+  Hstar.Pomagma.Completed.isClosure c →
+    (∀ (f : Hstar.Observation.Completion),
+        ∀ᶠ (b : ℕ) in Filter.atTop,
+          c.app (((fun b => Hstar.Observation.Completion.embed (Hstar.Observation.Behavior.samplePair b)) b).app f) =
+            c.app ((Hstar.Observation.Completion.embed Hstar.Observation.Behavior.aConstructor).app f)) →
+      (Set.range c.app).WellFoundedOn fun x1 x2 => x1 > x2
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.wellFounded_of_eventually_sample
+/--
+info: 'Hstar.Pomagma.Completed.wellFounded_of_eventually_sample' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.wellFounded_of_eventually_sample
 
 /-! ## Hstar.Pomagma.SpineSample -/
 

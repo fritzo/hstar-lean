@@ -124,6 +124,47 @@ lake build Hstar.Pomagma.SpineSample
 lake env leanchecker Hstar.SpineClosure Hstar.Pomagma.SpineSample
 ```
 
+### Ascending chains versus infinite antichains
+
+Does exact sampling for **every** completed callback force the entire
+cast range to be reverse well-quasi-ordered?
+[SamplingOrder](../Hstar/Pomagma/SamplingOrder.lean) resolves both halves
+of this question in the observation completion.
+
+* **Ascending chains are ruled out.** `wellFounded_of_eventually_sample`
+  proves that if a completed closure C admits eventual exact sampling for
+  every completed callback, then `Set.range (app C)` has no infinite
+  strictly increasing chain (`WellFoundedOn (· > ·)`). Given a strictly
+  increasing chain `y₀ < y₁ < ...` of C-fixed points, the completed
+  callback `F = ⨆ n, eraseGate n (y n)` built from the
+  [argument-erasure gates](../Hstar/A/Erasure.lean) evaluates to
+  `y (sampleWidth b)` at budget b, while `A F` dominates every `y n`, so
+  no budget attains `C (A F)`.
+* **Infinite antichains can still admit universal exact sampling.**
+  Let `botApp n z = z BOT ... BOT` (`n` copies of BOT). Define
+  `antichainClosure` as the completed supremum of all concrete behaviors
+  mapping each `botApp n` below itself. Then `antichainClosure_isClosure`
+  proves it is a closure, and `antichainClosure_fixed_iff` proves its
+  range is `{BOT, TOP} ∪ {embed (botApp n) | n : Nat}`:
+  - The embedded `botApp n` form an infinite antichain separated by
+    `det n`, so `antichainClosure_not_reverse_wqo` refutes reverse
+    well-quasi-order.
+  - Every trace missing `botApp 0` has a non-TOP head argument, which is
+    killed by finitely many BOTs and therefore misses `botApp k` for all
+    sufficiently large k. Any input mapped to TOP thus has a finite batch
+    of traces excluding every `botApp n`, which every sufficiently late
+    canonical sample retains.
+  - Consequently `antichainClosure_eventually_sample` proves exact
+    sampling for every completed callback, and `antichainClosure_fusion`
+    proves `aComm (comp h antichainClosure)` for every completed consumer
+    h. `exists_exact_sampling_not_reverse_wqo` packages this refutation
+    in `Completion` (without claiming SKJ definability of `antichainClosure`).
+
+```sh
+lake build Hstar.Pomagma.SamplingOrder
+lake env leanchecker Hstar.Pomagma.SamplingOrder
+```
+
 ## Compiling P with a known bound
 
 For arbitrary completed F and a closure C, compute
