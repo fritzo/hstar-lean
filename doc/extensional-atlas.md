@@ -192,7 +192,11 @@ lemmas.
   and `expectStream_hybridRunCost_le_band` bound expected hybrid cost in terms
   of bulk tail probability and one-time fallback learning on a finite medium
   band (`expectedHybrid_beats_online_of_gt` gives the explicit break-even query
-  volume). Two regimes govern how miss probability scales with atlas size $S$:
+  volume). The exact comparison of nested caches charges incremental build
+  and lookup costs against the fallback cost saved on distinct queried classes
+  added by the upgrade. The comparison also has an exact expectation over
+  independent queries. [Break-even theorems](enumeration-speedup.md#break-even-query-volume)
+  Two regimes govern how miss probability scales with atlas size $S$:
   - *Subcritical regime:* Under an exponential moment bound `E[s ^ d(x)] ≤ C`
     (`s > 1`, certified in [ExpMoment.lean](../Hstar/Diffusion/Quadratic/ExpMoment.lean)),
     an atlas of depth $B$ and size `S ≤ A * b^B` achieves polynomial miss-rate

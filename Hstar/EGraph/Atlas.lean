@@ -359,6 +359,64 @@ theorem hybrid_beats_online_iff (equiv : Q → C) (cached₀ : Finset C)
         ((qs.length : ℝ) - (((qs.map equiv).toFinset \ cached₀).card : ℝ)) * W_miss := by
   rw [hybridRunCost_eq, ← add_assoc, sub_mul, lt_sub_iff_add_lt]
 
+/-- With fixed per-query costs, the larger build strictly pays off exactly
+above the break-even query volume. Equality gives equal total costs. -/
+theorem build_search_break_even_iff {B₁ B₂ S₁ S₂ : ℝ} (hS : S₂ < S₁) (n : ℕ) :
+    B₂ + (n : ℝ) * S₂ < B₁ + (n : ℝ) * S₁ ↔
+      (B₂ - B₁) / (S₁ - S₂) < (n : ℝ) := by
+  rw [div_lt_iff₀ (sub_pos.mpr hS), mul_sub, sub_lt_sub_iff, add_comm ((n : ℝ) * S₁)]
+
+/-- If both the build and each search cost at least as much, the larger
+investment cannot strictly win at any query volume. -/
+theorem build_search_le_of_cost_le {B₁ B₂ S₁ S₂ : ℝ}
+    (hB : B₁ ≤ B₂) (hS : S₁ ≤ S₂) (n : ℕ) :
+    B₁ + (n : ℝ) * S₁ ≤ B₂ + (n : ℝ) * S₂ :=
+  add_le_add hB (mul_le_mul_of_nonneg_left hS (Nat.cast_nonneg _))
+
+/-- For nested initial caches with a common fallback cost, the larger build
+saves one fallback per distinct queried class in the added cache.
+Lookup costs can differ. -/
+theorem hybrid_upgrade_cost_sub (equiv : Q → C) {cached₁ cached₂ : Finset C}
+    (hcache : cached₁ ⊆ cached₂) (B₁ B₂ c₁ c₂ W : ℝ) (qs : List Q) :
+    B₂ + hybridRunCost equiv cached₂ c₂ W qs - (B₁ + hybridRunCost equiv cached₁ c₁ W qs) =
+      B₂ - B₁ + (qs.length : ℝ) * (c₂ - c₁) -
+        (((qs.map equiv).toFinset ∩ (cached₂ \ cached₁)).card : ℝ) * W := by
+  let seen := (qs.map equiv).toFinset
+  have hsub : seen \ cached₂ ⊆ seen \ cached₁ := by
+    intro a ha
+    obtain ⟨hm, hn⟩ := Finset.mem_sdiff.mp ha
+    exact Finset.mem_sdiff.mpr ⟨hm, fun h => hn (hcache h)⟩
+  have hdiff : (seen \ cached₁) \ (seen \ cached₂) = seen ∩ (cached₂ \ cached₁) := by
+    ext a
+    simp only [Finset.mem_sdiff, Finset.mem_inter]
+    by_cases hs : a ∈ seen <;> by_cases hc : a ∈ cached₂ <;> simp [hs, hc, and_comm]
+  have hcard := Finset.card_sdiff_add_card_eq_card hsub
+  rw [hdiff] at hcard
+  have hcast : ((seen \ cached₁).card : ℝ) =
+      ((seen ∩ (cached₂ \ cached₁)).card : ℝ) + ((seen \ cached₂).card : ℝ) := by
+    exact_mod_cast hcard.symm
+  simp only [hybridRunCost_eq, ← show seen = (qs.map equiv).toFinset from rfl, hcast, mul_sub, add_mul]
+  simp [sub_eq_add_neg, add_assoc, add_left_comm, add_comm]
+
+/-- The upgraded cache wins exactly when saved fallback costs exceed its
+incremental build and lookup costs. -/
+theorem hybrid_upgrade_break_even_iff (equiv : Q → C) {cached₁ cached₂ : Finset C}
+    (hcache : cached₁ ⊆ cached₂) (B₁ B₂ c₁ c₂ W : ℝ) (qs : List Q) :
+    B₂ + hybridRunCost equiv cached₂ c₂ W qs < B₁ + hybridRunCost equiv cached₁ c₁ W qs ↔
+      B₂ - B₁ + (qs.length : ℝ) * (c₂ - c₁) <
+        (((qs.map equiv).toFinset ∩ (cached₂ \ cached₁)).card : ℝ) * W := by
+  rw [← sub_neg, hybrid_upgrade_cost_sub equiv hcache, sub_neg]
+
+/-- With equal lookup charges, a finite cache upgrade can save at most one
+fallback per added class, even on an arbitrarily long stream. -/
+theorem hybrid_upgrade_never_wins (equiv : Q → C) {cached₁ cached₂ : Finset C}
+    (hcache : cached₁ ⊆ cached₂) {B₁ B₂ c W : ℝ} (hW : 0 ≤ W)
+    (hB : ((cached₂ \ cached₁).card : ℝ) * W ≤ B₂ - B₁) (qs : List Q) :
+    B₁ + hybridRunCost equiv cached₁ c W qs ≤ B₂ + hybridRunCost equiv cached₂ c W qs := by
+  rw [← not_lt, hybrid_upgrade_break_even_iff equiv hcache, sub_self, mul_zero, add_zero]
+  exact not_lt.mpr ((mul_le_mul_of_nonneg_right
+    (by exact_mod_cast Finset.card_le_card Finset.inter_subset_right) hW).trans hB)
+
 /-- Distinct misses never exceed the total query count. -/
 theorem uncached_card_le_length (equiv : Q → C) (cached₀ : Finset C) (qs : List Q) :
     ((qs.map equiv).toFinset \ cached₀).card ≤ qs.length := by

@@ -72,6 +72,35 @@ theorem expected (p : Law Q) (emit : Q → Finset X) (s : Finset X) (n : Nat) :
         simp [he]
     simp only [h, expectStream_add, present, ih, Finset.sum_insert ha]
 
+/-- For independent queries with law p, each newly cached class contributes
+its fallback cost times the probability that it is queried at least once.
+The expected total cost difference includes the build and lookup increments. -/
+theorem expected_hybrid_upgrade_cost_sub (p : Law Q) (equiv : Q → X)
+    {cached₁ cached₂ : Finset X} (hcache : cached₁ ⊆ cached₂)
+    (B₁ B₂ c₁ c₂ W : ℝ) (n : ℕ) :
+    expectStream p n (fun qs =>
+      B₂ + hybridRunCost equiv cached₂ c₂ W qs - (B₁ + hybridRunCost equiv cached₁ c₁ W qs)) =
+      B₂ - B₁ + (n : ℝ) * (c₂ - c₁) -
+        (∑ a ∈ cached₂ \ cached₁, (1 - miss p (fun q => {equiv q}) a ^ n)) * W := by
+  let emit (q : Q) : Finset X := {equiv q}
+  let extra := cached₂ \ cached₁
+  have hret (qs : List Q) : retained emit qs = (qs.map equiv).toFinset := by
+    induction qs with
+    | nil => rfl
+    | cons q qs ih => simp [retained, emit, ih]
+  let cost (qs : List Q) :=
+    B₂ + hybridRunCost equiv cached₂ c₂ W qs - (B₁ + hybridRunCost equiv cached₁ c₁ W qs)
+  let delta (qs : List Q) :=
+    (B₂ - B₁ + (n : ℝ) * (c₂ - c₁)) + ((extra ∩ retained emit qs).card : ℝ) * (-W)
+  have heq (qs : List Q) (hlen : qs.length = n) : cost qs = delta qs := by
+    simp only [cost, delta, extra, hret, hybrid_upgrade_cost_sub equiv hcache, hlen,
+      mul_neg, sub_eq_add_neg, Finset.inter_comm]
+  change expectStream p n cost = _
+  rw [le_antisymm (expectStream_mono p (fun qs h => (heq qs h).le))
+    (expectStream_mono p (fun qs h => (heq qs h).ge))]
+  unfold delta
+  rw [expectStream_add, expectStream_const, expectStream_mul_const, expected, mul_neg, ← sub_eq_add_neg]
+
 open Compression
 
 abbrev Work := Finset (Term × Term)

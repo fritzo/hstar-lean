@@ -1213,4 +1213,48 @@ theorem undecided_div_beats_bstar {m : Nat} (G : FiniteEGraph m) :
   exact hnot_sum ((ENNReal.summable_toReal (lt_of_le_of_lt htsum_enn ENNReal.ofReal_lt_top).ne).congr fun t =>
     ENNReal.toReal_ofReal (Real.exp_pos _).le)
 
+/-- For a fixed smaller cache and any fixed overshoot, arbitrarily large
+search horizons admit any prescribed speedup factor. The larger cache has
+a uniform compaction band on its covered balls, and its distilled rules
+are bounded by the cache horizon. There is no lower growth assumption on
+the semantic class count at the critical exponent. -/
+theorem horizon_fixed_overshoot_speedup {m₁ : ℕ} (G₁ : FiniteEGraph m₁)
+    {A F : ℝ} (hA : 0 ≤ A) (hF : 0 ≤ F) (k N : ℕ) :
+    ∃ C ≥ N + k + 1, ∀ {m₂ : ℕ} (G₂ : FiniteEGraph m₂), MaxRuleWeight G₂ (C - k) →
+      CoversHorizon G₂ (C - k) →
+      (∀ j ≤ C - k, ((canonRepsLe G₂ j).card : ℝ) ≤ A * (cumClassCount j : ℝ)) →
+      F * ((kbBall kSchematic G₂ C).card : ℝ) < ((kbBall kSchematic G₁ C).card : ℝ) := by
+  classical
+  let β := (betaCritHstar + betaKB G₁) / 2
+  have hβ₁ : betaCritHstar < β := by
+    dsimp [β]
+    linarith [betaCritHstar_lt_betaKB G₁]
+  have hβ₂ : β < betaKB G₁ := by
+    dsimp [β]
+    linarith [betaCritHstar_lt_betaKB G₁]
+  let A' := A * Real.exp (betaCritHstar * (Term.pair.leafCount : ℝ))
+  obtain ⟨D, _, hD⟩ := kbBall_card_le_exp_of_fixed_overshoot betaCritHstar_pos.le hβ₁
+    A' (by dsimp [A']; positivity) k
+  obtain ⟨d, _, hgap⟩ := undecided_div_beats_bstar G₁
+  obtain ⟨C, hC, hs⟩ := hgap β hβ₁ hβ₂ (F * D) (N + k + 1)
+  refine ⟨C, hC, fun G₂ hmax hcover hcompact => ?_⟩
+  have hband (j : ℕ) (hj : j ≤ C - k) :
+      ((kbBall kSchematic G₂ j).card : ℝ) ≤ A' * Real.exp (betaCritHstar * j) := by
+    have hle : ((kbBall kSchematic G₂ j).card : ℝ) ≤ ((canonRepsLe G₂ j).card : ℝ) := by
+      exact_mod_cast Finset.card_le_card (kbBall_subset_canonRepsLe_of_covers hcover hj)
+    refine (hle.trans (hcompact j hj)).trans
+      ((mul_le_mul_of_nonneg_left (cumClassCount_le_exp_betaCritHstar j) hA).trans_eq ?_)
+    dsimp [A']
+    rw [mul_assoc, ← Real.exp_add]
+    congr 2
+    push_cast
+    ring
+  have hupper := hD (by omega : 1 ≤ C - k) hmax hband C (by omega)
+  have hsubset : undecidedDivBall G₁ d C ⊆ kbBall kSchematic G₁ C := Finset.filter_subset _ _
+  calc
+    _ ≤ F * (D * Real.exp (β * C)) := mul_le_mul_of_nonneg_left hupper hF
+    _ = (F * D) * Real.exp (β * C) := (mul_assoc _ _ _).symm
+    _ < ((undecidedDivBall G₁ d C).card : ℝ) := hs
+    _ ≤ _ := by exact_mod_cast Finset.card_le_card hsubset
+
 end Hstar.EGraph

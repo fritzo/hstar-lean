@@ -4,12 +4,13 @@
 how much theory is needed to keep an E-graph within 10% of optimal compaction.
 This note records the **converse**: why investing in ever-larger, near-optimal
 E-graphs pays off dramatically in **enumerative program synthesis**, together
-with the exact Lean formalizations resolving each target.
+with the checked Lean bounds and their hypotheses.
 
 When searching for a program meeting a specification by enumerating closed SKJ
 terms up to complexity $C$, an E-graph (paired with a Knuth–Bendix rewrite
 system distilled from it) deduplicates semantically equivalent candidates
-before evaluation. All four milestones below are formalized with zero `sorry`
+before evaluation. In SKJ, S distributes its argument, K returns its first argument, and J joins alternatives.
+The initial milestones below are formalized with zero `sorry`
 and only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Confluence boundary & harmonic ceiling**
@@ -31,7 +32,7 @@ and only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`):
    Proves an **unconditional** $\Omega(2^N)$ separation at linear complexity
    $C = A N + B + L_{\mathrm{div}} = \Theta(N)$ on `DIV`-wrapped shells
    (requiring neither saturation nor smoothness), and proves that every sound
-   RE rewrite/Horn system splits divergent `DIV x` terms into infinitely many
+   recursively enumerable rewrite or Horn system splits divergent `DIV x` terms into infinitely many
    equivalence classes.
 4. **Strict KB base-rate gap ($b_{\mathrm{KB}}(G) > b_*$) & positive density of
    undecided `DIV(x)` terms**
@@ -159,15 +160,130 @@ In [Hstar/EGraph/KBEntropyGap.lean](../Hstar/EGraph/KBEntropyGap.lean):
     undecided `DIV x` normal forms achieve density at least
     `(1 / 2) * 12⁻¹ ^ d.leafCount > 0` for infinitely many `L`.
 
+## Effective rewriters, uncovered shells, and build cost
+
+### Exponentially many unmerged programs for effective equality
+
+For a relation on pairs of closed terms, recursively enumerable means that a
+partial algorithm recognizes its positive instances on the numeric encodings
+of the terms. Soundness means every recognized pair has equal contextual
+behavior in the calculus with combinators S (substitution), K (constant),
+and J (join).
+
+- **Hstar.EGraph.re_bottom_exponential_separation** gives a single divergent
+  gate for each sound recursively enumerable relation. For every bit length
+  n, it gives 2ⁿ pairwise unmerged terms of leaf count B plus n times
+  **bitEncodingStride**, where B is a constant for that relation and the
+  stride is the leaf count of the pairing combinator plus that of the bottom
+  term. All terms have the divergent behavior bottom. When a gate converges
+  it passes the bit-string payload unchanged, so a recognized collision between
+  different strings of the same length certifies that the gate diverges.
+  If every divergent gate incurred some collision, searching all lengths and
+  all pairs of strings would recognize nonhalting. The proof uses soundness
+  and recursive enumerability, with no structural restriction on the relation.
+- **Hstar.EGraph.re_normalizer_bottom_exponential** gives the corresponding
+  count of distinct outputs for a sound, size-nonincreasing normalizer whose
+  output equality is recursively enumerable. This includes a computable
+  normalizer and applies to finite rewrite or Horn systems when their effective
+  equality and normalization satisfy these hypotheses.
+  **Hstar.EGraph.re_kb_bottom_ball_exponential** counts irreducible bottom
+  terms directly for Knuth–Bendix rewriting whenever having a common reduct
+  is recursively enumerable. It also applies when normal forms are nonunique.
+- **Hstar.EGraph.kbBall_semanticSchematic_card** gives the limit of the
+  schematic interface by itself. It permits an oracle step between any
+  contextually equal terms that decreases the simplification order. With
+  those steps, every finite graph gives exactly the semantic class count at
+  every horizon.
+
+The divergent-gate theorem is a separation inside one semantic class. The
+explicit lower growth base is 2 raised to the reciprocal of the bit encoding
+stride. A strict increase above the whole quotient's exponential base for
+every sound recursively enumerable relation remains open, as does the
+exponential bound restricted to terms with literal outer DIV (the convergence
+tester). [Lean proofs](../Hstar/EGraph/DivObstruction.lean)
+
+### Past the covered horizon
+
+**Hstar.EGraph.kbBall_succ_card_of_maxRuleWeight** gives the exact recurrence
+for the K-only schematic rule with distilled ground rules up to leaf count d.
+For each n at least d and at least one, the count at n + 1 is the count at n
+plus the number of ordered pairs of irreducible children whose leaf counts sum
+to n + 1 and whose left child is not a partial application of K. Distilled
+rules can still act on either child. This recurrence quantifies each graph's
+new work at any overshoot, including twice its covered horizon.
+[Lean proof](../Hstar/EGraph/HorizonSpeedup.lean)
+
+**Hstar.EGraph.horizon_fixed_overshoot_speedup** fixes the smaller graph and
+an overshoot k. For any requested factor there are arbitrarily large search
+horizons C where the smaller graph visits more than that factor times the
+candidates of any larger graph that:
+
+- covers all terms through leaf count C − k,
+- has no distilled rule with a left-hand side above C − k, and
+- stays within a fixed multiplicative band of the semantic class count at
+  every covered size, measured by extracted representatives.
+
+Only the established exponential *upper* bound on the semantic class count is
+needed. A fixed number of added shells preserves an upper bound at any slightly
+larger exponent. The smaller graph's strict base-rate gap gives the lower bound
+along arbitrarily large horizons. The result covers k = 0 and all fixed positive
+k. A uniform factor when both graph horizons grow together, or when k grows
+proportionally to C, remains open. [Lean proof](../Hstar/EGraph/KBEntropyGap.lean)
+
+**Hstar.Diffusion.tendsto_cumClassCount_exp_neg_of_summable** proves that
+summability at any positive exponent forces the cumulative class count divided
+by the corresponding exponential to tend to zero.
+**Hstar.Diffusion.not_summable_quotientZetaTerm_critical_of_lower** therefore
+shows that an eventual positive constant lower prefactor at the critical exponent
+would imply divergence there. More generally, let \(q(n)\) count the
+behaviors of minimum leaf count exactly \(n\), and let \(Q(n)\) count those of
+minimum leaf count at most \(n\). For a positive exponent \(\beta\), summing
+nonnegative terms in either order gives
+\[
+\sum_{n\ge0} Q(n)e^{-\beta n}
+  = \frac{1}{1-e^{-\beta}}\sum_{n\ge0}q(n)e^{-\beta n}.
+\]
+Thus, if the normalized cumulative count at the critical exponent is bounded
+above and below by positive multiples of \(n^{-\alpha}\) for all sufficiently
+large \(n\), the boundary series converges exactly when \(\alpha>1\).
+The boundary behavior of the actual semantic quotient remains open.
+[Lean proofs for the normalized limit and lower-prefactor criterion](../Hstar/Diffusion/QuotientZeta.lean)
+
+### Break-even query volume
+
+Let B₁ and B₂ be the smaller and larger graph's build costs, S₁ and S₂ their
+fixed per-query search costs, and Q the number of queries. Given S₂ < S₁,
+**Hstar.EGraph.build_search_break_even_iff** gives strict dominance of the
+larger investment exactly when Q > (B₂ − B₁)/(S₁ − S₂). If both the build and
+per-query costs increase, **Hstar.EGraph.build_search_le_of_cost_le** rules out
+a strict win at every volume.
+
+With fallback learning, let c₁ and c₂ be the lookup charges, W the common
+cost to prove an uncached class, and D the number of distinct queried classes
+initially cached only by the larger graph. For nested initial caches,
+**Hstar.EGraph.hybrid_upgrade_break_even_iff** gives the exact condition
+(B₂ − B₁) + Q(c₂ − c₁) < DW. If the lookup charges are equal, the maximum
+saving is W times the number of added classes. A build premium at least that
+large never pays off. [Lean proofs](../Hstar/EGraph/Atlas.lean)
+
+For independent queries with the same distribution, each added class a is
+encountered with probability 1 − pₐ^Q, where pₐ is its probability of being
+missed in one query. **Hstar.EGraph.Occupancy.expected_hybrid_upgrade_cost_sub**
+replaces D by the sum of these probabilities and computes the exact expected
+difference in total cost. [Lean proof](../Hstar/EGraph/Occupancy.lean)
+
 ## Reproduce the checks
 
 All headline theorems and their axiom reports are pinned in
-[Test/Headlines.lean](../Test/Headlines.lean).
+[Test/Headlines](../Test/Headlines).
 
 ```sh
 lake build Hstar.EGraph.KnuthBendix Hstar.EGraph.HarmonicCeiling \
-  Hstar.EGraph.HorizonSpeedup Hstar.EGraph.DivObstruction Hstar.EGraph.KBEntropyGap
-LEAN_NUM_THREADS=4 lake env leanchecker --fresh Hstar.EGraph.KnuthBendix
+  Hstar.EGraph.HorizonSpeedup Hstar.EGraph.DivObstruction Hstar.EGraph.KBEntropyGap \
+  Hstar.EGraph.Atlas Hstar.EGraph.Occupancy
+lake env leanchecker Hstar.EGraph.DivObstruction
+lake env leanchecker Hstar.EGraph.KBEntropyGap
+lake test
 LEAN_NUM_THREADS=4 lake env leanchecker --fresh Hstar.EGraph.HarmonicCeiling
 LEAN_NUM_THREADS=4 lake env leanchecker --fresh Hstar.EGraph.HorizonSpeedup
 LEAN_NUM_THREADS=4 lake env leanchecker --fresh Hstar.EGraph.DivObstruction

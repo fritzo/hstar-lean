@@ -64,6 +64,34 @@ theorem exists_kbIrred_of_term (R : SchematicSystem) {m : Nat} (G : FiniteEGraph
   obtain ⟨u, hsteps, hnf⟩ := exists_nf_of_wf (kb_terminates R G) t
   exact ⟨u, hsteps, hnf, (KBSteps.sound hsteps).symm, KBSteps.leafCount_le hsteps⟩
 
+/-- The schematic interface also permits semantic equality as an oracle.
+Every strict decrease within a behavior is a step. -/
+def semanticSchematic : SchematicSystem where
+  step t u := termLt u t ∧ denoteTerm t = denoteTerm u
+  sound h := h.2
+  decreasing h := h.1
+  appL h := ⟨termLt_app_mono_left h.1 _, congrArg (fun f => Behavior.app f _) h.2⟩
+  appR h := ⟨termLt_app_mono_right _ h.1, congrArg (Behavior.app _) h.2⟩
+
+/-- Soundness and decrease alone allow perfect deduplication, so a universal
+strict gap for the schematic interface requires an effectiveness hypothesis. -/
+theorem kbBall_semanticSchematic_card {m : ℕ} (G : FiniteEGraph m) (n : ℕ) :
+    (kbBall semanticSchematic G n).card = cumClassCount n := by
+  let f (t : Term) : RepresentedBehavior := ⟨denoteTerm t, ⟨t, rfl⟩⟩
+  unfold cumClassCount
+  refine Finset.card_bij (fun t _ => f t) (fun t ht => ?_) (fun t ht u hu he => ?_)
+    (fun c hc => ?_)
+  · exact mem_cumClassFinset_iff.mpr ((minLeafCount_le (t := t) rfl).trans (mem_kbBall_iff.mp ht).1)
+  · have hden : denoteTerm t = denoteTerm u := congrArg Subtype.val he
+    rcases termLt_total t u with hlt | h | hgt
+    · exact ((mem_kbBall_iff.mp hu).2 _ (KBStep.of_R ⟨hlt, hden.symm⟩)).elim
+    · exact h
+    · exact ((mem_kbBall_iff.mp ht).2 _ (KBStep.of_R ⟨hgt, hden⟩)).elim
+  · obtain ⟨t, ht, hlen⟩ := exists_minLeafCount_rep c.2
+    obtain ⟨u, _, hirr, hden, hle⟩ := exists_kbIrred_of_term semanticSchematic G t
+    refine ⟨u, mem_kbBall_iff.mpr ⟨hle.trans (hlen.le.trans (mem_cumClassFinset_iff.mp hc)), hirr⟩,
+      Subtype.ext (hden.trans ht)⟩
+
 theorem not_represents_of_not_mem_range {m : Nat} {G : FiniteEGraph m} {t : Term}
     (h : denoteTerm t ∉ Set.range G.interp) : ∀ c : Fin m, ¬ Represents G t c := by
   intro c hc
@@ -498,6 +526,251 @@ theorem infinite_eqv_classes_div_bot (Eqv : Term → Term → Prop)
         | cast i' =>
           simp only [Fin.snoc_castSucc]
           exact hne i' j' (Fin.castSucc_lt_castSucc_iff.mp hij)
+
+/-- Gate a payload with a computation returning a Scott numeral on success.
+Both numeral branches select the same payload. -/
+def gateTerm (t x : Term) : Term :=
+  .app (.app (.app t .identity) (.app .k .identity)) x
+
+theorem denote_gateTerm_bot {t : Term} (ht : denoteTerm t = ⊥) (x : Term) :
+    denoteTerm (gateTerm t x) = ⊥ := by
+  change Behavior.app (Behavior.app (Behavior.app (denoteTerm t) _) _) _ = _
+  rw [ht, Behavior.bot_apply, Behavior.bot_apply, Behavior.bot_apply]
+
+theorem denote_gateTerm_num {t : Term} {m : ℕ} (ht : denoteTerm t = num m) (x : Term) :
+    denoteTerm (gateTerm t x) = denoteTerm x := by
+  have hselect : Behavior.app (Behavior.app (denoteTerm t) (denoteTerm .identity))
+      (Behavior.app (denoteTerm .k) (denoteTerm .identity)) = denoteTerm .identity := by
+    rw [ht]
+    cases m with
+    | zero => exact Behavior.k_apply _ _
+    | succ m => rw [num_succ_apply, Behavior.k_apply]
+  change Behavior.app (Behavior.app (Behavior.app (denoteTerm t) (denoteTerm .identity))
+    (Behavior.app (denoteTerm .k) (denoteTerm .identity))) (denoteTerm x) = _
+  rw [hselect, Behavior.identity_apply]
+
+private theorem primrec_encodeApp : Primrec₂ fun f x => Nat.pair f x + 3 :=
+  Primrec.nat_add.comp₂ Primrec₂.natPair (Primrec.const _)
+
+private theorem computable_encodeGate {α : Type} [Primcodable α] {t x : α → Term}
+    (ht : Computable fun a => encodeTerm (t a)) (hx : Computable fun a => encodeTerm (x a)) :
+    Computable fun a => encodeTerm (gateTerm (t a) (x a)) :=
+  primrec_encodeApp.to_comp.comp
+    (primrec_encodeApp.to_comp.comp (primrec_encodeApp.to_comp.comp ht (Computable.const _))
+      (Computable.const _)) hx
+
+private theorem computable_encodeBitTerm :
+    Computable fun bs => encodeTerm (BitstringAntichain.bitTermRaw bs) := by
+  let appCode (f x : ℕ) := Nat.pair f x + 3
+  let step (b : Bool) (n : ℕ) :=
+    bif b then appCode (appCode (encodeTerm .pair) n) (encodeTerm .bottom)
+    else appCode (appCode (encodeTerm .pair) (encodeTerm .bottom)) n
+  have hstep : Primrec₂ step := by
+    apply Primrec.cond Primrec.fst
+    · exact primrec_encodeApp.comp (primrec_encodeApp.comp (Primrec.const _) Primrec.snd)
+        (Primrec.const _)
+    · exact primrec_encodeApp.comp (Primrec.const _) Primrec.snd
+  have hfold : Primrec₂ (fun (_ : List Bool) (p : Bool × ℕ) => step p.1 p.2) :=
+    hstep.comp (Primrec.fst.comp Primrec.snd) (Primrec.snd.comp Primrec.snd)
+  refine (Primrec.list_foldr Primrec.id (Primrec.const (encodeTerm .top))
+    hfold).to_comp.of_eq fun bs => ?_
+  change bs.foldr step (encodeTerm .top) = _
+  induction bs with
+  | nil => rfl
+  | cons b bs ih =>
+    rw [List.foldr_cons, ih]
+    cases b <;> rfl
+
+set_option maxHeartbeats 800000 in
+-- Elaboration of the encoded search composes several primitive recursive maps.
+private theorem rePred_exists_encoded {α β : Type} [Denumerable α]
+    [Primcodable β] [Inhabited β] {p : α × β → Prop} (hp : REPred p) :
+    REPred fun a => ∃ b, p (a, b) := by
+  let witness (n : ℕ) : β := (Encodable.decode n).getD default
+  have hw : Computable witness := Computable.option_getD Computable.decode (Computable.const _)
+  have hs : ∀ b, witness (Encodable.encode b) = b := by
+    intro b
+    simp [witness]
+  let pred (n : ℕ) := p (Denumerable.ofNat α n.unpair.1, witness n.unpair.2)
+  have hpred : REPred pred := hp.comp <|
+    ((Computable.ofNat α).comp (Primrec.fst.comp Primrec.unpair).to_comp).pair
+      (hw.comp (Primrec.snd.comp Primrec.unpair).to_comp)
+  have hsearch : Nat.Partrec fun n =>
+      (Part.assert (pred n) fun _ => Part.some 0 : Part ℕ) := by
+    apply Partrec.nat_iff.mp
+    exact (hpred.map (Computable.const 0).to₂).of_eq fun n => Part.ext fun k => by
+      simp [Part.mem_map_iff, Part.mem_assert_iff, eq_comm]
+  obtain ⟨code, hcode⟩ := Nat.Partrec.Code.exists_code.mp hsearch
+  let test (a : α) (n : ℕ) :=
+    code.evaln n.unpair.1 (Nat.pair (Encodable.encode a) n.unpair.2)
+  have htest : Computable₂ test :=
+    Nat.Partrec.Code.primrec_evaln.to_comp.comp
+      ((((Primrec.fst.comp Primrec.unpair).to_comp.comp Computable.snd).pair
+        (Computable.const code)).pair
+        (Primrec₂.natPair.to_comp.comp (Computable.encode.comp Computable.fst)
+          ((Primrec.snd.comp Primrec.unpair).to_comp.comp Computable.snd)))
+  refine (Partrec.rfindOpt htest).dom_re.of_eq fun a => ?_
+  rw [Nat.rfindOpt_dom]
+  constructor
+  · rintro ⟨n, v, hv⟩
+    change v ∈ code.evaln n.unpair.1 (Nat.pair (Encodable.encode a) n.unpair.2) at hv
+    have he := Nat.Partrec.Code.evaln_sound hv
+    rw [hcode] at he
+    obtain ⟨hp', _⟩ := Part.mem_assert_iff.mp he
+    exact ⟨witness n.unpair.2, by simpa [pred] using hp'⟩
+  · rintro ⟨b, hb⟩
+    have he : 0 ∈ code.eval (Nat.pair (Encodable.encode a) (Encodable.encode b)) := by
+      rw [hcode]
+      exact Part.mem_assert_iff.mpr ⟨by simpa [pred, hs] using hb, Part.mem_some_iff.mpr rfl⟩
+    obtain ⟨k, hk⟩ := Nat.Partrec.Code.evaln_complete.mp he
+    exact ⟨Nat.pair k (Encodable.encode b), 0, by simpa [test] using hk⟩
+
+private theorem rePred_encodedRel {α : Type} [Primcodable α] {Eqv : Term → Term → Prop}
+    (hre : REPred fun n : ℕ =>
+      ∃ t u : Term, Nat.pair (encodeTerm t) (encodeTerm u) = n ∧ Eqv t u)
+    {f g : α → Term} (hf : Computable fun a => encodeTerm (f a))
+    (hg : Computable fun a => encodeTerm (g a)) : REPred fun a => Eqv (f a) (g a) :=
+  REPred.of_eq (hre.comp (Primrec₂.natPair.to_comp.comp hf hg)) fun a => by
+    constructor
+    · rintro ⟨t, u, he, htu⟩
+      obtain ⟨h1, h2⟩ := Nat.pair_eq_pair.mp he
+      rwa [encodeTerm_injective h1, encodeTerm_injective h2] at htu
+    · exact fun h => ⟨_, _, rfl, h⟩
+
+private theorem bitTermRaw_denote_injective (n : ℕ) :
+    Function.Injective (fun b : Fin n → Bool => denoteTerm (BitstringAntichain.bitTermRaw (List.ofFn b))) := by
+  intro b c he
+  have hsing : ({b} : Finset (Fin n → Bool)).sup (fun bits =>
+      denoteTerm (BitstringAntichain.bitTerm (List.ofFn bits))) =
+      ({c} : Finset (Fin n → Bool)).sup (fun bits =>
+      denoteTerm (BitstringAntichain.bitTerm (List.ofFn bits))) := by
+    simpa only [Finset.sup_singleton, BitstringAntichain.bitTerm_denote] using he
+  exact Finset.singleton_injective (BitstringAntichain.finset_sup_bitTerm_injective n hsing)
+
+private theorem bitTermRaw_denote_ne_of_length {bs cs : List Bool}
+    (hlen : bs.length = cs.length) (hne : bs ≠ cs) :
+    denoteTerm (BitstringAntichain.bitTermRaw bs) ≠
+      denoteTerm (BitstringAntichain.bitTermRaw cs) := by
+  intro he
+  let c : Fin bs.length → Bool := fun i => cs.get (Fin.cast hlen i)
+  have hc : List.ofFn c = cs := by
+    rw [← List.ofFn_congr hlen.symm cs.get, List.ofFn_get]
+  have hget : bs.get = c := bitTermRaw_denote_injective _ (by simpa [hc, List.ofFn_get] using he)
+  exact hne (by rw [← hc, ← hget, List.ofFn_get])
+
+/-- Every sound recursively enumerable relation leaves a single divergent gate
+whose families of bit strings have exponentially many unmerged members at
+linear leaf count. Congruence and the equivalence laws are unnecessary. -/
+theorem re_bottom_exponential_separation (Eqv : Term → Term → Prop)
+    (hsound : ∀ {t u : Term}, Eqv t u → denoteTerm t = denoteTerm u)
+    (hre : REPred fun n : ℕ =>
+      ∃ t u : Term, Nat.pair (encodeTerm t) (encodeTerm u) = n ∧ Eqv t u) :
+    ∃ B : ℕ, ∀ n : ℕ, ∃ xs : (Fin n → Bool) → Term,
+      (∀ i, denoteTerm (xs i) = ⊥ ∧ (xs i).leafCount = B + bitEncodingStride * n) ∧
+      ∀ i j, i ≠ j → ¬ Eqv (xs i) (xs j) := by
+  classical
+  obtain ⟨U, hU⟩ := exists_universal
+  let payload := BitstringAntichain.bitTermRaw
+  let gated (c : Nat.Partrec.Code) (bs : List Bool) := gateTerm (haltTerm U c) (payload bs)
+  let collision (c : Nat.Partrec.Code) :=
+    ∃ w : List Bool × List Bool, w.1.length = w.2.length ∧ w.1 ≠ w.2 ∧
+      Eqv (gated c w.1) (gated c w.2)
+  have he (c : Nat.Partrec.Code) : denoteTerm (haltTerm U c) = natCode.val (c.eval 0) := by
+    change Behavior.app (Algebra.denote U) (Algebra.denote (numTerm _)) = _
+    rw [denote_numTerm, hU]
+  have hcollision : REPred collision := by
+    refine rePred_exists_encoded (p := fun a : Nat.Partrec.Code × (List Bool × List Bool) => a.2.1.length = a.2.2.length ∧
+      a.2.1 ≠ a.2.2 ∧ Eqv (gated a.1 a.2.1) (gated a.1 a.2.2)) ?_
+    let α := Nat.Partrec.Code × (List Bool × List Bool)
+    have hdec : Computable fun a : α =>
+        decide (a.2.1.length = a.2.2.length ∧ a.2.1 ≠ a.2.2) :=
+      ((Primrec.eq.comp (Primrec.list_length.comp (Primrec.fst.comp Primrec.snd))
+        (Primrec.list_length.comp (Primrec.snd.comp Primrec.snd))).and
+          (Primrec.eq.comp (Primrec.fst.comp Primrec.snd) (Primrec.snd.comp Primrec.snd)).not).decide.to_comp
+    have hf : Computable fun a : α => encodeTerm (gated a.1 a.2.1) :=
+      computable_encodeGate ((computable_haltTerm U).comp Computable.fst)
+        (computable_encodeBitTerm.comp (Computable.fst.comp Computable.snd))
+    have hg : Computable fun a : α => encodeTerm (gated a.1 a.2.2) :=
+      computable_encodeGate ((computable_haltTerm U).comp Computable.fst)
+        (computable_encodeBitTerm.comp (Computable.snd.comp Computable.snd))
+    exact (Partrec.cond hdec (rePred_encodedRel hre hf hg) Partrec.none).of_eq fun a => by
+      apply Part.ext
+      intro v
+      by_cases h : a.2.1.length = a.2.2.length ∧ a.2.1 ≠ a.2.2
+      · simp [h.1, h.2, Part.mem_assert_iff]
+      · simp only [h, decide_false, Bool.cond_false, Part.notMem_none, Part.mem_assert_iff,
+          Part.mem_some_iff, false_iff]
+        rintro ⟨⟨heq, hne, _⟩, _⟩
+        exact h ⟨heq, hne⟩
+  have hmiss : ∃ c, ¬ (c.eval 0).Dom ∧ ¬ collision c := by
+    by_contra! hall
+    apply ComputablePred.halting_problem_not_re 0
+    refine hcollision.of_eq fun c => ⟨?_, hall c⟩
+    rintro ⟨⟨bs, cs⟩, hlen, hne, hc⟩ hd
+    have hnum : denoteTerm (haltTerm U c) = num ((c.eval 0).get hd) :=
+      (he c).trans (natCode.val_of_mem (Part.get_mem hd))
+    have hsame := hsound hc
+    change denoteTerm (gateTerm (haltTerm U c) (payload bs)) =
+      denoteTerm (gateTerm (haltTerm U c) (payload cs)) at hsame
+    rw [denote_gateTerm_num hnum, denote_gateTerm_num hnum] at hsame
+    exact bitTermRaw_denote_ne_of_length hlen hne hsame
+  obtain ⟨c, hdom, hnc⟩ := hmiss
+  refine ⟨(gateTerm (haltTerm U c) Term.top).leafCount, fun n =>
+    ⟨fun b => gated c (List.ofFn b), fun b => ⟨?_, ?_⟩, ?_⟩⟩
+  · exact denote_gateTerm_bot ((he c).trans (natCode.val_of_not_dom hdom)) _
+  · simp only [gated, gateTerm, Term.leafCount_app, payload,
+      BitstringAntichain.bitTermRaw_leafCount, List.length_ofFn, bitEncodingStride]
+    ring
+  · intro i j hij h
+    exact hnc ⟨(List.ofFn i, List.ofFn j), by simp,
+      fun hlist => hij (List.ofFn_injective hlist), h⟩
+
+/-- In particular, any size-nonincreasing sound normalizer with a recursively
+enumerable equality of outputs retains exponentially many bottom outputs. -/
+theorem re_normalizer_bottom_exponential (nf : Term → Term)
+    (hsound : ∀ t, denoteTerm (nf t) = denoteTerm t)
+    (hsize : ∀ t, (nf t).leafCount ≤ t.leafCount)
+    (hre : REPred fun n : ℕ => ∃ t u : Term,
+      Nat.pair (encodeTerm t) (encodeTerm u) = n ∧ nf t = nf u) :
+    ∃ B : ℕ, ∀ n : ℕ, ∃ xs : (Fin n → Bool) → Term,
+      Function.Injective xs ∧
+      ∀ i, denoteTerm (xs i) = ⊥ ∧ (xs i).leafCount ≤ B + bitEncodingStride * n := by
+  obtain ⟨B, h⟩ := re_bottom_exponential_separation (fun t u => nf t = nf u)
+    (fun {t u} he => (hsound t).symm.trans ((congrArg denoteTerm he).trans (hsound u))) hre
+  refine ⟨B, fun n => ?_⟩
+  obtain ⟨xs, hxs, hne⟩ := h n
+  exact ⟨nf ∘ xs, fun i j he => Classical.byContradiction fun hij => hne i j hij he,
+    fun i => ⟨(hsound _).trans (hxs i).1, (hsize _).trans (hxs i).2.le⟩⟩
+
+open Classical in
+/-- If reaching a common reduct is recursively enumerable, the full
+Knuth–Bendix ball contains exponentially many irreducible bottom terms.
+The rewrite system can be nonconfluent. -/
+theorem re_kb_bottom_ball_exponential (R : SchematicSystem) {m : ℕ} (G : FiniteEGraph m)
+    (hre : REPred fun n : ℕ => ∃ t u : Term,
+      Nat.pair (encodeTerm t) (encodeTerm u) = n ∧ ∃ v, KBSteps R G t v ∧ KBSteps R G u v) :
+    ∃ B : ℕ, ∀ n : ℕ, 2 ^ n ≤
+      ((kbBall R G (B + bitEncodingStride * n)).filter fun t => denoteTerm t = ⊥).card := by
+  classical
+  let Eqv (t u : Term) := ∃ v, KBSteps R G t v ∧ KBSteps R G u v
+  have hs {t u} (h : Eqv t u) : denoteTerm t = denoteTerm u := by
+    obtain ⟨v, ht, hu⟩ := h
+    exact (KBSteps.sound ht).trans (KBSteps.sound hu).symm
+  obtain ⟨B, hB⟩ := re_bottom_exponential_separation Eqv hs hre
+  refine ⟨B, fun n => ?_⟩
+  obtain ⟨xs, hxs, hne⟩ := hB n
+  choose nf hsteps hirr hden hsize using fun i => exists_kbIrred_of_term R G (xs i)
+  have hmem (i : Fin n → Bool) :
+      nf i ∈ (kbBall R G (B + bitEncodingStride * n)).filter fun t => denoteTerm t = ⊥ :=
+    Finset.mem_filter.mpr ⟨mem_kbBall_iff.mpr ⟨(hsize i).trans (hxs i).2.le, hirr i⟩,
+      (hden i).trans (hxs i).1⟩
+  have hinj : Function.Injective nf := by
+    intro i j h
+    by_contra hij
+    exact hne i j hij ⟨nf i, hsteps i, h ▸ hsteps j⟩
+  have hcard := Finset.card_le_card_of_injOn (s := (Finset.univ : Finset (Fin n → Bool)))
+    nf (fun i _ => hmem i) hinj.injOn
+  simpa [Fintype.card_bool, Fintype.card_fin] using hcard
 
 /-- **No computable `DIV` decider:** No computable predicate on encoded closed
 SKJ terms can decide `denoteTerm (.app .div t) = TOP`. -/

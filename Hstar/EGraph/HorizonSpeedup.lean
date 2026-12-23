@@ -119,6 +119,17 @@ def canonRepsAt {m : Nat} (G : FiniteEGraph m) (i : ℕ) : Finset Term :=
 def canonRepsLe {m : Nat} (G : FiniteEGraph m) (k : ℕ) : Finset Term :=
   (canonReps G).filter fun t => t.leafCount ≤ k
 
+/-- At covered sizes every irreducible candidate is one of the extracted
+representatives of that size or smaller. -/
+theorem kbBall_subset_canonRepsLe_of_covers {R : SchematicSystem} {m : ℕ}
+    {G : FiniteEGraph m} {d j : ℕ} (hcov : CoversHorizon G d) (hj : j ≤ d) :
+    kbBall R G j ⊆ canonRepsLe G j := by
+  intro t ht
+  obtain ⟨hsize, hirr⟩ := mem_kbBall_iff.mp ht
+  obtain ⟨c, hc⟩ := hcov t (hsize.trans hj)
+  exact Finset.mem_filter.mpr
+    ⟨mem_canonReps_iff.mpr ⟨c, eq_extractMin_of_kbIrreducible_represents hirr hc⟩, hsize⟩
+
 /-- Non-`K`-application canonical representatives of `G` with leaf count `i`. -/
 def canonNonKAt {m : Nat} (G : FiniteEGraph m) (i : ℕ) : Finset Term :=
   (canonRepsAt G i).filter fun t => isKApp t = false
@@ -404,6 +415,192 @@ theorem kbBall_card_ge_convolution_Icc {m : Nat} {G : FiniteEGraph m}
           Finset.sum_congr rfl fun i hi => (hcard i hi).symm
     _ = ((Finset.Icc a M).biUnion slice).card := (Finset.card_biUnion hdisj).symm
     _ ≤ (kbBall kSchematic G d₂).card := Finset.card_le_card hsub
+
+/-! ### Counts above the distilled rule limit -/
+
+/-- Once distilled rules cannot reach the root, an application is irreducible
+exactly when both children are irreducible and the function is not a
+partially applied constant combinator. -/
+theorem kbIrreducible_app_iff_of_maxRuleWeight {m : ℕ} {G : FiniteEGraph m}
+    {d : ℕ} (hmax : MaxRuleWeight G d) {f x : Term} (hsize : d < f.leafCount + x.leafCount) :
+    KBIrreducible kSchematic G (.app f x) ↔
+      KBIrreducible kSchematic G f ∧ KBIrreducible kSchematic G x ∧ isKApp f = false := by
+  constructor
+  · intro h
+    refine ⟨fun _ hf => h _ (KBStep.appL hf), fun _ hx => h _ (KBStep.appR hx), ?_⟩
+    cases f with
+    | s | k | j => rfl
+    | app a b =>
+      cases a with
+      | s | j | app => rfl
+      | k => exact (h b (Or.inl (KRuleStep.root b x))).elim
+  · rintro ⟨hf, hx, hnon⟩ u (hr | hg)
+    · cases hr with
+      | root => simp [isKApp] at hnon
+      | appL he => exact hf _ (Or.inl he)
+      | appR he => exact hx _ (Or.inl he)
+    · cases hg with
+      | root he => exact hsize.not_ge (hmax _ ((distillLookup_eq_some_iff G).mp he))
+      | appL he => exact hf _ (Or.inr he)
+      | appR he => exact hx _ (Or.inr he)
+
+/-- Exact next-shell count above the distilled rule limit. Each term newly
+visited at leaf count n + 1 comes from one ordered pair of previously
+irreducible children. The formula can be iterated at every uncovered shell. -/
+theorem kbBall_succ_card_of_maxRuleWeight {m : ℕ} {G : FiniteEGraph m}
+    {d n : ℕ} (hmax : MaxRuleWeight G d) (hd : d ≤ n) (hn : 1 ≤ n) :
+    (kbBall kSchematic G (n + 1)).card =
+      (kbBall kSchematic G n).card +
+        (((kbBall kSchematic G n ×ˢ kbBall kSchematic G n).filter fun p =>
+          p.1.leafCount + p.2.leafCount = n + 1 ∧ isKApp p.1 = false)).card := by
+  let prev := kbBall kSchematic G n
+  let next := kbBall kSchematic G (n + 1)
+  let ps := (prev ×ˢ prev).filter fun p =>
+    p.1.leafCount + p.2.leafCount = n + 1 ∧ isKApp p.1 = false
+  let join (p : Term × Term) := Term.app p.1 p.2
+  have hinj : Function.Injective join := by
+    intro a b h
+    exact Prod.ext (Term.app.inj h).1 (Term.app.inj h).2
+  have hprev : prev ⊆ next := by
+    intro t ht
+    obtain ⟨hsize, hirr⟩ := mem_kbBall_iff.mp ht
+    exact mem_kbBall_iff.mpr ⟨by omega, hirr⟩
+  have hs : next \ prev = ps.image join := by
+    ext t
+    constructor
+    · intro ht
+      obtain ⟨hm, hnot⟩ := Finset.mem_sdiff.mp ht
+      obtain ⟨hle, hirr⟩ := mem_kbBall_iff.mp hm
+      have heq : t.leafCount = n + 1 := by
+        by_contra hne
+        exact hnot (mem_kbBall_iff.mpr ⟨by omega, hirr⟩)
+      cases t with
+      | s | k | j => change 1 = n + 1 at heq; omega
+      | app f x =>
+        rw [Term.leafCount_app] at heq
+        have hf := f.leafCount_pos
+        have hx := x.leafCount_pos
+        obtain ⟨hf', hx', hk⟩ := (kbIrreducible_app_iff_of_maxRuleWeight hmax (by omega)).mp hirr
+        have hfm : f ∈ prev := mem_kbBall_iff.mpr ⟨by omega, hf'⟩
+        have hxm : x ∈ prev := mem_kbBall_iff.mpr ⟨by omega, hx'⟩
+        exact Finset.mem_image.mpr ⟨(f, x), Finset.mem_filter.mpr
+          ⟨Finset.mem_product.mpr ⟨hfm, hxm⟩, heq, hk⟩, rfl⟩
+    · intro ht
+      obtain ⟨⟨f, x⟩, hp, rfl⟩ := Finset.mem_image.mp ht
+      obtain ⟨hp', heq, hk⟩ := Finset.mem_filter.mp hp
+      obtain ⟨hf, hx⟩ := Finset.mem_product.mp hp'
+      change f.leafCount + x.leafCount = n + 1 at heq
+      change Term.app f x ∈ next \ prev
+      refine Finset.mem_sdiff.mpr ⟨mem_kbBall_iff.mpr ⟨by simp [heq], ?_⟩, ?_⟩
+      · exact (kbIrreducible_app_iff_of_maxRuleWeight hmax (by omega)).mpr
+          ⟨(mem_kbBall_iff.mp hf).2, (mem_kbBall_iff.mp hx).2, hk⟩
+      · intro hm
+        have hle := (mem_kbBall_iff.mp hm).1
+        change (Term.app f x).leafCount ≤ n at hle
+        rw [Term.leafCount_app, heq] at hle
+        omega
+  have hcard := Finset.card_sdiff_add_card_eq_card hprev
+  rw [hs, Finset.card_image_of_injective _ hinj, add_comm] at hcard
+  exact hcard.symm
+
+/-- An exponential envelope for all previous balls bounds the next shell
+by the same exponential times the number of possible child-size splits. -/
+theorem kbBall_succ_card_le_of_envelope {m : ℕ} {G : FiniteEGraph m}
+    {d n : ℕ} (hmax : MaxRuleWeight G d) (hd : d ≤ n) (hn : 1 ≤ n)
+    {A β : ℝ} (hβ : 0 ≤ β)
+    (hprev : ∀ j ≤ n, ((kbBall kSchematic G j).card : ℝ) ≤ A * Real.exp (β * j)) :
+    ((kbBall kSchematic G (n + 1)).card : ℝ) ≤
+      (A + (n : ℝ) * A ^ 2) * Real.exp (β * (n + 1)) := by
+  classical
+  let prev := kbBall kSchematic G n
+  let ps := (prev ×ˢ prev).filter fun p =>
+    p.1.leafCount + p.2.leafCount = n + 1 ∧ isKApp p.1 = false
+  let splitAt (i : ℕ) := kbBall kSchematic G (i + 1) ×ˢ kbBall kSchematic G (n - i)
+  have hsub : ps ⊆ (Finset.range n).biUnion splitAt := by
+    intro p hp
+    obtain ⟨hp', heq, _⟩ := Finset.mem_filter.mp hp
+    obtain ⟨hf, hx⟩ := Finset.mem_product.mp hp'
+    have hpos := p.1.leafCount_pos
+    have hpos' := p.2.leafCount_pos
+    refine Finset.mem_biUnion.mpr ⟨p.1.leafCount - 1, Finset.mem_range.mpr (by omega), ?_⟩
+    exact Finset.mem_product.mpr
+      ⟨mem_kbBall_iff.mpr ⟨by omega, (mem_kbBall_iff.mp hf).2⟩,
+        mem_kbBall_iff.mpr ⟨by omega, (mem_kbBall_iff.mp hx).2⟩⟩
+  have hsplit (i : ℕ) (hi : i ∈ Finset.range n) :
+      ((splitAt i).card : ℝ) ≤ A ^ 2 * Real.exp (β * (n + 1)) := by
+    have hi' := Finset.mem_range.mp hi
+    simp only [splitAt, Finset.card_product, Nat.cast_mul]
+    calc
+      _ ≤ (A * Real.exp (β * ↑(i + 1))) * (A * Real.exp (β * ↑(n - i))) :=
+        mul_le_mul (hprev _ (by omega)) (hprev _ (by omega)) (Nat.cast_nonneg _)
+          ((Nat.cast_nonneg _).trans (hprev _ (by omega)))
+      _ = _ := by
+        rw [mul_mul_mul_comm, ← Real.exp_add, pow_two, ← mul_add, ← Nat.cast_add,
+          show i + 1 + (n - i) = n + 1 by omega, Nat.cast_add, Nat.cast_one]
+  have hcard : (ps.card : ℝ) ≤ (n : ℝ) * (A ^ 2 * Real.exp (β * (n + 1))) := by
+    calc
+      _ ≤ ∑ i ∈ Finset.range n, ((splitAt i).card : ℝ) := by
+        exact_mod_cast (Finset.card_le_card hsub).trans (Finset.card_biUnion_le)
+      _ ≤ _ := by simpa using Finset.sum_le_sum (fun i hi => hsplit i hi)
+  have hA : 0 ≤ A := nonneg_of_mul_nonneg_left
+    ((Nat.cast_nonneg _).trans (hprev n le_rfl)) (Real.exp_pos _)
+  have hcovered : (prev.card : ℝ) ≤ A * Real.exp (β * (n + 1)) :=
+    (hprev n le_rfl).trans (mul_le_mul_of_nonneg_left
+      (Real.exp_le_exp.mpr (by linarith)) hA)
+  rw [kbBall_succ_card_of_maxRuleWeight hmax hd hn, Nat.cast_add]
+  change (prev.card : ℝ) + ps.card ≤ _
+  rw [add_mul, mul_assoc]
+  exact add_le_add hcovered hcard
+
+/-- Any fixed number of uncovered shells preserves an exponential upper
+bound at any strictly larger exponent, with a constant independent of the
+cache horizon. The covered balls must obey the original envelope at every
+covered size. -/
+theorem kbBall_card_le_exp_of_fixed_overshoot {β γ : ℝ} (hβ : 0 ≤ β) (hγ : β < γ)
+    (A : ℝ) (hA : 0 ≤ A) (k : ℕ) :
+    ∃ D : ℝ, 0 ≤ D ∧ ∀ {m d : ℕ} {G : FiniteEGraph m}, 1 ≤ d → MaxRuleWeight G d →
+      (∀ j ≤ d, ((kbBall kSchematic G j).card : ℝ) ≤ A * Real.exp (β * j)) →
+      ∀ j ≤ d + k, ((kbBall kSchematic G j).card : ℝ) ≤ D * Real.exp (γ * j) := by
+  induction k generalizing γ with
+  | zero =>
+    refine ⟨A, hA, fun hd hmax hcover j hj => (hcover j (by omega)).trans ?_⟩
+    exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr
+      (mul_le_mul_of_nonneg_right hγ.le (Nat.cast_nonneg _))) hA
+  | succ k ih =>
+    let θ := (β + γ) / 2
+    have hβθ : β < θ := by dsimp [θ]; linarith
+    have hθγ : θ < γ := by dsimp [θ]; linarith
+    let δ := γ - θ
+    have hδ : 0 < δ := sub_pos.mpr hθγ
+    obtain ⟨D, hD, hbound⟩ := ih hβθ
+    refine ⟨D + D ^ 2 / δ, by positivity, fun {m d} {G} hd hmax hcover j hj => ?_⟩
+    by_cases h : j ≤ d + k
+    · exact (hbound hd hmax hcover j h).trans
+        (mul_le_mul ((le_add_of_nonneg_right (by positivity)))
+          (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right hθγ.le (Nat.cast_nonneg _)))
+          (Real.exp_pos _).le (by positivity))
+    · have heq : j = d + k + 1 := by omega
+      subst j
+      have hstep := kbBall_succ_card_le_of_envelope hmax (n := d + k) (by omega) (by omega)
+        (hβ.trans hβθ.le) (hbound hd hmax hcover)
+      refine hstep.trans ?_
+      have ht : (0 : ℝ) ≤ ↑(d + k) + 1 := by positivity
+      let t : ℝ := ↑(d + k) + 1
+      change (D + ↑(d + k) * D ^ 2) * Real.exp (θ * t) ≤
+        (D + D ^ 2 / δ) * Real.exp (γ * (↑(d + (k + 1)) : ℝ))
+      have hcast : (↑(d + (k + 1)) : ℝ) = t := by simp [t, Nat.cast_add, add_assoc]
+      rw [hcast, show γ * t = δ * t + θ * t by dsimp [δ]; ring, Real.exp_add, ← mul_assoc]
+      apply mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le
+      have h1 : 1 ≤ Real.exp (δ * t) := Real.one_le_exp (mul_nonneg hδ.le ht)
+      have hn : (↑(d + k) : ℝ) ≤ Real.exp (δ * t) / δ := by
+        apply (le_div_iff₀ hδ).2
+        have he := Real.add_one_le_exp (δ * t)
+        dsimp [t] at he
+        nlinarith only [he, hδ]
+      rw [add_mul]
+      exact add_le_add (by simpa using mul_le_mul_of_nonneg_left h1 hD)
+        (by simpa only [div_mul_eq_mul_div, mul_comm (D ^ 2)] using
+          mul_le_mul_of_nonneg_right hn (sq_nonneg D))
 
 /-! ### 4. Parametric linear-`C` horizon deduplication theorem -/
 

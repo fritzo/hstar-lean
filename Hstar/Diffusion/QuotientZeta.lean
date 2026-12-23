@@ -2,6 +2,7 @@ module
 
 public import Hstar.Diffusion.LevinCoding
 import Mathlib.Analysis.Subadditive
+import Mathlib.Analysis.Normed.Group.Tannery
 
 /-!
 # Quotient MDL zeta function, Fekete semantic entropy limit, and singularity bounds
@@ -713,6 +714,54 @@ theorem tendsto_log_cumClassCount_div :
   have hne : ((n + Term.pair.leafCount : ℕ) : ℝ) ≠ 0 :=
     Nat.cast_ne_zero.mpr (Nat.ne_of_gt (Nat.add_pos_right n Term.pair.leafCount_pos))
   field_simp [hne]
+
+/-- If the quotient series is summable at a positive exponent, its normalized
+cumulative count tends to zero. At the critical exponent this rules out a
+uniform positive lower exponential prefactor under boundary summability. -/
+theorem tendsto_cumClassCount_exp_neg_of_summable {β : ℝ} (hβ : 0 < β)
+    (hs : Summable (quotientZetaTerm β)) :
+    Tendsto (fun n : ℕ => (cumClassCount n : ℝ) * Real.exp (-β * (n : ℝ)))
+      atTop (𝓝 0) := by
+  classical
+  let f (n : ℕ) (c : RepresentedBehavior) :=
+    if c ∈ cumClassFinset n then Real.exp (-β * (n : ℝ)) else 0
+  have hpoint (c : RepresentedBehavior) : Tendsto (fun n => f n c) atTop (𝓝 0) := by
+    have he : Tendsto (fun n : ℕ => Real.exp (-β * (n : ℝ))) atTop (𝓝 0) :=
+      Real.tendsto_exp_atBot.comp
+        (Tendsto.const_mul_atTop_of_neg (neg_neg_of_pos hβ) tendsto_natCast_atTop_atTop)
+    refine he.congr' (eventually_atTop.mpr ⟨minLeafCount c.1, fun n hn => ?_⟩)
+    exact (ite_eq_left (mem_cumClassFinset_iff.mpr hn)).symm
+  have hbound (n : ℕ) (c : RepresentedBehavior) : ‖f n c‖ ≤ quotientZetaTerm β c := by
+    unfold f
+    split
+    · rename_i hc
+      rw [Real.norm_eq_abs, abs_of_nonneg (Real.exp_pos _).le, quotientZetaTerm]
+      exact Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_left
+        (by exact_mod_cast mem_cumClassFinset_iff.mp hc) (neg_nonpos.mpr hβ.le))
+    · simpa using quotientZetaTerm_nonneg β c
+  have hsum := tendsto_tsum_of_dominated_convergence hs hpoint
+    (Eventually.of_forall hbound)
+  simp only [tsum_zero] at hsum
+  convert hsum using 1
+  funext n
+  rw [tsum_eq_sum (s := cumClassFinset n)]
+  · simp [f, cumClassCount]
+  · intro c hc
+    simp [f, hc]
+
+/-- A uniform positive lower prefactor at the critical exponent implies
+boundary divergence. -/
+theorem not_summable_quotientZetaTerm_critical_of_lower {a : ℝ} (ha : 0 < a)
+    (hlow : ∀ᶠ n : ℕ in atTop, a * Real.exp (betaCritHstar * n) ≤ (cumClassCount n : ℝ)) :
+    ¬ Summable (quotientZetaTerm betaCritHstar) := by
+  intro hs
+  have hlim := tendsto_cumClassCount_exp_neg_of_summable betaCritHstar_pos hs
+  have hle : a ≤ 0 := ge_of_tendsto hlim (hlow.mono fun n hn => by
+    have hm := mul_le_mul_of_nonneg_right hn (Real.exp_pos (-betaCritHstar * n)).le
+    rw [mul_assoc, ← Real.exp_add, show betaCritHstar * n + -betaCritHstar * n = 0 by ring,
+      Real.exp_zero, mul_one] at hm
+    exact hm)
+  exact ha.not_ge hle
 
 /-- Exact exponential upper bound for every `n : ℕ`:
 `cumClassCount n ≤ exp (betaCritHstar * (n + Term.pair.leafCount))`. -/

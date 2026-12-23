@@ -307,6 +307,17 @@ info: 'Hstar.EGraph.Derives.sound' depends on axioms: [propext, Quot.sound]
 #guard_msgs in
 #print axioms Hstar.EGraph.Derives.sound
 /--
+info: @Hstar.EGraph.build_search_break_even_iff : ∀ {B₁ B₂ S₁ S₂ : ℝ},
+  S₂ < S₁ → ∀ (n : ℕ), B₂ + ↑n * S₂ < B₁ + ↑n * S₁ ↔ (B₂ - B₁) / (S₁ - S₂) < ↑n
+-/
+#guard_msgs in
+#check @Hstar.EGraph.build_search_break_even_iff
+/--
+info: 'Hstar.EGraph.build_search_break_even_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.build_search_break_even_iff
+/--
 info: @Hstar.EGraph.hybridRunCost_eq : ∀ {Q : Type u_1} {C : Type u_2} [inst : DecidableEq C] (equiv : Q → C)
   (cached₀ : Finset C) (c_hit W_miss : ℝ) (qs : List Q),
   Hstar.EGraph.hybridRunCost equiv cached₀ c_hit W_miss qs =
@@ -332,6 +343,38 @@ info: 'Hstar.EGraph.hybrid_beats_online_iff' depends on axioms: [propext, Classi
 -/
 #guard_msgs in
 #print axioms Hstar.EGraph.hybrid_beats_online_iff
+/--
+info: @Hstar.EGraph.hybrid_upgrade_break_even_iff : ∀ {Q : Type u_1} {C : Type u_2} [inst : DecidableEq C] (equiv : Q → C)
+  {cached₁ cached₂ : Finset C},
+  cached₁ ⊆ cached₂ →
+    ∀ (B₁ B₂ c₁ c₂ W : ℝ) (qs : List Q),
+      B₂ + Hstar.EGraph.hybridRunCost equiv cached₂ c₂ W qs < B₁ + Hstar.EGraph.hybridRunCost equiv cached₁ c₁ W qs ↔
+        B₂ - B₁ + ↑qs.length * (c₂ - c₁) < ↑((List.map equiv qs).toFinset ∩ (cached₂ \ cached₁)).card * W
+-/
+#guard_msgs in
+#check @Hstar.EGraph.hybrid_upgrade_break_even_iff
+/--
+info: 'Hstar.EGraph.hybrid_upgrade_break_even_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.hybrid_upgrade_break_even_iff
+/--
+info: @Hstar.EGraph.hybrid_upgrade_never_wins : ∀ {Q : Type u_1} {C : Type u_2} [inst : DecidableEq C] (equiv : Q → C)
+  {cached₁ cached₂ : Finset C},
+  cached₁ ⊆ cached₂ →
+    ∀ {B₁ B₂ c W : ℝ},
+      0 ≤ W →
+        ↑(cached₂ \ cached₁).card * W ≤ B₂ - B₁ →
+          ∀ (qs : List Q),
+            B₁ + Hstar.EGraph.hybridRunCost equiv cached₁ c W qs ≤ B₂ + Hstar.EGraph.hybridRunCost equiv cached₂ c W qs
+-/
+#guard_msgs in
+#check @Hstar.EGraph.hybrid_upgrade_never_wins
+/--
+info: 'Hstar.EGraph.hybrid_upgrade_never_wins' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.hybrid_upgrade_never_wins
 /--
 info: Hstar.EGraph.not_denoteTerm_j_le_k : ¬Hstar.EGraph.denoteTerm Hstar.Term.j ≤ Hstar.EGraph.denoteTerm Hstar.Term.k
 -/
@@ -1217,6 +1260,17 @@ info: 'Hstar.EGraph.infinite_eqv_classes_div_bot' depends on axioms: [propext, C
 #guard_msgs in
 #print axioms Hstar.EGraph.infinite_eqv_classes_div_bot
 /--
+info: @Hstar.EGraph.kbBall_semanticSchematic_card : ∀ {m : ℕ} (G : Hstar.EGraph.FiniteEGraph m) (n : ℕ),
+  (Hstar.EGraph.kbBall Hstar.EGraph.semanticSchematic G n).card = Hstar.Diffusion.cumClassCount n
+-/
+#guard_msgs in
+#check @Hstar.EGraph.kbBall_semanticSchematic_card
+/--
+info: 'Hstar.EGraph.kbBall_semanticSchematic_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.kbBall_semanticSchematic_card
+/--
 info: Hstar.EGraph.no_computable_div_decider : ¬ComputablePred fun n =>
     ∃ t, Hstar.PartrecCompiler.encodeTerm t = n ∧ Hstar.EGraph.denoteTerm (Hstar.Term.div.app t) = TOP
 -/
@@ -1247,6 +1301,64 @@ info: 'Hstar.EGraph.no_re_div_collapse_finite' depends on axioms: [propext, Clas
 -/
 #guard_msgs in
 #print axioms Hstar.EGraph.no_re_div_collapse_finite
+/--
+info: Hstar.EGraph.re_bottom_exponential_separation : ∀ (Eqv : Hstar.Term → Hstar.Term → Prop),
+  (∀ {t u : Hstar.Term}, Eqv t u → Hstar.EGraph.denoteTerm t = Hstar.EGraph.denoteTerm u) →
+    (REPred fun n =>
+        ∃ t u, Nat.pair (Hstar.PartrecCompiler.encodeTerm t) (Hstar.PartrecCompiler.encodeTerm u) = n ∧ Eqv t u) →
+      ∃ B,
+        ∀ (n : ℕ),
+          ∃ xs,
+            (∀ (i : Fin n → Bool),
+                Hstar.EGraph.denoteTerm (xs i) = ⊥ ∧ (xs i).leafCount = B + Hstar.Diffusion.bitEncodingStride * n) ∧
+              ∀ (i j : Fin n → Bool), i ≠ j → ¬Eqv (xs i) (xs j)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.re_bottom_exponential_separation
+/--
+info: 'Hstar.EGraph.re_bottom_exponential_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.re_bottom_exponential_separation
+/--
+info: Hstar.EGraph.re_kb_bottom_ball_exponential : ∀ (R : Hstar.EGraph.SchematicSystem) {m : ℕ}
+  (G : Hstar.EGraph.FiniteEGraph m),
+  (REPred fun n =>
+      ∃ t u,
+        Nat.pair (Hstar.PartrecCompiler.encodeTerm t) (Hstar.PartrecCompiler.encodeTerm u) = n ∧
+          ∃ v, Hstar.EGraph.KBSteps R G t v ∧ Hstar.EGraph.KBSteps R G u v) →
+    ∃ B,
+      ∀ (n : ℕ),
+        2 ^ n ≤
+          {t ∈ Hstar.EGraph.kbBall R G (B + Hstar.Diffusion.bitEncodingStride * n) | Hstar.EGraph.denoteTerm t = ⊥}.card
+-/
+#guard_msgs in
+#check @Hstar.EGraph.re_kb_bottom_ball_exponential
+/--
+info: 'Hstar.EGraph.re_kb_bottom_ball_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.re_kb_bottom_ball_exponential
+/--
+info: Hstar.EGraph.re_normalizer_bottom_exponential : ∀ (nf : Hstar.Term → Hstar.Term),
+  (∀ (t : Hstar.Term), Hstar.EGraph.denoteTerm (nf t) = Hstar.EGraph.denoteTerm t) →
+    (∀ (t : Hstar.Term), (nf t).leafCount ≤ t.leafCount) →
+      (REPred fun n =>
+          ∃ t u, Nat.pair (Hstar.PartrecCompiler.encodeTerm t) (Hstar.PartrecCompiler.encodeTerm u) = n ∧ nf t = nf u) →
+        ∃ B,
+          ∀ (n : ℕ),
+            ∃ xs,
+              Function.Injective xs ∧
+                ∀ (i : Fin n → Bool),
+                  Hstar.EGraph.denoteTerm (xs i) = ⊥ ∧ (xs i).leafCount ≤ B + Hstar.Diffusion.bitEncodingStride * n
+-/
+#guard_msgs in
+#check @Hstar.EGraph.re_normalizer_bottom_exponential
+/--
+info: 'Hstar.EGraph.re_normalizer_bottom_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.re_normalizer_bottom_exponential
 
 /-! ## Hstar.EGraph.GrammarStorage -/
 
@@ -1543,6 +1655,23 @@ info: 'Hstar.EGraph.horizon_two_x_speedup' depends on axioms: [propext, Classica
 #guard_msgs in
 #print axioms Hstar.EGraph.horizon_two_x_speedup
 /--
+info: @Hstar.EGraph.kbBall_succ_card_of_maxRuleWeight : ∀ {m : ℕ} {G : Hstar.EGraph.FiniteEGraph m} {d n : ℕ},
+  Hstar.EGraph.MaxRuleWeight G d →
+    d ≤ n →
+      1 ≤ n →
+        (Hstar.EGraph.kbBall Hstar.EGraph.kSchematic G (n + 1)).card =
+          (Hstar.EGraph.kbBall Hstar.EGraph.kSchematic G n).card +
+            {p ∈ Hstar.EGraph.kbBall Hstar.EGraph.kSchematic G n ×ˢ Hstar.EGraph.kbBall Hstar.EGraph.kSchematic G n |
+                p.1.leafCount + p.2.leafCount = n + 1 ∧ Hstar.EGraph.isKApp p.1 = false}.card
+-/
+#guard_msgs in
+#check @Hstar.EGraph.kbBall_succ_card_of_maxRuleWeight
+/--
+info: 'Hstar.EGraph.kbBall_succ_card_of_maxRuleWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.kbBall_succ_card_of_maxRuleWeight
+/--
 info: Hstar.EGraph.rawShell_convolution_ratio_one : ∀ (n : ℕ),
   ∑ p ∈ Finset.antidiagonal n, (Hstar.EGraph.rawShell p.1).card * (Hstar.EGraph.rawShell p.2).card =
     (Hstar.EGraph.rawShell (n + 1)).card
@@ -1724,6 +1853,26 @@ info: 'Hstar.EGraph.bstar_lt_bKB' depends on axioms: [propext, Classical.choice,
 -/
 #guard_msgs in
 #print axioms Hstar.EGraph.bstar_lt_bKB
+/--
+info: @Hstar.EGraph.horizon_fixed_overshoot_speedup : ∀ {m₁ : ℕ} (G₁ : Hstar.EGraph.FiniteEGraph m₁) {A F : ℝ},
+  0 ≤ A →
+    0 ≤ F →
+      ∀ (k N : ℕ),
+        ∃ C ≥ N + k + 1,
+          ∀ {m₂ : ℕ} (G₂ : Hstar.EGraph.FiniteEGraph m₂),
+            Hstar.EGraph.MaxRuleWeight G₂ (C - k) →
+              Hstar.EGraph.CoversHorizon G₂ (C - k) →
+                (∀ j ≤ C - k, ↑(Hstar.EGraph.canonRepsLe G₂ j).card ≤ A * ↑(Hstar.Diffusion.cumClassCount j)) →
+                  F * ↑(Hstar.EGraph.kbBall Hstar.EGraph.kSchematic G₂ C).card <
+                    ↑(Hstar.EGraph.kbBall Hstar.EGraph.kSchematic G₁ C).card
+-/
+#guard_msgs in
+#check @Hstar.EGraph.horizon_fixed_overshoot_speedup
+/--
+info: 'Hstar.EGraph.horizon_fixed_overshoot_speedup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.horizon_fixed_overshoot_speedup
 /--
 info: @Hstar.EGraph.sk_termLt_minimal : ∀ {u : Hstar.Term},
   Hstar.EGraph.termLt u (Hstar.Term.s.app Hstar.Term.k) →
@@ -2241,6 +2390,24 @@ info: 'Hstar.EGraph.Occupancy.deficit' depends on axioms: [propext, Classical.ch
 -/
 #guard_msgs in
 #print axioms Hstar.EGraph.Occupancy.deficit
+/--
+info: @Hstar.EGraph.Occupancy.expected_hybrid_upgrade_cost_sub : ∀ {Q X : Type} [inst : DecidableEq X]
+  (p : Hstar.Diffusion.Quadratic.Law Q) (equiv : Q → X) {cached₁ cached₂ : Finset X},
+  cached₁ ⊆ cached₂ →
+    ∀ (B₁ B₂ c₁ c₂ W : ℝ) (n : ℕ),
+      (Hstar.EGraph.expectStream p n fun qs =>
+          B₂ + Hstar.EGraph.hybridRunCost equiv cached₂ c₂ W qs -
+            (B₁ + Hstar.EGraph.hybridRunCost equiv cached₁ c₁ W qs)) =
+        B₂ - B₁ + ↑n * (c₂ - c₁) -
+          (∑ a ∈ cached₂ \ cached₁, (1 - Hstar.EGraph.Occupancy.miss p (fun q => {equiv q}) a ^ n)) * W
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Occupancy.expected_hybrid_upgrade_cost_sub
+/--
+info: 'Hstar.EGraph.Occupancy.expected_hybrid_upgrade_cost_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Occupancy.expected_hybrid_upgrade_cost_sub
 /--
 info: @Hstar.EGraph.Occupancy.expected_nodes : ∀ {Q X : Type} [inst : DecidableEq X] (p : Hstar.Diffusion.Quadratic.Law Q)
   (key : Hstar.Term → X) (emit : Q → Hstar.EGraph.Occupancy.Work) (w : Hstar.EGraph.Occupancy.Work),

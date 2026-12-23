@@ -38,6 +38,7 @@ import Hstar.Diffusion.PortalMass
 import Hstar.Diffusion.ProbeEnergy
 import Hstar.Diffusion.ProbeGroupTesting
 import Hstar.Diffusion.ProductSearchExample
+import Hstar.Diffusion.QuotientZeta
 import Hstar.Diffusion.SharedContextConductance
 import Hstar.Diffusion.UnifiedSampler
 
@@ -2602,6 +2603,38 @@ info: 'Hstar.ReversibleChain.fixedSecond_redraw_vs_coordinate_hitting' depends o
 -/
 #guard_msgs in
 #print axioms Hstar.ReversibleChain.fixedSecond_redraw_vs_coordinate_hitting
+
+/-! ## Hstar.Diffusion.QuotientZeta -/
+
+/--
+info: @Hstar.Diffusion.not_summable_quotientZetaTerm_critical_of_lower : ∀ {a : ℝ},
+  0 < a →
+    (∀ᶠ (n : ℕ) in Filter.atTop,
+        a * Real.exp (Hstar.Diffusion.betaCritHstar * ↑n) ≤ ↑(Hstar.Diffusion.cumClassCount n)) →
+      ¬Summable (Hstar.Diffusion.quotientZetaTerm Hstar.Diffusion.betaCritHstar)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.not_summable_quotientZetaTerm_critical_of_lower
+/--
+info: 'Hstar.Diffusion.not_summable_quotientZetaTerm_critical_of_lower' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.not_summable_quotientZetaTerm_critical_of_lower
+/--
+info: @Hstar.Diffusion.tendsto_cumClassCount_exp_neg_of_summable : ∀ {β : ℝ},
+  0 < β →
+    Summable (Hstar.Diffusion.quotientZetaTerm β) →
+      Filter.Tendsto (fun n => ↑(Hstar.Diffusion.cumClassCount n) * Real.exp (-β * ↑n)) Filter.atTop (nhds 0)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.tendsto_cumClassCount_exp_neg_of_summable
+/--
+info: 'Hstar.Diffusion.tendsto_cumClassCount_exp_neg_of_summable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.tendsto_cumClassCount_exp_neg_of_summable
 
 /-! ## Hstar.Diffusion.SharedContextConductance -/
 
