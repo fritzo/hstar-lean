@@ -211,6 +211,42 @@ The next open scaling question is whether these bounds stay close enough
 to decide the target as the retained workload grows under a fitted grammar.
 The finite results do not supply a rate for that gap.
 
+## From queries to expected storage
+
+[Occupancy.lean](../Hstar/EGraph/Occupancy.lean) handles independent draws
+from one finite probability law. Each query can request an arbitrary subset
+of a fixed application workload. All subterms in one query may be dependent.
+Freeze the dictionary, class key and saturation result across draws.
+
+Let $K$ be the set of application keys for the full workload, $m_a$ the
+probability that one query omits key $a$, $q$ the number of queries and
+$n$ the number of nullary names. In `Hstar.EGraph.Occupancy`,
+`expected_nodes` gives the expected size of the union of all requested keys,
+
+$$n + \sum_{a\in K}(1-m_a^q).$$
+
+This directly prices a rule extension by taking the difference between the
+old and new sums. Compute the probability of a merged key from the event
+that **any** spelling occurs. Adding probabilities can double-count queries.
+By `deficit`, if all omission probabilities are at most $r$, the expected
+shortfall from the full table is at most $|K|r^q$. By `limit_nodes` the
+expectation converges to the full count if every key has positive demand.
+
+There is also a bound on disagreement with the full 10% test.
+For a positive integer $d$, if changing the verdict requires missing at least
+$d$ keys, the probability of that change is at most $|K|r^q/d$.
+Use the following keys and margins, writing $C$ for full stored nodes and
+$O$ for the full semantic optimum.
+
+| Full verdict | Keys to cover | Sufficient margin | Theorem |
+| --- | --- | --- | --- |
+| Pass | Semantic | $10C+11(d-1)\le 11O$ | `ten_percent_risk` |
+| Fail | Stored | $11O+10(d-1)<10C$ | `false_pass_risk` |
+
+Taking $d=1$ always works in the indicated row. The theorem bounds an
+unconditional sampling probability. It does not give a posterior probability
+that the full table passes after observing a successful sample.
+
 ## Reproduce the checks
 
 The four example theorems are `full_optimal`, `sparse_optimal`, `full_gain`

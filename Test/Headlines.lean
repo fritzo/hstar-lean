@@ -31795,6 +31795,111 @@ info: 'Hstar.EGraph.Horn.Example.sparse_no_gain' depends on axioms: [propext, Cl
 #guard_msgs in
 #print axioms Hstar.EGraph.Horn.Example.sparse_no_gain
 /--
+info: @Hstar.EGraph.Occupancy.expected_nodes : ∀ {Q X : Type} [inst : DecidableEq X] (p : Hstar.Diffusion.Quadratic.Law Q)
+  (key : Hstar.Term → X) (emit : Q → Hstar.EGraph.Occupancy.Work) (w : Hstar.EGraph.Occupancy.Work),
+  (∀ (q : Q), emit q ⊆ w) →
+    ∀ (names n : ℕ),
+      (Hstar.EGraph.expectStream p n fun qs =>
+          ↑(Hstar.EGraph.Compression.nodes names (Hstar.EGraph.Occupancy.retained emit qs) key)) =
+        ↑names +
+          ∑ a ∈ Hstar.EGraph.Occupancy.keys key w,
+            (1 - Hstar.EGraph.Occupancy.miss p (fun q => Hstar.EGraph.Occupancy.keys key (emit q)) a ^ n)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Occupancy.expected_nodes
+/--
+info: 'Hstar.EGraph.Occupancy.expected_nodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Occupancy.expected_nodes
+/--
+info: @Hstar.EGraph.Occupancy.deficit : ∀ {Q X : Type} [inst : DecidableEq X] (p : Hstar.Diffusion.Quadratic.Law Q)
+  (key : Hstar.Term → X) (emit : Q → Hstar.EGraph.Occupancy.Work) (w : Hstar.EGraph.Occupancy.Work),
+  (∀ (q : Q), emit q ⊆ w) →
+    ∀ (names n : ℕ) (r : ℝ),
+      (∀ a ∈ Hstar.EGraph.Occupancy.keys key w,
+          Hstar.EGraph.Occupancy.miss p (fun q => Hstar.EGraph.Occupancy.keys key (emit q)) a ≤ r) →
+        (↑(Hstar.EGraph.Compression.nodes names w key) -
+            Hstar.EGraph.expectStream p n fun qs =>
+              ↑(Hstar.EGraph.Compression.nodes names (Hstar.EGraph.Occupancy.retained emit qs) key)) ≤
+          ↑(Hstar.EGraph.Occupancy.keys key w).card * r ^ n
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Occupancy.deficit
+/--
+info: 'Hstar.EGraph.Occupancy.deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Occupancy.deficit
+/--
+info: @Hstar.EGraph.Occupancy.limit_nodes : ∀ {Q X : Type} [inst : DecidableEq X] (p : Hstar.Diffusion.Quadratic.Law Q)
+  (key : Hstar.Term → X) (emit : Q → Hstar.EGraph.Occupancy.Work) (w : Hstar.EGraph.Occupancy.Work),
+  (∀ (q : Q), emit q ⊆ w) →
+    ∀ (names : ℕ),
+      (∀ a ∈ Hstar.EGraph.Occupancy.keys key w,
+          Hstar.EGraph.Occupancy.miss p (fun q => Hstar.EGraph.Occupancy.keys key (emit q)) a < 1) →
+        Filter.Tendsto
+          (fun n =>
+            Hstar.EGraph.expectStream p n fun qs =>
+              ↑(Hstar.EGraph.Compression.nodes names (Hstar.EGraph.Occupancy.retained emit qs) key))
+          Filter.atTop (nhds ↑(Hstar.EGraph.Compression.nodes names w key))
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Occupancy.limit_nodes
+/--
+info: 'Hstar.EGraph.Occupancy.limit_nodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Occupancy.limit_nodes
+/--
+info: @Hstar.EGraph.Occupancy.ten_percent_risk : ∀ {Q X : Type} [inst : DecidableEq X] (p : Hstar.Diffusion.Quadratic.Law Q)
+  (key : Hstar.Term → X) (emit : Q → Hstar.EGraph.Occupancy.Work) (w : Hstar.EGraph.Occupancy.Work),
+  (∀ (q : Q), emit q ⊆ w) →
+    ∀ (names n d : ℕ) (r : ℝ),
+      (∀ a ∈ Hstar.EGraph.Occupancy.keys Hstar.EGraph.denoteTerm w,
+          Hstar.EGraph.Occupancy.miss p (fun q => Hstar.EGraph.Occupancy.keys Hstar.EGraph.denoteTerm (emit q)) a ≤ r) →
+        10 * Hstar.EGraph.Compression.nodes names w key + 11 * d ≤ 11 * Hstar.EGraph.Compression.optimal names w + 11 →
+          (Hstar.EGraph.expectStream p n fun qs =>
+                if
+                    10 * Hstar.EGraph.Compression.nodes names (Hstar.EGraph.Occupancy.retained emit qs) key >
+                      11 * Hstar.EGraph.Compression.optimal names (Hstar.EGraph.Occupancy.retained emit qs) then
+                  1
+                else 0) *
+              ↑d ≤
+            ↑(Hstar.EGraph.Occupancy.keys Hstar.EGraph.denoteTerm w).card * r ^ n
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Occupancy.ten_percent_risk
+/--
+info: 'Hstar.EGraph.Occupancy.ten_percent_risk' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Occupancy.ten_percent_risk
+/--
+info: @Hstar.EGraph.Occupancy.false_pass_risk : ∀ {Q X : Type} [inst : DecidableEq X] (p : Hstar.Diffusion.Quadratic.Law Q)
+  (key : Hstar.Term → X) (emit : Q → Hstar.EGraph.Occupancy.Work) (w : Hstar.EGraph.Occupancy.Work),
+  (∀ (q : Q), emit q ⊆ w) →
+    ∀ (names n d : ℕ) (r : ℝ),
+      (∀ a ∈ Hstar.EGraph.Occupancy.keys key w,
+          Hstar.EGraph.Occupancy.miss p (fun q => Hstar.EGraph.Occupancy.keys key (emit q)) a ≤ r) →
+        11 * Hstar.EGraph.Compression.optimal names w + 10 * d < 10 * Hstar.EGraph.Compression.nodes names w key + 10 →
+          (Hstar.EGraph.expectStream p n fun qs =>
+                if
+                    10 * Hstar.EGraph.Compression.nodes names (Hstar.EGraph.Occupancy.retained emit qs) key ≤
+                      11 * Hstar.EGraph.Compression.optimal names (Hstar.EGraph.Occupancy.retained emit qs) then
+                  1
+                else 0) *
+              ↑d ≤
+            ↑(Hstar.EGraph.Occupancy.keys key w).card * r ^ n
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Occupancy.false_pass_risk
+/--
+info: 'Hstar.EGraph.Occupancy.false_pass_risk' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Occupancy.false_pass_risk
+/--
 info: @Hstar.EGraph.Derives.sound : ∀ {F : Set (Hstar.Term × Hstar.Term)},
   (∀ p ∈ F, Hstar.EGraph.denoteTerm p.1 ≤ Hstar.EGraph.denoteTerm p.2) →
     ∀ {u v : Hstar.Term}, Hstar.EGraph.Derives F u v → Hstar.EGraph.denoteTerm u ≤ Hstar.EGraph.denoteTerm v
