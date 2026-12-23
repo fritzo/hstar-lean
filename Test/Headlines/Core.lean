@@ -59,6 +59,7 @@ import Hstar.PartrecCompiler
 import Hstar.Plotkin
 import Hstar.ProbeLimit
 import Hstar.ProbeTable
+import Hstar.ProbeTopology
 import Hstar.ProductDegree
 import Hstar.PureRange
 import Hstar.PureSequential
@@ -2763,6 +2764,21 @@ info: 'Hstar.Observation.Completion.exists_answers_iff' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.exists_answers_iff
+
+/-! ## Hstar.ProbeTopology -/
+
+/--
+info: @Hstar.Observation.Positive.realizable_table_iff : ∀ {W : Set Hstar.Observation.Behavior},
+  IsIrreducible W →
+    IsClosed W → ((∃ X, X.answers = Hstar.Observation.Positive.table W) ↔ DirectedOn (fun x1 x2 => x1 ≤ x2) W)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Positive.realizable_table_iff
+/--
+info: 'Hstar.Observation.Positive.realizable_table_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Positive.realizable_table_iff
 
 /-! ## Hstar.ProductDegree -/
 

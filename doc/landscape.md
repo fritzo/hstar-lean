@@ -142,6 +142,32 @@ I don't know whether the first condition alone implies the second.
 Fitting quantifies over **all** probes. Checking a finite data set
 alone cannot establish it.
 
+### Where does topology enter?
+
+Take the **positive observation topology** on pure behaviors. A basic
+open set requires finitely many successes. It makes no demands about
+failures. Call a table **explained** when it satisfies condition 1 above.
+For any table, the family of fitting programs is closed. Each forbidden
+success rules out an open set.
+
+An **irreducible** family is nonempty and any two open sets meeting it
+also meet it together. The points of the **sobrification** are the
+irreducible closed families. [ProbeTopology](../Hstar/ProbeTopology.lean)
+checks the following correspondence (`explainedEquiv`).
+
+* From an explained table take its fitting behaviors. Two finite lists of
+  successes witnessed in this family have a shared witness by condition 1.
+* From an irreducible closed family take the union of the probe answers of
+  its members. Irreducibility combines each finite batch. Any behavior
+  outside the family has a finite positive neighborhood disjoint from it,
+  so cannot fit the table.
+
+These operations are inverse. The theorem `realizable_table_iff` says that
+such a family represents a completed value exactly when it is **directed**,
+meaning any two members have a common upper bound in the family.
+This is a correspondence on points. The next question is whether
+irreducibility already forces directedness.
+
 ### What if we never take back a yes?
 
 [ProbeLimit](../Hstar/ProbeLimit.lean) calls a sequence settled on a
