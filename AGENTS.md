@@ -62,8 +62,8 @@
   calculus axioms, or unchecked shortcuts.
 - Before committing run `lake test` (builds with Mathlib style linters,
   pinned headlines, `Test/Lint.lean`, and `lake shake`); repair imports
-  with `lake shake Hstar Search.Main --fix`. Add new headline theorems to
-  `scripts/headlines.py` and regenerate `Test/Headlines.lean`. Import what a
+  with `lake shake Hstar Search.Main --fix`. Pin new headlines with
+  `python3 scripts/headlines.py --add --module Hstar.Mod thm`. Import what a
   module uses directly; prefer private `import` unless downstream statements
   need the dependency.
 - At milestones, run `lake build` and `lake env leanchecker` for one module

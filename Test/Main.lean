@@ -4,7 +4,7 @@ Builds every target and checks that imports are minimal: `lake shake`
 reports any import that contributes nothing, and any constant used through
 a transitive import that should be imported directly. Fix reported imports
 with `lake shake Hstar Search.Main --fix`, then rebuild. Finally checks that
-`Test/Headlines.lean` still pins every headline statement and axiom list, and
+`Test/Headlines/` still pins every headline statement and axiom list, and
 runs the environment linters in `Test/Lint.lean`. Mathlib's syntax linters run
 during every build via `linter.mathlibStandardSet` in `lakefile.toml`.
 -/

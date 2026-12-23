@@ -35,7 +35,7 @@ companion docs ([a-characterizations.md](doc/a-characterizations.md),
 ## Paper results and Lean entry points
 
 Every theorem in the paper is imported by [`Hstar/Paper.lean`](Hstar/Paper.lean)
-and pinned (with `#print axioms`) in [`Test/Headlines.lean`](Test/Headlines.lean).
+and pinned (with `#print axioms`) in [`Test/Headlines/`](Test/Headlines/).
 
 | Result | Lean declaration | Module |
 | --- | --- | --- |
@@ -137,7 +137,7 @@ lake env leanchecker --fresh Hstar.Paper
 ```
 
 To run the full test suite (all targets, pinned statements and `#print axioms`
-in [`Test/Headlines.lean`](Test/Headlines.lean), Mathlib syntax and
+in [`Test/Headlines/`](Test/Headlines/), Mathlib syntax and
 environment linters in [`Test/Lint.lean`](Test/Lint.lean), and `lake shake`
 import minimization):
 

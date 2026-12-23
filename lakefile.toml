@@ -35,7 +35,7 @@ root = "Search.Main"
 
 [[lean_lib]]
 name = "Headlines"
-roots = ["Test.Headlines"]
+globs = ["Test.Headlines.**"]
 
 [[lean_lib]]
 name = "Lint"
