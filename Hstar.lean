@@ -285,6 +285,7 @@ public import Hstar.EGraph.Compression
 public import Hstar.EGraph.CostSafe
 public import Hstar.EGraph.Distill
 public import Hstar.EGraph.Distributed
+public import Hstar.EGraph.DivObstruction
 public import Hstar.EGraph.GrammarStorage
 public import Hstar.EGraph.Grid
 public import Hstar.EGraph.HarmonicCeiling
