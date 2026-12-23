@@ -40,6 +40,7 @@ import Hstar.Diffusion.ProbeGroupTesting
 import Hstar.Diffusion.ProductSearchExample
 import Hstar.Diffusion.QuotientZeta
 import Hstar.Diffusion.SharedContextConductance
+import Hstar.Diffusion.TermClockConductance
 import Hstar.Diffusion.UnifiedSampler
 
 /-! # Headline theorems: `Hstar.Diffusion`
@@ -2718,6 +2719,28 @@ info: 'Hstar.Diffusion.GrammarWeights.infinite_sharedContext_flow_ge' depends on
 -/
 #guard_msgs in
 #print axioms Hstar.Diffusion.GrammarWeights.infinite_sharedContext_flow_ge
+
+/-! ## Hstar.Diffusion.TermClockConductance -/
+
+/--
+info: Hstar.Diffusion.GrammarWeights.subcritical_wrapperLeafFraction_lower : ∀ (G : Hstar.Diffusion.GrammarWeights),
+  4 * G.app * G.leafWeight < 1 →
+    ∃ c,
+      0 < c ∧
+        ∀ (r : Hstar.Term),
+          c ≤
+            ∑' (v : Hstar.Term.ListTuple r.leafCount),
+              G.tupleProb v * (↑r.leafCount / ↑(r.applyFullRightWrappers (r.fullRightWrappersEquiv.symm v)).leafCount)
+-/
+#guard_msgs in
+#check @Hstar.Diffusion.GrammarWeights.subcritical_wrapperLeafFraction_lower
+/--
+info: 'Hstar.Diffusion.GrammarWeights.subcritical_wrapperLeafFraction_lower' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Diffusion.GrammarWeights.subcritical_wrapperLeafFraction_lower
 
 /-! ## Hstar.Diffusion.UnifiedSampler -/
 

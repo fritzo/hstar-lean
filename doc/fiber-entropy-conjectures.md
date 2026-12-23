@@ -252,6 +252,17 @@ the number of class-exiting single-leaf edits out of $2 L(t)$.
      (`GrammarWeights.critical_perTerm_contextualGap_eq_zero`), in sharp
      contrast to the uniformly positive per-leaf-clock gap
      `GrammarWeights.perLeaf_gap_lower`.
+5. **Subcritical neutral wrappers.**
+   When $4a\ell < 1$, a single neutral wrapper site adds a finite mean number
+   $\mu$ of leaves, counting both the inserted `K` leaves and the discarded
+   arguments (`GrammarWeights.summable_listProb_mul_addedLeaves`).
+   For a core $r$ with $m = L(r)$ leaves, the mean leaf count after inserting
+   wrappers at the $m$ sites is $m(1 + \mu)$. If $L$ is that random leaf count,
+   convexity gives $\mathbb{E}[m/L] \ge 1/(1 + \mu)$ uniformly in $r$
+   (`GrammarWeights.subcritical_wrapperLeafFraction_lower`).
+   Thus a fixed share of the proposal probability, averaged over the wrappers,
+   reaches core leaves. To bound conductance one still needs to control which
+   core edits cross the behavioral boundary of the set under study.
 
 **Still open (Part 2):**
 - **Subcritical regime ($4a\ell < 1$) and general minimal-term floor:**

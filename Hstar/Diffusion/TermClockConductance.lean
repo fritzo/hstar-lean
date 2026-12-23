@@ -2283,6 +2283,113 @@ private theorem summable_and_tsum_tupleProb_mul_sum (critical : 4 * G.app * G.le
       Nat.cast_add, Nat.cast_one]
     ring
 
+/-- The number of leaves added at one neutral wrapper site has finite mean
+under strict subcriticality. Each list is encoded injectively as a wrapped
+single leaf, so the raw first leaf moment bounds the list moment. -/
+theorem summable_listProb_mul_addedLeaves (subcritical : 4 * G.app * G.leafWeight < 1) :
+    Summable (fun us : List Term => G.listProb us * (us.length + Term.listDeadLeaves us : ℕ)) := by
+  have hinj : Function.Injective (Term.wrapLeaf .s) := by
+    intro us vs heq
+    have hs : ¬ Term.s.IsOuterKWrap := by simp [Term.IsOuterKWrap]
+    simpa only [Term.stripOuterK_wrapLeaf hs] using congrArg (fun t => (Term.stripOuterK t).2) heq
+  have hsum := ((G.summable_weightedLeaves subcritical).comp_injective hinj).mul_left
+    ((1 - G.delta) / G.weight .s)
+  refine Summable.of_nonneg_of_le (fun us => ?_) (fun us => ?_) hsum
+  · exact mul_nonneg (G.listProb_pos subcritical.le us).le (Nat.cast_nonneg _)
+  · change G.listProb us * (us.length + Term.listDeadLeaves us : ℕ) ≤
+      ((1 - G.delta) / G.weight .s) * G.weightedLeaves (Term.wrapLeaf .s us)
+    have hweight : ((1 - G.delta) / G.weight .s) * G.weight (Term.wrapLeaf .s us) =
+        G.listProb us := by
+      rw [G.weight_wrapLeaf, ← mul_assoc, div_mul_cancel₀ _ (G.weight_pos .s).ne', listProb]
+    have weighted (t : Term) : G.weightedLeaves t = G.weight t * (t.leafCount : ℝ) := by
+      simp [weightedLeaves, Term.leafCount]
+    rw [weighted, ← mul_assoc, hweight]
+    apply mul_le_mul_of_nonneg_left _ (G.listProb_pos subcritical.le us).le
+    exact_mod_cast (show us.length + Term.listDeadLeaves us ≤ (Term.wrapLeaf .s us).leafCount by
+      rw [Term.leafCount_wrapLeaf]
+      omega)
+
+/-- For every core with `m > 0` leaves, the mean of `m / L`, where `L` is
+the leaf count after inserting neutral wrappers, has a positive lower bound
+independent of `m`. Each original leaf still accounts for one proposal slot. -/
+theorem subcritical_wrapperLeafFraction_lower (subcritical : 4 * G.app * G.leafWeight < 1) :
+    ∃ c : ℝ, 0 < c ∧ ∀ r : Term,
+      c ≤ ∑' v : Term.ListTuple r.leafCount, G.tupleProb v *
+        ((r.leafCount : ℝ) /
+          (Term.applyFullRightWrappers r ((Term.fullRightWrappersEquiv r).symm v)).leafCount) := by
+  let added (us : List Term) : ℝ := (us.length + Term.listDeadLeaves us : ℕ)
+  have added_nonneg (us : List Term) : 0 ≤ added us := Nat.cast_nonneg _
+  let mean := ∑' us : List Term, G.listProb us * added us
+  have mean_nonneg : 0 ≤ mean :=
+    tsum_nonneg fun us => mul_nonneg (G.listProb_pos subcritical.le us).le (added_nonneg us)
+  let scale : ℝ := 1 + mean
+  have scale_pos : 0 < scale := by dsimp [scale]; linarith
+  refine ⟨scale⁻¹, inv_pos.mpr scale_pos, fun r => ?_⟩
+  let m : ℝ := r.leafCount
+  have m_pos : 0 < m := by
+    dsimp only [m]
+    exact_mod_cast r.leafCount_pos
+  let size (v : Term.ListTuple r.leafCount) : ℝ := 1 + Term.ListTuple.sum added v / m
+  have size_pos (v : Term.ListTuple r.leafCount) : 0 < size v := by
+    dsimp [size]
+    linarith [div_nonneg (listTuple_sum_nonneg added_nonneg v) m_pos.le]
+  have leafFraction (v : Term.ListTuple r.leafCount) :
+      (r.leafCount : ℝ) /
+        (Term.applyFullRightWrappers r ((Term.fullRightWrappersEquiv r).symm v)).leafCount =
+      (size v)⁻¹ := by
+    rw [Term.leafCount_applyFullRightWrappers, Equiv.apply_symm_apply]
+    have sum_added (n : ℕ) (w : Term.ListTuple n) :
+        Term.ListTuple.sum added w = Term.ListTuple.sum (fun us => (us.length : ℝ)) w +
+          Term.ListTuple.sum (fun us => (Term.listDeadLeaves us : ℝ)) w := by
+      induction w with
+      | nil => simp
+      | cons us rest ih =>
+        simp only [Term.ListTuple.sum_cons, ih]
+        dsimp [added]
+        push_cast
+        ring
+    rw [show size v = (m + Term.ListTuple.sum added v) / m by
+      dsimp [size]; rw [add_div, div_self m_pos.ne']]
+    rw [sum_added _ v, ← add_assoc, inv_div]
+  simp_rw [leafFraction]
+  have probability := G.summable_and_tsum_tupleProb subcritical.le r.leafCount
+  have overhead := G.summable_and_tsum_tupleProb_mul_sum subcritical.le added_nonneg
+    (G.summable_listProb_mul_addedLeaves subcritical) r.leafCount
+  have size_eq (v : Term.ListTuple r.leafCount) :
+      G.tupleProb v * size v = G.tupleProb v + (G.tupleProb v * Term.ListTuple.sum added v) / m := by
+    dsimp [size]
+    rw [mul_add, mul_one, mul_div_assoc]
+  have weighted_size : Summable (fun v => G.tupleProb v * size v) :=
+    (probability.1.add (overhead.1.div_const m)).congr fun v => (size_eq v).symm
+  have mean_size : ∑' v, G.tupleProb v * size v = scale := by
+    simp_rw [size_eq]
+    rw [probability.1.tsum_add (overhead.1.div_const m), probability.2, tsum_div_const, overhead.2]
+    change 1 + m * mean / m = scale
+    rw [mul_comm m, mul_div_cancel_right₀ _ m_pos.ne']
+  have reciprocal_sum : Summable (fun v => G.tupleProb v * (size v)⁻¹) :=
+    Summable.of_nonneg_of_le
+      (fun v => mul_nonneg (G.tupleProb_pos subcritical.le v).le (inv_nonneg.mpr (size_pos v).le))
+      (fun v => mul_le_of_le_one_right (G.tupleProb_pos subcritical.le v).le
+        (inv_le_one_of_one_le₀ (by
+          dsimp [size]
+          linarith [div_nonneg (listTuple_sum_nonneg added_nonneg v) m_pos.le]))) probability.1
+  have lower (v : Term.ListTuple r.leafCount) :
+      2 / scale - size v / scale ^ 2 ≤ (size v)⁻¹ := by
+    field_simp [scale_pos.ne', (size_pos v).ne']
+    apply (le_div_iff₀ (size_pos v)).2
+    nlinarith [sq_nonneg (size v - scale)]
+  have tangent_sum := (probability.1.mul_right (2 / scale)).sub (weighted_size.div_const (scale ^ 2))
+  have comparison := tangent_sum.tsum_le_tsum
+    (fun v => show G.tupleProb v * (2 / scale) - (G.tupleProb v * size v) / scale ^ 2 ≤
+        G.tupleProb v * (size v)⁻¹ by
+      simpa only [mul_sub, mul_div_assoc] using
+        mul_le_mul_of_nonneg_left (lower v) (G.tupleProb_pos subcritical.le v).le) reciprocal_sum
+  rw [Summable.tsum_sub (probability.1.mul_right _) (weighted_size.div_const _),
+    tsum_mul_right, tsum_div_const, probability.2, one_mul, mean_size] at comparison
+  convert comparison using 1
+  field_simp [scale_pos.ne']
+  norm_num
+
 private theorem summable_tupleProb_mul_bounded (critical : 4 * G.app * G.leafWeight ≤ 1)
     {m : ℕ} {F : Term.ListTuple m → ℝ} {C : ℝ} (hF : ∀ v, |F v| ≤ C) :
     Summable (fun v : Term.ListTuple m => G.tupleProb v * F v) := by
