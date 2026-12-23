@@ -57,6 +57,7 @@ import Hstar.PaperExamples
 import Hstar.PartialPolynomialTypes
 import Hstar.PartrecCompiler
 import Hstar.Plotkin
+import Hstar.ProbeGap
 import Hstar.ProbeLimit
 import Hstar.ProbeTable
 import Hstar.ProbeTopology
@@ -2705,6 +2706,56 @@ info: 'Hstar.Plotkin.model_iso' depends on axioms: [propext, Classical.choice, Q
 -/
 #guard_msgs in
 #print axioms Hstar.Plotkin.model_iso
+
+/-! ## Hstar.ProbeGap -/
+
+/--
+info: Hstar.Observation.Positive.exists_irreducible_closed_not_directed : ∃ W,
+  IsIrreducible W ∧ IsClosed W ∧ ¬DirectedOn (fun x1 x2 => x1 ≤ x2) W
+-/
+#guard_msgs in
+#check @Hstar.Observation.Positive.exists_irreducible_closed_not_directed
+/--
+info: 'Hstar.Observation.Positive.exists_irreducible_closed_not_directed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Positive.exists_irreducible_closed_not_directed
+/--
+info: Hstar.Observation.Positive.explained_iff_settles_below : ∀ (T : Set Hstar.Term),
+  Hstar.Observation.Positive.Explained T ↔
+    ∃ f, Hstar.Observation.Completion.Settles f T ∧ ∀ (n : ℕ), Hstar.Observation.Completion.Fits T (f n)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Positive.explained_iff_settles_below
+/--
+info: 'Hstar.Observation.Positive.explained_iff_settles_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Positive.explained_iff_settles_below
+/--
+info: Hstar.Observation.Positive.not_continuous_join : ¬Continuous fun z => z.1 ⊔ z.2
+-/
+#guard_msgs in
+#check @Hstar.Observation.Positive.not_continuous_join
+/--
+info: 'Hstar.Observation.Positive.not_continuous_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Positive.not_continuous_join
+/--
+info: Hstar.Observation.Positive.strict_hierarchy : Set.range Hstar.Observation.Completion.answers ⊂
+    {T | Hstar.Observation.Positive.Explained T} ∧
+  {T | Hstar.Observation.Positive.Explained T} ⊂ {T | ∃ f, Hstar.Observation.Completion.Settles f T}
+-/
+#guard_msgs in
+#check @Hstar.Observation.Positive.strict_hierarchy
+/--
+info: 'Hstar.Observation.Positive.strict_hierarchy' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Positive.strict_hierarchy
 
 /-! ## Hstar.ProbeLimit -/
 

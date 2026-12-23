@@ -105,7 +105,25 @@ instances misses the whole infinite spine. Conversely an
 mutually incomparable values, can coexist with eventual exact sampling.
 Counting inhabitants alone seems a poor guide to what can be observed.
 
-## 3. From finite experiments to two different infinities
+## 3. Three ways to take a limit of programs
+
+Suppose each experiment eventually gives its final answer. What may
+happen along the way? [ProbeGap](../Hstar/ProbeGap.lean) proves both
+inclusions below are strict (`strict_hierarchy`). Read each row as
+requiring **some** sequence of pure programs with the stated properties.
+
+| What can happen before each answer settles? | Which tables can we reach? |
+| --- | --- |
+| Every yes is retained forever | Completed behaviors |
+| A yes can be withdrawn, but must be true in the final table | Points of the sobrification, or explained tables |
+| Even a final no can receive a temporary yes | All limits of predictions |
+
+The middle row is `explained_iff_settles_below`. To build the sequence,
+match all probes up to each successive syntax depth with a program that
+introduces no forbidden successes. Conversely, for a finite batch wait
+until all its answers have settled. The program at that stage explains
+the batch and fits the whole table. Neither direction gives an effective
+way to recognize when to stop.
 
 The [observation completion](completed-observations.md) takes unions of
 stack profiles. A profile lists the stacks on which a value succeeds.
@@ -138,7 +156,7 @@ tables of completed values by two conditions.
 The second condition matters to the proof because a nonlinear probe can
 succeed only after a join. Together these conditions let us reconstruct
 the value by taking the union of stack profiles of all fitting programs.
-I don't know whether the first condition alone implies the second.
+The admissible pairs below satisfy the first condition and fail the second.
 Fitting quantifies over **all** probes. Checking a finite data set
 alone cannot establish it.
 
@@ -165,8 +183,52 @@ checks the following correspondence (`explainedEquiv`).
 These operations are inverse. The theorem `realizable_table_iff` says that
 such a family represents a completed value exactly when it is **directed**,
 meaning any two members have a common upper bound in the family.
-This is a correspondence on points. The next question is whether
-irreducibility already forces directedness.
+This is a correspondence on points. Irreducibility alone falls short.
+
+### The middle gap comes from the pairs defining A
+
+Take the table of all probes that succeed on **some** admissible Church
+pair. Remarkably, [the same width samples](../Hstar/A/Topology.lean)
+used to study A settle on this entire table (`sample_settles`).
+Every sample is admissible, so it never reports a forbidden success.
+A probe on an encoded pair is itself a callback on the two fields.
+This is why the earlier topology of callbacks applies (`continuous_pack`).
+
+Now ask the following question of an input `z`. Project its first field,
+project its second field independently, and compute
+
+```text
+first(z) (second(z) BOT).
+```
+
+On every admissible pair `(r,s)` the result is BOT, since
+`r (s BOT) ≤ BOT`. Consider the following two admissible pairs.
+Here DIV is the greatest strict function. It sends BOT to BOT and TOP to TOP.
+
+| Input | First field | Second field | Test result |
+| --- | --- | --- | --- |
+| Strictness pair | DIV | BOT | BOT |
+| Safety pair | BOT | TOP | BOT |
+| Join of the two | DIV | TOP | TOP |
+
+Both pairs fit the table. Their join introduces a forbidden success
+(`mixed_pair_success`). Any common upper bound does too. Hence the
+closed family of **all** fitting behaviors is irreducible but fails directedness
+(`exists_irreducible_closed_not_directed`). It is important to take all
+fitting behaviors here. The displayed two pairs alone need not witness
+the other predicted successes.
+
+This also refutes joint continuity of binary join (`not_continuous_join`).
+If the successful test on the join persisted on an open rectangle about
+the two inputs, irreducibility would put one admissible pair in both
+neighborhoods. Joining that pair with itself returns the pair, which
+fails the test.
+
+Thus **the observation completion misses a point of the sobrification**.
+A itself remains the exact supremum of admissible pairs. Taking that
+supremum permits mixed observations that a shared pair cannot support.
+Even a perfect prediction of which experiments can succeed on a single
+pair is different from predicting experiments on the supremum.
 
 ### What if we never take back a yes?
 
@@ -194,7 +256,7 @@ disagreement with that table tending to zero. The proof uses summability
 in one direction and positive weight on each probe in the other.
 These proofs do not require a computable sequence or give a stopping rule.
 
-### What if we allow revisions?
+### What if we allow temporary false positives?
 
 The theorem `exists_unrealized_limit` gives a sequence that settles on
 a table outside the observation completion. Even one of its yes answers
@@ -255,12 +317,15 @@ completed values a program with an extra primitive can express, using
 the complexity of deciding which pure behaviors lie below a value.
 Even an oracle returning a completed value must respect the law above.
 
-To replay the table results, all in `Hstar.Observation.Completion`, run
+The first two modules use `Hstar.Observation.Completion` and the next
+two use `Hstar.Observation.Positive`. To replay the results, run
 
 ```sh
-lake build Hstar.ProbeTable Hstar.ProbeLimit
+lake build Hstar.ProbeGap
 lake env leanchecker Hstar.ProbeTable
 lake env leanchecker Hstar.ProbeLimit
+lake env leanchecker Hstar.ProbeTopology
+lake env leanchecker Hstar.ProbeGap
 ```
 
 ## 4. From individual values to populations
@@ -308,11 +373,11 @@ distinct classes changes the problem completely.
 
 ## 5. Three ways to continue the conversation
 
-* **Can shared explanations always be combined?** Suppose every finite
-  batch has one fitting program. Can a nonlinear probe still expose a
-  forbidden success on the join of two fitting programs? The triangle
-  fails even the single-probe condition. A counterexample here would
-  have to pass every finite batch.
+* **Which observers preserve sharing?** For which probes does success
+  on the supremum of an irreducible family imply success on one member?
+  Join-preserving probes are a starting point. The pair test above
+  shows what any broader criterion must exclude. Compare
+  [genericity of A](a-genericity.md) with [join degrees](join-degrees.md).
 * **How much does another proof buy?** Replay one stream of discoveries
   with different schedules of sound equality merges. Keep the spelling
   weights fixed. Track the semantic mean, number of stored classes, and
