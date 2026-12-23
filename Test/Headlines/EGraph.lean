@@ -21,6 +21,7 @@ import Hstar.EGraph.KBEntropyGap
 import Hstar.EGraph.KnuthBendix
 import Hstar.EGraph.LibraryCost
 import Hstar.EGraph.Marginal
+import Hstar.EGraph.Maximality
 import Hstar.EGraph.MinimalRules
 import Hstar.EGraph.MissRate
 import Hstar.EGraph.Occupancy
@@ -2342,6 +2343,51 @@ info: 'Hstar.EGraph.Horn.shared_savings' depends on axioms: [propext, Classical.
 #guard_msgs in
 #print axioms Hstar.EGraph.Horn.shared_savings
 
+/-! ## Hstar.EGraph.Maximality -/
+
+/--
+info: @Hstar.EGraph.Derives.consistent_extension_iff : ∀ {F : Set (Hstar.Term × Hstar.Term)},
+  (∀ {a b : Hstar.Term}, Hstar.EGraph.denoteTerm a ≤ Hstar.EGraph.denoteTerm b → Hstar.EGraph.Derives F a b) →
+    (¬Hstar.EGraph.DerivesEq F Hstar.Term.bottom Hstar.Term.top ↔
+      ∀ (u v : Hstar.Term), Hstar.EGraph.Derives F u v ↔ Hstar.EGraph.denoteTerm u ≤ Hstar.EGraph.denoteTerm v)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Derives.consistent_extension_iff
+/--
+info: 'Hstar.EGraph.Derives.consistent_extension_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Derives.consistent_extension_iff
+/--
+info: @Hstar.EGraph.Derives.consistent_union_of_extensions : ∀ {F G : Set (Hstar.Term × Hstar.Term)},
+  (∀ {a b : Hstar.Term}, Hstar.EGraph.denoteTerm a ≤ Hstar.EGraph.denoteTerm b → Hstar.EGraph.Derives F a b) →
+    (∀ {a b : Hstar.Term}, Hstar.EGraph.denoteTerm a ≤ Hstar.EGraph.denoteTerm b → Hstar.EGraph.Derives G a b) →
+      ¬Hstar.EGraph.DerivesEq F Hstar.Term.bottom Hstar.Term.top →
+        ¬Hstar.EGraph.DerivesEq G Hstar.Term.bottom Hstar.Term.top →
+          ¬Hstar.EGraph.DerivesEq (F ∪ G) Hstar.Term.bottom Hstar.Term.top
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Derives.consistent_union_of_extensions
+/--
+info: 'Hstar.EGraph.Derives.consistent_union_of_extensions' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Derives.consistent_union_of_extensions
+/--
+info: @Hstar.EGraph.DerivesEq.trivializes_of_false_equation : ∀ {F : Set (Hstar.Term × Hstar.Term)},
+  (∀ {a b : Hstar.Term}, Hstar.EGraph.denoteTerm a ≤ Hstar.EGraph.denoteTerm b → Hstar.EGraph.Derives F a b) →
+    ∀ {u v : Hstar.Term},
+      Hstar.EGraph.DerivesEq F u v →
+        Hstar.EGraph.denoteTerm u ≠ Hstar.EGraph.denoteTerm v → ∀ (a b : Hstar.Term), Hstar.EGraph.DerivesEq F a b
+-/
+#guard_msgs in
+#check @Hstar.EGraph.DerivesEq.trivializes_of_false_equation
+/--
+info: 'Hstar.EGraph.DerivesEq.trivializes_of_false_equation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.DerivesEq.trivializes_of_false_equation
+
 /-! ## Hstar.EGraph.MinimalRules -/
 
 /--
@@ -2711,6 +2757,35 @@ info: 'Hstar.EGraph.ProofComplexity.exists_uncertified_density' depends on axiom
 -/
 #guard_msgs in
 #print axioms Hstar.EGraph.ProofComplexity.exists_uncertified_density
+/--
+info: Hstar.EGraph.ProofComplexity.exists_uncertified_quotient_density : ∀ (V : Hstar.EGraph.ProofComplexity.Checker),
+  ∃ u,
+    Hstar.EGraph.denoteTerm (Hstar.Term.div.app u) = ⊥ ∧
+      (∀ (p : ℕ), ¬V.Accepts (Hstar.Term.div.app u) Hstar.Term.bottom p) ∧
+        ∀ (minimum : ℕ),
+          ∃ n > minimum,
+            ∃ S ⊆ Hstar.Diffusion.cumClassFinset (n + (u.leafCount + Hstar.EGraph.ProofComplexity.overhead)),
+              S.card = Hstar.Diffusion.cumClassCount n ∧
+                Hstar.Diffusion.cumClassCount (n + (u.leafCount + Hstar.EGraph.ProofComplexity.overhead)) ≤
+                    12 ^ (u.leafCount + Hstar.EGraph.ProofComplexity.overhead) * S.card ∧
+                  ∀ c ∈ S,
+                    ∃ y,
+                      ↑c = Hstar.EGraph.denoteTerm (Hstar.EGraph.ProofComplexity.query u y) ∧
+                        y.leafCount ≤ n ∧
+                          ↑c = Hstar.EGraph.denoteTerm (Hstar.EGraph.ProofComplexity.guard y) ∧
+                            ∀ (p : ℕ),
+                              ¬V.Accepts (Hstar.EGraph.ProofComplexity.query u y) (Hstar.EGraph.ProofComplexity.guard y)
+                                  p
+-/
+#guard_msgs in
+#check @Hstar.EGraph.ProofComplexity.exists_uncertified_quotient_density
+/--
+info: 'Hstar.EGraph.ProofComplexity.exists_uncertified_quotient_density' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.ProofComplexity.exists_uncertified_quotient_density
 /--
 info: @Hstar.EGraph.ProofComplexity.libraryRecords_card_le : ∀ {k m : ℕ} (implementation : Fin (k + 1) → Hstar.Term)
   (property : Fin m → Hstar.Expr Unit × Hstar.Expr Unit),

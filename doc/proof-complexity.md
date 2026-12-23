@@ -93,9 +93,26 @@ in the size-$n$ layer give these true, uncertified equations. Their
 fraction among **all raw left-hand terms** in that layer is at least
 $12^{-(|u_*|+C)}$, a positive constant depending on the witness. The
 workload asks for one equation with its specified right-hand side for
-each selected left-hand term. Its count gives no density estimate for the
-set of all pairs of terms or for the quotient by contextual equality.
+each selected left-hand term. The denominator here counts raw terms in
+one layer.
 [Checked theorem `exists_uncertified_density`](../Hstar/EGraph/ProofComplexity.lean)
+
+There is also a cumulative quotient bound. Let $Q(n)$ be the number of
+distinct behaviors with a representative of at most $n$ leaves, and let
+$d=|u_*|+C$. Applying a Church pair to the selector `K I` recovers
+its second field, where `I = S K K` is the identity combinator.
+The guard therefore preserves distinctions between payload behaviors.
+Choose one minimum-size representative for each of the $Q(n)$ payload
+behaviors. The guarded equations yield $Q(n)$ different left-hand
+behaviors among the $Q(n+d)$ behaviors in the larger ball. At arbitrarily
+large $n$, $Q(n+d)\le 12^d Q(n)$. Otherwise the counts along radii spaced
+$d$ apart would eventually grow at least as fast as $12^n$, contradicting
+the checked upper bound $Q(n)\le \tfrac12(23/2)^n$. At those radii,
+the selected behaviors occupy at least a $12^{-d}$ fraction of the ball.
+The missing certificates concern the specified written equations for
+those behaviors. Changing representatives changes the checker input.
+[Checked quotient-density theorem `exists_uncertified_quotient_density`](../Hstar/EGraph/ProofComplexity.lean) ·
+[Checked cumulative upper bound](../Hstar/Diffusion/QuotientZeta.lean)
 
 ## B. Finite certificates exceeding any computable bound
 
@@ -138,6 +155,9 @@ storage comparison with a repository that already shares one proof
 across contexts. The written core has $k$ leaves plus fixed overhead
 across its two terms. Its shortest $V$-certificate exceeds $F(n)$ along
 with the certificates of the contextual equations.
+
+The halting family contributes a single distinct behavior, so its
+raw-term density gives no analogous quotient-density lower bound.
 
 Lean checks the cardinality comparison before dividing in
 `queryLayer_density`, and uses the simpler integer denominator
@@ -218,17 +238,32 @@ An `Atlas` records positive order facts and negative separations.
 `Atlas.merge` takes their union, `Derives.sound` proves soundness of the
 positive deductive closure, and `Atlas.consistent` proves that this
 closure is disjoint from the negative facts. This argument uses common
-semantic soundness. The separate theorem
-`Derives.false_j_le_k_trivializes` shows how adding the false ordering
-`J ≤ K` collapses every equation.
-[Checked merge and soundness laws](../Hstar/EGraph/Atlas.lean)
+semantic soundness. A separate Hilbert–Post maximality theorem for the
+full closed contextual order explains why consistency forces agreement
+with that denotation for extensions of the full theory. In this
+statement, consistency means the theory never derives `BOT = TOP`.
+Given a false closed ordering, a separating observation and
+`DIV` send its left side to `TOP` and its right side to
+`BOT`. With all true contextual orderings available, this yields
+`J ≤ K` and collapses every closed equation. A false equation
+supplies a false ordering in at least one direction.
 
-The density and space results use raw closed `Hstar.Term` syntax and the
-concrete contextual denotation. They give bounds on finite record counts
+A theory with an unconstrained Boolean constant can have two consistent
+extensions that set the constant to opposite values. Each extension has
+a model and their union has none. For the full contextual order, every
+consistent closed extension has exactly the same derived orderings.
+`Derives.consistent_union_of_extensions` proves that taking the union
+of two such extensions preserves consistency.
+[Checked merge and soundness laws](../Hstar/EGraph/Atlas.lean) ·
+[Checked maximality](../Hstar/EGraph/Maximality.lean)
+
+The results use closed `Hstar.Term` inputs and the concrete contextual
+denotation. They give bounds on finite record counts
 and certificate lengths. Serialized byte counts depend on the store
 implementation. Build and replay the module with these commands.
 
 ```sh
-lake build Hstar.EGraph.ProofComplexity
+lake build Hstar.EGraph.ProofComplexity Hstar.EGraph.Maximality
 lake env leanchecker Hstar.EGraph.ProofComplexity
+lake env leanchecker Hstar.EGraph.Maximality
 ```

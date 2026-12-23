@@ -42,8 +42,14 @@ such atlases, summarizes the quantitative separation theorems checked in
 `hstar-lean`, records the theoretical limits of the approach, and lists open
 problems for further work.
 
-The companion [axiom compression note](axiom-compression.md) shows how to
-test whether a given workload fits within 10% of the optimal node count.
+Three companion notes study specific costs.
+
+- [Axiom compression](axiom-compression.md) shows how to test whether
+  a workload fits within 10% of the optimal node count.
+- [Enumeration speedup](enumeration-speedup.md) studies how collapsing
+  equivalent terms changes bottom-up search.
+- [Proof complexity](proof-complexity.md) compares certificate lengths
+  and the number of stored equations needed for the same queries.
 
 ---
 

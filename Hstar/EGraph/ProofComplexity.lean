@@ -1,5 +1,6 @@
 module
 
+public import Hstar.Diffusion.QuotientZeta
 public import Hstar.EGraph.Atlas
 public import Hstar.EGraph.BottomUp
 import Hstar.ConvergenceRE
@@ -519,6 +520,118 @@ theorem exists_uncertified_density (V : Checker) :
   intro t ht
   obtain ⟨y, _, rfl⟩ := mem_queryLayer.mp ht
   exact ⟨y, rfl, (query_eq_guard_iff u y).mpr hu, hfam y⟩
+
+/-- The guard preserves all distinctions between payload behaviors. -/
+theorem denote_eq_of_guard_eq {x y : Term}
+    (h : denoteTerm (guard x) = denoteTerm (guard y)) : denoteTerm x = denoteTerm y :=
+  (pairBehavior_inj (a₁ := denoteTerm .k) (a₂ := denoteTerm .k) h).2
+
+private noncomputable def minimalPayload (c : RepresentedBehavior) : Term :=
+  Classical.choose (exists_minLeafCount_rep c.2)
+
+private theorem minimalPayload_spec (c : RepresentedBehavior) :
+    denoteTerm (minimalPayload c) = c.1 ∧ (minimalPayload c).leafCount = minLeafCount c.1 :=
+  Classical.choose_spec (exists_minLeafCount_rep c.2)
+
+private noncomputable def queryBehavior (u : Term) (c : RepresentedBehavior) :
+    RepresentedBehavior :=
+  ⟨denoteTerm (query u (minimalPayload c)), ⟨query u (minimalPayload c), rfl⟩⟩
+
+private theorem queryBehavior_injective {u : Term}
+    (hu : denoteTerm (.app .div u) = Bot.bot) : Function.Injective (queryBehavior u) := by
+  intro c d h
+  apply Subtype.ext
+  rw [← (minimalPayload_spec c).1, ← (minimalPayload_spec d).1]
+  apply denote_eq_of_guard_eq
+  exact ((query_eq_guard_iff u _).mpr hu).symm.trans
+    ((congrArg Subtype.val h).trans ((query_eq_guard_iff u _).mpr hu))
+
+/-- For each payload radius, a divergent core gives as many distinct
+query behaviors as there are payload behaviors in the entire ball. -/
+theorem exists_divergent_quotient_family {u : Term}
+    (hu : denoteTerm (.app .div u) = Bot.bot) (n : ℕ) :
+    ∃ S : Finset RepresentedBehavior, S ⊆ cumClassFinset (n + (u.leafCount + overhead)) ∧
+      S.card = cumClassCount n ∧
+      ∀ c ∈ S, ∃ y : Term, c.1 = denoteTerm (query u y) ∧ y.leafCount ≤ n := by
+  classical
+  let S := (cumClassFinset n).image (queryBehavior u)
+  refine ⟨S, ?_, Finset.card_image_of_injective _ (queryBehavior_injective hu), ?_⟩
+  · intro c hc
+    obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp hc
+    have hbsize := mem_cumClassFinset_iff.mp hb
+    apply mem_cumClassFinset_iff.mpr
+    apply (minLeafCount_le (t := query u (minimalPayload b)) rfl).trans
+    rw [query_leafCount, (minimalPayload_spec b).2]
+    omega
+  · intro c hc
+    obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp hc
+    exact ⟨minimalPayload b, rfl, (minimalPayload_spec b).2.trans_le (mem_cumClassFinset_iff.mp hb)⟩
+
+/-- For a fixed overhead, the cumulative quotient count cannot grow faster
+than the indicated constant factor at every sufficiently large radius. -/
+theorem exists_cumClassCount_shift_le (d minimum : ℕ) :
+    ∃ n > minimum, cumClassCount (n + d) ≤ 12 ^ d * cumClassCount n := by
+  by_cases hd : d = 0
+  · exact ⟨minimum + 1, by omega, by simp [hd]⟩
+  let start := minimum + 1
+  let b : ℝ := 23 / 2
+  let Q (n : ℕ) : ℝ := cumClassCount n
+  have hstart : 0 < Q start := by
+    change 0 < (cumClassCount start : ℝ)
+    exact_mod_cast cumClassCount_pos (show 1 ≤ start by dsimp [start]; omega)
+  have hb : 0 < b := by norm_num [b]
+  have hratio : 1 < (12 : ℝ) ^ d / b ^ d := by
+    apply (lt_div_iff₀ (pow_pos hb d)).mpr
+    rw [one_mul]
+    exact pow_lt_pow_left₀ (by norm_num [b]) hb.le (Nat.pos_of_ne_zero hd).ne'
+  by_contra hex
+  have hstep (n : ℕ) (hn : minimum < n) : (12 : ℝ) ^ d * Q n ≤ Q (n + d) := by
+    have h : 12 ^ d * cumClassCount n < cumClassCount (n + d) :=
+      lt_of_not_ge fun h => hex ⟨n, hn, h⟩
+    change (12 : ℝ) ^ d * (cumClassCount n : ℝ) ≤ cumClassCount (n + d)
+    exact_mod_cast h.le
+  have hiter (i : ℕ) : ((12 : ℝ) ^ d) ^ i * Q start ≤ Q (start + i * d) := by
+    induction i with
+    | zero => simp
+    | succ i ih =>
+      rw [pow_succ', mul_assoc, Nat.succ_mul, ← Nat.add_assoc]
+      exact (mul_le_mul_of_nonneg_left ih (by positivity)).trans
+        (hstep _ (by dsimp [start]; omega))
+  obtain ⟨i, hi⟩ := pow_unbounded_of_one_lt (b ^ start / Q start) hratio
+  have hlarge : b ^ start * (b ^ d) ^ i < ((12 : ℝ) ^ d) ^ i * Q start := by
+    have hi' : b ^ start / Q start < ((12 : ℝ) ^ d / b ^ d) ^ i := hi
+    rw [div_pow ((12 : ℝ) ^ d) (b ^ d)] at hi'
+    have h := (div_lt_iff₀ hstart).mp hi'
+    rw [div_mul_eq_mul_div] at h
+    exact (lt_div_iff₀ (by positivity)).mp h
+  have hub : Q (start + i * d) ≤ b ^ start * (b ^ d) ^ i := by
+    calc
+      _ ≤ (1 / 2 : ℝ) * b ^ (start + i * d) :=
+        cumClassCount_le_half_pow _
+      _ ≤ b ^ (start + i * d) := by nlinarith [pow_nonneg hb.le (start + i * d)]
+      _ = _ := by rw [pow_add, Nat.mul_comm i d, pow_mul]
+  exact (not_lt_of_ge ((hiter i).trans hub)) hlarge
+
+/-- One divergent core gives a constant positive fraction of distinct
+query behaviors at arbitrarily large cumulative radii. The specified
+written equation for each behavior has no accepted certificate. -/
+theorem exists_uncertified_quotient_density (V : Checker) :
+    ∃ u : Term, denoteTerm (.app .div u) = Bot.bot ∧
+      (∀ p, ¬ V.Accepts (.app .div u) .bottom p) ∧
+      ∀ minimum, ∃ n > minimum, ∃ S : Finset RepresentedBehavior,
+        S ⊆ cumClassFinset (n + (u.leafCount + overhead)) ∧
+        S.card = cumClassCount n ∧
+        cumClassCount (n + (u.leafCount + overhead)) ≤ 12 ^ (u.leafCount + overhead) * S.card ∧
+        ∀ c ∈ S, ∃ y : Term, c.1 = denoteTerm (query u y) ∧ y.leafCount ≤ n ∧
+          c.1 = denoteTerm (guard y) ∧ ∀ p, ¬ V.Accepts (query u y) (guard y) p := by
+  obtain ⟨u, hu, hcore, hfam⟩ := exists_uncertified_family V
+  refine ⟨u, hu, hcore, fun minimum => ?_⟩
+  obtain ⟨n, hn, hcount⟩ := exists_cumClassCount_shift_le (u.leafCount + overhead) minimum
+  obtain ⟨S, hsub, hcard, hqueries⟩ := exists_divergent_quotient_family hu n
+  refine ⟨n, hn, S, hsub, hcard, hcard ▸ hcount, ?_⟩
+  intro c hc
+  obtain ⟨y, hy, hsize⟩ := hqueries c hc
+  exact ⟨y, hy, hsize, hy.trans ((query_eq_guard_iff u y).mpr hu), hfam y⟩
 
 private theorem hardSize_sub_one (k : ℕ) :
     hardSize k - 1 = (2 ^ k - 1) + (k + overhead) := by
