@@ -2087,6 +2087,20 @@ info: 'Hstar.EGraph.KBStep.sound' depends on axioms: [propext, Classical.choice,
 #guard_msgs in
 #print axioms Hstar.EGraph.KBStep.sound
 /--
+info: @Hstar.EGraph.canonBottomUp_prefixSubgraph_eq : ∀ {m : ℕ} (G : Hstar.EGraph.FiniteEGraph m) (B : Hstar.Term)
+  {t : Hstar.Term} {c : Fin m},
+  Hstar.EGraph.Represents (Hstar.EGraph.prefixSubgraph G B) t c →
+    Hstar.EGraph.canonBottomUp (Hstar.EGraph.distillLookup (Hstar.EGraph.prefixSubgraph G B)) t =
+      Hstar.EGraph.canonBottomUp (Hstar.EGraph.distillLookup G) t
+-/
+#guard_msgs in
+#check @Hstar.EGraph.canonBottomUp_prefixSubgraph_eq
+/--
+info: 'Hstar.EGraph.canonBottomUp_prefixSubgraph_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.canonBottomUp_prefixSubgraph_eq
+/--
 info: @Hstar.EGraph.distillRules_R_irreducible : ∀ {m : ℕ} {G : Hstar.EGraph.FiniteEGraph m}
   {R : Hstar.EGraph.SchematicSystem},
   Hstar.EGraph.EGraphSaturated G R →
@@ -2113,6 +2127,34 @@ info: 'Hstar.EGraph.extractMin_R_irreducible' depends on axioms: [propext, Class
 -/
 #guard_msgs in
 #print axioms Hstar.EGraph.extractMin_R_irreducible
+/--
+info: @Hstar.EGraph.extractMin_prefixSubgraph_eq : ∀ {m : ℕ} (G : Hstar.EGraph.FiniteEGraph m) (B : Hstar.Term) (c : Fin m),
+  Hstar.EGraph.extractMin (Hstar.EGraph.prefixSubgraph G B) c =
+    if Hstar.EGraph.inPrefix G B c = true then Hstar.EGraph.extractMin G c else none
+-/
+#guard_msgs in
+#check @Hstar.EGraph.extractMin_prefixSubgraph_eq
+/--
+info: 'Hstar.EGraph.extractMin_prefixSubgraph_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.extractMin_prefixSubgraph_eq
+/--
+info: @Hstar.EGraph.kbCompleted_confluent : ∀ {m : ℕ} {G : Hstar.EGraph.FiniteEGraph m},
+  Hstar.EGraph.EGraphSaturated G Hstar.EGraph.kSchematic →
+    Hstar.EGraph.KCancellative G →
+      ∀ (t u₁ u₂ : Hstar.Term),
+        Hstar.EGraph.KBCompletedSteps G t u₁ →
+          Hstar.EGraph.KBCompletedSteps G t u₂ →
+            ∃ w, Hstar.EGraph.KBCompletedSteps G u₁ w ∧ Hstar.EGraph.KBCompletedSteps G u₂ w
+-/
+#guard_msgs in
+#check @Hstar.EGraph.kbCompleted_confluent
+/--
+info: 'Hstar.EGraph.kbCompleted_confluent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.kbCompleted_confluent
 /--
 info: @Hstar.EGraph.kbIrreducible_represented_card_le : ∀ {R : Hstar.EGraph.SchematicSystem} {m : ℕ}
   (G : Hstar.EGraph.FiniteEGraph m) (S : Finset Hstar.Term),
@@ -2155,6 +2197,51 @@ info: 'Hstar.EGraph.kbNoK_unique_nf' depends on axioms: [propext, Classical.choi
 -/
 #guard_msgs in
 #print axioms Hstar.EGraph.kbNoK_unique_nf
+/--
+info: @Hstar.EGraph.kbPrunedStep_iff_kbCompletedStep : ∀ {m : ℕ} {G : Hstar.EGraph.FiniteEGraph m},
+  Hstar.EGraph.EGraphSaturated G Hstar.EGraph.kSchematic →
+    ∀ (t u : Hstar.Term), Hstar.EGraph.KBPrunedStep G t u ↔ Hstar.EGraph.KBCompletedStep G t u
+-/
+#guard_msgs in
+#check @Hstar.EGraph.kbPrunedStep_iff_kbCompletedStep
+/--
+info: 'Hstar.EGraph.kbPrunedStep_iff_kbCompletedStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.kbPrunedStep_iff_kbCompletedStep
+/--
+info: @Hstar.EGraph.kbPruned_confluent : ∀ {m : ℕ} {G : Hstar.EGraph.FiniteEGraph m},
+  Hstar.EGraph.EGraphSaturated G Hstar.EGraph.kSchematic →
+    Hstar.EGraph.KCancellative G →
+      ∀ (t u₁ u₂ : Hstar.Term),
+        Hstar.EGraph.KBPrunedSteps G t u₁ →
+          Hstar.EGraph.KBPrunedSteps G t u₂ → ∃ w, Hstar.EGraph.KBPrunedSteps G u₁ w ∧ Hstar.EGraph.KBPrunedSteps G u₂ w
+-/
+#guard_msgs in
+#check @Hstar.EGraph.kbPruned_confluent
+/--
+info: 'Hstar.EGraph.kbPruned_confluent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.kbPruned_confluent
+/--
+info: @Hstar.EGraph.kbPruned_prefixSubgraph_confluent : ∀ {m : ℕ} {G : Hstar.EGraph.FiniteEGraph m} (B : Hstar.Term),
+  Hstar.EGraph.EGraphSaturated G Hstar.EGraph.kSchematic →
+    Hstar.EGraph.KCancellative G →
+      ∀ (t u₁ u₂ : Hstar.Term),
+        Hstar.EGraph.KBPrunedSteps (Hstar.EGraph.prefixSubgraph G B) t u₁ →
+          Hstar.EGraph.KBPrunedSteps (Hstar.EGraph.prefixSubgraph G B) t u₂ →
+            ∃ w,
+              Hstar.EGraph.KBPrunedSteps (Hstar.EGraph.prefixSubgraph G B) u₁ w ∧
+                Hstar.EGraph.KBPrunedSteps (Hstar.EGraph.prefixSubgraph G B) u₂ w
+-/
+#guard_msgs in
+#check @Hstar.EGraph.kbPruned_prefixSubgraph_confluent
+/--
+info: 'Hstar.EGraph.kbPruned_prefixSubgraph_confluent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.kbPruned_prefixSubgraph_confluent
 /--
 info: @Hstar.EGraph.kb_kSchematic_confluent_of_noKHead : ∀ {m : ℕ} {G : Hstar.EGraph.FiniteEGraph m},
   Hstar.EGraph.EGraphSaturated G Hstar.EGraph.kSchematic →

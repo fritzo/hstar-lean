@@ -360,6 +360,30 @@ regression):
     one-pass installation is guaranteed by bidirectional subterm-disjointness
     (`HashConsSafe`, `loadRulesHashCons_of_hashConsSafe`), which composes
     cleanly when appending shortcuts to a base table (`hashConsSafe_append`).
+- **Combined schematic + ground completion, induced unary rules, and budgeted prefixes**
+  ([KnuthBendix.lean](../Hstar/EGraph/KnuthBendix.lean)): Pairing a strictly
+  `termLt`-decreasing schematic rewrite system (`SchematicSystem`, instantiated
+  by contextual `K x y → x` via `kSchematic`) with a finite saturated E-graph's
+  distilled rules (`KBStep`) is sound, strongly normalizing (`kb_terminates`),
+  free of `R`-inside-`D` proper-subterm overlaps (`distillRules_R_irreducible`),
+  and joinable on root overlaps (`kb_root_overlap_joinable`). However,
+  saturation alone does not imply confluence (`kb_kSchematic_not_confluent`)
+  because `K`-headed ground rules `K a → c` create reverse proper-subterm
+  overlaps `c y ↔ a` inside `K x y → x`. Restoring confluence works either by
+  omitting `K`-headed ground rules (`kbNoK_confluent`) or—strictly stronger—by
+  completing every orientable overlap (`termLt a (app c s)`, equivalent to
+  uniform `termLt`-decrease via `forall_termLt_app_iff`) with an induced unary
+  rule `app c y → a` (`InducedUnaryStep`) under `KCancellative G`: pruning all
+  ground rules covered at the root by `kSchematic` or `InducedUnaryStep` leaves
+  the one-step rewrite relation unchanged (`kbPrunedStep_iff_kbCompletedStep`)
+  while preserving full Church–Rosser confluence and unique normal forms
+  (`kbCompleted_confluent`, `kbPruned_confluent`). Finally, truncating `G` to
+  any `termLt`-downward-closed prefix `termLe r B` (`prefixSubgraph`) preserves
+  exact representatives (`extractMin_prefixSubgraph_eq`), bottom-up
+  canonicalization on prefix-represented terms (`canonBottomUp_prefixSubgraph_eq`),
+  `kSchematic`-saturation (`prefixSubgraph_kSchematic_saturated`),
+  `K`-cancellativity (`prefixSubgraph_kCancellative`), and full pruned
+  confluence (`kbPruned_prefixSubgraph_confluent`).
 - **Flattened $n$-ary `JOIN` subsumption pruning**
   ([Subsumption.lean](../Hstar/EGraph/Subsumption.lean)): Binary-only `join2`
   checks miss subsumptions such as `a ⊑ c` in `{a, b, c}` whenever `(a, b)` and
@@ -436,7 +460,7 @@ Three hard boundaries constrain what an extensional E-graph can achieve:
 | Atlas CRDT, amortization & miss scaling | [Atlas.lean](../Hstar/EGraph/Atlas.lean), [MissRate.lean](../Hstar/EGraph/MissRate.lean) | `Derives.sound`, `Atlas.consistent`, `Atlas.merge_synergy`, `hybridRunCost_eq`, `subcritical_missProb_rpow_atlasSize`, `critMissProb_bounds`, `critMissProb_ge_of_atlasSize` |
 | Quotient Levin & congruence | [Advantage.lean](../Hstar/EGraph/Advantage.lean) | `quotient_levinSearch_neutral_speedup`, `quotient_levinSearch_factorial_speedup`, `congruence_amplification_extensional_concrete` |
 | Shared-step cost & concrete Levin | [SharedMachine.lean](../Hstar/LambdaKappa/SharedMachine.lean), [LevinSearch.lean](../Hstar/Diffusion/Quadratic/LevinSearch.lean), [SharedLevin.lean](../Hstar/LambdaKappa/SharedLevin.lean), [MarginPrior.lean](../Hstar/LambdaKappa/MarginPrior.lean) | `AngelicSteps.sharedSize_le_nodes`, `levinSearch_optimal`, `levin_marginMixture_exponential_separation`, `closedBench_concrete_sharedLevin_bound` |
-| Two-layer distillation, cost-safe shortcuts & join pruning | [Distill.lean](../Hstar/EGraph/Distill.lean), [CostSafe.lean](../Hstar/EGraph/CostSafe.lean), [Subsumption.lean](../Hstar/EGraph/Subsumption.lean) | `extractMin_exact`, `distill_confluent`, `loadRulesSeq_distill_eq`, `cost_regression_exponential`, `cycle_conservative_of_forward_shortcuts`, `loadRulesSeq_of_loadSafeOrder`, `loadRulesHashCons_of_hashConsSafe`, `loadRulesHashCons_premature_intern_fails`, `pruneSubsumed_union_both`, `binary_join_misses_subsumption` |
+| Two-layer distillation, schematic + ground KB completion, cost-safe shortcuts & join pruning | [Distill.lean](../Hstar/EGraph/Distill.lean), [KnuthBendix.lean](../Hstar/EGraph/KnuthBendix.lean), [CostSafe.lean](../Hstar/EGraph/CostSafe.lean), [Subsumption.lean](../Hstar/EGraph/Subsumption.lean) | `extractMin_exact`, `distill_confluent`, `loadRulesSeq_distill_eq`, `kb_kSchematic_not_confluent`, `kbPrunedStep_iff_kbCompletedStep`, `kbPruned_confluent`, `extractMin_prefixSubgraph_eq`, `kbPruned_prefixSubgraph_confluent`, `cost_regression_exponential`, `cycle_conservative_of_forward_shortcuts`, `loadRulesSeq_of_loadSafeOrder`, `loadRulesHashCons_of_hashConsSafe`, `loadRulesHashCons_premature_intern_fails`, `pruneSubsumed_union_both`, `binary_join_misses_subsumption` |
 
 ### Empirical scaling at practical atlas sizes
 
