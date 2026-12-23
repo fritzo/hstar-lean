@@ -67,7 +67,50 @@ monotonicity, contradicting failure at the first value.
 `aComm_comp_of_reverse_wqo` assumes the condition on the whole range
 and concludes ACOMM (H ∘ C) for arbitrary H. The proof factors through
 `aComm_comp_of_attained`, which needs only one successful cast sample per
-callback. Finding a useful infinite-range SKJ example remains open.
+callback. The following infinite-range example satisfies the global condition.
+
+### Scott naturals above the infinite successor spine
+
+Write N for the Scott natural cast `natType`, S for the Scott successor
+constructor, and w for its least fixed point. Let K w be the constant
+function returning w. The finite term
+
+```text
+C = P N (K w)
+```
+
+fixes exactly the N inhabitants above w. Its range in descending order is
+
+```text
+TOP, S TOP, S (S TOP), ..., w.
+```
+
+Indeed, a fixed point other than TOP cannot be bottom or zero, since
+w starts with a successor. Removing the successor preserves both fixed
+point conditions. If this process never reaches TOP, the input is below
+every finite successor prefix ending in TOP. The uniqueness theorem
+`le_infinite_successor` puts it below w. Conversely every listed value
+is fixed. Testing the outer tag distinguishes TOP from S TOP and
+successor reflects order, so every finite step is strict.
+See [spineCast_fixed_iff and spine_strictAnti](../Hstar/SpineClosure.lean).
+
+The same range, embedded, suffices for completed inputs. More generally,
+`embed_range_of_wellFounded` shows that when a concrete function's outputs
+admit no infinite strictly increasing sequence, its extension adds no
+new values. The outputs on concrete approximations of one input form a
+nonempty directed family. A maximal member is therefore greatest.
+
+[SpineSample](../Hstar/Pomagma/SpineSample.lean) proves
+`spine_completed_infinite`, `spine_completed_reverse_wqo`,
+`spine_eventually_sample` and `spine_fusion`. Arbitrary completed callbacks
+eventually give the exact cast result, and any completed consumer can
+move through A after this cast. There is no uniform finite height bound
+for the iteration argument below.
+
+```sh
+lake build Hstar.Pomagma.SpineSample
+lake env leanchecker Hstar.SpineClosure Hstar.Pomagma.SpineSample
+```
 
 ## Compiling P with a known bound
 

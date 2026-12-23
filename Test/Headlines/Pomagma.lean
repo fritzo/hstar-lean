@@ -15,6 +15,7 @@ import Hstar.Pomagma.IntersectionPower
 import Hstar.Pomagma.ObservationBounds
 import Hstar.Pomagma.Oracle
 import Hstar.Pomagma.Rules
+import Hstar.Pomagma.SpineSample
 import Hstar.Pomagma.Types
 
 /-! # Headline theorems: `Hstar.Pomagma`
@@ -2853,6 +2854,58 @@ info: 'Hstar.PomagmaRules.w_app_sup' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Hstar.PomagmaRules.w_app_sup
+
+/-! ## Hstar.Pomagma.SpineSample -/
+
+/--
+info: Hstar.Pomagma.Completed.spine_completed_infinite : (Set.range
+    (Hstar.Observation.Completion.embed Hstar.TypeConstruction.spineCast).app).Infinite
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.spine_completed_infinite
+/--
+info: 'Hstar.Pomagma.Completed.spine_completed_infinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.spine_completed_infinite
+/--
+info: Hstar.Pomagma.Completed.spine_completed_reverse_wqo : (Set.range
+      (Hstar.Observation.Completion.embed Hstar.TypeConstruction.spineCast).app).PartiallyWellOrderedOn
+  fun x1 x2 => x1 ≥ x2
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.spine_completed_reverse_wqo
+/--
+info: 'Hstar.Pomagma.Completed.spine_completed_reverse_wqo' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.spine_completed_reverse_wqo
+/--
+info: Hstar.Pomagma.Completed.spine_eventually_sample : ∀ (f : Hstar.Observation.Completion),
+  ∀ᶠ (b : ℕ) in Filter.atTop,
+    (Hstar.Observation.Completion.embed Hstar.TypeConstruction.spineCast).app
+        ((Hstar.Observation.Completion.embed (Hstar.Observation.Behavior.samplePair b)).app f) =
+      (Hstar.Observation.Completion.embed Hstar.TypeConstruction.spineCast).app
+        ((Hstar.Observation.Completion.embed Hstar.Observation.Behavior.aConstructor).app f)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.spine_eventually_sample
+/--
+info: 'Hstar.Pomagma.Completed.spine_eventually_sample' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.spine_eventually_sample
+/--
+info: Hstar.Pomagma.Completed.spine_fusion : ∀ (h : Hstar.Observation.Completion),
+  Hstar.Pomagma.Completed.aComm (h.comp (Hstar.Observation.Completion.embed Hstar.TypeConstruction.spineCast))
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.spine_fusion
+/--
+info: 'Hstar.Pomagma.Completed.spine_fusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.spine_fusion
 
 /-! ## Hstar.Pomagma.Types -/
 
