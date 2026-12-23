@@ -5,37 +5,26 @@ public import Hstar.EGraph.BottomUp
 public import Hstar.Diffusion.QuotientZeta
 
 /-!
-# Linear-complexity horizon deduplication speedup
+# Candidate counts at and beyond an E-graph's coverage horizon
 
-Formalizes Target 1C from `doc/enumeration-speedup.md`: comparing enumeration up
-to complexity `C = d₂` deduplicated by `KBStep kSchematic G₁` (covering depth
-`d₁ < d₂`) against `KBStep kSchematic G₂` (covering depth `d₂`), where both
-E-graphs sit within a 10% compaction band of the semantic optimum
-`cumClassCount`.
+The size of a term is its leaf count. Coverage means that the E-graph
+represents every term up to the given size. A covered irreducible term is
+an extracted class representative, and at sizes above the distilled-rule
+limit the next-shell recurrence counts candidates from their irreducible
+children.
 
-Main results:
-1. **`termWeight_eq_leafCount` & `kbBall_card_le_of_covers`:**
-   Every `KBStep R G`-normal form represented in `G` is a canonical
-   `extractMin` representative, so covering horizon `d₂` caps the deduplicated
-   search space at `m₂` classes (without requiring confluence).
-2. **`sum_nonK_weighted_lower` (summation by parts):**
-   Because every `K`-application canonical rep `.app .k a` of leaf count `i`
-   extracts a canonical rep `a` of leaf count `i - 1`, the weighted non-`K`
-   canonical-rep series satisfies
-   `∑ i ≤ M, n_nonK(i) * b⁻¹^i ≥ (1 - 1/b)^2 * ∑ k < M, N(k) * b⁻¹^k`.
-   No shell-smoothness assumption on `q(i)` is needed.
-3. **`horizon_convolution_speedup` & `horizon_two_x_speedup`:**
-   Under exponential cumulative growth `c₁ * b^k ≤ cumClassCount k ≤ c₂ * b^k`
-   (`b > 1`), whenever `G₁` covers `≤ d₁` with max distilled-rule LHS weight
-   `≤ d₁` and `G₂` covers `≤ d₂` (`d₂ - d₁ ≥ Δ` with `(11/10) * c₂ * b⁻¹^Δ < c₁`),
-   enumerating up to `C = d₂` with `G₁` visits `Ω(d₁) * cumClassCount d₂`
-   irreducible normal forms versus at most `(11/10) * cumClassCount d₂` for
-   `G₂`—yielding a sustained `≥ 2×` (in fact `Ω(d₁)`) marginal speedup.
-4. **`rawShell_convolution_ratio_one` (Catalan caveat):**
-   On Catalan-like tree counts (`rawShell`), single-shell convolution has exact
-   ratio `1` rather than `Ω(d)`, explaining why the `Ω(d)` blowup is linked to
-   the divergence of `∑ q(i) b_*⁻¹^i` (the boundary behavior of
-   `quotientZeta betaCritHstar`).
+Checked results for the contextual quotient include
+`kbBall_card_le_of_covers`, `kbBall_succ_card_of_maxRuleWeight`, and
+`kbBall_card_le_exp_of_fixed_overshoot`. The headline speedup theorems are
+`horizon_fixed_overshoot_speedup` and `horizon_twice_cache_positive_saving`
+in `Hstar.EGraph.KBEntropyGap`.
+
+The legacy claims `horizon_convolution_speedup` and `horizon_two_x_speedup`
+are conditional toy-model bounds. They assume a two-sided pure exponential
+band with a positive lower prefactor and exponent base greater than one.
+`Hstar.Diffusion.not_eventually_cumClassCount_exp_band` in
+`Hstar/Diffusion/QuotientZeta.lean` rules out that band for the actual
+semantic quotient even eventually.
 -/
 
 @[expose] public section
@@ -602,9 +591,12 @@ theorem kbBall_card_le_exp_of_fixed_overshoot {β γ : ℝ} (hβ : 0 ≤ β) (h�
         (by simpa only [div_mul_eq_mul_div, mul_comm (D ^ 2)] using
           mul_le_mul_of_nonneg_right hn (sq_nonneg D))
 
-/-! ### 4. Parametric linear-`C` horizon deduplication theorem -/
+/-! ### 4. Conditional toy-model bounds for a pure exponential band -/
 
-/-- **Linear-`C` horizon deduplication speedup (Target 1C):**
+/-- Conditional toy-model convolution bound. The pure exponential band is
+impossible for the actual quotient by
+`Hstar.Diffusion.not_eventually_cumClassCount_exp_band`.
+
 Under exponential cumulative growth `c₁ * b^k ≤ cumClassCount k ≤ c₂ * b^k`
 (`0 < c₁`, `1 < b`), suppose `G₁` covers horizon `d₁` (saturated under
 `kSchematic`, max distilled-rule LHS weight `≤ d₁`, within 10% of optimal on
@@ -800,10 +792,13 @@ theorem horizon_convolution_speedup {m₁ m₂ : Nat}
         mul_le_mul_of_nonneg_left (hQ_hi (d₁ + Δ)) (by norm_num)
       _ = (11 / 10 : ℝ) * c₂ * b ^ (d₁ + Δ) := by ring
 
-/-- **Sustained `≥ 2×` marginal speedup corollary:** Under the hypotheses of
-`horizon_convolution_speedup`, once `d₁` exceeds the explicit constant threshold
+/-- Conditional toy-model factor-of-two bound. Its pure exponential band is
+impossible for the actual quotient by
+`Hstar.Diffusion.not_eventually_cumClassCount_exp_band`.
+
+Under the hypotheses of `horizon_convolution_speedup`, once `d₁` exceeds the explicit constant threshold
 where `c₃ * ((1 - b⁻¹)^2 * c₁ * (d₁ - 1) - Δ * (11/10) * c₂) ≥ (11/5) * c₂`,
-deduplicating by `G₂` visits at least `2×` fewer candidates than `G₁` at
+deduplicating by `G₂` visits at most half as many candidates as `G₁` at
 complexity `C = d₁ + Δ`. -/
 theorem horizon_two_x_speedup {m₁ m₂ : Nat}
     {G₁ : FiniteEGraph m₁} {G₂ : FiniteEGraph m₂}

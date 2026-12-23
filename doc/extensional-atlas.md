@@ -13,7 +13,8 @@ We apply this same principle to automated equational reasoning and program
 synthesis in the untyped nondeterministic $\lambda$-join-calculus (`SKJ`) by
 investing in **large persistent extensional E-graphs**—atlases of certified
 equalities, inequalities, and negative separations over the contextual
-observation quotient $H^*$. Where human mathematics names only a sparse
+observation quotient $H^*$. In the calculus, `S` distributes application,
+`K` is the constant combinator, and `J` forms joins. Where human mathematics names only a sparse
 skeleton of notable theorems, a persistent E-graph can densely saturate the
 low-to-medium complexity shells automatically while seamlessly merging sparse
 high-slack breakthroughs from external provers.
@@ -161,11 +162,12 @@ expressions to compact class representatives and pruning provably `BOT` heads.
   `classCache_sound` shows that partial certified equivalence tables soundly
   prune bottom heads during angelic search without requiring completeness.
 
-### 2.3 Conflict-Free CRDT Merge, Hybrid Amortization, and Congruence Amplification
+### 2.3 Conflict-free merge, hybrid amortization, and congruence amplification
 
 Modeling the E-graph as a sound monotone knowledge atlas formalizes distributed
 merging, amortized multi-query cost, and the deductive leverage of imported
-lemmas.
+lemmas. A conflict-free replicated data type (CRDT) supports merging replicas
+independently of merge order.
 
 - **Monotone CRDT join-semilattice and soundness fragility**
   ([Atlas.lean](../Hstar/EGraph/Atlas.lean)): `Derives` closes certified order
@@ -192,10 +194,9 @@ lemmas.
   and `expectStream_hybridRunCost_le_band` bound expected hybrid cost in terms
   of bulk tail probability and one-time fallback learning on a finite medium
   band (`expectedHybrid_beats_online_of_gt` gives the explicit break-even query
-  volume). The exact comparison of nested caches charges incremental build
-  and lookup costs against the fallback cost saved on distinct queried classes
-  added by the upgrade. The comparison also has an exact expectation over
-  independent queries. [Break-even theorems](enumeration-speedup.md#break-even-query-volume)
+  volume). The exact cache-upgrade comparison below accounts for distinct
+  classes learned online. The miss-rate bounds give distributional estimates
+  under their respective grammar and workload hypotheses.
   Two regimes govern how miss probability scales with atlas size $S$:
   - *Subcritical regime:* Under an exponential moment bound `E[s ^ d(x)] ≤ C`
     (`s > 1`, certified in [ExpMoment.lean](../Hstar/Diffusion/Quadratic/ExpMoment.lean)),
@@ -219,6 +220,39 @@ lemmas.
   in `PosClosure` (`congruence_amplification_exp`), instantiated concretely
   with the extensional identity `S K K = S K S`
   (`congruence_amplification_extensional_concrete`).
+
+#### When a larger initial atlas pays off
+
+Suppose the initial caches are nested and share a class key and a fallback
+proving cost \(W\). Write \(\Delta B\) for the additional build cost, \(Q\)
+for the number of queries, \(c_1,c_2\) for the lookup charges, and \(M\)
+for the number of added classes. If \(D\) distinct added classes are
+queried, the upgrade wins exactly when
+\(\Delta B+Q(c_2-c_1)<WD\). The model retains each newly proved class after
+its first miss. If lookup charges are equal, \(\Delta B\ge WM\) precludes
+a strict win for one shared fallback cache at every query volume.
+[Atlas.lean](../Hstar/EGraph/Atlas.lean)
+
+- **Cheaper bulk saturation.** Equal lookup costs require the average build
+  cost per added class to be below one fallback's cost. The actual queried
+  fraction must also be large enough that \(WD\) covers the premium.
+  `expected_hybrid_upgrade_cost_sub` computes the exact expected difference
+  for queries drawn independently from the same distribution, using the
+  probability that each added class appears at least once.
+  [Occupancy.lean](../Hstar/EGraph/Occupancy.lean)
+- **One initial atlas, private fallback caches.** With a shared build paid
+  once, sum the distinct added classes encountered separately by each
+  worker. The same class can save one fallback for each worker that would
+  prove it independently. A common online fallback cache charges once
+  across the combined stream. These comparisons follow by applying the
+  same cost identity to each private cache or to the combined stream.
+  [Atlas.lean](../Hstar/EGraph/Atlas.lean)
+- **Recurring enumeration savings.** If each query pays search cost \(S_1\)
+  with the smaller graph and \(S_2<S_1\) with the larger one, including any
+  effects of online learning, the upgrade wins for
+  \(Q>\Delta B/(S_1-S_2)\) in the fixed per-query cost model. Enumeration
+  bounds count candidates, and a workload's measured search costs determine
+  the return on the build. [Atlas.lean](../Hstar/EGraph/Atlas.lean)
 
 ### 2.4 Criticality and Shared-Step Levin Universality
 
@@ -335,6 +369,33 @@ regression):
 
 ---
 
+### 2.6 What size alone guarantees for enumeration
+
+The checked horizon comparisons use a fixed smaller graph. With a fixed
+distance past the larger cache's coverage, a larger graph satisfying
+the coverage, rule-weight, and compaction hypotheses gives any prescribed
+candidate-count factor at arbitrarily large search cutoffs
+(`horizon_fixed_overshoot_speedup`). With exact merges on a fixed finite
+ball determined by the smaller graph, a positive savings fraction persists
+along arbitrarily large cutoffs at twice the larger cache's coverage
+radius (`horizon_twice_cache_positive_saving`).
+[KBEntropyGap.lean](../Hstar/EGraph/KBEntropyGap.lean)
+
+The legacy factor-of-two result `horizon_two_x_speedup` is a conditional
+toy-model bound. Its two-sided pure exponential growth band is impossible
+for the contextual quotient \(H^*\). The quotient series converges at the
+critical exponent, where its normalized cumulative count tends to zero.
+[HorizonSpeedup.lean](../Hstar/EGraph/HorizonSpeedup.lean) · [QuotientZeta.lean](../Hstar/Diffusion/QuotientZeta.lean)
+
+`re_div_exponential_separation` gives a different kind of guarantee.
+Every sound recursively enumerable equivalence relation leaves exponentially
+many literal applications of the convergence tester `DIV` in distinct
+relation classes at linear leaf count, even though they all denote the
+same divergent behavior. This is a within-fiber lower bound on effective
+deduplication. The whole-quotient strict base comparison
+`bstar_lt_bKB` uses contextual \(K\) reduction with a fixed finite
+graph's distilled rules. [DivObstruction.lean](../Hstar/EGraph/DivObstruction.lean) · [KBEntropyGap.lean](../Hstar/EGraph/KBEntropyGap.lean)
+
 ## 3. Theoretical Limits
 
 Three hard boundaries constrain what an extensional E-graph can achieve:
@@ -369,6 +430,26 @@ Three hard boundaries constrain what an extensional E-graph can achieve:
 | Quotient Levin & congruence | [Advantage.lean](../Hstar/EGraph/Advantage.lean) | `quotient_levinSearch_neutral_speedup`, `quotient_levinSearch_factorial_speedup`, `congruence_amplification_extensional_concrete` |
 | Shared-step cost & concrete Levin | [SharedMachine.lean](../Hstar/LambdaKappa/SharedMachine.lean), [LevinSearch.lean](../Hstar/Diffusion/Quadratic/LevinSearch.lean), [SharedLevin.lean](../Hstar/LambdaKappa/SharedLevin.lean), [MarginPrior.lean](../Hstar/LambdaKappa/MarginPrior.lean) | `AngelicSteps.sharedSize_le_nodes`, `levinSearch_optimal`, `levin_marginMixture_exponential_separation`, `closedBench_concrete_sharedLevin_bound` |
 | Two-layer distillation, cost-safe shortcuts & join pruning | [Distill.lean](../Hstar/EGraph/Distill.lean), [CostSafe.lean](../Hstar/EGraph/CostSafe.lean), [Subsumption.lean](../Hstar/EGraph/Subsumption.lean) | `extractMin_exact`, `distill_confluent`, `loadRulesSeq_distill_eq`, `cost_regression_exponential`, `cycle_conservative_of_forward_shortcuts`, `loadRulesSeq_of_loadSafeOrder`, `loadRulesHashCons_of_hashConsSafe`, `loadRulesHashCons_premature_intern_fails`, `pruneSubsumed_union_both`, `binary_join_misses_subsumption` |
+
+### Empirical scaling at practical atlas sizes
+
+At \(10^5\)–\(10^8\) stored classes, three inputs need measurement for the
+architecture and workload under test.
+
+- **Shell growth and coverage.** Record new and cumulative classes by leaf
+  count and count actual irreducible candidates. Compare at the same
+  cutoffs within and beyond coverage.
+- **Hits and fallback reuse.** Record both the hit rate and distinct
+  added classes reached. Compare cold and learned streams and measure
+  duplication of fallback work across private and shared caches.
+- **Build versus fallback cost.** Measure incremental saturation per added
+  class, online proving per avoided miss, and lookup and maintenance costs
+  in the same units. Compare the observed cost differences with the break-even
+  conditions, including recurring per-query savings after fallback learning.
+
+The size range is a measurement target. The horizon, separation, and
+amortization theorems provide the comparisons to test at that scale.
+[Enumeration and measurement notes](enumeration-speedup.md#measurements-at-practical-atlas-sizes)
 
 ### Open directions
 
