@@ -280,12 +280,14 @@ public import Hstar.EGraph.BottomUp
 public import Hstar.EGraph.Compression
 public import Hstar.EGraph.CostSafe
 public import Hstar.EGraph.Distill
+public import Hstar.EGraph.GrammarStorage
 public import Hstar.EGraph.Horn
 public import Hstar.EGraph.Marginal
 public import Hstar.EGraph.MissRate
 public import Hstar.EGraph.Occupancy
 public import Hstar.EGraph.StorageExample
 public import Hstar.EGraph.Subsumption
+public import Hstar.EGraph.Subterm
 public import Hstar.Eta.Compare
 public import Hstar.Eta.CutNormal
 public import Hstar.Eta.Cuts

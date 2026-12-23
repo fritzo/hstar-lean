@@ -31900,6 +31900,152 @@ info: 'Hstar.EGraph.Occupancy.false_pass_risk' depends on axioms: [propext, Clas
 #guard_msgs in
 #print axioms Hstar.EGraph.Occupancy.false_pass_risk
 /--
+info: @Hstar.EGraph.Occupancy.uniform_miss : ∀ {A X : Type} [inst : DecidableEq X]
+  (G : Hstar.Diffusion.Quadratic.Grammar A Unit) (dict : A → Hstar.Term) (w : Hstar.EGraph.Occupancy.Work)
+  (key : Hstar.Term → X) {k depth : ℕ},
+  k ≤ depth →
+    ∀ {δ : ℝ},
+      (∀ a ∈ w, δ ≤ Hstar.EGraph.Occupancy.floorMass G dict k a) →
+        ∀ b ∈ Hstar.EGraph.Occupancy.keys key w,
+          Hstar.EGraph.Occupancy.miss (Hstar.Diffusion.Quadratic.evolve G (Hstar.EGraph.Occupancy.programs dict) depth)
+              (fun t => Hstar.EGraph.Occupancy.keys key (Hstar.EGraph.Occupancy.requests w t)) b ≤
+            1 - δ
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Occupancy.uniform_miss
+/--
+info: 'Hstar.EGraph.Occupancy.uniform_miss' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Occupancy.uniform_miss
+/--
+info: @Hstar.EGraph.Occupancy.Floor.bound : ∀ {A : Type} {G : Hstar.Diffusion.Quadratic.Grammar A Unit}
+  {dict : A → Hstar.Term} {b : ℝ},
+  Hstar.EGraph.Occupancy.Floor G dict b →
+    ∀ {k : ℕ} (a : Hstar.Term × Hstar.Term),
+      Hstar.EGraph.Occupancy.choices (a.1.app a.2) ≤ k → b ^ k ≤ Hstar.EGraph.Occupancy.floorMass G dict k a
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Occupancy.Floor.bound
+/--
+info: 'Hstar.EGraph.Occupancy.Floor.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Occupancy.Floor.bound
+/--
+info: @Hstar.EGraph.Occupancy.incomplete_le : ∀ {A : Type} {G : Hstar.Diffusion.Quadratic.Grammar A Unit}
+  {dict : A → Hstar.Term} (w : Hstar.EGraph.Occupancy.Work) {k depth : ℕ},
+  k ≤ depth →
+    ∀ (n : ℕ) {δ : ℝ},
+      (∀ a ∈ w, δ ≤ Hstar.EGraph.Occupancy.floorMass G dict k a) →
+        Hstar.EGraph.Occupancy.incomplete G dict w depth n ≤ ↑(Finset.card w) * (1 - δ) ^ n
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Occupancy.incomplete_le
+/--
+info: 'Hstar.EGraph.Occupancy.incomplete_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Occupancy.incomplete_le
+/--
+info: @Hstar.EGraph.Occupancy.Floor.exponential : ∀ {A : Type} {G : Hstar.Diffusion.Quadratic.Grammar A Unit}
+  {dict : A → Hstar.Term} (w : Hstar.EGraph.Occupancy.Work) {b : ℝ},
+  Hstar.EGraph.Occupancy.Floor G dict b →
+    ∀ {k depth : ℕ},
+      k ≤ depth →
+        (∀ a ∈ w, Hstar.EGraph.Occupancy.choices (a.1.app a.2) ≤ k) →
+          ∀ (n : ℕ), Hstar.EGraph.Occupancy.incomplete G dict w depth n ≤ ↑(Finset.card w) * Real.exp (-(↑n * b ^ k))
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Occupancy.Floor.exponential
+/--
+info: 'Hstar.EGraph.Occupancy.Floor.exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Occupancy.Floor.exponential
+/--
+info: @Hstar.EGraph.Occupancy.Floor.budget : ∀ {A : Type} {G : Hstar.Diffusion.Quadratic.Grammar A Unit}
+  {dict : A → Hstar.Term} (w : Hstar.EGraph.Occupancy.Work) {b : ℝ},
+  Hstar.EGraph.Occupancy.Floor G dict b →
+    ∀ {k depth n : ℕ},
+      k ≤ depth →
+        (∀ a ∈ w, Hstar.EGraph.Occupancy.choices (a.1.app a.2) ≤ k) →
+          ∀ {ε : ℝ},
+            0 < ε →
+              Real.log (↑(Finset.card w) / ε) / b ^ k ≤ ↑n → Hstar.EGraph.Occupancy.incomplete G dict w depth n ≤ ε
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Occupancy.Floor.budget
+/--
+info: 'Hstar.EGraph.Occupancy.Floor.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Occupancy.Floor.budget
+/--
+info: @Hstar.EGraph.Occupancy.recurrence : ∀ {A : Type} (G : Hstar.Diffusion.Quadratic.Grammar A Unit) (dict : A → Hstar.Term)
+  (a : Hstar.Term × Hstar.Term) (n : ℕ),
+  have p := Hstar.Diffusion.Quadratic.evolve G (Hstar.EGraph.Occupancy.programs dict) n;
+  Hstar.EGraph.Occupancy.omission G dict a (n + 1) + G.p * (p.mass a.1 * p.mass a.2) =
+    (1 - G.p) * Hstar.EGraph.Occupancy.omission G dict a 0 + G.p * Hstar.EGraph.Occupancy.omission G dict a n ^ 2
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Occupancy.recurrence
+/--
+info: 'Hstar.EGraph.Occupancy.recurrence' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Occupancy.recurrence
+/--
+info: @Hstar.EGraph.Occupancy.Floor.discovery : ∀ {A : Type} {G : Hstar.Diffusion.Quadratic.Grammar A Unit}
+  {dict : A → Hstar.Term} {a : Hstar.Term × Hstar.Term} {b : ℝ},
+  Hstar.EGraph.Occupancy.Floor G dict b →
+    1 ≤ 2 * G.p →
+      ∀ {k : ℕ},
+        Hstar.EGraph.Occupancy.choices (a.1.app a.2) ≤ k →
+          ∀ (m : ℕ), min (↑m * b ^ k / 2) √(b ^ k) ≤ 1 - Hstar.EGraph.Occupancy.omission G dict a (k + m)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Occupancy.Floor.discovery
+/--
+info: 'Hstar.EGraph.Occupancy.Floor.discovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Occupancy.Floor.discovery
+/--
+info: @Hstar.EGraph.Occupancy.Floor.critical_coverage : ∀ {A : Type} {G : Hstar.Diffusion.Quadratic.Grammar A Unit}
+  {dict : A → Hstar.Term} {b : ℝ},
+  Hstar.EGraph.Occupancy.Floor G dict b →
+    1 ≤ 2 * G.p →
+      ∀ {w : Hstar.EGraph.Occupancy.Work} {k m : ℕ},
+        (∀ a ∈ w, Hstar.EGraph.Occupancy.choices (a.1.app a.2) ≤ k) →
+          2 ≤ ↑m * √(b ^ k) →
+            ∀ (n : ℕ),
+              Hstar.EGraph.Occupancy.incomplete G dict w (k + m) n ≤ ↑(Finset.card w) * Real.exp (-(↑n * √(b ^ k)))
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Occupancy.Floor.critical_coverage
+/--
+info: 'Hstar.EGraph.Occupancy.Floor.critical_coverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Occupancy.Floor.critical_coverage
+/--
+info: @Hstar.EGraph.Occupancy.critical_work : ∀ {A : Type} (G : Hstar.Diffusion.Quadratic.Grammar A Unit)
+  (dict : A → Hstar.Term),
+  2 * G.p = 1 →
+    ∀ (k : ℕ),
+      (Hstar.Diffusion.Quadratic.evolve G (Hstar.EGraph.Occupancy.programs dict) k).expect
+          Hstar.EGraph.Occupancy.leaves =
+        (1 + ↑k / 2) * G.generators.expect fun i => Hstar.EGraph.Occupancy.leaves (dict i)
+-/
+#guard_msgs in
+#check @Hstar.EGraph.Occupancy.critical_work
+/--
+info: 'Hstar.EGraph.Occupancy.critical_work' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EGraph.Occupancy.critical_work
+/--
 info: @Hstar.EGraph.Derives.sound : ∀ {F : Set (Hstar.Term × Hstar.Term)},
   (∀ p ∈ F, Hstar.EGraph.denoteTerm p.1 ≤ Hstar.EGraph.denoteTerm p.2) →
     ∀ {u v : Hstar.Term}, Hstar.EGraph.Derives F u v → Hstar.EGraph.denoteTerm u ≤ Hstar.EGraph.denoteTerm v

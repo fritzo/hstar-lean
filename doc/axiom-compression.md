@@ -247,6 +247,69 @@ Taking $d=1$ always works in the indicated row. The theorem bounds an
 unconditional sampling probability. It does not give a posterior probability
 that the full table passes after observing a successful sample.
 
+### A sufficient query budget from the grammar
+
+[GrammarStorage.lean](../Hstar/EGraph/GrammarStorage.lean) specializes
+the calculation to a binary grammar. At positive remaining depth, choose
+application with probability $p$ and otherwise draw a nullary name from
+the dictionary. At depth zero draw a name. Expand names into their fixed
+closed definitions. A query requests all application subterms that fall
+in a predetermined finite workload $w$.
+
+For a depth $k$, `floorMass` counts the probability of requesting a given
+pair using only samples that finish strictly before the cutoff. By
+`uniform_miss`, a lower bound on each literal pair transfers to every
+merged key and every sampling depth at least $k$. This can include many
+spellings of a subterm.
+
+A simpler bound uses a positive number $b$ at most $p$ and at most the
+unconditional probability of a name for each of `S`, `K` and `J`.
+Suppose every requested application uses at most $k$ production choices
+in its primitive spelling, counting both leaves and application nodes.
+Then `Floor.bound` gives probability at least $b^k$ from just one spelling.
+For $q$ independent queries, `Floor.exponential` bounds the probability
+of missing **any** pair in $w$ by $|w|\exp(-q b^k)$. For positive tolerance
+$ε$ and nonempty $w$, `Floor.budget` gives the sufficient condition
+
+$$q \ge \frac{\log(|w|/ε)}{b^k}.$$
+
+Here the logarithm is natural. Full coverage transfers every fixed-table
+comparison simultaneously, including the 10% test. This worst-case
+budget may be large. It ignores shorter aliases, sharing across spellings
+and most internal occurrences. It charges queries, not the work of
+generating or processing them.
+
+### Discovery inside a program
+
+[Subterm.lean](../Hstar/EGraph/Subterm.lean) improves the query bound
+at and above the **raw** branching threshold $2p=1$.
+This threshold concerns syntax generation. Semantic criticality after
+identifying equal programs is a separate property.
+
+Fix a literal pair $(f,x)$. Let $s_i$ be the probability of missing this
+application everywhere in a depth-$i$ draw and $P_i(t)$ the probability
+of generating exactly program $t$. The theorem `recurrence` gives
+
+$$s_{i+1}=(1-p)s_0+p(s_i^2-P_i(f)P_i(x)).$$
+
+Both children must miss. Among those draws, subtract exactly the case
+where the root itself matches. Neither child of a finite application can
+contain that application. This argument also handles names whose expanded
+definitions contain the target, via $s_0$.
+
+Write $c=b^k$ for the preceding probability bound. For $2p\ge 1$,
+`Floor.discovery` gives $1-s_{k+m}\ge\min(mc/2,\sqrt c)$ after $m$
+additional levels. Thus for $m\sqrt c\ge 2$, `Floor.critical_coverage`
+bounds the chance of missing any pair by
+
+$$|w|\exp(-q\sqrt c).$$
+
+This trades depth for queries. At $2p=1$, `critical_work` proves that
+expected expanded leaf count at depth $i$ is exactly $(1+i/2)$ times
+the mean leaf count of a sampled name. The extra depth can consume the
+entire square-root improvement in query volume. Any gain in actual work
+needs a separate argument, for example one accounting for shared evaluation.
+
 ## Reproduce the checks
 
 The four example theorems are `full_optimal`, `sparse_optimal`, `full_gain`
@@ -254,7 +317,7 @@ and `sparse_no_gain` in `Hstar.EGraph.Horn.Example`. The pinned statements
 and axiom reports are in [Test/Headlines.lean](../Test/Headlines.lean).
 
 ```sh
-lake build Hstar.EGraph.StorageExample
+lake build Hstar.EGraph.StorageExample Hstar.EGraph.Subterm
 LEAN_NUM_THREADS=4 lake env leanchecker --fresh Hstar.EGraph.StorageExample
 lake test
 ```
