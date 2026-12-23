@@ -71,7 +71,8 @@ commute with A and when two binders can share one exact pair.
 [Finite closures](doc/finite-closures.md) give exact maximum instances of A
 and bounded SKJ implementations of intersection, including higher-order bounds.
 [An infinite descending chain](doc/finite-closures.md#scott-naturals-above-the-infinite-successor-spine)
-also admits exact sampling after casting.
+and [an infinite antichain](doc/finite-closures.md#a-finite-program-for-the-infinite-antichain)
+both admit exact sampling after casting by finite programs.
 
 [Lowering A](doc/a-lowering.md) gives direct elimination rules, finite
 stopping certificates and limits on computable depth and width bounds.

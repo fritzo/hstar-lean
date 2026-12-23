@@ -158,11 +158,86 @@ of this question in the observation completion.
     sampling for every completed callback, and `antichainClosure_fusion`
     proves `aComm (comp h antichainClosure)` for every completed consumer
     h. `exists_exact_sampling_not_reverse_wqo` packages this refutation
-    in `Completion` (without claiming SKJ definability of `antichainClosure`).
+    in the completion. The same example has a finite program.
+
+### A finite program for the infinite antichain
+
+`Term.antichainCast` denotes exactly `antichainClosure`.
+[AntichainCast](../Hstar/Pomagma/AntichainCast.lean) proves the equality
+`antichainCast_eq` and the concrete separation `antichainCast_sampling`.
+The latter says that the program is a closure, achieves eventual exact
+sampling for every concrete callback, and has a range that fails the
+reverse well-quasi-order condition. The equality also transfers the
+results for arbitrary completed callbacks and consumers.
+
+**Comparison by a right adjoint.** Write B(n) for `botApp n`, I for
+identity and K x for the constant function returning x. DIV sends BOT
+to BOT and every other input to TOP. Define
+
+```text
+L x y   = DIV y ⊔ x
+R(0)    = I
+R(n+1)  = L ∘ R(n)
+```
+
+The symbol ⊔ denotes join and ∘ denotes composition. At y = BOT, L x
+returns x. Everywhere else it returns TOP. Thus z BOT ≤ x exactly when
+z ≤ L x. Iterating gives three useful laws.
+
+```text
+B(n) z ≤ x    iff    z ≤ R(n) x
+B(n) (R(n) x) = x
+f ≤ B(n)      iff    f ∘ R(n) ≤ I
+```
+
+[BotAdjoint](../Hstar/Pomagma/BotAdjoint.lean) proves these as
+`botApp_gc`, `botApp_right` and `le_botApp_iff`. The adjunction also
+holds on completed inputs (`completed_botApp_gc`). In concrete terms,
+R(n) x is the join of the function ignoring n arguments and returning x
+with `killableUpper n`, the greatest behavior killed by n bottoms
+(`botRight_apply`).
+
+**Conflict detection.** SEMI sends an input outside the lower set of I
+to TOP and every other input to BOT or I. The detector `det n` returns I
+on B(n) and BOT on every other B(k). For input f take the join over n of
+
+```text
+(det n f) (SEMI (f ∘ R(n)) BOT).
+```
+
+Call this result T f. Each summand vanishes on every B(k). If f strictly
+exceeds B(n), the detector is at least I by monotonicity and the argument
+is TOP by the last comparison law. That one summand forces TOP.
+[AntichainTest](../Hstar/Pomagma/AntichainTest.lean) implements T by a
+least fixed point carrying B(n), K applied n times to I, and R(n).
+`antichainTest_le_iff` proves the exact join specification on every input.
+
+**One shift suffices.** Write V for the least closure above a behavior.
+The final program is V G with
+
+```text
+G f = DIV (f BOT ⊔ f I BOT) ⊔ (λx. f (K x) BOT) ⊔ T f.
+```
+
+A fixed point f other than TOP must satisfy f BOT = f I BOT = BOT
+and bound its own shift, the middle summand. It therefore bounds every
+iterated shift. If f is also nonbottom, `strict_ne_bot_cases` says that
+some shift either succeeds on I followed by BOT or dominates a B(n).
+The first case contradicts f I BOT = BOT. In the second case the
+conflict test forces f = B(n). Conversely each B(n) is fixed. BOT is
+fixed since it maps below both B(0) and B(1), whose only common lower
+bound is BOT.
+
+For equality with the specified supremum, the program itself qualifies
+because it fixes all B(n). Every candidate g in that supremum maps each
+of the program's fixed points below itself, including BOT by the same
+common lower bound argument. Monotonicity then bounds g pointwise by
+the program.
 
 ```sh
-lake build Hstar.Pomagma.SamplingOrder
-lake env leanchecker Hstar.Pomagma.SamplingOrder
+lake build Hstar.Pomagma.AntichainCast
+lake env leanchecker Hstar.Pomagma.SamplingOrder Hstar.Pomagma.BotAdjoint
+lake env leanchecker Hstar.Pomagma.AntichainTest Hstar.Pomagma.AntichainCast
 ```
 
 ## Compiling P with a known bound

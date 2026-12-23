@@ -425,7 +425,7 @@ private theorem bohm_zero_extract : ∀ (t : Bohm 0),
     exact hd z (Fin.cases (kPow p z) Fin.elim0) rfl
   | .head v _, _, _ => Fin.elim0 v
 
-private theorem strict_ne_bot_cases {b : Behavior} (hb : b ≠ ⊥) (hs : Behavior.app b ⊥ = ⊥) :
+theorem strict_ne_bot_cases {b : Behavior} (hb : b ≠ ⊥) (hs : Behavior.app b ⊥ = ⊥) :
     (∃ p, Behavior.app (Behavior.app (Behavior.app (shiftRound p) b) I) ⊥ ≠ ⊥) ∨
       (∃ p n, botApp n ≤ Behavior.app (shiftRound p) b) := by
   obtain ⟨c, hc⟩ := Quotient.exists_rep b
@@ -476,7 +476,7 @@ private theorem strict_ne_bot_cases {b : Behavior} (hb : b ≠ ⊥) (hs : Behavi
     exact Behavior.applyList_mono ((hdp z).trans (Behavior.applyList_mono
       (Behavior.app_mono hule le_rfl) _)) _
 
-private theorem botApp_inf_eq_bot {b : Behavior} (h0 : b ≤ botApp 0) (h1 : b ≤ botApp 1) :
+theorem botApp_inf_eq_bot {b : Behavior} (h0 : b ≤ botApp 0) (h1 : b ≤ botApp 1) :
     b = ⊥ := by
   by_contra hb
   have hs : Behavior.app b ⊥ = ⊥ :=

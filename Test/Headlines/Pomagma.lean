@@ -1,7 +1,9 @@
 module
 
 import Hstar.Pomagma.ALowering
+import Hstar.Pomagma.AntichainCast
 import Hstar.Pomagma.Binder
+import Hstar.Pomagma.BotAdjoint
 import Hstar.Pomagma.CompletedBoundedIntersection
 import Hstar.Pomagma.CompletedClosureTable
 import Hstar.Pomagma.CompletedFiniteClosure
@@ -116,6 +118,49 @@ info: 'Hstar.Pomagma.Completed.Lowering.lowerTable_correct' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms Hstar.Pomagma.Completed.Lowering.lowerTable_correct
+
+/-! ## Hstar.Pomagma.AntichainCast -/
+
+/--
+info: Hstar.Pomagma.Completed.antichainCast_eq : Hstar.Observation.Completion.embed
+    (Hstar.Algebra.denote Hstar.Term.antichainCast) =
+  Hstar.Pomagma.Completed.antichainClosure
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.antichainCast_eq
+/--
+info: 'Hstar.Pomagma.Completed.antichainCast_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.antichainCast_eq
+/--
+info: Hstar.Pomagma.Completed.antichainCast_fixed_iff : ∀ (f : Hstar.Observation.Behavior),
+  (Hstar.Algebra.denote Hstar.Term.antichainCast).app f = f ↔
+    f = ⊥ ∨ f = TOP ∨ ∃ n, f = Hstar.Pomagma.Completed.botApp n
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.antichainCast_fixed_iff
+/--
+info: 'Hstar.Pomagma.Completed.antichainCast_fixed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.antichainCast_fixed_iff
+/--
+info: Hstar.Pomagma.Completed.antichainCast_sampling : (Hstar.Algebra.denote Hstar.Term.antichainCast).closure =
+    Hstar.Algebra.denote Hstar.Term.antichainCast ∧
+  (∀ (f : Hstar.Observation.Behavior),
+      ∀ᶠ (b : ℕ) in Filter.atTop,
+        (Hstar.Algebra.denote Hstar.Term.antichainCast).app ((Hstar.Observation.Behavior.samplePair b).app f) =
+          (Hstar.Algebra.denote Hstar.Term.antichainCast).app (Hstar.Observation.Behavior.aConstructor.app f)) ∧
+    ¬(Set.range (Hstar.Algebra.denote Hstar.Term.antichainCast).app).PartiallyWellOrderedOn fun x1 x2 => x1 ≥ x2
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.antichainCast_sampling
+/--
+info: 'Hstar.Pomagma.Completed.antichainCast_sampling' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.antichainCast_sampling
 
 /-! ## Hstar.Pomagma.Binder -/
 
@@ -346,6 +391,45 @@ info: 'Hstar.Observation.Behavior.comp_aConstructor_k' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.comp_aConstructor_k
+
+/-! ## Hstar.Pomagma.BotAdjoint -/
+
+/--
+info: Hstar.Pomagma.Completed.botRight_apply : ∀ (n : ℕ) (x : Hstar.Observation.Behavior),
+  (Hstar.Pomagma.Completed.botRight n).app x =
+    Hstar.Pomagma.Completed.kPow n x ⊔ Hstar.Observation.Behavior.killableUpper n
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.botRight_apply
+/--
+info: 'Hstar.Pomagma.Completed.botRight_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.botRight_apply
+/--
+info: Hstar.Pomagma.Completed.completed_botApp_gc : ∀ (n : ℕ) (z x : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.embed (Hstar.Pomagma.Completed.botApp n)).app z ≤ x ↔
+    z ≤ (Hstar.Observation.Completion.embed (Hstar.Pomagma.Completed.botRight n)).app x
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.completed_botApp_gc
+/--
+info: 'Hstar.Pomagma.Completed.completed_botApp_gc' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.completed_botApp_gc
+/--
+info: Hstar.Pomagma.Completed.le_botApp_iff : ∀ (n : ℕ) (f : Hstar.Observation.Behavior),
+  f ≤ Hstar.Pomagma.Completed.botApp n ↔
+    Hstar.Algebra.comp f (Hstar.Pomagma.Completed.botRight n) ≤ Hstar.Algebra.denote Hstar.Term.identity
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.le_botApp_iff
+/--
+info: 'Hstar.Pomagma.Completed.le_botApp_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.le_botApp_iff
 
 /-! ## Hstar.Pomagma.CompletedBoundedIntersection -/
 
