@@ -1,158 +1,215 @@
-# Proof Complexity and Non-Uniform Advice in an Extensional Truth Store
+# Proof complexity and space in an extensional truth store
 
-[The Extensional Atlas](extensional-atlas.md) frames a persistent E-graph as
-amortized advice shared across provers and queries, and
-[enumeration-speedup.md](enumeration-speedup.md) analyzes deduplication for
-bottom-up program search. This note isolates a complementary question from
-**proof complexity**:
+An equality graph (e-graph) can store a certified equation once and use it
+in many contexts. In the contextual theory $H^*$ of the nondeterministic
+combinator calculus, some single equations of this kind have arbitrarily
+large proof certificates relative to their written size. Others have no
+certificate in a given sound computable checker. The same examples give
+large families of queries that follow from one imported equation. These
+are claims about certificate size and the number of stored facts in a
+specified representation. They complement the search cost models in
+[The Extensional Atlas](extensional-atlas.md) and
+[Enumeration speedup](enumeration-speedup.md).
 
-> Why store *extensional truths* (an $H^*$ E-graph quotient) rather than
-> *proofs* (a nominal theorem/proof repository) or *flat statement indexes*
-> (an exact-match or vector store)?
+## Equations, certificates, and size
 
-The answer turns on three properties specific to $H^*$ and `SKJ`:
+A closed term in `Hstar.Term` is an application tree with leaves labeled
+`S` (substitution), `K` (the constant-function combinator), and `J`
+(binary join). The calculus with these three combinators is called SKJ.
+Write $|t|$ for the leaf count of a raw term $t$ and use application
+associated to the left. `denoteTerm` maps a term to its contextual
+behavior in $H^*$, and an equation is true when its two terms have equal
+denotations. `BOT` and `TOP` are fixed closed terms for the least and
+greatest behaviors. `DIV` is a fixed closed term which sends an
+unobservable input to `BOT` and an observable input to `TOP`. Here
+“diverges” and “halts” mean that this observation test fails and succeeds,
+respectively. On terms produced by the compiler's halting reduction, this
+agrees with program divergence and halting on input zero.
+[Finite divergence test](../Hstar/Div.lean) ·
+[Halting reduction](../Hstar/EGraph/DivObstruction.lean)
 
-1. **Zero semantic merge conflicts across heterogeneous provers** (via
-   maximality / Hilbert–Post completeness of $H^*$): unlike arbitrary
-   non-maximal theories where two consistent extensions can collide on merge,
-   any two sound workers exploring $H^*$—even with different axioms, proof
-   tactics, or heuristics—are guaranteed to fuse without inconsistency.
-2. **A heavy, low-rank proof-size tail for every computable proof checker**
-   (Cook–Reckhow in `SKJ`): for *every* sound computable proof checker $V$ for
-   $H^*$, the distribution of shortest proof length $p_V$ at theorem size $n$
-   has both a **constant-density unprovable cliff** ($p_V = \infty$) and an
-   **inverse-polynomial super-computable provable tail**
-   ($F(n) < p_V < \infty$ for any computable $F$, infinitely often).
-3. **Multiplicative advice reuse via congruence closure**: both heavy tails are
-   driven by tiny, reusable cores (`DIV u` of size $O(1)$ or $O(\log n)$) that
-   propagate into huge contextual slices. Storing the *truth* of one such core
-   as an $O(1)$ E-graph edge—discarding its $> F(n)$ proof—simultaneously
-   collapses the entire downstream slice in $O(1)$ lookup time, something
-   neither a nominal proof store nor a flat statement cache can do.
+Let $V(u,v,\pi)$ be a total computable Boolean checker on two raw terms
+$u,v$ and a finite binary string $\pi$. Soundness means that acceptance
+implies a true equation $u=v$. Let $p_V(u,v)$ be the minimum bit length
+$|\pi|$ of an accepted certificate, with $p_V(u,v)=\infty$ when there is
+none. The certificate is measured separately from the input terms.
+Bounded certificate search is decidable because there are finitely many
+binary strings of any bounded length. Checking time can be any computable
+function.
 
-## Starting points already in the repository
+Use the closed Church pair combinator `pair`, where `pair a b f = f a b`
+for fields `a`, `b` and selector `f`. Define the raw terms
 
-- **[Hstar/Div.lean](../Hstar/Div.lean):**
-  SKJ-definable `Term.div`, its two-value collapse `Behavior.div_range`
-  (`app div x = BOT ∨ app div x = TOP`), `div_equiv_top`, and `div_equiv_bot`.
-- **[Hstar/EGraph/DivObstruction.lean](../Hstar/EGraph/DivObstruction.lean):**
-  `re_bottom_exponential_separation`, literal `DIV` exponential separation for
-  arbitrary sound RE equivalence relations, and `no_computable_div_decider` via
-  `PartrecCompiler` and `halting_problem_not_re`.
-- **[Hstar/EGraph/Advantage.lean](../Hstar/EGraph/Advantage.lean):**
-  Exponential congruence amplification (`congruence_amplification_exp`) from
-  importing a single external equality.
-- **[Hstar/EGraph/Atlas.lean](../Hstar/EGraph/Atlas.lean):**
-  Conflict-free atlas fusion (`Atlas.consistent`, `merge_synergy`) and
-  trivialization of false orderings (`Derives.false_j_le_k_trivializes`).
-- **[Hstar/EGraph/Grid.lean](../Hstar/EGraph/Grid.lean):**
-  Undecidability of uniform constant-factor compaction for computable sound
-  estimators.
+```text
+guard(y) = pair K y
+T(u,y) = J (DIV u) (guard(y))
+```
 
-## Target 1: Theorem-size vs. proof-size density (Cook–Reckhow in `SKJ`)
+The projection test `(guard(y)) K BOT BOT = K BOT BOT = BOT` holds in
+$H^*$ for every $y$. Applying `TOP` to the same three arguments returns
+`TOP`, so `guard(y)` always denotes a behavior distinct from `TOP`.
+Consequently, in $H^*$,
 
-Formalize a sound computable proof checker for $H^*$ equations as a decidable
-(or computable) relation `V : Term → Term → ℕ → Bool` (encoding a proof $\pi$
-as a natural number of bit-length or code size $|\pi|$) satisfying soundness:
-`V u v π = true → denoteTerm u = denoteTerm v`. Define the shortest proof size
-$p_V(u, v) \in \mathbb{N} \cup \{\infty\}$.
+- `T(u,y) = guard(y)` holds exactly when $u$ diverges.
+- `T(u,y) = TOP` holds exactly when $u$ halts.
 
-To guard arbitrary closed terms `y` cleanly against `TOP`-absorption, use a
-simple non-`TOP` wrapper such as `guard y := pair K y` (for standard Scott/Church
-pairing `pair a b = λ f. f a b`): for **every** closed SKJ term `y`,
-`(pair K y) K BOT BOT = K BOT BOT = BOT ≠ TOP`, so `denoteTerm (guard y) ≠ TOP`
-unconditionally.
+Each occurrence of a named combinator here stands for its fixed SKJ
+implementation. The map from $y$ to `T(u,y)` is injective on raw syntax
+for fixed $u$, and $|T(u,y)|=|u|+|y|+C$, where
+$C=|J|+|\mathrm{DIV}|+|\mathrm{pair}|+|K|$.
+[Raw syntax](../Hstar/Syntax.lean) ·
+[Church pair implementation](../Hstar/Combinators.lean) ·
+[Additivity of leaf count](../Hstar/Diffusion/FiberEntropy.lean)
 
-### Theorem A: Constant-density unprovable cliff ($p_V = \infty$)
+For each integer $n\ge 1$, let $N_n$ be the number of raw terms with
+exactly $n$ leaves. The tree shapes are counted by the Catalan number
+$\mathrm{Cat}_{n-1}=\binom{2n-2}{n-1}/n$, and each leaf has three labels,
+so $N_n=3^n\mathrm{Cat}_{n-1}$. For $n\ge 2$,
+$N_n/N_{n-1}=12-18/n\le 12$. In particular, for any integer offset $d$
+with $0\le d<n$, the ratio $N_{n-d}/N_n$ is at least $12^{-d}$.
 
-**Goal:** Prove that for every sound computable proof checker $V$ for $H^*$,
-there exists a single divergent closed term `u*` (of constant size
-$c = |u^*|$) such that for **every** closed SKJ term `y`, the true $H^*$
-equation
+## A. A fixed family with no certificates
 
-$$J\, (\mathrm{DIV}\, u^*)\, (\mathrm{guard}\, y) \;=\; \mathrm{guard}\, y$$
+**Claim.** For every sound computable $V$, some divergent term $u_*$ has
+$p_V(\mathrm{DIV}\,u_*,\mathrm{BOT})=\infty$ and, for every closed $y$,
+$p_V(T(u_*,y),\mathrm{guard}(y))=\infty$.
 
-has $p_V = \infty$ (no $V$-proof of any length).
+Enumerate terms $u$ for which $V$ accepts a certificate of either
+`DIV u = BOT` or `T(u,y) = guard(y)` for some $y$. The enumeration is
+effective by searching over $u$, $y$, and certificate strings. By
+soundness and the guard test, all enumerated inputs diverge. If the
+enumeration covered all divergent inputs, pulling it back along the
+computable map from program codes to closed halting-test terms would
+enumerate the complement of the halting problem. That complement is not
+computably enumerable. Thus some divergent term $u_*$ is missed by both
+certificate searches. The two compiler equivalences are
+`denoteTerm_div_haltTerm_top_iff` and
+`denoteTerm_div_haltTerm_bot_iff`.
+[Halting reduction and enumerability obstruction](../Hstar/EGraph/DivObstruction.lean)
 
-**Proof tactic:**
-- If `V` proves `J (DIV u) (guard y) = guard y` for *any* `y`, soundness forces
-  `denoteTerm (J (DIV u) (guard y)) = denoteTerm (guard y) ≠ TOP`, so
-  `DIV u ≠ TOP`, hence `u` must diverge (`Behavior.div_range`).
-- Because `V` is computable, `∃ y π, V (J (DIV u) (guard y)) (guard y) π = true`
-  is recursively enumerable in `u`. By `halting_problem_not_re` (via
-  `PartrecCompiler`), some divergent `u*` is missed by this RE predicate.
-- As `y` ranges over all closed terms of size $n - O(c)$ (or over minimal
-  representatives of all `cumClassCount` semantic classes), this yields a
-  **strictly positive constant density** $\ge 12^{-O(c)} > 0$ of true size-$n$
-  equations with $p_V = \infty$.
+For every $n>|u_*|+C$, exactly $N_{n-|u_*|-C}$ distinct left-hand terms
+in the size-$n$ layer give these true, uncertified equations. Their
+fraction among **all raw left-hand terms** in that layer is at least
+$12^{-(|u_*|+C)}$, a positive constant depending on the witness. The
+workload asks for one equation with its specified right-hand side for
+each selected left-hand term. Its count gives no density estimate for the
+set of all pairs of terms or for the quotient by contextual equality.
 
-### Theorem B: Inverse-polynomial super-computable provable tail ($F(n) < p_V < \infty$)
+## B. Finite certificates exceeding any computable bound
 
-**Goal:** Prove that for every sound computable proof checker $V$ and **every**
-computable proof-length bound $F : \mathbb{N} \to \mathbb{N}$ (polynomial,
-exponential, tower, etc.), there exist infinitely many $n$ for which at least
-an **inverse-polynomial fraction** $n^{-O(1)}$ of size-$n$ terms `t` satisfy
-the true (and $\Sigma^0_1$-provable, when $V$ is $\Sigma^0_1$-complete) $H^*$
-equation `t = TOP`, yet every $V$-proof of `t = TOP` has length $> F(n)$.
+**Claim.** Fix a sound computable $V$ and a total computable function $F$
+from natural numbers to natural numbers. Suppose $V$ accepts some
+certificate of `DIV u = TOP` and of every `T(u,y) = TOP` whenever $u$
+halts. Then for infinitely many $n$ there is a halting term $u$ with
+$k=|u|$ and $n=2^k+k+C$ such that
 
-**Proof tactic:**
-- For any closed term `u` of size $k = |u|$, consider the **decidable**
-  bounded-search predicate
-  $$D_F(u) \;\iff\; \exists y,\; |y| \le 2^k \;\land\; \exists \pi,\; |\pi| \le F(2^k + k + C) \;\land\; V\bigl(J\,(\mathrm{DIV}\,u)\,(\mathrm{guard}\,y),\;\mathrm{TOP},\;\pi\bigr) = \mathrm{true}.$$
-- By soundness of $V$, if $D_F(u)$ holds then `u` **must halt** (if `u`
-  diverged, `J (DIV u) (guard y) = guard y ≠ TOP`).
-- Since $D_F$ is decidable and halting is undecidable, there are infinitely
-  many halting programs `u` (of size $k = |u|$) with `¬ D_F u`.
-- Setting $n = 2^k + k + C$, for **every** closed term `y` of size
-  $n - k - C$, `J (DIV u) (guard y) = TOP` is true in $H^*$ (and provable in
-  any $\Sigma^0_1$-complete checker $V$), yet has shortest $V$-proof length
-  $> F(n)$.
-- Since `y` ranges over all raw terms of size $n - k - C$, the density among
-  size-$n$ terms is $\approx 12^{-k} = n^{-\log_2 12} = n^{-O(1)}$.
+- $F(n)<p_V(\mathrm{DIV}\,u,\mathrm{TOP})<\infty$.
+- $F(n)<p_V(T(u,y),\mathrm{TOP})<\infty$ for every $y$ with $|y|=2^k$.
 
-## Target 2: Proof-oblivious E-graph advice vs. proof stores and flat caches
+For any input $u$, compute $k=|u|$ and $n=2^k+k+C$. Search all
+certificates of length at most $F(n)$ for `DIV u = TOP` and for
+`T(u,y) = TOP` with $|y|=2^k$. This finite search defines a decidable
+subset of the halting inputs by soundness. If it missed only finitely
+many halting terms, adjoining those terms to the subset would give a
+decision procedure for halting on raw terms. The compiler reduction
+rules this out. Therefore infinitely many halting terms have no hit in
+the bounded search. There are finitely many raw terms at each size, so
+these witnesses have unbounded $k$ and yield infinitely many different
+$n$. The coverage assumption on $V$ gives finiteness of the shortest
+certificates. With soundness alone the argument gives $p_V>F(n)$, which
+also allows $p_V=\infty$.
+[Checked undecidability theorem `no_computable_div_decider`](../Hstar/EGraph/DivObstruction.lean)
 
-Both heavy tails in Target 1 are **low-rank**: a single hard core `DIV u = TOP`
-of size $k = O(\log n)$ (or `DIV u* = BOT` of size $O(1)$) induces an
-$n^{-O(1)}$ (or $\Omega(1)$) slice of size-$n$ equations whose individual
-$V$-proofs all exceed $F(n)$ (or $\infty$).
+At each witness size $n$, the fraction of all raw size-$n$ left-hand
+terms certified only above the bound, for the fixed right-hand term
+`TOP`, is at least
 
-**Goal A (Proof-oblivious compression + congruence collapse):**
-Formulate and prove the contrast between:
-- **A flat theorem cache / exact-match store:** caching the single proved
-  equation `DIV u = TOP` removes only $1$ equation from the $> F(n)$ tail; all
-  $n^{-O(1)} \cdot 12^n$ contextual instances `J (DIV u) (guard y) = TOP`
-  remain misses until individually re-proved.
-- **An extensional E-graph advice store:** discarding the $> F(n)$ proof and
-  importing the single $O(1)$ merge `DIV u = TOP` (plus the base `J TOP x = TOP`
-  law) collapses the entire contextual slice via congruence closure in $O(1)$
-  lookup time per query—combining unbounded proof compression with
-  multiplicative congruence reuse (`congruence_amplification_exp`).
+$$
+\frac{N_{2^k}}{N_n}\;\ge\;12^{-(k+C)}\;\ge\;
+12^{-C} n^{-\log_2 12}.
+$$
 
-**Goal B (Nominal duplication vs. extensional collapse):**
-Consider $k$ independent libraries or workers that each define a syntactically
-distinct implementation $f_1, \dots, f_k$ of the same $H^*$ behavior (which
-by `DivObstruction.lean` no fixed RE normalizer can collapse automatically),
-and each proves $m$ contextual properties over its own $f_i$.
-- Show that $k - 1$ extensional bridge merges $f_1 = f_2 = \dots = f_k$ in an
-  E-graph collapse all $k \cdot m$ duplicated entries to $m$ classes and
-  simultaneously resolve all $k^2 m$ cross-library queries—whereas a nominal
-  store duplicates $k \cdot m$ entries and requires $\binom{k}{2}$ pairwise
-  bridge lemmas to transfer results across all pairs of libraries.
-- Record cleanly why Hilbert–Post maximality of $H^*$ (soundness with respect
-  to the unique maximal consistent sensible theory, `Atlas.consistent`)
-  guarantees that fusing sound deltas from arbitrary heterogeneous provers
-  cannot introduce a semantic merge conflict.
+Here $\log_2$ is the base-two logarithm and the last inequality uses
+$2^k\le n$. All the left-hand terms in this family denote the same
+behavior. Including the core equation in the search also gives a
+storage comparison with a repository that already shares one proof
+across contexts. The written core has $k$ leaves plus fixed overhead
+across its two terms. Its shortest $V$-certificate exceeds $F(n)$ along
+with the certificates of the contextual equations.
 
-## Honest scope and advice
+## Space accounting
 
-- **Asymptotic vs. numerical constants:** The proven density constants
-  $12^{-O(|u^*|)}$ and $n^{-\log_2 12}$ are mathematically clean and
-  unconditional over all sound computable checkers $V$, but numerically tiny
-  because `Term.div` and `u*` are large SKJ terms. State the theorems cleanly
-  without overselling the numerical constants.
-- **Infinitely often:** Theorem B holds for *infinitely many* $n$ (matching the
-  sparse jumps of Busy-Beaver halting times), not every $n$.
-- **Keep everything concrete to `Hstar.Term` and `denoteTerm`:** Avoid abstract
-  boilerplate that doesn't depend on `SKJ` / `H*`; lean directly on
-  `PartrecCompiler`, `Div.lean`, `DivObstruction.lean`, and `Advantage.lean`.
+Compare persistent representations for one family at a time. Count
+imported ground equations and retained certificate bits separately.
+Charge stored term syntax separately as well, so an equation between
+already interned terms can be recorded as two references, while writing
+the core terms from scratch costs space proportional to $k$ plus a
+constant in a fixed syntax encoding. Here $k$ is the leaf count of the
+core input in either family.
+
+| Representation | Space for the family |
+| --- | --- |
+| Exact-match cache that materializes every contextual query | One record per written equation, even with shared term syntax. This gives $N_{n-\lvert u_*\rvert-C}$ records at size $n$ in A and $N_{2^k}$ at a witness size in B. |
+| Repository retaining a certificate checked by $V$ for the shared core | One equation and one certificate suffice as input to the same contextual inference rules. In B the core certificate uses more than $F(n)$ bits. In A a $V$-certificate for the core does not exist. |
+| Store accepting a certified core as a trusted fact | One imported equation suffices with the same contextual inference rules. A proof can live in a separate archive if replay or provenance is required. |
+
+The inference rules in the last two rows are application congruence and
+the join identities `J TOP x = TOP` and `J BOT x = x`, where `x`
+stands for any closed term. These identities must be available as
+background rules for this particular comparison. Importing
+`DIV u = TOP` or `DIV u = BOT` then gives the corresponding equation
+for every payload by replacing the first join argument. If the store
+materializes query terms or their classes, those nodes and their indexes
+contribute to its space. The one-equation count concerns the persistent
+facts needed to derive answers on demand. It also applies to a proof
+repository that imports the same fact and supports the same inference.
+For a concrete implementation comparison, measure the extra serialized
+bytes required beyond a common base to answer the same query family.
+Report the bytes for term syntax and identifiers, graph or index records,
+and retained certificates. Compare stores under the same policy for
+trusted imports and proof replay.
+
+There is a checked example of amplification using application congruence
+alone. The theorem `congruence_amplification_exp` starts from one imported
+equation between syntactically distinct terms with the same denotation.
+For any natural number $r$, it constructs $2^r$ different raw terms
+whose $4^r$ ordered pairs are all related by the deductive closure of the
+import. This counts consequences of a single stored equation. A finite
+graph implementation may also store the query terms, equivalence-class
+metadata, and indexes, so its total space depends on how it represents
+and serves the workload.
+[Checked congruence amplification](../Hstar/EGraph/Advantage.lean)
+
+The same accounting applies to several libraries sharing an
+implementation interface. Suppose $k\ge 1$ libraries use syntactically
+different but extensionally equal implementations, and each states the
+same $m$ contextual properties with its own implementation name. For
+equational properties expressed by common term contexts, $k-1$ bridge
+equations connecting the implementations and one copy of each of the
+$m$ properties suffice to derive every library's version. A materialized
+exact-match cache needs up to $km$ distinct property records, with
+equality when all versions are syntactically distinct. Any repository
+that follows the same bridges by transitivity and congruence can share
+those records.
+
+## Sound merge and Lean scope
+
+Workers can use different checkers and search strategies as long as
+their imported facts are sound for the same concrete $H^*$ denotation.
+An `Atlas` records positive order facts and negative separations.
+`Atlas.merge` takes their union, `Derives.sound` proves soundness of the
+positive deductive closure, and `Atlas.consistent` proves that this
+closure is disjoint from the negative facts. This argument uses common
+semantic soundness. The separate theorem
+`Derives.false_j_le_k_trivializes` shows how adding the false ordering
+`J ≤ K` collapses every equation.
+[Checked merge and soundness laws](../Hstar/EGraph/Atlas.lean)
+
+Claims A and B and the raw-term density bounds are arguments in this
+note. A first Lean target is the uniform guard lemma
+`denoteTerm (guard y) ≠ denoteTerm Term.top` for all `y : Term`,
+with `guard y` built by applying `Term.pair` to `Term.k` and `y`.
+The closed projection test above gives a witness using the pair
+equation and `BOT ≠ TOP`. The next steps are the two guarded join
+equivalences and the reductions from unbounded and bounded certificate
+search to the checked halting results.
