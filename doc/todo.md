@@ -8,11 +8,11 @@ Never change these directions.
 
 See [genericity of A](a-genericity.md) for checked results.
 
-* Find a sufficient condition for closure transfer covering infinite
-  sampled images without attainment. It must exclude the duplicated
-  pair counterexample in `Hstar.Counterexamples.AClosureTransfer`.
-* Compare the generic point in the sobrification of the admissible
-  pair space with the operational semantics of one live pair.
+* Does exact sampling for every completed callback imply that the
+  entire cast range is reverse well-quasi-ordered? The local criterion
+  in [finite closures](finite-closures.md) only concerns one callback.
+* Extend the [one-live-pair result](a-genericity.md) to contextual
+  comparisons with live names and nested binders.
 
 ## A simpler recursive definition of A
 

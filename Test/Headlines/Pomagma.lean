@@ -15,6 +15,7 @@ import Hstar.Pomagma.IntersectionPower
 import Hstar.Pomagma.ObservationBounds
 import Hstar.Pomagma.Oracle
 import Hstar.Pomagma.Rules
+import Hstar.Pomagma.SampleCriterion
 import Hstar.Pomagma.SpineSample
 import Hstar.Pomagma.Types
 
@@ -2854,6 +2855,50 @@ info: 'Hstar.PomagmaRules.w_app_sup' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Hstar.PomagmaRules.w_app_sup
+
+/-! ## Hstar.Pomagma.SampleCriterion -/
+
+/--
+info: Hstar.Pomagma.Completed.eventually_sample_iff_finite_tests : ∀ (c f : Hstar.Observation.Completion),
+  (∀ᶠ (b : ℕ) in Filter.atTop,
+      c.app (((fun b => Hstar.Observation.Completion.embed (Hstar.Observation.Behavior.samplePair b)) b).app f) =
+        c.app ((Hstar.Observation.Completion.embed Hstar.Observation.Behavior.aConstructor).app f)) ↔
+    ∃ tests,
+      ↑tests ⊆ ((Hstar.Observation.Completion.embed Hstar.Observation.Behavior.aConstructor).app f).carrier ∧
+        ∀ (b : ℕ),
+          ↑tests ⊆
+              (((fun b => Hstar.Observation.Completion.embed (Hstar.Observation.Behavior.samplePair b)) b).app
+                  f).carrier →
+            c.app (((fun b => Hstar.Observation.Completion.embed (Hstar.Observation.Behavior.samplePair b)) b).app f) =
+              c.app ((Hstar.Observation.Completion.embed Hstar.Observation.Behavior.aConstructor).app f)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.eventually_sample_iff_finite_tests
+/--
+info: 'Hstar.Pomagma.Completed.eventually_sample_iff_finite_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.eventually_sample_iff_finite_tests
+/--
+info: @Hstar.Pomagma.Completed.eventually_sample_iff_reverse_wqo : ∀ {c : Hstar.Observation.Completion},
+  Hstar.Pomagma.Completed.isClosure c →
+    ∀ (f : Hstar.Observation.Completion),
+      (∀ᶠ (b : ℕ) in Filter.atTop,
+          c.app (((fun b => Hstar.Observation.Completion.embed (Hstar.Observation.Behavior.samplePair b)) b).app f) =
+            c.app ((Hstar.Observation.Completion.embed Hstar.Observation.Behavior.aConstructor).app f)) ↔
+        (Set.range fun b =>
+              c.app
+                (((fun b => Hstar.Observation.Completion.embed (Hstar.Observation.Behavior.samplePair b)) b).app
+                  f)).PartiallyWellOrderedOn
+          fun x1 x2 => x1 ≥ x2
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.eventually_sample_iff_reverse_wqo
+/--
+info: 'Hstar.Pomagma.Completed.eventually_sample_iff_reverse_wqo' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.eventually_sample_iff_reverse_wqo
 
 /-! ## Hstar.Pomagma.SpineSample -/
 

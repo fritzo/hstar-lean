@@ -151,6 +151,35 @@ In the completed semantics a common finite closure below every exact
 instance gives [whole-function attainment](finite-closures.md#a-maximum-instance)
 and transfers finiteness as well as idempotence.
 
+## Closure transfer without attainment
+
+Write C for A f and C_b for P(b) f. Suppose each C_b is a closure.
+[SampleTransfer](../Hstar/A/SampleTransfer.lean) proves that C is a
+closure exactly when, for every input x, budget b and finite set D of
+budgets, the following bound holds.
+
+```text
+C_b (join of C_d x over d in D) ≤ C x
+```
+
+Necessity follows from monotonicity and idempotence. For sufficiency,
+the samples cover every trace of C x. Continuity reduces each observation
+of C_b (C x) to a finite join, and a second use of sampling bounds C (C x).
+The theorem is `isClosure_aBind_iff_finite_joins`.
+
+It suffices that arbitrarily late samples dominate each such finite
+batch at x (`isClosure_aBind_of_frequent_bounds`). In particular the
+sampled values may increase monotonically. No bound on image size is
+required.
+
+For an explicit example, [PairClosure](../Hstar/A/PairClosure.lean)
+takes f r s x = ⟨r,s⟩ ⊔ x. Each instance is a closure and C x = A ⊔ x
+is a closure. At BOT even a finite join of arbitrary admissible
+instances misses the full answer by the width probe. Consequently
+the sampled image at BOT is infinite. See `joinPairClosure_no_finite`
+and `joinPairClosure_infinite_samples`. This example witnesses the
+finite-join criterion without any claim of monotone samples.
+
 ## A join of closures can fail idempotence
 
 [The counterexample](../Hstar/Counterexamples/AClosureTransfer.lean)
@@ -173,8 +202,7 @@ D    = A (λr s. ⟨⟨r,s⟩,⟨r,s⟩⟩).
    (`not_isClosure_aBind_duplicateClosure`).
 
 This rules out unconditional transfer even for generators with an
-explicit outer V. It leaves room for sufficient conditions weaker than
-pointwise attainment. The failure at BOT is already visible in the
+explicit outer V. It must therefore violate the finite-join criterion above. The failure at BOT is already visible in the
 first output. A sample preserving that whole output would have to
 represent A in its first field.
 
@@ -207,14 +235,18 @@ At some width A returns TOP while the point returns BOT, a contradiction
 (`ObservedPair.not_generic`). Thus even existence of generic points for
 all irreducible closed sets fails (`ObservedPair.not_quasiSober`).
 
-## Directions for investigation
+[GenericPoint](../Hstar/A/GenericPoint.lean) identifies the point for
+one live pair. A point of the sobrification is an irreducible closed
+set. It satisfies an open observation when it meets that open.
+`ObservedPair.generic_accepts` proves that the whole space satisfies a
+closed callback on a closed stack exactly when the machine with one
+fresh pair exposes a head. Even preserving only successful runs forces
+this point (`ObservedPair.generic_unique`). Indeed every basic open can
+be presented by closed terms. Irreducibility combines finite demands,
+so the closed set meets every nonempty open and must be the whole space.
+Contextual order with live names and nested binders remains open.
 
-**Generic pair conjecture.** Sobrification adds a point for the entire
-irreducible space. Does satisfaction at that point characterize the
-fresh pair in the operational semantics? Start with one live name and
-closed callback stacks. Full contextual order with live names requires
-a separate argument, especially for nested binders. Identifying the
-point with an unrestricted Church pair would ignore the sharing failure.
+## Directions for investigation
 
 **Nonstandard interpretation.** In an ultrapower indexed by budgets,
 a nonprincipal ultrafilter contains every eventual tail. The sequence

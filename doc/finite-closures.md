@@ -69,6 +69,18 @@ and concludes ACOMM (H ∘ C) for arbitrary H. The proof factors through
 `aComm_comp_of_attained`, which needs only one successful cast sample per
 callback. The following infinite-range example satisfies the global condition.
 
+For **one completed callback**, the reverse well-quasi-order condition
+on the sampled cast image is also necessary. Eventual equality leaves
+only finitely many exceptions. Equivalently, finitely many positive
+stack observations of the uncast result force equality among the
+canonical samples. Choose one separating stack for each exception.
+Conversely all these observations eventually succeed simultaneously.
+This last equivalence holds even for a consumer that is not a closure.
+See [SampleCriterion](../Hstar/Pomagma/SampleCriterion.lean),
+`eventually_sample_iff_reverse_wqo` and `eventually_sample_iff_finite_tests`.
+These are existence results. They supply no algorithm for recognizing
+that a batch suffices.
+
 ### Scott naturals above the infinite successor spine
 
 Write N for the Scott natural cast `natType`, S for the Scott successor

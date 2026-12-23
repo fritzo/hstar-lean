@@ -143,14 +143,12 @@ theorem comp_surjective_iff (hg : PreservesJoin g) (hb : app g ⊥ = ⊥)
   · intro hf
     simpa using hf.comp ((joinDegree_one_iff _).mpr hg)
 
-/-- One finite observation has a bounded witness even for an infinite cover.
-Only coverage is required, so the alternatives may overapproximate x. -/
-theorem of_cover (hf : JoinDegree k f) {ι : Type} (v : ι → Behavior) {x z : Behavior}
-    (hc : ∀ args ∈ x.traces, ∃ i, args ∈ (v i).traces) (hn : ¬ app f x ≤ z) :
-    ∃ t : Finset ι, t.card ≤ k ∧ ¬ app f (t.sup v) ≤ z := by
+/-- A trace cover controls arbitrary consumers via all finite joins.
+No degree or join preservation hypothesis is needed. -/
+theorem app_le_of_finite_joins {ι : Type} (v : ι → Behavior) {x z : Behavior}
+    (hc : ∀ args ∈ x.traces, ∃ i, args ∈ (v i).traces)
+    (hall : ∀ s : Finset ι, app f (s.sup v) ≤ z) : app f x ≤ z := by
   classical
-  by_contra! hall
-  apply hn
   obtain ⟨a, rfl⟩ := ofCode_surjective x
   obtain ⟨g, rfl⟩ := ofCode_surjective f
   obtain ⟨b, rfl⟩ := ofCode_surjective z
@@ -179,11 +177,23 @@ theorem of_cover (hf : JoinDegree k f) {ι : Type} (v : ι → Behavior) {x z : 
     (c.compose (.appRight g .hole)) (by simpa only [Context.fill_compose, Context.fill] using h)
   have hl : app (ofCode g) (ofCode u) ≤ ofCode b := by
     rw [hu]
-    by_contra he
-    obtain ⟨t, _, ht, hne⟩ := hf.indexed s v _ he
-    exact hne (hall t ht)
+    exact hall s
   change Less (.app g u) b at hl
   exact hl c (by simpa only [Context.fill_compose, Context.fill] using ho)
+
+/-- One finite observation has a bounded witness even for an infinite cover.
+Only coverage is required, so the alternatives may overapproximate x. -/
+theorem of_cover (hf : JoinDegree k f) {ι : Type} (v : ι → Behavior) {x z : Behavior}
+    (hc : ∀ args ∈ x.traces, ∃ i, args ∈ (v i).traces) (hn : ¬ app f x ≤ z) :
+    ∃ t : Finset ι, t.card ≤ k ∧ ¬ app f (t.sup v) ≤ z := by
+  classical
+  by_contra! hall
+  apply hn
+  apply app_le_of_finite_joins v hc
+  intro s
+  by_contra he
+  obtain ⟨t, _, ht, hne⟩ := hf.indexed s v _ he
+  exact hne (hall t ht)
 
 /-- Each witness index retains both fields of a single admissible pair. -/
 abbrev Instance := {p : Behavior × Behavior // Algebra.Admissible p.1 p.2}

@@ -14,10 +14,13 @@ import Hstar.A.Eventual
 import Hstar.A.Fusion
 import Hstar.A.GeneratorCharacterization
 import Hstar.A.GeneratorComplexity
+import Hstar.A.GenericPoint
 import Hstar.A.Join
 import Hstar.A.Leastness
 import Hstar.A.ObservationCut
+import Hstar.A.PairClosure
 import Hstar.A.Reduction
+import Hstar.A.SampleTransfer
 import Hstar.A.Simple
 import Hstar.A.SimpleIdentity
 import Hstar.A.StackLowering
@@ -626,6 +629,34 @@ info: 'Hstar.PartrecCompiler.totality_manyOne_generatorClosure' depends on axiom
 #guard_msgs in
 #print axioms Hstar.PartrecCompiler.totality_manyOne_generatorClosure
 
+/-! ## Hstar.A.GenericPoint -/
+
+/--
+info: Hstar.Observation.Behavior.ObservedPair.generic_accepts : ∀ (f : Hstar.Term) (xs : List Hstar.Term),
+  Hstar.Observation.Behavior.ObservedPair.accepts Hstar.Observation.Behavior.ObservedPair.generic f xs ↔
+    Hstar.GenericABind.CallbackConverges f xs
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.ObservedPair.generic_accepts
+/--
+info: 'Hstar.Observation.Behavior.ObservedPair.generic_accepts' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.ObservedPair.generic_accepts
+/--
+info: Hstar.Observation.Behavior.ObservedPair.generic_unique : ∀ (p : Hstar.Observation.Behavior.ObservedPair.Point),
+  (∀ (f : Hstar.Term) (xs : List Hstar.Term),
+      Hstar.GenericABind.CallbackConverges f xs → Hstar.Observation.Behavior.ObservedPair.accepts p f xs) ↔
+    p = Hstar.Observation.Behavior.ObservedPair.generic
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.ObservedPair.generic_unique
+/--
+info: 'Hstar.Observation.Behavior.ObservedPair.generic_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.ObservedPair.generic_unique
+
 /-! ## Hstar.A.Join -/
 
 /--
@@ -847,6 +878,44 @@ info: 'Hstar.AStopping.Table.exists_exact' depends on axioms: [propext, Classica
 #guard_msgs in
 #print axioms Hstar.AStopping.Table.exists_exact
 
+/-! ## Hstar.A.PairClosure -/
+
+/--
+info: Hstar.Observation.Behavior.joinPairClosure_infinite_samples : (Set.range fun b =>
+    ((Hstar.Observation.Behavior.samplePair b).app (Hstar.Algebra.denote Hstar.Term.joinPairClosure)).app ⊥).Infinite
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.joinPairClosure_infinite_samples
+/--
+info: 'Hstar.Observation.Behavior.joinPairClosure_infinite_samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.joinPairClosure_infinite_samples
+/--
+info: Hstar.Observation.Behavior.joinPairClosure_isClosure : Hstar.TypeConstruction.IsClosure
+  (Hstar.Observation.Behavior.aConstructor.app (Hstar.Algebra.denote Hstar.Term.joinPairClosure))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.joinPairClosure_isClosure
+/--
+info: 'Hstar.Observation.Behavior.joinPairClosure_isClosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.joinPairClosure_isClosure
+/--
+info: Hstar.Observation.Behavior.joinPairClosure_no_finite : ∀ (t : Finset Hstar.Observation.Behavior.JoinDegree.Instance),
+  (t.sup fun p =>
+      (Hstar.Observation.Behavior.JoinDegree.callback (Hstar.Algebra.denote Hstar.Term.joinPairClosure) p).app ⊥) ≠
+    (Hstar.Observation.Behavior.aConstructor.app (Hstar.Algebra.denote Hstar.Term.joinPairClosure)).app ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.joinPairClosure_no_finite
+/--
+info: 'Hstar.Observation.Behavior.joinPairClosure_no_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.joinPairClosure_no_finite
+
 /-! ## Hstar.A.Reduction -/
 
 /--
@@ -875,6 +944,43 @@ info: 'Hstar.Observation.Behavior.aBind_duplicate_strict' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.aBind_duplicate_strict
+
+/-! ## Hstar.A.SampleTransfer -/
+
+/--
+info: Hstar.Observation.Behavior.isClosure_aBind_iff_finite_joins : ∀ (f : Hstar.Observation.Behavior),
+  (∀ (b : ℕ), Hstar.TypeConstruction.IsClosure ((Hstar.Observation.Behavior.samplePair b).app f)) →
+    (Hstar.TypeConstruction.IsClosure (Hstar.Observation.Behavior.aConstructor.app f) ↔
+      ∀ (x : Hstar.Observation.Behavior) (b : ℕ) (s : Finset ℕ),
+        ((Hstar.Observation.Behavior.samplePair b).app f).app
+            (s.sup ((fun f x b => ((Hstar.Observation.Behavior.samplePair b).app f).app x) f x)) ≤
+          (Hstar.Observation.Behavior.aConstructor.app f).app x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.isClosure_aBind_iff_finite_joins
+/--
+info: 'Hstar.Observation.Behavior.isClosure_aBind_iff_finite_joins' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.isClosure_aBind_iff_finite_joins
+/--
+info: Hstar.Observation.Behavior.isClosure_aBind_of_frequent_bounds : ∀ (f : Hstar.Observation.Behavior),
+  (∀ (b : ℕ), Hstar.TypeConstruction.IsClosure ((Hstar.Observation.Behavior.samplePair b).app f)) →
+    (∀ (x : Hstar.Observation.Behavior) (s : Finset ℕ),
+        ∃ᶠ (b : ℕ) in Filter.atTop,
+          s.sup ((fun f x b => ((Hstar.Observation.Behavior.samplePair b).app f).app x) f x) ≤
+            (fun f x b => ((Hstar.Observation.Behavior.samplePair b).app f).app x) f x b) →
+      Hstar.TypeConstruction.IsClosure (Hstar.Observation.Behavior.aConstructor.app f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.isClosure_aBind_of_frequent_bounds
+/--
+info: 'Hstar.Observation.Behavior.isClosure_aBind_of_frequent_bounds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.isClosure_aBind_of_frequent_bounds
 
 /-! ## Hstar.A.Simple -/
 
