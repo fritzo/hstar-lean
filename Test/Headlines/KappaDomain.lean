@@ -14,6 +14,15 @@ import Hstar.KappaDomain.ExtSeparated
 import Hstar.KappaDomain.ExtTrees
 import Hstar.KappaDomain.ExtTypes
 import Hstar.KappaDomain.InductiveProp
+import Hstar.KappaDomain.ObsCompletion
+import Hstar.KappaDomain.ObsConservativity
+import Hstar.KappaDomain.ObsDuplication
+import Hstar.KappaDomain.ObsFixed
+import Hstar.KappaDomain.ObsOrder
+import Hstar.KappaDomain.ObsProbe
+import Hstar.KappaDomain.ObsQuot
+import Hstar.KappaDomain.ObsReflection
+import Hstar.KappaDomain.ObsSyntax
 import Hstar.KappaDomain.Rules
 import Hstar.KappaDomain.Scott
 import Hstar.KappaDomain.Trees
@@ -933,6 +942,763 @@ info: 'Hstar.KappaDomain.KappaCard.inductive_eq_lfp' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms Hstar.KappaDomain.KappaCard.inductive_eq_lfp
+
+/-! ## Hstar.KappaDomain.ObsCompletion -/
+
+/--
+info: @Hstar.KappaDomain.KappaCard.ObsCompletion.appC_embed : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment}
+  (f x : Hstar.KappaDomain.KappaCard.ObsQuot M),
+  (Hstar.KappaDomain.KappaCard.ObsCompletion.embed f).appC (Hstar.KappaDomain.KappaCard.ObsCompletion.embed x) =
+    Hstar.KappaDomain.KappaCard.ObsCompletion.embed (f.appO x)
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.ObsCompletion.appC_embed
+/--
+info: 'Hstar.KappaDomain.KappaCard.ObsCompletion.appC_embed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.ObsCompletion.appC_embed
+/--
+info: @Hstar.KappaDomain.KappaCard.ObsCompletion.embed_bot : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment},
+  Hstar.KappaDomain.KappaCard.ObsCompletion.embed ⊥ = ⊥
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.ObsCompletion.embed_bot
+/--
+info: 'Hstar.KappaDomain.KappaCard.ObsCompletion.embed_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.ObsCompletion.embed_bot
+/--
+info: @Hstar.KappaDomain.KappaCard.ObsCompletion.embed_le_iff : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment}
+  {x y : Hstar.KappaDomain.KappaCard.ObsQuot M},
+  Hstar.KappaDomain.KappaCard.ObsCompletion.embed x ≤ Hstar.KappaDomain.KappaCard.ObsCompletion.embed y ↔ x ≤ y
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.ObsCompletion.embed_le_iff
+/--
+info: 'Hstar.KappaDomain.KappaCard.ObsCompletion.embed_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.ObsCompletion.embed_le_iff
+/--
+info: @Hstar.KappaDomain.KappaCard.ObsCompletion.embed_top_iff : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment}
+  (x : Hstar.KappaDomain.KappaCard.ObsQuot M),
+  Hstar.KappaDomain.KappaCard.ObsCompletion.embed x = TOP ↔ ∀ (y : Hstar.KappaDomain.KappaCard.ObsQuot M), y ≤ x
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.ObsCompletion.embed_top_iff
+/--
+info: 'Hstar.KappaDomain.KappaCard.ObsCompletion.embed_top_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.ObsCompletion.embed_top_iff
+/--
+info: @Hstar.KappaDomain.KappaCard.ObsCompletion.join_not_sup : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment},
+  Hstar.KappaDomain.KappaCard.ObsCompletion.embed
+      ((Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.k).joinO
+        (Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.F)) ≠
+    Hstar.KappaDomain.KappaCard.ObsCompletion.interpret Hstar.KappaDomain.KappaCard.SkjlTerm.k ⊔
+      Hstar.KappaDomain.KappaCard.ObsCompletion.interpret Hstar.KappaDomain.KappaCard.SkjlTerm.F
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.ObsCompletion.join_not_sup
+/--
+info: 'Hstar.KappaDomain.KappaCard.ObsCompletion.join_not_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.ObsCompletion.join_not_sup
+/--
+info: @Hstar.KappaDomain.KappaCard.ObsCompletion.no_common_approximant : ∀ {K : Hstar.KappaDomain.KappaCard}
+  {M : K.Assignment},
+  ¬∃ x,
+      Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.k ≤ x ∧
+        Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.F ≤ x ∧
+          Hstar.KappaDomain.KappaCard.ObsCompletion.embed x ≤
+            Hstar.KappaDomain.KappaCard.ObsCompletion.interpret Hstar.KappaDomain.KappaCard.SkjlTerm.k ⊔
+              Hstar.KappaDomain.KappaCard.ObsCompletion.interpret Hstar.KappaDomain.KappaCard.SkjlTerm.F
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.ObsCompletion.no_common_approximant
+/--
+info: 'Hstar.KappaDomain.KappaCard.ObsCompletion.no_common_approximant' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.ObsCompletion.no_common_approximant
+
+/-! ## Hstar.KappaDomain.ObsConservativity -/
+
+/--
+info: Hstar.KappaDomain.KappaCard.Probe.not_conservative : ∀ (K : Hstar.KappaDomain.KappaCard),
+  ¬∀ (t u : Hstar.Term),
+      Hstar.Algebra.denote t ≤ Hstar.Algebra.denote u →
+        Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm (Hstar.KappaDomain.KappaCard.SkjlTerm.ofPure t) ≤
+          Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm (Hstar.KappaDomain.KappaCard.SkjlTerm.ofPure u)
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.Probe.not_conservative
+/--
+info: 'Hstar.KappaDomain.KappaCard.Probe.not_conservative' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.Probe.not_conservative
+/--
+info: Hstar.KappaDomain.KappaCard.Probe.pure_equal : Hstar.Algebra.denote Hstar.KappaDomain.KappaCard.Probe.pureJoinFix =
+  Hstar.Algebra.denote (Hstar.Term.k.app Hstar.KappaDomain.KappaCard.Probe.pureJoinFix)
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.Probe.pure_equal
+/--
+info: 'Hstar.KappaDomain.KappaCard.Probe.pure_equal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.Probe.pure_equal
+/--
+info: Hstar.KappaDomain.KappaCard.Probe.pure_separated : ∀ (K : Hstar.KappaDomain.KappaCard),
+  ¬Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm
+        (Hstar.KappaDomain.KappaCard.SkjlTerm.ofPure Hstar.KappaDomain.KappaCard.Probe.pureJoinFix) ≤
+      Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm
+        (Hstar.KappaDomain.KappaCard.SkjlTerm.ofPure (Hstar.Term.k.app Hstar.KappaDomain.KappaCard.Probe.pureJoinFix))
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.Probe.pure_separated
+/--
+info: 'Hstar.KappaDomain.KappaCard.Probe.pure_separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.Probe.pure_separated
+
+/-! ## Hstar.KappaDomain.ObsDuplication -/
+
+/--
+info: @Hstar.KappaDomain.KappaCard.ObsCompletion.S_fails_on_union : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment},
+  have x :=
+    Hstar.KappaDomain.KappaCard.ObsCompletion.interpret Hstar.KappaDomain.KappaCard.SkjlTerm.k ⊔
+      Hstar.KappaDomain.KappaCard.ObsCompletion.interpret Hstar.KappaDomain.KappaCard.SkjlTerm.F;
+  (((Hstar.KappaDomain.KappaCard.ObsCompletion.interpret Hstar.KappaDomain.KappaCard.SkjlTerm.s).appC
+              (Hstar.KappaDomain.KappaCard.ObsCompletion.interpret Hstar.KappaDomain.KappaCard.SkjlTerm.I)).appC
+          (Hstar.KappaDomain.KappaCard.ObsCompletion.interpret Hstar.KappaDomain.KappaCard.SkjlTerm.I)).appC
+      x ≠
+    ((Hstar.KappaDomain.KappaCard.ObsCompletion.interpret Hstar.KappaDomain.KappaCard.SkjlTerm.I).appC x).appC
+      ((Hstar.KappaDomain.KappaCard.ObsCompletion.interpret Hstar.KappaDomain.KappaCard.SkjlTerm.I).appC x)
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.ObsCompletion.S_fails_on_union
+/--
+info: 'Hstar.KappaDomain.KappaCard.ObsCompletion.S_fails_on_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.ObsCompletion.S_fails_on_union
+
+/-! ## Hstar.KappaDomain.ObsFixed -/
+
+/--
+info: Hstar.KappaDomain.KappaCard.Probe.alternate_fixed : ∀ (K : Hstar.KappaDomain.KappaCard),
+  Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm (Hstar.KappaDomain.KappaCard.Probe.alternate K) =
+    ((Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.s).appO
+          (Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.I)).appO
+      (Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm (Hstar.KappaDomain.KappaCard.Probe.alternate K))
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.Probe.alternate_fixed
+/--
+info: 'Hstar.KappaDomain.KappaCard.Probe.alternate_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.Probe.alternate_fixed
+/--
+info: Hstar.KappaDomain.KappaCard.Probe.alternate_ne_Y : ∀ (K : Hstar.KappaDomain.KappaCard),
+  Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm (Hstar.KappaDomain.KappaCard.Probe.alternate K) ≠
+    Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.Y
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.Probe.alternate_ne_Y
+/--
+info: 'Hstar.KappaDomain.KappaCard.Probe.alternate_ne_Y' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.Probe.alternate_ne_Y
+/--
+info: Hstar.KappaDomain.KappaCard.Probe.cap_not_top : ∀ (K : Hstar.KappaDomain.KappaCard),
+  Hstar.KappaDomain.KappaCard.ObsCompletion.interpret Hstar.KappaDomain.KappaCard.SkjlTerm.cap ≠ TOP
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.Probe.cap_not_top
+/--
+info: 'Hstar.KappaDomain.KappaCard.Probe.cap_not_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.Probe.cap_not_top
+/--
+info: Hstar.KappaDomain.KappaCard.Probe.completion_dichotomy_fails : ∀ (K : Hstar.KappaDomain.KappaCard),
+  ∃ x ≤ (x.appC ⊥).appC ⊥, x ≠ ⊥ ∧ x ≠ TOP
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.Probe.completion_dichotomy_fails
+/--
+info: 'Hstar.KappaDomain.KappaCard.Probe.completion_dichotomy_fails' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.Probe.completion_dichotomy_fails
+/--
+info: Hstar.KappaDomain.KappaCard.Probe.completion_nonunique : ∀ (K : Hstar.KappaDomain.KappaCard),
+  ∃ y,
+    y =
+        ((Hstar.KappaDomain.KappaCard.ObsCompletion.interpret Hstar.KappaDomain.KappaCard.SkjlTerm.s).appC
+              (Hstar.KappaDomain.KappaCard.ObsCompletion.interpret Hstar.KappaDomain.KappaCard.SkjlTerm.I)).appC
+          y ∧
+      y ≠ Hstar.KappaDomain.KappaCard.ObsCompletion.interpret Hstar.KappaDomain.KappaCard.SkjlTerm.Y
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.Probe.completion_nonunique
+/--
+info: 'Hstar.KappaDomain.KappaCard.Probe.completion_nonunique' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.Probe.completion_nonunique
+/--
+info: Hstar.KappaDomain.KappaCard.Probe.loop_witness : ∀ (K : Hstar.KappaDomain.KappaCard),
+  have x := Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm (Hstar.KappaDomain.KappaCard.Probe.loop K);
+  x ≤ (x.appO ⊥).appO ⊥ ∧
+    x ≠ ⊥ ∧ ¬Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.cap ≤ x
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.Probe.loop_witness
+/--
+info: 'Hstar.KappaDomain.KappaCard.Probe.loop_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.Probe.loop_witness
+
+/-! ## Hstar.KappaDomain.ObsOrder -/
+
+/--
+info: @Hstar.KappaDomain.KappaCard.ObsQuot.compose_reflect_bot : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment}
+  {t : Hstar.KappaDomain.KappaCard.SkjlTerm M},
+  t.denote = TOP →
+    ∀ {f g : Hstar.KappaDomain.KappaCard.ObsQuot M},
+      ((Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.B).appO f).appO g ≤ ⊥ →
+        Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm t ≤ g.appO (Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm t) → f ≤ ⊥
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.ObsQuot.compose_reflect_bot
+/--
+info: 'Hstar.KappaDomain.KappaCard.ObsQuot.compose_reflect_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.ObsQuot.compose_reflect_bot
+/--
+info: @Hstar.KappaDomain.KappaCard.ObsQuot.compose_reflect_top : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment}
+  {t : Hstar.KappaDomain.KappaCard.SkjlTerm M},
+  t.denote = TOP →
+    ∀ {f g : Hstar.KappaDomain.KappaCard.ObsQuot M},
+      Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm t ≤
+          ((Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.B).appO f).appO g →
+        g.appO ⊥ ≤ ⊥ → Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm t ≤ f
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.ObsQuot.compose_reflect_top
+/--
+info: 'Hstar.KappaDomain.KappaCard.ObsQuot.compose_reflect_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.ObsQuot.compose_reflect_top
+/--
+info: @Hstar.KappaDomain.KappaCard.ObsQuot.joinO_isLUB : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment}
+  (x y : Hstar.KappaDomain.KappaCard.ObsQuot M), IsLUB {x, y} (x.joinO y)
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.ObsQuot.joinO_isLUB
+/--
+info: 'Hstar.KappaDomain.KappaCard.ObsQuot.joinO_isLUB' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.ObsQuot.joinO_isLUB
+/--
+info: @Hstar.KappaDomain.KappaCard.ObsQuot.reflect_bot : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment}
+  {t : Hstar.KappaDomain.KappaCard.SkjlTerm M},
+  t.denote = TOP →
+    ∀ {f : Hstar.KappaDomain.KappaCard.ObsQuot M}, f.appO (Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm t) ≤ ⊥ → f ≤ ⊥
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.ObsQuot.reflect_bot
+/--
+info: 'Hstar.KappaDomain.KappaCard.ObsQuot.reflect_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.ObsQuot.reflect_bot
+/--
+info: @Hstar.KappaDomain.KappaCard.ObsQuot.reflect_top : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment}
+  {t : Hstar.KappaDomain.KappaCard.SkjlTerm M},
+  t.denote = TOP →
+    ∀ {f : Hstar.KappaDomain.KappaCard.ObsQuot M},
+      Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm t ≤ f.appO ⊥ → Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm t ≤ f
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.ObsQuot.reflect_top
+/--
+info: 'Hstar.KappaDomain.KappaCard.ObsQuot.reflect_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.ObsQuot.reflect_top
+/--
+info: @Hstar.KappaDomain.KappaCard.ObsQuot.subs_reflect_bot : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment}
+  {t : Hstar.KappaDomain.KappaCard.SkjlTerm M},
+  t.denote = TOP →
+    ∀ {f g : Hstar.KappaDomain.KappaCard.ObsQuot M},
+      ((Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.s).appO f).appO g ≤ ⊥ →
+        Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm t ≤ g.appO (Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm t) → f ≤ ⊥
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.ObsQuot.subs_reflect_bot
+/--
+info: 'Hstar.KappaDomain.KappaCard.ObsQuot.subs_reflect_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.ObsQuot.subs_reflect_bot
+/--
+info: @Hstar.KappaDomain.KappaCard.ObsQuot.subs_reflect_top : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment}
+  {t : Hstar.KappaDomain.KappaCard.SkjlTerm M},
+  t.denote = TOP →
+    ∀ {f g : Hstar.KappaDomain.KappaCard.ObsQuot M},
+      Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm t ≤
+          ((Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.s).appO f).appO g →
+        g.appO ⊥ ≤ ⊥ → Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm t ≤ f
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.ObsQuot.subs_reflect_top
+/--
+info: 'Hstar.KappaDomain.KappaCard.ObsQuot.subs_reflect_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.ObsQuot.subs_reflect_top
+/--
+info: @Hstar.KappaDomain.KappaCard.ObsQuot.tran_reflect_bot : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment}
+  {t : Hstar.KappaDomain.KappaCard.SkjlTerm M},
+  t.denote = TOP →
+    ∀ {f : Hstar.KappaDomain.KappaCard.ObsQuot M},
+      ((Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.C).appO f).appO
+            (Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm t) ≤
+          ⊥ →
+        f ≤ ⊥
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.ObsQuot.tran_reflect_bot
+/--
+info: 'Hstar.KappaDomain.KappaCard.ObsQuot.tran_reflect_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.ObsQuot.tran_reflect_bot
+/--
+info: @Hstar.KappaDomain.KappaCard.ObsQuot.tran_reflect_top : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment}
+  {t : Hstar.KappaDomain.KappaCard.SkjlTerm M},
+  t.denote = TOP →
+    ∀ {f : Hstar.KappaDomain.KappaCard.ObsQuot M},
+      Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm t ≤
+          ((Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.C).appO f).appO ⊥ →
+        Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm t ≤ f
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.ObsQuot.tran_reflect_top
+/--
+info: 'Hstar.KappaDomain.KappaCard.ObsQuot.tran_reflect_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.ObsQuot.tran_reflect_top
+/--
+info: @Hstar.KappaDomain.KappaCard.ObsQuot.w_reflect_top : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment}
+  {t : Hstar.KappaDomain.KappaCard.SkjlTerm M},
+  t.denote = TOP →
+    ∀ {f : Hstar.KappaDomain.KappaCard.ObsQuot M},
+      Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm t ≤
+          (Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.W).appO f →
+        Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm t ≤ f
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.ObsQuot.w_reflect_top
+/--
+info: 'Hstar.KappaDomain.KappaCard.ObsQuot.w_reflect_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.ObsQuot.w_reflect_top
+
+/-! ## Hstar.KappaDomain.ObsProbe -/
+
+/--
+info: Hstar.KappaDomain.KappaCard.Probe.denote_read : ∀ (K : Hstar.KappaDomain.KappaCard),
+  Hstar.KappaDomain.KappaCard.SkjlTerm.denote (Hstar.KappaDomain.KappaCard.Probe.read K) =
+    Hstar.KappaDomain.KappaCard.Probe.test K
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.Probe.denote_read
+/--
+info: 'Hstar.KappaDomain.KappaCard.Probe.denote_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.Probe.denote_read
+/--
+info: Hstar.KappaDomain.KappaCard.Probe.first_code_not_bounded : ∀ (K : Hstar.KappaDomain.KappaCard),
+  ¬K.basisE (Hstar.KappaDomain.KappaCard.Probe.first K) ≤ K.joinFixE
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.Probe.first_code_not_bounded
+/--
+info: 'Hstar.KappaDomain.KappaCard.Probe.first_code_not_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.Probe.first_code_not_bounded
+/--
+info: Hstar.KappaDomain.KappaCard.Probe.test_le_identity : ∀ (K : Hstar.KappaDomain.KappaCard),
+  Hstar.KappaDomain.KappaCard.Probe.test K ≤ K.combI_E
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.Probe.test_le_identity
+/--
+info: 'Hstar.KappaDomain.KappaCard.Probe.test_le_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.Probe.test_le_identity
+/--
+info: Hstar.KappaDomain.KappaCard.combJ_not_le_joinFixE : ∀ (K : Hstar.KappaDomain.KappaCard), ¬K.combJ_E ≤ K.joinFixE
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.combJ_not_le_joinFixE
+/--
+info: 'Hstar.KappaDomain.KappaCard.combJ_not_le_joinFixE' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.combJ_not_le_joinFixE
+/--
+info: Hstar.KappaDomain.KappaCard.combK_not_le_joinFixE : ∀ (K : Hstar.KappaDomain.KappaCard), ¬K.combK_E ≤ K.joinFixE
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.combK_not_le_joinFixE
+/--
+info: 'Hstar.KappaDomain.KappaCard.combK_not_le_joinFixE' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.combK_not_le_joinFixE
+/--
+info: Hstar.KappaDomain.KappaCard.combS_not_le_joinFixE : ∀ (K : Hstar.KappaDomain.KappaCard), ¬K.combS_E ≤ K.joinFixE
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.combS_not_le_joinFixE
+/--
+info: 'Hstar.KappaDomain.KappaCard.combS_not_le_joinFixE' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.combS_not_le_joinFixE
+
+/-! ## Hstar.KappaDomain.ObsQuot -/
+
+/--
+info: @Hstar.KappaDomain.KappaCard.ObsQuot.appO_K : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment}
+  (x y : Hstar.KappaDomain.KappaCard.ObsQuot M),
+  ((Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.k).appO x).appO y = x
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.ObsQuot.appO_K
+/--
+info: 'Hstar.KappaDomain.KappaCard.ObsQuot.appO_K' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.ObsQuot.appO_K
+/--
+info: @Hstar.KappaDomain.KappaCard.ObsQuot.appO_S : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment}
+  (f g x : Hstar.KappaDomain.KappaCard.ObsQuot M),
+  (((Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.s).appO f).appO g).appO x =
+    (f.appO x).appO (g.appO x)
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.ObsQuot.appO_S
+/--
+info: 'Hstar.KappaDomain.KappaCard.ObsQuot.appO_S' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.ObsQuot.appO_S
+/--
+info: @Hstar.KappaDomain.KappaCard.ObsQuot.appO_Y : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment}
+  (f : Hstar.KappaDomain.KappaCard.ObsQuot M),
+  (Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.Y).appO f =
+    f.appO ((Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.Y).appO f)
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.ObsQuot.appO_Y
+/--
+info: 'Hstar.KappaDomain.KappaCard.ObsQuot.appO_Y' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.ObsQuot.appO_Y
+/--
+info: @Hstar.KappaDomain.KappaCard.ObsQuot.appO_mono : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment}
+  {f g x y : Hstar.KappaDomain.KappaCard.ObsQuot M}, f ≤ g → x ≤ y → f.appO x ≤ g.appO y
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.ObsQuot.appO_mono
+/--
+info: 'Hstar.KappaDomain.KappaCard.ObsQuot.appO_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.ObsQuot.appO_mono
+/--
+info: @Hstar.KappaDomain.KappaCard.ObsQuot.eta : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment}
+  (t : Hstar.KappaDomain.KappaCard.SkjlTerm M),
+  Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm
+      ((Hstar.KappaDomain.KappaCard.SkjlTerm.Context.const t).app
+          Hstar.KappaDomain.KappaCard.SkjlTerm.Context.hole).bracketAbs =
+    Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm t
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.ObsQuot.eta
+/--
+info: 'Hstar.KappaDomain.KappaCard.ObsQuot.eta' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.ObsQuot.eta
+/--
+info: @Hstar.KappaDomain.KappaCard.ObsQuot.k_ne_F : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment},
+  Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.k ≠
+    Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.F
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.ObsQuot.k_ne_F
+/--
+info: 'Hstar.KappaDomain.KappaCard.ObsQuot.k_ne_F' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.ObsQuot.k_ne_F
+/--
+info: @Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm_eq : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment}
+  {t u : Hstar.KappaDomain.KappaCard.SkjlTerm M},
+  Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm t = Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm u ↔ t.ObsLe u ∧ u.ObsLe t
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm_eq
+/--
+info: 'Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm_eq
+/--
+info: @Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm_eq_bot : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment}
+  (t : Hstar.KappaDomain.KappaCard.SkjlTerm M), Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm t = ⊥ ↔ t.denote = ⊥
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm_eq_bot
+/--
+info: 'Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm_eq_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm_eq_bot
+/--
+info: @Hstar.KappaDomain.KappaCard.SkjlTerm.maximal : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment}
+  {t u : Hstar.KappaDomain.KappaCard.SkjlTerm M}
+  {R : Hstar.KappaDomain.KappaCard.SkjlTerm M → Hstar.KappaDomain.KappaCard.SkjlTerm M → Prop},
+  (∀ (a : Hstar.KappaDomain.KappaCard.SkjlTerm M), R a a) →
+    (∀ {a b c d : Hstar.KappaDomain.KappaCard.SkjlTerm M}, R a b → R c d → R (a.app c) (b.app d)) →
+      (∀ {a b : Hstar.KappaDomain.KappaCard.SkjlTerm M}, R a b → a.converges → b.converges) → R t u → t.ObsLe u
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.SkjlTerm.maximal
+/--
+info: 'Hstar.KappaDomain.KappaCard.SkjlTerm.maximal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.SkjlTerm.maximal
+/--
+info: @Hstar.KappaDomain.KappaCard.SkjlTerm.transfer : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment}
+  {t u : Hstar.KappaDomain.KappaCard.SkjlTerm M}, t.denote ≤ u.denote → t.ObsLe u
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.SkjlTerm.transfer
+/--
+info: 'Hstar.KappaDomain.KappaCard.SkjlTerm.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.SkjlTerm.transfer
+
+/-! ## Hstar.KappaDomain.ObsReflection -/
+
+/--
+info: @Hstar.KappaDomain.KappaCard.ObsQuot.w_reflect_bot : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment}
+  {x : Hstar.KappaDomain.KappaCard.ObsQuot M},
+  (Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.W).appO x ≤ ⊥ → x ≤ ⊥
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.ObsQuot.w_reflect_bot
+/--
+info: 'Hstar.KappaDomain.KappaCard.ObsQuot.w_reflect_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.ObsQuot.w_reflect_bot
+/--
+info: Hstar.KappaDomain.KappaCard.Probe.bot_reflection_fails : ∀ (K : Hstar.KappaDomain.KappaCard),
+  ∃ f, Hstar.KappaDomain.KappaCard.ObsQuot.appO f (Hstar.KappaDomain.KappaCard.Probe.bound K) ≤ ⊥ ∧ ¬f ≤ ⊥
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.Probe.bot_reflection_fails
+/--
+info: 'Hstar.KappaDomain.KappaCard.Probe.bot_reflection_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.Probe.bot_reflection_fails
+/--
+info: Hstar.KappaDomain.KappaCard.Probe.compose_bot_fails : ∀ (K : Hstar.KappaDomain.KappaCard),
+  ∃ f g,
+    ((Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.B).appO f).appO g ≤ ⊥ ∧
+      Hstar.KappaDomain.KappaCard.Probe.bound K ≤
+          Hstar.KappaDomain.KappaCard.ObsQuot.appO g (Hstar.KappaDomain.KappaCard.Probe.bound K) ∧
+        ¬f ≤ ⊥
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.Probe.compose_bot_fails
+/--
+info: 'Hstar.KappaDomain.KappaCard.Probe.compose_bot_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.Probe.compose_bot_fails
+/--
+info: Hstar.KappaDomain.KappaCard.Probe.compose_top_fails : ∀ (K : Hstar.KappaDomain.KappaCard),
+  ∃ f g,
+    Hstar.KappaDomain.KappaCard.Probe.bound K ≤
+        ((Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.B).appO f).appO g ∧
+      Hstar.KappaDomain.KappaCard.ObsQuot.appO g ⊥ ≤ ⊥ ∧ ¬Hstar.KappaDomain.KappaCard.Probe.bound K ≤ f
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.Probe.compose_top_fails
+/--
+info: 'Hstar.KappaDomain.KappaCard.Probe.compose_top_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.Probe.compose_top_fails
+/--
+info: Hstar.KappaDomain.KappaCard.Probe.subs_bot_fails : ∀ (K : Hstar.KappaDomain.KappaCard),
+  ∃ f g,
+    ((Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.s).appO f).appO g ≤ ⊥ ∧
+      Hstar.KappaDomain.KappaCard.Probe.bound K ≤
+          Hstar.KappaDomain.KappaCard.ObsQuot.appO g (Hstar.KappaDomain.KappaCard.Probe.bound K) ∧
+        ¬f ≤ ⊥
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.Probe.subs_bot_fails
+/--
+info: 'Hstar.KappaDomain.KappaCard.Probe.subs_bot_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.Probe.subs_bot_fails
+/--
+info: Hstar.KappaDomain.KappaCard.Probe.subs_top_fails : ∀ (K : Hstar.KappaDomain.KappaCard),
+  ∃ f g,
+    Hstar.KappaDomain.KappaCard.Probe.bound K ≤
+        ((Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.s).appO f).appO g ∧
+      Hstar.KappaDomain.KappaCard.ObsQuot.appO g ⊥ ≤ ⊥ ∧ ¬Hstar.KappaDomain.KappaCard.Probe.bound K ≤ f
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.Probe.subs_top_fails
+/--
+info: 'Hstar.KappaDomain.KappaCard.Probe.subs_top_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.Probe.subs_top_fails
+/--
+info: Hstar.KappaDomain.KappaCard.Probe.top_reflection_fails : ∀ (K : Hstar.KappaDomain.KappaCard),
+  ∃ f,
+    Hstar.KappaDomain.KappaCard.Probe.bound K ≤ Hstar.KappaDomain.KappaCard.ObsQuot.appO f ⊥ ∧
+      ¬Hstar.KappaDomain.KappaCard.Probe.bound K ≤ f
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.Probe.top_reflection_fails
+/--
+info: 'Hstar.KappaDomain.KappaCard.Probe.top_reflection_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.Probe.top_reflection_fails
+/--
+info: Hstar.KappaDomain.KappaCard.Probe.tran_bot_fails : ∀ (K : Hstar.KappaDomain.KappaCard),
+  ∃ f,
+    ((Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.C).appO f).appO
+          (Hstar.KappaDomain.KappaCard.Probe.bound K) ≤
+        ⊥ ∧
+      ¬f ≤ ⊥
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.Probe.tran_bot_fails
+/--
+info: 'Hstar.KappaDomain.KappaCard.Probe.tran_bot_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.Probe.tran_bot_fails
+/--
+info: Hstar.KappaDomain.KappaCard.Probe.tran_top_fails : ∀ (K : Hstar.KappaDomain.KappaCard),
+  ∃ f,
+    Hstar.KappaDomain.KappaCard.Probe.bound K ≤
+        ((Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.C).appO f).appO ⊥ ∧
+      ¬Hstar.KappaDomain.KappaCard.Probe.bound K ≤ f
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.Probe.tran_top_fails
+/--
+info: 'Hstar.KappaDomain.KappaCard.Probe.tran_top_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.Probe.tran_top_fails
+/--
+info: Hstar.KappaDomain.KappaCard.Probe.w_top_fails : ∀ (K : Hstar.KappaDomain.KappaCard),
+  ∃ f,
+    Hstar.KappaDomain.KappaCard.Probe.bound K ≤
+        (Hstar.KappaDomain.KappaCard.ObsQuot.ofTerm Hstar.KappaDomain.KappaCard.SkjlTerm.W).appO f ∧
+      ¬Hstar.KappaDomain.KappaCard.Probe.bound K ≤ f
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.Probe.w_top_fails
+/--
+info: 'Hstar.KappaDomain.KappaCard.Probe.w_top_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.Probe.w_top_fails
+
+/-! ## Hstar.KappaDomain.ObsSyntax -/
+
+/--
+info: @Hstar.KappaDomain.KappaCard.SkjlTerm.Context.bracketAbs_spec : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment}
+  (c : Hstar.KappaDomain.KappaCard.SkjlTerm.Context M) (t : Hstar.KappaDomain.KappaCard.SkjlTerm M),
+  (c.bracketAbs.app t).denote = (Hstar.KappaDomain.KappaCard.SkjlTerm.Context.plug t c).denote
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.SkjlTerm.Context.bracketAbs_spec
+/--
+info: 'Hstar.KappaDomain.KappaCard.SkjlTerm.Context.bracketAbs_spec' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.SkjlTerm.Context.bracketAbs_spec
+/--
+info: @Hstar.KappaDomain.KappaCard.SkjlTerm.denote_Y : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment},
+  Hstar.KappaDomain.KappaCard.SkjlTerm.Y.denote = K.combY_E
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.SkjlTerm.denote_Y
+/--
+info: 'Hstar.KappaDomain.KappaCard.SkjlTerm.denote_Y' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.SkjlTerm.denote_Y
+/--
+info: @Hstar.KappaDomain.KappaCard.SkjlTerm.denote_bot : ∀ {K : Hstar.KappaDomain.KappaCard} {M : K.Assignment},
+  Hstar.KappaDomain.KappaCard.SkjlTerm.bot.denote = ⊥
+-/
+#guard_msgs in
+#check @Hstar.KappaDomain.KappaCard.SkjlTerm.denote_bot
+/--
+info: 'Hstar.KappaDomain.KappaCard.SkjlTerm.denote_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KappaDomain.KappaCard.SkjlTerm.denote_bot
 
 /-! ## Hstar.KappaDomain.Rules -/
 

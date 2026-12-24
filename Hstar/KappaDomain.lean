@@ -19,6 +19,15 @@ public import Hstar.KappaDomain.ExtSeparated
 public import Hstar.KappaDomain.ExtTrees
 public import Hstar.KappaDomain.ExtTypes
 public import Hstar.KappaDomain.InductiveProp
+public import Hstar.KappaDomain.ObsCompletion
+public import Hstar.KappaDomain.ObsConservativity
+public import Hstar.KappaDomain.ObsDuplication
+public import Hstar.KappaDomain.ObsFixed
+public import Hstar.KappaDomain.ObsOrder
+public import Hstar.KappaDomain.ObsProbe
+public import Hstar.KappaDomain.ObsQuot
+public import Hstar.KappaDomain.ObsReflection
+public import Hstar.KappaDomain.ObsSyntax
 public import Hstar.KappaDomain.Rules
 public import Hstar.KappaDomain.Scott
 public import Hstar.KappaDomain.Trees
@@ -40,4 +49,7 @@ Umbrella module re-exporting:
 - The `Ext` modules lift data, dependent functions, inductive predicates,
   universe codes and typed rules to closed graphs. `ExtOrder` and `ExtFixed`
   distinguish reflection and leastness from stronger, invalid rules.
+- The `Obs` modules give the contextual quotient by non-bottom convergence,
+  its union completion, and tests of reflection, duplication, fixed-point
+  uniqueness and conservativity under extension of the language.
 -/
