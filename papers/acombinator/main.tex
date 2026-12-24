@@ -179,7 +179,7 @@ distributes over joins in the function position:
 \end{equation}
 
 $\D$ is an extensional partial order (so $(\eta)$ holds) with least element
-$\bot$ (any unsolvable term), greatest element $\top = \Y\,\K$,\footnote{Here
+$\bot$ (any unsolvable term), greatest element $\top = \Y\,\J$,\footnote{Here
 $\Y = \lambda f.\,(\lambda x.\,f\,(x\,x))\,(\lambda x.\,f\,(x\,x))$ is Curry's
 fixed-point combinator.} and binary joins given by $\J$. A context lemma holds:
 applicative contexts suffice, so $b\obsle c$ iff for every finite list $\vec x$
@@ -878,7 +878,7 @@ and $\Fc$, whether or not $f$ is an inhabitant of $\mathrm{B}_2$.
 \end{theorem}
 
 Of the $81$ monotone tables extending OR, the other $71$ are ruled out by how
-$\top = \Y\,\K$ behaves under evaluation: because any convergent branch
+$\top = \Y\,\J$ behaves under evaluation: because any convergent branch
 inspects at least one coordinate where two distinguished inputs differ, feeding
 $\top$ in that coordinate immediately absorbs the branch and returns $\top$. In
 particular $f\,\top\,\top = f\,\top\,\bot\sqcup f\,\bot\,\top$ for every
@@ -905,9 +905,9 @@ closures. For instance, typing the $\mathrm{some}$ field of $\ty{Maybe}$ by a
 closure $X$ gives $\ty{Maybe}_X = \lambda v, n, s.\,\ty{Maybe}\,v\,n\,(s\circ
 X)$, so $\ty{Maybe}_X\,(\mathrm{some}\,x) = \mathrm{some}\,(X\,x)$. Applying
 $\mu_\V$ yields the Scott numerals $\ty{Nat} = \mu_\V X.\,\ty{Maybe}_X$ (whose
-inhabitants are $\mathrm{none}$, $\mathrm{some}^n\,\mathrm{none}$, the partial
-numerals $\mathrm{some}^n\,\bot$, the infinite numeral $\Y\,\mathrm{some}$, and
-$\top$, just as the polymorphic Church numerals of Corollary~\ref{thm:church}
+inhabitants include $\mathrm{some}^n\,\mathrm{none}$, $\mathrm{some}^n\,\bot$,
+and $\mathrm{some}^n\,\top$ for $n\ge 0$, as well as the infinite numeral
+$\Y\,\mathrm{some}$, just as the polymorphic Church numerals of Corollary~\ref{thm:church}
 admit partial and infinite numerals plus nested joins) and, from the signature
 $(0,2)$, binary trees
 $\ty{Tree} = \mu_\V X.\,\lambda v, l, b.\,T_{(0,2)}\,v\,l\,(\lambda x, y.\,b\,(X\,x)\,(X\,y))$.
