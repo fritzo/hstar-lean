@@ -1,0 +1,601 @@
+module
+
+public import Hstar.Pomagma.CompletedHybridOracle
+import Hstar.Oracle.CompletedLimits
+import Hstar.Oracle.CompletedOrder
+
+/-! # Completed extensional quoting comonad over hybrid structural codes
+
+Builds five concrete combinators inside `Hstar.Observation.Completion`:
+- `SAPP`: pure `SKJ` semiset-monadic lift of `QAPP`;
+- `QEQ`: concrete `SKJO` semantic equality delta from `QLESS`;
+- `CLOSEOF`: pure `SKJ` equivalence-class closure parameterized by an equality delta;
+- `CLOSE`: concrete `SKJO` quoting comonad `CLOSEOF QEQ`;
+- `CAPP`: concrete `SKJO` comonadic application `COMP (B CLOSE) SAPP`.
+-/
+
+@[expose] public noncomputable section
+
+namespace Hstar.Pomagma.CompletedQuotient
+
+open Hstar Hstar.Observation Hstar.Observation.Behavior
+open Hstar.ClosedLambda
+open Hstar.Pomagma Hstar.Pomagma.CompletedHybridCodes Hstar.Pomagma.CompletedHybridOracle
+open Completion (embed app comp)
+
+local notation "ap" => Behavior.app
+local notation "BOT" => embed (Bot.bot : Behavior)
+local notation "TOP" => embed (Top.top : Behavior)
+local notation "I" => embed (Algebra.denote Term.identity)
+local notation "B" => embed (Algebra.denote Term.b)
+local notation "C" => embed (Algebra.denote Term.c)
+local notation "S" => embed (Algebra.denote Term.s)
+local notation "W" => embed (Algebra.denote Term.w)
+local notation "BOX" => embed (Algebra.denote Term.box)
+local notation "INR" => embed (Algebra.denote Term.inr)
+local notation "SEMI" => embed Behavior.rawSemi
+
+/-! ## Left-continuous `iSup` helper on `Completion` -/
+
+private theorem b_apply (f g x : Completion) :
+    app (app (app B f) g) x = app f (app g x) :=
+  Completion.comp_apply f g x
+
+private theorem app_embed_iSup_left {ι : Sort*} (x : ι → Completion) (b : Behavior) :
+    app (⨆ i, x i) (embed b) = ⨆ i, app (x i) (embed b) := by
+  refine le_antisymm ?_ (iSup_le fun i => Completion.app_mono (le_iSup x i) le_rfl)
+  induction b using Quotient.inductionOn with | h c =>
+  have cons (v : Completion) (ts : List Code) :
+      c :: ts ∈ v.carrier ↔ ts ∈ (app v (embed (Behavior.ofCode c))).carrier := by
+    rw [Completion.app_left, Completion.mem_iSup]
+    constructor
+    · intro ht
+      obtain ⟨d, hd, hv⟩ := v.covered ht
+      exact ⟨⟨d, hv⟩, (Behavior.mem_traces_app _ _ _).mpr hd⟩
+    · rintro ⟨d, hd⟩
+      exact d.property ((Behavior.mem_traces_app _ _ _).mp hd)
+  intro ts hts
+  change ts ∈ (app (⨆ i, x i) (embed (Behavior.ofCode c))).carrier at hts
+  rw [← cons] at hts
+  rw [Completion.mem_iSup] at hts ⊢
+  rcases hts with ⟨i, hi⟩
+  exact ⟨i, (cons (x i) ts).mp hi⟩
+
+private theorem app_iSup_left {ι : Sort*} (x : ι → Completion) (y : Completion) :
+    app (⨆ i, x i) y = ⨆ i, app (x i) y := by
+  refine le_antisymm ?_ (iSup_le fun i => Completion.app_mono (le_iSup x i) le_rfl)
+  have hright (u : Completion) : app u y = ⨆ b : Completion.Below y, app u (embed b.val) := by
+    refine le_antisymm ?_ (iSup_le fun b => Completion.app_mono le_rfl b.property)
+    refine iSup_le fun a => iSup_le fun b => le_iSup_of_le b ?_
+    exact Completion.embed_app_le a.property le_rfl
+  rw [hright]
+  refine iSup_le fun b => ?_
+  rw [app_embed_iSup_left]
+  exact iSup_le fun i => le_iSup_of_le i (Completion.app_mono le_rfl b.property)
+
+private theorem box_apply (x f : Completion) : app (app BOX x) f = app f x := by
+  approximate_completion
+  exact Behavior.box_apply _ _
+
+private theorem isCode_val (t : HuffmanCode.CodeTerm codeShape) : IsCode (embed t.code) :=
+  ⟨CompletedHuffmanGame.code_val codeShapeL codeShapeR t,
+   CompletedHuffmanGame.testcode_val codeShapeL codeShapeR t⟩
+
+/-! ## `SAPP`: semiset-monadic lift of `QAPP` -/
+
+/-- Pure `SKJ` semiset-monadic lift of `QAPP`: `λ s t f. s (λ c. t (λ d. f (QAPP c d)))`. -/
+def SAPP : Behavior :=
+  lam3 (v2 ⋆ (cst (Algebra.denote .b) ⋆ v1 ⋆
+    (cst (Algebra.denote .b) ⋆ (cst (Algebra.denote .b) ⋆ v0) ⋆ cst QAPP)))
+
+private theorem sapp_pure (s t f : Behavior) :
+    ap (ap (ap SAPP s) t) f =
+      ap s (Algebra.comp t (Algebra.comp (ap (Algebra.denote .b) f) QAPP)) := by
+  unfold SAPP; beta
+
+theorem closed_sapp : Completed.Closed (embed SAPP) :=
+  Completed.closed_embed SAPP
+
+theorem sapp_apply (s t f : Completion) :
+    app (app (app (embed SAPP) s) t) f =
+      app s (comp t (comp (app B f) (embed QAPP))) := by
+  approximate_completion
+  exact sapp_pure _ _ _
+
+theorem sapp_eq_combinators :
+    embed SAPP =
+      comp (app B (app (app C B) (comp (app (app C B) (embed QAPP)) B)))
+        (comp (app (app C B) B) B) := by
+  apply Completion.ext_app; intro s
+  apply Completion.ext_app; intro t
+  apply Completion.ext_app; intro f
+  rw [sapp_apply, Completion.comp_apply, Completion.comp_apply, b_apply,
+    Completion.tran_apply, Completion.tran_apply, b_apply, b_apply,
+    Completion.comp_apply, Completion.tran_apply, b_apply]
+  rfl
+
+theorem sapp_bot : app (embed SAPP) BOT = BOT := by
+  apply Completion.ext_app; intro t
+  apply Completion.ext_app; intro f
+  rw [sapp_apply, Completion.bot_apply, Completion.bot_apply, Completion.bot_apply]
+
+theorem sapp_top : app (embed SAPP) TOP = TOP := by
+  apply Completion.ext_app; intro t
+  apply Completion.ext_app; intro f
+  rw [sapp_apply, Completion.top_apply, Completion.top_apply, Completion.top_apply]
+
+theorem sapp_sup_left (s1 s2 : Completion) :
+    app (embed SAPP) (s1 ⊔ s2) = app (embed SAPP) s1 ⊔ app (embed SAPP) s2 := by
+  apply Completion.ext_app; intro t
+  apply Completion.ext_app; intro f
+  rw [sapp_apply, Completion.sup_app, Completion.sup_app, Completion.sup_app,
+    sapp_apply, sapp_apply]
+
+theorem sapp_ci_left (c t : Completion) :
+    app (app (embed SAPP) (app BOX c)) t =
+      comp t (app (app C B) (app (embed QAPP) c)) := by
+  apply Completion.ext_app; intro f
+  rw [sapp_apply, box_apply, Completion.comp_apply, Completion.comp_apply,
+    Completion.comp_apply, Completion.tran_apply]
+
+theorem sapp_ci_ci (c d : Completion) :
+    app (app (embed SAPP) (app BOX c)) (app BOX d) =
+      app BOX (app (app (embed QAPP) c) d) := by
+  apply Completion.ext_app; intro f
+  rw [sapp_ci_left, Completion.comp_apply, box_apply, Completion.tran_apply,
+    b_apply, box_apply]
+
+private def valQApp (t u : HuffmanCode.CodeTerm codeShape) : HuffmanCode.CodeTerm codeShape :=
+  .inl (.inr (.bin (Algebra.denote .identity : Behavior) t u))
+
+private theorem valQApp_code (t u : HuffmanCode.CodeTerm codeShape) :
+    embed (valQApp t u).code = app (app (embed QAPP) (embed t.code)) (embed u.code) := by
+  rw [qapp_apply]
+  simp only [Completion.app_embed]
+  rfl
+
+theorem sapp_enumcode_le :
+    app (app (embed SAPP) (embed ENUMCODE)) (embed ENUMCODE) ≤ embed ENUMCODE := by
+  apply Completion.le_of_app_le; intro f
+  rw [sapp_apply]
+  refine (enumcode_le_iff _ _).mpr fun t => ?_
+  rw [Completion.comp_apply, Completion.comp_apply]
+  refine (enumcode_le_iff _ _).mpr fun u => ?_
+  rw [b_apply, ← valQApp_code t u]
+  exact (enumcode_le_iff f _).mp le_rfl (valQApp t u)
+
+/-! ## `QEQ`: concrete `SKJO` semantic equality delta -/
+
+/-- Concrete `SKJO` semantic equality delta from `QLESS`:
+`λ c d. QLESS c d (QLESS d c)`. -/
+def QEQ : Completion :=
+  app (app S (comp S QLESS)) (app C QLESS)
+
+theorem qeq_def : QEQ = app (app S (comp S QLESS)) (app C QLESS) := rfl
+
+theorem qeq_apply (c d : Completion) :
+    app (app QEQ c) d = app (app (app QLESS c) d) (app (app QLESS d) c) := by
+  rw [qeq_def, Completion.subs_apply, Completion.comp_apply, Completion.subs_apply,
+    Completion.tran_apply]
+
+theorem closed_qeq : Completed.Closed QEQ :=
+  Completed.closed_app
+    (Completed.closed_app (Completed.closed_embed _)
+      (Completed.closed_app (Completed.closed_app (Completed.closed_embed _)
+        (Completed.closed_embed _)) closed_qless))
+    (Completed.closed_app (Completed.closed_embed _) closed_qless)
+
+theorem qeq_bot : app QEQ BOT = BOT := by
+  apply Completion.ext_app; intro d
+  rw [qeq_apply, qless_bot_left, Completion.bot_apply, Completion.bot_apply]
+
+theorem qeq_top : app QEQ TOP = TOP := by
+  apply Completion.ext_app; intro d
+  rw [qeq_apply, qless_top_left, Completion.top_apply, Completion.top_apply]
+
+private theorem semi_app_semi (x y : Completion) :
+    app SEMI (app (app SEMI x) (app SEMI y)) = app (app SEMI x) (app SEMI y) := by
+  approximate_completion
+  rename_i i
+  rcases TestingLogic.isSemi_rawSemi (i x).val with hx | hx | hx <;>
+    rcases TestingLogic.isSemi_rawSemi (i y).val with hy | hy | hy <;>
+    rw [hx, hy]
+  · rw [Behavior.bot_apply]; exact (TestingLogic.rawSemi_fixed_iff _).mpr (.inl rfl)
+  · rw [Behavior.bot_apply]; exact (TestingLogic.rawSemi_fixed_iff _).mpr (.inl rfl)
+  · rw [Behavior.bot_apply]; exact (TestingLogic.rawSemi_fixed_iff _).mpr (.inl rfl)
+  · rw [Behavior.identity_apply]; exact (TestingLogic.rawSemi_fixed_iff _).mpr (.inl rfl)
+  · rw [Behavior.identity_apply]; exact (TestingLogic.rawSemi_fixed_iff _).mpr (.inr (.inl rfl))
+  · rw [Behavior.identity_apply]; exact (TestingLogic.rawSemi_fixed_iff _).mpr (.inr (.inr rfl))
+  · rw [Behavior.top_apply]; exact (TestingLogic.rawSemi_fixed_iff _).mpr (.inr (.inr rfl))
+  · rw [Behavior.top_apply]; exact (TestingLogic.rawSemi_fixed_iff _).mpr (.inr (.inr rfl))
+  · rw [Behavior.top_apply]; exact (TestingLogic.rawSemi_fixed_iff _).mpr (.inr (.inr rfl))
+
+private theorem semi_app_self (x : Completion) :
+    app (app SEMI x) (app SEMI x) = app SEMI x := by
+  approximate_completion
+  rename_i i
+  rcases TestingLogic.isSemi_rawSemi (i x).val with hx | hx | hx <;> rw [hx]
+  · exact Behavior.bot_apply _
+  · exact Behavior.identity_apply _
+  · exact Behavior.top_apply _
+
+theorem fixes_semi_qeq (c d : Completion) :
+    app SEMI (app (app QEQ c) d) = app (app QEQ c) d := by
+  rw [qeq_apply, ← qless_semi c d, ← qless_semi d c]
+  exact semi_app_semi _ _
+
+theorem qeq_code (c d : Completion) :
+    app (app QEQ c) d = app (app QEQ (app (embed CODE) c)) (app (embed CODE) d) := by
+  rw [qeq_apply, qeq_apply, qless_code_invar c d, qless_code_invar d c]
+
+theorem w_qeq : app W QEQ = embed TESTCODE := by
+  apply Completion.ext_app; intro x
+  rw [Completion.copy_apply, qeq_apply]
+  have hw : app (app QLESS x) x = app (embed TESTCODE) x := by
+    rw [← Completion.copy_apply, copy_qless]
+  rw [hw, ← semi_testcode x]
+  exact semi_app_self _
+
+theorem qeq_eq_id {a b : Completion} (ha : IsCode a) (hb : IsCode b)
+    (h : app (embed EVAL) a = app (embed EVAL) b) :
+    app (app QEQ a) b = I := by
+  rw [qeq_apply, qless_true ha.1 ha.2 hb.1 hb.2 h.le, qless_true hb.1 hb.2 ha.1 ha.2 h.ge,
+    Completion.identity_apply]
+
+theorem qeq_eq_bot_of_not_le {a b : Completion} (ha : IsCode a) (hb : IsCode b)
+    (h : ¬ app (embed EVAL) a ≤ app (embed EVAL) b) :
+    app (app QEQ a) b = BOT := by
+  rw [qeq_apply, qless_false ha.1 ha.2 hb.1 hb.2 h, Completion.bot_apply]
+
+theorem qeq_eq_bot_of_not_ge {a b : Completion} (ha : IsCode a) (hb : IsCode b)
+    (h : ¬ app (embed EVAL) b ≤ app (embed EVAL) a) :
+    app (app QEQ a) b = BOT := by
+  rw [qeq_apply, qless_false hb.1 hb.2 ha.1 ha.2 h]
+  by_cases hab : app (embed EVAL) a ≤ app (embed EVAL) b
+  · rw [qless_true ha.1 ha.2 hb.1 hb.2 hab, Completion.identity_apply]
+  · rw [qless_false ha.1 ha.2 hb.1 hb.2 hab, Completion.bot_apply]
+
+theorem qeq_symm {a b : Completion} (ha : IsCode a) (hb : IsCode b) :
+    app (app QEQ a) b = app (app QEQ b) a := by
+  by_cases hab : app (embed EVAL) a ≤ app (embed EVAL) b
+  · by_cases hba : app (embed EVAL) b ≤ app (embed EVAL) a
+    · have h := le_antisymm hab hba
+      rw [qeq_eq_id ha hb h, qeq_eq_id hb ha h.symm]
+    · rw [qeq_eq_bot_of_not_ge ha hb hba, qeq_eq_bot_of_not_le hb ha hba]
+  · rw [qeq_eq_bot_of_not_le ha hb hab, qeq_eq_bot_of_not_ge hb ha hab]
+
+theorem qeq_le_qless {a b : Completion} (ha : IsCode a) (hb : IsCode b) :
+    app (app QEQ a) b ≤ app (app QLESS a) b := by
+  by_cases hab : app (embed EVAL) a ≤ app (embed EVAL) b
+  · rw [qless_true ha.1 ha.2 hb.1 hb.2 hab]
+    by_cases hba : app (embed EVAL) b ≤ app (embed EVAL) a
+    · rw [qeq_eq_id ha hb (le_antisymm hab hba)]
+    · rw [qeq_eq_bot_of_not_ge ha hb hba]; exact Completion.embed_bot_le _
+  · rw [qeq_eq_bot_of_not_le ha hb hab]; exact Completion.embed_bot_le _
+
+/-! ## `CLOSEOF`: pure `SKJ` equivalence-class closure -/
+
+def closeOfInner : Behavior :=
+  lam3 (v2 ⋆ v0 ⋆ v1 ⋆ (cst (Algebra.denote .box) ⋆ v1))
+
+def closeOfStep : Behavior :=
+  lam3 (v1 ⋆ (cst closeOfInner ⋆ v2 ⋆ v0))
+
+/-- Pure `SKJ` equivalence-class closure parameterized by an equality delta `eq`:
+`λ eq s. s ⊔ ENUMCODE (λ d. s (λ c. eq c d (BOX d)))`. -/
+def CLOSEOF : Behavior :=
+  lam2 (cst (Algebra.denote .j) ⋆ v0 ⋆ (cst ENUMCODE ⋆ (cst closeOfStep ⋆ v1 ⋆ v0)))
+
+private theorem closeOfInner_apply (eq d c : Completion) :
+    app (app (app (embed closeOfInner) eq) d) c = app (app (app eq c) d) (app BOX d) := by
+  approximate_completion
+  unfold closeOfInner; beta
+
+private theorem closeOfStep_apply (eq s d : Completion) :
+    app (app (app (embed closeOfStep) eq) s) d =
+      app s (app (app (embed closeOfInner) eq) d) := by
+  approximate_completion
+  unfold closeOfStep; beta
+
+private theorem closeof_apply (eq s : Completion) :
+    app (app (embed CLOSEOF) eq) s =
+      s ⊔ app (embed ENUMCODE) (app (app (embed closeOfStep) eq) s) := by
+  approximate_completion
+  unfold CLOSEOF; beta
+
+theorem closed_closeof : Completed.Closed (embed CLOSEOF) :=
+  Completed.closed_embed CLOSEOF
+
+theorem id_le_closeof (eq : Completion) : I ≤ app (embed CLOSEOF) eq := by
+  apply Completion.le_of_app_le; intro s
+  rw [Completion.identity_apply, closeof_apply]
+  exact le_sup_left
+
+theorem closeof_bot (eq : Completion) : app (app (embed CLOSEOF) eq) BOT = BOT := by
+  rw [closeof_apply]
+  refine le_antisymm (sup_le le_rfl ?_) (Completion.embed_bot_le _)
+  refine (enumcode_le_iff _ BOT).mpr fun t => ?_
+  rw [closeOfStep_apply, Completion.bot_apply]
+
+theorem closeof_top (eq : Completion) : app (app (embed CLOSEOF) eq) TOP = TOP :=
+  le_antisymm (Completion.le_embed_top _)
+    (le_sup_left.trans_eq (closeof_apply eq TOP).symm)
+
+theorem closeof_sup (eq s t : Completion) :
+    app (app (embed CLOSEOF) eq) (s ⊔ t) =
+      app (app (embed CLOSEOF) eq) s ⊔ app (app (embed CLOSEOF) eq) t := by
+  have hstep : app (app (embed closeOfStep) eq) (s ⊔ t) =
+      app (app (embed closeOfStep) eq) s ⊔ app (app (embed closeOfStep) eq) t := by
+    apply Completion.ext_app; intro d
+    rw [closeOfStep_apply, Completion.sup_app, Completion.sup_app,
+      closeOfStep_apply, closeOfStep_apply]
+  rw [closeof_apply, closeof_apply, closeof_apply, hstep, additive_enumcode, sup_sup_sup_comm]
+
+theorem ci_le_closeof_of_eq {eq c d : Completion} (hd : IsCode d)
+    (h : app (app eq c) d = I) :
+    app BOX d ≤ app (app (embed CLOSEOF) eq) (app BOX c) := by
+  obtain ⟨td, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hd.1 hd.2
+  rw [closeof_apply]
+  refine le_trans ?_ le_sup_right
+  calc app BOX (embed td.code)
+      = app I (app BOX (embed td.code)) := (Completion.identity_apply _).symm
+    _ = app (app (app eq c) (embed td.code)) (app BOX (embed td.code)) := by rw [h]
+    _ = app (app (app (embed closeOfInner) eq) (embed td.code)) c :=
+          (closeOfInner_apply eq (embed td.code) c).symm
+    _ = app (app BOX c) (app (app (embed closeOfInner) eq) (embed td.code)) :=
+          (box_apply c _).symm
+    _ = app (app (app (embed closeOfStep) eq) (app BOX c)) (embed td.code) :=
+          (closeOfStep_apply eq (app BOX c) (embed td.code)).symm
+    _ ≤ app (embed ENUMCODE) (app (app (embed closeOfStep) eq) (app BOX c)) :=
+          (enumcode_le_iff _ _).mp le_rfl td
+
+/-! ## `CLOSE`: concrete `SKJO` quoting comonad -/
+
+/-- Concrete `SKJO` quoting comonad: `CLOSEOF QEQ`. -/
+def CLOSE : Completion := app (embed CLOSEOF) QEQ
+
+theorem close_def : CLOSE = app (embed CLOSEOF) QEQ := rfl
+
+theorem closed_close : Completed.Closed CLOSE :=
+  Completed.closed_app closed_closeof closed_qeq
+
+theorem id_le_close : I ≤ CLOSE := id_le_closeof QEQ
+
+theorem close_bot : app CLOSE BOT = BOT := closeof_bot QEQ
+
+theorem close_top : app CLOSE TOP = TOP := closeof_top QEQ
+
+theorem close_sup (s t : Completion) :
+    app CLOSE (s ⊔ t) = app CLOSE s ⊔ app CLOSE t := closeof_sup QEQ s t
+
+theorem close_enumcode : app CLOSE (embed ENUMCODE) = embed ENUMCODE := by
+  refine le_antisymm ?_ ?_
+  · rw [close_def, closeof_apply]
+    refine sup_le le_rfl ?_
+    refine (enumcode_le_iff _ _).mpr fun td => ?_
+    rw [closeOfStep_apply]
+    refine (enumcode_le_iff _ _).mpr fun tc => ?_
+    rw [closeOfInner_apply]
+    have hle : app (app QEQ (embed tc.code)) (embed td.code) ≤ I :=
+      (qeq_le_qless (isCode_val tc) (isCode_val td)).trans
+        (qless_le_identity (isCode_val tc).2 (isCode_val td).2)
+    calc app (app (app QEQ (embed tc.code)) (embed td.code)) (app BOX (embed td.code))
+        ≤ app I (app BOX (embed td.code)) := Completion.app_mono hle le_rfl
+      _ = app BOX (embed td.code) := Completion.identity_apply _
+      _ ≤ embed ENUMCODE := ci_le_enumcode (isCode_val td)
+  · calc embed ENUMCODE = app I (embed ENUMCODE) := (Completion.identity_apply _).symm
+      _ ≤ app CLOSE (embed ENUMCODE) := Completion.app_mono id_le_close le_rfl
+
+private theorem close_ci_le_iff {a : Completion} (ha : IsCode a) (z : Completion) :
+    app CLOSE (app BOX a) ≤ z ↔
+      ∀ td : HuffmanCode.CodeTerm codeShape,
+        app (embed EVAL) a = app (embed EVAL) (embed td.code) →
+        app BOX (embed td.code) ≤ z := by
+  constructor
+  · intro h td heq
+    exact (ci_le_closeof_of_eq (isCode_val td) (qeq_eq_id ha (isCode_val td) heq)).trans h
+  · intro h
+    obtain ⟨ta, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR ha.1 ha.2
+    rw [close_def, closeof_apply]
+    refine sup_le (h ta rfl) ?_
+    refine (enumcode_le_iff _ z).mpr fun td => ?_
+    rw [closeOfStep_apply, box_apply, closeOfInner_apply]
+    by_cases h1 : app (embed EVAL) (embed ta.code) ≤ app (embed EVAL) (embed td.code)
+    · by_cases h2 : app (embed EVAL) (embed td.code) ≤ app (embed EVAL) (embed ta.code)
+      · have heq := le_antisymm h1 h2
+        rw [qeq_eq_id ha (isCode_val td) heq, Completion.identity_apply]
+        exact h td heq
+      · rw [qeq_eq_bot_of_not_ge ha (isCode_val td) h2, Completion.bot_apply]
+        exact Completion.embed_bot_le _
+    · rw [qeq_eq_bot_of_not_le ha (isCode_val td) h1, Completion.bot_apply]
+      exact Completion.embed_bot_le _
+
+private theorem close_ci_eq_iSup {a : Completion} (ha : IsCode a) :
+    app CLOSE (app BOX a) =
+      ⨆ td : HuffmanCode.CodeTerm codeShape,
+        ⨆ _ : app (embed EVAL) a = app (embed EVAL) (embed td.code),
+          app BOX (embed td.code) := by
+  refine le_antisymm ?_ ?_
+  · refine (close_ci_le_iff ha _).mpr fun td heq => ?_
+    exact le_iSup_of_le td (le_iSup_of_le heq le_rfl)
+  · exact iSup_le fun td => iSup_le fun heq =>
+      ci_le_closeof_of_eq (isCode_val td) (qeq_eq_id ha (isCode_val td) heq)
+
+theorem close_ci_eval {a : Completion} (ha : IsCode a) :
+    app (app CLOSE (app BOX a)) (embed EVAL) = app (embed EVAL) a := by
+  refine le_antisymm ?_ ?_
+  · rw [close_ci_eq_iSup ha, app_iSup_left]
+    refine iSup_le fun td => ?_
+    rw [app_iSup_left]
+    refine iSup_le fun heq => ?_
+    rw [box_apply, heq]
+  · calc app (embed EVAL) a = app (app BOX a) (embed EVAL) := (box_apply a _).symm
+      _ = app (app I (app BOX a)) (embed EVAL) := by rw [Completion.identity_apply]
+      _ ≤ app (app CLOSE (app BOX a)) (embed EVAL) :=
+            Completion.app_mono (Completion.app_mono id_le_close le_rfl) le_rfl
+
+theorem close_ci_testcode {a : Completion} (ha : IsCode a) :
+    app (app CLOSE (app BOX a)) (embed TESTCODE) = I := by
+  refine le_antisymm ?_ ?_
+  · rw [close_ci_eq_iSup ha, app_iSup_left]
+    refine iSup_le fun td => ?_
+    rw [app_iSup_left]
+    refine iSup_le fun _ => ?_
+    rw [box_apply, (isCode_val td).2]
+  · calc I = app (embed TESTCODE) a := ha.2.symm
+      _ = app (app BOX a) (embed TESTCODE) := (box_apply a _).symm
+      _ = app (app I (app BOX a)) (embed TESTCODE) := by rw [Completion.identity_apply]
+      _ ≤ app (app CLOSE (app BOX a)) (embed TESTCODE) :=
+            Completion.app_mono (Completion.app_mono id_le_close le_rfl) le_rfl
+
+theorem close_ci_idempotent {a : Completion} (ha : IsCode a) :
+    app CLOSE (app CLOSE (app BOX a)) = app CLOSE (app BOX a) := by
+  refine le_antisymm ?_ ?_
+  · conv_lhs => enter [1]; rw [close_def]
+    rw [closeof_apply]
+    refine sup_le le_rfl ?_
+    refine (enumcode_le_iff _ _).mpr fun td => ?_
+    rw [closeOfStep_apply, close_ci_eq_iSup ha, app_iSup_left]
+    refine iSup_le fun tc => ?_
+    rw [app_iSup_left]
+    refine iSup_le fun heq_ac => ?_
+    rw [box_apply, closeOfInner_apply]
+    by_cases h1 : app (embed EVAL) (embed tc.code) ≤ app (embed EVAL) (embed td.code)
+    · by_cases h2 : app (embed EVAL) (embed td.code) ≤ app (embed EVAL) (embed tc.code)
+      · have heq_cd := le_antisymm h1 h2
+        rw [qeq_eq_id (isCode_val tc) (isCode_val td) heq_cd, Completion.identity_apply]
+        exact le_iSup_of_le td (le_iSup_of_le (heq_ac.trans heq_cd) le_rfl)
+      · rw [qeq_eq_bot_of_not_ge (isCode_val tc) (isCode_val td) h2, Completion.bot_apply]
+        exact Completion.embed_bot_le _
+    · rw [qeq_eq_bot_of_not_le (isCode_val tc) (isCode_val td) h1, Completion.bot_apply]
+      exact Completion.embed_bot_le _
+  · calc app CLOSE (app BOX a) = app I (app CLOSE (app BOX a)) := (Completion.identity_apply _).symm
+      _ ≤ app CLOSE (app CLOSE (app BOX a)) := Completion.app_mono id_le_close le_rfl
+
+theorem close_ci_eq {a b : Completion} (ha : IsCode a) (hb : IsCode b)
+    (h : app (embed EVAL) a = app (embed EVAL) b) :
+    app CLOSE (app BOX a) = app CLOSE (app BOX b) := by
+  refine le_antisymm ?_ ?_
+  · exact (close_ci_le_iff ha _).mpr fun td htd =>
+      ci_le_closeof_of_eq (isCode_val td) (qeq_eq_id hb (isCode_val td) (h.symm.trans htd))
+  · exact (close_ci_le_iff hb _).mpr fun td htd =>
+      ci_le_closeof_of_eq (isCode_val td) (qeq_eq_id ha (isCode_val td) (h.trans htd))
+
+theorem not_close_ci_le {a b : Completion} (ha : IsCode a) (hb : IsCode b)
+    (h : ¬ app (embed EVAL) a ≤ app (embed EVAL) b) :
+    ¬ app CLOSE (app BOX a) ≤ app CLOSE (app BOX b) := by
+  intro hle
+  apply h
+  rw [← close_ci_eval ha, ← close_ci_eval hb]
+  exact Completion.app_mono hle le_rfl
+
+/-! ## `CAPP`: concrete `SKJO` comonadic application -/
+
+/-- Concrete `SKJO` comonadic application: `λ s t. CLOSE (SAPP s t)`. -/
+def CAPP : Completion :=
+  comp (app B CLOSE) (embed SAPP)
+
+theorem capp_def : CAPP = comp (app B CLOSE) (embed SAPP) := rfl
+
+theorem capp_apply (s t : Completion) :
+    app (app CAPP s) t = app CLOSE (app (app (embed SAPP) s) t) := by
+  rw [capp_def, Completion.comp_apply, b_apply]
+
+theorem closed_capp : Completed.Closed CAPP :=
+  Completed.closed_app
+    (Completed.closed_app (Completed.closed_embed _)
+      (Completed.closed_app (Completed.closed_embed _) closed_close))
+    closed_sapp
+
+theorem capp_bot : app CAPP BOT = BOT := by
+  apply Completion.ext_app; intro t
+  rw [capp_apply, sapp_bot, Completion.bot_apply, close_bot]
+
+theorem capp_top : app CAPP TOP = TOP := by
+  apply Completion.ext_app; intro t
+  rw [capp_apply, sapp_top, Completion.top_apply, close_top]
+
+theorem capp_sup_left (s1 s2 : Completion) :
+    app CAPP (s1 ⊔ s2) = app CAPP s1 ⊔ app CAPP s2 := by
+  apply Completion.ext_app; intro t
+  rw [capp_apply, sapp_sup_left, Completion.sup_app, close_sup, Completion.sup_app,
+    capp_apply, capp_apply]
+
+theorem sapp_le_capp : embed SAPP ≤ CAPP := by
+  apply Completion.le_of_app_le; intro s
+  apply Completion.le_of_app_le; intro t
+  rw [capp_apply]
+  calc app (app (embed SAPP) s) t = app I (app (app (embed SAPP) s) t) :=
+        (Completion.identity_apply _).symm
+    _ ≤ app CLOSE (app (app (embed SAPP) s) t) :=
+        Completion.app_mono id_le_close le_rfl
+
+theorem capp_enumcode :
+    app (app CAPP (embed ENUMCODE)) (embed ENUMCODE) = embed ENUMCODE := by
+  refine le_antisymm ?_ ?_
+  · rw [capp_apply]
+    exact (Completion.app_mono le_rfl sapp_enumcode_le).trans close_enumcode.le
+  · apply Completion.le_of_app_le; intro f
+    refine (enumcode_le_iff f _).mpr fun t => ?_
+    have hi : IsCode (app INR I) := isCode_inr_subLiteral rfl
+    have ht : IsCode (embed t.code) := isCode_val t
+    have hq : IsCode (app (app (embed QAPP) (app INR I)) (embed t.code)) := isCode_qapp hi ht
+    have heval : app (embed EVAL) (app (app (embed QAPP) (app INR I)) (embed t.code)) =
+        app (embed EVAL) (embed t.code) := by
+      rw [eval_qapp, eval_inr_literal, Completion.identity_apply]
+    have hbox_le : app BOX (embed t.code) ≤ app (app CAPP (embed ENUMCODE)) (embed ENUMCODE) := by
+      calc app BOX (embed t.code)
+          ≤ app CLOSE (app BOX (app (app (embed QAPP) (app INR I)) (embed t.code))) :=
+            ci_le_closeof_of_eq ht (qeq_eq_id hq ht heval)
+        _ = app CLOSE (app (app (embed SAPP) (app BOX (app INR I))) (app BOX (embed t.code))) := by
+            rw [sapp_ci_ci]
+        _ ≤ app CLOSE (app (app (embed SAPP) (embed ENUMCODE)) (embed ENUMCODE)) :=
+            Completion.app_mono le_rfl (Completion.app_mono
+              (Completion.app_mono le_rfl (ci_le_enumcode hi)) (ci_le_enumcode ht))
+        _ = app (app CAPP (embed ENUMCODE)) (embed ENUMCODE) := (capp_apply _ _).symm
+    calc app f (embed t.code) = app (app BOX (embed t.code)) f := (box_apply _ _).symm
+      _ ≤ app (app (app CAPP (embed ENUMCODE)) (embed ENUMCODE)) f :=
+            Completion.app_mono hbox_le le_rfl
+
+theorem capp_close_ci {a b : Completion} (ha : IsCode a) (hb : IsCode b) :
+    app (app CAPP (app CLOSE (app BOX a))) (app CLOSE (app BOX b)) =
+      app CLOSE (app BOX (app (app (embed QAPP) a) b)) := by
+  have hab : IsCode (app (app (embed QAPP) a) b) := isCode_qapp ha hb
+  refine le_antisymm ?_ ?_
+  · rw [capp_apply, ← close_ci_idempotent hab]
+    refine Completion.app_mono le_rfl ?_
+    apply Completion.le_of_app_le; intro f
+    rw [sapp_apply, close_ci_eq_iSup ha, app_iSup_left]
+    refine iSup_le fun ta => ?_
+    rw [app_iSup_left]
+    refine iSup_le fun hta => ?_
+    rw [box_apply, Completion.comp_apply, Completion.comp_apply, close_ci_eq_iSup hb, app_iSup_left]
+    refine iSup_le fun tb => ?_
+    rw [app_iSup_left]
+    refine iSup_le fun htb => ?_
+    rw [box_apply, b_apply]
+    have hq : IsCode (app (app (embed QAPP) (embed ta.code)) (embed tb.code)) :=
+      isCode_qapp (isCode_val ta) (isCode_val tb)
+    have heq : app (embed EVAL) (app (app (embed QAPP) a) b) =
+        app (embed EVAL) (app (app (embed QAPP) (embed ta.code)) (embed tb.code)) := by
+      rw [eval_qapp, eval_qapp, hta, htb]
+    have hbox : app BOX (app (app (embed QAPP) (embed ta.code)) (embed tb.code)) ≤
+        app CLOSE (app BOX (app (app (embed QAPP) a) b)) :=
+      ci_le_closeof_of_eq hq (qeq_eq_id hab hq heq)
+    calc app f (app (app (embed QAPP) (embed ta.code)) (embed tb.code))
+        = app (app BOX (app (app (embed QAPP) (embed ta.code)) (embed tb.code))) f :=
+            (box_apply _ _).symm
+      _ ≤ app (app CLOSE (app BOX (app (app (embed QAPP) a) b))) f :=
+            Completion.app_mono hbox le_rfl
+  · rw [capp_apply]
+    refine Completion.app_mono le_rfl ?_
+    rw [← sapp_ci_ci a b]
+    have ha_le : app BOX a ≤ app CLOSE (app BOX a) := by
+      calc app BOX a = app I (app BOX a) := (Completion.identity_apply _).symm
+        _ ≤ app CLOSE (app BOX a) := Completion.app_mono id_le_close le_rfl
+    have hb_le : app BOX b ≤ app CLOSE (app BOX b) := by
+      calc app BOX b = app I (app BOX b) := (Completion.identity_apply _).symm
+        _ ≤ app CLOSE (app BOX b) := Completion.app_mono id_le_close le_rfl
+    exact Completion.app_mono (Completion.app_mono le_rfl ha_le) hb_le
+
+end Hstar.Pomagma.CompletedQuotient

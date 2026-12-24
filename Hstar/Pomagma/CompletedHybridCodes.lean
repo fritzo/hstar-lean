@@ -52,6 +52,7 @@ abbrev QWIN : Completion := CompletedHuffmanGame.QWIN codeShape
 abbrev TESTWIN : Completion := CompletedHuffmanGame.TESTWIN codeShape
 abbrev CODE : Behavior := HuffmanCode.CODE codeShape
 abbrev CODES : Behavior := HuffmanCode.CODES codeShape
+abbrev ENUMCODE : Behavior := HuffmanCode.enumCode codeShape
 abbrev NORMALS : Behavior :=
   Hstar.Oracle.BohmSeparation.basisJoin Hstar.Oracle.BohmSeparation.ikfLiteralBasis
 abbrev TESTCODE : Behavior := HuffmanCode.TESTCODE codeShape
@@ -2201,5 +2202,105 @@ theorem testwin_qjoin {x y : Completion}
   rw [Completion.app_embed, Completion.app_embed, qjoin_pure]
   exact CompletedHuffmanGame.testwin_join_val codeShapeL codeShapeR t u (valQJoin t u)
     (Behavior.j_apply t.denote u.denote)
+
+/-! ## `ENUMCODE` completed laws -/
+
+theorem closed_enumcode : Completed.Closed (embed ENUMCODE) :=
+  Completed.closed_embed ENUMCODE
+
+theorem enumcode_le_iff (f z : Completion) :
+    app (embed ENUMCODE) f ≤ z ↔ ∀ t : HuffmanCode.CodeTerm codeShape, app f (embed t.code) ≤ z := by
+  constructor
+  · intro h t
+    rw [Completion.app_left]
+    refine iSup_le fun b => ?_
+    have hb : embed (Behavior.app ENUMCODE b.val) ≤ z :=
+      (Completion.embed_app_le le_rfl b.property).trans h
+    exact (HuffmanCode.enum_le codeShape b.val z).mp hb t
+  · intro h
+    rw [Completion.app_right]
+    refine iSup_le fun b => ?_
+    exact (HuffmanCode.enum_le codeShape b.val z).mpr fun t =>
+      (Completion.embed_app_le b.property le_rfl).trans (h t)
+
+theorem additive_enumcode : Completed.additive (embed ENUMCODE) := by
+  intro f g
+  refine le_antisymm ?_ (sup_le (Completion.app_mono le_rfl le_sup_left)
+    (Completion.app_mono le_rfl le_sup_right))
+  refine (enumcode_le_iff (f ⊔ g) _).mpr fun t => ?_
+  rw [Completion.sup_app]
+  exact sup_le_sup ((enumcode_le_iff f _).mp le_rfl t) ((enumcode_le_iff g _).mp le_rfl t)
+
+theorem enumcode_bot : app (embed ENUMCODE) BOT = BOT :=
+  le_antisymm ((enumcode_le_iff BOT BOT).mpr fun _ => by rw [Completion.bot_apply])
+    (Completion.embed_bot_le _)
+
+theorem enumcode_top : app (embed ENUMCODE) TOP = TOP :=
+  le_antisymm (Completion.le_embed_top _) <|
+    calc TOP = app TOP (embed valQBot.code) := (Completion.top_apply _).symm
+      _ ≤ app (embed ENUMCODE) TOP := (enumcode_le_iff TOP _).mp le_rfl valQBot
+
+theorem enumcode_id_le_codes : app (embed ENUMCODE) I ≤ embed CODES :=
+  (enumcode_le_iff I (embed CODES)).mpr fun t => by
+    rw [Completion.identity_apply, Completion.embed_le_iff]
+    exact HuffmanCode.val_code_le_CODES t
+
+theorem enumcode_code : app (embed ENUMCODE) (embed CODE) = app (embed ENUMCODE) I := by
+  refine le_antisymm ?_ ?_
+  · refine (enumcode_le_iff (embed CODE) _).mpr fun t => ?_
+    have hct : app (embed CODE) (embed t.code) = embed t.code :=
+      CompletedHuffmanGame.code_val codeShapeL codeShapeR t
+    rw [hct]
+    exact (Completion.identity_apply (embed t.code)).symm.trans_le
+      ((enumcode_le_iff I _).mp le_rfl t)
+  · refine (enumcode_le_iff I _).mpr fun t => ?_
+    have hct : app (embed CODE) (embed t.code) = embed t.code :=
+      CompletedHuffmanGame.code_val codeShapeL codeShapeR t
+    rw [Completion.identity_apply, ← hct]
+    exact (enumcode_le_iff (embed CODE) _).mp le_rfl t
+
+theorem enumcode_code_le_codes : app (embed ENUMCODE) (embed CODE) ≤ embed CODES :=
+  enumcode_code.le.trans enumcode_id_le_codes
+
+theorem enumcode_testcode : app (embed ENUMCODE) (embed TESTCODE) = I := by
+  refine le_antisymm ?_ ?_
+  · exact (enumcode_le_iff (embed TESTCODE) I).mpr fun t =>
+      (CompletedHuffmanGame.testcode_val codeShapeL codeShapeR t).le
+  · calc I = app (embed TESTCODE) (embed valQBot.code) :=
+          (CompletedHuffmanGame.testcode_val codeShapeL codeShapeR valQBot).symm
+      _ ≤ app (embed ENUMCODE) (embed TESTCODE) :=
+          (enumcode_le_iff (embed TESTCODE) _).mp le_rfl valQBot
+
+theorem enumcode_eval : app (embed ENUMCODE) (embed EVAL) = TOP :=
+  le_antisymm (Completion.le_embed_top _) <|
+    calc TOP = app (embed EVAL) (embed valQTop.code) :=
+          (CompletedHuffmanGame.eval_val codeShapeL codeShapeR valQTop).symm
+      _ ≤ app (embed ENUMCODE) (embed EVAL) :=
+          (enumcode_le_iff (embed EVAL) _).mp le_rfl valQTop
+
+theorem enumcode_k_apply (x : Completion) : app (embed ENUMCODE) (app K x) = x := by
+  refine le_antisymm ?_ ?_
+  · exact (enumcode_le_iff (app K x) x).mpr fun _ => by rw [Completion.k_apply]
+  · calc x = app (app K x) (embed valQBot.code) := (Completion.k_apply x _).symm
+      _ ≤ app (embed ENUMCODE) (app K x) := (enumcode_le_iff (app K x) _).mp le_rfl valQBot
+
+theorem comp_enumcode_k : comp (embed ENUMCODE) K = I := by
+  apply Completion.ext_app; intro x
+  rw [Completion.comp_apply, Completion.identity_apply, enumcode_k_apply]
+
+theorem not_top_le_enumcode : ¬ TOP ≤ embed ENUMCODE := by
+  intro h
+  have hb := Completion.app_mono h (le_refl BOT)
+  rw [Completion.top_apply, enumcode_bot] at hb
+  exact Completed.not_top_bot hb
+
+theorem ci_le_enumcode {c : Completion} (hc : IsCode c) : app BOX c ≤ embed ENUMCODE := by
+  obtain ⟨t, rfl⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR hc.1 hc.2
+  apply Completion.le_of_app_le; intro f
+  have hbox : app (app BOX (embed t.code)) f = app f (embed t.code) := by
+    approximate_completion
+    exact Behavior.box_apply _ _
+  rw [hbox]
+  exact (enumcode_le_iff f _).mp le_rfl t
 
 end Hstar.Pomagma.CompletedHybridCodes
