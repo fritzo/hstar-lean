@@ -1,5 +1,6 @@
 module
 
+public import Hstar.A.CompletedPairs
 public import Hstar.ExprQuotient
 public import Hstar.Pomagma.Completed
 import Hstar.Oracle.CompletedLimits
@@ -12,7 +13,7 @@ import Hstar.Oracle.Semi
 
 Instantiates `Hstar.ExprQuotient` with a concrete semantic equivalence relation
 `exprRel` and boolean-probe preorder `exprLe` on finite Scott trees, providing
-completed-order constants (`LAPP`, `EVALCLASS`, `PROPCLASS`, combinator and
+completed-order constants (`LAPP`, `LEVAL`, `LPROP`, `LTEST`, combinator and
 quotient atoms), closedness (`Completed.Closed`), and extensional equational
 and order laws.
 -/
@@ -60,7 +61,7 @@ def tC : ExprTree := atomTree 4
 def tTrue : ExprTree := atomTree 5
 def tFalse : ExprTree := atomTree 6
 def tLQuot : ExprTree := atomTree 7
-def tLQMk : ExprTree := atomTree 8
+def tLQMake : ExprTree := atomTree 8
 def tLQLift : ExprTree := atomTree 9
 def tLChoice : ExprTree := atomTree 10
 
@@ -114,7 +115,7 @@ theorem exprSem_tC : exprSem tC = Completion.embed (Algebra.denote .c) := rfl
 theorem exprSem_tTrue : exprSem tTrue = Completion.embed (Algebra.denote .k) := rfl
 theorem exprSem_tFalse : exprSem tFalse = Completion.embed Behavior.falseSelector := rfl
 theorem exprSem_tLQuot : exprSem tLQuot = Completion.embed (Algebra.denote .k) := rfl
-theorem exprSem_tLQMk : exprSem tLQMk = Completion.embed (Algebra.denote .identity) := rfl
+theorem exprSem_tLQMake : exprSem tLQMake = Completion.embed (Algebra.denote .identity) := rfl
 theorem exprSem_tLQLift : exprSem tLQLift = Completion.embed (Algebra.denote .identity) := rfl
 theorem exprSem_tLChoice : exprSem tLChoice = Completion.embed (Algebra.denote .identity) := rfl
 
@@ -147,11 +148,14 @@ theorem exprLe_trans {a b c : ExprTree} (hab : exprLe a b) (hbc : exprLe b c) : 
 def LAPP : Completion :=
   evalClass fun f => evalClass fun x => classOf exprRel (exprApp f x)
 
-def EVALCLASS : Completion :=
+def LEVAL : Completion :=
   evalClass exprSem
 
-def PROPCLASS : Completion :=
+def LPROP : Completion :=
   evalClass (propClassOf exprLe)
+
+def LTEST : Completion :=
+  evalClass fun _ => Completion.embed (Algebra.denote .identity)
 
 def LI : Completion := classOf exprRel tI
 def LK : Completion := classOf exprRel tK
@@ -161,7 +165,7 @@ def LC : Completion := classOf exprRel tC
 def LTRUE : Completion := classOf exprRel tTrue
 def LFALSE : Completion := classOf exprRel tFalse
 def LQUOT : Completion := classOf exprRel tLQuot
-def LQMK : Completion := classOf exprRel tLQMk
+def LQMAKE : Completion := classOf exprRel tLQMake
 def LQLIFT : Completion := classOf exprRel tLQLift
 def LCHOICE : Completion := classOf exprRel tLChoice
 
@@ -173,7 +177,93 @@ def IsClass (x : Completion) : Prop :=
 def IsComp (x : Completion) : Prop :=
   ∃ t : ExprTree, x = classOf exprRel t
 
-/-! ## Core application, evaluation, and proposition laws -/
+/-- Completed join of a set of finite Scott-tree denotations. -/
+def IsTreeJoin (x : Completion) : Prop :=
+  ∃ S : Set ExprTree, x = ⨆ t ∈ S, denote t
+
+/-! ## General `evalClass` laws -/
+
+private theorem embed_bot_eq : Completion.embed (⊥ : Behavior) = (⊥ : Completion) :=
+  le_antisymm (Completion.embed_bot_le ⊥) _root_.bot_le
+
+private theorem embed_top_eq :
+    Completion.embed (Top.top : Behavior) = (Top.top : Completion) :=
+  le_antisymm _root_.le_top (Completion.le_embed_top (Top.top : Completion))
+
+theorem evalClass_denote (F : ExprTree → Completion) (t : ExprTree) :
+    Completion.app (evalClass F) (denote t) = F t := by
+  apply le_antisymm
+  · rw [evalClass, app_iSup_left]
+    refine iSup_le fun s => ?_
+    by_cases h : t = s
+    · subst h
+      rw [guard_self]
+    · rw [guard_ne h]
+      exact _root_.bot_le
+  · calc
+      F t = Completion.app (guard t (F t)) (denote t) := (guard_self t (F t)).symm
+      _ ≤ Completion.app (evalClass F) (denote t) :=
+        Completion.app_mono (le_iSup (fun s => guard s (F s)) t) le_rfl
+
+theorem evalClass_iSup (F : ExprTree → Completion) {ι : Sort*} (X : ι → Completion) :
+    Completion.app (evalClass F) (⨆ i, X i) = ⨆ i, Completion.app (evalClass F) (X i) := by
+  rw [evalClass, app_iSup_left]
+  simp_rw [guard_iSup]
+  rw [iSup_comm]
+  exact iSup_congr fun i => (app_iSup_left _ _).symm
+
+theorem evalClass_biSup_denote (F : ExprTree → Completion) (S : Set ExprTree) :
+    Completion.app (evalClass F) (⨆ t ∈ S, denote t) = ⨆ t ∈ S, F t := by
+  simp only [evalClass_iSup, evalClass_denote]
+
+theorem additive_evalClass (F : ExprTree → Completion) : Completed.additive (evalClass F) := by
+  intro x y
+  have hsup : x ⊔ y = ⨆ b : Bool, cond b x y := by
+    rw [iSup_bool_eq]
+    rfl
+  rw [hsup, evalClass_iSup, iSup_bool_eq]
+  rfl
+
+theorem evalClass_bot (F : ExprTree → Completion) :
+    Completion.app (evalClass F) ⊥ = ⊥ := by
+  have h := evalClass_iSup F (fun i : Empty => Empty.elim i)
+  simpa only [iSup_of_empty] using h
+
+private theorem matchTerm_leaf_apply_completion (x : Completion) :
+    Completion.app (Completion.embed (Algebra.denote (matchTerm .leaf))) x =
+      Completion.app (Completion.app x (Completion.embed (Algebra.denote .identity))) ⊥ := by
+  rw [← embed_bot_eq]
+  approximate_completion
+  change Algebra.app (Algebra.denote (matchTerm .leaf)) _ = _
+  simp only [matchTerm, Algebra.denote_close, Algebra.abstract_apply,
+    Algebra.eval, Algebra.extend, Behavior.denote_bottom]
+  rfl
+
+private theorem matchTerm_node_apply_completion (a b : ExprTree) (x : Completion) :
+    Completion.app (Completion.embed (Algebra.denote (matchTerm (.node a b)))) x =
+      Completion.app (Completion.app x ⊥)
+        (Completion.embed (Algebra.denote (matchNodeTerm (matchTerm a) (matchTerm b)))) := by
+  rw [← embed_bot_eq]
+  approximate_completion
+  change Algebra.app (Algebra.denote (matchTerm (.node a b))) _ = _
+  simp only [matchTerm, Algebra.denote_close, Algebra.abstract_apply,
+    Algebra.eval, Algebra.extend, Behavior.denote_bottom]
+  rfl
+
+theorem evalClass_top (F : ExprTree → Completion) :
+    Completion.app (evalClass F) (Top.top : Completion) = (Top.top : Completion) := by
+  refine le_antisymm _root_.le_top ?_
+  have hleaf : Completion.app (guard .leaf (F .leaf)) (Top.top : Completion) =
+      (Top.top : Completion) := by
+    rw [guard_apply, matchTerm_leaf_apply_completion, ← embed_top_eq,
+      Completion.top_apply, Completion.top_apply, Completion.top_apply]
+  calc
+    (Top.top : Completion) = Completion.app (guard .leaf (F .leaf)) (Top.top : Completion) :=
+      hleaf.symm
+    _ ≤ Completion.app (evalClass F) (Top.top : Completion) :=
+      Completion.app_mono (le_iSup (fun s => guard s (F s)) .leaf) le_rfl
+
+/-! ## Core application, evaluation, proposition, and test laws -/
 
 theorem lapp_classOf (f x : ExprTree) :
     Completion.app (Completion.app LAPP (classOf exprRel f)) (classOf exprRel x) =
@@ -191,16 +281,46 @@ theorem lapp_classOf (f x : ExprTree) :
     exact (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr (exprRel_equiv.refl f) hx)
   rw [LAPP, evalClass_apply exprRel_equiv hout f, evalClass_apply exprRel_equiv hin x]
 
-theorem evalClass_classOf (t : ExprTree) :
-    Completion.app EVALCLASS (classOf exprRel t) = exprSem t :=
+theorem leval_classOf (t : ExprTree) :
+    Completion.app LEVAL (classOf exprRel t) = exprSem t :=
   evalClass_apply exprRel_equiv (fun _ _ h => h) t
 
-theorem propClass_classOf (t : ExprTree) :
-    Completion.app PROPCLASS (classOf exprRel t) = propClassOf exprLe t := by
+theorem lprop_classOf (t : ExprTree) :
+    Completion.app LPROP (classOf exprRel t) = propClassOf exprLe t := by
   refine evalClass_apply exprRel_equiv (fun a b hab => ?_) t
   unfold exprRel at hab
   unfold propClassOf exprLe
   simp only [hab]
+
+theorem ltest_classOf (t : ExprTree) :
+    Completion.app LTEST (classOf exprRel t) = Completion.embed (Algebra.denote .identity) :=
+  evalClass_apply exprRel_equiv (fun _ _ _ => rfl) t
+
+theorem isClass_ltest (x : Completion) (hx : IsClass x) :
+    Completion.app LTEST x = Completion.embed (Algebra.denote .identity) := by
+  obtain ⟨t, rfl⟩ := hx
+  exact ltest_classOf t
+
+theorem ltest_bot : Completion.app LTEST ⊥ = ⊥ := evalClass_bot _
+theorem ltest_top : Completion.app LTEST (Top.top : Completion) = (Top.top : Completion) :=
+  evalClass_top _
+
+theorem leval_bot : Completion.app LEVAL ⊥ = ⊥ := evalClass_bot _
+theorem leval_top : Completion.app LEVAL (Top.top : Completion) = (Top.top : Completion) :=
+  evalClass_top _
+
+theorem lprop_bot : Completion.app LPROP ⊥ = ⊥ := evalClass_bot _
+theorem lprop_top : Completion.app LPROP (Top.top : Completion) = (Top.top : Completion) :=
+  evalClass_top _
+
+theorem lapp_bot : Completion.app LAPP ⊥ = ⊥ := evalClass_bot _
+theorem lapp_top : Completion.app LAPP (Top.top : Completion) = (Top.top : Completion) :=
+  evalClass_top _
+
+theorem additive_LTEST : Completed.additive LTEST := additive_evalClass _
+theorem additive_LEVAL : Completed.additive LEVAL := additive_evalClass _
+theorem additive_LPROP : Completed.additive LPROP := additive_evalClass _
+theorem additive_LAPP : Completed.additive LAPP := additive_evalClass _
 
 theorem isComp_imp_isClass {x : Completion} (hx : IsComp x) : IsClass x := hx
 
@@ -222,7 +342,7 @@ theorem isClass_LC : IsClass LC := ⟨tC, rfl⟩
 theorem isClass_LTRUE : IsClass LTRUE := ⟨tTrue, rfl⟩
 theorem isClass_LFALSE : IsClass LFALSE := ⟨tFalse, rfl⟩
 theorem isClass_LQUOT : IsClass LQUOT := ⟨tLQuot, rfl⟩
-theorem isClass_LQMK : IsClass LQMK := ⟨tLQMk, rfl⟩
+theorem isClass_LQMAKE : IsClass LQMAKE := ⟨tLQMake, rfl⟩
 theorem isClass_LQLIFT : IsClass LQLIFT := ⟨tLQLift, rfl⟩
 theorem isClass_LCHOICE : IsClass LCHOICE := ⟨tLChoice, rfl⟩
 
@@ -234,6 +354,137 @@ theorem isComp_LC : IsComp LC := ⟨tC, rfl⟩
 theorem isComp_LTRUE : IsComp LTRUE := ⟨tTrue, rfl⟩
 theorem isComp_LFALSE : IsComp LFALSE := ⟨tFalse, rfl⟩
 
+/-! ## Tree-join closure and generalized laws -/
+
+theorem isTreeJoin_bot : IsTreeJoin ⊥ :=
+  ⟨∅, by simp⟩
+
+theorem isTreeJoin_denote (t : ExprTree) : IsTreeJoin (denote t) :=
+  ⟨{t}, by simp⟩
+
+theorem isClass_imp_isTreeJoin {x : Completion} (hx : IsClass x) : IsTreeJoin x := by
+  obtain ⟨t, rfl⟩ := hx
+  exact ⟨{t' | exprRel t t'}, rfl⟩
+
+theorem isTreeJoin_sup {x y : Completion} (hx : IsTreeJoin x) (hy : IsTreeJoin y) :
+    IsTreeJoin (x ⊔ y) := by
+  obtain ⟨Sx, rfl⟩ := hx
+  obtain ⟨Sy, rfl⟩ := hy
+  refine ⟨Sx ∪ Sy, ?_⟩
+  rw [iSup_union]
+
+theorem isTreeJoin_iSup {ι : Sort*} {X : ι → Completion} (hX : ∀ i, IsTreeJoin (X i)) :
+    IsTreeJoin (⨆ i, X i) := by
+  choose S hS using hX
+  refine ⟨⋃ i, S i, ?_⟩
+  simp_rw [hS]
+  apply le_antisymm
+  · exact iSup_le fun i => iSup₂_le fun t ht => le_biSup denote (Set.mem_iUnion.mpr ⟨i, ht⟩)
+  · refine iSup₂_le fun t ht => ?_
+    obtain ⟨i, hi⟩ := Set.mem_iUnion.mp ht
+    exact le_iSup_of_le i (le_biSup denote hi)
+
+theorem lapp_biSup_denote (Sf Sx : Set ExprTree) :
+    Completion.app (Completion.app LAPP (⨆ tf ∈ Sf, denote tf)) (⨆ tx ∈ Sx, denote tx) =
+      ⨆ tf ∈ Sf, ⨆ tx ∈ Sx, classOf exprRel (exprApp tf tx) := by
+  rw [LAPP, evalClass_biSup_denote, app_iSup_left]
+  refine iSup_congr fun tf => ?_
+  rw [app_iSup_left]
+  refine iSup_congr fun _ => ?_
+  exact evalClass_biSup_denote _ _
+
+theorem isTreeJoin_lapp {f x : Completion} (hf : IsTreeJoin f) (hx : IsTreeJoin x) :
+    IsTreeJoin (Completion.app (Completion.app LAPP f) x) := by
+  obtain ⟨Sf, rfl⟩ := hf
+  obtain ⟨Sx, rfl⟩ := hx
+  rw [lapp_biSup_denote]
+  exact isTreeJoin_iSup fun tf => isTreeJoin_iSup fun _ =>
+    isTreeJoin_iSup fun tx => isTreeJoin_iSup fun _ =>
+      isClass_imp_isTreeJoin ⟨exprApp tf tx, rfl⟩
+
+theorem additive_lapp_of_isTreeJoin {f : Completion} (hf : IsTreeJoin f) :
+    Completed.additive (Completion.app LAPP f) := by
+  obtain ⟨Sf, rfl⟩ := hf
+  intro x y
+  rw [LAPP, evalClass_biSup_denote, app_iSup_left, app_iSup_left, app_iSup_left]
+  have h : ∀ tf : ExprTree,
+      Completion.app (⨆ (_ : tf ∈ Sf), evalClass fun z => classOf exprRel (exprApp tf z)) (x ⊔ y) =
+        Completion.app (⨆ (_ : tf ∈ Sf), evalClass fun z => classOf exprRel (exprApp tf z)) x ⊔
+          Completion.app (⨆ (_ : tf ∈ Sf), evalClass fun z => classOf exprRel (exprApp tf z)) y := by
+    intro tf
+    rw [app_iSup_left, app_iSup_left, app_iSup_left]
+    by_cases htf : tf ∈ Sf
+    · simp only [htf, iSup_pos]
+      exact additive_evalClass _ x y
+    · simp only [htf, iSup_neg, not_false_eq_true, sup_bot_eq]
+  simp_rw [h, iSup_sup_eq]
+
+theorem additive_lapp_of_isClass {f : Completion} (hf : IsClass f) :
+    Completed.additive (Completion.app LAPP f) :=
+  additive_lapp_of_isTreeJoin (isClass_imp_isTreeJoin hf)
+
+theorem additive_lapp_top : Completed.additive (Completion.app LAPP (Top.top : Completion)) := by
+  intro x y
+  rw [lapp_top, ← embed_top_eq, Completion.top_apply, Completion.top_apply, Completion.top_apply,
+    sup_idem]
+
+theorem lapp_LI_eq_evalClass : Completion.app LAPP LI = evalClass (classOf exprRel) := by
+  have hout : ∀ f₁ f₂, exprRel f₁ f₂ →
+      (evalClass fun y => classOf exprRel (exprApp f₁ y)) =
+        (evalClass fun y => classOf exprRel (exprApp f₂ y)) := by
+    intro f₁ f₂ hf
+    congr 1
+    funext y
+    exact (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr hf (exprRel_equiv.refl y))
+  rw [LAPP, LI, evalClass_apply exprRel_equiv hout tI]
+  congr 1
+  funext x
+  refine (classOf_eq_iff exprRel_equiv _ _).mpr ?_
+  unfold exprRel
+  rw [exprSem_exprApp, exprSem_tI, Completion.identity_apply]
+
+theorem evalClass_lapp_LI_of_isTreeJoin {F : ExprTree → Completion}
+    (hF : ∀ a b, exprRel a b → F a = F b) {x : Completion} (hx : IsTreeJoin x) :
+    Completion.app (evalClass F) (Completion.app (Completion.app LAPP LI) x) =
+      Completion.app (evalClass F) x := by
+  obtain ⟨S, rfl⟩ := hx
+  rw [lapp_LI_eq_evalClass, evalClass_biSup_denote, evalClass_biSup_denote]
+  simp only [evalClass_iSup, evalClass_apply exprRel_equiv hF]
+
+theorem lapp_LI_idem_of_isTreeJoin {x : Completion} (hx : IsTreeJoin x) :
+    Completion.app (Completion.app LAPP LI) (Completion.app (Completion.app LAPP LI) x) =
+      Completion.app (Completion.app LAPP LI) x := by
+  rw [lapp_LI_eq_evalClass]
+  have h := evalClass_lapp_LI_of_isTreeJoin (F := classOf exprRel)
+    (fun _ _ hab => (classOf_eq_iff exprRel_equiv _ _).mpr hab) hx
+  rwa [lapp_LI_eq_evalClass] at h
+
+theorem leval_lapp_LI_of_isTreeJoin {x : Completion} (hx : IsTreeJoin x) :
+    Completion.app LEVAL (Completion.app (Completion.app LAPP LI) x) = Completion.app LEVAL x :=
+  evalClass_lapp_LI_of_isTreeJoin (fun _ _ h => h) hx
+
+theorem lprop_lapp_LI_of_isTreeJoin {x : Completion} (hx : IsTreeJoin x) :
+    Completion.app LPROP (Completion.app (Completion.app LAPP LI) x) = Completion.app LPROP x :=
+  evalClass_lapp_LI_of_isTreeJoin (fun a b hab => by
+    unfold exprRel at hab
+    unfold propClassOf exprLe
+    simp only [hab]) hx
+
+theorem ltest_lapp_LI_of_isTreeJoin {x : Completion} (hx : IsTreeJoin x) :
+    Completion.app LTEST (Completion.app (Completion.app LAPP LI) x) = Completion.app LTEST x :=
+  evalClass_lapp_LI_of_isTreeJoin (fun _ _ _ => rfl) hx
+
+theorem lapp_lapp_LI_of_isTreeJoin {f x : Completion} (hf : IsTreeJoin f) (hx : IsTreeJoin x) :
+    Completion.app (Completion.app LAPP f) (Completion.app (Completion.app LAPP LI) x) =
+      Completion.app (Completion.app LAPP f) x := by
+  obtain ⟨Sf, rfl⟩ := hf
+  rw [LAPP, evalClass_biSup_denote, app_iSup_left, app_iSup_left]
+  refine iSup_congr fun tf => ?_
+  rw [app_iSup_left, app_iSup_left]
+  refine iSup_congr fun _ => ?_
+  exact evalClass_lapp_LI_of_isTreeJoin (fun _ _ hab =>
+    (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr (exprRel_equiv.refl tf) hab)) hx
+
 /-! ## Combinator and quotient equations under `LAPP` -/
 
 theorem lapp_LI {x : Completion} (hx : IsClass x) :
@@ -244,101 +495,398 @@ theorem lapp_LI {x : Completion} (hx : IsClass x) :
   unfold exprRel
   rw [exprSem_exprApp, exprSem_tI, Completion.identity_apply]
 
+theorem lapp_LK_of_isTreeJoin {x y : Completion} (hx : IsTreeJoin x) (hy : IsTreeJoin y) :
+    Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP LK) x)) y =
+      Completion.app (Completion.app LTEST y) (Completion.app (Completion.app LAPP LI) x) := by
+  obtain ⟨Sx, rfl⟩ := hx
+  obtain ⟨Sy, rfl⟩ := hy
+  have hlhs : Completion.app (Completion.app LAPP LK) (⨆ tx ∈ Sx, denote tx) =
+      ⨆ tx ∈ Sx, classOf exprRel (exprApp tK tx) := by
+    rw [LK, LAPP, evalClass_apply exprRel_equiv (fun f₁ f₂ hf => by
+      congr 1; funext z
+      exact (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr hf (exprRel_equiv.refl z))) tK,
+      evalClass_biSup_denote]
+  have hleft : Completion.app (Completion.app LAPP (⨆ tx ∈ Sx, classOf exprRel (exprApp tK tx)))
+      (⨆ ty ∈ Sy, denote ty) = ⨆ ty ∈ Sy, ⨆ tx ∈ Sx, classOf exprRel tx := by
+    trans (⨆ tx ∈ Sx, ⨆ ty ∈ Sy, classOf exprRel tx)
+    · rw [LAPP, evalClass_iSup, app_iSup_left]
+      refine iSup_congr fun tx => ?_
+      rw [evalClass_iSup, app_iSup_left]
+      refine iSup_congr fun _ => ?_
+      have hkx : Completion.app (evalClass fun f => evalClass fun z => classOf exprRel (exprApp f z))
+          (classOf exprRel (exprApp tK tx)) = evalClass (fun _ => classOf exprRel tx) := by
+        rw [evalClass_apply exprRel_equiv (fun f₁ f₂ hf => by
+          congr 1; funext z
+          exact (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr hf (exprRel_equiv.refl z)))]
+        congr 1
+        funext ty
+        refine (classOf_eq_iff exprRel_equiv _ _).mpr ?_
+        unfold exprRel
+        rw [exprSem_exprApp, exprSem_exprApp, exprSem_tK, Completion.k_apply]
+      rw [hkx, evalClass_biSup_denote]
+    · exact le_antisymm
+        (iSup₂_le fun tx htx => iSup₂_le fun ty hty =>
+          le_iSup₂_of_le ty hty (le_iSup₂_of_le tx htx le_rfl))
+        (iSup₂_le fun ty hty => iSup₂_le fun tx htx =>
+          le_iSup₂_of_le tx htx (le_iSup₂_of_le ty hty le_rfl))
+  rw [hlhs, hleft, LTEST, evalClass_biSup_denote, lapp_LI_eq_evalClass, evalClass_biSup_denote,
+    app_iSup_left]
+  refine iSup_congr fun ty => ?_
+  rw [app_iSup_left]
+  refine iSup_congr fun _ => ?_
+  exact (Completion.identity_apply _).symm
+
 theorem lapp_LK {x y : Completion} (hx : IsClass x) (hy : IsClass y) :
     Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP LK) x)) y = x := by
+  rw [lapp_LK_of_isTreeJoin (isClass_imp_isTreeJoin hx) (isClass_imp_isTreeJoin hy),
+    isClass_ltest y hy, Completion.identity_apply, lapp_LI hx]
+
+theorem lapp_LB_of_isTreeJoin {f g x : Completion}
+    (hf : IsTreeJoin f) (hg : IsTreeJoin g) (hx : IsTreeJoin x) :
+    Completion.app (Completion.app LAPP
+      (Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP LB) f)) g)) x =
+      Completion.app (Completion.app LAPP f) (Completion.app (Completion.app LAPP g) x) := by
+  obtain ⟨Sf, rfl⟩ := hf
+  obtain ⟨Sg, rfl⟩ := hg
+  obtain ⟨Sx, rfl⟩ := hx
+  have h1 : Completion.app (Completion.app LAPP LB) (⨆ tf ∈ Sf, denote tf) =
+      ⨆ tf ∈ Sf, classOf exprRel (exprApp tB tf) := by
+    rw [LB, show Completion.app LAPP (classOf exprRel tB) =
+        evalClass (fun tf => classOf exprRel (exprApp tB tf)) from
+      evalClass_apply exprRel_equiv (fun f₁ f₂ hf => by
+        congr 1; funext z
+        exact (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr hf (exprRel_equiv.refl z))) tB,
+      evalClass_biSup_denote]
+  have h2 : Completion.app (Completion.app LAPP (⨆ tf ∈ Sf, classOf exprRel (exprApp tB tf)))
+      (⨆ tg ∈ Sg, denote tg) = ⨆ tf ∈ Sf, ⨆ tg ∈ Sg, classOf exprRel (exprApp (exprApp tB tf) tg) := by
+    rw [LAPP, evalClass_iSup, app_iSup_left]
+    refine iSup_congr fun tf => ?_
+    rw [evalClass_iSup, app_iSup_left]
+    refine iSup_congr fun _ => ?_
+    rw [evalClass_apply exprRel_equiv (fun f₁ f₂ hf => by
+      congr 1; funext z
+      exact (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr hf (exprRel_equiv.refl z))),
+      evalClass_biSup_denote]
+  rw [h1, h2]
+  have hlhs : Completion.app (Completion.app LAPP
+        (⨆ tf ∈ Sf, ⨆ tg ∈ Sg, classOf exprRel (exprApp (exprApp tB tf) tg)))
+      (⨆ tx ∈ Sx, denote tx) =
+      ⨆ tf ∈ Sf, ⨆ tg ∈ Sg, ⨆ tx ∈ Sx, classOf exprRel (exprApp tf (exprApp tg tx)) := by
+    rw [LAPP, evalClass_iSup, app_iSup_left]
+    refine iSup_congr fun tf => ?_
+    rw [evalClass_iSup, app_iSup_left]
+    refine iSup_congr fun _ => ?_
+    rw [evalClass_iSup, app_iSup_left]
+    refine iSup_congr fun tg => ?_
+    rw [evalClass_iSup, app_iSup_left]
+    refine iSup_congr fun _ => ?_
+    rw [evalClass_apply exprRel_equiv (fun f₁ f₂ hf => by
+      congr 1; funext z
+      exact (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr hf (exprRel_equiv.refl z))),
+      evalClass_biSup_denote]
+    refine iSup_congr fun tx => iSup_congr fun _ => ?_
+    refine (classOf_eq_iff exprRel_equiv _ _).mpr ?_
+    unfold exprRel
+    simp only [exprSem]
+    exact congrArg Completion.embed (Algebra.b_apply (D := Behavior) _ _ _)
+  have hrhs : Completion.app (Completion.app LAPP (⨆ tf ∈ Sf, denote tf))
+      (Completion.app (Completion.app LAPP (⨆ tg ∈ Sg, denote tg)) (⨆ tx ∈ Sx, denote tx)) =
+      ⨆ tf ∈ Sf, ⨆ tg ∈ Sg, ⨆ tx ∈ Sx, classOf exprRel (exprApp tf (exprApp tg tx)) := by
+    rw [lapp_biSup_denote, LAPP, evalClass_biSup_denote, app_iSup_left]
+    refine iSup_congr fun tf => ?_
+    rw [app_iSup_left]
+    refine iSup_congr fun _ => ?_
+    simp only [evalClass_iSup]
+    refine iSup_congr fun tg => iSup_congr fun _ => iSup_congr fun tx => iSup_congr fun _ => ?_
+    exact evalClass_apply exprRel_equiv (fun _ _ hx =>
+      (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr (exprRel_equiv.refl tf) hx)) _
+  rw [hlhs, hrhs]
+
+theorem lapp_LB {f g x : Completion} (hf : IsClass f) (hg : IsClass g) (hx : IsClass x) :
+    Completion.app (Completion.app LAPP
+      (Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP LB) f)) g)) x =
+      Completion.app (Completion.app LAPP f) (Completion.app (Completion.app LAPP g) x) :=
+  lapp_LB_of_isTreeJoin (isClass_imp_isTreeJoin hf) (isClass_imp_isTreeJoin hg)
+    (isClass_imp_isTreeJoin hx)
+
+theorem lapp_LC_of_isTreeJoin {f x y : Completion}
+    (hf : IsTreeJoin f) (hx : IsTreeJoin x) (hy : IsTreeJoin y) :
+    Completion.app (Completion.app LAPP
+      (Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP LC) f)) x)) y =
+      Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP f) y)) x := by
+  obtain ⟨Sf, rfl⟩ := hf
+  obtain ⟨Sx, rfl⟩ := hx
+  obtain ⟨Sy, rfl⟩ := hy
+  have h1 : Completion.app (Completion.app LAPP LC) (⨆ tf ∈ Sf, denote tf) =
+      ⨆ tf ∈ Sf, classOf exprRel (exprApp tC tf) := by
+    rw [LC, show Completion.app LAPP (classOf exprRel tC) =
+        evalClass (fun tf => classOf exprRel (exprApp tC tf)) from
+      evalClass_apply exprRel_equiv (fun f₁ f₂ hf => by
+        congr 1; funext z
+        exact (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr hf (exprRel_equiv.refl z))) tC,
+      evalClass_biSup_denote]
+  have h2 : Completion.app (Completion.app LAPP (⨆ tf ∈ Sf, classOf exprRel (exprApp tC tf)))
+      (⨆ tx ∈ Sx, denote tx) = ⨆ tf ∈ Sf, ⨆ tx ∈ Sx, classOf exprRel (exprApp (exprApp tC tf) tx) := by
+    rw [LAPP, evalClass_iSup, app_iSup_left]
+    refine iSup_congr fun tf => ?_
+    rw [evalClass_iSup, app_iSup_left]
+    refine iSup_congr fun _ => ?_
+    rw [evalClass_apply exprRel_equiv (fun f₁ f₂ hf => by
+      congr 1; funext z
+      exact (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr hf (exprRel_equiv.refl z))),
+      evalClass_biSup_denote]
+  rw [h1, h2]
+  have hlhs : Completion.app (Completion.app LAPP
+        (⨆ tf ∈ Sf, ⨆ tx ∈ Sx, classOf exprRel (exprApp (exprApp tC tf) tx)))
+      (⨆ ty ∈ Sy, denote ty) =
+      ⨆ tf ∈ Sf, ⨆ tx ∈ Sx, ⨆ ty ∈ Sy, classOf exprRel (exprApp (exprApp tf ty) tx) := by
+    rw [LAPP, evalClass_iSup, app_iSup_left]
+    refine iSup_congr fun tf => ?_
+    rw [evalClass_iSup, app_iSup_left]
+    refine iSup_congr fun _ => ?_
+    rw [evalClass_iSup, app_iSup_left]
+    refine iSup_congr fun tx => ?_
+    rw [evalClass_iSup, app_iSup_left]
+    refine iSup_congr fun _ => ?_
+    rw [evalClass_apply exprRel_equiv (fun f₁ f₂ hf => by
+      congr 1; funext z
+      exact (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr hf (exprRel_equiv.refl z))),
+      evalClass_biSup_denote]
+    refine iSup_congr fun ty => iSup_congr fun _ => ?_
+    refine (classOf_eq_iff exprRel_equiv _ _).mpr ?_
+    unfold exprRel
+    simp only [exprSem]
+    exact congrArg Completion.embed (Algebra.c_apply (D := Behavior) _ _ _)
+  have hrhs : Completion.app (Completion.app LAPP
+        (Completion.app (Completion.app LAPP (⨆ tf ∈ Sf, denote tf)) (⨆ ty ∈ Sy, denote ty)))
+      (⨆ tx ∈ Sx, denote tx) =
+      ⨆ tf ∈ Sf, ⨆ ty ∈ Sy, ⨆ tx ∈ Sx, classOf exprRel (exprApp (exprApp tf ty) tx) := by
+    rw [lapp_biSup_denote, LAPP, evalClass_iSup, app_iSup_left]
+    refine iSup_congr fun tf => ?_
+    rw [evalClass_iSup, app_iSup_left]
+    refine iSup_congr fun _ => ?_
+    rw [evalClass_iSup, app_iSup_left]
+    refine iSup_congr fun ty => ?_
+    rw [evalClass_iSup, app_iSup_left]
+    refine iSup_congr fun _ => ?_
+    rw [evalClass_apply exprRel_equiv (fun f₁ f₂ hf => by
+      congr 1; funext z
+      exact (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr hf (exprRel_equiv.refl z))),
+      evalClass_biSup_denote]
+  rw [hlhs, hrhs]
+  refine iSup_congr fun tf => iSup_congr fun _ => ?_
+  exact le_antisymm
+    (iSup₂_le fun tx htx => iSup₂_le fun ty hty =>
+      le_iSup₂_of_le ty hty (le_iSup₂_of_le tx htx le_rfl))
+    (iSup₂_le fun ty hty => iSup₂_le fun tx htx =>
+      le_iSup₂_of_le tx htx (le_iSup₂_of_le ty hty le_rfl))
+
+theorem lapp_LC {f x y : Completion} (hf : IsClass f) (hx : IsClass x) (hy : IsClass y) :
+    Completion.app (Completion.app LAPP
+      (Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP LC) f)) x)) y =
+      Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP f) y)) x :=
+  lapp_LC_of_isTreeJoin (isClass_imp_isTreeJoin hf) (isClass_imp_isTreeJoin hx)
+    (isClass_imp_isTreeJoin hy)
+
+theorem lapp_LQLIFT_LQMAKE_of_isTreeJoin {f x : Completion}
+    (hf : IsTreeJoin f) (hx : IsTreeJoin x) :
+    Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP LQLIFT) f))
+      (Completion.app (Completion.app LAPP LQMAKE) x) =
+      Completion.app (Completion.app LAPP f) x := by
+  have hlift : LQLIFT = LI := (classOf_eq_iff exprRel_equiv tLQLift tI).mpr rfl
+  have hmake : LQMAKE = LI := (classOf_eq_iff exprRel_equiv tLQMake tI).mpr rfl
+  rw [hlift, hmake, lapp_lapp_LI_of_isTreeJoin (isTreeJoin_lapp (isClass_imp_isTreeJoin isClass_LI) hf) hx]
+  obtain ⟨Sf, rfl⟩ := hf
+  obtain ⟨Sx, rfl⟩ := hx
+  rw [lapp_LI_eq_evalClass, evalClass_biSup_denote, lapp_biSup_denote, LAPP, evalClass_iSup,
+    app_iSup_left]
+  refine iSup_congr fun tf => ?_
+  rw [evalClass_iSup, app_iSup_left]
+  refine iSup_congr fun _ => ?_
+  rw [evalClass_apply exprRel_equiv (fun f₁ f₂ hf => by
+    congr 1; funext z
+    exact (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr hf (exprRel_equiv.refl z))),
+    evalClass_biSup_denote]
+
+theorem lapp_LQLIFT_LQMAKE {f x : Completion} (hf : IsClass f) (hx : IsClass x) :
+    Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP LQLIFT) f))
+      (Completion.app (Completion.app LAPP LQMAKE) x) =
+      Completion.app (Completion.app LAPP f) x :=
+  lapp_LQLIFT_LQMAKE_of_isTreeJoin (isClass_imp_isTreeJoin hf) (isClass_imp_isTreeJoin hx)
+
+theorem lapp_LS_le_of_isTreeJoin {f g x : Completion}
+    (hf : IsTreeJoin f) (hg : IsTreeJoin g) (hx : IsTreeJoin x) :
+    Completion.app (Completion.app LAPP
+      (Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP LS) f)) g)) x ≤
+      Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP f) x))
+        (Completion.app (Completion.app LAPP g) x) := by
+  obtain ⟨Sf, rfl⟩ := hf
+  obtain ⟨Sg, rfl⟩ := hg
+  obtain ⟨Sx, rfl⟩ := hx
+  have h1 : Completion.app (Completion.app LAPP LS) (⨆ tf ∈ Sf, denote tf) =
+      ⨆ tf ∈ Sf, classOf exprRel (exprApp tS tf) := by
+    rw [LS, show Completion.app LAPP (classOf exprRel tS) =
+        evalClass (fun tf => classOf exprRel (exprApp tS tf)) from
+      evalClass_apply exprRel_equiv (fun f₁ f₂ hf => by
+        congr 1; funext z
+        exact (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr hf (exprRel_equiv.refl z))) tS,
+      evalClass_biSup_denote]
+  have h2 : Completion.app (Completion.app LAPP (⨆ tf ∈ Sf, classOf exprRel (exprApp tS tf)))
+      (⨆ tg ∈ Sg, denote tg) = ⨆ tf ∈ Sf, ⨆ tg ∈ Sg, classOf exprRel (exprApp (exprApp tS tf) tg) := by
+    rw [LAPP, evalClass_iSup, app_iSup_left]
+    refine iSup_congr fun tf => ?_
+    rw [evalClass_iSup, app_iSup_left]
+    refine iSup_congr fun _ => ?_
+    rw [evalClass_apply exprRel_equiv (fun f₁ f₂ hf => by
+      congr 1; funext z
+      exact (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr hf (exprRel_equiv.refl z))),
+      evalClass_biSup_denote]
+  rw [h1, h2]
+  rw [LAPP, evalClass_iSup, app_iSup_left]
+  refine iSup_le fun tf => ?_
+  rw [evalClass_iSup, app_iSup_left]
+  refine iSup_le fun htf => ?_
+  rw [evalClass_iSup, app_iSup_left]
+  refine iSup_le fun tg => ?_
+  rw [evalClass_iSup, app_iSup_left]
+  refine iSup_le fun htg => ?_
+  rw [evalClass_apply exprRel_equiv (fun f₁ f₂ hf => by
+    congr 1; funext z
+    exact (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr hf (exprRel_equiv.refl z))),
+    evalClass_biSup_denote]
+  refine iSup_le fun tx => iSup_le fun htx => ?_
+  have hs : classOf exprRel (exprApp (exprApp (exprApp tS tf) tg) tx) =
+      classOf exprRel (exprApp (exprApp tf tx) (exprApp tg tx)) := by
+    refine (classOf_eq_iff exprRel_equiv _ _).mpr ?_
+    unfold exprRel
+    simp only [exprSem]
+    exact congrArg Completion.embed (Algebra.s_apply (D := Behavior) _ _ _)
+  rw [hs, ← lapp_classOf]
+  have hfx : classOf exprRel (exprApp tf tx) ≤
+      Completion.app (Completion.app LAPP (⨆ a ∈ Sf, denote a)) (⨆ c ∈ Sx, denote c) := by
+    rw [lapp_biSup_denote]
+    exact le_iSup_of_le tf (le_iSup_of_le htf (le_iSup_of_le tx (le_iSup_of_le htx le_rfl)))
+  have hgx : classOf exprRel (exprApp tg tx) ≤
+      Completion.app (Completion.app LAPP (⨆ b ∈ Sg, denote b)) (⨆ c ∈ Sx, denote c) := by
+    rw [lapp_biSup_denote]
+    exact le_iSup_of_le tg (le_iSup_of_le htg (le_iSup_of_le tx (le_iSup_of_le htx le_rfl)))
+  exact Completion.app_mono (Completion.app_mono le_rfl hfx) hgx
+
+theorem lapp_LS_of_isTreeJoin_isClass {f g x : Completion}
+    (hf : IsTreeJoin f) (hg : IsTreeJoin g) (hx : IsClass x) :
+    Completion.app (Completion.app LAPP
+      (Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP LS) f)) g)) x =
+      Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP f) x))
+        (Completion.app (Completion.app LAPP g) x) := by
+  refine le_antisymm (lapp_LS_le_of_isTreeJoin hf hg (isClass_imp_isTreeJoin hx)) ?_
+  obtain ⟨Sf, rfl⟩ := hf
+  obtain ⟨Sg, rfl⟩ := hg
   obtain ⟨tx, rfl⟩ := hx
-  obtain ⟨ty, rfl⟩ := hy
-  rw [LK, lapp_classOf, lapp_classOf]
-  refine (classOf_eq_iff exprRel_equiv _ _).mpr ?_
-  unfold exprRel
-  rw [exprSem_exprApp, exprSem_exprApp, exprSem_tK, Completion.k_apply]
+  have hfx : Completion.app (Completion.app LAPP (⨆ tf ∈ Sf, denote tf)) (classOf exprRel tx) =
+      ⨆ tf ∈ Sf, classOf exprRel (exprApp tf tx) := by
+    rw [LAPP, evalClass_biSup_denote, app_iSup_left]
+    refine iSup_congr fun tf => ?_
+    rw [app_iSup_left]
+    refine iSup_congr fun _ => ?_
+    exact evalClass_apply exprRel_equiv (fun _ _ h =>
+      (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr (exprRel_equiv.refl tf) h)) tx
+  have hgx : Completion.app (Completion.app LAPP (⨆ tg ∈ Sg, denote tg)) (classOf exprRel tx) =
+      ⨆ tg ∈ Sg, classOf exprRel (exprApp tg tx) := by
+    rw [LAPP, evalClass_biSup_denote, app_iSup_left]
+    refine iSup_congr fun tg => ?_
+    rw [app_iSup_left]
+    refine iSup_congr fun _ => ?_
+    exact evalClass_apply exprRel_equiv (fun _ _ h =>
+      (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr (exprRel_equiv.refl tg) h)) tx
+  rw [hfx, hgx, LAPP, evalClass_iSup, app_iSup_left]
+  refine iSup_le fun tf => ?_
+  rw [evalClass_iSup, app_iSup_left]
+  refine iSup_le fun htf => ?_
+  rw [evalClass_apply exprRel_equiv (fun f₁ f₂ h => by
+    congr 1; funext z
+    exact (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr h (exprRel_equiv.refl z))),
+    evalClass_iSup]
+  refine iSup_le fun tg => ?_
+  rw [evalClass_iSup]
+  refine iSup_le fun htg => ?_
+  rw [evalClass_apply exprRel_equiv (fun _ _ h =>
+    (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr (exprRel_equiv.refl _) h))]
+  have hs : classOf exprRel (exprApp (exprApp tf tx) (exprApp tg tx)) =
+      classOf exprRel (exprApp (exprApp (exprApp tS tf) tg) tx) := by
+    refine (classOf_eq_iff exprRel_equiv _ _).mpr ?_
+    unfold exprRel
+    simp only [exprSem]
+    exact (congrArg Completion.embed (Algebra.s_apply (D := Behavior) _ _ _)).symm
+  rw [hs, ← lapp_classOf]
+  have htf' : denote tf ≤ ⨆ a ∈ Sf, denote a := le_biSup denote htf
+  have htg' : denote tg ≤ ⨆ b ∈ Sg, denote b := le_biSup denote htg
+  have h1 : classOf exprRel (exprApp tS tf) ≤
+      Completion.app (Completion.app LAPP LS) (⨆ a ∈ Sf, denote a) := by
+    have : classOf exprRel (exprApp tS tf) = Completion.app (Completion.app LAPP LS) (denote tf) := by
+      rw [LS, show Completion.app LAPP (classOf exprRel tS) =
+          evalClass (fun a => classOf exprRel (exprApp tS a)) from
+        evalClass_apply exprRel_equiv (fun f₁ f₂ h => by
+          congr 1; funext z
+          exact (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr h (exprRel_equiv.refl z))) tS,
+        evalClass_denote]
+    rw [this]
+    exact Completion.app_mono le_rfl htf'
+  have h2 : Completion.app (Completion.app LAPP (classOf exprRel (exprApp tS tf))) (classOf exprRel tg) ≤
+      Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP LS) (⨆ a ∈ Sf, denote a)))
+        (⨆ b ∈ Sg, denote b) := by
+    have : Completion.app (Completion.app LAPP (classOf exprRel (exprApp tS tf))) (classOf exprRel tg) =
+        Completion.app (Completion.app LAPP (classOf exprRel (exprApp tS tf))) (denote tg) := by
+      rw [lapp_classOf, show Completion.app LAPP (classOf exprRel (exprApp tS tf)) =
+          evalClass (fun b => classOf exprRel (exprApp (exprApp tS tf) b)) from
+        evalClass_apply exprRel_equiv (fun f₁ f₂ h => by
+          congr 1; funext z
+          exact (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr h (exprRel_equiv.refl z))) _,
+        evalClass_denote]
+    rw [this]
+    exact Completion.app_mono (Completion.app_mono le_rfl h1) htg'
+  rw [lapp_classOf] at h2
+  rw [← LAPP]
+  exact Completion.app_mono (Completion.app_mono le_rfl h2) le_rfl
 
 theorem lapp_LS {f g x : Completion} (hf : IsClass f) (hg : IsClass g) (hx : IsClass x) :
     Completion.app (Completion.app LAPP
       (Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP LS) f)) g)) x =
       Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP f) x))
-        (Completion.app (Completion.app LAPP g) x) := by
-  obtain ⟨tf, rfl⟩ := hf
-  obtain ⟨tg, rfl⟩ := hg
-  obtain ⟨tx, rfl⟩ := hx
-  rw [LS, lapp_classOf, lapp_classOf, lapp_classOf, lapp_classOf, lapp_classOf, lapp_classOf]
-  refine (classOf_eq_iff exprRel_equiv _ _).mpr ?_
-  unfold exprRel
-  simp only [exprSem]
-  exact congrArg Completion.embed (Algebra.s_apply (D := Behavior) _ _ _)
+        (Completion.app (Completion.app LAPP g) x) :=
+  lapp_LS_of_isTreeJoin_isClass (isClass_imp_isTreeJoin hf) (isClass_imp_isTreeJoin hg) hx
 
-theorem lapp_LB {f g x : Completion} (hf : IsClass f) (hg : IsClass g) (hx : IsClass x) :
-    Completion.app (Completion.app LAPP
-      (Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP LB) f)) g)) x =
-      Completion.app (Completion.app LAPP f) (Completion.app (Completion.app LAPP g) x) := by
-  obtain ⟨tf, rfl⟩ := hf
-  obtain ⟨tg, rfl⟩ := hg
-  obtain ⟨tx, rfl⟩ := hx
-  rw [LB, lapp_classOf, lapp_classOf, lapp_classOf, lapp_classOf, lapp_classOf]
-  refine (classOf_eq_iff exprRel_equiv _ _).mpr ?_
-  unfold exprRel
-  simp only [exprSem]
-  exact congrArg Completion.embed (Algebra.b_apply (D := Behavior) _ _ _)
+/-! ## `LEVAL` laws -/
 
-theorem lapp_LC {f x y : Completion} (hf : IsClass f) (hx : IsClass x) (hy : IsClass y) :
-    Completion.app (Completion.app LAPP
-      (Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP LC) f)) x)) y =
-      Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP f) y)) x := by
+theorem leval_lapp {f x : Completion} (hf : IsComp f) (hx : IsComp x) :
+    Completion.app LEVAL (Completion.app (Completion.app LAPP f) x) =
+      Completion.app (Completion.app LEVAL f) (Completion.app LEVAL x) := by
   obtain ⟨tf, rfl⟩ := hf
   obtain ⟨tx, rfl⟩ := hx
-  obtain ⟨ty, rfl⟩ := hy
-  rw [LC, lapp_classOf, lapp_classOf, lapp_classOf, lapp_classOf, lapp_classOf]
-  refine (classOf_eq_iff exprRel_equiv _ _).mpr ?_
-  unfold exprRel
-  simp only [exprSem]
-  exact congrArg Completion.embed (Algebra.c_apply (D := Behavior) _ _ _)
+  rw [lapp_classOf, leval_classOf, leval_classOf, leval_classOf, exprSem_exprApp]
 
-theorem lapp_LQLIFT_LQMK {f x : Completion} (hf : IsClass f) (hx : IsClass x) :
-    Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP LQLIFT) f))
-      (Completion.app (Completion.app LAPP LQMK) x) =
-      Completion.app (Completion.app LAPP f) x := by
-  obtain ⟨tf, rfl⟩ := hf
-  obtain ⟨tx, rfl⟩ := hx
-  rw [LQLIFT, LQMK, lapp_classOf, lapp_classOf, lapp_classOf, lapp_classOf]
-  refine (classOf_eq_iff exprRel_equiv _ _).mpr ?_
-  unfold exprRel
-  simp only [exprSem_exprApp, exprSem_tLQLift, exprSem_tLQMk, Completion.identity_apply]
+theorem leval_LI : Completion.app LEVAL LI = Completion.embed (Algebra.denote .identity) :=
+  leval_classOf tI
 
-/-! ## `EVALCLASS` laws -/
+theorem leval_LK : Completion.app LEVAL LK = Completion.embed (Algebra.denote .k) :=
+  leval_classOf tK
 
-theorem evalClass_lapp {f x : Completion} (hf : IsComp f) (hx : IsComp x) :
-    Completion.app EVALCLASS (Completion.app (Completion.app LAPP f) x) =
-      Completion.app (Completion.app EVALCLASS f) (Completion.app EVALCLASS x) := by
-  obtain ⟨tf, rfl⟩ := hf
-  obtain ⟨tx, rfl⟩ := hx
-  rw [lapp_classOf, evalClass_classOf, evalClass_classOf, evalClass_classOf, exprSem_exprApp]
+theorem leval_LS : Completion.app LEVAL LS = Completion.embed (Algebra.denote .s) :=
+  leval_classOf tS
 
-theorem evalClass_LI : Completion.app EVALCLASS LI = Completion.embed (Algebra.denote .identity) :=
-  evalClass_classOf tI
+theorem leval_LB : Completion.app LEVAL LB = Completion.embed (Algebra.denote .b) :=
+  leval_classOf tB
 
-theorem evalClass_LK : Completion.app EVALCLASS LK = Completion.embed (Algebra.denote .k) :=
-  evalClass_classOf tK
+theorem leval_LC : Completion.app LEVAL LC = Completion.embed (Algebra.denote .c) :=
+  leval_classOf tC
 
-theorem evalClass_LS : Completion.app EVALCLASS LS = Completion.embed (Algebra.denote .s) :=
-  evalClass_classOf tS
+theorem leval_LTRUE : Completion.app LEVAL LTRUE = Completion.embed (Algebra.denote .k) :=
+  leval_classOf tTrue
 
-theorem evalClass_LB : Completion.app EVALCLASS LB = Completion.embed (Algebra.denote .b) :=
-  evalClass_classOf tB
+theorem leval_LFALSE :
+    Completion.app LEVAL LFALSE = Completion.embed Behavior.falseSelector :=
+  leval_classOf tFalse
 
-theorem evalClass_LC : Completion.app EVALCLASS LC = Completion.embed (Algebra.denote .c) :=
-  evalClass_classOf tC
-
-theorem evalClass_LTRUE : Completion.app EVALCLASS LTRUE = Completion.embed (Algebra.denote .k) :=
-  evalClass_classOf tTrue
-
-theorem evalClass_LFALSE :
-    Completion.app EVALCLASS LFALSE = Completion.embed Behavior.falseSelector :=
-  evalClass_classOf tFalse
-
-/-! ## `PROPCLASS` laws -/
-
-private theorem embed_bot_eq : Completion.embed (⊥ : Behavior) = (⊥ : Completion) :=
-  le_antisymm (Completion.embed_bot_le ⊥) _root_.bot_le
+/-! ## `LPROP` laws -/
 
 private theorem probe_tFalse :
     Completion.app (Completion.app (exprSem tFalse) (Completion.embed (Algebra.denote .identity))) ⊥ =
@@ -354,22 +902,22 @@ private theorem probe_tTrue :
   rw [exprSem_tTrue, ← embed_bot_eq, Completion.app_embed, Completion.app_embed]
   exact congrArg Completion.embed (Behavior.k_apply _ _)
 
-theorem propClass_LFALSE_le {x : Completion} (hx : IsClass x) :
-    Completion.app PROPCLASS LFALSE ≤ Completion.app PROPCLASS x := by
+theorem lprop_LFALSE_le {x : Completion} (hx : IsClass x) :
+    Completion.app LPROP LFALSE ≤ Completion.app LPROP x := by
   obtain ⟨tx, rfl⟩ := hx
-  rw [LFALSE, propClass_classOf, propClass_classOf]
+  rw [LFALSE, lprop_classOf, lprop_classOf]
   refine (propClassOf_le_iff exprLe_refl (fun _ _ _ => exprLe_trans) tFalse tx).mpr ?_
   unfold exprLe
   rw [probe_tFalse]
   exact _root_.bot_le
 
-theorem propClass_LFALSE_le_LTRUE :
-    Completion.app PROPCLASS LFALSE ≤ Completion.app PROPCLASS LTRUE :=
-  propClass_LFALSE_le isClass_LTRUE
+theorem lprop_LFALSE_le_LTRUE :
+    Completion.app LPROP LFALSE ≤ Completion.app LPROP LTRUE :=
+  lprop_LFALSE_le isClass_LTRUE
 
-theorem propClass_LTRUE_not_le_LFALSE :
-    ¬ (Completion.app PROPCLASS LTRUE ≤ Completion.app PROPCLASS LFALSE) := by
-  rw [LTRUE, LFALSE, propClass_classOf, propClass_classOf]
+theorem lprop_LTRUE_not_le_LFALSE :
+    ¬ (Completion.app LPROP LTRUE ≤ Completion.app LPROP LFALSE) := by
+  rw [LTRUE, LFALSE, lprop_classOf, lprop_classOf]
   refine propClassOf_not_le exprLe_refl (fun _ _ _ => exprLe_trans) ?_
   unfold exprLe
   rw [probe_tTrue, probe_tFalse, ← embed_bot_eq, Completion.embed_le_iff]
@@ -377,6 +925,262 @@ theorem propClass_LTRUE_not_le_LFALSE :
   have ht := Behavior.app_mono h (le_refl (Top.top : Behavior))
   rw [Behavior.identity_apply, Behavior.bot_apply] at ht
   exact Behavior.bot_ne_top (le_antisymm _root_.bot_le ht)
+
+/-! ## Non-tree-join obstructions -/
+
+/-- Threefold `K`-wrapper `K (K (K h))` bypasses every `matchTerm s` guard and returns `h`. -/
+def k3 (h : Completion) : Completion :=
+  Completion.app (Completion.embed (Algebra.denote .k))
+    (Completion.app (Completion.embed (Algebra.denote .k))
+      (Completion.app (Completion.embed (Algebra.denote .k)) h))
+
+theorem evalClass_k3 (F : ExprTree → Completion) (h : Completion) :
+    Completion.app (evalClass F) (k3 h) = h := by
+  rw [evalClass, app_iSup_left]
+  have hguard : ∀ s : ExprTree, Completion.app (guard s (F s)) (k3 h) = h := by
+    intro s
+    cases s with
+    | leaf =>
+      rw [guard_apply, matchTerm_leaf_apply_completion, k3,
+        Completion.k_apply, Completion.k_apply, Completion.k_apply]
+    | node a b =>
+      rw [guard_apply, matchTerm_node_apply_completion, k3,
+        Completion.k_apply, Completion.k_apply, Completion.k_apply]
+  simp_rw [hguard]
+  have : Nonempty ExprTree := ⟨.leaf⟩
+  exact iSup_const
+
+theorem evalClass_identity (F : ExprTree → Completion) :
+    Completion.app (evalClass F) (Completion.embed (Algebra.denote .identity)) = ⊥ := by
+  rw [evalClass, app_iSup_left]
+  have hguard : ∀ s : ExprTree,
+      Completion.app (guard s (F s)) (Completion.embed (Algebra.denote .identity)) = ⊥ := by
+    intro s
+    cases s with
+    | leaf =>
+      rw [guard_apply, matchTerm_leaf_apply_completion,
+        Completion.identity_apply, Completion.identity_apply, ← embed_bot_eq, Completion.bot_apply]
+    | node a b =>
+      rw [guard_apply, matchTerm_node_apply_completion,
+        Completion.identity_apply, ← embed_bot_eq, Completion.bot_apply, Completion.bot_apply]
+  simp_rw [hguard]
+  have : Nonempty ExprTree := ⟨.leaf⟩
+  exact iSup_const
+
+private theorem identity_ne_bot :
+    Completion.embed (Algebra.denote .identity) ≠ (⊥ : Completion) := by
+  intro h
+  have hle : (Algebra.denote .identity : Behavior) ≤ ⊥ :=
+    (Completion.embed_le_iff _ _).mp (h.le.trans embed_bot_eq.ge)
+  have ht := Behavior.app_mono hle (le_refl (Top.top : Behavior))
+  rw [Behavior.identity_apply, Behavior.bot_apply] at ht
+  exact Behavior.bot_ne_top (le_antisymm _root_.bot_le ht)
+
+theorem not_lapp_LI_idem :
+    Completion.comp (Completion.app LAPP LI) (Completion.app LAPP LI) ≠
+      Completion.app LAPP LI := by
+  intro h
+  have hx := congrArg (fun f => Completion.app f (k3 (Completion.embed (Algebra.denote .identity)))) h
+  rw [Completion.comp_apply, lapp_LI_eq_evalClass, evalClass_k3, evalClass_identity] at hx
+  exact identity_ne_bot hx.symm
+
+theorem not_leval_comp_lapp_LI :
+    Completion.comp LEVAL (Completion.app LAPP LI) ≠ LEVAL := by
+  intro h
+  have hx := congrArg (fun f => Completion.app f (k3 (Completion.embed (Algebra.denote .identity)))) h
+  rw [Completion.comp_apply, lapp_LI_eq_evalClass, LEVAL, evalClass_k3, evalClass_k3,
+    evalClass_identity] at hx
+  exact identity_ne_bot hx.symm
+
+theorem not_lprop_comp_lapp_LI :
+    Completion.comp LPROP (Completion.app LAPP LI) ≠ LPROP := by
+  intro h
+  have hx := congrArg (fun f => Completion.app f (k3 (Completion.embed (Algebra.denote .identity)))) h
+  rw [Completion.comp_apply, lapp_LI_eq_evalClass, LPROP, evalClass_k3, evalClass_k3,
+    evalClass_identity] at hx
+  exact identity_ne_bot hx.symm
+
+theorem not_ltest_comp_lapp_LI :
+    Completion.comp LTEST (Completion.app LAPP LI) ≠ LTEST := by
+  intro h
+  have hx := congrArg (fun f => Completion.app f (k3 (Completion.embed (Algebra.denote .identity)))) h
+  rw [Completion.comp_apply, lapp_LI_eq_evalClass, LTEST, evalClass_k3, evalClass_k3,
+    evalClass_identity] at hx
+  exact identity_ne_bot hx.symm
+
+theorem not_lapp_LK_uncond :
+    ¬ ∀ x y : Completion,
+      Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP LK) x)) y =
+        Completion.app (Completion.app LTEST y) (Completion.app (Completion.app LAPP LI) x) := by
+  intro h
+  have hbt := h ⊥ (Top.top : Completion)
+  have hlk_bot : Completion.app (Completion.app LAPP LK) ⊥ = ⊥ := by
+    rw [LK, show Completion.app LAPP (classOf exprRel tK) =
+        evalClass (fun z => classOf exprRel (exprApp tK z)) from
+      evalClass_apply exprRel_equiv (fun f₁ f₂ hf => by
+        congr 1; funext z
+        exact (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr hf (exprRel_equiv.refl z))) tK,
+      evalClass_bot]
+  rw [hlk_bot, lapp_bot, ltest_top, lapp_LI_eq_evalClass, evalClass_bot,
+    ← embed_bot_eq, ← embed_top_eq, Completion.bot_apply, Completion.top_apply] at hbt
+  exact Behavior.bot_ne_top ((Completion.embed_le_iff _ _).mp hbt.ge |> le_antisymm _root_.bot_le)
+
+theorem not_lapp_LB_uncond :
+    ¬ ∀ f g x : Completion,
+      Completion.app (Completion.app LAPP
+        (Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP LB) f)) g)) x =
+        Completion.app (Completion.app LAPP f) (Completion.app (Completion.app LAPP g) x) := by
+  intro h
+  have hx := h LI LI (k3 (Completion.embed (Algebra.denote .identity)))
+  have hbb : Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP LB) LI)) LI =
+      classOf exprRel (exprApp (exprApp tB tI) tI) := by
+    rw [LB, LI, lapp_classOf, lapp_classOf]
+  rw [hbb, lapp_LI_eq_evalClass, evalClass_k3, evalClass_identity] at hx
+  have hlhs : Completion.app (Completion.app LAPP (classOf exprRel (exprApp (exprApp tB tI) tI)))
+      (k3 (Completion.embed (Algebra.denote .identity))) =
+      Completion.embed (Algebra.denote .identity) := by
+    rw [show Completion.app LAPP (classOf exprRel (exprApp (exprApp tB tI) tI)) =
+        evalClass (fun z => classOf exprRel (exprApp (exprApp (exprApp tB tI) tI) z)) from
+      evalClass_apply exprRel_equiv (fun f₁ f₂ hf => by
+        congr 1; funext z
+        exact (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr hf (exprRel_equiv.refl z))) _,
+      evalClass_k3]
+  rw [hlhs] at hx
+  exact identity_ne_bot hx
+
+theorem not_lapp_LC_uncond :
+    ¬ ∀ f x y : Completion,
+      Completion.app (Completion.app LAPP
+        (Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP LC) f)) x)) y =
+        Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP f) y)) x := by
+  intro h
+  have hx := h LI (Top.top : Completion) ⊥
+  have hci : Completion.app (Completion.app LAPP LC) LI = classOf exprRel (exprApp tC tI) := by
+    rw [LC, LI, lapp_classOf]
+  have hcitop : Completion.app (Completion.app LAPP (classOf exprRel (exprApp tC tI)))
+      (Top.top : Completion) = (Top.top : Completion) := by
+    rw [show Completion.app LAPP (classOf exprRel (exprApp tC tI)) =
+        evalClass (fun z => classOf exprRel (exprApp (exprApp tC tI) z)) from
+      evalClass_apply exprRel_equiv (fun f₁ f₂ hf => by
+        congr 1; funext z
+        exact (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr hf (exprRel_equiv.refl z))) _,
+      evalClass_top]
+  rw [hci, hcitop, lapp_top, lapp_LI_eq_evalClass, evalClass_bot, lapp_bot,
+    ← embed_top_eq, ← embed_bot_eq, Completion.top_apply, Completion.bot_apply] at hx
+  exact Behavior.bot_ne_top (le_antisymm _root_.bot_le ((Completion.embed_le_iff _ _).mp hx.le))
+
+theorem not_lapp_LQLIFT_LQMAKE_uncond :
+    ¬ ∀ f x : Completion,
+      Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP LQLIFT) f))
+        (Completion.app (Completion.app LAPP LQMAKE) x) =
+        Completion.app (Completion.app LAPP f) x := by
+  intro h
+  have hx := h LI (k3 (Completion.embed (Algebra.denote .identity)))
+  have hlift : Completion.app (Completion.app LAPP LQLIFT) LI = LI := by
+    rw [show LQLIFT = LI from (classOf_eq_iff exprRel_equiv tLQLift tI).mpr rfl]
+    exact lapp_LI isClass_LI
+  have hmake : LQMAKE = LI := (classOf_eq_iff exprRel_equiv tLQMake tI).mpr rfl
+  rw [hlift, hmake, lapp_LI_eq_evalClass, evalClass_k3, evalClass_identity] at hx
+  exact identity_ne_bot hx.symm
+
+theorem not_lapp_LS_le_uncond :
+    ¬ ∀ f g x : Completion,
+      Completion.app (Completion.app LAPP
+        (Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP LS) f)) g)) x ≤
+        Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP f) x))
+          (Completion.app (Completion.app LAPP g) x) := by
+  intro h
+  have hx := h LI LI (k3 (Completion.embed (Algebra.denote .identity)))
+  have hsii : Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP LS) LI)) LI =
+      classOf exprRel (exprApp (exprApp tS tI) tI) := by
+    rw [LS, LI, lapp_classOf, lapp_classOf]
+  have hlhs : Completion.app (Completion.app LAPP (classOf exprRel (exprApp (exprApp tS tI) tI)))
+      (k3 (Completion.embed (Algebra.denote .identity))) =
+      Completion.embed (Algebra.denote .identity) := by
+    rw [show Completion.app LAPP (classOf exprRel (exprApp (exprApp tS tI) tI)) =
+        evalClass (fun z => classOf exprRel (exprApp (exprApp (exprApp tS tI) tI) z)) from
+      evalClass_apply exprRel_equiv (fun f₁ f₂ hf => by
+        congr 1; funext z
+        exact (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr hf (exprRel_equiv.refl z))) _,
+      evalClass_k3]
+  rw [hsii, hlhs, lapp_LI_eq_evalClass, evalClass_k3, LAPP, evalClass_identity,
+    ← embed_bot_eq, Completion.bot_apply] at hx
+  exact identity_ne_bot (le_bot_iff.mp (hx.trans embed_bot_eq.le))
+
+theorem not_lapp_LS_of_isClass_x :
+    ¬ ∀ f g x : Completion, IsClass x →
+      Completion.app (Completion.app LAPP
+        (Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP LS) f)) g)) x =
+        Completion.app (Completion.app LAPP (Completion.app (Completion.app LAPP f) x))
+          (Completion.app (Completion.app LAPP g) x) := by
+  intro h
+  have hx := h (k3 (Completion.embed (Algebra.denote .identity))) LI LI isClass_LI
+  have hsl : Completion.app (Completion.app LAPP LS)
+      (k3 (Completion.embed (Algebra.denote .identity))) =
+      Completion.embed (Algebra.denote .identity) := by
+    rw [LS, show Completion.app LAPP (classOf exprRel tS) =
+        evalClass (fun z => classOf exprRel (exprApp tS z)) from
+      evalClass_apply exprRel_equiv (fun f₁ f₂ hf => by
+        congr 1; funext z
+        exact (classOf_eq_iff exprRel_equiv _ _).mpr (exprRel_congr hf (exprRel_equiv.refl z))) tS,
+      evalClass_k3]
+  rw [hsl, LAPP, evalClass_identity, ← embed_bot_eq, Completion.bot_apply, evalClass_k3,
+    Completion.identity_apply, ← LAPP, lapp_LI isClass_LI, lapp_LI isClass_LI] at hx
+  rw [embed_bot_eq, lapp_bot, ← embed_bot_eq, Completion.bot_apply] at hx
+  have hli : denote tI ≤ LI := (denote_le_classOf_iff exprRel tI tI).mpr (exprRel_equiv.refl tI)
+  have hbot : denote tI ≤ ⊥ := hli.trans (hx.symm.le.trans embed_bot_eq.le)
+  have hm := Completion.app_mono (le_refl (Completion.embed (Algebra.denote (matchTerm tI)))) hbot
+  rw [matchTerm_self, ← embed_bot_eq, Completion.app_embed] at hm
+  have hmb : Behavior.app (Algebra.denote (matchTerm tI)) ⊥ = ⊥ := by
+    change Algebra.app (Algebra.denote (matchTerm .leaf)) ⊥ = ⊥
+    simp only [matchTerm, Algebra.denote_close, Algebra.abstract_apply,
+      Algebra.eval, Algebra.extend, Behavior.denote_bottom]
+    change Behavior.app (Behavior.app ⊥ (Algebra.denote .identity)) ⊥ = ⊥
+    rw [Behavior.bot_apply, Behavior.bot_apply]
+  rw [hmb, embed_bot_eq] at hm
+  exact identity_ne_bot (le_bot_iff.mp hm)
+
+theorem not_additive_lapp_left :
+    ¬ ∀ f : Completion, Completed.additive (Completion.app LAPP f) := by
+  intro h
+  let wi : Completion :=
+    Completion.app (Completion.embed (Algebra.denote .w))
+      (Completion.embed (Algebra.denote .identity))
+  have hwi : Completion.app LAPP (k3 wi) = wi := evalClass_k3 _ wi
+  have hadd := h (k3 wi) (Completion.embed (Algebra.denote (matchTerm .leaf))) (denote .leaf)
+  rw [hwi] at hadd
+  have hxy : Completion.embed (Algebra.denote .identity) ≤
+      Completion.app wi (Completion.embed (Algebra.denote (matchTerm .leaf)) ⊔ denote .leaf) := by
+    rw [Completion.copy_apply]
+    calc
+      Completion.embed (Algebra.denote .identity) =
+          Completion.app (Completion.embed (Algebra.denote (matchTerm .leaf))) (denote .leaf) :=
+        (matchTerm_self .leaf).symm
+      _ ≤ Completion.app (Completion.embed (Algebra.denote (matchTerm .leaf)) ⊔ denote .leaf)
+            (Completion.embed (Algebra.denote (matchTerm .leaf)) ⊔ denote .leaf) :=
+        Completion.app_mono le_sup_left le_sup_right
+      _ = Completion.app (Completion.app (Completion.embed (Algebra.denote .identity))
+            (Completion.embed (Algebra.denote (matchTerm .leaf)) ⊔ denote .leaf))
+            (Completion.embed (Algebra.denote (matchTerm .leaf)) ⊔ denote .leaf) := by
+        rw [Completion.identity_apply]
+  have hxx : Completion.app wi (Completion.embed (Algebra.denote (matchTerm .leaf))) = ⊥ := by
+    rw [Completion.copy_apply, Completion.identity_apply, matchTerm_leaf_apply_completion,
+      matchTerm_leaf_apply_completion, Completion.identity_apply, Completion.identity_apply,
+      ← embed_bot_eq, Completion.bot_apply]
+  have hyy : Completion.app wi (denote .leaf) =
+      Completion.embed (Behavior.app (Algebra.denote .k) (Algebra.denote .k)) := by
+    rw [Completion.copy_apply, Completion.identity_apply, denote, encode, Term.quoteTree,
+      Completion.app_embed]
+  rw [hadd, hxx, hyy, bot_sup_eq] at hxy
+  have hprobe := Completion.app_mono
+    (Completion.app_mono (Completion.app_mono hxy (le_refl (Top.top : Completion)))
+      (le_refl (⊥ : Completion)))
+    (le_refl (Top.top : Completion))
+  rw [Completion.identity_apply, ← embed_top_eq, ← embed_bot_eq,
+    Completion.top_apply, Completion.top_apply,
+    Completion.app_embed, Completion.app_embed, Completion.app_embed,
+    Behavior.k_apply, Behavior.k_apply] at hprobe
+  exact Behavior.bot_ne_top (le_antisymm _root_.bot_le ((Completion.embed_le_iff _ _).mp hprobe))
 
 /-! ## Closedness (`Completed.Closed`) via arithmetical diagrams -/
 
@@ -587,7 +1391,7 @@ private def exprAtomTermIdx (n : ℕ) : ℕ :=
   else if n = encodeTree tTrue then encodeTerm .k
   else if n = encodeTree tFalse then encodeTerm (.app .k .identity)
   else if n = encodeTree tLQuot then encodeTerm .k
-  else if n = encodeTree tLQMk then encodeTerm .identity
+  else if n = encodeTree tLQMake then encodeTerm .identity
   else if n = encodeTree tLQLift then encodeTerm .identity
   else if n = encodeTree tLChoice then encodeTerm .identity
   else encodeTerm .bottom
@@ -681,7 +1485,7 @@ private theorem exprAtomTermIdx_eq (t : ExprTree)
       have ht := (heq k).mp h
       rw [(atomIndex?_eq_some_iff t k).mpr ht] at ha
       cases ha
-    simp only [exprAtomTermIdx, tI, tK, tS, tB, tC, tTrue, tFalse, tLQuot, tLQMk, tLQLift,
+    simp only [exprAtomTermIdx, tI, tK, tS, tB, tC, tTrue, tFalse, tLQuot, tLQMake, tLQLift,
       tLChoice, hne, ite_false]
   | some k =>
     have ht : t = atomTree k := (atomIndex?_eq_some_iff t k).mp ha
@@ -689,7 +1493,7 @@ private theorem exprAtomTermIdx_eq (t : ExprTree)
     have hne : ∀ j, encodeTree (atomTree k) = encodeTree (atomTree j) ↔ k = j := fun j =>
       (heq j).trans atomTree_injective.eq_iff
     rcases k with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | k <;>
-      simp [exprAtomTermIdx, tI, tK, tS, tB, tC, tTrue, tFalse, tLQuot, tLQMk, tLQLift,
+      simp [exprAtomTermIdx, tI, tK, tS, tB, tC, tTrue, tFalse, tLQuot, tLQMake, tLQLift,
         tLChoice, hne]
 
 private theorem exprTermStep_correct (n : ℕ) :
@@ -971,7 +1775,11 @@ theorem closed_classOf (t : ExprTree) : Completed.Closed (classOf exprRel t) := 
   dsimp only
   rw [decodeTree_encodeTree]
 
-theorem closed_EVALCLASS : Completed.Closed EVALCLASS := by
+theorem isClass_imp_closed (x : Completion) (hx : IsClass x) : Completed.Closed x := by
+  obtain ⟨t, rfl⟩ := hx
+  exact closed_classOf t
+
+theorem closed_LEVAL : Completed.Closed LEVAL := by
   refine closed_of_arithDiagram ?_
   have hbody : ArithDiagram fun q : Unit × ℕ =>
       Completion.app (embed (val (guardHeadIdx q.2))) (embed (val (exprTermIdx q.2))) :=
@@ -981,13 +1789,13 @@ theorem closed_EVALCLASS : Completed.Closed EVALCLASS := by
   refine h.congr fun _ p => ?_
   dsimp only
   have heq : (⨆ k : ℕ, ⨆ (_ : True),
-      Completion.app (embed (val (guardHeadIdx k))) (embed (val (exprTermIdx k)))) = EVALCLASS := by
-    rw [EVALCLASS, evalClass, iSup_exprTree_eq_nat]
+      Completion.app (embed (val (guardHeadIdx k))) (embed (val (exprTermIdx k)))) = LEVAL := by
+    rw [LEVAL, evalClass, iSup_exprTree_eq_nat]
     refine iSup_congr fun k => ?_
     rw [iSup_pos trivial, val_exprTermIdx, ← guard_eq_app_val]
   rw [heq]
 
-theorem closed_PROPCLASS : Completed.Closed PROPCLASS := by
+theorem closed_LPROP : Completed.Closed LPROP := by
   refine closed_of_arithDiagram ?_
   have hbody : ArithDiagram fun q : Unit × ℕ =>
       Completion.app (embed (val (guardHeadIdx q.2))) (propClassOf exprLe (decodeTree q.2)) :=
@@ -998,10 +1806,27 @@ theorem closed_PROPCLASS : Completed.Closed PROPCLASS := by
   dsimp only
   have heq : (⨆ k : ℕ, ⨆ (_ : True),
       Completion.app (embed (val (guardHeadIdx k))) (propClassOf exprLe (decodeTree k))) =
-      PROPCLASS := by
-    rw [PROPCLASS, evalClass, iSup_exprTree_eq_nat]
+      LPROP := by
+    rw [LPROP, evalClass, iSup_exprTree_eq_nat]
     refine iSup_congr fun k => ?_
     rw [iSup_pos trivial, ← guard_eq_app_val]
+  rw [heq]
+
+theorem closed_LTEST : Completed.Closed LTEST := by
+  refine closed_of_arithDiagram ?_
+  have hbody : ArithDiagram fun q : Unit × ℕ =>
+      Completion.app (embed (val (guardHeadIdx q.2))) (embed (val (encodeTerm .identity))) :=
+    arithDiagram_app_embed (primrec_guardHeadIdx.comp Primrec.snd)
+      (arithDiagram_embed (Primrec.const (encodeTerm .identity)))
+  have h := arithDiagram_iSup (P := fun _ : Unit × ℕ => True) arith_true hbody
+  refine h.congr fun _ p => ?_
+  dsimp only
+  have heq : (⨆ k : ℕ, ⨆ (_ : True),
+      Completion.app (embed (val (guardHeadIdx k))) (embed (val (encodeTerm .identity)))) =
+      LTEST := by
+    rw [LTEST, evalClass, iSup_exprTree_eq_nat]
+    refine iSup_congr fun k => ?_
+    rw [iSup_pos trivial, val_encode, ← guard_eq_app_val]
   rw [heq]
 
 theorem closed_LAPP : Completed.Closed LAPP := by
@@ -1040,7 +1865,7 @@ theorem closed_LC : Completed.Closed LC := closed_classOf tC
 theorem closed_LTRUE : Completed.Closed LTRUE := closed_classOf tTrue
 theorem closed_LFALSE : Completed.Closed LFALSE := closed_classOf tFalse
 theorem closed_LQUOT : Completed.Closed LQUOT := closed_classOf tLQuot
-theorem closed_LQMK : Completed.Closed LQMK := closed_classOf tLQMk
+theorem closed_LQMAKE : Completed.Closed LQMAKE := closed_classOf tLQMake
 theorem closed_LQLIFT : Completed.Closed LQLIFT := closed_classOf tLQLift
 theorem closed_LCHOICE : Completed.Closed LCHOICE := closed_classOf tLChoice
 
