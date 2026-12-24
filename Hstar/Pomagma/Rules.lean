@@ -3,7 +3,6 @@ module
 public import Hstar.PartialPolynomialTypes
 -- Pomagma's generated obligations discover these lemmas through proof search.
 public import Hstar.ClosureLaws -- shake: keep
-public import Hstar.Hereditary.CastPayloadMaps -- shake: keep
 public import Hstar.Pomagma.Binder -- shake: keep
 public import Hstar.Hereditary.CodeRejection -- shake: keep
 public import Hstar.CombinatorEquations -- shake: keep
@@ -11,6 +10,7 @@ public import Hstar.Divergence -- shake: keep
 public import Hstar.TuringFixedPoint -- shake: keep
 public import Hstar.FixedPointUniqueness -- shake: keep
 public import Hstar.Pomagma.Types -- shake: keep
+public import Hstar.Pomagma.CompletedExpr -- shake: keep
 public import Hstar.A.Unit -- shake: keep
 import Hstar.TypeConstructionExamples
 import Hstar.CastComposition
@@ -22,7 +22,6 @@ import Hstar.AdjointPairs
 import Hstar.Div
 import Hstar.StrictPairCompleteness
 import Hstar.ConjunctionBounds
-import Hstar.GenericHeadTests
 
 /-!
 # Named counterparts of Pomagma's reflection and cast rules
