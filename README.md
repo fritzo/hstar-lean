@@ -63,7 +63,8 @@ Beyond the paper, checked Lean 4 results are organized into six areas
 
 - **Types, finite witnesses, and lowering:** exact sampling and genericity
   of `A` ([a-genericity.md](doc/a-genericity.md),
-  [finite-closures.md](doc/finite-closures.md)), join degrees and typed
+  [finite-closures.md](doc/finite-closures.md)),
+  [effective typing and deferred proofs](doc/effective-a.md), join degrees and typed
   selections ([typed-selections.md](doc/typed-selections.md)), certified
   lowering ([a-lowering.md](doc/a-lowering.md)), and no universal retraction
   onto idempotents ([no-universal-retraction.md](doc/no-universal-retraction.md)).

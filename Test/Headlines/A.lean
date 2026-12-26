@@ -12,12 +12,14 @@ import Hstar.A.ConstructorProgram
 import Hstar.A.Definable
 import Hstar.A.Erasure
 import Hstar.A.Eventual
+import Hstar.A.FiniteRules
 import Hstar.A.Fusion
 import Hstar.A.GeneratorCharacterization
 import Hstar.A.GeneratorComplexity
 import Hstar.A.GenericPoint
 import Hstar.A.Join
 import Hstar.A.Leastness
+import Hstar.A.Membership
 import Hstar.A.ObservationCut
 import Hstar.A.PairClosure
 import Hstar.A.Reduction
@@ -557,6 +559,90 @@ info: 'Hstar.Observation.Behavior.samplePair_eventually_trace' depends on axioms
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.samplePair_eventually_trace
 
+/-! ## Hstar.A.FiniteRules -/
+
+/--
+info: Hstar.EffectiveA.church_successor : ∀ (m : Hstar.Observation.Behavior),
+  Hstar.ChurchNumeral.raw.app m = m →
+    Hstar.ChurchNumeral.raw.app ((Hstar.Algebra.denote Hstar.ChurchNumeral.successor).app m) =
+      (Hstar.Algebra.denote Hstar.ChurchNumeral.successor).app m
+-/
+#guard_msgs in
+#check @Hstar.EffectiveA.church_successor
+/--
+info: 'Hstar.EffectiveA.church_successor' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EffectiveA.church_successor
+/--
+info: @Hstar.EffectiveA.closure_of_generator : ∀ {D : Type u_1} [inst : SemilatticeSup D] [inst_1 : Hstar.OrderedAlgebra D]
+  {a g : D},
+  Hstar.EffectiveA.Rules a →
+    Hstar.Algebra.denote Hstar.Term.identity ≤
+        Hstar.Algebra.app (Hstar.Algebra.app g (Hstar.Algebra.denote Hstar.Term.identity))
+          (Hstar.Algebra.denote Hstar.Term.identity) →
+      (∀ (r s : D),
+          Hstar.Algebra.Admissible r s →
+            Hstar.EffectiveA.Additive r → Hstar.EffectiveA.Additive (Hstar.Algebra.app (Hstar.Algebra.app g r) s)) →
+        (∀ (r s t u : D),
+            Hstar.Algebra.Admissible r s →
+              Hstar.Algebra.Admissible t u →
+                Hstar.Algebra.comp (Hstar.Algebra.app (Hstar.Algebra.app g r) s)
+                    (Hstar.Algebra.app (Hstar.Algebra.app g t) u) ≤
+                  Hstar.Algebra.app (Hstar.Algebra.app g (Hstar.Algebra.comp r t)) (Hstar.Algebra.comp u s)) →
+          Hstar.Algebra.denote Hstar.Term.identity ≤ Hstar.Algebra.app a g ∧
+            Hstar.Algebra.comp (Hstar.Algebra.app a g) (Hstar.Algebra.app a g) = Hstar.Algebra.app a g
+-/
+#guard_msgs in
+#check @Hstar.EffectiveA.closure_of_generator
+/--
+info: 'Hstar.EffectiveA.closure_of_generator' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EffectiveA.closure_of_generator
+/--
+info: @Hstar.EffectiveA.numeral_closure : ∀ {D : Type u_1} [inst : SemilatticeSup D] [inst_1 : Hstar.OrderedAlgebra D]
+  {a g : D},
+  Hstar.EffectiveA.Rules a →
+    Hstar.EffectiveA.NumeralGenerator g →
+      Hstar.Algebra.denote Hstar.Term.identity ≤ Hstar.Algebra.app a g ∧
+        Hstar.Algebra.comp (Hstar.Algebra.app a g) (Hstar.Algebra.app a g) = Hstar.Algebra.app a g
+-/
+#guard_msgs in
+#check @Hstar.EffectiveA.numeral_closure
+/--
+info: 'Hstar.EffectiveA.numeral_closure' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EffectiveA.numeral_closure
+/--
+info: @Hstar.EffectiveA.numeral_successor : ∀ {D : Type u_1} [inst : SemilatticeSup D] [inst_1 : Hstar.OrderedAlgebra D]
+  {a g m n : D},
+  Hstar.EffectiveA.Rules a →
+    Hstar.EffectiveA.NumeralGenerator g →
+      (∀ (h x : D),
+          Hstar.Algebra.app (Hstar.Algebra.app n h) x =
+            Hstar.Algebra.app h (Hstar.Algebra.app (Hstar.Algebra.app m h) x)) →
+        Hstar.Algebra.app (Hstar.Algebra.app a g) m = m → Hstar.Algebra.app (Hstar.Algebra.app a g) n = n
+-/
+#guard_msgs in
+#check @Hstar.EffectiveA.numeral_successor
+/--
+info: 'Hstar.EffectiveA.numeral_successor' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EffectiveA.numeral_successor
+/--
+info: Hstar.EffectiveA.sound : Hstar.EffectiveA.Rules Hstar.Observation.Behavior.aConstructor
+-/
+#guard_msgs in
+#check @Hstar.EffectiveA.sound
+/--
+info: 'Hstar.EffectiveA.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.EffectiveA.sound
+
 /-! ## Hstar.A.Fusion -/
 
 /--
@@ -893,6 +979,55 @@ info: 'Hstar.Observation.Behavior.le_aConstructor_of_comp_natural' depends on ax
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.le_aConstructor_of_comp_natural
+
+/-! ## Hstar.A.Membership -/
+
+/--
+info: Hstar.PartrecCompiler.compare_iff : ∀ (t u : Hstar.Term),
+  Hstar.Algebra.denote t ≤ Hstar.Algebra.denote u ↔
+    ∀ (args : List Hstar.Term) (e : ℕ),
+      Hstar.PartrecCompiler.Witness t args e → ∃ d, Hstar.PartrecCompiler.Witness u args d
+-/
+#guard_msgs in
+#check @Hstar.PartrecCompiler.compare_iff
+/--
+info: 'Hstar.PartrecCompiler.compare_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PartrecCompiler.compare_iff
+/--
+info: Hstar.PartrecCompiler.totality_manyOne_church_member : (fun c => ∀ (n : ℕ), (c.eval n).Dom) ≤₀
+  Hstar.PartrecCompiler.Member Hstar.ChurchNumeral.raw
+-/
+#guard_msgs in
+#check @Hstar.PartrecCompiler.totality_manyOne_church_member
+/--
+info: 'Hstar.PartrecCompiler.totality_manyOne_church_member' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PartrecCompiler.totality_manyOne_church_member
+/--
+info: Hstar.PartrecCompiler.totality_manyOne_div_member : (fun c => ∀ (n : ℕ), (c.eval n).Dom) ≤₀
+  Hstar.PartrecCompiler.Member Hstar.Observation.Behavior.div
+-/
+#guard_msgs in
+#check @Hstar.PartrecCompiler.totality_manyOne_div_member
+/--
+info: 'Hstar.PartrecCompiler.totality_manyOne_div_member' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PartrecCompiler.totality_manyOne_div_member
+/--
+info: Hstar.PartrecCompiler.totality_manyOne_member : ∀ (T d : Hstar.Observation.Behavior),
+  d ≠ TOP → T.app d = TOP → (fun c => ∀ (n : ℕ), (c.eval n).Dom) ≤₀ Hstar.PartrecCompiler.Member T
+-/
+#guard_msgs in
+#check @Hstar.PartrecCompiler.totality_manyOne_member
+/--
+info: 'Hstar.PartrecCompiler.totality_manyOne_member' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.PartrecCompiler.totality_manyOne_member
 
 /-! ## Hstar.A.ObservationCut -/
 

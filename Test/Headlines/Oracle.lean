@@ -29,6 +29,7 @@ import Hstar.Oracle.ComputableOrdinal
 import Hstar.Oracle.Coupled
 import Hstar.Oracle.CutVerdict
 import Hstar.Oracle.Cuts
+import Hstar.Oracle.Deferred
 import Hstar.Oracle.EGraph
 import Hstar.Oracle.EffectiveBasis
 import Hstar.Oracle.EffectiveTree
@@ -1451,6 +1452,23 @@ info: 'Hstar.Observation.Completion.Cuts.upper_anti' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Cuts.upper_anti
+
+/-! ## Hstar.Oracle.Deferred -/
+
+/--
+info: @Hstar.Forward.deferred_eventually : ∀ {α : Type} {rules : Hstar.Forward.Rules α} {axioms facts : ℕ → Set α}
+  {pending : Finset α} {p : α},
+  Hstar.Forward.Fair rules axioms facts →
+    Hstar.Forward.Derives rules ((⋃ n, axioms n) ∪ ↑pending) p →
+      (∀ q ∈ pending, Hstar.Forward.Derives rules (⋃ n, axioms n) q) → ∃ n, p ∈ facts n
+-/
+#guard_msgs in
+#check @Hstar.Forward.deferred_eventually
+/--
+info: 'Hstar.Forward.deferred_eventually' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Forward.deferred_eventually
 
 /-! ## Hstar.Oracle.EGraph -/
 
