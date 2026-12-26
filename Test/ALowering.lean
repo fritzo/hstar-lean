@@ -1,3 +1,4 @@
+import Hstar.A.Saturation
 import Hstar.A.Prune
 import Hstar.A.StackLowering
 import Hstar.A.StagePairs
@@ -52,5 +53,24 @@ private def split : Body := joinBody x (.app r y)
 -- Cancellation works even when the payload still needs the same pair.
 #guard (sweep noHints (.app r (.app s wrapped))).val = wrapped
 #guard lower inspect (joinBody probe probe) = Term.top
+open Hstar.ScopedOrder.Saturation
+
+private def w : Body := .const .w
+private def clauses : List Clause :=
+  [Clause.app w w x wrapped, Clause.toSection x (joinBody (.app r x) y),
+   Clause.joinLeft (.app r x) y, Clause.refl w]
+
+-- Three rounds, starting from no comparison assumptions. A direct table
+-- lookup alone suffices for deletion in the final sweep.
+#guard (run clauses 2 ∅).card = 3
+#guard (saturate clauses ∅).card = 4
+#guard (proved clauses (.app w x) (.app w wrapped)).isSome
+#guard (proved clauses (.app w wrapped) (.app w x)).isSome = false
+#guard (sweep (proved clauses) (joinBody (.app w x) (.app w wrapped))).val = .app w wrapped
+
+-- Without the join rule the goal is conditional on its missing conclusion.
+#guard (saturate (clauses.take 2 ++ [Clause.refl w]) ∅).card = 1
+#guard (saturate (clauses.take 2 ++ [Clause.refl w])
+  {(.app r x, joinBody (.app r x) y)}).card = 4
 
 end

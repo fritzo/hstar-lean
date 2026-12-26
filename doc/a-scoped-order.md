@@ -117,11 +117,71 @@ A bottom-up sweep uses a supplied solver and returns a proof of graph
 equality. `Prune.lower_correct` proves exact H* denotation after composing
 the sweep with [stack elimination](a-lowering.md).
 
+## A finite forward pass
+
+[Saturation.lean](../Hstar/A/Saturation.lean) implements a reference
+algorithm over pairs of callback bodies. A ground clause has a finite
+set of premise comparisons, one conclusion and a proof of the implication.
+The supplied constructors cover reflexivity, transitivity, application,
+both inclusions into a join, the least upper bound rule, and both directions
+of the adjunction. Other checked clauses can use the same interface.
+
+One round adds every conclusion whose premises are all present at the
+start of the round. The pass stops at equality of successive tables or
+after as many rounds as there were initially missing distinct conclusions.
+Each strict round removes at least one missing conclusion. A fixed
+vocabulary of n bodies gives at most n² comparisons. This bounds the
+number of strict rounds. The simple implementation scans the list of
+clauses each round and makes no claim of efficient matching.
+
+`Saturation.mem_saturate_iff` identifies the result exactly with finite
+derivability for the supplied ground clauses and seeds. This completeness
+is relative to that list. Which instances to materialize is a search
+decision. An empty table entry gives no evidence of semantic failure.
+
+The distinction between two uses of the same algorithm matters.
+
+* For exploration, start from any proposed assumptions. The result is
+  conditional on them. `Saturation.discharge` proves that if another run
+  includes the clauses and derives the assumptions independently, it also
+  derives all the conditional conclusions. A run per assumption set is a
+  simple way to keep dependencies separate.
+* For rewriting, `Saturation.solver` requires proofs of all seeds.
+  `Saturation.solver_iff` connects lookup to finite derivability.
+  `Saturation.proved` starts with no assumptions. Either verified solver
+  can be used alone or as a source of hints for bounded comparison.
+
+### Three rounds from an empty table
+
+Let x be K and y be S. Write W for the duplicator `W f z = f z z`,
+lifted as a constant callback. Put `b = R x ⊔ y` and `u = E b`, lifting
+x and y in the same way. The [executable checks](../Test/ALowering.lean)
+supply four clauses in an order that starts with the desired conclusion.
+
+| Round | New comparisons | Rule |
+|---|---|---|
+| 1 | R x ≼ b and W ≼ W | Join inclusion and reflexivity |
+| 2 | x ≼ u | Adjunction |
+| 3 | W · x ≼ W · u | Application |
+
+A single table lookup now lets the reducer replace
+`(W · x) ⊔ (W · u)` by `W · u`. With join inclusion omitted, only
+reflexivity fires. Supplying `R x ≼ b` as a pending assumption recovers
+the conditional table. Reinstating join inclusion proves that assumption.
+
+A practical comparison of search policies could hold the input bodies
+and budget fixed, then vary the set of materialized comparisons. Measure
+the number of deleted alternatives, remaining binder occurrences, proof
+dependencies and peak table size. Count missed rewrites separately from
+incorrect rewrites. The checked results above concern soundness and
+finite derivability. They do not predict the frequency of these patterns.
+
 ## Review
 
 ```sh
-lake build Hstar.A.Prune
+lake build Hstar.A.Saturation
 lake env lean Test/ALowering.lean
 lake env leanchecker Hstar.A.ScopedOrder
 lake env leanchecker Hstar.A.Prune
+lake env leanchecker Hstar.A.Saturation
 ```

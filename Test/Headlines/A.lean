@@ -25,6 +25,7 @@ import Hstar.A.PairClosure
 import Hstar.A.Prune
 import Hstar.A.Reduction
 import Hstar.A.SampleTransfer
+import Hstar.A.Saturation
 import Hstar.A.ScopedOrder
 import Hstar.A.Simple
 import Hstar.A.SimpleIdentity
@@ -1199,6 +1200,62 @@ info: 'Hstar.Observation.Behavior.isClosure_aBind_of_frequent_bounds' depends on
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.isClosure_aBind_of_frequent_bounds
+
+/-! ## Hstar.A.Saturation -/
+
+/--
+info: @Hstar.ScopedOrder.Saturation.discharge : ∀ {cs ds : List Hstar.ScopedOrder.Saturation.Clause}
+  {s t : Finset Hstar.ScopedOrder.Saturation.Fact},
+  (∀ c ∈ cs, c ∈ ds) →
+    s ⊆ Hstar.ScopedOrder.Saturation.saturate ds t →
+      Hstar.ScopedOrder.Saturation.saturate cs s ⊆ Hstar.ScopedOrder.Saturation.saturate ds t
+-/
+#guard_msgs in
+#check @Hstar.ScopedOrder.Saturation.discharge
+/--
+info: 'Hstar.ScopedOrder.Saturation.discharge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ScopedOrder.Saturation.discharge
+/--
+info: Hstar.ScopedOrder.Saturation.mem_saturate_iff : ∀ (cs : List Hstar.ScopedOrder.Saturation.Clause)
+  (s : Finset Hstar.ScopedOrder.Saturation.Fact) (q : Hstar.ScopedOrder.Saturation.Fact),
+  q ∈ Hstar.ScopedOrder.Saturation.saturate cs s ↔ Hstar.Forward.Derives (Hstar.ScopedOrder.Saturation.rules cs) (↑s) q
+-/
+#guard_msgs in
+#check @Hstar.ScopedOrder.Saturation.mem_saturate_iff
+/--
+info: 'Hstar.ScopedOrder.Saturation.mem_saturate_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ScopedOrder.Saturation.mem_saturate_iff
+/--
+info: Hstar.ScopedOrder.Saturation.solver_iff : ∀ (cs : List Hstar.ScopedOrder.Saturation.Clause)
+  (s : Finset Hstar.ScopedOrder.Saturation.Fact) (hs : ∀ q ∈ s, Hstar.ScopedOrder.Saturation.Valid q)
+  (x y : Hstar.AStopping.Body),
+  Option.isSome (Hstar.ScopedOrder.Saturation.solver cs s hs x y) = true ↔
+    Hstar.Forward.Derives (Hstar.ScopedOrder.Saturation.rules cs) ↑s (x, y)
+-/
+#guard_msgs in
+#check @Hstar.ScopedOrder.Saturation.solver_iff
+/--
+info: 'Hstar.ScopedOrder.Saturation.solver_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ScopedOrder.Saturation.solver_iff
+/--
+info: Hstar.ScopedOrder.Saturation.sound : ∀ (cs : List Hstar.ScopedOrder.Saturation.Clause)
+  (s : Finset Hstar.ScopedOrder.Saturation.Fact),
+  (∀ q ∈ s, Hstar.ScopedOrder.Saturation.Valid q) →
+    ∀ q ∈ Hstar.ScopedOrder.Saturation.saturate cs s, Hstar.ScopedOrder.Saturation.Valid q
+-/
+#guard_msgs in
+#check @Hstar.ScopedOrder.Saturation.sound
+/--
+info: 'Hstar.ScopedOrder.Saturation.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ScopedOrder.Saturation.sound
 
 /-! ## Hstar.A.ScopedOrder -/
 
