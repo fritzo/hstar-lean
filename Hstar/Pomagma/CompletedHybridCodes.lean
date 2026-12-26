@@ -2303,4 +2303,48 @@ theorem ci_le_enumcode {c : Completion} (hc : IsCode c) : app BOX c ≤ embed EN
   rw [hbox]
   exact (enumcode_le_iff f _).mp le_rfl t
 
+theorem app_enumcode_id_eq_enumcode {f : Completion} (hf : Completed.additive f) :
+    app f (app (embed ENUMCODE) I) = app (embed ENUMCODE) f := by
+  apply le_antisymm
+  · let FSet := { S : Finset (HuffmanCode.CodeTerm codeShape) // S.Nonempty }
+    let g : FSet → Behavior := fun S => S.val.sup' S.property (fun t => t.code)
+    have hdir : Directed (· ≤ ·) g := by
+      intro S T
+      classical
+      refine ⟨⟨S.val ∪ T.val, S.property.mono Finset.subset_union_left⟩, ?_, ?_⟩
+      · exact Finset.sup'_le S.property _ fun t ht =>
+          Finset.le_sup' (fun t => t.code) (Finset.mem_union_left _ ht)
+      · exact Finset.sup'_le T.property _ fun t ht =>
+          Finset.le_sup' (fun t => t.code) (Finset.mem_union_right _ ht)
+    have hne : Nonempty FSet := ⟨⟨{valQBot}, Finset.singleton_nonempty _⟩⟩
+    have hsup : app (embed ENUMCODE) I = ⨆ S : FSet, embed (g S) := by
+      apply le_antisymm
+      · refine (enumcode_le_iff I _).mpr fun t => ?_
+        rw [Completion.identity_apply]
+        exact le_iSup_of_le ⟨{t}, Finset.singleton_nonempty t⟩ (by simp [g])
+      · refine iSup_le fun S => ?_
+        have hle : embed (g S) = S.val.sup' S.property (embed ∘ fun t => t.code) :=
+          Finset.apply_sup'_eq_sup'_comp S.property embed
+            (fun a b => Completion.embed_sup a b)
+        rw [hle]
+        refine Finset.sup'_le S.property _ fun t _ => ?_
+        change embed t.code ≤ app (embed ENUMCODE) I
+        rw [← Completion.identity_apply (embed t.code)]
+        exact (enumcode_le_iff I _).mp le_rfl t
+    conv_lhs =>
+      rw [hsup, ← Completion.iSup_embed_below f,
+        Completion.app_iSup_embed _ _ (Completion.below_directed f) hdir]
+    refine iSup_le fun b => iSup_le fun S => ?_
+    have hstep : embed (Behavior.app b.val (g S)) ≤ app f (embed (g S)) :=
+      Completion.embed_app_le b.property le_rfl
+    refine hstep.trans ?_
+    have hle : embed (g S) = S.val.sup' S.property (embed ∘ fun t => t.code) :=
+      Finset.apply_sup'_eq_sup'_comp S.property embed
+        (fun a b => Completion.embed_sup a b)
+    rw [hle, Finset.apply_sup'_eq_sup'_comp S.property (app f) hf]
+    exact Finset.sup'_le S.property _ fun t _ => (enumcode_le_iff f _).mp le_rfl t
+  · refine (enumcode_le_iff f _).mpr fun t => ?_
+    exact Completion.app_mono le_rfl
+      ((Completion.identity_apply (embed t.code)).symm.trans_le ((enumcode_le_iff I _).mp le_rfl t))
+
 end Hstar.Pomagma.CompletedHybridCodes

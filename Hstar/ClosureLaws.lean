@@ -119,6 +119,36 @@ theorem b_comp_universe_eq_universe_comp_b :
       simp only [comp_apply]
       exact map_closure_le f (app g x)
 
+/-- Closing `S f` pointwise closes each `f x` independently. -/
+theorem universe_comp_s_eq_s_comp_b_universe :
+    Algebra.comp V (Algebra.denote .s) = Algebra.comp (Algebra.denote .s) (app B V) := by
+  apply ext
+  intro f
+  rw [comp_apply, comp_apply]
+  change closure (app (Algebra.denote .s) f) = app (Algebra.denote .s) (Algebra.comp V f)
+  apply le_antisymm
+  · apply le_of_app_le
+    intro g
+    apply closure_le (app (Algebra.denote .s) f)
+    · apply le_of_app_le
+      intro x
+      rw [subs_apply, comp_apply]
+      exact le_closure (app f x) (app g x)
+    · apply le_of_app_le
+      intro x
+      rw [subs_apply, subs_apply, comp_apply]
+      exact map_closure_le (app f x) (app g x)
+  · apply le_of_app_le
+    intro g
+    apply le_of_app_le
+    intro x
+    rw [subs_apply, comp_apply]
+    change app (closure (app f x)) (app g x) ≤ app (app (closure (app (Algebra.denote .s) f)) g) x
+    apply closure_le (app f x)
+    · exact app_mono (le_closure (app (Algebra.denote .s) f) g) le_rfl
+    · have h := app_mono (map_closure_le (app (Algebra.denote .s) f) g) (le_refl x)
+      rwa [subs_apply] at h
+
 /-- Scott's formula takes a least fixed point at the function level. -/
 theorem universe_eq_fixed_join :
     V = Algebra.comp (Algebra.denote .leastFixedPoint)
