@@ -22,8 +22,10 @@ import Hstar.A.Leastness
 import Hstar.A.Membership
 import Hstar.A.ObservationCut
 import Hstar.A.PairClosure
+import Hstar.A.Prune
 import Hstar.A.Reduction
 import Hstar.A.SampleTransfer
+import Hstar.A.ScopedOrder
 import Hstar.A.Simple
 import Hstar.A.SimpleIdentity
 import Hstar.A.StackLowering
@@ -1117,6 +1119,21 @@ info: 'Hstar.Observation.Behavior.joinPairClosure_no_finite' depends on axioms: 
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.joinPairClosure_no_finite
 
+/-! ## Hstar.A.Prune -/
+
+/--
+info: Hstar.ScopedOrder.Prune.lower_correct : ∀ (solve : Hstar.ScopedOrder.Prune.Solver) (x : Hstar.AStopping.Body),
+  Hstar.Algebra.denote (Hstar.ScopedOrder.Prune.lower solve x) =
+    Hstar.Observation.Behavior.aConstructor.app (Hstar.Algebra.denote (Hstar.Expr.bindAll x))
+-/
+#guard_msgs in
+#check @Hstar.ScopedOrder.Prune.lower_correct
+/--
+info: 'Hstar.ScopedOrder.Prune.lower_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ScopedOrder.Prune.lower_correct
+
 /-! ## Hstar.A.Reduction -/
 
 /--
@@ -1182,6 +1199,145 @@ info: 'Hstar.Observation.Behavior.isClosure_aBind_of_frequent_bounds' depends on
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.isClosure_aBind_of_frequent_bounds
+
+/-! ## Hstar.A.ScopedOrder -/
+
+/--
+info: @Hstar.ScopedOrder.Below.bind : ∀ {x y : Hstar.Observation.Behavior},
+  Hstar.ScopedOrder.Below x y →
+    Hstar.Observation.Behavior.aConstructor.app x ≤ Hstar.Observation.Behavior.aConstructor.app y
+-/
+#guard_msgs in
+#check @Hstar.ScopedOrder.Below.bind
+/--
+info: 'Hstar.ScopedOrder.Below.bind' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ScopedOrder.Below.bind
+/--
+info: @Hstar.ScopedOrder.Below.point_mono : ∀ {x y f g : Hstar.Observation.Behavior},
+  Hstar.ScopedOrder.Below f g →
+    Hstar.ScopedOrder.Below x y → Hstar.ScopedOrder.Below (Hstar.ScopedOrder.point f x) (Hstar.ScopedOrder.point g y)
+-/
+#guard_msgs in
+#check @Hstar.ScopedOrder.Below.point_mono
+/--
+info: 'Hstar.ScopedOrder.Below.point_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ScopedOrder.Below.point_mono
+/--
+info: Hstar.ScopedOrder.adjunction : ∀ (x y : Hstar.Observation.Behavior),
+  Hstar.ScopedOrder.Below (Hstar.ScopedOrder.retract x) y ↔ Hstar.ScopedOrder.Below x (Hstar.ScopedOrder.sectionOf y)
+-/
+#guard_msgs in
+#check @Hstar.ScopedOrder.adjunction
+/--
+info: 'Hstar.ScopedOrder.adjunction' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ScopedOrder.adjunction
+/--
+info: Hstar.ScopedOrder.below_const_iff : ∀ (x z : Hstar.Observation.Behavior),
+  Hstar.ScopedOrder.Below x (Hstar.ScopedOrder.const z) ↔ Hstar.Observation.Behavior.aConstructor.app x ≤ z
+-/
+#guard_msgs in
+#check @Hstar.ScopedOrder.below_const_iff
+/--
+info: 'Hstar.ScopedOrder.below_const_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ScopedOrder.below_const_iff
+/--
+info: Hstar.ScopedOrder.below_iff : ∀ (x y : Hstar.Observation.Behavior),
+  Hstar.ScopedOrder.Below x y ↔
+    ∀ (k : Hstar.Observation.Behavior),
+      Hstar.Observation.Behavior.aConstructor.app (Hstar.ScopedOrder.point k x) ≤
+        Hstar.Observation.Behavior.aConstructor.app (Hstar.ScopedOrder.point k y)
+-/
+#guard_msgs in
+#check @Hstar.ScopedOrder.below_iff
+/--
+info: 'Hstar.ScopedOrder.below_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ScopedOrder.below_iff
+/--
+info: Hstar.ScopedOrder.cancellation : ∀ (x : Hstar.Observation.Behavior),
+  Hstar.ScopedOrder.graph (Hstar.ScopedOrder.retract (Hstar.ScopedOrder.sectionOf x)) = Hstar.ScopedOrder.graph x
+-/
+#guard_msgs in
+#check @Hstar.ScopedOrder.cancellation
+/--
+info: 'Hstar.ScopedOrder.cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ScopedOrder.cancellation
+/--
+info: Hstar.ScopedOrder.forgetful_counterexample : Hstar.Observation.Behavior.aConstructor.app
+      (Hstar.ScopedOrder.const Hstar.Observation.Behavior.div) =
+    Hstar.Observation.Behavior.aConstructor.app (Hstar.Algebra.denote Hstar.Term.k) ∧
+  ¬Hstar.ScopedOrder.Below (Hstar.ScopedOrder.const Hstar.Observation.Behavior.div) (Hstar.Algebra.denote Hstar.Term.k)
+-/
+#guard_msgs in
+#check @Hstar.ScopedOrder.forgetful_counterexample
+/--
+info: 'Hstar.ScopedOrder.forgetful_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ScopedOrder.forgetful_counterexample
+/--
+info: @Hstar.ScopedOrder.greatest : ∀ {x y : Hstar.Observation.Behavior}
+  (R : Hstar.Observation.Behavior → Hstar.Observation.Behavior → Prop),
+  (∀ (u v : Hstar.Observation.Behavior),
+      R u v → Hstar.Observation.Behavior.aConstructor.app u ≤ Hstar.Observation.Behavior.aConstructor.app v) →
+    (∀ (k u v : Hstar.Observation.Behavior), R u v → R (Hstar.ScopedOrder.point k u) (Hstar.ScopedOrder.point k v)) →
+      R x y → Hstar.ScopedOrder.Below x y
+-/
+#guard_msgs in
+#check @Hstar.ScopedOrder.greatest
+/--
+info: 'Hstar.ScopedOrder.greatest' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ScopedOrder.greatest
+/--
+info: Hstar.ScopedOrder.member_iff : ∀ (g x : Hstar.Observation.Behavior),
+  (Hstar.Observation.Behavior.aConstructor.app g).closure.app x = x ↔
+    Hstar.ScopedOrder.Below (Hstar.ScopedOrder.point g (Hstar.ScopedOrder.const x)) (Hstar.ScopedOrder.const x)
+-/
+#guard_msgs in
+#check @Hstar.ScopedOrder.member_iff
+/--
+info: 'Hstar.ScopedOrder.member_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ScopedOrder.member_iff
+/--
+info: Hstar.ScopedOrder.raw_member_iff : ∀ (g x : Hstar.Observation.Behavior),
+  Hstar.Algebra.denote Hstar.Term.identity ≤ Hstar.Observation.Behavior.aConstructor.app g →
+    ((Hstar.Observation.Behavior.aConstructor.app g).app x = x ↔
+      Hstar.ScopedOrder.Below (Hstar.ScopedOrder.point g (Hstar.ScopedOrder.const x)) (Hstar.ScopedOrder.const x))
+-/
+#guard_msgs in
+#check @Hstar.ScopedOrder.raw_member_iff
+/--
+info: 'Hstar.ScopedOrder.raw_member_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ScopedOrder.raw_member_iff
+/--
+info: Hstar.ScopedOrder.retract_join : ∀ (x y : Hstar.Observation.Behavior),
+  Hstar.ScopedOrder.graph (Hstar.ScopedOrder.retract (x ⊔ y)) =
+    Hstar.ScopedOrder.graph (Hstar.ScopedOrder.retract x ⊔ Hstar.ScopedOrder.retract y)
+-/
+#guard_msgs in
+#check @Hstar.ScopedOrder.retract_join
+/--
+info: 'Hstar.ScopedOrder.retract_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ScopedOrder.retract_join
 
 /-! ## Hstar.A.Simple -/
 

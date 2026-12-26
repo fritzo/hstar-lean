@@ -75,6 +75,9 @@ Then the [least closure](closures.md) `V a x = Y (λy. x ⊔ a y)` gives
 `x : V a` exactly when `a x ≤ x`. Intersection `P a b = V (a ⊔ b)`
 requires both inequalities. These laws are separate from the A interface.
 
+For Horn propagation and pruning inside a callback, the [scoped order](a-scoped-order.md)
+keeps the pair available in a single closed comparison.
+
 ## Deferral and the limit of proof search
 
 Return a proof from verified facts and a finite set of outstanding
