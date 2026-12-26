@@ -176,6 +176,9 @@ dependencies and peak table size. Count missed rewrites separately from
 incorrect rewrites. The checked results above concern soundness and
 finite derivability. They do not predict the frequency of these patterns.
 
+The [rule discovery experiment](rule-discovery.md) measures missed deletions
+on generated trees and refutes two proposed generalizations.
+
 ## Review
 
 ```sh
