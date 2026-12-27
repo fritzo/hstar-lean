@@ -1,5 +1,5 @@
 [![Lean CI](https://github.com/fritzo/hstar-lean/actions/workflows/lean.yml/badge.svg)](https://github.com/fritzo/hstar-lean/actions/workflows/lean.yml)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24988107.svg)](https://doi.org/10.5281/zenodo.24988107)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.31795-b31b1b.svg)](https://arxiv.org/abs/2612.31795)
 
 # Pure untyped nondeterministic λ-calculus
 
