@@ -92,6 +92,7 @@ import Hstar.TestingChecks
 import Hstar.TestingLogic
 import Hstar.TopSequential
 import Hstar.TopSplit
+import Hstar.Trellis
 import Hstar.TupleProbe
 import Hstar.TuringFixedPoint
 import Hstar.TypedSearchOccurrences
@@ -4435,6 +4436,29 @@ info: 'Hstar.Observation.Behavior.app_top_top' depends on axioms: [propext, Clas
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.app_top_top
+
+/-! ## Hstar.Trellis -/
+
+/--
+info: @Hstar.Trellis.Built.polynomial : ∀ {s : Hstar.ApplicationDegree.Stage}, Hstar.Trellis.Built s → ∃ k, 1 ≤ k ∧ s.Bound k
+-/
+#guard_msgs in
+#check @Hstar.Trellis.Built.polynomial
+/--
+info: 'Hstar.Trellis.Built.polynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Trellis.Built.polynomial
+/--
+info: @Hstar.Trellis.Uses.bound : ∀ {n : ℕ} {s : Hstar.ApplicationDegree.Stage}, Hstar.Trellis.Uses n s → s.Bound (2 ^ n)
+-/
+#guard_msgs in
+#check @Hstar.Trellis.Uses.bound
+/--
+info: 'Hstar.Trellis.Uses.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Trellis.Uses.bound
 
 /-! ## Hstar.TupleProbe -/
 

@@ -1,5 +1,9 @@
 # Polynomial degree under application and composition
 
+Composition preserves polynomial time on words, while unrestricted application raises a separate expressivity problem.
+
+The [trellis construction](trellis.md) gives a simpler composition basis with a sharp degree hierarchy.
+
 Write FP for the total functions on binary words computable in
 deterministic polynomial time, including the cost of writing the answer.
 Write SKJ for the calculus of substitution S, erasure K and join J.
@@ -10,7 +14,7 @@ is admitted. Program size is fixed when input length varies.
 
 ## Composition
 
-**Yes, on words.** Evaluate the inner function once and pass its
+Multiplying degree bounds suffices for composition on words. Evaluate the inner function once and pass its
 materialized answer to the outer function. If the inner cost plus
 shifted output length is bounded by `b(n+1)^l` and the outer by
 `a(n+1)^k`, for input length `n` and positive exponent `k`, the
@@ -41,8 +45,7 @@ bound on the size of its representation.
 
 ### A finite generating family on words
 
-Here is one existence argument for the composition variant. It uses a
-finite closure on sets of facts as its main operation. The construction
+Ten word functions suffice by a construction using finite saturation. The construction
 is at the string-function level. Its ten generators need no runtime
 program interpreter. They do manipulate encoded finite relations.
 The construction uses a polynomial-size spatial array selected by the
@@ -146,6 +149,8 @@ contraction of length.
 
 ## Which degree laws are possible?
 
+A hierarchy of levels can grow more slowly than the polynomial exponents it bounds.
+
 For a carrier of programs, write `d(f)` for a natural number associated
 to program `f`, and `op(f,x)` for one binary operation.
 The following results are in namespace `Hstar.ApplicationDegree`.
@@ -179,6 +184,8 @@ when it fails for the exponents themselves.
 
 ## A limitation of extensive operations
 
+Adding every extensive operation to the affine basis without BOT still leaves sorting out of reach.
+
 Write `u ≤ v` for inclusion of observations. The affine operations are
 composition B, exchange C, erasure K and identity I. TOP is the greatest
 behavior and BOT is the least. In [Extensive](../Hstar/AffineData/Extensive.lean)
@@ -206,6 +213,8 @@ generators such as a restricted duplicator must be checked separately.
 
 ## Deterministic finite casts
 
+Three casts admit deterministic reduction on finite normal trees.
+
 [FiniteCastReduction](../Hstar/FiniteCastReduction.lean) implements
 three functions returning a single tag for any closed finite Böhm tree,
 including trees containing joins. The tags denote BOT, TOP, identity
@@ -223,6 +232,8 @@ no nondeterministic evaluation. They do not provide a polynomial-time
 normalizer for general programs or a deterministic reducer for A.
 
 ## Review
+
+These commands check the Lean results and their dependencies.
 
 ```sh
 lake build Hstar.ApplicationDegree Hstar.LocalSaturation Hstar.AffineData.Extensive Hstar.FiniteCastReduction
