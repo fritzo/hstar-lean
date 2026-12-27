@@ -78,8 +78,9 @@
   independent work and give brief progress updates. Persist through
   milestones. Report conditional results and narrower semantic scope honestly.
 
-## Notation
+## Documentation
 
+- Use inverted pyramid communication style. Start each document and each section with a short concise summary sentence.
 - Avoid these raw unicode characters in plain text, Lean code, comments,
   docs, and commit messages (in LaTeX math, `\top`, `\vec{z}`, and
   `\bar{x}` are fine):
