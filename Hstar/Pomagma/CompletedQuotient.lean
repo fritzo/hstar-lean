@@ -1,6 +1,7 @@
 module
 
 public import Hstar.Pomagma.CompletedHybridOracle
+import Hstar.CombinatorEquations
 import Hstar.Oracle.CompletedLimits
 import Hstar.Oracle.CompletedOrder
 import Hstar.Pomagma.CompletedOrder
@@ -662,11 +663,141 @@ theorem closeof_k_bot_bot {eq : Completion} (heq : app eq BOT = BOT) :
   rw [closeOfStep_apply, Completion.k_apply, closeOfInner_apply, heq,
     Completion.bot_apply, Completion.bot_apply]
 
+private theorem y_bot_of_strict {f : Completion} (hf : app f BOT = BOT) :
+    app (embed (Algebra.denote .leastFixedPoint)) f = BOT := by
+  refine le_antisymm ?_ (Completion.embed_bot_le _)
+  refine iSup_le fun a => iSup_le fun b => ?_
+  have hb : Behavior.app b.val ⊥ ≤ ⊥ :=
+    (Completion.embed_le_iff _ _).mp ((Completion.embed_app_le b.property le_rfl).trans hf.le)
+  have hya : Behavior.app a.val b.val ≤ ⊥ :=
+    (Behavior.app_mono ((Completion.embed_le_iff _ _).mp a.property) le_rfl).trans
+      (Behavior.leastFixedPoint_le b.val ⊥ hb)
+  exact (Completion.embed_le_iff _ _).mpr hya
+
+theorem closeof_y_of_strict {eq : Completion} (heq : app eq BOT = BOT) :
+    app (app (embed CLOSEOF) eq) (embed (Algebra.denote .leastFixedPoint)) =
+      embed (Algebra.denote .leastFixedPoint) := by
+  rw [closeof_apply]
+  refine le_antisymm (sup_le le_rfl ?_) le_sup_left
+  refine (enumcode_le_iff _ _).mpr fun td => ?_
+  rw [closeOfStep_apply]
+  refine (y_bot_of_strict ?_).le.trans (Completion.embed_bot_le _)
+  rw [closeOfInner_apply, heq, Completion.bot_apply, Completion.bot_apply]
+
+theorem closeof_id_div_of_div_qbot {eq : Completion}
+    (heq : app (app eq (embed Behavior.div)) (embed QBOT) = TOP) :
+    app (app (app (embed CLOSEOF) eq) I) (embed Behavior.div) = TOP := by
+  refine le_antisymm (Completion.le_embed_top _) ?_
+  rw [closeof_apply, Completion.sup_app]
+  refine le_trans ?_ le_sup_right
+  obtain ⟨tq, htq⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR
+    isCode_qbot.1 isCode_qbot.2
+  calc TOP = app TOP (app BOX (embed QBOT)) := (Completion.top_apply _).symm
+    _ = app (app (app eq (embed Behavior.div)) (embed QBOT)) (app BOX (embed QBOT)) := by rw [heq]
+    _ = app (app (app (embed closeOfInner) eq) (embed QBOT)) (embed Behavior.div) :=
+          (closeOfInner_apply eq (embed QBOT) (embed Behavior.div)).symm
+    _ = app (app (app (app (embed closeOfStep) eq) I) (embed tq.code)) (embed Behavior.div) := by
+          rw [closeOfStep_apply, Completion.identity_apply, ← htq]
+    _ ≤ app (app (embed ENUMCODE) (app (app (embed closeOfStep) eq) I)) (embed Behavior.div) :=
+          Completion.app_mono ((enumcode_le_iff _ _).mp le_rfl tq) le_rfl
+
+theorem tran_closeof_k_div_of_div_qbot {eq : Completion}
+    (heq : app (app eq (embed Behavior.div)) (embed QBOT) = TOP) :
+    app (app C (app (app (embed CLOSEOF) eq) (embed (Algebra.denote .k))))
+      (embed Behavior.div) = TOP := by
+  apply Completion.ext_app; intro y
+  rw [Completion.tran_apply, Completion.top_apply]
+  refine le_antisymm (Completion.le_embed_top _) ?_
+  rw [closeof_apply, Completion.sup_app, Completion.sup_app]
+  refine le_trans ?_ le_sup_right
+  obtain ⟨tq, htq⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR
+    isCode_qbot.1 isCode_qbot.2
+  calc TOP = app TOP (app BOX (embed QBOT)) := (Completion.top_apply _).symm
+    _ = app (app (app eq (embed Behavior.div)) (embed QBOT)) (app BOX (embed QBOT)) := by rw [heq]
+    _ = app (app (app (embed closeOfInner) eq) (embed QBOT)) (embed Behavior.div) :=
+          (closeOfInner_apply eq (embed QBOT) (embed Behavior.div)).symm
+    _ = app (app (app (app (app (embed closeOfStep) eq) (embed (Algebra.denote .k)))
+          (embed tq.code)) y) (embed Behavior.div) := by
+          rw [closeOfStep_apply, Completion.k_apply, ← htq]
+    _ ≤ app (app (app (embed ENUMCODE) (app (app (embed closeOfStep) eq)
+          (embed (Algebra.denote .k)))) y) (embed Behavior.div) :=
+          Completion.app_mono (Completion.app_mono
+            ((enumcode_le_iff _ _).mp le_rfl tq) le_rfl) le_rfl
+
 private theorem div_eq_top_of_ne_bot {x : Completion} (hx : x ≠ BOT) :
     app (embed Behavior.div) x = TOP := by
   rcases Completed.div_cases x with rfl | h
   · exact (hx rfl).elim
   · exact h
+
+private theorem close_eq_top_of_inner_qbot {s : Completion}
+    (h : app s (app (app (embed closeOfInner) QEQ) (embed QBOT)) = TOP) :
+    app CLOSE s = TOP := by
+  refine le_antisymm (Completion.le_embed_top _) ?_
+  rw [close_def, closeof_apply]
+  refine le_trans ?_ le_sup_right
+  obtain ⟨tq, htq⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR
+    isCode_qbot.1 isCode_qbot.2
+  calc TOP = app s (app (app (embed closeOfInner) QEQ) (embed QBOT)) := h.symm
+    _ = app (app (app (embed closeOfStep) QEQ) s) (embed tq.code) := by
+          rw [closeOfStep_apply, ← htq]
+    _ ≤ app (embed ENUMCODE) (app (app (embed closeOfStep) QEQ) s) :=
+          (enumcode_le_iff _ _).mp le_rfl tq
+
+private theorem qeq_top_of_code_top {x : Completion} (hx : app (embed CODE) x = TOP) :
+    app (app QEQ x) (embed QBOT) = TOP := by
+  rw [qeq_code, hx, qeq_apply, qless_top_left, Completion.top_apply, Completion.top_apply]
+
+theorem close_a : app CLOSE (embed aConstructor) = TOP := by
+  refine close_eq_top_of_inner_qbot (le_antisymm (Completion.le_embed_top _) ?_)
+  have hcode : app (embed CODE) (embed Behavior.div) = TOP := by
+    refine code_eq_top_of_app_inr_bot_bot (y := TOP) ?_
+    have hne : app INR TOP ≠ BOT := by
+      intro hbot
+      have h1 := congrArg (fun f => app (app f BOT) I) hbot
+      have hinr : app (app (app INR TOP) BOT) I = app I TOP := by
+        approximate_completion; exact Behavior.inr_apply _ _ _
+      rw [hinr, Completion.identity_apply, Completion.bot_apply, Completion.bot_apply] at h1
+      exact Completed.not_top_bot h1.le
+    rw [div_eq_top_of_ne_bot hne, Completion.top_apply, Completion.top_apply]
+  have hcomp : comp (embed Behavior.div) BOT ≤ I := by
+    apply Completion.le_of_app_le; intro x
+    rw [Completion.comp_apply, Completion.bot_apply, Completed.div_bot]
+    exact Completion.embed_bot_le _
+  have hpair := Completion.app_mono (Completed.pair_bound hcomp)
+    (le_refl (app (app (embed closeOfInner) QEQ) (embed QBOT)))
+  rw [Completion.tran_apply, Completion.tran_apply, Completion.identity_apply,
+    closeOfInner_apply, qeq_top_of_code_top hcode, Completion.top_apply, Completion.top_apply] at hpair
+  exact hpair
+
+theorem close_eval : app CLOSE (embed EVAL) = TOP := by
+  refine close_eq_top_of_inner_qbot ?_
+  have hcode : app (embed CODE) (comp (embed EVAL) (embed (Algebra.denote .inl))) = TOP := by
+    refine code_eq_top_of_app_inr_bot_bot
+      (y := app (app (embed (Algebra.denote .pair)) (embed QTOP)) (embed QTOP)) ?_
+    rw [Completion.comp_apply, ← qapp_apply, eval_qapp, eval_qtop,
+      Completion.top_apply, Completion.top_apply, Completion.top_apply]
+  rw [eval_apply, closeOfInner_apply, qeq_top_of_code_top hcode,
+    Completion.top_apply, Completion.top_apply]
+
+theorem close_close : app CLOSE CLOSE = TOP := by
+  refine close_eq_top_of_inner_qbot (le_antisymm (Completion.le_embed_top _) ?_)
+  let f := app (app (embed closeOfInner) QEQ) (embed QBOT)
+  have hcode_f : app (embed CODE) f = TOP := by
+    refine code_eq_top_of_app_inr_bot_bot (y := embed (Algebra.denote .j)) ?_
+    rw [closeOfInner_apply, qeq_top_of_code_top code_inr_j_top,
+      Completion.top_apply, Completion.top_apply, Completion.top_apply]
+  obtain ⟨tq, htq⟩ := CompletedHuffmanGame.canonical_of_fixed_valid codeShapeL codeShapeR
+    isCode_qbot.1 isCode_qbot.2
+  calc TOP = app (app (app QEQ f) (embed QBOT)) (app BOX (embed QBOT)) := by
+        rw [qeq_top_of_code_top hcode_f, Completion.top_apply]
+    _ = app f f := (closeOfInner_apply QEQ (embed QBOT) f).symm
+    _ = app (app (app (embed closeOfStep) QEQ) f) (embed tq.code) := by
+          rw [closeOfStep_apply, ← htq]
+    _ ≤ app (embed ENUMCODE) (app (app (embed closeOfStep) QEQ) f) :=
+          (enumcode_le_iff _ _).mp le_rfl tq
+    _ ≤ app CLOSE f := by
+          rw [close_def, closeof_apply]; exact le_sup_right
 
 theorem close_div : app CLOSE (embed Behavior.div) = TOP := by
   refine le_antisymm (Completion.le_embed_top _) ?_

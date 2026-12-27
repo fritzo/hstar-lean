@@ -2245,6 +2245,57 @@ theorem enumcode_id_le_codes : app (embed ENUMCODE) I ≤ embed CODES :=
     rw [Completion.identity_apply, Completion.embed_le_iff]
     exact HuffmanCode.val_code_le_CODES t
 
+theorem code_eq_top_of_app_inr_bot_bot {x y : Completion}
+    (h : app (app (app x (app INR y)) BOT) BOT = TOP) :
+    app (embed CODE) x = TOP := by
+  refine le_antisymm (Completion.le_embed_top _) ?_
+  have hsum : app (embed sumCast) x = TOP := by
+    refine le_antisymm (Completion.le_embed_top _) ?_
+    by_contra hnt
+    have hnot : ∀ b : Completion.Below x, Behavior.app sumCast b.val ≠ ⊤ := by
+      intro b htop
+      exact hnt <| (congrArg embed htop).ge.trans (Completion.embed_app_le le_rfl b.property)
+    have hle : ∀ b : Completion.Below x,
+        Behavior.app (Behavior.app (Behavior.app b.val (Behavior.inr (Top.top : Behavior))) ⊥) ⊥ ≤ ⊥ := by
+      intro b
+      have hb : b.val ≤ Behavior.app sumCast b.val := sumCast_extensive b.val
+      rcases (sumCast_fixed_iff _).mp (sumCast_idempotent b.val) with
+        htop | ⟨u, hu⟩ | ⟨u, hu⟩ | hbot
+      · exact (hnot b htop).elim
+      · refine (Behavior.app_mono (Behavior.app_mono (Behavior.app_mono hb le_rfl) le_rfl) le_rfl).trans ?_
+        rw [hu, Behavior.inl_apply, Behavior.inr_apply, Behavior.bot_apply]
+      · refine (Behavior.app_mono (Behavior.app_mono (Behavior.app_mono hb le_rfl) le_rfl) le_rfl).trans ?_
+        rw [hu, Behavior.inr_apply, Behavior.bot_apply, Behavior.bot_apply]
+      · refine (Behavior.app_mono (Behavior.app_mono (Behavior.app_mono hb le_rfl) le_rfl) le_rfl).trans ?_
+        rw [hbot, Behavior.bot_apply, Behavior.bot_apply, Behavior.bot_apply]
+    have happ_iSup (f : Completion.Below x → Behavior) (hf : Directed (· ≤ ·) f) (c : Behavior) :
+        app (⨆ b, embed (f b)) (embed c) = ⨆ b, embed (Behavior.app (f b) c) := by
+      have hconst : embed c = ⨆ _ : Unit, embed c := iSup_const.symm
+      rw [hconst, Completion.app_iSup_embed f (fun _ => c) hf (fun _ _ => ⟨(), le_rfl, le_rfl⟩)]
+      simp only [iSup_const]
+    have h1 : Directed (· ≤ ·) (fun b : Completion.Below x => b.val) := Completion.below_directed x
+    have h2 : Directed (· ≤ ·) (fun b : Completion.Below x =>
+        Behavior.app b.val (Behavior.app (Algebra.denote .inr) (Top.top : Behavior))) := fun a b =>
+      let ⟨c, ha, hb⟩ := h1 a b; ⟨c, Behavior.app_mono ha le_rfl, Behavior.app_mono hb le_rfl⟩
+    have h3 : Directed (· ≤ ·) (fun b : Completion.Below x =>
+        Behavior.app (Behavior.app b.val
+          (Behavior.app (Algebra.denote .inr) (Top.top : Behavior))) ⊥) := fun a b =>
+      let ⟨c, ha, hb⟩ := h2 a b; ⟨c, Behavior.app_mono ha le_rfl, Behavior.app_mono hb le_rfl⟩
+    have htop_le : TOP ≤ BOT := by
+      calc TOP = app (app (app x (app INR y)) BOT) BOT := h.symm
+        _ ≤ app (app (app x (app INR TOP)) BOT) BOT :=
+            Completion.app_mono (Completion.app_mono (Completion.app_mono le_rfl
+              (Completion.app_mono le_rfl (Completion.le_embed_top y))) le_rfl) le_rfl
+        _ ≤ BOT := by
+            conv_lhs => rw [← Completion.iSup_embed_below x]
+            rw [Completion.app_embed, happ_iSup _ h1, happ_iSup _ h2, happ_iSup _ h3]
+            exact iSup_le fun b => (Completion.embed_le_iff _ _).mpr (hle b)
+    exact Completed.not_top_bot htop_le
+  calc TOP = app (embed sumCast) x := hsum.symm
+    _ ≤ app (embed CODE) x := Completion.app_mono ((Completion.embed_le_iff _ _).mpr <|
+          (sumCast_le_shape_sum codeShapeL codeShapeR _).trans
+            ((HuffmanCode.shape_unfold codeShape).symm.le.trans (shape_le_code codeShape))) le_rfl
+
 theorem enumcode_code : app (embed ENUMCODE) (embed CODE) = app (embed ENUMCODE) I := by
   refine le_antisymm ?_ ?_
   · refine (enumcode_le_iff (embed CODE) _).mpr fun t => ?_
@@ -2346,5 +2397,80 @@ theorem app_enumcode_id_eq_enumcode {f : Completion} (hf : Completed.additive f)
   · refine (enumcode_le_iff f _).mpr fun t => ?_
     exact Completion.app_mono le_rfl
       ((Completion.identity_apply (embed t.code)).symm.trans_le ((enumcode_le_iff I _).mp le_rfl t))
+
+theorem not_codes_le_enumcode_id : ¬ embed CODES ≤ app (embed ENUMCODE) I := by
+  intro hle
+  let h := app BOX (comp K (embed TESTCODE))
+  let g := app (app (embed (Algebra.denote .c))
+    (app (app (embed (Algebra.denote .c)) I) BOT)) h
+  have hg_apply (u : Completion) : app g u = app (app u BOT) h := by
+    rw [Completion.tran_apply, Completion.tran_apply, Completion.identity_apply]
+  have hh_pair (a b : Completion) :
+      app h (app (app (embed (Algebra.denote .pair)) a) b) = app (embed TESTCODE) a := by
+    have hbox : ∀ x f : Completion, app (app BOX x) f = app f x := by
+      intro x f; approximate_completion; exact Behavior.box_apply _ _
+    have hpair : ∀ x y f : Completion,
+        app (app (app (embed (Algebra.denote .pair)) x) y) f = app (app f x) y := by
+      intro x y f; approximate_completion; exact Behavior.pair_apply _ _ _
+    rw [hbox, hpair, Completion.comp_apply, Completion.k_apply]
+  have hinl (x a b : Completion) : app (app (app INL x) a) b = app a x := by
+    approximate_completion; exact Behavior.inl_apply _ _ _
+  have hinr (x a b : Completion) : app (app (app INR x) a) b = app b x := by
+    approximate_completion; exact Behavior.inr_apply _ _ _
+  have hterm (t : HuffmanCode.CodeTerm codeShape) :
+      app (app (embed t.code) g) BOT ≤ I := by
+    cases t with
+    | inl t1 =>
+      cases t1 with
+      | inl t2 =>
+        simp only [HuffmanCode.Val.code, Behavior.inl, ← Completion.app_embed]
+        rw [hinl, hg_apply, hinl, Completion.bot_apply]
+        exact Completion.embed_bot_le _
+      | inr t2 =>
+        cases t2 with
+        | bin _ a b =>
+          simp only [HuffmanCode.Val.code, Behavior.inl, Behavior.inr, Algebra.pair,
+            ← Completion.app_embed]
+          rw [hinl, hg_apply, hinr]
+          have hp : embed (Algebra.app (Algebra.app (Algebra.denote Term.pair) a.code) b.code) =
+              app (app (embed (Algebra.denote Term.pair)) (embed a.code)) (embed b.code) := by
+            rw [Completion.app_embed, Completion.app_embed]; rfl
+          rw [hp, hh_pair]
+          exact (CompletedHuffmanGame.testcode_val codeShapeL codeShapeR a).le
+    | inr t1 =>
+      simp only [HuffmanCode.Val.code, Behavior.inr, ← Completion.app_embed]
+      rw [hinr, Completion.bot_apply]
+      exact Completion.embed_bot_le _
+  have hcodes : TOP ≤ app (app (embed CODES) g) BOT := by
+    have hqapp : app (app (embed QAPP) (embed CODES)) (embed CODES) ≤ embed CODES := by
+      conv_rhs => rw [codes_unfold_eq]
+      exact le_sup_right.trans le_sup_left
+    calc TOP = app (embed TESTCODE) (embed CODES) := testcode_codes_top.symm
+      _ = app h (app (app (embed (Algebra.denote .pair)) (embed CODES)) (embed CODES)) :=
+            (hh_pair _ _).symm
+      _ = app (app (app (app (embed QAPP) (embed CODES)) (embed CODES)) g) BOT := by
+            rw [qapp_apply, hinl, hg_apply, hinr]
+      _ ≤ app (app (embed CODES) g) BOT :=
+            Completion.app_mono (Completion.app_mono hqapp le_rfl) le_rfl
+  have henum : app (app (app (embed ENUMCODE) I) g) BOT ≤ I := by
+    have hadd : Completed.additive (app (app (embed (Algebra.denote .c))
+        (app (app (embed (Algebra.denote .c)) I) g)) BOT) := by
+      intro x y
+      rw [Completion.tran_apply, Completion.tran_apply, Completion.identity_apply,
+        Completion.tran_apply, Completion.tran_apply, Completion.identity_apply,
+        Completion.tran_apply, Completion.tran_apply, Completion.identity_apply,
+        Completion.sup_app, Completion.sup_app]
+    have heq := app_enumcode_id_eq_enumcode hadd
+    rw [Completion.tran_apply, Completion.tran_apply, Completion.identity_apply] at heq
+    rw [heq]
+    refine (enumcode_le_iff _ _).mpr fun t => ?_
+    rw [Completion.tran_apply, Completion.tran_apply, Completion.identity_apply]
+    exact hterm t
+  have htop_le : TOP ≤ BOT := by
+    have hti : TOP ≤ I := hcodes.trans
+      ((Completion.app_mono (Completion.app_mono hle le_rfl) le_rfl).trans henum)
+    have hbot := Completion.app_mono hti (le_refl BOT)
+    rwa [Completion.top_apply, Completion.identity_apply] at hbot
+  exact Completed.not_top_bot htop_le
 
 end Hstar.Pomagma.CompletedHybridCodes
