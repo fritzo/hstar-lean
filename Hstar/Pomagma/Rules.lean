@@ -444,6 +444,63 @@ theorem tran_semi_top : app (app (Algebra.denote .c) rawSemi) (Top.top : Behavio
   · rw [h, Behavior.identity_apply]
   · exact (hx h).elim
 
+private theorem cb_ne_bot (x : Behavior) :
+    app (app (Algebra.denote .c) (Algebra.denote .b)) x ≠ ⊥ := by
+  intro h
+  have ht := congrArg (fun f => app (app f (Top.top : Behavior)) (⊥ : Behavior)) h
+  rw [tran_apply, b_eval, top_apply, bot_apply, bot_apply] at ht
+  exact _root_.top_ne_bot ht
+
+private theorem cb_le_identity_iff (x : Behavior) :
+    app (app (Algebra.denote .c) (Algebra.denote .b)) x ≤ Algebra.denote .identity ↔
+      x ≤ Algebra.denote .identity := by
+  constructor
+  · intro h
+    apply Algebra.le_of_app_le
+    intro y
+    have hy := app_mono (app_mono h (le_refl (Algebra.denote .identity : Behavior))) (le_refl y)
+    change app x y ≤ app (Algebra.denote .identity) y
+    simpa only [tran_apply, b_eval, Behavior.identity_apply] using hy
+  · intro h
+    apply Algebra.le_of_app_le
+    intro f
+    apply Algebra.le_of_app_le
+    intro y
+    change app (app (app (app (Algebra.denote .c) (Algebra.denote .b)) x) f) y ≤
+      app (app (Algebra.denote .identity) f) y
+    rw [tran_apply, b_eval, Behavior.identity_apply]
+    exact app_mono le_rfl ((app_mono h le_rfl).trans_eq (Behavior.identity_apply y))
+
+private theorem semiCandidate_eq_identity {f : Behavior} (hf : f ≠ ⊥)
+    (hle : f ≤ Algebra.denote .identity) : app semiCandidate f = Algebra.denote .identity := by
+  rcases semiCandidate_range f with h | h | h
+  · exact (hf (le_antisymm ((semiCandidate_extensive f).trans_eq h) _root_.bot_le)).elim
+  · exact h
+  · exact ((semiCandidate_eq_top_iff f).mp h hle).elim
+
+/-- Self-composition under SEMI equals SEMI after precomposition with CB. -/
+theorem subs_semi_wb :
+    app (app (Algebra.denote .s) rawSemi) (app (Algebra.denote .w) (Algebra.denote .b)) =
+      app (Algebra.denote .w)
+        (Algebra.comp rawSemi (app (Algebra.denote .c) (Algebra.denote .b))) := by
+  rw [rawSemi_eq_semiCandidate]
+  apply ext
+  intro x
+  rw [subs_apply, copy_apply, copy_apply, Observation.Behavior.comp_apply]
+  change app (app semiCandidate x) (Algebra.comp x x) =
+    app (app semiCandidate (app (app (Algebra.denote .c) (Algebra.denote .b)) x)) x
+  by_cases hle : x ≤ Algebra.denote .identity
+  · have hcb : app (app (Algebra.denote .c) (Algebra.denote .b)) x ≤ Algebra.denote .identity :=
+      (cb_le_identity_iff x).mpr hle
+    rw [semiCandidate_eq_identity (cb_ne_bot x) hcb, Behavior.identity_apply]
+    by_cases hx : x = ⊥
+    · rw [hx, semiCandidate_bot, bot_apply]
+    · rw [semiCandidate_eq_identity hx hle, Behavior.identity_apply,
+        comp_self_of_le_identity x hle]
+  · have hcb : ¬ app (app (Algebra.denote .c) (Algebra.denote .b)) x ≤ Algebra.denote .identity :=
+      mt (cb_le_identity_iff x).mp hle
+    rw [semiCandidate_raise hle, semiCandidate_raise hcb, top_apply, top_apply]
+
 theorem div_comp_semi : Algebra.comp div rawSemi = div := by
   rw [rawSemi_eq_semiCandidate]
   exact TypeConstruction.IsClosure.div_comp closure_semiCandidate semiCandidate_bot

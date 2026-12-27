@@ -88,6 +88,15 @@ theorem le_div {f : Completion} (h : app f BOT ≤ BOT) : f ≤ D := by
 
 theorem div_bot : app D BOT = BOT := by rw [app_embed, Behavior.div_bot]
 
+theorem comp_self_of_le_identity {x : Completion} (hx : x ≤ I) : comp x x = x := by
+  apply le_antisymm
+  · exact (comp_mono hx le_rfl).trans (by approximate_completion; exact (Algebra.identity_comp _).le)
+  · refine (iSup_embed_below x).ge.trans (iSup_le fun b => ?_)
+    have hb : b.val ≤ Algebra.denote .identity := (embed_le_iff _ _).mp (b.property.trans hx)
+    have hid : Algebra.comp b.val b.val = b.val := Behavior.comp_self_of_le_identity b.val hb
+    rw [← hid, ← comp_embed]
+    exact comp_mono b.property b.property
+
 theorem div_cases (x : Completion) : x = BOT ∨ app D x = TOP := by
   by_cases h : ∀ b : Below x, b.val = ⊥
   · exact Or.inl (le_antisymm ((iSup_embed_below x).ge.trans
