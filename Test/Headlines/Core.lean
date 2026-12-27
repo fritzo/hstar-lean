@@ -2,6 +2,7 @@ module
 
 import Hstar.AffineData
 import Hstar.AlgebraicTypes
+import Hstar.ApplicationDegree
 import Hstar.ArrowDegree
 import Hstar.ArrowObserver
 import Hstar.BasicTypes
@@ -31,6 +32,7 @@ import Hstar.DependentTypeClosure
 import Hstar.Divergence
 import Hstar.ExportExamples
 import Hstar.FiniteCastComposition
+import Hstar.FiniteCastReduction
 import Hstar.FiniteCastSample
 import Hstar.FinitePayloadCost
 import Hstar.FiniteSelection
@@ -46,6 +48,7 @@ import Hstar.LeastFixedPoint
 import Hstar.ListDegree
 import Hstar.ListPrefixDegree
 import Hstar.ListSelection
+import Hstar.LocalSaturation
 import Hstar.NatContextDegree
 import Hstar.NatDegree
 import Hstar.NatSelection
@@ -393,6 +396,92 @@ info: 'Hstar.Observation.Behavior.suumErase_rawSuum' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Behavior.suumErase_rawSuum
+
+/-! ## Hstar.ApplicationDegree -/
+
+/--
+info: @Hstar.ApplicationDegree.Stage.Bound.comp : ∀ {f g : Hstar.ApplicationDegree.Stage} {k l : ℕ},
+  f.Bound k → g.Bound l → 1 ≤ k → (f.comp g).Bound (l * k)
+-/
+#guard_msgs in
+#check @Hstar.ApplicationDegree.Stage.Bound.comp
+/--
+info: 'Hstar.ApplicationDegree.Stage.Bound.comp' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ApplicationDegree.Stage.Bound.comp
+/--
+info: @Hstar.ApplicationDegree.Stage.Realizes.comp : ∀ {f g : Hstar.ApplicationDegree.Stage}
+  {t u : Hstar.Observation.Behavior}, f.Realizes t → g.Realizes u → (f.comp g).Realizes (Hstar.Algebra.comp t u)
+-/
+#guard_msgs in
+#check @Hstar.ApplicationDegree.Stage.Realizes.comp
+/--
+info: 'Hstar.ApplicationDegree.Stage.Realizes.comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ApplicationDegree.Stage.Realizes.comp
+/--
+info: @Hstar.ApplicationDegree.bounded_iff_levels : ∀ {X : Type} (op : X → X → X) (d : X → ℕ),
+  Hstar.ApplicationDegree.Bounded op d ↔
+    ∃ level, Hstar.ApplicationDegree.Equivalent d level ∧ ∀ (f x : X), level (op f x) ≤ max (level f) (level x) + 1
+-/
+#guard_msgs in
+#check @Hstar.ApplicationDegree.bounded_iff_levels
+/--
+info: 'Hstar.ApplicationDegree.bounded_iff_levels' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ApplicationDegree.bounded_iff_levels
+/--
+info: @Hstar.ApplicationDegree.diagonal : ∀ {X : Type} {op : X → X → X} {d : X → ℕ} {eval : X → Hstar.Observation.Behavior}
+  {seed : X → Prop},
+  Hstar.ApplicationDegree.Generates op seed →
+    Hstar.ApplicationDegree.OutputBound d eval →
+      (∀ (k : ℕ), ∃ f, Hstar.ApplicationDegree.Power eval f k) →
+        ∀ {law : ℕ → ℕ → ℕ},
+          (∀ (a b c e : ℕ), a ≤ c → b ≤ e → law a b ≤ law c e) →
+            (∀ (f x : X), d (op f x) ≤ law (d f) (d x)) → ∀ (n : ℕ), (∀ (x : X), seed x → d x ≤ n) → n < law n n
+-/
+#guard_msgs in
+#check @Hstar.ApplicationDegree.diagonal
+/--
+info: 'Hstar.ApplicationDegree.diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ApplicationDegree.diagonal
+/--
+info: @Hstar.ApplicationDegree.escapes : ∀ {X : Type} {op : X → X → X} {d : X → ℕ} {eval : X → Hstar.Observation.Behavior}
+  {seed : X → Prop},
+  Hstar.ApplicationDegree.Generates op seed →
+    Hstar.ApplicationDegree.OutputBound d eval →
+      (∀ (k : ℕ), ∃ f, Hstar.ApplicationDegree.Power eval f k) →
+        ∀ (n : ℕ), (∀ (x : X), seed x → d x ≤ n) → ∃ f x, d f ≤ n ∧ d x ≤ n ∧ n < d (op f x)
+-/
+#guard_msgs in
+#check @Hstar.ApplicationDegree.escapes
+/--
+info: 'Hstar.ApplicationDegree.escapes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ApplicationDegree.escapes
+/--
+info: @Hstar.ApplicationDegree.unbounded_increment : ∀ {X : Type} {op : X → X → X} {d : X → ℕ}
+  {eval : X → Hstar.Observation.Behavior},
+  Hstar.ApplicationDegree.OutputBound d eval →
+    ∀ {q : X},
+      Hstar.ApplicationDegree.Power eval q 2 →
+        ∀ {u : X},
+          (∀ (x : X) (z : Hstar.Observation.Behavior), (eval (op u x)).app z = (eval q).app ((eval x).app z)) →
+            ∀ (c : ℕ), ∃ x, d x + c < d (op u x)
+-/
+#guard_msgs in
+#check @Hstar.ApplicationDegree.unbounded_increment
+/--
+info: 'Hstar.ApplicationDegree.unbounded_increment' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.ApplicationDegree.unbounded_increment
 
 /-! ## Hstar.ArrowDegree -/
 
@@ -1523,6 +1612,44 @@ info: 'Hstar.TypeConstruction.IsClosure.comp_isClosure_iff_finite' depends on ax
 #guard_msgs in
 #print axioms Hstar.TypeConstruction.IsClosure.comp_isClosure_iff_finite
 
+/-! ## Hstar.FiniteCastReduction -/
+
+/--
+info: Hstar.FiniteCastReduction.reduceBool_eq : ∀ (b : Hstar.Bohm 0),
+  (Hstar.FiniteCastReduction.reduceBool b).denote =
+    Hstar.Observation.Behavior.boolCast.app (Hstar.Bohm.denote Fin.elim0 b)
+-/
+#guard_msgs in
+#check @Hstar.FiniteCastReduction.reduceBool_eq
+/--
+info: 'Hstar.FiniteCastReduction.reduceBool_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.FiniteCastReduction.reduceBool_eq
+/--
+info: Hstar.FiniteCastReduction.reduceDiv_eq : ∀ (b : Hstar.Bohm 0),
+  (Hstar.FiniteCastReduction.reduceDiv b).denote = Hstar.Observation.Behavior.div.app (Hstar.Bohm.denote Fin.elim0 b)
+-/
+#guard_msgs in
+#check @Hstar.FiniteCastReduction.reduceDiv_eq
+/--
+info: 'Hstar.FiniteCastReduction.reduceDiv_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.FiniteCastReduction.reduceDiv_eq
+/--
+info: Hstar.FiniteCastReduction.reduceSemi_eq : ∀ (b : Hstar.Bohm 0),
+  (Hstar.FiniteCastReduction.reduceSemi b).denote =
+    Hstar.Observation.Behavior.semiCandidate.app (Hstar.Bohm.denote Fin.elim0 b)
+-/
+#guard_msgs in
+#check @Hstar.FiniteCastReduction.reduceSemi_eq
+/--
+info: 'Hstar.FiniteCastReduction.reduceSemi_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.FiniteCastReduction.reduceSemi_eq
+
 /-! ## Hstar.FiniteCastSample -/
 
 /--
@@ -2194,6 +2321,24 @@ info: 'Hstar.TypeConstruction.listType_no_selection' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms Hstar.TypeConstruction.listType_no_selection
+
+/-! ## Hstar.LocalSaturation -/
+
+/--
+info: @Hstar.LocalSaturation.Local.mem_saturate_iff : ∀ {X A B : Type} (m : Hstar.LocalSaturation.Local X A B)
+  (initial : X → A) (h t : ℕ) (i : X) (a : A),
+  (t, i, Sum.inl a) ∈
+      Hstar.Closure.saturate (Hstar.LocalSaturation.consequences (m.Rule h))
+        (Hstar.LocalSaturation.Local.seeds initial B) ↔
+    t ≤ h ∧ a = m.row initial t i
+-/
+#guard_msgs in
+#check @Hstar.LocalSaturation.Local.mem_saturate_iff
+/--
+info: 'Hstar.LocalSaturation.Local.mem_saturate_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.LocalSaturation.Local.mem_saturate_iff
 
 /-! ## Hstar.NatContextDegree -/
 

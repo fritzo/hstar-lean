@@ -1,6 +1,7 @@
 module
 
 import Hstar.AffineData.Basis
+import Hstar.AffineData.Extensive
 import Hstar.AffineData.Growth
 
 /-! # Headline theorems: `Hstar.AffineData`
@@ -36,6 +37,45 @@ info: 'Hstar.AffineData.affine_iff' depends on axioms: [propext, Quot.sound]
 #guard_msgs in
 #print axioms Hstar.AffineData.affine_iff
 
+/-! ## Hstar.AffineData.Extensive -/
+
+/--
+info: @Hstar.AffineData.HasAffineLower.no_sort : ∀ {f : Hstar.Observation.Behavior},
+  Hstar.AffineData.HasAffineLower f →
+    (∀ (d : ℕ),
+        f.app (Hstar.TestingLogic.Testable.bool.encodeList (List.replicate d true ++ [true])) =
+          Hstar.TestingLogic.Testable.bool.encodeList (true :: List.replicate d true)) →
+      (∀ (d : ℕ),
+          f.app (Hstar.TestingLogic.Testable.bool.encodeList (List.replicate d true ++ [false])) =
+            Hstar.TestingLogic.Testable.bool.encodeList (false :: List.replicate d true)) →
+        False
+-/
+#guard_msgs in
+#check @Hstar.AffineData.HasAffineLower.no_sort
+/--
+info: 'Hstar.AffineData.HasAffineLower.no_sort' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.HasAffineLower.no_sort
+/--
+info: @Hstar.AffineData.HasAffineLower.no_split : ∀ {f : Hstar.Observation.Behavior},
+  Hstar.AffineData.HasAffineLower f →
+    ∃ d,
+      ∀ (xs ys : List Bool),
+        f.app (Hstar.TestingLogic.Testable.bool.encodeList (List.replicate d true ++ xs)) ≤
+            Hstar.Algebra.denote Hstar.Term.k →
+          f.app (Hstar.TestingLogic.Testable.bool.encodeList (List.replicate d true ++ ys)) ≤
+              Hstar.Observation.Behavior.falseSelector →
+            False
+-/
+#guard_msgs in
+#check @Hstar.AffineData.HasAffineLower.no_split
+/--
+info: 'Hstar.AffineData.HasAffineLower.no_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.AffineData.HasAffineLower.no_split
+
 /-! ## Hstar.AffineData.Growth -/
 
 /--
@@ -51,10 +91,10 @@ info: 'Hstar.AffineData.affine_iff_subexponential' depends on axioms: [propext, 
 #print axioms Hstar.AffineData.affine_iff_subexponential
 /--
 info: @Hstar.AffineData.chain_linear : ∀ {n : ℕ} (stages : List (Hstar.LambdaKappa n × Option (Fin n))),
-  (∀ (s : Hstar.LambdaKappa n × Option (Fin n)), s ∈ stages → s.fst.IsAffine) →
+  (∀ s ∈ stages, s.1.IsAffine) →
     ∀ (x : Hstar.LambdaKappa n),
-      (List.foldl (fun y s => Hstar.AffineData.plug s.fst s.snd y) x stages).nodes ≤
-        x.nodes + (List.map (fun s => s.fst.nodes + 1) stages).sum
+      (List.foldl (fun y s => Hstar.AffineData.plug s.1 s.2 y) x stages).nodes ≤
+        x.nodes + (List.map (fun s => s.1.nodes + 1) stages).sum
 -/
 #guard_msgs in
 #check @Hstar.AffineData.chain_linear
