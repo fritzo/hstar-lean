@@ -610,6 +610,58 @@ theorem comp_closeof_k (eq : Completion) :
     rw [closeOfStep_apply, Completion.k_apply, Completion.k_apply]
   rw [hstep, enumcode_k_apply]
 
+theorem closeof_bot_eq :
+    app (embed CLOSEOF) BOT = I ⊔ app BOX BOT := by
+  apply Completion.ext_app; intro s
+  rw [closeof_apply, Completion.sup_app, Completion.identity_apply, box_apply]
+  have hstep : app (app (embed closeOfStep) BOT) s =
+      app (embed (Algebra.denote .k)) (app s BOT) := by
+    apply Completion.ext_app; intro d
+    rw [closeOfStep_apply, Completion.k_apply]
+    have hinner : app (app (embed closeOfInner) BOT) d = BOT := by
+      apply Completion.ext_app; intro c
+      rw [closeOfInner_apply, Completion.bot_apply, Completion.bot_apply, Completion.bot_apply]
+    rw [hinner]
+  rw [hstep, enumcode_k_apply]
+
+theorem closeof_top_eq :
+    app (embed CLOSEOF) TOP = I ⊔ app BOX TOP := by
+  apply Completion.ext_app; intro s
+  rw [closeof_apply, Completion.sup_app, Completion.identity_apply, box_apply]
+  have hstep : app (app (embed closeOfStep) TOP) s =
+      app (embed (Algebra.denote .k)) (app s TOP) := by
+    apply Completion.ext_app; intro d
+    rw [closeOfStep_apply, Completion.k_apply]
+    have hinner : app (app (embed closeOfInner) TOP) d = TOP := by
+      apply Completion.ext_app; intro c
+      rw [closeOfInner_apply, Completion.top_apply, Completion.top_apply, Completion.top_apply]
+    rw [hinner]
+  rw [hstep, enumcode_k_apply]
+
+private theorem enumcode_eq_iSup (f : Completion) :
+    app (embed ENUMCODE) f =
+      ⨆ td : HuffmanCode.CodeTerm codeShape, app f (embed td.code) :=
+  le_antisymm
+    ((enumcode_le_iff _ _).mpr fun td =>
+      le_iSup (fun t : HuffmanCode.CodeTerm codeShape => app f (embed t.code)) td)
+    (iSup_le fun td => (enumcode_le_iff _ _).mp le_rfl td)
+
+theorem closeof_id_bot {eq : Completion} (heq : app eq BOT = BOT) :
+    app (app (app (embed CLOSEOF) eq) I) BOT = BOT := by
+  rw [closeof_apply, Completion.sup_app, Completion.identity_apply,
+    enumcode_eq_iSup, app_iSup_left]
+  refine le_antisymm (sup_le le_rfl (iSup_le fun td => ?_)) (Completion.embed_bot_le _)
+  rw [closeOfStep_apply, Completion.identity_apply, closeOfInner_apply, heq,
+    Completion.bot_apply, Completion.bot_apply]
+
+theorem closeof_k_bot_bot {eq : Completion} (heq : app eq BOT = BOT) :
+    app (app (app (app (embed CLOSEOF) eq) (embed (Algebra.denote .k))) BOT) BOT = BOT := by
+  rw [closeof_apply, Completion.sup_app, Completion.sup_app, Completion.k_apply,
+    enumcode_eq_iSup, app_iSup_left, app_iSup_left]
+  refine le_antisymm (sup_le le_rfl (iSup_le fun td => ?_)) (Completion.embed_bot_le _)
+  rw [closeOfStep_apply, Completion.k_apply, closeOfInner_apply, heq,
+    Completion.bot_apply, Completion.bot_apply]
+
 private theorem div_eq_top_of_ne_bot {x : Completion} (hx : x ≠ BOT) :
     app (embed Behavior.div) x = TOP := by
   rcases Completed.div_cases x with rfl | h
