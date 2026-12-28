@@ -82,6 +82,14 @@ def RMor.compLeft (A B C : RType) : RMor (.prod (.prod A C) B) (.prod A B) :=
 def RMor.compRight (A B C : RType) : RMor (.prod (.prod A C) B) (.prod B C) :=
   .pair (.snd (.prod A C) B) (.comp (.snd A C) (.fst (.prod A C) B))
 
+def RMor.eqProdL (A B : RType) : RMor (.prod (.prod A B) (.prod A B)) (.prod A A) :=
+  .pair (.comp (.fst A B) (.fst (.prod A B) (.prod A B)))
+    (.comp (.fst A B) (.snd (.prod A B) (.prod A B)))
+
+def RMor.eqProdR (A B : RType) : RMor (.prod (.prod A B) (.prod A B)) (.prod B B) :=
+  .pair (.comp (.snd A B) (.fst (.prod A B) (.prod A B)))
+    (.comp (.snd A B) (.snd (.prod A B) (.prod A B)))
+
 /-- Semantic function denoted by an `RMor`. -/
 def RMor.fn : {A B : RType} → RMor A B → A.Carrier → B.Carrier
   | _, _, .id _ => _root_.id
@@ -513,6 +521,7 @@ inductive RelProof (Γ : RelTheory) : {A : RType} → RPred A → RPred A → Ty
   | pullMorEq {A B : RType} {m₁ m₂ : RMor A B} (e : MorEq m₁ m₂) (p : RPred B) :
       RelProof Γ (.pull m₁ p) (.pull m₂ p)
   | pullTopR {A B : RType} (m : RMor A B) : RelProof Γ (.top A) (.pull m (.top B))
+  | pullBotL {A B : RType} (m : RMor A B) : RelProof Γ (.pull m (.bot B)) (.bot A)
   | pullAndL {A B : RType} (m : RMor A B) (p q : RPred B) :
       RelProof Γ (.and (.pull m p) (.pull m q)) (.pull m (.and p q))
   | pullImplL {A B : RType} (m : RMor A B) (p q : RPred B) :
@@ -520,6 +529,9 @@ inductive RelProof (Γ : RelTheory) : {A : RType} → RPred A → RPred A → Ty
   | eqRefl (A : RType) : RelProof Γ (.top A) (.pull (.diag A) (.eq A))
   | eqSubst {A : RType} (p : RPred A) :
       RelProof Γ (.and (.eq A) (.pull (.snd A A) p)) (.pull (.fst A A) p)
+  | eqProd (A B : RType) :
+      RelProof Γ (.and (.pull (.eqProdL A B) (.eq A)) (.pull (.eqProdR A B) (.eq B)))
+        (.eq (.prod A B))
   | existsIntro {A B : RType} {p : RPred (.prod A B)} {q : RPred A} :
       RelProof Γ p (.pull (.fst A B) q) → RelProof Γ (.existsFst p) q
   | existsElim {A B : RType} {p : RPred (.prod A B)} {q : RPred A} :
@@ -543,8 +555,8 @@ inductive RelProof (Γ : RelTheory) : {A : RType} → RPred A → RPred A → Ty
 def RelProof.steps {Γ : RelTheory} {A : RType} {p q : RPred A} : RelProof Γ p q → ℕ
   | .ax _ | .refl _ | .topIntro _ | .botElim _ | .andElimL _ _ | .andElimR _ _
   | .orIntroL _ _ | .orIntroR _ _ | .dne _ | .pullIdL _ | .pullIdR _
-  | .pullCompL _ _ _ | .pullCompR _ _ _ | .pullMorEq _ _ | .pullTopR _
-  | .pullAndL _ _ _ | .pullImplL _ _ _ | .eqRefl _ | .eqSubst _
+  | .pullCompL _ _ _ | .pullCompR _ _ _ | .pullMorEq _ _ | .pullTopR _ | .pullBotL _
+  | .pullAndL _ _ _ | .pullImplL _ _ _ | .eqRefl _ | .eqSubst _ | .eqProd _ _
   | .beckChevalleyForall _ _ | .beckChevalleyExists _ _ | .igClosed _ _ => 1
   | .implIntro d | .implElim d | .pullMono _ d | .existsIntro d | .existsElim d
   | .forallIntro d | .forallElim d | .igInduct d => 1 + d.steps
@@ -554,8 +566,8 @@ def RelProof.steps {Γ : RelTheory} {A : RType} {p q : RPred A} : RelProof Γ p 
 def RelProof.predTrie {Γ : RelTheory} {A : RType} {p q : RPred A} : RelProof Γ p q → QuadTrie
   | .ax _ | .refl _ | .topIntro _ | .botElim _ | .andElimL _ _ | .andElimR _ _
   | .orIntroL _ _ | .orIntroR _ _ | .dne _ | .pullIdL _ | .pullIdR _
-  | .pullCompL _ _ _ | .pullCompR _ _ _ | .pullMorEq _ _ | .pullTopR _
-  | .pullAndL _ _ _ | .pullImplL _ _ _ | .eqRefl _ | .eqSubst _
+  | .pullCompL _ _ _ | .pullCompR _ _ _ | .pullMorEq _ _ | .pullTopR _ | .pullBotL _
+  | .pullAndL _ _ _ | .pullImplL _ _ _ | .eqRefl _ | .eqSubst _ | .eqProd _ _
   | .beckChevalleyForall _ _ | .beckChevalleyExists _ _ | .igClosed _ _ =>
     (QuadTrie.singleton (p.key.quads [])).union (QuadTrie.singleton (q.key.quads []))
   | .implIntro d | .implElim d | .pullMono _ d | .existsIntro d | .existsElim d
@@ -570,8 +582,8 @@ def RelProof.predTrie {Γ : RelTheory} {A : RType} {p q : RPred A} : RelProof Γ
 def RelProof.termTrie {Γ : RelTheory} {A : RType} {p q : RPred A} : RelProof Γ p q → QuadTrie
   | .ax _ | .refl _ | .topIntro _ | .botElim _ | .andElimL _ _ | .andElimR _ _
   | .orIntroL _ _ | .orIntroR _ _ | .dne _ | .pullIdL _ | .pullIdR _
-  | .pullCompL _ _ _ | .pullCompR _ _ _ | .pullMorEq _ _ | .pullTopR _
-  | .pullAndL _ _ _ | .pullImplL _ _ _ | .eqRefl _ | .eqSubst _
+  | .pullCompL _ _ _ | .pullCompR _ _ _ | .pullMorEq _ _ | .pullTopR _ | .pullBotL _
+  | .pullAndL _ _ _ | .pullImplL _ _ _ | .eqRefl _ | .eqSubst _ | .eqProd _ _
   | .beckChevalleyForall _ _ | .beckChevalleyExists _ _ | .igClosed _ _ =>
     p.key.subtermTrie.union q.key.subtermTrie
   | .implIntro d | .implElim d | .pullMono _ d | .existsIntro d | .existsElim d
@@ -644,12 +656,20 @@ theorem RelProof.sound {Γ : RelTheory} {env : RelEnv} (hΓ : RelModels env Γ)
     rw [e.sound] at h1
     exact (h1.unique h2).le
   | pullTopR m => exact (pullbackClass_top m.sem_encode).ge
+  | pullBotL m =>
+    exact ((classifies_pullback (classifies_botClass _) m.sem_encode).le_iff
+      (classifies_botClass _)).mp fun _ h => h
   | pullAndL m p q =>
     exact (pullbackClass_and (p.classifies env) (q.classifies env) m.sem_encode).ge
   | pullImplL m p q =>
     exact (pullbackClass_impl (p.classifies env) (q.classifies env) m.sem_encode).ge
   | eqRefl A => exact eqClass_refl A.testable
   | eqSubst p => exact eqClass_leibniz (p.classifies env)
+  | eqProd A B =>
+    exact (((classifies_pullback (classifies_eqClass A.testable) (RMor.eqProdL A B).sem_encode).and
+      (classifies_pullback (classifies_eqClass B.testable) (RMor.eqProdR A B).sem_encode)).le_iff
+      (classifies_eqClass (RType.prod A B).testable)).mp fun ⟨⟨_, _⟩, ⟨_, _⟩⟩ ⟨h1, h2⟩ =>
+      Prod.ext h1 h2
   | existsIntro _ ih =>
     rename_i A B p q _
     exact (existsFst_pullFst_adj (p.classifies env) (q.classifies env)).mpr ih
@@ -857,22 +877,23 @@ def RelProof.natInduct {Γ : RelTheory} {q : RPred .nat}
       (.andOrElim hCaseZero hCaseEx)
   .trans hGen (.igInduct (.trans (.andElimR (.top .nat) B) hB_le_Q))
 
-/-- **Derived syntactic second-coordinate Peano induction on `Nat × Nat`:**
+/-- **Derived syntactic second-coordinate Peano induction on `A × Nat` for arbitrary parameter `A`:**
 derived purely from `RelProof.natInduct`, `swap`, and `beckChevalleyForall`. -/
-def RelProof.natProdSndInduct {Γ : RelTheory} {q : RPred (.prod .nat .nat)}
+def RelProof.natParamSndInduct {Γ : RelTheory} {A : RType} {q : RPred (.prod A .nat)}
     (hExh : RelProof Γ (.top .nat) (.or .zero (.existsFst .predRel)))
     (hGen : RelProof Γ (.top .nat) (.ig (.top .nat) .predRel))
-    (hBase : RelProof Γ (.pull (.snd .nat .nat) .zero) q)
+    (hBase : RelProof Γ (.pull (.snd A .nat) .zero) q)
     (hStep : RelProof Γ q (.pull (.prodR .succ) q)) :
-    RelProof Γ (.top (.prod .nat .nat)) q :=
-  let sw := RMor.swap .nat .nat
-  let qs : RPred (.prod .nat .nat) := .pull sw q
+    RelProof Γ (.top (.prod A .nat)) q :=
+  let sw := RMor.swap .nat A
+  let sw' := RMor.swap A .nat
+  let qs : RPred (.prod .nat A) := .pull sw q
   let allM : RPred .nat := .forallFst qs
   -- Base: `zero ≤ allM`
   let hBaseAll : RelProof Γ .zero allM :=
     .forallIntro
-      (.trans (.pullMorEq (.symm (.sndSwap .nat .nat)) .zero)
-        (.trans (.pullCompR sw (.snd .nat .nat) .zero) (.pullMono sw hBase)))
+      (.trans (.pullMorEq (.symm (.sndSwap .nat A)) .zero)
+        (.trans (.pullCompR sw (.snd A .nat) .zero) (.pullMono sw hBase)))
   -- Step: `allM ≤ pull succ allM`
   let hStepQs : RelProof Γ qs (.pull (.prodL .succ) qs) :=
     .trans (.pullMono sw hStep)
@@ -884,12 +905,22 @@ def RelProof.natProdSndInduct {Γ : RelTheory} {q : RPred (.prod .nat .nat)}
   -- Conclude `top ≤ allM`, then unfold `∀` and `swap ∘ swap = id`
   let hTopAll : RelProof Γ (.top .nat) allM :=
     .natInduct hExh hGen hBaseAll hStepAll
-  let hTopQs : RelProof Γ (.top (.prod .nat .nat)) qs :=
-    .trans (.pullTopR (.fst .nat .nat)) (.forallElim hTopAll)
-  .trans (.pullTopR sw)
-    (.trans (.pullMono sw hTopQs)
-      (.trans (.pullCompL sw sw q)
-        (.trans (.pullMorEq (.swapSwap .nat .nat) q) (.pullIdL q))))
+  let hTopQs : RelProof Γ (.top (.prod .nat A)) qs :=
+    .trans (.pullTopR (.fst .nat A)) (.forallElim hTopAll)
+  .trans (.pullTopR sw')
+    (.trans (.pullMono sw' hTopQs)
+      (.trans (.pullCompL sw' sw q)
+        (.trans (.pullMorEq (.swapSwap A .nat) q) (.pullIdL q))))
+
+/-- **Derived syntactic second-coordinate Peano induction on `Nat × Nat`:**
+specialization of `RelProof.natParamSndInduct` to `A = .nat`. -/
+def RelProof.natProdSndInduct {Γ : RelTheory} {q : RPred (.prod .nat .nat)}
+    (hExh : RelProof Γ (.top .nat) (.or .zero (.existsFst .predRel)))
+    (hGen : RelProof Γ (.top .nat) (.ig (.top .nat) .predRel))
+    (hBase : RelProof Γ (.pull (.snd .nat .nat) .zero) q)
+    (hStep : RelProof Γ q (.pull (.prodR .succ) q)) :
+    RelProof Γ (.top (.prod .nat .nat)) q :=
+  .natParamSndInduct hExh hGen hBase hStep
 
 /-- **Derived syntactic nested lexicographic induction schema on `Nat × Nat`:**
 derived purely from first-class `igInduct` + `peanoTheory` + Cartesian hyperdoctrine laws. -/

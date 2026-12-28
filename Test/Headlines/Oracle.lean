@@ -38,6 +38,7 @@ import Hstar.Oracle.CutVerdict
 import Hstar.Oracle.Cuts
 import Hstar.Oracle.Deferred
 import Hstar.Oracle.DomainAlgebra
+import Hstar.Oracle.DomainDiscovery
 import Hstar.Oracle.DomainGuard
 import Hstar.Oracle.DomainSaturation
 import Hstar.Oracle.EGraph
@@ -76,6 +77,8 @@ import Hstar.Oracle.Observability
 import Hstar.Oracle.OpenFusion
 import Hstar.Oracle.OrderCode
 import Hstar.Oracle.PartialQuotation
+import Hstar.Oracle.PeanoInterpretation
+import Hstar.Oracle.PositiveInductive
 import Hstar.Oracle.PredicateAlgebra
 import Hstar.Oracle.Profile
 import Hstar.Oracle.QLess
@@ -2069,6 +2072,111 @@ info: 'Hstar.Observation.Completion.DomainAlg.DomProof.sound' depends on axioms:
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.DomainAlg.DomProof.sound
+
+/-! ## Hstar.Oracle.DomainDiscovery -/
+
+/--
+info: Hstar.Observation.Completion.DomainAlg.ackFix_total_discovered : ∀ (m n : ℕ),
+  ∃ k,
+    Hstar.Observation.Completion.ackFix.app
+        (Hstar.Observation.Completion.embed
+          (Hstar.Algebra.pair (Hstar.PartrecCompiler.num m) (Hstar.PartrecCompiler.num n))) =
+      Hstar.Observation.Completion.embed (Hstar.PartrecCompiler.num k)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DomainAlg.ackFix_total_discovered
+/--
+info: 'Hstar.Observation.Completion.DomainAlg.ackFix_total_discovered' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DomainAlg.ackFix_total_discovered
+/--
+info: Hstar.Observation.Completion.DomainAlg.ackermann_discovered : Hstar.Observation.Completion.DomainAlg.discover 4
+    Hstar.Observation.Completion.DomainAlg.ackDomTheory
+    (Hstar.Observation.Completion.DomainAlg.FPred.top, Hstar.Observation.Completion.DomainAlg.ackT) =
+  true
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DomainAlg.ackermann_discovered
+/--
+info: 'Hstar.Observation.Completion.DomainAlg.ackermann_discovered' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DomainAlg.ackermann_discovered
+/--
+info: Hstar.Observation.Completion.DomainAlg.add_discovered : Hstar.Observation.Completion.DomainAlg.discover 3
+    Hstar.Observation.Completion.DomainAlg.addTheory
+    (Hstar.Observation.Completion.DomainAlg.FPred.top,
+      Hstar.Observation.Completion.DomainAlg.FPred.dom Hstar.Observation.Completion.DomainAlg.addR) =
+  true
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DomainAlg.add_discovered
+/--
+info: 'Hstar.Observation.Completion.DomainAlg.add_discovered' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DomainAlg.add_discovered
+/--
+info: Hstar.Observation.Completion.DomainAlg.countdown_discovered : Hstar.Observation.Completion.DomainAlg.discover 2
+    Hstar.Observation.Completion.DomainAlg.countdownTheory
+    (Hstar.Observation.Completion.DomainAlg.FPred.top,
+      Hstar.Observation.Completion.DomainAlg.FPred.dom Hstar.Observation.Completion.DomainAlg.countR) =
+  true
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DomainAlg.countdown_discovered
+/--
+info: 'Hstar.Observation.Completion.DomainAlg.countdown_discovered' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DomainAlg.countdown_discovered
+/--
+info: @Hstar.Observation.Completion.DomainAlg.discover_sound : ∀ {fuel : ℕ}
+  {Γ : Hstar.Observation.Completion.DomainAlg.DomTheory}
+  {goal : Hstar.Observation.Completion.DomainAlg.FPred × Hstar.Observation.Completion.DomainAlg.FPred},
+  Hstar.Observation.Completion.DomainAlg.discover fuel Γ goal = true →
+    Nonempty (Hstar.Observation.Completion.DomainAlg.DomProof Γ goal.1 goal.2)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DomainAlg.discover_sound
+/--
+info: 'Hstar.Observation.Completion.DomainAlg.discover_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DomainAlg.discover_sound
+/--
+info: Hstar.Observation.Completion.DomainAlg.partial_never_discovered : ∀ (n : ℕ),
+  Hstar.Observation.Completion.DomainAlg.discover n Hstar.Observation.Completion.DomainAlg.partialTheory
+      (Hstar.Observation.Completion.DomainAlg.FPred.top,
+        Hstar.Observation.Completion.DomainAlg.FPred.dom Hstar.Observation.Completion.DomainAlg.countR) =
+    false
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DomainAlg.partial_never_discovered
+/--
+info: 'Hstar.Observation.Completion.DomainAlg.partial_never_discovered' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DomainAlg.partial_never_discovered
+/--
+info: Hstar.Observation.Completion.DomainAlg.seqComp_discovered : Hstar.Observation.Completion.DomainAlg.discover 4
+    Hstar.Observation.Completion.DomainAlg.seqCompTheory
+    (Hstar.Observation.Completion.DomainAlg.FPred.top,
+      Hstar.Observation.Completion.DomainAlg.FPred.dom Hstar.Observation.Completion.DomainAlg.progH) =
+  true
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DomainAlg.seqComp_discovered
+/--
+info: 'Hstar.Observation.Completion.DomainAlg.seqComp_discovered' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DomainAlg.seqComp_discovered
 
 /-! ## Hstar.Oracle.DomainGuard -/
 
@@ -4619,6 +4727,168 @@ info: 'Hstar.Semiset.sound_not_stable' depends on axioms: [propext, Classical.ch
 -/
 #guard_msgs in
 #print axioms Hstar.Semiset.sound_not_stable
+
+/-! ## Hstar.Oracle.PeanoInterpretation -/
+
+/--
+info: Hstar.Observation.Completion.Peano.addRelIsFun : Hstar.Observation.Completion.Peano.IsFunRel
+  Hstar.Observation.Completion.Peano.paTheory Hstar.Observation.Completion.Peano.addRel
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Peano.addRelIsFun
+/--
+info: 'Hstar.Observation.Completion.Peano.addRelIsFun' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Peano.addRelIsFun
+/--
+info: @Hstar.Observation.Completion.Peano.interpretPA : {n : ℕ} →
+  {φ : Hstar.Observation.Completion.Peano.PAForm n} →
+    Hstar.Observation.Completion.Peano.PADeriv φ →
+      Hstar.Observation.Completion.RelHorn.RelProof Hstar.Observation.Completion.Peano.paTheory
+        (Hstar.Observation.Completion.RelHorn.RPred.top (Hstar.Observation.Completion.Peano.natVec n))
+        (Hstar.Observation.Completion.Peano.translateForm φ)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Peano.interpretPA
+/--
+info: 'Hstar.Observation.Completion.Peano.interpretPA' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Peano.interpretPA
+/--
+info: Hstar.Observation.Completion.Peano.mulRelIsFun : Hstar.Observation.Completion.Peano.IsFunRel
+  Hstar.Observation.Completion.Peano.paTheory Hstar.Observation.Completion.Peano.mulRel
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Peano.mulRelIsFun
+/--
+info: 'Hstar.Observation.Completion.Peano.mulRelIsFun' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Peano.mulRelIsFun
+/--
+info: @Hstar.Observation.Completion.Peano.pa_sound_in_completion : ∀ {n : ℕ} {φ : Hstar.Observation.Completion.Peano.PAForm n}
+  (d : Hstar.Observation.Completion.Peano.PADeriv φ) (v : Fin n → ℕ), Hstar.Observation.Completion.Peano.evalForm v φ
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Peano.pa_sound_in_completion
+/--
+info: 'Hstar.Observation.Completion.Peano.pa_sound_in_completion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Peano.pa_sound_in_completion
+/--
+info: @Hstar.Observation.Completion.Peano.translateForm_prop_iff : ∀ {n : ℕ} (φ : Hstar.Observation.Completion.Peano.PAForm n)
+  (v : (Hstar.Observation.Completion.Peano.natVec n).Carrier),
+  Hstar.Observation.Completion.RelHorn.RPred.prop Hstar.Observation.Completion.Peano.paEnv
+      (Hstar.Observation.Completion.Peano.translateForm φ) v ↔
+    Hstar.Observation.Completion.Peano.evalForm (Hstar.Observation.Completion.Peano.vecToFin n v) φ
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Peano.translateForm_prop_iff
+/--
+info: 'Hstar.Observation.Completion.Peano.translateForm_prop_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Peano.translateForm_prop_iff
+
+/-! ## Hstar.Oracle.PositiveInductive -/
+
+/--
+info: @Hstar.Observation.Completion.PosInd.MuProof.sound : ∀ {A : Hstar.Observation.Completion.RelHorn.RType}
+  {p q : Hstar.Observation.Completion.RelHorn.RPred A} (d : Hstar.Observation.Completion.PosInd.MuProof p q),
+  Hstar.Observation.Completion.RelHorn.RPred.sem Hstar.Observation.Completion.PosInd.id1Env p ≤
+    Hstar.Observation.Completion.RelHorn.RPred.sem Hstar.Observation.Completion.PosInd.id1Env q
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.PosInd.MuProof.sound
+/--
+info: 'Hstar.Observation.Completion.PosInd.MuProof.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.PosInd.MuProof.sound
+/--
+info: Hstar.Observation.Completion.PosInd.disjunctive_not_box_representable : ¬∃ D R,
+    ∀ (Q : ℕ → Prop) (n : ℕ),
+      Hstar.Observation.Completion.PosInd.disjOp Q n ↔ Hstar.Observation.Completion.PosInd.boxOpProp D R Q n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.PosInd.disjunctive_not_box_representable
+/--
+info: 'Hstar.Observation.Completion.PosInd.disjunctive_not_box_representable' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.PosInd.disjunctive_not_box_representable
+/--
+info: Hstar.Observation.Completion.PosInd.existential_not_box_representable : ¬∃ D R,
+    ∀ (Q : ℕ → Prop) (n : ℕ),
+      Hstar.Observation.Completion.PosInd.existsOp Q n ↔ Hstar.Observation.Completion.PosInd.boxOpProp D R Q n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.PosInd.existential_not_box_representable
+/--
+info: 'Hstar.Observation.Completion.PosInd.existential_not_box_representable' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.PosInd.existential_not_box_representable
+/--
+info: @Hstar.Observation.Completion.PosInd.id1_sound_in_completion : ∀ {n : ℕ}
+  {φ : Hstar.Observation.Completion.PosInd.ID1Form n} (d : Hstar.Observation.Completion.PosInd.ID1Deriv φ)
+  (v : Fin n → ℕ), Hstar.Observation.Completion.PosInd.evalID1 v φ
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.PosInd.id1_sound_in_completion
+/--
+info: 'Hstar.Observation.Completion.PosInd.id1_sound_in_completion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.PosInd.id1_sound_in_completion
+/--
+info: @Hstar.Observation.Completion.PosInd.interpretID1 : {n : ℕ} →
+  {φ : Hstar.Observation.Completion.PosInd.ID1Form n} →
+    Hstar.Observation.Completion.PosInd.ID1Deriv φ →
+      Hstar.Observation.Completion.PosInd.MuProof
+        (Hstar.Observation.Completion.RelHorn.RPred.top (Hstar.Observation.Completion.Peano.natVec n))
+        (Hstar.Observation.Completion.PosInd.translateID1 φ)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.PosInd.interpretID1
+/--
+info: 'Hstar.Observation.Completion.PosInd.interpretID1' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.PosInd.interpretID1
+/--
+info: @Hstar.Observation.Completion.PosInd.lfpClass_eq_igPred : ∀ {α : Type}
+  {T : Hstar.Observation.Completion.DiscreteTestable α} {D : α → Prop} {R : α × α → Prop}
+  {d r : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Classifies T.toTestable D d →
+    Hstar.Observation.Completion.Classifies (T.prod T).toTestable R r →
+      Hstar.Observation.Completion.PosInd.lfpClass T (Hstar.Observation.Completion.PosInd.boxOpProp D R) =
+        Hstar.Observation.Completion.igPred T d r
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.PosInd.lfpClass_eq_igPred
+/--
+info: 'Hstar.Observation.Completion.PosInd.lfpClass_eq_igPred' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.PosInd.lfpClass_eq_igPred
+/--
+info: @Hstar.Observation.Completion.PosInd.translateID1_prop_iff : ∀ {n : ℕ}
+  (φ : Hstar.Observation.Completion.PosInd.ID1Form n) (v : (Hstar.Observation.Completion.Peano.natVec n).Carrier),
+  Hstar.Observation.Completion.RelHorn.RPred.prop Hstar.Observation.Completion.PosInd.id1Env
+      (Hstar.Observation.Completion.PosInd.translateID1 φ) v ↔
+    Hstar.Observation.Completion.PosInd.evalID1 (Hstar.Observation.Completion.Peano.vecToFin n v) φ
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.PosInd.translateID1_prop_iff
+/--
+info: 'Hstar.Observation.Completion.PosInd.translateID1_prop_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.PosInd.translateID1_prop_iff
 
 /-! ## Hstar.Oracle.PredicateAlgebra -/
 

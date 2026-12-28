@@ -281,7 +281,7 @@ private theorem dom_setBit {n : ℕ} {m : Mat} {a b : ℕ}
   · exact hb
   · exact hm i j hold
 
-private theorem dom_addEdges {n : ℕ} {m : Mat} {es : List (ℕ × ℕ)}
+theorem dom_addEdges {n : ℕ} {m : Mat} {es : List (ℕ × ℕ)}
     (hm : ∀ i j, getBit m i j = true → j < n)
     (hes : ∀ e ∈ es, e.2 < n) :
     ∀ i j, getBit (addEdges m es) i j = true → j < n := by
@@ -312,7 +312,7 @@ private theorem dom_closeRowAux {n : ℕ} (bs : List Bool) (rows : Mat) (acc : L
         · exact hacc j h1
         · exact hrows 0 j h2
 
-private theorem dom_transStep {n : ℕ} {m : Mat}
+theorem dom_transStep {n : ℕ} {m : Mat}
     (hm : ∀ i j, getBit m i j = true → j < n) :
     ∀ i j, getBit (transStep m) i j = true → j < n := by
   intro i j hbit
@@ -516,7 +516,7 @@ def saturate (fuel : ℕ) (U : TermUniverse) (Γ : DomTheory) : SatState :=
 
 /-! ## Machine-checked soundness of `saturate` -/
 
-private theorem sound_of_edge {α : Type} [DecidableEq α] {R : α → α → Prop} {xs : List α}
+theorem sound_of_edge {α : Type} [DecidableEq α] {R : α → α → Prop} {xs : List α}
     {x y : α} {e : ℕ × ℕ} (he : e ∈ edgeOf xs x y) (hxy : R x y) :
     ∀ a b, xs[e.1]? = some a → xs[e.2]? = some b → R a b := by
   intro a b ha hb
