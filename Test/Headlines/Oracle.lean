@@ -11,6 +11,7 @@ import Hstar.Oracle.BohmSeparation
 import Hstar.Oracle.Boundedness
 import Hstar.Oracle.Callback
 import Hstar.Oracle.CertificateLimits
+import Hstar.Oracle.Certificates
 import Hstar.Oracle.ChurchAlias
 import Hstar.Oracle.ChurchGoal
 import Hstar.Oracle.Clash
@@ -613,6 +614,81 @@ info: 'Hstar.QLess.incomplete_certificates' depends on axioms: [propext, Classic
 -/
 #guard_msgs in
 #print axioms Hstar.QLess.incomplete_certificates
+
+/-! ## Hstar.Oracle.Certificates -/
+
+/--
+info: @Hstar.Observation.Completion.Additive.eq_annihilator : ∀ {h : Hstar.Observation.Completion},
+  h.Additive →
+    (∀ (y : Hstar.Observation.Completion),
+        h.app y = Hstar.Observation.Completion.embed ⊥ ∨ h.app y = Hstar.Observation.Completion.embed TOP) →
+      h = (Hstar.Observation.Completion.ruleStep Set.univ h (Hstar.Observation.Completion.embed ⊥)).annihilator
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Additive.eq_annihilator
+/--
+info: 'Hstar.Observation.Completion.Additive.eq_annihilator' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Additive.eq_annihilator
+/--
+info: @Hstar.Observation.Completion.Additive.greatest_fixed_test : ∀ {f : Hstar.Observation.Completion},
+  f.Additive →
+    IsGreatest {h | h.Additive ∧ h.comp f = h} (Hstar.Observation.Completion.inductiveSup Set.univ f).annihilator
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Additive.greatest_fixed_test
+/--
+info: 'Hstar.Observation.Completion.Additive.greatest_fixed_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Additive.greatest_fixed_test
+/--
+info: @Hstar.Observation.Completion.Additive.pullback : ∀ {f : Hstar.Observation.Completion},
+  f.Additive →
+    ∀ (x : Hstar.Observation.Completion),
+      x.annihilator.comp f = (Hstar.Observation.Completion.ruleStep Set.univ f x).annihilator
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Additive.pullback
+/--
+info: 'Hstar.Observation.Completion.Additive.pullback' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Additive.pullback
+/--
+info: Hstar.Observation.Completion.annihilator_inf : ∀ (x y : Hstar.Observation.Completion),
+  (x ⊓ y).annihilator = x.annihilator ⊔ y.annihilator
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.annihilator_inf
+/--
+info: 'Hstar.Observation.Completion.annihilator_inf' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.annihilator_inf
+/--
+info: @Hstar.Observation.Completion.annihilator_le_iff : ∀ {x y : Hstar.Observation.Completion},
+  x.annihilator ≤ y.annihilator ↔ y ≤ x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.annihilator_le_iff
+/--
+info: 'Hstar.Observation.Completion.annihilator_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.annihilator_le_iff
+/--
+info: Hstar.Observation.Completion.greatest_certificate : ∀ (f a : Hstar.Observation.Completion),
+  IsGreatest {h | h.Additive ∧ h.comp a ≤ h ∧ h ≤ h.comp f} (f.mixedSup a).annihilator
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.greatest_certificate
+/--
+info: 'Hstar.Observation.Completion.greatest_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.greatest_certificate
 
 /-! ## Hstar.Oracle.ChurchAlias -/
 

@@ -146,6 +146,67 @@ second argument respectively. Take f constant at F and set
 Yet V f K is K | F and h (K | F) is TOP. The inner occurrence of x
 can select its second argument while the outer one selects its first.
 
+## Certificates as a dual order
+
+Binary additive tests correspond exactly to completed bounds, in reverse
+order. Write N x for the annihilator of x. A binary test returns only BOT
+or TOP. Its bound is the greatest input on which it returns BOT.
+[Certificates](../Hstar/Oracle/Certificates.lean) gives the following laws,
+where meet means greatest lower bound and join means least upper bound.
+
+```text
+N x <= N y                 iff  y <= x
+N (meet x y)                =   join (N x) (N y)
+(N x) o f                   =   N (R_f x)       for additive f
+```
+
+Here R_f x is the greatest y satisfying f y <= x. Thus composing a test
+with a transition takes the inverse image of its bound. Combining tests
+by join intersects their bounds. Both operations are ordinary operations
+in the calculus even when a bound has no program.
+
+For backward transition f and forward transition a, N (mixedSup f a)
+is the greatest additive h satisfying `h o a <= h <= h o f`.
+For additive f alone the greatest persistent test is a fixed point.
+In the notation of `Additive.greatest_fixed_test`,
+
+```text
+N (inductiveSup Set.univ f) = greatest additive h with h o f = h.
+```
+
+The qualifier additive includes strictness here. Without strictness
+the constant TOP would always be a solution.
+
+### Which certificates have comparison programs?
+
+A quoted pure bound supplies an exact test on arbitrary completed inputs.
+[CompletedAnnihilator](../Hstar/Pomagma/CompletedAnnihilator.lean)
+proves `qann_eq`. For a canonical structural code b, the closed program
+QANN b equals N (EVAL b). It enumerates free terms t and joins the
+denotations of those for which t (EVAL b) <= BOT. Each such question
+uses flat comparison. Every completed test vanishing at the bound is
+the join of pure approximants that also vanish there. This proves
+maximality. The recursive comparator itself fails the join law by
+`oless_not_additive`.
+
+The choice of TOP for failure is forced for any nontrivial strict test
+with a single failure value on the whole completion. By `strict_boundary`,
+every strict nonbottom observation sends TOP to TOP. A test returning
+I for every failure would therefore have to restrict its domain.
+On two canonical codes QNLESS does this. The equation `qann_qnless`
+applies its verdict to TOP to recover the corresponding QANN result.
+
+There are limits to representing the greatest certificate.
+[AnnihilatorLimits](../Hstar/Pomagma/AnnihilatorLimits.lean)
+proves `no_closed_accessibility_test`. For one pure additive transition,
+no single closed comparison program detects precisely the inaccessible
+states even on a primitive recursive family of boxed numerals. Otherwise
+the complement of the complete coanalytic table would itself be
+coanalytic, by observing the empty argument stack. In particular the
+greatest certificate for this transition has no closed comparison program.
+This leaves open whether different closed certificates can collectively
+cover those failures.
+
 ## Transport and acceleration
 
 Local inequalities can transfer a whole induction proof. Write W(F,G)

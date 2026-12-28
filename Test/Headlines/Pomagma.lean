@@ -1,9 +1,11 @@
 module
 
 import Hstar.Pomagma.ALowering
+import Hstar.Pomagma.AnnihilatorLimits
 import Hstar.Pomagma.AntichainCast
 import Hstar.Pomagma.Binder
 import Hstar.Pomagma.BotAdjoint
+import Hstar.Pomagma.CompletedAnnihilator
 import Hstar.Pomagma.CompletedBoundedIntersection
 import Hstar.Pomagma.CompletedClosureTable
 import Hstar.Pomagma.CompletedFiniteClosure
@@ -118,6 +120,40 @@ info: 'Hstar.Pomagma.Completed.Lowering.lowerTable_correct' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms Hstar.Pomagma.Completed.Lowering.lowerTable_correct
+
+/-! ## Hstar.Pomagma.AnnihilatorLimits -/
+
+/--
+info: Hstar.Pomagma.Completed.annihilator_not_closed : ∃ f,
+  (Hstar.Observation.Completion.embed f).Additive ∧
+    ¬Hstar.Pomagma.Completed.Closed
+        (Hstar.Observation.Completion.inductiveSup Set.univ (Hstar.Observation.Completion.embed f)).annihilator
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.annihilator_not_closed
+/--
+info: 'Hstar.Pomagma.Completed.annihilator_not_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.annihilator_not_closed
+/--
+info: Hstar.Pomagma.Completed.no_closed_accessibility_test : ∃ f r,
+  (Hstar.Observation.Completion.embed f).Additive ∧
+    Primrec r ∧
+      ∀ (h : Hstar.Observation.Completion),
+        Hstar.Pomagma.Completed.Closed h →
+          ¬∀ (n : ℕ),
+              [] ∈ (h.app (Hstar.Observation.Completion.embed (Hstar.PartrecCompiler.num (r n)).box)).carrier ↔
+                ¬Hstar.Observation.Completion.embed (Hstar.PartrecCompiler.num (r n)).box ≤
+                    Hstar.Observation.Completion.inductiveSup Set.univ (Hstar.Observation.Completion.embed f)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Completed.no_closed_accessibility_test
+/--
+info: 'Hstar.Pomagma.Completed.no_closed_accessibility_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Completed.no_closed_accessibility_test
 
 /-! ## Hstar.Pomagma.AntichainCast -/
 
@@ -430,6 +466,71 @@ info: 'Hstar.Pomagma.Completed.le_botApp_iff' depends on axioms: [propext, Class
 -/
 #guard_msgs in
 #print axioms Hstar.Pomagma.Completed.le_botApp_iff
+
+/-! ## Hstar.Pomagma.CompletedAnnihilator -/
+
+/--
+info: Hstar.Pomagma.CompletedAnnihilator.closed_qann : Hstar.Pomagma.Completed.Closed Hstar.Pomagma.CompletedAnnihilator.QANN
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.CompletedAnnihilator.closed_qann
+/--
+info: 'Hstar.Pomagma.CompletedAnnihilator.closed_qann' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.CompletedAnnihilator.closed_qann
+/--
+info: Hstar.Pomagma.CompletedAnnihilator.oless_not_additive : ¬Hstar.Pomagma.Completed.additive
+    Hstar.Pomagma.CompletedHybridOracle.OLESS
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.CompletedAnnihilator.oless_not_additive
+/--
+info: 'Hstar.Pomagma.CompletedAnnihilator.oless_not_additive' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.CompletedAnnihilator.oless_not_additive
+/--
+info: @Hstar.Pomagma.CompletedAnnihilator.qann_eq : ∀ {b : Hstar.Observation.Completion},
+  Hstar.Pomagma.CompletedHybridCodes.IsCode b →
+    Hstar.Pomagma.CompletedAnnihilator.QANN.app b =
+      ((Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.EVAL).app b).annihilator
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.CompletedAnnihilator.qann_eq
+/--
+info: 'Hstar.Pomagma.CompletedAnnihilator.qann_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.CompletedAnnihilator.qann_eq
+/--
+info: @Hstar.Pomagma.CompletedAnnihilator.qann_qnless : ∀ {a b : Hstar.Observation.Completion},
+  Hstar.Pomagma.CompletedHybridCodes.IsCode a →
+    Hstar.Pomagma.CompletedHybridCodes.IsCode b →
+      (Hstar.Pomagma.CompletedAnnihilator.QANN.app b).app
+          ((Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.EVAL).app a) =
+        ((Hstar.Pomagma.CompletedHybridOracle.QNLESS.app a).app b).app (Hstar.Observation.Completion.embed TOP)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.CompletedAnnihilator.qann_qnless
+/--
+info: 'Hstar.Pomagma.CompletedAnnihilator.qann_qnless' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.CompletedAnnihilator.qann_qnless
+/--
+info: @Hstar.Pomagma.CompletedAnnihilator.strict_boundary : ∀ {f : Hstar.Observation.Completion},
+  f.app (Hstar.Observation.Completion.embed ⊥) = Hstar.Observation.Completion.embed ⊥ →
+    ¬f ≤ Hstar.Observation.Completion.embed ⊥ →
+      f.app (Hstar.Observation.Completion.embed TOP) = Hstar.Observation.Completion.embed TOP
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.CompletedAnnihilator.strict_boundary
+/--
+info: 'Hstar.Pomagma.CompletedAnnihilator.strict_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.CompletedAnnihilator.strict_boundary
 
 /-! ## Hstar.Pomagma.CompletedBoundedIntersection -/
 

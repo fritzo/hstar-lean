@@ -842,7 +842,7 @@ private theorem enumPlotkin_le_pure (f : Behavior) (z : Completion) :
         rw [pCross_apply]
         exact ih _ fun b => by rw [pSend_apply]; exact h _
 
-private theorem enumPlotkin_le (f z : Completion) :
+theorem enumPlotkin_le (f z : Completion) :
     app (embed enumPlotkin) f ≤ z ↔ ∀ t : Term, app f (embed (PlotkinFlat.quote t)) ≤ z := by
   constructor
   · intro h t
