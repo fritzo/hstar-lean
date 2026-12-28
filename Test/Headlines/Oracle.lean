@@ -92,6 +92,7 @@ import Hstar.Oracle.LimitTest
 import Hstar.Oracle.NatGuard
 import Hstar.Oracle.NormalForm
 import Hstar.Oracle.Observability
+import Hstar.Oracle.OpenBasis
 import Hstar.Oracle.OpenBook
 import Hstar.Oracle.OpenCompact
 import Hstar.Oracle.OpenFusion
@@ -5524,6 +5525,125 @@ info: 'Hstar.QLess.trueTrace_diagonal_not_hyperarithmetical' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms Hstar.QLess.trueTrace_diagonal_not_hyperarithmetical
+
+/-! ## Hstar.Oracle.OpenBasis -/
+
+/--
+info: @Hstar.Observation.Completion.Cut.Basis.Closed.expand : ∀ {U : Type} {b : Hstar.Observation.Completion.Cut.Basis U}
+  {p : U → Prop}, b.Closed p → b.frame.Rules (b.accepts p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.Basis.Closed.expand
+/--
+info: 'Hstar.Observation.Completion.Cut.Basis.Closed.expand' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.Basis.Closed.expand
+/--
+info: Hstar.Observation.Completion.Cut.Basis.checked : Hstar.Observation.Completion.Cut.Basis.concrete.Closed
+  Hstar.Observation.Completion.Cut.Basis.valid
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.Basis.checked
+/--
+info: 'Hstar.Observation.Completion.Cut.Basis.checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.Basis.checked
+/--
+info: Hstar.Observation.Completion.Cut.Basis.concrete_frame : Hstar.Observation.Completion.Cut.Basis.concrete.frame =
+  Hstar.Observation.Completion.Cut.OpenModel.frame
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.Basis.concrete_frame
+/--
+info: 'Hstar.Observation.Completion.Cut.Basis.concrete_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.Basis.concrete_frame
+/--
+info: Hstar.Observation.Completion.Cut.Basis.labels_cover : ∀ (l : Hstar.Observation.Completion.Cut.Ground.Label),
+  l ∈ Hstar.Observation.Completion.Cut.Basis.labels
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.Basis.labels_cover
+/--
+info: 'Hstar.Observation.Completion.Cut.Basis.labels_cover' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.Basis.labels_cover
+/--
+info: Hstar.Observation.Completion.Cut.Basis.premise_counts : Hstar.Observation.Completion.Cut.Basis.labels.length = 61 ∧
+  (Hstar.Observation.Completion.Cut.Basis.lengths
+          (Hstar.Observation.Completion.Cut.Ground.rule Hstar.Observation.Completion.Cut.Ground.free
+            Hstar.Observation.Completion.Cut.Ground.free.first Hstar.Observation.Completion.Cut.Ground.free.rest)).sum =
+      141 ∧
+    (Hstar.Observation.Completion.Cut.Basis.lengths
+          (Hstar.Observation.Completion.Cut.Basis.reduced Hstar.Observation.Completion.Cut.Ground.free
+            Hstar.Observation.Completion.Cut.Ground.free.first Hstar.Observation.Completion.Cut.Ground.free.rest)).sum =
+      98
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.Basis.premise_counts
+/--
+info: 'Hstar.Observation.Completion.Cut.Basis.premise_counts' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.Basis.premise_counts
+/--
+info: Hstar.Observation.Completion.Cut.Basis.reduced_valid : ∀ (l : Hstar.Observation.Completion.Cut.Ground.Label)
+  (x y : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Cut.Ground.Clause.valid Hstar.Observation.Completion.Cut.OpenModel.db
+    (Hstar.Observation.Completion.Cut.Basis.reduced Hstar.Observation.Completion.Cut.OpenModel.frame x y l)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.Basis.reduced_valid
+/--
+info: 'Hstar.Observation.Completion.Cut.Basis.reduced_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.Basis.reduced_valid
+/--
+info: Hstar.Observation.Completion.Cut.Basis.unc_apply : ∀ (x : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.embed Hstar.Observation.Completion.Cut.OpenModel.abstractBody).app x =
+    (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+      (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b)).app x).comp
+        (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.pair)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.Basis.unc_apply
+/--
+info: 'Hstar.Observation.Completion.Cut.Basis.unc_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.Basis.unc_apply
+/--
+info: Hstar.Power.basis_sound : ∀ (q : Hstar.Power.Pred []),
+  Hstar.Observation.Completion.Cut.Basis.concrete.accepts Hstar.Observation.Completion.Cut.Basis.valid
+      (Hstar.Observation.Completion.Cut.Ground.eval Hstar.Observation.Completion.Cut.Basis.concrete.frame
+        (Hstar.Power.statement q)) →
+    Hstar.Power.Holds (fun {s} v => nomatch v) q
+-/
+#guard_msgs in
+#check @Hstar.Power.basis_sound
+/--
+info: 'Hstar.Power.basis_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.basis_sound
+/--
+info: @Hstar.Power.basis_translation : ∀ {U : Type} {b : Hstar.Observation.Completion.Cut.Basis U} {p : U → Prop},
+  b.Closed p →
+    ∀ {q : Hstar.Power.Pred []} (d : Hstar.Power.Deriv Hstar.Power.Scope.full q),
+      b.accepts p (Hstar.Observation.Completion.Cut.Ground.eval b.frame (Hstar.Power.statement q))
+-/
+#guard_msgs in
+#check @Hstar.Power.basis_translation
+/--
+info: 'Hstar.Power.basis_translation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.basis_translation
 
 /-! ## Hstar.Oracle.OpenBook -/
 
