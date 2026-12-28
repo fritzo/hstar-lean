@@ -79,6 +79,9 @@ import Hstar.Oracle.OrderCode
 import Hstar.Oracle.PartialQuotation
 import Hstar.Oracle.PeanoInterpretation
 import Hstar.Oracle.PositiveInductive
+import Hstar.Oracle.PowerArithmetic
+import Hstar.Oracle.PowerBridge
+import Hstar.Oracle.PowerTower
 import Hstar.Oracle.PredicateAlgebra
 import Hstar.Oracle.Profile
 import Hstar.Oracle.QLess
@@ -4889,6 +4892,142 @@ info: 'Hstar.Observation.Completion.PosInd.translateID1_prop_iff' depends on axi
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.PosInd.translateID1_prop_iff
+
+/-! ## Hstar.Oracle.PowerArithmetic -/
+
+/--
+info: @Hstar.Power.Inc.comprehend : {Γ : Hstar.Power.Ctx} →
+  {l : Hstar.Power.Scope} →
+    (b : Hstar.Power.Pred (Hstar.Power.Base.num :: Γ)) →
+      Hstar.Power.Allowed l b → Hstar.Power.Inc l Hstar.Power.one (Hstar.Power.comprehension b)
+-/
+#guard_msgs in
+#check @Hstar.Power.Inc.comprehend
+/--
+info: 'Hstar.Power.Inc.comprehend' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.Inc.comprehend
+/--
+info: @Hstar.Power.consistent : ∀ {Γ : Hstar.Power.Ctx} {l : Hstar.Power.Scope},
+  IsEmpty (Hstar.Power.Inc l Hstar.Power.one Hstar.Power.Expr.bot)
+-/
+#guard_msgs in
+#check @Hstar.Power.consistent
+/--
+info: 'Hstar.Power.consistent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.consistent
+/--
+info: @Hstar.Power.interpretACA : {Γ : Hstar.Power.Ctx} →
+  {p : Hstar.Power.Pred Γ} →
+    Hstar.Power.Deriv Hstar.Power.Scope.arithmetic p → Hstar.Power.Inc Hstar.Power.Scope.arithmetic Hstar.Power.one p
+-/
+#guard_msgs in
+#check @Hstar.Power.interpretACA
+/--
+info: 'Hstar.Power.interpretACA' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.interpretACA
+/--
+info: @Hstar.Power.interpretZ2 : {Γ : Hstar.Power.Ctx} →
+  {p : Hstar.Power.Pred Γ} →
+    Hstar.Power.Deriv Hstar.Power.Scope.full p → Hstar.Power.Inc Hstar.Power.Scope.full Hstar.Power.one p
+-/
+#guard_msgs in
+#check @Hstar.Power.interpretZ2
+/--
+info: 'Hstar.Power.interpretZ2' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.interpretZ2
+
+/-! ## Hstar.Oracle.PowerBridge -/
+
+/--
+info: @Hstar.Power.least_section : ∀ {Γ : Hstar.Power.Ctx} (ρ : Hstar.Power.Env Γ) (f : Hstar.Power.Operator Γ),
+  Hstar.Power.sectionClass (fun {s} => ρ) (Hstar.Power.extn (Hstar.Power.least f)) =
+    Hstar.Observation.Completion.PosInd.lfpClass Hstar.Observation.Completion.DiscreteTestable.nat fun X =>
+      Hstar.Power.eval (fun {s} => Hstar.Power.push (fun {s} => ρ) X) f
+-/
+#guard_msgs in
+#check @Hstar.Power.least_section
+/--
+info: 'Hstar.Power.least_section' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.least_section
+/--
+info: @Hstar.Power.section_le_all_iff : ∀ {Γ : Hstar.Power.Ctx} {s : Hstar.Power.Base} (ρ : Hstar.Power.Env Γ)
+  (q : Hstar.Power.Pred (Hstar.Power.Base.num :: Γ)) (p : Hstar.Power.Pred (s :: Hstar.Power.Base.num :: Γ)),
+  Hstar.Power.sectionClass (fun {s} => ρ) q ≤ Hstar.Power.sectionClass (fun {s} => ρ) (Hstar.Power.Expr.all s p) ↔
+    ∀ (x : Hstar.Power.Val s),
+      Hstar.Power.sectionClass (fun {s} => ρ) q ≤
+        Hstar.Power.sectionClass (fun {s_1} => Hstar.Power.push (fun {s} => ρ) x)
+          (Hstar.Power.ren (fun {s_1} => Hstar.Power.exchange) p)
+-/
+#guard_msgs in
+#check @Hstar.Power.section_le_all_iff
+/--
+info: 'Hstar.Power.section_le_all_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.section_le_all_iff
+
+/-! ## Hstar.Oracle.PowerTower -/
+
+/--
+info: @Hstar.Power.compileClosure : {Γ : Hstar.Power.Ctx} →
+  (p : Hstar.Power.Positive (Hstar.Power.Base.num :: Γ)) →
+    Hstar.Power.Proves Hstar.Power.one (Hstar.Power.closureFormula p)
+-/
+#guard_msgs in
+#check @Hstar.Power.compileClosure
+/--
+info: 'Hstar.Power.compileClosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.compileClosure
+/--
+info: @Hstar.Power.compileLeast : {Γ : Hstar.Power.Ctx} →
+  (p : Hstar.Power.Positive (Hstar.Power.Base.num :: Γ)) →
+    (q : Hstar.Power.Pred (Hstar.Power.Base.num :: Γ)) →
+      Hstar.Power.Proves Hstar.Power.one (Hstar.Power.leastFormula p q)
+-/
+#guard_msgs in
+#check @Hstar.Power.compileLeast
+/--
+info: 'Hstar.Power.compileLeast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.compileLeast
+/--
+info: @Hstar.Power.interpretStage : {Γ : Hstar.Power.Ctx} →
+  {n : ℕ} →
+    {q : Hstar.Power.Pred Γ} → Hstar.Power.Hilbert (Hstar.Power.StageAx n) q → Hstar.Power.Proves Hstar.Power.one q
+-/
+#guard_msgs in
+#check @Hstar.Power.interpretStage
+/--
+info: 'Hstar.Power.interpretStage' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.interpretStage
+/--
+info: @Hstar.Power.numerical : {Γ : Hstar.Power.Ctx} →
+  {l : Hstar.Power.Scope} →
+    (p : Hstar.Power.Pred (Hstar.Power.Base.num :: Γ)) →
+      Hstar.Power.Allowed l p → Hstar.Power.Inc l Hstar.Power.one (Hstar.Power.numberInd p)
+-/
+#guard_msgs in
+#check @Hstar.Power.numerical
+/--
+info: 'Hstar.Power.numerical' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.numerical
 
 /-! ## Hstar.Oracle.PredicateAlgebra -/
 

@@ -155,9 +155,10 @@ as `D /\ Box_R` on `Nat` without enlarging the state space:
 - `interpretID1` establishes full non-iterated `ID_1` strength for the 2-rule extension
   `MuProof` over `RelProof paTheory` (not for unmodified `ig`-only `RelProof`, whose direct
   branching obstruction on `Nat` is isolated by `disjunctive_not_box_representable`).
-- Higher theories (`ACA_0`, `ATR_0`, iterated `ID_<alpha>`, and Feferman's explicit
-  mathematics with internal classification names) remain open next targets; no ordinal
-  bounds are claimed beyond the formally interpreted theories `PA` and `ID_1`.
+- A [two-sorted extension](power-arithmetic.md) interprets arithmetical
+  comprehension, finite levels of positive definitions and full second-order
+  arithmetic. Transferring these bounds to the original relational rules
+  remains open.
 
 ## Verification commands
 
