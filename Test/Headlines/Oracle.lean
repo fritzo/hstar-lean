@@ -17,6 +17,7 @@ import Hstar.Oracle.Clash
 import Hstar.Oracle.ClosureOrdinal
 import Hstar.Oracle.CodeIndex
 import Hstar.Oracle.CodeObstruction
+import Hstar.Oracle.CombinedInduction
 import Hstar.Oracle.Compact
 import Hstar.Oracle.CompletedApplication
 import Hstar.Oracle.CompletedCast
@@ -828,6 +829,111 @@ info: 'Hstar.Quoting.extra_fixed_of_fixes_QUOTE' depends on axioms: [propext, Cl
 -/
 #guard_msgs in
 #print axioms Hstar.Quoting.extra_fixed_of_fixes_QUOTE
+
+/-! ## Hstar.Oracle.CombinedInduction -/
+
+/--
+info: Hstar.Observation.Completion.Y_sup : ∀ (f g : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app (f ⊔ g) =
+    (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app
+      (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app f).comp g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Y_sup
+/--
+info: 'Hstar.Observation.Completion.Y_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Y_sup
+/--
+info: @Hstar.Observation.Completion.closure_comp_absorb : ∀ {f a : Hstar.Observation.Completion},
+  f.comp a ≤ a → ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app f).comp a = a
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.closure_comp_absorb
+/--
+info: 'Hstar.Observation.Completion.closure_comp_absorb' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.closure_comp_absorb
+/--
+info: @Hstar.Observation.Completion.comp_closure_absorb : ∀ {a f : Hstar.Observation.Completion},
+  (∀ (x y : Hstar.Observation.Completion), a.app (x ⊔ y) = a.app x ⊔ a.app y) →
+    a.comp f ≤ a → a.comp ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app f) = a
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.comp_closure_absorb
+/--
+info: 'Hstar.Observation.Completion.comp_closure_absorb' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.comp_closure_absorb
+/--
+info: Hstar.Observation.Completion.intersection_split : ∀ (f g : Hstar.Observation.Completion),
+  ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.intersection)).app f).app g =
+    ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app f).comp
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app
+        (g.comp ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app f)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.intersection_split
+/--
+info: 'Hstar.Observation.Completion.intersection_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.intersection_split
+/--
+info: Hstar.Observation.Completion.mixedSup_backward : ∀ (f : Hstar.Observation.Completion),
+  f.mixedSup (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)) =
+    Hstar.Observation.Completion.inductiveSup Set.univ f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.mixedSup_backward
+/--
+info: 'Hstar.Observation.Completion.mixedSup_backward' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.mixedSup_backward
+/--
+info: Hstar.Observation.Completion.mixedSup_forward : ∀ (a : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)).mixedSup a =
+    (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app a
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.mixedSup_forward
+/--
+info: 'Hstar.Observation.Completion.mixedSup_forward' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.mixedSup_forward
+/--
+info: Hstar.Observation.Completion.mixedSup_horn_iff : ∀ (f a w : Hstar.Observation.Completion),
+  w = f.mixedSup a ↔
+    (∀ (y : Hstar.Observation.Completion), f.app y ≤ w → y ≤ w) ∧
+      a.app w ≤ w ∧
+        ∀ (h : Hstar.Observation.Completion),
+          h.Additive → h.comp a ≤ h → h ≤ h.comp f → h.app w = Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.mixedSup_horn_iff
+/--
+info: 'Hstar.Observation.Completion.mixedSup_horn_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.mixedSup_horn_iff
+/--
+info: @Hstar.Observation.Completion.observe_Y : ∀ {a f : Hstar.Observation.Completion},
+  a.comp f ≤ a →
+    a.app ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app f) =
+      a.app (Hstar.Observation.Completion.embed ⊥)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.observe_Y
+/--
+info: 'Hstar.Observation.Completion.observe_Y' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.observe_Y
 
 /-! ## Hstar.Oracle.Compact -/
 

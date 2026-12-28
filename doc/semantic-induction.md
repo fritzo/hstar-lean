@@ -96,6 +96,56 @@ arithmetical. If it held at every inaccessible node of the universal
 recursive graph, accessibility there would be arithmetical too.
 Consequently, quantification over the completion matters even on pure inputs.
 
+## Combining forward and backward rules
+
+One test characterizes simultaneous induction in both directions.
+For a backward transition F and a forward transition A, write D for
+the least value closed under the first two rules below. The third rule
+forces leastness, with the same meaning of additive as above.
+
+```text
+F y <= D                      additive h    h o A <= h    h <= h o F
+--------      --------        --------------------------------------
+ y <= D       A D <= D                         h D = BOT
+```
+
+Let V A x be the least z above x with A z <= z. Then
+`D = V A (covariantSup F (V A))`. Indeed, the inner value u satisfies
+`F y <= V A u` implies `y <= u`. This gives backward closure of V A u,
+and V gives forward closure. Any joint bound z satisfies V A z = z,
+so it bounds u and therefore V A u. The test works because h o A <= h
+implies h o (V A) = h for join-preserving h. For completeness take
+h = annihilator D. See [`mixedSup_horn_iff`](../Hstar/Oracle/CombinedInduction.lean).
+Taking F to be the identity gives the least fixed point Y A. Taking A
+to be the identity gives accessibility along F. This is a construction
+in the completion with F fixed. It does not internalize the dependence
+on F as a monotone combinator.
+
+### Splitting a join
+
+Two forward rules combine using existing pure combinators.
+Write `|` for join and `P f g` for `V (f | g)`. Saturating f between
+steps of g gives two equations for arbitrary completed f and g.
+
+```text
+Y (f | g) = Y ((V f) o g)
+P f g     = (V f) o V (g o (V f))
+```
+
+For the first equation a fixed point x of the right-hand step satisfies
+`x = V f (g x)`, so it bounds both f x and g x. Conversely every joint
+bound is closed under that step. The second equation retains the initial
+seed. See `Y_sup` and `intersection_split`.
+
+There is a distinction between an empty seed and an arbitrary seed.
+If `h o f <= h`, then `h (Y f) = h BOT` for every h by `observe_Y`.
+For `h o (V f) = h`, `comp_closure_absorb` also uses preservation of
+binary joins. To see the issue, let K and F select their first and
+second argument respectively. Take f constant at F and set
+`h x = x (x BOT TOP) BOT`. Then h K and h F are BOT, so h o f <= h.
+Yet V f K is K | F and h (K | F) is TOP. The inner occurrence of x
+can select its second argument while the outer one selects its first.
+
 ## Transport and acceleration
 
 Local inequalities can transfer a whole induction proof. Write W(F,G)
