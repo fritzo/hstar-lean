@@ -21,6 +21,9 @@ existing oracle machinery:
 | [`Hstar/Oracle/PredicateAlgebra.lean`](../Hstar/Oracle/PredicateAlgebra.lean) | `botClass`, `topClass`, `idTrans`, `implClass`, `negClass`, `and_impl_adjunction`, `negClass_negClass`, `or_negClass_eq_top`, `and_negClass_eq_bot`, `pullbackClass_*`, `pushTrans`, `existsClass`, `exists_pullback_adjunction`, `exists_frobenius`, `fiberTrans`, `forallClass`, `pullback_forall_adjunction`, `existsFst_pullFst_adj`, `pullFst_forallFst_adj`, `beckChevalley_forallFst`, `beckChevalley_existsFst`, `natProd_snd_induct`. |
 | [`Hstar/Oracle/HornCalculus.lean`](../Hstar/Oracle/HornCalculus.lean) | `HType`, `HMor`, `HPred`, `MorKey`, `PredKey`, `SemEnv`, `HProof` (`<= 3` free variables per rule), `HProof.steps`, `HProof.nodeKeys`, `HProof.width`, `HProof.sound`, `HProof.lem`, `HProof.boxMono`, `HProof.igSubset`, `HProof.igIterSubset`, `HProof.natLexInduct`, `semantic_truth_not_re`. |
 | [`Hstar/Oracle/AckermannDerivation.lean`](../Hstar/Oracle/AckermannDerivation.lean) | `ackTheory` (3 ground 1-step axioms), `ackTotalityProof`, `ackTotalityProof_steps` (`54`), `ackTotalityProof_width` (`29`), `ackEnv`, `ackModels` (1-step unfolding, zero `Acc` induction), `ackFix_total_from_horn`. |
+| [`Hstar/Oracle/RelationAlgebra.lean`](../Hstar/Oracle/RelationAlgebra.lean) | `pairMor`, `swapMor`, `diagMor`, `eqClass`, `eqClass_refl`, `eqClass_leibniz`, `graphClass`, `converseClass`, `relComp`, `relComp_assoc`, `relDiamond`, `relBox`, `relDiamond_relBox_adj`, `relTrans`, `representsTrans_relTrans`, `igPred`, `boxRel_relTrans_eq_relBox`, `igPred_box_eq`, `igPred_box_induct`, `classifies_igPred_with_ig_rel`, `evalClass`, `totalClass`, `relComp_evalClass_le`, `evalClass_functional`, `evalClass_of_total`. |
+| [`Hstar/Oracle/RelationalHorn.lean`](../Hstar/Oracle/RelationalHorn.lean) | `RType`, `RMor`, `MorEq`, `MorEq.sound`, `RPred` (first-class `ig d r`, zero external relation table), `RelProof` (zero Lean `Prop` side conditions, zero built-in Peano induction primitives), `RelProof.steps`, `RelProof.predWidth`, `RelProof.termWidth`, `RelProof.sound`, derived `relDiamondBoxIntro`/`Elim`, `graphTotal`, `peanoTheory`, derived `natInduct`, `natProdSndInduct`, `natLexInduct`. |
+| [`Hstar/Oracle/AckermannOperational.lean`](../Hstar/Oracle/AckermannOperational.lean) | `evalAck`, `totAck := existsFst evalAck`, `stepInner`, `ackOpTheory` (2 Peano certificates + 3 pure operational `evalAck` rules via `graph` and `stepInner ; evalAck`), `deriveAckAx1`/`2`/`3`, `ackOpTotalityProof`, `ackOpModels`, `ackFix_total_from_op_horn`, kernel `rfl` metrics (`steps = 413`, `predWidth = 193`, `termWidth = 273`). |
 
 ## One residual adjunction generates the entire predicate algebra
 
@@ -105,17 +108,80 @@ derives totality of the pure SKJ Ackermann combinator `Restricted.ackFix` inside
    - `ackTotalityProof_steps : ackTotalityProof.steps = 54 := rfl`
    - `ackTotalityProof_width : ackTotalityProof.width = 29 := rfl`
 
-Thus the full nested-induction totality proof of Ackermann requires only **29
-distinct predicate E-classes** and **54 Horn rule applications** (all with
+Thus the baseline nested-induction totality proof of Ackermann requires **29
+distinct predicate expressions** and **54 Horn rule applications** (all with
 `<= 3` free variables).
+
+## First-class relation algebra and operational Ackermann benchmark
+
+Three follow-up modules internalize binary relations as predicates on products
+(`Rel(A, B) = Pred(A × B)`), remove external relation tables, metatheoretic
+morphism-equality side conditions, and built-in Peano induction primitives from
+the Horn calculus, and derive all three Ackermann totality clauses internally
+from 1-step operational evaluation rules of `ackFix`.
+
+1. **First-class relation algebra ([`RelationAlgebra.lean`](../Hstar/Oracle/RelationAlgebra.lean)):**
+   - Derives `converseClass`, `relComp` (`relComp_assoc`, `relComp_eq_left`,
+     `relComp_eq_right`, `converse_relComp`), and `relDiamond ⊣ relBox`
+     (`relDiamond_relBox_adj`) inside the predicate algebra.
+   - Constructs a uniform completed combinator `relTrans T r` turning any
+     first-class relation `r : Pred(A × A)` into a predecessor transition
+     (`representsTrans_relTrans`), proves `boxRel T d (relTrans T r) q = relBox T T (S r (pullSnd d)) q`
+     (`boxRel_relTrans_eq_relBox`), and lifts `IG(D, R)` to `igPred T d r`
+     (`igPred_box_eq`, `igPred_box_induct`), supporting internal nesting where
+     the relation itself depends on an earlier `igPred`
+     (`classifies_igPred_with_ig_rel`).
+   - Defines general program evaluation `evalClass T₁ T₂ f` and derived totality
+     `totalClass T₁ T₂ f = existsFst (evalClass T₁ T₂ f)`, proving unconditional
+     composition (`relComp_evalClass_le`), functionality (`evalClass_functional`),
+     and graph agreement on total programs (`evalClass_of_total`).
+2. **External-table-free relational Horn calculus ([`RelationalHorn.lean`](../Hstar/Oracle/RelationalHorn.lean)):**
+   - `RelEnv` interprets only atomic predicates; `RPred.ig d r` accepts any
+     first-class relation `r : RPred (A × A)`.
+   - Replaces `pullMorEq (m₁.fn = m₂.fn)` with a finite syntactic Cartesian
+     equational judgment `MorEq` (`MorEq.sound`).
+   - Derives `relDiamond ⊣ relBox` (`relDiamondBoxIntro`/`Elim`), morphism graph
+     totality (`graphTotal`), Peano induction (`RelProof.natInduct`, from
+     `igInduct` + Lawvere equality `eqSubst` + 2 ground Peano certificates in
+     `peanoTheory`), second-coordinate induction (`RelProof.natProdSndInduct`),
+     and nested lexicographic induction (`RelProof.natLexInduct`) syntactically.
+3. **Operational Ackermann benchmark ([`AckermannOperational.lean`](../Hstar/Oracle/AckermannOperational.lean)):**
+   - Starts from `evalAck` (`evalClass (Nat × Nat) Nat ackFix`) with derived
+     `totAck := existsFst evalAck` and three 1-step operational unfolding rules
+     (`ackFix(0, n) = n + 1` via `graph succSndMor`, `ackFix(m + 1, 0) = ackFix(m, 1)`,
+     and `ackFix(m + 1, n + 1) = ackFix(m, ackFix(m + 1, n))` via relational
+     composition `stepInner ; evalAck`), validated with zero `∀` or totality
+     premises (`ackOpModels`).
+   - Derives all three totality clauses internally (`deriveAckAx1`,
+     `deriveAckAx2`, `deriveAckAx3`), proves `top ≤ totAck` (`ackOpTotalityProof`),
+     and concludes `ackFix_total_from_op_horn` via `RelProof.sound`.
+
+### Proof-economy comparison (steps, predicate width, full subterm width)
+
+Using a compressed 4-way Patricia trie (`QuadTrie`) over prefix-free structural
+keys, both endpoint predicate width (`predWidth`) and full subterm width
+(`termWidth`, counting every distinct sub-predicate and sub-morphism) are
+checked in the Lean kernel by `rfl`:
+
+| Derivation | Rule steps (`steps`) | Predicate width (`predWidth`) | Full subterm width (`termWidth`) |
+| --- | ---: | ---: | ---: |
+| Baseline `ackTotalityProof` (3 totality axioms, primitive `natInduct`/`natProdSndInduct`) | 54 | 29 | — |
+| `deriveAckAx1` (operational `ack_zero` + `graphTotal` → base row totality) | 42 | 26 | 43 |
+| `deriveAckAx2` (operational `ack_succ_zero` + Beck-Chevalley `∃` → zero-col totality) | 32 | 22 | 38 |
+| `deriveAckAx3` (operational `stepInner ; evalAck` + Frobenius `∃` + `∀` counit → nested-call totality) | 119 | 70 | 129 |
+| Induction core only in `RelHorn` (3 totality axioms, derived `natInduct`/`natProdSndInduct` from `igInduct`) | 209 | 94 | 110 |
+| **Full end-to-end `ackOpTotalityProof`** (operational `evalAck` + derived `natInduct` from `igInduct`) | **413** | **193** | **273** |
 
 ## Review
 
 ```sh
-lake build Hstar.Oracle.ResidualAlgebra Hstar.Oracle.PredicateAlgebra Hstar.Oracle.HornCalculus Hstar.Oracle.AckermannDerivation
+lake build Hstar.Oracle.ResidualAlgebra Hstar.Oracle.PredicateAlgebra Hstar.Oracle.HornCalculus Hstar.Oracle.AckermannDerivation Hstar.Oracle.RelationAlgebra Hstar.Oracle.RelationalHorn Hstar.Oracle.AckermannOperational
 lake env leanchecker Hstar.Oracle.ResidualAlgebra
 lake env leanchecker Hstar.Oracle.PredicateAlgebra
 lake env leanchecker Hstar.Oracle.HornCalculus
 lake env leanchecker Hstar.Oracle.AckermannDerivation
+lake env leanchecker Hstar.Oracle.RelationAlgebra
+lake env leanchecker Hstar.Oracle.RelationalHorn
+lake env leanchecker Hstar.Oracle.AckermannOperational
 lake test
 ```
