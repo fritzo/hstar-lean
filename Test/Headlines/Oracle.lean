@@ -75,8 +75,12 @@ import Hstar.Oracle.GuardedExport
 import Hstar.Oracle.HornArithmetic
 import Hstar.Oracle.HornCalculus
 import Hstar.Oracle.HornClosure
+import Hstar.Oracle.HornCodes
+import Hstar.Oracle.HornDetachment
 import Hstar.Oracle.HornDischarge
+import Hstar.Oracle.HornFamilies
 import Hstar.Oracle.HornProgram
+import Hstar.Oracle.HornZeros
 import Hstar.Oracle.HuffmanCode
 import Hstar.Oracle.HybridQLess
 import Hstar.Oracle.HyperarithmeticalSupport
@@ -4385,6 +4389,213 @@ info: 'Hstar.Observation.Completion.Horn.hull_le_iff' depends on axioms: [propex
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Horn.hull_le_iff
 
+/-! ## Hstar.Oracle.HornCodes -/
+
+/--
+info: @Hstar.Observation.Completion.Horn.Hybrid.quotient_collapse : ∀ {atoms : Hstar.HuffmanCode.CodeShape}
+  {q : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Horn.Hybrid.Compares (Hstar.Algebra.denote Hstar.Term.identity) atoms q →
+    ∀ (x : Hstar.Observation.Completion.Horn.Hybrid.Tree (Hstar.Algebra.denote Hstar.Term.identity) atoms),
+      Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ≤
+        ((Hstar.Observation.Completion.Horn.Hybrid.language (Hstar.Algebra.denote Hstar.Term.identity) atoms).table
+              (Hstar.Observation.Completion.Horn.Hybrid.symmetricRow q
+                (Hstar.Observation.Completion.Horn.Hybrid.leaf (Hstar.Algebra.denote Hstar.Term.identity) atoms))).app
+          (Hstar.Observation.Completion.embed (Hstar.HuffmanCode.Val.code x))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Horn.Hybrid.quotient_collapse
+/--
+info: 'Hstar.Observation.Completion.Horn.Hybrid.quotient_collapse' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Horn.Hybrid.quotient_collapse
+/--
+info: @Hstar.Observation.Completion.Horn.Hybrid.quotient_pair : ∀ {atoms : Hstar.HuffmanCode.CodeShape}
+  {q : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Horn.Hybrid.Compares (Hstar.Algebra.denote Hstar.Term.pair) atoms q →
+    ∀ (x : Hstar.Observation.Completion.Horn.Hybrid.Tree (Hstar.Algebra.denote Hstar.Term.pair) atoms),
+      Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ≤
+          ((Hstar.Observation.Completion.Horn.Hybrid.language (Hstar.Algebra.denote Hstar.Term.identity) atoms).table
+                (Hstar.Observation.Completion.Horn.Hybrid.symmetricRow q
+                  (Hstar.Observation.Completion.Horn.Hybrid.leaf (Hstar.Algebra.denote Hstar.Term.pair) atoms))).app
+            (Hstar.Observation.Completion.embed (Hstar.HuffmanCode.Val.code x)) ↔
+        Hstar.HuffmanCode.Val.denote x = ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Horn.Hybrid.quotient_pair
+/--
+info: 'Hstar.Observation.Completion.Horn.Hybrid.quotient_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Horn.Hybrid.quotient_pair
+/--
+info: @Hstar.Observation.Completion.Horn.Hybrid.same_addresses : ∀ {op : Hstar.Observation.Behavior}
+  {atoms : Hstar.HuffmanCode.CodeShape} (new : Hstar.Observation.Behavior)
+  (a : Hstar.Observation.Completion.Horn.Hybrid.Tree op atoms),
+  ∃ b, Hstar.HuffmanCode.Val.code b = Hstar.HuffmanCode.Val.code a
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Horn.Hybrid.same_addresses
+/--
+info: 'Hstar.Observation.Completion.Horn.Hybrid.same_addresses' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Horn.Hybrid.same_addresses
+/--
+info: Hstar.Observation.Completion.Horn.Hybrid.same_enumerator : ∀ (old new : Hstar.Observation.Behavior)
+  (atoms : Hstar.HuffmanCode.CodeShape),
+  (Hstar.Observation.Completion.Horn.Hybrid.language old atoms).enum =
+    (Hstar.Observation.Completion.Horn.Hybrid.language new atoms).enum
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Horn.Hybrid.same_enumerator
+/--
+info: 'Hstar.Observation.Completion.Horn.Hybrid.same_enumerator' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Horn.Hybrid.same_enumerator
+/--
+info: Hstar.Observation.Completion.Horn.Hybrid.same_table : ∀ (old new : Hstar.Observation.Behavior)
+  (atoms : Hstar.HuffmanCode.CodeShape) (p : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.Horn.Hybrid.language old atoms).table p =
+    (Hstar.Observation.Completion.Horn.Hybrid.language new atoms).table p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Horn.Hybrid.same_table
+/--
+info: 'Hstar.Observation.Completion.Horn.Hybrid.same_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Horn.Hybrid.same_table
+/--
+info: Hstar.Observation.Completion.Horn.Hybrid.structural_leaf : ∀ (op : Hstar.Observation.Behavior)
+  (atoms : Hstar.HuffmanCode.CodeShape) (x : Hstar.Observation.Completion.Horn.Hybrid.Tree op atoms),
+  Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ≤
+      ((Hstar.Observation.Completion.Horn.Hybrid.language op atoms).table
+            (Hstar.Observation.Completion.Horn.Hybrid.single
+              (Hstar.Observation.Completion.Horn.Hybrid.leaf op atoms))).app
+        (Hstar.Observation.Completion.embed (Hstar.HuffmanCode.Val.code x)) ↔
+    Hstar.Observation.Completion.Horn.Hybrid.leaf op atoms = x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Horn.Hybrid.structural_leaf
+/--
+info: 'Hstar.Observation.Completion.Horn.Hybrid.structural_leaf' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Horn.Hybrid.structural_leaf
+
+/-! ## Hstar.Oracle.HornDetachment -/
+
+/--
+info: @Hstar.Observation.Completion.Horn.Language.cut : ∀ {ι : Type} (l : Hstar.Observation.Completion.Horn.Language ι)
+  (p : Hstar.Observation.Completion) (a : ι),
+  Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ≤ (l.table p).app (l.key a) →
+    (l.table p).comp (l.arrow.app (l.key a)) ≤ l.table p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Horn.Language.cut
+/--
+info: 'Hstar.Observation.Completion.Horn.Language.cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Horn.Language.cut
+/--
+info: @Hstar.Observation.Completion.Horn.Language.exact_iff : ∀ {ι : Type} (l : Hstar.Observation.Completion.Horn.Language ι)
+  (p : Hstar.Observation.Completion),
+  (∀ (a : ι), Hstar.Observation.Completion.Horn.Program.sharp (p.app (l.key a))) →
+    ∀ (a : ι),
+      Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ≤ (l.table p).app (l.key a) ↔
+        Nonempty (l.Proof p a)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Horn.Language.exact_iff
+/--
+info: 'Hstar.Observation.Completion.Horn.Language.exact_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Horn.Language.exact_iff
+/--
+info: @Hstar.Observation.Completion.Horn.Language.transport : ∀ {ι : Type} (l : Hstar.Observation.Completion.Horn.Language ι)
+  (p : Hstar.Observation.Completion) (r : ι → ι → Prop),
+  (∀ (a b c : ι), r b c → r (l.form a b) (l.form a c)) →
+    (∀ (b c : ι),
+        r b c →
+          Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ≤ p.app (l.key b) →
+            Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ≤ p.app (l.key c)) →
+      ∀ {b c : ι} (d : l.Proof p b), r b c → Nonempty (l.Proof p c)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Horn.Language.transport
+/--
+info: 'Hstar.Observation.Completion.Horn.Language.transport' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Horn.Language.transport
+/--
+info: @Hstar.Observation.Completion.Horn.detach_le : ∀ {ι : Type} (e : Hstar.Observation.Completion.Horn.Family ι)
+  (arrow t u : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.Horn.detach e arrow).app t ≤ u ↔
+    ∀ (i : ι), (t.app (e.key i)).app (t.comp (arrow.app (e.key i))) ≤ u
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Horn.detach_le
+/--
+info: 'Hstar.Observation.Completion.Horn.detach_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Horn.detach_le
+/--
+info: @Hstar.Observation.Completion.Horn.detached : ∀ {ι : Type} {e : Hstar.Observation.Completion.Horn.Family ι}
+  {arrow t : Hstar.Observation.Completion},
+  (Hstar.Observation.Completion.Horn.detach e arrow).app t ≤ t →
+    ∀ (i : ι),
+      Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ≤ t.app (e.key i) →
+        t.comp (arrow.app (e.key i)) ≤ t
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Horn.detached
+/--
+info: 'Hstar.Observation.Completion.Horn.detached' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Horn.detached
+/--
+info: @Hstar.Observation.Completion.Horn.fixed_detach : ∀ {e arrow t a : Hstar.Observation.Completion},
+  ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app
+            (e.app
+              (Hstar.Observation.Completion.Horn.whenAt
+                (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))
+                (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+                      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))).comp
+                  arrow)))).app
+        t =
+      t →
+    ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+              (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))).app
+          a ≤
+        e →
+      Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ≤ t.app a → t.comp (arrow.app a) ≤ t
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Horn.fixed_detach
+/--
+info: 'Hstar.Observation.Completion.Horn.fixed_detach' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Horn.fixed_detach
+/--
+info: Hstar.Observation.Completion.Horn.pair_order : ∀ (a b c d : Hstar.Observation.Completion),
+  a.pair b ≤ c.pair d ↔ a ≤ c ∧ b ≤ d
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Horn.pair_order
+/--
+info: 'Hstar.Observation.Completion.Horn.pair_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Horn.pair_order
+
 /-! ## Hstar.Oracle.HornDischarge -/
 
 /--
@@ -4508,6 +4719,106 @@ info: 'Hstar.Power.query_sound' depends on axioms: [propext, Classical.choice, Q
 #guard_msgs in
 #print axioms Hstar.Power.query_sound
 
+/-! ## Hstar.Oracle.HornFamilies -/
+
+/--
+info: @Hstar.Observation.Completion.Horn.Program.exact_hit : ∀ {α β : Type}
+  (p : Hstar.Observation.Completion.Horn.Program α β),
+  p.Sharp →
+    ∀ (x : Hstar.Observation.Completion),
+      p.SharpAt x →
+        (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ≤ p.T.app x ↔
+          Nonempty (p.Proof x))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Horn.Program.exact_hit
+/--
+info: 'Hstar.Observation.Completion.Horn.Program.exact_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Horn.Program.exact_hit
+/--
+info: @Hstar.Observation.Completion.Horn.Program.exact_table : ∀ {α β : Type}
+  (p : Hstar.Observation.Completion.Horn.Program α β), p.Sharp → p.T = p.bound
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Horn.Program.exact_table
+/--
+info: 'Hstar.Observation.Completion.Horn.Program.exact_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Horn.Program.exact_table
+/--
+info: @Hstar.Observation.Completion.Horn.Program.fact_le : ∀ {α β : Type} (p : Hstar.Observation.Completion.Horn.Program α β)
+  (i : α),
+  Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ≤ p.flag i →
+    (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app (p.source i) ≤ p.D
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Horn.Program.fact_le
+/--
+info: 'Hstar.Observation.Completion.Horn.Program.fact_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Horn.Program.fact_le
+/--
+info: @Hstar.Observation.Completion.Horn.Program.rule_le : ∀ {α β : Type} (p : Hstar.Observation.Completion.Horn.Program α β)
+  (j : β),
+  Hstar.Observation.Completion.Horn.gate (p.lhs j)
+      (Hstar.Observation.Completion.Horn.gate (p.rhs j)
+        ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app (p.result j))) ≤
+    p.D
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Horn.Program.rule_le
+/--
+info: 'Hstar.Observation.Completion.Horn.Program.rule_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Horn.Program.rule_le
+/--
+info: Hstar.Observation.Completion.Horn.admissible_iff : ∀ (f z : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.A.app f ≤ z ↔
+    ∀ (r s : Hstar.Observation.Completion),
+      r.comp s ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) → (f.app r).app s ≤ z
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Horn.admissible_iff
+/--
+info: 'Hstar.Observation.Completion.Horn.admissible_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Horn.admissible_iff
+/--
+info: @Hstar.Observation.Completion.Horn.clauses_le : ∀ {ι : Type} (e : Hstar.Observation.Completion.Horn.Family ι)
+  (d x y z u : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Horn.clauses e d x y z ≤ u ↔
+    ∀ (i : ι),
+      Hstar.Observation.Completion.Horn.gate (x.app (e.key i))
+          (Hstar.Observation.Completion.Horn.gate (y.app (e.key i))
+            ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app (d.app (z.app (e.key i))))) ≤
+        u
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Horn.clauses_le
+/--
+info: 'Hstar.Observation.Completion.Horn.clauses_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Horn.clauses_le
+/--
+info: Hstar.Observation.Completion.Horn.pair_le_iff : ∀ (r s : Hstar.Observation.Completion),
+  r.pair s ≤ Hstar.Observation.Completion.A ↔
+    r.comp s ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Horn.pair_le_iff
+/--
+info: 'Hstar.Observation.Completion.Horn.pair_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Horn.pair_le_iff
+
 /-! ## Hstar.Oracle.HornProgram -/
 
 /--
@@ -4524,6 +4835,62 @@ info: 'Hstar.Observation.Completion.Horn.stream_generator' depends on axioms: [p
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Horn.stream_generator
+
+/-! ## Hstar.Oracle.HornZeros -/
+
+/--
+info: Hstar.Observation.Completion.Horn.const_pair_iff : ∀ (h x : Hstar.Observation.Completion),
+  h.pair ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app x) ≤
+      Hstar.Observation.Completion.A ↔
+    h.app x = Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Horn.const_pair_iff
+/--
+info: 'Hstar.Observation.Completion.Horn.const_pair_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Horn.const_pair_iff
+/--
+info: Hstar.Observation.Completion.Horn.order_pair_iff : ∀ (x y : Hstar.Observation.Completion),
+  y.annihilator.pair x ≤
+      Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Observation.Completion.boundPairs) ↔
+    x ≤ y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Horn.order_pair_iff
+/--
+info: 'Hstar.Observation.Completion.Horn.order_pair_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Horn.order_pair_iff
+/--
+info: Hstar.Observation.Completion.Horn.zero_pair_iff : ∀ (h x : Hstar.Observation.Completion),
+  h.pair x ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Observation.Completion.boundPairs) ↔
+    h.app x = Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Horn.zero_pair_iff
+/--
+info: 'Hstar.Observation.Completion.Horn.zero_pair_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Horn.zero_pair_iff
+/--
+info: Hstar.Observation.Completion.Horn.zero_schema : ∀ (f g : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Observation.Completion.boundPairs)).app f ≤
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app g ↔
+    ∀ (h x : Hstar.Observation.Completion),
+      h.app x = Hstar.Observation.Completion.embed ⊥ →
+        ∀ (t : Hstar.Observation.Completion), g.app t ≤ t → ((f.app h).app x).app t ≤ t
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Horn.zero_schema
+/--
+info: 'Hstar.Observation.Completion.Horn.zero_schema' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Horn.zero_schema
 
 /-! ## Hstar.Oracle.HuffmanCode -/
 
