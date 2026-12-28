@@ -1,4 +1,4 @@
-# Cast insertion for System F
+# System F casts and numerical certificates
 
 System F is the explicitly typed polymorphic lambda calculus. The source
 has type variables, arrows, and universal quantification, and it has
@@ -8,7 +8,11 @@ the combinators S and K, the binary join combinator J, and application.
 The target equality is contextual equality in the concrete observation
 quotient of the untyped calculus.
 
-## Translation
+There are two translations. The cast compiler below proves fixed-point
+properties. The [relational compiler](#numerical-certificates) erases
+type arguments and certifies totality on numeral inputs.
+
+## Cast insertion
 
 A closure is an extensive idempotent function. Its inhabitants are its
 fixed points. Let V be the least-closure operator, so the inhabitants of
@@ -128,10 +132,49 @@ can be an outer section
 General closure, a type-instantiation law, a sound term translation for
 the pair interpretation, and typed readback remain open.
 
+## Numerical certificates
+
+The erased compiler proves that a program from Church numerals to Church
+numerals returns a unique finite numeral on every finite input. All theorem
+names here are in `Hstar.SystemF.Certificate`.
+
+[Certificate.lean](../Hstar/SystemF/Certificate.lean) uses a single
+environment of nested pairs with the newest variable first. The six
+constructors of `Derives` select the head, drop a head, bind a term
+argument, apply two programs in a shared environment, generalize a type
+or specialize a type. The last two leave the program unchanged. The
+theorem `translate` builds this derivation from a typing proof.
+`Derives.sound` interprets each type variable by an arbitrary binary
+relation on behaviors. For the iterator type
+`forall X. (X -> X) -> X -> X`, `natural_iff` identifies the relation
+exactly with pairs of identical Church numerals. The two experiments
+in `orbit` have a common iteration count. Fixing one to Scott successor
+and zero determines that count independently of the other experiment.
+
+[Totality.lean](../Hstar/SystemF/Totality.lean) converts between Church
+and Scott numerals. Let C be the Scott natural cast, P its test, T their
+composition P after C, and H(f) the function sending x to T x (f (C x)).
+The theorem `numeric_iff` says that a pure f preserves Scott numerals
+exactly when H(C after f) = H(f) and H(P after f) = T. The theorem
+`compiled_equations` provides both equalities from a source typing proof.
+`Derives.transfer` permits a certified transformation of numerical maps
+to act on any pure input satisfying the same two equations.
+
+[Representation.lean](../Hstar/SystemF/Representation.lean) proves
+`Converts.sound` for term and type beta conversion under arbitrary
+contexts. If a source function takes each Church numeral to the numeral
+for its specified result by these conversions, `Represents.compile`
+supplies both a derivation and the same graph on Scott numerals.
+This is a representation result about the compiled implementation.
+The comparison with provably total functions of second-order arithmetic
+uses Girard's external representation theorem in
+[Proofs and Types, chapter 15](https://people.mpi-sws.org/~dreyer/tor/papers/girard.pdf#page=129).
+
 ## Review
 
 ```sh
-lake build Hstar.SystemF.Substitution
+lake build Hstar.SystemF.Representation
+for m in Certificate Totality Representation; do lake env leanchecker Hstar.SystemF.$m; done
 lake env leanchecker --fresh Hstar.SystemF.Substitution
 lake env leanchecker --fresh Hstar.SystemF.PairTypes
 lake test
