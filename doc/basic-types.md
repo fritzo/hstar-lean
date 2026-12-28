@@ -108,3 +108,16 @@ for a left observer preserving binary joins. Its generalization
 
 Review with `lake build Hstar.Oracle.Fusion` and
 `lake env leanchecker Hstar.Oracle.Fusion`.
+
+## Finite Scott numeral induction
+
+[NatGuard.lean](../Hstar/Oracle/NatGuard.lean) uses the input test from
+the numerical totality equations to restrict the observation of a program
+to finite Scott numerals. The theorem `natGuard_le` characterizes the
+resulting comparison for arbitrary completed programs. In
+`natGuard_induct`, one step takes the predecessor and the previous
+output. Both step inequalities need only hold on finite numerals.
+The proof applies to function-valued outputs as well.
+
+Review with `lake build Hstar.Oracle.NatGuard` and
+`lake env leanchecker Hstar.Oracle.NatGuard`.

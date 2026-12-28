@@ -60,6 +60,7 @@ import Hstar.Oracle.InductionLimits
 import Hstar.Oracle.InductiveSup
 import Hstar.Oracle.Learning
 import Hstar.Oracle.LimitTest
+import Hstar.Oracle.NatGuard
 import Hstar.Oracle.NormalForm
 import Hstar.Oracle.Observability
 import Hstar.Oracle.OpenFusion
@@ -3209,6 +3210,106 @@ info: 'Hstar.Observation.Completion.LimitTest.test_eq_identity_iff' depends on a
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.LimitTest.test_eq_identity_iff
+
+/-! ## Hstar.Oracle.NatGuard -/
+
+/--
+info: @Hstar.Observation.Completion.natGuard_base : ∀ {a b : Hstar.Observation.Completion},
+  (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app a ≤
+      (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app b →
+    a.app (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)) ≤
+      b.app (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.natGuard_base
+/--
+info: 'Hstar.Observation.Completion.natGuard_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.natGuard_base
+/--
+info: @Hstar.Observation.Completion.natGuard_induct : ∀ {a b s : Hstar.Observation.Completion},
+  a.app (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)) ≤
+      b.app (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)) →
+    (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app
+          (a.comp (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.inr))) ≤
+        (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app
+          (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app s).app a) →
+      (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app
+            (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app s).app b) ≤
+          (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app
+            (b.comp (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.inr))) →
+        (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app a ≤
+          (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app b
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.natGuard_induct
+/--
+info: 'Hstar.Observation.Completion.natGuard_induct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.natGuard_induct
+/--
+info: @Hstar.Observation.Completion.natGuard_le : ∀ {a b : Hstar.Observation.Completion},
+  (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app a ≤
+      (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app b ↔
+    ∀ (n : ℕ),
+      a.app (Hstar.Observation.Completion.embed (Hstar.PartrecCompiler.num n)) ≤
+        b.app (Hstar.Observation.Completion.embed (Hstar.PartrecCompiler.num n))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.natGuard_le
+/--
+info: 'Hstar.Observation.Completion.natGuard_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.natGuard_le
+/--
+info: @Hstar.Observation.Completion.natGuard_map : ∀ {a b : Hstar.Observation.Completion} (f : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app a ≤
+      (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app b →
+    (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app (f.comp a) ≤
+      (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app (f.comp b)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.natGuard_map
+/--
+info: 'Hstar.Observation.Completion.natGuard_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.natGuard_map
+/--
+info: @Hstar.Observation.Completion.natGuard_next : ∀ {a b : Hstar.Observation.Completion},
+  (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app a ≤
+      (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app b →
+    (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app
+        (a.comp (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.inr))) ≤
+      (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app
+        (b.comp (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.inr)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.natGuard_next
+/--
+info: 'Hstar.Observation.Completion.natGuard_next' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.natGuard_next
+/--
+info: @Hstar.Observation.Completion.natGuard_step : ∀ {a b : Hstar.Observation.Completion} (s : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app a ≤
+      (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app b →
+    (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app
+        (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app s).app a) ≤
+      (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app
+        (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app s).app b)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.natGuard_step
+/--
+info: 'Hstar.Observation.Completion.natGuard_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.natGuard_step
 
 /-! ## Hstar.Oracle.NormalForm -/
 
