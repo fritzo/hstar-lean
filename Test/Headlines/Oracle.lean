@@ -18,6 +18,7 @@ import Hstar.Oracle.ChurchGoal
 import Hstar.Oracle.Clash
 import Hstar.Oracle.ClosureOrdinal
 import Hstar.Oracle.CodeIndex
+import Hstar.Oracle.CodeInduction
 import Hstar.Oracle.CodeObstruction
 import Hstar.Oracle.CombinedInduction
 import Hstar.Oracle.Compact
@@ -33,9 +34,11 @@ import Hstar.Oracle.Coupled
 import Hstar.Oracle.CutVerdict
 import Hstar.Oracle.Cuts
 import Hstar.Oracle.Deferred
+import Hstar.Oracle.DomainGuard
 import Hstar.Oracle.EGraph
 import Hstar.Oracle.EffectiveBasis
 import Hstar.Oracle.EffectiveTree
+import Hstar.Oracle.ExplicitMath
 import Hstar.Oracle.ExtensionalCodes
 import Hstar.Oracle.FiniteRange
 import Hstar.Oracle.FirstOrder
@@ -88,6 +91,7 @@ import Hstar.Oracle.Refutation
 import Hstar.Oracle.Representation
 import Hstar.Oracle.Residual
 import Hstar.Oracle.ResidualStage
+import Hstar.Oracle.RestrictedDomain
 import Hstar.Oracle.RestrictedRecursion
 import Hstar.Oracle.Saturation
 import Hstar.Oracle.ScottCode
@@ -946,6 +950,91 @@ info: 'Hstar.Semiset.Index.view_mono' depends on axioms: [propext, Classical.cho
 #guard_msgs in
 #print axioms Hstar.Semiset.Index.view_mono
 
+/-! ## Hstar.Oracle.CodeInduction -/
+
+/--
+info: @Hstar.Observation.Completion.codeGuard_para_induct : ∀ {a b s : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.codeGuard.app a ≤ Hstar.Observation.Completion.codeGuard.app (s.comp a.paraMap) →
+    Hstar.Observation.Completion.codeGuard.app (s.comp b.paraMap) ≤ Hstar.Observation.Completion.codeGuard.app b →
+      Hstar.Observation.Completion.codeGuard.app a ≤ Hstar.Observation.Completion.codeGuard.app b
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.codeGuard_para_induct
+/--
+info: 'Hstar.Observation.Completion.codeGuard_para_induct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.codeGuard_para_induct
+/--
+info: @Hstar.Observation.Completion.codeGuard_struct_induct : ∀ {a b : Hstar.Observation.Completion},
+  a.app (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.QBOT) ≤
+      b.app (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.QBOT) →
+    a.app (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.QTOP) ≤
+        b.app (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.QTOP) →
+      (∀ (i : Fin 3),
+          a.app
+              (Hstar.Observation.Completion.embed (Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode i).inr) ≤
+            b.app
+              (Hstar.Observation.Completion.embed
+                (Hstar.Oracle.BohmSeparation.ikfLiteralBasis.testable.encode i).inr)) →
+        (∀ (l r : Hstar.HuffmanCode.CodeTerm Hstar.Pomagma.CompletedHybridCodes.codeShape),
+            a.app (Hstar.Observation.Completion.embed (Hstar.HuffmanCode.Val.code l)) ≤
+                b.app (Hstar.Observation.Completion.embed (Hstar.HuffmanCode.Val.code l)) →
+              a.app (Hstar.Observation.Completion.embed (Hstar.HuffmanCode.Val.code r)) ≤
+                  b.app (Hstar.Observation.Completion.embed (Hstar.HuffmanCode.Val.code r)) →
+                a.app
+                    (((Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.QJOIN).app
+                          (Hstar.Observation.Completion.embed (Hstar.HuffmanCode.Val.code l))).app
+                      (Hstar.Observation.Completion.embed (Hstar.HuffmanCode.Val.code r))) ≤
+                  b.app
+                    (((Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.QJOIN).app
+                          (Hstar.Observation.Completion.embed (Hstar.HuffmanCode.Val.code l))).app
+                      (Hstar.Observation.Completion.embed (Hstar.HuffmanCode.Val.code r)))) →
+          (∀ (l r : Hstar.HuffmanCode.CodeTerm Hstar.Pomagma.CompletedHybridCodes.codeShape),
+              a.app (Hstar.Observation.Completion.embed (Hstar.HuffmanCode.Val.code l)) ≤
+                  b.app (Hstar.Observation.Completion.embed (Hstar.HuffmanCode.Val.code l)) →
+                a.app (Hstar.Observation.Completion.embed (Hstar.HuffmanCode.Val.code r)) ≤
+                    b.app (Hstar.Observation.Completion.embed (Hstar.HuffmanCode.Val.code r)) →
+                  a.app
+                      (((Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.QAPP).app
+                            (Hstar.Observation.Completion.embed (Hstar.HuffmanCode.Val.code l))).app
+                        (Hstar.Observation.Completion.embed (Hstar.HuffmanCode.Val.code r))) ≤
+                    b.app
+                      (((Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.QAPP).app
+                            (Hstar.Observation.Completion.embed (Hstar.HuffmanCode.Val.code l))).app
+                        (Hstar.Observation.Completion.embed (Hstar.HuffmanCode.Val.code r)))) →
+            Hstar.Observation.Completion.codeGuard.app a ≤ Hstar.Observation.Completion.codeGuard.app b
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.codeGuard_struct_induct
+/--
+info: 'Hstar.Observation.Completion.codeGuard_struct_induct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.codeGuard_struct_induct
+/--
+info: Hstar.Observation.Completion.representsRel_subtermCode : Hstar.Observation.Completion.RepresentsRel
+  Hstar.Observation.Completion.codeBase.toTestable Hstar.Observation.Completion.SubtermCode
+  (Hstar.Observation.Completion.embed Hstar.Observation.Completion.subtermCodeRel)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.representsRel_subtermCode
+/--
+info: 'Hstar.Observation.Completion.representsRel_subtermCode' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.representsRel_subtermCode
+/--
+info: Hstar.Observation.Completion.wf_subtermCode : WellFounded Hstar.Observation.Completion.SubtermCode
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.wf_subtermCode
+/--
+info: 'Hstar.Observation.Completion.wf_subtermCode' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.wf_subtermCode
+
 /-! ## Hstar.Oracle.CodeObstruction -/
 
 /--
@@ -1719,6 +1808,180 @@ info: 'Hstar.Forward.deferred_eventually' depends on axioms: [propext, Classical
 #guard_msgs in
 #print axioms Hstar.Forward.deferred_eventually
 
+/-! ## Hstar.Oracle.DomainGuard -/
+
+/--
+info: @Hstar.Observation.Completion.Classifies.guard_comp_comm : ∀ {α : Type} {T : Hstar.TestingLogic.Testable α}
+  {P₁ P₂ : α → Prop} {d₁ d₂ : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Classifies T P₁ d₁ →
+    Hstar.Observation.Completion.Classifies T P₂ d₂ →
+      (Hstar.Observation.Completion.guardOp T.cast d₁).comp (Hstar.Observation.Completion.guardOp T.cast d₂) =
+        (Hstar.Observation.Completion.guardOp T.cast d₂).comp (Hstar.Observation.Completion.guardOp T.cast d₁)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Classifies.guard_comp_comm
+/--
+info: 'Hstar.Observation.Completion.Classifies.guard_comp_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Classifies.guard_comp_comm
+/--
+info: @Hstar.Observation.Completion.Classifies.guard_comp_eq_and : ∀ {α : Type} {T : Hstar.TestingLogic.Testable α}
+  {P₁ P₂ : α → Prop} {d₁ d₂ : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Classifies T P₁ d₁ →
+    Hstar.Observation.Completion.Classifies T P₂ d₂ →
+      (Hstar.Observation.Completion.guardOp T.cast d₁).comp (Hstar.Observation.Completion.guardOp T.cast d₂) =
+        Hstar.Observation.Completion.guardOp T.cast
+          (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app d₁).app d₂)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Classifies.guard_comp_eq_and
+/--
+info: 'Hstar.Observation.Completion.Classifies.guard_comp_eq_and' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Classifies.guard_comp_eq_and
+/--
+info: @Hstar.Observation.Completion.Classifies.guard_idem : ∀ {α : Type} {T : Hstar.TestingLogic.Testable α} {P : α → Prop}
+  {d : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Classifies T P d →
+    (Hstar.Observation.Completion.guardOp T.cast d).comp (Hstar.Observation.Completion.guardOp T.cast d) =
+      Hstar.Observation.Completion.guardOp T.cast d
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Classifies.guard_idem
+/--
+info: 'Hstar.Observation.Completion.Classifies.guard_idem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Classifies.guard_idem
+/--
+info: @Hstar.Observation.Completion.Classifies.guard_le_iff : ∀ {α : Type} {T : Hstar.TestingLogic.Testable α} {P : α → Prop}
+  {d : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Classifies T P d →
+    ∀ {a b : Hstar.Observation.Completion},
+      (Hstar.Observation.Completion.guardOp T.cast d).app a ≤ (Hstar.Observation.Completion.guardOp T.cast d).app b ↔
+        ∀ (x : α),
+          P x →
+            a.app (Hstar.Observation.Completion.embed (T.encode x)) ≤
+              b.app (Hstar.Observation.Completion.embed (T.encode x))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Classifies.guard_le_iff
+/--
+info: 'Hstar.Observation.Completion.Classifies.guard_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Classifies.guard_le_iff
+/--
+info: Hstar.Observation.Completion.NoGo.no_bool_nwf : ¬∃ W,
+    ∀ (R : ℕ → ℕ → Prop) (r : Hstar.Observation.Completion),
+      Hstar.Observation.Completion.NoGo.RepresentsBool R r →
+        (WellFounded R → W.app r = Hstar.Observation.Completion.embed Hstar.Observation.Behavior.falseSelector) ∧
+          (¬WellFounded R → W.app r = Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.NoGo.no_bool_nwf
+/--
+info: 'Hstar.Observation.Completion.NoGo.no_bool_nwf' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.NoGo.no_bool_nwf
+/--
+info: Hstar.Observation.Completion.NoGo.no_bool_wf : ¬∃ W,
+    ∀ (R : ℕ → ℕ → Prop) (r : Hstar.Observation.Completion),
+      Hstar.Observation.Completion.NoGo.RepresentsBool R r →
+        (WellFounded R → W.app r = Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)) ∧
+          (¬WellFounded R → W.app r = Hstar.Observation.Completion.embed Hstar.Observation.Behavior.falseSelector)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.NoGo.no_bool_wf
+/--
+info: 'Hstar.Observation.Completion.NoGo.no_bool_wf' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.NoGo.no_bool_wf
+/--
+info: Hstar.Observation.Completion.NoGo.no_semi_nwf : ¬∃ W,
+    ∀ (R : ℕ → ℕ → Prop) (r : Hstar.Observation.Completion),
+      Hstar.Observation.Completion.NoGo.RepresentsSemi R r →
+        (¬WellFounded R → W.app r = Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)) ∧
+          (WellFounded R → W.app r = Hstar.Observation.Completion.embed ⊥)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.NoGo.no_semi_nwf
+/--
+info: 'Hstar.Observation.Completion.NoGo.no_semi_nwf' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.NoGo.no_semi_nwf
+/--
+info: Hstar.Observation.Completion.NoGo.no_semi_wf : ¬∃ W,
+    ∀ (R : ℕ → ℕ → Prop) (r : Hstar.Observation.Completion),
+      Hstar.Observation.Completion.NoGo.RepresentsSemi R r →
+        (WellFounded R → W.app r = Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)) ∧
+          (¬WellFounded R → W.app r = Hstar.Observation.Completion.embed ⊥)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.NoGo.no_semi_wf
+/--
+info: 'Hstar.Observation.Completion.NoGo.no_semi_wf' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.NoGo.no_semi_wf
+/--
+info: Hstar.Observation.Completion.cycle_union_counterexample : ∃ f₁ f₂,
+  f₁.Additive ∧
+    f₂.Additive ∧
+      Hstar.Observation.Completion.inductiveSup Set.univ (f₁ ⊔ f₂) <
+          Hstar.Observation.Completion.inductiveSup Set.univ f₁ ⊓
+            Hstar.Observation.Completion.inductiveSup Set.univ f₂ ∧
+        Hstar.Observation.Completion.enumGuard Hstar.Observation.Completion.DiscreteTestable.nat
+            (Hstar.Observation.Completion.inductiveSup Set.univ (f₁ ⊔ f₂)) <
+          (Hstar.Observation.Completion.enumGuard Hstar.Observation.Completion.DiscreteTestable.nat
+                (Hstar.Observation.Completion.inductiveSup Set.univ f₁)).comp
+            (Hstar.Observation.Completion.enumGuard Hstar.Observation.Completion.DiscreteTestable.nat
+              (Hstar.Observation.Completion.inductiveSup Set.univ f₂))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.cycle_union_counterexample
+/--
+info: 'Hstar.Observation.Completion.cycle_union_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.cycle_union_counterexample
+/--
+info: @Hstar.Observation.Completion.enumGuard_acceleration : ∀ {α : Type}
+  (T : Hstar.Observation.Completion.DiscreteTestable α) {f : Hstar.Observation.Completion},
+  f.Additive →
+    Hstar.Observation.Completion.enumGuard T
+        (Hstar.Observation.Completion.inductiveSup Set.univ
+          (f.comp ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app f))) =
+      Hstar.Observation.Completion.enumGuard T (Hstar.Observation.Completion.inductiveSup Set.univ f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.enumGuard_acceleration
+/--
+info: 'Hstar.Observation.Completion.enumGuard_acceleration' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.enumGuard_acceleration
+/--
+info: @Hstar.Observation.Completion.graphToGuard_guardedGraph : ∀ {α : Type}
+  (T : Hstar.Observation.Completion.DiscreteTestable α) (P : α → Prop) (a : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.graphToGuard T
+      (Hstar.Observation.Completion.guardedGraph T.toTestable (Hstar.Observation.Completion.domStates T.toTestable P)
+        a) =
+    (Hstar.Observation.Completion.enumGuard T (Hstar.Observation.Completion.domStates T.toTestable P)).app a
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.graphToGuard_guardedGraph
+/--
+info: 'Hstar.Observation.Completion.graphToGuard_guardedGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.graphToGuard_guardedGraph
+
 /-! ## Hstar.Oracle.EGraph -/
 
 /--
@@ -1857,6 +2120,160 @@ info: 'Hstar.EffectiveHierarchy.Coanalytic.has_computable_accessibility' depends
 -/
 #guard_msgs in
 #print axioms Hstar.EffectiveHierarchy.Coanalytic.has_computable_accessibility
+
+/-! ## Hstar.Oracle.ExplicitMath -/
+
+/--
+info: Hstar.Observation.Completion.brouwerIG_verdicts : Hstar.Observation.Completion.brouwerIG.app
+      (Hstar.Observation.Completion.embed (Hstar.PartrecCompiler.num 2)) =
+    Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ∧
+  Hstar.Observation.Completion.brouwerIG.app (Hstar.Observation.Completion.embed (Hstar.PartrecCompiler.num 4)) =
+    Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.brouwerIG_verdicts
+/--
+info: 'Hstar.Observation.Completion.brouwerIG_verdicts' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.brouwerIG_verdicts
+/--
+info: @Hstar.Observation.Completion.classifies_djoinOn : ∀ {α β : Type} {T₁ : Hstar.TestingLogic.Testable α}
+  {T₂ : Hstar.TestingLogic.Testable β} {P : α → Prop} {Q : α → β → Prop} {d e : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Classifies T₁ P d →
+    (∀ (a : α),
+        P a →
+          Hstar.Observation.Completion.Classifies T₂ (Q a) (e.app (Hstar.Observation.Completion.embed (T₁.encode a)))) →
+      Hstar.Observation.Completion.Classifies (T₁.prod T₂) (fun p => P p.1 ∧ Q p.1 p.2)
+        (Hstar.Observation.Completion.djoinOn T₁ T₂ d e)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.classifies_djoinOn
+/--
+info: 'Hstar.Observation.Completion.classifies_djoinOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.classifies_djoinOn
+/--
+info: @Hstar.Observation.Completion.classifies_djoin_ig : ∀ {α β : Type}
+  {T₁ : Hstar.Observation.Completion.DiscreteTestable α} {T₂ : Hstar.Observation.Completion.DiscreteTestable β}
+  {P : α → Prop} {Q : α → β → Prop} {R : α → β → β → Prop} {d : Hstar.Observation.Completion}
+  {E trans : α → Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Classifies T₁.toTestable P d →
+    (∀ (a : α), P a → Hstar.Observation.Completion.Classifies T₂.toTestable (Q a) (E a)) →
+      (∀ (a : α), P a → Hstar.Observation.Completion.RepresentsTrans T₂.toTestable (R a) (trans a)) →
+        Hstar.Observation.Completion.Classifies (T₁.prod T₂).toTestable
+          (fun p => P p.1 ∧ Hstar.Observation.Completion.AccIn (Q p.1) (R p.1) p.2)
+          (Hstar.Observation.Completion.djoinOn T₁.toTestable T₂.toTestable d
+            (Hstar.Observation.Completion.familyOf T₁ fun a => Hstar.Observation.Completion.igClass T₂ (E a) (trans a)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.classifies_djoin_ig
+/--
+info: 'Hstar.Observation.Completion.classifies_djoin_ig' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.classifies_djoin_ig
+/--
+info: @Hstar.Observation.Completion.classifies_igClass : ∀ {α : Type} {T : Hstar.Observation.Completion.DiscreteTestable α}
+  {P : α → Prop} {R : α → α → Prop} {d trans : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Classifies T.toTestable P d →
+    Hstar.Observation.Completion.RepresentsTrans T.toTestable R trans →
+      Hstar.Observation.Completion.Classifies T.toTestable (Hstar.Observation.Completion.AccIn P R)
+        (Hstar.Observation.Completion.igClass T d trans)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.classifies_igClass
+/--
+info: 'Hstar.Observation.Completion.classifies_igClass' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.classifies_igClass
+/--
+info: @Hstar.Observation.Completion.classifies_igClass_iter : ∀ {α : Type}
+  {T : Hstar.Observation.Completion.DiscreteTestable α} {P : α → Prop} {R₁ R₂ : α → α → Prop}
+  {d trans₁ trans₂ : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Classifies T.toTestable P d →
+    Hstar.Observation.Completion.RepresentsTrans T.toTestable R₁ trans₁ →
+      Hstar.Observation.Completion.RepresentsTrans T.toTestable R₂ trans₂ →
+        Hstar.Observation.Completion.Classifies T.toTestable
+          (Hstar.Observation.Completion.AccIn (Hstar.Observation.Completion.AccIn P R₁) R₂)
+          (Hstar.Observation.Completion.igClass T (Hstar.Observation.Completion.igClass T d trans₁) trans₂)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.classifies_igClass_iter
+/--
+info: 'Hstar.Observation.Completion.classifies_igClass_iter' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.classifies_igClass_iter
+/--
+info: @Hstar.Observation.Completion.classifies_ig_of_djoin_ig : ∀ {α β : Type}
+  {T₁ : Hstar.Observation.Completion.DiscreteTestable α} {T₂ : Hstar.Observation.Completion.DiscreteTestable β}
+  {P : α → Prop} {Q : α → β → Prop} {R : α → β → β → Prop} {Srel : α × β → α × β → Prop}
+  {d transOuter : Hstar.Observation.Completion} {E trans : α → Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Classifies T₁.toTestable P d →
+    (∀ (a : α), P a → Hstar.Observation.Completion.Classifies T₂.toTestable (Q a) (E a)) →
+      (∀ (a : α), P a → Hstar.Observation.Completion.RepresentsTrans T₂.toTestable (R a) (trans a)) →
+        Hstar.Observation.Completion.RepresentsTrans (T₁.prod T₂).toTestable Srel transOuter →
+          Hstar.Observation.Completion.Classifies (T₁.prod T₂).toTestable
+            (Hstar.Observation.Completion.AccIn
+              (fun p => P p.1 ∧ Hstar.Observation.Completion.AccIn (Q p.1) (R p.1) p.2) Srel)
+            (Hstar.Observation.Completion.igClass (T₁.prod T₂)
+              (Hstar.Observation.Completion.djoinOn T₁.toTestable T₂.toTestable d
+                (Hstar.Observation.Completion.familyOf T₁ fun a =>
+                  Hstar.Observation.Completion.igClass T₂ (E a) (trans a)))
+              transOuter)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.classifies_ig_of_djoin_ig
+/--
+info: 'Hstar.Observation.Completion.classifies_ig_of_djoin_ig' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.classifies_ig_of_djoin_ig
+/--
+info: @Hstar.Observation.Completion.igClass_fix_unique : ∀ {α : Type} {T : Hstar.Observation.Completion.DiscreteTestable α}
+  {P : α → Prop} {R : α → α → Prop} {d trans rel s a : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Classifies T.toTestable P d →
+    Hstar.Observation.Completion.RepresentsTrans T.toTestable R trans →
+      Hstar.Observation.Completion.RepresentsRel T.toTestable R rel →
+        (Hstar.Observation.Completion.guardOp T.cast (Hstar.Observation.Completion.igClass T d trans)).app a =
+            (Hstar.Observation.Completion.guardOp T.cast (Hstar.Observation.Completion.igClass T d trans)).app
+              ((Hstar.Observation.Completion.Restricted.op
+                    (Hstar.Observation.Completion.filterRel T.toTestable (d.relIn rel)) s).app
+                ((Hstar.Observation.Completion.guardOp T.cast (Hstar.Observation.Completion.igClass T d trans)).app
+                  a)) →
+          (Hstar.Observation.Completion.guardOp T.cast (Hstar.Observation.Completion.igClass T d trans)).app a =
+            Hstar.Observation.Completion.Restricted.fix
+              (Hstar.Observation.Completion.filterRel T.toTestable (d.relIn rel))
+              ((Hstar.Observation.Completion.guardOp T.cast (Hstar.Observation.Completion.igClass T d trans)).app s)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.igClass_fix_unique
+/--
+info: 'Hstar.Observation.Completion.igClass_fix_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.igClass_fix_unique
+/--
+info: @Hstar.Observation.Completion.igClass_induct : ∀ {α : Type} {T : Hstar.Observation.Completion.DiscreteTestable α}
+  {P Q : α → Prop} {R : α → α → Prop} {d trans c : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Classifies T.toTestable P d →
+    Hstar.Observation.Completion.RepresentsTrans T.toTestable R trans →
+      Hstar.Observation.Completion.Classifies T.toTestable Q c →
+        (∀ (x : α), P x → (∀ (y : α), P y → R y x → Q y) → Q x) →
+          Hstar.Observation.Completion.igClass T d trans ≤ c ∧
+            Hstar.Observation.Completion.guardOp T.cast (Hstar.Observation.Completion.igClass T d trans) ≤
+              Hstar.Observation.Completion.guardOp T.cast c
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.igClass_induct
+/--
+info: 'Hstar.Observation.Completion.igClass_induct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.igClass_induct
 
 /-! ## Hstar.Oracle.ExtensionalCodes -/
 
@@ -5137,6 +5554,177 @@ info: 'Hstar.Observation.Completion.ResidualStage.full' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.ResidualStage.full
+
+/-! ## Hstar.Oracle.RestrictedDomain -/
+
+/--
+info: Hstar.Observation.Completion.ackFix_total : ∀ (m n : ℕ),
+  Hstar.Observation.Completion.ackFix.app
+      (Hstar.Observation.Completion.embed
+        (Hstar.Algebra.pair (Hstar.PartrecCompiler.num m) (Hstar.PartrecCompiler.num n))) =
+    Hstar.Observation.Completion.embed (Hstar.PartrecCompiler.num (Hstar.Observation.Completion.ackNat m n))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ackFix_total
+/--
+info: 'Hstar.Observation.Completion.ackFix_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ackFix_total
+/--
+info: @Hstar.Observation.Completion.ackFix_unique : ∀ {a : Hstar.Observation.Completion},
+  (Hstar.Observation.Completion.guardOp (Hstar.TestingLogic.Testable.nat.prod Hstar.TestingLogic.Testable.nat).cast
+            (Hstar.Observation.Completion.embed
+              (Hstar.TestingLogic.Testable.nat.prod Hstar.TestingLogic.Testable.nat).testOn)).app
+        a =
+      (Hstar.Observation.Completion.guardOp (Hstar.TestingLogic.Testable.nat.prod Hstar.TestingLogic.Testable.nat).cast
+            (Hstar.Observation.Completion.embed
+              (Hstar.TestingLogic.Testable.nat.prod Hstar.TestingLogic.Testable.nat).testOn)).app
+        ((Hstar.Observation.Completion.Restricted.op Hstar.Observation.Completion.natLexFilter
+              (Hstar.Observation.Completion.embed Hstar.Observation.Completion.ackStep)).app
+          ((Hstar.Observation.Completion.guardOp
+                (Hstar.TestingLogic.Testable.nat.prod Hstar.TestingLogic.Testable.nat).cast
+                (Hstar.Observation.Completion.embed
+                  (Hstar.TestingLogic.Testable.nat.prod Hstar.TestingLogic.Testable.nat).testOn)).app
+            a)) →
+    (Hstar.Observation.Completion.guardOp (Hstar.TestingLogic.Testable.nat.prod Hstar.TestingLogic.Testable.nat).cast
+            (Hstar.Observation.Completion.embed
+              (Hstar.TestingLogic.Testable.nat.prod Hstar.TestingLogic.Testable.nat).testOn)).app
+        a =
+      Hstar.Observation.Completion.ackFix
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ackFix_unique
+/--
+info: 'Hstar.Observation.Completion.ackFix_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ackFix_unique
+/--
+info: @Hstar.Observation.Completion.guard_Y_le : ∀ {h F b : Hstar.Observation.Completion},
+  h.comp F ≤ h.comp (F.comp h) →
+    h.app (F.app (h.app b)) ≤ h.app b →
+      h.app ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app F) ≤ h.app b
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.guard_Y_le
+/--
+info: 'Hstar.Observation.Completion.guard_Y_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.guard_Y_le
+/--
+info: @Hstar.Observation.Completion.guard_fix_fusion_eq : ∀ {α : Type} {T : Hstar.TestingLogic.Testable α} {P : α → Prop}
+  {Rel : α → α → Prop} {d rel s s' h : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Classifies T P d →
+    Hstar.Observation.Completion.RepresentsRel T Rel rel →
+      (∀ (x : α), P x → Acc Rel x) →
+        (∀ (x y : α), P x → Rel y x → P y) →
+          h.app (Hstar.Observation.Completion.embed ⊥) = Hstar.Observation.Completion.embed ⊥ →
+            h.app (Hstar.Observation.Completion.embed TOP) = Hstar.Observation.Completion.embed TOP →
+              (Hstar.Observation.Completion.guardOp T.cast d).comp
+                    ((Hstar.Observation.Completion.Restricted.op (Hstar.Observation.Completion.filterRel T rel) s').comp
+                      (Hstar.Observation.Completion.guardOp T.cast d)) =
+                  (Hstar.Observation.Completion.guardOp T.cast d).comp
+                    (Hstar.Observation.Completion.Restricted.op (Hstar.Observation.Completion.filterRel T rel) s') →
+                (∀ (x : α) (t : Hstar.Observation.Completion),
+                    P x →
+                      h.app ((s.app (Hstar.Observation.Completion.embed (T.encode x))).app t) =
+                        (s'.app (Hstar.Observation.Completion.embed (T.encode x))).app (h.comp t)) →
+                  (Hstar.Observation.Completion.guardOp T.cast d).app
+                      (h.comp
+                        (Hstar.Observation.Completion.Restricted.fix (Hstar.Observation.Completion.filterRel T rel)
+                          ((Hstar.Observation.Completion.guardOp T.cast d).app s))) =
+                    Hstar.Observation.Completion.Restricted.fix (Hstar.Observation.Completion.filterRel T rel)
+                      ((Hstar.Observation.Completion.guardOp T.cast d).app s')
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.guard_fix_fusion_eq
+/--
+info: 'Hstar.Observation.Completion.guard_fix_fusion_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.guard_fix_fusion_eq
+/--
+info: @Hstar.Observation.Completion.guard_fix_unique : ∀ {α : Type} {T : Hstar.TestingLogic.Testable α} {P : α → Prop}
+  {Rel : α → α → Prop} {d rel s a : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Classifies T P d →
+    Hstar.Observation.Completion.RepresentsRel T Rel rel →
+      (∀ (x : α), P x → Acc Rel x) →
+        (Hstar.Observation.Completion.guardOp T.cast d).app a =
+            (Hstar.Observation.Completion.guardOp T.cast d).app
+              ((Hstar.Observation.Completion.Restricted.op (Hstar.Observation.Completion.filterRel T rel) s).app
+                ((Hstar.Observation.Completion.guardOp T.cast d).app a)) →
+          (Hstar.Observation.Completion.guardOp T.cast d).app a =
+            Hstar.Observation.Completion.Restricted.fix (Hstar.Observation.Completion.filterRel T rel)
+              ((Hstar.Observation.Completion.guardOp T.cast d).app s)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.guard_fix_unique
+/--
+info: 'Hstar.Observation.Completion.guard_fix_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.guard_fix_unique
+/--
+info: @Hstar.Observation.Completion.natGuard_induct_from_wfix : ∀ {a b s : Hstar.Observation.Completion},
+  a.app (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)) ≤
+      b.app (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)) →
+    (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app
+          (a.comp (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.inr))) ≤
+        (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app
+          (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app s).app a) →
+      (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app
+            (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app s).app b) ≤
+          (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app
+            (b.comp (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.inr))) →
+        (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app a ≤
+          (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app b
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.natGuard_induct_from_wfix
+/--
+info: 'Hstar.Observation.Completion.natGuard_induct_from_wfix' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.natGuard_induct_from_wfix
+/--
+info: @Hstar.Observation.Completion.observer_commute_table : ∀ {h r a : Hstar.Observation.Completion}
+  {x : Hstar.Observation.Behavior},
+  h.app (Hstar.Observation.Completion.embed ⊥) = Hstar.Observation.Completion.embed ⊥ →
+    h.app (Hstar.Observation.Completion.embed TOP) = Hstar.Observation.Completion.embed TOP →
+      (∀ (y : Hstar.Observation.Behavior),
+          (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.rawSemi).app
+              ((r.app (Hstar.Observation.Completion.embed y)).app (Hstar.Observation.Completion.embed x)) =
+            (r.app (Hstar.Observation.Completion.embed y)).app (Hstar.Observation.Completion.embed x)) →
+        h.comp (Hstar.Observation.Completion.Restricted.table r a (Hstar.Observation.Completion.embed x)) =
+          Hstar.Observation.Completion.Restricted.table r (h.comp a) (Hstar.Observation.Completion.embed x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.observer_commute_table
+/--
+info: 'Hstar.Observation.Completion.observer_commute_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.observer_commute_table
+/--
+info: @Hstar.Observation.Completion.wellFounded_guard_edge : ∀ {α : Type} {T : Hstar.TestingLogic.Testable α} {P : α → Prop}
+  {Rel : α → α → Prop} {d rel : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Classifies T P d →
+    Hstar.Observation.Completion.RepresentsRel T Rel rel →
+      (∀ (a : α), P a → Acc Rel a) →
+        ∀ (s : Hstar.Observation.Completion),
+          WellFounded
+            (Hstar.Observation.Completion.Restricted.Edge (Hstar.Observation.Completion.filterRel T rel)
+              ((Hstar.Observation.Completion.guardOp T.cast d).app s))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.wellFounded_guard_edge
+/--
+info: 'Hstar.Observation.Completion.wellFounded_guard_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.wellFounded_guard_edge
 
 /-! ## Hstar.Oracle.RestrictedRecursion -/
 
