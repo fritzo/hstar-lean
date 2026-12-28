@@ -41,6 +41,7 @@ import Hstar.Oracle.FirstOrder
 import Hstar.Oracle.FixedPointTest
 import Hstar.Oracle.ForallExists
 import Hstar.Oracle.ForwardLearning
+import Hstar.Oracle.Fusion
 import Hstar.Oracle.Game
 import Hstar.Oracle.GameRules
 import Hstar.Oracle.GameStage
@@ -2114,6 +2115,96 @@ info: 'Hstar.Semiset.Index.fair_limit' depends on axioms: [propext, Classical.ch
 -/
 #guard_msgs in
 #print axioms Hstar.Semiset.Index.fair_limit
+
+/-! ## Hstar.Oracle.Fusion -/
+
+/--
+info: @Hstar.Observation.Behavior.maaybe_elim : ∀ {t f g : Hstar.Observation.Behavior},
+  (∀ (x : Hstar.Observation.Behavior), x ≤ t.app x) →
+    (∀ (x : Hstar.Observation.Behavior), t.app (t.app x) = t.app x) →
+      Hstar.Observation.Behavior.rawMaaybe ≤ t →
+        f.PreservesJoin →
+          f.app ⊥ ≤ g.app ⊥ →
+            f.app TOP ≤ g.app TOP →
+              f.app (t.app (Hstar.Algebra.denote Hstar.Term.k)) ≤ g.app (t.app (Hstar.Algebra.denote Hstar.Term.k)) →
+                Hstar.Algebra.comp f (Hstar.Algebra.comp t (Hstar.Algebra.denote Hstar.Term.inr)) ≤
+                    Hstar.Algebra.comp g (Hstar.Algebra.comp t (Hstar.Algebra.denote Hstar.Term.inr)) →
+                  Hstar.Algebra.comp f t ≤ Hstar.Algebra.comp g t
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.maaybe_elim
+/--
+info: 'Hstar.Observation.Behavior.maaybe_elim' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.maaybe_elim
+/--
+info: @Hstar.Observation.Behavior.nuum_elim : ∀ {f g : Hstar.Observation.Behavior},
+  f.PreservesJoin →
+    f.app ⊥ ≤ g.app ⊥ →
+      f.app TOP ≤ g.app TOP →
+        f.app (Hstar.Algebra.denote Hstar.Term.k) ≤ g.app (Hstar.Algebra.denote Hstar.Term.k) →
+          Hstar.Algebra.comp f
+                (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.inr) Hstar.Observation.Behavior.nuumCast) ≤
+              Hstar.Algebra.comp g
+                (Hstar.Algebra.comp (Hstar.Algebra.denote Hstar.Term.inr) Hstar.Observation.Behavior.nuumCast) →
+            Hstar.Algebra.comp f Hstar.Observation.Behavior.nuumCast ≤
+              Hstar.Algebra.comp g Hstar.Observation.Behavior.nuumCast
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.nuum_elim
+/--
+info: 'Hstar.Observation.Behavior.nuum_elim' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.nuum_elim
+/--
+info: Hstar.Observation.Behavior.nuum_mixed_counterexample : ∃ f g,
+  f.app ⊥ = g.app ⊥ ∧
+    f.app (Hstar.Algebra.denote Hstar.Term.k) = g.app (Hstar.Algebra.denote Hstar.Term.k) ∧
+      f.app TOP = g.app TOP ∧
+        Hstar.Algebra.comp f (Hstar.Algebra.denote Hstar.Term.inr) =
+            Hstar.Algebra.comp g (Hstar.Algebra.denote Hstar.Term.inr) ∧
+          Hstar.Algebra.comp f Hstar.Observation.Behavior.numSucc =
+              Hstar.Algebra.comp g Hstar.Observation.Behavior.numSucc ∧
+            ¬Hstar.Algebra.comp f Hstar.Observation.Behavior.nuumCast ≤
+                Hstar.Algebra.comp g Hstar.Observation.Behavior.nuumCast
+-/
+#guard_msgs in
+#check @Hstar.Observation.Behavior.nuum_mixed_counterexample
+/--
+info: 'Hstar.Observation.Behavior.nuum_mixed_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Behavior.nuum_mixed_counterexample
+/--
+info: @Hstar.Observation.Completion.fusion_lower : ∀ {a f g : Hstar.Observation.Completion},
+  g.comp a ≤ a.comp f →
+    ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app g).app
+        (a.app (Hstar.Observation.Completion.embed ⊥)) ≤
+      a.app ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.fusion_lower
+/--
+info: 'Hstar.Observation.Completion.fusion_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.fusion_lower
+/--
+info: @Hstar.Observation.Completion.fusion_upper : ∀ {a f g : Hstar.Observation.Completion},
+  a.comp f ≤ g.comp a →
+    a.app ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app f) ≤
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app g).app
+        (a.app (Hstar.Observation.Completion.embed ⊥))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.fusion_upper
+/--
+info: 'Hstar.Observation.Completion.fusion_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.fusion_upper
 
 /-! ## Hstar.Oracle.Game -/
 

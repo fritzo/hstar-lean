@@ -87,3 +87,24 @@ valid data; PROD raises BOT to PAIR BOT BOT. Preserve those distinctions in
 future generalizations. Equality remains contextual H* equality of definable
 behaviors. For application on the union completion and the scope of the
 model comparison, see [completed observations](completed-observations.md).
+
+## Comparing recursive observations
+
+[Fusion.lean](../Hstar/Oracle/Fusion.lean) separates induction from
+constructor elimination. For a completed observation a, transition f and
+observed transition g, the inequality a after f <= g after a implies
+a(Y f) <= V g (a BOT). Here Y takes the least fixed point and V g takes
+the least g-closed upper bound of its argument. Reversing the premise
+reverses the conclusion. The two results are `fusion_upper` and
+`fusion_lower`. Using the same g for two observations reduces their
+comparison to a comparison at BOT and two one-step inequalities.
+
+For pure observations the raw numeral cast NUUM admits mixtures of zero
+and successor. The theorem `nuum_mixed_counterexample` separates two
+observers on such a mixture despite agreement on each individual
+constructor. The theorem `nuum_elim` recovers constructor elimination
+for a left observer preserving binary joins. Its generalization
+`maaybe_elim` applies to every closure above the raw optional cast.
+
+Review with `lake build Hstar.Oracle.Fusion` and
+`lake env leanchecker Hstar.Oracle.Fusion`.
