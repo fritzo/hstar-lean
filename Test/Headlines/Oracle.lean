@@ -52,6 +52,8 @@ import Hstar.Oracle.GuardedExport
 import Hstar.Oracle.HuffmanCode
 import Hstar.Oracle.HybridQLess
 import Hstar.Oracle.HyperarithmeticalSupport
+import Hstar.Oracle.Induction
+import Hstar.Oracle.InductionLimits
 import Hstar.Oracle.InductiveSup
 import Hstar.Oracle.Learning
 import Hstar.Oracle.LimitTest
@@ -2643,6 +2645,112 @@ info: 'Hstar.QLess.tableIndex_not_hyperarithmetical' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms Hstar.QLess.tableIndex_not_hyperarithmetical
+
+/-! ## Hstar.Oracle.Induction -/
+
+/--
+info: @Hstar.Observation.Completion.Additive.acceleration : ∀ {f : Hstar.Observation.Completion},
+  f.Additive →
+    Hstar.Observation.Completion.inductiveSup Set.univ
+        (f.comp ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app f)) =
+      Hstar.Observation.Completion.inductiveSup Set.univ f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Additive.acceleration
+/--
+info: 'Hstar.Observation.Completion.Additive.acceleration' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Additive.acceleration
+/--
+info: @Hstar.Observation.Completion.Additive.simulation : ∀ {f g f' g' h k : Hstar.Observation.Completion},
+  h.Additive → f'.comp h ≤ k.comp f → k.comp g ≤ g'.comp h → h.app (f.covariantSup g) ≤ f'.covariantSup g'
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Additive.simulation
+/--
+info: 'Hstar.Observation.Completion.Additive.simulation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Additive.simulation
+/--
+info: @Hstar.Observation.Completion.Additive.simulation_closure : ∀ {f g h : Hstar.Observation.Completion},
+  f.Additive →
+    h.Additive →
+      g.comp h ≤
+          h.comp (f.comp ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app f)) →
+        h.app (Hstar.Observation.Completion.inductiveSup Set.univ f) ≤
+          Hstar.Observation.Completion.inductiveSup Set.univ g
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Additive.simulation_closure
+/--
+info: 'Hstar.Observation.Completion.Additive.simulation_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Additive.simulation_closure
+/--
+info: @Hstar.Observation.Completion.Additive.test_iff : ∀ {f : Hstar.Observation.Completion},
+  f.Additive →
+    ∀ (g x : Hstar.Observation.Completion),
+      x ≤ f.covariantSup g ↔
+        ∀ (k : Hstar.Observation.Completion),
+          k.Additive → k.comp g ≤ k.comp f → k.app (f.app x) = Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Additive.test_iff
+/--
+info: 'Hstar.Observation.Completion.Additive.test_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Additive.test_iff
+/--
+info: Hstar.Observation.Completion.covariantSup_horn_iff : ∀ (f g w : Hstar.Observation.Completion),
+  w = f.covariantSup g ↔
+    (∀ (y : Hstar.Observation.Completion), f.app y ≤ g.app w → y ≤ w) ∧
+      ∀ (h k : Hstar.Observation.Completion),
+        h.Additive → h ≤ k.comp f → k.comp g ≤ h → h.app w = Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.covariantSup_horn_iff
+/--
+info: 'Hstar.Observation.Completion.covariantSup_horn_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.covariantSup_horn_iff
+/--
+info: Hstar.Observation.Completion.inductiveSup_test_iff : ∀ (f x : Hstar.Observation.Completion),
+  x ≤ Hstar.Observation.Completion.inductiveSup Set.univ f ↔
+    ∀ (h : Hstar.Observation.Completion), h.Additive → h ≤ h.comp f → h.app x = Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.inductiveSup_test_iff
+/--
+info: 'Hstar.Observation.Completion.inductiveSup_test_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.inductiveSup_test_iff
+
+/-! ## Hstar.Oracle.InductionLimits -/
+
+/--
+info: Hstar.Observation.Completion.Reach.pure_tests_incomplete : ∃ f x,
+  (Hstar.Observation.Completion.embed f).Additive ∧
+    ¬Hstar.Observation.Completion.embed x ≤
+          Hstar.Observation.Completion.inductiveSup Set.univ (Hstar.Observation.Completion.embed f) ∧
+      ∀ (h : Hstar.Observation.Behavior),
+        (Hstar.Observation.Completion.embed h).Additive →
+          Hstar.Observation.Completion.embed h ≤
+              (Hstar.Observation.Completion.embed h).comp (Hstar.Observation.Completion.embed f) →
+            h.app x = ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reach.pure_tests_incomplete
+/--
+info: 'Hstar.Observation.Completion.Reach.pure_tests_incomplete' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reach.pure_tests_incomplete
 
 /-! ## Hstar.Oracle.InductiveSup -/
 

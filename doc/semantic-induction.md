@@ -41,6 +41,94 @@ it suffices to check pure y. A positive experiment succeeds at W iff it
 succeeds at every closed bound. `Decides.hyper` applies the two selector
 observations to any total Boolean implementation.
 
+## Two Horn clauses determine the least solution
+
+For fixed completed F and G, two rules uniquely specify W = covariantSup F G
+inside the completion. Write `<=` for observation order, juxtaposition for
+application, and `o` for composition. Here additive means preserving both
+BOT (the empty join) and binary joins. All variables range over the completion.
+
+```text
+F y <= G W          additive h    h <= k o F    k o G <= h
+----------          --------------------------------------
+  y <= W                            h W = BOT
+```
+
+The first rule gives closure. The second gives leastness by excluding
+persistent failures. Neither F nor G needs to be additive. See
+[`covariantSup_horn_iff`](../Hstar/Oracle/Induction.lean).
+
+**Soundness.** The kernel of h consists of the values it sends to BOT.
+By `Additive.adjunction` it has a greatest member z. If F y <= G z,
+then h y <= k (F y) <= k (G z) <= h z = BOT. Thus y <= z, so z is
+closed under the first rule. The least solution lies below z.
+
+**Completeness.** Each completed bound b has an additive test
+`annihilator b` which returns BOT on inputs below b and TOP elsewhere.
+A missing trace supplies a finite argument stack that separates the input
+from b. Apply the stack, then DIV (which sends every nonbottom result to
+TOP). Joining all tests that vanish on b gives the desired test. For the
+true least solution u take h = annihilator u and k = annihilator (G u).
+Closure of u gives h <= k o F, and monotonicity gives k o G <= h.
+The second rule now forces W <= u. The construction of the tests is
+external and depends contravariantly on the bound.
+
+**One-variable versions.** For G = I (identity) the second rule reduces to
+
+```text
+additive h    h <= h o F
+------------------------
+        h W = BOT
+```
+
+This is `inductiveSup_test_iff`. For instance, at F = I every W satisfies
+the first clause, while h = I forces W = BOT. More generally if F is
+additive, `Additive.test_iff` allows arbitrary G and the second clause
+can instead use just k. From additivity of k and k o G <= k o F infer
+k (F W) = BOT.
+
+**Limit of pure tests.** [`Reach.pure_tests_incomplete`](../Hstar/Oracle/InductionLimits.lean)
+exhibits a pure additive F and a boxed numeral outside its accessible part
+on which every qualifying pure h returns BOT. A pure h that detects a
+node would detect some child of each detected node. Existence of a pure
+program detecting the node and satisfying this persistence condition is
+arithmetical. If it held at every inaccessible node of the universal
+recursive graph, accessibility there would be arithmetical too.
+Consequently, quantification over the completion matters even on pure inputs.
+
+## Transport and acceleration
+
+Local inequalities can transfer a whole induction proof. Write W(F,G)
+for covariantSup F G. To transport conclusions by an additive h and
+premises by an arbitrary k, [`Additive.simulation`](../Hstar/Oracle/Induction.lean)
+uses two comparisons.
+
+```text
+F' o h <= k o F     k o G <= G' o h
+-----------------------------------
+       h W(F,G) <= W(F',G')
+```
+
+Composing any two tests for the target with h and k gives tests for the
+source. This proves transport without unfolding either induction.
+
+For G = I abbreviate W(F,I) to W(F). Write V F for the least closure
+under F. When F is additive, F o V F collects all positive finite
+iterations. By `Additive.acceleration`, W(F o V F) = W(F). Dropping the
+leading F would allow zero steps and force the accessible part to BOT.
+By `Additive.simulation_closure`, for fixed additive F and fixed F' the
+following rule has just one variable h.
+
+```text
+additive h    F' o h <= h o F o V F
+-----------------------------------
+           h W(F) <= W(F')
+```
+
+A single target step may therefore correspond to paths of varying positive
+length in the source. The result concerns accessibility, with no assertion
+that ordinal ranks or execution costs agree.
+
 ## Binding a semiset
 
 [Bind](../Hstar/Oracle/Bind.lean) takes F y = BOOX y r. The following
@@ -166,7 +254,7 @@ family remains open. No saturation or order-decision benchmark is implied.
 ```sh
 lake test
 export LEAN_NUM_THREADS=4
-for m in FixedPointTest CutVerdict BindStrength AllNumExact Representation EffectiveBasis Callback Clash ReachStage; do
+for m in Induction InductionLimits FixedPointTest CutVerdict BindStrength AllNumExact Representation EffectiveBasis Callback Clash ReachStage; do
   lake env leanchecker --fresh Hstar.Oracle.$m || exit 1
 done
 ```
