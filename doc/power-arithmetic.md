@@ -84,9 +84,9 @@ the earlier `PosInd.lfpClass` (`least_section`).
 
 The set quantifier still ranges over subsets externally. No enumeration of
 all subsets, internal combinator for set quantification, or compilation to
-untyped forward rules follows from this interpretation. A useful next test
-is whether the naming and specialization laws admit a small representation
-with explicit substitution and shared contexts.
+untyped forward rules follows from this interpretation.
+[Bounds and closures](bounds-and-closures.md) gives a partial elimination
+of intersections using the existing combinators A and V.
 
 ## Verification
 
