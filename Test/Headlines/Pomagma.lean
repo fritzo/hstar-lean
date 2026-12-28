@@ -18,6 +18,7 @@ import Hstar.Pomagma.IntersectionPass
 import Hstar.Pomagma.IntersectionPower
 import Hstar.Pomagma.ObservationBounds
 import Hstar.Pomagma.Oracle
+import Hstar.Pomagma.Reflection
 import Hstar.Pomagma.Rules
 import Hstar.Pomagma.SampleCriterion
 import Hstar.Pomagma.SamplingOrder
@@ -1885,6 +1886,148 @@ info: 'Hstar.PomagmaOracle.rule_w_top' depends on axioms: [propext, Classical.ch
 -/
 #guard_msgs in
 #print axioms Hstar.PomagmaOracle.rule_w_top
+
+/-! ## Hstar.Pomagma.Reflection -/
+
+/--
+info: @Hstar.Pomagma.Reflection.claims_iff : ∀ {ι : Type} (b x : ι → Hstar.Observation.Completion),
+  (∀ (i : ι), Hstar.Pomagma.CompletedHybridCodes.IsCode (b i)) →
+    (⨆ i, (b i).pair (x i) ≤
+        (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.ENUMCODE).app
+          (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app
+                (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.pair))).app
+            (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.EVAL)) ↔
+      (⨆ i, (b i).pair (x i)).app Hstar.Pomagma.CompletedAnnihilator.QANN = Hstar.Observation.Completion.embed ⊥)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Reflection.claims_iff
+/--
+info: 'Hstar.Pomagma.Reflection.claims_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Reflection.claims_iff
+/--
+info: Hstar.Pomagma.Reflection.free_graph : Hstar.Observation.Completion.embed
+    (Hstar.Pomagma.Reflection.graph Hstar.PlotkinFlat.each Hstar.Quoting.EVAL) =
+  ⨆ t,
+    (Hstar.Observation.Completion.embed (Hstar.PlotkinFlat.quote t)).pair
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote t))
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Reflection.free_graph
+/--
+info: 'Hstar.Pomagma.Reflection.free_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Reflection.free_graph
+/--
+info: Hstar.Pomagma.Reflection.free_row_iff : ∀ (b : Hstar.Term) (x : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.embed (Hstar.PlotkinFlat.quote b)).pair x ≤
+      Hstar.Observation.Completion.embed (Hstar.Pomagma.Reflection.graph Hstar.PlotkinFlat.each Hstar.Quoting.EVAL) ↔
+    x ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote b)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Reflection.free_row_iff
+/--
+info: 'Hstar.Pomagma.Reflection.free_row_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Reflection.free_row_iff
+/--
+info: Hstar.Pomagma.Reflection.graph_qann : ((Hstar.Observation.Completion.embed
+            Hstar.Pomagma.CompletedHybridCodes.ENUMCODE).app
+        (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app
+              (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.pair))).app
+          (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.EVAL))).app
+    Hstar.Pomagma.CompletedAnnihilator.QANN =
+  Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Reflection.graph_qann
+/--
+info: 'Hstar.Pomagma.Reflection.graph_qann' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Reflection.graph_qann
+/--
+info: @Hstar.Pomagma.Reflection.hybrid_reflect_claim : ∀ {p b x check : Hstar.Observation.Completion},
+  Hstar.Pomagma.CompletedHybridCodes.IsCode p →
+    Hstar.Pomagma.CompletedHybridCodes.IsCode b →
+      (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.ENUMCODE).app check ≤
+          (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.ENUMCODE).app
+            (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app
+                  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.pair))).app
+              (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.EVAL)) →
+        b.pair x ≤ check.app p → x ≤ (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.EVAL).app b
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Reflection.hybrid_reflect_claim
+/--
+info: 'Hstar.Pomagma.Reflection.hybrid_reflect_claim' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Reflection.hybrid_reflect_claim
+/--
+info: @Hstar.Pomagma.Reflection.hybrid_row_iff : ∀ {b : Hstar.Observation.Completion},
+  Hstar.Pomagma.CompletedHybridCodes.IsCode b →
+    ∀ (x f : Hstar.Observation.Completion),
+      b.pair x ≤
+          (Hstar.Observation.Completion.embed Hstar.Pomagma.CompletedHybridCodes.ENUMCODE).app
+            (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app
+                  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.pair))).app
+              f) ↔
+        x ≤ f.app b
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Reflection.hybrid_row_iff
+/--
+info: 'Hstar.Pomagma.Reflection.hybrid_row_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Reflection.hybrid_row_iff
+/--
+info: @Hstar.Pomagma.Reflection.local_sound : ∀ {out gen step g : Hstar.Observation.Completion},
+  out.app (Hstar.Observation.Completion.embed ⊥) ≤ g →
+    out.comp gen ≤ step.comp out →
+      step.app g ≤ g →
+        out.app ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app gen) ≤ g
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Reflection.local_sound
+/--
+info: 'Hstar.Pomagma.Reflection.local_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Reflection.local_sound
+/--
+info: @Hstar.Pomagma.Reflection.reflect_claim : ∀ {check : Hstar.Observation.Behavior} {p b : Hstar.Term}
+  {x : Hstar.Observation.Completion},
+  Hstar.PlotkinFlat.each.app check ≤ Hstar.Pomagma.Reflection.graph Hstar.PlotkinFlat.each Hstar.Quoting.EVAL →
+    (Hstar.Observation.Completion.embed (Hstar.PlotkinFlat.quote b)).pair x ≤
+        Hstar.Observation.Completion.embed (check.app (Hstar.PlotkinFlat.quote p)) →
+      x ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote b)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Reflection.reflect_claim
+/--
+info: 'Hstar.Pomagma.Reflection.reflect_claim' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Reflection.reflect_claim
+/--
+info: Hstar.Pomagma.Reflection.sound_iff : ∀ (check : Hstar.Observation.Behavior),
+  Hstar.PlotkinFlat.each.app check ≤ Hstar.Pomagma.Reflection.graph Hstar.PlotkinFlat.each Hstar.Quoting.EVAL ↔
+    ∀ (p : Hstar.Term),
+      Hstar.Observation.Completion.embed (check.app (Hstar.PlotkinFlat.quote p)) ≤
+        Hstar.Observation.Completion.embed (Hstar.Pomagma.Reflection.graph Hstar.PlotkinFlat.each Hstar.Quoting.EVAL)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Reflection.sound_iff
+/--
+info: 'Hstar.Pomagma.Reflection.sound_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Reflection.sound_iff
 
 /-! ## Hstar.Pomagma.Rules -/
 

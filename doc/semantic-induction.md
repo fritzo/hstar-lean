@@ -207,6 +207,31 @@ greatest certificate for this transition has no closed comparison program.
 This leaves open whether different closed certificates can collectively
 cover those failures.
 
+## Reflecting a family of claims
+
+[Reflection](../Hstar/Pomagma/Reflection.lean) gives a pure upper bound
+for sound claims. A claim pairs a canonical code b with a proposed
+lower bound x for its evaluation. Let G be the join of the pairs
+(b, EVAL b) over canonical codes. Then
+
+```text
+PAIR b x <= G   iff   x <= EVAL b.
+```
+
+Apply both sides to the equality test for b. A Church pair passes both
+fields to this test, so it returns x on the left and EVAL b on the
+right. All other rows contribute BOT. The reverse implication follows
+by monotonicity. The theorem `free_row_iff` uses free syntax and
+`hybrid_row_iff` permits any function on the structural alphabet.
+
+For any join D of canonical claims, `claims_iff` identifies D <= G
+with D QANN = BOT. The forward direction uses `graph_qann` and holds
+for arbitrary D. For a checker taking a proof code to a claim,
+`hybrid_reflect_claim` recovers an individual inequality from one
+successful check and a bound on all outputs. The bound is a hypothesis.
+The theorem `local_sound` gives sufficient conditions to prove such a
+bound by induction even when the generator retains auxiliary state.
+
 ## Transport and acceleration
 
 Local inequalities can transfer a whole induction proof. Write W(F,G)
@@ -364,6 +389,7 @@ family remains open. No saturation or order-decision benchmark is implied.
 
 ```sh
 lake test
+lake env leanchecker Hstar.Pomagma.Reflection
 export LEAN_NUM_THREADS=4
 for m in Induction InductionLimits FixedPointTest CutVerdict BindStrength AllNumExact Representation EffectiveBasis Callback Clash ReachStage; do
   lake env leanchecker --fresh Hstar.Oracle.$m || exit 1
