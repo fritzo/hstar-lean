@@ -197,11 +197,43 @@ give bounds and equalities involving the enumeration of boxed Church
 numerals. These are local soundness proofs. The source translation above
 still targets the scoped calculus.
 
+## Arithmetic with full comprehension
+
+[Arithmetic.lean](../Hstar/Pomagma/Arithmetic.lean) reuses the stack
+operations for a classical proof system. It interprets expressions as
+triples of a natural number, a set of natural numbers and a proposition.
+The predicate `Form` requires a uniform interpretation on every stack
+representing the same environment. The predicate `Valid` requires truth
+on every valid stack. The theorem `Reads.unique` makes decoding functional,
+and `consistent` exhibits the invalid formula zero.
+
+A number n is represented by the triple with number n, empty set and false
+proposition. Write D(x) for the formula x = x + 0, which recognizes these
+triples. Number quantifiers are relativized to D. Set quantifiers range
+over all triples and read just the set field via membership. Set equality
+is agreement on all numbers. A binder returns both the universal closure
+of its body over all triples and the set of numbers satisfying its body.
+The theorems `collect_in` and `collect_out` prove comprehension in both
+directions for guarded inputs. There is no restriction on quantifiers in
+the body. The theorem `induction` gives induction for any set, hence also
+for the set collected from any formula.
+
+[Stack.lean](../Hstar/Pomagma/Stack.lean) proves syntactic substitution
+independently of that semantics. In any algebra satisfying `Stack.Laws`,
+the theorem `Laws.specialize` identifies composition with a stack push
+with capture-free substitution, including beneath arbitrarily many
+binders. This separates the equational requirements of a proof translation
+from semantic soundness. A formalization of the translation of whole
+second-order arithmetic proofs is outside these modules.
+
 ## Review
 
 ```sh
 lake build Hstar.SystemF.Representation Hstar.Pomagma.Family
 lake env leanchecker Hstar.Pomagma.Family
+lake build Hstar.Pomagma.Arithmetic Hstar.Pomagma.Stack
+lake env leanchecker Hstar.Pomagma.Arithmetic
+lake env leanchecker Hstar.Pomagma.Stack
 for m in Certificate Totality Representation; do lake env leanchecker Hstar.SystemF.$m; done
 lake env leanchecker --fresh Hstar.SystemF.Substitution
 lake env leanchecker --fresh Hstar.SystemF.PairTypes

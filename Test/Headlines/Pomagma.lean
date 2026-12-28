@@ -3,6 +3,7 @@ module
 import Hstar.Pomagma.ALowering
 import Hstar.Pomagma.AnnihilatorLimits
 import Hstar.Pomagma.AntichainCast
+import Hstar.Pomagma.Arithmetic
 import Hstar.Pomagma.Binder
 import Hstar.Pomagma.BotAdjoint
 import Hstar.Pomagma.CompletedAnnihilator
@@ -24,6 +25,7 @@ import Hstar.Pomagma.Rules
 import Hstar.Pomagma.SampleCriterion
 import Hstar.Pomagma.SamplingOrder
 import Hstar.Pomagma.SpineSample
+import Hstar.Pomagma.Stack
 import Hstar.Pomagma.Types
 
 /-! # Headline theorems: `Hstar.Pomagma`
@@ -199,6 +201,168 @@ info: 'Hstar.Pomagma.Completed.antichainCast_sampling' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms Hstar.Pomagma.Completed.antichainCast_sampling
+
+/-! ## Hstar.Pomagma.Arithmetic -/
+
+/--
+info: @Hstar.Pomagma.Arithmetic.Reads.unique : ∀ {x : Hstar.Observation.Completion} {a b : Hstar.Pomagma.Arithmetic.Value},
+  Hstar.Pomagma.Arithmetic.Reads x a → Hstar.Pomagma.Arithmetic.Reads x b → a = b
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Arithmetic.Reads.unique
+/--
+info: 'Hstar.Pomagma.Arithmetic.Reads.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Arithmetic.Reads.unique
+/--
+info: @Hstar.Pomagma.Arithmetic.collect_in : ∀ {a b : Hstar.Observation.Completion},
+  Hstar.Pomagma.Arithmetic.Form a →
+    Hstar.Pomagma.Arithmetic.Form b →
+      Hstar.Pomagma.Arithmetic.Valid
+        (Hstar.Pomagma.Arithmetic.node 0
+          (Hstar.Pomagma.Arithmetic.node 1 a (Hstar.Pomagma.Arithmetic.node 4 a Hstar.Pomagma.Arithmetic.zero))
+          (Hstar.Pomagma.Arithmetic.node 0 (b.comp (Hstar.Pomagma.Family.push a))
+            (Hstar.Pomagma.Arithmetic.node 2 a (Hstar.Pomagma.Family.all b))))
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Arithmetic.collect_in
+/--
+info: 'Hstar.Pomagma.Arithmetic.collect_in' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Arithmetic.collect_in
+/--
+info: @Hstar.Pomagma.Arithmetic.collect_out : ∀ {a b : Hstar.Observation.Completion},
+  Hstar.Pomagma.Arithmetic.Form a →
+    Hstar.Pomagma.Arithmetic.Form b →
+      Hstar.Pomagma.Arithmetic.Valid
+        (Hstar.Pomagma.Arithmetic.node 0
+          (Hstar.Pomagma.Arithmetic.node 1 a (Hstar.Pomagma.Arithmetic.node 4 a Hstar.Pomagma.Arithmetic.zero))
+          (Hstar.Pomagma.Arithmetic.node 0 (Hstar.Pomagma.Arithmetic.node 2 a (Hstar.Pomagma.Family.all b))
+            (b.comp (Hstar.Pomagma.Family.push a))))
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Arithmetic.collect_out
+/--
+info: 'Hstar.Pomagma.Arithmetic.collect_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Arithmetic.collect_out
+/--
+info: Hstar.Pomagma.Arithmetic.consistent : ¬Hstar.Pomagma.Arithmetic.Valid Hstar.Pomagma.Arithmetic.zero
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Arithmetic.consistent
+/--
+info: 'Hstar.Pomagma.Arithmetic.consistent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Arithmetic.consistent
+/--
+info: @Hstar.Pomagma.Arithmetic.generalize : ∀ {a : Hstar.Observation.Completion},
+  Hstar.Pomagma.Arithmetic.Form a →
+    Hstar.Pomagma.Arithmetic.Valid a → Hstar.Pomagma.Arithmetic.Valid (Hstar.Pomagma.Family.all a)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Arithmetic.generalize
+/--
+info: 'Hstar.Pomagma.Arithmetic.generalize' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Arithmetic.generalize
+/--
+info: @Hstar.Pomagma.Arithmetic.induction : ∀ {a : Hstar.Observation.Completion},
+  Hstar.Pomagma.Arithmetic.Form a →
+    Hstar.Pomagma.Arithmetic.Valid
+      (Hstar.Pomagma.Arithmetic.node 0 (Hstar.Pomagma.Arithmetic.node 2 Hstar.Pomagma.Arithmetic.zero a)
+        (Hstar.Pomagma.Arithmetic.node 0
+          (Hstar.Pomagma.Family.all
+            (Hstar.Pomagma.Arithmetic.node 0
+              (Hstar.Pomagma.Arithmetic.node 1
+                (Hstar.Observation.Completion.embed (Hstar.SystemF.Certificate.val Hstar.SystemF.Certificate.headT))
+                (Hstar.Pomagma.Arithmetic.node 4
+                  (Hstar.Observation.Completion.embed (Hstar.SystemF.Certificate.val Hstar.SystemF.Certificate.headT))
+                  Hstar.Pomagma.Arithmetic.zero))
+              (Hstar.Pomagma.Arithmetic.node 0
+                (Hstar.Pomagma.Arithmetic.node 2
+                  (Hstar.Observation.Completion.embed (Hstar.SystemF.Certificate.val Hstar.SystemF.Certificate.headT))
+                  (a.comp
+                    (Hstar.Observation.Completion.embed
+                      (Hstar.SystemF.Certificate.val Hstar.SystemF.Certificate.tailT))))
+                (Hstar.Pomagma.Arithmetic.node 2
+                  (Hstar.Pomagma.Arithmetic.node 3
+                    (Hstar.Observation.Completion.embed (Hstar.SystemF.Certificate.val Hstar.SystemF.Certificate.headT))
+                    (Hstar.Observation.Completion.embed
+                      (Hstar.SystemF.Certificate.val Hstar.SystemF.Certificate.headT)))
+                  (a.comp
+                    (Hstar.Observation.Completion.embed
+                      (Hstar.SystemF.Certificate.val Hstar.SystemF.Certificate.tailT)))))))
+          (Hstar.Pomagma.Family.all
+            (Hstar.Pomagma.Arithmetic.node 0
+              (Hstar.Pomagma.Arithmetic.node 1
+                (Hstar.Observation.Completion.embed (Hstar.SystemF.Certificate.val Hstar.SystemF.Certificate.headT))
+                (Hstar.Pomagma.Arithmetic.node 4
+                  (Hstar.Observation.Completion.embed (Hstar.SystemF.Certificate.val Hstar.SystemF.Certificate.headT))
+                  Hstar.Pomagma.Arithmetic.zero))
+              (Hstar.Pomagma.Arithmetic.node 2
+                (Hstar.Observation.Completion.embed (Hstar.SystemF.Certificate.val Hstar.SystemF.Certificate.headT))
+                (a.comp
+                  (Hstar.Observation.Completion.embed
+                    (Hstar.SystemF.Certificate.val Hstar.SystemF.Certificate.tailT))))))))
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Arithmetic.induction
+/--
+info: 'Hstar.Pomagma.Arithmetic.induction' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Arithmetic.induction
+/--
+info: @Hstar.Pomagma.Arithmetic.mp : ∀ {a b : Hstar.Observation.Completion},
+  Hstar.Pomagma.Arithmetic.Form a →
+    Hstar.Pomagma.Arithmetic.Form b →
+      Hstar.Pomagma.Arithmetic.Valid a →
+        Hstar.Pomagma.Arithmetic.Valid (Hstar.Pomagma.Arithmetic.node 0 a b) → Hstar.Pomagma.Arithmetic.Valid b
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Arithmetic.mp
+/--
+info: 'Hstar.Pomagma.Arithmetic.mp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Arithmetic.mp
+/--
+info: @Hstar.Pomagma.Arithmetic.spec : ∀ {a b : Hstar.Observation.Completion},
+  Hstar.Pomagma.Arithmetic.Form a →
+    Hstar.Pomagma.Arithmetic.Form b →
+      Hstar.Pomagma.Arithmetic.Valid
+        (Hstar.Pomagma.Arithmetic.node 0 (Hstar.Pomagma.Family.all a) (a.comp (Hstar.Pomagma.Family.push b)))
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Arithmetic.spec
+/--
+info: 'Hstar.Pomagma.Arithmetic.spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Arithmetic.spec
+/--
+info: @Hstar.Pomagma.Arithmetic.subst_eq : ∀ {a b c : Hstar.Observation.Completion},
+  Hstar.Pomagma.Arithmetic.Form a →
+    Hstar.Pomagma.Arithmetic.Form b →
+      Hstar.Pomagma.Arithmetic.Form c →
+        Hstar.Pomagma.Arithmetic.Valid
+          (Hstar.Pomagma.Arithmetic.node 0 (Hstar.Pomagma.Arithmetic.node 1 a b)
+            (Hstar.Pomagma.Arithmetic.node 0 (c.comp (Hstar.Pomagma.Family.push a))
+              (c.comp (Hstar.Pomagma.Family.push b))))
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Arithmetic.subst_eq
+/--
+info: 'Hstar.Pomagma.Arithmetic.subst_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Arithmetic.subst_eq
 
 /-! ## Hstar.Pomagma.Binder -/
 
@@ -3504,6 +3668,42 @@ info: 'Hstar.Pomagma.Completed.spine_fusion' depends on axioms: [propext, Classi
 -/
 #guard_msgs in
 #print axioms Hstar.Pomagma.Completed.spine_fusion
+
+/-! ## Hstar.Pomagma.Stack -/
+
+/--
+info: @Hstar.Pomagma.Stack.Laws.formation : ∀ {D : Type} (L : Hstar.Pomagma.Stack.Laws D) (a : Hstar.Pomagma.Stack.Expr),
+  L.form (L.encode a)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Stack.Laws.formation
+/--
+info: 'Hstar.Pomagma.Stack.Laws.formation' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Stack.Laws.formation
+/--
+info: @Hstar.Pomagma.Stack.Laws.specialize : ∀ {D : Type} (L : Hstar.Pomagma.Stack.Laws D) (b a : Hstar.Pomagma.Stack.Expr),
+  L.comp (L.encode b) (L.push (L.encode a)) = L.encode (Hstar.Pomagma.Stack.subst (Hstar.Pomagma.Stack.pop a) b)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Stack.Laws.specialize
+/--
+info: 'Hstar.Pomagma.Stack.Laws.specialize' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Stack.Laws.specialize
+/--
+info: @Hstar.Pomagma.Stack.Laws.weaken : ∀ {D : Type} (L : Hstar.Pomagma.Stack.Laws D) (a : Hstar.Pomagma.Stack.Expr),
+  L.comp (L.encode a) L.tl = L.encode (Hstar.Pomagma.Stack.rename Nat.succ a)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Stack.Laws.weaken
+/--
+info: 'Hstar.Pomagma.Stack.Laws.weaken' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Stack.Laws.weaken
 
 /-! ## Hstar.Pomagma.Types -/
 
