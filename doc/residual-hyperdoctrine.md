@@ -24,6 +24,9 @@ existing oracle machinery:
 | [`Hstar/Oracle/RelationAlgebra.lean`](../Hstar/Oracle/RelationAlgebra.lean) | `pairMor`, `swapMor`, `diagMor`, `eqClass`, `eqClass_refl`, `eqClass_leibniz`, `graphClass`, `converseClass`, `relComp`, `relComp_assoc`, `relDiamond`, `relBox`, `relDiamond_relBox_adj`, `relTrans`, `representsTrans_relTrans`, `igPred`, `boxRel_relTrans_eq_relBox`, `igPred_box_eq`, `igPred_box_induct`, `classifies_igPred_with_ig_rel`, `evalClass`, `totalClass`, `relComp_evalClass_le`, `evalClass_functional`, `evalClass_of_total`. |
 | [`Hstar/Oracle/RelationalHorn.lean`](../Hstar/Oracle/RelationalHorn.lean) | `RType`, `RMor`, `MorEq`, `MorEq.sound`, `RPred` (first-class `ig d r`, zero external relation table), `RelProof` (zero Lean `Prop` side conditions, zero built-in Peano induction primitives), `RelProof.steps`, `RelProof.predWidth`, `RelProof.termWidth`, `RelProof.sound`, derived `relDiamondBoxIntro`/`Elim`, `graphTotal`, `peanoTheory`, derived `natInduct`, `natProdSndInduct`, `natLexInduct`. |
 | [`Hstar/Oracle/AckermannOperational.lean`](../Hstar/Oracle/AckermannOperational.lean) | `evalAck`, `totAck := existsFst evalAck`, `stepInner`, `ackOpTheory` (2 Peano certificates + 3 pure operational `evalAck` rules via `graph` and `stepInner ; evalAck`), `deriveAckAx1`/`2`/`3`, `ackOpTotalityProof`, `ackOpModels`, `ackFix_total_from_op_horn`, kernel `rfl` metrics (`steps = 413`, `predWidth = 193`, `termWidth = 273`). |
+| [`Hstar/Oracle/DomainAlgebra.lean`](../Hstar/Oracle/DomainAlgebra.lean) | Layer-II fibered domain algebra (`IMor`, `IPred`, `FPred`, `FRel`, `DomProof`, `IDomProof`, `FRelProof`) with `dom`, `fcomp`, `restrict`, `dia`, parameterized induction `natParamInduct`, conservative compilation to Layer I (`DomProof.compile`), `DomProof.sound`, and kernel-reducible width/rarity metrics (`steps`, `predWidth`, `termWidth`, `extraWidth`, `maxBits`, `extraMaxBits`). |
+| [`Hstar/Oracle/AckermannDomain.lean`](../Hstar/Oracle/AckermannDomain.lean) | Second operational Ackermann proof (`ackDomTheory`, `ackDomAx1`/`2`/`3`, `ackDomProof`, `ackDomModels`, `ackFix_total_from_domain_algebra`) compressing `deriveAckAx3` from 119→11 steps (129→15 subterms) and full operational Ackermann from 413→42 steps (273→37 subterms, `W_{D0} = 24`, `B_{D0} = 31` bits). |
+| [`Hstar/Oracle/DomainSaturation.lean`](../Hstar/Oracle/DomainSaturation.lean) | Verified matrix-backed forward-chaining saturator (`saturate`, `saturate_sound`), kernel-checked automated discovery of Ackermann totality in 6 rounds with zero proof instructions (`ackFull_saturated`, `ackFix_total_from_saturation`), and kernel-checked invention ablations (`ablation_no_forall_fails`, `ablation_no_dia_fails`, `ablation_no_diaParam_fails`, `ablation_no_domE'_fails`). |
 
 ## One residual adjunction generates the entire predicate algebra
 
@@ -170,18 +173,60 @@ checked in the Lean kernel by `rfl`:
 | `deriveAckAx2` (operational `ack_succ_zero` + Beck-Chevalley `∃` → zero-col totality) | 32 | 22 | 38 |
 | `deriveAckAx3` (operational `stepInner ; evalAck` + Frobenius `∃` + `∀` counit → nested-call totality) | 119 | 70 | 129 |
 | Induction core only in `RelHorn` (3 totality axioms, derived `natInduct`/`natProdSndInduct` from `igInduct`) | 209 | 94 | 110 |
-| **Full end-to-end `ackOpTotalityProof`** (operational `evalAck` + derived `natInduct` from `igInduct`) | **413** | **193** | **273** |
+| **Full end-to-end `ackOpTotalityProof`** (Layer I operational `evalAck` + derived `natInduct` from `igInduct`) | **413** | **193** | **273** |
+| **Layer II `ackDomAx3`** (`E' ;_I E <= s_X* E'` via `domCompR` + `diaParam` + `diaMono`) | **11** | **10** | **15** |
+| **Layer II `ackDomProof`** (full operational Ackermann, conservatively compiled to Layer I: 409 L1 steps, `W_{D0} = 24`, `B_{D0} = 31` bits) | **42** | **33** (27 pred + 6 rel) | **37** (`13` base + `24` extra) |
+
+## Layer II fibered domain algebra and verified forward saturation
+
+Three additional modules split foundational minimality (Layer I) from proof
+economy (Layer II) and validate automated proof discovery by forward chaining:
+
+1. **Fibered domain algebra & conservative compiler ([`DomainAlgebra.lean`](../Hstar/Oracle/DomainAlgebra.lean)):**
+   - Introduces `Nat`-indexed relations `FRel` (`(I × X) × Y`) and predicates
+     `FPred` (`I × X`), `IPred` (`I`) with domain `dom R`, fibered sequential
+     composition `fcomp R S`, input restriction `restrict P R`, and existential
+     inverse image `dia R Q`, satisfying:
+     `dom (fcomp R S) = dia R (dom S)`, `dom (restrict P R) = P ∧ dom R`,
+     `top <= dom (graphX m)`, and `param U ∧ dom R <= dia R (param U)`.
+   - Every Layer-II rule (including `natInduct` and parameterized
+     `natParamInduct`) is **conservatively compiled** into Layer I `RelProof`
+     (`DomProof.compile`), making soundness in `Completion` (`DomProof.sound`)
+     a 1-line corollary of `RelProof.sound`.
+2. **Second operational Ackermann proof ([`AckermannDomain.lean`](../Hstar/Oracle/AckermannDomain.lean)):**
+   - States the 3 operational 1-step rules of `ackFix` without witnesses or
+     totality predicates: `param zero ◁ graphX succ <= E`,
+     `zeroX ◁ reidxX (const 1) E <= E'`, and `E' ;_I E <= reidxX succ E'`
+     (`ackDomModels`).
+   - Compresses the nested recursive call step from 119 steps / 129 subterms
+     (`deriveAckAx3`) to **11 steps / 15 subterms** (`ackDomAx3`), and the full
+     end-to-end operational totality proof to **42 steps / 37 subterms**
+     (`W_{D0} = 24` additional terms beyond the 13 base axiom subterms; max
+     structural rarity `B_{D0} = 31` bits; expanding to 409 Layer-I steps via
+     `ackDomProof.compile`).
+3. **Verified forward-chaining saturation & ablation study ([`DomainSaturation.lean`](../Hstar/Oracle/DomainSaturation.lean)):**
+   - Implements a general-purpose Boolean-matrix forward saturator (`saturate`)
+     with machine-checked soundness (`saturate_sound`).
+   - Given only the 3 operational axioms of `ackDomTheory` and the 37 subterms
+     of `ackDomProof` (`ackFullUniverse`, zero proof instructions), saturation
+     automatically derives `top <= dom E` and reaches its exact fixed point at
+     **round 6** (`11` relation facts, `204` predicate facts, `14` parameter
+     facts), kernel-certified by `ackFull_saturated` and yielding
+     `ackFix_total_from_saturation`.
+   - Single-term ablation across all 24 additional subterms shows that **all 24
+     out of 24** extra subterms are strictly necessary at convergence; four key
+     inventions — the outer induction invariant `∀_X (δ E)`
+     (`ablation_no_forall_fails`), existential inverse image `⟨E'⟩(δ E)`
+     (`ablation_no_dia_fails`), parameter-pulled image `⟨E'⟩(π_I*(∀_X (δ E)))`
+     (`ablation_no_diaParam_fails`), and shifted row domain `δ E'`
+     (`ablation_no_domE'_fails`) — are pinned by kernel `rfl`.
 
 ## Review
 
 ```sh
-lake build Hstar.Oracle.ResidualAlgebra Hstar.Oracle.PredicateAlgebra Hstar.Oracle.HornCalculus Hstar.Oracle.AckermannDerivation Hstar.Oracle.RelationAlgebra Hstar.Oracle.RelationalHorn Hstar.Oracle.AckermannOperational
-lake env leanchecker Hstar.Oracle.ResidualAlgebra
-lake env leanchecker Hstar.Oracle.PredicateAlgebra
-lake env leanchecker Hstar.Oracle.HornCalculus
-lake env leanchecker Hstar.Oracle.AckermannDerivation
-lake env leanchecker Hstar.Oracle.RelationAlgebra
-lake env leanchecker Hstar.Oracle.RelationalHorn
-lake env leanchecker Hstar.Oracle.AckermannOperational
+lake build Hstar.Oracle.ResidualAlgebra Hstar.Oracle.PredicateAlgebra Hstar.Oracle.HornCalculus Hstar.Oracle.AckermannDerivation Hstar.Oracle.RelationAlgebra Hstar.Oracle.RelationalHorn Hstar.Oracle.AckermannOperational Hstar.Oracle.DomainAlgebra Hstar.Oracle.AckermannDomain Hstar.Oracle.DomainSaturation
+lake env leanchecker Hstar.Oracle.DomainAlgebra
+lake env leanchecker Hstar.Oracle.AckermannDomain
+lake env leanchecker Hstar.Oracle.DomainSaturation
 lake test
 ```

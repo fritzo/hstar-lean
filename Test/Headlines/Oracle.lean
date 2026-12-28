@@ -3,6 +3,7 @@ module
 import Hstar.Oracle.Accessible
 import Hstar.Oracle.AccessibleRecursion
 import Hstar.Oracle.AckermannDerivation
+import Hstar.Oracle.AckermannDomain
 import Hstar.Oracle.AckermannOperational
 import Hstar.Oracle.AllNum
 import Hstar.Oracle.AllNumExact
@@ -36,7 +37,9 @@ import Hstar.Oracle.Coupled
 import Hstar.Oracle.CutVerdict
 import Hstar.Oracle.Cuts
 import Hstar.Oracle.Deferred
+import Hstar.Oracle.DomainAlgebra
 import Hstar.Oracle.DomainGuard
+import Hstar.Oracle.DomainSaturation
 import Hstar.Oracle.EGraph
 import Hstar.Oracle.EffectiveBasis
 import Hstar.Oracle.EffectiveTree
@@ -282,6 +285,123 @@ info: 'Hstar.Observation.Completion.HornCalc.ackTotalityProof_width' depends on 
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.HornCalc.ackTotalityProof_width
+
+/-! ## Hstar.Oracle.AckermannDomain -/
+
+/--
+info: Hstar.Observation.Completion.DomainAlg.ackDomAx3_steps : Hstar.Observation.Completion.DomainAlg.ackDomAx3.steps = 11
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DomainAlg.ackDomAx3_steps
+/--
+info: 'Hstar.Observation.Completion.DomainAlg.ackDomAx3_steps' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DomainAlg.ackDomAx3_steps
+/--
+info: Hstar.Observation.Completion.DomainAlg.ackDomAx3_termWidth : Hstar.Observation.Completion.DomainAlg.ackDomAx3.termWidth =
+  15
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DomainAlg.ackDomAx3_termWidth
+/--
+info: 'Hstar.Observation.Completion.DomainAlg.ackDomAx3_termWidth' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DomainAlg.ackDomAx3_termWidth
+/--
+info: Hstar.Observation.Completion.DomainAlg.ackDomModels : Hstar.Observation.Completion.RelHorn.RelModels
+  Hstar.Observation.Completion.RelHorn.ackOpEnv Hstar.Observation.Completion.DomainAlg.ackDomTheory.compile
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DomainAlg.ackDomModels
+/--
+info: 'Hstar.Observation.Completion.DomainAlg.ackDomModels' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DomainAlg.ackDomModels
+/--
+info: Hstar.Observation.Completion.DomainAlg.ackDomProof_compiledSteps : Hstar.Observation.Completion.DomainAlg.ackDomProof.compile.steps =
+  409
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DomainAlg.ackDomProof_compiledSteps
+/--
+info: 'Hstar.Observation.Completion.DomainAlg.ackDomProof_compiledSteps' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DomainAlg.ackDomProof_compiledSteps
+/--
+info: Hstar.Observation.Completion.DomainAlg.ackDomProof_extraMaxBits : Hstar.Observation.Completion.DomainAlg.ackDomProof.extraMaxBits =
+  31
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DomainAlg.ackDomProof_extraMaxBits
+/--
+info: 'Hstar.Observation.Completion.DomainAlg.ackDomProof_extraMaxBits' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DomainAlg.ackDomProof_extraMaxBits
+/--
+info: Hstar.Observation.Completion.DomainAlg.ackDomProof_extraWidth : Hstar.Observation.Completion.DomainAlg.ackDomProof.extraWidth =
+  24
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DomainAlg.ackDomProof_extraWidth
+/--
+info: 'Hstar.Observation.Completion.DomainAlg.ackDomProof_extraWidth' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DomainAlg.ackDomProof_extraWidth
+/--
+info: Hstar.Observation.Completion.DomainAlg.ackDomProof_predWidth : Hstar.Observation.Completion.DomainAlg.ackDomProof.predWidth =
+  33
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DomainAlg.ackDomProof_predWidth
+/--
+info: 'Hstar.Observation.Completion.DomainAlg.ackDomProof_predWidth' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DomainAlg.ackDomProof_predWidth
+/--
+info: Hstar.Observation.Completion.DomainAlg.ackDomProof_steps : Hstar.Observation.Completion.DomainAlg.ackDomProof.steps = 42
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DomainAlg.ackDomProof_steps
+/--
+info: 'Hstar.Observation.Completion.DomainAlg.ackDomProof_steps' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DomainAlg.ackDomProof_steps
+/--
+info: Hstar.Observation.Completion.DomainAlg.ackDomProof_termWidth : Hstar.Observation.Completion.DomainAlg.ackDomProof.termWidth =
+  37
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DomainAlg.ackDomProof_termWidth
+/--
+info: 'Hstar.Observation.Completion.DomainAlg.ackDomProof_termWidth' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DomainAlg.ackDomProof_termWidth
+/--
+info: Hstar.Observation.Completion.DomainAlg.ackFix_total_from_domain_algebra : ∀ (m n : ℕ),
+  ∃ k,
+    Hstar.Observation.Completion.ackFix.app
+        (Hstar.Observation.Completion.embed
+          (Hstar.Algebra.pair (Hstar.PartrecCompiler.num m) (Hstar.PartrecCompiler.num n))) =
+      Hstar.Observation.Completion.embed (Hstar.PartrecCompiler.num k)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DomainAlg.ackFix_total_from_domain_algebra
+/--
+info: 'Hstar.Observation.Completion.DomainAlg.ackFix_total_from_domain_algebra' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DomainAlg.ackFix_total_from_domain_algebra
 
 /-! ## Hstar.Oracle.AckermannOperational -/
 
@@ -1932,6 +2052,24 @@ info: 'Hstar.Forward.deferred_eventually' depends on axioms: [propext, Classical
 #guard_msgs in
 #print axioms Hstar.Forward.deferred_eventually
 
+/-! ## Hstar.Oracle.DomainAlgebra -/
+
+/--
+info: @Hstar.Observation.Completion.DomainAlg.DomProof.sound : ∀ {Γ : Hstar.Observation.Completion.DomainAlg.DomTheory}
+  {env : Hstar.Observation.Completion.RelHorn.RelEnv},
+  Hstar.Observation.Completion.RelHorn.RelModels env Γ.compile →
+    ∀ {p q : Hstar.Observation.Completion.DomainAlg.FPred} (d : Hstar.Observation.Completion.DomainAlg.DomProof Γ p q),
+      Hstar.Observation.Completion.RelHorn.RPred.sem env p.compile ≤
+        Hstar.Observation.Completion.RelHorn.RPred.sem env q.compile
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DomainAlg.DomProof.sound
+/--
+info: 'Hstar.Observation.Completion.DomainAlg.DomProof.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DomainAlg.DomProof.sound
+
 /-! ## Hstar.Oracle.DomainGuard -/
 
 /--
@@ -2105,6 +2243,111 @@ info: 'Hstar.Observation.Completion.graphToGuard_guardedGraph' depends on axioms
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.graphToGuard_guardedGraph
+
+/-! ## Hstar.Oracle.DomainSaturation -/
+
+/--
+info: Hstar.Observation.Completion.DomainAlg.ablation_no_diaParam_fails : Hstar.Observation.Completion.DomainAlg.discoversAckTotal
+    7
+    (Hstar.Observation.Completion.DomainAlg.ackFullUniverse.without
+      (Hstar.Observation.Completion.DomainAlg.DTerm.fpred
+        (Hstar.Observation.Completion.DomainAlg.FPred.dia Hstar.Observation.Completion.DomainAlg.ackE'
+          (Hstar.Observation.Completion.DomainAlg.FPred.param Hstar.Observation.Completion.DomainAlg.ackAll)))) =
+  false
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DomainAlg.ablation_no_diaParam_fails
+/--
+info: 'Hstar.Observation.Completion.DomainAlg.ablation_no_diaParam_fails' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DomainAlg.ablation_no_diaParam_fails
+/--
+info: Hstar.Observation.Completion.DomainAlg.ablation_no_dia_fails : Hstar.Observation.Completion.DomainAlg.discoversAckTotal
+    7
+    (Hstar.Observation.Completion.DomainAlg.ackFullUniverse.without
+      (Hstar.Observation.Completion.DomainAlg.DTerm.fpred
+        (Hstar.Observation.Completion.DomainAlg.FPred.dia Hstar.Observation.Completion.DomainAlg.ackE'
+          Hstar.Observation.Completion.DomainAlg.ackT))) =
+  false
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DomainAlg.ablation_no_dia_fails
+/--
+info: 'Hstar.Observation.Completion.DomainAlg.ablation_no_dia_fails' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DomainAlg.ablation_no_dia_fails
+/--
+info: Hstar.Observation.Completion.DomainAlg.ablation_no_domE'_fails : Hstar.Observation.Completion.DomainAlg.discoversAckTotal
+    7
+    (Hstar.Observation.Completion.DomainAlg.ackFullUniverse.without
+      (Hstar.Observation.Completion.DomainAlg.DTerm.fpred
+        (Hstar.Observation.Completion.DomainAlg.FPred.dom Hstar.Observation.Completion.DomainAlg.ackE'))) =
+  false
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DomainAlg.ablation_no_domE'_fails
+/--
+info: 'Hstar.Observation.Completion.DomainAlg.ablation_no_domE'_fails' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DomainAlg.ablation_no_domE'_fails
+/--
+info: Hstar.Observation.Completion.DomainAlg.ablation_no_forall_fails : Hstar.Observation.Completion.DomainAlg.discoversAckTotal
+    7
+    (Hstar.Observation.Completion.DomainAlg.ackFullUniverse.without
+      (Hstar.Observation.Completion.DomainAlg.DTerm.ipred Hstar.Observation.Completion.DomainAlg.ackAll)) =
+  false
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DomainAlg.ablation_no_forall_fails
+/--
+info: 'Hstar.Observation.Completion.DomainAlg.ablation_no_forall_fails' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DomainAlg.ablation_no_forall_fails
+/--
+info: Hstar.Observation.Completion.DomainAlg.ackFix_total_from_saturation : ∀ (m n : ℕ),
+  ∃ k,
+    Hstar.Observation.Completion.ackFix.app
+        (Hstar.Observation.Completion.embed
+          (Hstar.Algebra.pair (Hstar.PartrecCompiler.num m) (Hstar.PartrecCompiler.num n))) =
+      Hstar.Observation.Completion.embed (Hstar.PartrecCompiler.num k)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DomainAlg.ackFix_total_from_saturation
+/--
+info: 'Hstar.Observation.Completion.DomainAlg.ackFix_total_from_saturation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DomainAlg.ackFix_total_from_saturation
+/--
+info: Hstar.Observation.Completion.DomainAlg.ackFull_saturated : Hstar.Observation.Completion.DomainAlg.discoversAckTotal 6
+    Hstar.Observation.Completion.DomainAlg.ackFullUniverse =
+  true
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DomainAlg.ackFull_saturated
+/--
+info: 'Hstar.Observation.Completion.DomainAlg.ackFull_saturated' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DomainAlg.ackFull_saturated
+/--
+info: Hstar.Observation.Completion.DomainAlg.saturate_sound : ∀ (fuel : ℕ)
+  (U : Hstar.Observation.Completion.DomainAlg.TermUniverse) (Γ : Hstar.Observation.Completion.DomainAlg.DomTheory),
+  Hstar.Observation.Completion.DomainAlg.SatState.Sound Γ U (Hstar.Observation.Completion.DomainAlg.saturate fuel U Γ)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DomainAlg.saturate_sound
+/--
+info: 'Hstar.Observation.Completion.DomainAlg.saturate_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DomainAlg.saturate_sound
 
 /-! ## Hstar.Oracle.EGraph -/
 
