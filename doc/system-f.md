@@ -170,10 +170,38 @@ The comparison with provably total functions of second-order arithmetic
 uses Girard's external representation theorem in
 [Proofs and Types, chapter 15](https://people.mpi-sws.org/~dreyer/tor/papers/girard.pdf#page=129).
 
+## Untyped type families
+
+[Family.lean](../Hstar/Pomagma/Family.lean) gives a second presentation of
+the relational rules in the order completion. A type family takes a stack
+of type arguments. A program paired with a family has a unary certificate
+`Real` if it is pure and related to itself at every valid stack.
+The separate predicate `IsType` requires a uniform meaning across different
+representations of the same stack.
+
+Each binary relation on pure behaviors has an atomic representation by its
+table. The inductive decoder `Reads` interprets a universal type by testing
+its body on the atomic representations. The theorem `Reads.unique` makes
+the resulting relation unambiguous. Uniformity then permits substitution
+of a compound family for the top variable, even when the family contains
+quantifiers (`Rep.inst`). Composition with a stack push performs substitution.
+The theorem `comp_all` lifts it through another binder.
+
+The theorem `real_gen` checks freshness by shifting the context, and
+`real_spec` specializes a quantified certificate. The theorem `packed_app`
+uses the type and program projections of one argument certificate.
+At the Church numeral type, `real_numeral` identifies an actual numeral.
+At its endomorphism type, `real_numeric` proves numerical totality after
+adaptation to Scott numerals. The theorems `real_range` and `real_total`
+give bounds and equalities involving the enumeration of boxed Church
+numerals. These are local soundness proofs. The source translation above
+still targets the scoped calculus.
+
 ## Review
 
 ```sh
-lake build Hstar.SystemF.Representation
+lake build Hstar.SystemF.Representation Hstar.Pomagma.Family
+lake env leanchecker Hstar.Pomagma.Family
 for m in Certificate Totality Representation; do lake env leanchecker Hstar.SystemF.$m; done
 lake env leanchecker --fresh Hstar.SystemF.Substitution
 lake env leanchecker --fresh Hstar.SystemF.PairTypes

@@ -12,6 +12,7 @@ import Hstar.Pomagma.CompletedFiniteClosure
 import Hstar.Pomagma.CompletedHuffmanGame
 import Hstar.Pomagma.CompletedHybridOracle
 import Hstar.Pomagma.CompletedMaximum
+import Hstar.Pomagma.Family
 import Hstar.Pomagma.GenericTypes
 import Hstar.Pomagma.IntersectionLowering
 import Hstar.Pomagma.IntersectionPass
@@ -917,6 +918,129 @@ info: 'Hstar.Pomagma.Completed.finiteClosure_maximum' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms Hstar.Pomagma.Completed.finiteClosure_maximum
+
+/-! ## Hstar.Pomagma.Family -/
+
+/--
+info: @Hstar.Pomagma.Family.Reads.unique : ∀ {x : Hstar.Observation.Completion} {a b : Hstar.SystemF.Certificate.Rel},
+  Hstar.Pomagma.Family.Reads x a → Hstar.Pomagma.Family.Reads x b → a = b
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Family.Reads.unique
+/--
+info: 'Hstar.Pomagma.Family.Reads.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Family.Reads.unique
+/--
+info: @Hstar.Pomagma.Family.Rep.inst : ∀ {a b : Hstar.Observation.Completion} {A B : Hstar.Pomagma.Family.Meaning},
+  Hstar.Pomagma.Family.Rep b B →
+    Hstar.Pomagma.Family.Rep a A →
+      Hstar.Pomagma.Family.Rep (b.comp (Hstar.Pomagma.Family.push a)) fun ρ => B (Hstar.Pomagma.Family.cons (A ρ) ρ)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Family.Rep.inst
+/--
+info: 'Hstar.Pomagma.Family.Rep.inst' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Family.Rep.inst
+/--
+info: @Hstar.Pomagma.Family.packed_app : ∀ {b p x : Hstar.Observation.Completion},
+  Hstar.Pomagma.Family.Real x →
+    Hstar.Pomagma.Family.IsType (x.app (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k))) →
+      Hstar.Pomagma.Family.IsType b →
+        Hstar.Pomagma.Family.Real
+            ((Hstar.Pomagma.Family.arr (x.app (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)))
+                  b).pair
+              p) →
+          Hstar.Pomagma.Family.Real
+            (b.pair (p.app (x.app (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.falseSelector))))
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Family.packed_app
+/--
+info: 'Hstar.Pomagma.Family.packed_app' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Family.packed_app
+/--
+info: @Hstar.Pomagma.Family.real_gen : ∀ {a b p : Hstar.Observation.Completion},
+  Hstar.Pomagma.Family.IsType a →
+    Hstar.Pomagma.Family.IsType b →
+      Hstar.Pomagma.Family.Real
+          ((Hstar.Pomagma.Family.arr
+                (a.comp
+                  (Hstar.Observation.Completion.embed (Hstar.SystemF.Certificate.val Hstar.SystemF.Certificate.tailT)))
+                b).pair
+            p) →
+        Hstar.Pomagma.Family.Real ((Hstar.Pomagma.Family.arr a (Hstar.Pomagma.Family.all b)).pair p)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Family.real_gen
+/--
+info: 'Hstar.Pomagma.Family.real_gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Family.real_gen
+/--
+info: @Hstar.Pomagma.Family.real_numeral : ∀ {p : Hstar.Observation.Completion},
+  Hstar.Pomagma.Family.Real (Hstar.Pomagma.Family.nat.pair p) →
+    ∃ n, p = Hstar.Observation.Completion.embed (Hstar.SystemF.Certificate.church n)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Family.real_numeral
+/--
+info: 'Hstar.Pomagma.Family.real_numeral' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Family.real_numeral
+/--
+info: @Hstar.Pomagma.Family.real_numeric : ∀ {p : Hstar.Observation.Completion},
+  Hstar.Pomagma.Family.Real ((Hstar.Pomagma.Family.arr Hstar.Pomagma.Family.nat Hstar.Pomagma.Family.nat).pair p) →
+    ∃ f,
+      p = Hstar.Observation.Completion.embed f ∧ Hstar.SystemF.Certificate.Numeric (Hstar.SystemF.Certificate.adapt f)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Family.real_numeric
+/--
+info: 'Hstar.Pomagma.Family.real_numeric' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Family.real_numeric
+/--
+info: @Hstar.Pomagma.Family.real_spec : ∀ {a b p : Hstar.Observation.Completion},
+  Hstar.Pomagma.Family.IsType a →
+    Hstar.Pomagma.Family.IsType b →
+      Hstar.Pomagma.Family.Real ((Hstar.Pomagma.Family.all a).pair p) →
+        Hstar.Pomagma.Family.Real ((a.comp (Hstar.Pomagma.Family.push b)).pair p)
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Family.real_spec
+/--
+info: 'Hstar.Pomagma.Family.real_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Family.real_spec
+/--
+info: @Hstar.Pomagma.Family.real_total : ∀ {p : Hstar.Observation.Completion},
+  Hstar.Pomagma.Family.Real ((Hstar.Pomagma.Family.arr Hstar.Pomagma.Family.nat Hstar.Pomagma.Family.nat).pair p) →
+    (Hstar.Observation.Completion.embed Hstar.Pomagma.Family.nums).app
+        (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app
+              (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+                    (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app p).app
+                      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)))).app
+                (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)))).app
+          (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.box))) =
+      Hstar.Observation.Completion.embed Hstar.Pomagma.Family.nums
+-/
+#guard_msgs in
+#check @Hstar.Pomagma.Family.real_total
+/--
+info: 'Hstar.Pomagma.Family.real_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Pomagma.Family.real_total
 
 /-! ## Hstar.Pomagma.GenericTypes -/
 
