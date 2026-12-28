@@ -1,6 +1,7 @@
 module
 
 import Hstar.Oracle.Accessible
+import Hstar.Oracle.AccessibleRecursion
 import Hstar.Oracle.AllNum
 import Hstar.Oracle.AllNumExact
 import Hstar.Oracle.AllNumLower
@@ -87,6 +88,7 @@ import Hstar.Oracle.Refutation
 import Hstar.Oracle.Representation
 import Hstar.Oracle.Residual
 import Hstar.Oracle.ResidualStage
+import Hstar.Oracle.RestrictedRecursion
 import Hstar.Oracle.Saturation
 import Hstar.Oracle.ScottCode
 import Hstar.Oracle.ScottEnum
@@ -155,6 +157,67 @@ info: 'Hstar.Observation.Completion.accessible_hard' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.accessible_hard
+
+/-! ## Hstar.Oracle.AccessibleRecursion -/
+
+/--
+info: @Hstar.Observation.Completion.Restricted.guarded_fix_le : ∀ {e : Hstar.Observation.Behavior}
+  {s b : Hstar.Observation.Completion},
+  (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app
+        ((Hstar.Observation.Completion.Restricted.op (Hstar.Observation.Completion.Restricted.filterCalls e) s).app
+          ((Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app b)) ≤
+      (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app b →
+    Hstar.Observation.Completion.Restricted.fix (Hstar.Observation.Completion.Restricted.filterCalls e)
+        ((Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app s) ≤
+      (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app b
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Restricted.guarded_fix_le
+/--
+info: 'Hstar.Observation.Completion.Restricted.guarded_fix_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Restricted.guarded_fix_le
+/--
+info: @Hstar.Observation.Completion.Restricted.guarded_le_fix : ∀ {e : Hstar.Observation.Behavior} {child : ℕ → ℕ → Prop}
+  {s a : Hstar.Observation.Completion},
+  Hstar.QLess.Trees.ComputesChild e child →
+    WellFounded child →
+      (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app a ≤
+          (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app
+            ((Hstar.Observation.Completion.Restricted.op (Hstar.Observation.Completion.Restricted.filterCalls e) s).app
+              ((Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app a)) →
+        (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app a ≤
+          Hstar.Observation.Completion.Restricted.fix (Hstar.Observation.Completion.Restricted.filterCalls e)
+            ((Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app s)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Restricted.guarded_le_fix
+/--
+info: 'Hstar.Observation.Completion.Restricted.guarded_le_fix' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Restricted.guarded_le_fix
+/--
+info: @Hstar.Observation.Completion.Restricted.le_fix_of_query : ∀ {e : Hstar.Observation.Behavior} {child : ℕ → ℕ → Prop}
+  {s a : Hstar.Observation.Completion},
+  Hstar.QLess.Trees.ComputesChild e child →
+    ∀ {n : ℕ},
+      Hstar.QLess.Trees.query e n ∈ Hstar.QLess.qlessTable →
+        a ≤
+            (Hstar.Observation.Completion.Restricted.op (Hstar.Observation.Completion.Restricted.filterCalls e) s).app
+              a →
+          a.app (Hstar.Observation.Completion.embed (Hstar.PartrecCompiler.num n)) ≤
+            (Hstar.Observation.Completion.Restricted.fix (Hstar.Observation.Completion.Restricted.filterCalls e) s).app
+              (Hstar.Observation.Completion.embed (Hstar.PartrecCompiler.num n))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Restricted.le_fix_of_query
+/--
+info: 'Hstar.Observation.Completion.Restricted.le_fix_of_query' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Restricted.le_fix_of_query
 
 /-! ## Hstar.Oracle.AllNum -/
 
@@ -5074,6 +5137,59 @@ info: 'Hstar.Observation.Completion.ResidualStage.full' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.ResidualStage.full
+
+/-! ## Hstar.Oracle.RestrictedRecursion -/
+
+/--
+info: @Hstar.Observation.Completion.Restricted.fix_le : ∀ {r s b : Hstar.Observation.Completion},
+  (Hstar.Observation.Completion.Restricted.op r s).app b ≤ b → Hstar.Observation.Completion.Restricted.fix r s ≤ b
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Restricted.fix_le
+/--
+info: 'Hstar.Observation.Completion.Restricted.fix_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Restricted.fix_le
+/--
+info: @Hstar.Observation.Completion.Restricted.le_fix : ∀ {r s a : Hstar.Observation.Completion},
+  WellFounded (Hstar.Observation.Completion.Restricted.Edge r s) →
+    a ≤ (Hstar.Observation.Completion.Restricted.op r s).app a → a ≤ Hstar.Observation.Completion.Restricted.fix r s
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Restricted.le_fix
+/--
+info: 'Hstar.Observation.Completion.Restricted.le_fix' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Restricted.le_fix
+/--
+info: @Hstar.Observation.Completion.Restricted.le_fix_at : ∀ {r s a : Hstar.Observation.Completion}
+  {x : Hstar.Observation.Behavior},
+  Acc (Hstar.Observation.Completion.Restricted.Edge r s) x →
+    a ≤ (Hstar.Observation.Completion.Restricted.op r s).app a →
+      a.app (Hstar.Observation.Completion.embed x) ≤
+        (Hstar.Observation.Completion.Restricted.fix r s).app (Hstar.Observation.Completion.embed x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Restricted.le_fix_at
+/--
+info: 'Hstar.Observation.Completion.Restricted.le_fix_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Restricted.le_fix_at
+/--
+info: @Hstar.Observation.Completion.Restricted.unique : ∀ {r s a : Hstar.Observation.Completion},
+  WellFounded (Hstar.Observation.Completion.Restricted.Edge r s) →
+    a = (Hstar.Observation.Completion.Restricted.op r s).app a → a = Hstar.Observation.Completion.Restricted.fix r s
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Restricted.unique
+/--
+info: 'Hstar.Observation.Completion.Restricted.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Restricted.unique
 
 /-! ## Hstar.Oracle.Saturation -/
 
