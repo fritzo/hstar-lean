@@ -9,7 +9,8 @@ large families of queries that follow from one imported equation. These
 are claims about certificate size and the number of stored facts in a
 specified representation. They complement the search cost models in
 [The Extensional Atlas](extensional-atlas.md) and
-[Enumeration speedup](enumeration-speedup.md).
+[Enumeration speedup](enumeration-speedup.md). See [Strong proof systems with narrow proofs](narrow-proofs.md)
+for a measure of the additional terms required by a derivation.
 
 ## Equations, certificates, and size
 
