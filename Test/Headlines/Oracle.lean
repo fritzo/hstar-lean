@@ -25,6 +25,7 @@ import Hstar.Oracle.ChurchGoal
 import Hstar.Oracle.ChurchInduction
 import Hstar.Oracle.ChurchPower
 import Hstar.Oracle.ChurchReadback
+import Hstar.Oracle.ChurchSearch
 import Hstar.Oracle.Clash
 import Hstar.Oracle.ClassifierClosure
 import Hstar.Oracle.ClosureOrdinal
@@ -1587,6 +1588,104 @@ info: 'Hstar.Observation.Completion.Church.total_iff' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Church.total_iff
+
+/-! ## Hstar.Oracle.ChurchSearch -/
+
+/--
+info: Hstar.Observation.Completion.Orbit.search_at : ∀ (s f : Hstar.Observation.Completion)
+  (x : ℕ → Hstar.Observation.Completion),
+  (∀ (n : ℕ), s.app (x n) = x (n + 1)) → (Hstar.Observation.Completion.Orbit.search s f).app (x 0) = ⨆ n, f.app (x n)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Orbit.search_at
+/--
+info: 'Hstar.Observation.Completion.Orbit.search_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Orbit.search_at
+/--
+info: Hstar.Power.Native.Export.range_iff : ∀ (a b : Hstar.Power.Native.Export.Arg),
+  Hstar.Observation.Completion.Church.guard
+        (Hstar.Power.Native.Export.rangeCheck (Hstar.Power.Native.Export.prog (Hstar.Power.Native.Export.packet a))
+          (Hstar.Power.Native.Export.prog (Hstar.Power.Native.Export.packet b))) =
+      Hstar.Observation.Completion.Church.guard
+        ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app
+          (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))) ↔
+    ∀ (n : ℕ), ∃ m, Hstar.Power.Native.Export.value a n = Hstar.Power.Native.Export.value b m
+-/
+#guard_msgs in
+#check @Hstar.Power.Native.Export.range_iff
+/--
+info: 'Hstar.Power.Native.Export.range_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.Native.Export.range_iff
+/--
+info: Hstar.Power.Native.Export.search_checked : Hstar.Power.Native.Export.SearchRule
+  Hstar.Observation.Completion.Cut.Basis.valid Hstar.Power.Native.Export.certified
+-/
+#guard_msgs in
+#check @Hstar.Power.Native.Export.search_checked
+/--
+info: 'Hstar.Power.Native.Export.search_checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.Native.Export.search_checked
+/--
+info: Hstar.Power.Native.Export.search_identity : Hstar.Observation.Completion.Church.guard
+    (Hstar.Power.Native.Export.rangeCheck
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))) =
+  Hstar.Observation.Completion.Church.guard
+    ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)))
+-/
+#guard_msgs in
+#check @Hstar.Power.Native.Export.search_identity
+/--
+info: 'Hstar.Power.Native.Export.search_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.Native.Export.search_identity
+/--
+info: Hstar.Power.Native.Export.search_missing : Hstar.Observation.Completion.Church.guard
+    (Hstar.Power.Native.Export.rangeCheck
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app
+        (Hstar.Observation.Completion.Church.atom 0))) ≠
+  Hstar.Observation.Completion.Church.guard
+    ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)))
+-/
+#guard_msgs in
+#check @Hstar.Power.Native.Export.search_missing
+/--
+info: 'Hstar.Power.Native.Export.search_missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.Native.Export.search_missing
+/--
+info: @Hstar.Power.Native.Export.search_reflect : ∀ {db ok : Hstar.Observation.Completion → Prop},
+  Hstar.Power.Native.Export.Rules db ok →
+    Hstar.Observation.Completion.Cut.Basis.concrete.Closed db →
+      Hstar.Power.Native.Export.SearchRule db ok →
+        ∀ {a b : Hstar.Power.Native.Export.Arg}
+          (d : Hstar.Power.Deriv Hstar.Power.Scope.full (Hstar.Power.Native.Export.covers a b)),
+          Hstar.Observation.Completion.Church.guard
+              (Hstar.Power.Native.Export.rangeCheck
+                (Hstar.Power.Native.Export.prog (Hstar.Power.Native.Export.packet a))
+                (Hstar.Power.Native.Export.prog (Hstar.Power.Native.Export.packet b))) =
+            Hstar.Observation.Completion.Church.guard
+              ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app
+                (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)))
+-/
+#guard_msgs in
+#check @Hstar.Power.Native.Export.search_reflect
+/--
+info: 'Hstar.Power.Native.Export.search_reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.Native.Export.search_reflect
 
 /-! ## Hstar.Oracle.Clash -/
 

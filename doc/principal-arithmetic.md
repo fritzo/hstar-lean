@@ -9,9 +9,9 @@ in the observation completion.
 
 There are two distinct proof results. A shallow semantics interprets
 every arithmetic expression, with an external logical quantifier and
-a semantic supremum for comprehension. Separately, six Horn clauses
+a semantic supremum for comprehension. Separately, seven Horn clauses
 extend the [finite basis](open-basis.md) to export unary arithmetic
-identities as equations of executable programs. The finite proof still
+identities and range inclusions as equations of executable programs. The finite proof still
 passes through encoded syntax. The shallow semantics by itself gives
 no proof-theoretic lower bound for a finite set of order rules.
 
@@ -145,7 +145,7 @@ supremum above. Logical implication and quantification remain in Lean.
 to actual equations. A second unary predicate certifies a pair consisting
 of an open expression code and its executable program. Two ground facts
 cover the input and zero. Three rules build successor, sum and product.
-The last rule takes two certified pairs and acceptance by the existing
+The sixth rule takes two certified pairs and acceptance by the existing
 basis of their universally quantified equality. It concludes equality
 of the two programs guarded on finite Church inputs. Each rule uses at
 most two variables. Theorem `Export.checked` proves soundness in the
@@ -153,15 +153,50 @@ completion and `Export.Rules.reflect` derives the conclusion for any
 source proof of the equation. The example `Export.add_zero` recovers
 guarded identity for addition of zero.
 
-The output language here is only univariate polynomial expressions.
-Such identities do not require the full strength of their possible
-proofs. An important next test is to export a statement about a
-recursively defined program whose termination uses induction. Neither
-the sizes of the encoded proofs nor their enumeration ranks are bounded
-by the six-clause count.
+## Exporting an unbounded search
+
+The seventh clause turns range inclusion into a guarded equation for a
+recursive search. [ChurchSearch](../Hstar/Oracle/ChurchSearch.lean)
+uses only one extra clause and reuses both unary relations. Write
+`B f g = f ∘ g` for composition and `C f x y = f y x` for exchange.
+For arbitrary completed programs `s` and `f`, the search program is
+
+```text
+search s f = V (C B s) f.
+```
+
+This is the least function above `f` closed under precomposition by
+`s`. On a sequence with `s x(n) = x(n+1)`, its value at `x(0)` is the
+join of the values `f x(n)` over all natural numbers. Theorem
+`Orbit.search_at` needs no additivity of the step or the observation.
+The join stays in function position.
+
+For each input `n`, compare the first program's output at `n` with
+the second program's output at successive numbers starting at zero.
+Equality returns identity and inequality returns bottom. The join
+therefore returns identity exactly when a match exists. The search
+returns a verdict, with no selected witness. Theorem `Export.range_iff`
+identifies the guarded constant-identity equation with
+
+```text
+∀ n, ∃ m, a(n) = b(m).
+```
+
+Theorems `Export.search_checked` and `Export.search_reflect` verify the
+clause and its use with a proof from full second-order arithmetic.
+`Export.search_identity` starts from a finite proof that each input
+occurs in the identity's range. The recursive computation still has to
+search from zero. `Export.search_missing` refutes the analogous equation
+when the second program is constantly zero.
+
+The two certified programs are still univariate polynomial expressions.
+The identity example uses elementary logic. A stronger benchmark would
+export termination of a recursively defined program whose proof requires
+substantial induction. Neither proof size nor enumeration rank is bounded
+by the seven-clause count.
 
 ## Verification
 
-Run `lake build Hstar.Oracle.ChurchExport Hstar.Oracle.PrincipalSystemF Hstar.Oracle.SignedFolds`
+Run `lake build Hstar.Oracle.ChurchSearch Hstar.Oracle.PrincipalSystemF Hstar.Oracle.SignedFolds`
 and `lake test`. The pinned statements are in
 [Test/Headlines/Oracle.lean](../Test/Headlines/Oracle.lean).
