@@ -94,10 +94,10 @@ preserves BOT and binary joins, `boundPairs_residual` identifies the latter
 test with the negative name of the meet of the right adjoints evaluated
 at their respective bounds x.
 
-The shared binder ranges over all completed values. A translation of
-arbitrary second-order formulas would still have to represent the intended
-domain of quantification and construct the callback uniformly. The results
-give no such general translation or estimate of proof search cost.
+The shared binder ranges over all completed values.
+The [zero-cut interpretation](zero-cut.md) gives an exact restriction,
+classifies extensional zero tests on arbitrary representatives and derives
+full comprehension with one additional binder.
 
 ## Related approaches
 

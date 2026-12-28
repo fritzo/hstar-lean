@@ -15,6 +15,7 @@ import Hstar.Oracle.BohmSeparation
 import Hstar.Oracle.BoundPairs
 import Hstar.Oracle.Boundedness
 import Hstar.Oracle.Callback
+import Hstar.Oracle.CanonicalNames
 import Hstar.Oracle.CertificateLimits
 import Hstar.Oracle.Certificates
 import Hstar.Oracle.ChurchAlias
@@ -36,6 +37,13 @@ import Hstar.Oracle.CompletedTesting
 import Hstar.Oracle.CompletedTypes
 import Hstar.Oracle.ComputableOrdinal
 import Hstar.Oracle.Coupled
+import Hstar.Oracle.CutArithmetic
+import Hstar.Oracle.CutCalculus
+import Hstar.Oracle.CutCompiler
+import Hstar.Oracle.CutDerivation
+import Hstar.Oracle.CutPairs
+import Hstar.Oracle.CutSize
+import Hstar.Oracle.CutTerms
 import Hstar.Oracle.CutVerdict
 import Hstar.Oracle.Cuts
 import Hstar.Oracle.Deferred
@@ -78,6 +86,8 @@ import Hstar.Oracle.NormalForm
 import Hstar.Oracle.Observability
 import Hstar.Oracle.OpenFusion
 import Hstar.Oracle.OrderCode
+import Hstar.Oracle.PairedLimits
+import Hstar.Oracle.PairedVerdicts
 import Hstar.Oracle.PartialQuotation
 import Hstar.Oracle.PeanoInterpretation
 import Hstar.Oracle.PositiveInductive
@@ -137,6 +147,7 @@ import Hstar.Oracle.Transfer
 import Hstar.Oracle.TreeLaws
 import Hstar.Oracle.TreeRules
 import Hstar.Oracle.WellFounded
+import Hstar.Oracle.ZeroCut
 import Hstar.Oracle.ZeroFiber
 
 /-! # Headline theorems: `Hstar.Oracle`
@@ -996,6 +1007,48 @@ info: 'Hstar.Observation.Completion.wellFoundedPart_boox' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.wellFoundedPart_boox
+
+/-! ## Hstar.Oracle.CanonicalNames -/
+
+/--
+info: Hstar.Observation.Completion.Cut.canonical_dual : ∀ (p : ℕ → Prop) (n : ℕ),
+  (Hstar.Observation.Completion.Cut.name p).annihilator.app
+        (Hstar.Observation.Completion.embed (Hstar.PartrecCompiler.eqC.app (Hstar.PartrecCompiler.num n))) =
+      Hstar.Observation.Completion.embed ⊥ ↔
+    ¬p n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.canonical_dual
+/--
+info: 'Hstar.Observation.Completion.Cut.canonical_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.canonical_dual
+/--
+info: Hstar.Observation.Completion.Cut.no_canonical_totality : ¬∃ f,
+    ∀ (p : ℕ → Prop),
+      Hstar.Observation.Completion.Cut.act f (Hstar.Observation.Completion.Cut.name p) ≠
+          Hstar.Observation.Completion.embed ⊥ ↔
+        ∀ (n : ℕ), p n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.no_canonical_totality
+/--
+info: 'Hstar.Observation.Completion.Cut.no_canonical_totality' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.no_canonical_totality
+/--
+info: Hstar.Observation.Completion.Cut.no_normalizer : ¬∃ f,
+    ∀ (x : Hstar.Observation.Completion), f.app x = Hstar.Observation.Completion.Cut.normalize x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.no_normalizer
+/--
+info: 'Hstar.Observation.Completion.Cut.no_normalizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.no_normalizer
 
 /-! ## Hstar.Oracle.CertificateLimits -/
 
@@ -2202,6 +2255,236 @@ info: 'Hstar.Observation.Completion.disjointTerm_eq' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.disjointTerm_eq
+
+/-! ## Hstar.Oracle.CutArithmetic -/
+
+/--
+info: @Hstar.Power.lower_correct : ∀ {Γ : Hstar.Power.Ctx} {k : Hstar.Power.Kind} (a : Hstar.Power.Expr Γ k)
+  (σ : Hstar.Observation.Completion.Cut.Store) (ρ : Hstar.Power.Env Γ),
+  (Hstar.Power.Related σ fun {s} => ρ) →
+    Hstar.Power.Matches k (Hstar.Observation.Completion.Cut.Raw.run σ (Hstar.Power.lower a))
+      (Hstar.Power.eval (fun {s} => ρ) a)
+-/
+#guard_msgs in
+#check @Hstar.Power.lower_correct
+/--
+info: 'Hstar.Power.lower_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.lower_correct
+/--
+info: Hstar.Power.lower_sentence : ∀ (p : Hstar.Power.Pred []) (σ : Hstar.Observation.Completion.Cut.Store),
+  Hstar.Observation.Completion.Cut.Raw.run σ (Hstar.Power.lower p) = Hstar.Observation.Completion.embed ⊥ ↔
+    Hstar.Power.Holds (fun {s} v => nomatch v) p
+-/
+#guard_msgs in
+#check @Hstar.Power.lower_sentence
+/--
+info: 'Hstar.Power.lower_sentence' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.lower_sentence
+/--
+info: @Hstar.Power.lower_sub : ∀ {Γ Δ : Hstar.Power.Ctx} {k : Hstar.Power.Kind} (a : Hstar.Power.Expr Γ k)
+  (r : Hstar.Power.Sub Γ Δ) (f : ℕ → Hstar.Observation.Completion.Cut.Raw),
+  (∀ {t : Hstar.Power.Base} (i : Hstar.Power.Var Γ t), Hstar.Power.lower (r i) = f (Hstar.Power.index i)) →
+    Hstar.Power.lower (Hstar.Power.sub (fun {s} => r) a) =
+      Hstar.Observation.Completion.Cut.Raw.sub f (Hstar.Power.lower a)
+-/
+#guard_msgs in
+#check @Hstar.Power.lower_sub
+/--
+info: 'Hstar.Power.lower_sub' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.lower_sub
+
+/-! ## Hstar.Oracle.CutCalculus -/
+
+/--
+info: @Hstar.Observation.Completion.Cut.Seq.sound : ∀ {Γ : Hstar.Observation.Completion.Cut.Context}
+  {p q : Hstar.Observation.Completion.Cut.Raw} (d : Hstar.Observation.Completion.Cut.Seq Γ p q)
+  (ρ : Hstar.Observation.Completion.Cut.Store),
+  Hstar.Observation.Completion.Cut.Admits Γ ρ →
+    Hstar.Observation.Completion.Cut.Raw.run ρ p = Hstar.Observation.Completion.embed ⊥ →
+      Hstar.Observation.Completion.Cut.Raw.run ρ q = Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.Seq.sound
+/--
+info: 'Hstar.Observation.Completion.Cut.Seq.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.Seq.sound
+
+/-! ## Hstar.Oracle.CutCompiler -/
+
+/--
+info: @Hstar.Power.lowerProof : {Γ : Hstar.Power.Ctx} →
+  {p : Hstar.Power.Pred Γ} →
+    Hstar.Power.Deriv Hstar.Power.Scope.full p →
+      Hstar.Observation.Completion.Cut.Seq (Hstar.Power.Guards Γ) Hstar.Observation.Completion.Cut.Raw.unit
+        (Hstar.Power.lower p)
+-/
+#guard_msgs in
+#check @Hstar.Power.lowerProof
+/--
+info: 'Hstar.Power.lowerProof' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.lowerProof
+/--
+info: @Hstar.Power.lowerProof_zero : ∀ {p : Hstar.Power.Pred []} (d : Hstar.Power.Deriv Hstar.Power.Scope.full p)
+  (ρ : Hstar.Observation.Completion.Cut.Store),
+  Hstar.Observation.Completion.Cut.Raw.run ρ (Hstar.Power.lower p) = Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Power.lowerProof_zero
+/--
+info: 'Hstar.Power.lowerProof_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.lowerProof_zero
+
+/-! ## Hstar.Oracle.CutDerivation -/
+
+/--
+info: @Hstar.Observation.Completion.Cut.Seq.betaL : {Γ : Hstar.Observation.Completion.Cut.Context} →
+  (p : Hstar.Observation.Completion.Cut.Raw) →
+    Hstar.Observation.Completion.Cut.Seq (true :: Γ) (Hstar.Observation.Completion.Cut.ext p.collect) p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.Seq.betaL
+/--
+info: 'Hstar.Observation.Completion.Cut.Seq.betaL' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.Seq.betaL
+/--
+info: @Hstar.Observation.Completion.Cut.Seq.betaR : {Γ : Hstar.Observation.Completion.Cut.Context} →
+  (p : Hstar.Observation.Completion.Cut.Raw) →
+    Hstar.Observation.Completion.Cut.Seq (true :: Γ) p (Hstar.Observation.Completion.Cut.ext p.collect)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.Seq.betaR
+/--
+info: 'Hstar.Observation.Completion.Cut.Seq.betaR' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.Seq.betaR
+/--
+info: @Hstar.Observation.Completion.Cut.Seq.comprehend : {Γ : Hstar.Observation.Completion.Cut.Context} →
+  (p : Hstar.Observation.Completion.Cut.Raw) →
+    Hstar.Observation.Completion.Cut.Seq Γ Hstar.Observation.Completion.Cut.Raw.unit
+      (Hstar.Observation.Completion.Cut.deny
+        (Hstar.Observation.Completion.Cut.deny (Hstar.Observation.Completion.Cut.agrees p)).all)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.Seq.comprehend
+/--
+info: 'Hstar.Observation.Completion.Cut.Seq.comprehend' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.Seq.comprehend
+
+/-! ## Hstar.Oracle.CutPairs -/
+
+/--
+info: Hstar.Observation.Completion.Cut.Raw.pairs_inf : ∀ (f : Hstar.Observation.Completion.Cut.Raw)
+  (ρ : Hstar.Observation.Completion.Cut.Store) (g : (ℕ → Prop) → Hstar.Observation.Completion),
+  (∀ (p : ℕ → Prop),
+      ((Hstar.Observation.Completion.Cut.Raw.run ρ f).app (Hstar.Observation.Completion.Cut.name p).annihilator).app
+          (Hstar.Observation.Completion.Cut.name p) =
+        (g p).annihilator) →
+    Hstar.Observation.Completion.Cut.Raw.run ρ f.pairs = (⨅ p, g p).annihilator
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.Raw.pairs_inf
+/--
+info: 'Hstar.Observation.Completion.Cut.Raw.pairs_inf' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.Raw.pairs_inf
+/--
+info: Hstar.Observation.Completion.Cut.Raw.run_pairs : ∀ (f : Hstar.Observation.Completion.Cut.Raw)
+  (ρ : Hstar.Observation.Completion.Cut.Store),
+  Hstar.Observation.Completion.Cut.Raw.run ρ f.pairs =
+    ⨆ p,
+      ((Hstar.Observation.Completion.Cut.Raw.run ρ f).app (Hstar.Observation.Completion.Cut.name p).annihilator).app
+        (Hstar.Observation.Completion.Cut.name p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.Raw.run_pairs
+/--
+info: 'Hstar.Observation.Completion.Cut.Raw.run_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.Raw.run_pairs
+
+/-! ## Hstar.Oracle.CutSize -/
+
+/--
+info: Hstar.Observation.Completion.Cut.Raw.nodes_all : ∀ (p : Hstar.Observation.Completion.Cut.Raw), p.all.nodes = p.nodes + 2
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.Raw.nodes_all
+/--
+info: 'Hstar.Observation.Completion.Cut.Raw.nodes_all' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.Raw.nodes_all
+/--
+info: Hstar.Observation.Completion.Cut.Raw.nodes_allNat : ∀ (p : Hstar.Observation.Completion.Cut.Raw),
+  p.allNat.nodes = p.nodes + 48
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.Raw.nodes_allNat
+/--
+info: 'Hstar.Observation.Completion.Cut.Raw.nodes_allNat' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.Raw.nodes_allNat
+/--
+info: Hstar.Observation.Completion.Cut.Raw.nodes_collect : ∀ (p : Hstar.Observation.Completion.Cut.Raw),
+  p.collect.nodes = p.nodes + 57
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.Raw.nodes_collect
+/--
+info: 'Hstar.Observation.Completion.Cut.Raw.nodes_collect' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.Raw.nodes_collect
+/--
+info: @Hstar.Power.lower_nodes : ∀ {Γ : Hstar.Power.Ctx} {k : Hstar.Power.Kind} (a : Hstar.Power.Expr Γ k),
+  (Hstar.Power.lower a).nodes ≤ 57 * Hstar.Power.nodes a
+-/
+#guard_msgs in
+#check @Hstar.Power.lower_nodes
+/--
+info: 'Hstar.Power.lower_nodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.lower_nodes
+
+/-! ## Hstar.Oracle.CutTerms -/
+
+/--
+info: Hstar.Observation.Completion.Cut.Raw.collect_beta : ∀ (ρ : Hstar.Observation.Completion.Cut.Store)
+  (p : Hstar.Observation.Completion.Cut.Raw) (n : ℕ),
+  (Hstar.Observation.Completion.Cut.Raw.run ρ p.collect).app (Hstar.Observation.Completion.Cut.numeral n) =
+      Hstar.Observation.Completion.embed ⊥ ↔
+    Hstar.Observation.Completion.Cut.Raw.run
+        (Hstar.Observation.Completion.Cut.cons (Hstar.Observation.Completion.Cut.numeral n) ρ) p =
+      Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.Raw.collect_beta
+/--
+info: 'Hstar.Observation.Completion.Cut.Raw.collect_beta' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.Raw.collect_beta
 
 /-! ## Hstar.Oracle.CutVerdict -/
 
@@ -4797,6 +5080,53 @@ info: 'Hstar.Semiset.pack_inf_counterexample' depends on axioms: [propext, Class
 -/
 #guard_msgs in
 #print axioms Hstar.Semiset.pack_inf_counterexample
+
+/-! ## Hstar.Oracle.PairedLimits -/
+
+/--
+info: Hstar.Observation.Completion.Cut.paired_antitone : ∀ (f : Hstar.Observation.Completion)
+  (g : (ℕ → Prop) → Hstar.Observation.Completion),
+  (∀ (x : Hstar.Observation.Completion),
+      Hstar.Observation.Completion.Cut.act f x = g (Hstar.Observation.Completion.Cut.reads x)) →
+    Antitone g
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.paired_antitone
+/--
+info: 'Hstar.Observation.Completion.Cut.paired_antitone' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.paired_antitone
+/--
+info: Hstar.Observation.Completion.Cut.paired_collapse : ∀ (f : Hstar.Observation.Completion)
+  (g : (ℕ → Prop) → Hstar.Observation.Completion),
+  (∀ (x : Hstar.Observation.Completion),
+      Hstar.Observation.Completion.Cut.act f x = g (Hstar.Observation.Completion.Cut.reads x)) →
+    (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Observation.Completion.boundPairs)).app f =
+      g fun x => False
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.paired_collapse
+/--
+info: 'Hstar.Observation.Completion.Cut.paired_collapse' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.paired_collapse
+
+/-! ## Hstar.Oracle.PairedVerdicts -/
+
+/--
+info: Hstar.Observation.Completion.Cut.verdict_iff : ∀ (v : (ℕ → Prop) → Prop),
+  (∃ f, Hstar.Observation.Completion.Cut.Verdict f v) ↔
+    (∀ (p : ℕ → Prop), ¬v p) ∨ ∃ s, ∀ (p : ℕ → Prop), v p ↔ ∀ (n : ℕ), s n → p n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.verdict_iff
+/--
+info: 'Hstar.Observation.Completion.Cut.verdict_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.verdict_iff
 
 /-! ## Hstar.Oracle.PartialQuotation -/
 
@@ -8767,6 +9097,55 @@ info: 'Hstar.Observation.Completion.Reach.wellFoundedPart_transition' depends on
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reach.wellFoundedPart_transition
+
+/-! ## Hstar.Oracle.ZeroCut -/
+
+/--
+info: @Hstar.Observation.Completion.Cut.cut_le : ∀ {f : Hstar.Observation.Completion → Hstar.Observation.Completion}
+  {z : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Cut.cut f ≤ z ↔
+    ∀ (x : Hstar.Observation.Completion), f x = Hstar.Observation.Completion.embed ⊥ → x ≤ z
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.cut_le
+/--
+info: 'Hstar.Observation.Completion.Cut.cut_le' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.cut_le
+/--
+info: Hstar.Observation.Completion.Cut.name_le : ∀ (p : ℕ → Prop) (x : Hstar.Observation.Completion),
+  x ≤ Hstar.Observation.Completion.Cut.name p ↔ ∀ (n : ℕ), p n → Hstar.Observation.Completion.Cut.reads x n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.name_le
+/--
+info: 'Hstar.Observation.Completion.Cut.name_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.name_le
+/--
+info: Hstar.Observation.Completion.Cut.order_iff : ∀ (x y : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.Cut.cut fun h => h.app y).app x = Hstar.Observation.Completion.embed ⊥ ↔ x ≤ y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.order_iff
+/--
+info: 'Hstar.Observation.Completion.Cut.order_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.order_iff
+/--
+info: Hstar.Observation.Completion.Cut.reads_name : ∀ (p : ℕ → Prop) (n : ℕ),
+  Hstar.Observation.Completion.Cut.reads (Hstar.Observation.Completion.Cut.name p) n ↔ p n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Cut.reads_name
+/--
+info: 'Hstar.Observation.Completion.Cut.reads_name' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Cut.reads_name
 
 /-! ## Hstar.Oracle.ZeroFiber -/
 

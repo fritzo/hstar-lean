@@ -163,7 +163,7 @@ theorem lfpClass_reach (b : α → Prop) {R : α → α → Prop} {r : Completio
   exact (classifies_diamondOp_unmasked (classifies_domStates T p) hr).unique
     (classifies_domStates T _)
 
-private theorem app_chain (f : Completion) (x : ℕ → Completion) (hx : Monotone x)
+theorem app_chain (f : Completion) (x : ℕ → Completion) (hx : Monotone x)
     (z : Completion) (hz : ∀ n, app f (x n) ≤ z) : app f (⨆ n, x n) ≤ z := by
   let u := {b : Behavior // ∃ n, embed b ≤ x n}
   have hu : Nonempty u := ⟨⟨⊥, 0, embed_bot_le _⟩⟩
