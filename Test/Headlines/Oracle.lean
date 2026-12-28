@@ -19,8 +19,11 @@ import Hstar.Oracle.CanonicalNames
 import Hstar.Oracle.CertificateLimits
 import Hstar.Oracle.Certificates
 import Hstar.Oracle.ChurchAlias
+import Hstar.Oracle.ChurchArithmetic
+import Hstar.Oracle.ChurchExport
 import Hstar.Oracle.ChurchGoal
 import Hstar.Oracle.ChurchInduction
+import Hstar.Oracle.ChurchPower
 import Hstar.Oracle.ChurchReadback
 import Hstar.Oracle.Clash
 import Hstar.Oracle.ClassifierClosure
@@ -119,6 +122,9 @@ import Hstar.Oracle.PowerArithmetic
 import Hstar.Oracle.PowerBridge
 import Hstar.Oracle.PowerTower
 import Hstar.Oracle.PredicateAlgebra
+import Hstar.Oracle.PrincipalFolds
+import Hstar.Oracle.PrincipalSystemF
+import Hstar.Oracle.PrincipalTypes
 import Hstar.Oracle.Profile
 import Hstar.Oracle.QLess
 import Hstar.Oracle.QLessArithmetic
@@ -162,6 +168,7 @@ import Hstar.Oracle.SemisetLearning
 import Hstar.Oracle.SemisetLimit
 import Hstar.Oracle.SemisetOperations
 import Hstar.Oracle.Sharp
+import Hstar.Oracle.SignedFolds
 import Hstar.Oracle.Sketch
 import Hstar.Oracle.Streams
 import Hstar.Oracle.Strength
@@ -1231,6 +1238,67 @@ info: 'Hstar.Observation.Completion.GoalCode.Church.larger_fixed' depends on axi
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.GoalCode.Church.larger_fixed
 
+/-! ## Hstar.Oracle.ChurchArithmetic -/
+
+/--
+info: @Hstar.Power.Native.faithful : ∀ {Γ : Hstar.Power.Ctx} {k : Hstar.Power.Kind} (a : Hstar.Power.Expr Γ k)
+  {σ : Hstar.Power.Native.Assignment Γ} {ρ : Hstar.Power.Env Γ},
+  (Hstar.Power.Native.Agrees (fun {s} => σ) fun {s} => ρ) →
+    Hstar.Power.Native.Matches k (Hstar.Power.Native.denote (fun {s} => σ) a) (Hstar.Power.eval (fun {s} => ρ) a)
+-/
+#guard_msgs in
+#check @Hstar.Power.Native.faithful
+/--
+info: 'Hstar.Power.Native.faithful' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.Native.faithful
+
+/-! ## Hstar.Oracle.ChurchExport -/
+
+/--
+info: @Hstar.Power.Native.Export.Rules.reflect : ∀ {db ok : Hstar.Observation.Completion → Prop},
+  Hstar.Power.Native.Export.Rules db ok →
+    Hstar.Observation.Completion.Cut.Basis.concrete.Closed db →
+      ∀ {a b : Hstar.Power.Native.Export.Arg} (d : Hstar.Power.Deriv Hstar.Power.Scope.full (Hstar.Power.Expr.eq a b)),
+        Hstar.Observation.Completion.Church.guard
+            (Hstar.Power.Native.Export.prog (Hstar.Power.Native.Export.packet a)) =
+          Hstar.Observation.Completion.Church.guard
+            (Hstar.Power.Native.Export.prog (Hstar.Power.Native.Export.packet b))
+-/
+#guard_msgs in
+#check @Hstar.Power.Native.Export.Rules.reflect
+/--
+info: 'Hstar.Power.Native.Export.Rules.reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.Native.Export.Rules.reflect
+/--
+info: Hstar.Power.Native.Export.add_zero : Hstar.Observation.Completion.Church.guard
+    (Hstar.Power.Native.Export.prog
+      (Hstar.Power.Native.Export.packet (Hstar.Power.Expr.add Hstar.Power.head Hstar.Power.Expr.zero))) =
+  Hstar.Observation.Completion.Church.guard
+    (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))
+-/
+#guard_msgs in
+#check @Hstar.Power.Native.Export.add_zero
+/--
+info: 'Hstar.Power.Native.Export.add_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.Native.Export.add_zero
+/--
+info: Hstar.Power.Native.Export.checked : Hstar.Power.Native.Export.Rules Hstar.Observation.Completion.Cut.Basis.valid
+  Hstar.Power.Native.Export.certified
+-/
+#guard_msgs in
+#check @Hstar.Power.Native.Export.checked
+/--
+info: 'Hstar.Power.Native.Export.checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.Native.Export.checked
+
 /-! ## Hstar.Oracle.ChurchGoal -/
 
 /--
@@ -1361,6 +1429,60 @@ info: 'Hstar.Observation.Completion.Church.uncast_counterexample' depends on axi
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Church.uncast_counterexample
+
+/-! ## Hstar.Oracle.ChurchPower -/
+
+/--
+info: Hstar.Observation.Completion.Church.envelope : ∀ (p : ℕ → Prop) (m : ℕ),
+  (∀ (x : Hstar.Observation.Completion),
+      (∀ (n : ℕ), p n → Hstar.Observation.Completion.Church.atom n ≤ x) →
+        Hstar.Observation.Completion.Church.atom m ≤ x) ↔
+    p m
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Church.envelope
+/--
+info: 'Hstar.Observation.Completion.Church.envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Church.envelope
+/--
+info: Hstar.Observation.Completion.Church.forall_support : ∀ (p : Set ℕ → Prop),
+  (∀ (x : Hstar.Observation.Completion), p (Hstar.Observation.Completion.Church.support x)) ↔ ∀ (s : Set ℕ), p s
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Church.forall_support
+/--
+info: 'Hstar.Observation.Completion.Church.forall_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Church.forall_support
+/--
+info: Hstar.Observation.Completion.Church.inclusion : ∀ (s t : Set ℕ),
+  Hstar.Observation.Completion.Church.name s ≤ Hstar.Observation.Completion.Church.name t ↔ s ⊆ t
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Church.inclusion
+/--
+info: 'Hstar.Observation.Completion.Church.inclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Church.inclusion
+/--
+info: Hstar.Observation.Completion.Church.test_comprehension : ∀ (p : ℕ → Prop),
+  ∃ x ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure),
+    ∀ (n : ℕ),
+      (Hstar.Observation.Completion.Church.principalTest x).holds (Hstar.SystemF.Certificate.church n)
+          (Hstar.SystemF.Certificate.church n) ↔
+        p n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Church.test_comprehension
+/--
+info: 'Hstar.Observation.Completion.Church.test_comprehension' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Church.test_comprehension
 
 /-! ## Hstar.Oracle.ChurchReadback -/
 
@@ -7345,6 +7467,147 @@ info: 'Hstar.Observation.Completion.pullback_forall_adjunction' depends on axiom
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.pullback_forall_adjunction
 
+/-! ## Hstar.Oracle.PrincipalFolds -/
+
+/--
+info: @Hstar.Observation.Completion.Principal.fold : ∀ {domain : Hstar.Observation.Completion → Hstar.Observation.Completion}
+  {step : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Principal.Action domain step →
+    (Hstar.Observation.Completion.Principal.all fun x => Hstar.Observation.Completion.Principal.arr (domain x) x) =
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).comp step
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Principal.fold
+/--
+info: 'Hstar.Observation.Completion.Principal.fold' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Principal.fold
+/--
+info: @Hstar.Observation.Completion.Principal.iterate : ∀
+  {domain : Hstar.Observation.Completion → Hstar.Observation.Completion} {step : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Principal.Action domain step →
+    (Hstar.Observation.Completion.Principal.all fun x =>
+        Hstar.Observation.Completion.Principal.arr (domain x) (Hstar.Observation.Completion.Principal.arr x x)) =
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).comp step
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Principal.iterate
+/--
+info: 'Hstar.Observation.Completion.Principal.iterate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Principal.iterate
+/--
+info: Hstar.Observation.Completion.Principal.trees : (Hstar.Observation.Completion.Principal.all fun x =>
+    Hstar.Observation.Completion.Principal.arr
+      (Hstar.Observation.Completion.Principal.arr x (Hstar.Observation.Completion.Principal.arr x x))
+      (Hstar.Observation.Completion.Principal.arr x x)) =
+  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).comp
+    (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.w))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Principal.trees
+/--
+info: 'Hstar.Observation.Completion.Principal.trees' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Principal.trees
+
+/-! ## Hstar.Oracle.PrincipalSystemF -/
+
+/--
+info: Hstar.Observation.Completion.Principal.diagonal_joint : ((Hstar.Observation.Completion.embed
+              (Hstar.Algebra.denote Hstar.Term.w)).app
+          (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))).app
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)) ≤
+    Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure) ∧
+  Hstar.Observation.Completion.Church.Total
+    ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.w)).app
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Principal.diagonal_joint
+/--
+info: 'Hstar.Observation.Completion.Principal.diagonal_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Principal.diagonal_joint
+/--
+info: @Hstar.Observation.Completion.Principal.fundamental : ∀ {n m : ℕ} {Γ : Fin m → Hstar.SystemF.Ty n}
+  {p : Hstar.Observation.Behavior} {a : Hstar.SystemF.Ty n},
+  Hstar.SystemF.Certificate.Derives Γ p a →
+    ∀ (ρ : Fin n → Hstar.Observation.Completion) (e : Hstar.Observation.Behavior),
+      Hstar.Observation.Completion.Principal.Bounded Γ ρ e →
+        Hstar.Observation.Completion.embed (p.app e) ≤ Hstar.Observation.Completion.Principal.interp ρ a
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Principal.fundamental
+/--
+info: 'Hstar.Observation.Completion.Principal.fundamental' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Principal.fundamental
+
+/-! ## Hstar.Oracle.PrincipalTypes -/
+
+/--
+info: Hstar.Observation.Completion.Principal.all_fixed : (Hstar.Observation.Completion.Principal.all fun a =>
+    Hstar.Observation.Completion.Principal.arr (Hstar.Observation.Completion.Principal.arr a a) a) =
+  Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Principal.all_fixed
+/--
+info: 'Hstar.Observation.Completion.Principal.all_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Principal.all_fixed
+/--
+info: Hstar.Observation.Completion.Principal.all_intersection : (Hstar.Observation.Completion.Principal.all fun a =>
+    Hstar.Observation.Completion.Principal.arr (Hstar.Observation.Completion.Principal.arr a a)
+      (Hstar.Observation.Completion.Principal.arr (Hstar.Observation.Completion.Principal.arr a a)
+        (Hstar.Observation.Completion.Principal.arr a a))) =
+  Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.intersection)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Principal.all_intersection
+/--
+info: 'Hstar.Observation.Completion.Principal.all_intersection' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Principal.all_intersection
+/--
+info: Hstar.Observation.Completion.Principal.all_iterator : (Hstar.Observation.Completion.Principal.all fun a =>
+    Hstar.Observation.Completion.Principal.arr (Hstar.Observation.Completion.Principal.arr a a)
+      (Hstar.Observation.Completion.Principal.arr a a)) =
+  Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Principal.all_iterator
+/--
+info: 'Hstar.Observation.Completion.Principal.all_iterator' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Principal.all_iterator
+/--
+info: Hstar.Observation.Completion.Principal.all_subs : (Hstar.Observation.Completion.Principal.all fun a =>
+    Hstar.Observation.Completion.Principal.all fun b =>
+      Hstar.Observation.Completion.Principal.all fun d =>
+        Hstar.Observation.Completion.Principal.arr
+          (Hstar.Observation.Completion.Principal.arr a (Hstar.Observation.Completion.Principal.arr b d))
+          (Hstar.Observation.Completion.Principal.arr (Hstar.Observation.Completion.Principal.arr a b)
+            (Hstar.Observation.Completion.Principal.arr a d))) =
+  Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Principal.all_subs
+/--
+info: 'Hstar.Observation.Completion.Principal.all_subs' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Principal.all_subs
+
 /-! ## Hstar.Oracle.Profile -/
 
 /--
@@ -9912,6 +10175,53 @@ info: 'Hstar.Observation.Completion.Reach.sharp' depends on axioms: [propext, Cl
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reach.sharp
+
+/-! ## Hstar.Oracle.SignedFolds -/
+
+/--
+info: @Hstar.Observation.Completion.Principal.Acts.fold_dual : ∀ {k s : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Principal.Acts k s →
+    Hstar.Observation.Completion.Principal.Dual (Hstar.Observation.Completion.Principal.foldTest k)
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).comp s)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Principal.Acts.fold_dual
+/--
+info: 'Hstar.Observation.Completion.Principal.Acts.fold_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Principal.Acts.fold_dual
+/--
+info: @Hstar.Observation.Completion.Principal.Acts.iter_dual : ∀ {k s : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Principal.Acts k s →
+    Hstar.Observation.Completion.Principal.Dual (Hstar.Observation.Completion.Principal.iterTest k)
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).comp s)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Principal.Acts.iter_dual
+/--
+info: 'Hstar.Observation.Completion.Principal.Acts.iter_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Principal.Acts.iter_dual
+/--
+info: @Hstar.Observation.Completion.Principal.dual_lists : ∀ {n a : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Principal.Dual n a →
+    Hstar.Observation.Completion.Principal.Dual
+      (Hstar.Observation.Completion.Principal.iterTest
+        (Hstar.Observation.Completion.Principal.prefixArg n Hstar.Observation.Completion.Principal.endo))
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).comp
+        (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+              (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))).app
+          a))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Principal.dual_lists
+/--
+info: 'Hstar.Observation.Completion.Principal.dual_lists' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Principal.dual_lists
 
 /-! ## Hstar.Oracle.Sketch -/
 
