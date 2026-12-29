@@ -44,6 +44,25 @@ private theorem assemble_onto (y : Completion) : ∃ t, assemble t = y := by
   have le : embed (Profile.val i) ≤ y := hi.symm ▸ b.property
   simp only [t, ite_eq_left le, hi, le_refl]
 
+/-- A stream of natural numbers can present any completed witness.
+The decoder need only be a completed program. -/
+theorem witness_decoder :
+    ∃ (d : Completion) (read : (ℕ → ℕ) → Completion), Function.Surjective read ∧
+      ∀ s x, Names (fun i => embed (num i)) s x → app d x = read s := by
+  let values := table (fun i => embed (Profile.val i)) id
+  let d := comp (orbit K R) (app B values)
+  refine ⟨d, assemble, assemble_onto, fun s x hx => ?_⟩
+  unfold d
+  rw [comp_apply, orbit_at]
+  refine iSup_congr fun i => ?_
+  have e (n : ℕ) : run K R n = embed (num n) := by
+    induction n with
+    | zero => rfl
+    | succ n ih => rw [run, ih, app_embed]; rfl
+  change app (comp values x) (run K R i) = _
+  rw [e, comp_apply, hx i]
+  exact names_table _ _ _
+
 variable {α : Type} (a : α → Completion)
 
 private def letter (z : α × ℕ) := pair (a z.1) (embed (Profile.val z.2))

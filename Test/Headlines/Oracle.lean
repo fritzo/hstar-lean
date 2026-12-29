@@ -148,6 +148,7 @@ import Hstar.Oracle.PrincipalFolds
 import Hstar.Oracle.PrincipalSystemF
 import Hstar.Oracle.PrincipalTypes
 import Hstar.Oracle.Profile
+import Hstar.Oracle.ProjectiveStreams
 import Hstar.Oracle.QLess
 import Hstar.Oracle.QLessArithmetic
 import Hstar.Oracle.QLessCertificates
@@ -164,6 +165,8 @@ import Hstar.Oracle.Quoting
 import Hstar.Oracle.Ranking
 import Hstar.Oracle.RankingOracle
 import Hstar.Oracle.ReachStage
+import Hstar.Oracle.ReflectionDiagonal
+import Hstar.Oracle.ReflectionLevels
 import Hstar.Oracle.Refutation
 import Hstar.Oracle.RelationAlgebra
 import Hstar.Oracle.RelationalHorn
@@ -9020,6 +9023,23 @@ info: 'Hstar.Observation.Completion.covariantSup_coanalytic' depends on axioms: 
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.covariantSup_coanalytic
 
+/-! ## Hstar.Oracle.ProjectiveStreams -/
+
+/--
+info: @Hstar.Observation.Completion.StreamOrder.atLevel_iff : ∀ {α : Type} {a : α → Hstar.Observation.Completion}
+  [inst : TopologicalSpace α] [DiscreteTopology α] [PolishSpace α],
+  Hstar.Observation.Completion.StreamOrder.Separated a →
+    ∀ (n : ℕ) (P : Set (ℕ → α)),
+      Hstar.Observation.Completion.StreamOrder.AtLevel a n P ↔ Hstar.Observation.Completion.StreamOrder.Universal n P
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.StreamOrder.atLevel_iff
+/--
+info: 'Hstar.Observation.Completion.StreamOrder.atLevel_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.StreamOrder.atLevel_iff
+
 /-! ## Hstar.Oracle.QLess -/
 
 /--
@@ -10205,6 +10225,111 @@ info: 'Hstar.Observation.Completion.Reach.stage_iff' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reach.stage_iff
+
+/-! ## Hstar.Oracle.ReflectionDiagonal -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.no_lowering : ∀ {n m : ℕ},
+  n < m → ¬Hstar.Observation.Completion.Reflection.Defines n (Hstar.Observation.Completion.Reflection.Holds m)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.no_lowering
+/--
+info: 'Hstar.Observation.Completion.Reflection.no_lowering' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.no_lowering
+/--
+info: Hstar.Observation.Completion.Reflection.no_negator : ∀ (P : Hstar.Observation.Completion → Prop),
+  ¬∃ f, ∀ (x : Hstar.Observation.Completion), ¬P x ↔ P (f.app x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.no_negator
+/--
+info: 'Hstar.Observation.Completion.Reflection.no_negator' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.no_negator
+/--
+info: Hstar.Observation.Completion.Reflection.strict : ∀ (n : ℕ),
+  (Hstar.Observation.Completion.Reflection.Defines (n + 1) fun x =>
+      ¬Hstar.Observation.Completion.Reflection.Holds n x) ∧
+    ¬Hstar.Observation.Completion.Reflection.Defines n fun x => ¬Hstar.Observation.Completion.Reflection.Holds n x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.strict
+/--
+info: 'Hstar.Observation.Completion.Reflection.strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.strict
+/--
+info: Hstar.Observation.Completion.StreamOrder.universal_strict : ∀ (n : ℕ),
+  (∀ (P : Set (ℕ → ℕ)),
+      Hstar.Observation.Completion.StreamOrder.Universal n P →
+        Hstar.Observation.Completion.StreamOrder.Universal (n + 1) P) ∧
+    ∃ P,
+      Hstar.Observation.Completion.StreamOrder.Universal (n + 1) P ∧
+        ¬Hstar.Observation.Completion.StreamOrder.Universal n P
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.StreamOrder.universal_strict
+/--
+info: 'Hstar.Observation.Completion.StreamOrder.universal_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.StreamOrder.universal_strict
+
+/-! ## Hstar.Oracle.ReflectionLevels -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Defines.and : ∀ {P Q : Hstar.Observation.Completion → Prop} {n : ℕ},
+  Hstar.Observation.Completion.Reflection.Defines n P →
+    Hstar.Observation.Completion.Reflection.Defines n Q →
+      Hstar.Observation.Completion.Reflection.Defines n fun x => P x ∧ Q x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Defines.and
+/--
+info: 'Hstar.Observation.Completion.Reflection.Defines.and' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Defines.and
+/--
+info: @Hstar.Observation.Completion.Reflection.Defines.or : ∀ {P Q : Hstar.Observation.Completion → Prop} {n : ℕ},
+  Hstar.Observation.Completion.Reflection.Defines (n + 1) P →
+    Hstar.Observation.Completion.Reflection.Defines (n + 1) Q →
+      Hstar.Observation.Completion.Reflection.Defines (n + 1) fun x => P x ∨ Q x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Defines.or
+/--
+info: 'Hstar.Observation.Completion.Reflection.Defines.or' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Defines.or
+/--
+info: @Hstar.Observation.Completion.Reflection.Defines.raise : ∀ {P : Hstar.Observation.Completion → Prop} {n : ℕ},
+  Hstar.Observation.Completion.Reflection.Defines n P → Hstar.Observation.Completion.Reflection.Defines (n + 1) P
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Defines.raise
+/--
+info: 'Hstar.Observation.Completion.Reflection.Defines.raise' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Defines.raise
+/--
+info: Hstar.Observation.Completion.Reflection.holds_one : ∀ (e : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Reflection.Holds 1 e ↔ Hstar.Observation.Completion.Reflection.NoRoot e
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.holds_one
+/--
+info: 'Hstar.Observation.Completion.Reflection.holds_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.holds_one
 
 /-! ## Hstar.Oracle.Refutation -/
 

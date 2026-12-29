@@ -156,3 +156,48 @@ premise. Pairing this check with the two observer outputs gives one
 equation. `Reflection.entails_iff` identifies the conditional comparison
 with a single `NoRoot` judgment. Absence from a finite database supplies
 no evidence for this judgment.
+
+## A strict hierarchy from one operation
+
+Iterating exclusion gives exactly the finite universal projective levels
+on streams with a discrete Polish alphabet and separated letters. Each
+step uses the same rule for interpreting one more input. Write `H(n,e)`
+for judgment number `n` on a program `e`, and `hd,tl` for the two projections.
+
+```text
+H(0,e)       iff  hd e = tl e
+H(n+1,e)     iff  for every completed x, H(n,e x) fails
+```
+
+Thus `H(1,e)` is `NoRoot e`. The level is external to the program.
+[ReflectionLevels](../Hstar/Oracle/ReflectionLevels.lean) proves that
+previous levels embed into later ones. All levels permit conjunction.
+Every positive level also permits disjunction. To refute a conjunction at
+level one, a witness selects a branch with a validated Scott numeral and
+gives a counterexample for it. At higher levels, the two quantifiers for a
+disjunction can share one pair containing independent challenges.
+
+[ProjectiveStreams](../Hstar/Oracle/ProjectiveStreams.lean) defines
+`Universal 0` as the coanalytic sets. A successor takes the complement of
+a projection along Baire space. It pairs the input and the new sequence
+coordinate by coordinate. This is the usual recursion for the universal
+[projective classes](https://fabienhoareau.pages.math.cnrs.fr/Documents/Notes_on_descriptive_set_theory.pdf#page=7)
+with parameters, starting at the first class.
+
+`StreamOrder.atLevel_iff` proves that membership in `Universal n` is exactly
+representability by `H(n+1,e x)` for some completed program `e`, uniformly
+on every name `x`. One direction validates each sequence witness by
+an equation. The other uses a sequence to specify an arbitrary join of
+finite behaviors. The decoder in this direction is a completed value.
+
+[ReflectionDiagonal](../Hstar/Oracle/ReflectionDiagonal.lean) proves two
+strictness results. On all behaviors, no predicate can be negated by
+precomposing it with a program. If `f` did so, set `d x = f (x x)` and
+apply the proposed negation at `d d`. Yet constant formation `K` supplies
+exactly this negation one level up. On sequences of natural numbers, use
+each sequence to specify a program and negate the result of applying it
+to a guarded name of that sequence. This gives
+`StreamOrder.universal_strict` at every finite level.
+
+Strictness is about expressive power under program substitution. No
+increase in consistency strength follows from that assertion alone.
