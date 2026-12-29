@@ -121,6 +121,10 @@ import Hstar.Oracle.KernelOrder
 import Hstar.Oracle.KernelPower
 import Hstar.Oracle.Learning
 import Hstar.Oracle.LimitTest
+import Hstar.Oracle.ModalClosure
+import Hstar.Oracle.ModalExamples
+import Hstar.Oracle.ModalOrder
+import Hstar.Oracle.ModalTermination
 import Hstar.Oracle.NatGuard
 import Hstar.Oracle.NormalForm
 import Hstar.Oracle.Observability
@@ -7249,6 +7253,214 @@ info: 'Hstar.Observation.Completion.LimitTest.test_eq_identity_iff' depends on a
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.LimitTest.test_eq_identity_iff
+
+/-! ## Hstar.Oracle.ModalClosure -/
+
+/--
+info: @Hstar.Observation.Completion.Kernel.Box.paths : ∀ {f : Hstar.Observation.Completion} {R : ℕ → ℕ → Prop},
+  Hstar.Observation.Completion.Kernel.Box f R →
+    Hstar.Observation.Completion.Kernel.Box (Hstar.Observation.Completion.Kernel.paths f) (Relation.ReflTransGen R)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.Box.paths
+/--
+info: 'Hstar.Observation.Completion.Kernel.Box.paths' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.Box.paths
+/--
+info: @Hstar.Observation.Completion.Kernel.Box.positive : ∀ {f : Hstar.Observation.Completion} {R : ℕ → ℕ → Prop},
+  Hstar.Observation.Completion.Kernel.Box f R →
+    Hstar.Observation.Completion.Kernel.Box (Hstar.Observation.Completion.Kernel.positive f) (Relation.TransGen R)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.Box.positive
+/--
+info: 'Hstar.Observation.Completion.Kernel.Box.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.Box.positive
+/--
+info: Hstar.Observation.Completion.Kernel.total_positive : ∀ (f : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Kernel.Total (Hstar.Observation.Completion.Kernel.positive f) ↔
+    Hstar.Observation.Completion.Kernel.Total f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.total_positive
+/--
+info: 'Hstar.Observation.Completion.Kernel.total_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.total_positive
+
+/-! ## Hstar.Oracle.ModalExamples -/
+
+/--
+info: Hstar.Observation.Completion.Kernel.lexicographic_exists : ∃ f g,
+  Hstar.Observation.Completion.Kernel.Box f Hstar.Observation.Completion.Kernel.reset ∧
+    Hstar.Observation.Completion.Kernel.Box g Hstar.Observation.Completion.Kernel.decrement ∧
+      Hstar.Observation.Completion.Kernel.Total (f ⊔ g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.lexicographic_exists
+/--
+info: 'Hstar.Observation.Completion.Kernel.lexicographic_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.lexicographic_exists
+/--
+info: Hstar.Observation.Completion.Kernel.normalization_needed : Hstar.Observation.Completion.Kernel.step
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app
+        (Hstar.Observation.Completion.embed TOP)) ≤
+    Hstar.Observation.Completion.Kernel.step
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app
+        ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app
+          (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)))) ∧
+  ¬(Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app
+        (Hstar.Observation.Completion.embed TOP) ≤
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app
+        ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app
+          (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.normalization_needed
+/--
+info: 'Hstar.Observation.Completion.Kernel.normalization_needed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.normalization_needed
+
+/-! ## Hstar.Oracle.ModalOrder -/
+
+/--
+info: @Hstar.Observation.Completion.Kernel.Box.join : ∀ {f g : Hstar.Observation.Completion} {R T : ℕ → ℕ → Prop},
+  Hstar.Observation.Completion.Kernel.Box f R →
+    Hstar.Observation.Completion.Kernel.Box g T →
+      Hstar.Observation.Completion.Kernel.Box (f ⊔ g) fun i j => R i j ∨ T i j
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.Box.join
+/--
+info: 'Hstar.Observation.Completion.Kernel.Box.join' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.Box.join
+/--
+info: @Hstar.Observation.Completion.Kernel.Box.mul : ∀ {f g : Hstar.Observation.Completion} {R T : ℕ → ℕ → Prop},
+  Hstar.Observation.Completion.Kernel.Box f R →
+    Hstar.Observation.Completion.Kernel.Box g T →
+      Hstar.Observation.Completion.Kernel.Box (Hstar.Observation.Completion.Kernel.product f g) fun i j =>
+        ∃ k, R i k ∧ T k j
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.Box.mul
+/--
+info: 'Hstar.Observation.Completion.Kernel.Box.mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.Box.mul
+/--
+info: @Hstar.Observation.Completion.Kernel.Box.order : ∀ {f g : Hstar.Observation.Completion} {R T : ℕ → ℕ → Prop},
+  Hstar.Observation.Completion.Kernel.Box f R →
+    Hstar.Observation.Completion.Kernel.Box g T →
+      (Hstar.Observation.Completion.Kernel.step f ≤ Hstar.Observation.Completion.Kernel.step g ↔
+        ∀ (i j : ℕ), R i j → T i j)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.Box.order
+/--
+info: 'Hstar.Observation.Completion.Kernel.Box.order' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.Box.order
+/--
+info: Hstar.Observation.Completion.Kernel.box_iff : ∀ (f : Hstar.Observation.Completion),
+  (∃ R, Hstar.Observation.Completion.Kernel.Box f R) ↔
+    (Hstar.Observation.Completion.Kernel.step f).app (Hstar.Observation.Completion.embed ⊥) =
+      Hstar.Observation.Completion.Kernel.project.app (Hstar.Observation.Completion.embed ⊥)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.box_iff
+/--
+info: 'Hstar.Observation.Completion.Kernel.box_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.box_iff
+/--
+info: Hstar.Observation.Completion.Kernel.operator_inter : ∀ (f : Hstar.Observation.Completion) {ι : Type} [Nonempty ι]
+  (X : ι → Set ℕ),
+  (Hstar.Observation.Completion.Kernel.operator f) (⋂ i, X i) =
+    ⋂ i, (Hstar.Observation.Completion.Kernel.operator f) (X i)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.operator_inter
+/--
+info: 'Hstar.Observation.Completion.Kernel.operator_inter' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.operator_inter
+/--
+info: Hstar.Observation.Completion.Kernel.step_order : ∀ (f g : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Kernel.step f ≤ Hstar.Observation.Completion.Kernel.step g ↔
+    ∀ (X : Set ℕ),
+      (Hstar.Observation.Completion.Kernel.operator g) X ⊆ (Hstar.Observation.Completion.Kernel.operator f) X
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.step_order
+/--
+info: 'Hstar.Observation.Completion.Kernel.step_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.step_order
+
+/-! ## Hstar.Oracle.ModalTermination -/
+
+/--
+info: @Hstar.Observation.Completion.Kernel.Total.commute : ∀ {f g : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Kernel.Total f →
+    Hstar.Observation.Completion.Kernel.Total g →
+      Hstar.Observation.Completion.Kernel.step (Hstar.Observation.Completion.Kernel.product g f) ≤
+          Hstar.Observation.Completion.Kernel.step (Hstar.Observation.Completion.Kernel.product f g) →
+        Hstar.Observation.Completion.Kernel.Total (f ⊔ g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.Total.commute
+/--
+info: 'Hstar.Observation.Completion.Kernel.Total.commute' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.Total.commute
+/--
+info: @Hstar.Observation.Completion.Kernel.Total.cover : ∀ {f g t : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Kernel.Total f →
+    Hstar.Observation.Completion.Kernel.Total g →
+      Hstar.Observation.Completion.Kernel.step (Hstar.Observation.Completion.Kernel.positive t) ≤
+          Hstar.Observation.Completion.Kernel.step (f ⊔ g) →
+        Hstar.Observation.Completion.Kernel.Total t
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.Total.cover
+/--
+info: 'Hstar.Observation.Completion.Kernel.Total.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.Total.cover
+/--
+info: @Hstar.Observation.Completion.Kernel.Total.quasi : ∀ {f g : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Kernel.Total f →
+    Hstar.Observation.Completion.Kernel.Total g →
+      Hstar.Observation.Completion.Kernel.step (Hstar.Observation.Completion.Kernel.product g f) ≤
+          Hstar.Observation.Completion.Kernel.step
+            (Hstar.Observation.Completion.Kernel.product f (Hstar.Observation.Completion.Kernel.paths (f ⊔ g))) →
+        Hstar.Observation.Completion.Kernel.Total (f ⊔ g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.Total.quasi
+/--
+info: 'Hstar.Observation.Completion.Kernel.Total.quasi' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.Total.quasi
 
 /-! ## Hstar.Oracle.NatGuard -/
 

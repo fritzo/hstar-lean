@@ -90,6 +90,9 @@ The first comparison sends any closed set for `f` to a closed set for
 send the full image back inside the original set while preserving fullness.
 These premises use only composition, order, equality and fixed programs.
 
+[Modal induction](modal-induction.md) adds transitive closure, two rules
+for terminating unions and a disjunctive transition invariant.
+
 ## A small check on the algebra
 
 Squaring can shorten chains of relation products, though it costs extra
