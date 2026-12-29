@@ -81,6 +81,7 @@ import Hstar.Oracle.GoalLaws
 import Hstar.Oracle.GoalStage
 import Hstar.Oracle.GoalStrength
 import Hstar.Oracle.GuardedExport
+import Hstar.Oracle.GuardedGeneration
 import Hstar.Oracle.HornArithmetic
 import Hstar.Oracle.HornCalculus
 import Hstar.Oracle.HornClosure
@@ -4866,6 +4867,91 @@ info: 'Hstar.GuardedExport.meaning_implicationOracle' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms Hstar.GuardedExport.meaning_implicationOracle
+
+/-! ## Hstar.Oracle.GuardedGeneration -/
+
+/--
+info: Hstar.Observation.Completion.Generation.coverage_without_induction : Hstar.Observation.Completion.Guards (fun x => True)
+    (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)) ∧
+  Hstar.Observation.Completion.Generation.Covers
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))
+      (Hstar.Observation.Completion.Generation.orbit (Hstar.Observation.Completion.embed TOP)
+        (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))) ∧
+    ¬∀ (P : Hstar.Observation.Completion → Prop),
+        P (Hstar.Observation.Completion.embed TOP) →
+          (∀ (x : Hstar.Observation.Completion),
+              P x → P ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)).app x)) →
+            ∀ (x : Hstar.Observation.Completion), P x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.coverage_without_induction
+/--
+info: 'Hstar.Observation.Completion.Generation.coverage_without_induction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.coverage_without_induction
+/--
+info: @Hstar.Observation.Completion.Generation.covers_iff_induction : ∀ {D : Hstar.Observation.Completion → Prop}
+  {g z s : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Guards D g →
+    Hstar.Observation.Completion.Isolated D →
+      D z →
+        (∀ (x : Hstar.Observation.Completion), D x → D (s.app x)) →
+          (Hstar.Observation.Completion.Generation.Covers g (Hstar.Observation.Completion.Generation.orbit z s) ↔
+            ∀ (P : Hstar.Observation.Completion → Prop),
+              P z →
+                (∀ (x : Hstar.Observation.Completion), D x → P x → P (s.app x)) →
+                  ∀ (x : Hstar.Observation.Completion), D x → P x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.covers_iff_induction
+/--
+info: 'Hstar.Observation.Completion.Generation.covers_iff_induction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.covers_iff_induction
+/--
+info: @Hstar.Observation.Completion.Generation.covers_iff_subset : ∀ {D E : Hstar.Observation.Completion → Prop}
+  {g e : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Guards D g →
+    Hstar.Observation.Completion.Isolated D →
+      Hstar.Observation.Completion.Generation.Enumerates E e →
+        (∀ (x : Hstar.Observation.Completion), E x → D x) →
+          (Hstar.Observation.Completion.Generation.Covers g e ↔ ∀ (x : Hstar.Observation.Completion), D x → E x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.covers_iff_subset
+/--
+info: 'Hstar.Observation.Completion.Generation.covers_iff_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.covers_iff_subset
+/--
+info: @Hstar.Observation.Completion.Generation.kernel_induction : ∀ {D : Hstar.Observation.Completion → Prop}
+  {g z s : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Guards D g →
+    Hstar.Observation.Completion.Generation.Covers g (Hstar.Observation.Completion.Generation.orbit z s) →
+      D z →
+        (∀ (x : Hstar.Observation.Completion), D x → D (s.app x)) →
+          ∀ (p : Hstar.Observation.Completion),
+            p.app z = Hstar.Observation.Completion.embed ⊥ →
+              (∀ (x : Hstar.Observation.Completion),
+                  D x →
+                    p.app x = Hstar.Observation.Completion.embed ⊥ →
+                      p.app (s.app x) = Hstar.Observation.Completion.embed ⊥) →
+                ∀ (x : Hstar.Observation.Completion), D x → p.app x = Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.kernel_induction
+/--
+info: 'Hstar.Observation.Completion.Generation.kernel_induction' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.kernel_induction
 
 /-! ## Hstar.Oracle.HornArithmetic -/
 
