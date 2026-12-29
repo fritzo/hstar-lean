@@ -233,9 +233,9 @@ matching environments. Its existence proof does not supply an optimized
 term printer or a decision procedure. The level still quantifies over
 completed behaviors.
 
-The open proof-theoretic question is to give inference rules on ranked
-programs alone and translate proofs using those rules. The results here
-use the semantic interpretation of the levels in Lean.
+[A calculus for ranked reflection](ranked-calculus.md) now gives direct
+proof translations for both arithmetic and full collection. It separates
+the abstract inference rules from their soundness in the completion.
 
 ## A second interpretation of the first level
 

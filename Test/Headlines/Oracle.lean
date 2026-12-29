@@ -40,6 +40,7 @@ import Hstar.Oracle.CodeInduction
 import Hstar.Oracle.CodeObstruction
 import Hstar.Oracle.CombinedInduction
 import Hstar.Oracle.Compact
+import Hstar.Oracle.ComplementExistence
 import Hstar.Oracle.CompletedApplication
 import Hstar.Oracle.CompletedCast
 import Hstar.Oracle.CompletedClosureLaws
@@ -170,11 +171,19 @@ import Hstar.Oracle.QLessInduction
 import Hstar.Oracle.QLessPredicates
 import Hstar.Oracle.QLessSupport
 import Hstar.Oracle.QLessTrees
+import Hstar.Oracle.QueryAction
+import Hstar.Oracle.QueryCalculus
+import Hstar.Oracle.QueryLanguage
+import Hstar.Oracle.QueryTranslation
 import Hstar.Oracle.QuotationCharacterization
 import Hstar.Oracle.QuotationLevels
 import Hstar.Oracle.QuotationRules
 import Hstar.Oracle.Quoting
+import Hstar.Oracle.RankedData
+import Hstar.Oracle.RankedLanguage
 import Hstar.Oracle.RankedQueries
+import Hstar.Oracle.RankedRules
+import Hstar.Oracle.RankedSound
 import Hstar.Oracle.Ranking
 import Hstar.Oracle.RankingOracle
 import Hstar.Oracle.ReachStage
@@ -2522,6 +2531,47 @@ info: 'Hstar.Observation.Completion.isCompactElement_iff_bot' depends on axioms:
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.isCompactElement_iff_bot
+
+/-! ## Hstar.Oracle.ComplementExistence -/
+
+/--
+info: @Hstar.Observation.Completion.complements_iff : ∀ {D : Hstar.Observation.Completion → Prop},
+  Hstar.Observation.Completion.Complements D ↔ Hstar.Observation.Completion.HasKernels D
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.complements_iff
+/--
+info: 'Hstar.Observation.Completion.complements_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.complements_iff
+/--
+info: @Hstar.Observation.Completion.no_uniform_complement : ∀ {D : Hstar.Observation.Completion → Prop}
+  {x : Hstar.Observation.Completion},
+  D x →
+    ¬∃ c,
+        ∀ (p y : Hstar.Observation.Completion),
+          D y →
+            ((c.app p).app y = Hstar.Observation.Completion.embed ⊥ ↔ p.app y ≠ Hstar.Observation.Completion.embed ⊥)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.no_uniform_complement
+/--
+info: 'Hstar.Observation.Completion.no_uniform_complement' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.no_uniform_complement
+/--
+info: @Hstar.Observation.Completion.principalComplements_iff : ∀ {D : Hstar.Observation.Completion → Prop},
+  Hstar.Observation.Completion.PrincipalComplements D ↔ Hstar.Observation.Completion.HasKernels D
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.principalComplements_iff
+/--
+info: 'Hstar.Observation.Completion.principalComplements_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.principalComplements_iff
 
 /-! ## Hstar.Oracle.CompletedApplication -/
 
@@ -10183,6 +10233,148 @@ info: 'Hstar.QLess.Trees.accessibility_reduces_to_qlessTable' depends on axioms:
 #guard_msgs in
 #print axioms Hstar.QLess.Trees.accessibility_reduces_to_qlessTable
 
+/-! ## Hstar.Oracle.QueryAction -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Query.imp_pull : ∀ (p q : Hstar.Observation.Completion.Reflection.Query)
+  (t : Hstar.Observation.Completion), (p.imp q).pull t = (p.pull t).imp (q.pull t)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Query.imp_pull
+/--
+info: 'Hstar.Observation.Completion.Reflection.Query.imp_pull' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Query.imp_pull
+/--
+info: Hstar.Observation.Completion.Reflection.Query.over_pull : ∀ (p : Hstar.Observation.Completion.Reflection.Query)
+  (e t : Hstar.Observation.Completion),
+  (p.over e).pull t = (p.pull (Hstar.Observation.Completion.Shallow.Basis.concrete.lift t)).over e
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Query.over_pull
+/--
+info: 'Hstar.Observation.Completion.Reflection.Query.over_pull' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Query.over_pull
+
+/-! ## Hstar.Oracle.QueryCalculus -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Proof.collect : {U W : Type} →
+  {domain : Option U} →
+    {b : Hstar.Observation.Completion.Shallow.Basis U domain} →
+      {L : Hstar.Observation.Completion.Reflection.Language b W} →
+        {r : U} →
+          {A : Hstar.Power.Ctx → W → Type} →
+            {Γ : Hstar.Power.Ctx} →
+              {p : W} → A Γ p → Hstar.Observation.Completion.Reflection.Proof L r A Γ (L.collect p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Proof.collect
+/--
+info: 'Hstar.Observation.Completion.Reflection.Proof.collect' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Proof.collect
+/--
+info: @Hstar.Observation.Completion.Reflection.Table.scan : {U W : Type} →
+  {domain : Option U} →
+    {b : Hstar.Observation.Completion.Shallow.Basis U domain} →
+      {L : Hstar.Observation.Completion.Reflection.Language b W} →
+        {r : U} →
+          {Γ : Hstar.Power.Ctx} →
+            {n : ℕ} →
+              {p : W} →
+                Hstar.Observation.Completion.Reflection.Table L r Γ (n + 1) p true →
+                  Hstar.Observation.Completion.Reflection.Table L r Γ n (L.bind Hstar.Power.Base.num p) true
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Table.scan
+/--
+info: 'Hstar.Observation.Completion.Reflection.Table.scan' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Table.scan
+
+/-! ## Hstar.Oracle.QueryLanguage -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Language.translate_collect : ∀ {U W : Type} {domain : Option U}
+  {b : Hstar.Observation.Completion.Shallow.Basis U domain} (L : Hstar.Observation.Completion.Reflection.Language b W)
+  {Γ : Hstar.Power.Ctx} (p : Hstar.Power.Pred (Hstar.Power.Base.num :: Γ)),
+  L.translate (Hstar.Power.comprehension p) = L.collect (L.translate p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Language.translate_collect
+/--
+info: 'Hstar.Observation.Completion.Reflection.Language.translate_collect' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Language.translate_collect
+/--
+info: @Hstar.Observation.Completion.Reflection.Language.translate_sub : ∀ {U W : Type} {domain : Option U}
+  {b : Hstar.Observation.Completion.Shallow.Basis U domain} (L : Hstar.Observation.Completion.Reflection.Language b W)
+  {Γ Δ : Hstar.Power.Ctx} {σ : Hstar.Power.Sub Γ Δ} {t : U},
+  Hstar.Observation.Completion.Shallow.MatchesSub b (fun {s} => σ) t →
+    ∀ (p : Hstar.Power.Pred Γ), L.translate (Hstar.Power.sub (fun {s} => σ) p) = L.pull (L.translate p) t
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Language.translate_sub
+/--
+info: 'Hstar.Observation.Completion.Reflection.Language.translate_sub' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Language.translate_sub
+
+/-! ## Hstar.Oracle.QueryTranslation -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Language.arithmetic : {U W : Type} →
+  {domain : Option U} →
+    {b : Hstar.Observation.Completion.Shallow.Basis U domain} →
+      {r : U} →
+        (L : Hstar.Observation.Completion.Reflection.Language b W) →
+          {Γ : Hstar.Power.Ctx} →
+            Hstar.Observation.Completion.Reflection.Iterates b r →
+              {p : Hstar.Power.Pred Γ} →
+                Hstar.Power.Deriv Hstar.Power.Scope.arithmetic p →
+                  Hstar.Observation.Completion.Reflection.Proof L r
+                    (Hstar.Observation.Completion.Reflection.ByTable L r) Γ (L.translate p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Language.arithmetic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Language.arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Language.arithmetic
+/--
+info: @Hstar.Observation.Completion.Reflection.Language.full : {U W : Type} →
+  {domain : Option U} →
+    {b : Hstar.Observation.Completion.Shallow.Basis U domain} →
+      {r : U} →
+        (L : Hstar.Observation.Completion.Reflection.Language b W) →
+          {Γ : Hstar.Power.Ctx} →
+            Hstar.Observation.Completion.Reflection.Iterates b r →
+              {p : Hstar.Power.Pred Γ} →
+                Hstar.Power.Deriv Hstar.Power.Scope.full p →
+                  Hstar.Observation.Completion.Reflection.Proof L r Hstar.Observation.Completion.Reflection.Unrestricted
+                    Γ (L.translate p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Language.full
+/--
+info: 'Hstar.Observation.Completion.Reflection.Language.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Language.full
+
 /-! ## Hstar.Oracle.QuotationCharacterization -/
 
 /--
@@ -10570,6 +10762,77 @@ info: 'Hstar.Quoting.not_exists_quote_behavior' depends on axioms: [propext, Cla
 #guard_msgs in
 #print axioms Hstar.Quoting.not_exists_quote_behavior
 
+/-! ## Hstar.Oracle.RankedData -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Datum.value : ∀ {z s k e : Hstar.Observation.Completion} {Γ : Hstar.Power.Ctx},
+  Hstar.Observation.Completion.Shallow.Splits z s k →
+    ∀ {a : Hstar.Observation.Completion}
+      (d :
+        Hstar.Observation.Completion.Reflection.Datum
+          (Hstar.Observation.Completion.Shallow.Enumerated.language z s
+            (Hstar.Observation.Completion.Shallow.Splits.fold k))
+          (Hstar.Observation.Completion.Shallow.Splits.fold k) Γ a),
+      Hstar.Observation.Completion.Reflection.Fits z s Γ e → Hstar.Observation.Completion.Reflection.Data z s (a.app e)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Datum.value
+/--
+info: 'Hstar.Observation.Completion.Reflection.Datum.value' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Datum.value
+
+/-! ## Hstar.Oracle.RankedLanguage -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.arithmeticProof : (z s k : Hstar.Observation.Completion) →
+  {Γ : Hstar.Power.Ctx} →
+    {p : Hstar.Power.Pred Γ} →
+      Hstar.Power.Deriv Hstar.Power.Scope.arithmetic p →
+        Hstar.Observation.Completion.Reflection.Proof (Hstar.Observation.Completion.Reflection.ranked z s k)
+          (Hstar.Observation.Completion.Shallow.Splits.fold k)
+          (Hstar.Observation.Completion.Reflection.ByTable (Hstar.Observation.Completion.Reflection.ranked z s k)
+            (Hstar.Observation.Completion.Shallow.Splits.fold k))
+          Γ (Hstar.Observation.Completion.Reflection.lower z s k p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.arithmeticProof
+/--
+info: 'Hstar.Observation.Completion.Reflection.arithmeticProof' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.arithmeticProof
+/--
+info: Hstar.Observation.Completion.Reflection.fullProof : (z s k : Hstar.Observation.Completion) →
+  {Γ : Hstar.Power.Ctx} →
+    {p : Hstar.Power.Pred Γ} →
+      Hstar.Power.Deriv Hstar.Power.Scope.full p →
+        Hstar.Observation.Completion.Reflection.Proof (Hstar.Observation.Completion.Reflection.ranked z s k)
+          (Hstar.Observation.Completion.Shallow.Splits.fold k) Hstar.Observation.Completion.Reflection.Unrestricted Γ
+          (Hstar.Observation.Completion.Reflection.lower z s k p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.fullProof
+/--
+info: 'Hstar.Observation.Completion.Reflection.fullProof' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.fullProof
+/--
+info: Hstar.Observation.Completion.Reflection.translate_eq_lower : ∀ (z s k : Hstar.Observation.Completion)
+  {Γ : Hstar.Power.Ctx} (p : Hstar.Power.Pred Γ),
+  (Hstar.Observation.Completion.Reflection.ranked z s k).translate p =
+    Hstar.Observation.Completion.Reflection.lower z s k p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.translate_eq_lower
+/--
+info: 'Hstar.Observation.Completion.Reflection.translate_eq_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.translate_eq_lower
+
 /-! ## Hstar.Oracle.RankedQueries -/
 
 /--
@@ -10598,6 +10861,87 @@ info: 'Hstar.Observation.Completion.Reflection.Query.over_at' depends on axioms:
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Query.over_at
+
+/-! ## Hstar.Oracle.RankedRules -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.admits_all : ∀ {z s k : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Shallow.Splits z s k →
+    Hstar.Observation.Completion.Reflection.Admits z s Hstar.Observation.Completion.Reflection.Unrestricted
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.admits_all
+/--
+info: 'Hstar.Observation.Completion.Reflection.admits_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.admits_all
+/--
+info: @Hstar.Observation.Completion.Reflection.collect_at : ∀ {z s k : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Shallow.Splits z s k →
+    ∀ (p : Hstar.Observation.Completion.Reflection.Query) (e : Hstar.Observation.Completion),
+      ((Hstar.Observation.Completion.Reflection.ranked z s k).collect p).Accepts e ↔
+        ∃ q,
+          ∀ (x : Hstar.Observation.Completion),
+            Hstar.Observation.Completion.Reflection.Data z s x →
+              (q.app x = Hstar.Observation.Completion.embed ⊥ ↔ p.Accepts (x.pair e))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.collect_at
+/--
+info: 'Hstar.Observation.Completion.Reflection.collect_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.collect_at
+/--
+info: @Hstar.Observation.Completion.Reflection.collect_rank : ∀ {z s k : Hstar.Observation.Completion}
+  (p : Hstar.Observation.Completion.Reflection.Query),
+  ((Hstar.Observation.Completion.Reflection.ranked z s k).collect p).rank = p.rank + 7
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.collect_rank
+/--
+info: 'Hstar.Observation.Completion.Reflection.collect_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.collect_rank
+
+/-! ## Hstar.Oracle.RankedSound -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Proof.sound : ∀ {z s k : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Shallow.Splits z s k →
+    ∀ {A : Hstar.Power.Ctx → Hstar.Observation.Completion.Reflection.Query → Type},
+      Hstar.Observation.Completion.Reflection.Admits z s A →
+        ∀ {Γ : Hstar.Power.Ctx} {q : Hstar.Observation.Completion.Reflection.Query}
+          (d :
+            Hstar.Observation.Completion.Reflection.Proof (Hstar.Observation.Completion.Reflection.ranked z s k)
+              (Hstar.Observation.Completion.Shallow.Splits.fold k) A Γ q)
+          {e : Hstar.Observation.Completion}, Hstar.Observation.Completion.Reflection.Fits z s Γ e → q.Accepts e
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Proof.sound
+/--
+info: 'Hstar.Observation.Completion.Reflection.Proof.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Proof.sound
+/--
+info: @Hstar.Observation.Completion.Reflection.full_sound : ∀ {z s k : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Shallow.Splits z s k →
+    ∀ {Γ : Hstar.Power.Ctx} {q : Hstar.Observation.Completion.Reflection.Query}
+      (d :
+        Hstar.Observation.Completion.Reflection.Proof (Hstar.Observation.Completion.Reflection.ranked z s k)
+          (Hstar.Observation.Completion.Shallow.Splits.fold k) Hstar.Observation.Completion.Reflection.Unrestricted Γ q)
+      {e : Hstar.Observation.Completion}, Hstar.Observation.Completion.Reflection.Fits z s Γ e → q.Accepts e
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.full_sound
+/--
+info: 'Hstar.Observation.Completion.Reflection.full_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.full_sound
 
 /-! ## Hstar.Oracle.Ranking -/
 
