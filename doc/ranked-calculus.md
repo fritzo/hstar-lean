@@ -85,3 +85,44 @@ lake build Hstar.Oracle.ComplementExistence Hstar.Oracle.RankedSound
 lake env leanchecker Hstar.Oracle.RankedSound
 lake test
 ```
+
+## Arithmetic needs only unary complementation for its witnesses
+
+`relative_tables_iff` characterizes the table rule in smaller collections.
+Fix a collection of completed programs containing the embedded finite
+behaviors, closed under application, and containing the seed, constructor
+and decoder. Require the two case equations. The following conditions are
+equivalent.
+
+1. Every certified table at every matching parameter environment in the
+   collection has a zero-set name in the collection.
+2. For each program in the collection, another program there complements
+   its zero set on the generated data.
+
+The reverse test is the negation of one membership with a free set
+parameter. In the forward construction `Table.realize` threads a whole
+tuple of varying data through the same table. A fold constructs the
+equality selector. Joining two tests intersects their zero sets.
+`scan_at` implements universal quantification by a callback on the orbit.
+Polarity reversal uses one complement for the entire tuple relation.
+Choosing a separate program for each value of an outer variable would
+lose that uniformity.
+
+`unary_tables` removes the assumption of complementation at each arity.
+Fold into Scott numerals, use the existing finite pairing and projection
+programs, and fold back. Only the round trip on valid inputs matters.
+This numerical coding belongs to the reduction in the model proof.
+It introduces no pairing arithmetic into the target proof rules.
+If finite products are cheap to keep directly, `ByTable.witness` avoids
+the reduction entirely.
+
+`arithmetic_witness` specializes the result to every translated arithmetic
+predicate with parameters. `arithmetic_sound` checks the corresponding
+proof system in the full completion. The relative result concerns witnesses
+for the indicated inputs. Arbitrary program instantiation in the unmodified
+proof system still ranges over the completion.
+
+```sh
+lake build Hstar.Oracle.RelativeCollection
+lake env leanchecker Hstar.Oracle.RelativeCollection
+```
