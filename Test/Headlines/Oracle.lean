@@ -193,6 +193,7 @@ import Hstar.Oracle.Ranking
 import Hstar.Oracle.RankingOracle
 import Hstar.Oracle.ReachStage
 import Hstar.Oracle.ReflectedCollection
+import Hstar.Oracle.ReflectedInduction
 import Hstar.Oracle.ReflectionArithmetic
 import Hstar.Oracle.ReflectionDiagonal
 import Hstar.Oracle.ReflectionLevels
@@ -206,6 +207,9 @@ import Hstar.Oracle.ResidualAlgebra
 import Hstar.Oracle.ResidualStage
 import Hstar.Oracle.RestrictedDomain
 import Hstar.Oracle.RestrictedRecursion
+import Hstar.Oracle.RuleInduction
+import Hstar.Oracle.RuleProjection
+import Hstar.Oracle.RuleStrategy
 import Hstar.Oracle.Saturation
 import Hstar.Oracle.ScottCases
 import Hstar.Oracle.ScottCode
@@ -11445,6 +11449,66 @@ info: 'Hstar.Observation.Completion.Reflection.small_collection' depends on axio
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.small_collection
 
+/-! ## Hstar.Oracle.ReflectedInduction -/
+
+/--
+info: Hstar.Observation.Completion.Kernel.minimumCheck_at : ∀ (a b e : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.Kernel.minimumCheck a b).Accepts e ↔
+    IsLeast (Hstar.Observation.Completion.Kernel.solutions a b) (Hstar.Observation.Completion.Kernel.extent e)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.minimumCheck_at
+/--
+info: 'Hstar.Observation.Completion.Kernel.minimumCheck_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.minimumCheck_at
+/--
+info: Hstar.Observation.Completion.Kernel.minimumCheck_rank : ∀ (a b : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.Kernel.minimumCheck a b).rank = 1
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.minimumCheck_rank
+/--
+info: 'Hstar.Observation.Completion.Kernel.minimumCheck_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.minimumCheck_rank
+/--
+info: @Hstar.Observation.Completion.Kernel.reflected_lfp : ∀ {M : Hstar.Observation.Completion → Prop}
+  {f : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Reflection.ClosedPrograms M →
+    Hstar.Observation.Completion.Reflection.ReflectsAt M 1 →
+      M f →
+        M (Hstar.Observation.Completion.Kernel.reprSet (OrderHom.lfp (Hstar.Observation.Completion.Kernel.operator f)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.reflected_lfp
+/--
+info: 'Hstar.Observation.Completion.Kernel.reflected_lfp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.reflected_lfp
+/--
+info: @Hstar.Observation.Completion.Kernel.reflected_minimum : ∀ {M : Hstar.Observation.Completion → Prop}
+  {a b : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Reflection.ClosedPrograms M →
+    Hstar.Observation.Completion.Reflection.ReflectsAt M 1 →
+      M a →
+        M b →
+          (Hstar.Observation.Completion.Kernel.solutions a b).Nonempty →
+            ∃ X,
+              IsLeast (Hstar.Observation.Completion.Kernel.solutions a b) X ∧
+                M (Hstar.Observation.Completion.Kernel.reprSet X)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.reflected_minimum
+/--
+info: 'Hstar.Observation.Completion.Kernel.reflected_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.reflected_minimum
+
 /-! ## Hstar.Oracle.ReflectionArithmetic -/
 
 /--
@@ -12320,6 +12384,198 @@ info: 'Hstar.Observation.Completion.Restricted.unique' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Restricted.unique
+
+/-! ## Hstar.Oracle.RuleInduction -/
+
+/--
+info: @Hstar.Observation.Completion.Kernel.Box.generates : ∀ {b : Hstar.Observation.Completion} {B : ℕ → ℕ → Prop},
+  Hstar.Observation.Completion.Kernel.Box b B →
+    ∀ (a p : Hstar.Observation.Completion),
+      Hstar.Observation.Completion.Kernel.Generates a b p ↔
+        Hstar.Observation.Completion.Kernel.extent p ⊆ OrderHom.lfp (Hstar.Observation.Completion.Kernel.infer a B)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.Box.generates
+/--
+info: 'Hstar.Observation.Completion.Kernel.Box.generates' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.Box.generates
+/--
+info: @Hstar.Observation.Completion.Kernel.Box.reflected : ∀ {M : Hstar.Observation.Completion → Prop}
+  {a b : Hstar.Observation.Completion} {B : ℕ → ℕ → Prop},
+  Hstar.Observation.Completion.Kernel.Box b B →
+    Hstar.Observation.Completion.Reflection.ClosedPrograms M →
+      Hstar.Observation.Completion.Reflection.ReflectsAt M 1 →
+        M a →
+          M b →
+            M
+              (Hstar.Observation.Completion.Kernel.reprSet
+                (OrderHom.lfp (Hstar.Observation.Completion.Kernel.infer a B)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.Box.reflected
+/--
+info: 'Hstar.Observation.Completion.Kernel.Box.reflected' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.Box.reflected
+/--
+info: @Hstar.Observation.Completion.Kernel.Generates.weaken : ∀ {a b a' b' p : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Kernel.Generates a b p →
+    Hstar.Observation.Completion.Kernel.step a' ≤ Hstar.Observation.Completion.Kernel.step a →
+      Hstar.Observation.Completion.Kernel.step b ≤ Hstar.Observation.Completion.Kernel.step b' →
+        Hstar.Observation.Completion.Kernel.Generates a' b' p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.Generates.weaken
+/--
+info: 'Hstar.Observation.Completion.Kernel.Generates.weaken' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.Generates.weaken
+/--
+info: Hstar.Observation.Completion.Kernel.alternatives_iff : ∀ (F : Set ℕ →o Set ℕ),
+  Hstar.Observation.Completion.Kernel.Alternatives F ↔
+    ∃ a b A B,
+      Hstar.Observation.Completion.Kernel.Box a A ∧
+        Hstar.Observation.Completion.Kernel.Box b B ∧ Hstar.Observation.Completion.Kernel.infer a B = F
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.alternatives_iff
+/--
+info: 'Hstar.Observation.Completion.Kernel.alternatives_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.alternatives_iff
+/--
+info: Hstar.Observation.Completion.Kernel.generates_total : ∀ (a : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Kernel.Generates a
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))
+      (Hstar.Observation.Completion.embed ⊥) ↔
+    Hstar.Observation.Completion.Kernel.Total a
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.generates_total
+/--
+info: 'Hstar.Observation.Completion.Kernel.generates_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.generates_total
+
+/-! ## Hstar.Oracle.RuleProjection -/
+
+/--
+info: Hstar.Observation.Completion.Kernel.box_left : Hstar.Observation.Completion.Kernel.Box
+  (Hstar.Observation.Completion.Orbit.shift (Hstar.Observation.Completion.embed Hstar.PartrecCompiler.leftC)) fun i j =>
+  (Nat.unpair i).1 = j
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.box_left
+/--
+info: 'Hstar.Observation.Completion.Kernel.box_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.box_left
+/--
+info: Hstar.Observation.Completion.Kernel.collapse_cost : Hstar.Observation.Completion.Kernel.collapseTerm.appCount = 123 ∧
+  Hstar.Observation.Completion.Kernel.compactCollapse.appCount = 8 ∧ Hstar.Term.identity.appCount = 2
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.collapse_cost
+/--
+info: 'Hstar.Observation.Completion.Kernel.collapse_cost' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.collapse_cost
+/--
+info: Hstar.Observation.Completion.Kernel.collapse_not_operator : ¬∃ f,
+    Hstar.Observation.Completion.Kernel.operator f =
+      Hstar.Observation.Completion.Kernel.infer
+        (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)) fun x j => 0 = j
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.collapse_not_operator
+/--
+info: 'Hstar.Observation.Completion.Kernel.collapse_not_operator' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.collapse_not_operator
+/--
+info: Hstar.Observation.Completion.Kernel.compactCollapse_exact : Hstar.Observation.Completion.embed
+    (Hstar.Algebra.denote Hstar.Observation.Completion.Kernel.compactCollapse) =
+  Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Observation.Completion.Kernel.collapseTerm)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.compactCollapse_exact
+/--
+info: 'Hstar.Observation.Completion.Kernel.compactCollapse_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.compactCollapse_exact
+/--
+info: Hstar.Observation.Completion.Kernel.infer_left : ∀ (a : Hstar.Observation.Completion) (X : Set ℕ) (j : ℕ),
+  j ∈ (Hstar.Observation.Completion.Kernel.infer a fun i j => (Nat.unpair i).1 = j) X ↔
+    ∃ k, Nat.pair j k ∈ (Hstar.Observation.Completion.Kernel.operator a) X
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.infer_left
+/--
+info: 'Hstar.Observation.Completion.Kernel.infer_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.infer_left
+
+/-! ## Hstar.Oracle.RuleStrategy -/
+
+/--
+info: @Hstar.Observation.Completion.Kernel.Box.strategy : ∀ {a b : Hstar.Observation.Completion} {B : ℕ → ℕ → Prop},
+  Hstar.Observation.Completion.Kernel.Box b B →
+    (Hstar.Observation.Completion.Kernel.Generates a b (Hstar.Observation.Completion.embed ⊥) ↔
+      ∃ l,
+        Hstar.Observation.Completion.Kernel.step
+              (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)) ≤
+            Hstar.Observation.Completion.Kernel.step (Hstar.Observation.Completion.Kernel.product l b) ∧
+          Hstar.Observation.Completion.Kernel.Total (Hstar.Observation.Completion.Kernel.product l a))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.Box.strategy
+/--
+info: 'Hstar.Observation.Completion.Kernel.Box.strategy' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.Box.strategy
+/--
+info: @Hstar.Observation.Completion.Kernel.Generates.fire : ∀ {a b l p : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Kernel.Generates a b p →
+    Hstar.Observation.Completion.Kernel.step
+          (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)) ≤
+        Hstar.Observation.Completion.Kernel.step (Hstar.Observation.Completion.Kernel.product l b) →
+      Hstar.Observation.Completion.Kernel.Generates a b
+        ((Hstar.Observation.Completion.Kernel.step (Hstar.Observation.Completion.Kernel.product l a)).app p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.Generates.fire
+/--
+info: 'Hstar.Observation.Completion.Kernel.Generates.fire' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.Generates.fire
+/--
+info: @Hstar.Observation.Completion.Kernel.Generates.of_strategy : ∀ {a b l : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Kernel.Total (Hstar.Observation.Completion.Kernel.product l a) →
+    Hstar.Observation.Completion.Kernel.step
+          (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)) ≤
+        Hstar.Observation.Completion.Kernel.step (Hstar.Observation.Completion.Kernel.product l b) →
+      Hstar.Observation.Completion.Kernel.Generates a b (Hstar.Observation.Completion.embed ⊥)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.Generates.of_strategy
+/--
+info: 'Hstar.Observation.Completion.Kernel.Generates.of_strategy' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.Generates.of_strategy
 
 /-! ## Hstar.Oracle.Saturation -/
 

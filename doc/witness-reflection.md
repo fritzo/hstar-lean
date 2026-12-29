@@ -47,6 +47,10 @@ environment must belong to the collection. The proof of
 then retains one witness satisfying the agreement test. All quantified
 inputs of the external test range over the completion.
 
+The same rank-one witness condition supplies [least solutions of program
+comparisons](rule-induction.md), including systems with several
+alternative rules for a goal.
+
 ## Reducing the rank
 
 A universal binder can reuse the input of an existing exclusion.

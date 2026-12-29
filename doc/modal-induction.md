@@ -82,6 +82,12 @@ reset first is possible by choosing an intermediate second coordinate
 one larger than the target. The example proves existence of completed
 graph programs. It gives no finite size bound on their representations.
 
+## Using termination to select rules
+
+[Alternative induction rules](rule-induction.md) reduce generation by
+a choice of rules to one termination test and one order comparison.
+The comparison ensures that routing to a rule can recover the goal.
+
 ## Review
 
 Build the example and replay the termination proofs with these commands.

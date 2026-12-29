@@ -44,6 +44,12 @@ both directions in `Kernel.operator_iff`. A monotone test such as
 “zero or one belongs to the input” cannot occur as a row. This follows
 by considering the two singletons and their empty intersection.
 
+[Alternative induction rules](rule-induction.md) overcome this restriction
+for countably many alternatives by comparing two graph programs on the
+same set. A finite example separates their one-step expressive power.
+[Witness reflection](witness-reflection.md) explains when least solutions
+have names inside a smaller collection of programs.
+
 In particular, take `A(i)` to be the successors of a vertex in a directed
 graph. Closing under the rule that all successors suffice gives the
 accessible vertices. The least fixed point contains every vertex exactly
@@ -228,7 +234,7 @@ Three different distinctions guided the construction.
   a challenge. This analogy motivated the use of one challenge per level.
   No interpretation of classical realizability is claimed.
 
-The next proof target I would try is a finite translation on total streams.
+A finite translation on total streams remains open.
 Start with two finite programs whose equation has a completed witness.
 Construct a finite program enumerating the edges of a tree of consistent
 finite approximations, then prove that an infinite path yields one shared
