@@ -5,6 +5,8 @@ calculus now translates directly to a derivation about ranked programs.
 The fragments differ in the evidence required by one rule, `collect`.
 See [stream reflection](stream-reflection.md) for the meaning of a rank
 and [modal induction](modal-induction.md) for small algebraic consequences.
+[Witness reflection](witness-reflection.md) gives a countable model of the
+rank hierarchy and reduces the rank overhead of collection from seven to three.
 
 ## What is proved
 
@@ -13,7 +15,7 @@ The names below are in `Hstar.Observation.Completion.Reflection`.
 
 | Source derivation | Translation | Permission for collection | Soundness |
 | --- | --- | --- | --- |
-| `Power.Deriv .arithmetic` | `arithmeticProof` | `ByTable` | `Proof.sound` given admission of tables |
+| `Power.Deriv .arithmetic` | `arithmeticProof` | `ByTable` | `Proof.sound` given admission of tables, discharged by `arithmetic_sound` |
 | `Power.Deriv .full` | `fullProof` | `Unrestricted` | `full_sound` |
 
 Both conclusions are literally the previous `lower` output, including rank
