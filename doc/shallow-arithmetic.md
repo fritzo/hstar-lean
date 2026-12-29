@@ -14,8 +14,10 @@ The flagship results are `Hstar.Power.shallow_translation`,
 `Hstar.Power.shallow_export_eq_completion` in
 [ShallowArithmetic.lean](../Hstar/Oracle/ShallowArithmetic.lean), backed by
 the soundness model `Shallow.Basis.checked` in
-[ShallowLogic.lean](../Hstar/Oracle/ShallowLogic.lean) and the continuity
-obstructions in [InternalAdjoints.lean](../Hstar/Oracle/InternalAdjoints.lean).
+[ShallowLogic.lean](../Hstar/Oracle/ShallowLogic.lean), the continuity
+obstructions in [InternalAdjoints.lean](../Hstar/Oracle/InternalAdjoints.lean),
+and the native combinator canaries in
+[ShallowCanaries.lean](../Hstar/Oracle/ShallowCanaries.lean).
 
 ## Why a Horn-level predicate is necessary
 
@@ -107,19 +109,42 @@ directly via `nat_out` to guarded combinator equality (`shallow_export_eq`,
 `shallow_export_eq_completion`, instantiated by `shallow_export_add_zero`)
 without passing through `OpenBasis` or a second unary predicate.
 
+## Native combinator canaries
+
+[ShallowCanaries.lean](../Hstar/Oracle/ShallowCanaries.lean) exercises the
+shallow calculus directly on recursive SKJ combinators without `OpenBasis`,
+without any second predicate, and without any extra export rules:
+
+- **Derived formula induction (`formula_induct_ctx`, `formula_induct`):**
+  Combines 1-variable `comprehension` with 0-variable `set_induct` inside
+  `Shallow.Basis.Closed` to derive induction for any open formula under an
+  arbitrary ambient hypothesis.
+- **Ackermann totality and guarded export (`ack_total`, `ack_row_export`,
+  `ackFix_op_valid`, `ackFix_row_guard`, `ackFix_total_from_shallow`):**
+  Validates only the three 1-step operational unfolding equations of the pure
+  SKJ combinator `Restricted.ackFix` (zero `Acc` induction), derives nested
+  totality purely inside `Shallow.Basis.Closed`, and exports each row directly
+  via `nat_out` to `G (natTest ∘ ackRow m) = G (K I)`.
+- **Unbounded search termination (`search_export`, `total_range_id`,
+  `ackFix_search_terminates`):** Exports any `∀ n, ∃ m, f n = g m` derivation
+  directly to `G (natRangeCheck f g) = G (K I)` for unbounded Scott-closure
+  search `Orbit.search INR` using only `nat_out` and `leibniz`, instantiated
+  on every row of `Restricted.ackFix`.
+
 ## Scope and next steps
 
 This establishes a shallow, tag-free, one-predicate $Z_2$ calculus with direct
-bidirectional `LESS` and `natGuard` bridges. Proof-width measurements on
-recursive combinators (such as Ackermann totality and erased System F
-endomorphisms) and database rank/plan measurements remain for the next sprint.
+bidirectional `LESS` and `natGuard` bridges and verified end-to-end recursive
+combinator exports. Empirical E-graph rank measurements and rule-compiler
+plan counts remain for the next sprint.
 
 ## Verification
 
 ```sh
-lake build Hstar.Oracle.InternalAdjoints Hstar.Oracle.ShallowLogic Hstar.Oracle.ShallowArithmetic
+lake build Hstar.Oracle.InternalAdjoints Hstar.Oracle.ShallowLogic Hstar.Oracle.ShallowArithmetic Hstar.Oracle.ShallowCanaries
 lake env leanchecker Hstar.Oracle.InternalAdjoints
 lake env leanchecker Hstar.Oracle.ShallowLogic
 lake env leanchecker Hstar.Oracle.ShallowArithmetic
+lake env leanchecker Hstar.Oracle.ShallowCanaries
 lake test
 ```
