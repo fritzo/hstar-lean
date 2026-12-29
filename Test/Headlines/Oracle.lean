@@ -174,6 +174,7 @@ import Hstar.Oracle.SemisetConsumer
 import Hstar.Oracle.SemisetLearning
 import Hstar.Oracle.SemisetLimit
 import Hstar.Oracle.SemisetOperations
+import Hstar.Oracle.ShallowAlgebra
 import Hstar.Oracle.ShallowArithmetic
 import Hstar.Oracle.ShallowCanaries
 import Hstar.Oracle.ShallowLogic
@@ -10655,6 +10656,200 @@ info: 'Hstar.Semiset.qapp_spec' depends on axioms: [propext, Classical.choice, Q
 -/
 #guard_msgs in
 #print axioms Hstar.Semiset.qapp_spec
+
+/-! ## Hstar.Oracle.ShallowAlgebra -/
+
+/--
+info: @Hstar.Observation.Completion.Shallow.Basis.Compressed.ofClosed : ∀ {U : Type}
+  {b : Hstar.Observation.Completion.Shallow.Basis U} {V : U → Prop},
+  b.Closed V → b.PairOrder V → b.WellFormedInv V → b.Compressed V
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.Basis.Compressed.ofClosed
+/--
+info: 'Hstar.Observation.Completion.Shallow.Basis.Compressed.ofClosed' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.Basis.Compressed.ofClosed
+/--
+info: Hstar.Observation.Completion.Shallow.Compressed.checked : Hstar.Observation.Completion.Shallow.Basis.concrete.Compressed
+  Hstar.Observation.Completion.Shallow.Basis.Valid
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.Compressed.checked
+/--
+info: 'Hstar.Observation.Completion.Shallow.Compressed.checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.Compressed.checked
+/--
+info: Hstar.Observation.Completion.Shallow.ackFix_opP_valid : Hstar.Observation.Completion.Shallow.AckOpP
+  Hstar.Observation.Completion.Shallow.Basis.concrete Hstar.Observation.Completion.Shallow.Basis.Valid
+  Hstar.Observation.Completion.ackFix
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.ackFix_opP_valid
+/--
+info: 'Hstar.Observation.Completion.Shallow.ackFix_opP_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.ackFix_opP_valid
+/--
+info: Hstar.Observation.Completion.Shallow.ackFix_row_guard_p : ∀ (m : ℕ),
+  (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app
+      ((Hstar.Observation.Completion.embed Hstar.Observation.Completion.DiscreteTestable.nat.test).comp
+        (Hstar.Observation.Completion.Shallow.ackRow m)) =
+    (Hstar.Observation.Completion.embed Hstar.Observation.Completion.natGuard).app
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app
+        (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.ackFix_row_guard_p
+/--
+info: 'Hstar.Observation.Completion.Shallow.ackFix_row_guard_p' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.ackFix_row_guard_p
+/--
+info: Hstar.Observation.Completion.Shallow.ackFix_total_from_compressed : ∀ (m n : ℕ),
+  ∃ k,
+    Hstar.Observation.Completion.ackFix.app
+        (Hstar.Observation.Completion.embed
+          (Hstar.Algebra.pair (Hstar.PartrecCompiler.num m) (Hstar.PartrecCompiler.num n))) =
+      Hstar.Observation.Completion.embed (Hstar.PartrecCompiler.num k)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.ackFix_total_from_compressed
+/--
+info: 'Hstar.Observation.Completion.Shallow.ackFix_total_from_compressed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.ackFix_total_from_compressed
+/--
+info: @Hstar.Observation.Completion.Shallow.ack_row_export_p : ∀ {U : Type} {b : Hstar.Observation.Completion.Shallow.Basis U}
+  {V : U → Prop},
+  b.Compressed V →
+    ∀ {ack m : U},
+      Hstar.Observation.Completion.Shallow.AckOpP b V ack →
+        V (b.isNumP (b.ap b.k m)) →
+          have row := b.dot ack (b.push (b.ap b.k m) b.i);
+          b.le (b.ap b.natGuard (b.ap b.k b.i)) (b.ap b.natGuard (b.dot b.natTest row)) ∧
+            b.le (b.ap b.natGuard (b.dot b.natTest row)) (b.ap b.natGuard (b.ap b.k b.i))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.ack_row_export_p
+/--
+info: 'Hstar.Observation.Completion.Shallow.ack_row_export_p' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.ack_row_export_p
+/--
+info: @Hstar.Observation.Completion.Shallow.ack_total_p : ∀ {U : Type} {b : Hstar.Observation.Completion.Shallow.Basis U}
+  {V : U → Prop},
+  b.Compressed V →
+    ∀ {ack : U},
+      Hstar.Observation.Completion.Shallow.AckOpP b V ack →
+        V (b.allNP (b.allNP (b.isNumP (Hstar.Observation.Completion.Shallow.ackApp b ack b.v1 b.v0))))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.ack_total_p
+/--
+info: 'Hstar.Observation.Completion.Shallow.ack_total_p' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.ack_total_p
+/--
+info: Hstar.Observation.Completion.Shallow.pair_le_iff : ∀ (a b c d : Hstar.Observation.Completion),
+  a.pair c ≤ b.pair d ↔ a ≤ b ∧ c ≤ d
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.pair_le_iff
+/--
+info: 'Hstar.Observation.Completion.Shallow.pair_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.pair_le_iff
+/--
+info: Hstar.Observation.Completion.Shallow.valid_atom_push : ∀ (a b c d : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Shallow.Basis.Valid
+      (Hstar.Observation.Completion.Shallow.Basis.concrete.atom
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.push a c)
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.push b d)) ↔
+    a ≤ b ∧ c ≤ d
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.valid_atom_push
+/--
+info: 'Hstar.Observation.Completion.Shallow.valid_atom_push' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.valid_atom_push
+/--
+info: Hstar.Observation.Completion.Shallow.valid_eqP_iff : ∀ (a c : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Shallow.Basis.Valid (Hstar.Observation.Completion.Shallow.Basis.concrete.eqP a c) ↔ a = c
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.valid_eqP_iff
+/--
+info: 'Hstar.Observation.Completion.Shallow.valid_eqP_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.valid_eqP_iff
+/--
+info: Hstar.Observation.Completion.Shallow.valid_mem_and : ∀ (a x c y : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Shallow.Basis.Valid (Hstar.Observation.Completion.Shallow.Basis.concrete.mem a x) ∧
+      Hstar.Observation.Completion.Shallow.Basis.Valid (Hstar.Observation.Completion.Shallow.Basis.concrete.mem c y) ↔
+    ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app x).app a ⊔
+        ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app y).app c ≤
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app
+        (Hstar.Observation.Completion.embed ⊥)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.valid_mem_and
+/--
+info: 'Hstar.Observation.Completion.Shallow.valid_mem_and' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.valid_mem_and
+/--
+info: Hstar.Observation.Completion.Shallow.valid_mem_imp : ∀ (a x c y : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Shallow.Basis.Valid
+      (Hstar.Observation.Completion.Shallow.Basis.concrete.imp
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.mem a x)
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.mem c y)) ↔
+    ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app y).app c ≤
+      (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.div).comp
+        (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app x).app a)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.valid_mem_imp
+/--
+info: 'Hstar.Observation.Completion.Shallow.valid_mem_imp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.valid_mem_imp
+/--
+info: Hstar.Observation.Completion.Shallow.valid_mem_imp2 : ∀ (a x b y c z : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Shallow.Basis.Valid
+      (Hstar.Observation.Completion.Shallow.Basis.concrete.imp
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.mem a x)
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.imp
+          (Hstar.Observation.Completion.Shallow.Basis.concrete.mem b y)
+          (Hstar.Observation.Completion.Shallow.Basis.concrete.mem c z))) ↔
+    ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app z).app c ≤
+      (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.div).comp
+        (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app x).app a ⊔
+          ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app y).app b)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.valid_mem_imp2
+/--
+info: 'Hstar.Observation.Completion.Shallow.valid_mem_imp2' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.valid_mem_imp2
 
 /-! ## Hstar.Oracle.ShallowArithmetic -/
 

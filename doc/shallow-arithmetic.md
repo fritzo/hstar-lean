@@ -16,8 +16,10 @@ The flagship results are `Hstar.Power.shallow_translation`,
 the soundness model `Shallow.Basis.checked` in
 [ShallowLogic.lean](../Hstar/Oracle/ShallowLogic.lean), the continuity
 obstructions in [InternalAdjoints.lean](../Hstar/Oracle/InternalAdjoints.lean),
-and the native combinator canaries in
-[ShallowCanaries.lean](../Hstar/Oracle/ShallowCanaries.lean).
+the native combinator canaries in
+[ShallowCanaries.lean](../Hstar/Oracle/ShallowCanaries.lean), and the
+compressed two-level algebra in
+[ShallowAlgebra.lean](../Hstar/Oracle/ShallowAlgebra.lean).
 
 ## Why a Horn-level predicate is necessary
 
@@ -131,20 +133,52 @@ without any second predicate, and without any extra export rules:
   search `Orbit.search INR` using only `nat_out` and `leibniz`, instantiated
   on every row of `Restricted.ackFix`.
 
+## Two-level compressed algebra
+
+[ShallowAlgebra.lean](../Hstar/Oracle/ShallowAlgebra.lean) compresses everyday
+proofs into a Hilbert-free positive layer conservatively derivable from
+`Shallow.Basis.Closed`:
+
+- **Single-atom pair-order conjunction (`pair_le_iff`, `valid_atom_push`):**
+  Pair-order monotonicity collapses finite conjunctions of order comparisons
+  into a single `atom`: `eqP a c = atom [a, c] [c, a]` replaces four nested
+  implications and two falsums (`valid_eqP_iff`), and
+  `isNumP a = atom [natCast ∘ a, [natTest ∘ a, K I]] [a, [K I, natTest ∘ a]]`
+  replaces nine nested implications and six falsums. Zero-kernel conjunction
+  (`JOIN`) and implication (`DIV ∘ p` via `LESS` and `COMP`) bridge directly
+  to `Valid (mem _ _)` with zero `imp` constructors (`valid_mem_and`,
+  `valid_mem_imp`, `valid_mem_imp2`).
+- **Positive structural and induction layer (`Basis.Compressed`):** Replaces
+  Hilbert `k_ax`/`s_ax`/`dne` and comprehension-based induction with direct
+  cut, swap, `S`, weakening, quantified induction (`nat_induct`, `ctx_induct`),
+  and `leibniz_isNumP`, eliminating `Form` premises wherever `Valid` premises
+  already imply decoding. Proved conservatively derivable from
+  `Shallow.Basis.Closed` plus three 2-variable pair-order laws (`PairOrder`)
+  and three well-formedness inversions (`WellFormedInv`) in
+  `Basis.Compressed.ofClosed`, hence sound in `Completion`
+  (`Compressed.checked`) while retaining full $Z_2$ strength.
+- **Compressed Ackermann totality (`ack_total_p`, `ack_row_export_p`,
+  `ackFix_opP_valid`, `ackFix_row_guard_p`, `ackFix_total_from_compressed`):**
+  Reproves Ackermann totality and guarded `natGuard` export purely in
+  `Basis.Compressed` using only `atom`, `imp`, and `allNP` (zero `neg`,
+  `fls`, `conj`, or `comprehension`).
+
 ## Scope and next steps
 
 This establishes a shallow, tag-free, one-predicate $Z_2$ calculus with direct
-bidirectional `LESS` and `natGuard` bridges and verified end-to-end recursive
-combinator exports. Empirical E-graph rank measurements and rule-compiler
-plan counts remain for the next sprint.
+bidirectional `LESS` and `natGuard` bridges, a conservatively derived
+Hilbert-free two-level algebra, and verified end-to-end recursive combinator
+exports. Further reducing formula nesting depth and term rarity for bottom-up
+saturation remains the next engineering target.
 
 ## Verification
 
 ```sh
-lake build Hstar.Oracle.InternalAdjoints Hstar.Oracle.ShallowLogic Hstar.Oracle.ShallowArithmetic Hstar.Oracle.ShallowCanaries
+lake build Hstar.Oracle.InternalAdjoints Hstar.Oracle.ShallowLogic Hstar.Oracle.ShallowArithmetic Hstar.Oracle.ShallowCanaries Hstar.Oracle.ShallowAlgebra
 lake env leanchecker Hstar.Oracle.InternalAdjoints
 lake env leanchecker Hstar.Oracle.ShallowLogic
 lake env leanchecker Hstar.Oracle.ShallowArithmetic
 lake env leanchecker Hstar.Oracle.ShallowCanaries
+lake env leanchecker Hstar.Oracle.ShallowAlgebra
 lake test
 ```
