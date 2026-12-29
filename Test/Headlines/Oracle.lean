@@ -80,6 +80,7 @@ import Hstar.Oracle.GameRules
 import Hstar.Oracle.GameStage
 import Hstar.Oracle.GameStrength
 import Hstar.Oracle.GameTest
+import Hstar.Oracle.GeneratedSemantics
 import Hstar.Oracle.GoalCode
 import Hstar.Oracle.GoalLaws
 import Hstar.Oracle.GoalStage
@@ -166,6 +167,7 @@ import Hstar.Oracle.ResidualStage
 import Hstar.Oracle.RestrictedDomain
 import Hstar.Oracle.RestrictedRecursion
 import Hstar.Oracle.Saturation
+import Hstar.Oracle.ScottCases
 import Hstar.Oracle.ScottCode
 import Hstar.Oracle.ScottEnum
 import Hstar.Oracle.ScottFold
@@ -4912,6 +4914,61 @@ info: 'Hstar.Observation.Completion.Arena.game_all_num' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Arena.game_all_num
+
+/-! ## Hstar.Oracle.GeneratedSemantics -/
+
+/--
+info: @Hstar.Observation.Completion.Shallow.Splits.decode : ∀ {z s k : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Shallow.Splits z s k →
+    ∀ {Δ : Hstar.Power.Ctx} (p : Hstar.Power.Pred Δ) {a : Hstar.Observation.Completion} {σ : Hstar.Power.Env Δ},
+      (Hstar.Observation.Completion.Shallow.Splits.Matches z s k a fun {s} => σ) →
+        Hstar.Observation.Completion.Shallow.Basis.Decodes
+          ((Hstar.Observation.Completion.Shallow.transPred
+                (Hstar.Observation.Completion.Shallow.Enumerated.language z s
+                  (Hstar.Observation.Completion.Shallow.Splits.fold k))
+                p).app
+            a)
+          (Hstar.Power.eval (fun {s} => σ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.Splits.decode
+/--
+info: 'Hstar.Observation.Completion.Shallow.Splits.decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.Splits.decode
+/--
+info: @Hstar.Observation.Completion.Shallow.Splits.faithful : ∀ {z s k : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Shallow.Splits z s k →
+    ∀ (q : Hstar.Power.Pred []),
+      Hstar.Observation.Completion.Shallow.Basis.Valid
+          (Hstar.Observation.Completion.Shallow.transPred
+            (Hstar.Observation.Completion.Shallow.Enumerated.language z s
+              (Hstar.Observation.Completion.Shallow.Splits.fold k))
+            q) ↔
+        Hstar.Power.Holds (fun {s} v => nomatch v) q
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.Splits.faithful
+/--
+info: 'Hstar.Observation.Completion.Shallow.Splits.faithful' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.Splits.faithful
+/--
+info: @Hstar.Observation.Completion.Shallow.Splits.represent : ∀ {z s k : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Shallow.Splits z s k →
+    ∀ (P : ℕ → Prop),
+      ∃ p,
+        (fun n => p.app (Hstar.Observation.Completion.Generation.run z s n) = Hstar.Observation.Completion.embed ⊥) = P
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.Splits.represent
+/--
+info: 'Hstar.Observation.Completion.Shallow.Splits.represent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.Splits.represent
 
 /-! ## Hstar.Oracle.GoalCode -/
 
@@ -10445,6 +10502,66 @@ info: 'Hstar.Semiset.grow_stage' depends on axioms: [propext, Classical.choice, 
 -/
 #guard_msgs in
 #print axioms Hstar.Semiset.grow_stage
+
+/-! ## Hstar.Oracle.ScottCases -/
+
+/--
+info: @Hstar.Observation.Completion.Shallow.Splits.isFold : ∀ {z s k : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Shallow.Splits z s k →
+    Hstar.Observation.Completion.Shallow.Basis.IsFold z s (Hstar.Observation.Completion.Shallow.Splits.fold k)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.Splits.isFold
+/--
+info: 'Hstar.Observation.Completion.Shallow.Splits.isFold' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.Splits.isFold
+/--
+info: @Hstar.Observation.Completion.Shallow.Splits.translation : ∀ {z s k : Hstar.Observation.Completion}
+  {V : Hstar.Observation.Completion → Prop},
+  Hstar.Observation.Completion.Shallow.Splits.Uniform V →
+    Hstar.Observation.Completion.Shallow.Splits z s k →
+      ∀ {q : Hstar.Power.Pred []} (proof : Hstar.Power.Deriv Hstar.Power.Scope.full q),
+        V
+          (Hstar.Observation.Completion.Shallow.transPred
+            (Hstar.Observation.Completion.Shallow.Enumerated.language z s
+              (Hstar.Observation.Completion.Shallow.Splits.fold k))
+            q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.Splits.translation
+/--
+info: 'Hstar.Observation.Completion.Shallow.Splits.translation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.Splits.translation
+/--
+info: Hstar.Observation.Completion.Shallow.Splits.tree_closed : ∀ (a l : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.Shallow.Enumerated.language (Hstar.Observation.Completion.Generation.Trees.leaf.app a)
+        (Hstar.Observation.Completion.Generation.Trees.fork.app l)
+        (Hstar.Observation.Completion.Shallow.Splits.fold
+          Hstar.Observation.Completion.Shallow.Splits.spineDecoder)).Closed
+    Hstar.Observation.Completion.Shallow.Basis.Valid
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.Splits.tree_closed
+/--
+info: 'Hstar.Observation.Completion.Shallow.Splits.tree_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.Splits.tree_closed
+/--
+info: Hstar.Observation.Completion.Shallow.Splits.uniform_valid : Hstar.Observation.Completion.Shallow.Splits.Uniform
+  Hstar.Observation.Completion.Shallow.Basis.Valid
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.Splits.uniform_valid
+/--
+info: 'Hstar.Observation.Completion.Shallow.Splits.uniform_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.Splits.uniform_valid
 
 /-! ## Hstar.Oracle.ScottCode -/
 
