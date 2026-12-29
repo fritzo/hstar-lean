@@ -103,6 +103,8 @@ import Hstar.Oracle.Induction
 import Hstar.Oracle.InductionLimits
 import Hstar.Oracle.InductiveSup
 import Hstar.Oracle.InternalAdjoints
+import Hstar.Oracle.IntersectionWords
+import Hstar.Oracle.InvariantData
 import Hstar.Oracle.KernelBinder
 import Hstar.Oracle.KernelOrder
 import Hstar.Oracle.KernelPower
@@ -6324,6 +6326,95 @@ info: 'Hstar.Observation.Completion.Kernel.no_uniform_invBinder' depends on axio
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Kernel.no_uniform_invBinder
+
+/-! ## Hstar.Oracle.IntersectionWords -/
+
+/--
+info: Hstar.Observation.Completion.Generation.fixes_both : ∀ (s t p : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.Generation.both s t).app p = p ↔ p.comp s ≤ p ∧ p.comp t ≤ p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.fixes_both
+/--
+info: 'Hstar.Observation.Completion.Generation.fixes_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.fixes_both
+/--
+info: Hstar.Observation.Completion.Generation.join_before_shift_fails : ∃ z s t p,
+  (Hstar.Observation.Completion.Generation.words z s t).app p = Hstar.Observation.Completion.embed ⊥ ∧
+    (Hstar.Observation.Completion.Generation.orbit z (s ⊔ t)).app p ≠ Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.join_before_shift_fails
+/--
+info: 'Hstar.Observation.Completion.Generation.join_before_shift_fails' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.join_before_shift_fails
+/--
+info: Hstar.Observation.Completion.Generation.words_enumerate : ∀ (z s t : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Generation.Enumerates (Hstar.Observation.Completion.Generation.Word z s t)
+    (Hstar.Observation.Completion.Generation.words z s t)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.words_enumerate
+/--
+info: 'Hstar.Observation.Completion.Generation.words_enumerate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.words_enumerate
+
+/-! ## Hstar.Oracle.InvariantData -/
+
+/--
+info: @Hstar.Observation.Completion.Generation.invariant_iff_box : ∀ {x : Hstar.Observation.Completion}
+  (z s : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Generation.Invariant z s x ↔
+    Hstar.Observation.Completion.Generation.box.app x ≤ Hstar.Observation.Completion.Generation.orbit z s
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.invariant_iff_box
+/--
+info: 'Hstar.Observation.Completion.Generation.invariant_iff_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.invariant_iff_box
+/--
+info: @Hstar.Observation.Completion.Generation.observed_maximum_hull_iff : ∀ {D : Hstar.Observation.Completion → Prop}
+  {x : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Generation.Selectable D →
+    (Hstar.Observation.Completion.Generation.IsObservedMaximum (Hstar.Observation.Completion.Generation.Hull D) x ↔ D x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.observed_maximum_hull_iff
+/--
+info: 'Hstar.Observation.Completion.Generation.observed_maximum_hull_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.observed_maximum_hull_iff
+/--
+info: @Hstar.Observation.Completion.Generation.observed_maximum_invariant_iff : ∀ {x : Hstar.Observation.Completion}
+  (z s : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.Generation.Selectable fun y =>
+      ∃ n, Hstar.Observation.Completion.Generation.run z s n = y) →
+    (Hstar.Observation.Completion.Generation.IsObservedMaximum (Hstar.Observation.Completion.Generation.Invariant z s)
+        x ↔
+      ∃ n, Hstar.Observation.Completion.Generation.run z s n = x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.observed_maximum_invariant_iff
+/--
+info: 'Hstar.Observation.Completion.Generation.observed_maximum_invariant_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.observed_maximum_invariant_iff
 
 /-! ## Hstar.Oracle.KernelBinder -/
 
