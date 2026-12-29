@@ -67,8 +67,10 @@ import Hstar.Oracle.EGraph
 import Hstar.Oracle.EffectiveBasis
 import Hstar.Oracle.EffectiveTree
 import Hstar.Oracle.EnumerationBasis
+import Hstar.Oracle.EquationReflection
 import Hstar.Oracle.ExplicitMath
 import Hstar.Oracle.ExtensionalCodes
+import Hstar.Oracle.FiniteProjection
 import Hstar.Oracle.FiniteRange
 import Hstar.Oracle.FirstOrder
 import Hstar.Oracle.FixedPointTest
@@ -199,9 +201,11 @@ import Hstar.Oracle.ShallowLogic
 import Hstar.Oracle.Sharp
 import Hstar.Oracle.SignedFolds
 import Hstar.Oracle.Sketch
+import Hstar.Oracle.StreamAnalytic
 import Hstar.Oracle.StreamComparison
 import Hstar.Oracle.StreamMaps
 import Hstar.Oracle.StreamNames
+import Hstar.Oracle.StreamReflection
 import Hstar.Oracle.StreamWitness
 import Hstar.Oracle.Streams
 import Hstar.Oracle.Strength
@@ -4024,6 +4028,47 @@ info: 'Hstar.Observation.Completion.Shallow.Enumerated.translation' depends on a
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Shallow.Enumerated.translation
 
+/-! ## Hstar.Oracle.EquationReflection -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.entails_iff : ∀ (a b f g : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Reflection.Entails a b f g ↔
+    Hstar.Observation.Completion.Reflection.NoRoot (Hstar.Observation.Completion.Reflection.counterexample a b f g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.entails_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.entails_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.entails_iff
+/--
+info: Hstar.Observation.Completion.Reflection.order_iff : ∀ (f g : Hstar.Observation.Completion),
+  f ≤ g ↔
+    Hstar.Observation.Completion.Reflection.NoRoot
+      (Hstar.Observation.Completion.Shallow.Basis.concrete.push (Hstar.Observation.Completion.Reflection.probe f g)
+        ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app
+          ((Hstar.Observation.Completion.embed TOP).pair (Hstar.Observation.Completion.embed ⊥))))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.order_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.order_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.order_iff
+/--
+info: Hstar.Observation.Completion.Reflection.separated_iff : ∀ (x y : Hstar.Observation.Completion),
+  (∃ p, p.app x = Hstar.Observation.Completion.embed TOP ∧ p.app y = Hstar.Observation.Completion.embed ⊥) ↔ ¬x ≤ y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.separated_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.separated_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.separated_iff
+
 /-! ## Hstar.Oracle.ExplicitMath -/
 
 /--
@@ -4326,6 +4371,64 @@ info: 'Hstar.Quoting.quote_le_quote_iff' depends on axioms: [propext, Classical.
 -/
 #guard_msgs in
 #print axioms Hstar.Quoting.quote_le_quote_iff
+
+/-! ## Hstar.Oracle.FiniteProjection -/
+
+/--
+info: @Hstar.Observation.Completion.StreamOrder.finite_iff : ∀ {s : ℕ → Bool} {x : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.StreamOrder.Names Hstar.Observation.Completion.StreamOrder.bit s x →
+    (s ∈ Hstar.Observation.Completion.StreamOrder.recurringᶜ ↔
+      ∃ y,
+        Hstar.Observation.Completion.StreamOrder.finiteLeft.app (x.pair y) =
+          Hstar.Observation.Completion.StreamOrder.finiteRight.app (x.pair y))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.StreamOrder.finite_iff
+/--
+info: 'Hstar.Observation.Completion.StreamOrder.finite_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.StreamOrder.finite_iff
+/--
+info: Hstar.Observation.Completion.StreamOrder.finite_programs : (∃ t,
+    Hstar.Observation.Completion.embed (Hstar.Algebra.denote t) = Hstar.Observation.Completion.StreamOrder.finiteLeft) ∧
+  ∃ t,
+    Hstar.Observation.Completion.embed (Hstar.Algebra.denote t) = Hstar.Observation.Completion.StreamOrder.finiteRight
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.StreamOrder.finite_programs
+/--
+info: 'Hstar.Observation.Completion.StreamOrder.finite_programs' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.StreamOrder.finite_programs
+/--
+info: Hstar.Observation.Completion.StreamOrder.projection_strict : Hstar.Observation.Completion.StreamOrder.Solvable
+    Hstar.Observation.Completion.StreamOrder.bit Hstar.Observation.Completion.StreamOrder.recurringᶜ ∧
+  ¬Hstar.Observation.Completion.StreamOrder.Expresses Hstar.Observation.Completion.StreamOrder.bit
+      Hstar.Observation.Completion.StreamOrder.recurringᶜ
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.StreamOrder.projection_strict
+/--
+info: 'Hstar.Observation.Completion.StreamOrder.projection_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.StreamOrder.projection_strict
+/--
+info: @Hstar.Observation.Completion.StreamOrder.recurring_iff : ∀ {s : ℕ → Bool} {x : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.StreamOrder.Names Hstar.Observation.Completion.StreamOrder.bit s x →
+    (s ∈ Hstar.Observation.Completion.StreamOrder.recurring ↔
+      Hstar.Observation.Completion.StreamOrder.allTails.app x ≤
+        Hstar.Observation.Completion.StreamOrder.positiveTails.app x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.StreamOrder.recurring_iff
+/--
+info: 'Hstar.Observation.Completion.StreamOrder.recurring_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.StreamOrder.recurring_iff
 
 /-! ## Hstar.Oracle.FiniteRange -/
 
@@ -12322,6 +12425,22 @@ info: 'Hstar.Observation.Completion.sketch_read' depends on axioms: [propext, Cl
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.sketch_read
 
+/-! ## Hstar.Oracle.StreamAnalytic -/
+
+/--
+info: @Hstar.Observation.Completion.StreamOrder.solvable_iff : ∀ {α : Type} {a : α → Hstar.Observation.Completion}
+  [inst : TopologicalSpace α] [DiscreteTopology α] {P : Set (ℕ → α)} [PolishSpace α],
+  Hstar.Observation.Completion.StreamOrder.Separated a →
+    (Hstar.Observation.Completion.StreamOrder.Solvable a P ↔ MeasureTheory.AnalyticSet P)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.StreamOrder.solvable_iff
+/--
+info: 'Hstar.Observation.Completion.StreamOrder.solvable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.StreamOrder.solvable_iff
+
 /-! ## Hstar.Oracle.StreamComparison -/
 
 /--
@@ -12424,6 +12543,44 @@ info: 'Hstar.Observation.Completion.StreamOrder.select_open' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.StreamOrder.select_open
+
+/-! ## Hstar.Oracle.StreamReflection -/
+
+/--
+info: Hstar.Observation.Completion.StreamOrder.hasRoot_not_order : ¬∃ f g,
+    ∀ (e : Hstar.Observation.Completion), ¬Hstar.Observation.Completion.Reflection.NoRoot e ↔ f.app e ≤ g.app e
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.StreamOrder.hasRoot_not_order
+/--
+info: 'Hstar.Observation.Completion.StreamOrder.hasRoot_not_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.StreamOrder.hasRoot_not_order
+/--
+info: Hstar.Observation.Completion.StreamOrder.noRoot_not_order : ¬∃ f g,
+    ∀ (e : Hstar.Observation.Completion), Hstar.Observation.Completion.Reflection.NoRoot e ↔ f.app e ≤ g.app e
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.StreamOrder.noRoot_not_order
+/--
+info: 'Hstar.Observation.Completion.StreamOrder.noRoot_not_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.StreamOrder.noRoot_not_order
+/--
+info: @Hstar.Observation.Completion.StreamOrder.reflected_iff : ∀ {α : Type} [inst : TopologicalSpace α] [DiscreteTopology α]
+  [PolishSpace α] {a : α → Hstar.Observation.Completion},
+  Hstar.Observation.Completion.StreamOrder.Separated a →
+    ∀ (P : Set (ℕ → α)), Hstar.Observation.Completion.StreamOrder.Reflected a P ↔ MeasureTheory.AnalyticSet Pᶜ
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.StreamOrder.reflected_iff
+/--
+info: 'Hstar.Observation.Completion.StreamOrder.reflected_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.StreamOrder.reflected_iff
 
 /-! ## Hstar.Oracle.StreamWitness -/
 

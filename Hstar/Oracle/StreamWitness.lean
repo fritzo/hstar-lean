@@ -1,7 +1,6 @@
 module
 
 public import Hstar.Oracle.ShallowLogic
-import Hstar.Oracle.ShallowAlgebra
 import Hstar.Oracle.CompletedOrder
 public import Hstar.Oracle.StreamNames
 import Hstar.Oracle.StreamMaps
@@ -36,11 +35,6 @@ theorem guard_eq (x y : Completion) : app G x = app G y ↔
   exact ⟨fun h n => le_antisymm (h.1 n) (h.2 n),
     fun h => ⟨fun n => (h n).le, fun n => (h n).ge⟩⟩
 
-theorem pair_eq (x y u v : Completion) : pair x y = pair u v ↔ x = u ∧ y = v := by
-  rw [le_antisymm_iff, Shallow.pair_le_iff, Shallow.pair_le_iff,
-    le_antisymm_iff (a := x), le_antisymm_iff (a := y)]
-  exact and_and_and_comm
-
 /-- Check the cast and the totality test on each output simultaneously. -/
 def checkLeft := concrete.push (comp G (app B (embed DiscreteTestable.nat.cast)))
   (comp G (app B (embed DiscreteTestable.nat.test)))
@@ -49,7 +43,7 @@ def checkRight := concrete.push G (app K (app G (app K I)))
 
 theorem check_iff (y : Completion) :
     app checkLeft y = app checkRight y ↔ ∃ t, Names (fun i => embed (num i)) t y := by
-  rw [checkLeft, checkRight, push_at, push_at, pair_eq, comp_apply, comp_apply, k_apply,
+  rw [checkLeft, checkRight, push_at, push_at, Cut.OpenModel.pair_eq, comp_apply, comp_apply, k_apply,
     guard_eq, guard_eq]
   change ((∀ n, app (comp _ y) (embed (num n)) = _) ∧
     (∀ n, app (comp _ y) (embed (num n)) = _)) ↔ _
@@ -72,7 +66,7 @@ theorem graph_iff (p x y : Completion) :
     app graphLeft (pair x y) = app (graphRight p) (pair x y) ↔
       (∀ n, app x (embed (num n)) = app (app p y) (embed (num n))) ∧
       ∃ t, Names (fun i => embed (num i)) t y := by
-  simp only [graphLeft, graphRight, push_at, comp_apply, hd_pair, tl_pair, pair_eq,
+  simp only [graphLeft, graphRight, push_at, comp_apply, hd_pair, tl_pair, Cut.OpenModel.pair_eq,
     guard_eq, check_iff]
 
 variable {a}
