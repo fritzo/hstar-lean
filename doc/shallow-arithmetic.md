@@ -9,6 +9,10 @@ arbitrary completed elements via `Kernel.extent`, atomic formulas are native
 order comparisons, and proved arithmetic identities export directly to guarded
 combinator equations without an auxiliary export predicate.
 
+[Generated data](generated-data.md) gives a parametric alternative.
+It interprets these operations by folds and recovers membership and
+guarded comparisons from a single enumeration.
+
 The flagship results are `Hstar.Power.shallow_translation`,
 `Hstar.Power.shallow_sound`, `Hstar.Power.shallow_export_eq`, and
 `Hstar.Power.shallow_export_eq_completion` in

@@ -89,3 +89,35 @@ are equal for every enumeration, including ones with redundant points.
 Interpreting their order as exact pointwise comparison requires a separate
 hypothesis such as `Generation.Selectable`. The probe assumes no such
 hypothesis about arbitrary seed and step pairs.
+
+## Can the graphs already recognize a datatype?
+
+Both graphs recognize ten candidate constructor pairs with a small decoder.
+None has a stored enumerator under the three spellings above. This separates
+two costs of using a conditional rule, finding its premises and constructing
+the terms in its conclusion.
+
+For seed `z`, step `s` and decoder `k`, require that `APP k z` simplifies
+to `K` and `COMP k s` to `INR`. First collect steps per decoder, then scan
+the seeds only for successful decoders. Small ranges over the 16 symbols
+above. All ranges over stored representatives. Each cell counts triples,
+distinct syntactic pairs `(z,s)`, and triples with an available enumerator,
+in that order.
+
+| Decoders | Seeds and steps | SKJA | Z2 |
+|---|---|---:|---:|
+| Small | Small | 1 / 1 / 0 | 1 / 1 / 0 |
+| Small | All | 10 / 10 / 0 | 10 / 10 / 0 |
+| All | Small | 36 / 5 / 0 | 33 / 6 / 0 |
+
+The small solution is `(K, INR, I)`. Enlarging the constructor vocabulary
+found `(ARROW K, ARROW ∘ INR, A)` in both graphs. Here `ARROW` builds
+function spaces and `∘` denotes composition. The [Lean proof](../Hstar/Oracle/ArrowData.lean)
+establishes this candidate independently of the graphs. Other matches
+remain candidates. A miss can also reflect incomplete simplification.
+
+```python
+from scripts.orbit_probe import case_probe
+for key, (found, present) in case_probe(db.simplify, db.terms).items():
+    print(key, len(found), len({(z, s) for z, s, k in found}), len(present))
+```

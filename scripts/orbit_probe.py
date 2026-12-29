@@ -97,3 +97,28 @@ def probe(simplify, terms):
                         a != b and result == "I" and reduce(f"LESS {f} {g}") != "I"
                     )
     return counts
+
+
+def case_probe(simplify, terms):
+    """Return (seed, step, decoder) triples and those with a stored enumeration."""
+    known = set(terms)
+
+    def search(decoders, candidates):
+        found = set()
+        for k in decoders:
+            steps = [s for s in candidates if simplify(f"COMP {k} {s}") == "INR"]
+            if steps:
+                for z in candidates:
+                    if simplify(f"APP {k} {z}") == "K":
+                        found.update((z, s, k) for s in steps)
+        present = {
+            (z, s, k) for z, s, k in found
+            if any(simplify(t) in known for t in spellings(z, s).values())
+        }
+        return found, present
+
+    return {
+        "small": search(SYMBOLS, SYMBOLS),
+        "all_constructors": search(SYMBOLS, known),
+        "all_decoders": search(known, SYMBOLS),
+    }
