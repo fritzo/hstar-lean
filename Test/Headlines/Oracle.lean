@@ -122,6 +122,7 @@ import Hstar.Oracle.OpenSchemas
 import Hstar.Oracle.OpenSections
 import Hstar.Oracle.OpenSound
 import Hstar.Oracle.OpenTranslate
+import Hstar.Oracle.OrbitLaws
 import Hstar.Oracle.OrderCode
 import Hstar.Oracle.OrderSystemF
 import Hstar.Oracle.OrderTests
@@ -7475,6 +7476,78 @@ info: 'Hstar.Power.open_translation' depends on axioms: [propext, Classical.choi
 -/
 #guard_msgs in
 #print axioms Hstar.Power.open_translation
+
+/-! ## Hstar.Oracle.OrbitLaws -/
+
+/--
+info: Hstar.Observation.Completion.Generation.guard_at : ∀ (e f : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.Generation.guard e).app f =
+    e.comp
+      (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+            (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s))).app
+        f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.guard_at
+/--
+info: 'Hstar.Observation.Completion.Generation.guard_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.guard_at
+/--
+info: Hstar.Observation.Completion.Generation.orbit_iterate : ∀ (z s : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Generation.orbit z s =
+    ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app
+          (Hstar.Observation.Completion.Orbit.shift (Hstar.Observation.Completion.Orbit.shift s))).app
+      (Hstar.Observation.Completion.Generation.box.app z)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.orbit_iterate
+/--
+info: 'Hstar.Observation.Completion.Generation.orbit_iterate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.orbit_iterate
+/--
+info: Hstar.Observation.Completion.Generation.orbit_transpose : ∀ (z s : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Generation.orbit z s =
+    ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+          ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app
+            (Hstar.Observation.Completion.Orbit.shift s))).app
+      z
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.orbit_transpose
+/--
+info: 'Hstar.Observation.Completion.Generation.orbit_transpose' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.orbit_transpose
+/--
+info: Hstar.Observation.Completion.Generation.orbit_unfold : ∀ (z s : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Generation.orbit z s =
+    Hstar.Observation.Completion.Generation.box.app z ⊔
+      (Hstar.Observation.Completion.Generation.orbit z s).comp (Hstar.Observation.Completion.Orbit.shift s)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.orbit_unfold
+/--
+info: 'Hstar.Observation.Completion.Generation.orbit_unfold' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.orbit_unfold
+/--
+info: Hstar.Observation.Completion.Generation.select_comp : ∀ (e p : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Generation.select e p =
+    e.comp ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.select_comp
+/--
+info: 'Hstar.Observation.Completion.Generation.select_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.select_comp
 
 /-! ## Hstar.Oracle.OrderCode -/
 
