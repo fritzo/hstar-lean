@@ -11,6 +11,8 @@ Lean names below are relative to this namespace unless qualified by `Hstar`.
 Application associates to the left, `∘` denotes composition, `≤` is observation
 order, `⊔` is join, and `BOT` and `TOP` are its least and greatest elements.
 The [original arithmetic interpretation](shallow-arithmetic.md) remains available.
+[Stream reflection](stream-reflection.md) compiles the same formulas to
+one finite program and an external level of counterexample exclusion.
 
 ## A case study in type construction
 

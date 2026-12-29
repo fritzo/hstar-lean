@@ -201,3 +201,38 @@ to a guarded name of that sequence. This gives
 
 Strictness is about expressive power under program substitution. No
 increase in consistency strength follows from that assertion alone.
+
+## Full second-order truth with finite programs
+
+Every formula of the repository's second-order arithmetic language can be
+compiled to a single finite term and a natural number giving its level.
+This works for any finite seed, step and decoder satisfying the
+[two case equations](generated-data.md). No part of the judgment reads
+a formula code.
+
+[RankedQueries](../Hstar/Oracle/RankedQueries.lean) carries the level alongside
+the program. An atomic equation starts at level zero. A conjunction takes
+the maximum of the two levels. An implication from level `m` to level `n`
+uses the maximum of `m+1` and `n`. Both universal quantifiers add two.
+These are bounds from one construction. No optimality claim is intended.
+
+For a number quantifier a proposed counterexample includes a datum and
+a selector. Selecting from the enumeration must return exactly the
+consumer evaluating callbacks at that datum. This equation enforces
+membership without a separate predicate for numbers. For a set quantifier,
+every completed value already names a set by its zeros. Membership in a
+comprehension substitutes its argument into the body.
+
+[ReflectionArithmetic](../Hstar/Oracle/ReflectionArithmetic.lean) proves
+`Reflection.lower_at` for every matching environment. For closed sentences,
+`Reflection.lower_iff_valid` agrees with the earlier shallow semantics.
+`Reflection.lower_sound` transports the earlier proof interpretation
+through this equivalence. [FiniteReflection](../Hstar/Oracle/FiniteReflection.lean)
+proves `Reflection.finite_translation`, with one finite term working in all
+matching environments. Its existence proof does not supply an optimized
+term printer or a decision procedure. The level still quantifies over
+completed behaviors.
+
+The open proof-theoretic question is to give inference rules on ranked
+programs alone and translate proofs using those rules. The results here
+use the semantic interpretation of the levels in Lean.
