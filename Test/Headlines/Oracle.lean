@@ -138,6 +138,7 @@ import Hstar.Oracle.PeanoInterpretation
 import Hstar.Oracle.PositiveInductive
 import Hstar.Oracle.PowerArithmetic
 import Hstar.Oracle.PowerBridge
+import Hstar.Oracle.PowerLimit
 import Hstar.Oracle.PowerTower
 import Hstar.Oracle.PredicateAlgebra
 import Hstar.Oracle.PrincipalFolds
@@ -189,6 +190,7 @@ import Hstar.Oracle.SemisetConsumer
 import Hstar.Oracle.SemisetLearning
 import Hstar.Oracle.SemisetLimit
 import Hstar.Oracle.SemisetOperations
+import Hstar.Oracle.SetComparison
 import Hstar.Oracle.ShallowAlgebra
 import Hstar.Oracle.ShallowArithmetic
 import Hstar.Oracle.ShallowCanaries
@@ -8440,6 +8442,42 @@ info: 'Hstar.Power.section_le_all_iff' depends on axioms: [propext, Classical.ch
 #guard_msgs in
 #print axioms Hstar.Power.section_le_all_iff
 
+/-! ## Hstar.Oracle.PowerLimit -/
+
+/--
+info: @Hstar.Observation.Completion.HasKernels.countable : ∀ {D : Hstar.Observation.Completion → Prop},
+  Hstar.Observation.Completion.HasKernels D → Countable { x // D x }
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.HasKernels.countable
+/--
+info: 'Hstar.Observation.Completion.HasKernels.countable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.HasKernels.countable
+/--
+info: @Hstar.Observation.Completion.no_kernels_for_sets : ∀ {D : Hstar.Observation.Completion → Prop}
+  (read : { x // D x } → Set ℕ), Function.Surjective read → ¬Hstar.Observation.Completion.HasKernels D
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.no_kernels_for_sets
+/--
+info: 'Hstar.Observation.Completion.no_kernels_for_sets' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.no_kernels_for_sets
+/--
+info: Hstar.Observation.Completion.no_second_power : ∀ (read : Hstar.Observation.Completion → Set (Set ℕ)),
+  ¬Function.Surjective read
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.no_second_power
+/--
+info: 'Hstar.Observation.Completion.no_second_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.no_second_power
+
 /-! ## Hstar.Oracle.PowerTower -/
 
 /--
@@ -11550,6 +11588,75 @@ info: 'Hstar.Semiset.qapp_spec' depends on axioms: [propext, Classical.choice, Q
 -/
 #guard_msgs in
 #print axioms Hstar.Semiset.qapp_spec
+
+/-! ## Hstar.Oracle.SetComparison -/
+
+/--
+info: @Hstar.Observation.Completion.Kernel.ComparableFamily.intersections : ∀ {p : Set ℕ → Prop},
+  Hstar.Observation.Completion.Kernel.ComparableFamily p →
+    ∀ {ι : Type u_1} [Nonempty ι] (s : ι → Set ℕ), (∀ (i : ι), p (s i)) → p (⋂ i, s i)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.ComparableFamily.intersections
+/--
+info: 'Hstar.Observation.Completion.Kernel.ComparableFamily.intersections' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.ComparableFamily.intersections
+/--
+info: Hstar.Observation.Completion.Kernel.comparable_iff : ∀ (p : Set ℕ → Prop),
+  Hstar.Observation.Completion.Kernel.ComparableFamily p ↔ Hstar.Observation.Completion.Kernel.Presented p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.comparable_iff
+/--
+info: 'Hstar.Observation.Completion.Kernel.comparable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.comparable_iff
+/--
+info: Hstar.Observation.Completion.Kernel.comparable_iff_raw : ∀ (p : Set ℕ → Prop),
+  Hstar.Observation.Completion.Kernel.ComparableFamily p ↔
+    ∃ f g, ∀ (x : Hstar.Observation.Completion), p (Hstar.Observation.Completion.Kernel.extent x) ↔ f.app x ≤ g.app x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.comparable_iff_raw
+/--
+info: 'Hstar.Observation.Completion.Kernel.comparable_iff_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.comparable_iff_raw
+/--
+info: @Hstar.Observation.Completion.Kernel.comparison_iff_tests : ∀ {α : Type u_1} (name : α → Hstar.Observation.Completion)
+  (p : α → Prop),
+  (∃ f g, ∀ (s : α), p s ↔ f.app (name s) ≤ g.app (name s)) ↔
+    ∃ a b,
+      ∀ (s : α),
+        p s ↔
+          ∀ (i : ℕ),
+            (a i).app (name s) = Hstar.Observation.Completion.embed ⊥ →
+              (b i).app (name s) = Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.comparison_iff_tests
+/--
+info: 'Hstar.Observation.Completion.Kernel.comparison_iff_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.comparison_iff_tests
+/--
+info: Hstar.Observation.Completion.Kernel.no_comparable_or : ¬Hstar.Observation.Completion.Kernel.ComparableFamily fun s =>
+    0 ∈ s ∨ 1 ∈ s
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.no_comparable_or
+/--
+info: 'Hstar.Observation.Completion.Kernel.no_comparable_or' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.no_comparable_or
 
 /-! ## Hstar.Oracle.ShallowAlgebra -/
 
