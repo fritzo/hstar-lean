@@ -9,6 +9,7 @@ import Hstar.Oracle.AllNum
 import Hstar.Oracle.AllNumExact
 import Hstar.Oracle.AllNumLower
 import Hstar.Oracle.AllNumUpper
+import Hstar.Oracle.ArrowData
 import Hstar.Oracle.BinaryGeneration
 import Hstar.Oracle.Bind
 import Hstar.Oracle.BindStrength
@@ -689,6 +690,78 @@ info: 'Hstar.Observation.Completion.AllNum.coanalytic' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.AllNum.coanalytic
+
+/-! ## Hstar.Oracle.ArrowData -/
+
+/--
+info: Hstar.Observation.Completion.Shallow.Splits.arrow_domain : ∀ (a : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.A.app
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.typeArrow)).app a) =
+    a
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.Splits.arrow_domain
+/--
+info: 'Hstar.Observation.Completion.Shallow.Splits.arrow_domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.Splits.arrow_domain
+/--
+info: Hstar.Observation.Completion.Shallow.Splits.arrow_faithful : ∀ (q : Hstar.Power.Pred []),
+  Hstar.Observation.Completion.Shallow.Basis.Valid
+      (Hstar.Observation.Completion.Shallow.transPred
+        (Hstar.Observation.Completion.Shallow.Enumerated.language
+          ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.typeArrow)).app
+            (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)))
+          ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.typeArrow)).comp
+            (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.inr)))
+          (Hstar.Observation.Completion.Shallow.Splits.fold Hstar.Observation.Completion.A))
+        q) ↔
+    Hstar.Power.Holds (fun {s} v => nomatch v) q
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.Splits.arrow_faithful
+/--
+info: 'Hstar.Observation.Completion.Shallow.Splits.arrow_faithful' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.Splits.arrow_faithful
+/--
+info: @Hstar.Observation.Completion.Shallow.Splits.arrow_translation : ∀ {V : Hstar.Observation.Completion → Prop},
+  Hstar.Observation.Completion.Shallow.Splits.Uniform V →
+    ∀ {q : Hstar.Power.Pred []} (p : Hstar.Power.Deriv Hstar.Power.Scope.full q),
+      V
+        (Hstar.Observation.Completion.Shallow.transPred
+          (Hstar.Observation.Completion.Shallow.Enumerated.language
+            ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.typeArrow)).app
+              (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)))
+            ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.typeArrow)).comp
+              (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.inr)))
+            (Hstar.Observation.Completion.Shallow.Splits.fold Hstar.Observation.Completion.A))
+          q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.Splits.arrow_translation
+/--
+info: 'Hstar.Observation.Completion.Shallow.Splits.arrow_translation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.Splits.arrow_translation
+/--
+info: @Hstar.Observation.Completion.Shallow.Splits.transport : ∀ {z s k r t : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Shallow.Splits z s k →
+    r.comp t = Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+      Hstar.Observation.Completion.Shallow.Splits (t.app z) (t.comp s) (k.comp r)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.Splits.transport
+/--
+info: 'Hstar.Observation.Completion.Shallow.Splits.transport' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.Splits.transport
 
 /-! ## Hstar.Oracle.BinaryGeneration -/
 
