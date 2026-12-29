@@ -113,6 +113,7 @@ theorem FoldRules.sound (hg : Guards D g) (hi : Isolated D)
     concrete.FoldRules Valid d g z s (orbit z s) r := by
   constructor
   · exact logic_checked
+  · exact (form_iff d).mpr fun x => ⟨_, hd x⟩
   · exact fun p q => (valid_guarded hd hg p q).mpr
   · exact fun p q => (valid_guarded hd hg p q).mp
   · exact fun φ h => (comprehension_iff hd).mpr h φ

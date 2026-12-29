@@ -28,7 +28,7 @@ namespace Hstar.Observation.Completion.Shallow
 
 /-- Seven combinatory composition equations plus the order relation and native
 SKJA constants for Scott arithmetic. No syntax tags or antitone operations. -/
-structure Basis (U : Type) where
+structure Basis (U : Type) (domain : Option U := none) where
   ap : U → U → U
   dot : U → U → U
   sub : U → U → U
@@ -59,7 +59,7 @@ structure Basis (U : Type) where
     ap unc (dot x (sub (dot pr (ap ci k)) (dot y (ap ci (ap k i)))))
 
 namespace Basis
-variable {U : Type} (b : Basis U)
+variable {U : Type} {domain : Option U} (b : Basis U domain)
 
 /-! ## Tag-free combinatory syntax of environments, terms, and formulas -/
 
@@ -88,7 +88,11 @@ def conj (φ ψ : U) : U := b.neg (b.imp φ (b.neg ψ))
 def iff (φ ψ : U) : U := b.conj (b.imp φ ψ) (b.imp ψ φ)
 def eq (a x : U) : U := b.conj (b.atom a x) (b.atom x a)
 def mem (a x : U) : U := b.atom (b.sub x a) (b.ap b.k b.bot)
-def isNum (a : U) : U := b.conj (b.atom (b.dot b.natCast a) a) (b.eq (b.dot b.natTest a) (b.ap b.k b.i))
+/-- By default use the native cast and test. A supplied formula instead
+recognizes inputs by ordinary composition. -/
+def isNum (a : U) : U :=
+  domain.elim (b.conj (b.atom (b.dot b.natCast a) a) (b.eq (b.dot b.natTest a) (b.ap b.k b.i)))
+    (fun d => b.dot d a)
 def allN (φ : U) : U := b.all (b.imp (b.isNum b.hd) φ)
 def existsS (φ : U) : U := b.neg (b.all (b.neg φ))
 
@@ -138,7 +142,9 @@ theorem mem_dot (a x s : U) : b.dot (b.mem a x) s = b.mem (b.dot a s) (b.dot x s
   simp only [mem, atom_dot, b.distribute, b.constant]
 
 theorem isNum_dot (a s : U) : b.dot (b.isNum a) s = b.isNum (b.dot a s) := by
-  simp only [isNum, conj_dot, atom_dot, eq_dot, b.assoc, b.constant]
+  cases domain with
+  | some d => exact b.assoc d a s
+  | none => simp only [isNum, Option.elim, conj_dot, atom_dot, eq_dot, b.assoc, b.constant]
 
 theorem allN_dot (φ s : U) : b.dot (b.allN φ) s = b.allN (b.dot φ (b.lift s)) := by
   simp only [allN, all_dot, imp_dot, isNum_dot, lift, hd_push]
@@ -210,10 +216,18 @@ structure Logic (V : U → Prop) : Prop where
     V (b.imp (b.eq (b.dot b.hd w) (b.dot b.tl w))
       (b.imp (b.dot φ (b.plug (b.dot b.hd w))) (b.dot φ (b.plug (b.dot b.tl w)))))
 
+/-- A custom carrier formula must decode on all inputs. The default
+cast-and-test formula is well formed by the logical rules alone. -/
+def DomainForm (V : U → Prop) : Prop :=
+  match domain with
+  | none => True
+  | some d => b.Form V d
+
 /-- The shallow Horn calculus: one unary predicate `V`, at most two free
 variables per rule, bidirectional `LESS` and `natGuard` bridges, 1-variable
 impredicative comprehension, and closed arithmetic facts. -/
 structure Closed (V : U → Prop) : Prop extends b.Logic V where
+  domain_form : b.DomainForm V
   -- Numeral-guard bridges (all ≤ 2 vars)
   nat_in : ∀ p q, b.le (b.ap b.natGuard p) (b.ap b.natGuard q) →
     V (b.allN (b.atom (b.dot p b.hd) (b.dot q b.hd)))
@@ -237,7 +251,7 @@ structure Closed (V : U → Prop) : Prop extends b.Logic V where
 /-! ## Derived helpers in any `Closed` predicate -/
 
 section Derived
-variable {U : Type} {b : Basis U} {V : U → Prop} (h : b.Closed V)
+variable {U : Type} {domain : Option U} {b : Basis U domain} {V : U → Prop} (h : b.Closed V)
 include h
 
 theorem Closed.form_sub {φ : U} (hf : b.Form V φ) (s : U) : b.Form V (b.dot φ s) := by
@@ -254,8 +268,10 @@ theorem Closed.form_iff {φ ψ : U} (hφ : b.Form V φ) (hψ : b.Form V ψ) : b.
 theorem Closed.form_eq (a x : U) : b.Form V (b.eq a x) :=
   h.form_conj (h.form_atom _ _) (h.form_atom _ _)
 theorem Closed.form_mem (a x : U) : b.Form V (b.mem a x) := h.form_atom _ _
-theorem Closed.form_isNum (a : U) : b.Form V (b.isNum a) :=
-  h.form_conj (h.form_atom _ _) (h.form_eq _ _)
+theorem Closed.form_isNum (a : U) : b.Form V (b.isNum a) := by
+  cases domain with
+  | none => exact h.form_conj (h.form_atom _ _) (h.form_eq _ _)
+  | some d => exact h.form_sub (φ := d) h.domain_form a
 theorem Closed.form_allN {φ : U} (hφ : b.Form V φ) : b.Form V (b.allN φ) :=
   h.form_all _ (h.form_imp _ _ (h.form_isNum _) hφ)
 theorem Closed.form_existsS {φ : U} (hφ : b.Form V φ) : b.Form V (b.existsS φ) :=
@@ -739,6 +755,7 @@ theorem logic_checked : concrete.Logic Valid := by
 theorem checked : concrete.Closed Valid := by
   constructor
   · exact logic_checked
+  · trivial
   -- nat_in
   · intro p q hle e
     refine ⟨∀ n : ℕ, app p (embed (num n)) ≤ app q (embed (num n)), ?_, ?_⟩

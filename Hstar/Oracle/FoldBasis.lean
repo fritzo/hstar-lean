@@ -13,7 +13,7 @@ instances of the same parameterized fold give the two binary operations.
 @[expose] public section
 namespace Hstar.Observation.Completion.Shallow.Basis
 
-variable {U : Type} (b : Basis U)
+variable {U : Type} {domain : Option U} (b : Basis U domain)
 
 /-- A program maps the carrier to itself. -/
 def unaryOn (d f : U) := b.over d (b.dot d (b.dot f b.v0))
@@ -36,6 +36,7 @@ def covers (g e : U) := b.le (b.ap g b.ci) (b.ap g (b.ap b.k e))
 /-- The guard, formation and type rules for a fixed presentation.
 All schematic clauses have at most two program variables. -/
 structure FoldRules (V : U → Prop) (d g z s e r : U) : Prop extends b.Logic V where
+  form_d : b.Form V d
   guard_in : ∀ p q, b.le (b.ap g p) (b.ap g q) →
     V (b.over d (b.atom (b.dot p b.hd) (b.dot q b.hd)))
   guard_out : ∀ p q, V (b.over d (b.atom (b.dot p b.hd) (b.dot q b.hd))) →
@@ -71,13 +72,13 @@ structure FreeData (V : U → Prop) (d g z s e back tag : U) : Prop where
 
 /-- Interpret the arithmetic signature by two folds, ignoring the old
 binary operations. The first action ignores its second argument. -/
-def byFolds (r : U) : Basis U :=
+def byFolds (r : U) : Basis U domain :=
   let a := b.foldWith r b.i (b.dot b.k b.inr)
   { b with add := a, mul := b.foldWith r (b.ap b.k b.zero) a }
 
 section Interpretation
 
-variable {b : Basis U} {V : U → Prop} {g z s e r d back tag : U}
+variable {b : Basis U domain} {V : U → Prop} {g z s e r d back tag : U}
 
 theorem FoldRules.first (h : b.FoldRules V d g z s e r)
     (a : b.FreeData V d g z s e back tag) :
@@ -103,6 +104,13 @@ theorem FoldRules.closed : (b.byFolds r).Closed V := by
   constructor
   · exact ⟨h.order_in, h.order_out, h.form_atom, h.form_imp, h.form_all, h.sub,
       h.mp, h.k_ax, h.s_ax, h.dne, h.gen, h.inst, h.vac, h.dist_all, h.leibniz⟩
+  · cases domain with
+    | none => trivial
+    | some d =>
+      have t := h.form_d
+      change b.Form V (b.dot d b.i) at t
+      rw [b.right] at t
+      exact t
   · intro p q hp
     have t := h.guard_in p q hp
     rw [ha] at t

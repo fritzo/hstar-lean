@@ -326,6 +326,7 @@ private theorem exists_eq (a : Completion) : app Z2EXISTS a = Basis.concrete.exi
 `Shallow.Basis.concrete.Closed`. -/
 theorem SourceClosed.toClosed {V : Completion → Prop} (h : SourceClosed V) :
     Basis.concrete.Closed V where
+  domain_form := trivial
   order_in := h.order_in
   order_out := h.order_out
   nat_in := fun p q hle => by

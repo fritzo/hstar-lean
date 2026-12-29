@@ -98,7 +98,7 @@ theorem DiscreteTestable.isolated {α : Type} (T : DiscreteTestable α) :
 
 namespace Shallow.Basis
 
-variable {U : Type} (b : Basis U)
+variable {U : Type} {domain : Option U} (b : Basis U domain)
 
 /-- Relativize a binder by a formula on the value itself. -/
 def over (d φ : U) : U := b.all (b.imp (b.dot d b.hd) φ)

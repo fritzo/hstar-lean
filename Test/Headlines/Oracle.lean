@@ -63,6 +63,7 @@ import Hstar.Oracle.DomainSaturation
 import Hstar.Oracle.EGraph
 import Hstar.Oracle.EffectiveBasis
 import Hstar.Oracle.EffectiveTree
+import Hstar.Oracle.EnumerationBasis
 import Hstar.Oracle.ExplicitMath
 import Hstar.Oracle.ExtensionalCodes
 import Hstar.Oracle.FiniteRange
@@ -170,6 +171,7 @@ import Hstar.Oracle.ScottGame
 import Hstar.Oracle.ScottRules
 import Hstar.Oracle.ScottSyntax
 import Hstar.Oracle.Selection
+import Hstar.Oracle.SelectorGuard
 import Hstar.Oracle.Semantic
 import Hstar.Oracle.Semi
 import Hstar.Oracle.Semiset
@@ -3747,6 +3749,100 @@ info: 'Hstar.EffectiveHierarchy.Coanalytic.has_computable_accessibility' depends
 #guard_msgs in
 #print axioms Hstar.EffectiveHierarchy.Coanalytic.has_computable_accessibility
 
+/-! ## Hstar.Oracle.EnumerationBasis -/
+
+/--
+info: Hstar.Observation.Completion.Shallow.Enumerated.checked : (Hstar.Observation.Completion.Shallow.Enumerated.language
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k))
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.inr))
+      Hstar.Observation.Completion.Shallow.ScottFold.program).Closed
+  Hstar.Observation.Completion.Shallow.Basis.Valid
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.Enumerated.checked
+/--
+info: 'Hstar.Observation.Completion.Shallow.Enumerated.checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.Enumerated.checked
+/--
+info: @Hstar.Observation.Completion.Shallow.Enumerated.export_eq : ∀
+  {x y : Hstar.Power.Term [Hstar.Power.Base.num] Hstar.Power.Base.num}
+  (proof :
+    Hstar.Power.Deriv Hstar.Power.Scope.full (Hstar.Power.Expr.all Hstar.Power.Base.num (Hstar.Power.Expr.eq x y))),
+  (Hstar.Observation.Completion.Generation.guard
+          (Hstar.Observation.Completion.Generation.orbit
+            (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k))
+            (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.inr)))).app
+      (Hstar.Observation.Completion.Shallow.prog
+        (Hstar.Observation.Completion.Shallow.Enumerated.language
+          (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k))
+          (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.inr))
+          Hstar.Observation.Completion.Shallow.ScottFold.program)
+        x) =
+    (Hstar.Observation.Completion.Generation.guard
+          (Hstar.Observation.Completion.Generation.orbit
+            (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k))
+            (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.inr)))).app
+      (Hstar.Observation.Completion.Shallow.prog
+        (Hstar.Observation.Completion.Shallow.Enumerated.language
+          (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k))
+          (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.inr))
+          Hstar.Observation.Completion.Shallow.ScottFold.program)
+        y)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.Enumerated.export_eq
+/--
+info: 'Hstar.Observation.Completion.Shallow.Enumerated.export_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.Enumerated.export_eq
+/--
+info: @Hstar.Observation.Completion.Shallow.Enumerated.model : ∀ {z s r : Hstar.Observation.Completion},
+  (Hstar.Observation.Completion.Generation.Selectable fun x =>
+      ∃ n, Hstar.Observation.Completion.Generation.run z s n = x) →
+    Hstar.Observation.Completion.Shallow.Basis.IsFold z s r →
+      ∀ {back tag : Hstar.Observation.Completion},
+        back.comp s = Hstar.Observation.Completion.Shallow.Basis.concrete.i none →
+          tag.app z = Hstar.Observation.Completion.Shallow.Basis.concrete.bot none →
+            tag.comp s =
+                (Hstar.Observation.Completion.Shallow.Basis.concrete.k none).app
+                  (Hstar.Observation.Completion.Shallow.Basis.concrete.top none) →
+              (Hstar.Observation.Completion.Shallow.Enumerated.language z s r).Closed
+                Hstar.Observation.Completion.Shallow.Basis.Valid
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.Enumerated.model
+/--
+info: 'Hstar.Observation.Completion.Shallow.Enumerated.model' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.Enumerated.model
+/--
+info: @Hstar.Observation.Completion.Shallow.Enumerated.translation : ∀ {z s r : Hstar.Observation.Completion}
+  {V : Hstar.Observation.Completion → Prop} {back tag : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Shallow.Basis.concrete.FoldRules V
+      (Hstar.Observation.Completion.Generation.member (Hstar.Observation.Completion.Generation.orbit z s))
+      (Hstar.Observation.Completion.Generation.guard (Hstar.Observation.Completion.Generation.orbit z s)) z s
+      (Hstar.Observation.Completion.Generation.orbit z s) r →
+    Hstar.Observation.Completion.Shallow.Basis.concrete.FreeData V
+        (Hstar.Observation.Completion.Generation.member (Hstar.Observation.Completion.Generation.orbit z s))
+        (Hstar.Observation.Completion.Generation.guard (Hstar.Observation.Completion.Generation.orbit z s)) z s
+        (Hstar.Observation.Completion.Generation.orbit z s) back tag →
+      ∀ {q : Hstar.Power.Pred []} (proof : Hstar.Power.Deriv Hstar.Power.Scope.full q),
+        V
+          (Hstar.Observation.Completion.Shallow.transPred
+            (Hstar.Observation.Completion.Shallow.Enumerated.language z s r) q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.Enumerated.translation
+/--
+info: 'Hstar.Observation.Completion.Shallow.Enumerated.translation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.Enumerated.translation
+
 /-! ## Hstar.Oracle.ExplicitMath -/
 
 /--
@@ -4156,8 +4252,8 @@ info: 'Hstar.Observation.Completion.yReject_eq_zeroFiber' depends on axioms: [pr
 /-! ## Hstar.Oracle.FoldBasis -/
 
 /--
-info: @Hstar.Observation.Completion.Shallow.Basis.FoldRules.closed : ∀ {U : Type}
-  {b : Hstar.Observation.Completion.Shallow.Basis U} {V : U → Prop} {e r back tag : U},
+info: @Hstar.Observation.Completion.Shallow.Basis.FoldRules.closed : ∀ {U : Type} {domain : Option U}
+  {b : Hstar.Observation.Completion.Shallow.Basis U domain} {V : U → Prop} {e r back tag : U},
   b.FoldRules V (b.isNum b.i) b.natGuard b.zero b.inr e r →
     b.FreeData V (b.isNum b.i) b.natGuard b.zero b.inr e back tag → (b.byFolds r).Closed V
 -/
@@ -4169,8 +4265,8 @@ info: 'Hstar.Observation.Completion.Shallow.Basis.FoldRules.closed' depends on a
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Shallow.Basis.FoldRules.closed
 /--
-info: @Hstar.Observation.Completion.Shallow.Basis.FoldRules.export_eq : ∀ {U : Type}
-  {b : Hstar.Observation.Completion.Shallow.Basis U} {V : U → Prop} {e r back tag : U},
+info: @Hstar.Observation.Completion.Shallow.Basis.FoldRules.export_eq : ∀ {U : Type} {domain : Option U}
+  {b : Hstar.Observation.Completion.Shallow.Basis U domain} {V : U → Prop} {e r back tag : U},
   b.FoldRules V (b.isNum b.i) b.natGuard b.zero b.inr e r →
     b.FreeData V (b.isNum b.i) b.natGuard b.zero b.inr e back tag →
       ∀ {x y : Hstar.Power.Term [Hstar.Power.Base.num] Hstar.Power.Base.num}
@@ -4192,8 +4288,8 @@ info: 'Hstar.Observation.Completion.Shallow.Basis.FoldRules.export_eq' depends o
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Shallow.Basis.FoldRules.export_eq
 /--
-info: @Hstar.Observation.Completion.Shallow.Basis.FoldRules.translation : ∀ {U : Type}
-  {b : Hstar.Observation.Completion.Shallow.Basis U} {V : U → Prop} {e r back tag : U},
+info: @Hstar.Observation.Completion.Shallow.Basis.FoldRules.translation : ∀ {U : Type} {domain : Option U}
+  {b : Hstar.Observation.Completion.Shallow.Basis U domain} {V : U → Prop} {e r back tag : U},
   b.FoldRules V (b.isNum b.i) b.natGuard b.zero b.inr e r →
     b.FreeData V (b.isNum b.i) b.natGuard b.zero b.inr e back tag →
       ∀ {q : Hstar.Power.Pred []} (proof : Hstar.Power.Deriv Hstar.Power.Scope.full q),
@@ -10549,6 +10645,71 @@ info: 'Hstar.EffectiveHierarchy.Positive.select' depends on axioms: [propext, Cl
 #guard_msgs in
 #print axioms Hstar.EffectiveHierarchy.Positive.select
 
+/-! ## Hstar.Oracle.SelectorGuard -/
+
+/--
+info: @Hstar.Observation.Completion.Generation.guard_exact : ∀ {D : Hstar.Observation.Completion → Prop}
+  {e : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Generation.Enumerates D e →
+    Hstar.Observation.Completion.Generation.Selectable D →
+      Hstar.Observation.Completion.Guards D (Hstar.Observation.Completion.Generation.guard e)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.guard_exact
+/--
+info: 'Hstar.Observation.Completion.Generation.guard_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.guard_exact
+/--
+info: @Hstar.Observation.Completion.Generation.member_decodes : ∀ {D : Hstar.Observation.Completion → Prop}
+  {e : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Generation.Enumerates D e →
+    Hstar.Observation.Completion.Generation.Selectable D →
+      ∀ (x : Hstar.Observation.Completion),
+        Hstar.Observation.Completion.Shallow.Basis.Decodes ((Hstar.Observation.Completion.Generation.member e).app x)
+          (D x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.member_decodes
+/--
+info: 'Hstar.Observation.Completion.Generation.member_decodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.member_decodes
+/--
+info: @Hstar.Observation.Completion.Generation.select_box_iff : ∀ {D : Hstar.Observation.Completion → Prop}
+  {e : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Generation.Enumerates D e →
+    Hstar.Observation.Completion.Generation.Selectable D →
+      ∀ (x : Hstar.Observation.Completion),
+        (∃ p, Hstar.Observation.Completion.Generation.select e p = Hstar.Observation.Completion.Generation.box.app x) ↔
+          D x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.select_box_iff
+/--
+info: 'Hstar.Observation.Completion.Generation.select_box_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.select_box_iff
+/--
+info: @Hstar.Observation.Completion.Generation.selectable_iff : ∀ {D : Hstar.Observation.Completion → Prop}
+  {e : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Generation.Enumerates D e →
+    (Hstar.Observation.Completion.Generation.Selectable D ↔
+      ∀ (x : Hstar.Observation.Completion),
+        D x →
+          ∃ p, Hstar.Observation.Completion.Generation.select e p = Hstar.Observation.Completion.Generation.box.app x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.selectable_iff
+/--
+info: 'Hstar.Observation.Completion.Generation.selectable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.selectable_iff
+
 /-! ## Hstar.Oracle.Semantic -/
 
 /--
@@ -11020,10 +11181,12 @@ info: @Hstar.Observation.Completion.Shallow.ack_row_export_p : ∀ {U : Type} {b
   b.Compressed V →
     ∀ {ack m : U},
       Hstar.Observation.Completion.Shallow.AckOpP b V ack →
-        V (b.isNumP (b.ap b.k m)) →
-          have row := b.dot ack (b.push (b.ap b.k m) b.i);
-          b.le (b.ap b.natGuard (b.ap b.k b.i)) (b.ap b.natGuard (b.dot b.natTest row)) ∧
-            b.le (b.ap b.natGuard (b.dot b.natTest row)) (b.ap b.natGuard (b.ap b.k b.i))
+        V (b.isNumP (b.ap none (b.k none) m)) →
+          have row := b.dot none ack (b.push (b.ap none (b.k none) m) (b.i none));
+          b.le none (b.ap none (b.natGuard none) (b.ap none (b.k none) (b.i none)))
+              (b.ap none (b.natGuard none) (b.dot none (b.natTest none) row)) ∧
+            b.le none (b.ap none (b.natGuard none) (b.dot none (b.natTest none) row))
+              (b.ap none (b.natGuard none) (b.ap none (b.k none) (b.i none)))
 -/
 #guard_msgs in
 #check @Hstar.Observation.Completion.Shallow.ack_row_export_p
@@ -11156,7 +11319,8 @@ info: 'Hstar.Power.shallow_export_add_zero' depends on axioms: [propext, Classic
 #guard_msgs in
 #print axioms Hstar.Power.shallow_export_add_zero
 /--
-info: @Hstar.Power.shallow_export_eq : ∀ {U : Type} {b : Hstar.Observation.Completion.Shallow.Basis U} {V : U → Prop},
+info: @Hstar.Power.shallow_export_eq : ∀ {U : Type} {domain : Option U}
+  {b : Hstar.Observation.Completion.Shallow.Basis U domain} {V : U → Prop},
   b.Closed V →
     ∀ {a c : Hstar.Power.Term [Hstar.Power.Base.num] Hstar.Power.Base.num}
       (d :
@@ -11202,7 +11366,8 @@ info: 'Hstar.Power.shallow_sound' depends on axioms: [propext, Classical.choice,
 #guard_msgs in
 #print axioms Hstar.Power.shallow_sound
 /--
-info: @Hstar.Power.shallow_translation : ∀ {U : Type} {b : Hstar.Observation.Completion.Shallow.Basis U} {V : U → Prop},
+info: @Hstar.Power.shallow_translation : ∀ {U : Type} {domain : Option U}
+  {b : Hstar.Observation.Completion.Shallow.Basis U domain} {V : U → Prop},
   b.Closed V →
     ∀ {q : Hstar.Power.Pred []} (d : Hstar.Power.Deriv Hstar.Power.Scope.full q),
       V (Hstar.Observation.Completion.Shallow.transPred b q)
@@ -11286,10 +11451,12 @@ info: @Hstar.Observation.Completion.Shallow.ack_row_export : ∀ {U : Type} {b :
   b.Closed V →
     ∀ {ack m : U},
       Hstar.Observation.Completion.Shallow.AckOp b V ack →
-        V (b.isNum (b.ap b.k m)) →
-          have row := b.dot ack (b.push (b.ap b.k m) b.i);
-          b.le (b.ap b.natGuard (b.ap b.k b.i)) (b.ap b.natGuard (b.dot b.natTest row)) ∧
-            b.le (b.ap b.natGuard (b.dot b.natTest row)) (b.ap b.natGuard (b.ap b.k b.i))
+        V (b.isNum (b.ap none (b.k none) m)) →
+          have row := b.dot none ack (b.push (b.ap none (b.k none) m) (b.i none));
+          b.le none (b.ap none (b.natGuard none) (b.ap none (b.k none) (b.i none)))
+              (b.ap none (b.natGuard none) (b.dot none (b.natTest none) row)) ∧
+            b.le none (b.ap none (b.natGuard none) (b.dot none (b.natTest none) row))
+              (b.ap none (b.natGuard none) (b.ap none (b.k none) (b.i none)))
 -/
 #guard_msgs in
 #check @Hstar.Observation.Completion.Shallow.ack_row_export
@@ -11320,8 +11487,8 @@ info: @Hstar.Observation.Completion.Shallow.formula_induct_ctx : ∀ {U : Type}
     ∀ {g φ : U},
       b.Form V g →
         b.Form V φ →
-          V (b.imp g (b.dot φ (b.plug b.zeroT))) →
-            V (b.imp g (b.allN (b.imp φ (b.dot φ (b.push (b.succT b.hd) b.tl))))) → V (b.imp g (b.allN φ))
+          V (b.imp g (b.dot none φ (b.plug b.zeroT))) →
+            V (b.imp g (b.allN (b.imp φ (b.dot none φ (b.push (b.succT b.hd) b.tl))))) → V (b.imp g (b.allN φ))
 -/
 #guard_msgs in
 #check @Hstar.Observation.Completion.Shallow.formula_induct_ctx
@@ -11335,11 +11502,12 @@ info: @Hstar.Observation.Completion.Shallow.search_export : ∀ {U : Type} {b : 
   {V : U → Prop},
   b.Closed V →
     ∀ {eqC f g searchProg : U},
-      V (b.allN (b.eq (b.bin eqC b.v0 b.v0) (b.ap b.k b.i))) →
-        V (b.allN (b.allN (b.atom (b.bin eqC (b.dot f b.v1) (b.dot g b.v0)) (b.dot searchProg b.v1)))) →
-          V (b.allN (b.isNum (b.dot f b.v0))) →
-            V (b.allN (b.neg (b.allN (b.neg (b.eq (b.dot f b.v1) (b.dot g b.v0)))))) →
-              b.le (b.ap b.natGuard (b.ap b.k b.i)) (b.ap b.natGuard searchProg)
+      V (b.allN (b.eq (b.bin eqC b.v0 b.v0) (b.ap none (b.k none) (b.i none)))) →
+        V (b.allN (b.allN (b.atom (b.bin eqC (b.dot none f b.v1) (b.dot none g b.v0)) (b.dot none searchProg b.v1)))) →
+          V (b.allN (b.isNum (b.dot none f b.v0))) →
+            V (b.allN (b.neg (b.allN (b.neg (b.eq (b.dot none f b.v1) (b.dot none g b.v0)))))) →
+              b.le none (b.ap none (b.natGuard none) (b.ap none (b.k none) (b.i none)))
+                (b.ap none (b.natGuard none) searchProg)
 -/
 #guard_msgs in
 #check @Hstar.Observation.Completion.Shallow.search_export
@@ -11352,8 +11520,8 @@ info: 'Hstar.Observation.Completion.Shallow.search_export' depends on axioms: [p
 /-! ## Hstar.Oracle.ShallowLogic -/
 
 /--
-info: @Hstar.Observation.Completion.Shallow.Basis.Closed.set_export : ∀ {U : Type}
-  {b : Hstar.Observation.Completion.Shallow.Basis U} {V : U → Prop},
+info: @Hstar.Observation.Completion.Shallow.Basis.Closed.set_export : ∀ {U : Type} {domain : Option U}
+  {b : Hstar.Observation.Completion.Shallow.Basis U domain} {V : U → Prop},
   b.Closed V →
     ∀ (L p q : U), V (b.all (b.atom (b.dot p (b.dot L b.hd)) (b.dot q (b.dot L b.hd)))) → b.le (b.dot p L) (b.dot q L)
 -/
@@ -11365,8 +11533,8 @@ info: 'Hstar.Observation.Completion.Shallow.Basis.Closed.set_export' depends on 
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Shallow.Basis.Closed.set_export
 /--
-info: @Hstar.Observation.Completion.Shallow.Basis.Closed.set_import : ∀ {U : Type}
-  {b : Hstar.Observation.Completion.Shallow.Basis U} {V : U → Prop},
+info: @Hstar.Observation.Completion.Shallow.Basis.Closed.set_import : ∀ {U : Type} {domain : Option U}
+  {b : Hstar.Observation.Completion.Shallow.Basis U domain} {V : U → Prop},
   b.Closed V →
     ∀ (L p q : U), b.le (b.dot p L) (b.dot q L) → V (b.all (b.atom (b.dot p (b.dot L b.hd)) (b.dot q (b.dot L b.hd))))
 -/

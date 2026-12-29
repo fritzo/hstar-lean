@@ -28,18 +28,18 @@ open Basis (concrete Valid Decodes checked push_at hd_pair tl_pair imp_at all_at
 
 /-! ## Shallow translation of terms, contexts, and predicates -/
 
-def proj {U : Type} (b : Basis U) : {Γ : Ctx} → {s : Base} → Var Γ s → U
+def proj {U : Type} {domain : Option U} (b : Basis U domain) : {Γ : Ctx} → {s : Base} → Var Γ s → U
   | _, _, .here => b.hd
   | _, _, .there i => b.dot (proj b i) b.tl
 
-def transNum {U : Type} (b : Basis U) : {Γ : Ctx} → Power.Term Γ num → U
+def transNum {U : Type} {domain : Option U} (b : Basis U domain) : {Γ : Ctx} → Power.Term Γ num → U
   | _, .var i => proj b i
   | _, .zero => b.zeroT
   | _, .succ a => b.succT (transNum b a)
   | _, .add a c => b.addT (transNum b a) (transNum b c)
   | _, .mul a c => b.mulT (transNum b a) (transNum b c)
 
-def transPred {U : Type} (b : Basis U) : {Γ : Ctx} → Pred Γ → U
+def transPred {U : Type} {domain : Option U} (b : Basis U domain) : {Γ : Ctx} → Pred Γ → U
   | _, .eq a c => b.eq (transNum b a) (transNum b c)
   | _, .mem a (.var i) => b.mem (transNum b a) (proj b i)
   | _, .mem a (.name p) => b.dot (transPred b p) (b.plug (transNum b a))
@@ -51,20 +51,20 @@ def transPred {U : Type} (b : Basis U) : {Γ : Ctx} → Pred Γ → U
 
 /-- Conjunction of `isNum` guards for all number variables in context `Γ`.
 Set variables need no guard because every completed element names a set. -/
-def ctxGuard {U : Type} (b : Basis U) : Ctx → U
+def ctxGuard {U : Type} {domain : Option U} (b : Basis U domain) : Ctx → U
   | [] => b.atom (b.ap b.k b.bot) (b.ap b.k b.bot)
   | num :: Γ => b.conj (b.isNum b.hd) (b.dot (ctxGuard b Γ) b.tl)
   | sets :: Γ => b.dot (ctxGuard b Γ) b.tl
 
 /-- Direct unary program compiled from a one-variable numerical term. -/
-def prog {U : Type} (b : Basis U) : Power.Term [num] num → U
+def prog {U : Type} {domain : Option U} (b : Basis U domain) : Power.Term [num] num → U
   | .var .here => b.i
   | .zero => b.zeroT
   | .succ a => b.succT (prog b a)
   | .add a c => b.addT (prog b a) (prog b c)
   | .mul a c => b.mulT (prog b a) (prog b c)
 
-theorem prog_dot_hd {U : Type} (b : Basis U) :
+theorem prog_dot_hd {U : Type} {domain : Option U} (b : Basis U domain) :
     (a : Power.Term [num] num) → b.dot (prog b a) b.hd = transNum b a
   | .var .here => by simp only [prog, transNum, proj, b.left]
   | .zero => by simp only [prog, transNum, b.zeroT_dot]
@@ -75,14 +75,14 @@ theorem prog_dot_hd {U : Type} (b : Basis U) :
 /-! ## Substitution lemmas (no choice needed) -/
 
 /-- `s` realizes the renaming/value substitution `σ` on all variables of `Γ`. -/
-def MatchesSub {U : Type} (b : Basis U) {Γ Δ : Ctx} (σ : Sub Γ Δ) (s : U) : Prop :=
+def MatchesSub {U : Type} {domain : Option U} (b : Basis U domain) {Γ Δ : Ctx} (σ : Sub Γ Δ) (s : U) : Prop :=
   (∀ i : Var Γ num, b.dot (proj b i) s = transNum b (σ i)) ∧
   (∀ i : Var Γ sets, ∃ j : Var Δ sets, σ i = .var j ∧ b.dot (proj b i) s = proj b j)
 
-def MatchesRen {U : Type} (b : Basis U) {Γ Δ : Ctx} (r : Ren Γ Δ) (s : U) : Prop :=
+def MatchesRen {U : Type} {domain : Option U} (b : Basis U domain) {Γ Δ : Ctx} (r : Ren Γ Δ) (s : U) : Prop :=
   ∀ {t} (i : Var Γ t), b.dot (proj b i) s = proj b (r i)
 
-theorem MatchesRen.lift {U : Type} {b : Basis U} {Γ Δ : Ctx} {r : Ren Γ Δ} {s : U}
+theorem MatchesRen.lift {U : Type} {domain : Option U} {b : Basis U domain} {Γ Δ : Ctx} {r : Ren Γ Δ} {s : U}
     (hr : MatchesRen b r s) (t : Base) :
     MatchesRen b (upRen t r) (b.lift s) := by
   intro t' i
@@ -92,15 +92,15 @@ theorem MatchesRen.lift {U : Type} {b : Basis U} {Γ Δ : Ctx} {r : Ren Γ Δ} {
     simp only [upRen, proj, Basis.lift, b.assoc, b.tl_push]
     rw [← b.assoc, hr j]
 
-theorem matchesRen_wk {U : Type} (b : Basis U) (t : Base) {Γ : Ctx} :
+theorem matchesRen_wk {U : Type} {domain : Option U} (b : Basis U domain) (t : Base) {Γ : Ctx} :
     MatchesRen b (fun {t'} (i : Var Γ t') => Var.there (t := t) i) b.tl := fun _ => rfl
 
-theorem matchesRen_shift2 {U : Type} (b : Basis U) {Γ : Ctx} :
+theorem matchesRen_shift2 {U : Type} {domain : Option U} (b : Basis U domain) {Γ : Ctx} :
     MatchesRen b (upRen num (fun {t'} (i : Var Γ t') => Var.there (t := sets) i))
       (b.push b.hd (b.dot b.tl b.tl)) :=
   MatchesRen.lift (matchesRen_wk b sets (Γ := Γ)) num
 
-theorem transNum_ren {U : Type} (b : Basis U) {Γ Δ : Ctx} {r : Ren Γ Δ} {s : U}
+theorem transNum_ren {U : Type} {domain : Option U} (b : Basis U domain) {Γ Δ : Ctx} {r : Ren Γ Δ} {s : U}
     (hr : MatchesRen b r s) : (a : Power.Term Γ num) →
     transNum b (ren r a) = b.dot (transNum b a) s
   | .var i => by simp only [ren, transNum, hr i]
@@ -109,7 +109,7 @@ theorem transNum_ren {U : Type} (b : Basis U) {Γ Δ : Ctx} {r : Ren Γ Δ} {s :
   | .add a c => by simp only [ren, transNum, transNum_ren b hr a, transNum_ren b hr c, b.addT_dot]
   | .mul a c => by simp only [ren, transNum, transNum_ren b hr a, transNum_ren b hr c, b.mulT_dot]
 
-theorem transPred_ren {U : Type} (b : Basis U) {Γ Δ : Ctx} {r : Ren Γ Δ} {s : U}
+theorem transPred_ren {U : Type} {domain : Option U} (b : Basis U domain) {Γ Δ : Ctx} {r : Ren Γ Δ} {s : U}
     (hr : MatchesRen b r s) : (p : Pred Γ) →
     transPred b (ren r p) = b.dot (transPred b p) s
   | .eq a c => by simp only [ren, transPred, transNum_ren b hr, b.eq_dot]
@@ -126,11 +126,11 @@ theorem transPred_ren {U : Type} (b : Basis U) {Γ Δ : Ctx} {r : Ren Γ Δ} {s 
   | .all num p => by simp only [ren, transPred, transPred_ren b (hr.lift num) p, b.allN_dot]
   | .all sets p => by simp only [ren, transPred, transPred_ren b (hr.lift sets) p, b.all_dot]
 
-theorem transPred_wk {U : Type} (b : Basis U) (t : Base) {Γ : Ctx} (p : Pred Γ) :
+theorem transPred_wk {U : Type} {domain : Option U} (b : Basis U domain) (t : Base) {Γ : Ctx} (p : Pred Γ) :
     transPred b (wk t p) = b.dot (transPred b p) b.tl :=
   transPred_ren b (matchesRen_wk b t) p
 
-theorem MatchesSub.lift {U : Type} {b : Basis U} {Γ Δ : Ctx} {σ : Sub Γ Δ} {s : U}
+theorem MatchesSub.lift {U : Type} {domain : Option U} {b : Basis U domain} {Γ Δ : Ctx} {σ : Sub Γ Δ} {s : U}
     (hσ : MatchesSub b σ s) (t : Base) :
     MatchesSub b (upSub t σ) (b.lift s) := by
   constructor
@@ -150,7 +150,7 @@ theorem MatchesSub.lift {U : Type} {b : Basis U} {Γ Δ : Ctx} {σ : Sub Γ Δ} 
       simp only [proj, Basis.lift, b.assoc, b.tl_push]
       rw [← b.assoc, he]
 
-theorem matchesSub_plugNum {U : Type} (b : Basis U) {Γ : Ctx} (a : Power.Term Γ num) :
+theorem matchesSub_plugNum {U : Type} {domain : Option U} (b : Basis U domain) {Γ : Ctx} (a : Power.Term Γ num) :
     MatchesSub b (Power.plug a) (b.plug (transNum b a)) := by
   constructor
   · intro i
@@ -164,7 +164,7 @@ theorem matchesSub_plugNum {U : Type} (b : Basis U) {Γ : Ctx} (a : Power.Term �
       refine ⟨j, rfl, ?_⟩
       simp only [proj, Basis.plug, b.assoc, b.tl_push, b.right]
 
-theorem matchesSub_plugSet {U : Type} (b : Basis U) {Γ : Ctx} (k : Var Γ sets) :
+theorem matchesSub_plugSet {U : Type} {domain : Option U} (b : Basis U domain) {Γ : Ctx} (k : Var Γ sets) :
     MatchesSub b (Power.plug (.var k)) (b.plug (proj b k)) := by
   constructor
   · intro i
@@ -178,7 +178,7 @@ theorem matchesSub_plugSet {U : Type} (b : Basis U) {Γ : Ctx} (k : Var Γ sets)
       refine ⟨j, rfl, ?_⟩
       simp only [proj, Basis.plug, b.assoc, b.tl_push, b.right]
 
-theorem transNum_sub {U : Type} (b : Basis U) {Γ Δ : Ctx} {σ : Sub Γ Δ} {s : U}
+theorem transNum_sub {U : Type} {domain : Option U} (b : Basis U domain) {Γ Δ : Ctx} {σ : Sub Γ Δ} {s : U}
     (hσ : MatchesSub b σ s) : (a : Power.Term Γ num) →
     transNum b (sub σ a) = b.dot (transNum b a) s
   | .var i => by simp only [sub, transNum, hσ.1 i]
@@ -187,7 +187,7 @@ theorem transNum_sub {U : Type} (b : Basis U) {Γ Δ : Ctx} {σ : Sub Γ Δ} {s 
   | .add a c => by simp only [sub, transNum, transNum_sub b hσ a, transNum_sub b hσ c, b.addT_dot]
   | .mul a c => by simp only [sub, transNum, transNum_sub b hσ a, transNum_sub b hσ c, b.mulT_dot]
 
-theorem transPred_sub {U : Type} (b : Basis U) {Γ Δ : Ctx} {σ : Sub Γ Δ} {s : U}
+theorem transPred_sub {U : Type} {domain : Option U} (b : Basis U domain) {Γ Δ : Ctx} {σ : Sub Γ Δ} {s : U}
     (hσ : MatchesSub b σ s) : (p : Pred Γ) →
     transPred b (sub σ p) = b.dot (transPred b p) s
   | .eq a c => by simp only [sub, transPred, transNum_sub b hσ, b.eq_dot]
@@ -206,28 +206,28 @@ theorem transPred_sub {U : Type} (b : Basis U) {Γ Δ : Ctx} {σ : Sub Γ Δ} {s
   | .all num p => by simp only [sub, transPred, transPred_sub b (hσ.lift num) p, b.allN_dot]
   | .all sets p => by simp only [sub, transPred, transPred_sub b (hσ.lift sets) p, b.all_dot]
 
-theorem transPred_atNum {U : Type} (b : Basis U) {Γ : Ctx} (p : Pred (num :: Γ))
+theorem transPred_atNum {U : Type} {domain : Option U} (b : Basis U domain) {Γ : Ctx} (p : Pred (num :: Γ))
     (a : Power.Term Γ num) :
     transPred b (atTerm p a) = b.dot (transPred b p) (b.plug (transNum b a)) :=
   transPred_sub b (matchesSub_plugNum b a) p
 
-theorem transPred_atSet {U : Type} (b : Basis U) {Γ : Ctx} (p : Pred (sets :: Γ))
+theorem transPred_atSet {U : Type} {domain : Option U} (b : Basis U domain) {Γ : Ctx} (p : Pred (sets :: Γ))
     (k : Var Γ sets) :
     transPred b (atTerm p (.var k)) = b.dot (transPred b p) (b.plug (proj b k)) :=
   transPred_sub b (matchesSub_plugSet b k) p
 
 /-! ## Proof compilation from `Hstar.Power.Deriv .full` into `Shallow.Basis.Closed` -/
 
-private theorem dot_lift_plug_v1 {U : Type} (b : Basis U) (a c : U) :
+private theorem dot_lift_plug_v1 {U : Type} {domain : Option U} (b : Basis U domain) (a c : U) :
     b.dot (b.dot b.v1 (b.lift (b.plug a))) (b.plug c) = a := by
   simp only [Basis.v1, Basis.lift, Basis.plug, b.assoc, b.tl_push, b.hd_push, b.right]
 
-private theorem dot_lift_plug_v0 {U : Type} (b : Basis U) (a c : U) :
+private theorem dot_lift_plug_v0 {U : Type} {domain : Option U} (b : Basis U domain) (a c : U) :
     b.dot (b.dot b.v0 (b.lift (b.plug a))) (b.plug c) = c := by
   simp only [Basis.v0, Basis.lift, Basis.plug, b.hd_push]
 
 section Compile
-variable {U : Type} {b : Basis U} {V : U → Prop} (h : b.Closed V)
+variable {U : Type} {domain : Option U} {b : Basis U domain} {V : U → Prop} (h : b.Closed V)
 include h
 
 theorem form_transPred : {Γ : Ctx} → (p : Pred Γ) → b.Form V (transPred b p)
@@ -703,7 +703,7 @@ open Hstar.Observation.Completion.Shallow.Basis (concrete Valid Decodes checked)
 
 /-- Full second-order arithmetic (`Deriv .full`) translates directly into any
 `Shallow.Basis.Closed` predicate with one unary predicate and zero syntax tags. -/
-theorem shallow_translation {U : Type} {b : Shallow.Basis U} {V : U → Prop}
+theorem shallow_translation {U : Type} {domain : Option U} {b : Shallow.Basis U domain} {V : U → Prop}
     (h : b.Closed V) {q : Pred []} (d : Deriv .full q) :
     V (Shallow.transPred b q) := by
   have hd := Shallow.compileDeriv h d
@@ -723,7 +723,7 @@ theorem shallow_sound (q : Pred [])
 
 /-- Direct shallow export of any `Z_2`-proved universal numerical equation into
 a guarded combinator order equivalence (zero `OpenBasis`, zero auxiliary predicates). -/
-theorem shallow_export_eq {U : Type} {b : Shallow.Basis U} {V : U → Prop}
+theorem shallow_export_eq {U : Type} {domain : Option U} {b : Shallow.Basis U domain} {V : U → Prop}
     (h : b.Closed V) {a c : Term [.num] .num}
     (d : Deriv .full (.all .num (.eq a c))) :
     b.le (b.ap b.natGuard (Shallow.prog b a)) (b.ap b.natGuard (Shallow.prog b c)) ∧
