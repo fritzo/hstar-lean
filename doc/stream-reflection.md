@@ -236,3 +236,23 @@ completed behaviors.
 The open proof-theoretic question is to give inference rules on ranked
 programs alone and translate proofs using those rules. The results here
 use the semantic interpretation of the levels in Lean.
+
+## A second interpretation of the first level
+
+[Induction as a reflection principle](inductive-reflection.md) gives an
+equivalent characterization on streams by total induction on countable
+graphs. The same equivalence fails on unrestricted program inputs.
+The distinction suggests keeping exclusion as a general judgment while
+using algebraic induction rules for search.
+
+## Review
+
+The following commands rebuild the hierarchy and the finite translation,
+replay their kernel checks and run the repository tests.
+
+```sh
+lake build Hstar.Oracle.ReflectionDiagonal Hstar.Oracle.FiniteReflection
+lake env leanchecker Hstar.Oracle.ReflectionDiagonal
+lake env leanchecker Hstar.Oracle.FiniteReflection
+lake test
+```
