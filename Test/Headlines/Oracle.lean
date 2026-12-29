@@ -55,6 +55,7 @@ import Hstar.Oracle.CutTerms
 import Hstar.Oracle.CutVerdict
 import Hstar.Oracle.Cuts
 import Hstar.Oracle.Deferred
+import Hstar.Oracle.DiscreteComprehension
 import Hstar.Oracle.DomainAlgebra
 import Hstar.Oracle.DomainDiscovery
 import Hstar.Oracle.DomainGuard
@@ -3133,6 +3134,73 @@ info: 'Hstar.Forward.deferred_eventually' depends on axioms: [propext, Classical
 -/
 #guard_msgs in
 #print axioms Hstar.Forward.deferred_eventually
+
+/-! ## Hstar.Oracle.DiscreteComprehension -/
+
+/--
+info: @Hstar.Observation.Completion.Shallow.Basis.comprehension_iff : ∀ {D : Hstar.Observation.Completion → Prop}
+  {d : Hstar.Observation.Completion},
+  (∀ (x : Hstar.Observation.Completion), Hstar.Observation.Completion.Shallow.Basis.Decodes (d.app x) (D x)) →
+    ((∀ (φ : Hstar.Observation.Completion),
+        Hstar.Observation.Completion.Shallow.Basis.concrete.Form Hstar.Observation.Completion.Shallow.Basis.Valid φ →
+          Hstar.Observation.Completion.Shallow.Basis.Valid
+            (Hstar.Observation.Completion.Shallow.Basis.concrete.collect d φ)) ↔
+      Hstar.Observation.Completion.Shallow.Basis.Valid
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.collect d
+          Hstar.Observation.Completion.Shallow.Basis.concrete.unequal))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.Basis.comprehension_iff
+/--
+info: 'Hstar.Observation.Completion.Shallow.Basis.comprehension_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.Basis.comprehension_iff
+/--
+info: @Hstar.Observation.Completion.Shallow.Basis.unequal_iff_isolated : ∀ {D : Hstar.Observation.Completion → Prop}
+  {d : Hstar.Observation.Completion},
+  (∀ (x : Hstar.Observation.Completion), Hstar.Observation.Completion.Shallow.Basis.Decodes (d.app x) (D x)) →
+    (Hstar.Observation.Completion.Shallow.Basis.Valid
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.collect d
+          Hstar.Observation.Completion.Shallow.Basis.concrete.unequal) ↔
+      Hstar.Observation.Completion.Isolated D)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.Basis.unequal_iff_isolated
+/--
+info: 'Hstar.Observation.Completion.Shallow.Basis.unequal_iff_isolated' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.Basis.unequal_iff_isolated
+/--
+info: @Hstar.Observation.Completion.hasKernels_iff : ∀ {D : Hstar.Observation.Completion → Prop},
+  Hstar.Observation.Completion.HasKernels D ↔ Hstar.Observation.Completion.Isolated D
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.hasKernels_iff
+/--
+info: 'Hstar.Observation.Completion.hasKernels_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.hasKernels_iff
+/--
+info: Hstar.Observation.Completion.kernels_fixed_iff : ∀ (c : Hstar.Observation.Completion),
+  (∀ (x : Hstar.Observation.Completion), x ≤ c.app x) →
+    (∀ (x : Hstar.Observation.Completion), c.app (c.app x) = c.app x) →
+      ((Hstar.Observation.Completion.HasKernels fun x => c.app x = x) ↔
+        ∀ (x : Hstar.Observation.Completion), c.app x = Hstar.Observation.Completion.embed TOP)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.kernels_fixed_iff
+/--
+info: 'Hstar.Observation.Completion.kernels_fixed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.kernels_fixed_iff
 
 /-! ## Hstar.Oracle.DomainAlgebra -/
 
