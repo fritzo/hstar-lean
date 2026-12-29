@@ -9,6 +9,7 @@ import Hstar.Oracle.AllNum
 import Hstar.Oracle.AllNumExact
 import Hstar.Oracle.AllNumLower
 import Hstar.Oracle.AllNumUpper
+import Hstar.Oracle.BinaryGeneration
 import Hstar.Oracle.Bind
 import Hstar.Oracle.BindStrength
 import Hstar.Oracle.BinderResidual
@@ -171,6 +172,7 @@ import Hstar.Oracle.ScottFold
 import Hstar.Oracle.ScottGame
 import Hstar.Oracle.ScottRules
 import Hstar.Oracle.ScottSyntax
+import Hstar.Oracle.SelectableTrees
 import Hstar.Oracle.Selection
 import Hstar.Oracle.SelectorGuard
 import Hstar.Oracle.Semantic
@@ -683,6 +685,46 @@ info: 'Hstar.Observation.Completion.AllNum.coanalytic' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.AllNum.coanalytic
+
+/-! ## Hstar.Oracle.BinaryGeneration -/
+
+/--
+info: @Hstar.Observation.Completion.Generation.binary_induction : ∀ {D : Hstar.Observation.Completion → Prop}
+  {e : Hstar.Observation.Completion} (b : Hstar.Observation.Completion) {A : Hstar.Observation.Completion → Prop}
+  {g : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Generation.Enumerates D e →
+    Hstar.Observation.Completion.Guards A g →
+      Hstar.Observation.Completion.Isolated A →
+        (∀ (x : Hstar.Observation.Completion), D x → A x) →
+          (∀ (x y : Hstar.Observation.Completion), A x → A y → A ((b.app x).app y)) →
+            (Hstar.Observation.Completion.Generation.Covers g
+                (Hstar.Observation.Completion.Generation.closeBinary e b) ↔
+              ∀ (P : Hstar.Observation.Completion → Prop),
+                (∀ (x : Hstar.Observation.Completion), D x → P x) →
+                  (∀ (x y : Hstar.Observation.Completion), A x → A y → P x → P y → P ((b.app x).app y)) →
+                    ∀ (x : Hstar.Observation.Completion), A x → P x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.binary_induction
+/--
+info: 'Hstar.Observation.Completion.Generation.binary_induction' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.binary_induction
+/--
+info: @Hstar.Observation.Completion.Generation.closeBinary_eq : ∀ {D : Hstar.Observation.Completion → Prop}
+  {e : Hstar.Observation.Completion} (b : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Generation.Enumerates D e →
+    Hstar.Observation.Completion.Generation.closeBinary e b =
+      Hstar.Observation.Completion.Generation.boxes (Hstar.Observation.Completion.Generation.Generated D b)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.closeBinary_eq
+/--
+info: 'Hstar.Observation.Completion.Generation.closeBinary_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.closeBinary_eq
 
 /-! ## Hstar.Oracle.Bind -/
 
@@ -10702,6 +10744,56 @@ info: 'Hstar.ScottTree.execute' depends on axioms: [propext, Classical.choice, Q
 -/
 #guard_msgs in
 #print axioms Hstar.ScottTree.execute
+
+/-! ## Hstar.Oracle.SelectableTrees -/
+
+/--
+info: @Hstar.Observation.Completion.Generation.Trees.comprehension : ∀ {D : Hstar.Observation.Completion → Prop}
+  {e : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Generation.Enumerates D e →
+    Hstar.Observation.Completion.Generation.Selectable D →
+      ∀ (φ : Hstar.Observation.Completion),
+        Hstar.Observation.Completion.Shallow.Basis.concrete.Form Hstar.Observation.Completion.Shallow.Basis.Valid φ →
+          Hstar.Observation.Completion.Shallow.Basis.Valid
+            (Hstar.Observation.Completion.Shallow.Basis.concrete.collect
+              (Hstar.Observation.Completion.Generation.member
+                (Hstar.Observation.Completion.Generation.Trees.enumerate e))
+              φ)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Trees.comprehension
+/--
+info: 'Hstar.Observation.Completion.Generation.Trees.comprehension' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Trees.comprehension
+/--
+info: @Hstar.Observation.Completion.Generation.Trees.guards : ∀ {D : Hstar.Observation.Completion → Prop}
+  {e : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Generation.Enumerates D e →
+    Hstar.Observation.Completion.Generation.Selectable D →
+      Hstar.Observation.Completion.Guards (Hstar.Observation.Completion.Generation.Trees.Tree D)
+        (Hstar.Observation.Completion.Generation.guard (Hstar.Observation.Completion.Generation.Trees.enumerate e))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Trees.guards
+/--
+info: 'Hstar.Observation.Completion.Generation.Trees.guards' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Trees.guards
+/--
+info: @Hstar.Observation.Completion.Generation.Trees.selectable : ∀ {D : Hstar.Observation.Completion → Prop},
+  Hstar.Observation.Completion.Generation.Selectable D →
+    Hstar.Observation.Completion.Generation.Selectable (Hstar.Observation.Completion.Generation.Trees.Tree D)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Trees.selectable
+/--
+info: 'Hstar.Observation.Completion.Generation.Trees.selectable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Trees.selectable
 
 /-! ## Hstar.Oracle.Selection -/
 
