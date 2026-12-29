@@ -184,17 +184,10 @@ def addSAxiom : U := b.allN (b.allN (b.eq (b.addT b.v1 (b.succT b.v0)) (b.succT 
 def mulZAxiom : U := b.allN (b.eq (b.mulT b.v0 b.zeroT) b.zeroT)
 def mulSAxiom : U := b.allN (b.allN (b.eq (b.mulT b.v1 (b.succT b.v0)) (b.addT (b.mulT b.v1 b.v0) b.v1)))
 
-/-- The shallow Horn calculus: one unary predicate `V`, at most two free
-variables per rule, bidirectional `LESS` and `natGuard` bridges, 1-variable
-impredicative comprehension, and closed arithmetic facts. -/
-structure Closed (V : U → Prop) : Prop where
-  -- Order and numeral-guard bridges (all ≤ 2 vars)
+/-- The carrier-independent logical rules and comparison bridges. -/
+structure Logic (V : U → Prop) : Prop where
   order_in : ∀ p q, b.le p q → V (b.atom p q)
   order_out : ∀ p q, V (b.atom p q) → b.le p q
-  nat_in : ∀ p q, b.le (b.ap b.natGuard p) (b.ap b.natGuard q) →
-    V (b.allN (b.atom (b.dot p b.hd) (b.dot q b.hd)))
-  nat_out : ∀ p q, V (b.allN (b.atom (b.dot p b.hd) (b.dot q b.hd))) →
-    b.le (b.ap b.natGuard p) (b.ap b.natGuard q)
   -- Formation and substitution (all ≤ 2 vars)
   form_atom : ∀ p q, b.Form V (b.atom p q)
   form_imp : ∀ φ ψ, b.Form V φ → b.Form V ψ → b.Form V (b.imp φ ψ)
@@ -216,6 +209,16 @@ structure Closed (V : U → Prop) : Prop where
   leibniz : ∀ φ w, b.Form V φ →
     V (b.imp (b.eq (b.dot b.hd w) (b.dot b.tl w))
       (b.imp (b.dot φ (b.plug (b.dot b.hd w))) (b.dot φ (b.plug (b.dot b.tl w)))))
+
+/-- The shallow Horn calculus: one unary predicate `V`, at most two free
+variables per rule, bidirectional `LESS` and `natGuard` bridges, 1-variable
+impredicative comprehension, and closed arithmetic facts. -/
+structure Closed (V : U → Prop) : Prop extends b.Logic V where
+  -- Numeral-guard bridges (all ≤ 2 vars)
+  nat_in : ∀ p q, b.le (b.ap b.natGuard p) (b.ap b.natGuard q) →
+    V (b.allN (b.atom (b.dot p b.hd) (b.dot q b.hd)))
+  nat_out : ∀ p q, V (b.allN (b.atom (b.dot p b.hd) (b.dot q b.hd))) →
+    b.le (b.ap b.natGuard p) (b.ap b.natGuard q)
   -- 1-variable impredicative comprehension
   comprehension : ∀ φ, b.Form V φ → V (b.compAxiom φ)
   -- 0-variable closed arithmetic and set induction axioms
@@ -609,8 +612,8 @@ theorem decodes_existsS {φ e : Completion} {P : Completion → Prop}
   rw [body_at]
   exact decodes_neg (h x)
 
-/-- Soundness of the entire shallow Horn calculus in `Completion`. -/
-theorem checked : concrete.Closed Valid := by
+/-- Soundness of the carrier-independent fragment. -/
+theorem logic_checked : concrete.Logic Valid := by
   constructor
   -- order_in
   · intro p q hpq e
@@ -622,31 +625,6 @@ theorem checked : concrete.Closed Valid := by
     obtain ⟨P, hP, hp⟩ := hv e
     rw [atom_at] at hP
     exact (Decodes.unique (.atom (app p e) (app q e)) hP) ▸ hp
-  -- nat_in
-  · intro p q hle e
-    refine ⟨∀ n : ℕ, app p (embed (num n)) ≤ app q (embed (num n)), ?_, ?_⟩
-    · refine decodes_allN (P := fun x => app p x ≤ app q x) fun x => ?_
-      rw [atom_at]
-      change Decodes (app K (pair (app (comp p concrete.hd) (pair x e))
-        (app (comp q concrete.hd) (pair x e)))) _
-      rw [comp_apply, comp_apply, hd_pair]
-      exact .atom _ _
-    · exact natGuard_le.mp hle
-  -- nat_out
-  · intro p q hv
-    change app (embed Completion.natGuard) p ≤ app (embed Completion.natGuard) q
-    rw [natGuard_le]
-    obtain ⟨P, hP, hp⟩ := hv BOT
-    have hd : Decodes (app (concrete.allN (concrete.atom (concrete.dot p concrete.hd)
-        (concrete.dot q concrete.hd))) BOT)
-        (∀ n : ℕ, app p (embed (num n)) ≤ app q (embed (num n))) := by
-      refine decodes_allN (P := fun x => app p x ≤ app q x) fun x => ?_
-      rw [atom_at]
-      change Decodes (app K (pair (app (comp p concrete.hd) (pair x BOT))
-        (app (comp q concrete.hd) (pair x BOT)))) _
-      rw [comp_apply, comp_apply, hd_pair]
-      exact .atom _ _
-    exact (Decodes.unique hd hP) ▸ hp
   -- form_atom
   · intro p q
     rw [form_iff]
@@ -756,6 +734,36 @@ theorem checked : concrete.Closed Valid := by
         rw [comp_apply, Basis.plug, push_at, concrete, identity_apply]; exact hQ
     · rw [heq] at hP
       exact (Decodes.unique hP hQ) ▸ hp
+
+/-- Soundness of the entire shallow Horn calculus in `Completion`. -/
+theorem checked : concrete.Closed Valid := by
+  constructor
+  · exact logic_checked
+  -- nat_in
+  · intro p q hle e
+    refine ⟨∀ n : ℕ, app p (embed (num n)) ≤ app q (embed (num n)), ?_, ?_⟩
+    · refine decodes_allN (P := fun x => app p x ≤ app q x) fun x => ?_
+      rw [atom_at]
+      change Decodes (app K (pair (app (comp p concrete.hd) (pair x e))
+        (app (comp q concrete.hd) (pair x e)))) _
+      rw [comp_apply, comp_apply, hd_pair]
+      exact .atom _ _
+    · exact natGuard_le.mp hle
+  -- nat_out
+  · intro p q hv
+    change app (embed Completion.natGuard) p ≤ app (embed Completion.natGuard) q
+    rw [natGuard_le]
+    obtain ⟨P, hP, hp⟩ := hv BOT
+    have hd : Decodes (app (concrete.allN (concrete.atom (concrete.dot p concrete.hd)
+        (concrete.dot q concrete.hd))) BOT)
+        (∀ n : ℕ, app p (embed (num n)) ≤ app q (embed (num n))) := by
+      refine decodes_allN (P := fun x => app p x ≤ app q x) fun x => ?_
+      rw [atom_at]
+      change Decodes (app K (pair (app (comp p concrete.hd) (pair x BOT))
+        (app (comp q concrete.hd) (pair x BOT)))) _
+      rw [comp_apply, comp_apply, hd_pair]
+      exact .atom _ _
+    exact (Decodes.unique hd hP) ▸ hp
   -- comprehension (1 free variable!)
   · intro φ hφ e
     rw [form_iff] at hφ
