@@ -2,9 +2,9 @@
 
 The [two equations for sets](boolean-center.md) also recognize numbers.
 Use the same program for a number and its singleton. Membership and
-inclusion then have the same spelling. There is a checked arithmetic
-proof translation on this data range. Its set parameters still denote
-zero sets of programs.
+inclusion then have the same spelling. The [callback translation](loop-arithmetic.md)
+uses this order test directly. The earlier translation below names
+sets by zero tests on the same data range.
 
 ## One test for both sorts
 

@@ -93,7 +93,7 @@ private theorem rebase_set {A : Type} [e : Frame A] (z s f : A) (g u x : Cell A)
   rfl
 
 omit v in
-private theorem set_eq (b : Base) (w : Term) (x : Q) :
+theorem set_eq (b : Base) (w : Term) (x : Q) :
     (matchSet b a w x : Q) = @bound U _ (b.guard a)
       (iffQuery (⟨0,Finite.code (tags a) w⟩ : Q) (x.pull ((B).lift (B).tl))) :=
   rebase_set (A := U) (term a a.z) (term a a.s) (term a a.fold) (b.guard a)

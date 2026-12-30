@@ -251,10 +251,16 @@ import Hstar.Oracle.LocalReflection
 import Hstar.Oracle.LocalSpelling
 import Hstar.Oracle.LocalSyntax
 import Hstar.Oracle.LocalTheory
+import Hstar.Oracle.LoopAction
+import Hstar.Oracle.LoopAdequacy
 import Hstar.Oracle.LoopAgreement
+import Hstar.Oracle.LoopArithmetic
 import Hstar.Oracle.LoopClauseExact
 import Hstar.Oracle.LoopClauseSyntax
+import Hstar.Oracle.LoopCollect
+import Hstar.Oracle.LoopDecoder
 import Hstar.Oracle.LoopDomain
+import Hstar.Oracle.LoopGround
 import Hstar.Oracle.LoopGrowth
 import Hstar.Oracle.LoopInduct
 import Hstar.Oracle.LoopInvariant
@@ -262,6 +268,7 @@ import Hstar.Oracle.LoopModel
 import Hstar.Oracle.LoopRanks
 import Hstar.Oracle.LoopRead
 import Hstar.Oracle.LoopReplay
+import Hstar.Oracle.LoopSpelling
 import Hstar.Oracle.LoopStream
 import Hstar.Oracle.MaskArithmetic
 import Hstar.Oracle.MaskBoolean
@@ -13771,6 +13778,46 @@ info: 'Hstar.Observation.Completion.Reflection.LocalData.sound' depends on axiom
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.LocalData.sound
 
+/-! ## Hstar.Oracle.LoopAction -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Loop.compile : ∀ {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  (op : Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Loop.Reduction a →
+    ∀ {Γ : Hstar.Power.Ctx} {p : Hstar.Power.Pred Γ} (u : Hstar.Power.Deriv Hstar.Power.Scope.full p),
+      Hstar.Observation.Completion.Reflection.Loop.Derives (Hstar.Observation.Completion.Reflection.Loop.stream a) a
+        (Hstar.Observation.Completion.Reflection.Loop.atom op)
+        ((Hstar.Observation.Completion.Reflection.Loop.sorts a op).env Γ)
+        ((Hstar.Observation.Completion.Reflection.Loop.sorts a op).lang.translate p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Loop.compile
+/--
+info: 'Hstar.Observation.Completion.Reflection.Loop.compile' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Loop.compile
+
+/-! ## Hstar.Oracle.LoopAdequacy -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Loop.exact_output : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet} {op : Hstar.Term} (h : a.OrbitValid),
+  Hstar.Observation.Completion.Reflection.Loop.Represents a op →
+    ∀ {Γ : Hstar.Power.Ctx} (p : Hstar.Power.Pred Γ) {e : Hstar.Observation.Completion} {ρ : Hstar.Power.Env Γ},
+      (Hstar.Observation.Completion.Reflection.Loop.Assigns a op e fun {s} => ρ) →
+        (Hstar.Observation.Completion.Reflection.LocalData.Truth h
+            ((Hstar.Observation.Completion.Reflection.Loop.sorts a op).lang.translate p) e ↔
+          Hstar.Power.eval (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Loop.exact_output
+/--
+info: 'Hstar.Observation.Completion.Reflection.Loop.exact_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Loop.exact_output
+
 /-! ## Hstar.Oracle.LoopAgreement -/
 
 /--
@@ -13790,6 +13837,80 @@ info: 'Hstar.Observation.Completion.Reflection.Loop.Agree.stream' depends on axi
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Loop.Agree.stream
+
+/-! ## Hstar.Oracle.LoopArithmetic -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Loop.Ground.arithmetic : ∀ {Γ : Hstar.Power.Ctx}
+  (p : Hstar.Power.Source.Formula Γ),
+  have goal :=
+    Hstar.Observation.Completion.Reflection.Loop.Ground.standard.Derives ()
+      (Hstar.Observation.Completion.Reflection.Loop.target Hstar.Observation.Completion.Reflection.Loop.Ground.scott
+        Hstar.Term.j p.encode);
+  (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+    (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Loop.Ground.arithmetic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Loop.Ground.arithmetic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Loop.Ground.arithmetic
+/--
+info: Hstar.Observation.Completion.Reflection.Loop.Ground.length : Hstar.Observation.Completion.Reflection.Loop.Ground.standard.equalities.length =
+    8 ∧
+  Hstar.Observation.Completion.Reflection.Loop.Ground.standard.clauses.length = 13
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Loop.Ground.length
+/--
+info: 'Hstar.Observation.Completion.Reflection.Loop.Ground.length' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Loop.Ground.length
+/--
+info: @Hstar.Observation.Completion.Reflection.Loop.Ground.orbit : ∀ {Γ : Hstar.Power.Ctx}
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet},
+  a.OrbitValid →
+    ∀ (p : Hstar.Power.Source.Formula Γ),
+      have op := Hstar.Term.j.comp a.k;
+      have goal :=
+        (Hstar.Observation.Completion.Reflection.Loop.Ground.theory a op
+              (Hstar.Observation.Completion.Reflection.Loop.Ground.localPairs a)).Derives
+          () (Hstar.Observation.Completion.Reflection.Loop.target a op p.encode);
+      (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+        (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Loop.Ground.orbit
+/--
+info: 'Hstar.Observation.Completion.Reflection.Loop.Ground.orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Loop.Ground.orbit
+/--
+info: @Hstar.Observation.Completion.Reflection.Loop.Ground.singletons : ∀ {Γ : Hstar.Power.Ctx}
+  (p : Hstar.Power.Source.Formula Γ),
+  have a := Hstar.Observation.Completion.MaskStream.alphabet;
+  have goal :=
+    (Hstar.Observation.Completion.Reflection.Loop.Ground.theory a Hstar.Term.j
+          (Hstar.Observation.Completion.Reflection.Loop.Ground.localPairs a)).Derives
+      () (Hstar.Observation.Completion.Reflection.Loop.target a Hstar.Term.j p.encode);
+  (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+    (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Loop.Ground.singletons
+/--
+info: 'Hstar.Observation.Completion.Reflection.Loop.Ground.singletons' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Loop.Ground.singletons
 
 /-! ## Hstar.Oracle.LoopClauseExact -/
 
@@ -13860,6 +13981,57 @@ info: 'Hstar.Observation.Completion.Reflection.Loop.Clauses.shared' depends on a
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Loop.Clauses.shared
 
+/-! ## Hstar.Oracle.LoopCollect -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Loop.comprehension : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet} {op : Hstar.Term} (h : a.OrbitValid),
+  Hstar.Observation.Completion.Reflection.Loop.Represents a op →
+    Hstar.Observation.Completion.Reflection.Loop.Collects (Hstar.Observation.Completion.Reflection.Loop.stream a) a
+      (Hstar.Observation.Completion.Reflection.Loop.atom op) (Hstar.Observation.Completion.Reflection.Finite.Implies ⋯)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Loop.comprehension
+/--
+info: 'Hstar.Observation.Completion.Reflection.Loop.comprehension' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Loop.comprehension
+/--
+info: @Hstar.Observation.Completion.Reflection.Loop.correct : ∀ {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  {op : Hstar.Term} (h : a.OrbitValid),
+  Hstar.Observation.Completion.Reflection.Loop.Represents a op →
+    ∀
+      {p q :
+        Hstar.Observation.Completion.Reflection.Sequent.Cell
+          (Hstar.Observation.Completion.Reflection.Finite.Program
+            (Hstar.Observation.Completion.Reflection.LocalData.tags a))},
+      Hstar.Observation.Completion.Reflection.Loop.Derives (Hstar.Observation.Completion.Reflection.Loop.stream a) a
+          (Hstar.Observation.Completion.Reflection.Loop.atom op) p q →
+        Hstar.Observation.Completion.Reflection.Finite.Implies ⋯ p q
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Loop.correct
+/--
+info: 'Hstar.Observation.Completion.Reflection.Loop.correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Loop.correct
+
+/-! ## Hstar.Oracle.LoopDecoder -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Loop.decoder_power : ∀ {z s k : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Shallow.OrbitSplit z s k → Hstar.Observation.Completion.Reflection.Upper.Sufficient z s k
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Loop.decoder_power
+/--
+info: 'Hstar.Observation.Completion.Reflection.Loop.decoder_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Loop.decoder_power
+
 /-! ## Hstar.Oracle.LoopDomain -/
 
 /--
@@ -13914,6 +14086,65 @@ info: 'Hstar.Observation.Completion.Reflection.Loop.restricts' depends on axioms
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Loop.restricts
+
+/-! ## Hstar.Oracle.LoopGround -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Loop.Ground.conversion : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  {d : Hstar.Observation.Completion.Reflection.Loop.Ground.Pairs},
+  Hstar.Observation.Completion.Reflection.Loop.Ground.Decoder a d →
+    ∀ (x y : Hstar.Term),
+      Hstar.Observation.Completion.Reflection.LocalData.term
+            (Hstar.Observation.Completion.Reflection.Loop.Ground.setup a d) x =
+          Hstar.Observation.Completion.Reflection.LocalData.term
+            (Hstar.Observation.Completion.Reflection.Loop.Ground.setup a d) y ↔
+        Hstar.Observation.Completion.Reflection.UnaryHorn.Congruence
+          (Hstar.Observation.Completion.Reflection.Loop.Ground.equations d) x y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Loop.Ground.conversion
+/--
+info: 'Hstar.Observation.Completion.Reflection.Loop.Ground.conversion' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Loop.Ground.conversion
+/--
+info: Hstar.Observation.Completion.Reflection.Loop.Ground.sizes : ∀
+  (a : Hstar.Observation.Completion.Reflection.Finite.Alphabet) (op : Hstar.Term)
+  (d : Hstar.Observation.Completion.Reflection.Loop.Ground.Pairs),
+  (Hstar.Observation.Completion.Reflection.Loop.Ground.theory a op d).equalities.length = 8 + List.length d ∧
+    (Hstar.Observation.Completion.Reflection.Loop.Ground.theory a op d).clauses.length = 13
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Loop.Ground.sizes
+/--
+info: 'Hstar.Observation.Completion.Reflection.Loop.Ground.sizes' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Loop.Ground.sizes
+/--
+info: @Hstar.Observation.Completion.Reflection.Loop.Ground.source : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  {d : Hstar.Observation.Completion.Reflection.Loop.Ground.Pairs},
+  a.OrbitValid →
+    Hstar.Observation.Completion.Reflection.Loop.Ground.Decoder a d →
+      ∀ {op : Hstar.Term},
+        Hstar.Observation.Completion.Reflection.Loop.Represents a op →
+          ∀ {Γ : Hstar.Power.Ctx} (p : Hstar.Power.Source.Formula Γ),
+            have goal :=
+              (Hstar.Observation.Completion.Reflection.Loop.Ground.theory a op d).Derives ()
+                (Hstar.Observation.Completion.Reflection.Loop.target a op p.encode);
+            (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+              (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Loop.Ground.source
+/--
+info: 'Hstar.Observation.Completion.Reflection.Loop.Ground.source' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Loop.Ground.source
 
 /-! ## Hstar.Oracle.LoopGrowth -/
 
@@ -14260,6 +14491,26 @@ info: 'Hstar.Observation.Completion.Reflection.Loop.logic' depends on axioms: [p
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Loop.logic
+
+/-! ## Hstar.Oracle.LoopSpelling -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Loop.target_key : ∀
+  (a : Hstar.Observation.Completion.Reflection.Finite.Alphabet) (op : Hstar.Term) {Γ : Hstar.Power.Ctx}
+  (p : Hstar.Power.Pred Γ),
+  Hstar.Observation.Completion.Reflection.LocalData.term a
+      (Hstar.Observation.Completion.Reflection.Loop.target a op p) =
+    Hstar.Observation.Completion.Reflection.Board.Unary.key
+      ((Hstar.Observation.Completion.Reflection.Loop.sorts a op).env Γ)
+      ((Hstar.Observation.Completion.Reflection.Loop.sorts a op).lang.translate p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Loop.target_key
+/--
+info: 'Hstar.Observation.Completion.Reflection.Loop.target_key' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Loop.target_key
 
 /-! ## Hstar.Oracle.LoopStream -/
 

@@ -78,8 +78,8 @@ representatives for reasoning about union and intersection.
 ## Review
 
 Names are relative to `Hstar.Observation.Completion.Reflection`.
-A proof translation must also derive formation and induction within
-the finite calculus.
+The [proof translation](loop-arithmetic.md) derives formation and
+induction within the finite calculus.
 
 ```sh
 lake build Hstar.Oracle.UpperPower Hstar.Oracle.LoopInvariant Hstar.Oracle.LoopClauseExact

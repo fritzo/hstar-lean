@@ -1,6 +1,13 @@
 # From ranked proofs to rules on programs
 
-The [iterator presentation](iterator-clauses.md) translates proofs of
+The [callback presentation](loop-arithmetic.md) gives the
+[full arithmetic translation](source-arithmetic.md) with one unary
+predicate, thirteen Horn clauses and six closed equations in the Scott
+instance. Any locally decoded orbit takes at most two more equations.
+The same program compares outputs of loops and recognizes data. The
+membership test can be ordinary order.
+
+The preceding [iterator presentation](iterator-clauses.md) translates proofs of
 [full second-order arithmetic](source-arithmetic.md) using thirteen
 positive Horn clauses, one unary predicate and ordinary program
 equations. [Seventeen clauses](ground-clauses.md) use two unary
