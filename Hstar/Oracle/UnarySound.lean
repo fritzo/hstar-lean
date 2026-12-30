@@ -1,6 +1,6 @@
 module
 
-public import Hstar.Oracle.UnaryTheory
+public import Hstar.Oracle.UnaryClosure
 
 /-! # Every unary consequence decodes, including facts with no level checks
 -/
@@ -56,35 +56,35 @@ structure Models (t : Theory a n) (r : Q → Q → Prop) : Prop extends Logic r 
   collect : Collection r t.guard
   valid : ∀ i, r (t.facts i).1 (t.facts i).2
 
-theorem Proved.decode (h : a.Valid) (m : Models t r) (d : Proved t x) : Decodes r x := by
-  induction d with
-  | refl p g =>
+/-- Closure also applies to semantic facts learned outside the deductive core. -/
+theorem Models.closed (h : a.Valid) (m : Models t r) : Closed t (Decodes r) where
+  refl p g := by
     obtain ⟨p,rfl⟩ := Entry.read ((Table.marked_iff h _).mp ((marked_iff (faithful a) _).mp g))
     exact decoded (r := r) (m.refl p)
-  | trans _ _ i j =>
+  trans i j := by
     obtain ⟨p,q,e,b⟩ := i
     obtain ⟨u,v,f,c⟩ := j
     obtain ⟨rfl,rfl⟩ := (tuple_eq ..).mp e
     obtain ⟨g,rfl⟩ := (tuple_eq ..).mp f
     obtain rfl := key_injective h g
     exact decoded (r := r) (m.trans b c)
-  | pull _ y i =>
+  pull i y := by
     obtain ⟨p,q,e,b⟩ := i
     obtain ⟨l,k⟩ := (tuple_eq ..).mp e
     obtain rfl := entryKey l
     obtain rfl := entryKey k
     exact decoded (r := r) (m.pull b y)
-  | left c =>
+  left c := by
     obtain ⟨p,rfl⟩ := Entry.read (inputs h c).1
     obtain ⟨q,rfl⟩ := Entry.read (inputs h c).2
     obtain rfl := productRead h c
     exact decoded (r := r) (m.left p q)
-  | right c =>
+  right c := by
     obtain ⟨p,rfl⟩ := Entry.read (inputs h c).1
     obtain ⟨q,rfl⟩ := Entry.read (inputs h c).2
     obtain rfl := productRead h c
     exact decoded (r := r) (m.right p q)
-  | pair c _ _ i j =>
+  pair c i j := by
     obtain ⟨p,q,e,b⟩ := i
     obtain ⟨l,k⟩ := (tuple_eq ..).mp e
     obtain rfl := entryKey l
@@ -92,7 +92,7 @@ theorem Proved.decode (h : a.Valid) (m : Models t r) (d : Proved t x) : Decodes 
     obtain ⟨u,rfl⟩ := Entry.read (inputs h c).2
     obtain rfl := productRead h c
     exact decoded (r := r) (m.pair b (j.get (p := p) (q := u) h))
-  | @intro p v l y c _ i =>
+  intro {p v l y} c i := by
     have g : p.Good := (inputs h c).1
     have f : Level l := (inputs h c).2
     obtain ⟨p,rfl⟩ := Entry.read g
@@ -101,7 +101,7 @@ theorem Proved.decode (h : a.Valid) (m : Models t r) (d : Proved t x) : Decodes 
     obtain rfl := productRead h c
     exact decoded (r := r) ((m.fresh p l y).mpr (i.get (p := (p.pull (Sequent.basis (Program a)).tl).meet (challenge l y))
       (q := absurdQ (Program a)) h))
-  | @elim p v l y c _ i =>
+  elim {p v l y} c i := by
     have g : p.Good := (inputs h c).1
     have f : Level l := (inputs h c).2
     obtain ⟨p,rfl⟩ := Entry.read g
@@ -110,21 +110,24 @@ theorem Proved.decode (h : a.Valid) (m : Models t r) (d : Proved t x) : Decodes 
     obtain rfl := productRead h c
     rw [succ_at] at i
     exact decoded (r := r) ((m.fresh p l y).mp (i.get (p := p) (q := ⟨l+1,y⟩) h))
-  | equation x => exact decoded (r := r) (m.equation x)
-  | identity =>
+  equation x := decoded (r := r) (m.equation x)
+  identity := by
     exact decoded (r := r) (m.identity (absurdQ (Program a)).neg (Sequent.basis (Program a)).i)
-  | @replace p v c =>
+  replace {p v} c := by
     have g : p.Good := (inputs h c).2
     obtain ⟨p,rfl⟩ := Entry.read g
     rw [send_pull] at c
     obtain rfl := productRead h c
     exact decoded (r := r) (m.replace p)
-  | collect c =>
+  collect c := by
     obtain ⟨q,rfl⟩ := Entry.read (checkInput h c)
     obtain rfl := checkRead h c
     rw [denial_eq]
     exact decoded (r := r) ((m.existence_iff (agreement t.guard q)).mp (m.collect q))
-  | given i => exact decoded (r := r) (m.valid i)
+  given i := decoded (r := r) (m.valid i)
+
+theorem Proved.decode (h : a.Valid) (m : Models t r) (d : Proved t x) : Decodes r x :=
+  (m.closed h).contains d
 
 theorem sound (h : a.Valid) (m : Models t r) {u w : Q} (d : Consequence t u w) : r u w :=
   (Proved.decode h m d).get h
