@@ -624,6 +624,8 @@ import Hstar.Oracle.SwitchPrinciple
 import Hstar.Oracle.SwitchProof
 import Hstar.Oracle.SwitchTerms
 import Hstar.Oracle.SwitchTest
+import Hstar.Oracle.SymmetricAtoms
+import Hstar.Oracle.SymmetricZero
 import Hstar.Oracle.TableComplete
 import Hstar.Oracle.TableCorners
 import Hstar.Oracle.TableLaws
@@ -31775,6 +31777,88 @@ info: 'Hstar.Observation.Completion.Diagonal.Switch.off' depends on axioms: [pro
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Diagonal.Switch.off
+
+/-! ## Hstar.Oracle.SymmetricAtoms -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Symmetric.collapse : ∀ (f p : Hstar.Observation.Completion),
+  (f.app (p.app (Hstar.Observation.Completion.embed TOP))).app (p.app (Hstar.Observation.Completion.embed ⊥)) =
+      (f.app (p.app (Hstar.Observation.Completion.embed ⊥))).app (p.app (Hstar.Observation.Completion.embed TOP)) →
+    (f.app (p.app (Hstar.Observation.Completion.embed TOP))).app (p.app (Hstar.Observation.Completion.embed TOP)) =
+      (f.app (p.app (Hstar.Observation.Completion.embed TOP))).app (p.app (Hstar.Observation.Completion.embed ⊥))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Symmetric.collapse
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Symmetric.collapse' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Symmetric.collapse
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Symmetric.constant : ∀ {eqn f : Hstar.Observation.Completion}
+  {read : Hstar.Observation.Completion → Prop} {op : Prop → Prop → Prop},
+  Hstar.Observation.Completion.Reflection.Flat.Symmetric.SymmetricOnAtoms eqn f →
+    Hstar.Observation.Completion.Reflection.Flat.Symmetric.Computes eqn f read op →
+      ∀ (P Q : Prop), op P Q ↔ op True True
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Symmetric.constant
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Symmetric.constant' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Symmetric.constant
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Symmetric.split : ∀ (f : Hstar.Observation.Completion),
+  (f.app (Hstar.Observation.Completion.embed TOP)).app (Hstar.Observation.Completion.embed TOP) =
+    (f.app (Hstar.Observation.Completion.embed TOP)).app (Hstar.Observation.Completion.embed ⊥) ⊔
+      (f.app (Hstar.Observation.Completion.embed ⊥)).app (Hstar.Observation.Completion.embed TOP)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Symmetric.split
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Symmetric.split' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Symmetric.split
+
+/-! ## Hstar.Oracle.SymmetricZero -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Symmetric.no_and : ∀ {eqn f : Hstar.Observation.Completion}
+  {read : Hstar.Observation.Completion → Prop},
+  Hstar.Observation.Completion.Reflection.Flat.Symmetric.SymmetricOnAtoms eqn f →
+    ¬Hstar.Observation.Completion.Reflection.Flat.Symmetric.Computes eqn f read And
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Symmetric.no_and
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Symmetric.no_and' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Symmetric.no_and
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Symmetric.zero_exact : ∀ (op : Prop → Prop → Prop),
+  Hstar.Observation.Completion.Reflection.Flat.Symmetric.ZeroTable op ↔
+    Hstar.Observation.Completion.Reflection.Flat.Symmetric.OnMeet op
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Symmetric.zero_exact
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Symmetric.zero_exact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Symmetric.zero_exact
 
 /-! ## Hstar.Oracle.TableComplete -/
 
