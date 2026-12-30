@@ -6,6 +6,8 @@ in the completion. Membership is also an order comparison. The bound
 is an ordinary Scott closure, so induction for inclusion is already
 a closure rule. [MaskStream.presentation](../Hstar/Oracle/MaskPower.lean)
 states the bijection as a domain test.
+A [second representation](boolean-center.md) makes intersection
+ordinary composition and characterizes complementary sets by two equations.
 
 ## Linear pairing
 

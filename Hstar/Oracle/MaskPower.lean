@@ -97,19 +97,19 @@ theorem presentation (p : Completion) :
 
 def atom (n : ℕ) := place n I
 
+theorem place_bot (i : ℕ) : place i BOT = BOT := by
+  induction i with
+  | zero =>
+    apply ext_app
+    intro f
+    apply ext_app
+    intro x
+    apply ext_app
+    intro y
+    simp only [place,Function.iterate_zero_apply,putL_at,bot_apply]
+  | succ n ih => rw [place_succ,ih,putR_bot]
+
 theorem singleton (n : ℕ) : name {n} = atom n := by
-  have b : ∀ i, place i BOT = BOT := by
-    intro i
-    induction i with
-    | zero =>
-      apply ext_app
-      intro f
-      apply ext_app
-      intro x
-      apply ext_app
-      intro y
-      simp only [place,Function.iterate_zero_apply,putL_at,bot_apply]
-    | succ n ih => rw [place_succ,ih,putR_bot]
   apply le_antisymm
   · apply iSup_le
     intro i
@@ -117,7 +117,7 @@ theorem singleton (n : ℕ) : name {n} = atom n := by
     by_cases h : i = n
     · rw [flag_yes (show i ∈ ({n} : Set ℕ) from h),h]
       exact le_rfl
-    rw [flag_no (show i ∉ ({n} : Set ℕ) from h),b]
+    rw [flag_no (show i ∉ ({n} : Set ℕ) from h),place_bot]
     exact embed_bot_le _
   rw [atom,name,pack]
   refine le_iSup_of_le n ?_
