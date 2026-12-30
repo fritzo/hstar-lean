@@ -31,15 +31,15 @@ open Seeded.Clauses (dot bin put)
 variable (ρ : ℕ → Program (tags a))
 local notation "E" => Expr ℕ
 
-private theorem read_dot (x y : E) : read ρ (dot x y) = comp (read ρ x) (read ρ y) := rfl
-private theorem read_put (x y : E) : read ρ (put x y) = conj (read ρ x) (read ρ y) := rfl
-private theorem read_bin (x y z : E) :
+theorem read_dot (x y : E) : read ρ (dot x y) = comp (read ρ x) (read ρ y) := rfl
+theorem read_put (x y : E) : read ρ (put x y) = conj (read ρ x) (read ρ y) := rfl
+theorem read_bin (x y z : E) :
     read ρ (bin x y z) = (B).bin (read ρ x) (read ρ y) (read ρ z) := rfl
-private theorem read_deny (x : E) : read ρ (deny x) = allQ (read ρ x) := rfl
-private theorem read_neg (x : E) : read ρ (neg x) = negative (read ρ x) := rfl
-private theorem read_imp (x y : E) :
+theorem read_deny (x : E) : read ρ (deny x) = allQ (read ρ x) := rfl
+theorem read_neg (x : E) : read ρ (neg x) = negative (read ρ x) := rfl
+theorem read_imp (x y : E) :
     read ρ (imp x y) = implies (read ρ x) (read ρ y) := rfl
-private theorem read_atom (x y : E) :
+theorem read_atom (x y : E) :
     read ρ (atom x y) = eqn (read ρ x) (read ρ y) := rfl
 
 theorem step_collect :

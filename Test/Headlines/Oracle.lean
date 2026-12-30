@@ -584,6 +584,11 @@ import Hstar.Oracle.UniqueRecursion
 import Hstar.Oracle.UniqueRows
 import Hstar.Oracle.UniqueSeed
 import Hstar.Oracle.UniqueStreams
+import Hstar.Oracle.UniversalClauses
+import Hstar.Oracle.UniversalGround
+import Hstar.Oracle.UniversalModel
+import Hstar.Oracle.UniversalPack
+import Hstar.Oracle.UniversalRead
 import Hstar.Oracle.UniversalRecursion
 import Hstar.Oracle.UpperBoxes
 import Hstar.Oracle.UpperPower
@@ -9232,6 +9237,30 @@ info: 'Hstar.Observation.Completion.Reflection.Flat.Raw.least_iff' depends on ax
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Flat.Raw.least_iff
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Raw.shared_iff : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  {h :
+    Unit →
+      Hstar.Observation.Completion.Reflection.Finite.Program
+          (Hstar.Observation.Completion.Reflection.LocalData.tags a) →
+        Prop}
+  (o op : Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Flat.Raw.Shared o op h ↔
+    Hstar.Observation.Completion.Reflection.Flat.Rules (Hstar.Observation.Completion.Reflection.Flat.Raw.relation h) ∧
+      Hstar.Observation.Completion.Reflection.FixRespect.Plain
+        (Hstar.Observation.Completion.Reflection.Sequent.basis
+          (Hstar.Observation.Completion.Reflection.LocalData.Syntax a))
+        (Hstar.Observation.Completion.Reflection.Flat.Raw.relation h)
+        (Hstar.Observation.Completion.Reflection.LocalData.term a Hstar.Term.leastFixedPoint)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Raw.shared_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Raw.shared_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Raw.shared_iff
 
 /-! ## Hstar.Oracle.FlatForm -/
 
@@ -30458,6 +30487,213 @@ info: 'Hstar.Observation.Completion.StreamOrder.unique_family' depends on axioms
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.StreamOrder.unique_family
+
+/-! ## Hstar.Oracle.UniversalClauses -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Universal.profile : List.Forall₂
+  Hstar.Observation.Completion.Reflection.UnaryHorn.Clause.profile
+  Hstar.Observation.Completion.Reflection.Flat.Universal.rules
+  [(0, 0), (3, 0), (3, 0), (2, 0), (2, 0), (3, 0), (2, 0), (2, 0), (1, 0), (1, 0), (0, 0), (1, 0), (3, 0), (4, 0)]
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Universal.profile
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Universal.profile' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Universal.profile
+
+/-! ## Hstar.Oracle.UniversalGround -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Universal.arithmetic : ∀ {Γ : Hstar.Power.Ctx}
+  (p : Hstar.Power.Source.Formula Γ),
+  have goal :=
+    Hstar.Observation.Completion.Reflection.Flat.Universal.theory.Derives ()
+      (Hstar.Observation.Completion.Reflection.Flat.Spell.target
+        Hstar.Observation.Completion.Reflection.Loop.Ground.scott Hstar.Observation.Completion.Reflection.Flat.boxed
+        p.encode);
+  (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+    (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Universal.arithmetic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Universal.arithmetic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Universal.arithmetic
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Universal.length : Hstar.Observation.Completion.Reflection.Flat.Universal.theory.equalities.length =
+    8 ∧
+  Hstar.Observation.Completion.Reflection.Flat.Universal.theory.clauses.length = 14
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Universal.length
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Universal.length' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Universal.length
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Universal.meaning : ∀ (x : Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Flat.Universal.theory.Derives () x ↔
+    Hstar.Observation.Completion.Reflection.UnaryHorn.Least Hstar.Observation.Completion.Reflection.Flat.Universal.rules
+      () (Hstar.Observation.Completion.Reflection.Delta.code x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Universal.meaning
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Universal.meaning' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Universal.meaning
+
+/-! ## Hstar.Oracle.UniversalModel -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.checks_at : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet} (h : a.OrbitValid)
+  {d p : Hstar.Observation.Completion.Reflection.LocalData.Syntax a},
+  Hstar.Observation.Completion.Reflection.Flat.Checks a (Hstar.Observation.Completion.Reflection.Flat.valid h) d p →
+    Hstar.Observation.Completion.Diagonal.Certified
+      (Hstar.Observation.Completion.Reflection.Flat.Holds
+        (Hstar.Observation.Completion.Reflection.LocalData.evaluate h d))
+      (Hstar.Observation.Completion.Reflection.LocalData.evaluate h p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.checks_at
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.checks_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.checks_at
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.general : ∀ {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  (h : a.OrbitValid),
+  Hstar.Observation.Completion.Reflection.Flat.General a (Hstar.Observation.Completion.Reflection.Flat.valid h)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.general
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.general' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.general
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.general_sets : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet} (h : a.OrbitValid),
+  Hstar.Observation.Completion.Reflection.Flat.CollectOn a (Hstar.Observation.Completion.Reflection.Flat.valid h)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.general_sets
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.general_sets' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.general_sets
+
+/-! ## Hstar.Oracle.UniversalPack -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Universal.model : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet} (h : a.OrbitValid),
+  Hstar.Observation.Completion.Reflection.Flat.Universal.Core a (Hstar.Observation.Completion.Reflection.Flat.valid h)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Universal.model
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Universal.model' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Universal.model
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Universal.packed_iff : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  {r :
+    Hstar.Observation.Completion.Reflection.LocalData.Syntax a →
+      Hstar.Observation.Completion.Reflection.LocalData.Syntax a → Prop}
+  {d t : Hstar.Observation.Completion.Reflection.LocalData.Syntax a},
+  Hstar.Observation.Completion.Reflection.Flat.Rules r →
+    r d d →
+      (Hstar.Observation.Completion.Reflection.Flat.Universal.Packed a r d t ↔
+        Hstar.Observation.Completion.Reflection.Flat.Checks a r d t)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Universal.packed_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Universal.packed_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Universal.packed_iff
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Universal.recover : ∀
+  {u :
+    Hstar.Observation.Completion.Reflection.Delta.Program →
+      Hstar.Observation.Completion.Reflection.Delta.Program → Prop},
+  Hstar.Observation.Completion.Reflection.Flat.Universal.Core Hstar.Observation.Completion.Reflection.Delta.alphabet u →
+    Hstar.Observation.Completion.Reflection.Flat.Theory Hstar.Observation.Completion.Reflection.Delta.alphabet
+      Hstar.Observation.Completion.Reflection.Flat.boxed u
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Universal.recover
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Universal.recover' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Universal.recover
+
+/-! ## Hstar.Oracle.UniversalRead -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Universal.closed_iff : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  {h :
+    Unit →
+      Hstar.Observation.Completion.Reflection.Finite.Program
+          (Hstar.Observation.Completion.Reflection.LocalData.tags a) →
+        Prop},
+  Hstar.Observation.Completion.Reflection.UnaryHorn.Closed Hstar.Observation.Completion.Reflection.Flat.Universal.rules
+      h ↔
+    Hstar.Observation.Completion.Reflection.Flat.Universal.Core a
+      (Hstar.Observation.Completion.Reflection.Flat.Raw.relation h)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Universal.closed_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Universal.closed_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Universal.closed_iff
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Universal.least_iff : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  (x y : Hstar.Observation.Completion.Reflection.LocalData.Syntax a),
+  Hstar.Observation.Completion.Reflection.UnaryHorn.Least Hstar.Observation.Completion.Reflection.Flat.Universal.rules
+      ()
+      ((Hstar.Observation.Completion.Reflection.Sequent.basis
+            (Hstar.Observation.Completion.Reflection.LocalData.Syntax a)).push
+        x y) ↔
+    ∀
+      (r :
+        Hstar.Observation.Completion.Reflection.LocalData.Syntax a →
+          Hstar.Observation.Completion.Reflection.LocalData.Syntax a → Prop),
+      Hstar.Observation.Completion.Reflection.Flat.Universal.Core a r → r x y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Universal.least_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Universal.least_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Universal.least_iff
 
 /-! ## Hstar.Oracle.UniversalRecursion -/
 

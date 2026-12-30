@@ -27,14 +27,13 @@ local notation "F" => Flat.failure (Syntax a)
 local notation "I" => Shallow.Basis.i B
 variable {h : Unit → Program (tags a) → Prop}
 
-theorem closed_iff :
-    Closed (rules a op) h ↔ Theory a op (relation h) := by
-  refine ⟨replay,?_⟩
-  intro c k u ρ
-  obtain ⟨l,_,rfl⟩ := List.mem_map.mp u
+theorem shared_iff (o op : Term) : Shared o op h ↔
+    Rules (relation h) ∧ FixRespect.Plain B (relation h) (term a .leastFixedPoint) := by
+  refine ⟨fun c => ⟨c.logic,c.fixedPoint⟩,?_⟩
+  rintro ⟨c,f⟩ l e ρ
   cases l with
   | test => exact fun _ => c.test hd tl
-  | trans => exact fun i => @Rules.trans _ _ _ c.toRules (ρ 0) (ρ 1) (ρ 2) i.1 i.2
+  | trans => exact fun i => @Rules.trans _ _ _ c (ρ 0) (ρ 1) (ρ 2) i.1 i.2
   | pull => exact fun i => c.pull (p := ρ 0) (q := ρ 1) i (ρ 2)
   | left => exact fun i => c.left (p := ρ 0) (q := ρ 1) i.1 i.2
   | right => exact fun i => c.right (p := ρ 0) (q := ρ 1) i.1 i.2
@@ -47,10 +46,19 @@ theorem closed_iff :
     have t : relation h F F := c.test _ _
     exact fun _ => c.identity (c.form t) I
   | replace => exact fun i => c.replace (p := ρ 0) i
-  | collect =>
+  | collect => exact (e rfl).elim
+  | fixed => exact f (ρ 0) (ρ 1) (ρ 2) (ρ 3)
+
+theorem closed_iff :
+    Closed (rules a op) h ↔ Theory a op (relation h) := by
+  refine ⟨replay,?_⟩
+  intro c k u ρ
+  obtain ⟨l,_,rfl⟩ := List.mem_map.mp u
+  by_cases e : l = .collect
+  · subst l
     rw [step_collect (a := a) (h := h) (op := op) ρ]
     exact c.sets (ρ 0)
-  | fixed => exact c.fixed (ρ 0) (ρ 1) (ρ 2) (ρ 3)
+  exact (shared_iff _ _).mpr ⟨c.toRules,c.fixed⟩ l e ρ
 
 def unary (r : U → U → Prop) (_ : Unit) (x : Program (tags a)) :=
   ∃ p q, x = conj p q ∧ r p q

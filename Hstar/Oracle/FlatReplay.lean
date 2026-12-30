@@ -42,29 +42,6 @@ theorem fire (l : Label) (xs : List U) :
 theorem pullback {p q : U} (i : r p q) (t : U) : r (comp p t) (comp q t) :=
   fire d .pull [p,q,t] i
 
-theorem test (x y : U) : r (eqn x y) (eqn x y) := by
-  have t : r (eqn hd tl) (eqn hd tl) := fire d .test [] trivial
-  have u := pullback d t (conj x y)
-  rwa [(B).atom_dot,(B).hd_push,(B).tl_push] at u
-
-theorem fresh (p q : U) :
-    r p (allQ q) ↔ r (conj (comp p tl) (comp q (repack U))) F :=
-  ⟨fire d .elim [p,q],fire d .intro [p,q]⟩
-
-theorem identity {p : U} (i : r p p) (x : U) : r p (eqn x x) := by
-  have j : r F F := test d _ _
-  have t : r p (allQ F) := by
-    apply (fresh d _ _).mpr
-    rw [show comp F (repack U) = F by
-      rw [Flat.failure,(B).atom_dot,(B).constant,(B).constant]]
-    exact fire d .right [comp p tl,F] ⟨pullback d i tl,j⟩
-  have l : r (allQ F) (eqn I I) := fire d .identity [] trivial
-  have k := pullback d l x
-  have u (w : U) : comp F w = F := by
-    rw [Flat.failure,(B).atom_dot,(B).constant,(B).constant]
-  rw [(B).all_dot,u,(B).atom_dot,(B).left] at k
-  exact fire d .trans [p,allQ F,eqn x x] ⟨t,k⟩
-
 theorem sets : Collect r (data a) (member a op) :=
   by
     intro p i
@@ -73,26 +50,72 @@ theorem sets : Collect r (data a) (member a op) :=
     rw [show assign [p] 0 = p from rfl] at j
     exact j i
 
-theorem fixedPoint : FixRespect.Plain B r (term a .leastFixedPoint) :=
-  fun p u v f i => fire d .fixed [p,u,v,f] i
+omit d
 
-theorem replay : Theory a op r where
-  test := test d
-  trans {p q t} i j := fire d .trans [p,q,t] ⟨i,j⟩
-  pull := pullback d
-  left {p q} i j := fire d .left [p,q] ⟨i,j⟩
-  right {p q} i j := fire d .right [p,q] ⟨i,j⟩
-  meet {p q t} i j := fire d .meet [p,q,t] ⟨i,j⟩
-  fresh := fresh d
-  form {p} i := fire d .form [p] i
-  stable {p} i := fire d .stable [p] i
-  identity := identity d
-  replace {p} i := fire d .replace [p] i
-  sets := sets d
-  fixed := fixedPoint d
+/-- All clauses except comprehension are independent of the chosen carrier. -/
+def Shared (observer op : Term) (h : Unit → Program (tags a) → Prop) :=
+  ∀ l, l ≠ Label.collect → ∀ ρ, (rule observer op l).Step h ρ
+
+namespace Shared
+variable {o : Term} (c : Shared o op h)
+include c
+
+theorem use (l : Label) (e : l ≠ .collect) (xs : List U) :
+    (rule o op l).Step h (assign xs) := c l e _
+
+theorem pullback {p q : U} (i : r p q) (t : U) : r (comp p t) (comp q t) :=
+  c.use .pull (by decide) [p,q,t] i
+
+theorem test (x y : U) : r (eqn x y) (eqn x y) := by
+  have t : r (eqn hd tl) (eqn hd tl) := c.use .test (by decide) [] trivial
+  have u := pullback c t (conj x y)
+  rwa [(B).atom_dot,(B).hd_push,(B).tl_push] at u
+
+theorem fresh (p q : U) :
+    r p (allQ q) ↔ r (conj (comp p tl) (comp q (repack U))) F :=
+  ⟨c.use .elim (by decide) [p,q],c.use .intro (by decide) [p,q]⟩
+
+theorem identity {p : U} (i : r p p) (x : U) : r p (eqn x x) := by
+  have j : r F F := test c _ _
+  have t : r p (allQ F) := by
+    apply (fresh c _ _).mpr
+    rw [show comp F (repack U) = F by
+      rw [Flat.failure,(B).atom_dot,(B).constant,(B).constant]]
+    exact c.use .right (by decide) [comp p tl,F] ⟨pullback c i tl,j⟩
+  have l : r (allQ F) (eqn I I) := c.use .identity (by decide) [] trivial
+  have k := pullback c l x
+  have u (w : U) : comp F w = F := by
+    rw [Flat.failure,(B).atom_dot,(B).constant,(B).constant]
+  rw [(B).all_dot,u,(B).atom_dot,(B).left] at k
+  exact c.use .trans (by decide) [p,allQ F,eqn x x] ⟨t,k⟩
+
+theorem fixedPoint : FixRespect.Plain B r (term a .leastFixedPoint) :=
+  fun p u v f i => c.use .fixed (by decide) [p,u,v,f] i
+
+theorem logic : Rules r where
+  test := test c
+  trans {p q t} i j := c.use .trans (by decide) [p,q,t] ⟨i,j⟩
+  pull := pullback c
+  left {p q} i j := c.use .left (by decide) [p,q] ⟨i,j⟩
+  right {p q} i j := c.use .right (by decide) [p,q] ⟨i,j⟩
+  meet {p q t} i j := c.use .meet (by decide) [p,q,t] ⟨i,j⟩
+  fresh := fresh c
+  form {p} i := c.use .form (by decide) [p] i
+  stable {p} i := c.use .stable (by decide) [p] i
+  identity := identity c
+  replace {p} i := c.use .replace (by decide) [p] i
+
+end Shared
+
+include d
+
+theorem shared : Shared (Loop.stream a).observer op h :=
+  fun l _ => d _ (List.mem_map_of_mem (listed l))
+
+theorem replay : Theory a op r :=
+  ⟨(shared d).logic,sets d,(shared d).fixedPoint⟩
 
 end Raw
-
 end Flat
 
 end Hstar.Observation.Completion.Reflection
