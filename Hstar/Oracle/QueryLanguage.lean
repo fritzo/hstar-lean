@@ -5,8 +5,8 @@ public import Hstar.Oracle.ShallowArithmetic
 /-! # A substitution interface for program judgments
 
 The query sort is abstract. The compiler uses only a right action by
-programs and five equations moving that action through query operations.
-The two binding flags mean a generated datum or an arbitrary argument.
+programs and equations moving that action through query operations.
+Membership defaults to a zero test. Either sort can have a domain guard.
 -/
 
 @[expose] public section
@@ -16,6 +16,15 @@ open Power.Base
 open Shallow
 
 variable {U W : Type} {domain : Option U} {b : Basis U domain}
+
+structure Membership (b : Basis U domain) (pull : W → U → W) where
+  test : U → U → W
+  action : ∀ x p t, pull (test x p) t = test (b.dot x t) (b.dot p t)
+
+def Membership.zeros (b : Basis U domain) (eq : U → U → W) (pull : W → U → W)
+    (h : ∀ f g t, pull (eq f g) t = eq (b.dot f t) (b.dot g t)) : Membership b pull where
+  test x p := eq (b.sub p x) (b.ap b.k b.bot)
+  action x p t := by rw [h, b.distribute, b.constant]
 
 structure Language (b : Basis U domain) (W : Type) where
   eq : U → U → W
@@ -28,21 +37,21 @@ structure Language (b : Basis U domain) (W : Type) where
   imp_pull : ∀ p q t, pull (imp p q) t = imp (pull p t) (pull q t)
   meet_pull : ∀ p q t, pull (meet p q) t = meet (pull p t) (pull q t)
   bind_pull : ∀ s p t, pull (bind s p) t = bind s (pull p (b.lift t))
+  membership : Membership b pull := Membership.zeros b eq pull eq_pull
 
 namespace Language
 variable (L : Language b W)
 
 def zero (f : U) := L.eq f (b.ap b.k b.bot)
 def absurd := L.eq (b.ap b.k b.bot) (b.ap b.k b.top)
-def mem (x p : U) := L.zero (b.sub p x)
+def mem (x p : U) := L.membership.test x p
 def neg (p : W) := L.imp p L.absurd
 def equiv (p q : W) := L.meet (L.imp p q) (L.imp q p)
 def someArg (s : Base) (q : W) := L.neg (L.bind s (L.neg q))
 
 theorem mem_pull (x p t : U) :
-    L.pull (L.mem x p) t = L.mem (b.dot x t) (b.dot p t) := by
-  rw [mem, zero, L.eq_pull, b.distribute, b.constant]
-  rfl
+    L.pull (L.mem x p) t = L.mem (b.dot x t) (b.dot p t) :=
+  L.membership.action x p t
 
 theorem absurd_pull (t : U) : L.pull L.absurd t = L.absurd := by
   simp only [absurd, L.eq_pull, b.constant]

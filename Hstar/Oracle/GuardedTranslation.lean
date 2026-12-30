@@ -1,6 +1,7 @@
 module
 
 public import Hstar.Oracle.GuardedFormation
+public import Hstar.Oracle.SequentSorts
 import Hstar.Oracle.QueryTranslation
 
 /-! # Translation of full second-order arithmetic using only local successor decoding
@@ -16,13 +17,11 @@ local notation "K" => (Basis.k B)
 local notation "comp" => (Basis.dot B)
 local notation "Q" => Cell U
 
-namespace Rules
+namespace Iteration
 open Power (Ctx Pred)
 variable {r : Cell U → Cell U → Prop} {d : Cell U} {m : Machine U}
-variable (c : Rules r d m)
+variable (c : Iteration r d m)
 include c
-
-local notation "L" => language d
 
 theorem numeral {Γ : Ctx} (x : Power.Term Γ .num) :
     r (context d Γ) (d.pull (transNum B x)) := c.forms (datumTerm m.iter x)
@@ -44,10 +43,20 @@ theorem mulNext {p : Q} (x : U) {y : U} (b : r p (d.pull y)) :
   rw [← m.iter.second] at h
   exact h
 
+end Iteration
+
+namespace Iteration
+open Power (Ctx Pred)
+variable {r : Cell U → Cell U → Prop} {m : Machine U}
+
 /-- Translate directly so that every successor elimination retains
 the formation certificate of the predecessor. -/
-theorem full {Γ : Ctx} {p : Pred Γ} (a : Power.Deriv .full p) :
-    r (context d Γ) ((L).translate p) := by
+theorem full {s : Sorts U} (c : Iteration r s.data m)
+    (collect : ∀ q, r (trivialQ U) (s.lang.collect q)) {Γ : Ctx} {p : Pred Γ} (a : Power.Deriv .full p) :
+    r (s.env Γ) (s.lang.translate p) := by
+  have numProof {Δ : Ctx} (x : Power.Term Δ .num) :
+      r (s.env Δ) (s.data.pull (transNum B x)) :=
+    c.trans (s.weaken c.toLogic Δ) (c.numeral x)
   induction a with
   | k =>
     simp only [Language.translate]
@@ -62,7 +71,7 @@ theorem full {Γ : Ctx} {p : Pred Γ} (a : Power.Deriv .full p) :
   | dne p =>
     simp only [Power.neg,Language.translate]
     apply c.introArrow
-    let q := (L).translate p
+    let q := s.lang.translate p
     have e := (c.negate q.neg q).mpr (c.refl _)
     exact c.trans (c.right _ _) (c.trans ((c.negate _ _).mp (c.refl _))
       (c.trans (c.contra e) (c.stable _)))
@@ -80,21 +89,20 @@ theorem full {Γ : Ctx} {p : Pred Γ} (a : Power.Deriv .full p) :
     exact c.useArrow u v
   | instN p x =>
     rw [Language.translate,Language.translate, Power.atTerm,
-      (L).translate_sub (matchesSub_plugNum B x)]
-    exact c.introArrow (c.specializeBound (c.right _ _) (c.trans (c.left _ _) (c.numeral x)))
+      s.lang.translate_sub (matchesSub_plugNum B x)]
+    exact c.introArrow (c.specializeBound (c.right _ _) (c.trans (c.left _ _) (numProof x)))
   | instS p i =>
     rw [Language.translate,Language.translate,Power.atTerm,
-      (L).translate_sub (matchesSub_plugSet B i)]
+      s.lang.translate_sub (matchesSub_plugSet B i)]
     apply c.introArrow
     apply c.specializeBound (c.right _ _)
-    rw [guardFor,unit_pull]
-    exact c.truth _
+    exact c.trans (c.left _ _) (s.lookup c.toCore i)
   | distAll =>
     simp only [Language.translate]
     exact c.introArrow (c.introArrow
       (c.distribute (c.trans (c.left _ _) (c.right _ _)) (c.right _ _)))
-  | vac s p =>
-    rw [Language.translate,Language.translate,Power.wk,(L).translate_ren (matchesRen_wk B s)]
+  | vac t p =>
+    rw [Language.translate,Language.translate,Power.wk,s.lang.translate_ren (matchesRen_wk B t)]
     exact c.introArrow (c.vacuous (c.right _ _) _)
   | generalize _ u =>
     simp only [Language.translate]
@@ -103,16 +111,16 @@ theorem full {Γ : Ctx} {p : Pred Γ} (a : Power.Deriv .full p) :
     simp only [Language.translate]
     exact c.identity _ _
   | replace x y p =>
-    simp only [Language.translate,Power.atTerm,(L).translate_sub (matchesSub_plugNum B x),
-      (L).translate_sub (matchesSub_plugNum B y)]
+    simp only [Language.translate,Power.atTerm,s.lang.translate_sub (matchesSub_plugNum B x),
+      s.lang.translate_sub (matchesSub_plugNum B y)]
     exact c.introArrow (c.introArrow
       (c.replaceIn (c.trans (c.left _ _) (c.right _ _)) (c.right _ _)))
   | disjoint x =>
     simp only [Power.neg,Language.translate,transNum]
-    exact Machine.apart c.toLogic c.reads (c.numeral x)
+    exact Machine.apart c.toLogic c.reads (numProof x)
   | injective x y =>
     simp only [Language.translate,transNum]
-    exact Machine.cancel c.toLogic c.reads (c.numeral x) (c.numeral y)
+    exact Machine.cancel c.toLogic c.reads (numProof x) (numProof y)
   | addZ x =>
     have e := m.foldSeed I (comp K (B).inr) (transNum B x)
     rw [(B).left,← m.iter.first] at e
@@ -120,7 +128,7 @@ theorem full {Γ : Ctx} {p : Pred Γ} (a : Power.Deriv .full p) :
     exact c.identity _ _
   | addS x y =>
     simp only [Language.translate,transNum]
-    exact c.addNext (transNum B x) (c.numeral y)
+    exact c.addNext (transNum B x) (numProof y)
   | mulZ x =>
     have e := m.foldSeed ((B).ap K (B).zero) (B).add (transNum B x)
     rw [← m.iter.second,(B).constant] at e
@@ -128,15 +136,56 @@ theorem full {Γ : Ctx} {p : Pred Γ} (a : Power.Deriv .full p) :
     exact c.identity _ _
   | mulS x y =>
     simp only [Language.translate,transNum]
-    exact c.mulNext (transNum B x) (c.numeral y)
+    exact c.mulNext (transNum B x) (numProof y)
   | extra ax =>
     cases ax with
-    | induct => rw [(L).translate_induct]; exact c.trans (c.truth _) (c.inducts _)
+    | induct =>
+      rw [s.lang.translate_induct,s.induct_eq]
+      exact c.trans (c.truth _) (c.allQueries _)
     | collect =>
-      rw [(L).translate_collect]
-      exact c.trans (c.truth _) ((c.collect_iff _ _).mpr (c.collect _))
+      rw [s.lang.translate_collect]
+      exact c.trans (c.truth _) (collect _)
+
+theorem sorted {s : Sorts U} (c : Logic r) (g : Growth r s.data) (a : Reads r s.data m)
+    (i : s.Initial r) (w : ∀ q, Covers r (s.names q)) {Γ : Ctx} {p : Pred Γ}
+    (u : Power.Deriv .full p) : r (s.env Γ) (s.lang.translate p) :=
+  full (m := m) ⟨c,g,a,fun q => s.induction c g i (w q)⟩
+    (fun q => (s.collect_iff c q).mpr (w q)) u
+
+end Iteration
+
+def unrestricted (d : Cell U) : Sorts U :=
+  ⟨d,trivialQ U,(language d).membership⟩
+
+theorem unrestricted_env (d : Cell U) (Γ : Power.Ctx) :
+    (unrestricted d).env Γ = context d Γ := by
+  induction Γ with
+  | nil => rfl
+  | cons t _ h => rw [Sorts.env,h]; cases t <;> rfl
+
+namespace Rules
+open Power (Ctx Pred)
+variable {r : Cell U → Cell U → Prop} {d : Cell U} {m : Machine U}
+variable (c : Rules r d m)
+include c
+
+theorem numeral {Γ : Ctx} (x : Power.Term Γ .num) :
+    r (context d Γ) (d.pull (transNum B x)) := c.iteration.numeral x
+
+theorem addNext {p : Q} (x : U) {y : U} (b : r p (d.pull y)) :
+    r p (Cell.eq ((B).addT x ((B).succT y)) ((B).succT ((B).addT x y))) :=
+  c.iteration.addNext x b
+
+theorem mulNext {p : Q} (x : U) {y : U} (b : r p (d.pull y)) :
+    r p (Cell.eq ((B).mulT x ((B).succT y)) ((B).addT ((B).mulT x y) x)) :=
+  c.iteration.mulNext x b
+
+theorem full {Γ : Ctx} {p : Pred Γ} (a : Power.Deriv .full p) :
+    r (context d Γ) ((language d).translate p) := by
+  rw [← unrestricted_env]
+  exact Iteration.full (s := unrestricted d) c.iteration
+    (fun q => (c.collect_iff _ _).mpr (c.collect q)) a
 
 end Rules
-
 
 end Hstar.Observation.Completion.Reflection.Sequent.Guarded

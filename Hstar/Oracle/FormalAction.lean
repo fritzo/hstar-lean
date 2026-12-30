@@ -69,7 +69,8 @@ theorem neg_at (p) : E ((L).neg p) = (R).neg (E p) := by
   simp only [Language.neg,Language.absurd,imp_at,eq_at,ap_at,k_at,bot_at,top_at]
 
 theorem mem_at (x p) : E ((L).mem x p) = (R).mem (run x) (run p) := by
-  simp only [Language.mem,Language.zero,eq_at,sub_at,ap_at,k_at,bot_at]
+  change E ((L).zero ((F).sub p x)) = (R).zero ((G).sub (run p) (run x))
+  simp only [Language.zero,eq_at,sub_at,ap_at,k_at,bot_at]
 
 theorem induct_at (p) : E ((L).inductOn p) = (R).inductOn (run p) := by
   simp only [Language.inductOn,imp_at,mem_at,bind_at,zero_at,succ_at,dot_at,hd_at,tl_at]

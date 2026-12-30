@@ -62,6 +62,20 @@ theorem inducts : Inducts r d := by
 theorem allQueries (q : Q) : r unit (inductionQuery d q) :=
   c.toLogic.induction c.toGrowth c.inducts (c.collect q)
 
+end Rules
+
+/-- The formation argument uses only induction for queries.
+It is independent of set membership and the set domain. -/
+structure Iteration (r : Q → Q → Prop) (d : Q) (m : Machine U) : Prop
+    extends Logic r, Growth r d where
+  reads : Reads r d m
+  allQueries : ∀ q, r unit (inductionQuery d q)
+
+namespace Iteration
+variable {r : Cell U → Cell U → Prop} {d : Cell U} {m : Machine U} {f a : U}
+variable (c : Iteration r d m)
+include c
+
 theorem cases : Cases r d := by
   intro p q seed more
   have step : r p (bound d (arrow q (q.pull (advance U)))) := by
@@ -119,6 +133,26 @@ theorem forms {Γ x} (v : Datum B m.fold Γ x) : r (context d Γ) (d.pull x) := 
     rw [Cell.pull_pull] at u
     exact c.trans ih u
   | binary t _ _ ix iy => exact c.toLogic.applyTwo (c.binary t) ix iy
+
+end Iteration
+
+namespace Rules
+variable {r : Cell U → Cell U → Prop} {d : Cell U} {m : Machine U} {f a : U}
+variable (c : Rules r d m)
+include c
+
+theorem iteration : Iteration r d m :=
+  ⟨c.toLogic, c.toGrowth, c.reads, c.allQueries⟩
+
+theorem cases : Cases r d := c.iteration.cases
+
+theorem foldClosed (seed : r d (d.pull f)) (act : Two r d a) :
+    Two r d ((B).foldWith m.fold f a) := c.iteration.foldClosed seed act
+
+theorem binary (v : Binary B m.fold f) : Two r d f := c.iteration.binary v
+
+theorem forms {Γ x} (v : Datum B m.fold Γ x) : r (context d Γ) (d.pull x) :=
+  c.iteration.forms v
 
 end Rules
 

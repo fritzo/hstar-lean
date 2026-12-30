@@ -79,7 +79,7 @@ theorem collect_at (h : Splits z s k) (p : Query) (e : Completion) :
 theorem collect_rank (p : Query) :
     ((R).collect p).rank = p.rank + 7 := by
   simp only [Language.collect, Language.someArg, Language.equiv, Language.neg, Language.mem,
-    Language.zero, Language.absurd, ranked, Query.imp, Query.meet, Query.all, Query.over,
+    Membership.zeros, Language.absurd, ranked, Query.imp, Query.meet, Query.all, Query.over,
     Query.exclude, Query.neg, Query.eq, Query.pull]
   omega
 

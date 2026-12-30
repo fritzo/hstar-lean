@@ -441,6 +441,7 @@ import Hstar.Oracle.SequentInduction
 import Hstar.Oracle.SequentLanguage
 import Hstar.Oracle.SequentLogic
 import Hstar.Oracle.SequentOrder
+import Hstar.Oracle.SequentSorts
 import Hstar.Oracle.SequentSpelling
 import Hstar.Oracle.SequentTerms
 import Hstar.Oracle.SequentTransfer
@@ -10628,6 +10629,32 @@ info: 'Hstar.Observation.Completion.Matching.witness' depends on axioms: [propex
 
 /-! ## Hstar.Oracle.GuardedTranslation -/
 
+/--
+info: @Hstar.Observation.Completion.Reflection.Sequent.Guarded.Iteration.sorted : ∀ {U : Type}
+  [inst : Hstar.Observation.Completion.Reflection.Sequent.Frame U]
+  {r :
+    Hstar.Observation.Completion.Reflection.Sequent.Cell U →
+      Hstar.Observation.Completion.Reflection.Sequent.Cell U → Prop}
+  {m : Hstar.Observation.Completion.Reflection.Sequent.Guarded.Machine U}
+  {s : Hstar.Observation.Completion.Reflection.Sequent.Sorts U},
+  Hstar.Observation.Completion.Reflection.Sequent.Logic r →
+    Hstar.Observation.Completion.Reflection.Sequent.Growth r s.data →
+      Hstar.Observation.Completion.Reflection.Sequent.Guarded.Reads r s.data m →
+        s.Initial r →
+          (∀ (q : Hstar.Observation.Completion.Reflection.Sequent.Cell U),
+              Hstar.Observation.Completion.Reflection.Sequent.Covers r (s.names q)) →
+            ∀ {Γ : Hstar.Power.Ctx} {p : Hstar.Power.Pred Γ} (u : Hstar.Power.Deriv Hstar.Power.Scope.full p),
+              r (s.env Γ) (s.lang.translate p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Sequent.Guarded.Iteration.sorted
+/--
+info: 'Hstar.Observation.Completion.Reflection.Sequent.Guarded.Iteration.sorted' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Sequent.Guarded.Iteration.sorted
 /--
 info: @Hstar.Observation.Completion.Reflection.Sequent.Guarded.Rules.full : ∀ {U : Type}
   [inst : Hstar.Observation.Completion.Reflection.Sequent.Frame U]
@@ -23117,6 +23144,50 @@ info: 'Hstar.Observation.Completion.Reflection.Sequent.Logic.zero' depends on ax
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Sequent.Logic.zero
+
+/-! ## Hstar.Oracle.SequentSorts -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Sequent.Sorts.collect_iff : ∀ {U : Type}
+  [inst : Hstar.Observation.Completion.Reflection.Sequent.Frame U]
+  (s : Hstar.Observation.Completion.Reflection.Sequent.Sorts U)
+  {r :
+    Hstar.Observation.Completion.Reflection.Sequent.Cell U →
+      Hstar.Observation.Completion.Reflection.Sequent.Cell U → Prop},
+  Hstar.Observation.Completion.Reflection.Sequent.Logic r →
+    ∀ (q : Hstar.Observation.Completion.Reflection.Sequent.Cell U),
+      r (Hstar.Observation.Completion.Reflection.Sequent.trivialQ U) (s.lang.collect q) ↔
+        Hstar.Observation.Completion.Reflection.Sequent.Covers r (s.names q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Sequent.Sorts.collect_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Sequent.Sorts.collect_iff' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Sequent.Sorts.collect_iff
+/--
+info: @Hstar.Observation.Completion.Reflection.Sequent.Sorts.induction : ∀ {U : Type}
+  [inst : Hstar.Observation.Completion.Reflection.Sequent.Frame U]
+  (s : Hstar.Observation.Completion.Reflection.Sequent.Sorts U)
+  {r :
+    Hstar.Observation.Completion.Reflection.Sequent.Cell U →
+      Hstar.Observation.Completion.Reflection.Sequent.Cell U → Prop},
+  Hstar.Observation.Completion.Reflection.Sequent.Logic r →
+    Hstar.Observation.Completion.Reflection.Sequent.Growth r s.data →
+      s.Initial r →
+        ∀ {q : Hstar.Observation.Completion.Reflection.Sequent.Cell U},
+          Hstar.Observation.Completion.Reflection.Sequent.Covers r (s.names q) →
+            r (Hstar.Observation.Completion.Reflection.Sequent.trivialQ U)
+              (Hstar.Observation.Completion.Reflection.Sequent.inductionQuery s.data q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Sequent.Sorts.induction
+/--
+info: 'Hstar.Observation.Completion.Reflection.Sequent.Sorts.induction' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Sequent.Sorts.induction
 
 /-! ## Hstar.Oracle.SequentSpelling -/
 
