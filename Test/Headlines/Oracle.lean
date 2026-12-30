@@ -361,9 +361,12 @@ import Hstar.Oracle.UnarySpecialize
 import Hstar.Oracle.UnaryTables
 import Hstar.Oracle.UnaryZeros
 import Hstar.Oracle.UniqueFix
+import Hstar.Oracle.UniqueGraph
 import Hstar.Oracle.UniqueLimits
 import Hstar.Oracle.UniqueProjection
+import Hstar.Oracle.UniqueRecursion
 import Hstar.Oracle.UniqueSeed
+import Hstar.Oracle.UniversalRecursion
 import Hstar.Oracle.WellFounded
 import Hstar.Oracle.ZeroCut
 import Hstar.Oracle.ZeroFiber
@@ -20821,6 +20824,45 @@ info: 'Hstar.Observation.Completion.UniqueFix.square' depends on axioms: [propex
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.UniqueFix.square
 
+/-! ## Hstar.Oracle.UniqueGraph -/
+
+/--
+info: @Hstar.Observation.Completion.PredicateSpace.Box.seeded_iff : ∀ {α : Type}
+  {A : Hstar.Observation.Completion.PredicateSpace α} {f : Hstar.Observation.Completion} {R : α → α → Prop},
+  A.Box A f R → ((A.projection.norm A.projection f).Seeded ↔ A.projection.Total f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.PredicateSpace.Box.seeded_iff
+/--
+info: 'Hstar.Observation.Completion.PredicateSpace.Box.seeded_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.PredicateSpace.Box.seeded_iff
+/--
+info: @Hstar.Observation.Completion.PredicateSpace.Box.unique_iff : ∀ {α : Type}
+  {A : Hstar.Observation.Completion.PredicateSpace α} {f : Hstar.Observation.Completion} {R : α → α → Prop},
+  A.Box A f R → ((A.projection.norm A.projection f).UniqueFix ↔ A.projection.Total f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.PredicateSpace.Box.unique_iff
+/--
+info: 'Hstar.Observation.Completion.PredicateSpace.Box.unique_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.PredicateSpace.Box.unique_iff
+/--
+info: @Hstar.Observation.Completion.PredicateSpace.Box.wellFounded : ∀ {α : Type}
+  {A : Hstar.Observation.Completion.PredicateSpace α} {f : Hstar.Observation.Completion} {R : α → α → Prop},
+  A.Box A f R → (A.projection.Total f ↔ WellFounded fun j i => R i j)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.PredicateSpace.Box.wellFounded
+/--
+info: 'Hstar.Observation.Completion.PredicateSpace.Box.wellFounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.PredicateSpace.Box.wellFounded
+
 /-! ## Hstar.Oracle.UniqueLimits -/
 
 /--
@@ -20915,6 +20957,70 @@ info: 'Hstar.Observation.Completion.UniqueFix.interval' depends on axioms: [prop
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.UniqueFix.interval
 
+/-! ## Hstar.Oracle.UniqueRecursion -/
+
+/--
+info: @Hstar.Observation.Completion.DataPrograms.Depends.compare : ∀ {α : Type}
+  {A : Hstar.Observation.Completion.DataPrograms α} {f : Hstar.Observation.Completion} {R : α → α → Prop},
+  A.Depends R f →
+    (WellFounded fun j i => R i j) →
+      ∀ {x y : Hstar.Observation.Completion},
+        A.restrict.app x ≤ A.restrict.app (y ⊔ f.app x) →
+          A.restrict.app (f.app y) ≤ A.restrict.app y → A.restrict.app x ≤ A.restrict.app y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataPrograms.Depends.compare
+/--
+info: 'Hstar.Observation.Completion.DataPrograms.Depends.compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataPrograms.Depends.compare
+/--
+info: @Hstar.Observation.Completion.DataPrograms.Depends.drop : ∀ {α : Type} {A : Hstar.Observation.Completion.DataPrograms α}
+  {f : Hstar.Observation.Completion} {R : α → α → Prop},
+  A.Depends R f →
+    (WellFounded fun j i => R i j) →
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app (A.restrict.comp f) =
+        A.restrict.app ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataPrograms.Depends.drop
+/--
+info: 'Hstar.Observation.Completion.DataPrograms.Depends.drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataPrograms.Depends.drop
+/--
+info: @Hstar.Observation.Completion.DataPrograms.Depends.seeded : ∀ {α : Type}
+  {A : Hstar.Observation.Completion.DataPrograms α} {f : Hstar.Observation.Completion} {R : α → α → Prop},
+  A.Depends R f → (WellFounded fun j i => R i j) → (A.restrict.comp f).Seeded
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataPrograms.Depends.seeded
+/--
+info: 'Hstar.Observation.Completion.DataPrograms.Depends.seeded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataPrograms.Depends.seeded
+/--
+info: @Hstar.Observation.Completion.DataPrograms.Depends.solve : ∀ {α : Type}
+  {A : Hstar.Observation.Completion.DataPrograms α} {f : Hstar.Observation.Completion} {R : α → α → Prop},
+  A.Depends R f →
+    (WellFounded fun j i => R i j) →
+      ∀ {x : Hstar.Observation.Completion},
+        A.restrict.app (f.app x) = A.restrict.app x →
+          A.restrict.app x =
+            A.restrict.app
+              ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataPrograms.Depends.solve
+/--
+info: 'Hstar.Observation.Completion.DataPrograms.Depends.solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataPrograms.Depends.solve
+
 /-! ## Hstar.Oracle.UniqueSeed -/
 
 /--
@@ -20991,6 +21097,36 @@ info: 'Hstar.Observation.Completion.UniqueFix.nest' depends on axioms: [propext,
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.UniqueFix.nest
+
+/-! ## Hstar.Oracle.UniversalRecursion -/
+
+/--
+info: @Hstar.Observation.Completion.DataPrograms.all_seeded : ∀ {α : Type} {A : Hstar.Observation.Completion.DataPrograms α}
+  {r : Hstar.Observation.Completion} {R : α → α → Prop},
+  A.space.Box A.space r R →
+    ((WellFounded fun j i => R i j) ↔ ∀ (f : Hstar.Observation.Completion), A.Depends R f → (A.restrict.comp f).Seeded)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataPrograms.all_seeded
+/--
+info: 'Hstar.Observation.Completion.DataPrograms.all_seeded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataPrograms.all_seeded
+/--
+info: @Hstar.Observation.Completion.DataPrograms.all_unique : ∀ {α : Type} {A : Hstar.Observation.Completion.DataPrograms α}
+  {r : Hstar.Observation.Completion} {R : α → α → Prop},
+  A.space.Box A.space r R →
+    ((WellFounded fun j i => R i j) ↔
+      ∀ (f : Hstar.Observation.Completion), A.Depends R f → (A.restrict.comp f).UniqueFix)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataPrograms.all_unique
+/--
+info: 'Hstar.Observation.Completion.DataPrograms.all_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataPrograms.all_unique
 
 /-! ## Hstar.Oracle.WellFounded -/
 
