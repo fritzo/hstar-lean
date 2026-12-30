@@ -1,9 +1,11 @@
 # From ranked proofs to rules on programs
 
-The [ground presentation](ground-arithmetic.md) translates proofs of
-[full second-order arithmetic](source-arithmetic.md) using seventeen
-positive Horn clauses, two unary predicates and ordinary program
-equations. The polynomial version uses twelve closed equations beyond
+The [iterator presentation](rank-iteration.md) translates proofs of
+[full second-order arithmetic](source-arithmetic.md) using thirteen
+positive Horn clauses, one unary predicate and ordinary program
+equations. [Seventeen clauses](ground-clauses.md) use two unary
+predicates and store the rank operations. The polynomial version
+of either presentation uses twelve closed equations beyond
 application congruence and computation for substitution and constants.
 Coverage of the datatype is one of those equations.
 

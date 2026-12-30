@@ -9,6 +9,10 @@ with a recursive argument. A tree with any fixed finite label works.
 A thirteenth equation suffices for general certified orbits including
 the power hierarchy.
 
+The [literal clauses](ground-clauses.md) give the rules on raw terms.
+Alternatively, [computing the ranks](rank-iteration.md) reduces the
+seventeen clauses to thirteen over a single unary predicate.
+
 ## What is counted
 
 Every program constant abbreviates a finite term. Congruence includes
