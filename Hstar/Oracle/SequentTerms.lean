@@ -50,7 +50,15 @@ def unit := eq (Term.k ▹ Term.bottom) (Term.k ▹ Term.bottom)
 def absurd := eq (Term.k ▹ Term.bottom) (Term.k ▹ Term.top)
 def existentialData := some (eq (a.choose ◆ first) ((Term.c ▹ Term.identity) ◆ second))
 
-def data := eq (a.choose ◆ a.compareTerm) (Term.c ▹ Term.identity)
+def direct (p : Raw) : Raw := neg ⟨p.rank+1,Finite.unc ▹ p.body⟩
+
+def dataAt : Finite.GuardStyle → Raw
+  | .fold => eq (a.choose ◆ a.compareTerm) (Term.c ▹ Term.identity)
+  | .fixed => eq (a.choose ◆ a.fixedTerm) (Term.c ▹ Term.identity)
+  | .witness => existentialData a
+  | .direct => direct (eq (a.choose ◆ first) ((Term.c ▹ Term.identity) ◆ second))
+
+def data := dataAt a a.style
 
 theorem key_eq (p : Raw) : code a p.key = (Board.send (cell a p)).key := by
   change Board.tuple (code a (stage p.rank)) (code a p.body) = _
@@ -70,7 +78,9 @@ theorem zeros_eq (x p : Term) :
     cell a (zeros x p) = Sequent.zeros (code a x) (code a p) := rfl
 theorem unit_eq : cell a unit = trivialQ (Program a) := rfl
 theorem absurd_eq : cell a absurd = absurdQ (Program a) := rfl
-theorem data_eq : cell a (data a) = Finite.guardCell a := rfl
+theorem dataAt_eq (s : Finite.GuardStyle) :
+    cell a (dataAt a s) = Finite.guardAt a s := by cases s <;> rfl
+theorem data_eq : cell a (data a) = Finite.guardCell a := dataAt_eq a a.style
 
 end Raw
 

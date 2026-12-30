@@ -248,6 +248,7 @@ import Hstar.Oracle.RankedSound
 import Hstar.Oracle.Ranking
 import Hstar.Oracle.RankingOracle
 import Hstar.Oracle.ReachStage
+import Hstar.Oracle.RecursiveGuard
 import Hstar.Oracle.ReflectedCollection
 import Hstar.Oracle.ReflectedInduction
 import Hstar.Oracle.ReflectedMatching
@@ -5263,6 +5264,37 @@ info: 'Hstar.Observation.Completion.Reflection.Finite.Converts.sound' depends on
 /-! ## Hstar.Oracle.FiniteMeaning -/
 
 /--
+info: @Hstar.Observation.Completion.Reflection.Finite.direct_at : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet} (h : a.Valid)
+  (p : Hstar.Observation.Completion.Reflection.Sequent.Cell (Hstar.Observation.Completion.Reflection.Finite.Program a))
+  (e : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Reflection.Finite.Sat h (Hstar.Observation.Completion.Reflection.Finite.someDirect a p)
+      e ↔
+    ∃ x, Hstar.Observation.Completion.Reflection.Finite.Sat h p (x.pair e)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Finite.direct_at
+/--
+info: 'Hstar.Observation.Completion.Reflection.Finite.direct_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Finite.direct_at
+/--
+info: @Hstar.Observation.Completion.Reflection.Finite.guardAt_iff : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet} (h : a.Valid)
+  (s : Hstar.Observation.Completion.Reflection.Finite.GuardStyle) (e : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Reflection.Finite.Sat h (Hstar.Observation.Completion.Reflection.Finite.guardAt a s) e ↔
+    Hstar.Observation.Completion.Reflection.Data (Hstar.Observation.Completion.DataTerms.value a.z)
+      (Hstar.Observation.Completion.DataTerms.value a.s) e
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Finite.guardAt_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Finite.guardAt_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Finite.guardAt_iff
+/--
 info: @Hstar.Observation.Completion.Reflection.Finite.guard_at : ∀
   {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet} (h : a.Valid) (e : Hstar.Observation.Completion),
   Hstar.Observation.Completion.Reflection.Finite.Sat h (Hstar.Observation.Completion.Reflection.Finite.guardCell a) e ↔
@@ -5503,7 +5535,18 @@ info: 'Hstar.Observation.Completion.Reflection.Finite.full' depends on axioms: [
 /--
 info: Hstar.Observation.Completion.Reflection.Finite.guard_rank : ∀
   (a : Hstar.Observation.Completion.Reflection.Finite.Alphabet),
-  (Hstar.Observation.Completion.Reflection.Finite.guardCell a).rank = 0
+  (Hstar.Observation.Completion.Reflection.Finite.guardAt a
+          Hstar.Observation.Completion.Reflection.Finite.GuardStyle.fold).rank =
+      0 ∧
+    (Hstar.Observation.Completion.Reflection.Finite.guardAt a
+            Hstar.Observation.Completion.Reflection.Finite.GuardStyle.fixed).rank =
+        0 ∧
+      (Hstar.Observation.Completion.Reflection.Finite.guardAt a
+              Hstar.Observation.Completion.Reflection.Finite.GuardStyle.witness).rank =
+          4 ∧
+        (Hstar.Observation.Completion.Reflection.Finite.guardAt a
+              Hstar.Observation.Completion.Reflection.Finite.GuardStyle.direct).rank =
+          2
 -/
 #guard_msgs in
 #check @Hstar.Observation.Completion.Reflection.Finite.guard_rank
@@ -13957,6 +14000,55 @@ info: 'Hstar.Observation.Completion.Reach.stage_iff' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reach.stage_iff
+
+/-! ## Hstar.Oracle.RecursiveGuard -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Finite.fixed_probe : ∀ {z s k : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Shallow.Splits z s k →
+    ∀ (n : ℕ),
+      (Hstar.Observation.Completion.Reflection.Finite.fixedTest k).app
+          (Hstar.Observation.Completion.Generation.run z s n) =
+        Hstar.Observation.Completion.Shallow.Splits.probe k n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Finite.fixed_probe
+/--
+info: 'Hstar.Observation.Completion.Reflection.Finite.fixed_probe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Finite.fixed_probe
+/--
+info: @Hstar.Observation.Completion.Reflection.Finite.fixed_recognize : ∀ {z s k : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Shallow.Splits z s k →
+    ∀ (x : Hstar.Observation.Completion),
+      Hstar.Observation.Completion.Generation.select (Hstar.Observation.Completion.Generation.orbit z s)
+            ((Hstar.Observation.Completion.Reflection.Finite.fixedTest k).app x) =
+          Hstar.Observation.Completion.Generation.box.app x ↔
+        Hstar.Observation.Completion.Reflection.Data z s x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Finite.fixed_recognize
+/--
+info: 'Hstar.Observation.Completion.Reflection.Finite.fixed_recognize' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Finite.fixed_recognize
+/--
+info: Hstar.Observation.Completion.Reflection.Finite.value_fixed : ∀
+  (a : Hstar.Observation.Completion.Reflection.Finite.Alphabet),
+  Hstar.Observation.Completion.DataTerms.value a.fixedTerm =
+    Hstar.Observation.Completion.Reflection.Finite.fixedTest (Hstar.Observation.Completion.DataTerms.value a.k)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Finite.value_fixed
+/--
+info: 'Hstar.Observation.Completion.Reflection.Finite.value_fixed' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Finite.value_fixed
 
 /-! ## Hstar.Oracle.ReflectedCollection -/
 

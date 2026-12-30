@@ -98,3 +98,6 @@ lake build Hstar.Oracle.BoardRead
 lake env leanchecker Hstar.Oracle.BoardRead
 lake test
 ```
+
+[Space measurements](sequent-costs.md) compare four guard programs
+and count the additional rank facts for a family of projections.

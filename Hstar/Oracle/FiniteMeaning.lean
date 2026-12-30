@@ -87,14 +87,43 @@ theorem bound_at (g p : Q) (e : Completion) :
     Sat h (bound g p) e ↔ ∀ x, Sat h g x → Sat h p (pair x e) := by
   simp only [bound,all_at,arrow_at,pull_at,run_hd,hd_pair]
 
+theorem run_ci : run h (B).ci = box := by
+  change value (Term.c ▹ Term.identity) = box
+  rw [value_app]
+  rfl
+
+theorem direct_at (p : Q) (e : Completion) :
+    Sat h (someDirect a p) e ↔ ∃ x, Sat h p (pair x e) := by
+  rw [someDirect,neg_at,Sat,holds_step,not_forall]
+  apply exists_congr
+  intro x
+  rw [not_not,run_ap,show run h (B).unc = value unc from rfl,unc_at]
+  rfl
+
+theorem choice_at (e : Completion) :
+    (∃ x, Sat h (choiceTest a) (pair x e)) ↔ Data (value a.z) (value a.s) e := by
+  refine Iff.trans ?_ (Small.orbit_domain h.toSplits e)
+  rw [Small.domain,Small.exists_at]
+  apply exists_congr
+  intro x
+  rw [choiceTest,eq_at,Query.eq_at,run_dot,run_dot,run_hd,run_tl,run_code,value_choose,run_ci]
+
+theorem guardAt_iff (s : GuardStyle) (e : Completion) :
+    Sat h (guardAt a s) e ↔ Data (value a.z) (value a.s) e := by
+  cases s with
+  | fold =>
+    rw [guardAt,eq_at,run_code,value_comp,value_choose,value_compare,comp_apply,run_ci]
+    exact orbit_recognize h.toSplits e
+  | fixed =>
+    rw [guardAt,eq_at,run_code,value_comp,value_choose,value_fixed,comp_apply,run_ci]
+    exact fixed_recognize h.toSplits e
+  | witness =>
+    rw [guardAt,existsArg,neg_at,all_at,not_forall,← choice_at h]
+    exact exists_congr fun x => by rw [neg_at,not_not]
+  | direct => rw [guardAt,direct_at,choice_at]
+
 theorem guard_at (e : Completion) :
-    Sat h (guardCell a) e ↔ Data (value a.z) (value a.s) e := by
-  rw [guardCell,eq_at,run_code,value_comp,value_choose,value_compare,comp_apply]
-  have ci : run h (B).ci = box := by
-    change value (Term.c ▹ Term.identity) = box
-    rw [value_app]
-    rfl
-  rw [ci]
-  exact orbit_recognize h.toSplits e
+    Sat h (guardCell a) e ↔ Data (value a.z) (value a.s) e :=
+  guardAt_iff h a.style e
 
 end Hstar.Observation.Completion.Reflection.Finite

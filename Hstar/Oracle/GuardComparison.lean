@@ -40,22 +40,7 @@ theorem extensional_consistent (h : a.Valid) :
 open Spelling
 theorem existential_at (h : a.Valid) (e : Completion) :
     Sat h (Raw.cell a (Raw.existentialData a)) e ↔ Data (value a.z) (value a.s) e := by
-  let b := Sequent.basis (Program a)
-  change Sat h (Sequent.existsArg (Sequent.Cell.eq
-    (b.dot (code a a.choose) b.hd) (b.dot b.ci b.tl))) e ↔ _
-  rw [Sequent.existsArg,neg_at,all_at,not_forall]
-  refine Iff.trans ?_ (Small.orbit_domain h.toSplits e)
-  rw [Small.domain,Small.exists_at]
-  apply exists_congr
-  intro x
-  rw [neg_at,not_not,eq_at,Query.eq_at]
-  unfold b
-  rw [run_dot,run_dot,run_hd,run_tl,run_code,value_choose]
-  have ci : run h (Sequent.basis (Program a)).ci = box := by
-    change value (Term.c ▹ Term.identity) = box
-    rw [value_app]
-    rfl
-  rw [ci]
+  exact guardAt_iff h .witness e
 
 theorem guarded_iff (h : a.Valid) (e : Completion) :
     Sat h (Raw.cell a (Raw.existentialData a)) e ↔ Sat h (guardCell a) e :=

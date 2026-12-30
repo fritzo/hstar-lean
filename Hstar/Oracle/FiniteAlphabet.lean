@@ -19,10 +19,14 @@ local infixr:60 " ◆ " => Term.comp
 local notation "BOT" => embed (⊥ : Behavior)
 local notation "C" => embed (Algebra.denote Term.c)
 
+inductive GuardStyle where
+  | fold | fixed | witness | direct
+
 structure Alphabet where
   z : Term
   s : Term
   k : Term
+  style : GuardStyle := .fold
   extra : Term → Term → Prop := fun _ _ => False
 
 /-- Other equality rules may already have identified some programs. -/

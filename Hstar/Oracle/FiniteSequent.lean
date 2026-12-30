@@ -1,9 +1,10 @@
 module
 
 public import Hstar.Oracle.FiniteEquations
-public import Hstar.Oracle.DiagonalGuard
+public import Hstar.Oracle.RecursiveGuard
 public import Hstar.Oracle.SequentCalculus
 public import Hstar.Oracle.MergeLevels
+public import Hstar.Oracle.DiagonalGuard
 
 /-! # Ranked finite programs modulo explicit conversions
 -/
@@ -94,10 +95,23 @@ def recursion : Sequent.Recursion B where
     | _ u v w =>
       exact Quotient.inductionOn y fun t => (code_eq a _ _).mpr (.next u v w t)
 
-def guardCell : Sequent.Cell (Program a) :=
-  Sequent.Cell.eq (code a (a.choose ◆ a.compareTerm)) (B).ci
+def choiceTest : Sequent.Cell (Program a) :=
+  Sequent.Cell.eq ((B).dot (code a a.choose) (B).hd) ((B).dot (B).ci (B).tl)
 
-theorem guard_rank : (guardCell a).rank = 0 := rfl
+def someDirect (p : Sequent.Cell (Program a)) : Sequent.Cell (Program a) :=
+  Sequent.Cell.neg ⟨p.rank+1,(B).ap (B).unc p.body⟩
+
+def guardAt : GuardStyle → Sequent.Cell (Program a)
+  | .fold => Sequent.Cell.eq (code a (a.choose ◆ a.compareTerm)) (B).ci
+  | .fixed => Sequent.Cell.eq (code a (a.choose ◆ a.fixedTerm)) (B).ci
+  | .witness => Sequent.existsArg (choiceTest a)
+  | .direct => someDirect a (choiceTest a)
+
+def guardCell := guardAt a a.style
+
+theorem guard_rank : (guardAt a .fold).rank = 0 ∧ (guardAt a .fixed).rank = 0 ∧
+    (guardAt a .witness).rank = 4 ∧ (guardAt a .direct).rank = 2 :=
+  ⟨rfl,rfl,rfl,rfl⟩
 
 def Proves := Sequent.Derive (code a a.prev) (guardCell a)
 

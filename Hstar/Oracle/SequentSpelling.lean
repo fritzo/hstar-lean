@@ -107,7 +107,7 @@ theorem query_eq {Γ : Ctx} :
 
 theorem full {p : Pred Γ} (d : Power.Deriv .full p) :
     Board.Infer (code a (env (Raw.data a) Γ).key) (code a (query a (Raw.data a) p).key) := by
-  rw [Raw.key_eq,Raw.key_eq,env_eq,query_eq]
+  rw [Raw.key_eq,Raw.key_eq,env_eq,query_eq,Raw.data_eq]
   exact Board.full a d
 
 theorem meaning (h : a.Valid) (p : Pred Γ) {e : Completion} {ρ : Power.Env Γ}
@@ -115,7 +115,7 @@ theorem meaning (h : a.Valid) (p : Pred Γ) {e : Completion} {ρ : Power.Env Γ}
     Holds (query a (Raw.data a) p).rank
       (app (DataTerms.value (query a (Raw.data a) p).body) e) ↔ Power.eval ρ p := by
   change Finite.Sat h (Raw.cell a (query a (Raw.data a) p)) e ↔ _
-  rw [query_eq]
+  rw [query_eq,Raw.data_eq]
   exact Finite.exact_output h p he
 
 end Hstar.Observation.Completion.Reflection.Spelling
