@@ -69,3 +69,6 @@ lake build Hstar.Oracle.FiniteSpine
 lake env leanchecker Hstar.Oracle.FiniteSpine
 lake test
 ```
+
+The [binary presentation](binary-reflection.md) eliminates the
+external ranks from the inference rules.
