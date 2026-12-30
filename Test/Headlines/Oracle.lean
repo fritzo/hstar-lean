@@ -108,6 +108,7 @@ import Hstar.Oracle.EnumerationBasis
 import Hstar.Oracle.EquationReflection
 import Hstar.Oracle.ExclusionCollection
 import Hstar.Oracle.ExplicitMath
+import Hstar.Oracle.ExposedPoints
 import Hstar.Oracle.ExtensionalCodes
 import Hstar.Oracle.FiniteAdequacy
 import Hstar.Oracle.FiniteAlphabet
@@ -161,6 +162,7 @@ import Hstar.Oracle.GuardedDecoder
 import Hstar.Oracle.GuardedExport
 import Hstar.Oracle.GuardedFormation
 import Hstar.Oracle.GuardedGeneration
+import Hstar.Oracle.GuardedLayers
 import Hstar.Oracle.GuardedMatching
 import Hstar.Oracle.GuardedTranslation
 import Hstar.Oracle.HornArithmetic
@@ -194,6 +196,9 @@ import Hstar.Oracle.InvariantData
 import Hstar.Oracle.KernelBinder
 import Hstar.Oracle.KernelOrder
 import Hstar.Oracle.KernelPower
+import Hstar.Oracle.LayerEnumeration
+import Hstar.Oracle.LayerPolynomial
+import Hstar.Oracle.LayerTerms
 import Hstar.Oracle.Learning
 import Hstar.Oracle.LimitTest
 import Hstar.Oracle.LocalAdequacy
@@ -6505,6 +6510,40 @@ info: 'Hstar.Observation.Completion.igClass_induct' depends on axioms: [propext,
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.igClass_induct
 
+/-! ## Hstar.Oracle.ExposedPoints -/
+
+/--
+info: @Hstar.Observation.Completion.Generation.Layer.Marks.selects : ∀ {D : Set Hstar.Observation.Completion}
+  {e x p : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Generation.Layer.Marks D x p →
+    Hstar.Observation.Completion.Generation.Enumerates D e →
+      x ∈ D → Hstar.Observation.Completion.Generation.select e p = Hstar.Observation.Completion.Generation.box.app x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.Marks.selects
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.Marks.selects' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.Marks.selects
+/--
+info: @Hstar.Observation.Completion.Generation.Layer.RoundTrip.transfer : ∀ {D : Set Hstar.Observation.Completion}
+  {e x f k : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Generation.Layer.RoundTrip e f k →
+    Hstar.Observation.Completion.Generation.Enumerates D e →
+      x ∈ Hstar.Observation.Completion.Generation.Layer.exposed D →
+        f.app x ∈ Hstar.Observation.Completion.Generation.Layer.exposed (f.app '' D)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.RoundTrip.transfer
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.RoundTrip.transfer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.RoundTrip.transfer
+
 /-! ## Hstar.Oracle.ExtensionalCodes -/
 
 /--
@@ -9292,6 +9331,62 @@ info: 'Hstar.Observation.Completion.Generation.kernel_induction' depends on axio
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Generation.kernel_induction
 
+/-! ## Hstar.Oracle.GuardedLayers -/
+
+/--
+info: @Hstar.Observation.Completion.Generation.Layer.RoundTrip.repack : ∀
+  {F : Hstar.Observation.Completion.Generation.Layer.Family} {D : Set Hstar.Observation.Completion}
+  {e f k : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Generation.Layer.RoundTrip e f k →
+    Hstar.Observation.Completion.Generation.Layer.Generates F f D →
+      Hstar.Observation.Completion.Generation.Layer.Regular F →
+        Hstar.Observation.Completion.Generation.Enumerates (F D) e → ∀ x ∈ D, k.app x ∈ F D ∧ f.app (k.app x) = x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.RoundTrip.repack
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.RoundTrip.repack' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.RoundTrip.repack
+/--
+info: @Hstar.Observation.Completion.Generation.Layer.RoundTrip.selectable : ∀
+  {F : Hstar.Observation.Completion.Generation.Layer.Family} {D : Set Hstar.Observation.Completion}
+  {e f k : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Generation.Layer.RoundTrip e f k →
+    Hstar.Observation.Completion.Generation.Layer.Generates F f D →
+      Hstar.Observation.Completion.Generation.Layer.Regular F →
+        Hstar.Observation.Completion.Generation.Enumerates (F D) e →
+          Hstar.Observation.Completion.Generation.Selectable D
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.RoundTrip.selectable
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.RoundTrip.selectable' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.RoundTrip.selectable
+/--
+info: @Hstar.Observation.Completion.Generation.Layer.roundTrip_iff : ∀
+  {F : Hstar.Observation.Completion.Generation.Layer.Family} {D : Set Hstar.Observation.Completion}
+  {e f k : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Generation.Layer.Generates F f D →
+    Hstar.Observation.Completion.Generation.Layer.Regular F →
+      Hstar.Observation.Completion.Generation.Enumerates (F D) e →
+        (Hstar.Observation.Completion.Generation.Layer.RoundTrip e f k ↔ ∀ x ∈ F D, k.app (f.app x) = x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.roundTrip_iff
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.roundTrip_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.roundTrip_iff
+
 /-! ## Hstar.Oracle.GuardedMatching -/
 
 /--
@@ -11278,6 +11373,154 @@ info: 'Hstar.Observation.Completion.Kernel.universal' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Kernel.universal
+
+/-! ## Hstar.Oracle.LayerEnumeration -/
+
+/--
+info: @Hstar.Observation.Completion.Generation.Layer.certified : ∀ {F : Hstar.Observation.Completion.Generation.Layer.Family}
+  {u f k : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Generation.Layer.Presents F u →
+    Hstar.Observation.Completion.Generation.Layer.Regular F →
+      Hstar.Observation.Completion.Generation.Layer.RoundTrip
+          (Hstar.Observation.Completion.Generation.Layer.arguments u f) f k →
+        Hstar.Observation.Completion.Generation.Selectable (Hstar.Observation.Completion.Generation.Layer.carrier F f) ∧
+          Hstar.Observation.Completion.Guards (Hstar.Observation.Completion.Generation.Layer.carrier F f)
+            (Hstar.Observation.Completion.Generation.guard
+              (Hstar.Observation.Completion.Generation.Layer.enumerate u f))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.certified
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.certified
+/--
+info: @Hstar.Observation.Completion.Generation.Layer.enumerate_eq : ∀
+  {F : Hstar.Observation.Completion.Generation.Layer.Family} {D : Set Hstar.Observation.Completion}
+  {u f : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Generation.Layer.Presents F u →
+    Hstar.Observation.Completion.Generation.Layer.Generates F f D →
+      Hstar.Observation.Completion.Generation.Layer.enumerate u f = Hstar.Observation.Completion.Generation.boxes D
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.enumerate_eq
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.enumerate_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.enumerate_eq
+/--
+info: Hstar.Observation.Completion.Generation.Layer.value_enum : ∀ (u f : Hstar.Term),
+  Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Generation.Layer.enumTerm u f) =
+    Hstar.Observation.Completion.Generation.Layer.enumerate (Hstar.Observation.Completion.DataTerms.value u)
+      (Hstar.Observation.Completion.DataTerms.value f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.value_enum
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.value_enum' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.value_enum
+/--
+info: Hstar.Observation.Completion.Generation.Layer.value_test : ∀ (u f : Hstar.Term),
+  Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Generation.Layer.testTerm u f) =
+    Hstar.Observation.Completion.Generation.guard
+      (Hstar.Observation.Completion.Generation.Layer.arguments (Hstar.Observation.Completion.DataTerms.value u)
+        (Hstar.Observation.Completion.DataTerms.value f))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.value_test
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.value_test' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.value_test
+
+/-! ## Hstar.Oracle.LayerPolynomial -/
+
+/--
+info: @Hstar.Observation.Completion.Generation.Layer.Regular.compose : ∀
+  {F G : Hstar.Observation.Completion.Generation.Layer.Family},
+  Hstar.Observation.Completion.Generation.Layer.Regular F →
+    Hstar.Observation.Completion.Generation.Layer.Regular G →
+      Hstar.Observation.Completion.Generation.Layer.Regular (F ∘ G)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.Regular.compose
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.Regular.compose' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.Regular.compose
+/--
+info: @Hstar.Observation.Completion.Generation.Layer.Regular.product : ∀
+  {F G : Hstar.Observation.Completion.Generation.Layer.Family},
+  Hstar.Observation.Completion.Generation.Layer.Regular F →
+    Hstar.Observation.Completion.Generation.Layer.Regular G →
+      Hstar.Observation.Completion.Generation.Layer.Regular (Hstar.Observation.Completion.Generation.Layer.product F G)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.Regular.product
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.Regular.product' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.Regular.product
+/--
+info: @Hstar.Observation.Completion.Generation.Layer.Regular.sum : ∀
+  {F G : Hstar.Observation.Completion.Generation.Layer.Family},
+  Hstar.Observation.Completion.Generation.Layer.Regular F →
+    Hstar.Observation.Completion.Generation.Layer.Regular G →
+      Hstar.Observation.Completion.Generation.Layer.Regular (Hstar.Observation.Completion.Generation.Layer.sum F G)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.Regular.sum
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.Regular.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.Regular.sum
+
+/-! ## Hstar.Oracle.LayerTerms -/
+
+/--
+info: @Hstar.Observation.Completion.Generation.Layer.Presents.product : ∀
+  {F G : Hstar.Observation.Completion.Generation.Layer.Family} {a b : Hstar.Term},
+  Hstar.Observation.Completion.Generation.Layer.Presents F (Hstar.Observation.Completion.DataTerms.value a) →
+    Hstar.Observation.Completion.Generation.Layer.Presents G (Hstar.Observation.Completion.DataTerms.value b) →
+      Hstar.Observation.Completion.Generation.Layer.Presents (Hstar.Observation.Completion.Generation.Layer.product F G)
+        (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Generation.Layer.pairs a b))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.Presents.product
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.Presents.product' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.Presents.product
+/--
+info: @Hstar.Observation.Completion.Generation.Layer.Presents.sum : ∀
+  {F G : Hstar.Observation.Completion.Generation.Layer.Family} {a b : Hstar.Term},
+  Hstar.Observation.Completion.Generation.Layer.Presents F (Hstar.Observation.Completion.DataTerms.value a) →
+    Hstar.Observation.Completion.Generation.Layer.Presents G (Hstar.Observation.Completion.DataTerms.value b) →
+      Hstar.Observation.Completion.Generation.Layer.Presents (Hstar.Observation.Completion.Generation.Layer.sum F G)
+        (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Generation.Layer.alternatives a b))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.Presents.sum
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.Presents.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.Presents.sum
 
 /-! ## Hstar.Oracle.Learning -/
 
