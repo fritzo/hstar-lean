@@ -544,6 +544,10 @@ import Hstar.Oracle.UniversalRecursion
 import Hstar.Oracle.UpperBoxes
 import Hstar.Oracle.UpperPower
 import Hstar.Oracle.WellFounded
+import Hstar.Oracle.WordFix
+import Hstar.Oracle.WordFixComplete
+import Hstar.Oracle.WordFixInsert
+import Hstar.Oracle.WordFixModels
 import Hstar.Oracle.ZeroCut
 import Hstar.Oracle.ZeroFiber
 
@@ -28410,6 +28414,136 @@ info: 'Hstar.Observation.Completion.Reach.wellFoundedPart_transition' depends on
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reach.wellFoundedPart_transition
+
+/-! ## Hstar.Oracle.WordFix -/
+
+/--
+info: @Hstar.Observation.Completion.WordFix.Word.cofinal : ∀ {p u : Hstar.Observation.Completion},
+  (∀ (n : ℕ), ∃ m, n ≤ m ∧ p.app (u.iter m) = u.iter m) → Hstar.Observation.Completion.WordFix.Goal p u
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.WordFix.Word.cofinal
+/--
+info: 'Hstar.Observation.Completion.WordFix.Word.cofinal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.WordFix.Word.cofinal
+
+/-! ## Hstar.Oracle.WordFixComplete -/
+
+/--
+info: Hstar.Observation.Completion.WordFix.Word.exact : ∀ (a b : Hstar.Observation.Completion.WordFix.Word),
+  a.Forces b ↔ a.test b = true
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.WordFix.Word.exact
+/--
+info: 'Hstar.Observation.Completion.WordFix.Word.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.WordFix.Word.exact
+/--
+info: Hstar.Observation.Completion.WordFix.Word.exact_le : ∀ (a b : Hstar.Observation.Completion.WordFix.Word),
+  a.ForcesLe b ↔ a.testLe b = true
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.WordFix.Word.exact_le
+/--
+info: 'Hstar.Observation.Completion.WordFix.Word.exact_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.WordFix.Word.exact_le
+/--
+info: @Hstar.Observation.Completion.WordFix.Word.le_weak : ∀ {a b : Hstar.Observation.Completion.WordFix.Word},
+  a.ForcesLe b →
+    ∀ {p u : Hstar.Observation.Completion},
+      Hstar.Observation.Completion.WordFix.Strict p →
+        Hstar.Observation.Completion.WordFix.Word.run p u a ≤ Hstar.Observation.Completion.WordFix.Word.run p u b →
+          u.app (Hstar.Observation.Completion.embed ⊥) = Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.WordFix.Word.le_weak
+/--
+info: 'Hstar.Observation.Completion.WordFix.Word.le_weak' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.WordFix.Word.le_weak
+/--
+info: Hstar.Observation.Completion.WordFix.Word.shift_iff : ∀ (a b : Hstar.Observation.Completion.WordFix.Word),
+  (∀ (s u : Hstar.Observation.Completion),
+      s.comp s = s →
+        Hstar.Observation.Completion.WordFix.Word.run (Hstar.Observation.Completion.Orbit.shift s) u a =
+            Hstar.Observation.Completion.WordFix.Word.run (Hstar.Observation.Completion.Orbit.shift s) u b →
+          ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app u).comp s =
+            (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app u) ↔
+    a.test b = true
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.WordFix.Word.shift_iff
+/--
+info: 'Hstar.Observation.Completion.WordFix.Word.shift_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.WordFix.Word.shift_iff
+
+/-! ## Hstar.Oracle.WordFixInsert -/
+
+/--
+info: @Hstar.Observation.Completion.WordFix.insert : ∀ {p u : Hstar.Observation.Completion},
+  p.app (Hstar.Observation.Completion.embed ⊥) = Hstar.Observation.Completion.embed ⊥ →
+    p.comp (u.comp p) = u.comp p →
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app (u.comp p) =
+        (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app u
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.WordFix.insert
+/--
+info: 'Hstar.Observation.Completion.WordFix.insert' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.WordFix.insert
+/--
+info: @Hstar.Observation.Completion.WordFix.precompose : ∀ {u s : Hstar.Observation.Completion},
+  (Hstar.Observation.Completion.Orbit.shift s).comp (u.comp (Hstar.Observation.Completion.Orbit.shift s)) =
+      u.comp (Hstar.Observation.Completion.Orbit.shift s) →
+    ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app u).comp s =
+        (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app u ∧
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app
+          (u.comp (Hstar.Observation.Completion.Orbit.shift s)) =
+        (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app u
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.WordFix.precompose
+/--
+info: 'Hstar.Observation.Completion.WordFix.precompose' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.WordFix.precompose
+
+/-! ## Hstar.Oracle.WordFixModels -/
+
+/--
+info: Hstar.Observation.Completion.WordFix.extremal : ¬Hstar.Observation.Completion.WordFix.Goal
+    Hstar.Observation.Completion.WordFix.lowMap Hstar.Observation.Completion.WordFix.lower
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.WordFix.extremal
+/--
+info: 'Hstar.Observation.Completion.WordFix.extremal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.WordFix.extremal
+/--
+info: Hstar.Observation.Completion.WordFix.inflation : ¬Hstar.Observation.Completion.WordFix.Goal
+    Hstar.Observation.Completion.WordFix.highMap Hstar.Observation.Completion.WordFix.up
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.WordFix.inflation
+/--
+info: 'Hstar.Observation.Completion.WordFix.inflation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.WordFix.inflation
 
 /-! ## Hstar.Oracle.ZeroCut -/
 
