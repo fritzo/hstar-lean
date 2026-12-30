@@ -13,6 +13,10 @@ import Hstar.Oracle.AllNumLower
 import Hstar.Oracle.AllNumUpper
 import Hstar.Oracle.AnalyticPaths
 import Hstar.Oracle.ArrowData
+import Hstar.Oracle.AuditEquations
+import Hstar.Oracle.AuditFresh
+import Hstar.Oracle.AuditPrograms
+import Hstar.Oracle.AuditSpine
 import Hstar.Oracle.BinaryGeneration
 import Hstar.Oracle.Bind
 import Hstar.Oracle.BindStrength
@@ -1078,6 +1082,190 @@ info: 'Hstar.Observation.Completion.Shallow.Splits.transport' depends on axioms:
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Shallow.Splits.transport
+
+/-! ## Hstar.Oracle.AuditEquations -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Audit.base : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D],
+  Hstar.Observation.Completion.Reflection.Audit.Base D →
+    ∀ {x y : Hstar.Term},
+      Hstar.Observation.Completion.Reflection.Formal.Converts x y → Hstar.Algebra.denote x = Hstar.Algebra.denote y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.base
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.base' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.base
+/--
+info: @Hstar.Observation.Completion.Reflection.Audit.equations : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D]
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet},
+  Hstar.Observation.Completion.Reflection.Audit.Laws D a →
+    ∀ {x y : Hstar.Term},
+      Hstar.Observation.Completion.Reflection.Finite.Converts a x y → Hstar.Algebra.denote x = Hstar.Algebra.denote y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.equations
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.equations' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.equations
+
+/-! ## Hstar.Oracle.AuditFresh -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Audit.Equal.sound : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D],
+  Hstar.Observation.Completion.Reflection.Audit.Base D →
+    (∀ (z : D), Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.top) z = Hstar.Algebra.denote Hstar.Term.top) →
+      ∀ {x y : Hstar.Expr ℕ},
+        Hstar.Observation.Completion.Reflection.Audit.Equal x y →
+          ∀ (e : ℕ → D), Hstar.Algebra.eval e x = Hstar.Algebra.eval e y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.Equal.sound
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.Equal.sound' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.Equal.sound
+/--
+info: Hstar.Observation.Completion.Reflection.Audit.open_base : Hstar.Observation.Completion.Reflection.Audit.Base
+  Hstar.Observation.Completion.Reflection.Audit.Open
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.open_base
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.open_base' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.open_base
+/--
+info: Hstar.Observation.Completion.Reflection.Audit.open_top : ∀ (x : Hstar.Observation.Completion.Reflection.Audit.Open),
+  Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.top) x = Hstar.Algebra.denote Hstar.Term.top
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.open_top
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.open_top' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.open_top
+
+/-! ## Hstar.Oracle.AuditPrograms -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Audit.step_at : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D]
+  (k r f b p x : D),
+  Hstar.Algebra.app
+      (Hstar.Algebra.app
+        (Hstar.Algebra.app
+          (Hstar.Algebra.app
+            (Hstar.Algebra.app
+              (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Shallow.Splits.stepTerm) k) r)
+            f)
+          b)
+        p)
+      x =
+    Hstar.Algebra.app (Hstar.Algebra.app (Hstar.Algebra.app k x) (Hstar.Algebra.app f p))
+      (Hstar.Algebra.app
+        (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.b)
+          (Hstar.Algebra.app (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.c) b) p))
+        (Hstar.Algebra.app (Hstar.Algebra.app (Hstar.Algebra.app r f) b) p))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.step_at
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.step_at' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.step_at
+/--
+info: @Hstar.Observation.Completion.Reflection.Audit.unc_at : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D]
+  (f x y : D),
+  Hstar.Algebra.app
+      (Hstar.Algebra.app (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Finite.unc) f)
+        x)
+      y =
+    Hstar.Algebra.app f (Hstar.Algebra.app (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.pair) y) x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.unc_at
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.unc_at' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.unc_at
+/--
+info: @Hstar.Observation.Completion.Reflection.Audit.unfold_fixed : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D]
+  (f : D),
+  Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.leastFixedPoint) f =
+    Hstar.Algebra.app f (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.leastFixedPoint) f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.unfold_fixed
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.unfold_fixed' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.unfold_fixed
+
+/-! ## Hstar.Oracle.AuditSpine -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Audit.consistent : ∀ (x t : Hstar.Term),
+  have a := Hstar.Observation.Completion.Reflection.Audit.audited x t;
+  ¬Hstar.Observation.Completion.Reflection.Board.Plus
+      (Hstar.Observation.Completion.Reflection.Board.address a
+        Hstar.Observation.Completion.Reflection.Spelling.Raw.unit)
+      (Hstar.Observation.Completion.Reflection.Board.address a
+        Hstar.Observation.Completion.Reflection.Spelling.Raw.absurd)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.consistent
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.consistent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.consistent
+/--
+info: Hstar.Observation.Completion.Reflection.Audit.eliminate : ∀ (x t : Hstar.Term) {u v : Hstar.Term},
+  Hstar.Observation.Completion.Reflection.Finite.Converts (Hstar.Observation.Completion.Reflection.Finite.spine x t) u
+      v →
+    Hstar.Observation.Completion.Reflection.Audit.Equal (Hstar.Expr.const u) (Hstar.Expr.const v)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.eliminate
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.eliminate' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.eliminate
+/--
+info: Hstar.Observation.Completion.Reflection.Audit.exact_iff : ∀ (x t u v : Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Finite.Converts (Hstar.Observation.Completion.Reflection.Audit.audited x t) u
+      v ↔
+    Hstar.Observation.Completion.Reflection.Audit.Equal (Hstar.Expr.const u) (Hstar.Expr.const v)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.exact_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.exact_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.exact_iff
+/--
+info: Hstar.Observation.Completion.Reflection.Audit.valid : ∀ (x t : Hstar.Term),
+  (Hstar.Observation.Completion.Reflection.Audit.audited x t).Valid
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.valid
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.valid
 
 /-! ## Hstar.Oracle.BinaryGeneration -/
 
