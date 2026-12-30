@@ -786,6 +786,8 @@ import Hstar.Oracle.WorkPortfolio
 import Hstar.Oracle.WorkProductUnique
 import Hstar.Oracle.WorkRealize
 import Hstar.Oracle.WorkRename
+import Hstar.Oracle.WorkReplay
+import Hstar.Oracle.WorkReplayRequest
 import Hstar.Oracle.WorkRestrictedUnique
 import Hstar.Oracle.WorkSpelling
 import Hstar.Oracle.WorkSplice
@@ -38825,6 +38827,74 @@ info: 'Hstar.Observation.Completion.Reflection.Work.Alias.certified' depends on 
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.Alias.certified
+
+/-! ## Hstar.Oracle.WorkReplay -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Replay.Test.replay : ∀
+  (t : Hstar.Observation.Completion.Reflection.Work.Replay.Test),
+  Hstar.Observation.Completion.Reflection.Work.Proves t.system.rules t.goal
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Replay.Test.replay
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Replay.Test.replay' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Replay.Test.replay
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Replay.Test.sound : ∀
+  (t : Hstar.Observation.Completion.Reflection.Work.Replay.Test), t.goal.True
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Replay.Test.sound
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Replay.Test.sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Replay.Test.sound
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Replay.derive : ∀
+  {known : List Hstar.Observation.Completion.Reflection.Work.Claim}
+  {trace : List Hstar.Observation.Completion.Reflection.Work.Replay.Step}
+  {goal : Hstar.Observation.Completion.Reflection.Work.Claim} {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Replay.Ready known trace goal →
+    (Hstar.Observation.Completion.Reflection.Work.Replay.useRows trace).rules ⊆ s →
+      (∀ p ∈ known, Hstar.Observation.Completion.Reflection.Work.Proves s p) →
+        Hstar.Observation.Completion.Reflection.Work.Proves s goal
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Replay.derive
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Replay.derive' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Replay.derive
+
+/-! ## Hstar.Oracle.WorkReplayRequest -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Replay.sameRequest : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Alias.background ⊆ s →
+    (Hstar.Observation.Completion.Reflection.Work.Proves s
+        Hstar.Observation.Completion.Reflection.Work.Replay.named.goal ↔
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+        Hstar.Observation.Completion.Reflection.Work.Replay.expanded.goal)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Replay.sameRequest
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Replay.sameRequest' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Replay.sameRequest
 
 /-! ## Hstar.Oracle.WorkRestrictedUnique -/
 
