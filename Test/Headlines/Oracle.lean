@@ -295,6 +295,7 @@ import Hstar.Oracle.ScottGame
 import Hstar.Oracle.ScottProjection
 import Hstar.Oracle.ScottRules
 import Hstar.Oracle.ScottSyntax
+import Hstar.Oracle.SearchEquations
 import Hstar.Oracle.SelectableTrees
 import Hstar.Oracle.Selection
 import Hstar.Oracle.SelectorGuard
@@ -17070,6 +17071,50 @@ info: 'Hstar.ScottTree.execute' depends on axioms: [propext, Classical.choice, Q
 -/
 #guard_msgs in
 #print axioms Hstar.ScottTree.execute
+
+/-! ## Hstar.Oracle.SearchEquations -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Experiment.consistent : ¬Hstar.Observation.Completion.Reflection.Finite.Proves
+    Hstar.Observation.Completion.Reflection.Experiment.alphabet
+    (Hstar.Observation.Completion.Reflection.Sequent.trivialQ
+      (Hstar.Observation.Completion.Reflection.Finite.Program
+        Hstar.Observation.Completion.Reflection.Experiment.alphabet))
+    (Hstar.Observation.Completion.Reflection.Sequent.absurdQ
+      (Hstar.Observation.Completion.Reflection.Finite.Program
+        Hstar.Observation.Completion.Reflection.Experiment.alphabet))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Experiment.consistent
+/--
+info: 'Hstar.Observation.Completion.Reflection.Experiment.consistent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Experiment.consistent
+/--
+info: @Hstar.Observation.Completion.Reflection.Experiment.sound : ∀ {x y : Hstar.Term},
+  Hstar.Observation.Completion.Reflection.Experiment.Extra x y →
+    Hstar.Observation.Completion.DataTerms.value x = Hstar.Observation.Completion.DataTerms.value y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Experiment.sound
+/--
+info: 'Hstar.Observation.Completion.Reflection.Experiment.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Experiment.sound
+/--
+info: Hstar.Observation.Completion.Reflection.Experiment.valid : Hstar.Observation.Completion.Reflection.Experiment.alphabet.Valid
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Experiment.valid
+/--
+info: 'Hstar.Observation.Completion.Reflection.Experiment.valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Experiment.valid
 
 /-! ## Hstar.Oracle.SelectableTrees -/
 
