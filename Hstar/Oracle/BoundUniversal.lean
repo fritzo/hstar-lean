@@ -59,16 +59,31 @@ theorem bounds {k : Clause Unit} (i : k ∈ rules) :
 theorem same {l : Label} (e : l ≠ .pull) :
     rule l = Universal.rule l := by cases l <;> first | rfl | exact (e rfl).elim
 
-variable (b : Computes (tags a)) (d : Closed rules h)
+def seeds := [rule .identity,rule .meet,rule .pull]
+
+theorem seeds_of (f : Label → Clause Unit)
+    (i : f .identity = rule .identity) (j : f .meet = rule .meet) (k : f .pull = rule .pull)
+    (d : Closed (labels.map f) h) : Closed seeds h := by
+  intro x m
+  simp only [seeds,List.mem_cons,List.not_mem_nil,or_false] at m
+  rcases m with rfl | rfl | rfl
+  · rw [← i]
+    exact d _ (List.mem_map_of_mem (Raw.listed .identity))
+  · rw [← j]
+    exact d _ (List.mem_map_of_mem (Raw.listed .meet))
+  rw [← k]
+  exact d _ (List.mem_map_of_mem (Raw.listed .pull))
+
+variable (b : Computes (tags a)) (d : Closed seeds h)
 include d
 
 theorem start : Known h I :=
-  d _ (List.mem_map_of_mem (Raw.listed .identity)) (Raw.assign []) trivial
+  d _ (List.Mem.head _) (Raw.assign []) trivial
 
 theorem extend {p q x y : U} (i : r p q) (j : Known h x) (k : Known h y) :
     r (comp p (fork (a := tags a) x y)) (comp q (fork (a := tags a) x y)) :=
-  d _ (List.mem_map_of_mem (Raw.listed .pull)) (Raw.assign [p,q,x,y]) ⟨i,
-    d _ (List.mem_map_of_mem (Raw.listed .meet)) (Raw.assign [truth,eqn x x,eqn y y]) ⟨j,k⟩⟩
+  d _ (.tail _ (.tail _ (.head _))) (Raw.assign [p,q,x,y]) ⟨i,
+    d _ (.tail _ (.head _)) (Raw.assign [truth,eqn x x,eqn y y]) ⟨j,k⟩⟩
 
 theorem combine {x y : U} (j : Known h x) (k : Known h y) :
     Known h (fork (a := tags a) x y) := by
@@ -98,7 +113,7 @@ theorem closed_iff (b : Computes (tags a)) : Closed rules h ↔ Closed Universal
     obtain ⟨l,t,rfl⟩ := List.mem_map.mp e
     by_cases m : l = .pull
     · subst l
-      exact fun j => pullback b i (p := ρ 0) (q := ρ 1) j (ρ 2)
+      exact fun j => pullback b (seeds_of rule rfl rfl rfl i) (p := ρ 0) (q := ρ 1) j (ρ 2)
     rw [← same m]
     exact i _ (List.mem_map_of_mem t) _
   intro i k e ρ
