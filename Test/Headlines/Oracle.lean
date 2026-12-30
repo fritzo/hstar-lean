@@ -361,9 +361,12 @@ import Hstar.Oracle.RuleInduction
 import Hstar.Oracle.RuleProjection
 import Hstar.Oracle.RuleStrategy
 import Hstar.Oracle.Sampling
+import Hstar.Oracle.SamplingAxes
 import Hstar.Oracle.SamplingCertificate
 import Hstar.Oracle.SamplingHull
 import Hstar.Oracle.SamplingMask
+import Hstar.Oracle.SamplingNucleus
+import Hstar.Oracle.SamplingOutput
 import Hstar.Oracle.SamplingPacking
 import Hstar.Oracle.SamplingPeel
 import Hstar.Oracle.SamplingProjection
@@ -19876,6 +19879,87 @@ info: 'Hstar.Observation.Completion.Samples.Exact.compare' depends on axioms: [p
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Samples.Exact.compare
 
+/-! ## Hstar.Oracle.SamplingAxes -/
+
+/--
+info: @Hstar.Observation.Completion.Samples.Deflation.both : ∀ {p : Hstar.Observation.Completion},
+  p ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+    Hstar.Observation.Completion.Samples.Restriction p →
+      Hstar.Observation.Completion.Samples.Deflation.retain p = p →
+        p = Hstar.Observation.Completion.embed ⊥ ∨
+          p = Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.Deflation.both
+/--
+info: 'Hstar.Observation.Completion.Samples.Deflation.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.Deflation.both
+/--
+info: @Hstar.Observation.Completion.Samples.Deflation.hull_retain : ∀ {p : Hstar.Observation.Completion},
+  p ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+    p ≠ Hstar.Observation.Completion.embed ⊥ →
+      Hstar.Observation.Completion.Samples.Deflation.hull.app
+          (Hstar.Observation.Completion.Samples.Deflation.retain p) =
+        Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.Deflation.hull_retain
+/--
+info: 'Hstar.Observation.Completion.Samples.Deflation.hull_retain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.Deflation.hull_retain
+/--
+info: @Hstar.Observation.Completion.Samples.Deflation.rectangle_comp : ∀ {p q : Hstar.Observation.Completion},
+  p ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+    q ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+      Hstar.Observation.Completion.Samples.Deflation.rectangle (p.comp q) =
+        (Hstar.Observation.Completion.Samples.Deflation.rectangle p).comp
+          (Hstar.Observation.Completion.Samples.Deflation.rectangle q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.Deflation.rectangle_comp
+/--
+info: 'Hstar.Observation.Completion.Samples.Deflation.rectangle_comp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.Deflation.rectangle_comp
+/--
+info: @Hstar.Observation.Completion.Samples.Deflation.rectangle_fixed : ∀ {p : Hstar.Observation.Completion},
+  p ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+    Hstar.Observation.Completion.Samples.Deflation.rectangle
+        (Hstar.Observation.Completion.Samples.Deflation.rectangle p) =
+      Hstar.Observation.Completion.Samples.Deflation.rectangle p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.Deflation.rectangle_fixed
+/--
+info: 'Hstar.Observation.Completion.Samples.Deflation.rectangle_fixed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.Deflation.rectangle_fixed
+/--
+info: @Hstar.Observation.Completion.Samples.Deflation.retain_hull : ∀ {p : Hstar.Observation.Completion},
+  p ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+    p ≠ Hstar.Observation.Completion.embed ⊥ →
+      Hstar.Observation.Completion.Samples.Deflation.retain
+          (Hstar.Observation.Completion.Samples.Deflation.hull.app p) =
+        Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.Deflation.retain_hull
+/--
+info: 'Hstar.Observation.Completion.Samples.Deflation.retain_hull' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.Deflation.retain_hull
+
 /-! ## Hstar.Oracle.SamplingCertificate -/
 
 /--
@@ -19947,6 +20031,19 @@ info: 'Hstar.Observation.Completion.Samples.Deflation.hull_exact' depends on axi
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Samples.Deflation.hull_exact
+/--
+info: @Hstar.Observation.Completion.Samples.Deflation.image : ∀ {p : Hstar.Observation.Completion},
+  p ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+    Hstar.Observation.Completion.Samples.Deflation.hull.app p =
+      ⨆ v, Hstar.Observation.Completion.Samples.Deflation.input p v
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.Deflation.image
+/--
+info: 'Hstar.Observation.Completion.Samples.Deflation.image' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.Deflation.image
 /--
 info: @Hstar.Observation.Completion.Samples.Deflation.least : ∀ {p q : Hstar.Observation.Completion},
   q ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
@@ -20022,6 +20119,114 @@ info: 'Hstar.Observation.Completion.Samples.join_identity' depends on axioms: [p
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Samples.join_identity
+
+/-! ## Hstar.Oracle.SamplingNucleus -/
+
+/--
+info: @Hstar.Observation.Completion.Samples.Deflation.hull_comp : ∀ {p q : Hstar.Observation.Completion},
+  p ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+    q ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+      Hstar.Observation.Completion.Samples.Deflation.hull.app (p.comp q) =
+        (Hstar.Observation.Completion.Samples.Deflation.hull.app p).comp
+          (Hstar.Observation.Completion.Samples.Deflation.hull.app q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.Deflation.hull_comp
+/--
+info: 'Hstar.Observation.Completion.Samples.Deflation.hull_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.Deflation.hull_comp
+/--
+info: Hstar.Observation.Completion.Samples.Deflation.hull_sup : ∀ (p q : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Samples.Deflation.hull.app (p ⊔ q) =
+    Hstar.Observation.Completion.Samples.Deflation.hull.app p ⊔
+      Hstar.Observation.Completion.Samples.Deflation.hull.app q
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.Deflation.hull_sup
+/--
+info: 'Hstar.Observation.Completion.Samples.Deflation.hull_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.Deflation.hull_sup
+/--
+info: @Hstar.Observation.Completion.Samples.Deflation.restrictions_comp : ∀ {p q : Hstar.Observation.Completion},
+  p ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+    q ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+      Hstar.Observation.Completion.Samples.Restriction p →
+        Hstar.Observation.Completion.Samples.Restriction q → Hstar.Observation.Completion.Samples.Restriction (p.comp q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.Deflation.restrictions_comp
+/--
+info: 'Hstar.Observation.Completion.Samples.Deflation.restrictions_comp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.Deflation.restrictions_comp
+/--
+info: @Hstar.Observation.Completion.Samples.Deflation.restrictions_sup : ∀ {p q : Hstar.Observation.Completion},
+  p ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+    q ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+      Hstar.Observation.Completion.Samples.Restriction p →
+        Hstar.Observation.Completion.Samples.Restriction q → Hstar.Observation.Completion.Samples.Restriction (p ⊔ q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.Deflation.restrictions_sup
+/--
+info: 'Hstar.Observation.Completion.Samples.Deflation.restrictions_sup' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.Deflation.restrictions_sup
+
+/-! ## Hstar.Oracle.SamplingOutput -/
+
+/--
+info: @Hstar.Observation.Completion.Samples.Deflation.retain_comp : ∀ {p q : Hstar.Observation.Completion},
+  p ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+    q ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+      Hstar.Observation.Completion.Samples.Deflation.retain (p.comp q) =
+        (Hstar.Observation.Completion.Samples.Deflation.retain p).comp
+          (Hstar.Observation.Completion.Samples.Deflation.retain q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.Deflation.retain_comp
+/--
+info: 'Hstar.Observation.Completion.Samples.Deflation.retain_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.Deflation.retain_comp
+/--
+info: @Hstar.Observation.Completion.Samples.Deflation.retain_le_iff : ∀ {p q : Hstar.Observation.Completion},
+  p ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+    (p ≤ (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b)).app q ↔
+      Hstar.Observation.Completion.Samples.Deflation.out p ≤ q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.Deflation.retain_le_iff
+/--
+info: 'Hstar.Observation.Completion.Samples.Deflation.retain_le_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.Deflation.retain_le_iff
+/--
+info: Hstar.Observation.Completion.Samples.Deflation.retain_sup : ∀ (p q : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Samples.Deflation.retain (p ⊔ q) =
+    Hstar.Observation.Completion.Samples.Deflation.retain p ⊔ Hstar.Observation.Completion.Samples.Deflation.retain q
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.Deflation.retain_sup
+/--
+info: 'Hstar.Observation.Completion.Samples.Deflation.retain_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.Deflation.retain_sup
 
 /-! ## Hstar.Oracle.SamplingPacking -/
 

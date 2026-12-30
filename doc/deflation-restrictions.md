@@ -4,6 +4,8 @@ A single comparison with `B K` characterizes pointwise restrictions
 below identity. One finite program builds the least such restriction
 above any program below identity. Both claims hold in the completion,
 including programs without finite representatives.
+The [input and output laws](deflation-axes.md) show how this construction
+interacts with joins, composition and Boolean tests.
 
 Write `I x = x`, `B f g x = f (g x)`, `K x y = x`, `C f x y = f y x`
 and `W f x = f x x`. Juxtaposition is application, `∘` is composition,

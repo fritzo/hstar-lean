@@ -51,6 +51,37 @@ theorem fixed (d : p ≤ I) : app hull p = p ↔ Restriction p := by
   refine ⟨fun h => h ▸ restrict d,fun u => ?_⟩
   exact le_antisymm ((least d u).mpr le_rfl) (le_closure step p)
 
+def Arrows (p : Completion) :=
+  {v : EtaProjection × EtaProjection // v.2.topFlag = true ∧ piece (.arrow v.1 v.2) ≤ p}
+
+def input (p : Completion) (v : Arrows p) := sample v.val.1
+
+theorem covers (d : p ≤ I) (a b : EtaProjection)
+    (e : b.topFlag = true) (u : piece (.arrow a b) ≤ p) : sample a ≤ app hull p :=
+  expose ((peel_iff (inside d)).mpr (restrict d)) a b e (u.trans (le_closure step p))
+
+theorem image (d : p ≤ I) : app hull p = ⨆ v, input p v := by
+  have m : ∀ a, peel (sample a) = sample a := by
+    intro a
+    apply ext_app
+    intro f
+    apply ext_app
+    intro x
+    rw [peel_at,atSample,pad_at,k_apply,atSample]
+  apply le_antisymm
+  · apply closure_le
+    · exact below d fun a b e w => le_iSup (input p) ⟨(a,b),e,w⟩
+    rw [step_at]
+    apply le_of_app_le
+    intro f
+    apply le_of_app_le
+    intro x
+    simp only [peel_at,iSup_app_left]
+    apply iSup_mono
+    intro v
+    rw [← peel_at,show peel (input p v) = input p v from m _]
+  exact iSup_le fun v => covers d _ _ v.property.1 v.property.2
+
 theorem order (d : p ≤ I) (f g : Completion) :
     app (app hull p) f ≤ app (app hull p) g ↔
       ∀ a (b : EtaProjection), b.topFlag = true → piece (.arrow a b) ≤ p →
@@ -60,42 +91,18 @@ theorem order (d : p ≤ I) (f g : Completion) :
     apply le_of_app_le
     intro x
     rw [comp_apply,comp_apply]
-    have v : peel (app hull p) ≤ app hull p := (peel_iff (inside d)).mpr (restrict d)
-    exact Reads.atPoint (read (inside d) (expose v a b hb (u.trans (le_closure step p))) x) h
+    exact Reads.atPoint (read (inside d) (covers d a b hb u) x) h
   intro h
-  let D := {v : EtaProjection × EtaProjection // v.2.topFlag = true ∧ piece (.arrow v.1 v.2) ≤ p}
-  let t (v : D) := sample v.val.1
-  have m : ∀ a, peel (sample a) = sample a := by
-    intro a
-    apply ext_app
-    intro f
-    apply ext_app
-    intro x
-    rw [peel_at,atSample,pad_at,k_apply,atSample]
-  have bound : app hull p ≤ ⨆ v : D, t v := by
-    apply closure_le
-    · exact below d fun a b e w => le_iSup t ⟨(a,b),e,w⟩
-    rw [step_at]
-    apply le_of_app_le
-    intro f
-    apply le_of_app_le
-    intro x
-    simp only [peel_at,iSup_app_left]
-    apply iSup_mono
-    intro v
-    rw [← peel_at,show peel (t v) = t v from m _]
   apply le_of_app_le
   intro x
-  refine (app_mono (app_mono bound le_rfl) le_rfl).trans ?_
-  rw [iSup_app_left,iSup_app_left]
+  conv_lhs => rw [image d,iSup_app_left,iSup_app_left]
   apply iSup_le
   intro v
   obtain ⟨⟨a,b⟩,hb,u⟩ := v
   change app (app (sample a) f) x ≤ _
   have k := app_mono (h a b hb u) (le_refl x)
   rw [comp_apply,comp_apply,← atSample,← atSample] at k
-  have r := (peel_iff (inside d)).mpr (restrict d)
-  exact k.trans (app_mono (app_mono (expose r a b hb (u.trans (le_closure step p))) le_rfl) le_rfl)
+  exact k.trans (app_mono (app_mono (covers d a b hb u) le_rfl) le_rfl)
 
 local infixl:70 " ▹ " => Term.app
 local infixr:60 " ◆ " => Term.comp
