@@ -5,6 +5,7 @@ public import Hstar.Oracle.WorkCoverLogic
 public import Hstar.Oracle.WorkCoverSpec
 public import Hstar.Oracle.WorkValid
 public import Hstar.Oracle.WorkNegative
+public import Hstar.Oracle.WorkOuterRules
 public import Hstar.Oracle.WorkTransitiveRules
 public import Hstar.Oracle.WorkUniqueLogic
 public import Hstar.Oracle.WorkFusionRules
@@ -40,6 +41,9 @@ def assemble : List Block → Block
 end Block
 namespace Menu
 
+def outer : Block := ⟨Outer.tests,Outer.tests_ok⟩
+def exports : Block := ⟨Outer.exports,Outer.exports_ok⟩
+def outputs : Block := ⟨Outer.outputs,Outer.outputs_ok⟩
 def factor : Block := ⟨Cover.factor,Cover.factor_admissible.certified⟩
 def collect : Block := ⟨Cover.collect,Cover.collect_ok⟩
 def witnesses : Block := ⟨Cover.logic,Cover.logic_ok⟩

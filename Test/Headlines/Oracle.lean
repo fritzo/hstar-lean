@@ -787,6 +787,9 @@ import Hstar.Oracle.WorkMaskRules
 import Hstar.Oracle.WorkNames
 import Hstar.Oracle.WorkNegative
 import Hstar.Oracle.WorkOrbit
+import Hstar.Oracle.WorkOuter
+import Hstar.Oracle.WorkOuterRules
+import Hstar.Oracle.WorkOuterTest
 import Hstar.Oracle.WorkPortfolio
 import Hstar.Oracle.WorkProductUnique
 import Hstar.Oracle.WorkRealize
@@ -38844,6 +38847,151 @@ info: 'Hstar.Observation.Completion.Reflection.Work.orbit_admissible' depends on
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.orbit_admissible
+
+/-! ## Hstar.Oracle.WorkOuter -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Outer.paired_iff : ∀ {p : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Reflection.Flat.Form p →
+    ∀ (e : Hstar.Observation.Completion),
+      Hstar.Observation.Completion.Reflection.Work.Outer.Paired p ↔
+        (p.app e).app (Hstar.Observation.Completion.embed ⊥) = Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Outer.paired_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Outer.paired_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Outer.paired_iff
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Outer.proper : ∀ {a : Hstar.Observation.Completion} {P : Prop},
+  Hstar.Observation.Completion.Reflection.Flat.Decodes a P → a ≠ Hstar.Observation.Completion.embed TOP
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Outer.proper
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Outer.proper' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Outer.proper
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Outer.solved : ∀ {p : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Reflection.Flat.Form p →
+    ∀ (e : Hstar.Observation.Completion),
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app (p.app e) =
+        (p.app e).app (Hstar.Observation.Completion.embed ⊥)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Outer.solved
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Outer.solved' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Outer.solved
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Outer.uniform : ∀ {p : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Reflection.Flat.Form p →
+    Hstar.Observation.Completion.Reflection.Work.Outer.Paired p ∨
+      Hstar.Observation.Completion.Reflection.Work.Outer.Constant p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Outer.uniform
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Outer.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Outer.uniform
+
+/-! ## Hstar.Oracle.WorkOuterRules -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Outer.exports_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Outer.exports
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Outer.exports_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Outer.exports_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Outer.exports_ok
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Outer.outputs_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Outer.outputs
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Outer.outputs_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Outer.outputs_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Outer.outputs_ok
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Outer.tests_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Outer.tests
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Outer.tests_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Outer.tests_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Outer.tests_ok
+
+/-! ## Hstar.Oracle.WorkOuterTest -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Outer.introduce : ∀ {p : Hstar.Term},
+  (Hstar.Observation.Completion.Reflection.Work.truth p).True →
+    Hstar.Observation.Completion.Reflection.Work.Outer.Paired (Hstar.Observation.Completion.DataTerms.value p) →
+      (Hstar.Observation.Completion.Reflection.Work.proves p).True
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Outer.introduce
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Outer.introduce' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Outer.introduce
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Outer.recover : ∀ {p : Hstar.Term},
+  Hstar.Observation.Completion.Reflection.Work.Outer.Paired (Hstar.Observation.Completion.DataTerms.value p) →
+    Hstar.Observation.Completion.DataTerms.value
+        (Hstar.Observation.Completion.Reflection.Formal.push (Hstar.Observation.Completion.Reflection.Work.lhs p)
+          (Hstar.Observation.Completion.Reflection.Work.rhs p)) =
+      Hstar.Observation.Completion.DataTerms.value p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Outer.recover
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Outer.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Outer.recover
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Outer.unique : ∀ {p : Hstar.Term},
+  (Hstar.Observation.Completion.Reflection.Work.formed p).True →
+    ∀ (x : Hstar.Term),
+      (Hstar.Observation.Completion.Reflection.Work.Claim.yes Hstar.Observation.Completion.Reflection.Work.Tag.unique
+            (p.app x)).True ↔
+        ¬Hstar.Observation.Completion.Reflection.Work.Outer.Paired (Hstar.Observation.Completion.DataTerms.value p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Outer.unique
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Outer.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Outer.unique
 
 /-! ## Hstar.Oracle.WorkPortfolio -/
 
