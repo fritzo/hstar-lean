@@ -299,6 +299,7 @@ import Hstar.Oracle.ScottProjection
 import Hstar.Oracle.ScottRules
 import Hstar.Oracle.ScottSyntax
 import Hstar.Oracle.SearchEquations
+import Hstar.Oracle.SeededJoin
 import Hstar.Oracle.SelectableTrees
 import Hstar.Oracle.Selection
 import Hstar.Oracle.SelectorGuard
@@ -360,7 +361,9 @@ import Hstar.Oracle.UnarySpecialize
 import Hstar.Oracle.UnaryTables
 import Hstar.Oracle.UnaryZeros
 import Hstar.Oracle.UniqueFix
+import Hstar.Oracle.UniqueLimits
 import Hstar.Oracle.UniqueProjection
+import Hstar.Oracle.UniqueSeed
 import Hstar.Oracle.WellFounded
 import Hstar.Oracle.ZeroCut
 import Hstar.Oracle.ZeroFiber
@@ -17274,6 +17277,49 @@ info: 'Hstar.Observation.Completion.Reflection.Experiment.valid' depends on axio
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Experiment.valid
 
+/-! ## Hstar.Oracle.SeededJoin -/
+
+/--
+info: @Hstar.Observation.Completion.Seeded.iff_eliminate : ∀ {f : Hstar.Observation.Completion},
+  f.Seeded ↔
+    ∀ (g : Hstar.Observation.Completion),
+      (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app f).comp g).UniqueFix →
+        (f ⊔ g).UniqueFix
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Seeded.iff_eliminate
+/--
+info: 'Hstar.Observation.Completion.Seeded.iff_eliminate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Seeded.iff_eliminate
+/--
+info: @Hstar.Observation.Completion.Seeded.join : ∀ {f g : Hstar.Observation.Completion},
+  f.Seeded →
+    g.Seeded →
+      (∀ (x y : Hstar.Observation.Completion), f.app (x ⊔ y) = f.app x ⊔ f.app y) →
+        f.comp g ≤ g.comp ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app (f ⊔ g)) →
+          (f ⊔ g).Seeded
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Seeded.join
+/--
+info: 'Hstar.Observation.Completion.Seeded.join' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Seeded.join
+/--
+info: @Hstar.Observation.Completion.Seeded.rotate : ∀ {f g : Hstar.Observation.Completion},
+  (f.comp g).Seeded → (∀ (x y : Hstar.Observation.Completion), f.app (x ⊔ y) = f.app x ⊔ f.app y) → (g.comp f).Seeded
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Seeded.rotate
+/--
+info: 'Hstar.Observation.Completion.Seeded.rotate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Seeded.rotate
+
 /-! ## Hstar.Oracle.SelectableTrees -/
 
 /--
@@ -20775,6 +20821,47 @@ info: 'Hstar.Observation.Completion.UniqueFix.square' depends on axioms: [propex
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.UniqueFix.square
 
+/-! ## Hstar.Oracle.UniqueLimits -/
+
+/--
+info: Hstar.Observation.Completion.Seeded.counterexample : ∃ f g,
+  f.UniqueFix ∧ ¬f.Seeded ∧ g.UniqueFix ∧ f.comp g ≤ g.comp f ∧ ¬(f ⊔ g).UniqueFix
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Seeded.counterexample
+/--
+info: 'Hstar.Observation.Completion.Seeded.counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Seeded.counterexample
+/--
+info: Hstar.Observation.Completion.Seeded.reset_square : (Hstar.Observation.Completion.DataTerms.value
+        Hstar.Observation.Completion.Seeded.reset).comp
+    (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Seeded.reset) =
+  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app
+    ((Hstar.Observation.Completion.embed ⊥).pair (Hstar.Observation.Completion.embed ⊥))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Seeded.reset_square
+/--
+info: 'Hstar.Observation.Completion.Seeded.reset_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Seeded.reset_square
+/--
+info: @Hstar.Observation.Completion.UniqueFix.strict : ∀ {f : Hstar.Observation.Completion},
+  f.UniqueFix →
+    f.app (Hstar.Observation.Completion.embed ⊥) = Hstar.Observation.Completion.embed ⊥ →
+      f = Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.UniqueFix.strict
+/--
+info: 'Hstar.Observation.Completion.UniqueFix.strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.UniqueFix.strict
+
 /-! ## Hstar.Oracle.UniqueProjection -/
 
 /--
@@ -20827,6 +20914,83 @@ info: 'Hstar.Observation.Completion.UniqueFix.interval' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.UniqueFix.interval
+
+/-! ## Hstar.Oracle.UniqueSeed -/
+
+/--
+info: @Hstar.Observation.Completion.Seeded.commute : ∀ {f g : Hstar.Observation.Completion},
+  f.Seeded → g.UniqueFix → f.comp g ≤ g.comp f → (f ⊔ g).UniqueFix
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Seeded.commute
+/--
+info: 'Hstar.Observation.Completion.Seeded.commute' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Seeded.commute
+/--
+info: @Hstar.Observation.Completion.Seeded.eliminate : ∀ {f g : Hstar.Observation.Completion},
+  f.Seeded →
+    ((f ⊔ g).UniqueFix ↔
+      (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app f).comp g).UniqueFix)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Seeded.eliminate
+/--
+info: 'Hstar.Observation.Completion.Seeded.eliminate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Seeded.eliminate
+/--
+info: @Hstar.Observation.Completion.Seeded.iff_unique : ∀ {f : Hstar.Observation.Completion},
+  f.Seeded ↔
+    ∀ (a : Hstar.Observation.Completion),
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app a ⊔ f).UniqueFix
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Seeded.iff_unique
+/--
+info: 'Hstar.Observation.Completion.Seeded.iff_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Seeded.iff_unique
+/--
+info: @Hstar.Observation.Completion.Seeded.quasi : ∀ {f g : Hstar.Observation.Completion},
+  f.Seeded →
+    g.UniqueFix →
+      f.comp g ≤ g.comp ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app (f ⊔ g)) →
+        (f ⊔ g).UniqueFix
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Seeded.quasi
+/--
+info: 'Hstar.Observation.Completion.Seeded.quasi' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Seeded.quasi
+/--
+info: @Hstar.Observation.Completion.UniqueFix.compose : ∀ {f g : Hstar.Observation.Completion},
+  f.UniqueFix → g.comp f = f.comp g → (f.comp g).UniqueFix
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.UniqueFix.compose
+/--
+info: 'Hstar.Observation.Completion.UniqueFix.compose' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.UniqueFix.compose
+/--
+info: @Hstar.Observation.Completion.UniqueFix.nest : ∀ {f g : Hstar.Observation.Completion},
+  (f ⊔ g).UniqueFix →
+    (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app f).comp g).UniqueFix
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.UniqueFix.nest
+/--
+info: 'Hstar.Observation.Completion.UniqueFix.nest' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.UniqueFix.nest
 
 /-! ## Hstar.Oracle.WellFounded -/
 
