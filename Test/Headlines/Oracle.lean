@@ -227,7 +227,11 @@ import Hstar.Oracle.OpenSchemas
 import Hstar.Oracle.OpenSections
 import Hstar.Oracle.OpenSound
 import Hstar.Oracle.OpenTranslate
+import Hstar.Oracle.OrbitData
+import Hstar.Oracle.OrbitEvaluation
 import Hstar.Oracle.OrbitLaws
+import Hstar.Oracle.OrbitSplit
+import Hstar.Oracle.OrbitStages
 import Hstar.Oracle.OrderCode
 import Hstar.Oracle.OrderSystemF
 import Hstar.Oracle.OrderTests
@@ -12930,6 +12934,80 @@ info: 'Hstar.Power.open_translation' depends on axioms: [propext, Classical.choi
 #guard_msgs in
 #print axioms Hstar.Power.open_translation
 
+/-! ## Hstar.Oracle.OrbitData -/
+
+/--
+info: @Hstar.Observation.Completion.Shallow.OrbitSplit.foldNext : ∀ {z s k : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Shallow.OrbitSplit z s k →
+    ∀ (f a x : Hstar.Observation.Completion) (n : ℕ),
+      have u :=
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.foldWith
+              (Hstar.Observation.Completion.Shallow.Splits.fold k) f a).app
+          x;
+      u.app (s.app (Hstar.Observation.Completion.Generation.run z s n)) =
+        (a.app (u.app (Hstar.Observation.Completion.Generation.run z s n))).app x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.OrbitSplit.foldNext
+/--
+info: 'Hstar.Observation.Completion.Shallow.OrbitSplit.foldNext' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.OrbitSplit.foldNext
+/--
+info: @Hstar.Observation.Completion.Shallow.OrbitSplit.recognizes : ∀ {z s k : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Shallow.OrbitSplit z s k →
+    ∀ (x : Hstar.Observation.Completion),
+      Hstar.Observation.Completion.Generation.select (Hstar.Observation.Completion.Generation.orbit z s)
+            ((Hstar.Observation.Completion.Reflection.Finite.fixedTest k).app x) =
+          Hstar.Observation.Completion.Generation.box.app x ↔
+        ∃ n, Hstar.Observation.Completion.Generation.run z s n = x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.OrbitSplit.recognizes
+/--
+info: 'Hstar.Observation.Completion.Shallow.OrbitSplit.recognizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.OrbitSplit.recognizes
+/--
+info: @Hstar.Observation.Completion.Shallow.OrbitSplit.represent : ∀ {z s k : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Shallow.OrbitSplit z s k →
+    ∀ (P : ℕ → Prop),
+      ∃ p,
+        (fun n => p.app (Hstar.Observation.Completion.Generation.run z s n) = Hstar.Observation.Completion.embed ⊥) = P
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.OrbitSplit.represent
+/--
+info: 'Hstar.Observation.Completion.Shallow.OrbitSplit.represent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.OrbitSplit.represent
+
+/-! ## Hstar.Oracle.OrbitEvaluation -/
+
+/--
+info: @Hstar.Observation.Completion.Shallow.OrbitSplit.eval_term : ∀ {z s k : Hstar.Observation.Completion}
+  {Γ : Hstar.Power.Ctx} {e : Hstar.Observation.Completion} {ρ : Hstar.Power.Env Γ},
+  Hstar.Observation.Completion.Shallow.OrbitSplit z s k →
+    (Hstar.Observation.Completion.Shallow.Splits.Matches z s k e fun {s} => ρ) →
+      ∀ (t : Hstar.Power.Term Γ Hstar.Power.Base.num),
+        (Hstar.Observation.Completion.Shallow.transNum
+                (Hstar.Observation.Completion.Shallow.Enumerated.language z s
+                  (Hstar.Observation.Completion.Shallow.Splits.fold k))
+                t).app
+            e =
+          Hstar.Observation.Completion.Generation.run z s (Hstar.Power.eval (fun {s} => ρ) t)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.OrbitSplit.eval_term
+/--
+info: 'Hstar.Observation.Completion.Shallow.OrbitSplit.eval_term' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.OrbitSplit.eval_term
+
 /-! ## Hstar.Oracle.OrbitLaws -/
 
 /--
@@ -13001,6 +13079,95 @@ info: 'Hstar.Observation.Completion.Generation.select_comp' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Generation.select_comp
+
+/-! ## Hstar.Oracle.OrbitSplit -/
+
+/--
+info: @Hstar.Observation.Completion.Shallow.OrbitSplit.iff_points : ∀ {z s k : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Shallow.OrbitSplit z s k ↔
+    k.app z = Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k) ∧
+      ∀ (n : ℕ),
+        k.app (s.app (Hstar.Observation.Completion.Generation.run z s n)) =
+          (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.inr)).app
+            (Hstar.Observation.Completion.Generation.run z s n)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.OrbitSplit.iff_points
+/--
+info: 'Hstar.Observation.Completion.Shallow.OrbitSplit.iff_points' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.OrbitSplit.iff_points
+/--
+info: @Hstar.Observation.Completion.Shallow.OrbitSplit.probeBox : ∀ {z s k : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Shallow.OrbitSplit z s k →
+    ∀ (n : ℕ),
+      Hstar.Observation.Completion.Generation.select (Hstar.Observation.Completion.Generation.orbit z s)
+          (Hstar.Observation.Completion.Shallow.Splits.probe k n) =
+        Hstar.Observation.Completion.Generation.box.app (Hstar.Observation.Completion.Generation.run z s n)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.OrbitSplit.probeBox
+/--
+info: 'Hstar.Observation.Completion.Shallow.OrbitSplit.probeBox' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.OrbitSplit.probeBox
+/--
+info: @Hstar.Observation.Completion.Shallow.OrbitSplit.selectInspect : ∀ {z s k : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Shallow.OrbitSplit z s k →
+    ∀ (p q f : Hstar.Observation.Completion),
+      (Hstar.Observation.Completion.Generation.select (Hstar.Observation.Completion.Generation.orbit z s)
+              (Hstar.Observation.Completion.Shallow.Splits.inspect k p q)).app
+          f =
+        p.app (f.app z) ⊔
+          (Hstar.Observation.Completion.Generation.select (Hstar.Observation.Completion.Generation.orbit z s) q).app
+            (f.comp s)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Shallow.OrbitSplit.selectInspect
+/--
+info: 'Hstar.Observation.Completion.Shallow.OrbitSplit.selectInspect' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Shallow.OrbitSplit.selectInspect
+
+/-! ## Hstar.Oracle.OrbitStages -/
+
+/--
+info: @Hstar.Observation.Completion.Insertion.admits_decoder : ∀ {T : Hstar.Observation.Completion.DataPrograms ℕ}
+  {s : Hstar.Observation.Completion},
+  (∀ (n : ℕ), s.app (T.point n) = T.point (n + 1)) →
+    Hstar.Observation.Completion.Shallow.OrbitSplit (T.point 0) s (Hstar.Observation.Completion.Insertion.decode T s)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.admits_decoder
+/--
+info: 'Hstar.Observation.Completion.Insertion.admits_decoder' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.admits_decoder
+/--
+info: @Hstar.Observation.Completion.Insertion.strict_extension : ∀ {α : Type}
+  {A : Hstar.Observation.Completion.DataPrograms α} {i : α} {d : Hstar.Observation.Completion.DataTerms}
+  {z : Hstar.Term},
+  d.Spells A →
+    Hstar.Observation.Completion.DataTerms.value z = A.point i →
+      have a := Hstar.Observation.Completion.Insertion.powerAlphabet d z;
+      a.OrbitValid ∧
+        ∀ (k : Hstar.Observation.Completion),
+          ¬Hstar.Observation.Completion.Shallow.Splits (Hstar.Observation.Completion.DataTerms.value a.z)
+              (Hstar.Observation.Completion.DataTerms.value a.s) k
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.strict_extension
+/--
+info: 'Hstar.Observation.Completion.Insertion.strict_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.strict_extension
 
 /-! ## Hstar.Oracle.OrderCode -/
 

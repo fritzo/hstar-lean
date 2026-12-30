@@ -45,3 +45,41 @@ of equals transports the formation judgment across the local fold
 equation. The direct translator keeps this evidence through all uses
 of successor elimination. The earlier unguarded intermediate calculus
 would discard it.
+
+## Two program equations certify the orbit
+
+The [guard theorem](../Hstar/Oracle/OrbitSplit.lean) needs no initial
+point selectors. Let `E` enumerate the orbit of `z` under `s`. Write
+`G f p = E (S p f)`, where `S p f x = p x (f x)`. The exact hypotheses
+are two closed equations.
+
+```text
+k z = K
+G (k ∘ s) = G R
+```
+
+The apparent circularity is that the usual proof of pointwise
+comparison under `G` needs a selector for each datum. Instead define
+`inspect p q x = k x p q`. Splitting the enumeration into seed and tail
+and passing both branches through the guard callback gives
+
+```text
+G f (inspect p q) = p (f z) ⊔ G (f ∘ s) q
+```
+
+Here `⊔` is join. The callback for the second equation sends a datum
+`x` and a decoded value `v` to `v p q (f (s x))`.
+Start with `p = I` and `q = BOT` (the bottom program). The result is
+`f z`. Then take `p = BOT` and reuse the previous selector as `q`.
+Every iteration moves evaluation one step along the orbit.
+This proves `OrbitSplit.probeBox`. In particular the guard equation
+can be read pointwise on the entire orbit. The converse follows by
+taking joins. Only the forward direction needed work.
+
+The [recursive diagonal](../Hstar/Oracle/OrbitData.lean) computes these
+selectors on data. It yields a rank-zero domain test, distinct iterates
+and completed zero sets for all subsets. The [power set
+example](../Hstar/Oracle/OrbitStages.lean) satisfies both equations.
+For its very same constructor no decoder can satisfy the former global
+law. This strictly enlarges the class of presentations. It says nothing
+about an increase in consistency strength.
