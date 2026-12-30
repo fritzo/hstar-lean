@@ -5,6 +5,8 @@ One extracts the input restriction and one the output restriction.
 Applying both tests whether the argument is nonzero. This gives a
 Boolean operation on a type for which the same operation on arbitrary
 programs is [impossible](table-laws.md).
+The [stream construction](mask-streams.md) uses this to obtain an
+entire powerset as a type below identity.
 
 ## The two operations
 

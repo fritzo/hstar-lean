@@ -251,6 +251,10 @@ import Hstar.Oracle.LocalReflection
 import Hstar.Oracle.LocalSpelling
 import Hstar.Oracle.LocalSyntax
 import Hstar.Oracle.LocalTheory
+import Hstar.Oracle.MaskPower
+import Hstar.Oracle.MaskProduct
+import Hstar.Oracle.MaskStream
+import Hstar.Oracle.MaskTabulate
 import Hstar.Oracle.Matching
 import Hstar.Oracle.MatchingPrograms
 import Hstar.Oracle.MatchingTerms
@@ -13702,6 +13706,148 @@ info: 'Hstar.Observation.Completion.Reflection.LocalData.sound' depends on axiom
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.LocalData.sound
+
+/-! ## Hstar.Oracle.MaskPower -/
+
+/--
+info: @Hstar.Observation.Completion.MaskStream.canonical_iff : ∀ {p : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.MaskStream.Canonical p ↔ ∃ s, p = Hstar.Observation.Completion.MaskStream.name s
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.MaskStream.canonical_iff
+/--
+info: 'Hstar.Observation.Completion.MaskStream.canonical_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.MaskStream.canonical_iff
+/--
+info: @Hstar.Observation.Completion.MaskStream.member : ∀ {s : Set ℕ} (n : ℕ),
+  Hstar.Observation.Completion.MaskStream.atom n ≤ Hstar.Observation.Completion.MaskStream.name s ↔ n ∈ s
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.MaskStream.member
+/--
+info: 'Hstar.Observation.Completion.MaskStream.member' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.MaskStream.member
+/--
+info: @Hstar.Observation.Completion.MaskStream.name_order : ∀ {s t : Set ℕ},
+  Hstar.Observation.Completion.MaskStream.name s ≤ Hstar.Observation.Completion.MaskStream.name t ↔ s ⊆ t
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.MaskStream.name_order
+/--
+info: 'Hstar.Observation.Completion.MaskStream.name_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.MaskStream.name_order
+/--
+info: Hstar.Observation.Completion.MaskStream.presentation : ∀ (p : Hstar.Observation.Completion),
+  p ≤ Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.MaskStream.allTerm ∧
+      (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.MaskStream.project).app p = p ↔
+    ∃! s, p = Hstar.Observation.Completion.MaskStream.name s
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.MaskStream.presentation
+/--
+info: 'Hstar.Observation.Completion.MaskStream.presentation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.MaskStream.presentation
+
+/-! ## Hstar.Oracle.MaskProduct -/
+
+/--
+info: @Hstar.Observation.Completion.MaskStream.pack_order : ∀ {s t : ℕ → Hstar.Observation.Completion},
+  (∀ (n : ℕ), s n ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)) →
+    (∀ (n : ℕ), t n ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)) →
+      (Hstar.Observation.Completion.MaskStream.pack s ≤ Hstar.Observation.Completion.MaskStream.pack t ↔
+        ∀ (n : ℕ), s n ≤ t n)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.MaskStream.pack_order
+/--
+info: 'Hstar.Observation.Completion.MaskStream.pack_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.MaskStream.pack_order
+/--
+info: @Hstar.Observation.Completion.MaskStream.view_pack : ∀ {s : ℕ → Hstar.Observation.Completion},
+  (∀ (n : ℕ), s n ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)) →
+    ∀ (n : ℕ), Hstar.Observation.Completion.MaskStream.view n (Hstar.Observation.Completion.MaskStream.pack s) = s n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.MaskStream.view_pack
+/--
+info: 'Hstar.Observation.Completion.MaskStream.view_pack' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.MaskStream.view_pack
+
+/-! ## Hstar.Oracle.MaskStream -/
+
+/--
+info: @Hstar.Observation.Completion.MaskStream.check_bit : ∀ {p : Hstar.Observation.Completion},
+  p ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+    (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.MaskStream.check).app p =
+        Hstar.Observation.Completion.embed ⊥ ∨
+      (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.MaskStream.check).app p =
+        Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.MaskStream.check_bit
+/--
+info: 'Hstar.Observation.Completion.MaskStream.check_bit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.MaskStream.check_bit
+
+/-! ## Hstar.Oracle.MaskTabulate -/
+
+/--
+info: Hstar.Observation.Completion.MaskStream.allTerm_at : Hstar.Observation.Completion.DataTerms.value
+    Hstar.Observation.Completion.MaskStream.allTerm =
+  Hstar.Observation.Completion.MaskStream.pack fun x =>
+    Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.MaskStream.allTerm_at
+/--
+info: 'Hstar.Observation.Completion.MaskStream.allTerm_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.MaskStream.allTerm_at
+/--
+info: @Hstar.Observation.Completion.MaskStream.induction : ∀ {p : Hstar.Observation.Completion},
+  (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.MaskStream.putL).app
+        (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)) ≤
+      p →
+    (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.MaskStream.putR).app p ≤ p →
+      (Hstar.Observation.Completion.MaskStream.pack fun x =>
+          Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)) ≤
+        p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.MaskStream.induction
+/--
+info: 'Hstar.Observation.Completion.MaskStream.induction' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.MaskStream.induction
+/--
+info: Hstar.Observation.Completion.MaskStream.tabulate_at : ∀ (f : Hstar.Term) (p : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.MaskStream.tabulate f)).app p =
+    Hstar.Observation.Completion.MaskStream.pack fun n =>
+      (Hstar.Observation.Completion.DataTerms.value f).app (Hstar.Observation.Completion.MaskStream.view n p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.MaskStream.tabulate_at
+/--
+info: 'Hstar.Observation.Completion.MaskStream.tabulate_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.MaskStream.tabulate_at
 
 /-! ## Hstar.Oracle.Matching -/
 
