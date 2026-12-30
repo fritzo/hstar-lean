@@ -5,8 +5,8 @@ second-order arithmetic with twenty Horn clauses, two unary relations
 and ordinary program application. It requires no new binary symbols.
 The strongest current search results come from skipping packed proof
 keys when order or direct theoremhood suffices. The optional unary
-predicate `Known` stores a theorem on its own key. In a structured
-65,536-class run a single derived order clause raised the number of
+predicate `Known` stores a theorem on its own key. In a [fixed-node experiment](unary-reflection.md#finite-experiments)
+with 65,536 classes a single derived order clause raised the number of
 distinct arithmetic and finite-set conclusions from 29 to 77 of 77.
 
 The [binary presentation](binary-reflection.md) serves as a reference
@@ -68,6 +68,11 @@ A possible later restriction would supply existence
 only for least solutions of comparisons between two graph programs.
 
 ## Next comparisons
+
+First compare the fixed-node experiment with closure under creation
+of application nodes among existing classes. Start with small
+carriers and report the occupied application slots alongside the
+class count. Recompute congruence when new nodes imply equalities.
 
 Measure how far unary theoremhood and order suffice on independent
 program distributions. The [first experiments](unary-reflection.md#finite-experiments)

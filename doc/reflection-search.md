@@ -11,6 +11,13 @@ fixed conclusion. They do not estimate the number of all small proofs.
 
 ## Protocol
 
+The experiment freezes **nodes as well as classes**. A missing
+application with two existing arguments and an existing result
+cannot be added by an equation. This is a stricter restriction
+than keeping only the classes fixed while saturating all possible
+nodes connecting them. The two searches need not agree on equality,
+available proofs or cost.
+
 Each comparison freezes the program graph before running any Horn
 clauses. [Lean](../scripts/reflection/export.lean) exports closed
 application trees over substitution `S`, constant `K`, and join `J`

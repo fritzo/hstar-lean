@@ -129,6 +129,16 @@ the general comprehension rule in the core.
 
 ## Finite experiments
 
+**These are fixed-node experiments.** The class count measures the
+quotient of a selected, subterm-closed pool. Only applications
+already represented in the pool modulo congruence can be used.
+No rule fills missing application nodes between existing classes.
+A search that saturates those nodes as well has a different fixed
+point, even at the same class count. These results cannot predict
+its proof yield, memory demand or runtime. The large mixed run
+started with 258,251 syntax nodes including three atoms, so its
+application table has at most 258,248 entries.
+
 The [unary engine](../scripts/reflection/unary.py) creates just two
 unary fact tables in addition to the existing application graph.
 The optional [theorem experiment](../scripts/reflection/known.py)
