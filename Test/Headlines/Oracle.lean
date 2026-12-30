@@ -337,7 +337,10 @@ import Hstar.Oracle.SequentTranslation
 import Hstar.Oracle.SetComparison
 import Hstar.Oracle.SetElements
 import Hstar.Oracle.SetPower
+import Hstar.Oracle.SetPowerObject
 import Hstar.Oracle.SetRecursion
+import Hstar.Oracle.SetStages
+import Hstar.Oracle.SetSubsets
 import Hstar.Oracle.ShallowAlgebra
 import Hstar.Oracle.ShallowArithmetic
 import Hstar.Oracle.ShallowCanaries
@@ -18902,6 +18905,39 @@ info: 'Hstar.Observation.Completion.Insertion.value_subsets' depends on axioms: 
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Insertion.value_subsets
 
+/-! ## Hstar.Oracle.SetPowerObject -/
+
+/--
+info: @Hstar.Observation.Completion.Insertion.powerObject_at : ∀ {α : Type} {A : Hstar.Observation.Completion.DataPrograms α}
+  (x y : Hstar.Observation.Completion.Insertion.Universe A),
+  Hstar.Observation.Completion.Insertion.members y =
+      {z | Hstar.Observation.Completion.Insertion.members z ⊆ Hstar.Observation.Completion.Insertion.members x} →
+    (Hstar.Observation.Completion.Insertion.powerObject A).app
+        ((Hstar.Observation.Completion.Insertion.sets A).point x) =
+      (Hstar.Observation.Completion.Insertion.sets A).point y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.powerObject_at
+/--
+info: 'Hstar.Observation.Completion.Insertion.powerObject_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.powerObject_at
+/--
+info: @Hstar.Observation.Completion.Insertion.value_power : ∀ {α : Type} {A : Hstar.Observation.Completion.DataPrograms α}
+  {d : Hstar.Observation.Completion.DataTerms},
+  d.Spells A →
+    Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Insertion.powerTerm d) =
+      Hstar.Observation.Completion.Insertion.powerObject A
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.value_power
+/--
+info: 'Hstar.Observation.Completion.Insertion.value_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.value_power
+
 /-! ## Hstar.Oracle.SetRecursion -/
 
 /--
@@ -18959,6 +18995,84 @@ info: 'Hstar.Observation.Completion.Insertion.value_member' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Insertion.value_member
+
+/-! ## Hstar.Oracle.SetStages -/
+
+/--
+info: @Hstar.Observation.Completion.Insertion.stage_covers : ∀ {α : Type} (A : Hstar.Observation.Completion.DataPrograms α)
+  (i : α) (x : Hstar.Observation.Completion.Insertion.Universe A),
+  ∃ n, x ∈ Hstar.Observation.Completion.Insertion.members (Hstar.Observation.Completion.Insertion.stage A i n)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.stage_covers
+/--
+info: 'Hstar.Observation.Completion.Insertion.stage_covers' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.stage_covers
+/--
+info: @Hstar.Observation.Completion.Insertion.stage_strict : ∀ {α : Type} (A : Hstar.Observation.Completion.DataPrograms α)
+  (i : α),
+  StrictMono fun n =>
+    Hstar.Observation.Completion.Insertion.members (Hstar.Observation.Completion.Insertion.stage A i n)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.stage_strict
+/--
+info: 'Hstar.Observation.Completion.Insertion.stage_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.stage_strict
+/--
+info: @Hstar.Observation.Completion.Insertion.stages_enum : ∀ {α : Type} (A : Hstar.Observation.Completion.DataPrograms α)
+  (i : α),
+  (Hstar.Observation.Completion.Generation.orbit (Hstar.Observation.Completion.Insertion.start A i)
+          (Hstar.Observation.Completion.Insertion.powerObject A)).comp
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+        (Hstar.Observation.Completion.Insertion.out A)) =
+    (Hstar.Observation.Completion.Insertion.sets A).enum
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.stages_enum
+/--
+info: 'Hstar.Observation.Completion.Insertion.stages_enum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.stages_enum
+/--
+info: @Hstar.Observation.Completion.Insertion.value_stages : ∀ {α : Type} (A : Hstar.Observation.Completion.DataPrograms α)
+  (i : α) {d : Hstar.Observation.Completion.DataTerms} {z : Hstar.Term},
+  d.Spells A →
+    Hstar.Observation.Completion.DataTerms.value z = A.point i →
+      Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Insertion.stagesTerm d z) =
+        (Hstar.Observation.Completion.Insertion.sets A).enum
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.value_stages
+/--
+info: 'Hstar.Observation.Completion.Insertion.value_stages' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.value_stages
+
+/-! ## Hstar.Oracle.SetSubsets -/
+
+/--
+info: @Hstar.Observation.Completion.Insertion.parts_signal : ∀ {α : Type} {A : Hstar.Observation.Completion.DataPrograms α}
+  (x : A.Nodes) (p : Hstar.Observation.Completion) (P : Set (Hstar.Observation.Completion.Insertion.Universe A) → Prop),
+  (∀ (z : A.Nodes),
+      Hstar.Observation.Completion.Insertion.Signals (p.app ↑z)
+        (P (Hstar.Observation.Completion.Insertion.members (Hstar.Observation.Completion.Insertion.obj z)))) →
+    Hstar.Observation.Completion.Insertion.Signals ((Hstar.Observation.Completion.Insertion.parts.app p).app ↑x)
+      (∀ t ⊆ Hstar.Observation.Completion.Insertion.members (Hstar.Observation.Completion.Insertion.obj x), P t)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.parts_signal
+/--
+info: 'Hstar.Observation.Completion.Insertion.parts_signal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.parts_signal
 
 /-! ## Hstar.Oracle.ShallowAlgebra -/
 

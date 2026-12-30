@@ -9,12 +9,8 @@ import Hstar.Oracle.CompletedOrder
 
 @[expose] public noncomputable section
 namespace Hstar.Observation.Completion.DataPrograms
-local notation "Y" => embed (Algebra.denote Term.leastFixedPoint)
-local notation "V" => embed (Algebra.denote Term.closure)
 local notation "K" => embed (Algebra.denote Term.k)
 local notation "I" => embed (Algebra.denote Term.identity)
-local notation "BOT" => embed (⊥ : Behavior)
-local notation "TOP" => embed (Top.top : Behavior)
 
 open Generation
 local notation "S" => embed (Algebra.denote Term.s)
