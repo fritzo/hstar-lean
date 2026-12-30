@@ -251,13 +251,18 @@ import Hstar.Oracle.LocalReflection
 import Hstar.Oracle.LocalSpelling
 import Hstar.Oracle.LocalSyntax
 import Hstar.Oracle.LocalTheory
+import Hstar.Oracle.MaskArithmetic
 import Hstar.Oracle.MaskBoolean
 import Hstar.Oracle.MaskCenter
+import Hstar.Oracle.MaskFold
 import Hstar.Oracle.MaskGap
 import Hstar.Oracle.MaskInterval
 import Hstar.Oracle.MaskMeet
+import Hstar.Oracle.MaskOrbit
 import Hstar.Oracle.MaskPower
 import Hstar.Oracle.MaskProduct
+import Hstar.Oracle.MaskShift
+import Hstar.Oracle.MaskSingleton
 import Hstar.Oracle.MaskStream
 import Hstar.Oracle.MaskTabulate
 import Hstar.Oracle.Matching
@@ -13725,6 +13730,50 @@ info: 'Hstar.Observation.Completion.Reflection.LocalData.sound' depends on axiom
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.LocalData.sound
 
+/-! ## Hstar.Oracle.MaskArithmetic -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.RankFold.Clauses.orbit_source : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet},
+  a.OrbitValid →
+    ∀ {Γ : Hstar.Power.Ctx} (p : Hstar.Power.Source.Formula Γ),
+      have goal :=
+        (Hstar.Observation.Completion.Reflection.RankFold.Clauses.orbitLibrary a).Derives ()
+          (Hstar.Observation.Completion.Reflection.LocalData.target
+            (Hstar.Observation.Completion.Reflection.Seeded.Ground.setup a) p.encode);
+      (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+        (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.RankFold.Clauses.orbit_source
+/--
+info: 'Hstar.Observation.Completion.Reflection.RankFold.Clauses.orbit_source' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.RankFold.Clauses.orbit_source
+/--
+info: @Hstar.Observation.Completion.Reflection.RankFold.Clauses.singletons : ∀ {Γ : Hstar.Power.Ctx}
+  (p : Hstar.Power.Source.Formula Γ),
+  have a := Hstar.Observation.Completion.MaskStream.alphabet;
+  have goal :=
+    (Hstar.Observation.Completion.Reflection.RankFold.Clauses.orbitLibrary a).Derives ()
+      (Hstar.Observation.Completion.Reflection.LocalData.target
+        (Hstar.Observation.Completion.Reflection.Seeded.Ground.setup a) p.encode);
+  (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+    (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.RankFold.Clauses.singletons
+/--
+info: 'Hstar.Observation.Completion.Reflection.RankFold.Clauses.singletons' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.RankFold.Clauses.singletons
+
 /-! ## Hstar.Oracle.MaskBoolean -/
 
 /--
@@ -13778,6 +13827,50 @@ info: 'Hstar.Observation.Completion.MaskStream.center' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.MaskStream.center
+
+/-! ## Hstar.Oracle.MaskFold -/
+
+/--
+info: Hstar.Observation.Completion.MaskStream.add_at : ∀ (m n : ℕ),
+  ((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.MaskStream.add).app
+          (Hstar.Observation.Completion.MaskStream.number m)).app
+      (Hstar.Observation.Completion.MaskStream.number n) =
+    Hstar.Observation.Completion.MaskStream.number (m + n)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.MaskStream.add_at
+/--
+info: 'Hstar.Observation.Completion.MaskStream.add_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.MaskStream.add_at
+/--
+info: Hstar.Observation.Completion.MaskStream.fold_apply : ∀ (g b : Hstar.Observation.Completion) (n : ℕ),
+  (((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.MaskStream.fold).app g).app b).app
+      (Hstar.Observation.Completion.MaskStream.number n) =
+    g.app^[n] b
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.MaskStream.fold_apply
+/--
+info: 'Hstar.Observation.Completion.MaskStream.fold_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.MaskStream.fold_apply
+/--
+info: Hstar.Observation.Completion.MaskStream.mul_at : ∀ (m n : ℕ),
+  ((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.MaskStream.mul).app
+          (Hstar.Observation.Completion.MaskStream.number m)).app
+      (Hstar.Observation.Completion.MaskStream.number n) =
+    Hstar.Observation.Completion.MaskStream.number (m * n)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.MaskStream.mul_at
+/--
+info: 'Hstar.Observation.Completion.MaskStream.mul_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.MaskStream.mul_at
 
 /-! ## Hstar.Oracle.MaskGap -/
 
@@ -13878,6 +13971,33 @@ info: 'Hstar.Observation.Completion.Samples.Deflation.zero_comp' depends on axio
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Samples.Deflation.zero_comp
 
+/-! ## Hstar.Oracle.MaskOrbit -/
+
+/--
+info: Hstar.Observation.Completion.MaskStream.orbit_point : ∀ (n : ℕ),
+  Hstar.Observation.Completion.Generation.run
+      (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.MaskStream.seed)
+      (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.MaskStream.next) n =
+    Hstar.Observation.Completion.MaskStream.number n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.MaskStream.orbit_point
+/--
+info: 'Hstar.Observation.Completion.MaskStream.orbit_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.MaskStream.orbit_point
+/--
+info: Hstar.Observation.Completion.MaskStream.valid : Hstar.Observation.Completion.MaskStream.alphabet.OrbitValid
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.MaskStream.valid
+/--
+info: 'Hstar.Observation.Completion.MaskStream.valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.MaskStream.valid
+
 /-! ## Hstar.Oracle.MaskPower -/
 
 /--
@@ -13955,6 +14075,66 @@ info: 'Hstar.Observation.Completion.MaskStream.view_pack' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.MaskStream.view_pack
+
+/-! ## Hstar.Oracle.MaskShift -/
+
+/--
+info: Hstar.Observation.Completion.MaskStream.shift_region : ∀ (s : Set ℕ),
+  Hstar.Observation.Completion.MaskStream.floor ⊔
+      (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.MaskStream.putR).app
+        (Hstar.Observation.Completion.MaskStream.region s) =
+    Hstar.Observation.Completion.MaskStream.region (Nat.succ '' s)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.MaskStream.shift_region
+/--
+info: 'Hstar.Observation.Completion.MaskStream.shift_region' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.MaskStream.shift_region
+/--
+info: Hstar.Observation.Completion.MaskStream.tail_region : ∀ (s : Set ℕ),
+  Hstar.Observation.Completion.MaskStream.floor ⊔
+      (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.MaskStream.readR).app
+        (Hstar.Observation.Completion.MaskStream.region s) =
+    Hstar.Observation.Completion.MaskStream.region (Nat.succ ⁻¹' s)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.MaskStream.tail_region
+/--
+info: 'Hstar.Observation.Completion.MaskStream.tail_region' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.MaskStream.tail_region
+
+/-! ## Hstar.Oracle.MaskSingleton -/
+
+/--
+info: Hstar.Observation.Completion.MaskStream.number_exact : ∀ (p : Hstar.Observation.Completion),
+  p ⊔ (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.MaskStream.othersTerm).app p =
+        Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.MaskStream.allTerm ∧
+      p.comp ((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.MaskStream.othersTerm).app p) =
+        Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.MaskStream.floorTerm ↔
+    ∃! i, p = Hstar.Observation.Completion.MaskStream.number i
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.MaskStream.number_exact
+/--
+info: 'Hstar.Observation.Completion.MaskStream.number_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.MaskStream.number_exact
+/--
+info: Hstar.Observation.Completion.MaskStream.number_mem : ∀ (i : ℕ) (s : Set ℕ),
+  Hstar.Observation.Completion.MaskStream.number i ≤ Hstar.Observation.Completion.MaskStream.region s ↔ i ∈ s
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.MaskStream.number_mem
+/--
+info: 'Hstar.Observation.Completion.MaskStream.number_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.MaskStream.number_mem
 
 /-! ## Hstar.Oracle.MaskStream -/
 

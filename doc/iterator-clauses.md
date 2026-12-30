@@ -51,6 +51,9 @@ The theorem `library_iff` identifies proofs
 on all finite keys with `RankFold.Proves` under the corresponding
 [reader presentation](../Hstar/Oracle/RankFoldPresentation.lean).
 
+The [singleton instance](center-arithmetic.md) accepts a general seed
+with a separate decoding equation.
+
 The theorems `counted_iff` and `guarded_iff` identify all quotient
 judgments with their respective inductive proof systems. Under the
 orbit and ground presentation hypotheses, `counted_fused` equates

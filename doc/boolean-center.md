@@ -88,7 +88,7 @@ it must coincide with its corresponding component.
 This is a semantic representation and a source of short algebraic
 identities. It supplies no program computing complements. Complement
 reverses order and every program is monotone. A separate
-[proof translation](rank-iteration.md) currently supplies the
+[proof translation](center-arithmetic.md) using singleton names supplies the
 proof-theoretic lower bound.
 
 Names in `Hstar.Observation.Completion.MaskStream` include

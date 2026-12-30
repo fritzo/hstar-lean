@@ -72,13 +72,18 @@ theorem mem_equalities (a : Alphabet) (p : Expr ℕ × Expr ℕ) :
       ((∃ i, Audit.Basis.law i = (x, y)) ∨ equations a x y) ∧ closedPair (x, y) = p := by
   simp only [equalities,List.mem_append,List.mem_map,Prod.exists,mem_pairs]
 
-variable {a : Alphabet} {x y : Term}
+variable {r : Term → Term → Prop} {m : List (Term × Term)} {x y : Term}
 
-private theorem listed (h : (x, y) ∈ pairs a) : Congruence (equalities a) x y :=
+def instances (m : List (Term × Term)) := computation ++ m.map closedPair
+
+def Lists (m : List (Term × Term)) (r : Term → Term → Prop) :=
+  ∀ x y, (x, y) ∈ m ↔ (∃ i, Audit.Basis.law i = (x, y)) ∨ r x y
+
+private theorem listed (h : (x, y) ∈ m) : Congruence (instances m) x y :=
   .law (p := closedPair (x, y)) (List.mem_append_right _ (List.mem_map_of_mem h)) (fun _ => .k)
 
-private theorem basis (a : Alphabet) (d : Audit.Basis.Derives x y) :
-    Congruence (equalities a) x y := by
+private theorem basis (u : Lists m r) (d : Audit.Basis.Derives x y) :
+    Congruence (instances m) x y := by
   induction d with
   | refl => exact .refl _
   | symm _ i => exact i.symm
@@ -86,10 +91,10 @@ private theorem basis (a : Alphabet) (d : Audit.Basis.Derives x y) :
   | ap _ _ i j => exact i.ap j
   | subst f g u => exact .law (.head _) (fun | 0 => f | 1 => g | _ => u)
   | const u w => exact .law (.tail _ (.head _)) (fun | 0 => u | _ => w)
-  | given i => exact listed ((mem_pairs ..).mpr (.inl ⟨i,rfl⟩))
+  | given i => exact listed ((u ..).mpr (.inl ⟨i,rfl⟩))
 
-theorem congruence (a : Alphabet) :
-    Congruence (equalities a) = Audit.Generated (equations a) := by
+theorem congruence_of (u : Lists m r) :
+    Congruence (instances m) = Audit.Generated r := by
   funext x y
   apply propext
   constructor
@@ -100,7 +105,8 @@ theorem congruence (a : Alphabet) :
     | trans _ _ i j => exact i.trans j
     | ap _ _ i j => exact i.ap j
     | @law p mem σ =>
-      simp only [mem_equalities,computation,List.mem_cons,List.not_mem_nil,or_false] at mem
+      unfold Lists at u
+      simp only [instances,List.mem_append,List.mem_map,Prod.exists,u,computation,List.mem_cons,List.not_mem_nil,or_false] at mem
       rcases mem with (rfl|rfl)|⟨f,g,h,rfl⟩
       · exact .base (.subst (σ 0) (σ 1) (σ 2))
       · exact .base (.const (σ 0) (σ 1))
@@ -111,11 +117,15 @@ theorem congruence (a : Alphabet) :
       exact .extra e
   intro d
   induction d with
-  | base e => exact basis a e
-  | extra e => exact listed ((mem_pairs ..).mpr (.inr e))
+  | base e => exact basis u e
+  | extra e => exact listed ((u ..).mpr (.inr e))
   | symm _ i => exact i.symm
   | trans _ _ i j => exact i.trans j
   | ap _ _ i j => exact i.ap j
+
+theorem congruence (a : Alphabet) :
+    Congruence (equalities a) = Audit.Generated (equations a) :=
+  congruence_of (mem_pairs a)
 
 end Seeded.Ground
 end Hstar.Observation.Completion.Reflection
