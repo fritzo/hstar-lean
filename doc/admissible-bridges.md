@@ -19,7 +19,8 @@ The stronger property implies model validity. Add each true input as
 a temporary ground fact and invoke the shortcut. The extended system is
 sound, so its conclusion is true. This argument uses no assumption of
 completeness. Admissibility here concerns forward steps. Automatically
-generated contrapositives have the separate [soundness guarantee](signed-extension.md).
+generated contrapositives have the separate [soundness guarantee](signed-extension.md). See also the
+[exact criterion for signed shortcuts](conservative-learning.md).
 
 ## Equality on data
 
