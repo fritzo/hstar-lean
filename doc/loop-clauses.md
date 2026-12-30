@@ -44,6 +44,40 @@ Here `beginAt z` pairs the seed with the current environment, and
 `observe z s u` composes the scan applied to `z` and `s` with `u`.
 Both callback comparisons are encoded within proof judgments.
 
+## Deriving formation and induction
+
+The new rule also supplies equational induction. Assume the
+[conversion basis](guarded-conversion.md) and two closed equations
+for the decoder. Keep the notation of the [callback stream](loop-streams.md).
+
+```text
+k z = K                R (k ∘ s) = R inr
+```
+
+The second equation is exactly the required behavior on visited
+states. In the proof calculus `D x` says that reading at `x` gives
+the actual callback value. Thus [reading back](../Hstar/Oracle/LoopRead.lean)
+the second equation gives the local decoding rule. Substitution in the
+unfolding equation now proves `D z` and `D x ⊢ D (s x)`. The
+[formation proof](../Hstar/Oracle/LoopGrowth.lean) does not need
+the previous three formation equations.
+
+To prove an equation for every datum, use the conjunction of domain
+membership and the equation as invariant. Preservation is the induction
+step and successor formation. For callbacks use the two sides of the
+equation with the old environment fixed. The orbit clause makes the
+two streams equal. Reading them at an arbitrary datum finishes the proof.
+[Loop.Reduction.equation](../Hstar/Oracle/LoopInduct.lean) checks the
+result. The more general `conclude` allows arbitrary ranked invariants.
+
+The [rank computation](../Hstar/Oracle/LoopRanks.lean) uses the same
+two closed equations to certify every iterator. [Loop.logic](../Hstar/Oracle/LoopReplay.lean)
+then gives the logical rules. For the reverse direction,
+[Loop.sound](../Hstar/Oracle/LoopModel.lean) needs semantic validation
+of ranks, collection and the orbit rule. It works with arbitrary input
+programs, including inputs that have no known conversion to canonical
+iterators in the proof calculus.
+
 ## Exactness
 
 In `Hstar.Observation.Completion.Reflection.Loop.Clauses`,
@@ -56,6 +90,6 @@ generates program equality in both directions. Interpreting the
 observer, scan and membership test requires separate semantic results.
 
 ```sh
-lake build Hstar.Oracle.LoopClauseExact
+lake build Hstar.Oracle.LoopClauseExact Hstar.Oracle.LoopInduct Hstar.Oracle.LoopRanks Hstar.Oracle.LoopModel
 lake env leanchecker Hstar.Oracle.LoopClauseModel Hstar.Oracle.LoopClauseExact
 ```
