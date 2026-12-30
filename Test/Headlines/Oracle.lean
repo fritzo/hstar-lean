@@ -15,6 +15,13 @@ import Hstar.Oracle.AnalyticPaths
 import Hstar.Oracle.ArrowData
 import Hstar.Oracle.AuditEquations
 import Hstar.Oracle.AuditFresh
+import Hstar.Oracle.AuditLocal
+import Hstar.Oracle.AuditLocalArithmetic
+import Hstar.Oracle.AuditLocalExact
+import Hstar.Oracle.AuditLocalGround
+import Hstar.Oracle.AuditLocalPower
+import Hstar.Oracle.AuditLocalRelative
+import Hstar.Oracle.AuditLocalShape
 import Hstar.Oracle.AuditPrograms
 import Hstar.Oracle.AuditSpine
 import Hstar.Oracle.BinaryGeneration
@@ -387,6 +394,9 @@ import Hstar.Oracle.ShallowLogic
 import Hstar.Oracle.Sharp
 import Hstar.Oracle.SignedFolds
 import Hstar.Oracle.Sketch
+import Hstar.Oracle.SourceEncoding
+import Hstar.Oracle.SourceTarget
+import Hstar.Oracle.SourceTranslation
 import Hstar.Oracle.StageArithmetic
 import Hstar.Oracle.StageData
 import Hstar.Oracle.StageDecoder
@@ -1238,6 +1248,185 @@ info: 'Hstar.Observation.Completion.Reflection.Audit.open_top' depends on axioms
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Audit.open_top
+
+/-! ## Hstar.Oracle.AuditLocal -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Audit.tags_iff : ∀
+  (a : Hstar.Observation.Completion.Reflection.Finite.Alphabet),
+  (∀ {x y : Hstar.Term},
+      Hstar.Observation.Completion.Reflection.Finite.Converts (Hstar.Observation.Completion.Reflection.LocalData.tags a)
+          x y →
+        Hstar.Observation.Completion.Reflection.Audit.Closed x y) ↔
+    Hstar.Observation.Completion.Reflection.Audit.Closed (a.k.app a.z) Hstar.Term.k ∧
+      ∀ {x y : Hstar.Term}, a.extra x y → Hstar.Observation.Completion.Reflection.Audit.Closed x y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.tags_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.tags_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.tags_iff
+
+/-! ## Hstar.Oracle.AuditLocalArithmetic -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Audit.hierarchy_strength : ∀ (label : Hstar.Term),
+  have t := Hstar.Observation.Completion.Reflection.LocalData.hierarchy label;
+  Hstar.Observation.Completion.Reflection.Audit.Presentation
+    (Hstar.Observation.Completion.Reflection.Audit.Basis.relative t)
+    (Hstar.Observation.Completion.Reflection.Audit.Basis.Assuming t)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.hierarchy_strength
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.hierarchy_strength' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.hierarchy_strength
+/--
+info: @Hstar.Observation.Completion.Reflection.Audit.shape_strength : ∀
+  {a : Hstar.Observation.Completion.Generation.Layer.Shape},
+  a.based = true →
+    a.recursive = true →
+      Hstar.Observation.Completion.Reflection.Audit.Presentation
+        (Hstar.Observation.Completion.Reflection.Audit.withAudit (a.alphabet Hstar.Term.identity Hstar.Term.identity))
+        Hstar.Observation.Completion.Reflection.Audit.Basis.Derives
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.shape_strength
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.shape_strength' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.shape_strength
+/--
+info: Hstar.Observation.Completion.Reflection.Audit.trees_strength : ∀ (label : Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Audit.Presentation
+    (Hstar.Observation.Completion.Reflection.Audit.withAudit
+      ((Hstar.Observation.Completion.Generation.Layer.Shape.trees label).alphabet Hstar.Term.identity
+        Hstar.Term.identity))
+    Hstar.Observation.Completion.Reflection.Audit.Basis.Derives
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.trees_strength
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.trees_strength' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.trees_strength
+
+/-! ## Hstar.Oracle.AuditLocalExact -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Audit.Basis.exact_iff : ∀ (x y : Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Audit.Basis.Derives x y ↔
+    Hstar.Observation.Completion.Reflection.Audit.Closed x y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.Basis.exact_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.Basis.exact_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.Basis.exact_iff
+
+/-! ## Hstar.Oracle.AuditLocalGround -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Audit.seed_gap : ∀ {dec z : Hstar.Term},
+  Hstar.Observation.Completion.Reflection.Audit.Ground (dec.app z) Hstar.Term.k →
+    have f := dec.comp (Hstar.Term.k.app z);
+    have g := Hstar.Term.k.app Hstar.Term.k;
+    (∀ (t : Hstar.Term), Hstar.Observation.Completion.Reflection.Audit.Ground (f.app t) (g.app t)) ∧
+      Hstar.Observation.Completion.Reflection.Audit.Closed f g ∧
+        ¬Hstar.Observation.Completion.Reflection.Audit.Ground f g
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.seed_gap
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.seed_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.seed_gap
+
+/-! ## Hstar.Oracle.AuditLocalPower -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Audit.hierarchy_gap : ∀ (label : Hstar.Term),
+  have a := Hstar.Observation.Completion.Reflection.LocalData.hierarchy label;
+  a.OrbitValid ∧
+    ¬∀ {x y : Hstar.Term},
+        Hstar.Observation.Completion.Reflection.Finite.Converts
+            (Hstar.Observation.Completion.Reflection.LocalData.tags a) x y →
+          Hstar.Observation.Completion.Reflection.Audit.Closed x y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.hierarchy_gap
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.hierarchy_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.hierarchy_gap
+
+/-! ## Hstar.Oracle.AuditLocalRelative -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Audit.Basis.relative_iff : ∀
+  (a : Hstar.Observation.Completion.Reflection.Finite.Alphabet) (x y : Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Finite.Converts
+      (Hstar.Observation.Completion.Reflection.LocalData.tags
+        (Hstar.Observation.Completion.Reflection.Audit.Basis.relative a))
+      x y ↔
+    Hstar.Observation.Completion.Reflection.Audit.Basis.Assuming a x y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.Basis.relative_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.Basis.relative_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.Basis.relative_iff
+
+/-! ## Hstar.Oracle.AuditLocalShape -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Audit.shape_seed_reduce : ∀
+  {a : Hstar.Observation.Completion.Generation.Layer.Shape},
+  a.based = true →
+    have t := a.alphabet Hstar.Term.identity Hstar.Term.identity;
+    Hstar.Reduces (t.k.app t.z) Hstar.Term.k
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.shape_seed_reduce
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.shape_seed_reduce' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.shape_seed_reduce
+/--
+info: Hstar.Observation.Completion.Reflection.Audit.trees_eliminate : ∀ (label : Hstar.Term) {x y : Hstar.Term},
+  Hstar.Observation.Completion.Reflection.Finite.Converts
+      (Hstar.Observation.Completion.Reflection.LocalData.tags
+        ((Hstar.Observation.Completion.Generation.Layer.Shape.trees label).alphabet Hstar.Term.identity
+          Hstar.Term.identity))
+      x y →
+    Hstar.Observation.Completion.Reflection.Audit.Closed x y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.trees_eliminate
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.trees_eliminate' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.trees_eliminate
 
 /-! ## Hstar.Oracle.AuditPrograms -/
 
@@ -21551,6 +21740,76 @@ info: 'Hstar.Observation.Completion.sketch_read' depends on axioms: [propext, Cl
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.sketch_read
+
+/-! ## Hstar.Oracle.SourceEncoding -/
+
+/--
+info: @Hstar.Power.Source.Formula.meaning : ∀ {Γ : Hstar.Power.Ctx} (p : Hstar.Power.Source.Formula Γ)
+  (ρ : Hstar.Power.Env Γ),
+  Hstar.Power.Holds (fun {s} => ρ) p.encode ↔ Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p
+-/
+#guard_msgs in
+#check @Hstar.Power.Source.Formula.meaning
+/--
+info: 'Hstar.Power.Source.Formula.meaning' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.Source.Formula.meaning
+
+/-! ## Hstar.Oracle.SourceTarget -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.LocalData.correct_open : ∀ {Γ : Hstar.Power.Ctx}
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet},
+  a.OrbitValid →
+    ∀ (p : Hstar.Power.Pred Γ) (ρ : Hstar.Power.Env Γ),
+      Hstar.Observation.Completion.Reflection.LocalData.Theorem a
+          (Hstar.Observation.Completion.Reflection.LocalData.target a p) →
+        Hstar.Power.eval (fun {s} => ρ) p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.LocalData.correct_open
+/--
+info: 'Hstar.Observation.Completion.Reflection.LocalData.correct_open' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.LocalData.correct_open
+/--
+info: @Hstar.Observation.Completion.Reflection.LocalData.source_hierarchy : ∀ {Γ : Hstar.Power.Ctx} (label : Hstar.Term)
+  (p : Hstar.Power.Source.Formula Γ),
+  have a := Hstar.Observation.Completion.Reflection.LocalData.hierarchy label;
+  (∀ (a_1 : Hstar.Power.Source.Proof [] p),
+      Hstar.Observation.Completion.Reflection.LocalData.Theorem a
+        (Hstar.Observation.Completion.Reflection.LocalData.target a p.encode)) ∧
+    (Hstar.Observation.Completion.Reflection.LocalData.Theorem a
+        (Hstar.Observation.Completion.Reflection.LocalData.target a p.encode) →
+      ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.LocalData.source_hierarchy
+/--
+info: 'Hstar.Observation.Completion.Reflection.LocalData.source_hierarchy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.LocalData.source_hierarchy
+
+/-! ## Hstar.Oracle.SourceTranslation -/
+
+/--
+info: @Hstar.Power.Source.Proof.compile : {Γ : Hstar.Power.Ctx} →
+  {p : Hstar.Power.Source.Formula Γ} → Hstar.Power.Source.Proof [] p → Hstar.Power.Deriv Hstar.Power.Scope.full p.encode
+-/
+#guard_msgs in
+#check @Hstar.Power.Source.Proof.compile
+/--
+info: 'Hstar.Power.Source.Proof.compile' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Power.Source.Proof.compile
 
 /-! ## Hstar.Oracle.StageArithmetic -/
 

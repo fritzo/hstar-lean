@@ -6,6 +6,8 @@ constants, absorption by the two bounds and one fresh-variable rule.
 The theorem [`Audit.eliminate`](../Hstar/Oracle/AuditSpine.lean)
 uses the actual finite terms. Lean names here are relative to
 `Hstar.Observation.Completion.Reflection`.
+The [ground conversion audit](guarded-conversion.md) removes fresh
+probes from closed equality proofs and treats the guarded presentation.
 
 ## Proof system
 

@@ -97,10 +97,10 @@ failed induction step.
 
 ## Next comparisons
 
-There are two distinct proof obligations worth pursuing.
-First audit the [source calculus](guarded-arithmetic.md) against an
-independent axiomatization of full second-order arithmetic. Second,
-try deriving the four data facts from a common algebra of constructor
+The [independent source](source-arithmetic.md) now translates to the
+guarded unary calculus, which also admits [feedback](feedback.md)
+between equations and proofs. The next question is whether we can
+derive the four data facts from a common algebra of constructor
 comparisons inside the finite proof system. The current construction
 certifies their soundness in the completion when selecting a theory.
 The whole-datatype induction and fusion rules are semantic consequences.

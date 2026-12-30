@@ -4,8 +4,11 @@ One local decoding judgment suffices for the full proof translation.
 [Rules.full](../Hstar/Oracle/GuardedTranslation.lean) sends each derivation
 of `Power.Deriv .full`, including formulas with free parameters, to
 a sequent. The source is the repository's two-sorted Hilbert calculus
-with unrestricted comprehension. This is a syntactic reduction relative
-to that calculus.
+with unrestricted comprehension. The [independent natural deduction
+source](source-arithmetic.md) now gives a syntactic reduction from
+full second-order arithmetic through this Hilbert calculus.
+The [conversion audit](guarded-conversion.md) gives a finite basis
+for the program equations.
 
 ## What the rules assume
 
