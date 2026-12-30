@@ -342,6 +342,11 @@ import Hstar.Oracle.MergeLevels
 import Hstar.Oracle.MergePair
 import Hstar.Oracle.MergePromotion
 import Hstar.Oracle.MergeSwitch
+import Hstar.Oracle.MixedExchange
+import Hstar.Oracle.MixedImport
+import Hstar.Oracle.MixedModel
+import Hstar.Oracle.MixedNative
+import Hstar.Oracle.MixedRules
 import Hstar.Oracle.ModalClosure
 import Hstar.Oracle.ModalExamples
 import Hstar.Oracle.ModalOrder
@@ -17776,6 +17781,221 @@ info: 'Hstar.Observation.Completion.Reflection.Merge.switch' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Merge.switch
+
+/-! ## Hstar.Oracle.MixedExchange -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Exchange.arithmetic : ∀ {Γ : Hstar.Power.Ctx}
+  (p : Hstar.Power.Source.Formula Γ),
+  have goal :=
+    Hstar.Observation.Completion.Reflection.Mixed.Derives Hstar.Observation.Completion.Reflection.Flat.Exchange.rules
+      (Hstar.Observation.Completion.Reflection.Mixed.Fact.holds
+        (Hstar.Observation.Completion.Reflection.Flat.Spell.target
+          Hstar.Observation.Completion.Reflection.Loop.Ground.scott Hstar.Term.j p.encode));
+  (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+    (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Exchange.arithmetic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Exchange.arithmetic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Exchange.arithmetic
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Exchange.arithmetic_of : ∀
+  {r : List Hstar.Observation.Completion.Reflection.Mixed.Rule} {Γ : Hstar.Power.Ctx},
+  Hstar.Observation.Completion.Reflection.Mixed.lift Hstar.Observation.Completion.Reflection.Flat.Native.Bound.theory ⊆
+      r →
+    Hstar.Observation.Completion.Reflection.Mixed.Models Hstar.Observation.Completion.Reflection.Flat.Exchange.meaning
+        r →
+      ∀ (p : Hstar.Power.Source.Formula Γ),
+        have goal :=
+          Hstar.Observation.Completion.Reflection.Mixed.Derives r
+            (Hstar.Observation.Completion.Reflection.Mixed.Fact.holds
+              (Hstar.Observation.Completion.Reflection.Flat.Spell.target
+                Hstar.Observation.Completion.Reflection.Loop.Ground.scott Hstar.Term.j p.encode));
+        (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+          (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Exchange.arithmetic_of
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Exchange.arithmetic_of' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Exchange.arithmetic_of
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Exchange.key_iff : ∀ (x y : Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Flat.Exchange.meaning
+      (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Reflection.Flat.Exchange.key x y)) ↔
+    Hstar.Observation.Completion.DataTerms.value x = Hstar.Observation.Completion.DataTerms.value y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Exchange.key_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Exchange.key_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Exchange.key_iff
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Exchange.model : Hstar.Observation.Completion.Reflection.Mixed.Models
+  Hstar.Observation.Completion.Reflection.Flat.Exchange.meaning
+  Hstar.Observation.Completion.Reflection.Flat.Exchange.rules
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Exchange.model
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Exchange.model' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Exchange.model
+
+/-! ## Hstar.Oracle.MixedImport -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Exchange.exact : ∀ (x y : Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Mixed.Derives Hstar.Observation.Completion.Reflection.Flat.Exchange.rules
+      (Hstar.Observation.Completion.Reflection.Mixed.Fact.holds
+        (Hstar.Observation.Completion.Reflection.Flat.Exchange.key x y)) ↔
+    Hstar.Observation.Completion.Reflection.Mixed.Derives Hstar.Observation.Completion.Reflection.Flat.Exchange.rules
+      (Hstar.Observation.Completion.Reflection.Mixed.Fact.eq x y)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Exchange.exact
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Exchange.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Exchange.exact
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Exchange.exchange : ∀
+  {r : List Hstar.Observation.Completion.Reflection.Mixed.Rule} {x y : Hstar.Term},
+  Hstar.Observation.Completion.Reflection.Flat.Exchange.rules ⊆ r →
+    (Hstar.Observation.Completion.Reflection.Mixed.Derives r
+        (Hstar.Observation.Completion.Reflection.Mixed.Fact.holds
+          (Hstar.Observation.Completion.Reflection.Flat.Exchange.key x y)) ↔
+      Hstar.Observation.Completion.Reflection.Mixed.Derives r
+        (Hstar.Observation.Completion.Reflection.Mixed.Fact.eq x y))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Exchange.exchange
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Exchange.exchange' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Exchange.exchange
+
+/-! ## Hstar.Oracle.MixedModel -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Mixed.Derives.sound : ∀
+  {r : List Hstar.Observation.Completion.Reflection.Mixed.Rule} {h : Hstar.Observation.Completion → Prop}
+  {p : Hstar.Observation.Completion.Reflection.Mixed.Fact},
+  Hstar.Observation.Completion.Reflection.Mixed.Models h r →
+    Hstar.Observation.Completion.Reflection.Mixed.Derives r p → Hstar.Observation.Completion.Reflection.Mixed.TrueIn h p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Mixed.Derives.sound
+/--
+info: 'Hstar.Observation.Completion.Reflection.Mixed.Derives.sound' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Mixed.Derives.sound
+/--
+info: @Hstar.Observation.Completion.Reflection.Mixed.model_lift : ∀ {h : Hstar.Observation.Completion → Prop}
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  {l : Hstar.Observation.Completion.Reflection.UnaryHorn.Library Unit}
+  (ev : Hstar.Observation.Completion.Reflection.Finite.Program a → Hstar.Observation.Completion),
+  (∀ (t : Hstar.Term),
+      ev (Hstar.Observation.Completion.Reflection.Finite.code a t) = Hstar.Observation.Completion.DataTerms.value t) →
+    (∀ (x y : Hstar.Term),
+        Hstar.Observation.Completion.Reflection.UnaryHorn.Congruence l.equalities x y →
+          Hstar.Observation.Completion.Reflection.Finite.code a x =
+            Hstar.Observation.Completion.Reflection.Finite.code a y) →
+      (∀ b ∈ l.clauses, b.equations = 0) →
+        (Hstar.Observation.Completion.Reflection.UnaryHorn.Closed l.clauses fun x x_1 => h (ev x_1)) →
+          Hstar.Observation.Completion.Reflection.Mixed.Models h (Hstar.Observation.Completion.Reflection.Mixed.lift l)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Mixed.model_lift
+/--
+info: 'Hstar.Observation.Completion.Reflection.Mixed.model_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Mixed.model_lift
+
+/-! ## Hstar.Oracle.MixedNative -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Exchange.base : Hstar.Observation.Completion.Reflection.Mixed.Models
+  Hstar.Observation.Completion.Reflection.Flat.Exchange.meaning
+  (Hstar.Observation.Completion.Reflection.Mixed.lift Hstar.Observation.Completion.Reflection.Flat.Native.Bound.theory)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Exchange.base
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Exchange.base' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Exchange.base
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Exchange.exactly : ∀ {Γ : Hstar.Power.Ctx}
+  (p : Hstar.Power.Source.Formula Γ),
+  Hstar.Observation.Completion.Reflection.Flat.Exchange.meaning
+      (Hstar.Observation.Completion.DataTerms.value
+        (Hstar.Observation.Completion.Reflection.Flat.Spell.target
+          Hstar.Observation.Completion.Reflection.Loop.Ground.scott Hstar.Term.j p.encode)) ↔
+    ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Exchange.exactly
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Exchange.exactly' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Exchange.exactly
+
+/-! ## Hstar.Oracle.MixedRules -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Mixed.of_equation : ∀
+  {l : Hstar.Observation.Completion.Reflection.UnaryHorn.Library Unit} {x y : Hstar.Term},
+  Hstar.Observation.Completion.Reflection.UnaryHorn.Congruence l.equalities x y →
+    Hstar.Observation.Completion.Reflection.Mixed.Derives (Hstar.Observation.Completion.Reflection.Mixed.lift l)
+      (Hstar.Observation.Completion.Reflection.Mixed.Fact.eq x y)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Mixed.of_equation
+/--
+info: 'Hstar.Observation.Completion.Reflection.Mixed.of_equation' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Mixed.of_equation
+/--
+info: @Hstar.Observation.Completion.Reflection.Mixed.of_unary : ∀
+  {l : Hstar.Observation.Completion.Reflection.UnaryHorn.Library Unit} {x : Hstar.Term} {k : Unit},
+  l.Derives k x →
+    Hstar.Observation.Completion.Reflection.Mixed.Derives (Hstar.Observation.Completion.Reflection.Mixed.lift l)
+      (Hstar.Observation.Completion.Reflection.Mixed.Fact.holds x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Mixed.of_unary
+/--
+info: 'Hstar.Observation.Completion.Reflection.Mixed.of_unary' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Mixed.of_unary
 
 /-! ## Hstar.Oracle.ModalClosure -/
 
