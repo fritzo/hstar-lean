@@ -12,6 +12,8 @@ gives a set model of **Zermelo–Fraenkel set theory with choice (ZFC)**,
 including every standard schema instance with parameters. A separate
 [proof translation](../Hstar/Oracle/WorkSetTheory.lean) from ordinary
 ZFC derivations takes first-order completeness as an explicit hypothesis.
+[The integrated transfer](zfc-transfer.md) discharges it in Lean and
+proves conservativity for the translated fragment.
 
 ## The sixteen class axioms
 
@@ -83,11 +85,11 @@ Three different statements are checked.
    `Graph.zfc_of_complete`. It says that for every finite list and
    sentence, validity in all small models of the list gives a proof
    in our [particular calculus](../Hstar/Oracle/MembershipProof.lean).
-   Given that hypothesis, opposing ZFC derivations collapse all program
-   equations by `Graph.collapse_of_complete`.
+   [Henkin.complete](../Hstar/Oracle/HenkinComplete.lean) supplies this
+   implication. Opposing ZFC derivations collapse all program equations
+   by [Graph.zfc_collapse](../Hstar/Oracle/WorkZFC.lean).
 
-This argument gives a reduction of contradiction proofs relative
-to first-order completeness. It does not measure which weak base
+The reduction of contradiction proofs uses first-order completeness. It does not measure which weak base
 theory can formalize the reduction. A proof obtained via completeness
 need not resemble the supplied deduction. An effective compiler with
 any useful size bound is a separate objective. In particular a single extra fact can be very

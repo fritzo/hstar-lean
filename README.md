@@ -91,6 +91,13 @@ Beyond the paper, checked Lean 4 results are organized into eight areas
   [signed bridges](doc/working-logic.md) and [checked replays](doc/working-replays.md).
   See the [research goals](doc/ethos.md) for how proof translation and
   theorem discovery fit together.
+- **[Set theory](doc/zfc-transfer.md)** adds a closed assertion that a
+  [finite class theory](doc/class-models.md) has a well-founded model.
+  Every proof of Zermelo–Fraenkel set theory with choice in the source
+  calculus gives a program deduction. For [learning new rules](doc/conservative-learning.md),
+  distinguish the conservativity of translated assertions from that of
+  [native program laws](doc/native-validity.md). A counterexample to a
+  native law amounts to [one equation](doc/equation-witnesses.md).
 - **[Unique fixed points](doc/unique-fixed-points.md)** characterize
   well-founded recursion on presented datatypes. For
   [hereditarily finite sets](doc/program-sets.md), the tree quotient
