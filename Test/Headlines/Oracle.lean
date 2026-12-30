@@ -60,6 +60,12 @@ import Hstar.Oracle.Callback
 import Hstar.Oracle.CanonicalNames
 import Hstar.Oracle.CertificateLimits
 import Hstar.Oracle.Certificates
+import Hstar.Oracle.ChoicesBoolean
+import Hstar.Oracle.ChoicesCode
+import Hstar.Oracle.ChoicesCorners
+import Hstar.Oracle.ChoicesExact
+import Hstar.Oracle.ChoicesMinimal
+import Hstar.Oracle.ChoicesProbe
 import Hstar.Oracle.ChurchAlias
 import Hstar.Oracle.ChurchArithmetic
 import Hstar.Oracle.ChurchExport
@@ -3736,6 +3742,220 @@ info: 'Hstar.Observation.Completion.greatest_certificate' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.greatest_certificate
+
+/-! ## Hstar.Oracle.ChoicesBoolean -/
+
+/--
+info: @Hstar.Observation.Completion.Choices.Tree.fits_iff : ∀ {D : Hstar.Observation.Completion → Prop}
+  {m x y : Hstar.Observation.Completion} {t : Hstar.Observation.Completion.Choices.Tree},
+  Hstar.Observation.Completion.Choices.Tree.Boolean D m → D x → D y → x ≠ y → (t.Fits ↔ t.Law D m)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Choices.Tree.fits_iff
+/--
+info: 'Hstar.Observation.Completion.Choices.Tree.fits_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Choices.Tree.fits_iff
+
+/-! ## Hstar.Oracle.ChoicesCode -/
+
+/--
+info: @Hstar.Observation.Completion.Choices.Tree.Law.isolated : ∀ {D : Hstar.Observation.Completion → Prop}
+  {m : Hstar.Observation.Completion} {t : Hstar.Observation.Completion.Choices.Tree},
+  t.Law D m → t.Fits → t.Passes → Hstar.Observation.Completion.Isolated D
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Choices.Tree.Law.isolated
+/--
+info: 'Hstar.Observation.Completion.Choices.Tree.Law.isolated' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Choices.Tree.Law.isolated
+/--
+info: Hstar.Observation.Completion.Choices.Tree.probe_at : ∀ (t : Hstar.Observation.Completion.Choices.Tree)
+  (m x y : Hstar.Observation.Completion),
+  (((Hstar.Observation.Completion.DataTerms.value t.probe).app m).app x).app y =
+    Hstar.Observation.Completion.Choices.Tree.run m x y (Hstar.Observation.Completion.embed TOP)
+      (Hstar.Observation.Completion.embed ⊥) t
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Choices.Tree.probe_at
+/--
+info: 'Hstar.Observation.Completion.Choices.Tree.probe_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Choices.Tree.probe_at
+
+/-! ## Hstar.Oracle.ChoicesCorners -/
+
+/--
+info: @Hstar.Observation.Completion.Choices.corner : ∀ {f : Hstar.Observation.Completion},
+  (f.app (Hstar.Observation.Completion.embed TOP)).app (Hstar.Observation.Completion.embed ⊥) =
+      Hstar.Observation.Completion.embed ⊥ →
+    (f.app (Hstar.Observation.Completion.embed ⊥)).app (Hstar.Observation.Completion.embed TOP) =
+        Hstar.Observation.Completion.embed ⊥ →
+      (f.app (Hstar.Observation.Completion.embed TOP)).app (Hstar.Observation.Completion.embed TOP) =
+        Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Choices.corner
+/--
+info: 'Hstar.Observation.Completion.Choices.corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Choices.corner
+/--
+info: @Hstar.Observation.Completion.Choices.corners : ∀ {f : Hstar.Observation.Completion},
+  (f.app (Hstar.Observation.Completion.embed ⊥)).app (Hstar.Observation.Completion.embed ⊥) =
+      Hstar.Observation.Completion.embed ⊥ →
+    ((f.app (Hstar.Observation.Completion.embed ⊥)).app (Hstar.Observation.Completion.embed TOP) =
+          Hstar.Observation.Completion.embed ⊥ ∨
+        (f.app (Hstar.Observation.Completion.embed ⊥)).app (Hstar.Observation.Completion.embed TOP) =
+          Hstar.Observation.Completion.embed TOP) ∧
+      ((f.app (Hstar.Observation.Completion.embed TOP)).app (Hstar.Observation.Completion.embed ⊥) =
+          Hstar.Observation.Completion.embed ⊥ ∨
+        (f.app (Hstar.Observation.Completion.embed TOP)).app (Hstar.Observation.Completion.embed ⊥) =
+          Hstar.Observation.Completion.embed TOP)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Choices.corners
+/--
+info: 'Hstar.Observation.Completion.Choices.corners' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Choices.corners
+
+/-! ## Hstar.Oracle.ChoicesExact -/
+
+/--
+info: @Hstar.Observation.Completion.Choices.Tree.exact : ∀ {t : Hstar.Observation.Completion.Choices.Tree},
+  t.Fits → (t.Safe ↔ t.Passes)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Choices.Tree.exact
+/--
+info: 'Hstar.Observation.Completion.Choices.Tree.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Choices.Tree.exact
+/--
+info: @Hstar.Observation.Completion.Choices.Tree.refute : ∀ {t : Hstar.Observation.Completion.Choices.Tree},
+  ¬t.Passes →
+    ∃ i,
+      t.Law Hstar.Observation.Completion.Choices.Tree.axes
+        (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Choices.always i))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Choices.Tree.refute
+/--
+info: 'Hstar.Observation.Completion.Choices.Tree.refute' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Choices.Tree.refute
+
+/-! ## Hstar.Oracle.ChoicesMinimal -/
+
+/--
+info: @Hstar.Observation.Completion.Choices.Tree.criterion : ∀ {t : Hstar.Observation.Completion.Choices.Tree},
+  t.Good ↔
+    t.left = Hstar.Observation.Completion.Choices.Leaf.first ∧
+      t.unequal = Hstar.Observation.Completion.Choices.Leaf.second ∧
+        t.right ≠ Hstar.Observation.Completion.Choices.Leaf.second
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Choices.Tree.criterion
+/--
+info: 'Hstar.Observation.Completion.Choices.Tree.criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Choices.Tree.criterion
+/--
+info: Hstar.Observation.Completion.Choices.Tree.example_good : Hstar.Observation.Completion.Choices.Tree.exampleTree.Good ∧
+  Hstar.Observation.Completion.Choices.Tree.exampleTree.calls = 2
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Choices.Tree.example_good
+/--
+info: 'Hstar.Observation.Completion.Choices.Tree.example_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Choices.Tree.example_good
+/--
+info: Hstar.Observation.Completion.Choices.Tree.example_iff : ∀ (D : Hstar.Observation.Completion → Prop)
+  (m : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Choices.Tree.exampleTree.Law D m ↔ Hstar.Observation.Completion.Diagonal.Switch D m
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Choices.Tree.example_iff
+/--
+info: 'Hstar.Observation.Completion.Choices.Tree.example_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Choices.Tree.example_iff
+/--
+info: @Hstar.Observation.Completion.Choices.Tree.lower : ∀ {t : Hstar.Observation.Completion.Choices.Tree},
+  t.Good → 2 ≤ t.calls
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Choices.Tree.lower
+/--
+info: 'Hstar.Observation.Completion.Choices.Tree.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Choices.Tree.lower
+/--
+info: @Hstar.Observation.Completion.Choices.Tree.minimal_iff : ∀ {t : Hstar.Observation.Completion.Choices.Tree},
+  t.Minimal ↔ t.Good ∧ t.calls ≤ 2
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Choices.Tree.minimal_iff
+/--
+info: 'Hstar.Observation.Completion.Choices.Tree.minimal_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Choices.Tree.minimal_iff
+
+/-! ## Hstar.Oracle.ChoicesProbe -/
+
+/--
+info: @Hstar.Observation.Completion.Choices.Tree.Law.exact : ∀ {D : Hstar.Observation.Completion → Prop}
+  {m x y : Hstar.Observation.Completion} {t : Hstar.Observation.Completion.Choices.Tree},
+  t.Law D m →
+    t.Fits →
+      t.Passes →
+        D x →
+          D y →
+            (Hstar.Observation.Completion.Choices.Tree.run m x y (Hstar.Observation.Completion.embed TOP)
+                  (Hstar.Observation.Completion.embed ⊥) t =
+                Hstar.Observation.Completion.embed ⊥ ↔
+              x ≠ y)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Choices.Tree.Law.exact
+/--
+info: 'Hstar.Observation.Completion.Choices.Tree.Law.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Choices.Tree.Law.exact
+/--
+info: @Hstar.Observation.Completion.Choices.Tree.Law.hits : ∀ {D : Hstar.Observation.Completion → Prop}
+  {m x : Hstar.Observation.Completion} {t : Hstar.Observation.Completion.Choices.Tree},
+  t.Law D m →
+    D x →
+      t.Fits →
+        t.Passes →
+          Hstar.Observation.Completion.Choices.Tree.run m x x (Hstar.Observation.Completion.embed TOP)
+              (Hstar.Observation.Completion.embed ⊥) t =
+            Hstar.Observation.Completion.embed TOP
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Choices.Tree.Law.hits
+/--
+info: 'Hstar.Observation.Completion.Choices.Tree.Law.hits' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Choices.Tree.Law.hits
 
 /-! ## Hstar.Oracle.ChurchAlias -/
 
