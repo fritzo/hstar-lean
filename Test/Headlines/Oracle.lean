@@ -434,7 +434,12 @@ import Hstar.Oracle.Strength
 import Hstar.Oracle.Subtest
 import Hstar.Oracle.SumPrograms
 import Hstar.Oracle.SupportReflection
+import Hstar.Oracle.TableComplete
+import Hstar.Oracle.TableCorners
+import Hstar.Oracle.TableLaws
+import Hstar.Oracle.TableMinimum
 import Hstar.Oracle.TablePrograms
+import Hstar.Oracle.TableProgramsCube
 import Hstar.Oracle.TableRealization
 import Hstar.Oracle.Total
 import Hstar.Oracle.Transfer
@@ -23477,6 +23482,131 @@ info: 'Hstar.Observation.Completion.Reflection.reflected_point' depends on axiom
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.reflected_point
 
+/-! ## Hstar.Oracle.TableComplete -/
+
+/--
+info: @Hstar.Observation.Completion.TableLaws.complete : ∀ {s : Hstar.Observation.Completion.TableLaws.Law → Prop}
+  {c : Hstar.Observation.Completion.TableLaws.Law},
+  Hstar.Observation.Completion.TableLaws.OnCube s c ↔ Hstar.Observation.Completion.TableLaws.Entails s c
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.TableLaws.complete
+/--
+info: 'Hstar.Observation.Completion.TableLaws.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.TableLaws.complete
+/--
+info: @Hstar.Observation.Completion.TableLaws.transfer : ∀ {s : Hstar.Observation.Completion.TableLaws.Law → Prop}
+  {c : Hstar.Observation.Completion.TableLaws.Law} {α : Type u_1} [inst : BooleanAlgebra α],
+  Hstar.Observation.Completion.TableLaws.OnCube s c →
+    ∀ {p : α → α},
+      Monotone p →
+        (∀ (i : Hstar.Observation.Completion.TableLaws.Law), s i → Hstar.Observation.Completion.TableLaws.Holds p i) →
+          Hstar.Observation.Completion.TableLaws.Holds p c
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.TableLaws.transfer
+/--
+info: 'Hstar.Observation.Completion.TableLaws.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.TableLaws.transfer
+
+/-! ## Hstar.Oracle.TableCorners -/
+
+/--
+info: Hstar.Observation.Completion.TableLaws.no_meet : ∀ (f p : Hstar.Observation.Completion),
+  (f.app (p.app (Hstar.Observation.Completion.embed ⊥))).app (p.app (Hstar.Observation.Completion.embed TOP)) ≤
+      p.app (Hstar.Observation.Completion.embed ⊥) →
+    (f.app (p.app (Hstar.Observation.Completion.embed TOP))).app (p.app (Hstar.Observation.Completion.embed ⊥)) ≤
+        p.app (Hstar.Observation.Completion.embed ⊥) →
+      p.app (Hstar.Observation.Completion.embed TOP) ≤
+          (f.app (p.app (Hstar.Observation.Completion.embed TOP))).app
+            (p.app (Hstar.Observation.Completion.embed TOP)) →
+        ∀ (x : Hstar.Observation.Completion), p.app x = p.app (Hstar.Observation.Completion.embed ⊥)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.TableLaws.no_meet
+/--
+info: 'Hstar.Observation.Completion.TableLaws.no_meet' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.TableLaws.no_meet
+/--
+info: Hstar.Observation.Completion.TableLaws.no_projection : ∀ (p : Hstar.Observation.Completion),
+  (∀ (x : Hstar.Observation.Completion), ∃ a, p.app x = Hstar.Observation.Completion.TableLaws.input a) →
+    (∀ (a : Hstar.Observation.Completion.TableLaws.Cube),
+        p.app (Hstar.Observation.Completion.TableLaws.input a) = Hstar.Observation.Completion.TableLaws.input a) →
+      False
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.TableLaws.no_projection
+/--
+info: 'Hstar.Observation.Completion.TableLaws.no_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.TableLaws.no_projection
+
+/-! ## Hstar.Oracle.TableLaws -/
+
+/--
+info: @Hstar.Observation.Completion.TableLaws.intersection : ∀ {α : Type u_1} [inst : BooleanAlgebra α] {p : α → α},
+  Monotone p →
+    Hstar.Observation.Completion.TableLaws.Holds p Hstar.Observation.Completion.TableLaws.Law.reductive →
+      Hstar.Observation.Completion.TableLaws.Holds p Hstar.Observation.Completion.TableLaws.Law.joinCompatible ∨
+          Hstar.Observation.Completion.TableLaws.Holds p Hstar.Observation.Completion.TableLaws.Law.preservesJoin →
+        ∀ (x : α), p x = p TOP ⊓ x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.TableLaws.intersection
+/--
+info: 'Hstar.Observation.Completion.TableLaws.intersection' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.TableLaws.intersection
+/--
+info: @Hstar.Observation.Completion.TableLaws.sound : ∀ {α : Type u_1} [inst : BooleanAlgebra α] {p : α → α},
+  Monotone p → Hstar.Observation.Completion.TableLaws.Closed (Hstar.Observation.Completion.TableLaws.Holds p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.TableLaws.sound
+/--
+info: 'Hstar.Observation.Completion.TableLaws.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.TableLaws.sound
+/--
+info: @Hstar.Observation.Completion.TableLaws.union : ∀ {α : Type u_1} [inst : BooleanAlgebra α] {p : α → α},
+  Monotone p →
+    Hstar.Observation.Completion.TableLaws.Holds p Hstar.Observation.Completion.TableLaws.Law.extensive →
+      Hstar.Observation.Completion.TableLaws.Holds p Hstar.Observation.Completion.TableLaws.Law.meetCompatible ∨
+          Hstar.Observation.Completion.TableLaws.Holds p Hstar.Observation.Completion.TableLaws.Law.preservesMeet →
+        ∀ (x : α), p x = p ⊥ ⊔ x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.TableLaws.union
+/--
+info: 'Hstar.Observation.Completion.TableLaws.union' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.TableLaws.union
+
+/-! ## Hstar.Oracle.TableMinimum -/
+
+/--
+info: @Hstar.Observation.Completion.TableLaws.minimum : ∀ {n : ℕ}
+  {p : Fin n → Hstar.Observation.Completion.TableLaws.Law → Prop}
+  {q : Fin n → Hstar.Observation.Completion.TableLaws.Law}, Hstar.Observation.Completion.TableLaws.Presents p q → 17 ≤ n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.TableLaws.minimum
+/--
+info: 'Hstar.Observation.Completion.TableLaws.minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.TableLaws.minimum
+
 /-! ## Hstar.Oracle.TablePrograms -/
 
 /--
@@ -23507,6 +23637,37 @@ info: 'Hstar.Observation.Completion.Reflection.equalityTest_zero' depends on axi
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.equalityTest_zero
+
+/-! ## Hstar.Oracle.TableProgramsCube -/
+
+/--
+info: @Hstar.Observation.Completion.TableLaws.counterexample : ∀ {s : Hstar.Observation.Completion.TableLaws.Law → Prop}
+  {c : Hstar.Observation.Completion.TableLaws.Law},
+  ¬Hstar.Observation.Completion.TableLaws.Entails s c ↔
+    ∃ p f,
+      Hstar.Observation.Completion.TableLaws.Implements p f ∧
+        (∀ (i : Hstar.Observation.Completion.TableLaws.Law), s i → Hstar.Observation.Completion.TableLaws.Holds f i) ∧
+          ¬Hstar.Observation.Completion.TableLaws.Holds f c
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.TableLaws.counterexample
+/--
+info: 'Hstar.Observation.Completion.TableLaws.counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.TableLaws.counterexample
+/--
+info: Hstar.Observation.Completion.TableLaws.representable : ∀
+  (f : Hstar.Observation.Completion.TableLaws.Cube → Hstar.Observation.Completion.TableLaws.Cube),
+  (∃ t, Hstar.Observation.Completion.TableLaws.Implements t f) ↔ Monotone f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.TableLaws.representable
+/--
+info: 'Hstar.Observation.Completion.TableLaws.representable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.TableLaws.representable
 
 /-! ## Hstar.Oracle.TableRealization -/
 
