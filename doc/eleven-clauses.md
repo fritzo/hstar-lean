@@ -90,12 +90,21 @@ variables. All variables occur in premises. Each row has at most two inputs.
 | [Annihilators](annihilators.md) with separation | 12 | 21 |
 | [Double orthogonality](orthogonality.md) with separation | 12 | 21 |
 
+[Single.local_of_algebra and Single.vanish_of_algebra](../Hstar/Oracle/SingleBasis.lean)
+give the lower bounds for the local join and annihilator variants over
+any [background algebra](background-laws.md) even without equality
+feedback. With feedback, [SingleDeletion](../Hstar/Oracle/SingleDeletion.lean)
+checks soundness of all ground deductions for each variant and carries
+the [separation counterexample](separation-deletion.md) over to the
+shorter annihilator list. Deleting that clause loses the particular
+translation of comprehension for nonzero numbers.
+
 These counts assume ordinary equality congruence. They give upper bounds.
 Generating substitutions by repeated composition can require large
 intermediate programs. A search engine might benefit from keeping
 direct substitution, equality formation and reflexivity as shortcuts.
 
 ```sh
-lake build Hstar.Oracle.SingleLists
-lake env leanchecker Hstar.Oracle.SingleEquivalence Hstar.Oracle.SingleLists
+lake build Hstar.Oracle.SingleBasis Hstar.Oracle.SingleDeletion
+lake env leanchecker Hstar.Oracle.SingleBasis Hstar.Oracle.SingleDeletion
 ```

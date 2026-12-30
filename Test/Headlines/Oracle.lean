@@ -642,6 +642,8 @@ import Hstar.Oracle.ShortLift
 import Hstar.Oracle.ShortQuotient
 import Hstar.Oracle.SignedFolds
 import Hstar.Oracle.SingleAction
+import Hstar.Oracle.SingleBasis
+import Hstar.Oracle.SingleDeletion
 import Hstar.Oracle.SingleEquivalence
 import Hstar.Oracle.SingleLists
 import Hstar.Oracle.SinglePoint
@@ -32064,6 +32066,145 @@ info: 'Hstar.Observation.Completion.Reflection.Single.least' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Single.least
+
+/-! ## Hstar.Oracle.SingleBasis -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Single.local_of_algebra : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D]
+  {lo hi : D},
+  Hstar.Observation.Completion.Reflection.Audit.Calculation.Endpoints D lo hi →
+    Hstar.Observation.Completion.Reflection.Audit.Calculation.Exchange D →
+      Hstar.Observation.Completion.Reflection.Audit.Calculation.Rearranges D →
+        (∀ (x : D),
+            Hstar.Algebra.app
+                (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Audit.Short.blue)
+                  (Hstar.Algebra.denote Hstar.Term.identity))
+                x =
+              x) →
+          ∀ (h : D → Prop),
+            Hstar.Observation.Completion.Reflection.Mixed.Algebraic.closed h
+                (List.map Hstar.Observation.Completion.Reflection.Mixed.plain
+                  (Hstar.Observation.Completion.Reflection.Single.core
+                    Hstar.Observation.Completion.Reflection.Flat.LocalJoin.collectRule)) →
+              ∀ {Γ : Hstar.Power.Ctx} {q : Hstar.Power.Source.Formula Γ} (i : Hstar.Power.Source.Proof [] q),
+                h
+                  (Hstar.Algebra.denote
+                    (Hstar.Observation.Completion.Reflection.Flat.Spell.target
+                      Hstar.Observation.Completion.Reflection.Loop.Ground.scott Hstar.Term.j q.encode))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Single.local_of_algebra
+/--
+info: 'Hstar.Observation.Completion.Reflection.Single.local_of_algebra' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Single.local_of_algebra
+/--
+info: Hstar.Observation.Completion.Reflection.Single.transfer : ∀
+  (a : Hstar.Observation.Completion.Reflection.UnaryHorn.Clause Unit)
+  (xs : Hstar.Observation.Completion.Reflection.Mixed.Presentation) {q : Hstar.Term},
+  (Hstar.Observation.Completion.Reflection.Mixed.library
+          (xs ++ Hstar.Observation.Completion.Reflection.Flat.Leibniz.original a)).Derives
+      () q →
+    (Hstar.Observation.Completion.Reflection.Mixed.library
+          (xs ++ Hstar.Observation.Completion.Reflection.Single.core a)).Derives
+      () q
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Single.transfer
+/--
+info: 'Hstar.Observation.Completion.Reflection.Single.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Single.transfer
+/--
+info: @Hstar.Observation.Completion.Reflection.Single.vanish_of_algebra : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D]
+  {lo hi : D},
+  Hstar.Observation.Completion.Reflection.Audit.Calculation.Endpoints D lo hi →
+    Hstar.Observation.Completion.Reflection.Audit.Calculation.Exchange D →
+      Hstar.Observation.Completion.Reflection.Audit.Calculation.Rearranges D →
+        (∀ (x : D),
+            Hstar.Algebra.app
+                (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Audit.Short.blue)
+                  (Hstar.Algebra.denote Hstar.Term.identity))
+                x =
+              x) →
+          ∀ (h : D → Prop),
+            Hstar.Observation.Completion.Reflection.Mixed.Algebraic.closed h
+                (List.map Hstar.Observation.Completion.Reflection.Mixed.plain
+                  (Hstar.Observation.Completion.Reflection.Flat.Double.separation ::
+                    Hstar.Observation.Completion.Reflection.Single.core
+                      Hstar.Observation.Completion.Reflection.Flat.Annihilator.collectRule)) →
+              ∀ {Γ : Hstar.Power.Ctx} {q : Hstar.Power.Source.Formula Γ} (i : Hstar.Power.Source.Proof [] q),
+                h
+                  (Hstar.Algebra.denote
+                    (Hstar.Observation.Completion.Reflection.Flat.Annihilator.Literal.target
+                      Hstar.Observation.Completion.Reflection.Delta.alphabet q.encode))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Single.vanish_of_algebra
+/--
+info: 'Hstar.Observation.Completion.Reflection.Single.vanish_of_algebra' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Single.vanish_of_algebra
+
+/-! ## Hstar.Oracle.SingleDeletion -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Single.deletion : Hstar.Observation.Completion.Reflection.Single.vanish =
+    Hstar.Observation.Completion.Reflection.Flat.Leibniz.extend
+      (Hstar.Observation.Completion.Reflection.Single.core
+          Hstar.Observation.Completion.Reflection.Flat.Annihilator.collectRule ++
+        [Hstar.Observation.Completion.Reflection.Flat.Double.separation]) ∧
+  Hstar.Observation.Completion.Reflection.Single.without =
+      Hstar.Observation.Completion.Reflection.Flat.Leibniz.extend
+        (Hstar.Observation.Completion.Reflection.Single.core
+          Hstar.Observation.Completion.Reflection.Flat.Annihilator.collectRule) ∧
+    Hstar.Observation.Completion.Reflection.Mixed.Derives Hstar.Observation.Completion.Reflection.Single.vanish
+        Hstar.Observation.Completion.Reflection.Twin.goal ∧
+      ¬Hstar.Observation.Completion.Reflection.Mixed.Derives Hstar.Observation.Completion.Reflection.Single.without
+          Hstar.Observation.Completion.Reflection.Twin.goal
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Single.deletion
+/--
+info: 'Hstar.Observation.Completion.Reflection.Single.deletion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Single.deletion
+/--
+info: @Hstar.Observation.Completion.Reflection.Single.localJoin_sound : ∀
+  {p : Hstar.Observation.Completion.Reflection.Mixed.Fact},
+  Hstar.Observation.Completion.Reflection.Mixed.Derives Hstar.Observation.Completion.Reflection.Single.localJoin p →
+    Hstar.Observation.Completion.Reflection.Mixed.TrueIn Hstar.Observation.Completion.Reflection.Flat.Exchange.meaning p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Single.localJoin_sound
+/--
+info: 'Hstar.Observation.Completion.Reflection.Single.localJoin_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Single.localJoin_sound
+/--
+info: @Hstar.Observation.Completion.Reflection.Single.vanish_sound : ∀
+  {p : Hstar.Observation.Completion.Reflection.Mixed.Fact},
+  Hstar.Observation.Completion.Reflection.Mixed.Derives Hstar.Observation.Completion.Reflection.Single.vanish p →
+    Hstar.Observation.Completion.Reflection.Mixed.TrueIn Hstar.Observation.Completion.Reflection.Flat.Exchange.meaning p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Single.vanish_sound
+/--
+info: 'Hstar.Observation.Completion.Reflection.Single.vanish_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Single.vanish_sound
 
 /-! ## Hstar.Oracle.SingleEquivalence -/
 
