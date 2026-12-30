@@ -6,6 +6,8 @@ argument of application. The [guarded theory](guarded-arithmetic.md)
 still translates every source derivation after any finite sequence
 of sound exchanges. The proof allows new equations to identify
 programs already carrying logical facts.
+One [pointwise restriction rule](pointwise-restrictions.md) can
+implement the entire exchange with additional equations.
 
 ## Three exact correspondences
 

@@ -124,7 +124,9 @@ import Hstar.Oracle.FeedbackMap
 import Hstar.Oracle.FeedbackReduction
 import Hstar.Oracle.FeedbackReplay
 import Hstar.Oracle.FeedbackRules
+import Hstar.Oracle.FeedbackScope
 import Hstar.Oracle.FeedbackSimulation
+import Hstar.Oracle.FeedbackSingle
 import Hstar.Oracle.FeedbackStrength
 import Hstar.Oracle.FeedbackZero
 import Hstar.Oracle.FiniteAdequacy
@@ -350,6 +352,9 @@ import Hstar.Oracle.RouteRecursion
 import Hstar.Oracle.RuleInduction
 import Hstar.Oracle.RuleProjection
 import Hstar.Oracle.RuleStrategy
+import Hstar.Oracle.Sampling
+import Hstar.Oracle.SamplingMask
+import Hstar.Oracle.SamplingProjection
 import Hstar.Oracle.Saturation
 import Hstar.Oracle.ScottCases
 import Hstar.Oracle.ScottCode
@@ -7157,6 +7162,28 @@ info: 'Hstar.Observation.Completion.Reflection.Feedback.safe_both' depends on ax
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Feedback.safe_both
 
+/-! ## Hstar.Oracle.FeedbackScope -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Feedback.safe_project : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet},
+  a.OrbitValid →
+    ∀ {u : Hstar.Term → Prop},
+      (∀ {r : Hstar.Term},
+          u r → Hstar.Observation.Completion.Samples.Restriction (Hstar.Observation.Completion.DataTerms.value r)) →
+        Hstar.Observation.Completion.Reflection.Feedback.Safe
+          (Hstar.Observation.Completion.Reflection.Feedback.project u)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Feedback.safe_project
+/--
+info: 'Hstar.Observation.Completion.Reflection.Feedback.safe_project' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Feedback.safe_project
+
 /-! ## Hstar.Oracle.FeedbackSimulation -/
 
 /--
@@ -7178,6 +7205,71 @@ info: 'Hstar.Observation.Completion.Reflection.Feedback.Reach.combine' depends o
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Feedback.Reach.combine
+
+/-! ## Hstar.Oracle.FeedbackSingle -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Feedback.implements_project : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet} {u : Hstar.Term → Prop},
+  Hstar.Observation.Completion.Reflection.Feedback.Support a Hstar.Observation.Completion.Reflection.Feedback.empty →
+    (∀ {r : Hstar.Term}, Hstar.Observation.Completion.Reflection.Feedback.Scope a r → u r) →
+      Hstar.Observation.Completion.Reflection.Feedback.Implements a
+        (Hstar.Observation.Completion.Reflection.Feedback.both a)
+        (Hstar.Observation.Completion.Reflection.Feedback.project u)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Feedback.implements_project
+/--
+info: 'Hstar.Observation.Completion.Reflection.Feedback.implements_project' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Feedback.implements_project
+/--
+info: @Hstar.Observation.Completion.Reflection.Feedback.one_export : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet} {Γ : Hstar.Power.Ctx},
+  a.OrbitValid →
+    ∀ (p : Hstar.Power.Source.Formula Γ),
+      have b := Hstar.Observation.Completion.Reflection.Feedback.augmented a;
+      have s :=
+        Hstar.Observation.Completion.Reflection.Feedback.project
+          (Hstar.Observation.Completion.Reflection.Feedback.Scope b);
+      Hstar.Observation.Completion.Reflection.Feedback.Implements b
+          (Hstar.Observation.Completion.Reflection.Feedback.both b) s ∧
+        (∀ (a : Hstar.Power.Source.Proof [] p),
+            Hstar.Observation.Completion.Reflection.Feedback.Provable b s
+              (Hstar.Observation.Completion.Reflection.LocalData.target b p.encode)) ∧
+          (Hstar.Observation.Completion.Reflection.Feedback.Provable b s
+              (Hstar.Observation.Completion.Reflection.LocalData.target b p.encode) →
+            ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Feedback.one_export
+/--
+info: 'Hstar.Observation.Completion.Reflection.Feedback.one_export' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Feedback.one_export
+/--
+info: @Hstar.Observation.Completion.Reflection.Feedback.source : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet} {Γ : Hstar.Power.Ctx}
+  {r : Hstar.Observation.Completion.Reflection.Feedback.Rules},
+  a.OrbitValid →
+    Hstar.Observation.Completion.Reflection.Feedback.Safe r →
+      ∀ (p : Hstar.Power.Source.Formula Γ),
+        (∀ (a_1 : Hstar.Power.Source.Proof [] p),
+            Hstar.Observation.Completion.Reflection.Feedback.Provable a r
+              (Hstar.Observation.Completion.Reflection.LocalData.target a p.encode)) ∧
+          (Hstar.Observation.Completion.Reflection.Feedback.Provable a r
+              (Hstar.Observation.Completion.Reflection.LocalData.target a p.encode) →
+            ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Feedback.source
+/--
+info: 'Hstar.Observation.Completion.Reflection.Feedback.source' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Feedback.source
 
 /-! ## Hstar.Oracle.FeedbackStrength -/
 
@@ -19360,6 +19452,91 @@ info: 'Hstar.Observation.Completion.Kernel.Generates.of_strategy' depends on axi
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Kernel.Generates.of_strategy
+
+/-! ## Hstar.Oracle.Sampling -/
+
+/--
+info: @Hstar.Observation.Completion.Samples.Exact.compare : ∀ {r : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Samples.Exact r →
+    ∀ (f g : Hstar.Observation.Completion),
+      r.app f = r.app g ↔
+        ∀ (x p : Hstar.Observation.Completion), Hstar.Observation.Completion.Samples.Reads r p x → f.app x = g.app x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.Exact.compare
+/--
+info: 'Hstar.Observation.Completion.Samples.Exact.compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.Exact.compare
+
+/-! ## Hstar.Oracle.SamplingMask -/
+
+/--
+info: @Hstar.Observation.Completion.Samples.join_exact : ∀ {h : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Samples.Exact
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.j)).app h) ↔
+    (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.div).comp h = h
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.join_exact
+/--
+info: 'Hstar.Observation.Completion.Samples.join_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.join_exact
+/--
+info: Hstar.Observation.Completion.Samples.join_identity : ¬Hstar.Observation.Completion.Samples.Exact
+    ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.j)).app
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.join_identity
+/--
+info: 'Hstar.Observation.Completion.Samples.join_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.join_identity
+
+/-! ## Hstar.Oracle.SamplingProjection -/
+
+/--
+info: @Hstar.Observation.Completion.Samples.Restriction.idem : ∀ {r : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Samples.Restriction r → r.comp r = r
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.Restriction.idem
+/--
+info: 'Hstar.Observation.Completion.Samples.Restriction.idem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.Restriction.idem
+/--
+info: @Hstar.Observation.Completion.Samples.fromData : ∀ {α : Type} (a : Hstar.Observation.Completion.DataPrograms α),
+  Hstar.Observation.Completion.Samples.Restriction a.restrict
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.fromData
+/--
+info: 'Hstar.Observation.Completion.Samples.fromData' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.fromData
+/--
+info: @Hstar.Observation.Completion.Samples.generated : ∀ {z s k : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Shallow.OrbitSplit z s k →
+    have g := Hstar.Observation.Completion.Generation.guard (Hstar.Observation.Completion.Generation.orbit z s);
+    have t := Hstar.Observation.Completion.Reflection.Finite.fixedTest k;
+    Hstar.Observation.Completion.Samples.Restriction (Hstar.Observation.Completion.Samples.diagonal g t) ∧
+      g.comp (Hstar.Observation.Completion.Samples.diagonal g t) = g
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.generated
+/--
+info: 'Hstar.Observation.Completion.Samples.generated' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.generated
 
 /-! ## Hstar.Oracle.Saturation -/
 
