@@ -180,8 +180,11 @@ import Hstar.Oracle.InductiveLimit
 import Hstar.Oracle.InductiveReflection
 import Hstar.Oracle.InductiveStreams
 import Hstar.Oracle.InductiveSup
+import Hstar.Oracle.InsertionEquality
+import Hstar.Oracle.InsertionPrograms
 import Hstar.Oracle.InsertionSets
 import Hstar.Oracle.InsertionTerms
+import Hstar.Oracle.InsertionUnique
 import Hstar.Oracle.InternalAdjoints
 import Hstar.Oracle.IntersectionWords
 import Hstar.Oracle.InvariantData
@@ -194,6 +197,7 @@ import Hstar.Oracle.LocalReflection
 import Hstar.Oracle.Matching
 import Hstar.Oracle.MatchingPrograms
 import Hstar.Oracle.MatchingTerms
+import Hstar.Oracle.MemberQuantifiers
 import Hstar.Oracle.MemberScan
 import Hstar.Oracle.MergeLevels
 import Hstar.Oracle.MergePair
@@ -262,6 +266,8 @@ import Hstar.Oracle.QueryTranslation
 import Hstar.Oracle.QuotationCharacterization
 import Hstar.Oracle.QuotationLevels
 import Hstar.Oracle.QuotationRules
+import Hstar.Oracle.QuotientPrograms
+import Hstar.Oracle.QuotientTerms
 import Hstar.Oracle.Quoting
 import Hstar.Oracle.RankedData
 import Hstar.Oracle.RankedLanguage
@@ -10440,6 +10446,79 @@ info: 'Hstar.Observation.Completion.inductiveSup_hard' depends on axioms: [prope
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.inductiveSup_hard
 
+/-! ## Hstar.Oracle.InsertionEquality -/
+
+/--
+info: @Hstar.Observation.Completion.Insertion.equal_signal : ∀ {α : Type} {A : Hstar.Observation.Completion.DataPrograms α}
+  (x y : A.Nodes),
+  Hstar.Observation.Completion.Insertion.Signals ((Hstar.Observation.Completion.Insertion.equal.app ↑x).app ↑y)
+    (Hstar.Observation.Completion.Insertion.obj x = Hstar.Observation.Completion.Insertion.obj y)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.equal_signal
+/--
+info: 'Hstar.Observation.Completion.Insertion.equal_signal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.equal_signal
+
+/-! ## Hstar.Oracle.InsertionPrograms -/
+
+/--
+info: @Hstar.Observation.Completion.Insertion.present_eq : ∀ {α : Type} {A : Hstar.Observation.Completion.DataPrograms α}
+  (x y : A.Nodes),
+  (Hstar.Observation.Completion.Insertion.present A).app ↑x =
+      (Hstar.Observation.Completion.Insertion.present A).app ↑y ↔
+    Hstar.Observation.Completion.Insertion.obj x = Hstar.Observation.Completion.Insertion.obj y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.present_eq
+/--
+info: 'Hstar.Observation.Completion.Insertion.present_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.present_eq
+/--
+info: @Hstar.Observation.Completion.Insertion.spells_sets : ∀ {α : Type} {A : Hstar.Observation.Completion.DataPrograms α}
+  {d : Hstar.Observation.Completion.DataTerms},
+  d.Spells A →
+    (d.trees.quotient Hstar.Observation.Completion.Insertion.equalTerm).Spells
+      (Hstar.Observation.Completion.Insertion.sets A)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.spells_sets
+/--
+info: 'Hstar.Observation.Completion.Insertion.spells_sets' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.spells_sets
+/--
+info: Hstar.Observation.Completion.Insertion.value_equal : Hstar.Observation.Completion.DataTerms.value
+    Hstar.Observation.Completion.Insertion.equalTerm =
+  Hstar.Observation.Completion.Insertion.equal
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.value_equal
+/--
+info: 'Hstar.Observation.Completion.Insertion.value_equal' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.value_equal
+/--
+info: @Hstar.Observation.Completion.Insertion.value_present : ∀ {α : Type} {A : Hstar.Observation.Completion.DataPrograms α}
+  {d : Hstar.Observation.Completion.DataTerms},
+  d.Spells A →
+    Hstar.Observation.Completion.DataTerms.value (d.trees.collapse Hstar.Observation.Completion.Insertion.equalTerm) =
+      Hstar.Observation.Completion.Insertion.present A
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.value_present
+/--
+info: 'Hstar.Observation.Completion.Insertion.value_present' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.value_present
+
 /-! ## Hstar.Oracle.InsertionSets -/
 
 /--
@@ -10597,6 +10676,45 @@ info: 'Hstar.Observation.Completion.Insertion.spell' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Insertion.spell
+
+/-! ## Hstar.Oracle.InsertionUnique -/
+
+/--
+info: @Hstar.Observation.Completion.Insertion.compare_seeded : ∀ {α : Type} (A : Hstar.Observation.Completion.DataPrograms α),
+  (A.trees.restrict.comp Hstar.Observation.Completion.Insertion.compareStep).Seeded
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.compare_seeded
+/--
+info: 'Hstar.Observation.Completion.Insertion.compare_seeded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.compare_seeded
+/--
+info: @Hstar.Observation.Completion.Insertion.compare_unique : ∀ {α : Type} (A : Hstar.Observation.Completion.DataPrograms α)
+  {r : Hstar.Observation.Completion},
+  (∀ (x : A.Nodes), (Hstar.Observation.Completion.Insertion.compareStep.app r).app ↑x = r.app ↑x) →
+    ∀ (x : A.Nodes), r.app ↑x = Hstar.Observation.Completion.Insertion.equal.app ↑x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.compare_unique
+/--
+info: 'Hstar.Observation.Completion.Insertion.compare_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.compare_unique
+/--
+info: @Hstar.Observation.Completion.Insertion.member_seeded : ∀ {α : Type} (A : Hstar.Observation.Completion.DataPrograms α)
+  (f : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.DataEnum.body A.trees.enum (Hstar.Observation.Completion.Insertion.edge A) f).Seeded
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.member_seeded
+/--
+info: 'Hstar.Observation.Completion.Insertion.member_seeded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.member_seeded
 
 /-! ## Hstar.Oracle.InternalAdjoints -/
 
@@ -11235,6 +11353,41 @@ info: 'Hstar.Observation.Completion.Matching.Syntax.exclude_at' depends on axiom
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Matching.Syntax.exclude_at
+
+/-! ## Hstar.Oracle.MemberQuantifiers -/
+
+/--
+info: @Hstar.Observation.Completion.Insertion.every_signal : ∀ {α : Type} {A : Hstar.Observation.Completion.DataPrograms α}
+  {p : Hstar.Observation.Completion} {P : A.Nodes → Prop} (x : A.Nodes),
+  (∀ (y : A.Nodes),
+      Hstar.Observation.Completion.Insertion.Child x y →
+        Hstar.Observation.Completion.Insertion.Signals (p.app ↑y) (P y)) →
+    Hstar.Observation.Completion.Insertion.Signals ((Hstar.Observation.Completion.Insertion.every.app p).app ↑x)
+      (∀ (y : A.Nodes), Hstar.Observation.Completion.Insertion.Child x y → P y)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.every_signal
+/--
+info: 'Hstar.Observation.Completion.Insertion.every_signal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.every_signal
+/--
+info: @Hstar.Observation.Completion.Insertion.some_signal : ∀ {α : Type} {A : Hstar.Observation.Completion.DataPrograms α}
+  {p : Hstar.Observation.Completion} {P : A.Nodes → Prop} (x : A.Nodes),
+  (∀ (y : A.Nodes),
+      Hstar.Observation.Completion.Insertion.Child x y →
+        Hstar.Observation.Completion.Insertion.Signals (p.app ↑y) (P y)) →
+    Hstar.Observation.Completion.Insertion.Signals ((Hstar.Observation.Completion.Insertion.scan.app p).app ↑x)
+      (∃ y, Hstar.Observation.Completion.Insertion.Child x y ∧ P y)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.some_signal
+/--
+info: 'Hstar.Observation.Completion.Insertion.some_signal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.some_signal
 
 /-! ## Hstar.Oracle.MemberScan -/
 
@@ -14987,6 +15140,66 @@ info: 'Hstar.Semiset.represents_iff_consumers' depends on axioms: [propext, Clas
 -/
 #guard_msgs in
 #print axioms Hstar.Semiset.represents_iff_consumers
+
+/-! ## Hstar.Oracle.QuotientPrograms -/
+
+/--
+info: @Hstar.Observation.Completion.DataPrograms.Identifies.collapse_at : ∀ {α β : Type}
+  {A : Hstar.Observation.Completion.DataPrograms α} {q : α → β} {e : Hstar.Observation.Completion},
+  A.Identifies q e → ∀ (i : α), (A.collapse e).app (A.point i) = A.fiber q (q i)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataPrograms.Identifies.collapse_at
+/--
+info: 'Hstar.Observation.Completion.DataPrograms.Identifies.collapse_at' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataPrograms.Identifies.collapse_at
+/--
+info: @Hstar.Observation.Completion.DataPrograms.Identifies.equal : ∀ {α β : Type}
+  {A : Hstar.Observation.Completion.DataPrograms α} {q : α → β} {e : Hstar.Observation.Completion},
+  A.Identifies q e →
+    Function.Surjective q → ∀ (i j : α), (A.collapse e).app (A.point i) = (A.collapse e).app (A.point j) ↔ q i = q j
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataPrograms.Identifies.equal
+/--
+info: 'Hstar.Observation.Completion.DataPrograms.Identifies.equal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataPrograms.Identifies.equal
+/--
+info: @Hstar.Observation.Completion.DataPrograms.overlap_at : ∀ {α β : Type} (A : Hstar.Observation.Completion.DataPrograms α)
+  (q : α → β) (a b : β),
+  (A.overlap.app (A.fiber q a)).app (A.fiber q b) = ⨆ i, ⨆ j, (A.test.app (A.point ↑i)).app (A.point ↑j)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataPrograms.overlap_at
+/--
+info: 'Hstar.Observation.Completion.DataPrograms.overlap_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataPrograms.overlap_at
+
+/-! ## Hstar.Oracle.QuotientTerms -/
+
+/--
+info: @Hstar.Observation.Completion.DataTerms.Spells.quotient : ∀ {α β : Type}
+  {A : Hstar.Observation.Completion.DataPrograms α} {q : α → β} {a : Hstar.Observation.Completion.DataTerms},
+  a.Spells A →
+    ∀ {e : Hstar.Term} {p : Hstar.Observation.Completion},
+      Hstar.Observation.Completion.DataTerms.value e = p →
+        ∀ (t : A.Identifies q p) (s : Function.Surjective q), (a.quotient e).Spells (t.quotient s)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataTerms.Spells.quotient
+/--
+info: 'Hstar.Observation.Completion.DataTerms.Spells.quotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataTerms.Spells.quotient
 
 /-! ## Hstar.Oracle.Quoting -/
 
