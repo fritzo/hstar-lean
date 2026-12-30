@@ -7,7 +7,13 @@ proofs of the same sentence would identify **any two programs**.
 [Graph.classTransfer and Graph.classModel](../Hstar/Oracle/WorkClassTheory.lean)
 check the translation and its intended-model justification separately.
 
-## Which claim has been proved?
+The stronger [twenty-six sentence presentation](../Hstar/Oracle/ClassOps.lean)
+gives a set model of **Zermelo–Fraenkel set theory with choice (ZFC)**,
+including every standard schema instance with parameters. A separate
+[proof translation](../Hstar/Oracle/WorkSetTheory.lean) from ordinary
+ZFC derivations takes first-order completeness as an explicit hypothesis.
+
+## The sixteen class axioms
 
 The source is [natural deduction](../Hstar/Oracle/MembershipProof.lean)
 with equality, one binary membership symbol, and the
@@ -22,13 +28,70 @@ form of a transversal for disjoint nonempty sets. The [independent
 reading](../Hstar/Oracle/ClassLaws.lean) checks indices and scopes
 against formulas about any binary relation.
 
-The theorem quantifies over proofs from that exact list. It does
-not assume an identification with any other formalization. To claim
-a fully checked translation from the usual Zermelo–Fraenkel set theory
-with choice (ZFC) would also require deriving its axiom schemes
-syntactically. Friedman's Theorem 3.21 is an external argument for
-the underlying class theory. There is a subtle issue in its last step
-discussed below.
+The theorem quantifies over proofs from that exact list. Friedman's
+Theorem 3.21 gives an external argument for the underlying class theory.
+There is a subtle issue in its last step discussed below.
+
+## The twenty-six sentence presentation
+
+Ten explicit closure conditions let us check the set theory directly.
+The [extra sentences](../Hstar/Oracle/ClassOps.lean) ask for identity,
+membership, constant maps, complement, converse, intersection,
+composition, two projections that together cover all ordered pairs,
+images of sets under partial class functions, and an inductive set
+for the ordinary successor operation. Relations are classes of
+Kuratowski pairs. Each operation is a separate first-order sentence.
+We keep some redundant axioms for comparison with the smaller list.
+Besides these ten operations and choice, the set interpretation uses
+only extensionality, pairing, union, power set and foundation.
+
+Two projections suffice for arbitrarily many variables. This is
+the relation algebra idea of Tarski and Givant. See also Maddux's
+[*Finitary Algebraic Logic*, Part II](https://www.researchgate.net/publication/378334722_FINITARY_ALGEBRAIC_LOGIC_PARTS_I_AND_II)
+on pairing relation algebras. Here we use actual binary relations
+and require the projections to be total functions. Store the
+environment in a single set. To bind a variable, move to an environment
+whose first projection is its value and whose second projection is
+the previous environment. Joint surjectivity is enough. The projections
+need no common inverse function. [Closed.represents](../Hstar/Oracle/MembershipRelations.lean)
+constructs a relation for every first-order formula with two distinguished
+variables and arbitrarily many parameters. [Operations.replacement and
+Operations.separation](../Hstar/Oracle/ClassSchemas.lean) follow by
+taking the image under a partial function, using partial identity for
+separation.
+
+Three different statements are checked.
+
+1. In **every** class model of the twenty-six sentences, the sets
+   satisfy [ZFC](../Hstar/Oracle/MembershipZFC.lean). This includes
+   ill-founded models. Each schema ranges over actual finite formulas,
+   with parameters from the model.
+2. In the intended completion, [Graph.setModel](../Hstar/Oracle/WorkSetTheory.lean)
+   certifies the arithmetic core plus one ground fact. Its truth provides
+   an externally well-founded witness by `Graph.setWitness`. The
+   [model construction](../Hstar/Oracle/ClassOpsModel.lean) uses the
+   full class of ordered pairs satisfying each predicate in Lean and
+   restricts to a countable elementary substructure. The semantic
+   argument uses the strength of the ambient metatheory.
+3. A [ZFC derivation](../Hstar/Oracle/ZFCSource.lean) specifies a finite
+   list of explicit instances and a natural deduction. Its
+   [soundness](../Hstar/Oracle/MembershipSound.lean) and the
+   [restriction of quantifiers to sets](../Hstar/Oracle/MembershipSets.lean)
+   show that every such conclusion holds in the sets of every small
+   model of the finite class presentation. Turning this semantic
+   consequence into a class proof is the explicit hypothesis of
+   `Graph.zfc_of_complete`. It says that for every finite list and
+   sentence, validity in all small models of the list gives a proof
+   in our [particular calculus](../Hstar/Oracle/MembershipProof.lean).
+   Given that hypothesis, opposing ZFC derivations collapse all program
+   equations by `Graph.collapse_of_complete`.
+
+This argument gives a reduction of contradiction proofs relative
+to first-order completeness. It does not measure which weak base
+theory can formalize the reduction. A proof obtained via completeness
+need not resemble the supplied deduction. An effective compiler with
+any useful size bound is a separate objective. In particular a single extra fact can be very
+large. Its usefulness for finite saturation remains unmeasured.
 
 ## Why an extra fact?
 
@@ -126,9 +189,9 @@ with `x ∈ A`. If this class exists by limited comprehension, the
 capture axiom supplies a set of such pairs whose union covers `A`.
 No `{A,y}` belongs to `A`, since that would be a membership cycle.
 Thus every input really does occur in the first position, and two
-unions of the covering family bound the required outputs. This
-argument corrects the final step. It still requires the preceding
-class comprehension theorem.
+unions of the covering family bound the required outputs. [Laws.collection](../Hstar/Oracle/ClassCollection.lean)
+checks the corrected step given the tagged class. The twenty-six
+sentences bypass this argument entirely.
 
 ## Relation to realizability
 
@@ -150,6 +213,6 @@ program equations.
 Replay the final bridge and check its imports.
 
 ```sh
-lake build Hstar.Oracle.WorkClassTheory
-lake env leanchecker Hstar.Oracle.WorkClassTheory
+lake build Hstar.Oracle.WorkSetTheory
+lake env leanchecker Hstar.Oracle.WorkSetTheory
 ```

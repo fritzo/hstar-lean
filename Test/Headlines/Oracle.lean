@@ -90,8 +90,12 @@ import Hstar.Oracle.ChurchPower
 import Hstar.Oracle.ChurchReadback
 import Hstar.Oracle.ChurchSearch
 import Hstar.Oracle.Clash
+import Hstar.Oracle.ClassCollection
 import Hstar.Oracle.ClassLaws
 import Hstar.Oracle.ClassModel
+import Hstar.Oracle.ClassOps
+import Hstar.Oracle.ClassOpsModel
+import Hstar.Oracle.ClassSchemas
 import Hstar.Oracle.ClassicalExchange
 import Hstar.Oracle.ClassicalLists
 import Hstar.Oracle.ClassicalLogic
@@ -417,7 +421,11 @@ import Hstar.Oracle.MembershipHull
 import Hstar.Oracle.MembershipMeaning
 import Hstar.Oracle.MembershipModels
 import Hstar.Oracle.MembershipProof
+import Hstar.Oracle.MembershipRelations
+import Hstar.Oracle.MembershipSets
+import Hstar.Oracle.MembershipSound
 import Hstar.Oracle.MembershipWellFounded
+import Hstar.Oracle.MembershipZFC
 import Hstar.Oracle.MergeLevels
 import Hstar.Oracle.MergePair
 import Hstar.Oracle.MergePromotion
@@ -811,6 +819,7 @@ import Hstar.Oracle.WorkReplayNative
 import Hstar.Oracle.WorkReplayRequest
 import Hstar.Oracle.WorkRestrictedUnique
 import Hstar.Oracle.WorkSeedFusion
+import Hstar.Oracle.WorkSetTheory
 import Hstar.Oracle.WorkSpelling
 import Hstar.Oracle.WorkSplice
 import Hstar.Oracle.WorkSquare
@@ -827,6 +836,7 @@ import Hstar.Oracle.WorkUniqueLogic
 import Hstar.Oracle.WorkUniqueness
 import Hstar.Oracle.WorkValid
 import Hstar.Oracle.WorkZero
+import Hstar.Oracle.ZFCSource
 import Hstar.Oracle.ZeroCut
 import Hstar.Oracle.ZeroFiber
 
@@ -5183,6 +5193,30 @@ info: 'Hstar.Observation.Completion.AllNum.not_additive' depends on axioms: [pro
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.AllNum.not_additive
 
+/-! ## Hstar.Oracle.ClassCollection -/
+
+/--
+info: @Hstar.Membership.Classes.Laws.collection : ∀ {α : Type u_1} {r : α → α → Prop},
+  Hstar.Membership.Classes.Laws r →
+    ∀ {a : α} {p : α → α → Prop},
+      Hstar.Membership.Classes.IsSet r a →
+        (∀ (x : α), r x a → ∃ y, Hstar.Membership.Classes.IsSet r y ∧ p x y) →
+          (Hstar.Membership.Classes.ClassOf r fun z =>
+              ∃ x,
+                r x a ∧
+                  ∃ y,
+                    Hstar.Membership.Classes.IsSet r y ∧
+                      p x y ∧ ∃ u, Hstar.Membership.Classes.Pair r u a y ∧ Hstar.Membership.Classes.Pair r z x u) →
+            ∃ b, Hstar.Membership.Classes.IsSet r b ∧ ∀ (x : α), r x a → ∃ y, r y b ∧ p x y
+-/
+#guard_msgs in
+#check @Hstar.Membership.Classes.Laws.collection
+/--
+info: 'Hstar.Membership.Classes.Laws.collection' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Classes.Laws.collection
+
 /-! ## Hstar.Oracle.ClassLaws -/
 
 /--
@@ -5214,6 +5248,96 @@ info: 'Hstar.Membership.Classes.Domain.elementary' depends on axioms: [propext, 
 -/
 #guard_msgs in
 #print axioms Hstar.Membership.Classes.Domain.elementary
+
+/-! ## Hstar.Oracle.ClassOps -/
+
+/--
+info: @Hstar.Membership.Classes.relational_iff : ∀ {α : Type u_1} (r : α → α → Prop),
+  Hstar.Membership.models r Hstar.Membership.Classes.relational ↔
+    (Hstar.Membership.Classes.Choice r ∧ Hstar.Membership.Classes.Laws r) ∧ Hstar.Membership.Classes.Operations r
+-/
+#guard_msgs in
+#check @Hstar.Membership.Classes.relational_iff
+/--
+info: 'Hstar.Membership.Classes.relational_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Classes.relational_iff
+
+/-! ## Hstar.Oracle.ClassOpsModel -/
+
+/--
+info: Hstar.Membership.Classes.Domain.relational_model : Hstar.Membership.models Hstar.Membership.Classes.Domain.mem
+  Hstar.Membership.Classes.relational
+-/
+#guard_msgs in
+#check @Hstar.Membership.Classes.Domain.relational_model
+/--
+info: 'Hstar.Membership.Classes.Domain.relational_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Classes.Domain.relational_model
+
+/-! ## Hstar.Oracle.ClassSchemas -/
+
+/--
+info: @Hstar.Membership.Classes.Operations.closed : ∀ {α : Type u_1} {r : Hstar.Membership.Relations.Rel α},
+  Hstar.Membership.Classes.Operations r →
+    Hstar.Membership.Relations.Closed (Hstar.Membership.Classes.belongs r) (Hstar.Membership.Classes.Named r)
+-/
+#guard_msgs in
+#check @Hstar.Membership.Classes.Operations.closed
+/--
+info: 'Hstar.Membership.Classes.Operations.closed' depends on axioms: [Classical.choice]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Classes.Operations.closed
+/--
+info: @Hstar.Membership.Classes.Operations.replacement : ∀ {α : Type u_1} {r : Hstar.Membership.Relations.Rel α} {n : ℕ},
+  Hstar.Membership.Classes.Operations r →
+    ∀ (p : Hstar.Membership.Formula (n + 2)) (v : Fin n → Hstar.Membership.Classes.Sets r)
+      (a : Hstar.Membership.Classes.Sets r),
+      (∀ (x : Hstar.Membership.Classes.Sets r),
+          Hstar.Membership.Classes.belongs r x a →
+            ∀ (y z : Hstar.Membership.Classes.Sets r),
+              Hstar.Membership.Formula.trueAt (Hstar.Membership.Classes.belongs r)
+                  (fun i => Fin.cases x (fun i => Fin.cases y v i) i) p →
+                Hstar.Membership.Formula.trueAt (Hstar.Membership.Classes.belongs r)
+                    (fun i => Fin.cases x (fun i => Fin.cases z v i) i) p →
+                  y = z) →
+        ∃ b,
+          ∀ (y : Hstar.Membership.Classes.Sets r),
+            Hstar.Membership.Classes.belongs r y b ↔
+              ∃ x,
+                Hstar.Membership.Classes.belongs r x a ∧
+                  Hstar.Membership.Formula.trueAt (Hstar.Membership.Classes.belongs r)
+                    (fun i => Fin.cases x (fun i => Fin.cases y v i) i) p
+-/
+#guard_msgs in
+#check @Hstar.Membership.Classes.Operations.replacement
+/--
+info: 'Hstar.Membership.Classes.Operations.replacement' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Classes.Operations.replacement
+/--
+info: @Hstar.Membership.Classes.Operations.separation : ∀ {α : Type u_1} {r : Hstar.Membership.Relations.Rel α} {n : ℕ},
+  Hstar.Membership.Classes.Operations r →
+    ∀ (p : Hstar.Membership.Formula (n + 1)) (v : Fin n → Hstar.Membership.Classes.Sets r)
+      (a : Hstar.Membership.Classes.Sets r),
+      ∃ b,
+        ∀ (x : Hstar.Membership.Classes.Sets r),
+          Hstar.Membership.Classes.belongs r x b ↔
+            Hstar.Membership.Classes.belongs r x a ∧
+              Hstar.Membership.Formula.trueAt (Hstar.Membership.Classes.belongs r) (fun i => Fin.cases x v i) p
+-/
+#guard_msgs in
+#check @Hstar.Membership.Classes.Operations.separation
+/--
+info: 'Hstar.Membership.Classes.Operations.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Classes.Operations.separation
 
 /-! ## Hstar.Oracle.ClassicalExchange -/
 
@@ -20905,6 +21029,67 @@ info: 'Hstar.Membership.Proof.render' depends on axioms: [propext, Quot.sound]
 #guard_msgs in
 #print axioms Hstar.Membership.Proof.render
 
+/-! ## Hstar.Oracle.MembershipRelations -/
+
+/--
+info: @Hstar.Membership.Relations.Closed.represents : ∀ {α : Type u_1} {r : Hstar.Membership.Relations.Rel α}
+  {ok : Hstar.Membership.Relations.Rel α → Prop} {n : ℕ},
+  Hstar.Membership.Relations.Closed r ok →
+    ∀ (p : Hstar.Membership.Formula (n + 2)) (v : Fin n → α),
+      ok fun x y => Hstar.Membership.Formula.trueAt r (fun i => Fin.cases x (fun i => Fin.cases y v i) i) p
+-/
+#guard_msgs in
+#check @Hstar.Membership.Relations.Closed.represents
+/--
+info: 'Hstar.Membership.Relations.Closed.represents' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Relations.Closed.represents
+
+/-! ## Hstar.Oracle.MembershipSets -/
+
+/--
+info: @Hstar.Membership.Valid.relational : ∀ {p : Hstar.Membership.Sentence},
+  Hstar.Membership.Valid p →
+    ∀ {β : Type} (r : β → β → Prop),
+      Hstar.Membership.models r Hstar.Membership.Classes.relational →
+        Hstar.Membership.holds r (Hstar.Membership.Formula.restrict p)
+-/
+#guard_msgs in
+#check @Hstar.Membership.Valid.relational
+/--
+info: 'Hstar.Membership.Valid.relational' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Valid.relational
+/--
+info: @Hstar.Membership.restriction : ∀ {α : Type u_1} (p : Hstar.Membership.Sentence) (r : α → α → Prop),
+  Hstar.Membership.holds r (Hstar.Membership.Formula.restrict p) ↔
+    Hstar.Membership.holds (Hstar.Membership.Classes.belongs r) p
+-/
+#guard_msgs in
+#check @Hstar.Membership.restriction
+/--
+info: 'Hstar.Membership.restriction' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.restriction
+
+/-! ## Hstar.Oracle.MembershipSound -/
+
+/--
+info: @Hstar.Membership.Source.sound : ∀ {α : Type u_1} {n : ℕ} {r : α → α → Prop} {v : Fin n → α}
+  {l : List (Hstar.Membership.Formula n)} {p : Hstar.Membership.Formula n} [Nonempty α]
+  (d : Hstar.Membership.Proof l p), Hstar.Membership.Source.Sat r v l → Hstar.Membership.Formula.trueAt r v p
+-/
+#guard_msgs in
+#check @Hstar.Membership.Source.sound
+/--
+info: 'Hstar.Membership.Source.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Source.sound
+
 /-! ## Hstar.Oracle.MembershipWellFounded -/
 
 /--
@@ -20919,6 +21104,21 @@ info: 'Hstar.Membership.founded_iff' depends on axioms: [propext, Classical.choi
 -/
 #guard_msgs in
 #print axioms Hstar.Membership.founded_iff
+
+/-! ## Hstar.Oracle.MembershipZFC -/
+
+/--
+info: @Hstar.Membership.Classes.zfc : ∀ {α : Type u_1} {r : α → α → Prop},
+  Hstar.Membership.models r Hstar.Membership.Classes.relational →
+    Hstar.Membership.ZFC (Hstar.Membership.Classes.belongs r)
+-/
+#guard_msgs in
+#check @Hstar.Membership.Classes.zfc
+/--
+info: 'Hstar.Membership.Classes.zfc' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Classes.zfc
 
 /-! ## Hstar.Oracle.MergeLevels -/
 
@@ -39816,6 +40016,108 @@ info: 'Hstar.Observation.Completion.Reflection.Work.SeedFusion.warm' depends on 
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.SeedFusion.warm
 
+/-! ## Hstar.Oracle.WorkSetTheory -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Graph.collapse_of_complete : ∀ (b : Bool) (p : Hstar.Membership.Sentence)
+  (i : Hstar.Membership.ZFC.Derivation p) (j : Hstar.Membership.ZFC.Derivation (Hstar.Membership.Formula.neg p)),
+  (∀ (t : List Hstar.Membership.Sentence) (q : Hstar.Membership.Sentence),
+      (∀ {α : Type} (r : α → α → Prop), Hstar.Membership.models r t → Hstar.Membership.holds r q) →
+        Nonempty (Hstar.Membership.Proof t q)) →
+    ∀ (x y : Hstar.Term),
+      Hstar.Observation.Completion.Reflection.Work.Proves
+        (Hstar.Observation.Completion.Reflection.Work.Graph.Founded.theory b Hstar.Membership.Classes.relational)
+        (Hstar.Observation.Completion.Reflection.Work.Claim.eq x y)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Graph.collapse_of_complete
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Graph.collapse_of_complete' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Graph.collapse_of_complete
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Graph.setGoal_of_complete : ∀ (b : Bool) (p : Hstar.Membership.Sentence),
+  Hstar.Membership.Valid p →
+    (∀ (t : List Hstar.Membership.Sentence) (q : Hstar.Membership.Sentence),
+        (∀ {α : Type} (r : α → α → Prop), Hstar.Membership.models r t → Hstar.Membership.holds r q) →
+          Nonempty (Hstar.Membership.Proof t q)) →
+      Hstar.Observation.Completion.Reflection.Work.Graph.setGoal b p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Graph.setGoal_of_complete
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Graph.setGoal_of_complete' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Graph.setGoal_of_complete
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Graph.setModel : ∀ (b : Bool),
+  Hstar.Observation.Completion.Reflection.Work.Certified
+    (Hstar.Observation.Completion.Reflection.Work.Graph.Founded.theory b Hstar.Membership.Classes.relational)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Graph.setModel
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Graph.setModel' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Graph.setModel
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Graph.setTransfer : ∀ (b : Bool) (p : Hstar.Membership.Sentence),
+  (∀ (a : Hstar.Membership.Proof Hstar.Membership.Classes.relational (Hstar.Membership.Formula.restrict p)),
+      Hstar.Observation.Completion.Reflection.Work.Graph.setGoal b p) ∧
+    (Hstar.Observation.Completion.Reflection.Work.Graph.setGoal b p →
+      Hstar.Membership.holds (Hstar.Membership.Classes.belongs Hstar.Membership.Classes.Domain.mem) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Graph.setTransfer
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Graph.setTransfer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Graph.setTransfer
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Graph.setWitness : ∀ {b : Bool},
+  Hstar.Observation.Completion.Reflection.Work.Certified
+      (Hstar.Observation.Completion.Reflection.Work.Graph.Founded.theory b Hstar.Membership.Classes.relational) →
+    ∃ e,
+      Hstar.Membership.models e Hstar.Membership.Classes.relational ∧
+        Hstar.Membership.ZFC (Hstar.Membership.Classes.belongs e) ∧ WellFounded (Hstar.Membership.Classes.belongs e)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Graph.setWitness
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Graph.setWitness' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Graph.setWitness
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Graph.zfc_of_complete : ∀ (b : Bool) (p : Hstar.Membership.Sentence)
+  (h : Hstar.Membership.ZFC.Derivation p),
+  (∀ (t : List Hstar.Membership.Sentence) (q : Hstar.Membership.Sentence),
+      (∀ {α : Type} (r : α → α → Prop), Hstar.Membership.models r t → Hstar.Membership.holds r q) →
+        Nonempty (Hstar.Membership.Proof t q)) →
+    Hstar.Observation.Completion.Reflection.Work.Graph.setGoal b p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Graph.zfc_of_complete
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Graph.zfc_of_complete' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Graph.zfc_of_complete
+
 /-! ## Hstar.Oracle.WorkSpelling -/
 
 /--
@@ -40522,6 +40824,20 @@ info: 'Hstar.Observation.Completion.Reflection.Work.zero_iff' depends on axioms:
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.zero_iff
+
+/-! ## Hstar.Oracle.ZFCSource -/
+
+/--
+info: @Hstar.Membership.ZFC.Derivation.valid : ∀ {q : Hstar.Membership.Sentence} (d : Hstar.Membership.ZFC.Derivation q),
+  Hstar.Membership.Valid q
+-/
+#guard_msgs in
+#check @Hstar.Membership.ZFC.Derivation.valid
+/--
+info: 'Hstar.Membership.ZFC.Derivation.valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.ZFC.Derivation.valid
 
 /-! ## Hstar.Oracle.ZeroCut -/
 
