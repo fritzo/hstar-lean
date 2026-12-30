@@ -34,9 +34,14 @@ theorem agreementRule (d p : Q) : Agree (send d) (send p) (send (agreement d p))
   let y := p.pull ((B).lift (B).tl)
   exact ⟨_,implies x y,_,implies y x,_,conj _ _,binds d _⟩
 
-theorem compileWith {facts : Program a → Program a → Prop}
-    (init : ∀ {x y}, Initial x y → Closure facts x y) {p q : Q} (d : Proves a p q) :
-    Closure facts (send p).key (send q).key := by
+theorem compileUsing {facts : Program a → Program a → Prop}
+    {test : Entry a → Entry a → Prop}
+    (init : ∀ {x y}, Initial x y → WithAgreement test facts x y)
+    (collect : ∀ q p : Q, WithAgreement test facts
+      ((send (agreement (guardCell a) q)).pull (repack U)).key ((send p).pull (B).tl).key →
+      WithAgreement test facts (send (trivialQ U)).key (send p).key)
+    {p q : Q} (d : Proves a p q) :
+    WithAgreement test facts (send p).key (send q).key := by
   induction d with
   | refl => exact .refl _ (good _)
   | trans _ _ i j => exact .trans i j
@@ -58,7 +63,12 @@ theorem compileWith {facts : Program a → Program a → Prop}
     exact .cases (good p) (good q) (conj ((guardCell a).pull (B).hd) (p.pull (B).tl))
       (binds _ q) i j
   | total => exact init .total
-  | collect q p _ i => exact .collect (good q) (good p) (agreementRule _ q) i
+  | collect q p _ i => exact collect q p i
+
+theorem compileWith {facts : Program a → Program a → Prop}
+    (init : ∀ {x y}, Initial x y → Closure facts x y) {p q : Q} (d : Proves a p q) :
+    Closure facts (send p).key (send q).key :=
+  compileUsing init (fun u v i => .collect (good u) (good v) (agreementRule _ u) i) d
 
 theorem compile {p q : Q} (d : Proves a p q) : Entails p q :=
   compileWith (fun b => .given b) d

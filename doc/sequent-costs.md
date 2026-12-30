@@ -121,6 +121,31 @@ calculation includes all four alignment paths with sharing.
 The numbers cover one rule instance. They omit the proof of its
 premise and any equations used to match these keys to other facts.
 
+## Reducing agreement rank
+
+The [exact test](agreement-rank.md) saves five levels here, with a
+smaller saving in space. The bodies are repeated negations of equality
+between the two projections. Count the agreement key after substitution
+by the program repacking the pair and the rank support of its rule.
+The last column includes both forms and both unsubstituted keys needed
+for the conversion. The surrounding goal and proof are omitted.
+
+| Body rank | Ordinary rank | Exact test rank | Ordinary | Exact test | With conversion |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 6 | 1 | 383 | 338 | 433 |
+| 1 | 7 | 2 | 414 | 365 | 470 |
+| 2 | 8 | 3 | 438 | 382 | 494 |
+| 4 | 10 | 5 | 476 | 416 | 532 |
+| 8 | 14 | 9 | 552 | 484 | 608 |
+
+For the predicate that a parameter applied to a datum is nonzero,
+the corresponding counts are 389, 343 and 438. Requiring the
+[additional strictness condition](complement-masks.md) instead gives
+a rank-zero key of 135 distinct application subterms and 5,577 expanded
+applications. No rank alignment is needed to form it. The distinction
+between local savings and the cost of converting back to a larger
+presentation applies here as it does for totality.
+
 ## Reproduction
 
 The [script](../scripts/sequent_costs.lean) assigns an identifier to
@@ -129,6 +154,6 @@ three primitive combinators. It uses the verified output functions
 for each guard. The support list is a separate accounting calculation.
 
 ```sh
-lake build Hstar.Oracle.BoardZeros
+lake build Hstar.Oracle.BoardZeros Hstar.Oracle.BoardTight Hstar.Oracle.ComplementTerms
 lake env lean --run scripts/sequent_costs.lean
 ```

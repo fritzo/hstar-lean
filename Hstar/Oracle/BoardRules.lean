@@ -34,33 +34,36 @@ inductive Initial : U → U → Prop where
 
 /-- Fifteen rules together with the specified initial facts. Each
 entry abbreviates two variables, its key is their pointwise pair. -/
-inductive Closure (facts : U → U → Prop) : U → U → Prop where
-  | refl (p : Entry a) : p.Good → Closure facts p.key p.key
-  | trans {x y z} : Closure facts x y → Closure facts y z → Closure facts x z
-  | pull {p q : Entry a} : p.Good → q.Good → Closure facts p.key q.key → ∀ x,
-      Closure facts (p.pull x).key (q.pull x).key
-  | left {p q v : Entry a} : p.Good → q.Good → Conj p q v → Closure facts v.key p.key
-  | right {p q v : Entry a} : p.Good → q.Good → Conj p q v → Closure facts v.key q.key
+inductive WithAgreement (test : Entry a → Entry a → Prop) (facts : U → U → Prop) :
+    U → U → Prop where
+  | refl (p : Entry a) : p.Good → WithAgreement test facts p.key p.key
+  | trans {x y z} : WithAgreement test facts x y → WithAgreement test facts y z → WithAgreement test facts x z
+  | pull {p q : Entry a} : p.Good → q.Good → WithAgreement test facts p.key q.key → ∀ x,
+      WithAgreement test facts (p.pull x).key (q.pull x).key
+  | left {p q v : Entry a} : p.Good → q.Good → Conj p q v → WithAgreement test facts v.key p.key
+  | right {p q v : Entry a} : p.Good → q.Good → Conj p q v → WithAgreement test facts v.key q.key
   | pair {p q t v : Entry a} : p.Good → q.Good → t.Good → Conj q t v →
-      Closure facts p.key q.key → Closure facts p.key t.key → Closure facts p.key v.key
+      WithAgreement test facts p.key q.key → WithAgreement test facts p.key t.key → WithAgreement test facts p.key v.key
   | intro {p v : Entry a} {n x} : p.Good → Level n → Conj (p.pull (B).tl) (demand n x) v →
-      Closure facts v.key F → Closure facts p.key (succKey n x)
+      WithAgreement test facts v.key F → WithAgreement test facts p.key (succKey n x)
   | elim {p v : Entry a} {n x} : p.Good → Level n → Conj (p.pull (B).tl) (demand n x) v →
-      Closure facts p.key (succKey n x) → Closure facts v.key F
-  | equation (x : U) : Closure facts (atZero x).neg.neg.key (atZero x).key
-  | identity {p : Entry a} : p.Good → ∀ x, Closure facts p.key (send (Cell.eq x x)).key
+      WithAgreement test facts p.key (succKey n x) → WithAgreement test facts v.key F
+  | equation (x : U) : WithAgreement test facts (atZero x).neg.neg.key (atZero x).key
+  | identity {p : Entry a} : p.Good → ∀ x, WithAgreement test facts p.key (send (Cell.eq x x)).key
   | replace {p v : Entry a} : p.Good →
       Conj (send (Cell.eq (Sequent.fst U) (Sequent.snd U))) (p.pull (keep (Sequent.snd U))) v →
-      Closure facts v.key (p.pull (keep (Sequent.fst U))).key
-  | seed : Closure facts T ((D).pull (B).zeroT).key
-  | next : Closure facts (D).key ((D).pull (B).inr).key
+      WithAgreement test facts v.key (p.pull (keep (Sequent.fst U))).key
+  | seed : WithAgreement test facts T ((D).pull (B).zeroT).key
+  | next : WithAgreement test facts (D).key ((D).pull (B).inr).key
   | cases {p q v w : Entry a} : p.Good → q.Good →
       Conj ((D).pull (B).hd) (p.pull (B).tl) v → Bound D q w →
-      Closure facts p.key (q.pull (Sequent.start U)).key →
-      Closure facts v.key (q.pull (advance U)).key → Closure facts p.key w.key
-  | given {x y} : facts x y → Closure facts x y
-  | collect {q p v : Entry a} : q.Good → p.Good → Agree D q v →
-      Closure facts (v.pull (repack U)).key (p.pull (B).tl).key → Closure facts T p.key
+      WithAgreement test facts p.key (q.pull (Sequent.start U)).key →
+      WithAgreement test facts v.key (q.pull (advance U)).key → WithAgreement test facts p.key w.key
+  | given {x y} : facts x y → WithAgreement test facts x y
+  | collect {q p v : Entry a} : q.Good → p.Good → test q v →
+      WithAgreement test facts (v.pull (repack U)).key (p.pull (B).tl).key → WithAgreement test facts T p.key
+
+abbrev Closure := WithAgreement (Agree (send (guardCell a)))
 
 abbrev Infer : U → U → Prop := Closure Initial
 

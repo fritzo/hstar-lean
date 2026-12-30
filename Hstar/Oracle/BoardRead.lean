@@ -33,9 +33,13 @@ theorem View.read (h : a.Valid) {p q : Q} (d : View r (send p).key (send q).key)
   obtain ⟨u,v,x,y,b⟩ := d
   rwa [key_injective h x,key_injective h y]
 
-theorem Closure.read (h : a.Valid) {facts : U → U → Prop}
+theorem WithAgreement.read (h : a.Valid) {facts : U → U → Prop}
+    {test : Entry a → Entry a → Prop}
     (rules : Rules r (code a a.prev) (guardCell a)) (init : ∀ {x y}, facts x y → View r x y)
-    {x y : U} (d : Closure facts x y) : View r x y := by
+    (collect : ∀ (q p : Q) {v}, test (send q) v →
+      View r (v.pull (repack U)).key ((send p).pull (Sequent.basis U).tl).key →
+      r (trivialQ U) p)
+    {x y : U} (d : WithAgreement test facts x y) : View r x y := by
   induction d with
   | refl _ e =>
     obtain ⟨p,rfl⟩ := Entry.read e
@@ -101,9 +105,16 @@ theorem Closure.read (h : a.Valid) {facts : U → U → Prop}
   | collect e f c _ i =>
     obtain ⟨q,rfl⟩ := Entry.read e
     obtain ⟨p,rfl⟩ := Entry.read f
-    obtain rfl := (agree_iff h _ _ _).mp c
-    rw [send_pull,send_pull] at i
-    exact view (rules.collect q p (i.read h))
+    exact view (collect q p c i)
+
+theorem Closure.read (h : a.Valid) {facts : U → U → Prop}
+    (rules : Rules r (code a a.prev) (guardCell a)) (init : ∀ {x y}, facts x y → View r x y)
+    {x y : U} (d : Closure facts x y) : View r x y := by
+  refine WithAgreement.read h rules (fun b => init b) ?_ d
+  intro q p v c i
+  obtain rfl := (agree_iff h _ _ _).mp c
+  rw [send_pull,send_pull] at i
+  exact rules.collect q p (i.read h)
 
 theorem Infer.read (h : a.Valid) {x y : U} (d : Infer x y) : View (Proves a) x y := by
   apply Closure.read h (Sequent.rules _ _) _ d

@@ -1,6 +1,8 @@
 import Hstar.Oracle.SequentSpelling
 import Hstar.Oracle.GuardComparison
 import Hstar.Oracle.BoardShortcut
+import Hstar.Oracle.BoardTight
+import Hstar.Oracle.ComplementTerms
 import Std.Data.HashMap
 
 /-!
@@ -120,6 +122,43 @@ def totalCost (a : Alphabet) : IO Unit := do
     let extra := (count (big ++ small)).nodes.size - (count big).nodes.size
     IO.println s!"total {l} {x.rank} {y.rank} {stats big} extra {extra}"
 
+def ordinary (d q : Raw) : Raw × List Term :=
+  let u := Raw.zeros first (Term.comp first second)
+  let v := q.pull (push first (Term.comp second second))
+  let left := u.imp v
+  let right := v.imp u
+  let both := left.meet right
+  let agree := Raw.every d both
+  let support := projectionSupport u.rank v.neg.rank ++
+    projectionSupport v.rank u.neg.rank ++ projectionSupport left.rank right.rank ++
+    projectionSupport d.rank both.neg.rank
+  (agree, support)
+
+def tightSupport (n : Nat) : List Term :=
+  projectionSupport 0 n ++ projectionSupport (n+1) (n+1) ++
+    ((List.range (n+1)).map Merge.promoteOne)
+
+def compareWitness (a : Alphabet) (q : Raw) : IO Unit := do
+  let (old, support) := ordinary (Raw.data a) q
+  let small := Board.small a q
+  let short := tightSupport q.rank
+  let pack := push first second
+  let oldTerms := (old.pull pack).key :: support
+  let newTerms := (small.pull pack).key :: short
+  let oldN := (count oldTerms).nodes.size
+  let newN := (count newTerms).nodes.size
+  let both := (count (old.key :: small.key :: oldTerms ++ newTerms)).nodes.size
+  IO.println s!"{q.rank} {old.rank} {small.rank} {oldN} {newN} {both}"
+
+def compareChecks (a : Alphabet) : IO Unit := do
+  IO.println "body ordinaryRank tightRank ordinary tight withConversion"
+  for n in [0,1,2,3,4,5,6,7,8] do
+    compareWitness a (negs n (Raw.eq first second))
+  IO.println "nonzero with parameter"
+  compareWitness a (Agreement.nonzero first second)
+  let check := Complement.request a.orbitTerm .identity
+  IO.println s!"strict mask {check.rank} {stats [check.key]}"
+
 /-- Additional endpoints for one instance of the collection rule.
 This includes the four conjunctions in its agreement premise. -/
 def agreementCost (a : Alphabet) (label : String) (body : Pred [num]) : IO Unit := do
@@ -127,17 +166,10 @@ def agreementCost (a : Alphabet) (label : String) (body : Pred [num]) : IO Unit 
     let d := Raw.dataAt a s
     let p := query a d (Power.comprehension body)
     let q := query a d body
-    let u := Raw.zeros first (Term.comp first second)
-    let v := q.pull (push first (Term.comp second second))
-    let left := u.imp v
-    let right := v.imp u
-    let both := left.meet right
-    let agree := Raw.every d both
+    let (agree, support) := ordinary d q
     let goal := [Raw.unit.key,p.key]
     let premise := [(agree.pull (push first second)).key,(p.pull second).key]
-    let support := stage p.rank :: (projectionSupport u.rank v.neg.rank ++
-      projectionSupport v.rank u.neg.rank ++ projectionSupport left.rank right.rank ++
-      projectionSupport d.rank both.neg.rank)
+    let support := stage p.rank :: support
     let base := (count goal).nodes.size
     let combined := (count (goal ++ premise)).nodes.size
     let complete := (count (goal ++ premise ++ support)).nodes.size
@@ -150,6 +182,7 @@ def main : IO Unit := do
   IO.println "body guard goal premise helpers total"
   agreementCost (spine .identity .k) "reflexive" reflN
   agreementCost (spine .identity .k) "quantified" projectiveBody
+  compareChecks (spine .identity .k)
   IO.println "m n goal extra total"
   for (m,n) in [(0,0),(0,1),(1,1),(1,2),(2,2),(0,4),(4,4),(0,8),(8,8),(0,16)] do
     projection m n
