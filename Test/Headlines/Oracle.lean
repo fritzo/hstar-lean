@@ -101,6 +101,8 @@ import Hstar.Oracle.DomainSaturation
 import Hstar.Oracle.EGraph
 import Hstar.Oracle.EffectiveBasis
 import Hstar.Oracle.EffectiveTree
+import Hstar.Oracle.EnumRecursion
+import Hstar.Oracle.EnumRecursionTerms
 import Hstar.Oracle.EnumeratedProjection
 import Hstar.Oracle.EnumerationBasis
 import Hstar.Oracle.EquationReflection
@@ -286,6 +288,7 @@ import Hstar.Oracle.ResidualAlgebra
 import Hstar.Oracle.ResidualStage
 import Hstar.Oracle.RestrictedDomain
 import Hstar.Oracle.RestrictedRecursion
+import Hstar.Oracle.RouteRecursion
 import Hstar.Oracle.RuleInduction
 import Hstar.Oracle.RuleProjection
 import Hstar.Oracle.RuleStrategy
@@ -365,6 +368,7 @@ import Hstar.Oracle.UniqueGraph
 import Hstar.Oracle.UniqueLimits
 import Hstar.Oracle.UniqueProjection
 import Hstar.Oracle.UniqueRecursion
+import Hstar.Oracle.UniqueRows
 import Hstar.Oracle.UniqueSeed
 import Hstar.Oracle.UniversalRecursion
 import Hstar.Oracle.WellFounded
@@ -6037,6 +6041,80 @@ info: 'Hstar.EffectiveHierarchy.Coanalytic.has_computable_accessibility' depends
 -/
 #guard_msgs in
 #print axioms Hstar.EffectiveHierarchy.Coanalytic.has_computable_accessibility
+
+/-! ## Hstar.Oracle.EnumRecursion -/
+
+/--
+info: @Hstar.Observation.Completion.DataEnum.body_collect : ∀ {d : Hstar.Observation.Completion},
+  d.DataEnum →
+    ∀ (e : Hstar.Observation.Completion),
+      Hstar.Observation.Completion.DataEnum.body d e Hstar.Observation.Completion.DataEnum.collect =
+        Hstar.Observation.Completion.DataEnum.scan d e
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataEnum.body_collect
+/--
+info: 'Hstar.Observation.Completion.DataEnum.body_collect' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataEnum.body_collect
+/--
+info: @Hstar.Observation.Completion.DataEnum.seeded : ∀ {d e : Hstar.Observation.Completion},
+  d.DataEnum →
+    d.app ((Hstar.Observation.Completion.DataEnum.scan d e).app (Hstar.Observation.Completion.embed ⊥)) =
+        Hstar.Observation.Completion.embed ⊥ →
+      (Hstar.Observation.Completion.DataEnum.scan d e).UniqueFix →
+        ∀ (f : Hstar.Observation.Completion), (Hstar.Observation.Completion.DataEnum.body d e f).Seeded
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataEnum.seeded
+/--
+info: 'Hstar.Observation.Completion.DataEnum.seeded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataEnum.seeded
+/--
+info: @Hstar.Observation.Completion.DataEnum.universal : ∀ {d e : Hstar.Observation.Completion},
+  d.DataEnum →
+    d.app ((Hstar.Observation.Completion.DataEnum.scan d e).app (Hstar.Observation.Completion.embed ⊥)) =
+        Hstar.Observation.Completion.embed ⊥ →
+      ((Hstar.Observation.Completion.DataEnum.scan d e).UniqueFix ↔
+        ∀ (f : Hstar.Observation.Completion), (Hstar.Observation.Completion.DataEnum.body d e f).UniqueFix)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataEnum.universal
+/--
+info: 'Hstar.Observation.Completion.DataEnum.universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataEnum.universal
+
+/-! ## Hstar.Oracle.EnumRecursionTerms -/
+
+/--
+info: Hstar.Observation.Completion.DataEnum.body_value : ∀ (d e f : Hstar.Observation.Completion),
+  (((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.DataEnum.bodyTerm).app d).app e).app f =
+    Hstar.Observation.Completion.DataEnum.body d e f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataEnum.body_value
+/--
+info: 'Hstar.Observation.Completion.DataEnum.body_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataEnum.body_value
+/--
+info: Hstar.Observation.Completion.DataEnum.scan_value : ∀ (d e : Hstar.Observation.Completion),
+  ((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.DataEnum.scanTerm).app d).app e =
+    Hstar.Observation.Completion.DataEnum.scan d e
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataEnum.scan_value
+/--
+info: 'Hstar.Observation.Completion.DataEnum.scan_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataEnum.scan_value
 
 /-! ## Hstar.Oracle.EnumeratedProjection -/
 
@@ -16621,6 +16699,36 @@ info: 'Hstar.Observation.Completion.Restricted.unique' depends on axioms: [prope
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Restricted.unique
 
+/-! ## Hstar.Oracle.RouteRecursion -/
+
+/--
+info: @Hstar.Observation.Completion.DataPrograms.readsData_iff : ∀ {α : Type}
+  {A : Hstar.Observation.Completion.DataPrograms α} {f : Hstar.Observation.Completion},
+  A.ReadsData f ↔ f.comp A.restrict = f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataPrograms.readsData_iff
+/--
+info: 'Hstar.Observation.Completion.DataPrograms.readsData_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataPrograms.readsData_iff
+/--
+info: @Hstar.Observation.Completion.DataPrograms.rows_universal : ∀ {α : Type}
+  {A : Hstar.Observation.Completion.DataPrograms α} {e : Hstar.Observation.Completion},
+  A.Clean e →
+    ((A.rows e).UniqueFix ↔
+      ∀ (f : Hstar.Observation.Completion),
+        A.ReadsData f → (Hstar.Observation.Completion.DataPrograms.route e f).Seeded)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataPrograms.rows_universal
+/--
+info: 'Hstar.Observation.Completion.DataPrograms.rows_universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataPrograms.rows_universal
+
 /-! ## Hstar.Oracle.RuleInduction -/
 
 /--
@@ -21020,6 +21128,44 @@ info: 'Hstar.Observation.Completion.DataPrograms.Depends.solve' depends on axiom
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.DataPrograms.Depends.solve
+
+/-! ## Hstar.Oracle.UniqueRows -/
+
+/--
+info: @Hstar.Observation.Completion.DataPrograms.clean_iff : ∀ {α : Type} (A : Hstar.Observation.Completion.DataPrograms α)
+  (e : Hstar.Observation.Completion),
+  A.Clean e ↔
+    ∀ (i j : α), (A.gate e i j).app (Hstar.Observation.Completion.embed ⊥) = Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataPrograms.clean_iff
+/--
+info: 'Hstar.Observation.Completion.DataPrograms.clean_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataPrograms.clean_iff
+/--
+info: @Hstar.Observation.Completion.DataPrograms.rows_iff : ∀ {α : Type} (A : Hstar.Observation.Completion.DataPrograms α)
+  (e : Hstar.Observation.Completion), A.Clean e → ((A.rows e).UniqueFix ↔ WellFounded fun j i => A.link e i j)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataPrograms.rows_iff
+/--
+info: 'Hstar.Observation.Completion.DataPrograms.rows_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataPrograms.rows_iff
+/--
+info: @Hstar.Observation.Completion.DataPrograms.rows_seeded : ∀ {α : Type} (A : Hstar.Observation.Completion.DataPrograms α)
+  (e : Hstar.Observation.Completion), (WellFounded fun j i => A.link e i j) → (A.rows e).Seeded
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataPrograms.rows_seeded
+/--
+info: 'Hstar.Observation.Completion.DataPrograms.rows_seeded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataPrograms.rows_seeded
 
 /-! ## Hstar.Oracle.UniqueSeed -/
 
