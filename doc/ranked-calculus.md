@@ -75,12 +75,13 @@ Yet no one program computes complements even on a singleton
 
 ## Scope and review
 
-These are relative proof translations. The rules admit arbitrary programs
-and queries as indices. Equality of completed indices is not supplied with
-a decision procedure. A stand-alone checker would need finite presentations
-and certificates for the equational conversions. Neither a converse
-interpretation nor a calibration of the exact consistency strength of the
-two permission policies follows from this translation.
+The original target allows arbitrary completed indices. A second
+[finite presentation](formal-reflection.md) now uses a generated
+congruence on combinator terms with executable conversion certificates.
+It transports proofs back to this target. The complete derivation is
+checked by Lean. Neither a converse interpretation nor a calibration of
+the exact consistency strength of the two permission policies follows
+from these translations.
 
 ```sh
 lake build Hstar.Oracle.ComplementExistence Hstar.Oracle.RankedSound

@@ -50,6 +50,7 @@ import Hstar.Oracle.CompletedGenerators
 import Hstar.Oracle.CompletedTesting
 import Hstar.Oracle.CompletedTypes
 import Hstar.Oracle.ComputableOrdinal
+import Hstar.Oracle.ConversionCheck
 import Hstar.Oracle.CountablePrograms
 import Hstar.Oracle.Coupled
 import Hstar.Oracle.CutArithmetic
@@ -77,6 +78,7 @@ import Hstar.Oracle.EquationReflection
 import Hstar.Oracle.ExclusionCollection
 import Hstar.Oracle.ExplicitMath
 import Hstar.Oracle.ExtensionalCodes
+import Hstar.Oracle.FiniteConversion
 import Hstar.Oracle.FiniteProjection
 import Hstar.Oracle.FiniteRange
 import Hstar.Oracle.FiniteReflection
@@ -85,6 +87,10 @@ import Hstar.Oracle.FixedPointTest
 import Hstar.Oracle.FoldBasis
 import Hstar.Oracle.FoldModel
 import Hstar.Oracle.ForallExists
+import Hstar.Oracle.FormalAction
+import Hstar.Oracle.FormalInstances
+import Hstar.Oracle.FormalProof
+import Hstar.Oracle.FormalQuery
 import Hstar.Oracle.ForwardLearning
 import Hstar.Oracle.FusedQuantifier
 import Hstar.Oracle.Fusion
@@ -3139,6 +3145,21 @@ info: 'Hstar.EffectiveHierarchy.exists_presented_gt_rank' depends on axioms: [pr
 #guard_msgs in
 #print axioms Hstar.EffectiveHierarchy.exists_presented_gt_rank
 
+/-! ## Hstar.Oracle.ConversionCheck -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Formal.Certificate.exact_conversion : ∀ (x y : Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Formal.code x = Hstar.Observation.Completion.Reflection.Formal.code y ↔
+    ∃ c, c.check x y = true
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Formal.Certificate.exact_conversion
+/--
+info: 'Hstar.Observation.Completion.Reflection.Formal.Certificate.exact_conversion' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Formal.Certificate.exact_conversion
+
 /-! ## Hstar.Oracle.CountablePrograms -/
 
 /--
@@ -4680,6 +4701,48 @@ info: 'Hstar.Quoting.quote_le_quote_iff' depends on axioms: [propext, Classical.
 #guard_msgs in
 #print axioms Hstar.Quoting.quote_le_quote_iff
 
+/-! ## Hstar.Oracle.FiniteConversion -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Formal.Converts.sound : ∀ {x y : Hstar.Term},
+  Hstar.Observation.Completion.Reflection.Formal.Converts x y →
+    Hstar.Observation.Completion.DataTerms.value x = Hstar.Observation.Completion.DataTerms.value y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Formal.Converts.sound
+/--
+info: 'Hstar.Observation.Completion.Reflection.Formal.Converts.sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Formal.Converts.sound
+/--
+info: Hstar.Observation.Completion.Reflection.Formal.code_eq : ∀ (x y : Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Formal.code x = Hstar.Observation.Completion.Reflection.Formal.code y ↔
+    Hstar.Observation.Completion.Reflection.Formal.Converts x y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Formal.code_eq
+/--
+info: 'Hstar.Observation.Completion.Reflection.Formal.code_eq' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Formal.code_eq
+/--
+info: Hstar.Observation.Completion.Reflection.Formal.iterates : ∀
+  (z s k : Hstar.Observation.Completion.Reflection.Formal.Program),
+  Hstar.Observation.Completion.Reflection.Iterates (Hstar.Observation.Completion.Reflection.Formal.basis z s k)
+    (Hstar.Observation.Completion.Reflection.Formal.fold k)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Formal.iterates
+/--
+info: 'Hstar.Observation.Completion.Reflection.Formal.iterates' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Formal.iterates
+
 /-! ## Hstar.Oracle.FiniteProjection -/
 
 /--
@@ -4988,6 +5051,178 @@ info: 'Hstar.GuardedExport.forallExists_agrees' depends on axioms: [propext, Cla
 -/
 #guard_msgs in
 #print axioms Hstar.GuardedExport.forallExists_agrees
+
+/-! ## Hstar.Oracle.FormalAction -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Formal.exact_output : ∀
+  (z s k : Hstar.Observation.Completion.Reflection.Formal.Program) {Γ : Hstar.Power.Ctx} (p : Hstar.Power.Pred Γ),
+  Hstar.Observation.Completion.Reflection.Formal.Layout.eval z s k
+      ((Hstar.Observation.Completion.Reflection.Formal.language z s k).translate p) =
+    Hstar.Observation.Completion.Reflection.lower (Hstar.Observation.Completion.Reflection.Formal.run z)
+      (Hstar.Observation.Completion.Reflection.Formal.run s) (Hstar.Observation.Completion.Reflection.Formal.run k) p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Formal.exact_output
+/--
+info: 'Hstar.Observation.Completion.Reflection.Formal.exact_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Formal.exact_output
+
+/-! ## Hstar.Oracle.FormalInstances -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Formal.arithmetic_translation : ∀
+  (z s k : Hstar.Observation.Completion.Reflection.Formal.Program) {Γ : Hstar.Power.Ctx} {p : Hstar.Power.Pred Γ}
+  (d : Hstar.Power.Deriv Hstar.Power.Scope.arithmetic p),
+  Nonempty
+      (Hstar.Observation.Completion.Reflection.Proof (Hstar.Observation.Completion.Reflection.Formal.language z s k)
+        (Hstar.Observation.Completion.Reflection.Formal.fold k)
+        (Hstar.Observation.Completion.Reflection.ByTable (Hstar.Observation.Completion.Reflection.Formal.language z s k)
+          (Hstar.Observation.Completion.Reflection.Formal.fold k))
+        Γ ((Hstar.Observation.Completion.Reflection.Formal.language z s k).translate p)) ∧
+    Hstar.Observation.Completion.Reflection.Formal.Layout.eval z s k
+        ((Hstar.Observation.Completion.Reflection.Formal.language z s k).translate p) =
+      Hstar.Observation.Completion.Reflection.lower (Hstar.Observation.Completion.Reflection.Formal.run z)
+        (Hstar.Observation.Completion.Reflection.Formal.run s) (Hstar.Observation.Completion.Reflection.Formal.run k) p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Formal.arithmetic_translation
+/--
+info: 'Hstar.Observation.Completion.Reflection.Formal.arithmetic_translation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Formal.arithmetic_translation
+/--
+info: Hstar.Observation.Completion.Reflection.Formal.constant_failure : ∀
+  (z k : Hstar.Observation.Completion.Reflection.Formal.Program),
+  have d :=
+    Hstar.Observation.Completion.Reflection.Formal.language z
+      (Hstar.Observation.Completion.Reflection.Formal.ap
+        (Hstar.Observation.Completion.Reflection.Formal.code Hstar.Term.k) z)
+      k;
+  Nonempty
+    (Hstar.Observation.Completion.Reflection.Proof d (Hstar.Observation.Completion.Reflection.Formal.fold k)
+      Hstar.Observation.Completion.Reflection.Unrestricted [] d.absurd)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Formal.constant_failure
+/--
+info: 'Hstar.Observation.Completion.Reflection.Formal.constant_failure' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Formal.constant_failure
+/--
+info: Hstar.Observation.Completion.Reflection.Formal.eval_finite : ∀
+  (z s k : Hstar.Observation.Completion.Reflection.Formal.Program)
+  (p : Hstar.Observation.Completion.Reflection.Formal.Layout),
+  Hstar.Observation.Completion.Cut.OpenModel.FiniteTerm
+    (Hstar.Observation.Completion.Reflection.Formal.Layout.eval z s k p).body
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Formal.eval_finite
+/--
+info: 'Hstar.Observation.Completion.Reflection.Formal.eval_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Formal.eval_finite
+/--
+info: Hstar.Observation.Completion.Reflection.Formal.full_translation : ∀
+  (z s k : Hstar.Observation.Completion.Reflection.Formal.Program) {Γ : Hstar.Power.Ctx} {p : Hstar.Power.Pred Γ}
+  (d : Hstar.Power.Deriv Hstar.Power.Scope.full p),
+  Nonempty
+      (Hstar.Observation.Completion.Reflection.Proof (Hstar.Observation.Completion.Reflection.Formal.language z s k)
+        (Hstar.Observation.Completion.Reflection.Formal.fold k) Hstar.Observation.Completion.Reflection.Unrestricted Γ
+        ((Hstar.Observation.Completion.Reflection.Formal.language z s k).translate p)) ∧
+    Hstar.Observation.Completion.Reflection.Formal.Layout.eval z s k
+        ((Hstar.Observation.Completion.Reflection.Formal.language z s k).translate p) =
+      Hstar.Observation.Completion.Reflection.lower (Hstar.Observation.Completion.Reflection.Formal.run z)
+        (Hstar.Observation.Completion.Reflection.Formal.run s) (Hstar.Observation.Completion.Reflection.Formal.run k) p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Formal.full_translation
+/--
+info: 'Hstar.Observation.Completion.Reflection.Formal.full_translation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Formal.full_translation
+/--
+info: Hstar.Observation.Completion.Reflection.Formal.tree_consistent : ∀ (a l : Hstar.Term),
+  IsEmpty
+    (Hstar.Observation.Completion.Reflection.Proof
+      (Hstar.Observation.Completion.Reflection.Formal.language
+        (Hstar.Observation.Completion.Reflection.Formal.treeSeed a)
+        (Hstar.Observation.Completion.Reflection.Formal.treeStep l)
+        Hstar.Observation.Completion.Reflection.Formal.decoder)
+      (Hstar.Observation.Completion.Reflection.Formal.fold Hstar.Observation.Completion.Reflection.Formal.decoder)
+      Hstar.Observation.Completion.Reflection.Unrestricted []
+      (Hstar.Observation.Completion.Reflection.Formal.language
+          (Hstar.Observation.Completion.Reflection.Formal.treeSeed a)
+          (Hstar.Observation.Completion.Reflection.Formal.treeStep l)
+          Hstar.Observation.Completion.Reflection.Formal.decoder).absurd)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Formal.tree_consistent
+/--
+info: 'Hstar.Observation.Completion.Reflection.Formal.tree_consistent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Formal.tree_consistent
+
+/-! ## Hstar.Oracle.FormalProof -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Formal.sound : ∀
+  {z s k : Hstar.Observation.Completion.Reflection.Formal.Program} {Γ : Hstar.Power.Ctx}
+  {p : Hstar.Observation.Completion.Reflection.Formal.Layout},
+  Hstar.Observation.Completion.Shallow.Splits (Hstar.Observation.Completion.Reflection.Formal.run z)
+      (Hstar.Observation.Completion.Reflection.Formal.run s) (Hstar.Observation.Completion.Reflection.Formal.run k) →
+    ∀
+      (d :
+        Hstar.Observation.Completion.Reflection.Proof (Hstar.Observation.Completion.Reflection.Formal.language z s k)
+          (Hstar.Observation.Completion.Reflection.Formal.fold k) Hstar.Observation.Completion.Reflection.Unrestricted Γ
+          p)
+      {e : Hstar.Observation.Completion},
+      Hstar.Observation.Completion.Reflection.Fits (Hstar.Observation.Completion.Reflection.Formal.run z)
+          (Hstar.Observation.Completion.Reflection.Formal.run s) Γ e →
+        (Hstar.Observation.Completion.Reflection.Formal.Layout.eval z s k p).Accepts e
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Formal.sound
+/--
+info: 'Hstar.Observation.Completion.Reflection.Formal.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Formal.sound
+
+/-! ## Hstar.Oracle.FormalQuery -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Formal.Layout.eval_pull : ∀
+  (z s k : Hstar.Observation.Completion.Reflection.Formal.Program)
+  (p : Hstar.Observation.Completion.Reflection.Formal.Layout)
+  (t : Hstar.Observation.Completion.Reflection.Formal.Program),
+  Hstar.Observation.Completion.Reflection.Formal.Layout.eval z s k
+      (Hstar.Observation.Completion.Reflection.Formal.Layout.pull t p) =
+    (Hstar.Observation.Completion.Reflection.Formal.Layout.eval z s k p).pull
+      (Hstar.Observation.Completion.Reflection.Formal.run t)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Formal.Layout.eval_pull
+/--
+info: 'Hstar.Observation.Completion.Reflection.Formal.Layout.eval_pull' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Formal.Layout.eval_pull
 
 /-! ## Hstar.Oracle.ForwardLearning -/
 
