@@ -746,11 +746,14 @@ import Hstar.Oracle.WordFix
 import Hstar.Oracle.WordFixComplete
 import Hstar.Oracle.WordFixInsert
 import Hstar.Oracle.WordFixModels
+import Hstar.Oracle.WorkAdmit
+import Hstar.Oracle.WorkAvailable
 import Hstar.Oracle.WorkBridge
 import Hstar.Oracle.WorkExtension
 import Hstar.Oracle.WorkFacts
 import Hstar.Oracle.WorkLogic
 import Hstar.Oracle.WorkNegative
+import Hstar.Oracle.WorkOrbit
 import Hstar.Oracle.WorkSpelling
 import Hstar.Oracle.WorkValid
 import Hstar.Oracle.WorkZero
@@ -36880,6 +36883,100 @@ info: 'Hstar.Observation.Completion.WordFix.inflation' depends on axioms: [prope
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.WordFix.inflation
 
+/-! ## Hstar.Oracle.WorkAdmit -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Admits.certified : ∀
+  {w : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Admits w → Hstar.Observation.Completion.Reflection.Work.Certified w
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Admits.certified
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Admits.certified' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Admits.certified
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.classical_admissible : Hstar.Observation.Completion.Reflection.Work.Admits
+  Hstar.Observation.Completion.Reflection.Work.classicalRules
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.classical_admissible
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.classical_admissible' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.classical_admissible
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.direct_admissible : Hstar.Observation.Completion.Reflection.Work.Admits
+  Hstar.Observation.Completion.Reflection.Work.direct
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.direct_admissible
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.direct_admissible' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.direct_admissible
+
+/-! ## Hstar.Oracle.WorkAvailable -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.available_closed : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+    Hstar.Observation.Completion.Reflection.UnaryHorn.Closed (Hstar.Observation.Completion.Reflection.FoldPair.zero b)
+      (Hstar.Observation.Completion.Reflection.Work.available s)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.available_closed
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.available_closed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.available_closed
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.reads : ∀ {s : Hstar.Observation.Completion.Reflection.Work.Bundle}
+  {b : Bool},
+  Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+    Hstar.Observation.Completion.Reflection.Flat.Annihilator.Core Hstar.Observation.Completion.Reflection.Delta.alphabet
+      (Hstar.Observation.Completion.Reflection.Flat.Raw.relation
+        (Hstar.Observation.Completion.Reflection.Work.available s))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.reads
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.reads' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.reads
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.universal_pull : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+    ∀ {z : Hstar.Term},
+      Hstar.Observation.Completion.Reflection.Work.Proves s (Hstar.Observation.Completion.Reflection.Work.proves z) →
+        ∀ (x : Hstar.Term),
+          Hstar.Observation.Completion.Reflection.Work.Proves s
+            (Hstar.Observation.Completion.Reflection.Work.proves (z.comp x))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.universal_pull
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.universal_pull' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.universal_pull
+
 /-! ## Hstar.Oracle.WorkBridge -/
 
 /--
@@ -37089,6 +37186,59 @@ info: 'Hstar.Observation.Completion.Reflection.Work.valid_left' depends on axiom
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.valid_left
+
+/-! ## Hstar.Oracle.WorkOrbit -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.equality_admissible : Hstar.Observation.Completion.Reflection.Work.Admits
+  Hstar.Observation.Completion.Reflection.Work.equality
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.equality_admissible
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.equality_admissible' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.equality_admissible
+/--
+info: Hstar.Observation.Completion.Reflection.Work.orbitNegative_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.orbitNegative
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.orbitNegative_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.orbitNegative_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.orbitNegative_ok
+/--
+info: Hstar.Observation.Completion.Reflection.Work.orbitOrder_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.orbitOrder
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.orbitOrder_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.orbitOrder_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.orbitOrder_ok
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.orbit_admissible : Hstar.Observation.Completion.Reflection.Work.Admits
+  Hstar.Observation.Completion.Reflection.Work.orbitEquality
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.orbit_admissible
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.orbit_admissible' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.orbit_admissible
 
 /-! ## Hstar.Oracle.WorkSpelling -/
 
