@@ -404,12 +404,15 @@ import Hstar.Oracle.RuleStrategy
 import Hstar.Oracle.Sampling
 import Hstar.Oracle.SamplingAxes
 import Hstar.Oracle.SamplingCertificate
+import Hstar.Oracle.SamplingForced
 import Hstar.Oracle.SamplingHull
+import Hstar.Oracle.SamplingInduction
 import Hstar.Oracle.SamplingMask
 import Hstar.Oracle.SamplingNucleus
 import Hstar.Oracle.SamplingOutput
 import Hstar.Oracle.SamplingPacking
 import Hstar.Oracle.SamplingPeel
+import Hstar.Oracle.SamplingPositive
 import Hstar.Oracle.SamplingProjection
 import Hstar.Oracle.SamplingSeparation
 import Hstar.Oracle.SamplingSubstitution
@@ -21646,6 +21649,51 @@ info: 'Hstar.Observation.Completion.Samples.onData' depends on axioms: [propext,
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Samples.onData
 
+/-! ## Hstar.Oracle.SamplingForced -/
+
+/--
+info: @Hstar.Observation.Completion.Samples.domain_exact : ∀ {D : Hstar.Observation.Completion → Prop}
+  {r x : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Generation.Selectable D →
+    Hstar.Observation.Completion.Samples.Supported D r →
+      (∀ (y : Hstar.Observation.Completion), D y → Hstar.Observation.Completion.Samples.Domain r y) →
+        (Hstar.Observation.Completion.Samples.Domain r x ↔ D x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.domain_exact
+/--
+info: 'Hstar.Observation.Completion.Samples.domain_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.domain_exact
+/--
+info: @Hstar.Observation.Completion.Samples.forced_domain : ∀ {D : Hstar.Observation.Completion → Prop}
+  {r x : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Samples.Supported D r →
+    (∀ (y : Hstar.Observation.Completion), D y → Hstar.Observation.Completion.Samples.Domain r y) →
+      (Hstar.Observation.Completion.Samples.Domain r x ↔ Hstar.Observation.Completion.Samples.Forced D x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.forced_domain
+/--
+info: 'Hstar.Observation.Completion.Samples.forced_domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.forced_domain
+/--
+info: @Hstar.Observation.Completion.Samples.forced_iff : ∀ {D : Hstar.Observation.Completion → Prop}
+  {x : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Samples.Forced D x ↔
+    Hstar.Observation.Completion.Generation.Hull (fun y => D y ∧ y ≤ x) x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.forced_iff
+/--
+info: 'Hstar.Observation.Completion.Samples.forced_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.forced_iff
+
 /-! ## Hstar.Oracle.SamplingHull -/
 
 /--
@@ -21732,6 +21780,60 @@ info: 'Hstar.Observation.Completion.Samples.Deflation.program' depends on axioms
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Samples.Deflation.program
+
+/-! ## Hstar.Oracle.SamplingInduction -/
+
+/--
+info: @Hstar.Observation.Completion.Samples.Positive.absorb : ∀ {s u : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Samples.Positive u →
+    (u.app s).comp s = u.app s →
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app u).comp s =
+        (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app u
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.Positive.absorb
+/--
+info: 'Hstar.Observation.Completion.Samples.Positive.absorb' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.Positive.absorb
+/--
+info: @Hstar.Observation.Completion.Samples.Positive.domain_induction : ∀ {u : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Samples.Positive u →
+    ∀ (x : Hstar.Observation.Completion),
+      Hstar.Observation.Completion.Samples.Domain
+          ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app u) x ↔
+        ∀ (s : Hstar.Observation.Completion),
+          (∀ (y : Hstar.Observation.Completion),
+              Hstar.Observation.Completion.Samples.Domain (u.app s) y →
+                Hstar.Observation.Completion.Samples.Domain s y) →
+            Hstar.Observation.Completion.Samples.Domain s x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.Positive.domain_induction
+/--
+info: 'Hstar.Observation.Completion.Samples.Positive.domain_induction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.Positive.domain_induction
+/--
+info: @Hstar.Observation.Completion.Samples.Positive.least : ∀ {u : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Samples.Positive u →
+    ∀ (x : Hstar.Observation.Completion),
+      Hstar.Observation.Completion.Samples.Domain
+          ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app u) x ↔
+        ∀ (s : Hstar.Observation.Completion),
+          (u.app s).comp s = u.app s → Hstar.Observation.Completion.Samples.Domain s x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.Positive.least
+/--
+info: 'Hstar.Observation.Completion.Samples.Positive.least' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.Positive.least
 
 /-! ## Hstar.Oracle.SamplingMask -/
 
@@ -21927,6 +22029,44 @@ info: 'Hstar.Observation.Completion.Samples.Deflation.spanned_iff' depends on ax
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Samples.Deflation.spanned_iff
+
+/-! ## Hstar.Oracle.SamplingPositive -/
+
+/--
+info: @Hstar.Observation.Completion.Samples.Positive.fixed : ∀ {u : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Samples.Positive u →
+    Hstar.Observation.Completion.Samples.Restriction
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app u)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.Positive.fixed
+/--
+info: 'Hstar.Observation.Completion.Samples.Positive.fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.Positive.fixed
+/--
+info: @Hstar.Observation.Completion.Samples.uses_iff : ∀ {r s : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Samples.Restriction s → (Hstar.Observation.Completion.Samples.Uses r s ↔ r.comp s = r)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.uses_iff
+/--
+info: 'Hstar.Observation.Completion.Samples.uses_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.uses_iff
+/--
+info: @Hstar.Observation.Completion.Samples.uses_self : ∀ {r : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Samples.Uses r r ↔ Hstar.Observation.Completion.Samples.Restriction r
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.uses_self
+/--
+info: 'Hstar.Observation.Completion.Samples.uses_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.uses_self
 
 /-! ## Hstar.Oracle.SamplingProjection -/
 
