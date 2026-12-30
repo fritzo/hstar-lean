@@ -19,8 +19,10 @@ deduction of the translated goal. Any deduction of that goal implies
 truth at every assignment. The translation gives no bound on how many
 intermediate programs a finite saturation must include.
 
-Each individual Horn clause is valid on arbitrary true premises in
-the completed observation model. This permits interleaving learned
+Each checked Horn clause preserves truth in the completed observation
+model for every substitution by finite program terms. This is the
+quantifier in `Work.Certified`. For the distinction from quantifying
+over arbitrary completed arguments, see [native validity](native-validity.md). This permits interleaving learned
 equations, signed facts and logical steps. Some shortcuts also have
 [forward derivations](admissible-bridges.md) in the reference system.
 Others use properties of the model. Arbitrary added conjectures do

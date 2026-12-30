@@ -746,6 +746,7 @@ import Hstar.Oracle.WordFix
 import Hstar.Oracle.WordFixComplete
 import Hstar.Oracle.WordFixInsert
 import Hstar.Oracle.WordFixModels
+import Hstar.Oracle.WorkAccessibility
 import Hstar.Oracle.WorkAdmit
 import Hstar.Oracle.WorkAlgebra
 import Hstar.Oracle.WorkAlias
@@ -762,6 +763,7 @@ import Hstar.Oracle.WorkCenterHead
 import Hstar.Oracle.WorkCenterRead
 import Hstar.Oracle.WorkCenterRules
 import Hstar.Oracle.WorkCompact
+import Hstar.Oracle.WorkCompletionGap
 import Hstar.Oracle.WorkComponent
 import Hstar.Oracle.WorkComputation
 import Hstar.Oracle.WorkConservation
@@ -776,6 +778,7 @@ import Hstar.Oracle.WorkDirect
 import Hstar.Oracle.WorkDirectPlans
 import Hstar.Oracle.WorkDirectRead
 import Hstar.Oracle.WorkDirectTransfer
+import Hstar.Oracle.WorkEnvironment
 import Hstar.Oracle.WorkExtension
 import Hstar.Oracle.WorkFacts
 import Hstar.Oracle.WorkFixedNative
@@ -792,6 +795,7 @@ import Hstar.Oracle.WorkNames
 import Hstar.Oracle.WorkNativeAdmission
 import Hstar.Oracle.WorkNativeReading
 import Hstar.Oracle.WorkNegative
+import Hstar.Oracle.WorkOpenAtom
 import Hstar.Oracle.WorkOrbit
 import Hstar.Oracle.WorkOuter
 import Hstar.Oracle.WorkOuterRules
@@ -805,6 +809,10 @@ import Hstar.Oracle.WorkReplay
 import Hstar.Oracle.WorkReplayNative
 import Hstar.Oracle.WorkReplayRequest
 import Hstar.Oracle.WorkRestrictedUnique
+import Hstar.Oracle.WorkRuleCompiler
+import Hstar.Oracle.WorkRuleHard
+import Hstar.Oracle.WorkRuleTruth
+import Hstar.Oracle.WorkRuleUpper
 import Hstar.Oracle.WorkSeedFusion
 import Hstar.Oracle.WorkSpelling
 import Hstar.Oracle.WorkSplice
@@ -36948,6 +36956,34 @@ info: 'Hstar.Observation.Completion.WordFix.inflation' depends on axioms: [prope
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.WordFix.inflation
 
+/-! ## Hstar.Oracle.WorkAccessibility -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Signed.Native.accessibility : ∀ {e : Hstar.Observation.Behavior}
+  {r : ℕ → ℕ → Prop},
+  Hstar.QLess.Trees.ComputesChild e r →
+    ∀ (n : ℕ),
+      (∀ (x : Hstar.Observation.Completion),
+          (Hstar.Observation.Completion.DataTerms.value
+                    Hstar.Observation.Completion.Reflection.Work.Signed.Native.projection).app
+                x ≤
+              (Hstar.Observation.Completion.DataTerms.value
+                    (Hstar.Observation.Completion.Reflection.Work.Signed.Native.transfer e)).app
+                x →
+            x.app (Hstar.Observation.Completion.embed (Hstar.PartrecCompiler.num n)) =
+              Hstar.Observation.Completion.embed ⊥) ↔
+        Acc r n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Signed.Native.accessibility
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Signed.Native.accessibility' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Signed.Native.accessibility
+
 /-! ## Hstar.Oracle.WorkAdmit -/
 
 /--
@@ -37882,6 +37918,36 @@ info: 'Hstar.Observation.Completion.Reflection.Work.Compact.spec' depends on axi
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.Compact.spec
 
+/-! ## Hstar.Oracle.WorkCompletionGap -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Signed.Native.gap : ∃ c,
+  Hstar.Observation.Completion.Reflection.Work.Certified [c.family] ∧ ¬c.certificate.True
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Signed.Native.gap
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Signed.Native.gap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Signed.Native.gap
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Signed.Native.incomplete : ∀ {p q : ℕ → Prop},
+  Hstar.Observation.Completion.Reflection.Work.Signed.Native.Complete p →
+    (Hstar.EffectiveHierarchy.Arithmetical fun x i => q i) → (∀ (i : ℕ), q i → p i) → ∃ i, p i ∧ ¬q i
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Signed.Native.incomplete
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Signed.Native.incomplete' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Signed.Native.incomplete
+
 /-! ## Hstar.Oracle.WorkComponent -/
 
 /--
@@ -38395,6 +38461,27 @@ info: 'Hstar.Observation.Completion.Reflection.Work.Direct.positiveSource' depen
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.Direct.positiveSource
+
+/-! ## Hstar.Oracle.WorkEnvironment -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Signed.Native.specialize : ∀ (σ : ℕ → Hstar.Term) {n : ℕ}
+  (e : Hstar.Expr ℕ),
+  Hstar.Observation.Completion.Reflection.Work.Alias.width e ≤ n →
+    Hstar.Observation.Completion.Reflection.Delta.code
+        ((Hstar.Observation.Completion.Reflection.Work.Signed.Native.point e).comp
+          (Hstar.Term.k.app (Hstar.Observation.Completion.Reflection.Work.Signed.Native.pack n σ))) =
+      Hstar.Observation.Completion.Reflection.Delta.code (Hstar.Term.k.app (Hstar.Expr.eval σ e))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Signed.Native.specialize
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Signed.Native.specialize' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Signed.Native.specialize
 
 /-! ## Hstar.Oracle.WorkExtension -/
 
@@ -39069,6 +39156,28 @@ info: 'Hstar.Observation.Completion.Reflection.Work.valid_left' depends on axiom
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.valid_left
 
+/-! ## Hstar.Oracle.WorkOpenAtom -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Signed.Native.Atom.specialize_body : ∀
+  (a : Hstar.Observation.Completion.Reflection.Work.Signed.Native.Atom) (σ : ℕ → Hstar.Term) {n : ℕ},
+  a.width ≤ n →
+    Hstar.Observation.Completion.Reflection.Delta.code
+        (a.body.comp (Hstar.Term.k.app (Hstar.Observation.Completion.Reflection.Work.Signed.Native.pack n σ))) =
+      Hstar.Observation.Completion.Reflection.Delta.code
+        (Hstar.Observation.Completion.Reflection.Work.Signed.Native.read
+            (Hstar.Observation.Completion.Reflection.Work.Signed.Native.Atom.instanceAt σ a)).term
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Signed.Native.Atom.specialize_body
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Signed.Native.Atom.specialize_body' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Signed.Native.Atom.specialize_body
+
 /-! ## Hstar.Oracle.WorkOrbit -/
 
 /--
@@ -39538,6 +39647,111 @@ info: 'Hstar.Observation.Completion.Reflection.Work.Fusion.solve_on' depends on 
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.Fusion.solve_on
+
+/-! ## Hstar.Oracle.WorkRuleCompiler -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Signed.Native.Law.conservative : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool}
+  (c : Hstar.Observation.Completion.Reflection.Work.Signed.Native.Law),
+  Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Signed.Native.bridges ⊆ s →
+      Hstar.Observation.Completion.Reflection.Work.Proves s c.certificate →
+        Hstar.Observation.Completion.Reflection.Work.Signed.Conservative s [c.family]
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Signed.Native.Law.conservative
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Signed.Native.Law.conservative' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Signed.Native.Law.conservative
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Signed.Native.Law.instantiate : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool}
+  (c : Hstar.Observation.Completion.Reflection.Work.Signed.Native.Law),
+  Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Proves s c.certificate →
+      ∀ (σ : ℕ → Hstar.Term),
+        Hstar.Observation.Completion.Reflection.Work.Proves s
+          (Hstar.Observation.Completion.Reflection.Work.Signed.Native.reading.statement (c.family σ))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Signed.Native.Law.instantiate
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Signed.Native.Law.instantiate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Signed.Native.Law.instantiate
+
+/-! ## Hstar.Oracle.WorkRuleHard -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Signed.Native.hard : ∃ e,
+  Hstar.Observation.Completion.Reflection.Work.Signed.Native.Complete fun n =>
+    (Hstar.Observation.Completion.Reflection.Work.Signed.Native.treeLaw e n).valid
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Signed.Native.hard
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Signed.Native.hard' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Signed.Native.hard
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Signed.Native.hard_certificate : ∃ e,
+  Hstar.Observation.Completion.Reflection.Work.Signed.Native.Complete fun n =>
+    (Hstar.Observation.Completion.Reflection.Work.Signed.Native.treeLaw e n).certificate.True
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Signed.Native.hard_certificate
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Signed.Native.hard_certificate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Signed.Native.hard_certificate
+
+/-! ## Hstar.Oracle.WorkRuleTruth -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Signed.Native.Law.exact_meaning : ∀
+  (c : Hstar.Observation.Completion.Reflection.Work.Signed.Native.Law), c.certificate.True ↔ c.valid
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Signed.Native.Law.exact_meaning
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Signed.Native.Law.exact_meaning' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Signed.Native.Law.exact_meaning
+
+/-! ## Hstar.Oracle.WorkRuleUpper -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Signed.Native.upper : ∀
+  {c : ℕ → Hstar.Observation.Completion.Reflection.Work.Signed.Native.Law}
+  (d : Hstar.Observation.Completion.Reflection.Work.Signed.Native.Presentation c),
+  Hstar.EffectiveHierarchy.Coanalytic fun n => (c n).valid
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Signed.Native.upper
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Signed.Native.upper' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Signed.Native.upper
 
 /-! ## Hstar.Oracle.WorkSeedFusion -/
 
