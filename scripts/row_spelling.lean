@@ -1,0 +1,44 @@
+import Hstar.Oracle.WorkRows
+
+/-!
+Count applications in the actual ground proof payloads. Each application
+is interned by its ordered pair of child identifiers. The first count
+includes repeated occurrences, the second counts distinct applications.
+Run with lake env lean scripts/row_spelling.lean.
+-/
+
+open Hstar Hstar.Membership Hstar.Observation.Completion.Reflection
+
+def payload (t : List Sentence) : Term :=
+  Flat.Annihilator.Literal.target Delta.alphabet (founded t).encode
+
+example (t : List Sentence) : Work.target (founded t) = Work.Claim.yes .proof (payload t) := rfl
+
+structure Census where
+  apps : Nat := 0
+  nodes : Std.HashMap (Nat × Nat) Nat := {}
+
+def record : Term → StateM Census Nat
+  | .s => pure 0
+  | .k => pure 1
+  | .j => pure 2
+  | .app f x => do
+    let k := (← record f, ← record x)
+    let s ← get
+    match s.nodes[k]? with
+    | some n =>
+      set {s with apps := s.apps + 1}
+      pure n
+    | none =>
+      let n := s.nodes.size + 3
+      set (Census.mk (s.apps + 1) (s.nodes.insert k n))
+      pure n
+
+def count (ts : List Term) : Census := ((ts.forM fun t => discard (record t)).run {}).2
+
+def stats (ts : List Term) : String :=
+  let s := count ts
+  s!"{s.apps} {s.nodes.size}"
+
+#eval stats [payload Classes.relational]
+#eval stats [payload Rows.theory]

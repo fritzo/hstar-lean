@@ -37,7 +37,7 @@ structure ZFC (e : α → α → Prop) : Prop where
 
 namespace Classes
 
-private theorem transversal (h : Choice r) (a : Sets r)
+theorem transversal (h : Choice r) (a : Sets r)
     (i : ∀ x, belongs r x a → ∃ u, belongs r u x)
     (j : ∀ x, belongs r x a → ∀ y, belongs r y a →
       (∃ z, belongs r z x ∧ belongs r z y) → x = y) :
