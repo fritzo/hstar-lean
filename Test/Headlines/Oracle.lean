@@ -635,6 +635,11 @@ import Hstar.Oracle.UnarySpecialize
 import Hstar.Oracle.UnaryTables
 import Hstar.Oracle.UnaryTheory
 import Hstar.Oracle.UnaryZeros
+import Hstar.Oracle.UniformBound
+import Hstar.Oracle.UniformClauses
+import Hstar.Oracle.UniformFeedback
+import Hstar.Oracle.UniformGround
+import Hstar.Oracle.UniformRead
 import Hstar.Oracle.UniqueFix
 import Hstar.Oracle.UniqueGraph
 import Hstar.Oracle.UniqueKernel
@@ -32318,6 +32323,162 @@ info: 'Hstar.Observation.Completion.Reflection.Board.Unary.zeros' depends on axi
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Board.Unary.zeros
+
+/-! ## Hstar.Oracle.UniformBound -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Uniform.Bound.arithmetic : ∀ {Γ : Hstar.Power.Ctx}
+  (p : Hstar.Power.Source.Formula Γ),
+  have goal :=
+    Hstar.Observation.Completion.Reflection.Flat.Uniform.Bound.theory.Derives ()
+      (Hstar.Observation.Completion.Reflection.Flat.Spell.target
+        Hstar.Observation.Completion.Reflection.Loop.Ground.scott Hstar.Term.j p.encode);
+  (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+    (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Uniform.Bound.arithmetic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Uniform.Bound.arithmetic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Uniform.Bound.arithmetic
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Uniform.Bound.bounds : ∀
+  {k : Hstar.Observation.Completion.Reflection.UnaryHorn.Clause Unit},
+  k ∈ Hstar.Observation.Completion.Reflection.Flat.Uniform.Bound.rules →
+    Hstar.Observation.Completion.Reflection.Flat.Raw.restricted k = true ∧
+      k.boundedBy 4 = true ∧ k.equations = 0 ∧ k.inputs.length ≤ 2
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Uniform.Bound.bounds
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Uniform.Bound.bounds' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Uniform.Bound.bounds
+
+/-! ## Hstar.Oracle.UniformClauses -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Uniform.profile : List.Forall₂
+  Hstar.Observation.Completion.Reflection.UnaryHorn.Clause.profile
+  Hstar.Observation.Completion.Reflection.Flat.Uniform.rules
+  [(0, 0), (3, 0), (3, 0), (2, 0), (2, 0), (3, 0), (2, 0), (2, 0), (1, 0), (1, 0), (0, 0), (1, 0), (1, 0), (4, 0)]
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Uniform.profile
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Uniform.profile' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Uniform.profile
+
+/-! ## Hstar.Oracle.UniformFeedback -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Uniform.Feedback.arithmetic : ∀ {Γ : Hstar.Power.Ctx}
+  (p : Hstar.Power.Source.Formula Γ),
+  have goal :=
+    Hstar.Observation.Completion.Reflection.Mixed.Derives
+      Hstar.Observation.Completion.Reflection.Flat.Uniform.Feedback.rules
+      (Hstar.Observation.Completion.Reflection.Mixed.Fact.holds
+        (Hstar.Observation.Completion.Reflection.Flat.Spell.target
+          Hstar.Observation.Completion.Reflection.Loop.Ground.scott Hstar.Term.j p.encode));
+  (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+    (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Uniform.Feedback.arithmetic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Uniform.Feedback.arithmetic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Uniform.Feedback.arithmetic
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Uniform.Feedback.model : Hstar.Observation.Completion.Reflection.Mixed.Models
+  Hstar.Observation.Completion.Reflection.Flat.Exchange.meaning
+  Hstar.Observation.Completion.Reflection.Flat.Uniform.Feedback.rules
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Uniform.Feedback.model
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Uniform.Feedback.model' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Uniform.Feedback.model
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Uniform.Feedback.short_arithmetic : ∀ {Γ : Hstar.Power.Ctx}
+  (p : Hstar.Power.Source.Formula Γ),
+  have goal :=
+    Hstar.Observation.Completion.Reflection.Mixed.Derives
+      Hstar.Observation.Completion.Reflection.Flat.Uniform.Feedback.short
+      (Hstar.Observation.Completion.Reflection.Mixed.Fact.holds
+        (Hstar.Observation.Completion.Reflection.Flat.Spell.target
+          Hstar.Observation.Completion.Reflection.Loop.Ground.scott Hstar.Term.j p.encode));
+  (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+    (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Uniform.Feedback.short_arithmetic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Uniform.Feedback.short_arithmetic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Uniform.Feedback.short_arithmetic
+
+/-! ## Hstar.Oracle.UniformGround -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Uniform.arithmetic : ∀ {Γ : Hstar.Power.Ctx}
+  (p : Hstar.Power.Source.Formula Γ),
+  have goal :=
+    Hstar.Observation.Completion.Reflection.Flat.Uniform.theory.Derives ()
+      (Hstar.Observation.Completion.Reflection.Flat.Spell.target
+        Hstar.Observation.Completion.Reflection.Loop.Ground.scott Hstar.Term.j p.encode);
+  (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+    (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Uniform.arithmetic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Uniform.arithmetic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Uniform.arithmetic
+
+/-! ## Hstar.Oracle.UniformRead -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Uniform.closed_iff : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  {h :
+    Unit →
+      Hstar.Observation.Completion.Reflection.Finite.Program
+          (Hstar.Observation.Completion.Reflection.LocalData.tags a) →
+        Prop},
+  Hstar.Observation.Completion.Reflection.UnaryHorn.Closed Hstar.Observation.Completion.Reflection.Flat.Uniform.rules
+      h ↔
+    Hstar.Observation.Completion.Reflection.Flat.Uniform.Core a
+      (Hstar.Observation.Completion.Reflection.Flat.Raw.relation h)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Uniform.closed_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Uniform.closed_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Uniform.closed_iff
 
 /-! ## Hstar.Oracle.UniqueFix -/
 

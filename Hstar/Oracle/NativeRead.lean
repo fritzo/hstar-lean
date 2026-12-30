@@ -6,7 +6,7 @@ import Hstar.Oracle.FlatRead
 public import Hstar.Oracle.FlatReplay
 import Hstar.Oracle.FlatExact
 
-/-! # Equivalence of the one unary clause with collectRuleion on every certified carrier
+/-! # Equivalence of the one unary clause with comprehension on every certified carrier
 -/
 
 @[expose] public section
