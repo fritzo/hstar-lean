@@ -415,6 +415,11 @@ import Hstar.Oracle.OrderSystemF
 import Hstar.Oracle.OrderTests
 import Hstar.Oracle.PairedLimits
 import Hstar.Oracle.PairedVerdicts
+import Hstar.Oracle.ParametricField
+import Hstar.Oracle.ParametricMeaning
+import Hstar.Oracle.ParametricModel
+import Hstar.Oracle.ParametricRequest
+import Hstar.Oracle.ParametricSpecialize
 import Hstar.Oracle.PartialQuotation
 import Hstar.Oracle.PeanoInterpretation
 import Hstar.Oracle.PointBasis
@@ -21046,6 +21051,161 @@ info: 'Hstar.Observation.Completion.Cut.verdict_iff' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Cut.verdict_iff
+
+/-! ## Hstar.Oracle.ParametricField -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Parametric.field_at : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D]
+  (z : D),
+  have e :=
+    Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Formal.second)
+      (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Formal.second) z);
+  have x := Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Formal.first) z;
+  have p := Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Formal.first) e;
+  have w :=
+    Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Formal.first)
+      (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Formal.second) e);
+  have q :=
+    Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Choice.inspect)
+      (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Choice.use) w);
+  Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Parametric.field) z =
+    Hstar.Algebra.app
+      (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.pair)
+        (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.k)
+          (Hstar.Algebra.app
+            (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.pair)
+              (Hstar.Algebra.app (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.c) p) x))
+            (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.box) x))))
+      (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.k)
+        (Hstar.Algebra.app
+          (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.pair)
+            (Hstar.Algebra.app p
+              (Hstar.Algebra.app
+                (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Finite.unc) q) x)))
+          (Hstar.Algebra.app p (Hstar.Algebra.denote Hstar.Term.box))))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Parametric.field_at
+/--
+info: 'Hstar.Observation.Completion.Reflection.Parametric.field_at' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Parametric.field_at
+
+/-! ## Hstar.Oracle.ParametricMeaning -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Uniform.direct : ∀ (p w : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Diagonal.Direct (Hstar.Observation.Completion.Reflection.Flat.Uniform.set p w)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Uniform.direct
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Uniform.direct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Uniform.direct
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Uniform.reads : ∀ (z : Hstar.Observation.Completion),
+  have e :=
+    Hstar.Observation.Completion.Shallow.Basis.concrete.tl.app
+      (Hstar.Observation.Completion.Shallow.Basis.concrete.tl.app z);
+  Hstar.Observation.Completion.Reflection.Flat.Decodes
+    ((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Reflection.Parametric.field).app z)
+    (Hstar.Observation.Completion.Reflection.Flat.Uniform.set
+      (Hstar.Observation.Completion.Shallow.Basis.concrete.hd.app e)
+      (Hstar.Observation.Completion.Shallow.Basis.concrete.hd.app
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.tl.app e))
+      (Hstar.Observation.Completion.Shallow.Basis.concrete.hd.app z))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Uniform.reads
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Uniform.reads' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Uniform.reads
+
+/-! ## Hstar.Oracle.ParametricModel -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Uniform.model : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet} (h : a.OrbitValid),
+  Hstar.Observation.Completion.Reflection.Flat.Uniform.Core a (Hstar.Observation.Completion.Reflection.Flat.valid h)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Uniform.model
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Uniform.model' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Uniform.model
+
+/-! ## Hstar.Oracle.ParametricRequest -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Uniform.recover : ∀
+  {r :
+    Hstar.Observation.Completion.Reflection.Delta.Program →
+      Hstar.Observation.Completion.Reflection.Delta.Program → Prop},
+  Hstar.Observation.Completion.Reflection.Flat.Uniform.Core Hstar.Observation.Completion.Reflection.Delta.alphabet r →
+    Hstar.Observation.Completion.Reflection.Flat.Domain.Core Hstar.Observation.Completion.Reflection.Delta.alphabet r
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Uniform.recover
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Uniform.recover' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Uniform.recover
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Uniform.request_dot : ∀
+  (q p w : Hstar.Observation.Completion.Reflection.Delta.Program),
+  (Hstar.Observation.Completion.Reflection.Sequent.basis Hstar.Observation.Completion.Reflection.Delta.Program).dot none
+      (Hstar.Observation.Completion.Reflection.Flat.Uniform.request
+        Hstar.Observation.Completion.Reflection.Delta.alphabet q)
+      (Hstar.Observation.Completion.Reflection.Flat.Uniform.insert p w) =
+    (Hstar.Observation.Completion.Reflection.Sequent.basis Hstar.Observation.Completion.Reflection.Delta.Program).all
+      (Hstar.Observation.Completion.Reflection.Flat.agrees
+        (Hstar.Observation.Completion.Reflection.Flat.Domain.guard
+          Hstar.Observation.Completion.Reflection.Delta.alphabet p w)
+        (Hstar.Observation.Completion.Reflection.Flat.member Hstar.Observation.Completion.Reflection.Delta.alphabet
+          Hstar.Term.j)
+        q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Uniform.request_dot
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Uniform.request_dot' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Uniform.request_dot
+
+/-! ## Hstar.Oracle.ParametricSpecialize -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Uniform.field_eq : ∀
+  (p w : Hstar.Observation.Completion.Reflection.Delta.Program),
+  (Hstar.Observation.Completion.Reflection.Sequent.basis Hstar.Observation.Completion.Reflection.Delta.Program).dot none
+      (Hstar.Observation.Completion.Reflection.Delta.code Hstar.Observation.Completion.Reflection.Parametric.field)
+      ((Hstar.Observation.Completion.Reflection.Sequent.basis
+            Hstar.Observation.Completion.Reflection.Delta.Program).lift
+        ((Hstar.Observation.Completion.Reflection.Sequent.basis
+              Hstar.Observation.Completion.Reflection.Delta.Program).lift
+          (Hstar.Observation.Completion.Reflection.Flat.Uniform.insert p w))) =
+    (Hstar.Observation.Completion.Reflection.Sequent.basis Hstar.Observation.Completion.Reflection.Delta.Program).dot
+      none
+      (Hstar.Observation.Completion.Reflection.Flat.Domain.guard Hstar.Observation.Completion.Reflection.Delta.alphabet
+        p w)
+      (Hstar.Observation.Completion.Reflection.Sequent.basis Hstar.Observation.Completion.Reflection.Delta.Program).hd
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Uniform.field_eq
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Uniform.field_eq' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Uniform.field_eq
 
 /-! ## Hstar.Oracle.PartialQuotation -/
 
