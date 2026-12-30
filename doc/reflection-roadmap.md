@@ -48,11 +48,10 @@ induction by a separate existence scheme. All source derivations
 translate, with open parameters. [Witness retention](witness-reflection.md)
 alone supplies no missing existence principle.
 
-The next test is to account for every conversion using finite program
-equations. The original finite compiler requires decoder certificates
-because a constant constructor would otherwise give a contradiction.
-We also need to count the auxiliary programs required by ranked meets
-and guard tests. A possible later restriction would supply existence
+The [finite instance](finite-sequents.md) now accounts for conversions
+and checks the reduction with sixteen sequent clauses. Rank operations
+and the space cost of the resulting programs deserve separate study.
+A possible later restriction would supply existence
 only for least solutions of comparisons between two graph programs.
 
 ## How to compare candidates

@@ -90,3 +90,6 @@ lake build Hstar.Oracle.SequentCalculus Hstar.Oracle.MergeLevels
 lake env leanchecker Hstar.Oracle.SequentCalculus Hstar.Oracle.MergeLevels
 lake test
 ```
+
+The [finite instance](finite-sequents.md) supplies the required
+equations and independently checks semantics and derivability.
