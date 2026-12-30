@@ -374,11 +374,14 @@ import Hstar.Oracle.UnaryTables
 import Hstar.Oracle.UnaryZeros
 import Hstar.Oracle.UniqueFix
 import Hstar.Oracle.UniqueGraph
+import Hstar.Oracle.UniqueKernel
 import Hstar.Oracle.UniqueLimits
 import Hstar.Oracle.UniqueProjection
+import Hstar.Oracle.UniqueQuery
 import Hstar.Oracle.UniqueRecursion
 import Hstar.Oracle.UniqueRows
 import Hstar.Oracle.UniqueSeed
+import Hstar.Oracle.UniqueStreams
 import Hstar.Oracle.UniversalRecursion
 import Hstar.Oracle.WellFounded
 import Hstar.Oracle.ZeroCut
@@ -21355,6 +21358,49 @@ info: 'Hstar.Observation.Completion.PredicateSpace.Box.wellFounded' depends on a
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.PredicateSpace.Box.wellFounded
 
+/-! ## Hstar.Oracle.UniqueKernel -/
+
+/--
+info: Hstar.Observation.Completion.Kernel.seeded_step : ∀ (f : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.Kernel.step f).Seeded ↔ (Hstar.Observation.Completion.Kernel.step f).UniqueFix
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.seeded_step
+/--
+info: 'Hstar.Observation.Completion.Kernel.seeded_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.seeded_step
+/--
+info: Hstar.Observation.Completion.Kernel.unique_extremes : ∀ (f : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.Kernel.step f).UniqueFix ↔
+    OrderHom.lfp (Hstar.Observation.Completion.Kernel.operator f) =
+      OrderHom.gfp (Hstar.Observation.Completion.Kernel.operator f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.unique_extremes
+/--
+info: 'Hstar.Observation.Completion.Kernel.unique_extremes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.unique_extremes
+/--
+info: @Hstar.Observation.Completion.Kernel.unique_quasi : ∀ {f g : Hstar.Observation.Completion},
+  (Hstar.Observation.Completion.Kernel.step f).UniqueFix →
+    (Hstar.Observation.Completion.Kernel.step g).UniqueFix →
+      Hstar.Observation.Completion.Kernel.step (Hstar.Observation.Completion.Kernel.product g f) ≤
+          Hstar.Observation.Completion.Kernel.step
+            (Hstar.Observation.Completion.Kernel.product f (Hstar.Observation.Completion.Kernel.paths (f ⊔ g))) →
+        (Hstar.Observation.Completion.Kernel.step (f ⊔ g)).UniqueFix
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.unique_quasi
+/--
+info: 'Hstar.Observation.Completion.Kernel.unique_quasi' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.unique_quasi
+
 /-! ## Hstar.Oracle.UniqueLimits -/
 
 /--
@@ -21448,6 +21494,35 @@ info: 'Hstar.Observation.Completion.UniqueFix.interval' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.UniqueFix.interval
+
+/-! ## Hstar.Oracle.UniqueQuery -/
+
+/--
+info: Hstar.Observation.Completion.UniqueFix.noRoot : ∀ (f : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Reflection.NoRoot
+      ((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.UniqueFix.testTerm).app f) ↔
+    f.UniqueFix
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.UniqueFix.noRoot
+/--
+info: 'Hstar.Observation.Completion.UniqueFix.noRoot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.UniqueFix.noRoot
+/--
+info: Hstar.Observation.Completion.UniqueFix.noRoot_seed : ∀ (f : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Reflection.NoRoot
+      ((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.UniqueFix.seedTerm).app f) ↔
+    f.Seeded
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.UniqueFix.noRoot_seed
+/--
+info: 'Hstar.Observation.Completion.UniqueFix.noRoot_seed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.UniqueFix.noRoot_seed
 
 /-! ## Hstar.Oracle.UniqueRecursion -/
 
@@ -21627,6 +21702,80 @@ info: 'Hstar.Observation.Completion.UniqueFix.nest' depends on axioms: [propext,
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.UniqueFix.nest
+
+/-! ## Hstar.Oracle.UniqueStreams -/
+
+/--
+info: @Hstar.Observation.Completion.StreamOrder.bySeeded_iff : ∀ {α : Type} {a : α → Hstar.Observation.Completion}
+  {P : Set (ℕ → α)} [inst : TopologicalSpace α] [DiscreteTopology α] [PolishSpace α],
+  Hstar.Observation.Completion.StreamOrder.Separated a →
+    (Hstar.Observation.Completion.StreamOrder.ByUnique a P Hstar.Observation.Completion.Seeded ↔
+      MeasureTheory.AnalyticSet Pᶜ)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.StreamOrder.bySeeded_iff
+/--
+info: 'Hstar.Observation.Completion.StreamOrder.bySeeded_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.StreamOrder.bySeeded_iff
+/--
+info: @Hstar.Observation.Completion.StreamOrder.byUnique_iff : ∀ {α : Type} {a : α → Hstar.Observation.Completion}
+  {P : Set (ℕ → α)} [inst : TopologicalSpace α] [DiscreteTopology α] [PolishSpace α],
+  Hstar.Observation.Completion.StreamOrder.Separated a →
+    (Hstar.Observation.Completion.StreamOrder.ByUnique a P Hstar.Observation.Completion.UniqueFix ↔
+      MeasureTheory.AnalyticSet Pᶜ)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.StreamOrder.byUnique_iff
+/--
+info: 'Hstar.Observation.Completion.StreamOrder.byUnique_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.StreamOrder.byUnique_iff
+/--
+info: Hstar.Observation.Completion.StreamOrder.seeded_beyond_order : Hstar.Observation.Completion.StreamOrder.BeyondOrder
+  Hstar.Observation.Completion.Seeded
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.StreamOrder.seeded_beyond_order
+/--
+info: 'Hstar.Observation.Completion.StreamOrder.seeded_beyond_order' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.StreamOrder.seeded_beyond_order
+/--
+info: Hstar.Observation.Completion.StreamOrder.unique_beyond_order : Hstar.Observation.Completion.StreamOrder.BeyondOrder
+  Hstar.Observation.Completion.UniqueFix
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.StreamOrder.unique_beyond_order
+/--
+info: 'Hstar.Observation.Completion.StreamOrder.unique_beyond_order' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.StreamOrder.unique_beyond_order
+/--
+info: @Hstar.Observation.Completion.StreamOrder.unique_family : ∀ {α : Type} {a : α → Hstar.Observation.Completion}
+  {P : Set (ℕ → α)} [inst : TopologicalSpace α] [DiscreteTopology α],
+  Hstar.Observation.Completion.StreamOrder.Separated a →
+    MeasureTheory.AnalyticSet Pᶜ →
+      ∃ f,
+        ∀ (s : ℕ → α) (x : Hstar.Observation.Completion),
+          Hstar.Observation.Completion.StreamOrder.Names a s x →
+            (s ∈ P ↔ (f.app x).UniqueFix) ∧ (s ∈ P ↔ (f.app x).Seeded)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.StreamOrder.unique_family
+/--
+info: 'Hstar.Observation.Completion.StreamOrder.unique_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.StreamOrder.unique_family
 
 /-! ## Hstar.Oracle.UniversalRecursion -/
 
