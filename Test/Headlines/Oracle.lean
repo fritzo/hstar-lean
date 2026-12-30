@@ -767,6 +767,10 @@ import Hstar.Oracle.WorkRename
 import Hstar.Oracle.WorkSpelling
 import Hstar.Oracle.WorkSplice
 import Hstar.Oracle.WorkSquare
+import Hstar.Oracle.WorkTransitive
+import Hstar.Oracle.WorkTransitiveLaws
+import Hstar.Oracle.WorkTransitiveRules
+import Hstar.Oracle.WorkTransitiveTerms
 import Hstar.Oracle.WorkValid
 import Hstar.Oracle.WorkZero
 import Hstar.Oracle.ZeroCut
@@ -37890,6 +37894,228 @@ info: 'Hstar.Observation.Completion.Reflection.Work.Square.sound' depends on axi
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.Square.sound
+
+/-! ## Hstar.Oracle.WorkTransitive -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Saturate.left_iff : ∀ {f : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Reflection.Work.Saturate.left f = f ↔ f.comp f ≤ f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Saturate.left_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Saturate.left_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Saturate.left_iff
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Saturate.right_iff : ∀ {f : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Reflection.Work.Saturate.right f = f ↔
+    f.comp (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ⊔ f) ≤ f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Saturate.right_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Saturate.right_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Saturate.right_iff
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Saturate.same : ∀ {f g : Hstar.Observation.Completion},
+  f ≤ g →
+    g ≤ Hstar.Observation.Completion.Reflection.Work.Saturate.right f →
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app g =
+          (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app f ∧
+        (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app g =
+            (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app f ∧
+          (g.UniqueFix ↔ f.UniqueFix)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Saturate.same
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Saturate.same' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Saturate.same
+
+/-! ## Hstar.Oracle.WorkTransitiveLaws -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Saturate.interval : ∀ {f g : Hstar.Observation.Completion},
+  f ≤ g →
+    (g ≤ Hstar.Observation.Completion.Reflection.Work.Saturate.right f ↔
+      ∀ (x : Hstar.Observation.Completion), f.app x ≤ x → g.app x = f.app x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Saturate.interval
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Saturate.interval' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Saturate.interval
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Saturate.least : (Hstar.Observation.Completion.embed
+          (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).comp
+      (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Reflection.Work.Saturate.l) =
+    Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint) ∧
+  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).comp
+      (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Reflection.Work.Saturate.r) =
+    Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Saturate.least
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Saturate.least' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Saturate.least
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Saturate.slide : ∀ {f g h : Hstar.Observation.Completion},
+  f.comp h ≤ h.comp g →
+    (Hstar.Observation.Completion.Reflection.Work.Saturate.left f).comp h ≤
+        h.comp (Hstar.Observation.Completion.Reflection.Work.Saturate.left g) ∧
+      (Hstar.Observation.Completion.Reflection.Work.Saturate.right f).comp h ≤
+        h.comp (Hstar.Observation.Completion.Reflection.Work.Saturate.right g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Saturate.slide
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Saturate.slide' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Saturate.slide
+
+/-! ## Hstar.Oracle.WorkTransitiveRules -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Saturate.constants_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Saturate.constants
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Saturate.constants_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Saturate.constants_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Saturate.constants_ok
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Saturate.local_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Saturate.localLaws
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Saturate.local_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Saturate.local_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Saturate.local_ok
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Saturate.sandwich_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Saturate.sandwich
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Saturate.sandwich_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Saturate.sandwich_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Saturate.sandwich_ok
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Saturate.tests_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Saturate.tests
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Saturate.tests_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Saturate.tests_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Saturate.tests_ok
+
+/-! ## Hstar.Oracle.WorkTransitiveTerms -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Saturate.distinguish : ¬(Hstar.Observation.Completion.Reflection.Work.Saturate.right
+          (Hstar.Observation.Completion.DataTerms.value
+            Hstar.Observation.Completion.Reflection.Work.Saturate.probe)).app
+      (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Reflection.Work.Saturate.seed) ≤
+    (Hstar.Observation.Completion.Reflection.Work.Saturate.left
+          (Hstar.Observation.Completion.DataTerms.value
+            Hstar.Observation.Completion.Reflection.Work.Saturate.probe)).app
+      (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Reflection.Work.Saturate.seed)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Saturate.distinguish
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Saturate.distinguish' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Saturate.distinguish
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Saturate.left_le : ∀ {f g : Hstar.Observation.Completion},
+  g.comp g ≤ g → (Hstar.Observation.Completion.Reflection.Work.Saturate.left f ≤ g ↔ f ≤ g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Saturate.left_le
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Saturate.left_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Saturate.left_le
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Saturate.operators : (Hstar.Observation.Completion.embed
+          (Hstar.Algebra.denote Hstar.Term.closure)).app
+      (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Reflection.Work.Saturate.l) =
+    Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Reflection.Work.Saturate.l ∧
+  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app
+        (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Reflection.Work.Saturate.r) =
+      Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Reflection.Work.Saturate.r ∧
+    Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Reflection.Work.Saturate.l ≤
+        Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Reflection.Work.Saturate.r ∧
+      Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Reflection.Work.Saturate.r ≤
+        Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Saturate.operators
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Saturate.operators' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Saturate.operators
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Saturate.right_le : ∀ {f g : Hstar.Observation.Completion},
+  g.comp (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ⊔ g) ≤ g →
+    (Hstar.Observation.Completion.Reflection.Work.Saturate.right f ≤ g ↔ f ≤ g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Saturate.right_le
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Saturate.right_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Saturate.right_le
 
 /-! ## Hstar.Oracle.WorkValid -/
 
