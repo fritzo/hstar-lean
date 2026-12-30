@@ -641,6 +641,11 @@ import Hstar.Oracle.ShortExchange
 import Hstar.Oracle.ShortLift
 import Hstar.Oracle.ShortQuotient
 import Hstar.Oracle.SignedFolds
+import Hstar.Oracle.SingleAction
+import Hstar.Oracle.SingleEquivalence
+import Hstar.Oracle.SingleLists
+import Hstar.Oracle.SinglePoint
+import Hstar.Oracle.SingleSeed
 import Hstar.Oracle.Sketch
 import Hstar.Oracle.SourceEncoding
 import Hstar.Oracle.SourceTarget
@@ -32014,6 +32019,239 @@ info: 'Hstar.Observation.Completion.Principal.dual_lists' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Principal.dual_lists
+
+/-! ## Hstar.Oracle.SingleAction -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Single.every : ∀
+  {P : Hstar.Observation.Completion.Reflection.Delta.Program → Prop},
+  P
+      ((Hstar.Observation.Completion.Reflection.Sequent.basis Hstar.Observation.Completion.Reflection.Delta.Program).i
+        none) →
+    (∀ {x y : Hstar.Observation.Completion.Reflection.Delta.Program},
+        P x →
+          P y →
+            P
+              ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                    Hstar.Observation.Completion.Reflection.Delta.Program).dot
+                none x y)) →
+      (∀ {x : Hstar.Observation.Completion.Reflection.Delta.Program},
+          P x →
+            P
+              ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                    Hstar.Observation.Completion.Reflection.Delta.Program).ap
+                none x
+                (Hstar.Observation.Completion.Reflection.Delta.code
+                  Hstar.Observation.Completion.Reflection.Single.seed))) →
+        ∀ (w : Hstar.Observation.Completion.Reflection.Delta.Program), P w
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Single.every
+/--
+info: 'Hstar.Observation.Completion.Reflection.Single.every' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Single.every
+/--
+info: Hstar.Observation.Completion.Reflection.Single.least : Hstar.Algebra.app
+    (Hstar.Algebra.denote Hstar.Term.leastFixedPoint) (Hstar.Algebra.denote Hstar.Term.identity) =
+  Hstar.Algebra.denote Hstar.Term.bottom
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Single.least
+/--
+info: 'Hstar.Observation.Completion.Reflection.Single.least' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Single.least
+
+/-! ## Hstar.Oracle.SingleEquivalence -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Single.equivalence : ∀
+  {h : Unit → Hstar.Observation.Completion.Reflection.Delta.Program → Prop},
+  Hstar.Observation.Completion.Reflection.UnaryHorn.Closed Hstar.Observation.Completion.Reflection.Single.rules h ↔
+    Hstar.Observation.Completion.Reflection.UnaryHorn.Closed Hstar.Observation.Completion.Reflection.Single.previous h
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Single.equivalence
+/--
+info: 'Hstar.Observation.Completion.Reflection.Single.equivalence' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Single.equivalence
+/--
+info: Hstar.Observation.Completion.Reflection.Single.exchange : ∀
+  (s : List Hstar.Observation.Completion.Reflection.Mixed.Rule)
+  (p : Hstar.Observation.Completion.Reflection.Mixed.Fact),
+  Hstar.Observation.Completion.Reflection.Mixed.Derives
+      (Hstar.Observation.Completion.Reflection.Mixed.present Hstar.Observation.Completion.Reflection.Single.rules s) p ↔
+    Hstar.Observation.Completion.Reflection.Mixed.Derives
+      (Hstar.Observation.Completion.Reflection.Mixed.present Hstar.Observation.Completion.Reflection.Single.previous s)
+      p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Single.exchange
+/--
+info: 'Hstar.Observation.Completion.Reflection.Single.exchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Single.exchange
+
+/-! ## Hstar.Oracle.SingleLists -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Single.lengths : Hstar.Observation.Completion.Reflection.Single.carrier.length =
+    20 ∧
+  Hstar.Observation.Completion.Reflection.Single.localJoin.length = 20 ∧
+    Hstar.Observation.Completion.Reflection.Single.polar.length = 21 ∧
+      Hstar.Observation.Completion.Reflection.Single.vanish.length = 21
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Single.lengths
+/--
+info: 'Hstar.Observation.Completion.Reflection.Single.lengths' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Single.lengths
+/--
+info: @Hstar.Observation.Completion.Reflection.Single.localJoin_arithmetic : ∀ {Γ : Hstar.Power.Ctx}
+  (p : Hstar.Power.Source.Formula Γ),
+  have goal :=
+    Hstar.Observation.Completion.Reflection.Mixed.Derives Hstar.Observation.Completion.Reflection.Single.localJoin
+      (Hstar.Observation.Completion.Reflection.Mixed.Fact.holds
+        (Hstar.Observation.Completion.Reflection.Flat.Spell.target
+          Hstar.Observation.Completion.Reflection.Loop.Ground.scott Hstar.Term.j p.encode));
+  (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+    (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Single.localJoin_arithmetic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Single.localJoin_arithmetic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Single.localJoin_arithmetic
+/--
+info: Hstar.Observation.Completion.Reflection.Single.shape : (Hstar.Observation.Completion.Reflection.Single.core
+        Hstar.Observation.Completion.Reflection.Flat.LocalJoin.collectRule).length =
+    11 ∧
+  ((Hstar.Observation.Completion.Reflection.Single.core
+            Hstar.Observation.Completion.Reflection.Flat.LocalJoin.collectRule).all
+        fun x =>
+        Hstar.Observation.Completion.Reflection.Flat.Raw.restricted x && x.boundedBy 3 && decide (x.equations = 0) &&
+          decide (x.inputs.length ≤ 2)) =
+      true ∧
+    List.map (fun x => x.boundedBy 2)
+        (Hstar.Observation.Completion.Reflection.Single.core
+          Hstar.Observation.Completion.Reflection.Flat.LocalJoin.collectRule) =
+      [true, true, true, false, true, true, false, true, true, true, true]
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Single.shape
+/--
+info: 'Hstar.Observation.Completion.Reflection.Single.shape' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Single.shape
+/--
+info: @Hstar.Observation.Completion.Reflection.Single.vanish_arithmetic : ∀ {Γ : Hstar.Power.Ctx}
+  (p : Hstar.Power.Source.Formula Γ),
+  have goal :=
+    Hstar.Observation.Completion.Reflection.Mixed.Derives Hstar.Observation.Completion.Reflection.Single.vanish
+      (Hstar.Observation.Completion.Reflection.Mixed.Fact.holds
+        (Hstar.Observation.Completion.Reflection.Flat.Annihilator.Literal.target
+          Hstar.Observation.Completion.Reflection.Delta.alphabet p.encode));
+  (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+    (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Single.vanish_arithmetic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Single.vanish_arithmetic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Single.vanish_arithmetic
+
+/-! ## Hstar.Oracle.SinglePoint -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Single.generate : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D]
+  {P : D → Prop},
+  P (Hstar.Algebra.denote Hstar.Term.identity) →
+    (∀ {x y : D}, P x → P y → P (Hstar.Algebra.app (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.b) x) y)) →
+      (∀ {x : D},
+          P x → P (Hstar.Algebra.app x (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Single.seed))) →
+        ∀ (t : Hstar.Term), P (Hstar.Algebra.denote t)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Single.generate
+/--
+info: 'Hstar.Observation.Completion.Reflection.Single.generate' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Single.generate
+/--
+info: @Hstar.Observation.Completion.Reflection.Single.total : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D]
+  {P : D → Prop},
+  P (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Single.seed) →
+    (∀ {x y : D}, P x → P y → P (Hstar.Algebra.app x y)) → ∀ (t : Hstar.Term), P (Hstar.Algebra.denote t)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Single.total
+/--
+info: 'Hstar.Observation.Completion.Reflection.Single.total' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Single.total
+
+/-! ## Hstar.Oracle.SingleSeed -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Single.action : ∀
+  {h : Unit → Hstar.Observation.Completion.Reflection.Delta.Program → Prop},
+  Hstar.Observation.Completion.Reflection.UnaryHorn.Closed Hstar.Observation.Completion.Reflection.Single.logic h →
+    ∀ (w z : Hstar.Observation.Completion.Reflection.Delta.Program),
+      h () z →
+        h ()
+          ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                Hstar.Observation.Completion.Reflection.Delta.Program).dot
+            none z w)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Single.action
+/--
+info: 'Hstar.Observation.Completion.Reflection.Single.action' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Single.action
+/--
+info: @Hstar.Observation.Completion.Reflection.Single.seed_truth : ∀
+  {h : Unit → Hstar.Observation.Completion.Reflection.Delta.Program → Prop},
+  Hstar.Observation.Completion.Reflection.UnaryHorn.Closed Hstar.Observation.Completion.Reflection.Single.logic h →
+    ∀ {p : Hstar.Observation.Completion.Reflection.Delta.Program},
+      Hstar.Observation.Completion.Reflection.Flat.Raw.relation h p p →
+        Hstar.Observation.Completion.Reflection.Flat.Raw.relation h p
+          ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                Hstar.Observation.Completion.Reflection.Delta.Program).atom
+            ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                  Hstar.Observation.Completion.Reflection.Delta.Program).i
+              none)
+            ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                  Hstar.Observation.Completion.Reflection.Delta.Program).i
+              none))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Single.seed_truth
+/--
+info: 'Hstar.Observation.Completion.Reflection.Single.seed_truth' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Single.seed_truth
 
 /-! ## Hstar.Oracle.Sketch -/
 
