@@ -106,3 +106,45 @@ gives an equivalence for **every** source formula under matching
 assignments. The representation of arbitrary subsets by completed
 programs is used at the set quantifier. Finite syntax for the formula
 does not require a finite name for each possible argument.
+
+## Two unary predicates again
+
+The [new unranked list](../Hstar/Oracle/UnaryTheory.lean) retains the
+four unary [grid clauses](../Hstar/Oracle/UnaryGrid.lean) for computing
+conjunctions at compatible ranks. Twelve clauses govern the second unary
+predicate `Proved`. The remaining [four facts](../Hstar/Oracle/LocalTheory.lean)
+are closed instances, giving twenty clauses total. This count is for
+reflection above program conversion. It counts each direction of the
+fresh-variable rule separately. `Fin 4` in the code just lists four
+facts ahead of time.
+
+Each stored fact packs a pair of ranked queries into one program.
+The product, implication and agreement premises expand into positive
+grid and application premises. Only reflexivity keeps a standalone
+level check. In particular a product lookup already establishes both
+input ranks. A proved implication already establishes both endpoint
+ranks for substitution. For equality reflexivity we replaced
+`p |- eq x x` with the single closed fact `neg fail |- eq I I`.
+Every context implies the negation of failure, and substitution
+instantiates identity. A consequence may take additional steps.
+
+[Proved.decode](../Hstar/Oracle/UnarySound.lean) shows that **every**
+derived program decodes to a sequent in every model of these clauses.
+No well-formedness hypothesis on the goal is needed. The proof uses
+injectivity of the pair of programs and the rank labels, which hold
+modulo sound conversion.
+
+The [target](../Hstar/Oracle/LocalSpelling.lean) is an executable
+translation directly from a formula to a finite term. Its input
+context and output query share the same data guard. `compile` proves
+the lower bound, `meaning` checks evaluation on open formulas, and
+`correct` goes from a derived target of a closed formula to its truth.
+The [power set instance](../Hstar/Oracle/PowerArithmeticModel.lean)
+allows any finite program as the unused label of an empty tree.
+`hierarchy_full` and `hierarchy_consistent` have no outstanding
+hypothesis about the decoder or the program equations.
+
+These proofs concern unbounded Horn derivability. They give no
+throughput estimate for saturation of a fixed partial application graph.
+Removing premises may increase intermediate work, and recovering an
+instance by substitution needs its intermediate programs present.
