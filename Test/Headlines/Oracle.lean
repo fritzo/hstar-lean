@@ -105,14 +105,32 @@ import Hstar.Oracle.CutVerdict
 import Hstar.Oracle.Cuts
 import Hstar.Oracle.DataTerms
 import Hstar.Oracle.Deferred
+import Hstar.Oracle.DiagonalBoundary
 import Hstar.Oracle.DiagonalCode
+import Hstar.Oracle.DiagonalDemand
+import Hstar.Oracle.DiagonalDetection
+import Hstar.Oracle.DiagonalDomain
+import Hstar.Oracle.DiagonalEnumeration
+import Hstar.Oracle.DiagonalEquation
+import Hstar.Oracle.DiagonalExamples
 import Hstar.Oracle.DiagonalGrid
 import Hstar.Oracle.DiagonalGuard
+import Hstar.Oracle.DiagonalImage
+import Hstar.Oracle.DiagonalIndex
+import Hstar.Oracle.DiagonalLifting
+import Hstar.Oracle.DiagonalPointwise
+import Hstar.Oracle.DiagonalPolynomial
 import Hstar.Oracle.DiagonalPrinciple
 import Hstar.Oracle.DiagonalProof
+import Hstar.Oracle.DiagonalRecursion
+import Hstar.Oracle.DiagonalSearch
+import Hstar.Oracle.DiagonalSelectors
 import Hstar.Oracle.DiagonalStep
+import Hstar.Oracle.DiagonalStrict
+import Hstar.Oracle.DiagonalSyntax
 import Hstar.Oracle.DiagonalTerms
 import Hstar.Oracle.DiagonalTest
+import Hstar.Oracle.DiagonalUniform
 import Hstar.Oracle.DiscreteComprehension
 import Hstar.Oracle.DomainAlgebra
 import Hstar.Oracle.DomainDiscovery
@@ -6147,6 +6165,58 @@ info: 'Hstar.Forward.deferred_eventually' depends on axioms: [propext, Classical
 #guard_msgs in
 #print axioms Hstar.Forward.deferred_eventually
 
+/-! ## Hstar.Oracle.DiagonalBoundary -/
+
+/--
+info: Hstar.Observation.Completion.Diagonal.isolated_axes : Hstar.Observation.Completion.Isolated
+  Hstar.Observation.Completion.Diagonal.axes
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.isolated_axes
+/--
+info: 'Hstar.Observation.Completion.Diagonal.isolated_axes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.isolated_axes
+/--
+info: Hstar.Observation.Completion.Diagonal.isolation_insufficient : ∃ D,
+  Hstar.Observation.Completion.Isolated D ∧ ¬∃ s, Hstar.Observation.Completion.Diagonal.Certified D s
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.isolation_insufficient
+/--
+info: 'Hstar.Observation.Completion.Diagonal.isolation_insufficient' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.isolation_insufficient
+/--
+info: Hstar.Observation.Completion.Diagonal.no_detector : ¬∃ s,
+    Hstar.Observation.Completion.Diagonal.Detects Hstar.Observation.Completion.Diagonal.axes s
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.no_detector
+/--
+info: 'Hstar.Observation.Completion.Diagonal.no_detector' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.no_detector
+/--
+info: @Hstar.Observation.Completion.Diagonal.path : ∀ {s f x y : Hstar.Observation.Completion},
+  f.app (Hstar.Observation.Completion.embed TOP) = x →
+    f.app (Hstar.Observation.Completion.embed ⊥) ≤ y →
+      (s.app y).app x = Hstar.Observation.Completion.embed ⊥ →
+        (s.app x).app y = Hstar.Observation.Completion.embed ⊥ → (s.app x).app x = Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.path
+/--
+info: 'Hstar.Observation.Completion.Diagonal.path' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.path
+
 /-! ## Hstar.Oracle.DiagonalCode -/
 
 /--
@@ -6188,6 +6258,210 @@ info: 'Hstar.Observation.Completion.Reflection.Delta.compare' depends on axioms:
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Delta.compare
+
+/-! ## Hstar.Oracle.DiagonalDemand -/
+
+/--
+info: @Hstar.Observation.Completion.Diagonal.strict_div : ∀ {p : Hstar.Observation.Completion},
+  p.app (Hstar.Observation.Completion.embed ⊥) = Hstar.Observation.Completion.embed ⊥ →
+    p.app (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.div) ≤
+        Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+      p.app (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.div) = Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.strict_div
+/--
+info: 'Hstar.Observation.Completion.Diagonal.strict_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.strict_div
+
+/-! ## Hstar.Oracle.DiagonalDetection -/
+
+/--
+info: Hstar.Observation.Completion.Diagonal.detection_insufficient : ¬∃ s,
+    Hstar.Observation.Completion.Diagonal.Certified Hstar.Observation.Completion.Diagonal.split s
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.detection_insufficient
+/--
+info: 'Hstar.Observation.Completion.Diagonal.detection_insufficient' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.detection_insufficient
+/--
+info: Hstar.Observation.Completion.Diagonal.detector_spec : Hstar.Observation.Completion.Diagonal.StrictDetects
+  Hstar.Observation.Completion.Diagonal.split
+  (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Diagonal.detector)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.detector_spec
+/--
+info: 'Hstar.Observation.Completion.Diagonal.detector_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.detector_spec
+
+/-! ## Hstar.Oracle.DiagonalDomain -/
+
+/--
+info: @Hstar.Observation.Completion.Diagonal.Domain.diagonal : ∀ {e s x : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Diagonal.Domain e s x →
+    (s.app x).app x = Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.Domain.diagonal
+/--
+info: 'Hstar.Observation.Completion.Diagonal.Domain.diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.Domain.diagonal
+/--
+info: @Hstar.Observation.Completion.Diagonal.certified_iff_domain : ∀ {D : Hstar.Observation.Completion → Prop}
+  {s : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Diagonal.Certified D s ↔ ∃ e, D = Hstar.Observation.Completion.Diagonal.Domain e s
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.certified_iff_domain
+/--
+info: 'Hstar.Observation.Completion.Diagonal.certified_iff_domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.certified_iff_domain
+/--
+info: Hstar.Observation.Completion.Diagonal.domain_certified : ∀ (e s : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Diagonal.Certified (Hstar.Observation.Completion.Diagonal.Domain e s) s
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.domain_certified
+/--
+info: 'Hstar.Observation.Completion.Diagonal.domain_certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.domain_certified
+/--
+info: @Hstar.Observation.Completion.Diagonal.domain_eq : ∀ {D : Hstar.Observation.Completion → Prop}
+  {e s : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Generation.Enumerates D e →
+    Hstar.Observation.Completion.Diagonal.Certified D s → Hstar.Observation.Completion.Diagonal.Domain e s = D
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.domain_eq
+/--
+info: 'Hstar.Observation.Completion.Diagonal.domain_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.domain_eq
+
+/-! ## Hstar.Oracle.DiagonalEnumeration -/
+
+/--
+info: @Hstar.Observation.Completion.Diagonal.compile_names : ∀ {f : ℕ → Hstar.Term},
+  (Computable fun i => Hstar.PartrecCompiler.encodeTerm (f i)) →
+    ∃ t,
+      ∀ (i : ℕ),
+        (Hstar.Observation.Completion.DataTerms.value t).app
+            (Hstar.Observation.Completion.embed (Hstar.PartrecCompiler.num i)) =
+          Hstar.Observation.Completion.DataTerms.value (f i)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.compile_names
+/--
+info: 'Hstar.Observation.Completion.Diagonal.compile_names' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.compile_names
+/--
+info: @Hstar.Observation.Completion.Diagonal.enumerate_names : ∀ {f : ℕ → Hstar.Term},
+  (Computable fun i => Hstar.PartrecCompiler.encodeTerm (f i)) →
+    ∃ t,
+      Hstar.Observation.Completion.Generation.Enumerates
+        (fun x => ∃ i, x = Hstar.Observation.Completion.DataTerms.value (f i))
+        (Hstar.Observation.Completion.DataTerms.value t)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.enumerate_names
+/--
+info: 'Hstar.Observation.Completion.Diagonal.enumerate_names' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.enumerate_names
+
+/-! ## Hstar.Oracle.DiagonalEquation -/
+
+/--
+info: @Hstar.Observation.Completion.Diagonal.certified_iff_join : ∀ {D : Hstar.Observation.Completion → Prop}
+  {s : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Diagonal.Certified D s ↔
+    ∀ (x y : Hstar.Observation.Completion),
+      D x →
+        D y →
+          Hstar.Observation.Completion.Diagonal.row s x y ⊔ Hstar.Observation.Completion.Diagonal.row s x x =
+            Hstar.Observation.Completion.Generation.box.app x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.certified_iff_join
+/--
+info: 'Hstar.Observation.Completion.Diagonal.certified_iff_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.certified_iff_join
+/--
+info: @Hstar.Observation.Completion.Diagonal.certified_iff_select : ∀ {D : Hstar.Observation.Completion → Prop}
+  {s e : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Generation.Enumerates D e →
+    (Hstar.Observation.Completion.Diagonal.Certified D s ↔
+      ∀ (x : Hstar.Observation.Completion),
+        D x →
+          Hstar.Observation.Completion.Generation.select e (s.app x) =
+            Hstar.Observation.Completion.Generation.box.app x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.certified_iff_select
+/--
+info: 'Hstar.Observation.Completion.Diagonal.certified_iff_select' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.certified_iff_select
+
+/-! ## Hstar.Oracle.DiagonalExamples -/
+
+/--
+info: @Hstar.Observation.Completion.Diagonal.polynomial_guard : ∀ {a : Hstar.Observation.Completion.Generation.Layer.Shape}
+  {f dec : Hstar.Term},
+  a.Checks f dec →
+    ∀ (x : Hstar.Observation.Completion),
+      have e := Hstar.Observation.Completion.Generation.Layer.enumTerm a.transformer f;
+      (Hstar.Observation.Completion.DataTerms.value
+                (Hstar.Observation.Completion.Diagonal.left e
+                  (Hstar.Observation.Completion.Diagonal.program a dec))).app
+            x =
+          (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Diagonal.right e)).app x ↔
+        x ∈ a.data f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.polynomial_guard
+/--
+info: 'Hstar.Observation.Completion.Diagonal.polynomial_guard' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.polynomial_guard
+/--
+info: Hstar.Observation.Completion.Diagonal.unbounded : ∀ (x : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Generation.select
+      (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Diagonal.read)
+      ((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Diagonal.attach).app x) =
+    Hstar.Observation.Completion.Generation.box.app x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.unbounded
+/--
+info: 'Hstar.Observation.Completion.Diagonal.unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.unbounded
 
 /-! ## Hstar.Oracle.DiagonalGrid -/
 
@@ -6367,6 +6641,163 @@ info: 'Hstar.Observation.Completion.Reflection.Finite.value_compare' depends on 
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Finite.value_compare
+
+/-! ## Hstar.Oracle.DiagonalImage -/
+
+/--
+info: @Hstar.Observation.Completion.Diagonal.finite_image : ∀ {D : Set Hstar.Observation.Completion} {f e u : Hstar.Term},
+  Hstar.Observation.Completion.Generation.Enumerates D (Hstar.Observation.Completion.DataTerms.value e) →
+    Hstar.Observation.Completion.Diagonal.Certified D (Hstar.Observation.Completion.DataTerms.value u) →
+      Set.InjOn (Hstar.Observation.Completion.DataTerms.value f).app D →
+        ((∃ t,
+            Hstar.Observation.Completion.Diagonal.Certified ((Hstar.Observation.Completion.DataTerms.value f).app '' D)
+              (Hstar.Observation.Completion.DataTerms.value t)) ↔
+          ∃ p,
+            Set.LeftInvOn (Hstar.Observation.Completion.DataTerms.value p).app
+              (Hstar.Observation.Completion.DataTerms.value f).app D)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.finite_image
+/--
+info: 'Hstar.Observation.Completion.Diagonal.finite_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.finite_image
+
+/-! ## Hstar.Oracle.DiagonalIndex -/
+
+/--
+info: @Hstar.Observation.Completion.Diagonal.index_iff : ∀ {g : ℕ → Hstar.Term},
+  (Computable fun i => Hstar.PartrecCompiler.encodeTerm (g i)) →
+    (Function.Injective fun n => Hstar.Observation.Completion.DataTerms.value (g n)) →
+      ((∃ t,
+          Hstar.Observation.Completion.Diagonal.Certified
+            (fun x => ∃ n, x = Hstar.Observation.Completion.DataTerms.value (g n))
+            (Hstar.Observation.Completion.DataTerms.value t)) ↔
+        ∃ p,
+          ∀ (n : ℕ),
+            (Hstar.Observation.Completion.DataTerms.value p).app (Hstar.Observation.Completion.DataTerms.value (g n)) =
+              Hstar.Observation.Completion.embed (Hstar.PartrecCompiler.num n))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.index_iff
+/--
+info: 'Hstar.Observation.Completion.Diagonal.index_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.index_iff
+
+/-! ## Hstar.Oracle.DiagonalLifting -/
+
+/--
+info: @Hstar.Observation.Completion.Diagonal.Certified.product : ∀ {D E : Set Hstar.Observation.Completion}
+  {p q : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Diagonal.Certified D p →
+    Hstar.Observation.Completion.Diagonal.Certified E q →
+      Hstar.Observation.Completion.Diagonal.Certified (Hstar.Observation.Completion.Generation.Layer.times D E)
+        ((Hstar.Observation.Completion.DataPrograms.pairTest.app p).app q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.Certified.product
+/--
+info: 'Hstar.Observation.Completion.Diagonal.Certified.product' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.Certified.product
+/--
+info: @Hstar.Observation.Completion.Diagonal.Certified.sum : ∀ {D E : Set Hstar.Observation.Completion}
+  {p q : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Diagonal.Certified D p →
+    Hstar.Observation.Completion.Diagonal.Certified E q →
+      Hstar.Observation.Completion.Diagonal.Certified (Hstar.Observation.Completion.Generation.Layer.plus D E)
+        (Hstar.Observation.Completion.DataPrograms.sumTest p q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.Certified.sum
+/--
+info: 'Hstar.Observation.Completion.Diagonal.Certified.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.Certified.sum
+
+/-! ## Hstar.Oracle.DiagonalPointwise -/
+
+/--
+info: @Hstar.Observation.Completion.Diagonal.exists_iff_finite_selectors : ∀ {D : Hstar.Observation.Completion → Prop},
+  (∃ s, Hstar.Observation.Completion.Diagonal.Certified D s) ↔ Hstar.Observation.Completion.Diagonal.FiniteSelectors D
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.exists_iff_finite_selectors
+/--
+info: 'Hstar.Observation.Completion.Diagonal.exists_iff_finite_selectors' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.exists_iff_finite_selectors
+/--
+info: @Hstar.Observation.Completion.Diagonal.finite_uniform : ∀ {D : Hstar.Observation.Completion → Prop}
+  [Finite { x // D x }],
+  (∃ s, Hstar.Observation.Completion.Diagonal.Certified D s) ↔
+    ∃ t, Hstar.Observation.Completion.Diagonal.Certified D (Hstar.Observation.Completion.DataTerms.value t)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.finite_uniform
+/--
+info: 'Hstar.Observation.Completion.Diagonal.finite_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.finite_uniform
+/--
+info: @Hstar.Observation.Completion.Diagonal.normalize_certified : ∀ {D : Hstar.Observation.Completion → Prop}
+  {t : Hstar.Term},
+  Hstar.Observation.Completion.Diagonal.Detects D (Hstar.Observation.Completion.DataTerms.value t) →
+    (∀ (x : Hstar.Observation.Completion),
+        D x →
+          ((Hstar.Observation.Completion.DataTerms.value t).app x).app x ≤
+            Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)) →
+      Hstar.Observation.Completion.Diagonal.Certified D
+        (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Diagonal.normalize t))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.normalize_certified
+/--
+info: 'Hstar.Observation.Completion.Diagonal.normalize_certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.normalize_certified
+
+/-! ## Hstar.Oracle.DiagonalPolynomial -/
+
+/--
+info: @Hstar.Observation.Completion.Diagonal.callback : ∀ {a : Hstar.Observation.Completion.Generation.Layer.Shape}
+  {dec : Hstar.Term} {D : Set Hstar.Observation.Completion} {u : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Generation.Layer.Generates a.layer u D →
+    a.Check u (Hstar.Observation.Completion.DataTerms.value dec) →
+      Hstar.Observation.Completion.Diagonal.Certified D
+        (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Diagonal.program a dec))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.callback
+/--
+info: 'Hstar.Observation.Completion.Diagonal.callback' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.callback
+/--
+info: @Hstar.Observation.Completion.Diagonal.polynomial : ∀ {a : Hstar.Observation.Completion.Generation.Layer.Shape}
+  {f dec : Hstar.Term},
+  a.Checks f dec →
+    Hstar.Observation.Completion.Diagonal.Certified (a.data f)
+      (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Diagonal.program a dec))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.polynomial
+/--
+info: 'Hstar.Observation.Completion.Diagonal.polynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.polynomial
 
 /-! ## Hstar.Oracle.DiagonalPrinciple -/
 
@@ -6548,6 +6979,143 @@ info: 'Hstar.Observation.Completion.Reflection.Delta.strictness' depends on axio
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Delta.strictness
 
+/-! ## Hstar.Oracle.DiagonalRecursion -/
+
+/--
+info: @Hstar.Observation.Completion.Diagonal.Lifts.certified : ∀ {F : Hstar.Observation.Completion.Generation.Layer.Family}
+  {u f k : Hstar.Observation.Completion} {D : Set Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Diagonal.Lifts F u →
+    Monotone F →
+      Hstar.Observation.Completion.Generation.Layer.Generates F f D →
+        (∀ x ∈ F D, k.app (f.app x) = x) →
+          Hstar.Observation.Completion.Diagonal.Certified D (Hstar.Observation.Completion.Diagonal.compare u k)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.Lifts.certified
+/--
+info: 'Hstar.Observation.Completion.Diagonal.Lifts.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.Lifts.certified
+/--
+info: @Hstar.Observation.Completion.Diagonal.Lifts.solve : ∀ {F : Hstar.Observation.Completion.Generation.Layer.Family}
+  {u f s : Hstar.Observation.Completion} {D : Set Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Diagonal.Lifts F u →
+    Monotone F →
+      Hstar.Observation.Completion.Generation.Layer.Generates F f D →
+        (∀ x ∈ F D, ∀ y ∈ F D, (s.app (f.app x)).app (f.app y) = ((u.app s).app x).app y) →
+          Hstar.Observation.Completion.Diagonal.Certified D s
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.Lifts.solve
+/--
+info: 'Hstar.Observation.Completion.Diagonal.Lifts.solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.Lifts.solve
+
+/-! ## Hstar.Oracle.DiagonalSearch -/
+
+/--
+info: Hstar.Observation.Completion.Diagonal.Rows.names_injective : Function.Injective fun n =>
+  Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Diagonal.Rows.names n)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.Rows.names_injective
+/--
+info: 'Hstar.Observation.Completion.Diagonal.Rows.names_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.Rows.names_injective
+/--
+info: Hstar.Observation.Completion.Diagonal.Rows.names_prim : Primrec fun n =>
+  Hstar.PartrecCompiler.encodeTerm (Hstar.Observation.Completion.Diagonal.Rows.names n)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.Rows.names_prim
+/--
+info: 'Hstar.Observation.Completion.Diagonal.Rows.names_prim' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.Rows.names_prim
+/--
+info: Hstar.Observation.Completion.Diagonal.Rows.no_decoder : ¬∃ p,
+    ∀ (n : ℕ),
+      (Hstar.Observation.Completion.DataTerms.value p).app
+          (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Diagonal.Rows.names n)) =
+        Hstar.Observation.Completion.embed (Hstar.PartrecCompiler.num n)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.Rows.no_decoder
+/--
+info: 'Hstar.Observation.Completion.Diagonal.Rows.no_decoder' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.Rows.no_decoder
+/--
+info: Hstar.Observation.Completion.Diagonal.Rows.no_test : ∀ (t : Hstar.Term),
+  ¬Hstar.Observation.Completion.Diagonal.Detects Hstar.Observation.Completion.Diagonal.Rows.data
+      (Hstar.Observation.Completion.DataTerms.value t)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.Rows.no_test
+/--
+info: 'Hstar.Observation.Completion.Diagonal.Rows.no_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.Rows.no_test
+/--
+info: Hstar.Observation.Completion.Diagonal.no_finite_uniform : ∃ D,
+  (∀ (x : Hstar.Observation.Completion), D x → ∃ t, Hstar.Observation.Completion.DataTerms.value t = x) ∧
+    (∃ e, Hstar.Observation.Completion.Generation.Enumerates D (Hstar.Observation.Completion.DataTerms.value e)) ∧
+      (∃ s, Hstar.Observation.Completion.Diagonal.Certified D s) ∧
+        ¬∃ t, Hstar.Observation.Completion.Diagonal.Detects D (Hstar.Observation.Completion.DataTerms.value t)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.no_finite_uniform
+/--
+info: 'Hstar.Observation.Completion.Diagonal.no_finite_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.no_finite_uniform
+
+/-! ## Hstar.Oracle.DiagonalSelectors -/
+
+/--
+info: @Hstar.Observation.Completion.Diagonal.certified_iff : ∀ {D : Hstar.Observation.Completion → Prop}
+  {s : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Diagonal.Certified D s ↔ Hstar.Observation.Completion.Reflection.Finite.Diagonal D s
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.certified_iff
+/--
+info: 'Hstar.Observation.Completion.Diagonal.certified_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.certified_iff
+/--
+info: @Hstar.Observation.Completion.Diagonal.exists_iff : ∀ {D : Hstar.Observation.Completion → Prop},
+  (∃ s, Hstar.Observation.Completion.Diagonal.Certified D s) ↔ Hstar.Observation.Completion.Generation.Selectable D
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.exists_iff
+/--
+info: 'Hstar.Observation.Completion.Diagonal.exists_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.exists_iff
+/--
+info: @Hstar.Observation.Completion.Diagonal.exists_iff_tables : ∀ {D : Hstar.Observation.Completion → Prop},
+  (∃ s, Hstar.Observation.Completion.Diagonal.Certified D s) ↔ Hstar.Observation.Completion.Diagonal.Tables D
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.exists_iff_tables
+/--
+info: 'Hstar.Observation.Completion.Diagonal.exists_iff_tables' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.exists_iff_tables
+
 /-! ## Hstar.Oracle.DiagonalStep -/
 
 /--
@@ -6566,6 +7134,76 @@ info: 'Hstar.Observation.Completion.Reflection.Delta.post_at' depends on axioms:
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Delta.post_at
+
+/-! ## Hstar.Oracle.DiagonalStrict -/
+
+/--
+info: @Hstar.Observation.Completion.Diagonal.strict_iff_isolation : ∀ {D : Hstar.Observation.Completion → Prop},
+  (∃ s, Hstar.Observation.Completion.Diagonal.StrictDetects D s) ↔
+    ∀ (x : Hstar.Observation.Completion),
+      D x →
+        ∃ p,
+          p.app x ≠ Hstar.Observation.Completion.embed TOP ∧
+            ∀ (y : Hstar.Observation.Completion), D y → (p.app y = Hstar.Observation.Completion.embed ⊥ ↔ y ≠ x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.strict_iff_isolation
+/--
+info: 'Hstar.Observation.Completion.Diagonal.strict_iff_isolation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.strict_iff_isolation
+/--
+info: @Hstar.Observation.Completion.Diagonal.strict_iff_selectors : ∀ {D : Hstar.Observation.Completion → Prop},
+  (∃ s, Hstar.Observation.Completion.Diagonal.StrictDetects D s) ↔
+    ∀ (x : Hstar.Observation.Completion),
+      D x →
+        ∃ p,
+          (Hstar.Observation.Completion.DataTerms.value p).app x =
+              Hstar.Observation.Completion.embed Hstar.Observation.Behavior.div ∧
+            ∀ (y : Hstar.Observation.Completion),
+              D y →
+                y ≠ x → (Hstar.Observation.Completion.DataTerms.value p).app y = Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.strict_iff_selectors
+/--
+info: 'Hstar.Observation.Completion.Diagonal.strict_iff_selectors' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.strict_iff_selectors
+
+/-! ## Hstar.Oracle.DiagonalSyntax -/
+
+/--
+info: Hstar.Observation.Completion.Diagonal.guard_certified : ∀ (e t : Hstar.Term),
+  Hstar.Observation.Completion.Diagonal.Certified
+    (fun x =>
+      (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Diagonal.left e t)).app x =
+        (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Diagonal.right e)).app x)
+    (Hstar.Observation.Completion.DataTerms.value t)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.guard_certified
+/--
+info: 'Hstar.Observation.Completion.Diagonal.guard_certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.guard_certified
+/--
+info: Hstar.Observation.Completion.Diagonal.guard_iff : ∀ (e t : Hstar.Term) (x : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Diagonal.left e t)).app x =
+      (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Diagonal.right e)).app x ↔
+    Hstar.Observation.Completion.Diagonal.Domain (Hstar.Observation.Completion.DataTerms.value e)
+      (Hstar.Observation.Completion.DataTerms.value t) x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.guard_iff
+/--
+info: 'Hstar.Observation.Completion.Diagonal.guard_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.guard_iff
 
 /-! ## Hstar.Oracle.DiagonalTerms -/
 
@@ -6631,6 +7269,23 @@ info: 'Hstar.Observation.Completion.Diagonal.Certified.off' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Diagonal.Certified.off
+
+/-! ## Hstar.Oracle.DiagonalUniform -/
+
+/--
+info: Hstar.Observation.Completion.Diagonal.beyond_sequence : ∀ (s : ℕ → Hstar.Observation.Completion),
+  ∃ D,
+    (∀ (x : Hstar.Observation.Completion), D x → ∃ t, Hstar.Observation.Completion.DataTerms.value t = x) ∧
+      (∃ r, Hstar.Observation.Completion.Diagonal.Certified D r) ∧
+        ∀ (i : ℕ), ¬Hstar.Observation.Completion.Diagonal.Detects D (s i)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.beyond_sequence
+/--
+info: 'Hstar.Observation.Completion.Diagonal.beyond_sequence' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.beyond_sequence
 
 /-! ## Hstar.Oracle.DiscreteComprehension -/
 
