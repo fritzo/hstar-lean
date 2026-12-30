@@ -33,7 +33,9 @@ private theorem combine {x x' t t' : U} (d : U)
   Guarded.Machine.chain c (Guarded.Machine.applyTo c (c.congruence h d) t)
     (c.attach (j := fun a f => sub f a) (fun a f w => (B).distribute f a w) k (comp d x'))
 
-theorem compare (i : On r y (family p q))
+/-- The induction rule is only needed for this pair of projections. -/
+theorem compare_pair (i : r (respects (family p q) L R) ((respects (family p q) L R).pull b) →
+    r (family p q) (Cell.eq (comp ((B).ap y b) L) (comp ((B).ap y b) R)))
     (op : ∀ f, view (comp m f) = comp (view f) (push (comp s hd) tl))
     (layer : ∀ f, sub (comp b tl) f =
       (B).bin d (sub f ((B).ap (B).k z)) (sub tl (comp m f)))
@@ -60,8 +62,18 @@ theorem compare (i : On r y (family p q))
     rw [← (B).assoc L,← (B).assoc R,l,j,(B).assoc,(B).assoc] at recurse
     rw [layer,layer]
     exact combine c d (c.trans (c.right _ _) seed) recurse
-  have result := c.pull (i _ _ b body) (push (push u v) (B).i)
+  have result := c.pull (i body) (push (push u v) (B).i)
   simp only [Cell.eq_pull,Sequent.fst,Sequent.snd,(B).assoc,(B).hd_push,(B).tl_push] at result
   exact c.trans (enter c.toCore out) result
+
+theorem compare (i : On r y (family p q))
+    (op : ∀ f, view (comp m f) = comp (view f) (push (comp s hd) tl))
+    (layer : ∀ f, sub (comp b tl) f =
+      (B).bin d (sub f ((B).ap (B).k z)) (sub tl (comp m f)))
+    (base : r p (q.pull ((B).plug ((B).ap (B).k z))))
+    (next : r ((p.pull tl).meet q) (q.pull (push (comp s hd) tl)))
+    (out : r ((p.pull tl).meet q) (Cell.eq (view u) (view v))) :
+    r p (Cell.eq (comp ((B).ap y b) u) (comp ((B).ap y b) v)) :=
+  compare_pair c (i L R b) op layer base next out
 
 end Hstar.Observation.Completion.Reflection.FixRespect

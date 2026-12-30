@@ -54,9 +54,8 @@ local notation "R" => code (Loop.tape alphabet)
 local notation "M" => check alphabet (code Choice.arms)
 variable {r : Program → Program → Prop}
 
-theorem compare (l : Rules r) (f : FixRespect.Plain A r (code .leastFixedPoint)) :
+theorem compare_of (l : Rules r) (w : Loop.Compares (entail r) (callback red).tape) :
     entail r D (Cell.eq (comp R (ap (B).unc M)) (comp R (ap K CI))) := by
-  have w := Theory.compare_of l f red
   apply (callback red).on_points l.logic w
   have t := l.logic.pull (Choice.inspect_eq l.logic w) pack
   erw [Cell.meet_pull,Cell.pull_pull,Cell.pull_pull,Cell.eq_pull (U := Plain) M (comp CI hd)] at t
@@ -66,11 +65,19 @@ theorem compare (l : Rules r) (f : FixRespect.Plain A r (code .leastFixedPoint))
   erw [Frame.beta (U := Plain) M,(B).constant,(callback red).machine.applyConst]
   exact t
 
-theorem contains (l : Rules r) (f : FixRespect.Plain A r (code .leastFixedPoint)) :
+theorem contains_of (l : Rules r) (w : Loop.Compares (entail r) (callback red).tape) :
     r (data alphabet) (guard alphabet R (code Choice.arms)) := by
-  have k := compare l f
+  have k := compare_of l w
   erw [entail,General.erase_data,erase_eq (U := Program)] at k
   exact l.meet (l.test _ _) k
+
+theorem compare (l : Rules r) (f : FixRespect.Plain A r (code .leastFixedPoint)) :
+    entail r D (Cell.eq (comp R (ap (B).unc M)) (comp R (ap K CI))) :=
+  compare_of l (Theory.compare_of l f red)
+
+theorem contains (l : Rules r) (f : FixRespect.Plain A r (code .leastFixedPoint)) :
+    r (data alphabet) (guard alphabet R (code Choice.arms)) :=
+  contains_of l (Theory.compare_of l f red)
 
 theorem recover (c : Core alphabet r) : Theory alphabet .j r := by
   refine ⟨c.toRules,?_,c.fixed⟩

@@ -46,31 +46,41 @@ open FixRespect
 variable {r : Syntax a → Syntax a → Prop} {op : Term} (c : Theory a op r)
 include c
 
-theorem comprehension (q : Q) : Covers (entail r) ((sorts a op).matchesOn q) := by
-  refine covers («U» := U) c.toRules (d := (sorts a op).data)
+omit c in
+theorem comprehension_of (l : Rules r) (k : Collect r (data a) (member a op)) (q : Q) : Covers (entail r) ((sorts a op).matchesOn q) := by
+  refine covers («U» := U) l (d := (sorts a op).data)
     (m := (sorts a op).holds hd) ?_ q
   change Collect r (erase (Cell.eq («U» := V) _ _)) (erase (Cell.eq («U» := V) _ _))
   erw [erase_eq («U» := U),erase_eq («U» := U)]
-  exact c.sets
+  exact k
 
-theorem names (q : Q) : Covers (entail r) ((sorts a op).names q) := by
+omit c in
+theorem names_of (l : Rules r) (k : Collect r (data a) (member a op)) (q : Q) : Covers (entail r) ((sorts a op).names q) := by
   intro p h
-  apply c.comprehension q p
+  apply comprehension_of l k q p
   rw [Sorts.names,Cell.meet_pull] at h
   have t : ((sorts a op).sets.pull hd).pull (repack V) = trivialQ V := by
     change ((trivialQ V).pull _).pull _ = _
     rw [unit_pull,unit_pull]
   erw [t] at h
-  exact c.logic.trans (c.logic.pair (c.logic.truth _) (c.logic.refl _)) h
+  exact l.logic.trans (l.logic.pair (l.logic.truth _) (l.logic.refl _)) h
+
+theorem comprehension (q : Q) : Covers (entail r) ((sorts a op).matchesOn q) :=
+  comprehension_of c.toRules c.sets q
+
+theorem names (q : Q) : Covers (entail r) ((sorts a op).names q) :=
+  names_of c.toRules c.sets q
 
 omit c in
-theorem compare_of (l : Rules r) (fixed : FixRespect.Plain B r Y) (e : Loop.Reduction a) :
+theorem compare_pair (l : Rules r) (fixed : ∀ (p : Q) (b : U),
+    let s := respects p (fst V) (Sequent.snd V)
+    entail r s (s.pull b) →
+      entail r p (Cell.eq (comp ((B).ap Y b) (fst V)) (comp ((B).ap Y b) (Sequent.snd V)))) (e : Loop.Reduction a) :
     Loop.Compares (entail r) (callback e).tape := by
   intro p q u v z s d
-  have i : FixRespect.Rule (entail r) Y := plain_rule fixed
-  have h := @FixRespect.compare V _ _ l.logic p q Y (T a.z) (T a.s) u v
+  have h := @FixRespect.compare_pair V _ _ l.logic p q Y (T a.z) (T a.s) u v
     (body (a := a) (T a.z) (T a.s)) (update (a := a) (T a.s)) (T (rotate a.k))
-    (i _) (update_eq (a := a) e.beta (T a.s)) (body_eq (a := a) e.beta (T a.z) (T a.s))
+    (fixed _ _) (update_eq (a := a) e.beta (T a.s)) (body_eq (a := a) e.beta (T a.z) (T a.s))
     z s d
   have l : T (Loop.tape a) = (B).ap Y (body (a := a) (T a.z) (T a.s)) :=
     reader_eq (a := a) e.beta (T a.z) (T a.s)
@@ -78,17 +88,30 @@ theorem compare_of (l : Rules r) (fixed : FixRespect.Plain B r Y) (e : Loop.Redu
   erw [l]
   exact h
 
+omit c in
+theorem compare_of (l : Rules r) (fixed : FixRespect.Plain B r Y) (e : Loop.Reduction a) :
+    Loop.Compares (entail r) (callback e).tape :=
+  compare_pair l (fun p b => plain_rule fixed p (fst V) (Sequent.snd V) b) e
+
 theorem comparison (e : Loop.Reduction a) :
     Loop.Compares (entail r) (callback e).tape :=
   compare_of c.toRules c.fixed e
 
+omit c in
+theorem compile_of (e : Loop.Reduction a) (l : Rules r)
+    (k : Collect r (data a) (member a op)) (w : Loop.Compares (entail r) (callback e).tape)
+    {Γ : Power.Ctx} {p : Power.Pred Γ}
+    (u : Power.Deriv .full p) :
+    entail r ((sorts a op).env Γ) ((sorts a op).lang.translate p) :=
+  Guarded.Iteration.sorted (s := sorts a op) l.logic ((callback e).growth l.logic)
+    ((callback e).reads l.logic) ((callback e).equation l.logic w
+      ((B).bin (T op) hd (comp (B).i tl)) (comp (B).i tl))
+    (names_of l k) u
+
 theorem compile (e : Loop.Reduction a) {Γ : Power.Ctx} {p : Power.Pred Γ}
     (u : Power.Deriv .full p) :
     entail r ((sorts a op).env Γ) ((sorts a op).lang.translate p) :=
-  Guarded.Iteration.sorted (s := sorts a op) c.logic ((callback e).growth c.logic)
-    ((callback e).reads c.logic) ((callback e).equation c.logic (c.comparison e)
-      ((B).bin (T op) hd (comp (B).i tl)) (comp (B).i tl))
-    c.names u
+  compile_of e c.toRules c.sets (c.comparison e) u
 end Theory
 
 end Flat
