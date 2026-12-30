@@ -104,9 +104,11 @@ def Total (r : Q → Q → Prop) (d : Q) (f : U) :=
 def Cases (r : Q → Q → Prop) (d : Q) :=
   ∀ p q : Q, r p (q.pull (start U)) → r (extend d p) (q.pull (advance U)) → r p (bound d q)
 
-structure Constructors (r : Q → Q → Prop) (d : Q) : Prop where
+structure Growth (r : Q → Q → Prop) (d : Q) : Prop where
   seed : r unit (d.pull (B).zeroT)
   next : r d (d.pull (B).inr)
+
+structure Constructors (r : Q → Q → Prop) (d : Q) : Prop extends Growth r d where
   cases : Cases r d
 
 /-- Only equations on programs are required. The tag separates

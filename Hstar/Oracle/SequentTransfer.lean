@@ -47,10 +47,10 @@ theorem close (h : r (extend d p) (q.pull pack)) : r p (bound d q) :=
 theorem below (h : r p q) : r (extend d p) (extend d q) :=
   c.meetMono (c.refl _) (c.pull h _)
 
-theorem atSeed (a : Constructors r d) (h : r p (bound d q)) :
+theorem atSeed (a : Growth r d) (h : r p (bound d q)) :
     r p (q.pull (start U)) := c.specializeBound h (c.trans (c.truth _) a.seed)
 
-theorem atNext (a : Constructors r d) (h : r p (bound d q)) :
+theorem atNext (a : Growth r d) (h : r p (bound d q)) :
     r (extend d p) (q.pull (advance U)) := by
   have e := c.pull (c.inside h) (advance U)
   rw [extend,Cell.meet_pull,Cell.pull_pull,Cell.pull_pull,Cell.pull_pull,
@@ -59,7 +59,7 @@ theorem atNext (a : Constructors r d) (h : r p (bound d q)) :
   rw [Cell.pull_pull] at n
   exact c.trans (c.meetMono n (c.refl _)) e
 
-theorem transfer (a : Constructors r d) (agr : r p (bound d (iffQuery u v)))
+theorem transfer (a : Growth r d) (agr : r p (bound d (iffQuery u v)))
     (ind : r p (inductionQuery d u)) : r p (inductionQuery d v) := by
   let t := (p.meet (v.pull (start U))).meet (bound d (arrow v (v.pull (advance U))))
   have hp : r t p := c.trans (c.left _ _) (c.left _ _)
@@ -84,7 +84,7 @@ theorem transfer (a : Constructors r d) (agr : r p (bound d (iffQuery u v)))
   exact c.introArrow (c.introArrow (c.close (c.useArrow
     (c.trans here (c.left _ _)) (c.inside allU))))
 
-theorem induction (a : Constructors r d) (i : Inducts r d)
+theorem induction (a : Growth r d) (i : Inducts r d)
     (w : Covers r (agreement d q)) : r unit (inductionQuery d q) := by
   apply w
   rw [agreement_pack,induction_pull]

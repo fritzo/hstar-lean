@@ -66,7 +66,7 @@ theorem foldClosed (h : Recursion B) (b : Constructors r d) (i : Inducts r d)
     rw [Cell.pull_pull,Cell.pull_pull,output_pack,output_next h]
     apply c.introArrow
     exact c.applyTwo act (c.right _ _) (c.trans (c.left _ _) (c.right _ _))
-  have iq := c.induction b i w
+  have iq := c.induction b.toGrowth i w
   have allQ := c.useArrow (c.useArrow (c.trans (c.truth d) iq) startQ) stepQ
   have rev := c.pull (c.inside allQ) ((B).push tl hd)
   simp only [extend,Cell.meet_pull,Cell.pull_pull,repack,foldOutput,(B).bin_dot,
