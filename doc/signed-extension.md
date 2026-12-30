@@ -77,6 +77,7 @@ and each of the following choices of `Foundation`.
 | `cancellation` | [Factor the separation rule](strict-cancellation.md) |
 | `direct` | [Use sixteen clauses and separate formation](direct-formation.md) |
 | `internal` | As for `direct`, omitting equality export |
+| `cover` | As for `direct` with [factored comprehension](existential-keys.md) |
 
 The guarantee is a lower bound and intended-model soundness.
 Extensions can enable new consequences. Admissibility in the reference

@@ -763,6 +763,11 @@ import Hstar.Oracle.WorkCenterRead
 import Hstar.Oracle.WorkCenterRules
 import Hstar.Oracle.WorkComponent
 import Hstar.Oracle.WorkComputation
+import Hstar.Oracle.WorkCover
+import Hstar.Oracle.WorkCoverBounds
+import Hstar.Oracle.WorkCoverLogic
+import Hstar.Oracle.WorkCoverSpec
+import Hstar.Oracle.WorkCoverTransfer
 import Hstar.Oracle.WorkDichotomy
 import Hstar.Oracle.WorkDirect
 import Hstar.Oracle.WorkDirectPlans
@@ -786,6 +791,7 @@ import Hstar.Oracle.WorkPortfolio
 import Hstar.Oracle.WorkProductUnique
 import Hstar.Oracle.WorkRealize
 import Hstar.Oracle.WorkRename
+import Hstar.Oracle.WorkReplace
 import Hstar.Oracle.WorkReplay
 import Hstar.Oracle.WorkReplayRequest
 import Hstar.Oracle.WorkRestrictedUnique
@@ -37850,6 +37856,139 @@ info: 'Hstar.Observation.Completion.Reflection.Work.Direct.included' depends on 
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.Direct.included
 
+/-! ## Hstar.Oracle.WorkCover -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Cover.forget : ∀ (p : Hstar.Term),
+  (Hstar.Observation.Completion.Reflection.Work.Cover.hit
+        (p.comp Hstar.Observation.Completion.Reflection.Formal.second)).True ↔
+    (Hstar.Observation.Completion.Reflection.Work.truth p).True
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Cover.forget
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Cover.forget' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Cover.forget
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Cover.read : ∀ (p : Hstar.Term),
+  (Hstar.Observation.Completion.Reflection.Work.Cover.hit p).True ↔
+    Hstar.Observation.Completion.Reflection.Work.Cover.property (Hstar.Observation.Completion.DataTerms.value p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Cover.read
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Cover.read' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Cover.read
+
+/-! ## Hstar.Oracle.WorkCoverBounds -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Cover.bounds_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Cover.bounds
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Cover.bounds_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Cover.bounds_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Cover.bounds_ok
+
+/-! ## Hstar.Oracle.WorkCoverLogic -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Cover.logic_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Cover.logic
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Cover.logic_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Cover.logic_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Cover.logic_ok
+
+/-! ## Hstar.Oracle.WorkCoverSpec -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Cover.factor_admissible : Hstar.Observation.Completion.Reflection.Work.Admits
+  Hstar.Observation.Completion.Reflection.Work.Cover.factor
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Cover.factor_admissible
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Cover.factor_admissible' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Cover.factor_admissible
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Cover.split : ∀ (q : Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Delta.code
+      (Hstar.Observation.Completion.Reflection.Work.Alias.request.app q) =
+    Hstar.Observation.Completion.Reflection.Delta.code
+      (Hstar.Observation.Completion.Reflection.Work.Cover.key.app
+        (Hstar.Observation.Completion.Reflection.Work.Cover.spec.app q))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Cover.split
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Cover.split' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Cover.split
+
+/-! ## Hstar.Oracle.WorkCoverTransfer -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Cover.arithmetic : ∀ (b f : Bool)
+  {t : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Certified t →
+    ∀ {Γ : Hstar.Power.Ctx} (q : Hstar.Power.Source.Formula Γ),
+      (∀ (a : Hstar.Power.Source.Proof [] q),
+          Hstar.Observation.Completion.Reflection.Work.Proves
+            (Hstar.Observation.Completion.Reflection.Work.Cover.theory b f ++ t)
+            (Hstar.Observation.Completion.Reflection.Work.target q)) ∧
+        (Hstar.Observation.Completion.Reflection.Work.Proves
+            (Hstar.Observation.Completion.Reflection.Work.Cover.theory b f ++ t)
+            (Hstar.Observation.Completion.Reflection.Work.target q) →
+          ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Cover.arithmetic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Cover.arithmetic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Cover.arithmetic
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Cover.exact : ∀ (b f : Bool)
+  (t : Hstar.Observation.Completion.Reflection.Work.Bundle) (c : Hstar.Observation.Completion.Reflection.Work.Claim),
+  Hstar.Observation.Completion.Reflection.Work.Proves
+      (Hstar.Observation.Completion.Reflection.Work.Direct.theory b
+          (Hstar.Observation.Completion.Reflection.Work.Direct.small f) ++
+        t)
+      c ↔
+    Hstar.Observation.Completion.Reflection.Work.Proves
+      (Hstar.Observation.Completion.Reflection.Work.Cover.theory b f ++ t) c
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Cover.exact
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Cover.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Cover.exact
+
 /-! ## Hstar.Oracle.WorkDichotomy -/
 
 /--
@@ -38827,6 +38966,22 @@ info: 'Hstar.Observation.Completion.Reflection.Work.Alias.certified' depends on 
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.Alias.certified
+
+/-! ## Hstar.Oracle.WorkReplace -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Replays.apply : ∀
+  {s t : Hstar.Observation.Completion.Reflection.Work.Bundle} {p : Hstar.Observation.Completion.Reflection.Work.Claim},
+  Hstar.Observation.Completion.Reflection.Work.Replays s t →
+    Hstar.Observation.Completion.Reflection.Work.Proves s p → Hstar.Observation.Completion.Reflection.Work.Proves t p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Replays.apply
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Replays.apply' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Replays.apply
 
 /-! ## Hstar.Oracle.WorkReplay -/
 
