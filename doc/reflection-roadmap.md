@@ -99,10 +99,11 @@ failed induction step.
 
 The [independent source](source-arithmetic.md) now translates to the
 guarded unary calculus, which also admits [feedback](feedback.md)
-between equations and proofs. The next question is whether we can
-derive the four data facts from a common algebra of constructor
-comparisons inside the finite proof system. The current construction
-certifies their soundness in the completion when selecting a theory.
+between equations and proofs. [Formation equations](formation-equations.md)
+replace three of the four initial judgments. One
+[pointwise restriction rule](pointwise-restrictions.md) unifies
+the exports. The next question is whether a common algebra of
+constructors can also explain the remaining induction fact.
 The whole-datatype induction and fusion rules are semantic consequences.
 It is open which of them can replace clauses in that theory.
 

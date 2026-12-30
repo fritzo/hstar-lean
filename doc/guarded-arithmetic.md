@@ -9,6 +9,8 @@ source](source-arithmetic.md) now gives a syntactic reduction from
 full second-order arithmetic through this Hilbert calculus.
 The [conversion audit](guarded-conversion.md) gives a finite basis
 for the program equations.
+The [formation reduction](formation-equations.md) trades three
+initial judgments for ordinary equations.
 
 ## What the rules assume
 

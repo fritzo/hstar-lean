@@ -74,13 +74,13 @@ variable {a : Alphabet} {l : Log}
 def Evaluates (l : Log) (a : Alphabet) :=
   ∀ {x y}, Evaluation x y → l.Same a x y
 
-theorem Log.guardedImport (ev : Evaluates l a) {x y : Term}
+theorem enterGuard {r : Cell (Syntax (l.extend a)) → Cell (Syntax (l.extend a)) → Prop}
+    (c : Logic r) (ev : Evaluates l a) {x y : Term}
     (h : l.Same a (restrict a ▹ x) (restrict a ▹ y)) :
-    l.Entails a (data a) (Raw.eq x y) := by
+    r (domain (l.extend a)) (Cell.eq (LocalData.term (l.extend a) x)
+      (LocalData.term (l.extend a) y)) := by
   let b := l.extend a
   let t := LocalData.term b
-  let r := l.proves a
-  let c := (l.rules a).toLogic
   have point (u : Term) :
       r (domain b) (Cell.eq ((basis (Syntax b)).dot (t (restrict a ▹ u)) (t a.fixedTerm)) (t u)) := by
     have g := c.congruence (c.refl (domain b)) (t (boxTerm ▹ u))
@@ -93,9 +93,13 @@ theorem Log.guardedImport (ev : Evaluates l a) {x y : Term}
     rw [← (basis (Syntax b)).assoc] at g
     rw [e,k] at g
     exact g
-  rw [l.entails_iff,parse_eq_eq]
-  change r (domain b) (Cell.eq (t x) (t y))
   exact Logic.cancel c (point x) (point y) h
+
+theorem Log.guardedImport (ev : Evaluates l a) {x y : Term}
+    (h : l.Same a (restrict a ▹ x) (restrict a ▹ y)) :
+    l.Entails a (data a) (Raw.eq x y) := by
+  rw [l.entails_iff,parse_eq_eq]
+  exact enterGuard (l.rules a).toLogic ev h
 
 end Feedback
 

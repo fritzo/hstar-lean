@@ -149,6 +149,10 @@ import Hstar.Oracle.FormalAction
 import Hstar.Oracle.FormalInstances
 import Hstar.Oracle.FormalProof
 import Hstar.Oracle.FormalQuery
+import Hstar.Oracle.FormationInitial
+import Hstar.Oracle.FormationReduce
+import Hstar.Oracle.FormationRun
+import Hstar.Oracle.FormationSource
 import Hstar.Oracle.FormulaInduction
 import Hstar.Oracle.ForwardLearning
 import Hstar.Oracle.FreshBinder
@@ -8215,6 +8219,122 @@ info: 'Hstar.Observation.Completion.Reflection.Formal.Layout.eval_pull' depends 
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Formal.Layout.eval_pull
+
+/-! ## Hstar.Oracle.FormationInitial -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Feedback.Formation.reached : ∀
+  (a : Hstar.Observation.Completion.Reflection.Finite.Alphabet)
+  {r : Hstar.Observation.Completion.Reflection.Feedback.Rules},
+  (∀ {b : Hstar.Observation.Completion.Reflection.Feedback.Exchange},
+      Hstar.Observation.Completion.Reflection.Feedback.Basic a b → r.outward b) →
+    Hstar.Observation.Completion.Reflection.Feedback.Reach a r
+      (Hstar.Observation.Completion.Reflection.Feedback.Formation.initial a)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Feedback.Formation.reached
+/--
+info: 'Hstar.Observation.Completion.Reflection.Feedback.Formation.reached' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Feedback.Formation.reached
+
+/-! ## Hstar.Oracle.FormationReduce -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Feedback.Formation.proof_iff : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  {l : Hstar.Observation.Completion.Reflection.Feedback.Log},
+  Hstar.Observation.Completion.Reflection.Feedback.Evaluates l a →
+    Hstar.Observation.Completion.Reflection.Feedback.Formation.Ready a l →
+      l.judgments = [] →
+        ∀ (x : Hstar.Term), Hstar.Observation.Completion.Reflection.Feedback.Formation.Has l a x ↔ l.Has a x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Feedback.Formation.proof_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Feedback.Formation.proof_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Feedback.Formation.proof_iff
+
+/-! ## Hstar.Oracle.FormationRun -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Feedback.Formation.exact : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet},
+  Hstar.Observation.Completion.Reflection.Feedback.Evaluates Hstar.Observation.Completion.Reflection.Feedback.empty a →
+    Hstar.Observation.Completion.Reflection.Feedback.Ordered Hstar.Observation.Completion.Reflection.Feedback.empty a →
+      Hstar.Observation.Completion.Reflection.Feedback.Formation.Equates a
+            (Hstar.Observation.Completion.Reflection.Feedback.both a) =
+          Hstar.Observation.Completion.Reflection.Feedback.EqualAt a
+            (Hstar.Observation.Completion.Reflection.Feedback.both a) ∧
+        Hstar.Observation.Completion.Reflection.Feedback.Formation.Proves a
+            (Hstar.Observation.Completion.Reflection.Feedback.both a) =
+          Hstar.Observation.Completion.Reflection.Feedback.Provable a
+            (Hstar.Observation.Completion.Reflection.Feedback.both a)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Feedback.Formation.exact
+/--
+info: 'Hstar.Observation.Completion.Reflection.Feedback.Formation.exact' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Feedback.Formation.exact
+
+/-! ## Hstar.Oracle.FormationSource -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Feedback.Formation.one_fact : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet} {Γ : Hstar.Power.Ctx},
+  a.OrbitValid →
+    ∀ (p : Hstar.Power.Source.Formula Γ),
+      have b := Hstar.Observation.Completion.Reflection.Feedback.augmented a;
+      have r :=
+        Hstar.Observation.Completion.Reflection.Feedback.project
+          (Hstar.Observation.Completion.Reflection.Feedback.Scope b);
+      (∀ (a : Hstar.Power.Source.Proof [] p),
+          Hstar.Observation.Completion.Reflection.Feedback.Formation.Proves b r
+            (Hstar.Observation.Completion.Reflection.LocalData.target b p.encode)) ∧
+        (Hstar.Observation.Completion.Reflection.Feedback.Formation.Proves b r
+            (Hstar.Observation.Completion.Reflection.LocalData.target b p.encode) →
+          ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Feedback.Formation.one_fact
+/--
+info: 'Hstar.Observation.Completion.Reflection.Feedback.Formation.one_fact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Feedback.Formation.one_fact
+/--
+info: @Hstar.Observation.Completion.Reflection.Feedback.Formation.simulate : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet},
+  Hstar.Observation.Completion.Reflection.Feedback.Support a Hstar.Observation.Completion.Reflection.Feedback.empty →
+    (∀ (x y : Hstar.Term),
+        Hstar.Observation.Completion.Reflection.Feedback.EqualAt a
+            (Hstar.Observation.Completion.Reflection.Feedback.both a) x y →
+          Hstar.Observation.Completion.Reflection.Feedback.Formation.Equates a
+            (Hstar.Observation.Completion.Reflection.Feedback.project
+              (Hstar.Observation.Completion.Reflection.Feedback.Scope a))
+            x y) ∧
+      ∀ (x : Hstar.Term),
+        Hstar.Observation.Completion.Reflection.Feedback.Provable a
+            (Hstar.Observation.Completion.Reflection.Feedback.both a) x →
+          Hstar.Observation.Completion.Reflection.Feedback.Formation.Proves a
+            (Hstar.Observation.Completion.Reflection.Feedback.project
+              (Hstar.Observation.Completion.Reflection.Feedback.Scope a))
+            x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Feedback.Formation.simulate
+/--
+info: 'Hstar.Observation.Completion.Reflection.Feedback.Formation.simulate' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Feedback.Formation.simulate
 
 /-! ## Hstar.Oracle.FormulaInduction -/
 
