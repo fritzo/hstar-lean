@@ -100,3 +100,42 @@ The compiler uses a sequence **inside** the datatype. In general the
 arithmetic quantifiers do not range over all the trees. The separate
 `Checks.whole` theorem gives exact order comparison and selectability
 on the entire carrier.
+
+## Unique recursion on the entire datatype
+
+The very same guard equation yields a comparison rule for recursion.
+Write `H` for the guard on data `D`, as distinct from `G` on arguments
+`F D`. Then `H p ≤ H q` means pointwise program order on `D`.
+For a program `b` consuming the results of recursive calls, define
+
+```text
+step b p x = b (map p (k x))
+fold b     = Y (step b)
+```
+
+Here [map](../Hstar/Oracle/LayerAction.lean) applies its argument
+to every recursive field and preserves labels and tags. The program
+`Y` takes the least fixed point. [Checks.sandwich](../Hstar/Oracle/LayerFold.lean)
+gives the following Horn rule.
+
+```text
+H p ≤ H (step b p)    H (step b q) ≤ H q
+----------------------------------------
+               H p ≤ H q
+```
+
+The proof closes the subset where `p x ≤ q x` under construction.
+Thus any solution of the recursion on data agrees with the fold
+there. In particular `H (fold f) = H I`. All these statements allow
+arbitrary behavior outside the carrier.
+
+[Checks.fusion_on](../Hstar/Oracle/LayerFusion.lean) lets a program
+after a fold move inside the fold when the corresponding equation
+holds on the intermediate layers. It requires no strictness.
+For example, let another constructor `g` have a checked decoder
+for the same shape. Folding with `g` converts from the first
+representation to the second. Folding with `f` using the second
+decoder converts back. [Checks.convert_back and Checks.equiv_at](../Hstar/Oracle/LayerIsomorphism.lean)
+prove the round trip and exhibit an isomorphism implemented in both
+directions by finite terms. These are sound additional rules for
+the completion, separate from the proof translation.
