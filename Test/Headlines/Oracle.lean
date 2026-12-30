@@ -130,6 +130,7 @@ import Hstar.Oracle.FormalAction
 import Hstar.Oracle.FormalInstances
 import Hstar.Oracle.FormalProof
 import Hstar.Oracle.FormalQuery
+import Hstar.Oracle.FormulaInduction
 import Hstar.Oracle.ForwardLearning
 import Hstar.Oracle.FreshBinder
 import Hstar.Oracle.FreshCalculus
@@ -7575,6 +7576,25 @@ info: 'Hstar.Observation.Completion.Reflection.Formal.Layout.eval_pull' depends 
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Formal.Layout.eval_pull
+
+/-! ## Hstar.Oracle.FormulaInduction -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.LocalData.formula_induction : ∀
+  (a : Hstar.Observation.Completion.Reflection.Finite.Alphabet) {Γ : Hstar.Power.Ctx}
+  (p : Hstar.Power.Pred (Hstar.Power.Base.num :: Γ)),
+  Hstar.Observation.Completion.Reflection.LocalData.Theorem a
+    (Hstar.Observation.Completion.Reflection.LocalData.target a (Hstar.Power.numberInd p))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.LocalData.formula_induction
+/--
+info: 'Hstar.Observation.Completion.Reflection.LocalData.formula_induction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.LocalData.formula_induction
 
 /-! ## Hstar.Oracle.ForwardLearning -/
 

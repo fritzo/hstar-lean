@@ -118,6 +118,25 @@ reflection above program conversion. It counts each direction of the
 fresh-variable rule separately. `Fin 4` in the code just lists four
 facts ahead of time.
 
+The count breaks down by the task each group performs. In the table,
+`Grid` records how to combine two ranks. `Proved` records an entailment.
+Each uses a single program as its entire argument.
+
+| Predicate | Clauses | Operation |
+| --- | ---: | --- |
+| `Grid` | 4 | Start at rank zero, advance both ranks, advance the first, advance the second |
+| `Proved` | 3 | Reflexivity, transitivity, substitution of an environment |
+| `Proved` | 3 | Two projections and introduction of conjunction |
+| `Proved` | 2 | Introduce and eliminate universal rejection of a fresh argument |
+| `Proved` | 1 | Remove double negation on a rank-zero equation |
+| `Proved` | 2 | Closed identity fact and substitution of equals |
+| `Proved` | 1 | Existence of a zero set agreeing with a ranked query on data |
+| `Proved` | 4 | Seed, successor, guarded decoding and induction for a single test |
+
+Of these clauses, only the last four and the choice of guard in the
+existence clause vary with the data presentation. The program equations
+are a separate part of the specification.
+
 Each stored fact packs a pair of ranked queries into one program.
 The product, implication and agreement premises expand into positive
 grid and application premises. Only reflexivity keeps a standalone
@@ -148,3 +167,56 @@ These proofs concern unbounded Horn derivability. They give no
 throughput estimate for saturation of a fixed partial application graph.
 Removing premises may increase intermediate work, and recovering an
 instance by substitution needs its intermediate programs present.
+
+## How much induction is available?
+
+Every formula induction instance has a proof in the finite target.
+The [source](../Hstar/Oracle/PowerArithmetic.lean) has a classical
+Hilbert calculus with two sorts, numbers and sets of numbers.
+`SetAx.induct` refers to a set variable. `SetAx.collect` gives an
+existential comprehension axiom for a formula with an extra number
+variable. In the full system its admissibility condition is always
+true, including for formulas quantifying over sets.
+The symbol `Γ` denotes the context of free parameters of either sort.
+
+[LocalData.formula_induction](../Hstar/Oracle/FormulaInduction.lean)
+directly derives the translated induction formula for any predicate
+`p` in the context of one number and `Γ`. The proof checks that
+substitution of the successor for that number leaves all parameters
+alone. This identifies the translated formula with the induction query
+for which the four data facts and ranked comprehension already suffice.
+The syntactic derivation needs no semantic validity assumption. Validity
+is used separately to show that the resulting theory is sound.
+
+Here are two examples for different data representations.
+The first proves induction on power set stages. The second proves
+comprehension on the sequence of perfect binary trees. In both, the
+program `label` can be chosen arbitrarily. The alphabet `a` specifies
+the representation used by the target compiler.
+
+```lean
+import Hstar.Oracle.FormulaInduction
+import Hstar.Oracle.LayerStrength
+import Hstar.Oracle.PowerArithmeticModel
+
+open Hstar Hstar.Observation.Completion
+open Generation.Layer.Shape Reflection.LocalData
+
+example (label : Term) {Γ : Power.Ctx} (p : Power.Pred (.num :: Γ)) :
+    Theorem (hierarchy label) (target (hierarchy label) (Power.numberInd p)) :=
+  formula_induction _ p
+
+example (label : Term) {Γ : Power.Ctx} (p : Power.Pred (.num :: Γ)) :
+    let a := (trees label).alphabet .identity .identity
+    Theorem a (target a (Power.comprehension p)) :=
+  ((trees label).canonical.strength (trees_infinite label)).1 _
+    (.extra (.collect p trivial))
+
+#print axioms Hstar.Observation.Completion.Reflection.LocalData.formula_induction
+#print axioms Hstar.Observation.Completion.Generation.Layer.Shape.Checks.strength
+```
+
+Save this block in a file named `Examples.lean` outside the library.
+After `lake build Hstar.Oracle.FormulaInduction Hstar.Oracle.LayerStrength Hstar.Oracle.PowerArithmeticModel`,
+`lake env lean Examples.lean` checks the examples and lists the Lean
+axioms used by the two main theorems.
