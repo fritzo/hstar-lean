@@ -85,3 +85,6 @@ lake build Hstar.Oracle.FreshCalculus
 lake env leanchecker Hstar.Oracle.FreshCalculus
 lake test
 ```
+
+The [program algebra](sequent-algebra.md) tightens the count to sixteen
+and lists the equations actually used by the translation.
