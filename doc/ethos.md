@@ -30,11 +30,12 @@ The first strength target is full second-order arithmetic, written
 `Z_2`. It includes quantification over sets of numbers and comprehension
 for formulas that may themselves quantify over sets. We want a finite
 translation of proofs, a faithful account of the translated statements,
-and a soundness argument in the intended model. The current
-[reference calculus](guarded-arithmetic.md) makes the source of the
-lower bound precise. Keep separate the evidence for identifying that
-calculus with a standard presentation, the proof translation itself,
-and the check that each target rule can be implemented.
+and a soundness argument in the intended model. The
+[source calculus](source-arithmetic.md) specifies the arithmetic axioms
+and proof rules. The [two-variable presentations](two-variables.md)
+give finite translations. Keep separate the check against a standard
+presentation, the proof translation itself, and the check that the
+intended engine implements each law.
 
 Subject to that constraint, seek many discoveries at a fixed budget of
 equivalence classes. Compare conclusions on common mathematical objects,

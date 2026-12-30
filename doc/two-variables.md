@@ -33,6 +33,43 @@ arbitrary additional rules, including rules deriving equations. The
 version taking `Proof(z)` directly has the stronger requirement on
 the interpretation of newly added facts.
 
+## The complete candidate
+
+For the local join version, here is the list with the direct premise,
+ordered as in Lean. The [notation and expansions](eleven-clauses.md)
+use `eq` for pointwise equality, `ok p` for `p ⊢ p`, `N` for negation,
+`R` for rejection of all witnesses and `F` for false. The programs
+`L,D` project the two values being compared, `keep` retains the
+remaining environment, and `pack = h & t`. The ground sequent `E`
+applies a common function to equal inputs. The generator is
+`G x = x I K K J S` with identity `I`, constant formation `K`, join
+`J` and substitution `S`.
+
+```text
+Proof(z), t[z] ⊢ u            ⇒ h[z] ⊢ u
+Proof(z), h[z] ⊢ u            ⇒ h[z] ⊢ t[z] & u
+ok p                          ⇒ eq(L,D) & N (N (p[keep D])) ⊢ p[keep L]
+                              ⇒ Proof(E)
+Proof(z), Proof(E[x])         ⇒ Proof(z[x G])
+ok p, ok q                    ⇒ p & q ⊢ p
+ok p, ok q                    ⇒ p & q ⊢ q
+p[t] & q[pack] ⊢ F            ⇒ p ⊢ R q
+ok q                          ⇒ (R q)[t] & q[pack] ⊢ F
+A ⊢ A[b]                      ⇒ p ⊢ eq((Y b)[L], (Y b)[D])
+ok q                          ⇒ request q ⊢ F
+```
+
+In the penultimate row `Y b` is the least fixed point of `b`.
+Here `A` is local notation for a predicate depending on `p`.
+The [invariant](../Hstar/Oracle/TripleClauses.lean) is the program
+`A = R (p[h] & N (eq(t·L[h],t·D[h])))`, with `·` denoting pointwise
+application. In particular `A` contains the variable `p`. In the last
+row [request](../Hstar/Oracle/LocalJoinClauses.lean) rejects every
+proposed name for the collection described by `q`. The output says
+that such universal rejection leads to false. The alternative list
+changes the request to [universal vanishing](../Hstar/Oracle/AnnihilatorClauses.lean)
+and adds [one closed separation fact](../Hstar/Oracle/PolarClauses.lean).
+
 ## What Lean checks
 
 The Boolean parameter is false for the direct premise and true for
@@ -75,3 +112,55 @@ whose unbounded consequences are known to agree with the original.
 lake build Hstar.Oracle.FoldPairModel Hstar.Oracle.FoldPairDeletion
 lake env leanchecker Hstar.Oracle.FoldPairTransfer Hstar.Oracle.FoldPairModel Hstar.Oracle.FoldPairDeletion
 ```
+
+## Try an impredicative instance
+
+This example forms the intersection of all sets containing zero
+and closed under successor. The new set is defined using a quantifier
+over all sets, including itself. In the ordinary model the intersection
+is the whole set of natural numbers. The example translates the
+comprehension proof directly without simplifying that definition.
+
+In the Lean code, `num` and `sets` are the two sorts. Lists of sorts
+describe the variables in scope, innermost first. The variables `X`
+and `Y` read the same set before and after binding the step variable
+`m`. The parameter `false` selects the direct first premise. The two
+targets use the Scott representation of numbers with order and
+vanishing respectively for membership.
+
+```lean
+import Hstar.Oracle.FoldPairModel
+
+open Hstar.Power Hstar.Power.Base Hstar.Power.Source
+open Hstar.Observation.Completion.Reflection
+open Loop.Ground (scott)
+
+-- A number belongs to every set containing zero and closed under successor.
+def belongs : Formula [num] :=
+  let X : Object [sets, num] sets := .var .here
+  let n : Object [sets, num] num := .var (.there .here)
+  let m : Object [num, sets, num] num := .var .here
+  let Y : Object [num, sets, num] sets := .var (.there .here)
+  .all sets (.imp (.and (.mem .zero X) (.all num (.imp (.mem m Y) (.mem m.next Y))))
+    (.mem n X))
+
+def sentence := collect (Γ := []) belongs
+def sourceProof : Proof [] sentence := (Axiom.comprehend belongs).close
+
+example : Mixed.Derives (FoldPair.localJoin false)
+    (.holds (Flat.Spell.target scott .j sentence.encode)) :=
+  (FoldPair.localJoin_arithmetic false sentence).1 sourceProof
+
+example : Mixed.Derives (FoldPair.vanish false)
+    (.holds (Flat.Annihilator.Literal.target Delta.alphabet sentence.encode)) :=
+  (FoldPair.vanish_arithmetic false sentence).1 sourceProof
+
+#print axioms FoldPair.localJoin_arithmetic
+#print axioms FoldPair.vanish_arithmetic
+```
+
+After the build above, save the block as `Impredicative.lean` and run
+`lake env lean Impredicative.lean`. Both proofs use only propositional
+extensionality, classical choice and quotient soundness. The translation
+theorems produce proofs of finite derivability. Running the example
+does not enumerate all the intermediate programs of a derivation.

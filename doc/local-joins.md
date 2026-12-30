@@ -4,6 +4,8 @@ Every predicate on completed programs has an upper bound which
 agrees with it at every point exposed by a simple test. The join
 of the satisfying programs works. The [arithmetic compiler](../Hstar/Oracle/EnvelopePrinciple.lean)
 can use just this property of the bound in place of comprehension.
+The [two-variable presentation](two-variables.md) uses eleven
+unary clauses in total.
 
 ## The property
 

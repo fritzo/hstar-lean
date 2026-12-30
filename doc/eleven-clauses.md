@@ -4,8 +4,9 @@
 translates every proof of [full second-order arithmetic](source-arithmetic.md)
 into a finite Horn deduction. It also checks truth of translated
 consequences under every assignment, including deductions which use
-[equality feedback](mixed-equality.md). The existence law describes a
-local property of joins. Neither the rules nor the program constants in
+[equality feedback](mixed-equality.md). A [two-variable variant](two-variables.md)
+reads the projections of a proof. The existence law describes a local
+property of joins. Neither the rules nor the program constants in
 them refer to numbers, data constructors, formula ranks or a chosen domain.
 
 ## Reading the rules
@@ -48,18 +49,34 @@ In [induction](three-variables.md), `Y b` is the least fixed point of
 `b` and `A` depends on `p`. On input `f` it asserts that every `x`
 satisfying `p` has `f (L x) = f (D x)`. The [last rule](local-joins.md)
 denies the failure of existence of a name for the predicate given by
-`q`. This name bounds every satisfying program and only bounds satisfying
-programs at points exposed by a test. [LocalJoin.request](../Hstar/Oracle/LocalJoinClauses.lean)
+`q`. This name bounds every satisfying program. At any point exposed
+by a test, lying below the bound implies satisfaction. [LocalJoin.request](../Hstar/Oracle/LocalJoinClauses.lean)
 gives the expansion.
 
 ## Why substitution and reflexivity follow
 
-The [single generator](../Hstar/Oracle/SinglePoint.lean) works in any
+A [single generator](../Hstar/Oracle/SinglePoint.lean) works in any
 combinatory algebra. Let `S` implement pointwise application and `J`
-join. Define `U = K (K (K (K (K K))))`, `H = pair S J`, and `G` by
-`G x = x U I H` using successive applications of a fixed argument.
-Then `G G = K`, `G (K K) = I`, `G (K (K I)) = H`, `H K = S` and
-`H (K I) = J`. Thus application of copies of `G` generates every term.
+denote the join program. All three basis elements occur on one orbit.
+
+```text
+G x = x I K K J S
+
+G G = S
+G S = K
+G K = J
+```
+
+Use the composite of five maps passing fixed arguments to define
+`G` literally. The three equations use only the computation laws for
+identity, constants and substitution. No equation for join is needed.
+Thus application of copies of `G` generates every term.
+
+The [search](../scripts/single_generator.py) tried words of at most
+five arguments over `I,K,J,S` and all six orders for the three
+outputs. With 64 head reduction steps per test, the sole hit was
+`IKKJS` with outputs `SKJ`. Lean checks the successful reductions
+independently. This bounded test gives no minimality theorem.
 
 Call a substitution available if every proof can be precomposed with
 it. Identity is available, as are composites of available substitutions.
@@ -105,6 +122,7 @@ intermediate programs. A search engine might benefit from keeping
 direct substitution, equality formation and reflexivity as shortcuts.
 
 ```sh
+python3 scripts/single_generator.py
 lake build Hstar.Oracle.SingleBasis Hstar.Oracle.SingleDeletion
 lake env leanchecker Hstar.Oracle.SingleBasis Hstar.Oracle.SingleDeletion
 ```

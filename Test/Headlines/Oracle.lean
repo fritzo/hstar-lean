@@ -32569,6 +32569,22 @@ info: 'Hstar.Observation.Completion.Reflection.Single.vanish_arithmetic' depends
 /-! ## Hstar.Oracle.SinglePoint -/
 
 /--
+info: @Hstar.Observation.Completion.Reflection.Single.chain : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D],
+  Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Single.seed)
+        (Hstar.Algebra.denote Hstar.Term.s) =
+      Hstar.Algebra.denote Hstar.Term.k ∧
+    Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Single.seed)
+        (Hstar.Algebra.denote Hstar.Term.k) =
+      Hstar.Algebra.denote Hstar.Term.j
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Single.chain
+/--
+info: 'Hstar.Observation.Completion.Reflection.Single.chain' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Single.chain
+/--
 info: @Hstar.Observation.Completion.Reflection.Single.generate : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D]
   {P : D → Prop},
   P (Hstar.Algebra.denote Hstar.Term.identity) →
@@ -32584,6 +32600,38 @@ info: 'Hstar.Observation.Completion.Reflection.Single.generate' depends on axiom
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Single.generate
+/--
+info: @Hstar.Observation.Completion.Reflection.Single.seed_at : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D] (x : D),
+  Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Single.seed) x =
+    Hstar.Algebra.app
+      (Hstar.Algebra.app
+        (Hstar.Algebra.app
+          (Hstar.Algebra.app (Hstar.Algebra.app x (Hstar.Algebra.denote Hstar.Term.identity))
+            (Hstar.Algebra.denote Hstar.Term.k))
+          (Hstar.Algebra.denote Hstar.Term.k))
+        (Hstar.Algebra.denote Hstar.Term.j))
+      (Hstar.Algebra.denote Hstar.Term.s)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Single.seed_at
+/--
+info: 'Hstar.Observation.Completion.Reflection.Single.seed_at' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Single.seed_at
+/--
+info: @Hstar.Observation.Completion.Reflection.Single.square : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D],
+  Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Single.seed)
+      (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Single.seed) =
+    Hstar.Algebra.denote Hstar.Term.s
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Single.square
+/--
+info: 'Hstar.Observation.Completion.Reflection.Single.square' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Single.square
 /--
 info: @Hstar.Observation.Completion.Reflection.Single.total : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D]
   {P : D → Prop},

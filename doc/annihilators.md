@@ -5,6 +5,8 @@ clauses in [AnnihilatorClauses](../Hstar/Oracle/AnnihilatorClauses.lean)
 give [full second-order arithmetic](source-arithmetic.md).
 Membership in the translated language is just `p x = BOT`.
 There is no join, box or data parameter in the existence law.
+The [two-variable reduction](two-variables.md) keeps this existence
+law and reduces the total to twelve unary clauses.
 
 ## The existence law
 

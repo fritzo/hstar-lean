@@ -80,16 +80,15 @@ Beyond the paper, checked Lean 4 results are organized into eight areas
   semantic induction and structural games
   ([semantic-induction.md](doc/semantic-induction.md),
   [structural-game.md](doc/structural-game.md)).
-- **Conditional reflection and induction** translate the full reference
-  calculus for second-order arithmetic into
-  [twenty Horn clauses on two unary predicates](doc/guarded-arithmetic.md)
-  above program conversion. A [single guard equation](doc/guarded-layers.md)
-  certifies inductive representations and yields local fold uniqueness.
-  [Finite search](doc/unary-reflection.md#finite-experiments) compares
-  packed entailments, direct theoremhood and order lookups.
-  [Compact totality](doc/compact-totality.md) expresses the induction
-  principle by two equations. The [space comparison](doc/sequent-costs.md)
-  counts shared application subterms.
+- **[Reflection and induction](doc/reflection-roadmap.md)** translate proofs
+  of [full second-order arithmetic](doc/source-arithmetic.md) into
+  [eleven Horn clauses on one unary predicate](doc/eleven-clauses.md)
+  over the [program algebra](doc/background-laws.md).
+  [Two variables per added clause](doc/two-variables.md) suffice.
+  The [local join](doc/local-joins.md) and [annihilator](doc/annihilators.md)
+  presentations use order and vanishing tests respectively for membership.
+  See the [research goals](doc/ethos.md) for how proof translation and
+  theorem discovery fit together.
 - **[Unique fixed points](doc/unique-fixed-points.md)** characterize
   well-founded recursion on presented datatypes. For
   [hereditarily finite sets](doc/program-sets.md), the tree quotient

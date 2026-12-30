@@ -1,4 +1,11 @@
-# Fourteen clauses over an existing program algebra
+# Background laws for arithmetic over a program algebra
+
+The same checklist works with [eleven unary clauses](two-variables.md).
+[FoldPair.local_of_algebra and FoldPair.vanish_of_algebra](../Hstar/Oracle/FoldPairTransfer.lean)
+give the lower bounds for the local join and annihilator theories,
+using eleven and twelve added clauses respectively.
+
+## Earlier version
 
 [Audit.Calculation.source](../Hstar/Oracle/PositiveBounds.lean) gives
 a sufficient test for a background algebra. On passing the test,

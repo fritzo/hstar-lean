@@ -1,4 +1,130 @@
-# From ranked proofs to rules on programs
+# From programs to full second-order arithmetic
+
+We have a finite proof translation from [full second-order arithmetic](source-arithmetic.md)
+to [eleven positive Horn clauses](eleven-clauses.md) over a
+[program algebra](background-laws.md). A Horn clause infers one fact
+from a conjunction of premises. There is **one unary predicate**.
+[Two variables per added clause](two-variables.md) suffice.
+All other expressions are programs built from application, substitution
+`S`, constant formation `K` and join `J`. No new binary symbols are needed.
+The remaining design question is which presentation makes useful
+consequences easy to discover in a growing graph of program equalities.
+See [the goals of the project](ethos.md).
+
+## Two candidates to compare first
+
+The main choice is what it means to name a collection of programs.
+Both candidates keep the ten common rules for logic and induction.
+Neither requires a type of numbers in any rule.
+
+| Candidate | What existence gives for a predicate Q | Membership in the arithmetic translation | Added clauses |
+| --- | --- | --- | ---: |
+| [Local joins](local-joins.md) | An upper bound exact at exposed points | `x ≤ p` | 11 |
+| [Annihilators](annihilators.md) | A program detecting the tests vanishing everywhere on Q | `p x = BOT` | 12 |
+
+Here `x` is a datum, `p` a set name, `≤` observation order and `BOT`
+the least behavior. The first candidate uses the existing order, written
+as equality after joining. The second has a short existence law and uses
+only application and a zero test for membership. It needs one extra
+separation law. Deleting it loses the translated assertion that the
+set of nonzero numbers exists, even with feedback to program equality.
+The [countermodel](separation-deletion.md) also works for
+[both two-variable variants](../Hstar/Oracle/FoldPairDeletion.lean).
+This separates specific proof systems at a particular statement. Other
+translations remain open.
+
+Two alternatives give useful controls. [Carrier equations](carrier-equations.md)
+supply the domain explicitly. [Double orthogonality](orthogonality.md)
+expresses membership by applying a test to a boxed point, the program
+passing that point to its argument. The [four lists](../Hstar/Oracle/SingleLists.lean)
+use the same logic and each admits arithmetic.
+
+## What to check
+
+The lower bound and the intended meaning are separate results. Names
+below are relative to `Hstar.Observation.Completion.Reflection`.
+
+1. [Source syntax and proofs](source-arithmetic.md) specify classical
+   natural deduction with the eight arithmetic axioms, set induction
+   and unrestricted comprehension with parameters. A proof with no
+   undischarged assumptions may still have free variables.
+2. [Three program shapes](flat-logic.md) represent equality, conjunction
+   and rejection of every witness. A sequent is one unary fact on the
+   pair of its two sides. This removes rank calculations. The
+   [fixed point rule](fixed-point-induction.md) compares two runs of a
+   recursive program. A [callback](loop-streams.md) uses this comparison
+   to recover data induction. The arithmetic interpretation chooses a
+   Scott representation here. The [polynomial construction](callback-datatypes.md)
+   recognizes more general data in the completion.
+3. [FoldPair.local_of_algebra and FoldPair.vanish_of_algebra](../Hstar/Oracle/FoldPairTransfer.lean)
+   apply in **any** combinatory algebra passing the background checklist,
+   with any predicate closed under the indicated clauses on ground
+   substitutions. The translation requires no equality export.
+4. [FoldPair.localJoin_arithmetic and FoldPair.vanish_arithmetic](../Hstar/Oracle/FoldPairModel.lean)
+   use literal lists with computation for `S,K`, [six closed equations](short-basis.md)
+   and one [equality export](mixed-equality.md) in addition to the unary
+   clauses. The resulting counts are 20 and 21 above ordinary congruence.
+   Every source theorem has a finite deduction. The converse proved here
+   is truth at every assignment of numbers and **all** subsets of numbers.
+   Whether every translated theorem has a source proof is open.
+
+```sh
+lake build Hstar.Oracle.FoldPairModel Hstar.Oracle.FoldPairDeletion
+lake env leanchecker Hstar.Oracle.FoldPairTransfer Hstar.Oracle.FoldPairModel Hstar.Oracle.FoldPairDeletion
+```
+
+## Next comparisons
+
+The next experiment should distinguish the cost of finding a proof
+from the cost of storing its conclusion. First audit the spelling of
+each program and the [background equations](background-laws.md) in
+the intended engine. Then run full saturation after each growth step,
+allowing all new application nodes on available classes and all
+merges. Use common initial grammar weights, fixed class budgets and
+held-out mathematical families. Repeat with separately learned weights.
+
+* Compare [two ways to read a pair](two-variables.md) to matching its
+  components directly. The reconstructed version has exactly the same
+  unbounded consequences under any further rules. A difference in
+  discoveries there exposes an effect of finite resources.
+* Compare [the single generator](eleven-clauses.md) to direct
+  substitution, then add equality formation, ordinary substitution
+  of equals and double negation elimination individually. The
+  [classical substitution](classical-substitution.md) proof explains
+  which intermediate terms the compressed presentation needs.
+* Compare both existence laws on corresponding mathematical statements.
+  Include recursion on trees, [finite sets](insertion-sets.md) and
+  [unique fixed points](unique-fixed-points.md) alongside arithmetic.
+  Track distinct consequences on common programs, especially equalities,
+  order facts and consequences enabled by merges. Record occupied nodes,
+  intermediate proof programs, time and memory separately.
+
+There is no performance ranking yet. Earlier [fixed-node experiments](unary-reflection.md#finite-experiments)
+and [syntax costs](sequent-costs.md) helped identify candidate terms.
+They do not model full saturation on a growing carrier.
+
+## Other research directions
+
+Small axiom searches already have some complete answers in restricted
+families. [Nine laws of Boolean tables](table-laws.md) have a minimum
+basis of seventeen clauses on those atoms. [Composition words](word-invariants.md)
+classify which single equations and inequalities force a fixed point
+invariant. [Switch equations](switch-classification.md) admit a
+three-path decision procedure for trees of arbitrary depth. None of
+these results gives a lower bound of eleven for arithmetic.
+
+The [Boolean center](boolean-center.md) of one interval of programs
+realizes the full powerset by two equations, with join and composition
+acting as union and intersection. A useful next question is whether
+the logic of restrictions on this interval can supply short algebraic
+consequences of comprehension. A second question is which parts of the
+callback proof work uniformly for branching data in the finite calculus.
+
+## Earlier presentations
+
+The following results explain where the hypotheses of the current
+presentation came from. They also give alternatives when different
+intermediate programs are available.
 
 The [callback presentation](loop-arithmetic.md) gives the
 [full arithmetic translation](source-arithmetic.md) with one unary
@@ -110,43 +236,3 @@ shared by all representations of the same shape and enumerates ordinary
 trees. The latter also supports induction on images where constructors
 forget their arguments. Mere enumeration of such images can hide a
 failed induction step.
-
-## Next comparisons
-
-The [independent source](source-arithmetic.md) now translates to the
-guarded unary calculus, which also admits [feedback](feedback.md)
-between equations and proofs. [Formation equations](formation-equations.md)
-replace three of the four initial judgments. One
-[pointwise restriction rule](pointwise-restrictions.md) unifies
-the exports. [Closure and comparison](seeded-closure.md) recover
-the remaining induction fact from coverage. Can we in turn derive
-coverage from a common algebra of constructors?
-The whole-datatype induction and fusion rules are semantic consequences.
-It is open which of them can replace clauses in that theory.
-
-On the search side use full saturation over the available classes.
-Report occupied application slots alongside the class count.
-Recompute congruence when new nodes imply equalities. Compare direct
-order rules on generated data against the shared tree versions, keeping
-the enumeration distribution fixed. Count conclusions on common keys
-and record costs to saturation separately.
-
-Measure how far unary theoremhood and order suffice on independent
-program distributions. The [first experiments](unary-reflection.md#finite-experiments)
-supply terms for known workloads and withhold proof edges. The
-[reference comparison](reflection-search.md) shows that literal tree
-size alone rarely exposes the needed keys. Vary enumeration weights,
-hold them fixed across rule variants and measure shared conclusions,
-intermediate terms and work to saturation. In particular, include
-longer chains where the middle judgment is useful in several proofs.
-
-The [single complement equation](complement-masks.md) and
-[sharp agreement rank](agreement-rank.md) reduce separate costs.
-It remains open how often ordinary proofs need the rank-general
-existence clause once the common cases are specialized.
-
-## Checked reductions
-
-[Conditional reflection](fresh-reflection.md) establishes the
-fresh-variable rule, stability, implication, both binders and the
-encoding of a comparison by a single closed exclusion.

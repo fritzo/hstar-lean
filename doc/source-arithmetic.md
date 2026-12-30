@@ -8,6 +8,10 @@ the [guarded unary theory](guarded-arithmetic.md) a theorem for the
 translated formula. Conversely, any proof of that target implies truth
 of the formula under every assignment of its free variables.
 
+The [two-variable presentations](two-variables.md) use the same source.
+They carry the translation through to rules on one unary relation
+and admit [feedback to program equality](mixed-equality.md).
+
 ## Which system?
 
 The [syntax](../Hstar/Oracle/SourceSyntax.lean) and
