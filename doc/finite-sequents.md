@@ -52,7 +52,9 @@ need no built-in arithmetic operations.
 [Conversion](../Hstar/Oracle/FiniteEquations.lean) reuses the
 [original congruence](../Hstar/Oracle/FiniteConversion.lean). It adds
 two equations for abstracting a paired argument and six for the data
-presentation. They give the two tag cases, cancellation, the
+presentation. Together with the ten original equation schemes this
+gives eighteen, in addition to congruence. The six data equations
+give the two tag cases, cancellation, the
 predecessor step and the two fold laws. `Converts.sound` validates
 each of these equations on the actual finite programs. Allowing the
 constructor constantly equal to the seed gives a contradiction

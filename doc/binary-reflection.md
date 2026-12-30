@@ -4,8 +4,11 @@ One unary relation and five binary relations suffice for the
 [finite sequent calculus](finite-sequents.md). There are **eleven
 auxiliary clauses and sixteen entailment clauses**, in addition to the
 shared program equations. All relation arguments are ordinary programs.
-No clause matches a logical formula, computes on external natural numbers
-or asks for the absence of a database fact.
+All premises are positive. Rank labels are programs and the rules
+need no external arithmetic or logical formula matching. Some clauses
+have free program variables in the conclusion only. An implementation
+can range them over the enumerated carrier or match the whole conclusion
+against existing keys. Their cost needs measurement.
 
 The Lean modules use the namespace
 `Hstar.Observation.Completion.Reflection.Board`. At a fixed valid
@@ -82,6 +85,62 @@ clause discards the witness slot. It never generates an object in the
 conclusion. The direct totality clause has two fixed programs once the
 alphabet is selected.
 
+## The full entailment list
+
+Fifteen rules are shared. One initial fact selects the original calculus.
+Write `p |- q` for `Infer` on the keys of entries `p,q`. Variables
+`p,q,t` each require a `Level` premise on their label, and `m` requires
+`Level m`. The transitivity rule alone takes arbitrary keys directly.
+Use `p[x]` for right composition of the body with a program `x`,
+`p & q` for conjunction via a `Blend` premise, and `~p` for negation.
+Every occurrence of a compound operation expands as in
+[BoardEntry](../Hstar/Oracle/BoardEntry.lean).
+
+Write `hd,tl` for the two projections, `BOT,TOP` for least and greatest
+behavior, and `eq(x,y)` for the entry with key `[I,[x,y]]`. Let
+`unit = eq(K BOT,K BOT)` and `fail = eq(K BOT,K TOP)`. The entry
+`ask(m,x)` has label `m` and body sending an environment `w` to
+`x (tl w) (hd w)`. An explicit key in the list stands for its entry.
+
+```
+                                    => p |- p
+p |- q, q |- t                      => p |- t
+p |- q                              => p[x] |- q[x]
+                                    => p & q |- p
+                                    => p & q |- q
+p |- q, p |- t                      => p |- q & t
+p[tl] & ask(m,x) |- fail            => p |- [K m,x]
+p |- [K m,x]                        => p[tl] & ask(m,x) |- fail
+                                    => ~~[I,x] |- [I,x]
+                                    => p |- eq(x,x)
+                                    => eq(a,b) & p[[b,tl]] |- p[[a,tl]]
+```
+
+In the last line only, `a = B hd hd` and `b = B tl hd` are fixed.
+The paired environment contains the two values being compared and
+the old environment. The programs `[b,tl]` and `[a,tl]` retain that
+same old environment through replacement.
+
+The last four shared clauses handle constructor coverage and
+comprehension. Let `d` recognize the orbit of seed `z` under constructor
+`s`, `start = [K z,I]`, `advance = [B s hd,tl]` and `pack = [hd,tl]`.
+Write `all(d,q)` for the universal quantifier on data and `agree(d,q)`
+for the [agreement test](horn-reflection.md#five-more-clauses).
+At a pair of witness and environment this test requires the zeros
+of that single witness to agree with the query on every datum.
+
+```
+                                             => unit |- d[K z]
+                                             => d |- d[s]
+p |- q[start], d[hd] & p[tl] |- q[advance]  => p |- all(d,q)
+agree(d,q)[pack] |- p[tl]                    => unit |- p
+```
+
+The original initial fact is the quantified predecessor totality
+sequent `LongStep(prev) |- LongGoal`, defined along with the
+[rank-zero alternative](compact-totality.md). The 27 clauses in this
+version exclude the eighteen program equation schemes and congruence.
+
 ## What this establishes
 
 The rule list is finite at a fixed alphabet. The encoding has the
@@ -89,9 +148,8 @@ relation arities of a binary equational database. The lower bound
 assumes unbounded availability of terms. For example the projection
 rule can fire on a finite database only when the relevant keys and
 subexpressions have been enumerated. Clause count gives little
-information about that probability. The cost of the expanded
-agreement premise and the availability of rank alignment terms need
-separate measurement. There is no engine integration in this result.
+information about that probability. Even a sequent that fits may require unavailable
+rank alignment terms or a large agreement premise. There is no engine integration in this result.
 
 ```sh
 lake build Hstar.Oracle.BoardRead
@@ -100,4 +158,4 @@ lake test
 ```
 
 [Space measurements](sequent-costs.md) compare four guard programs
-and count the additional rank facts for a family of projections.
+and count the supporting terms for projections and comprehension.

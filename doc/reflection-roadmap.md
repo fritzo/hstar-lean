@@ -1,11 +1,21 @@
 # From ranked proofs to rules on programs
 
-The [finite proof translation](formal-reflection.md) gives a reference
-calculus for full second-order arithmetic. The [projection algebra](projection-algebra.md)
-supplies small rules applicable beyond arithmetic. A remaining design
-question is how much of the reference calculus can be derived from a
-compact collection of rules about programs. This is a proposal for the
-next comparison, with checked results distinguished from open targets.
+The [binary presentation](binary-reflection.md) now gives two candidates
+for a saturation comparison. Both translate every derivation in the
+reference system for full second-order arithmetic, including open
+formulas. The first uses 27 positive Horn clauses and the second uses
+31 with [rank-zero shortcuts](compact-totality.md). They share the
+[program equations](finite-sequents.md#equation-budget). The open
+question is how many proofs survive at a fixed enumeration budget.
+
+The first candidate has a checked round trip with the sixteen sequent
+rules (`Board.exact_iff`). The second recovers the first induction fact
+by two cuts and directly imports two forms of program order. The
+theorems `Board.fast_full` and `Board.fast_sound` check the translation
+and the model separately. The same [executable compiler](finite-sequents.md)
+supplies the endpoints for both. `Spelling.meaning` checks their formula
+interpretation under matching assignments. Names are relative to
+`Hstar.Observation.Completion.Reflection`.
 
 ## The algebra to keep
 
@@ -49,8 +59,9 @@ translate, with open parameters. [Witness retention](witness-reflection.md)
 alone supplies no missing existence principle.
 
 The [finite instance](finite-sequents.md) now accounts for conversions
-and checks the reduction with sixteen sequent clauses. Rank operations
-and the space cost of the resulting programs deserve separate study.
+and checks the reduction with sixteen sequent clauses. The
+[first space measurements](sequent-costs.md) cover guard choices,
+rank alignment, totality and one use of comprehension.
 A possible later restriction would supply existence
 only for least solutions of comparisons between two graph programs.
 

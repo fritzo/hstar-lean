@@ -1,5 +1,6 @@
 import Hstar.Oracle.SequentSpelling
 import Hstar.Oracle.GuardComparison
+import Hstar.Oracle.BoardShortcut
 import Std.Data.HashMap
 
 /-!
@@ -47,9 +48,10 @@ def mulZero : Pred [num] := .eq (.mul Power.head .zero) .zero
 def reflN : Pred [num] := .eq Power.head Power.head
 def ind : Pred [sets] := Power.inductionLaw Power.head
 def existsAll : Pred [] := Power.comprehension reflN
-def projective : Pred [] :=
-  Power.comprehension (.all sets (.imp (.mem (.var (.there .here)) Power.head)
-    (.mem (.var (.there .here)) Power.head)))
+def projectiveBody : Pred [num] :=
+  .all sets (.imp (.mem (.var (.there .here)) Power.head)
+    (.mem (.var (.there .here)) Power.head))
+def projective : Pred [] := Power.comprehension projectiveBody
 
 open Reflection.Finite (GuardStyle)
 
@@ -105,9 +107,49 @@ def projection (m n : Nat) : IO Unit := do
   let complete := (count (endpoints ++ extra)).nodes.size
   IO.println s!"{m} {n} {goal} {complete-goal} {complete}"
 
+open Reflection.Finite (shortStep shortGoal longStep longGoal)
+
+def totalCost (a : Alphabet) : IO Unit := do
+  let small := [(shortStep a a.prev).key,(shortGoal a).key]
+  IO.println s!"compact total {stats small}"
+  for (l,s) in guards do
+    let b := { a with style := s }
+    let x := longStep b b.prev
+    let y := longGoal b
+    let big := [x.key,y.key]
+    let extra := (count (big ++ small)).nodes.size - (count big).nodes.size
+    IO.println s!"total {l} {x.rank} {y.rank} {stats big} extra {extra}"
+
+/-- Additional endpoints for one instance of the collection rule.
+This includes the four conjunctions in its agreement premise. -/
+def agreementCost (a : Alphabet) (label : String) (body : Pred [num]) : IO Unit := do
+  for (l,s) in guards do
+    let d := Raw.dataAt a s
+    let p := query a d (Power.comprehension body)
+    let q := query a d body
+    let u := Raw.zeros first (Term.comp first second)
+    let v := q.pull (push first (Term.comp second second))
+    let left := u.imp v
+    let right := v.imp u
+    let both := left.meet right
+    let agree := Raw.every d both
+    let goal := [Raw.unit.key,p.key]
+    let premise := [(agree.pull (push first second)).key,(p.pull second).key]
+    let support := stage p.rank :: (projectionSupport u.rank v.neg.rank ++
+      projectionSupport v.rank u.neg.rank ++ projectionSupport left.rank right.rank ++
+      projectionSupport d.rank both.neg.rank)
+    let base := (count goal).nodes.size
+    let combined := (count (goal ++ premise)).nodes.size
+    let complete := (count (goal ++ premise ++ support)).nodes.size
+    IO.println s!"{label} {l} {base} {combined-base} {complete-combined} {complete}"
+
 def main : IO Unit := do
   IO.println "tree spine"
   alphabet (spine .identity .k)
+  totalCost (spine .identity .k)
+  IO.println "body guard goal premise helpers total"
+  agreementCost (spine .identity .k) "reflexive" reflN
+  agreementCost (spine .identity .k) "quantified" projectiveBody
   IO.println "m n goal extra total"
   for (m,n) in [(0,0),(0,1),(1,1),(1,2),(2,2),(0,4),(4,4),(0,8),(8,8),(0,16)] do
     projection m n

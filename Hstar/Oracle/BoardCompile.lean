@@ -20,7 +20,6 @@ local notation "U" => Program a
 local notation "B" => Sequent.basis (Program a)
 local notation "Q" => Cell (Program a)
 
-
 theorem conj (p q : Q) : Conj (send p) (send q) (send (p.meet q)) :=
   ⟨_,blend a p.rank q.rank,rfl⟩
 
@@ -35,7 +34,9 @@ theorem agreementRule (d p : Q) : Agree (send d) (send p) (send (agreement d p))
   let y := p.pull ((B).lift (B).tl)
   exact ⟨_,implies x y,_,implies y x,_,conj _ _,binds d _⟩
 
-theorem compile {p q : Q} (d : Proves a p q) : Entails p q := by
+theorem compileWith {facts : Program a → Program a → Prop}
+    (init : ∀ {x y}, Initial x y → Closure facts x y) {p q : Q} (d : Proves a p q) :
+    Closure facts (send p).key (send q).key := by
   induction d with
   | refl => exact .refl _ (good _)
   | trans _ _ i j => exact .trans i j
@@ -56,8 +57,11 @@ theorem compile {p q : Q} (d : Proves a p q) : Entails p q := by
   | cases p q _ _ i j =>
     exact .cases (good p) (good q) (conj ((guardCell a).pull (B).hd) (p.pull (B).tl))
       (binds _ q) i j
-  | total => exact .total
+  | total => exact init .total
   | collect q p _ i => exact .collect (good q) (good p) (agreementRule _ q) i
+
+theorem compile {p q : Q} (d : Proves a p q) : Entails p q :=
+  compileWith (fun b => .given b) d
 
 open Power (Ctx Pred)
 

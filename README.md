@@ -56,7 +56,7 @@ choices and are already closures; their disambiguated counterparts (`UNIT`,
 
 ## Continuing research
 
-Beyond the paper, checked Lean 4 results are organized into six areas
+Beyond the paper, checked Lean 4 results are organized into seven areas
 (see [doc/landscape.md](doc/landscape.md) for a reading map,
 [doc/todo.md](doc/todo.md) for open problems, and
 `python3 scripts/module_index.py` for the full module index):
@@ -80,6 +80,11 @@ Beyond the paper, checked Lean 4 results are organized into six areas
   semantic induction and structural games
   ([semantic-induction.md](doc/semantic-induction.md),
   [structural-game.md](doc/structural-game.md)).
+- **Conditional reflection and induction** translate full second-order
+  arithmetic into [binary Horn rules](doc/binary-reflection.md).
+  [Compact totality](doc/compact-totality.md) expresses the induction
+  principle by two equations. The [space comparison](doc/sequent-costs.md)
+  counts shared application subterms.
 - **Extensional E-graphs and proof complexity:** persistent atlases and
   two-layer distillation ([extensional-atlas.md](doc/extensional-atlas.md)),
   Horn saturation storage bounds

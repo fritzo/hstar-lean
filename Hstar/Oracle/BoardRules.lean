@@ -19,7 +19,6 @@ local notation "U" => Program a
 local notation "B" => Sequent.basis (Program a)
 local notation "Q" => Cell (Program a)
 
-
 local notation "G" => guardCell a
 local notation "D" => send (guardCell a)
 local notation "T" => Entry.key (send (trivialQ (Program a)))
@@ -29,37 +28,41 @@ def demand (n x : U) : Entry a := ⟨n,sub (dot x (B).tl) (B).hd⟩
 def succKey (n x : U) := tuple (mark n) x
 def atZero (x : U) : Entry a := ⟨origin a,x⟩
 
-/-- The two facts in the totality clause abbreviate fixed programs
-for the chosen presentation. Every varying argument is a program.
-An entry stands for two variables, its key is their pointwise pair. -/
-inductive Infer : U → U → Prop where
-  | refl (p : Entry a) : p.Good → Infer p.key p.key
-  | trans {x y z} : Infer x y → Infer y z → Infer x z
-  | pull {p q : Entry a} : p.Good → q.Good → Infer p.key q.key → ∀ x,
-      Infer (p.pull x).key (q.pull x).key
-  | left {p q v : Entry a} : p.Good → q.Good → Conj p q v → Infer v.key p.key
-  | right {p q v : Entry a} : p.Good → q.Good → Conj p q v → Infer v.key q.key
+inductive Initial : U → U → Prop where
+  | total : Initial (send (Sequent.step G (code a a.prev))).key
+      (send (bound G (Sequent.test (B).i))).key
+
+/-- Fifteen rules together with the specified initial facts. Each
+entry abbreviates two variables, its key is their pointwise pair. -/
+inductive Closure (facts : U → U → Prop) : U → U → Prop where
+  | refl (p : Entry a) : p.Good → Closure facts p.key p.key
+  | trans {x y z} : Closure facts x y → Closure facts y z → Closure facts x z
+  | pull {p q : Entry a} : p.Good → q.Good → Closure facts p.key q.key → ∀ x,
+      Closure facts (p.pull x).key (q.pull x).key
+  | left {p q v : Entry a} : p.Good → q.Good → Conj p q v → Closure facts v.key p.key
+  | right {p q v : Entry a} : p.Good → q.Good → Conj p q v → Closure facts v.key q.key
   | pair {p q t v : Entry a} : p.Good → q.Good → t.Good → Conj q t v →
-      Infer p.key q.key → Infer p.key t.key → Infer p.key v.key
+      Closure facts p.key q.key → Closure facts p.key t.key → Closure facts p.key v.key
   | intro {p v : Entry a} {n x} : p.Good → Level n → Conj (p.pull (B).tl) (demand n x) v →
-      Infer v.key F → Infer p.key (succKey n x)
+      Closure facts v.key F → Closure facts p.key (succKey n x)
   | elim {p v : Entry a} {n x} : p.Good → Level n → Conj (p.pull (B).tl) (demand n x) v →
-      Infer p.key (succKey n x) → Infer v.key F
-  | equation (x : U) : Infer (atZero x).neg.neg.key (atZero x).key
-  | identity {p : Entry a} : p.Good → ∀ x, Infer p.key (send (Cell.eq x x)).key
+      Closure facts p.key (succKey n x) → Closure facts v.key F
+  | equation (x : U) : Closure facts (atZero x).neg.neg.key (atZero x).key
+  | identity {p : Entry a} : p.Good → ∀ x, Closure facts p.key (send (Cell.eq x x)).key
   | replace {p v : Entry a} : p.Good →
       Conj (send (Cell.eq (Sequent.fst U) (Sequent.snd U))) (p.pull (keep (Sequent.snd U))) v →
-      Infer v.key (p.pull (keep (Sequent.fst U))).key
-  | seed : Infer T ((D).pull (B).zeroT).key
-  | next : Infer (D).key ((D).pull (B).inr).key
+      Closure facts v.key (p.pull (keep (Sequent.fst U))).key
+  | seed : Closure facts T ((D).pull (B).zeroT).key
+  | next : Closure facts (D).key ((D).pull (B).inr).key
   | cases {p q v w : Entry a} : p.Good → q.Good →
       Conj ((D).pull (B).hd) (p.pull (B).tl) v → Bound D q w →
-      Infer p.key (q.pull (Sequent.start U)).key →
-      Infer v.key (q.pull (advance U)).key → Infer p.key w.key
-  | total : Infer (send (Sequent.step G (code a a.prev))).key
-      (send (bound G (Sequent.test (B).i))).key
+      Closure facts p.key (q.pull (Sequent.start U)).key →
+      Closure facts v.key (q.pull (advance U)).key → Closure facts p.key w.key
+  | given {x y} : facts x y → Closure facts x y
   | collect {q p v : Entry a} : q.Good → p.Good → Agree D q v →
-      Infer (v.pull (repack U)).key (p.pull (B).tl).key → Infer T p.key
+      Closure facts (v.pull (repack U)).key (p.pull (B).tl).key → Closure facts T p.key
+
+abbrev Infer : U → U → Prop := Closure Initial
 
 def Entails (p q : Q) := Infer (send p).key (send q).key
 

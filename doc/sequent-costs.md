@@ -77,6 +77,50 @@ to even levels in some operations. The counts cover these particular
 proofs. They omit rule execution, interpretation of the program
 equations, and costs of unrelated enumerated classes.
 
+## Totality in two equations
+
+[Compact totality](compact-totality.md) saves more space here than
+changing the guard. The two ranks are those of the hypothesis and
+conclusion. The last column counts the cost of adding both compact
+keys to the keys already in that row.
+
+| Totality fact | Ranks | Expanded applications | Distinct | Extra |
+| --- | --- | ---: | ---: | ---: |
+| Compact | 0, 0 | 8,467 | 133 | 0 |
+| Witness | 7, 7 | 49,421 | 323 | 16 |
+| Direct | 6, 5 | 51,581 | 321 | 16 |
+| Fold | 6, 4 | 74,905 | 342 | 16 |
+| Fixed | 6, 4 | 69,333 | 302 | 16 |
+
+A proof that uses the two conversions to recover the expanded fact
+must still pay for those large keys. Savings depend on other proofs
+staying in the compact representation.
+
+## One use of comprehension
+
+Much of the agreement condition already occurs inside the translated
+comprehension goal. For each row take the body query and the whole
+comprehension query as the two variables of the collection rule. Count
+the two conclusion keys, then the additional subterms in the two
+premise keys, then those in the supporting rank facts. Agreement uses
+four conjunctions, one in each direction of implication, one to take
+both directions together and one to guard the quantifier. The support
+calculation includes all four alignment paths with sharing.
+
+| Body | Guard | Goal | Premise extra | Rank extra | Total |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Reflexivity | Witness | 479 | 27 | 17 | 523 |
+| Reflexivity | Direct | 461 | 27 | 13 | 501 |
+| Reflexivity | Fold | 522 | 27 | 14 | 563 |
+| Reflexivity | Fixed | 483 | 27 | 14 | 524 |
+| Quantified | Witness | 601 | 29 | 40 | 670 |
+| Quantified | Direct | 601 | 29 | 42 | 672 |
+| Quantified | Fold | 656 | 29 | 34 | 719 |
+| Quantified | Fixed | 617 | 29 | 34 | 680 |
+
+The numbers cover one rule instance. They omit the proof of its
+premise and any equations used to match these keys to other facts.
+
 ## Reproduction
 
 The [script](../scripts/sequent_costs.lean) assigns an identifier to
@@ -85,6 +129,6 @@ three primitive combinators. It uses the verified output functions
 for each guard. The support list is a separate accounting calculation.
 
 ```sh
-lake build Hstar.Oracle.SequentSpelling Hstar.Oracle.GuardComparison
+lake build Hstar.Oracle.BoardZeros
 lake env lean --run scripts/sequent_costs.lean
 ```
