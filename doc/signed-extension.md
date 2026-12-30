@@ -24,6 +24,7 @@ operator, and `≤` for observation order.
 | `valid p` | `p` is formed and true at every environment |
 | `strict x` | `x BOT = BOT` |
 | `closure x` | `V x = x` |
+| `unique x` | The least fixed point of `x` is its only fixed point |
 
 Each unary tag has a positive and a negative reading. A negative fact
 asserts the complement of the interpretation. An absent fact supplies
@@ -59,3 +60,24 @@ assumption enters the argument.
 lake build Hstar.Oracle.WorkExtension Hstar.Oracle.WorkSpelling
 lake env leanchecker Hstar.Oracle.WorkFacts Hstar.Oracle.WorkExtension
 ```
+
+## Selecting clauses
+
+[WorkMenu](../Hstar/Oracle/WorkMenu.lean) pairs each rule list with
+its soundness proof in a `Block`. Use `take` and `drop` to select
+individual rows. [WorkPortfolio](../Hstar/Oracle/WorkPortfolio.lean)
+defines `design base options`. Its theorem `guarantee` supplies both
+directions at the top of this page for **any list** of such blocks
+and each of the following choices of `Foundation`.
+
+| Choice | Change from the reference |
+| --- | --- |
+| `reference` | None |
+| `named` | [Replace selected keys by applications](named-keys.md) |
+| `cancellation` | [Factor the separation rule](strict-cancellation.md) |
+| `direct` | [Use sixteen clauses and separate formation](direct-formation.md) |
+| `internal` | As for `direct`, omitting equality export |
+
+The guarantee is a lower bound and intended-model soundness.
+Extensions can enable new consequences. Admissibility in the reference
+deduction system is proved [separately](admissible-bridges.md) where known.

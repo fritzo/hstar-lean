@@ -782,6 +782,7 @@ import Hstar.Oracle.WorkMaskRules
 import Hstar.Oracle.WorkNames
 import Hstar.Oracle.WorkNegative
 import Hstar.Oracle.WorkOrbit
+import Hstar.Oracle.WorkPortfolio
 import Hstar.Oracle.WorkProductUnique
 import Hstar.Oracle.WorkRealize
 import Hstar.Oracle.WorkRename
@@ -38702,6 +38703,30 @@ info: 'Hstar.Observation.Completion.Reflection.Work.orbit_admissible' depends on
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.orbit_admissible
+
+/-! ## Hstar.Oracle.WorkPortfolio -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.guarantee : ∀
+  (base : Hstar.Observation.Completion.Reflection.Work.Foundation)
+  (options : List Hstar.Observation.Completion.Reflection.Work.Block) {Γ : Hstar.Power.Ctx}
+  (q : Hstar.Power.Source.Formula Γ),
+  (∀ (a : Hstar.Power.Source.Proof [] q),
+      Hstar.Observation.Completion.Reflection.Work.Proves
+        (Hstar.Observation.Completion.Reflection.Work.design base options).rules
+        (Hstar.Observation.Completion.Reflection.Work.target q)) ∧
+    (Hstar.Observation.Completion.Reflection.Work.Proves
+        (Hstar.Observation.Completion.Reflection.Work.design base options).rules
+        (Hstar.Observation.Completion.Reflection.Work.target q) →
+      ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.guarantee
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.guarantee' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.guarantee
 
 /-! ## Hstar.Oracle.WorkProductUnique -/
 
