@@ -242,6 +242,10 @@ import Hstar.Oracle.FlatValidity
 import Hstar.Oracle.FlatWitness
 import Hstar.Oracle.FoldBasis
 import Hstar.Oracle.FoldModel
+import Hstar.Oracle.FoldPairDeletion
+import Hstar.Oracle.FoldPairModel
+import Hstar.Oracle.FoldPairRules
+import Hstar.Oracle.FoldPairTransfer
 import Hstar.Oracle.ForallExists
 import Hstar.Oracle.FormalAction
 import Hstar.Oracle.FormalInstances
@@ -12602,6 +12606,250 @@ info: 'Hstar.Observation.Completion.Shallow.Basis.FoldRules.sound' depends on ax
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Shallow.Basis.FoldRules.sound
+
+/-! ## Hstar.Oracle.FoldPairDeletion -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.FoldPair.deletion : ∀ (b : Bool),
+  Hstar.Observation.Completion.Reflection.FoldPair.vanish b =
+      Hstar.Observation.Completion.Reflection.Flat.Leibniz.extend
+        (Hstar.Observation.Completion.Reflection.FoldPair.core b
+            Hstar.Observation.Completion.Reflection.Flat.Annihilator.collectRule ++
+          [Hstar.Observation.Completion.Reflection.Flat.Double.separation]) ∧
+    Hstar.Observation.Completion.Reflection.FoldPair.without b =
+        Hstar.Observation.Completion.Reflection.Flat.Leibniz.extend
+          (Hstar.Observation.Completion.Reflection.FoldPair.core b
+            Hstar.Observation.Completion.Reflection.Flat.Annihilator.collectRule) ∧
+      Hstar.Observation.Completion.Reflection.Mixed.Derives (Hstar.Observation.Completion.Reflection.FoldPair.vanish b)
+          Hstar.Observation.Completion.Reflection.Twin.goal ∧
+        ¬Hstar.Observation.Completion.Reflection.Mixed.Derives
+            (Hstar.Observation.Completion.Reflection.FoldPair.without b)
+            Hstar.Observation.Completion.Reflection.Twin.goal
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FoldPair.deletion
+/--
+info: 'Hstar.Observation.Completion.Reflection.FoldPair.deletion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FoldPair.deletion
+
+/-! ## Hstar.Oracle.FoldPairModel -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FoldPair.localJoin_arithmetic : ∀ {Γ : Hstar.Power.Ctx} (b : Bool)
+  (p : Hstar.Power.Source.Formula Γ),
+  have goal :=
+    Hstar.Observation.Completion.Reflection.Mixed.Derives (Hstar.Observation.Completion.Reflection.FoldPair.localJoin b)
+      (Hstar.Observation.Completion.Reflection.Mixed.Fact.holds
+        (Hstar.Observation.Completion.Reflection.Flat.Spell.target
+          Hstar.Observation.Completion.Reflection.Loop.Ground.scott Hstar.Term.j p.encode));
+  (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+    (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FoldPair.localJoin_arithmetic
+/--
+info: 'Hstar.Observation.Completion.Reflection.FoldPair.localJoin_arithmetic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FoldPair.localJoin_arithmetic
+/--
+info: @Hstar.Observation.Completion.Reflection.FoldPair.localJoin_sound : ∀ {b : Bool}
+  {p : Hstar.Observation.Completion.Reflection.Mixed.Fact},
+  Hstar.Observation.Completion.Reflection.Mixed.Derives (Hstar.Observation.Completion.Reflection.FoldPair.localJoin b)
+      p →
+    Hstar.Observation.Completion.Reflection.Mixed.TrueIn Hstar.Observation.Completion.Reflection.Flat.Exchange.meaning p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FoldPair.localJoin_sound
+/--
+info: 'Hstar.Observation.Completion.Reflection.FoldPair.localJoin_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FoldPair.localJoin_sound
+/--
+info: @Hstar.Observation.Completion.Reflection.FoldPair.vanish_arithmetic : ∀ {Γ : Hstar.Power.Ctx} (b : Bool)
+  (p : Hstar.Power.Source.Formula Γ),
+  have goal :=
+    Hstar.Observation.Completion.Reflection.Mixed.Derives (Hstar.Observation.Completion.Reflection.FoldPair.vanish b)
+      (Hstar.Observation.Completion.Reflection.Mixed.Fact.holds
+        (Hstar.Observation.Completion.Reflection.Flat.Annihilator.Literal.target
+          Hstar.Observation.Completion.Reflection.Delta.alphabet p.encode));
+  (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+    (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FoldPair.vanish_arithmetic
+/--
+info: 'Hstar.Observation.Completion.Reflection.FoldPair.vanish_arithmetic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FoldPair.vanish_arithmetic
+/--
+info: @Hstar.Observation.Completion.Reflection.FoldPair.vanish_sound : ∀ {b : Bool}
+  {p : Hstar.Observation.Completion.Reflection.Mixed.Fact},
+  Hstar.Observation.Completion.Reflection.Mixed.Derives (Hstar.Observation.Completion.Reflection.FoldPair.vanish b) p →
+    Hstar.Observation.Completion.Reflection.Mixed.TrueIn Hstar.Observation.Completion.Reflection.Flat.Exchange.meaning p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FoldPair.vanish_sound
+/--
+info: 'Hstar.Observation.Completion.Reflection.FoldPair.vanish_sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FoldPair.vanish_sound
+
+/-! ## Hstar.Oracle.FoldPairRules -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FoldPair.backward : ∀
+  {h : Unit → Hstar.Observation.Completion.Reflection.Delta.Program → Prop} {b : Bool},
+  Hstar.Observation.Completion.Reflection.UnaryHorn.Closed Hstar.Observation.Completion.Reflection.Single.rules h →
+    (b = false → Hstar.Observation.Completion.Reflection.FoldPair.unpair h) →
+      Hstar.Observation.Completion.Reflection.UnaryHorn.Closed
+        (Hstar.Observation.Completion.Reflection.FoldPair.rules b) h
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FoldPair.backward
+/--
+info: 'Hstar.Observation.Completion.Reflection.FoldPair.backward' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FoldPair.backward
+/--
+info: @Hstar.Observation.Completion.Reflection.FoldPair.forward : ∀
+  {h : Unit → Hstar.Observation.Completion.Reflection.Delta.Program → Prop} {b : Bool},
+  Hstar.Observation.Completion.Reflection.UnaryHorn.Closed (Hstar.Observation.Completion.Reflection.FoldPair.rules b)
+      h →
+    Hstar.Observation.Completion.Reflection.UnaryHorn.Closed Hstar.Observation.Completion.Reflection.Single.rules h
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FoldPair.forward
+/--
+info: 'Hstar.Observation.Completion.Reflection.FoldPair.forward' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FoldPair.forward
+
+/-! ## Hstar.Oracle.FoldPairTransfer -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.FoldPair.exact : ∀ (s : List Hstar.Observation.Completion.Reflection.Mixed.Rule)
+  (p : Hstar.Observation.Completion.Reflection.Mixed.Fact),
+  Hstar.Observation.Completion.Reflection.Mixed.Derives
+      (Hstar.Observation.Completion.Reflection.Mixed.present
+        (Hstar.Observation.Completion.Reflection.FoldPair.rules true) s)
+      p ↔
+    Hstar.Observation.Completion.Reflection.Mixed.Derives
+      (Hstar.Observation.Completion.Reflection.Mixed.present Hstar.Observation.Completion.Reflection.Single.rules s) p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FoldPair.exact
+/--
+info: 'Hstar.Observation.Completion.Reflection.FoldPair.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FoldPair.exact
+/--
+info: @Hstar.Observation.Completion.Reflection.FoldPair.local_of_algebra : ∀ {D : Type u_1}
+  [inst : Hstar.CombinatoryAlgebra D] (project : Bool) {lo hi : D},
+  Hstar.Observation.Completion.Reflection.Audit.Calculation.Endpoints D lo hi →
+    Hstar.Observation.Completion.Reflection.Audit.Calculation.Exchange D →
+      Hstar.Observation.Completion.Reflection.Audit.Calculation.Rearranges D →
+        (∀ (x : D),
+            Hstar.Algebra.app
+                (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Audit.Short.blue)
+                  (Hstar.Algebra.denote Hstar.Term.identity))
+                x =
+              x) →
+          ∀ (h : D → Prop),
+            Hstar.Observation.Completion.Reflection.Mixed.Algebraic.closed h
+                (List.map Hstar.Observation.Completion.Reflection.Mixed.plain
+                  (Hstar.Observation.Completion.Reflection.FoldPair.core project
+                    Hstar.Observation.Completion.Reflection.Flat.LocalJoin.collectRule)) →
+              ∀ {Γ : Hstar.Power.Ctx} {q : Hstar.Power.Source.Formula Γ} (i : Hstar.Power.Source.Proof [] q),
+                h
+                  (Hstar.Algebra.denote
+                    (Hstar.Observation.Completion.Reflection.Flat.Spell.target
+                      Hstar.Observation.Completion.Reflection.Loop.Ground.scott Hstar.Term.j q.encode))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FoldPair.local_of_algebra
+/--
+info: 'Hstar.Observation.Completion.Reflection.FoldPair.local_of_algebra' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FoldPair.local_of_algebra
+/--
+info: Hstar.Observation.Completion.Reflection.FoldPair.shape : ∀ (b : Bool),
+  (Hstar.Observation.Completion.Reflection.FoldPair.core b
+            Hstar.Observation.Completion.Reflection.Flat.LocalJoin.collectRule).all
+        Hstar.Observation.Completion.Reflection.FoldPair.small =
+      true ∧
+    (Hstar.Observation.Completion.Reflection.FoldPair.core b
+            Hstar.Observation.Completion.Reflection.Flat.LocalJoin.collectRule).length =
+        11 ∧
+      (Hstar.Observation.Completion.Reflection.Flat.Double.separation ::
+                Hstar.Observation.Completion.Reflection.FoldPair.core b
+                  Hstar.Observation.Completion.Reflection.Flat.Annihilator.collectRule).all
+            Hstar.Observation.Completion.Reflection.FoldPair.small =
+          true ∧
+        (Hstar.Observation.Completion.Reflection.Flat.Double.separation ::
+              Hstar.Observation.Completion.Reflection.FoldPair.core b
+                Hstar.Observation.Completion.Reflection.Flat.Annihilator.collectRule).length =
+          12
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FoldPair.shape
+/--
+info: 'Hstar.Observation.Completion.Reflection.FoldPair.shape' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FoldPair.shape
+/--
+info: @Hstar.Observation.Completion.Reflection.FoldPair.vanish_of_algebra : ∀ {D : Type u_1}
+  [inst : Hstar.CombinatoryAlgebra D] (project : Bool) {lo hi : D},
+  Hstar.Observation.Completion.Reflection.Audit.Calculation.Endpoints D lo hi →
+    Hstar.Observation.Completion.Reflection.Audit.Calculation.Exchange D →
+      Hstar.Observation.Completion.Reflection.Audit.Calculation.Rearranges D →
+        (∀ (x : D),
+            Hstar.Algebra.app
+                (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Audit.Short.blue)
+                  (Hstar.Algebra.denote Hstar.Term.identity))
+                x =
+              x) →
+          ∀ (h : D → Prop),
+            Hstar.Observation.Completion.Reflection.Mixed.Algebraic.closed h
+                (List.map Hstar.Observation.Completion.Reflection.Mixed.plain
+                  (Hstar.Observation.Completion.Reflection.Flat.Double.separation ::
+                    Hstar.Observation.Completion.Reflection.FoldPair.core project
+                      Hstar.Observation.Completion.Reflection.Flat.Annihilator.collectRule)) →
+              ∀ {Γ : Hstar.Power.Ctx} {q : Hstar.Power.Source.Formula Γ} (i : Hstar.Power.Source.Proof [] q),
+                h
+                  (Hstar.Algebra.denote
+                    (Hstar.Observation.Completion.Reflection.Flat.Annihilator.Literal.target
+                      Hstar.Observation.Completion.Reflection.Delta.alphabet q.encode))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FoldPair.vanish_of_algebra
+/--
+info: 'Hstar.Observation.Completion.Reflection.FoldPair.vanish_of_algebra' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FoldPair.vanish_of_algebra
 
 /-! ## Hstar.Oracle.ForallExists -/
 
