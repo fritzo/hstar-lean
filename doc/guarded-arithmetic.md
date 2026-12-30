@@ -83,3 +83,26 @@ example](../Hstar/Oracle/OrbitStages.lean) satisfies both equations.
 For its very same constructor no decoder can satisfy the former global
 law. This strictly enlarges the class of presentations. It says nothing
 about an increase in consistency strength.
+
+## Finite conversions and meaning
+
+The [finite instance](../Hstar/Oracle/LocalSyntax.lean) separates the
+constructor used as data from the two tags used in case analysis.
+It reuses the earlier finite quotient instantiated with the tags
+`K` and `R` and identity decoder. Consequently its global equations
+about the right injection concern only `R`. The data frame changes
+the seed, successor and two arithmetic abbreviations.
+
+[Equation](../Hstar/Oracle/LocalEquations.lean) adds four conversions.
+One is seed decoding at a constant argument. The remaining three
+calculate application of a constant program, application of a right
+injection and a single unfolding of the parameterized fold. Their
+proofs use no equation at a successor. Further sound equations may be
+supplied by the ambient theory. The power set instance supplies none.
+
+[LocalData.model](../Hstar/Oracle/LocalModel.lean) interprets the rules
+in the completion. [LocalData.exact_output](../Hstar/Oracle/LocalAdequacy.lean)
+gives an equivalence for **every** source formula under matching
+assignments. The representation of arbitrary subsets by completed
+programs is used at the set quantifier. Finite syntax for the formula
+does not require a finite name for each possible argument.
