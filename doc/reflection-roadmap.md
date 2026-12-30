@@ -44,6 +44,12 @@ deserves a separate policy. Even commuting normalized factors can fail
 there for arbitrary projections. The [counterexample](projection-algebra.md#a-boundary-at-binary-join)
 is a reason to distinguish general retracts from zero-set projections.
 
+[Unique fixed points](unique-fixed-points.md) give a unary spelling of
+the totality premise. It is equivalent to `UniqueFix D` together with
+`D BOT = P BOT`, where `D = D(P,P,f)`. The same unary fact gives
+fixed point fusion. On a presented datatype one particular scan
+certifies uniqueness for every guarded recursion body.
+
 For [presented datatypes](data-projections.md), the additional tests can
 be shared. One example is the [membership scan](insertion-sets.md).
 For two rule graphs, a *single* comparison checks inductive closure on
@@ -69,10 +75,33 @@ only for least solutions of comparisons between two graph programs.
 
 ## Next comparisons
 
-First compare the fixed-node experiment with closure under creation
-of application nodes among existing classes. Start with small
-carriers and report the occupied application slots alongside the
-class count. Recompute congruence when new nodes imply equalities.
+Two questions now have concrete tests. On the proof side, try replacing
+the decoder equation on every program by its restriction to generated
+data. The [finite power set stages](program-sets.md#arithmetic-from-the-stages)
+have a finite decoder on their carrier and provably admit no global
+decoder for this successor program. The existing fold, addition
+and multiplication work on the carrier. The remaining test is to
+replace global conversions in proofs by guarded comparisons.
+
+More precisely, let `z` be the seed, `s` the successor, `k` the decoder,
+`K a b = a` and `R a b c = c a`. Let `G` be the
+[order guard](../Hstar/Oracle/SelectorGuard.lean) for the orbit of
+`z` under `s`. Try the following two equations as premises.
+
+```text
+k z = K
+G (k ∘ s) = G R
+```
+
+Guard equality compares the programs at every generated input.
+In particular, a change of representative underneath the guard
+needs justification whenever a higher-order callback can inspect
+inputs outside that orbit. Audit those callbacks first.
+
+On the search side use full saturation over the available classes.
+Report occupied application slots alongside the class count.
+Recompute congruence when new nodes imply equalities. The earlier
+fixed-node results above do not measure this workload.
 
 Measure how far unary theoremhood and order suffice on independent
 program distributions. The [first experiments](unary-reflection.md#finite-experiments)

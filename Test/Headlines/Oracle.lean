@@ -348,6 +348,9 @@ import Hstar.Oracle.ShallowLogic
 import Hstar.Oracle.Sharp
 import Hstar.Oracle.SignedFolds
 import Hstar.Oracle.Sketch
+import Hstar.Oracle.StageArithmetic
+import Hstar.Oracle.StageData
+import Hstar.Oracle.StageDecoder
 import Hstar.Oracle.StreamAnalytic
 import Hstar.Oracle.StreamComparison
 import Hstar.Oracle.StreamMaps
@@ -19678,6 +19681,188 @@ info: 'Hstar.Observation.Completion.sketch_read' depends on axioms: [propext, Cl
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.sketch_read
+
+/-! ## Hstar.Oracle.StageArithmetic -/
+
+/--
+info: @Hstar.Observation.Completion.Insertion.iterateData_at : ∀ {T : Hstar.Observation.Completion.DataPrograms ℕ}
+  {s : Hstar.Observation.Completion},
+  (∀ (n : ℕ), s.app (T.point n) = T.point (n + 1)) →
+    ∀ (f g x : Hstar.Observation.Completion) (n : ℕ),
+      ((Hstar.Observation.Completion.Shallow.Basis.concrete.foldWith
+                  (Hstar.Observation.Completion.Insertion.iterateData T s) f g).app
+              x).app
+          (T.point n) =
+        Nat.rec (f.app x) (fun x_1 a => (g.app a).app x) n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.iterateData_at
+/--
+info: 'Hstar.Observation.Completion.Insertion.iterateData_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.iterateData_at
+/--
+info: @Hstar.Observation.Completion.Insertion.stage_arithmetic : ∀ {α : Type}
+  (A : Hstar.Observation.Completion.DataPrograms α) (i : α) (m n : ℕ),
+  have T := Hstar.Observation.Completion.Insertion.stages A i;
+  have s := Hstar.Observation.Completion.Insertion.powerObject A;
+  ((Hstar.Observation.Completion.Insertion.plus T s).app (T.point m)).app (T.point n) = T.point (m + n) ∧
+    ((Hstar.Observation.Completion.Insertion.times T s).app (T.point m)).app (T.point n) = T.point (m * n)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.stage_arithmetic
+/--
+info: 'Hstar.Observation.Completion.Insertion.stage_arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.stage_arithmetic
+/--
+info: @Hstar.Observation.Completion.Insertion.value_arithmetic : ∀ {T : Hstar.Observation.Completion.DataPrograms ℕ}
+  {s : Hstar.Observation.Completion} {d : Hstar.Observation.Completion.DataTerms} {z u : Hstar.Term},
+  d.Spells T →
+    Hstar.Observation.Completion.DataTerms.value z = T.point 0 →
+      Hstar.Observation.Completion.DataTerms.value u = s →
+        Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Insertion.plusTerm d z u) =
+            Hstar.Observation.Completion.Insertion.plus T s ∧
+          Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Insertion.timesTerm d z u) =
+            Hstar.Observation.Completion.Insertion.times T s
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.value_arithmetic
+/--
+info: 'Hstar.Observation.Completion.Insertion.value_arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.value_arithmetic
+
+/-! ## Hstar.Oracle.StageData -/
+
+/--
+info: @Hstar.Observation.Completion.Insertion.spells_stages : ∀ {α : Type} (A : Hstar.Observation.Completion.DataPrograms α)
+  (i : α) {d : Hstar.Observation.Completion.DataTerms} {z : Hstar.Term},
+  d.Spells A →
+    Hstar.Observation.Completion.DataTerms.value z = A.point i →
+      (Hstar.Observation.Completion.Insertion.stageTerms d z).Spells (Hstar.Observation.Completion.Insertion.stages A i)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.spells_stages
+/--
+info: 'Hstar.Observation.Completion.Insertion.spells_stages' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.spells_stages
+/--
+info: @Hstar.Observation.Completion.Insertion.stage_body : ∀ {α : Type} (A : Hstar.Observation.Completion.DataPrograms α)
+  (i : α) (f : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.DataEnum.body
+      (Hstar.Observation.Completion.Generation.orbit (Hstar.Observation.Completion.Insertion.start A i)
+        (Hstar.Observation.Completion.Insertion.powerObject A))
+      Hstar.Observation.Completion.Insertion.member f).Seeded
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.stage_body
+/--
+info: 'Hstar.Observation.Completion.Insertion.stage_body' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.stage_body
+/--
+info: @Hstar.Observation.Completion.Insertion.stage_member : ∀ {α : Type} (A : Hstar.Observation.Completion.DataPrograms α)
+  (i : α) (m n : ℕ),
+  Hstar.Observation.Completion.Insertion.stage A i m ∈
+      Hstar.Observation.Completion.Insertion.members (Hstar.Observation.Completion.Insertion.stage A i n) ↔
+    m < n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.stage_member
+/--
+info: 'Hstar.Observation.Completion.Insertion.stage_member' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.stage_member
+/--
+info: @Hstar.Observation.Completion.Insertion.stage_order : ∀ {α : Type} (A : Hstar.Observation.Completion.DataPrograms α)
+  (i : α) (m n : ℕ),
+  Hstar.Observation.Completion.Insertion.Signals
+    ((Hstar.Observation.Completion.Insertion.member.app
+          ((Hstar.Observation.Completion.Insertion.stages A i).point n)).app
+      ((Hstar.Observation.Completion.Insertion.stages A i).point m))
+    (m < n)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.stage_order
+/--
+info: 'Hstar.Observation.Completion.Insertion.stage_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.stage_order
+
+/-! ## Hstar.Oracle.StageDecoder -/
+
+/--
+info: @Hstar.Observation.Completion.Insertion.no_global_split : ∀ {s k z : Hstar.Observation.Completion},
+  s.app (Hstar.Observation.Completion.embed TOP) = Hstar.Observation.Completion.embed TOP →
+    ¬Hstar.Observation.Completion.Shallow.Splits z s k
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.no_global_split
+/--
+info: 'Hstar.Observation.Completion.Insertion.no_global_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.no_global_split
+/--
+info: @Hstar.Observation.Completion.Insertion.no_power_split : ∀ {α : Type} (A : Hstar.Observation.Completion.DataPrograms α)
+  (i : α) (k : Hstar.Observation.Completion),
+  ¬Hstar.Observation.Completion.Shallow.Splits (Hstar.Observation.Completion.Insertion.start A i)
+      (Hstar.Observation.Completion.Insertion.powerObject A) k
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.no_power_split
+/--
+info: 'Hstar.Observation.Completion.Insertion.no_power_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.no_power_split
+/--
+info: @Hstar.Observation.Completion.Insertion.stage_decoder : ∀ {α : Type} (A : Hstar.Observation.Completion.DataPrograms α)
+  (i : α),
+  have k :=
+    Hstar.Observation.Completion.Insertion.decode (Hstar.Observation.Completion.Insertion.stages A i)
+      (Hstar.Observation.Completion.Insertion.powerObject A);
+  k.app (Hstar.Observation.Completion.Insertion.start A i) =
+      Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k) ∧
+    ∀ (n : ℕ),
+      k.app
+          ((Hstar.Observation.Completion.Insertion.powerObject A).app
+            ((Hstar.Observation.Completion.Insertion.stages A i).point n)) =
+        (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.inr)).app
+          ((Hstar.Observation.Completion.Insertion.stages A i).point n)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.stage_decoder
+/--
+info: 'Hstar.Observation.Completion.Insertion.stage_decoder' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.stage_decoder
+/--
+info: @Hstar.Observation.Completion.Insertion.value_decode : ∀ {T : Hstar.Observation.Completion.DataPrograms ℕ}
+  {s : Hstar.Observation.Completion} {d : Hstar.Observation.Completion.DataTerms} {z u : Hstar.Term},
+  d.Spells T →
+    Hstar.Observation.Completion.DataTerms.value z = T.point 0 →
+      Hstar.Observation.Completion.DataTerms.value u = s →
+        Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Insertion.decodeTerm d z u) =
+          Hstar.Observation.Completion.Insertion.decode T s
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Insertion.value_decode
+/--
+info: 'Hstar.Observation.Completion.Insertion.value_decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Insertion.value_decode
 
 /-! ## Hstar.Oracle.StreamAnalytic -/
 

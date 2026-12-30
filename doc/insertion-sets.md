@@ -6,6 +6,10 @@ by bisimulation gives hereditarily finite sets. The resulting model
 supports even power set, with all sets in the model finite.
 Lean names below are relative to `Hstar.Observation.Completion.Insertion`.
 
+The [program construction](program-sets.md) now realizes this quotient
+inside the completion, with finite terms for extensional equality,
+membership, enumeration and power set.
+
 ## Programs
 
 Interpret a leaf as empty and a fork as inserting the left child into

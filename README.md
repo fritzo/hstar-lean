@@ -56,7 +56,7 @@ choices and are already closures; their disambiguated counterparts (`UNIT`,
 
 ## Continuing research
 
-Beyond the paper, checked Lean 4 results are organized into seven areas
+Beyond the paper, checked Lean 4 results are organized into eight areas
 (see [doc/landscape.md](doc/landscape.md) for a reading map,
 [doc/todo.md](doc/todo.md) for open problems, and
 `python3 scripts/module_index.py` for the full module index):
@@ -87,6 +87,10 @@ Beyond the paper, checked Lean 4 results are organized into seven areas
   [Compact totality](doc/compact-totality.md) expresses the induction
   principle by two equations. The [space comparison](doc/sequent-costs.md)
   counts shared application subterms.
+- **[Unique fixed points](doc/unique-fixed-points.md)** characterize
+  well-founded recursion on presented datatypes. For
+  [hereditarily finite sets](doc/program-sets.md), the tree quotient
+  and iterated power sets yield the same callback enumerator.
 - **Extensional E-graphs and proof complexity:** persistent atlases and
   two-layer distillation ([extensional-atlas.md](doc/extensional-atlas.md)),
   Horn saturation storage bounds
