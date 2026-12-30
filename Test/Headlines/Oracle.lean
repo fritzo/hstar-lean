@@ -145,6 +145,15 @@ import Hstar.Oracle.FiniteSemantics
 import Hstar.Oracle.FiniteSequent
 import Hstar.Oracle.FiniteSpine
 import Hstar.Oracle.FirstOrder
+import Hstar.Oracle.FixRespectClause
+import Hstar.Oracle.FixRespectFlat
+import Hstar.Oracle.FixRespectFlatModel
+import Hstar.Oracle.FixRespectGround
+import Hstar.Oracle.FixRespectList
+import Hstar.Oracle.FixRespectModel
+import Hstar.Oracle.FixRespectSource
+import Hstar.Oracle.FixRespectStream
+import Hstar.Oracle.FixRespectTwo
 import Hstar.Oracle.FixedPointTest
 import Hstar.Oracle.FlatForm
 import Hstar.Oracle.FlatMeaning
@@ -8271,6 +8280,293 @@ info: 'Hstar.GuardedExport.Formula.forall_agrees' depends on axioms: [propext, C
 -/
 #guard_msgs in
 #print axioms Hstar.GuardedExport.Formula.forall_agrees
+
+/-! ## Hstar.Oracle.FixRespectClause -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FixRespect.clause_iff : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  (h : Unit → Hstar.Observation.Completion.Reflection.Finite.Program a → Prop) (n : ℕ),
+  (∀ (σ : ℕ → Hstar.Observation.Completion.Reflection.Finite.Program a),
+      (Hstar.Observation.Completion.Reflection.FixRespect.clause n).Step h σ) ↔
+    Hstar.Observation.Completion.Reflection.FixRespect.AtRank
+      (Hstar.Observation.Completion.Reflection.FixRespect.sequent h)
+      (Hstar.Observation.Completion.Reflection.Finite.code a Hstar.Term.leastFixedPoint) n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FixRespect.clause_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.FixRespect.clause_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FixRespect.clause_iff
+
+/-! ## Hstar.Oracle.FixRespectFlat -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FixRespect.erase_reject : ∀ {U : Type}
+  [inst : Hstar.Observation.Completion.Reflection.Sequent.Frame U]
+  (p : Hstar.Observation.Completion.Reflection.Sequent.Cell (Hstar.Observation.Completion.Reflection.Flat.Bare U)),
+  Hstar.Observation.Completion.Reflection.Flat.erase (Hstar.Observation.Completion.Reflection.Sequent.reject p) =
+    (Hstar.Observation.Completion.Reflection.Sequent.basis U).all (Hstar.Observation.Completion.Reflection.Flat.erase p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FixRespect.erase_reject
+/--
+info: 'Hstar.Observation.Completion.Reflection.FixRespect.erase_reject' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FixRespect.erase_reject
+/--
+info: @Hstar.Observation.Completion.Reflection.FixRespect.plain_rule : ∀ {U : Type}
+  [inst : Hstar.Observation.Completion.Reflection.Sequent.Frame U] {r : U → U → Prop} {y : U},
+  Hstar.Observation.Completion.Reflection.FixRespect.Plain (Hstar.Observation.Completion.Reflection.Sequent.basis U) r
+      y →
+    Hstar.Observation.Completion.Reflection.FixRespect.Rule (Hstar.Observation.Completion.Reflection.Flat.entail r) y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FixRespect.plain_rule
+/--
+info: 'Hstar.Observation.Completion.Reflection.FixRespect.plain_rule' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FixRespect.plain_rule
+
+/-! ## Hstar.Oracle.FixRespectFlatModel -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.FixRespect.plain_valid : Hstar.Observation.Completion.Reflection.FixRespect.Plain
+  Hstar.Observation.Completion.Shallow.Basis.concrete Hstar.Observation.Completion.Reflection.Flat.Seq
+  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FixRespect.plain_valid
+/--
+info: 'Hstar.Observation.Completion.Reflection.FixRespect.plain_valid' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FixRespect.plain_valid
+
+/-! ## Hstar.Oracle.FixRespectGround -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FixRespect.arithmetic : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet} {op : Hstar.Term}
+  {d : Hstar.Observation.Completion.Reflection.Loop.Ground.Pairs} {Γ : Hstar.Power.Ctx},
+  a.OrbitValid →
+    Hstar.Observation.Completion.Reflection.Loop.Ground.Decoder a d →
+      Hstar.Observation.Completion.Reflection.Loop.Represents a op →
+        ∀ (p : Hstar.Power.Source.Formula Γ),
+          have goal :=
+            (Hstar.Observation.Completion.Reflection.FixRespect.theory a op d).Derives ()
+              (Hstar.Observation.Completion.Reflection.Loop.target a op p.encode);
+          (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+            (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FixRespect.arithmetic
+/--
+info: 'Hstar.Observation.Completion.Reflection.FixRespect.arithmetic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FixRespect.arithmetic
+/--
+info: @Hstar.Observation.Completion.Reflection.FixRespect.standard_arithmetic : ∀ {Γ : Hstar.Power.Ctx}
+  (p : Hstar.Power.Source.Formula Γ),
+  have goal :=
+    Hstar.Observation.Completion.Reflection.FixRespect.standard.Derives ()
+      (Hstar.Observation.Completion.Reflection.Loop.target Hstar.Observation.Completion.Reflection.Loop.Ground.scott
+        Hstar.Term.j p.encode);
+  (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+    (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FixRespect.standard_arithmetic
+/--
+info: 'Hstar.Observation.Completion.Reflection.FixRespect.standard_arithmetic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FixRespect.standard_arithmetic
+/--
+info: Hstar.Observation.Completion.Reflection.FixRespect.standard_sizes : Hstar.Observation.Completion.Reflection.FixRespect.standard.equalities.length =
+    8 ∧
+  Hstar.Observation.Completion.Reflection.FixRespect.standard.clauses.length = 13
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FixRespect.standard_sizes
+/--
+info: 'Hstar.Observation.Completion.Reflection.FixRespect.standard_sizes' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FixRespect.standard_sizes
+
+/-! ## Hstar.Oracle.FixRespectList -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.FixRespect.bounds : ∀ (observer reader w : Hstar.Term)
+  {c : Hstar.Observation.Completion.Reflection.UnaryHorn.Clause Unit},
+  c ∈ Hstar.Observation.Completion.Reflection.FixRespect.rules observer reader w →
+    c.boundedBy 6 = true ∧ c.equations ≤ 2
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FixRespect.bounds
+/--
+info: 'Hstar.Observation.Completion.Reflection.FixRespect.bounds' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FixRespect.bounds
+/--
+info: Hstar.Observation.Completion.Reflection.FixRespect.profile : ∀ (observer reader w : Hstar.Term),
+  List.Forall₂ Hstar.Observation.Completion.Reflection.UnaryHorn.Clause.profile
+    (Hstar.Observation.Completion.Reflection.FixRespect.rules observer reader w)
+    [(2, 1), (3, 0), (5, 0), (4, 2), (4, 2), (6, 2), (4, 2), (4, 2), (1, 0), (0, 0), (2, 1), (2, 1), (4, 0)]
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FixRespect.profile
+/--
+info: 'Hstar.Observation.Completion.Reflection.FixRespect.profile' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FixRespect.profile
+/--
+info: Hstar.Observation.Completion.Reflection.FixRespect.shared : ∀ (reader w : Hstar.Term)
+  (b : Hstar.Observation.Completion.Reflection.Loop.Base),
+  Hstar.Observation.Completion.Reflection.FixRespect.rules b.observer reader w =
+    List.take 12 (Hstar.Observation.Completion.Reflection.Loop.Direct.rules b reader w) ++
+      [Hstar.Observation.Completion.Reflection.FixRespect.clause 2]
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FixRespect.shared
+/--
+info: 'Hstar.Observation.Completion.Reflection.FixRespect.shared' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FixRespect.shared
+/--
+info: Hstar.Observation.Completion.Reflection.FixRespect.single : ∀ (n : ℕ),
+  (Hstar.Observation.Completion.Reflection.FixRespect.clause n).inputs.length = 1 ∧
+    (Hstar.Observation.Completion.Reflection.FixRespect.clause n).profile (4, 0)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FixRespect.single
+/--
+info: 'Hstar.Observation.Completion.Reflection.FixRespect.single' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FixRespect.single
+
+/-! ## Hstar.Oracle.FixRespectModel -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FixRespect.valid : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet} (h : a.Valid),
+  Hstar.Observation.Completion.Reflection.FixRespect.Rule (Hstar.Observation.Completion.Reflection.Finite.Implies h)
+    (Hstar.Observation.Completion.Reflection.Finite.code a Hstar.Term.leastFixedPoint)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FixRespect.valid
+/--
+info: 'Hstar.Observation.Completion.Reflection.FixRespect.valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FixRespect.valid
+
+/-! ## Hstar.Oracle.FixRespectSource -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FixRespect.source : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet} {op : Hstar.Term} {Γ : Hstar.Power.Ctx},
+  Hstar.Observation.Completion.Reflection.Loop.Reduction a →
+    a.OrbitValid →
+      Hstar.Observation.Completion.Reflection.Loop.Represents a op →
+        ∀ (p : Hstar.Power.Source.Formula Γ),
+          have goal :=
+            Hstar.Observation.Completion.Reflection.FixRespect.Proves a op
+              ((Hstar.Observation.Completion.Reflection.Loop.sorts a op).env Γ)
+              ((Hstar.Observation.Completion.Reflection.Loop.sorts a op).lang.translate p.encode);
+          (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+            (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FixRespect.source
+/--
+info: 'Hstar.Observation.Completion.Reflection.FixRespect.source' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FixRespect.source
+
+/-! ## Hstar.Oracle.FixRespectStream -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FixRespect.invariant : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet},
+  (∀ {x y : Hstar.Term},
+      Hstar.Algebra.denote x = Hstar.Algebra.denote y →
+        Hstar.Observation.Completion.Reflection.Finite.code (Hstar.Observation.Completion.Reflection.LocalData.tags a)
+            x =
+          Hstar.Observation.Completion.Reflection.Finite.code (Hstar.Observation.Completion.Reflection.LocalData.tags a)
+            y) →
+    ∀
+      {r :
+        Hstar.Observation.Completion.Reflection.Sequent.Cell
+            (Hstar.Observation.Completion.Reflection.Finite.Program
+              (Hstar.Observation.Completion.Reflection.LocalData.tags a)) →
+          Hstar.Observation.Completion.Reflection.Sequent.Cell
+              (Hstar.Observation.Completion.Reflection.Finite.Program
+                (Hstar.Observation.Completion.Reflection.LocalData.tags a)) →
+            Prop},
+      Hstar.Observation.Completion.Reflection.Sequent.Logic r →
+        Hstar.Observation.Completion.Reflection.FixRespect.Rule r
+            (Hstar.Observation.Completion.Reflection.Finite.code
+              (Hstar.Observation.Completion.Reflection.LocalData.tags a) Hstar.Term.leastFixedPoint) →
+          Hstar.Observation.Completion.Reflection.Loop.Invariant (Hstar.Observation.Completion.Reflection.Loop.stream a)
+            a r
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FixRespect.invariant
+/--
+info: 'Hstar.Observation.Completion.Reflection.FixRespect.invariant' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FixRespect.invariant
+
+/-! ## Hstar.Oracle.FixRespectTwo -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FixRespect.compileTwo : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet} {op : Hstar.Term}
+  {r :
+    Hstar.Observation.Completion.Reflection.Sequent.Cell (Hstar.Observation.Completion.Reflection.LocalData.Syntax a) →
+      Hstar.Observation.Completion.Reflection.Sequent.Cell
+          (Hstar.Observation.Completion.Reflection.LocalData.Syntax a) →
+        Prop},
+  Hstar.Observation.Completion.Reflection.Loop.Reduction a →
+    Hstar.Observation.Completion.Reflection.Sequent.Logic r →
+      Hstar.Observation.Completion.Reflection.FixRespect.AtRank (fun x y => r x y)
+          (Hstar.Observation.Completion.Reflection.Finite.code
+            (Hstar.Observation.Completion.Reflection.LocalData.tags a) Hstar.Term.leastFixedPoint)
+          2 →
+        Hstar.Observation.Completion.Reflection.Loop.Collects (Hstar.Observation.Completion.Reflection.Loop.stream a) a
+            (Hstar.Observation.Completion.Reflection.Loop.atom op) r →
+          ∀ {Γ : Hstar.Power.Ctx} {p : Hstar.Power.Source.Formula Γ} (u : Hstar.Power.Source.Proof [] p),
+            r ((Hstar.Observation.Completion.Reflection.Loop.sorts a op).env Γ)
+              ((Hstar.Observation.Completion.Reflection.Loop.sorts a op).lang.translate p.encode)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FixRespect.compileTwo
+/--
+info: 'Hstar.Observation.Completion.Reflection.FixRespect.compileTwo' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FixRespect.compileTwo
 
 /-! ## Hstar.Oracle.FixedPointTest -/
 
