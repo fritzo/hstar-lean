@@ -755,6 +755,11 @@ import Hstar.Oracle.WorkCancel
 import Hstar.Oracle.WorkCancelFacts
 import Hstar.Oracle.WorkCancelProof
 import Hstar.Oracle.WorkCancelTransfer
+import Hstar.Oracle.WorkCenterBound
+import Hstar.Oracle.WorkCenterClosure
+import Hstar.Oracle.WorkCenterHead
+import Hstar.Oracle.WorkCenterRead
+import Hstar.Oracle.WorkCenterRules
 import Hstar.Oracle.WorkComponent
 import Hstar.Oracle.WorkDichotomy
 import Hstar.Oracle.WorkExtension
@@ -37428,6 +37433,307 @@ info: 'Hstar.Observation.Completion.Reflection.Work.Cancel.translate' depends on
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.Cancel.translate
+
+/-! ## Hstar.Oracle.WorkCenterBound -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Center.detection : ∀ {p : Hstar.Observation.Completion},
+  p ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+    ∀ (n : ℕ),
+      Hstar.Observation.Completion.MaskStream.atom n ≤
+          (Hstar.Observation.Completion.DataTerms.value
+                Hstar.Observation.Completion.Reflection.Work.Center.canonicalize).app
+            p ↔
+        ¬p ≤ Hstar.Observation.Completion.MaskStream.gap n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Center.detection
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Center.detection' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Center.detection
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Center.disjoint : ∀ {p q : Hstar.Observation.Completion},
+  p ≤ Hstar.Observation.Completion.MaskStream.name Set.univ →
+    q ≤ Hstar.Observation.Completion.MaskStream.name Set.univ →
+      (p.comp q ≤ Hstar.Observation.Completion.MaskStream.floor ↔
+        ((Hstar.Observation.Completion.DataTerms.value
+                    Hstar.Observation.Completion.Reflection.Work.Center.canonicalize).app
+                p).comp
+            ((Hstar.Observation.Completion.DataTerms.value
+                  Hstar.Observation.Completion.Reflection.Work.Center.canonicalize).app
+              q) =
+          Hstar.Observation.Completion.MaskStream.floor)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Center.disjoint
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Center.disjoint' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Center.disjoint
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Center.force : ∀ {p q : Hstar.Observation.Completion},
+  p ⊔ q = Hstar.Observation.Completion.MaskStream.name Set.univ →
+    p.comp q ≤ Hstar.Observation.Completion.MaskStream.floor →
+      (Hstar.Observation.Completion.DataTerms.value
+              Hstar.Observation.Completion.Reflection.Work.Center.canonicalize).app
+          p =
+        Hstar.Observation.Completion.MaskStream.floor ⊔ p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Center.force
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Center.force' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Center.force
+
+/-! ## Hstar.Oracle.WorkCenterClosure -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Center.intro_iff : ∀ {p : Hstar.Observation.Completion},
+  p ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ∧
+      (Hstar.Observation.Completion.DataTerms.value
+              Hstar.Observation.Completion.Reflection.Work.Center.canonicalize).app
+          p =
+        p ↔
+    ∃ q, Hstar.Observation.Completion.MaskStream.Complements p q
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Center.intro_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Center.intro_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Center.intro_iff
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Center.least : (Hstar.Observation.Completion.embed
+        (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app
+    (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Reflection.Work.Center.canonicalize) =
+  Hstar.Observation.Completion.MaskStream.floor
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Center.least
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Center.least' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Center.least
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Center.preserves_join : ∀ {p q : Hstar.Observation.Completion},
+  p ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+    q ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+      (Hstar.Observation.Completion.DataTerms.value
+              Hstar.Observation.Completion.Reflection.Work.Center.canonicalize).app
+          (p ⊔ q) =
+        (Hstar.Observation.Completion.DataTerms.value
+                Hstar.Observation.Completion.Reflection.Work.Center.canonicalize).app
+            p ⊔
+          (Hstar.Observation.Completion.DataTerms.value
+                Hstar.Observation.Completion.Reflection.Work.Center.canonicalize).app
+            q
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Center.preserves_join
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Center.preserves_join' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Center.preserves_join
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Center.preserves_meet : ∀ {p q : Hstar.Observation.Completion},
+  p ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+    q ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+      (Hstar.Observation.Completion.DataTerms.value
+              Hstar.Observation.Completion.Reflection.Work.Center.canonicalize).app
+          (p.comp q) =
+        ((Hstar.Observation.Completion.DataTerms.value
+                  Hstar.Observation.Completion.Reflection.Work.Center.canonicalize).app
+              p).comp
+          ((Hstar.Observation.Completion.DataTerms.value
+                Hstar.Observation.Completion.Reflection.Work.Center.canonicalize).app
+            q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Center.preserves_meet
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Center.preserves_meet' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Center.preserves_meet
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Center.recognizes : ∀ {p : Hstar.Observation.Completion},
+  p ≤ Hstar.Observation.Completion.MaskStream.name Set.univ ∧
+      (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Reflection.Work.Center.hull).app p =
+        p ↔
+    ∃ q, Hstar.Observation.Completion.MaskStream.Complements p q
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Center.recognizes
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Center.recognizes' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Center.recognizes
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Center.short : ∀ {p : Hstar.Observation.Completion},
+  p ≤ Hstar.Observation.Completion.MaskStream.name Set.univ ∧
+      (Hstar.Observation.Completion.DataTerms.value
+              Hstar.Observation.Completion.Reflection.Work.Center.canonicalize).app
+          p ≤
+        p ↔
+    ∃ q, Hstar.Observation.Completion.MaskStream.Complements p q
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Center.short
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Center.short' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Center.short
+
+/-! ## Hstar.Oracle.WorkCenterHead -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Center.access_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Center.access
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Center.access_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Center.access_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Center.access_ok
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Center.read_tail : ∀ {p : Hstar.Observation.Completion},
+  p ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+    (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Reflection.Work.Center.canonicalize).app
+        ((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.MaskStream.readR).app p) =
+      Hstar.Observation.Completion.MaskStream.floor ⊔
+        (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.MaskStream.readR).app
+          ((Hstar.Observation.Completion.DataTerms.value
+                Hstar.Observation.Completion.Reflection.Work.Center.canonicalize).app
+            p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Center.read_tail
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Center.read_tail' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Center.read_tail
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Center.read_zero : ∀ {p : Hstar.Observation.Completion},
+  p ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+    (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.MaskStream.zero ≤
+        (Hstar.Observation.Completion.DataTerms.value
+              Hstar.Observation.Completion.Reflection.Work.Center.canonicalize).app
+          p ↔
+      ¬p.app (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)) ≤
+          Hstar.Observation.Completion.embed ⊥)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Center.read_zero
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Center.read_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Center.read_zero
+
+/-! ## Hstar.Oracle.WorkCenterRead -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Center.decode_at : ∀ {p : Hstar.Observation.Completion},
+  p ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+    (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Reflection.Work.Center.decode).app p =
+      Hstar.Observation.Completion.MaskStream.name (Hstar.Observation.Completion.MaskStream.seen p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Center.decode_at
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Center.decode_at' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Center.decode_at
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Center.exact : ∀ {p : Hstar.Observation.Completion},
+  p ≤ Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) →
+    (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Reflection.Work.Center.canonicalize).app
+        p =
+      Hstar.Observation.Completion.MaskStream.region (Hstar.Observation.Completion.MaskStream.seen p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Center.exact
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Center.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Center.exact
+
+/-! ## Hstar.Oracle.WorkCenterRules -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Center.complements_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Center.complements
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Center.complements_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Center.complements_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Center.complements_ok
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Center.endpoints_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Center.endpoints
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Center.endpoints_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Center.endpoints_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Center.endpoints_ok
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Center.normalize_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Center.normalize
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Center.normalize_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Center.normalize_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Center.normalize_ok
 
 /-! ## Hstar.Oracle.WorkComponent -/
 
