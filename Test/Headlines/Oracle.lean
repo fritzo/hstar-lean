@@ -103,7 +103,14 @@ import Hstar.Oracle.CutVerdict
 import Hstar.Oracle.Cuts
 import Hstar.Oracle.DataTerms
 import Hstar.Oracle.Deferred
+import Hstar.Oracle.DiagonalCode
+import Hstar.Oracle.DiagonalGrid
 import Hstar.Oracle.DiagonalGuard
+import Hstar.Oracle.DiagonalPrinciple
+import Hstar.Oracle.DiagonalProof
+import Hstar.Oracle.DiagonalStep
+import Hstar.Oracle.DiagonalTerms
+import Hstar.Oracle.DiagonalTest
 import Hstar.Oracle.DiscreteComprehension
 import Hstar.Oracle.DomainAlgebra
 import Hstar.Oracle.DomainDiscovery
@@ -6020,6 +6027,160 @@ info: 'Hstar.Forward.deferred_eventually' depends on axioms: [propext, Classical
 #guard_msgs in
 #print axioms Hstar.Forward.deferred_eventually
 
+/-! ## Hstar.Oracle.DiagonalCode -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Delta.compare : ∀ {f g op : Hstar.Term}
+  {r :
+    Hstar.Observation.Completion.Reflection.Sequent.Cell Hstar.Observation.Completion.Reflection.Delta.Plain →
+      Hstar.Observation.Completion.Reflection.Sequent.Cell Hstar.Observation.Completion.Reflection.Delta.Plain → Prop},
+  Hstar.Observation.Completion.Reflection.Sequent.Logic r →
+    Hstar.Observation.Completion.Reflection.Loop.Compares r
+        (Hstar.Observation.Completion.Reflection.Flat.callback Hstar.Observation.Completion.Reflection.Delta.red).tape →
+      Hstar.Observation.Completion.Reflection.Delta.Edges f g →
+        Hstar.Observation.Completion.Reflection.Delta.Steps f op →
+          Hstar.Observation.Completion.Reflection.Delta.Steps g op →
+            r
+              (((Hstar.Observation.Completion.Reflection.Sequent.Cell.eq
+                        (Hstar.Observation.Completion.Reflection.Flat.callback
+                            Hstar.Observation.Completion.Reflection.Delta.red).observer
+                        (Hstar.Observation.Completion.Reflection.Sequent.basis
+                            Hstar.Observation.Completion.Reflection.Delta.Plain).ci).pull
+                    (Hstar.Observation.Completion.Reflection.Sequent.basis
+                        Hstar.Observation.Completion.Reflection.Delta.Plain).tl).meet
+                ((Hstar.Observation.Completion.Reflection.Sequent.Cell.eq
+                      (Hstar.Observation.Completion.Reflection.Flat.callback
+                          Hstar.Observation.Completion.Reflection.Delta.red).observer
+                      (Hstar.Observation.Completion.Reflection.Sequent.basis
+                          Hstar.Observation.Completion.Reflection.Delta.Plain).ci).pull
+                  (Hstar.Observation.Completion.Reflection.Sequent.basis
+                      Hstar.Observation.Completion.Reflection.Delta.Plain).hd))
+              (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq
+                (Hstar.Observation.Completion.Reflection.Loop.Callback.view
+                  (Hstar.Observation.Completion.Reflection.Delta.code f))
+                (Hstar.Observation.Completion.Reflection.Loop.Callback.view
+                  (Hstar.Observation.Completion.Reflection.Delta.code g)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Delta.compare
+/--
+info: 'Hstar.Observation.Completion.Reflection.Delta.compare' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Delta.compare
+
+/-! ## Hstar.Oracle.DiagonalGrid -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Loop.Callback.single : ∀ {U : Type}
+  [inst : Hstar.Observation.Completion.Reflection.Sequent.Frame U]
+  (e : Hstar.Observation.Completion.Reflection.Loop.Callback U)
+  {r :
+    Hstar.Observation.Completion.Reflection.Sequent.Cell U →
+      Hstar.Observation.Completion.Reflection.Sequent.Cell U → Prop},
+  Hstar.Observation.Completion.Reflection.Sequent.Logic r →
+    Hstar.Observation.Completion.Reflection.Loop.Compares r e.tape →
+      ∀ (f g : U),
+        r (Hstar.Observation.Completion.Reflection.Sequent.trivialQ U)
+            (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq
+              ((Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none f
+                (Hstar.Observation.Completion.Reflection.Sequent.basis U).zeroT)
+              ((Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none g
+                (Hstar.Observation.Completion.Reflection.Sequent.basis U).zeroT)) →
+          r
+              ((Hstar.Observation.Completion.Reflection.Sequent.Cell.eq e.observer
+                    ((Hstar.Observation.Completion.Reflection.Sequent.basis U).ci none)).meet
+                (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq f g))
+              (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq
+                ((Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none f
+                  ((Hstar.Observation.Completion.Reflection.Sequent.basis U).inr none))
+                ((Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none g
+                  ((Hstar.Observation.Completion.Reflection.Sequent.basis U).inr none))) →
+            r
+              (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq e.observer
+                ((Hstar.Observation.Completion.Reflection.Sequent.basis U).ci none))
+              (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq f g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Loop.Callback.single
+/--
+info: 'Hstar.Observation.Completion.Reflection.Loop.Callback.single' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Loop.Callback.single
+/--
+info: @Hstar.Observation.Completion.Reflection.Loop.Callback.square : ∀ {U : Type}
+  [inst : Hstar.Observation.Completion.Reflection.Sequent.Frame U]
+  (e : Hstar.Observation.Completion.Reflection.Loop.Callback U)
+  {r :
+    Hstar.Observation.Completion.Reflection.Sequent.Cell U →
+      Hstar.Observation.Completion.Reflection.Sequent.Cell U → Prop},
+  Hstar.Observation.Completion.Reflection.Sequent.Logic r →
+    Hstar.Observation.Completion.Reflection.Loop.Compares r e.tape →
+      ∀ (f g k : U),
+        (Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none
+              (Hstar.Observation.Completion.Reflection.Loop.Callback.view
+                ((Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none f
+                  (Hstar.Observation.Completion.Reflection.Sequent.basis U).zeroT))
+              (Hstar.Observation.Completion.Reflection.Sequent.start U) =
+            (Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none
+              (Hstar.Observation.Completion.Reflection.Loop.Callback.view
+                ((Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none g
+                  (Hstar.Observation.Completion.Reflection.Sequent.basis U).zeroT))
+              (Hstar.Observation.Completion.Reflection.Sequent.start U) →
+          (Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none
+                (Hstar.Observation.Completion.Reflection.Loop.Callback.view
+                  ((Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none f
+                    (Hstar.Observation.Completion.Reflection.Sequent.basis U).zeroT))
+                (Hstar.Observation.Completion.Reflection.Sequent.advance U) =
+              (Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none
+                (Hstar.Observation.Completion.Reflection.Loop.Callback.view
+                  ((Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none g
+                    (Hstar.Observation.Completion.Reflection.Sequent.basis U).zeroT))
+                (Hstar.Observation.Completion.Reflection.Sequent.advance U) →
+            (Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none
+                  (Hstar.Observation.Completion.Reflection.Loop.Callback.view
+                    ((Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none f
+                      ((Hstar.Observation.Completion.Reflection.Sequent.basis U).inr none)))
+                  (Hstar.Observation.Completion.Reflection.Sequent.start U) =
+                (Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none
+                  (Hstar.Observation.Completion.Reflection.Loop.Callback.view
+                    ((Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none g
+                      ((Hstar.Observation.Completion.Reflection.Sequent.basis U).inr none)))
+                  (Hstar.Observation.Completion.Reflection.Sequent.start U) →
+              (Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none
+                    (Hstar.Observation.Completion.Reflection.Loop.Callback.view
+                      ((Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none f
+                        ((Hstar.Observation.Completion.Reflection.Sequent.basis U).inr none)))
+                    (Hstar.Observation.Completion.Reflection.Sequent.advance U) =
+                  (Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none k
+                    (Hstar.Observation.Completion.Reflection.Loop.Callback.view f) →
+                (Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none
+                      (Hstar.Observation.Completion.Reflection.Loop.Callback.view
+                        ((Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none g
+                          ((Hstar.Observation.Completion.Reflection.Sequent.basis U).inr none)))
+                      (Hstar.Observation.Completion.Reflection.Sequent.advance U) =
+                    (Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none k
+                      (Hstar.Observation.Completion.Reflection.Loop.Callback.view g) →
+                  r
+                    (((Hstar.Observation.Completion.Reflection.Sequent.Cell.eq e.observer
+                              ((Hstar.Observation.Completion.Reflection.Sequent.basis U).ci none)).pull
+                          (Hstar.Observation.Completion.Reflection.Sequent.basis U).tl).meet
+                      ((Hstar.Observation.Completion.Reflection.Sequent.Cell.eq e.observer
+                            ((Hstar.Observation.Completion.Reflection.Sequent.basis U).ci none)).pull
+                        (Hstar.Observation.Completion.Reflection.Sequent.basis U).hd))
+                    (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq
+                      (Hstar.Observation.Completion.Reflection.Loop.Callback.view f)
+                      (Hstar.Observation.Completion.Reflection.Loop.Callback.view g))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Loop.Callback.square
+/--
+info: 'Hstar.Observation.Completion.Reflection.Loop.Callback.square' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Loop.Callback.square
+
 /-! ## Hstar.Oracle.DiagonalGuard -/
 
 /--
@@ -6086,6 +6247,270 @@ info: 'Hstar.Observation.Completion.Reflection.Finite.value_compare' depends on 
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Finite.value_compare
+
+/-! ## Hstar.Oracle.DiagonalPrinciple -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.General.checks : ∀
+  {r :
+    Hstar.Observation.Completion.Reflection.Delta.Program →
+      Hstar.Observation.Completion.Reflection.Delta.Program → Prop},
+  Hstar.Observation.Completion.Reflection.Flat.Rules r →
+    Hstar.Observation.Completion.Reflection.FixRespect.Plain
+        (Hstar.Observation.Completion.Reflection.Sequent.basis Hstar.Observation.Completion.Reflection.Delta.Program) r
+        (Hstar.Observation.Completion.Reflection.Delta.code Hstar.Term.leastFixedPoint) →
+      Hstar.Observation.Completion.Reflection.Flat.Checks Hstar.Observation.Completion.Reflection.Delta.alphabet r
+        (Hstar.Observation.Completion.Reflection.Flat.data Hstar.Observation.Completion.Reflection.Delta.alphabet)
+        (Hstar.Observation.Completion.Reflection.Delta.code Hstar.Observation.Completion.Reflection.Delta.same)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.General.checks
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.General.checks' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.General.checks
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.General.instanceOf : ∀
+  {r :
+    Hstar.Observation.Completion.Reflection.Delta.Program →
+      Hstar.Observation.Completion.Reflection.Delta.Program → Prop},
+  Hstar.Observation.Completion.Reflection.Flat.General Hstar.Observation.Completion.Reflection.Delta.alphabet r →
+    Hstar.Observation.Completion.Reflection.Flat.Theory Hstar.Observation.Completion.Reflection.Delta.alphabet
+      Hstar.Observation.Completion.Reflection.Flat.boxed r
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.General.instanceOf
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.General.instanceOf' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.General.instanceOf
+
+/-! ## Hstar.Oracle.DiagonalProof -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Delta.diagonal : ∀
+  {r :
+    Hstar.Observation.Completion.Reflection.Sequent.Cell Hstar.Observation.Completion.Reflection.Delta.Plain →
+      Hstar.Observation.Completion.Reflection.Sequent.Cell Hstar.Observation.Completion.Reflection.Delta.Plain → Prop},
+  Hstar.Observation.Completion.Reflection.Sequent.Logic r →
+    Hstar.Observation.Completion.Reflection.Loop.Compares r
+        (Hstar.Observation.Completion.Reflection.Flat.callback Hstar.Observation.Completion.Reflection.Delta.red).tape →
+      r
+        (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq
+          (Hstar.Observation.Completion.Reflection.Flat.callback
+              Hstar.Observation.Completion.Reflection.Delta.red).observer
+          ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                Hstar.Observation.Completion.Reflection.Delta.Plain).ci
+            none))
+        (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq
+          ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                Hstar.Observation.Completion.Reflection.Delta.Plain).sub
+            none (Hstar.Observation.Completion.Reflection.Delta.code Hstar.Observation.Completion.Reflection.Delta.same)
+            ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                  Hstar.Observation.Completion.Reflection.Delta.Plain).i
+              none))
+          ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                Hstar.Observation.Completion.Reflection.Delta.Plain).ap
+            none
+            ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                  Hstar.Observation.Completion.Reflection.Delta.Plain).k
+              none)
+            ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                  Hstar.Observation.Completion.Reflection.Delta.Plain).i
+              none)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Delta.diagonal
+/--
+info: 'Hstar.Observation.Completion.Reflection.Delta.diagonal' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Delta.diagonal
+/--
+info: @Hstar.Observation.Completion.Reflection.Delta.leibniz : ∀
+  {r :
+    Hstar.Observation.Completion.Reflection.Sequent.Cell Hstar.Observation.Completion.Reflection.Delta.Plain →
+      Hstar.Observation.Completion.Reflection.Sequent.Cell Hstar.Observation.Completion.Reflection.Delta.Plain → Prop},
+  Hstar.Observation.Completion.Reflection.Sequent.Logic r →
+    Hstar.Observation.Completion.Reflection.Loop.Compares r
+        (Hstar.Observation.Completion.Reflection.Flat.callback Hstar.Observation.Completion.Reflection.Delta.red).tape →
+      r
+        (((Hstar.Observation.Completion.Reflection.Sequent.Cell.eq
+                  (Hstar.Observation.Completion.Reflection.Flat.callback
+                      Hstar.Observation.Completion.Reflection.Delta.red).observer
+                  ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                        Hstar.Observation.Completion.Reflection.Delta.Plain).ci
+                    none)).pull
+              (Hstar.Observation.Completion.Reflection.Sequent.basis
+                  Hstar.Observation.Completion.Reflection.Delta.Plain).tl).meet
+          ((Hstar.Observation.Completion.Reflection.Sequent.Cell.eq
+                (Hstar.Observation.Completion.Reflection.Flat.callback
+                    Hstar.Observation.Completion.Reflection.Delta.red).observer
+                ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                      Hstar.Observation.Completion.Reflection.Delta.Plain).ci
+                  none)).pull
+            (Hstar.Observation.Completion.Reflection.Sequent.basis
+                Hstar.Observation.Completion.Reflection.Delta.Plain).hd))
+        (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq
+          (Hstar.Observation.Completion.Reflection.Delta.observe
+            (Hstar.Observation.Completion.Reflection.Delta.code Hstar.Observation.Completion.Reflection.Delta.same)
+            (Hstar.Observation.Completion.Reflection.Sequent.basis
+                Hstar.Observation.Completion.Reflection.Delta.Plain).tl)
+          (Hstar.Observation.Completion.Reflection.Delta.observe
+            (Hstar.Observation.Completion.Reflection.Delta.code Hstar.Observation.Completion.Reflection.Delta.same)
+            (Hstar.Observation.Completion.Reflection.Sequent.basis
+                Hstar.Observation.Completion.Reflection.Delta.Plain).hd))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Delta.leibniz
+/--
+info: 'Hstar.Observation.Completion.Reflection.Delta.leibniz' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Delta.leibniz
+/--
+info: @Hstar.Observation.Completion.Reflection.Delta.strictness : ∀
+  {r :
+    Hstar.Observation.Completion.Reflection.Sequent.Cell Hstar.Observation.Completion.Reflection.Delta.Plain →
+      Hstar.Observation.Completion.Reflection.Sequent.Cell Hstar.Observation.Completion.Reflection.Delta.Plain → Prop},
+  Hstar.Observation.Completion.Reflection.Sequent.Logic r →
+    Hstar.Observation.Completion.Reflection.Loop.Compares r
+        (Hstar.Observation.Completion.Reflection.Flat.callback Hstar.Observation.Completion.Reflection.Delta.red).tape →
+      r
+        (((Hstar.Observation.Completion.Reflection.Sequent.Cell.eq
+                  (Hstar.Observation.Completion.Reflection.Flat.callback
+                      Hstar.Observation.Completion.Reflection.Delta.red).observer
+                  ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                        Hstar.Observation.Completion.Reflection.Delta.Plain).ci
+                    none)).pull
+              (Hstar.Observation.Completion.Reflection.Sequent.basis
+                  Hstar.Observation.Completion.Reflection.Delta.Plain).tl).meet
+          ((Hstar.Observation.Completion.Reflection.Sequent.Cell.eq
+                (Hstar.Observation.Completion.Reflection.Flat.callback
+                    Hstar.Observation.Completion.Reflection.Delta.red).observer
+                ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                      Hstar.Observation.Completion.Reflection.Delta.Plain).ci
+                  none)).pull
+            (Hstar.Observation.Completion.Reflection.Sequent.basis
+                Hstar.Observation.Completion.Reflection.Delta.Plain).hd))
+        (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq
+          ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                Hstar.Observation.Completion.Reflection.Delta.Plain).sub
+            none
+            (Hstar.Observation.Completion.Reflection.Loop.Callback.view
+              (Hstar.Observation.Completion.Reflection.Delta.code Hstar.Observation.Completion.Reflection.Delta.same))
+            ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                  Hstar.Observation.Completion.Reflection.Delta.Plain).ap
+              none
+              ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                    Hstar.Observation.Completion.Reflection.Delta.Plain).k
+                none)
+              ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                    Hstar.Observation.Completion.Reflection.Delta.Plain).bot
+                none)))
+          ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                Hstar.Observation.Completion.Reflection.Delta.Plain).ap
+            none
+            ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                  Hstar.Observation.Completion.Reflection.Delta.Plain).k
+              none)
+            ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                  Hstar.Observation.Completion.Reflection.Delta.Plain).bot
+              none)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Delta.strictness
+/--
+info: 'Hstar.Observation.Completion.Reflection.Delta.strictness' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Delta.strictness
+
+/-! ## Hstar.Oracle.DiagonalStep -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Delta.post_at : ∀ (t x : Hstar.Observation.Completion.Reflection.Audit.Open),
+  Hstar.Algebra.app (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.b) t)
+      (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.box)
+        (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.inr) x)) =
+    Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Delta.post)
+      (Hstar.Algebra.app (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.b) t)
+        (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.box) x))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Delta.post_at
+/--
+info: 'Hstar.Observation.Completion.Reflection.Delta.post_at' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Delta.post_at
+
+/-! ## Hstar.Oracle.DiagonalTerms -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Delta.same_at : ∀ (x y : Hstar.Observation.Completion.Reflection.Audit.Open),
+  Hstar.Algebra.app (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Delta.same) x) y =
+    Hstar.Algebra.app
+      (Hstar.Algebra.app x
+        (Hstar.Algebra.app (Hstar.Algebra.app y (Hstar.Algebra.denote Hstar.Term.identity))
+          (Hstar.Algebra.denote Hstar.Term.bottom)))
+      (Hstar.Algebra.app
+        (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.b)
+          (Hstar.Algebra.app y (Hstar.Algebra.denote Hstar.Term.bottom)))
+        (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Delta.same))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Delta.same_at
+/--
+info: 'Hstar.Observation.Completion.Reflection.Delta.same_at' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Delta.same_at
+/--
+info: Hstar.Observation.Completion.Reflection.Delta.same_ss : ∀ (x y : Hstar.Observation.Completion.Reflection.Audit.Open),
+  Hstar.Algebra.app
+      (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Delta.same)
+        (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.inr) x))
+      (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.inr) y) =
+    Hstar.Algebra.app (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Delta.same) x) y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Delta.same_ss
+/--
+info: 'Hstar.Observation.Completion.Reflection.Delta.same_ss' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Delta.same_ss
+
+/-! ## Hstar.Oracle.DiagonalTest -/
+
+/--
+info: @Hstar.Observation.Completion.Diagonal.Certified.full : ∀ {D : Hstar.Observation.Completion → Prop}
+  {s : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Diagonal.Certified D s → Hstar.Observation.Completion.Reflection.Upper.Full D
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.Certified.full
+/--
+info: 'Hstar.Observation.Completion.Diagonal.Certified.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.Certified.full
+/--
+info: @Hstar.Observation.Completion.Diagonal.Certified.off : ∀ {D : Hstar.Observation.Completion → Prop}
+  {s x y : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Diagonal.Certified D s →
+    D x → D y → x ≠ y → (s.app x).app y = Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Diagonal.Certified.off
+/--
+info: 'Hstar.Observation.Completion.Diagonal.Certified.off' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Diagonal.Certified.off
 
 /-! ## Hstar.Oracle.DiscreteComprehension -/
 

@@ -63,11 +63,12 @@ theorem names (q : Q) : Covers (entail r) ((sorts a op).names q) := by
   erw [t] at h
   exact c.logic.trans (c.logic.pair (c.logic.truth _) (c.logic.refl _)) h
 
-theorem comparison (e : Loop.Reduction a) :
+omit c in
+theorem compare_of (l : Rules r) (fixed : FixRespect.Plain B r Y) (e : Loop.Reduction a) :
     Loop.Compares (entail r) (callback e).tape := by
   intro p q u v z s d
-  have i : FixRespect.Rule (entail r) Y := plain_rule c.fixed
-  have h := @FixRespect.compare V _ _ c.logic p q Y (T a.z) (T a.s) u v
+  have i : FixRespect.Rule (entail r) Y := plain_rule fixed
+  have h := @FixRespect.compare V _ _ l.logic p q Y (T a.z) (T a.s) u v
     (body (a := a) (T a.z) (T a.s)) (update (a := a) (T a.s)) (T (rotate a.k))
     (i _) (update_eq (a := a) e.beta (T a.s)) (body_eq (a := a) e.beta (T a.z) (T a.s))
     z s d
@@ -76,6 +77,10 @@ theorem comparison (e : Loop.Reduction a) :
   change entail r p (Cell.eq (comp (T (Loop.tape a)) u) (comp (T (Loop.tape a)) v))
   erw [l]
   exact h
+
+theorem comparison (e : Loop.Reduction a) :
+    Loop.Compares (entail r) (callback e).tape :=
+  compare_of c.toRules c.fixed e
 
 theorem compile (e : Loop.Reduction a) {Γ : Power.Ctx} {p : Power.Pred Γ}
     (u : Power.Deriv .full p) :
