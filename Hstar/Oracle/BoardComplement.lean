@@ -34,8 +34,8 @@ variable {policy : (Program a → Program a → Prop) → Prop} {x y : Program a
 theorem with_base (b : Fast x y) : WithRules policy x y :=
   fun _ c _ => c.base b
 
-theorem Closure.map {r s : Program a → Program a → Prop}
-    (f : ∀ {u v}, r u v → s u v) (d : Closure r x y) : Closure s x y := by
+theorem Closure.bind {r s : Program a → Program a → Prop}
+    (f : ∀ {u v}, r u v → Closure s u v) (d : Closure r x y) : Closure s x y := by
   induction d with
   | refl p g => exact .refl p g
   | trans _ _ i j => exact .trans i j
@@ -51,8 +51,12 @@ theorem Closure.map {r s : Program a → Program a → Prop}
   | seed => exact .seed
   | next => exact .next
   | cases p q c b _ _ i j => exact .cases p q c b i j
-  | given h => exact .given (f h)
+  | given h => exact f h
   | collect p q b _ i => exact .collect p q b i
+
+theorem Closure.map {r s : Program a → Program a → Prop}
+    (f : ∀ {u v}, r u v → s u v) (d : Closure r x y) : Closure s x y :=
+  d.bind fun h => .given (f h)
 
 theorem with_closed : Closed (WithRules policy) :=
   ⟨with_base,fun d r c b => c.close (d.map fun h => h r c b)⟩

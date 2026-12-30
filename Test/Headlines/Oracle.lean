@@ -28,11 +28,13 @@ import Hstar.Oracle.BoardBlend
 import Hstar.Oracle.BoardCompile
 import Hstar.Oracle.BoardComplement
 import Hstar.Oracle.BoardEntry
+import Hstar.Oracle.BoardExistence
 import Hstar.Oracle.BoardLevels
 import Hstar.Oracle.BoardPads
 import Hstar.Oracle.BoardRead
 import Hstar.Oracle.BoardRules
 import Hstar.Oracle.BoardShortcut
+import Hstar.Oracle.BoardSolvable
 import Hstar.Oracle.BoardTight
 import Hstar.Oracle.BoardZeros
 import Hstar.Oracle.BohmSeparation
@@ -307,6 +309,7 @@ import Hstar.Oracle.SemisetLimit
 import Hstar.Oracle.SemisetOperations
 import Hstar.Oracle.SequentCalculus
 import Hstar.Oracle.SequentEquality
+import Hstar.Oracle.SequentExistence
 import Hstar.Oracle.SequentFormation
 import Hstar.Oracle.SequentFrame
 import Hstar.Oracle.SequentInduction
@@ -1747,6 +1750,73 @@ info: 'Hstar.Observation.Completion.Reflection.Board.key_injective' depends on a
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Board.key_injective
 
+/-! ## Hstar.Oracle.BoardExistence -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.fixed_compile : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  {p q :
+    Hstar.Observation.Completion.Reflection.Sequent.Cell (Hstar.Observation.Completion.Reflection.Finite.Program a)},
+  Hstar.Observation.Completion.Reflection.Finite.Proves a p q →
+    Hstar.Observation.Completion.Reflection.Board.FixedHead (Hstar.Observation.Completion.Reflection.Board.send p).key
+      (Hstar.Observation.Completion.Reflection.Board.send q).key
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.fixed_compile
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.fixed_compile' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.fixed_compile
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.fixed_iff : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet},
+  a.Valid →
+    ∀ (x y : Hstar.Observation.Completion.Reflection.Finite.Program a),
+      Hstar.Observation.Completion.Reflection.Board.FixedHead x y ↔
+        Hstar.Observation.Completion.Reflection.Board.Infer x y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.fixed_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.fixed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.fixed_iff
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.fixed_read : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet},
+  a.Valid →
+    ∀ {x y : Hstar.Observation.Completion.Reflection.Finite.Program a},
+      Hstar.Observation.Completion.Reflection.Board.FixedHead x y →
+        Hstar.Observation.Completion.Reflection.Board.View (Hstar.Observation.Completion.Reflection.Finite.Proves a) x y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.fixed_read
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.fixed_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.fixed_read
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.logic : ∀ {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  {test :
+    Hstar.Observation.Completion.Reflection.Board.Entry a →
+      Hstar.Observation.Completion.Reflection.Board.Entry a → Prop}
+  {facts :
+    Hstar.Observation.Completion.Reflection.Finite.Program a →
+      Hstar.Observation.Completion.Reflection.Finite.Program a → Prop},
+  Hstar.Observation.Completion.Reflection.Sequent.Logic
+    (Hstar.Observation.Completion.Reflection.Board.derives test facts)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.logic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.logic' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.logic
+
 /-! ## Hstar.Oracle.BoardLevels -/
 
 /--
@@ -2027,6 +2097,67 @@ info: 'Hstar.Observation.Completion.Reflection.Board.smaller' depends on axioms:
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Board.smaller
+
+/-! ## Hstar.Oracle.BoardSolvable -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.named_contains : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  {x y : Hstar.Observation.Completion.Reflection.Finite.Program a},
+  Hstar.Observation.Completion.Reflection.Board.Plus x y → Hstar.Observation.Completion.Reflection.Board.Named x y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.named_contains
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.named_contains' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.named_contains
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.named_discard : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet},
+  Hstar.Observation.Completion.Reflection.Board.Discard a Hstar.Observation.Completion.Reflection.Board.Named
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.named_discard
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.named_discard' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.named_discard
+/--
+info: Hstar.Observation.Completion.Reflection.Board.named_full : ∀
+  (a : Hstar.Observation.Completion.Reflection.Finite.Alphabet) {Γ : Hstar.Power.Ctx} {p : Hstar.Power.Pred Γ}
+  (d : Hstar.Power.Deriv Hstar.Power.Scope.full p),
+  Hstar.Observation.Completion.Reflection.Board.Named
+    (Hstar.Observation.Completion.Reflection.Board.address a
+      (Hstar.Observation.Completion.Reflection.Spelling.env
+        (Hstar.Observation.Completion.Reflection.Spelling.Raw.data a) Γ))
+    (Hstar.Observation.Completion.Reflection.Board.address a
+      (Hstar.Observation.Completion.Reflection.Spelling.query a
+        (Hstar.Observation.Completion.Reflection.Spelling.Raw.data a) p))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.named_full
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.named_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.named_full
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.named_sound : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet} (h : a.Valid)
+  {x y : Hstar.Observation.Completion.Reflection.Finite.Program a},
+  Hstar.Observation.Completion.Reflection.Board.Named x y →
+    Hstar.Observation.Completion.Reflection.Board.View (Hstar.Observation.Completion.Reflection.Finite.Implies h) x y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.named_sound
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.named_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.named_sound
 
 /-! ## Hstar.Oracle.BoardTight -/
 
@@ -17571,6 +17702,66 @@ info: 'Hstar.Observation.Completion.Reflection.Sequent.covers_iff' depends on ax
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Sequent.covers_iff
+
+/-! ## Hstar.Oracle.SequentExistence -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Sequent.Core.reject_iff : ∀ {U : Type}
+  [inst : Hstar.Observation.Completion.Reflection.Sequent.Frame U]
+  {r :
+    Hstar.Observation.Completion.Reflection.Sequent.Cell U →
+      Hstar.Observation.Completion.Reflection.Sequent.Cell U → Prop},
+  Hstar.Observation.Completion.Reflection.Sequent.Core r →
+    ∀ (p a : Hstar.Observation.Completion.Reflection.Sequent.Cell U),
+      r p (Hstar.Observation.Completion.Reflection.Sequent.reject a) ↔
+        r (a.pull (Hstar.Observation.Completion.Reflection.Sequent.repack U))
+          (p.neg.pull (Hstar.Observation.Completion.Reflection.Sequent.basis U).tl)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Sequent.Core.reject_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Sequent.Core.reject_iff' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Sequent.Core.reject_iff
+/--
+info: @Hstar.Observation.Completion.Reflection.Sequent.Core.use_existence : ∀ {U : Type}
+  [inst : Hstar.Observation.Completion.Reflection.Sequent.Frame U]
+  {r :
+    Hstar.Observation.Completion.Reflection.Sequent.Cell U →
+      Hstar.Observation.Completion.Reflection.Sequent.Cell U → Prop},
+  Hstar.Observation.Completion.Reflection.Sequent.Core r →
+    ∀ (a : Hstar.Observation.Completion.Reflection.Sequent.Cell U),
+      r (Hstar.Observation.Completion.Reflection.Sequent.reject a)
+          (Hstar.Observation.Completion.Reflection.Sequent.absurdQ U) →
+        Hstar.Observation.Completion.Reflection.Sequent.Covers r a
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Sequent.Core.use_existence
+/--
+info: 'Hstar.Observation.Completion.Reflection.Sequent.Core.use_existence' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Sequent.Core.use_existence
+/--
+info: @Hstar.Observation.Completion.Reflection.Sequent.Logic.existence_iff : ∀ {U : Type}
+  [inst : Hstar.Observation.Completion.Reflection.Sequent.Frame U]
+  {r :
+    Hstar.Observation.Completion.Reflection.Sequent.Cell U →
+      Hstar.Observation.Completion.Reflection.Sequent.Cell U → Prop},
+  Hstar.Observation.Completion.Reflection.Sequent.Logic r →
+    ∀ (a : Hstar.Observation.Completion.Reflection.Sequent.Cell U),
+      Hstar.Observation.Completion.Reflection.Sequent.Covers r a ↔
+        r (Hstar.Observation.Completion.Reflection.Sequent.reject a)
+          (Hstar.Observation.Completion.Reflection.Sequent.absurdQ U)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Sequent.Logic.existence_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Sequent.Logic.existence_iff' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Sequent.Logic.existence_iff
 
 /-! ## Hstar.Oracle.SequentFormation -/
 
