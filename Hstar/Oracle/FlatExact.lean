@@ -33,7 +33,7 @@ theorem shared_iff (o op : Term) : Shared o op h ↔
   rintro ⟨c,f⟩ l e ρ
   cases l with
   | test => exact fun _ => c.test hd tl
-  | trans => exact fun i => @Rules.trans _ _ _ c (ρ 0) (ρ 1) (ρ 2) i.1 i.2
+  | trans => exact fun i => @Steps.trans _ _ _ c.toSteps (ρ 0) (ρ 1) (ρ 2) i.1 i.2
   | pull => exact fun i => c.pull (p := ρ 0) (q := ρ 1) i (ρ 2)
   | left => exact fun i => c.left (p := ρ 0) (q := ρ 1) i.1 i.2
   | right => exact fun i => c.right (p := ρ 0) (q := ρ 1) i.1 i.2

@@ -47,7 +47,7 @@ variable {r : Syntax a → Syntax a → Prop} {op : Term} (c : Theory a op r)
 include c
 
 omit c in
-theorem comprehension_of (l : Rules r) (k : Collect r (data a) (member a op)) (q : Q) : Covers (entail r) ((sorts a op).matchesOn q) := by
+theorem comprehension_of (l : Steps r) (k : Collect r (data a) (member a op)) (q : Q) : Covers (entail r) ((sorts a op).matchesOn q) := by
   refine covers («U» := U) l (d := (sorts a op).data)
     (m := (sorts a op).holds hd) ?_ q
   change Collect r (erase (Cell.eq («U» := V) _ _)) (erase (Cell.eq («U» := V) _ _))
@@ -55,7 +55,7 @@ theorem comprehension_of (l : Rules r) (k : Collect r (data a) (member a op)) (q
   exact k
 
 omit c in
-theorem names_of (l : Rules r) (k : Collect r (data a) (member a op)) (q : Q) : Covers (entail r) ((sorts a op).names q) := by
+theorem names_of (l : Steps r) (k : Collect r (data a) (member a op)) (q : Q) : Covers (entail r) ((sorts a op).names q) := by
   intro p h
   apply comprehension_of l k q p
   rw [Sorts.names,Cell.meet_pull] at h
@@ -66,13 +66,13 @@ theorem names_of (l : Rules r) (k : Collect r (data a) (member a op)) (q : Q) : 
   exact l.logic.trans (l.logic.pair (l.logic.truth _) (l.logic.refl _)) h
 
 theorem comprehension (q : Q) : Covers (entail r) ((sorts a op).matchesOn q) :=
-  comprehension_of c.toRules c.sets q
+  comprehension_of c.toSteps c.sets q
 
 theorem names (q : Q) : Covers (entail r) ((sorts a op).names q) :=
-  names_of c.toRules c.sets q
+  names_of c.toSteps c.sets q
 
 omit c in
-theorem compare_pair (l : Rules r) (fixed : ∀ (p : Q) (b : U),
+theorem compare_pair (l : Steps r) (fixed : ∀ (p : Q) (b : U),
     let s := respects p (fst V) (Sequent.snd V)
     entail r s (s.pull b) →
       entail r p (Cell.eq (comp ((B).ap Y b) (fst V)) (comp ((B).ap Y b) (Sequent.snd V)))) (e : Loop.Reduction a) :
@@ -91,14 +91,14 @@ theorem compare_pair (l : Rules r) (fixed : ∀ (p : Q) (b : U),
 omit c in
 theorem compare_of (l : Rules r) (fixed : FixRespect.Plain B r Y) (e : Loop.Reduction a) :
     Loop.Compares (entail r) (callback e).tape :=
-  compare_pair l (fun p b => plain_rule fixed p (fst V) (Sequent.snd V) b) e
+  compare_pair l.toSteps (fun p b => plain_rule fixed p (fst V) (Sequent.snd V) b) e
 
 theorem comparison (e : Loop.Reduction a) :
     Loop.Compares (entail r) (callback e).tape :=
   compare_of c.toRules c.fixed e
 
 omit c in
-theorem compile_of (e : Loop.Reduction a) (l : Rules r)
+theorem compile_of (e : Loop.Reduction a) (l : Steps r)
     (k : Collect r (data a) (member a op)) (w : Loop.Compares (entail r) (callback e).tape)
     {Γ : Power.Ctx} {p : Power.Pred Γ}
     (u : Power.Deriv .full p) :
@@ -111,7 +111,7 @@ theorem compile_of (e : Loop.Reduction a) (l : Rules r)
 theorem compile (e : Loop.Reduction a) {Γ : Power.Ctx} {p : Power.Pred Γ}
     (u : Power.Deriv .full p) :
     entail r ((sorts a op).env Γ) ((sorts a op).lang.translate p) :=
-  compile_of e c.toRules c.sets (c.comparison e) u
+  compile_of e c.toSteps c.sets (c.comparison e) u
 end Theory
 
 end Flat

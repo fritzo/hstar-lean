@@ -32,7 +32,7 @@ theorem of_plain {r : Syntax a → Syntax a → Prop} (i : FixRespect.Plain B r 
     Induct a r :=
   fun p f => i p _ _ f
 
-theorem compare {r : Syntax a → Syntax a → Prop} (l : Rules r) (i : Induct a r)
+theorem compare {r : Syntax a → Syntax a → Prop} (l : Steps r) (i : Induct a r)
     (e : Loop.Reduction a) : Loop.Compares (entail r) (callback e).tape := by
   apply Theory.compare_pair l _ e
   intro p f _ d
@@ -45,19 +45,19 @@ theorem compare {r : Syntax a → Syntax a → Prop} (l : Rules r) (i : Induct a
   exact i _ _ d
 
 structure Core (a : Alphabet) (r : Syntax a → Syntax a → Prop) : Prop
-    extends Rules r where
+    extends Steps r where
   sets : ∀ q, r q q → r (Uniform.request a q) (failure (Syntax a))
   fixed : Induct a r
 
 theorem of_uniform {r : Syntax a → Syntax a → Prop} (c : Uniform.Core a r) : Core a r :=
-  ⟨c.toRules,c.sets,of_plain c.fixed⟩
+  ⟨c.toSteps,c.sets,of_plain c.fixed⟩
 
 variable {r : Program → Program → Prop}
 
 theorem collect (c : Core alphabet r) : Collect r (data alphabet) (member alphabet .j) := by
-  have w := compare c.toRules c.fixed red
-  refine c.collect_smaller (c.test _ _) (Domain.formed c.toRules _ _) (c.test _ _)
-    (Domain.contains_of c.toRules w) ?_
+  have w := compare c.toSteps c.fixed red
+  refine c.collect_smaller (c.test _ _) (Domain.formed c.toSteps _ _) (c.test _ _)
+    (Domain.contains_of c.toSteps w) ?_
   intro q i
   have z := c.pull (c.sets q i) (Uniform.insert (code (Loop.tape alphabet)) (code Choice.arms))
   let b := basis Program
@@ -67,7 +67,7 @@ theorem collect (c : Core alphabet r) : Collect r (data alphabet) (member alphab
 theorem compile (c : Core alphabet r) {Γ : Power.Ctx} {p : Power.Pred Γ}
     (i : Power.Deriv .full p) :
     entail r ((sorts alphabet .j).env Γ) ((sorts alphabet .j).lang.translate p) :=
-  Theory.compile_of red c.toRules (collect c) (compare c.toRules c.fixed red) i
+  Theory.compile_of red c.toSteps (collect c) (compare c.toSteps c.fixed red) i
 
 end Pairs
 

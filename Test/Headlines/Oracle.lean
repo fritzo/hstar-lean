@@ -494,6 +494,7 @@ import Hstar.Oracle.ReflectionArithmetic
 import Hstar.Oracle.ReflectionDiagonal
 import Hstar.Oracle.ReflectionLevels
 import Hstar.Oracle.Refutation
+import Hstar.Oracle.RejectionAdjunction
 import Hstar.Oracle.RelationAlgebra
 import Hstar.Oracle.RelationalHorn
 import Hstar.Oracle.RelativeCollection
@@ -10381,7 +10382,7 @@ info: 'Hstar.Observation.Completion.Reflection.Flat.Raw.length' depends on axiom
 /--
 info: @Hstar.Observation.Completion.Reflection.Flat.covers : ∀ {U : Type}
   [inst : Hstar.Observation.Completion.Reflection.Sequent.Frame U] {r : U → U → Prop},
-  Hstar.Observation.Completion.Reflection.Flat.Rules r →
+  Hstar.Observation.Completion.Reflection.Flat.Steps r →
     ∀
       {d m :
         Hstar.Observation.Completion.Reflection.Sequent.Cell (Hstar.Observation.Completion.Reflection.Flat.Bare U)},
@@ -10413,7 +10414,7 @@ info: @Hstar.Observation.Completion.Reflection.Flat.Theory.compare_pair : ∀
   {r :
     Hstar.Observation.Completion.Reflection.LocalData.Syntax a →
       Hstar.Observation.Completion.Reflection.LocalData.Syntax a → Prop},
-  Hstar.Observation.Completion.Reflection.Flat.Rules r →
+  Hstar.Observation.Completion.Reflection.Flat.Steps r →
     (∀
         (p :
           Hstar.Observation.Completion.Reflection.Sequent.Cell
@@ -10507,7 +10508,7 @@ info: @Hstar.Observation.Completion.Reflection.Flat.Theory.compile_of : ∀
     Hstar.Observation.Completion.Reflection.LocalData.Syntax a →
       Hstar.Observation.Completion.Reflection.LocalData.Syntax a → Prop}
   {op : Hstar.Term} (e : Hstar.Observation.Completion.Reflection.Loop.Reduction a),
-  Hstar.Observation.Completion.Reflection.Flat.Rules r →
+  Hstar.Observation.Completion.Reflection.Flat.Steps r →
     Hstar.Observation.Completion.Reflection.Flat.Collect r (Hstar.Observation.Completion.Reflection.Flat.data a)
         (Hstar.Observation.Completion.Reflection.Flat.member a op) →
       Hstar.Observation.Completion.Reflection.Loop.Compares (Hstar.Observation.Completion.Reflection.Flat.entail r)
@@ -11115,6 +11116,19 @@ info: 'Hstar.Observation.Completion.Reflection.Flat.Rules.logic' depends on axio
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Flat.Rules.logic
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Steps.logic : ∀ {U : Type}
+  [inst : Hstar.Observation.Completion.Reflection.Sequent.Frame U] {r : U → U → Prop},
+  Hstar.Observation.Completion.Reflection.Flat.Steps r →
+    Hstar.Observation.Completion.Reflection.Sequent.Logic (Hstar.Observation.Completion.Reflection.Flat.entail r)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Steps.logic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Steps.logic' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Steps.logic
 
 /-! ## Hstar.Oracle.FlatShape -/
 
@@ -12007,7 +12021,7 @@ info: @Hstar.Observation.Completion.Reflection.Flat.Domain.contains_of : ∀
   {r :
     Hstar.Observation.Completion.Reflection.Delta.Program →
       Hstar.Observation.Completion.Reflection.Delta.Program → Prop},
-  Hstar.Observation.Completion.Reflection.Flat.Rules r →
+  Hstar.Observation.Completion.Reflection.Flat.Steps r →
     Hstar.Observation.Completion.Reflection.Loop.Compares (Hstar.Observation.Completion.Reflection.Flat.entail r)
         (Hstar.Observation.Completion.Reflection.Flat.callback Hstar.Observation.Completion.Reflection.Delta.red).tape →
       r (Hstar.Observation.Completion.Reflection.Flat.data Hstar.Observation.Completion.Reflection.Delta.alphabet)
@@ -21407,7 +21421,7 @@ info: @Hstar.Observation.Completion.Reflection.Flat.Pairs.compare : ∀
   {r :
     Hstar.Observation.Completion.Reflection.LocalData.Syntax a →
       Hstar.Observation.Completion.Reflection.LocalData.Syntax a → Prop},
-  Hstar.Observation.Completion.Reflection.Flat.Rules r →
+  Hstar.Observation.Completion.Reflection.Flat.Steps r →
     Hstar.Observation.Completion.Reflection.Flat.Pairs.Induct a r →
       ∀ (e : Hstar.Observation.Completion.Reflection.Loop.Reduction a),
         Hstar.Observation.Completion.Reflection.Loop.Compares (Hstar.Observation.Completion.Reflection.Flat.entail r)
@@ -25484,6 +25498,60 @@ info: 'Hstar.QLess.Refutation.move_pr' depends on axioms: [propext, Classical.ch
 -/
 #guard_msgs in
 #print axioms Hstar.QLess.Refutation.move_pr
+
+/-! ## Hstar.Oracle.RejectionAdjunction -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Rejection.adjunction : ∀ {U : Type}
+  [inst : Hstar.Observation.Completion.Reflection.Sequent.Frame U] {r : U → U → Prop},
+  Hstar.Observation.Completion.Reflection.Flat.Rejection.Core r →
+    ∀ {p q : U},
+      r p p →
+        r q q →
+          (r p ((Hstar.Observation.Completion.Reflection.Sequent.basis U).all q) ↔
+            r
+              ((Hstar.Observation.Completion.Reflection.Sequent.basis U).push
+                ((Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none p
+                  (Hstar.Observation.Completion.Reflection.Sequent.basis U).tl)
+                ((Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none q
+                  (Hstar.Observation.Completion.Reflection.Sequent.repack U)))
+              (Hstar.Observation.Completion.Reflection.Flat.failure U))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Rejection.adjunction
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Rejection.adjunction' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Rejection.adjunction
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Rejection.form : ∀ {U : Type}
+  [inst : Hstar.Observation.Completion.Reflection.Sequent.Frame U] {r : U → U → Prop},
+  Hstar.Observation.Completion.Reflection.Flat.Rejection.Core r →
+    ∀ {q : U},
+      r q q →
+        r ((Hstar.Observation.Completion.Reflection.Sequent.basis U).all q)
+          ((Hstar.Observation.Completion.Reflection.Sequent.basis U).all q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Rejection.form
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Rejection.form' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Rejection.form
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Rejection.steps : ∀ {U : Type}
+  [inst : Hstar.Observation.Completion.Reflection.Sequent.Frame U] {r : U → U → Prop},
+  Hstar.Observation.Completion.Reflection.Flat.Rejection.Core r → Hstar.Observation.Completion.Reflection.Flat.Steps r
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Rejection.steps
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Rejection.steps' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Rejection.steps
 
 /-! ## Hstar.Oracle.RelationAlgebra -/
 

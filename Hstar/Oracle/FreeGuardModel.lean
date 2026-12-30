@@ -80,7 +80,7 @@ theorem collect : Collect (valid h) (guard a u w) (member a .j) := by
   have m : Form (ev (member a .j)) := by
     simp only [member,evaluate_atom]
     exact Form.atom _ _
-  apply (Semantic.collect_iff (formed (sound_rules h) u w).1 m j.1).mpr
+  apply (Semantic.collect_iff (formed (sound_rules h).toSteps u w).1 m j.1).mpr
   intro e
   obtain ⟨y,hy⟩ := direct h u w (fun x => Holds (ev q) (pair x e))
   refine ⟨y,?_⟩

@@ -28,25 +28,29 @@ def failure (U : Type) [Frame U] :=
 local notation "fail" => failure U
 
 /-- Every premise and conclusion mentions only programs. -/
-structure Rules (r : U → U → Prop) : Prop where
+structure Steps (r : U → U → Prop) : Prop where
   test : ∀ x y, r (atom x y) (atom x y)
   trans : ∀ {p q t}, r p q → r q t → r p t
   pull : ∀ {p q}, r p q → ∀ x, r (comp p x) (comp q x)
   left : ∀ {p q}, r p p → r q q → r (conj p q) p
   right : ∀ {p q}, r p p → r q q → r (conj p q) q
   meet : ∀ {p q t}, r p q → r p t → r p (conj q t)
-  fresh : ∀ p q, r p (deny q) ↔ r (conj (comp p tl) (comp q pack)) fail
+  freshOn : ∀ {p q}, r p p → r q q → ( r p (deny q) ↔ r (conj (comp p tl) (comp q pack)) fail)
   form : ∀ {q}, r q q → r (deny q) (deny q)
   stable : ∀ {q}, r q q → r (negative (negative q)) q
   identity : ∀ {p}, r p p → ∀ x, r p (atom x x)
   replace : ∀ {p}, r p p → r (conj (atom (fst U) (Sequent.snd U))
     (comp p (keep (Sequent.snd U)))) (comp p (keep (fst U)))
 
+/-- The earlier presentation also gives adjunction without formation premises. -/
+structure Rules (r : U → U → Prop) : Prop extends Steps r where
+  fresh : ∀ p q, r p (deny q) ↔ r (conj (comp p tl) (comp q pack)) fail
+
 def entail (r : U → U → Prop) (p q : Q) := r (erase p) (erase q)
 
-variable {r : U → U → Prop} (c : Rules r)
+variable {r : U → U → Prop} (c : Steps r)
 
-namespace Rules
+namespace Steps
 include c
 
 theorem formed (a : Shape) (f : U) : r (emit a f) (emit a f) := by
@@ -67,7 +71,7 @@ theorem binder (p : Q) (a : Shape) (f : U) :
   erw [entail,entail,erase_meet,erase_pull (U := U) p tl]
   change r _ (deny (emit a x)) ↔ r (conj _ (emit a x)) (erase _)
   have z : erase (absurdQ (Bare U)) = fail := erase_eq (U := U) _ _
-  rw [c.fresh,emit_pull,e,z]
+  rw [c.freshOn (c.reflexive p) (c.formed a x),emit_pull,e,z]
 
 theorem logic : Logic (entail r) where
   refl := c.reflexive
@@ -100,7 +104,9 @@ theorem logic : Logic (entail r) where
       erase_pull (U := U) p (keep (fst U))]
     exact c.replace (c.reflexive p)
 
-end Rules
+end Steps
+
+theorem Rules.logic (d : Rules r) : Logic (entail r) := d.toSteps.logic
 
 end Flat
 

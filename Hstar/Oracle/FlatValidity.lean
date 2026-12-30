@@ -47,6 +47,12 @@ theorem eval_failure :
     show ev (B).top = concrete.top from Merge.value_top]
   rfl
 
+theorem valid_fresh (p q : U) :
+    valid h p ((B).all q) ↔ valid h ((B).push (comp p tl) (comp q (repack U))) (failure U) := by
+  rw [valid,valid,evaluate_all,evaluate_push,repack,evaluateDot,evaluateDot,
+    evaluate_push,eval_tl,eval_hd,eval_failure]
+  exact Seq.fresh _ _
+
 theorem sound_rules : Rules (valid h) where
   test p q := by rw [valid,evaluate_atom]; exact Seq.atom _ _
   trans i j := Seq.trans i j
@@ -54,10 +60,8 @@ theorem sound_rules : Rules (valid h) where
   left i j := by rw [valid,evaluate_push]; exact Seq.left i j
   right i j := by rw [valid,evaluate_push]; exact Seq.right i j
   meet i j := by rw [valid,evaluate_push]; exact Seq.pair i j
-  fresh p q := by
-    rw [valid,valid,evaluate_all,evaluate_push,repack,evaluateDot,evaluateDot,
-      evaluate_push,eval_tl,eval_hd,eval_failure]
-    exact Seq.fresh _ _
+  freshOn _ _ := valid_fresh h _ _
+  fresh := valid_fresh h
   form i := by rw [valid,evaluate_all]; exact Seq.reject i
   stable i := by
     rw [valid,evaluate_negative,evaluate_negative]

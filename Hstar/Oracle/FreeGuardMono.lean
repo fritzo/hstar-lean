@@ -9,8 +9,8 @@ public import Hstar.Oracle.FlatCollect
 namespace Hstar.Observation.Completion.Reflection
 namespace Flat
 open Sequent Shallow
-namespace Rules
-variable {U : Type} [Frame U] {r : U → U → Prop} (c : Rules r)
+namespace Steps
+variable {U : Type} [Frame U] {r : U → U → Prop} (c : Steps r)
 local notation "B" => basis U
 local notation "hd" => Shallow.Basis.hd B
 local notation "tl" => Shallow.Basis.tl B
@@ -25,11 +25,11 @@ theorem pair_ok (i : r x x) (j : r y y) : r (conj x y) (conj x y) :=
   c.meet (c.left i j) (c.right i j)
 
 theorem antitone (i : r x x) (j : r y y) (h : r x y) : r (deny y) (deny x) := by
-  apply (c.fresh _ _).mpr
+  apply (c.freshOn (c.form j) i).mpr
   have k := c.pull (c.form j) tl
   have l := c.pull i pack
   exact c.trans (c.meet (c.left k l) (c.trans (c.right k l) (c.pull h pack)))
-    ((c.fresh _ _).mp (c.form j))
+    ((c.freshOn (c.form j) j).mp (c.form j))
 
 theorem negative_ok (i : r x x) : r (negative x) (negative x) :=
   c.form (c.pull i tl)
@@ -59,7 +59,12 @@ theorem collect_smaller (i : r x x) (j : r y y) (m : r u u) (h : r x y)
   have r2 := c.negative_ok k
   exact c.trans (c.antitone (c.form r2) (c.form r1) (c.antitone r1 r2 s)) (a q e)
 
-end Rules
+end Steps
+
+theorem Rules.collect_smaller {U : Type} [Frame U] {r : U → U → Prop} (c : Rules r) {x y u : U}
+    (i : r x x) (j : r y y) (m : r u u) (h : r x y)
+    (a : Collect r y u) : Collect r x u :=
+  c.toSteps.collect_smaller i j m h a
 
 end Flat
 

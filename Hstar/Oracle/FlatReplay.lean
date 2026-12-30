@@ -100,6 +100,7 @@ theorem logic : Rules r where
   left {p q} i j := c.use .left (by decide) (by decide) [p,q] ⟨i,j⟩
   right {p q} i j := c.use .right (by decide) (by decide) [p,q] ⟨i,j⟩
   meet {p q t} i j := c.use .meet (by decide) (by decide) [p,q,t] ⟨i,j⟩
+  freshOn _ _ := fresh c _ _
   fresh := fresh c
   form {p} i := c.use .form (by decide) (by decide) [p] i
   stable {p} i := c.use .stable (by decide) (by decide) [p] i

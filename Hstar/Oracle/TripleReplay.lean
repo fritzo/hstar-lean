@@ -54,7 +54,7 @@ theorem logic (b : Computes (tags a)) : Rules r := by
   exact fire d l ρ
 
 theorem read (b : Computes (tags a)) : Core a r := by
-  refine ⟨logic d b,?_,?_⟩
+  refine ⟨(logic d b).toSteps,?_,?_⟩
   · intro q j
     have f : Uniform.collectRule.Step h (assign [q]) := fire d .collect _
     rw [Uniform.step,show assign [q] 0 = q from rfl] at f

@@ -45,7 +45,7 @@ theorem erase_agrees (d m q : Q) :
   erw [erase_pull (U := U) d hd,erase_pull (U := U) q ((B).lift tl)]
   rfl
 
-theorem covers {r : U → U → Prop} (c : Rules r) {d m : Q}
+theorem covers {r : U → U → Prop} (c : Steps r) {d m : Q}
     (h : Collect r (erase d) (erase m)) (q : Q) :
     Covers (entail r) (bound d (iffQuery m (q.pull ((B).lift tl)))) := by
   apply c.logic.use_existence

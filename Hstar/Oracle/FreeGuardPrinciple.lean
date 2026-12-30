@@ -32,7 +32,7 @@ def guard (a : Alphabet) (p w : Syntax a) :=
   let y := b.atom (b.dot p (b.ap b.unc (check a w))) (b.dot p (b.ap b.k b.ci))
   b.push x y
 
-theorem formed {r : Syntax a → Syntax a → Prop} (l : Rules r) (p w : Syntax a) :
+theorem formed {r : Syntax a → Syntax a → Prop} (l : Steps r) (p w : Syntax a) :
     r (guard a p w) (guard a p w) := l.pair_ok (l.test _ _) (l.test _ _)
 
 structure Core (a : Alphabet) (r : Syntax a → Syntax a → Prop) : Prop
@@ -54,7 +54,7 @@ local notation "R" => code (Loop.tape alphabet)
 local notation "M" => check alphabet (code Choice.arms)
 variable {r : Program → Program → Prop}
 
-theorem compare_of (l : Rules r) (w : Loop.Compares (entail r) (callback red).tape) :
+theorem compare_of (l : Steps r) (w : Loop.Compares (entail r) (callback red).tape) :
     entail r D (Cell.eq (comp R (ap (B).unc M)) (comp R (ap K CI))) := by
   apply (callback red).on_points l.logic w
   have t := l.logic.pull (Choice.inspect_eq l.logic w) pack
@@ -65,7 +65,7 @@ theorem compare_of (l : Rules r) (w : Loop.Compares (entail r) (callback red).ta
   erw [Frame.beta (U := Plain) M,(B).constant,(callback red).machine.applyConst]
   exact t
 
-theorem contains_of (l : Rules r) (w : Loop.Compares (entail r) (callback red).tape) :
+theorem contains_of (l : Steps r) (w : Loop.Compares (entail r) (callback red).tape) :
     r (data alphabet) (guard alphabet R (code Choice.arms)) := by
   have k := compare_of l w
   erw [entail,General.erase_data,erase_eq (U := Program)] at k
@@ -73,15 +73,15 @@ theorem contains_of (l : Rules r) (w : Loop.Compares (entail r) (callback red).t
 
 theorem compare (l : Rules r) (f : FixRespect.Plain A r (code .leastFixedPoint)) :
     entail r D (Cell.eq (comp R (ap (B).unc M)) (comp R (ap K CI))) :=
-  compare_of l (Theory.compare_of l f red)
+  compare_of l.toSteps (Theory.compare_of l f red)
 
 theorem contains (l : Rules r) (f : FixRespect.Plain A r (code .leastFixedPoint)) :
     r (data alphabet) (guard alphabet R (code Choice.arms)) :=
-  contains_of l (Theory.compare_of l f red)
+  contains_of l.toSteps (Theory.compare_of l f red)
 
 theorem recover (c : Core alphabet r) : Theory alphabet .j r := by
   refine ⟨c.toRules,?_,c.fixed⟩
-  exact c.collect_smaller (c.test _ _) (formed c.toRules _ _) (c.test _ _)
+  exact c.collect_smaller (c.test _ _) (formed c.toSteps _ _) (c.test _ _)
     (contains c.toRules c.fixed) (c.sets _ _)
 
 end Domain
