@@ -6,6 +6,8 @@ The first comparison asks whether ordinary substitution, separate
 formation and smaller patterns pay for their extra rules and constants.
 Run the [fourteen replays](working-replays.md) to diagnose missing
 intermediates. Judge productivity on independent ordinary programs.
+See [compact equations](working-equations.md) for shorter key definitions,
+redundant signed rows and unconditional laws for abstraction.
 
 ## What is certified
 

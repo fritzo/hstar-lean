@@ -761,6 +761,7 @@ import Hstar.Oracle.WorkCenterClosure
 import Hstar.Oracle.WorkCenterHead
 import Hstar.Oracle.WorkCenterRead
 import Hstar.Oracle.WorkCenterRules
+import Hstar.Oracle.WorkCompact
 import Hstar.Oracle.WorkComponent
 import Hstar.Oracle.WorkComputation
 import Hstar.Oracle.WorkCover
@@ -799,6 +800,7 @@ import Hstar.Oracle.WorkReplay
 import Hstar.Oracle.WorkReplayNative
 import Hstar.Oracle.WorkReplayRequest
 import Hstar.Oracle.WorkRestrictedUnique
+import Hstar.Oracle.WorkSeedFusion
 import Hstar.Oracle.WorkSpelling
 import Hstar.Oracle.WorkSplice
 import Hstar.Oracle.WorkSquare
@@ -37799,6 +37801,82 @@ info: 'Hstar.Observation.Completion.Reflection.Work.Center.normalize_ok' depends
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.Center.normalize_ok
 
+/-! ## Hstar.Oracle.WorkCompact -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Compact.merged : ∀ (p : Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Delta.code
+      (Hstar.Observation.Completion.Reflection.Work.Alias.substitution.app p) =
+    Hstar.Observation.Completion.Reflection.Delta.code
+      (Hstar.Observation.Completion.Reflection.Formal.push
+        (Hstar.Observation.Completion.Reflection.Formal.push
+          (Hstar.Observation.Completion.Reflection.Flat.Spell.atom
+            Hstar.Observation.Completion.Reflection.Work.Compact.left
+            Hstar.Observation.Completion.Reflection.Work.Compact.right)
+          (Hstar.Observation.Completion.Reflection.Flat.Spell.neg
+            (Hstar.Observation.Completion.Reflection.Flat.Spell.neg
+              (p.comp
+                (Hstar.Observation.Completion.Reflection.Formal.push
+                  Hstar.Observation.Completion.Reflection.Work.Compact.right
+                  Hstar.Observation.Completion.Reflection.Formal.second)))))
+        (p.comp
+          (Hstar.Observation.Completion.Reflection.Formal.push Hstar.Observation.Completion.Reflection.Work.Compact.left
+            Hstar.Observation.Completion.Reflection.Formal.second)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Compact.merged
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Compact.merged' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Compact.merged
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Compact.post : ∀ (p b : Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Delta.code
+      (((Hstar.Observation.Completion.Reflection.Work.Alias.result false).app p).app b) =
+    Hstar.Observation.Completion.Reflection.Delta.code
+      (Hstar.Observation.Completion.Reflection.Formal.push p
+        (Hstar.Observation.Completion.Reflection.Flat.Spell.atom
+          ((Hstar.Term.leastFixedPoint.app b).comp Hstar.Observation.Completion.Reflection.Work.Compact.left)
+          ((Hstar.Term.leastFixedPoint.app b).comp Hstar.Observation.Completion.Reflection.Work.Compact.right)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Compact.post
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Compact.post' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Compact.post
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Compact.pre : ∀ (p b : Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Delta.code
+      (((Hstar.Observation.Completion.Reflection.Work.Alias.premise false).app p).app b) =
+    Hstar.Observation.Completion.Reflection.Delta.code
+      (Hstar.Observation.Completion.Reflection.Formal.push
+        (Hstar.Observation.Completion.Reflection.Work.Compact.invariant p)
+        ((Hstar.Observation.Completion.Reflection.Work.Compact.invariant p).comp b))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Compact.pre
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Compact.pre' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Compact.pre
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Compact.spec : ∀ (q : Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Delta.code (Hstar.Observation.Completion.Reflection.Work.Cover.spec.app q) =
+    Hstar.Observation.Completion.Reflection.Delta.code
+      (Hstar.Observation.Completion.Reflection.Work.Compact.statement q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Compact.spec
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Compact.spec' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Compact.spec
+
 /-! ## Hstar.Oracle.WorkComponent -/
 
 /--
@@ -39270,6 +39348,118 @@ info: 'Hstar.Observation.Completion.Reflection.Work.Fusion.solve_on' depends on 
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.Fusion.solve_on
+
+/-! ## Hstar.Oracle.WorkSeedFusion -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.SeedFusion.masked : ∀ (p f x : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.Reflection.Work.Support.mask p).app
+      (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app
+            ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app f)).app
+        x) =
+    ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app
+          ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app f)).app
+      ((Hstar.Observation.Completion.Reflection.Work.Support.mask p).app x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.SeedFusion.masked
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.SeedFusion.masked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.SeedFusion.masked
+/--
+info: Hstar.Observation.Completion.Reflection.Work.SeedFusion.observe : ∀ (r g x : Hstar.Observation.Completion),
+  ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app (r.comp g)).app (r.app x) ≤
+    r.app (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app (g.comp r)).app x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.SeedFusion.observe
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.SeedFusion.observe' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.SeedFusion.observe
+/--
+info: Hstar.Observation.Completion.Reflection.Work.SeedFusion.reindex : ∀ (p g h : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.Reflection.Work.Support.mask (p.comp h)).app (g.comp h) =
+    ((Hstar.Observation.Completion.Reflection.Work.Support.mask p).app g).comp h
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.SeedFusion.reindex
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.SeedFusion.reindex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.SeedFusion.reindex
+/--
+info: Hstar.Observation.Completion.Reflection.Work.SeedFusion.rotate : ∀ (r g x : Hstar.Observation.Completion),
+  r.app (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app (g.comp r)).app x) =
+    (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app
+      (r.comp (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.j)).app x).comp g))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.SeedFusion.rotate
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.SeedFusion.rotate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.SeedFusion.rotate
+/--
+info: Hstar.Observation.Completion.Reflection.Work.SeedFusion.seed : ∀ (f x : Hstar.Observation.Completion),
+  ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app f).app x =
+    (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app
+      (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.j)).app x).comp f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.SeedFusion.seed
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.SeedFusion.seed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.SeedFusion.seed
+/--
+info: Hstar.Observation.Completion.Reflection.Work.SeedFusion.split : ∀ (f g x : Hstar.Observation.Completion),
+  ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app (f ⊔ g)).app x =
+    (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app
+      (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app f).comp
+        (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.j)).app x).comp g))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.SeedFusion.split
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.SeedFusion.split' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.SeedFusion.split
+/--
+info: Hstar.Observation.Completion.Reflection.Work.SeedFusion.warm : ∀ (f g x y : Hstar.Observation.Completion),
+  ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app (f ⊔ g)).app (x ⊔ y) =
+    ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app (f ⊔ g)).app
+      (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app f).app x ⊔
+        ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app g).app y)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.SeedFusion.warm
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.SeedFusion.warm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.SeedFusion.warm
 
 /-! ## Hstar.Oracle.WorkSpelling -/
 
