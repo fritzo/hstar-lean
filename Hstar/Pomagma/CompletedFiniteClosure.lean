@@ -10,9 +10,9 @@ import Hstar.Oracle.FiniteRange
 import Hstar.Pomagma.CompletedCast
 import Hstar.Pomagma.CompletedOrder
 import Hstar.Pomagma.CompletedTypes
-import Mathlib.Basic.Finite.Prod
 import Mathlib.Order.Filter.AtTopBot.Basic
 import Mathlib.Order.Filter.Finite
+import Mathlib.Data.Fintype.Pi
 
 /-! # Finite-range closures and A-commutation on completed observations -/
 
@@ -207,6 +207,19 @@ theorem finiteClosure_intersection {a : Completion} (ha : finiteClosure a) (x : 
   finiteClosure_of_le ha (intersection_isClosure a x)
     (by rw [intersection_apply]; exact le_sup_left.trans (below_V _))
 
+-- These two specializations avoid lifting finite indices to a larger universe.
+private theorem finiteMaps (α β : Type) [Finite α] [Finite β] : Finite (α → β) := by
+  classical
+  obtain ⟨_⟩ := nonempty_fintype α
+  obtain ⟨_⟩ := nonempty_fintype β
+  exact Finite.of_fintype _
+
+private theorem finiteImage {α β : Type} [Finite α] (f : α → β) : (Set.range f).Finite := by
+  apply Set.finite_coe_iff.mp
+  apply Finite.of_surjective (Set.rangeFactorization f)
+  rintro ⟨_, ⟨x, rfl⟩⟩
+  exact ⟨x, rfl⟩
+
 theorem finiteClosure_intersection_curried {c : Completion} (hc : finiteClosure c) :
     finiteClosure (app P c) := by
   have hcl : app V (app P c) = app P c := by
@@ -224,6 +237,7 @@ theorem finiteClosure_intersection_curried {c : Completion} (hc : finiteClosure 
       exact (idempotent (closure_V _) z).le
   refine ⟨hcl, ?_⟩
   have : Finite (Set.range (app c)) := hc.2.to_subtype
+  have := finiteMaps (Set.range (app c)) (Set.range (app c))
   let phi : Set.range (app (app P c)) → (Set.range (app c) → Set.range (app c)) :=
     fun b y =>
       ⟨app b.val y.val, app b.val y.val, by
@@ -255,6 +269,7 @@ theorem finiteClosure_arrow {a b : Completion} (ha : finiteClosure a) (hb : fini
   refine ⟨arrow_closure ha.1 hb.1, ?_⟩
   have : Finite (Set.range (app a)) := ha.2.to_subtype
   have : Finite (Set.range (app b)) := hb.2.to_subtype
+  have := finiteMaps (Set.range (app a)) (Set.range (app b))
   let phi : Set.range (app (app (app R a) b)) → (Set.range (app a) → Set.range (app b)) :=
     fun u y =>
       ⟨app u.val y.val, by
@@ -299,7 +314,7 @@ theorem isNullaryPolynomial_finiteClosure {g : Completion} (hg : isNullaryPolyno
   apply finiteClosure_of_pure (Hstar.Polynomial.raw_closure _)
   have hf : (insert (Top.top : Behavior)
       (Set.range (Hstar.Polynomial.nullaryJoin (m := m)))).Finite :=
-    (Set.finite_range _).insert _
+    (finiteImage _).insert _
   refine hf.subset ?_
   rintro _ ⟨x, rfl⟩
   rcases (Hstar.Polynomial.raw_nullary_fixed_iff _).mp

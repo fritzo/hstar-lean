@@ -336,7 +336,7 @@ info: Hstar.Observation.Completion.A_eq_sSup_completedPairs : Hstar.Observation.
 #guard_msgs in
 #check @Hstar.Observation.Completion.A_eq_sSup_completedPairs
 /--
-info: 'Hstar.Observation.Completion.A_eq_sSup_completedPairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.A_eq_sSup_completedPairs' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.A_eq_sSup_completedPairs

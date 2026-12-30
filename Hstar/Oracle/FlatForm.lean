@@ -69,8 +69,11 @@ theorem form_all_iff :
     obtain ⟨_,i,_⟩ := decodes_all_iff.mp d
     exact ⟨_,i x⟩
   intro h e
-  choose F i using fun x => h x e
-  exact ⟨_,decodes_all i⟩
+  refine ⟨_,decodes_all (F := fun x => Holds q (pair x e)) ?_⟩
+  intro x
+  obtain ⟨P, d⟩ := h x e
+  rw [propext d.holds]
+  exact d
 
 theorem Form.all (h : Form q) : Form (concrete.all q) :=
   form_all_iff.mpr fun x e => h (pair x e)
@@ -82,8 +85,11 @@ theorem holds_all_iff :
     obtain ⟨_,i,rfl⟩ := decodes_all_iff.mp d
     exact ⟨_,i x,h x⟩
   intro h
-  choose F i n using h
-  exact ⟨_,decodes_all i,n⟩
+  refine ⟨_,decodes_all (F := fun _ => False) ?_,fun _ h => h⟩
+  intro x
+  obtain ⟨P, d, n⟩ := h x
+  rw [← propext (iff_false_intro n)]
+  exact d
 
 theorem holds_all (h : Form (concrete.all q)) (e : Completion) :
     Holds (concrete.all q) e ↔ ∀ x, ¬ Holds q (pair x e) := by

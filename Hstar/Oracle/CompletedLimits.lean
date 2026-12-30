@@ -59,6 +59,8 @@ namespace Approx
 
 abbrev Index := (x : Completion) → Below x
 
+local instance : Nonempty Index := ⟨fun x => ⟨⊥, embed_bot_le x⟩⟩
+
 def merge (i j : Index) : Index := fun x =>
   ⟨(i x).val ⊔ (j x).val, (embed_sup_le_iff _ _ _).mpr ⟨(i x).property, (j x).property⟩⟩
 

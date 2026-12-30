@@ -69,30 +69,38 @@ function observes a covered argument through one member of the family. -/
 theorem embed_app_le_iSup {ι : Sort*} [Nonempty ι] {X : ι → Behavior}
     (hX : Directed (· ≤ ·) X) (g : Behavior) {y : Behavior}
     (hy : embed y ≤ ⨆ i, embed (X i)) : embed (app g y) ≤ ⨆ i, embed (app g (X i)) := by
-  have hXi : ∀ i, X i = ofCode (X i).out := fun i => (Quotient.out_eq _).symm
+  have repr (i : ι) : ∃ t, X i = ofCode t := by
+    obtain ⟨t, ht⟩ := Quotient.exists_rep (X i)
+    exact ⟨t, ht.symm⟩
   induction g using Quotient.inductionOn with | h g
   induction y using Quotient.inductionOn with | h y
   intro args ha
-  let family : Set Code := Set.range fun i => (X i).out
-  have hne : family.Nonempty := ⟨_, Classical.arbitrary ι, rfl⟩
+  -- Keep every representative instead of choosing a section of the quotient.
+  let family : Set Code := {t | ∃ i, X i = ofCode t}
+  have hne : family.Nonempty := by
+    obtain ⟨i⟩ := (inferInstance : Nonempty ι)
+    obtain ⟨t, ht⟩ := repr i
+    exact ⟨t, i, ht⟩
   have hdir : ∀ b ∈ family, ∀ c ∈ family, ∃ d ∈ family, Less b d ∧ Less c d := by
-    rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
+    rintro b ⟨i, hi⟩ c ⟨j, hj⟩
     obtain ⟨k, hik, hjk⟩ := hX i j
-    rw [hXi i, hXi k] at hik
-    rw [hXi j, hXi k] at hjk
-    exact ⟨_, ⟨k, rfl⟩, hik, hjk⟩
+    obtain ⟨d, hd⟩ := repr k
+    rw [hi, hd] at hik
+    rw [hj, hd] at hjk
+    exact ⟨d, ⟨k, hd⟩, hik, hjk⟩
   have hcover : ∀ args, Probe y args → ∃ b ∈ family, Probe b args := by
     intro args h
     obtain ⟨i, hi⟩ := (mem_iSup _ _).mp (hy h)
-    rw [mem_embed, hXi i] at hi
-    exact ⟨_, ⟨i, rfl⟩, hi⟩
+    obtain ⟨b, hbi⟩ := repr i
+    rw [mem_embed, hbi] at hi
+    exact ⟨b, ⟨i, hbi⟩, hi⟩
   have hc : Converges (((Context.hole.appRight g).withArgs args).fill y) := by
     rw [Context.fill_withArgs]
     exact (converges_applyArgs _ _).mpr ha
-  obtain ⟨_, ⟨i, rfl⟩, hb⟩ := context_profile_cover hne hdir hcover _ hc
+  obtain ⟨b, ⟨i, hbi⟩, hb⟩ := context_profile_cover hne hdir hcover _ hc
   rw [Context.fill_withArgs, converges_applyArgs] at hb
   refine (mem_iSup _ _).mpr ⟨i, ?_⟩
-  rw [mem_embed, hXi i]
+  rw [mem_embed, hbi]
   exact hb
 
 end Completion

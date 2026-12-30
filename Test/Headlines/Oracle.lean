@@ -6587,7 +6587,7 @@ info: @Hstar.Observation.Completion.app_iSup_embed : ∀ {ι : Sort u_1} {κ : S
 #guard_msgs in
 #check @Hstar.Observation.Completion.app_iSup_embed
 /--
-info: 'Hstar.Observation.Completion.app_iSup_embed' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.app_iSup_embed' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.app_iSup_embed
@@ -6601,7 +6601,7 @@ info: @Hstar.Observation.Completion.app_osem : ∀ {ι : Sort u_1} [Nonempty ι]
 #guard_msgs in
 #check @Hstar.Observation.Completion.app_osem
 /--
-info: 'Hstar.Observation.Completion.app_osem' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.app_osem' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.app_osem
@@ -6733,7 +6733,7 @@ info: @Hstar.Observation.Completion.embed_app_le_iSup : ∀ {ι : Sort u_1} [Non
 #guard_msgs in
 #check @Hstar.Observation.Completion.embed_app_le_iSup
 /--
-info: 'Hstar.Observation.Completion.embed_app_le_iSup' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.embed_app_le_iSup' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.embed_app_le_iSup
@@ -6749,7 +6749,7 @@ info: @Hstar.Observation.OTerm.osem_fill_le : ∀ {ι : Sort u_1} {X : ι → Hs
 #guard_msgs in
 #check @Hstar.Observation.OTerm.osem_fill_le
 /--
-info: 'Hstar.Observation.OTerm.osem_fill_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.OTerm.osem_fill_le' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.OTerm.osem_fill_le
@@ -6765,7 +6765,7 @@ info: @Hstar.Observation.OTerm.osem_le_iff_contextual : ∀ {ι : Sort u_1} {X :
 #guard_msgs in
 #check @Hstar.Observation.OTerm.osem_le_iff_contextual
 /--
-info: 'Hstar.Observation.OTerm.osem_le_iff_contextual' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.OTerm.osem_le_iff_contextual' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.OTerm.osem_le_iff_contextual
@@ -6847,7 +6847,7 @@ info: @Hstar.Observation.OTerm.no_osem_negation : ∀ {ι : Sort u_1} {X : ι �
 #guard_msgs in
 #check @Hstar.Observation.OTerm.no_osem_negation
 /--
-info: 'Hstar.Observation.OTerm.no_osem_negation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.OTerm.no_osem_negation' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.OTerm.no_osem_negation
@@ -6863,7 +6863,7 @@ info: @Hstar.Observation.OTerm.osem_guarded_elim : ∀ {ι : Sort u_1} {X : ι �
 #guard_msgs in
 #check @Hstar.Observation.OTerm.osem_guarded_elim
 /--
-info: 'Hstar.Observation.OTerm.osem_guarded_elim' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.OTerm.osem_guarded_elim' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.OTerm.osem_guarded_elim
@@ -28548,7 +28548,7 @@ info: @Hstar.Observation.Completion.Additive.adjunction : ∀ {f : Hstar.Observa
 #guard_msgs in
 #check @Hstar.Observation.Completion.Additive.adjunction
 /--
-info: 'Hstar.Observation.Completion.Additive.adjunction' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Additive.adjunction' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Additive.adjunction
@@ -28559,7 +28559,7 @@ info: @Hstar.Observation.Completion.Additive.reflect : ∀ {f : Hstar.Observatio
 #guard_msgs in
 #check @Hstar.Observation.Completion.Additive.reflect
 /--
-info: 'Hstar.Observation.Completion.Additive.reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Additive.reflect' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Additive.reflect
@@ -33979,7 +33979,7 @@ info: Hstar.Observation.Completion.Streams.stream_num : ∀ (a : ℕ → Bool) (
 #guard_msgs in
 #check @Hstar.Observation.Completion.Streams.stream_num
 /--
-info: 'Hstar.Observation.Completion.Streams.stream_num' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Streams.stream_num' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Streams.stream_num
@@ -35072,7 +35072,7 @@ info: @Hstar.Observation.OTerm.embed_le_osem_iff : ∀ {ι : Sort u_1} {X : ι �
 #guard_msgs in
 #check @Hstar.Observation.OTerm.embed_le_osem_iff
 /--
-info: 'Hstar.Observation.OTerm.embed_le_osem_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.OTerm.embed_le_osem_iff' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.OTerm.embed_le_osem_iff
@@ -35088,7 +35088,7 @@ info: @Hstar.Observation.OTerm.embed_top_le_osem_of_app_bot : ∀ {ι : Sort u_1
 #guard_msgs in
 #check @Hstar.Observation.OTerm.embed_top_le_osem_of_app_bot
 /--
-info: 'Hstar.Observation.OTerm.embed_top_le_osem_of_app_bot' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.OTerm.embed_top_le_osem_of_app_bot' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.OTerm.embed_top_le_osem_of_app_bot
@@ -35134,7 +35134,7 @@ info: @Hstar.Observation.OTerm.osem_le_embed_bot_of_app_top : ∀ {ι : Sort u_1
 #guard_msgs in
 #check @Hstar.Observation.OTerm.osem_le_embed_bot_of_app_top
 /--
-info: 'Hstar.Observation.OTerm.osem_le_embed_bot_of_app_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.OTerm.osem_le_embed_bot_of_app_top' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.OTerm.osem_le_embed_bot_of_app_top
@@ -35150,7 +35150,7 @@ info: @Hstar.Observation.OTerm.osem_le_iff_app : ∀ {ι : Sort u_1} {X : ι →
 #guard_msgs in
 #check @Hstar.Observation.OTerm.osem_le_iff_app
 /--
-info: 'Hstar.Observation.OTerm.osem_le_iff_app' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.OTerm.osem_le_iff_app' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.OTerm.osem_le_iff_app
@@ -42025,7 +42025,7 @@ info: Hstar.Observation.Completion.Cut.name_le : ∀ (p : ℕ → Prop) (x : Hst
 #guard_msgs in
 #check @Hstar.Observation.Completion.Cut.name_le
 /--
-info: 'Hstar.Observation.Completion.Cut.name_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Hstar.Observation.Completion.Cut.name_le' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Cut.name_le

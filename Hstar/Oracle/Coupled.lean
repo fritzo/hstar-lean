@@ -43,7 +43,8 @@ theorem iSup_app_embed {ι : Sort*} (f : ι → Completion) (x : Behavior) :
   rw [app_left]
   refine iSup_le fun b => ?_
   intro args ha
-  have hx : Behavior.ofCode x.out = x := Quotient.out_eq _
+  obtain ⟨t, ht⟩ := Quotient.exists_rep x
+  have hx : Behavior.ofCode t = x := ht
   rw [mem_embed, ← hx, Behavior.mem_traces_app] at ha
   obtain ⟨i, hi⟩ := (mem_iSup _ _).mp (b.property ha)
   obtain ⟨g, hg, h⟩ := (f i).covered hi
