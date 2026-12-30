@@ -1,5 +1,9 @@
 # Full reflection with unary relations
 
+The newer [guarded presentation](guarded-arithmetic.md) keeps the
+same clause count, uses local decoding and derives case analysis.
+This note describes the earlier presentation and its encoding choices.
+
 **Two unary predicates and twenty positive Horn clauses** suffice to
 translate every derivation of the reference system for full
 second-order arithmetic, including open derivations. The programs use

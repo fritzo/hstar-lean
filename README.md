@@ -80,8 +80,11 @@ Beyond the paper, checked Lean 4 results are organized into eight areas
   semantic induction and structural games
   ([semantic-induction.md](doc/semantic-induction.md),
   [structural-game.md](doc/structural-game.md)).
-- **Conditional reflection and induction** translate full second-order
-  arithmetic into [twenty Horn clauses on two unary predicates](doc/unary-reflection.md).
+- **Conditional reflection and induction** translate the full reference
+  calculus for second-order arithmetic into
+  [twenty Horn clauses on two unary predicates](doc/guarded-arithmetic.md)
+  above program conversion. A [single guard equation](doc/guarded-layers.md)
+  certifies inductive representations and yields local fold uniqueness.
   [Finite search](doc/unary-reflection.md#finite-experiments) compares
   packed entailments, direct theoremhood and order lookups.
   [Compact totality](doc/compact-totality.md) expresses the induction

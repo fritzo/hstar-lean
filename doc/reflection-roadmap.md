@@ -1,13 +1,18 @@
 # From ranked proofs to rules on programs
 
-The [unary presentation](unary-reflection.md) translates full
-second-order arithmetic with twenty Horn clauses, two unary relations
-and ordinary program application. It requires no new binary symbols.
-The strongest current search results come from skipping packed proof
-keys when order or direct theoremhood suffices. The optional unary
-predicate `Known` stores a theorem on its own key. In a [fixed-node experiment](unary-reflection.md#finite-experiments)
-with 65,536 classes a single derived order clause raised the number of
-distinct arithmetic and finite-set conclusions from 29 to 77 of 77.
+The [guarded unary presentation](guarded-arithmetic.md) translates
+every proof in the repository's full second-order arithmetic calculus.
+It uses twenty positive Horn clauses above program conversion, two
+unary relations and ordinary application. It requires no new binary
+symbols. A [single guard equation](guarded-layers.md) suffices to use
+any infinite certified finite polynomial datatype. It also supports
+direct order rules for recursion on the whole datatype.
+
+The [earlier unary presentation](unary-reflection.md) includes an
+optional unary predicate `Known` for storing a theorem on its own key.
+The [fixed-node experiment](unary-reflection.md#finite-experiments)
+suggests trying direct order rules. It held the available applications
+fixed and gives no estimate for full saturation.
 
 The [binary presentation](binary-reflection.md) serves as a reference
 calculus. Its eleven clauses for ranks reduce to
@@ -73,35 +78,40 @@ rank alignment, totality and one use of comprehension.
 A possible later restriction would supply existence
 only for least solutions of comparisons between two graph programs.
 
+## What local decoding buys
+
+The [finite power set stages](program-sets.md#arithmetic-from-the-stages)
+now pass the full translation. The same successor provably admits no
+global decoder. [Guarded formation](../Hstar/Oracle/GuardedFormation.lean)
+retains data membership while processing the recursive call and derives
+case analysis from induction. The four closed data facts cover seed
+formation, successor formation, decoding on data and one induction test.
+Comprehension remains a separate clause.
+
+The [shape construction](guarded-layers.md) gives a choice of two
+guards. One enumerates actual constructor arguments. The other is
+shared by all representations of the same shape and enumerates ordinary
+trees. The latter also supports induction on images where constructors
+forget their arguments. Mere enumeration of such images can hide a
+failed induction step.
+
 ## Next comparisons
 
-Two questions now have concrete tests. On the proof side, try replacing
-the decoder equation on every program by its restriction to generated
-data. The [finite power set stages](program-sets.md#arithmetic-from-the-stages)
-have a finite decoder on their carrier and provably admit no global
-decoder for this successor program. The existing fold, addition
-and multiplication work on the carrier. The remaining test is to
-replace global conversions in proofs by guarded comparisons.
-
-More precisely, let `z` be the seed, `s` the successor, `k` the decoder,
-`K a b = a` and `R a b c = c a`. Let `G` be the
-[order guard](../Hstar/Oracle/SelectorGuard.lean) for the orbit of
-`z` under `s`. Try the following two equations as premises.
-
-```text
-k z = K
-G (k ∘ s) = G R
-```
-
-Guard equality compares the programs at every generated input.
-In particular, a change of representative underneath the guard
-needs justification whenever a higher-order callback can inspect
-inputs outside that orbit. Audit those callbacks first.
+There are two distinct proof obligations worth pursuing.
+First audit the [source calculus](guarded-arithmetic.md) against an
+independent axiomatization of full second-order arithmetic. Second,
+try deriving the four data facts from a common algebra of constructor
+comparisons inside the finite proof system. The current construction
+certifies their soundness in the completion when selecting a theory.
+The whole-datatype induction and fusion rules are semantic consequences.
+It is open which of them can replace clauses in that theory.
 
 On the search side use full saturation over the available classes.
 Report occupied application slots alongside the class count.
-Recompute congruence when new nodes imply equalities. The earlier
-fixed-node results above do not measure this workload.
+Recompute congruence when new nodes imply equalities. Compare direct
+order rules on generated data against the shared tree versions, keeping
+the enumeration distribution fixed. Count conclusions on common keys
+and record costs to saturation separately.
 
 Measure how far unary theoremhood and order suffice on independent
 program distributions. The [first experiments](unary-reflection.md#finite-experiments)
