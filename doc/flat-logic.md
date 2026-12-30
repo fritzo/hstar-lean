@@ -74,3 +74,31 @@ induction claim.
 lake build Hstar.Oracle.FlatRules Hstar.Oracle.FlatRepack
 lake env leanchecker Hstar.Oracle.FlatShape Hstar.Oracle.FlatRules Hstar.Oracle.FlatRepack
 ```
+
+## The mathematical principles
+
+Two more implications suffice for the full source compiler.
+[Flat.Theory.compile](../Hstar/Oracle/FlatCompile.lean) works on a
+program algebra with the specified conversion laws.
+[Flat.sound](../Hstar/Oracle/FlatSound.lean) verifies both implications
+on the quotient for a valid data orbit and a membership action
+representing all subsets. The action sends a datum and set name to a
+new name. Membership says the resulting name equals the given name.
+
+* Comprehension takes `ok q` to `R (matches q) ⊢ F`.
+  At an environment `[y,e]`, `matches q` asserts that for every datum
+  `x`, membership in `y` agrees with `q [x,e]`. The
+  [exact reading](../Hstar/Oracle/FlatWitness.lean) is that each
+  environment has some such name. No program must compute it.
+* [Fixed point induction](fixed-point-induction.md) takes a proof of
+  preservation of a family of equations to their validity at the
+  least fixed point. Its premise alone certifies formation of the guard.
+  The [same proof](../Hstar/Oracle/LoopCallback.lean) of equational
+  induction works in both representations.
+
+[Flat.source_iff](../Hstar/Oracle/FlatTruth.lean) proves that the
+translated sequent is valid exactly when the source formula is true
+under all assignments. In the reverse direction any environment
+satisfying the sort guards supplies an assignment by projection.
+This equivalence concerns truth in the full model. The proof
+translation concerns derivations in the formal source calculus.
