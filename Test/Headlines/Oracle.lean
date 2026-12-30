@@ -767,7 +767,12 @@ import Hstar.Oracle.WorkFacts
 import Hstar.Oracle.WorkFixedNative
 import Hstar.Oracle.WorkFixedPort
 import Hstar.Oracle.WorkFixedSigns
+import Hstar.Oracle.WorkFusion
+import Hstar.Oracle.WorkFusionKeys
+import Hstar.Oracle.WorkFusionRules
 import Hstar.Oracle.WorkLogic
+import Hstar.Oracle.WorkMask
+import Hstar.Oracle.WorkMaskRules
 import Hstar.Oracle.WorkNames
 import Hstar.Oracle.WorkNegative
 import Hstar.Oracle.WorkOrbit
@@ -37991,6 +37996,126 @@ info: 'Hstar.Observation.Completion.Reflection.Work.Fixed.Port.via_ok' depends o
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.Fixed.Port.via_ok
 
+/-! ## Hstar.Oracle.WorkFusion -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Fusion.backward : ∀ {f g r : Hstar.Observation.Completion},
+  (r.comp g).comp r ≤ r.comp f →
+    (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app (r.comp g) ≤
+      r.app ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fusion.backward
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fusion.backward' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fusion.backward
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Fusion.forward : ∀ {f g r : Hstar.Observation.Completion},
+  r.comp f ≤ (r.comp g).comp r →
+    r.app ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app f) ≤
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app (r.comp g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fusion.forward
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fusion.forward' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fusion.forward
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Fusion.solve : ∀ {r : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Samples.Substitution r →
+    ∀ (f : Hstar.Observation.Completion),
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app
+          (r.comp ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app f)) =
+        r.app ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).comp f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fusion.solve
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fusion.solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fusion.solve
+
+/-! ## Hstar.Oracle.WorkFusionKeys -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Fusion.callbacks_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Fusion.callbacks
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fusion.callbacks_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fusion.callbacks_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fusion.callbacks_ok
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Fusion.scope_ok : ∀ {r : Hstar.Term → Hstar.Term},
+  (∀ (t : Hstar.Term),
+      Hstar.Observation.Completion.Samples.Restriction (Hstar.Observation.Completion.DataTerms.value (r t))) →
+    Hstar.Observation.Completion.Reflection.Work.Certified
+      (Hstar.Observation.Completion.Reflection.Work.Fusion.usingScope r)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fusion.scope_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fusion.scope_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fusion.scope_ok
+
+/-! ## Hstar.Oracle.WorkFusionRules -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Fusion.deflations_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Fusion.deflations
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fusion.deflations_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fusion.deflations_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fusion.deflations_ok
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Fusion.scopes_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Fusion.scopes
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fusion.scopes_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fusion.scopes_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fusion.scopes_ok
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Fusion.transport_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Fusion.transport
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fusion.transport_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fusion.transport_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fusion.transport_ok
+
 /-! ## Hstar.Oracle.WorkLogic -/
 
 /--
@@ -38028,6 +38153,138 @@ info: 'Hstar.Observation.Completion.Reflection.Work.formation_ok' depends on axi
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.formation_ok
+
+/-! ## Hstar.Oracle.WorkMask -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Fusion.mask_join : ∀ (x y : Hstar.Term),
+  Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Reflection.Work.Fusion.mask (x.join y)) =
+    (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Reflection.Work.Fusion.mask x)).comp
+      (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Reflection.Work.Fusion.mask y))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fusion.mask_join
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fusion.mask_join' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fusion.mask_join
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Fusion.mask_order : ∀ (x y : Hstar.Term),
+  Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Reflection.Work.Fusion.mask y) ≤
+      Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Reflection.Work.Fusion.mask x) ↔
+    Hstar.Observation.Completion.DataTerms.value y ≤
+      Hstar.Observation.Completion.DataTerms.value (Hstar.Term.div.comp x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fusion.mask_order
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fusion.mask_order' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fusion.mask_order
+
+/-! ## Hstar.Oracle.WorkMaskRules -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Fusion.maskLaws_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Fusion.maskLaws
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fusion.maskLaws_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fusion.maskLaws_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fusion.maskLaws_ok
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Fusion.maskNegative_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Fusion.maskNegative
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fusion.maskNegative_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fusion.maskNegative_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fusion.maskNegative_ok
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Fusion.maskPositive_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Fusion.maskPositive
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fusion.maskPositive_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fusion.maskPositive_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fusion.maskPositive_ok
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Fusion.maskStrict_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Fusion.maskStrict
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fusion.maskStrict_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fusion.maskStrict_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fusion.maskStrict_ok
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Fusion.maskUnique_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Fusion.maskUnique
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fusion.maskUnique_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fusion.maskUnique_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fusion.maskUnique_ok
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Fusion.mask_strict : ∀ (x : Hstar.Term),
+  (Hstar.Observation.Completion.Reflection.Work.strict
+        (Hstar.Observation.Completion.Reflection.Work.Fusion.mask x)).True ↔
+    Hstar.Observation.Completion.DataTerms.value x = Hstar.Observation.Completion.DataTerms.value Hstar.Term.bottom
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fusion.mask_strict
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fusion.mask_strict' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fusion.mask_strict
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Fusion.mask_unique : ∀ (x : Hstar.Term),
+  (Hstar.Observation.Completion.DataTerms.value
+        (Hstar.Observation.Completion.Reflection.Work.Fusion.mask x)).UniqueFix ↔
+    ¬(Hstar.Observation.Completion.Reflection.Work.strict x).True
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fusion.mask_unique
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fusion.mask_unique' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fusion.mask_unique
 
 /-! ## Hstar.Oracle.WorkNames -/
 
