@@ -359,6 +359,8 @@ import Hstar.Oracle.UnaryProof
 import Hstar.Oracle.UnarySpecialize
 import Hstar.Oracle.UnaryTables
 import Hstar.Oracle.UnaryZeros
+import Hstar.Oracle.UniqueFix
+import Hstar.Oracle.UniqueProjection
 import Hstar.Oracle.WellFounded
 import Hstar.Oracle.ZeroCut
 import Hstar.Oracle.ZeroFiber
@@ -20693,6 +20695,138 @@ info: 'Hstar.Observation.Completion.Reflection.Board.Unary.zeros' depends on axi
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Board.Unary.zeros
+
+/-! ## Hstar.Oracle.UniqueFix -/
+
+/--
+info: @Hstar.Observation.Completion.UniqueFix.fusion : ∀ {f g h : Hstar.Observation.Completion},
+  g.UniqueFix →
+    h.comp f = g.comp h →
+      h.app ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app f) =
+        (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app g
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.UniqueFix.fusion
+/--
+info: 'Hstar.Observation.Completion.UniqueFix.fusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.UniqueFix.fusion
+/--
+info: @Hstar.Observation.Completion.UniqueFix.fusion_le : ∀ {f g h : Hstar.Observation.Completion},
+  g.UniqueFix →
+    h.comp f ≤ g.comp h →
+      h.app ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app f) ≤
+        (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app g
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.UniqueFix.fusion_le
+/--
+info: 'Hstar.Observation.Completion.UniqueFix.fusion_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.UniqueFix.fusion_le
+/--
+info: @Hstar.Observation.Completion.UniqueFix.iff_commutes : ∀ {f : Hstar.Observation.Completion},
+  f.UniqueFix ↔
+    ∀ (g : Hstar.Observation.Completion),
+      g.comp f = f.comp g →
+        g.app ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app f) =
+          (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.UniqueFix.iff_commutes
+/--
+info: 'Hstar.Observation.Completion.UniqueFix.iff_commutes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.UniqueFix.iff_commutes
+/--
+info: @Hstar.Observation.Completion.UniqueFix.iff_fixed : ∀ {f : Hstar.Observation.Completion},
+  f.UniqueFix ↔ ∃! x, f.app x = x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.UniqueFix.iff_fixed
+/--
+info: 'Hstar.Observation.Completion.UniqueFix.iff_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.UniqueFix.iff_fixed
+/--
+info: @Hstar.Observation.Completion.UniqueFix.rotate : ∀ {f g : Hstar.Observation.Completion},
+  (f.comp g).UniqueFix → (g.comp f).UniqueFix
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.UniqueFix.rotate
+/--
+info: 'Hstar.Observation.Completion.UniqueFix.rotate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.UniqueFix.rotate
+/--
+info: @Hstar.Observation.Completion.UniqueFix.square : ∀ {f : Hstar.Observation.Completion},
+  (f.comp f).UniqueFix ↔ f.UniqueFix
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.UniqueFix.square
+/--
+info: 'Hstar.Observation.Completion.UniqueFix.square' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.UniqueFix.square
+
+/-! ## Hstar.Oracle.UniqueProjection -/
+
+/--
+info: Hstar.Observation.Completion.Projection.total_iff_unique : ∀ (P : Hstar.Observation.Completion.Projection)
+  (f : Hstar.Observation.Completion),
+  P.Total f ↔ (P.norm P f).UniqueFix ∧ (P.norm P f).app (Hstar.Observation.Completion.embed ⊥) = P.base
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.total_iff_unique
+/--
+info: 'Hstar.Observation.Completion.Projection.total_iff_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.total_iff_unique
+/--
+info: Hstar.Observation.Completion.UniqueFix.close_right : ∀ (f : Hstar.Observation.Completion),
+  (f.comp ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app f)).UniqueFix ↔
+    f.UniqueFix
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.UniqueFix.close_right
+/--
+info: 'Hstar.Observation.Completion.UniqueFix.close_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.UniqueFix.close_right
+/--
+info: Hstar.Observation.Completion.UniqueFix.iff_total : ∀ (f : Hstar.Observation.Completion),
+  f.UniqueFix ↔ (Hstar.Observation.Completion.Projection.ofClosure f).Total f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.UniqueFix.iff_total
+/--
+info: 'Hstar.Observation.Completion.UniqueFix.iff_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.UniqueFix.iff_total
+/--
+info: @Hstar.Observation.Completion.UniqueFix.interval : ∀ {f g : Hstar.Observation.Completion},
+  g.UniqueFix →
+    f ≤ g →
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app g ≤
+          (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app f →
+        f.UniqueFix
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.UniqueFix.interval
+/--
+info: 'Hstar.Observation.Completion.UniqueFix.interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.UniqueFix.interval
 
 /-! ## Hstar.Oracle.WellFounded -/
 
