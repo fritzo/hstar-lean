@@ -139,3 +139,34 @@ decoder converts back. [Checks.convert_back and Checks.equiv_at](../Hstar/Oracle
 prove the round trip and exhibit an isomorphism implemented in both
 directions by finite terms. These are sound additional rules for
 the completion, separate from the proof translation.
+
+## Induction without a logical connective
+
+A single comparison tests closure of a zero set under all constructors.
+Let `BOT` denote the least program and `DIV` take it to itself and
+every other input to the greatest program. Write `scan` for the
+enumerator of the data. The [gather](../Hstar/Oracle/LayerChildren.lean)
+program joins just the recursive fields, using `BOT` for an empty join.
+Let `children p = step gather p`. For example, at a binary node with
+children `x` and `y`, the result is `p x ⊔ p y`, where `⊔` means join.
+
+For any certified presentation the following are equivalent.
+
+```text
+H p ≤ H (DIV ∘ children p)
+H p ≤ H (children p)
+scan p = BOT
+```
+
+The first line says that whenever the test vanishes on the children
+it vanishes at the parent. In particular it has to vanish at every
+leaf. `Checks.closed` identifies this premise with closure of the
+zero set. `Checks.induction` gives the conclusion on the **whole**
+datatype. Conversely if the test vanishes everywhere on data, even
+the second, unmasked comparison holds.
+
+The equivalence extends to any `step b` in place of `children` if
+`scan (step b BOT) = BOT`. In [Checks.strict_iff](../Hstar/Oracle/LayerInduction.lean)
+take the upper solution in the comparison rule to be `BOT`.
+For `Checks.hereditary` absorb `DIV` into `b`. No hypothesis about
+the behavior of `b` on non-data is used.

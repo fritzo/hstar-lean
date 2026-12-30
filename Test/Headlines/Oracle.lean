@@ -198,9 +198,11 @@ import Hstar.Oracle.KernelOrder
 import Hstar.Oracle.KernelPower
 import Hstar.Oracle.LayerAction
 import Hstar.Oracle.LayerArithmetic
+import Hstar.Oracle.LayerChildren
 import Hstar.Oracle.LayerEnumeration
 import Hstar.Oracle.LayerFold
 import Hstar.Oracle.LayerFusion
+import Hstar.Oracle.LayerInduction
 import Hstar.Oracle.LayerIsomorphism
 import Hstar.Oracle.LayerPolynomial
 import Hstar.Oracle.LayerShape
@@ -11461,6 +11463,64 @@ info: 'Hstar.Observation.Completion.Generation.Layer.Shape.check_iff' depends on
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Generation.Layer.Shape.check_iff
 
+/-! ## Hstar.Oracle.LayerChildren -/
+
+/--
+info: @Hstar.Observation.Completion.Generation.Layer.Shape.Checks.closed : ∀
+  {a : Hstar.Observation.Completion.Generation.Layer.Shape} {p : Hstar.Observation.Completion} {f dec : Hstar.Term},
+  a.Checks f dec →
+    ((a.restrictTo f).app p ≤
+        (a.restrictTo f).app
+          ((Hstar.Observation.Completion.embed Hstar.Observation.Behavior.div).comp ((a.children dec).app p)) ↔
+      have X := {y | y ∈ a.data f ∧ p.app y = Hstar.Observation.Completion.embed ⊥};
+      (Hstar.Observation.Completion.DataTerms.value f).app '' a.layer X ⊆ X)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.Shape.Checks.closed
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.Shape.Checks.closed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.Shape.Checks.closed
+/--
+info: @Hstar.Observation.Completion.Generation.Layer.Shape.Checks.induction : ∀
+  {a : Hstar.Observation.Completion.Generation.Layer.Shape} {p : Hstar.Observation.Completion} {f dec : Hstar.Term},
+  a.Checks f dec →
+    ((a.restrictTo f).app p ≤
+        (a.restrictTo f).app
+          ((Hstar.Observation.Completion.embed Hstar.Observation.Behavior.div).comp ((a.children dec).app p)) ↔
+      (a.scan f).app p = Hstar.Observation.Completion.embed ⊥)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.Shape.Checks.induction
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.Shape.Checks.induction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.Shape.Checks.induction
+/--
+info: @Hstar.Observation.Completion.Generation.Layer.Shape.gather_iff : ∀
+  {a : Hstar.Observation.Completion.Generation.Layer.Shape} {D : Set Hstar.Observation.Completion}
+  {x p : Hstar.Observation.Completion},
+  x ∈ a.layer D →
+    ((Hstar.Observation.Completion.DataTerms.value a.gather).app ((a.map p).app x) =
+        Hstar.Observation.Completion.embed ⊥ ↔
+      x ∈ a.layer {y | y ∈ D ∧ p.app y = Hstar.Observation.Completion.embed ⊥})
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.Shape.gather_iff
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.Shape.gather_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.Shape.gather_iff
+
 /-! ## Hstar.Oracle.LayerEnumeration -/
 
 /--
@@ -11628,6 +11688,64 @@ info: 'Hstar.Observation.Completion.Generation.Layer.Shape.Checks.fusion_on' dep
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Generation.Layer.Shape.Checks.fusion_on
+
+/-! ## Hstar.Oracle.LayerInduction -/
+
+/--
+info: @Hstar.Observation.Completion.Generation.Layer.Shape.Checks.erase_div : ∀
+  {a : Hstar.Observation.Completion.Generation.Layer.Shape} {f dec : Hstar.Term} {b p : Hstar.Observation.Completion},
+  a.Checks f dec →
+    (a.scan f).app ((a.body dec b).app (Hstar.Observation.Completion.embed ⊥)) = Hstar.Observation.Completion.embed ⊥ →
+      (a.restrictTo f).app p ≤
+          (a.restrictTo f).app
+            ((Hstar.Observation.Completion.embed Hstar.Observation.Behavior.div).comp ((a.body dec b).app p)) →
+        (a.restrictTo f).app p ≤ (a.restrictTo f).app ((a.body dec b).app p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.Shape.Checks.erase_div
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.Shape.Checks.erase_div' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.Shape.Checks.erase_div
+/--
+info: @Hstar.Observation.Completion.Generation.Layer.Shape.Checks.hereditary : ∀
+  {a : Hstar.Observation.Completion.Generation.Layer.Shape} {f dec : Hstar.Term} {b p : Hstar.Observation.Completion},
+  a.Checks f dec →
+    (a.scan f).app ((a.body dec b).app (Hstar.Observation.Completion.embed ⊥)) = Hstar.Observation.Completion.embed ⊥ →
+      ((a.restrictTo f).app p ≤
+          (a.restrictTo f).app
+            ((Hstar.Observation.Completion.embed Hstar.Observation.Behavior.div).comp ((a.body dec b).app p)) ↔
+        (a.scan f).app p = Hstar.Observation.Completion.embed ⊥)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.Shape.Checks.hereditary
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.Shape.Checks.hereditary' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.Shape.Checks.hereditary
+/--
+info: @Hstar.Observation.Completion.Generation.Layer.Shape.Checks.strict_iff : ∀
+  {a : Hstar.Observation.Completion.Generation.Layer.Shape} {f dec : Hstar.Term} {b p : Hstar.Observation.Completion},
+  a.Checks f dec →
+    (a.scan f).app ((a.body dec b).app (Hstar.Observation.Completion.embed ⊥)) = Hstar.Observation.Completion.embed ⊥ →
+      ((a.restrictTo f).app p ≤ (a.restrictTo f).app ((a.body dec b).app p) ↔
+        (a.scan f).app p = Hstar.Observation.Completion.embed ⊥)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.Shape.Checks.strict_iff
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.Shape.Checks.strict_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.Shape.Checks.strict_iff
 
 /-! ## Hstar.Oracle.LayerIsomorphism -/
 
