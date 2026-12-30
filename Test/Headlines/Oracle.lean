@@ -681,6 +681,15 @@ import Hstar.Oracle.TripleGround
 import Hstar.Oracle.TripleModel
 import Hstar.Oracle.TripleReplay
 import Hstar.Oracle.TupleTables
+import Hstar.Oracle.TwinDeletion
+import Hstar.Oracle.TwinFixed
+import Hstar.Oracle.TwinMeaning
+import Hstar.Oracle.TwinModel
+import Hstar.Oracle.TwinSentence
+import Hstar.Oracle.TwinSequents
+import Hstar.Oracle.TwinTruth
+import Hstar.Oracle.TwinValidity
+import Hstar.Oracle.TwinWitness
 import Hstar.Oracle.TypedRules
 import Hstar.Oracle.UnaryClosure
 import Hstar.Oracle.UnaryGrid
@@ -33910,6 +33919,214 @@ info: 'Hstar.Observation.Completion.Reflection.tuples_selectable' depends on axi
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.tuples_selectable
+
+/-! ## Hstar.Oracle.TwinDeletion -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Twin.deletion : Hstar.Observation.Completion.Reflection.Flat.Annihilator.Feedback.short =
+    Hstar.Observation.Completion.Reflection.Mixed.given Hstar.Observation.Completion.Reflection.Audit.Short.law ++
+      Hstar.Observation.Completion.Reflection.Flat.Exchange.reflect ::
+        (Hstar.Observation.Completion.Reflection.Mixed.base ++
+          Hstar.Observation.Completion.Reflection.Mixed.plain
+              Hstar.Observation.Completion.Reflection.Flat.Double.separation ::
+            List.map Hstar.Observation.Completion.Reflection.Mixed.plain
+              Hstar.Observation.Completion.Reflection.Twin.core) ∧
+  Hstar.Observation.Completion.Reflection.Twin.short =
+      Hstar.Observation.Completion.Reflection.Mixed.given Hstar.Observation.Completion.Reflection.Audit.Short.law ++
+        Hstar.Observation.Completion.Reflection.Flat.Exchange.reflect ::
+          (Hstar.Observation.Completion.Reflection.Mixed.base ++
+            List.map Hstar.Observation.Completion.Reflection.Mixed.plain
+              Hstar.Observation.Completion.Reflection.Twin.core) ∧
+    Hstar.Observation.Completion.Reflection.Mixed.Derives
+        Hstar.Observation.Completion.Reflection.Flat.Annihilator.Feedback.short
+        Hstar.Observation.Completion.Reflection.Twin.goal ∧
+      ¬Hstar.Observation.Completion.Reflection.Mixed.Derives Hstar.Observation.Completion.Reflection.Twin.short
+          Hstar.Observation.Completion.Reflection.Twin.goal
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Twin.deletion
+/--
+info: 'Hstar.Observation.Completion.Reflection.Twin.deletion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Twin.deletion
+/--
+info: Hstar.Observation.Completion.Reflection.Twin.no_name : ∀ (p : Hstar.Observation.Completion.Reflection.Twin.Two),
+  ¬Hstar.Observation.Completion.Reflection.Twin.names p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Twin.no_name
+/--
+info: 'Hstar.Observation.Completion.Reflection.Twin.no_name' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Twin.no_name
+
+/-! ## Hstar.Oracle.TwinFixed -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Twin.plain_valid : Hstar.Observation.Completion.Reflection.FixRespect.Plain
+  Hstar.Observation.Completion.Shallow.Basis.concrete Hstar.Observation.Completion.Reflection.Twin.Seq
+  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Twin.plain_valid
+/--
+info: 'Hstar.Observation.Completion.Reflection.Twin.plain_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Twin.plain_valid
+
+/-! ## Hstar.Oracle.TwinMeaning -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Twin.Decodes.unique : ∀ {a : Hstar.Observation.Completion.Reflection.Twin.Two}
+  {P Q : Prop},
+  Hstar.Observation.Completion.Reflection.Twin.Decodes a P →
+    Hstar.Observation.Completion.Reflection.Twin.Decodes a Q → P = Q
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Twin.Decodes.unique
+/--
+info: 'Hstar.Observation.Completion.Reflection.Twin.Decodes.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Twin.Decodes.unique
+
+/-! ## Hstar.Oracle.TwinModel -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Twin.model : Hstar.Observation.Completion.Reflection.Mixed.Models
+  Hstar.Observation.Completion.Reflection.Twin.meaning Hstar.Observation.Completion.Reflection.Twin.rules
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Twin.model
+/--
+info: 'Hstar.Observation.Completion.Reflection.Twin.model' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Twin.model
+/--
+info: @Hstar.Observation.Completion.Reflection.Twin.sound : ∀ {p : Hstar.Observation.Completion.Reflection.Mixed.Fact},
+  Hstar.Observation.Completion.Reflection.Mixed.Derives Hstar.Observation.Completion.Reflection.Twin.short p →
+    Hstar.Observation.Completion.Reflection.Mixed.TrueIn Hstar.Observation.Completion.Reflection.Twin.meaning p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Twin.sound
+/--
+info: 'Hstar.Observation.Completion.Reflection.Twin.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Twin.sound
+
+/-! ## Hstar.Oracle.TwinSentence -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Twin.meaning_at : ∀ (e : Hstar.Observation.Completion.Reflection.Twin.Two),
+  Hstar.Observation.Completion.Reflection.Twin.Judges
+    ((Hstar.Observation.Completion.Reflection.Flat.Annihilator.zeroSorts
+            Hstar.Observation.Completion.Reflection.Delta.alphabet).lang.translate
+      Hstar.Observation.Completion.Reflection.Twin.sentence.encode)
+    e (∃ p, Hstar.Observation.Completion.Reflection.Twin.names p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Twin.meaning_at
+/--
+info: 'Hstar.Observation.Completion.Reflection.Twin.meaning_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Twin.meaning_at
+
+/-! ## Hstar.Oracle.TwinSequents -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Twin.Seq.fresh : ∀ (p q : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Reflection.Twin.Seq p (Hstar.Observation.Completion.Shallow.Basis.concrete.all q) ↔
+    Hstar.Observation.Completion.Reflection.Twin.Seq
+      (Hstar.Observation.Completion.Shallow.Basis.concrete.push
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.dot none p
+          Hstar.Observation.Completion.Shallow.Basis.concrete.tl)
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.dot none q
+          (Hstar.Observation.Completion.Shallow.Basis.concrete.push
+            Hstar.Observation.Completion.Shallow.Basis.concrete.hd
+            Hstar.Observation.Completion.Shallow.Basis.concrete.tl)))
+      (Hstar.Observation.Completion.Shallow.Basis.concrete.atom
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.ap none
+          (Hstar.Observation.Completion.Shallow.Basis.concrete.k none)
+          (Hstar.Observation.Completion.Shallow.Basis.concrete.bot none))
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.ap none
+          (Hstar.Observation.Completion.Shallow.Basis.concrete.k none)
+          (Hstar.Observation.Completion.Shallow.Basis.concrete.top none)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Twin.Seq.fresh
+/--
+info: 'Hstar.Observation.Completion.Reflection.Twin.Seq.fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Twin.Seq.fresh
+
+/-! ## Hstar.Oracle.TwinTruth -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Twin.data : ∀ (x : Hstar.Observation.Completion.Reflection.Twin.Two),
+  Hstar.Observation.Completion.Reflection.Twin.Judges
+    (Hstar.Observation.Completion.Reflection.Flat.Annihilator.zeroSorts
+        Hstar.Observation.Completion.Reflection.Delta.alphabet).data
+    x (Hstar.Observation.Completion.Reflection.Twin.Data x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Twin.data
+/--
+info: 'Hstar.Observation.Completion.Reflection.Twin.data' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Twin.data
+
+/-! ## Hstar.Oracle.TwinValidity -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Twin.sound_rules : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet} (h : a.OrbitValid),
+  Hstar.Observation.Completion.Reflection.Flat.Rules (Hstar.Observation.Completion.Reflection.Twin.valid h)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Twin.sound_rules
+/--
+info: 'Hstar.Observation.Completion.Reflection.Twin.sound_rules' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Twin.sound_rules
+
+/-! ## Hstar.Oracle.TwinWitness -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Twin.annihilates : ∀
+  (P : Hstar.Observation.Completion.Reflection.Twin.Two → Prop) (f : Hstar.Observation.Completion.Reflection.Twin.Two),
+  Hstar.Observation.Completion.Reflection.Twin.call (Hstar.Observation.Completion.Reflection.Twin.hull P) f =
+      Hstar.Observation.Completion.Reflection.Twin.bottom ↔
+    ∀ (x : Hstar.Observation.Completion.Reflection.Twin.Two),
+      P x → Hstar.Observation.Completion.Reflection.Twin.call f x = Hstar.Observation.Completion.Reflection.Twin.bottom
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Twin.annihilates
+/--
+info: 'Hstar.Observation.Completion.Reflection.Twin.annihilates' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Twin.annihilates
+/--
+info: @Hstar.Observation.Completion.Reflection.Twin.sets : ∀ {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  (h : a.OrbitValid),
+  Hstar.Observation.Completion.Reflection.Flat.Annihilator.Sets a (Hstar.Observation.Completion.Reflection.Twin.valid h)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Twin.sets
+/--
+info: 'Hstar.Observation.Completion.Reflection.Twin.sets' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Twin.sets
 
 /-! ## Hstar.Oracle.TypedRules -/
 
