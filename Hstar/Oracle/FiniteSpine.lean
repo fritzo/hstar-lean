@@ -26,7 +26,8 @@ def spine (x l : Term) : Alphabet where
   k := DataTerms.cases (Term.k ▹ Term.k) (Term.k ▹ Term.inr)
 
 theorem spine_valid (x l : Term) : (spine x l).Valid := by
-  simp only [Alphabet.Valid,spine,DataTerms.cases,value_comp,value_app]
+  refine ⟨?_,fun e => False.elim e⟩
+  simp only [spine,DataTerms.cases,value_comp,value_app]
   exact Splits.tree (value x) (value l)
 
 theorem spine_consistent (x l : Term) :
@@ -35,9 +36,9 @@ theorem spine_consistent (x l : Term) :
   consistent (spine_valid x l)
 
 theorem constant_failure (z dec : Term) :
-    let t : Alphabet := ⟨z,Term.k ▹ z,dec⟩
+    let t : Alphabet := { z, s := Term.k ▹ z, k := dec }
     Proves t (trivialQ (Program t)) (absurdQ (Program t)) := by
-  let t : Alphabet := ⟨z,Term.k ▹ z,dec⟩
+  let t : Alphabet := { z, s := Term.k ▹ z, k := dec }
   let b := Sequent.basis (Program t)
   have e : b.dot b.inr b.i = b.zeroT := b.right _
   have c := Sequent.rules (code t t.prev) (guardCell t)

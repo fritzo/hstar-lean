@@ -104,15 +104,15 @@ theorem test_at (p : Program a) (x e : Completion) :
   rw [Sequent.test,zeros_at,run_dot,run_hd,run_tl,comp_apply,hd_pair,tl_pair]
 
 theorem total : Total (Implies h) D (code a a.prev) := by
-  have t := (Small.total_at _ _).mp (Small.previous_total h)
-  simp only [Small.orbit_domain h] at t
+  have t := (Small.total_at _ _).mp (Small.previous_total h.toSplits)
+  simp only [Small.orbit_domain h.toSplits] at t
   simp only [Total,Implies,Sequent.step,bound_at,arrow_at,test_at,guard_at,
     run_i,identity_apply,run_code,value_prev]
   exact t
 
 theorem collection : Collection (Implies h) D := by
   intro q p b e _
-  obtain ⟨y,hy⟩ := hasKernels_iff.mpr (Splits.selectable h).isolated
+  obtain ⟨y,hy⟩ := hasKernels_iff.mpr (Splits.selectable h.toSplits).isolated
     (fun x => Sat h q (pair x e))
   have m := b (pair y e)
   rw [pull_at h p,run_tl,tl_pair] at m

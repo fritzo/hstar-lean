@@ -25,6 +25,7 @@ local notation "S" => embed (Algebra.denote Term.s)
 
 /-- The last six equations are specific to this data presentation. -/
 inductive Converts (a : Alphabet) : Term → Term → Prop where
+  | extra {x y} : a.extra x y → Converts a x y
   | base {x y} : Formal.Converts x y → Converts a x y
   | symm {x y} : Converts a x y → Converts a y x
   | trans {x y z} : Converts a x y → Converts a y z → Converts a x z
@@ -43,8 +44,9 @@ inductive Converts (a : Alphabet) : Term → Term → Prop where
 variable {a : Alphabet} {x y : Term}
 
 theorem Converts.sound (h : a.Valid) (d : Converts a x y) : value x = value y := by
-  unfold Alphabet.Valid at h
+  have split := h.toSplits
   induction d with
+  | extra e => exact h.sound e
   | base e => exact e.sound
   | symm _ i => exact i.symm
   | trans _ _ i j => exact i.trans j
@@ -56,33 +58,33 @@ theorem Converts.sound (h : a.Valid) (d : Converts a x y) : value x = value y :=
     apply ext_app
     intro t
     change app (comp _ (app K _)) t = app (app K BOT) t
-    rw [comp_apply,k_apply,h.inspect_seed,k_apply]
+    rw [comp_apply,k_apply,split.inspect_seed,k_apply]
   | tagNext =>
     simp only [value_comp,value_inspect,value_app,Merge.value_top]
     apply ext_app
     intro t
     change app (comp _ _) t = app (app K TOP) t
-    rw [comp_apply,h.inspect_next,top_apply,k_apply]
+    rw [comp_apply,split.inspect_next,top_apply,k_apply]
   | cancel =>
     rw [value_comp,value_inspect]
-    exact h.back
+    exact split.back
   | previous =>
     simp only [value_point,value_comp,value_prev,Merge.value_first,Merge.value_second]
     apply ext_app
     intro t
     change app (app (app S _) _) t = app (app (app S (comp I tl)) hd) t
-    simp only [subs_apply,comp_apply,Small.previous_at,h.inspect_next,identity_apply]
+    simp only [subs_apply,comp_apply,Small.previous_at,split.inspect_next,identity_apply]
   | seed =>
     simp only [value_bin,value_app,value_fold,value_comp]
     apply ext_app
     intro t
     rw [Shallow.Basis.bin_at,comp_apply,show value .k = K from rfl,k_apply]
-    exact h.isFold.seed _ _ _
+    exact split.isFold.seed _ _ _
   | next =>
     simp only [value_bin,value_app,value_fold,value_comp]
     apply ext_app
     intro t
     simp only [Shallow.Basis.bin_at,comp_apply]
-    exact h.isFold.next _ _ _ _
+    exact split.isFold.next _ _ _ _
 
 end Hstar.Observation.Completion.Reflection.Finite

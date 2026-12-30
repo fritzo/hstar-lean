@@ -23,8 +23,13 @@ structure Alphabet where
   z : Term
   s : Term
   k : Term
+  extra : Term → Term → Prop := fun _ _ => False
 
-def Alphabet.Valid (a : Alphabet) := Splits (value a.z) (value a.s) (value a.k)
+/-- Other equality rules may already have identified some programs. -/
+structure Alphabet.Valid (a : Alphabet) : Prop
+    extends Splits (value a.z) (value a.s) (value a.k) where
+  sound : ∀ {x y}, a.extra x y → value x = value y
+
 def unc := Term.c ◆ curry
 def bin (f x y : Term) := pointwise (f ◆ x) y
 

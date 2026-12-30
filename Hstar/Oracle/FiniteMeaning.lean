@@ -89,18 +89,12 @@ theorem bound_at (g p : Q) (e : Completion) :
 
 theorem guard_at (e : Completion) :
     Sat h (guardCell a) e ↔ Data (value a.z) (value a.s) e := by
-  rw [guardCell,existsArg,neg_at,all_at,not_forall]
-  refine Iff.trans ?_ (Small.orbit_domain h e)
-  rw [Small.domain,Small.exists_at]
-  apply exists_congr
-  intro x
-  rw [neg_at,not_not,eq_at,Query.eq_at]
-  have eDot (u v : Program a) : run h (dot u v) = comp (run h u) (run h v) := run_dot h u v
-  rw [eDot,eDot,run_hd,run_tl,run_code,value_choose]
+  rw [guardCell,eq_at,run_code,value_comp,value_choose,value_compare,comp_apply]
   have ci : run h (B).ci = box := by
     change value (Term.c ▹ Term.identity) = box
     rw [value_app]
     rfl
   rw [ci]
+  exact orbit_recognize h.toSplits e
 
 end Hstar.Observation.Completion.Reflection.Finite

@@ -1,6 +1,7 @@
 module
 
 public import Hstar.Oracle.FiniteEquations
+public import Hstar.Oracle.DiagonalGuard
 public import Hstar.Oracle.SequentCalculus
 public import Hstar.Oracle.MergeLevels
 
@@ -94,8 +95,9 @@ def recursion : Sequent.Recursion B where
       exact Quotient.inductionOn y fun t => (code_eq a _ _).mpr (.next u v w t)
 
 def guardCell : Sequent.Cell (Program a) :=
-  Sequent.existsArg (Sequent.Cell.eq
-    (dot (code a a.choose) (B).hd) (dot (B).ci (B).tl))
+  Sequent.Cell.eq (code a (a.choose ◆ a.compareTerm)) (B).ci
+
+theorem guard_rank : (guardCell a).rank = 0 := rfl
 
 def Proves := Sequent.Derive (code a a.prev) (guardCell a)
 

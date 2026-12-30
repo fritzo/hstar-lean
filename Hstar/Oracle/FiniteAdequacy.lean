@@ -94,7 +94,7 @@ theorem translated {Γ : Ctx} : (p : Pred Γ) → ∀ e,
     change Sat h (arrow _ _) e ↔ _
     rw [arrow_at,translated p,translated q]
   | .all .num p,e => by
-    rw [Language.translate,lower,Query.over_at _ (orbit_enumerates _ _) (Splits.selectable h)]
+    rw [Language.translate,lower,Query.over_at _ (orbit_enumerates _ _) (Splits.selectable h.toSplits)]
     change Sat h (bound (guardCell a) _) e ↔ _
     simp only [bound_at,guard_at,translated p,Data]
   | .all .sets p,e => by
@@ -105,7 +105,7 @@ theorem translated {Γ : Ctx} : (p : Pred Γ) → ∀ e,
 theorem exact_output (p : Pred Γ) {e : Completion} {ρ : Power.Env Γ}
     (he : Splits.Matches (value a.z) (value a.s) (value a.k) e ρ) :
     Sat h ((L).translate p) e ↔ Power.eval ρ p :=
-  (translated h p e).trans (lower_at h p he)
+  (translated h p e).trans (lower_at h.toSplits p he)
 
 theorem closed {p : Pred []} (d : Power.Deriv .full p) (e : Completion) :
     Sat h ((L).translate p) e :=

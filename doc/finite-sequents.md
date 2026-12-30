@@ -72,3 +72,35 @@ lake test
 
 The [binary presentation](binary-reflection.md) eliminates the
 external ranks from the inference rules.
+
+## A guard with no quantifiers
+
+A split orbit can be recognized by a single equation. More generally,
+let `E` enumerate a domain, meaning that `E f` is the join of the
+results of `f` on its elements. Suppose `u x y` returns identity for
+equal data and the least behavior for unequal data. Write `box x`
+for the program sending a callback to its result at `x`. Write
+`select E p` for the program sending a callback `f` to
+`E (fun y => p y (f y))`. Then
+
+```
+x is a datum  <=>  select E (u x) = box x
+```
+
+[`recognize`](../Hstar/Oracle/DiagonalGuard.lean) proves this without
+any assumption on the comparison outside the domain. The forward
+direction uses the diagonal on the domain. Conversely the earlier
+selection theorem applies to *any* selector giving the indicated box.
+On a split orbit the diagonal is a single fold constructing successive
+point probes. This yields the rank-zero instance `guard_rank`.
+
+The [executable compiler](../Hstar/Oracle/SequentSpelling.lean)
+outputs actual terms on both sides. `Spelling.full` proves binary
+derivability and `Spelling.meaning` gives the exact denotation on
+matching environments. The generated congruence also permits a
+background relation `Alphabet.extra`, empty by default. Validity
+requires that all those equations preserve denotation. Even taking
+all such equations at once preserves consistency
+([`extensional_consistent`](../Hstar/Oracle/GuardComparison.lean)).
+This last interpretation is a stress test, with no effective
+enumeration claim for semantic equality.
