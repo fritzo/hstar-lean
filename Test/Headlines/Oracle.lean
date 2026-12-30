@@ -762,6 +762,10 @@ import Hstar.Oracle.WorkCenterRead
 import Hstar.Oracle.WorkCenterRules
 import Hstar.Oracle.WorkComponent
 import Hstar.Oracle.WorkDichotomy
+import Hstar.Oracle.WorkDirect
+import Hstar.Oracle.WorkDirectPlans
+import Hstar.Oracle.WorkDirectRead
+import Hstar.Oracle.WorkDirectTransfer
 import Hstar.Oracle.WorkExtension
 import Hstar.Oracle.WorkFacts
 import Hstar.Oracle.WorkFixedNative
@@ -37809,6 +37813,175 @@ info: 'Hstar.Observation.Completion.Reflection.Work.dichotomy_ok' depends on axi
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.dichotomy_ok
+
+/-! ## Hstar.Oracle.WorkDirect -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Direct.model : ∀ (b : Bool)
+  (a : Hstar.Observation.Completion.Reflection.Work.Direct.Plan),
+  Hstar.Observation.Completion.Reflection.Work.Certified
+    (Hstar.Observation.Completion.Reflection.Work.Direct.theory b a)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Direct.model
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Direct.model' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Direct.model
+
+/-! ## Hstar.Oracle.WorkDirectPlans -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Direct.length : ∀ (b : Bool)
+  (a : Hstar.Observation.Completion.Reflection.Work.Direct.Plan),
+  (Hstar.Observation.Completion.Reflection.Work.Direct.theory b a).length =
+    Hstar.Observation.Completion.Reflection.Work.Alias.background.length + 16
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Direct.length
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Direct.length' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Direct.length
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Direct.namedRequest : ∀ (f : Bool) (σ : ℕ → Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Work.Direct.row
+      (Hstar.Observation.Completion.Reflection.Work.Direct.small f
+        Hstar.Observation.Completion.Reflection.Flat.Annihilator.collectRule)
+      Hstar.Observation.Completion.Reflection.Flat.Annihilator.collectRule σ =
+    { inputs := [Hstar.Observation.Completion.Reflection.Work.formed (σ 0)],
+      output :=
+        Hstar.Observation.Completion.Reflection.Work.proves
+          (Hstar.Observation.Completion.Reflection.Work.Alias.request.app (σ 0)) }
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Direct.namedRequest
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Direct.namedRequest' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Direct.namedRequest
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Direct.namedStep : ∀ (f : Bool) (σ : ℕ → Hstar.Term),
+  have x := if f = true then σ 1 else σ 0;
+  have y := if f = true then σ 0 else σ 1;
+  Hstar.Observation.Completion.Reflection.Work.Direct.row
+      (Hstar.Observation.Completion.Reflection.Work.Direct.small f
+        Hstar.Observation.Completion.Reflection.Flat.Pairs.fixed)
+      Hstar.Observation.Completion.Reflection.Flat.Pairs.fixed σ =
+    {
+      inputs :=
+        [Hstar.Observation.Completion.Reflection.Work.proves
+            (((Hstar.Observation.Completion.Reflection.Work.Alias.premise f).app x).app y)],
+      output :=
+        Hstar.Observation.Completion.Reflection.Work.proves
+          (((Hstar.Observation.Completion.Reflection.Work.Alias.result f).app x).app y) }
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Direct.namedStep
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Direct.namedStep' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Direct.namedStep
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Direct.shape : ∀ (b : Bool),
+  ((Hstar.Observation.Completion.Reflection.Work.Direct.list b).all fun c =>
+      c.boundedBy 2 && decide (c.inputs.length ≤ 2)) =
+    true
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Direct.shape
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Direct.shape' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Direct.shape
+
+/-! ## Hstar.Oracle.WorkDirectRead -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Direct.closed : ∀ {b : Bool}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle}
+  {a : Hstar.Observation.Completion.Reflection.Work.Direct.Plan},
+  Hstar.Observation.Completion.Reflection.Work.Direct.theory b a ⊆ s →
+    Hstar.Observation.Completion.Reflection.UnaryHorn.Closed
+      (Hstar.Observation.Completion.Reflection.Work.Direct.list b)
+      (Hstar.Observation.Completion.Reflection.Work.available s)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Direct.closed
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Direct.closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Direct.closed
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Direct.inputs : ∀ {b : Bool}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle}
+  {a : Hstar.Observation.Completion.Reflection.Work.Direct.Plan},
+  Hstar.Observation.Completion.Reflection.Work.Direct.theory b a ⊆ s →
+    ∀ (w : Hstar.Observation.Completion.Reflection.Work.Alias.Policy) (σ : ℕ → Hstar.Term)
+      (p : Hstar.Observation.Completion.Reflection.Mixed.Pattern),
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+          (Hstar.Observation.Completion.Reflection.Work.Direct.premise w σ p) ↔
+        Hstar.Observation.Completion.Reflection.Work.Proves s
+          (Hstar.Observation.Completion.Reflection.Work.inject
+            (Hstar.Observation.Completion.Reflection.Mixed.instanceAt σ p))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Direct.inputs
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Direct.inputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Direct.inputs
+
+/-! ## Hstar.Oracle.WorkDirectTransfer -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Direct.arithmetic : ∀ {b : Bool}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle}
+  {a : Hstar.Observation.Completion.Reflection.Work.Direct.Plan},
+  Hstar.Observation.Completion.Reflection.Work.Direct.theory b a ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Certified s →
+      ∀ {Γ : Hstar.Power.Ctx} (q : Hstar.Power.Source.Formula Γ),
+        (∀ (a : Hstar.Power.Source.Proof [] q),
+            Hstar.Observation.Completion.Reflection.Work.Proves s
+              (Hstar.Observation.Completion.Reflection.Work.target q)) ∧
+          (Hstar.Observation.Completion.Reflection.Work.Proves s
+              (Hstar.Observation.Completion.Reflection.Work.target q) →
+            ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Direct.arithmetic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Direct.arithmetic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Direct.arithmetic
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Direct.original : ∀ {b : Bool}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle}
+  {a : Hstar.Observation.Completion.Reflection.Work.Direct.Plan},
+  Hstar.Observation.Completion.Reflection.Work.Direct.theory b a ⊆ s →
+    Hstar.Observation.Completion.Reflection.UnaryHorn.Closed
+      Hstar.Observation.Completion.Reflection.Flat.Annihilator.rules
+      (Hstar.Observation.Completion.Reflection.Work.available s)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Direct.original
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Direct.original' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Direct.original
 
 /-! ## Hstar.Oracle.WorkExtension -/
 
