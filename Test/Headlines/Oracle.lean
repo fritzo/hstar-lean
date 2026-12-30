@@ -750,6 +750,10 @@ import Hstar.Oracle.WorkAdmit
 import Hstar.Oracle.WorkAvailable
 import Hstar.Oracle.WorkBoundary
 import Hstar.Oracle.WorkBridge
+import Hstar.Oracle.WorkCancel
+import Hstar.Oracle.WorkCancelFacts
+import Hstar.Oracle.WorkCancelProof
+import Hstar.Oracle.WorkCancelTransfer
 import Hstar.Oracle.WorkComponent
 import Hstar.Oracle.WorkDichotomy
 import Hstar.Oracle.WorkExtension
@@ -37062,6 +37066,324 @@ info: 'Hstar.Observation.Completion.Reflection.Work.signedValid_ok' depends on a
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.signedValid_ok
+
+/-! ## Hstar.Oracle.WorkCancel -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Cancel.miss : ∀
+  {r :
+    Hstar.Observation.Completion.Reflection.Sequent.Cell Hstar.Observation.Completion.Reflection.Delta.Plain →
+      Hstar.Observation.Completion.Reflection.Sequent.Cell Hstar.Observation.Completion.Reflection.Delta.Plain → Prop},
+  Hstar.Observation.Completion.Reflection.Sequent.Logic r →
+    Hstar.Observation.Completion.Reflection.Loop.Compares r
+        (Hstar.Observation.Completion.Reflection.Flat.callback Hstar.Observation.Completion.Reflection.Delta.red).tape →
+      r Hstar.Observation.Completion.Reflection.Work.Cancel.active
+          (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq
+            ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                  Hstar.Observation.Completion.Reflection.Delta.Plain).dot
+              none (Hstar.Observation.Completion.Reflection.Delta.code Hstar.Term.div)
+              ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                    Hstar.Observation.Completion.Reflection.Delta.Plain).sub
+                none
+                (Hstar.Observation.Completion.Reflection.Sequent.basis
+                    Hstar.Observation.Completion.Reflection.Delta.Plain).hd
+                ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                      Hstar.Observation.Completion.Reflection.Delta.Plain).ap
+                  none
+                  ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                        Hstar.Observation.Completion.Reflection.Delta.Plain).k
+                    none)
+                  ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                        Hstar.Observation.Completion.Reflection.Delta.Plain).top
+                    none))))
+            ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                  Hstar.Observation.Completion.Reflection.Delta.Plain).ap
+              none
+              ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                    Hstar.Observation.Completion.Reflection.Delta.Plain).k
+                none)
+              ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                    Hstar.Observation.Completion.Reflection.Delta.Plain).top
+                none))) →
+        r Hstar.Observation.Completion.Reflection.Work.Cancel.guardQ
+            (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq
+              ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                    Hstar.Observation.Completion.Reflection.Delta.Plain).dot
+                none
+                (Hstar.Observation.Completion.Reflection.Sequent.basis
+                    Hstar.Observation.Completion.Reflection.Delta.Plain).hd
+                (Hstar.Observation.Completion.Reflection.Sequent.basis
+                    Hstar.Observation.Completion.Reflection.Delta.Plain).tl)
+              ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                    Hstar.Observation.Completion.Reflection.Delta.Plain).dot
+                none
+                (Hstar.Observation.Completion.Reflection.Sequent.basis
+                    Hstar.Observation.Completion.Reflection.Delta.Plain).tl
+                (Hstar.Observation.Completion.Reflection.Sequent.basis
+                    Hstar.Observation.Completion.Reflection.Delta.Plain).tl)) →
+          r
+            ((((Hstar.Observation.Completion.Reflection.Flat.sorts
+                            Hstar.Observation.Completion.Reflection.Delta.alphabet
+                            Hstar.Observation.Completion.Reflection.Flat.boxed).data.pull
+                      ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                            Hstar.Observation.Completion.Reflection.Delta.Plain).dot
+                        none
+                        (Hstar.Observation.Completion.Reflection.Sequent.basis
+                            Hstar.Observation.Completion.Reflection.Delta.Plain).hd
+                        (Hstar.Observation.Completion.Reflection.Sequent.basis
+                            Hstar.Observation.Completion.Reflection.Delta.Plain).tl)).meet
+                  ((Hstar.Observation.Completion.Reflection.Flat.sorts
+                          Hstar.Observation.Completion.Reflection.Delta.alphabet
+                          Hstar.Observation.Completion.Reflection.Flat.boxed).data.pull
+                    (Hstar.Observation.Completion.Reflection.Sequent.basis
+                        Hstar.Observation.Completion.Reflection.Delta.Plain).hd)).meet
+              (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq
+                  ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                        Hstar.Observation.Completion.Reflection.Delta.Plain).dot
+                    none
+                    (Hstar.Observation.Completion.Reflection.Sequent.basis
+                        Hstar.Observation.Completion.Reflection.Delta.Plain).hd
+                    (Hstar.Observation.Completion.Reflection.Sequent.basis
+                        Hstar.Observation.Completion.Reflection.Delta.Plain).tl)
+                  (Hstar.Observation.Completion.Reflection.Sequent.basis
+                      Hstar.Observation.Completion.Reflection.Delta.Plain).hd).neg)
+            (Hstar.Observation.Completion.Reflection.Orthogonal.zero
+              ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                    Hstar.Observation.Completion.Reflection.Delta.Plain).dot
+                none
+                (Hstar.Observation.Completion.Reflection.Delta.code
+                  Hstar.Observation.Completion.Reflection.Orthogonal.bright)
+                ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                      Hstar.Observation.Completion.Reflection.Delta.Plain).dot
+                  none
+                  (Hstar.Observation.Completion.Reflection.Sequent.basis
+                      Hstar.Observation.Completion.Reflection.Delta.Plain).hd
+                  (Hstar.Observation.Completion.Reflection.Sequent.basis
+                      Hstar.Observation.Completion.Reflection.Delta.Plain).tl))
+              (Hstar.Observation.Completion.Reflection.Sequent.basis
+                  Hstar.Observation.Completion.Reflection.Delta.Plain).hd)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Cancel.miss
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Cancel.miss' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Cancel.miss
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Cancel.reduced : ∀
+  {r :
+    Hstar.Observation.Completion.Reflection.Sequent.Cell Hstar.Observation.Completion.Reflection.Delta.Plain →
+      Hstar.Observation.Completion.Reflection.Sequent.Cell Hstar.Observation.Completion.Reflection.Delta.Plain → Prop},
+  Hstar.Observation.Completion.Reflection.Sequent.Logic r →
+    r Hstar.Observation.Completion.Reflection.Work.Cancel.active
+        (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq
+          ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                Hstar.Observation.Completion.Reflection.Delta.Plain).dot
+            none (Hstar.Observation.Completion.Reflection.Delta.code Hstar.Term.div)
+            ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                  Hstar.Observation.Completion.Reflection.Delta.Plain).sub
+              none
+              (Hstar.Observation.Completion.Reflection.Sequent.basis
+                  Hstar.Observation.Completion.Reflection.Delta.Plain).hd
+              ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                    Hstar.Observation.Completion.Reflection.Delta.Plain).ap
+                none
+                ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                      Hstar.Observation.Completion.Reflection.Delta.Plain).k
+                  none)
+                ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                      Hstar.Observation.Completion.Reflection.Delta.Plain).top
+                  none))))
+          ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                Hstar.Observation.Completion.Reflection.Delta.Plain).ap
+            none
+            ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                  Hstar.Observation.Completion.Reflection.Delta.Plain).k
+              none)
+            ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                  Hstar.Observation.Completion.Reflection.Delta.Plain).top
+              none))) →
+      r Hstar.Observation.Completion.Reflection.Work.Cancel.guardQ
+          (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq
+            ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                  Hstar.Observation.Completion.Reflection.Delta.Plain).dot
+              none
+              (Hstar.Observation.Completion.Reflection.Sequent.basis
+                  Hstar.Observation.Completion.Reflection.Delta.Plain).hd
+              (Hstar.Observation.Completion.Reflection.Sequent.basis
+                  Hstar.Observation.Completion.Reflection.Delta.Plain).tl)
+            ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                  Hstar.Observation.Completion.Reflection.Delta.Plain).dot
+              none
+              (Hstar.Observation.Completion.Reflection.Sequent.basis
+                  Hstar.Observation.Completion.Reflection.Delta.Plain).tl
+              (Hstar.Observation.Completion.Reflection.Sequent.basis
+                  Hstar.Observation.Completion.Reflection.Delta.Plain).tl)) →
+        r
+          (Hstar.Observation.Completion.Reflection.Orthogonal.premise.meet
+            (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq
+              ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                    Hstar.Observation.Completion.Reflection.Delta.Plain).sub
+                none
+                (Hstar.Observation.Completion.Reflection.Sequent.basis
+                    Hstar.Observation.Completion.Reflection.Delta.Plain).hd
+                ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                      Hstar.Observation.Completion.Reflection.Delta.Plain).ap
+                  none
+                  ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                        Hstar.Observation.Completion.Reflection.Delta.Plain).k
+                    none)
+                  ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                        Hstar.Observation.Completion.Reflection.Delta.Plain).bot
+                    none)))
+              ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                    Hstar.Observation.Completion.Reflection.Delta.Plain).ap
+                none
+                ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                      Hstar.Observation.Completion.Reflection.Delta.Plain).k
+                  none)
+                ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                      Hstar.Observation.Completion.Reflection.Delta.Plain).bot
+                  none))))
+          (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq
+            ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                  Hstar.Observation.Completion.Reflection.Delta.Plain).sub
+              none
+              (Hstar.Observation.Completion.Reflection.Sequent.basis
+                  Hstar.Observation.Completion.Reflection.Delta.Plain).hd
+              ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                    Hstar.Observation.Completion.Reflection.Delta.Plain).ap
+                none
+                ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                      Hstar.Observation.Completion.Reflection.Delta.Plain).k
+                  none)
+                ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                      Hstar.Observation.Completion.Reflection.Delta.Plain).top
+                  none)))
+            ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                  Hstar.Observation.Completion.Reflection.Delta.Plain).ap
+              none
+              ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                    Hstar.Observation.Completion.Reflection.Delta.Plain).k
+                none)
+              ((Hstar.Observation.Completion.Reflection.Sequent.basis
+                    Hstar.Observation.Completion.Reflection.Delta.Plain).bot
+                none)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Cancel.reduced
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Cancel.reduced' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Cancel.reduced
+
+/-! ## Hstar.Oracle.WorkCancelFacts -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Cancel.cancel_agrees : Hstar.Observation.Completion.Reflection.Work.Square.accepts
+    Hstar.Observation.Completion.Reflection.Work.Cancel.cancel ↔
+  Hstar.Observation.Completion.Reflection.Work.Cancel.cancel.True
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Cancel.cancel_agrees
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Cancel.cancel_agrees' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Cancel.cancel_agrees
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Cancel.supplement_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Cancel.supplement
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Cancel.supplement_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Cancel.supplement_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Cancel.supplement_ok
+
+/-! ## Hstar.Oracle.WorkCancelProof -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Cancel.source : ∀ (b : Bool) {Γ : Hstar.Power.Ctx}
+  {q : Hstar.Power.Source.Formula Γ} (i : Hstar.Power.Source.Proof [] q),
+  (Hstar.Observation.Completion.Reflection.Mixed.library
+        (Hstar.Observation.Completion.Reflection.Work.Cancel.extra ++
+          Hstar.Observation.Completion.Reflection.FoldPair.core b
+            Hstar.Observation.Completion.Reflection.Flat.Annihilator.collectRule)).Derives
+    ()
+    (Hstar.Observation.Completion.Reflection.Flat.Annihilator.Literal.target
+      Hstar.Observation.Completion.Reflection.Delta.alphabet q.encode)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Cancel.source
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Cancel.source' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Cancel.source
+
+/-! ## Hstar.Oracle.WorkCancelTransfer -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Cancel.model : ∀ (b : Bool),
+  Hstar.Observation.Completion.Reflection.Work.Certified (Hstar.Observation.Completion.Reflection.Work.Cancel.theory b)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Cancel.model
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Cancel.model' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Cancel.model
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Cancel.necessary : ∀ (b : Bool),
+  Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.Observation.Completion.Reflection.Work.Cancel.theory b)
+      (Hstar.Observation.Completion.Reflection.Work.target Hstar.Observation.Completion.Reflection.Twin.sentence) ∧
+    ¬Hstar.Observation.Completion.Reflection.Work.Proves
+        (Hstar.Observation.Completion.Reflection.Work.Square.smaller b ++
+          (Hstar.Observation.Completion.Reflection.Work.Square.bridges ++
+            Hstar.Observation.Completion.Reflection.Work.Cancel.alone))
+        (Hstar.Observation.Completion.Reflection.Work.target Hstar.Observation.Completion.Reflection.Twin.sentence)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Cancel.necessary
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Cancel.necessary' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Cancel.necessary
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Cancel.translate : ∀ (b : Bool)
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Cancel.theory b ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Certified s →
+      ∀ {Γ : Hstar.Power.Ctx} (q : Hstar.Power.Source.Formula Γ),
+        (∀ (a : Hstar.Power.Source.Proof [] q),
+            Hstar.Observation.Completion.Reflection.Work.Proves s
+              (Hstar.Observation.Completion.Reflection.Work.target q)) ∧
+          (Hstar.Observation.Completion.Reflection.Work.Proves s
+              (Hstar.Observation.Completion.Reflection.Work.target q) →
+            ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Cancel.translate
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Cancel.translate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Cancel.translate
 
 /-! ## Hstar.Oracle.WorkComponent -/
 
