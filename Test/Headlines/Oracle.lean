@@ -546,6 +546,11 @@ import Hstar.Oracle.ShallowArithmetic
 import Hstar.Oracle.ShallowCanaries
 import Hstar.Oracle.ShallowLogic
 import Hstar.Oracle.Sharp
+import Hstar.Oracle.ShortBasis
+import Hstar.Oracle.ShortExact
+import Hstar.Oracle.ShortExchange
+import Hstar.Oracle.ShortLift
+import Hstar.Oracle.ShortQuotient
 import Hstar.Oracle.SignedFolds
 import Hstar.Oracle.Sketch
 import Hstar.Oracle.SourceEncoding
@@ -28257,6 +28262,235 @@ info: 'Hstar.Observation.Completion.Reach.sharp' depends on axioms: [propext, Cl
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reach.sharp
+
+/-! ## Hstar.Oracle.ShortBasis -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Audit.Short.Valid.const : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D],
+  Hstar.Observation.Completion.Reflection.Audit.Short.Valid D →
+    ∀ (f g : D),
+      Hstar.Algebra.app
+          (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.s)
+            (Hstar.Algebra.app
+              (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.s)
+                (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.k) (Hstar.Algebra.denote Hstar.Term.k)))
+              f))
+          g =
+        f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.Short.Valid.const
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.Short.Valid.const' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.Short.Valid.const
+/--
+info: @Hstar.Observation.Completion.Reflection.Audit.Short.Valid.eta : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D],
+  Hstar.Observation.Completion.Reflection.Audit.Short.Valid D →
+    ∀ (f : D),
+      Hstar.Algebra.app
+          (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.s)
+            (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.k) f))
+          (Hstar.Algebra.denote Hstar.Term.identity) =
+        f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.Short.Valid.eta
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.Short.Valid.eta' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.Short.Valid.eta
+/--
+info: @Hstar.Observation.Completion.Reflection.Audit.Short.Valid.map : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D],
+  Hstar.Observation.Completion.Reflection.Audit.Short.Valid D →
+    ∀ (f x : D),
+      Hstar.Algebra.app
+          (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.s)
+            (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.k) f))
+          (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.k) x) =
+        Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.k) (Hstar.Algebra.app f x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.Short.Valid.map
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.Short.Valid.map' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.Short.Valid.map
+/--
+info: @Hstar.Observation.Completion.Reflection.Audit.Short.Valid.subst : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D],
+  Hstar.Observation.Completion.Reflection.Audit.Short.Valid D →
+    ∀ (f g x : D),
+      Hstar.Algebra.app
+          (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.s)
+            (Hstar.Algebra.app
+              (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.s)
+                (Hstar.Algebra.app
+                  (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.s)
+                    (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.k) (Hstar.Algebra.denote Hstar.Term.s)))
+                  f))
+              g))
+          x =
+        Hstar.Algebra.app
+          (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.s)
+            (Hstar.Algebra.app (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.s) f) x))
+          (Hstar.Algebra.app (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.s) g) x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.Short.Valid.subst
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.Short.Valid.subst' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.Short.Valid.subst
+
+/-! ## Hstar.Oracle.ShortExact -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Audit.Short.valid_iff : ∀ (D : Type u_1) [inst : Hstar.CombinatoryAlgebra D],
+  Hstar.Observation.Completion.Reflection.Audit.Short.Valid D ↔
+    Hstar.Observation.Completion.Reflection.Audit.Basis.Valid D
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.Short.valid_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.Short.valid_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.Short.valid_iff
+
+/-! ## Hstar.Oracle.ShortExchange -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Exchange.short_arithmetic : ∀ {Γ : Hstar.Power.Ctx}
+  (p : Hstar.Power.Source.Formula Γ),
+  have goal :=
+    Hstar.Observation.Completion.Reflection.Mixed.Derives Hstar.Observation.Completion.Reflection.Flat.Exchange.short
+      (Hstar.Observation.Completion.Reflection.Mixed.Fact.holds
+        (Hstar.Observation.Completion.Reflection.Flat.Spell.target
+          Hstar.Observation.Completion.Reflection.Loop.Ground.scott Hstar.Term.j p.encode));
+  (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+    (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Exchange.short_arithmetic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Exchange.short_arithmetic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Exchange.short_arithmetic
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Exchange.short_iff : ∀
+  (p : Hstar.Observation.Completion.Reflection.Mixed.Fact),
+  Hstar.Observation.Completion.Reflection.Mixed.Derives Hstar.Observation.Completion.Reflection.Flat.Exchange.short p ↔
+    Hstar.Observation.Completion.Reflection.Mixed.Derives Hstar.Observation.Completion.Reflection.Flat.Exchange.rules p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Exchange.short_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Exchange.short_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Exchange.short_iff
+/--
+info: @Hstar.Observation.Completion.Reflection.Mixed.swap : ∀ {r : List Hstar.Observation.Completion.Reflection.Mixed.Rule},
+  Hstar.Observation.Completion.Reflection.Mixed.base ⊆ r →
+    ∀ (p : Hstar.Observation.Completion.Reflection.Mixed.Fact),
+      Hstar.Observation.Completion.Reflection.Mixed.Derives
+          (Hstar.Observation.Completion.Reflection.Mixed.given
+              Hstar.Observation.Completion.Reflection.Audit.Short.law ++
+            r)
+          p ↔
+        Hstar.Observation.Completion.Reflection.Mixed.Derives
+          (Hstar.Observation.Completion.Reflection.Mixed.given
+              Hstar.Observation.Completion.Reflection.Audit.Basis.law ++
+            r)
+          p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Mixed.swap
+/--
+info: 'Hstar.Observation.Completion.Reflection.Mixed.swap' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Mixed.swap
+
+/-! ## Hstar.Oracle.ShortLift -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Audit.Short.Valid.blue : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D],
+  Hstar.Observation.Completion.Reflection.Audit.Short.Valid D →
+    Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Audit.Short.blue = Hstar.Algebra.denote Hstar.Term.b
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.Short.Valid.blue
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.Short.Valid.blue' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.Short.Valid.blue
+/--
+info: @Hstar.Observation.Completion.Reflection.Audit.Short.Valid.flip : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D],
+  Hstar.Observation.Completion.Reflection.Audit.Short.Valid D →
+    Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Audit.Short.flip = Hstar.Algebra.denote Hstar.Term.c
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.Short.Valid.flip
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.Short.Valid.flip' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.Short.Valid.flip
+/--
+info: @Hstar.Observation.Completion.Reflection.Audit.Short.Valid.long : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D],
+  Hstar.Observation.Completion.Reflection.Audit.Short.Valid D →
+    Hstar.Observation.Completion.Reflection.Audit.Basis.Valid D
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.Short.Valid.long
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.Short.Valid.long' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.Short.Valid.long
+
+/-! ## Hstar.Oracle.ShortQuotient -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Mixed.given_iff : ∀
+  {r : List Hstar.Observation.Completion.Reflection.Mixed.Rule}
+  (h : Hstar.Observation.Completion.Reflection.Mixed.base ⊆ r) (f : Fin 6 → Hstar.Term × Hstar.Term),
+  (∀ c ∈ Hstar.Observation.Completion.Reflection.Mixed.given f,
+      Hstar.Observation.Completion.Reflection.Mixed.Admits r c) ↔
+    ∀ (i : Fin 6), Hstar.Algebra.denote (f i).1 = Hstar.Algebra.denote (f i).2
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Mixed.given_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Mixed.given_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Mixed.given_iff
+/--
+info: @Hstar.Observation.Completion.Reflection.Mixed.sound_iff : ∀
+  {r : List Hstar.Observation.Completion.Reflection.Mixed.Rule}
+  (h : Hstar.Observation.Completion.Reflection.Mixed.base ⊆ r) (x y : Hstar.Term),
+  Hstar.Algebra.denote x = Hstar.Algebra.denote y ↔
+    Hstar.Observation.Completion.Reflection.Mixed.Derives r (Hstar.Observation.Completion.Reflection.Mixed.Fact.eq x y)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Mixed.sound_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Mixed.sound_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Mixed.sound_iff
 
 /-! ## Hstar.Oracle.SignedFolds -/
 
