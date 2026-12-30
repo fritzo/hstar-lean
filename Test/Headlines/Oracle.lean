@@ -99,6 +99,7 @@ import Hstar.Oracle.GoalStage
 import Hstar.Oracle.GoalStrength
 import Hstar.Oracle.GuardedExport
 import Hstar.Oracle.GuardedGeneration
+import Hstar.Oracle.GuardedMatching
 import Hstar.Oracle.HornArithmetic
 import Hstar.Oracle.HornCalculus
 import Hstar.Oracle.HornClosure
@@ -128,6 +129,9 @@ import Hstar.Oracle.KernelPower
 import Hstar.Oracle.Learning
 import Hstar.Oracle.LimitTest
 import Hstar.Oracle.LocalReflection
+import Hstar.Oracle.Matching
+import Hstar.Oracle.MatchingPrograms
+import Hstar.Oracle.MatchingTerms
 import Hstar.Oracle.ModalClosure
 import Hstar.Oracle.ModalExamples
 import Hstar.Oracle.ModalOrder
@@ -265,6 +269,7 @@ import Hstar.Oracle.TreeLaws
 import Hstar.Oracle.TreePrograms
 import Hstar.Oracle.TreeRules
 import Hstar.Oracle.TupleTables
+import Hstar.Oracle.TypedRules
 import Hstar.Oracle.UnaryTables
 import Hstar.Oracle.WellFounded
 import Hstar.Oracle.ZeroCut
@@ -5831,6 +5836,85 @@ info: 'Hstar.Observation.Completion.Generation.kernel_induction' depends on axio
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Generation.kernel_induction
 
+/-! ## Hstar.Oracle.GuardedMatching -/
+
+/--
+info: @Hstar.Observation.Completion.Matching.check : ∀ {α β : Type} {X : Hstar.Observation.Completion.DataPrograms α}
+  {Y : Hstar.Observation.Completion.DataPrograms β} {R : α → α → Prop} {T : β → β → Prop}
+  {r t : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Matching.Edge X R r →
+    Hstar.Observation.Completion.Matching.Edge Y T t →
+      ∀ (p : Hstar.Observation.Completion),
+        (Hstar.Observation.Completion.Matching.lhs X Y r t).app p ≤
+            (Hstar.Observation.Completion.Matching.rhs X Y r t).app p ↔
+          Hstar.Observation.Completion.Matching.IsBisim R T ((X.prod Y).space.support p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Matching.check
+/--
+info: 'Hstar.Observation.Completion.Matching.check' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Matching.check
+/--
+info: @Hstar.Observation.Completion.Matching.erase : ∀ {α β : Type} {X : Hstar.Observation.Completion.DataPrograms α}
+  {Y : Hstar.Observation.Completion.DataPrograms β} {a b : Hstar.Observation.Completion} {A D : β → α → Prop},
+  Hstar.Observation.Completion.Matching.Reads Y X a A →
+    Hstar.Observation.Completion.Matching.Reads Y X b D →
+      ∀ (p : Hstar.Observation.Completion),
+        X.space.projection.Closed Y.space.projection a b p ↔
+          (Hstar.Observation.Completion.Matching.left Y.enum b).app p ≤
+            (Hstar.Observation.Completion.Matching.right Y.enum a).app p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Matching.erase
+/--
+info: 'Hstar.Observation.Completion.Matching.erase' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Matching.erase
+/--
+info: @Hstar.Observation.Completion.Matching.noRoot : ∀ {α β : Type} {X : Hstar.Observation.Completion.DataPrograms α}
+  {Y : Hstar.Observation.Completion.DataPrograms β} {R : α → α → Prop} {T : β → β → Prop}
+  {r t : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Matching.Edge X R r →
+    Hstar.Observation.Completion.Matching.Edge Y T t →
+      ∀ (x : α) (y : β),
+        ¬Hstar.Observation.Completion.Matching.Similar R T x y ↔
+          Hstar.Observation.Completion.Reflection.NoRoot
+            (Hstar.Observation.Completion.Reflection.counterexample (Hstar.Observation.Completion.Matching.lhs X Y r t)
+              (Hstar.Observation.Completion.Matching.rhs X Y r t)
+              (Hstar.Observation.Completion.Generation.box.app ((X.point x).pair (Y.point y)))
+              (Hstar.Observation.Completion.embed ⊥))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Matching.noRoot
+/--
+info: 'Hstar.Observation.Completion.Matching.noRoot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Matching.noRoot
+/--
+info: @Hstar.Observation.Completion.Matching.witness : ∀ {α β : Type} {X : Hstar.Observation.Completion.DataPrograms α}
+  {Y : Hstar.Observation.Completion.DataPrograms β} {R : α → α → Prop} {T : β → β → Prop}
+  {r t : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Matching.Edge X R r →
+    Hstar.Observation.Completion.Matching.Edge Y T t →
+      ∀ (x : α) (y : β),
+        Hstar.Observation.Completion.Matching.Similar R T x y ↔
+          ∃ p,
+            (Hstar.Observation.Completion.Matching.lhs X Y r t).app p ≤
+                (Hstar.Observation.Completion.Matching.rhs X Y r t).app p ∧
+              p.app ((X.point x).pair (Y.point y)) ≠ Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Matching.witness
+/--
+info: 'Hstar.Observation.Completion.Matching.witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Matching.witness
+
 /-! ## Hstar.Oracle.HornArithmetic -/
 
 /--
@@ -7569,6 +7653,152 @@ info: 'Hstar.Observation.Completion.Reflection.small_reflecting' depends on axio
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.small_reflecting
+
+/-! ## Hstar.Oracle.Matching -/
+
+/--
+info: @Hstar.Observation.Completion.Matching.comparison : ∀ {α β : Type} {R : α → α → Prop} {T : β → β → Prop}
+  {X : Hstar.Observation.Completion.PredicateSpace (α × β)}
+  {Y : Hstar.Observation.Completion.PredicateSpace (Hstar.Observation.Completion.Matching.Challenge α β)}
+  {a b : Hstar.Observation.Completion},
+  Y.Box X a (Hstar.Observation.Completion.Matching.require R T) →
+    Y.Box X b (Hstar.Observation.Completion.Matching.conclude R T) →
+      ∀ (p : Hstar.Observation.Completion),
+        X.projection.Closed Y.projection a b p ↔ Hstar.Observation.Completion.Matching.IsBisim R T (X.support p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Matching.comparison
+/--
+info: 'Hstar.Observation.Completion.Matching.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Matching.comparison
+/--
+info: @Hstar.Observation.Completion.Matching.distinguishable : ∀ {α β : Type} {R : α → α → Prop} {T : β → β → Prop}
+  {X : Hstar.Observation.Completion.PredicateSpace (α × β)}
+  {Y : Hstar.Observation.Completion.PredicateSpace (Hstar.Observation.Completion.Matching.Challenge α β)}
+  {a b : Hstar.Observation.Completion},
+  Y.Box X a (Hstar.Observation.Completion.Matching.require R T) →
+    Y.Box X b (Hstar.Observation.Completion.Matching.conclude R T) →
+      ∀ (x : α) (y : β),
+        ¬Hstar.Observation.Completion.Matching.Similar R T x y ↔
+          (x, y) ∈ OrderHom.lfp (X.infer Y a (Hstar.Observation.Completion.Matching.conclude R T))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Matching.distinguishable
+/--
+info: 'Hstar.Observation.Completion.Matching.distinguishable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Matching.distinguishable
+/--
+info: @Hstar.Observation.Completion.Matching.exclusion : ∀ {α β : Type} {R : α → α → Prop} {T : β → β → Prop}
+  {X : Hstar.Observation.Completion.PredicateSpace (α × β)}
+  {Y : Hstar.Observation.Completion.PredicateSpace (Hstar.Observation.Completion.Matching.Challenge α β)}
+  {a b : Hstar.Observation.Completion},
+  Y.Box X a (Hstar.Observation.Completion.Matching.require R T) →
+    Y.Box X b (Hstar.Observation.Completion.Matching.conclude R T) →
+      ∀ (x : α) (y : β),
+        ¬Hstar.Observation.Completion.Matching.Similar R T x y ↔
+          Hstar.Observation.Completion.Reflection.NoRoot
+            (Hstar.Observation.Completion.Reflection.counterexample (Y.projection.norm X.projection b)
+              (Y.projection.norm X.projection a) (Hstar.Observation.Completion.Generation.box.app (X.point (x, y)))
+              (Hstar.Observation.Completion.embed ⊥))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Matching.exclusion
+/--
+info: 'Hstar.Observation.Completion.Matching.exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Matching.exclusion
+
+/-! ## Hstar.Oracle.MatchingPrograms -/
+
+/--
+info: @Hstar.Observation.Completion.Matching.conclusions_read : ∀ {α β : Type}
+  {X : Hstar.Observation.Completion.DataPrograms α} {Y : Hstar.Observation.Completion.DataPrograms β} {R : α → α → Prop}
+  {T : β → β → Prop} {r t : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Matching.Edge X R r →
+    Hstar.Observation.Completion.Matching.Edge Y T t →
+      Hstar.Observation.Completion.Matching.Reads (Hstar.Observation.Completion.Matching.rules X Y) (X.prod Y)
+        (Hstar.Observation.Completion.Matching.conclusions r t) (Hstar.Observation.Completion.Matching.conclude R T)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Matching.conclusions_read
+/--
+info: 'Hstar.Observation.Completion.Matching.conclusions_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Matching.conclusions_read
+/--
+info: @Hstar.Observation.Completion.Matching.premises_read : ∀ {α β : Type} {X : Hstar.Observation.Completion.DataPrograms α}
+  {Y : Hstar.Observation.Completion.DataPrograms β} {R : α → α → Prop} {T : β → β → Prop}
+  {r t : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Matching.Edge X R r →
+    Hstar.Observation.Completion.Matching.Edge Y T t →
+      Hstar.Observation.Completion.Matching.Reads (Hstar.Observation.Completion.Matching.rules X Y) (X.prod Y)
+        (Hstar.Observation.Completion.Matching.premises X Y r t) (Hstar.Observation.Completion.Matching.require R T)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Matching.premises_read
+/--
+info: 'Hstar.Observation.Completion.Matching.premises_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Matching.premises_read
+
+/-! ## Hstar.Oracle.MatchingTerms -/
+
+/--
+info: @Hstar.Observation.Completion.Matching.Syntax.comparison_at : ∀ {α β : Type}
+  {X : Hstar.Observation.Completion.DataPrograms α} {Y : Hstar.Observation.Completion.DataPrograms β}
+  {e d : Hstar.Term},
+  Hstar.Observation.Completion.DataTerms.value e = X.enum →
+    Hstar.Observation.Completion.DataTerms.value d = Y.enum →
+      ∀ {R : α → α → Prop} {T : β → β → Prop} {r t : Hstar.Term},
+        Hstar.Observation.Completion.Matching.Edge X R (Hstar.Observation.Completion.DataTerms.value r) →
+          Hstar.Observation.Completion.Matching.Edge Y T (Hstar.Observation.Completion.DataTerms.value t) →
+            ∀ (p : Hstar.Observation.Completion),
+              (Hstar.Observation.Completion.DataTerms.value
+                        (Hstar.Observation.Completion.Matching.Syntax.lhs e d r t)).app
+                    p ≤
+                  (Hstar.Observation.Completion.DataTerms.value
+                        (Hstar.Observation.Completion.Matching.Syntax.rhs e d r t)).app
+                    p ↔
+                Hstar.Observation.Completion.Matching.IsBisim R T ((X.prod Y).space.support p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Matching.Syntax.comparison_at
+/--
+info: 'Hstar.Observation.Completion.Matching.Syntax.comparison_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Matching.Syntax.comparison_at
+/--
+info: @Hstar.Observation.Completion.Matching.Syntax.exclude_at : ∀ {α β : Type}
+  {X : Hstar.Observation.Completion.DataPrograms α} {Y : Hstar.Observation.Completion.DataPrograms β}
+  {e d : Hstar.Term},
+  Hstar.Observation.Completion.DataTerms.value e = X.enum →
+    Hstar.Observation.Completion.DataTerms.value d = Y.enum →
+      ∀ {R : α → α → Prop} {T : β → β → Prop} {r t : Hstar.Term},
+        Hstar.Observation.Completion.Matching.Edge X R (Hstar.Observation.Completion.DataTerms.value r) →
+          Hstar.Observation.Completion.Matching.Edge Y T (Hstar.Observation.Completion.DataTerms.value t) →
+            ∀ {x y : Hstar.Term} {i : α} {j : β},
+              Hstar.Observation.Completion.DataTerms.value x = X.point i →
+                Hstar.Observation.Completion.DataTerms.value y = Y.point j →
+                  (Hstar.Observation.Completion.Reflection.NoRoot
+                      (Hstar.Observation.Completion.DataTerms.value
+                        (Hstar.Observation.Completion.Matching.Syntax.exclude e d r t x y)) ↔
+                    ¬Hstar.Observation.Completion.Matching.Similar R T i j)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Matching.Syntax.exclude_at
+/--
+info: 'Hstar.Observation.Completion.Matching.Syntax.exclude_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Matching.Syntax.exclude_at
 
 /-! ## Hstar.Oracle.ModalClosure -/
 
@@ -15678,6 +15908,56 @@ info: 'Hstar.Observation.Completion.Reflection.tuples_selectable' depends on axi
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.tuples_selectable
+
+/-! ## Hstar.Oracle.TypedRules -/
+
+/--
+info: @Hstar.Observation.Completion.PredicateSpace.Box.generates : ∀ {α β : Type}
+  {X : Hstar.Observation.Completion.PredicateSpace α} {Y : Hstar.Observation.Completion.PredicateSpace β}
+  {b : Hstar.Observation.Completion} {B : β → α → Prop},
+  Y.Box X b B →
+    ∀ (a p : Hstar.Observation.Completion),
+      X.projection.Generates Y.projection a b p ↔ X.extent p ⊆ OrderHom.lfp (X.infer Y a B)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.PredicateSpace.Box.generates
+/--
+info: 'Hstar.Observation.Completion.PredicateSpace.Box.generates' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.PredicateSpace.Box.generates
+/--
+info: @Hstar.Observation.Completion.PredicateSpace.defended_iff : ∀ {α β : Type}
+  {X : Hstar.Observation.Completion.PredicateSpace α} {Y : Hstar.Observation.Completion.PredicateSpace β}
+  {a b : Hstar.Observation.Completion} {A B : β → α → Prop},
+  Y.Box X a A →
+    Y.Box X b B →
+      ∀ (x : α),
+        (∃ U, Hstar.Observation.Completion.PredicateSpace.Defends A B U ∧ x ∈ U) ↔ x ∉ OrderHom.lfp (X.infer Y a B)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.PredicateSpace.defended_iff
+/--
+info: 'Hstar.Observation.Completion.PredicateSpace.defended_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.PredicateSpace.defended_iff
+/--
+info: @Hstar.Observation.Completion.PredicateSpace.dual_closed : ∀ {α β : Type}
+  {X : Hstar.Observation.Completion.PredicateSpace α} {Y : Hstar.Observation.Completion.PredicateSpace β}
+  {a b : Hstar.Observation.Completion} {A B : β → α → Prop},
+  Y.Box X a A →
+    Y.Box X b B →
+      ∀ (p : Hstar.Observation.Completion),
+        X.projection.Closed Y.projection a b p ↔ Hstar.Observation.Completion.PredicateSpace.Defends A B (X.support p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.PredicateSpace.dual_closed
+/--
+info: 'Hstar.Observation.Completion.PredicateSpace.dual_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.PredicateSpace.dual_closed
 
 /-! ## Hstar.Oracle.UnaryTables -/
 

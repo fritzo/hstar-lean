@@ -189,3 +189,9 @@ def report (t : Term) : Nat × Nat × Nat :=
 #eval report compactCollapse
 #eval report .identity
 ```
+
+## Bisimulation
+
+The [typed matching construction](matching.md) uses distinct types of
+rules and goals. It reads the same comparison on supports and removes
+both projections from the compiled check.
