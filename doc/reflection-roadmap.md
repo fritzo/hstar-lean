@@ -39,36 +39,21 @@ zeros and coinductive closure on nonzeros. The [matching compiler](matching.md)
 shows when to remove the projections from this comparison. It needs
 correctness of the raw graph programs on every input predicate.
 
-## The missing derivation
+## Separating inference from conversion
 
-The key open target is a proof transformer out of `Reflection.Formal`
-into a smaller calculus with explicit assumptions on existence.
-One possible decomposition is as follows.
+The [eighteen clauses](horn-reflection.md) now derive the reference
+proof rules in a language with completed program indices. This includes
+zero-set induction from predecessor totality and arbitrary ranked
+induction by a separate existence scheme. All source derivations
+translate, with open parameters. [Witness retention](witness-reflection.md)
+alone supplies no missing existence principle.
 
-1. Retain the finite conversion checker. For the generated arithmetic
-   instance, require certificates of the decoder equations. A constant
-   constructor otherwise gives a formal contradiction.
-2. Derive the zero-set induction rule from totality of a predecessor
-   graph. The [tree scan](insertion-sets.md) suggests a parallel derivation
-   for membership induction. Check the derivations in the target calculus,
-   beyond the current semantic proofs.
-3. Use ranked judgments for equation tests and nested exclusion. At rank
-   zero a judgment tests equality of the two fields. At the next rank it
-   excludes inputs satisfying the previous judgment. Reconstruct the
-   Hilbert proof rules by manipulating finite certificates for these
-   judgments.
-4. Keep a separate existence scheme. For each eligible predicate on the
-   data and each parameter environment, assert existence of one program
-   whose zeros agree with the predicate at every datum. The full fragment
-   allows all finite ranks. A complementary experiment restricts the
-   scheme to solution sets of comparisons between two graph programs.
-   [Witness retention](witness-reflection.md) transfers existing solutions
-   into a subcollection. It cannot serve as the missing proof of
-   existence in this plan.
-
-The proof obligation is preservation of every reference derivation,
-including open parameters and the same witness across all data.
-A rank bound on a semantic check gives no such derivation by itself.
+The next test is to account for every conversion using finite program
+equations. The original finite compiler requires decoder certificates
+because a constant constructor would otherwise give a contradiction.
+We also need to count the auxiliary programs required by ranked meets
+and guard tests. A possible later restriction would supply existence
+only for least solutions of comparisons between two graph programs.
 
 ## How to compare candidates
 

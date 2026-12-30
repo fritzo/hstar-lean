@@ -8,7 +8,7 @@ the specified clauses. The completion supplies a model.
 
 Lean names below are in `Hstar.Observation.Completion.Reflection.Small`.
 The earlier [finite calculus](formal-reflection.md) is the reference for
-the [reduction to Horn rules](reflection-roadmap.md).
+the [reduction to Horn rules](horn-reflection.md).
 
 ## Reading a comparison
 
