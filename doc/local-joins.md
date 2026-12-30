@@ -70,3 +70,28 @@ is a nested quantifier in the proof key.
 lake build Hstar.Oracle.Envelope Hstar.Oracle.EnvelopePrinciple
 lake env leanchecker Hstar.Oracle.Envelope Hstar.Oracle.EnvelopePrinciple
 ```
+
+## The literal variant
+
+[LocalJoin.source_of_algebra](../Hstar/Oracle/LocalJoinBasis.lean)
+gives the [full arithmetic lower bound](source-arithmetic.md).
+In the [thirteen-clause presentation](thirteen-clauses.md), change
+only the existence rule. Its single input is still `ok q`.
+Let `N(q,p)` say that `p` has the two properties above for the
+predicate represented by `q`. The output sequent says that rejection
+of all names `p` satisfying `N(q,p)` implies false.
+
+The [literal program](../Hstar/Oracle/LocalJoinClauses.lean) combines
+the arguments `a,b` into one universally quantified probe. Its two
+projections are available on every input, and a pair supplies any
+desired `a,b`. The equation involving all observations `f` is one
+equality between functions.
+[LocalJoin.row_at](../Hstar/Oracle/LocalJoinMeaning.lean) checks the
+exact reading. [LocalJoin.Feedback.short_arithmetic](../Hstar/Oracle/LocalJoinFeedback.lean)
+proves translation and truth for ground deductions, including
+feedback to the equality theory.
+
+```sh
+lake build Hstar.Oracle.LocalJoinBasis Hstar.Oracle.LocalJoinFeedback
+lake env leanchecker Hstar.Oracle.LocalJoinModel Hstar.Oracle.LocalJoinFeedback
+```

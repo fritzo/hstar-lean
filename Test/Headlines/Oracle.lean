@@ -333,6 +333,15 @@ import Hstar.Oracle.Learning
 import Hstar.Oracle.LimitTest
 import Hstar.Oracle.LocalAdequacy
 import Hstar.Oracle.LocalEquations
+import Hstar.Oracle.LocalJoinBasis
+import Hstar.Oracle.LocalJoinClauses
+import Hstar.Oracle.LocalJoinClosed
+import Hstar.Oracle.LocalJoinFeedback
+import Hstar.Oracle.LocalJoinGround
+import Hstar.Oracle.LocalJoinMeaning
+import Hstar.Oracle.LocalJoinModel
+import Hstar.Oracle.LocalJoinReplay
+import Hstar.Oracle.LocalJoinTests
 import Hstar.Oracle.LocalMeaning
 import Hstar.Oracle.LocalModel
 import Hstar.Oracle.LocalReflection
@@ -6313,6 +6322,25 @@ info: 'Hstar.Observation.Completion.Reflection.Flat.Rejection.model' depends on 
 
 /-! ## Hstar.Oracle.CounitReplay -/
 
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Rejection.induct : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  {h :
+    Unit →
+      Hstar.Observation.Completion.Reflection.Finite.Program
+          (Hstar.Observation.Completion.Reflection.LocalData.tags a) →
+        Prop},
+  Hstar.Observation.Completion.Reflection.Flat.Rejection.Common a h →
+    Hstar.Observation.Completion.Reflection.Flat.Pairs.Induct a
+      (Hstar.Observation.Completion.Reflection.Flat.Raw.relation h)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Rejection.induct
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Rejection.induct' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Rejection.induct
 /--
 info: @Hstar.Observation.Completion.Reflection.Flat.Rejection.read : ∀
   {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
@@ -17583,6 +17611,235 @@ info: 'Hstar.Observation.Completion.Reflection.LocalData.tags_valid' depends on 
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.LocalData.tags_valid
+
+/-! ## Hstar.Oracle.LocalJoinBasis -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.LocalJoin.source_of_algebra : ∀ {D : Type u_1}
+  [inst : Hstar.CombinatoryAlgebra D] {lo hi : D},
+  Hstar.Observation.Completion.Reflection.Audit.Calculation.Endpoints D lo hi →
+    Hstar.Observation.Completion.Reflection.Audit.Calculation.Exchange D →
+      Hstar.Observation.Completion.Reflection.Audit.Calculation.Rearranges D →
+        (∀ (x : D),
+            Hstar.Algebra.app
+                (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Audit.Short.blue)
+                  (Hstar.Algebra.denote Hstar.Term.identity))
+                x =
+              x) →
+          ∀ (h : D → Prop),
+            Hstar.Observation.Completion.Reflection.Mixed.Algebraic.closed h
+                (List.map Hstar.Observation.Completion.Reflection.Mixed.plain
+                  Hstar.Observation.Completion.Reflection.Flat.LocalJoin.rules) →
+              ∀ {Γ : Hstar.Power.Ctx} {q : Hstar.Power.Source.Formula Γ} (i : Hstar.Power.Source.Proof [] q),
+                h
+                  (Hstar.Algebra.denote
+                    (Hstar.Observation.Completion.Reflection.Flat.Spell.target
+                      Hstar.Observation.Completion.Reflection.Loop.Ground.scott Hstar.Term.j q.encode))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.LocalJoin.source_of_algebra
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.LocalJoin.source_of_algebra' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.LocalJoin.source_of_algebra
+
+/-! ## Hstar.Oracle.LocalJoinClauses -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.LocalJoin.bounds : ∀
+  {k : Hstar.Observation.Completion.Reflection.UnaryHorn.Clause Unit},
+  k ∈ Hstar.Observation.Completion.Reflection.Flat.LocalJoin.rules →
+    Hstar.Observation.Completion.Reflection.Flat.Raw.restricted k = true ∧
+      k.boundedBy 3 = true ∧ k.equations = 0 ∧ k.inputs.length ≤ 2
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.LocalJoin.bounds
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.LocalJoin.bounds' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.LocalJoin.bounds
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.LocalJoin.length : Hstar.Observation.Completion.Reflection.Flat.LocalJoin.rules.length =
+  13
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.LocalJoin.length
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.LocalJoin.length' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.LocalJoin.length
+
+/-! ## Hstar.Oracle.LocalJoinClosed -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.LocalJoin.closed : Hstar.Observation.Completion.Reflection.UnaryHorn.Closed
+  Hstar.Observation.Completion.Reflection.Flat.LocalJoin.rules fun x z =>
+  Hstar.Observation.Completion.Reflection.Flat.Exchange.meaning
+    (Hstar.Observation.Completion.Reflection.LocalData.evaluate
+      Hstar.Observation.Completion.Reflection.Flat.Exchange.validOrbit z)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.LocalJoin.closed
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.LocalJoin.closed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.LocalJoin.closed
+
+/-! ## Hstar.Oracle.LocalJoinFeedback -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.LocalJoin.Feedback.model : Hstar.Observation.Completion.Reflection.Mixed.Models
+  Hstar.Observation.Completion.Reflection.Flat.Exchange.meaning
+  Hstar.Observation.Completion.Reflection.Flat.LocalJoin.Feedback.rules
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.LocalJoin.Feedback.model
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.LocalJoin.Feedback.model' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.LocalJoin.Feedback.model
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.LocalJoin.Feedback.short_arithmetic : ∀ {Γ : Hstar.Power.Ctx}
+  (p : Hstar.Power.Source.Formula Γ),
+  have goal :=
+    Hstar.Observation.Completion.Reflection.Mixed.Derives
+      Hstar.Observation.Completion.Reflection.Flat.LocalJoin.Feedback.short
+      (Hstar.Observation.Completion.Reflection.Mixed.Fact.holds
+        (Hstar.Observation.Completion.Reflection.Flat.Spell.target
+          Hstar.Observation.Completion.Reflection.Loop.Ground.scott Hstar.Term.j p.encode));
+  (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+    (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.LocalJoin.Feedback.short_arithmetic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.LocalJoin.Feedback.short_arithmetic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.LocalJoin.Feedback.short_arithmetic
+
+/-! ## Hstar.Oracle.LocalJoinGround -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.LocalJoin.source : ∀ {Γ : Hstar.Power.Ctx}
+  {p : Hstar.Power.Source.Formula Γ} (i : Hstar.Power.Source.Proof [] p),
+  Hstar.Observation.Completion.Reflection.Flat.LocalJoin.theory.Derives ()
+    (Hstar.Observation.Completion.Reflection.Flat.Spell.target Hstar.Observation.Completion.Reflection.Loop.Ground.scott
+      Hstar.Term.j p.encode)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.LocalJoin.source
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.LocalJoin.source' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.LocalJoin.source
+
+/-! ## Hstar.Oracle.LocalJoinMeaning -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.LocalJoin.row_at : ∀ {m q : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Reflection.Flat.Form q →
+    Hstar.Observation.Completion.Reflection.Flat.Form m →
+      ∀ (p e : Hstar.Observation.Completion),
+        (∀ (x : Hstar.Observation.Completion),
+            Hstar.Observation.Completion.Reflection.Flat.Holds m (x.pair (p.pair e)) ↔ x ≤ p) →
+          (Hstar.Observation.Completion.Reflection.Flat.Holds
+              (Hstar.Observation.Completion.Reflection.Flat.LocalJoin.allQ
+                (Hstar.Observation.Completion.Reflection.Flat.LocalJoin.row m q))
+              (p.pair e) ↔
+            Hstar.Observation.Completion.Envelope.Names
+              (fun y => Hstar.Observation.Completion.Reflection.Flat.Holds q (y.pair e)) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.LocalJoin.row_at
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.LocalJoin.row_at' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.LocalJoin.row_at
+
+/-! ## Hstar.Oracle.LocalJoinModel -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.LocalJoin.model : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet} (h : a.OrbitValid),
+  Hstar.Observation.Completion.Reflection.Flat.LocalJoin.Core a (Hstar.Observation.Completion.Reflection.Flat.valid h)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.LocalJoin.model
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.LocalJoin.model' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.LocalJoin.model
+
+/-! ## Hstar.Oracle.LocalJoinReplay -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.LocalJoin.read : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  {h :
+    Unit →
+      Hstar.Observation.Completion.Reflection.Finite.Program
+          (Hstar.Observation.Completion.Reflection.LocalData.tags a) →
+        Prop},
+  Hstar.Observation.Completion.Reflection.UnaryHorn.Closed Hstar.Observation.Completion.Reflection.Flat.LocalJoin.rules
+      h →
+    Hstar.Observation.Completion.Reflection.RankFold.Computes
+        (Hstar.Observation.Completion.Reflection.LocalData.tags a) →
+      Hstar.Observation.Completion.Reflection.Flat.LocalJoin.Core a
+        (Hstar.Observation.Completion.Reflection.Flat.Raw.relation h)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.LocalJoin.read
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.LocalJoin.read' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.LocalJoin.read
+
+/-! ## Hstar.Oracle.LocalJoinTests -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.LocalJoin.check_at : ∀ (y z x p e : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Reflection.Flat.Holds Hstar.Observation.Completion.Reflection.Flat.LocalJoin.check
+      (y.pair (z.pair (x.pair (p.pair e)))) ↔
+    ∀ (f : Hstar.Observation.Completion),
+      (((y.app (Hstar.Observation.Completion.Shallow.Basis.concrete.hd.app z)).app
+                  (Hstar.Observation.Completion.Shallow.Basis.concrete.tl.app z)).app
+              (f.app y)).app
+          (f.app x) =
+        f.app x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.LocalJoin.check_at
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.LocalJoin.check_at' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.LocalJoin.check_at
 
 /-! ## Hstar.Oracle.LocalMeaning -/
 
