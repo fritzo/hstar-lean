@@ -206,6 +206,7 @@ import Hstar.Oracle.RankingOracle
 import Hstar.Oracle.ReachStage
 import Hstar.Oracle.ReflectedCollection
 import Hstar.Oracle.ReflectedInduction
+import Hstar.Oracle.ReflectedMatching
 import Hstar.Oracle.ReflectionArithmetic
 import Hstar.Oracle.ReflectionDiagonal
 import Hstar.Oracle.ReflectionLevels
@@ -261,6 +262,7 @@ import Hstar.Oracle.Streams
 import Hstar.Oracle.Strength
 import Hstar.Oracle.Subtest
 import Hstar.Oracle.SumPrograms
+import Hstar.Oracle.SupportReflection
 import Hstar.Oracle.TablePrograms
 import Hstar.Oracle.TableRealization
 import Hstar.Oracle.Total
@@ -12096,6 +12098,95 @@ info: 'Hstar.Observation.Completion.Kernel.reflected_minimum' depends on axioms:
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Kernel.reflected_minimum
 
+/-! ## Hstar.Oracle.ReflectedMatching -/
+
+/--
+info: @Hstar.Observation.Completion.Matching.maximum_exists : ∀ {α β : Type} {X : Hstar.Observation.Completion.DataPrograms α}
+  {Y : Hstar.Observation.Completion.DataPrograms β} {a b : Hstar.Observation.Completion} {A D : β → α → Prop},
+  Hstar.Observation.Completion.Matching.Reads Y X a A →
+    Hstar.Observation.Completion.Matching.Reads Y X b D →
+      ∃ p,
+        Hstar.Observation.Completion.Reflection.MaxSupport X (Hstar.Observation.Completion.Matching.left Y.enum b)
+          (Hstar.Observation.Completion.Matching.right Y.enum a) p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Matching.maximum_exists
+/--
+info: 'Hstar.Observation.Completion.Matching.maximum_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Matching.maximum_exists
+/--
+info: @Hstar.Observation.Completion.Matching.reflected_generated : ∀ {α β : Type}
+  {X : Hstar.Observation.Completion.DataPrograms α} {Y : Hstar.Observation.Completion.DataPrograms β}
+  {M : Hstar.Observation.Completion → Prop} {a b : Hstar.Observation.Completion} {A D : β → α → Prop},
+  Hstar.Observation.Completion.Matching.Reads Y X a A →
+    Hstar.Observation.Completion.Matching.Reads Y X b D →
+      Hstar.Observation.Completion.Reflection.ClosedPrograms M →
+        Hstar.Observation.Completion.Reflection.ReflectsAt M 1 →
+          M X.enum → M Y.enum → M a → M b → ∃ p, M p ∧ X.space.extent p = OrderHom.lfp (X.space.infer Y.space a D)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Matching.reflected_generated
+/--
+info: 'Hstar.Observation.Completion.Matching.reflected_generated' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Matching.reflected_generated
+/--
+info: @Hstar.Observation.Completion.Matching.reflected_pair : ∀ {α β : Type} {X : Hstar.Observation.Completion.DataPrograms α}
+  {Y : Hstar.Observation.Completion.DataPrograms β} {M : Hstar.Observation.Completion → Prop}
+  {r t : Hstar.Observation.Completion} {R : α → α → Prop} {T : β → β → Prop},
+  Hstar.Observation.Completion.Matching.Edge X R r →
+    Hstar.Observation.Completion.Matching.Edge Y T t →
+      Hstar.Observation.Completion.Reflection.ClosedPrograms M →
+        M X.enum →
+          M Y.enum →
+            M r →
+              M t →
+                Hstar.Observation.Completion.Reflection.ReflectsAt M 0 →
+                  ∀ {x : α} {y : β},
+                    M (X.point x) →
+                      M (Y.point y) →
+                        Hstar.Observation.Completion.Matching.Similar R T x y →
+                          ∃ p,
+                            M p ∧
+                              Hstar.Observation.Completion.Matching.IsBisim R T ((X.prod Y).space.support p) ∧
+                                p.app ((X.point x).pair (Y.point y)) ≠ Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Matching.reflected_pair
+/--
+info: 'Hstar.Observation.Completion.Matching.reflected_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Matching.reflected_pair
+/--
+info: @Hstar.Observation.Completion.Matching.reflected_similar : ∀ {α β : Type}
+  {X : Hstar.Observation.Completion.DataPrograms α} {Y : Hstar.Observation.Completion.DataPrograms β}
+  {M : Hstar.Observation.Completion → Prop} {r t : Hstar.Observation.Completion} {R : α → α → Prop} {T : β → β → Prop},
+  Hstar.Observation.Completion.Matching.Edge X R r →
+    Hstar.Observation.Completion.Matching.Edge Y T t →
+      Hstar.Observation.Completion.Reflection.ClosedPrograms M →
+        M X.enum →
+          M Y.enum →
+            M r →
+              M t →
+                Hstar.Observation.Completion.Reflection.ReflectsAt M 1 →
+                  ∃ p,
+                    M p ∧
+                      ∀ (x : α) (y : β),
+                        p.app ((X.point x).pair (Y.point y)) ≠ Hstar.Observation.Completion.embed ⊥ ↔
+                          Hstar.Observation.Completion.Matching.Similar R T x y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Matching.reflected_similar
+/--
+info: 'Hstar.Observation.Completion.Matching.reflected_similar' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Matching.reflected_similar
+
 /-! ## Hstar.Oracle.ReflectionArithmetic -/
 
 /--
@@ -15403,6 +15494,58 @@ info: 'Hstar.Observation.Completion.DataPrograms.iterates_mem' depends on axioms
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.DataPrograms.iterates_mem
+
+/-! ## Hstar.Oracle.SupportReflection -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.maximumCheck_at : ∀ {α : Type}
+  (X : Hstar.Observation.Completion.DataPrograms α) (a b p : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.Reflection.maximumCheck X.enum a b).Accepts p ↔
+    Hstar.Observation.Completion.Reflection.MaxSupport X a b p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.maximumCheck_at
+/--
+info: 'Hstar.Observation.Completion.Reflection.maximumCheck_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.maximumCheck_at
+/--
+info: @Hstar.Observation.Completion.Reflection.reflected_maximum : ∀ {M : Hstar.Observation.Completion → Prop}
+  {a b : Hstar.Observation.Completion} {α : Type} {X : Hstar.Observation.Completion.DataPrograms α},
+  Hstar.Observation.Completion.Reflection.ClosedPrograms M →
+    Hstar.Observation.Completion.Reflection.ReflectsAt M 1 →
+      M X.enum →
+        M a →
+          M b →
+            (∃ p, Hstar.Observation.Completion.Reflection.MaxSupport X a b p) →
+              ∃ p, M p ∧ Hstar.Observation.Completion.Reflection.MaxSupport X a b p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.reflected_maximum
+/--
+info: 'Hstar.Observation.Completion.Reflection.reflected_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.reflected_maximum
+/--
+info: @Hstar.Observation.Completion.Reflection.reflected_point : ∀ {M : Hstar.Observation.Completion → Prop}
+  {a b x : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Reflection.ClosedPrograms M →
+    Hstar.Observation.Completion.Reflection.ReflectsAt M 0 →
+      M a →
+        M b →
+          M x →
+            (∃ p, a.app p ≤ b.app p ∧ p.app x ≠ Hstar.Observation.Completion.embed ⊥) →
+              ∃ p, M p ∧ a.app p ≤ b.app p ∧ p.app x ≠ Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.reflected_point
+/--
+info: 'Hstar.Observation.Completion.Reflection.reflected_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.reflected_point
 
 /-! ## Hstar.Oracle.TablePrograms -/
 

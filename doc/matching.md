@@ -110,3 +110,28 @@ def u := DataTerms.one .identity
 #eval countSyntax u.trees u.test (.app .inl .identity)
 #eval countSyntax (u.sum u).trees u.test (.app .inl (.app .inl .identity))
 ```
+
+## One pair versus all pairs
+
+[ReflectedMatching](../Hstar/Oracle/ReflectedMatching.lean) separates
+two uses of [witness retention](witness-reflection.md). Let `M` contain
+finite programs and be closed under application. Assume it contains
+the two enumerators and the two edge tests. It need not contain the
+data equality tests.
+
+* `Matching.reflected_pair` assumes both starting points in `M`. If
+  `M` retains witnesses to solvable equations (rank zero), any bisimilar
+  pair has a bisimulation witness in `M`. The equation also carries the
+  separating observer for the nonzero test.
+* `Matching.reflected_similar` assumes retention at rank one. One predicate
+  in `M` then has support exactly the greatest bisimulation on **all**
+  pairs, including points outside `M`. `Matching.reflected_generated`
+  gives the analogous least generated set for any two raw graph programs.
+
+These are sufficient conditions. The second proof establishes existence
+in the ambient completion first (`Matching.maximum_exists`). The least
+fixed point has a completed zero-set name. Its support is largest among
+solutions. [Reflection.maximumCheck_at](../Hstar/Oracle/SupportReflection.lean)
+tests that property using the goal enumerator. Retention transfers a
+witness for this check to the collection. A standalone calculus would
+still need an existence principle or a separate derivation of existence.

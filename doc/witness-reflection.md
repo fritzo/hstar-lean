@@ -104,3 +104,9 @@ lake build Hstar.Oracle.ExclusionCollection Hstar.Oracle.ReflectedCollection
 lake env leanchecker Hstar.Oracle.ReflectedCollection
 lake test
 ```
+
+## Retention and existence
+
+The [bisimulation example](matching.md#one-pair-versus-all-pairs) separates
+a rank-zero witness for one observation from a rank-one witness for a
+whole relation. Both use an independent ambient existence argument.
