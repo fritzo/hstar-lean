@@ -380,7 +380,10 @@ import Hstar.Oracle.SearchEquations
 import Hstar.Oracle.SeededCoverage
 import Hstar.Oracle.SeededFused
 import Hstar.Oracle.SeededJoin
+import Hstar.Oracle.SeededLocal
+import Hstar.Oracle.SeededLocalProof
 import Hstar.Oracle.SeededLogic
+import Hstar.Oracle.SeededPresentation
 import Hstar.Oracle.SeededProof
 import Hstar.Oracle.SeededSound
 import Hstar.Oracle.SeededTarget
@@ -20600,6 +20603,61 @@ info: 'Hstar.Observation.Completion.Seeded.rotate' depends on axioms: [propext, 
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Seeded.rotate
 
+/-! ## Hstar.Oracle.SeededLocal -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Sequent.Guarded.Induction.localInduction : ∀ {U : Type}
+  [inst : Hstar.Observation.Completion.Reflection.Sequent.Frame U] {n k v t o : U} {j : U → U → U}
+  {r :
+    Hstar.Observation.Completion.Reflection.Sequent.Cell U →
+      Hstar.Observation.Completion.Reflection.Sequent.Cell U → Prop}
+  {m : U},
+  Hstar.Observation.Completion.Reflection.Sequent.Logic r →
+    Hstar.Observation.Completion.Reflection.Sequent.Guarded.Induction.LocalLaws n k v t o m j →
+      Hstar.Observation.Completion.Reflection.Sequent.Guarded.Induction.Fused r
+          (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq o
+            ((Hstar.Observation.Completion.Reflection.Sequent.basis U).ci none))
+          n v →
+        Hstar.Observation.Completion.Reflection.Sequent.Growth r
+            (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq o
+              ((Hstar.Observation.Completion.Reflection.Sequent.basis U).ci none)) →
+          Hstar.Observation.Completion.Reflection.Sequent.Guarded.Seeded r
+            (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq o
+              ((Hstar.Observation.Completion.Reflection.Sequent.basis U).ci none))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Sequent.Guarded.Induction.localInduction
+/--
+info: 'Hstar.Observation.Completion.Reflection.Sequent.Guarded.Induction.localInduction' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Sequent.Guarded.Induction.localInduction
+
+/-! ## Hstar.Oracle.SeededLocalProof -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Seeded.Ground.source : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet},
+  a.OrbitValid →
+    ∀ {Γ : Hstar.Power.Ctx} (p : Hstar.Power.Source.Formula Γ),
+      have b := Hstar.Observation.Completion.Reflection.Seeded.Ground.setup a;
+      (∀ (a : Hstar.Power.Source.Proof [] p),
+          Hstar.Observation.Completion.Reflection.Seeded.Fused.Has b
+            (Hstar.Observation.Completion.Reflection.LocalData.target b p.encode)) ∧
+        (Hstar.Observation.Completion.Reflection.Seeded.Fused.Has b
+            (Hstar.Observation.Completion.Reflection.LocalData.target b p.encode) →
+          ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Seeded.Ground.source
+/--
+info: 'Hstar.Observation.Completion.Reflection.Seeded.Ground.source' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Seeded.Ground.source
+
 /-! ## Hstar.Oracle.SeededLogic -/
 
 /--
@@ -20649,6 +20707,76 @@ info: 'Hstar.Observation.Completion.Reflection.Sequent.Guarded.Induction.seeded_
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Sequent.Guarded.Induction.seeded_of_fused
+
+/-! ## Hstar.Oracle.SeededPresentation -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Seeded.Ground.general : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet},
+  a.OrbitValid →
+    Hstar.Observation.Completion.Reflection.Seeded.Ground.Presentation
+      (Hstar.Observation.Completion.Reflection.Seeded.Ground.setup a)
+      (Hstar.Observation.Completion.Reflection.Seeded.Ground.withSeed a)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Seeded.Ground.general
+/--
+info: 'Hstar.Observation.Completion.Reflection.Seeded.Ground.general' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Seeded.Ground.general
+/--
+info: Hstar.Observation.Completion.Reflection.Seeded.Ground.hierarchy : ∀ (label : Hstar.Term),
+  have a := Hstar.Observation.Completion.Reflection.LocalData.hierarchy label;
+  Hstar.Observation.Completion.Reflection.Seeded.Ground.Presentation
+    (Hstar.Observation.Completion.Reflection.Seeded.Ground.setup a)
+    (Hstar.Observation.Completion.Reflection.Seeded.Ground.withSeed a)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Seeded.Ground.hierarchy
+/--
+info: 'Hstar.Observation.Completion.Reflection.Seeded.Ground.hierarchy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Seeded.Ground.hierarchy
+/--
+info: @Hstar.Observation.Completion.Reflection.Seeded.Ground.polynomial : ∀
+  {a : Hstar.Observation.Completion.Generation.Layer.Shape},
+  a.based = true →
+    a.recursive = true →
+      have t := a.alphabet Hstar.Term.identity Hstar.Term.identity;
+      Hstar.Observation.Completion.Reflection.Seeded.Ground.Presentation
+        (Hstar.Observation.Completion.Reflection.Seeded.Ground.setup t)
+        (Hstar.Observation.Completion.Reflection.Seeded.Ground.equations t)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Seeded.Ground.polynomial
+/--
+info: 'Hstar.Observation.Completion.Reflection.Seeded.Ground.polynomial' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Seeded.Ground.polynomial
+/--
+info: Hstar.Observation.Completion.Reflection.Seeded.Ground.trees : ∀ (label : Hstar.Term),
+  have t :=
+    (Hstar.Observation.Completion.Generation.Layer.Shape.trees label).alphabet Hstar.Term.identity Hstar.Term.identity;
+  Hstar.Observation.Completion.Reflection.Seeded.Ground.Presentation
+    (Hstar.Observation.Completion.Reflection.Seeded.Ground.setup t)
+    (Hstar.Observation.Completion.Reflection.Seeded.Ground.equations t)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Seeded.Ground.trees
+/--
+info: 'Hstar.Observation.Completion.Reflection.Seeded.Ground.trees' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Seeded.Ground.trees
 
 /-! ## Hstar.Oracle.SeededProof -/
 

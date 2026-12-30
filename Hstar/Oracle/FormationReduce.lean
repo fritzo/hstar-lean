@@ -22,21 +22,31 @@ namespace Formation
 
 variable {a : Alphabet} {l : Log}
 
-theorem derive (e : Evaluates l a) (u : Ready a l) (i : Fin 3) :
+theorem deriveWith {r : Cell (Syntax (l.extend a)) → Cell (Syntax (l.extend a)) → Prop}
+    (c : Logic r) (e : Evaluates l a) (u : Ready a l) (i : Fin 3) :
     let f := (theory (l.extend a)).facts i.castSucc
-    derives l a f.1 f.2 := by
+    r f.1 f.2 := by
   dsimp only
   rw [entries]
   match i with
   | 0 =>
     have d : l.Same a (test a ◆ seed a) (boxTerm ◆ seed a) := u 0
-    change derives l a (parse (l.extend a) Raw.unit)
+    change r (parse (l.extend a) Raw.unit)
       (parse (l.extend a) (Raw.eq (test a ◆ seed a) (boxTerm ◆ seed a)))
     unfold Log.Same at d
     rw [parse_eq_eq,d]
-    exact (logic l a).identity _ _
-  | 1 => exact enterGuard (logic l a) e (x := test a ◆ a.s) (y := boxTerm ◆ a.s) (u 1)
-  | 2 => exact enterGuard (logic l a) e (x := a.k ◆ a.s) (y := Term.inr) (u 2)
+    exact c.identity _ _
+  | 1 => exact enterGuard c e (x := test a ◆ a.s) (y := boxTerm ◆ a.s) (u 1)
+  | 2 => exact enterGuard c e (x := a.k ◆ a.s) (y := Term.inr) (u 2)
+
+theorem derive (e : Evaluates l a) (u : Ready a l) (i : Fin 3) :
+    let f := (theory (l.extend a)).facts i.castSucc
+    derives l a f.1 f.2 := deriveWith (logic l a) e u i
+
+theorem growth {r : Cell (Syntax (l.extend a)) → Cell (Syntax (l.extend a)) → Prop}
+    (c : Logic r) (e : Evaluates l a) (u : Ready a l) : Growth r (domain (l.extend a)) where
+  seed := deriveWith c e u 0
+  next := deriveWith c e u 1
 
 theorem reduce (e : Evaluates l a) (u : Ready a l) (j : l.judgments = []) :
     Closed (l.book a) (Proved (small l a)) := by

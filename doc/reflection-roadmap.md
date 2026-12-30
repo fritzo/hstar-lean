@@ -1,6 +1,13 @@
 # From ranked proofs to rules on programs
 
-The [guarded unary presentation](guarded-arithmetic.md) translates
+The [ground presentation](ground-arithmetic.md) translates proofs of
+[full second-order arithmetic](source-arithmetic.md) using seventeen
+positive Horn clauses, two unary predicates and ordinary program
+equations. The polynomial version uses twelve closed equations beyond
+application congruence and computation for substitution and constants.
+Coverage of the datatype is one of those equations.
+
+The preceding [guarded unary presentation](guarded-arithmetic.md) translates
 every proof in the repository's full second-order arithmetic calculus.
 It uses twenty positive Horn clauses above program conversion, two
 unary relations and ordinary application. It requires no new binary
@@ -102,8 +109,9 @@ guarded unary calculus, which also admits [feedback](feedback.md)
 between equations and proofs. [Formation equations](formation-equations.md)
 replace three of the four initial judgments. One
 [pointwise restriction rule](pointwise-restrictions.md) unifies
-the exports. The next question is whether a common algebra of
-constructors can also explain the remaining induction fact.
+the exports. [Closure and comparison](seeded-closure.md) recover
+the remaining induction fact from coverage. Can we in turn derive
+coverage from a common algebra of constructors?
 The whole-datatype induction and fusion rules are semantic consequences.
 It is open which of them can replace clauses in that theory.
 

@@ -206,19 +206,23 @@ theorem evaluates (a : Alphabet) (l : Feedback.Log) : Feedback.Evaluates l (exte
 theorem pointwise_plus (a : Alphabet) : Logic.Pointwise (plus a) :=
   fun _ _ _ => (basis (Syntax a)).bin_dot _ _ _ _
 
-theorem laws (u : Supports a) :
-    Guarded.Induction.Laws (term a (normal a)) (term a (precompose a.s))
+theorem coreLaws (a : Alphabet)
+    (strict : term a (Term.div ◆ (Term.k ▹ Term.bottom)) = term a (Term.k ▹ Term.bottom))
+    (least : term a (Finite.bin .j .identity (Term.k ▹ Term.bottom)) = term a .identity)
+    (applyBox : term a (pointwise (Feedback.boxTerm ◆ first) second) =
+      term a (pointwise second first))
+    (cover : term a (Finite.bin .j (probe a .identity) (probe a (upper a))) =
+      term a (probe a (upper a))) :
+    Guarded.Induction.CoreLaws (term a (normal a)) (term a (precompose a.s))
       (term a .closure) (term a .div) (term a (observe a)) (plus a) where
   pointwise := pointwise_plus a
   constant := (machine a).applyConst
   shift := Guarded.Induction.shift (U := Syntax a)
-  strict := u .strict
-  absorb := u .absorb
-  seed := u .seed
-  least := Guarded.Induction.least (pointwise_plus a) (u .least)
-  applyBox := Guarded.Induction.applyBox (U := Syntax a) (u .applyBox)
+  strict := strict
+  least := Guarded.Induction.least (pointwise_plus a) least
+  applyBox := Guarded.Induction.applyBox (U := Syntax a) applyBox
   cover := by
-    have e := u .cover
+    have e := cover
     let b := Sequent.basis (Syntax a)
     let o := b.dot (term a (observe a)) b.hd
     let m := b.dot (term a .div) (term a (scan a))
@@ -226,5 +230,11 @@ theorem laws (u : Supports a) :
       (b.sub o (b.dot (b.dot b.k m) b.tl)) = b.sub o (b.dot (b.dot b.k m) b.tl) at e
     rw [b.left, b.assoc b.k] at e
     exact e
+theorem laws (u : Supports a) :
+    Guarded.Induction.Laws (term a (normal a)) (term a (precompose a.s))
+      (term a .closure) (term a .div) (term a (observe a)) (plus a) where
+  toCoreLaws := coreLaws a (u .strict) (u .least) (u .applyBox) (u .cover)
+  absorb := u .absorb
+  seed := u .seed
 
 end Hstar.Observation.Completion.Reflection.Seeded

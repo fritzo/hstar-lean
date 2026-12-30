@@ -6,6 +6,10 @@ program equations replace the quantified induction fact in the
 every operator. The coverage equation carries the data-specific content
 of induction.
 
+The [ground presentation](ground-arithmetic.md) keeps just three of
+the six equations in this argument. It also replaces the background
+conversions by a finite equational basis.
+
 [Seeded.hierarchy_source](../Hstar/Oracle/SeededTarget.lean) translates
 every proof in the [arithmetic source](source-arithmetic.md) and checks
 truth at every assignment for every derived target. It works for any

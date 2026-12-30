@@ -51,18 +51,20 @@ def scan (n k v : U) :=
 
 /-- The programs are a normalizer, precomposition by successor, Scott
 closure, a strict test, a selector and binary join, respectively. -/
-structure Laws (n k v t o : U) (j : U → U → U) : Prop where
+structure CoreLaws (n k v t o : U) (j : U → U → U) : Prop where
   pointwise : Logic.Pointwise j
   constant : ∀ f x, sub ((B).ap K f) x = comp f x
   shift : sub (comp k tl) hd = sub tl (comp (B).inr hd)
   strict : comp t BOT = BOT
   least : ∀ x, j x BOT = x
   applyBox : ∀ x y, sub (comp (B).ci x) y = sub y x
-  absorb : comp (comp n k) n = comp n k
-  seed : comp (root U) n = comp t (root U)
   cover : let u := comp o hd
           let w := sub u (comp K (comp (comp t (scan n k v)) tl))
           j (sub u tl) w = w
+
+structure Laws (n k v t o : U) (j : U → U → U) : Prop extends CoreLaws n k v t o j where
+  absorb : comp (comp n k) n = comp n k
+  seed : comp (root U) n = comp t (root U)
 
 variable {n k v t o : U} {j : U → U → U} {r : Cell U → Cell U → Prop} {p d : Cell U}
 
@@ -128,7 +130,7 @@ theorem zero (c : Logic r) (w : Logic.Pointwise j) {x y : U}
   exact Machine.chain c (c.reverse k) (Machine.chain c l h)
 
 /-- The data test identifies the common consumer with evaluation. -/
-theorem finish (c : Logic r) (a : Laws n k v t o j)
+theorem finish (c : Logic r) (a : CoreLaws n k v t o j)
     (h : r p (Cell.eq (scan n k v) BOT)) :
     r p (bound (Cell.eq o (B).ci) (test I)) := by
   apply (c.limit _ _ _).mpr
@@ -148,7 +150,7 @@ theorem seeded_of_fused (c : Logic r) (a : Laws n k v t o j)
   let q := test I
   let h := bound (Cell.eq o (B).ci) (arrow q (q.pull (advance U)))
   have u := step c a b (c.right (q.pull (start U)) h)
-  exact finish c a (seed c a (c.left _ _) u)
+  exact finish c a.toCoreLaws (seed c a (c.left _ _) u)
 
 theorem seeded (c : Logic r) (a : Laws n k v t o j)
     (b : Compare r (Cell.eq o (B).ci) n j) (e : Closure r v j) :
