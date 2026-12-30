@@ -90,6 +90,11 @@ import Hstar.Oracle.ChurchPower
 import Hstar.Oracle.ChurchReadback
 import Hstar.Oracle.ChurchSearch
 import Hstar.Oracle.Clash
+import Hstar.Oracle.ClassicalExchange
+import Hstar.Oracle.ClassicalLists
+import Hstar.Oracle.ClassicalLogic
+import Hstar.Oracle.ClassicalSwap
+import Hstar.Oracle.ClassicalTransport
 import Hstar.Oracle.ClassifierClosure
 import Hstar.Oracle.ClosureOrdinal
 import Hstar.Oracle.CodeIndex
@@ -5085,6 +5090,241 @@ info: 'Hstar.Observation.Completion.AllNum.not_additive' depends on axioms: [pro
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.AllNum.not_additive
+
+/-! ## Hstar.Oracle.ClassicalExchange -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Mixed.replace_core : ∀
+  {xs ys : Hstar.Observation.Completion.Reflection.Mixed.Presentation},
+  Hstar.Observation.Completion.Reflection.Mixed.noEquations xs →
+    Hstar.Observation.Completion.Reflection.Mixed.noEquations ys →
+      (∀ (h : Unit → Hstar.Observation.Completion.Reflection.Delta.Program → Prop),
+          Hstar.Observation.Completion.Reflection.UnaryHorn.Closed xs h ↔
+            Hstar.Observation.Completion.Reflection.UnaryHorn.Closed ys h) →
+        ∀ (r : List Hstar.Observation.Completion.Reflection.Mixed.Rule)
+          (p : Hstar.Observation.Completion.Reflection.Mixed.Fact),
+          Hstar.Observation.Completion.Reflection.Mixed.Derives
+              (Hstar.Observation.Completion.Reflection.Mixed.present xs r) p ↔
+            Hstar.Observation.Completion.Reflection.Mixed.Derives
+              (Hstar.Observation.Completion.Reflection.Mixed.present ys r) p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Mixed.replace_core
+/--
+info: 'Hstar.Observation.Completion.Reflection.Mixed.replace_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Mixed.replace_core
+
+/-! ## Hstar.Oracle.ClassicalLists -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Leibniz.carrier_arithmetic : ∀ {Γ : Hstar.Power.Ctx}
+  (p : Hstar.Power.Source.Formula Γ),
+  have goal :=
+    Hstar.Observation.Completion.Reflection.Mixed.Derives Hstar.Observation.Completion.Reflection.Flat.Leibniz.carrier
+      (Hstar.Observation.Completion.Reflection.Mixed.Fact.holds
+        (Hstar.Observation.Completion.Reflection.Flat.Spell.target
+          Hstar.Observation.Completion.Reflection.Loop.Ground.scott Hstar.Term.j p.encode));
+  (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+    (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Leibniz.carrier_arithmetic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Leibniz.carrier_arithmetic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Leibniz.carrier_arithmetic
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Leibniz.lengths : Hstar.Observation.Completion.Reflection.Flat.Leibniz.carrier.length =
+    21 ∧
+  Hstar.Observation.Completion.Reflection.Flat.Leibniz.localJoin.length = 21 ∧
+    Hstar.Observation.Completion.Reflection.Flat.Leibniz.polar.length = 22 ∧
+      Hstar.Observation.Completion.Reflection.Flat.Leibniz.vanish.length = 22
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Leibniz.lengths
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Leibniz.lengths' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Leibniz.lengths
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Leibniz.localJoin_arithmetic : ∀ {Γ : Hstar.Power.Ctx}
+  (p : Hstar.Power.Source.Formula Γ),
+  have goal :=
+    Hstar.Observation.Completion.Reflection.Mixed.Derives Hstar.Observation.Completion.Reflection.Flat.Leibniz.localJoin
+      (Hstar.Observation.Completion.Reflection.Mixed.Fact.holds
+        (Hstar.Observation.Completion.Reflection.Flat.Spell.target
+          Hstar.Observation.Completion.Reflection.Loop.Ground.scott Hstar.Term.j p.encode));
+  (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+    (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Leibniz.localJoin_arithmetic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Leibniz.localJoin_arithmetic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Leibniz.localJoin_arithmetic
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Leibniz.polar_arithmetic : ∀ {Γ : Hstar.Power.Ctx}
+  (p : Hstar.Power.Source.Formula Γ),
+  have goal :=
+    Hstar.Observation.Completion.Reflection.Mixed.Derives Hstar.Observation.Completion.Reflection.Flat.Leibniz.polar
+      (Hstar.Observation.Completion.Reflection.Mixed.Fact.holds
+        (Hstar.Observation.Completion.Reflection.Flat.Spell.target
+          Hstar.Observation.Completion.Reflection.Loop.Ground.scott Hstar.Observation.Completion.Reflection.Flat.boxed
+          p.encode));
+  (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+    (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Leibniz.polar_arithmetic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Leibniz.polar_arithmetic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Leibniz.polar_arithmetic
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Leibniz.vanish_arithmetic : ∀ {Γ : Hstar.Power.Ctx}
+  (p : Hstar.Power.Source.Formula Γ),
+  have goal :=
+    Hstar.Observation.Completion.Reflection.Mixed.Derives Hstar.Observation.Completion.Reflection.Flat.Leibniz.vanish
+      (Hstar.Observation.Completion.Reflection.Mixed.Fact.holds
+        (Hstar.Observation.Completion.Reflection.Flat.Annihilator.Literal.target
+          Hstar.Observation.Completion.Reflection.Delta.alphabet p.encode));
+  (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+    (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Leibniz.vanish_arithmetic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Leibniz.vanish_arithmetic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Leibniz.vanish_arithmetic
+
+/-! ## Hstar.Oracle.ClassicalLogic -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Leibniz.equivalence : ∀
+  {h : Unit → Hstar.Observation.Completion.Reflection.Delta.Program → Prop},
+  Hstar.Observation.Completion.Reflection.UnaryHorn.Closed Hstar.Observation.Completion.Reflection.Flat.Leibniz.compact
+      h ↔
+    Hstar.Observation.Completion.Reflection.UnaryHorn.Closed
+      Hstar.Observation.Completion.Reflection.Flat.Leibniz.ordinary h
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Leibniz.equivalence
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Leibniz.equivalence' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Leibniz.equivalence
+
+/-! ## Hstar.Oracle.ClassicalSwap -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Leibniz.bounds : ∀
+  {k : Hstar.Observation.Completion.Reflection.UnaryHorn.Clause Unit},
+  k ∈ Hstar.Observation.Completion.Reflection.Flat.Leibniz.compact →
+    Hstar.Observation.Completion.Reflection.Flat.Raw.restricted k = true ∧
+      k.boundedBy 3 = true ∧ k.equations = 0 ∧ k.inputs.length ≤ 2
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Leibniz.bounds
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Leibniz.bounds' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Leibniz.bounds
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Leibniz.change_logic : ∀
+  (xs : Hstar.Observation.Completion.Reflection.Mixed.Presentation)
+  (r : List Hstar.Observation.Completion.Reflection.Mixed.Rule)
+  (p : Hstar.Observation.Completion.Reflection.Mixed.Fact),
+  Hstar.Observation.Completion.Reflection.Mixed.Derives
+      (Hstar.Observation.Completion.Reflection.Flat.Leibniz.extend
+          (Hstar.Observation.Completion.Reflection.Flat.Leibniz.compact ++ xs) ++
+        r)
+      p ↔
+    Hstar.Observation.Completion.Reflection.Mixed.Derives
+      (Hstar.Observation.Completion.Reflection.Flat.Leibniz.extend
+          (Hstar.Observation.Completion.Reflection.Flat.Leibniz.ordinary ++ xs) ++
+        r)
+      p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Leibniz.change_logic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Leibniz.change_logic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Leibniz.change_logic
+
+/-! ## Hstar.Oracle.ClassicalTransport -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Leibniz.Fragment.replace : ∀
+  {s :
+    Hstar.Observation.Completion.Reflection.Delta.Program →
+      Hstar.Observation.Completion.Reflection.Delta.Program → Prop},
+  Hstar.Observation.Completion.Reflection.Flat.Leibniz.Fragment s →
+    Hstar.Observation.Completion.Reflection.Flat.Leibniz.Transport s →
+      Hstar.Observation.Completion.Reflection.Flat.Leibniz.Replace s
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Leibniz.Fragment.replace
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Leibniz.Fragment.replace' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Leibniz.Fragment.replace
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Leibniz.Fragment.stable : ∀
+  {s :
+    Hstar.Observation.Completion.Reflection.Delta.Program →
+      Hstar.Observation.Completion.Reflection.Delta.Program → Prop},
+  Hstar.Observation.Completion.Reflection.Flat.Leibniz.Fragment s →
+    Hstar.Observation.Completion.Reflection.Flat.Leibniz.Transport s →
+      Hstar.Observation.Completion.Reflection.Flat.Leibniz.Stable s
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Leibniz.Fragment.stable
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Leibniz.Fragment.stable' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Leibniz.Fragment.stable
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Leibniz.Fragment.transport : ∀
+  {s :
+    Hstar.Observation.Completion.Reflection.Delta.Program →
+      Hstar.Observation.Completion.Reflection.Delta.Program → Prop},
+  Hstar.Observation.Completion.Reflection.Flat.Leibniz.Fragment s →
+    Hstar.Observation.Completion.Reflection.Flat.Leibniz.Stable s →
+      Hstar.Observation.Completion.Reflection.Flat.Leibniz.Replace s →
+        Hstar.Observation.Completion.Reflection.Flat.Leibniz.Transport s
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Leibniz.Fragment.transport
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Leibniz.Fragment.transport' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Leibniz.Fragment.transport
 
 /-! ## Hstar.Oracle.ClassifierClosure -/
 
