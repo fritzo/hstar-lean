@@ -77,6 +77,8 @@ The [simulation](../Hstar/Oracle/FeedbackPrepare.lean) uses the
 [four additional equations](../Hstar/Oracle/FeedbackSection.lean).
 The last two use the particular projection `P`, guard `G` and test
 `t` for generated data.
+The [ground conversion proof](feedback-conversion.md) bounds the
+additional cost by three closed equations.
 
 ```text
 p ⊔ q           = q ⊔ p

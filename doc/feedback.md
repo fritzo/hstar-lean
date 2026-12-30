@@ -123,3 +123,6 @@ replays two histories in a common extension. Finally
 replacement for one step to an entire history, even if the replacement
 itself triggers further merges. It does not use a semantic completeness
 assumption.
+
+The [ground conversion proof](feedback-conversion.md) derives these
+laws from two closed join equations added to the six audit equations.
