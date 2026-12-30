@@ -43,7 +43,7 @@ theorem Models.cons {c : Rule} (m : Models h r) (v : Sound h c) : Models h (c ::
 open Reflection.Finite (Alphabet Program code)
 variable {a : Alphabet} {l : Library Unit}
 
-private theorem read_at (a : Alphabet) (σ : ℕ → Term) (x : Expr ℕ) :
+theorem read_at (a : Alphabet) (σ : ℕ → Term) (x : Expr ℕ) :
     read (code a ∘ σ) x = code a (Expr.eval σ x) := by
   induction x with
   | var | const => rfl

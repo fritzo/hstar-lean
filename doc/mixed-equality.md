@@ -49,3 +49,34 @@ that hypothesis.
 lake build Hstar.Oracle.MixedImport
 lake env leanchecker Hstar.Oracle.MixedExchange Hstar.Oracle.MixedImport
 ```
+
+## Guarded equality is already exchangeable
+
+A proof about all data can merge two programs too. Let `R` be the
+[callback stream](loop-streams.md) for Scott constructors, `C x f = f x`,
+and `d` the guard comparing `λf. R f x` with `C x` at each point
+`x`. Then both implications below are derivable.
+
+```text
+d ⊢ eq(f,g)   ⇔   R f = R g
+```
+
+For the forward direction the guard itself is an invariant. Compare
+the two streams using the constant callbacks with values `f` and `g`.
+For the converse the guard lets us read the same position in the
+two streams. [Loop.Callback.exchange](../Hstar/Oracle/OrbitMerge.lean)
+proves the logical equivalence for any callback satisfying the stated
+equations. [Flat.Exchange.orbit](../Hstar/Oracle/OrbitMergeExact.lean)
+gives the result for actual finite derivations with merges.
+
+[Flat.Exchange.shortcuts_iff](../Hstar/Oracle/OrbitMergeRules.lean)
+proves that adding both implications as literal rules preserves every
+derivable fact, including in a larger theory. This supplies an
+experiment with a fixed logical strength. The general theory needs
+no chosen datatype. These two optional shortcuts mention one chosen
+carrier and can save the intermediate steps of the comparison proof.
+
+```sh
+lake build Hstar.Oracle.OrbitMergeRules
+lake env leanchecker Hstar.Oracle.OrbitMergeExact Hstar.Oracle.OrbitMergeRules
+```

@@ -375,6 +375,11 @@ import Hstar.Oracle.OpenTranslate
 import Hstar.Oracle.OrbitData
 import Hstar.Oracle.OrbitEvaluation
 import Hstar.Oracle.OrbitLaws
+import Hstar.Oracle.OrbitMerge
+import Hstar.Oracle.OrbitMergeAdmit
+import Hstar.Oracle.OrbitMergeDerive
+import Hstar.Oracle.OrbitMergeExact
+import Hstar.Oracle.OrbitMergeRules
 import Hstar.Oracle.OrbitSplit
 import Hstar.Oracle.OrbitStages
 import Hstar.Oracle.OrderCode
@@ -19515,6 +19520,170 @@ info: 'Hstar.Observation.Completion.Generation.select_comp' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Generation.select_comp
+
+/-! ## Hstar.Oracle.OrbitMerge -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Loop.Callback.exchange : ∀ {U : Type}
+  [inst : Hstar.Observation.Completion.Reflection.Sequent.Frame U]
+  (e : Hstar.Observation.Completion.Reflection.Loop.Callback U)
+  {r :
+    Hstar.Observation.Completion.Reflection.Sequent.Cell U →
+      Hstar.Observation.Completion.Reflection.Sequent.Cell U → Prop},
+  Hstar.Observation.Completion.Reflection.Sequent.Logic r →
+    Hstar.Observation.Completion.Reflection.Loop.Compares r e.tape →
+      ∀ (f g : U),
+        r
+            (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq e.observer
+              ((Hstar.Observation.Completion.Reflection.Sequent.basis U).ci none))
+            (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq f g) ↔
+          r (Hstar.Observation.Completion.Reflection.Sequent.trivialQ U)
+            (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq
+              ((Hstar.Observation.Completion.Reflection.Sequent.basis U).ap none e.tape f)
+              ((Hstar.Observation.Completion.Reflection.Sequent.basis U).ap none e.tape g))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Loop.Callback.exchange
+/--
+info: 'Hstar.Observation.Completion.Reflection.Loop.Callback.exchange' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Loop.Callback.exchange
+
+/-! ## Hstar.Oracle.OrbitMergeAdmit -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Mixed.append_iff : ∀
+  {r s : List Hstar.Observation.Completion.Reflection.Mixed.Rule}
+  {p : Hstar.Observation.Completion.Reflection.Mixed.Fact},
+  (∀ c ∈ s, Hstar.Observation.Completion.Reflection.Mixed.Admits r c) →
+    (Hstar.Observation.Completion.Reflection.Mixed.Derives (s ++ r) p ↔
+      Hstar.Observation.Completion.Reflection.Mixed.Derives r p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Mixed.append_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Mixed.append_iff' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Mixed.append_iff
+/--
+info: @Hstar.Observation.Completion.Reflection.Mixed.replay : ∀
+  {r s : List Hstar.Observation.Completion.Reflection.Mixed.Rule}
+  {p : Hstar.Observation.Completion.Reflection.Mixed.Fact},
+  (∀ c ∈ s, Hstar.Observation.Completion.Reflection.Mixed.Admits r c) →
+    Hstar.Observation.Completion.Reflection.Mixed.Derives s p →
+      Hstar.Observation.Completion.Reflection.Mixed.Derives r p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Mixed.replay
+/--
+info: 'Hstar.Observation.Completion.Reflection.Mixed.replay' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Mixed.replay
+
+/-! ## Hstar.Oracle.OrbitMergeDerive -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Mixed.available_closed : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  {l : Hstar.Observation.Completion.Reflection.UnaryHorn.Library Unit}
+  {r : List Hstar.Observation.Completion.Reflection.Mixed.Rule},
+  Hstar.Observation.Completion.Reflection.Mixed.lift l ⊆ r →
+    (∀ (x y : Hstar.Term),
+        Hstar.Observation.Completion.Reflection.Finite.code a x =
+            Hstar.Observation.Completion.Reflection.Finite.code a y →
+          Hstar.Observation.Completion.Reflection.UnaryHorn.Congruence l.equalities x y) →
+      Hstar.Observation.Completion.Reflection.UnaryHorn.Closed l.clauses
+        (Hstar.Observation.Completion.Reflection.Mixed.available r)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Mixed.available_closed
+/--
+info: 'Hstar.Observation.Completion.Reflection.Mixed.available_closed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Mixed.available_closed
+
+/-! ## Hstar.Oracle.OrbitMergeExact -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Exchange.core : ∀
+  {r : List Hstar.Observation.Completion.Reflection.Mixed.Rule},
+  Hstar.Observation.Completion.Reflection.Flat.Exchange.rules ⊆ r →
+    Hstar.Observation.Completion.Reflection.Flat.Native.Core Hstar.Observation.Completion.Reflection.Delta.alphabet
+      (Hstar.Observation.Completion.Reflection.Flat.Raw.relation
+        (Hstar.Observation.Completion.Reflection.Mixed.available r))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Exchange.core
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Exchange.core' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Exchange.core
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Exchange.orbit : ∀
+  {r : List Hstar.Observation.Completion.Reflection.Mixed.Rule},
+  Hstar.Observation.Completion.Reflection.Flat.Exchange.rules ⊆ r →
+    ∀ (f g : Hstar.Term),
+      Hstar.Observation.Completion.Reflection.Mixed.Derives r
+          (Hstar.Observation.Completion.Reflection.Mixed.Fact.holds
+            (Hstar.Observation.Completion.Reflection.Flat.Exchange.guarded f g)) ↔
+        Hstar.Observation.Completion.Reflection.Mixed.Derives r
+          (Hstar.Observation.Completion.Reflection.Mixed.Fact.eq
+            ((Hstar.Observation.Completion.Reflection.Loop.tape
+                  Hstar.Observation.Completion.Reflection.Loop.Ground.scott).app
+              f)
+            ((Hstar.Observation.Completion.Reflection.Loop.tape
+                  Hstar.Observation.Completion.Reflection.Loop.Ground.scott).app
+              g))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Exchange.orbit
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Exchange.orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Exchange.orbit
+
+/-! ## Hstar.Oracle.OrbitMergeRules -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Exchange.admit : ∀
+  {r : List Hstar.Observation.Completion.Reflection.Mixed.Rule},
+  Hstar.Observation.Completion.Reflection.Flat.Exchange.rules ⊆ r →
+    ∀ u ∈ Hstar.Observation.Completion.Reflection.Flat.Exchange.shortcuts,
+      Hstar.Observation.Completion.Reflection.Mixed.Admits r u
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Exchange.admit
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Exchange.admit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Exchange.admit
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Exchange.shortcuts_iff : ∀
+  {r : List Hstar.Observation.Completion.Reflection.Mixed.Rule},
+  Hstar.Observation.Completion.Reflection.Flat.Exchange.rules ⊆ r →
+    ∀ (p : Hstar.Observation.Completion.Reflection.Mixed.Fact),
+      Hstar.Observation.Completion.Reflection.Mixed.Derives
+          (Hstar.Observation.Completion.Reflection.Flat.Exchange.shortcuts ++ r) p ↔
+        Hstar.Observation.Completion.Reflection.Mixed.Derives r p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Exchange.shortcuts_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Exchange.shortcuts_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Exchange.shortcuts_iff
 
 /-! ## Hstar.Oracle.OrbitSplit -/
 
