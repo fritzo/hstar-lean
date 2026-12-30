@@ -1,5 +1,6 @@
 module
 
+import Hstar.Oracle.AbsorptionLaws
 import Hstar.Oracle.Accessible
 import Hstar.Oracle.AccessibleRecursion
 import Hstar.Oracle.AckermannDerivation
@@ -7,6 +8,7 @@ import Hstar.Oracle.AckermannDomain
 import Hstar.Oracle.AckermannOperational
 import Hstar.Oracle.AgreementBounds
 import Hstar.Oracle.AgreementTests
+import Hstar.Oracle.AlgebraicReplay
 import Hstar.Oracle.AllNum
 import Hstar.Oracle.AllNumExact
 import Hstar.Oracle.AllNumLower
@@ -28,6 +30,7 @@ import Hstar.Oracle.AuditLocalRelative
 import Hstar.Oracle.AuditLocalShape
 import Hstar.Oracle.AuditPrograms
 import Hstar.Oracle.AuditSpine
+import Hstar.Oracle.BackgroundModel
 import Hstar.Oracle.BinaryGeneration
 import Hstar.Oracle.Bind
 import Hstar.Oracle.BindStrength
@@ -96,6 +99,7 @@ import Hstar.Oracle.CompletedConstants
 import Hstar.Oracle.CompletedGenerators
 import Hstar.Oracle.CompletedTesting
 import Hstar.Oracle.CompletedTypes
+import Hstar.Oracle.CompositionLaws
 import Hstar.Oracle.ComputableOrdinal
 import Hstar.Oracle.ConversionCheck
 import Hstar.Oracle.CountablePrograms
@@ -425,6 +429,7 @@ import Hstar.Oracle.ParametricSpecialize
 import Hstar.Oracle.PartialQuotation
 import Hstar.Oracle.PeanoInterpretation
 import Hstar.Oracle.PointBasis
+import Hstar.Oracle.PositiveBounds
 import Hstar.Oracle.PositiveInductive
 import Hstar.Oracle.PowerArithmetic
 import Hstar.Oracle.PowerArithmeticModel
@@ -681,6 +686,50 @@ headline theorem's exact statement and axioms.
 section
 local notation "TOP" => Top.top
 
+
+/-! ## Hstar.Oracle.AbsorptionLaws -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Audit.Calculation.curry_id : ∀ {D : Type u_1}
+  [inst : Hstar.CombinatoryAlgebra D],
+  (∀ (x : D),
+      Hstar.Algebra.app
+          (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Audit.Short.blue)
+            (Hstar.Algebra.denote Hstar.Term.identity))
+          x =
+        x) →
+    Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Audit.Calculation.curry)
+        (Hstar.Algebra.denote Hstar.Term.identity) =
+      Hstar.Algebra.denote Hstar.Term.bottom
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.Calculation.curry_id
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.Calculation.curry_id' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.Calculation.curry_id
+/--
+info: @Hstar.Observation.Completion.Reflection.Audit.Calculation.sufficient : ∀ {D : Type u_1}
+  [inst : Hstar.CombinatoryAlgebra D] [inst_1 : PartialOrder D] {lo hi : D},
+  Hstar.Observation.Completion.Reflection.Audit.Calculation.Bounds D lo hi →
+    Hstar.Observation.Completion.Reflection.Audit.Calculation.Exchange D →
+      Hstar.Observation.Completion.Reflection.Audit.Calculation.Rearranges D →
+        (∀ (x : D),
+            Hstar.Algebra.app
+                (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Audit.Short.blue)
+                  (Hstar.Algebra.denote Hstar.Term.identity))
+                x =
+              x) →
+          Hstar.Observation.Completion.Reflection.Audit.Short.Valid D
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.Calculation.sufficient
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.Calculation.sufficient' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.Calculation.sufficient
 
 /-! ## Hstar.Oracle.Accessible -/
 
@@ -1170,6 +1219,62 @@ info: 'Hstar.Observation.Completion.Reflection.Agreement.tight_at' depends on ax
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Agreement.tight_at
+
+/-! ## Hstar.Oracle.AlgebraicReplay -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Mixed.Algebraic.arithmetic : ∀ {D : Type u_1}
+  [inst : Hstar.CombinatoryAlgebra D] (h : D → Prop) {Γ : Hstar.Power.Ctx} {q : Hstar.Power.Source.Formula Γ},
+  Hstar.Observation.Completion.Reflection.Audit.Short.Valid D →
+    Hstar.Observation.Completion.Reflection.Mixed.Algebraic.closed h
+        (List.map Hstar.Observation.Completion.Reflection.Mixed.plain
+          Hstar.Observation.Completion.Reflection.Flat.Pairs.rules) →
+      ∀ (i : Hstar.Power.Source.Proof [] q),
+        h
+          (Hstar.Algebra.denote
+            (Hstar.Observation.Completion.Reflection.Flat.Spell.target
+              Hstar.Observation.Completion.Reflection.Loop.Ground.scott Hstar.Term.j q.encode))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Mixed.Algebraic.arithmetic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Mixed.Algebraic.arithmetic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Mixed.Algebraic.arithmetic
+/--
+info: @Hstar.Observation.Completion.Reflection.Mixed.Algebraic.source_of_order : ∀ {D : Type u_1}
+  [inst : Hstar.CombinatoryAlgebra D] (h : D → Prop) {Γ : Hstar.Power.Ctx} {q : Hstar.Power.Source.Formula Γ}
+  [inst_1 : PartialOrder D] {lo hi : D},
+  Hstar.Observation.Completion.Reflection.Audit.Calculation.Bounds D lo hi →
+    Hstar.Observation.Completion.Reflection.Audit.Calculation.Exchange D →
+      Hstar.Observation.Completion.Reflection.Audit.Calculation.Rearranges D →
+        (∀ (x : D),
+            Hstar.Algebra.app
+                (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Audit.Short.blue)
+                  (Hstar.Algebra.denote Hstar.Term.identity))
+                x =
+              x) →
+          Hstar.Observation.Completion.Reflection.Mixed.Algebraic.closed h
+              (List.map Hstar.Observation.Completion.Reflection.Mixed.plain
+                Hstar.Observation.Completion.Reflection.Flat.Pairs.rules) →
+            ∀ (i : Hstar.Power.Source.Proof [] q),
+              h
+                (Hstar.Algebra.denote
+                  (Hstar.Observation.Completion.Reflection.Flat.Spell.target
+                    Hstar.Observation.Completion.Reflection.Loop.Ground.scott Hstar.Term.j q.encode))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Mixed.Algebraic.source_of_order
+/--
+info: 'Hstar.Observation.Completion.Reflection.Mixed.Algebraic.source_of_order' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Mixed.Algebraic.source_of_order
 
 /-! ## Hstar.Oracle.AllNum -/
 
@@ -2030,6 +2135,48 @@ info: 'Hstar.Observation.Completion.Reflection.Audit.valid' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Audit.valid
+
+/-! ## Hstar.Oracle.BackgroundModel -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Background.endpoints : Hstar.Observation.Completion.Reflection.Audit.Calculation.Endpoints
+  Hstar.Observation.Completion (Hstar.Observation.Completion.embed ⊥) (Hstar.Observation.Completion.embed TOP)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Background.endpoints
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Background.endpoints' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Background.endpoints
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Background.exchange : Hstar.Observation.Completion.Reflection.Audit.Calculation.Exchange
+  Hstar.Observation.Completion
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Background.exchange
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Background.exchange' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Background.exchange
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Background.rearranges : Hstar.Observation.Completion.Reflection.Audit.Calculation.Rearranges
+  Hstar.Observation.Completion
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Background.rearranges
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Background.rearranges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Background.rearranges
 
 /-! ## Hstar.Oracle.BinaryGeneration -/
 
@@ -5946,6 +6093,24 @@ info: 'Hstar.Observation.OTerm.osem_pair_le_aConstructor' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.OTerm.osem_pair_le_aConstructor
+
+/-! ## Hstar.Oracle.CompositionLaws -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Audit.Calculation.four : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D],
+  Hstar.Observation.Completion.Reflection.Audit.Calculation.Exchange D →
+    Hstar.Observation.Completion.Reflection.Audit.Calculation.Rearranges D →
+      ∀ (i : Fin 4),
+        Hstar.Algebra.denote (Hstar.Observation.Completion.Reflection.Audit.Short.law i.castSucc.castSucc).1 =
+          Hstar.Algebra.denote (Hstar.Observation.Completion.Reflection.Audit.Short.law i.castSucc.castSucc).2
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.Calculation.four
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.Calculation.four' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.Calculation.four
 
 /-! ## Hstar.Oracle.ComputableOrdinal -/
 
@@ -21730,6 +21895,88 @@ info: 'Hstar.Observation.Completion.Reflection.PointBasis.total' depends on axio
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.PointBasis.total
+
+/-! ## Hstar.Oracle.PositiveBounds -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Audit.Calculation.bound_eq : ∀ {D : Type u_1}
+  [inst : Hstar.CombinatoryAlgebra D] {lo hi : D},
+  Hstar.Observation.Completion.Reflection.Audit.Calculation.Endpoints D lo hi →
+    (∀ (x : D),
+        Hstar.Algebra.app
+            (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Audit.Short.blue)
+              (Hstar.Algebra.denote Hstar.Term.identity))
+            x =
+          x) →
+      Hstar.Algebra.denote Hstar.Term.bottom = lo
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.Calculation.bound_eq
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.Calculation.bound_eq' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.Calculation.bound_eq
+/--
+info: @Hstar.Observation.Completion.Reflection.Audit.Calculation.collapse_of_apart : ∀ {D : Type u_1}
+  [inst : Hstar.CombinatoryAlgebra D] {lo hi : D} (n : D → D → Prop),
+  n hi lo →
+    (∀ (x y z : D), n (Hstar.Algebra.app x z) (Hstar.Algebra.app y z) → n x y) →
+      (∀ (x : D), Hstar.Algebra.app (Hstar.Algebra.app x lo) lo = x → n x lo → x = hi) →
+        lo = Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Term.k) lo →
+          ∀ (x : D), Hstar.Algebra.app x lo = x → Hstar.Algebra.app x hi = hi → x = hi
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.Calculation.collapse_of_apart
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.Calculation.collapse_of_apart' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.Calculation.collapse_of_apart
+/--
+info: @Hstar.Observation.Completion.Reflection.Audit.Calculation.source : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D]
+  {lo hi : D},
+  Hstar.Observation.Completion.Reflection.Audit.Calculation.Endpoints D lo hi →
+    ∀ {Γ : Hstar.Power.Ctx} {q : Hstar.Power.Source.Formula Γ},
+      Hstar.Observation.Completion.Reflection.Audit.Calculation.Exchange D →
+        Hstar.Observation.Completion.Reflection.Audit.Calculation.Rearranges D →
+          (∀ (x : D),
+              Hstar.Algebra.app
+                  (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Audit.Short.blue)
+                    (Hstar.Algebra.denote Hstar.Term.identity))
+                  x =
+                x) →
+            ∀ (h : D → Prop),
+              Hstar.Observation.Completion.Reflection.Mixed.Algebraic.closed h
+                  (List.map Hstar.Observation.Completion.Reflection.Mixed.plain
+                    Hstar.Observation.Completion.Reflection.Flat.Pairs.rules) →
+                ∀ (i : Hstar.Power.Source.Proof [] q),
+                  h
+                    (Hstar.Algebra.denote
+                      (Hstar.Observation.Completion.Reflection.Flat.Spell.target
+                        Hstar.Observation.Completion.Reflection.Loop.Ground.scott Hstar.Term.j q.encode))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.Calculation.source
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.Calculation.source' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.Calculation.source
+/--
+info: @Hstar.Observation.Completion.Reflection.Audit.Calculation.top_eq : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D]
+  {lo hi : D},
+  Hstar.Observation.Completion.Reflection.Audit.Calculation.Endpoints D lo hi → Hstar.Algebra.denote Hstar.Term.top = hi
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Audit.Calculation.top_eq
+/--
+info: 'Hstar.Observation.Completion.Reflection.Audit.Calculation.top_eq' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Audit.Calculation.top_eq
 
 /-! ## Hstar.Oracle.PositiveInductive -/
 
