@@ -72,9 +72,17 @@ def base (a : Alphabet) : Basis (Program a) where
 
 instance frame : Sequent.Frame (Program a) where
   b := (base a).byFolds (code a a.fold)
+  layout := .ranked
   merge m n := code a (Merge.merge m n)
   drop x y := Quotient.inductionOn₂ x y fun u v => (code_eq a _ _).mpr (.base (.drop u v))
   beta x := Quotient.inductionOn x fun u => (code_eq a _ _).mpr (.beta u)
+
+instance (n : ℕ) : OfNat (Sequent.layout (Program a)).Label n := ⟨n⟩
+
+instance : HAdd (Sequent.layout (Program a)).Label ℕ (Sequent.layout (Program a)).Label :=
+  ⟨Nat.add⟩
+
+instance : Sequent.Linear (Sequent.layout (Program a)) := Sequent.ranked
 
 local notation "B" => Sequent.basis (Program a)
 

@@ -24,6 +24,15 @@ open Power (Ctx Pred)
 
 variable {d : Cell U} {r : Cell U → Cell U → Prop} {f : U}
 
+class Linear (l : Layout) : Prop where
+  step : ∀ n, n = l.atom ∨ ∃ k, n = l.bind k
+
+theorem ranked : Linear .ranked where
+  step n := by
+    cases n with
+    | zero => exact Or.inl rfl
+    | succ m => exact Or.inr ⟨m,rfl⟩
+
 structure Rules (r : Q → Q → Prop) (f : U) (d : Q) : Prop
     extends Logic r, Constructors r d where
   total : Total r d f
@@ -37,10 +46,10 @@ inductive Derive (f : U) (d : Q) : Q → Q → Prop where
   | right (p q : Q) : Derive f d (p.meet q) q
   | pair {p q t} : Derive f d p q → Derive f d p t → Derive f d p (q.meet t)
   | intro (p : Q) (n x) : Derive f d ((p.pull tl).meet (challenge n x)) fail →
-      Derive f d p ⟨n + 1, x⟩
-  | elim (p : Q) (n x) : Derive f d p ⟨n + 1, x⟩ →
+      Derive f d p ⟨(layout U).bind n, x⟩
+  | elim (p : Q) (n x) : Derive f d p ⟨(layout U).bind n, x⟩ →
       Derive f d ((p.pull tl).meet (challenge n x)) fail
-  | equation (x) : Derive f d (Cell.neg (Cell.neg ⟨0,x⟩)) ⟨0,x⟩
+  | equation (x) : Derive f d (Cell.neg (Cell.neg ⟨(layout U).atom,x⟩)) ⟨(layout U).atom,x⟩
   | identity (p x) : Derive f d p (Cell.eq x x)
   | replace (p : Q) :
       Derive f d ((Cell.eq (fst U) (snd U)).meet (p.pull (keep (snd U)))) (p.pull (keep (fst U)))
@@ -52,7 +61,7 @@ inductive Derive (f : U) (d : Q) : Q → Q → Prop where
   | collect (q p : Q) : Derive f d ((agreement d q).pull pack) (p.pull tl) →
       Derive f d unit p
 
-theorem rules (f : U) (d : Q) : Rules (Derive f d) f d where
+theorem rules (f : U) (d : Q) [Linear (layout U)] : Rules (Derive f d) f d where
   refl := Derive.refl
   trans := Derive.trans
   pull := Derive.pull
@@ -61,6 +70,7 @@ theorem rules (f : U) (d : Q) : Rules (Derive f d) f d where
   pair := Derive.pair
   fresh p n f := ⟨Derive.elim p n f,Derive.intro p n f⟩
   equation := Derive.equation
+  other n := (Linear.step n).imp_right Or.inl
   identity := Derive.identity
   replace := Derive.replace
   seed := Derive.seed
@@ -100,7 +110,7 @@ theorem Rules.full (h : Recursion B) (c : Rules r h.prev d)
     r (context d Γ) ((L).translate p) :=
   c.hilbert h ((L).full h.iter a)
 
-theorem full (h : Recursion B) (d : Q)
+theorem full [Linear (layout U)] (h : Recursion B) (d : Q)
     {Γ : Ctx} {p : Pred Γ} (a : Power.Deriv .full p) :
     Derive h.prev d (context d Γ) ((language d).translate p) :=
   (rules h.prev d).full h a

@@ -58,10 +58,10 @@ theorem contra (h : r p q) : r q.neg p.neg :=
 theorem twice (p : Q) : r p p.neg.neg :=
   (c.negation _ _).mpr (c.exchange (c.clash _))
 
-theorem stableStep (n : ℕ) (f : U) :
-    let a : Q := ⟨n + 1,f⟩
+theorem stableStep (n : (layout U).Label) (f : U) :
+    let a : Q := ⟨(layout U).bind n,f⟩
     r a.neg.neg a := by
-  let a : Q := ⟨n + 1,f⟩
+  let a : Q := ⟨(layout U).bind n,f⟩
   have h := (c.fresh a n f).mp (c.refl _)
   have h' := (c.negation _ _).mpr (c.exchange h)
   apply (c.fresh a.neg.neg n f).mpr
@@ -70,9 +70,10 @@ theorem stableStep (n : ℕ) (f : U) :
 
 theorem stable (p : Q) : r p.neg.neg p := by
   obtain ⟨n,f⟩ := p
-  cases n with
-  | zero => exact c.equation f
-  | succ n => exact c.stableStep n f
+  rcases c.other n with rfl | ⟨m,rfl⟩ | h
+  · exact c.equation f
+  · exact c.stableStep m f
+  · exact h f
 
 theorem explode (p : Q) : r fail p :=
   c.trans ((c.negation _ _).mpr (c.left _ _)) (c.stable p)

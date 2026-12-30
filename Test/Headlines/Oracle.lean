@@ -146,6 +146,12 @@ import Hstar.Oracle.FiniteSequent
 import Hstar.Oracle.FiniteSpine
 import Hstar.Oracle.FirstOrder
 import Hstar.Oracle.FixedPointTest
+import Hstar.Oracle.FlatForm
+import Hstar.Oracle.FlatMeaning
+import Hstar.Oracle.FlatModel
+import Hstar.Oracle.FlatRepack
+import Hstar.Oracle.FlatRules
+import Hstar.Oracle.FlatShape
 import Hstar.Oracle.FoldBasis
 import Hstar.Oracle.FoldModel
 import Hstar.Oracle.ForallExists
@@ -8307,6 +8313,346 @@ info: 'Hstar.Observation.Completion.yReject_eq_zeroFiber' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.yReject_eq_zeroFiber
+
+/-! ## Hstar.Oracle.FlatForm -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.decodes_neg_iff : ∀ {q e : Hstar.Observation.Completion} {P : Prop},
+  Hstar.Observation.Completion.Reflection.Flat.Decodes
+      ((Hstar.Observation.Completion.Shallow.Basis.concrete.all
+            (Hstar.Observation.Completion.Shallow.Basis.concrete.dot none q
+              Hstar.Observation.Completion.Shallow.Basis.concrete.tl)).app
+        e)
+      P ↔
+    ∃ Q, Hstar.Observation.Completion.Reflection.Flat.Decodes (q.app e) Q ∧ P = ¬Q
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.decodes_neg_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.decodes_neg_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.decodes_neg_iff
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.form_all_iff : ∀ {q : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Reflection.Flat.Form (Hstar.Observation.Completion.Shallow.Basis.concrete.all q) ↔
+    ∀ (x e : Hstar.Observation.Completion),
+      ∃ P, Hstar.Observation.Completion.Reflection.Flat.Decodes (q.app (x.pair e)) P
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.form_all_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.form_all_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.form_all_iff
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.holds_all : ∀ {q : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Reflection.Flat.Form (Hstar.Observation.Completion.Shallow.Basis.concrete.all q) →
+    ∀ (e : Hstar.Observation.Completion),
+      Hstar.Observation.Completion.Reflection.Flat.Holds (Hstar.Observation.Completion.Shallow.Basis.concrete.all q) e ↔
+        ∀ (x : Hstar.Observation.Completion), ¬Hstar.Observation.Completion.Reflection.Flat.Holds q (x.pair e)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.holds_all
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.holds_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.holds_all
+
+/-! ## Hstar.Oracle.FlatMeaning -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Decodes.unique : ∀ {a : Hstar.Observation.Completion} {P Q : Prop},
+  Hstar.Observation.Completion.Reflection.Flat.Decodes a P →
+    Hstar.Observation.Completion.Reflection.Flat.Decodes a Q → P = Q
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Decodes.unique
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Decodes.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Decodes.unique
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.decodes_all_iff : ∀ {q e : Hstar.Observation.Completion} {R : Prop},
+  Hstar.Observation.Completion.Reflection.Flat.Decodes
+      ((Hstar.Observation.Completion.Shallow.Basis.concrete.all q).app e) R ↔
+    ∃ F,
+      (∀ (x : Hstar.Observation.Completion),
+          Hstar.Observation.Completion.Reflection.Flat.Decodes (q.app (x.pair e)) (F x)) ∧
+        R = ∀ (x : Hstar.Observation.Completion), ¬F x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.decodes_all_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.decodes_all_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.decodes_all_iff
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.decodes_atom_iff : ∀ {p q e : Hstar.Observation.Completion} {R : Prop},
+  Hstar.Observation.Completion.Reflection.Flat.Decodes
+      ((Hstar.Observation.Completion.Shallow.Basis.concrete.atom p q).app e) R ↔
+    R = (p.app e = q.app e)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.decodes_atom_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.decodes_atom_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.decodes_atom_iff
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.decodes_dot_iff : ∀ {p q e : Hstar.Observation.Completion} {P : Prop},
+  Hstar.Observation.Completion.Reflection.Flat.Decodes
+      ((Hstar.Observation.Completion.Shallow.Basis.concrete.dot none p q).app e) P ↔
+    Hstar.Observation.Completion.Reflection.Flat.Decodes (p.app (q.app e)) P
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.decodes_dot_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.decodes_dot_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.decodes_dot_iff
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.decodes_push_iff : ∀ {p q e : Hstar.Observation.Completion} {R : Prop},
+  Hstar.Observation.Completion.Reflection.Flat.Decodes
+      ((Hstar.Observation.Completion.Shallow.Basis.concrete.push p q).app e) R ↔
+    ∃ P Q,
+      Hstar.Observation.Completion.Reflection.Flat.Decodes (p.app e) P ∧
+        Hstar.Observation.Completion.Reflection.Flat.Decodes (q.app e) Q ∧ R = (P ∧ Q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.decodes_push_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.decodes_push_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.decodes_push_iff
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.disjoint : ∀ (a b c d f : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app (a.pair b) ≠ c.pair d ∧
+    (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app (a.pair b) ≠
+        (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app
+          ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app f) ∧
+      c.pair d ≠
+        (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app
+          ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.disjoint
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.disjoint
+
+/-! ## Hstar.Oracle.FlatModel -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Seq.dne : ∀ {q : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Reflection.Flat.Seq q q →
+    Hstar.Observation.Completion.Reflection.Flat.Seq
+      (Hstar.Observation.Completion.Shallow.Basis.concrete.all
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.dot none
+          (Hstar.Observation.Completion.Shallow.Basis.concrete.all
+            (Hstar.Observation.Completion.Shallow.Basis.concrete.dot none q
+              Hstar.Observation.Completion.Shallow.Basis.concrete.tl))
+          Hstar.Observation.Completion.Shallow.Basis.concrete.tl))
+      q
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Seq.dne
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Seq.dne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Seq.dne
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Seq.fresh : ∀ (p q : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Reflection.Flat.Seq p (Hstar.Observation.Completion.Shallow.Basis.concrete.all q) ↔
+    Hstar.Observation.Completion.Reflection.Flat.Seq
+      (Hstar.Observation.Completion.Shallow.Basis.concrete.push
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.dot none p
+          Hstar.Observation.Completion.Shallow.Basis.concrete.tl)
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.dot none q
+          (Hstar.Observation.Completion.Shallow.Basis.concrete.push
+            Hstar.Observation.Completion.Shallow.Basis.concrete.hd
+            Hstar.Observation.Completion.Shallow.Basis.concrete.tl)))
+      (Hstar.Observation.Completion.Shallow.Basis.concrete.atom
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.ap none
+          (Hstar.Observation.Completion.Shallow.Basis.concrete.k none)
+          (Hstar.Observation.Completion.Shallow.Basis.concrete.bot none))
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.ap none
+          (Hstar.Observation.Completion.Shallow.Basis.concrete.k none)
+          (Hstar.Observation.Completion.Shallow.Basis.concrete.top none)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Seq.fresh
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Seq.fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Seq.fresh
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Seq.replace : ∀ {p : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Reflection.Flat.Seq p p →
+    Hstar.Observation.Completion.Reflection.Flat.Seq
+      (Hstar.Observation.Completion.Shallow.Basis.concrete.push
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.atom
+          (Hstar.Observation.Completion.Shallow.Basis.concrete.dot none
+            Hstar.Observation.Completion.Shallow.Basis.concrete.hd
+            Hstar.Observation.Completion.Shallow.Basis.concrete.hd)
+          (Hstar.Observation.Completion.Shallow.Basis.concrete.dot none
+            Hstar.Observation.Completion.Shallow.Basis.concrete.tl
+            Hstar.Observation.Completion.Shallow.Basis.concrete.hd))
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.dot none p
+          (Hstar.Observation.Completion.Shallow.Basis.concrete.push
+            (Hstar.Observation.Completion.Shallow.Basis.concrete.dot none
+              Hstar.Observation.Completion.Shallow.Basis.concrete.tl
+              Hstar.Observation.Completion.Shallow.Basis.concrete.hd)
+            Hstar.Observation.Completion.Shallow.Basis.concrete.tl)))
+      (Hstar.Observation.Completion.Shallow.Basis.concrete.dot none p
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.push
+          (Hstar.Observation.Completion.Shallow.Basis.concrete.dot none
+            Hstar.Observation.Completion.Shallow.Basis.concrete.hd
+            Hstar.Observation.Completion.Shallow.Basis.concrete.hd)
+          Hstar.Observation.Completion.Shallow.Basis.concrete.tl))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Seq.replace
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Seq.replace' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Seq.replace
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Seq.transfer : ∀ {p q : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Reflection.Flat.Seq p q →
+    ∀ {e : Hstar.Observation.Completion} {P Q : Prop},
+      Hstar.Observation.Completion.Reflection.Flat.Decodes (p.app e) P →
+        Hstar.Observation.Completion.Reflection.Flat.Decodes (q.app e) Q → P → Q
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Seq.transfer
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Seq.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Seq.transfer
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.seq_self : ∀ {p : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Reflection.Flat.Seq p p ↔ Hstar.Observation.Completion.Reflection.Flat.Form p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.seq_self
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.seq_self' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.seq_self
+
+/-! ## Hstar.Oracle.FlatRepack -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.without_pack : ∃ p q,
+  Hstar.Observation.Completion.Reflection.Flat.Seq p (Hstar.Observation.Completion.Shallow.Basis.concrete.all q) ∧
+    ¬Hstar.Observation.Completion.Reflection.Flat.Seq
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.push
+          (Hstar.Observation.Completion.Shallow.Basis.concrete.dot none p
+            Hstar.Observation.Completion.Shallow.Basis.concrete.tl)
+          q)
+        (Hstar.Observation.Completion.Shallow.Basis.concrete.atom
+          ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app
+            (Hstar.Observation.Completion.embed ⊥))
+          ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app
+            (Hstar.Observation.Completion.embed TOP)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.without_pack
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.without_pack' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.without_pack
+
+/-! ## Hstar.Oracle.FlatRules -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Rules.logic : ∀ {U : Type}
+  [inst : Hstar.Observation.Completion.Reflection.Sequent.Frame U] {r : U → U → Prop},
+  Hstar.Observation.Completion.Reflection.Flat.Rules r →
+    Hstar.Observation.Completion.Reflection.Sequent.Logic (Hstar.Observation.Completion.Reflection.Flat.entail r)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Rules.logic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Rules.logic' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Rules.logic
+
+/-! ## Hstar.Oracle.FlatShape -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.emit_pull : ∀ {U : Type}
+  [inst : Hstar.Observation.Completion.Reflection.Sequent.Frame U]
+  (a : Hstar.Observation.Completion.Reflection.Flat.Shape) (f t : U),
+  (Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none
+      (Hstar.Observation.Completion.Reflection.Flat.emit a f) t =
+    Hstar.Observation.Completion.Reflection.Flat.emit a
+      ((Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none f t)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.emit_pull
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.emit_pull' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.emit_pull
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.erase_all : ∀ {U : Type}
+  [inst : Hstar.Observation.Completion.Reflection.Sequent.Frame U]
+  (p : Hstar.Observation.Completion.Reflection.Sequent.Cell (Hstar.Observation.Completion.Reflection.Flat.Bare U)),
+  Hstar.Observation.Completion.Reflection.Flat.erase p.all =
+    (Hstar.Observation.Completion.Reflection.Sequent.basis U).all
+      (Hstar.Observation.Completion.Reflection.Flat.negative (Hstar.Observation.Completion.Reflection.Flat.erase p))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.erase_all
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.erase_all' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.erase_all
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.erase_meet : ∀ {U : Type}
+  [inst : Hstar.Observation.Completion.Reflection.Sequent.Frame U]
+  (p q : Hstar.Observation.Completion.Reflection.Sequent.Cell (Hstar.Observation.Completion.Reflection.Flat.Bare U)),
+  Hstar.Observation.Completion.Reflection.Flat.erase (p.meet q) =
+    (Hstar.Observation.Completion.Reflection.Sequent.basis U).push
+      (Hstar.Observation.Completion.Reflection.Flat.erase p) (Hstar.Observation.Completion.Reflection.Flat.erase q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.erase_meet
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.erase_meet' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.erase_meet
 
 /-! ## Hstar.Oracle.FoldBasis -/
 
@@ -24296,6 +24642,7 @@ info: 'Hstar.Observation.Completion.Reflection.Sequent.Rules.hilbert' depends on
 /--
 info: @Hstar.Observation.Completion.Reflection.Sequent.full : ∀ {U : Type}
   [inst : Hstar.Observation.Completion.Reflection.Sequent.Frame U]
+  [Hstar.Observation.Completion.Reflection.Sequent.Linear (Hstar.Observation.Completion.Reflection.Sequent.layout U)]
   (h :
     Hstar.Observation.Completion.Reflection.Sequent.Recursion (Hstar.Observation.Completion.Reflection.Sequent.basis U))
   (d : Hstar.Observation.Completion.Reflection.Sequent.Cell U) {Γ : Hstar.Power.Ctx} {p : Hstar.Power.Pred Γ}

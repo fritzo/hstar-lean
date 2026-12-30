@@ -48,7 +48,7 @@ open Formal (second push)
 def atom (op : Term) := push (Finite.bin op Formal.first (Formal.first ◆ second)) (Formal.first ◆ second)
 
 theorem atom_eq (op : Term) :
-    ((sorts a op).holds hd) = Cell.mk 0 (T (atom op)) := rfl
+    ((sorts a op).holds hd) = Cell.mk (layout (Syntax a)).atom (T (atom op)) := rfl
 
 theorem matches_eq (op : Term) (q : Q) :
     (sorts a op).matchesOn q = matchSet (stream a) a (atom op) q := rfl

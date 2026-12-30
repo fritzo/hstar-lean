@@ -17,7 +17,7 @@ local notation "fail" => absurdQ U
 local notation "pack" => repack U
 local notation "Q" => Cell U
 
-def reject (a : Q) : Q := ⟨a.rank + 1,(B).ap (B).unc a.body⟩
+def reject (a : Q) : Q := ⟨(layout U).bind a.rank,(B).ap (B).unc a.body⟩
 
 theorem Core.reject_iff (c : Core r) (p a : Q) :
     r p (reject a) ↔ r (a.pull pack) (p.neg.pull tl) := by

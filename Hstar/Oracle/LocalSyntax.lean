@@ -15,6 +15,7 @@ local infixr:60 " ◆ " => Term.comp
 /-- Changing the data operations leaves the logical operations unchanged. -/
 @[instance_reducible] def rebase {V : Type} (b : Frame V) (z s f : V) : Frame V where
   b := ({ b.b with zero := z, inr := s } : Basis V).byFolds f
+  layout := b.layout
   merge := b.merge
   drop := b.drop
   beta := b.beta
@@ -23,7 +24,7 @@ theorem rebase_logic {V : Type} [b : Frame V] {r : Cell V → Cell V → Prop}
     (c : Logic r) (z s f : V) : @Logic V (rebase b z s f) r :=
   @Logic.mk V (rebase b z s f) r
     (@Core.mk V (rebase b z s f) r c.refl c.trans c.pull c.left c.right
-      c.pair c.fresh c.equation) c.identity c.replace
+      c.pair c.fresh c.equation c.other) c.identity c.replace
 
 theorem rebase_collection {V : Type} [b : Frame V] {r : Cell V → Cell V → Prop}
     {d : Cell V} (c : Collection r d) (z s f : V) :

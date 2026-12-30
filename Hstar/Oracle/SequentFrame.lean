@@ -4,26 +4,42 @@ public import Hstar.Oracle.ShallowLogic
 
 /-! # Conditional reflection over a program algebra
 
-A cell contains exactly a rank and a program. Its meet with a second
-cell uses one binary program fixed by their ranks. No substitution
-equation specific to that program is needed.
+A cell carries a label and a program. A conjunction uses one binary
+program determined by the input labels. The label might be a numerical
+rank or the structure of an expression without its program arguments.
 -/
 
 @[expose] public section
 namespace Hstar.Observation.Completion.Reflection.Sequent
 open Shallow
 
+/-- The ranked and unranked translations can share the sequent proofs.
+A layout is used only when compiling, independently of the representation
+of a conclusion by a closed program. -/
+structure Layout where
+  Label : Type
+  atom : Label
+  bind : Label → Label
+  meet : Label → Label → Label
+
+abbrev Layout.ranked : Layout := ⟨ℕ,0,Nat.succ,max⟩
+
 class Frame (U : Type) where
   b : Basis U
-  merge : ℕ → ℕ → U
+  layout : Layout := .ranked
+  merge : layout.Label → layout.Label → U
   drop : ∀ x y, b.sub (b.dot b.k x) y = x
   beta : ∀ x, b.sub (b.dot (b.ap b.unc x) b.tl) b.hd = b.dot x (b.push b.hd b.tl)
 
 abbrev basis (U : Type) [Frame U] := Frame.b (U := U)
 
-structure Cell (U : Type) where
-  rank : ℕ
+abbrev layout (U : Type) [Frame U] := Frame.layout (U := U)
+
+structure Components (U L : Type) where
+  rank : L
   body : U
+
+abbrev Cell (U : Type) [Frame U] := Components U (layout U).Label
 
 variable {U : Type} [Frame U]
 local notation "B" => basis U
@@ -41,12 +57,14 @@ def repack (U : Type) [Frame U] :=
 
 namespace Cell
 
-def eq (x y : U) : Cell U := ⟨0,(B).push x y⟩
-def neg (p : Cell U) : Cell U := ⟨p.rank + 1,comp K p.body⟩
-def all (p : Cell U) : Cell U := ⟨p.neg.rank + 1,(B).ap (B).unc p.neg.body⟩
+def mk (l : (layout U).Label) (x : U) : Cell U := ⟨l,x⟩
+
+def eq (x y : U) : Cell U := ⟨(layout U).atom,(B).push x y⟩
+def neg (p : Cell U) : Cell U := ⟨(layout U).bind p.rank,comp K p.body⟩
+def all (p : Cell U) : Cell U := ⟨(layout U).bind p.neg.rank,(B).ap (B).unc p.neg.body⟩
 def pull (p : Cell U) (t : U) : Cell U := ⟨p.rank,comp p.body t⟩
 def meet (p q : Cell U) : Cell U :=
-  ⟨max p.rank q.rank,(B).bin (Frame.merge p.rank q.rank) p.body q.body⟩
+  ⟨(layout U).meet p.rank q.rank,(B).bin (Frame.merge p.rank q.rank) p.body q.body⟩
 
 theorem pull_pull (p : Cell U) (t u : U) : (p.pull t).pull u = p.pull (comp t u) := by
   simp only [pull,(B).assoc]
@@ -76,7 +94,7 @@ local notation "pack" => repack U
 local notation "Q" => Cell U
 
 
-def challenge (n : ℕ) (f : U) : Q := ⟨n,(B).sub (comp f tl) hd⟩
+def challenge (n : (layout U).Label) (f : U) : Q := ⟨n,(B).sub (comp f tl) hd⟩
 
 theorem pull_id (p : Q) : p.pull I = p := by simp only [Cell.pull,(B).right]
 theorem fail_pull (t : U) : (fail).pull t = fail := by
@@ -92,8 +110,8 @@ theorem challenge_all (p : Q) : challenge p.neg.rank p.all.body = (p.pull pack).
   rw [← neg_pull]
   simp only [challenge,Cell.all,Frame.beta,Cell.pull,repack]
 
-/-- The last rule only concerns equations, the other ranks follow
-from the challenge rules. -/
+/-- For numerical ranks the last field is vacuous. For other layouts it
+requires double negation elimination at any additional base cases. -/
 structure Core (r : Q → Q → Prop) : Prop where
   refl : ∀ p, r p p
   trans : ∀ {p q t}, r p q → r q t → r p t
@@ -101,7 +119,13 @@ structure Core (r : Q → Q → Prop) : Prop where
   left : ∀ p q : Q, r (p.meet q) p
   right : ∀ p q : Q, r (p.meet q) q
   pair : ∀ {p q t}, r p q → r p t → r p (q.meet t)
-  fresh : ∀ p n f, r p ⟨n+1,f⟩ ↔ r ((p.pull tl).meet (challenge n f)) fail
-  equation : ∀ f, r (Cell.neg (Cell.neg ⟨0,f⟩)) ⟨0,f⟩
+  fresh : ∀ p n f, r p ⟨(layout U).bind n,f⟩ ↔ r ((p.pull tl).meet (challenge n f)) fail
+  equation : ∀ f, r (Cell.neg (Cell.neg ⟨(layout U).atom,f⟩)) ⟨(layout U).atom,f⟩
+  other : ∀ n, n = (layout U).atom ∨ (∃ m, n = (layout U).bind m) ∨
+    ∀ f, r (Cell.neg (Cell.neg ⟨n,f⟩)) ⟨n,f⟩ := by
+      intro n
+      cases n with
+      | zero => exact Or.inl rfl
+      | succ n => exact Or.inr (Or.inl ⟨n,rfl⟩)
 
 end Hstar.Observation.Completion.Reflection.Sequent

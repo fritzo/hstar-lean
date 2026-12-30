@@ -57,7 +57,8 @@ def Sat (p : Q) (e : Completion) := Holds p.rank (app (run h p.body) e)
 
 theorem eq_at (x y : Program a) (e : Completion) :
     Sat h (Cell.eq x y) e ↔ app (run h x) e = app (run h y) e := by
-  simp only [Sat,Cell.eq,run_push,Holds,push_at,hd_pair,tl_pair]
+  change Holds 0 (app (run h ((B).push x y)) e) ↔ _
+  simp only [run_push,Holds,push_at,hd_pair,tl_pair]
 
 theorem pull_at (p : Q) (x : Program a) (e : Completion) :
     Sat h (p.pull x) e ↔ Sat h p (app (run h x) e) := by
@@ -70,10 +71,12 @@ theorem meet_at (p q : Q) (e : Completion) :
   exact Merge.merge_at _ _ _ _
 
 theorem neg_at (p : Q) (e : Completion) : Sat h p.neg e ↔ ¬ Sat h p e := by
-  simp only [Sat,Cell.neg,run_dot,run_k,comp_apply,holds_step,k_apply,forall_const]
+  change Holds (Nat.succ p.rank) (app (run h ((B).dot (B).k p.body)) e) ↔ _
+  simp only [Sat,run_dot,run_k,comp_apply,holds_step,k_apply,forall_const]
 
 theorem all_at (p : Q) (e : Completion) : Sat h p.all e ↔ ∀ x, Sat h p (pair x e) := by
-  rw [Sat,Cell.all,holds_step]
+  change Holds (Nat.succ p.neg.rank) (app (run h ((B).ap (B).unc p.neg.body)) e) ↔ _
+  rw [holds_step]
   apply forall_congr'
   intro x
   rw [run_ap,show run h (B).unc = value unc from rfl,unc_at]
