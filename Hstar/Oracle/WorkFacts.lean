@@ -15,7 +15,7 @@ open Exchange (meaning validOrbit)
 open Loop.Ground (conversion scott_decoder)
 
 inductive Tag where
-  | proof | form | valid | strict | closure
+  | proof | form | valid | strict | closure | unique
   deriving DecidableEq, Repr
 
 def Tag.read : Tag → Completion → Prop
@@ -24,6 +24,7 @@ def Tag.read : Tag → Completion → Prop
   | .valid => fun p => Form p ∧ ∀ e, Flat.Holds p e
   | .strict => fun x => app x (value .bottom) = value .bottom
   | .closure => fun x => app (value .closure) x = x
+  | .unique => UniqueFix
 
 inductive Claim where
   | eq (x y : Term)

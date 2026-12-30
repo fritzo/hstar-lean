@@ -34,6 +34,7 @@ def read : Tag → Completion → Prop
   | .valid => fun p => Twin.Form p ∧ ∀ e, Twin.Holds p e
   | .strict => Tag.read .strict
   | .closure => Tag.read .closure
+  | .unique => Tag.read .unique
 
 def accepts : Claim → Prop
   | .yes k x => read k v(x)

@@ -759,6 +759,9 @@ import Hstar.Oracle.WorkComponent
 import Hstar.Oracle.WorkDichotomy
 import Hstar.Oracle.WorkExtension
 import Hstar.Oracle.WorkFacts
+import Hstar.Oracle.WorkFixedNative
+import Hstar.Oracle.WorkFixedPort
+import Hstar.Oracle.WorkFixedSigns
 import Hstar.Oracle.WorkLogic
 import Hstar.Oracle.WorkNames
 import Hstar.Oracle.WorkNegative
@@ -771,6 +774,7 @@ import Hstar.Oracle.WorkTransitive
 import Hstar.Oracle.WorkTransitiveLaws
 import Hstar.Oracle.WorkTransitiveRules
 import Hstar.Oracle.WorkTransitiveTerms
+import Hstar.Oracle.WorkUniqueness
 import Hstar.Oracle.WorkValid
 import Hstar.Oracle.WorkZero
 import Hstar.Oracle.ZeroCut
@@ -37562,6 +37566,125 @@ info: 'Hstar.Observation.Completion.Reflection.Work.reference' depends on axioms
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.reference
 
+/-! ## Hstar.Oracle.WorkFixedNative -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Fixed.closure_unique : ∀ {f : Hstar.Observation.Completion},
+  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app f = f →
+    (f.UniqueFix ↔ Hstar.Observation.Completion.embed TOP ≤ f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fixed.closure_unique
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fixed.closure_unique' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fixed.closure_unique
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Fixed.positive_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Fixed.positive
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fixed.positive_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fixed.positive_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fixed.positive_ok
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Fixed.signed_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Fixed.signed
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fixed.signed_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fixed.signed_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fixed.signed_ok
+
+/-! ## Hstar.Oracle.WorkFixedPort -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Fixed.Port.elimination_ok : ∀
+  (u : Hstar.Observation.Completion.Reflection.Work.Fixed.Port),
+  Hstar.Observation.Completion.Reflection.Work.Certified u.elimination
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fixed.Port.elimination_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fixed.Port.elimination_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fixed.Port.elimination_ok
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Fixed.Port.intro_ok : ∀
+  (u : Hstar.Observation.Completion.Reflection.Work.Fixed.Port),
+  Hstar.Observation.Completion.Reflection.Work.Certified u.introRules
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fixed.Port.intro_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fixed.Port.intro_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fixed.Port.intro_ok
+
+/-! ## Hstar.Oracle.WorkFixedSigns -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Fixed.Port.bridge_ok : ∀
+  (u : Hstar.Observation.Completion.Reflection.Work.Fixed.Port),
+  Hstar.Observation.Completion.Reflection.Work.Certified u.bridge
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fixed.Port.bridge_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fixed.Port.bridge_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fixed.Port.bridge_ok
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Fixed.Port.comparison_ok : ∀
+  (u : Hstar.Observation.Completion.Reflection.Work.Fixed.Port),
+  Hstar.Observation.Completion.Reflection.Work.Certified u.comparison
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fixed.Port.comparison_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fixed.Port.comparison_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fixed.Port.comparison_ok
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Fixed.Port.via_ok : ∀
+  (u : Hstar.Observation.Completion.Reflection.Work.Fixed.Port),
+  Hstar.Observation.Completion.Reflection.Work.Certified u.viaClosure
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fixed.Port.via_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fixed.Port.via_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fixed.Port.via_ok
+
 /-! ## Hstar.Oracle.WorkLogic -/
 
 /--
@@ -38116,6 +38239,51 @@ info: 'Hstar.Observation.Completion.Reflection.Work.Saturate.right_le' depends o
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.Saturate.right_le
+
+/-! ## Hstar.Oracle.WorkUniqueness -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Fixed.bound_iff : ∀ (f : Hstar.Term),
+  (Hstar.Observation.Completion.Reflection.Work.Fixed.bound f).True ↔
+    (Hstar.Observation.Completion.DataTerms.value f).UniqueFix
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fixed.bound_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fixed.bound_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fixed.bound_iff
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Fixed.constant_iff : ∀ {f : Hstar.Observation.Completion},
+  f.comp f = f →
+    (f.UniqueFix ↔ f.app (Hstar.Observation.Completion.embed TOP) ≤ f.app (Hstar.Observation.Completion.embed ⊥))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fixed.constant_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fixed.constant_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fixed.constant_iff
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Fixed.solve_iff : ∀ (f : Hstar.Term),
+  (Hstar.Observation.Completion.Reflection.Work.Fixed.solve f).True ↔
+    (Hstar.Observation.Completion.DataTerms.value f).UniqueFix
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Fixed.solve_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Fixed.solve_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Fixed.solve_iff
 
 /-! ## Hstar.Oracle.WorkValid -/
 
