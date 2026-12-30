@@ -53,6 +53,8 @@ import Hstar.Oracle.BoardTwenty
 import Hstar.Oracle.BoardZeros
 import Hstar.Oracle.BohmSeparation
 import Hstar.Oracle.BoundPairs
+import Hstar.Oracle.BoundUniversal
+import Hstar.Oracle.BoundUniversalGround
 import Hstar.Oracle.Boundedness
 import Hstar.Oracle.Callback
 import Hstar.Oracle.CanonicalNames
@@ -3341,6 +3343,93 @@ info: 'Hstar.Observation.Completion.no_annihilator_program' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.no_annihilator_program
+
+/-! ## Hstar.Oracle.BoundUniversal -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Universal.Bound.bounds : ∀
+  {k : Hstar.Observation.Completion.Reflection.UnaryHorn.Clause Unit},
+  k ∈ Hstar.Observation.Completion.Reflection.Flat.Universal.Bound.rules →
+    Hstar.Observation.Completion.Reflection.Flat.Raw.restricted k = true ∧
+      k.boundedBy 4 = true ∧ k.equations = 0 ∧ k.inputs.length ≤ 2
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Universal.Bound.bounds
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Universal.Bound.bounds' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Universal.Bound.bounds
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Universal.Bound.closed_iff : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  {h :
+    Unit →
+      Hstar.Observation.Completion.Reflection.Finite.Program
+          (Hstar.Observation.Completion.Reflection.LocalData.tags a) →
+        Prop},
+  Hstar.Observation.Completion.Reflection.RankFold.Computes (Hstar.Observation.Completion.Reflection.LocalData.tags a) →
+    (Hstar.Observation.Completion.Reflection.UnaryHorn.Closed
+        Hstar.Observation.Completion.Reflection.Flat.Universal.Bound.rules h ↔
+      Hstar.Observation.Completion.Reflection.UnaryHorn.Closed
+        Hstar.Observation.Completion.Reflection.Flat.Universal.rules h)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Universal.Bound.closed_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Universal.Bound.closed_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Universal.Bound.closed_iff
+
+/-! ## Hstar.Oracle.BoundUniversalGround -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Universal.Bound.all_keys : ∀ (x : Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Flat.Universal.Bound.theory.Derives () x ↔
+    Hstar.Observation.Completion.Reflection.Flat.Universal.theory.Derives () x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Universal.Bound.all_keys
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Universal.Bound.all_keys' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Universal.Bound.all_keys
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Universal.Bound.arithmetic : ∀ {Γ : Hstar.Power.Ctx}
+  (p : Hstar.Power.Source.Formula Γ),
+  have goal :=
+    Hstar.Observation.Completion.Reflection.Flat.Universal.Bound.theory.Derives ()
+      (Hstar.Observation.Completion.Reflection.Flat.Spell.target
+        Hstar.Observation.Completion.Reflection.Loop.Ground.scott Hstar.Observation.Completion.Reflection.Flat.boxed
+        p.encode);
+  (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+    (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Universal.Bound.arithmetic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Universal.Bound.arithmetic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Universal.Bound.arithmetic
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Universal.Bound.length : Hstar.Observation.Completion.Reflection.Flat.Universal.Bound.theory.equalities.length =
+    8 ∧
+  Hstar.Observation.Completion.Reflection.Flat.Universal.Bound.theory.clauses.length = 14
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Universal.Bound.length
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Universal.Bound.length' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Universal.Bound.length
 
 /-! ## Hstar.Oracle.Boundedness -/
 

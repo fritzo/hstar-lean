@@ -81,3 +81,21 @@ programs remains open.
 lake build Hstar.Oracle.UniversalGround
 lake env leanchecker Hstar.Oracle.UniversalRead Hstar.Oracle.UniversalGround
 ```
+
+## A range-restricted alternative
+
+[Flat.Universal.Bound.all_keys](../Hstar/Oracle/BoundUniversalGround.lean)
+preserves derivability of every finite ground key. Use the
+[generator](range-restricted.md) `x * y = x y G`, with the same fixed
+program `G`. Replace the substitution row by
+
+```text
+p ⊢ q, R F ⊢ eq(x,x) & eq(y,y)   ⇒   p[x * y] ⊢ q[x * y]
+```
+
+Pairing produces the second premise from the two separate certificates.
+Starting at identity, this again generates all programs. The
+[syntactic check](../Hstar/Oracle/BoundUniversal.lean) gives a maximum of
+two unary inputs, no equations in the premises and no fresh variable
+in any conclusion. Packing may increase the cost of finding the premise.
+In particular range restriction does not make the two lookups dependent.
