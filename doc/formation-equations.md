@@ -70,9 +70,9 @@ translation and truth for this latter system, with arbitrary free
 parameters and the two orbit conditions. These Lean names are
 relative to `Hstar.Observation.Completion.Reflection.Feedback`.
 
-The remaining induction fact still expresses a uniform theorem
-about a predicate shared across all inputs. Its reduction to
-equations would need to preserve that uniformity.
+The remaining induction fact expresses a uniform theorem about a
+predicate shared across all inputs. A [closure law and a contextual
+comparison](seeded-closure.md) now recover that uniformity.
 
 ```sh
 lake build Hstar.Oracle.FormationSource
