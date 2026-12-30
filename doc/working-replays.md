@@ -1,4 +1,4 @@
-# Ten small replays for annihilator arithmetic
+# Fourteen small replays for annihilator arithmetic
 
 Each replay has a **checked starting database**, a sequence of clause
 instances, and a final fact. [WorkReplay](../Hstar/Oracle/WorkReplay.lean)
@@ -62,6 +62,15 @@ In the last row `m = M (K I)`. Only this program needs both extra
 facts. In the middle row `Bad` refutes an implication. It does not
 assert uniform failure at every environment.
 
+[WorkReplayNative](../Hstar/Oracle/WorkReplayNative.lean) holds the
+starting facts and goals fixed in two further replays. Both use
+[ordinary program rules](support-laws.md).
+
+* `nativeFailure` takes `negativeMask` directly through `compare[3]`.
+  The two tests and their proof pair drop out.
+* `nativeCollapse` takes `collapseMask` directly through `signs[1]`.
+  No intermediate tag is needed, and the program terms are unchanged.
+
 ## Boolean coordinates
 
 [WorkReplayCenter](../Hstar/Oracle/WorkReplayCenter.lean) uses the
@@ -92,8 +101,18 @@ presence of the background. This is an unbounded deduction. In a
 finite run test separately whether the short proof key can be consumed
 by another rule. Merely recording more requests is a weak outcome.
 
+The final two replays follow a comprehension fact into the algebra
+using [exports](form-outputs.md). With the same `z` as above,
+`exportKey` uses `forms[2], requests[0], exports[2]` to get
+`Y[Request z] = BOT`. In `exportCover` replace the middle step
+by `collect[0]` to get `Y[Hit (Spec z)] = BOT`, using the
+[factored request](existential-keys.md). `Replay.sameExport`
+checks conversion in the background. These are integration tests.
+Count their keys separately from conclusions about programs outside
+the logical vocabulary.
+
 ```sh
-lake build Hstar.Oracle.WorkReplayCallback Hstar.Oracle.WorkReplayCenter \
+lake build Hstar.Oracle.WorkReplayNative Hstar.Oracle.WorkReplayCallback Hstar.Oracle.WorkReplayCenter \
   Hstar.Oracle.WorkReplayRequest Hstar.Oracle.WorkReplayMasks
 lake env leanchecker Hstar.Oracle.WorkReplay Hstar.Oracle.WorkReplayRequest
 ```

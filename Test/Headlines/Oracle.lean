@@ -796,11 +796,17 @@ import Hstar.Oracle.WorkRealize
 import Hstar.Oracle.WorkRename
 import Hstar.Oracle.WorkReplace
 import Hstar.Oracle.WorkReplay
+import Hstar.Oracle.WorkReplayNative
 import Hstar.Oracle.WorkReplayRequest
 import Hstar.Oracle.WorkRestrictedUnique
 import Hstar.Oracle.WorkSpelling
 import Hstar.Oracle.WorkSplice
 import Hstar.Oracle.WorkSquare
+import Hstar.Oracle.WorkSupport
+import Hstar.Oracle.WorkSupportGround
+import Hstar.Oracle.WorkSupportMask
+import Hstar.Oracle.WorkSupportRules
+import Hstar.Oracle.WorkSupportSquare
 import Hstar.Oracle.WorkTransitive
 import Hstar.Oracle.WorkTransitiveLaws
 import Hstar.Oracle.WorkTransitiveRules
@@ -39178,6 +39184,27 @@ info: 'Hstar.Observation.Completion.Reflection.Work.Replay.derive' depends on ax
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.Replay.derive
 
+/-! ## Hstar.Oracle.WorkReplayNative -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Replay.sameExport : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Alias.background ⊆ s →
+    (Hstar.Observation.Completion.Reflection.Work.Proves s
+        Hstar.Observation.Completion.Reflection.Work.Replay.exportKey.goal ↔
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+        Hstar.Observation.Completion.Reflection.Work.Replay.exportCover.goal)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Replay.sameExport
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Replay.sameExport' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Replay.sameExport
+
 /-! ## Hstar.Oracle.WorkReplayRequest -/
 
 /--
@@ -39340,6 +39367,200 @@ info: 'Hstar.Observation.Completion.Reflection.Work.Square.sound' depends on axi
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.Square.sound
+
+/-! ## Hstar.Oracle.WorkSupport -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Support.closure : ∀ (f : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Reflection.Work.Support.detect
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app f) =
+    Hstar.Observation.Completion.embed Hstar.Observation.Behavior.div ⊔
+      Hstar.Observation.Completion.Reflection.Work.Support.detect f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Support.closure
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Support.closure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Support.closure
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Support.fixed : ∀ (f : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app
+      (Hstar.Observation.Completion.Reflection.Work.Support.detect f) =
+    (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.div).app
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).app f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Support.fixed
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Support.fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Support.fixed
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Support.interval : ∀ {f g : Hstar.Observation.Completion},
+  f ≤ g →
+    g ≤ Hstar.Observation.Completion.Reflection.Work.Saturate.right f →
+      Hstar.Observation.Completion.Reflection.Work.Support.detect g =
+        Hstar.Observation.Completion.Reflection.Work.Support.detect f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Support.interval
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Support.interval' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Support.interval
+
+/-! ## Hstar.Oracle.WorkSupportGround -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Support.iteration_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Support.iteration
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Support.iteration_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Support.iteration_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Support.iteration_ok
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Support.recursion_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Support.recursion
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Support.recursion_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Support.recursion_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Support.recursion_ok
+
+/-! ## Hstar.Oracle.WorkSupportMask -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Support.complete : ∀ (f : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app
+      (Hstar.Observation.Completion.Reflection.Work.Support.detect f) =
+    Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ⊔
+      Hstar.Observation.Completion.Reflection.Work.Support.detect f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Support.complete
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Support.complete' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Support.complete
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Support.cube : ∀ (f : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Reflection.Work.Support.mask
+      (Hstar.Observation.Completion.Reflection.Work.Support.mask
+        (Hstar.Observation.Completion.Reflection.Work.Support.mask f)) =
+    Hstar.Observation.Completion.embed TOP
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Support.cube
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Support.cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Support.cube
+
+/-! ## Hstar.Oracle.WorkSupportRules -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Support.compare_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Support.compare
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Support.compare_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Support.compare_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Support.compare_ok
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Support.local_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Support.localLaws
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Support.local_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Support.local_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Support.local_ok
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Support.signs_ok : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Support.signs
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Support.signs_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Support.signs_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Support.signs_ok
+
+/-! ## Hstar.Oracle.WorkSupportSquare -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Support.high : ∀ (f : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Reflection.Work.Support.mask f = Hstar.Observation.Completion.embed TOP ↔
+    f.app (Hstar.Observation.Completion.embed ⊥) ≠ Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Support.high
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Support.high' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Support.high
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Support.sharp : Hstar.Observation.Completion.Reflection.Work.Support.mask
+    (Hstar.Observation.Completion.Reflection.Work.Support.mask (Hstar.Observation.Completion.embed ⊥)) ≠
+  Hstar.Observation.Completion.embed TOP
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Support.sharp
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Support.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Support.sharp
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Support.twice : ∀ (f : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Reflection.Work.Support.mask
+        (Hstar.Observation.Completion.Reflection.Work.Support.mask f) =
+      Hstar.Observation.Completion.embed TOP ↔
+    f ≠ Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Support.twice
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Support.twice' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Support.twice
 
 /-! ## Hstar.Oracle.WorkTransitive -/
 
