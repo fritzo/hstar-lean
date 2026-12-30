@@ -1,6 +1,6 @@
 module
 
-public import Hstar.Oracle.WorkDirect
+public import Hstar.Oracle.WorkComputation
 public import Hstar.Oracle.WorkAdmit
 public import Hstar.Oracle.WorkAvailable
 
@@ -20,11 +20,11 @@ local infixr:60 " ◆ " => Term.comp
 local notation "v" => Expr.var (α := ℕ)
 local notation "B" => Sequent.basis Program
 variable {b : Bool} {s : Bundle}
-variable {a : Plan} (i : theory b a ⊆ s)
+variable {a : Plan} (i : fragment b a ⊆ s)
 local notation "T" => available s
 include i
 
-theorem back : Alias.background ⊆ s :=
+theorem back : equations ⊆ s :=
   fun _ m => i (List.mem_append_left _ (List.mem_append_left _ m))
 
 theorem superset : support ⊆ s :=
@@ -57,13 +57,13 @@ theorem inputs (w : Alias.Policy) (σ : ℕ → Term) (p : Mixed.Pattern) :
   · next h => subst p; exact self i _
   split
   · next h => subst p; exact self i _
-  exact Alias.exchange (back i) ..
+  exact exchange (back i) ..
 
 theorem fire {c : Clause Unit} (m : c ∈ list b) (σ : ℕ → Term) :
     Fires s (raw (Mixed.plain c) σ) := by
   intro h
   have u : row (a c) c ∈ s := i (List.mem_append_right _ (List.mem_map_of_mem m))
-  apply (Alias.exchange (back i) (a c) σ (.fact () c.output)).mp
+  apply (exchange (back i) (a c) σ (.fact () c.output)).mp
   apply Proves.fire u σ
   intro q e
   obtain ⟨p,j,rfl⟩ := List.mem_map.mp e
@@ -72,7 +72,7 @@ theorem fire {c : Clause Unit} (m : c ∈ list b) (σ : ℕ → Term) :
 theorem key (x : Term) : T () (code x) ↔ Proves s (proves x) := by
   refine ⟨?_,fun h => ⟨x,rfl,h⟩⟩
   rintro ⟨y,e,h⟩
-  exact .yes h (Alias.basic (back i) e)
+  exact .yes h (basic (back i) e)
 
 theorem closed : Closed (list b) T := by
   intro c m ρ hs
@@ -94,7 +94,7 @@ theorem closed : Closed (list b) T := by
     change UnaryHorn.read (Reflection.Finite.code (LocalData.tags alphabet) ∘ σ) x =
       UnaryHorn.read (Reflection.Finite.code (LocalData.tags alphabet) ∘ σ) y at j
     rw [Mixed.read_at,Mixed.read_at] at j
-    exact Alias.basic (back i) j
+    exact basic (back i) j
 
 end Direct
 

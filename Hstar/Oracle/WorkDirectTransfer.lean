@@ -3,7 +3,7 @@ module
 import Hstar.Oracle.AnnihilatorReplay
 import Hstar.Oracle.SourceTranslation
 public import Hstar.Oracle.WorkAvailable
-public import Hstar.Oracle.WorkDirect
+public import Hstar.Oracle.WorkComputation
 import Hstar.Oracle.WorkDirectRead
 
 /-! # Translating full arithmetic without a generator or a combined classical clause
@@ -22,7 +22,7 @@ local infixr:60 " ◆ " => Term.comp
 local notation "v" => Expr.var (α := ℕ)
 local notation "B" => Sequent.basis Program
 variable {b : Bool} {s : Bundle}
-variable {a : Plan} (i : theory b a ⊆ s)
+variable {a : Plan} (i : fragment b a ⊆ s)
 local notation "T" => available s
 include i
 local notation "H" => Shallow.Basis.hd B
@@ -67,7 +67,7 @@ theorem original : Closed Annihilator.rules T := by
   · exact fun u => action i _ (ρ 0) u.1
   exact fun u => both i (x := ρ 0) (y := ρ 1) (z := ρ 2) u.1 u.2
 
-theorem source {Γ : Power.Ctx} {p : Power.Source.Formula Γ} (u : Power.Source.Proof [] p) :
+theorem positiveSource {Γ : Power.Ctx} {p : Power.Source.Formula Γ} (u : Power.Source.Proof [] p) :
     Proves s (target p) := by
   apply (key i _).mp
   have j : code (Annihilator.Literal.target alphabet p.encode) = _ :=
@@ -75,10 +75,18 @@ theorem source {Γ : Power.Ctx} {p : Power.Source.Formula Γ} (u : Power.Source.
   rw [j]
   exact Annihilator.compile (Annihilator.read (original i) Delta.red.computes) u.compile
 
+omit i
+
+variable (d : theory b a ⊆ s)
+include d
+
+theorem source {Γ : Power.Ctx} {p : Power.Source.Formula Γ} (u : Power.Source.Proof [] p) :
+    Proves s (target p) := positiveSource (List.Subset.trans (included _ _) d) u
+
 theorem arithmetic (m : Certified s) {Γ : Power.Ctx} (q : Power.Source.Formula Γ) :
     (Power.Source.Proof [] q → Proves s (target q)) ∧
     (Proves s (target q) → ∀ ρ : Power.Env Γ, q.trueAt ρ) :=
-  ⟨source i,fun j => (Annihilator.Feedback.exactly q).mp (j.sound m)⟩
+  ⟨source d,fun j => (Annihilator.Feedback.exactly q).mp (j.sound m)⟩
 
 end Direct
 

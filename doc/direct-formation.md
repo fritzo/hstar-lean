@@ -5,7 +5,7 @@ ordinary substitution, separate equality substitution and a unary
 formation table. This is a **replacement** for the twelve reference
 clauses. It can be tested independently. The two systems share the
 same [arithmetic translation](source-arithmetic.md), program equations
-and reflection of unconditional equality.
+and, by default, reflection of unconditional equality.
 
 ## Specification
 
@@ -79,11 +79,24 @@ disappear entirely. All inputs of the previous fourteen-rule arithmetic
 proof are now available.
 
 `Direct.arithmetic` gives translation and intended-model soundness
-in every certified extension. The proof uses an unbounded finite
+in every certified extension. For the lower bound alone, even
+equality reflection can be left out. `Direct.positiveSource`
+uses the sixteen clauses with just the background equations.
+[WorkAlgebra](../Hstar/Oracle/WorkAlgebra.lean) transfers this result
+to **any** combinatory algebra passing the [background audit](background-laws.md)
+for computation. `Realize.direct` assumes the endpoint, exchange,
+rearrangement and left identity laws there, and the sixteen clauses
+under the chosen readings of the unary predicates. It does not assume
+an observation order, the meaning of a formula, or that proving an
+equation forces equality in the algebra. Keep the equality export
+when looking for new program equations.
+
+`Realize.replay` separately checks signed deduction under arbitrary
+interpretations satisfying all selected rules. The proof uses an unbounded finite
 deduction for each source theorem. Materializing all nodes of such a
 deduction in a particular finite database is a separate issue.
 
 ```sh
-lake build Hstar.Oracle.WorkDirectTransfer Hstar.Oracle.WorkDirectPlans
+lake build Hstar.Oracle.WorkAlgebra Hstar.Oracle.WorkDirectTransfer Hstar.Oracle.WorkDirectPlans
 lake env leanchecker Hstar.Oracle.WorkDirectRead Hstar.Oracle.WorkDirectTransfer
 ```

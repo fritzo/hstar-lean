@@ -747,6 +747,7 @@ import Hstar.Oracle.WordFixComplete
 import Hstar.Oracle.WordFixInsert
 import Hstar.Oracle.WordFixModels
 import Hstar.Oracle.WorkAdmit
+import Hstar.Oracle.WorkAlgebra
 import Hstar.Oracle.WorkAlias
 import Hstar.Oracle.WorkAvailable
 import Hstar.Oracle.WorkBoundary
@@ -761,6 +762,7 @@ import Hstar.Oracle.WorkCenterHead
 import Hstar.Oracle.WorkCenterRead
 import Hstar.Oracle.WorkCenterRules
 import Hstar.Oracle.WorkComponent
+import Hstar.Oracle.WorkComputation
 import Hstar.Oracle.WorkDichotomy
 import Hstar.Oracle.WorkDirect
 import Hstar.Oracle.WorkDirectPlans
@@ -781,6 +783,7 @@ import Hstar.Oracle.WorkNames
 import Hstar.Oracle.WorkNegative
 import Hstar.Oracle.WorkOrbit
 import Hstar.Oracle.WorkProductUnique
+import Hstar.Oracle.WorkRealize
 import Hstar.Oracle.WorkRename
 import Hstar.Oracle.WorkRestrictedUnique
 import Hstar.Oracle.WorkSpelling
@@ -36963,6 +36966,37 @@ info: 'Hstar.Observation.Completion.Reflection.Work.direct_admissible' depends o
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.direct_admissible
 
+/-! ## Hstar.Oracle.WorkAlgebra -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Realize.direct : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D]
+  (m : Hstar.Observation.Completion.Reflection.Work.Realize.Reading D) {lo hi : D},
+  Hstar.Observation.Completion.Reflection.Audit.Calculation.Endpoints D lo hi →
+    Hstar.Observation.Completion.Reflection.Audit.Calculation.Exchange D →
+      Hstar.Observation.Completion.Reflection.Audit.Calculation.Rearranges D →
+        (∀ (x : D),
+            Hstar.Algebra.app
+                (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Audit.Short.blue)
+                  (Hstar.Algebra.denote Hstar.Term.identity))
+                x =
+              x) →
+          ∀ {b : Bool} {a : Hstar.Observation.Completion.Reflection.Work.Direct.Plan},
+            Hstar.Observation.Completion.Reflection.Work.Realize.Model m
+                (Hstar.Observation.Completion.Reflection.Work.Realize.language b a) →
+              ∀ {Γ : Hstar.Power.Ctx} {q : Hstar.Power.Source.Formula Γ} (i : Hstar.Power.Source.Proof [] q),
+                m.unary Hstar.Observation.Completion.Reflection.Work.Tag.proof
+                  (Hstar.Algebra.denote
+                    (Hstar.Observation.Completion.Reflection.Flat.Annihilator.Literal.target
+                      Hstar.Observation.Completion.Reflection.Delta.alphabet q.encode))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Realize.direct
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Realize.direct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Realize.direct
+
 /-! ## Hstar.Oracle.WorkAlias -/
 
 /--
@@ -37779,6 +37813,40 @@ info: 'Hstar.Observation.Completion.Reflection.Work.Square.agree_seq' depends on
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.Square.agree_seq
 
+/-! ## Hstar.Oracle.WorkComputation -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Direct.basic : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Direct.equations ⊆ s →
+    ∀ {x y : Hstar.Term},
+      Hstar.Observation.Completion.Reflection.Delta.code x = Hstar.Observation.Completion.Reflection.Delta.code y →
+        Hstar.Observation.Completion.Reflection.Work.Proves s
+          (Hstar.Observation.Completion.Reflection.Work.Claim.eq x y)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Direct.basic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Direct.basic' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Direct.basic
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Direct.included : ∀ (b : Bool)
+  (a : Hstar.Observation.Completion.Reflection.Work.Direct.Plan),
+  Hstar.Observation.Completion.Reflection.Work.Direct.fragment b a ⊆
+    Hstar.Observation.Completion.Reflection.Work.Direct.theory b a
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Direct.included
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Direct.included' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Direct.included
+
 /-! ## Hstar.Oracle.WorkDichotomy -/
 
 /--
@@ -37906,7 +37974,7 @@ info: 'Hstar.Observation.Completion.Reflection.Work.Direct.shape' depends on axi
 info: @Hstar.Observation.Completion.Reflection.Work.Direct.closed : ∀ {b : Bool}
   {s : Hstar.Observation.Completion.Reflection.Work.Bundle}
   {a : Hstar.Observation.Completion.Reflection.Work.Direct.Plan},
-  Hstar.Observation.Completion.Reflection.Work.Direct.theory b a ⊆ s →
+  Hstar.Observation.Completion.Reflection.Work.Direct.fragment b a ⊆ s →
     Hstar.Observation.Completion.Reflection.UnaryHorn.Closed
       (Hstar.Observation.Completion.Reflection.Work.Direct.list b)
       (Hstar.Observation.Completion.Reflection.Work.available s)
@@ -37922,7 +37990,7 @@ info: 'Hstar.Observation.Completion.Reflection.Work.Direct.closed' depends on ax
 info: @Hstar.Observation.Completion.Reflection.Work.Direct.inputs : ∀ {b : Bool}
   {s : Hstar.Observation.Completion.Reflection.Work.Bundle}
   {a : Hstar.Observation.Completion.Reflection.Work.Direct.Plan},
-  Hstar.Observation.Completion.Reflection.Work.Direct.theory b a ⊆ s →
+  Hstar.Observation.Completion.Reflection.Work.Direct.fragment b a ⊆ s →
     ∀ (w : Hstar.Observation.Completion.Reflection.Work.Alias.Policy) (σ : ℕ → Hstar.Term)
       (p : Hstar.Observation.Completion.Reflection.Mixed.Pattern),
       Hstar.Observation.Completion.Reflection.Work.Proves s
@@ -37968,7 +38036,7 @@ info: 'Hstar.Observation.Completion.Reflection.Work.Direct.arithmetic' depends o
 info: @Hstar.Observation.Completion.Reflection.Work.Direct.original : ∀ {b : Bool}
   {s : Hstar.Observation.Completion.Reflection.Work.Bundle}
   {a : Hstar.Observation.Completion.Reflection.Work.Direct.Plan},
-  Hstar.Observation.Completion.Reflection.Work.Direct.theory b a ⊆ s →
+  Hstar.Observation.Completion.Reflection.Work.Direct.fragment b a ⊆ s →
     Hstar.Observation.Completion.Reflection.UnaryHorn.Closed
       Hstar.Observation.Completion.Reflection.Flat.Annihilator.rules
       (Hstar.Observation.Completion.Reflection.Work.available s)
@@ -37982,6 +38050,23 @@ info: 'Hstar.Observation.Completion.Reflection.Work.Direct.original' depends on 
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.Direct.original
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Direct.positiveSource : ∀ {b : Bool}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle}
+  {a : Hstar.Observation.Completion.Reflection.Work.Direct.Plan},
+  Hstar.Observation.Completion.Reflection.Work.Direct.fragment b a ⊆ s →
+    ∀ {Γ : Hstar.Power.Ctx} {p : Hstar.Power.Source.Formula Γ} (u : Hstar.Power.Source.Proof [] p),
+      Hstar.Observation.Completion.Reflection.Work.Proves s (Hstar.Observation.Completion.Reflection.Work.target p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Direct.positiveSource
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Direct.positiveSource' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Direct.positiveSource
 
 /-! ## Hstar.Oracle.WorkExtension -/
 
@@ -38655,6 +38740,24 @@ info: 'Hstar.Observation.Completion.Reflection.Work.Fusion.pair_least' depends o
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.Fusion.pair_least
+
+/-! ## Hstar.Oracle.WorkRealize -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Realize.replay : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D]
+  (m : Hstar.Observation.Completion.Reflection.Work.Realize.Reading D)
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {p : Hstar.Observation.Completion.Reflection.Work.Claim},
+  Hstar.Observation.Completion.Reflection.Work.Realize.Model m s →
+    Hstar.Observation.Completion.Reflection.Work.Proves s p →
+      Hstar.Observation.Completion.Reflection.Work.Realize.accepts m p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Realize.replay
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Realize.replay' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Realize.replay
 
 /-! ## Hstar.Oracle.WorkRename -/
 
