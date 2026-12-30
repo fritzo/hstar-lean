@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import unittest
 
+import align
 import bench
 import calculus as c
 from saturate import Graph, Run, Packed
@@ -51,6 +52,19 @@ class Saturation(unittest.TestCase):
             self.assertEqual(n, len(set(row[0] for row in rules)))
         self.assertEqual(len(c.equations(False)), 18)
         self.assertEqual(len(c.equations()), 31)
+
+    def test_alignment(self):
+        rules = list(align.twenty())
+        self.assertEqual(20, len(rules))
+        self.assertEqual({"infer", "align"}, {rule[1][0] for rule in rules})
+        terms = list(align.atoms_for(10, True)) + list(
+            islice(bench.ordered(w.probes()), 2200)
+        )
+        graph = Graph(terms, c.equations())
+        blend, table, count, _, lost, gained = align.compare(graph)
+        self.assertEqual((100, 100), (blend, table))
+        self.assertGreater(count, 0)
+        self.assertEqual((0, 0), (lost, gained))
 
     def test_conversions(self):
         env = dict(x=c.K, y=c.S, z=c.J, f=c.app(c.K, c.S), g=c.app(c.K, c.J))

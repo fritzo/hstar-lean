@@ -24,6 +24,7 @@ import Hstar.Oracle.BinderResidual
 import Hstar.Oracle.BisimQuotient
 import Hstar.Oracle.BitStreams
 import Hstar.Oracle.BoardAgreement
+import Hstar.Oracle.BoardAlign
 import Hstar.Oracle.BoardBlend
 import Hstar.Oracle.BoardCompile
 import Hstar.Oracle.BoardComplement
@@ -35,7 +36,9 @@ import Hstar.Oracle.BoardRead
 import Hstar.Oracle.BoardRules
 import Hstar.Oracle.BoardShortcut
 import Hstar.Oracle.BoardSolvable
+import Hstar.Oracle.BoardTable
 import Hstar.Oracle.BoardTight
+import Hstar.Oracle.BoardTwenty
 import Hstar.Oracle.BoardZeros
 import Hstar.Oracle.BohmSeparation
 import Hstar.Oracle.BoundPairs
@@ -1584,6 +1587,44 @@ info: 'Hstar.Observation.Completion.Reflection.Board.tight_iff' depends on axiom
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Board.tight_iff
 
+/-! ## Hstar.Oracle.BoardAlign -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.Align.read : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet},
+  a.Valid →
+    ∀ {x y : Hstar.Observation.Completion.Reflection.Finite.Program a},
+      Hstar.Observation.Completion.Reflection.Board.Align x y →
+        ∃ m n,
+          x =
+              Hstar.Observation.Completion.Reflection.Board.tuple
+                (Hstar.Observation.Completion.Reflection.Board.stage a m)
+                (Hstar.Observation.Completion.Reflection.Board.stage a n) ∧
+            y = Hstar.Observation.Completion.Reflection.Board.recordAt a m n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Align.read
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Align.read' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Align.read
+/--
+info: Hstar.Observation.Completion.Reflection.Board.align : ∀ (a : Hstar.Observation.Completion.Reflection.Finite.Alphabet)
+  (m n : ℕ),
+  Hstar.Observation.Completion.Reflection.Board.Align
+    (Hstar.Observation.Completion.Reflection.Board.tuple (Hstar.Observation.Completion.Reflection.Board.stage a m)
+      (Hstar.Observation.Completion.Reflection.Board.stage a n))
+    (Hstar.Observation.Completion.Reflection.Board.recordAt a m n)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.align
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.align' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.align
+
 /-! ## Hstar.Oracle.BoardBlend -/
 
 /--
@@ -2160,6 +2201,60 @@ info: 'Hstar.Observation.Completion.Reflection.Board.named_sound' depends on axi
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Board.named_sound
 
+/-! ## Hstar.Oracle.BoardTable -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.Table.check_iff : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet},
+  a.Valid →
+    ∀ (d q z : Hstar.Observation.Completion.Reflection.Board.Entry a),
+      Hstar.Observation.Completion.Reflection.Board.Table.Check d q z ↔
+        Hstar.Observation.Completion.Reflection.Board.Agree d q z
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Table.check_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Table.check_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Table.check_iff
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.Table.marked_iff : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet},
+  a.Valid →
+    ∀ (x : Hstar.Observation.Completion.Reflection.Finite.Program a),
+      Hstar.Observation.Completion.Reflection.Board.Table.Marked x ↔
+        Hstar.Observation.Completion.Reflection.Board.Level x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Table.marked_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Table.marked_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Table.marked_iff
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.Table.product_iff : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet},
+  a.Valid →
+    ∀ (p q z : Hstar.Observation.Completion.Reflection.Board.Entry a),
+      Hstar.Observation.Completion.Reflection.Board.Table.Product p q z ↔
+        Hstar.Observation.Completion.Reflection.Board.Conj p q z
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Table.product_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Table.product_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Table.product_iff
+
 /-! ## Hstar.Oracle.BoardTight -/
 
 /--
@@ -2232,6 +2327,60 @@ info: 'Hstar.Observation.Completion.Reflection.Board.small_at' depends on axioms
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Board.small_at
+
+/-! ## Hstar.Oracle.BoardTwenty -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.Table.full : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet},
+  a.Valid →
+    ∀ {Γ : Hstar.Power.Ctx} {p : Hstar.Power.Pred Γ} (d : Hstar.Power.Deriv Hstar.Power.Scope.full p),
+      Hstar.Observation.Completion.Reflection.Board.Table.Proof
+        (Hstar.Observation.Completion.Reflection.Board.send
+            (Hstar.Observation.Completion.Reflection.Sequent.context
+              (Hstar.Observation.Completion.Reflection.Finite.guardCell a) Γ)).key
+        (Hstar.Observation.Completion.Reflection.Board.send
+            (Hstar.Observation.Completion.Reflection.Finite.output a p)).key
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Table.full
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Table.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Table.full
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.Table.proof_iff : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet},
+  a.Valid →
+    ∀ (x y : Hstar.Observation.Completion.Reflection.Finite.Program a),
+      Hstar.Observation.Completion.Reflection.Board.Table.Proof x y ↔
+        Hstar.Observation.Completion.Reflection.Board.Infer x y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Table.proof_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Table.proof_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Table.proof_iff
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.Table.sound : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet},
+  a.Valid →
+    ∀ {x y : Hstar.Observation.Completion.Reflection.Finite.Program a},
+      Hstar.Observation.Completion.Reflection.Board.Table.Proof x y →
+        Hstar.Observation.Completion.Reflection.Board.View (Hstar.Observation.Completion.Reflection.Finite.Proves a) x y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Table.sound
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Table.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Table.sound
 
 /-! ## Hstar.Oracle.BoardZeros -/
 

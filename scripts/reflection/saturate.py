@@ -214,18 +214,20 @@ class Graph:
 
 
 class Run:
-    def __init__(self, graph, version, zero_only=False, fixed=False):
+    def __init__(self, graph, version, zero_only=False, fixed=False, schemes=None):
         self.graph = graph
         self.db = {
             r: Relation(1 if r == "level" else 2)
-            for r in ("level", "rise", "pad", "same", "blend", "infer")
+            for r in ("level", "rise", "pad", "same", "blend", "infer", "align")
         }
         self.db["app"] = graph.app
         self.fired = Counter()
         self.gains = Counter()
         self.rounds = []
         aux, rules = [], []
-        for name, (dest, *head), *pre in c.rules(version, fixed):
+        for name, (dest, *head), *pre in (
+            c.rules(version, fixed) if schemes is None else schemes
+        ):
             if name == "trans":
                 continue
             if zero_only and name not in (
