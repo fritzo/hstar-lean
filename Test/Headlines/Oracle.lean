@@ -60,6 +60,7 @@ import Hstar.Oracle.CutSize
 import Hstar.Oracle.CutTerms
 import Hstar.Oracle.CutVerdict
 import Hstar.Oracle.Cuts
+import Hstar.Oracle.DataTerms
 import Hstar.Oracle.Deferred
 import Hstar.Oracle.DiscreteComprehension
 import Hstar.Oracle.DomainAlgebra
@@ -69,6 +70,7 @@ import Hstar.Oracle.DomainSaturation
 import Hstar.Oracle.EGraph
 import Hstar.Oracle.EffectiveBasis
 import Hstar.Oracle.EffectiveTree
+import Hstar.Oracle.EnumeratedProjection
 import Hstar.Oracle.EnumerationBasis
 import Hstar.Oracle.EquationReflection
 import Hstar.Oracle.ExclusionCollection
@@ -161,9 +163,11 @@ import Hstar.Oracle.PowerBridge
 import Hstar.Oracle.PowerLimit
 import Hstar.Oracle.PowerTower
 import Hstar.Oracle.PredicateAlgebra
+import Hstar.Oracle.PredicateSpace
 import Hstar.Oracle.PrincipalFolds
 import Hstar.Oracle.PrincipalSystemF
 import Hstar.Oracle.PrincipalTypes
+import Hstar.Oracle.ProductPrograms
 import Hstar.Oracle.Profile
 import Hstar.Oracle.ProjectionAlgebra
 import Hstar.Oracle.ProjectionClosure
@@ -252,11 +256,13 @@ import Hstar.Oracle.StreamWitness
 import Hstar.Oracle.Streams
 import Hstar.Oracle.Strength
 import Hstar.Oracle.Subtest
+import Hstar.Oracle.SumPrograms
 import Hstar.Oracle.TablePrograms
 import Hstar.Oracle.TableRealization
 import Hstar.Oracle.Total
 import Hstar.Oracle.Transfer
 import Hstar.Oracle.TreeLaws
+import Hstar.Oracle.TreePrograms
 import Hstar.Oracle.TreeRules
 import Hstar.Oracle.TupleTables
 import Hstar.Oracle.UnaryTables
@@ -3456,6 +3462,56 @@ info: 'Hstar.Observation.Completion.Cuts.upper_anti' depends on axioms: [propext
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Cuts.upper_anti
 
+/-! ## Hstar.Oracle.DataTerms -/
+
+/--
+info: @Hstar.Observation.Completion.DataTerms.Spells.prod : ∀ {α β : Type} {a b : Hstar.Observation.Completion.DataTerms}
+  {A : Hstar.Observation.Completion.DataPrograms α} {D : Hstar.Observation.Completion.DataPrograms β},
+  a.Spells A → b.Spells D → (a.prod b).Spells (A.prod D)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataTerms.Spells.prod
+/--
+info: 'Hstar.Observation.Completion.DataTerms.Spells.prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataTerms.Spells.prod
+/--
+info: @Hstar.Observation.Completion.DataTerms.Spells.project : ∀ {α : Type} {a : Hstar.Observation.Completion.DataTerms}
+  {A : Hstar.Observation.Completion.DataPrograms α},
+  a.Spells A → Hstar.Observation.Completion.DataTerms.value a.project = A.project
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataTerms.Spells.project
+/--
+info: 'Hstar.Observation.Completion.DataTerms.Spells.project' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataTerms.Spells.project
+/--
+info: @Hstar.Observation.Completion.DataTerms.Spells.sum : ∀ {α β : Type} {a b : Hstar.Observation.Completion.DataTerms}
+  {A : Hstar.Observation.Completion.DataPrograms α} {D : Hstar.Observation.Completion.DataPrograms β},
+  a.Spells A → b.Spells D → (a.sum b).Spells (A.sum D)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataTerms.Spells.sum
+/--
+info: 'Hstar.Observation.Completion.DataTerms.Spells.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataTerms.Spells.sum
+/--
+info: @Hstar.Observation.Completion.DataTerms.Spells.trees : ∀ {α : Type} {a : Hstar.Observation.Completion.DataTerms}
+  {A : Hstar.Observation.Completion.DataPrograms α}, a.Spells A → a.trees.Spells A.trees
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataTerms.Spells.trees
+/--
+info: 'Hstar.Observation.Completion.DataTerms.Spells.trees' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataTerms.Spells.trees
+
 /-! ## Hstar.Oracle.Deferred -/
 
 /--
@@ -4080,6 +4136,32 @@ info: 'Hstar.EffectiveHierarchy.Coanalytic.has_computable_accessibility' depends
 -/
 #guard_msgs in
 #print axioms Hstar.EffectiveHierarchy.Coanalytic.has_computable_accessibility
+
+/-! ## Hstar.Oracle.EnumeratedProjection -/
+
+/--
+info: @Hstar.Observation.Completion.DataPrograms.normalizes : ∀ {α : Type} (A : Hstar.Observation.Completion.DataPrograms α),
+  Hstar.Observation.Completion.Normalizes A.point A.project
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataPrograms.normalizes
+/--
+info: 'Hstar.Observation.Completion.DataPrograms.normalizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataPrograms.normalizes
+/--
+info: @Hstar.Observation.Completion.DataPrograms.project_mem : ∀ {α : Type} (A : Hstar.Observation.Completion.DataPrograms α)
+  {M : Hstar.Observation.Completion → Prop},
+  Hstar.Observation.Completion.Reflection.ClosedPrograms M → M A.enum → M A.test → M A.project
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataPrograms.project_mem
+/--
+info: 'Hstar.Observation.Completion.DataPrograms.project_mem' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataPrograms.project_mem
 
 /-! ## Hstar.Oracle.EnumerationBasis -/
 
@@ -9636,6 +9718,70 @@ info: 'Hstar.Observation.Completion.pullback_forall_adjunction' depends on axiom
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.pullback_forall_adjunction
 
+/-! ## Hstar.Oracle.PredicateSpace -/
+
+/--
+info: @Hstar.Observation.Completion.Normalizes.compatible : ∀ {α : Type} {x : α → Hstar.Observation.Completion}
+  {d : Hstar.Observation.Completion} (h : Hstar.Observation.Completion.Normalizes x d), h.projection.JoinCompatible
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Normalizes.compatible
+/--
+info: 'Hstar.Observation.Completion.Normalizes.compatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Normalizes.compatible
+/--
+info: @Hstar.Observation.Completion.Normalizes.idem : ∀ {α : Type} {x : α → Hstar.Observation.Completion}
+  {d : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Normalizes x d → ∀ (p : Hstar.Observation.Completion), d.app (d.app p) = d.app p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Normalizes.idem
+/--
+info: 'Hstar.Observation.Completion.Normalizes.idem' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Normalizes.idem
+/--
+info: @Hstar.Observation.Completion.PredicateSpace.generates_iff : ∀ {α β : Type}
+  (A : Hstar.Observation.Completion.PredicateSpace α) (B : Hstar.Observation.Completion.PredicateSpace β)
+  (a b p : Hstar.Observation.Completion),
+  A.projection.Generates B.projection a b p ↔ ∀ (X : Set α), (B.op A a) X ⊆ (B.op A b) X → A.extent p ⊆ X
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.PredicateSpace.generates_iff
+/--
+info: 'Hstar.Observation.Completion.PredicateSpace.generates_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.PredicateSpace.generates_iff
+/--
+info: @Hstar.Observation.Completion.PredicateSpace.norm_order : ∀ {α β : Type}
+  (A : Hstar.Observation.Completion.PredicateSpace α) (B : Hstar.Observation.Completion.PredicateSpace β)
+  (f g : Hstar.Observation.Completion),
+  A.projection.norm B.projection f ≤ A.projection.norm B.projection g ↔ ∀ (X : Set β), (A.op B g) X ⊆ (A.op B f) X
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.PredicateSpace.norm_order
+/--
+info: 'Hstar.Observation.Completion.PredicateSpace.norm_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.PredicateSpace.norm_order
+/--
+info: @Hstar.Observation.Completion.PredicateSpace.total_iff : ∀ {α : Type}
+  (A : Hstar.Observation.Completion.PredicateSpace α) (f : Hstar.Observation.Completion),
+  A.projection.Total f ↔ OrderHom.lfp (A.op A f) = Set.univ
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.PredicateSpace.total_iff
+/--
+info: 'Hstar.Observation.Completion.PredicateSpace.total_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.PredicateSpace.total_iff
+
 /-! ## Hstar.Oracle.PrincipalFolds -/
 
 /--
@@ -9776,6 +9922,33 @@ info: 'Hstar.Observation.Completion.Principal.all_subs' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Principal.all_subs
+
+/-! ## Hstar.Oracle.ProductPrograms -/
+
+/--
+info: @Hstar.Observation.Completion.DataPrograms.Inside.prod : ∀ {α β : Type} {M : Hstar.Observation.Completion → Prop}
+  {A : Hstar.Observation.Completion.DataPrograms α} {D : Hstar.Observation.Completion.DataPrograms β},
+  A.Inside M → D.Inside M → Hstar.Observation.Completion.Reflection.ClosedPrograms M → (A.prod D).Inside M
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataPrograms.Inside.prod
+/--
+info: 'Hstar.Observation.Completion.DataPrograms.Inside.prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataPrograms.Inside.prod
+/--
+info: Hstar.Observation.Completion.DataPrograms.pairTest_at : ∀ (a b x y u v : Hstar.Observation.Completion),
+  (((Hstar.Observation.Completion.DataPrograms.pairTest.app a).app b).app (x.pair y)).app (u.pair v) =
+    ((a.app x).app u).app ((b.app y).app v)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataPrograms.pairTest_at
+/--
+info: 'Hstar.Observation.Completion.DataPrograms.pairTest_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataPrograms.pairTest_at
 
 /-! ## Hstar.Oracle.Profile -/
 
@@ -14973,6 +15146,34 @@ info: 'Hstar.Subtesting.subtest_spelling' depends on axioms: [propext, Classical
 #guard_msgs in
 #print axioms Hstar.Subtesting.subtest_spelling
 
+/-! ## Hstar.Oracle.SumPrograms -/
+
+/--
+info: @Hstar.Observation.Completion.DataPrograms.Inside.sum : ∀ {α β : Type} {M : Hstar.Observation.Completion → Prop}
+  {A : Hstar.Observation.Completion.DataPrograms α} {D : Hstar.Observation.Completion.DataPrograms β},
+  A.Inside M → D.Inside M → Hstar.Observation.Completion.Reflection.ClosedPrograms M → (A.sum D).Inside M
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataPrograms.Inside.sum
+/--
+info: 'Hstar.Observation.Completion.DataPrograms.Inside.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataPrograms.Inside.sum
+/--
+info: @Hstar.Observation.Completion.DataPrograms.iterates_mem : ∀ {M : Hstar.Observation.Completion → Prop}
+  {z s k : Hstar.Observation.Completion} (h : Hstar.Observation.Completion.Shallow.Splits z s k),
+  Hstar.Observation.Completion.Reflection.ClosedPrograms M →
+    M z → M s → M k → (Hstar.Observation.Completion.DataPrograms.iterates h).Inside M
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataPrograms.iterates_mem
+/--
+info: 'Hstar.Observation.Completion.DataPrograms.iterates_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataPrograms.iterates_mem
+
 /-! ## Hstar.Oracle.TablePrograms -/
 
 /--
@@ -15291,6 +15492,53 @@ info: 'Hstar.QLess.treeLaws_uniform' depends on axioms: [propext, Classical.choi
 -/
 #guard_msgs in
 #print axioms Hstar.QLess.treeLaws_uniform
+
+/-! ## Hstar.Oracle.TreePrograms -/
+
+/--
+info: @Hstar.Observation.Completion.DataPrograms.Inside.trees : ∀ {α : Type} {M : Hstar.Observation.Completion → Prop}
+  {D : Hstar.Observation.Completion.DataPrograms α},
+  D.Inside M → Hstar.Observation.Completion.Reflection.ClosedPrograms M → D.trees.Inside M
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataPrograms.Inside.trees
+/--
+info: 'Hstar.Observation.Completion.DataPrograms.Inside.trees' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataPrograms.Inside.trees
+/--
+info: Hstar.Observation.Completion.DataPrograms.treeTest_both : ∀ (a u v x y : Hstar.Observation.Completion),
+  ((Hstar.Observation.Completion.DataPrograms.treeTest a).app
+          ((Hstar.Observation.Completion.Generation.Trees.fork.app u).app v)).app
+      ((Hstar.Observation.Completion.Generation.Trees.fork.app x).app y) =
+    (((Hstar.Observation.Completion.DataPrograms.treeTest a).app u).app x).app
+      (((Hstar.Observation.Completion.DataPrograms.treeTest a).app v).app y)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataPrograms.treeTest_both
+/--
+info: 'Hstar.Observation.Completion.DataPrograms.treeTest_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataPrograms.treeTest_both
+/--
+info: @Hstar.Observation.Completion.DataPrograms.treeTest_diff : ∀ {α : Type}
+  (A : Hstar.Observation.Completion.DataPrograms α) {t : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Generation.Trees.Tree (Set.range A.point) t →
+    ∀ (u : Hstar.Observation.Completion),
+      Hstar.Observation.Completion.Generation.Trees.Tree (Set.range A.point) u →
+        t ≠ u →
+          ((Hstar.Observation.Completion.DataPrograms.treeTest A.test).app t).app u =
+            Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataPrograms.treeTest_diff
+/--
+info: 'Hstar.Observation.Completion.DataPrograms.treeTest_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataPrograms.treeTest_diff
 
 /-! ## Hstar.Oracle.TreeRules -/
 

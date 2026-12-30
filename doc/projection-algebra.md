@@ -6,6 +6,9 @@ work at every idempotent program. They need no enumeration, choice of
 numerals or representation of sets. Lean names below are relative to
 `Hstar.Observation.Completion`.
 
+See [predicate projections for branching data](data-projections.md) for the
+finite construction on products, sums and binary trees.
+
 ## The algebra
 
 An object is a program `P` with the equation `P (P x) = P x` for every

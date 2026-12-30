@@ -14,6 +14,9 @@ The [original arithmetic interpretation](shallow-arithmetic.md) remains availabl
 [Stream reflection](stream-reflection.md) compiles the same formulas to
 one finite program and an external level of counterexample exclusion.
 
+See [predicate projections for branching data](data-projections.md) for the
+finite construction on products, sums and binary trees.
+
 ## A case study in type construction
 
 The existing pair binder `A` is a left inverse of the partially applied
