@@ -92,6 +92,13 @@ import Hstar.Oracle.FormalInstances
 import Hstar.Oracle.FormalProof
 import Hstar.Oracle.FormalQuery
 import Hstar.Oracle.ForwardLearning
+import Hstar.Oracle.FreshBinder
+import Hstar.Oracle.FreshEquality
+import Hstar.Oracle.FreshJudgment
+import Hstar.Oracle.FreshLanguage
+import Hstar.Oracle.FreshLogic
+import Hstar.Oracle.FreshReflection
+import Hstar.Oracle.FreshWitness
 import Hstar.Oracle.FusedQuantifier
 import Hstar.Oracle.Fusion
 import Hstar.Oracle.Game
@@ -5277,6 +5284,375 @@ info: 'Hstar.Semiset.Index.fair_limit' depends on axioms: [propext, Classical.ch
 -/
 #guard_msgs in
 #print axioms Hstar.Semiset.Index.fair_limit
+
+/-! ## Hstar.Oracle.FreshBinder -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Small.Core.limit : ∀
+  {r : Hstar.Observation.Completion.Reflection.Query → Hstar.Observation.Completion.Reflection.Query → Prop},
+  Hstar.Observation.Completion.Reflection.Small.Core r →
+    ∀ (p g q : Hstar.Observation.Completion.Reflection.Query),
+      r p (Hstar.Observation.Completion.Reflection.Small.bound g q) ↔
+        r
+          ((p.pull Hstar.Observation.Completion.Shallow.Basis.concrete.tl).meet
+            (g.pull Hstar.Observation.Completion.Shallow.Basis.concrete.hd))
+          (q.pull Hstar.Observation.Completion.Reflection.Small.pack)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Small.Core.limit
+/--
+info: 'Hstar.Observation.Completion.Reflection.Small.Core.limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Small.Core.limit
+/--
+info: @Hstar.Observation.Completion.Reflection.Small.Core.specializeBound : ∀
+  {r : Hstar.Observation.Completion.Reflection.Query → Hstar.Observation.Completion.Reflection.Query → Prop},
+  Hstar.Observation.Completion.Reflection.Small.Core r →
+    ∀ {p q g : Hstar.Observation.Completion.Reflection.Query},
+      r p (Hstar.Observation.Completion.Reflection.Small.bound g q) →
+        ∀ {x : Hstar.Observation.Completion},
+          r p (g.pull x) → r p (q.pull (Hstar.Observation.Completion.Shallow.Basis.concrete.plug x))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Small.Core.specializeBound
+/--
+info: 'Hstar.Observation.Completion.Reflection.Small.Core.specializeBound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Small.Core.specializeBound
+/--
+info: @Hstar.Observation.Completion.Reflection.Small.Core.universal : ∀
+  {r : Hstar.Observation.Completion.Reflection.Query → Hstar.Observation.Completion.Reflection.Query → Prop},
+  Hstar.Observation.Completion.Reflection.Small.Core r →
+    ∀ (p q : Hstar.Observation.Completion.Reflection.Query),
+      r p q.all ↔
+        r (p.pull Hstar.Observation.Completion.Shallow.Basis.concrete.tl)
+          (q.pull Hstar.Observation.Completion.Reflection.Small.pack)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Small.Core.universal
+/--
+info: 'Hstar.Observation.Completion.Reflection.Small.Core.universal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Small.Core.universal
+
+/-! ## Hstar.Oracle.FreshEquality -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Small.Logic.flatten : ∀
+  {r : Hstar.Observation.Completion.Reflection.Query → Hstar.Observation.Completion.Reflection.Query → Prop},
+  Hstar.Observation.Completion.Reflection.Small.Logic r →
+    ∀ (p q : Hstar.Observation.Completion.Reflection.Query),
+      r Hstar.Observation.Completion.Reflection.Small.unit (Hstar.Observation.Completion.Reflection.Small.encoded p q) ↔
+        r p q
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Small.Logic.flatten
+/--
+info: 'Hstar.Observation.Completion.Reflection.Small.Logic.flatten' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Small.Logic.flatten
+/--
+info: @Hstar.Observation.Completion.Reflection.Small.Logic.substitute : ∀
+  {r : Hstar.Observation.Completion.Reflection.Query → Hstar.Observation.Completion.Reflection.Query → Prop},
+  Hstar.Observation.Completion.Reflection.Small.Logic r →
+    ∀ (x y : Hstar.Observation.Completion) (p : Hstar.Observation.Completion.Reflection.Query),
+      r
+        ((Hstar.Observation.Completion.Reflection.Query.eq x y).meet
+          (p.pull (Hstar.Observation.Completion.Shallow.Basis.concrete.plug y)))
+        (p.pull (Hstar.Observation.Completion.Shallow.Basis.concrete.plug x))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Small.Logic.substitute
+/--
+info: 'Hstar.Observation.Completion.Reflection.Small.Logic.substitute' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Small.Logic.substitute
+/--
+info: Hstar.Observation.Completion.Reflection.Small.logicModel : Hstar.Observation.Completion.Reflection.Small.Logic
+  Hstar.Observation.Completion.Reflection.Small.Implies
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Small.logicModel
+/--
+info: 'Hstar.Observation.Completion.Reflection.Small.logicModel' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Small.logicModel
+
+/-! ## Hstar.Oracle.FreshJudgment -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Small.Core.eliminate : ∀
+  {r : Hstar.Observation.Completion.Reflection.Query → Hstar.Observation.Completion.Reflection.Query → Prop},
+  Hstar.Observation.Completion.Reflection.Small.Core r →
+    ∀ {p : Hstar.Observation.Completion.Reflection.Query} {n : ℕ} {f : Hstar.Observation.Completion},
+      r p { rank := n + 1, body := f } →
+        ∀ (t : Hstar.Observation.Completion),
+          r
+            (p.meet
+              { rank := n,
+                body := ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app f).app t })
+            Hstar.Observation.Completion.Reflection.Small.fail
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Small.Core.eliminate
+/--
+info: 'Hstar.Observation.Completion.Reflection.Small.Core.eliminate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Small.Core.eliminate
+/--
+info: @Hstar.Observation.Completion.Reflection.Small.Core.fold : ∀
+  {r : Hstar.Observation.Completion.Reflection.Query → Hstar.Observation.Completion.Reflection.Query → Prop},
+  Hstar.Observation.Completion.Reflection.Small.Core r →
+    (∀ (p : Hstar.Observation.Completion.Reflection.Query), r p Hstar.Observation.Completion.Reflection.Small.unit) →
+      ∀ (p q : Hstar.Observation.Completion.Reflection.Query),
+        r Hstar.Observation.Completion.Reflection.Small.unit
+            (Hstar.Observation.Completion.Reflection.Small.encoded p q) ↔
+          r p q
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Small.Core.fold
+/--
+info: 'Hstar.Observation.Completion.Reflection.Small.Core.fold' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Small.Core.fold
+/--
+info: Hstar.Observation.Completion.Reflection.Small.repacking_needed : ∃ p q,
+  Hstar.Observation.Completion.Reflection.Small.Implies p q.all ∧
+    ¬Hstar.Observation.Completion.Reflection.Small.Implies
+        (p.pull Hstar.Observation.Completion.Shallow.Basis.concrete.tl) q
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Small.repacking_needed
+/--
+info: 'Hstar.Observation.Completion.Reflection.Small.repacking_needed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Small.repacking_needed
+/--
+info: Hstar.Observation.Completion.Reflection.Small.single : ∀ (p q : Hstar.Observation.Completion.Reflection.Query),
+  Hstar.Observation.Completion.Reflection.Small.Implies p q ↔
+    Hstar.Observation.Completion.Reflection.Holds ((Hstar.Observation.Completion.Reflection.Small.counter p q).rank + 1)
+      (Hstar.Observation.Completion.Reflection.Small.counter p q).body
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Small.single
+/--
+info: 'Hstar.Observation.Completion.Reflection.Small.single' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Small.single
+
+/-! ## Hstar.Oracle.FreshLanguage -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Small.Logic.collect_iff : ∀ (z s k : Hstar.Observation.Completion)
+  (d : Hstar.Observation.Completion.Reflection.Query)
+  {r : Hstar.Observation.Completion.Reflection.Query → Hstar.Observation.Completion.Reflection.Query → Prop},
+  Hstar.Observation.Completion.Reflection.Small.Logic r →
+    ∀ (q : Hstar.Observation.Completion.Reflection.Query),
+      r Hstar.Observation.Completion.Reflection.Small.unit
+          ((Hstar.Observation.Completion.Reflection.Small.language z s k d).collect q) ↔
+        Hstar.Observation.Completion.Reflection.Small.Covers r
+          (Hstar.Observation.Completion.Reflection.Small.agreement d q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Small.Logic.collect_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Small.Logic.collect_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Small.Logic.collect_iff
+/--
+info: Hstar.Observation.Completion.Reflection.Small.collection_iff : ∀ (d : Hstar.Observation.Completion.Reflection.Query),
+  Hstar.Observation.Completion.Reflection.Small.Collection Hstar.Observation.Completion.Reflection.Small.Implies d ↔
+    ∀ (q : Hstar.Observation.Completion.Reflection.Query) (e : Hstar.Observation.Completion),
+      ∃ p,
+        ∀ (x : Hstar.Observation.Completion),
+          d.Accepts x → (p.app x = Hstar.Observation.Completion.embed ⊥ ↔ q.Accepts (x.pair e))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Small.collection_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Small.collection_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Small.collection_iff
+/--
+info: Hstar.Observation.Completion.Reflection.Small.collection_model : ∀ (d : Hstar.Observation.Completion.Reflection.Query),
+  Hstar.Observation.Completion.Generation.Selectable d.Accepts →
+    Hstar.Observation.Completion.Reflection.Small.Collection Hstar.Observation.Completion.Reflection.Small.Implies d
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Small.collection_model
+/--
+info: 'Hstar.Observation.Completion.Reflection.Small.collection_model' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Small.collection_model
+
+/-! ## Hstar.Oracle.FreshLogic -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Small.Core.negation : ∀
+  {r : Hstar.Observation.Completion.Reflection.Query → Hstar.Observation.Completion.Reflection.Query → Prop},
+  Hstar.Observation.Completion.Reflection.Small.Core r →
+    ∀ (p q : Hstar.Observation.Completion.Reflection.Query),
+      r p q.neg ↔ r (p.meet q) Hstar.Observation.Completion.Reflection.Small.fail
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Small.Core.negation
+/--
+info: 'Hstar.Observation.Completion.Reflection.Small.Core.negation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Small.Core.negation
+/--
+info: @Hstar.Observation.Completion.Reflection.Small.Core.residuate : ∀
+  {r : Hstar.Observation.Completion.Reflection.Query → Hstar.Observation.Completion.Reflection.Query → Prop},
+  Hstar.Observation.Completion.Reflection.Small.Core r →
+    ∀ (p q t : Hstar.Observation.Completion.Reflection.Query),
+      r p (Hstar.Observation.Completion.Reflection.Small.arrow q t) ↔ r (p.meet q) t
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Small.Core.residuate
+/--
+info: 'Hstar.Observation.Completion.Reflection.Small.Core.residuate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Small.Core.residuate
+/--
+info: @Hstar.Observation.Completion.Reflection.Small.Core.stable : ∀
+  {r : Hstar.Observation.Completion.Reflection.Query → Hstar.Observation.Completion.Reflection.Query → Prop},
+  Hstar.Observation.Completion.Reflection.Small.Core r →
+    ∀ (p : Hstar.Observation.Completion.Reflection.Query), r p.neg.neg p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Small.Core.stable
+/--
+info: 'Hstar.Observation.Completion.Reflection.Small.Core.stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Small.Core.stable
+
+/-! ## Hstar.Oracle.FreshReflection -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Small.fresh_iff : ∀ (p : Hstar.Observation.Completion.Reflection.Query) (n : ℕ)
+  (f : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Reflection.Small.Implies p { rank := n + 1, body := f } ↔
+    Hstar.Observation.Completion.Reflection.Small.Implies
+      ((p.pull Hstar.Observation.Completion.Shallow.Basis.concrete.tl).meet
+        (Hstar.Observation.Completion.Reflection.Small.challenge n f))
+      Hstar.Observation.Completion.Reflection.Small.fail
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Small.fresh_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Small.fresh_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Small.fresh_iff
+/--
+info: Hstar.Observation.Completion.Reflection.Small.model : Hstar.Observation.Completion.Reflection.Small.Core
+  Hstar.Observation.Completion.Reflection.Small.Implies
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Small.model
+/--
+info: 'Hstar.Observation.Completion.Reflection.Small.model' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Small.model
+
+/-! ## Hstar.Oracle.FreshWitness -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Small.Covers.inContext : ∀
+  {r : Hstar.Observation.Completion.Reflection.Query → Hstar.Observation.Completion.Reflection.Query → Prop}
+  {p q a : Hstar.Observation.Completion.Reflection.Query},
+  Hstar.Observation.Completion.Reflection.Small.Covers r a →
+    Hstar.Observation.Completion.Reflection.Small.Logic r →
+      r
+          ((a.pull Hstar.Observation.Completion.Reflection.Small.pack).meet
+            (p.pull Hstar.Observation.Completion.Shallow.Basis.concrete.tl))
+          (q.pull Hstar.Observation.Completion.Shallow.Basis.concrete.tl) →
+        r p q
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Small.Covers.inContext
+/--
+info: 'Hstar.Observation.Completion.Reflection.Small.Covers.inContext' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Small.Covers.inContext
+/--
+info: @Hstar.Observation.Completion.Reflection.Small.covers_iff : ∀
+  {r : Hstar.Observation.Completion.Reflection.Query → Hstar.Observation.Completion.Reflection.Query → Prop},
+  Hstar.Observation.Completion.Reflection.Small.Core r →
+    ∀ (a : Hstar.Observation.Completion.Reflection.Query),
+      Hstar.Observation.Completion.Reflection.Small.Covers r a ↔
+        r Hstar.Observation.Completion.Reflection.Small.unit (Hstar.Observation.Completion.Reflection.Small.existsArg a)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Small.covers_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Small.covers_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Small.covers_iff
+/--
+info: Hstar.Observation.Completion.Reflection.Small.covers_model : ∀ (a : Hstar.Observation.Completion.Reflection.Query),
+  Hstar.Observation.Completion.Reflection.Small.Covers Hstar.Observation.Completion.Reflection.Small.Implies a ↔
+    ∀ (e : Hstar.Observation.Completion), ∃ x, a.Accepts (x.pair e)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Small.covers_model
+/--
+info: 'Hstar.Observation.Completion.Reflection.Small.covers_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Small.covers_model
+/--
+info: Hstar.Observation.Completion.Reflection.Small.empty_not_covered : ¬Hstar.Observation.Completion.Reflection.Small.Covers
+    Hstar.Observation.Completion.Reflection.Small.Implies Hstar.Observation.Completion.Reflection.Small.fail
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Small.empty_not_covered
+/--
+info: 'Hstar.Observation.Completion.Reflection.Small.empty_not_covered' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Small.empty_not_covered
 
 /-! ## Hstar.Oracle.FusedQuantifier -/
 

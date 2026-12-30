@@ -88,3 +88,9 @@ keeping even if the general exclusion mechanism remains indispensable
 for other goals. This is a hypothesis about search. The measurements
 above do not estimate the fraction of proofs that survive a fixed
 equivalence-class budget.
+
+## Checked reductions
+
+[Conditional reflection](fresh-reflection.md) establishes the
+fresh-variable rule, stability, implication, both binders and the
+encoding of a comparison by a single closed exclusion.
