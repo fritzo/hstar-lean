@@ -87,6 +87,8 @@ Beyond the paper, checked Lean 4 results are organized into eight areas
   [Two variables per added clause](doc/two-variables.md) suffice.
   The [local join](doc/local-joins.md) and [annihilator](doc/annihilators.md)
   presentations use order and vanishing tests respectively for membership.
+  The [working rule sets](doc/working-theory.md) include direct substitution,
+  [signed bridges](doc/working-logic.md) and [checked replays](doc/working-replays.md).
   See the [research goals](doc/ethos.md) for how proof translation and
   theorem discovery fit together.
 - **[Unique fixed points](doc/unique-fixed-points.md)** characterize
