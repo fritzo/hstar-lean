@@ -13,6 +13,7 @@ import Hstar.Oracle.AllNum
 import Hstar.Oracle.AllNumExact
 import Hstar.Oracle.AllNumLower
 import Hstar.Oracle.AllNumUpper
+import Hstar.Oracle.AmbientSeparation
 import Hstar.Oracle.AnalyticPaths
 import Hstar.Oracle.AnnihilatorBasis
 import Hstar.Oracle.AnnihilatorClauses
@@ -431,6 +432,11 @@ import Hstar.Oracle.NativeGround
 import Hstar.Oracle.NativeRead
 import Hstar.Oracle.NormalForm
 import Hstar.Oracle.Observability
+import Hstar.Oracle.OmegaArithmetic
+import Hstar.Oracle.OmegaCertificate
+import Hstar.Oracle.OmegaIterationFact
+import Hstar.Oracle.OmegaSentence
+import Hstar.Oracle.OmegaTower
 import Hstar.Oracle.OpenBasis
 import Hstar.Oracle.OpenBook
 import Hstar.Oracle.OpenCompact
@@ -495,6 +501,7 @@ import Hstar.Oracle.PrincipalSystemF
 import Hstar.Oracle.PrincipalTypes
 import Hstar.Oracle.ProductPrograms
 import Hstar.Oracle.Profile
+import Hstar.Oracle.ProfileInjection
 import Hstar.Oracle.ProjectionAlgebra
 import Hstar.Oracle.ProjectionClosure
 import Hstar.Oracle.ProjectionJoin
@@ -1583,6 +1590,25 @@ info: 'Hstar.Observation.Completion.AllNum.coanalytic' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.AllNum.coanalytic
+
+/-! ## Hstar.Oracle.AmbientSeparation -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Ambient.no_separation : ∀ {m : Hstar.Term},
+  Hstar.Observation.Completion.Reflection.Flat.Form (Hstar.Observation.Completion.DataTerms.value m) →
+    ¬Hstar.Observation.Completion.Reflection.Work.Certified
+        (Hstar.Observation.Completion.Reflection.Work.Ambient.separation
+          Hstar.Observation.Completion.Reflection.Work.Ambient.reals m)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Ambient.no_separation
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Ambient.no_separation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Ambient.no_separation
 
 /-! ## Hstar.Oracle.AnalyticPaths -/
 
@@ -21644,6 +21670,124 @@ info: 'Hstar.QLess.trueTrace_diagonal_not_hyperarithmetical' depends on axioms: 
 #guard_msgs in
 #print axioms Hstar.QLess.trueTrace_diagonal_not_hyperarithmetical
 
+/-! ## Hstar.Oracle.OmegaArithmetic -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Omega.Iteration.consequence : Hstar.Observation.Completion.Reflection.Omega.Iteration.claim.True →
+  Hstar.Power.Omega.Reflection
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Omega.Iteration.consequence
+/--
+info: 'Hstar.Observation.Completion.Reflection.Omega.Iteration.consequence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Omega.Iteration.consequence
+
+/-! ## Hstar.Oracle.OmegaCertificate -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Omega.Certificate.source : ∀ {p : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Reflection.Omega.Certificate p →
+    ∀ {Γ : Hstar.Power.Ctx} {f : Hstar.Power.Source.Formula Γ} (d : Hstar.Power.Source.Proof [] f)
+      (ρ : Hstar.Power.Env Γ),
+      (Hstar.Power.Omega.Assignment (Hstar.Observation.Completion.Reflection.Omega.domain p) fun {s} => ρ) →
+        Hstar.Power.Omega.Holds (Hstar.Observation.Completion.Reflection.Omega.domain p) (fun {s} => ρ) f.encode
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Omega.Certificate.source
+/--
+info: 'Hstar.Observation.Completion.Reflection.Omega.Certificate.source' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Omega.Certificate.source
+/--
+info: Hstar.Observation.Completion.Reflection.Omega.exists_elementary : ∀ (x : Hstar.Observation.Completion),
+  ∃ p,
+    Hstar.Observation.Completion.Reflection.Omega.Certificate p ∧
+      Hstar.Observation.Completion.Reflection.Omega.inside p x ∧
+        Hstar.Observation.Completion.Reflection.Omega.Elementary
+          (Hstar.Observation.Completion.Reflection.Omega.inside p)
+          (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k))
+          (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.inr))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Omega.exists_elementary
+/--
+info: 'Hstar.Observation.Completion.Reflection.Omega.exists_elementary' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Omega.exists_elementary
+
+/-! ## Hstar.Oracle.OmegaIterationFact -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Omega.Iteration.claim_iff : Hstar.Observation.Completion.Reflection.Omega.Iteration.claim.True ↔
+  Hstar.Observation.Completion.Reflection.Omega.Iteration.Reflects
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Omega.Iteration.claim_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Omega.Iteration.claim_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Omega.Iteration.claim_iff
+/--
+info: Hstar.Observation.Completion.Reflection.Omega.Iteration.reflects : Hstar.Observation.Completion.Reflection.Omega.Iteration.Reflects
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Omega.Iteration.reflects
+/--
+info: 'Hstar.Observation.Completion.Reflection.Omega.Iteration.reflects' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Omega.Iteration.reflects
+
+/-! ## Hstar.Oracle.OmegaSentence -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Omega.claim_iff : Hstar.Observation.Completion.Reflection.Omega.claim.True ↔
+  Hstar.Observation.Completion.Reflection.Omega.Reflects
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Omega.claim_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Omega.claim_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Omega.claim_iff
+
+/-! ## Hstar.Oracle.OmegaTower -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Omega.Reflects.above : Hstar.Observation.Completion.Reflection.Omega.Reflects →
+  ∀ (b : ℕ → Hstar.Observation.Completion),
+    ∃ q,
+      Hstar.Observation.Completion.Reflection.Omega.Certificate q ∧
+        ∀ (i : ℕ),
+          Set.ofPred (Hstar.Observation.Completion.Reflection.Omega.domain (b i)) ⊂
+            Set.ofPred (Hstar.Observation.Completion.Reflection.Omega.domain q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Omega.Reflects.above
+/--
+info: 'Hstar.Observation.Completion.Reflection.Omega.Reflects.above' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Omega.Reflects.above
+
 /-! ## Hstar.Oracle.OpenBasis -/
 
 /--
@@ -24765,6 +24909,22 @@ info: 'Hstar.Observation.Completion.covariantSup_coanalytic' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.covariantSup_coanalytic
+
+/-! ## Hstar.Oracle.ProfileInjection -/
+
+/--
+info: Hstar.Observation.Completion.ProfileInjection.reflects : ∀ (x y : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.ProfileInjection.code).app x ≤
+      (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.ProfileInjection.code).app y ↔
+    x ≤ y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ProfileInjection.reflects
+/--
+info: 'Hstar.Observation.Completion.ProfileInjection.reflects' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ProfileInjection.reflects
 
 /-! ## Hstar.Oracle.ProjectionAlgebra -/
 
