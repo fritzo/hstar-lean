@@ -81,7 +81,9 @@ Beyond the paper, checked Lean 4 results are organized into seven areas
   ([semantic-induction.md](doc/semantic-induction.md),
   [structural-game.md](doc/structural-game.md)).
 - **Conditional reflection and induction** translate full second-order
-  arithmetic into [binary Horn rules](doc/binary-reflection.md).
+  arithmetic into [twenty Horn clauses on two unary predicates](doc/unary-reflection.md).
+  [Finite search](doc/unary-reflection.md#finite-experiments) compares
+  packed entailments, direct theoremhood and order lookups.
   [Compact totality](doc/compact-totality.md) expresses the induction
   principle by two equations. The [space comparison](doc/sequent-costs.md)
   counts shared application subterms.

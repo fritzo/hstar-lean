@@ -319,6 +319,7 @@ import Hstar.Oracle.SequentFrame
 import Hstar.Oracle.SequentInduction
 import Hstar.Oracle.SequentLanguage
 import Hstar.Oracle.SequentLogic
+import Hstar.Oracle.SequentOrder
 import Hstar.Oracle.SequentSpelling
 import Hstar.Oracle.SequentTerms
 import Hstar.Oracle.SequentTransfer
@@ -351,7 +352,13 @@ import Hstar.Oracle.TreePrograms
 import Hstar.Oracle.TreeRules
 import Hstar.Oracle.TupleTables
 import Hstar.Oracle.TypedRules
+import Hstar.Oracle.UnaryGrid
+import Hstar.Oracle.UnaryKnown
+import Hstar.Oracle.UnaryPair
+import Hstar.Oracle.UnaryProof
+import Hstar.Oracle.UnarySpecialize
 import Hstar.Oracle.UnaryTables
+import Hstar.Oracle.UnaryZeros
 import Hstar.Oracle.WellFounded
 import Hstar.Oracle.ZeroCut
 import Hstar.Oracle.ZeroFiber
@@ -18101,6 +18108,74 @@ info: 'Hstar.Observation.Completion.Reflection.Sequent.Core.universal' depends o
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Sequent.Core.universal
 
+/-! ## Hstar.Oracle.SequentOrder -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Sequent.Logic.down : ∀ {U : Type}
+  [inst : Hstar.Observation.Completion.Reflection.Sequent.Frame U]
+  {r :
+    Hstar.Observation.Completion.Reflection.Sequent.Cell U →
+      Hstar.Observation.Completion.Reflection.Sequent.Cell U → Prop},
+  Hstar.Observation.Completion.Reflection.Sequent.Logic r →
+    ∀ {j : U → U → U} {p : Hstar.Observation.Completion.Reflection.Sequent.Cell U} {x y z : U},
+      Hstar.Observation.Completion.Reflection.Sequent.Logic.Pointwise j →
+        j z x = x →
+          r p (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq x y) →
+            r p (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq (j z y) y)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Sequent.Logic.down
+/--
+info: 'Hstar.Observation.Completion.Reflection.Sequent.Logic.down' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Sequent.Logic.down
+/--
+info: @Hstar.Observation.Completion.Reflection.Sequent.Logic.up : ∀ {U : Type}
+  [inst : Hstar.Observation.Completion.Reflection.Sequent.Frame U]
+  {r :
+    Hstar.Observation.Completion.Reflection.Sequent.Cell U →
+      Hstar.Observation.Completion.Reflection.Sequent.Cell U → Prop},
+  Hstar.Observation.Completion.Reflection.Sequent.Logic r →
+    ∀ {j : U → U → U} {p : Hstar.Observation.Completion.Reflection.Sequent.Cell U} {x y z : U},
+      Hstar.Observation.Completion.Reflection.Sequent.Logic.Pointwise j →
+        (∀ (u v w : U), j (j u v) w = j u (j v w)) →
+          j x y = y →
+            r p (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq (j z x) x) →
+              r p (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq (j z y) y)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Sequent.Logic.up
+/--
+info: 'Hstar.Observation.Completion.Reflection.Sequent.Logic.up' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Sequent.Logic.up
+/--
+info: @Hstar.Observation.Completion.Reflection.Sequent.Logic.zero : ∀ {U : Type}
+  [inst : Hstar.Observation.Completion.Reflection.Sequent.Frame U]
+  {r :
+    Hstar.Observation.Completion.Reflection.Sequent.Cell U →
+      Hstar.Observation.Completion.Reflection.Sequent.Cell U → Prop},
+  Hstar.Observation.Completion.Reflection.Sequent.Logic r →
+    ∀ {j : U → U → U} {x z : U},
+      Hstar.Observation.Completion.Reflection.Sequent.Logic.Pointwise j →
+        ∀ (f bot : U),
+          (Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none f bot = bot →
+            j z bot = z →
+              j z ((Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none f x) =
+                  (Hstar.Observation.Completion.Reflection.Sequent.basis U).dot none f x →
+                r (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq x bot)
+                  (Hstar.Observation.Completion.Reflection.Sequent.Cell.eq z bot)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Sequent.Logic.zero
+/--
+info: 'Hstar.Observation.Completion.Reflection.Sequent.Logic.zero' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Sequent.Logic.zero
+
 /-! ## Hstar.Oracle.SequentSpelling -/
 
 /--
@@ -20169,6 +20244,359 @@ info: 'Hstar.Observation.Completion.PredicateSpace.dual_closed' depends on axiom
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.PredicateSpace.dual_closed
 
+/-! ## Hstar.Oracle.UnaryGrid -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.Unary.Grid.unpack : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  {put :
+    Hstar.Observation.Completion.Reflection.Finite.Program a →
+      Hstar.Observation.Completion.Reflection.Finite.Program a →
+        Hstar.Observation.Completion.Reflection.Finite.Program a},
+  Hstar.Observation.Completion.Reflection.Board.Unary.Faithful put →
+    ∀ {z : Hstar.Observation.Completion.Reflection.Finite.Program a},
+      Hstar.Observation.Completion.Reflection.Board.Unary.Grid put z →
+        Hstar.Observation.Completion.Reflection.Board.Unary.Image put
+          Hstar.Observation.Completion.Reflection.Board.Align z
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Unary.Grid.unpack
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Unary.Grid.unpack' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Unary.Grid.unpack
+/--
+info: Hstar.Observation.Completion.Reflection.Board.Unary.faithful : ∀
+  (a : Hstar.Observation.Completion.Reflection.Finite.Alphabet),
+  Hstar.Observation.Completion.Reflection.Board.Unary.Faithful Hstar.Observation.Completion.Reflection.Board.tuple
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Unary.faithful
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Unary.faithful' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Unary.faithful
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.Unary.grid_iff : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  {put :
+    Hstar.Observation.Completion.Reflection.Finite.Program a →
+      Hstar.Observation.Completion.Reflection.Finite.Program a →
+        Hstar.Observation.Completion.Reflection.Finite.Program a},
+  Hstar.Observation.Completion.Reflection.Board.Unary.Faithful put →
+    ∀ (x y : Hstar.Observation.Completion.Reflection.Finite.Program a),
+      Hstar.Observation.Completion.Reflection.Board.Unary.Grid put (put x y) ↔
+        Hstar.Observation.Completion.Reflection.Board.Align x y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Unary.grid_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Unary.grid_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Unary.grid_iff
+
+/-! ## Hstar.Oracle.UnaryKnown -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.Unary.Known.readback : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  {put :
+    Hstar.Observation.Completion.Reflection.Finite.Program a →
+      Hstar.Observation.Completion.Reflection.Finite.Program a →
+        Hstar.Observation.Completion.Reflection.Finite.Program a},
+  Hstar.Observation.Completion.Reflection.Board.Unary.Faithful put →
+    a.Valid →
+      ∀ {x : Hstar.Observation.Completion.Reflection.Finite.Program a},
+        Hstar.Observation.Completion.Reflection.Board.Unary.Known put x →
+          Hstar.Observation.Completion.Reflection.Board.Infer
+            (Hstar.Observation.Completion.Reflection.Board.send
+                (Hstar.Observation.Completion.Reflection.Sequent.trivialQ
+                  (Hstar.Observation.Completion.Reflection.Finite.Program a))).key
+            x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Unary.Known.readback
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Unary.Known.readback' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Unary.Known.readback
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.Unary.known_iff : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  {put :
+    Hstar.Observation.Completion.Reflection.Finite.Program a →
+      Hstar.Observation.Completion.Reflection.Finite.Program a →
+        Hstar.Observation.Completion.Reflection.Finite.Program a},
+  Hstar.Observation.Completion.Reflection.Board.Unary.Faithful put →
+    a.Valid →
+      ∀ (x : Hstar.Observation.Completion.Reflection.Finite.Program a),
+        Hstar.Observation.Completion.Reflection.Board.Unary.Known put x ↔
+          Hstar.Observation.Completion.Reflection.Board.Unary.Judgment put
+            (put
+              (Hstar.Observation.Completion.Reflection.Board.send
+                  (Hstar.Observation.Completion.Reflection.Sequent.trivialQ
+                    (Hstar.Observation.Completion.Reflection.Finite.Program a))).key
+              x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Unary.known_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Unary.known_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Unary.known_iff
+/--
+info: Hstar.Observation.Completion.Reflection.Board.Unary.ordered_pair : Hstar.Observation.Completion.Reflection.Board.Unary.Faithful
+  Hstar.Observation.Completion.Reflection.Board.Unary.pairKey
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Unary.ordered_pair
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Unary.ordered_pair' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Unary.ordered_pair
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.Unary.paired_zeros : ∀ {f g : Hstar.Term},
+  Hstar.Observation.Completion.Reflection.Finite.Below Hstar.Observation.Completion.Reflection.Board.Unary.ordered g
+      (Hstar.Term.div.comp f) →
+    Hstar.Observation.Completion.Reflection.Board.Unary.Judgment
+      Hstar.Observation.Completion.Reflection.Board.Unary.pairKey
+      (Hstar.Observation.Completion.Reflection.Board.Unary.pairKey
+        (Hstar.Observation.Completion.Reflection.Board.address
+          Hstar.Observation.Completion.Reflection.Board.Unary.ordered
+          (Hstar.Observation.Completion.Reflection.Finite.zeroTest f))
+        (Hstar.Observation.Completion.Reflection.Board.address
+          Hstar.Observation.Completion.Reflection.Board.Unary.ordered
+          (Hstar.Observation.Completion.Reflection.Finite.zeroTest g)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Unary.paired_zeros
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Unary.paired_zeros' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Unary.paired_zeros
+
+/-! ## Hstar.Oracle.UnaryPair -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Board.Unary.pair_faithful : ∀
+  (a : Hstar.Observation.Completion.Reflection.Finite.Alphabet),
+  Hstar.Observation.Completion.Reflection.Board.Unary.Faithful
+    Hstar.Observation.Completion.Reflection.Board.Unary.pairKey
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Unary.pair_faithful
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Unary.pair_faithful' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Unary.pair_faithful
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.Unary.paired_full : ∀ {Γ : Hstar.Power.Ctx} {p : Hstar.Power.Pred Γ}
+  (d : Hstar.Power.Deriv Hstar.Power.Scope.full p),
+  Hstar.Observation.Completion.Reflection.Board.Unary.Judgment
+    Hstar.Observation.Completion.Reflection.Board.Unary.pairKey
+    (Hstar.Observation.Completion.Reflection.Board.Unary.pairKey
+      (Hstar.Observation.Completion.Reflection.Board.send
+          (Hstar.Observation.Completion.Reflection.Sequent.context
+            (Hstar.Observation.Completion.Reflection.Finite.guardCell
+              Hstar.Observation.Completion.Reflection.Board.Unary.selected)
+            Γ)).key
+      (Hstar.Observation.Completion.Reflection.Board.send
+          (Hstar.Observation.Completion.Reflection.Finite.output
+            Hstar.Observation.Completion.Reflection.Board.Unary.selected p)).key)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Unary.paired_full
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Unary.paired_full' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Unary.paired_full
+/--
+info: Hstar.Observation.Completion.Reflection.Board.Unary.paired_iff : ∀
+  (x y :
+    Hstar.Observation.Completion.Reflection.Finite.Program
+      Hstar.Observation.Completion.Reflection.Board.Unary.selected),
+  Hstar.Observation.Completion.Reflection.Board.Unary.Judgment
+      Hstar.Observation.Completion.Reflection.Board.Unary.pairKey
+      (Hstar.Observation.Completion.Reflection.Board.Unary.pairKey x y) ↔
+    Hstar.Observation.Completion.Reflection.Board.Infer x y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Unary.paired_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Unary.paired_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Unary.paired_iff
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.Unary.paired_valid : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet},
+  a.Valid → (Hstar.Observation.Completion.Reflection.Board.Unary.paired a).Valid
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Unary.paired_valid
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Unary.paired_valid' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Unary.paired_valid
+
+/-! ## Hstar.Oracle.UnaryProof -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.Unary.Judgment.unpack : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  {put :
+    Hstar.Observation.Completion.Reflection.Finite.Program a →
+      Hstar.Observation.Completion.Reflection.Finite.Program a →
+        Hstar.Observation.Completion.Reflection.Finite.Program a},
+  Hstar.Observation.Completion.Reflection.Board.Unary.Faithful put →
+    ∀ {z : Hstar.Observation.Completion.Reflection.Finite.Program a},
+      Hstar.Observation.Completion.Reflection.Board.Unary.Judgment put z →
+        Hstar.Observation.Completion.Reflection.Board.Unary.Image put
+          Hstar.Observation.Completion.Reflection.Board.Table.Proof z
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Unary.Judgment.unpack
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Unary.Judgment.unpack' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Unary.Judgment.unpack
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.Unary.consistent : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  {put :
+    Hstar.Observation.Completion.Reflection.Finite.Program a →
+      Hstar.Observation.Completion.Reflection.Finite.Program a →
+        Hstar.Observation.Completion.Reflection.Finite.Program a},
+  Hstar.Observation.Completion.Reflection.Board.Unary.Faithful put →
+    a.Valid →
+      ¬Hstar.Observation.Completion.Reflection.Board.Unary.Judgment put
+          (put
+            (Hstar.Observation.Completion.Reflection.Board.send
+                (Hstar.Observation.Completion.Reflection.Sequent.trivialQ
+                  (Hstar.Observation.Completion.Reflection.Finite.Program a))).key
+            (Hstar.Observation.Completion.Reflection.Board.send
+                (Hstar.Observation.Completion.Reflection.Sequent.absurdQ
+                  (Hstar.Observation.Completion.Reflection.Finite.Program a))).key)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Unary.consistent
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Unary.consistent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Unary.consistent
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.Unary.fact_iff : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  {put :
+    Hstar.Observation.Completion.Reflection.Finite.Program a →
+      Hstar.Observation.Completion.Reflection.Finite.Program a →
+        Hstar.Observation.Completion.Reflection.Finite.Program a},
+  Hstar.Observation.Completion.Reflection.Board.Unary.Faithful put →
+    a.Valid →
+      ∀ (x y : Hstar.Observation.Completion.Reflection.Finite.Program a),
+        Hstar.Observation.Completion.Reflection.Board.Unary.Judgment put (put x y) ↔
+          Hstar.Observation.Completion.Reflection.Board.Infer x y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Unary.fact_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Unary.fact_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Unary.fact_iff
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.Unary.unary_full : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet},
+  a.Valid →
+    ∀ {Γ : Hstar.Power.Ctx} {p : Hstar.Power.Pred Γ} (d : Hstar.Power.Deriv Hstar.Power.Scope.full p),
+      Hstar.Observation.Completion.Reflection.Board.Unary.Judgment Hstar.Observation.Completion.Reflection.Board.tuple
+        (Hstar.Observation.Completion.Reflection.Board.tuple
+          (Hstar.Observation.Completion.Reflection.Board.send
+              (Hstar.Observation.Completion.Reflection.Sequent.context
+                (Hstar.Observation.Completion.Reflection.Finite.guardCell a) Γ)).key
+          (Hstar.Observation.Completion.Reflection.Board.send
+              (Hstar.Observation.Completion.Reflection.Finite.output a p)).key)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Unary.unary_full
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Unary.unary_full' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Unary.unary_full
+
+/-! ## Hstar.Oracle.UnarySpecialize -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.Unary.specialize : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  {put :
+    Hstar.Observation.Completion.Reflection.Finite.Program a →
+      Hstar.Observation.Completion.Reflection.Finite.Program a →
+        Hstar.Observation.Completion.Reflection.Finite.Program a},
+  Hstar.Observation.Completion.Reflection.Board.Unary.Faithful put →
+    a.Valid →
+      ∀ (n : ℕ) (x : Hstar.Observation.Completion.Reflection.Finite.Program a),
+        Hstar.Observation.Completion.Reflection.Board.Unary.Known put
+          (Hstar.Observation.Completion.Reflection.Board.Unary.instanceKey a n x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Unary.specialize
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Unary.specialize' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Unary.specialize
+/--
+info: Hstar.Observation.Completion.Reflection.Board.Unary.unpaired : ∀ (n : ℕ)
+  (x :
+    Hstar.Observation.Completion.Reflection.Finite.Program Hstar.Observation.Completion.Reflection.Board.Unary.ordered),
+  Hstar.Observation.Completion.Reflection.Board.Unary.Known Hstar.Observation.Completion.Reflection.Board.Unary.pairKey
+    (Hstar.Observation.Completion.Reflection.Board.Unary.instanceKey
+      Hstar.Observation.Completion.Reflection.Board.Unary.ordered n x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Unary.unpaired
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Unary.unpaired' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Unary.unpaired
+
 /-! ## Hstar.Oracle.UnaryTables -/
 
 /--
@@ -20211,6 +20639,60 @@ info: 'Hstar.Observation.Completion.Reflection.unary_tables' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.unary_tables
+
+/-! ## Hstar.Oracle.UnaryZeros -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Board.Unary.ordered_valid : Hstar.Observation.Completion.Reflection.Board.Unary.ordered.Valid
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Unary.ordered_valid
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Unary.ordered_valid' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Unary.ordered_valid
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.Unary.zero_proof : ∀ {f g : Hstar.Term},
+  Hstar.Observation.Completion.Reflection.Finite.Below Hstar.Observation.Completion.Reflection.Board.Unary.ordered g
+      (Hstar.Term.div.comp f) →
+    Hstar.Observation.Completion.Reflection.Finite.Proves Hstar.Observation.Completion.Reflection.Board.Unary.ordered
+      (Hstar.Observation.Completion.Reflection.Spelling.Raw.cell
+        Hstar.Observation.Completion.Reflection.Board.Unary.ordered
+        (Hstar.Observation.Completion.Reflection.Finite.zeroTest f))
+      (Hstar.Observation.Completion.Reflection.Spelling.Raw.cell
+        Hstar.Observation.Completion.Reflection.Board.Unary.ordered
+        (Hstar.Observation.Completion.Reflection.Finite.zeroTest g))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Unary.zero_proof
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Unary.zero_proof' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Unary.zero_proof
+/--
+info: @Hstar.Observation.Completion.Reflection.Board.Unary.zeros : ∀ {f g : Hstar.Term},
+  Hstar.Observation.Completion.Reflection.Finite.Below Hstar.Observation.Completion.Reflection.Board.Unary.ordered g
+      (Hstar.Term.div.comp f) →
+    Hstar.Observation.Completion.Reflection.Board.Unary.Judgment Hstar.Observation.Completion.Reflection.Board.tuple
+      (Hstar.Observation.Completion.Reflection.Board.tuple
+        (Hstar.Observation.Completion.Reflection.Board.address
+          Hstar.Observation.Completion.Reflection.Board.Unary.ordered
+          (Hstar.Observation.Completion.Reflection.Finite.zeroTest f))
+        (Hstar.Observation.Completion.Reflection.Board.address
+          Hstar.Observation.Completion.Reflection.Board.Unary.ordered
+          (Hstar.Observation.Completion.Reflection.Finite.zeroTest g)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Board.Unary.zeros
+/--
+info: 'Hstar.Observation.Completion.Reflection.Board.Unary.zeros' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Board.Unary.zeros
 
 /-! ## Hstar.Oracle.WellFounded -/
 

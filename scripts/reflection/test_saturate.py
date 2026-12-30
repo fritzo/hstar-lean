@@ -9,6 +9,9 @@ import unittest
 
 import align
 import bench
+import unary
+import known
+import order_queries
 import calculus as c
 from saturate import Graph, Run, Packed
 import workloads as w
@@ -52,6 +55,67 @@ class Saturation(unittest.TestCase):
             self.assertEqual(n, len(set(row[0] for row in rules)))
         self.assertEqual(len(c.equations(False)), 18)
         self.assertEqual(len(c.equations()), 31)
+
+    def test_unary(self):
+        for put in (unary.curried, c.push):
+            rules = list(unary.unary(put))
+            self.assertEqual(20, len(rules))
+            direct = list(known.direct(put))
+            self.assertEqual(6, len(direct))
+            for _, *atoms in rules + direct:
+                for atom in atoms:
+                    self.assertIn(atom[0], ("grid", "judgment", "known"))
+                    self.assertEqual(2, len(atom))
+            graph = bench.fill(
+                bench.ordered(unary.probe_terms(put)), 2048, unary.equations(put, True)
+            )
+            results = known.measure(graph, put)["goals"]["collection"]
+            self.assertGreater(results["judgments"], 0)
+            self.assertEqual(results["known"], results["judgments"])
+            graph = bench.fill(
+                bench.ordered(known.unpaired(put)), 2048, unary.equations(put, True)
+            )
+            results = known.measure(graph, put)["goals"]["collection"]
+            self.assertEqual(0, results["packed"])
+            self.assertGreater(results["known"], 0)
+
+    def test_fixed_rank(self):
+        put = unary.curried
+        graph = bench.fill(
+            bench.ordered(known.bare(put)), 2048, unary.equations(put, True)
+        )
+        before = known.measure(graph, put)["goals"]["collection"]
+        after = known.measure(graph, put, True)["goals"]["collection"]
+        self.assertEqual(before["known"], 0)
+        self.assertGreater(after["known"], 0)
+        self.assertEqual(after["known"], after["present"])
+        self.assertEqual(after["packed"], 0)
+
+    def test_unpacked_queries(self):
+        graph = bench.fill(
+            bench.ordered(order_queries.roots(False)),
+            512,
+            unary.equations(unary.curried, True),
+        )
+        m = order_queries.measure(graph)
+        self.assertEqual(m["packed"], 0)
+        self.assertGreater(m["certified"], 0)
+        self.assertLessEqual(m["certified"], m["distinct"])
+
+    def test_unary_order(self):
+        for put in (unary.curried, c.push):
+            f = c.atoms["scan"]
+            g = c.dot(c.atoms["div"], f)
+            term = put(c.entry(c.zero(f)), c.entry(c.zero(g)))
+            graph = Graph([term, c.join(g, g)], unary.equations(put, True))
+            self.assertIn(
+                (graph.resolve(term),),
+                unary.Search(graph, put, True).db["judgment"].all,
+            )
+            self.assertNotIn(
+                (graph.resolve(term),),
+                unary.Search(graph, put, False).db["judgment"].all,
+            )
 
     def test_alignment(self):
         rules = list(align.twenty())

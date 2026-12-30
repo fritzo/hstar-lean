@@ -1,21 +1,23 @@
 # From ranked proofs to rules on programs
 
-The [binary presentation](binary-reflection.md) now gives two candidates
-for a saturation comparison. Both translate every derivation in the
-reference system for full second-order arithmetic, including open
-formulas. The first uses 27 positive Horn clauses and the second uses
-31 with [rank-zero shortcuts](compact-totality.md). They share the
-[program equations](finite-sequents.md#equation-budget). The open
-question is how many proofs survive at a fixed enumeration budget.
+The [unary presentation](unary-reflection.md) translates full
+second-order arithmetic with twenty Horn clauses, two unary relations
+and ordinary program application. It requires no new binary symbols.
+The strongest current search results come from skipping packed proof
+keys when order or direct theoremhood suffices. The optional unary
+predicate `Known` stores a theorem on its own key. In a structured
+65,536-class run a single derived order clause raised the number of
+distinct arithmetic and finite-set conclusions from 29 to 77 of 77.
 
-The first candidate has a checked round trip with the sixteen sequent
-rules (`Board.exact_iff`). The second recovers the first induction fact
-by two cuts and directly imports two forms of program order. The
-theorems `Board.fast_full` and `Board.fast_sound` check the translation
-and the model separately. The same [executable compiler](finite-sequents.md)
-supplies the endpoints for both. `Spelling.meaning` checks their formula
-interpretation under matching assignments. Names are relative to
-`Hstar.Observation.Completion.Reflection`.
+The [binary presentation](binary-reflection.md) serves as a reference
+calculus. Its eleven clauses for ranks reduce to
+[four alignment clauses](twenty-clauses.md), and
+[one fixed conclusion](existence-facts.md) expresses comprehension.
+The unary rules recover the same unbounded entailments. The
+[conversion audit](conversion-audit.md) separates fresh-variable
+equational reasoning from ground saturation. The
+[executable compiler](finite-sequents.md) supplies the endpoints.
+Names below are relative to `Hstar.Observation.Completion.Reflection`.
 
 ## The algebra to keep
 
@@ -65,24 +67,21 @@ rank alignment, totality and one use of comprehension.
 A possible later restriction would supply existence
 only for least solutions of comparisons between two graph programs.
 
-## How to compare candidates
+## Next comparisons
 
-A useful test would compare the same conclusions in saturated databases
-with and without each family of derived rules. Hold the input basis,
-weights and enumeration budget fixed within a comparison. Report numbers
-of distinct intended conclusions, next the number of additional
-equivalence classes occupied by their supporting programs, and separately
-the work to reach saturation. Repeat with independently chosen weights.
-Distinguish exact syntax sharing from equivalence after rewriting, and
-count one conclusion only once even if many certificates prove it.
+Measure how far unary theoremhood and order suffice on independent
+program distributions. The [first experiments](unary-reflection.md#finite-experiments)
+supply terms for known workloads and withhold proof edges. The
+[reference comparison](reflection-search.md) shows that literal tree
+size alone rarely exposes the needed keys. Vary enumeration weights,
+hold them fixed across rule variants and measure shared conclusions,
+intermediate terms and work to saturation. In particular, include
+longer chains where the middle judgment is useful in several proofs.
 
-The membership example supplies a small control. The duplicate-insertion
-input terms together cost 49 distinct application subterms, while the
-compiled exclusion costs 272. A direct insertion law could be worth
-keeping even if the general exclusion mechanism remains indispensable
-for other goals. This is a hypothesis about search. The measurements
-above do not estimate the fraction of proofs that survive a fixed
-equivalence-class budget.
+The [single complement equation](complement-masks.md) and
+[sharp agreement rank](agreement-rank.md) reduce separate costs.
+It remains open how often ordinary proofs need the rank-general
+existence clause once the common cases are specialized.
 
 ## Checked reductions
 
