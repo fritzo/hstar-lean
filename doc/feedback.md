@@ -83,3 +83,41 @@ This is unbounded finite derivability. A bounded search also needs
 each intermediate application to be available. Neither the example
 nor the consistency theorem measures how often the rules fire or
 how many genuinely new equations they discover.
+
+## What can be removed?
+
+All three imports can be deleted without changing the set of
+provable equations or unary facts. This is a statement about
+finite proofs of arbitrary length, in both directions.
+[only_exports](../Hstar/Oracle/FeedbackReduction.lean) assumes the
+following program equations in the initial congruence. Write
+`CI x f = f x` for evaluation with `CI = C I`, `C f x y = f y x`
+for argument exchange, and `I x = x` for identity.
+
+```text
+CI x ∘ C f      = f x
+CI x ∘ CI       = x
+x ⊔ BOT         = x
+(x ⊔ y) ∘ z     = (x ∘ z) ⊔ (y ∘ z)
+DIV ∘ BOT       = BOT
+```
+
+[erase](../Hstar/Oracle/FeedbackReduction.lean) adds exactly these
+laws to any background and checks that they are sound. The first
+two allow reading back from the guard. A data input supplies an
+evaluation parameter shared by both functions. Applying the guard
+equation there gives equality of their results. The last three
+let equality substitution carry a comparison into the assumption
+that the input is a zero. The join distributes in function position
+only.
+
+The main issue is how to remove steps that later proofs use.
+[Respects.has](../Hstar/Oracle/FeedbackMap.lean) transports proofs
+to another quotient when all recorded equations and facts follow
+there. The proof maps the actual unary keys through the change of
+congruence. [Reach.combine](../Hstar/Oracle/FeedbackSimulation.lean)
+replays two histories in a common extension. Finally
+[Implements.replay](../Hstar/Oracle/FeedbackReplay.lean) lifts a
+replacement for one step to an entire history, even if the replacement
+itself triggers further merges. It does not use a semantic completeness
+assumption.
