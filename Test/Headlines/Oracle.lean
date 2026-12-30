@@ -165,6 +165,10 @@ import Hstar.Oracle.PrincipalFolds
 import Hstar.Oracle.PrincipalSystemF
 import Hstar.Oracle.PrincipalTypes
 import Hstar.Oracle.Profile
+import Hstar.Oracle.ProjectionAlgebra
+import Hstar.Oracle.ProjectionClosure
+import Hstar.Oracle.ProjectionJoin
+import Hstar.Oracle.ProjectionRules
 import Hstar.Oracle.ProjectiveStreams
 import Hstar.Oracle.QLess
 import Hstar.Oracle.QLessArithmetic
@@ -216,6 +220,7 @@ import Hstar.Oracle.ScottCode
 import Hstar.Oracle.ScottEnum
 import Hstar.Oracle.ScottFold
 import Hstar.Oracle.ScottGame
+import Hstar.Oracle.ScottProjection
 import Hstar.Oracle.ScottRules
 import Hstar.Oracle.ScottSyntax
 import Hstar.Oracle.SelectableTrees
@@ -9804,6 +9809,185 @@ info: 'Hstar.Observation.Completion.covariantSup_coanalytic' depends on axioms: 
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.covariantSup_coanalytic
 
+/-! ## Hstar.Oracle.ProjectionAlgebra -/
+
+/--
+info: @Hstar.Observation.Completion.Projection.Total.rotate : ∀ {P Q : Hstar.Observation.Completion.Projection}
+  {f g : Hstar.Observation.Completion},
+  Q.Total (P.through g f) → (P.norm Q f).app (Hstar.Observation.Completion.embed ⊥) = P.base → P.Total (Q.through f g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Total.rotate
+/--
+info: 'Hstar.Observation.Completion.Projection.Total.rotate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Total.rotate
+/--
+info: @Hstar.Observation.Completion.Projection.Total.simulate : ∀ {P Q : Hstar.Observation.Completion.Projection}
+  {f g : Hstar.Observation.Completion},
+  Q.Total g →
+    ∀ {r l : Hstar.Observation.Completion},
+      Q.norm P (P.through r f) ≤ Q.norm P (Q.through g r) →
+        P.pr ≤ P.norm P (Q.through l r) → (P.norm Q l).app (Hstar.Observation.Completion.embed ⊥) = P.base → P.Total f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Total.simulate
+/--
+info: 'Hstar.Observation.Completion.Projection.Total.simulate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Total.simulate
+/--
+info: Hstar.Observation.Completion.Projection.norm_through : ∀ (P Q R : Hstar.Observation.Completion.Projection)
+  (f g : Hstar.Observation.Completion), P.norm R (Q.through f g) = (P.norm Q f).comp (Q.norm R g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.norm_through
+/--
+info: 'Hstar.Observation.Completion.Projection.norm_through' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.norm_through
+/--
+info: Hstar.Observation.Completion.Projection.total_square : ∀ (P : Hstar.Observation.Completion.Projection)
+  (f : Hstar.Observation.Completion), P.Total (P.through f f) ↔ P.Total f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.total_square
+/--
+info: 'Hstar.Observation.Completion.Projection.total_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.total_square
+
+/-! ## Hstar.Oracle.ProjectionClosure -/
+
+/--
+info: Hstar.Observation.Completion.Projection.paths_least : ∀ (P : Hstar.Observation.Completion.Projection)
+  {f x y : Hstar.Observation.Completion},
+  P.pr.app x ≤ P.pr.app y → (P.norm P f).app y ≤ P.pr.app y → (P.norm P (P.paths f)).app x ≤ P.pr.app y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.paths_least
+/--
+info: 'Hstar.Observation.Completion.Projection.paths_least' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.paths_least
+/--
+info: Hstar.Observation.Completion.Projection.paths_projection : ∀ (P : Hstar.Observation.Completion.Projection)
+  (f x : Hstar.Observation.Completion),
+  (P.norm P (P.paths f)).app ((P.norm P (P.paths f)).app x) = (P.norm P (P.paths f)).app x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.paths_projection
+/--
+info: 'Hstar.Observation.Completion.Projection.paths_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.paths_projection
+/--
+info: Hstar.Observation.Completion.Projection.total_positive : ∀ (P : Hstar.Observation.Completion.Projection)
+  (f : Hstar.Observation.Completion), P.Total (P.positive f) ↔ P.Total f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.total_positive
+/--
+info: 'Hstar.Observation.Completion.Projection.total_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.total_positive
+
+/-! ## Hstar.Oracle.ProjectionJoin -/
+
+/--
+info: Hstar.Observation.Completion.Projection.closure_compatible : ∀ (a : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.Projection.ofClosure a).JoinCompatible
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.closure_compatible
+/--
+info: 'Hstar.Observation.Completion.Projection.closure_compatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.closure_compatible
+/--
+info: Hstar.Observation.Completion.Projection.commuting_counterexample : ∃ P,
+  (∀ (x : Hstar.Observation.Completion),
+      P.pr.app x = Hstar.Observation.Completion.embed ⊥ ∨ P.pr.app x = Hstar.Observation.Completion.embed TOP) ∧
+    ¬P.JoinCompatible ∧
+      ∃ f g,
+        P.Total f ∧
+          P.Total g ∧ P.norm P f = P.norm P g ∧ P.norm P (P.through g f) = P.norm P (P.through f g) ∧ ¬P.Total (f ⊔ g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.commuting_counterexample
+/--
+info: 'Hstar.Observation.Completion.Projection.commuting_counterexample' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.commuting_counterexample
+/--
+info: Hstar.Observation.Completion.Projection.compatible_iff : ∀ (P : Hstar.Observation.Completion.Projection),
+  P.JoinCompatible ↔
+    ∀ (x y a b : Hstar.Observation.Completion),
+      P.pr.app x = P.pr.app a → P.pr.app y = P.pr.app b → P.pr.app (x ⊔ y) = P.pr.app (a ⊔ b)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.compatible_iff
+/--
+info: 'Hstar.Observation.Completion.Projection.compatible_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.compatible_iff
+
+/-! ## Hstar.Oracle.ProjectionRules -/
+
+/--
+info: @Hstar.Observation.Completion.Projection.Generates.fire : ∀ {P Q : Hstar.Observation.Completion.Projection}
+  {a b l p : Hstar.Observation.Completion},
+  P.Generates Q a b p → P.pr ≤ P.norm P (Q.through l b) → P.Generates Q a b ((P.norm P (Q.through l a)).app p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Generates.fire
+/--
+info: 'Hstar.Observation.Completion.Projection.Generates.fire' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Generates.fire
+/--
+info: @Hstar.Observation.Completion.Projection.Generates.of_strategy : ∀ {P Q : Hstar.Observation.Completion.Projection}
+  {a b l : Hstar.Observation.Completion},
+  P.Total (Q.through l a) → P.pr ≤ P.norm P (Q.through l b) → P.Generates Q a b (Hstar.Observation.Completion.embed ⊥)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.Generates.of_strategy
+/--
+info: 'Hstar.Observation.Completion.Projection.Generates.of_strategy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.Generates.of_strategy
+/--
+info: Hstar.Observation.Completion.Projection.generates_iff : ∀ (P Q : Hstar.Observation.Completion.Projection)
+  (a b p : Hstar.Observation.Completion),
+  P.Generates Q a b p ↔
+    Hstar.Observation.Completion.Reflection.NoRoot
+      (Hstar.Observation.Completion.Reflection.counterexample (Q.norm P b) (Q.norm P a) P.pr
+        ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app (P.pr.app p)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Projection.generates_iff
+/--
+info: 'Hstar.Observation.Completion.Projection.generates_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Projection.generates_iff
+
 /-! ## Hstar.Oracle.ProjectiveStreams -/
 
 /--
@@ -12852,6 +13036,42 @@ info: 'Hstar.Observation.Completion.Structural.testwin_universal' depends on axi
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Structural.testwin_universal
+
+/-! ## Hstar.Oracle.ScottProjection -/
+
+/--
+info: Hstar.Observation.Completion.Kernel.scott_compatible : Hstar.Observation.Completion.Kernel.scott.JoinCompatible
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.scott_compatible
+/--
+info: 'Hstar.Observation.Completion.Kernel.scott_compatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.scott_compatible
+/--
+info: Hstar.Observation.Completion.Kernel.scott_generates : ∀ (f g p : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Kernel.scott.Generates Hstar.Observation.Completion.Kernel.scott f g p ↔
+    Hstar.Observation.Completion.Kernel.Generates f g p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.scott_generates
+/--
+info: 'Hstar.Observation.Completion.Kernel.scott_generates' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.scott_generates
+/--
+info: Hstar.Observation.Completion.Kernel.scott_total : ∀ (f : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Kernel.scott.Total f ↔ Hstar.Observation.Completion.Kernel.Total f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Kernel.scott_total
+/--
+info: 'Hstar.Observation.Completion.Kernel.scott_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Kernel.scott_total
 
 /-! ## Hstar.Oracle.ScottRules -/
 

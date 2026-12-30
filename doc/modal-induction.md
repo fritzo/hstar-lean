@@ -6,6 +6,10 @@ a union under quasi-commutation and for a relation whose nonempty paths
 are covered by two terminating relations. All results below are Lean
 theorems in `Hstar.Observation.Completion.Kernel`.
 
+[Induction at an arbitrary projection](projection-algebra.md) generalizes
+the path and composition laws to all idempotents and explains which
+join arguments need more structure.
+
 ## Where the graph algebra lives
 
 Normalization makes graph inclusion equivalent to program comparison.
