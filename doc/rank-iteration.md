@@ -6,6 +6,9 @@ equations and target keys stay the same. The rank table disappears.
 A program computes the conjunction for the two requested ranks, and
 the existing data guard validates the ranks.
 
+The [two literal lists](iterator-clauses.md) include the equations and
+the clauses. Their derivability relation is defined directly on terms.
+
 [RankFold.polynomial](../Hstar/Oracle/RankFoldPresentation.lean) checks
 the twelve-equation presentation for every based, recursive finite
 polynomial shape with its canonical constructors. `RankFold.general`

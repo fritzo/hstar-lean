@@ -1,6 +1,6 @@
 # From ranked proofs to rules on programs
 
-The [iterator presentation](rank-iteration.md) translates proofs of
+The [iterator presentation](iterator-clauses.md) translates proofs of
 [full second-order arithmetic](source-arithmetic.md) using thirteen
 positive Horn clauses, one unary predicate and ordinary program
 equations. [Seventeen clauses](ground-clauses.md) use two unary
