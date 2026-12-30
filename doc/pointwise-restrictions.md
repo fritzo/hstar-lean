@@ -37,6 +37,8 @@ implication is a genuine condition. It makes `P` idempotent, and
 agreement after projection persists under postcomposition by any
 program. [Samples.Restriction](../Hstar/Oracle/SamplingProjection.lean)
 checks these properties in the completion.
+A [pair of program equations](substitution-guards.md) now tests this
+property exactly for restrictions supported on selectable data.
 
 ## A small collection of certificates
 

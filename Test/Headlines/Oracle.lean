@@ -361,8 +361,12 @@ import Hstar.Oracle.RuleInduction
 import Hstar.Oracle.RuleProjection
 import Hstar.Oracle.RuleStrategy
 import Hstar.Oracle.Sampling
+import Hstar.Oracle.SamplingCertificate
 import Hstar.Oracle.SamplingMask
+import Hstar.Oracle.SamplingPacking
 import Hstar.Oracle.SamplingProjection
+import Hstar.Oracle.SamplingSeparation
+import Hstar.Oracle.SamplingSubstitution
 import Hstar.Oracle.Saturation
 import Hstar.Oracle.ScottCases
 import Hstar.Oracle.ScottCode
@@ -19855,6 +19859,51 @@ info: 'Hstar.Observation.Completion.Samples.Exact.compare' depends on axioms: [p
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Samples.Exact.compare
 
+/-! ## Hstar.Oracle.SamplingCertificate -/
+
+/--
+info: @Hstar.Observation.Completion.Samples.certificate : ∀ {D : Hstar.Observation.Completion → Prop}
+  {r u : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Generation.Selectable D →
+    Hstar.Observation.Completion.Guards D u →
+      (∀ (x : Hstar.Observation.Completion), D x → Hstar.Observation.Completion.Samples.Domain u x) →
+        (r.comp u = r ∧
+            (Hstar.Observation.Completion.Orbit.shift r).comp (Hstar.Observation.Completion.Samples.contexts r) =
+              Hstar.Observation.Completion.Samples.contexts r ↔
+          Hstar.Observation.Completion.Samples.Supported D r ∧ Hstar.Observation.Completion.Samples.Restriction r)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.certificate
+/--
+info: 'Hstar.Observation.Completion.Samples.certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.certificate
+/--
+info: @Hstar.Observation.Completion.Samples.onData : ∀ {α : Type} (a : Hstar.Observation.Completion.DataPrograms α)
+  (t : Hstar.Observation.Completion.DataTerms),
+  t.Spells a →
+    ∀ (f : Hstar.Term),
+      have u :=
+        (Hstar.Observation.Completion.DataTerms.shift t.test).comp
+          (Hstar.Observation.Completion.Generation.selectorTerm.app t.enum);
+      Hstar.Observation.Completion.DataTerms.value (f.comp u) = Hstar.Observation.Completion.DataTerms.value f ∧
+          Hstar.Observation.Completion.DataTerms.value
+              ((Hstar.Observation.Completion.DataTerms.shift f).comp
+                (Hstar.Observation.Completion.Samples.allContexts f)) =
+            Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Samples.allContexts f) ↔
+        Hstar.Observation.Completion.Samples.Supported (Set.range a.point)
+            (Hstar.Observation.Completion.DataTerms.value f) ∧
+          Hstar.Observation.Completion.Samples.Restriction (Hstar.Observation.Completion.DataTerms.value f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.onData
+/--
+info: 'Hstar.Observation.Completion.Samples.onData' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.onData
+
 /-! ## Hstar.Oracle.SamplingMask -/
 
 /--
@@ -19882,6 +19931,21 @@ info: 'Hstar.Observation.Completion.Samples.join_identity' depends on axioms: [p
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Samples.join_identity
+
+/-! ## Hstar.Oracle.SamplingPacking -/
+
+/--
+info: Hstar.Observation.Completion.Samples.post_join : ∀ (r : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Samples.Substitution r ↔
+    Hstar.Observation.Completion.Samples.Post r ∧ Hstar.Observation.Completion.Samples.Union r
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.post_join
+/--
+info: 'Hstar.Observation.Completion.Samples.post_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.post_join
 
 /-! ## Hstar.Oracle.SamplingProjection -/
 
@@ -19922,6 +19986,38 @@ info: 'Hstar.Observation.Completion.Samples.generated' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Samples.generated
+
+/-! ## Hstar.Oracle.SamplingSeparation -/
+
+/--
+info: @Hstar.Observation.Completion.Samples.substitution_iff : ∀ {D : Hstar.Observation.Completion → Prop}
+  {r : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Generation.Selectable D →
+    Hstar.Observation.Completion.Samples.Supported D r →
+      (Hstar.Observation.Completion.Samples.Substitution r ↔ Hstar.Observation.Completion.Samples.Restriction r)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.substitution_iff
+/--
+info: 'Hstar.Observation.Completion.Samples.substitution_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.substitution_iff
+
+/-! ## Hstar.Oracle.SamplingSubstitution -/
+
+/--
+info: @Hstar.Observation.Completion.Samples.Substitution.residual : ∀ {r : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Samples.Substitution r →
+    ∀ (g : Hstar.Observation.Completion), r.app (Hstar.Observation.Completion.ruleStep Set.univ r (r.app g)) = r.app g
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Samples.Substitution.residual
+/--
+info: 'Hstar.Observation.Completion.Samples.Substitution.residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Samples.Substitution.residual
 
 /-! ## Hstar.Oracle.Saturation -/
 
