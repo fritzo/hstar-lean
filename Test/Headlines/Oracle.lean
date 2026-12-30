@@ -196,8 +196,12 @@ import Hstar.Oracle.InvariantData
 import Hstar.Oracle.KernelBinder
 import Hstar.Oracle.KernelOrder
 import Hstar.Oracle.KernelPower
+import Hstar.Oracle.LayerArithmetic
 import Hstar.Oracle.LayerEnumeration
 import Hstar.Oracle.LayerPolynomial
+import Hstar.Oracle.LayerShape
+import Hstar.Oracle.LayerSize
+import Hstar.Oracle.LayerStrength
 import Hstar.Oracle.LayerTerms
 import Hstar.Oracle.Learning
 import Hstar.Oracle.LimitTest
@@ -11374,6 +11378,54 @@ info: 'Hstar.Observation.Completion.Kernel.universal' depends on axioms: [propex
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Kernel.universal
 
+/-! ## Hstar.Oracle.LayerArithmetic -/
+
+/--
+info: @Hstar.Observation.Completion.Generation.Layer.Shape.Checks.infinite_iff : ∀
+  {a : Hstar.Observation.Completion.Generation.Layer.Shape} {f dec : Hstar.Term},
+  a.Checks f dec → ((a.data f).Infinite ↔ a.based = true ∧ a.recursive = true)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.Shape.Checks.infinite_iff
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.Shape.Checks.infinite_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.Shape.Checks.infinite_iff
+/--
+info: @Hstar.Observation.Completion.Generation.Layer.Shape.Checks.valid : ∀
+  {a : Hstar.Observation.Completion.Generation.Layer.Shape} {f dec : Hstar.Term},
+  a.Checks f dec → a.based = true → a.recursive = true → (a.alphabet f dec).OrbitValid
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.Shape.Checks.valid
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.Shape.Checks.valid' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.Shape.Checks.valid
+/--
+info: Hstar.Observation.Completion.Generation.Layer.Shape.check_iff : ∀
+  (a : Hstar.Observation.Completion.Generation.Layer.Shape) (f dec : Hstar.Term),
+  a.Checks f dec ↔
+    ∀ x ∈ a.layer (a.data f),
+      (Hstar.Observation.Completion.DataTerms.value dec).app ((Hstar.Observation.Completion.DataTerms.value f).app x) =
+        x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.Shape.check_iff
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.Shape.check_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.Shape.check_iff
+
 /-! ## Hstar.Oracle.LayerEnumeration -/
 
 /--
@@ -11486,6 +11538,164 @@ info: 'Hstar.Observation.Completion.Generation.Layer.Regular.sum' depends on axi
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Generation.Layer.Regular.sum
+
+/-! ## Hstar.Oracle.LayerShape -/
+
+/--
+info: Hstar.Observation.Completion.Generation.Layer.Shape.extract_fill : ∀
+  (a : Hstar.Observation.Completion.Generation.Layer.Shape),
+  a.recursive = true →
+    ∀ (x : Hstar.Observation.Completion),
+      (Hstar.Observation.Completion.DataTerms.value a.extract).app
+          ((Hstar.Observation.Completion.DataTerms.value a.fill).app x) =
+        (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.inr)).app x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.Shape.extract_fill
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.Shape.extract_fill' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.Shape.extract_fill
+/--
+info: Hstar.Observation.Completion.Generation.Layer.Shape.extract_ground : ∀
+  (a : Hstar.Observation.Completion.Generation.Layer.Shape),
+  a.based = true →
+    (Hstar.Observation.Completion.DataTerms.value a.extract).app
+        (Hstar.Observation.Completion.DataTerms.value a.ground) =
+      Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.Shape.extract_ground
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.Shape.extract_ground' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.Shape.extract_ground
+/--
+info: Hstar.Observation.Completion.Generation.Layer.Shape.fill_mem : ∀
+  (a : Hstar.Observation.Completion.Generation.Layer.Shape) {D : Set Hstar.Observation.Completion}
+  {x : Hstar.Observation.Completion}, x ∈ D → (Hstar.Observation.Completion.DataTerms.value a.fill).app x ∈ a.layer D
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.Shape.fill_mem
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.Shape.fill_mem' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.Shape.fill_mem
+/--
+info: Hstar.Observation.Completion.Generation.Layer.Shape.ground_mem : ∀
+  (a : Hstar.Observation.Completion.Generation.Layer.Shape),
+  a.based = true →
+    ∀ (D : Set Hstar.Observation.Completion), Hstar.Observation.Completion.DataTerms.value a.ground ∈ a.layer D
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.Shape.ground_mem
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.Shape.ground_mem' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.Shape.ground_mem
+
+/-! ## Hstar.Oracle.LayerSize -/
+
+/--
+info: @Hstar.Observation.Completion.Generation.Layer.Shape.necessary : ∀
+  {a : Hstar.Observation.Completion.Generation.Layer.Shape} {f : Hstar.Observation.Completion},
+  (Hstar.Observation.Completion.Generation.Layer.carrier a.layer f).Infinite → a.based = true ∧ a.recursive = true
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.Shape.necessary
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.Shape.necessary' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.Shape.necessary
+
+/-! ## Hstar.Oracle.LayerStrength -/
+
+/--
+info: @Hstar.Observation.Completion.Generation.Layer.Shape.Checks.strength : ∀
+  {a : Hstar.Observation.Completion.Generation.Layer.Shape} {f dec : Hstar.Term},
+  a.Checks f dec →
+    (a.data f).Infinite →
+      have t := a.alphabet f dec;
+      (∀ {Γ : Hstar.Power.Ctx} (p : Hstar.Power.Pred Γ) (a : Hstar.Power.Deriv Hstar.Power.Scope.full p),
+          Hstar.Observation.Completion.Reflection.LocalData.Theorem t
+            (Hstar.Observation.Completion.Reflection.LocalData.target t p)) ∧
+        ∀ (p : Hstar.Power.Pred []) (ρ : Hstar.Power.Env []),
+          Hstar.Observation.Completion.Reflection.LocalData.Theorem t
+              (Hstar.Observation.Completion.Reflection.LocalData.target t p) →
+            Hstar.Power.eval (fun {s} => ρ) p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.Shape.Checks.strength
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.Shape.Checks.strength' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.Shape.Checks.strength
+/--
+info: @Hstar.Observation.Completion.Generation.Layer.Shape.Checks.whole : ∀
+  {a : Hstar.Observation.Completion.Generation.Layer.Shape} {f dec : Hstar.Term},
+  a.Checks f dec →
+    Hstar.Observation.Completion.Generation.Selectable (a.data f) ∧
+      Hstar.Observation.Completion.Guards (a.data f)
+        (Hstar.Observation.Completion.Generation.guard
+          (Hstar.Observation.Completion.DataTerms.value
+            (Hstar.Observation.Completion.Generation.Layer.enumTerm a.transformer f)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.Shape.Checks.whole
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.Shape.Checks.whole' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.Shape.Checks.whole
+/--
+info: Hstar.Observation.Completion.Generation.Layer.Shape.tree_step : ∀ (z : Hstar.Term) (x : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.DataTerms.value
+          ((Hstar.Observation.Completion.Generation.Layer.Shape.trees z).alphabet Hstar.Term.identity
+              Hstar.Term.identity).s).app
+      x =
+    (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.inr)).app (x.pair x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.Shape.tree_step
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.Shape.tree_step' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.Shape.tree_step
+/--
+info: Hstar.Observation.Completion.Generation.Layer.Shape.trees_valid : ∀ (z : Hstar.Term),
+  ((Hstar.Observation.Completion.Generation.Layer.Shape.trees z).alphabet Hstar.Term.identity
+      Hstar.Term.identity).OrbitValid
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Generation.Layer.Shape.trees_valid
+/--
+info: 'Hstar.Observation.Completion.Generation.Layer.Shape.trees_valid' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Generation.Layer.Shape.trees_valid
 
 /-! ## Hstar.Oracle.LayerTerms -/
 

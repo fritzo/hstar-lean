@@ -61,3 +61,42 @@ and show that they are closed under construction. No arbitrary callback
 is moved through a join in argument position. The [finite programs for
 sums and products](../Hstar/Oracle/LayerTerms.lean) provide concrete
 transformers.
+
+## Which shapes support arithmetic?
+
+For finite polynomial shapes built from singleton programs, recursive
+fields, disjoint sums and products, there is an exact answer.
+[Shape.Checks.infinite_iff](../Hstar/Oracle/LayerArithmetic.lean)
+says that, subject to the guard equation, the generated carrier is
+infinite exactly when both of these syntactic tests pass.
+
+* A **base** can be built without using any recursive field.
+* A **recursive field** occurs somewhere in the shape.
+
+Without a base the empty set is closed. Without a recursive field the
+layer is finite even when applied to an infinite set. For sufficiency
+the [shape compiler](../Hstar/Oracle/LayerShape.lean) constructs three
+programs. Write `K x y = x` and `R x a b = b x`.
+
+* `ground` is one closed layer with no recursive input.
+* `fill x` builds a layer from one shared argument. At a sum it prefers
+  a recursive summand. At a product it passes the same input to both
+  children.
+* `extract` returns `K` on the ground layer and `R x` on `fill x`.
+  At a product it inspects just one field.
+
+Then the [guarded arithmetic](guarded-arithmetic.md) programs are
+`z = f ground`, `s = f ∘ fill` and `decoder = extract ∘ k`.
+Their iterates lie in the carrier, and local decoding makes them
+distinct. For the shape consisting of a leaf or a pair of subtrees the
+step builds a node with two identical children.
+
+[Shape.Checks.strength](../Hstar/Oracle/LayerStrength.lean) combines
+the proof translation and closed-formula soundness for every infinite
+certified shape. Its one guard equation is a criterion for choosing a
+presentation in the completion. The finite theory for that presentation
+uses the four closed facts described in the arithmetic note.
+The compiler uses a sequence **inside** the datatype. In general the
+arithmetic quantifiers do not range over all the trees. The separate
+`Checks.whole` theorem gives exact order comparison and selectability
+on the entire carrier.
