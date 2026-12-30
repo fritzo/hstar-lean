@@ -746,6 +746,9 @@ import Hstar.Oracle.WordFix
 import Hstar.Oracle.WordFixComplete
 import Hstar.Oracle.WordFixInsert
 import Hstar.Oracle.WordFixModels
+import Hstar.Oracle.WorkExtension
+import Hstar.Oracle.WorkFacts
+import Hstar.Oracle.WorkSpelling
 import Hstar.Oracle.ZeroCut
 import Hstar.Oracle.ZeroFiber
 
@@ -36871,6 +36874,104 @@ info: 'Hstar.Observation.Completion.WordFix.inflation' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.WordFix.inflation
+
+/-! ## Hstar.Oracle.WorkExtension -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Proves.sound : ∀ {s : Hstar.Observation.Completion.Reflection.Work.Bundle}
+  {p : Hstar.Observation.Completion.Reflection.Work.Claim},
+  Hstar.Observation.Completion.Reflection.Work.Certified s →
+    Hstar.Observation.Completion.Reflection.Work.Proves s p → p.True
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Proves.sound
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Proves.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Proves.sound
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.arithmetic : ∀ {s : Hstar.Observation.Completion.Reflection.Work.Bundle}
+  {b : Bool},
+  Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Certified s →
+      ∀ {Γ : Hstar.Power.Ctx} (q : Hstar.Power.Source.Formula Γ),
+        (∀ (a : Hstar.Power.Source.Proof [] q),
+            Hstar.Observation.Completion.Reflection.Work.Proves s
+              (Hstar.Observation.Completion.Reflection.Work.target q)) ∧
+          (Hstar.Observation.Completion.Reflection.Work.Proves s
+              (Hstar.Observation.Completion.Reflection.Work.target q) →
+            ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.arithmetic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.arithmetic
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.extend : ∀ {s : Hstar.Observation.Completion.Reflection.Work.Bundle}
+  (b : Bool),
+  Hstar.Observation.Completion.Reflection.Work.Certified s →
+    ∀ {Γ : Hstar.Power.Ctx} (q : Hstar.Power.Source.Formula Γ),
+      (∀ (a : Hstar.Power.Source.Proof [] q),
+          Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.Observation.Completion.Reflection.Work.core b ++ s)
+            (Hstar.Observation.Completion.Reflection.Work.target q)) ∧
+        (Hstar.Observation.Completion.Reflection.Work.Proves (Hstar.Observation.Completion.Reflection.Work.core b ++ s)
+            (Hstar.Observation.Completion.Reflection.Work.target q) →
+          ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.extend
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.extend
+
+/-! ## Hstar.Oracle.WorkFacts -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.reference : ∀ (b : Bool),
+  Hstar.Observation.Completion.Reflection.Mixed.Models Hstar.Observation.Completion.Reflection.Flat.Exchange.meaning
+    (Hstar.Observation.Completion.Reflection.FoldPair.vanish b)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.reference
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.reference' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.reference
+
+/-! ## Hstar.Oracle.WorkSpelling -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.proof_iff : ∀ (p : Hstar.Term),
+  (Hstar.Observation.Completion.Reflection.Work.seq Hstar.Observation.Completion.Reflection.Flat.Spell.top p).True ↔
+    (Hstar.Observation.Completion.Reflection.Work.truth p).True
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.proof_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.proof_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.proof_iff
+/--
+info: Hstar.Observation.Completion.Reflection.Work.seq_iff : ∀ (p q : Hstar.Term),
+  (Hstar.Observation.Completion.Reflection.Work.seq p q).True ↔
+    Hstar.Observation.Completion.Reflection.Flat.Seq (Hstar.Observation.Completion.DataTerms.value p)
+      (Hstar.Observation.Completion.DataTerms.value q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.seq_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.seq_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.seq_iff
 
 /-! ## Hstar.Oracle.ZeroCut -/
 
