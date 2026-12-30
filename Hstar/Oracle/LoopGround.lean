@@ -108,15 +108,18 @@ private theorem spell_formula {Γ : Power.Ctx} {op : Term} : (p : Power.Pred Γ)
   | .imp p q => by rw [formula,formula,spell_formula p,spell_formula q]
   | .all _ p => by rw [formula,formula,spell_formula p]; rfl
 
+/-- The target spelling is independent of the ground conversion list. -/
+theorem target_setup {Γ : Power.Ctx} {op : Term} (p : Power.Pred Γ) :
+    target a op p = target (setup a d) op p := by
+  rw [target,target,spell_formula (d := d)]
+  rfl
+
 theorem source (h : a.OrbitValid) (u : Decoder a d) {op : Term} (v : Represents a op)
     {Γ : Power.Ctx} (p : Power.Source.Formula Γ) :
     let goal := (theory a op d).Derives () (target a op p.encode)
     (Power.Source.Proof [] p → goal) ∧ (goal → ∀ ρ : Power.Env Γ, p.trueAt ρ) := by
-  have t (y : Power.Pred Γ) : target a op y = target (setup a d) op y := by
-    rw [target,target,spell_formula (d := d)]
-    rfl
   dsimp only
-  rw [t]
+  rw [target_setup (d := d)]
   have r := theorem_iff u op (target (setup a d) op p.encode)
   dsimp only at r
   rw [r]

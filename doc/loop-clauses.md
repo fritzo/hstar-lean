@@ -6,7 +6,8 @@ express comprehension with a chosen membership test and comparison along
 an orbit. The list uses four finite programs. The observer checks data,
 the reader supplies rank iterators, the membership test supplies the
 rank-zero entry for comprehension, and the scan reads each callback
-along the orbit.
+along the orbit. The [direct clauses](direct-clauses.md) use these
+same programs to compute conjunctions without auxiliary variables.
 
 ## Comprehension
 

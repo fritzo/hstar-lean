@@ -98,7 +98,9 @@ The result concerns unbounded finite derivations. It does not show
 that the six equations already follow from any particular existing
 rule database. Runtime and discovery yield under full saturation
 are open. In particular the comprehension rule has ten variables and
-sixteen equation premises.
+sixteen equation premises. The [direct clauses](direct-clauses.md)
+give the same arithmetic result with two variables and one equation
+for comprehension.
 
 ```sh
 lake build Hstar.Oracle.LoopArithmetic
