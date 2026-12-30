@@ -135,3 +135,8 @@ solutions. [Reflection.maximumCheck_at](../Hstar/Oracle/SupportReflection.lean)
 tests that property using the goal enumerator. Retention transfers a
 witness for this check to the collection. A standalone calculus would
 still need an existence principle or a separate derivation of existence.
+
+## An application
+
+[Insertion trees](insertion-sets.md) give an extensional finite set
+model in which the edge test and the induction operator share one scan.
