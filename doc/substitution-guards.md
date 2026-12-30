@@ -59,8 +59,9 @@ are relative to `Hstar.Observation.Completion.Samples`.
    combines these steps. It assumes no initial idempotence.
 
 The argument needs a selector returning identity at a chosen point
-and bottom at all other data. Whether substitution alone suffices on
-arbitrary completed inputs remains open.
+and bottom at all other data. [Below identity](deflation-restrictions.md)
+no such assumption is needed, and one comparison with `B K` suffices.
+The unrestricted problem remains open.
 
 ## An equivalent pair of laws
 
