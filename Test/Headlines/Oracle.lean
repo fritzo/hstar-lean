@@ -102,6 +102,12 @@ import Hstar.Oracle.CompletedTypes
 import Hstar.Oracle.CompositionLaws
 import Hstar.Oracle.ComputableOrdinal
 import Hstar.Oracle.ConversionCheck
+import Hstar.Oracle.CounitBasis
+import Hstar.Oracle.CounitClauses
+import Hstar.Oracle.CounitFeedback
+import Hstar.Oracle.CounitGround
+import Hstar.Oracle.CounitModel
+import Hstar.Oracle.CounitReplay
 import Hstar.Oracle.CountablePrograms
 import Hstar.Oracle.Coupled
 import Hstar.Oracle.CutArithmetic
@@ -1245,6 +1251,24 @@ info: 'Hstar.Observation.Completion.Reflection.Mixed.Algebraic.arithmetic' depen
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Mixed.Algebraic.arithmetic
+/--
+info: @Hstar.Observation.Completion.Reflection.Mixed.Algebraic.realize : ∀ {D : Type u_1} [inst : Hstar.CombinatoryAlgebra D]
+  (h : D → Prop) {ks : List (Hstar.Observation.Completion.Reflection.UnaryHorn.Clause Unit)} {x : Hstar.Term},
+  Hstar.Observation.Completion.Reflection.Audit.Short.Valid D →
+    Hstar.Observation.Completion.Reflection.Mixed.Algebraic.closed h
+        (List.map Hstar.Observation.Completion.Reflection.Mixed.plain ks) →
+      { equalities := Hstar.Observation.Completion.Reflection.Loop.Ground.equations [], clauses := ks }.Derives () x →
+        h (Hstar.Algebra.denote x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Mixed.Algebraic.realize
+/--
+info: 'Hstar.Observation.Completion.Reflection.Mixed.Algebraic.realize' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Mixed.Algebraic.realize
 /--
 info: @Hstar.Observation.Completion.Reflection.Mixed.Algebraic.source_of_order : ∀ {D : Type u_1}
   [inst : Hstar.CombinatoryAlgebra D] (h : D → Prop) {Γ : Hstar.Power.Ctx} {q : Hstar.Power.Source.Formula Γ}
@@ -6141,6 +6165,169 @@ info: 'Hstar.Observation.Completion.Reflection.Formal.Certificate.exact_conversi
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Formal.Certificate.exact_conversion
+
+/-! ## Hstar.Oracle.CounitBasis -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Rejection.source_of_algebra : ∀ {D : Type u_1}
+  [inst : Hstar.CombinatoryAlgebra D] {lo hi : D},
+  Hstar.Observation.Completion.Reflection.Audit.Calculation.Endpoints D lo hi →
+    Hstar.Observation.Completion.Reflection.Audit.Calculation.Exchange D →
+      Hstar.Observation.Completion.Reflection.Audit.Calculation.Rearranges D →
+        (∀ (x : D),
+            Hstar.Algebra.app
+                (Hstar.Algebra.app (Hstar.Algebra.denote Hstar.Observation.Completion.Reflection.Audit.Short.blue)
+                  (Hstar.Algebra.denote Hstar.Term.identity))
+                x =
+              x) →
+          ∀ (h : D → Prop),
+            Hstar.Observation.Completion.Reflection.Mixed.Algebraic.closed h
+                (List.map Hstar.Observation.Completion.Reflection.Mixed.plain
+                  Hstar.Observation.Completion.Reflection.Flat.Rejection.rules) →
+              ∀ {Γ : Hstar.Power.Ctx} {q : Hstar.Power.Source.Formula Γ} (i : Hstar.Power.Source.Proof [] q),
+                h
+                  (Hstar.Algebra.denote
+                    (Hstar.Observation.Completion.Reflection.Flat.Spell.target
+                      Hstar.Observation.Completion.Reflection.Loop.Ground.scott Hstar.Term.j q.encode))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Rejection.source_of_algebra
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Rejection.source_of_algebra' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Rejection.source_of_algebra
+
+/-! ## Hstar.Oracle.CounitClauses -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Rejection.bounds : ∀
+  {k : Hstar.Observation.Completion.Reflection.UnaryHorn.Clause Unit},
+  k ∈ Hstar.Observation.Completion.Reflection.Flat.Rejection.rules →
+    Hstar.Observation.Completion.Reflection.Flat.Raw.restricted k = true ∧
+      k.boundedBy 3 = true ∧ k.equations = 0 ∧ k.inputs.length ≤ 2
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Rejection.bounds
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Rejection.bounds' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Rejection.bounds
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Rejection.length : Hstar.Observation.Completion.Reflection.Flat.Rejection.rules.length =
+  13
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Rejection.length
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Rejection.length' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Rejection.length
+
+/-! ## Hstar.Oracle.CounitFeedback -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Rejection.Feedback.model : Hstar.Observation.Completion.Reflection.Mixed.Models
+  Hstar.Observation.Completion.Reflection.Flat.Exchange.meaning
+  Hstar.Observation.Completion.Reflection.Flat.Rejection.Feedback.rules
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Rejection.Feedback.model
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Rejection.Feedback.model' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Rejection.Feedback.model
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Rejection.Feedback.short_arithmetic : ∀ {Γ : Hstar.Power.Ctx}
+  (p : Hstar.Power.Source.Formula Γ),
+  have goal :=
+    Hstar.Observation.Completion.Reflection.Mixed.Derives
+      Hstar.Observation.Completion.Reflection.Flat.Rejection.Feedback.short
+      (Hstar.Observation.Completion.Reflection.Mixed.Fact.holds
+        (Hstar.Observation.Completion.Reflection.Flat.Spell.target
+          Hstar.Observation.Completion.Reflection.Loop.Ground.scott Hstar.Term.j p.encode));
+  (∀ (a : Hstar.Power.Source.Proof [] p), goal) ∧
+    (goal → ∀ (ρ : Hstar.Power.Env Γ), Hstar.Power.Source.Formula.trueAt (fun {s} => ρ) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Rejection.Feedback.short_arithmetic
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Rejection.Feedback.short_arithmetic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Rejection.Feedback.short_arithmetic
+
+/-! ## Hstar.Oracle.CounitGround -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Rejection.source : ∀ {Γ : Hstar.Power.Ctx}
+  {p : Hstar.Power.Source.Formula Γ} (i : Hstar.Power.Source.Proof [] p),
+  Hstar.Observation.Completion.Reflection.Flat.Rejection.theory.Derives ()
+    (Hstar.Observation.Completion.Reflection.Flat.Spell.target Hstar.Observation.Completion.Reflection.Loop.Ground.scott
+      Hstar.Term.j p.encode)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Rejection.source
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Rejection.source' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Rejection.source
+
+/-! ## Hstar.Oracle.CounitModel -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Flat.Rejection.model : Hstar.Observation.Completion.Reflection.UnaryHorn.Closed
+  Hstar.Observation.Completion.Reflection.Flat.Rejection.rules fun x z =>
+  Hstar.Observation.Completion.Reflection.Flat.Exchange.meaning
+    (Hstar.Observation.Completion.Reflection.LocalData.evaluate
+      Hstar.Observation.Completion.Reflection.Flat.Exchange.validOrbit z)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Rejection.model
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Rejection.model' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Rejection.model
+
+/-! ## Hstar.Oracle.CounitReplay -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Flat.Rejection.read : ∀
+  {a : Hstar.Observation.Completion.Reflection.Finite.Alphabet}
+  {h :
+    Unit →
+      Hstar.Observation.Completion.Reflection.Finite.Program
+          (Hstar.Observation.Completion.Reflection.LocalData.tags a) →
+        Prop},
+  Hstar.Observation.Completion.Reflection.UnaryHorn.Closed Hstar.Observation.Completion.Reflection.Flat.Rejection.rules
+      h →
+    Hstar.Observation.Completion.Reflection.RankFold.Computes
+        (Hstar.Observation.Completion.Reflection.LocalData.tags a) →
+      Hstar.Observation.Completion.Reflection.Flat.Pairs.Core a
+        (Hstar.Observation.Completion.Reflection.Flat.Raw.relation h)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Flat.Rejection.read
+/--
+info: 'Hstar.Observation.Completion.Reflection.Flat.Rejection.read' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Flat.Rejection.read
 
 /-! ## Hstar.Oracle.CountablePrograms -/
 

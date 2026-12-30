@@ -59,19 +59,24 @@ open Flat.Pairs
 open Loop.Ground (scott)
 variable {Γ : Power.Ctx} {q : Power.Source.Formula Γ}
 
-theorem arithmetic (vld : Audit.Short.Valid D) (t : closed h (rules.map plain))
-    (i : Power.Source.Proof [] q) : h v(Flat.Spell.target scott .j q.encode) := by
-  have e := of_unary (l := theory) (source i)
-  let r := base ++ rules.map plain
-  have j : Derives (given Audit.Basis.law ++ r) (.holds (Flat.Spell.target scott .j q.encode)) := by
-    refine (permute (s := lift theory) ?_ _).mpr e
+theorem realize {ks : List (Clause Unit)} {x : Term} (vld : Audit.Short.Valid D) (t : closed h (ks.map plain))
+    (i : Library.Derives (⟨Loop.Ground.equations [], ks⟩ : Library Unit) () x) : h v(x) := by
+  let lib : Library Unit := ⟨Loop.Ground.equations [], ks⟩
+  have e := of_unary (l := lib) i
+  let r := base ++ ks.map plain
+  have j : Derives (given Audit.Basis.law ++ r) (.holds x) := by
+    refine (permute (s := lift lib) ?_ _).mpr e
     intro k
     change k ∈ given Audit.Basis.law ++ r ↔
-      k ∈ (base ++ given Audit.Basis.law) ++ rules.map plain
+      k ∈ (base ++ given Audit.Basis.law) ++ ks.map plain
     simp only [r,List.mem_append]
     tauto
   have b : base ⊆ r := fun _ m => List.mem_append_left _ m
   exact replay h (append h (six h vld) (append h (computation h) t)) ((swap b _).mpr j)
+
+theorem arithmetic (vld : Audit.Short.Valid D) (t : closed h (rules.map plain))
+    (i : Power.Source.Proof [] q) : h v(Flat.Spell.target scott .j q.encode) :=
+  realize h vld t (source i)
 
 open Audit.Calculation
 variable [PartialOrder D]
