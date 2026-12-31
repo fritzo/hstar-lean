@@ -40,25 +40,42 @@ theorem chain_eight : holds relation.{8} (chain 8) :=
 
 end Hstar.Membership.Hierarchy
 
-namespace Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger
-open Hstar.Membership Hstar.Membership.Hierarchy
+namespace Hstar.Observation.Completion.Reflection.FirstOrder
 open Work Work.Signed
-variable {m n : Nat} {p q : Sentence} {b : Bool} {s : Bundle} {a : Claim}
+variable {b : Bool} {s : Bundle} {a : Claim}
+
+namespace Presents
+
+theorem changePremise {p q : Form 0}
+    (h : ∀ {A : Type} [Nonempty A] (o : Ops A), p.true o → q.true o)
+    (u : Proves (full b q ++ s) a) : Proves (full b p ++ s) a := by
+  have i : core b ⊆ full b p := List.Subset.trans
+    (fun _ j => List.mem_append_left _ j) (subset b)
+  have e : assume (Key.query p) ∈ full b p := List.mem_append_right _ (.head _)
+  have w := (Key.derive_iff i _).mp (.fire e (fun _ => .k) (fun _ j => nomatch j))
+  have v := (Key.derive_iff i _).mpr (derive i w h)
+  have k : full b p ⊆ full b p ++ s := fun _ j => List.mem_append_left _ j
+  exact Signed.replay (((native (List.Subset.trans
+    (show background b ⊆ full b p from fun _ j => List.mem_append_left _ j)
+    k)).append (assume_iff.mpr (lift k v))).append (native (fun _ j =>
+      List.mem_append_right _ j))) u
+
+theorem equivalent {p q : Form 0}
+    (h : ∀ {A : Type} [Nonempty A] (o : Ops A), p.true o ↔ q.true o) :
+    Proves (full b p ++ s) a ↔ Proves (full b q ++ s) a :=
+  ⟨changePremise (fun o => (h o).mpr),changePremise (fun o => (h o).mp)⟩
+
+end Presents
+
+namespace Applying.Stronger
+open Hstar.Membership Hstar.Membership.Hierarchy
+variable {m n : Nat} {p q : Sentence}
 
 /-- Derivations are preserved when replacing the existence premise by
 any premise implying it over abstract program algebras. -/
 theorem replay {p' : Form 0} (h : ∀ {A : Type} [Nonempty A] (o : Ops A), p'.true o → (premise q).true o)
-    (u : Proves (theory b q ++ s) a) : Proves (Presents.full b p' ++ s) a := by
-  have i : core b ⊆ Presents.full b p' := List.Subset.trans
-    (fun _ j => List.mem_append_left _ j) (Presents.subset b)
-  have e : assume (Key.query p') ∈ Presents.full b p' := List.mem_append_right _ (.head _)
-  have w := (Key.derive_iff i _).mp (.fire e (fun _ => .k) (fun _ j => nomatch j))
-  have v := (Key.derive_iff i _).mpr (derive i w h)
-  have k : Presents.full b p' ⊆ Presents.full b p' ++ s := fun _ j => List.mem_append_left _ j
-  exact Signed.replay (((native (List.Subset.trans
-    (show Presents.background b ⊆ Presents.full b p' from fun _ j => List.mem_append_left _ j)
-    k)).append (assume_iff.mpr (lift k v))).append (native (fun _ j =>
-      List.mem_append_right _ j))) u
+    (u : Proves (theory b q ++ s) a) : Proves (Presents.full b p' ++ s) a :=
+  Presents.changePremise h u
 
 theorem chain_reads (i : m ≤ n) {A : Type} (o : Ops A) (h : (premise (chain n)).true o) :
     (premise (tower m)).true o := by
@@ -76,4 +93,5 @@ theorem chain_goal (i : m ≤ n) (d : Derivation (tower m) p) (b : Bool) :
 
 theorem eight (b : Bool) : Certified (theory b (chain 8)) := sound chain_eight b
 
-end Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger
+end Applying.Stronger
+end Hstar.Observation.Completion.Reflection.FirstOrder

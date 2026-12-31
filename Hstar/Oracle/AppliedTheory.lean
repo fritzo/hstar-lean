@@ -46,15 +46,17 @@ theorem Witness.membership (h : Witness o z) :
   simp only [Rule.trueAt,Rule.true_iff]
   exact fun _ _ => Iff.rfl
 
-theorem Witness.universeOf (h : Witness o z) :
-    Universe (edge o z) (Indexed.Named (table o z)) := by
-  apply SelectionLaws.universeOf
+theorem Witness.selection (h : Witness o z) :
+    SelectionLaws (edge o z) (Indexed.Named (table o z)) := by
   apply (Indexed.Selection.iff ..).mp
   intro p k
   have a : p = rows ∨ p ∈ laws := by
     simp only [stockLaws,laws,List.mem_cons,List.not_mem_nil] at k ⊢
     tauto
   exact a.elim (fun i => i.symm ▸ h.membership) (h.2 p)
+
+theorem Witness.universeOf (h : Witness o z) :
+    Universe (edge o z) (Indexed.Named (table o z)) := h.selection.universeOf
 
 theorem premise_iff (o : Ops A) : premise.true o ↔ ∃ z, Witness o z := by
   rw [Form.true,premise,Form.holds_ex]

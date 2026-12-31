@@ -108,3 +108,40 @@ Two separate theorems justify the change.
 any further rules appended. This includes translated set theorems and
 native program claims. `Stronger.conservative` still eliminates all 34
 shortcuts. Costs count only literal application subterms of the premise.
+
+## Replace graphs by a test on rows
+
+In a callable model the closure test itself has a simpler equivalent.
+Call a set small when it belongs to the proposed universe. Keep
+transitivity and the requirement for a small inductive set. Require
+two operations.
+
+* **Mixing** sends a small family to a small set of all subsets of
+  its union.
+* **Collection** takes a small input set and any named table. There
+  must be one small set meeting every input row that has a small
+  output. Nothing requires a unique output or a least choice of this
+  bound.
+
+[Cover.closed](../Hstar/Oracle/UniverseCover.lean) derives the original
+test. A constant row puts any small set inside another small set.
+Mixing that larger set and using transitivity shows every subset of
+a small set is small. This turns loose bounds into exact images.
+Two different inputs in the inductive set suffice to bound a pair.
+Mixing also bounds unions and powers. Every set graph defines a
+named table by the ambient relation algebra.
+
+Conversely, restrict the outputs of the table to the proposed universe
+and select one output where possible. The [graph lemma](../Hstar/Oracle/UniverseGraph.lean)
+represents this partial function on the input set by an actual set
+of ordered pairs. Closure under graph images supplies the bound.
+Graph coding has disappeared from the [ground test](../Hstar/Oracle/CoverTest.lean).
+
+[Applying.Local.interchangeable](../Hstar/Oracle/AppliedCover.lean)
+gives both directions for every deduction, with arbitrary additional
+rules. For one universe we ask directly for one witness. At larger
+depths we use the shared test on a family. The distinct application
+counts at depths one, two, three, four and eight are now 652, 687,
+698, 706 and 782. `Local.transfer` translates proofs using the
+original nested requests through any supported depth. `Local.eight`
+checks intended soundness at depth eight.
