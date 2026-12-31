@@ -112,25 +112,35 @@ import Hstar.Oracle.ChoicesCorners
 import Hstar.Oracle.ChoicesExact
 import Hstar.Oracle.ChoicesMinimal
 import Hstar.Oracle.ChoicesProbe
+import Hstar.Oracle.ChurchAction
 import Hstar.Oracle.ChurchAlias
 import Hstar.Oracle.ChurchAntichain
 import Hstar.Oracle.ChurchArithmetic
+import Hstar.Oracle.ChurchBackground
 import Hstar.Oracle.ChurchDecision
 import Hstar.Oracle.ChurchEquality
 import Hstar.Oracle.ChurchExport
 import Hstar.Oracle.ChurchExtract
 import Hstar.Oracle.ChurchFast
 import Hstar.Oracle.ChurchGoal
+import Hstar.Oracle.ChurchHole
 import Hstar.Oracle.ChurchInduction
 import Hstar.Oracle.ChurchIntervals
 import Hstar.Oracle.ChurchInvariant
+import Hstar.Oracle.ChurchLean
+import Hstar.Oracle.ChurchNative
+import Hstar.Oracle.ChurchNaturality
 import Hstar.Oracle.ChurchOrder
 import Hstar.Oracle.ChurchParametric
+import Hstar.Oracle.ChurchPath
 import Hstar.Oracle.ChurchPower
+import Hstar.Oracle.ChurchProbe
 import Hstar.Oracle.ChurchReadback
 import Hstar.Oracle.ChurchRecording
 import Hstar.Oracle.ChurchReduction
 import Hstar.Oracle.ChurchSearch
+import Hstar.Oracle.ChurchSpine
+import Hstar.Oracle.ChurchSubstitution
 import Hstar.Oracle.ChurchTags
 import Hstar.Oracle.ChurchTreeProgram
 import Hstar.Oracle.ChurchTyping
@@ -904,6 +914,7 @@ import Hstar.Oracle.SparseAdjoint
 import Hstar.Oracle.SparseBound
 import Hstar.Oracle.SparseDensity
 import Hstar.Oracle.SparseSeeds
+import Hstar.Oracle.SpineOrder
 import Hstar.Oracle.SpineSK
 import Hstar.Oracle.SplitSource
 import Hstar.Oracle.StackOrder
@@ -6309,6 +6320,53 @@ info: 'Hstar.Observation.Completion.Choices.Tree.Law.hits' depends on axioms: [p
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Choices.Tree.Law.hits
 
+/-! ## Hstar.Oracle.ChurchAction -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.act : ∀ {A : Type} {n : ℕ}
+  {sig : Hstar.DependentSyntax.Church.Signature n} {f : Hstar.DependentSyntax.Church.Folds.Product sig}
+  [inst : Hstar.CombinatoryAlgebra A],
+  Hstar.DependentSyntax.Church.Folds.Natural f →
+    ∀ (r : A) (a : Fin n → A),
+      Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.run
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.operations A)
+          (Hstar.Algebra.app
+            (Hstar.Algebra.denote
+              (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.program f))
+            r)
+          a =
+        f A (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.interpret sig a)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.act
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.act' depends on axioms: [propext,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.act
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.bare_at : ∀ {A : Type} {n : ℕ}
+  {sig : Hstar.DependentSyntax.Church.Signature n} {f : Hstar.DependentSyntax.Church.Folds.Product sig}
+  [inst : Hstar.CombinatoryAlgebra A],
+  Hstar.DependentSyntax.Church.Folds.Natural f →
+    ∀ (a : Fin n → A),
+      Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.run
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.operations A)
+          (Hstar.Algebra.denote
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.bare f))
+          a =
+        f A (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.interpret sig a)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.bare_at
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.bare_at' depends on axioms: [propext,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.bare_at
+
 /-! ## Hstar.Oracle.ChurchAlias -/
 
 /--
@@ -6396,6 +6454,96 @@ info: 'Hstar.Power.Native.faithful' depends on axioms: [propext, Classical.choic
 -/
 #guard_msgs in
 #print axioms Hstar.Power.Native.faithful
+
+/-! ## Hstar.Oracle.ChurchBackground -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Background.certified : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Background.rules
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Background.certified
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Background.certified' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Background.certified
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Background.decide : ∀ {n : ℕ}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {v w : Hstar.DependentSyntax.Expr}
+  {sig : Hstar.DependentSyntax.Church.Signature n} (fuel depth : ℕ)
+  (i : Hstar.DependentSyntax.Derives (Hstar.DependentSyntax.typed [] (Hstar.DependentSyntax.Church.typeOf sig) v))
+  (j : Hstar.DependentSyntax.Derives (Hstar.DependentSyntax.typed [] (Hstar.DependentSyntax.Church.typeOf sig) w)),
+  Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Background.rules ⊆ s →
+    if
+        Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.recover fuel depth
+            i =
+          Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.recover fuel depth
+            j then
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+        (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.closed v)
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.closed w))
+    else
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+          (Hstar.Observation.Completion.Reflection.Work.Claim.nle
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.closed v)
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.closed w)) ∧
+        Hstar.Observation.Completion.Reflection.Work.Proves s
+          (Hstar.Observation.Completion.Reflection.Work.Claim.nle
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.closed w)
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.closed v))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Background.decide
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Background.decide' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Background.decide
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Background.equality : ∀ {n : ℕ}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {v w : Hstar.DependentSyntax.Expr},
+  Hstar.Observation.Completion.Reflection.Work.Direct.equations ⊆ s →
+    ∀ {t : Hstar.DependentSyntax.Church.Tree n},
+      Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Represents v t →
+        Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Represents w t →
+          Hstar.Observation.Completion.Reflection.Work.Proves s
+            (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+              (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.closed v)
+              (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.closed w))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Background.equality
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Background.equality' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Background.equality
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Background.universal : ∀ {A : Type}
+  {n : ℕ} {v w : Hstar.DependentSyntax.Expr} [inst : Hstar.CombinatoryAlgebra A],
+  Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Background.Extensional A →
+    ∀ {t : Hstar.DependentSyntax.Church.Tree n},
+      Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Represents v t →
+        Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Represents w t →
+          Hstar.Algebra.denote (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.closed v) =
+            Hstar.Algebra.denote (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.closed w)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Background.universal
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Background.universal' depends on axioms: [propext,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Background.universal
 
 /-! ## Hstar.Oracle.ChurchDecision -/
 
@@ -6778,6 +6926,24 @@ info: 'Hstar.Observation.Completion.GoalCode.Church.reflect' depends on axioms: 
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.GoalCode.Church.reflect
 
+/-! ## Hstar.Oracle.ChurchHole -/
+
+/--
+info: @Hstar.DependentSyntax.Church.Folds.Natural.fill : ∀ {n : ℕ} {sig : Hstar.DependentSyntax.Church.Signature n}
+  {f : Hstar.DependentSyntax.Church.Folds.Product (Hstar.DependentSyntax.Church.Folds.extend sig)}
+  {g : Hstar.DependentSyntax.Church.Folds.Product sig},
+  Hstar.DependentSyntax.Church.Folds.Natural f →
+    Hstar.DependentSyntax.Church.Folds.Natural g →
+      Hstar.DependentSyntax.Church.Folds.Natural (Hstar.DependentSyntax.Church.Folds.fill f g)
+-/
+#guard_msgs in
+#check @Hstar.DependentSyntax.Church.Folds.Natural.fill
+/--
+info: 'Hstar.DependentSyntax.Church.Folds.Natural.fill' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.DependentSyntax.Church.Folds.Natural.fill
+
 /-! ## Hstar.Oracle.ChurchInduction -/
 
 /--
@@ -6936,6 +7102,202 @@ info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.invariant
 
+/-! ## Hstar.Oracle.ChurchLean -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.equivalent : ∀ {n : ℕ}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {sig : Hstar.DependentSyntax.Church.Signature n}
+  {f g : Hstar.DependentSyntax.Church.Folds.Product sig},
+  Hstar.DependentSyntax.Church.Folds.Natural f →
+    Hstar.DependentSyntax.Church.Folds.Natural g →
+      Hstar.Observation.Completion.Reflection.Work.Certified s →
+        (Hstar.Observation.Completion.Reflection.Work.Proves s
+            (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+              (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.program f)
+              (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.program g)) ↔
+          f = g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.equivalent
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.equivalent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.equivalent
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.order_iff : ∀ {n : ℕ}
+  {sig : Hstar.DependentSyntax.Church.Signature n} {f g : Hstar.DependentSyntax.Church.Folds.Product sig},
+  Hstar.DependentSyntax.Church.Folds.Natural f →
+    Hstar.DependentSyntax.Church.Folds.Natural g →
+      (Hstar.Observation.Completion.DataTerms.value
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.program f) ≤
+          Hstar.Observation.Completion.DataTerms.value
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.program g) ↔
+        f = g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.order_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.order_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.order_iff
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.read_iff : ∀ {n : ℕ}
+  {sig : Hstar.DependentSyntax.Church.Signature n} {f g : Hstar.DependentSyntax.Church.Folds.Product sig},
+  Hstar.DependentSyntax.Church.Folds.Natural f →
+    Hstar.DependentSyntax.Church.Folds.Natural g →
+      (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.readTree f =
+          Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.readTree g ↔
+        f = g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.read_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.read_iff' depends on axioms: [propext,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.read_iff
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.recovered : ∀ {n : ℕ}
+  {sig : Hstar.DependentSyntax.Church.Signature n} (f : Hstar.DependentSyntax.Church.Folds.Product sig),
+  Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.extract ⋯ =
+    Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.readTree f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.recovered
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.recovered' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.recovered
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.rejected : ∀ {n : ℕ}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {sig : Hstar.DependentSyntax.Church.Signature n}
+  {f g : Hstar.DependentSyntax.Church.Folds.Product sig},
+  Hstar.DependentSyntax.Church.Folds.Natural f →
+    Hstar.DependentSyntax.Church.Folds.Natural g →
+      Hstar.Observation.Completion.Reflection.Work.Spine.rules ⊆ s →
+        Hstar.Observation.Completion.Reflection.Work.Certified s →
+          (Hstar.Observation.Completion.Reflection.Work.Proves s
+              (Hstar.Observation.Completion.Reflection.Work.Claim.nle
+                (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.program f)
+                (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.program g)) ↔
+            f ≠ g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.rejected
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.rejected' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.rejected
+
+/-! ## Hstar.Oracle.ChurchNative -/
+
+/--
+info: @Hstar.DependentSyntax.Church.Folds.faithful : ∀ {n k : ℕ} {sig : Hstar.DependentSyntax.Church.Signature n}
+  {t u : Hstar.DependentSyntax.Church.Folds.Part sig k},
+  Hstar.DependentSyntax.Church.Folds.erase t = Hstar.DependentSyntax.Church.Folds.erase u → t = u
+-/
+#guard_msgs in
+#check @Hstar.DependentSyntax.Church.Folds.faithful
+/--
+info: 'Hstar.DependentSyntax.Church.Folds.faithful' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.DependentSyntax.Church.Folds.faithful
+/--
+info: @Hstar.DependentSyntax.Church.Folds.fits : ∀ {n k : ℕ} {sig : Hstar.DependentSyntax.Church.Signature n}
+  (t : Hstar.DependentSyntax.Church.Folds.Part sig k),
+  Hstar.DependentSyntax.Church.Fits sig k (Hstar.DependentSyntax.Church.Folds.erase t)
+-/
+#guard_msgs in
+#check @Hstar.DependentSyntax.Church.Folds.fits
+/--
+info: 'Hstar.DependentSyntax.Church.Folds.fits' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.DependentSyntax.Church.Folds.fits
+
+/-! ## Hstar.Oracle.ChurchNaturality -/
+
+/--
+info: @Hstar.DependentSyntax.Church.Folds.criterion : ∀ {n : ℕ} {sig : Hstar.DependentSyntax.Church.Signature n}
+  {f : Hstar.DependentSyntax.Church.Folds.Product sig},
+  Hstar.DependentSyntax.Church.Folds.Natural f ↔
+    Hstar.DependentSyntax.Church.Folds.denote (Hstar.DependentSyntax.Church.Folds.tree f) = f
+-/
+#guard_msgs in
+#check @Hstar.DependentSyntax.Church.Folds.criterion
+/--
+info: 'Hstar.DependentSyntax.Church.Folds.criterion' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.DependentSyntax.Church.Folds.criterion
+/--
+info: @Hstar.DependentSyntax.Church.Folds.ext : ∀ {n : ℕ} {sig : Hstar.DependentSyntax.Church.Signature n}
+  {f g : Hstar.DependentSyntax.Church.Folds.Product sig},
+  Hstar.DependentSyntax.Church.Folds.Natural f →
+    Hstar.DependentSyntax.Church.Folds.Natural g →
+      (Hstar.DependentSyntax.Church.Folds.tree f = Hstar.DependentSyntax.Church.Folds.tree g ↔ f = g)
+-/
+#guard_msgs in
+#check @Hstar.DependentSyntax.Church.Folds.ext
+/--
+info: 'Hstar.DependentSyntax.Church.Folds.ext' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.DependentSyntax.Church.Folds.ext
+/--
+info: @Hstar.DependentSyntax.Church.Folds.natural : ∀ {n : ℕ} {sig : Hstar.DependentSyntax.Church.Signature n}
+  (t : Hstar.DependentSyntax.Church.Folds.Data sig),
+  Hstar.DependentSyntax.Church.Folds.Natural (Hstar.DependentSyntax.Church.Folds.denote t)
+-/
+#guard_msgs in
+#check @Hstar.DependentSyntax.Church.Folds.natural
+/--
+info: 'Hstar.DependentSyntax.Church.Folds.natural' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.DependentSyntax.Church.Folds.natural
+/--
+info: @Hstar.DependentSyntax.Church.Folds.representation : ∀ {n : ℕ} {sig : Hstar.DependentSyntax.Church.Signature n}
+  {f : Hstar.DependentSyntax.Church.Folds.Product sig},
+  Hstar.DependentSyntax.Church.Folds.Natural f →
+    ∃ t,
+      Hstar.DependentSyntax.Church.Folds.denote t = f ∧
+        ∀ (y : Hstar.DependentSyntax.Church.Folds.Data sig), Hstar.DependentSyntax.Church.Folds.denote y = f → y = t
+-/
+#guard_msgs in
+#check @Hstar.DependentSyntax.Church.Folds.representation
+/--
+info: 'Hstar.DependentSyntax.Church.Folds.representation' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.DependentSyntax.Church.Folds.representation
+/--
+info: @Hstar.DependentSyntax.Church.Folds.retraction : ∀ {n : ℕ} {sig : Hstar.DependentSyntax.Church.Signature n}
+  (t : Hstar.DependentSyntax.Church.Folds.Data sig),
+  Hstar.DependentSyntax.Church.Folds.tree (Hstar.DependentSyntax.Church.Folds.denote t) = t
+-/
+#guard_msgs in
+#check @Hstar.DependentSyntax.Church.Folds.retraction
+/--
+info: 'Hstar.DependentSyntax.Church.Folds.retraction' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.DependentSyntax.Church.Folds.retraction
+
 /-! ## Hstar.Oracle.ChurchOrder -/
 
 /--
@@ -7002,6 +7364,25 @@ info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.uniform
 
+/-! ## Hstar.Oracle.ChurchPath -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Path.route_correct : ∀ {n : ℕ}
+  {u t : Hstar.DependentSyntax.Church.Tree n},
+  t ≠ u →
+    Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Path.Separates
+      (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Path.record t)
+      (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Path.record u)
+      (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Path.route t u)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Path.route_correct
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Path.route_correct' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Path.route_correct
+
 /-! ## Hstar.Oracle.ChurchPower -/
 
 /--
@@ -7055,6 +7436,32 @@ info: 'Hstar.Observation.Completion.Church.test_comprehension' depends on axioms
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Church.test_comprehension
+
+/-! ## Hstar.Oracle.ChurchProbe -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Path.separates : ∀ {n : ℕ}
+  {v w : Hstar.DependentSyntax.Expr} {sig : Hstar.DependentSyntax.Church.Signature n}
+  (i : Hstar.DependentSyntax.Derives (Hstar.DependentSyntax.typed [] (Hstar.DependentSyntax.Church.typeOf sig) v))
+  (j : Hstar.DependentSyntax.Derives (Hstar.DependentSyntax.typed [] (Hstar.DependentSyntax.Church.typeOf sig) w)),
+  Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.extract i ≠
+      Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.extract j →
+    Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Path.Separates
+      (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.closed v)
+      (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.closed w)
+      (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Path.probe sig
+        (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.extract i)
+        (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.extract j))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Path.separates
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Path.separates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Path.separates
 
 /-! ## Hstar.Oracle.ChurchReadback -/
 
@@ -7330,6 +7737,166 @@ info: 'Hstar.Power.Native.Export.search_reflect' depends on axioms: [propext, Cl
 -/
 #guard_msgs in
 #print axioms Hstar.Power.Native.Export.search_reflect
+
+/-! ## Hstar.Oracle.ChurchSpine -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Path.bohm : ∀ {n : ℕ}
+  {v w : Hstar.DependentSyntax.Expr} {sig : Hstar.DependentSyntax.Church.Signature n} (fuel depth : ℕ)
+  (i : Hstar.DependentSyntax.Derives (Hstar.DependentSyntax.typed [] (Hstar.DependentSyntax.Church.typeOf sig) v))
+  (j : Hstar.DependentSyntax.Derives (Hstar.DependentSyntax.typed [] (Hstar.DependentSyntax.Church.typeOf sig) w)),
+  Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.recover fuel depth i ≠
+      Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.recover fuel depth j →
+    ∀ (a c : Hstar.Term),
+      Hstar.Reduces
+          (Hstar.Development.spine (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.closed v)
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Path.arguments fuel depth i
+              j a c))
+          a ∧
+        Hstar.Reduces
+          (Hstar.Development.spine (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.closed w)
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Path.arguments fuel depth i
+              j a c))
+          c
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Path.bohm
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Path.bohm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Path.bohm
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Path.negative : ∀ {n : ℕ}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {v w : Hstar.DependentSyntax.Expr}
+  {sig : Hstar.DependentSyntax.Church.Signature n} (fuel depth : ℕ)
+  (i : Hstar.DependentSyntax.Derives (Hstar.DependentSyntax.typed [] (Hstar.DependentSyntax.Church.typeOf sig) v))
+  (j : Hstar.DependentSyntax.Derives (Hstar.DependentSyntax.typed [] (Hstar.DependentSyntax.Church.typeOf sig) w)),
+  Hstar.Observation.Completion.Reflection.Work.Spine.rules ⊆ s →
+    Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.recover fuel depth i ≠
+        Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.recover fuel depth
+          j →
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+        (Hstar.Observation.Completion.Reflection.Work.Claim.nle
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.closed v)
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.closed w))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Path.negative
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Path.negative' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Path.negative
+
+/-! ## Hstar.Oracle.ChurchSubstitution -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.compile_eq : ∀ {n : ℕ}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {sig : Hstar.DependentSyntax.Church.Signature n}
+  {f g : Hstar.DependentSyntax.Church.Folds.Product sig}
+  {z : Hstar.DependentSyntax.Church.Folds.Product (Hstar.DependentSyntax.Church.Folds.extend sig)},
+  Hstar.Observation.Completion.Reflection.Work.Direct.equations ⊆ s →
+    Hstar.DependentSyntax.Church.Folds.Natural z →
+      Hstar.DependentSyntax.Church.Folds.Natural f →
+        Hstar.DependentSyntax.Church.Folds.fill z f = g →
+          Hstar.Observation.Completion.Reflection.Work.Proves s
+            (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+              (((Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.subst n).app
+                    (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.bare z)).app
+                (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.bare f))
+              (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.bare g))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.compile_eq
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.compile_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.compile_eq
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.compute : ∀ {A : Type} {n : ℕ}
+  {sig : Hstar.DependentSyntax.Church.Signature n} {f : Hstar.DependentSyntax.Church.Folds.Product sig}
+  [inst : Hstar.CombinatoryAlgebra A]
+  {z : Hstar.DependentSyntax.Church.Folds.Product (Hstar.DependentSyntax.Church.Folds.extend sig)},
+  Hstar.DependentSyntax.Church.Folds.Natural z →
+    Hstar.DependentSyntax.Church.Folds.Natural f →
+      Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Background.Extensional A →
+        Hstar.Algebra.denote
+            (((Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.subst n).app
+                  (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.bare z)).app
+              (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.bare f)) =
+          Hstar.Algebra.denote
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.bare
+              (Hstar.DependentSyntax.Church.Folds.fill z f))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.compute
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.compute' depends on axioms: [propext,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.compute
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.subst_at : ∀ {A : Type} {n : ℕ}
+  [inst : Hstar.CombinatoryAlgebra A] (a : Fin n → A) (f x : A),
+  Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.run
+      (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.operations A)
+      (Hstar.Algebra.app
+        (Hstar.Algebra.app
+          (Hstar.Algebra.denote
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.subst n))
+          f)
+        x)
+      a =
+    Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.run
+      (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.operations A)
+      (Hstar.Algebra.app f
+        (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.run
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.operations A) x
+          a))
+      a
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.subst_at
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.subst_at' depends on axioms: [propext,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.subst_at
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.substitute : ∀ {n : ℕ}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {sig : Hstar.DependentSyntax.Church.Signature n}
+  {f : Hstar.DependentSyntax.Church.Folds.Product sig}
+  {z : Hstar.DependentSyntax.Church.Folds.Product (Hstar.DependentSyntax.Church.Folds.extend sig)},
+  Hstar.Observation.Completion.Reflection.Work.Direct.equations ⊆ s →
+    Hstar.DependentSyntax.Church.Folds.Natural z →
+      Hstar.DependentSyntax.Church.Folds.Natural f →
+        Hstar.Observation.Completion.Reflection.Work.Proves s
+          (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+            (((Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.subst n).app
+                  (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.bare z)).app
+              (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.bare f))
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.bare
+              (Hstar.DependentSyntax.Church.Folds.fill z f)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.substitute
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.substitute' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.substitute
 
 /-! ## Hstar.Oracle.ChurchTags -/
 
@@ -43883,6 +44450,39 @@ info: 'Hstar.Observation.Completion.Dependent.Sparse.Names.double' depends on ax
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Dependent.Sparse.Names.double
+
+/-! ## Hstar.Oracle.SpineOrder -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Spine.apart : ∀ {x y : Hstar.Term}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Spine.rules ⊆ s →
+    ∀ (p : List Hstar.Term),
+      Hstar.Reduces (Hstar.Development.spine x p) Hstar.Term.top →
+        Hstar.Reduces (Hstar.Development.spine y p) Hstar.Term.bottom →
+          Hstar.Observation.Completion.Reflection.Work.Proves s
+            (Hstar.Observation.Completion.Reflection.Work.Claim.nle x y)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Spine.apart
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Spine.apart' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Spine.apart
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Spine.certified : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Spine.rules
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Spine.certified
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Spine.certified' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Spine.certified
 
 /-! ## Hstar.Oracle.SpineSK -/
 
