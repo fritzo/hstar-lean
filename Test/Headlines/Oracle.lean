@@ -638,6 +638,7 @@ import Hstar.Oracle.OrderTests
 import Hstar.Oracle.PairInduction
 import Hstar.Oracle.PairedLimits
 import Hstar.Oracle.PairedVerdicts
+import Hstar.Oracle.ParametricAlgebra
 import Hstar.Oracle.ParametricField
 import Hstar.Oracle.ParametricMeaning
 import Hstar.Oracle.ParametricModel
@@ -659,6 +660,7 @@ import Hstar.Oracle.PolarModel
 import Hstar.Oracle.PolarPrinciple
 import Hstar.Oracle.PolarReplay
 import Hstar.Oracle.PolarScott
+import Hstar.Oracle.PolymorphicIdentity
 import Hstar.Oracle.PositiveBounds
 import Hstar.Oracle.PositiveInductive
 import Hstar.Oracle.PowerArithmetic
@@ -1004,6 +1006,7 @@ import Hstar.Oracle.UniverseSentence
 import Hstar.Oracle.UniverseSource
 import Hstar.Oracle.UpperBoxes
 import Hstar.Oracle.UpperPower
+import Hstar.Oracle.VariableSoundness
 import Hstar.Oracle.WellFounded
 import Hstar.Oracle.WordFix
 import Hstar.Oracle.WordFixComplete
@@ -31198,6 +31201,25 @@ info: 'Hstar.Observation.Completion.Cut.verdict_iff' depends on axioms: [propext
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Cut.verdict_iff
 
+/-! ## Hstar.Oracle.ParametricAlgebra -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Actions.zip : ∀ {A : Type}
+  {o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A} {B : Type}
+  {p : Hstar.Observation.Completion.Reflection.FirstOrder.Ops B},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Actions o →
+    Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Actions p →
+      Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Actions
+        (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.zip o p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Actions.zip
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Actions.zip' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Actions.zip
+
 /-! ## Hstar.Oracle.ParametricField -/
 
 /--
@@ -32003,6 +32025,66 @@ info: 'Hstar.Observation.Completion.Reflection.Orthogonal.covers' depends on axi
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Orthogonal.covers
+
+/-! ## Hstar.Oracle.PolymorphicIdentity -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.identity : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool} {v : Hstar.DependentSyntax.Expr},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Base b s →
+    Hstar.DependentSyntax.Derives (Hstar.DependentSyntax.typed [] Hstar.DependentSyntax.poly v) →
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+        (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.closed v)
+          (Hstar.Term.k.app Hstar.Term.identity))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.identity
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.identity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.identity
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.open_identity : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool} {v : Hstar.DependentSyntax.Expr},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Base b s →
+    Hstar.DependentSyntax.Derives (Hstar.DependentSyntax.typed [] Hstar.DependentSyntax.poly v) →
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+        (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.term v)
+          (Hstar.Term.k.app (Hstar.Term.k.app Hstar.Term.identity)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.open_identity
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.open_identity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.open_identity
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.point : ∀ {A : Type}
+  {o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool} {v : Hstar.DependentSyntax.Expr},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Base b s →
+    Hstar.Observation.Completion.Reflection.FirstOrder.Interprets o s →
+      Hstar.DependentSyntax.Derives (Hstar.DependentSyntax.typed [] Hstar.DependentSyntax.poly v) →
+        ∀ (e r x : A),
+          o.ap (o.ap (o.post (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.term v) e) r) x = x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.point
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.point' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.point
 
 /-! ## Hstar.Oracle.PositiveBounds -/
 
@@ -48179,6 +48261,24 @@ info: 'Hstar.Observation.Completion.Reflection.Upper.realizes_iff' depends on ax
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Upper.realizes_iff
+
+/-! ## Hstar.Oracle.VariableSoundness -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Catalog.sound : ∀ {A : Type}
+  {o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Actions o →
+    ∀ (q : Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Catalog o)
+      {j : Hstar.DependentSyntax.Judgment}, Hstar.DependentSyntax.Derives j → q.Satisfies j
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Catalog.sound
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Catalog.sound' depends on axioms: [propext,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Catalog.sound
 
 /-! ## Hstar.Oracle.WellFounded -/
 
