@@ -72,6 +72,10 @@ import Hstar.Oracle.BoundUniversal
 import Hstar.Oracle.BoundUniversalGround
 import Hstar.Oracle.Boundedness
 import Hstar.Oracle.Callback
+import Hstar.Oracle.CallbackModel
+import Hstar.Oracle.CallbackRows
+import Hstar.Oracle.CallbackTables
+import Hstar.Oracle.CallbackUniverse
 import Hstar.Oracle.CanonicalNames
 import Hstar.Oracle.CertificateLimits
 import Hstar.Oracle.Certificates
@@ -322,6 +326,7 @@ import Hstar.Oracle.HornZeros
 import Hstar.Oracle.HuffmanCode
 import Hstar.Oracle.HybridQLess
 import Hstar.Oracle.HyperarithmeticalSupport
+import Hstar.Oracle.ImageLimit
 import Hstar.Oracle.Induction
 import Hstar.Oracle.InductionAlgebra
 import Hstar.Oracle.InductionBoundary
@@ -525,6 +530,7 @@ import Hstar.Oracle.PrincipalTypes
 import Hstar.Oracle.ProductPrograms
 import Hstar.Oracle.Profile
 import Hstar.Oracle.ProfileInjection
+import Hstar.Oracle.ProgramImages
 import Hstar.Oracle.ProjectionAlgebra
 import Hstar.Oracle.ProjectionClosure
 import Hstar.Oracle.ProjectionJoin
@@ -579,6 +585,7 @@ import Hstar.Oracle.ReflectionLevels
 import Hstar.Oracle.Refutation
 import Hstar.Oracle.RejectionAdjunction
 import Hstar.Oracle.RelationAlgebra
+import Hstar.Oracle.RelationLimits
 import Hstar.Oracle.RelationPrograms
 import Hstar.Oracle.RelationalHorn
 import Hstar.Oracle.RelativeCollection
@@ -688,6 +695,7 @@ import Hstar.Oracle.SingleLists
 import Hstar.Oracle.SinglePoint
 import Hstar.Oracle.SingleSeed
 import Hstar.Oracle.Sketch
+import Hstar.Oracle.SmallAction
 import Hstar.Oracle.SmallImages
 import Hstar.Oracle.SmallRelations
 import Hstar.Oracle.SourceEncoding
@@ -4341,6 +4349,75 @@ info: 'Hstar.Observation.Completion.wellFoundedPart_boox' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.wellFoundedPart_boox
+
+/-! ## Hstar.Oracle.CallbackModel -/
+
+/--
+info: @Hstar.Observation.Completion.Callbacks.realized : ∀ {α : Type} (A : Hstar.Observation.Completion.DataPrograms α)
+  [Countable α] [Infinite α],
+  ∃ β d E c,
+    Hstar.Observation.Completion.Callbacks.World (Hstar.Observation.Completion.Callbacks.reindex A d)
+      (Hstar.Observation.Completion.Callbacks.Listed (Hstar.Observation.Completion.Callbacks.reindex A d) c) E
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Callbacks.realized
+/--
+info: 'Hstar.Observation.Completion.Callbacks.realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Callbacks.realized
+
+/-! ## Hstar.Oracle.CallbackRows -/
+
+/--
+info: @Hstar.Observation.Completion.Callbacks.Table.mul : ∀ {α : Type} {A : Hstar.Observation.Completion.DataPrograms α}
+  {f g : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Callbacks.Table A f →
+    Hstar.Observation.Completion.Callbacks.Table A g →
+      Hstar.Observation.Completion.Callbacks.edge A (f.comp g) =
+        Hstar.Membership.Relations.mul (Hstar.Observation.Completion.Callbacks.edge A f)
+          (Hstar.Observation.Completion.Callbacks.edge A g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Callbacks.Table.mul
+/--
+info: 'Hstar.Observation.Completion.Callbacks.Table.mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Callbacks.Table.mul
+
+/-! ## Hstar.Oracle.CallbackTables -/
+
+/--
+info: @Hstar.Observation.Completion.Callbacks.Table.foundation : ∀ {α : Type}
+  {A : Hstar.Observation.Completion.DataPrograms α} {f : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Callbacks.Table A f →
+    ((A.project.comp (f.comp A.project)).UniqueFix ↔
+      WellFounded (Hstar.Membership.Relations.rev (Hstar.Observation.Completion.Callbacks.edge A f)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Callbacks.Table.foundation
+/--
+info: 'Hstar.Observation.Completion.Callbacks.Table.foundation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Callbacks.Table.foundation
+
+/-! ## Hstar.Oracle.CallbackUniverse -/
+
+/--
+info: @Hstar.Observation.Completion.Callbacks.World.zfc : ∀ {α : Type} {A : Hstar.Observation.Completion.DataPrograms α}
+  {C : Hstar.Observation.Completion → Prop} {E : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Callbacks.World A C E →
+    Hstar.Membership.ZFC (Hstar.Observation.Completion.Callbacks.mem A E)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Callbacks.World.zfc
+/--
+info: 'Hstar.Observation.Completion.Callbacks.World.zfc' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Callbacks.World.zfc
 
 /-! ## Hstar.Oracle.CanonicalNames -/
 
@@ -16603,6 +16680,28 @@ info: 'Hstar.QLess.tableIndex_not_hyperarithmetical' depends on axioms: [propext
 #guard_msgs in
 #print axioms Hstar.QLess.tableIndex_not_hyperarithmetical
 
+/-! ## Hstar.Oracle.ImageLimit -/
+
+/--
+info: @Hstar.Observation.Completion.DataPrograms.no_total_lift : ∀ {α : Type}
+  (A : Hstar.Observation.Completion.DataPrograms α) {e : Hstar.Membership.Relations.Rel α}
+  {ok : Hstar.Membership.Relations.Rel α → Prop},
+  Hstar.Membership.Relations.Universe e ok →
+    WellFounded e →
+      ¬∃ l,
+          ∀ (r : Hstar.Membership.Relations.Rel α),
+            ok r →
+              Hstar.Membership.Relations.Mapping r →
+                ∃ f, Hstar.Membership.Relations.Acts e ok r f ∧ l.app (A.rel A r) = A.rel A f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataPrograms.no_total_lift
+/--
+info: 'Hstar.Observation.Completion.DataPrograms.no_total_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataPrograms.no_total_lift
+
 /-! ## Hstar.Oracle.Induction -/
 
 /--
@@ -25476,6 +25575,31 @@ info: 'Hstar.Observation.Completion.ProfileInjection.reflects' depends on axioms
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.ProfileInjection.reflects
 
+/-! ## Hstar.Oracle.ProgramImages -/
+
+/--
+info: @Hstar.Observation.Completion.DataPrograms.lift_iff : ∀ {α : Type} (A : Hstar.Observation.Completion.DataPrograms α)
+  {e : Hstar.Membership.Relations.Rel α} {ok : Hstar.Membership.Relations.Rel α → Prop},
+  Hstar.Membership.Relations.Basis e ok →
+    (Hstar.Membership.Relations.Images e ok ↔
+      ∀ (r : Hstar.Membership.Relations.Rel α),
+        ok r →
+          (A.rel A (Hstar.Membership.Relations.rev r)).comp (A.rel A r) ≤ A.project →
+            ∃ f,
+              ok f ∧
+                (A.rel A (Hstar.Membership.Relations.rev f)).comp (A.rel A f) ≤ A.project ∧
+                  A.project ≤ (A.rel A f).comp (A.rel A (Hstar.Membership.Relations.rev f)) ∧
+                    (A.rel A f).comp (A.rel A (Hstar.Membership.Relations.rev e)) =
+                      (A.rel A (Hstar.Membership.Relations.rev e)).comp (A.rel A r))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataPrograms.lift_iff
+/--
+info: 'Hstar.Observation.Completion.DataPrograms.lift_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataPrograms.lift_iff
+
 /-! ## Hstar.Oracle.ProjectionAlgebra -/
 
 /--
@@ -28468,6 +28592,21 @@ info: 'Hstar.Observation.Completion.representsTrans_relTrans' depends on axioms:
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.representsTrans_relTrans
+
+/-! ## Hstar.Oracle.RelationLimits -/
+
+/--
+info: @Hstar.Observation.Completion.DataPrograms.rel_union : ∀ {ι : Type} [Nonempty ι] {α β : Type}
+  (A : Hstar.Observation.Completion.DataPrograms α) (B : Hstar.Observation.Completion.DataPrograms β)
+  {p : ι → α → β → Prop}, Directed (fun x1 x2 => x1 ≤ x2) p → (A.rel B fun x y => ∃ i, p i x y) = ⨆ i, A.rel B (p i)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.DataPrograms.rel_union
+/--
+info: 'Hstar.Observation.Completion.DataPrograms.rel_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.DataPrograms.rel_union
 
 /-! ## Hstar.Oracle.RelationPrograms -/
 
@@ -33632,6 +33771,40 @@ info: 'Hstar.Observation.Completion.sketch_read' depends on axioms: [propext, Cl
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.sketch_read
+
+/-! ## Hstar.Oracle.SmallAction -/
+
+/--
+info: @Hstar.Membership.Relations.Universe.acts_iff : ∀ {α : Type u_1} {e r : Hstar.Membership.Relations.Rel α}
+  {ok : Hstar.Membership.Relations.Rel α → Prop},
+  Hstar.Membership.Relations.Universe e ok →
+    ((∃ f, Hstar.Membership.Relations.Acts e ok r f) ↔
+      Hstar.Membership.Relations.Factors ok (Hstar.Membership.Relations.rev e) r)
+-/
+#guard_msgs in
+#check @Hstar.Membership.Relations.Universe.acts_iff
+/--
+info: 'Hstar.Membership.Relations.Universe.acts_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Relations.Universe.acts_iff
+/--
+info: @Hstar.Membership.Relations.Universe.natural : ∀ {α : Type u_1} {e r f g : Hstar.Membership.Relations.Rel α}
+  {ok : Hstar.Membership.Relations.Rel α → Prop},
+  Hstar.Membership.Relations.Universe e ok →
+    ∀ {u : Hstar.Membership.Relations.Rel α},
+      Hstar.Membership.Relations.Acts e ok r f →
+        Hstar.Membership.Relations.Acts e ok f g →
+          Hstar.Membership.Relations.Acts e ok (Hstar.Membership.Relations.rev e) u →
+            Hstar.Membership.Relations.mul g u = Hstar.Membership.Relations.mul u f
+-/
+#guard_msgs in
+#check @Hstar.Membership.Relations.Universe.natural
+/--
+info: 'Hstar.Membership.Relations.Universe.natural' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Relations.Universe.natural
 
 /-! ## Hstar.Oracle.SmallImages -/
 
