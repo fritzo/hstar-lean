@@ -81,3 +81,9 @@ opaque host kernel call gives no proof of item 1. The theorem does not
 identify resource-bounded acceptance with unbounded logical provability.
 No special oracle, assumed kernel correctness axiom or extra relation
 is used in either implication.
+
+## Choosing which syntax to keep
+
+[Contextual observations](kernel-context.md) bound what can safely
+be erased. [Finite selection](kernel-matrix.md) turns that question
+into an executable search on a fixed collection of requests.

@@ -98,6 +98,11 @@ Beyond the paper, checked Lean 4 results are organized into ten areas
   constructor signatures. [Natural Lean operations](doc/lean-folds.md)
   compile to composition. Two such programs generate
   [binary words and languages](doc/binary-languages.md).
+- **[Quoting Lean](doc/kernel-quotation.md)** preserves kernel syntax.
+  [Context tests](doc/kernel-context.md) characterize safe erasure under
+  binders. For a [finite kernel table](doc/kernel-matrix.md), a signed
+  comparison of ordinary programs recovers every answer. The
+  [uniform checker](doc/quoted-search.md) remains conditional.
 - **[Set theory and induction](doc/program-foundations.md)** use sets
   that act on arguments. The [original translation](doc/zfc-transfer.md)
   adds a closed assertion that a

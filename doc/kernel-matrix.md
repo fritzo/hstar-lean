@@ -56,8 +56,9 @@ Repeated positive pairs are removed before constructing the programs.
 exactly when their complete answer vectors agree. This is equality within
 one fixed interface. It is not a Lean theorem equating the original terms.
 
-The optimization minimizes the number of selected questions, not total
-program size or the number of equivalence classes needed for a proof.
+The optimization minimizes the number of selected questions. Total
+program size and the number of equivalence classes needed for a proof
+are separate costs.
 The output programs still grow with the number of positive patterns.
 A fixed pair of programs independent of the corpus remains a separate goal.
 
@@ -88,3 +89,37 @@ omitted on each side, one accepted proof and its goal are both represented
 by divergence. Testing their pair for success by convergence alone would
 force success on every larger input. The signed comparison recovers just
 the diagonal.
+
+## Exhaustive small check
+
+Signed recovery admits a shorter column selection on **138 of the 512**
+Boolean tables with three rows and three columns. Here we compress
+the rows and keep each original column as a separate query. By
+`Table.additional`, every such query is recoverable by a convergence
+test exactly when the projection reflects inclusion of rows. For signed
+tests `Table.signed_criterion` requires only reflection of equality.
+
+| Minimum signed width | Minimum convergence width | Tables |
+| --- | --- | --- |
+| 0 | 0 | 8 |
+| 1 | 1 | 114 |
+| 1 | 2 | 54 |
+| 2 | 2 | 252 |
+| 2 | 3 | 84 |
+
+This exhaustive example illustrates the distinction between the two
+criteria. The distribution is synthetic. These counts predict neither
+term costs nor throughput in a saturated equivalence graph.
+
+The script also replays all 4,608 comparisons on the generated terms.
+The initial diagnostic depth of 2,000 ran out on a synthetic case.
+The committed limit of 12,000 covered all cases. To run all masks in
+one process, omit both arguments after the filename. These four runs
+partition them by residue for a quicker parallel check.
+
+```sh
+for k in 0 1 2 3; do
+  lake env lean --run scripts/kernel_matrix.lean 4 "$k" &
+done
+wait
+```

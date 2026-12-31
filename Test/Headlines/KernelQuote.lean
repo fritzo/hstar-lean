@@ -42,6 +42,7 @@ import Hstar.KernelQuote.Selectors
 import Hstar.KernelQuote.Separation
 import Hstar.KernelQuote.Signed
 import Hstar.KernelQuote.SignedSelection
+import Hstar.KernelQuote.Stability
 import Hstar.KernelQuote.Verifier
 import Hstar.KernelQuote.ZeroArgs
 
@@ -1483,6 +1484,39 @@ info: 'Hstar.KernelQuote.Table.signed_criterion' depends on axioms: [propext, Cl
 -/
 #guard_msgs in
 #print axioms Hstar.KernelQuote.Table.signed_criterion
+
+/-! ## Hstar.KernelQuote.Stability -/
+
+/--
+info: @Hstar.KernelQuote.matrix_truth : ∀ {n m : ℕ} (A : Fin n → Hstar.KernelQuote.Table.Bits m) (x : Fin n) (y : Fin m),
+  ((Hstar.KernelQuote.Table.compiler A).ask (Hstar.KernelQuote.Table.literal A x)
+        (Hstar.KernelQuote.Table.literal (fun b a => A a b) y)).True ↔
+    A x y = true
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.matrix_truth
+/--
+info: 'Hstar.KernelQuote.matrix_truth' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.matrix_truth
+/--
+info: @Hstar.KernelQuote.robust_iff : ∀ {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Certified s →
+    ∀ {α : Type} (P : α → Prop) (q : α → Hstar.Observation.Completion.Reflection.Work.Claim),
+      (∀ (t : Hstar.Observation.Completion.Reflection.Work.Bundle),
+          s ⊆ t →
+            Hstar.Observation.Completion.Reflection.Work.Certified t →
+              ∀ (x : α), Hstar.Observation.Completion.Reflection.Work.Proves t (q x) ↔ P x) ↔
+        (∀ (x : α), P x → Hstar.Observation.Completion.Reflection.Work.Proves s (q x)) ∧ ∀ (x : α), (q x).True → P x
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.robust_iff
+/--
+info: 'Hstar.KernelQuote.robust_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.robust_iff
 
 /-! ## Hstar.KernelQuote.Verifier -/
 

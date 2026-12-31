@@ -6,6 +6,19 @@ are provably incomparable by information order. The proof checker in
 this first experiment is **Lean's host kernel**. The round trip alone
 does not implement its checking algorithm in the program algebra.
 
+## How far can the representation be compressed?
+
+A fixed finite corpus admits a complete answer. The uniform problem
+is still open. The following results use different interfaces.
+
+| Interface | Result |
+| --- | --- |
+| [Original syntax](#what-survives-quotation) | Every difference is detectable by a program |
+| [Checking and search](quoted-search.md) | Exact characterization by recursive enumerability, conditional for the host checker |
+| [Arbitrary surrounding expressions](kernel-context.md) | Maximal compatible semantic order for positive tests |
+| [Selected questions](kernel-literals.md) | Literal projections with exactly the intended provable equalities |
+| [Both sides of a finite table](kernel-matrix.md) | Shortest separating sublists and an executable compiler for signed comparisons |
+
 ## What survives quotation
 
 The input is Lean's own data, including proof bodies. The namespace is

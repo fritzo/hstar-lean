@@ -27,20 +27,20 @@ def evaluate (c : Classifier) (x y : Hstar.Term) (width : Nat) : Option Bool := 
   let .nle l r := c.ask x y | none
   let mut result := false
   for t in List.finRange width do
-    let a ← hit 2000 (Table.read l t) [.j]
-    let b ← hit 2000 (Table.read r t) [.j]
+    let a ← hit 12000 (Table.read l t) [.j]
+    let b ← hit 12000 (Table.read r t) [.j]
     result := result || (a && !b)
   return result
 
-def replayTable {n m : Nat} (A : Fin n → Bits m) : IO Unit := do
+def replayTable {n m : Nat} (A : Fin n → Bits m) (verbose := true) : IO Unit := do
   let B := fun y x => A x y
   let width := (entries A (compact A) (compact B)).dedup.length
   let c := compiler A
-  IO.println s!"{n} proofs, {m} goals, {width} distinct positive patterns"
-  IO.println s!"questions on proofs {minimum A}, questions on goals {minimum B}"
+  if verbose then IO.println s!"{n} proofs, {m} goals, {width} distinct positive patterns"
+  if verbose then IO.println s!"questions on proofs {minimum A}, questions on goals {minimum B}"
   for x in List.finRange n do
     let ans := List.ofFn (A x)
-    IO.println s!"{x} gives {ans}"
+    if verbose then IO.println s!"{x} gives {ans}"
     for y in List.finRange m do
       let result := evaluate c (literal A x) (literal B y) width
       unless result == some (A x y) do
@@ -78,3 +78,35 @@ def replayTable {n m : Nat} (A : Fin n → Bits m) : IO Unit := do
   -- Check both degenerate classifiers with no questions.
   replayTable (n := 2) (m := 1) (fun _ _ => false)
   replayTable (n := 1) (m := 2) (fun _ _ => true)
+
+/-- Positive recovery must reflect inclusion as well as equality. -/
+def monotoneWidth (A : Fin 3 → Bits 3) : Nat :=
+  let xs := List.finRange 3
+  let subset := fun (ks : List (Fin 3)) (i j : Fin 3) =>
+    ks.all (fun k => !(A i k) || A j k)
+  let good := fun ks =>
+    xs.all (fun i => xs.all (fun j => !(subset ks i j) || subset xs i j))
+  (choose good xs xs.sublists).length
+
+#eval show IO Unit from do
+  let mut wins := 0
+  for mask in [:512] do
+    let A := fun (i j : Fin 3) => mask.testBit (i.val * 3 + j.val)
+    let signedWidth := (minimum A).length
+    let positiveWidth := monotoneWidth A
+    unless signedWidth <= positiveWidth do throw (IO.userError "inconsistent minima")
+    if signedWidth < positiveWidth then wins := wins + 1
+  IO.println s!"Signed tests save columns on {wins} of 512 matrices."
+
+-- Also exercise the literal evaluator on every 3 by 3 acceptance matrix.
+def main (args : List String) : IO Unit := do
+  let count := (args[0]?.bind String.toNat?).getD 1
+  let offset := (args[1]?.bind String.toNat?).getD 0
+  if count == 0 || offset >= count then throw (IO.userError "invalid stride or offset")
+  let mut replayed := 0
+  for mask in [:512] do
+    if mask % count != offset then continue
+    let A := fun (i j : Fin 3) => mask.testBit (i.val * 3 + j.val)
+    try replayTable A false catch e => throw (IO.userError s!"mask {mask} {e}")
+    replayed := replayed + 1
+  IO.println s!"{replayed} synthetic matrices passed (offset {offset}, stride {count})"

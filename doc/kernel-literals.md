@@ -72,3 +72,9 @@ pattern occurs and monotonicity bounds every other contribution. This
 is an executable construction given a covering list. The existence
 proof does not compute that list for an infinite input domain. Worst
 case size is exponential in the number of selected questions.
+
+## Allowing both operands to vary
+
+[Signed comparisons](kernel-matrix.md) can recover any property
+constant on the retained answer patterns. A negative comparison
+between two monotone programs can detect a missing bit.

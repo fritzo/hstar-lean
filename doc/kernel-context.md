@@ -78,6 +78,25 @@ for every encoding whose frames act by programs. This particular judgment
 leaves no room to hide an unsafe identification in the gap between
 semantics and provability.
 
+## What if the Horn rules keep growing?
+
+For a fixed source judgment, allowing **every sound extension** closes
+the semantic gap on the chosen target claim. This is the scope of
+[robust_iff](../Hstar/KernelQuote/Stability.lean). A translation into a
+single claim is exact under all such extensions precisely when
+
+1. each positive source instance has a deduction in the base, and
+2. semantic truth of the target claim implies the source judgment.
+
+The proof of necessity adds just the true target claim as a ground
+fact. Any hidden false positive would then become derivable.
+Sufficiency uses weakening and soundness. For a fixed target theory,
+or a restricted family of permitted future laws, the ground extension
+argument may no longer apply. This is a design choice about the
+translation contract. It makes no assumption of completeness for the
+whole semantic theory. `matrix_truth` instantiates the result on the
+[finite signed compiler](kernel-matrix.md).
+
 ## Finiteness and its cost
 
 [realization](../Hstar/KernelQuote/Realization.lean) attains that bound
