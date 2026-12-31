@@ -117,6 +117,7 @@ import Hstar.Oracle.CanonicalNames
 import Hstar.Oracle.CanonicalStreams
 import Hstar.Oracle.CertificateLimits
 import Hstar.Oracle.Certificates
+import Hstar.Oracle.CheckedListFold
 import Hstar.Oracle.ChoicesBoolean
 import Hstar.Oracle.ChoicesCode
 import Hstar.Oracle.ChoicesCorners
@@ -533,7 +534,10 @@ import Hstar.Oracle.LevelPower
 import Hstar.Oracle.LevelRestriction
 import Hstar.Oracle.LevelSelection
 import Hstar.Oracle.LimitTest
+import Hstar.Oracle.ListCase
+import Hstar.Oracle.ListCasesByLength
 import Hstar.Oracle.ListOrbit
+import Hstar.Oracle.ListProductLimit
 import Hstar.Oracle.LocalAdequacy
 import Hstar.Oracle.LocalEquations
 import Hstar.Oracle.LocalJoinBasis
@@ -629,6 +633,11 @@ import Hstar.Oracle.NativeGround
 import Hstar.Oracle.NativeRead
 import Hstar.Oracle.NormalForm
 import Hstar.Oracle.Observability
+import Hstar.Oracle.ObservationBounds
+import Hstar.Oracle.ObservationDiagonal
+import Hstar.Oracle.ObservationLimit
+import Hstar.Oracle.ObservationProduct
+import Hstar.Oracle.ObservedOrbit
 import Hstar.Oracle.ObserverAlgebra
 import Hstar.Oracle.ObserverAnnihilator
 import Hstar.Oracle.ObserverBackground
@@ -863,6 +872,10 @@ import Hstar.Oracle.ScottCode
 import Hstar.Oracle.ScottEnum
 import Hstar.Oracle.ScottFold
 import Hstar.Oracle.ScottGame
+import Hstar.Oracle.ScottListArrow
+import Hstar.Oracle.ScottListDomain
+import Hstar.Oracle.ScottListExact
+import Hstar.Oracle.ScottListObserver
 import Hstar.Oracle.ScottProjection
 import Hstar.Oracle.ScottRules
 import Hstar.Oracle.ScottSyntax
@@ -6589,6 +6602,26 @@ info: 'Hstar.Observation.Completion.greatest_certificate' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.greatest_certificate
+
+/-! ## Hstar.Oracle.CheckedListFold -/
+
+/--
+info: Hstar.Observation.Completion.ScottData.fold_at : ∀ (z op : Hstar.Term) (x : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.ScottData.fold z op)).app x =
+    (((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.ScottData.tag).app x).app
+          (Hstar.Observation.Completion.DataTerms.value z)).app
+      (((Hstar.Observation.Completion.DataTerms.value op).app
+            ((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.ScottData.head).app x)).app
+        ((Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.ScottData.fold z op)).app
+          ((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.ScottData.rest).app x)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.fold_at
+/--
+info: 'Hstar.Observation.Completion.ScottData.fold_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.fold_at
 
 /-! ## Hstar.Oracle.ChoicesBoolean -/
 
@@ -27054,6 +27087,35 @@ info: 'Hstar.Observation.Completion.LimitTest.test_eq_identity_iff' depends on a
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.LimitTest.test_eq_identity_iff
 
+/-! ## Hstar.Oracle.ListCase -/
+
+/--
+info: Hstar.Observation.Completion.ScottData.put_at : ∀ (a t z h : Hstar.Observation.Completion),
+  ((Hstar.Observation.Completion.ScottData.put a t).app z).app h = (h.app a).app t
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.put_at
+/--
+info: 'Hstar.Observation.Completion.ScottData.put_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.put_at
+
+/-! ## Hstar.Oracle.ListCasesByLength -/
+
+/--
+info: Hstar.Observation.Completion.ScottData.lookup_at : ∀ (f : ℕ → Hstar.Observation.Completion)
+  (xs : List Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.ScottData.lookup f).app (Hstar.Observation.Completion.ScottData.encode xs) = f xs.length
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.lookup_at
+/--
+info: 'Hstar.Observation.Completion.ScottData.lookup_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.lookup_at
+
 /-! ## Hstar.Oracle.ListOrbit -/
 
 /--
@@ -27082,6 +27144,35 @@ info: 'Hstar.Observation.Completion.TraceTest.Lists.list_value' depends on axiom
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.TraceTest.Lists.list_value
+
+/-! ## Hstar.Oracle.ListProductLimit -/
+
+/--
+info: @Hstar.Observation.Completion.ScottData.no_full : ∀ {X Z : Set Hstar.Observation.Completion}
+  {f : ℕ → Hstar.Observation.Completion},
+  X.Nonempty →
+    Z.Nonempty →
+      Hstar.Observation.Completion.Relabel.Cover.Product Z (fun x => Hstar.Observation.Completion.ScottData.lists X) f →
+        ∀ (r : Hstar.Observation.Completion), ¬Hstar.Observation.Completion.TraceTest.Observes Z r
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.no_full
+/--
+info: 'Hstar.Observation.Completion.ScottData.no_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.no_full
+/--
+info: @Hstar.Observation.Completion.ScottData.not_compact : ∀ {X : Set Hstar.Observation.Completion},
+  X.Nonempty → ¬Hstar.Observation.Completion.Relabel.Cover.Compact (Hstar.Observation.Completion.ScottData.lists X)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.not_compact
+/--
+info: 'Hstar.Observation.Completion.ScottData.not_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.not_compact
 
 /-! ## Hstar.Oracle.LocalAdequacy -/
 
@@ -30614,6 +30705,126 @@ info: 'Hstar.QLess.trueTrace_diagonal_not_hyperarithmetical' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms Hstar.QLess.trueTrace_diagonal_not_hyperarithmetical
+
+/-! ## Hstar.Oracle.ObservationBounds -/
+
+/--
+info: @Hstar.Observation.Completion.Relabel.Cover.decompose : ∀ {X : Set Hstar.Observation.Completion}
+  {r : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.TraceTest.Observes X r →
+    ∃ A, (∀ x ∈ X, ∃ i, x ∈ A i) ∧ ∀ (i : ℕ), A i ⊆ X ∧ Hstar.Observation.Completion.Relabel.Cover.BoundedIn (A i) X
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.Cover.decompose
+/--
+info: 'Hstar.Observation.Completion.Relabel.Cover.decompose' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.Cover.decompose
+
+/-! ## Hstar.Oracle.ObservationDiagonal -/
+
+/--
+info: @Hstar.Observation.Completion.Relabel.Cover.eventual : ∀ {X : Set Hstar.Observation.Completion}
+  {r : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.TraceTest.Observes X r →
+    ∀ (p : ℕ → ℕ → Hstar.Observation.Completion),
+      (∀ (n : ℕ), ∀ x ∈ X, ∃ j, (p n j).app x ≠ Hstar.Observation.Completion.embed ⊥) →
+        ∃ b, ∀ x ∈ X, ∃ m, ∀ n ≥ m, ∃ j ≤ b n, (p n j).app x ≠ Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.Cover.eventual
+/--
+info: 'Hstar.Observation.Completion.Relabel.Cover.eventual' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.Cover.eventual
+
+/-! ## Hstar.Oracle.ObservationLimit -/
+
+/--
+info: @Hstar.Observation.Completion.Relabel.Cover.bounded_readings : ∀ {X : Set Hstar.Observation.Completion}
+  {r : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.TraceTest.Observes X r →
+    ∀ (p : ℕ → ℕ → Hstar.Observation.Completion),
+      (∀ x ∈ X, ∃ a, Hstar.Observation.Completion.Relabel.Cover.Reads p x a) →
+        ∃ b, ∀ x ∈ X, ∀ (a : ℕ → ℕ), Hstar.Observation.Completion.Relabel.Cover.Reads p x a → ∃ m, ∀ n ≥ m, a n ≤ b n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.Cover.bounded_readings
+/--
+info: 'Hstar.Observation.Completion.Relabel.Cover.bounded_readings' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.Cover.bounded_readings
+/--
+info: @Hstar.Observation.Completion.Relabel.Cover.no_streams : ∀ {X : Set Hstar.Observation.Completion}
+  {r : Hstar.Observation.Completion} {letters : ℕ → Hstar.Observation.Completion},
+  Hstar.Observation.Completion.StreamOrder.Separated letters →
+    ∀ (dec : ℕ → Hstar.Observation.Completion),
+      (∀ x ∈ X, ∃ a, ∀ (n : ℕ), (dec n).app x = letters (a n)) →
+        (∀ (a : ℕ → ℕ), ∃ x ∈ X, ∀ (n : ℕ), (dec n).app x = letters (a n)) →
+          ¬Hstar.Observation.Completion.TraceTest.Observes X r
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.Cover.no_streams
+/--
+info: 'Hstar.Observation.Completion.Relabel.Cover.no_streams' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.Cover.no_streams
+
+/-! ## Hstar.Oracle.ObservationProduct -/
+
+/--
+info: @Hstar.Observation.Completion.Relabel.Cover.compact_power : ∀ {X : Set Hstar.Observation.Completion}
+  {r : Hstar.Observation.Completion} {f : ℕ → Hstar.Observation.Completion} {Z : Set Hstar.Observation.Completion},
+  Hstar.Observation.Completion.TraceTest.Observes X r →
+    Hstar.Observation.Completion.Relabel.Cover.Product X (fun x => Z) f →
+      X.Nonempty → Hstar.Observation.Completion.Relabel.Cover.Compact Z
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.Cover.compact_power
+/--
+info: 'Hstar.Observation.Completion.Relabel.Cover.compact_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.Cover.compact_power
+/--
+info: @Hstar.Observation.Completion.Relabel.Cover.compact_tail : ∀ {X : Set Hstar.Observation.Completion}
+  {r : Hstar.Observation.Completion} {fibers : ℕ → Set Hstar.Observation.Completion}
+  {f : ℕ → Hstar.Observation.Completion},
+  Hstar.Observation.Completion.TraceTest.Observes X r →
+    Hstar.Observation.Completion.Relabel.Cover.Product X fibers f →
+      X.Nonempty → ∃ m, ∀ n ≥ m, Hstar.Observation.Completion.Relabel.Cover.Compact (fibers n)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.Cover.compact_tail
+/--
+info: 'Hstar.Observation.Completion.Relabel.Cover.compact_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.Cover.compact_tail
+
+/-! ## Hstar.Oracle.ObservedOrbit -/
+
+/--
+info: @Hstar.Observation.Completion.ScottData.Restricted.observer : ∀ {A : Set Hstar.Observation.Completion} {a : Hstar.Term},
+  Hstar.Observation.Completion.TraceTest.Observes A (Hstar.Observation.Completion.DataTerms.value a) →
+    ∀ (t z : Hstar.Term),
+      Hstar.Observation.Completion.TraceTest.Observes
+        {u |
+          Hstar.Observation.Completion.ScottData.Restricted.Reach A (Hstar.Observation.Completion.DataTerms.value t)
+            (Hstar.Observation.Completion.DataTerms.value z) u}
+        (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.ScottData.Restricted.key a t z))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.Restricted.observer
+/--
+info: 'Hstar.Observation.Completion.ScottData.Restricted.observer' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.Restricted.observer
 
 /-! ## Hstar.Oracle.ObserverAlgebra -/
 
@@ -41566,6 +41777,141 @@ info: 'Hstar.Observation.Completion.Structural.testwin_universal' depends on axi
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Structural.testwin_universal
+
+/-! ## Hstar.Oracle.ScottListArrow -/
+
+/--
+info: @Hstar.Observation.Completion.ScottData.arrow_eq : ∀ {X : Set Hstar.Observation.Completion} {r : Hstar.Term},
+  Hstar.Observation.Completion.TraceTest.Observes X (Hstar.Observation.Completion.DataTerms.value r) →
+    ∀ (a b : Hstar.Term),
+      Hstar.Observation.Completion.ScottData.maps X
+          (Hstar.Observation.Completion.Relabel.Equalizer (Hstar.Observation.Completion.DataTerms.value a)
+            (Hstar.Observation.Completion.DataTerms.value b)) =
+        Hstar.Observation.Completion.Relabel.Equalizer
+          (Hstar.Observation.Completion.DataTerms.value (r.comp (Hstar.Term.b.app a)))
+          (Hstar.Observation.Completion.DataTerms.value (r.comp (Hstar.Term.b.app b)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.arrow_eq
+/--
+info: 'Hstar.Observation.Completion.ScottData.arrow_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.arrow_eq
+/--
+info: @Hstar.Observation.Completion.ScottData.full_power : ∀ {X Z : Set Hstar.Observation.Completion}
+  {a : Hstar.Observation.Completion},
+  a ∈ X →
+    Hstar.Observation.Completion.Relabel.Cover.Product
+      (Hstar.Observation.Completion.ScottData.maps (Hstar.Observation.Completion.ScottData.lists X) Z) (fun x => Z)
+      (Hstar.Observation.Completion.ScottData.coord a)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.full_power
+/--
+info: 'Hstar.Observation.Completion.ScottData.full_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.full_power
+/--
+info: @Hstar.Observation.Completion.ScottData.no_power : ∀ {X Z : Set Hstar.Observation.Completion},
+  X.Nonempty →
+    Z.Nonempty →
+      ∀ (r : Hstar.Observation.Completion),
+        ¬Hstar.Observation.Completion.TraceTest.Observes
+            (Hstar.Observation.Completion.ScottData.maps (Hstar.Observation.Completion.ScottData.lists X)
+              (Hstar.Observation.Completion.ScottData.lists Z))
+            r
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.no_power
+/--
+info: 'Hstar.Observation.Completion.ScottData.no_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.no_power
+
+/-! ## Hstar.Oracle.ScottListDomain -/
+
+/--
+info: Hstar.Observation.Completion.ScottData.agreement : ∀ (f g : Hstar.Term) (xs : List Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.ScottData.map f)).app
+        (Hstar.Observation.Completion.ScottData.encode xs) =
+      (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.ScottData.map g)).app
+        (Hstar.Observation.Completion.ScottData.encode xs) ↔
+    ∀ a ∈ xs,
+      (Hstar.Observation.Completion.DataTerms.value f).app a = (Hstar.Observation.Completion.DataTerms.value g).app a
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.agreement
+/--
+info: 'Hstar.Observation.Completion.ScottData.agreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.agreement
+/--
+info: Hstar.Observation.Completion.ScottData.membership : ∀ (f g : Hstar.Term),
+  Hstar.Observation.Completion.ScottData.lists
+      (Hstar.Observation.Completion.Relabel.Equalizer (Hstar.Observation.Completion.DataTerms.value f)
+        (Hstar.Observation.Completion.DataTerms.value g)) =
+    Hstar.Observation.Completion.Relabel.Equalizer
+      (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.ScottData.validate f))
+      (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.ScottData.target g))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.membership
+/--
+info: 'Hstar.Observation.Completion.ScottData.membership' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.membership
+
+/-! ## Hstar.Oracle.ScottListExact -/
+
+/--
+info: Hstar.Observation.Completion.ScottData.exact : ∀ (t : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.ScottData.done).app t =
+        Hstar.Observation.Completion.DataTerms.value Hstar.Term.identity ∧
+      (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.ScottData.rebuild).app t = t ↔
+    ∃ xs, t = Hstar.Observation.Completion.ScottData.encode xs
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.exact
+/--
+info: 'Hstar.Observation.Completion.ScottData.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.exact
+
+/-! ## Hstar.Oracle.ScottListObserver -/
+
+/--
+info: @Hstar.Observation.Completion.ScottData.observes_lists : ∀ {X : Set Hstar.Observation.Completion} {a : Hstar.Term},
+  Hstar.Observation.Completion.TraceTest.Observes X (Hstar.Observation.Completion.DataTerms.value a) →
+    Hstar.Observation.Completion.TraceTest.Observes (Hstar.Observation.Completion.ScottData.lists X)
+      (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.ScottData.all a))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.observes_lists
+/--
+info: 'Hstar.Observation.Completion.ScottData.observes_lists' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.observes_lists
+/--
+info: @Hstar.Observation.Completion.ScottData.reflect : ∀ {X : Set Hstar.Observation.Completion}
+  {r : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.TraceTest.Observes (Hstar.Observation.Completion.ScottData.lists X) r →
+    Hstar.Observation.Completion.TraceTest.Observes X
+      (r.comp (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.ScottData.byHead))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.reflect
+/--
+info: 'Hstar.Observation.Completion.ScottData.reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.reflect
 
 /-! ## Hstar.Oracle.ScottProjection -/
 
