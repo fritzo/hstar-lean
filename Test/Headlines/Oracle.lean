@@ -117,6 +117,7 @@ import Hstar.Oracle.ChurchArithmetic
 import Hstar.Oracle.ChurchEquality
 import Hstar.Oracle.ChurchExport
 import Hstar.Oracle.ChurchExtract
+import Hstar.Oracle.ChurchFast
 import Hstar.Oracle.ChurchGoal
 import Hstar.Oracle.ChurchInduction
 import Hstar.Oracle.ChurchIntervals
@@ -900,6 +901,7 @@ import Hstar.Oracle.SparseAdjoint
 import Hstar.Oracle.SparseBound
 import Hstar.Oracle.SparseDensity
 import Hstar.Oracle.SparseSeeds
+import Hstar.Oracle.SpineSK
 import Hstar.Oracle.SplitSource
 import Hstar.Oracle.StackOrder
 import Hstar.Oracle.StageArithmetic
@@ -6555,6 +6557,43 @@ info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.terminates
+
+/-! ## Hstar.Oracle.ChurchFast -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.fast_correct : ∀ {n : ℕ}
+  {v : Hstar.DependentSyntax.Expr} {t : Hstar.DependentSyntax.Church.Tree n} {fuel depth : ℕ}
+  {y : Hstar.DependentSyntax.Church.Tree n},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Represents v t →
+    Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.fast fuel depth n v =
+        some y →
+      y = t
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.fast_correct
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.fast_correct' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.fast_correct
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.recover_eq : ∀ {n : ℕ}
+  {v : Hstar.DependentSyntax.Expr} {sig : Hstar.DependentSyntax.Church.Signature n} (fuel depth : ℕ)
+  (i : Hstar.DependentSyntax.Derives (Hstar.DependentSyntax.typed [] (Hstar.DependentSyntax.Church.typeOf sig) v)),
+  Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.recover fuel depth i =
+    Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.extract i
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.recover_eq
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.recover_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Computation.recover_eq
 
 /-! ## Hstar.Oracle.ChurchGoal -/
 
@@ -43675,6 +43714,32 @@ info: 'Hstar.Observation.Completion.Dependent.Sparse.Names.double' depends on ax
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Dependent.Sparse.Names.double
+
+/-! ## Hstar.Oracle.SpineSK -/
+
+/--
+info: @Hstar.Development.head_sound : ∀ {x : Hstar.Term} {k : ℕ} {a b : List Hstar.Term},
+  Hstar.Development.head k x a = some b →
+    Hstar.Reduces (Hstar.Development.spine x a) (Hstar.Development.spine Hstar.Term.j b)
+-/
+#guard_msgs in
+#check @Hstar.Development.head_sound
+/--
+info: 'Hstar.Development.head_sound' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Development.head_sound
+/--
+info: @Hstar.Development.probe_sound : ∀ {x y : Hstar.Term} {fuel n : ℕ},
+  Hstar.Development.probe fuel n x = some y → Hstar.Reduces x y
+-/
+#guard_msgs in
+#check @Hstar.Development.probe_sound
+/--
+info: 'Hstar.Development.probe_sound' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Development.probe_sound
 
 /-! ## Hstar.Oracle.SplitSource -/
 

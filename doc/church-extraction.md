@@ -38,3 +38,22 @@ applies to the tagged run at these closed types. Untyped input, arbitrary
 rewriting strategies and normalization of every subterm are outside it.
 The output is a Lean tree, with a separate theorem about its compiled
 program. This does not produce a serialized Horn derivation.
+
+## Bounded head evaluation
+
+[ChurchFast](../Hstar/Oracle/ChurchFast.lean) skips unused arguments.
+`Development.head` keeps a list of pending arguments until it reaches
+`J`, then `Development.probe` recursively processes those arguments.
+`probe_sound` proves reduction for every successful run, even on untyped
+input. `fast_correct` identifies a successful parse by confluence.
+`recover_eq` proves that trying this first, with any two bounds, then
+falling back to total search gives the original answer.
+
+Run `lake env lean scripts/church_demo.lean` after building
+`Hstar.Oracle.ChurchFast` and `Hstar.Oracle.ChurchTyping`. The demo wraps
+each tree in an identity application and proves the source typing.
+At 20,000 head steps per call and depth 512, the bounded route succeeded
+on all seven trees with 0, 1, 2, 5, 10, 20 and 50 unary constructors.
+An earlier trial of the parallel search on even the unwrapped two did
+not finish within an 18 second subprocess limit. These are smoke tests of
+the Lean evaluator. They give no estimate of saturation cost.
