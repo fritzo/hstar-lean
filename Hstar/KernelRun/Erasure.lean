@@ -426,4 +426,62 @@ theorem distinct :
 
 end Collision
 
+/-! ## Eliminating an intermediate signed fact -/
+
+namespace Cut
+
+/-- The second rule consumes the output of the first as an extra premise. -/
+def consume (a b : Family) : Family := fun σ =>
+  ⟨(a σ).output :: (b σ).inputs,(b σ).output⟩
+
+def shortcut (a b : Family) : Family := fun σ =>
+  ⟨(a σ).inputs ++ (b σ).inputs,(b σ).output⟩
+
+/-- For a reversible intermediate fact, only premises shared across
+both steps can require a new proof when the two steps are fused. -/
+theorem conservative_iff {s : Bundle} {a b : Family} (i : a ∈ s) (j : consume a b ∈ s)
+    (flip : ∀ σ, ∃ v, Opposite (a σ).output v) :
+    Conservative s [shortcut a b] ↔
+      ∀ σ, ∀ {p q u}, Opposite p q → Opposite (b σ).output u →
+        p ∈ (a σ).inputs → p ∈ (b σ).inputs →
+        Local s (u :: ((a σ).inputs ++ (b σ).inputs).filter (· != p)) q := by
+  rw [iff_local]
+  constructor
+  · intro e σ p q u h k m _
+    exact e _ (.head _) σ (.reverse h k (List.mem_append_left _ m))
+  intro e c l σ xs y d
+  cases List.mem_singleton.mp l
+  cases d with
+  | forward =>
+    refine .fire (c := consume a b) (List.mem_append_left _ j) σ ?_
+    intro x r
+    rcases List.mem_cons.mp r with rfl|r
+    · exact .fire (List.mem_append_left _ i) σ fun _ m => given _ (List.mem_append_left _ m)
+    exact given _ (List.mem_append_right _ r)
+  | @reverse p q u h k m =>
+    let t := s ++ (u :: ((a σ).inputs ++ (b σ).inputs).filter (· != p)).map assume
+    have ia : a ∈ t := List.mem_append_left _ i
+    have ib : consume a b ∈ t := List.mem_append_left _ j
+    have neg : Proves t u := given _ (.head _)
+    have left (x) (r : x ∈ (a σ).inputs) (n : x ≠ p) : Proves t x :=
+      given _ (.tail _ (List.mem_filter.mpr ⟨List.mem_append_left _ r,bne_iff_ne.mpr n⟩))
+    have right (x) (r : x ∈ (b σ).inputs) (n : x ≠ p) : Proves t x :=
+      given _ (.tail _ (List.mem_filter.mpr ⟨List.mem_append_right _ r,bne_iff_ne.mpr n⟩))
+    by_cases ha : p ∈ (a σ).inputs
+    · by_cases hb : p ∈ (b σ).inputs
+      · exact e σ h k ha hb
+      obtain ⟨v,hv⟩ := flip σ
+      refine .contra ia σ h hv ha (.contra ib σ hv k (.head _) neg ?_) left
+      intro x r ne
+      have rb := (List.mem_cons.mp r).resolve_left ne
+      exact right x rb fun z => hb (z ▸ rb)
+    have hb := (List.mem_append.mp m).resolve_left ha
+    refine .contra ib σ h k (.tail _ hb) neg ?_
+    intro x r ne
+    rcases List.mem_cons.mp r with rfl|r
+    · exact .fire ia σ fun z w => left z w fun u => ha (u ▸ w)
+    exact right x r ne
+
+end Cut
+
 end Hstar.KernelRun.Native

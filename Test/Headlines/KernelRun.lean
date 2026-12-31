@@ -425,6 +425,28 @@ info: 'Hstar.KernelRun.Native.Collision.sound' depends on axioms: [propext, Clas
 #guard_msgs in
 #print axioms Hstar.KernelRun.Native.Collision.sound
 /--
+info: @Hstar.KernelRun.Native.Cut.conservative_iff : ∀ {s : Hstar.Observation.Completion.Reflection.Work.Bundle}
+  {a b : Hstar.Observation.Completion.Reflection.Work.Family},
+  a ∈ s →
+    Hstar.KernelRun.Native.Cut.consume a b ∈ s →
+      (∀ (σ : ℕ → Hstar.Term), ∃ v, Hstar.Observation.Completion.Reflection.Work.Opposite (a σ).output v) →
+        (Hstar.Observation.Completion.Reflection.Work.Signed.Conservative s [Hstar.KernelRun.Native.Cut.shortcut a b] ↔
+          ∀ (σ : ℕ → Hstar.Term) {p q u : Hstar.Observation.Completion.Reflection.Work.Claim},
+            Hstar.Observation.Completion.Reflection.Work.Opposite p q →
+              Hstar.Observation.Completion.Reflection.Work.Opposite (b σ).output u →
+                p ∈ (a σ).inputs →
+                  p ∈ (b σ).inputs →
+                    Hstar.Observation.Completion.Reflection.Work.Signed.Local s
+                      (u :: List.filter (fun x => x != p) ((a σ).inputs ++ (b σ).inputs)) q)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Native.Cut.conservative_iff
+/--
+info: 'Hstar.KernelRun.Native.Cut.conservative_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Native.Cut.conservative_iff
+/--
 info: Hstar.KernelRun.Native.Law.compact_iff : ∀ (c d : Hstar.KernelRun.Native.Law),
   c.compact = d.compact ↔ c.family = d.family
 -/

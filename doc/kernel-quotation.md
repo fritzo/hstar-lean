@@ -26,6 +26,29 @@ be accepted by the translator as closed programs. A fixed context matters
 even for a closed expression. Two different axioms cannot be identified
 just because each happens to be the sole import of its own file.
 
+## When can a definition disappear?
+
+For an already checked theorem we can ask for another proof of the same
+statement. This permits more erasure than exact replay. The
+[rule exporter](../scripts/host_rules.lean) applies the following policy.
+
+| Source component | What survives |
+| --- | --- |
+| Local definitions and applied lambdas | Substitute the value throughout the body, including under binders. Repeated occurrences share one argument. |
+| Selected transparent definitions | Unfold the body at its universe arguments in the statement and proof. Reuse the ordinary quotation and replay path. |
+| Other declarations, projections, universes and literals | Retain their ordinary interpretation under the fixed interface. An opaque theorem may justify an export. Its name cannot be selected for definition unfolding. |
+| Remaining binders and applications | Quotation retains function binding. For supported clauses, each independent program input becomes one shared rule parameter. Application runs directly on programs. |
+| Proof | Replay the transformed proof and check that the recovered type is definitionally equal to the original. The installed rule can forget the proof once it has a separate elimination argument. |
+
+These are checks on individual declarations. Substitution before
+checking an arbitrary input could hide a malformed unused binding.
+An exporter for unchecked requests must still check the original.
+There is no second serialization format. For example, a statement with
+local bindings and the library composition theorem produce
+[the very same rule](self-checking-rules.md#exporting-actual-lean-equations).
+The finite rule contains no declaration identifiers. Source replay
+still depends on the linked Lean environment.
+
 ## Stating the goal before finding a proof
 
 Quote the type once with `interface g []`, where `g` is the proposed

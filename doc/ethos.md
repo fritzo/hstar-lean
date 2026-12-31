@@ -28,9 +28,9 @@ identifies terms that give the same answers in every such context.
 
 | Fidelity | What must survive? | Where we stand |
 | --- | --- | --- |
-| Syntactic | Recover a canonical statement and proof for kernel replay. | [Nameless quotation](kernel-quotation.md) erases binder names, visibility and metadata. Under a shared interface, different canonical expressions remain distinguishable. |
+| Syntactic | Recover a canonical statement and proof for kernel replay. | [Nameless quotation](kernel-quotation.md) erases binder names, visibility and metadata. For checked declarations we can also [replay after substitution](kernel-quotation.md#when-can-a-definition-disappear) of local bindings and selected definitions. |
 | Logical | Preserve and reflect what the source theory proves. | For terms of one type in one context, preserving all provable predicates permits exactly provable equality. A general proof translation for Lean remains open. |
-| Observational | Preserve the answers that clients of the representation can obtain. | [Contextual order](quoted-search.md#contexts-and-finite-questions) is maximal for the chosen positive tests under closed application contexts. Finite realization assumes effective enumeration of successes. |
+| Observational | Preserve the answers that clients of the representation can obtain. | [Contextual order](quoted-search.md#contexts-and-finite-questions) handles positive tests under closed application. For signed rules, [mutual local derivability](self-checking-rules.md#how-far-may-we-identify-rules) exactly preserves all deductions under future extensions. |
 
 The logical bound follows from asking “is this equal to the original
 term?” Reflexivity gives one direction and equality substitution gives
@@ -55,8 +55,12 @@ still need a way to translate Lean proofs and recover native program facts.
 [Finite signed Horn theories containing the nine computation rules](self-checking-rules.md)
 can check their own deductions, assuming soundness. Signed facts include
 positive and negative judgments.
-[Three application equations](self-checking-rules.md#exporting-actual-lean-equations)
-also have independent certificates that their addition preserves deductions.
+The [exporter](self-checking-rules.md#exporting-actual-lean-equations)
+checks completed program laws against Lean declarations and separately
+certifies eight equations and a separation rule over the nine rules.
+With three further [order rules](self-checking-rules.md#signed-order-exports)
+we can eliminate simultaneous monotonicity for any application expression.
+Full application monotonicity itself would strengthen the nine rules.
 The [general kernel reduction](quoted-search.md#checked-boundary) still
 requires agreement with Lean's external checker. A Lean proof of semantic
 validity alone gives no certificate of conservativity.
@@ -90,7 +94,15 @@ before growing again. Compare the first budget at which common goals
 appear, intermediate classes, merges, time and memory. [Proof width](narrow-proofs.md)
 and syntax size guide experiments. Full saturation tests their value.
 
-**Proposed next step.** Audit erasure across the whole Lean translation,
-starting with shared transparent definitions and local bindings. Identify
-which uses need exact replay, which permit logical substitution and which
-can run directly on programs. Test the result by exporting a real rule.
+**Current limit.** Replacing terms by provably equal representatives
+preserves old deductions but can enable new contrapositives when premises
+merge. [The exact test](self-checking-rules.md#how-far-may-we-identify-rules)
+isolates those collisions. This concerns our signed deduction calculus.
+How the engine identifies premises also matters.
+
+**Next question.** Can we turn [the two-step elimination test](self-checking-rules.md#when-can-a-proof-forget-an-intermediate-fact)
+into a compiler for conditional Lean proofs? A concrete target is
+[`top_le_of_top_le_comp`](../Hstar/Oracle/CompletedOrder.lean). It chains
+application monotonicity, equations and transitivity to recover an
+ordinary order fact. Identify which premises can coincide and which
+additional background laws a conservative export needs.
