@@ -308,6 +308,7 @@ import Hstar.Oracle.FamilyFormation
 import Hstar.Oracle.FamilyGate
 import Hstar.Oracle.FamilyGenerators
 import Hstar.Oracle.FamilyLowering
+import Hstar.Oracle.FamilyMaps
 import Hstar.Oracle.FamilyObserver
 import Hstar.Oracle.FamilyObserverPi
 import Hstar.Oracle.FamilyObserverSyntax
@@ -540,6 +541,9 @@ import Hstar.Oracle.LayerShape
 import Hstar.Oracle.LayerSize
 import Hstar.Oracle.LayerStrength
 import Hstar.Oracle.LayerTerms
+import Hstar.Oracle.LeanVectorArrows
+import Hstar.Oracle.LeanVectorSections
+import Hstar.Oracle.LeanVectorValues
 import Hstar.Oracle.Learning
 import Hstar.Oracle.LevelPower
 import Hstar.Oracle.LevelRestriction
@@ -1132,7 +1136,15 @@ import Hstar.Oracle.VarianceData
 import Hstar.Oracle.VarianceRecursor
 import Hstar.Oracle.VarianceReplay
 import Hstar.Oracle.VarianceTranslation
+import Hstar.Oracle.VectorApproximation
+import Hstar.Oracle.VectorDiagonal
+import Hstar.Oracle.VectorDiscrete
 import Hstar.Oracle.VectorLength
+import Hstar.Oracle.VectorObservationLimit
+import Hstar.Oracle.VectorReadout
+import Hstar.Oracle.VectorRepeat
+import Hstar.Oracle.VectorTable
+import Hstar.Oracle.VectorTotalApprox
 import Hstar.Oracle.WellFounded
 import Hstar.Oracle.WitnessElimination
 import Hstar.Oracle.WitnessKey
@@ -16011,6 +16023,29 @@ info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.po
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.pointwise_iff
 
+/-! ## Hstar.Oracle.FamilyMaps -/
+
+/--
+info: @Hstar.Observation.Completion.ScottData.nested_eq : ∀ {X : Set Hstar.Observation.Completion}
+  {Y₁ : Hstar.Observation.Completion → Set Hstar.Observation.Completion}
+  (p : Hstar.Observation.Completion.ScottData.Presentation X) (q : Hstar.Observation.Completion.ScottData.Family X Y₁)
+  (f g : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.DataTerms.value
+            (Hstar.Observation.Completion.ScottData.nested p.observer q.observer)).app
+        f =
+      (Hstar.Observation.Completion.DataTerms.value
+            (Hstar.Observation.Completion.ScottData.nested p.observer q.observer)).app
+        g ↔
+    ∀ x ∈ X, ∀ y ∈ Y₁ x, (f.app x).app y = (g.app x).app y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.nested_eq
+/--
+info: 'Hstar.Observation.Completion.ScottData.nested_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.nested_eq
+
 /-! ## Hstar.Oracle.FamilyObserver -/
 
 /--
@@ -27172,6 +27207,125 @@ info: 'Hstar.Observation.Completion.Generation.Layer.Presents.sum' depends on ax
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Generation.Layer.Presents.sum
+
+/-! ## Hstar.Oracle.LeanVectorArrows -/
+
+/--
+info: @Hstar.Observation.Completion.ScottData.LeanVec.checked : ∀ {α : Type u_1} {β : Type u_2}
+  {e : α → Hstar.Observation.Completion} {d : β → Hstar.Observation.Completion}
+  (p : Hstar.Observation.Completion.ScottData.Presentation (Set.range e))
+  (q : Hstar.Observation.Completion.ScottData.Equation (Set.range d)) (f : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.ScottData.LeanVec.mapType p q).left).app
+        f =
+      (Hstar.Observation.Completion.DataTerms.value
+            (Hstar.Observation.Completion.ScottData.LeanVec.mapType p q).right).app
+        f ↔
+    ∃ F, Hstar.Observation.Completion.ScottData.LeanVec.Runs e d f F
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.LeanVec.checked
+/--
+info: 'Hstar.Observation.Completion.ScottData.LeanVec.checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.LeanVec.checked
+/--
+info: @Hstar.Observation.Completion.ScottData.LeanVec.map_vector : ∀ {α : Type u_1} {β : Type u_2}
+  {e : α → Hstar.Observation.Completion} {d : β → Hstar.Observation.Completion} {f : Hstar.Term} {F : α → β},
+  (∀ (a : α), (Hstar.Observation.Completion.DataTerms.value f).app (e a) = d (F a)) →
+    Hstar.Observation.Completion.ScottData.LeanVec.Runs e d
+      (Hstar.Observation.Completion.DataTerms.value (Hstar.Term.k.app (Hstar.Observation.Completion.ScottData.map f)))
+      fun x => Vector.map F
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.LeanVec.map_vector
+/--
+info: 'Hstar.Observation.Completion.ScottData.LeanVec.map_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.LeanVec.map_vector
+/--
+info: @Hstar.Observation.Completion.ScottData.LeanVec.reflect : ∀ {α : Type u_1} {β : Type u_2}
+  {e : α → Hstar.Observation.Completion} {d : β → Hstar.Observation.Completion}
+  (p : Hstar.Observation.Completion.ScottData.Presentation (Set.range e)),
+  Function.Injective d →
+    ∀ {f g : Hstar.Observation.Completion} {F G : Hstar.Observation.Completion.ScottData.LeanVec.Arrow α β},
+      Hstar.Observation.Completion.ScottData.LeanVec.Runs e d f F →
+        Hstar.Observation.Completion.ScottData.LeanVec.Runs e d g G →
+          ((Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.ScottData.LeanVec.observe p)).app
+                f =
+              (Hstar.Observation.Completion.DataTerms.value
+                    (Hstar.Observation.Completion.ScottData.LeanVec.observe p)).app
+                g ↔
+            F = G)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.LeanVec.reflect
+/--
+info: 'Hstar.Observation.Completion.ScottData.LeanVec.reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.LeanVec.reflect
+
+/-! ## Hstar.Oracle.LeanVectorSections -/
+
+/--
+info: @Hstar.Observation.Completion.ScottData.LeanVec.agrees : ∀ {α : Type u_1} {e : α → Hstar.Observation.Completion}
+  {f g : Hstar.Observation.Completion} {F G : Hstar.Observation.Completion.ScottData.LeanVec.Values α},
+  Function.Injective e →
+    Hstar.Observation.Completion.ScottData.LeanVec.Writes e f F →
+      Hstar.Observation.Completion.ScottData.LeanVec.Writes e g G →
+        ((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.ScottData.numbers.observer).app f =
+            (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.ScottData.numbers.observer).app
+              g ↔
+          F = G)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.LeanVec.agrees
+/--
+info: 'Hstar.Observation.Completion.ScottData.LeanVec.agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.LeanVec.agrees
+/--
+info: @Hstar.Observation.Completion.ScottData.LeanVec.full : ∀ {α : Type u_1} (e : α → Hstar.Observation.Completion)
+  (F : Hstar.Observation.Completion.ScottData.LeanVec.Values α),
+  Hstar.Observation.Completion.ScottData.LeanVec.Writes e (Hstar.Observation.Completion.ScottData.LeanVec.expand e F) F
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.LeanVec.full
+/--
+info: 'Hstar.Observation.Completion.ScottData.LeanVec.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.LeanVec.full
+
+/-! ## Hstar.Oracle.LeanVectorValues -/
+
+/--
+info: @Hstar.Observation.Completion.ScottData.LeanVec.faithful : ∀ {α : Type u_1} {n : ℕ}
+  {e : α → Hstar.Observation.Completion},
+  Function.Injective e → Function.Injective (Hstar.Observation.Completion.ScottData.LeanVec.name e)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.LeanVec.faithful
+/--
+info: 'Hstar.Observation.Completion.ScottData.LeanVec.faithful' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.LeanVec.faithful
+/--
+info: @Hstar.Observation.Completion.ScottData.LeanVec.image : ∀ {α : Type u_1} (e : α → Hstar.Observation.Completion) (n : ℕ),
+  Hstar.Observation.Completion.ScottData.vectors (Set.range e) (Hstar.Observation.Completion.ScottData.size n) =
+    Set.range (Hstar.Observation.Completion.ScottData.LeanVec.name e)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.LeanVec.image
+/--
+info: 'Hstar.Observation.Completion.ScottData.LeanVec.image' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.LeanVec.image
 
 /-! ## Hstar.Oracle.Learning -/
 
@@ -52862,6 +53016,158 @@ info: 'Hstar.Observation.Completion.Reflection.Work.Variance.reflect_tree' depen
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Work.Variance.reflect_tree
 
+/-! ## Hstar.Oracle.VectorApproximation -/
+
+/--
+info: Hstar.Observation.Completion.ScottData.LeanVec.limit : ∀ (t : ℕ → Hstar.Term),
+  ⨆ n, Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.ScottData.LeanVec.slice t n) =
+    Hstar.Observation.Completion.ScottData.lookup fun n => Hstar.Observation.Completion.DataTerms.value (t n)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.LeanVec.limit
+/--
+info: 'Hstar.Observation.Completion.ScottData.LeanVec.limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.LeanVec.limit
+/--
+info: Hstar.Observation.Completion.ScottData.LeanVec.partial_run : ∀
+  (F : Hstar.Observation.Completion.ScottData.LeanVec.Arrow Bool Bool) {i n : ℕ},
+  i < n →
+    ∀ (x : Vector Bool i),
+      ((Hstar.Observation.Completion.DataTerms.value
+                  (Hstar.Observation.Completion.ScottData.LeanVec.slice
+                    (Hstar.Observation.Completion.ScottData.LeanVec.rows F) n)).app
+              (Hstar.Observation.Completion.ScottData.size i)).app
+          (Hstar.Observation.Completion.ScottData.LeanVec.name Hstar.Observation.Completion.StreamOrder.bit x) =
+        Hstar.Observation.Completion.ScottData.LeanVec.name Hstar.Observation.Completion.StreamOrder.bit (F i x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.LeanVec.partial_run
+/--
+info: 'Hstar.Observation.Completion.ScottData.LeanVec.partial_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.LeanVec.partial_run
+/--
+info: Hstar.Observation.Completion.ScottData.LeanVec.realizes : ∀
+  (F : Hstar.Observation.Completion.ScottData.LeanVec.Arrow Bool Bool),
+  Hstar.Observation.Completion.ScottData.LeanVec.Runs Hstar.Observation.Completion.StreamOrder.bit
+    Hstar.Observation.Completion.StreamOrder.bit (Hstar.Observation.Completion.ScottData.LeanVec.realize F) F
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.LeanVec.realizes
+/--
+info: 'Hstar.Observation.Completion.ScottData.LeanVec.realizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.LeanVec.realizes
+
+/-! ## Hstar.Oracle.VectorDiagonal -/
+
+/--
+info: Hstar.Observation.Completion.ScottData.LeanVec.approximated : ∀ (o : Hstar.Observation.Completion),
+  (∀ (t : Hstar.Term),
+      ¬Hstar.Observation.Completion.ScottData.LeanVec.Runs Hstar.Observation.Completion.StreamOrder.bit
+          Hstar.Observation.Completion.StreamOrder.bit ((Hstar.Observation.Completion.DataTerms.value t).app o)
+          (Hstar.Observation.Completion.ScottData.LeanVec.relativeFamily o)) ∧
+    (∃ t,
+        (Monotone fun n => Hstar.Observation.Completion.DataTerms.value (t n)) ∧
+          Hstar.Observation.Completion.ScottData.LeanVec.Runs Hstar.Observation.Completion.StreamOrder.bit
+            Hstar.Observation.Completion.StreamOrder.bit (⨆ n, Hstar.Observation.Completion.DataTerms.value (t n))
+            (Hstar.Observation.Completion.ScottData.LeanVec.relativeFamily o)) ∧
+      ∀ (n : ℕ),
+        ∃ t,
+          (∃ G,
+              Hstar.Observation.Completion.ScottData.LeanVec.Runs Hstar.Observation.Completion.StreamOrder.bit
+                Hstar.Observation.Completion.StreamOrder.bit (Hstar.Observation.Completion.DataTerms.value t) G) ∧
+            ∀ i < n,
+              ∀ (x : Vector Bool i),
+                ((Hstar.Observation.Completion.DataTerms.value t).app
+                        (Hstar.Observation.Completion.ScottData.size i)).app
+                    (Hstar.Observation.Completion.ScottData.LeanVec.name Hstar.Observation.Completion.StreamOrder.bit
+                      x) =
+                  Hstar.Observation.Completion.ScottData.LeanVec.name Hstar.Observation.Completion.StreamOrder.bit
+                    (Hstar.Observation.Completion.ScottData.LeanVec.relativeFamily o i x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.LeanVec.approximated
+/--
+info: 'Hstar.Observation.Completion.ScottData.LeanVec.approximated' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.LeanVec.approximated
+/--
+info: Hstar.Observation.Completion.ScottData.LeanVec.escapes : ∀ (o : Hstar.Observation.Completion) (t : Hstar.Term),
+  ¬Hstar.Observation.Completion.ScottData.LeanVec.Runs Hstar.Observation.Completion.StreamOrder.bit
+      Hstar.Observation.Completion.StreamOrder.bit ((Hstar.Observation.Completion.DataTerms.value t).app o)
+      (Hstar.Observation.Completion.ScottData.LeanVec.relativeFamily o)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.LeanVec.escapes
+/--
+info: 'Hstar.Observation.Completion.ScottData.LeanVec.escapes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.LeanVec.escapes
+/--
+info: Hstar.Observation.Completion.ScottData.LeanVec.partial_necessary : ∀ (o : Hstar.Observation.Completion)
+  (t : ℕ → Hstar.Term),
+  Hstar.Observation.Completion.ScottData.LeanVec.Runs Hstar.Observation.Completion.StreamOrder.bit
+      Hstar.Observation.Completion.StreamOrder.bit (⨆ n, Hstar.Observation.Completion.DataTerms.value (t n))
+      (Hstar.Observation.Completion.ScottData.LeanVec.relativeFamily o) →
+    ∀ (i : ℕ),
+      ¬∃ G,
+          Hstar.Observation.Completion.ScottData.LeanVec.Runs Hstar.Observation.Completion.StreamOrder.bit
+            Hstar.Observation.Completion.StreamOrder.bit (Hstar.Observation.Completion.DataTerms.value (t i)) G
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.LeanVec.partial_necessary
+/--
+info: 'Hstar.Observation.Completion.ScottData.LeanVec.partial_necessary' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.LeanVec.partial_necessary
+
+/-! ## Hstar.Oracle.VectorDiscrete -/
+
+/--
+info: @Hstar.Observation.Completion.ScottData.LeanVec.first_stage : ∀
+  {F : Hstar.Observation.Completion.ScottData.LeanVec.Arrow Bool Bool} {t : ℕ → Hstar.Term},
+  Hstar.Observation.Completion.ScottData.LeanVec.Runs Hstar.Observation.Completion.StreamOrder.bit
+      Hstar.Observation.Completion.StreamOrder.bit (⨆ n, Hstar.Observation.Completion.DataTerms.value (t n)) F →
+    (∃ G,
+        Hstar.Observation.Completion.ScottData.LeanVec.Runs Hstar.Observation.Completion.StreamOrder.bit
+          Hstar.Observation.Completion.StreamOrder.bit (Hstar.Observation.Completion.DataTerms.value (t 0)) G) →
+      Hstar.Observation.Completion.ScottData.LeanVec.Runs Hstar.Observation.Completion.StreamOrder.bit
+        Hstar.Observation.Completion.StreamOrder.bit (Hstar.Observation.Completion.DataTerms.value (t 0)) F
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.LeanVec.first_stage
+/--
+info: 'Hstar.Observation.Completion.ScottData.LeanVec.first_stage' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.LeanVec.first_stage
+/--
+info: @Hstar.Observation.Completion.ScottData.LeanVec.rigid : ∀
+  {F G : Hstar.Observation.Completion.ScottData.LeanVec.Arrow Bool Bool} {f g : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.ScottData.LeanVec.Runs Hstar.Observation.Completion.StreamOrder.bit
+      Hstar.Observation.Completion.StreamOrder.bit f F →
+    Hstar.Observation.Completion.ScottData.LeanVec.Runs Hstar.Observation.Completion.StreamOrder.bit
+        Hstar.Observation.Completion.StreamOrder.bit g G →
+      f ≤ g → F = G
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.LeanVec.rigid
+/--
+info: 'Hstar.Observation.Completion.ScottData.LeanVec.rigid' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.LeanVec.rigid
+
 /-! ## Hstar.Oracle.VectorLength -/
 
 /--
@@ -52877,6 +53183,122 @@ info: 'Hstar.Observation.Completion.ScottData.vectorGuard' depends on axioms: [p
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.ScottData.vectorGuard
+
+/-! ## Hstar.Oracle.VectorObservationLimit -/
+
+/--
+info: Hstar.Observation.Completion.ScottData.LeanVec.no_check : ¬Hstar.Observation.Completion.Relabel.Cover.Checks
+    Hstar.Observation.Completion.ScottData.LeanVec.operators fun x => x = Hstar.Observation.Completion.embed TOP
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.LeanVec.no_check
+/--
+info: 'Hstar.Observation.Completion.ScottData.LeanVec.no_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.LeanVec.no_check
+/--
+info: Hstar.Observation.Completion.ScottData.LeanVec.no_observer : ∀ (r : Hstar.Observation.Completion),
+  ¬Hstar.Observation.Completion.TraceTest.Observes Hstar.Observation.Completion.ScottData.LeanVec.operators r
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.LeanVec.no_observer
+/--
+info: 'Hstar.Observation.Completion.ScottData.LeanVec.no_observer' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.LeanVec.no_observer
+/--
+info: Hstar.Observation.Completion.ScottData.LeanVec.typed : ∀ (f : Hstar.Observation.Completion),
+  f ∈ Hstar.Observation.Completion.ScottData.LeanVec.operators ↔
+    ∃ F,
+      Hstar.Observation.Completion.ScottData.LeanVec.Runs Hstar.Observation.Completion.StreamOrder.bit
+        Hstar.Observation.Completion.StreamOrder.bit f F
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.LeanVec.typed
+/--
+info: 'Hstar.Observation.Completion.ScottData.LeanVec.typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.LeanVec.typed
+
+/-! ## Hstar.Oracle.VectorReadout -/
+
+/--
+info: Hstar.Observation.Completion.ScottData.LeanVec.relative : ∀ (D : Set Hstar.Observation.Completion),
+  (∀ (t : Hstar.Term), ∀ x ∈ D, (Hstar.Observation.Completion.DataTerms.value t).app x ∈ D) →
+    ∀ (s : ℕ → Bool),
+      (∃ f ∈ D,
+          Hstar.Observation.Completion.ScottData.LeanVec.Runs Hstar.Observation.Completion.StreamOrder.bit
+            Hstar.Observation.Completion.StreamOrder.bit f (Hstar.Observation.Completion.ScottData.LeanVec.repeats s)) ↔
+        ∃ u ∈ D, Hstar.Observation.Completion.ScottData.LeanVec.Spells s u
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.LeanVec.relative
+/--
+info: 'Hstar.Observation.Completion.ScottData.LeanVec.relative' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.LeanVec.relative
+
+/-! ## Hstar.Oracle.VectorRepeat -/
+
+/--
+info: @Hstar.Observation.Completion.ScottData.LeanVec.promote : ∀ {u : Hstar.Observation.Completion} {s : ℕ → Bool},
+  Hstar.Observation.Completion.ScottData.LeanVec.Spells s u →
+    Hstar.Observation.Completion.ScottData.LeanVec.Runs Hstar.Observation.Completion.StreamOrder.bit
+      Hstar.Observation.Completion.StreamOrder.bit
+      ((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.ScottData.LeanVec.inflate).app u)
+      (Hstar.Observation.Completion.ScottData.LeanVec.repeats s)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.LeanVec.promote
+/--
+info: 'Hstar.Observation.Completion.ScottData.LeanVec.promote' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.LeanVec.promote
+
+/-! ## Hstar.Oracle.VectorTable -/
+
+/--
+info: @Hstar.Observation.Completion.ScottData.LeanVec.at_vector : ∀ {n : ℕ} (F : Vector Bool n → Vector Bool n)
+  (x : Vector Bool n),
+  (Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.ScottData.LeanVec.compile F)).app
+      (Hstar.Observation.Completion.ScottData.LeanVec.name Hstar.Observation.Completion.StreamOrder.bit x) =
+    Hstar.Observation.Completion.ScottData.LeanVec.name Hstar.Observation.Completion.StreamOrder.bit (F x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.LeanVec.at_vector
+/--
+info: 'Hstar.Observation.Completion.ScottData.LeanVec.at_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.LeanVec.at_vector
+
+/-! ## Hstar.Oracle.VectorTotalApprox -/
+
+/--
+info: Hstar.Observation.Completion.ScottData.LeanVec.bounded : ∀
+  (F : Hstar.Observation.Completion.ScottData.LeanVec.Arrow Bool Bool) (n : ℕ),
+  ∃ t,
+    (∃ G,
+        Hstar.Observation.Completion.ScottData.LeanVec.Runs Hstar.Observation.Completion.StreamOrder.bit
+          Hstar.Observation.Completion.StreamOrder.bit (Hstar.Observation.Completion.DataTerms.value t) G) ∧
+      ∀ i < n,
+        ∀ (x : Vector Bool i),
+          ((Hstar.Observation.Completion.DataTerms.value t).app (Hstar.Observation.Completion.ScottData.size i)).app
+              (Hstar.Observation.Completion.ScottData.LeanVec.name Hstar.Observation.Completion.StreamOrder.bit x) =
+            Hstar.Observation.Completion.ScottData.LeanVec.name Hstar.Observation.Completion.StreamOrder.bit (F i x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.ScottData.LeanVec.bounded
+/--
+info: 'Hstar.Observation.Completion.ScottData.LeanVec.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.ScottData.LeanVec.bounded
 
 /-! ## Hstar.Oracle.WellFounded -/
 
