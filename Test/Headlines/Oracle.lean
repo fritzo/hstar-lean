@@ -288,6 +288,8 @@ import Hstar.Oracle.FirstOrderComplete
 import Hstar.Oracle.FirstOrderHorn
 import Hstar.Oracle.FirstOrderMeaning
 import Hstar.Oracle.FirstOrderNative
+import Hstar.Oracle.FirstOrderRequest
+import Hstar.Oracle.FirstOrderSeparation
 import Hstar.Oracle.FixRespectClause
 import Hstar.Oracle.FixRespectCompare
 import Hstar.Oracle.FixRespectFlat
@@ -721,6 +723,7 @@ import Hstar.Oracle.ResidualAlgebra
 import Hstar.Oracle.ResidualStage
 import Hstar.Oracle.RestrictedDomain
 import Hstar.Oracle.RestrictedRecursion
+import Hstar.Oracle.RestrictionLaw
 import Hstar.Oracle.RouteRecursion
 import Hstar.Oracle.RowModel
 import Hstar.Oracle.RowSelection
@@ -14993,6 +14996,97 @@ info: 'Hstar.Observation.Completion.Reflection.FirstOrder.NativeLaw.compile' dep
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.FirstOrder.NativeLaw.compile
+
+/-! ## Hstar.Oracle.FirstOrderRequest -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Collection.meaning : ∀ {A : Type} {n : ℕ}
+  {o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A}
+  (q : Hstar.Observation.Completion.Reflection.FirstOrder.Form (n + 1)) (v : Fin n → A),
+  Hstar.Observation.Completion.Reflection.FirstOrder.Form.holds o v
+      (Hstar.Observation.Completion.Reflection.FirstOrder.Collection.request q) ↔
+    ∃ p,
+      ∀ (f : A),
+        o.ap p f = o.const Hstar.Term.bottom ↔
+          ∀ (x : A),
+            Hstar.Observation.Completion.Reflection.FirstOrder.Form.holds o (fun i => Fin.cases x v i) q →
+              o.ap f x = o.const Hstar.Term.bottom
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Collection.meaning
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Collection.meaning' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Collection.meaning
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Collection.proof : ∀ {n : ℕ}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+    ∀ (q : Hstar.Observation.Completion.Reflection.FirstOrder.Form (n + 1)),
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+        (Hstar.Observation.Completion.Reflection.FirstOrder.claim
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Collection.request q).closeAll)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Collection.proof
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Collection.proof' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Collection.proof
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Form.close_iff : ∀ {A : Type} {n : ℕ}
+  {o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A}
+  (p : Hstar.Observation.Completion.Reflection.FirstOrder.Form n),
+  p.closeAll.true o ↔ ∀ (v : Fin n → A), Hstar.Observation.Completion.Reflection.FirstOrder.Form.holds o v p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Form.close_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Form.close_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Form.close_iff
+
+/-! ## Hstar.Oracle.FirstOrderSeparation -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Collection.apart_iff : ∀ {A : Type}
+  {o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Collection.apart.true o ↔
+    Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Separates o
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Collection.apart_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Collection.apart_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Collection.apart_iff
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Collection.separation_proof : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Proves s
+      (Hstar.Observation.Completion.Reflection.FirstOrder.claim
+        Hstar.Observation.Completion.Reflection.FirstOrder.Collection.apart)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Collection.separation_proof
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Collection.separation_proof' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Collection.separation_proof
 
 /-! ## Hstar.Oracle.FixRespectClause -/
 
@@ -35434,6 +35528,74 @@ info: 'Hstar.Observation.Completion.Restricted.unique' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Restricted.unique
+
+/-! ## Hstar.Oracle.RestrictionLaw -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Model.included : ∀ {A : Type}
+  {o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A} {f g : A},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Model o →
+    (Hstar.Observation.Completion.Reflection.FirstOrder.Below o f
+        (o.post Hstar.Observation.Completion.Dependent.Domain.Spell.classifier g) ↔
+      ∀ (x : A),
+        Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.At o g x →
+          Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.At o f x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Model.included
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Model.included' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Model.included
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Model.intersection : ∀ {A : Type}
+  {o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Model o →
+    ∀ (f g : A),
+      o.post Hstar.Observation.Completion.Dependent.Domain.Spell.classifier
+          (Hstar.Observation.Completion.Reflection.FirstOrder.product o
+            (o.post Hstar.Observation.Completion.Dependent.Domain.Spell.classifier f)
+            (o.post Hstar.Observation.Completion.Dependent.Domain.Spell.classifier g)) =
+        o.post Hstar.Observation.Completion.Dependent.Domain.Spell.classifier
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.combine o f g)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Model.intersection
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Model.intersection' depends on axioms: [propext,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Model.intersection
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.ax_iff : ∀ {A : Type}
+  {o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.ax.true o ↔
+    Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Law o
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.ax_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.ax_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.ax_iff
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.model : Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Law
+  Hstar.Observation.Completion.Reflection.FirstOrder.concrete
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.model
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.model' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.model
 
 /-! ## Hstar.Oracle.RouteRecursion -/
 
