@@ -27,6 +27,11 @@ import Hstar.Oracle.AnnihilatorPrinciple
 import Hstar.Oracle.AnnihilatorReplay
 import Hstar.Oracle.AnnihilatorTarget
 import Hstar.Oracle.AnnihilatorTruth
+import Hstar.Oracle.ApartCarry
+import Hstar.Oracle.ApartClassification
+import Hstar.Oracle.ApartRank
+import Hstar.Oracle.ApartReduction
+import Hstar.Oracle.ApartTypes
 import Hstar.Oracle.AppliedAcceleration
 import Hstar.Oracle.AppliedChain
 import Hstar.Oracle.AppliedCofinal
@@ -2132,6 +2137,202 @@ info: 'Hstar.Observation.Completion.Reflection.Flat.Annihilator.source_iff' depe
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Flat.Annihilator.source_iff
+
+/-! ## Hstar.Oracle.ApartCarry -/
+
+/--
+info: Hstar.Observation.Completion.Dependent.Simple.carry_iff : ∀ (a : Hstar.Observation.Completion.Dependent.Simple)
+  (x t : Hstar.Observation.Completion),
+  a.Has ((Hstar.Observation.Completion.DataTerms.value a.carry).app (x.pair t)) ↔ a.Has x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Simple.carry_iff
+/--
+info: 'Hstar.Observation.Completion.Dependent.Simple.carry_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Simple.carry_iff
+/--
+info: Hstar.Observation.Completion.Dependent.Simple.get_carry : ∀ (a : Hstar.Observation.Completion.Dependent.Simple)
+  (x t : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.DataTerms.value a.get).app
+      ((Hstar.Observation.Completion.DataTerms.value a.carry).app (x.pair t)) =
+    t
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Simple.get_carry
+/--
+info: 'Hstar.Observation.Completion.Dependent.Simple.get_carry' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Simple.get_carry
+/--
+info: Hstar.Observation.Completion.Dependent.Simple.strip_carry : ∀ (a : Hstar.Observation.Completion.Dependent.Simple)
+  (x t : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.DataTerms.value a.strip).app
+      ((Hstar.Observation.Completion.DataTerms.value a.carry).app (x.pair t)) =
+    x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Simple.strip_carry
+/--
+info: 'Hstar.Observation.Completion.Dependent.Simple.strip_carry' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Simple.strip_carry
+
+/-! ## Hstar.Oracle.ApartClassification -/
+
+/--
+info: Hstar.Observation.Completion.Dependent.Simple.classification : ∀ (a b : Hstar.Observation.Completion.Dependent.Simple),
+  (∃ q, ∀ (x : Hstar.Observation.Completion), a.Has x ↔ b.Has (q.app x)) ↔ a.order ≤ b.order
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Simple.classification
+/--
+info: 'Hstar.Observation.Completion.Dependent.Simple.classification' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Simple.classification
+/--
+info: Hstar.Observation.Completion.Dependent.Simple.finite_classification : ∀
+  (a b : Hstar.Observation.Completion.Dependent.Simple),
+  (∃ q,
+      ∀ (x : Hstar.Observation.Completion), a.Has x ↔ b.Has ((Hstar.Observation.Completion.DataTerms.value q).app x)) ↔
+    a.order ≤ b.order
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Simple.finite_classification
+/--
+info: 'Hstar.Observation.Completion.Dependent.Simple.finite_classification' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Simple.finite_classification
+/--
+info: @Hstar.Observation.Completion.Dependent.Simple.sharp : ∀ {a : Hstar.Observation.Completion.Dependent.Simple} {n : ℕ},
+  n < a.order → ¬Hstar.Observation.Completion.Reflection.Defines n a.Has
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Simple.sharp
+/--
+info: 'Hstar.Observation.Completion.Dependent.Simple.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Simple.sharp
+/--
+info: @Hstar.Observation.Completion.Dependent.Simple.streams : ∀ {a : Hstar.Observation.Completion.Dependent.Simple}
+  {α : Type} [inst : TopologicalSpace α] [DiscreteTopology α] [PolishSpace α]
+  {letters : α → Hstar.Observation.Completion},
+  Hstar.Observation.Completion.StreamOrder.Separated letters →
+    ∀ {n : ℕ},
+      a.order = n + 1 →
+        ∀ (P : Set (ℕ → α)),
+          (∃ f,
+              ∀ (s : ℕ → α) (x : Hstar.Observation.Completion),
+                Hstar.Observation.Completion.StreamOrder.Names letters s x → (s ∈ P ↔ a.Has (f.app x))) ↔
+            Hstar.Observation.Completion.StreamOrder.Universal n P
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Simple.streams
+/--
+info: 'Hstar.Observation.Completion.Dependent.Simple.streams' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Simple.streams
+/--
+info: @Hstar.Observation.Completion.Dependent.Simple.translate_iff : ∀ {a b : Hstar.Observation.Completion.Dependent.Simple},
+  a.order ≤ b.order →
+    ∀ (x : Hstar.Observation.Completion),
+      a.Has x ↔ b.Has ((Hstar.Observation.Completion.DataTerms.value (a.translate b)).app x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Simple.translate_iff
+/--
+info: 'Hstar.Observation.Completion.Dependent.Simple.translate_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Simple.translate_iff
+
+/-! ## Hstar.Oracle.ApartRank -/
+
+/--
+info: Hstar.Observation.Completion.Dependent.Simple.correct : ∀ (a : Hstar.Observation.Completion.Dependent.Simple), a.Correct
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Simple.correct
+/--
+info: 'Hstar.Observation.Completion.Dependent.Simple.correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Simple.correct
+
+/-! ## Hstar.Oracle.ApartReduction -/
+
+/--
+info: @Hstar.Observation.Completion.Dependent.Simple.reduction : ∀ {a : Hstar.Observation.Completion.Dependent.Simple},
+  0 < a.order →
+    ∀ (e : Hstar.Observation.Completion),
+      a.Has ((Hstar.Observation.Completion.DataTerms.value a.reduce).app e) ↔
+        Hstar.Observation.Completion.Reflection.Holds a.order e
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Simple.reduction
+/--
+info: 'Hstar.Observation.Completion.Dependent.Simple.reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Simple.reduction
+
+/-! ## Hstar.Oracle.ApartTypes -/
+
+/--
+info: Hstar.Observation.Completion.Dependent.Simple.avoid : ∀ (a : Hstar.Observation.Completion.Dependent.Simple)
+  (x : Hstar.Observation.Completion),
+  (a.arr Hstar.Observation.Completion.Dependent.Simple.apart).Has
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.pair)).app x) ↔
+    ¬a.Has x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Simple.avoid
+/--
+info: 'Hstar.Observation.Completion.Dependent.Simple.avoid' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Simple.avoid
+/--
+info: Hstar.Observation.Completion.Dependent.Simple.convert_iff : ∀ (n : ℕ) (e : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.Dependent.Simple.tower n).Has
+      ((Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Dependent.Simple.convert n)).app e) ↔
+    Hstar.Observation.Completion.Reflection.Holds (n + 1) e
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Simple.convert_iff
+/--
+info: 'Hstar.Observation.Completion.Dependent.Simple.convert_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Simple.convert_iff
+/--
+info: Hstar.Observation.Completion.Dependent.apart_iff : ∀ (x : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Dependent.Apart x ↔
+    ¬(Hstar.Observation.Completion.Cut.OpenModel.push Hstar.Observation.Completion.Cut.OpenModel.hd
+              Hstar.Observation.Completion.Cut.OpenModel.tl).app
+          x ≤
+        (Hstar.Observation.Completion.Cut.OpenModel.push Hstar.Observation.Completion.Cut.OpenModel.tl
+              Hstar.Observation.Completion.Cut.OpenModel.hd).app
+          x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.apart_iff
+/--
+info: 'Hstar.Observation.Completion.Dependent.apart_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.apart_iff
 
 /-! ## Hstar.Oracle.AppliedAcceleration -/
 
