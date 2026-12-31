@@ -105,7 +105,7 @@ end Codec
 namespace Transport
 
 /-- An application is a pair with a nonempty first field and an empty second field. -/
-def applyCode (f x : QuotedTree) := QuotedTree.node (.node f x) .leaf
+@[match_pattern] def applyCode (f x : QuotedTree) := QuotedTree.node (.node f x) .leaf
 
 def code : Term → QuotedTree
   | .s => .leaf

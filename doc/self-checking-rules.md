@@ -74,7 +74,7 @@ are added. The proof eliminates each use of the shortcut. This is
 stronger than showing that the shortcut holds in the intended model.
 
 ```sh
-lake build Hstar.KernelRun.Reflection
+lake build Hstar.KernelRun.Uniform Hstar.KernelRun.Accelerate
 lake env lean scripts/host_rules.lean
 ```
 
@@ -84,6 +84,46 @@ failure of order between two constant functions using contraposition.
 Their certificate trees occupy 189 and 3,137 bits in preorder. Seven
 altered requests are rejected. These are syntax measurements and
 machine tests. They give no saturation or database performance estimate.
+
+## Exporting actual Lean equations
+
+[The replay script](../scripts/host_rules.lean) checks two claims for
+each export. The original Lean theorem proves the proposed equation
+on all completed arguments. A separate proof shows that installing the
+equation on finite programs preserves every signed deduction, even
+alongside arbitrary future rules. Run the same command above.
+
+| Source theorem on completed programs | Equation | Proof instructions | Certificate bits |
+| --- | --- | ---: | ---: |
+| `Completion.comp_apply` | `B f g x = f (g x)` | 503 | 112,159 |
+| `Completion.tran_apply` | `C f g x = f x g` | 507 | 119,641 |
+| `Completion.copy_apply` | `W f x = f x x` | 117 | 15,659 |
+
+Here `B` composes functions, `C` exchanges arguments and `W` duplicates
+one argument. The lower-case letters range over programs.
+
+The elaborator `equation%` replays the [nameless quotation](kernel-quotation.md)
+and reads the checked statement. It opens the binders and matches the
+arguments to existing Horn rule slots. It handles unconditional
+application equations with embedded constants and composition.
+Lean checks the original proof against the reconstructed meaning
+of each proposed rule. The elaborator has no authority to add rules.
+
+The proof generator uses only the equation. It tries up to 128 reductions
+by substitution and constant application, recording congruence and
+transitivity. Lean's kernel checks the generated stream by reduction
+of `Native.validate`. The three `Export` theorems ending in `_safe`
+apply `Native.admit_rule`. The script also rejects the composition
+certificate for exchange. Failure to generate a certificate leaves
+derivability open. These are three independently re-proved consequences,
+with no general transfer from Lean proofs to native consequences.
+
+An axiom audit with `#print axioms` on the six `Export` theorems
+shows a difference. The meaning proofs depend on `Classical.choice`,
+propositional extensionality (`propext`) and quotient soundness
+(`Quot.sound`). The conservativity proofs use just the last two.
+The latter concern derivations on finite programs. This audit gives
+no lower bound on the strength needed for the completed model.
 
 ## Rules with parameters
 

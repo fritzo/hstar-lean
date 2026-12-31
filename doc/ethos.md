@@ -64,6 +64,9 @@ See [native interpretation and proof cost](native-interpretation.md).
 ## Strength and self-hosting
 
 Maintain a checked reference theory while exploring alternatives.
+When one representation supersedes another, replace it in place.
+Migrate its callers and negative tests, delete obsolete code and update
+the status documents. Git history preserves discarded experiments.
 Our first benchmark is full second-order arithmetic, written `Z_2`.
 The [annihilator theory](working-theory.md) translates proofs from
 the [formalized source calculus](source-arithmetic.md). Keep separate
@@ -76,6 +79,8 @@ can translate Lean reasoning directly. For self-hosting, take an
 actual proposed shortcut and show how to eliminate its uses in the
 underlying Horn theory, including signed inferences and future
 extensions. [Fixed-point replay](fixed-replay.md) gives an example.
+[Exported application equations](self-checking-rules.md#exporting-actual-lean-equations)
+connect actual Lean statements to independently checked certificates.
 A semantic proof in Lean alone leaves this task open.
 
 ## How to measure progress

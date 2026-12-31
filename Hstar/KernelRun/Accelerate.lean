@@ -161,8 +161,8 @@ end Native
 namespace Native
 
 /-- A proof certificate is a stream of rule numbers and simultaneous assignments. -/
-def trace (steps : List (Nat × List QuotedTree)) : QuotedTree :=
-  steps.foldr (fun (i,l) w => push i (l.foldr .node .leaf) w) .leaf
+def trace (steps : List (Nat × List QuotedTree)) (tail : QuotedTree := .leaf) : QuotedTree :=
+  steps.foldr (fun (i,l) w => push i (l.foldr .node .leaf) w) tail
 
 def Plan.valid (l : List Law) (p : Plan) (w : QuotedTree) :=
   verify (p.context l) [p.target] w
