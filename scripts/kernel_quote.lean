@@ -36,11 +36,38 @@ def replayTest (name : Lean.Name) : CoreM Unit := do
   unless raw bits do throwError "wire replay failed"
   for bad in [bits.dropLast,bits ++ [false],Wire.send proof goal,Wire.send goal (.const .k)] do
     if raw bad then throwError "malformed or invalid input accepted"
-  let ty := Lean.Expr.sort .zero
+  IO.println s!"{name} {s.inputs.length} parameters, {size goal} nodes in type, {size proof} in proof, {bits.length} bits"
+
+#eval replayTest ``wireList
+#eval replayTest ``Hstar.KernelRun.Native.checks_itself
+
+-- Check syntax and scope independently of typing.
+#eval show CoreM Unit from do
+  let header : Lean.ConstantVal := ⟨`Tester,[`u,`v],.const `Nat []⟩
+  let u := Lean.Level.param `u
+  let v := Lean.Level.param `v
+  let ty := Lean.Expr.sort (.max (.succ (.imax u v)) u)
+  let g := Lean.Expr.const `Nat []
+  let x := Lean.Expr.lit (.strVal "hello")
+  let y := Lean.Expr.lit (.natVal 1234567)
+  let cases : List Lean.Expr := [ty,g,x,y,.lam `x ty (.bvar 0) .implicit,
+    .forallE `x ty (.bvar 0) .strictImplicit,.mdata {} x,
+    .letE `m g y (.bvar 0) true,.letE `m g y (.bvar 0) false,
+    .proj `Prod 1 x,.app (.const `Prod [u,v]) ty]
+  let s := interface header cases
+  for e in cases do
+    let some z := s.quote e | throwError "not closed"
+    unless s.decode 512 z == some (canonical e) do throwError "readback failed"
+    unless program.check (program.put z) == some z do throwError "bad transport"
+    if (s.decode 0 z).isSome then throwError "readback accepted empty budget"
+  let invalid : List Lean.Expr := [.bvar 0,.forallE `x ty (.bvar 1) .default,.const `missing [],
+    .sort (.param `w),.mvar ⟨`hole⟩,.fvar ⟨`free⟩,.sort (.mvar ⟨`hole⟩),
+    .proj `Prod 2 x,.letE `x ty (.bvar 0) x false]
+  for e in invalid do
+    if (s.quote e).isSome then throwError "bad closure accepted"
   let mk := fun name => Lean.Expr.lam name ty (.bvar 0) .default
   let some a := s.quote (mk `x) | throwError "unbound identity"
   unless s.quote (mk `y) == some a do throwError "sensitive to binder names"
-  if (s.quote (.bvar 0)).isSome then throwError "accepted a loose variable"
   let proj := fun i => Lean.Expr.lam `x ty (.lam `y ty (.bvar i) .default) .default
   let some first := s.quote (proj 1) | throwError "failed to close outer projection"
   let some second := s.quote (proj 0) | throwError "failed to close inner projection"
@@ -52,10 +79,7 @@ def replayTest (name : Lean.Name) : CoreM Unit := do
   let expanded := Hstar.QuotedTree.node .leaf (.node (.node .leaf (.node .leaf .leaf))
     (Hstar.KernelQuote.Transport.code .b))
   if (program.check expanded).isSome then throwError "accepted expanded composition"
-  IO.println s!"{name} {s.inputs.length} parameters, {size goal} nodes in type, {size proof} in proof, {bits.length} bits"
-
-#eval replayTest ``wireList
-#eval replayTest ``Hstar.KernelRun.Native.checks_itself
+  IO.println s!"{cases.length} expression roundtrips and {invalid.length} scope rejections"
 
 /-- Skip the outer node, read the next bit, and accept if it is one. -/
 def shape : Tape.Controller 2 where
