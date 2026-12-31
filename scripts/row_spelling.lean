@@ -3,7 +3,7 @@ import Hstar.Oracle.GraphTerms
 import Hstar.Oracle.IndexedTransfer
 import Hstar.Oracle.StageExport
 import Hstar.Oracle.CompactSelection
-import Hstar.Oracle.AppliedUniverse
+import Hstar.Oracle.AppliedChain
 
 /-!
 Count applications in the actual ground proof payloads. Each application
@@ -71,3 +71,9 @@ open Hstar.Membership.Hierarchy
 #eval stats [Formal.push Flat.Spell.top (Key.term (Applying.Stronger.premise (tower 1)))]
 #eval stats [Formal.push Flat.Spell.top (Key.term (Applying.Stronger.premise (tower 2)))]
 #eval stats [Formal.push Flat.Spell.top (Key.term (Applying.Stronger.premise (tower 3)))]
+
+#eval stats [Formal.push Flat.Spell.top (Key.term (Applying.Stronger.premise (chain 1)))]
+#eval stats [Formal.push Flat.Spell.top (Key.term (Applying.Stronger.premise (chain 2)))]
+#eval stats [Formal.push Flat.Spell.top (Key.term (Applying.Stronger.premise (chain 3)))]
+#eval stats [Formal.push Flat.Spell.top (Key.term (Applying.Stronger.premise (chain 4)))]
+#eval stats [Formal.push Flat.Spell.top (Key.term (Applying.Stronger.premise (chain 8)))]

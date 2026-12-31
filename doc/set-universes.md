@@ -71,3 +71,40 @@ additional shared assertion is 509 distinct applications for staged
 ZFC and 810, 1,128 and 1,494 at depths one, two and three. This counts
 literal shared subterms before applying any equations. The elementary
 program background is excluded.
+
+## Sharing the universe test
+
+[Hierarchy.chain](../Hstar/Oracle/UniverseChain.lean) asks for a set
+of universes and a membership path through its members. The closure
+test occurs once, at the outermost level. This is slightly more
+expensive at depth one and substantially cheaper at larger depths.
+
+| Number of universes | Nested requests | Shared test |
+| ---: | ---: | ---: |
+| 1 | 810 | 848 |
+| 2 | 1,128 | 852 |
+| 3 | 1,494 | 863 |
+| 4 | | 871 |
+| 8 | | 932 |
+
+Two separate theorems justify the change.
+
+1. For the intended model we prove [Strong.lift](../Hstar/Oracle/AbsoluteUniverse.lean).
+   Closure under **all** external partial images is preserved when
+   copying a universe one level higher. Pull the relation back by
+   applying the copy operation to both inputs and outputs. Each new
+   level can therefore coexist with all earlier levels, each tested
+   in the largest ambient structure. `Stronger.eight` certifies an
+   explicit instance with eight levels.
+2. In arbitrary structures [chain_tower](../Hstar/Oracle/UniverseRestriction.lean)
+   proves the original nested requests by restriction to transitive
+   substructures. Membership, the fields of a graph and the tests on
+   members of a set restrict correctly. The argument works even when
+   membership is externally ill-founded. The reverse implication is
+   unnecessary here.
+
+[Stronger.chain_replay](../Hstar/Oracle/AppliedChain.lean) preserves
+**every** derivation from nested requests of at most that depth, with
+any further rules appended. This includes translated set theorems and
+native program claims. `Stronger.conservative` still eliminates all 34
+shortcuts. Costs count only literal application subterms of the premise.
