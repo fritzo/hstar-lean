@@ -428,6 +428,9 @@ import Hstar.Oracle.InsertionSets
 import Hstar.Oracle.InsertionTerms
 import Hstar.Oracle.InsertionUnique
 import Hstar.Oracle.InternalAdjoints
+import Hstar.Oracle.InternalCollection
+import Hstar.Oracle.InternalNames
+import Hstar.Oracle.InternalPolar
 import Hstar.Oracle.IntersectionWords
 import Hstar.Oracle.InvariantData
 import Hstar.Oracle.KernelBinder
@@ -651,6 +654,7 @@ import Hstar.Oracle.PrincipalTypes
 import Hstar.Oracle.ProductPrograms
 import Hstar.Oracle.Profile
 import Hstar.Oracle.ProfileInjection
+import Hstar.Oracle.ProgramActions
 import Hstar.Oracle.ProgramBeta
 import Hstar.Oracle.ProgramImages
 import Hstar.Oracle.ProgramInduction
@@ -21778,6 +21782,159 @@ info: 'Hstar.Observation.Completion.Kernel.no_uniform_invBinder' depends on axio
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Kernel.no_uniform_invBinder
 
+/-! ## Hstar.Oracle.InternalCollection -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Collection.collect : ∀ {n : ℕ} (b : Bool)
+  (q : Hstar.Observation.Completion.Reflection.FirstOrder.Form (n + 1)),
+  Hstar.Observation.Completion.Reflection.Work.Proves
+    (Hstar.Observation.Completion.Reflection.FirstOrder.Collection.theory b)
+    (Hstar.Observation.Completion.Reflection.FirstOrder.claim
+      (Hstar.Observation.Completion.Reflection.FirstOrder.Collection.ceiling q).closeAll)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Collection.collect
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Collection.collect' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Collection.collect
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Collection.program_names : ∀ (b : Bool),
+  Hstar.Observation.Completion.Reflection.Work.Proves
+    (Hstar.Observation.Completion.Reflection.FirstOrder.Collection.theory b)
+    (Hstar.Observation.Completion.Reflection.FirstOrder.claim
+      Hstar.Observation.Completion.Reflection.FirstOrder.Collection.names)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Collection.program_names
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Collection.program_names' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Collection.program_names
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Collection.sound : ∀ (b : Bool),
+  Hstar.Observation.Completion.Reflection.Work.Certified
+    (Hstar.Observation.Completion.Reflection.FirstOrder.Collection.theory b)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Collection.sound
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Collection.sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Collection.sound
+
+/-! ## Hstar.Oracle.InternalNames -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Interp.order : ∀ {A : Type}
+  {o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool} {x y : A},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Interp o b s →
+    (Hstar.Observation.Completion.Reflection.FirstOrder.Below o y x ↔
+      ∀ (z : A), o.ap z x = o.const Hstar.Term.bottom → o.ap z y = o.const Hstar.Term.bottom)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Interp.order
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Interp.order' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Interp.order
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Interp.principal : ∀ {A : Type}
+  {o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Interp o b s →
+    ∀ (x : A), ∃ p, Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Name o x p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Interp.principal
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Interp.principal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Interp.principal
+
+/-! ## Hstar.Oracle.InternalPolar -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Interp.equivalent : ∀ {A : Type}
+  {o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Interp o b s →
+    ∀ {X : A → Prop},
+      (∃ p, Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Witness o X p) ↔
+        ∃ g, Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Greatest o X g
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Interp.equivalent
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Interp.equivalent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Interp.equivalent
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Interp.normalized : ∀ {A : Type}
+  {o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool} {g p : A},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Interp o b s →
+    ∀ {X : A → Prop},
+      Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Witness o X p →
+        Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Greatest o X g →
+          Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Name o g
+            (Hstar.Observation.Completion.Reflection.FirstOrder.product o (o.const Hstar.Term.div) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Interp.normalized
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Interp.normalized' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Interp.normalized
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Interp.sup_test : ∀ {A : Type} {n : ℕ}
+  {o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Interp o b s →
+    ∀ (q : Hstar.Observation.Completion.Reflection.FirstOrder.Form (n + 1)) (v : Fin n → A),
+      ∃ g,
+        ∀ (x : A),
+          (o.ap g x = o.const Hstar.Term.bottom ↔
+              ∀ (f : A),
+                Hstar.Observation.Completion.Reflection.FirstOrder.Collection.evalSet o q v f →
+                  o.ap f x = o.const Hstar.Term.bottom) ∧
+            (o.ap g x = o.const Hstar.Term.top ↔
+              ¬∀ (f : A),
+                  Hstar.Observation.Completion.Reflection.FirstOrder.Collection.evalSet o q v f →
+                    o.ap f x = o.const Hstar.Term.bottom)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Interp.sup_test
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Interp.sup_test' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Collection.Interp.sup_test
+
 /-! ## Hstar.Oracle.IntersectionWords -/
 
 /--
@@ -31569,6 +31726,43 @@ info: 'Hstar.Observation.Completion.ProfileInjection.reflects' depends on axioms
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.ProfileInjection.reflects
+
+/-! ## Hstar.Oracle.ProgramActions -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Interprets.eval_at : ∀ {A : Type}
+  {o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Interprets o s →
+    Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+      ∀ (x y : A), o.ap (o.post (Hstar.Term.c.app Hstar.Term.identity) x) y = o.ap y x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Interprets.eval_at
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Interprets.eval_at' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Interprets.eval_at
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Interprets.subs : ∀ {A : Type}
+  {o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Interprets o s →
+    Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+      ∀ (x y z : A), o.ap (o.ap (o.post Hstar.Term.s x) y) z = o.ap (o.ap x z) (o.ap y z)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Interprets.subs
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Interprets.subs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Interprets.subs
 
 /-! ## Hstar.Oracle.ProgramBeta -/
 
