@@ -51,7 +51,7 @@ of expressions after erasure, independent of Lean's propositional equality.
 
 ## How binding works
 
-The [translator](../Hstar/KernelQuote/Constants.lean) uses higher-order
+The [translator](../Hstar/KernelQuote/Expression.lean) uses higher-order
 abstract syntax. A binder receives a body function, which takes a way
 to lift earlier variables and a fresh argument. The representation of
 that argument is private to the compiler. Only the host-side adapter

@@ -23,7 +23,7 @@ successful question include the corresponding projection of the entire
 argument list. To read a bit, supply identity at that position and
 divergence elsewhere. The order is subset inclusion.
 
-* [Table.kernel_sample](../Hstar/KernelQuote/Sample.lean) gives both
+* [Table.kernel_sample](../Hstar/KernelQuote/Literal.lean) gives both
   directions of proof checking on a selected goal. `Table.sample_check`
   covers arbitrary surrounding frames. These results have **no**
   recursive enumerability premise. Sampling calls the kernel when making
@@ -32,7 +32,7 @@ divergence elsewhere. The order is subset inclusion.
   identify semantic and derivable equality with answer agreement for
   the same ordered selection. Equal answers produce exactly the same
   syntax. Unequal answers separate by application.
-* [Table.permute](../Hstar/KernelQuote/Reindex.lean) drops, repeats or
+* [Table.permute](../Hstar/KernelQuote/Literal.lean) drops, repeats or
   reorders questions by application alone. `Table.shift` wraps a frame
   if the source selection contains the corresponding prefixed questions.
 
@@ -47,7 +47,7 @@ it to a new success test `NLESS (f x) BOT`, meaning the result of applying
 `f` to `x` does not lie below divergence.
 
 The proof uses one representative of each attainable pattern.
-[Table.emit](../Hstar/KernelQuote/Extension.lean) joins the outputs of
+[Table.emit](../Hstar/KernelQuote/Selection.lean) joins the outputs of
 all representatives whose positive requirements hold. The current
 pattern occurs and monotonicity bounds every other contribution. This
 is an executable construction given a covering list. The existence

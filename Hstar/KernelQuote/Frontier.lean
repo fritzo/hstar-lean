@@ -1,10 +1,8 @@
 module
 
 public import Hstar.KernelQuote.Context
-public import Hstar.KernelQuote.Replay
 public import Hstar.KernelQuote.Separation
-import Hstar.KernelQuote.ProjectionReduction
-import Hstar.KernelQuote.Convergence
+import Hstar.KernelQuote.Selectors
 
 /-! # The limits of syntax erasure under two notions of equality -/
 

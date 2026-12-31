@@ -2,7 +2,6 @@ module
 
 public import Hstar.KernelQuote.Criterion
 public import Hstar.KernelRun.Index
-import Hstar.KernelQuote.Convergence
 
 /-! # Uniform checking, proof search and archives from one executable -/
 

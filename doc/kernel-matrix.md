@@ -18,11 +18,11 @@ actually occur.
 | Target judgment | Exact condition on the desired answers |
 | --- | --- |
 | [`NLESS (f x) BOT`](../Hstar/KernelQuote/Selection.lean) | Adding successes can never turn a yes into a no |
-| [`NLESS (f x) (g x)`](../Hstar/KernelQuote/SignedSelection.lean) | Identical patterns must give identical answers |
+| [`NLESS (f x) (g x)`](../Hstar/KernelQuote/Classifier.lean) | Identical patterns must give identical answers |
 | [`NLESS (f x y) (g x ⊔ h y)`](../Hstar/KernelQuote/Classifier.lean) | Identical pairs of patterns must give identical answers |
 
 The second and third rows use only the [nine convergence laws](quoted-search.md)
-plus [two join equations](../Hstar/KernelQuote/JoinBasis.lean).
+plus [two join equations](../Hstar/KernelQuote/Signed.lean).
 They distribute application over a join of functions and collapse
 `BOT ⊔ BOT` to `BOT`. Each finite test is proved exact for every
 sound extension. We never decide a failure by waiting for saturation.
@@ -37,19 +37,19 @@ happens exactly at a listed pattern. Both programs are monotone.
 The negative comparison makes absence observable.
 
 For a binary table, use **one shared projection per positive pair**.
-[Table.both](../Hstar/KernelQuote/BinaryMasks.lean) guards it with the
+[Table.both](../Hstar/KernelQuote/Classifier.lean) guards it with the
 requirements of both inputs. The right side joins the two excess tests.
-[Table.binary](../Hstar/KernelQuote/BinaryTest.lean) proves the exact
+[Table.binary](../Hstar/KernelQuote/Classifier.lean) proves the exact
 comparison. The positive direction derives failure of order by applying
 both sides to the same arguments. It uses convergence on the left and an
 actual reduction to divergence on the right.
 
 ## Selecting questions
 
-[Table.faithful_iff](../Hstar/KernelQuote/Matrix.lean) turns selection
+[Table.faithful_iff](../Hstar/KernelQuote/FiniteKernel.lean) turns selection
 into two independent separation problems. Keep enough columns that
 distinct rows remain distinct, and enough rows that distinct columns
-remain distinct. [Table.minimum_spec](../Hstar/KernelQuote/Minimum.lean)
+remain distinct. [Table.minimum_spec](../Hstar/KernelQuote/FiniteKernel.lean)
 certifies shortest separating **sublists** by exhaustive search.
 Repeated positive pairs are removed before constructing the programs.
 `Table.literal_equal` proves that two literal rows are derivably equal

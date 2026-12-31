@@ -12,7 +12,7 @@ least and greatest programs. `NLESS x y` means that `x` does not lie
 below `y` in the information order. `LESS` is the corresponding positive
 comparison. `S`, `K` and `J` are substitution, constant and join.
 
-[Head.rules](../Hstar/KernelQuote/HeadRules.lean) adds five laws to
+[Head.rules](../Hstar/KernelQuote/Convergence.lean) adds five laws to
 [Spine.rules](../Hstar/Oracle/SpineOrder.lean), over equational reasoning.
 
 ```text
@@ -42,7 +42,7 @@ finite checker `f` and goal `g`, the following judgments are equivalent.
 * Derive `NLESS (search f g) BOT`.
 * For some finite tree `w`, derive `NLESS (f g (quote w)) BOT`.
 
-The [generator](../Hstar/KernelQuote/Generator.lean) is an executable
+The [generator](../Hstar/KernelQuote/Search.lean) is an executable
 closed program. In the following recursion `r` is the recursive call,
 `k` is a continuation, and `node` is the quoted binary constructor.
 
@@ -52,7 +52,7 @@ r k = k leaf ⊔ r (fun a => r (fun b => k (node a b)))
 
 Join the answers only after applying the continuation. Feeding it the
 join of candidates could mix fields from different proofs. The stronger
-[Generate.all_le](../Hstar/KernelQuote/Enumeration.lean) identifies the
+[Generate.all_le](../Hstar/KernelQuote/Search.lean) identifies the
 answer with the exact supremum even for observers that duplicate inputs.
 
 ## Exactly what is missing for Lean
@@ -68,7 +68,7 @@ equivalence for each fixed kernel environment and resource budget.
 2. One finite program verifies exactly those requests by the nine rules
    and by every sound extension of them.
 
-For the forward implication [Numbering.read_tree](../Hstar/KernelQuote/Numbering.lean)
+For the forward implication [Numbering.read_tree](../Hstar/KernelQuote/Verifier.lean)
 recovers a numerical index from a structural quotation inside the program
 algebra. The existing compiler for partial recursive functions handles
 the index. This is a finite existence argument with classical choice of

@@ -1,7 +1,6 @@
 module
 
 public import Hstar.KernelQuote.Verifier
-import Hstar.KernelQuote.Convergence
 public import Hstar.KernelQuote.Replay
 
 /-! # Equivalence between effective source checking and a finite Horn verifier -/

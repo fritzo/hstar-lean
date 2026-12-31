@@ -1,6 +1,6 @@
 module
 
-public import Hstar.KernelQuote.Constants
+public import Hstar.KernelQuote.Expression
 
 /-! # Readback into canonical Lean binders and checking in a fixed signature -/
 

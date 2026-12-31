@@ -1,17 +1,53 @@
 module
 
-public import Hstar.KernelQuote.Frame
 public import Hstar.KernelQuote.Profiles
-public import Hstar.KernelQuote.Residual
-import Hstar.KernelQuote.Language
+public import Hstar.KernelQuote.Replay
 
-/-! # The coarsest compatible order preserving positive kernel answers -/
+/-! # Observations under arbitrary application contexts -/
 
 @[expose] public section
 namespace Hstar.KernelQuote
 
 open Observation (Completion)
+open Observation (Behavior)
+open Observation.Behavior ClosedLambda
+local notation "val" => (Algebra.denote (D := Behavior))
+local infixl:70 " ▹ " => Term.app
+local infixl:70 " ◇ " => Observation.Behavior.app
+open Observation.Completion.Reflection.Work hiding embed
+local notation "BOT" => Term.bottom
+open Observation.Completion (embed embedding)
+open ExprQuotient (matchTerm)
 
+/-! ## Application contexts for closed programs -/
+
+inductive Frame where
+  | appFn (arg : Program)
+  | appArg (fn : Program)
+
+def Frame.fill (f : Frame) (x : Program) : Program :=
+  match f with
+  | .appFn y => .app x y
+  | .appArg y => .app y x
+
+abbrev Letter := Sum Frame Program
+
+def letter : Codec Letter :=
+  (natural.pair program).via
+    (fun
+      | .inl (.appFn y) => (1,y)
+      | .inl (.appArg y) => (2,y)
+      | .inr g => (0,g))
+    (fun
+      | (0,g) => .inr g
+      | (1,y) => .inl (.appFn y)
+      | (_,y) => .inl (.appArg y))
+    (by rintro (f|g); · cases f <;> rfl
+        rfl)
+
+/-! ## The coarsest compatible order preserving positive kernel answers -/
+
+section
 abbrev Judgement := Program → Program → Prop
 
 variable (R : Judgement)
@@ -75,5 +111,54 @@ theorem view_application {x y u v : Program}
     _ = _ := by
       simpa only [view_frame,Frame.fill] using
         congrArg (after (letter.put (.inl (.appArg y)))) d
+end
+
+/-! ## One finite representation realizes the maximal compatible order -/
+
+/-- A frame has a program independent of the checker and the input. -/
+def push (f : Frame) : Term :=
+  Expr.closeFin (v0 ⋆ .const BOT ⋆ .const (matchTerm (letter.put (.inl f)))).bindFin
+
+def finish (g : Program) : Term := matchTerm (letter.list.put [.inr g])
+
+theorem push_apply (f : Frame) (p : Term) :
+    val (push f) ◇ val p = val (advance (letter.put (.inl f)) p) := by
+  simp only [push, Expr.denote_closeFin, Expr.eval_bindFin_apply, Algebra.eval]
+  rfl
+
+def Represents (R : Judgement) (q : Program → Term) :=
+  ∀ x, embed (val (q x)) = view R x
+
+variable {R : Judgement} {q : Program → Term} (h : Represents R q)
+include h
+
+theorem Represents.frame (f : Frame) (x : Program) :
+    val (q (f.fill x)) = val (push f) ◇ val (q x) := by
+  rw [push_apply]
+  apply embedding.injective
+  change embed (val (q _)) = embed (val (advance _ _))
+  rw [h,advance_value,h,view_frame]
+
+theorem Represents.check {s : Bundle} (i : Head.rules ⊆ s) (j : Certified s)
+    (x : Program) (g : Program) :
+    Proves s (.nle (finish g ▹ q x) BOT) ↔ R x g := by
+  simpa only [finish,ask,true_and] using
+    profile_test letter.list (ask R) i j (x := x) (h x) [.inr g]
+
+theorem Represents.order (x y : Program) :
+    val (q x) ≤ val (q y) ↔ ∀ w, ask R x w → ask R y w := by
+  rw [← Observation.Completion.embed_le_iff,h,h,view_le]
+
+omit h in
+theorem realization (eff : Effective program letter.list (ask R)) :
+    ∃ p : Term, Represents R (fun x => p ▹ program.term x) :=
+  profile_finite _ _ _ eff
+
+omit h in
+/-- The additional assumption includes checking arbitrary surrounding syntax. -/
+theorem kernel_view (sig : Signature) (env : Lean.Kernel.Environment) (fuel depth : USize)
+    (eff : Effective program letter.list (ask (fun x g => sig.replay env fuel depth g x = true))) :
+    ∃ p : Term, Represents (fun x g => sig.replay env fuel depth g x = true)
+      (fun x => p ▹ program.term x) := realization eff
 
 end Hstar.KernelQuote

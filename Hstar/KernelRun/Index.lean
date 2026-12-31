@@ -1,8 +1,7 @@
 module
 
-public import Hstar.KernelQuote.Residual
+public import Hstar.KernelQuote.Row
 public import Hstar.KernelRun.Tape
-import Hstar.KernelQuote.Enumeration
 import Hstar.Oracle.CompletedLimits
 
 /-! # The exact join of accepted pairs and projection to their statements -/

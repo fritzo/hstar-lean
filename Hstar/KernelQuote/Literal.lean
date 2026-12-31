@@ -1,11 +1,10 @@
 module
 
-public import Hstar.KernelQuote.Dispatch
+public import Hstar.KernelQuote.Context
+public import Hstar.KernelQuote.Selectors
 import Hstar.Pair.JoinObstruction
-public import Hstar.KernelQuote.HeadRules
-import Hstar.KernelQuote.Convergence
 
-/-! # A finite translation whose semantic and provable equalities coincide -/
+/-! # Finite selections of kernel observations -/
 
 @[expose] public section
 namespace Hstar.KernelQuote
@@ -15,9 +14,10 @@ open Observation.Behavior
 local notation "val" => (Algebra.denote (D := Behavior))
 local infixl:70 " ▹ " => Term.app
 local infixl:70 " ◇ " => Observation.Behavior.app
-
 open Observation.Completion.Reflection.Work
 local notation "BOT" => Term.bottom
+
+/-! ## A finite translation whose semantic and provable equalities coincide -/
 
 namespace Table
 
@@ -75,6 +75,108 @@ theorem proved (j : Certified s) : Proves s (.eq (code p) (code q)) ↔ p = q :=
 theorem check (i : Head.rules ⊆ s) (j : Certified s) (k : Fin n) :
     Proves s (.nle (read (code p) k) BOT) ↔ p k = true :=
   (Head.exact i j _).trans (bit p k)
+
+end Table
+
+/-! ## Application alone transports a literal answer set to a new selection -/
+
+namespace Table
+
+variable {n m : Nat}
+
+/-- A target slot reads a chosen source slot. Slots may repeat or be dropped. -/
+def reindex (r : Fin m → Fin n) (x : Term) : Term :=
+  dispatch x (fun i => code fun j => decide (r j = i))
+
+theorem code_bound (p : Fin n → Bool) (z : Behavior) :
+    val (code p) ≤ z ↔ ∀ i, p i = true → val (projection i) ≤ z := by
+  simpa only [code,applyList,List.mem_finRange,true_implies] using
+    choices_le p projection (List.finRange n) [] z
+
+theorem permute (p : Fin n → Bool) (r : Fin m → Fin n) :
+    val (reindex r (code p)) = val (code (p ∘ r)) := by
+  suffices h : ∀ z : Behavior, val (reindex r (code p)) ≤ z ↔
+      val (code (p ∘ r)) ≤ z from le_antisymm ((h _).mpr le_rfl) ((h _).mp le_rfl)
+  intro z
+  rw [reindex,dispatch_le,code_bound]
+  simp only [code_bound,decide_eq_true_eq,Function.comp_apply]
+  constructor
+  · intro h j a
+    exact h (r j) a j rfl
+  rintro h _ a j rfl
+  exact h j a
+
+theorem apply_equal {x y : Term} (xs : Fin n → Term) (h : val x = val y) :
+    val (dispatch x xs) = val (dispatch y xs) := by
+  rw [dispatch,dispatch,spine_value,spine_value,h]
+
+theorem read_equal {x y : Term} (k : Fin n) (h : val x = val y) :
+    val (read x k) = val (read y k) := apply_equal _ h
+
+theorem reindexed {s : Bundle} (i : Head.rules ⊆ s) (j : Certified s)
+    (p : Fin n → Bool) (r : Fin m → Fin n) (k : Fin m) :
+    Proves s (.nle (read (reindex r (code p)) k) BOT) ↔ p (r k) = true := by
+  rw [Head.exact i j,read_equal _ (permute p r),bit]
+  rfl
+
+end Table
+
+/-! ## Compile any finite family of kernel probes into literal projections -/
+
+namespace Table
+
+variable {n m : Nat}
+
+/-- Sampling explicitly invokes the host checker. -/
+def run (check : Program → Program → Bool) (x : Program) : List Letter → Bool
+  | [] => false
+  | .inr g :: w => w.isEmpty && check x g
+  | .inl f :: w => run check (f.fill x) w
+
+variable (check : Program → Program → Bool)
+
+theorem run_spec (x : Program) (w : List Letter) :
+    run check x w = true ↔ ask (fun y g => check y g = true) x w := by
+  induction w generalizing x with
+  | nil => simp [run,ask]
+  | cons a w ih =>
+    cases a with
+    | inl f => rw [run,ask,ih]
+    | inr g => simp [run,ask]
+
+def sample (ws : Fin n → List Letter) (x : Program) : Term :=
+  code (fun i => run check x (ws i))
+
+variable (ws : Fin n → List Letter) {s : Bundle} (i : Head.rules ⊆ s) (j : Certified s)
+
+include j in
+theorem sample_eq (x y : Program) :
+    Proves s (.eq (sample check ws x) (sample check ws y)) ↔
+      ∀ k, run check x (ws k) = run check y (ws k) := by
+  rw [sample,sample,proved _ _ j,funext_iff]
+
+include i j in
+theorem sample_check (x : Program) (k : Fin n) :
+    Proves s (.nle (read (sample check ws x) k) BOT) ↔
+      ask (fun y g => check y g = true) x (ws k) :=
+  (Table.check _ i j k).trans (run_spec _ _ _)
+
+theorem shift (f : Frame) (zs : Fin m → List Letter) (r : Fin m → Fin n)
+    (e : ∀ k, ws (r k) = .inl f :: zs k) (x : Program) :
+    val (reindex r (sample check ws x)) = val (sample check zs (f.fill x)) := by
+  rw [sample,permute,sample]
+  congr 2
+  funext k
+  simp only [Function.comp_apply,e,run]
+
+include i j in
+theorem kernel_sample (sig : Signature) (env : Lean.Kernel.Environment) (fuel depth : USize)
+    (x : Program) (k : Fin n) (g : Program) (e : ws k = [.inr g]) :
+    Proves s (.nle
+      (read (sample (fun p a => sig.replay env fuel depth a p) ws x) k) BOT) ↔
+      sig.replay env fuel depth g x = true := by
+  rw [sample_check _ _ i j,e,ask]
+  simp
 
 end Table
 

@@ -1,6 +1,5 @@
 module
 
-public import Hstar.KernelQuote.Scalars
 public import Hstar.KernelRun.Machine
 
 /-! # From self-delimiting tree input to a binary tape controller -/

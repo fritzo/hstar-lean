@@ -1,7 +1,6 @@
 module
 
 public import Hstar.KernelQuote.Verifier
-import Hstar.KernelQuote.Convergence
 import Hstar.Pair.JoinObstruction
 
 /-! # Finite tree machines and exact compilation to combinators -/
