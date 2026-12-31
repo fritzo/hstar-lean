@@ -49,6 +49,14 @@ another distinction we must change the translation or restrict which
 observations of its output are available. These results concern equality
 of expressions after erasure, independent of Lean's propositional equality.
 
+[Native.compareLive](../Hstar/KernelRun/Accelerate.lean) implements the
+shortcut. It first verifies both program spellings against one signature.
+On success, structural comparison returns an equation or a negative
+order fact. `compareLive_safe` proves that caching the answer preserves
+all deductions, including in future extensions of the nine rules.
+This checks the representation alone. It cannot decide whether a Lean
+type is inhabited or whether two terms are definitionally equal.
+
 ## How binding works
 
 The [translator](../Hstar/KernelQuote/Expression.lean) uses higher-order
@@ -98,6 +106,15 @@ lake build Hstar.KernelRun.Uniform
 lake env lean scripts/kernel_quote.lean
 ```
 
-The script replays a polymorphic list proof, checks binder renaming,
-rejects loose and malformed inputs and tests the machine compiler
-separately on a two-state program.
+The script replays a polymorphic list proof and the proof of
+`Native.checks_itself`. It checks binder renaming, distinguishes the
+two projections, rejects malformed inputs and tests the machine
+compiler separately on a two-state program.
+
+The transport uses a leaf for composition and carries quoted data trees
+directly. The permissive reader for raw combinators is shared with the
+signed checker. Always use `program.check` at the input boundary to
+exclude alternate spellings. This replaces the old format. Regenerate
+stored buffers from the source declarations. The example list request
+shrank from 554,025 to 54,349 bits with the same input ordering.
+These counts measure the serialized buffer only.

@@ -1,6 +1,8 @@
 module
 
 public import Hstar.KernelRun.Reflection
+public import Hstar.KernelQuote.Replay
+import Hstar.KernelQuote.Frontier
 
 /-! # Checking a parametric shortcut for conservative installation -/
 
@@ -24,7 +26,7 @@ theorem read_open (σ : Nat → Term) (e : Open) {n : Nat} (h : size e ≤ n) :
   | const => exact read_code ..
   | app f x i j =>
     obtain ⟨u,v⟩ := max_le_iff.mp h
-    simp only [lower,Reg.get,read,i u,j v,Expr.eval]
+    simp only [lower,Reg.get,read,KernelQuote.Transport.readTerm,i u,j v,Expr.eval]
 
 theorem Atom.open_spec (σ : Nat → Term) (a : Atom) {n : Nat} (h : a.width ≤ n) :
     a.eval (assignment σ (parameters n)) = a.eval σ := by
@@ -253,6 +255,30 @@ theorem incomplete_rejected : validate head separate.plans (both.take 1) = false
 theorem incorrect_rejected : validate head identity.plans [.leaf] = false := by decide
 
 end Examples
+
+/-! ## Conservative direct comparison of nameless programs -/
+
+/-- Return a ground equation or a negative order fact for two checked programs.
+A failed readback makes no claim. -/
+def compareLive (sig : Signature) (n : Nat) (p q : Program) : Option Claim := do
+  let _ ← sig.decode n p
+  let _ ← sig.decode n q
+  return if p = q then .eq p.close q.close else .nle p.close q.close
+
+theorem compareLive_safe {sig : Signature} {n : Nat} {p q : Program} {c : Claim}
+    (h : compareLive sig n p q = some c) :
+    Signed.Conservative Head.rules [assume c] := by
+  apply install (List.Subset.refl _) Head.certified (l := head)
+  apply (checks_itself _).mpr
+  simp only [compareLive, Bind.bind, pure, Option.bind_eq_some_iff, Option.some.injEq] at h
+  obtain ⟨x,i,y,j,rfl⟩ := h
+  split
+  next e => subst q; exact .refl _
+  next e =>
+    have a := Signature.canonical i
+    have b := Signature.canonical j
+    exact (separate_live a b (mt (exact_erasure a b).mpr e)).negative (Head.basic (List.Subset.refl _))
+
 end Native
 
 end Hstar.KernelRun

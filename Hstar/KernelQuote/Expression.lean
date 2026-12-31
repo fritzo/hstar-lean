@@ -139,38 +139,37 @@ theorem tag_back (i : Nat) (x : Expr α) : untag (tag i x) = some (i,x) := by
 /- The wire carries combinator applications. It has no case for a variable. -/
 namespace Transport
 
-def readTerm : QuotedTree → Option Term
-  | .leaf => some .s
-  | .node .leaf .leaf => some .k
-  | .node .leaf (.node .leaf .leaf) => some .j
-  | .node (.node a b) .leaf => do return .app (← readTerm a) (← readTerm b)
-  | _ => none
+def basis : List Term := [.k,.c,.s,.identity,.quotedNode,.j]
 
-theorem read_code (t : Term) : readTerm (code t) = some t := by
-  induction t <;> simp [code,applyCode,readTerm, *]
-
-def basis : List Term := [.k,.b,.c,.s,.identity,.quotedNode,.j]
-
+/-- A quoted tree already carries its data. Store it once, without expanding its constructor. -/
 def atom (t : Term) : QuotedTree :=
-  if t ∈ basis then .node .leaf (digits (basis.idxOf t)) else .node (.node .leaf .leaf) (code t)
+  if t ∈ basis then .node .leaf (digits (basis.idxOf t))
+  else match Codec.unquoteTree t with
+    | some x => .node (.node .leaf .leaf) x
+    | none => .node (.node .leaf (.node .leaf .leaf)) (code t)
 
 def readAtom : QuotedTree → Option Term
   | .node .leaf i => do return ← basis[← number i]?
-  | .node (.node .leaf .leaf) t => readTerm t
+  | .node (.node .leaf .leaf) x => some (.quoteTree x)
+  | .node (.node .leaf (.node .leaf .leaf)) x => some (readTerm (fun _ => .s) x)
   | _ => none
 
 theorem read_atom (t : Term) : readAtom (atom t) = some t := by
   unfold atom
   split
-  next h => simp [readAtom,number_digits,List.getElem?_eq_getElem (List.idxOf_lt_length_of_mem h),List.getElem_idxOf]
-  exact read_code t
+  next h =>
+    simp [readAtom,number_digits,List.getElem?_eq_getElem (List.idxOf_lt_length_of_mem h),List.getElem_idxOf]
+  split
+  next x h => exact congrArg some ((Codec.unquoteTree_iff t x).mp h)
+  exact congrArg some (read_code _ t)
 
 def put : Program → QuotedTree
   | .var x => nomatch x
-  | .const t => .node .leaf (atom t)
+  | .const t => if t = .b then .leaf else .node .leaf (atom t)
   | .app f x => applyCode (put f) (put x)
 
 def read : QuotedTree → Option Program
+  | .leaf => some (.const .b)
   | .node .leaf t => Expr.const <$> readAtom t
   | .node (.node f x) .leaf => do return .app (← read f) (← read x)
   | _ => none
@@ -178,7 +177,7 @@ def read : QuotedTree → Option Program
 theorem roundtrip (p : Program) : read (put p) = some p := by
   induction p with
   | var x => nomatch x
-  | const t => simp [put,read,read_atom]
+  | const t => by_cases h : t = .b <;> simp [put,h,read,read_atom]
   | app f x i j => simp [put,read,applyCode,i,j]
 
 end Transport

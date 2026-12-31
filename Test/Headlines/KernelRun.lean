@@ -158,6 +158,20 @@ info: 'Hstar.KernelRun.Native.admit_rule' depends on axioms: [propext, Quot.soun
 #guard_msgs in
 #print axioms Hstar.KernelRun.Native.admit_rule
 /--
+info: @Hstar.KernelRun.Native.compareLive_safe : ∀ {sig : Hstar.KernelQuote.Signature} {n : ℕ}
+  {p q : Hstar.KernelQuote.Program} {c : Hstar.Observation.Completion.Reflection.Work.Claim},
+  Hstar.KernelRun.Native.compareLive sig n p q = some c →
+    Hstar.Observation.Completion.Reflection.Work.Signed.Conservative Hstar.KernelQuote.Head.rules
+      [Hstar.Observation.Completion.Reflection.Work.assume c]
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Native.compareLive_safe
+/--
+info: 'Hstar.KernelRun.Native.compareLive_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Native.compareLive_safe
+/--
 info: @Hstar.KernelRun.Native.program_iff : ∀ {b : Hstar.Observation.Completion.Reflection.Work.Bundle},
   Hstar.KernelQuote.Head.rules ⊆ b →
     Hstar.Observation.Completion.Reflection.Work.Certified b →

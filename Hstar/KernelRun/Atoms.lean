@@ -20,18 +20,13 @@ export KernelQuote.Transport (applyCode code)
 def param (i : Nat) : QuotedTree := .node (.node .leaf .leaf) (.node (TreeCode.nat i) .leaf)
 
 /-- Even a malformed substitution denotes terms. No parsing assumption enters soundness. -/
-def read (σ : Nat → Term) : QuotedTree → Term
-  | .leaf => .s
-  | .node .leaf .leaf => .k
-  | .node .leaf (.node ..) => .j
-  | .node (.node f x) .leaf => read σ f ▹ read σ x
-  | .node (.node ..) (.node i _) => σ (number i)
+abbrev read (σ : Nat → Term) := KernelQuote.Transport.readTerm (σ ∘ number)
 
-theorem read_code (σ : Nat → Term) (x : Term) : read σ (code x) = x := by
-  induction x <;> simp_all [code,applyCode,read]
+theorem read_code (σ : Nat → Term) (x : Term) : read σ (code x) = x :=
+  KernelQuote.Transport.read_code _ _
 
 theorem read_param (σ : Nat → Term) (i : Nat) : read σ (param i) = σ i := by
-  rw [param,read,number_nat]
+  simp only [param,read,KernelQuote.Transport.readTerm,Function.comp_apply,number_nat]
 
 def slot : Nat → Reg
   | 0 => Reg.input.left
@@ -69,7 +64,7 @@ theorem read_lower (σ : Nat → Term) (d : QuotedTree) (e : Open) :
   induction e with
   | var => rfl
   | const => exact read_code ..
-  | app f x i j => simp only [lower,Reg.get,read,Expr.eval,i,j]
+  | app f x i j => simp only [lower,Reg.get,read,KernelQuote.Transport.readTerm,Expr.eval,i,j]
 
 def size : Open → Nat
   | .var i => i+1

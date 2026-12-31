@@ -113,6 +113,19 @@ def code : Term → QuotedTree
   | .j => .node .leaf (.node .leaf .leaf)
   | .app f x => applyCode (code f) (code x)
 
+/-- Decode applications once for both checking and reflection. The last case is
+reserved for rule parameters. Closed transfers recheck the canonical spelling. -/
+def readTerm (parameter : QuotedTree → Term) : QuotedTree → Term
+  | .leaf => .s
+  | .node .leaf .leaf => .k
+  | .node .leaf (.node ..) => .j
+  | .node (.node f x) .leaf => .app (readTerm parameter f) (readTerm parameter x)
+  | .node (.node ..) (.node i _) => parameter i
+
+theorem read_code (parameter : QuotedTree → Term) (t : Term) :
+    readTerm parameter (code t) = t := by
+  induction t <;> simp_all [code,applyCode,readTerm]
+
 end Transport
 end
 

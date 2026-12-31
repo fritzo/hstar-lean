@@ -1,4 +1,5 @@
 import Hstar.KernelRun.Uniform
+import Hstar.KernelRun.Accelerate
 import Hstar.Oracle.SpineSK
 import Lean
 
@@ -16,8 +17,8 @@ def size : Program → Nat
   | .const _ => 1
   | .app f x => 1 + size f + size x
 
-#eval show CoreM Unit from do
-  let .thmInfo d ← getConstInfo ``wireList | throwError "missing theorem"
+def replayTest (name : Lean.Name) : CoreM Unit := do
+  let .thmInfo d ← getConstInfo name | throwError "missing theorem"
   let g := { d.toConstantVal with name := `Wire.fresh }
   let s := interface g [d.value]
   let some goal := s.quote g.type | throwError "failed to close goal"
@@ -36,7 +37,21 @@ def size : Program → Nat
   let some a := s.quote (mk `x) | throwError "unbound identity"
   unless s.quote (mk `y) == some a do throwError "sensitive to binder names"
   if (s.quote (.bvar 0)).isSome then throwError "accepted a loose variable"
-  IO.println s!"{s.inputs.length} parameters, {size goal} nodes in type, {size proof} in proof"
+  let proj := fun i => Lean.Expr.lam `x ty (.lam `y ty (.bvar i) .default) .default
+  let some first := s.quote (proj 1) | throwError "failed to close outer projection"
+  let some second := s.quote (proj 0) | throwError "failed to close inner projection"
+  let compare := Hstar.KernelRun.Native.compareLive s 4096
+  let some (.nle _ _) := compare first second | throwError "merged distinct binders"
+  let some (.nle _ _) := compare second first | throwError "missed reverse separation"
+  let some (.eq _ _) := compare a a | throwError "missed reflexivity"
+  if (compare a (.const .k)).isSome then throwError "compared an invalid input"
+  let expanded := Hstar.QuotedTree.node .leaf (.node (.node .leaf (.node .leaf .leaf))
+    (Hstar.KernelQuote.Transport.code .b))
+  if (program.check expanded).isSome then throwError "accepted expanded composition"
+  IO.println s!"{name} {s.inputs.length} parameters, {size goal} nodes in type, {size proof} in proof, {bits.length} bits"
+
+#eval replayTest ``wireList
+#eval replayTest ``Hstar.KernelRun.Native.checks_itself
 
 /-- Skip the outer node, read the next bit, and accept if it is one. -/
 def shape : Tape.Controller 2 where
