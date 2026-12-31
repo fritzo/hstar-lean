@@ -43,6 +43,8 @@ inductive Proposition
   | sub (p : Proposition) (t : Expr)
 end
 
+def SortExpr.arr (a c : SortExpr) := pi a (c.sub .drop)
+
 def codes := SortExpr.el .universeCode
 def SortExpr.inst (a : SortExpr) (t : Expr) := a.sub t.graph
 
@@ -107,6 +109,13 @@ inductive Derives : Judgment → Prop
   | subSigma {g h : Telescope} {a c : SortExpr} {t : Expr} :
       Derives (.forms h (.sigma a c)) → Derives (.maps g h t) →
       Derives (.conv g ((SortExpr.sigma a c).sub t) (.sigma (a.sub t) (c.sub t.lift)))
+  | subArr {g h : Telescope} {a c : SortExpr} {t : Expr} :
+      Derives (.forms h a) → Derives (.forms h c) → Derives (.maps g h t) →
+      Derives (.conv g ((a.arr c).sub t) ((a.sub t).arr (c.sub t)))
+  | arrConv {g : Telescope} {a c d : SortExpr} :
+      Derives (.forms g a) → Derives (.conv g c d) → Derives (.conv g (a.arr c) (a.arr d))
+  | cancel {g : Telescope} {a c : SortExpr} {t : Expr} :
+      Derives (.forms g c) → Derives (typed g a t) → Derives (.conv g ((c.sub .drop).inst t) c)
   | convert {g : Telescope} {a c : SortExpr} {t u : Expr} :
       Derives (.context g) → Derives (.eq g a t u) → Derives (.conv g a c) → Derives (.eq g c t u)
   | symm {g : Telescope} {a : SortExpr} {t u : Expr} :

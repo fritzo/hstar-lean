@@ -80,6 +80,21 @@ theorem generalize (i : q.Valid (a :: g) p) : q.Valid g (.all a p) := by
   rw [holds]
   exact fun _ k => i _ ((q.pair_at m ..).mpr ⟨r,k⟩)
 
+theorem arr_pull (g : Telescope) (a c : SortExpr) (t : X) :
+    q.Conv g ((a.arr c).sub t) ((a.sub t).arr (c.sub t)) := by
+  intro e _ x y
+  simp only [SortExpr.arr,atType,term,m.couple_second]
+
+theorem arr_conv {l : SortExpr} (a : SortExpr) (i : q.Conv g c l) :
+    q.Conv g (a.arr c) (a.arr l) := by
+  intro e r x y
+  simp only [SortExpr.arr,atType,term,m.couple_second,i e r]
+
+theorem cancel (g : Telescope) (c : SortExpr) (v : X) :
+    q.Conv g ((c.sub .drop).inst v) c := by
+  intro e _ x y
+  rw [q.inst_at m,atType,term,m.couple_second]
+
 end Catalog
 end Parametric
 end Translation

@@ -135,5 +135,24 @@ theorem next (i : Typed s g a v) (w : Term) : Related s g a (second ◆ push w v
   rw [m.dot,m.push_at,m.couple_second k]
   exact (related_iff k d.collection.wires).mp i m e f l
 
+def arr (a c : Ty) := pi a (reindex c second)
+
+theorem arr_pull (g a c : Ty) (v : Term) :
+    Equivalent s g (reindex (arr a c) v) (arr (reindex a v) (reindex c v)) := by
+  intro A _ o m e _ x y
+  have k := d.collection.base
+  simp only [arr,reindex_at m k,pi_at m k,m.couple_second k]
+
+theorem arr_conv {l : Ty} (a : Ty) (i : Equivalent s g c l) :
+    Equivalent s g (arr a c) (arr a l) := by
+  intro A _ o m e r x y
+  have k := d.collection.base
+  simp only [arr,pi_at m k,reindex_at m k,m.couple_second k,i m e r]
+
+theorem cancel (g c : Ty) (v : Term) : Equivalent s g (inst (reindex c second) v) c := by
+  intro A _ o m e _ x y
+  have k := d.collection.base
+  rw [inst_at m k,reindex_at m k,m.couple_second k]
+
 end Translation
 end Hstar.Observation.Completion.Reflection.FirstOrder
