@@ -3,11 +3,14 @@ module
 import Hstar.KernelRun.Block
 import Hstar.KernelRun.Control
 import Hstar.KernelRun.Driver
+import Hstar.KernelRun.Erase
 import Hstar.KernelRun.Execution
+import Hstar.KernelRun.Index
 import Hstar.KernelRun.Machine
 import Hstar.KernelRun.Opacity
 import Hstar.KernelRun.Register
 import Hstar.KernelRun.Serialize
+import Hstar.KernelRun.Theorems
 import Hstar.KernelRun.Uniform
 import Hstar.KernelRun.Wire
 
@@ -75,6 +78,58 @@ info: 'Hstar.KernelRun.Wire.tree_iff' depends on axioms: [propext, Classical.cho
 #guard_msgs in
 #print axioms Hstar.KernelRun.Wire.tree_iff
 
+/-! ## Hstar.KernelRun.Erase -/
+
+/--
+info: Hstar.KernelRun.Archive.erase_row : ∀ (P : Hstar.QuotedTree → Prop),
+  Hstar.KernelRun.Archive.erase (Hstar.KernelQuote.row P) = Hstar.KernelQuote.row (Hstar.KernelRun.Archive.statements P)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Archive.erase_row
+/--
+info: 'Hstar.KernelRun.Archive.erase_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Archive.erase_row
+/--
+info: @Hstar.KernelRun.Archive.extract : ∀ {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.KernelQuote.Head.rules ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Certified s →
+      ∀ {P : Hstar.QuotedTree → Prop} {x : Hstar.Term},
+        Hstar.Observation.Completion.embed (Hstar.Algebra.denote x) = Hstar.KernelQuote.row P →
+          ∀ (g : Hstar.QuotedTree),
+            Hstar.Observation.Completion.Reflection.Work.Proves s
+                (Hstar.Observation.Completion.Reflection.Work.Claim.nle
+                  ((Hstar.ExprQuotient.matchTerm g).app (Hstar.KernelRun.Archive.forget x)) Hstar.Term.bottom) ↔
+              ∃ p, P (g.node p)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Archive.extract
+/--
+info: 'Hstar.KernelRun.Archive.extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Archive.extract
+/--
+info: @Hstar.KernelRun.Archive.recover : ∀ {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.KernelQuote.Head.rules ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Certified s →
+      ∀ {P : Hstar.QuotedTree → Prop} {x : Hstar.Term},
+        Hstar.Observation.Completion.embed (Hstar.Algebra.denote x) = Hstar.KernelQuote.row P →
+          ∀ (g p : Hstar.QuotedTree),
+            Hstar.Observation.Completion.Reflection.Work.Proves s
+                (Hstar.Observation.Completion.Reflection.Work.Claim.nle
+                  ((Hstar.ExprQuotient.matchTerm p).app (Hstar.KernelQuote.advance g x)) Hstar.Term.bottom) ↔
+              P (g.node p)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Archive.recover
+/--
+info: 'Hstar.KernelRun.Archive.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Archive.recover
+
 /-! ## Hstar.KernelRun.Execution -/
 
 /--
@@ -110,6 +165,34 @@ info: 'Hstar.KernelRun.Block.live' depends on axioms: [propext, Classical.choice
 -/
 #guard_msgs in
 #print axioms Hstar.KernelRun.Block.live
+
+/-! ## Hstar.KernelRun.Index -/
+
+/--
+info: @Hstar.KernelRun.Archive.exact_index : ∀ {f : Hstar.Term} {P : Hstar.QuotedTree → Prop},
+  Hstar.KernelRun.Archive.Recognizes f P →
+    Hstar.Observation.Completion.embed (Hstar.Algebra.denote (Hstar.KernelRun.Archive.index f)) =
+      Hstar.KernelQuote.row P
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Archive.exact_index
+/--
+info: 'Hstar.KernelRun.Archive.exact_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Archive.exact_index
+/--
+info: @Hstar.KernelRun.Archive.library_exact : ∀ {n : ℕ} (d : Hstar.KernelRun.Tape.Controller n),
+  Hstar.Observation.Completion.embed (Hstar.Algebra.denote (Hstar.KernelRun.Archive.library d)) =
+    Hstar.KernelQuote.row fun t => d.Accepts (Hstar.KernelRun.Wire.bits t)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Archive.library_exact
+/--
+info: 'Hstar.KernelRun.Archive.library_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Archive.library_exact
 
 /-! ## Hstar.KernelRun.Machine -/
 
@@ -197,6 +280,65 @@ info: 'Hstar.KernelRun.Wire.tape_apply' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Hstar.KernelRun.Wire.tape_apply
+
+/-! ## Hstar.KernelRun.Theorems -/
+
+/--
+info: Hstar.KernelRun.Archive.pair : ∀ (env : Lean.Kernel.Environment) (fuel depth : USize) (g : Lean.ConstantVal)
+  (w : Hstar.QuotedTree),
+  Hstar.ExprQuotient.denote ((Hstar.KernelQuote.header.put g).node w) ≤ Hstar.KernelRun.Archive.proofs env fuel depth ↔
+    ∃ p, Hstar.KernelQuote.expr.put p = w ∧ Hstar.KernelQuote.Accepted env fuel depth g p
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Archive.pair
+/--
+info: 'Hstar.KernelRun.Archive.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Archive.pair
+/--
+info: Hstar.KernelRun.Archive.theorem_iff : ∀ (env : Lean.Kernel.Environment) (fuel depth : USize) (g : Lean.ConstantVal),
+  Hstar.ExprQuotient.denote (Hstar.KernelQuote.header.put g) ≤
+      Hstar.KernelRun.Archive.erase (Hstar.KernelRun.Archive.proofs env fuel depth) ↔
+    ∃ p, Hstar.KernelQuote.Accepted env fuel depth g p
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Archive.theorem_iff
+/--
+info: 'Hstar.KernelRun.Archive.theorem_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Archive.theorem_iff
+/--
+info: Hstar.KernelRun.Archive.uniform_archive : ∀ (env : Lean.Kernel.Environment) (fuel depth : USize),
+  Hstar.KernelRun.Executable (Hstar.KernelRun.Wire.driver env fuel depth) →
+    ∃ x,
+      Hstar.Observation.Completion.embed (Hstar.Algebra.denote x) = Hstar.KernelRun.Archive.proofs env fuel depth ∧
+        ∀ {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+          Hstar.KernelQuote.Head.rules ⊆ s →
+            Hstar.Observation.Completion.Reflection.Work.Certified s →
+              ∀ (g : Lean.ConstantVal),
+                (Hstar.Observation.Completion.Reflection.Work.Proves s
+                      (Hstar.Observation.Completion.Reflection.Work.Claim.nle
+                        ((Hstar.ExprQuotient.matchTerm (Hstar.KernelQuote.header.put g)).app
+                          (Hstar.KernelRun.Archive.forget x))
+                        Hstar.Term.bottom) ↔
+                    ∃ p, Hstar.KernelQuote.Accepted env fuel depth g p) ∧
+                  ∀ (w : Hstar.ExprQuotient.ExprTree),
+                    Hstar.Observation.Completion.Reflection.Work.Proves s
+                        (Hstar.Observation.Completion.Reflection.Work.Claim.nle
+                          ((Hstar.ExprQuotient.matchTerm w).app
+                            (Hstar.KernelQuote.advance (Hstar.KernelQuote.header.put g) x))
+                          Hstar.Term.bottom) ↔
+                      ∃ p, Hstar.KernelQuote.expr.put p = w ∧ Hstar.KernelQuote.Accepted env fuel depth g p
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Archive.uniform_archive
+/--
+info: 'Hstar.KernelRun.Archive.uniform_archive' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Archive.uniform_archive
 
 /-! ## Hstar.KernelRun.Uniform -/
 
