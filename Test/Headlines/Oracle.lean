@@ -68,7 +68,14 @@ import Hstar.Oracle.AuditLocalShape
 import Hstar.Oracle.AuditPrograms
 import Hstar.Oracle.AuditSpine
 import Hstar.Oracle.BackgroundModel
+import Hstar.Oracle.BinaryBranch
+import Hstar.Oracle.BinaryConcat
 import Hstar.Oracle.BinaryGeneration
+import Hstar.Oracle.BinaryLanguage
+import Hstar.Oracle.BinaryProbe
+import Hstar.Oracle.BinaryRead
+import Hstar.Oracle.BinaryRepresentation
+import Hstar.Oracle.BinaryStar
 import Hstar.Oracle.Bind
 import Hstar.Oracle.BindStrength
 import Hstar.Oracle.BinderResidual
@@ -4247,6 +4254,72 @@ info: 'Hstar.Observation.Completion.Reflection.Flat.Background.rearranges' depen
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Flat.Background.rearranges
 
+/-! ## Hstar.Oracle.BinaryBranch -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.gap : ¬(Hstar.Observation.Completion.DataTerms.value
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.bit false)).comp
+      (Hstar.Observation.Completion.DataTerms.value
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.code []) ⊔
+        Hstar.Observation.Completion.DataTerms.value
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.code [true])) ≤
+    Hstar.Observation.Completion.DataTerms.value
+        (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.code [false]) ⊔
+      Hstar.Observation.Completion.DataTerms.value
+        (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.code
+          [false, true])
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.gap
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.gap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.gap
+
+/-! ## Hstar.Oracle.BinaryConcat -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.action : ∀
+  (L : Set (List Bool)) (x : Hstar.Observation.Completion) (v : List Bool),
+  Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Accept
+      ((Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.language L).comp x)
+      v ↔
+    ∃ u ∈ L,
+      ∃ w,
+        v = u ++ w ∧
+          Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Accept x w
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.action
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.action' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.action
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.concat : ∀
+  (L M : Set (List Bool)) (v : List Bool),
+  Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Accept
+      ((Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.language L).comp
+        (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.language M))
+      v ↔
+    ∃ u ∈ L, ∃ w, v = u ++ w ∧ w ∈ M
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.concat
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.concat' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.concat
+
 /-! ## Hstar.Oracle.BinaryGeneration -/
 
 /--
@@ -4286,6 +4359,230 @@ info: 'Hstar.Observation.Completion.Generation.closeBinary_eq' depends on axioms
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Generation.closeBinary_eq
+
+/-! ## Hstar.Oracle.BinaryLanguage -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.inclusion : ∀
+  {L M : Set (List Bool)},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.language L ≤
+      Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.language M ↔
+    L ⊆ M
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.inclusion
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.inclusion' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.inclusion
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.test_language : ∀
+  (L : Set (List Bool)) (v : List Bool),
+  (Hstar.Observation.Completion.DataTerms.value
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.query v)).app
+      (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.language L) =
+    if v ∈ L then Hstar.Observation.Completion.embed TOP else Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.test_language
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.test_language' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.test_language
+
+/-! ## Hstar.Oracle.BinaryProbe -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.equation : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Direct.equations ⊆ s →
+    ∀ (u v : List Bool),
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+        (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+          (Hstar.Development.spine
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.code u)
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.args v))
+          (if u = v then Hstar.Term.top else Hstar.Term.bottom))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.equation
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.equation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.equation
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.exact_test : ∀ {A : Type}
+  [inst : Hstar.CombinatoryAlgebra A],
+  Hstar.Observation.Completion.Reflection.Audit.Base A →
+    ∀ (u v : List Bool),
+      Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.observe
+          (Hstar.Algebra.denote
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.label
+              (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.code u)))
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.test v) =
+        if u = v then Hstar.Algebra.denote Hstar.Term.top else Hstar.Algebra.denote Hstar.Term.bottom
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.exact_test
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.exact_test' depends on axioms: [propext,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.exact_test
+
+/-! ## Hstar.Oracle.BinaryRead -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.word_before : ∀
+  (u : List Bool) (x : Hstar.Observation.Completion) (v : List Bool),
+  Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Accept
+      ((Hstar.Observation.Completion.DataTerms.value
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.code u)).comp
+        x)
+      v ↔
+    ∃ w,
+      v = u ++ w ∧
+        Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Accept x w
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.word_before
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.word_before' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.word_before
+
+/-! ## Hstar.Oracle.BinaryRepresentation -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes.read : ∀
+  {u : List Bool} {L : Set (List Bool)} {x : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes x L →
+    (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Accept x u ↔ u ∈ L)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes.read
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes.read' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes.read
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes.sup : ∀
+  {ι : Type} {f : ι → Hstar.Observation.Completion} {D : ι → Set (List Bool)},
+  (∀ (i : ι),
+      Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes (f i)
+        (D i)) →
+    Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes (⨆ i, f i)
+      (⋃ i, D i)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes.sup
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes.sup' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes.sup
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes.times_closed : ∀
+  {L M : Set (List Bool)} {x y : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes x L →
+    Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes y M →
+      Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes (x.comp y)
+        (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.times L M)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes.times_closed
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes.times_closed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes.times_closed
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.canonical : ∀
+  (L : Set (List Bool)),
+  Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes
+    (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.language L) L
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.canonical
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.canonical' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.canonical
+
+/-! ## Hstar.Oracle.BinaryStar -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes.closure : ∀
+  {L : Set (List Bool)} {x : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes x L →
+    Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app x)
+      (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.star L)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes.closure
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes.closure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes.closure
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes.union : ∀
+  {L M : Set (List Bool)} {x y : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes x L →
+    Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes y M →
+      Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes (x ⊔ y)
+        (L ∪ M)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes.union
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes.union' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.Realizes.union
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.unfold : ∀
+  (x : Hstar.Observation.Completion),
+  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app x =
+    ⨆ n, Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.rounds x n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.unfold
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.unfold' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native.Binary.unfold
 
 /-! ## Hstar.Oracle.Bind -/
 

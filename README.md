@@ -56,10 +56,10 @@ choices and are already closures; their disambiguated counterparts (`UNIT`,
 
 ## Continuing research
 
-Beyond the paper, checked Lean 4 results are organized into eight areas
+Beyond the paper, checked Lean 4 results are organized into ten areas
 (see [doc/landscape.md](doc/landscape.md) for a reading map,
 [doc/todo.md](doc/todo.md) for open problems, and
-`python3 scripts/module_index.py` for the full module index):
+`python3 scripts/module_index.py` for the full module index).
 
 - **Types, finite witnesses, and lowering:** exact sampling and genericity
   of `A` ([a-genericity.md](doc/a-genericity.md),
@@ -91,6 +91,13 @@ Beyond the paper, checked Lean 4 results are organized into eight areas
   [signed bridges](doc/working-logic.md) and [checked replays](doc/working-replays.md).
   See the [research goals](doc/ethos.md) for how proof translation and
   theorem discovery fit together.
+- **[Dependent types and Lean folds](doc/dependent-research.md)** connect
+  [three-valued tests](doc/guarded-substitution.md) to Scott closures on
+  observations. A [dependent proof translation](doc/dependent-transfer.md)
+  gives [executable extraction](doc/church-extraction.md) at finite
+  constructor signatures. [Natural Lean operations](doc/lean-folds.md)
+  compile to composition. Two such programs generate
+  [binary words and languages](doc/binary-languages.md).
 - **[Set theory and induction](doc/program-foundations.md)** use sets
   that act on arguments. The [original translation](doc/zfc-transfer.md)
   adds a closed assertion that a

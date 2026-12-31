@@ -50,10 +50,16 @@ input. `fast_correct` identifies a successful parse by confluence.
 falling back to total search gives the original answer.
 
 Run `lake env lean scripts/church_demo.lean` after building
-`Hstar.Oracle.ChurchFast` and `Hstar.Oracle.ChurchTyping`. The demo wraps
+`Hstar.Oracle.ChurchFast`, `Hstar.Oracle.ChurchTyping` and
+`Hstar.Oracle.ChurchSubstitution`. The demo wraps
 each tree in an identity application and proves the source typing.
 At 20,000 head steps per call and depth 512, the bounded route succeeded
 on all seven trees with 0, 1, 2, 5, 10, 20 and 50 unary constructors.
 An earlier trial of the parallel search on even the unwrapped two did
 not finish within an 18 second subprocess limit. These are smoke tests of
 the Lean evaluator. They give no estimate of saturation cost.
+
+The same script builds the tree for two by [evaluating a Lean fold](lean-folds.md)
+and compares it with the result of extraction. It also proves a program
+equation for supplying the zero constructor to a separately compiled
+operation that applies its step twice.
