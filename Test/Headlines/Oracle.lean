@@ -114,6 +114,7 @@ import Hstar.Oracle.CodeObstruction
 import Hstar.Oracle.CombinedInduction
 import Hstar.Oracle.Compact
 import Hstar.Oracle.CompactGuard
+import Hstar.Oracle.CompactSelection
 import Hstar.Oracle.CompactTerms
 import Hstar.Oracle.ComplementExistence
 import Hstar.Oracle.ComplementMask
@@ -273,7 +274,9 @@ import Hstar.Oracle.FormationInitial
 import Hstar.Oracle.FormationReduce
 import Hstar.Oracle.FormationRun
 import Hstar.Oracle.FormationSource
+import Hstar.Oracle.FormulaConversion
 import Hstar.Oracle.FormulaInduction
+import Hstar.Oracle.FormulaKeys
 import Hstar.Oracle.ForwardLearning
 import Hstar.Oracle.FreeGuardCompare
 import Hstar.Oracle.FreeGuardModel
@@ -6266,6 +6269,89 @@ info: 'Hstar.Observation.Completion.Reflection.Finite.compact_total' depends on 
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Finite.compact_total
+
+/-! ## Hstar.Oracle.CompactSelection -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.staged : Hstar.Observation.Completion.Reflection.FirstOrder.Presents
+  Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.withStages
+  Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Clock.premise
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.staged
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.staged' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.staged
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Presents.conservative : ∀
+  {p : Hstar.Observation.Completion.Reflection.FirstOrder.Form 0},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Presents p
+      Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Clock.premise →
+    ∀ (b : Bool),
+      Hstar.Observation.Completion.Reflection.Work.Signed.Conservative
+        (Hstar.Observation.Completion.Reflection.FirstOrder.Presents.full b p)
+        (Hstar.Observation.Completion.Reflection.FirstOrder.Detector.shortcuts ++
+          Hstar.Observation.Completion.Reflection.Work.Support.signs)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Presents.conservative
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Presents.conservative' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Presents.conservative
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Presents.full_zfc : ∀
+  {p : Hstar.Observation.Completion.Reflection.FirstOrder.Form 0},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Presents p
+      Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Clock.premise →
+    ∀ (b : Bool) (r : Hstar.Membership.Sentence),
+      have goal :=
+        Hstar.Observation.Completion.Reflection.Work.Proves
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Presents.full b p)
+          (Hstar.Observation.Completion.Reflection.FirstOrder.claim
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.conclusion r));
+      (∀ (a : Hstar.Membership.ZFC.Derivation r), goal) ∧
+        (goal → Hstar.Membership.holds (Hstar.Membership.Classes.belongs Hstar.Membership.Classes.Domain.mem) r)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Presents.full_zfc
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Presents.full_zfc' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Presents.full_zfc
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Presents.zfc : ∀
+  {p : Hstar.Observation.Completion.Reflection.FirstOrder.Form 0},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Presents p
+      Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.premise →
+    ∀ (b : Bool) (r : Hstar.Membership.Sentence),
+      have goal :=
+        Hstar.Observation.Completion.Reflection.Work.Proves
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Key.compact b p)
+          (Hstar.Observation.Completion.Reflection.FirstOrder.claim
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.conclusion r));
+      (∀ (a : Hstar.Membership.ZFC.Derivation r), goal) ∧
+        (goal → Hstar.Membership.holds (Hstar.Membership.Classes.belongs Hstar.Membership.Classes.Domain.mem) r)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Presents.zfc
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Presents.zfc' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Presents.zfc
 
 /-! ## Hstar.Oracle.CompactTerms -/
 
@@ -13821,6 +13907,48 @@ info: 'Hstar.Observation.Completion.Reflection.Feedback.Formation.simulate' depe
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Feedback.Formation.simulate
 
+/-! ## Hstar.Oracle.FormulaConversion -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Key.interchangeable : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+    ∀ (p : Hstar.Observation.Completion.Reflection.FirstOrder.Form 0)
+      (a : Hstar.Observation.Completion.Reflection.Work.Claim),
+      Hstar.Observation.Completion.Reflection.Work.Proves
+          (s ++
+            [Hstar.Observation.Completion.Reflection.Work.assume
+                (Hstar.Observation.Completion.Reflection.FirstOrder.Key.query p)])
+          a ↔
+        Hstar.Observation.Completion.Reflection.Work.Proves
+          (s ++ [Hstar.Observation.Completion.Reflection.FirstOrder.fact p]) a
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Key.interchangeable
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Key.interchangeable' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Key.interchangeable
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Key.sound : ∀ (b : Bool)
+  (p : Hstar.Observation.Completion.Reflection.FirstOrder.Form 0),
+  Hstar.Observation.Completion.Reflection.Work.Certified
+      (Hstar.Observation.Completion.Reflection.FirstOrder.Key.compact b p) ↔
+    p.true Hstar.Observation.Completion.Reflection.FirstOrder.concrete
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Key.sound
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Key.sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Key.sound
+
 /-! ## Hstar.Oracle.FormulaInduction -/
 
 /--
@@ -13839,6 +13967,22 @@ info: 'Hstar.Observation.Completion.Reflection.LocalData.formula_induction' depe
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.LocalData.formula_induction
+
+/-! ## Hstar.Oracle.FormulaKeys -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Key.correct : ∀ {A : Type} [inst : Hstar.CombinatoryAlgebra A]
+  {n : ℕ} (v : Fin n → Hstar.Term) (p : Hstar.Observation.Completion.Reflection.FirstOrder.Form n),
+  Hstar.Algebra.denote (Hstar.Observation.Completion.Reflection.FirstOrder.Key.pack v p) =
+    Hstar.Algebra.denote (Hstar.Observation.Completion.Reflection.FirstOrder.Form.spell v p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Key.correct
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Key.correct' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Key.correct
 
 /-! ## Hstar.Oracle.ForwardLearning -/
 

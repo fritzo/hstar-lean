@@ -68,3 +68,23 @@ transfers this extra sentence to a countable elementary structure.
 There is no assumption that a selector is definable in the original
 set language. The proof gives a sufficient presentation and does
 not establish equivalence of the stocks in arbitrary models.
+
+## Sharing formula constructors
+
+Six [closed combinators](../Hstar/Oracle/FormulaKeys.lean) abbreviate
+pairing of predicates, equation formation, denial, negation, universal
+quantification and implication. Each repeated node can now be an
+application of an existing function. This costs more occurrences in
+a fully expanded tree but many fewer [distinct subterms](callback-sets.md).
+There is no new primitive. [Key.interchangeable](../Hstar/Oracle/FormulaConversion.lean)
+proves that either spelling can be used as the extra assertion, with
+identical derivability of every claim in any extension of the core.
+
+[CompactSelection](../Hstar/Oracle/CompactSelection.lean) combines
+the small spelling and the earlier results. Apply `Presents.zfc` to
+`Indexed.Selection.plain` for the single assertion version. Apply
+`Presents.full_zfc` and `Presents.conservative` to
+`Indexed.Selection.staged` for a single theory with both the lower
+bound and [34 conservative shortcuts](conservative-stages.md).
+The latter uses the elementary program background and native bridges
+in addition to the shared assertion.

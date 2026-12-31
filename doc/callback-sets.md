@@ -162,6 +162,8 @@ core and the proof of a particular goal.
 | Indexed tables with stages | 655,161 | 2,465 |
 | [Eight selection laws](selection.md) | 444,187 | 1,660 |
 | Eight selection laws with stages | 540,037 | 2,021 |
+| Eight laws with shared constructors | 558,989 | 491 |
+| Eight laws with stages and shared constructors | 679,971 | 598 |
 | Stages and elementary program laws together | 676,813 | 2,647 |
 
 The first reduction keeps the arithmetic compiler and changes the

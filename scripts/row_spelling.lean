@@ -2,7 +2,7 @@ import Hstar.Oracle.WorkRows
 import Hstar.Oracle.GraphTerms
 import Hstar.Oracle.IndexedTransfer
 import Hstar.Oracle.StageExport
-import Hstar.Oracle.SelectionZFC
+import Hstar.Oracle.CompactSelection
 
 /-!
 Count applications in the actual ground proof payloads. Each application
@@ -58,3 +58,6 @@ open Hstar.Observation.Completion.Reflection.FirstOrder
 
 #eval stats [Formal.push Flat.Spell.top Indexed.Selection.premise.term]
 #eval stats [Formal.push Flat.Spell.top Indexed.Selection.withStages.term]
+
+#eval stats [Formal.push Flat.Spell.top (Key.pack Fin.elim0 Indexed.Selection.premise)]
+#eval stats [Formal.push Flat.Spell.top (Key.pack Fin.elim0 Indexed.Selection.withStages)]
