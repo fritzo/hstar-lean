@@ -233,11 +233,17 @@ import Hstar.Oracle.ExclusionCollection
 import Hstar.Oracle.ExplicitMath
 import Hstar.Oracle.ExposedPoints
 import Hstar.Oracle.ExtensionalCodes
+import Hstar.Oracle.FamilyBridge
+import Hstar.Oracle.FamilyCodes
 import Hstar.Oracle.FamilyContext
 import Hstar.Oracle.FamilyFormation
+import Hstar.Oracle.FamilyGate
+import Hstar.Oracle.FamilyGenerators
+import Hstar.Oracle.FamilyLowering
 import Hstar.Oracle.FamilyProduct
 import Hstar.Oracle.FamilyProof
 import Hstar.Oracle.FamilyRelation
+import Hstar.Oracle.FamilyScheme
 import Hstar.Oracle.FamilySum
 import Hstar.Oracle.FamilyUnit
 import Hstar.Oracle.FeedbackContexts
@@ -12466,6 +12472,110 @@ info: 'Hstar.Quoting.quote_le_quote_iff' depends on axioms: [propext, Classical.
 #guard_msgs in
 #print axioms Hstar.Quoting.quote_le_quote_iff
 
+/-! ## Hstar.Oracle.FamilyBridge -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Scheme.conservative : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+    Hstar.Observation.Completion.Reflection.FirstOrder.wiring ⊆ s →
+      Hstar.Observation.Completion.Reflection.FirstOrder.fact
+            Hstar.Observation.Completion.Reflection.FirstOrder.extensional ∈
+          s →
+        ∀ {x : Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Scheme},
+          Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Scheme.Ready s x →
+            ∀ (p : Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Inputs),
+              Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Gated s p.gate →
+                Hstar.Observation.Completion.Reflection.Work.Signed.Conservative s (x.bridge p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Scheme.conservative
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Scheme.conservative' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Scheme.conservative
+
+/-! ## Hstar.Oracle.FamilyCodes -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Tests.identity : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool}
+  {a : Hstar.Observation.Completion.Reflection.FirstOrder.Ty} {t u : Hstar.Term},
+  Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+    Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Tests s a t u →
+      ∀ (f h : Hstar.Term),
+        Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Tests s
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Family.prop
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Family.eq a f h))
+          (t.comp
+            ((Hstar.Observation.Completion.Reflection.Formal.push
+                  (Hstar.Observation.Completion.Reflection.Formal.push f h) Hstar.Term.identity).comp
+              Hstar.Observation.Completion.Reflection.Formal.second))
+          (u.comp
+            ((Hstar.Observation.Completion.Reflection.Formal.push
+                  (Hstar.Observation.Completion.Reflection.Formal.push f h) Hstar.Term.identity).comp
+              Hstar.Observation.Completion.Reflection.Formal.second))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Tests.identity
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Tests.identity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Tests.identity
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Tests.pi : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool}
+  {a c : Hstar.Observation.Completion.Reflection.FirstOrder.Ty} {t u : Hstar.Term},
+  Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+    ∀ {p : Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Inputs},
+      Hstar.Observation.Completion.Reflection.FirstOrder.fact
+            Hstar.Observation.Completion.Reflection.FirstOrder.extensional ∈
+          s →
+        Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Generates s a p →
+          Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Tests s c t u →
+            Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Tests s
+              (Hstar.Observation.Completion.Reflection.FirstOrder.Family.pi a c)
+              (Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.function p t)
+              (Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.function p u)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Tests.pi
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Tests.pi' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Tests.pi
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Tests.sigma : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool}
+  {a c : Hstar.Observation.Completion.Reflection.FirstOrder.Ty} {t u : Hstar.Term},
+  Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+    ∀ {v w : Hstar.Term},
+      Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Tests s a t u →
+        Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Tests s c v w →
+          Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Tests s
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Family.sigma a c)
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.sum t v)
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.sum u w)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Tests.sigma
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Tests.sigma' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Tests.sigma
+
 /-! ## Hstar.Oracle.FamilyContext -/
 
 /--
@@ -12574,6 +12684,127 @@ info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Family.well_iff' depen
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Family.well_iff
+
+/-! ## Hstar.Oracle.FamilyGate -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Gated.from_order : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {t : Hstar.Term},
+  Hstar.Observation.Completion.Reflection.FirstOrder.fact
+        Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.law ∈
+      s →
+    Hstar.Observation.Completion.Reflection.Work.Proves s
+        (Hstar.Observation.Completion.Reflection.Work.Claim.eq (t.join (Hstar.Term.b.comp t)) (Hstar.Term.b.comp t)) →
+      Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Gated s t
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Gated.from_order
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Gated.from_order' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Gated.from_order
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.sound : ∀ (b : Bool),
+  Hstar.Observation.Completion.Reflection.Work.Certified
+    (Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.basis b)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.sound
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.sound
+
+/-! ## Hstar.Oracle.FamilyGenerators -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.generates : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+    ∀ (p : Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Inputs),
+      Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Gated s p.gate →
+        Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Generates s p.fiber p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.generates
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.generates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.generates
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.names : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+    ∀ (p : Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Inputs),
+      Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Gated s p.gate →
+        Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Enumerates s p.context p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.names
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.names' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.names
+
+/-! ## Hstar.Oracle.FamilyLowering -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.lower : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool}
+  {g a : Hstar.Observation.Completion.Reflection.FirstOrder.Ty} {t u : Hstar.Term},
+  Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+    ∀ {p : Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Inputs},
+      Hstar.Observation.Completion.Reflection.FirstOrder.wiring ⊆ s →
+        Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Enumerates s g p →
+          Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Tests s a t u →
+            ∀ (f h : Hstar.Term),
+              Hstar.Observation.Completion.Reflection.FirstOrder.Family.Related s g a f h ↔
+                Hstar.Observation.Completion.Reflection.Work.Proves s
+                  (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+                    (Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.run p f h t)
+                    (Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.run p f h u))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.lower
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.lower' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.lower
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.pointwise_iff : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+    Hstar.Observation.Completion.Reflection.FirstOrder.wiring ⊆ s →
+      ∀ (x y : Hstar.Term),
+        Hstar.Observation.Completion.Reflection.Work.Proves s
+            (Hstar.Observation.Completion.Reflection.Work.Claim.eq x y) ↔
+          ∀ {A : Type} [Nonempty A] {o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A},
+            Hstar.Observation.Completion.Reflection.FirstOrder.Interprets o s → ∀ (z : A), o.post x z = o.post y z
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.pointwise_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.pointwise_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.pointwise_iff
 
 /-! ## Hstar.Oracle.FamilyProduct -/
 
@@ -12829,6 +13060,61 @@ info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Family.related_iff' de
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Family.related_iff
+
+/-! ## Hstar.Oracle.FamilyScheme -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Scheme.correct : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool}
+  {x : Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Scheme},
+  Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+    Hstar.Observation.Completion.Reflection.FirstOrder.fact
+          Hstar.Observation.Completion.Reflection.FirstOrder.extensional ∈
+        s →
+      Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Scheme.Ready s x →
+        Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Tests s x.denote
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Scheme.side false x)
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Scheme.side true x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Scheme.correct
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Scheme.correct' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Scheme.correct
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Scheme.native : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool}
+  {x : Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Scheme},
+  Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+    Hstar.Observation.Completion.Reflection.FirstOrder.fact
+          Hstar.Observation.Completion.Reflection.FirstOrder.extensional ∈
+        s →
+      Hstar.Observation.Completion.Reflection.FirstOrder.wiring ⊆ s →
+        Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Scheme.Ready s x →
+          ∀ (p : Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Inputs),
+            Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Gated s p.gate →
+              ∀ (f h : Hstar.Term),
+                Hstar.Observation.Completion.Reflection.FirstOrder.Family.Related s p.context x.denote f h ↔
+                  Hstar.Observation.Completion.Reflection.Work.Proves s
+                    (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+                      (Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.run p f h
+                        (Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Scheme.side false x))
+                      (Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.run p f h
+                        (Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Scheme.side true x)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Scheme.native
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Scheme.native' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Family.Presentation.Scheme.native
 
 /-! ## Hstar.Oracle.FamilySum -/
 
