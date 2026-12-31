@@ -14,7 +14,7 @@ then in one binding `True`. Index 1 now gives the outer hypothesis
 and succeeds. Index 0 gives the inner hypothesis and fails.
 
 ```sh
-lake build Hstar.KernelQuote.Realization
+lake build Hstar.KernelQuote.Realization Hstar.KernelQuote.Sample
 lake env lean scripts/kernel_context.lean
 ```
 
@@ -94,3 +94,6 @@ discharged for Lean's opaque kernel. The construction also begins with
 a full quotation and may perform unbounded work. It describes how coarse
 the meaning can be. A smaller term in a finite equivalence graph requires
 a separate argument.
+
+[Finite selections](kernel-literals.md) achieve literal program equality
+for any chosen list of questions, including the example above.
