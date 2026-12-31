@@ -789,6 +789,119 @@ theorem nless_zspec_zinv : ¬ ZSPEC ≤ ZINV := by
     (le_rfl : BOT ≤ BOT)) (le_rfl : app K TOP ≤ app K TOP)
   simpa only [zspec_at, pair_k_top, zinv_at, pair_bot, bot_apply] using h2
 
+theorem tran_zhit_b (p : Completion) : TRAN(app ZHIT p, B) = app ZDENY p := by
+  rw [zhit_apply, zdeny_apply]
+  exact Completed.tran_subs_pair_comp_k_b (comp K (app ZUNC p)) ZFALSE
+
+theorem tran_zrequest_b (q : Completion) :
+    TRAN(app ZREQUEST q, B) = app ZDENY (app ZSPEC q) := by
+  rw [zrequest_apply]
+  exact tran_zhit_b (app ZSPEC q)
+
+theorem nless_zinv_app_zimp (x : Completion) : ¬ ZINV ≤ app ZIMP x := by
+  intro h
+  have h1 := app_mono (app_mono (app_mono (app_mono (app_mono (app_mono h
+    (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT))
+    (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT)) (le_rfl : F ≤ F)
+  rw [zinv_at, pair_f, zimp_at, pair_f, zneg_apply, zdeny_apply] at h1
+  have h2 := app_mono (app_mono (app_mono h1 (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT))
+    (le_rfl : BOT ≤ BOT)
+  rw [zneg_at, Completion.comp_apply, Completion.comp_apply, k_apply, k_apply, zunc_at,
+    Completion.comp_apply, bot_apply] at h2
+  exact not_top_le_bot ((by
+    have h3 := app_mono (app_mono h2 (le_rfl : BOT ≤ BOT)) (le_rfl : app K TOP ≤ app K TOP)
+    rw [zeq_at, pair_k_top, bot_apply, bot_apply] at h3
+    exact h3) : TOP ≤ BOT)
+
+theorem nless_app_zimp_zinv (x : Completion) : ¬ app ZIMP x ≤ ZINV := by
+  intro h
+  have h1 := app_mono (app_mono (app_mono (app_mono (app_mono (app_mono h
+    (le_rfl : TOP ≤ TOP)) (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT))
+    (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT)) (le_rfl : F ≤ F)
+  rw [zimp_at, pair_f, zinv_at, pair_f] at h1
+  have h2 := app_mono (app_mono (app_mono h1 (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT))
+    (le_rfl : BOT ≤ BOT)
+  rw [zneg_at, top_apply, zneg_at] at h2
+  have h3 := app_mono (app_mono h2 (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT)
+  rw [zeq_at, pair_bot, top_apply, top_apply] at h3
+  exact not_top_le_bot h3
+
+theorem nless_zeq_app_zinv (x : Completion) : ¬ ZEQ ≤ app ZINV x := by
+  intro h
+  have h1 := app_mono (app_mono (app_mono (app_mono (app_mono h
+    (le_rfl : TOP ≤ TOP)) (le_rfl : TOP ≤ TOP)) (le_rfl : BOT ≤ BOT))
+    (le_rfl : BOT ≤ BOT)) (le_rfl : F ≤ F)
+  rw [zeq_at, pair_f, top_apply, zinv_at, pair_f] at h1
+  have h2 := app_mono (app_mono (app_mono (app_mono (app_mono h1
+    (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT))
+    (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT)
+  rw [zneg_at, zeq_at, pair_bot, top_apply, top_apply, top_apply, top_apply, top_apply] at h2
+  exact not_top_le_bot h2
+
+theorem nless_app_zinv_zeq (x : Completion) : ¬ app ZINV x ≤ ZEQ := by
+  intro h
+  have h1 := app_mono (app_mono (app_mono (app_mono (app_mono h
+    (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT))
+    (le_rfl : BOT ≤ BOT)) (le_rfl : F ≤ F)
+  rw [zinv_at, pair_f, zeq_at, pair_f, bot_apply] at h1
+  have h2 := app_mono (app_mono (app_mono (app_mono (app_mono h1
+    (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT))
+    (le_rfl : BOT ≤ BOT)) (le_rfl : app K TOP ≤ app K TOP)
+  rw [zneg_at, zeq_at, pair_k_top, bot_apply, bot_apply, bot_apply, bot_apply, bot_apply] at h2
+  exact not_top_le_bot h2
+
+theorem nless_zspec_zall_pair : ¬ ZSPEC ≤ app ZALL PAIR := by
+  intro h
+  have h1 := app_mono (app_mono (app_mono (app_mono (app_mono (app_mono (app_mono (app_mono
+    (app_mono h (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT))
+    (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT))
+    (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT)) (le_rfl : F ≤ F)
+  rw [zspec_at, pair_f, zall_at, pair_f] at h1
+  have h2 := app_mono (app_mono (app_mono (app_mono h1
+    (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT))
+    (le_rfl : app K TOP ≤ app K TOP)
+  rw [zimp_at, pair_k_top, bot_apply, bot_apply, bot_apply, bot_apply] at h2
+  exact not_top_le_bot h2
+
+theorem nless_zall_pair_zspec : ¬ app ZALL PAIR ≤ ZSPEC := by
+  intro h
+  have h1 := app_mono (app_mono (app_mono (app_mono (app_mono (app_mono (app_mono (app_mono
+    (app_mono h (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT))
+    (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT))
+    (le_rfl : BOT ≤ BOT)) (le_rfl : TOP ≤ TOP)) (le_rfl : F ≤ F)
+  rw [zall_at, pair_f, zspec_at, pair_f] at h1
+  have h2 := app_mono (app_mono (app_mono (app_mono h1
+    (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT))
+    (le_rfl : BOT ≤ BOT)
+  rw [zimp_at, pair_bot, top_apply, top_apply, top_apply, top_apply] at h2
+  exact not_top_le_bot h2
+
+theorem nless_zspec_zdeny_zinv : ¬ ZSPEC ≤ app ZDENY ZINV := by
+  intro h
+  have h1 := app_mono (app_mono (app_mono (app_mono (app_mono (app_mono (app_mono (app_mono
+    (app_mono h (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT))
+    (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT))
+    (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT)) (le_rfl : K ≤ K)
+  rw [zspec_at, pair_k, zdeny_at, zinv_at, pair_k, pair_bot] at h1
+  have h2 := app_mono (app_mono (app_mono (app_mono h1
+    (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT))
+    (le_rfl : app K TOP ≤ app K TOP)
+  rw [zimp_at, pair_k_top, bot_apply, bot_apply, bot_apply, bot_apply] at h2
+  exact not_top_le_bot h2
+
+theorem nless_zdeny_zinv_zspec : ¬ app ZDENY ZINV ≤ ZSPEC := by
+  intro h
+  have h1 := app_mono (app_mono (app_mono (app_mono (app_mono (app_mono (app_mono (app_mono
+    (app_mono h (le_rfl : TOP ≤ TOP)) (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT))
+    (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT))
+    (le_rfl : BOT ≤ BOT)) (le_rfl : app K TOP ≤ app K TOP)) (le_rfl : K ≤ K)
+  rw [zdeny_at, zinv_at, pair_k, pair_k_top, zspec_at, pair_k] at h1
+  have h2 := app_mono (app_mono (app_mono (app_mono h1
+    (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT)) (le_rfl : BOT ≤ BOT))
+    (le_rfl : BOT ≤ BOT)
+  rw [zimp_at, pair_bot, top_apply, top_apply, top_apply, top_apply] at h2
+  exact not_top_le_bot h2
+
 /-! ## Formation closure and direct validity bridges -/
 
 theorem z2_form_all {p : Completion} (hp : Z2FORM p) : Z2FORM (app ZALL p) := by
@@ -1029,6 +1142,16 @@ macro "verifyZ2BoundsFact1" : tactic =>
     | exact CompletedWorkZ2.nless_zinner_zinv
     | exact CompletedWorkZ2.nless_zinv_zspec
     | exact CompletedWorkZ2.nless_zspec_zinv
+    | exact CompletedWorkZ2.tran_zhit_b _
+    | exact CompletedWorkZ2.tran_zrequest_b _
+    | exact CompletedWorkZ2.nless_zinv_app_zimp _
+    | exact CompletedWorkZ2.nless_app_zimp_zinv _
+    | exact CompletedWorkZ2.nless_zeq_app_zinv _
+    | exact CompletedWorkZ2.nless_app_zinv_zeq _
+    | exact CompletedWorkZ2.nless_zspec_zall_pair
+    | exact CompletedWorkZ2.nless_zall_pair_zspec
+    | exact CompletedWorkZ2.nless_zspec_zdeny_zinv
+    | exact CompletedWorkZ2.nless_zdeny_zinv_zspec
     | exact CompletedWorkZ2.z2_valid_neg_false
     | exact CompletedWorkZ2.not_top_le_zimp_top2
     | exact CompletedWorkZ2.not_top_le_zinner_top2

@@ -418,4 +418,60 @@ theorem finiteDet_app_of_additive {f x : Completion}
     rw [List.foldr_cons, embed_sup, hadd]
     exact finiteDet_sup (finiteDet_app hf ⟨c, hc, le_rfl⟩) (ih hcs')
 
+theorem const_app_comp_k (f x : Completion) :
+    ∃ value : Completion, app K value = app (comp K f) x :=
+  ⟨app f x, (Completion.comp_apply K f x).symm⟩
+
+theorem tran_subs_pair_comp_k_b (f g : Completion) :
+    app (app C (app (app S (comp (embed (Algebra.denote Term.pair)) (comp K f))) g)) B =
+      comp K f := by
+  apply ext_app; intro e
+  rw [tran_apply, subs_apply, Completion.comp_apply, Completion.comp_apply]
+  have hpair (a b h : Completion) :
+      app (app (app (embed (Algebra.denote Term.pair)) a) b) h = app (app h a) b := by
+    approximate_completion
+    exact Behavior.pair_apply _ _ _
+  rw [hpair]
+  apply ext_app; intro u
+  change app (comp (app K (app f e)) (app g e)) u = app (app K (app f e)) u
+  rw [Completion.comp_apply, k_apply, k_apply]
+
+theorem comp_b_le_comp_k {f x : Completion} (h : comp B f ≤ comp K f) :
+    app (app f x) TOP ≤ app (app f x) BOT := by
+  have h1 := app_mono (app_mono (app_mono h (le_rfl : x ≤ x))
+    (le_rfl : app K TOP ≤ app K TOP)) (le_rfl : BOT ≤ BOT)
+  rw [Completion.comp_apply, Completion.comp_apply, k_apply] at h1
+  change app (comp (app f x) (app K TOP)) BOT ≤ app (app f x) BOT at h1
+  rwa [Completion.comp_apply, k_apply] at h1
+
+theorem comp_k_le_comp_b {f x : Completion} (h : comp K f ≤ comp B f) :
+    app (app f x) TOP ≤ app (app f x) BOT := by
+  have h1 := app_mono (app_mono (app_mono h (le_rfl : x ≤ x))
+    (le_rfl : BOT ≤ BOT)) (le_rfl : TOP ≤ TOP)
+  rw [Completion.comp_apply, Completion.comp_apply, k_apply] at h1
+  change app (app f x) TOP ≤ app (comp (app f x) BOT) TOP at h1
+  rwa [Completion.comp_apply, bot_apply] at h1
+
+theorem le_app_c {f : Completion} (h : f ≤ app C f) :
+    app (app f TOP) BOT ≤ app (app f BOT) TOP := by
+  have h1 := app_mono (app_mono h (le_rfl : TOP ≤ TOP)) (le_rfl : BOT ≤ BOT)
+  rwa [tran_apply] at h1
+
+theorem app_c_le {f : Completion} (h : app C f ≤ f) :
+    app (app f BOT) TOP ≤ app (app f TOP) BOT := by
+  have h1 := app_mono (app_mono h (le_rfl : TOP ≤ TOP)) (le_rfl : BOT ≤ BOT)
+  rwa [tran_apply] at h1
+
+theorem le_comp_c {f x : Completion} (h : f ≤ comp C f) :
+    app (app (app f x) TOP) BOT ≤ app (app (app f x) BOT) TOP := by
+  have h1 := app_mono (app_mono (app_mono h (le_rfl : x ≤ x))
+    (le_rfl : TOP ≤ TOP)) (le_rfl : BOT ≤ BOT)
+  rwa [Completion.comp_apply, tran_apply] at h1
+
+theorem comp_c_le {f x : Completion} (h : comp C f ≤ f) :
+    app (app (app f x) BOT) TOP ≤ app (app (app f x) TOP) BOT := by
+  have h1 := app_mono (app_mono (app_mono h (le_rfl : x ≤ x))
+    (le_rfl : TOP ≤ TOP)) (le_rfl : BOT ≤ BOT)
+  rwa [Completion.comp_apply, tran_apply] at h1
+
 end Hstar.Pomagma.Completed
