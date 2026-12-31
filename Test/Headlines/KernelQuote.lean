@@ -1,12 +1,21 @@
 module
 
 import Hstar.KernelQuote.Codec
+import Hstar.KernelQuote.Convergence
+import Hstar.KernelQuote.Criterion
 import Hstar.KernelQuote.Declaration
+import Hstar.KernelQuote.Enumeration
 import Hstar.KernelQuote.Expression
+import Hstar.KernelQuote.HeadRules
+import Hstar.KernelQuote.HeadTrace
 import Hstar.KernelQuote.Inventory
+import Hstar.KernelQuote.Numbering
+import Hstar.KernelQuote.Observations
 import Hstar.KernelQuote.Probe
 import Hstar.KernelQuote.Replay
+import Hstar.KernelQuote.Search
 import Hstar.KernelQuote.Separation
+import Hstar.KernelQuote.Verifier
 
 /-! # Headline theorems: `Hstar.KernelQuote`
 
@@ -49,6 +58,115 @@ info: 'Hstar.KernelQuote.Codec.roundtrip' depends on axioms: [propext, Quot.soun
 #guard_msgs in
 #print axioms Hstar.KernelQuote.Codec.roundtrip
 
+/-! ## Hstar.KernelQuote.Convergence -/
+
+/--
+info: @Hstar.KernelQuote.Head.computes : ∀ {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.KernelQuote.Head.rules ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Certified s →
+      ∀ (t : Hstar.Term),
+        Hstar.Observation.Completion.Reflection.Work.Proves s
+            (Hstar.Observation.Completion.Reflection.Work.Claim.nle t Hstar.Term.bottom) ↔
+          Hstar.Observation.Converges (Hstar.Observation.Code.ofTerm t)
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Head.computes
+/--
+info: 'Hstar.KernelQuote.Head.computes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Head.computes
+/--
+info: @Hstar.KernelQuote.Head.exact : ∀ {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.KernelQuote.Head.rules ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Certified s →
+      ∀ (t : Hstar.Term),
+        Hstar.Observation.Completion.Reflection.Work.Proves s
+            (Hstar.Observation.Completion.Reflection.Work.Claim.nle t Hstar.Term.bottom) ↔
+          Hstar.Algebra.denote t ≠ ⊥
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Head.exact
+/--
+info: 'Hstar.KernelQuote.Head.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Head.exact
+/--
+info: @Hstar.KernelQuote.Head.stable : ∀ {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.KernelQuote.Head.rules ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Certified s →
+      ∀ (t : Hstar.Term),
+        Hstar.Observation.Completion.Reflection.Work.Proves s
+            (Hstar.Observation.Completion.Reflection.Work.Claim.nle t Hstar.Term.bottom) ↔
+          Hstar.Observation.Completion.Reflection.Work.Proves Hstar.KernelQuote.Head.rules
+            (Hstar.Observation.Completion.Reflection.Work.Claim.nle t Hstar.Term.bottom)
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Head.stable
+/--
+info: 'Hstar.KernelQuote.Head.stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Head.stable
+
+/-! ## Hstar.KernelQuote.Criterion -/
+
+/--
+info: @Hstar.KernelQuote.effective_iff : ∀ {α β : Type} (goals : Hstar.KernelQuote.Codec α)
+  (proofs : Hstar.KernelQuote.Codec β) (R : α → β → Prop),
+  Hstar.KernelQuote.Effective goals proofs R ↔ ∃ f, Hstar.KernelQuote.Verifies goals proofs R f
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.effective_iff
+/--
+info: 'Hstar.KernelQuote.effective_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.effective_iff
+/--
+info: Hstar.KernelQuote.kernel_criterion : ∀ (env : Lean.Kernel.Environment) (fuel depth : USize),
+  Hstar.KernelQuote.Effective Hstar.KernelQuote.header Hstar.KernelQuote.expr
+      (Hstar.KernelQuote.Accepted env fuel depth) ↔
+    ∃ f,
+      Hstar.KernelQuote.Verifies Hstar.KernelQuote.header Hstar.KernelQuote.expr
+        (Hstar.KernelQuote.Accepted env fuel depth) f
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.kernel_criterion
+/--
+info: 'Hstar.KernelQuote.kernel_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.kernel_criterion
+/--
+info: Hstar.KernelQuote.kernel_reduction : ∀ (env : Lean.Kernel.Environment) (fuel depth : USize),
+  Hstar.KernelQuote.Effective Hstar.KernelQuote.header Hstar.KernelQuote.expr
+      (Hstar.KernelQuote.Accepted env fuel depth) →
+    ∃ f,
+      ∀ {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+        Hstar.KernelQuote.Head.rules ⊆ s →
+          Hstar.Observation.Completion.Reflection.Work.Certified s →
+            ∀ (g : Lean.ConstantVal),
+              (∀ (p : Lean.Expr),
+                  Hstar.Observation.Completion.Reflection.Work.Proves s
+                      (Hstar.Observation.Completion.Reflection.Work.Claim.nle
+                        ((f.app (Hstar.KernelQuote.header.term g)).app (Hstar.KernelQuote.expr.term p))
+                        Hstar.Term.bottom) ↔
+                    Hstar.KernelQuote.accepts env fuel depth g p = true) ∧
+                (Hstar.Observation.Completion.Reflection.Work.Proves s
+                    (Hstar.Observation.Completion.Reflection.Work.Claim.nle
+                      ((Hstar.KernelQuote.search f).app (Hstar.KernelQuote.header.term g)) Hstar.Term.bottom) ↔
+                  ∃ p, Hstar.KernelQuote.accepts env fuel depth g p = true)
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.kernel_reduction
+/--
+info: 'Hstar.KernelQuote.kernel_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.kernel_reduction
+
 /-! ## Hstar.KernelQuote.Declaration -/
 
 /--
@@ -74,6 +192,33 @@ info: 'Hstar.KernelQuote.commands_roundtrip' depends on axioms: [propext, Classi
 #guard_msgs in
 #print axioms Hstar.KernelQuote.commands_roundtrip
 
+/-! ## Hstar.KernelQuote.Enumeration -/
+
+/--
+info: Hstar.KernelQuote.Generate.all_le : ∀ (f : Hstar.Observation.Behavior) (z : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.embed ((Hstar.Algebra.denote Hstar.KernelQuote.Generate.allTrees).app f) ≤ z ↔
+    ∀ (t : Hstar.QuotedTree), Hstar.Observation.Completion.embed (f.app (Hstar.Observation.Behavior.quoteTree t)) ≤ z
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Generate.all_le
+/--
+info: 'Hstar.KernelQuote.Generate.all_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Generate.all_le
+/--
+info: Hstar.KernelQuote.Generate.live : ∀ (f : Hstar.Observation.Behavior),
+  (Hstar.Algebra.denote Hstar.KernelQuote.Generate.allTrees).app f ≠ ⊥ ↔
+    ∃ t, f.app (Hstar.Observation.Behavior.quoteTree t) ≠ ⊥
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Generate.live
+/--
+info: 'Hstar.KernelQuote.Generate.live' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Generate.live
+
 /-! ## Hstar.KernelQuote.Expression -/
 
 /--
@@ -88,6 +233,36 @@ info: 'Hstar.KernelQuote.expression_roundtrip' depends on axioms: [propext, Clas
 #guard_msgs in
 #print axioms Hstar.KernelQuote.expression_roundtrip
 
+/-! ## Hstar.KernelQuote.HeadRules -/
+
+/--
+info: Hstar.KernelQuote.Head.certified : Hstar.Observation.Completion.Reflection.Work.Certified Hstar.KernelQuote.Head.rules
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Head.certified
+/--
+info: 'Hstar.KernelQuote.Head.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Head.certified
+
+/-! ## Hstar.KernelQuote.HeadTrace -/
+
+/--
+info: @Hstar.KernelQuote.Head.complete : ∀ {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {x : Hstar.Term},
+  Hstar.KernelQuote.Head.rules ⊆ s →
+    Hstar.Observation.Converges (Hstar.Observation.Code.ofTerm x) →
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+        (Hstar.Observation.Completion.Reflection.Work.Claim.nle x Hstar.Term.bottom)
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Head.complete
+/--
+info: 'Hstar.KernelQuote.Head.complete' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Head.complete
+
 /-! ## Hstar.KernelQuote.Inventory -/
 
 /--
@@ -101,6 +276,35 @@ info: 'Hstar.KernelQuote.inventory_roundtrip' depends on axioms: [propext, Class
 -/
 #guard_msgs in
 #print axioms Hstar.KernelQuote.inventory_roundtrip
+
+/-! ## Hstar.KernelQuote.Numbering -/
+
+/--
+info: Hstar.KernelQuote.Numbering.read_tree : ∀ (t : Hstar.QuotedTree),
+  Hstar.KernelQuote.Numbering.read.app (Hstar.Observation.Behavior.quoteTree t) =
+    Hstar.PartrecCompiler.num (Hstar.PartrecCompiler.encodeTerm (Hstar.Term.quoteTree t))
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Numbering.read_tree
+/--
+info: 'Hstar.KernelQuote.Numbering.read_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Numbering.read_tree
+
+/-! ## Hstar.KernelQuote.Observations -/
+
+/--
+info: @Hstar.KernelQuote.observable_iff : ∀ {α : Type} (c : Hstar.KernelQuote.Codec α) (P : α → Prop),
+  Hstar.KernelQuote.Observable c.term P ↔ Hstar.KernelQuote.EnumerableOn c.term P
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.observable_iff
+/--
+info: 'Hstar.KernelQuote.observable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.observable_iff
 
 /-! ## Hstar.KernelQuote.Probe -/
 
@@ -146,6 +350,29 @@ info: 'Hstar.KernelQuote.replay_iff' depends on axioms: [propext, Classical.choi
 -/
 #guard_msgs in
 #print axioms Hstar.KernelQuote.replay_iff
+
+/-! ## Hstar.KernelQuote.Search -/
+
+/--
+info: @Hstar.KernelQuote.search_iff : ∀ {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.KernelQuote.Head.rules ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Certified s →
+      ∀ (check goal : Hstar.Term),
+        Hstar.Observation.Completion.Reflection.Work.Proves s
+            (Hstar.Observation.Completion.Reflection.Work.Claim.nle ((Hstar.KernelQuote.search check).app goal)
+              Hstar.Term.bottom) ↔
+          ∃ w,
+            Hstar.Observation.Completion.Reflection.Work.Proves s
+              (Hstar.Observation.Completion.Reflection.Work.Claim.nle ((check.app goal).app (Hstar.Term.quoteTree w))
+                Hstar.Term.bottom)
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.search_iff
+/--
+info: 'Hstar.KernelQuote.search_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.search_iff
 
 /-! ## Hstar.KernelQuote.Separation -/
 
@@ -228,3 +455,46 @@ info: 'Hstar.KernelQuote.signed_iff' depends on axioms: [propext, Classical.choi
 -/
 #guard_msgs in
 #print axioms Hstar.KernelQuote.signed_iff
+
+/-! ## Hstar.KernelQuote.Verifier -/
+
+/--
+info: @Hstar.KernelQuote.Verifies.check : ∀ {α β : Type} {goals : Hstar.KernelQuote.Codec α}
+  {proofs : Hstar.KernelQuote.Codec β} {R : α → β → Prop} {f : Hstar.Term},
+  Hstar.KernelQuote.Verifies goals proofs R f →
+    ∀ {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+      Hstar.KernelQuote.Head.rules ⊆ s →
+        Hstar.Observation.Completion.Reflection.Work.Certified s →
+          ∀ (g : α) (p : β),
+            Hstar.Observation.Completion.Reflection.Work.Proves s
+                (Hstar.Observation.Completion.Reflection.Work.Claim.nle ((f.app (goals.term g)).app (proofs.term p))
+                  Hstar.Term.bottom) ↔
+              R g p
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Verifies.check
+/--
+info: 'Hstar.KernelQuote.Verifies.check' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Verifies.check
+/--
+info: @Hstar.KernelQuote.Verifies.search : ∀ {α β : Type} {goals : Hstar.KernelQuote.Codec α}
+  {proofs : Hstar.KernelQuote.Codec β} {R : α → β → Prop} {f : Hstar.Term},
+  Hstar.KernelQuote.Verifies goals proofs R f →
+    ∀ {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+      Hstar.KernelQuote.Head.rules ⊆ s →
+        Hstar.Observation.Completion.Reflection.Work.Certified s →
+          ∀ (g : α),
+            Hstar.Observation.Completion.Reflection.Work.Proves s
+                (Hstar.Observation.Completion.Reflection.Work.Claim.nle
+                  ((Hstar.KernelQuote.search f).app (goals.term g)) Hstar.Term.bottom) ↔
+              ∃ p, R g p
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.Verifies.search
+/--
+info: 'Hstar.KernelQuote.Verifies.search' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.Verifies.search

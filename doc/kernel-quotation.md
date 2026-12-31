@@ -72,3 +72,9 @@ induction under fresh names. It rejects a proof of a different theorem,
 an invalid spelling and a reference to the fresh name. The examples run
 in a preexisting environment. They test the interface, not independence
 from every imported theorem.
+
+## From syntax to deductions
+
+[Quoted search](quoted-search.md) gives the exact condition for replacing
+the host by one finite verifier, and a verified program that turns any
+such verifier into proof search.
