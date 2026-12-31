@@ -26,6 +26,21 @@ be accepted by the translator as closed programs. A fixed context matters
 even for a closed expression. Two different axioms cannot be identified
 just because each happens to be the sole import of its own file.
 
+## Stating the goal before finding a proof
+
+Quote the type once with `interface g []`, where `g` is the proposed
+theorem header. Later proofs may refer to additional declarations.
+The linker binds newly discovered inputs on the outside, in reverse
+order of discovery. Each additional input costs an old program `p`
+exactly one application `K p`, where `K` ignores its next argument.
+
+[replay_append](../Hstar/KernelQuote/Replay.lean) proves that appending
+any batch of candidates preserves the old translations and every old
+replay answer, including rejection. Wrap both programs as many times
+as the input count increased. This keeps the previous terms as literal
+subterms. It does not cover arbitrary permutations of dependencies or
+changes to the kernel environment.
+
 ## How much equality is safe?
 
 [The four separation rules](../Hstar/KernelQuote/Frontier.lean) already
@@ -102,7 +117,7 @@ and [finite kernel tables](kernel-matrix.md), a smaller representation
 can keep only the selected answers.
 
 ```sh
-lake build Hstar.KernelRun.Uniform
+lake build Hstar.KernelRun.Uniform Hstar.KernelRun.Accelerate
 lake env lean scripts/kernel_quote.lean
 ```
 
@@ -117,4 +132,6 @@ signed checker. Always use `program.check` at the input boundary to
 exclude alternate spellings. This replaces the old format. Regenerate
 stored buffers from the source declarations. The example list request
 shrank from 554,025 to 54,349 bits with the same input ordering.
-These counts measure the serialized buffer only.
+Binding later imports on the outside reduced it to 52,757 bits.
+This change targets reuse. The effect on distinct subterm counts can go
+in either direction. Buffer size alone says little about saturation.

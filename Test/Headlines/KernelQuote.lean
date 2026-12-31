@@ -1117,6 +1117,22 @@ info: 'Hstar.KernelQuote.exact_erasure' depends on axioms: [propext, Classical.c
 #guard_msgs in
 #print axioms Hstar.KernelQuote.exact_erasure
 /--
+info: Hstar.KernelQuote.replay_append : ∀ (g : Lean.ConstantVal) (xs ys : List Lean.Expr),
+  have s := Hstar.KernelQuote.interface g xs;
+  have t := Hstar.KernelQuote.interface g (xs ++ ys);
+  have lift := Hstar.KernelQuote.weakenProgram^[t.inputs.length - s.inputs.length];
+  (∀ (e : Lean.Expr) (p : Hstar.KernelQuote.Program), t.quote e = some (lift p) ↔ s.quote e = some p) ∧
+    ∀ (env : Lean.Kernel.Environment) (fuel depth : USize) (a b : Hstar.KernelQuote.Program),
+      t.replay env fuel depth (lift a) (lift b) = s.replay env fuel depth a b
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.replay_append
+/--
+info: 'Hstar.KernelQuote.replay_append' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.replay_append
+/--
 info: @Hstar.KernelQuote.replay_quoted : ∀ {s : Hstar.KernelQuote.Signature} {x y : Lean.Expr}
   {p q : Hstar.KernelQuote.Program},
   s.quote x = some p →

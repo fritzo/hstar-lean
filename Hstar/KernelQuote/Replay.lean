@@ -1,6 +1,7 @@
 module
 
 public import Hstar.KernelQuote.Expression
+public import Mathlib.Logic.Function.Iterate
 
 /-! # Readback into canonical Lean binders and checking in a fixed signature -/
 
@@ -307,5 +308,48 @@ theorem replay_quoted {s : Signature} {x y : Lean.Expr} {p q : Program}
     s.replay env fuel depth p q =
     accepts env fuel depth ⟨s.name,s.universes,canonical x⟩ (canonical y) := by
   rw [Signature.replay,roundtrip i a,roundtrip j b]
+
+/-! ## Replay is stable under addition of dependencies -/
+
+theorem decode_cons (s : Signature) (i : Input) (n : Nat) (p : Program) :
+    (s.prepend i).decode n (weakenProgram p) = s.decode n p := by
+  have k : unlink (s.prepend i).inputs (weakenProgram p) = unlink s.inputs p := by
+    simp [Signature.prepend,unlink,supply_closed]
+  simp only [Signature.decode,k,quote_cons]
+
+theorem replay_cons (s : Signature) (i : Input) (env : Lean.Kernel.Environment) (fuel depth : USize)
+    (g p : Program) : (s.prepend i).replay env fuel depth (weakenProgram g) (weakenProgram p) =
+      s.replay env fuel depth g p := by
+  simp only [Signature.replay,decode_cons]
+  rfl
+
+/-- Later proof candidates can extend the shared interface without rewriting
+old terms. The same constant wrappers preserve all answers, including rejection. -/
+theorem replay_append (g : Lean.ConstantVal) (xs ys : List Lean.Expr) :
+    let s := interface g xs
+    let t := interface g (xs ++ ys)
+    let lift := weakenProgram^[t.inputs.length - s.inputs.length]
+    (∀ e p, t.quote e = some (lift p) ↔ s.quote e = some p) ∧
+    ∀ env fuel depth a b, t.replay env fuel depth (lift a) (lift b) = s.replay env fuel depth a b := by
+  obtain ⟨extra,h⟩ := interface_append g xs ys
+  rw [h]
+  clear h
+  generalize interface g xs = s
+  have len : ∀ xs : List Input, (xs.foldr (fun i t => t.prepend i) s).inputs.length =
+      xs.length + s.inputs.length := by
+    intro xs
+    induction xs with
+    | nil => simp
+    | cons i l ih =>
+      rw [List.foldr_cons]
+      change (_ :: _).length = _
+      rw [List.length_cons,ih,List.length_cons,Nat.succ_add]
+  dsimp only
+  rw [len,Nat.add_sub_cancel]
+  induction extra with
+  | nil => exact ⟨fun _ _ => Iff.rfl, fun _ _ _ _ _ => rfl⟩
+  | cons i l ih =>
+    simp only [List.foldr_cons,List.length_cons,Function.iterate_succ_apply',quote_cons,replay_cons]
+    exact ih
 
 end Hstar.KernelQuote

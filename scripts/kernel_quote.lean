@@ -23,6 +23,10 @@ def replayTest (name : Lean.Name) : CoreM Unit := do
   let s := interface g [d.value]
   let some goal := s.quote g.type | throwError "failed to close goal"
   let some proof := s.quote d.value | throwError "failed to close proof"
+  let base := interface g []
+  let some header := base.quote g.type | throwError "goal needs proof inputs"
+  let added := s.inputs.length - base.inputs.length
+  unless weakenProgram^[added] header == goal do throwError "header changed under extension"
   let check := s.replay (← getEnv).toKernelEnv 10000000 4096
   unless check goal proof do throwError "replay failed"
   if check goal goal then throwError "accepted goal as proof"

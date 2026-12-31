@@ -261,9 +261,11 @@ def references : Lean.Expr → List Input
   | .mdata _ x => references x
   | _ => []
 
+/-- Later discoveries are bound on the outside. This lets each old program
+grow by one constant wrapper per new dependency. -/
 def interface (g : Lean.ConstantVal) (terms : List Lean.Expr) : Signature :=
   ⟨(g.levelParams.map Input.universeParam ++
-    (g.type :: terms).flatMap references).eraseDups,g.name,g.levelParams⟩
+    (g.type :: terms).flatMap references).eraseDups.reverse,g.name,g.levelParams⟩
 
 theorem binder_name (s : Signature) (n m : Lean.Name) (a b : Lean.Expr)
     (i j : Lean.BinderInfo) :
@@ -272,5 +274,69 @@ theorem binder_name (s : Signature) (n m : Lean.Name) (a b : Lean.Expr)
 
 theorem no_loose (s : Signature) (i : Nat) : s.quote (.bvar i) = none := by
   simp [Signature.quote,translate]
+
+/-! ## Extending a shared interface -/
+
+private theorem close_rename (p : Program) :
+    link.closed (p.rename Empty.elim) = some p := by
+  induction p with
+  | var i => nomatch i
+  | const t => rfl
+  | app f x i j => simp [Expr.rename,link.closed,i,j]
+
+private theorem lower_closed (p : Program) (i : Input) :
+    ((p.rename Empty.elim).rename (fun a => if a = i then none else some a)).lower =
+      some (p.rename Empty.elim) := by
+  induction p with
+  | var j => nomatch j
+  | const => rfl
+  | app f x j k => simp [Expr.rename,Expr.lower,j,k]
+
+/-- One application of the constant combinator lifts any old program. -/
+def weakenProgram (p : Program) : Program := .app (.const .k) p
+
+private theorem bind_closed (p : Program) (i : Input) :
+    bindInput i (p.rename Empty.elim) = (weakenProgram p).rename Empty.elim := by
+  cases p with
+  | var j => nomatch j
+  | const => rfl
+  | app f x => simp only [bindInput,Expr.rename,Expr.abstractOptimized,lower_closed,weakenProgram]
+
+theorem supply_closed (p : Program) (i : Input) :
+    supply i ((weakenProgram p).rename Empty.elim) = some (p.rename Empty.elim) := by
+  rw [← bind_closed,supply_bind]
+
+private theorem link_cons (p : Program) (i : Input) (ps : List Input) (e : Expr Input) :
+    link (i :: ps) e = some (weakenProgram p) ↔ link ps e = some p := by
+  constructor
+  · intro h
+    have v := linked h
+    rw [List.foldr_cons] at v
+    have d := supply_closed p i
+    rw [v,supply_bind] at d
+    rw [link,Option.some.inj d,close_rename]
+  intro h
+  rw [link,List.foldr_cons,← linked h,bind_closed,close_rename]
+
+def Signature.prepend (s : Signature) (i : Input) : Signature := {s with inputs := i :: s.inputs}
+
+theorem quote_cons (s : Signature) (i : Input) (e : Lean.Expr) (p : Program) :
+    (s.prepend i).quote e = some (weakenProgram p) ↔ s.quote e = some p := by
+  simp only [Signature.prepend,Signature.quote,Option.bind_eq_some_iff,link_cons]
+
+/-- Dependencies discovered later are added outside all existing arguments. -/
+theorem interface_append (g : Lean.ConstantVal) (xs ys : List Lean.Expr) :
+    ∃ extra : List Input, interface g (xs ++ ys) =
+      extra.foldr (fun i s => s.prepend i) (interface g xs) := by
+  have h (extra : List Input) (s : Signature) :
+      extra.foldr (fun i q => q.prepend i) s = {s with inputs := extra ++ s.inputs} := by
+    induction extra with
+    | nil => rfl
+    | cons a l ih => rw [List.foldr_cons,ih]; rfl
+  unfold interface
+  simp only [← List.cons_append,List.flatMap_append,← List.append_assoc]
+  rw [List.eraseDups_append,List.reverse_append]
+  simp only [h]
+  exact ⟨_,rfl⟩
 
 end Hstar.KernelQuote
