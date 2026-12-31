@@ -388,6 +388,9 @@ import Hstar.Oracle.FoldPairModel
 import Hstar.Oracle.FoldPairRules
 import Hstar.Oracle.FoldPairTransfer
 import Hstar.Oracle.ForallExists
+import Hstar.Oracle.ForcedObserver
+import Hstar.Oracle.ForcedPoints
+import Hstar.Oracle.ForcedTape
 import Hstar.Oracle.FormalAction
 import Hstar.Oracle.FormalInstances
 import Hstar.Oracle.FormalProof
@@ -801,6 +804,9 @@ import Hstar.Oracle.RelabelCentralizer
 import Hstar.Oracle.RelabelCollapse
 import Hstar.Oracle.RelabelDepth
 import Hstar.Oracle.RelabelEmbedding
+import Hstar.Oracle.RelabelOn
+import Hstar.Oracle.RelabelPoint
+import Hstar.Oracle.RelabelRestriction
 import Hstar.Oracle.RelabelSharp
 import Hstar.Oracle.RelabelTwo
 import Hstar.Oracle.RelabelVector
@@ -986,6 +992,7 @@ import Hstar.Oracle.StreamWitness
 import Hstar.Oracle.Streams
 import Hstar.Oracle.Strength
 import Hstar.Oracle.StrictDetector
+import Hstar.Oracle.SubstitutionBundle
 import Hstar.Oracle.SubstitutionClosure
 import Hstar.Oracle.SubstitutionLaws
 import Hstar.Oracle.Subtest
@@ -20014,6 +20021,118 @@ info: 'Hstar.GuardedExport.forallExists_agrees' depends on axioms: [propext, Cla
 #guard_msgs in
 #print axioms Hstar.GuardedExport.forallExists_agrees
 
+/-! ## Hstar.Oracle.ForcedObserver -/
+
+/--
+info: @Hstar.Observation.Completion.Relabel.domain_iff : ∀ {X Z : Set Hstar.Observation.Completion}
+  {r s u : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.TraceTest.Observes X r →
+    Hstar.Observation.Completion.TraceTest.Observes Z s →
+      Hstar.Observation.Completion.Relabel.NaturalOn r u →
+        (Hstar.Observation.Completion.Relabel.Preserves r s u ↔
+          Set.MapsTo (u.app (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))).app X
+            (Hstar.Observation.Completion.Relabel.hull Z))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.domain_iff
+/--
+info: 'Hstar.Observation.Completion.Relabel.domain_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.domain_iff
+/--
+info: Hstar.Observation.Completion.Relabel.guarded : ∀ (a b : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Relabel.hull (Hstar.Observation.Completion.Relabel.Equalizer a b) =
+    Hstar.Observation.Completion.Relabel.Equalizer a b
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.guarded
+/--
+info: 'Hstar.Observation.Completion.Relabel.guarded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.guarded
+/--
+info: @Hstar.Observation.Completion.Relabel.polar : ∀ {X : Set Hstar.Observation.Completion}
+  {x r : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.TraceTest.Observes X r →
+    (x ∈ Hstar.Observation.Completion.Relabel.hull X ↔
+      x.annihilator.annihilator ≤ (r.app x.annihilator).annihilator.comp r)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.polar
+/--
+info: 'Hstar.Observation.Completion.Relabel.polar' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.polar
+
+/-! ## Hstar.Oracle.ForcedPoints -/
+
+/--
+info: @Hstar.Observation.Completion.Relabel.forced_iff : ∀ {X : Set Hstar.Observation.Completion}
+  {x : Hstar.Observation.Completion},
+  x ∈ Hstar.Observation.Completion.Relabel.hull X ↔
+    ∀ (p : Hstar.Observation.Completion),
+      p.app x ≠ Hstar.Observation.Completion.embed ⊥ → ∃ y ∈ X, y ≤ x ∧ p.app y ≠ Hstar.Observation.Completion.embed ⊥
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.forced_iff
+/--
+info: 'Hstar.Observation.Completion.Relabel.forced_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.forced_iff
+/--
+info: @Hstar.Observation.Completion.Relabel.observe_hull : ∀ {X : Set Hstar.Observation.Completion}
+  {r : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.TraceTest.Observes X r →
+    Hstar.Observation.Completion.TraceTest.Observes (Hstar.Observation.Completion.Relabel.hull X) r
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.observe_hull
+/--
+info: 'Hstar.Observation.Completion.Relabel.observe_hull' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.observe_hull
+
+/-! ## Hstar.Oracle.ForcedTape -/
+
+/--
+info: Hstar.Observation.Completion.Relabel.Tape.forced : Hstar.Observation.Completion.Relabel.Tape.forever ∈
+  Hstar.Observation.Completion.Relabel.hull Hstar.Observation.Completion.Relabel.Tape.finite
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.Tape.forced
+/--
+info: 'Hstar.Observation.Completion.Relabel.Tape.forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.Tape.forced
+/--
+info: Hstar.Observation.Completion.Relabel.Tape.missing : Hstar.Observation.Completion.Relabel.Tape.forever ∉
+  Hstar.Observation.Completion.Relabel.Tape.finite
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.Tape.missing
+/--
+info: 'Hstar.Observation.Completion.Relabel.Tape.missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.Tape.missing
+/--
+info: Hstar.Observation.Completion.Relabel.Tape.not_equalizer : ∀ (a b : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Relabel.Tape.finite ≠ Hstar.Observation.Completion.Relabel.Equalizer a b
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.Tape.not_equalizer
+/--
+info: 'Hstar.Observation.Completion.Relabel.Tape.not_equalizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.Tape.not_equalizer
+
 /-! ## Hstar.Oracle.FormalAction -/
 
 /--
@@ -38940,6 +39059,100 @@ info: 'Hstar.Observation.Completion.Relabel.Natural.projection' depends on axiom
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Relabel.Natural.projection
 
+/-! ## Hstar.Oracle.RelabelOn -/
+
+/--
+info: @Hstar.Observation.Completion.Relabel.native : ∀ {X : Set Hstar.Observation.Completion}
+  {r u : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.TraceTest.Observes X r →
+    (Hstar.Observation.Completion.Relabel.NaturalOn r u ↔
+      r.comp u =
+        r.comp
+          (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+                (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))).app
+            (u.app (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)))))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.native
+/--
+info: 'Hstar.Observation.Completion.Relabel.native' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.native
+
+/-! ## Hstar.Oracle.RelabelPoint -/
+
+/--
+info: @Hstar.Observation.Completion.Relabel.consumer : ∀ {q : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Relabel.Respects q
+        (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Relabel.push) ∧
+      Hstar.Observation.Completion.Relabel.Respects q
+        (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Relabel.dispatch) ↔
+    ∀ (f : Hstar.Observation.Completion),
+      q.app f = f.app (q.app (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.consumer
+/--
+info: 'Hstar.Observation.Completion.Relabel.consumer' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.consumer
+
+/-! ## Hstar.Oracle.RelabelRestriction -/
+
+/--
+info: @Hstar.Observation.Completion.Relabel.compile : ∀ {X : Set Hstar.Observation.Completion}
+  {r a b t : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.TraceTest.Observes X r →
+    (Hstar.Observation.Completion.Relabel.into r
+        (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+              (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))).app
+          t)
+        a b ↔
+      Set.MapsTo t.app X (Hstar.Observation.Completion.Relabel.Equalizer a b))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.compile
+/--
+info: 'Hstar.Observation.Completion.Relabel.compile' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.compile
+/--
+info: @Hstar.Observation.Completion.Relabel.reflects : ∀ {X : Set Hstar.Observation.Completion}
+  {r u v : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.TraceTest.Observes X r →
+    Hstar.Observation.Completion.Relabel.NaturalOn r u →
+      Hstar.Observation.Completion.Relabel.NaturalOn r v →
+        (r.comp u ≤ r.comp v ↔
+          r.app (u.app (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))) ≤
+            r.app (v.app (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.reflects
+/--
+info: 'Hstar.Observation.Completion.Relabel.reflects' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.reflects
+/--
+info: @Hstar.Observation.Completion.Relabel.transfer : ∀ {X : Set Hstar.Observation.Completion}
+  {r u a b : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.TraceTest.Observes X r →
+    Hstar.Observation.Completion.Relabel.into r u a b →
+      ∀ (p q : Hstar.Observation.Completion),
+        (∀ x ∈ Hstar.Observation.Completion.Relabel.Equalizer a b, p.app x ≤ q.app x) →
+          r.app (u.app p) ≤ r.app (u.app q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.transfer
+/--
+info: 'Hstar.Observation.Completion.Relabel.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.transfer
+
 /-! ## Hstar.Oracle.RelabelSharp -/
 
 /--
@@ -47110,6 +47323,38 @@ info: 'Hstar.Observation.Completion.Reflection.FirstOrder.StrictDetector.strict'
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.FirstOrder.StrictDetector.strict
+
+/-! ## Hstar.Oracle.SubstitutionBundle -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Reindex.certified : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Reindex.rules
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Reindex.certified
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Reindex.certified' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Reindex.certified
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Reindex.eliminate : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Direct.equations ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Signed.Conservative s
+      Hstar.Observation.Completion.Reflection.Work.Reindex.rules
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Reindex.eliminate
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Reindex.eliminate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Reindex.eliminate
 
 /-! ## Hstar.Oracle.SubstitutionClosure -/
 
