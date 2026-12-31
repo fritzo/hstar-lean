@@ -19,7 +19,6 @@ import Hstar.KernelRun.Index
 import Hstar.KernelRun.Laws
 import Hstar.KernelRun.Local
 import Hstar.KernelRun.Machine
-import Hstar.KernelRun.Opacity
 import Hstar.KernelRun.Program
 import Hstar.KernelRun.Reflection
 import Hstar.KernelRun.Register
@@ -89,7 +88,7 @@ info: 'Hstar.KernelRun.Native.Atom.parse_reg' depends on axioms: [propext]
 /--
 info: Hstar.KernelRun.Native.Atom.reg_pack : ∀ (σ : ℕ → Hstar.Term) (a : Hstar.KernelRun.Native.Atom) {n : ℕ},
   a.width ≤ n →
-    Hstar.KernelRun.Reg.get (Hstar.KernelRun.Native.pack n (Hstar.KernelRun.Native.code ∘ σ)) a.reg =
+    Hstar.KernelRun.Reg.get (Hstar.KernelRun.Native.pack n (Hstar.KernelQuote.Transport.code ∘ σ)) a.reg =
       Hstar.KernelRun.Native.fact (Hstar.KernelRun.Native.Atom.eval σ a)
 -/
 #guard_msgs in
@@ -291,9 +290,10 @@ info: 'Hstar.KernelRun.Tape.Controller.simulates' depends on axioms: [propext, Q
 /-! ## Hstar.KernelRun.Driver -/
 
 /--
-info: Hstar.KernelRun.Wire.driver_iff : ∀ (env : Lean.Kernel.Environment) (fuel depth : USize) (l : List Bool),
-  Hstar.KernelRun.Wire.driver env fuel depth l = true ↔
-    ∃ g p, l = Hstar.KernelRun.Wire.send g p ∧ Hstar.KernelQuote.Accepted env fuel depth g p
+info: Hstar.KernelRun.Wire.driver_iff : ∀ (sig : Hstar.KernelQuote.Signature) (env : Lean.Kernel.Environment)
+  (fuel depth : USize) (l : List Bool),
+  Hstar.KernelRun.Wire.driver sig env fuel depth l = true ↔
+    ∃ g p, l = Hstar.KernelRun.Wire.send g p ∧ Hstar.KernelQuote.Accepted sig env fuel depth g p
 -/
 #guard_msgs in
 #check @Hstar.KernelRun.Wire.driver_iff
@@ -303,11 +303,12 @@ info: 'Hstar.KernelRun.Wire.driver_iff' depends on axioms: [propext, Classical.c
 #guard_msgs in
 #print axioms Hstar.KernelRun.Wire.driver_iff
 /--
-info: Hstar.KernelRun.Wire.tree_iff : ∀ (env : Lean.Kernel.Environment) (fuel depth : USize) (g : Lean.ConstantVal)
-  (t : Hstar.QuotedTree),
-  Hstar.KernelRun.Wire.driver env fuel depth (Hstar.KernelRun.Wire.bits ((Hstar.KernelQuote.header.put g).node t)) =
+info: Hstar.KernelRun.Wire.tree_iff : ∀ (sig : Hstar.KernelQuote.Signature) (env : Lean.Kernel.Environment)
+  (fuel depth : USize) (g : Hstar.KernelQuote.Program) (t : Hstar.QuotedTree),
+  Hstar.KernelRun.Wire.driver sig env fuel depth
+        (Hstar.KernelRun.Wire.bits ((Hstar.KernelQuote.program.put g).node t)) =
       true ↔
-    ∃ p, Hstar.KernelQuote.expr.put p = t ∧ Hstar.KernelQuote.Accepted env fuel depth g p
+    ∃ p, Hstar.KernelQuote.program.put p = t ∧ Hstar.KernelQuote.Accepted sig env fuel depth g p
 -/
 #guard_msgs in
 #check @Hstar.KernelRun.Wire.tree_iff
@@ -628,23 +629,6 @@ info: 'Hstar.KernelRun.Machine.verify' depends on axioms: [propext, Classical.ch
 #guard_msgs in
 #print axioms Hstar.KernelRun.Machine.verify
 
-/-! ## Hstar.KernelRun.Opacity -/
-
-/--
-info: Hstar.KernelRun.Boundary.signature_insufficient : ∀ (g : Lean.ConstantVal) (env : Lean.Kernel.Environment)
-  (fuel depth : USize),
-  ∃ ext,
-    ¬Hstar.KernelQuote.Effective Hstar.KernelQuote.header Hstar.KernelQuote.expr
-        (Hstar.KernelRun.Boundary.passed ext env fuel depth)
--/
-#guard_msgs in
-#check @Hstar.KernelRun.Boundary.signature_insufficient
-/--
-info: 'Hstar.KernelRun.Boundary.signature_insufficient' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Hstar.KernelRun.Boundary.signature_insufficient
-
 /-! ## Hstar.KernelRun.Program -/
 
 /--
@@ -866,9 +850,9 @@ info: 'Hstar.KernelRun.Native.Structural.ok' depends on axioms: [propext, Quot.s
 /--
 info: Hstar.KernelRun.Native.lower_pack : ∀ (σ : ℕ → Hstar.Term) (e : Hstar.KernelRun.Native.Open) {n : ℕ},
   Hstar.KernelRun.Native.size e ≤ n →
-    Hstar.KernelRun.Reg.get (Hstar.KernelRun.Native.pack n (Hstar.KernelRun.Native.code ∘ σ))
+    Hstar.KernelRun.Reg.get (Hstar.KernelRun.Native.pack n (Hstar.KernelQuote.Transport.code ∘ σ))
         (Hstar.KernelRun.Native.lower e) =
-      Hstar.KernelRun.Native.code (Hstar.Expr.eval σ e)
+      Hstar.KernelQuote.Transport.code (Hstar.Expr.eval σ e)
 -/
 #guard_msgs in
 #check @Hstar.KernelRun.Native.lower_pack
@@ -893,10 +877,11 @@ info: 'Hstar.KernelRun.Native.read_lower' depends on axioms: [propext]
 /-! ## Hstar.KernelRun.Theorems -/
 
 /--
-info: Hstar.KernelRun.Archive.pair : ∀ (env : Lean.Kernel.Environment) (fuel depth : USize) (g : Lean.ConstantVal)
-  (w : Hstar.QuotedTree),
-  Hstar.ExprQuotient.denote ((Hstar.KernelQuote.header.put g).node w) ≤ Hstar.KernelRun.Archive.proofs env fuel depth ↔
-    ∃ p, Hstar.KernelQuote.expr.put p = w ∧ Hstar.KernelQuote.Accepted env fuel depth g p
+info: Hstar.KernelRun.Archive.pair : ∀ (sig : Hstar.KernelQuote.Signature) (env : Lean.Kernel.Environment)
+  (fuel depth : USize) (g : Hstar.KernelQuote.Program) (w : Hstar.QuotedTree),
+  Hstar.ExprQuotient.denote ((Hstar.KernelQuote.program.put g).node w) ≤
+      Hstar.KernelRun.Archive.proofs sig env fuel depth ↔
+    ∃ p, Hstar.KernelQuote.program.put p = w ∧ Hstar.KernelQuote.Accepted sig env fuel depth g p
 -/
 #guard_msgs in
 #check @Hstar.KernelRun.Archive.pair
@@ -906,10 +891,11 @@ info: 'Hstar.KernelRun.Archive.pair' depends on axioms: [propext, Classical.choi
 #guard_msgs in
 #print axioms Hstar.KernelRun.Archive.pair
 /--
-info: Hstar.KernelRun.Archive.theorem_iff : ∀ (env : Lean.Kernel.Environment) (fuel depth : USize) (g : Lean.ConstantVal),
-  Hstar.ExprQuotient.denote (Hstar.KernelQuote.header.put g) ≤
-      Hstar.KernelRun.Archive.erase (Hstar.KernelRun.Archive.proofs env fuel depth) ↔
-    ∃ p, Hstar.KernelQuote.Accepted env fuel depth g p
+info: Hstar.KernelRun.Archive.theorem_iff : ∀ (sig : Hstar.KernelQuote.Signature) (env : Lean.Kernel.Environment)
+  (fuel depth : USize) (g : Hstar.KernelQuote.Program),
+  Hstar.ExprQuotient.denote (Hstar.KernelQuote.program.put g) ≤
+      Hstar.KernelRun.Archive.erase (Hstar.KernelRun.Archive.proofs sig env fuel depth) ↔
+    ∃ p, Hstar.KernelQuote.Accepted sig env fuel depth g p
 -/
 #guard_msgs in
 #check @Hstar.KernelRun.Archive.theorem_iff
@@ -919,27 +905,28 @@ info: 'Hstar.KernelRun.Archive.theorem_iff' depends on axioms: [propext, Classic
 #guard_msgs in
 #print axioms Hstar.KernelRun.Archive.theorem_iff
 /--
-info: Hstar.KernelRun.Archive.uniform_archive : ∀ (env : Lean.Kernel.Environment) (fuel depth : USize),
-  Hstar.KernelRun.Executable (Hstar.KernelRun.Wire.driver env fuel depth) →
+info: Hstar.KernelRun.Archive.uniform_archive : ∀ (sig : Hstar.KernelQuote.Signature) (env : Lean.Kernel.Environment)
+  (fuel depth : USize),
+  Hstar.KernelRun.Executable (Hstar.KernelRun.Wire.driver sig env fuel depth) →
     ∃ x,
-      Hstar.Observation.Completion.embed (Hstar.Algebra.denote x) = Hstar.KernelRun.Archive.proofs env fuel depth ∧
+      Hstar.Observation.Completion.embed (Hstar.Algebra.denote x) = Hstar.KernelRun.Archive.proofs sig env fuel depth ∧
         ∀ {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
           Hstar.KernelQuote.Head.rules ⊆ s →
             Hstar.Observation.Completion.Reflection.Work.Certified s →
-              ∀ (g : Lean.ConstantVal),
+              ∀ (g : Hstar.KernelQuote.Program),
                 (Hstar.Observation.Completion.Reflection.Work.Proves s
                       (Hstar.Observation.Completion.Reflection.Work.Claim.nle
-                        ((Hstar.ExprQuotient.matchTerm (Hstar.KernelQuote.header.put g)).app
+                        ((Hstar.ExprQuotient.matchTerm (Hstar.KernelQuote.program.put g)).app
                           (Hstar.KernelRun.Archive.forget x))
                         Hstar.Term.bottom) ↔
-                    ∃ p, Hstar.KernelQuote.Accepted env fuel depth g p) ∧
+                    ∃ p, Hstar.KernelQuote.Accepted sig env fuel depth g p) ∧
                   ∀ (w : Hstar.ExprQuotient.ExprTree),
                     Hstar.Observation.Completion.Reflection.Work.Proves s
                         (Hstar.Observation.Completion.Reflection.Work.Claim.nle
                           ((Hstar.ExprQuotient.matchTerm w).app
-                            (Hstar.KernelQuote.advance (Hstar.KernelQuote.header.put g) x))
+                            (Hstar.KernelQuote.advance (Hstar.KernelQuote.program.put g) x))
                           Hstar.Term.bottom) ↔
-                      ∃ p, Hstar.KernelQuote.expr.put p = w ∧ Hstar.KernelQuote.Accepted env fuel depth g p
+                      ∃ p, Hstar.KernelQuote.program.put p = w ∧ Hstar.KernelQuote.Accepted sig env fuel depth g p
 -/
 #guard_msgs in
 #check @Hstar.KernelRun.Archive.uniform_archive
@@ -988,10 +975,10 @@ info: 'Hstar.KernelRun.Tape.Controller.search_iff' depends on axioms: [propext, 
 #guard_msgs in
 #print axioms Hstar.KernelRun.Tape.Controller.search_iff
 /--
-info: Hstar.KernelRun.effective : ∀ (env : Lean.Kernel.Environment) (fuel depth : USize),
-  Hstar.KernelRun.Executable (Hstar.KernelRun.Wire.driver env fuel depth) →
-    Hstar.KernelQuote.Effective Hstar.KernelQuote.header Hstar.KernelQuote.expr
-      (Hstar.KernelQuote.Accepted env fuel depth)
+info: Hstar.KernelRun.effective : ∀ (sig : Hstar.KernelQuote.Signature) (env : Lean.Kernel.Environment) (fuel depth : USize),
+  Hstar.KernelRun.Executable (Hstar.KernelRun.Wire.driver sig env fuel depth) →
+    Hstar.KernelQuote.Effective Hstar.KernelQuote.program Hstar.KernelQuote.program
+      (Hstar.KernelQuote.Accepted sig env fuel depth)
 -/
 #guard_msgs in
 #check @Hstar.KernelRun.effective
@@ -1001,11 +988,11 @@ info: 'Hstar.KernelRun.effective' depends on axioms: [propext, Classical.choice,
 #guard_msgs in
 #print axioms Hstar.KernelRun.effective
 /--
-info: Hstar.KernelRun.uniform : ∀ (env : Lean.Kernel.Environment) (fuel depth : USize),
-  Hstar.KernelRun.Executable (Hstar.KernelRun.Wire.driver env fuel depth) →
+info: Hstar.KernelRun.uniform : ∀ (sig : Hstar.KernelQuote.Signature) (env : Lean.Kernel.Environment) (fuel depth : USize),
+  Hstar.KernelRun.Executable (Hstar.KernelRun.Wire.driver sig env fuel depth) →
     ∃ f,
-      Hstar.KernelQuote.Verifies Hstar.KernelQuote.header Hstar.KernelQuote.expr
-        (Hstar.KernelQuote.Accepted env fuel depth) f
+      Hstar.KernelQuote.Verifies Hstar.KernelQuote.program Hstar.KernelQuote.program
+        (Hstar.KernelQuote.Accepted sig env fuel depth) f
 -/
 #guard_msgs in
 #check @Hstar.KernelRun.uniform

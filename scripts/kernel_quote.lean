@@ -1,37 +1,51 @@
-import Hstar.KernelQuote.Inventory
-import Hstar.KernelQuote.Replay
+import Hstar.KernelRun.Uniform
+import Hstar.Oracle.SpineSK
 import Lean
 
-/-!
-Real proof bodies pass through finite SKJ terms and back into the host kernel.
-Run with `lake env lean scripts/kernel_quote.lean`.
--/
-
-open Lean Hstar.KernelQuote
+/-! Replay real declarations through nameless combinator functions. -/
+open Lean Hstar.KernelQuote Hstar.KernelRun
 
 universe u
-
-theorem replayMap {α : Type u} (xs : List α) : xs.map id = xs := by
+theorem wireList {α : Type u} (xs : List α) : xs.map id = xs := by
   induction xs with
   | nil => rfl
-  | cons x xs ih => simp [ih]
+  | cons _ _ ih => simp [ih]
 
-theorem replayLambda (p q : Prop) : p → q → p := fun x _ => x
-
-def replayOne (n : Name) : CoreM Unit := do
-  let .thmInfo d ← getConstInfo n | throwError "expected theorem"
-  let goal : ConstantVal := { d.toConstantVal with name := `Replay.newTheorem }
-  let check := replay (← getEnv).toKernelEnv 10000000 4096 goal
-  let good := expr.term d.value
-  unless check good do throwError "kernel rejected {n}"
-  if check (expr.term (mkConst ``True.intro)) then throwError "wrong proof accepted"
-  if check .s then throwError "malformed code accepted"
-  if check (expr.term (.const goal.name [])) then throwError "self-reference accepted"
-  IO.println s!"{n} replayed, three negative controls passed"
+def size : Program → Nat
+  | .var v => nomatch v
+  | .const _ => 1
+  | .app f x => 1 + size f + size x
 
 #eval show CoreM Unit from do
-  replayOne ``replayLambda
-  replayOne ``replayMap
-  let entries ← [``Nat, ``Nat.succ, ``Nat.rec, ``Quot, ``replayMap].mapM getConstInfo
-  unless (inventory.decode (inventory.term entries)).isSome do throwError "invalid snapshot"
-  IO.println "recovered inductive, constructor, recursor, quotient and theorem"
+  let .thmInfo d ← getConstInfo ``wireList | throwError "missing theorem"
+  let g := { d.toConstantVal with name := `Wire.fresh }
+  let s := interface g [d.value]
+  let some goal := s.quote g.type | throwError "failed to close goal"
+  let some proof := s.quote d.value | throwError "failed to close proof"
+  let check := s.replay (← getEnv).toKernelEnv 10000000 4096
+  unless check goal proof do throwError "replay failed"
+  if check goal goal then throwError "accepted goal as proof"
+  if check goal (.const .k) then throwError "accepted bad program"
+  let bits := Wire.send goal proof
+  let raw := Wire.driver s (← getEnv).toKernelEnv 10000000 4096
+  unless raw bits do throwError "wire replay failed"
+  for bad in [bits.dropLast,bits ++ [false],Wire.send proof goal,Wire.send goal (.const .k)] do
+    if raw bad then throwError "malformed or invalid input accepted"
+  let ty := Lean.Expr.sort .zero
+  let mk := fun name => Lean.Expr.lam name ty (.bvar 0) .default
+  let some a := s.quote (mk `x) | throwError "unbound identity"
+  unless s.quote (mk `y) == some a do throwError "sensitive to binder names"
+  if (s.quote (.bvar 0)).isSome then throwError "accepted a loose variable"
+  IO.println s!"{s.inputs.length} parameters, {size goal} nodes in type, {size proof} in proof"
+
+/-- Skip the outer node, read the next bit, and accept if it is one. -/
+def shape : Tape.Controller 2 where
+  start := 0
+  action i b := if i.val == 0 then .go false .right 1 else .stop b
+
+#eval show IO Unit from do
+  let g := Hstar.Term.quoteTree (.node .leaf .leaf)
+  let t := Hstar.Term.app (.app shape.verifier g) .k
+  unless Hstar.Development.head 200000 t [.j] == some [] do
+    throw (IO.userError "expected the compiled machine to return identity")
+  IO.println "pure combinator reduction passed on a two-state controller"

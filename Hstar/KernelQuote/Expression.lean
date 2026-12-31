@@ -1,92 +1,185 @@
 module
 
-public import Hstar.KernelQuote.Metadata
+public import Hstar.OptimizedAbstraction
+public import Hstar.KernelQuote.Scalars
 
-/-! # Lossless serialization of all Lean expressions, including metavariables -/
+/-! # Nameless programs with reversible optimized abstraction -/
 
 @[expose] public section
 namespace Hstar.KernelQuote
 
-def putBinder : Lean.BinderInfo → QuotedTree
-  | .default => .node (TreeCode.nat 0) .leaf
-  | .implicit => .node (TreeCode.nat 1) .leaf
-  | .strictImplicit => .node (TreeCode.nat 2) .leaf
-  | .instImplicit => .node (TreeCode.nat 3) .leaf
+/-- A program retains the boundaries of shared combinator abbreviations. -/
+abbrev Program := Expr Empty
 
-def readBinder : QuotedTree → Option Lean.BinderInfo
-  | .leaf => none
-  | .node t p =>
-    match TreeCode.getNat t, p with
-    | some 0, .leaf => some .default
-    | some 1, .leaf => some .implicit
-    | some 2, .leaf => some .strictImplicit
-    | some 3, .leaf => some .instImplicit
-    | _, _ => none
+/-- Inspect a compiler-produced function at a fresh formal argument. -/
+def openBody {α : Type} : Expr α → Option (Expr (Option α))
+  | .const i => if i = Term.identity then some (.var none) else none
+  | .app (.const op) x => if op = .k then some (x.rename some) else none
+  | .app (.app (.const op) x) y => do
+      if op = .s then return .app (← openBody x) (← openBody y)
+      if op = .b then return .app (x.rename some) (← openBody y)
+      if op = .c then return .app (← openBody x) (y.rename some)
+      none
+  | _ => none
 
-theorem binder_back (x : Lean.BinderInfo) : readBinder (putBinder x) = some x := by
-  cases x <;> simp [putBinder,readBinder,TreeCode.getNat_nat]
+variable {α : Type}
 
-def binder : Codec Lean.BinderInfo := ⟨putBinder,readBinder,binder_back⟩
+theorem weaken_lower {e : Expr (Option α)} {r : Expr α} (h : e.lower = some r) :
+    r.rename some = e := by
+  induction e generalizing r with
+  | var x => cases x <;> simp [Expr.lower] at h; subst r; rfl
+  | const t => simp [Expr.lower] at h; subst r; rfl
+  | app f x i j =>
+    rw [Expr.lower] at h
+    obtain ⟨u,a,d⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨v,b,e⟩ := Option.bind_eq_some_iff.mp d
+    cases Option.some.inj e
+    rw [Expr.rename,i a,j b]
 
-def putLiteral : Lean.Literal → QuotedTree
-  | .natVal a0 => .node (TreeCode.nat 0) (natural.put a0)
-  | .strVal a0 => .node (TreeCode.nat 1) (text.put a0)
+theorem open_abstract (e : Expr (Option α)) :
+    openBody e.abstractOptimized = some e := by
+  induction e with
+  | var x => cases x <;> rfl
+  | const => rfl
+  | app f x i j =>
+    cases a : f.lower <;> cases b : x.lower <;>
+      simp only [Expr.abstractOptimized,a,b,openBody,Expr.rename,
+        show Term.b ≠ .s by decide,show Term.c ≠ .s by decide,
+        show Term.c ≠ .b by decide,↓reduceIte,i,j,pure]
+    all_goals first | rfl | rw [weaken_lower a,weaken_lower b] | rw [weaken_lower a] | rw [weaken_lower b]
+    all_goals rfl
 
-def readLiteral : QuotedTree → Option Lean.Literal
-  | .leaf => none
-  | .node t p =>
-    match TreeCode.getNat t, p with
-    | some 0, a0 => do return .natVal (← natural.read a0)
-    | some 1, a0 => do return .strVal (← text.read a0)
-    | _, _ => none
+/-- The body really is a program function, also at arguments outside the image. -/
+theorem beta {D : Type} [CombinatoryAlgebra D] (e : Expr (Option α)) (ρ : α → D) (x : D) :
+    Algebra.app (Algebra.eval ρ e.abstractOptimized) x = Algebra.eval (Algebra.extend ρ x) e :=
+  Algebra.abstractOptimized_apply e ρ x
 
-theorem literal_back (x : Lean.Literal) : readLiteral (putLiteral x) = some x := by
-  cases x <;> simp [putLiteral,readLiteral,TreeCode.getNat_nat,Codec.back]
+/-- Only the host linker sees these keys. Every reference in a program is bound. -/
+inductive Input where
+  | constant (declaration : Lean.Name)
+  | universeParam (parameter : Lean.Name)
+  | projection (inductiveType : Lean.Name) (field : Nat)
+  deriving DecidableEq, Repr
 
-def literal : Codec Lean.Literal := ⟨putLiteral,readLiteral,literal_back⟩
+/-- Close a dependency by the same operation as a local binder. -/
+def bindInput (p : Input) (t : Expr Input) : Expr Input :=
+  (t.rename (fun a => if a = p then none else some a)).abstractOptimized
 
-def freeId : Codec Lean.FVarId := symbol.via Lean.FVarId.name Lean.FVarId.mk (fun _ => rfl)
+def supply (p : Input) (t : Expr Input) : Option (Expr Input) :=
+  (openBody t).map (Expr.rename (fun a => a.getD p))
 
-def metaId : Codec Lean.MVarId := symbol.via Lean.MVarId.name Lean.MVarId.mk (fun _ => rfl)
+theorem supply_bind (p : Input) (t : Expr Input) : supply p (bindInput p t) = some t := by
+  rw [supply,bindInput,open_abstract,Option.map_some]
+  apply congrArg some
+  induction t with
+  | var a => by_cases h : a = p <;> simp [Expr.rename,h]
+  | const => rfl
+  | app f x i j => simp only [Expr.rename,i,j]
 
-def putExpr : Lean.Expr → QuotedTree
-  | .bvar a0 => .node (TreeCode.nat 0) (natural.put a0)
-  | .fvar a0 => .node (TreeCode.nat 1) (freeId.put a0)
-  | .mvar a0 => .node (TreeCode.nat 2) (metaId.put a0)
-  | .sort a0 => .node (TreeCode.nat 3) (level.put a0)
-  | .const a0 a1 => .node (TreeCode.nat 4) (.node (symbol.put a0) (level.list.put a1))
-  | .app a0 a1 => .node (TreeCode.nat 5) (.node (putExpr a0) (putExpr a1))
-  | .lam a0 a1 a2 a3 => .node (TreeCode.nat 6) (.node (symbol.put a0) (.node (putExpr a1) (.node (putExpr a2) (binder.put a3))))
-  | .forallE a0 a1 a2 a3 => .node (TreeCode.nat 7) (.node (symbol.put a0) (.node (putExpr a1) (.node (putExpr a2) (binder.put a3))))
-  | .letE a0 a1 a2 a3 a4 => .node (TreeCode.nat 8) (.node (symbol.put a0) (.node (putExpr a1) (.node (putExpr a2) (.node (putExpr a3) (boolean.put a4)))))
-  | .lit a0 => .node (TreeCode.nat 9) (literal.put a0)
-  | .mdata a0 a1 => .node (TreeCode.nat 10) (.node (metadata.put a0) (putExpr a1))
-  | .proj a0 a1 a2 => .node (TreeCode.nat 11) (.node (symbol.put a0) (.node (natural.put a1) (putExpr a2)))
+def link (ps : List Input) (t : Expr Input) : Option Program :=
+  let rec closed : Expr Input → Option Program
+    | .var _ => none
+    | .const c => some (.const c)
+    | .app f a => do return .app (← closed f) (← closed a)
+  closed (ps.foldr bindInput t)
 
-def readExpr : QuotedTree → Option Lean.Expr
-  | .leaf => none
-  | .node t p =>
-    match TreeCode.getNat t, p with
-    | some 0, a0 => do return .bvar (← natural.read a0)
-    | some 1, a0 => do return .fvar (← freeId.read a0)
-    | some 2, a0 => do return .mvar (← metaId.read a0)
-    | some 3, a0 => do return .sort (← level.read a0)
-    | some 4, (.node a0 a1) => do return .const (← symbol.read a0) (← level.list.read a1)
-    | some 5, (.node a0 a1) => do return .app (← readExpr a0) (← readExpr a1)
-    | some 6, (.node a0 (.node a1 (.node a2 a3))) => do return .lam (← symbol.read a0) (← readExpr a1) (← readExpr a2) (← binder.read a3)
-    | some 7, (.node a0 (.node a1 (.node a2 a3))) => do return .forallE (← symbol.read a0) (← readExpr a1) (← readExpr a2) (← binder.read a3)
-    | some 8, (.node a0 (.node a1 (.node a2 (.node a3 a4)))) => do return .letE (← symbol.read a0) (← readExpr a1) (← readExpr a2) (← readExpr a3) (← boolean.read a4)
-    | some 9, a0 => do return .lit (← literal.read a0)
-    | some 10, (.node a0 a1) => do return .mdata (← metadata.read a0) (← readExpr a1)
-    | some 11, (.node a0 (.node a1 a2)) => do return .proj (← symbol.read a0) (← natural.read a1) (← readExpr a2)
-    | _, _ => none
+def unlink (ps : List Input) (t : Program) : Option (Expr Input) :=
+  ps.foldlM (fun a p => supply p a) (t.rename Empty.elim)
 
-theorem expr_back (x : Lean.Expr) : readExpr (putExpr x) = some x := by
-  induction x <;> simp [putExpr,readExpr,TreeCode.getNat_nat,Codec.back, *]
+theorem linked {u : Expr Input} {p : Program} (h : link.closed u = some p) :
+    p.rename (Empty.elim : Empty → Input) = u := by
+  induction u generalizing p with
+  | var => contradiction
+  | const => cases Option.some.inj h; rfl
+  | app f a i j =>
+    rw [link.closed] at h
+    obtain ⟨b,d,e⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨c,k,v⟩ := Option.bind_eq_some_iff.mp e
+    cases Option.some.inj v
+    rw [Expr.rename,i d,j k]
 
-def expr : Codec Lean.Expr := ⟨putExpr,readExpr,expr_back⟩
+theorem unlink_link {ps : List Input} {u : Expr Input} {p : Program} (h : link ps u = some p) :
+    unlink ps p = some u := by
+  rw [unlink,linked h]
+  clear h
+  induction ps with
+  | nil => rfl
+  | cons a ps i => simp [supply_bind,i]
 
-theorem expression_roundtrip (x : Lean.Expr) : expr.decode (expr.term x) = some x :=
-  expr.roundtrip x
+def pair (x y : Expr α) : Expr α := .app (.app (.const .quotedNode) x) y
+
+def data (x : QuotedTree) : Expr α := .const (.quoteTree x)
+
+def tag (i : Nat) (x : Expr α) : Expr α := pair (data (TreeCode.nat i)) x
+
+def unpair : Expr α → Option (Expr α × Expr α)
+  | .app (.app (.const n) x) y => if n = Term.quotedNode then some (x,y) else none
+  | _ => none
+
+def undata : Expr α → Option QuotedTree
+  | .const x => Codec.unquoteTree x
+  | _ => none
+
+def untag (x : Expr α) : Option (Nat × Expr α) := do
+  let (n,v) ← unpair x
+  return (← TreeCode.getNat (← undata n),v)
+
+theorem pair_back (x y : Expr α) : unpair (pair x y) = some (x,y) := by
+  simp [unpair,pair]
+
+theorem data_back (x : QuotedTree) : undata (data (α := α) x) = some x :=
+  (Codec.unquoteTree_iff ..).mpr rfl
+
+theorem tag_back (i : Nat) (x : Expr α) : untag (tag i x) = some (i,x) := by
+  simp [untag,tag,pair_back,data_back,TreeCode.getNat_nat]
+
+/- The wire carries combinator applications. It has no case for a variable. -/
+namespace Transport
+
+def readTerm : QuotedTree → Option Term
+  | .leaf => some .s
+  | .node .leaf .leaf => some .k
+  | .node .leaf (.node .leaf .leaf) => some .j
+  | .node (.node a b) .leaf => do return .app (← readTerm a) (← readTerm b)
+  | _ => none
+
+theorem read_code (t : Term) : readTerm (code t) = some t := by
+  induction t <;> simp [code,applyCode,readTerm, *]
+
+def basis : List Term := [.k,.b,.c,.s,.identity,.quotedNode,.j]
+
+def atom (t : Term) : QuotedTree :=
+  if t ∈ basis then .node .leaf (digits (basis.idxOf t)) else .node (.node .leaf .leaf) (code t)
+
+def readAtom : QuotedTree → Option Term
+  | .node .leaf i => do return ← basis[← number i]?
+  | .node (.node .leaf .leaf) t => readTerm t
+  | _ => none
+
+theorem read_atom (t : Term) : readAtom (atom t) = some t := by
+  unfold atom
+  split
+  next h => simp [readAtom,number_digits,List.getElem?_eq_getElem (List.idxOf_lt_length_of_mem h),List.getElem_idxOf]
+  exact read_code t
+
+def put : Program → QuotedTree
+  | .var x => nomatch x
+  | .const t => .node .leaf (atom t)
+  | .app f x => applyCode (put f) (put x)
+
+def read : QuotedTree → Option Program
+  | .node .leaf t => Expr.const <$> readAtom t
+  | .node (.node f x) .leaf => do return .app (← read f) (← read x)
+  | _ => none
+
+theorem roundtrip (p : Program) : read (put p) = some p := by
+  induction p with
+  | var x => nomatch x
+  | const t => simp [put,read,read_atom]
+  | app f x i j => simp [put,read,applyCode,i,j]
+
+end Transport
+
+def program : Codec Program := ⟨Transport.put,Transport.read,Transport.roundtrip⟩
 
 end Hstar.KernelQuote

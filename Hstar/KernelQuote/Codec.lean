@@ -99,4 +99,17 @@ theorem roundtrip (x : α) : c.decode (c.term x) = some x := (c.decode_iff _ _).
 
 end Codec
 
+namespace Transport
+
+/-- An application is a pair with a nonempty first field and an empty second field. -/
+def applyCode (f x : QuotedTree) := QuotedTree.node (.node f x) .leaf
+
+def code : Term → QuotedTree
+  | .s => .leaf
+  | .k => .node .leaf .leaf
+  | .j => .node .leaf (.node .leaf .leaf)
+  | .app f x => applyCode (code f) (code x)
+
+end Transport
+
 end Hstar.KernelQuote

@@ -1,6 +1,7 @@
 module
 
 public import Hstar.KernelRun.Clauses
+public import Hstar.KernelQuote.Codec
 import Mathlib.Data.Finset.Attr
 import Mathlib.Data.Nat.Basic
 import Mathlib.Tactic.Bound.Init
@@ -16,14 +17,7 @@ local infixl:70 " ▹ " => Term.app
 
 namespace Native
 
-/-- An application is a pair with a nonempty first field and an empty second field. -/
-def applyCode (f x : QuotedTree) := QuotedTree.node (.node f x) .leaf
-
-def code : Term → QuotedTree
-  | .s => .leaf
-  | .k => .node .leaf .leaf
-  | .j => .node .leaf (.node .leaf .leaf)
-  | .app f x => applyCode (code f) (code x)
+export KernelQuote.Transport (applyCode code)
 
 def param (i : Nat) : QuotedTree := .node (.node .leaf .leaf) (.node (TreeCode.nat i) .leaf)
 

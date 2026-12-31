@@ -11,26 +11,26 @@ namespace Hstar.KernelRun
 open KernelQuote
 namespace Wire
 
-def payload := header.pair expr
+def payload := program.pair program
 
-def send (g : Lean.ConstantVal) (p : Lean.Expr) := bits (payload.put (g,p))
+def send (g : Program) (p : Program) := bits (payload.put (g,p))
 
 def decode (l : List Bool) := (read l).bind payload.check
 
-theorem decode_iff (l : List Bool) (g : Lean.ConstantVal) (p : Lean.Expr) :
+theorem decode_iff (l : List Bool) (g : Program) (p : Program) :
     decode l = some (g,p) ↔ l = send g p := by
   simp [decode,Option.bind_eq_some_iff,read_iff,Codec.check_iff,send]
 
-variable (env : Lean.Kernel.Environment) (fuel depth : USize)
+variable (sig : Signature) (env : Lean.Kernel.Environment) (fuel depth : USize)
 
 /-- The executable entry point. The input cannot supply axioms or change the environment. -/
 def driver (l : List Bool) : Bool :=
   match decode l with
   | none => false
-  | some (g,p) => accepts env fuel depth g p
+  | some (g,p) => sig.replay env fuel depth g p
 
 theorem driver_iff (l : List Bool) :
-    driver env fuel depth l = true ↔ ∃ g p, l = send g p ∧ Accepted env fuel depth g p := by
+    driver sig env fuel depth l = true ↔ ∃ g p, l = send g p ∧ Accepted sig env fuel depth g p := by
   constructor
   · unfold driver
     split
@@ -40,16 +40,16 @@ theorem driver_iff (l : List Bool) :
   rw [driver,(decode_iff _ g p).mpr rfl]
   exact h
 
-theorem tree_iff (g : Lean.ConstantVal) (t : QuotedTree) :
-    driver env fuel depth (bits (.node (header.put g) t)) = true ↔
-    ∃ p, expr.put p = t ∧ Accepted env fuel depth g p := by
+theorem tree_iff (g : Program) (t : QuotedTree) :
+    driver sig env fuel depth (bits (.node (program.put g) t)) = true ↔
+    ∃ p, program.put p = t ∧ Accepted sig env fuel depth g p := by
   rw [driver_iff]
   constructor
   · rintro ⟨u,p,e,k⟩
-    have d := Option.some.inj (((read_iff (send u p) (.node (header.put g) t)).mpr
+    have d := Option.some.inj (((read_iff (send u p) (.node (program.put g) t)).mpr
       e.symm).symm.trans ((read_iff _ (payload.put (u,p))).mpr rfl))
     obtain ⟨a,b⟩ := QuotedTree.node.inj d
-    cases header.injective a
+    cases program.injective a
     exact ⟨p,b.symm,k⟩
   rintro ⟨p,rfl,k⟩
   exact ⟨g,p,rfl,k⟩

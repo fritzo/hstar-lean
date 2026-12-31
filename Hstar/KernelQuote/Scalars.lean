@@ -44,18 +44,5 @@ def natural : Codec Nat := ⟨digits,number,number_digits⟩
 def character : Codec Char := natural.via Char.toNat Char.ofNat Char.ofNat_toNat
 def text : Codec String := character.list.via String.toList String.ofList
   (fun _ => String.ofList_toList)
-def small : Codec UInt32 := natural.via UInt32.toNat UInt32.ofNat (fun _ => UInt32.ofNat_toNat)
-def position : Codec String.Pos.Raw := natural.via String.Pos.Raw.byteIdx String.Pos.Raw.mk
-  (fun _ => rfl)
-
-def integer : Codec Int where
-  put
-    | .ofNat n => .node .leaf (natural.put n)
-    | .negSucc n => .node (.node .leaf .leaf) (natural.put n)
-  read
-    | .node .leaf n => Int.ofNat <$> natural.read n
-    | .node (.node .leaf .leaf) n => Int.negSucc <$> natural.read n
-    | _ => none
-  back x := by cases x <;> simp [Codec.back]
 
 end Hstar.KernelQuote

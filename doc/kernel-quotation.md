@@ -1,93 +1,80 @@
-# A fully quoted baseline for Lean
+# Nameless Lean theorems and proofs
 
-Every expression, declaration and stored constant of the pinned Lean
-version has an exact representation as a finite program. Distinct quotes
-are provably incomparable by information order. The proof checker in
-this first experiment is **Lean's host kernel**. The round trip alone
-does not implement its checking algorithm in the program algebra.
+The type and the proof are two closed combinator programs over one
+fixed interface. A binder stores an actual function of its argument.
+The program contains neither names nor variable indices. The linker on
+the Lean side supplies the identity of external declarations, projections
+and universe parameters. **Compare programs only under the same interface.**
 
-## How far can the representation be compressed?
+## What is erased
 
-A fixed finite corpus admits a complete answer. The uniform problem
-is still open. The following results use different interfaces.
+[exact_erasure](../Hstar/KernelQuote/Replay.lean) characterizes equality
+of program *syntax* on successful translations. Exactly three
+distinctions disappear.
 
-| Interface | Result |
-| --- | --- |
-| [Original syntax](#what-survives-quotation) | Every difference is detectable by a program |
-| [Checking and search](quoted-search.md) | Exact characterization by recursive enumerability, conditional for the host checker |
-| [Arbitrary surrounding expressions](kernel-context.md) | Maximal compatible semantic order for positive tests |
-| [Selected questions](kernel-literals.md) | Literal projections with exactly the intended provable equalities |
-| [Both sides of a finite table](kernel-matrix.md) | Shortest separating sublists and an executable compiler for signed comparisons |
+* Local binder names.
+* Binder visibility, including the distinction between implicit and
+  explicit arguments after elaboration.
+* Metadata wrappers.
 
-## What survives quotation
+The canonical expression retains the let flag, literals, all universe
+instantiations, projections, and which binder each occurrence refers to.
+The theorem name and permitted universe parameters belong to the host
+interface. The theorem's type uses the same translation as its proof.
+Unknown dependencies, loose locals and unresolved metavariables cannot
+be accepted by the translator as closed programs. A fixed context matters
+even for a closed expression. Two different axioms cannot be identified
+just because each happens to be the sole import of its own file.
 
-The input is Lean's own data, including proof bodies. The namespace is
-`Hstar.KernelQuote`. The target language SKJ has substitution `S`,
-constant formation `K`, nondeterministic join `J` and application.
-The baseline needs only the deterministic part for data.
+## How binding works
 
-| Entry | Covered input |
-| --- | --- |
-| [expr](../Hstar/KernelQuote/Expression.lean) | All 12 expression constructors, including binder annotations, nondependent lets, projections and metavariables |
-| [level](../Hstar/KernelQuote/Names.lean) | All six universe constructors, including parameters and metavariables |
-| [metadata](../Hstar/KernelQuote/Metadata.lean) | Ordered entries and every value kind, including recursive syntax, positions and pre-resolution |
-| [commands](../Hstar/KernelQuote/Declaration.lean) | Ordered lists of all seven declaration forms, including inductive blocks, quotient initialization and mutual definitions |
-| [inventory](../Hstar/KernelQuote/Inventory.lean) | Lists of all eight stored constant variants, including generated constructors and recursors |
+The [translator](../Hstar/KernelQuote/Constants.lean) uses higher-order
+abstract syntax. A binder receives a body function, which takes a way
+to lift earlier variables and a fresh argument. The representation of
+that argument is private to the compiler. Only the host-side adapter
+reads or rebuilds Lean's local positions.
 
-This includes syntactically representable data the kernel will reject.
-A list of stored constants is a snapshot. It carries no authority to
-install an environment. A declaration sequence may introduce axioms.
-A proof submitted for a fixed theorem must not control that sequence.
+The [abstraction pass](../Hstar/KernelQuote/Expression.lean) uses identity
+(`I`), constant formation (`K`), composition (`B`), argument exchange
+(`C`) and substitution (`S`). These are abbreviations in the original
+language of `S`, `K`, join (`J`) and application. For instance the body
+of the identity function becomes `I`. Its type and the fact that it is
+a lambda are retained. A dependent function type uses the same binding
+operation with a different constructor.
 
-## Why the baseline is deliberately fine
+There are two ways to use the *same* program.
 
-The [codec](../Hstar/KernelQuote/Codec.lean) uses binary trees with
-Scott case analysis. A leaf returns its first argument. A node takes
-two handlers and passes its children to the second one. Tags have
-small unary numbers, payload integers use binary digits. At each entry
-the expected input type fixes the grammar. The canonical decoder checks
-the spelling again after parsing. `Codec.decode_iff` proves acceptance
-exactly on the image of that encoder for **all** raw terms. There is
-no cross-grammar disjointness assumption.
+* Apply a body to a real argument. `beta` proves substitution for
+  every argument in any combinatory algebra.
+* Inspect the compiler's chosen spelling. `open_abstract` recovers
+  the body. The wire format records only the application tree and
+  combinator constants. `Transport.roundtrip` checks that transport.
+  This structural inspection is confined to quoted code. Arbitrary
+  program equality does not authorize changing the spelling under
+  inspection.
 
-The stronger guarantee concerns reasoning about behavior.
-[separate](../Hstar/KernelQuote/Probe.lean) supplies a common list of
-arguments that sends two unequal trees to any two desired outputs.
-Use the two computation laws for `S` and `K`, monotonicity in function
-position, and failure of the greatest program to lie below the least.
-Then [negative](../Hstar/KernelQuote/Separation.lean) proves either
-negative comparison between different quotes. `collapse` proves that
-deriving their equality would give **every** program equation, even
-without assuming semantic soundness of an extension.
+## Boundary of the result
 
-Consequently raw code equality is exactly structural identity within
-a grammar. A change of binder name alone can separate quotes. A Lean
-theorem asserting equality of two terms must have a separate judgment.
-Equating their raw codes would be disastrous. To erase syntax one
-must change the representation and its elimination rules together.
+[roundtrip and replay_quoted](../Hstar/KernelQuote/Replay.lean) recover
+the canonical expression and reduce checking to the kernel on those
+canonical inputs. A sufficient readback budget is greater than the
+structural size of the original expression. The host rechecks the
+canonical spelling before submission. The result does not assert that
+the original and canonical runs have identical time or resource behavior.
+This interface handles theorem requests in a fixed kernel environment,
+without installing declarations or taking an environment snapshot.
 
-## What replay checks
-
-[replay_iff](../Hstar/KernelQuote/Replay.lean) fixes a kernel environment,
-resource budgets, fresh theorem name, universe parameters and goal type.
-Only the proposed proof is read from the candidate term. The host calls
-`Lean.Kernel.Environment.addDeclCore` on a theorem declaration. The
-equivalence relates the result to the same kernel call on original
-data. Resource failure also counts as rejection in this experiment.
+[Proof search](quoted-search.md) explains the remaining host agreement
+hypothesis. [Self-checking rules](self-checking-rules.md) gives a fully
+checked instance for signed deductions. For [finite selections](kernel-literals.md)
+and [finite kernel tables](kernel-matrix.md), a smaller representation
+can keep only the selected answers.
 
 ```sh
-lake build Hstar.KernelQuote.Inventory Hstar.KernelQuote.Replay Hstar.KernelQuote.Separation
+lake build Hstar.KernelRun.Uniform
 lake env lean scripts/kernel_quote.lean
 ```
 
-The smoke test replays a lambda proof and a polymorphic proof by list
-induction under fresh names. It rejects a proof of a different theorem,
-an invalid spelling and a reference to the fresh name. The examples run
-in a preexisting environment. They test the interface, not independence
-from every imported theorem.
-
-## From syntax to deductions
-
-[Quoted search](quoted-search.md) gives the exact condition for replacing
-the host by one finite verifier, and a verified program that turns any
-such verifier into proof search.
+The script replays a polymorphic list proof, checks binder renaming,
+rejects loose and malformed inputs and tests the machine compiler
+separately on a two-state program.

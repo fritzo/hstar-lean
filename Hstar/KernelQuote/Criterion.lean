@@ -2,7 +2,6 @@ module
 
 public import Hstar.KernelQuote.Verifier
 import Hstar.KernelQuote.Convergence
-public import Hstar.KernelQuote.Constants
 public import Hstar.KernelQuote.Replay
 
 /-! # Equivalence between effective source checking and a finite Horn verifier -/
@@ -43,24 +42,24 @@ theorem effective_iff {α β : Type} (goals : Codec α) (proofs : Codec β)
   rw [uncurry_apply]
   exact hw
 
-variable (env : Lean.Kernel.Environment) (fuel depth : USize)
+variable (sig : Signature) (env : Lean.Kernel.Environment) (fuel depth : USize)
 
-def Accepted (goal : Lean.ConstantVal) (p : Lean.Expr) : Prop :=
-  accepts env fuel depth goal p = true
+def Accepted (goal : Program) (p : Program) : Prop :=
+  sig.replay env fuel depth goal p = true
 
 theorem kernel_criterion :
-    Effective header expr (Accepted env fuel depth) ↔
-      ∃ f, Verifies header expr (Accepted env fuel depth) f :=
+    Effective program program (Accepted sig env fuel depth) ↔
+      ∃ f, Verifies program program (Accepted sig env fuel depth) f :=
   effective_iff _ _ _
 
 /-- The same verifier checks an offered body and searches without one. -/
-theorem kernel_reduction (h : Effective header expr (Accepted env fuel depth)) :
+theorem kernel_reduction (h : Effective program program (Accepted sig env fuel depth)) :
     ∃ f : Term, ∀ {s : Bundle}, Head.rules ⊆ s → Certified s →
-      ∀ g, (∀ p, Proves s (.nle (f ▹ header.term g ▹ expr.term p) BOT) ↔
-          accepts env fuel depth g p = true) ∧
-        (Proves s (.nle (search f ▹ header.term g) BOT) ↔
-          ∃ p, accepts env fuel depth g p = true) := by
-  obtain ⟨f,k⟩ := (kernel_criterion env fuel depth).mp h
+      ∀ g, (∀ p, Proves s (.nle (f ▹ program.term g ▹ program.term p) BOT) ↔
+          sig.replay env fuel depth g p = true) ∧
+        (Proves s (.nle (search f ▹ program.term g) BOT) ↔
+          ∃ p, sig.replay env fuel depth g p = true) := by
+  obtain ⟨f,k⟩ := (kernel_criterion sig env fuel depth).mp h
   exact ⟨f,fun i j g => ⟨k.check i j g, k.search i j g⟩⟩
 
 end Hstar.KernelQuote

@@ -43,17 +43,17 @@ end Tape.Controller
 def Executable (P : List Bool → Bool) : Prop :=
   ∃ n, ∃ d : Tape.Controller n, ∀ t, d.Accepts (Wire.bits t) ↔ P (Wire.bits t) = true
 
-variable (env : Lean.Kernel.Environment) (fuel depth : USize)
+variable (sig : Signature) (env : Lean.Kernel.Environment) (fuel depth : USize)
 
-theorem uniform (h : Executable (Wire.driver env fuel depth)) :
-    ∃ f, Verifies header expr (Accepted env fuel depth) f := by
+theorem uniform (h : Executable (Wire.driver sig env fuel depth)) :
+    ∃ f, Verifies program program (Accepted sig env fuel depth) f := by
   obtain ⟨n,d,k⟩ := h
   refine ⟨d.verifier,fun i j g w => ?_⟩
-  exact (d.executable i j (header.put g) w).trans
-    ((k (.node (header.put g) w)).trans (Wire.tree_iff env fuel depth g w))
+  exact (d.executable i j (program.put g) w).trans
+    ((k (.node (program.put g) w)).trans (Wire.tree_iff sig env fuel depth g w))
 
-theorem effective (h : Executable (Wire.driver env fuel depth)) :
-    Effective header expr (Accepted env fuel depth) :=
-  (kernel_criterion ..).mpr (uniform env fuel depth h)
+theorem effective (h : Executable (Wire.driver sig env fuel depth)) :
+    Effective program program (Accepted sig env fuel depth) :=
+  (kernel_criterion ..).mpr (uniform sig env fuel depth h)
 
 end Hstar.KernelRun

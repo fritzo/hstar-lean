@@ -12,45 +12,45 @@ namespace Hstar.KernelQuote
 
 open Observation (Completion)
 
-abbrev Judgement := Lean.Expr → Lean.ConstantVal → Prop
+abbrev Judgement := Program → Program → Prop
 
 variable (R : Judgement)
 
 /-- Frames are applied from the inside out. Only a final goal can give a positive answer. -/
-def ask (x : Lean.Expr) : List Letter → Prop
+def ask (x : Program) : List Letter → Prop
   | [] => False
   | .inl f :: w => ask (f.fill x) w
   | .inr g :: w => w = [] ∧ R x g
 
-def view (x : Lean.Expr) := profile letter.list (ask R) x
+def view (x : Program) := profile letter.list (ask R) x
 
-theorem view_le (x y : Lean.Expr) :
+theorem view_le (x y : Program) :
     view R x ≤ view R y ↔ ∀ w, ask R x w → ask R y w :=
   profile_le _ _ x y
 
-theorem view_eq (x y : Lean.Expr) :
+theorem view_eq (x y : Program) :
     view R x = view R y ↔ ∀ w, ask R x w ↔ ask R y w :=
   profile_eq _ _ x y
 
-theorem view_frame (f : Frame) (x : Lean.Expr) :
+theorem view_frame (f : Frame) (x : Program) :
     after (letter.put (.inl f)) (view R x) = view R (f.fill x) :=
   derivative letter (ask R) (a := .inl f) (x := x) (y := f.fill x)
     (fun w => by rw [ask])
 
-theorem compatible (f : Frame) {x y : Lean.Expr} (h : view R x ≤ view R y) :
+theorem compatible (f : Frame) {x y : Program} (h : view R x ≤ view R y) :
     view R (f.fill x) ≤ view R (f.fill y) := by
   rw [← view_frame, ← view_frame]
   exact derivative_mono _ h
 
-theorem adequate {x y : Lean.Expr} (h : view R x ≤ view R y) (g : Lean.ConstantVal) :
+theorem adequate {x y : Program} (h : view R x ≤ view R y) (g : Program) :
     R x g → R y g := by
   simpa only [ask,true_and] using (view_le R x y).mp h [.inr g]
 
 /-- Even compatibility with the primitive frames already forces contextual inclusion. -/
-theorem greatest {S : Lean.Expr → Lean.Expr → Prop}
+theorem greatest {S : Program → Program → Prop}
     (mon : ∀ f : Frame, ∀ x y, S x y → S (f.fill x) (f.fill y))
     (obs : ∀ x y, S x y → ∀ g, R x g → R y g)
-    {x y : Lean.Expr} (h : S x y) : view R x ≤ view R y := by
+    {x y : Program} (h : S x y) : view R x ≤ view R y := by
   rw [view_le]
   intro w
   induction w generalizing x y with
@@ -65,7 +65,7 @@ theorem greatest {S : Lean.Expr → Lean.Expr → Prop}
       exact fun a => ⟨a.1,obs x y h g a.2⟩
 
 /-- The fields can be changed separately, even when the input occurs twice. -/
-theorem view_application {x y u v : Lean.Expr}
+theorem view_application {x y u v : Program}
     (e : view R x = view R y) (d : view R u = view R v) :
     view R (.app x u) = view R (.app y v) := by
   calc

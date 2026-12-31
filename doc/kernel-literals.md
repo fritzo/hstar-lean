@@ -8,32 +8,13 @@ host checker.
 
 ## Two questions, four possible programs
 
-Use the two [context](kernel-context.md) questions from
-[the replay script](../scripts/kernel_context.lean). Place the expression
-under an outer binder of type `True` and an inner binder of type `False`.
-Ask if the result proves `True → False → True` and `True → False → False`,
-in that order. Here `K` is first projection, `I` identity, `K I` second
-projection, `BOT` divergence and `⊔` join. Two successes would give
-`K ⊔ K I`.
-
-| Input | First | Second | Literal |
-| --- | --- | --- | --- |
-| Index 0 | no | yes | `K I` |
-| Index 1 | yes | no | `K` |
-| `True.intro` | yes | no | `K` |
-| Index 2 | no | no | `BOT` |
-
-Now ask whether the original input proves `True` with no binders.
-The two inputs represented by `K` disagree. The new answer cannot be
-computed from this representation. Keep the originals or enough further
-observations if the selection might change. Two different selections
-may use the very same literal with different meanings. The selection
-belongs to the translation interface.
-
-```sh
-lake build Hstar.KernelQuote.Sample
-lake env lean scripts/kernel_context.lean
-```
+Fix two tests on closed programs. Use the first projection `K` for
+success on the first test, and the second projection `K I` for success
+on the second, where `I` is identity. Take their join for two successes
+or divergence for none. The resulting order is exactly inclusion of the
+answer sets. A new test distinguishing inputs with equal answers
+cannot be recovered from those two bits. The full
+[nameless program](kernel-quotation.md) remains available for re-testing.
 
 ## What is proved
 
