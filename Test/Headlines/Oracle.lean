@@ -275,6 +275,9 @@ import Hstar.Oracle.FixRespectSource
 import Hstar.Oracle.FixRespectStream
 import Hstar.Oracle.FixRespectTwo
 import Hstar.Oracle.FixedPointTest
+import Hstar.Oracle.FixedReplay
+import Hstar.Oracle.FixedStatement
+import Hstar.Oracle.FixedType
 import Hstar.Oracle.FlatBounds
 import Hstar.Oracle.FlatClauses
 import Hstar.Oracle.FlatCollect
@@ -512,6 +515,7 @@ import Hstar.Oracle.ModalClosure
 import Hstar.Oracle.ModalExamples
 import Hstar.Oracle.ModalOrder
 import Hstar.Oracle.ModalTermination
+import Hstar.Oracle.NamedPredicate
 import Hstar.Oracle.NatGuard
 import Hstar.Oracle.NativeBound
 import Hstar.Oracle.NativeClauses
@@ -14373,6 +14377,162 @@ info: 'Hstar.Observation.Completion.yReject_eq_zeroFiber' depends on axioms: [pr
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.yReject_eq_zeroFiber
 
+/-! ## Hstar.Oracle.FixedReplay -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.evaluate : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+    Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.wire ∈ s →
+      ∀ {f g h z : Hstar.Term} (x : Hstar.Term),
+        Hstar.Observation.Completion.Reflection.Work.Proves s
+            (Hstar.Observation.Completion.Reflection.Work.seq
+              (Hstar.Observation.Completion.Reflection.Flat.Spell.atom f g)
+              (Hstar.Observation.Completion.Reflection.Flat.Spell.atom h z)) →
+          Hstar.Observation.Completion.Reflection.Work.Proves s
+              (Hstar.Observation.Completion.Reflection.Work.Claim.eq (f.app x) (g.app x)) →
+            Hstar.Observation.Completion.Reflection.Work.Proves s
+              (Hstar.Observation.Completion.Reflection.Work.Claim.eq (h.app x) (z.app x))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.evaluate
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.evaluate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.evaluate
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.fusion : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+    Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.wire ∈ s →
+      ∀ {f g h : Hstar.Term},
+        Hstar.Observation.Completion.Reflection.Work.Proves s
+            (Hstar.Observation.Completion.Reflection.Work.Fixed.solve h) →
+          Hstar.Observation.Completion.Reflection.Work.Proves s
+              (Hstar.Observation.Completion.Reflection.Work.Claim.eq (g.comp f) (h.comp g)) →
+            Hstar.Observation.Completion.Reflection.Work.Proves s
+              (Hstar.Observation.Completion.Reflection.Work.Claim.eq (g.app (Hstar.Term.leastFixedPoint.app f))
+                (Hstar.Term.leastFixedPoint.app h))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.fusion
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.fusion' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.fusion
+
+/-! ## Hstar.Oracle.FixedStatement -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.conservative : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+    Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.wire ∈ s →
+      Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.exposeSolve ∈ s →
+        Hstar.Observation.Completion.Reflection.Work.Signed.Conservative s
+          [Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.commute]
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.conservative
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.conservative' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.conservative
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.solve_iff : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+    ∀ (f : Hstar.Term),
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+          (Hstar.Observation.Completion.Reflection.Work.Fixed.solve f) ↔
+        Hstar.Observation.Completion.Reflection.Work.Proves s
+          (Hstar.Observation.Completion.Reflection.FirstOrder.claim
+            (Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.statement f))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.solve_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.solve_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.solve_iff
+
+/-! ## Hstar.Oracle.FixedType -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.sound : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.bridges
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.sound
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.sound
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.subsingleton : ∀ {A : Type}
+  {o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+    Hstar.Observation.Completion.Reflection.FirstOrder.Interprets o s →
+      ∀ (f : Hstar.Term),
+        Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.Single o f ↔
+          ∀ (x y : A),
+            Hstar.Observation.Completion.Reflection.FirstOrder.Ty.Has o
+                (Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.fixed f) x →
+              Hstar.Observation.Completion.Reflection.FirstOrder.Ty.Has o
+                  (Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.fixed f) y →
+                x = y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.subsingleton
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.subsingleton' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.subsingleton
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.unique_iff : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Signed.Native.bridges ⊆ s →
+      Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.bridges ⊆ s →
+        Hstar.Observation.Completion.Reflection.FirstOrder.wiring ⊆ s →
+          ∀ (f : Hstar.Term),
+            Hstar.Observation.Completion.Reflection.Work.Proves s
+                (Hstar.Observation.Completion.Reflection.Work.Claim.yes
+                  Hstar.Observation.Completion.Reflection.Work.Tag.unique f) ↔
+              Hstar.Observation.Completion.Reflection.Work.Proves s
+                ((Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.fixed f).sub
+                  (Hstar.Observation.Completion.Reflection.FirstOrder.Ty.equal Hstar.Term.identity
+                    (Hstar.Term.k.app (Hstar.Term.leastFixedPoint.app f))))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.unique_iff
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.unique_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.FixedType.unique_iff
+
 /-! ## Hstar.Oracle.FlatBounds -/
 
 /--
@@ -25102,6 +25262,54 @@ info: 'Hstar.Observation.Completion.Kernel.Total.quasi' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Kernel.Total.quasi
+
+/-! ## Hstar.Oracle.NamedPredicate -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Named.compile : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool}
+  (k : Hstar.Observation.Completion.Reflection.Work.Tag)
+  (p : Hstar.Term → Hstar.Observation.Completion.Reflection.FirstOrder.Form 0),
+  Hstar.Observation.Completion.Reflection.Work.core b ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Signed.Native.bridges ⊆ s →
+      Hstar.Observation.Completion.Reflection.FirstOrder.Named.bridges k p ⊆ s →
+        Hstar.Observation.Completion.Reflection.FirstOrder.wiring ⊆ s →
+          ∀ {w : Hstar.Observation.Completion.Reflection.Work.Bundle},
+            (∀ c ∈ w,
+                ∀ (σ : ℕ → Hstar.Term), Hstar.Observation.Completion.Reflection.FirstOrder.Named.Fragment k (c σ)) →
+              (∀ {A : Type} [Nonempty A] {o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A},
+                  Hstar.Observation.Completion.Reflection.FirstOrder.Interprets o s →
+                    ∀ c ∈ w,
+                      ∀ (σ : ℕ → Hstar.Term),
+                        Hstar.Observation.Completion.Reflection.FirstOrder.Named.Sound k p o (c σ)) →
+                Hstar.Observation.Completion.Reflection.Work.Signed.Conservative s w
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Named.compile
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Named.compile' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Named.compile
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Named.sound : ∀
+  (k : Hstar.Observation.Completion.Reflection.Work.Tag)
+  (p : Hstar.Term → Hstar.Observation.Completion.Reflection.FirstOrder.Form 0),
+  Hstar.Observation.Completion.Reflection.FirstOrder.Named.Correct k p →
+    Hstar.Observation.Completion.Reflection.Work.Certified
+      (Hstar.Observation.Completion.Reflection.FirstOrder.Named.bridges k p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Named.sound
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Named.sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Named.sound
 
 /-! ## Hstar.Oracle.NatGuard -/
 
