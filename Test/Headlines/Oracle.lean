@@ -400,6 +400,7 @@ import Hstar.Oracle.FormulaConversion
 import Hstar.Oracle.FormulaInduction
 import Hstar.Oracle.FormulaKeys
 import Hstar.Oracle.ForwardLearning
+import Hstar.Oracle.FourProbes
 import Hstar.Oracle.FreeGuardCompare
 import Hstar.Oracle.FreeGuardModel
 import Hstar.Oracle.FreeGuardMono
@@ -418,6 +419,8 @@ import Hstar.Oracle.FreshTotal
 import Hstar.Oracle.FreshTransfer
 import Hstar.Oracle.FreshTranslation
 import Hstar.Oracle.FreshWitness
+import Hstar.Oracle.FunctionTail
+import Hstar.Oracle.FunctionTailOrbit
 import Hstar.Oracle.FusedQuantifier
 import Hstar.Oracle.Fusion
 import Hstar.Oracle.Game
@@ -794,6 +797,13 @@ import Hstar.Oracle.RegularAction
 import Hstar.Oracle.ReindexLaws
 import Hstar.Oracle.ReindexSeparation
 import Hstar.Oracle.RejectionAdjunction
+import Hstar.Oracle.RelabelCentralizer
+import Hstar.Oracle.RelabelCollapse
+import Hstar.Oracle.RelabelDepth
+import Hstar.Oracle.RelabelEmbedding
+import Hstar.Oracle.RelabelSharp
+import Hstar.Oracle.RelabelTwo
+import Hstar.Oracle.RelabelVector
 import Hstar.Oracle.RelationAlgebra
 import Hstar.Oracle.RelationLimits
 import Hstar.Oracle.RelationPrograms
@@ -20423,6 +20433,22 @@ info: 'Hstar.Semiset.Index.fair_limit' depends on axioms: [propext, Classical.ch
 #guard_msgs in
 #print axioms Hstar.Semiset.Index.fair_limit
 
+/-! ## Hstar.Oracle.FourProbes -/
+
+/--
+info: @Hstar.Observation.Completion.Relabel.Natural.ap : ∀ {ι : Type u_1}
+  {F : (ι → Hstar.Observation.Completion) → Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Relabel.Natural F →
+    ∀ (x y : ι → Hstar.Observation.Completion), (F fun i => (x i).app (y i)) = (F x).app (F y)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.Natural.ap
+/--
+info: 'Hstar.Observation.Completion.Relabel.Natural.ap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.Natural.ap
+
 /-! ## Hstar.Oracle.FreeGuardCompare -/
 
 /--
@@ -21286,6 +21312,76 @@ info: 'Hstar.Observation.Completion.Reflection.Small.empty_not_covered' depends 
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Small.empty_not_covered
+
+/-! ## Hstar.Oracle.FunctionTail -/
+
+/--
+info: Hstar.Observation.Completion.Relabel.Tape.decrement : ∀ (n : ℕ),
+  Hstar.Observation.Completion.Relabel.Tape.tail.app (Hstar.Observation.Completion.Relabel.Tape.count n) =
+    Hstar.Observation.Completion.Relabel.Tape.count (n - 1)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.Tape.decrement
+/--
+info: 'Hstar.Observation.Completion.Relabel.Tape.decrement' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.Tape.decrement
+/--
+info: Hstar.Observation.Completion.Relabel.Tape.natural : ∀ (p : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Relabel.Square Hstar.Observation.Completion.Relabel.Tape.tail p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.Tape.natural
+/--
+info: 'Hstar.Observation.Completion.Relabel.Tape.natural' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.Tape.natural
+/--
+info: Hstar.Observation.Completion.Relabel.Tape.translate : ∀ (z : Hstar.Observation.Completion)
+  (l : List Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Relabel.Tape.tail.app (Hstar.Observation.Completion.Relabel.Tape.encode z l) =
+    Hstar.Observation.Completion.Relabel.Tape.encode z l.tail
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.Tape.translate
+/--
+info: 'Hstar.Observation.Completion.Relabel.Tape.translate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.Tape.translate
+
+/-! ## Hstar.Oracle.FunctionTailOrbit -/
+
+/--
+info: Hstar.Observation.Completion.Relabel.Tape.get : ∀ (z : Hstar.Observation.Completion)
+  (xs : List Hstar.Observation.Completion) (n : ℕ),
+  (Hstar.Observation.Completion.Relabel.Tape.encode z xs).app (Hstar.Observation.Completion.Relabel.Tape.position n) =
+    xs[n]?.getD z
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.Tape.get
+/--
+info: 'Hstar.Observation.Completion.Relabel.Tape.get' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.Tape.get
+/--
+info: Hstar.Observation.Completion.Relabel.Tape.map : ∀ (f z : Hstar.Observation.Completion)
+  (xs : List Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Relabel.Tape.entries.app
+      (f.comp (Hstar.Observation.Completion.Relabel.Tape.encode z xs)) =
+    Hstar.Observation.Completion.Relabel.Tape.entries.app
+      (Hstar.Observation.Completion.Relabel.Tape.encode (f.app z) (List.map f.app xs))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.Tape.map
+/--
+info: 'Hstar.Observation.Completion.Relabel.Tape.map' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.Tape.map
 
 /-! ## Hstar.Oracle.FusedQuantifier -/
 
@@ -38730,6 +38826,180 @@ info: 'Hstar.Observation.Completion.Reflection.Flat.Rejection.steps' depends on 
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Flat.Rejection.steps
+
+/-! ## Hstar.Oracle.RelabelCentralizer -/
+
+/--
+info: Hstar.Observation.Completion.Relabel.centralizer : ∀ (u : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Relabel.Square u
+        (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Relabel.push) ∧
+      Hstar.Observation.Completion.Relabel.Square u
+        (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Relabel.dispatch) ↔
+    u =
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+            (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))).app
+        (u.app (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.centralizer
+/--
+info: 'Hstar.Observation.Completion.Relabel.centralizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.centralizer
+/--
+info: Hstar.Observation.Completion.Relabel.exact : ∀ (u : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Relabel.Square u
+        (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Relabel.push) ∧
+      Hstar.Observation.Completion.Relabel.Square u
+        (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Relabel.dispatch) ↔
+    ∃! r, ∀ (f : Hstar.Observation.Completion), u.app f = f.comp r
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.exact
+/--
+info: 'Hstar.Observation.Completion.Relabel.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.exact
+
+/-! ## Hstar.Oracle.RelabelCollapse -/
+
+/--
+info: @Hstar.Observation.Completion.Relabel.collapses : ∀ {ι : Type u_1}
+  {F : (ι → Hstar.Observation.Completion) → Hstar.Observation.Completion} {e : ι → Hstar.Observation.Completion},
+  Function.Injective e →
+    Hstar.Observation.Completion.Relabel.Packs F →
+      ∃ i,
+        ∀ (x : ι → Hstar.Observation.Completion),
+          F x = (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app (x i)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.collapses
+/--
+info: 'Hstar.Observation.Completion.Relabel.collapses' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.collapses
+/--
+info: @Hstar.Observation.Completion.Relabel.no_pair : ∀
+  {G : Hstar.Observation.Completion → Hstar.Observation.Completion → Hstar.Observation.Completion},
+  Function.Injective (Function.uncurry G) → ¬Hstar.Observation.Completion.Relabel.Packs fun f => G (f true) (f false)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.no_pair
+/--
+info: 'Hstar.Observation.Completion.Relabel.no_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.no_pair
+
+/-! ## Hstar.Oracle.RelabelDepth -/
+
+/--
+info: @Hstar.Observation.Completion.Relabel.unbounded : ∀ {n : ℕ}
+  {r : (Fin n → Hstar.Observation.Completion) → Fin n → Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Relabel.Uniform r →
+    ∀ (x : ℕ → Fin n → Hstar.Observation.Completion), (∀ (j : ℕ), r (x j) = x (j - 1)) → x 1 = x 0
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.unbounded
+/--
+info: 'Hstar.Observation.Completion.Relabel.unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.unbounded
+
+/-! ## Hstar.Oracle.RelabelEmbedding -/
+
+/--
+info: @Hstar.Observation.Completion.Relabel.Natural.coincide : ∀ {ι : Type u_1}
+  {F : (ι → Hstar.Observation.Completion) → Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Relabel.Natural F →
+    ∀ {x y : ι → Hstar.Observation.Completion}, F x = F y → ∃ i, x i = y i
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.Natural.coincide
+/--
+info: 'Hstar.Observation.Completion.Relabel.Natural.coincide' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.Natural.coincide
+/--
+info: @Hstar.Observation.Completion.Relabel.Natural.projection : ∀ {ι : Type u_1}
+  {F : (ι → Hstar.Observation.Completion) → Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Relabel.Natural F →
+    ∀ {label : ι → Hstar.Observation.Completion},
+      Function.Injective label → ∃ i, ∀ (x : ι → Hstar.Observation.Completion), F x = x i
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.Natural.projection
+/--
+info: 'Hstar.Observation.Completion.Relabel.Natural.projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.Natural.projection
+
+/-! ## Hstar.Oracle.RelabelSharp -/
+
+/--
+info: @Hstar.Observation.Completion.Relabel.lower_iff : ∀ {n d : ℕ},
+  (∃ r, Hstar.Observation.Completion.Relabel.Uniform r ∧ Hstar.Observation.Completion.Relabel.Chain r d) ↔ d + 1 ≤ n
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.lower_iff
+/--
+info: 'Hstar.Observation.Completion.Relabel.lower_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.lower_iff
+
+/-! ## Hstar.Oracle.RelabelTwo -/
+
+/--
+info: @Hstar.Observation.Completion.Relabel.not_one : ∀ {ι : Type u_1} [Nonempty ι] (p : Hstar.Term),
+  ∃ G, Hstar.Observation.Completion.Relabel.Commutes G p ∧ ¬∃ i, ∀ (x : ι → Hstar.Observation.Completion), G x = x i
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.not_one
+/--
+info: 'Hstar.Observation.Completion.Relabel.not_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.not_one
+/--
+info: @Hstar.Observation.Completion.Relabel.two : ∀ {ι : Type u_1}
+  {F : (ι → Hstar.Observation.Completion) → Hstar.Observation.Completion} {e : ι → Hstar.Observation.Completion},
+  Function.Injective e →
+    (Hstar.Observation.Completion.Relabel.Commutes F Hstar.Observation.Completion.Relabel.push ∧
+        Hstar.Observation.Completion.Relabel.Commutes F Hstar.Observation.Completion.Relabel.dispatch ↔
+      ∃ i, ∀ (x : ι → Hstar.Observation.Completion), F x = x i)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.two
+/--
+info: 'Hstar.Observation.Completion.Relabel.two' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.two
+
+/-! ## Hstar.Oracle.RelabelVector -/
+
+/--
+info: @Hstar.Observation.Completion.Relabel.all_substitutions : ∀ {ι : Type u_1} {κ : Type u_2}
+  {r : (ι → Hstar.Observation.Completion) → κ → Hstar.Observation.Completion}
+  {label : ι → Hstar.Observation.Completion},
+  Function.Injective label →
+    (Hstar.Observation.Completion.Relabel.Uniform r ↔
+      ∃! u, ∀ (x : ι → Hstar.Observation.Completion) (i : κ), r x i = x (u i))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Relabel.all_substitutions
+/--
+info: 'Hstar.Observation.Completion.Relabel.all_substitutions' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Relabel.all_substitutions
 
 /-! ## Hstar.Oracle.RelationAlgebra -/
 
