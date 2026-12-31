@@ -35,7 +35,7 @@ need a different representation.
 ## One first-class code
 
 To reuse the product itself as an input type, supply the
-[sparse fact](sparse-duality.md) `Names (R BOT) q`. Thus `q` is the
+[principal test criterion](sparse-duality.md) `Names (R BOT) q`. Thus `q` is the
 annihilator of the failure detector of the domain. For every observer
 `g`, the equation `q g = BOT` says `g` vanishes on every member of
 `R`. This follows directly from the observer comparison law.

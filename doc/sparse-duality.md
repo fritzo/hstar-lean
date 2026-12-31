@@ -1,11 +1,12 @@
-# Two sparse relations for program types
+# Functional dualities for program types
 
-We can trade an antitone operation that has no program for a partial
-matching on existing programs. There is a general version and a special
-case. Both have **at most one positive fact per row and column** after
-equal partners merge. Neither needs negative entries to express a type.
+Use the defining comparisons directly. Both graphs have at most one
+positive entry per row and column after equal partners merge. Such a
+graph specifies a partial function. Low density alone gives no reason
+to store a binary relation. The principal test operation reverses
+order and would require a separate unary function if materialized.
 
-## Two candidate relations
+## Two mathematical criteria
 
 Write `f x` for application, `I` for identity, `K x` for the constant
 function returning `x`, `B` for composition, `C` for argument exchange
@@ -22,8 +23,8 @@ form. `≤` is information order. `BOT` and `TOP` are its extremes.
 
 The criteria are exact in the completion. Either pair of arguments
 determines the other argument uniquely. A finite database need not
-contain a partner or the intermediate terms of a criterion. Include
-the corresponding merge rules if storing a relation.
+contain a partner or the intermediate terms of a criterion. The
+criteria apply whenever their constituent terms are available.
 
 [SparseDensity](../Hstar/Oracle/SparseDensity.lean) proves the counting
 bound. With `n > 50` distinct identifiers the positive density is strictly
@@ -56,8 +57,8 @@ Adj f g      iff   for all u p, Names u p implies Names (g u) (p ∘ f)
 ```
 
 The second equivalence quantifies over the whole completion. Its forward
-direction gives a short transport rule even with partial tables.
-The first suggests specializing the general relation to save four
+direction gives a short transport rule given witnesses.
+The first suggests specializing the general criterion to save four
 intermediate applications when working with bounds.
 
 ## A dependent type in one comparison

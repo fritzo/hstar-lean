@@ -10,7 +10,7 @@ These are `Work.Proves` results in the
 [restriction theory](restriction-principle.md), with no new postulates
 for product formation. The underlying existence principle is still the
 annihilator request. This improves the [completed-model
-construction](observer-products.md) in two ways. One lookup suffices
+construction](observer-products.md) in two ways. One builder suffices
 for every result family, and the exact obstruction is now internal.
 
 ## What the constructor computes
@@ -43,7 +43,7 @@ canonical form and the remaining closure conditions on results. The
 finite term `assembleKey r p` is checked for any terms naming the
 inputs. A finite name for every such `p` is not assumed.
 
-## Two observations and a sparse graph
+## Two observations recover the parameters
 
 Two constant families recover all parameters of the constructor.
 `BOT` admits every value. The family `K (K I)` admits only `BOT`
@@ -60,8 +60,9 @@ second entry is determined by the first. On a carrier of size `n > 50`
 the positive relation occupies less than two percent of the square
 after enforcing uniqueness by merging. This bounds stored entries.
 We have no measurements of lookup cost or how frequently both terms
-will be present. The graph is currently a first-order formula and a
-candidate for caching.
+will be present. Keep the graph as a first-order formula. The explicit
+builder takes the domain and a principal test as arguments, so no
+binary table is needed.
 
 ## Why variation matters
 

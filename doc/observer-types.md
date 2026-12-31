@@ -70,13 +70,13 @@ by showing that `f ∘ c ≤ f` and `x ≤ c x` imply `f (V c x) = f x`.
 [ObserverIntersection](../Hstar/Oracle/ObserverIntersection.lean)
 applies it to alternating projections.
 
-## The role of a sparse relation
+## Recovering a largest member
 
 [ObserverBound](../Hstar/Oracle/ObserverBound.lean) proves a precise
 interface. The largest member is `u` exactly when `Names u (R BOT)`
 holds, meaning `R BOT = N u`. There is no uniform program computing this
 member even on codes known to have one. A larger code can have a smaller
-largest member. The sparse table can supply the external parameter when
-its entry is available.
+largest member. Given a proposed member, the principal test equations
+certify this external parameter without a binary table.
 
 Run `lake build Hstar.Oracle.ObserverIntersection Hstar.Oracle.ObserverBound`.

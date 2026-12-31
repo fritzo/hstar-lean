@@ -1047,6 +1047,11 @@ import Hstar.Oracle.UniverseSource
 import Hstar.Oracle.UpperBoxes
 import Hstar.Oracle.UpperPower
 import Hstar.Oracle.VariableSoundness
+import Hstar.Oracle.Variance
+import Hstar.Oracle.VarianceData
+import Hstar.Oracle.VarianceRecursor
+import Hstar.Oracle.VarianceReplay
+import Hstar.Oracle.VarianceTranslation
 import Hstar.Oracle.WellFounded
 import Hstar.Oracle.WordFix
 import Hstar.Oracle.WordFixComplete
@@ -50256,6 +50261,252 @@ info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Catalog.sound
+
+/-! ## Hstar.Oracle.Variance -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.Work.Variance.certified : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.Work.Variance.laws
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Variance.certified
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Variance.certified' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Variance.certified
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Variance.eliminate : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Direct.equations ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Signed.Conservative s
+      Hstar.Observation.Completion.Reflection.Work.Variance.laws
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Variance.eliminate
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Variance.eliminate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Variance.eliminate
+
+/-! ## Hstar.Oracle.VarianceData -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Variance.map_cons : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Direct.equations ⊆ s →
+    ∀ (f a t : Hstar.Term),
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+        (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+          ((Hstar.Observation.Completion.Reflection.Work.Variance.map f).app
+            ((Hstar.Observation.Completion.Reflection.Work.Variance.cons a).app t))
+          ((Hstar.Observation.Completion.Reflection.Work.Variance.cons (f.app a)).app
+            ((Hstar.Observation.Completion.Reflection.Work.Variance.map f).app t)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Variance.map_cons
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Variance.map_cons' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Variance.map_cons
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Variance.mirror_fork : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Direct.equations ⊆ s →
+    ∀ (t w : Hstar.Term),
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+        (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+          (Hstar.Observation.Completion.Reflection.Work.Variance.mirror.app
+            (Hstar.Observation.Completion.Reflection.Work.Variance.fork t w))
+          (Hstar.Observation.Completion.Reflection.Work.Variance.fork
+            (Hstar.Observation.Completion.Reflection.Work.Variance.mirror.app w)
+            (Hstar.Observation.Completion.Reflection.Work.Variance.mirror.app t)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Variance.mirror_fork
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Variance.mirror_fork' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Variance.mirror_fork
+
+/-! ## Hstar.Oracle.VarianceRecursor -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Variance.eliminate_list : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Direct.equations ⊆ s →
+    ∀ {α : Type u_1} {M : List α → Sort u_2} (e : α → Hstar.Term) (out : (xs : List α) → M xs → Hstar.Term)
+      (base : M []) (next : (a : α) → (xs : List α) → M xs → M (a :: xs)) (op : Hstar.Term),
+      (∀ (a : α) (xs : List α) (v : M xs),
+          Hstar.Observation.Completion.Reflection.Work.Proves s
+            (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+              (((op.app (e a)).app (Hstar.Observation.Completion.Reflection.Work.Variance.list e xs)).app (out xs v))
+              (out (a :: xs) (next a xs v)))) →
+        ∀ (xs : List α),
+          Hstar.Observation.Completion.Reflection.Work.Proves s
+            (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+              ((Hstar.Observation.Completion.Reflection.Work.Variance.recursor (out [] base) op).app
+                (Hstar.Observation.Completion.Reflection.Work.Variance.list e xs))
+              (out xs (List.rec base next xs)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Variance.eliminate_list
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Variance.eliminate_list' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Variance.eliminate_list
+
+/-! ## Hstar.Oracle.VarianceReplay -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Variance.independent : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Variance.laws ⊆ s →
+    ∀ {m n : ℕ},
+      m < n →
+        ∀ (f g : Hstar.Term),
+          Hstar.Observation.Completion.Reflection.Work.Proves s
+            (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+              ((Hstar.Observation.Completion.Reflection.Work.Variance.slot n f).comp
+                (Hstar.Observation.Completion.Reflection.Work.Variance.slot m g))
+              ((Hstar.Observation.Completion.Reflection.Work.Variance.slot m g).comp
+                (Hstar.Observation.Completion.Reflection.Work.Variance.slot n f)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Variance.independent
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Variance.independent' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Variance.independent
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Variance.length_map : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Variance.laws ⊆ s →
+    ∀ (f : Hstar.Term),
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+        (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+          (Hstar.Observation.Completion.Reflection.Work.Variance.length.comp
+            (Hstar.Observation.Completion.Reflection.Work.Variance.map f))
+          Hstar.Observation.Completion.Reflection.Work.Variance.length)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Variance.length_map
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Variance.length_map' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Variance.length_map
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Variance.map_comp : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Variance.laws ⊆ s →
+    ∀ (f g : Hstar.Term),
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+        (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+          ((Hstar.Observation.Completion.Reflection.Work.Variance.map f).comp
+            (Hstar.Observation.Completion.Reflection.Work.Variance.map g))
+          (Hstar.Observation.Completion.Reflection.Work.Variance.map (f.comp g)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Variance.map_comp
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Variance.map_comp' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Variance.map_comp
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Variance.mirror_mirror : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Variance.laws ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Proves s
+      (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+        (Hstar.Observation.Completion.Reflection.Work.Variance.mirror.comp
+          Hstar.Observation.Completion.Reflection.Work.Variance.mirror)
+        Hstar.Term.identity)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Variance.mirror_mirror
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Variance.mirror_mirror' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Variance.mirror_mirror
+
+/-! ## Hstar.Oracle.VarianceTranslation -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Variance.Computes.vectors : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {f : Hstar.Term} {α : Type u_1} {β : Type u_2}
+  {e : α → Hstar.Term} {r : β → Hstar.Term} {F : α → β},
+  Hstar.Observation.Completion.Reflection.Work.Direct.equations ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Variance.Computes s e r f F →
+      ∀ (n : ℕ),
+        Hstar.Observation.Completion.Reflection.Work.Variance.Computes s
+          (Hstar.Observation.Completion.Reflection.Work.Variance.vector e)
+          (Hstar.Observation.Completion.Reflection.Work.Variance.vector r)
+          (Hstar.Observation.Completion.Reflection.Work.Variance.map f) (Vector.map F)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Variance.Computes.vectors
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Variance.Computes.vectors' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Variance.Computes.vectors
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Variance.index : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {α : Type u_1},
+  Hstar.Observation.Completion.Reflection.Work.Direct.equations ⊆ s →
+    ∀ {n : ℕ} (e : α → Hstar.Term) (xs : Vector α n),
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+        (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+          (Hstar.Observation.Completion.Reflection.Work.Variance.length.app
+            (Hstar.Observation.Completion.Reflection.Work.Variance.vector e xs))
+          (Hstar.Observation.Completion.Reflection.Work.Variance.number n))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Variance.index
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Variance.index' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Variance.index
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Variance.reflect_tree : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Direct.equations ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Variance.Computes s
+      Hstar.Observation.Completion.Reflection.Work.Variance.tree
+      Hstar.Observation.Completion.Reflection.Work.Variance.tree
+      Hstar.Observation.Completion.Reflection.Work.Variance.mirror
+      Hstar.Observation.Completion.Reflection.Work.Variance.Tree.reflect
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Variance.reflect_tree
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Variance.reflect_tree' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Variance.reflect_tree
 
 /-! ## Hstar.Oracle.WellFounded -/
 

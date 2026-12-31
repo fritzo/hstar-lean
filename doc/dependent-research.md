@@ -1,11 +1,16 @@
 # Dependent types and Lean folds in a program algebra
 
-Two paths now lead to ordinary program deductions. An independent
+Three paths now lead to ordinary program deductions. An independent
 [dependent calculus](dependent-transfer.md) gives a translation of
 derivations. A smaller class of [actual Lean functions](lean-folds.md)
 admits evaluation into finite programs with proofs of faithfulness and
 composition. The second result produces particularly small examples.
 Neither gives general proof transfer from the Lean kernel.
+
+[Changing one argument](fold-arguments.md) gives a third route for
+specific operations. Seven ordinary equations prove map composition,
+length preservation and mirror involution. A finite recursor supports
+Lean list elimination with a motive depending on the whole list.
 
 ## Start with the two-letter example
 
@@ -74,18 +79,18 @@ gives an exact hierarchy under program reductions. Its
 [refinement logic](refinement-transfer.md) transfers proofs. Expressive
 complexity of membership alone says little about proof strength.
 
-## Where a sparse relation earns its place
+## Where a program suffices
 
 The [section theorem](section-programs.md) proves unique existence of a
 program building all canonical dependent products for a given domain.
 It also rules out a uniform program choosing those builders for all
-domains. This is why a relation is useful here. One lookup for a domain
-can serve all result families. The more elementary
-[adjunction and principal test relations](sparse-duality.md) have at
-most one partner on each side. After equal partners merge, a functional
-table on `N` classes has at most `N` true pairs out of `N²`. This is
-below two percent for `N > 50`. It does not guarantee the partners
-are present or the rules cheap to match.
+domains. Use the explicit builder when a principal test is available.
+The [adjunction and principal test criteria](sparse-duality.md) can
+remain equations and inequalities. The graphs have a unique partner
+when defined. Encoding such operations as binary tables is wasteful
+even at low density. Use a program constant for a continuous operation
+in the completion and reserve a separate unary function for an
+essential discontinuous operation.
 
 ## Where the proof obligations lie
 

@@ -24,8 +24,8 @@ there is a **single finite program** taking `single r` to the observer
 type of canonical endomorphisms of `r`, for every observer code `r`.
 There is no such program on bare codes.
 
-There are two ways to supply descriptions. A [sparse](sparse-duality.md)
-principal name fact `p = N r` suffices to build `single r` as
+There are two ways to supply descriptions. A [principal name](sparse-duality.md)
+equation `p = N r` suffices to build `single r` as
 `restrict (J r) p`, where `J` forms joins and `restrict` is the guarded
 observer constructor. Alternatively `Spell.singles` uses the admissible
 pair binder to take the supremum of `f (single x)` over **all** completed
