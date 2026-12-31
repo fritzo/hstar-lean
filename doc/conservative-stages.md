@@ -57,3 +57,47 @@ Proving a shortcut in the particular completion only shows intended
 soundness. A proof uniform over the interpreting algebras is what
 allows this stronger conclusion. The method is classical and gives
 no fast algorithm for finding the old proof.
+
+## The detector as an algebraic test
+
+[Detector.conservative](../Hstar/Oracle/DetectorSigns.lean) covers
+30 clauses at once. Seven are the recursion rules above. The other
+23 are the existing `Support.localLaws`, `Support.compare`,
+`Support.recursion` and `Support.iteration` bundles. They include
+the negative order comparisons. The extra background in
+[Observed.extra](../Hstar/Oracle/ObserverBackground.lean) consists of
+extensionality and five equations.
+
+Write `D` for the detector, `I` for identity, `TOP` for the greatest
+program, `J` for join as a function, and `V` for Scott closure.
+Composition is written `∘`. The equations, with order expressed by join,
+are
+
+```
+D BOT = BOT
+f x ≤ f BOT ⊔ D x
+D x y = D x
+D I = TOP
+V f x = Y ((J x) ∘ f).
+```
+
+The bound makes `D` the largest strict program. Apply it to the
+strict composite `D ∘ D` to get idempotence. Apply it to
+`f ∘ (J x)` to get `f (x ⊔ y) ≤ f x ⊔ D y`. So `x ⊔ D (f x)` is
+already closed under `f`. [ObserverClosure](../Hstar/Oracle/ObserverClosure.lean)
+deduces all three laws
+
+```
+Y (D ∘ f) = D (Y f)
+V (D ∘ f) = I ⊔ (D ∘ f)
+D ∘ V f = D ⊔ (D ∘ f).
+```
+
+The mask `M f = J (D ∘ f)` reaches `TOP` in three iterations.
+[Observed.cube](../Hstar/Oracle/ObserverMasks.lean) needs no
+two-valued case split. With the additional assertion `D x = TOP`
+iff `x ≠ BOT`, [Detector.all_conservative](../Hstar/Oracle/DetectorSigns.lean)
+also covers the four `Support.signs` clauses. They recognize
+non-strictness and nonzero programs from one and two mask applications
+respectively. This records the hypotheses of the proofs. It does not
+establish independence of the extra assertion from the entire theory.
