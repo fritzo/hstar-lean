@@ -32,6 +32,7 @@ import Hstar.Oracle.AppliedModel
 import Hstar.Oracle.AppliedStageModel
 import Hstar.Oracle.AppliedStages
 import Hstar.Oracle.AppliedTheory
+import Hstar.Oracle.AppliedUniverse
 import Hstar.Oracle.ArrowData
 import Hstar.Oracle.AuditEquations
 import Hstar.Oracle.AuditFeedback
@@ -711,6 +712,7 @@ import Hstar.Oracle.SequentTranslation
 import Hstar.Oracle.SetComparison
 import Hstar.Oracle.SetElements
 import Hstar.Oracle.SetLift
+import Hstar.Oracle.SetLiftClosure
 import Hstar.Oracle.SetPower
 import Hstar.Oracle.SetPowerObject
 import Hstar.Oracle.SetRecursion
@@ -830,6 +832,9 @@ import Hstar.Oracle.UniversalModel
 import Hstar.Oracle.UniversalPack
 import Hstar.Oracle.UniversalRead
 import Hstar.Oracle.UniversalRecursion
+import Hstar.Oracle.UniverseIteration
+import Hstar.Oracle.UniverseSentence
+import Hstar.Oracle.UniverseSource
 import Hstar.Oracle.UpperBoxes
 import Hstar.Oracle.UpperPower
 import Hstar.Oracle.WellFounded
@@ -2309,6 +2314,110 @@ info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Applying.translate' de
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Applying.translate
+
+/-! ## Hstar.Oracle.AppliedUniverse -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.collapse : ∀ {p q : Hstar.Membership.Sentence}
+  (b : Bool) (d : Hstar.Membership.Hierarchy.Derivation q p)
+  (k : Hstar.Membership.Hierarchy.Derivation q (Hstar.Membership.Formula.neg p)) (x y : Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Work.Proves
+    (Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.theory b q)
+    (Hstar.Observation.Completion.Reflection.Work.Claim.eq x y)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.collapse
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.collapse' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.collapse
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.conservative : ∀ (b : Bool)
+  (q : Hstar.Membership.Sentence),
+  Hstar.Observation.Completion.Reflection.Work.Signed.Conservative
+    (Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.theory b q)
+    (Hstar.Observation.Completion.Reflection.FirstOrder.Detector.shortcuts ++
+      Hstar.Observation.Completion.Reflection.Work.Support.signs)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.conservative
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.conservative' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.conservative
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.sound : ∀ {q : Hstar.Membership.Sentence},
+  Hstar.Membership.holds Hstar.Membership.Hierarchy.relation q →
+    ∀ (b : Bool),
+      Hstar.Observation.Completion.Reflection.Work.Certified
+        (Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.theory b q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.sound
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.sound
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.three : ∀ (b : Bool)
+  (p : Hstar.Membership.Sentence),
+  (∀ (a : Hstar.Membership.Hierarchy.Derivation (Hstar.Membership.Hierarchy.tower 3) p),
+      Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.goal b (Hstar.Membership.Hierarchy.tower 3)
+        p) ∧
+    (Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.goal b (Hstar.Membership.Hierarchy.tower 3)
+        p →
+      Hstar.Membership.holds Hstar.Membership.Hierarchy.relation p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.three
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.three' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.three
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.transfer : ∀ {q : Hstar.Membership.Sentence},
+  Hstar.Membership.holds Hstar.Membership.Hierarchy.relation q →
+    ∀ (b : Bool) (p : Hstar.Membership.Sentence),
+      (∀ (a : Hstar.Membership.Hierarchy.Derivation q p),
+          Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.goal b q p) ∧
+        (Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.goal b q p →
+          Hstar.Membership.holds Hstar.Membership.Hierarchy.relation p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.transfer
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.transfer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.transfer
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.translate : ∀ {p q : Hstar.Membership.Sentence}
+  (b : Bool) (d : Hstar.Membership.Hierarchy.Derivation q p),
+  Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.goal b q p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.translate
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.translate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Stronger.translate
 
 /-! ## Hstar.Oracle.ArrowData -/
 
@@ -33791,6 +33900,35 @@ info: 'Hstar.Membership.Hierarchy.transitive' depends on axioms: [propext, Class
 #guard_msgs in
 #print axioms Hstar.Membership.Hierarchy.transitive
 
+/-! ## Hstar.Oracle.SetLiftClosure -/
+
+/--
+info: Hstar.Membership.Hierarchy.image : ∀ (p : ZFSet.{u_1 + 1} → ZFSet.{u_1 + 1} → Prop) (a : ZFSet.{u_1}),
+  (∀ x ∈ Hstar.Membership.Hierarchy.up a,
+      ∀ y ∈ Hstar.Membership.Hierarchy.level, ∀ z ∈ Hstar.Membership.Hierarchy.level, p x y → p x z → y = z) →
+    ∃ b ∈ Hstar.Membership.Hierarchy.level,
+      ∀ (y : ZFSet.{u_1 + 1}),
+        y ∈ b ↔ y ∈ Hstar.Membership.Hierarchy.level ∧ ∃ x ∈ Hstar.Membership.Hierarchy.up a, p x y
+-/
+#guard_msgs in
+#check @Hstar.Membership.Hierarchy.image
+/--
+info: 'Hstar.Membership.Hierarchy.image' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Hierarchy.image
+/--
+info: Hstar.Membership.Hierarchy.power : ∀ (a : ZFSet.{u_1}),
+  Hstar.Membership.Hierarchy.up a.powerset = (Hstar.Membership.Hierarchy.up a).powerset
+-/
+#guard_msgs in
+#check @Hstar.Membership.Hierarchy.power
+/--
+info: 'Hstar.Membership.Hierarchy.power' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Hierarchy.power
+
 /-! ## Hstar.Oracle.SetPower -/
 
 /--
@@ -39396,6 +39534,72 @@ info: 'Hstar.Observation.Completion.DataPrograms.all_unique' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.DataPrograms.all_unique
+
+/-! ## Hstar.Oracle.UniverseIteration -/
+
+/--
+info: @Hstar.Membership.Hierarchy.step : ∀ {p : Hstar.Membership.Sentence},
+  Hstar.Membership.holds Hstar.Membership.Hierarchy.relation p →
+    Hstar.Membership.holds Hstar.Membership.Hierarchy.relation (Hstar.Membership.Hierarchy.above p)
+-/
+#guard_msgs in
+#check @Hstar.Membership.Hierarchy.step
+/--
+info: 'Hstar.Membership.Hierarchy.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Hierarchy.step
+/--
+info: Hstar.Membership.Hierarchy.three_model : Hstar.Membership.holds Hstar.Membership.Hierarchy.relation
+  (Hstar.Membership.Hierarchy.tower 3)
+-/
+#guard_msgs in
+#check @Hstar.Membership.Hierarchy.three_model
+/--
+info: 'Hstar.Membership.Hierarchy.three_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Hierarchy.three_model
+
+/-! ## Hstar.Oracle.UniverseSentence -/
+
+/--
+info: Hstar.Membership.Hierarchy.level_closed : Hstar.Membership.Hierarchy.Closed Hstar.Membership.Hierarchy.relation
+  Hstar.Membership.Hierarchy.level
+-/
+#guard_msgs in
+#check @Hstar.Membership.Hierarchy.level_closed
+/--
+info: 'Hstar.Membership.Hierarchy.level_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Hierarchy.level_closed
+/--
+info: Hstar.Membership.Hierarchy.one_model : Hstar.Membership.holds Hstar.Membership.Hierarchy.relation
+  Hstar.Membership.Hierarchy.one
+-/
+#guard_msgs in
+#check @Hstar.Membership.Hierarchy.one_model
+/--
+info: 'Hstar.Membership.Hierarchy.one_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Hierarchy.one_model
+
+/-! ## Hstar.Oracle.UniverseSource -/
+
+/--
+info: @Hstar.Membership.Hierarchy.Derivation.valid : ∀ {p q : Hstar.Membership.Sentence} {A : Type} {e : A → A → Prop}
+  (d : Hstar.Membership.Hierarchy.Derivation q p),
+  Hstar.Membership.ZFC e → Hstar.Membership.holds e q → Hstar.Membership.holds e p
+-/
+#guard_msgs in
+#check @Hstar.Membership.Hierarchy.Derivation.valid
+/--
+info: 'Hstar.Membership.Hierarchy.Derivation.valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Hierarchy.Derivation.valid
 
 /-! ## Hstar.Oracle.UpperBoxes -/
 

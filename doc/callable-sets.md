@@ -100,3 +100,6 @@ stage program is still shared by every recursion and observer.
 
 The shared staged assertion has 509 distinct application subterms,
 including the whole set theory. This excludes the background laws.
+
+[Adding nested universes](set-universes.md) strengthens the set
+theory while retaining the same stage program and shortcut elimination.

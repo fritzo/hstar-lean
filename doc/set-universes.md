@@ -1,0 +1,73 @@
+# Larger universes with the same programs
+
+One extra membership sentence in the [callable sets](callable-sets.md)
+assertion suffices to transfer proofs from Zermelo–Fraenkel set theory
+with Choice (ZFC) extended by that sentence. The Lean development
+checks examples with one, two and three nested universes. The same
+assertion supports the [34 native shortcuts](conservative-stages.md).
+
+## What counts as a universe?
+
+[Hierarchy.universeAt](../Hstar/Oracle/UniverseSentence.lean) says
+that a set contains an inductive set and is transitive and closed under
+pairs, unions, power sets and partial functional images. Transitivity
+means every member of a member is a member. The power set ranges over
+all subsets in the ambient structure. The graph for an image may be
+any ambient set. We only test single-valuedness for inputs in the given
+domain and outputs in the universe. We use the [row relation](../Hstar/Oracle/RowTheory.lean)
+to read the graph. Ordinary ordered pairs are represented by
+`{x, {x, y}}` for input `x` and output `y`. We require no condition on
+how the graph behaves elsewhere.
+
+[Hierarchy.above](../Hstar/Oracle/UniverseIteration.lean) wraps a
+sentence in a request for a universe in which it holds. All quantifiers
+of the inner sentence are restricted to members of that universe.
+`tower n` repeats the request to depth `n`, starting with existence of
+one universe at depth one. This is a precise closure axiom. We have
+not formalized an equivalence with any formulation using cardinals.
+
+## Where the levels come from
+
+[Hierarchy.up](../Hstar/Oracle/SetLift.lean) recursively copies
+a Mathlib set into the next Lean universe. Its entire range is a
+single transitive set there. It preserves membership in both directions.
+[Hierarchy.full](../Hstar/Oracle/SetLiftClosure.lean) pulls even
+an arbitrary subset of a copied set back to the smaller universe by
+separation. For an external partial function we take the subtype of
+the original input set on which an output exists, choose one preimage
+of each output and take the range. This proves closure under arbitrary
+such images, including all graphs expressible in the sentence.
+
+The theorem `Hierarchy.step` uses one increase in Lean universe level to
+validate one more request. The examples are separate finite constructions.
+There is no theorem here about one model with infinitely many levels.
+The [countable model construction](callable-sets.md) preserves truth of
+membership sentences. Its power sets are internal to that model.
+
+## Proof boundary
+
+[Hierarchy.Derivation q p](../Hstar/Oracle/UniverseSource.lean) is
+a finite natural deduction of sentence `p` from ordinary ZFC instances
+and the additional sentence `q`. In
+[Applying.Stronger](../Hstar/Oracle/AppliedUniverse.lean) the translated
+claim asserts existence of a staged witness satisfying `q` and truth of
+`p` in every callable model satisfying `q`.
+
+* `translate` produces Horn derivability for every source proof.
+  `collapse` turns contradictory source proofs into arbitrary program
+  equalities. Neither needs to assume the extra sentence true in Lean.
+* `sound` and `transfer` use truth of `q` in the specified Mathlib
+  universe. They give intended soundness and truth of any translated
+  consequence in that universe. `three` discharges this hypothesis
+  for three nested universes.
+* `conservative` eliminates the same 34 shortcuts even with further
+  rules present. It uses the induction part of the witness.
+
+The proof transfer is a lower bound on unbounded deduction. It uses
+classical completeness. We have neither a proof compiler for Lean
+nor a bound on the number of intermediate programs in a deduction.
+The [spelling count](../scripts/row_spelling.lean) for just the
+additional shared assertion is 509 distinct applications for staged
+ZFC and 810, 1,128 and 1,494 at depths one, two and three. This counts
+literal shared subterms before applying any equations. The elementary
+program background is excluded.
