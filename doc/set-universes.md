@@ -237,3 +237,35 @@ Each of these is a derivability theorem in the Horn calculus.
 The quantifier over proofs lives in Lean. The conclusion uses ordinary
 relativization of a single formula. We introduce no internal predicate
 for truth or for proofs.
+
+## A power set between two levels
+
+The [level correspondence](../Hstar/Oracle/LevelPower.lean) identifies
+the named unary predicates on a universe with its subsets in the next
+universe. Suppose a universe `U` belongs to a larger universe `V`.
+A named predicate means a restriction of an ambient table to `U`
+whose result is independent of its second argument.
+
+* From predicate to subset, take the partial identity where the
+  table holds and form its image on `U`. The result is a subset of
+  `U`, hence an element of `V`.
+* From subset to predicate, use the corresponding membership row,
+  ignoring one argument. Extensionality and the subset condition
+  make the two constructions inverse.
+
+`Cover.correspondence` is a Lean equivalence of the two types.
+`Cover.inclusion` identifies inclusion with pointwise implication.
+`Cover.joint_denial` sends pointwise joint denial to complement of
+the union relative to `U`. All subsets here are computed in the
+ambient model. No external power set of all completed programs occurs.
+
+There is a precise limit on indexing. Given any named binary table
+`p`, form the set of all `x` in `U` for which `p x x` fails. This
+set belongs to `V` and differs from each row with index in `U` on
+that index. `Cover.no_table` rules out such an enumeration.
+[Applying.Scales.power](../Hstar/Oracle/AppliedPower.lean) gives a
+Horn proof of the diagonal set assertion simultaneously for every
+table and every nested pair in the chosen family. With two levels
+the premise costs 616 distinct applications. Premise and conclusion
+together cost 669, sharing identical subterms. The cost of intermediate
+proofs remains unknown.

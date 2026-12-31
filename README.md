@@ -91,7 +91,9 @@ Beyond the paper, checked Lean 4 results are organized into eight areas
   [signed bridges](doc/working-logic.md) and [checked replays](doc/working-replays.md).
   See the [research goals](doc/ethos.md) for how proof translation and
   theorem discovery fit together.
-- **[Set theory](doc/zfc-transfer.md)** adds a closed assertion that a
+- **[Set theory and induction](doc/program-foundations.md)** use sets
+  that act on arguments. The [original translation](doc/zfc-transfer.md)
+  adds a closed assertion that a
   [finite class theory](doc/class-models.md) has a well-founded model.
   Every proof of Zermelo–Fraenkel set theory with choice in the source
   calculus gives a program deduction. [Indexed callback tables](doc/callback-sets.md)

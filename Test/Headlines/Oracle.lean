@@ -33,6 +33,7 @@ import Hstar.Oracle.AppliedCofinal
 import Hstar.Oracle.AppliedCover
 import Hstar.Oracle.AppliedDiagonal
 import Hstar.Oracle.AppliedModel
+import Hstar.Oracle.AppliedPower
 import Hstar.Oracle.AppliedReflection
 import Hstar.Oracle.AppliedScales
 import Hstar.Oracle.AppliedStageModel
@@ -407,6 +408,7 @@ import Hstar.Oracle.LayerSize
 import Hstar.Oracle.LayerStrength
 import Hstar.Oracle.LayerTerms
 import Hstar.Oracle.Learning
+import Hstar.Oracle.LevelPower
 import Hstar.Oracle.LevelRestriction
 import Hstar.Oracle.LevelSelection
 import Hstar.Oracle.LimitTest
@@ -2556,6 +2558,44 @@ info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Applying.zfc' depends 
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Applying.zfc
+
+/-! ## Hstar.Oracle.AppliedPower -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Scales.diagonal_of : ∀ {A : Type}
+  {e : Hstar.Membership.Relations.Rel A} {c : A → Hstar.Membership.Relations.Rel A},
+  Hstar.Membership.Relations.Basis e (Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Named c) →
+    ∀ (v : Fin 1 → A),
+      Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Rule.trueAt e c v
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Graded.test false) →
+        Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Rule.trueAt e c v
+          Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Scales.diagonal
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Scales.diagonal_of
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Scales.diagonal_of' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Scales.diagonal_of
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Scales.power : ∀ (b : Bool) (n : ℕ),
+  Hstar.Observation.Completion.Reflection.Work.Proves
+    (Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Scales.theory b n)
+    (Hstar.Observation.Completion.Reflection.FirstOrder.Key.query
+      (Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Scales.powerClaim n))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Scales.power
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Scales.power' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Scales.power
 
 /-! ## Hstar.Oracle.AppliedReflection -/
 
@@ -20642,6 +20682,100 @@ info: 'Hstar.QLess.stage_ne_table' depends on axioms: [propext, Classical.choice
 -/
 #guard_msgs in
 #print axioms Hstar.QLess.stage_ne_table
+
+/-! ## Hstar.Oracle.LevelPower -/
+
+/--
+info: @Hstar.Membership.Hierarchy.Cover.correspondence : {α : Type u_1} →
+  {e : Hstar.Membership.Relations.Rel α} →
+    {ok : Hstar.Membership.Relations.Rel α → Prop} →
+      {U V : α} →
+        Hstar.Membership.Hierarchy.Cover e ok V →
+          Hstar.Membership.Relations.SelectionLaws e ok →
+            e U V → Hstar.Membership.Hierarchy.Predicates e ok U ≃ Hstar.Membership.Hierarchy.Subsets e U V
+-/
+#guard_msgs in
+#check @Hstar.Membership.Hierarchy.Cover.correspondence
+/--
+info: 'Hstar.Membership.Hierarchy.Cover.correspondence' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Hierarchy.Cover.correspondence
+/--
+info: @Hstar.Membership.Hierarchy.Cover.escape : ∀ {α : Type u_1} {e : Hstar.Membership.Relations.Rel α}
+  {ok : Hstar.Membership.Relations.Rel α → Prop} {U V : α},
+  Hstar.Membership.Hierarchy.Cover e ok V →
+    Hstar.Membership.Relations.SelectionLaws e ok →
+      e U V →
+        ∀ {p : Hstar.Membership.Relations.Rel α},
+          ok p → ∃ a, e a V ∧ (∀ (x : α), e x a → e x U) ∧ ∀ (x : α), e x U → (e x a ↔ ¬p x x)
+-/
+#guard_msgs in
+#check @Hstar.Membership.Hierarchy.Cover.escape
+/--
+info: 'Hstar.Membership.Hierarchy.Cover.escape' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Hierarchy.Cover.escape
+/--
+info: @Hstar.Membership.Hierarchy.Cover.inclusion : ∀ {α : Type u_1} {e : Hstar.Membership.Relations.Rel α}
+  {ok : Hstar.Membership.Relations.Rel α → Prop} {U V : α} (s : Hstar.Membership.Hierarchy.Cover e ok V)
+  (h : Hstar.Membership.Relations.SelectionLaws e ok) (i : e U V) (p q : Hstar.Membership.Hierarchy.Predicates e ok U),
+  Hstar.Membership.Classes.Sub e ↑((s.correspondence h i) p) ↑((s.correspondence h i) q) ↔
+    ∀ (x : Hstar.Membership.Hierarchy.Part e U), ↑p x → ↑q x
+-/
+#guard_msgs in
+#check @Hstar.Membership.Hierarchy.Cover.inclusion
+/--
+info: 'Hstar.Membership.Hierarchy.Cover.inclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Hierarchy.Cover.inclusion
+/--
+info: @Hstar.Membership.Hierarchy.Cover.joint_denial : ∀ {α : Type u_1} {e : Hstar.Membership.Relations.Rel α}
+  {ok : Hstar.Membership.Relations.Rel α → Prop} {U V : α} (s : Hstar.Membership.Hierarchy.Cover e ok V)
+  (h : Hstar.Membership.Relations.SelectionLaws e ok) (i : e U V) (p q : Hstar.Membership.Hierarchy.Predicates e ok U),
+  ∃ r,
+    (∀ (x : Hstar.Membership.Hierarchy.Part e U), ↑r x ↔ ¬(↑p x ∨ ↑q x)) ∧
+      ∀ (x : α),
+        e x ↑((s.correspondence h i) r) ↔ e x U ∧ ¬(e x ↑((s.correspondence h i) p) ∨ e x ↑((s.correspondence h i) q))
+-/
+#guard_msgs in
+#check @Hstar.Membership.Hierarchy.Cover.joint_denial
+/--
+info: 'Hstar.Membership.Hierarchy.Cover.joint_denial' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Hierarchy.Cover.joint_denial
+/--
+info: @Hstar.Membership.Hierarchy.Cover.no_table : ∀ {α : Type u_1} {e : Hstar.Membership.Relations.Rel α}
+  {ok : Hstar.Membership.Relations.Rel α → Prop} {U V : α},
+  Hstar.Membership.Hierarchy.Cover e ok V →
+    Hstar.Membership.Relations.SelectionLaws e ok →
+      e U V →
+        ∀ {p : Hstar.Membership.Relations.Rel α},
+          ok p → ¬∀ (a : Hstar.Membership.Hierarchy.Subsets e U V), ∃ x, e x U ∧ ∀ (y : α), e y U → (p x y ↔ e y ↑a)
+-/
+#guard_msgs in
+#check @Hstar.Membership.Hierarchy.Cover.no_table
+/--
+info: 'Hstar.Membership.Hierarchy.Cover.no_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Hierarchy.Cover.no_table
+/--
+info: @Hstar.Membership.Hierarchy.Cover.power_iff : ∀ {α : Type u_1} {e : Hstar.Membership.Relations.Rel α}
+  {ok : Hstar.Membership.Relations.Rel α → Prop} {U V : α} (s : Hstar.Membership.Hierarchy.Cover e ok V)
+  (h : Hstar.Membership.Relations.SelectionLaws e ok) (i : e U V) (p : Hstar.Membership.Hierarchy.Predicates e ok U)
+  (x : Hstar.Membership.Hierarchy.Part e U), e ↑x ↑((s.correspondence h i) p) ↔ ↑p x
+-/
+#guard_msgs in
+#check @Hstar.Membership.Hierarchy.Cover.power_iff
+/--
+info: 'Hstar.Membership.Hierarchy.Cover.power_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Hierarchy.Cover.power_iff
 
 /-! ## Hstar.Oracle.LevelRestriction -/
 

@@ -5,6 +5,7 @@ import Hstar.Oracle.StageExport
 import Hstar.Oracle.CompactSelection
 import Hstar.Oracle.AppliedCover
 import Hstar.Oracle.AppliedCofinal
+import Hstar.Oracle.AppliedPower
 
 /-!
 Count applications in the actual ground proof payloads. Each application
@@ -96,3 +97,6 @@ open Hstar.Membership.Hierarchy
 #eval stats [Formal.push Flat.Spell.top (Key.term Applying.Cofinal.premise)]
 #eval stats [Formal.push Flat.Spell.top (Key.term Applying.Cofinal.premise),
   Formal.push Flat.Spell.top (Key.term Applying.Cofinal.properClass)]
+
+#eval stats [Formal.push Flat.Spell.top (Key.term (Applying.Scales.premise 1)),
+  Formal.push Flat.Spell.top (Key.term (Applying.Scales.powerClaim 1))]
