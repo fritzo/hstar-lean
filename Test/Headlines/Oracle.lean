@@ -26,6 +26,8 @@ import Hstar.Oracle.AnnihilatorPrinciple
 import Hstar.Oracle.AnnihilatorReplay
 import Hstar.Oracle.AnnihilatorTarget
 import Hstar.Oracle.AnnihilatorTruth
+import Hstar.Oracle.AppliedModel
+import Hstar.Oracle.AppliedTheory
 import Hstar.Oracle.ArrowData
 import Hstar.Oracle.AuditEquations
 import Hstar.Oracle.AuditFeedback
@@ -71,6 +73,7 @@ import Hstar.Oracle.BoundPairs
 import Hstar.Oracle.BoundUniversal
 import Hstar.Oracle.BoundUniversalGround
 import Hstar.Oracle.Boundedness
+import Hstar.Oracle.CallableData
 import Hstar.Oracle.Callback
 import Hstar.Oracle.CallbackModel
 import Hstar.Oracle.CallbackRows
@@ -2067,6 +2070,100 @@ info: 'Hstar.Observation.Completion.Reflection.Flat.Annihilator.source_iff' depe
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Flat.Annihilator.source_iff
+
+/-! ## Hstar.Oracle.AppliedModel -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Applying.intended : ∃ z,
+  Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Witness
+      Hstar.Observation.Completion.Reflection.FirstOrder.concrete z ∧
+    Hstar.Observation.Completion.Reflection.FirstOrder.Applying.Addresses z ∧
+      ∀ (p : Hstar.Membership.Sentence),
+        Hstar.Membership.holds
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Applying.edge
+              Hstar.Observation.Completion.Reflection.FirstOrder.concrete z)
+            p ↔
+          Hstar.Membership.holds (Hstar.Membership.Classes.belongs Hstar.Membership.Classes.Domain.mem) p
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Applying.intended
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Applying.intended' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Applying.intended
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Applying.sound : ∀ (b : Bool),
+  Hstar.Observation.Completion.Reflection.Work.Certified
+    (Hstar.Observation.Completion.Reflection.FirstOrder.Applying.theory b)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Applying.sound
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Applying.sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Applying.sound
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Applying.zfc : ∀ (b : Bool) (p : Hstar.Membership.Sentence),
+  have goal :=
+    Hstar.Observation.Completion.Reflection.Work.Proves
+      (Hstar.Observation.Completion.Reflection.FirstOrder.Applying.theory b)
+      (Hstar.Observation.Completion.Reflection.FirstOrder.Key.query
+        (Hstar.Observation.Completion.Reflection.FirstOrder.Applying.conclusion p));
+  (∀ (a : Hstar.Membership.ZFC.Derivation p), goal) ∧
+    (goal → Hstar.Membership.holds (Hstar.Membership.Classes.belongs Hstar.Membership.Classes.Domain.mem) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Applying.zfc
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Applying.zfc' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Applying.zfc
+
+/-! ## Hstar.Oracle.AppliedTheory -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Applying.collapse : ∀ {p : Hstar.Membership.Sentence} (b : Bool)
+  (d : Hstar.Membership.ZFC.Derivation p) (k : Hstar.Membership.ZFC.Derivation (Hstar.Membership.Formula.neg p))
+  (x y : Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Work.Proves
+    (Hstar.Observation.Completion.Reflection.FirstOrder.Applying.theory b)
+    (Hstar.Observation.Completion.Reflection.Work.Claim.eq x y)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Applying.collapse
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Applying.collapse' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Applying.collapse
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Applying.translate : ∀ {p : Hstar.Membership.Sentence} (b : Bool)
+  (d : Hstar.Membership.ZFC.Derivation p),
+  Hstar.Observation.Completion.Reflection.Work.Proves
+    (Hstar.Observation.Completion.Reflection.FirstOrder.Applying.theory b)
+    (Hstar.Observation.Completion.Reflection.FirstOrder.Key.query
+      (Hstar.Observation.Completion.Reflection.FirstOrder.Applying.conclusion p))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Applying.translate
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Applying.translate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Applying.translate
 
 /-! ## Hstar.Oracle.ArrowData -/
 
@@ -4320,6 +4417,33 @@ info: 'Hstar.QLess.bounded_rows' depends on axioms: [propext, Classical.choice, 
 -/
 #guard_msgs in
 #print axioms Hstar.QLess.bounded_rows
+
+/-! ## Hstar.Oracle.CallableData -/
+
+/--
+info: @Hstar.Observation.Completion.Callable.realize : ∀ {α : Type} (A : Hstar.Observation.Completion.DataPrograms α)
+  (r : α → α → α → Hstar.Observation.Completion),
+  ∃ B, ∀ (i x y : α), ((B.point i).app (B.point x)).app (B.point y) = r i x y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Callable.realize
+/--
+info: 'Hstar.Observation.Completion.Callable.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Callable.realize
+/--
+info: @Hstar.Observation.Completion.Callable.zeros : ∀ {α : Type} (A : Hstar.Observation.Completion.DataPrograms α)
+  (r : α → Hstar.Membership.Relations.Rel α),
+  ∃ B, ∀ (i x y : α), ((B.point i).app (B.point x)).app (B.point y) = Hstar.Observation.Completion.embed ⊥ ↔ r i x y
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Callable.zeros
+/--
+info: 'Hstar.Observation.Completion.Callable.zeros' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Callable.zeros
 
 /-! ## Hstar.Oracle.Callback -/
 
