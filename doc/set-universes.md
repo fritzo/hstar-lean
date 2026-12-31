@@ -145,3 +145,34 @@ counts at depths one, two, three, four and eight are now 652, 687,
 698, 706 and 782. `Local.transfer` translates proofs using the
 original nested requests through any supported depth. `Local.eight`
 checks intended soundness at depth eight.
+
+## Put the levels into the existing operations
+
+The shortest presentation so far uses one family of transitive sets
+and one inductive set belonging to every level. The original
+selection and mixing operations work at all levels simultaneously.
+Call a set small at a level when it belongs to that level.
+
+* Mixing a small family gives a small result. In fact the result
+  is small at **exactly** the same levels as the family, by
+  [Scales.mix_iff](../Hstar/Oracle/LevelSelection.lean).
+* On a small input set, a selector's image is small if every output
+  in that image is small. The converse follows from transitivity.
+
+To recover collection, restrict a table to outputs in the level.
+The image of the resulting selector is then a small set meeting
+every required row. In the other direction, any ambient selector
+works. A small bound on a single-valued image contains the image,
+which is small by closure under subsets. For the shared inductive set,
+[common_small](../Hstar/Oracle/CommonInfinity.lean) takes the intersection
+of all inductive sets by separation inside one of them.
+
+[Applying.Scales](../Hstar/Oracle/AppliedScales.lean) takes the
+number of **edges** between levels. Thus `theory b 7` asks for eight
+universes. The counts for one, two, three, four and eight levels
+are 612, 616, 624, 637 and 714. The original staged theory costs
+509. The difference at three levels is 115 distinct applications.
+`interchangeable` preserves all deductions from the shared chain
+presentation in either direction, `transfer` handles the nested
+requests, `conservative` still eliminates the shortcuts and `eight`
+certifies the eight-level instance.

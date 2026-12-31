@@ -4,6 +4,7 @@ import Hstar.Oracle.IndexedTransfer
 import Hstar.Oracle.StageExport
 import Hstar.Oracle.CompactSelection
 import Hstar.Oracle.AppliedCover
+import Hstar.Oracle.AppliedScales
 
 /-!
 Count applications in the actual ground proof payloads. Each application
@@ -83,3 +84,10 @@ open Hstar.Membership.Hierarchy
 #eval stats [Formal.push Flat.Spell.top (Key.term (Applying.Local.premise 3))]
 #eval stats [Formal.push Flat.Spell.top (Key.term (Applying.Local.premise 4))]
 #eval stats [Formal.push Flat.Spell.top (Key.term (Applying.Local.premise 8))]
+
+-- Scales.premise takes the number of edges between levels.
+#eval stats [Formal.push Flat.Spell.top (Key.term (Applying.Scales.premise 0))]
+#eval stats [Formal.push Flat.Spell.top (Key.term (Applying.Scales.premise 1))]
+#eval stats [Formal.push Flat.Spell.top (Key.term (Applying.Scales.premise 2))]
+#eval stats [Formal.push Flat.Spell.top (Key.term (Applying.Scales.premise 3))]
+#eval stats [Formal.push Flat.Spell.top (Key.term (Applying.Scales.premise 7))]
