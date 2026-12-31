@@ -188,8 +188,12 @@ import Hstar.Oracle.DataTerms
 import Hstar.Oracle.Deferred
 import Hstar.Oracle.DenseSections
 import Hstar.Oracle.DependentBinding
+import Hstar.Oracle.DependentConversion
+import Hstar.Oracle.DependentExamples
+import Hstar.Oracle.DependentExport
 import Hstar.Oracle.DependentFields
 import Hstar.Oracle.DependentFunctionLimit
+import Hstar.Oracle.DependentTransfer
 import Hstar.Oracle.DependentTruth
 import Hstar.Oracle.DetectorSigns
 import Hstar.Oracle.DiagonalBoundary
@@ -9857,6 +9861,178 @@ info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Ty.sigma_iff' depends 
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Ty.sigma_iff
 
+/-! ## Hstar.Oracle.DependentConversion -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.pi_pull : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Base b s →
+    ∀ (g a c : Hstar.Observation.Completion.Reflection.FirstOrder.Ty) (v : Hstar.Term),
+      Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Equivalent s g
+        (Hstar.Observation.Completion.Reflection.FirstOrder.Family.reindex
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Family.pi a c) v)
+        (Hstar.Observation.Completion.Reflection.FirstOrder.Family.pi
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Family.reindex a v)
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Family.reindex c
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.under v)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.pi_pull
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.pi_pull' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.pi_pull
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.sigma_pull : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Base b s →
+    ∀ (g a c : Hstar.Observation.Completion.Reflection.FirstOrder.Ty) (v : Hstar.Term),
+      Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Equivalent s g
+        (Hstar.Observation.Completion.Reflection.FirstOrder.Family.reindex
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Family.sigma a c) v)
+        (Hstar.Observation.Completion.Reflection.FirstOrder.Family.sigma
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Family.reindex a v)
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Family.reindex c
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.under v)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.sigma_pull
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.sigma_pull' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.sigma_pull
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.translates : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Base b s →
+    ∀ (j : Hstar.DependentSyntax.Judgment),
+      Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Read s j ↔
+        Hstar.Observation.Completion.Reflection.Work.Proves s
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.target j)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.translates
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.translates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.translates
+
+/-! ## Hstar.Oracle.DependentExamples -/
+
+/--
+info: Hstar.DependentSyntax.identity : Hstar.DependentSyntax.Derives
+  (Hstar.DependentSyntax.typed [] Hstar.DependentSyntax.poly Hstar.DependentSyntax.polyId)
+-/
+#guard_msgs in
+#check @Hstar.DependentSyntax.identity
+/--
+info: 'Hstar.DependentSyntax.identity' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.DependentSyntax.identity
+/--
+info: Hstar.DependentSyntax.packaging : Hstar.DependentSyntax.Derives
+  (Hstar.DependentSyntax.typed [] Hstar.DependentSyntax.package
+    (Hstar.DependentSyntax.Expr.universeCode.pair Hstar.DependentSyntax.Expr.universeCode))
+-/
+#guard_msgs in
+#check @Hstar.DependentSyntax.packaging
+/--
+info: 'Hstar.DependentSyntax.packaging' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.DependentSyntax.packaging
+/--
+info: Hstar.DependentSyntax.polyType : Hstar.DependentSyntax.Derives
+  (Hstar.DependentSyntax.Judgment.forms [] Hstar.DependentSyntax.poly)
+-/
+#guard_msgs in
+#check @Hstar.DependentSyntax.polyType
+/--
+info: 'Hstar.DependentSyntax.polyType' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.DependentSyntax.polyType
+/--
+info: Hstar.DependentSyntax.reflexive : ∀ (g : Hstar.DependentSyntax.Telescope) (a : Hstar.DependentSyntax.SortExpr),
+  Hstar.DependentSyntax.Derives (Hstar.DependentSyntax.Judgment.forms g a) →
+    Hstar.DependentSyntax.Derives
+      (Hstar.DependentSyntax.Judgment.proves g
+        (Hstar.DependentSyntax.Proposition.all a
+          (Hstar.DependentSyntax.Proposition.equal (a.sub Hstar.DependentSyntax.Expr.drop)
+            Hstar.DependentSyntax.Expr.newest Hstar.DependentSyntax.Expr.newest)))
+-/
+#guard_msgs in
+#check @Hstar.DependentSyntax.reflexive
+/--
+info: 'Hstar.DependentSyntax.reflexive' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Hstar.DependentSyntax.reflexive
+
+/-! ## Hstar.Oracle.DependentExport -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.identity_upper : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Base b s →
+    Hstar.Observation.Completion.Reflection.Work.Proves s
+      (Hstar.Observation.Completion.Reflection.Work.Claim.le
+        (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.closed Hstar.DependentSyntax.polyId)
+        Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.maximum)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.identity_upper
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.identity_upper' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.identity_upper
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Translation.nontrivial : ∀ (v : Hstar.DependentSyntax.Expr),
+  ¬Hstar.DependentSyntax.Derives
+      (Hstar.DependentSyntax.typed [] (Hstar.DependentSyntax.codes.pi Hstar.DependentSyntax.fiber) v)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.nontrivial
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.nontrivial' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.nontrivial
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.upper : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool} {v : Hstar.DependentSyntax.Expr},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Base b s →
+    Hstar.DependentSyntax.Derives (Hstar.DependentSyntax.typed [] Hstar.DependentSyntax.poly v) →
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+        (Hstar.Observation.Completion.Reflection.Work.Claim.le
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.closed v)
+          Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.maximum)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.upper
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.upper' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.upper
+
 /-! ## Hstar.Oracle.DependentFields -/
 
 /--
@@ -10060,6 +10236,58 @@ info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Ty.UnitExample.functio
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Ty.UnitExample.functions
+
+/-! ## Hstar.Oracle.DependentTransfer -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.read : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool} {q : Hstar.DependentSyntax.Judgment},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Base b s →
+    Hstar.DependentSyntax.Derives q → Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Read s q
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.read
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.read' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.read
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.theorem_of_derivation : ∀
+  {q : Hstar.DependentSyntax.Judgment} (b : Bool),
+  Hstar.DependentSyntax.Derives q →
+    Hstar.Observation.Completion.Reflection.Work.Proves
+      (Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.theory b)
+      (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.target q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.theorem_of_derivation
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.theorem_of_derivation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.theorem_of_derivation
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.transfer : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool} {q : Hstar.DependentSyntax.Judgment},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Base b s →
+    Hstar.DependentSyntax.Derives q →
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+        (Hstar.Observation.Completion.Reflection.FirstOrder.Translation.target q)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Translation.transfer
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Translation.transfer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Translation.transfer
 
 /-! ## Hstar.Oracle.DependentTruth -/
 
