@@ -253,8 +253,11 @@ import Hstar.Oracle.FamilyLowering
 import Hstar.Oracle.FamilyObserver
 import Hstar.Oracle.FamilyObserverPi
 import Hstar.Oracle.FamilyObserverSyntax
+import Hstar.Oracle.FamilyPolyCode
+import Hstar.Oracle.FamilyPolyEquality
 import Hstar.Oracle.FamilyPolyLimit
 import Hstar.Oracle.FamilyPolyMaximum
+import Hstar.Oracle.FamilyPolyNormal
 import Hstar.Oracle.FamilyPolyOrder
 import Hstar.Oracle.FamilyPolymorphism
 import Hstar.Oracle.FamilyProduct
@@ -735,6 +738,7 @@ import Hstar.Oracle.ResidualStage
 import Hstar.Oracle.RestrictedDomain
 import Hstar.Oracle.RestrictedRecursion
 import Hstar.Oracle.RestrictionBasis
+import Hstar.Oracle.RestrictionCap
 import Hstar.Oracle.RestrictionEquations
 import Hstar.Oracle.RestrictionLaw
 import Hstar.Oracle.RestrictionOperations
@@ -854,6 +858,8 @@ import Hstar.Oracle.SingleSeed
 import Hstar.Oracle.SingletonArguments
 import Hstar.Oracle.SingletonBinder
 import Hstar.Oracle.SingletonLimit
+import Hstar.Oracle.SingletonMaximum
+import Hstar.Oracle.SingletonUniverse
 import Hstar.Oracle.Sketch
 import Hstar.Oracle.SmallAction
 import Hstar.Oracle.SmallImages
@@ -13436,6 +13442,111 @@ info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.TypeEx
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.TypeExpr.replay
 
+/-! ## Hstar.Oracle.FamilyPolyCode -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.explicit : Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.Describes
+  Hstar.Observation.Completion.Reflection.FirstOrder.concrete
+  (Hstar.Observation.Completion.DataTerms.value
+    Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.representative)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.explicit
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.explicit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.explicit
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.proof : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Base b s →
+    Hstar.Observation.Completion.Reflection.Work.Proves s
+      (Hstar.Observation.Completion.Reflection.FirstOrder.claim
+        Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.smallEndos)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.proof
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.proof' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.proof
+
+/-! ## Hstar.Oracle.FamilyPolyEquality -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.identity_replay : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Base b s →
+    Hstar.Observation.Completion.Reflection.Work.Proves s
+      (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+        (Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.normal.app
+          Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.maximum)
+        (Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.normal.app
+          (Hstar.Term.k.app Hstar.Term.identity)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.identity_replay
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.identity_replay' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.identity_replay
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.lower : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool} {t v : Hstar.Term},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Base b s →
+    Hstar.Observation.Completion.Reflection.FirstOrder.Family.Typed s
+        Hstar.Observation.Completion.Reflection.FirstOrder.Ty.any
+        Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.poly (Hstar.Term.k.app t) →
+      (Hstar.Observation.Completion.Reflection.FirstOrder.Family.Related s
+          Hstar.Observation.Completion.Reflection.FirstOrder.Ty.any
+          Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.poly (Hstar.Term.k.app t)
+          (Hstar.Term.k.app v) ↔
+        Hstar.Observation.Completion.Reflection.Work.Proves s
+          (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.normal.app t)
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.normal.app v)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.lower
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.lower' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.lower
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.unique : ∀ {A : Type}
+  {o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Base b s →
+    Hstar.Observation.Completion.Reflection.FirstOrder.Interprets o s →
+      ∀ {r f : A},
+        Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.Describes o r →
+          Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Endo o f →
+            ∃! g,
+              Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.At o r g ∧
+                Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.EqualOn o g f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.unique
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.unique' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.unique
+
 /-! ## Hstar.Oracle.FamilyPolyLimit -/
 
 /--
@@ -13557,6 +13668,52 @@ info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.maximu
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.maximum_iff
+
+/-! ## Hstar.Oracle.FamilyPolyNormal -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.characterize : ∀ {A : Type}
+  {o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Base b s →
+    Hstar.Observation.Completion.Reflection.FirstOrder.Interprets o s →
+      ∀ {f : A},
+        Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Endo o f ∧
+            o.post Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.normal f = f ↔
+          Hstar.Observation.Completion.Reflection.FirstOrder.Below o f
+              (o.const Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.maximum) ∧
+            Hstar.Observation.Completion.Reflection.FirstOrder.Below o
+              (o.post Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.tighten f) f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.characterize
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.characterize' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.characterize
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.exact : ∀ {A : Type}
+  {o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Base b s →
+    Hstar.Observation.Completion.Reflection.FirstOrder.Interprets o s →
+      ∀ {f h : A},
+        o.post Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.normal f =
+            o.post Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.normal h ↔
+          Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.EqualOn o f h
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.exact
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.exact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Family.Observer.Normal.exact
 
 /-! ## Hstar.Oracle.FamilyPolyOrder -/
 
@@ -36137,6 +36294,32 @@ info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Four.law' 
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Four.law
 
+/-! ## Hstar.Oracle.RestrictionCap -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Base.exists_cap : ∀ {A : Type}
+  {o : Hstar.Observation.Completion.Reflection.FirstOrder.Ops A}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Base b s →
+    Hstar.Observation.Completion.Reflection.FirstOrder.Interprets o s →
+      ∀ (v h : A),
+        ∃ r,
+          o.post Hstar.Observation.Completion.Dependent.Domain.Spell.classifier r = r ∧
+            ∀ (x : A),
+              Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.At o r x ↔
+                Hstar.Observation.Completion.Reflection.FirstOrder.Below o x v ∧
+                  Hstar.Observation.Completion.Reflection.FirstOrder.Below o (o.ap h x) x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Base.exists_cap
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Base.exists_cap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.Base.exists_cap
+
 /-! ## Hstar.Oracle.RestrictionEquations -/
 
 /--
@@ -41512,6 +41695,102 @@ info: 'Hstar.Observation.Completion.Dependent.Domain.no_reverse_eval' depends on
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Dependent.Domain.no_reverse_eval
+
+/-! ## Hstar.Oracle.SingletonMaximum -/
+
+/--
+info: Hstar.Observation.Completion.Dependent.Domain.Spell.maximum_name : Hstar.Observation.Completion.Dependent.Sparse.Names
+  ((((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+            (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))).app
+        (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))).comp
+    Hstar.Observation.Completion.Dependent.Domain.U)
+  (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Dependent.Domain.Spell.maximumName)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Domain.Spell.maximum_name
+/--
+info: 'Hstar.Observation.Completion.Dependent.Domain.Spell.maximum_name' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Domain.Spell.maximum_name
+/--
+info: @Hstar.Observation.Completion.Dependent.Domain.maximum_iff : ∀ {f : Hstar.Observation.Completion},
+  f ≤
+      (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+                (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))).app
+            (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))).comp
+        Hstar.Observation.Completion.Dependent.Domain.U ↔
+    ∀ (x : Hstar.Observation.Completion), (f.app (Hstar.Observation.Completion.Dependent.Domain.single x)).app x ≤ x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Domain.maximum_iff
+/--
+info: 'Hstar.Observation.Completion.Dependent.Domain.maximum_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Domain.maximum_iff
+/--
+info: @Hstar.Observation.Completion.Dependent.Domain.universe_iff : ∀ {f : Hstar.Observation.Completion},
+  f ≤ Hstar.Observation.Completion.Dependent.Domain.U ↔
+    ∀ (x : Hstar.Observation.Completion),
+      f.app (Hstar.Observation.Completion.Dependent.Domain.single x) ≤
+        Hstar.Observation.Completion.Dependent.Domain.single x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Domain.universe_iff
+/--
+info: 'Hstar.Observation.Completion.Dependent.Domain.universe_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Domain.universe_iff
+
+/-! ## Hstar.Oracle.SingletonUniverse -/
+
+/--
+info: Hstar.Observation.Completion.Dependent.Domain.Spell.universe_name : Hstar.Observation.Completion.Dependent.Sparse.Names
+  Hstar.Observation.Completion.Dependent.Domain.U
+  (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.Dependent.Domain.Spell.universeName)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Domain.Spell.universe_name
+/--
+info: 'Hstar.Observation.Completion.Dependent.Domain.Spell.universe_name' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Domain.Spell.universe_name
+/--
+info: @Hstar.Observation.Completion.Dependent.Domain.factor : ∀ {f : Hstar.Observation.Completion},
+  f ≤ Hstar.Observation.Completion.Dependent.Domain.U ↔
+    ((((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+                      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))).app
+                  (Hstar.Observation.Completion.embed ⊥)).comp
+              Hstar.Observation.Completion.Dependent.Domain.U).comp
+          f ≤
+        (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+                  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))).app
+              (Hstar.Observation.Completion.embed ⊥)).comp
+          Hstar.Observation.Completion.Dependent.Domain.U ∧
+      ((((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+                      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))).app
+                  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))).comp
+              Hstar.Observation.Completion.Dependent.Domain.U).comp
+          f ≤
+        (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+                  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))).app
+              (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))).comp
+          Hstar.Observation.Completion.Dependent.Domain.U
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Domain.factor
+/--
+info: 'Hstar.Observation.Completion.Dependent.Domain.factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Domain.factor
 
 /-! ## Hstar.Oracle.Sketch -/
 
