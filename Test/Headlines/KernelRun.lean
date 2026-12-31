@@ -3,9 +3,11 @@ module
 import Hstar.KernelRun.Accelerate
 import Hstar.KernelRun.Atoms
 import Hstar.KernelRun.Compiler
+import Hstar.KernelRun.Erasure
 import Hstar.KernelRun.Index
 import Hstar.KernelRun.Laws
 import Hstar.KernelRun.Machine
+import Hstar.KernelRun.Monotonicity
 import Hstar.KernelRun.Reflection
 import Hstar.KernelRun.Tape
 import Hstar.KernelRun.Uniform
@@ -393,6 +395,109 @@ info: 'Hstar.KernelRun.Reg.atInput_spec' depends on axioms: [propext]
 #guard_msgs in
 #print axioms Hstar.KernelRun.Reg.atInput_spec
 
+/-! ## Hstar.KernelRun.Erasure -/
+
+/--
+info: Hstar.KernelRun.Native.Collision.distinct : Hstar.Observation.Completion.Reflection.Work.Proves
+    Hstar.KernelQuote.Head.rules
+    (Hstar.Observation.Completion.Reflection.Work.Claim.eq (Hstar.Term.identity.app Hstar.Term.top) Hstar.Term.top) ∧
+  ¬Hstar.KernelRun.Native.Interchangeable Hstar.KernelQuote.Head.rules
+      [Hstar.KernelRun.Native.Collision.test (Hstar.Term.identity.app Hstar.Term.top)]
+      [Hstar.KernelRun.Native.Collision.test Hstar.Term.top]
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Native.Collision.distinct
+/--
+info: 'Hstar.KernelRun.Native.Collision.distinct' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Native.Collision.distinct
+/--
+info: Hstar.KernelRun.Native.Collision.sound : ∀ (x : Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Work.Certified
+    (Hstar.KernelQuote.Head.rules ++ [Hstar.KernelRun.Native.Collision.test x])
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Native.Collision.sound
+/--
+info: 'Hstar.KernelRun.Native.Collision.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Native.Collision.sound
+/--
+info: Hstar.KernelRun.Native.Law.compact_iff : ∀ (c d : Hstar.KernelRun.Native.Law),
+  c.compact = d.compact ↔ c.family = d.family
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Native.Law.compact_iff
+/--
+info: 'Hstar.KernelRun.Native.Law.compact_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Native.Law.compact_iff
+/--
+info: @Hstar.KernelRun.Native.Rewrite.safe_iff : ∀ {f : Hstar.Term → Hstar.Term}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {c : Hstar.Observation.Completion.Reflection.Work.Family},
+  (∀ (x : Hstar.Term),
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+        (Hstar.Observation.Completion.Reflection.Work.Claim.eq x (f x))) →
+    (Hstar.KernelRun.Native.Rewrite.Safe s c f ↔
+      Hstar.KernelRun.Native.Interchangeable s [c] [Hstar.KernelRun.Native.Rewrite.rule f c])
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Native.Rewrite.safe_iff
+/--
+info: 'Hstar.KernelRun.Native.Rewrite.safe_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Native.Rewrite.safe_iff
+/--
+info: @Hstar.KernelRun.Native.admit_series : ∀
+  {prove : List Hstar.KernelRun.Native.Law → Hstar.KernelRun.Native.Law → List Hstar.QuotedTree}
+  {l cs : List Hstar.KernelRun.Native.Law},
+  Hstar.KernelRun.Native.validateSeries prove l cs = true →
+    Hstar.Observation.Completion.Reflection.Work.Signed.Conservative (Hstar.KernelRun.Native.base l)
+      (Hstar.KernelRun.Native.base cs)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Native.admit_series
+/--
+info: 'Hstar.KernelRun.Native.admit_series' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Native.admit_series
+/--
+info: Hstar.KernelRun.Native.interchangeable_iff : ∀ (s a b : Hstar.Observation.Completion.Reflection.Work.Bundle),
+  Hstar.KernelRun.Native.Interchangeable s a b ↔
+    Hstar.Observation.Completion.Reflection.Work.Signed.Eliminates (s ++ a) b ∧
+      Hstar.Observation.Completion.Reflection.Work.Signed.Eliminates (s ++ b) a
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Native.interchangeable_iff
+/--
+info: 'Hstar.KernelRun.Native.interchangeable_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Native.interchangeable_iff
+/--
+info: Hstar.KernelRun.Native.probes_iff : ∀ (s a b : List Hstar.KernelRun.Native.Law),
+  Hstar.KernelRun.Native.Interchangeable (Hstar.KernelRun.Native.base s) (Hstar.KernelRun.Native.base a)
+      (Hstar.KernelRun.Native.base b) ↔
+    ∀ (xs : List Hstar.Observation.Completion.Reflection.Work.Claim)
+      (p : Hstar.Observation.Completion.Reflection.Work.Claim),
+      Hstar.Observation.Completion.Reflection.Work.Proves Hstar.KernelQuote.Head.rules
+          (Hstar.KernelRun.Native.probe s a xs p) ↔
+        Hstar.Observation.Completion.Reflection.Work.Proves Hstar.KernelQuote.Head.rules
+          (Hstar.KernelRun.Native.probe s b xs p)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Native.probes_iff
+/--
+info: 'Hstar.KernelRun.Native.probes_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Native.probes_iff
+
 /-! ## Hstar.KernelRun.Index -/
 
 /--
@@ -610,6 +715,44 @@ info: 'Hstar.KernelRun.Reg.reads' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Hstar.KernelRun.Reg.reads
+
+/-! ## Hstar.KernelRun.Monotonicity -/
+
+/--
+info: Hstar.KernelRun.Native.Argument.certified : Hstar.Observation.Completion.Reflection.Work.Certified
+  (Hstar.KernelRun.Native.base Hstar.KernelRun.Native.Argument.ordered)
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Native.Argument.certified
+/--
+info: 'Hstar.KernelRun.Native.Argument.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Native.Argument.certified
+/--
+info: Hstar.KernelRun.Native.Argument.changes : ¬Hstar.Observation.Completion.Reflection.Work.Signed.Conservative
+    Hstar.KernelQuote.Head.rules [Hstar.KernelRun.Native.Argument.monotone.family]
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Native.Argument.changes
+/--
+info: 'Hstar.KernelRun.Native.Argument.changes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Native.Argument.changes
+/--
+info: @Hstar.KernelRun.Native.Argument.conservative : ∀ {n : ℕ} (e : Hstar.Expr (Fin n)),
+  Hstar.Observation.Completion.Reflection.Work.Signed.Conservative
+    (Hstar.KernelRun.Native.base Hstar.KernelRun.Native.Argument.ordered)
+    [(Hstar.KernelRun.Native.Argument.simultaneous e).family]
+-/
+#guard_msgs in
+#check @Hstar.KernelRun.Native.Argument.conservative
+/--
+info: 'Hstar.KernelRun.Native.Argument.conservative' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelRun.Native.Argument.conservative
 
 /-! ## Hstar.KernelRun.Reflection -/
 
