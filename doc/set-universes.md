@@ -3,8 +3,9 @@
 One extra membership sentence in the [callable sets](callable-sets.md)
 assertion suffices to transfer proofs from Zermelo–Fraenkel set theory
 with Choice (ZFC) extended by that sentence. The Lean development
-checks examples with one, two and three nested universes. The same
-assertion supports the [34 native shortcuts](conservative-stages.md).
+certifies examples through eight levels. A fixed stronger version
+covers every finite depth under an explicit model hypothesis. Both
+versions support the [34 native shortcuts](conservative-stages.md).
 
 ## What counts as a universe?
 
@@ -207,3 +208,32 @@ the cofinality sentence in an ambient Mathlib universe as an explicit
 hypothesis. The eight-level result does not supply it. Recovering every
 finite depth from one assertion is different from establishing that
 assertion in the intended model.
+
+## What the smaller universe can prove
+
+Each level is a model of ZFC, including every instance of Separation
+and Replacement. [Hierarchy.inner_laws](../Hstar/Oracle/LevelRestriction.lean)
+proves more. Restrict the ambient tables to inputs and outputs in the
+level. This stock again supports selection and mixing. For selection,
+restrict possible outputs **before** choosing, then use the small-image
+property. Restricting an arbitrary choice after the fact could lose
+all outputs of a nonempty row. The names of the restricted tables
+can live outside the smaller level.
+
+[UniverseReflection](../Hstar/Oracle/UniverseReflection.lean) and
+[AppliedReflection](../Hstar/Oracle/AppliedReflection.lean) give
+three versions of proof reflection. Given a particular proof of a
+sentence, the translated conclusion says the following.
+
+* `Applying.reflect_proof` says every level satisfying the added
+  hypothesis satisfies the conclusion. This needs no request for a
+  level to exist.
+* `Applying.Scales.reflect_proof` uses one more level than the source
+  proof requires. It asserts that some level satisfies the conclusion.
+* `Applying.Cofinal.reflect_proof` says that for **any** given set,
+  such a level can be found containing that set.
+
+Each of these is a derivability theorem in the Horn calculus.
+The quantifier over proofs lives in Lean. The conclusion uses ordinary
+relativization of a single formula. We introduce no internal predicate
+for truth or for proofs.
