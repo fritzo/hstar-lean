@@ -12,6 +12,12 @@ specific operations. Seven ordinary equations prove map composition,
 length preservation and mirror involution. A finite recursor supports
 Lean list elimination with a motive depending on the whole list.
 
+[Trace observers](trace-observers.md) compare two transition systems
+after every shared finite input. They make induction on the reachable
+states an ordinary program equation. For [intersections](search-boundary.md)
+one may need to retain an explicit universal guard, even for two
+retractions admitting such equations separately.
+
 ## Start with the two-letter example
 
 Two short programs suffice for every binary word. Write application by
