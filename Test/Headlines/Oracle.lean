@@ -81,6 +81,7 @@ import Hstar.Oracle.BoardTight
 import Hstar.Oracle.BoardTwenty
 import Hstar.Oracle.BoardZeros
 import Hstar.Oracle.BohmSeparation
+import Hstar.Oracle.BoundLimit
 import Hstar.Oracle.BoundPairs
 import Hstar.Oracle.BoundUniversal
 import Hstar.Oracle.BoundUniversalGround
@@ -769,6 +770,7 @@ import Hstar.Oracle.StageModel
 import Hstar.Oracle.StageObservation
 import Hstar.Oracle.StageTheory
 import Hstar.Oracle.StreamAnalytic
+import Hstar.Oracle.StreamArrow
 import Hstar.Oracle.StreamComparison
 import Hstar.Oracle.StreamMaps
 import Hstar.Oracle.StreamNames
@@ -818,6 +820,8 @@ import Hstar.Oracle.TwinSequents
 import Hstar.Oracle.TwinTruth
 import Hstar.Oracle.TwinValidity
 import Hstar.Oracle.TwinWitness
+import Hstar.Oracle.TypeBound
+import Hstar.Oracle.TypeSource
 import Hstar.Oracle.TypedRules
 import Hstar.Oracle.UnaryClosure
 import Hstar.Oracle.UnaryGrid
@@ -4952,6 +4956,42 @@ info: 'Hstar.Oracle.BohmSeparation.projLeTest_spec' depends on axioms: [propext,
 -/
 #guard_msgs in
 #print axioms Hstar.Oracle.BohmSeparation.projLeTest_spec
+
+/-! ## Hstar.Oracle.BoundLimit -/
+
+/--
+info: Hstar.Observation.Completion.Dependent.no_product_bound : ∀ (A : Hstar.Observation.Completion.DataPrograms ℕ)
+  (D : Hstar.Observation.Completion.Dependent.Bound),
+  ¬∀ (f : Hstar.Observation.Completion),
+      D.Has f ↔
+        Hstar.Observation.Completion.Reflection.NoRoot
+          (Hstar.Observation.Completion.Dependent.emptyFamily.challenge
+            (Hstar.Observation.Completion.Dependent.Bound.equate
+              ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app f)
+              ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app
+                (Hstar.Observation.Completion.Dependent.Infinite.domain A)))
+            (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.no_product_bound
+/--
+info: 'Hstar.Observation.Completion.Dependent.no_product_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.no_product_bound
+/--
+info: Hstar.Observation.Completion.Dependent.no_top_family : ∀ (p : Hstar.Observation.Completion),
+  (∀ (x : Hstar.Observation.Completion), Hstar.Observation.Completion.Dependent.Test (p.app x)) →
+    ¬∀ (x : Hstar.Observation.Completion),
+        (∃ i, Hstar.Observation.Completion.Dependent.Pass (p.app x) i) ↔ x = Hstar.Observation.Completion.embed TOP
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.no_top_family
+/--
+info: 'Hstar.Observation.Completion.Dependent.no_top_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.no_top_family
 
 /-! ## Hstar.Oracle.BoundPairs -/
 
@@ -36762,6 +36802,65 @@ info: 'Hstar.Observation.Completion.StreamOrder.solvable_iff' depends on axioms:
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.StreamOrder.solvable_iff
 
+/-! ## Hstar.Oracle.StreamArrow -/
+
+/--
+info: Hstar.Observation.Completion.Dependent.Baire.live_check : ∀ (f : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Dependent.Baire.arrow (fun x => x ≠ Hstar.Observation.Completion.embed ⊥) f ↔
+    Hstar.Observation.Completion.Reflection.NoRoot
+      ({ lower := Hstar.Observation.Completion.embed TOP,
+            upper :=
+              (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.k)).app
+                (Hstar.Observation.Completion.embed Hstar.Observation.Behavior.div) }.challenge
+        Hstar.Observation.Completion.Dependent.Baire.streams f)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Baire.live_check
+/--
+info: 'Hstar.Observation.Completion.Dependent.Baire.live_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Baire.live_check
+/--
+info: @Hstar.Observation.Completion.Dependent.Baire.live_iff : ∀ {α : Type} {a : α → Hstar.Observation.Completion}
+  {P : Set (ℕ → α)} [inst : TopologicalSpace α] [DiscreteTopology α] [PolishSpace α],
+  Hstar.Observation.Completion.StreamOrder.Separated a →
+    ((Hstar.Observation.Completion.Dependent.Baire.Represents a P fun x => x ≠ Hstar.Observation.Completion.embed ⊥) ↔
+      MeasureTheory.AnalyticSet Pᶜ)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Baire.live_iff
+/--
+info: 'Hstar.Observation.Completion.Dependent.Baire.live_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Baire.live_iff
+/--
+info: @Hstar.Observation.Completion.Dependent.Baire.no_bound : ∀ {R : Hstar.Observation.Completion → Prop},
+  R (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity)) →
+    ¬R (Hstar.Observation.Completion.embed ⊥) →
+      ∀ (D : Hstar.Observation.Completion.Dependent.Bound),
+        ¬∀ (f : Hstar.Observation.Completion), D.Has f ↔ Hstar.Observation.Completion.Dependent.Baire.arrow R f
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Baire.no_bound
+/--
+info: 'Hstar.Observation.Completion.Dependent.Baire.no_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Baire.no_bound
+/--
+info: Hstar.Observation.Completion.Dependent.Baire.no_source : ∀ (A : Hstar.Observation.Completion.Dependent.Source),
+  ¬∀ (x : Hstar.Observation.Completion), A.Has x ↔ Hstar.Observation.Completion.Dependent.Baire.streams.Has x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Baire.no_source
+/--
+info: 'Hstar.Observation.Completion.Dependent.Baire.no_source' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Baire.no_source
+
 /-! ## Hstar.Oracle.StreamComparison -/
 
 /--
@@ -38903,6 +39002,63 @@ info: 'Hstar.Observation.Completion.Reflection.Twin.sets' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Twin.sets
+
+/-! ## Hstar.Oracle.TypeBound -/
+
+/--
+info: Hstar.Observation.Completion.Dependent.Bound.challenge_iff : ∀ (D A : Hstar.Observation.Completion.Dependent.Bound)
+  (f : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Reflection.NoRoot (D.challenge A f) ↔
+    ∀ (x : Hstar.Observation.Completion), A.Has x → (D.atIndex x).Has (f.app x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Bound.challenge_iff
+/--
+info: 'Hstar.Observation.Completion.Dependent.Bound.challenge_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Bound.challenge_iff
+/--
+info: Hstar.Observation.Completion.Dependent.Bound.sections_iff : ∀ (D : Hstar.Observation.Completion.Dependent.Bound)
+  (A : Hstar.Observation.Completion.Dependent.Source) (f : Hstar.Observation.Completion),
+  (D.sections A).Has f ↔ ∀ (x : Hstar.Observation.Completion), A.Has x → (D.atIndex x).Has (f.app x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Bound.sections_iff
+/--
+info: 'Hstar.Observation.Completion.Dependent.Bound.sections_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Bound.sections_iff
+
+/-! ## Hstar.Oracle.TypeSource -/
+
+/--
+info: Hstar.Observation.Completion.Dependent.Source.le_iff : ∀ (D : Hstar.Observation.Completion.Dependent.Source)
+  {f g : Hstar.Observation.Completion},
+  D.observe.app f ≤ D.observe.app g ↔ ∀ (x : Hstar.Observation.Completion), D.Has x → f.app x ≤ g.app x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Source.le_iff
+/--
+info: 'Hstar.Observation.Completion.Dependent.Source.le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Source.le_iff
+/--
+info: Hstar.Observation.Completion.Dependent.Source.total_iff : ∀ (D : Hstar.Observation.Completion.Dependent.Source)
+  {x q b : Hstar.Observation.Completion}
+  (j : ∀ (x : Hstar.Observation.Completion), D.Has x → Hstar.Observation.Completion.Dependent.Test (q.app x)),
+  (D.total q b j).Has x ↔
+    ∃ y z, D.Has y ∧ (∃ i, Hstar.Observation.Completion.Dependent.Pass (q.app y) i ∧ (b.app y).app i = z) ∧ y.pair z = x
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Source.total_iff
+/--
+info: 'Hstar.Observation.Completion.Dependent.Source.total_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Source.total_iff
 
 /-! ## Hstar.Oracle.TypedRules -/
 
