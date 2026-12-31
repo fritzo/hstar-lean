@@ -23,16 +23,16 @@ variable {t : List Sentence} (h : Work.Graph.Presentation t)
 include h
 
 theorem certified (b : Bool) : Certified (theory b t) := by
-  obtain ⟨r,_,_,k⟩ := Domain.elementary
+  obtain ⟨r,_,_,k⟩ := Domain.elementary.{0}
   exact certified_models.mpr ⟨_,(encode_iff (DataPrograms.iterates Shallow.Splits.identity)
     r 0 t).mpr (fun q i => (k q).mpr (h.actual q i))⟩
 
 theorem transfer (b : Bool) (p : Sentence) :
     let goal := Proves (theory b t) (assertion t p.restrict)
-    (ZFC.Derivation p → goal) ∧ (goal → holds (belongs Domain.mem) p) := by
+    (ZFC.Derivation p → goal) ∧ (goal → holds (belongs Domain.mem.{0}) p) := by
   refine ⟨fun d => (Direct.exact (certified h b) (core_in b t) (fact_in b t)).mpr
-    (h.proof d),fun a => (restriction p Domain.mem).mp ?_⟩
-  obtain ⟨r,_,_,k⟩ := Domain.elementary
+    (h.proof d),fun a => (restriction p Domain.mem.{0}).mp ?_⟩
+  obtain ⟨r,_,_,k⟩ := Domain.elementary.{0}
   let A := DataPrograms.iterates Shallow.Splits.identity
   have m := (encode_iff A r 0 t).mpr (fun q i => (k q).mpr (h.actual q i))
   exact (k _).mp (((represents A r 0).closed _).mp
@@ -48,7 +48,7 @@ end Presentation
 
 theorem row_transfer (b : Bool) (p : Sentence) :
     let goal := Proves (theory b Rows.theory) (assertion Rows.theory p.restrict)
-    (ZFC.Derivation p → goal) ∧ (goal → holds (belongs Domain.mem) p) :=
+    (ZFC.Derivation p → goal) ∧ (goal → holds (belongs Domain.mem.{0}) p) :=
   Presentation.transfer Work.Graph.rows b p
 
 end Hstar.Observation.Completion.Reflection.Direct

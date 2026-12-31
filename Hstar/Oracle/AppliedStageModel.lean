@@ -64,7 +64,7 @@ theorem realize {z : Completion} (m : Witness concrete z) (d : Addresses z) :
   exact iff_of_false (fun i => j i.1) (not_not.mpr (l f r x j))
 
 theorem valid : premise.true concrete := by
-  obtain ⟨z,h,a,_⟩ := intended
+  obtain ⟨z,h,a,_⟩ := intended.{0}
   exact (iff _).mpr ⟨z,h,realize h a⟩
 
 theorem weaker (o : Ops A) (i : premise.true o) : Applying.premise.true o := by

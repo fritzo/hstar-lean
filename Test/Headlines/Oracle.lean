@@ -710,6 +710,7 @@ import Hstar.Oracle.SequentTransfer
 import Hstar.Oracle.SequentTranslation
 import Hstar.Oracle.SetComparison
 import Hstar.Oracle.SetElements
+import Hstar.Oracle.SetLift
 import Hstar.Oracle.SetPower
 import Hstar.Oracle.SetPowerObject
 import Hstar.Oracle.SetRecursion
@@ -33754,6 +33755,41 @@ info: 'Hstar.Observation.Completion.Insertion.union_iff' depends on axioms: [pro
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Insertion.union_iff
+
+/-! ## Hstar.Oracle.SetLift -/
+
+/--
+info: Hstar.Membership.Hierarchy.faithful : Function.Injective Hstar.Membership.Hierarchy.up
+-/
+#guard_msgs in
+#check @Hstar.Membership.Hierarchy.faithful
+/--
+info: 'Hstar.Membership.Hierarchy.faithful' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Hierarchy.faithful
+/--
+info: Hstar.Membership.Hierarchy.reflects : ∀ (x y : ZFSet.{u_1}),
+  Hstar.Membership.Hierarchy.up x ∈ Hstar.Membership.Hierarchy.up y ↔ x ∈ y
+-/
+#guard_msgs in
+#check @Hstar.Membership.Hierarchy.reflects
+/--
+info: 'Hstar.Membership.Hierarchy.reflects' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Hierarchy.reflects
+/--
+info: @Hstar.Membership.Hierarchy.transitive : ∀ {x y : ZFSet.{u_1 + 1}},
+  x ∈ Hstar.Membership.Hierarchy.level → y ∈ x → y ∈ Hstar.Membership.Hierarchy.level
+-/
+#guard_msgs in
+#check @Hstar.Membership.Hierarchy.transitive
+/--
+info: 'Hstar.Membership.Hierarchy.transitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Hierarchy.transitive
 
 /-! ## Hstar.Oracle.SetPower -/
 

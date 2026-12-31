@@ -12,8 +12,9 @@ with its class of elements. An element of a class must be a set.
 
 @[expose] public noncomputable section
 namespace Hstar.Membership.Classes.Domain
-abbrev Ground := ZFSet.{0}
-abbrev Carrier := Set Ground
+universe v
+abbrev Ground := ZFSet.{v}
+abbrev Carrier := Set Ground.{v}
 def items (x : Ground) : Carrier := x
 def mem (a b : Carrier) := ∃ x : Ground, items x = a ∧ x ∈ b
 variable {a b : Carrier} {x y : Ground}

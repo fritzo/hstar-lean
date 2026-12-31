@@ -30,7 +30,7 @@ theorem translate (h : Work.core b ⊆ s) (m : fact premise ∈ s) (d : ZFC.Deri
 
 theorem zfc (b : Bool) (p : Sentence) :
     let goal := Proves (theory b premise) (claim (conclusion p))
-    (ZFC.Derivation p → goal) ∧ (goal → holds (belongs Domain.mem) p) := by
+    (ZFC.Derivation p → goal) ∧ (goal → holds (belongs Domain.mem.{0}) p) := by
   refine ⟨translate (core_in b _) (fact_in b _),fun d => ?_⟩
   obtain ⟨z,m,_,k⟩ := intended
   exact (k p).mp (((conclusion_iff concrete p).mp (claim_iff.mp (d.sound (sound b)))).2 z m)

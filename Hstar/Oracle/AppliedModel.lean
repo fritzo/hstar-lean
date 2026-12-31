@@ -58,10 +58,12 @@ theorem realize (B : DataPrograms A) (c : A → Rel A) (m : A) :
   rw [table,zero,show concrete.const BOT = _ from DataTerms.value_bot]
   exact p i x y
 
+universe u
+
 theorem intended :
     ∃ z, Witness concrete z ∧ Addresses z ∧
-      ∀ p, holds (edge concrete z) p ↔ holds (belongs Domain.mem) p := by
-  obtain ⟨e,c,h⟩ := Indexed.Selection.presentation
+      ∀ p, holds (edge concrete z) p ↔ holds (belongs Domain.mem.{u}) p := by
+  obtain ⟨e,c,h⟩ := Indexed.Selection.presentation.{u}
   obtain ⟨m,k⟩ := ((Indexed.Selection.iff ..).mp h.1).rows
   obtain ⟨z,f,r,j,a,l⟩ := realize (DataPrograms.iterates Shallow.Splits.identity) c m
   rw [k] at a
@@ -69,14 +71,14 @@ theorem intended :
   exact ⟨z,⟨j,fun _ i => b.1 _ (subset i)⟩,r,b.2⟩
 
 theorem sound (b : Bool) : Work.Certified (theory b) := by
-  obtain ⟨z,m,_⟩ := intended
+  obtain ⟨z,m,_⟩ := intended.{0}
   exact (Key.sound b _).mpr ((premise_iff concrete).mpr ⟨z,m⟩)
 
 theorem zfc (b : Bool) (p : Sentence) :
     let goal := Work.Proves (theory b) (Key.query (conclusion p))
-    (ZFC.Derivation p → goal) ∧ (goal → holds (belongs Domain.mem) p) := by
+    (ZFC.Derivation p → goal) ∧ (goal → holds (belongs Domain.mem.{u}) p) := by
   refine ⟨translate b,fun d => ?_⟩
-  obtain ⟨z,m,_,k⟩ := intended
+  obtain ⟨z,m,_,k⟩ := intended.{u}
   exact (k p).mp (((conclusion_iff concrete p).mp ((Key.valid _).mp (d.sound (sound b)))).2 z m)
 
 end Applying

@@ -62,14 +62,14 @@ theorem induction_proof (b : Bool) : Proves (theory b) (claim Indexed.Clock.indu
 
 theorem zfc (b : Bool) (p : Sentence) :
     let goal := Proves (theory b) (Key.query (conclusion p))
-    (ZFC.Derivation p → goal) ∧ (goal → holds (belongs Domain.mem) p) := by
+    (ZFC.Derivation p → goal) ∧ (goal → holds (belongs Domain.mem.{0}) p) := by
   constructor
   · intro u
     have a := (Presents.supports (p := premise) b induction).core
     have k := (Key.derive_iff a Applying.premise).mpr (derive a (reads b) weaker)
     exact Signed.replay ((native a).append (assume_iff.mpr k)) (translate b u)
   intro u
-  obtain ⟨z,m,_,k⟩ := intended
+  obtain ⟨z,m,_,k⟩ := intended.{0}
   exact (k p).mp (((conclusion_iff concrete p).mp ((Key.valid _).mp
     (u.sound (sound b)))).2 z m)
 

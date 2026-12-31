@@ -16,12 +16,14 @@ open Hstar.Membership Hstar.Membership.Classes Hstar.Membership.Relations
 namespace Selection
 variable {A : Type}
 
+universe u
+
 def Good (e : Rel A) (c : A → Rel A) :=
-  Models e c stockLaws ∧ ∀ p, holds e p ↔ holds (belongs Domain.mem) p
+  Models e c stockLaws ∧ ∀ p, holds e p ↔ holds (belongs Domain.mem.{u}) p
 
 theorem transport {B : Type} {e : Rel A} {c : A → Rel A} {r : Rel B} {d : B → Rel B}
     (f : A ≃ B) (h : ∀ x y, r (f x) (f y) ↔ e x y)
-    (k : ∀ i x y, d (f i) (f x) (f y) ↔ c i x y) (g : Good e c) : Good r d := by
+    (k : ∀ i x y, d (f i) (f x) (f y) ↔ c i x y) (g : Good.{u} e c) : Good.{u} r d := by
   have m (p : Rule 0) : p.trueAt r d Fin.elim0 ↔ p.trueAt e c Fin.elim0 := by
     have u := Rule.transport f h k Fin.elim0 p
     rwa [show f ∘ (Fin.elim0 : Fin 0 → A) = Fin.elim0 by funext a; exact a.elim0] at u
@@ -29,8 +31,8 @@ theorem transport {B : Type} {e : Rel A} {c : A → Rel A} {r : Rel B} {d : B �
     ((Rule.ofFormula_iff _ d _ p).symm.trans (m _)).trans
       ((Rule.ofFormula_iff ..).trans (g.2 p))⟩
 
-theorem presentation : ∃ (e : Rel ℕ) (c : ℕ → Rel ℕ), Good e c := by
-  obtain ⟨r,_,_,k⟩ := Domain.elementary
+theorem presentation : ∃ (e : Rel ℕ) (c : ℕ → Rel ℕ), Good.{u} e c := by
+  obtain ⟨r,_,_,k⟩ := Domain.elementary.{u}
   have h : models r Rows.theory := fun p i => (k p).mpr (Rows.model p i)
   have u := (Rows.theory_iff r).mp h
   have l := u.universeOf
@@ -48,9 +50,9 @@ theorem presentation : ∃ (e : Rel ℕ) (c : ℕ → Rel ℕ), Good e c := by
     rintro ⟨v,w⟩
     obtain ⟨j,rfl⟩ := f.surjective v
     exact ⟨j,same w⟩
-  have g : Good (belongs r) c := by
+  have g : Good.{u} (belongs r) c := by
     refine ⟨(iff ..).mpr ?_,fun p => ((restriction p r).symm.trans
-      (k _)).trans (restriction p Domain.mem)⟩
+      (k _)).trans (restriction p Domain.mem.{u})⟩
     rw [n]
     exact ⟨l.toBasis,l.limit,l.mix,Rows.selection u ((Rows.selectRule_iff _).mp
       ((k _).mpr Rows.model_select))⟩
@@ -61,8 +63,8 @@ theorem presentation : ∃ (e : Rel ℕ) (c : ℕ → Rel ℕ), Good e c := by
 
 theorem intended :
     ∃ z, accepts concrete z (point concrete z) ∧ Addresses z ∧
-      Good (edge concrete z) (table concrete z) := by
-  obtain ⟨e,c,g⟩ := presentation
+      Good.{0} (edge concrete z) (table concrete z) := by
+  obtain ⟨e,c,g⟩ := presentation.{0}
   obtain ⟨z,f,u,i,j,k⟩ := realize (DataPrograms.iterates Shallow.Splits.identity) e c 0
   exact ⟨z,i,u,transport f j k g⟩
 

@@ -6,7 +6,7 @@ import Hstar.Oracle.MembershipHull
 
 /-! # Countable models for the concrete class axioms
 
-All classes of sets from the lowest universe form an infinite model.
+All classes of sets from a given universe form an infinite model.
 Restrict to a countable elementary substructure. Membership is then one
 binary relation on the natural numbers.
 -/

@@ -39,8 +39,8 @@ theorem realize_rows {r : Rel ℕ} (h : models r Rows.theory) (A : DataPrograms 
 
 theorem intended :
     ∃ z, Witness concrete z ∧ Addresses z ∧
-      ∀ p, holds (edge concrete z) p ↔ holds (belongs Domain.mem) p := by
-  obtain ⟨r,_,_,k⟩ := Domain.elementary
+      ∀ p, holds (edge concrete z) p ↔ holds (belongs Domain.mem.{0}) p := by
+  obtain ⟨r,_,_,k⟩ := Domain.elementary.{0}
   have h : models r Rows.theory := fun p i => (k p).mpr (Rows.model p i)
   obtain ⟨i,t⟩ := (Rows.zfc h).infinite
   have : Infinite (Sets r) := Infinite.of_injective i t
@@ -48,7 +48,7 @@ theorem intended :
   obtain ⟨z,m,w,e⟩ := realize_rows h (Callbacks.reindex
     (DataPrograms.iterates Shallow.Splits.identity) (Denumerable.eqv (Sets r)))
   exact ⟨z,m,w,fun p => (e p).trans (((restriction p r).symm.trans
-    (k _)).trans (restriction p Domain.mem))⟩
+    (k _)).trans (restriction p Domain.mem.{0}))⟩
 
 theorem sound (b : Bool) : Certified (theory b premise) := by
   obtain ⟨z,h,_⟩ := intended
@@ -56,7 +56,7 @@ theorem sound (b : Bool) : Certified (theory b premise) := by
 
 theorem zfc (b : Bool) (p : Sentence) :
     let goal := Proves (theory b premise) (claim (conclusion p))
-    (ZFC.Derivation p → goal) ∧ (goal → holds (belongs Domain.mem) p) := by
+    (ZFC.Derivation p → goal) ∧ (goal → holds (belongs Domain.mem.{0}) p) := by
   refine ⟨translate b,fun d => ?_⟩
   obtain ⟨z,m,_,k⟩ := intended
   exact (k p).mp (((conclusion_iff concrete p).mp (claim_iff.mp (d.sound (sound b)))).2 z m)

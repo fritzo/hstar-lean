@@ -23,7 +23,7 @@ open Hstar.Membership Hstar.Membership.Classes
 local notation "D" => Hstar.Membership.Proof
 
 structure Presentation (t : List Sentence) : Prop where
-  actual : models Domain.mem t
+  actual : models Domain.mem.{0} t
   sets : ∀ {α : Type} {r : α → α → Prop}, models r t → ZFC (belongs r)
 
 namespace Presentation
@@ -31,7 +31,7 @@ variable {t : List Sentence} (h : Presentation t)
 include h
 
 theorem certified (b : Bool) : Certified (Founded.theory b t) := by
-  obtain ⟨e,w,_,k⟩ := Domain.elementary
+  obtain ⟨e,w,_,k⟩ := Domain.elementary.{0}
   exact Founded.certified_iff.mpr ⟨e,fun q i => (k q).mpr (h.actual q i),w⟩
 
 theorem proof {p : Sentence} (d : ZFC.Derivation p) : Nonempty (D t p.restrict) :=
@@ -55,10 +55,10 @@ theorem exact {s : Bundle} {b : Bool} (i : Certified s)
 
 theorem transfer (b : Bool) (p : Sentence) :
     let goal := Proves (Founded.theory b t) (target (Founded.assertion t p.restrict))
-    (ZFC.Derivation p → goal) ∧ (goal → holds (belongs Domain.mem) p) := by
+    (ZFC.Derivation p → goal) ∧ (goal → holds (belongs Domain.mem.{0}) p) := by
   have e := h.exact (h.certified b) (List.Subset.refl _) p.restrict
-  refine ⟨fun d => e.mpr (h.proof d),fun i => (restriction p Domain.mem).mp ?_⟩
-  obtain ⟨r,_,_,k⟩ := Domain.elementary
+  refine ⟨fun d => e.mpr (h.proof d),fun i => (restriction p Domain.mem.{0}).mp ?_⟩
+  obtain ⟨r,_,_,k⟩ := Domain.elementary.{0}
   let ρ : Power.Env [] := fun v => nomatch v
   have u := (Flat.Annihilator.Feedback.exactly _).mp (i.sound (h.certified b)) ρ
   exact (k _).mp ((consequence_iff ρ).mp u.2 r fun q j => (k q).mpr (h.actual q j))
@@ -77,7 +77,7 @@ theorem rows : Presentation Rows.theory := ⟨Rows.model,Rows.zfc⟩
 theorem row_transfer (b : Bool) (p : Sentence) :
     let goal := Proves (Founded.theory b Rows.theory)
       (target (Founded.assertion Rows.theory p.restrict))
-    (ZFC.Derivation p → goal) ∧ (goal → holds (belongs Domain.mem) p) :=
+    (ZFC.Derivation p → goal) ∧ (goal → holds (belongs Domain.mem.{0}) p) :=
   rows.transfer b p
 
 end Hstar.Observation.Completion.Reflection.Work.Graph

@@ -28,7 +28,7 @@ theorem unpack (j : Presents p q) (h : core b ⊆ s) (a : assume (Key.query p) �
 
 theorem zfc (j : Presents p Indexed.premise) (b : Bool) (r : Sentence) :
     let goal := Proves (Key.compact b p) (claim (conclusion r))
-    (ZFC.Derivation r → goal) ∧ (goal → holds (belongs Domain.mem) r) := by
+    (ZFC.Derivation r → goal) ∧ (goal → holds (belongs Domain.mem.{0}) r) := by
   have d : core b ⊆ Key.compact b p := fun _ k => List.mem_append_left _ k
   refine ⟨fun u => derive d (j.unpack d (List.mem_append_right _ (.head _))) ?_,fun u => ?_⟩
   · exact fun o k => (conclusion_iff o r).mpr ⟨k,fun _ m => u.valid _ m.zfc⟩
@@ -78,7 +78,7 @@ theorem conservative (j : Presents p Clock.premise) (b : Bool) :
 
 theorem full_zfc (j : Presents p Clock.premise) (b : Bool) (r : Sentence) :
     let goal := Proves (full b p) (claim (conclusion r))
-    (ZFC.Derivation r → goal) ∧ (goal → holds (belongs Domain.mem) r) := by
+    (ZFC.Derivation r → goal) ∧ (goal → holds (belongs Domain.mem.{0}) r) := by
   refine ⟨fun u => Signed.lift (subset b) ((j.forget.zfc b r).1 u),fun u => ?_⟩
   obtain ⟨z,m,_,k⟩ := Indexed.intended
   exact (k r).mp (((conclusion_iff concrete r).mp

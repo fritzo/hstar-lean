@@ -45,7 +45,7 @@ theorem stages_ok (b : Bool) : Certified (theory b withStages) := by
 
 theorem zfc (b : Bool) (p : Sentence) :
     let goal := Proves (theory b premise) (claim (conclusion p))
-    (ZFC.Derivation p → goal) ∧ (goal → holds (belongs Domain.mem) p) := by
+    (ZFC.Derivation p → goal) ∧ (goal → holds (belongs Domain.mem.{0}) p) := by
   refine ⟨fun d => transfer (core_in b _) (fact_in b _) ?_,fun d => ?_⟩
   · intro A _ o k
     exact (conclusion_iff o _).mpr ⟨entails o k,fun _ m => d.valid _ m.zfc⟩

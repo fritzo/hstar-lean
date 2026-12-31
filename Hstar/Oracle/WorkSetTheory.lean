@@ -22,7 +22,7 @@ def setGoal (b : Bool) (p : Sentence) :=
   Proves (Founded.theory b relational) (target (Founded.assertion relational p.restrict))
 
 theorem setModel (b : Bool) : Certified (Founded.theory b relational) := by
-  obtain ⟨e,w,_,h⟩ := Domain.elementary
+  obtain ⟨e,w,_,h⟩ := Domain.elementary.{0}
   exact Founded.certified_iff.mpr ⟨e,fun q i => (h q).mpr (Domain.relational_model q i),w⟩
 
 theorem setWitness {b : Bool} (h : Certified (Founded.theory b relational)) :
@@ -32,14 +32,14 @@ theorem setWitness {b : Bool} (h : Certified (Founded.theory b relational)) :
 
 theorem setTransfer (b : Bool) (p : Sentence) :
     (D relational p.restrict → setGoal b p) ∧
-    (setGoal b p → holds (belongs Domain.mem) p) := by
+    (setGoal b p → holds (belongs Domain.mem.{0}) p) := by
   have c : core b ⊆ Founded.theory b relational := fun _ j => List.mem_append_left _ j
   have m : Founded.fact relational ∈ Founded.theory b relational :=
     List.mem_append_right _ (.head _)
   refine ⟨Founded.translate c m,fun i => (restriction p _).mp ?_⟩
   let ρ : Power.Env [] := fun j => nomatch j
   have h := (Flat.Annihilator.Feedback.exactly _).mp (i.sound (setModel b)) ρ
-  obtain ⟨e,_,_,hp⟩ := Domain.elementary
+  obtain ⟨e,_,_,hp⟩ := Domain.elementary.{0}
   have k : models e relational := fun q j => (hp q).mpr (Domain.relational_model q j)
   exact (hp p.restrict).mp ((consequence_iff ρ).mp h.2 e k)
 

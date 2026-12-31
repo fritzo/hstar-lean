@@ -67,19 +67,19 @@ end Founded
 open Hstar.Membership.Classes
 
 theorem classModel (b : Bool) : Certified (Founded.theory b withChoice) := by
-  obtain ⟨e,w,h,_⟩ := Domain.elementary
+  obtain ⟨e,w,h,_⟩ := Domain.elementary.{0}
   exact Founded.certified_iff.mpr ⟨e,h,w⟩
 
 theorem classTransfer (b : Bool) (p : Sentence) :
     let goal := Proves (Founded.theory b withChoice) (target (Founded.assertion withChoice p))
-    (D withChoice p → goal) ∧ (goal → holds Domain.mem p) := by
+    (D withChoice p → goal) ∧ (goal → holds Domain.mem.{0} p) := by
   have c : core b ⊆ Founded.theory b withChoice := fun _ j => List.mem_append_left _ j
   have m : Founded.fact withChoice ∈ Founded.theory b withChoice :=
     List.mem_append_right _ (.head _)
   refine ⟨Founded.translate c m,fun i => ?_⟩
   let ρ : Power.Env [] := fun j => nomatch j
   have h := (Flat.Annihilator.Feedback.exactly _).mp (i.sound (classModel b)) ρ
-  obtain ⟨e,_,k,hp⟩ := Domain.elementary
+  obtain ⟨e,_,k,hp⟩ := Domain.elementary.{0}
   exact (hp p).mp ((consequence_iff ρ).mp h.2 e k)
 
 end Hstar.Observation.Completion.Reflection.Work.Graph

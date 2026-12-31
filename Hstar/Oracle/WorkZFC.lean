@@ -16,7 +16,7 @@ theorem zfc (b : Bool) (p : Sentence) (d : ZFC.Derivation p) : setGoal b p :=
 
 /-- Every translated theorem holds in the intended set domain. -/
 theorem zfc_transfer (b : Bool) (p : Sentence) :
-    (ZFC.Derivation p → setGoal b p) ∧ (setGoal b p → holds (belongs Domain.mem) p) :=
+    (ZFC.Derivation p → setGoal b p) ∧ (setGoal b p → holds (belongs Domain.mem.{0}) p) :=
   ⟨zfc b p,(setTransfer b p).2⟩
 
 /-- A contradiction in the source entails all native program equations. -/
