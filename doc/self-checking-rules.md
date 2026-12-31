@@ -247,6 +247,14 @@ and `Term.bottom`, then rewriting with `Behavior.denote_top` and
 the signed rule over an explicit basis remain open. In particular, the
 source proof uses `top_of_bot`, which is absent from the twelve rules.
 
+The two premises also give a small test for the difference between
+syntax and observation. As finite terms, `TOP` ends in an application
+to `J`, whereas `g BOT` ends in an application to `BOT`. No assignment
+can make the premises literally identical. In the completion take
+`f = BOT` and `g = TOP`. Then `g BOT = TOP` and the composition is
+`BOT`, so both premises become the same false comparison. Thus even
+this example requires specifying which equality governs discharge.
+
 ## Rules with parameters
 
 A proof for a list of ground instances would cover only that list.
