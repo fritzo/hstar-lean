@@ -76,3 +76,47 @@ extensionality on the shared arguments. See `Native.compile_eq` in
 The Lean functions live under `Hstar.DependentSyntax.Church.Folds`.
 Program results live under
 `Hstar.Observation.Completion.Reflection.FirstOrder.Translation.Parametric.Fold.Native`.
+
+## Operations are programs
+
+The translation preserves the identity and composition of natural
+operations. An operation `z` is a fold with an extra nullary symbol
+for a variable. Its program is `operator z = T n (bare z)`. If `w`
+is another such operation and `compose` substitutes it for the variable,
+the following equations hold on all programs and are provable with
+the background equations.
+
+```text
+operator (hole sig)    = I
+operator (compose z w) = operator z ∘ operator w
+```
+
+There is a program recovering the original fold. Write `F n` for
+the function taking a value to the constant function of `n` arguments
+with that value. Then `T n f ∘ F n = f` for **every** program `f`.
+Thus `T n` is a split injection. Precomposing an operator with
+`F n` and restoring the ignored carrier argument recovers the
+translation of its fold. See `Native.retract` and `Native.restore`.
+
+Different natural operations are incomparable in information order.
+The negative proof uses the first distinguishing argument of the
+underlying open fold. Turn that argument into a constant function of
+`n` arguments and use application monotonicity. See
+`Native.reject_operator` and `Native.operator_order`. This also covers
+signatures with no closed trees, since the hole itself supplies a value.
+
+## A necessary restriction
+
+Equality testing yields a collision. With three nullary constructors,
+compare the first two values, returning the first if equal and the
+third otherwise. At the free algebra this always selects the third.
+On Boolean inputs false, false, true it selects false. This Lean
+function uses classical decidability of equality and violates
+naturality. The two distinct functions compile to literally the same
+program. See `Native.Collision.failure` and `Native.Collision.collision`.
+Thus the type of a polymorphic Lean value alone is insufficient.
+
+```sh
+lake build Hstar.Oracle.ChurchCollision Hstar.Oracle.ChurchOperatorOrder
+lake env leanchecker Hstar.Oracle.ChurchOperatorOrder Hstar.Oracle.ChurchRetract
+```
