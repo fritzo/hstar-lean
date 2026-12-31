@@ -1,5 +1,6 @@
 import Hstar.Oracle.WorkRows
 import Hstar.Oracle.GraphTerms
+import Hstar.Oracle.IndexedTransfer
 
 /-!
 Count applications in the actual ground proof payloads. Each application
@@ -45,3 +46,6 @@ def stats (ts : List Term) : String :=
 #eval stats [payload Rows.theory]
 
 #eval stats [Formal.push Flat.Spell.top (Direct.existsModel Rows.theory)]
+
+open Hstar.Observation.Completion.Reflection.FirstOrder
+#eval stats [Formal.push Flat.Spell.top Indexed.premise.term]
