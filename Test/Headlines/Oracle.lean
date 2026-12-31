@@ -7,6 +7,9 @@ import Hstar.Oracle.AccessibleRecursion
 import Hstar.Oracle.AckermannDerivation
 import Hstar.Oracle.AckermannDomain
 import Hstar.Oracle.AckermannOperational
+import Hstar.Oracle.ActionTable
+import Hstar.Oracle.ActionTableWidth
+import Hstar.Oracle.ActionWidth
 import Hstar.Oracle.AgreementBounds
 import Hstar.Oracle.AgreementTests
 import Hstar.Oracle.AlgebraicReplay
@@ -787,6 +790,9 @@ import Hstar.Oracle.ReflectionArithmetic
 import Hstar.Oracle.ReflectionDiagonal
 import Hstar.Oracle.ReflectionLevels
 import Hstar.Oracle.Refutation
+import Hstar.Oracle.RegularAction
+import Hstar.Oracle.ReindexLaws
+import Hstar.Oracle.ReindexSeparation
 import Hstar.Oracle.RejectionAdjunction
 import Hstar.Oracle.RelationAlgebra
 import Hstar.Oracle.RelationLimits
@@ -1588,6 +1594,118 @@ info: 'Hstar.Observation.Completion.RelHorn.ackOpTotalityProof_termWidth' depend
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.RelHorn.ackOpTotalityProof_termWidth
+
+/-! ## Hstar.Oracle.ActionTable -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Action.certified : ∀ {n : ℕ} {M : Type u_1} [inst : Monoid M]
+  (e : Fin n ≃ M) (ps : List (M × M)),
+  Hstar.Observation.Completion.Reflection.Work.Certified
+    (List.map (Hstar.Observation.Completion.Reflection.Work.Action.law e) ps)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Action.certified
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Action.certified' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Action.certified
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Action.conservative : ∀ {n : ℕ}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {M : Type u_1} [inst : Monoid M] (e : Fin n ≃ M),
+  Hstar.Observation.Completion.Reflection.Work.Direct.equations ⊆ s →
+    ∀ (ps : List (M × M)),
+      Hstar.Observation.Completion.Reflection.Work.Signed.Conservative s
+        (List.map (Hstar.Observation.Completion.Reflection.Work.Action.law e) ps)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Action.conservative
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Action.conservative' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Action.conservative
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Action.exact_table : ∀ {n : ℕ} {M : Type u_1} [inst : Monoid M]
+  (e : Fin n ≃ M) (a b : M),
+  (Hstar.Observation.Completion.Reflection.Work.Proves Hstar.Observation.Completion.Reflection.Work.Action.theory
+        (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+          (Hstar.Observation.Completion.Reflection.Work.Action.act e a)
+          (Hstar.Observation.Completion.Reflection.Work.Action.act e b)) ↔
+      a = b) ∧
+    (Hstar.Observation.Completion.Reflection.Work.Proves Hstar.Observation.Completion.Reflection.Work.Action.theory
+        (Hstar.Observation.Completion.Reflection.Work.Claim.nle
+          (Hstar.Observation.Completion.Reflection.Work.Action.act e a)
+          (Hstar.Observation.Completion.Reflection.Work.Action.act e b)) ↔
+      a ≠ b)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Action.exact_table
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Action.exact_table' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Action.exact_table
+
+/-! ## Hstar.Oracle.ActionTableWidth -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Action.bound : ∀ {n : ℕ} {M : Type u_1} [inst : Monoid M] (e : Fin n ≃ M),
+  (Hstar.Observation.Completion.Reflection.Work.Action.terms e \
+        Hstar.Observation.Completion.Reflection.Work.Action.base).card ≤
+    1 + 2 * n + n * (5 * n + 2) + n * (2 * n + 1) + n * n * 2
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Action.bound
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Action.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Action.bound
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Action.complete : ∀ {n : ℕ} {M : Type u_1} [inst : Monoid M]
+  (e : Fin n ≃ M) (a b : M),
+  Hstar.Observation.Completion.Reflection.Work.Action.parts
+        ((Hstar.Observation.Completion.Reflection.Work.Action.act e a).comp
+          (Hstar.Observation.Completion.Reflection.Work.Action.act e b)) ∪
+      Hstar.Observation.Completion.Reflection.Work.Action.parts
+        (Hstar.Observation.Completion.Reflection.Work.Action.act e (a * b)) ⊆
+    Hstar.Observation.Completion.Reflection.Work.Action.terms e
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Action.complete
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Action.complete' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Action.complete
+
+/-! ## Hstar.Oracle.ActionWidth -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Action.select_cost : ∀ {m n : ℕ} (u : Fin n → Fin m),
+  Hstar.Observation.Completion.Reflection.Work.Action.overhead
+      (Hstar.Observation.Completion.Reflection.Work.Action.library m)
+      (Hstar.Observation.Completion.Reflection.Work.Action.select u) ≤
+    2 * n + 1
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Action.select_cost
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Action.select_cost' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Action.select_cost
 
 /-! ## Hstar.Oracle.AgreementBounds -/
 
@@ -38414,6 +38532,150 @@ info: 'Hstar.QLess.Refutation.move_pr' depends on axioms: [propext, Classical.ch
 -/
 #guard_msgs in
 #print axioms Hstar.QLess.Refutation.move_pr
+
+/-! ## Hstar.Oracle.RegularAction -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Action.multiply : ∀ {n : ℕ}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {M : Type u_1} [inst : Monoid M],
+  Hstar.Observation.Completion.Reflection.Work.Direct.equations ⊆ s →
+    ∀ (e : Fin n ≃ M) (a b : M),
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+        (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+          ((Hstar.Observation.Completion.Reflection.Work.Action.act e a).comp
+            (Hstar.Observation.Completion.Reflection.Work.Action.act e b))
+          (Hstar.Observation.Completion.Reflection.Work.Action.act e (a * b)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Action.multiply
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Action.multiply' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Action.multiply
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Action.recover : ∀ {n : ℕ}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {M : Type u_1} [inst : Monoid M] {X : Type u_2}
+  [inst_1 : MulAction M X],
+  Hstar.Observation.Completion.Reflection.Work.Direct.equations ⊆ s →
+    ∀ (e : Fin n ≃ M) (p : X → Hstar.Term) (x : X),
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+        (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+          ((Hstar.Observation.Completion.Reflection.Work.Action.extract e).app
+            (Hstar.Observation.Completion.Reflection.Work.Action.orbit e p x))
+          (p x))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Action.recover
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Action.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Action.recover
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Action.transport : ∀ {n : ℕ}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {M : Type u_1} [inst : Monoid M] {X : Type u_2}
+  [inst_1 : MulAction M X],
+  Hstar.Observation.Completion.Reflection.Work.Direct.equations ⊆ s →
+    ∀ (e : Fin n ≃ M) (p : X → Hstar.Term) (a : M) (x : X),
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+        (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+          ((Hstar.Observation.Completion.Reflection.Work.Action.act e a).app
+            (Hstar.Observation.Completion.Reflection.Work.Action.orbit e p x))
+          (Hstar.Observation.Completion.Reflection.Work.Action.orbit e p (a • x)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Action.transport
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Action.transport' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Action.transport
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Action.unit : ∀ {n : ℕ}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {M : Type u_1} [inst : Monoid M],
+  Hstar.Observation.Completion.Reflection.Work.Direct.equations ⊆ s →
+    ∀ (e : Fin n ≃ M),
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+        (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+          (Hstar.Observation.Completion.Reflection.Work.Action.act e 1) Hstar.Term.identity)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Action.unit
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Action.unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Action.unit
+
+/-! ## Hstar.Oracle.ReindexLaws -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Action.compose : ∀ {m n l : ℕ}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Direct.equations ⊆ s →
+    ∀ (u : Fin n → Fin m) (v : Fin m → Fin l),
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+        (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+          ((Hstar.Observation.Completion.Reflection.Work.Action.select u).comp
+            (Hstar.Observation.Completion.Reflection.Work.Action.select v))
+          (Hstar.Observation.Completion.Reflection.Work.Action.select (v ∘ u)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Action.compose
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Action.compose' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Action.compose
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Action.coordinate : ∀ {m n : ℕ}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Direct.equations ⊆ s →
+    ∀ (i : Fin n) (u : Fin n → Fin m),
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+        (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+          ((Hstar.Observation.Completion.Reflection.Work.Action.read i).comp
+            (Hstar.Observation.Completion.Reflection.Work.Action.select u))
+          (Hstar.Observation.Completion.Reflection.Work.Action.read (u i)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Action.coordinate
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Action.coordinate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Action.coordinate
+
+/-! ## Hstar.Oracle.ReindexSeparation -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.Work.Action.distinguish : ∀ {m n : ℕ}
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Direct.equations ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Spine.rules ⊆ s →
+      ∀ {u v : Fin n → Fin m},
+        u ≠ v →
+          Hstar.Observation.Completion.Reflection.Work.Proves s
+            (Hstar.Observation.Completion.Reflection.Work.Claim.nle
+              (Hstar.Observation.Completion.Reflection.Work.Action.select u)
+              (Hstar.Observation.Completion.Reflection.Work.Action.select v))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.Work.Action.distinguish
+/--
+info: 'Hstar.Observation.Completion.Reflection.Work.Action.distinguish' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.Work.Action.distinguish
 
 /-! ## Hstar.Oracle.RejectionAdjunction -/
 
