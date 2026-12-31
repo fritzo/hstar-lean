@@ -94,3 +94,6 @@ is much shorter. There is no claim that this equation requires set
 theory, or that a bare existential model of set theory validates every
 native rule. The step from first-order implication to existence of a
 Horn proof uses classical countermodel construction.
+
+[Conservative rule additions](conservative-stages.md) use the same
+membership stages for signed inequalities and future theory extensions.
