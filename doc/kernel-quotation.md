@@ -26,6 +26,29 @@ be accepted by the translator as closed programs. A fixed context matters
 even for a closed expression. Two different axioms cannot be identified
 just because each happens to be the sole import of its own file.
 
+## How much equality is safe?
+
+[The four separation rules](../Hstar/KernelQuote/Frontier.lean) already
+distinguish every pair of different canonical expressions. This holds
+for the **live programs**, before any structural transport. Fix one
+interface and require both translations to succeed.
+
+* `separate_live` supplies a single list of arguments sending the two
+  programs to any two chosen outputs by ordinary reduction. Project
+  the differing field. At a binder, apply both functions to a shared
+  argument. Distinct variables can be given distinct arguments.
+* `live_order` says that one translation lies below the other in the
+  completion exactly when the canonical expressions agree.
+* `live_signed` gives the exact negative order judgment in every sound
+  extension of the first four [convergence rules](quoted-search.md).
+  `live_equality` needs only that some equation remains unprovable.
+
+This protects a baseline with a precise erasure policy. It also rules
+out getting more compression simply by adding sound equations. To erase
+another distinction we must change the translation or restrict which
+observations of its output are available. These results concern equality
+of expressions after erasure, independent of Lean's propositional equality.
+
 ## How binding works
 
 The [translator](../Hstar/KernelQuote/Constants.lean) uses higher-order

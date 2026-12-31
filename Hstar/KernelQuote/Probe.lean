@@ -14,6 +14,9 @@ local notation "K" => Term.k
 local notation "R" => (Term.k ▹ Term.identity)
 local notation "Q" => Term.quoteTree
 
+/-- One list of arguments can force any requested pair of outputs. -/
+def Apart (x y : Term) := ∀ a b : Term, ∃ p, Reduces (spine x p) a ∧ Reduces (spine y p) b
+
 def body : Expr (Option (Option (Option (Option Empty)))) :=
   .app (.app (.var none) (.var (some (some (some none))))) (.var (some (some none)))
 

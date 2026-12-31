@@ -521,6 +521,58 @@ info: 'Hstar.KernelQuote.Table.literal_equal' depends on axioms: [propext, Class
 /-! ## Hstar.KernelQuote.Frontier -/
 
 /--
+info: @Hstar.KernelQuote.live_equality : ∀ {sig : Hstar.KernelQuote.Signature} {x y : Lean.Expr}
+  {p q : Hstar.KernelQuote.Program} {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Spine.rules ⊆ s →
+    Hstar.KernelQuote.Nontrivial s →
+      sig.quote x = some p →
+        sig.quote y = some q →
+          (Hstar.Observation.Completion.Reflection.Work.Proves s
+              (Hstar.Observation.Completion.Reflection.Work.Claim.eq (Hstar.Expr.close p) (Hstar.Expr.close q)) ↔
+            Hstar.KernelQuote.canonical x = Hstar.KernelQuote.canonical y)
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.live_equality
+/--
+info: 'Hstar.KernelQuote.live_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.live_equality
+/--
+info: @Hstar.KernelQuote.live_order : ∀ {sig : Hstar.KernelQuote.Signature} {x y : Lean.Expr}
+  {p q : Hstar.KernelQuote.Program},
+  sig.quote x = some p →
+    sig.quote y = some q →
+      (Hstar.Observation.Completion.DataTerms.value (Hstar.Expr.close p) ≤
+          Hstar.Observation.Completion.DataTerms.value (Hstar.Expr.close q) ↔
+        Hstar.KernelQuote.canonical x = Hstar.KernelQuote.canonical y)
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.live_order
+/--
+info: 'Hstar.KernelQuote.live_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.live_order
+/--
+info: @Hstar.KernelQuote.live_signed : ∀ {sig : Hstar.KernelQuote.Signature} {x y : Lean.Expr}
+  {p q : Hstar.KernelQuote.Program} {s : Hstar.Observation.Completion.Reflection.Work.Bundle},
+  Hstar.Observation.Completion.Reflection.Work.Spine.rules ⊆ s →
+    Hstar.Observation.Completion.Reflection.Work.Certified s →
+      sig.quote x = some p →
+        sig.quote y = some q →
+          (Hstar.Observation.Completion.Reflection.Work.Proves s
+              (Hstar.Observation.Completion.Reflection.Work.Claim.nle (Hstar.Expr.close p) (Hstar.Expr.close q)) ↔
+            Hstar.KernelQuote.canonical x ≠ Hstar.KernelQuote.canonical y)
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.live_signed
+/--
+info: 'Hstar.KernelQuote.live_signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.live_signed
+/--
 info: @Hstar.KernelQuote.provable_bound : ∀ {s : Hstar.Observation.Completion.Reflection.Work.Bundle}
   (R : Hstar.KernelQuote.Judgement) (q : Hstar.KernelQuote.Program → Hstar.Term),
   (∀ (f : Hstar.KernelQuote.Frame) (x y : Hstar.KernelQuote.Program),
@@ -570,6 +622,21 @@ info: 'Hstar.KernelQuote.semantic_bound' depends on axioms: [propext, Classical.
 -/
 #guard_msgs in
 #print axioms Hstar.KernelQuote.semantic_bound
+/--
+info: @Hstar.KernelQuote.separate_live : ∀ {sig : Hstar.KernelQuote.Signature} {x y : Lean.Expr}
+  {p q : Hstar.KernelQuote.Program},
+  sig.quote x = some p →
+    sig.quote y = some q →
+      Hstar.KernelQuote.canonical x ≠ Hstar.KernelQuote.canonical y →
+        Hstar.KernelQuote.Apart (Hstar.Expr.close p) (Hstar.Expr.close q)
+-/
+#guard_msgs in
+#check @Hstar.KernelQuote.separate_live
+/--
+info: 'Hstar.KernelQuote.separate_live' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.KernelQuote.separate_live
 
 /-! ## Hstar.KernelQuote.Gate -/
 
