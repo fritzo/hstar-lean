@@ -103,16 +103,25 @@ theorem sound (b : Bool) : Certified (theory b) :=
 theorem includes (b : Bool) : Acceleration.theory b ⊆ theory b :=
   fun _ k => List.mem_append_left _ k
 
-theorem compile {w : Bundle} (b : Bool) (k : ∀ c ∈ w, ∀ σ, Native.Fragment (c σ))
-    (h : ∀ {A : Type} [Nonempty A] {o : Ops A}, Interprets o (theory b) →
+structure Supports (b : Bool) (s : Bundle) : Prop extends Acceleration.Supports b s where
+  extra : Observed.extra ⊆ s
+
+variable {b : Bool}
+
+theorem supports (b : Bool) : Supports b (theory b) := by
+  have k := Acceleration.supports b
+  refine ⟨⟨List.Subset.trans k.core (includes b),List.Subset.trans k.wiring (includes b),
+    List.Subset.trans k.bridges (includes b),List.Subset.trans k.equations (includes b),
+    fun m => k.induction (m.shrink (includes b))⟩,fun _ j => List.mem_append_right _ j⟩
+
+theorem Supports.observed (u : Supports b s) (m : Interprets o s) : Observed o :=
+  Observed.recover m (u.order m) u.extra
+
+theorem compile {w : Bundle} (u : Supports b s) (k : ∀ c ∈ w, ∀ σ, Native.Fragment (c σ))
+    (h : ∀ {A : Type} [Nonempty A] {o : Ops A}, Interprets o s →
       Observed o → Indexed.Induction o → ∀ c ∈ w, ∀ σ, NativeLaw.SoundIn o (c σ)) :
-    Conservative (theory b) w := by
-  apply NativeLaw.compile (List.Subset.trans (Acceleration.base b) (includes b))
-    (List.Subset.trans (Acceleration.wires b) (includes b)) (List.Subset.trans (Acceleration.signs b) (includes b)) k
-  intro A _ o m
-  have n := m.shrink (includes b)
-  exact h m (Observed.recover m (Acceleration.order n) (fun _ j => List.mem_append_right _ j))
-    (n.induction (Acceleration.stages b))
+    Conservative s w :=
+  NativeLaw.compile u.core u.wiring u.bridges k fun m => h m (u.observed m) (u.induction m)
 
 end Detector
 end Hstar.Observation.Completion.Reflection.FirstOrder

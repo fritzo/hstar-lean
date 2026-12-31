@@ -40,8 +40,8 @@ namespace Detector
 theorem eq {x y : Term} :
     NativeLaw.TrueIn o (.eq x y) ↔ o.const x = o.const y := Iff.rfl
 
-theorem localLaws (b : Bool) : Conservative (theory b) Support.localLaws := by
-  apply compile b
+theorem localLaws {b : Bool} (r : Supports b s) : Conservative s Support.localLaws := by
+  apply compile r
   · intro c k σ
     simp only [Support.localLaws,List.mem_cons,List.not_mem_nil,or_false] at k
     rcases k with rfl|rfl|rfl|rfl|rfl|rfl|rfl <;>
@@ -60,8 +60,8 @@ theorem localLaws (b : Bool) : Conservative (theory b) Support.localLaws := by
   · exact fun _ => h.rightD m i _
   exact fun k => h.interval m i k.1 k.2
 
-theorem compare (b : Bool) : Conservative (theory b) Support.compare := by
-  apply compile b
+theorem compare {b : Bool} (r : Supports b s) : Conservative s Support.compare := by
+  apply compile r
   · intro c k σ
     simp only [Support.compare,Work.both,List.mem_append,List.mem_cons,List.not_mem_nil,or_false] at k
     rcases k with (rfl|rfl)|(rfl|rfl) <;>
@@ -77,8 +77,8 @@ theorem compare (b : Bool) : Conservative (theory b) Support.compare := by
   · exact (not_congr (h.mask_order m ..)).mp
   · exact (not_congr (h.mask_order m ..)).mpr
 
-theorem recursion (b : Bool) : Conservative (theory b) Support.recursion := by
-  apply compile b
+theorem recursion {b : Bool} (r : Supports b s) : Conservative s Support.recursion := by
+  apply compile r
   · intro c k σ
     simp only [Support.recursion,List.mem_cons,List.not_mem_nil,or_false] at k
     rcases k with rfl|rfl|rfl|rfl|rfl|rfl|rfl <;>
@@ -105,8 +105,8 @@ theorem recursion (b : Bool) : Conservative (theory b) Support.recursion := by
   · rw [m.post (.app .j D),m.invoke]
     exact h.detect_join m f
 
-theorem iteration (b : Bool) : Conservative (theory b) Support.iteration := by
-  apply compile b
+theorem iteration {b : Bool} (r : Supports b s) : Conservative s Support.iteration := by
+  apply compile r
   · intro c k σ
     simp only [Support.iteration,List.mem_cons,List.not_mem_nil,or_false] at k
     rcases k with rfl|rfl|rfl|rfl|rfl <;>

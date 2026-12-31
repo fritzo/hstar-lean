@@ -66,3 +66,37 @@ the completion, with no claim that all the points are finite terms.
 The table operations available **in** the stock remain important.
 Closing it under arbitrary program formation, including the stock's
 own universal evaluator, would invite a diagonal contradiction.
+
+## A boundary proved inside the calculus
+
+[Applying.omitted](../Hstar/Oracle/AppliedDiagonal.lean) excludes the
+binary table taking `x,y` to the truth of `x x y = BOT`. If it were in
+the stock, its complement would have some name `i`. Evaluating on
+`i,i` would make `i i i = BOT` equivalent to its own negation.
+[Applying.proof](../Hstar/Oracle/AppliedDiagonal.lean) turns this
+observation into a Horn derivation. The self-application combinator
+`S I I`, where `S` is substitution and `I` is identity, is outside
+the data of every witness. There is no conflict with unrestricted
+application of programs in the ambient algebra.
+
+## One theory for sets and recursive programs
+
+[Applying.Recursion.theory](../Hstar/Oracle/AppliedAcceleration.lean)
+combines the seven laws, [the program background](conservative-stages.md)
+and a shorter form of [membership stages](stage-induction.md).
+The three theorems `sound`, `zfc` and `conservative` in that namespace
+give intended soundness, the source proof transfer and elimination of
+34 native signed shortcuts, respectively.
+
+For each recursion and observer we require a set whose members are
+exactly the stages where the observation changes. An observation
+changing at the limit must change somewhere. At a changing stage
+there is a member at which one more recursive step changes the
+observation. A minimal member of the set of changes now suffices
+for induction. [The model](../Hstar/Oracle/AppliedStageModel.lean)
+makes all stages outside the supporting inductive set constantly
+`BOT`, so the statement needs no parameter for that support. The
+stage program is still shared by every recursion and observer.
+
+The shared staged assertion has 509 distinct application subterms,
+including the whole set theory. This excludes the background laws.

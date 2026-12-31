@@ -46,10 +46,12 @@ theorem union {w u : Bundle} (a : Conservative s w) (k : Conservative s u) :
 def shortcuts := Acceleration.recursion ++ Support.localLaws ++ Support.compare ++
   Support.recursion ++ Support.iteration
 
-theorem conservative (b : Bool) : Conservative (theory b) shortcuts := by
-  have a : Conservative (theory b) Acceleration.recursion :=
-    fun _ j => Acceleration.conservative b _ (List.Subset.trans (includes b) j)
-  exact union (union (union (union a (localLaws b)) (compare b)) (recursion b)) (iteration b)
+theorem Supports.shortcuts_ok {b : Bool} (u : Supports b s) : Conservative s shortcuts :=
+  union (union (union (union u.toSupports.conservative (localLaws u)) (compare u))
+    (recursion u)) (iteration u)
+
+theorem conservative (b : Bool) : Conservative (theory b) shortcuts :=
+  (supports b).shortcuts_ok
 
 def dichotomy : Form 0 := .all
   (.iff (.eq (.post D (.var 0)) (.lit TOP)) (.neg (.eq (.var 0) (.lit BOT))))
@@ -114,19 +116,15 @@ theorem second (m : Interprets o s) (h : Observed o) (w : TwoValued o) (f : A) :
   rw [(w f).mpr (fun j => k (by rw [j]; exact h.idem _))]
   exact h.greatest m _
 
-theorem signs (b : Bool) : Conservative (signed b) Support.signs := by
-  have a : theory b ⊆ signed b := fun _ j => List.mem_append_left _ j
-  have r := List.Subset.trans (includes b) a
-  apply NativeLaw.compile (List.Subset.trans (Acceleration.base b) r)
-    (List.Subset.trans (Acceleration.wires b) r) (List.Subset.trans (Acceleration.signs b) r)
+theorem signs {b : Bool} (r : Supports b s) (j : fact dichotomy ∈ s) :
+    Conservative s Support.signs := by
+  apply NativeLaw.compile r.core r.wiring r.bridges
   · intro c k σ
     simp only [Support.signs,Work.unary,List.mem_append,List.mem_cons,
       List.not_mem_nil,or_false] at k
     rcases k with (rfl|rfl)|(rfl|rfl) <;> simp [one,Native.Fragment,Native.Supported]
   intro A _ u m c k σ
-  have h := Observed.recover (m.shrink a) (Acceleration.order (m.shrink r))
-    (fun _ j => List.mem_append_right _ j)
-  have j : fact dichotomy ∈ signed b := List.mem_append_right _ (.head _)
+  have h := r.observed m
   have w := iff.mp (m.proof (.fire j (fun _ => .k) (fun _ l => nomatch l)))
   have p (x : Term) : NativeLaw.TrueIn u (.no .strict x) ↔
       ¬ Below u (u.ap (u.const x) (u.const BOT)) (u.const BOT) := not_congr (m.strict x)
@@ -140,8 +138,17 @@ theorem signs (b : Bool) : Conservative (signed b) Support.signs := by
   · exact (second m h w _).mp
   exact (second m h w _).mpr
 
-theorem all_conservative (b : Bool) : Conservative (signed b) (shortcuts ++ Support.signs) :=
-  union (fun _ j => conservative b _ (fun _ k => j (List.mem_append_left _ k))) (signs b)
+theorem Supports.all_ok {b : Bool} (u : Supports b s) (j : fact dichotomy ∈ s) :
+    Conservative s (shortcuts ++ Support.signs) := union u.shortcuts_ok (signs u j)
+
+theorem all_conservative (b : Bool) : Conservative (signed b) (shortcuts ++ Support.signs) := by
+  have r : theory b ⊆ signed b := fun _ j => List.mem_append_left _ j
+  have k := supports b
+  have u : Supports b (signed b) :=
+    ⟨⟨List.Subset.trans k.core r,List.Subset.trans k.wiring r,List.Subset.trans k.bridges r,
+      List.Subset.trans k.equations r,fun m => k.induction (m.shrink r)⟩,
+      List.Subset.trans k.extra r⟩
+  exact u.all_ok (List.mem_append_right _ (.head _))
 
 end Detector
 end Hstar.Observation.Completion.Reflection.FirstOrder

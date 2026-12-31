@@ -68,12 +68,25 @@ theorem stages (b : Bool) : fact Indexed.Clock.premise ∈ theory b :=
 theorem order (m : Interprets o (theory b)) : Ordered o :=
   Ordered.iff.mp (m.equations (fun _ i => List.mem_append_right _ i))
 
-theorem compile {w : Bundle} (b : Bool) (k : ∀ c ∈ w, ∀ σ, Native.Fragment (c σ))
-    (h : ∀ {A : Type} [Nonempty A] {o : Ops A}, Interprets o (theory b) →
+/-- Different foundational assertions may supply the same induction theorem. -/
+structure Supports (b : Bool) (s : Bundle) : Prop where
+  core : Work.core b ⊆ s
+  wiring : FirstOrder.wiring ⊆ s
+  bridges : Native.bridges ⊆ s
+  equations : close Ordered.background ⊆ s
+  induction : ∀ {A : Type} [Nonempty A] {o : Ops A}, Interprets o s → Indexed.Induction o
+
+theorem supports (b : Bool) : Supports b (theory b) :=
+  ⟨base b,wires b,signs b,fun _ j => List.mem_append_right _ j,fun m => m.induction (stages b)⟩
+
+theorem Supports.order (u : Supports b s) (m : Interprets o s) : Ordered o :=
+  Ordered.iff.mp (m.equations u.equations)
+
+theorem compile {w : Bundle} (u : Supports b s) (k : ∀ c ∈ w, ∀ σ, Native.Fragment (c σ))
+    (h : ∀ {A : Type} [Nonempty A] {o : Ops A}, Interprets o s →
       Ordered o → Indexed.Induction o → ∀ c ∈ w, ∀ σ, NativeLaw.SoundIn o (c σ)) :
-    Conservative (theory b) w :=
-  NativeLaw.compile (base b) (wires b) (signs b) k fun m =>
-    h m (order m) (m.induction (stages b))
+    Conservative s w :=
+  NativeLaw.compile u.core u.wiring u.bridges k fun m => h m (u.order m) (u.induction m)
 
 def recursion : Bundle :=
   [two fun f x => ⟨[.le (f ▹ x) x],.le (Y ▹ f) x⟩,
@@ -91,8 +104,8 @@ theorem commute (h : Ordered o) (i : Indexed.Induction o) {f g : A}
   have r := h.ap k (o.post Y f)
   rwa [h.compose,h.compose,← h.fixed] at r
 
-theorem conservative (b : Bool) : Conservative (theory b) recursion := by
-  apply compile b
+theorem Supports.conservative (u : Supports b s) : Conservative s recursion := by
+  apply compile u
   · intro c k σ
     simp only [recursion,List.mem_cons,List.not_mem_nil,or_false] at k
     rcases k with rfl|rfl|rfl|rfl|rfl|rfl|rfl <;>
@@ -115,6 +128,9 @@ theorem conservative (b : Bool) : Conservative (theory b) recursion := by
     exact commute h i
   rw [m.ap,m.invoke Y]
   exact fun d => h.simulate i _ d.1 d.2
+
+theorem conservative (b : Bool) : Conservative (theory b) recursion :=
+  (supports b).conservative
 
 end Acceleration
 end Hstar.Observation.Completion.Reflection.FirstOrder

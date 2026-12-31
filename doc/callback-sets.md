@@ -166,6 +166,7 @@ core and the proof of a particular goal.
 | Eight laws with stages and shared constructors | 679,971 | 598 |
 | [Callable sets](callable-sets.md) | 290,781 | 1,515 |
 | Callable sets with shared constructors | 398,141 | 437 |
+| Callable sets with stages and shared constructors | 461,541 | 509 |
 | Stages and elementary program laws together | 676,813 | 2,647 |
 
 The first reduction keeps the arithmetic compiler and changes the
