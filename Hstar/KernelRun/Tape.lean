@@ -1,17 +1,149 @@
 module
 
-public import Hstar.KernelRun.Serialize
-public import Hstar.KernelRun.Block
-import Mathlib.Data.Finset.Attr
-import Mathlib.Tactic.Bound.Init
-import Mathlib.Tactic.SetLike
+public import Hstar.KernelQuote.Scalars
+public import Hstar.KernelRun.Machine
 
-/-! # Finite control, a binary alphabet and an unbounded tape -/
+/-! # From self-delimiting tree input to a binary tape controller -/
 
 @[expose] public section
 namespace Hstar.KernelRun
 
-open KernelQuote
+open Observation (Behavior)
+open Observation.Behavior
+local notation "val" => (Algebra.denote (D := Behavior))
+local infixl:70 " ▹ " => Term.app
+local infixl:70 " ◇ " => Observation.Behavior.app
+open KernelQuote ClosedLambda
+
+/-! ## An exact self-delimiting bit protocol for the host kernel -/
+
+namespace Wire
+
+/-- A leaf starts with zero. A node starts with one, followed by both children. -/
+def bits : QuotedTree → List Bool
+  | .leaf => [false]
+  | .node a b => true :: bits a ++ bits b
+
+def parse : Nat → List Bool → Option (QuotedTree × List Bool)
+  | 0, _ | _, [] => none
+  | _+1, false :: l => some (.leaf,l)
+  | n+1, true :: l => do
+    let (a,r) ← parse n l
+    let (b,s) ← parse n r
+    return (.node a b,s)
+
+theorem parse_bits (x : QuotedTree) (n : Nat) (l : List Bool) (h : (bits x).length ≤ n) :
+    parse n (bits x ++ l) = some (x,l) := by
+  induction x generalizing n l with
+  | leaf => cases n <;> simp_all [bits,parse]
+  | node a b i j =>
+    cases n with
+    | zero => simp [bits] at h
+    | succ n =>
+      simp only [bits,List.length_cons,List.length_append] at h
+      simp [bits,parse,List.append_assoc,i n (bits b ++ l) (by omega),j n l (by omega)]
+
+theorem parse_sound {n : Nat} {l s : List Bool} {x : QuotedTree}
+    (h : parse n l = some (x, s)) : l = bits x ++ s := by
+  induction n generalizing l s x with
+  | zero => contradiction
+  | succ n ih =>
+    cases l with
+    | nil => contradiction
+    | cons a l =>
+      cases a with
+      | false =>
+        simp only [parse,Option.some.injEq,Prod.mk.injEq] at h
+        rcases h with ⟨rfl,rfl⟩
+        rfl
+      | true =>
+        rw [parse] at h
+        obtain ⟨⟨a,u⟩,i,k⟩ := Option.bind_eq_some_iff.mp h
+        obtain ⟨⟨b,v⟩,j,r⟩ := Option.bind_eq_some_iff.mp k
+        cases Option.some.inj r
+        rw [ih i,ih j]
+        simp [bits]
+
+/-- A tape reader needs no end marker, even when the blank symbol is zero. -/
+theorem prefix_free {x y : QuotedTree} {u v : List Bool}
+    (h : bits x ++ u = bits y ++ v) : x = y ∧ u = v := by
+  let n := max (bits x).length (bits y).length
+  have a := parse_bits x n u (le_max_left ..)
+  rw [h,parse_bits y n v (le_max_right ..)] at a
+  exact (Prod.mk.inj (Option.some.inj a.symm))
+
+def read (l : List Bool) : Option QuotedTree := do
+  let (x,[]) ← parse l.length l | none
+  return x
+
+theorem read_iff (l : List Bool) (x : QuotedTree) : read l = some x ↔ l = bits x := by
+  constructor
+  · intro h
+    obtain ⟨⟨t,_ | ⟨_,_⟩⟩,i,k⟩ := Option.bind_eq_some_iff.mp h
+    · cases Option.some.inj k
+      simpa using parse_sound i
+    contradiction
+  rintro rfl
+  have h := parse_bits x (bits x).length [] le_rfl
+  rw [List.append_nil] at h
+  simp [read,h]
+
+end Wire
+
+/-! ## Linear traversal from quoted trees to a binary machine tape -/
+
+namespace Wire
+
+def word := boolean.list.put
+
+def cons (b : Bool) := Term.quotedNode ▹ Term.quoteTree (boolean.put b)
+
+theorem cons_apply (b : Bool) (l : List Bool) :
+    val (cons b) ◇ quoteTree (word l) = quoteTree (word (b :: l)) := rfl
+
+/-- Prepend the left subtree to the right subtree and the old tail. -/
+def branch := Expr.closeFin
+  (.const (cons true) ⋆ (v3 ⋆ v1 ⋆ (v3 ⋆ v0 ⋆ v2))).bindFin.bindFin.bindFin.bindFin
+
+def walk := Expr.closeFin
+  (v1 ⋆ (.const (cons false) ⋆ v0) ⋆ (.const branch ⋆ v2 ⋆ v0)).bindFin.bindFin.bindFin
+
+def writer := Term.leastFixedPoint ▹ walk
+
+def tape := Expr.closeFin (.const writer ⋆ v0 ⋆ .const .k).bindFin
+
+theorem branch_apply (r z x y : Behavior) : val branch ◇ r ◇ z ◇ x ◇ y =
+    val (cons true) ◇ (r ◇ x ◇ (r ◇ y ◇ z)) := by
+  simp only [branch,Expr.denote_closeFin,Expr.eval_bindFin_apply,Algebra.eval]
+  rfl
+
+theorem walk_apply (r t z : Behavior) :
+    val walk ◇ r ◇ t ◇ z = t ◇ (val (cons false) ◇ z) ◇ (val branch ◇ r ◇ z) := by
+  simp only [walk,Expr.denote_closeFin,Expr.eval_bindFin_apply,Algebra.eval]
+  rfl
+
+theorem writer_apply (x : QuotedTree) (l : List Bool) :
+    val writer ◇ quoteTree x ◇ quoteTree (word l) = quoteTree (word (bits x ++ l)) := by
+  have r : val writer = fixed (val walk) := leastFixedPoint_apply (val walk)
+  induction x generalizing l with
+  | leaf =>
+    rw [r,fixed_unfold,walk_apply,quotedLeaf_apply,cons_apply]
+    rfl
+  | node a b i j =>
+    rw [r,fixed_unfold,walk_apply,quoteTree_node_apply,branch_apply,← r,j,i,cons_apply]
+    simp [bits]
+
+theorem tape_apply (x : QuotedTree) :
+    val tape ◇ quoteTree x = quoteTree (word (bits x)) := by
+  have h (a : Behavior) : val tape ◇ a = val writer ◇ a ◇ quoteTree (word []) := by
+    simp only [tape,Expr.denote_closeFin,Expr.eval_bindFin_apply,Algebra.eval]
+    rfl
+  rw [h,writer_apply,List.append_nil]
+
+end Wire
+
+/-! ## Finite control, a binary alphabet and an unbounded tape -/
+
 namespace Tape
 
 inductive Dir where
@@ -100,6 +232,74 @@ theorem dispatch_step (d : Controller n) (i : Fin n) (t : Cells) :
   rw [dispatch,Block.step,read_step]
   cases t.seen <;> exact issue_step i t _
 
+end Tape
+
+/-! ## Compiler correctness for every finite binary tape controller -/
+
+namespace Tape
+variable {n : Nat}
+
+def lookup : List Block → Reg → Block
+  | [], _ => .reject
+  | b :: bs, test => .branch test b (lookup bs test.right)
+
+theorem lookup_index (bs : List Block) (k : Nat) (x : QuotedTree) (z : Reg)
+    (e : Reg.get x z = TreeCode.nat k) :
+    Block.step x (lookup bs z) = Block.step x (bs[k]?.getD .reject) := by
+  induction bs generalizing k z with
+  | nil => rfl
+  | cons b bs ih =>
+    rw [lookup,Block.step,e]
+    cases k with
+    | zero => rfl
+    | succ k => exact ih k z.right (by rw [Reg.get,e]; rfl)
+
+namespace Controller
+
+variable (d : Controller n)
+
+def block := lookup (List.ofFn (dispatch d)) (.left .input)
+
+def machine : Machine :=
+  ⟨.pair (.lit (TreeCode.nat d.start.val)) (.pair (.lit .leaf) .input),d.block⟩
+
+theorem one (i : Fin n) (t : Cells) :
+    Block.step (config i t) d.block = signal t (d.action i t.seen) := by
+  rw [block,lookup_index _ i.val _ _ rfl]
+  simpa [List.getElem?_ofFn] using dispatch_step d i t
+
+theorem simulates (i : Fin n) (t : Cells) :
+    d.block.Accepts (config i t) ↔ Hits d i t := by
+  constructor
+  · intro h
+    generalize e : config i t = x at h
+    induction h generalizing i t with
+    | stop a =>
+      rw [← e,one] at a
+      cases w : d.action i t.seen with
+      | stop b =>
+        rw [w] at a
+        cases b
+        · contradiction
+        exact .stop w
+      | go b dir j => rw [w] at a; contradiction
+    | more a _ ih =>
+      rw [← e,one] at a
+      cases w : d.action i t.seen with
+      | stop b => rw [w] at a; cases b <;> contradiction
+      | go b dir j =>
+        rw [w,signal] at a
+        exact .go w (ih _ _ (Signal.resume.inj a))
+  intro h
+  induction h with
+  | stop e => exact .stop (by rw [one,e]; rfl)
+  | go e _ ih => exact .more (by rw [one,e]; rfl) ih
+
+theorem machine_iff (l : List Bool) :
+    d.machine.Accepts (Wire.word l) ↔ d.Accepts l :=
+  d.simulates d.start ⟨[],l⟩
+
+end Controller
 end Tape
 
 end Hstar.KernelRun

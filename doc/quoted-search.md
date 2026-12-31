@@ -93,7 +93,7 @@ for the kernel is needed.
 1. Serialize one tree in preorder with a zero for a leaf and a one for
    an internal node. Starting with one slot, consume a slot at each bit
    and add two for a node. Stop at zero slots. The remaining blank tape
-   is never part of the request. [Wire.prefix_free](../Hstar/KernelRun/Wire.lean)
+   is never part of the request. [Wire.prefix_free](../Hstar/KernelRun/Tape.lean)
    proves the needed uniqueness. For finite buffers the host additionally
    checks the exact end, including trailing zeros.
 2. A fixed linked program can be simulated with a finite instruction
@@ -129,10 +129,10 @@ dependent type theory.
 
 ## Checked boundary
 
-[Wire.driver_iff](../Hstar/KernelRun/Driver.lean) covers every finite
-input buffer. [Controller.simulates](../Hstar/KernelRun/Control.lean)
+[Wire.driver_iff](../Hstar/KernelRun/Uniform.lean) covers every finite
+input buffer. [Controller.simulates](../Hstar/KernelRun/Tape.lean)
 reduces the two tape stacks and control table to a finite program of
-tree operations. [Block.live](../Hstar/KernelRun/Execution.lean)
+tree operations. [Block.live](../Hstar/KernelRun/Machine.lean)
 proves that its least fixed point succeeds exactly on finite accepting
 runs, including the reverse implication for divergent computations.
 [Machine.verify](../Hstar/KernelRun/Machine.lean) and `Machine.prove`
@@ -140,7 +140,7 @@ can also be used directly, bypassing the tape.
 
 For the Lean constant `Lean.Kernel.Environment.addDeclCore`, the theorem
 `Hstar.KernelRun.uniform` explicitly takes a hypothesis that a controller
-agrees with [the driver](../Hstar/KernelRun/Driver.lean) on all trees.
+agrees with [the driver](../Hstar/KernelRun/Uniform.lean) on all trees.
 The constant is supplied by foreign code. No such agreement theorem was
 assumed as an axiom.
 
@@ -150,7 +150,7 @@ See [nameless quotation](kernel-quotation.md) for the exact erasures.
 
 ## The whole archive
 
-[Archive.theorem_iff](../Hstar/KernelRun/Theorems.lean) represents the
+[Archive.theorem_iff](../Hstar/KernelRun/Uniform.lean) represents the
 host's accepted statement and proof pairs as a join in the completion,
 without an effectiveness hypothesis. [Archive.exact_index](../Hstar/KernelRun/Index.lean)
 constructs the exact join by one finite program from a recognizer that

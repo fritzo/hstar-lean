@@ -1,5 +1,5 @@
-import Hstar.KernelRun.Hosting
-import Hstar.KernelRun.Driver
+import Hstar.KernelRun.Reflection
+import Hstar.KernelRun.Uniform
 
 /-! Check closed proofs and negative controls on the verified tree machine. -/
 

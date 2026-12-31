@@ -8,8 +8,8 @@ It gives no general rule for inferring a statement from a claim of truth.
 
 ## Two instances and the general theorem
 
-[Native.checks_itself](../Hstar/KernelRun/Hosting.lean) specializes to the
-nine rules alone. [Native.checks_arithmetic](../Hstar/KernelRun/Hosting.lean)
+[Native.checks_itself](../Hstar/KernelRun/Reflection.lean) specializes to the
+nine rules alone. [Native.checks_arithmetic](../Hstar/KernelRun/Reflection.lean)
 adds the annihilator core for second-order arithmetic, with either setting
 of the projection flag. Both are exact for *every* signed ground claim.
 The second instance uses the original core, before the engineering
@@ -42,13 +42,13 @@ the original arithmetic interpretation.
 
 ## What the checker does
 
-[Horn.checker](../Hstar/KernelRun/Check.lean) is a finite tree machine.
+[Horn.checker](../Hstar/KernelRun/Compiler.lean) is a finite tree machine.
 An instruction supplies a rule number and a shared substitution.
 Pop the current goal, compare it structurally with the instantiated
 conclusion and push the instantiated premises. Finish only with an
 empty stack and empty certificate. Default projections on malformed
 trees give total substitutions. No assumption about well-formed
-certificates enters [soundness](../Hstar/KernelRun/Stack.lean).
+certificates enters [soundness](../Hstar/KernelRun/Compiler.lean).
 
 [Horn.complete](../Hstar/KernelRun/Compiler.lean) builds certificates for
 all derivations. [Horn.model](../Hstar/KernelRun/Compiler.lean) identifies
@@ -56,12 +56,12 @@ the compiled program with the exact join of all derived trees, using
 [proof erasure](quoted-search.md#the-whole-archive). This also works for arbitrary
 finite lists of tree rules outside the signed fragment.
 
-[Native.has_iff](../Hstar/KernelRun/Program.lean) connects the tree
+[Native.has_iff](../Hstar/KernelRun/Reflection.lean) connects the tree
 machine to the actual inductive deduction relation. Eighteen structural
 rules implement equational logic and transport. The compiler adds
 the forward orientation and each permitted contrapositive. If several
 premises become the same fact under a substitution, a reverse step may
-discharge *all* those occurrences. Two [auxiliary clauses](../Hstar/KernelRun/Except.lean)
+discharge *all* those occurrences. Two [auxiliary clauses](../Hstar/KernelRun/Atoms.lean)
 implement “this is the discharged fact or it has a proof”. Equality has
 no negative partner. There is no closed-world negation.
 
@@ -74,7 +74,7 @@ are added. The proof eliminates each use of the shortcut. This is
 stronger than showing that the shortcut holds in the intended model.
 
 ```sh
-lake build Hstar.KernelRun.Hosting
+lake build Hstar.KernelRun.Reflection
 lake env lean scripts/host_rules.lean
 ```
 
@@ -88,7 +88,7 @@ machine tests. They give no saturation or database performance estimate.
 ## Rules with parameters
 
 A proof for a list of ground instances would cover only that list.
-[Plan.instantiate](../Hstar/KernelRun/Local.lean) uses fresh formal
+[Plan.instantiate](../Hstar/KernelRun/Accelerate.lean) uses fresh formal
 parameters, which can be interpreted by any simultaneous assignment
 of closed programs. This generalization works because every operation
 of the signed proof checker preserves the
@@ -105,13 +105,13 @@ alone does not assert a distinct premise unconditionally.
 ### What acceleration guarantees
 
 [Law.accelerate](../Hstar/KernelRun/Accelerate.lean) eliminates uses of
-the added rule in all deductions. [Native.program_iff](../Hstar/KernelRun/Certificates.lean)
+the added rule in all deductions. [Native.program_iff](../Hstar/KernelRun/Accelerate.lean)
 equates existence of the proof streams with derivability of finitely
-many ordinary program tests. [Horn.checked](../Hstar/KernelRun/Fast.lean)
+many ordinary program tests. [Horn.checked](../Hstar/KernelRun/Compiler.lean)
 replaces the machine's traversal of equality tasks by a direct tree
 comparison and preserves acceptance on every input.
 
-[Two examples](../Hstar/KernelRun/Shortcuts.lean) are checked by
+[Two examples](../Hstar/KernelRun/Accelerate.lean) are checked by
 kernel reduction. Write `I` for identity and `NLESS` for negated program
 order. The base is the nine computation rules.
 
@@ -127,6 +127,6 @@ parameter proofs. They say nothing about how quickly a finite engine
 will find the streams.
 
 ```sh
-lake build Hstar.KernelRun.Shortcuts
-lake env leanchecker Hstar.KernelRun.Shortcuts
+lake build Hstar.KernelRun.Accelerate
+lake env leanchecker Hstar.KernelRun.Accelerate
 ```
