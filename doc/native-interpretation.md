@@ -8,6 +8,26 @@ the first question and an open research problem for the third.
 The [search boundary](search-boundary.md) treats arbitrary completed
 inputs and shows why even a completed comparison oracle has limits.
 
+## Three costs with different answers
+
+Keep the units of a quantitative theorem explicit. Recent examples
+give a separation for one proof system and a lower bound independent
+of the decoder for a different problem.
+
+* **Describing an operation.** A fixed oracle leaves the worst case
+  exponential for [Boolean vector operations](vector-cost.md), counting
+  distinct applications. Even elementary functions can be expensive
+  under a table translation. [Using programs as states](online-vectors.md)
+  lets one finite program work across arbitrarily many lengths.
+* **Checking a shared derivation.** For the test reading bit `n` of
+  a [binary stream](binary-search.md), numbered from zero, two rules
+  give an optimal proof of universal success in `n + 3` deductions,
+  given the native premises. Exhaustive prefix enumeration at a common
+  depth needs at least `2^(n+1)` cases.
+* **Discovering a proof.** Neither count measures the smallest saturated
+  carrier that contains all needed intermediate terms. A theorem
+  establishing an oracle advantage for this cost remains open.
+
 ## When a single observation forces an oracle
 
 Consider the following family from [native validity](native-validity.md).

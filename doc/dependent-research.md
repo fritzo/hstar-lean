@@ -18,6 +18,32 @@ states an ordinary program equation. For [intersections](search-boundary.md)
 one may need to retain an explicit universal guard, even for two
 retractions admitting such equations separately.
 
+## When to keep a binder
+
+Try three separate constructions for every type. First recognize
+membership by an equation. Then try to observe agreement of two
+programs on members. Finally try to eliminate the observation rules
+inside the reference proof calculus. Success at one step can leave
+the next step open.
+
+* [Two relabelings](two-probes.md) characterize coordinate selection.
+  They explain why [finite actions](finite-actions.md) have economical
+  implementations and how to recover a [typed substitution](typed-substitution.md)
+  from an operation on tests. [List reversal](machine-replay.md) gives
+  a signed replay with two uses of a general machine rule.
+* [Scott lists](observed-lists.md) and
+  [dependent families](dependent-presentations.md) allow finite
+  observation programs for many data types. [Lean vectors](lean-vectors.md)
+  carry these through a genuinely length-dependent arrow. The
+  [cost of arbitrary tables](vector-cost.md) suggests instead seeking
+  common structure such as [causality](online-vectors.md).
+* A [countable cover](observation-cover.md) is necessary for an
+  observer. For [binary streams](binary-search.md), universal success
+  still admits finite proofs by splitting the input. An
+  [existential witness](stream-witness-rule.md) expresses this in the
+  existing proof predicate. For arbitrary natural number streams even
+  this repair can fail. A universal rule can survive all these limits.
+
 ## Start with the two-letter example
 
 Two short programs suffice for every binary word. Write application by
