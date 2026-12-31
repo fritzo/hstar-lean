@@ -524,6 +524,7 @@ import Hstar.Oracle.LevelPower
 import Hstar.Oracle.LevelRestriction
 import Hstar.Oracle.LevelSelection
 import Hstar.Oracle.LimitTest
+import Hstar.Oracle.ListOrbit
 import Hstar.Oracle.LocalAdequacy
 import Hstar.Oracle.LocalEquations
 import Hstar.Oracle.LocalJoinBasis
@@ -567,6 +568,9 @@ import Hstar.Oracle.LoopRead
 import Hstar.Oracle.LoopReplay
 import Hstar.Oracle.LoopSpelling
 import Hstar.Oracle.LoopStream
+import Hstar.Oracle.MachineDecoder
+import Hstar.Oracle.MachineReplay
+import Hstar.Oracle.MachineRules
 import Hstar.Oracle.MaskArithmetic
 import Hstar.Oracle.MaskBoolean
 import Hstar.Oracle.MaskCenter
@@ -802,6 +806,10 @@ import Hstar.Oracle.RestrictionLaw
 import Hstar.Oracle.RestrictionOperations
 import Hstar.Oracle.RestrictionShortcuts
 import Hstar.Oracle.RestrictionTransfer
+import Hstar.Oracle.ReverseLists
+import Hstar.Oracle.ReverseReplay
+import Hstar.Oracle.ReverseSeparation
+import Hstar.Oracle.ReverseTranslation
 import Hstar.Oracle.RouteRecursion
 import Hstar.Oracle.RowModel
 import Hstar.Oracle.RowSelection
@@ -989,6 +997,7 @@ import Hstar.Oracle.TestLimit
 import Hstar.Oracle.TestTerms
 import Hstar.Oracle.Total
 import Hstar.Oracle.TraceComparison
+import Hstar.Oracle.TraceSimulation
 import Hstar.Oracle.TraceTest
 import Hstar.Oracle.Transfer
 import Hstar.Oracle.TreeLaws
@@ -26712,6 +26721,35 @@ info: 'Hstar.Observation.Completion.LimitTest.test_eq_identity_iff' depends on a
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.LimitTest.test_eq_identity_iff
 
+/-! ## Hstar.Oracle.ListOrbit -/
+
+/--
+info: @Hstar.Observation.Completion.TraceTest.Lists.all_eq : ∀ {f g : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.TraceTest.Lists.all.app f = Hstar.Observation.Completion.TraceTest.Lists.all.app g ↔
+    ∀ (l : List Hstar.Observation.Completion),
+      f.app (Hstar.Observation.Completion.TraceTest.Lists.encode l) =
+        g.app (Hstar.Observation.Completion.TraceTest.Lists.encode l)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.TraceTest.Lists.all_eq
+/--
+info: 'Hstar.Observation.Completion.TraceTest.Lists.all_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.TraceTest.Lists.all_eq
+/--
+info: @Hstar.Observation.Completion.TraceTest.Lists.list_value : ∀ {α : Type u_1} (p : α → Hstar.Term) (l : List α),
+  Hstar.Observation.Completion.DataTerms.value (Hstar.Observation.Completion.Reflection.Work.Variance.list p l) =
+    Hstar.Observation.Completion.TraceTest.Lists.encode (List.map (Hstar.Observation.Completion.DataTerms.value ∘ p) l)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.TraceTest.Lists.list_value
+/--
+info: 'Hstar.Observation.Completion.TraceTest.Lists.list_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.TraceTest.Lists.list_value
+
 /-! ## Hstar.Oracle.LocalAdequacy -/
 
 /--
@@ -28351,6 +28389,99 @@ info: 'Hstar.Observation.Completion.Reflection.Loop.unfold_at' depends on axioms
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.Loop.unfold_at
+
+/-! ## Hstar.Oracle.MachineDecoder -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Machines.decoder_valid : Hstar.Observation.Completion.Reflection.Work.Certified
+  Hstar.Observation.Completion.Reflection.FirstOrder.Machines.readback
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Machines.decoder_valid
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Machines.decoder_valid' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Machines.decoder_valid
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Machines.erase_readback : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Detector.Supports b s →
+    Hstar.Observation.Completion.Reflection.Work.Signed.Conservative s
+      Hstar.Observation.Completion.Reflection.FirstOrder.Machines.readback
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Machines.erase_readback
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Machines.erase_readback' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Machines.erase_readback
+
+/-! ## Hstar.Oracle.MachineReplay -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Machines.invariant : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {d e r t x : Hstar.Term},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Machines.Beta s →
+    Hstar.Observation.Completion.Reflection.FirstOrder.Machines.forSource d ⊆ s →
+      Hstar.Observation.Completion.Reflection.Work.Proves s
+          (Hstar.Observation.Completion.Reflection.FirstOrder.Machines.square r d e) →
+        Hstar.Observation.Completion.Reflection.Work.Proves s
+            (Hstar.Observation.Completion.Reflection.FirstOrder.Machines.square t d e) →
+          Hstar.Observation.Completion.Reflection.Work.Proves s
+              (Hstar.Observation.Completion.Reflection.Work.Claim.eq (r.app x) (t.app x)) →
+            ∀ (g : Hstar.Term),
+              Hstar.Observation.Completion.Reflection.Work.Proves s
+                (Hstar.Observation.Completion.Reflection.Work.Claim.eq
+                  ((Hstar.Observation.Completion.Reflection.FirstOrder.Machines.observer d x).app (g.comp r))
+                  ((Hstar.Observation.Completion.Reflection.FirstOrder.Machines.observer d x).app (g.comp t)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Machines.invariant
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Machines.invariant' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Machines.invariant
+
+/-! ## Hstar.Oracle.MachineRules -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Machines.eliminate : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {b : Bool},
+  Hstar.Observation.Completion.Reflection.FirstOrder.Detector.Supports b s →
+    ∀ (src : (ℕ → Hstar.Term) → Hstar.Term),
+      Hstar.Observation.Completion.Reflection.Work.Signed.Conservative s
+        (Hstar.Observation.Completion.Reflection.FirstOrder.Machines.laws src)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Machines.eliminate
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Machines.eliminate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Machines.eliminate
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Machines.valid : ∀ (src : (ℕ → Hstar.Term) → Hstar.Term),
+  Hstar.Observation.Completion.Reflection.Work.Certified
+    (Hstar.Observation.Completion.Reflection.FirstOrder.Machines.laws src)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Machines.valid
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Machines.valid' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Machines.valid
 
 /-! ## Hstar.Oracle.MaskArithmetic -/
 
@@ -39335,6 +39466,118 @@ info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.theorem_of
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Restriction.theorem_of_four
 
+/-! ## Hstar.Oracle.ReverseLists -/
+
+/--
+info: Hstar.Observation.Completion.TraceTest.Lists.fails : ¬Hstar.Observation.Completion.TraceTest.Lists.rev.comp
+        Hstar.Observation.Completion.TraceTest.Lists.rev ≤
+      Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ∧
+  ¬Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ≤
+      Hstar.Observation.Completion.TraceTest.Lists.rev.comp Hstar.Observation.Completion.TraceTest.Lists.rev
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.TraceTest.Lists.fails
+/--
+info: 'Hstar.Observation.Completion.TraceTest.Lists.fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.TraceTest.Lists.fails
+/--
+info: Hstar.Observation.Completion.TraceTest.Lists.reverse : ∀ (l : List Hstar.Observation.Completion),
+  Hstar.Observation.Completion.TraceTest.Lists.rev.app (Hstar.Observation.Completion.TraceTest.Lists.encode l) =
+    Hstar.Observation.Completion.TraceTest.Lists.encode l.reverse
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.TraceTest.Lists.reverse
+/--
+info: 'Hstar.Observation.Completion.TraceTest.Lists.reverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.TraceTest.Lists.reverse
+/--
+info: Hstar.Observation.Completion.TraceTest.Lists.reverse_reverse : Hstar.Observation.Completion.TraceTest.Lists.all.app
+    (Hstar.Observation.Completion.TraceTest.Lists.rev.comp Hstar.Observation.Completion.TraceTest.Lists.rev) =
+  Hstar.Observation.Completion.TraceTest.Lists.all.app
+    (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.TraceTest.Lists.reverse_reverse
+/--
+info: 'Hstar.Observation.Completion.TraceTest.Lists.reverse_reverse' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.TraceTest.Lists.reverse_reverse
+
+/-! ## Hstar.Oracle.ReverseReplay -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Machines.Reverse.checked : ∀ (b : Bool),
+  Hstar.Observation.Completion.Reflection.Work.Proves
+    (Hstar.Observation.Completion.Reflection.FirstOrder.Detector.theory b)
+    Hstar.Observation.Completion.Reflection.FirstOrder.Machines.Reverse.goal
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Machines.Reverse.checked
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Machines.Reverse.checked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Machines.Reverse.checked
+
+/-! ## Hstar.Oracle.ReverseSeparation -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Machines.Reverse.joint : ∀ (b : Bool),
+  have t :=
+    Hstar.Observation.Completion.Reflection.FirstOrder.Detector.theory b ++
+      Hstar.Observation.Completion.Reflection.Work.Spine.rules;
+  Hstar.Observation.Completion.Reflection.Work.Certified t ∧
+    Hstar.Observation.Completion.Reflection.Work.Proves t
+        Hstar.Observation.Completion.Reflection.FirstOrder.Machines.Reverse.goal ∧
+      Hstar.Observation.Completion.Reflection.Work.Proves t
+          (Hstar.Observation.Completion.Reflection.Work.Claim.nle
+            (Hstar.Observation.Completion.TraceTest.Lists.revKey.comp
+              Hstar.Observation.Completion.TraceTest.Lists.revKey)
+            Hstar.Term.identity) ∧
+        Hstar.Observation.Completion.Reflection.Work.Proves t
+          (Hstar.Observation.Completion.Reflection.Work.Claim.nle Hstar.Term.identity
+            (Hstar.Observation.Completion.TraceTest.Lists.revKey.comp
+              Hstar.Observation.Completion.TraceTest.Lists.revKey))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Machines.Reverse.joint
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Machines.Reverse.joint' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Machines.Reverse.joint
+
+/-! ## Hstar.Oracle.ReverseTranslation -/
+
+/--
+info: @Hstar.Observation.Completion.Reflection.FirstOrder.Machines.Reverse.translated : ∀
+  {s : Hstar.Observation.Completion.Reflection.Work.Bundle} {α : Type u_1} (enc : α → Hstar.Term),
+  Hstar.Observation.Completion.Reflection.FirstOrder.Machines.Beta s →
+    Hstar.Observation.Completion.Reflection.Work.Variance.Computes s
+      (Hstar.Observation.Completion.Reflection.Work.Variance.list enc)
+      (Hstar.Observation.Completion.Reflection.Work.Variance.list enc)
+      Hstar.Observation.Completion.TraceTest.Lists.revKey List.reverse
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Machines.Reverse.translated
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Machines.Reverse.translated' depends on axioms: [propext,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Machines.Reverse.translated
+
 /-! ## Hstar.Oracle.RouteRecursion -/
 
 /--
@@ -47680,6 +47923,64 @@ info: 'Hstar.Observation.Completion.TraceTest.test_le' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.TraceTest.test_le
+
+/-! ## Hstar.Oracle.TraceSimulation -/
+
+/--
+info: @Hstar.Observation.Completion.TraceTest.exact_law : ∀ {d e r : Hstar.Observation.Completion},
+  ((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.TraceTest.machine).app d).comp
+        (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+              (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))).app
+          r) =
+      (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+                (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))).app
+            r).comp
+        ((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.TraceTest.machine).app e) ↔
+    Hstar.Observation.Completion.TraceTest.intertwines d e r
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.TraceTest.exact_law
+/--
+info: 'Hstar.Observation.Completion.TraceTest.exact_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.TraceTest.exact_law
+/--
+info: @Hstar.Observation.Completion.TraceTest.faithful : ∀ {d e : Hstar.Observation.Completion},
+  (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.TraceTest.machine).app d ≤
+      (Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.TraceTest.machine).app e ↔
+    d ≤ e
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.TraceTest.faithful
+/--
+info: 'Hstar.Observation.Completion.TraceTest.faithful' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.TraceTest.faithful
+/--
+info: @Hstar.Observation.Completion.TraceTest.forward : ∀ {d e r : Hstar.Observation.Completion},
+  ((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.TraceTest.machine).app d).comp
+        (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+              (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))).app
+          r) ≤
+      (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+                (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))).app
+            r).comp
+        ((Hstar.Observation.Completion.DataTerms.value Hstar.Observation.Completion.TraceTest.machine).app e) ↔
+    ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b)).app r).comp d ≤
+      (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+                (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))).app
+            r).comp
+        e
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.TraceTest.forward
+/--
+info: 'Hstar.Observation.Completion.TraceTest.forward' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.TraceTest.forward
 
 /-! ## Hstar.Oracle.TraceTest -/
 
