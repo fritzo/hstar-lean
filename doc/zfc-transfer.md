@@ -7,6 +7,11 @@ specific finite class theory has a well-founded membership graph on
 the natural numbers. This is a large axiom of existence. Counting it
 as one fact says very little about its cost or its naturalness.
 
+See [callback sets](callback-sets.md) for smaller alternatives and a
+comparison of the exact program terms. [Stage induction](stage-induction.md)
+uses a strengthened version of the indexed presentation to export an
+ordinary recursive equation.
+
 ## What transfers
 
 [Graph.zfc_transfer](../Hstar/Oracle/WorkZFC.lean) connects three separate

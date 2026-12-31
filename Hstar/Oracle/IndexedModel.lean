@@ -47,8 +47,12 @@ theorem member_at (f x y : Completion) :
   simp only [relates,concrete,combine,row,box,value_app]
   exact (iff_of_eq (congrArg (fun t => t = _) (j_apply ..))).trans sup_eq_right
 
+/-- Arbitrary external assignments to these data have completed names. -/
+def Addresses (z : Completion) :=
+  ∀ g : Carrier concrete z → Completion, ∃ t, ∀ x, app t x.val = g x
+
 theorem realize (A : DataPrograms α) (e : Rel α) (c : α → Rel α) (a : α) :
-    ∃ (z : Completion) (f : α ≃ Carrier concrete z), accepts concrete z (point concrete z) ∧
+    ∃ (z : Completion) (f : α ≃ Carrier concrete z), Addresses z ∧ accepts concrete z (point concrete z) ∧
       (∀ i j, edge concrete z (f i) (f j) ↔ e i j) ∧
       ∀ i j k, table concrete z (f i) (f j) (f k) ↔ c i j k := by
   obtain ⟨u,h⟩ := Callbacks.write A (fun i => A.relTable A (c i))
@@ -60,7 +64,12 @@ theorem realize (A : DataPrograms α) (e : Rel α) (c : α → Rel α) (a : α) 
     ⟨fun _ _ k => A.injective (congrArg Subtype.val k),fun x => by
       obtain ⟨i,k⟩ := (r _).mp x.property
       exact ⟨i,Subtype.ext k⟩⟩
-  refine ⟨z,Equiv.ofBijective f b,(r _).mpr ⟨a,?_⟩,?_,?_⟩
+  refine ⟨z,Equiv.ofBijective f b,?_,(r _).mpr ⟨a,?_⟩,?_,?_⟩
+  · intro g
+    obtain ⟨t,k⟩ := Callbacks.write A (g ∘ f)
+    refine ⟨t,fun x => ?_⟩
+    obtain ⟨i,rfl⟩ := b.surjective x
+    exact k i
   · simp only [point,concrete,z,pack,second_value,tl_pair]
   · intro i j
     rw [edge,member_at]
@@ -79,13 +88,13 @@ theorem realize (A : DataPrograms α) (e : Rel α) (c : α → Rel α) (a : α) 
 
 theorem realize_model (A : DataPrograms α) (e : Rel α) (c : α → Rel α) (a : α)
     (h : Universe e (Named c)) :
-    ∃ z, Witness concrete z ∧ ∀ p, holds (edge concrete z) p ↔ holds e p := by
-  obtain ⟨z,f,i,j,k⟩ := realize A e c a
+    ∃ z, Witness concrete z ∧ Addresses z ∧ ∀ p, holds (edge concrete z) p ↔ holds e p := by
+  obtain ⟨z,f,w,i,j,k⟩ := realize A e c a
   have m (p : Rule 0) : p.trueAt (edge concrete z) (table concrete z) Fin.elim0 ↔
       p.trueAt e c Fin.elim0 := by
     have u := Rule.transport f j k Fin.elim0 p
     rwa [show f ∘ (Fin.elim0 : Fin 0 → α) = Fin.elim0 by funext a; exact a.elim0] at u
-  refine ⟨z,⟨i,fun p l => (m p).mpr ((laws_iff e c).mpr h p l)⟩,fun p => ?_⟩
+  refine ⟨z,⟨i,fun p l => (m p).mpr ((laws_iff e c).mpr h p l)⟩,w,fun p => ?_⟩
   exact ((Rule.ofFormula_iff _ (table concrete z) _ p).symm.trans (m _)).trans
     (Rule.ofFormula_iff ..)
 

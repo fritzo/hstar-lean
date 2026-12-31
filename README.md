@@ -94,7 +94,10 @@ Beyond the paper, checked Lean 4 results are organized into eight areas
 - **[Set theory](doc/zfc-transfer.md)** adds a closed assertion that a
   [finite class theory](doc/class-models.md) has a well-founded model.
   Every proof of Zermelo–Fraenkel set theory with choice in the source
-  calculus gives a program deduction. For [learning new rules](doc/conservative-learning.md),
+  calculus gives a program deduction. [Indexed callback tables](doc/callback-sets.md)
+  give a smaller assertion with internal Foundation. Adding
+  [membership stages](doc/stage-induction.md) yields a native
+  fixed-point equation. For [learning new rules](doc/conservative-learning.md),
   distinguish the conservativity of translated assertions from that of
   [native program laws](doc/native-validity.md). A counterexample to a
   native law amounts to [one equation](doc/equation-witnesses.md).
