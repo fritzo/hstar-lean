@@ -129,6 +129,7 @@ import Hstar.Oracle.ClassicalSwap
 import Hstar.Oracle.ClassicalTransport
 import Hstar.Oracle.ClassifierClosure
 import Hstar.Oracle.ClosureOrdinal
+import Hstar.Oracle.ClosureUniverse
 import Hstar.Oracle.CodeIndex
 import Hstar.Oracle.CodeInduction
 import Hstar.Oracle.CodeObstruction
@@ -549,6 +550,8 @@ import Hstar.Oracle.ObserverBranch
 import Hstar.Oracle.ObserverClosure
 import Hstar.Oracle.ObserverGuard
 import Hstar.Oracle.ObserverIntersection
+import Hstar.Oracle.ObserverLeast
+import Hstar.Oracle.ObserverLift
 import Hstar.Oracle.ObserverMasks
 import Hstar.Oracle.ObserverMembership
 import Hstar.Oracle.ObserverOrbit
@@ -556,6 +559,7 @@ import Hstar.Oracle.ObserverOrder
 import Hstar.Oracle.ObserverProduct
 import Hstar.Oracle.ObserverQuantifier
 import Hstar.Oracle.ObserverSection
+import Hstar.Oracle.ObserverSectionClosure
 import Hstar.Oracle.ObserverTerms
 import Hstar.Oracle.ObserverType
 import Hstar.Oracle.ObserverVariance
@@ -7119,6 +7123,63 @@ info: 'Hstar.QLess.stage_strict' depends on axioms: [propext, Classical.choice, 
 -/
 #guard_msgs in
 #print axioms Hstar.QLess.stage_strict
+
+/-! ## Hstar.Oracle.ClosureUniverse -/
+
+/--
+info: Hstar.Observation.Completion.Dependent.Domain.distinct_choices : Hstar.Observation.Completion.Dependent.Domain.polymorphic.app
+      (Hstar.Observation.Completion.embed TOP) =
+    Hstar.Observation.Completion.embed TOP ∧
+  Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint) ≠
+    Hstar.Observation.Completion.embed TOP
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Domain.distinct_choices
+/--
+info: 'Hstar.Observation.Completion.Dependent.Domain.distinct_choices' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Domain.distinct_choices
+/--
+info: @Hstar.Observation.Completion.Dependent.Domain.impredicative : ∀ {d r : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Dependent.Domain.Code r →
+    Hstar.Observation.Completion.Dependent.Domain.Maps r Hstar.Observation.Completion.Dependent.Domain.scott d →
+      Hstar.Observation.Completion.Dependent.Domain.Has Hstar.Observation.Completion.Dependent.Domain.scott
+        (r.comp ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app d))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Domain.impredicative
+/--
+info: 'Hstar.Observation.Completion.Dependent.Domain.impredicative' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Domain.impredicative
+/--
+info: Hstar.Observation.Completion.Dependent.Domain.polymorphic_Y : IsLeast
+  {f | Hstar.Observation.Completion.Dependent.Domain.polymorphic.app f = f}
+  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Domain.polymorphic_Y
+/--
+info: 'Hstar.Observation.Completion.Dependent.Domain.polymorphic_Y' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Domain.polymorphic_Y
+/--
+info: Hstar.Observation.Completion.Dependent.Domain.self_member : Hstar.Observation.Completion.Dependent.Domain.Has
+  Hstar.Observation.Completion.Dependent.Domain.scott
+  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Domain.self_member
+/--
+info: 'Hstar.Observation.Completion.Dependent.Domain.self_member' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Domain.self_member
 
 /-! ## Hstar.Oracle.CodeIndex -/
 
@@ -26705,6 +26766,151 @@ info: 'Hstar.Observation.Completion.Dependent.Domain.Code.inter' depends on axio
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Dependent.Domain.Code.inter
 
+/-! ## Hstar.Oracle.ObserverLeast -/
+
+/--
+info: Hstar.Observation.Completion.Dependent.Domain.dependent_Y : Hstar.Observation.Completion.Dependent.Domain.pi
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))
+      (Hstar.Observation.Completion.embed TOP)
+      (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+            (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))).comp
+        (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure))) =
+    ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+          (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))).app
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app
+        (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure))) ∧
+  IsLeast
+    {f |
+      Hstar.Observation.Completion.Dependent.Domain.Has
+        (Hstar.Observation.Completion.Dependent.Domain.pi
+          (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity))
+          (Hstar.Observation.Completion.embed TOP)
+          (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+                (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))).comp
+            (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure))))
+        f}
+    (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Domain.dependent_Y
+/--
+info: 'Hstar.Observation.Completion.Dependent.Domain.dependent_Y' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Domain.dependent_Y
+/--
+info: @Hstar.Observation.Completion.Dependent.Domain.pre_least : ∀ {r : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Dependent.Domain.Code r →
+    ∀ (d : Hstar.Observation.Completion),
+      IsLeast
+        {f |
+          r.app f = f ∧
+            ∀ (x : Hstar.Observation.Completion),
+              Hstar.Observation.Completion.Dependent.Domain.Has r x → (d.app x).app (f.app x) ≤ f.app x}
+        (r.app ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.leastFixedPoint)).comp d))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Domain.pre_least
+/--
+info: 'Hstar.Observation.Completion.Dependent.Domain.pre_least' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Domain.pre_least
+
+/-! ## Hstar.Oracle.ObserverLift -/
+
+/--
+info: @Hstar.Observation.Completion.Dependent.Domain.lift_code : ∀ {c : Hstar.Observation.Completion},
+  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app c = c →
+    Hstar.Observation.Completion.Dependent.Domain.Code
+      (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+            (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))).app
+        c)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Domain.lift_code
+/--
+info: 'Hstar.Observation.Completion.Dependent.Domain.lift_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Domain.lift_code
+/--
+info: @Hstar.Observation.Completion.Dependent.Domain.lift_inter : ∀ {c d : Hstar.Observation.Completion},
+  (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app c = c →
+    (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app d = d →
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.intersection)).app
+              (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+                    (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))).app
+                c)).app
+          (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+                (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))).app
+            d) =
+        ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+              (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))).app
+          (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.intersection)).app c).app d)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Domain.lift_inter
+/--
+info: 'Hstar.Observation.Completion.Dependent.Domain.lift_inter' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Domain.lift_inter
+/--
+info: @Hstar.Observation.Completion.Dependent.Domain.lift_iteration : ∀ {c : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.identity) ≤ c →
+    (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app
+        (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+              (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))).app
+          c) =
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+            (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))).app
+        ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app c)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Domain.lift_iteration
+/--
+info: 'Hstar.Observation.Completion.Dependent.Domain.lift_iteration' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Domain.lift_iteration
+/--
+info: @Hstar.Observation.Completion.Dependent.Domain.lift_order : ∀ {c d : Hstar.Observation.Completion},
+  ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+            (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))).app
+        c ≤
+      ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+            (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))).app
+        d ↔
+    c ≤ d
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Domain.lift_order
+/--
+info: 'Hstar.Observation.Completion.Dependent.Domain.lift_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Domain.lift_order
+/--
+info: Hstar.Observation.Completion.Dependent.Domain.lifted_pi : ∀ (r u d : Hstar.Observation.Completion),
+  Hstar.Observation.Completion.Dependent.Domain.pi r u
+      (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+            (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))).comp
+        d) =
+    ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+          (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))).app
+      (r.comp ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app d))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Domain.lifted_pi
+/--
+info: 'Hstar.Observation.Completion.Dependent.Domain.lifted_pi' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Domain.lifted_pi
+
 /-! ## Hstar.Oracle.ObserverMasks -/
 
 /--
@@ -27039,6 +27245,81 @@ info: 'Hstar.Observation.Completion.Dependent.Domain.Family.section_iff' depends
 -/
 #guard_msgs in
 #print axioms Hstar.Observation.Completion.Dependent.Domain.Family.section_iff
+
+/-! ## Hstar.Oracle.ObserverSectionClosure -/
+
+/--
+info: @Hstar.Observation.Completion.Dependent.Domain.direct : ∀ {q r : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Dependent.Sparse.Names (r.app (Hstar.Observation.Completion.embed ⊥)) q →
+    ∀ (d : Hstar.Observation.Completion),
+      Hstar.Observation.Completion.Dependent.Domain.product r q
+          (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+                (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))).comp
+            d) =
+        ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.c)).app
+              (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.b))).app
+          (r.comp ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app d))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Domain.direct
+/--
+info: 'Hstar.Observation.Completion.Dependent.Domain.direct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Domain.direct
+/--
+info: @Hstar.Observation.Completion.Dependent.Domain.section_closed : ∀ {d r : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Dependent.Domain.Code r →
+    Hstar.Observation.Completion.Dependent.Domain.Fibers r d →
+      (Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.closure)).app
+          (r.comp ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app d)) =
+        r.comp ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app d)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Domain.section_closed
+/--
+info: 'Hstar.Observation.Completion.Dependent.Domain.section_closed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Domain.section_closed
+/--
+info: @Hstar.Observation.Completion.Dependent.Domain.section_lam : ∀ {f d r : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Dependent.Domain.Code r →
+    Hstar.Observation.Completion.Dependent.Domain.Fibers r d →
+      ((r.comp ((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app d)).app (r.app f) =
+          r.app f ↔
+        ∀ (x : Hstar.Observation.Completion),
+          Hstar.Observation.Completion.Dependent.Domain.Has r x → (d.app x).app (f.app x) = f.app x)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Domain.section_lam
+/--
+info: 'Hstar.Observation.Completion.Dependent.Domain.section_lam' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Domain.section_lam
+/--
+info: @Hstar.Observation.Completion.Dependent.Domain.section_least : ∀ {d r : Hstar.Observation.Completion},
+  Hstar.Observation.Completion.Dependent.Domain.Code r →
+    Hstar.Observation.Completion.Dependent.Domain.Fibers r d →
+      IsLeast
+        {f |
+          r.app f = f ∧
+            ∀ (x : Hstar.Observation.Completion),
+              Hstar.Observation.Completion.Dependent.Domain.Has r x → (d.app x).app (f.app x) = f.app x}
+        (r.app
+          (((Hstar.Observation.Completion.embed (Hstar.Algebra.denote Hstar.Term.s)).app d).app
+            (Hstar.Observation.Completion.embed ⊥)))
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Dependent.Domain.section_least
+/--
+info: 'Hstar.Observation.Completion.Dependent.Domain.section_least' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Dependent.Domain.section_least
 
 /-! ## Hstar.Oracle.ObserverTerms -/
 
