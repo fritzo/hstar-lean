@@ -620,6 +620,8 @@ import Hstar.Oracle.RestrictedDomain
 import Hstar.Oracle.RestrictedRecursion
 import Hstar.Oracle.RouteRecursion
 import Hstar.Oracle.RowModel
+import Hstar.Oracle.RowSelection
+import Hstar.Oracle.RowSelectionModel
 import Hstar.Oracle.RowTheory
 import Hstar.Oracle.RowZFC
 import Hstar.Oracle.RuleInduction
@@ -668,6 +670,8 @@ import Hstar.Oracle.SeededTarget
 import Hstar.Oracle.SeededTerms
 import Hstar.Oracle.SelectableTrees
 import Hstar.Oracle.Selection
+import Hstar.Oracle.SelectionModel
+import Hstar.Oracle.SelectionZFC
 import Hstar.Oracle.SelectorGuard
 import Hstar.Oracle.Semantic
 import Hstar.Oracle.Semi
@@ -30042,6 +30046,54 @@ info: 'Hstar.Membership.Rows.model' depends on axioms: [propext, Classical.choic
 #guard_msgs in
 #print axioms Hstar.Membership.Rows.model
 
+/-! ## Hstar.Oracle.RowSelection -/
+
+/--
+info: @Hstar.Membership.Relations.SelectionLaws.universeOf : ∀ {α : Type u_1} {e : Hstar.Membership.Relations.Rel α}
+  {ok : Hstar.Membership.Relations.Rel α → Prop},
+  Hstar.Membership.Relations.SelectionLaws e ok → Hstar.Membership.Relations.Universe e ok
+-/
+#guard_msgs in
+#check @Hstar.Membership.Relations.SelectionLaws.universeOf
+/--
+info: 'Hstar.Membership.Relations.SelectionLaws.universeOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Relations.SelectionLaws.universeOf
+/--
+info: @Hstar.Membership.Relations.Selects.unpack : ∀ {α : Type u_1} {e q : Hstar.Membership.Relations.Rel α},
+  Hstar.Membership.Relations.Selects e (Hstar.Membership.Relations.rev e) q →
+    Hstar.Membership.Relations.Basis.Pairs e →
+      ∀ (a : α),
+        Hstar.Membership.Relations.mul
+            (Hstar.Membership.Relations.contains
+              (Hstar.Membership.Relations.mul (Hstar.Membership.Relations.rev e) (Hstar.Membership.Relations.rev e))
+              (Hstar.Membership.Relations.rev e))
+            q a =
+          Hstar.Membership.Relations.mul (Hstar.Membership.Relations.rev e) (Hstar.Membership.Relations.rev e) a
+-/
+#guard_msgs in
+#check @Hstar.Membership.Relations.Selects.unpack
+/--
+info: 'Hstar.Membership.Relations.Selects.unpack' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Relations.Selects.unpack
+
+/-! ## Hstar.Oracle.RowSelectionModel -/
+
+/--
+info: Hstar.Membership.Rows.model_select : Hstar.Membership.holds Hstar.Membership.Classes.Domain.mem
+  Hstar.Membership.Rows.selectRule
+-/
+#guard_msgs in
+#check @Hstar.Membership.Rows.model_select
+/--
+info: 'Hstar.Membership.Rows.model_select' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Membership.Rows.model_select
+
 /-! ## Hstar.Oracle.RowTheory -/
 
 /--
@@ -31981,6 +32033,92 @@ info: 'Hstar.EffectiveHierarchy.Positive.select' depends on axioms: [propext, Cl
 -/
 #guard_msgs in
 #print axioms Hstar.EffectiveHierarchy.Positive.select
+
+/-! ## Hstar.Oracle.SelectionModel -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.presentation : ∃ e c,
+  Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.Good e c
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.presentation
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.presentation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.presentation
+
+/-! ## Hstar.Oracle.SelectionZFC -/
+
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.sound : ∀ (b : Bool),
+  Hstar.Observation.Completion.Reflection.Work.Certified
+    (Hstar.Observation.Completion.Reflection.FirstOrder.theory b
+      Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.premise)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.sound
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.sound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.sound
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.stages : ∀ (b : Bool),
+  Hstar.Observation.Completion.Reflection.Work.Proves
+    (Hstar.Observation.Completion.Reflection.FirstOrder.theory b
+      Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.withStages)
+    (Hstar.Observation.Completion.Reflection.FirstOrder.claim
+      Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Clock.premise)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.stages
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.stages' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.stages
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.stages_ok : ∀ (b : Bool),
+  Hstar.Observation.Completion.Reflection.Work.Certified
+    (Hstar.Observation.Completion.Reflection.FirstOrder.theory b
+      Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.withStages)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.stages_ok
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.stages_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.stages_ok
+/--
+info: Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.zfc : ∀ (b : Bool) (p : Hstar.Membership.Sentence),
+  have goal :=
+    Hstar.Observation.Completion.Reflection.Work.Proves
+      (Hstar.Observation.Completion.Reflection.FirstOrder.theory b
+        Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.premise)
+      (Hstar.Observation.Completion.Reflection.FirstOrder.claim
+        (Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.conclusion p));
+  (∀ (a : Hstar.Membership.ZFC.Derivation p), goal) ∧
+    (goal → Hstar.Membership.holds (Hstar.Membership.Classes.belongs Hstar.Membership.Classes.Domain.mem) p)
+-/
+#guard_msgs in
+#check @Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.zfc
+/--
+info: 'Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.zfc' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Hstar.Observation.Completion.Reflection.FirstOrder.Indexed.Selection.zfc
 
 /-! ## Hstar.Oracle.SelectorGuard -/
 

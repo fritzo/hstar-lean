@@ -143,6 +143,8 @@ every finite stage. Continuity precludes the discrete answer required
 at the limit. The obstruction concerns this representation and this
 uniform operation.
 
+[Selection and mixing](selection.md) reduce the eleven conditions to eight.
+
 ## Structural cost
 
 Counting distinct application subterms suggests which definitions to
@@ -158,6 +160,8 @@ core and the proof of a particular goal.
 | [Direct membership compiler](../Hstar/Oracle/GraphZFC.lean), internal Foundation | 1,630,495 | 3,585 |
 | Indexed tables | 559,311 | 2,092 |
 | Indexed tables with stages | 655,161 | 2,465 |
+| [Eight selection laws](selection.md) | 444,187 | 1,660 |
+| Eight selection laws with stages | 540,037 | 2,021 |
 | Stages and elementary program laws together | 676,813 | 2,647 |
 
 The first reduction keeps the arithmetic compiler and changes the
